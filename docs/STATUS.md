@@ -8,7 +8,7 @@ The handoff between sessions, 40 lines at most (it replaces BUILD-NOTES §2). Up
 | Restructure R1-R9 (`RESTRUCTURE-PLAN.md`) | Approved and done 9 Dec 2026 offline (`R1`-`R9-report.md` in the shared notes) |
 | The in-game pass (copy, full restart, pixel and behaviour check) | **Done 10 Dec 2026**: no pixel or behaviour change found |
 | The drop shadow's removal (the user's call, `docs/decisions.md`) | **Done 10 Dec 2026**: copied and checked in game |
-| Git (`main`, local) | First commit 10 Dec 2026 (`8615299`), the user's request |
+| Git (`main`) | First commit 10 Dec 2026; pushed to private `lumi-lightwhistle/clean-quest-log` (HTTPS), the user's request |
 | Themes (`THEMES-PLAN.md`, T0-T5) | Plan and the user's 3 decisions in; **next: T0, the Default art round** |
 
 ## The drop shadow's removal (10 Dec 2026; plan and reviews in `..\CQL-session-prompts\1-drop-shadow\work\`)

@@ -97,6 +97,9 @@ M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5
 3. **The XP outline sits inside the bar in every theme, `classic` included.** The user: "I want you to do the dashed
    outline inside the bar for everything." This changes `classic`'s pixels on purpose.
 
+**GitHub** (10 Dec 2026, the user's request): the repo is pushed to the private `lumi-lightwhistle/clean-quest-log`
+(HTTPS remote, like Clean Quest Tracker). This replaces "local git only" in decision 1 above.
+
 ## Non-goals (v1) (PLAN.md §7)
 - No hooks on Blizzard's quest log, world map, micro button or quest links: L, `/cql` and `OpenQuest` open the
   window; everything else opens the game's map as today.
