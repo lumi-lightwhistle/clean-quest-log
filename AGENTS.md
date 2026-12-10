@@ -2,7 +2,7 @@
 
 A quest log add-on for **WoW Forever** (Interface 16001, Lua 5.1, retail-style API): a quest list, a parchment
 page, an XP bar and a quest-chain drawer, built 1:1 from an approved mock-up. Plain Lua, no build step, and no way
-to run the game from here. Local git only, with no commits. Players: `README.md`.
+to run the game from here. Local git only (branch `main`, no remote); commit only when the user asks. Players: `README.md`.
 
 Read this whole file; it is short on purpose and kept stable. Detail lives in `docs/`; open it when the task needs it.
 

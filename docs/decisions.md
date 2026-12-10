@@ -86,6 +86,17 @@ M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5
 5. **Not changed (reported):** `OpenQuest` on a closed window for the already-selected, still-provisional quest
    reads it twice (OnShow, then the forced select): one extra request and select-read-restore, harmless.
 
+## Themes (THEMES-PLAN.md section 6, the user's answers, 10 Dec 2026)
+1. **Classic stays.** Today's look is kept as a fifth theme, `classic`, and is the default setting until a painted
+   theme is approved ("go with your recommendation").
+2. **Two detail levels per theme.** The user: "is it possible to do the options with their default concepts and
+   then do another set which drop the default concepts ... So it'd just be extra options if people wanted like
+   different levels of visual fidelity." So each of default, alliance, horde and elune comes as **Full** (the
+   concept as drawn, with its extras: lantern, candles, quill, coins, banners, long spikes, leaves) and **Trimmed**
+   (extras off, the frame about 15% slimmer).
+3. **The XP outline sits inside the bar in every theme, `classic` included.** The user: "I want you to do the dashed
+   outline inside the bar for everything." This changes `classic`'s pixels on purpose.
+
 ## Non-goals (v1) (PLAN.md §7)
 - No hooks on Blizzard's quest log, world map, micro button or quest links: L, `/cql` and `OpenQuest` open the
   window; everything else opens the game's map as today.

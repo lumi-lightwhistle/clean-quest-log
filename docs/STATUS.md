@@ -1,14 +1,15 @@
 # Status
 
-The handoff between sessions, 40 lines at most (it replaces BUILD-NOTES §2). Updated 10 Dec 2026, after the drop shadow's removal.
+The handoff between sessions, 40 lines at most (it replaces BUILD-NOTES §2). Updated 10 Dec 2026, after the themes plan.
 
 | Milestone | State |
 |---|---|
 | M0-M5, the build (and the abandon popup's move) | Done; checked in game. The user's checklist remains (`docs/testing.md`) |
-| Restructure plan (`RESTRUCTURE-PLAN.md`) | Approved 9 Dec 2026: R1-R9 unattended, one in-game pass after R9 |
-| R1-R9 (docs, safety net, Foundations ... Drawer, runtime items, Finish) | Done 9 Dec 2026 offline (`R1`-`R9-report.md` in the shared notes) |
+| Restructure R1-R9 (`RESTRUCTURE-PLAN.md`) | Approved and done 9 Dec 2026 offline (`R1`-`R9-report.md` in the shared notes) |
 | The in-game pass (copy, full restart, pixel and behaviour check) | **Done 10 Dec 2026**: no pixel or behaviour change found |
 | The drop shadow's removal (the user's call, `docs/decisions.md`) | **Done 10 Dec 2026**: copied and checked in game |
+| Git (`main`, local) | First commit 10 Dec 2026 (`8615299`), the user's request |
+| Themes (`THEMES-PLAN.md`, T0-T5) | Plan and the user's 3 decisions in; **next: T0, the Default art round** |
 
 ## The drop shadow's removal (10 Dec 2026; plan and reviews in `..\CQL-session-prompts\1-drop-shadow\work\`)
 - Gone: `ns.BuildShadow`, `F.shadow` / `F.shadowTex`, `Layout.shadow`, the `shadow` idea (19 switches left),
@@ -25,13 +26,12 @@ The handoff between sessions, 40 lines at most (it replaces BUILD-NOTES §2). Up
   character said "ll" in /say. Open the chat input by clicking it ((230, 688) in the 1456 x 819 frame) before each
   line, and toggle the log with `/run CleanQuestLog.Toggle()`, never a bare letter key.
 
-## The in-game pass after R9 (9-10 Dec 2026; `docs/testing.md`, "In game: the pixel check", steps 1-7)
-- Old and new builds alike: every P2 / P6 rect, 0 px changed in open, closed and popup (noise floors 0; a control
-  reports 207,512 px), the burst "the streak moves", `/cql check` "check: all pass". Copy: 42 files, the 10 retired
-  ones to the Recycle Bin (the user's call); backup `..\CQL-snapshots\game-before-copy\`. Smoke list done.
-- Not checked in game: combat (the user's checklist), Show on map, Untrack, Share, list and page scrolling, hover
-  tooltips, the read-aloud, toasts, a turn-in or an abandon going through, play without Questie.
-- Discord's in-game overlay can put a topmost window over WoW after a restart; only the user can turn it off.
+## Themes (10 Dec 2026; the user's brief: `..\CQL-session-prompts\6-handoff\START_HERE.md` and `docs/`)
+- Four painted themes (default, alliance, horde, elune), each Full and Trimmed, plus `classic` (today, the default).
+  Plan, audit and milestones: `THEMES-PLAN.md`; decisions: `docs/decisions.md`, "Themes".
+- T0 is art only, no Lua: Codex repaints each piece with the reference crop attached (`codex exec -i`), test in
+  `..\CQL-session-prompts\7-sprite-test\` (clean alpha, but drifts slimmer and plainer: ask for full thickness).
+- T1's code waits for the plan's Codex review loop to reach "Verdict: Go".
 
 ## Open
 - Saved on the user's yes (10 Dec 2026): `CLAUDE.local.md` (the R1 draft, brought up to date: monitors, focus
