@@ -1,0 +1,520 @@
+"""One command before a change is handed over (RESTRUCTURE-PLAN.md section 4): every offline check and the lints. It
+prints only what fails, and one summary line.
+
+Usage: python tools/prereview.py          check_lua, check_toc, make_art --check, runtests, the repo map (rewritten
+                                          when stale), the tools' self-tests (check_lua, check_toc, shotdiff, locals)
+                                          and the lints
+       python tools/prereview.py --full   the same, then tools/break_check.py (every suite shown failing once; it
+                                          rewrites tests/break-log.txt)
+       python tools/prereview.py -v       also list every hit of the lints that are still warnings
+
+Exit 0 when nothing fails, 1 otherwise. Needs lupa, numpy and pillow (pip install lupa numpy pillow).
+
+The lints read the Lua as text with comments blanked, so each is a heuristic that names a file and a line; a
+reviewer still reads the change. A lint that the code failed when it was written is a warning until the milestone in
+ERROR_FROM; MILESTONE is the restructure milestone the repo is at (each milestone's session raises it as it starts).
+  header     every add-on and test Lua file starts with a comment
+  banners    every add-on Lua file has a section banner (a comment between two `-----` lines; the map uses them)
+  size       add-on files over 400 lines (an error from R9, like the rest)
+  owners     each ns.S field, ns.db / ns.cdb and ns.M is written only in its owner folder, and ns.S / ns.F are
+             created only in Core/State.lua (RESTRUCTURE-PLAN.md section 3, the owner table)
+  fkeys      each F key is assigned in one file
+  defs       each ns.X is defined (a function, or a top-level assignment) in one file
+  names      no ns.* / Logic.* name of the frozen list is lost (except those the user had removed, in
+             tools/names-removed.txt), and every other one is in tools/names-added.txt. The files list one name
+             per line (`ns.Name` or `Logic.Name`; the rest of the line and `#` comments are ignored). Skipped until
+             R2 writes the frozen list to tools/names-frozen.txt
+  listrules  Logic.ToggleZone / Logic.ToggleAll are called only from UI/List (they write cdb.closed and S.qShut
+             through their arguments, which a text lint can't see)
+  kits       ns.PageKit / ns.DrawerKit / ns.ListKit are used only inside their own folder
+  tokens     no u(<number>) or literal colour (a colour call with a number other than 0 or 1, a |c colour code)
+             outside the allowlist (Core/Layout.lua and the colour file); a line whose comment says "alpha"
+             documents its alpha
+  breaks     every break text in tools/break_check.py is found exactly once in the add-on's Lua
+  testnames  every ns name and F key the tests use is still defined
+"""
+import argparse
+import ast
+import bisect
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TOOLS = ROOT / "tools"
+MILESTONE = 9
+# The milestone from which a lint's hits are errors (before it, warnings); None = always a warning.
+ERROR_FROM = {"header": 1, "banners": 9, "size": 9, "owners": 9, "fkeys": 1, "defs": 1, "names": 2,
+              "listrules": 1, "kits": 1, "tokens": 9, "breaks": 1, "testnames": 1}
+NOT_ADDON = {"tools", "tests", "docs", ".git", ".github", ".claude"}
+MAX_LINES = 400
+BANNER = re.compile(r"^-{20,}\s*$")
+LONG_OPEN = re.compile(r"\[(=*)\[")
+
+# Owners (RESTRUCTURE-PLAN.md section 3): a path prefix matches today's file (UI/List.lua) and the area folder
+# (UI/List/...).
+STATE = "Core/State.lua"
+SETTINGS = ("Settings/",)
+S_OWNERS = {"sel": ("UI/List",), "q": ("UI/List",), "qRaw": ("UI/List",), "qShut": ("UI/List",),
+            "offset": ("UI/List",), "step": ("UI/Drawer",), "want": ("UI/Drawer",), "drawerOff": ("UI/Drawer",),
+            "pageOff": ("UI/Page",)}
+CDB_OWNERS = {"closed": ("UI/List", "Settings/")}
+M_OWNERS = ("Data/Snapshot",)
+KITS = {"PageKit": "UI/Page/", "DrawerKit": "UI/Drawer/", "ListKit": "UI/List/"}
+# Where sizes and colours live (R3 moved ns.C from UI/Art.lua to Core/Colors.lua).
+TOKEN_ALLOW = ("Core/Layout.lua", "Core/Colors.lua")
+COLOUR_CALLS = ("SetColorTexture", "SetTextColor", "SetVertexColor", "SetShadowColor", "CreateColor",
+                "SetBackdropColor", "SetBackdropBorderColor", "SetStatusBarColor")
+
+
+# ---------------------------------------------------------------------------------------------------- files
+class Source:
+    """One Lua file: its text, the text with comments blanked, and line numbers for offsets."""
+
+    def __init__(self, path):
+        self.path = path
+        self.rel = path.relative_to(ROOT).as_posix()
+        self.text = path.read_text(encoding="utf-8", errors="replace")
+        self.code = blank_comments(self.text)
+        self.lines = self.text.splitlines()
+        self.starts = [0] + [m.end() for m in re.finditer("\n", self.text)]
+
+    def line(self, offset):
+        return bisect.bisect_right(self.starts, offset)
+
+
+def blank_comments(text):
+    """The text with every Lua comment replaced by spaces (newlines kept, so offsets and lines hold); strings stay."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "-" and text.startswith("--", i):
+            m = LONG_OPEN.match(text, i + 2)
+            if m:
+                end = text.find("]" + m.group(1) + "]", m.end())
+                j = n if end < 0 else end + len(m.group(1)) + 2
+            else:
+                j = text.find("\n", i)
+                j = n if j < 0 else j
+            out.append(re.sub(r"[^\n]", " ", text[i:j]))
+            i = j
+        elif c in "'\"":
+            j = i + 1
+            while j < n and text[j] != c and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            j = min(j + 1, n)
+            out.append(text[i:j])
+            i = j
+        elif c == "[" and LONG_OPEN.match(text, i):
+            m = LONG_OPEN.match(text, i)
+            end = text.find("]" + m.group(1) + "]", m.end())
+            j = n if end < 0 else end + len(m.group(1)) + 2
+            out.append(text[i:j])
+            i = j
+        else:
+            j = i + 1
+            while j < n and text[j] not in "-'\"[":
+                j += 1
+            out.append(text[i:j])
+            i = j
+    return "".join(out)
+
+
+def addon_sources():
+    files = []
+    for d in sorted(ROOT.iterdir()):
+        if d.is_dir() and d.name not in NOT_ADDON:
+            files += d.rglob("*.lua")
+    return [Source(p) for p in sorted(files)]
+
+
+def test_sources():
+    return [Source(p) for p in sorted((ROOT / "tests").glob("*.lua"))]
+
+
+def has_banner(lines):
+    for i in range(len(lines) - 2):
+        if BANNER.match(lines[i]) and lines[i + 1].startswith("-- "):
+            j = i + 1
+            while j < len(lines) and lines[j].startswith("-- ") and not BANNER.match(lines[j]):
+                j += 1
+            if j < len(lines) and BANNER.match(lines[j]):
+                return True
+    return False
+
+
+def owned(rel, prefixes):
+    return any(rel.startswith(p) for p in prefixes)
+
+
+# ---------------------------------------------------------------------------------------------------- lints
+def lint_header(addon, tests):
+    return [(s.rel, 1, "no header comment on the first line") for s in addon + tests
+            if not s.text.lstrip("﻿").startswith("--")]
+
+
+def lint_banners(addon):
+    return [(s.rel, 1, "no section banner") for s in addon if not has_banner(s.lines)]
+
+
+def lint_size(addon):
+    return [(s.rel, len(s.lines), "%d lines (over %d)" % (len(s.lines), MAX_LINES))
+            for s in addon if len(s.lines) > MAX_LINES]
+
+
+def aliases(code, table):
+    """Local names bound to ns.<table> anywhere in the file: `local S = ns.S`, `local M, S = ns.M, ns.S`."""
+    out = set()
+    for m in re.finditer(r"\blocal\s+([A-Za-z_][\w \t,]*?)[ \t]*=[ \t]*([\w. \t,]+?)[ \t]*(?:\n|;|--|$)", code):
+        names = [n.strip() for n in m.group(1).split(",")]
+        values = [v.strip() for v in m.group(2).split(",")]
+        out |= {n for n, v in zip(names, values) if v == "ns." + table}
+    return out
+
+
+def field_writes(src, bases):
+    """(offset, field) for each assignment to <base>.field, <base>.field.x or <base>.field[k]."""
+    alt = "|".join(re.escape(b) for b in sorted(bases))
+    pat = re.compile(r"(?<![\w.])(?:" + alt + r")\.([A-Za-z_]\w*)(?:\.[A-Za-z_]\w*|\[[^\]\n]*\])*\s*=(?!=)")
+    return [(m.start(), m.group(1)) for m in pat.finditer(src.code)]
+
+
+def table_writes(src, name):
+    return [m.start() for m in re.finditer(r"(?<![\w.])" + re.escape(name) + r"\s*=(?!=)", src.code)]
+
+
+def lint_owners(addon):
+    hits = []
+    for s in addon:
+        for name in ("ns.S", "ns.F"):
+            if s.rel != STATE:
+                hits += [(s.rel, s.line(o), "creates %s (owner: %s)" % (name, STATE)) for o in table_writes(s, name)]
+        for o, field in field_writes(s, {"ns.S"} | aliases(s.code, "S")):
+            owner = S_OWNERS.get(field)
+            if owner is None:
+                hits.append((s.rel, s.line(o), "writes S.%s, which has no owner in the owner table" % field))
+            elif not owned(s.rel, owner):
+                hits.append((s.rel, s.line(o), "writes S.%s (owner: %s)" % (field, owner[0])))
+        for name, table, owners in (("db", "CleanQuestLogDB", {}), ("cdb", "CleanQuestLogCharDB", CDB_OWNERS)):
+            if not owned(s.rel, SETTINGS):
+                for whole in ("ns." + name, table):
+                    hits += [(s.rel, s.line(o), "sets %s (owner: Settings/)" % whole) for o in table_writes(s, whole)]
+            for o, field in field_writes(s, {"ns." + name, table} | aliases(s.code, name)):
+                owner = owners.get(field, SETTINGS)
+                if not owned(s.rel, owner):
+                    hits.append((s.rel, s.line(o), "writes %s.%s (owner: %s)" % (name, field, owner[0])))
+        if not owned(s.rel, M_OWNERS):
+            offsets = table_writes(s, "ns.M") + [o for o, _ in field_writes(s, {"ns.M"} | aliases(s.code, "M"))]
+            hits += [(s.rel, s.line(o), "writes ns.M (owner: %s)" % M_OWNERS[0]) for o in offsets]
+    return hits
+
+
+def binds_f(code):
+    return re.search(r"\blocal\s+F\s*=\s*ns\.F\b(?!\.)", code) or re.search(r"(?<![\w.])ns\.F\s*=\s*F\b", code)
+
+
+def f_assignments(addon):
+    """{key: [(file, line)]} for F.key = ... (in files that bind F to ns.F) and ns.F.key = ..."""
+    out = {}
+    pat = re.compile(r"(?<![\w.])(ns\.F|F)\.([A-Za-z_]\w*)\s*=(?!=)")
+    for s in addon:
+        bound = binds_f(s.code)
+        for m in pat.finditer(s.code):
+            if m.group(1) == "F" and not bound:
+                continue
+            out.setdefault(m.group(2), []).append((s.rel, s.line(m.start())))
+    return out
+
+
+def lint_fkeys(addon):
+    hits = []
+    for key, places in sorted(f_assignments(addon).items()):
+        files = sorted({f for f, _ in places})
+        if len(files) > 1:
+            f, line = next(p for p in places if p[0] == files[1])
+            hits.append((f, line, "F.%s is also assigned in %s" % (key, files[0])))
+    return hits
+
+
+STRICT_DEF = re.compile(r"^[ \t]*function\s+ns\.([A-Za-z_]\w*)\s*\(|^ns\.([A-Za-z_]\w*)\s*=(?!=)"
+                        r"|^[ \t]*ns\.([A-Za-z_]\w*)\s*=\s*function\b", re.M)
+
+
+def lint_defs(addon):
+    seen, hits = {}, []
+    for s in addon:
+        for m in STRICT_DEF.finditer(s.code):
+            name = m.group(1) or m.group(2) or m.group(3)
+            first = seen.setdefault(name, s.rel)
+            if first != s.rel:
+                hits.append((s.rel, s.line(m.start()), "ns.%s is also defined in %s" % (name, first)))
+    return hits
+
+
+def defined_names(addon):
+    """Every ns.X and Logic.X that some add-on line defines or assigns (any indent)."""
+    names = set()
+    for s in addon:
+        for table in ("ns", "Logic"):
+            names |= {table + "." + n for n in re.findall(r"\bfunction\s+" + table + r"\.([A-Za-z_]\w*)\s*\(", s.code)}
+            names |= {table + "." + n for n in
+                      re.findall(r"(?<![\w.])" + table + r"\.([A-Za-z_]\w*)\s*=(?!=)", s.code)}
+    return names
+
+
+def name_list(path):
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            out.append(line.split()[0])
+    return out
+
+
+def lint_names(addon):
+    """Returns (hits, note)."""
+    frozen_path, added_path = TOOLS / "names-frozen.txt", TOOLS / "names-added.txt"
+    removed_path = TOOLS / "names-removed.txt"
+    if not frozen_path.exists():
+        return [], "names: skipped until R2 writes tools/names-frozen.txt"
+    frozen = set(name_list(frozen_path))
+    if removed_path.exists():
+        frozen -= set(name_list(removed_path))
+    added = set(name_list(added_path)) if added_path.exists() else set()
+    have = defined_names(addon)
+    hits = [("tools/names-frozen.txt", 0, "%s is no longer defined" % n) for n in sorted(frozen - have)]
+    hits += [("tools/names-added.txt", 0, "%s is new and not listed" % n) for n in sorted(have - frozen - added)]
+    return hits, None
+
+
+def lint_listrules(addon):
+    pat = re.compile(r"(?<!function )(?<![\w.])Logic\.(ToggleZone|ToggleAll)\s*\(")
+    return [(s.rel, s.line(m.start()), "calls Logic.%s outside UI/List" % m.group(1))
+            for s in addon if not s.rel.startswith("UI/List") for m in pat.finditer(s.code)]
+
+
+def lint_kits(addon):
+    hits = []
+    for s in addon:
+        for m in re.finditer(r"(?<![\w.])ns\.([A-Za-z_]\w*Kit)\b", s.code):
+            folder = KITS.get(m.group(1))
+            if folder is None:
+                hits.append((s.rel, s.line(m.start()), "ns.%s is not a known area kit (add it to KITS)" % m.group(1)))
+            elif not s.rel.startswith(folder):
+                hits.append((s.rel, s.line(m.start()), "uses ns.%s outside %s" % (m.group(1), folder)))
+    return hits
+
+
+def call_args(code, start):
+    """The text between the bracket at code[start] and its match (or the end of the file)."""
+    depth, i = 0, start
+    while i < len(code):
+        if code[i] == "(":
+            depth += 1
+        elif code[i] == ")":
+            depth -= 1
+            if depth == 0:
+                return code[start + 1:i]
+        i += 1
+    return code[start + 1:]
+
+
+def lint_tokens(addon):
+    hits = []
+    u_num = re.compile(r"(?<![\w.])[uU]\(\s*(-?(?:\d*\.\d+|\d+))\s*\)")
+    call = re.compile(r"(?<![\w.])(?:\w+[.:])?(" + "|".join(COLOUR_CALLS) + r")\s*\(")
+    number = re.compile(r"(?<![\w.])(\d*\.\d+|\d+)(?![\w.])")
+    for s in addon:
+        if s.rel in TOKEN_ALLOW:
+            continue
+        for m in u_num.finditer(s.code):
+            if float(m.group(1)) not in (0.0, 1.0):
+                hits.append((s.rel, s.line(m.start()), "u(%s): a size outside Layout" % m.group(1)))
+        for m in call.finditer(s.code):
+            line = s.line(m.start())
+            if "alpha" in s.lines[line - 1].split("--", 1)[-1] and "--" in s.lines[line - 1]:
+                continue
+            args = re.sub(r"\[[^\[\]]*\]", "", call_args(s.code, m.end() - 1))  # c[1] is an index, not a colour
+            odd = [n for n in number.findall(args) if float(n) not in (0.0, 1.0)]
+            if odd:
+                hits.append((s.rel, line, "%s with literal %s" % (m.group(1), ", ".join(odd[:4]))))
+        for m in re.finditer(r"\|c[0-9a-fA-F]{8}", s.code):
+            hits.append((s.rel, s.line(m.start()), "colour code %s" % m.group(0)))
+    return hits
+
+
+def break_texts():
+    """[(suite, file or None, text)] from BREAKS in tools/break_check.py: an entry is (file, old, new, rule), or a
+    list of such tuples, or a tuple/dict whose text comes first or under "old" / "text"."""
+    tree = ast.parse((TOOLS / "break_check.py").read_text(encoding="utf-8"))
+    breaks = None
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "BREAKS" for t in node.targets):
+            breaks = ast.literal_eval(node.value)
+    out = []
+
+    def one(suite, entry):
+        if isinstance(entry, dict):
+            out.append((suite, entry.get("file"), entry.get("old", entry.get("text"))))
+        elif isinstance(entry, (list, tuple)) and entry and isinstance(entry[0], (list, tuple, dict)):
+            for e in entry:
+                one(suite, e)
+        elif isinstance(entry, (list, tuple)) and len(entry) >= 2:
+            if isinstance(entry[0], str) and entry[0].endswith(".lua"):
+                out.append((suite, entry[0], entry[1]))
+            else:
+                out.append((suite, None, entry[0]))
+
+    for suite, entry in (breaks or {}).items():
+        one(suite, entry)
+    return out
+
+
+def lint_breaks(addon):
+    hits = []
+    try:
+        texts = break_texts()
+    except (SyntaxError, ValueError) as e:
+        return [("tools/break_check.py", 0, "BREAKS could not be read: %s" % e)]
+    for suite, file, text in texts:
+        found = [(s.rel, s.text.count(text)) for s in addon if text in s.text]
+        total = sum(n for _, n in found)
+        if total != 1:
+            where = ", ".join("%s x%d" % f for f in found) or "nowhere"
+            hits.append(("tools/break_check.py", 0, "%s: break text found %d times (%s)" % (suite, total, where)))
+        elif file and found[0][0] != file:
+            hits.append(("tools/break_check.py", 0, "%s: break text is in %s, not %s" % (suite, found[0][0], file)))
+    return hits
+
+
+def test_uses(tests):
+    """(ns names, F keys) the tests use. A bare F.key counts only where the nearest binding of F above it is ns.F
+    (the tests also call the chain fixtures F)."""
+    names, keys = set(), set()
+    for s in tests:
+        names |= set(re.findall(r"(?<![\w.])(?:T\.)?ns\.([A-Za-z_]\w*)", s.code))
+        keys |= set(re.findall(r"(?<![\w.])(?:T\.)?ns\.F\.([A-Za-z_]\w*)", s.code))
+        binds = [(m.start(), bool(re.match(r"\s*(?:T\.)?ns\.F\b(?!\.)", s.code[m.end():])))
+                 for m in re.finditer(r"\blocal\s+F\s*=", s.code)]
+        binds += [(m.start(), False) for m in re.finditer(r"\bfunction\b[^(\n]*\(([^)]*)\)", s.code)
+                  if "F" in re.findall(r"\w+", m.group(1))]
+        binds.sort()
+        for m in re.finditer(r"(?<![\w.])F\.([A-Za-z_]\w*)", s.code):
+            prior = [b for b in binds if b[0] < m.start()]
+            if prior and prior[-1][1]:
+                keys.add(m.group(1))
+    return names, keys
+
+
+def lint_testnames(addon, tests):
+    names, keys = test_uses(tests)
+    have = {n.split(".", 1)[1] for n in defined_names(addon) if n.startswith("ns.")}
+    assigned = f_assignments(addon)
+    hits = [("tests", 0, "the tests use ns.%s, which nothing defines" % n) for n in sorted(names - have)]
+    hits += [("tests", 0, "the tests use F.%s, which nothing assigns" % k) for k in sorted(keys - set(assigned))]
+    return hits
+
+
+# ---------------------------------------------------------------------------------------------------- checks
+def run(*args):
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+    r = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, env=env)
+    text = (r.stdout + r.stderr).decode("utf-8", "replace")
+    return r.returncode, [line.rstrip() for line in text.splitlines() if line.strip()]
+
+
+def checks(full):
+    """Returns (failure lines, summary parts, notes)."""
+    fails, parts, notes = [], [], []
+    for label, args in (("check_lua", ["tools/check_lua.py"]), ("check_toc", ["tools/check_toc.py"])):
+        code, out = run(*args)
+        if code:
+            fails += ["%s: %s" % (label, line.strip()) for line in out if line.strip()]
+        parts.append(label + (" FAILED" if code else ""))
+    failed = []
+    for tool in ("check_lua", "check_toc", "shotdiff", "locals"):
+        code, out = run("tools/%s.py" % tool, "--self-test")
+        if code:
+            failed.append(tool)
+            fails += ["%s --self-test: %s" % (tool, line.strip()) for line in out if line.strip()]
+    parts.append("self-tests" + (" FAILED (%s)" % ", ".join(failed) if failed else ""))
+    code, out = run("tools/make_art.py", "--check")
+    total = next((line.split(":", 1)[1].split()[0] for line in out if line.startswith("art check:")), "?")
+    if code:
+        fails += ["make_art: " + line for line in out if line.startswith("FAIL")] or ["make_art: " + "; ".join(out)]
+    parts.append("art " + total)
+    code, out = run("tools/runtests.py")
+    if code == 77:
+        fails.append("runtests: " + " ".join(out))
+        parts.append("tests not run")
+    else:
+        tally = next((line for line in out if line.startswith("TOTAL")), "")
+        m = re.match(r"TOTAL (\d+) tests, (\d+) failed", tally)
+        if code or not m:
+            fails += ["runtests: " + line.strip() for line in out
+                      if line.startswith("  FAIL") or line.startswith("       ")] or ["runtests: " + "; ".join(out)]
+        parts.append("tests %d/%s" % (int(m.group(1)) - int(m.group(2)), m.group(1)) if m else "tests ?")
+    code, _ = run("tools/repomap.py", "--check")
+    if code:
+        run("tools/repomap.py")
+        notes.append("docs/REPOMAP.md was stale and is rewritten")
+    parts.append("map")
+    if full:
+        code, out = run("tools/break_check.py")
+        ok = sum(1 for line in out if line.startswith("ok "))
+        if code:
+            fails += ["break_check: " + line for line in out if line.startswith("FAIL")] or ["break_check failed"]
+        parts.append("break %d/%d" % (ok, sum(1 for line in out if line.startswith(("ok ", "FAIL ")))))
+    return fails, parts, notes
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Offline checks and lints, failures only.")
+    ap.add_argument("--full", action="store_true", help="also run tools/break_check.py")
+    ap.add_argument("-v", "--verbose", action="store_true", help="list every hit of the lints that are warnings")
+    a = ap.parse_args()
+
+    fails, parts, notes = checks(a.full)
+    addon, tests = addon_sources(), test_sources()
+    names_hits, names_note = lint_names(addon)
+    lints = {
+        "header": lint_header(addon, tests), "banners": lint_banners(addon), "size": lint_size(addon),
+        "owners": lint_owners(addon), "fkeys": lint_fkeys(addon), "defs": lint_defs(addon), "names": names_hits,
+        "listrules": lint_listrules(addon), "kits": lint_kits(addon), "tokens": lint_tokens(addon),
+        "breaks": lint_breaks(addon), "testnames": lint_testnames(addon, tests),
+    }
+    if names_note:
+        del lints["names"]
+        notes.append(names_note)
+    warned, listing = [], []
+    for name, hits in lints.items():
+        if not hits:
+            continue
+        start = ERROR_FROM[name]
+        if start is not None and MILESTONE >= start:
+            fails += ["lint %s: %s:%s: %s" % (name, f, line, msg) for f, line, msg in hits]
+        else:
+            warned.append("%s %d" % (name, len(hits)))
+            listing += ["  warn %s: %s:%s: %s" % (name, f, line, msg) for f, line, msg in hits]
+    clean = sum(1 for h in lints.values() if not h)
+    parts.append("lints %d/%d clean" % (clean, len(lints)))
+
+    for line in fails:
+        print(line)
+    if a.verbose:
+        for line in listing:
+            print(line)
+    summary = "prereview: %s (R%d). %s" % ("FAILED, %d problem(s)" % len(fails) if fails else "OK", MILESTONE,
+                                         ", ".join(parts))
+    if warned:
+        summary += "; warnings: %s (-v lists them)" % ", ".join(warned)
+    if notes:
+        summary += "; " + "; ".join(notes)
+    print(summary)
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

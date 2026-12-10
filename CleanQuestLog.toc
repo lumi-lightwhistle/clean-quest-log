@@ -1,0 +1,51 @@
+## Interface: 16001
+## Title: Clean Quest Log
+## Notes: A clean, classic quest log: list, parchment page, XP bar and quest chain drawer.
+## Author: Jack
+## Version: 0.1.0
+## Category: Quests
+## SavedVariables: CleanQuestLogDB
+## SavedVariablesPerCharacter: CleanQuestLogCharDB
+## OptionalDeps: Questie, QuestieDB, Spoken, Spoken_Quests, TomTom, CleanQuestTracker
+
+Core\Core.lua
+Core\State.lua
+Core\Layout.lua
+Core\Colors.lua
+Core\Widgets.lua
+Core\Rules.lua
+Settings\Settings.lua
+Settings\Ideas.lua
+Data\Snapshot.lua
+Data\Details.lua
+Data\Questie.lua
+Data\ChainRules.lua
+Data\Spoken.lua
+UI\Frame\Window.lua
+UI\Frame\FrameArt.lua
+UI\Header\TitleBar.lua
+UI\Header\Toolbar.lua
+UI\List\ListRules.lua
+UI\List\ListPane.lua
+UI\List\ListRows.lua
+UI\List\Selection.lua
+UI\Page\PageRules.lua
+UI\Page\PagePane.lua
+UI\Page\PageRender.lua
+UI\Page\PageBlocks.lua
+UI\Page\PageRewards.lua
+UI\Page\PageInk.lua
+UI\Page\ReadAloud.lua
+UI\Footer\XPRules.lua
+UI\Footer\XPBar.lua
+UI\Footer\Buttons.lua
+UI\Drawer\DrawerFrame.lua
+UI\Drawer\DrawerSlide.lua
+UI\Drawer\ChainRows.lua
+UI\Drawer\ChainRender.lua
+UI\Popups\Abandon.lua
+UI\Popups\Toast.lua
+App\Lifecycle.lua
+App\Keys.lua
+App\Boot.lua
+App\Check.lua

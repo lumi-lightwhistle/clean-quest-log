@@ -1,0 +1,418 @@
+-- details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest
+-- selected; provisional reads show and fill in on the data events; reads happen when a page opens, never from
+-- rebuilds; combat shows what the log gives and reads the rest afterwards.
+local ID = 6184
+
+local function setup(opts)
+	opts = opts or {}
+	T.MockLog()
+	local q = WOW.quests[ID]
+	q.desc = "Flint Shadowmore leads the Shadowforge.\n\nKill him."
+	q.obj = "Kill Flint Shadowmore."
+	q.choices, q.rewards, q.money = opts.choices, opts.rewards, opts.money
+	if opts.noHave then
+		HaveQuestRewardData = nil
+	end
+	if opts.noLoad then
+		C_QuestLog.RequestLoadQuestByID = nil
+	end
+	local ns = T.Load({ cdb = { selected = opts.sel or ID } })
+	return ns, q
+end
+
+-- Restore the two APIs a test may remove.
+local REAL_HAVE, REAL_LOAD = HaveQuestRewardData, C_QuestLog.RequestLoadQuestByID
+local function restore()
+	HaveQuestRewardData, C_QuestLog.RequestLoadQuestByID = REAL_HAVE, REAL_LOAD
+end
+
+local function item(id, name, cached)
+	WOW.items[id] = { name = name, cached = cached ~= false, icon = 134400, quality = 3 }
+end
+
+local function cells(ns)
+	local out = {}
+	for _, b in ipairs(ns.F.pageBlocks.cells) do
+		if b:IsShown() then
+			out[#out + 1] = b.name:GetText()
+		end
+	end
+	return table.concat(out, ", ")
+end
+
+local function paras(ns)
+	local out = {}
+	for _, p in ipairs(ns.F.pageBlocks.paras) do
+		if p:IsShown() then
+			out[#out + 1] = p:GetText()
+		end
+	end
+	return table.concat(out, " | ")
+end
+
+local function reads(id)
+	local n = 0
+	for _, x in ipairs(WOW.selectCalls) do
+		if x == id then
+			n = n + 1
+		end
+	end
+	return n
+end
+
+local function both(name, fn)
+	T.test(name .. " (HaveQuestRewardData present)", function()
+		local ok, err = pcall(fn, false)
+		restore()
+		assert(ok, err)
+	end)
+	T.test(name .. " (HaveQuestRewardData removed)", function()
+		local ok, err = pcall(fn, true)
+		restore()
+		assert(ok, err)
+	end)
+end
+
+both("a delayed reward stays provisional, isn't cached, and fills in while the page stays open", function(noHave)
+	local ns, q = setup({ noHave = noHave })
+	item(3001, "Shadowforge Blade", true)
+	ns.Show()
+	local D = ns.Snapshot.Details
+	T.eq(cells(ns), "", "first read: no reward")
+	T.eq(D.cache[ID], nil, "not cached")
+	T.eq(WOW.loadRequests[ID], 1, "a load requested")
+	q.choices = { 3001 }
+	WOW.rewardData[ID] = true
+	WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
+	T.eq(cells(ns), "Shadowforge Blade", "filled in")
+	T.ok(D.cache[ID] ~= nil and D.cache[ID].final, "now final and cached")
+	T.eq(ns.F.pageFor, ID, "the same page")
+end)
+
+both("a failed load keeps the read provisional; a later reopen re-reads and shows the reward", function(noHave)
+	local ns, q = setup({ noHave = noHave })
+	item(3001, "Shadowforge Blade", true)
+	ns.Show()
+	WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, false)
+	local D = ns.Snapshot.Details
+	T.eq(D.cache[ID], nil)
+	q.choices = { 3001 }
+	ns.Hide()
+	ns.Show()
+	T.eq(cells(ns), "Shadowforge Blade", "the reopen read it")
+	if noHave then
+		T.eq(D.cache[ID], nil, "still unconfirmed without the API: provisional")
+	end
+end)
+
+both("a reward arriving long after the first read still fills in", function(noHave)
+	local ns, q = setup({ noHave = noHave })
+	item(3001, "Shadowforge Blade", true)
+	ns.Show()
+	WOW.Advance(120)
+	q.choices = { 3001 }
+	WOW.rewardData[ID] = true
+	WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
+	T.eq(cells(ns), "Shadowforge Blade")
+end)
+
+both("a rewardless quest becomes an empty final read only on confirmation, then no more requests", function(noHave)
+	local ns = setup({ noHave = noHave })
+	ns.Show()
+	local D = ns.Snapshot.Details
+	T.eq(D.cache[ID], nil, "unconfirmed: provisional")
+	WOW.rewardData[ID] = true
+	WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
+	T.ok(D.cache[ID] and D.cache[ID].final, "confirmed: final")
+	T.eq(#D.cache[ID].choices + #D.cache[ID].rewards, 0, "and empty")
+	local req = WOW.loadRequests[ID]
+	ns.Hide()
+	ns.Show()
+	ns.SelectQuest(6804)
+	ns.SelectQuest(ID)
+	T.eq(WOW.loadRequests[ID], req, "no further requests")
+end)
+
+T.test("with neither API an empty read stays provisional, re-read once per opening, never from rebuilds", function()
+	local ok, err = pcall(function()
+		local ns = setup({ noHave = true, noLoad = true })
+		WOW.selected = 0
+		ns.Show()
+		local D = ns.Snapshot.Details
+		T.eq(D.cache[ID], nil)
+		local n = reads(ID)
+		T.ok(n >= 1)
+		for _ = 1, 5 do
+			WOW.Fire("QUEST_LOG_UPDATE")
+			WOW.Advance(1.1)
+		end
+		T.eq(reads(ID), n, "rebuilds never re-read")
+		ns.Hide()
+		ns.Show()
+		T.eq(reads(ID), n + 1, "one re-read for the new opening")
+	end)
+	restore()
+	assert(ok, err)
+end)
+
+T.test("an item without a name keeps the read provisional until GET_ITEM_INFO_RECEIVED", function()
+	local ns, q = setup({})
+	item(3002, "Runed Ring", false)
+	q.choices = { 3002 }
+	WOW.rewardData[ID] = true
+	ns.Show()
+	local D = ns.Snapshot.Details
+	T.eq(D.cache[ID], nil, "provisional")
+	WOW.LoadItem(3002)
+	T.eq(cells(ns), "Runed Ring")
+	T.ok(D.cache[ID] and D.cache[ID].final)
+end)
+
+T.test("entries dropped on QUEST_REMOVED, QUEST_TURNED_IN and leaving the log; all on PLAYER_LEVEL_UP", function()
+	local ns = setup({})
+	WOW.rewardData[ID], WOW.rewardData[6804], WOW.rewardData[6805] = true, true, true
+	WOW.quests[6804].desc, WOW.quests[6805].desc = "Water.", "Storms."
+	ns.Show()
+	ns.SelectQuest(6804)
+	ns.SelectQuest(6805)
+	local D = ns.Snapshot.Details
+	T.ok(D.cache[ID] and D.cache[6804] and D.cache[6805])
+	WOW.Fire("QUEST_TURNED_IN", 6804)
+	T.eq(D.cache[6804], nil, "turned in")
+	WOW.Fire("QUEST_REMOVED", 6805)
+	T.eq(D.cache[6805], nil, "removed")
+	ns.SelectQuest(6804)
+	ns.SelectQuest(ID)
+	WOW.RemoveQuest(6804, true)
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.RunTimers()
+	T.eq(D.cache[6804], nil, "left the log")
+	T.ok(D.cache[ID] ~= nil)
+	D.cache[4263], D.last[4264] = { final = true }, {} -- stand-ins for other quests' entries
+	WOW.Fire("PLAYER_LEVEL_UP", 57)
+	T.eq(D.cache[4263], nil, "other entries dropped on a level up")
+	T.eq(D.last[4264], nil)
+	T.ok(D.cache[ID] and D.cache[ID].final, "the open page's quest re-read at once")
+end)
+
+T.test("a level up with the page open keeps its text and rewards on screen and re-reads them", function()
+	local ns = setup({ choices = { 3001 } })
+	item(3001, "Shadowforge Blade", true)
+	WOW.rewardData[ID] = true
+	ns.Show()
+	T.eq(cells(ns), "Shadowforge Blade")
+	local n = reads(ID)
+	WOW.Fire("PLAYER_LEVEL_UP", 57)
+	WOW.RunTimers()
+	T.eq(paras(ns), "Flint Shadowmore leads the Shadowforge. | Kill him.", "the text stays")
+	T.eq(cells(ns), "Shadowforge Blade", "the rewards stay")
+	T.ok(reads(ID) > n, "re-read at the new level")
+end)
+
+T.test("a level up forgets load confirmations: a reward missing just after it stays provisional, then fills in",
+	function()
+	local ok, err = pcall(function()
+		local ns, q = setup({ noHave = true, choices = { 3001 } })
+		item(3001, "Shadowforge Blade", true)
+		ns.Show()
+		WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
+		local D = ns.Snapshot.Details
+		T.ok(D.cache[ID] and D.cache[ID].final, "confirmed and final before")
+		q.choices = nil
+		WOW.Fire("PLAYER_LEVEL_UP", 57)
+		T.eq(D.cache[ID], nil, "an empty read after the level up stays provisional")
+		q.choices = { 3001 }
+		WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
+		T.eq(cells(ns), "Shadowforge Blade", "filled in")
+		T.ok(D.cache[ID] and D.cache[ID].final)
+	end)
+	restore()
+	assert(ok, err)
+end)
+
+T.test("a level up in combat, the window shut and reopened in combat: the page keeps its text and rewards", function()
+	local ns = setup({ choices = { 3001 } })
+	item(3001, "Shadowforge Blade", true)
+	WOW.rewardData[ID] = true
+	ns.Show()
+	WOW.EnterCombat()
+	WOW.Fire("PLAYER_LEVEL_UP", 57)
+	ns.Hide()
+	ns.Show()
+	T.eq(paras(ns), "Flint Shadowmore leads the Shadowforge. | Kill him.", "the text kept in combat")
+	T.eq(cells(ns), "Shadowforge Blade", "the rewards kept in combat")
+	WOW.LeaveCombat()
+	local D = ns.Snapshot.Details
+	T.ok(D.cache[ID] and D.cache[ID].final, "re-read when combat ends")
+end)
+
+T.test("the last quest leaving the log: no current page, no reads for it on later item events", function()
+	T.MockLog(function(m)
+		return m.id == ID
+	end)
+	local q = WOW.quests[ID]
+	q.desc, q.obj = "Flint.", "Kill him."
+	item(3002, "Runed Ring", false)
+	q.choices = { 3002 }
+	local ns = T.Load({ cdb = { selected = ID } })
+	ns.Show()
+	local D = ns.Snapshot.Details
+	T.eq(D.current, ID)
+	WOW.RemoveQuest(ID)
+	WOW.RunTimers()
+	T.eq(D.current, nil, "no current page")
+	local n = #WOW.selectCalls
+	WOW.LoadItem(3002)
+	WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
+	T.eq(#WOW.selectCalls, n, "no reads for the removed quest")
+end)
+
+T.test("data events with the window shut don't re-read (no SetSelectedQuest); the next opening does", function()
+	local ns, q = setup({})
+	item(3002, "Runed Ring", false)
+	q.choices = { 3002 }
+	WOW.rewardData[ID] = true
+	ns.Show()
+	ns.Hide()
+	local n = #WOW.selectCalls
+	-- Every details read asks the money once: count the reward reads (a read with the quest already selected makes
+	-- no SetSelectedQuest call, so selectCalls alone could miss one).
+	local reads, money = 0, GetQuestLogRewardMoney
+	GetQuestLogRewardMoney = function(...)
+		reads = reads + 1
+		return money(...)
+	end
+	WOW.LoadItem(3002)
+	WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
+	WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
+	T.eq(#WOW.selectCalls, n, "no reads while shut")
+	T.eq(reads, 0, "no reward reads while shut")
+	ns.Show()
+	T.eq(cells(ns), "Runed Ring", "the opening reads it")
+end)
+
+T.test("select-read-restore leaves the game's selection as it was", function()
+	local ns = setup({})
+	WOW.selected = 4263
+	ns.Show()
+	ns.SelectQuest(6804)
+	T.eq(WOW.selected, 4263)
+end)
+
+T.test("the page: title, chips, objective, goals, description, rewards, XP plate, scroll reset", function()
+	local ns, q = setup({ sel = 92069 })
+	local Q = WOW.quests[92069]
+	Q.desc = "One.\n\nTwo.\n\nThree."
+	Q.obj = "Gather claws and tusks."
+	Q.choices = { 3001, 3002 }
+	Q.rewards = { 3003 }
+	Q.money = 12345
+	item(3001, "Claw Gloves", true)
+	item(3002, "Tusk Belt", true)
+	item(3003, "Hide Scrap", true)
+	WOW.rewardData[92069] = true
+	ns.Show()
+	local B = ns.F.pageBlocks
+	T.eq(B.title:GetText(), "Claws That Rend, Tusks that Gore")
+	-- the objective, drawn as the drop cap (an idea on by default), then as a plain paragraph
+	T.eq(B.cap:GetText() .. B.capLines[1]:GetText(), "Gather claws and tusks.")
+	T.eq(B.objective:IsShown(), false)
+	ns.SetIdea("dropcap", false)
+	T.eq(B.objective:GetText(), "Gather claws and tusks.")
+	T.ok(B.objective:IsShown() and not B.cap:IsShown(), "plain objective")
+	T.eq(paras(ns), "One. | Two. | Three.")
+	T.eq(cells(ns), "Claw Gloves, Tusk Belt, Hide Scrap")
+	local labels = {}
+	for _, l in ipairs(B.labels) do
+		if l:IsShown() then
+			labels[#labels + 1] = l:GetText()
+		end
+	end
+	T.eq(table.concat(labels, " | "), "You will be able to choose one of these rewards: | You will also receive:")
+	local plates = {}
+	for _, p in ipairs(B.plates) do
+		if p:IsShown() then
+			plates[#plates + 1] = p.text:GetText()
+		end
+	end
+	T.eq(table.concat(plates, " | "), ns.Logic.Fmt(12400) .. " | 1g 23s 45c", "XP then money")
+	-- the second reward column at 148.3 + 6
+	local c1, c2 = B.cells[1], B.cells[2]
+	local l1 = WOW.AbsRect(c1)
+	local l2 = WOW.AbsRect(c2)
+	T.near((l2 - l1) / ns.Layout.k, 154.3, 0.01)
+	-- goals: "have/need name", finished ones dimmed
+	T.ok(B.goals[1]:IsShown() and B.goals[1]:GetText():match("^%d+/%d+ "), "goal text")
+	-- scroll: the page overflows; a new selection goes back to the top
+	T.ok(ns.F.pageHeight > ns.Layout.ps.h, "overflows")
+	ns.ScrollPage(100)
+	T.ok(ns.S.pageOff > 0)
+	T.ok(ns.F.pageThumb:IsShown())
+	ns.SelectQuest(6804)
+	T.eq(ns.S.pageOff, 0, "page scroll resets on a new selection")
+end)
+
+T.test("combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards", function()
+	local ns, q = setup({ sel = 7261 })
+	T.FakeQuestie()
+	q.choices = { 3001 }
+	item(3001, "Shadowforge Blade", true)
+	WOW.rewardData[ID] = true
+	WOW.rewardData[6804] = true
+	WOW.quests[6804].desc = "The water is poisoned."
+	ns.Show()
+	ns.SelectQuest(6804) -- cache 6804 before combat
+	ns.SelectQuest(7261)
+	WOW.EnterCombat()
+	ns.SelectQuest(ID) -- would error in the stub if it selected in lockdown
+	local B = ns.F.pageBlocks
+	T.eq(B.title:GetText(), "Flint Shadowmore")
+	local chipText = {}
+	for _, c in ipairs(B.chips) do
+		if c.text:IsShown() then
+			chipText[#chipText + 1] = c.text:GetText()
+		end
+	end
+	T.eq(table.concat(chipText, ", "), "Ready to turn in, Elite", "chips from the log")
+	T.eq(cells(ns), "", "no rewards yet")
+	T.eq(paras(ns), "", "no text yet")
+	T.eq(ns.Snapshot.Details.cache[ID], nil, "nothing cached")
+	WOW.Advance(0.1)
+	T.ok(not ns.F.share:IsEnabled() and not ns.F.abandon:IsEnabled(), "Share and Abandon greyed")
+	ns.SelectQuest(6804)
+	T.ok(ns.Snapshot.Details.cache[6804] ~= nil)
+	T.eq(paras(ns), "The water is poisoned.", "a cached quest shows everything in combat")
+	ns.SelectQuest(ID)
+	WOW.LeaveCombat()
+	T.eq(cells(ns), "Shadowforge Blade", "rewards after combat")
+	T.eq(paras(ns), "Flint Shadowmore leads the Shadowforge. | Kill him.", "text after combat")
+	T.ok(ns.Snapshot.Details.cache[ID] ~= nil)
+end)
+
+T.test("money text: the client's coin string, else the plain fallback", function()
+	local ns = setup({})
+	T.eq(ns.MoneyText(12345), "1g 23s 45c")
+	local real = C_CurrencyInfo
+	C_CurrencyInfo = nil
+	local ok, err = pcall(function()
+		T.eq(ns.MoneyText(700), "7s", "no API: plain text")
+		T.eq(ns.MoneyText(0), "0c")
+	end)
+	C_CurrencyInfo = real
+	assert(ok, err)
+end)
+
+T.test("a goal that only repeats the objective sentence is left out; counted goals stay", function()
+	local ns = setup({ sel = 6805 })
+	local Q = WOW.quests[6805]
+	Q.obj = "Take the powder to Ashlan Stonesmirk."
+	Q.objectives = { { "Take the powder to Ashlan Stonesmirk", 1, 1 } }
+	ns.Show()
+	local B = ns.F.pageBlocks
+	T.ok(not (B.goals[1] and B.goals[1]:IsShown()), "no repeated goal")
+	Q.objectives = { { "Stormer Heart", 2, 6 } }
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.NextFrame()
+	T.eq(B.goals[1]:GetText(), "2/6 Stormer Heart")
+	T.ok(B.goals[1]:IsShown())
+end)

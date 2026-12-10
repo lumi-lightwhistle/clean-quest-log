@@ -1,0 +1,23 @@
+# Globals the add-on may read (tools/check_lua.py). Add a name only when the add-on really uses it.
+# Writes are fixed in check_lua.py: CleanQuestLog, CleanQuestLogDB, CleanQuestLogCharDB, SLASH_CLEANQUESTLOG1.
+
+# Lua 5.1 as WoW ships it
+_G assert error ipairs math next pairs pcall print rawget select setmetatable string table tonumber tostring type
+unpack wipe
+
+# Frames, input, sound
+CreateFrame UIParent WorldFrame UISpecialFrames GameTooltip GameTooltip_Hide CreateColor GetCursorPosition
+GetPhysicalScreenSize PlaySound SOUNDKIT SlashCmdList InCombatLockdown RegisterStateDriver SetOverrideBindingClick
+ClearOverrideBindings GetBindingKey GetCVarBool NineSliceUtil C_Texture C_Timer C_AddOns
+
+# Quest log, items, map, player
+C_QuestLog C_Item Item C_Map QuestUtil QuestLogPushQuest GetQuestLogRewardXP GetQuestLogQuestText
+GetNumQuestLogChoices GetQuestLogChoiceInfo GetNumQuestLogRewards GetQuestLogRewardInfo GetQuestLogRewardMoney
+GetQuestLogItemLink QUEST_TAG_ATLAS UnitLevel UnitXP UnitXPMax GetMaxPlayerLevel UnitFactionGroup IsInGroup
+GetQuestDifficultyColor ITEM_QUALITY_COLORS
+
+# Global strings
+ABANDON_QUEST_CONFIRM ABANDON_QUEST_CONFIRM_WITH_ITEMS ACCEPT CANCEL
+
+# Time
+date

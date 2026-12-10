@@ -1,0 +1,211 @@
+-- Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the
+-- assertions. tools/runtests.py runs every test in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test.
+-- Globals set by the runner: CQL_ROOT (the add-on folder, forward slashes).
+T = { order = {}, tests = {} }
+
+function T.test(name, fn)
+	T.order[#T.order + 1] = name
+	T.tests[name] = fn
+end
+
+-- The .toc's Lua files in load order.
+function T.TocFiles()
+	local out = {}
+	local f = assert(io.open(CQL_ROOT .. "/CleanQuestLog.toc", "rb"))
+	for line in f:read("*a"):gmatch("[^\r\n]+") do
+		if not line:match("^#") and line:match("%.lua%s*$") then
+			out[#out + 1] = (line:gsub("%s+$", ""):gsub("\\", "/"))
+		end
+	end
+	f:close()
+	return out
+end
+
+-- Loads the add-on: every file with ("CleanQuestLog", ns), then ADDON_LOADED and PLAYER_LOGIN (unless opts.noLogin).
+-- opts.db / opts.cdb seed the saved variables; opts.ns is the namespace table to load into (test_dispatch.lua passes
+-- one that records ns.On's registrations).
+function T.Load(opts)
+	opts = opts or {}
+	CleanQuestLogDB = opts.db
+	CleanQuestLogCharDB = opts.cdb
+	local ns = opts.ns or {}
+	for _, file in ipairs(T.TocFiles()) do
+		local chunk = assert(loadfile(CQL_ROOT .. "/" .. file))
+		chunk("CleanQuestLog", ns)
+	end
+	T.ns = ns
+	WOW.Fire("ADDON_LOADED", "CleanQuestLog")
+	if not opts.noLogin then
+		WOW.Fire("PLAYER_LOGIN")
+	end
+	return ns
+end
+
+-- A quest log from the mock's data.js (tests/fixtures/mockdata.lua): zones in data order, quests as WOW.quests.
+function T.MockLog(filter)
+	local D = dofile(CQL_ROOT .. "/tests/fixtures/mockdata.lua")
+	local spec, byZone = {}, {}
+	for _, q in ipairs(D.quests) do
+		if not filter or filter(q) then
+			local z = byZone[q.zone]
+			if not z then
+				z = { name = q.zone }
+				byZone[q.zone] = z
+			end
+			local goals = {}
+			for i, g in ipairs(q.goals or {}) do
+				goals[i] = { g[1] or g.name, g[2] or g.have or 0, g[3] or g.need or 1 }
+			end
+			z[#z + 1] = { id = q.id, title = q.title, level = q.level, complete = q.state == "ready", xp = q.xp or 0,
+				objectives = goals, tag = q.tag, elite = q.elite, desc = q.desc, obj = q.obj, pushable = true,
+				sample = q.sample }
+		end
+	end
+	for _, zone in ipairs(D.zones) do
+		if byZone[zone] then
+			spec[#spec + 1] = byZone[zone]
+		end
+	end
+	WOW.SetLog(spec)
+	WOW.player.level, WOW.player.xp, WOW.player.max = D.player.level, D.player.xp, D.player.max
+	WOW.maxQuests = D.maxQuests or 25
+	return D
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Assertions
+------------------------------------------------------------------------------------------------------------------------
+local function show(v)
+	if type(v) == "string" then
+		return ("%q"):format(v)
+	end
+	return tostring(v)
+end
+
+function T.fail(msg)
+	error(msg, 3)
+end
+
+function T.ok(v, msg)
+	if not v then
+		error((msg or "expected a true value") .. " (got " .. show(v) .. ")", 2)
+	end
+end
+
+function T.eq(a, b, msg)
+	if a ~= b then
+		error((msg and (msg .. ": ") or "") .. "expected " .. show(b) .. ", got " .. show(a), 2)
+	end
+end
+
+function T.near(a, b, tol, msg)
+	tol = tol or 1e-6
+	if type(a) ~= "number" or math.abs(a - b) > tol then
+		error((msg and (msg .. ": ") or "") .. ("expected %s (+/- %s), got %s"):format(show(b), tol, show(a)), 2)
+	end
+end
+
+-- Deep equality for plain tables.
+local function same(a, b, path)
+	if type(a) ~= type(b) then
+		return false, path .. ": " .. show(a) .. " vs " .. show(b)
+	end
+	if type(a) ~= "table" then
+		if a ~= b then
+			return false, path .. ": " .. show(a) .. " vs " .. show(b)
+		end
+		return true
+	end
+	for k, v in pairs(a) do
+		local ok, why = same(v, b[k], path .. "." .. tostring(k))
+		if not ok then
+			return false, why
+		end
+	end
+	for k, v in pairs(b) do
+		if a[k] == nil then
+			return false, path .. "." .. tostring(k) .. ": missing (want " .. show(v) .. ")"
+		end
+	end
+	return true
+end
+
+function T.same(a, b, msg)
+	local ok, why = same(a, b, "value")
+	if not ok then
+		error((msg and (msg .. ": ") or "") .. why, 2)
+	end
+end
+
+function T.raises(fn, msg)
+	if pcall(fn) then
+		error((msg or "expected an error") .. " (none raised)", 2)
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from). Like the real
+-- install it offers both QuestieDB's public API (LibQuestieDB.Quest / .Npc / .Object with .Get, RequireContract) and
+-- Questie's internal module (QuestieLoader "QuestieDB"). opts.api = "both" (default), "public" or "internal";
+-- opts.contract / opts.minContract = the installed QuestieDB's supported range (default 1..5).
+------------------------------------------------------------------------------------------------------------------------
+function T.FakeQuestie(opts)
+	opts = opts or {}
+	local F = dofile(CQL_ROOT .. "/tests/fixtures/chains.lua")
+	T.chains = F
+	local quests = opts.quests or F.quests
+	local api = opts.api or "both"
+	T.reads = { public = 0, internal = 0 }
+	local function row(t, id)
+		local r = t[id]
+		if not r then
+			return nil
+		end
+		return { name = r.name, zoneID = r.zoneID, spawns = r.spawns }
+	end
+	local db = {}
+	function db.QueryQuestSingle(id, field)
+		T.reads.internal = T.reads.internal + 1
+		local q = quests[id]
+		if not q then
+			return nil
+		end
+		return q[field]
+	end
+	function db:GetNPC(id)
+		T.reads.internal = T.reads.internal + 1
+		return row(F.npcs, id)
+	end
+	function db:GetObject(id)
+		T.reads.internal = T.reads.internal + 1
+		return row(F.objects, id)
+	end
+	local function entity(t)
+		return { Get = function(id, key)
+			T.reads.public = T.reads.public + 1
+			local r = t[id]
+			return r and r[key]
+		end }
+	end
+	if api ~= "internal" then
+		local hi, lo = opts.contract or 5, opts.minContract or 1
+		LibQuestieDB = {
+			RequireContract = function(n)
+				return n >= lo and n <= hi
+			end,
+			Quest = entity(quests), Npc = entity(F.npcs), Object = entity(F.objects),
+		}
+	end
+	local xp = {}
+	function xp:GetQuestLogRewardXP(id)
+		local q = quests[id]
+		return q and q.xp or 0
+	end
+	local mods = { QuestieDB = (api ~= "public") and db or nil, QuestXP = xp }
+	QuestieLoader = { ImportModule = function(_, name)
+		return mods[name]
+	end }
+	Questie = { API = { isReady = opts.ready ~= false } }
+	WOW.areaNames = F.zones
+	return F
+end

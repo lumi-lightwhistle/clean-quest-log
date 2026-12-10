@@ -1,0 +1,4 @@
+# Frozen names (tools/names-frozen.txt) the user has had removed with the feature they belonged to, one per line: the
+# name, the date, then why (the rest of the line and # comments are ignored). tools/prereview.py's names lint and
+# tests/test_golden.lua's frozen-name check skip these; any other frozen name that goes missing still fails.
+ns.BuildShadow     2026-12-10  the user had the window's drop shadow removed (docs/decisions.md)

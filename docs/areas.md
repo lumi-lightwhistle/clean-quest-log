@@ -1,0 +1,100 @@
+# Areas: where each part of the window lives
+
+Start here for a change: find the area, look its files up in `docs/REPOMAP.md` (every section and function with its
+line), then read only that slice. The restructure (`RESTRUCTURE-PLAN.md`, R1-R9) is finished: each area has its own
+folder (§3), and this page describes those files. A change that moves or adds a function updates its row here.
+
+`L123` below is a line in the file as it stands. Sizes are `Layout` keys in `Core/Layout.lua` and colours `ns.C` keys in
+`Core/Colors.lua`, each file with one banner section per area (`Layout §Header` L30 = the section's banner line).
+Shared widgets (fonts, atlases, `ns.Media`, the red button, `ns.Tip`, levels helpers, trim rings, inner line, the
+ready icon) are in `Core/Widgets.lua`; the shared number and text helpers (`Logic.Fmt`, `Pct`, `Band`, `GoalName`,
+`DifficultyRGB`) in `Core/Rules.lua`.
+
+| Area | Files | Tokens | Tests | In game |
+|---|---|---|---|---|
+| Header | `UI/Header/TitleBar.lua` (title, book, close box: `ns.BuildTitleBar` L16; ready badge `ns.BuildBadge` L61, `ns.RenderBadge` L101); `UI/Header/Toolbar.lua` (All tab, count pill, search, cog: `ns.BuildToolbar` L18, `ns.RenderToolbar` L162); the cog's menu is in `Settings/Ideas.lua` L101 | Layout §Header L30 (`close`, `book`, `title`, `titleDrag`, `badge`, `all`, `pill`, `pillOld`, `search`, `cog`); C §Header L29 (`titleText`, `badgeRing`, `badgeRim`, `pill`, `cogSlot`, `cogInner`, `cogGear`), `gold`, `code` | layout, list (search, All), ideas (tidy, search, badge), select, golden | `/cql check` toolbar lines; a look at the title and toolbar band |
+| Left pane (list) | `UI/List/ListPane.lua` (creates `ns.ListKit`; pane art in `ns.BuildList` L22, `ns.DrawRows` L81, `ns.RenderList` L122, `ns.ApplyListIdeas` L144); `UI/List/ListRows.lua` (`ns.QuestRGB` L19, rows L31: `makeRow` L87, `fillQuest` L158, `fillZone` L213); `UI/List/Selection.lua` (`ns.SelectQuest` L12, `ns.EnsureSelection` L39, `ns.RestoreSelection` L56, `ns.RevealZone` L61, `ns.MoveSelection` L70, `ns.SetSearch` L79); `UI/List/ListRules.lua` (Rows, ToggleAll, ToggleZone, RightText, RowIcons, Order, Move, MaxOffset, Reveal, AfterAbandon) | Layout §List L55 (`list`, `ls`, `row`, `thumb`, `zone`, `quest`); C §List L40 (`zone`, `count`, `right`, `thumb`, `listFill`, `lightBright`) | list, select, layout, ideas (light, icons), golden | Up / Down over the list; fold a zone; a look |
+| Right pane (page) | `UI/Page/PagePane.lua` (creates `ns.PageKit`; pools `K.Next` L59, `ns.BuildPage` L79, scrolling L213, `ns.ApplyPageIdeas` L231); `UI/Page/PageRender.lua` (`ns.RenderPage` L22: the context, the `K.Add*` in order, stacking, fade); `UI/Page/PageBlocks.lua` (title L108, chips L130, objective and goals L177, turn-in L217, chain link L249, headings L275, description L289); `UI/Page/PageRewards.lua` (cells and plates L18, `ns.MoneyText` L94, rewards blocks L122); `UI/Page/PageInk.lua` (ink rules L14, drop cap L67); `UI/Page/ReadAloud.lua` (`playButton` L27); `UI/Page/PageRules.lua` (`Logic.Collapse` / `Stack` L11, `DropCapSplit` L41); `Data/Spoken.lua` (`ns.SpokenUI`, `ns.SpokenShows` L21); the page's text and rewards come from `Data/Details.lua` (`ns.Snapshot.Details`) | Layout §Page L66 (`page`, `ps`, `corner`, `reward`, `link`, `play`, `meta`, `rules`, `dropcap`); C §Page L50 (`parchment`, `pageThumb`, `ink`, `title`, `chip`, `goalDone`, `meta`, `metaKey`, `link`, `rule`), `trim` | pagefx, stack, turnin, spoken, details, layout, golden | a quest with goals and rewards; a look |
+| Footer | `UI/Footer/XPBar.lua` (`ns.BuildXP` L23, `ns.RenderXP` L206, `ns.XPTooltip` L322); `UI/Footer/XPRules.lua` (`Logic.XP` L15, `Logic.MidX` L58, `Logic.XPTip` L68); `UI/Footer/Buttons.lua` (Abandon / Track / Share / Close: `ns.BuildButtons` L37, `ns.RenderButtons` L77) | Layout §Footer L92 (`xpl`, `xpb`, `spark`, `cap`, `outline`, `streak`, `buttons`, `redCap`); C §Footer L64 (`xpLabel`, `xpMid`, `dash`, `spark`, `xpBottom`, `xpTop`, `xpGhost`), `ice` | xp, abandon (greying), ideas (spark, caps, shimmer), golden | hover the bar; the shimmer moves |
+| Chain drawer | `UI/Drawer/DrawerFrame.lua` (creates `ns.DrawerKit`; box, stone, tab, seal: `ns.BuildDrawer` L86, `ns.ApplyDrawerStone` L314); `UI/Drawer/DrawerSlide.lua` (the slide L37 with `ns.SetDrawer` L98, `ns.ResetStep` L105, `ns.RestoreDrawerWant` L110, `ns.SyncDrawer` L114; Show on map L119); `UI/Drawer/ChainRows.lua` (rows `makeRow` L71, details `ns.MakeChainDetail` L111, `fillDetail` L156); `UI/Drawer/ChainRender.lua` (`layoutChain` L23, scrolling L122, `ns.RenderDrawer` L170); `Data/ChainRules.lua` (the chain rules, `Logic.Chain` L159); `Data/Questie.lua` (`Q.Chain` L314, `Q.Place` L224, `Q.Turnin` L280) | Layout §Drawer L108 (`drawer`, `tab`, `chainRow`, `chain`); C §Drawer L75 (`drawerBottom`, `drawerTop`, `tabCount`, `chainStep`, `chainSum`, `done`, `next`, `future`, `pathDone`, `pathAhead`, `detail`, `detailKey`, `detailVal`) | chain, chainrows, drawer, golden | open and close; a chained quest (one that scrolls, one with objects) |
+| Popups, toasts | `UI/Popups/Abandon.lua` (the game's own abandon confirmation L12, abandon items L31, the popup `ns.Abandon` L97: `A.Open` L172, `A.Accept` L203; its events; `ns.BuildPopup` L291); `UI/Popups/Toast.lua` (`ns.BuildToast` L12, `ns.Toast` L41) | Layout §Popups L132 (`pop` with `top`, `toast`); C §Popups L92 (`popupText`) | abandon, golden (popup state) | open the abandon popup, Cancel; Esc order |
+| Frame art | `UI/Frame/Window.lua` (window, face and drag in `ns.BuildFrame` L74, which calls the other builders in today's order; levels `ns.ApplyLevels` L15, `ns.LevelNew` L47); `UI/Frame/FrameArt.lua` (stone and edges `ns.BuildFrameStone` L16, gild and knots `ns.BuildFrameGild` L42, `ns.ApplyFrameIdeas` L109); `Core/Widgets.lua` (`ns.SetGradient` L80, `ns.RedButton` L144, `ns.Tip` L221, `ns.SetTreeLevel` L252, `ns.SlimScroll` L264 (the page's and the drawer's scroll), `ns.TrimRings` L292); `Media/` (made by `tools/make_art.py`) | Layout §Frame L10 (`k`, `topDrop`, `win`, `fbg`, `edges`, `top`, `bot`, `knots`); C §Frame L22 (`warm`, `gild`, `trim`) | drawer (levels, face), ideas (the frame ones), layout, golden | a look at the whole window |
+| Data | `Data/Snapshot.lua` (the model `ns.M`: `S.Build` L113, `S.Signature` L159 (one reused parts table); keeping it current L192, `S.Shown` L219, `S.Watchdog` L264; `S.Report` L273); `Data/Details.lua` (the details cache: `D.Open` L88, `D.Reread` L116, its data events); `Data/Questie.lua`; `Core/Core.lua` §Secret values L13 (`ns.Public`) | none | snapshot, live, details, chain, check, spoken | `/cql check <questID>`; the `lastError` probe |
+| Input, keys | `App/Lifecycle.lua` (creates `ns.Input`; `ns.RenderAll` L20; show / hide / toggle and the ticker L45, `ns.OpenQuest` L137); `App/Keys.lua` (the L key L8, Esc L47, arrow keys L66, their frames L90); `App/Boot.lua` (building at PLAYER_LOGIN, `I.Build` L9, and the handlers); `App/Check.lua` (`/cql check`, `ns.CheckLines` L81); `Core/Core.lua` (events L27, public API L87, slash L103) | none | keys, select, check, dispatch | L, Esc order, arrows (combat items stay on the user's checklist) |
+| Settings, ideas | `Settings/Settings.lua` (`ns.LoadSettings` L10, the setters L46: `ns.SavePoint`, `ns.SaveSelected`, `ns.SaveDrawerWant`, `ns.SaveChecks`); `Settings/Ideas.lua` (`ns.IDEAS` L9, `ns.Idea` L31, `ns.IDEA_APPLY` L39, `ns.SetIdea` L73, `ns.SetAllIdeas` L85, the cog's menu L101); `Core/State.lua` (creates `ns.S`, `ns.F`; its header lists each field's owner) | none | ideas, list (closed zones), select (saved quest), drawer (want) | the cog menu: switch one idea off and on |
+
+## To change X, edit Y
+- Pill place or size: Layout `pill` (+ test_layout).
+- Row height: Layout `row.h`.
+- The list's right-column text: `Logic.RightText` (UI/List/ListRules.lua) + test_list.
+- Rewards: UI/Page/PageRewards.lua (`grid`, `plate`, `K.AddRewards`, `makeReward` / `makePlate`, Layout `reward`,
+  `ns.MoneyText`).
+- Spacing between page blocks: the `K.Add(ctx, mt, mb, ...)` margins in UI/Page/PageBlocks.lua and PageRewards.lua
+  + `Logic.Stack` (UI/Page/PageRules.lua) + test_stack.
+- Drop cap: UI/Page/PageInk.lua §Drop cap + Layout `dropcap` + test_pagefx.
+- A new page block: a place function and a `K.Add*` in UI/Page/PageBlocks.lua, called from `ns.RenderPage` in
+  page order (UI/Page/PageRender.lua); a pooled string or texture gets a `K.MAKE` maker.
+- XP labels: `Logic.XP` / `Logic.XPTip` (UI/Footer/XPRules.lua) + test_xp.
+- Button greying: `ns.RenderButtons` (UI/Footer/Buttons.lua) + test_abandon.
+- Chain rules: Data/ChainRules.lua + test_chain (fixtures from `tools/make_chain_fixtures.py`).
+- Drawer rows: UI/Drawer/ChainRows.lua `makeRow`, `fillDetail` and UI/Drawer/ChainRender.lua `layoutChain` + Layout
+  `chainRow` + test_chainrows.
+- Scrolling (page or drawer): `ns.SlimScroll` (Core/Widgets.lua), called by each area's `drawScroll`.
+- Popup place: Layout `pop.top`. Popup rules: `A.Accept` (UI/Popups/Abandon.lua) + test_abandon.
+- Frame levels: `ns.ApplyLevels` (UI/Frame/Window.lua); sibling frames tie (`docs/agents/quirks.md`).
+- A new quest field: `S.Build` (Data/Snapshot.lua) + test_snapshot.
+- Esc order: `escStep` (App/Keys.lua) + test_keys.
+- A new idea: a row in `ns.IDEAS` and its appliers in `ns.IDEA_APPLY` (both Settings/Ideas.lua), the area's render,
+  + test_ideas.
+- A size or a colour: its area's section in Core/Layout.lua or Core/Colors.lua (UI code writes no literal one).
+- A saved field another area writes: a setter in Settings/Settings.lua (listed in tools/names-added.txt).
+
+## Kits: the helpers an area's files share
+Three areas split one screen part over several files; their shared local helpers sit on a kit table. The file
+named below creates it and loads before every user; the others take it as `local K = ns.<Kit>`. A kit is for its
+own folder only (the kits lint); other areas call the area's `ns.*` functions.
+
+| Kit | Created in | Entries (where defined) |
+|---|---|---|
+| `ns.ListKit` | UI/List/ListPane.lua | `MakeRow`, `ShowParts`, `FillQuest`, `FillZone` (ListRows) |
+| `ns.PageKit` | UI/Page/PagePane.lua | `Next`, `EndPools`, `MAKE` (the pools' makers: chips, goals, heads, paras in PageBlocks; labels, cells, plates in PageRewards; headRules in PageInk), `Para`, `PlacePara`, `DrawScroll` (PagePane); `Add` (PageRender); `FirstPara`, `AddTitle`, `AddChips`, `AddGoals`, `AddTurnin`, `AddChain`, `AddHeading`, `AddDescription` (PageBlocks); `MakeReward`, `MakePlate`, `AddRewards` (PageRewards); `PlaceTitleRules`, `PlaceHeadingRule`, `PlaceDropCap` (PageInk); `PlayButton` (ReadAloud) |
+| `ns.DrawerKit` | UI/Drawer/DrawerFrame.lua | `Gradient` (DrawerFrame); `PathPiece`, `MakeRow`, `FillDetail` (ChainRows) |
+
+## Area notes from the build
+- **Header:** the cog is CQT's gear (Kerzo's can't ship); the search box border is Blizzard's art and overhangs its
+  frame; the pill's width depends on the game's space width (`docs/decisions.md`).
+- **Left pane:** with the row-light idea off the selected band is the flat orange (1, .5, .25) (`SEL_BAND`); on,
+  the quest colour, and a hovered title brightens to min(1, c x 1.25). `F.listArea` sits under `F.listHolder` so the
+  art doesn't cover the rows.
+- **Right pane:** blocks stack with CSS margin collapsing; the turn-in line (key #6e5434, value #2e1d0a) wraps as one
+  string when it doesn't fit; the chain link is an inline-block in its own line box. Read aloud shows only when
+  Spoken has audio for the quest. The drop cap uses the in-game font metrics (`docs/agents/quirks.md`).
+- **Footer:** the XP numbers all come from `Logic.XP` / `Logic.XPTip`; at max level the End caps are set before the
+  early return.
+- **Chain drawer:** a row click toggles `S.step` (nil -> `Logic.DefaultStep`, -1 = none); the box grows with its
+  content to an inner 404, then scrolls (wheel 54 = 3 rows); a new quest resets the scroll (`S.drawerOff`). Draw
+  order: area = inner + 1, content + 2, rows and details + 3, the map button + 4, all under the face.
+- **Popups:** our abandon popup is a plain frame (level L+30) with `DialogBorderDarkTemplate` as its art child and
+  the text on its own child (L+31); it sits at the top centre of the screen, child of UIParent (`docs/decisions.md`).
+- **Data:** Questie data goes through the public QuestieDB API when it can (`docs/agents/quirks.md`). Details are
+  final only when confirmed, named and read with the quest selected.
+
+## Shared state: who owns it
+`python tools/prereview.py` fails on an assignment outside its owner (the owners lint, an error since R9). It reads
+assignments only (`ns.db.checks = x`): a write through a local alias (`local t = ns.db.checks; t[1] = x`) passes it,
+so a reviewer still checks those.
+
+| Field | Written in | Owner |
+|---|---|---|
+| `ns.S`, `ns.F` (created) | Core/State.lua (since R3) | the same |
+| `ns.db`, `ns.cdb`, `CleanQuestLogDB`, `CleanQuestLogCharDB` | Settings/Settings.lua (`ns.LoadSettings`, since R3) | the same |
+| `db.ideas` | Settings/Ideas.lua (`SetIdea`, `SetAllIdeas`, since R3) | the same |
+| `db.point`, `db.checks`, `cdb.selected`, `cdb.drawerWant` | Settings/ setters since R3 (`ns.SavePoint`, `ns.SaveChecks`, `ns.SaveSelected`, `ns.SaveDrawerWant`), called by UI/Frame/Window.lua, App/Check.lua, UI/List/Selection.lua, UI/Drawer/DrawerSlide.lua | the same |
+| `cdb.closed` | UI/List/Selection.lua (`ns.RevealZone`, called by OpenQuest, since R4), ListRules' ToggleZone / ToggleAll through Selection | the same |
+| `S.sel` | UI/List/Selection.lua (with `ns.EnsureSelection` and `ns.RestoreSelection` since R4) | the same |
+| `S.q`, `S.qRaw`, `S.qShut`, `S.offset` | UI/List/ (OpenQuest's reveal through `ns.RevealZone` since R4) | the same |
+| `S.step` | UI/Drawer/ (`SelectQuest` resets it through `ns.ResetStep` since R4) | the same |
+| `S.want` | UI/Drawer/DrawerSlide.lua (the restore at login is `ns.RestoreDrawerWant` since R4) | the same |
+| `S.pageOff` / `S.drawerOff` | UI/Page/ (PagePane, PageRender) / UI/Drawer/ChainRender.lua (each keeps what `ns.SlimScroll` returns) | the same |
+| `ns.M` | Data/Snapshot.lua | the same |
+| each `F` key | the file that builds it (`docs/REPOMAP.md`, Frame registry) | the same |

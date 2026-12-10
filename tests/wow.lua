@@ -1,0 +1,1592 @@
+-- A stand-in for the WoW client API, enough to load Clean Quest Log outside the game and test it (tests/run.lua).
+-- It is not an emulator. Frames keep what the tests read (levels, shown state, mouse, anchors, sizes, parents,
+-- regions, scripts, text, draw layers and sublevels, animation loop modes); every other method listed in NOOP does
+-- nothing but remember its last arguments (f._calls[name], for the golden frame tree), and an unknown method is an
+-- error, so the add-on can't call something the stand-in doesn't know about without the tests saying so.
+--
+-- WOW.now                 the clock GetTime() reads; WOW.Advance(seconds) moves it, running OnUpdate scripts,
+--                         C_Timer callbacks and tickers in 0.05 s steps
+-- WOW.log                 the quest log top to bottom: { header = "Zone", collapsed = bool } or { quest = id }
+-- WOW.quests[id]          { title, level, complete, xp, objectives, tag, elite, desc, obj, choices, rewards, money,
+--                           items (abandon items, item IDs), pushable, canAbandon }
+-- WOW.collapseHides       true: GetInfo skips quests under a collapsed header (the in-game unknown, PLAN.md 4.11)
+-- WOW.xpSelected          true: GetQuestLogRewardXP reads the selected quest, not its argument
+-- WOW.lockdown            InCombatLockdown(); WOW.inCombat drives the "[combat]" state driver
+-- WOW.bindings[key]       { owner, button } from SetOverrideBindingClick
+-- WOW.Fire(event, ...)    sends an event to every frame that registered it
+-- WOW.Reset()             empties the game side; tests/run.lua calls it before each suite
+
+WOW = { now = 1000, frames = {}, printed = {}, calls = {} }
+
+local function count(name)
+	WOW.calls[name] = (WOW.calls[name] or 0) + 1
+end
+
+function WOW.Reset()
+	WOW.log, WOW.quests, WOW.watches = {}, {}, {}
+	WOW.collapseHides, WOW.xpSelected = false, false
+	WOW.lockdown, WOW.inCombat = false, false
+	WOW.bindings, WOW.bindKeys = {}, { TOGGLEQUESTLOG = { "L" } }
+	WOW.cvars = { ActionButtonUseKeyDown = "1" }
+	WOW.selected = 0
+	WOW.staged = 0
+	WOW.abandoned, WOW.setAbandon, WOW.selectCalls = {}, {}, {}
+	WOW.items, WOW.itemCallbacks = {}, {}
+	WOW.rewardData, WOW.loadRequests = {}, {}
+	WOW.player = { level = 56, xp = 7802, max = 187900, faction = "Alliance", maxLevel = 60 }
+	WOW.addons = {}
+	WOW.inGroup = false
+	WOW.missingAtlas = {}
+	WOW.mouseOver = {}
+	WOW.tooltip = { lines = {}, shown = false }
+	WOW.printed = {}
+	WOW.calls = {}
+	WOW.keyboardCalls = {}
+	WOW.timers, WOW.tickers = {}, {}
+	WOW.popups = {}
+	WOW.maxQuests = 25
+	for i = 1, 4 do
+		local p = _G["StaticPopup" .. i]
+		if p then
+			p:Hide()
+			p.which = nil
+		end
+	end
+	if GameTooltip then
+		GameTooltip:Hide()
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Frames
+------------------------------------------------------------------------------------------------------------------------
+-- Methods the stand-in doesn't model. Each does nothing except remember its last arguments in f._calls[name]
+-- ({ n = count, ... }), so the golden frame tree (tests/test_golden.lua) sees the visual calls: SetTexCoord,
+-- SetBlendMode, SetGradient, SetRotation, SetJustifyH / V, SetWordWrap, SetSpacing, the animation settings and the
+-- rest. Recording changes no behaviour: every one still returns nothing.
+local NOOP = {}
+for name in ([[SetClampedToScreen SetMovable RegisterForDrag SetUserPlaced SetDontSavePosition
+	SetHitRectInsets SetJustifyH SetJustifyV SetShadowOffset SetShadowColor SetSpacing SetMaxLines SetNonSpaceWrap
+	SetTexCoord SetBlendMode SetDesaturated SetHorizTile SetVertTile SetSnapToPixelGrid
+	SetTexelSnappingBias SetRotation SetGradient SetClipsChildren StartMoving
+	StopMovingOrSizing SetResizable SetPropagateMouseClicks SetPropagateMouseMotion RegisterForClicks
+	SetMotionScriptsWhileDisabled SetAutoFocus SetMaxLetters SetTextInsets SetFontObject SetNormalFontObject
+	SetHighlightFontObject SetDisabledFontObject SetPushedTextOffset SetDuration SetOrder SetFromAlpha
+	SetToAlpha SetOffset SetScaleFrom SetScaleTo SetSmoothing SetStartDelay SetOrigin SetChildKey SetTarget
+	SetDegrees SetEndDelay SetWordWrap SetIgnoreParentAlpha SetIgnoreParentScale SetClampRectInsets
+	SetHighlightLocked LockHighlight UnlockHighlight SetCountInvisibleLetters SetHistoryLines SetMultiLine
+	SetTextToFit SetObeyStepOnDrag SetMinMaxValues SetValueStep SetOrientation SetStatusBarTexture SetVertexOffset
+	SetAlphaGradient SetMask SetFixedFrameStrata SetFixedFrameLevel SetFlattensRenderLayers SetCollapsesLayout
+	SetToplevel SetDisplayInfo SetScrollChild SetHorizontalScroll SetCursorPosition HighlightText EnableMouseWheel
+	SetMouseClickEnabled SetMouseMotionEnabled SetDrawEdge RegisterUnitEvent]]):gmatch("%S+") do
+	NOOP[name] = function(self, ...)
+		if type(self) ~= "table" then
+			return
+		end
+		local calls = rawget(self, "_calls")
+		if not calls then
+			calls = {}
+			rawset(self, "_calls", calls)
+		end
+		calls[name] = { n = select("#", ...), ... }
+	end
+end
+WOW.FORBIDDEN = { EnableKeyboard = true, SetPropagateKeyboardInput = true } -- PLAN.md 4.12: never called
+
+local Frame = {}
+local methods = {}
+
+local function new(kind, parent, name)
+	local f = setmetatable({ _kind = kind, _scripts = {}, _events = {}, _shown = true, _points = {}, _children = {},
+		_regions = {}, _alpha = 1, _scale = 1, _level = 0, _mouse = false, _attrs = {}, _enabled = true }, Frame)
+	if name then
+		f._name = name
+		_G[name] = f
+	end
+	WOW.frames[#WOW.frames + 1] = f
+	return f
+end
+
+Frame.__index = function(self, key)
+	local m = methods[key]
+	if m then
+		return m
+	end
+	if NOOP[key] then
+		return NOOP[key]
+	end
+	if WOW.FORBIDDEN[key] then
+		return function()
+			WOW.keyboardCalls[#WOW.keyboardCalls + 1] = key
+		end
+	end
+	return nil
+end
+
+local REGION_KINDS = { Texture = true, FontString = true, MaskTexture = true, Line = true }
+
+function methods:GetObjectType()
+	return self._kind
+end
+function methods:IsObjectType(kind)
+	return self._kind == kind or (kind == "Frame" and not REGION_KINDS[self._kind] and self._kind ~= "AnimationGroup")
+end
+function methods:GetName()
+	return self._name
+end
+function methods:GetParent()
+	return self._parent
+end
+function methods:SetParent(parent)
+	local old = self._parent
+	if old then
+		local list = REGION_KINDS[self._kind] and old._regions or old._children
+		for i = #list, 1, -1 do
+			if list[i] == self then
+				table.remove(list, i)
+			end
+		end
+	end
+	self._parent = parent
+	if parent then
+		local list = REGION_KINDS[self._kind] and parent._regions or parent._children
+		list[#list + 1] = self
+	end
+end
+function methods:GetChildren()
+	return unpack(self._children)
+end
+function methods:GetNumChildren()
+	return #self._children
+end
+function methods:GetRegions()
+	return unpack(self._regions)
+end
+function methods:SetScript(handler, fn)
+	self._scripts[handler] = fn
+end
+function methods:GetScript(handler)
+	return self._scripts[handler]
+end
+function methods:HookScript(handler, fn)
+	local old = self._scripts[handler]
+	self._scripts[handler] = function(...)
+		if old then
+			old(...)
+		end
+		return fn(...)
+	end
+end
+function methods:HasScript()
+	return true
+end
+function methods:RegisterEvent(event)
+	self._events[event] = true
+end
+function methods:UnregisterEvent(event)
+	self._events[event] = nil
+end
+function methods:UnregisterAllEvents()
+	self._events = {}
+end
+function methods:IsEventRegistered(event)
+	return self._events[event] or false
+end
+local function run(self, handler, ...)
+	local fn = self._scripts[handler]
+	if fn then
+		return fn(self, ...)
+	end
+end
+WOW.RunScript = run
+function methods:IsVisible()
+	local f = self
+	while f do
+		if not f._shown then
+			return false
+		end
+		f = f._parent
+	end
+	return true
+end
+function methods:Show()
+	if not self._shown then
+		self._shown = true
+		if self:IsVisible() then
+			run(self, "OnShow")
+		end
+	end
+end
+function methods:Hide()
+	if self._shown then
+		local was = self:IsVisible()
+		self._shown = false
+		if was then
+			run(self, "OnHide")
+		end
+	end
+end
+function methods:SetShown(shown)
+	if shown then
+		self:Show()
+	else
+		self:Hide()
+	end
+end
+function methods:IsShown()
+	return self._shown
+end
+-- A frame "using its parent's level" (the game's DialogBorderDarkTemplate, seen in game 9 Dec 2026) draws at its
+-- parent's level and ignores SetFrameLevel.
+function methods:SetFrameLevel(level)
+	if self._useParentLevel then
+		return
+	end
+	self._level = level
+end
+function methods:GetFrameLevel()
+	if self._useParentLevel and self._parent then
+		return self._parent:GetFrameLevel()
+	end
+	return self._level
+end
+function methods:IsUsingParentLevel()
+	return self._useParentLevel and true or false
+end
+function methods:Raise()
+	self._level = self._level + 1
+end
+function methods:SetFrameStrata(strata)
+	self._strata = strata
+end
+function methods:GetFrameStrata()
+	return self._strata or "MEDIUM"
+end
+function methods:EnableMouse(on)
+	self._mouse = on and true or false
+end
+function methods:IsMouseEnabled()
+	return self._mouse
+end
+function methods:IsMouseOver()
+	return WOW.mouseOver[self] and true or false
+end
+function methods:SetAlpha(a)
+	self._alpha = a
+end
+function methods:GetAlpha()
+	return self._alpha
+end
+function methods:SetScale(s)
+	self._scale = s
+end
+function methods:GetScale()
+	return self._scale
+end
+function methods:GetEffectiveScale()
+	local s, f = 1, self
+	while f do
+		s = s * (f._scale or 1)
+		f = f._parent
+	end
+	return s
+end
+function methods:SetAttribute(k, v)
+	self._attrs[k] = v
+end
+function methods:GetAttribute(k)
+	return self._attrs[k]
+end
+function methods:SetID(id)
+	self._id = id
+end
+function methods:GetID()
+	return self._id or 0
+end
+
+-- Anchors and sizes
+function methods:SetPoint(point, a, b, c, d)
+	local rel, relPoint, x, y
+	if type(a) == "table" then
+		rel, relPoint, x, y = a, b, c, d
+		if type(relPoint) == "number" then
+			relPoint, x, y = point, b, c
+		end
+	elseif type(a) == "string" then
+		rel, relPoint, x, y = _G[a], b, c, d
+	elseif type(a) == "number" then
+		rel, relPoint, x, y = self._parent, point, a, b
+	else
+		rel, relPoint, x, y = self._parent, relPoint or point, 0, 0
+	end
+	for i, p in ipairs(self._points) do
+		if p[1] == point then
+			table.remove(self._points, i)
+			break
+		end
+	end
+	self._points[#self._points + 1] = { point, rel, relPoint or point, x or 0, y or 0 }
+end
+function methods:ClearAllPoints()
+	self._points = {}
+	self._all = nil
+end
+function methods:SetAllPoints(rel)
+	rel = rel or self._parent
+	self._points = { { "TOPLEFT", rel, "TOPLEFT", 0, 0 }, { "BOTTOMRIGHT", rel, "BOTTOMRIGHT", 0, 0 } }
+	self._all = rel
+end
+function methods:GetNumPoints()
+	return #self._points
+end
+function methods:GetPoint(i)
+	local p = self._points[i or 1]
+	if p then
+		return p[1], p[2], p[3], p[4], p[5]
+	end
+end
+function methods:SetSize(w, h)
+	self._w, self._h = w, h
+end
+function methods:SetWidth(w)
+	self._w = w
+end
+function methods:SetHeight(h)
+	self._h = h
+end
+function methods:GetWidth()
+	if self._w then
+		return self._w
+	end
+	if self._all then
+		return self._all:GetWidth()
+	end
+	if #self._points >= 2 then
+		local l, _, r = WOW.AbsRect(self)
+		if l then
+			return (r - l) / self:GetEffectiveScale()
+		end
+	end
+	if self._kind == "FontString" then
+		return self:GetStringWidth()
+	end
+	return 0
+end
+function methods:GetHeight()
+	if self._h then
+		return self._h
+	end
+	if self._all then
+		return self._all:GetHeight()
+	end
+	if #self._points >= 2 then
+		local _, t, _, b = WOW.AbsRect(self)
+		if t then
+			return (t - b) / self:GetEffectiveScale()
+		end
+	end
+	if self._kind == "FontString" then
+		return self:GetStringHeight()
+	end
+	return 0
+end
+function methods:GetSize()
+	return self:GetWidth(), self:GetHeight()
+end
+-- Anchor resolution: a region's rectangle in absolute (scale 1) units, y up, from its anchors, sizes and scales.
+-- UIParent and WorldFrame fill the screen. Offsets are in the region's own scale. Returns nil when unresolved.
+local resolving = {}
+local function absRect(r)
+	if r == UIParent or r == WorldFrame then
+		return 0, 768, UIParent._w, 0
+	end
+	if resolving[r] or #r._points == 0 then
+		return nil
+	end
+	resolving[r] = true
+	local es = r:GetEffectiveScale()
+	local L, R, T, B, CX, CY
+	for _, p in ipairs(r._points) do
+		local pt, rel, relPt, x, y = p[1], p[2], p[3], p[4], p[5]
+		local rl, rt, rr, rb
+		if rel then
+			rl, rt, rr, rb = absRect(rel)
+		end
+		if not rl then
+			resolving[r] = nil
+			return nil
+		end
+		local ax = relPt:find("LEFT") and rl or relPt:find("RIGHT") and rr or (rl + rr) / 2
+		local ay = relPt:find("TOP") and rt or relPt:find("BOTTOM") and rb or (rt + rb) / 2
+		ax, ay = ax + x * es, ay + y * es
+		if pt:find("LEFT") then
+			L = ax
+		elseif pt:find("RIGHT") then
+			R = ax
+		else
+			CX = ax
+		end
+		if pt:find("TOP") then
+			T = ay
+		elseif pt:find("BOTTOM") then
+			B = ay
+		else
+			CY = ay
+		end
+	end
+	resolving[r] = nil
+	local w = r._w or (r._kind == "FontString" and r:GetStringWidth()) or nil
+	local h = r._h or (r._kind == "FontString" and r:GetStringHeight()) or nil
+	w, h = w and w * es, h and h * es
+	if not (L and R) then
+		if L and w then
+			R = L + w
+		elseif R and w then
+			L = R - w
+		elseif CX and w then
+			L, R = CX - w / 2, CX + w / 2
+		else
+			return nil
+		end
+	end
+	if not (T and B) then
+		if T and h then
+			B = T - h
+		elseif B and h then
+			T = B + h
+		elseif CY and h then
+			T, B = CY + h / 2, CY - h / 2
+		else
+			return nil
+		end
+	end
+	return L, T, R, B
+end
+WOW.AbsRect = absRect
+
+local function edge(self, i)
+	local v = select(i, absRect(self))
+	return v and v / self:GetEffectiveScale()
+end
+function methods:GetLeft()
+	return edge(self, 1)
+end
+function methods:GetTop()
+	return edge(self, 2)
+end
+function methods:GetRight()
+	return edge(self, 3)
+end
+function methods:GetBottom()
+	return edge(self, 4)
+end
+function methods:GetRect()
+	local l, t, r, b = absRect(self)
+	if not l then
+		return nil
+	end
+	local es = self:GetEffectiveScale()
+	return l / es, b / es, (r - l) / es, (t - b) / es
+end
+
+-- Text
+function methods:SetText(t)
+	if self._kind == "Button" or self._kind == "CheckButton" then
+		local fs = self._fontString
+		if fs then
+			fs:SetText(t)
+		end
+		self._text = t
+		return
+	end
+	self._text = t ~= nil and tostring(t) or nil
+	if self._kind == "EditBox" then
+		run(self, "OnTextChanged", self._userInput or false)
+	end
+end
+function methods:GetText()
+	if (self._kind == "Button" or self._kind == "CheckButton") and self._fontString then
+		return self._fontString:GetText()
+	end
+	return self._text
+end
+function methods:SetFormattedText(fmt, ...)
+	self:SetText(fmt:format(...))
+end
+function methods:SetFont(path, size, flags)
+	self._font = { path, size, flags }
+	return true
+end
+function methods:GetFont()
+	local f = self._font or { "Fonts\\FRIZQT__.TTF", 12, "" }
+	return f[1], f[2], f[3]
+end
+-- Text width: a fixed 0.5 em per character (letters only; colour codes and texture escapes stripped).
+local function plain(t)
+	return tostring(t or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "  ")
+end
+function methods:GetStringWidth()
+	local size = self._font and self._font[2] or 12
+	return #plain(self._text) * size * 0.5
+end
+function methods:GetUnboundedStringWidth()
+	return self:GetStringWidth()
+end
+function methods:GetStringHeight()
+	local size = self._font and self._font[2] or 12
+	if not self._text or self._text == "" then
+		return 0
+	end
+	local w = self._w
+	local lines = 1
+	if w and w > 0 then
+		lines = math.max(1, math.ceil(self:GetStringWidth() / w))
+	end
+	return lines * size * 1.15
+end
+function methods:GetLineHeight()
+	return self._font and self._font[2] or 12
+end
+function methods:IsTruncated()
+	return self._w and self:GetStringWidth() > self._w or false
+end
+function methods:GetNumLines()
+	return 1
+end
+function methods:SetFontString(fs)
+	self._fontString = fs
+end
+function methods:GetFontString()
+	return self._fontString
+end
+function methods:SetTextColor(r, g, b, a)
+	self._color = { r, g, b, a }
+end
+function methods:GetTextColor()
+	local c = self._color or { 1, 1, 1, 1 }
+	return c[1], c[2], c[3], c[4]
+end
+
+-- Textures. SetTexture's wrap and filter arguments and SetAtlas's are kept as given (_texArgs, _atlasArgs).
+function methods:SetTexture(tex, ...)
+	self._texture = tex
+	self._atlas = nil
+	self._texArgs = select("#", ...) > 0 and { n = select("#", ...), ... } or nil
+	return true
+end
+function methods:GetTexture()
+	return self._texture
+end
+function methods:SetColorTexture(r, g, b, a)
+	self._texture = "color"
+	self._colorTex = { r, g, b, a }
+end
+function methods:SetAtlas(name, ...)
+	if WOW.missingAtlas[name] then
+		return false
+	end
+	self._atlas = name
+	self._atlasArgs = select("#", ...) > 0 and { n = select("#", ...), ... } or nil
+	return true
+end
+function methods:GetAtlas()
+	return self._atlas
+end
+-- Button art: Set<State>Atlas / Set<State>Texture make (or reuse) the state's texture region.
+for _, state in ipairs({ "Normal", "Pushed", "Highlight", "Disabled" }) do
+	local key = "_" .. state:lower()
+	local function region(self)
+		if not self[key] then
+			self[key] = self:CreateTexture(nil, state == "Highlight" and "HIGHLIGHT" or "ARTWORK")
+			self[key]:SetAllPoints(self)
+		end
+		return self[key]
+	end
+	methods["Set" .. state .. "Atlas"] = function(self, name)
+		return region(self):SetAtlas(name)
+	end
+	methods["Set" .. state .. "Texture"] = function(self, tex)
+		region(self):SetTexture(tex)
+	end
+	methods["Get" .. state .. "Texture"] = function(self)
+		return self[key]
+	end
+end
+function methods:SetVertexColor(r, g, b, a)
+	self._vertex = { r, g, b, a }
+end
+function methods:GetVertexColor()
+	local c = self._vertex or { 1, 1, 1, 1 }
+	return c[1], c[2], c[3], c[4]
+end
+-- Regions keep their draw layer, the template they name and their sublevel (the drawer orders overlapping textures by
+-- sublevel); SetDrawLayer changes both. Masks: AddMaskTexture / RemoveMaskTexture keep the list (_masks).
+local function newRegion(kind, parent, name, layer, inherits, sublevel)
+	local t = new(kind, nil, name)
+	t:SetParent(parent)
+	t._layer, t._inherits, t._sublevel = layer, inherits, sublevel
+	return t
+end
+function methods:CreateTexture(name, layer, inherits, sublevel)
+	return newRegion("Texture", self, name, layer, inherits, sublevel)
+end
+function methods:CreateMaskTexture(name, layer, inherits, sublevel)
+	return newRegion("MaskTexture", self, name, layer, inherits, sublevel)
+end
+function methods:CreateLine(name, layer, inherits, sublevel)
+	return newRegion("Line", self, name, layer, inherits, sublevel)
+end
+function methods:CreateFontString(name, layer, inherits)
+	return newRegion("FontString", self, name, layer, inherits, nil)
+end
+function methods:GetDrawLayer()
+	return self._layer, self._sublevel or 0
+end
+function methods:SetDrawLayer(layer, sublevel)
+	self._layer, self._sublevel = layer, sublevel
+end
+function methods:AddMaskTexture(mask)
+	self._masks = self._masks or {}
+	for _, m in ipairs(self._masks) do
+		if m == mask then
+			return
+		end
+	end
+	self._masks[#self._masks + 1] = mask
+end
+function methods:RemoveMaskTexture(mask)
+	for i = #(self._masks or {}), 1, -1 do
+		if self._masks[i] == mask then
+			table.remove(self._masks, i)
+		end
+	end
+end
+
+-- Buttons
+function methods:Enable()
+	self._enabled = true
+end
+function methods:Disable()
+	self._enabled = false
+end
+function methods:SetEnabled(on)
+	self._enabled = on and true or false
+end
+function methods:IsEnabled()
+	return self._enabled
+end
+function methods:Click(button, down)
+	if self._enabled then
+		run(self, "PreClick", button or "LeftButton", down)
+		run(self, "OnClick", button or "LeftButton", down)
+		run(self, "PostClick", button or "LeftButton", down)
+	end
+end
+for _, part in ipairs({ "Normal", "Pushed", "Highlight", "Disabled" }) do
+	methods["Get" .. part .. "Texture"] = function(self)
+		self["_" .. part] = self["_" .. part] or self:CreateTexture()
+		return self["_" .. part]
+	end
+end
+function methods:SetChecked(on)
+	self._checked = on and true or false
+end
+function methods:GetChecked()
+	return self._checked
+end
+
+-- Edit boxes
+function methods:SetFocus()
+	WOW.focus = self
+end
+function methods:ClearFocus()
+	if WOW.focus == self then
+		WOW.focus = nil
+	end
+end
+function methods:HasFocus()
+	return WOW.focus == self
+end
+
+-- Scroll frames
+function methods:SetVerticalScroll(v)
+	self._vscroll = v
+end
+function methods:GetVerticalScroll()
+	return self._vscroll or 0
+end
+function methods:GetVerticalScrollRange()
+	return self._vrange or 0
+end
+
+-- Animation groups: Play records the state; WOW.FinishAnimations() runs OnFinished. SetLooping keeps the loop mode
+-- ("REPEAT" or "BOUNCE" loops; "NONE" doesn't), so FinishAnimations leaves a looping group (the shimmer) playing.
+function methods:SetLooping(mode)
+	self._loop = mode
+	self._looping = mode == "REPEAT" or mode == "BOUNCE"
+end
+function methods:GetLooping()
+	return self._loop or "NONE"
+end
+function methods:CreateAnimationGroup()
+	local g = new("AnimationGroup")
+	g._parent = self
+	g._anims = {}
+	return g
+end
+function methods:CreateAnimation(kind)
+	local a = new(kind or "Animation")
+	a._parent = self
+	self._anims[#self._anims + 1] = a
+	return a
+end
+function methods:Play()
+	self._playing = true
+	self._plays = (self._plays or 0) + 1
+	run(self, "OnPlay")
+end
+function methods:Stop()
+	if self._playing then
+		self._playing = false
+		run(self, "OnStop")
+	end
+end
+function methods:Finish()
+	if self._playing then
+		self._playing = false
+		run(self, "OnFinished")
+	end
+end
+function methods:Pause()
+	self._playing = false
+end
+function methods:IsPlaying()
+	return self._playing or false
+end
+function WOW.FinishAnimations()
+	for _, f in ipairs(WOW.frames) do
+		if f._kind == "AnimationGroup" and f._playing and not f._looping then
+			f:Finish()
+		end
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Templates
+------------------------------------------------------------------------------------------------------------------------
+local TEMPLATES = {}
+
+function TEMPLATES.ButtonFrameTemplate(f)
+	f.NineSlice = CreateFrame("Frame", nil, f)
+	f.NineSlice.layoutType = "ButtonFrameTemplateNoPortrait"
+	f.Bg = f:CreateTexture(nil, "BACKGROUND")
+	f.TopTileStreaks = f:CreateTexture(nil, "BACKGROUND")
+	f.TitleContainer = CreateFrame("Frame", nil, f)
+	f.TitleContainer.TitleText = f.TitleContainer:CreateFontString(nil, "OVERLAY")
+	f.PortraitContainer = CreateFrame("Frame", nil, f)
+	f.PortraitContainer.portrait = f.PortraitContainer:CreateTexture(nil, "OVERLAY")
+	f.CloseButton = CreateFrame("Button", nil, f)
+	f.Inset = CreateFrame("Frame", nil, f)
+	f.SetTitle = function(self, t)
+		self.TitleContainer.TitleText:SetText(t)
+	end
+	f.SetPortraitShown = function() end
+	f.SetPortraitToAsset = function() end
+end
+function TEMPLATES.SearchBoxTemplate(f)
+	f.Instructions = f:CreateFontString(nil, "ARTWORK")
+	f.searchIcon = f:CreateTexture(nil, "OVERLAY")
+	f.clearButton = CreateFrame("Button", nil, f)
+	f.Left = f:CreateTexture(nil, "BACKGROUND")
+	f.Middle = f:CreateTexture(nil, "BACKGROUND")
+	f.Right = f:CreateTexture(nil, "BACKGROUND")
+end
+function TEMPLATES.InsetFrameTemplate3(f)
+	f.NineSlice = CreateFrame("Frame", nil, f)
+	f.Bg = f:CreateTexture(nil, "BACKGROUND")
+end
+function TEMPLATES.DialogBorderDarkTemplate(f)
+	f._useParentLevel = true
+	f.Bg = f:CreateTexture(nil, "BACKGROUND")
+end
+function TEMPLATES.UIPanelButtonTemplate(f)
+	f.Text = f:CreateFontString(nil, "OVERLAY")
+	f:SetFontString(f.Text)
+end
+function TEMPLATES.SecureHandlerStateTemplate(f)
+	f._secure = true
+end
+
+local function newFrame(kind, name, parent, template)
+	local f = new(kind or "Frame", nil, name)
+	if parent then
+		f:SetParent(parent)
+		f._level = (parent._level or 0) + 1
+	end
+	if kind == "Button" or kind == "CheckButton" then
+		f._fontString = f:CreateFontString(nil, "OVERLAY")
+	end
+	if kind == "EditBox" then
+		f._text = ""
+	end
+	for t in tostring(template or ""):gmatch("[^,%s]+") do
+		if TEMPLATES[t] then
+			TEMPLATES[t](f)
+		end
+	end
+	return f
+end
+
+function CreateFrame(kind, name, parent, template)
+	return newFrame(kind, name, parent, template)
+end
+
+UIParent = newFrame("Frame", "UIParent")
+UIParent._w, UIParent._h = 1365.33, 768
+WorldFrame = newFrame("Frame", "WorldFrame")
+UISpecialFrames = {}
+
+-- Esc: CloseAllWindows hides the shown frames listed in UISpecialFrames.
+function WOW.PressEscape()
+	local closed = false
+	for _, name in ipairs(UISpecialFrames) do
+		local f = _G[name]
+		if f and f:IsShown() then
+			f:Hide()
+			closed = true
+		end
+	end
+	return closed
+end
+
+function WOW.Fire(event, ...)
+	for _, f in ipairs(WOW.frames) do
+		if f._events[event] then
+			run(f, "OnEvent", event, ...)
+		end
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Clock, timers, OnUpdate
+------------------------------------------------------------------------------------------------------------------------
+function GetTime()
+	return WOW.now
+end
+function debugprofilestop()
+	return WOW.now * 1000
+end
+
+C_Timer = {}
+function C_Timer.After(seconds, fn)
+	WOW.timers[#WOW.timers + 1] = { at = WOW.now + seconds, fn = fn }
+end
+function C_Timer.NewTicker(seconds, fn)
+	local t = { every = seconds, at = WOW.now + seconds, fn = fn }
+	t.Cancel = function(self)
+		self.cancelled = true
+	end
+	t.IsCancelled = function(self)
+		return self.cancelled
+	end
+	WOW.tickers[#WOW.tickers + 1] = t
+	return t
+end
+function C_Timer.NewTimer(seconds, fn)
+	local t = { at = WOW.now + seconds, fn = fn }
+	t.Cancel = function(self)
+		self.cancelled = true
+	end
+	WOW.timers[#WOW.timers + 1] = t
+	return t
+end
+
+-- Runs every timer that is due (and any they add that are due), earliest first.
+function WOW.RunTimers()
+	for _ = 1, 1000 do
+		local best, bi
+		for i, t in ipairs(WOW.timers) do
+			if t.at <= WOW.now + 1e-9 and (not best or t.at < best.at) then
+				best, bi = t, i
+			end
+		end
+		if not best then
+			return
+		end
+		table.remove(WOW.timers, bi)
+		if not best.cancelled then
+			best.fn(best)
+		end
+	end
+end
+
+local function runUpdates(dt)
+	local list = {}
+	for _, f in ipairs(WOW.frames) do
+		if f._scripts.OnUpdate and f:IsVisible() then
+			list[#list + 1] = f
+		end
+	end
+	for _, f in ipairs(list) do
+		if f._scripts.OnUpdate and f:IsVisible() then
+			run(f, "OnUpdate", dt)
+		end
+	end
+end
+
+-- Moves the clock forward in steps of at most 0.05 s, running timers, tickers and OnUpdate each step.
+function WOW.Advance(seconds)
+	local left = seconds
+	repeat
+		local dt = math.min(0.05, left)
+		WOW.now = WOW.now + dt
+		left = left - dt
+		WOW.RunTimers()
+		for _, t in ipairs(WOW.tickers) do
+			while not t.cancelled and t.at <= WOW.now + 1e-9 do
+				t.at = t.at + t.every
+				t.fn(t)
+			end
+		end
+		runUpdates(dt)
+	until left <= 1e-9
+end
+
+-- One frame: timers due now and one OnUpdate pass with a tiny elapsed time (no ticker runs).
+function WOW.NextFrame()
+	WOW.now = WOW.now + 0.001
+	WOW.RunTimers()
+	runUpdates(0.001)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Bindings, combat, the secure state driver
+------------------------------------------------------------------------------------------------------------------------
+function InCombatLockdown()
+	return WOW.lockdown
+end
+function GetBindingKey(command)
+	return unpack(WOW.bindKeys[command] or {})
+end
+function SetOverrideBindingClick(owner, _, key, button, mouse)
+	count("SetOverrideBindingClick")
+	if WOW.lockdown then
+		error("blocked: SetOverrideBindingClick in combat lockdown", 2)
+	end
+	WOW.bindings[key] = { owner = owner, button = button, mouse = mouse }
+end
+function ClearOverrideBindings(owner)
+	count("ClearOverrideBindings")
+	if WOW.lockdown then
+		error("blocked: ClearOverrideBindings in combat lockdown", 2)
+	end
+	for key, b in pairs(WOW.bindings) do
+		if b.owner == owner then
+			WOW.bindings[key] = nil
+		end
+	end
+end
+function GetCVar(name)
+	return WOW.cvars[name]
+end
+function GetCVarBool(name)
+	return WOW.cvars[name] == "1"
+end
+
+local drivers = {}
+function RegisterStateDriver(frame, state, rule)
+	count("RegisterStateDriver")
+	drivers[#drivers + 1] = { frame = frame, state = state, rule = rule, value = nil }
+end
+-- One driver update: evaluates "[combat]a;b" rules and runs _onstate-<state> in a restricted-style environment
+-- whose `self` handle can clear the owner's bindings even in lockdown (as the real restricted environment can).
+function WOW.UpdateStateDrivers()
+	for _, d in ipairs(drivers) do
+		local a, b = d.rule:match("^%[combat%]([^;]+);(.+)$")
+		local value = WOW.inCombat and a or b
+		if value ~= d.value then
+			d.value = value
+			local body = d.frame._attrs["_onstate-" .. d.state]
+			if body then
+				local handle = {}
+				function handle:ClearBindings()
+					for key, bind in pairs(WOW.bindings) do
+						if bind.owner == d.frame then
+							WOW.bindings[key] = nil
+						end
+					end
+				end
+				function handle:SetAttribute(k, v)
+					d.frame._attrs[k] = v
+				end
+				local chunk = assert(loadstring("local self, stateid, newstate = ...\n" .. body))
+				chunk(handle, d.state, value)
+			end
+		end
+	end
+end
+function WOW.ResetDrivers()
+	drivers = {}
+end
+
+-- Pressing a key: an override binding clicks its button (down and up halves); otherwise the game handles it.
+function WOW.PressKey(key)
+	local b = WOW.bindings[key]
+	if not b then
+		WOW.gameKeys = (WOW.gameKeys or 0) + 1
+		return false
+	end
+	local button = _G[b.button]
+	if button then
+		run(button, "OnClick", b.mouse or "LeftButton", true)
+		run(button, "OnClick", b.mouse or "LeftButton", false)
+	end
+	return true
+end
+
+-- Combat begins. order "event-first": PLAYER_REGEN_DISABLED before lockdown; "lockdown-first": the other way round.
+function WOW.EnterCombat(order)
+	WOW.inCombat = true
+	if order == "lockdown-first" then
+		WOW.lockdown = true
+		WOW.Fire("PLAYER_REGEN_DISABLED")
+	else
+		WOW.Fire("PLAYER_REGEN_DISABLED")
+		WOW.lockdown = true
+	end
+	WOW.UpdateStateDrivers()
+end
+function WOW.LeaveCombat()
+	WOW.inCombat = false
+	WOW.lockdown = false
+	WOW.UpdateStateDrivers()
+	WOW.Fire("PLAYER_REGEN_ENABLED")
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Quest log
+------------------------------------------------------------------------------------------------------------------------
+local function entries()
+	local out, collapsed, header = {}, false, nil
+	for _, e in ipairs(WOW.log) do
+		if e.header then
+			collapsed = e.collapsed
+			header = e.header
+			out[#out + 1] = { title = e.header, isHeader = true, isCollapsed = e.collapsed or false }
+		elseif WOW.quests[e.quest] then
+			if not (collapsed and WOW.collapseHides) then
+				local q = WOW.quests[e.quest]
+				out[#out + 1] = { title = q.title, questID = e.quest, level = q.level, isHeader = false,
+					isHidden = q.hidden or false, isTask = q.task or false, header = header }
+			end
+		end
+	end
+	for i, e in ipairs(out) do
+		e.questLogIndex = i
+	end
+	return out
+end
+WOW.Entries = entries
+
+local function numQuests()
+	local n = 0
+	for _, e in ipairs(WOW.log) do
+		if e.quest and WOW.quests[e.quest] then
+			n = n + 1
+		end
+	end
+	return n
+end
+
+C_QuestLog = {}
+function C_QuestLog.GetNumQuestLogEntries()
+	return #entries(), numQuests()
+end
+function C_QuestLog.GetInfo(i)
+	return entries()[i]
+end
+function C_QuestLog.GetLogIndexForQuestID(id)
+	for i, e in ipairs(entries()) do
+		if e.questID == id then
+			return i
+		end
+	end
+	return nil
+end
+function C_QuestLog.IsOnQuest(id)
+	for _, e in ipairs(WOW.log) do
+		if e.quest == id and WOW.quests[id] then
+			return true
+		end
+	end
+	return false
+end
+function C_QuestLog.IsComplete(id)
+	local q = WOW.quests[id]
+	return q and q.complete or false
+end
+function C_QuestLog.ReadyForTurnIn(id)
+	return C_QuestLog.IsComplete(id)
+end
+function C_QuestLog.GetTitleForQuestID(id)
+	local q = WOW.quests[id]
+	return q and q.title
+end
+function C_QuestLog.GetQuestTagInfo(id)
+	local q = WOW.quests[id]
+	if not q or not (q.tag or q.elite) then
+		return nil
+	end
+	local ids = { Dungeon = 81, PvP = 41, Raid = 62 }
+	return { tagID = ids[q.tag] or (q.elite and 1) or 0, tagName = q.tag or "Elite", isElite = q.elite or false }
+end
+function C_QuestLog.GetQuestObjectives(id)
+	local q = WOW.quests[id]
+	local out = {}
+	for i, g in ipairs(q and q.objectives or {}) do
+		out[i] = { text = ("%s: %d/%d"):format(g[1], g[2], g[3]), numFulfilled = g[2], numRequired = g[3],
+			finished = g[2] >= g[3], type = "item" }
+	end
+	return out
+end
+function C_QuestLog.GetQuestWatchType(id)
+	for _, w in ipairs(WOW.watches) do
+		if w == id then
+			return 0
+		end
+	end
+	return nil
+end
+function C_QuestLog.AddQuestWatch(id)
+	if not C_QuestLog.GetQuestWatchType(id) then
+		table.insert(WOW.watches, 1, id)
+	end
+	return true
+end
+function C_QuestLog.RemoveQuestWatch(id)
+	for i, w in ipairs(WOW.watches) do
+		if w == id then
+			table.remove(WOW.watches, i)
+		end
+	end
+	return true
+end
+function C_QuestLog.GetMaxNumQuestsCanAccept()
+	return WOW.maxQuests
+end
+function C_QuestLog.IsPushableQuest(id)
+	local q = WOW.quests[id]
+	return q and q.pushable or false
+end
+function C_QuestLog.GetSelectedQuest()
+	return WOW.selected
+end
+function C_QuestLog.SetSelectedQuest(id)
+	if WOW.lockdown then
+		error("SetSelectedQuest called in combat lockdown", 2)
+	end
+	WOW.selectCalls[#WOW.selectCalls + 1] = id
+	WOW.selected = id
+end
+function C_QuestLog.SetAbandonQuest()
+	if WOW.lockdown then
+		error("SetAbandonQuest called in combat lockdown", 2)
+	end
+	WOW.staged = WOW.selected
+	WOW.setAbandon[#WOW.setAbandon + 1] = WOW.selected
+end
+function C_QuestLog.GetAbandonQuest()
+	return WOW.staged
+end
+function C_QuestLog.GetAbandonQuestItems()
+	local q = WOW.quests[WOW.staged]
+	local out = {}
+	for i, id in ipairs(q and q.items or {}) do
+		out[i] = id
+	end
+	return out
+end
+function C_QuestLog.CanAbandonQuest(id)
+	local q = WOW.quests[id]
+	return q ~= nil and q.canAbandon ~= false
+end
+function C_QuestLog.AbandonQuest()
+	if WOW.lockdown then
+		error("AbandonQuest called in combat lockdown", 2)
+	end
+	WOW.abandoned[#WOW.abandoned + 1] = WOW.staged
+end
+function C_QuestLog.RequestLoadQuestByID(id)
+	WOW.loadRequests[id] = (WOW.loadRequests[id] or 0) + 1
+end
+function HaveQuestRewardData(id)
+	return WOW.rewardData[id] and true or false
+end
+function C_QuestLog.GetQuestDifficultyLevel(id)
+	local q = WOW.quests[id]
+	return q and q.level
+end
+
+-- The legacy getters read the selected quest.
+local function sel()
+	return WOW.quests[WOW.selected]
+end
+function GetQuestLogRewardXP(id)
+	local q = WOW.xpSelected and sel() or WOW.quests[id]
+	return q and q.xp or 0
+end
+function GetQuestLogQuestText()
+	local q = sel()
+	if not q then
+		return nil, nil
+	end
+	return q.desc, q.obj
+end
+local function itemInfo(id)
+	local it = WOW.items[id]
+	if not it or not it.cached then
+		return nil
+	end
+	return it.name, "item:" .. id, it.quality or 1, 1, 1, "Armor", "Mail", 1, "INVTYPE_CHEST", it.icon or 134400
+end
+function GetNumQuestLogChoices()
+	local q = sel()
+	return q and q.choices and #q.choices or 0
+end
+function GetQuestLogChoiceInfo(i)
+	local q = sel()
+	local id = q and q.choices and q.choices[i]
+	if not id then
+		return nil
+	end
+	local name, _, quality, _, _, _, _, _, _, icon = itemInfo(id)
+	return name, icon, 1, quality, true, id
+end
+function GetNumQuestLogRewards()
+	local q = sel()
+	return q and q.rewards and #q.rewards or 0
+end
+function GetQuestLogRewardInfo(i)
+	local q = sel()
+	local id = q and q.rewards and q.rewards[i]
+	if not id then
+		return nil
+	end
+	local name, _, quality, _, _, _, _, _, _, icon = itemInfo(id)
+	return name, icon, 1, quality, true, id
+end
+function GetQuestLogRewardMoney()
+	local q = sel()
+	return q and q.money or 0
+end
+function QuestLogPushQuest()
+	count("QuestLogPushQuest")
+end
+QuestUtil = {}
+function QuestUtil.ShareQuest(id)
+	count("ShareQuest")
+	WOW.shared = id
+end
+
+-- Test helpers for the log
+function WOW.SetLog(spec)
+	WOW.log, WOW.quests = {}, {}
+	for _, zone in ipairs(spec) do
+		WOW.log[#WOW.log + 1] = { header = zone.name, collapsed = zone.collapsed }
+		for _, q in ipairs(zone) do
+			WOW.log[#WOW.log + 1] = { quest = q.id }
+			WOW.quests[q.id] = q
+		end
+	end
+end
+function WOW.Collapse(zone, on)
+	for _, e in ipairs(WOW.log) do
+		if e.header == zone then
+			e.collapsed = on
+		end
+	end
+end
+function WOW.RemoveQuest(id, silent)
+	for i, e in ipairs(WOW.log) do
+		if e.quest == id then
+			table.remove(WOW.log, i)
+			break
+		end
+	end
+	WOW.quests[id] = nil
+	if not silent then
+		WOW.Fire("QUEST_REMOVED", id)
+		WOW.Fire("QUEST_LOG_UPDATE")
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Items
+------------------------------------------------------------------------------------------------------------------------
+C_Item = {}
+function C_Item.GetItemInfo(id)
+	return itemInfo(id)
+end
+function C_Item.GetItemIconByID(id)
+	local it = WOW.items[id]
+	return it and it.icon or 134400
+end
+GetItemInfo = C_Item.GetItemInfo
+Item = {}
+function Item:CreateFromItemID(id)
+	local obj = { id = id }
+	function obj:ContinueOnItemLoad(cb)
+		local it = WOW.items[self.id]
+		if it and it.cached then
+			cb()
+		else
+			WOW.itemCallbacks[#WOW.itemCallbacks + 1] = { id = self.id, cb = cb }
+		end
+	end
+	function obj:IsItemDataCached()
+		local it = WOW.items[self.id]
+		return it and it.cached or false
+	end
+	function obj:GetItemName()
+		return (itemInfo(self.id))
+	end
+	return obj
+end
+-- An item finishes loading: its name becomes known, its callbacks run, GET_ITEM_INFO_RECEIVED fires.
+function WOW.LoadItem(id)
+	WOW.items[id] = WOW.items[id] or { name = "Item " .. id }
+	WOW.items[id].cached = true
+	local left = {}
+	local due = {}
+	for _, c in ipairs(WOW.itemCallbacks) do
+		if c.id == id then
+			due[#due + 1] = c.cb
+		else
+			left[#left + 1] = c
+		end
+	end
+	WOW.itemCallbacks = left
+	for _, cb in ipairs(due) do
+		cb()
+	end
+	WOW.Fire("GET_ITEM_INFO_RECEIVED", id, true)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Static popups (only read by the add-on)
+------------------------------------------------------------------------------------------------------------------------
+STATICPOPUP_NUMDIALOGS = 4
+for i = 1, 4 do
+	local p = newFrame("Frame", "StaticPopup" .. i, UIParent)
+	p:Hide()
+end
+function StaticPopup_Visible(which)
+	for i = 1, 4 do
+		local p = _G["StaticPopup" .. i]
+		if p:IsShown() and p.which == which then
+			return p:GetName(), p
+		end
+	end
+	return nil
+end
+-- The game's own abandon flow for quest id: selects it, stages it, shows ABANDON_QUEST.
+function WOW.ShowStockAbandon(id)
+	WOW.selected = id
+	WOW.staged = id
+	StaticPopup1.which = "ABANDON_QUEST"
+	StaticPopup1:Show()
+end
+function WOW.HideStockAbandon()
+	StaticPopup1:Hide()
+	StaticPopup1.which = nil
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Player, group, add-ons, misc
+------------------------------------------------------------------------------------------------------------------------
+function UnitLevel()
+	return WOW.player.level
+end
+function UnitXP()
+	return WOW.player.xp
+end
+function UnitXPMax()
+	return WOW.player.max
+end
+function UnitFactionGroup()
+	return WOW.player.faction
+end
+function UnitName()
+	return "Tester"
+end
+function GetMaxPlayerLevel()
+	return WOW.player.maxLevel
+end
+function IsInGroup()
+	return WOW.inGroup
+end
+function GetQuestDifficultyColor(level)
+	local d = level - WOW.player.level
+	if d >= 5 then
+		return { r = 1, g = 0.1, b = 0.1 }
+	elseif d >= 3 then
+		return { r = 1, g = 0.5, b = 0.25 }
+	elseif d >= -2 then
+		return { r = 1, g = 0.82, b = 0 }
+	elseif d >= -12 then
+		return { r = 0.25, g = 0.75, b = 0.25 }
+	end
+	return { r = 0.5, g = 0.5, b = 0.5 }
+end
+C_AddOns = {}
+function C_AddOns.IsAddOnLoaded(name)
+	return WOW.addons[name] and true or false
+end
+function GetPhysicalScreenSize()
+	return 2560, 1440
+end
+function PlaySound() end
+SOUNDKIT = { IG_QUEST_LOG_ABANDON_QUEST = 1, IG_MAINMENU_OPTION_CHECKBOX_ON = 2, U_CHAT_SCROLL_BUTTON = 3,
+	IG_QUEST_LOG_OPEN = 4, IG_QUEST_LOG_CLOSE = 5 }
+function IsShiftKeyDown()
+	return false
+end
+function hooksecurefunc()
+	count("hooksecurefunc")
+end
+function issecretvalue()
+	return false
+end
+function wipe(t)
+	for k in pairs(t) do
+		t[k] = nil
+	end
+	return t
+end
+function strtrim(s)
+	return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+SlashCmdList = {}
+function date(fmt)
+	return os.date(fmt, 0)
+end
+ACCEPT, CANCEL = "Accept", "Cancel"
+ITEM_QUALITY_COLORS = {}
+for i, c in pairs({ [0] = { 0.62, 0.62, 0.62 }, { 1, 1, 1 }, { 0.12, 1, 0 }, { 0, 0.44, 0.87 }, { 0.64, 0.21, 0.93 } }) do
+	ITEM_QUALITY_COLORS[i] = { r = c[1], g = c[2], b = c[3] }
+end
+-- As this client: C_CurrencyInfo.GetCoinTextureString and GetMoneyString, no global GetCoinTextureString.
+C_CurrencyInfo = {}
+function C_CurrencyInfo.GetCoinTextureString(copper)
+	local g, s, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
+	local out = {}
+	if g > 0 then
+		out[#out + 1] = g .. "g"
+	end
+	if s > 0 then
+		out[#out + 1] = s .. "s"
+	end
+	if c > 0 or #out == 0 then
+		out[#out + 1] = c .. "c"
+	end
+	return table.concat(out, " ")
+end
+function GetCursorPosition()
+	return WOW.cursorX or 0, WOW.cursorY or 0
+end
+function CreateColor(r, g, b, a)
+	return { r = r, g = g, b = b, a = a or 1 }
+end
+ABANDON_QUEST_CONFIRM = 'Abandon "%s"?'
+ABANDON_QUEST_CONFIRM_WITH_ITEMS = 'Abandon "%s"? The following items will be destroyed: %s'
+MAX_QUESTS = 25
+
+C_Texture = {}
+function C_Texture.GetAtlasInfo(name)
+	if WOW.missingAtlas[name] then
+		return nil
+	end
+	return { width = 64, height = 64, file = 1 }
+end
+QUEST_TAG_ATLAS = { COMPLETED = "QuestTurnin", FAILED = "QuestFailed", [81] = "questlog-questtypeicon-dungeon",
+	[41] = "questlog-questtypeicon-pvp", [1] = "questlog-questtypeicon-group", [62] = "questlog-questtypeicon-raid" }
+
+NineSliceUtil = {}
+local layouts = {}
+function NineSliceUtil.GetLayout(name)
+	layouts[name] = layouts[name] or { TopLeftCorner = { atlas = "UI-Frame-TL" }, TopRightCorner = { atlas = "UI-Frame-TR" },
+		BottomLeftCorner = { atlas = "UI-Frame-BL" }, BottomRightCorner = { atlas = "UI-Frame-BR" },
+		TopEdge = { atlas = "_UI-Frame-T" }, BottomEdge = { atlas = "_UI-Frame-B" }, LeftEdge = { atlas = "!UI-Frame-L" },
+		RightEdge = { atlas = "!UI-Frame-R" } }
+	return layouts[name]
+end
+function NineSliceUtil.ApplyLayout(frame, layout)
+	for key, info in pairs(layout) do
+		if type(info) == "table" then
+			frame[key] = frame[key] or frame:CreateTexture(nil, "BORDER")
+			frame[key]:SetAtlas(info.atlas)
+		end
+	end
+end
+
+C_Map = {}
+function C_Map.GetAreaInfo(id)
+	return WOW.areaNames and WOW.areaNames[id]
+end
+function C_Map.GetMapInfo(id)
+	return WOW.mapInfo and WOW.mapInfo[id]
+end
+-- The world map: OpenWorldMap(uiMapID) shows it at that map (WOW.worldMap records the last one).
+function OpenWorldMap(map)
+	WOW.worldMap = map
+end
+
+-- Tooltip
+GameTooltip = newFrame("GameTooltip", "GameTooltip", UIParent)
+GameTooltip:Hide()
+function GameTooltip:SetOwner(owner)
+	self._owner = owner
+	WOW.tooltip.lines = {}
+end
+function GameTooltip:ClearLines()
+	WOW.tooltip.lines = {}
+end
+function GameTooltip:AddLine(text, r, g, b)
+	WOW.tooltip.lines[#WOW.tooltip.lines + 1] = { text = text, r = r, g = g, b = b }
+end
+function GameTooltip:AddDoubleLine(left, right, lr, lg, lb, rr, rg, rb)
+	WOW.tooltip.lines[#WOW.tooltip.lines + 1] = { text = left, right = right, r = lr, g = lg, b = lb }
+end
+function GameTooltip:SetText(text, r, g, b)
+	WOW.tooltip.lines = { { text = text, r = r, g = g, b = b } }
+end
+function GameTooltip:IsOwned(f)
+	return self._owner == f
+end
+function GameTooltip:SetHyperlink(link)
+	WOW.tooltip.lines = { { text = link } }
+end
+function GameTooltip:SetQuestLogItem(kind, i)
+	WOW.tooltip.lines = { { text = kind .. i } }
+end
+function GameTooltip_Hide()
+	GameTooltip:Hide()
+end
+
+DEFAULT_CHAT_FRAME = newFrame("Frame", "DEFAULT_CHAT_FRAME", UIParent)
+function DEFAULT_CHAT_FRAME:AddMessage(text)
+	WOW.printed[#WOW.printed + 1] = tostring(text)
+end
+
+local fonts = {}
+function CreateFont(name)
+	local f = newFrame("Font", name)
+	fonts[name] = f
+	return f
+end
+GameFontNormal = CreateFont("GameFontNormal")
+GameFontHighlight = CreateFont("GameFontHighlight")
+GameFontNormalSmall = CreateFont("GameFontNormalSmall")
+NumberFontNormalSmall = CreateFont("NumberFontNormalSmall")
+
+WOW.Reset()

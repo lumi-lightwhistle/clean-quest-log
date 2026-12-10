@@ -1,0 +1,174 @@
+-- turnin: the page's "Turn in" line (.meta, renderPage 604) from Questie: its text, its key and value placed as the
+-- mock's, the gaps around it and around the chain link (an inline-block in its own line box), and Questie missing or
+-- not ready (no line, no chain, the tab off) until it becomes ready, which re-renders once; an object turn-in (the
+-- first NPC, else the first object) through either data path.
+local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
+local TOL = 0.05
+
+local function txt(s)
+	return (s:gsub("u00b7", "\194\183"):gsub("u203a", "\226\128\186"))
+end
+
+local function box(ns, region)
+	local wl, wt = WOW.AbsRect(ns.frame)
+	local l, t, r, b = WOW.AbsRect(region)
+	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
+end
+
+-- Ogtinc, 92069's turn-in NPC in the mock (not in the chain fixture: 92069 has no chain).
+local function addOgtinc(F)
+	F.npcs[99001] = { name = "Ogtinc", zoneID = 16, spawns = { [16] = { { 42.4, 42.6 } } } }
+	F.quests[92069] = { name = "Claws That Rend, Tusks that Gore", questLevel = 56, zoneOrSort = 16,
+		preQuestSingle = {}, preQuestGroup = {}, childQuests = {}, startedBy = { {}, {}, {} },
+		finishedBy = { { 99001 }, {}, {} } }
+end
+
+local function open(sel, opts)
+	T.MockLog()
+	if not (opts and opts.noQuestie) then
+		addOgtinc(T.FakeQuestie(opts))
+	end
+	local ns = T.Load({ cdb = { selected = sel } })
+	ns.Show()
+	return ns
+end
+
+-- The page's blocks by kind, in order.
+local function blocks(ns)
+	local out = {}
+	for _, b in ipairs(ns.F.pageStack) do
+		out[#out + 1] = b
+		out[b.kind] = out[b.kind] or b
+	end
+	return out
+end
+
+local function mockGap(boxes, a, b)
+	return boxes[b].y - (boxes[a].y + boxes[a].h)
+end
+
+T.test("turn-in line (6184): text, key and value placed as the mock's, gaps around it and the chain link", function()
+	local D = B.states.default.boxes
+	local ns = open(6184)
+	local P = ns.F.pageBlocks
+	local bl = blocks(ns)
+	local meta = bl.meta
+	T.ok(meta, "a turn-in block")
+	local m = D["div#ps>div.meta:2"]
+	T.eq(P.metaKey:GetText(), "Turn in")
+	T.eq(P.metaVal:GetText(), txt(m.text))
+	T.ok(P.metaKey:IsShown() and P.metaVal:IsShown() and not P.metaWrap:IsShown(), "key and value, no wrap")
+	local kb, vb = box(ns, P.metaKey), box(ns, P.metaVal)
+	T.near(kb.x, m.x, TOL, "key x")
+	T.near(vb.x, kb.x + kb.w + 5, TOL, "value 5 after the key")
+	T.near(vb.y, kb.y, TOL, "one line")
+	-- the key's font string half a leading under the line box's top
+	local pageTop = box(ns, ns.F.pageContent).y
+	T.near(kb.y - pageTop - meta.top, (16.25 - 13) / 2, TOL, "key top in its line box")
+	T.near(meta.h, m.h, TOL, "one line high")
+	-- gaps: objective -> turn-in (8), turn-in -> chain link (4 + the link's 1), link -> Description (2 + 12)
+	local prev
+	for i, b in ipairs(bl) do
+		if b == meta then
+			prev = bl[i - 1]
+		end
+	end
+	T.eq(prev.kind, "objective")
+	T.near(meta.top - (prev.top + prev.h), mockGap(D, "div#ps>p:0", "div#ps>div.meta:2"), TOL, "objective -> turn in")
+	local link = box(ns, P.link)
+	T.near(link.y - pageTop - (meta.top + meta.h), mockGap(D, "div#ps>div.meta:2", "div#ps>div.chl:3"), TOL,
+		"turn in -> chain link")
+	T.near(link.x, D["div#ps>div.chl:3"].x, TOL, "chain link x")
+	local h3 = bl.heading
+	T.near(h3.top - (link.y - pageTop + 16.25), mockGap(D, "div#ps>div.chl:3", "div#ps>h3:0"), TOL,
+		"chain link -> Description")
+end)
+
+T.test("turn-in after goals, no chain (92069): gaps 8 above, 12 below to the heading", function()
+	local D = B.states.progress.boxes
+	local ns = open(92069)
+	local bl = blocks(ns)
+	T.ok(bl.meta and bl.goals, "goals and turn-in")
+	T.eq(ns.F.pageBlocks.metaVal:GetText(), txt(D["div#ps>div.meta:2"].text))
+	T.eq(ns.F.pageBlocks.link:IsShown(), false, "no chain link")
+	T.near(bl.meta.top - (bl.goals.top + bl.goals.h), mockGap(D, "div#ps>ul.goals", "div#ps>div.meta:2"), TOL)
+	T.near(bl.heading.top - (bl.meta.top + bl.meta.h), mockGap(D, "div#ps>div.meta:2", "div#ps>h3:0"), TOL)
+end)
+
+T.test("a turn-in too long for one line wraps as one string, the key in its colour", function()
+	T.MockLog()
+	local F = T.FakeQuestie()
+	F.npcs[12425].name = "Flint Shadowmore the Exceedingly Long-Named Contact of the Stormwind Intelligence"
+	local ns = T.Load({ cdb = { selected = 6184 } })
+	ns.Show()
+	local P = ns.F.pageBlocks
+	T.eq(P.metaKey:IsShown(), false)
+	T.ok(P.metaWrap:IsShown(), "the wrapping string")
+	T.ok(P.metaWrap:GetText():find("^|cff6e5434Turn in|r Flint Shadowmore the Exceedingly"), P.metaWrap:GetText())
+end)
+
+T.test("a quest turned in at an object: the object's name and place, through either data path", function()
+	for _, api in ipairs({ "both", "internal", "public" }) do
+		T.MockLog()
+		local F = T.FakeQuestie({ api = api })
+		F.quests[6184].finishedBy = { {}, { 141980 }, {} } -- the Spectral Lockbox in place of Flint Shadowmore
+		local ns = T.Load({ cdb = { selected = 6184 } })
+		ns.Show()
+		local P = ns.F.pageBlocks
+		T.eq(P.metaKey:GetText(), "Turn in", api)
+		T.eq(P.metaVal:GetText(), ("Spectral Lockbox \194\183 %s 33.3, 66.2"):format(F.zones[8]), api)
+		T.ok(blocks(ns).meta, api .. ": a turn-in block")
+	end
+end)
+
+T.test("an NPC turn-in wins over an object; an NPC the database doesn't know falls back to the object", function()
+	T.MockLog()
+	local F = T.FakeQuestie()
+	local ns = T.Load()
+	local Q = ns.Questie
+	F.quests[6184].finishedBy = { { 12425 }, { 141980 }, {} }
+	Q.Reset(true)
+	T.eq(Q.Turnin(6184).name, "Flint Shadowmore")
+	F.quests[6184].finishedBy = { { 99999 }, { 141980 }, {} }
+	Q.Reset(true)
+	T.eq(Q.Turnin(6184).name, "Spectral Lockbox")
+	F.quests[6184].finishedBy = { {}, {}, { 5000 } } -- items have no place
+	Q.Reset(true)
+	T.eq(Q.Turnin(6184), nil)
+end)
+
+T.test("Questie's module without GetObject: an object turn-in has no place, never the NPC with that ID", function()
+	T.MockLog()
+	local F = T.FakeQuestie({ api = "internal" })
+	QuestieLoader:ImportModule("QuestieDB").GetObject = nil
+	F.npcs[141980] = { name = "Not The Lockbox", zoneID = 8, spawns = { [8] = { { 10, 10 } } } }
+	F.quests[6184].finishedBy = { {}, { 141980 }, {} }
+	local ns = T.Load()
+	local Q = ns.Questie
+	Q.Reset(true)
+	T.eq(Q.Turnin(6184), nil)
+	T.eq(Q.Place(141980, "object"), nil, "no object accessor: no place")
+	T.eq(Q.Place(141980).name, "Not The Lockbox", "the NPC lookup still works")
+end)
+
+T.test("no Questie: no turn-in line, no chain link, the tab off", function()
+	local ns = open(6184, { noQuestie = true })
+	T.eq(blocks(ns).meta, nil)
+	T.eq(ns.F.pageBlocks.metaKey:IsShown(), false)
+	T.eq(ns.F.pageBlocks.link:IsShown(), false)
+	T.eq(ns.F.tab:GetAlpha(), 0.5)
+	T.eq(ns.DrawerIsOpen(), false)
+end)
+
+T.test("Questie not ready: nothing from it, then one re-render when it becomes ready", function()
+	local ns = open(6184, { ready = false })
+	T.eq(blocks(ns).meta, nil, "no turn-in while loading")
+	T.eq(ns.HasChain(), false)
+	T.eq(ns.F.tab:GetAlpha(), 0.5)
+	Questie.API.isReady = true
+	WOW.Advance(0.1) -- the ticker sees it ready and re-renders
+	T.ok(blocks(ns).meta, "turn-in after ready")
+	T.ok(ns.F.pageBlocks.link:IsShown(), "chain link after ready")
+	T.eq(ns.F.tab:GetAlpha(), 1)
+	T.eq(ns.Questie.BecameReady(), false, "only once")
+end)

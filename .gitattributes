@@ -1,0 +1,7 @@
+# Git never converts line endings here, whatever core.autocrlf says: some Lua files are CRLF and others LF, and
+# every file must keep its exact bytes (the tests, the break check and the copy to the game compare them).
+* -text
+
+# Textures and images
+*.tga binary
+*.png binary

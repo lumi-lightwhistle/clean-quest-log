@@ -1,0 +1,21 @@
+break check 2026-12-10 01:56
+ok   abandon: Accept abandons whatever quest is staged in UI/Popups/Abandon.lua: 1 test(s) failed, on 'a staged quest other than ours means no AbandonQuest' in a staged quest other than ours means no AbandonQuest
+ok   chain: a step on the current step counted as done in Data/ChainRules.lua: 1 test(s) failed, on 'a same-step sibling ordered before the current quest is marked next' in a same-step sibling ordered before the current quest is marked next
+ok   chainrows: the step's objective no longer clamped to two lines in UI/Drawer/ChainRows.lua: 3 test(s) failed, on 'drawer box.h' in default state (6184): heading, rows and details at the mock's boxes
+ok   check: p from the screen width in App/Check.lua: 2 test(s) failed, on 'FAIL|r window in pixels' in window shown: boxes, absolute size and snapshot
+ok   details: unconfirmed or unnamed reads cached as final in Data/Details.lua: 12 test(s) failed, on 'not cached' in a delayed reward stays provisional, isn't cached, and fills in while the page stays open (HaveQuestRewardData present)
+ok   dispatch: QUEST_TURNED_IN's second handler runs first in Core/Core.lua: 1 test(s) failed, on 'dispatch trace differs from tests/golden/dispatch.trace' in each event with more than one handler: the calls, in order, as recorded at R2
+ok   drawer: the face below the drawer in UI/Frame/Window.lua: 2 test(s) failed, on 'face at L+10' in draw order and input after ApplyLevels
+ok   golden: a colour token one step off in Core/Colors.lua: 8 test(s) failed, on 'frame tree differs from tests/golden/' in frame tree: 6184-drawer-open; a drawer texture one sublevel down in UI/Drawer/DrawerFrame.lua: 8 test(s) failed, on 'frame tree differs from tests/golden/' in frame tree: 6184-drawer-open
+ok   ideas: switching the spark redraws the list, not the XP bar in Settings/Ideas.lua: 2 test(s) failed, on 'spark hidden at once' in the cog's menu: title, the two groups with their ideas, a divider, Turn all on; ticks switch live
+ok   keys: Esc skips the popup in App/Keys.lua: 2 test(s) failed, on '1: the popup' in Esc: popup, then drawer, then window
+ok   layout: the list pane one unit right in Core/Layout.lua: 1 test(s) failed, on 'div#win>div.list:1.x' in Layout values match the mock's boxes
+ok   list: a search ignores zones shut for it in UI/List/ListRules.lua: 1 test(s) failed, on 'a zone name match, opened despite being closed' in search: title or zone, case-insensitive; zones with a match open; qShut lasts for the search
+ok   live: the follow-up rebuild 5 s late in Data/Snapshot.lua: 1 test(s) failed, on 'the follow-up shows the new count' in QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up shows the new count
+ok   pagefx: no room under the title for its ink rule in UI/Page/PageInk.lua: 3 test(s) failed, on 'default title block (.ph) height' in ink rules under the title: 9 more below it, the knot and its lines where the mock draws them
+ok   select: OpenQuest keeps a search that hides the quest in App/Lifecycle.lua: 1 test(s) failed, on 'the search is cleared' in OpenQuest clears a search that hides the quest and keeps one that shows it
+ok   snapshot: ready XP not summed in Data/Snapshot.lua: 2 test(s) failed, on "the mock's '+73,510 XP'" in the mock's log: zones in order, counts, ready and ready XP
+ok   spoken: the title runs under the Read aloud button in UI/Page/PageBlocks.lua: 1 test(s) failed, on 'play.x' in Spoken with audio: Play at the mock's box, the title 22.4 narrower, bound to the quest
+ok   stack: positive margins add instead of collapsing in UI/Page/PageRules.lua: 4 test(s) failed, on 'default div#ps>h3:1' in default page (6184)
+ok   turnin: the turn-in line loses its 4-unit bottom margin in UI/Page/PageBlocks.lua: 1 test(s) failed, on 'turn in -> chain link' in turn-in line (6184): text, key and value placed as the mock's, gaps around it and the chain link
+ok   xp: no 5-unit clamp at the bar's ends in UI/Footer/XPRules.lua: 1 test(s) failed, on 'a sliver is drawn 5 wide' in clamps, minimum outline, ghost and level-up

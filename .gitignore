@@ -1,0 +1,19 @@
+# Built by the packager, not stored in git
+.release/
+
+# Machine-only agent notes (install paths, the screen, click spots). CLAUDE.md and AGENTS.md are shared.
+CLAUDE.local.md
+# Agent settings stay local, except shared skills and settings
+.claude/*
+!.claude/skills/
+!.claude/settings.json
+**/undefined/
+
+# OS / editor / Python
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+*.pyc

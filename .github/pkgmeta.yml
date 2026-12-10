@@ -1,0 +1,20 @@
+# Packaging config, passed to the packager by the Package workflow (-m). The add-on is the
+# repository root: CleanQuestLog.toc and its Lua folders, and Media/. Everything else is
+# listed here to keep it out of the zip.
+package-as: CleanQuestLog
+
+ignore:
+  - tools
+  - tests
+  - docs
+  - .github
+  - .gitattributes
+  - .gitignore
+  - README.md
+  - CLAUDE.md
+  - AGENTS.md
+  - RESTRUCTURE-PLAN.md
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

@@ -1,0 +1,203 @@
+-- chain: our Lua builds exactly the mock's chain rows (range, title, levels, req, summed XP, zone, start, end, state,
+-- count), current and total for every chained quest in the approved data.js, from the QuestieDB graph in
+-- tests/fixtures/chains.lua, as an Alliance player. Also the default step, total XP, the faction masks and a
+-- same-step branch.
+local MOCK = dofile(CQL_ROOT .. "/tests/fixtures/mockdata.lua")
+
+local function place(a, b, what)
+	if a == nil or b == nil then
+		T.eq(a == nil, b == nil, what .. " present")
+		return
+	end
+	T.eq(a.name, b.name, what .. ".name")
+	T.eq(a.zone, b.zone, what .. ".zone")
+	T.eq(a.x, b.x, what .. ".x")
+	T.eq(a.y, b.y, what .. ".y")
+end
+
+local function chainOf(ns, id)
+	return ns.Questie.Chain(id)
+end
+
+local FIELDS = { "range", "lo", "hi", "title", "level", "levelHi", "req", "xp", "zone", "obj", "state", "count" }
+
+-- The object a step starts or ends at when it has no NPC (startedBy / finishedBy = { npcs, objects, items }), or nil.
+local function objectOf(by)
+	if type(by) ~= "table" or (by[1] and by[1][1]) then
+		return nil
+	end
+	return by[2] and by[2][1]
+end
+
+-- The place we expect: the mock's; but the mock (gen_data.py) read NPCs only, and the user chose on 9 Dec 2026 to show
+-- an object giver or turn-in when a step has none, so where the mock has no place and the step has an object, the
+-- object's (fixture values, zone and coordinates rounded as Questie.Place does).
+local function expected(want, by, objects)
+	local oid = want == nil and objectOf(by)
+	local o = oid and objects[oid]
+	if not o then
+		return want, false
+	end
+	local zid = o.zoneID
+	local pt = o.spawns[zid][1]
+	local function r1(v)
+		return tonumber(("%.1f"):format(v))
+	end
+	return { name = o.name, zone = T.chains.zones[zid], x = r1(pt[1]), y = r1(pt[2]) }, true
+end
+
+local function checkAll(ns)
+	local n, objects = 0, {}
+	for _, q in ipairs(MOCK.quests) do
+		local got = chainOf(ns, q.id)
+		if q.chain then
+			n = n + 1
+			T.ok(got, "a chain for " .. q.id)
+			T.eq(got.total, q.chain.total, q.id .. " total")
+			T.eq(got.current, q.chain.current, q.id .. " current")
+			T.eq(#got.rows, #q.chain.rows, q.id .. " row count")
+			for i, want in ipairs(q.chain.rows) do
+				local row = got.rows[i]
+				for _, f in ipairs(FIELDS) do
+					T.eq(row[f], want[f], ("%d row %d %s"):format(q.id, i, f))
+				end
+				local ms = row.ids
+				local s, so = expected(want.start, ms[1].rec.startedBy, T.chains.objects)
+				local e, eo = expected(want["end"], ms[#ms].rec.finishedBy, T.chains.objects)
+				place(row.start, s, ("%d row %d start"):format(q.id, i))
+				place(row["end"], e, ("%d row %d end"):format(q.id, i))
+				if so then
+					objects[#objects + 1] = ("%d %s starts at %s"):format(q.id, row.title, s.name)
+				end
+				if eo then
+					objects[#objects + 1] = ("%d %s ends at %s"):format(q.id, row.title, e.name)
+				end
+			end
+		else
+			T.eq(got, nil, q.id .. " has no chain in the mock")
+		end
+	end
+	T.eq(n, #T.chains.chained, "every chained quest checked")
+	return table.concat(objects, "; ")
+end
+
+-- Rows whose giver or turn-in is an object (the mock shows none there). Suntara Stones (3368) starts at the Singed
+-- Letter, but its row starts at the first merged step's NPC, so it isn't one.
+local OBJECT_ROWS = "3509 Heroes of Old ends at Spectral Lockbox; 3566 Release Them ends at Altar of Suntara"
+
+T.test("every chained quest in data.js (objects where the mock has no NPC)", function()
+	T.FakeQuestie()
+	local ns = T.Load()
+	T.eq(ns.Questie.Source(), "public", "QuestieDB's public API is used when present")
+	T.eq(checkAll(ns), OBJECT_ROWS, "object places shown where the mock has none")
+	T.ok(T.reads.public > 0 and T.reads.internal == 0, "every read through the public API")
+end)
+
+T.test("the same rows through Questie's internal module (old QuestieDB, or a contract we no longer fit)", function()
+	for _, opts in ipairs({ { api = "internal" }, { contract = 4 }, { minContract = 6, contract = 6 } }) do
+		T.FakeQuestie(opts)
+		local ns = T.Load()
+		T.eq(ns.Questie.Source(), "internal")
+		T.eq(checkAll(ns), OBJECT_ROWS)
+		T.ok(T.reads.public == 0 and T.reads.internal > 0, "every read through the internal module")
+	end
+end)
+
+T.test("public API only (Questie's internals changed): the same rows; nothing at all: no chain", function()
+	T.FakeQuestie({ api = "public" })
+	local ns = T.Load()
+	T.eq(ns.Questie.Source(), "public")
+	T.eq(checkAll(ns), OBJECT_ROWS)
+	LibQuestieDB, QuestieLoader = nil, nil
+	ns.Questie.Reset(true)
+	T.eq(ns.Questie.Source(), nil)
+	T.eq(ns.Questie.Ready(), false)
+	T.eq(ns.Questie.Chain(MOCK.quests[1].id), nil)
+end)
+
+T.test("default step and total XP", function()
+	T.FakeQuestie()
+	local ns = T.Load()
+	local Logic = ns.Logic
+	for _, q in ipairs(MOCK.quests) do
+		if q.chain then
+			local c = chainOf(ns, q.id)
+			local want
+			for i, r in ipairs(q.chain.rows) do
+				if r.state == "next" then
+					want = want or i
+				end
+			end
+			if not want then
+				for i, r in ipairs(q.chain.rows) do
+					if r.state == "current" then
+						want = want or i
+					end
+				end
+			end
+			T.eq(Logic.DefaultStep(c), want, q.id .. " default step")
+			local sum = 0
+			for _, r in ipairs(q.chain.rows) do
+				sum = sum + (r.xp or 0)
+			end
+			T.eq(Logic.ChainXP(c), sum, q.id .. " chain XP")
+		end
+	end
+end)
+
+-- A small graph: 10 -> 20 -> 30 -> 40, step 30 Alliance only (races 77), step 20 Horde only (178).
+local function graph()
+	local function q(name, races, pre, nxt)
+		return { name = name, questLevel = 10, requiredLevel = 5, requiredRaces = races, preQuestSingle = pre,
+			nextQuestInChain = nxt, startedBy = { { 900 } }, finishedBy = { { 900 } }, zoneOrSort = 12, xp = 100 }
+	end
+	return {
+		[10] = q("One", 0, nil, 20),
+		[20] = q("Two", 178, { 10 }, 30),
+		[30] = q("Three", 77, { 20 }, 40),
+		[40] = q("Four", 0, { 30 }, nil),
+	}
+end
+
+T.test("faction masks: Horde drops the Alliance-only step, unknown filters nothing", function()
+	T.FakeQuestie({ quests = graph() })
+	local ns = T.Load()
+	local Logic = ns.Logic
+	local db = ns.Questie.accessor
+	local ally = Logic.Chain(40, db, Logic.FACTION_MASK.Alliance)
+	local horde = Logic.Chain(40, db, Logic.FACTION_MASK.Horde)
+	local none = Logic.Chain(40, db, nil)
+	local function titles(c)
+		local t = {}
+		for i, r in ipairs(c.rows) do
+			t[i] = r.title
+		end
+		return table.concat(t, ",")
+	end
+	T.eq(titles(ally), "One,Three,Four")
+	T.eq(titles(horde), "One,Two,Four")
+	T.eq(titles(none), "One,Two,Three,Four")
+	T.eq(ally.total, 3, "dense renumbering")
+	T.eq(none.total, 4)
+	WOW.player.faction = "Horde"
+	T.eq(titles(ns.Questie.Chain(40)), "One,Two,Four", "the player's own faction")
+end)
+
+T.test("a same-step sibling ordered before the current quest is marked next", function()
+	local g = graph()
+	for _, r in pairs(g) do
+		r.requiredRaces = 0
+	end
+	-- Quest 25 is a sibling of 30 (both follow 20), so it shares step 3 and sorts before 30 by ID (gen_data.py 82-84).
+	g[25] = { name = "Sibling", questLevel = 10, requiredLevel = 5, requiredRaces = 0, preQuestSingle = { 20 },
+		startedBy = { { 900 } }, finishedBy = { { 900 } }, zoneOrSort = 12, xp = 50 }
+	g[20].childQuests = { 25 }
+	T.FakeQuestie({ quests = g })
+	local ns = T.Load()
+	local c = ns.Logic.Chain(30, ns.Questie.accessor, nil)
+	local states = {}
+	for i, r in ipairs(c.rows) do
+		states[i] = r.title .. ":" .. r.state
+	end
+	T.eq(table.concat(states, ","), "One:done,Two:done,Sibling:next,Three:current,Four:future")
+end)

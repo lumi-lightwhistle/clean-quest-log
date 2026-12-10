@@ -1,0 +1,358 @@
+"""Makes every shipped texture in Media/ (PLAN.md 4.14). Not installed with the add-on.
+
+    python tools/make_art.py           write Media/*.tga
+    python tools/make_art.py --check   every TGA present, 32-bit, descriptor 8, expected size, and regenerating it
+                                       gives the same bytes (exit 1 otherwise)
+
+Sources:
+- tools/art-src/*.png: the mock's own SVG art (--a-* custom properties, the tracked check, the tab chevron),
+  rasterised at 4x by tools/rasterise_svgs.js in the Browser pane; here averaged 4x4 down to the TGA size.
+- Gradients, vignettes, the XP bar mask, frame ring and glow and the dashes are computed from the
+  mock's CSS with numpy, supersampled 4x. MOD textures bake 1 - a + a x colour so that a multiply matches CSS
+  mix-blend-mode: multiply.
+- Cog.tga is CleanQuestTracker's Media/Settings.tga (the user's own art), copied byte for byte from the copy kept in
+  tools/art-src/Settings.tga.
+- EliteIcon.tga is the mock's ico_elite.png (the game's own group icon), used only if the atlas is missing; read from
+  the copy kept in tools/art-src/ico_elite.png.
+Both outside inputs are kept in tools/art-src/ (copied byte for byte in R1), so --check needs no sibling project.
+TGAs: 32-bit, uncompressed, stored bottom-up (descriptor 8), straight alpha. Single-colour art the game tints is white.
+"""
+import os
+import struct
+import sys
+
+import numpy as np
+from PIL import Image
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TOOLS)
+MEDIA = os.path.join(ROOT, "Media")
+SRC = os.path.join(TOOLS, "art-src")
+MOCK_ASSETS = SRC  # holds ico_elite.png, copied from the mock's assets folder
+CQT_COG = os.path.join(SRC, "Settings.tga")  # copied from Clean Quest Tracker's Media folder
+SS = 4
+
+
+# ---------------------------------------------------------------------------------------------------- helpers
+def tga_bytes(rgba):
+    """rgba: float array (h, w, 4) in 0..1, top row first. Returns TGA bytes (bottom-up, descriptor 8)."""
+    h, w, _ = rgba.shape
+    px = np.clip(np.round(rgba * 255.0), 0, 255).astype(np.uint8)
+    bgra = px[::-1, :, [2, 1, 0, 3]]
+    header = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8)
+    return header + bgra.tobytes()
+
+
+def down(img, f=SS):
+    """Average f x f blocks of a straight-alpha RGBA image in premultiplied space."""
+    h, w, _ = img.shape
+    pre = img.copy()
+    pre[..., :3] *= pre[..., 3:4]
+    pre = pre.reshape(h // f, f, w // f, f, 4).mean(axis=(1, 3))
+    a = pre[..., 3:4]
+    rgb = np.where(a > 1e-6, pre[..., :3] / np.maximum(a, 1e-6), 0.0)
+    return bleed(np.concatenate([rgb, a], axis=2))
+
+
+def bleed(img, passes=6):
+    """Give fully transparent pixels the colour of their visible neighbours, so bilinear filtering in game doesn't
+    pull black into soft edges."""
+    out = img.copy()
+    for _ in range(passes):
+        a = out[..., 3]
+        empty = a <= 0.0
+        if not empty.any():
+            break
+        acc = np.zeros(out.shape[:2] + (3,))
+        cnt = np.zeros(out.shape[:2])
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            sh = np.roll(np.roll(out, dy, axis=0), dx, axis=1)
+            vis = sh[..., 3] > 0.0
+            if dy:
+                vis[0 if dy > 0 else -1, :] = False
+            if dx:
+                vis[:, 0 if dx > 0 else -1] = False
+            acc += sh[..., :3] * vis[..., None]
+            cnt += vis
+        fill = empty & (cnt > 0)
+        out[..., :3][fill] = acc[fill] / cnt[fill][:, None]
+        out[..., 3][fill] = 1e-9  # filled: counts as visible for the next pass
+    out[..., 3][out[..., 3] < 1e-6] = 0.0
+    return out
+
+
+def hexrgb(h):
+    h = h.lstrip("#")
+    return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)])
+
+
+def grid(wu, hu, wpx, hpx, f=SS, ox=0.0, oy=0.0):
+    """Unit coordinates of pixel centres for a (hpx*f, wpx*f) supersampled image covering wu x hu units from (ox, oy)."""
+    xs = ox + (np.arange(wpx * f) + 0.5) / (wpx * f) * wu
+    ys = oy + (np.arange(hpx * f) + 0.5) / (hpx * f) * hu
+    return np.meshgrid(xs, ys)
+
+
+def rrect_sdf(x, y, x0, y0, x1, y1, r):
+    """Signed distance to a rounded rectangle (negative inside)."""
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    hx, hy = (x1 - x0) / 2 - r, (y1 - y0) / 2 - r
+    qx, qy = np.abs(x - cx) - hx, np.abs(y - cy) - hy
+    outside = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0))
+    inside = np.minimum(np.maximum(qx, qy), 0)
+    return outside + inside - r
+
+
+def cover(sdf):
+    """Hard coverage of a shape from its SDF at supersample resolution (averaged later)."""
+    return (sdf <= 0).astype(np.float64)
+
+
+def blur(a, sx, sy):
+    """Separable Gaussian blur with sigmas in pixels (edge values extended)."""
+    def k(s):
+        if s <= 0:
+            return np.array([1.0])
+        r = int(np.ceil(3 * s))
+        t = np.arange(-r, r + 1)
+        g = np.exp(-(t * t) / (2 * s * s))
+        return g / g.sum()
+    kx, ky = k(sx), k(sy)
+    px, py = len(kx) // 2, len(ky) // 2
+    b = np.pad(a, ((py, py), (px, px)), mode="edge")
+    b = np.apply_along_axis(lambda row: np.convolve(row, kx, mode="valid"), 1, b)
+    b = np.apply_along_axis(lambda col: np.convolve(col, ky, mode="valid"), 0, b)
+    return b
+
+
+def solid(rgb, alpha):
+    h, w = alpha.shape
+    out = np.zeros((h, w, 4))
+    out[..., :3] = rgb
+    out[..., 3] = alpha
+    return out
+
+
+def radial_mod(wu, hu, wpx, hpx, rx_pct, ry_pct, cx_pct, cy_pct, stops, inset=None):
+    """CSS radial-gradient(rx% ry% at cx% cy%, stops) composited under an optional inset box-shadow, baked for a MOD
+    (multiply) blend: 1 - a + a x colour, alpha 1. stops: [(t, (r,g,b) 0..255, a)]; interpolated premultiplied."""
+    x, y = grid(wu, hu, wpx, hpx)
+    t = np.hypot((x - wu * cx_pct) / (wu * rx_pct), (y - hu * cy_pct) / (hu * ry_pct))
+    pre = np.zeros(x.shape + (4,))
+    ts = [s[0] for s in stops]
+    for ch in range(4):
+        vals = [(np.array(s[1]) / 255.0 * s[2])[ch] if ch < 3 else s[2] for s in stops]
+        pre[..., ch] = np.interp(t, ts, vals)
+    if inset:
+        spread, sigma, rgb, a0 = inset
+        box = cover(rrect_sdf(x, y, spread, spread, wu - spread, hu - spread, 0.0))
+        pxu = wpx * SS / wu
+        sh = a0 * (1.0 - blur(box, sigma * pxu, sigma * (hpx * SS / hu)))
+        col = np.array(rgb) / 255.0
+        # inset shadow painted over the background (premultiplied "over")
+        for ch in range(3):
+            pre[..., ch] = col[ch] * sh + pre[..., ch] * (1 - sh)
+        pre[..., 3] = sh + pre[..., 3] * (1 - sh)
+    a = pre[..., 3]
+    rgb = np.where(a[..., None] > 1e-9, pre[..., :3] / np.maximum(a[..., None], 1e-9), 0)
+    mod = 1.0 - a[..., None] + a[..., None] * rgb
+    img = np.concatenate([mod, np.ones(a.shape + (1,))], axis=2)
+    return img.reshape(hpx, SS, wpx, SS, 4).mean(axis=(1, 3))
+
+
+# ---------------------------------------------------------------------------------------------------- textures
+def from_svg(name):
+    def make():
+        im = np.asarray(Image.open(os.path.join(SRC, name + ".png")).convert("RGBA"), dtype=np.float64) / 255.0
+        return down(im)
+    return make
+
+
+def xp_streak():
+    # linear-gradient(90deg, transparent, rgba(255,255,255,.7) 50%, transparent), 48 wide; white for ADD
+    x, _ = grid(1.0, 1.0, 64, 8)
+    a = 0.7 * (1.0 - np.abs(2 * x - 1.0))
+    img = solid(np.ones(3), a)
+    return down(img)
+
+
+def xp_glow():
+    # The outline's ::after (inset -2, radius 4): box-shadow 0 0 5px 1px rgba(150,228,255,.9),
+    # inset 0 0 3px rgba(150,228,255,.8). Texture: 32 x 32 units at 2 px/unit; the glow box sits at (6,6.5)-(26,25.5)
+    # (20 x 19 units); the game uses 14-unit caps left and right and stretches the middle.
+    wu = hu = 32.0
+    wpx = hpx = 64
+    x, y = grid(wu, hu, wpx, hpx)
+    pxu = wpx * SS / wu
+    box = cover(rrect_sdf(x, y, 6, 6.5, 26, 25.5, 4))
+    spread = cover(rrect_sdf(x, y, 5, 5.5, 27, 26.5, 5))
+    outer = 0.9 * blur(spread, 2.5 * pxu, 2.5 * pxu) * (1 - box)
+    inner = 0.8 * (1 - blur(box, 1.5 * pxu, 1.5 * pxu)) * box
+    a = 1 - (1 - outer) * (1 - inner)
+    return down(solid(hexrgb("96e4ff"), a))
+
+
+def v_gradient(stops):
+    def make():
+        _, y = grid(1.0, 1.0, 4, 32)
+        ts = [s[0] for s in stops]
+        img = np.zeros(y.shape + (4,))
+        for ch in range(3):
+            img[..., ch] = np.interp(y, ts, [hexrgb(s[1])[ch] for s in stops])
+        img[..., 3] = 1.0
+        return img.reshape(32, SS, 4, SS, 4).mean(axis=(1, 3))
+    return make
+
+
+def xp_mask():
+    # The 808 x 10 pill (radius 5) drawn into 1024 x 16; white, alpha = coverage.
+    x, y = grid(808.0, 10.0, 1024, 16)
+    a = cover(rrect_sdf(x, y, 0, 0, 808, 10, 5))
+    return down(solid(np.ones(3), a))
+
+
+def xp_frame():
+    # Covers (-2,-2)-(810,12) of the bar: rings 0 0 0 1px #6f5634, 0 0 0 2px rgba(0,0,0,.75) outside the pill, and
+    # the inset 0 1px 2px #000 shadow inside it (drawn under the fills, which cover it where they are).
+    wu, hu, wpx, hpx = 812.0, 14.0, 1024, 32
+    x, y = grid(wu, hu, wpx, hpx, ox=-2.0, oy=-2.0)
+    pill = cover(rrect_sdf(x, y, 0, 0, 808, 10, 5))
+    r1 = cover(rrect_sdf(x, y, -1, -1, 809, 11, 6))
+    r2 = cover(rrect_sdf(x, y, -2, -2, 810, 12, 7))
+    ring1 = r1 * (1 - pill)
+    ring2 = r2 * (1 - r1)
+    shifted = cover(rrect_sdf(x, y, 0, 1, 808, 11, 5))
+    pxu_x, pxu_y = wpx * SS / wu, hpx * SS / hu
+    inset = (1 - blur(shifted, 1.0 * pxu_x, 1.0 * pxu_y)) * pill
+    rgb = np.zeros(x.shape + (3,))
+    rgb[ring1 > 0] = hexrgb("6f5634")
+    a = ring1 + ring2 * 0.75 + inset
+    pre = np.concatenate([rgb * a[..., None], a[..., None]], axis=2)
+    pre = pre.reshape(hpx, SS, wpx, SS, 4).mean(axis=(1, 3))
+    al = pre[..., 3:4]
+    out = np.concatenate([np.where(al > 1e-9, pre[..., :3] / np.maximum(al, 1e-9), 0), al], axis=2)
+    return bleed(out)
+
+
+def dash():
+    # 1-unit dashes, 3 on / 3 off; 16 px = one 6-unit period, tiled with texture coordinates. White, tinted #e8f6fb.
+    x, _ = grid(6.0, 1.0, 16, 4)
+    a = (x < 3.0).astype(np.float64)
+    return down(solid(np.ones(3), a))
+
+
+def page_burn():
+    return radial_mod(422.2, 434.0, 256, 256, 1.25, 1.08, 0.46, 0.42,
+                      [(0.0, (255, 255, 255), 0.0), (0.56, (255, 255, 255), 0.0), (0.80, (160, 92, 36), 0.32),
+                       (1.0, (96, 46, 12), 0.7)],
+                      inset=(2.0, 4.0, (110, 55, 15), 0.5))
+
+
+def stone_edges():
+    return radial_mod(834.0, 539.0, 256, 256, 1.18, 0.96, 0.5, 0.42,
+                      [(0.0, (255, 255, 255), 0.0), (0.58, (255, 255, 255), 0.0), (0.88, (70, 46, 24), 0.5),
+                       (1.0, (40, 24, 10), 0.78)])
+
+
+def path_dot():
+    # repeating-linear-gradient(#7d766a 0 1.5px, transparent 1.5px 3.5px): one 3.5-unit period in 16 px, 2 units wide.
+    _, y = grid(2.0, 3.5, 4, 16)
+    a = (y < 1.5).astype(np.float64)
+    return down(solid(np.ones(3), a))
+
+
+def swatch_dash():
+    # .sw.s3: 9 x 9, radius 2, 1px dashed #e8f6fb (as the outline), on 16 x 16 at 16/9 px per unit.
+    x, y = grid(9.0, 9.0, 16, 16)
+    outer = rrect_sdf(x, y, 0, 0, 9, 9, 2)
+    border = (outer <= 0) & (outer > -1.0)
+    along = np.where(np.abs(y - 4.5) > np.abs(x - 4.5), x, y)
+    a = (border & ((along % 6.0) < 3.0)).astype(np.float64)
+    return down(solid(hexrgb("e8f6fb"), a))
+
+
+def elite_icon():
+    im = Image.open(os.path.join(MOCK_ASSETS, "ico_elite.png")).convert("RGBA")
+    im = im.resize((32 * SS, 32 * SS), Image.Resampling.BICUBIC)
+    return down(np.clip(np.asarray(im, dtype=np.float64) / 255.0, 0, 1))
+
+
+# name -> (maker, width, height); a maker of None means a byte-for-byte copy (Cog).
+TEXTURES = {
+    "XPCap": (from_svg("cap"), 32, 32),
+    "XPStreak": (xp_streak, 64, 8),
+    "XPGlow": (xp_glow, 64, 64),
+    "XPPurple": (v_gradient([(0.0, "b64bd0"), (0.45, "8f1ca8"), (1.0, "5d0f74")]), 4, 32),
+    "XPBlue": (v_gradient([(0.0, "9ee6f7"), (0.45, "3fc7eb"), (1.0, "1f8fb3")]), 4, 32),
+    "XPBarMask": (xp_mask, 1024, 16),
+    "XPBarFrame": (xp_frame, 1024, 32),
+    "Dash": (dash, 16, 4),
+    "RuleKnot": (from_svg("knot"), 64, 16),
+    "RuleEnd": (from_svg("end"), 16, 16),
+    "PageBurn": (page_burn, 256, 256),
+    "StoneEdges": (stone_edges, 256, 256),
+    "PathDot": (path_dot, 4, 16),
+    "PathRing": (from_svg("ring"), 16, 16),
+    "Seal": (from_svg("seal"), 64, 64),
+    "CornerGuard": (from_svg("corner"), 32, 32),
+    "TitleKnot": (from_svg("gknot"), 64, 16),
+    "ChainLink": (from_svg("link"), 32, 32),
+    "TrackedCheck": (from_svg("check"), 16, 16),
+    "Chevron": (from_svg("chevron"), 16, 16),
+    "SwatchDash": (swatch_dash, 16, 16),
+    "DungeonIcon": (from_svg("dungeon"), 32, 32),
+    "PvPIcon": (from_svg("pvp"), 32, 32),
+    "EliteIcon": (elite_icon, 32, 32),
+    "Cog": (None, 64, 64),
+}
+
+
+def build(name):
+    maker, w, h = TEXTURES[name]
+    if maker is None:
+        return open(CQT_COG, "rb").read()
+    img = maker()
+    assert img.shape == (h, w, 4), (name, img.shape)
+    return tga_bytes(img)
+
+
+def check():
+    bad = []
+    for name, (_, w, h) in TEXTURES.items():
+        path = os.path.join(MEDIA, name + ".tga")
+        if not os.path.exists(path):
+            bad.append(f"{name}: missing")
+            continue
+        data = open(path, "rb").read()
+        tw, th = struct.unpack("<HH", data[12:16])
+        if data[2] != 2 or data[16] != 32 or data[17] != 8:
+            bad.append(f"{name}: type {data[2]}, {data[16]}-bit, descriptor {data[17]} (want 2, 32, 8)")
+        if (tw, th) != (w, h):
+            bad.append(f"{name}: {tw}x{th}, want {w}x{h}")
+        if len(data) != 18 + tw * th * 4:
+            bad.append(f"{name}: {len(data)} bytes, want {18 + tw * th * 4}")
+        if build(name) != data:
+            bad.append(f"{name}: regenerating gives different bytes")
+    extra = sorted(f for f in os.listdir(MEDIA) if f.endswith(".tga") and f[:-4] not in TEXTURES)
+    for f in extra:
+        bad.append(f"{f}: not made by this script")
+    for line in bad:
+        print("FAIL", line)
+    print(f"art check: {len(TEXTURES) - len({b.split(':')[0] for b in bad})}/{len(TEXTURES)} textures OK")
+    return 1 if bad else 0
+
+
+def main():
+    if "--check" in sys.argv:
+        return check()
+    os.makedirs(MEDIA, exist_ok=True)
+    for name in TEXTURES:
+        data = build(name)
+        with open(os.path.join(MEDIA, name + ".tga"), "wb") as fh:
+            fh.write(data)
+        print("wrote", name, len(data))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

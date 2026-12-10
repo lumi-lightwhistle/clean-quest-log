@@ -1,0 +1,23 @@
+# Names the restructure adds (RESTRUCTURE-PLAN.md section 3), one per line: the name (ns.Name or Logic.Name), the
+# milestone that adds it, then why (the rest of the line and # comments are ignored). tools/prereview.py's names lint
+# accepts a new ns.* / Logic.* name only when it is listed here; tools/names-frozen.txt holds today's names (never
+# edited).
+ns.SavePoint       R3  Settings/Settings.lua: the window's position (UI/Frame.lua's drag stop wrote ns.db.point)
+ns.SaveSelected    R3  Settings/Settings.lua: the selected quest (UI/List.lua's SelectQuest wrote ns.cdb.selected)
+ns.SaveDrawerWant  R3  Settings/Settings.lua: the drawer wish (UI/Drawer.lua's SetDrawer wrote ns.cdb.drawerWant)
+ns.SaveChecks      R3  Settings/Settings.lua: one /cql check run in, the last five kept (Input's Check wrote db.checks)
+ns.RestoreSelection R4  UI/List.lua: the saved selection at login (Core/Input.lua's Build wrote ns.S.sel)
+ns.RestoreDrawerWant R4 UI/Drawer.lua: the saved drawer wish at login (Core/Input.lua's Build wrote ns.S.want)
+ns.ResetStep       R4  UI/Drawer.lua: a new selection's step (UI/List.lua's SelectQuest wrote ns.S.step)
+ns.RevealZone      R4  UI/List.lua: OpenQuest's zone reveal (Core/Input.lua wrote S.qShut / cdb.closed)
+ns.SpokenUI        R4  Data/Spoken.lua: Spoken's overlay lookup, shared with the page's Read aloud button
+ns.Snapshot.Shown  R4  a note: Data/Snapshot.lua's shown(), exported for Data/Details.lua (the names lint reads only ns.X)
+ns.ListKit         R5  UI/List/ListPane.lua: the helpers the UI/List files share (ListRows' make / fill functions)
+ns.BuildFrameStone R5  UI/Frame/FrameArt.lua: the stone and edges, built by ns.BuildFrame at the same point
+ns.BuildTitleBar   R5  UI/Header/TitleBar.lua: the title, book and close box, built by ns.BuildFrame
+ns.BuildFrameGild  R5  UI/Frame/FrameArt.lua: the top bar's drop, the gild and the knots, built by ns.BuildFrame
+ns.BuildPopup      R5  UI/Popups/Abandon.lua: the abandon popup, built by ns.BuildButtons after the buttons
+ns.SetGradient     R5  Core/Widgets.lua: UI/Frame.lua's setGradient, shared by the badge and the frame ideas
+ns.PageKit         R6  UI/Page/PagePane.lua: the helpers the UI/Page files share (pools, block adders, place helpers)
+ns.DrawerKit       R7  UI/Drawer/DrawerFrame.lua: the helpers the UI/Drawer files share (gradient, rows, details)
+ns.SlimScroll      R7  Core/Widgets.lua: the page's and the drawer's slim pixel scroll, one function
