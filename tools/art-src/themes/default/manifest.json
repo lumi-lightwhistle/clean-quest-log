@@ -1,0 +1,291 @@
+{
+ "corner_tl": {
+  "master": "corner_tl.png",
+  "master_px": [
+   730,
+   890
+  ],
+  "tga_px": [
+   512,
+   512
+  ],
+  "units_full": [
+   150.52,
+   190.71
+  ],
+  "use": "main top-left, cut where its rails continue; ring centred on the book"
+ },
+ "corner_tr": {
+  "master": "corner_tr.png",
+  "master_px": [
+   730,
+   890
+  ],
+  "tga_px": [
+   512,
+   512
+  ],
+  "units_full": [
+   150.52,
+   190.71
+  ],
+  "use": "main top-right: the top-left mirrored, its ring painted out into an elbow (mirror_tr.py)"
+ },
+ "corner_bl": {
+  "master": "corner_bl.png",
+  "master_px": [
+   570,
+   736
+  ],
+  "tga_px": [
+   512,
+   512
+  ],
+  "units_full": [
+   132.56,
+   173.58
+  ],
+  "use": "main bottom-left; main bottom-right = this mirrored (geom corner_br)"
+ },
+ "chain_corner_tr": {
+  "master": "chain_corner_tr.png",
+  "master_px": [
+   730,
+   700
+  ],
+  "tga_px": [
+   512,
+   256
+  ],
+  "units_full": [
+   112.89,
+   66.96
+  ],
+  "use": "the chain's top-right: corner_tr at 0.75, cut higher (geom chain_corner_tr)"
+ },
+ "chain_corner_br": {
+  "master": "chain_corner_br.png",
+  "master_px": [
+   570,
+   416
+  ],
+  "tga_px": [
+   256,
+   256
+  ],
+  "units_full": [
+   99.42,
+   73.58
+  ],
+  "use": "the chain's bottom-right: corner_bl mirrored at 0.75, cut lower (geom chain_corner_br)"
+ },
+ "edge_top": {
+  "master": "edge_top.png",
+  "master_px": [
+   220,
+   199
+  ],
+  "tga_px": [
+   128,
+   128
+  ],
+  "units_full": [
+   45.36,
+   42.64
+  ],
+  "use": "top rail from the TL corner's cut rightwards to u 418 (under the plaque): the plain tile (assemble.PLAIN); the right-hand side uses this texture mirrored (TexCoord 1, 0), so both sides are the same art; near edge across the rail at -12.43; repeated straight (not mirrored), the first copy starting at the cut"
+ },
+ "edge_side_t": {
+  "master": "edge_side_t.png",
+  "master_px": [
+   135,
+   300
+  ],
+  "tga_px": [
+   128,
+   256
+  ],
+  "units_full": [
+   27.84,
+   64.28
+  ],
+  "use": "left rail from the TL corner's cut down to rail_left.meet; the right-hand side uses this texture mirrored (TexCoord 1, 0), so both sides are the same art; near edge across the rail at -12.95; tiled with every other copy mirrored, the first copy mirrored at the cut"
+ },
+ "edge_side_b": {
+  "master": "edge_side_b.png",
+  "master_px": [
+   107,
+   200
+  ],
+  "tga_px": [
+   64,
+   128
+  ],
+  "units_full": [
+   24.88,
+   47.17
+  ],
+  "use": "left rail from the BL corner's cut up to rail_left.meet; the right-hand side uses this texture mirrored (TexCoord 1, 0), so both sides are the same art; near edge across the rail at -11.72; tiled with every other copy mirrored, the first copy mirrored at the cut"
+ },
+ "edge_bottom": {
+  "master": "edge_bottom.png",
+  "master_px": [
+   270,
+   112
+  ],
+  "tga_px": [
+   256,
+   128
+  ],
+  "units_full": [
+   62.79,
+   26.41
+  ],
+  "use": "bottom rail from the BL corner's cut rightwards to u 418 (under the boss); the right-hand side uses this texture mirrored (TexCoord 1, 0), so both sides are the same art; the chain's top and foot rails at 0.75, mirrored; near edge across the rail at 552.52; tiled with every other copy mirrored, the first copy mirrored at the cut"
+ },
+ "chain_edge_side_t": {
+  "master": "chain_edge_side_t.png",
+  "master_px": [
+   128,
+   200
+  ],
+  "tga_px": [
+   64,
+   64
+  ],
+  "units_full": [
+   19.79,
+   19.13
+  ],
+  "use": "the chain's right rail from chain_corner_tr's cut down to chain_rail_right.meet; near edge across the rail at 1068.83; tiled with every other copy mirrored, the first copy mirrored at the cut"
+ },
+ "chain_edge_side_b": {
+  "master": "chain_edge_side_b.png",
+  "master_px": [
+   99,
+   80
+  ],
+  "tga_px": [
+   64,
+   64
+  ],
+  "units_full": [
+   17.27,
+   14.15
+  ],
+  "use": "the chain's right rail from chain_corner_br's cut up to chain_rail_right.meet; near edge across the rail at 1070.65; tiled with every other copy mirrored, the first copy mirrored at the cut"
+ },
+ "bottom_boss": {
+  "master": "bottom_boss.png",
+  "master_px": [
+   266,
+   104
+  ],
+  "tga_px": [
+   512,
+   128
+  ],
+  "units_full": [
+   106.88,
+   41.79
+  ],
+  "use": "centre ornament under the bottom rail, x centred 418"
+ },
+ "title_plaque": {
+  "master": "title_plaque.png",
+  "master_px": [
+   1488,
+   265
+  ],
+  "tga_px": [
+   1024,
+   128
+  ],
+  "units_full": [
+   230.0,
+   40.96
+  ],
+  "use": "behind the title, centred 418"
+ },
+ "title_crest": {
+  "master": "title_crest.png",
+  "master_px": [
+   724,
+   212
+  ],
+  "tga_px": [
+   256,
+   128
+  ],
+  "units_full": [
+   100.0,
+   29.28
+  ],
+  "use": "above the plaque; chain crest at 70 wide"
+ },
+ "chain_side_tab": {
+  "master": "chain_side_tab.png",
+  "master_px": [
+   311,
+   1435
+  ],
+  "tga_px": [
+   128,
+   512
+  ],
+  "units_full": [
+   26.0,
+   124.0
+  ],
+  "use": "the drawer's side tab (Layout.tab)"
+ },
+ "xp_cap": {
+  "master": "xp_cap.png",
+  "master_px": [
+   423,
+   329
+  ],
+  "tga_px": [
+   128,
+   128
+  ],
+  "units_full": [
+   33.31,
+   25.91
+  ],
+  "use": "XP frame left cap; right cap = this flipped"
+ },
+ "xp_tube": {
+  "master": "xp_tube.png",
+  "master_px": [
+   600,
+   329
+  ],
+  "tga_px": [
+   128,
+   128
+  ],
+  "units_full": [
+   47.22,
+   26.11
+  ],
+  "use": "XP frame tube, tiled between the caps"
+ },
+ "xp_goal_tick": {
+  "master": "xp_goal_tick.png",
+  "master_px": [
+   169,
+   299
+  ],
+  "tga_px": [
+   32,
+   64
+  ],
+  "units_full": [
+   10.17,
+   18.0
+  ],
+  "use": "goal marker on the right cap; ready = recoloured green in code"
+ },
+ "_note": "Chosen variants: corner_bl=corner_bl_1, corner_br=corner_br_1, corner_tl=corner_tl_1, corner_tr=corner_tr_m, crest=crest_tick_1, plaque=plaque_1, rail_bottom=rail_bottom_1, rail_side=rail_side_1, rail_top=rail_top_1, tab=tab_1, tick=crest_tick_3, xp=xp_1 (choice.json). src/ holds every painted variant as Codex made it. Places in window units for Full are in geom-full.json (rail_*: each half's cut, direction and meeting point); Trimmed = the same art at 0.85 about each band's inner edge, (geom-trimmed.json); extras, if a theme has any, Full only."
+}

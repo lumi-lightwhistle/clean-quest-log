@@ -1,0 +1,17 @@
+Use your image generation tool to create ONE image and save it as corner_tl.png in the current folder. Do nothing else: no other files, no code, no scripts. Ask the image tool for a TRANSPARENT background (true alpha) and save the generated image as it comes, without resizing, cropping or recolouring it.
+
+Two images are attached. The first is a complete World of Warcraft style quest log window, the user's approved concept: it is the style authority. The second is a close crop of the part you are painting.
+
+The piece: the window frame's TOP-LEFT CORNER as in the crop: the carved bronze corner with its curling thorn spurs, the start of the top rail (bronze mouldings around a dark wood plank band, a thorn spur rising from its top edge) and the start of the left rail (a bronze post wrapped by a twisting rib), and the big round bronze PORTRAIT RING that sits on the corner.
+- The inside of the portrait ring is EMPTY and fully transparent (the game draws a book icon there). No book, no small badge, no number, no gem inside.
+- Leave out the hanging lantern and its chain: they are a separate piece.
+- In each half: the top rail runs off to the half's RIGHT edge and the left rail runs down to the BOTTOM edge of the image, both cut straight and square, so the piece joins straight edge strips.
+- Proportions as the concept: the top band (outer metal edge to the gold lip under the wood plank) is about one quarter of the corner's height in the crop; the ring's diameter is about a third of the crop's width; the left rail about one seventh of the crop's width.
+
+Material, colour and finish (this matters most): match the concept exactly. Dark aged bronze and brass with warm gold highlights on the raised edges, deep brown-black shadows in the recesses, carved high-relief ribs and thorn-like curling spurs, dark brown wood-grain inlay where the concept shows wood. Same palette, same contrast, same lighting from the upper left. Not brighter, not more saturated, not more orange, not cleaner or more modern.
+
+Thickness and bulk: paint the FULL thickness and depth of the concept, NOT slimmer. An earlier attempt came out too thin, too flat and too plain: this time keep the chunky high-relief carving, the deep bevels, the sharp spurs and every motif at the size the concept shows them. (The game scales the art down itself when it needs a slimmer version.)
+
+Isolation: a clean, isolated game UI sprite. No text or letters anywhere, no icons, no buttons, no quest list, no parchment, no dark window interior, no background, no floor, no drop shadow or glow haze outside the metal. Every pixel that is not part of the frame ornament is fully transparent. Edges are crisp, with no white or coloured fringe.
+
+Canvas: 1536 x 1024 landscape canvas, split into a left half and a right half. Paint TWO variants of the same piece, one in each half, each kept inside its own half with a little transparent gap between them. The two variants differ a little in their carving details; both follow the concept closely.

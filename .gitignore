@@ -17,3 +17,6 @@ desktop.ini
 .idea/
 __pycache__/
 *.pyc
+
+# Theme art scratch (mock renders, Codex sheets, logs): rebuilt by tools/themes/*.py
+tools/themes/work/
