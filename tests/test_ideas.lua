@@ -115,6 +115,14 @@ local function fakeMenu()
 		function root:CreateButton(text, fn)
 			items[#items + 1] = { kind = "button", text = text, fn = fn }
 		end
+		function root:CreateRadio(text, isSel, setSel, data)
+			local it = { kind = "radio", text = text, isSel = isSel, setSel = setSel, data = data }
+			items[#items + 1] = it
+			-- Blizzard_Menu's proxy: SetEnabled takes a boolean or a function it polls (Menu.lua, forever)
+			return { SetEnabled = function(_, e)
+				it.enabled = e
+			end }
+		end
 		gen(owner, root)
 		log.items = items
 		return {}
@@ -122,7 +130,7 @@ local function fakeMenu()
 	return log
 end
 
-T.test("the cog's menu: title, the two groups with their ideas, a divider, Turn all on; ticks switch live", function()
+T.test("the cog's menu: title, the two groups, Turn all on, then the Frame group; ticks switch live", function()
 	local log = fakeMenu()
 	local ns = open()
 	ns.F.cog:GetScript("OnClick")(ns.F.cog)
@@ -143,6 +151,9 @@ T.test("the cog's menu: title, the two groups with their ideas, a divider, Turn 
 	end
 	want[#want + 1] = "--"
 	want[#want + 1] = "b:Turn all on"
+	for _, w in ipairs({ "--", "t:Frame", "r:Classic", "r:Default", "r:Full detail", "r:Trimmed" }) do
+		want[#want + 1] = w
+	end
 	T.eq(table.concat(shape, " | "), table.concat(want, " | "))
 	-- a tick reads the setting, switches it live and keeps the menu open
 	local spark = log.items[3]
@@ -159,11 +170,35 @@ T.test("the cog's menu: title, the two groups with their ideas, a divider, Turn 
 	-- Turn all on
 	ns.SetIdea("knots", false)
 	ns.SetIdea("rules", false)
-	T.eq(log.items[#log.items].fn(), MenuResponse.Refresh)
+	local byText = {}
+	for _, it in ipairs(log.items) do
+		byText[it.text or ""] = it
+	end
+	T.eq(byText["Turn all on"].fn(), MenuResponse.Refresh)
 	for _, idea in ipairs(ns.IDEAS) do
 		T.eq(ns.Idea(idea.key), true, idea.key)
 	end
 	T.ok(shown(ns.F.knots) and ns.F.pageBlocks.rule.knot:IsShown(), "knots and rules back")
+	-- the Frame group: a theme is a radio; the detail rows are greyed while Classic is picked
+	local classic, default, full, trimmed = byText.Classic, byText.Default, byText["Full detail"], byText.Trimmed
+	T.eq(classic.isSel(), true, "classic is the default")
+	T.eq(default.isSel(), false)
+	T.eq(full.isSel(), true, "full is the default detail")
+	T.eq(trimmed.isSel(), false)
+	T.eq(full.enabled(), false, "detail greyed in classic")
+	T.eq(default.setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.theme, "default", "saved")
+	T.eq(default.isSel(), true)
+	T.eq(classic.isSel(), false)
+	T.eq(trimmed.enabled(), true, "detail live in a painted theme")
+	T.ok(ns.F.themeArt:IsShown(), "the art shows at once")
+	T.eq(trimmed.setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.themeDetail, "trimmed")
+	T.eq(trimmed.isSel(), true)
+	T.eq(full.isSel(), false)
+	classic.setSel()
+	T.eq(ns.F.themeArt:IsShown(), false, "classic hides it again")
+	T.eq(trimmed.isSel(), true, "the detail is kept for next time")
 	-- no MenuUtil in the client: nothing opens, nothing breaks
 	MenuUtil = nil
 	T.eq(ns.OpenIdeaMenu(ns.F.cog), false)

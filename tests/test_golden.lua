@@ -233,7 +233,7 @@ function GOLDEN.Dump(title)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- The eight states
+-- The ten states (eight from R2, two painted from T1)
 ------------------------------------------------------------------------------------------------------------------------
 local function item(id, name)
 	WOW.items[id] = { name = name, cached = true, icon = 134400, quality = 3 }
@@ -305,6 +305,14 @@ state("search-no-match", true, function()
 end)
 state("drawer-closed", true, function()
 	return open(6184, { drawer = false })
+end)
+-- The painted Default theme (THEMES-PLAN.md 8.5): Full with the drawer open, Trimmed with it closed; its bar has
+-- no shimmer (XP bar FINAL).
+state("default-full", false, function()
+	return open(6184, { db = { theme = "default", themeDetail = "full" } })
+end)
+state("default-trimmed", false, function()
+	return open(6184, { db = { theme = "default", themeDetail = "trimmed" }, drawer = false })
 end)
 
 -- Builds a state and returns its dump (tools/golden.py calls this too).

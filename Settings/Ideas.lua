@@ -100,8 +100,11 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- The cog's menu (PLAN.md 4.10): a title, "Inside the window" with its 11 ideas, a divider, "Frame and toolbar" with
 -- its 8, and "Turn all on". Labels are the mock's chip names. A tick switches its idea live and the menu stays open.
+-- Then a divider and "Frame" (THEMES-PLAN.md 8.2): one radio row per theme, then the detail level, greyed in
+-- classic (a function, so the menu's refresh after a theme click updates it).
 ------------------------------------------------------------------------------------------------------------------------
 local GROUPS = { { key = "in", title = "Inside the window" }, { key = "fr", title = "Frame and toolbar" } }
+local DETAILS = { { key = "full", label = "Full detail" }, { key = "trimmed", label = "Trimmed" } }
 
 local function keepOpen()
 	local R = rawget(_G, "MenuResponse")
@@ -131,6 +134,29 @@ function ns.BuildIdeaMenu(root)
 		ns.SetAllIdeas(true)
 		return keepOpen()
 	end)
+	root:CreateDivider()
+	root:CreateTitle("Frame")
+	for _, id in ipairs(ns.THEMES.order) do
+		root:CreateRadio(ns.THEMES[id].name, function()
+			return (ns.Theme()) == id
+		end, function()
+			ns.SetTheme(id)
+			return keepOpen()
+		end, id)
+	end
+	for _, d in ipairs(DETAILS) do
+		local row = root:CreateRadio(d.label, function()
+			return select(2, ns.Theme()) == d.key
+		end, function()
+			ns.SetThemeDetail(d.key)
+			return keepOpen()
+		end, d.key)
+		if row and row.SetEnabled then
+			row:SetEnabled(function()
+				return ns.ThemeOn()
+			end)
+		end
+	end
 end
 
 -- Opens the menu at the cursor; false when the client has no MenuUtil.

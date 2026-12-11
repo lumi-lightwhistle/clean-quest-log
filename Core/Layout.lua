@@ -52,11 +52,24 @@ local L = {
 	cog = { x = 802.2, y = 32.8, w = 26.7, h = 26.7, gear = 3 }, -- gear: the icon's inset in its slot
 
 ------------------------------------------------------------------------------------------------------------------------
+-- Sections: the panes, the page's button strip and the XP footer cut flush, one gold seam between each pair
+------------------------------------------------------------------------------------------------------------------------
+	-- The picked panes design "P · C0 on frame plate" (11 Dec 2026, ..\CQL-session-prompts\17-build-handoff\
+	-- BUILD-BRIEF.md section 1), on today's frame: the panes keep today's top (v 66, under the toolbar until header-ux
+	-- round 2 is built) and today's outer edges (6.1, 828.2: the classic frame's); the column line C1, the seam (3.4)
+	-- and the rows below the panes are the brief's. Seams are centred on their lines: C1 from `top` to `bot`, the
+	-- footer seam `bot` to `foot` across, the strip seam `strip.y` - 3.4 to `strip.y` over the page's width.
+	sec = { xl = 6.1, xr = 828.2, top = 66, bot = 502.8, foot = 506.2, b0 = 552.2, c1 = 401.835, seam = 3.4 },
+	-- The frame plate behind the footer: a crop at the texture's own scale (1024 x 512 px over 1000 x 500 units, from
+	-- its top-left), under a black shade 30 % at the top to 42 % at the foot.
+	plate = { w = 1000, h = 500, shadeTop = 0.30, shadeBottom = 0.42 },
+
+------------------------------------------------------------------------------------------------------------------------
 -- List (.list, .ls, .row)
 ------------------------------------------------------------------------------------------------------------------------
-	list = { x = 6.1, y = 66, w = 391.9, h = 434 },
-	ls = { x = 6.1, y = 70, w = 389.9, h = 426 }, -- inset 4 / 2 / 4 / 0
-	row = { h = 18, wScroll = 381.23, font = 12.5, shadow = 1 },
+	list = { x = 6.1, y = 66, w = 394.035, h = 436.8 }, -- sec.xl to C1 - seam / 2, sec.top to sec.bot
+	ls = { x = 6.1, y = 70, w = 392.035, h = 428.8 }, -- inset 4 / 2 / 4 / 0
+	row = { h = 18, wScroll = 383.365, font = 12.5, shadow = 1 }, -- wScroll: ls.w - thumb.w
 	thumb = { w = 8.67, minH = 18 },
 	zone = { padL = 8, icon = { w = 14.4, h = 13.9 }, gap = 4, padR = 12, countFont = 11 },
 	quest = { padL = 24, ready = { w = 14.4, h = 16.7, gap = 3.6 }, padR = 12, check = { w = 10, h = 10, gap = 5 },
@@ -65,8 +78,15 @@ local L = {
 ------------------------------------------------------------------------------------------------------------------------
 -- Page (.page, .ps): the panes, a reward plate, the chain link, Read aloud, the turn-in line, ink rules, drop cap
 ------------------------------------------------------------------------------------------------------------------------
-	page = { x = 406, y = 66, w = 422.2, h = 434 },
-	ps = { x = 406, y = 66, w = 420.2, h = 426, padT = 13, padR = 14, padB = 16, padL = 17, contentW = 380.53 },
+	-- The parchment: C1 + seam / 2 to sec.xr, sec.top down to the strip's seam; the scroll area keeps today's insets
+	-- (0 / 2 / 8 / 0). The text stays where it was (x 423, contentW = ps.w - padL - padR - thumb.w = 380.53): the
+	-- parchment grew 2.465 to the left to meet the seam, so padL is 17 + 2.465.
+	page = { x = 403.535, y = 66, w = 424.665, h = 406.8 },
+	ps = { x = 403.535, y = 66, w = 422.665, h = 398.8, padT = 13, padR = 14, padB = 16, padL = 19.465,
+		contentW = 380.53 },
+	-- The quest's buttons at the foot of the page (L8): a dark strip under a seam, Abandon / Track / Share 124 wide, 6
+	-- apart, centred on the page, 3.6 above the strip's foot; its top shade is black 18 % fading out over 40 %.
+	strip = { x = 403.535, y = 476.2, w = 424.665, h = 26.6, shade = 0.18, shadeH = 0.4, btnB = 3.6 },
 	corner = { size = 20, out = 1 },
 	-- A reward plate: the name frame starts 10 back under the icon, the name 8 right of the icon, the count 3 in from
 	-- the icon's bottom-right corner.
@@ -89,19 +109,34 @@ local L = {
 	dropcap = { lines = 2, gap = 4, friz = { top = 0.125, cap = 0.68 }, morpheus = { top = 0.065, cap = 0.747 } },
 
 ------------------------------------------------------------------------------------------------------------------------
--- Footer: the XP label line and bar (.xpl, .xpb), spark, caps, outline, streak; the buttons (.btn.bb)
+-- Footer: the section on the frame plate, the bar (.xpb), its "+N" line, spark, caps, outline, streak; the buttons
 ------------------------------------------------------------------------------------------------------------------------
-	xpl = { x = 14, y = 502.5, w = 808, h = 12, font = 11, inset = 1 },
-	xpb = { x = 14, y = 516, w = 808, h = 10, tick = 80.8, ring = 2 }, -- ring: XPBarFrame's overhang on each side
+	-- The bar only (BUILD-BRIEF section 3): 46 tall, sec.xl to sec.xr; today's bar (x unchanged) centred top to bottom
+	-- (centre v 529.2). The level and ready labels are gone (the ready segment's tooltip has them); the selected
+	-- quest's "+N" keeps a line over its outline, 1.5 above the bar, until the XP bar FINAL puts it in the centre text.
+	foot = { x = 6.1, y = 506.2, w = 822.1, h = 46 },
+	xpl = { x = 14, y = 510.7, w = 808, h = 12, font = 11 },
+	xpb = { x = 14, y = 524.2, w = 808, h = 10, tick = 80.8, ring = 2 }, -- ring: XPBarFrame's overhang on each side
 	spark = { w = 12, h = 24, y = -7 },
 	cap = { w = 19, h = 18, x = -7, y = -4 },
-	outline = { pad = 2.5, radius = 3, glowH = 32 }, -- glowH: the caps' glow box height
+	-- The selected quest's dashed box sits inside the bar (the user's decision 3, Themes): inset 1.1 (2 px at 1.8 px per
+	-- unit) on every side, hidden when its inner width is under `min` (the "+N" line still shows).
+	outline = { pad = 2.5, radius = 3, glowH = 32, inset = 1.1, min = 2 }, -- glowH: the caps' glow box height
 	streak = { w = 48 },
+	readyTip = { rule = 220 }, -- the ready tooltip's rule under its quests, in tooltip pixels
+	-- The painted themes' bar: the XP bar FINAL (..\CQL-session-prompts\10-xp-bar\final\FINAL.md, the mock's rail8,
+	-- "thick", "crest"), moved down 17.6 from FINAL's place so it is centred in the footer (centre v 529.2). rim: the
+	-- one-piece rim art's box; fill: the channel (x, y, height f, bw to the notch's point, notch: its depth); crest:
+	-- its centre and outline size; div: the 19 dividers' width; dash: the dashes' line width; diamond: the dashed
+	-- diamond's box (60 % of the crest's half-diagonal + 1 each side); halo / core: the lit crest's glows; stone: the
+	-- level 60 channel's tile; spark: its width; font: the centre text.
+	xpf = { rim = { x = 17, y = 514.2, w = 805, h = 30 }, fill = { x = 22, y = 523.2, f = 12, bw = 771, notch = 6 },
+		crest = { x = 807, y = 529.2, size = 28 }, div = 1.5, dash = 1, diamond = 18.8, halo = 46, core = 10,
+		stone = 640, spark = 3, font = 11, minSeg = 3 },
 
-	-- Buttons (.btn.bb)
-	buttons = { y = 533.2, h = 19.4, font = 12,
-		abandon = { x = 6.1, w = 127.3 }, track = { x = 138.4, w = 127.3 }, share = { x = 270.7, w = 127.3 },
-		close = { x = 695, w = 133.2 } },
+	-- Buttons, on the page's strip (strip.y + strip.h - strip.btnB - h); Close is dropped, the header's x closes.
+	buttons = { y = 479.8, h = 19.4, font = 12,
+		abandon = { x = 423.8675, w = 124 }, track = { x = 553.8675, w = 124 }, share = { x = 683.8675, w = 124 } },
 	redCap = 6.35, -- cap width at height 19.4 (height x the atlas aspect)
 
 ------------------------------------------------------------------------------------------------------------------------

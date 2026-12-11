@@ -1,0 +1,329 @@
+{
+ "note": "bake.py: each baked rail's crop (cut_px at 3.6 px per unit), its TGA and its box in window units; table = what Core/ThemeGeom.lua holds for this theme",
+ "rails": {
+  "rail_top_full": {
+   "tga_px": [
+    2048,
+    128
+   ],
+   "cut_px": [
+    2098,
+    154
+   ],
+   "box": [
+    129.667,
+    -12.389,
+    582.778,
+    42.778
+   ]
+  },
+  "rail_bottom_full": {
+   "tga_px": [
+    2048,
+    128
+   ],
+   "cut_px": [
+    2214,
+    95
+   ],
+   "box": [
+    113.556,
+    552.611,
+    615.0,
+    26.389
+   ]
+  },
+  "rail_side_full": {
+   "tga_px": [
+    128,
+    1024
+   ],
+   "cut_px": [
+    100,
+    886
+   ],
+   "box": [
+    -12.833,
+    167.889,
+    27.778,
+    246.111
+   ]
+  },
+  "rail_top_trimmed": {
+   "tga_px": [
+    2048,
+    128
+   ],
+   "cut_px": [
+    2227,
+    131
+   ],
+   "box": [
+    111.611,
+    -6.278,
+    618.611,
+    36.389
+   ]
+  },
+  "rail_bottom_trimmed": {
+   "tga_px": [
+    2048,
+    64
+   ],
+   "cut_px": [
+    2326,
+    80
+   ],
+   "box": [
+    98.0,
+    552.611,
+    646.111,
+    22.222
+   ]
+  },
+  "rail_side_trimmed": {
+   "tga_px": [
+    64,
+    1024
+   ],
+   "cut_px": [
+    85,
+    1039
+   ],
+   "box": [
+    -9.222,
+    146.778,
+    23.611,
+    288.611
+   ]
+  }
+ },
+ "table": {
+  "full": {
+   "corner_tl": {
+    "tex": "corner_tl",
+    "box": [
+     -18.72,
+     -20.79,
+     150.52,
+     190.71
+    ],
+    "mirror": false
+   },
+   "corner_tr": {
+    "tex": "corner_tr",
+    "box": [
+     710.21,
+     -20.79,
+     150.52,
+     190.71
+    ],
+    "mirror": false
+   },
+   "corner_bl": {
+    "tex": "corner_bl",
+    "box": [
+     -16.84,
+     411.96,
+     132.56,
+     173.58
+    ],
+    "mirror": false
+   },
+   "corner_br": {
+    "tex": "corner_bl",
+    "box": [
+     726.28,
+     411.96,
+     132.56,
+     173.58
+    ],
+    "mirror": true
+   },
+   "bottom_boss": {
+    "tex": "bottom_boss",
+    "box": [
+     364.56,
+     549.03,
+     106.88,
+     41.79
+    ],
+    "mirror": false
+   },
+   "title_plaque": {
+    "tex": "title_plaque",
+    "box": [
+     303.0,
+     -8.39,
+     230.0,
+     40.96
+    ],
+    "mirror": false
+   },
+   "title_crest": {
+    "tex": "title_crest",
+    "box": [
+     368.0,
+     -24.65,
+     100.0,
+     29.28
+    ],
+    "mirror": false
+   },
+   "rail_top": {
+    "tex": "rail_top_full",
+    "box": [
+     129.667,
+     -12.389,
+     582.778,
+     42.778
+    ],
+    "mirror": false
+   },
+   "rail_bottom": {
+    "tex": "rail_bottom_full",
+    "box": [
+     113.556,
+     552.611,
+     615.0,
+     26.389
+    ],
+    "mirror": false
+   },
+   "rail_left": {
+    "tex": "rail_side_full",
+    "box": [
+     -12.833,
+     167.889,
+     27.778,
+     246.111
+    ],
+    "mirror": false
+   },
+   "rail_right": {
+    "tex": "rail_side_full",
+    "box": [
+     827.055,
+     167.889,
+     27.778,
+     246.111
+    ],
+    "mirror": true
+   },
+   "_tabEdge": 854.67
+  },
+  "trimmed": {
+   "corner_tl": {
+    "tex": "corner_tl",
+    "box": [
+     -14.11,
+     -13.17,
+     127.94,
+     162.11
+    ],
+    "mirror": false
+   },
+   "corner_tr": {
+    "tex": "corner_tr",
+    "box": [
+     728.18,
+     -13.17,
+     127.94,
+     162.11
+    ],
+    "mirror": false
+   },
+   "corner_bl": {
+    "tex": "corner_bl",
+    "box": [
+     -12.51,
+     433.12,
+     112.67,
+     147.55
+    ],
+    "mirror": false
+   },
+   "corner_br": {
+    "tex": "corner_bl",
+    "box": [
+     741.84,
+     433.12,
+     112.67,
+     147.55
+    ],
+    "mirror": true
+   },
+   "bottom_boss": {
+    "tex": "bottom_boss",
+    "box": [
+     372.58,
+     549.62,
+     90.84,
+     35.52
+    ],
+    "mirror": false
+   },
+   "title_plaque": {
+    "tex": "title_plaque",
+    "box": [
+     320.25,
+     -4.91,
+     195.5,
+     34.82
+    ],
+    "mirror": false
+   },
+   "title_crest": {
+    "tex": "title_crest",
+    "box": [
+     375.5,
+     -21.93,
+     85.0,
+     24.89
+    ],
+    "mirror": false
+   },
+   "rail_top": {
+    "tex": "rail_top_trimmed",
+    "box": [
+     111.611,
+     -6.278,
+     618.611,
+     36.389
+    ],
+    "mirror": false
+   },
+   "rail_bottom": {
+    "tex": "rail_bottom_trimmed",
+    "box": [
+     98.0,
+     552.611,
+     646.111,
+     22.222
+    ],
+    "mirror": false
+   },
+   "rail_left": {
+    "tex": "rail_side_trimmed",
+    "box": [
+     -9.222,
+     146.778,
+     23.611,
+     288.611
+    ],
+    "mirror": false
+   },
+   "rail_right": {
+    "tex": "rail_side_trimmed",
+    "box": [
+     827.611,
+     146.778,
+     23.611,
+     288.611
+    ],
+    "mirror": true
+   },
+   "_tabEdge": 851.33
+  }
+ }
+}

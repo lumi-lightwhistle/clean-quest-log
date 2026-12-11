@@ -1,0 +1,286 @@
+-- theme: the painted frame themes (THEMES-PLAN.md section 8): the saved theme and detail with their fallbacks,
+-- classic building nothing, Default's art (pieces, boxes, mirrors, levels) cold and switched live, the knots, the
+-- closed drawer's tab beside the painted edge, the XP bar swapping with the theme, and the TGAs the art names.
+local function open(db, cdb)
+	T.MockLog()
+	T.FakeQuestie()
+	local c = cdb or {}
+	c.selected = c.selected or 6184
+	local ns = T.Load({ db = db, cdb = c })
+	ns.Show()
+	WOW.RunTimers()
+	return ns
+end
+
+local function rel(region, f)
+	local wl, wt = WOW.AbsRect(f)
+	local l, t, r, b = WOW.AbsRect(region)
+	return l - wl, wt - t, r - l, t - b
+end
+
+local function shown(r)
+	return r:IsShown() and (r:GetParent() == nil or r:GetParent():IsVisible())
+end
+
+-- The knots are a list of textures: all shown / none shown.
+local function knots(ns, on)
+	for _, t in ipairs(ns.F.knots) do
+		if t:IsShown() ~= on then
+			return false
+		end
+	end
+	return #ns.F.knots > 0
+end
+
+-- Every piece where ThemeGeom says, with its texture and mirror.
+local function checkArt(ns, detail)
+	local g = ns.THEME_GEOM.default
+	local set = g[detail]
+	for _, key in ipairs(g.order) do
+		local p, t = set[key], ns.F.themeParts[key]
+		T.eq(t:GetTexture(), ns.MEDIA .. "Themes\\default\\" .. p.tex, key .. " texture")
+		local x, y, w, h = rel(t, ns.frame)
+		T.near(x, p.box[1], 0.01, detail .. " " .. key .. " u")
+		T.near(y, p.box[2], 0.01, detail .. " " .. key .. " v")
+		T.near(w, p.box[3], 0.01, detail .. " " .. key .. " w")
+		T.near(h, p.box[4], 0.01, detail .. " " .. key .. " h")
+		local tc = t._calls and t._calls.SetTexCoord
+		T.same({ tc[1], tc[2] }, p.mirror and { 1, 0 } or { 0, 1 }, key .. " mirror")
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+T.test("the saved theme and detail fall back to classic / full", function()
+	for _, case in ipairs({ { nil, nil }, { "nope", "huge" }, { "order", 3 }, { "default", "trimmed" } }) do
+		local ns = open({ theme = case[1], themeDetail = case[2] })
+		local id, detail = ns.Theme()
+		if case[1] == "default" then
+			T.eq(id, "default")
+			T.eq(detail, "trimmed")
+		else
+			T.eq(id, "classic", tostring(case[1]))
+			T.eq(detail, "full", tostring(case[2]))
+			T.eq(ns.db.theme, "classic", "saved fallback")
+			T.eq(ns.db.themeDetail, "full")
+		end
+	end
+	local ns = open()
+	ns.SetTheme("nope")
+	T.eq(ns.db.theme, "classic", "an unknown id is refused")
+	ns.SetThemeDetail("huge")
+	T.eq(ns.db.themeDetail, "full")
+end)
+
+T.test("classic builds no theme objects and keeps the NineSlice, the knots and the classic bar", function()
+	local ns = open()
+	T.eq(ns.ThemeOn(), false)
+	T.eq(ns.F.themeArt, nil, "no art frame")
+	T.eq(ns.F.xpf, nil, "no painted bar")
+	T.ok(ns.frame.NineSlice:IsShown())
+	T.ok(knots(ns, true), "knots")
+	T.ok(shown(ns.F.xp.bar), "classic bar")
+	T.eq(ns.ThemeTabShift(), 0)
+end)
+
+T.test("Default cold: art built and placed, NineSlice and knots hidden, levels, painted bar", function()
+	local ns = open({ theme = "default" })
+	local F, f = ns.F, ns.frame
+	T.ok(shown(F.themeArt), "art shown")
+	checkArt(ns, "full")
+	T.eq(f.NineSlice:IsShown(), false, "NineSlice hidden")
+	T.ok(knots(ns, false), "knots hidden")
+	ns.RenderAll()
+	T.ok(knots(ns, false), "RenderAll keeps the knots hidden")
+	local L = f:GetFrameLevel()
+	T.eq(F.themeArt:GetFrameLevel(), L + 21, "art over the seams")
+	for _, fr in ipairs(ns.ThemeRaised()) do
+		T.eq(fr:GetFrameLevel(), L + 22, "raised over the art")
+	end
+	T.ok(#ns.ThemeRaised() >= 6)
+	T.eq(F.themeArt:IsMouseEnabled(), false, "the art takes no clicks")
+	T.ok(shown(F.xpf.root), "painted bar")
+	T.eq(shown(F.xp.bar), false, "classic bar hidden")
+	local x, y, w, h = rel(F.xpf.rim, f)
+	local r = ns.Layout.xpf.rim
+	T.near(x, r.x, 0.01, "rim u")
+	T.near(y, r.y, 0.01, "rim v")
+	T.near(w, r.w, 0.01, "rim w")
+	T.near(h, r.h, 0.01, "rim h")
+end)
+
+T.test("switching live: Classic -> Full -> Trimmed -> Full -> Classic, rects back where they were", function()
+	local ns = open()
+	local F, f = ns.F, ns.frame
+	local function rects()
+		local out = {}
+		for _, r in ipairs({ F.list, F.page, F.footer, F.chrome, F.close, F.search, F.cog, F.tab }) do
+			out[#out + 1] = table.concat({ rel(r, f) }, ",")
+		end
+		return out
+	end
+	local before = rects()
+	local levels = {}
+	for _, fr in ipairs(ns.ThemeRaised()) do
+		levels[#levels + 1] = fr:GetFrameLevel()
+	end
+	ns.SetTheme("default")
+	checkArt(ns, "full")
+	ns.SetThemeDetail("trimmed")
+	checkArt(ns, "trimmed")
+	ns.SetThemeDetail("full")
+	checkArt(ns, "full")
+	local art = F.themeArt
+	ns.SetTheme("classic")
+	T.eq(F.themeArt, art, "built once")
+	T.eq(art:IsShown(), false, "art hidden")
+	T.ok(f.NineSlice:IsShown(), "NineSlice back")
+	T.ok(knots(ns, true), "knots back")
+	T.ok(shown(F.xp.bar), "classic bar back")
+	T.eq(shown(F.xpf.root), false, "painted bar hidden")
+	T.same(rects(), before, "nothing else moved")
+	for i, fr in ipairs(ns.ThemeRaised()) do
+		T.eq(fr:GetFrameLevel(), levels[i], "levels back")
+	end
+	ns.SetTheme("default")
+	T.eq(F.themeArt, art, "reused")
+	checkArt(ns, "full")
+end)
+
+T.test("the closed drawer's tab sits beside the painted edge: Classic, Full, Trimmed, Classic", function()
+	local ns = open(nil, { drawerWant = false })
+	local F, f = ns.F, ns.frame
+	WOW.Advance(1)
+	local want = { classic = 834, full = 854.67 - 2, trimmed = 851.33 - 2 }
+	local function tabX()
+		return (rel(F.tab, f))
+	end
+	T.near(tabX(), want.classic, 0.01, "classic")
+	ns.SetTheme("default")
+	T.near(tabX(), want.full, 0.01, "full")
+	ns.SetThemeDetail("trimmed")
+	T.near(tabX(), want.trimmed, 0.01, "trimmed")
+	ns.SetTheme("classic")
+	T.near(tabX(), want.classic, 0.01, "classic again")
+	-- opening slides it back to the window's edge with the drawer
+	ns.SetTheme("default")
+	ns.SetDrawer(true)
+	WOW.Advance(1)
+	T.near(rel(F.drawer, f), 824, 0.01, "open drawer x unchanged")
+	ns.SetDrawer(false)
+	WOW.Advance(1)
+	T.near(tabX(), want.trimmed, 0.01, "closed again: beside the edge")
+end)
+
+T.test("the TGAs the art and the painted bar name exist and are powers of two", function()
+	local ns = open({ theme = "default" })
+	local names = {}
+	for _, detail in ipairs({ "full", "trimmed" }) do
+		for _, key in ipairs(ns.THEME_GEOM.default.order) do
+			names[ns.THEME_GEOM.default[detail][key].tex] = true
+		end
+	end
+	for _, n in ipairs({ "xp_rim", "xp_rim60", "xp_crest_off", "xp_crest_on", "xp_crest_s60", "xp_fill_p", "xp_fill_b",
+		"xp_fill_g", "xp_div", "xp_stone60", "xp_halo", "xp_core", "xp_notch", "xp_diamond", "xp_diamond_fill" }) do
+		names[n] = true
+	end
+	local function pow2(n)
+		return n >= 1 and n <= 2048 and math.floor(math.log(n) / math.log(2) + 0.5) == math.log(n) / math.log(2)
+	end
+	for n in pairs(names) do
+		local fh = io.open(CQL_ROOT .. "/Media/Themes/default/" .. n .. ".tga", "rb")
+		T.ok(fh, n .. ".tga exists")
+		if fh then
+			local hdr = fh:read(18)
+			fh:close()
+			local w = hdr:byte(13) + hdr:byte(14) * 256
+			local h = hdr:byte(15) + hdr:byte(16) * 256
+			T.ok(pow2(w) and pow2(h), n .. " is " .. w .. "x" .. h)
+		end
+	end
+end)
+
+------------------------------------------------------------------------------------------------------------------------
+-- The painted bar in the window (the rules are tests/test_xp.lua's)
+------------------------------------------------------------------------------------------------------------------------
+local function rect(r)
+	local l, t, rr, b = WOW.AbsRect(r)
+	return l, t, rr - l, t - b
+end
+
+T.test("Default's bar: fills from the model, the hit areas and their tooltips, both bars after switching", function()
+	local ns = open({ theme = "default" })
+	local Y, P = ns.F.xpf, ns.Layout.xpf.fill
+	local o = Y.d
+	T.ok(o and not o.capped, "drawn from the model")
+	local fl, ft = rect(ns.frame)
+	local pl, pt, pw, ph = rect(Y.purple)
+	T.near(pl - fl, P.x, 0.01, "purple from the fill's left")
+	T.near(ft - pt, P.y, 0.01, "purple at the fill's top")
+	T.near(pw, o.c, 0.01, "purple = current")
+	T.near(ph, P.f, 0.01, "fill height")
+	T.ok(Y.blue:IsShown() and o.r > o.c, "ready XP shown")
+	local bl, bt, bw, bh = rect(Y.blue)
+	local hl, ht, hw, hh = rect(Y.readyHit)
+	T.ok(Y.readyHit:IsShown(), "the ready hit frame shows")
+	T.near(hl, bl, 0.01, "hit x")
+	T.near(ht, bt, 0.01, "hit y")
+	T.near(hw, o.r - o.c, 0.01, "hit w")
+	T.near(hh, bh, 0.01, "hit h")
+	T.ok(Y.hit:GetFrameLevel() > Y.top:GetFrameLevel(), "the hit frame over the rim")
+	T.ok(Y.readyHit:GetFrameLevel() > Y.hit:GetFrameLevel(), "the ready segment over the bar's hit")
+	Y.readyHit:GetScript("OnEnter")(Y.readyHit)
+	T.eq(WOW.tooltip.lines[1].text, "Ready to turn in")
+	Y.hit:GetScript("OnEnter")(Y.hit)
+	T.ok(WOW.tooltip.lines[1].text:find("^Level"), "the rest of the bar: the bar's tooltip")
+	T.ok(Y.text:GetText():find("7,802 / 187,900", 1, true), "centre text")
+	-- switch to classic: only the classic bar takes the mouse; and back
+	ns.SetTheme("classic")
+	T.eq(Y.hit:IsVisible(), false, "painted hit area gone")
+	T.ok(ns.F.xp.bar:IsVisible() and ns.F.xp.readyHit:IsVisible(), "classic hit areas back")
+	ns.SetTheme("default")
+	T.ok(Y.hit:IsVisible() and Y.readyHit:IsVisible(), "painted hit areas back")
+	T.eq(ns.F.xp.bar:IsVisible(), false, "classic bar gone")
+end)
+
+T.test("Default's bar live: ready to level lights the crest; the hand-in and level-up clear it", function()
+	local ns = open({ theme = "default" })
+	local Y = ns.F.xpf
+	local ready = {}
+	for _, q in ipairs(ns.M.quests) do
+		if q.ready then
+			ready[#ready + 1] = q.id
+		end
+	end
+	T.ok(#ready > 0, "the mock log has ready quests")
+	-- the selected quest (6184) is ready too: the bar's blue leaves it out (it is the dashed part)
+	local sel = ns.M.byId[ns.S.sel]
+	T.eq(sel.ready, true)
+	WOW.player.xp = WOW.player.max - (ns.M.readyXP - sel.xp) + 100
+	WOW.Fire("PLAYER_XP_UPDATE", "player")
+	WOW.Advance(2)
+	local o = Y.d
+	T.eq(o.levelUp, true, "ready XP levels you")
+	T.eq(Y.crest:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_crest_on")
+	T.ok(Y.halo:IsShown() and Y.core:IsShown(), "halo and core")
+	T.eq(Y.blue:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_fill_g", "the ready fill turns green")
+	-- turn them all in: level 57, 100 XP in
+	for _, id in ipairs(ready) do
+		WOW.RemoveQuest(id, true)
+	end
+	WOW.player.level = WOW.player.level + 1
+	WOW.player.xp = 100
+	WOW.Fire("QUEST_TURNED_IN", ready[1], 0, 0)
+	WOW.Fire("PLAYER_LEVEL_UP", WOW.player.level)
+	WOW.Fire("PLAYER_XP_UPDATE", "player")
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.Advance(2)
+	o = Y.d
+	T.eq(ns.M.readyXP, 0, "nothing ready")
+	T.eq(o.levelUp, false)
+	T.eq(Y.crest:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_crest_off", "crest unlit")
+	T.eq(Y.halo:IsShown(), false, "halo cleared")
+	T.eq(Y.core:IsShown(), false, "core cleared")
+	T.eq(Y.blue:IsShown(), false, "no ready fill")
+	T.eq(Y.readyHit:IsShown(), false, "no ready hit area")
+	T.ok(Y.text:GetText():find("100 / ", 1, true), "the new level's numbers")
+end)

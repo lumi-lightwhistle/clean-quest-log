@@ -97,8 +97,35 @@ M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5
 3. **The XP outline sits inside the bar in every theme, `classic` included.** The user: "I want you to do the dashed
    outline inside the bar for everything." This changes `classic`'s pixels on purpose.
 
+4. **The Default set is approved** (11 Dec 2026). The user: "go off and build what you have right now, and we can
+   always change that kind of stuff later if need be." T0 is closed; T1 wires Default (Full and Trimmed) in code.
+
+**T1's build choices** (11 Dec 2026, THEMES-PLAN.md section 8, Codex "Verdict: Go" round 5; the user's to overrule):
+- The pick is in the cog menu after "Turn all on": a "Frame" title, Classic / Default, then Full detail / Trimmed
+  (greyed in Classic). `ns.db.theme` / `themeDetail` fall back to `classic` / `full`; nothing is built in Classic.
+- Full and Trimmed differ only by scale (no extras: decision 2's extras were cut in the 11 Dec consistency pass).
+- The art sits over the panes at level +21 (the approved mock draws the left rail over the list's edge); the title
+  chrome, the template's title, the close box, the toolbar and the toast go to +22. The NineSlice and the knots hide.
+- The drawer skin is **deferred**: the drawer's height varies (about 80-422) and T0's chain border doesn't fit a
+  short chain. Its `chain_*` TGAs, and `edge_*`, `xp_cap`, `xp_tube`, `xp_goal_tick`, stay in `Media/Themes/default/`
+  unused; the user, 11 Dec: "Keep them for now" (ask again before deleting).
+- The closed drawer's tab moves out to the painted edge: +18.7 (Full) / +15.3 (Trimmed); open, it is unchanged.
+- The XP bar FINAL is Default's bar (round 5's rules: the blue leaves out a ready selected quest; levelUp lights the
+  crest; the selected quest's dashes turn green when it would level you), on P1's footer (bar 771, crest 28 at
+  807, 529.2). Classic keeps today's bar with the inset outline (decision 3). No shimmer on the painted bar.
+- The ready tooltip's "it's the dashed part" is dropped when no dashes are drawn (the ready XP already levels you).
+
 **GitHub** (10 Dec 2026, the user's request): the repo is pushed to the private `lumi-lightwhistle/clean-quest-log`
 (HTTPS remote, like Clean Quest Tracker). This replaces "local git only" in decision 1 above.
+
+## Panes: "P · C0 on frame plate" (11 Dec 2026; `..\CQL-session-prompts\17-build-handoff\BUILD-BRIEF.md`)
+1. **Picked.** Flush sections with one 3.4-unit gold seam between each pair; Abandon / Track / Share on a strip at
+   the foot of the page; **Close dropped** (the header's x closes); the XP footer bar-only, 46 tall, on the frame
+   plate; the level and ready labels moved into a tooltip on the ready (blue) segment; a map-over-chain drawer with a
+   rewards tray (milestone 2).
+2. **Built on today's frame first** (the user's pick of the milestone, 11 Dec): the sections, seams, plate, strip,
+   footer and tooltip, with the panes' tops kept at v 66 under today's toolbar until header-ux round 2 is built, and
+   today's XP bar art until the XP bar FINAL is built. The page's text keeps its place (padL 17 + 2.465).
 
 ## Non-goals (v1) (PLAN.md §7)
 - No hooks on Blizzard's quest log, world map, micro button or quest links: L, `/cql` and `OpenQuest` open the

@@ -8,7 +8,7 @@ local F = ns.F
 local Logic = ns.Logic
 local max, min = math.max, math.min
 
-local POOL = 25 -- ceil(426 / 18) + 1
+local POOL = 25 -- ceil(428.8 / 18) + 1
 local WHEEL = 3 -- rows per wheel notch
 
 local U = ns.U

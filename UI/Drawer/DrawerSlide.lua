@@ -40,6 +40,18 @@ local function place(D)
 	local x = L.drawer.x + L.drawer.slide * ease(D.progress)
 	F.drawer:ClearAllPoints()
 	F.drawer:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", U(x), -U(L.drawer.y))
+	-- A painted theme's frame reaches past the window's edge: the closed tab moves out with it, easing back to its
+	-- own place as the drawer opens (THEMES-PLAN.md 8.3). Classic leaves the tab where BuildDrawer put it.
+	local shift = ns.ThemeTabShift()
+	if shift ~= 0 or F.tabShifted then
+		ns.Place(F.tab, F.drawer, L.tab.x + shift * (1 - ease(D.progress)), L.tab.y, L.tab.w, L.tab.h)
+		F.tabShifted = shift ~= 0
+	end
+end
+
+-- Re-places the drawer and its tab where they are now (ns.ApplyTheme: a drawer at rest gets no slide step).
+function ns.PlaceDrawer()
+	place(F.drawerState)
 end
 
 local function tween(self, dt)

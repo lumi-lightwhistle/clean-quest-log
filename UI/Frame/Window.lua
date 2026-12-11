@@ -9,8 +9,10 @@ local U = ns.U
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Levels (PLAN.md 4.3): window L; drawer subtree L+1..L+8; face L+10 (L+9 was the drop shadow's, now free);
--- NineSlice (with the gild drawn in it) L+11; every other child L+12 and up; the popup above the rest. Re-run
--- whenever L changes.
+-- NineSlice (with the gild drawn in it) L+11; every other child L+12 and up; the sections' seams L+20 (over the
+-- panes' edges, under the popup); the popup above the rest. A painted theme (THEMES-PLAN.md 8.3) adds its art at
+-- L+21, over the panes' outer edges and the seams, and lifts the title, close box, toolbar and toast to L+22 over
+-- it; classic moves nothing. Re-run whenever L changes.
 ------------------------------------------------------------------------------------------------------------------------
 function ns.ApplyLevels()
 	local f = ns.frame
@@ -33,9 +35,26 @@ function ns.ApplyLevels()
 	if F.popup then
 		special[F.popup] = true
 	end
+	if F.seams then
+		special[F.seams] = true
+	end
+	if F.themeArt then
+		special[F.themeArt] = true
+	end
 	for _, child in ipairs({ f:GetChildren() }) do
 		if not special[child] then
 			ns.SetTreeLevel(child, base + 12)
+		end
+	end
+	if F.seams then
+		ns.SetTreeLevel(F.seams, base + 20)
+	end
+	if F.themeArt then
+		ns.SetTreeLevel(F.themeArt, base + 21)
+		if ns.ThemeOn() then
+			for _, fr in ipairs(ns.ThemeRaised()) do
+				ns.SetTreeLevel(fr, base + 22)
+			end
 		end
 	end
 	if F.popup then

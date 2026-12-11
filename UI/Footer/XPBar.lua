@@ -1,5 +1,7 @@
--- Clean Quest Log: the XP bar (PLAN.md 4.7, 4.10): fills, ticks, ring, labels, outline, spark, caps, shimmer and
--- the XP tooltip. All numbers come from Logic.XP / Logic.XPTip (renderXP 617, xpTip 646).
+-- Clean Quest Log: the XP bar (PLAN.md 4.7, 4.10): fills, ticks, ring, the "+N" label, outline, spark, caps, shimmer;
+-- its tooltips are UI/Footer/XPTips.lua's, a painted theme's bar UI/Footer/XPFinal.lua's. It sits on the footer's frame plate (UI/Frame/Sections.lua), bar
+-- only (BUILD-BRIEF section 3). All numbers come from Logic.XP / Logic.XPTip / Logic.ReadyTip (renderXP 617, xpTip
+-- 646).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -22,23 +24,19 @@ end
 
 function ns.BuildXP()
 	local f = ns.frame
+	local foot = F.footer
 	local X = {}
 	F.xp = X
 
-	-- Labels (.xpl)
-	local lab = CreateFrame("Frame", nil, f)
+	-- The "+N" line over the bar (.xpl): only the selected quest's XP, over its outline; no side labels.
+	local lab = CreateFrame("Frame", nil, foot)
 	X.labels = lab
 	ns.PlaceBox(lab, f, L.xpl)
-	lab:EnableMouse(true)
-	X.left = ns.Text(lab, L.xpl.font, C.xpLabel)
-	X.left:SetPoint("LEFT", lab, "LEFT", U(L.xpl.inset), 0)
-	X.right = ns.Text(lab, L.xpl.font, C.xpLabel)
-	X.right:SetJustifyH("RIGHT")
-	X.right:SetPoint("RIGHT", lab, "RIGHT", -U(L.xpl.inset), 0)
+	lab:EnableMouse(false)
 	X.mid = ns.Text(lab, L.xpl.font, C.xpMid)
 
 	-- Bar (.xpb): one pill mask clips the background, fills and ticks.
-	local bar = CreateFrame("Frame", nil, f)
+	local bar = CreateFrame("Frame", nil, foot)
 	X.bar = bar
 	ns.PlaceBox(bar, f, L.xpb)
 	bar:EnableMouse(true)
@@ -182,13 +180,21 @@ function ns.BuildXP()
 	down:SetEndDelay(5.4 * 0.34)
 	down:SetOrder(1)
 
-	local function tip(self)
+	-- The ready (blue) segment's own tooltip: a frame over its box, above the spark, caps and ticks (which take no
+	-- mouse), placed by ns.RenderXP; the rest of the bar keeps the XP tooltip.
+	local ready = CreateFrame("Frame", nil, top)
+	X.readyHit = ready
+	ready:EnableMouse(true)
+	ready:Hide()
+	ready:SetScript("OnEnter", function(self)
+		ns.ReadyTooltip(self)
+	end)
+	ready:SetScript("OnLeave", GameTooltip_Hide)
+
+	bar:SetScript("OnEnter", function(self)
 		ns.XPTooltip(self)
-	end
-	bar:SetScript("OnEnter", tip)
-	lab:SetScript("OnEnter", tip)
+	end)
 	bar:SetScript("OnLeave", GameTooltip_Hide)
-	lab:SetScript("OnLeave", GameTooltip_Hide)
 	bar:SetScript("OnHide", function()
 		ag:Stop()
 	end)
@@ -209,15 +215,25 @@ function ns.RenderXP()
 	if not M then
 		return
 	end
+	-- A painted theme draws the XP bar FINAL instead (UI/Footer/XPFinal.lua, built the first time); classic's bar, its
+	-- "+N" line and its hit frames are hidden meanwhile, and shown again in classic.
+	local painted = ns.ThemeOn()
+	if painted and not F.xpf then
+		ns.BuildXPF()
+	end
+	if F.xpf then
+		F.xpf.root:SetShown(painted)
+		X.bar:SetShown(not painted)
+		X.labels:SetShown(not painted)
+	end
+	if painted then
+		X.anim:Stop()
+		ns.RenderXPF()
+		return
+	end
 	local q = selected()
 	local d = Logic.XP(M.player, M.readyXP, M.readyN, q)
 	X.d = d
-	X.left:SetText(C.code.gold .. d.left.gold .. "|r" .. d.left.rest)
-	if d.right then
-		X.right:SetText(d.right.plain .. C.code.ice .. d.right.ice .. "|r" .. (d.right.levelUp or ""))
-	else
-		X.right:SetText("")
-	end
 	local bar = X.bar
 	for _, t in ipairs(X.caps) do
 		t:SetShown(ns.Idea("caps")) -- before the max-level return, so End caps switches there too
@@ -230,6 +246,7 @@ function ns.RenderXP()
 		X.glow:Hide()
 		X.mid:Hide()
 		X.clip:Hide()
+		X.readyHit:Hide()
 		X.anim:Stop()
 		return
 	end
@@ -244,54 +261,62 @@ function ns.RenderXP()
 	X.clip:ClearAllPoints()
 	X.clip:SetPoint("TOPLEFT", bar, "TOPLEFT", U(d.c), 0)
 	X.clip:SetSize(U(math.max(d.blueW, 0.01)), U(L.xpb.h))
+	X.readyHit:ClearAllPoints()
+	X.readyHit:SetPoint("TOPLEFT", bar, "TOPLEFT", U(d.c), 0)
+	X.readyHit:SetSize(U(math.max(d.blueW, 0.01)), U(L.xpb.h))
+	X.readyHit:SetShown(d.blueW > 0)
 	X.spark:ClearAllPoints()
 	X.spark:SetPoint("TOP", bar, "TOPLEFT", U(d.c), -U(L.spark.y))
 	X.spark:SetShown(ns.Idea("spark") and d.spark)
 	local o = d.outline
-	X.outline:SetShown(o ~= nil)
+	X.outline:SetShown(o ~= nil and not o.hidden)
 	X.mid:Hide()
 	if o then
-		local pad = L.outline.pad
-		X.outline:ClearAllPoints()
-		X.outline:SetPoint("TOPLEFT", bar, "TOPLEFT", U(o.x), U(pad))
-		X.outline:SetSize(U(o.w), U(L.xpb.h + 2 * pad))
-		X.outline.ghost:SetShown(o.ghost)
-		for _, t in ipairs(X.outline.dash) do
-			local len = (t.side == "TOP" or t.side == "BOTTOM") and o.w or (L.xpb.h + 2 * pad)
-			if t.side == "TOP" or t.side == "BOTTOM" then
-				t:SetTexCoord(0, len / 6, 0, 1)
-			else
-				t:SetTexCoord(0, 1, 0, 1)
-				t:SetTexCoord(0, 0, len / 6, 0, 0, 1, len / 6, 1)
+		-- The dashed box inside the bar, inset on every side (the user's decision 3, Themes); the glow box is it
+		-- expanded by 2, plus the texture's own 6-unit margin (6.5 at the top), as before.
+		local inset = L.outline.inset
+		local oh = L.xpb.h - 2 * inset
+		if not o.hidden then
+			X.outline:ClearAllPoints()
+			X.outline:SetPoint("TOPLEFT", bar, "TOPLEFT", U(o.x), -U(inset))
+			X.outline:SetSize(U(o.w), U(oh))
+			X.outline.ghost:SetShown(o.ghost)
+			for _, t in ipairs(X.outline.dash) do
+				local len = (t.side == "TOP" or t.side == "BOTTOM") and o.w or oh
+				if t.side == "TOP" or t.side == "BOTTOM" then
+					t:SetTexCoord(0, len / 6, 0, 1)
+				else
+					t:SetTexCoord(0, 1, 0, 1)
+					t:SetTexCoord(0, 0, len / 6, 0, 0, 1, len / 6, 1)
+				end
 			end
+			local gw = o.w + 4 + 12
+			local g = X.glow
+			g:ClearAllPoints()
+			g:SetPoint("TOPLEFT", bar, "TOPLEFT", U(o.x - 2 - 6), U(-inset + 2 + 6.5))
+			g:SetSize(U(gw), U(oh + 4 + 13))
+			local capW = math.min(14, gw / 2)
+			g.l:ClearAllPoints()
+			g.l:SetPoint("TOPLEFT")
+			g.l:SetPoint("BOTTOMLEFT")
+			g.l:SetWidth(U(capW))
+			g.l:SetTexCoord(0, capW / 32, 0, 1)
+			g.r:ClearAllPoints()
+			g.r:SetPoint("TOPRIGHT")
+			g.r:SetPoint("BOTTOMRIGHT")
+			g.r:SetWidth(U(capW))
+			g.r:SetTexCoord(1 - capW / 32, 1, 0, 1)
+			g.m:ClearAllPoints()
+			g.m:SetPoint("TOPLEFT", g.l, "TOPRIGHT")
+			g.m:SetPoint("BOTTOMRIGHT", g.r, "BOTTOMLEFT")
+			g:Show()
+		else
+			X.glow:Hide()
 		end
-		-- glow box = outline expanded by 2, plus a 6-unit margin (the texture's own)
-		local gw = o.w + 4 + 12
-		local g = X.glow
-		g:ClearAllPoints()
-		g:SetPoint("TOPLEFT", bar, "TOPLEFT", U(o.x - 2 - 6), U(pad + 2 + 6.5))
-		g:SetSize(U(gw), U(L.outline.glowH))
-		local capW = math.min(14, gw / 2)
-		g.l:ClearAllPoints()
-		g.l:SetPoint("TOPLEFT")
-		g.l:SetPoint("BOTTOMLEFT")
-		g.l:SetWidth(U(capW))
-		g.l:SetTexCoord(0, capW / 32, 0, 1)
-		g.r:ClearAllPoints()
-		g.r:SetPoint("TOPRIGHT")
-		g.r:SetPoint("BOTTOMRIGHT")
-		g.r:SetWidth(U(capW))
-		g.r:SetTexCoord(1 - capW / 32, 1, 0, 1)
-		g.m:ClearAllPoints()
-		g.m:SetPoint("TOPLEFT", g.l, "TOPRIGHT")
-		g.m:SetPoint("BOTTOMRIGHT", g.r, "BOTTOMLEFT")
-		g:Show()
 		-- middle label
 		X.mid:SetText(d.mid)
-		local lw = X.left:GetStringWidth() / L.k
-		local rw = X.right:GetStringWidth() / L.k
 		local mw = X.mid:GetStringWidth() / L.k
-		local x = Logic.MidX(lw, rw, mw, o.s0, o.s1)
+		local x = Logic.MidX(0, 0, mw, o.s0, o.s1)
 		if x then
 			X.mid:ClearAllPoints()
 			X.mid:SetPoint("LEFT", X.labels, "LEFT", U(x), 0)
@@ -309,38 +334,4 @@ function ns.RenderXP()
 		X.move:SetOffset(U(d.blueW + L.streak.w), 0)
 		X.anim:Play()
 	end
-end
-
-------------------------------------------------------------------------------------------------------------------------
--- The XP tooltip (xpTip 646)
-------------------------------------------------------------------------------------------------------------------------
-local function swatch(r, g, b)
-	return ("|T%s:9:9:0:0:8:8:0:8:0:8:%d:%d:%d|t"):format(W8, r, g, b)
-end
-
--- xpTip as GameTooltip lines.
-function ns.XPTooltip(owner)
-	local M = ns.M
-	if not M then
-		return
-	end
-	local lines = Logic.XPTip(M.player, M.readyXP, M.readyN, selected())
-	GameTooltip:SetOwner(owner, "ANCHOR_CURSOR_RIGHT", 16, -18)
-	GameTooltip:ClearLines()
-	local sw = { swatch(143, 28, 168), swatch(63, 199, 235), "|T" .. ns.MEDIA .. "SwatchDash:9:9|t" }
-	for _, line in ipairs(lines) do
-		if line.kind == "title" then
-			GameTooltip:AddLine(line.key, 1, 1, 1)
-		elseif line.kind == "note" then
-			GameTooltip:AddLine(line.key, 0.616, 0.616, 0.616)
-		else
-			local key = line.swatch and (sw[line.swatch] .. " " .. line.key) or line.key
-			if line.dim then
-				GameTooltip:AddDoubleLine(key, line.value, 0.616, 0.616, 0.616, 0.616, 0.616, 0.616)
-			else
-				GameTooltip:AddDoubleLine(key, line.value, 1, 0.82, 0, 1, 1, 1)
-			end
-		end
-	end
-	GameTooltip:Show()
 end

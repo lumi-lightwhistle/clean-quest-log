@@ -24,6 +24,8 @@ ns.C = {
 	warm = hex("ffd4a0"),
 	gild = hex("ffc56e"),
 	trim = hex("9a7a44"), -- the trim rings round the list and the page
+	stripTop = hex("1c150e"), -- the page's button strip, a vertical gradient (BUILD-BRIEF section 1)
+	stripBottom = hex("0f0b08"),
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Header: the title, the ready badge, the pill and the cog
@@ -70,6 +72,23 @@ ns.C = {
 	xpBottom = { 0.086, 0.067, 0.047 },
 	xpTop = { 0.024, 0.02, 0.016 },
 	xpGhost = { 63 / 255, 199 / 255, 235 / 255 }, -- the outline's inside
+	-- The ready segment's tooltip (BUILD-BRIEF section 3): the note line, the dim rows, the level-up line, the rule
+	tipNote = hex("a9a191"),
+	tipDim = hex("bdb5a5"),
+	tipGreen = hex("4cbc4c"),
+	tipRule = hex("46423c"), -- white at 14 % over the tooltip's near-black
+	-- The painted themes' bar (the XP bar FINAL, the mock's rail8 with colours "game"): the channel, the dashes and
+	-- their fills (blue-grey; green when the selected quest would level you), the spark, the centre text and its
+	-- bracket, the level 60 text, the diamond's fill, the tooltip's five swatches as RGB bytes.
+	xpfChannel = hex("0b0806"),
+	xpfDashGreen = hex("b6ff9e"),
+	xpfGhost = { 90 / 255, 125 / 255, 245 / 255, 0.32 },
+	xpfGhostGreen = { 125 / 255, 245 / 255, 105 / 255, 0.5 },
+	xpfDiamond = { 120 / 255, 240 / 255, 100 / 255, 0.30 },
+	xpfSpark = { 246 / 255, 220 / 255, 1, 0.75 },
+	xpfTag = hex("c2cfff"),
+	xpfMax = hex("e4ded2"),
+	xpfSwatch = { { 122, 21, 116 }, { 31, 63, 191 }, nil, { 95, 224, 95 }, nil }, -- 3 and 5 are dash icons
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Drawer (its inner panel is a vertical gradient, bottom to top)

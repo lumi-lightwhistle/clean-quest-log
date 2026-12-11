@@ -160,6 +160,9 @@ function ns.CheckLines(questID)
 		line(math.abs(w - L.win.w) < 0.6 and math.abs(h - L.win.h) < 0.6,
 			("window %s x %s units (mock 836 x 558), k %s, scale %s"):format(fmt(w), fmt(h), tostring(L.k),
 				fmt(f:GetScale())))
+		local tid, tdetail = ns.Theme()
+		line(nil, ("theme %s%s (art %s, NineSlice %s)"):format(tid, ns.ThemeOn() and (", " .. tdetail) or "",
+			tostring(F.themeArt and F.themeArt:IsShown() or false), tostring(f.NineSlice and f.NineSlice:IsShown())))
 		local nine = f.NineSlice
 		if nine then
 			local top, bottom = {}, {}
@@ -224,11 +227,17 @@ function ns.CheckLines(questID)
 		check("page", F.page, L.page)
 		check("all tab", F.all, L.all)
 		check("cog", F.cog, L.cog)
-		check("xp bar", F.xp.bar, L.xpb)
+		if ns.ThemeOn() and F.xpf then
+			check("xp rim", F.xpf.rim, L.xpf.rim) -- the painted bar (XP bar FINAL)
+		else
+			check("xp bar", F.xp.bar, L.xpb)
+		end
 		check("abandon", F.abandon, { x = L.buttons.abandon.x, y = L.buttons.y, w = L.buttons.abandon.w, h = L.buttons.h })
-		check("close button", F.closeBtn, { x = L.buttons.close.x, y = L.buttons.y, w = L.buttons.close.w, h = L.buttons.h })
+		check("button strip", F.pageStrip, L.strip)
+		check("footer", F.footer, L.foot)
 		local tx = box(F.tab)
-		line(nil, ("drawer tab x %s (closed 834, open 1084)"):format(tx and fmt(tx) or "?"))
+		line(nil, ("drawer tab x %s (closed %s, open 1084)"):format(tx and fmt(tx) or "?",
+			fmt(834 + ns.ThemeTabShift())))
 
 		-- Absolute size (4.2): p = physical height / UIParent height; the window in screen pixels from the top-left.
 		local pw, ph = GetPhysicalScreenSize()

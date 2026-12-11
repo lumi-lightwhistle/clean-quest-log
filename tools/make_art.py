@@ -14,7 +14,9 @@ Sources:
   tools/art-src/Settings.tga.
 - EliteIcon.tga is the mock's ico_elite.png (the game's own group icon), used only if the atlas is missing; read from
   the copy kept in tools/art-src/ico_elite.png.
-Both outside inputs are kept in tools/art-src/ (copied byte for byte in R1), so --check needs no sibling project.
+- SectionPlate.tga is the panes build's frame plate (../CQL-session-prompts/17-build-handoff/art/sections/, cut
+  from the window's own background art), copied to tools/art-src/SectionPlate.tga and written here as 32-bit.
+Every outside input is kept in tools/art-src/ (copied byte for byte in R1), so --check needs no sibling project.
 TGAs: 32-bit, uncompressed, stored bottom-up (descriptor 8), straight alpha. Single-colour art the game tints is white.
 """
 import os
@@ -271,6 +273,26 @@ def swatch_dash():
     return down(solid(hexrgb("e8f6fb"), a))
 
 
+def gold_seam():
+    # The sections' gold seam (BUILD-BRIEF section 1): 3.4 units across, black 15 % / #6b4f22 20 % / #c9a35a 25 % /
+    # #6b4f22 25 % / black 15 %, area-averaged into 8 texels so a 6-pixel seam samples every band. Light runs across x;
+    # horizontal seams turn it with texture coordinates.
+    x, _ = grid(1.0, 1.0, 8, 8)
+    bands = [(0.15, "000000"), (0.35, "6b4f22"), (0.60, "c9a35a"), (0.85, "6b4f22"), (1.01, "000000")]
+    img = np.zeros(x.shape + (4,))
+    lo = 0.0
+    for hi, col in bands:
+        img[(x >= lo) & (x < hi), :3] = hexrgb(col)
+        lo = hi
+    img[..., 3] = 1.0
+    return down(img)
+
+
+def section_plate():
+    im = Image.open(os.path.join(SRC, "SectionPlate.tga")).convert("RGBA")
+    return np.asarray(im, dtype=np.float64) / 255.0
+
+
 def elite_icon():
     im = Image.open(os.path.join(MOCK_ASSETS, "ico_elite.png")).convert("RGBA")
     im = im.resize((32 * SS, 32 * SS), Image.Resampling.BICUBIC)
@@ -304,6 +326,8 @@ TEXTURES = {
     "PvPIcon": (from_svg("pvp"), 32, 32),
     "EliteIcon": (elite_icon, 32, 32),
     "Cog": (None, 64, 64),
+    "GoldSeam": (gold_seam, 8, 8),
+    "SectionPlate": (section_plate, 1024, 512),
 }
 
 

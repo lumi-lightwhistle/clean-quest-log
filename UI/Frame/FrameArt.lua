@@ -118,8 +118,9 @@ function ns.ApplyFrameIdeas()
 	for _, g in ipairs(F.gild) do
 		g:SetShown(ns.Idea("gild"))
 	end
+	local painted = ns.ThemeOn() -- a painted theme has no knots (its plaque is behind the title)
 	for _, t in ipairs(F.knots) do
-		t:SetShown(ns.Idea("knots"))
+		t:SetShown(ns.Idea("knots") and not painted)
 	end
 	if ns.ApplyDrawerStone then
 		ns.ApplyDrawerStone()

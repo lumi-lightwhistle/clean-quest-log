@@ -74,6 +74,8 @@ BREAKS = {
     "stack": {"old": "\tif a >= 0 and b >= 0 then\n\t\treturn max(a, b)",
               "new": "\tif a >= 0 and b >= 0 then\n\t\treturn a + b",
               "rule": "positive margins add instead of collapsing", "expect": "default div#ps>h3:1"},
+    "theme": {"old": "return math.max(0, g[detail].tabEdge - L.win.w)", "new": "return 0",
+              "rule": "the closed drawer's tab stays under the painted frame", "expect": "full"},
     "turnin": {"old": "K.Add(ctx, 0, 4, meta, \"meta\", turnin)", "new": "K.Add(ctx, 0, 0, meta, \"meta\", turnin)",
                "rule": "the turn-in line loses its 4-unit bottom margin", "expect": "turn in -> chain link"},
     "xp": {"old": "return min(BW - 5, max(5, x))", "new": "return x", "rule": "no 5-unit clamp at the bar's ends",

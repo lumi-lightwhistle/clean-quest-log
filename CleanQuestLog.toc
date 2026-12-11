@@ -11,6 +11,7 @@
 Core\Core.lua
 Core\State.lua
 Core\Layout.lua
+Core\ThemeGeom.lua
 Core\Colors.lua
 Core\Widgets.lua
 Core\Rules.lua
@@ -23,6 +24,8 @@ Data\ChainRules.lua
 Data\Spoken.lua
 UI\Frame\Window.lua
 UI\Frame\FrameArt.lua
+UI\Frame\Sections.lua
+UI\Frame\ThemeArt.lua
 UI\Header\TitleBar.lua
 UI\Header\Toolbar.lua
 UI\List\ListRules.lua
@@ -38,6 +41,8 @@ UI\Page\PageInk.lua
 UI\Page\ReadAloud.lua
 UI\Footer\XPRules.lua
 UI\Footer\XPBar.lua
+UI\Footer\XPFinal.lua
+UI\Footer\XPTips.lua
 UI\Footer\Buttons.lua
 UI\Drawer\DrawerFrame.lua
 UI\Drawer\DrawerSlide.lua

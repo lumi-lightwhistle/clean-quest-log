@@ -4,6 +4,9 @@ local _, ns = ...
 
 ns.SCHEMA = 1
 
+-- The theme ids a save may hold (THEMES-PLAN.md 8.2): classic (today's frame) and each painted theme.
+ns.THEME_IDS = { classic = true, default = true }
+
 ------------------------------------------------------------------------------------------------------------------------
 -- Loading (at ADDON_LOADED, Core/Core.lua)
 ------------------------------------------------------------------------------------------------------------------------
@@ -22,6 +25,14 @@ function ns.LoadSettings()
 	end
 	if type(db.point) ~= "table" then
 		db.point = nil
+	end
+	-- The frame theme and its detail (THEMES-PLAN.md 8.2): a missing or unknown value is classic / full, so old saves
+	-- load unchanged and classic stays the default (the user's decision 1, Themes).
+	if not ns.THEME_IDS[db.theme] then
+		db.theme = "classic"
+	end
+	if db.themeDetail ~= "full" and db.themeDetail ~= "trimmed" then
+		db.themeDetail = "full"
 	end
 	db.schema = ns.SCHEMA
 	CleanQuestLogDB = db
@@ -68,4 +79,19 @@ function ns.SaveChecks(record)
 		table.remove(checks, 1)
 	end
 	ns.db.checks = checks
+end
+
+-- The frame theme and its detail level, from the cog menu (Settings/Ideas.lua); drawn at once (UI/Frame/ThemeArt.lua).
+function ns.SetTheme(id)
+	if ns.THEME_IDS[id] then
+		ns.db.theme = id
+		ns.ApplyTheme()
+	end
+end
+
+function ns.SetThemeDetail(detail)
+	if detail == "full" or detail == "trimmed" then
+		ns.db.themeDetail = detail
+		ns.ApplyTheme()
+	end
 end

@@ -1,9 +1,9 @@
 -- check: /cql check and /cql check <questID> run without errors offline, print their sections, and report the
 -- window and the anchors in pixels from the stand-in's numbers.
-local function run(id, show)
+local function run(id, show, db)
 	T.MockLog()
 	T.FakeQuestie()
-	local ns = T.Load()
+	local ns = T.Load({ db = db })
 	if show then
 		ns.Show()
 	end
@@ -26,6 +26,19 @@ T.test("window shown: boxes, absolute size and snapshot", function()
 	T.ok(text:find("close box (812.0, 4.5) 21.0 x 21.0", 1, true), text)
 	T.ok(text:find("snapshot quests 37", 1, true), text)
 	T.ok(text:find("abandon popup test: StaticPopup_Visible", 1, true), text)
+end)
+
+T.test("the theme line, the bar that shows and the tab's closed x follow the theme", function()
+	local text, fails = run(nil, true)
+	T.ok(text:find("theme classic (art false, NineSlice true)", 1, true), text)
+	T.ok(text:find("xp bar (", 1, true), text)
+	T.ok(text:find("(closed 834.0, open 1084)", 1, true), text)
+	text, fails = run(nil, true, { theme = "default", themeDetail = "trimmed" })
+	T.eq(fails, 0, text)
+	T.ok(text:find("theme default, trimmed (art true, NineSlice false)", 1, true), text)
+	T.ok(text:find("xp rim (17.0, 514.2) 805.0 x 30.0", 1, true), text)
+	T.eq(text:find("xp bar (", 1, true), nil, text)
+	T.ok(text:find("(closed 849.3, open 1084)", 1, true), text)
 end)
 
 T.test("with a quest ID: the membership report", function()

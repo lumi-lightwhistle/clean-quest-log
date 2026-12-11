@@ -1,5 +1,7 @@
 -- layout: Core/Layout.lua against the mock's measured boxes (tools/mock-boxes.json via tests/fixtures/boxes.lua) to
--- 0.5 units; the built window places its frames at those boxes; any k keeps the window 836 x 558 UIParent units.
+-- 0.5 units, except the boxes the panes build moved (the list, the page, the footer, the buttons: checked against
+-- BUILD-BRIEF section 1's sections instead); the built window places its frames at those boxes; any k keeps the
+-- window 836 x 558 UIParent units.
 local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
 local D = B.states.default.boxes
 local TOL = 0.5
@@ -22,17 +24,17 @@ T.test("Layout values match the mock's boxes", function()
 	local L = T.Load().Layout
 	same(L.win, "div#win")
 	same(L.fbg, "div#win>div.fbg:0")
-	same(L.list, "div#win>div.list:1")
-	same(L.ls, "div#ls")
-	same(L.page, "div#win>div.page:2")
-	same(L.ps, "div#ps")
+	same(L.list, "div#win>div.list:1", nil, { "x", "y" })
+	same(L.ls, "div#ls", nil, { "x", "y" })
+	same(L.page, "div#win>div.page:2", nil, { "y" })
+	same(L.ps, "div#ps", nil, { "y" })
 	same(L.close, "i#xhit")
 	same(L.badge, "i#rbg")
 	same(L.all, "div#all")
 	same(L.search, "div#sbx")
 	same(L.cog, "div#win>i.cog:5")
-	same(L.xpl, "div#xpl")
-	same(L.xpb, "div#win>div.xpb:9")
+	same(L.xpl, "div#xpl", nil, { "x", "w", "h" })
+	same(L.xpb, "div#win>div.xpb:9", nil, { "x", "w", "h" })
 	same(L.top, "div#win>div.top:3")
 	same(L.bot, "div#win>div.bot:4")
 	near(L.all.x + L.all.padL, D["div#all>i"].x, "All icon x")
@@ -43,24 +45,18 @@ T.test("Layout values match the mock's boxes", function()
 	near(D["div#pill"].x + L.pill.pad + L.pill.cap, D["div#pill>span.pk:0"].x, "pill text inset")
 	near(L.knots.y, D["div#win>i.tkn:2"].y, "knots y")
 	near(L.knots.h, D["div#win>i.tkn:2"].h, "knots h")
-	local spark = D["div#win>div.xpb:9>span.xpk:0"]
-	near(L.xpb.y + L.spark.y, spark.y, "spark y")
+	-- the spark and caps keep their place on the bar (the bar moved down 8.2 in the footer)
+	local spark, bar = D["div#win>div.xpb:9>span.xpk:0"], D["div#win>div.xpb:9"]
+	near(L.spark.y, spark.y - bar.y, "spark y on the bar")
 	near(L.spark.w, spark.w)
 	near(L.spark.h, spark.h)
 	local capL, capR = D["div#win>div.xpb:9>span.xcap.l:1"], D["div#win>div.xpb:9>span.xcap.r:2"]
 	near(L.xpb.x + L.cap.x, capL.x, "left cap x")
-	near(L.xpb.y + L.cap.y, capL.y, "cap y")
+	near(L.cap.y, capL.y - bar.y, "cap y on the bar")
 	near(L.xpb.x + L.xpb.w - L.cap.x - L.cap.w, capR.x, "right cap x")
 	near(L.cap.w, capL.w)
 	near(L.cap.h, capL.h)
-	local Bt = L.buttons
-	for key, b in pairs({ ["div#bAb"] = Bt.abandon, ["div#bTr"] = Bt.track, ["div#win>div.btn.bb.off:12"] = Bt.share,
-		["div#bCl"] = Bt.close }) do
-		near(b.x, D[key].x, key .. ".x")
-		near(b.w, D[key].w, key .. ".w")
-		near(Bt.y, D[key].y, key .. ".y")
-		near(Bt.h, D[key].h, key .. ".h")
-	end
+	near(L.buttons.h, D["div#bAb"].h, "button height")
 	local pop = B.states.default.popup
 	near(L.pop.x, pop["div#pop"].x, "popup x")
 	near(L.pop.y, pop["div#pop"].y, "popup y")
@@ -86,13 +82,60 @@ T.test("Layout values match the mock's boxes", function()
 	near(L.tab.h, tab.h)
 	near(L.tab.seal.y, D["i#dseal"].y - tab.y, "seal y")
 	near(L.tab.cx, D["div#dtab>svg"].x + D["div#dtab>svg"].w / 2 - tab.x, "tab column centre")
-	near(L.page.x - L.corner.out, D["div#win>div.page:2>i.cg.tl:0"].x, "corner guard x")
+	near(L.corner.out, D["div#win>div.page:2"].x - D["div#win>div.page:2>i.cg.tl:0"].x, "corner guard 1 outside")
 	near(L.corner.size, D["div#win>div.page:2>i.cg.tl:0"].w, "corner guard size")
-	near(L.ps.x + L.ps.padL, D["div#ps>div.ph:0"].x, "page content x")
+	near(L.ps.x + L.ps.padL, D["div#ps>div.ph:0"].x, "page content x (kept where it was)")
 	near(L.ps.y + L.ps.padT, D["div#ps>div.ph:0"].y, "page content y")
 	near(L.ps.contentW, D["div#ps>div.ph:0"].w, "page content width")
-	near(L.row.wScroll, D["div#ls>div.row.zh.on:0"].w, "row width beside the thumb")
+	near(L.row.wScroll, L.ls.w - L.thumb.w, "row width beside the thumb")
 	near(L.row.h, D["div#ls>div.row.zh.on:0"].h, "row pitch")
+end)
+
+-- The panes build (BUILD-BRIEF section 1) on today's frame: flush sections, one 3.4 seam centred on each line.
+T.test("sections: the list, page, strip and footer tile the window with one seam between each pair", function()
+	local L = T.Load().Layout
+	local S, w = L.sec, L.sec.seam
+	local E = 1e-6
+	T.near(w, 3.4, E, "seam width")
+	T.near(S.c1, 401.835, E, "C1, the brief's column line")
+	T.near(S.bot, 502.8, E, "the panes' foot")
+	T.near(S.b0, L.bot.y, E, "the footer ends on the bottom lip")
+	-- the list: the left edge to C1
+	T.near(L.list.x, S.xl, E, "list x")
+	T.near(L.list.y, S.top, E, "list y")
+	T.near(L.list.x + L.list.w, S.c1 - w / 2, E, "list right edge at the seam")
+	T.near(L.list.y + L.list.h, S.bot, E, "list foot")
+	T.near(L.ls.w, L.list.w - 2, E, "list scroll area: inset 2 on the right")
+	T.near(L.ls.h, L.list.h - 8, E, "list scroll area: 4 top and bottom")
+	-- the page: C1 to the right edge, down to the strip's seam; the strip under it, down to the panes' foot
+	T.near(L.page.x, S.c1 + w / 2, E, "page x at the seam")
+	T.near(L.page.x + L.page.w, S.xr, E, "page right edge")
+	T.near(L.page.y, S.top, E, "page y")
+	T.near(L.page.y + L.page.h + w, L.strip.y, E, "the strip's seam between page and strip")
+	T.near(L.strip.y + L.strip.h, S.bot, E, "strip foot")
+	T.near(L.strip.h, 26.6, E, "strip height")
+	T.near(L.strip.x, L.page.x, E, "strip x")
+	T.near(L.strip.w, L.page.w, E, "strip width")
+	T.near(L.ps.x, L.page.x, E, "page scroll area x")
+	T.near(L.ps.h, L.page.h - 8, E, "page scroll area ends 8 above the strip's seam")
+	T.near(L.ps.w, L.page.w - 2, E, "page scroll area: inset 2 on the right")
+	T.near(L.ps.contentW, L.ps.w - L.ps.padL - L.ps.padR - L.thumb.w, E, "page content width")
+	-- the footer: the footer seam, then 46 to the bottom lip, the bar centred in it
+	T.near(L.foot.y, S.bot + w, E, "footer under its seam")
+	T.near(L.foot.y, S.foot, E)
+	T.near(L.foot.h, 46, E, "footer height")
+	T.near(L.foot.y + L.foot.h, S.b0, E, "footer foot")
+	T.near(L.foot.x, S.xl, E)
+	T.near(L.foot.x + L.foot.w, S.xr, E)
+	T.near(L.xpb.y + L.xpb.h / 2, 529.2, E, "bar centred in the footer")
+	T.near(L.xpl.y + L.xpl.h, L.xpb.y - 1.5, E, "the +N line 1.5 above the bar")
+	-- the buttons: three 124 wide, 6 apart, centred on the page, 3.6 above the strip's foot; no Close
+	local Bt = L.buttons
+	T.eq(Bt.close, nil, "Close is dropped")
+	T.near(Bt.y + Bt.h, L.strip.y + L.strip.h - L.strip.btnB, E, "button foot")
+	T.near(Bt.track.x, Bt.abandon.x + 124 + 6, 1e-3, "Track 6 after Abandon")
+	T.near(Bt.share.x, Bt.track.x + 124 + 6, 1e-3, "Share 6 after Track")
+	T.near((Bt.abandon.x + Bt.share.x + Bt.share.w) / 2, L.page.x + L.page.w / 2, 1e-3, "centred on the page")
 end)
 
 T.test("the mock's zone state is its start rule: zones holding a non-sample quest open", function()
@@ -153,12 +196,20 @@ local function placed(ns, k)
 	at(F.badge, L.badge, "badge")
 	at(F.xp.bar, L.xpb, "xp bar")
 	at(F.xp.labels, L.xpl, "xp labels")
-	at(F.abandon, { x = L.buttons.abandon.x, y = L.buttons.y, w = L.buttons.abandon.w, h = L.buttons.h }, "Abandon")
-	at(F.closeBtn, { x = L.buttons.close.x, y = L.buttons.y, w = L.buttons.close.w, h = L.buttons.h }, "Close")
+	at(F.footer, L.foot, "footer")
+	at(F.pageStrip, L.strip, "button strip")
+	for _, key in ipairs({ "abandon", "track", "share" }) do
+		local b = L.buttons[key]
+		at(F[key], { x = b.x, y = L.buttons.y, w = b.w, h = L.buttons.h }, key)
+	end
+	local S, w = L.sec, L.sec.seam
+	at(F.seamParts[1], { x = S.c1 - w / 2, y = S.top, w = w, h = S.bot - S.top }, "C1 seam")
+	at(F.seamParts[2], { x = S.xl, y = S.bot, w = S.xr - S.xl, h = w }, "footer seam")
+	at(F.seamParts[3], { x = L.strip.x, y = L.strip.y - w, w = L.strip.w, h = w }, "strip seam")
 	at(F.drawer, { x = L.drawer.x, y = L.drawer.y, w = L.drawer.w }, "closed drawer")
 	at(F.tab, { x = 834, y = 82, w = 26, h = 124 }, "closed tab")
-	at(F.xp.caps[1], { x = 7, y = 512, w = 19, h = 18 }, "left cap")
-	at(F.xp.caps[2], { x = 810, y = 512, w = 19, h = 18 }, "right cap")
+	at(F.xp.caps[1], { x = 7, y = 520.2, w = 19, h = 18 }, "left cap")
+	at(F.xp.caps[2], { x = 810, y = 520.2, w = 19, h = 18 }, "right cap")
 	local pill = D["div#pill"]
 	local px, py, pw, ph = rel(F.pill, f)
 	near(px + pw, pill.x + pill.w, "pill right edge")

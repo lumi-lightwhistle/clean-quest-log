@@ -1,5 +1,6 @@
--- Clean Quest Log: the button row (Abandon / Track / Share / Close) and its states (PLAN.md 4.9); the abandon
--- popup is UI/Popups/Abandon.lua (ns.Abandon, read at call time: it loads later).
+-- Clean Quest Log: the quest's buttons (Abandon / Track / Share) on the page's strip and their states (PLAN.md 4.9;
+-- the panes build moved them there and dropped Close, BUILD-BRIEF section 1: the header's x closes the window); the
+-- abandon popup is UI/Popups/Abandon.lua (ns.Abandon, read at call time: it loads later).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -38,14 +39,13 @@ function ns.BuildButtons()
 	local f = ns.frame
 	local B = L.buttons
 	local function make(box, text)
-		local b = ns.RedButton(f, box.w, B.h, text, B.font)
+		local b = ns.RedButton(F.pageStrip, box.w, B.h, text, B.font)
 		ns.Place(b, f, box.x, B.y, box.w, B.h)
 		return b
 	end
 	F.abandon = make(B.abandon, "Abandon")
 	F.track = make(B.track, "Track")
 	F.share = make(B.share, "Share")
-	F.closeBtn = make(B.close, "Close")
 	F.abandon:SetScript("OnClick", function()
 		ns.Abandon.Open(selectedId())
 	end)
@@ -65,9 +65,6 @@ function ns.BuildButtons()
 	F.share:SetScript("OnClick", function()
 		share(selectedId())
 	end)
-	F.closeBtn:SetScript("OnClick", function()
-		ns.Hide()
-	end)
 
 	ns.BuildPopup(f)
 end
@@ -86,7 +83,6 @@ function ns.RenderButtons()
 	ns.SetActive(F.track, id ~= nil)
 	ns.SetLabel(F.track, tracked(id) and "Untrack" or "Track")
 	ns.SetActive(F.share, id and not combat and shareable(id))
-	ns.SetActive(F.closeBtn, true)
 	if A.id and F.popup:IsShown() then
 		if stock then
 			A.Close()
