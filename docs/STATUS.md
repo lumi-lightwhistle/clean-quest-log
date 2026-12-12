@@ -12,7 +12,7 @@ The handoff between sessions, 40 lines at most (it replaces BUILD-NOTES §2). Up
 | Themes (`THEMES-PLAN.md`, T0-T5) | T0 approved 11 Dec; **T1 built 11 Dec** (Default Full / Trimmed + XP bar FINAL), copied, **checked in game 11 Dec** (all but the crest lighting); next T2 |
 | Panes "P · C0 on frame plate" (`..\CQL-session-prompts\17-build-handoff\BUILD-BRIEF.md`) | **P1 built 11 Dec** (sections, seams, plate, strip, footer, ready tooltip), **checked in game 11 Dec** (`/cql check` all pass, lastError nil, seams/footer/strip zoomed, ready tooltip three ways); not checked: a long page's scroll end, level 60, combat; P2 (map drawer M1 + tray) needs chain option C |
 | Builds 1-3 of mock P (the user's "Yes, build it", 11 Dec) | **All three built** (1: 11 Dec, 2 and 3: 12 Dec), copied, in game since the user's restart |
-| Test-and-fix pass (`18-test-and-polish`) | **12 Dec**: the six bugs and 5 more fixed, copied, checked in game; **not committed**; findings `..\CQL-session-prompts\18-test-and-polish\test-findings.md` |
+| Test-and-fix pass (`18-test-and-polish`) | **12 Dec**: the six bugs and 5 more fixed, copied, checked in game; committed and pushed (bc03b5b); findings `..\CQL-session-prompts\18-test-and-polish\test-findings.md` |
 
 ## Builds 1-3 (`docs/decisions.md` "Build 1/2/3"; hand-overs `build1-headers.md`, `build2-chain.md`, `build3-map.md`)
 - 1: one header strip per pane, cog by the x, Ready filter. 2: Map opens the chain pane in the window, 258 wider
