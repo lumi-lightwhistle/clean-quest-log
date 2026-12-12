@@ -124,3 +124,42 @@ T.test("moves and reveal in whole rows", function()
 	T.eq(L.AfterAbandon({ 2 }, 2, { { id = 9 } }), 9)
 	T.eq(L.AfterAbandon({ 5, 6 }, 2), 5, "not visible: the first visible")
 end)
+
+T.test("the Ready tab: only quests ready to turn in, zones without one drop out, the player's closed zones kept", function()
+	local ns, M = model()
+	local s = S()
+	s.flt = "ready"
+	local rows, allOn = ns.Logic.Rows(M, s, {})
+	local n, z = 0, 0
+	for _, r in ipairs(rows) do
+		if r.kind == "quest" then
+			n = n + 1
+			T.ok(r.q.ready, r.q.title .. " is ready")
+		elseif r.kind == "zone" then
+			z = z + 1
+			T.ok(r.count > 0, r.zone .. " holds a ready quest")
+		end
+	end
+	T.eq(n, M.readyN, "every ready quest")
+	T.ok(z > 0 and z < 19, "only the zones with one")
+	T.eq(allOn, true)
+	local first = rows[1].zone
+	rows, allOn = ns.Logic.Rows(M, s, { [first] = true })
+	T.eq(rows[1].open, false, "a closed zone stays closed under Ready")
+	T.eq(allOn, false)
+	-- with a search too: both filters
+	s = S("zzzz")
+	s.flt = "ready"
+	rows = ns.Logic.Rows(M, s, {})
+	T.eq(rows[1].kind, "none")
+	-- nothing ready
+	for _, q in ipairs(M.quests) do
+		q.ready = false
+	end
+	s = S()
+	s.flt = "ready"
+	rows, allOn = ns.Logic.Rows(M, s, {})
+	T.eq(#rows, 1)
+	T.eq(rows[1].text, "Nothing is ready to turn in")
+	T.eq(allOn, false)
+end)

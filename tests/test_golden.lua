@@ -233,7 +233,7 @@ function GOLDEN.Dump(title)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- The ten states (eight from R2, two painted from T1)
+-- The twelve states (eight from R2, two painted from T1, two of the rewards tray from build 2)
 ------------------------------------------------------------------------------------------------------------------------
 local function item(id, name)
 	WOW.items[id] = { name = name, cached = true, icon = 134400, quality = 3 }
@@ -247,7 +247,7 @@ local function open(sel, opts)
 	if opts.prep then
 		opts.prep()
 	end
-	T.FakeQuestie()
+	T.FakeQuestie(opts.questie)
 	WOW.mapInfo = { [28] = { name = "Western Plaguelands" }, [16] = { name = "Azshara" } }
 	local ns = T.Load({ db = opts.db, cdb = { selected = sel, drawerWant = opts.drawer ~= false } })
 	ns.Show()
@@ -313,6 +313,22 @@ state("default-full", false, function()
 end)
 state("default-trimmed", false, function()
 	return open(6184, { db = { theme = "default", themeDetail = "trimmed" }, drawer = false })
+end)
+-- Build 2's rewards tray: the chain's rewards with reputation and the last step's items (the index built, one item
+-- loaded), and a picked step.
+local TRAY = { extra = { [6182] = { reputationReward = { { 72, 50 } } }, [6187] = { reputationReward = { { 72, 25 },
+	{ 47, 100 } } } }, items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } } }
+state("tray-rewards", true, function()
+	local ns = open(6184, { questie = TRAY, prep = function()
+		item(5001, "Shadowmore's Ring")
+	end })
+	WOW.NextFrame()
+	return ns
+end)
+state("tray-step", true, function()
+	local ns = open(6184, { questie = TRAY })
+	ns.F.chainRows[4]:Click()
+	return ns
 end)
 
 -- Builds a state and returns its dump (tools/golden.py calls this too).
@@ -546,7 +562,7 @@ T.test("the in-game /run probes in docs/testing.md run on the stub", function()
 			seen[name] = seen[name] or vis ~= "hidden"
 		end
 	end
-	for _, name in ipairs({ "window", "drawer", "tab", "seal", "xp", "popup" }) do
+	for _, name in ipairs({ "window", "pane", "tray", "xp", "popup" }) do -- the chain pane and its tray: build 2
 		T.ok(seen[name], name .. " measured, shown, at least once")
 	end
 	T.eq(out[#out], "nil", "the last probe prints lastError: nil")

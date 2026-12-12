@@ -2,3 +2,10 @@
 # name, the date, then why (the rest of the line and # comments are ignored). tools/prereview.py's names lint and
 # tests/test_golden.lua's frozen-name check skip these; any other frozen name that goes missing still fails.
 ns.BuildShadow     2026-12-10  the user had the window's drop shadow removed (docs/decisions.md)
+ns.BuildBadge      2026-12-11  build 1 (headers): the user had the ready badge on the book removed; the Ready tab counts
+ns.RenderBadge     2026-12-11  build 1 (headers): as above
+ns.RotateText      2026-12-12  build 2: the user's pick (the wider window's chain pane) replaces the drawer's tab, its seal and the expanding details
+ns.PlaceTabParts   2026-12-12  build 2: as above (the tab)
+ns.MakeChainDetail 2026-12-12  build 2: as above (the expanding details)
+ns.ApplyDrawerStone 2026-12-12 build 2: as above (the drawer's own stone; the pane sits on the frame plate)
+ns.rotation       2026-12-12  build 2: as above (how the tab's text was turned)

@@ -4,7 +4,6 @@
 -- Nothing is built while the theme is classic, so classic's frame tree is today's. The XP bar's painted look is
 -- UI/Footer/XPBar.lua's (it asks ns.ThemeOn); the settings and setters are Settings/Settings.lua's.
 local _, ns = ...
-local L = ns.Layout
 local F = ns.F
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -47,27 +46,17 @@ function ns.ThemeTex(name)
 end
 
 -- The frames a painted theme lifts over its art (ns.ApplyLevels): the title chrome and the template's title, the
--- close box, the toolbar and the toast (the crest reaches above the window's top).
+-- close box and the cog beside it, and the toast (the crest reaches above the window's top). The pane headers are
+-- part of the panes: they stay under the art, as the panes mock draws them.
 function ns.ThemeRaised()
 	local f = ns.frame
 	local out = {}
-	for _, fr in ipairs({ F.chrome, f and f.TitleContainer, F.close, F.all, F.pill, F.search, F.cog, F.toast }) do
+	for _, fr in ipairs({ F.chrome, f and f.TitleContainer, F.close, F.cog, F.toast }) do
 		if fr then
 			out[#out + 1] = fr
 		end
 	end
 	return out
-end
-
--- How far right the closed drawer's tab moves in a painted theme: from today's place (2 under the window's right
--- edge) to 2 under the painted frame's edge beside it (THEMES-PLAN.md 8.3). 0 in classic.
-function ns.ThemeTabShift()
-	local id, detail = ns.Theme()
-	local g = ns.THEME_GEOM[id]
-	if not g then
-		return 0
-	end
-	return math.max(0, g[detail].tabEdge - L.win.w)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -87,11 +76,14 @@ function ns.BuildThemeArt()
 	art:Hide()
 end
 
+-- The pieces for the detail level; while the window is wide (build 2) its `wide` table overrides the pieces that
+-- move or are baked longer (the right side +dx, the plaque, crest and boss +dx / 2, the top and bottom rails).
 local function placeArt(id, detail)
 	local g = ns.THEME_GEOM[id]
 	local set = g[detail]
+	local wide = ns.IsWide() and set.wide or {}
 	for _, key in ipairs(g.order) do
-		local p, t = set[key], F.themeParts[key]
+		local p, t = wide[key] or set[key], F.themeParts[key]
 		t:SetTexture(ns.THEMES[id].dir .. p.tex)
 		local b = p.box
 		ns.Place(t, ns.frame, b[1], b[2], b[3], b[4])
@@ -108,7 +100,7 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- Shows the picked theme: a painted one builds its art the first time, places it for the detail level and hides the
 -- template's NineSlice (its gild is drawn inside it); classic hides the art and shows the NineSlice again. Then the
--- levels, the frame ideas (the knots), the drawer's tab and the XP bar follow.
+-- levels, the frame ideas (the knots) and the XP bar follow. The art follows the window's width (ns.PlaceWide).
 function ns.ApplyTheme()
 	local f = ns.frame
 	if not f then
@@ -132,10 +124,11 @@ function ns.ApplyTheme()
 		f.NineSlice:SetShown(not on)
 	end
 	ns.ApplyLevels()
-	ns.ApplyFrameIdeas()
-	if F.drawerState and ns.PlaceDrawer then
-		ns.PlaceDrawer()
+	ns.PlaceRing()
+	if F.headTopLine then
+		F.headTopLine:SetShown(not on) -- Classic's top line over the headers; a painted frame has its own
 	end
+	ns.ApplyFrameIdeas()
 	if ns.M and ns.RenderXP then
 		ns.RenderXP()
 	end

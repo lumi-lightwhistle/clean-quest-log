@@ -27,39 +27,58 @@ local L = {
 	knots = { y = 11.2, w = 44, h = 8, x1 = 338, x2 = 454 },
 
 ------------------------------------------------------------------------------------------------------------------------
--- Header: the close box, the book, the title, the ready badge; the toolbar (All tab, pill, search box, cog)
+-- Header: the close box, the cog beside it, the book and its ring, the title; the pane headers (header-ux round 2)
 ------------------------------------------------------------------------------------------------------------------------
 	close = { x = 812, y = 4.5, w = 21, h = 21 },
+	-- The cog beside the close box (header-ux round 2, the user's pick 11 Dec 2026): the close box's own red button
+	-- face, 20 (36 px), 6 px left of the close box's rim, on its rows; a gold cog glyph 12.2 (22 px) in the middle.
+	cog = { x = 789.33, y = 4.67, w = 20, h = 20, glyph = 12.2 },
 	-- The book as the mock shows it (measured on the M1 screenshot against top.png): Kerzo's 64 x 64 at its 0.903
 	-- scale, centred in the portrait ring, under the ring.
 	book = { x = -2.2, y = -3.1, w = 57.8, h = 57.8 },
+	-- The ring's hole, per frame: the book is cut to it (a round mask over this box) and drawn over the list's header,
+	-- so it stays whole now that the header runs under the ring. classic: the hole measured in game (round 2's
+	-- hdr2.py: centre 25.3, 25.8, radius 24.2) + 1.3; full / trimmed: the hole in corner_tl's alpha + 1.2.
+	ring = { classic = { x = -0.2, y = 0.3, w = 51, h = 51 }, full = { x = -0.37, y = -1.32, w = 50.91, h = 54.55 },
+		trimmed = { x = 1.31, y = 3.2, w = 43.63, h = 46.73 } },
 	-- The title text's top, centred on the window. The template centres it in a strip that starts after the portrait,
 	-- 16.6 units right of the mock's and 2.8 too high (M1 screenshot); its ink starts 1.2 under the font string's top.
 	title = { y = 8.8, font = 12 },
 	titleDrag = { h = 24 }, -- the strip that moves the window
-	badge = { x = 38, y = 37.2, w = 17, h = 17, font = 10.5, ring = 1.3, rim = 1 },
 
-	all = { x = 57.2, y = 38.3, w = 57.8, h = 28.9, padL = 9, padB = 2, icon = { w = 14.4, h = 13.9 }, gap = 4,
-		font = 12.5, capW = 8 },
-	pill = { right = 39.8, y = 35.05, h = 22.2, pad = 7, cap = 4.4, font = 11.5,
-		ready = { w = 9.6, h = 11.1, gap = 2, ml = 8 } },
-	pillOld = { x = 152.8, y = 35.6, w = 158.9, h = 22.2 }, -- tidy off: Kerzo's place
-	-- The mock's box is (124, 36.65) 170 x 19. SearchBoxTemplate's border art overhangs its frame (3.2 units left, 2.1
-	-- short on the right, measured on the M1 screenshot), so the frame sits at `frame`, `x` / `w` + those, to put the
-	-- art on the mock's box. Inside: the mock's 10 x 10 glass 7 in, text 22 in, placeholder Friz 12 #7d776c.
-	search = { x = 124, xOld = 321.7, y = 36.65, w = 170, h = 19, font = 12, artL = 3.2, artR = -2.1,
-		icon = { x = 7, w = 10 }, textL = 22, textR = 20, hint = { 0.49, 0.467, 0.424 } },
-	cog = { x = 802.2, y = 32.8, w = 26.7, h = 26.7, gear = 3 }, -- gear: the icon's inset in its slot
+	-- The pane headers (header-ux round 2 as the panes mock P draws them, ..\CQL-session-prompts\17-build-handoff\
+	-- mock-source\site app.js cap() and win.css .cap / .capline / .seg): one component on each pane, from the
+	-- section's top (sec.top) down: the fill (`cap`), then the foot line (`line`: black 1 px, gold 2 px, black 1 px),
+	-- then the pane's body. Items sit in a row, centred on the fill: a tab is `pad` + its parts `gap` apart + `pad`,
+	-- labels 12 (#c9bfa6, gold when chosen), counts 11 (#a9a191); the chosen tab is lit 2 % to 15 % gold with a gold
+	-- underline over the foot line's gold (`under`, from the fill's top). Buttons and the search box are 20 high.
+	-- Classic draws a foot-line twin on top (`topLine`, the round 2 strip's top line); a painted frame has its own.
+	head = { y = 30.7, cap = 22.22, line = 2.22, font = 12, sec = 11, pad = 6.67, gap = 3.9, ctl = 20, glyph = 12.2,
+		divider = { w = 0.556, h = 13.3 }, under = { y = 22.78, h = 1.111 }, tabOn = { 0.02, 0.15 }, topLine = 28.48 },
+	-- The list's header: the tabs start past the book's ring (round 2's LIST_X0, 215 px: 62.11), then 6.67 to the
+	-- search box (it takes the rest), 3.3 to the fold button, 0.6 to the pane's right edge. ready: the "?" icon.
+	listHead = { x = 6.1, w = 394.035, tabX = 62.11, searchGap = 6.67, foldGap = 3.3, endGap = 0.6,
+		ready = { w = 7.2, h = 11.8 } },
+	-- The page's header: the zone 6.67 in, the level 7.8 after it; the Map button 4.6 from the right end.
+	pageHead = { x = 403.535, w = 424.665, zoneL = 6.67, levelGap = 7.8, endGap = 4.6, icon = 13 },
+	-- The search box: SearchBoxTemplate, 20 high in the list's header; its border art overhangs its frame (3.2 units
+	-- left, 2.1 short on the right, measured on the M1 screenshot), so the frame is moved by those to put the art on
+	-- the box. Inside: the 10 x 10 glass 7 in, text 22 in, placeholder Friz 12 #7d776c.
+	search = { h = 20, font = 12, artL = 3.2, artR = -2.1, icon = { x = 7, w = 10 }, textL = 22, textR = 20,
+		hint = { 0.49, 0.467, 0.424 } },
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Sections: the panes, the page's button strip and the XP footer cut flush, one gold seam between each pair
 ------------------------------------------------------------------------------------------------------------------------
 	-- The picked panes design "P · C0 on frame plate" (11 Dec 2026, ..\CQL-session-prompts\17-build-handoff\
-	-- BUILD-BRIEF.md section 1), on today's frame: the panes keep today's top (v 66, under the toolbar until header-ux
-	-- round 2 is built) and today's outer edges (6.1, 828.2: the classic frame's); the column line C1, the seam (3.4)
-	-- and the rows below the panes are the brief's. Seams are centred on their lines: C1 from `top` to `bot`, the
-	-- footer seam `bot` to `foot` across, the strip seam `strip.y` - 3.4 to `strip.y` over the page's width.
-	sec = { xl = 6.1, xr = 828.2, top = 66, bot = 502.8, foot = 506.2, b0 = 552.2, c1 = 401.835, seam = 3.4 },
+	-- BUILD-BRIEF.md section 1), on today's frame: the sections start at the brief's 30.7, right under the frame's
+	-- header line (the pane headers built: build 1, 11 Dec 2026), and keep today's outer edges (6.1, 828.2: the classic
+	-- frame's); the column line C1, the seam (3.4) and the rows below the panes are the brief's. Seams are centred on
+	-- their lines: C1 from `top` to `bot`, the footer seam `bot` to `foot` across, the strip seam `strip.y` - 3.4 to
+	-- `strip.y` over the page's width.
+	-- C2 (build 2): the line between the page and the chain pane, open only: sec.xr + seam / 2, down to b0.
+	sec = { xl = 6.1, xr = 828.2, top = 30.7, bot = 502.8, foot = 506.2, b0 = 552.2, c1 = 401.835, seam = 3.4,
+		c2 = 829.9 },
 	-- The frame plate behind the footer: a crop at the texture's own scale (1024 x 512 px over 1000 x 500 units, from
 	-- its top-left), under a black shade 30 % at the top to 42 % at the foot.
 	plate = { w = 1000, h = 500, shadeTop = 0.30, shadeBottom = 0.42 },
@@ -67,8 +86,9 @@ local L = {
 ------------------------------------------------------------------------------------------------------------------------
 -- List (.list, .ls, .row)
 ------------------------------------------------------------------------------------------------------------------------
-	list = { x = 6.1, y = 66, w = 394.035, h = 436.8 }, -- sec.xl to C1 - seam / 2, sec.top to sec.bot
-	ls = { x = 6.1, y = 70, w = 392.035, h = 428.8 }, -- inset 4 / 2 / 4 / 0
+	-- The list's body: sec.xl to C1 - seam / 2, under its header (sec.top + head.cap + head.line = 55.14) to sec.bot.
+	list = { x = 6.1, y = 55.14, w = 394.035, h = 447.66 },
+	ls = { x = 6.1, y = 59.14, w = 392.035, h = 439.66 }, -- inset 4 / 2 / 4 / 0
 	row = { h = 18, wScroll = 383.365, font = 12.5, shadow = 1 }, -- wScroll: ls.w - thumb.w
 	thumb = { w = 8.67, minH = 18 },
 	zone = { padL = 8, icon = { w = 14.4, h = 13.9 }, gap = 4, padR = 12, countFont = 11 },
@@ -78,11 +98,12 @@ local L = {
 ------------------------------------------------------------------------------------------------------------------------
 -- Page (.page, .ps): the panes, a reward plate, the chain link, Read aloud, the turn-in line, ink rules, drop cap
 ------------------------------------------------------------------------------------------------------------------------
-	-- The parchment: C1 + seam / 2 to sec.xr, sec.top down to the strip's seam; the scroll area keeps today's insets
+	-- The parchment: C1 + seam / 2 to sec.xr, under its header (55.14) down to the strip's seam; the scroll area keeps
+	-- today's insets
 	-- (0 / 2 / 8 / 0). The text stays where it was (x 423, contentW = ps.w - padL - padR - thumb.w = 380.53): the
 	-- parchment grew 2.465 to the left to meet the seam, so padL is 17 + 2.465.
-	page = { x = 403.535, y = 66, w = 424.665, h = 406.8 },
-	ps = { x = 403.535, y = 66, w = 422.665, h = 398.8, padT = 13, padR = 14, padB = 16, padL = 19.465,
+	page = { x = 403.535, y = 55.14, w = 424.665, h = 417.66 },
+	ps = { x = 403.535, y = 55.14, w = 422.665, h = 409.66, padT = 13, padR = 14, padB = 16, padL = 19.465,
 		contentW = 380.53 },
 	-- The quest's buttons at the foot of the page (L8): a dark strip under a seam, Abandon / Track / Share 124 wide, 6
 	-- apart, centred on the page, 3.6 above the strip's foot; its top shade is black 18 % fading out over 40 %.
@@ -94,7 +115,7 @@ local L = {
 	link = { icon = 13 }, -- the chain link line's icon
 	-- Page: Read aloud button beside the title (.play), the turn-in line (.meta)
 	play = { size = 14.4, top = 3, gap = 8 },
-	meta = { gap = 5 },
+	meta = { gap = 5, icon = 10, iconGap = 4 }, -- icon: the turn-in line's map icon (.plink .ic), iconGap before it
 	-- Ink rules (rules idea, .fx-rules .ph / .ps h3 ::after): the title gets 9 below it; a 7-unit band at the bottom
 	-- holds the 22 x 7 knot centred on the content width and a 1-unit line each side, 9.5 short of the centre, 3 down
 	-- the band. After a heading: a gap of 8, then a 6-unit band centred on its 17.6 line box: the 1-unit line 2.5 down
@@ -140,28 +161,63 @@ local L = {
 	redCap = 6.35, -- cap width at height 19.4 (height x the atlas aspect)
 
 ------------------------------------------------------------------------------------------------------------------------
--- Drawer (.drawer, .dbox, .din, .dtab) and its chain
+-- Drawer: the chain pane inside the wider window, its rows, the rewards tray (build 2, 12 Dec 2026)
 ------------------------------------------------------------------------------------------------------------------------
-	drawer = { x = 574, y = 70, w = 262, h = 315.11, slide = 250, time = 0.25,
-		pad = { t = 9, r = 12, b = 9, l = 17 }, inner = { t = 8, r = 9, b = 9, l = 10 }, innerMax = 404,
-		strip = 9.4, stripOut = 4.5, edgeW = 7.8, edgeIn = 2, shade = 10 }, -- edgeIn: the right edge's inset at top
-	-- and foot; shade: the inner panel's soft shade strips
-	tab = { x = 260, y = 12, w = 26, h = 124, capT = 6.7, capR = 5.6, cx = 8.83, chevron = { w = 6, h = 9 }, font = 11.5,
-		seal = { w = 26, h = 32, y = 123.3 } },
-	chainRow = { h = 18, font = 12, icon = 11, gap = 5, bleed = 5 },
-	-- The drawer's content (.dh, .ds, .dl, .cr, .cd, .mapb), in the inner panel's padding box. Text tops are line-box
-	-- tops (the font string sits half a leading below); `step` is baseline-aligned with the heading, 1.33 lower.
-	chain = {
-		head = { font = 13, lh = 15.59 }, step = { font = 11.5, lh = 13.79, dy = 1.33 },
-		sum = { font = 11, lh = 13.2, mt = 1, mb = 6 }, rule = { h = 1, mb = 4 },
-		detail = { font = 11.5, lh = 15.18, padT = 1, padB = 8, padL = 16, keyGap = 5, locMB = 3, obMT = 3, obMB = 6,
-			obLines = 2 },
-		-- Show on map: a mini red button 16 high (padding 0 3, font 10.5) in a line box 16.26 high, at its bottom.
-		map = { h = 16, font = 10.5, pad = 3, line = 16.26 },
-		-- Path stubs (the path idea): 2 wide, 9.5 into a row (4.5 into a detail), 3 long; dots 1.5 on in 3.5.
-		path = { x = 4.5, w = 2, stub = 3, dot = 3.5 },
-		wheel = 54, -- three rows per wheel notch
-	},
+	-- The pick (mock P, ..\CQL-session-prompts\17-build-handoff, lay.js combo(S, "gold", "B1", false, true), app.js
+	-- drawer(), trayHTML(), chainHTML()). While the pane is open the window is `dx` wider, its right side moved out
+	-- (the mock's DX); the page keeps its place, C2's seam follows it (sec.xr to + seam), then the pane to the moved
+	-- right edge (sec.xr + dx). The boxes sit 2.5 left of the brief's, as P1's outer edges do (docs/decisions.md).
+	wide = { w = 1094, dx = 258 },
+	-- The pane: sec.top to sec.bot under its own header (Zone ... World map). Under the header: the map slot (build 3
+	-- sets its height; 0 until then) with the mock's 2.22 gold rule at its foot, the "Quest chain / Step N of M"
+	-- sub-header (.sh: 18 high, black 28 %, labels 9 in / 10 from the right), then the scroll area to sec.bot.
+	wing = { x = 831.6, y = 30.7, w = 254.6, h = 472.1, zoneL = 6.67, icon = 13, iconGap = 5.6, worldR = 9,
+		font = 12, world = 11, map = { h = 0, rule = 2.22 },
+		sub = { h = 18, padL = 9, padR = 10, font = 11.5, sec = 10.5, shade = 0.28 }, wheel = 62 },
+	-- A chain row (.cr, round 4): 31 high, 4 in from each side, the first 3 below the sub-header, 10 after the last.
+	-- The bead (8) at (6, 5); "[lvl] Title" (12) at (21, 3.2), leaving `room` for "+XP" (11, 6 from the right,
+	-- 3.8 down), `rest` on a done row; "NPC · Zone" (10.5) at (21, 17.6). The thread between beads: 2 wide at x 13,
+	-- `gap` short of each bead; dotted 1.5 on in `dot` (Media/PathDot). The picked row's gold edge is `pick` wide.
+	chainRow = { h = 31, y0 = 3, foot = 10, inset = 4, bead = { x = 6, y = 5, size = 8, rim = 0.8 },
+		title = { x = 21, y = 3.2, font = 12, room = 52, rest = 6 }, xp = { r = 6, y = 3.8, font = 11 },
+		sub = { x = 21, y = 17.6, font = 10.5 }, thread = { x = 13, w = 2, gap = 1.5, on = 1.5, dot = 3.5 },
+		pick = 1.2 },
+	-- The rewards tray (BUILD-BRIEF section 5, trayHTML with trayFit): under the pane, on the frame plate. Two rows on
+	-- one left edge, 9 in, 9 from the right, `gap` between a row's left and right parts; row 1's top 4.75 (12), row 2's
+	-- 25.25 (10.5); item icons 18 square, 2.5 apart, 23.25 down, `after` before the row's right part.
+	tray = { x = 831.6, y = 506.2, w = 254.6, h = 46, pad = 9, gap = 8, row1 = { y = 4.75, font = 12 },
+		row2 = { y = 25.25, font = 10.5 }, xp = 11, label = 10, base = 0.8, -- base: a smaller font's drop to share
+		icon = { size = 18, gap = 2.5, y = 23.25, rim = 0.7, after = 5 } }, -- the row's baseline (per unit of size)
+	-- The zone map (build 3: the mock P's M1 with M4's fold, app.js mapBox, map.js view): in the map slot across the
+	-- pane at the map art's own aspect, the slot's 2.22 rule under it; folded, a `strip` high band zoomed `stripZoom`
+	-- on where to go, its centre `stripShift` / zoom left of the focus (the label covers the left). Pins `pin` square
+	-- (a picked objective's x `hot`), close pins (within `group`) under a "+N" bead `groupX` right; spawn points within
+	-- `cluster` map px are one area, padded `areaPad` map px, at least `area` units; at most `maxPts` points a zone.
+	-- A pin outside the view is held `edge.e` in from the edge (inside `edge.m`), `edge.m` under the chips' foot,
+	-- with a `edge.size` pointer `edge.off` beyond it. The fold button (`fold`) at `fold.r` from the right, `fold.t`
+	-- down (`fold.tStrip` on the strip). The player's arrow `me`, redrawn every `tick` s.
+	map = { aspect = 683 / 1024, strip = 44, stripZoom = 2.6, stripShift = 24, pin = 12, hot = 1.25, group = 7,
+		groupX = 11, cluster = 78, areaPad = 16, area = { w = 12, h = 10 }, maxPts = 400, me = 12, tick = 0.2,
+		bead = { h = 12, font = 7.5, pad = 2.5, rim = 1 },
+		edge = { m = 6, e = 16, top = 8, size = 8, off = 7.5 },
+		fold = { w = 20, h = 20, glyph = 12.2, r = 4, t = 4, tStrip = 12 },
+		-- zone chips (.chips / .chip) along the top, 4 in, 3 apart: 9 text, 4.5 / 2.8 / 2.6 padding, a 0.556 rim
+		chip = { x = 4, y = 4, gap = 3, font = 9, padX = 4.5, padT = 2.8, padB = 2.6, line = 0.556, keyGap = 4 },
+		-- a dungeon's label at the foot (.dgn): "X is inside" 10.5, the dungeon 13, "Dungeon · entrance in Y" 10
+		dgn = { padT = 16, padX = 9, padB = 8, gap = 3.5, d1 = 10.5, d2 = 13, d3 = 10 },
+		-- "No places known for X" (.mnote), 7 above the foot; "Questie has no places for this quest" (.mnone)
+		note = { b = 7, font = 10.5, padX = 7, padT = 4, padB = 3.5, line = 0.556 },
+		none = { n1 = 12, n2 = 10.5, gap = 5, shade = 0.62 },
+		-- the folded strip's label (.slab): the left 72 %, "Zone" 12 over its line 10.5
+		slab = { w = 0.72, padX = 9, padT = 8, gap = 5.5, s1 = 12, s2 = 10.5 } },
+	-- "Where to go" (placesHTML): after the chain (its foot, then `gap`) a bar like the sub-header with a 0.556 top
+	-- line; without a chain the sub-header itself reads "Where to go". Rows 20 high, 4 in, the icon 13 at 5, the name
+	-- 12 `gap` after it, the right part 10.5 at 8 from the right; with more than one zone, a zone line (18, 11) over
+	-- its rows. Nothing to list: two lines `empty.y` down.
+	places = { gap = 2, head = 18, line = 0.556, padL = 9, padR = 10, font = 11.5, sec = 10.5, padT = 3, padB = 6,
+		zone = { h = 18, x = 9, font = 11 },
+		row = { h = 20, inset = 4, padL = 5, padR = 8, icon = 13, gap = 6, font = 12, right = 10.5, pick = 1.2 },
+		empty = { y = 24, font = 12, sub = 11.5, gap = 5 } },
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Popups: the abandon popup (.pop) and the toast (.toast)

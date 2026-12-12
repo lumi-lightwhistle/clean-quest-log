@@ -8,7 +8,7 @@ local F = ns.F
 local Logic = ns.Logic
 local max, min = math.max, math.min
 
-local POOL = 25 -- ceil(428.8 / 18) + 1
+local POOL = 26 -- ceil(439.66 / 18) + 1
 local WHEEL = 3 -- rows per wheel notch
 
 local U = ns.U
@@ -118,7 +118,7 @@ function ns.DrawRows()
 	end
 end
 
--- Rebuild the visible rows from the model and draw them; the All tab's icon follows.
+-- Rebuild the visible rows from the model and draw them; the headers follow (counts, the fold button's glyph).
 function ns.RenderList()
 	local M = ns.M
 	if not M then

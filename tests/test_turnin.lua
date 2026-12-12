@@ -105,6 +105,9 @@ T.test("a turn-in too long for one line wraps as one string, the key in its colo
 	T.eq(P.metaKey:IsShown(), false)
 	T.ok(P.metaWrap:IsShown(), "the wrapping string")
 	T.ok(P.metaWrap:GetText():find("^|cff6e5434Turn in|r Flint Shadowmore the Exceedingly"), P.metaWrap:GetText())
+	T.eq(P.metaWrap:GetText():find("|T", 1, true), nil, "no map icon in a wrapped line (build 3)")
+	T.eq(P.metaIcon:IsShown(), false)
+	T.ok(P.metaBtn:IsShown(), "the wrapped line is the link")
 end)
 
 T.test("a quest turned in at an object: the object's name and place, through either data path", function()
@@ -151,12 +154,12 @@ T.test("Questie's module without GetObject: an object turn-in has no place, neve
 	T.eq(Q.Place(141980).name, "Not The Lockbox", "the NPC lookup still works")
 end)
 
-T.test("no Questie: no turn-in line, no chain link, the tab off", function()
+T.test("no Questie: no turn-in line, no chain link, Map greyed", function()
 	local ns = open(6184, { noQuestie = true })
 	T.eq(blocks(ns).meta, nil)
 	T.eq(ns.F.pageBlocks.metaKey:IsShown(), false)
 	T.eq(ns.F.pageBlocks.link:IsShown(), false)
-	T.eq(ns.F.tab:GetAlpha(), 0.5)
+	T.ok(ns.F.mapBtn.off, "Map greyed")
 	T.eq(ns.DrawerIsOpen(), false)
 end)
 
@@ -164,11 +167,11 @@ T.test("Questie not ready: nothing from it, then one re-render when it becomes r
 	local ns = open(6184, { ready = false })
 	T.eq(blocks(ns).meta, nil, "no turn-in while loading")
 	T.eq(ns.HasChain(), false)
-	T.eq(ns.F.tab:GetAlpha(), 0.5)
+	T.ok(ns.F.mapBtn.off, "Map greyed while loading")
 	Questie.API.isReady = true
 	WOW.Advance(0.1) -- the ticker sees it ready and re-renders
 	T.ok(blocks(ns).meta, "turn-in after ready")
 	T.ok(ns.F.pageBlocks.link:IsShown(), "chain link after ready")
-	T.eq(ns.F.tab:GetAlpha(), 1)
+	T.eq(ns.F.mapBtn.off, false, "Map lit once ready")
 	T.eq(ns.Questie.BecameReady(), false, "only once")
 end)

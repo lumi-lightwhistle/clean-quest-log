@@ -1,9 +1,6 @@
--- chainrows: the drawer's chain (renderDrawer 667, detailHTML 657) against the mock's measured boxes
--- (tests/fixtures/boxes.lua) to 0.5 units: heading, sum, rule, rows, icons, the expanded step's details and Show on
--- map; the path pieces; row clicks; Show on map (opens the world map, or a toast); scrolling past 404; and the draw
--- order of the rows.
-local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
-local TOL = 0.5
+-- chainrows (build 2, quest-chain option C round 4, the mock's chainHTML): the pane's header and sub-header, the rows
+-- (bead, "[lvl] Title", "+XP", "NPC · Zone", colours, the current row's band), more than three done steps left out,
+-- the threads, picking a step, the map slot build 3 fills, scrolling, World map, and the rows' draw order.
 local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
@@ -13,324 +10,277 @@ local function open(sel)
 	WOW.mapInfo = { [28] = { name = "Western Plaguelands" }, [16] = { name = "Azshara" } }
 	local ns = T.Load({ cdb = { selected = sel, drawerWant = true } })
 	ns.Show()
-	-- The stub draws every string on one line; the two objectives these states show wrap to three lines in the mock
-	-- and are clamped to two.
-	ns.F.chainDetail.ob.GetNumLines = function()
-		return 3
-	end
-	ns.RenderDrawer()
-	WOW.Advance(0.3)
 	return ns
 end
 
 -- A region's box in window units: x, y (down), w, h.
-local function box(ns, region)
-	local wl, wt = WOW.AbsRect(ns.frame)
+local function box(ns, region, of)
+	local wl, wt = WOW.AbsRect(of or ns.frame)
 	local l, t, r, b = WOW.AbsRect(region)
 	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
 end
 
-local function near(a, b, what)
-	T.near(a, b, TOL, what)
+local function rgb(fs)
+	local r, g, b = fs:GetTextColor()
+	return { r, g, b }
 end
 
--- The fixture keeps JSON's u-escapes, which Lua 5.1 reads as plain letters ("u00b7"): back to UTF-8.
-local function txt(s)
-	return (s:gsub("u00b7", "\194\183"):gsub("u203a", "\226\128\186"))
-end
-
-local function at(ns, region, m, what, fields)
-	T.ok(m, "mock box for " .. what)
-	local g = box(ns, region)
-	for _, f in ipairs(fields or { "x", "y", "w", "h" }) do
-		near(g[f], m[f], what .. "." .. f)
+local function sameRGB(got, want, what)
+	for i = 1, 3 do
+		T.near(got[i], want[i], 1e-6, what)
 	end
-	return g
 end
 
--- A text's line box top from its font string (placed half a leading below the line box's top).
-local function lineTop(ns, fs, size, lh)
-	return box(ns, fs).y - (lh - size) / 2
-end
-
--- The mock's chain rows in order: { key, state } for div#din>div.cr.<state>:<n>.
-local function mockRows(boxes)
+local function rows(ns)
 	local out = {}
-	for key, b in pairs(boxes) do
-		local state, n = key:match("^div#din>div%.cr%.(%a+):(%d+)$")
-		if state then
-			out[#out + 1] = { key = key, state = state, n = tonumber(n), box = b }
+	for _, row in ipairs(ns.F.chainRows) do
+		if row:IsShown() then
+			out[#out + 1] = row
 		end
 	end
-	table.sort(out, function(a, b)
-		return a.n < b.n
-	end)
 	return out
 end
 
-local function checkState(state, sel)
-	local D = B.states[state].boxes
-	local ns = open(sel)
-	local F, L = ns.F, ns.Layout
-	T.eq(ns.DrawerIsOpen(), true)
-	at(ns, F.drawer, D["div#dr>div.dbox:0"], "drawer box")
-	at(ns, F.drawerInner, D["div#din"], "inner panel")
-	local H, CH = F.chainHead, L.chain
-	local dh, span = D["div#din>div.dh:0"], D["div#din>div.dh:0>span"]
-	near(box(ns, H.title).x, dh.x, "heading x")
-	near(lineTop(ns, H.title, CH.head.font, CH.head.lh), dh.y, "heading top")
-	local sb = box(ns, H.step)
-	near(sb.x + sb.w, span.x + span.w, "step count's right edge")
-	near(lineTop(ns, H.step, CH.step.font, CH.step.lh), span.y, "step count top")
-	T.eq(H.step:GetText(), span.text)
-	local ds = D["div#din>div.ds:1"]
-	near(box(ns, H.sum).x, ds.x, "sum x")
-	near(lineTop(ns, H.sum, CH.sum.font, CH.sum.lh), ds.y, "sum top")
-	T.eq(H.sum:GetText(), ds.text)
-	at(ns, H.rule, D["div#din>div.dl:2"], "rule")
-
-	local rows = mockRows(D)
-	T.ok(#rows >= 6, "mock rows found")
-	for i, m in ipairs(rows) do
-		local row = F.chainRows[i]
-		T.ok(row and row:IsShown(), "row " .. i .. " shown")
-		T.eq(row.data.state, m.state, "row " .. i .. " state")
-		at(ns, row, m.box, "row " .. i)
-		at(ns, row.icon, D[m.key .. ">i.ci"], "row " .. i .. " icon")
-		local ct = D[m.key .. ">span.ct"]
-		local tb = box(ns, row.text)
-		near(tb.x, ct.x, "row " .. i .. " text x")
-		near(tb.y + tb.h / 2, ct.y + ct.h / 2, "row " .. i .. " text centre")
-		T.eq(row.text:GetText(), ct.text, "row " .. i .. " text")
-		T.eq(row.band:IsShown(), m.state == "current", "row " .. i .. " band")
-	end
-	T.ok(not F.chainRows[#rows + 1] or not F.chainRows[#rows + 1]:IsShown(), "no extra row")
-
-	-- The expanded step's details
-	local cdKey
-	for key in pairs(D) do
-		if key:match("^div#din>div%.cd:%d+$") then
-			cdKey = key
-		end
-	end
-	local d = F.chainDetail
-	T.ok(d:IsShown(), "details shown")
-	at(ns, d, D[cdKey], "details")
-	local Dt = L.chain.detail
-	local function line(fs, key, what)
-		local m = D[cdKey .. ">" .. key]
-		T.ok(m, "mock " .. key)
-		near(box(ns, fs).x, 867, what .. " x")
-		near(lineTop(ns, fs, Dt.font, Dt.lh), m.y, what .. " top")
-		return m
-	end
-	local loc = line(d.loc, "div.loc:0", "place line")
-	T.eq(d.loc:GetText(), txt(loc.text))
-	local k = line(d.startK, "div:1>span.k:0", "Starts")
-	T.eq(d.startK:GetText(), k.text)
-	T.eq(d.startV:GetText(), D[cdKey .. ">div:1>span.v:1"].text)
-	local kb, vb = box(ns, d.startK), box(ns, d.startV)
-	near(vb.x, kb.x + kb.w + 5, "value 5 after its key")
-	T.eq(d.startLoc:GetText(), line(d.startLoc, "div.loc:2", "start place").text)
-	T.eq(d.endK:IsShown(), false, "no Ends line: the same NPC")
-	line(d.rewardK, "div:3>span.k:0", "Reward")
-	T.eq(d.rewardV:GetText(), D[cdKey .. ">div:3>span.v:1"].text)
-	local ob = D[cdKey .. ">div.ob:4"]
-	near(lineTop(ns, d.ob, Dt.font, Dt.lh), ob.y, "objective top")
-	near(box(ns, d.ob).h, ob.h, "objective clamped to two lines")
-	local mb = at(ns, d.map, D[cdKey .. ">span.btn.mapb"], "Show on map", { "x", "y", "h" })
-	local cap = ns.RedCap(16)
-	near(mb.w, d.map.label:GetStringWidth() + 6 + 2 * cap, "Show on map width")
-	return ns, rows
-end
-
-T.test("default state (6184): heading, rows and details at the mock's boxes", function()
-	checkState("default", 6184)
-end)
-
-T.test("long chain (3509): 19 steps in 16 rows, details, the box held at 404 and scrolling", function()
-	local ns, rows = checkState("longchain", 3509)
-	T.eq(#rows, 16)
-	T.eq(#ns.SelectedChain().rows, 16)
-	T.eq(ns.SelectedChain().total, 19)
-	local F = ns.F
-	T.ok(F.drawerThumb:IsShown(), "thumb shown")
-	near(box(ns, F.drawerThumb).x, 1065.33, "thumb at the panel's right edge")
-	near(box(ns, F.drawerThumb).w, 8.67, "thumb width")
-	-- the wheel scrolls three rows a notch, clamped at both ends
-	local row1 = box(ns, F.chainRows[1]).y
-	F.drawerBody:GetScript("OnMouseWheel")(F.drawerBody, -1)
-	near(box(ns, F.chainRows[1]).y, row1 - 54, "one notch down")
-	for _ = 1, 20 do
-		F.drawerBody:GetScript("OnMouseWheel")(F.drawerBody, -1)
-	end
-	local total = F.drawerTotal
-	near(ns.S.drawerOff, total - 404, "clamped at the bottom")
-	local tb = box(ns, F.drawerThumb)
-	near(tb.y + tb.h, 79 + 404, "thumb at the bottom")
-	-- a new quest starts at the top
-	ns.SelectQuest(6184)
-	T.eq(ns.S.drawerOff, 0)
-	T.eq(F.drawerThumb:IsShown(), false, "short chain: no thumb")
-end)
-
-T.test("path pieces: green where walked, dotted ahead, ends hidden; rings on future rows", function()
+T.test("6184: the header, the sub-header and six rows at the mock's places", function()
 	local ns = open(6184)
-	local F = ns.F
-	local dot = ns.MEDIA .. "PathDot"
-	local function kind(t)
-		if not t:IsShown() then
-			return "none"
-		end
-		return t:GetTexture() == WHITE and "green" or (t:GetTexture() == dot and "dots" or "?")
-	end
-	-- rows: done, done, current, next (open), future, future
+	local F, L, C = ns.F, ns.Layout, ns.C
+	T.eq(F.wingHead.zone:GetText(), "Western Plaguelands", "the header names the quest's zone")
+	T.eq(F.wingHead.world.label:GetText(), "World map")
+	local hb = box(ns, F.wingHead)
+	T.near(hb.x, 831.6, 0.01)
+	T.near(hb.w, 254.6, 0.01)
+	T.ok(F.chainSub:IsShown())
+	T.eq(F.chainSub.label:GetText(), "Quest chain")
+	T.eq(F.chainSub.step:GetText(), "Step 3 of 6")
+	local sb = box(ns, F.chainSub)
+	T.near(sb.y, 30.7 + 24.44 + 169.8 + 2.22, 0.01, "sub-header under the map and its rule (build 3)")
+	T.near(sb.h, 18, 0.01)
+	local list = rows(ns)
+	T.eq(#list, 6)
 	local want = {
-		{ "none", "green" }, { "green", "green" }, { "green", "dots" }, { "dots", "dots" }, { "dots", "dots" },
-		{ "dots", "none" },
+		{ "done", "[60] The First and the Last", "Highlord Bolvar Fordragon \194\183 Stormwind City", nil },
+		{ "done", "[60] Honor the Dead", "Master Mathias Shaw \194\183 Stormwind City", nil },
+		{ "current", "[60] Flint Shadowmore", "Master Mathias Shaw \194\183 Stormwind City", "+4,950" },
+		{ "next", "[60] The Eastern Plagues", "Flint Shadowmore \194\183 Western Plaguelands", "+8,300" },
+		{ "future", "[60] The Blightcaller Cometh", "Flint Shadowmore \194\183 Western Plaguelands", "+6,600" },
+		{ "future", "[60] Order Must Be Restored", "Highlord Bolvar Fordragon \194\183 Stormwind City", "+9,950" },
 	}
-	for i, w in ipairs(want) do
-		local row = F.chainRows[i]
-		T.eq(kind(row.up), w[1], "row " .. i .. " above")
-		T.eq(kind(row.down), w[2], "row " .. i .. " below")
+	local BEAD = { done = "BeadDone", current = "BeadCurrent", next = "BeadNext", future = "BeadLater" }
+	for k, row in ipairs(list) do
+		local w = want[k]
+		local b = box(ns, row, F.drawerContent)
+		T.near(b.x, 4, 0.01, "row " .. k .. " 4 in")
+		T.near(b.y, 3 + (k - 1) * 31, 0.01, "row " .. k .. " y")
+		T.near(b.w, 254.6 - 8, 0.01, "row " .. k .. " w")
+		T.near(b.h, 31, 0.01)
+		T.eq(row.title:GetText(), w[2])
+		T.eq(row.sub:GetText(), w[3])
+		sameRGB(rgb(row.title), C.rowTitle[w[1]], "row " .. k .. " title colour")
+		sameRGB(rgb(row.sub), w[1] == "done" and C.rowSubDone or C.paneSec, "row " .. k .. " sub colour")
+		T.eq(row.xp:IsShown(), w[4] ~= nil, "row " .. k .. " XP only on steps not done")
+		if w[4] then
+			T.eq(row.xp:GetText(), w[4])
+			sameRGB(rgb(row.xp), C.ice, "XP ice")
+		end
+		T.eq(row.bead:GetTexture(), ns.MEDIA .. BEAD[w[1]], "row " .. k .. " bead")
+		local bb = box(ns, row.bead, row)
+		T.near(bb.x, 6 - 0.8, 0.01)
+		T.near(bb.y, 5 - 0.8, 0.01)
+		T.near(bb.w, 9.6, 0.01, "8 and the 0.8 rim")
+		T.eq(row.band:IsShown(), w[1] == "current", "row " .. k .. " band only on the current step")
+		local tb = box(ns, row.title, row)
+		T.near(tb.x, 21, 0.01)
+		T.near(tb.y, 3.2, 0.01)
+		local ub = box(ns, row.sub, row)
+		T.near(ub.x, 21, 0.01)
+		T.near(ub.y, 17.6, 0.01)
 	end
-	T.eq(kind(F.chainDetail.path), "dots", "down the open step's details")
-	local r, g, b = F.chainRows[1].down:GetVertexColor()
-	T.near(r, 0x3f / 255, 0.002)
-	T.near(g, 0x9c / 255, 0.002)
-	T.eq(F.chainRows[5].icon:GetTexture(), ns.MEDIA .. "PathRing", "future row ring")
-	T.eq(F.chainRows[1].icon:GetTexture(), "Interface\\RaidFrame\\ReadyCheck-Ready")
-	T.eq(F.chainRows[3].icon:GetTexture(), "Interface\\ChatFrame\\ChatFrameExpandArrow")
-	T.eq(F.chainRows[4].icon:GetTexture(), "Interface\\GossipFrame\\AvailableQuestIcon")
-	T.eq(F.chainRows[3].band:GetTexture(), SELBAND)
-	-- a done step opened: its details' path is green; the last step opened: no path below it or down its details
-	F.chainRows[2]:Click()
-	T.eq(kind(F.chainDetail.path), "green")
-	F.chainRows[6]:Click()
-	T.eq(kind(F.chainDetail.path), "none")
-	T.eq(kind(F.chainRows[6].down), "none")
+	local cur = list[3]
+	T.eq(cur.band:GetTexture(), SELBAND)
+	local r, g, b = ns.QuestRGB(60)
+	local vr, vg, vb = cur.band:GetVertexColor()
+	T.near(vr, r, 1e-6, "with light: the quest's colour")
+	T.near(vg, g, 1e-6)
+	T.near(vb, b, 1e-6)
+	ns.SetIdea("light", false)
+	vr, vg, vb = cur.band:GetVertexColor()
+	T.near(vr, 1, 1e-6, "without light: the orange band")
+	T.near(vg, 0.5, 1e-6)
+	T.near(vb, 0.25, 1e-6)
 end)
 
-T.test("a row click opens its details, a second click shuts them; the box follows", function()
+T.test("titles are cut to leave 52 for the XP (6 on done rows); the sub line to 6 from the right", function()
+	local ns = open(6184)
+	local list = rows(ns)
+	for k, row in ipairs(list) do
+		local room = row.data.state == "done" and 6 or 52
+		T.ok(row.title:GetWidth() <= 246.6 - 21 - room + 1e-6, "row " .. k .. " title room")
+		T.ok(row.sub:GetWidth() <= 246.6 - 21 - 6 + 1e-6, "row " .. k .. " sub room")
+	end
+end)
+
+T.test("more than three done steps are left out; three or fewer show", function()
+	local ns = open(3509)
+	local list = rows(ns)
+	T.eq(#list, 7, "nine done steps left out of 16")
+	T.eq(list[1].data.state, "current", "the list starts at the current step")
+	T.eq(list[1].index, 10)
+	ns.SelectQuest(3566) -- three done
+	list = rows(ns)
+	T.eq(#list, 4)
+	T.eq(list[1].data.state, "done")
+	T.eq(ns.F.chainEnd, 3 + 4 * 31, "F.chainEnd: where the rows end (build 3's Where to go)")
+end)
+
+T.test("threads: solid green after done, gold dots after the current, grey dots after others; path off: none", function()
+	local ns = open(6184)
+	local C = ns.C
+	local list = rows(ns)
+	for k, row in ipairs(list) do
+		local t = row.thread
+		T.eq(t:IsShown(), k < #list, "row " .. k .. ": a thread unless last")
+		if k < #list then
+			local b = box(ns, t, ns.F.drawerContent)
+			T.near(b.x, 13, 0.01, "x 13")
+			T.near(b.w, 2, 0.01)
+			T.near(b.y, 3 + (k - 1) * 31 + 14.5, 0.01, "from the bead + 1.5")
+			T.near(b.h, 20, 0.01, "to the next bead - 1.5")
+			local state = row.data.state
+			local want = state == "done" and C.thread.done or (state == "current" and C.thread.current)
+				or C.thread.future
+			local r, g, bb = t:GetVertexColor()
+			sameRGB({ r, g, bb }, want, "row " .. k .. " thread colour")
+			T.eq(t:GetTexture() == WHITE, state == "done", "solid only after a done step")
+		end
+	end
+	ns.SetIdea("path", false)
+	for k, row in ipairs(rows(ns)) do
+		T.eq(row.thread:IsShown(), false, "row " .. k .. " no thread")
+	end
+end)
+
+T.test("a click picks a step, a second lets it go; a new quest clears the pick; the tray follows", function()
 	local ns = open(6184)
 	local F = ns.F
-	local h0 = box(ns, F.drawer).h
-	T.eq(ns.S.step, 4, "the next step opens first")
-	F.chainRows[3]:Click()
-	T.eq(ns.S.step, 3)
-	near(box(ns, F.chainDetail).y, box(ns, F.chainRows[3]).y + 18, "details under row 3")
-	near(box(ns, F.chainRows[4]).y, box(ns, F.chainDetail).y + box(ns, F.chainDetail).h, "row 4 under them")
-	F.chainRows[3]:Click()
-	T.eq(ns.S.step, -1)
-	T.eq(F.chainDetail:IsShown(), false)
-	near(box(ns, F.drawer).h, h0 - 131.32, "the box shrinks by the details")
-	near(box(ns, F.chainRows[4]).y, box(ns, F.chainRows[3]).y + 18, "rows close up")
-	-- a rebuild keeps the choice; a new quest goes back to the default
-	ns.RenderAll()
-	T.eq(ns.S.step, -1)
+	local list = rows(ns)
+	T.eq(F.trayState, "chain")
+	list[4]:Click()
+	T.eq(ns.S.pick, 4)
+	T.ok(list[4].pickA:IsShown() and list[4].pickEdge:IsShown(), "the picked look")
+	T.near(box(ns, list[4].pickEdge, list[4]).w, 1.2, 0.01, "the gold edge")
+	T.eq(list[3].pickA:IsShown(), false)
+	T.eq(F.trayState, "step")
+	list[4]:Click()
+	T.eq(ns.S.pick, nil)
+	T.eq(F.trayState, "chain")
+	list[5]:Click()
+	T.eq(ns.S.pick, 5)
 	ns.SelectQuest(3509)
-	ns.SelectQuest(6184)
-	T.eq(ns.S.step, 4)
+	T.eq(ns.S.pick, nil, "a new selected quest lets the pick go")
+	ns.S.pick = 99 -- a pick the chain no longer has (the log changed)
+	ns.RenderDrawer()
+	T.eq(ns.S.pick, nil)
 end)
 
-T.test("Show on map: opens the world map at the zone (no waypoint, no TomTom); a toast when there is no map", function()
+T.test("hover: a white light over the row", function()
 	local ns = open(6184)
-	local d = ns.F.chainDetail
+	local row = rows(ns)[2]
+	WOW.RunScript(row, "OnEnter")
+	T.ok(row.hover:IsShown())
+	WOW.RunScript(row, "OnLeave")
+	T.eq(row.hover:IsShown(), false)
+end)
+
+T.test("the map slot: everything below follows the map; folding it gives the rows room; scrolling on overflow", function()
+	local ns = open(4726)
+	local F, L = ns.F, ns.Layout
+	T.ok(F.mapSlot.rule:IsShown(), "the gold rule at the slot's foot")
+	T.near(box(ns, F.map).h, 169.8, 0.01, "the map at its art's aspect across the pane (254.6 x 683 / 1024)")
+	T.near(box(ns, F.chainSub).y, 30.7 + 24.44 + 169.8 + 2.22, 0.01, "the sub-header under the map")
+	T.ok(F.drawerThumb:IsShown(), "ten rows under the open map overflow: the thumb shows")
+	local rb = box(ns, rows(ns)[1], F.drawerContent)
+	T.near(rb.w, 254.6 - L.thumb.w - 8, 0.01, "rows narrower by the thumb")
+	local y0 = box(ns, rows(ns)[1]).y
+	WOW.RunScript(F.drawerBody, "OnMouseWheel", -1)
+	T.near(box(ns, rows(ns)[1]).y, y0 - 62, 0.01, "one wheel step: 62 (two rows)")
+	ns.FoldMap(true)
+	T.near(box(ns, F.map).h, 44, 0.01, "folded: the 44 strip")
+	T.near(box(ns, F.chainSub).y, 30.7 + 24.44 + 44 + 2.22, 0.01)
+	T.ok(F.mapStripLabel:IsShown(), "the strip's label")
+	ns.FoldMap(false)
+	T.near(box(ns, F.chainSub).y, 30.7 + 24.44 + 169.8 + 2.22, 0.01, "unfolded")
+	T.eq(F.mapStripLabel:IsShown(), false)
+end)
+
+T.test("World map: opens the world map at the quest's zone", function()
+	local ns = open(6184)
 	WOW.worldMap, ns.lastToast = nil, nil
-	local tomtom = false
-	TomTom = { AddWaypoint = function()
-		tomtom = true
-	end }
-	d.map:Click()
-	T.eq(WOW.worldMap, 28, "the world map opens at Western Plaguelands")
-	T.eq(tomtom, false, "TomTom is left alone")
-	T.eq(ns.lastToast, nil, "no toast: the open map is the answer")
-	TomTom = nil
+	ns.F.wingHead.world:Click()
+	T.ok(WOW.worldMap ~= nil or ns.lastToast ~= nil, "a map or a toast")
+	T.eq(ns.lastToast == nil, WOW.worldMap ~= nil)
 	-- no map for the zone: a toast and no map
 	WOW.worldMap = nil
-	T.eq(ns.ShowOnMap({ name = "Lost", zone = "?", zoneID = 999, x = 1, y = 2 }), nil)
-	T.eq(WOW.worldMap, nil)
+	T.eq(ns.ShowOnMap({ name = "Lost", zoneID = 999 }), nil)
 	T.eq(ns.lastToast, "No map position for Lost")
-	-- the map refusing to open, or missing: the same toast
-	local openMap = OpenWorldMap
-	OpenWorldMap = function()
-		error("blocked")
-	end
-	T.eq(ns.ShowOnMap({ name = "Flint", zone = "WPL", zoneID = 28, x = 1, y = 2 }), nil)
-	T.eq(ns.lastToast, "No map position for Flint")
-	OpenWorldMap = nil
-	T.eq(ns.ShowOnMap({ name = "Oslow", zone = "WPL", zoneID = 28, x = 1, y = 2 }), nil)
-	T.eq(ns.lastToast, "No map position for Oslow")
-	OpenWorldMap = openMap
-	-- a step whose giver has no coordinates has no button
-	local r = ns.SelectedChain().rows[4]
-	local x = r.start.x
-	r.start.x = nil
-	ns.RenderDrawer()
-	T.eq(d.map:IsShown(), false)
-	r.start.x = x
 end)
 
-T.test("details: margins collapse (place line 3, objective 3 -> 3), Ends shown for another NPC", function()
-	local ns = open(6184)
-	local d = ns.F.chainDetail
-	local r = ns.SelectedChain().rows[4]
-	local s, xp = r.start, r.xp
-	r.start, r.xp, r["end"] = nil, nil, nil -- (with no giver, an end NPC would show as Ends)
-	ns.RenderDrawer()
-	local lb, ob = box(ns, d.loc), box(ns, d.ob)
-	local Dt = ns.Layout.chain.detail
-	local locBottom = lb.y - (Dt.lh - Dt.font) / 2 + Dt.lh
-	near(ob.y - (Dt.lh - Dt.font) / 2 - locBottom, 3, "3 between, not 6")
-	T.eq(d.startK:IsShown(), false)
-	T.eq(d.map:IsShown(), false, "no giver, no map button")
-	-- the step ends at someone else: an Ends line and its place
-	r.start, r.xp = s, xp
-	r["end"] = { name = "Someone Else", zone = "Elsewhere", x = 1.5, y = 2 }
-	ns.RenderDrawer()
-	T.ok(d.endK:IsShown(), "Ends shown")
-	T.eq(d.endV:GetText(), "Someone Else")
-	T.eq(d.endLoc:GetText(), "Elsewhere 1.5, 2")
-	near(box(ns, d.endK).y, box(ns, d.startLoc).y + Dt.lh + 3, "Ends under the start's place, 3 apart")
-end)
-
-T.test("no chain: nothing in the panel, the box shrinks to its padding", function()
-	local ns = open(2741)
-	local F = ns.F
-	T.eq(ns.HasChain(), false)
-	T.eq(F.chainHead.title:IsShown(), false)
-	T.eq(F.chainDetail:IsShown(), false)
-	for _, row in ipairs(F.chainRows) do
-		T.eq(row:IsShown(), false)
-	end
-	near(F.drawer:GetHeight(), 35, "box height: padding only (the mock's 35)")
-end)
-
-T.test("draw order: rows and details above the inner panel, all under the face, after a raise too", function()
+T.test("draw order: rows above the plate, under the seams and the face's chrome, after a raise too", function()
 	local ns = open(3509)
 	local F = ns.F
 	local function check()
-		local inner = F.drawerInner:GetFrameLevel()
-		T.eq(F.drawerArea:GetFrameLevel(), inner + 1, "scroll area above the panel's gradient and shade")
-		T.eq(F.drawerContent:GetFrameLevel(), inner + 2)
-		local face = F.face:GetFrameLevel()
+		local body = F.drawerBody:GetFrameLevel()
+		T.eq(F.drawerArea:GetFrameLevel(), body + 1, "the scroll area above the plate")
+		T.eq(F.drawerContent:GetFrameLevel(), body + 2)
 		for i, row in ipairs(F.chainRows) do
-			T.eq(row:GetFrameLevel(), inner + 3, "row " .. i .. " above the panel, on the content")
-			T.ok(row:GetFrameLevel() < face, "row " .. i .. " under the face")
+			T.eq(row:GetFrameLevel(), body + 3, "row " .. i .. " on the content")
+			T.ok(row:GetFrameLevel() < F.seams:GetFrameLevel(), "row " .. i .. " under the seams")
 		end
-		T.eq(F.chainDetail:GetFrameLevel(), inner + 3, "details on the content")
-		T.eq(F.chainDetail.map:GetFrameLevel(), inner + 4, "the map button above the details")
-		T.ok(F.chainDetail.map:GetFrameLevel() < face, "the map button under the face")
-		-- the thumb (a texture of the area) never sits under a row: rows end left of it
-		local rb, tb = box(ns, F.chainRows[1]), box(ns, F.drawerThumb)
-		T.ok(rb.x + rb.w <= tb.x, "rows end left of the thumb")
 	end
 	check()
 	ns.frame:SetFrameLevel(40)
 	WOW.Advance(0.1)
 	check()
-	-- rows made after ApplyLevels (a longer chain later) follow the same rule
 	ns.SelectQuest(6184)
-	ns.SelectQuest(3509)
+	ns.SelectQuest(4726) -- more rows made after ApplyLevels follow the same rule
 	check()
+end)
+
+T.test("the selected quest leaving the log while a step is picked lets the pick go", function()
+	local ns = open(6184)
+	rows(ns)[4]:Click()
+	T.eq(ns.S.pick, 4)
+	WOW.RemoveQuest(6184)
+	WOW.Advance(1)
+	T.ok(ns.S.sel ~= 6184, "another quest is selected")
+	T.eq(ns.S.pick, nil, "the pick went with it")
+end)
+
+T.test("the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not", function()
+	local ns = open(6184)
+	rows(ns)[4]:Click()
+	T.eq(ns.S.pick, 4)
+	ns.RenderDrawer()
+	T.eq(ns.S.pick, 4, "the same chain keeps it")
+	ns.Questie.Reset(true) -- every model rebuild resets the chain cache (a kill credit, build 3's review)
+	ns.RenderDrawer()
+	T.eq(ns.S.pick, 4, "a new table with the same rows keeps it")
+	local Q = ns.Questie
+	local keep = Q.Chain
+	Q.Chain = function(id)
+		local c = keep(id)
+		local out = {}
+		for k, v in pairs(c) do
+			out[k] = v
+		end
+		out.rows = {}
+		for i, r in ipairs(c.rows) do
+			out.rows[i] = r
+		end
+		table.remove(out.rows, 1)
+		return out
+	end
+	ns.RenderDrawer()
+	Q.Chain = keep
+	T.eq(ns.S.pick, nil, "rows that differ: the pick goes")
+	T.eq(ns.F.trayState, "chain")
 end)

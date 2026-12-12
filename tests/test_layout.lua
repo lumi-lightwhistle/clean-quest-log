@@ -1,7 +1,8 @@
 -- layout: Core/Layout.lua against the mock's measured boxes (tools/mock-boxes.json via tests/fixtures/boxes.lua) to
 -- 0.5 units, except the boxes the panes build moved (the list, the page, the footer, the buttons: checked against
--- BUILD-BRIEF section 1's sections instead); the built window places its frames at those boxes; any k keeps the
--- window 836 x 558 UIParent units.
+-- BUILD-BRIEF section 1's sections instead) and the header row build 1 replaced (the pane headers and the cog:
+-- checked against header-ux round 2); the built window places its frames at those boxes; any k keeps the window
+-- 836 x 558 UIParent units.
 local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
 local D = B.states.default.boxes
 local TOL = 0.5
@@ -24,25 +25,13 @@ T.test("Layout values match the mock's boxes", function()
 	local L = T.Load().Layout
 	same(L.win, "div#win")
 	same(L.fbg, "div#win>div.fbg:0")
-	same(L.list, "div#win>div.list:1", nil, { "x", "y" })
-	same(L.ls, "div#ls", nil, { "x", "y" })
-	same(L.page, "div#win>div.page:2", nil, { "y" })
-	same(L.ps, "div#ps", nil, { "y" })
+	same(L.list, "div#win>div.list:1", nil, { "x" })
+	same(L.ls, "div#ls", nil, { "x" })
 	same(L.close, "i#xhit")
-	same(L.badge, "i#rbg")
-	same(L.all, "div#all")
-	same(L.search, "div#sbx")
-	same(L.cog, "div#win>i.cog:5")
 	same(L.xpl, "div#xpl", nil, { "x", "w", "h" })
 	same(L.xpb, "div#win>div.xpb:9", nil, { "x", "w", "h" })
 	same(L.top, "div#win>div.top:3")
 	same(L.bot, "div#win>div.bot:4")
-	near(L.all.x + L.all.padL, D["div#all>i"].x, "All icon x")
-	near(L.all.icon.w, D["div#all>i"].w, "All icon w")
-	near(L.pill.y, D["div#pill"].y, "pill y")
-	near(L.pill.h, D["div#pill"].h, "pill h")
-	near(836 - L.pill.right, D["div#pill"].x + D["div#pill"].w, "pill right edge")
-	near(D["div#pill"].x + L.pill.pad + L.pill.cap, D["div#pill>span.pk:0"].x, "pill text inset")
 	near(L.knots.y, D["div#win>i.tkn:2"].y, "knots y")
 	near(L.knots.h, D["div#win>i.tkn:2"].h, "knots h")
 	-- the spark and caps keep their place on the bar (the bar moved down 8.2 in the footer)
@@ -67,25 +56,10 @@ T.test("Layout values match the mock's boxes", function()
 	near(L.pop.x + (L.pop.w - 2 * L.pop.btnW - L.pop.gap) / 2, pop["span#pyes"].x, "Accept x")
 	near(pop["span#pno"].x - pop["span#pyes"].x - L.pop.btnW, L.pop.gap, "popup gap")
 	near(L.toast.y, D["div#toast"].y, "toast y")
-	-- the drawer, open in the default state
-	local dr = D["div#dr"]
-	near(L.drawer.x + L.drawer.slide, dr.x, "open drawer x")
-	near(L.drawer.y, dr.y, "drawer y")
-	near(L.drawer.w, dr.w, "drawer w")
-	near(L.drawer.pad.l, D["div#din"].x - dr.x, "inner panel left")
-	near(L.drawer.pad.t, D["div#din"].y - dr.y, "inner panel top")
-	near(L.drawer.w - L.drawer.pad.l - L.drawer.pad.r, D["div#din"].w, "inner panel width")
-	local tab = D["div#dtab"]
-	near(L.tab.x, tab.x - dr.x, "tab x in the drawer")
-	near(L.tab.y, tab.y - dr.y, "tab y in the drawer")
-	near(L.tab.w, tab.w)
-	near(L.tab.h, tab.h)
-	near(L.tab.seal.y, D["i#dseal"].y - tab.y, "seal y")
-	near(L.tab.cx, D["div#dtab>svg"].x + D["div#dtab>svg"].w / 2 - tab.x, "tab column centre")
 	near(L.corner.out, D["div#win>div.page:2"].x - D["div#win>div.page:2>i.cg.tl:0"].x, "corner guard 1 outside")
 	near(L.corner.size, D["div#win>div.page:2>i.cg.tl:0"].w, "corner guard size")
 	near(L.ps.x + L.ps.padL, D["div#ps>div.ph:0"].x, "page content x (kept where it was)")
-	near(L.ps.y + L.ps.padT, D["div#ps>div.ph:0"].y, "page content y")
+	near(L.ps.padT, D["div#ps>div.ph:0"].y - D["div#ps"].y, "page content inset from the page's top")
 	near(L.ps.contentW, D["div#ps>div.ph:0"].w, "page content width")
 	near(L.row.wScroll, L.ls.w - L.thumb.w, "row width beside the thumb")
 	near(L.row.h, D["div#ls>div.row.zh.on:0"].h, "row pitch")
@@ -102,7 +76,8 @@ T.test("sections: the list, page, strip and footer tile the window with one seam
 	T.near(S.b0, L.bot.y, E, "the footer ends on the bottom lip")
 	-- the list: the left edge to C1
 	T.near(L.list.x, S.xl, E, "list x")
-	T.near(L.list.y, S.top, E, "list y")
+	local H = L.head
+	T.near(L.list.y, S.top + H.cap + H.line, E, "list body under its header")
 	T.near(L.list.x + L.list.w, S.c1 - w / 2, E, "list right edge at the seam")
 	T.near(L.list.y + L.list.h, S.bot, E, "list foot")
 	T.near(L.ls.w, L.list.w - 2, E, "list scroll area: inset 2 on the right")
@@ -110,7 +85,7 @@ T.test("sections: the list, page, strip and footer tile the window with one seam
 	-- the page: C1 to the right edge, down to the strip's seam; the strip under it, down to the panes' foot
 	T.near(L.page.x, S.c1 + w / 2, E, "page x at the seam")
 	T.near(L.page.x + L.page.w, S.xr, E, "page right edge")
-	T.near(L.page.y, S.top, E, "page y")
+	T.near(L.page.y, S.top + H.cap + H.line, E, "page body under its header")
 	T.near(L.page.y + L.page.h + w, L.strip.y, E, "the strip's seam between page and strip")
 	T.near(L.strip.y + L.strip.h, S.bot, E, "strip foot")
 	T.near(L.strip.h, 26.6, E, "strip height")
@@ -187,13 +162,11 @@ local function placed(ns, k)
 	at(F.list, L.list, "list")
 	at(F.listArea, L.ls, "list scroll area")
 	at(F.page, L.page, "page")
-	at(F.all, L.all, "All tab")
+	local H = L.head
+	at(F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line }, "list header")
+	at(F.pageHead, { x = L.pageHead.x, y = H.y, w = L.pageHead.w, h = H.cap + H.line }, "page header")
 	at(F.cog, L.cog, "cog")
-	-- The search frame sits inside the mock's box by the template's art overhang, so its art lands on the box.
-	local s = L.search
-	at(F.search, { x = s.x + s.artL, y = s.y, w = s.w - s.artL - s.artR, h = s.h }, "search")
 	at(F.close, L.close, "close box")
-	at(F.badge, L.badge, "badge")
 	at(F.xp.bar, L.xpb, "xp bar")
 	at(F.xp.labels, L.xpl, "xp labels")
 	at(F.footer, L.foot, "footer")
@@ -206,15 +179,9 @@ local function placed(ns, k)
 	at(F.seamParts[1], { x = S.c1 - w / 2, y = S.top, w = w, h = S.bot - S.top }, "C1 seam")
 	at(F.seamParts[2], { x = S.xl, y = S.bot, w = S.xr - S.xl, h = w }, "footer seam")
 	at(F.seamParts[3], { x = L.strip.x, y = L.strip.y - w, w = L.strip.w, h = w }, "strip seam")
-	at(F.drawer, { x = L.drawer.x, y = L.drawer.y, w = L.drawer.w }, "closed drawer")
-	at(F.tab, { x = 834, y = 82, w = 26, h = 124 }, "closed tab")
+	T.eq(F.drawer:IsShown(), false, "the chain pane shut")
 	at(F.xp.caps[1], { x = 7, y = 520.2, w = 19, h = 18 }, "left cap")
 	at(F.xp.caps[2], { x = 810, y = 520.2, w = 19, h = 18 }, "right cap")
-	local pill = D["div#pill"]
-	local px, py, pw, ph = rel(F.pill, f)
-	near(px + pw, pill.x + pill.w, "pill right edge")
-	near(py, pill.y, "pill y")
-	near(ph, pill.h, "pill h")
 	return ns
 end
 
@@ -225,4 +192,79 @@ end)
 T.test("any k keeps the window 836 x 558 and every box where it was", function()
 	local ns = placed(nil, 1.27)
 	T.near(ns.frame:GetScale(), 1 / 1.27, 1e-9)
+end)
+
+-- Build 2: the chain pane widens the window by dx; its sections and seams follow BUILD-BRIEF sections 1-2 (2.5 units
+-- left of the brief's drawer, as P1 kept the outer edges: docs/decisions.md).
+T.test("the wider window: 1094, the pane and the tray right of C2, their seams centred, headers ending on them", function()
+	local L = T.Load().Layout
+	local S, W, R, E = L.sec, L.wing, L.tray, 1e-6
+	T.near(L.wide.w, L.win.w + L.wide.dx, E, "1094 = 836 + 258")
+	T.near(S.c2, S.xr + S.seam / 2, E, "C2 seam right of the page's edge")
+	T.near(W.x, S.c2 + S.seam / 2, E, "the pane starts at C2's seam")
+	T.near(W.x + W.w, S.xr + L.wide.dx, E, "and ends at the frame's moved inside edge")
+	T.near(W.y, L.head.y, E, "the pane's header on the others' row")
+	T.near(W.y + W.h, R.y - S.seam, 0.01, "the pane stops a seam above the tray")
+	T.near(R.x, W.x, E)
+	T.near(R.w, W.w, E)
+	T.near(R.y + R.h, L.foot.y + L.foot.h, 0.01, "the tray ends with the footer")
+	T.near(L.close.x + L.wide.dx, 1070, E, "the close box moves out with the right side")
+end)
+
+T.test("the window placed open (k = 1 and 1.27): 1094 wide, the pane and tray at their boxes", function()
+	for _, k in ipairs({ 1, 1.27 }) do
+		T.MockLog()
+		T.FakeQuestie()
+		local ns = T.Load({ noLogin = true, cdb = { selected = 6184, drawerWant = true } })
+		ns.Layout.k = k
+		WOW.Fire("PLAYER_LOGIN")
+		ns.Show()
+		local f, F, L = ns.frame, ns.F, ns.Layout
+		local _, _, w = rel(f, f)
+		near(w, 1094, "window width at k " .. k)
+		local function at(region, bx, what)
+			local x, y, rw, rh = rel(region, f)
+			near(x, bx.x, what .. ".x")
+			near(y, bx.y, what .. ".y")
+			near(rw, bx.w, what .. ".w")
+			near(rh, bx.h, what .. ".h")
+		end
+		at(F.drawer, L.wing, "pane")
+		at(F.tray, L.tray, "tray")
+		local H = L.head
+		at(F.wingHead, { x = L.wing.x, y = H.y, w = L.wing.w, h = H.cap + H.line }, "pane header")
+		local S, sw = L.sec, L.sec.seam
+		at(F.seamParts[4], { x = S.c2 - sw / 2, y = S.top, w = sw, h = S.b0 - S.top }, "C2 seam")
+		at(F.seamParts[2], { x = S.xl, y = S.bot, w = S.xr + L.wide.dx - S.xl, h = sw }, "footer seam")
+		at(F.footer, L.foot, "footer unchanged")
+	end
+end)
+
+-- Build 1 (header-ux round 2 on the panes mock P): one header component on each pane, the cog beside the close box.
+T.test("pane headers: one component over each section's top, the panes under its foot, the cog beside the x", function()
+	local L = T.Load().Layout
+	local S, H, E = L.sec, L.head, 1e-6
+	T.near(S.top, 30.7, E, "the sections start at the brief's 30.7")
+	T.near(H.y, S.top, E, "the headers start there")
+	T.near(H.cap, 22.22, E, "fill 40 px")
+	T.near(H.line, 2.22, E, "foot line 4 px")
+	T.near(H.under.y + H.under.h, H.cap + H.line / 2 + 0.5555, 0.01, "the chosen tab's underline on the line's gold")
+	T.near(H.topLine + H.line, H.y, E, "Classic's top line just above the headers")
+	-- the list's: from its left edge to C1's seam; the page's: from C1's seam to the right edge
+	T.near(L.listHead.x, S.xl, E)
+	T.near(L.listHead.x + L.listHead.w, S.c1 - S.seam / 2, E)
+	T.near(L.pageHead.x, S.c1 + S.seam / 2, E)
+	T.near(L.pageHead.x + L.pageHead.w, S.xr, E)
+	-- the tabs start past the book's ring in every frame (round 2's LIST_X0, 215 px at 1.8 px per unit)
+	T.near(L.listHead.tabX, (215 - 100.2) / 1.8 - 1.67, 0.01, "tabs at round 2's 215 px")
+	for _, k in ipairs({ "classic", "full", "trimmed" }) do
+		T.ok(L.listHead.tabX > L.ring[k].x + L.ring[k].w, "tabs right of the " .. k .. " ring")
+		T.ok(L.ring[k].y + L.ring[k].h < H.y + H.cap + H.line, k .. " ring's hole ends above the list's body")
+	end
+	-- the controls: 20 high (36 px), centred on the fill
+	T.near(H.ctl, 20, E)
+	-- the cog: 36 px, on the close box's rows, its right edge 6 px left of the close box's rim (screen col 1563)
+	T.near(L.cog.w, 20, E)
+	T.near(L.cog.x + L.cog.w, (1563 - 6 - 100.2) / 1.8, 0.01, "6 px left of the x's rim")
+	T.near(L.cog.y, (64 - 55.6) / 1.8, 0.01, "on the x's rows")
 end)

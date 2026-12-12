@@ -1,8 +1,9 @@
--- drawer: want / sync, tab text, draw order and input (levels, the face, the body hidden when shut, the tab at the
--- window's right edge), and ApplyLevels restoring all of this after a raise.
-local function open(sel)
+-- drawer (build 2): the chain pane inside the wider window: want / sync, the window widening at once to 1094 and back
+-- with its left edge kept, what moves with the right side, the C2 seam and the tray, the shut anchor put back (unless
+-- the wide window was dragged), draw order and input, the Map button and its one gate (ns.PaneCan).
+local function open(sel, opts)
 	T.MockLog()
-	T.FakeQuestie()
+	T.FakeQuestie(opts)
 	local ns = T.Load({ cdb = { selected = sel or 6184, drawerWant = true } })
 	ns.Show()
 	return ns
@@ -14,46 +15,56 @@ local function rel(region, f)
 	return l - wl, wt - t, r - l, t - b
 end
 
-local function under(frame, level, out)
+local function under(frame, out)
 	out = out or {}
 	out[#out + 1] = frame
 	for _, c in ipairs({ frame:GetChildren() }) do
-		under(c, level, out)
+		under(c, out)
 	end
 	return out
+end
+
+local function box(ns, region, b, what)
+	local x, y, w, h = rel(region, ns.frame)
+	T.near(x, b.x, 0.01, what .. " x")
+	T.near(y, b.y, 0.01, what .. " y")
+	T.near(w, b.w, 0.01, what .. " w")
+	T.near(h, b.h, 0.01, what .. " h")
+end
+
+-- A frame's first anchor, compared by value (the relative frame by identity).
+local function samePoint(f, want, what)
+	local got = { f:GetPoint(1) }
+	for i = 1, 5 do
+		if type(want[i]) == "number" then
+			T.near(got[i], want[i], 0.01, what .. " " .. i)
+		else
+			T.ok(got[i] == want[i], what .. " " .. i)
+		end
+	end
 end
 
 local function checkOrder(ns)
 	local f, F = ns.frame, ns.F
 	local L = f:GetFrameLevel()
-	local face = F.face:GetFrameLevel()
-	T.eq(face, L + 10, "face at L+10")
-	for _, d in ipairs(under(F.drawer)) do
-		T.ok(d:GetFrameLevel() < face, "drawer subtree under the face")
-		local p = d:GetParent()
-		if d ~= F.drawer then
-			T.eq(d:GetFrameLevel(), p:GetFrameLevel() + 1, "each drawer descendant at its parent's level + 1")
+	T.eq(F.face:GetFrameLevel(), L + 10, "face at L+10")
+	T.eq(f.NineSlice:GetFrameLevel(), L + 11)
+	for _, top in ipairs({ F.drawer, F.tray }) do
+		T.eq(top:GetFrameLevel(), L + 12, "the pane and the tray are ordinary children (L+12)")
+		for _, d in ipairs(under(top)) do
+			if d ~= top then
+				T.eq(d:GetFrameLevel(), d:GetParent():GetFrameLevel() + 1, "each descendant at its parent's level + 1")
+			end
+			T.ok(d:GetFrameLevel() < F.seams:GetFrameLevel(), "under the seams (L+20)")
 		end
 	end
-	T.eq(F.drawer:GetFrameLevel(), L + 1)
-	-- The drop shadow (L+9) was removed by the user (docs/decisions.md): nothing builds it and L+9 stays free.
-	T.eq(F.shadow, nil, "no drop shadow")
-	T.eq(f.NineSlice:GetFrameLevel(), L + 11)
 	for _, c in ipairs({ f:GetChildren() }) do
-		if c ~= F.drawer and c ~= F.face and c ~= f.NineSlice then
+		if c ~= F.face and c ~= f.NineSlice then
 			T.ok(c:GetFrameLevel() >= L + 12, "other children at L+12 and up")
 		end
 	end
-	T.ok(F.face:IsShown())
 	T.ok(F.face:IsMouseEnabled())
-	local p1, r1, rp1 = F.face:GetPoint(1)
-	local p2, r2, rp2 = F.face:GetPoint(2)
-	T.ok(r1 == f and r2 == f and p1 == "TOPLEFT" and rp1 == "TOPLEFT" and p2 == "BOTTOMRIGHT" and rp2 == "BOTTOMRIGHT",
-		"face anchored to the window's full rectangle")
-	T.eq(select("#", f:GetRegions()), 0, "the window frame draws nothing itself")
-	T.eq(f.Bg:GetParent(), F.face)
-	T.eq(f.TopTileStreaks:GetParent(), F.face)
-	T.eq(f.TitleContainer.TitleText:GetParent(), f.TitleContainer, "the title stays with its container")
+	T.ok(F.drawer:IsMouseEnabled() and F.tray:IsMouseEnabled(), "the pane and the tray take the mouse")
 end
 
 T.test("want and sync", function()
@@ -63,44 +74,113 @@ T.test("want and sync", function()
 	T.eq(Logic.DrawerOpen(false, true), false)
 end)
 
-T.test("opens for a chained quest, keeps the wish for one without", function()
-	local ns = open(6184)
-	T.ok(ns.HasChain(), "6184 has a chain")
+T.test("opening widens the window at once to 1094, its left edge kept; a quest without a chain keeps it open", function()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ cdb = { selected = 6184, drawerWant = false } })
+	ns.Show()
+	local L, F = ns.Layout, ns.F
+	local l0, t0 = WOW.AbsRect(ns.frame)
+	T.eq(ns.IsWide(), false)
+	T.near(ns.frame:GetWidth(), 836, 0.01, "shut width")
+	T.eq(F.drawer:IsShown() or F.tray:IsShown(), false, "pane and tray hidden while shut")
+	ns.SetDrawer(true)
 	T.eq(ns.DrawerIsOpen(), true)
-	T.ok(ns.F.drawerBody:IsShown())
-	local x = rel(ns.F.drawer, ns.frame)
-	T.near(x, 824, 0.01, "open drawer x")
-	T.eq(ns.F.tab.text:GetText(), "Quest Chain  |cffe6e0d23/6|r")
-	ns.S.sel = 2741
-	ns.RenderDrawer()
-	WOW.Advance(0.3)
-	T.eq(ns.HasChain(), false)
+	T.eq(ns.IsWide(), true)
+	T.near(ns.frame:GetWidth(), 1094, 0.01, "open width (no slide: at once)")
+	local l1, t1 = WOW.AbsRect(ns.frame)
+	T.near(l1, l0, 0.01, "left edge kept")
+	T.near(t1, t0, 0.01, "top kept")
+	T.ok(F.drawer:IsShown() and F.tray:IsShown())
+	box(ns, F.drawer, L.wing, "pane")
+	box(ns, F.tray, L.tray, "tray")
+	box(ns, F.close, { x = L.close.x + 258, y = L.close.y, w = L.close.w, h = L.close.h }, "close")
+	box(ns, F.cog, { x = L.cog.x + 258, y = L.cog.y, w = L.cog.w, h = L.cog.h }, "cog")
+	ns.SelectQuest(2741) -- no chain: since build 3 the pane stays open on its map and "Where to go"
+	T.eq(ns.DrawerIsOpen(), true, "a quest with no chain keeps the pane open")
+	T.eq(ns.F.chainSub.label:GetText(), "Where to go", "no chain: the sub-header reads Where to go")
+	ns.SetDrawer(false)
 	T.eq(ns.DrawerIsOpen(), false)
-	T.eq(ns.S.want, true, "the wish is kept")
-	T.eq(ns.F.tab:GetAlpha(), 0.5)
-	T.eq(ns.F.tab.text:GetText(), "Quest Chain")
-	T.eq(ns.F.drawerBody:IsShown(), false, "body hidden after the closing slide")
+	T.eq(ns.S.want, false)
+	T.near(ns.frame:GetWidth(), 836, 0.01, "narrow again")
+	local l2 = WOW.AbsRect(ns.frame)
+	T.near(l2, l0, 0.01, "left edge kept on shutting")
+	T.eq(F.drawer:IsShown(), false)
+	box(ns, F.close, L.close, "close back")
+end)
+
+T.test("the seams: C2 shown only open, the footer seam to the frame's inside edge either way", function()
+	local ns = open(6184)
+	local L, F = ns.Layout, ns.F
+	local S, parts = L.sec, F.seamParts
+	T.ok(parts[4]:IsShown(), "C2 seam while open")
+	local x, _, w = rel(parts[4], ns.frame)
+	T.near(x + w / 2, S.c2, 0.01, "C2 centred on 829.9")
+	local fx, _, fw = rel(parts[2], ns.frame)
+	T.near(fx, S.xl, 0.01)
+	T.near(fx + fw, S.xr + 258, 0.01, "footer seam to 1086.2 open")
+	ns.SetDrawer(false)
+	T.eq(parts[4]:IsShown(), false, "no C2 seam shut")
+	fx, _, fw = rel(parts[2], ns.frame)
+	T.near(fx + fw, S.xr, 0.01, "footer seam to 828.2 shut")
+end)
+
+T.test("shutting puts the shut anchor back; a dragged wide window keeps its place and saves it", function()
+	local ns = open(6184)
+	local f, F = ns.frame, ns.F
+	ns.SetDrawer(false)
+	f:ClearAllPoints()
+	f:SetPoint("CENTER", UIParent, "CENTER", 40, 10)
+	local before = { f:GetPoint(1) }
+	for i = 1, 2 do
+		ns.SetDrawer(true)
+		-- the screen clamping the wide window: moved left while open (the stub doesn't clamp)
+		local l, t = WOW.AbsRect(f)
+		f:ClearAllPoints()
+		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l - 50, t)
+		ns.SetDrawer(false)
+		samePoint(f, before, "the shut anchor is back, no drift (" .. i .. ")")
+	end
+	ns.SetDrawer(true)
+	f:ClearAllPoints()
+	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 300, 700)
+	F.moving = true
+	WOW.RunScript(F.face, "OnMouseUp")
+	T.eq(F.wideMoved, true)
+	ns.SetDrawer(false)
+	local l, t = WOW.AbsRect(f)
+	T.near(l, 300, 0.01, "dragged left kept")
+	T.near(t, 700, 0.01, "dragged top kept")
+	T.near(f:GetWidth(), 836, 0.01)
+	T.eq(ns.db.point[1], "TOPLEFT", "the dragged place is saved")
+	T.near(ns.db.point[3], 300, 0.01)
+	-- the client re-anchors a drag to the nearest point: a wide window dragged right ends on TOPRIGHT; the save
+	-- (read at the next login, the window shut) is its top left, without SetWide(false) running (an L / x close)
+	ns.SetDrawer(true)
+	f:ClearAllPoints()
+	f:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", 1900, 650)
+	F.moving = true
+	WOW.RunScript(F.face, "OnMouseUp")
+	T.eq(ns.db.point[1], "TOPLEFT", "a right-hand drag saves the top left")
+	T.near(ns.db.point[3], 1900 - 1094, 0.01, "the wide window's left edge")
+	T.near(ns.db.point[4], 650, 0.01)
+end)
+
+T.test("SetWide does nothing when the width already matches", function()
+	local ns = open(6184)
+	local f = ns.frame
+	f:ClearAllPoints()
+	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 120, 800)
+	ns.SetWide(true)
+	samePoint(f, { "TOPLEFT", UIParent, "BOTTOMLEFT", 120, 800 }, "no re-anchor, no drift")
+	ns.SetWide(false)
+	ns.SetWide(false)
+	T.near(f:GetWidth(), 836, 0.01)
 end)
 
 T.test("draw order and input after ApplyLevels", function()
 	local ns = open(6184)
 	checkOrder(ns)
-end)
-
-T.test("closing slide: body hidden, only the tab at the window's right edge", function()
-	local ns = open(6184)
-	ns.SetDrawer(false)
-	WOW.Advance(0.1)
-	T.ok(ns.F.drawerBody:IsShown(), "still sliding")
-	WOW.Advance(0.2)
-	T.eq(ns.F.drawerBody:IsShown(), false)
-	T.ok(ns.F.tab:IsShown())
-	local x, y, w = rel(ns.F.tab, ns.frame)
-	T.near(x, 834, 0.01, "tab x")
-	T.near(y, 82, 0.01, "tab y")
-	T.near(x + w - 836, 24, 0.01, "24 of its 26 units outside")
-	T.eq(ns.S.want, false)
-	T.eq(ns.cdb.drawerWant, false)
 end)
 
 T.test("a raise is undone by the next ticker run", function()
@@ -114,23 +194,78 @@ T.test("a raise is undone by the next ticker run", function()
 	checkOrder(ns)
 end)
 
-T.test("the tab text column: chevron then text, centred", function()
+T.test("no tab: the page's red chain link opens the pane", function()
 	local ns = open(6184)
-	local tab = ns.F.tab
-	local _, y = rel(tab.chevron, tab)
-	T.ok(y > 6 and y < 20, "chevron near the top")
-	local x, _, w = rel(tab.chevron, tab)
-	T.near(x + w / 2, ns.Layout.tab.cx, 0.01, "chevron centred on the column")
+	T.eq(ns.F["tab"], nil, "the drawer's tab is gone (build 2)")
+	ns.SetDrawer(false)
+	local link = ns.F.pageBlocks.link
+	T.ok(link:IsShown(), "a chained quest shows the link")
+	link:Click()
+	T.eq(ns.DrawerIsOpen(), true)
+	T.eq(ns.cdb.drawerWant, true, "the wish is saved")
+	ns = open(6184, { ready = false }) -- the chain from the database, Questie still loading: as Map, nothing
+	ns.F.pageBlocks.link:Click()
+	T.eq(ns.DrawerIsOpen(), false, "the link waits for Questie, as Map does")
 end)
 
-T.test("the turned tab text: its top-left pivot half a line right of the column, under the chevron", function()
+T.test("the page header's Map button: opens and closes the pane, chosen while open, greyed without Questie", function()
 	local ns = open(6184)
-	local tab, text = ns.F.tab, ns.F.tab.text
-	T.eq(ns.rotation, "SetRotation")
-	local _, cy, _, ch = rel(tab.chevron, tab)
-	local x, y = rel(text, tab)
-	local lineH = text:GetStringHeight()
-	-- Turned a quarter clockwise about its top-left, the text covers x - lineH .. x and runs down from y.
-	T.near(x - lineH / 2, ns.Layout.tab.cx, 0.01, "text centred on the column")
-	T.near(y, cy + ch + 5, 0.01, "text starts 5 under the chevron")
+	local map, C = ns.F.mapBtn, ns.C
+	T.eq(ns.DrawerIsOpen(), true)
+	T.ok(map.on and not map.off, "chosen while the pane is open")
+	T.ok(map.under:IsShown() and map.lit:IsShown(), "lit and underlined")
+	T.near((map.label:GetTextColor()), C.gold[1], 1e-6, "gold label")
+	map:Click()
+	T.eq(ns.DrawerIsOpen(), false)
+	T.eq(ns.S.want, false, "the wish follows the button")
+	T.ok(not map.on and not map.under:IsShown(), "not chosen while shut")
+	map:Click()
+	T.eq(ns.DrawerIsOpen(), true, "opens again")
+	ns.SelectQuest(2741) -- no chain (build 3: its map)
+	T.ok(not map.off and map.on, "not greyed without a chain")
+	ns = open(6184, { ready = false })
+	map = ns.F.mapBtn
+	T.ok(map.off, "greyed while Questie loads")
+	T.near((map.label:GetTextColor()), C.headOff[1], 1e-6, "grey label")
+	ns.S.want = false
+	map:Click()
+	T.eq(ns.S.want, false, "a greyed Map does nothing")
+end)
+
+T.test("ns.PaneCan: Questie absent, its database alone, loading, ready with and without a chain", function()
+	T.MockLog()
+	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	ns.Show()
+	T.eq(ns.PaneCan(), false, "no Questie")
+	T.eq(ns.DrawerIsOpen(), false)
+	T.ok(ns.F.mapBtn.off, "Map greyed without Questie")
+
+	T.MockLog()
+	T.FakeQuestie()
+	Questie = nil -- QuestieDB alone (LibQuestieDB): data, but not Questie itself
+	ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	ns.Show()
+	T.ok(ns.HasChain(), "the chain comes from the database alone")
+	T.eq(ns.PaneCan(), false, "but the pane needs Questie itself")
+	T.ok(ns.F.mapBtn.off)
+
+	ns = open(6184, { ready = false })
+	T.eq(ns.PaneCan(), false, "Questie loading")
+	T.eq(ns.DrawerIsOpen(), false)
+
+	ns = open(6184)
+	T.eq(ns.PaneCan(), true, "ready, chained")
+	ns.SelectQuest(2741)
+	T.eq(ns.PaneCan(), true, "ready, no chain (build 3: the map)")
+end)
+
+T.test("Questie becoming ready later opens the pane without a new selection", function()
+	local ns = open(6184, { ready = false })
+	T.eq(ns.DrawerIsOpen(), false)
+	T.ok(ns.F.mapBtn.off)
+	Questie.API.isReady = true
+	WOW.Advance(0.1)
+	T.eq(ns.DrawerIsOpen(), true, "the ticker saw Questie ready")
+	T.ok(not ns.F.mapBtn.off, "Map no longer greyed")
+	T.near(ns.frame:GetWidth(), 1094, 0.01)
 end)

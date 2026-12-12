@@ -13,11 +13,12 @@ DISPATCH = {}
 -- The frozen list (R2): Render*, Apply*, Build*, Select*, Set*, Sync*, Show / Hide / Toggle / OpenQuest and the other
 -- moves of the selection, drawer and page, the Snapshot and Details entry points, Abandon.*, Input.*. Left out: queries
 -- (SelectedChain, HasChain, DrawerIsOpen, Signature, ReadXP ...) and the widget helpers SetActive, SetLabel,
--- SetTreeLevel and SetFontSize, which every render calls many times.
+-- SetTreeLevel and SetFontSize, which every render calls many times. RenderBadge and BuildBadge went with the ready
+-- badge (build 1, 11 Dec 2026: tools/names-removed.txt); ApplyDrawerStone with the drawer's stone (build 2, 12 Dec 2026).
 ------------------------------------------------------------------------------------------------------------------------
 local ACTIONS = {
-	ns = [[RenderAll RenderList RenderPage RenderXP RenderDrawer RenderButtons RenderToolbar RenderBadge ApplyIdeas
-		ApplyLevels ApplyFrameIdeas ApplyListIdeas ApplyPageIdeas ApplyDrawerStone BuildFrame BuildBadge
+	ns = [[RenderAll RenderList RenderPage RenderXP RenderDrawer RenderButtons RenderToolbar ApplyIdeas
+		ApplyLevels ApplyFrameIdeas ApplyListIdeas ApplyPageIdeas BuildFrame
 		BuildToast BuildToolbar BuildIdeaMenu BuildList BuildPage BuildXP BuildDrawer BuildButtons SelectQuest
 		MoveSelection SetSearch ClearSearch ToggleAll AfterAbandon EnsureSelection Reveal DrawRows ScrollList ScrollPage
 		SetIdea SetAllIdeas SetDrawer SyncDrawer SlideDrawer ScrollDrawer ShowOnMap Show Hide Toggle OpenQuest

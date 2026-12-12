@@ -28,15 +28,17 @@ ns.C = {
 	stripBottom = hex("0f0b08"),
 
 ------------------------------------------------------------------------------------------------------------------------
--- Header: the title, the ready badge, the pill and the cog
+-- Header: the title and the pane headers (header-ux round 2: the mock's .cap, .hl, .hs, .seg, .dv)
 ------------------------------------------------------------------------------------------------------------------------
 	titleText = { 1, 0.82, 0 }, -- the template's title, recoloured gold
-	badgeRing = hex("b08a42"),
-	badgeRim = hex("160e05"),
-	pill = hex("efe9dc"),
-	cogSlot = { 0.35, 0.34, 0.32 }, -- the cog's dark slot: its 1-unit rim, the inside, the gear's tint
-	cogInner = { 0.04, 0.035, 0.03 },
-	cogGear = { 0.85, 0.83, 0.8 },
+	-- A header's fill: #14110d under white 6 % at the top to 1.5 % at the foot (worked out: a vertical gradient).
+	headTop = { 34.1 / 255, 31.28 / 255, 27.52 / 255 },
+	headBottom = { 23.53 / 255, 20.57 / 255, 16.63 / 255 },
+	headLabel = hex("c9bfa6"), -- labels; gold (`gold`) only for the chosen tab or the open pane's button
+	headHover = hex("f0e6c8"), -- an unchosen tab's label under the mouse
+	headSec = hex("a9a191"), -- counts and the level, 1 smaller
+	headOff = hex("6f695e"), -- a button that can't be used now (no chain, no Questie)
+	headDivider = { 154 / 255, 122 / 255, 68 / 255, 0.6 }, -- the 1-px rule between neighbouring tabs
 
 ------------------------------------------------------------------------------------------------------------------------
 -- List
@@ -91,21 +93,34 @@ ns.C = {
 	xpfSwatch = { { 122, 21, 116 }, { 31, 63, 191 }, nil, { 95, 224, 95 }, nil }, -- 3 and 5 are dash icons
 
 ------------------------------------------------------------------------------------------------------------------------
--- Drawer (its inner panel is a vertical gradient, bottom to top)
+-- Drawer: the chain pane (mock P, quest-chain option C round 4) and the rewards tray (BUILD-BRIEF section 5)
 ------------------------------------------------------------------------------------------------------------------------
-	drawerBottom = { 0.047, 0.039, 0.031 },
-	drawerTop = { 0.082, 0.071, 0.059 },
-	tabCount = hex("e6e0d2"),
-	chainStep = hex("d6cfbf"),
-	chainSum = hex("8d8779"),
-	done = hex("4cbc4c"),
-	next = hex("efe9dc"),
-	future = hex("857f74"),
-	pathDone = hex("3f9c3f"),
-	pathAhead = hex("7d766a"),
-	detail = hex("a9a191"),
-	detailKey = hex("7f796c"),
-	detailVal = hex("ebe5d6"),
+	paneLabel = hex("c9bfa6"), -- the sub-header's "Quest chain" (the mock's .hl)
+	paneSec = hex("a9a191"), -- its "Step N of M", the pane header's "World map", a row's "NPC · Zone"
+	-- A row's "[lvl] Title" per step state; the tray's picked step uses `trayTitle` for later steps
+	rowTitle = { done = hex("4cbc4c"), current = { 1, 1, 1 }, next = hex("efe9dc"), future = hex("857f74") },
+	rowSubDone = hex("6f695e"), -- a done row's "NPC · Zone"
+	thread = { done = hex("3f9c3f"), current = hex("c9a227"), future = hex("7d766a") }, -- the line after a row (the
+	-- beads are textures: Media/Bead*.tga, tools/make_art.py)
+	paneNote = hex("a9a191"),
+	trayText = hex("efe9dc"), -- row 1
+	traySub = hex("a9a191"), -- row 2
+	trayRep = hex("ebe5d6"),
+	trayLabel = hex("8d8779"), -- "Choose one" / "Item", a step's state word
+	trayTitle = { done = hex("4cbc4c"), current = { 1, 1, 1 }, next = hex("efe9dc"), future = hex("b9b2a4") },
+
+------------------------------------------------------------------------------------------------------------------------
+-- Drawer: the zone map and "Where to go" (build 3, the mock P's map.js and win.css .mb, .chip, .dgn, .pr)
+------------------------------------------------------------------------------------------------------------------------
+	mapBg = hex("0b0907"), -- under the map art (.mb), and all of a map with no art
+	mapShade = hex("080604"), -- the folded strip's label band (.slab) and the dungeon label's (.dgn)
+	mapBox = hex("0d0b09"), -- a chip's and the note's fill (90 %)
+	mapLine = hex("9a7a44"), -- their rim, the "+N" bead's, the "Where to go" bar's top line (35 %)
+	chipText = hex("c9bfa6"), -- a chip's zone; its key word in trayLabel; the shown zone's chip in gold
+	beadText = hex("d8cfb8"), -- "+N"
+	beadFill = hex("15110c"),
+	placeDim = hex("857f74"), -- a done or placeless row in "Where to go"
+	pageLinkHot = hex("7a1d08"), -- the page's turn-in line under the pointer (.plink:hover)
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Popups

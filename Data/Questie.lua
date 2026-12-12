@@ -17,7 +17,8 @@ ns.Questie = Q
 -- Where the data comes from: QuestieDB's public API, else Questie's internal module
 ------------------------------------------------------------------------------------------------------------------------
 local FIELDS = { "name", "questLevel", "requiredLevel", "requiredRaces", "preQuestSingle", "preQuestGroup",
-	"parentQuest", "nextQuestInChain", "childQuests", "startedBy", "finishedBy", "objectivesText", "zoneOrSort" }
+	"parentQuest", "nextQuestInChain", "childQuests", "startedBy", "finishedBy", "objectivesText", "zoneOrSort",
+	"reputationReward", "objectives" }
 
 local function module(name)
 	local loader = rawget(_G, "QuestieLoader")
@@ -85,6 +86,14 @@ function Q.Ready()
 		return questie.API.isReady and Q.Source() ~= nil
 	end
 	return Q.Source() ~= nil
+end
+
+-- Questie itself loaded and ready (its API says so), not QuestieDB alone: the chain pane and its Map button need it
+-- (ns.PaneCan, build 2; BUILD-BRIEF section 7 "Without Questie: Map is greyed").
+function Q.QuestieReady()
+	local questie = rawget(_G, "Questie")
+	return type(questie) == "table" and type(questie.API) == "table" and questie.API.isReady == true
+		and Q.Source() ~= nil
 end
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -201,9 +210,12 @@ function Q.UiMap(zid)
 			return ui
 		end
 	end
+	-- no map in ZoneDB: the area's ID is tried as a map's only when that map bears the area's name (the two ID
+	-- ranges overlap, so an unrelated map can't be taken for it)
 	if C_Map and C_Map.GetMapInfo then
 		local ok, info = pcall(C_Map.GetMapInfo, zid)
-		if ok and info then
+		local name = C_Map.GetAreaInfo and select(2, pcall(C_Map.GetAreaInfo, zid))
+		if ok and type(info) == "table" and info.name and (name == nil or info.name == name) then
 			return zid
 		end
 	end
@@ -336,6 +348,12 @@ function Q.Reset(all)
 		wipe(placeCache.npc)
 		wipe(placeCache.object)
 		api = nil
+		if Q.ResetItems then
+			Q.ResetItems() -- Data/QuestieRewards.lua
+		end
+		if Q.ResetPlaces then
+			Q.ResetPlaces() -- Data/QuestiePlaces.lua
+		end
 	end
 end
 

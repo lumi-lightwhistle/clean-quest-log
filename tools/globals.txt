@@ -11,7 +11,7 @@ GetPhysicalScreenSize PlaySound SOUNDKIT SlashCmdList InCombatLockdown RegisterS
 ClearOverrideBindings GetBindingKey GetCVarBool NineSliceUtil C_Texture C_Timer C_AddOns
 
 # Quest log, items, map, player
-C_QuestLog C_Item Item C_Map QuestUtil QuestLogPushQuest GetQuestLogRewardXP GetQuestLogQuestText
+C_QuestLog C_Item Item C_Map C_MapExplorationInfo QuestUtil QuestLogPushQuest GetQuestLogRewardXP GetQuestLogQuestText
 GetNumQuestLogChoices GetQuestLogChoiceInfo GetNumQuestLogRewards GetQuestLogRewardInfo GetQuestLogRewardMoney
 GetQuestLogItemLink QUEST_TAG_ATLAS UnitLevel UnitXP UnitXPMax GetMaxPlayerLevel UnitFactionGroup IsInGroup
 GetQuestDifficultyColor ITEM_QUALITY_COLORS

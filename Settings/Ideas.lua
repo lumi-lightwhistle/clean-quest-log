@@ -1,10 +1,12 @@
--- Clean Quest Log: the 19 ideas (PLAN.md 4.10): the registry and what each one re-applies, side by side, reading
+-- Clean Quest Log: the 16 ideas (PLAN.md 4.10): the registry and what each one re-applies, side by side, reading
 -- and switching them (live), and the cog's menu. The switch writes db.ideas (Settings/ owns the saved variables).
 local _, ns = ...
 
 ------------------------------------------------------------------------------------------------------------------------
--- The 19 ideas (PLAN.md 4.10, without the mock's Drop shadow: removed by the user, docs/decisions.md). Labels are the
--- mock's chip names; every idea defaults on.
+-- The 16 ideas (PLAN.md 4.10, without the mock's Drop shadow: removed by the user, docs/decisions.md; without Tidy
+-- toolbar and Ready badge since the pane headers replaced the toolbar and the badge, build 1, 11 Dec 2026; without
+-- Wax seal since the chain pane replaced the drawer's tab, build 2, 12 Dec 2026). Labels
+-- are the mock's chip names; every idea defaults on. Old saved switches for the removed ideas are ignored.
 ------------------------------------------------------------------------------------------------------------------------
 ns.IDEAS = {
 	{ key = "spark", label = "Spark", group = "in" },
@@ -16,11 +18,8 @@ ns.IDEAS = {
 	{ key = "dropcap", label = "Drop cap", group = "in" },
 	{ key = "burn", label = "Edge burn", group = "in" },
 	{ key = "path", label = "Chain path", group = "in" },
-	{ key = "seal", label = "Wax seal", group = "in" },
 	{ key = "trim", label = "Panel trim", group = "in" },
-	{ key = "tidy", label = "Tidy toolbar", group = "fr" },
 	{ key = "search", label = "Search box", group = "fr" },
-	{ key = "badge", label = "Ready badge", group = "fr" },
 	{ key = "warm", label = "Warm stone", group = "fr" },
 	{ key = "shade", label = "Top light", group = "fr" },
 	{ key = "edges", label = "Dark edges", group = "fr" },
@@ -42,9 +41,9 @@ ns.IDEA_APPLY = {
 	icons = { "RenderList", "RenderPage" },
 	rules = { "RenderPage" }, dropcap = { "RenderPage" },
 	burn = { "ApplyPageIdeas" },
-	path = { "RenderDrawer" }, seal = { "RenderDrawer" },
+	path = { "RenderDrawer" },
 	trim = { "ApplyListIdeas", "ApplyPageIdeas" },
-	tidy = { "RenderToolbar" }, search = { "RenderToolbar" }, badge = { "RenderBadge", "RenderToolbar" },
+	search = { "RenderToolbar" },
 	warm = { "ApplyFrameIdeas" }, shade = { "ApplyFrameIdeas" }, edges = { "ApplyFrameIdeas" },
 	gild = { "ApplyFrameIdeas" }, knots = { "ApplyFrameIdeas" },
 }
@@ -98,12 +97,12 @@ function ns.SetAllIdeas(on)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- The cog's menu (PLAN.md 4.10): a title, "Inside the window" with its 11 ideas, a divider, "Frame and toolbar" with
--- its 8, and "Turn all on". Labels are the mock's chip names. A tick switches its idea live and the menu stays open.
+-- The cog's menu (PLAN.md 4.10): a title, "Inside the window" with its 11 ideas, a divider, "Frame and headers" with
+-- its 6, and "Turn all on". Labels are the mock's chip names. A tick switches its idea live and the menu stays open.
 -- Then a divider and "Frame" (THEMES-PLAN.md 8.2): one radio row per theme, then the detail level, greyed in
 -- classic (a function, so the menu's refresh after a theme click updates it).
 ------------------------------------------------------------------------------------------------------------------------
-local GROUPS = { { key = "in", title = "Inside the window" }, { key = "fr", title = "Frame and toolbar" } }
+local GROUPS = { { key = "in", title = "Inside the window" }, { key = "fr", title = "Frame and headers" } }
 local DETAILS = { { key = "full", label = "Full detail" }, { key = "trimmed", label = "Trimmed" } }
 
 local function keepOpen()

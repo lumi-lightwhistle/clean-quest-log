@@ -7,8 +7,8 @@ local Logic = ns.Logic
 ------------------------------------------------------------------------------------------------------------------------
 -- Selection and the moves that change it
 ------------------------------------------------------------------------------------------------------------------------
--- Select a quest in the model: the page re-opens (scroll to top, fade with `light`), the seal stamps on a chained
--- quest (`seal`), and the row is revealed. Returns true when it is the selection afterwards.
+-- Select a quest in the model: the page re-opens (scroll to top, fade with `light`), the chain pane follows (its
+-- picked step let go), and the row is revealed. Returns true when it is the selection afterwards.
 function ns.SelectQuest(id, force)
 	local M, S = ns.M, ns.S
 	if not (M and id and M.byId[id]) then
@@ -28,9 +28,6 @@ function ns.SelectQuest(id, force)
 		ns.RenderXP()
 		ns.RenderDrawer()
 		ns.RenderButtons()
-		if changed and ns.Idea("seal") and ns.HasChain() and F.tab and F.tab.stamp then
-			F.tab.stamp:Play()
-		end
 	end
 	return true
 end
@@ -97,6 +94,35 @@ function ns.ClearSearch()
 	end
 	if (ns.S.q or "") ~= "" then
 		ns.SetSearch("")
+	end
+end
+
+-- The list header's tabs (header-ux round 2): "all" or "ready" (only quests ready to turn in). Choosing Ready when
+-- the selected quest isn't ready selects the first ready one in log order (the mock's rule); with none ready the
+-- selection stays and the list says so. The list goes to the top, then reveals the selection.
+function ns.SetFilter(flt)
+	local S, M = ns.S, ns.M
+	flt = flt == "ready" and "ready" or "all"
+	if (S.flt or "all") == flt then
+		return
+	end
+	S.flt = flt
+	S.offset = 0
+	if flt == "ready" and M then
+		local q = S.sel and M.byId[S.sel]
+		local first
+		for _, z in ipairs(M.zones) do
+			for _, r in ipairs(M.byZone[z] or {}) do
+				first = first or (r.ready and r.id)
+			end
+		end
+		if first and not (q and q.ready) then
+			ns.SelectQuest(first)
+		end
+	end
+	if ns.frame and ns.frame:IsShown() then
+		ns.RenderList()
+		ns.Reveal()
 	end
 end
 

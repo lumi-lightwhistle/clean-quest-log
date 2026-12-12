@@ -24,7 +24,6 @@ function ns.RenderAll()
 	ns.Questie.BecameReady() -- Questie's data replaces anything read before it was ready
 	ns.EnsureSelection()
 	ns.ApplyIdeas()
-	ns.RenderBadge()
 	ns.RenderList()
 	-- The page opens (details read, scroll to the top) when the window is shown or the selection moved.
 	local opening = ns.pageOpening
@@ -59,6 +58,13 @@ local function tick()
 	if ns.Questie.BecameReady() then
 		ns.RenderAll()
 	end
+	-- Questie itself becoming ready (after its database) opens the way to the chain pane (ns.PaneCan).
+	local ready = ns.Questie.QuestieReady()
+	if ready ~= I.questieReady then
+		I.questieReady = ready
+		ns.RenderPageHead()
+		ns.RenderDrawer()
+	end
 	ticks = ticks + 1
 	if ticks % 10 == 0 then
 		Snap.Watchdog()
@@ -81,7 +87,8 @@ local function onShow()
 	else
 		ns.RenderAll()
 	end
-	ns.SyncDrawer(true)
+	ns.SyncDrawer()
+	I.questieReady = ns.Questie.QuestieReady()
 	I.esc.quiet = false
 	I.esc:Show()
 	if not I.ticker then

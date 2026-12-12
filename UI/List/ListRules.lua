@@ -21,21 +21,23 @@ end
 Logic.SearchHit = hit
 
 -- The visible rows. M: { zones = { name, ... } in log order, byZone = { [name] = { quest, ... } } }.
--- S: { q = lower-cased trimmed search, qRaw = trimmed search as typed, qShut = { [zone] = true } }.
--- closed: { [zone] = true } for zones the player closed (per character).
+-- S: { q = lower-cased trimmed search, qRaw = trimmed search as typed, qShut = { [zone] = true }, flt = "ready" to
+-- show only quests ready to turn in (the list header's Ready tab; zones with none drop out, like a search's) }.
+-- closed: { [zone] = true } for zones the player closed (per character; also used under the Ready tab).
 -- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text }) and allOn
 -- (what the All tab's icon shows: minus when every zone shown is open).
 function Logic.Rows(M, S, closed)
 	local rows, shown, everyOpen = {}, 0, true
 	local search = S.q or ""
+	local ready = S.flt == "ready"
 	for _, z in ipairs(M.zones) do
 		local qs = {}
 		for _, q in ipairs(M.byZone[z] or {}) do
-			if hit(q, search) then
+			if hit(q, search) and (q.ready or not ready) then
 				qs[#qs + 1] = q
 			end
 		end
-		if search == "" or #qs > 0 then
+		if (search == "" and not ready) or #qs > 0 then
 			shown = shown + 1
 			local on
 			if search ~= "" then
@@ -61,9 +63,11 @@ function Logic.Rows(M, S, closed)
 			rows = { { kind = "none", text = format('No quests match "%s"', S.qRaw or search) } }
 		end
 	else
-		allOn = #M.zones > 0 and everyOpen
+		allOn = shown > 0 and everyOpen
 		if #M.zones == 0 then
 			rows = { { kind = "none", text = "Your quest log is empty" } }
+		elseif shown == 0 then -- the Ready tab with nothing ready
+			rows = { { kind = "none", text = "Nothing is ready to turn in" } }
 		end
 	end
 	return rows, allOn

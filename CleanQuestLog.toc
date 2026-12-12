@@ -20,6 +20,8 @@ Settings\Ideas.lua
 Data\Snapshot.lua
 Data\Details.lua
 Data\Questie.lua
+Data\QuestieRewards.lua
+Data\QuestiePlaces.lua
 Data\ChainRules.lua
 Data\Spoken.lua
 UI\Frame\Window.lua
@@ -46,8 +48,16 @@ UI\Footer\XPTips.lua
 UI\Footer\Buttons.lua
 UI\Drawer\DrawerFrame.lua
 UI\Drawer\DrawerSlide.lua
+UI\Drawer\DrawerRules.lua
+UI\Drawer\MapRules.lua
+UI\Drawer\PlaceRules.lua
 UI\Drawer\ChainRows.lua
 UI\Drawer\ChainRender.lua
+UI\Drawer\MapView.lua
+UI\Drawer\MapArt.lua
+UI\Drawer\MapDraw.lua
+UI\Drawer\Places.lua
+UI\Drawer\Tray.lua
 UI\Popups\Abandon.lua
 UI\Popups\Toast.lua
 App\Lifecycle.lua

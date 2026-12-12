@@ -12,7 +12,7 @@ ns.THEME_GEOM = {
 	default = {
 		order = { "rail_top", "rail_bottom", "rail_left", "rail_right", "bottom_boss", "corner_tl", "corner_tr", "corner_bl", "corner_br", "title_plaque", "title_crest" },
 		full = {
-			tabEdge = 854.67, -- the frame's right edge beside the closed drawer's tab (u)
+			tabEdge = 854.67, -- the frame's right edge beside T1's closed drawer tab (u; unused since build 2)
 			rail_top = { tex = "rail_top_full", box = { 129.667, -12.389, 582.778, 42.778 } },
 			rail_bottom = { tex = "rail_bottom_full", box = { 113.556, 552.611, 615, 26.389 } },
 			rail_left = { tex = "rail_side_full", box = { -12.833, 167.889, 27.778, 246.111 } },
@@ -24,9 +24,19 @@ ns.THEME_GEOM = {
 			corner_br = { tex = "corner_bl", box = { 726.28, 411.96, 132.56, 173.58 }, mirror = true },
 			title_plaque = { tex = "title_plaque", box = { 303, -8.39, 230, 40.96 } },
 			title_crest = { tex = "title_crest", box = { 368, -24.65, 100, 29.28 } },
+			wide = { -- the window 258 units wider (the chain pane open): the pieces that change
+				rail_top = { tex = "rail_top_wide_full", box = { 129.667, -12.389, 840.556, 42.778 } },
+				rail_bottom = { tex = "rail_bottom_wide_full", box = { 113.556, 552.611, 872.778, 26.389 } },
+				rail_right = { tex = "rail_side_full", box = { 1085.055, 167.889, 27.778, 246.111 }, mirror = true },
+				bottom_boss = { tex = "bottom_boss", box = { 493.56, 549.03, 106.88, 41.79 } },
+				corner_tr = { tex = "corner_tr", box = { 968.21, -20.79, 150.52, 190.71 } },
+				corner_br = { tex = "corner_bl", box = { 984.28, 411.96, 132.56, 173.58 }, mirror = true },
+				title_plaque = { tex = "title_plaque", box = { 432, -8.39, 230, 40.96 } },
+				title_crest = { tex = "title_crest", box = { 497, -24.65, 100, 29.28 } },
+			},
 		},
 		trimmed = {
-			tabEdge = 851.33, -- the frame's right edge beside the closed drawer's tab (u)
+			tabEdge = 851.33, -- the frame's right edge beside T1's closed drawer tab (u; unused since build 2)
 			rail_top = { tex = "rail_top_trimmed", box = { 111.611, -6.278, 618.611, 36.389 } },
 			rail_bottom = { tex = "rail_bottom_trimmed", box = { 98, 552.611, 646.111, 22.222 } },
 			rail_left = { tex = "rail_side_trimmed", box = { -9.222, 146.778, 23.611, 288.611 } },
@@ -38,6 +48,16 @@ ns.THEME_GEOM = {
 			corner_br = { tex = "corner_bl", box = { 741.84, 433.12, 112.67, 147.55 }, mirror = true },
 			title_plaque = { tex = "title_plaque", box = { 320.25, -4.91, 195.5, 34.82 } },
 			title_crest = { tex = "title_crest", box = { 375.5, -21.93, 85, 24.89 } },
+			wide = { -- the window 258 units wider (the chain pane open): the pieces that change
+				rail_top = { tex = "rail_top_wide_trimmed", box = { 111.611, -6.278, 876.667, 36.389 } },
+				rail_bottom = { tex = "rail_bottom_wide_trimmed", box = { 98, 552.611, 903.889, 22.222 } },
+				rail_right = { tex = "rail_side_trimmed", box = { 1085.611, 146.778, 23.611, 288.611 }, mirror = true },
+				bottom_boss = { tex = "bottom_boss", box = { 501.58, 549.62, 90.84, 35.52 } },
+				corner_tr = { tex = "corner_tr", box = { 986.18, -13.17, 127.94, 162.11 } },
+				corner_br = { tex = "corner_bl", box = { 999.84, 433.12, 112.67, 147.55 }, mirror = true },
+				title_plaque = { tex = "title_plaque", box = { 449.25, -4.91, 195.5, 34.82 } },
+				title_crest = { tex = "title_crest", box = { 504.5, -21.93, 85, 24.89 } },
+			},
 		},
 	},
 }

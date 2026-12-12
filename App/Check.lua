@@ -157,9 +157,12 @@ function ns.CheckLines(questID)
 		line(nil, "open the window (/cql) and run /cql check again for the measurements")
 	else
 		local x, y, w, h = box(f)
-		line(math.abs(w - L.win.w) < 0.6 and math.abs(h - L.win.h) < 0.6,
-			("window %s x %s units (mock 836 x 558), k %s, scale %s"):format(fmt(w), fmt(h), tostring(L.k),
-				fmt(f:GetScale())))
+		-- The chain pane widens the window by dx (build 2): what hangs off its right side moves with it.
+		local dx = ns.IsWide() and L.wide.dx or 0
+		local winW = L.win.w + dx
+		line(math.abs(w - winW) < 0.6 and math.abs(h - L.win.h) < 0.6,
+			("window %s x %s units (mock %s x 558%s), k %s, scale %s"):format(fmt(w), fmt(h), fmt(winW),
+				dx > 0 and ", pane open" or "", tostring(L.k), fmt(f:GetScale())))
 		local tid, tdetail = ns.Theme()
 		line(nil, ("theme %s%s (art %s, NineSlice %s)"):format(tid, ns.ThemeOn() and (", " .. tdetail) or "",
 			tostring(F.themeArt and F.themeArt:IsShown() or false), tostring(f.NineSlice and f.NineSlice:IsShown())))
@@ -198,8 +201,9 @@ function ns.CheckLines(questID)
 		end
 		if F.close then
 			local cx, cy, cw, ch = box(F.close)
-			line(math.abs(cx - L.close.x) < 0.6 and math.abs(cy - L.close.y) < 0.6 and math.abs(cw - L.close.w) < 0.6,
-				("close box (%s, %s) %s x %s (mock 812, 4.5, 21 x 21)"):format(fmt(cx), fmt(cy), fmt(cw), fmt(ch)))
+			line(math.abs(cx - L.close.x - dx) < 0.6 and math.abs(cy - L.close.y) < 0.6 and math.abs(cw - L.close.w) < 0.6,
+				("close box (%s, %s) %s x %s (mock %s, 4.5, 21 x 21)"):format(fmt(cx), fmt(cy), fmt(cw), fmt(ch),
+					fmt(L.close.x + dx)))
 			local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("RedButton-Exit")
 			if info then
 				line(nil, ("close atlas native %d x %d"):format(info.width or 0, info.height or 0))
@@ -210,8 +214,8 @@ function ns.CheckLines(questID)
 			local tx, ty, tw = box(title)
 			if tx then
 				local mid = tx + tw / 2
-				line(math.abs(mid - L.win.w / 2) < 1 and math.abs(ty - L.title.y) < 1,
-					("title centre %s, top %s (mock %s, %s)"):format(fmt(mid), fmt(ty), fmt(L.win.w / 2), fmt(L.title.y)))
+				line(math.abs(mid - winW / 2) < 1 and math.abs(ty - L.title.y) < 1,
+					("title centre %s, top %s (mock %s, %s)"):format(fmt(mid), fmt(ty), fmt(winW / 2), fmt(L.title.y)))
 			end
 		end
 		local function check(name, region, b)
@@ -225,8 +229,10 @@ function ns.CheckLines(questID)
 		end
 		check("list", F.list, L.list)
 		check("page", F.page, L.page)
-		check("all tab", F.all, L.all)
-		check("cog", F.cog, L.cog)
+		local H = L.head
+		check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
+		check("page header", F.pageHead, { x = L.pageHead.x, y = H.y, w = L.pageHead.w, h = H.cap + H.line })
+		check("cog", F.cog, { x = L.cog.x + dx, y = L.cog.y, w = L.cog.w, h = L.cog.h })
 		if ns.ThemeOn() and F.xpf then
 			check("xp rim", F.xpf.rim, L.xpf.rim) -- the painted bar (XP bar FINAL)
 		else
@@ -235,9 +241,12 @@ function ns.CheckLines(questID)
 		check("abandon", F.abandon, { x = L.buttons.abandon.x, y = L.buttons.y, w = L.buttons.abandon.w, h = L.buttons.h })
 		check("button strip", F.pageStrip, L.strip)
 		check("footer", F.footer, L.foot)
-		local tx = box(F.tab)
-		line(nil, ("drawer tab x %s (closed %s, open 1084)"):format(tx and fmt(tx) or "?",
-			fmt(834 + ns.ThemeTabShift())))
+		if dx > 0 then
+			check("chain pane", F.drawer, L.wing)
+			check("tray", F.tray, L.tray)
+		else
+			line(nil, "chain pane shut (open it with Map for its boxes)")
+		end
 
 		-- Absolute size (4.2): p = physical height / UIParent height; the window in screen pixels from the top-left.
 		local pw, ph = GetPhysicalScreenSize()
@@ -251,9 +260,9 @@ function ns.CheckLines(questID)
 		local wpx, hpx = f:GetWidth() * es * px1, f:GetHeight() * es * px1
 		line(nil, ("screen %d x %d px, UIParent %s x %s units, p = %.4f px per unit"):format(pw, ph,
 			fmt(UIParent:GetWidth()), fmt(uh), p))
-		line(math.abs(wpx - 836 * p) < p and math.abs(hpx - 558 * p) < p,
+		line(math.abs(wpx - winW * p) < p and math.abs(hpx - 558 * p) < p,
 			("window in pixels: origin (%.1f, %.1f), size %.1f x %.1f (expected %.1f x %.1f)"):format(x0, y0, wpx, hpx,
-				836 * p, 558 * p))
+				winW * p, 558 * p))
 		line(nil, ("anchors in pixels: list left %.1f, list top %.1f, page right %.1f, buttons %.1f-%.1f"):format(
 			x0 + 6.1 * p, y0 + 66 * p, x0 + 828.2 * p, y0 + 533.2 * p, y0 + 552.6 * p))
 		line(nil, "now take the screenshot without moving the window")

@@ -213,28 +213,48 @@ function K.AddGoals(ctx)
 	end
 end
 
--- Turn in (.meta, margin 0 0 4): the quest's turn-in NPC and place from Questie.
+-- Turn in (.meta, margin 0 0 4): the quest's turn-in NPC and place from Questie, then the map icon (build 3); the
+-- place and the icon are one link (B.metaBtn) that opens the map with the turn-in picked.
 local function meta(ctx, top, turnin)
 	local B, content, W, x0 = ctx.B, ctx.content, ctx.W, ctx.x0
+	local M = L.meta
 	local value = ns.PlaceText(turnin)
 	local ty = top + (P.small.lh - P.small.size) / 2
 	local kw = B.metaKey:GetStringWidth() / L.k
 	B.metaVal:SetText(value)
 	local vw = (B.metaVal.GetUnboundedStringWidth and B.metaVal:GetUnboundedStringWidth()
 		or B.metaVal:GetStringWidth()) / L.k
-	if kw + L.meta.gap + vw <= W then
+	local btn, icon = B.metaBtn, B.metaIcon
+	btn:ClearAllPoints()
+	-- The one-line rule is the mock's (key, gap, value); the map icon follows only where it fits, so it never makes
+	-- a line wrap that fitted before (the button still covers the value).
+	if kw + M.gap + vw <= W then
 		B.metaKey:ClearAllPoints()
 		B.metaKey:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0), -U(ty))
 		B.metaKey:Show()
+		local vx = x0 + kw + M.gap
 		B.metaVal:ClearAllPoints()
-		B.metaVal:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0 + kw + L.meta.gap), -U(ty))
+		B.metaVal:SetPoint("TOPLEFT", content, "TOPLEFT", U(vx), -U(ty))
 		B.metaVal:Show()
+		local room = kw + M.gap + vw + M.iconGap + M.icon <= W
+		icon:ClearAllPoints()
+		icon:SetPoint("TOPLEFT", content, "TOPLEFT", U(vx + vw + M.iconGap), -U(ty + (P.small.size - M.icon) / 2 + 1))
+		icon:SetShown(room)
+		btn:SetPoint("TOPLEFT", content, "TOPLEFT", U(vx), -U(top))
+		btn:SetSize(U(vw + (room and (M.iconGap + M.icon) or 0)), U(P.small.lh))
+		btn:Show()
 		return P.small.lh
 	end
+	-- too long for one line: one wrapping string as before, with no icon (so the line breaks where it always did)
 	local k = C.metaKey
 	local key = ("|cff%02x%02x%02xTurn in|r "):format(floor(k[1] * 255 + 0.5), floor(k[2] * 255 + 0.5),
 		floor(k[3] * 255 + 0.5))
-	return K.PlacePara(B.metaWrap, P.small, x0, top, W, key .. value)
+	icon:Hide()
+	local h = K.PlacePara(B.metaWrap, P.small, x0, top, W, key .. value)
+	btn:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0), -U(top))
+	btn:SetSize(U(W), U(h))
+	btn:Show()
+	return h
 end
 
 function K.AddTurnin(ctx)

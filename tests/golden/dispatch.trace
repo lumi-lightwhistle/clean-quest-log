@@ -9,6 +9,7 @@ dispatch
     Snapshot.WithSelected combat=false sel=6184 popup=- pending=-
     RenderPage combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
 next frame
     Snapshot.Rebuild combat=false sel=6184 popup=- pending=-
     Snapshot.Build combat=false sel=6184 popup=- pending=-
@@ -17,10 +18,8 @@ next frame
     EnsureSelection combat=false sel=6184 popup=- pending=-
     ApplyIdeas combat=false sel=6184 popup=- pending=-
     ApplyFrameIdeas combat=false sel=6184 popup=- pending=-
-    ApplyDrawerStone combat=false sel=6184 popup=- pending=-
     ApplyListIdeas combat=false sel=6184 popup=- pending=-
     ApplyPageIdeas combat=false sel=6184 popup=- pending=-
-    RenderBadge combat=false sel=6184 popup=- pending=-
     RenderList combat=false sel=6184 popup=- pending=-
     DrawRows combat=false sel=6184 popup=- pending=-
     RenderToolbar combat=false sel=6184 popup=- pending=-
@@ -30,6 +29,7 @@ next frame
     RenderDrawer combat=false sel=6184 popup=- pending=-
     SyncDrawer combat=false sel=6184 popup=- pending=-
     SlideDrawer combat=false sel=6184 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     RenderButtons combat=false sel=6184 popup=- pending=-
 == PLAYER_REGEN_DISABLED (combat starts, the event before lockdown)
 dispatch
@@ -46,6 +46,7 @@ dispatch
     Snapshot.Details.Reread combat=false sel=6184 popup=- pending=-
     Snapshot.WithSelected combat=false sel=6184 popup=- pending=-
     RenderPage combat=false sel=6184 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
   [3]
     RenderButtons combat=false sel=6184 popup=- pending=-
@@ -64,10 +65,8 @@ next frame
     EnsureSelection combat=false sel=6184 popup=- pending=-
     ApplyIdeas combat=false sel=6184 popup=- pending=-
     ApplyFrameIdeas combat=false sel=6184 popup=- pending=-
-    ApplyDrawerStone combat=false sel=6184 popup=- pending=-
     ApplyListIdeas combat=false sel=6184 popup=- pending=-
     ApplyPageIdeas combat=false sel=6184 popup=- pending=-
-    RenderBadge combat=false sel=6184 popup=- pending=-
     RenderList combat=false sel=6184 popup=- pending=-
     DrawRows combat=false sel=6184 popup=- pending=-
     RenderToolbar combat=false sel=6184 popup=- pending=-
@@ -77,6 +76,7 @@ next frame
     RenderDrawer combat=false sel=6184 popup=- pending=-
     SyncDrawer combat=false sel=6184 popup=- pending=-
     SlideDrawer combat=false sel=6184 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     RenderButtons combat=false sel=6184 popup=- pending=-
 == QUEST_REMOVED 5082 (plain: the game took it out of the log)
 dispatch
@@ -94,10 +94,8 @@ next frame
     EnsureSelection combat=false sel=6184 popup=- pending=-
     ApplyIdeas combat=false sel=6184 popup=- pending=-
     ApplyFrameIdeas combat=false sel=6184 popup=- pending=-
-    ApplyDrawerStone combat=false sel=6184 popup=- pending=-
     ApplyListIdeas combat=false sel=6184 popup=- pending=-
     ApplyPageIdeas combat=false sel=6184 popup=- pending=-
-    RenderBadge combat=false sel=6184 popup=- pending=-
     RenderList combat=false sel=6184 popup=- pending=-
     DrawRows combat=false sel=6184 popup=- pending=-
     RenderToolbar combat=false sel=6184 popup=- pending=-
@@ -107,6 +105,7 @@ next frame
     RenderDrawer combat=false sel=6184 popup=- pending=-
     SyncDrawer combat=false sel=6184 popup=- pending=-
     SlideDrawer combat=false sel=6184 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     RenderButtons combat=false sel=6184 popup=- pending=-
 == QUEST_REMOVED 6184 (our abandon pending for it: Abandon, Accept, then the game removes it)
 dispatch
@@ -125,10 +124,8 @@ dispatch
     EnsureSelection combat=false sel=6184 popup=- pending=-
     ApplyIdeas combat=false sel=7261 popup=- pending=-
     ApplyFrameIdeas combat=false sel=7261 popup=- pending=-
-    ApplyDrawerStone combat=false sel=7261 popup=- pending=-
     ApplyListIdeas combat=false sel=7261 popup=- pending=-
     ApplyPageIdeas combat=false sel=7261 popup=- pending=-
-    RenderBadge combat=false sel=7261 popup=- pending=-
     RenderList combat=false sel=7261 popup=- pending=-
     DrawRows combat=false sel=7261 popup=- pending=-
     RenderToolbar combat=false sel=7261 popup=- pending=-
@@ -139,6 +136,7 @@ dispatch
     RenderDrawer combat=false sel=7261 popup=- pending=-
     SyncDrawer combat=false sel=7261 popup=- pending=-
     SlideDrawer combat=false sel=7261 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=7261 popup=- pending=-
     RenderButtons combat=false sel=7261 popup=- pending=-
     SelectQuest combat=false sel=7261 popup=- pending=-
     RenderList combat=false sel=4842 popup=- pending=-
@@ -153,6 +151,7 @@ dispatch
     RenderDrawer combat=false sel=4842 popup=- pending=-
     SyncDrawer combat=false sel=4842 popup=- pending=-
     SlideDrawer combat=false sel=4842 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     RenderButtons combat=false sel=4842 popup=- pending=-
 next frame
 == QUEST_TURNED_IN 2741 (handed in; it left the log)
@@ -170,10 +169,8 @@ next frame
     EnsureSelection combat=false sel=4842 popup=- pending=-
     ApplyIdeas combat=false sel=4842 popup=- pending=-
     ApplyFrameIdeas combat=false sel=4842 popup=- pending=-
-    ApplyDrawerStone combat=false sel=4842 popup=- pending=-
     ApplyListIdeas combat=false sel=4842 popup=- pending=-
     ApplyPageIdeas combat=false sel=4842 popup=- pending=-
-    RenderBadge combat=false sel=4842 popup=- pending=-
     RenderList combat=false sel=4842 popup=- pending=-
     DrawRows combat=false sel=4842 popup=- pending=-
     RenderToolbar combat=false sel=4842 popup=- pending=-
@@ -183,6 +180,7 @@ next frame
     RenderDrawer combat=false sel=4842 popup=- pending=-
     SyncDrawer combat=false sel=4842 popup=- pending=-
     SlideDrawer combat=false sel=4842 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     RenderButtons combat=false sel=4842 popup=- pending=-
 == QUEST_WATCH_LIST_CHANGED 3509 (tracked)
 dispatch
@@ -198,10 +196,8 @@ next frame
     EnsureSelection combat=false sel=4842 popup=- pending=-
     ApplyIdeas combat=false sel=4842 popup=- pending=-
     ApplyFrameIdeas combat=false sel=4842 popup=- pending=-
-    ApplyDrawerStone combat=false sel=4842 popup=- pending=-
     ApplyListIdeas combat=false sel=4842 popup=- pending=-
     ApplyPageIdeas combat=false sel=4842 popup=- pending=-
-    RenderBadge combat=false sel=4842 popup=- pending=-
     RenderList combat=false sel=4842 popup=- pending=-
     DrawRows combat=false sel=4842 popup=- pending=-
     RenderToolbar combat=false sel=4842 popup=- pending=-
@@ -211,4 +207,5 @@ next frame
     RenderDrawer combat=false sel=4842 popup=- pending=-
     SyncDrawer combat=false sel=4842 popup=- pending=-
     SlideDrawer combat=false sel=4842 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     RenderButtons combat=false sel=4842 popup=- pending=-

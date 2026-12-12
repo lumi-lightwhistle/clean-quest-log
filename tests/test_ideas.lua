@@ -1,14 +1,16 @@
--- ideas: the 19 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed): the mock's chip
+-- ideas: the 16 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy
+-- toolbar and Ready badge, gone with the toolbar and the badge in build 1, and Wax seal, gone with the drawer's tab in
+-- build 2): the mock's chip
 -- names, groups and order, all on by default; the cog's menu
 -- (title, the two groups, a divider, Turn all on), whose ticks switch an idea live; every switch re-applies only what
 -- it touches; and each idea's off state looks like the mock with that chip off (index.html 234-328).
 
-local IN = { "spark", "caps", "shimmer", "light", "icons", "rules", "dropcap", "burn", "path", "seal", "trim" }
-local FR = { "tidy", "search", "badge", "warm", "shade", "edges", "gild", "knots" }
+local IN = { "spark", "caps", "shimmer", "light", "icons", "rules", "dropcap", "burn", "path", "trim" }
+local FR = { "search", "warm", "shade", "edges", "gild", "knots" }
 -- The mock's chip labels (index.html 393-457).
 local LABELS = { spark = "Spark", caps = "End caps", shimmer = "Shimmer", light = "Row light", icons = "Type icons",
-	rules = "Ink rules", dropcap = "Drop cap", burn = "Edge burn", path = "Chain path", seal = "Wax seal",
-	trim = "Panel trim", tidy = "Tidy toolbar", search = "Search box", badge = "Ready badge", warm = "Warm stone",
+	rules = "Ink rules", dropcap = "Drop cap", burn = "Edge burn", path = "Chain path",
+	trim = "Panel trim", search = "Search box", warm = "Warm stone",
 	shade = "Top light", edges = "Dark edges", gild = "Polished frame", knots = "Title knots" }
 
 local function open(sel, db, prep)
@@ -69,7 +71,7 @@ local function rgb(region, getter)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
-T.test("the 19 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on",
+T.test("the 16 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on",
 	function()
 		local ns = open(6184, { ideas = { spark = false, caps = "yes", gone = false } })
 		local want = {}
@@ -145,7 +147,7 @@ T.test("the cog's menu: title, the two groups, Turn all on, then the Frame group
 		want[#want + 1] = "c:" .. LABELS[k]
 	end
 	want[#want + 1] = "--"
-	want[#want + 1] = "t:Frame and toolbar"
+	want[#want + 1] = "t:Frame and headers"
 	for _, k in ipairs(FR) do
 		want[#want + 1] = "c:" .. LABELS[k]
 	end
@@ -205,7 +207,7 @@ T.test("the cog's menu: title, the two groups, Turn all on, then the Frame group
 end)
 
 ------------------------------------------------------------------------------------------------------------------------
-local APPLIERS = { "RenderXP", "RenderList", "RenderPage", "RenderDrawer", "RenderToolbar", "RenderBadge",
+local APPLIERS = { "RenderXP", "RenderList", "RenderPage", "RenderDrawer", "RenderToolbar",
 	"ApplyFrameIdeas", "ApplyListIdeas", "ApplyPageIdeas", "DrawRows", "RenderButtons", "RenderAll", "Reveal" }
 -- What an applier calls itself.
 local IMPLIED = { RenderList = { "DrawRows", "RenderToolbar" } }
@@ -374,79 +376,44 @@ T.test("Edge burn and Panel trim: gone, the panes' own inner lines stay", functi
 	T.ok(shown(F.pageLine) and shown(F.listLine), "inner lines stay")
 end)
 
-T.test("Chain path and Wax seal: no path or rings; no seal and no stamp", function()
+T.test("Chain path: the threads between the beads; off, none (Wax seal went with the tab, build 2)", function()
 	local ns = open(6184)
 	local F = ns.F
-	local function anyPath()
-		for _, row in ipairs(F.chainRows) do
-			if row:IsShown() and (row.up:IsShown() or row.down:IsShown()) then
-				return true
-			end
-		end
-		return F.chainDetail:IsShown() and F.chainDetail.path:IsShown()
-	end
-	local function rings()
+	local function threads()
 		local n = 0
 		for _, row in ipairs(F.chainRows) do
-			if row:IsShown() and row.icon:IsShown() and row.icon:GetTexture() == ns.MEDIA .. "PathRing" then
+			if row:IsShown() and row.thread and row.thread:IsShown() then
 				n = n + 1
 			end
 		end
 		return n
 	end
-	T.ok(anyPath(), "on: path pieces")
-	T.ok(rings() > 0, "on: rings for later steps")
+	T.eq(threads(), 5, "on: a thread under every bead but the last")
 	ns.SetIdea("path", false)
-	T.eq(anyPath(), false, "off: no path")
-	T.eq(rings(), 0, "off: no rings")
-	T.ok(F.tab.seal:IsShown(), "on: the seal")
-	ns.SetIdea("seal", false)
-	T.eq(F.tab.seal:IsShown(), false, "off: no seal")
-	F.tab.stamp:Stop()
-	ns.SelectQuest(3509)
-	T.eq(F.tab.stamp:IsPlaying(), false, "off: no stamp")
-	ns.SetIdea("seal", true)
-	ns.SelectQuest(6184)
-	T.ok(F.tab.stamp:IsPlaying(), "on: stamps on a chained quest")
+	T.eq(threads(), 0, "off: no threads")
+	T.eq(ns.IDEA_APPLY.seal, nil, "no Wax seal idea")
 end)
 
-T.test("Tidy toolbar, Search box, Ready badge: Kerzo's pill and box places, no box and no filter, no badge",
-	function()
-		local ns = open()
-		local F, L = ns.F, ns.Layout
-		local M = ns.M
-		-- on: the pill beside the cog, no ready part (the badge has it); the box at the mock's tidy place
-		T.near(box(ns, F.pill).x + box(ns, F.pill).w, 836 - L.pill.right, 0.01, "pill right")
-		T.eq(F.pill.text:GetText(), "|cffffd100Quests|r " .. M.count .. "/" .. M.max)
-		T.ok(F.badge:IsShown(), "badge")
-		T.near(box(ns, F.search).x - L.search.artL, L.search.x, 0.01, "box x")
-		-- badge off: the pill's ready part comes back
-		ns.SetIdea("badge", false)
-		T.eq(F.badge:IsShown(), false)
-		T.ok(F.pill.readyIcon:IsShown() and F.pill.readyText:GetText() == tostring(M.readyN), "ready part")
-		-- tidy off: Kerzo's place, centred, plain key, " · N ready" in ice
-		ns.SetIdea("tidy", false)
-		local p = box(ns, F.pill)
-		T.near(p.x, L.pillOld.x, 0.01)
-		T.near(p.w, L.pillOld.w, 0.01)
-		T.eq(F.pill.text:GetText(), "Quests " .. M.count .. "/" .. M.max .. " \194\183 |cff62d3ef" .. M.readyN ..
-			" ready|r")
-		T.eq(F.pill.readyIcon:IsShown(), false)
-		T.near(box(ns, F.search).x - L.search.artL, L.search.xOld, 0.01, "box at Kerzo's place")
-		ns.SetIdea("badge", true)
-		T.eq(F.pill.text:GetText(), "Quests " .. M.count .. "/" .. M.max, "badge on: no ready part")
-		-- search off while filtering: the box hides, the filter goes, focus goes
-		F.search:SetFocus()
-		F.search:SetText("azshara")
-		T.eq(ns.S.q, "azshara")
-		ns.SetIdea("search", false)
-		T.eq(F.search:IsShown(), false)
-		T.eq(F.search:GetText(), "")
-		T.eq(ns.S.q, "", "filter cleared")
-		T.eq(F.search:HasFocus(), false, "no focus")
-		ns.SetIdea("search", true)
-		T.ok(F.search:IsShown(), "box back")
-	end)
+T.test("Search box: in the list's header between the tabs and the fold button; off, no box and no filter", function()
+	local ns = open()
+	local F, L = ns.F, ns.Layout
+	-- on: from 6.67 after the Ready tab to 3.3 before the fold button (the frame moved by the art's overhang)
+	local r, fold = box(ns, F.ready), box(ns, F.fold)
+	local s = box(ns, F.search)
+	T.near(s.x - L.search.artL, r.x + r.w + L.listHead.searchGap, 0.01, "box x")
+	T.near(s.x + s.w + L.search.artR, fold.x - L.listHead.foldGap, 0.01, "box right")
+	-- search off while filtering: the box hides, the filter goes, focus goes
+	F.search:SetFocus()
+	F.search:SetText("azshara")
+	T.eq(ns.S.q, "azshara")
+	ns.SetIdea("search", false)
+	T.eq(F.search:IsShown(), false)
+	T.eq(F.search:GetText(), "")
+	T.eq(ns.S.q, "", "filter cleared")
+	T.eq(F.search:HasFocus(), false, "no focus")
+	ns.SetIdea("search", true)
+	T.ok(F.search:IsShown(), "box back")
+end)
 
 T.test("Stone and metal: warm, top light, dark edges, polished frame, title knots", function()
 	local ns = open()
@@ -464,14 +431,11 @@ T.test("Stone and metal: warm, top light, dark edges, polished frame, title knot
 	ns.SetIdea("edges", true)
 	T.eq(last(), ("%.3f,%.3f,%.3f>%.3f,%.3f,%.3f"):format(w[1], w[2], w[3], w[1] * .55, w[2] * .55, w[3] * .55),
 		"warm and lit from above")
-	T.eq(rgb(F.drawerRock), ("%.3f,%.3f,%.3f"):format(w[1] * .8, w[2] * .8, w[3] * .8), "drawer warm x 0.8")
 	ns.SetIdea("warm", false)
 	T.eq(last(), "1.000,1.000,1.000>0.550,0.550,0.550", "grey, lit from above")
-	T.eq(rgb(F.drawerRock), "0.800,0.800,0.800")
 	ns.SetIdea("shade", false)
 	T.eq(last(), "1.000,1.000,1.000>1.000,1.000,1.000", "flat")
 	T.eq(rgb(F.rock), "1.000,1.000,1.000")
-	T.eq(rgb(F.drawerRock), "1.000,1.000,1.000")
 	ns.SetIdea("warm", true)
 	T.eq(rgb(F.rock), ("%.3f,%.3f,%.3f"):format(w[1], w[2], w[3]), "warm, flat")
 	T.ok(F.edges:IsShown() and shown(F.gild) and shown(F.knots), "on")
@@ -485,17 +449,17 @@ T.test("all off, then Turn all on: every idea back, each part re-applied once", 
 	local ns = open(6184)
 	ns.SetAllIdeas(false)
 	local F = ns.F
-	T.ok(not F.xp.spark:IsShown() and not F.badge:IsShown() and not F.search:IsShown() and hidden(F.knots)
+	T.ok(not F.xp.spark:IsShown() and not F.search:IsShown() and hidden(F.knots)
 		and not F.pageBlocks.rule.knot:IsShown() and not F.pageBlocks.cap:IsShown(), "all off")
 	local calls = counting(ns)
 	ns.SetAllIdeas(true)
-	for _, name in ipairs({ "RenderXP", "RenderList", "RenderPage", "RenderDrawer", "RenderToolbar", "RenderBadge",
+	for _, name in ipairs({ "RenderXP", "RenderList", "RenderPage", "RenderDrawer", "RenderToolbar",
 		"ApplyFrameIdeas", "ApplyListIdeas", "ApplyPageIdeas" }) do
 		T.ok(calls[name] and calls[name] >= 1, name)
 	end
 	T.eq(calls.RenderPage, 1, "the page once")
 	T.eq(calls.ApplyFrameIdeas, 1, "the frame once")
 	T.eq(calls.RenderAll, nil)
-	T.ok(F.xp.spark:IsShown() and F.badge:IsShown() and F.search:IsShown() and shown(F.knots)
+	T.ok(F.xp.spark:IsShown() and F.search:IsShown() and shown(F.knots)
 		and F.pageBlocks.rule.knot:IsShown() and F.pageBlocks.cap:IsShown(), "all on")
 end)

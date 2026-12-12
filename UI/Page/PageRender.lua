@@ -36,6 +36,8 @@ function ns.RenderPage(reset, fade)
 	B.metaKey:Hide()
 	B.metaVal:Hide()
 	B.metaWrap:Hide()
+	B.metaIcon:Hide()
+	B.metaBtn:Hide()
 	if B.play then
 		B.play:Hide()
 	end

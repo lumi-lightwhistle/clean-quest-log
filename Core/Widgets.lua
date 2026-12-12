@@ -216,6 +216,41 @@ function ns.SetLabel(b, text)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
+-- The square red button (header-ux round 2: one button face for the cog and the fold button): the close box's own
+-- red face (Media/RedSquare, cut from the game, 36 of its 64 px), a gold glyph in the middle, brighter under the
+-- mouse (the mock's brightness 1.2: the face again on ADD at 20 %), the glyph 1 px down while pressed.
+------------------------------------------------------------------------------------------------------------------------
+local SQUARE = 36 / 64 -- the face's share of its texture
+
+-- box: { w, h, glyph } in mock units; glyph: a Media name (GlyphCog, GlyphMinus, GlyphPlus).
+function ns.RedSquare(parent, box, glyph)
+	local b = CreateFrame("Button", nil, parent)
+	b:SetSize(ns.U(box.w), ns.U(box.h))
+	local face = b:CreateTexture(nil, "BACKGROUND")
+	ns.Media(face, "RedSquare")
+	face:SetTexCoord(0, SQUARE, 0, SQUARE)
+	face:SetAllPoints(b)
+	local hi = b:CreateTexture(nil, "HIGHLIGHT")
+	ns.Media(hi, "RedSquare")
+	hi:SetTexCoord(0, SQUARE, 0, SQUARE)
+	hi:SetAllPoints(b)
+	hi:SetBlendMode("ADD")
+	hi:SetAlpha(0.2) -- alpha: the mock's brightness(1.2) on hover
+	local g = b:CreateTexture(nil, "ARTWORK")
+	g:SetSize(ns.U(box.glyph), ns.U(box.glyph))
+	g:SetPoint("CENTER", b, "CENTER", 0, 0)
+	ns.Media(g, glyph)
+	b.face, b.glyph = face, g
+	b:SetScript("OnMouseDown", function(self)
+		self.glyph:SetPoint("CENTER", self, "CENTER", 0, -ns.U(0.556))
+	end)
+	b:SetScript("OnMouseUp", function(self)
+		self.glyph:SetPoint("CENTER", self, "CENTER", 0, 0)
+	end)
+	return b
+end
+
+------------------------------------------------------------------------------------------------------------------------
 -- GameTooltip helpers (the mock's .tip: gold keys, white values, grey .d lines)
 ------------------------------------------------------------------------------------------------------------------------
 function ns.Tip(owner, title, lines)

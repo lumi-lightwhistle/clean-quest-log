@@ -21,6 +21,7 @@ local U = ns.U
 
 local K = {}
 ns.PageKit = K
+K.MAP_ICON = "Interface\\AddOns\\Questie\\Icons\\map_scroll" -- Questie's own map icon (the header's Map button's)
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Building
@@ -170,7 +171,9 @@ function ns.BuildPage()
 		self.under:Hide()
 	end)
 	link:SetScript("OnClick", function()
-		ns.SetDrawer(true)
+		if ns.PaneCan() then -- as the Map button: Questie itself ready (build 2)
+			ns.SetDrawer(true)
+		end
 	end)
 	-- The turn-in line (.meta): "Turn in" (#6e5434), 5 units, then "NPC · zone x, y" (#2e1d0a); one wrapping string
 	-- in the key's colour codes takes over when the value would not fit on the line.
@@ -178,6 +181,32 @@ function ns.BuildPage()
 	B.metaKey:SetText("Turn in")
 	B.metaVal = ns.Text(content, P.small.size, C.meta, nil, "OVERLAY", false)
 	B.metaWrap = para(content, P.small, C.meta)
+	-- The turn-in line's map icon (build 3, the mock's .plink .ic, 10 square, 4 after the place): the line is a link
+	-- that opens the map with the turn-in picked (ns.PickTurnin), dark red under the pointer.
+	B.metaIcon = content:CreateTexture(nil, "OVERLAY")
+	B.metaIcon:SetSize(U(L.meta.icon), U(L.meta.icon))
+	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie") then
+		B.metaIcon:SetTexture(K.MAP_ICON)
+	else
+		ns.Media(B.metaIcon, "ChainLink")
+	end
+	B.metaBtn = CreateFrame("Button", nil, content)
+	B.metaBtn:SetScript("OnEnter", function(self)
+		local c = C.pageLinkHot
+		B.metaVal:SetTextColor(c[1], c[2], c[3])
+		B.metaWrap:SetTextColor(c[1], c[2], c[3])
+		ns.Tip(self, "Show on the map")
+	end)
+	B.metaBtn:SetScript("OnLeave", function()
+		B.metaVal:SetTextColor(C.meta[1], C.meta[2], C.meta[3])
+		B.metaWrap:SetTextColor(C.meta[1], C.meta[2], C.meta[3])
+		GameTooltip_Hide()
+	end)
+	B.metaBtn:SetScript("OnClick", function()
+		ns.PickTurnin() -- UI/Drawer/DrawerSlide.lua
+	end)
+	B.metaIcon:Hide()
+	B.metaBtn:Hide()
 	-- Ink rules under the title (rules idea): a line each side of the knot.
 	local R = L.rules
 	B.rule = {

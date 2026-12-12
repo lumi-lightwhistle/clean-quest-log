@@ -12,6 +12,13 @@ nearest power of two in log scale, at most 2048, and written as Media/Themes/<th
     python tools/themes/bake.py --check    bake in memory and compare with the files on disk, byte for byte
     python tools/themes/bake.py --compare  compose the runtime textures as the game draws them (1.8 px per unit)
                                            and diff them against T0's assembled frame; join crops in work/out/
+                                           (and the wide frame against assemble.py's own wide frame: wide-<detail>.png)
+
+The wide frame (build 2, 12 Dec 2026): while the chain pane is open the window is DX units wider, its right side moved
+out. The right corners and rail move by DX; the plaque, crest and boss by DX / 2 (they stay centred); the top and
+bottom rails are baked again across the wider span (the right band moved out, the halves meeting at 418 + DX / 2,
+under the moved plaque and boss) as rail_<side>_wide_<detail>.tga. Core/ThemeGeom.lua gets each detail's `wide`
+table: the pieces that change.
 """
 import json, os, sys
 import numpy as np
@@ -44,6 +51,10 @@ PIECES = (
 )
 ORDER = ("rail_top", "rail_bottom", "rail_left", "rail_right", "bottom_boss", "corner_tl", "corner_tr", "corner_bl",
          "corner_br", "title_plaque", "title_crest")  # draw order, as the mock: rails, boss, corners, plaque, crest
+DX = 258.0  # the wide window (Layout win.wide - win.w): the right side moves out this far
+WIDE_RAILS = RAILS[:2]  # re-baked across the wider span; the left rail doesn't change, the right one moves
+MOVE = {"rail_right": DX, "corner_tr": DX, "corner_br": DX, "bottom_boss": DX / 2, "title_plaque": DX / 2,
+        "title_crest": DX / 2}  # the wide table's other pieces: the shut box moved along u
 
 
 def geom(detail):
@@ -67,35 +78,47 @@ def fits(k):
     return out
 
 
-def bake(detail, k):
-    """{rail key: (cut RGBA float, unit box [u, v, w, h])} for one detail level."""
+def bake(detail, k, dx=0.0):
+    """{rail key: (cut RGBA float, unit box [u, v, w, h])} for one detail level; dx > 0: the wide frame's top and
+    bottom rails (the right band moved out by dx)."""
     P = common.P
     g = geom(detail)
-    fit = fits(k)
-    W, H = int(common.X(880)) + 8, int(common.Y(600)) + 8
+    right = A.RIGHT
+    A.RIGHT = (right[0] + dx, right[1] + dx)
+    try:
+        fit = fits(k)
+    finally:
+        A.RIGHT = right
+    W, H = int(common.X(880 + dx)) + 8, int(common.Y(600)) + 8
     cv = Canvas(W, H)
     spans = {}
-    for key, (n1, s1), (n2, s2), _ in RAILS:
+    rails = WIDE_RAILS if dx else RAILS
+    fresh = {}
+    for key, (n1, s1), (n2, s2), _ in rails:
         rc = Canvas(W, H)
-        A.rail_pair(rc, {}, key, fit[n1] + (A.CUTS[n1][s1],), fit[n2] + (A.CUTS[n2][s2],), g[key]["meet"])
+        A.rail_pair(rc, fresh, key, fit[n1] + (A.CUTS[n1][s1],), fit[n2] + (A.CUTS[n2][s2],), g[key]["meet"] + dx / 2)
         on = rc.a[..., 3] > 8  # lines with at least 3 such pixels, so stray specks don't widen the box (export.edge)
         ys = np.nonzero(on.sum(axis=1) >= 3)[0]
         xs = np.nonzero(on.sum(axis=0) >= 3)[0]
-        cuts = sorted(h["cut"] for h in g[key]["halves"])
+        cuts = sorted(h["cut"] for h in (fresh if dx else g)[key]["halves"])
         spans[key] = (cuts, int(xs.min()), int(xs.max()) + 1, int(ys.min()), int(ys.max()) + 1)
         cv.put(rc.a, 0, 0)
         del rc
     check = {}
     for n, (a, sx, sy, u0, v0) in fit.items():
         A.put_cut(cv, a, A.CUTS[n], sx, sy, u0, v0, check, "corner_" + n)
-        got, want = check["corner_" + n], g["corner_" + n]
+        got, want = check["corner_" + n], list(g["corner_" + n])
+        if n in ("tr", "br"):
+            want[0] += dx
         assert max(abs(p - q) for p, q in zip(got, want)) < 0.02, ("corner %s moved" % n, got, want)
-    # the frame's right edge beside the closed drawer's tab (v 82-206: Layout drawer.y + tab.y, + tab.h): the tab
-    # moves out to it in a painted theme (THEMES-PLAN.md 8.3)
-    rows = cv.a[int(common.Y(82)):int(np.ceil(common.Y(206))), :, 3] > 128
-    cols = np.nonzero(rows.sum(axis=0) > 0)[0]
-    out = {"_tabEdge": round(float((cols.max() + 1 - 100.2) / P), 2)}
-    for key, _, _, _ in RAILS:
+    out = {}
+    if not dx:
+        # the frame's right edge beside the closed drawer's tab (v 82-206: Layout drawer.y + tab.y, + tab.h): T1's
+        # tab moved out to it (THEMES-PLAN.md 8.3); kept in the table, unused since build 2 took the tab away
+        rows = cv.a[int(common.Y(82)):int(np.ceil(common.Y(206))), :, 3] > 128
+        cols = np.nonzero(rows.sum(axis=0) > 0)[0]
+        out["_tabEdge"] = round(float((cols.max() + 1 - 100.2) / P), 2)
+    for key, _, _, _ in rails:
         (c0, c1), x0, x1, y0, y1 = spans[key]
         if key == "rail_left":  # along v
             y0, y1 = int(np.floor(common.Y(c0 - OVER))), int(np.ceil(common.Y(c1 + OVER)))
@@ -154,11 +177,20 @@ def write_lua(themes):
         lines.append("\t\torder = { %s }," % ", ".join('"%s"' % k for k in ORDER))
         for detail, _ in DETAILS:
             lines.append("\t\t%s = {" % detail)
-            lines.append("\t\t\ttabEdge = %s, -- the frame's right edge beside the closed drawer's tab (u)" % data[detail]["_tabEdge"])
+            lines.append("\t\t\ttabEdge = %s, -- the frame's right edge beside T1's closed drawer tab (u; unused since build 2)" % data[detail]["_tabEdge"])
             for key in ORDER:
                 p = data[detail][key]
                 lines.append('\t\t\t%s = { tex = "%s", box = %s%s },' % (key, p["tex"], lua_box(p["box"]),
                                                                        ", mirror = true" if p["mirror"] else ""))
+            wide = data[detail].get("wide")
+            if wide:
+                lines.append("\t\t\twide = { -- the window %g units wider (the chain pane open): the pieces that change" % DX)
+                for key in ORDER:
+                    if key in wide:
+                        p = wide[key]
+                        lines.append('\t\t\t\t%s = { tex = "%s", box = %s%s },' % (key, p["tex"], lua_box(p["box"]),
+                                                                                 ", mirror = true" if p["mirror"] else ""))
+                lines.append("\t\t\t},")
             lines.append("\t\t},")
         lines.append("\t},")
     lines.append("}")
@@ -178,6 +210,13 @@ def table(baked_boxes):
         u, v, w, h = baked_boxes[detail]["rail_left"]
         t["rail_right"] = {"tex": "rail_side_%s" % detail, "box": [round(2 * CENTRE - u - w, 3), v, w, h], "mirror": True}
         t["_tabEdge"] = baked_boxes[detail]["_tabEdge"]
+        wide = {}
+        for key, _, _, tex in WIDE_RAILS:
+            wide[key] = {"tex": "%s_wide_%s" % (tex, detail), "box": baked_boxes[detail]["wide"][key], "mirror": False}
+        for key, d in MOVE.items():
+            p = t[key]
+            wide[key] = {"tex": p["tex"], "box": [round(p["box"][0] + d, 3)] + p["box"][1:], "mirror": p["mirror"]}
+        t["wide"] = wide
         out[detail] = t
     return out
 
@@ -207,6 +246,14 @@ def main_bake(check):
             sizes["%s_%s" % (tex, detail)] = {"tga_px": list(size), "cut_px": [cut.shape[1], cut.shape[0]], "box": box}
             print("%-22s cut %4dx%-4d -> tga %4dx%-4d  box %s" % ("%s_%s" % (tex, detail), cut.shape[1], cut.shape[0],
                                                                size[0], size[1], box))
+        boxes[detail]["wide"] = {}
+        for key, (cut, box) in bake(detail, k, DX).items():
+            tex = "%s_wide_%s" % (dict((r[0], r[3]) for r in RAILS)[key], detail)
+            arr, size = runtime(cut)
+            files[tex + ".tga"] = tga_bytes(arr)
+            boxes[detail]["wide"][key] = box
+            sizes[tex] = {"tga_px": list(size), "cut_px": [cut.shape[1], cut.shape[0]], "box": box}
+            print("%-22s cut %4dx%-4d -> tga %4dx%-4d  box %s" % (tex, cut.shape[1], cut.shape[0], size[0], size[1], box))
     tab = table(boxes)
     lua = write_lua(all_themes(common.THEME, tab))
     bj = json.dumps({"note": "bake.py: each baked rail's crop (cut_px at 3.6 px per unit), its TGA and its box in "
@@ -256,6 +303,33 @@ def place_exact(cv, a, u, v, w, h):
     cv.put(np.concatenate([np.clip(rgb, 0, 255), alpha], axis=2), x0, y0)
 
 
+def ref_wide(k):
+    """The wide frame assembled independently, by assemble.py's own frame, plaque and crest: the right band moved out
+    by DX, the top and bottom halves meeting DX / 2 further right, the plaque, crest and boss DX / 2 right."""
+    ref = Canvas(int(common.X(880 + DX)) + 8, A.H)
+    g = {}
+    right, rail_pair, put_xy = A.RIGHT, A.rail_pair, A.put_xy
+
+    def pair(cv, geom, key, a, b, meet=None):
+        if key in ("rail_top", "rail_bottom") and meet is not None:
+            meet = meet + DX / 2
+        return rail_pair(cv, geom, key, a, b, meet)
+
+    def put(cv, a, sx, sy, ax, ay, u, v, geom, key, k=1.0, pivot=None):
+        if key in ("plaque", "crest", "rail_bottom_boss"):
+            u = u + DX / 2
+        return put_xy(cv, a, sx, sy, ax, ay, u, v, geom, key, k, pivot)
+
+    A.RIGHT, A.rail_pair, A.put_xy = (right[0] + DX, right[1] + DX), pair, put
+    try:
+        A.frame(ref, g, k)
+        A.plaque(ref, g, None, k)
+        A.crest(ref, g, k)
+    finally:
+        A.RIGHT, A.rail_pair, A.put_xy = right, rail_pair, put_xy
+    return ref
+
+
 def main_compare():
     """Runtime composite (the TGAs placed as the game places them) against T0's assembled frame, both at 1.8 px/u."""
     from PIL import Image
@@ -276,6 +350,22 @@ def main_compare():
             if p["mirror"]:
                 a = flip_h(a)
             place_exact(run, a, *p["box"])
+        # the wide frame (build 2), composed only (no reference): checked by eye, joins zoomed from the PNG
+        wide = Canvas(int(common.X(880 + DX)) + 8, A.H)
+        for key in ORDER:
+            p = t["wide"].get(key, t[key])
+            a = load(MEDIA / (p["tex"] + ".tga"))
+            if p["mirror"]:
+                a = flip_h(a)
+            place_exact(wide, a, *p["box"])
+        to_img(wide.a).save(work("out", "wide-%s.png" % detail))
+        wref = ref_wide(k)
+        pmw = lambda z: np.concatenate([z[..., :3] * z[..., 3:4] / 255.0, z[..., 3:4]], axis=-1)
+        dw = np.abs(pmw(wref.a) - pmw(wide.a)).max(axis=2)
+        report.append("%s wide: max %.0f, mean %.3f, px over 24: %d, over 64: %d" % (
+            detail, dw.max(), dw.mean(), (dw > 24).sum(), (dw > 64).sum()))
+        to_img(np.dstack([np.clip(dw * 4, 0, 255)] * 3 + [np.full(dw.shape, 255.0)])).save(
+            work("out", "diff-wide-%s.png" % detail))
         pm = lambda z: np.concatenate([z[..., :3] * z[..., 3:4] / 255.0, z[..., 3:4]], axis=-1)
         d = np.abs(pm(ref.a) - pm(run.a)).max(axis=2)
         report.append("%s: max %.0f, mean %.3f, px over 24: %d, over 64: %d" % (

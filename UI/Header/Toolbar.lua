@@ -1,92 +1,168 @@
--- Clean Quest Log: the toolbar: All tab, count pill, search box and the cog (PLAN.md 4.4, 4.12); the cog's menu is
--- in Settings/Ideas.lua.
+-- Clean Quest Log: the pane headers (header-ux round 2, built 11 Dec 2026 as "build 1: headers"; they replace the
+-- toolbar row): one header component on top of the list and of the page. The list's: the All | Ready tabs (Ready
+-- filters the list to quests ready to turn in), the search box, the fold button (- / +). The page's: the selected
+-- quest's zone and level, and the Map button at the right end (it opens and shuts the chain pane, which widens the
+-- window: build 2). The chain pane's own header is built from the same component (ns.Header, UI/Drawer). Also the
+-- cog, beside the close box in the title bar. The cog's menu is in Settings/Ideas.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
-local Logic = ns.Logic
 local F = ns.F
 
-local TAB = "Interface\\QuestFrame\\UI-QuestLogSortTab-"
-local PLUS, MINUS = "Interface\\Buttons\\UI-PlusButton-UP", "Interface\\Buttons\\UI-MinusButton-UP"
-local PLUS_HI = "Interface\\Buttons\\UI-PlusButton-Hilight"
+local W8 = "Interface\\Buttons\\WHITE8X8"
+local MAP_ICON = "Interface\\AddOns\\Questie\\Icons\\map_scroll" -- Questie's own map scroll, as the mock's Map
 
 local U = ns.U
 
 ------------------------------------------------------------------------------------------------------------------------
--- Building and rendering (PLAN.md 4.4); the cog's menu is in Settings/Ideas.lua
+-- The header component: a frame over the section's top with its fill and foot line; tabs; the divider
 ------------------------------------------------------------------------------------------------------------------------
-function ns.BuildToolbar()
+-- A vertical gradient of one colour from alpha topA to bottomA.
+local function fade(tex, rgb, topA, bottomA)
+	tex:SetTexture(W8)
+	local ok = false
+	if CreateColor then
+		ok = pcall(tex.SetGradient, tex, "VERTICAL", CreateColor(rgb[1], rgb[2], rgb[3], bottomA),
+			CreateColor(rgb[1], rgb[2], rgb[3], topA))
+	end
+	if not ok and tex.SetGradientAlpha then
+		pcall(tex.SetGradientAlpha, tex, "VERTICAL", rgb[1], rgb[2], rgb[3], bottomA, rgb[1], rgb[2], rgb[3], topA)
+	end
+end
+
+-- Text width in units.
+local function width(fs)
+	return (fs:GetText() or "") == "" and 0 or fs:GetStringWidth() / L.k
+end
+
+-- A header from x over w (window units): the fill (cap high) and the foot line under it; a child of parent (the
+-- window when nil), placed on the window.
+local function header(x, w, parent)
 	local f = ns.frame
+	local H = L.head
+	local h = CreateFrame("Frame", nil, parent or f)
+	ns.Place(h, f, x, H.y, w, H.cap + H.line)
+	h:EnableMouse(true)
+	local fill = h:CreateTexture(nil, "BACKGROUND")
+	fill:SetTexture(W8)
+	fill:SetPoint("TOPLEFT", h, "TOPLEFT", 0, 0)
+	fill:SetPoint("TOPRIGHT", h, "TOPRIGHT", 0, 0)
+	fill:SetHeight(U(H.cap))
+	ns.SetGradient(fill, C.headTop, C.headBottom)
+	local line = h:CreateTexture(nil, "BORDER")
+	ns.Media(line, "CapLine")
+	line:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 0, 0)
+	line:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", 0, 0)
+	line:SetHeight(U(H.line))
+	h.fill, h.line = fill, line
+	return h
+end
+ns.Header = header
 
-	-- All tab: the sort tab 3-slice, plus/minus icon at x 9, "All" 12.5 gold.
-	local all = CreateFrame("Button", nil, f)
-	F.all = all
-	ns.PlaceBox(all, f, L.all)
-	local h = L.all.h
-	local cap = L.all.capW * h / 32
-	local l = all:CreateTexture(nil, "BACKGROUND")
-	l:SetTexture(TAB .. "Left")
-	l:SetPoint("TOPLEFT")
-	l:SetPoint("BOTTOMLEFT")
-	l:SetWidth(U(cap))
-	local r = all:CreateTexture(nil, "BACKGROUND")
-	r:SetTexture(TAB .. "Right")
-	r:SetPoint("TOPRIGHT")
-	r:SetPoint("BOTTOMRIGHT")
-	r:SetWidth(U(cap))
-	local m = all:CreateTexture(nil, "BACKGROUND")
-	m:SetTexture(TAB .. "Middle")
-	m:SetPoint("TOPLEFT", l, "TOPRIGHT")
-	m:SetPoint("BOTTOMRIGHT", r, "BOTTOMLEFT")
-	local icon = all:CreateTexture(nil, "ARTWORK")
-	all.icon = icon
-	icon:SetSize(U(L.all.icon.w), U(L.all.icon.h))
-	icon:SetPoint("LEFT", all, "LEFT", U(L.all.padL), U(L.all.padB / 2))
-	icon:SetTexture(PLUS)
-	local hi = all:CreateTexture(nil, "HIGHLIGHT")
-	hi:SetTexture(PLUS_HI)
-	hi:SetBlendMode("ADD")
-	hi:SetAllPoints(icon)
-	all.label = ns.Text(all, L.all.font, C.gold)
-	all.label:SetPoint("LEFT", icon, "RIGHT", U(L.all.gap), 0)
-	all.label:SetText("All")
-	all:SetScript("OnClick", function()
-		if ns.ToggleAll then
-			ns.ToggleAll()
+-- The 1-px rule between neighbouring tabs, on a header.
+local function divider(h)
+	local d = h:CreateTexture(nil, "ARTWORK")
+	local c = C.headDivider
+	d:SetColorTexture(c[1], c[2], c[3], c[4])
+	d:SetSize(U(L.head.divider.w), U(L.head.divider.h))
+	return d
+end
+
+-- Where a header's row puts something: its left edge x (units from the header's left), centred on the fill.
+local function at(region, h, x)
+	region:ClearAllPoints()
+	region:SetPoint("LEFT", h, "TOPLEFT", U(x), -U(L.head.cap / 2))
+end
+
+local function tabLook(b)
+	local c = (b.on and not b.off) and C.gold or (b.off and C.headOff) or (b.hover and C.headHover) or C.headLabel
+	b.label:SetTextColor(c[1], c[2], c[3])
+	b.lit:SetShown(b.on and not b.off)
+	b.under:SetShown(b.on and not b.off)
+	if b.icon then
+		b.icon:SetDesaturated(b.off and true or false)
+		local v = b.off and 0.6 or 1
+		b.icon:SetVertexColor(v, v, v)
+	end
+end
+
+-- A tab (the mock's .seg): [icon] label [count], `pad` either side, `gap` between; lit and underlined when chosen.
+-- iconW / iconH: an icon before the label (nil for none). The button covers the fill and the foot line, so its
+-- underline can sit over the line's gold.
+local function tab(h, text, iconW, iconH, onClick)
+	local H = L.head
+	local b = CreateFrame("Button", nil, h)
+	b:SetHeight(U(H.cap + H.line))
+	local lit = b:CreateTexture(nil, "BACKGROUND")
+	lit:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+	lit:SetPoint("TOPRIGHT", b, "TOPRIGHT", 0, 0)
+	lit:SetHeight(U(H.cap))
+	fade(lit, C.gold, H.tabOn[1], H.tabOn[2])
+	local under = b:CreateTexture(nil, "ARTWORK")
+	under:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 1)
+	under:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -U(H.under.y))
+	under:SetPoint("TOPRIGHT", b, "TOPRIGHT", 0, -U(H.under.y))
+	under:SetHeight(U(H.under.h))
+	b.lit, b.under = lit, under
+	if iconW then
+		b.icon = b:CreateTexture(nil, "ARTWORK")
+		b.icon:SetSize(U(iconW), U(iconH))
+		b.iconW = iconW
+	end
+	b.label = ns.Text(b, H.font, C.headLabel)
+	b.label:SetText(text)
+	b.count = ns.Text(b, H.sec, C.headSec)
+	b:SetScript("OnEnter", function(self)
+		self.hover = true
+		tabLook(self)
+		if self.tip then
+			self.tip(self)
 		end
 	end)
-
-	-- Count pill: InsetFrameTemplate3.
-	local pill = CreateFrame("Frame", nil, f, "InsetFrameTemplate3")
-	F.pill = pill
-	pill:EnableMouse(true)
-	pill.text = ns.Text(pill, L.pill.font, C.pill)
-	pill.readyIcon = pill:CreateTexture(nil, "OVERLAY")
-	ns.ReadyIcon(pill.readyIcon)
-	pill.readyIcon:SetSize(U(L.pill.ready.w), U(L.pill.ready.h))
-	pill.readyText = ns.Text(pill, L.pill.font, C.ice)
-	pill:SetScript("OnEnter", function(self)
-		local M = ns.M
-		if M then
-			ns.Tip(self, "Quest log", {
-				{ key = "Quests", value = M.count .. " of " .. M.max },
-				{ key = "Ready to turn in", value = tostring(M.readyN) },
-			})
-		end
-	end)
-	pill:SetScript("OnLeave", function()
+	b:SetScript("OnLeave", function(self)
+		self.hover = false
+		tabLook(self)
 		GameTooltip:Hide()
 	end)
+	b:SetScript("OnClick", onClick)
+	return b
+end
 
-	-- Search box: Blizzard's SearchBoxTemplate.
-	local sb = CreateFrame("EditBox", "CleanQuestLogSearchBox", f, "SearchBoxTemplate")
+-- Lays a tab's parts out for its state and count; returns its width in units.
+local function setTab(b, on, count, off)
+	local H = L.head
+	b.on, b.off = on and true or false, off and true or false
+	b.count:SetText(count or "")
+	local x = H.pad
+	if b.icon then
+		at(b.icon, b, x)
+		x = x + b.iconW + H.gap
+	end
+	at(b.label, b, x)
+	x = x + width(b.label)
+	if (count or "") ~= "" then
+		x = x + H.gap
+		at(b.count, b, x)
+		x = x + width(b.count)
+	end
+	x = x + H.pad
+	b:SetWidth(U(x))
+	tabLook(b)
+	return x
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Building: the two headers, Classic's top line, the cog
+------------------------------------------------------------------------------------------------------------------------
+local function buildSearch(h)
+	local sb = CreateFrame("EditBox", "CleanQuestLogSearchBox", h, "SearchBoxTemplate")
 	F.search = sb
-	sb:SetAutoFocus(false)
-	sb:SetSize(U(L.search.w), U(L.search.h))
-	sb:SetFont(ns.FRIZ, U(L.search.font), "")
-	sb:SetTextColor(1, 1, 1)
-	-- Inside the mock's box: glass, text and placeholder at the mock's insets (the frame starts artL right of the box).
 	local s = L.search
+	sb:SetAutoFocus(false)
+	sb:SetHeight(U(s.h))
+	sb:SetFont(ns.FRIZ, U(s.font), "")
+	sb:SetTextColor(1, 1, 1)
+	-- Inside the box: glass, text and placeholder at the mock's insets (the frame starts artL right of the box).
 	if sb.searchIcon then
 		sb.searchIcon:ClearAllPoints()
 		sb.searchIcon:SetSize(U(s.icon.w), U(s.icon.w))
@@ -122,35 +198,95 @@ function ns.BuildToolbar()
 			sb:SetFocus()
 		end)
 	end
+end
 
-	-- Cog: CleanQuestTracker's Settings.tga on a dark slot.
-	local cog = CreateFrame("Button", nil, f)
+local function buildListHead()
+	local LH = L.listHead
+	local h = header(LH.x, LH.w)
+	F.listHead = h
+	-- All | Ready: what the list shows.
+	F.all = tab(h, "All", nil, nil, function()
+		ns.SetFilter("all")
+	end)
+	F.all.tip = function(self)
+		ns.Tip(self, "All quests", { { key = "Quests", value = ns.M and (ns.M.count .. " of " .. ns.M.max) or "0" } })
+	end
+	h.divider = divider(h)
+	F.ready = tab(h, "Ready", LH.ready.w, LH.ready.h, function()
+		ns.SetFilter("ready")
+	end)
+	ns.ReadyIcon(F.ready.icon)
+	F.ready.tip = function(self)
+		local M = ns.M
+		ns.Tip(self, "Ready to turn in", {
+			{ key = "Quests", value = tostring(M and M.readyN or 0) },
+			{ key = "Experience", value = "+" .. ns.Logic.Fmt(M and M.readyXP or 0) .. " XP" },
+		})
+	end
+	buildSearch(h)
+	-- The fold button: shuts every zone, or opens them all when any is shut (Logic.ToggleAll).
+	local fold = ns.RedSquare(h, { w = L.head.ctl, h = L.head.ctl, glyph = L.head.glyph }, "GlyphMinus")
+	F.fold = fold
+	fold:SetScript("OnClick", function()
+		if ns.ToggleAll then
+			ns.ToggleAll()
+		end
+	end)
+	fold:SetScript("OnEnter", function(self)
+		ns.Tip(self, self.allOn and "Collapse all" or "Expand all")
+	end)
+	fold:SetScript("OnLeave", GameTooltip_Hide)
+end
+
+local function buildPageHead()
+	local PH = L.pageHead
+	local h = header(PH.x, PH.w)
+	F.pageHead = h
+	h.zone = ns.Text(h, L.head.font, C.headLabel)
+	h.level = ns.Text(h, L.head.sec, C.headSec)
+	h.divider = divider(h)
+	F.mapBtn = tab(h, "Map", PH.icon, PH.icon, function(self)
+		if not self.off and ns.PaneCan() then
+			ns.SetDrawer(not ns.DrawerIsOpen())
+		end
+	end)
+	local icon = F.mapBtn.icon
+	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie") then
+		icon:SetTexture(MAP_ICON)
+	else
+		ns.Media(icon, "ChainLink")
+	end
+	F.mapBtn.tip = function(self)
+		if not self.off then
+			ns.Tip(self, ns.DrawerIsOpen() and "Close the map" or "Open the map")
+		else
+			local why = ns.Questie.QuestieReady() and "No quest selected." or "The map and chain need Questie."
+			ns.Tip(self, "Map", { { key = why, dim = true } })
+		end
+	end
+end
+
+-- Classic has no line at the headers' top (a painted frame's header band ends in its own, at 30.4): a foot line's
+-- twin over the stone, across both headers.
+local function buildTopLine()
+	local f = ns.frame
+	local t = F.listHead:CreateTexture(nil, "BORDER")
+	F.headTopLine = t
+	ns.Media(t, "CapLine")
+	local S = L.sec
+	ns.Place(t, f, S.xl, L.head.topLine, S.xr - S.xl, L.head.line)
+end
+
+-- The cog, beside the close box: the same red face, a gold cog.
+local function buildCog()
+	local f = ns.frame
+	local cog = ns.RedSquare(f, L.cog, "GlyphCog")
 	F.cog = cog
 	ns.PlaceBox(cog, f, L.cog)
-	local slot = cog:CreateTexture(nil, "BACKGROUND")
-	slot:SetAllPoints(cog)
-	slot:SetColorTexture(C.cogSlot[1], C.cogSlot[2], C.cogSlot[3], 1)
-	local inner = cog:CreateTexture(nil, "BORDER")
-	inner:SetPoint("TOPLEFT", U(1), -U(1))
-	inner:SetPoint("BOTTOMRIGHT", -U(1), U(1))
-	inner:SetColorTexture(C.cogInner[1], C.cogInner[2], C.cogInner[3], 1)
-	local gear = cog:CreateTexture(nil, "ARTWORK")
-	ns.Media(gear, "Cog")
-	gear:SetPoint("TOPLEFT", U(L.cog.gear), -U(L.cog.gear))
-	gear:SetPoint("BOTTOMRIGHT", -U(L.cog.gear), U(L.cog.gear))
-	gear:SetVertexColor(C.cogGear[1], C.cogGear[2], C.cogGear[3])
-	cog.gear = gear
-	local glow = cog:CreateTexture(nil, "HIGHLIGHT")
-	ns.Media(glow, "Cog")
-	glow:SetAllPoints(gear)
-	glow:SetBlendMode("ADD")
-	glow:SetAlpha(0.3)
 	cog:SetScript("OnEnter", function(self)
-		ns.Tip(self, "Settings", { { key = "Clean Quest Log options", dim = true } })
+		ns.Tip(self, "Options")
 	end)
-	cog:SetScript("OnLeave", function()
-		GameTooltip:Hide()
-	end)
+	cog:SetScript("OnLeave", GameTooltip_Hide)
 	cog:SetScript("OnClick", function(self)
 		if ns.OpenIdeaMenu then
 			ns.OpenIdeaMenu(self)
@@ -158,59 +294,76 @@ function ns.BuildToolbar()
 	end)
 end
 
--- Pill, All icon and search box placement for the current model and ideas.
+function ns.BuildToolbar()
+	buildListHead()
+	buildPageHead()
+	buildTopLine()
+	buildCog()
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Rendering: the list's header (from ns.RenderList, with allOn) and the page's (the selection, the drawer)
+------------------------------------------------------------------------------------------------------------------------
+-- The page's header: the selected quest's zone and level; the Map button, chosen while the drawer is open, greyed
+-- when it can't open (ns.PaneCan: no Questie, no quest). Called by ns.RenderToolbar and when the pane opens or shuts.
+function ns.RenderPageHead()
+	local h = F.pageHead
+	if not h then
+		return
+	end
+	local PH, H = L.pageHead, L.head
+	local M, S = ns.M, ns.S
+	local q = M and S.sel and M.byId[S.sel]
+	local can = q and ns.PaneCan() or false
+	local mapW = setTab(F.mapBtn, can and ns.DrawerIsOpen(), nil, not can)
+	local right = PH.w - PH.endGap - mapW
+	at(F.mapBtn, h, right)
+	right = right - H.divider.w
+	at(h.divider, h, right)
+	h.zone:SetText(q and q.zone or "")
+	h.level:SetText((q and (q.level or 0) > 0) and ("Level " .. q.level) or "")
+	-- The zone gives way first: it is cut short before it reaches the level's room.
+	local roomZ = right - PH.zoneL - H.pad - (h.level:GetText() ~= "" and PH.levelGap + width(h.level) or 0)
+	h.zone:SetWidth(0)
+	local zw = math.max(0, math.min(width(h.zone), roomZ))
+	h.zone:SetWidth(U(zw))
+	at(h.zone, h, PH.zoneL)
+	at(h.level, h, PH.zoneL + zw + PH.levelGap)
+end
+
+-- The list's header for the current model, filter and ideas; allOn (from Logic.Rows): every zone shown is open, so
+-- the fold button shuts them (minus), else it opens them (plus).
 function ns.RenderToolbar(allOn)
 	local M = ns.M
-	local pill = F.pill
-	local tidy, badge = ns.Idea("tidy"), ns.Idea("badge")
-	local count = M and (M.count .. "/" .. M.max) or "0/0"
-	local readyN = M and M.readyN or 0
-	local p = L.pill
-	pill.text:ClearAllPoints()
-	pill.readyIcon:ClearAllPoints()
-	pill.readyText:ClearAllPoints()
-	pill:ClearAllPoints()
-	if tidy then
-		pill.text:SetText(C.code.gold .. "Quests|r " .. count)
-		local w = pill.text:GetStringWidth() / L.k
-		local showReady = not badge
-		pill.readyIcon:SetShown(showReady)
-		pill.readyText:SetShown(showReady)
-		local extra = 0
-		if showReady then
-			pill.readyText:SetText(tostring(readyN))
-			extra = p.ready.ml + p.ready.w + p.ready.gap + pill.readyText:GetStringWidth() / L.k
-		end
-		local total = w + extra + 2 * (p.pad + p.cap)
-		pill:SetSize(U(total), U(p.h))
-		pill:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -U(p.right), -U(p.y))
-		pill.text:SetPoint("LEFT", pill, "LEFT", U(p.pad + p.cap), 0)
-		if showReady then
-			pill.readyIcon:SetPoint("LEFT", pill.text, "RIGHT", U(p.ready.ml), 0)
-			pill.readyText:SetPoint("LEFT", pill.readyIcon, "RIGHT", U(p.ready.gap), 0)
-		end
-	else
-		local text = "Quests " .. count
-		if not badge then
-			text = text .. " \194\183 " .. C.code.ice .. readyN .. " ready|r"
-		end
-		pill.text:SetText(text)
-		pill.readyIcon:Hide()
-		pill.readyText:Hide()
-		ns.PlaceBox(pill, ns.frame, L.pillOld)
-		pill.text:SetPoint("CENTER", pill, "CENTER", 0, 0)
-	end
+	local LH, H = L.listHead, L.head
+	local h = F.listHead
+	local ready = ns.S.flt == "ready"
+	local x = LH.tabX - LH.x
+	at(F.all, h, x)
+	x = x + setTab(F.all, not ready, M and (M.count .. "/" .. M.max) or "0/0")
+	at(h.divider, h, x)
+	x = x + H.divider.w
+	at(F.ready, h, x)
+	x = x + setTab(F.ready, ready, tostring(M and M.readyN or 0))
+	local right = LH.w - LH.endGap - H.ctl
+	at(F.fold, h, right)
 	if allOn ~= nil then
-		F.all.icon:SetTexture(allOn and MINUS or PLUS)
+		F.fold.allOn = allOn
+		ns.Media(F.fold.glyph, allOn and "GlyphMinus" or "GlyphPlus")
 	end
+	-- The search box takes the rest (its frame is moved by the template art's overhang).
+	local s = L.search
+	local x0, x1 = x + LH.searchGap, right - LH.foldGap
 	local search = ns.Idea("search")
 	F.search:SetShown(search)
-	local s = L.search
-	ns.Place(F.search, ns.frame, (tidy and s.x or s.xOld) + s.artL, s.y, s.w - s.artL - s.artR, s.h)
+	at(F.search, h, x0 + s.artL)
+	F.search:SetWidth(U(x1 - x0 - s.artL - s.artR))
 	if not search then
 		F.search:ClearFocus()
 		if (F.search:GetText() or "") ~= "" then
 			F.search:SetText("") -- a hidden box mustn't keep filtering the list
 		end
 	end
+	F.headTopLine:SetShown(not ns.ThemeOn())
+	ns.RenderPageHead()
 end

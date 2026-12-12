@@ -1,6 +1,6 @@
 -- theme: the painted frame themes (THEMES-PLAN.md section 8): the saved theme and detail with their fallbacks,
 -- classic building nothing, Default's art (pieces, boxes, mirrors, levels) cold and switched live, the knots, the
--- closed drawer's tab beside the painted edge, the XP bar swapping with the theme, and the TGAs the art names.
+-- frame's right side moving out with the wider window (build 2), the XP bar swapping with the theme, and the TGAs the art names.
 local function open(db, cdb)
 	T.MockLog()
 	T.FakeQuestie()
@@ -36,8 +36,9 @@ end
 local function checkArt(ns, detail)
 	local g = ns.THEME_GEOM.default
 	local set = g[detail]
+	local wide = ns.IsWide() and set.wide or {}
 	for _, key in ipairs(g.order) do
-		local p, t = set[key], ns.F.themeParts[key]
+		local p, t = wide[key] or set[key], ns.F.themeParts[key]
 		T.eq(t:GetTexture(), ns.MEDIA .. "Themes\\default\\" .. p.tex, key .. " texture")
 		local x, y, w, h = rel(t, ns.frame)
 		T.near(x, p.box[1], 0.01, detail .. " " .. key .. " u")
@@ -79,7 +80,6 @@ T.test("classic builds no theme objects and keeps the NineSlice, the knots and t
 	T.ok(ns.frame.NineSlice:IsShown())
 	T.ok(knots(ns, true), "knots")
 	T.ok(shown(ns.F.xp.bar), "classic bar")
-	T.eq(ns.ThemeTabShift(), 0)
 end)
 
 T.test("Default cold: art built and placed, NineSlice and knots hidden, levels, painted bar", function()
@@ -96,7 +96,7 @@ T.test("Default cold: art built and placed, NineSlice and knots hidden, levels, 
 	for _, fr in ipairs(ns.ThemeRaised()) do
 		T.eq(fr:GetFrameLevel(), L + 22, "raised over the art")
 	end
-	T.ok(#ns.ThemeRaised() >= 6)
+	T.ok(#ns.ThemeRaised() >= 5)
 	T.eq(F.themeArt:IsMouseEnabled(), false, "the art takes no clicks")
 	T.ok(shown(F.xpf.root), "painted bar")
 	T.eq(shown(F.xp.bar), false, "classic bar hidden")
@@ -113,7 +113,7 @@ T.test("switching live: Classic -> Full -> Trimmed -> Full -> Classic, rects bac
 	local F, f = ns.F, ns.frame
 	local function rects()
 		local out = {}
-		for _, r in ipairs({ F.list, F.page, F.footer, F.chrome, F.close, F.search, F.cog, F.tab }) do
+		for _, r in ipairs({ F.list, F.page, F.footer, F.chrome, F.close, F.search, F.cog, F.drawer }) do
 			out[#out + 1] = table.concat({ rel(r, f) }, ",")
 		end
 		return out
@@ -146,29 +146,34 @@ T.test("switching live: Classic -> Full -> Trimmed -> Full -> Classic, rects bac
 	checkArt(ns, "full")
 end)
 
-T.test("the closed drawer's tab sits beside the painted edge: Classic, Full, Trimmed, Classic", function()
+T.test("the wider window: the frame's right side moves out by 258, its top and bottom middles by 129", function()
 	local ns = open(nil, { drawerWant = false })
 	local F, f = ns.F, ns.frame
-	WOW.Advance(1)
-	local want = { classic = 834, full = 854.67 - 2, trimmed = 851.33 - 2 }
-	local function tabX()
-		return (rel(F.tab, f))
+	local g = ns.THEME_GEOM.default
+	ns.SetTheme("default")
+	for _, detail in ipairs({ "full", "trimmed" }) do
+		ns.SetThemeDetail(detail)
+		ns.SetDrawer(true)
+		T.eq(ns.IsWide(), true)
+		checkArt(ns, detail)
+		local set = g[detail]
+		for key, dx in pairs({ rail_right = 258, corner_tr = 258, corner_br = 258, bottom_boss = 129,
+			title_plaque = 129, title_crest = 129, corner_tl = 0, corner_bl = 0, rail_left = 0 }) do
+			local x = rel(F.themeParts[key], f)
+			T.near(x, set[key].box[1] + dx, 0.01, detail .. " " .. key .. " moved " .. dx)
+		end
+		T.eq(F.themeParts.rail_top:GetTexture(), ns.MEDIA .. "Themes\\default\\rail_top_wide_" .. detail)
+		local _, _, w = rel(F.themeParts.rail_top, f)
+		-- the long rail is baked on the art's pixel grid: 258 longer to within one art pixel (0.222 units)
+		T.near(w, set.rail_top.box[3] + 258, 0.25, detail .. " the long top rail")
+		ns.SetDrawer(false)
+		checkArt(ns, detail)
 	end
-	T.near(tabX(), want.classic, 0.01, "classic")
-	ns.SetTheme("default")
-	T.near(tabX(), want.full, 0.01, "full")
-	ns.SetThemeDetail("trimmed")
-	T.near(tabX(), want.trimmed, 0.01, "trimmed")
-	ns.SetTheme("classic")
-	T.near(tabX(), want.classic, 0.01, "classic again")
-	-- opening slides it back to the window's edge with the drawer
-	ns.SetTheme("default")
+	-- switching the theme while open draws the wide pieces
 	ns.SetDrawer(true)
-	WOW.Advance(1)
-	T.near(rel(F.drawer, f), 824, 0.01, "open drawer x unchanged")
-	ns.SetDrawer(false)
-	WOW.Advance(1)
-	T.near(tabX(), want.trimmed, 0.01, "closed again: beside the edge")
+	ns.SetTheme("classic")
+	ns.SetTheme("default")
+	checkArt(ns, "trimmed")
 end)
 
 T.test("the TGAs the art and the painted bar name exist and are powers of two", function()
@@ -283,4 +288,56 @@ T.test("Default's bar live: ready to level lights the crest; the hand-in and lev
 	T.eq(Y.blue:IsShown(), false, "no ready fill")
 	T.eq(Y.readyHit:IsShown(), false, "no ready hit area")
 	T.ok(Y.text:GetText():find("100 / ", 1, true), "the new level's numbers")
+end)
+
+-- Build 1: the list's header runs under the portrait ring. The stand-in's ButtonFrameTemplate has no NineSlice pieces,
+-- so this test gives it the portrait corner the client's PortraitFrameTemplate layout makes (OVERLAY, -13, 16).
+T.test("the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted, per frame", function()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ noLogin = true, cdb = { selected = 6184 } })
+	local real = CreateFrame
+	CreateFrame = function(kind, name, parent, template, ...)
+		local fr = real(kind, name, parent, template, ...)
+		if template == "ButtonFrameTemplate" then
+			local c = fr.NineSlice:CreateTexture(nil, "OVERLAY")
+			c:SetPoint("TOPLEFT", fr.NineSlice, "TOPLEFT", -13, 16)
+			c:SetSize(84, 84)
+			fr.NineSlice.TopLeftCorner = c
+		end
+		return fr
+	end
+	WOW.Fire("PLAYER_LOGIN")
+	CreateFrame = real
+	ns.Show()
+	local F, f, L = ns.F, ns.frame, ns.Layout
+	local corner = f.NineSlice.TopLeftCorner
+	T.eq(corner:GetParent(), F.ringMetal, "the corner over the header")
+	T.eq(F.gildCorner:GetParent(), F.ringMetal, "its gild with it")
+	T.eq(select(1, corner:GetDrawLayer()), "OVERLAY", "its layer kept")
+	T.eq(F.book:GetParent(), F.ring, "the book over the header")
+	local L0 = f:GetFrameLevel()
+	T.eq(F.ring:GetFrameLevel(), L0 + 13)
+	T.eq(F.ringMetal:GetFrameLevel(), L0 + 14, "the corner over the book")
+	T.ok(F.listHead:GetFrameLevel() < F.ring:GetFrameLevel(), "the header under them")
+	T.ok(F.seams:GetFrameLevel() > F.ringMetal:GetFrameLevel(), "the seams still over everything but the art")
+	local function maskAt(b, what)
+		local x, y, w, h = rel(F.bookMask, f)
+		T.near(x, b.x, 0.01, what .. " x")
+		T.near(y, b.y, 0.01, what .. " y")
+		T.near(w, b.w, 0.01, what .. " w")
+		T.near(h, b.h, 0.01, what .. " h")
+	end
+	maskAt(L.ring.classic, "classic")
+	T.ok(F.ringMetal:IsShown() and F.headTopLine:IsShown(), "classic: corner and top line")
+	ns.SetTheme("default")
+	maskAt(L.ring.full, "full")
+	T.eq(F.ringMetal:IsShown(), false, "painted: its own ring")
+	T.eq(F.headTopLine:IsShown(), false, "painted: its own line at 30.4")
+	T.ok(F.ring:IsShown(), "the book still shows")
+	ns.SetThemeDetail("trimmed")
+	maskAt(L.ring.trimmed, "trimmed")
+	ns.SetTheme("classic")
+	maskAt(L.ring.classic, "classic again")
+	T.ok(F.ringMetal:IsShown() and F.headTopLine:IsShown(), "classic again: corner and top line")
 end)

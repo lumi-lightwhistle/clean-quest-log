@@ -16,10 +16,14 @@ local function open(sel, prep)
 	return ns
 end
 
+-- A page region's box in the mock's window units: the page moved up under its header (build 1: its scroll area's
+-- top from the mock's 66 to Layout ps.y), so y is measured back from where the mock's page starts.
+local MOCK_PS_Y = B.states.default.boxes["div#ps"].y
+
 local function box(ns, region)
 	local wl, wt = WOW.AbsRect(ns.frame)
 	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
+	return { x = l - wl, y = wt - t - (ns.Layout.ps.y - MOCK_PS_Y), w = r - l, h = t - b }
 end
 
 local function near(a, b, what)

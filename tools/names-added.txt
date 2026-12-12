@@ -33,13 +33,57 @@ ns.Theme           T1  UI/Frame/ThemeArt.lua: the saved theme id and detail, wit
 ns.ThemeOn         T1  UI/Frame/ThemeArt.lua: true when a painted theme is picked
 ns.ThemeTex        T1  UI/Frame/ThemeArt.lua: a painted theme's texture path
 ns.ThemeRaised     T1  UI/Frame/ThemeArt.lua: the frames a painted theme lifts over its art (ns.ApplyLevels)
-ns.ThemeTabShift   T1  UI/Frame/ThemeArt.lua: how far the closed drawer's tab moves out in a painted theme
 ns.BuildThemeArt   T1  UI/Frame/ThemeArt.lua: the art layer, built the first time a painted theme is applied
 ns.ApplyTheme      T1  UI/Frame/ThemeArt.lua: shows the picked theme (art, NineSlice, levels, knots, tab, XP bar)
-ns.PlaceDrawer     T1  UI/Drawer/DrawerSlide.lua: re-places the drawer and its tab where they are (ns.ApplyTheme)
 ns.BuildXPF        T1  UI/Footer/XPFinal.lua: the painted themes' XP bar (FINAL), built the first time it shows
 ns.RenderXPF       T1  UI/Footer/XPFinal.lua: draws it (ns.RenderXP calls it in a painted theme)
 ns.XPTooltip5      T1  UI/Footer/XPTips.lua: its tooltip (the mock's tip5)
 Logic.XPBar        T1  UI/Footer/XPRules.lua: its rules (the mock's bar5), pure
 Logic.XPTip5       T1  UI/Footer/XPRules.lua: its tooltip's lines, pure
 Logic.XPCentre     T1  UI/Footer/XPRules.lua: its centre text's parts, pure
+ns.RedSquare       B1  Core/Widgets.lua: the square red button (the close box's face + a gold glyph): the cog, the fold button
+ns.BuildRing       B1  UI/Header/TitleBar.lua: the book (and Classic's ring corner) over the list's header, cut to the hole
+ns.PlaceRing       B1  UI/Header/TitleBar.lua: the book's mask on the picked frame's ring hole; the corner in Classic only
+ns.RenderPageHead  B1  UI/Header/Toolbar.lua: the page's header (zone, level, the Map button's state)
+ns.SetFilter       B1  UI/List/Selection.lua: the list header's All / Ready tabs (Ready: quests ready to turn in)
+ns.Header         B2  UI/Header/Toolbar.lua: build 1's pane header, shared with the chain pane (BUILD-BRIEF section 2)
+ns.IsWide         B2  UI/Frame/Window.lua: true while the chain pane widens the window
+ns.SetWide        B2  UI/Frame/Window.lua: widens or narrows the window at once, keeping its left edge
+ns.PlaceWide      B2  UI/Frame/Window.lua: moves what hangs off the window's right side (close, cog, knots, seams, art)
+ns.PlaceSeams     B2  UI/Frame/Sections.lua: the footer seam's length and the C2 seam, by width
+ns.PlateSection   B2  UI/Frame/Sections.lua: the frame plate under its shade, shared by the footer, the pane and the tray
+ns.PaneCan        B2  UI/Drawer/DrawerSlide.lua: the one gate for the chain pane (Questie ready, a chained quest)
+ns.SetMapSlot     B2  UI/Drawer/DrawerFrame.lua: build 3's map slot height under the pane's header
+ns.BuildTray      B2  UI/Drawer/Tray.lua: the rewards tray under the pane, built by ns.BuildDrawer
+ns.RenderTray     B2  UI/Drawer/Tray.lua: draws the tray for the selected quest (pane open only)
+Logic.StepTitle   B2  UI/Drawer/DrawerRules.lua: a chain step's "[lvl] Title", pure
+Logic.StepWho     B2  UI/Drawer/DrawerRules.lua: a chain step's "NPC · Zone", pure
+Logic.RepText     B2  UI/Drawer/DrawerRules.lua: the tray's reputation line, pure
+Logic.Tray        B2  UI/Drawer/DrawerRules.lua: what the tray says in each state, pure
+Logic.ChainRewards B2 Data/ChainRules.lua: the chain's XP, reputation and last-step items, pure
+ns.BuildMap        B3  UI/Drawer/MapView.lua: the zone map in the pane's map slot, built by ns.BuildDrawer
+ns.MapContext      B3  UI/Drawer/MapView.lua: the selected quest's places, the zone shown, the picked place (map, rows, tray)
+ns.RenderMap       B3  UI/Drawer/MapDraw.lua: draws the zone map (or its folded strip) and sizes the map slot
+ns.PlaceMe         B3  UI/Drawer/MapArt.lua: the player's arrow on the map, every L.map.tick s
+ns.BuildPlaces     B3  UI/Drawer/Places.lua: "Where to go" in the pane's scroll content
+ns.PickPlace       B3  UI/Drawer/DrawerSlide.lua: picks a map place (S.obj: an objective or "end"), or lets it go
+ns.ChooseMapZone   B3  UI/Drawer/DrawerSlide.lua: shows a zone on the map (a chip, a zone line)
+ns.FoldMap         B3  UI/Drawer/DrawerSlide.lua: folds the map to its 44-unit strip, or opens it
+ns.PickTurnin      B3  UI/Drawer/DrawerSlide.lua: the page's turn-in line: opens the pane with the turn-in picked
+Logic.MatchGoals   B3  UI/Drawer/MapRules.lua: Questie's objectives matched to the log's goals, pure
+Logic.MapPlaces    B3  UI/Drawer/MapRules.lua: a quest's objectives (zone, points, count) and turn-in, pure
+Logic.NoPlaces     B3  UI/Drawer/MapRules.lua: Questie knows no place for the quest, pure
+Logic.MapZones     B3  UI/Drawer/MapRules.lua: the zones a quest touches, in order (the chips), pure
+Logic.MapZone      B3  UI/Drawer/MapRules.lua: the zone the map shows, pure
+Logic.MapClusters  B3  UI/Drawer/MapRules.lua: spawn points grouped into areas, pure
+Logic.MapView      B3  UI/Drawer/MapRules.lua: the map view's size and offset for a zoom and centre, pure
+Logic.MapPoint     B3  UI/Drawer/MapRules.lua: a place in the view's units, pure
+Logic.MapEdge      B3  UI/Drawer/MapRules.lua: a pin outside the view held on its edge, pure
+Logic.MapGroups    B3  UI/Drawer/MapRules.lua: close pins under one "+N" bead, pure
+Logic.MapFocus     B3  UI/Drawer/MapRules.lua: where the folded strip is centred, pure
+Logic.MapStripLine B3  UI/Drawer/PlaceRules.lua: the folded strip's second line, pure
+Logic.PlaceRows    B3  UI/Drawer/PlaceRules.lua: the "Where to go" rows, pure
+Logic.PlaceZones   B3  UI/Drawer/PlaceRules.lua: the zones of those rows, in order, pure
+Logic.ObjVerb      B3  UI/Drawer/PlaceRules.lua: Kill / Collect / Use / Destroy for an objective, pure
+Logic.ObjTray      B3  UI/Drawer/PlaceRules.lua: what the tray says for a picked objective, pure
+ns.MapZoneKnown    B3  UI/Drawer/MapView.lua: whether a chosen zone is still one the quest touches

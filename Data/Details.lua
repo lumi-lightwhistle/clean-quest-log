@@ -126,6 +126,9 @@ function D.Reread(id)
 	if ns.RenderPage and ns.S and ns.S.sel == id and S.Shown() then
 		ns.RenderPage(false)
 	end
+	if ns.RenderTray then
+		ns.RenderTray() -- the tray shows a final read's items (the chain's last step)
+	end
 end
 
 function S.Drop(id)

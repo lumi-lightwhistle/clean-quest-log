@@ -89,7 +89,7 @@ T.test("a quest turning ready: row icon, right column, page chips, XP blue and b
 	local row = rowFor(ns, id)
 	T.ok(not row.ready:IsShown())
 	T.eq(chips(ns), "", "no chips")
-	local badge = tonumber(ns.F.badge.text:GetText())
+	local readyN = tonumber(ns.F.ready.count:GetText())
 	local blue = ns.F.xp.d.blueW
 	local readyXP = ns.M.readyXP
 	ns.S.pageOff = 0
@@ -105,7 +105,7 @@ T.test("a quest turning ready: row icon, right column, page chips, XP blue and b
 	T.near(r, ns.C.ice[1], 0.01, "in ice blue")
 	T.near(b, ns.C.ice[3], 0.01)
 	T.eq(chips(ns), "Ready to turn in", "the page's chip")
-	T.eq(tonumber(ns.F.badge.text:GetText()), badge + 1, "the badge")
+	T.eq(tonumber(ns.F.ready.count:GetText()), readyN + 1, "the Ready tab's count")
 	T.eq(ns.M.readyXP, readyXP + q.xp)
 	T.ok(ns.F.xp.d.blueW > blue, "the XP bar's blue grows")
 	T.eq(ns.S.sel, id, "the selection stays")

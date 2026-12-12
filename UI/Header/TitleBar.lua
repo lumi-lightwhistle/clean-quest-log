@@ -1,5 +1,6 @@
--- Clean Quest Log: the title bar (PLAN.md 4.3, 4.9, 4.10): the title, the book portrait, the close box and the
--- ready badge on the portrait ring. ns.BuildFrame (UI/Frame/Window.lua) calls the builders in today's order.
+-- Clean Quest Log: the title bar (PLAN.md 4.3, 4.9, 4.10): the title, the book portrait and its ring, the close box.
+-- ns.BuildFrame (UI/Frame/Window.lua) calls the builders in today's order. The ready badge on the ring is gone (build
+-- 1, 11 Dec 2026: the list header's Ready tab has its count); the cog beside the close box is UI/Header/Toolbar.lua's.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -25,7 +26,7 @@ function ns.BuildTitleBar(f, face)
 	end
 
 	-- Book portrait (as Kerzo: own texture, 64 x 64 at TOPLEFT (-6, 7), OVERLAY -1)
-	-- On the face, so the NineSlice's portrait ring (one level up) draws over its edges as in the mock.
+	-- Made on the face; ns.BuildRing moves it over the list's header, under the ring's corner, cut to the ring's hole.
 	local book = face:CreateTexture(nil, "OVERLAY", nil, -1)
 	F.book = book
 	book:SetTexture(BOOK)
@@ -55,51 +56,45 @@ function ns.BuildTitleBar(f, face)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- The ready badge
+-- The ring over the list's header (build 1): the list's header now runs under the portrait ring, so the book moves to
+-- its own frame just over the panes (ns.ApplyLevels: L+13), cut round to the ring's hole (Layout `ring`, per frame);
+-- in Classic the NineSlice's portrait corner and its gild go with it, over the book, so the ring stays whole over the
+-- header (header-ux round 2: "keep the book whole"). A painted frame's ring is its own art, over everything (L+21).
 ------------------------------------------------------------------------------------------------------------------------
--- The ready badge on the portrait ring: rim, ring and centre circles cut round with TempPortraitAlphaMask.
-function ns.BuildBadge(chrome, f)
-	local b = CreateFrame("Frame", nil, chrome)
-	F.badge = b
-	local box = L.badge
-	ns.Place(b, f, box.x, box.y, box.w, box.h)
-	b:EnableMouse(true)
-	local function circle(d, r, g, bl, a, dy, layer, sub)
-		local t = b:CreateTexture(nil, layer or "ARTWORK", nil, sub)
-		t:SetColorTexture(r, g, bl, a)
-		t:SetSize(U(d), U(d))
-		t:SetPoint("CENTER", b, "CENTER", 0, -U(dy or 0))
-		local m = b:CreateMaskTexture()
-		m:SetTexture(MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-		m:SetAllPoints(t)
-		t:AddMaskTexture(m)
-		return t
-	end
-	b.shade = circle(box.w + 2 * 3.3, 0, 0, 0, 0.3, 1, "BACKGROUND", 0)
-	b.rim = circle(box.w + 2 * (box.ring + box.rim), C.badgeRim[1], C.badgeRim[2], C.badgeRim[3], 1, 0, "BORDER", 0)
-	b.ring = circle(box.w + 2 * box.ring, C.badgeRing[1], C.badgeRing[2], C.badgeRing[3], 1, 0, "BORDER", 1)
-	b.centre = circle(box.w, 1, 1, 1, 1, 0, "ARTWORK", 0)
-	ns.SetGradient(b.centre, ns.Hex("2c1f12"), ns.Hex("0c0805"))
-	b.text = ns.Text(b, box.font, C.ice)
-	b.text:SetJustifyH("CENTER")
-	b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
-	b:SetScript("OnEnter", function(self)
-		local M = ns.M
-		if not M then
-			return
+function ns.BuildRing(f)
+	local ring = CreateFrame("Frame", nil, f)
+	F.ring = ring
+	ring:SetAllPoints(f)
+	ring:EnableMouse(false)
+	local book = F.book
+	book:SetParent(ring)
+	book:SetDrawLayer("ARTWORK", 0)
+	local mask = ring:CreateMaskTexture()
+	F.bookMask = mask
+	mask:SetTexture(MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+	book:AddMaskTexture(mask)
+	local metal = CreateFrame("Frame", nil, ring)
+	F.ringMetal = metal
+	metal:SetAllPoints(f)
+	metal:EnableMouse(false)
+	local corner = f.NineSlice and f.NineSlice.TopLeftCorner
+	if corner then
+		for _, t in ipairs({ corner, F.gildCorner }) do
+			local layer, sub = t:GetDrawLayer()
+			t:SetParent(metal)
+			t:SetDrawLayer(layer, sub)
 		end
-		ns.Tip(self, "Ready to turn in", {
-			{ key = "Quests", value = tostring(M.readyN) },
-			{ key = "Experience", value = "+" .. ns.Logic.Fmt(M.readyXP) .. " XP" },
-		})
-	end)
-	b:SetScript("OnLeave", function()
-		GameTooltip:Hide()
-	end)
+	end
+	ns.PlaceRing()
 end
 
-function ns.RenderBadge()
-	local M = ns.M
-	F.badge:SetShown(ns.Idea("badge"))
-	F.badge.text:SetText(M and tostring(M.readyN) or "0")
+-- The mask on the hole of the picked frame's ring; the lifted corner shows in Classic only (a painted theme hides the
+-- NineSlice it came from).
+function ns.PlaceRing()
+	if not F.ring then
+		return
+	end
+	local id, detail = ns.Theme()
+	ns.PlaceBox(F.bookMask, ns.frame, L.ring[id == "classic" and "classic" or detail])
+	F.ringMetal:SetShown(id == "classic")
 end

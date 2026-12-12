@@ -147,13 +147,34 @@ end
 -- A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from). Like the real
 -- install it offers both QuestieDB's public API (LibQuestieDB.Quest / .Npc / .Object with .Get, RequireContract) and
 -- Questie's internal module (QuestieLoader "QuestieDB"). opts.api = "both" (default), "public" or "internal";
--- opts.contract / opts.minContract = the installed QuestieDB's supported range (default 1..5).
+-- opts.contract / opts.minContract = the installed QuestieDB's supported range (default 1..5). opts.extra = { [questID] =
+-- { field = value } } laid over the fixture's quests (reputationReward, build 2); opts.items = { [itemID] = { field =
+-- value } } offers LibQuestieDB.Item (with GetAllIds) for the tray's item index (and QuestieDB.QueryItemSingle for the
+-- map's item drops); opts.ready = false: Questie loading. opts.zones = { ui = { [areaID] = uiMapID }, dungeons =
+-- { [areaID] = { name, { { zoneID, x, y } } } } } offers Questie's ZoneDB (the map, build 3).
 ------------------------------------------------------------------------------------------------------------------------
 function T.FakeQuestie(opts)
 	opts = opts or {}
 	local F = dofile(CQL_ROOT .. "/tests/fixtures/chains.lua")
 	T.chains = F
 	local quests = opts.quests or F.quests
+	if opts.extra then
+		local base = quests
+		quests = setmetatable({}, { __index = function(_, id)
+			local q, x = base[id], opts.extra[id]
+			if not x then
+				return q
+			end
+			local out = {}
+			for k, v in pairs(q or {}) do
+				out[k] = v
+			end
+			for k, v in pairs(x) do
+				out[k] = v
+			end
+			return out
+		end })
+	end
 	local api = opts.api or "both"
 	T.reads = { public = 0, internal = 0 }
 	local function row(t, id)
@@ -195,13 +216,51 @@ function T.FakeQuestie(opts)
 			end,
 			Quest = entity(quests), Npc = entity(F.npcs), Object = entity(F.objects),
 		}
+		if opts.items then
+			local items = entity(opts.items)
+			function items.GetAllIds()
+				local ids = {}
+				for id in pairs(opts.items) do
+					ids[#ids + 1] = id
+				end
+				table.sort(ids)
+				return ids
+			end
+			LibQuestieDB.Item = items
+		end
+	end
+	if opts.items then
+		function db.QueryItemSingle(id, field)
+			T.reads.internal = T.reads.internal + 1
+			local it = opts.items[id]
+			return it and it[field]
+		end
+	end
+	local zdb
+	if opts.zones then
+		local Z = opts.zones
+		zdb = {}
+		function zdb.IsDungeonZone(zid)
+			return (Z.dungeons or {})[zid] ~= nil
+		end
+		function zdb:GetUiMapIdByAreaId(zid)
+			return (Z.ui or {})[zid]
+		end
+		function zdb:GetDungeonLocation(zid)
+			local d = (Z.dungeons or {})[zid]
+			return d and d[2]
+		end
+		function zdb:GetLocalizedDungeonName(zid)
+			local d = (Z.dungeons or {})[zid]
+			return d and d[1]
+		end
 	end
 	local xp = {}
 	function xp:GetQuestLogRewardXP(id)
 		local q = quests[id]
 		return q and q.xp or 0
 	end
-	local mods = { QuestieDB = (api ~= "public") and db or nil, QuestXP = xp }
+	local mods = { QuestieDB = (api ~= "public") and db or nil, QuestXP = xp, ZoneDB = zdb }
 	QuestieLoader = { ImportModule = function(_, name)
 		return mods[name]
 	end }

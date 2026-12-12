@@ -288,9 +288,87 @@ def gold_seam():
     return down(img)
 
 
+def bead(fill, ring=None, ring_w=0.0, rim=None, rim_w=0.0):
+    # The chain rows' beads (quest-chain option C round 4, the mock's .bead): an 8-unit disc, filled or a ring
+    # (border-box: the ring inside the 8) on a dark fill, with an optional rim outside (box-shadow spread). Drawn on
+    # a 9.6-unit square (the disc and a 0.8 rim) in 32 px, centred.
+    x, y = grid(9.6, 9.6, 32, 32)
+    d = np.sqrt((x - 4.8) ** 2 + (y - 4.8) ** 2)
+    img = np.zeros(x.shape + (4,))
+    if rim:
+        on = d <= 4.0 + rim_w
+        img[on, :3] = hexrgb(rim)
+        img[on, 3] = 1.0
+    on = d <= 4.0
+    img[on, :3] = hexrgb(fill)
+    img[on, 3] = 1.0
+    if ring:
+        band = on & (d > 4.0 - ring_w)
+        img[band, :3] = hexrgb(ring)
+    return down(img)
+
+
+def map_area():
+    # The map's objective area (the mock's .area): an ellipse filled with a radial red, rgba(150,24,8) at 30 % in the
+    # middle, 18 % at 75 %, 6 % at the rim, and a 0.8-unit dashed rim rgba(110,14,4,.85); drawn on a 40-unit square in
+    # 128 px and stretched to each area's box in game (the dashes stretch with it).
+    x, y = grid(40.0, 40.0, 128, 128)
+    d = np.sqrt((x - 20.0) ** 2 + (y - 20.0) ** 2) / 20.0
+    a = np.interp(d, [0.0, 0.75, 1.0], [0.30, 0.18, 0.06])
+    a = np.where(d <= 1.0, a, 0.0)
+    img = np.zeros(x.shape + (4,))
+    img[..., :3] = np.array([150, 24, 8]) / 255.0
+    img[..., 3] = a
+    ang = np.arctan2(y - 20.0, x - 20.0)
+    dash = ((ang + np.pi) * 20.0 % 4.0) < 2.2
+    rim = (d <= 1.0) & (d > 1.0 - 0.8 / 20.0) & dash
+    img[rim, :3] = np.array([110, 14, 4]) / 255.0
+    img[rim, 3] = 0.85
+    return down(img)
+
+
+def map_pointer():
+    # A pin held on the map's edge points the way it lies (the mock's .ea:after): a gold #ffd100 wedge 4.5 long and 6.4
+    # across, pointing right, with a dark edge; on an 8-unit square in 32 px, rotated in game.
+    x, y = grid(8.0, 8.0, 32, 32)
+    tip, base, half = 6.25, 1.75, 3.2
+    t = (x - base) / (tip - base)
+    inside = (t >= 0) & (t <= 1) & (np.abs(y - 4.0) <= half * (1 - t))
+    edge = (t >= -0.12) & (t <= 1.08) & (np.abs(y - 4.0) <= half * (1 - t) + 0.55) & ~inside
+    img = np.zeros(x.shape + (4,))
+    img[edge, :3] = 0.0
+    img[edge, 3] = 0.75
+    img[inside, :3] = hexrgb("ffd100")
+    img[inside, 3] = 1.0
+    return down(img)
+
+
+
 def section_plate():
     im = Image.open(os.path.join(SRC, "SectionPlate.tga")).convert("RGBA")
     return np.asarray(im, dtype=np.float64) / 255.0
+
+
+def cap_line():
+    # The pane headers' foot line (header-ux round 2, the mock's .capline): 2.22 units down, black 25 % / #9a7a44 50 %
+    # / black 25 % (1 / 2 / 1 px at 1.8 px per unit), drawn as one texture like the seam so it keeps its gold when it
+    # lands between pixels. Light runs down y; it is stretched across the header.
+    _, y = grid(1.0, 1.0, 8, 8)
+    img = np.zeros(y.shape + (4,))
+    img[(y >= 0.25) & (y < 0.75), :3] = hexrgb("9a7a44")
+    img[..., 3] = 1.0
+    return down(img)
+
+
+def copied_png(name, size):
+    # A header-ux round 2 cut (../CQL-session-prompts/11-header/work/art2.py: from the game's own close box), kept
+    # in tools/art-src: drawn into the top-left of a size x size canvas (the button face is 36 px, the client wants
+    # powers of two; the code crops it with texture coordinates), its clear pixels bled.
+    im = Image.open(os.path.join(SRC, name + ".png")).convert("RGBA")
+    out = np.zeros((size, size, 4))
+    a = np.asarray(im, dtype=np.float64) / 255.0
+    out[: a.shape[0], : a.shape[1]] = a
+    return bleed(out)
 
 
 def elite_icon():
@@ -327,7 +405,18 @@ TEXTURES = {
     "EliteIcon": (elite_icon, 32, 32),
     "Cog": (None, 64, 64),
     "GoldSeam": (gold_seam, 8, 8),
+    "BeadDone": (lambda: bead("3f9c3f", rim="0d250d", rim_w=0.8), 32, 32),
+    "BeadCurrent": (lambda: bead("ffd100", rim="2a1a00", rim_w=0.8), 32, 32),
+    "BeadNext": (lambda: bead("15110c", ring="ffd100", ring_w=1.4), 32, 32),
+    "BeadLater": (lambda: bead("15110c", ring="7d766a", ring_w=1.2), 32, 32),
     "SectionPlate": (section_plate, 1024, 512),
+    "CapLine": (cap_line, 8, 8),
+    "RedSquare": (lambda: copied_png("rbtn", 64), 64, 64),
+    "GlyphCog": (lambda: copied_png("g_cog", 64), 64, 64),
+    "GlyphMinus": (lambda: copied_png("g_minus", 64), 64, 64),
+    "GlyphPlus": (lambda: copied_png("g_plus", 64), 64, 64),
+    "MapArea": (map_area, 128, 128),
+    "MapPointer": (map_pointer, 32, 32),
 }
 
 

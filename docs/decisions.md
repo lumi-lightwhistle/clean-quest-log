@@ -63,8 +63,8 @@ fixing it didn't satisfy the user. Don't bring the mock's shadow back, or add an
 `db.ideas.shadow` in saved variables is ignored. The repo before the change: `..\CQL-snapshots\shadow-before\`.
 
 ## Open deviations (BUILD-NOTES: reported, not "fixed")
-- **From M1:** the cog uses CQT's gear (Kerzo's can't ship); pill width depends on the game's space width; the
-  search box border is Blizzard's art; the elite tag mapping is unchecked in game (161 untagged); the Dash pattern
+- **From M1:** the cog uses CQT's gear (Kerzo's can't ship; since build 1 a gold glyph on a red square); the search
+  box border is Blizzard's art; the elite tag mapping is unchecked in game (161 untagged); the Dash pattern
   is unchecked.
 - **From M4:** the divider before "Turn all on" (PLAN lists none); the long-chain title knot sits 4.3 units left of
   the mock's (our fixed content width 380.53, the mock's longchain page has no scrollbar); the drop cap's height
@@ -126,6 +126,82 @@ M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5
 2. **Built on today's frame first** (the user's pick of the milestone, 11 Dec): the sections, seams, plate, strip,
    footer and tooltip, with the panes' tops kept at v 66 under today's toolbar until header-ux round 2 is built, and
    today's XP bar art until the XP bar FINAL is built. The page's text keeps its place (padL 17 + 2.465).
+
+## Build 1: headers (11 Dec 2026; the user's "Yes, build it" for the panes mock P, builds 1 to 3)
+1. **The picked header** (header-ux round 2): one header strip on each pane, 22.22 fill + 2.22 gold foot line, the
+   panes' tops at v 30.7. List: "All N/M" | "Ready N" tabs, search, the red − / + fold button. Page: "Zone  Level N",
+   a "Map" tab at the right end. The cog moves beside the x (red square, gold cog, "Options").
+2. **Removed with the toolbar:** the count pill, the "4" ready badge on the book, the toolbar's All button and its
+   link button, and the ideas "Tidy toolbar" and "Ready badge" (17 switches now; old saved switches are ignored).
+   `ns.BuildBadge` / `ns.RenderBadge` are in `tools/names-removed.txt`.
+3. **The three open questions** (answered in the brief): Esc closes the drawer first, then the window (as before);
+   the − / + button stays; the page's red "Quest chain · step N of M" line stays a link.
+4. **Until build 3:** Map opens and closes today's drawer, and is greyed (with a tooltip) when the drawer can't open
+   (no chain, or no Questie). The drawer's tab is hidden, so the wax seal is unseen until the map drawer replaces it.
+5. **The book's ring over the header:** the book is lifted above the panes (level +13) and cut to each frame's ring
+   hole; in Classic the portrait corner and its gild go with it (+14). Classic also gets a thin gold line above the
+   headers, as the painted frame has its own at v 30.4.
+6. **Ready filter:** the Ready tab shows only quests ready to turn in, keeps the player's closed zones, and selects
+   the first ready quest (log order) when the selected one isn't ready. It is view state (`S.flt`), not saved.
+
+## Build 2: chain and tray (12 Dec 2026; mock P open, builds 1 to 3)
+1. **The wider window replaces the drawer.** Map (or the page's red chain line) opens the chain pane inside the
+   frame: the window widens by 258 (836 -> 1094) to the right, at once (no tween), its left edge kept; the frame's
+   right side (Classic and painted Default Full / Trimmed, baked by `tools/themes/bake.py`) moves out. Shutting puts
+   the window back on the anchor it had, unless the player dragged the wide window (then its left / top is kept).
+   The sliding drawer, its edge tab, the stone and the wax seal are gone (`tools/names-removed.txt`).
+2. **The user's answers:** Esc shuts the pane first, then the window; the page's red "Quest chain · step N of M"
+   line opens the pane; only Default matters beyond Classic (Alliance, Horde, Elune and the leather band parked).
+3. **Map needs Questie itself** (`ns.PaneCan`: Questie's `API.isReady`, a selected quest, a chain); greyed with a
+   tooltip otherwise. The wish (`cdb.drawerWant`) is kept, so the pane comes back when Questie gets ready.
+4. **The boxes sit 2.5 left of the brief's**, as P1's outer edges do (the pane x 831.6, w 254.6; the tray under it on
+   the frame plate). The map slot (`F.mapSlot`) is 0 high until build 3; its gold foot rule shows only when it has
+   height.
+5. **Chain rows (option C round 4):** beads, "[lvl] Title", "+XP" (not on done steps), "NPC · Zone"; a click picks a
+   step (`S.pick`), a second click lets it go; a new quest resets the pick and the scroll. More than 3 done steps
+   fold the done ones (the mock's rule).
+6. **The tray** (BUILD-BRIEF §5): chain rewards (XP, steps, reputation summed per faction over every step, the final
+   step's items), a picked step, ready to turn in. Items come from the final step's details when the game has read
+   them, else from Questie's item index (`Data/QuestieRewards.lua`, built in 2 ms slices); the index can't tell a
+   choice from a fixed reward, so its items are labelled "Item" / "Items", never "Choose one". Not built: "an
+   objective picked on the map" (build 3).
+7. **The "Wax seal" idea is removed** with the tab (16 switches). Unused now and kept until the user says: `Seal`,
+   `Chevron`, `PathRing` TGAs and the drawer skin's `chain_*` TGAs.
+
+## Build 3: map (12 Dec 2026; mock P open and BUILD-BRIEF section 4, builds 1 to 3)
+1. **The user's answers:** Default theme only; Esc shuts the pane first (as build 2); the map is open by default.
+2. **The map spans the pane** (254.6 wide, 169.8 high at the art's 1024 x 683 aspect, its 2.22 rule under it). The
+   mock's map is 7.2 narrower and leaves a dark strip at its right (a mock glitch), so the chain rows sit 4.8 lower
+   than in the mock. Open deviation.
+3. **The game's own art:** the map's art layer (`C_Map.GetMapArtLayers` / `GetMapArtLayerTextures`) and the explored
+   overlays (`C_MapExplorationInfo.GetExploredMapTextures`, drawn as Blizzard's `MapExplorationDataProvider`), all
+   checked in the Forever UI source; the mock's `art\zone-maps\*.jpg` stand-ins are not shipped.
+4. **Pins by Questie's own path, not converted to TGA** (the task said "converted to TGA"): Questie's
+   `Icons\LICENSE.md` marks slay, loot, object, complete, available and interact "all rights reserved", so they are
+   read from `Interface\AddOns\Questie\Icons\` (as BUILD-BRIEF says) and none is copied. The map needs Questie
+   anyway. Open deviation.
+5. **Map for any quest once Questie is ready** (`ns.PaneCan` drops "has a chain"): a quest with no chain shows the
+   map and "Where to go" (its sub-header reads "Where to go"); Map's greyed tooltip now says "No quest selected." or
+   "The map and chain need Questie."
+6. **Dungeons** show on their own map (`ZoneDB:GetUiMapIdByAreaId`) at zoom 1, not fitted to the art's bounds; their
+   label ("X is inside", the dungeon, "Dungeon · entrance in Y") and chips "Inside X" / "Turn in Y". Open deviation.
+7. **The fold button (− / +) on every quest**; folded is view state (`S.mapShut`), kept across quests, not saved
+   (open after `/reload`).
+8. **The page's turn-in icon only where it fits:** the line keeps build 1's one-line rule (key, 5, value); the
+   10-unit icon follows 4 after the value only when the line has room, else it's left off and the line is unchanged
+   (6184's line in the mock has no room; a wrapped line never has one). The value is the link either way (hover
+   colour, "Show on the map"). Open deviation.
+9. **Held on the edge:** only the picked step's and the turn-in's pins (the mock's `edge()`); an objective's pin
+   outside the folded strip is cut off with the map (its lit area shows the way). The picked place's pin comes first,
+   so no "+N" bead hides it; a held pin under a bead has no pointer.
+10. **After the independent review (12 Dec):** goals match objectives exact names first, then the longest name
+    first ("Wolf Pelt" before "Wolf"), else by index; objectives follow Questie's objects / items / kill credits
+    "first" reordering; a chosen zone the quest no longer touches is dropped. **Build 2 changed:** a picked step
+    survives a log update (the chain is compared by its rows, not its table, which every model rebuild makes anew);
+    it still goes when the rows change or the quest does. Kept on purpose: the art is redrawn on a quest switch
+    (cheap, and it picks up newly explored overlays).
+11. **Limits:** at most 400 spawn points per zone per objective (`L.map.maxPts`); areas join points within 78 map
+    pixels; the arrow redraws every 0.2 s, the art only when the zone, size or quest changes.
 
 ## Non-goals (v1) (PLAN.md §7)
 - No hooks on Blizzard's quest log, world map, micro button or quest links: L, `/cql` and `OpenQuest` open the

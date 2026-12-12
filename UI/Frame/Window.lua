@@ -1,6 +1,7 @@
 -- Clean Quest Log: the window (ButtonFrameTemplate) and its opaque face, frame levels, and the drag with its saved
 -- position (PLAN.md 4.3). BuildFrame builds the rest in today's order: the art (UI/Frame/FrameArt.lua), the title
--- bar and badge (UI/Header/TitleBar.lua) and the toast (UI/Popups/Toast.lua).
+-- bar and badge (UI/Header/TitleBar.lua) and the toast (UI/Popups/Toast.lua). The wide window (build 2): while the
+-- chain pane is open the window is Layout `wide.dx` wider, its right side moved out (ns.SetWide).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -8,9 +9,11 @@ local F = ns.F
 local U = ns.U
 
 ------------------------------------------------------------------------------------------------------------------------
--- Levels (PLAN.md 4.3): window L; drawer subtree L+1..L+8; face L+10 (L+9 was the drop shadow's, now free);
--- NineSlice (with the gild drawn in it) L+11; every other child L+12 and up; the sections' seams L+20 (over the
--- panes' edges, under the popup); the popup above the rest. A painted theme (THEMES-PLAN.md 8.3) adds its art at
+-- Levels (PLAN.md 4.3): window L; face L+10 (L+9 was the drop shadow's, now free; L+1..L+8, the sliding drawer's
+-- until build 2, are free too); NineSlice (with the gild drawn in it) L+11; every other child L+12 and up (the pane
+-- headers, the chain pane and the tray included); the book
+-- and, in Classic, the ring's corner L+13 / L+14 (over the list's header); the sections' seams L+20 (over the panes'
+-- edges, under the popup); the popup above the rest. A painted theme (THEMES-PLAN.md 8.3) adds its art at
 -- L+21, over the panes' outer edges and the seams, and lifts the title, close box, toolbar and toast to L+22 over
 -- it; classic moves nothing. Re-run whenever L changes.
 ------------------------------------------------------------------------------------------------------------------------
@@ -22,10 +25,6 @@ function ns.ApplyLevels()
 	local base = f:GetFrameLevel()
 	F.level = base
 	local special = {}
-	if F.drawer then
-		ns.SetTreeLevel(F.drawer, base + 1)
-		special[F.drawer] = true
-	end
 	ns.SetTreeLevel(F.face, base + 10)
 	special[F.face] = true
 	if f.NineSlice then
@@ -38,6 +37,9 @@ function ns.ApplyLevels()
 	if F.seams then
 		special[F.seams] = true
 	end
+	if F.ring then
+		special[F.ring] = true
+	end
 	if F.themeArt then
 		special[F.themeArt] = true
 	end
@@ -45,6 +47,9 @@ function ns.ApplyLevels()
 		if not special[child] then
 			ns.SetTreeLevel(child, base + 12)
 		end
+	end
+	if F.ring then
+		ns.SetTreeLevel(F.ring, base + 13)
 	end
 	if F.seams then
 		ns.SetTreeLevel(F.seams, base + 20)
@@ -142,6 +147,16 @@ function ns.BuildFrame()
 		if F.moving then
 			F.moving = false
 			f:StopMovingOrSizing()
+			if F.wide then
+				-- the drag re-anchors to the nearest point of the 1094-wide frame: save its top left instead, so a
+				-- reload (or a close with L / x) puts the shut window's left edge where the wide one's was
+				local left, top = f:GetLeft(), f:GetTop()
+				if left and top then
+					f:ClearAllPoints()
+					f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+				end
+				F.wideMoved = true -- shutting keeps the dragged place (ns.SetWide)
+			end
 			savePoint(f)
 		end
 	end)
@@ -149,7 +164,85 @@ function ns.BuildFrame()
 	ns.BuildFrameStone(f, face)
 	ns.BuildTitleBar(f, face)
 	ns.BuildFrameGild(f, chrome)
-	ns.BuildBadge(chrome, f)
+	ns.BuildRing(f)
 	ns.BuildToast(f)
 	return f
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The wide window (build 2, 12 Dec 2026; mock P): the chain pane sits inside the window, which grows to the right
+------------------------------------------------------------------------------------------------------------------------
+function ns.IsWide()
+	return F.wide == true
+end
+
+-- Widens (on) or narrows the window at once, keeping its left edge. Opening remembers the shut anchor and pins the
+-- window by its top-left; shutting puts the shut anchor back (so a wide window the screen clamped leaves no shift),
+-- unless the player dragged the wide window: then its new left and top are kept and saved. Nothing happens when
+-- the width already matches.
+function ns.SetWide(on)
+	local f = ns.frame
+	on = on and true or false
+	if not f or (F.wide == true) == on then
+		return
+	end
+	if on then
+		F.shutPoint = { f:GetPoint(1) }
+		F.wideMoved = false
+		local left, top = f:GetLeft(), f:GetTop()
+		if left and top then
+			f:ClearAllPoints()
+			f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+		end
+	end
+	-- A dragged wide window may be anchored anywhere (the drag re-anchors it): its left and top are read before the
+	-- width changes.
+	local left, top = f:GetLeft(), f:GetTop()
+	F.wide = on
+	f:SetWidth(U(on and L.wide.w or L.win.w))
+	if not on then
+		local p = F.shutPoint
+		if F.wideMoved or not (p and p[1]) then
+			if left and top then
+				f:ClearAllPoints()
+				f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+				savePoint(f)
+			end
+		else
+			f:ClearAllPoints()
+			f:SetPoint(p[1], p[2] or UIParent, p[3] or p[1], p[4] or 0, p[5] or 0)
+		end
+		F.shutPoint, F.wideMoved = nil, nil
+	end
+	ns.PlaceWide()
+end
+
+-- What hangs off the window's right side or its centre follows the width: the close box and the cog (+dx), Classic's
+-- title knots (+dx / 2), the seams, Classic's line over the headers and a painted theme's art. The title and the
+-- toast are anchored to the window's top centre and follow by themselves; the NineSlice, the stone and its edges
+-- stretch.
+function ns.PlaceWide()
+	local f = ns.frame
+	local dx = ns.IsWide() and L.wide.dx or 0
+	if F.close then
+		ns.Place(F.close, f, L.close.x + dx, L.close.y, L.close.w, L.close.h)
+	end
+	if F.cog then
+		ns.Place(F.cog, f, L.cog.x + dx, L.cog.y, L.cog.w, L.cog.h)
+	end
+	for i, x in ipairs({ L.knots.x1, L.knots.x2 }) do
+		if F.knots and F.knots[i] then
+			ns.Place(F.knots[i], f, x + dx / 2, L.knots.y, L.knots.w, L.knots.h)
+		end
+	end
+	if ns.PlaceSeams then
+		ns.PlaceSeams()
+	end
+	if F.headTopLine then
+		local S = L.sec
+		ns.Place(F.headTopLine, f, S.xl, L.head.topLine, S.xr + dx - S.xl, L.head.line)
+	end
+	if ns.ThemeOn() then
+		ns.ApplyTheme()
+	end
 end

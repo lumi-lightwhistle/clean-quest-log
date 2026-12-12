@@ -78,6 +78,9 @@ function ns.BuildFrameGild(f, chrome)
 				g:SetBlendMode("ADD")
 				g:SetVertexColor(C.gild[1], C.gild[2], C.gild[3], 0.42) -- alpha: the polish over the frame art
 				F.gild[#F.gild + 1] = g
+				if piece == nine.TopLeftCorner then
+					F.gildCorner = g -- lifted with the corner over the list's header (ns.BuildRing)
+				end
 			end
 		end
 	end
@@ -121,8 +124,5 @@ function ns.ApplyFrameIdeas()
 	local painted = ns.ThemeOn() -- a painted theme has no knots (its plaque is behind the title)
 	for _, t in ipairs(F.knots) do
 		t:SetShown(ns.Idea("knots") and not painted)
-	end
-	if ns.ApplyDrawerStone then
-		ns.ApplyDrawerStone()
 	end
 end

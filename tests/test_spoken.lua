@@ -5,10 +5,12 @@ local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
 local D = B.states.default.boxes
 local TOL = 0.05
 
+-- A page region's box in the mock's window units (the page moved up under its header in build 1: y is measured back
+-- from where the mock's page starts).
 local function box(ns, region)
 	local wl, wt = WOW.AbsRect(ns.frame)
 	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
+	return { x = l - wl, y = wt - t - (ns.Layout.ps.y - D["div#ps"].y), w = r - l, h = t - b }
 end
 
 -- A stand-in for Spoken and Spoken_Quests' overlay: a queue of quest lines; the bound click plays or stops.

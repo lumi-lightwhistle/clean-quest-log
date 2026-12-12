@@ -279,6 +279,48 @@ function Logic.ChainXP(chain)
 	return total
 end
 
+-- The chain's rewards for the tray (build 2): xp = every row's, steps = the chain's length, rep = reputation summed per
+-- faction over every member quest of every row (largest first, then by faction ID; zero sums left out), items and
+-- choose = the last row's last member's (repOf(id) -> { { id, amount, name } }; itemsOf(id) -> { items, choose } or
+-- nil while unknown).
+function Logic.ChainRewards(chain, repOf, itemsOf)
+	local out = { xp = Logic.ChainXP(chain), steps = chain.total, rep = {}, items = {}, choose = false }
+	local by, list = {}, {}
+	for _, r in ipairs(chain.rows) do
+		for _, m in ipairs(r.ids or {}) do
+			for _, e in ipairs(repOf(m.id) or {}) do
+				local t = by[e.id]
+				if not t then
+					t = { id = e.id, name = e.name, amount = 0 }
+					by[e.id] = t
+					list[#list + 1] = t
+				end
+				t.amount = t.amount + e.amount
+			end
+		end
+	end
+	for _, t in ipairs(list) do
+		if t.amount ~= 0 then
+			out.rep[#out.rep + 1] = t
+		end
+	end
+	table.sort(out.rep, function(a, b)
+		if a.amount ~= b.amount then
+			return a.amount > b.amount
+		end
+		return a.id < b.id
+	end)
+	local last = chain.rows[#chain.rows]
+	local m = last and last.ids and last.ids[#last.ids]
+	local it = m and itemsOf(m.id)
+	if it then
+		out.items = it.items or {}
+		out.choose = it.choose and true or false
+	end
+	out.lastId = m and m.id
+	return out
+end
+
 -- The drawer is open only while the player wants it and the selected quest has a chain (syncDrawer); the wish is
 -- kept when it can't be honoured.
 function Logic.DrawerOpen(want, hasChain)

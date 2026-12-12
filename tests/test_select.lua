@@ -210,3 +210,64 @@ T.test("draw order: every row and the thumb's area sit above the list art after 
 	end
 	T.ok(ns.F.pageContent:GetFrameLevel() > ns.F.page:GetFrameLevel(), "the page text above the parchment")
 end)
+
+T.test("the list header's tabs: Ready selects the first ready quest when the selected one isn't; All shows all again",
+	function()
+		local ns = open(6184)
+		local M, F = ns.M, ns.F
+		local notReady
+		for _, q in ipairs(M.quests) do
+			notReady = notReady or (not q.ready and q.id)
+		end
+		ns.SelectQuest(notReady)
+		T.ok(F.all.on and not F.ready.on, "All chosen")
+		T.eq(F.all.count:GetText(), M.count .. "/" .. M.max)
+		T.eq(F.ready.count:GetText(), tostring(M.readyN))
+		F.ready:Click()
+		T.eq(ns.S.flt, "ready")
+		T.ok(F.ready.on and not F.all.on, "Ready chosen")
+		local first
+		for _, z in ipairs(M.zones) do
+			for _, q in ipairs(M.byZone[z]) do
+				first = first or (q.ready and q.id)
+			end
+		end
+		T.eq(ns.S.sel, first, "the first ready quest in log order")
+		for _, id in ipairs(drawn(ns)) do
+			T.ok(M.byId[id].ready, "only ready rows")
+		end
+		T.ok(rowFor(ns, first), "and it shows")
+		-- a ready quest picked under Ready stays picked when going back to All
+		F.all:Click()
+		T.eq(ns.S.flt, "all")
+		T.eq(ns.S.sel, first)
+		T.ok(#drawn(ns) > M.readyN or #drawn(ns) >= 20, "all rows back")
+		-- the selected quest already ready: Ready keeps it
+		F.ready:Click()
+		T.eq(ns.S.sel, first)
+	end)
+
+T.test("the list header's row: All, a rule, Ready, the search box, the fold button at the right end", function()
+	local ns = open(6184)
+	local F, L = ns.F, ns.Layout
+	local function x0(r)
+		local wl = WOW.AbsRect(ns.frame)
+		local l, _, r2 = WOW.AbsRect(r)
+		return l - wl, r2 - wl
+	end
+	local a0, a1 = x0(F.all)
+	local r0, r1 = x0(F.ready)
+	local s0 = x0(F.search)
+	local f0, f1 = x0(F.fold)
+	T.near(a0, L.listHead.tabX, 1e-6, "All at the tabs' start")
+	T.near(r0, a1 + L.head.divider.w, 1e-6, "Ready after the rule")
+	T.near(s0 - L.search.artL, r1 + L.listHead.searchGap, 1e-6, "the search box 6.67 after")
+	T.near(f1, L.listHead.x + L.listHead.w - L.listHead.endGap, 1e-6, "the fold button at the right end")
+	T.near(f1 - f0, 20, 1e-6)
+	-- the fold button: minus while every zone is open, plus once one is shut
+	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphMinus")
+	F.fold:Click()
+	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphPlus", "all shut: it opens them")
+	F.fold:Click()
+	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphMinus")
+end)

@@ -1,11 +1,11 @@
-"""The golden files (RESTRUCTURE-PLAN.md 5.1): the frame tree of 10 states (tests/golden/<state>.txt, built by
+"""The golden files (RESTRUCTURE-PLAN.md 5.1): the frame tree of 12 states (tests/golden/<state>.txt, built by
 tests/test_golden.lua) and the dispatch trace (tests/golden/dispatch.trace, built by tests/test_dispatch.lua). Every
 restructure step must leave them byte for byte; the golden and dispatch suites check that on every test run.
 
 Usage: python tools/golden.py [name ...]            compare today's code with the files and print each difference
        python tools/golden.py --update [name ...]   rewrite the files from today's code: only for a deliberate new
                                                     baseline (say so in docs/STATUS.md), never to make a step pass
-       python tools/golden.py --list                the names: the 10 states, then "dispatch"
+       python tools/golden.py --list                the names: the 12 states, then "dispatch"
 No names = all of them. Exit 0 when everything matches (or was written), 1 otherwise, 77 when lupa is missing.
 """
 import argparse

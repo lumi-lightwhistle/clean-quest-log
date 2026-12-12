@@ -14,6 +14,10 @@
 -- WOW.lockdown            InCombatLockdown(); WOW.inCombat drives the "[combat]" state driver
 -- WOW.bindings[key]       { owner, button } from SetOverrideBindingClick
 -- WOW.Fire(event, ...)    sends an event to every frame that registered it
+-- WOW.mapArt[uiMapID]     { layer = { layerWidth, layerHeight, tileWidth, tileHeight }, tiles = { fileID, ... } }:
+--                         the map's art layer (C_Map.GetMapArtLayers / GetMapArtLayerTextures); WOW.explored[uiMapID]
+--                         its explored overlays (C_MapExplorationInfo); WOW.playerMap, WOW.playerPos = { x, y } (0..1)
+--                         and WOW.facing: where the player stands (GetBestMapForUnit, GetPlayerMapPosition)
 -- WOW.Reset()             empties the game side; tests/run.lua calls it before each suite
 
 WOW = { now = 1000, frames = {}, printed = {}, calls = {} }
@@ -45,6 +49,8 @@ function WOW.Reset()
 	WOW.timers, WOW.tickers = {}, {}
 	WOW.popups = {}
 	WOW.maxQuests = 25
+	WOW.mapArt, WOW.explored = {}, {}
+	WOW.playerMap, WOW.playerPos, WOW.facing = nil, nil, nil
 	for i = 1, 4 do
 		local p = _G["StaticPopup" .. i]
 		if p then
@@ -1535,6 +1541,34 @@ function C_Map.GetAreaInfo(id)
 end
 function C_Map.GetMapInfo(id)
 	return WOW.mapInfo and WOW.mapInfo[id]
+end
+-- The map's art and where the player is (build 3's zone map).
+function C_Map.GetMapArtLayers(id)
+	local a = WOW.mapArt[id]
+	return a and { a.layer } or {}
+end
+function C_Map.GetMapArtLayerTextures(id, layer)
+	local a = WOW.mapArt[id]
+	return a and layer == 1 and a.tiles or {}
+end
+function C_Map.GetBestMapForUnit()
+	return WOW.playerMap
+end
+function C_Map.GetPlayerMapPosition(id)
+	local p = WOW.playerPos
+	if not (p and id == WOW.playerMap) then
+		return nil
+	end
+	return { GetXY = function()
+		return p[1], p[2]
+	end }
+end
+C_MapExplorationInfo = {}
+function C_MapExplorationInfo.GetExploredMapTextures(id)
+	return WOW.explored[id] or {}
+end
+function GetPlayerFacing()
+	return WOW.facing
 end
 -- The world map: OpenWorldMap(uiMapID) shows it at that map (WOW.worldMap records the last one).
 function OpenWorldMap(map)
