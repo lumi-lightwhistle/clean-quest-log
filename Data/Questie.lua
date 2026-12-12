@@ -199,6 +199,14 @@ function Q.ZoneName(zid)
 			end
 		end
 	end
+	-- Questie's own IDs for dungeons (Dire Maul 10026, Blackrock Depths 1585 ...) are no area and no map in this
+	-- client: the dungeon's name from ZoneDB
+	if zdb and type(zdb.GetLocalizedDungeonName) == "function" then
+		local ok, name = pcall(zdb.GetLocalizedDungeonName, zdb, zid)
+		if ok and type(name) == "string" and name ~= "" then
+			return name
+		end
+	end
 	return nil
 end
 

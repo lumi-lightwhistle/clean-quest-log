@@ -241,6 +241,29 @@ function Q.Dungeon(zid)
 	return out
 end
 
+-- A map this client has for zone zid: its own, else (a dungeon: ZoneDB's map IDs for instances are not in this
+-- client) its entrance zone's. Returns uiMapID, the zone it shows; nil when there is none.
+function Q.MapFor(zid)
+	local ui = Q.UiMap(zid)
+	local get = C_Map and C_Map.GetMapInfo
+	local function exists(m)
+		if not (m and get) then
+			return false
+		end
+		local ok, info = pcall(get, m)
+		return ok and type(info) == "table"
+	end
+	if exists(ui) then
+		return ui, zid
+	end
+	local d = Q.Dungeon(zid)
+	local door = d and d.zoneID and Q.UiMap(d.zoneID)
+	if exists(door) then
+		return door, d.zoneID
+	end
+	return nil
+end
+
 -- Drop the cached objectives (Questie became ready, Q.Reset(true)).
 function Q.ResetPlaces()
 	wipe(cache)

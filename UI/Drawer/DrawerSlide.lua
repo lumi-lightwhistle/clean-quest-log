@@ -139,7 +139,7 @@ end
 -- Opens the world map at a place ({ name, zone, zoneID, x, y }). Returns the uiMapID shown, or nil with a toast when
 -- the place has no map.
 function ns.ShowOnMap(p)
-	local map = p and p.zoneID and ns.Questie.UiMap(p.zoneID)
+	local map = p and p.zoneID and ns.Questie.MapFor(p.zoneID) -- a dungeon with no map: its entrance zone's
 	local open = rawget(_G, "OpenWorldMap")
 	if map and type(open) == "function" and pcall(open, map) then
 		return map

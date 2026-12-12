@@ -87,3 +87,15 @@ Logic.PlaceZones   B3  UI/Drawer/PlaceRules.lua: the zones of those rows, in ord
 Logic.ObjVerb      B3  UI/Drawer/PlaceRules.lua: Kill / Collect / Use / Destroy for an objective, pure
 Logic.ObjTray      B3  UI/Drawer/PlaceRules.lua: what the tray says for a picked objective, pure
 ns.MapZoneKnown    B3  UI/Drawer/MapView.lua: whether a chosen zone is still one the quest touches
+ns.Glide          TP  App/Lifecycle.lua: the wheel's glide the list, the page and the chain pane share (test and polish)
+ns.WheelDrawer    TP  UI/Drawer/ChainRender.lua: the chain pane's wheel, gliding (ns.ScrollDrawer stays immediate)
+ns.ToggleTrack     TP  UI/Footer/Buttons.lua: Track / Untrack with the game's watch-limit line (the Track button, the row menu)
+ns.IsTracked       TP  UI/Footer/Buttons.lua: whether a quest is watched (the row menu's Track / Untrack)
+ns.CanShare        TP  UI/Footer/Buttons.lua: whether a quest can be shared now (the row menu greys Share)
+ns.ShareQuest      TP  UI/Footer/Buttons.lua: share a quest (the Share button, the row menu)
+ns.ChatBox         TP  UI/List/Selection.lua: the chat's open edit box, if any (the row's chat-link click)
+ns.LinkQuest       TP  UI/List/Selection.lua: a quest's link into the chat (the row menu, the chat-link click)
+ns.OpenRowMenu     TP  UI/List/Selection.lua: the list row's right-click menu
+ns.XPHover        TP  UI/Footer/XPTips.lua: the XP bar's one tooltip owner, the pointer's x picking the bar's or the ready one
+ns.HeadMid        TP  UI/Header/Toolbar.lua: the headers' centre line for the frame picked (the alignment pass)
+ns.HeadAt         TP  UI/Header/Toolbar.lua: places a header item on that line, in from either end (the pane's header too)

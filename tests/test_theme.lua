@@ -232,11 +232,8 @@ T.test("Default's bar: fills from the model, the hit areas and their tooltips, b
 	T.near(hw, o.r - o.c, 0.01, "hit w")
 	T.near(hh, bh, 0.01, "hit h")
 	T.ok(Y.hit:GetFrameLevel() > Y.top:GetFrameLevel(), "the hit frame over the rim")
-	T.ok(Y.readyHit:GetFrameLevel() > Y.hit:GetFrameLevel(), "the ready segment over the bar's hit")
-	Y.readyHit:GetScript("OnEnter")(Y.readyHit)
-	T.eq(WOW.tooltip.lines[1].text, "Ready to turn in")
-	Y.hit:GetScript("OnEnter")(Y.hit)
-	T.ok(WOW.tooltip.lines[1].text:find("^Level"), "the rest of the bar: the bar's tooltip")
+	T.eq(Y.readyHit:IsMouseEnabled(), false, "one owner: the ready segment is a box, the bar's hit frame takes the mouse")
+	T.HoverXP(ns, Y.hit, Y.readyHit)
 	T.ok(Y.text:GetText():find("7,802 / 187,900", 1, true), "centre text")
 	-- switch to classic: only the classic bar takes the mouse; and back
 	ns.SetTheme("classic")
@@ -340,4 +337,54 @@ T.test("the ring over the list's header: the book cut to the hole, Classic's cor
 	ns.SetTheme("classic")
 	maskAt(L.ring.classic, "classic again")
 	T.ok(F.ringMetal:IsShown() and F.headTopLine:IsShown(), "classic again: corner and top line")
+end)
+
+T.test("the headers: one centre line per frame for every item, tabs from the top, 6.67 in from each end", function()
+	local ns = open({ theme = "default", themeDetail = "trimmed" }, { drawerWant = true })
+	local F, L = ns.F, ns.Layout
+	local H = L.head
+	-- an item's vertical centre, units down from its header's top (text: its capitals' centre, the ink drop taken off)
+	local function mid(region, head)
+		local _, t = WOW.AbsRect(head)
+		local _, rt, _, rb = WOW.AbsRect(region)
+		local drop = 0
+		if region:GetObjectType() == "FontString" then
+			drop = H.ink * select(2, region:GetFont()) / L.k
+		end
+		return (t - (rt + rb) / 2) / L.k - drop
+	end
+	local function check(want, what)
+		local items = {
+			{ F.all.label, F.listHead }, { F.all.count, F.listHead }, { F.ready.icon, F.listHead },
+			{ F.ready.label, F.listHead }, { F.search, F.listHead }, { F.fold, F.listHead },
+			{ F.pageHead.zone, F.pageHead }, { F.pageHead.level, F.pageHead }, { F.mapBtn.label, F.pageHead },
+			{ F.mapBtn.icon, F.pageHead }, { F.wingHead.icon, F.wingHead }, { F.wingHead.zone, F.wingHead },
+			{ F.wingHead.world.label, F.wingHead },
+		}
+		for i, it in ipairs(items) do
+			T.near(mid(it[1], it[2]), want, 0.01, what .. ": item " .. i .. " on the line")
+		end
+		for _, b in ipairs({ { F.all, F.listHead }, { F.ready, F.listHead }, { F.mapBtn, F.pageHead } }) do
+			local _, bt = WOW.AbsRect(b[1])
+			local _, ht = WOW.AbsRect(b[2])
+			T.near(bt, ht, 0.001, what .. ": a tab hangs from the header's top (its underline on the foot line)")
+		end
+	end
+	T.ok(ns.DrawerIsOpen(), "the pane open")
+	check(H.mid.trimmed, "Trimmed")
+	ns.SetThemeDetail("full")
+	check(H.mid.full, "Full")
+	ns.SetTheme("classic")
+	check(H.mid.classic, "Classic")
+	-- the same inset at both ends of every header
+	local function inset(region, head, side)
+		local hl, _, hr = WOW.AbsRect(head)
+		local l, _, r = WOW.AbsRect(region)
+		return (side == "left" and (l - hl) or (hr - r)) / L.k
+	end
+	T.near(inset(F.pageHead.zone, F.pageHead, "left"), 6.67, 0.01, "the zone")
+	T.near(inset(F.mapBtn, F.pageHead, "right"), 6.67, 0.01, "the Map button")
+	T.near(inset(F.fold, F.listHead, "right"), 6.67, 0.01, "the fold button")
+	T.near(inset(F.wingHead.icon, F.wingHead, "left"), 6.67, 0.01, "the pane's icon")
+	T.near(inset(F.wingHead.world.label, F.wingHead, "right"), 6.67, 0.01, "World map")
 end)

@@ -71,10 +71,25 @@ local function rowLeave(row)
 	end
 end
 
-local function rowClick(row)
+-- A click, as the game's quest log takes one: right opens the row menu (UI/List/Selection.lua); on a quest, the
+-- chat-link click with the chat box open links it and a shift-click tracks or untracks it (and selects it).
+local function rowClick(row, button)
 	local r = row.data
 	if not r then
 		return
+	end
+	if button == "RightButton" then
+		ns.OpenRowMenu(row, r)
+		return
+	end
+	local modified = rawget(_G, "IsModifiedClick")
+	if r.kind == "quest" and modified and modified("CHATLINK") and ns.ChatBox() then
+		ns.LinkQuest(r.q.id)
+		return
+	end
+	-- the game's quest-watch click (shift unless rebound)
+	if r.kind == "quest" and (modified and modified("QUESTWATCHTOGGLE") or not modified and IsShiftKeyDown()) then
+		ns.ToggleTrack(r.q.id)
 	end
 	if r.kind == "zone" then
 		Logic.ToggleZone(ns.S, ns.cdb.closed, r.zone)
@@ -88,7 +103,7 @@ local function makeRow(area, i)
 	local row = CreateFrame("Button", nil, area)
 	row:SetHeight(U(L.row.h))
 	row:SetPoint("TOPLEFT", area, "TOPLEFT", 0, -U((i - 1) * L.row.h))
-	row:RegisterForClicks("LeftButtonUp")
+	row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	row.hover = row:CreateTexture(nil, "BACKGROUND", nil, 1)
 	row.hover:SetAllPoints(row)
 	row.hover:Hide()

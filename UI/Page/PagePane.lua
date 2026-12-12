@@ -13,7 +13,7 @@ local P = {
 	title = { size = 19, lh = 21.85 }, body = { size = 14, lh = 17.5 }, chip = { size = 13, lh = 16.25 },
 	goal = { size = 13.5, lh = 16.875 }, small = { size = 13, lh = 16.25 }, head = { size = 16, lh = 17.6 },
 	chipGap = { x = 14, y = 3, icon = 4 }, cell = { w = 148.3, h = 38.9, gx = 6, gy = 5 },
-	plate = { icon = 39.4, gap = 2, min = 100, pad = 4, border = 9, font = 13 },
+	plate = { icon = 39.4, pad = 4, font = 13 },
 }
 ns.PageText = P
 
@@ -21,7 +21,7 @@ local U = ns.U
 
 local K = {}
 ns.PageKit = K
-K.MAP_ICON = "Interface\\AddOns\\Questie\\Icons\\map_scroll" -- Questie's own map icon (the header's Map button's)
+K.MAP_ICON = "Interface\\AddOns\\Questie\\Icons\\map_scroll.png" -- Questie's own map icon (the header's Map button's)
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Building
@@ -144,7 +144,7 @@ function ns.BuildPage()
 	thumb:SetWidth(U(L.thumb.w))
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
-		ns.ScrollPage(-delta * WHEEL)
+		ns.Glide("page", K.PageOff, K.SetPageOff, -delta * WHEEL, math.max(0, (F.pageHeight or L.ps.h) - L.ps.h))
 	end)
 
 	-- Blocks
@@ -253,6 +253,17 @@ function ns.ScrollPage(d)
 	drawScroll()
 end
 K.DrawScroll = drawScroll
+
+-- The wheel's glide reads and sets the offset (ns.Glide).
+function K.PageOff()
+	return ns.S.pageOff or 0
+end
+
+function K.SetPageOff(v)
+	ns.S.pageOff = v
+	drawScroll()
+	return ns.S.pageOff
+end
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Page ideas (PLAN.md 4.10): burn, trim

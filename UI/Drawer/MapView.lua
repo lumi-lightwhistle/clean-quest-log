@@ -96,6 +96,16 @@ function ns.MapContext()
 	ctx.zName = ctx.z and Q.ZoneName(ctx.z) or q.zone
 	ctx.dungeon = ctx.z and Q.Dungeon(ctx.z)
 	ctx.ui = ctx.z and Q.UiMap(ctx.z)
+	-- A dungeon with no art of its own (this client has no maps for instances): its entrance zone's map, the door
+	-- marked (artZ: the zone the art shows; its places are drawn too)
+	local d = ctx.dungeon
+	if d and d.zoneID and not K.HasArt(ctx.ui) then
+		local door = Q.UiMap(d.zoneID)
+		if K.HasArt(door) then
+			ctx.ui, ctx.artZ = door, d.zoneID
+			ctx.door = d.x and d.y and { x = d.x, y = d.y, name = d.name } or nil
+		end
+	end
 	if S.obj == "end" and pl["end"] then
 		ctx.obj, ctx.tray = "end", "end"
 	elseif type(S.obj) == "number" and pl.objs[S.obj] then

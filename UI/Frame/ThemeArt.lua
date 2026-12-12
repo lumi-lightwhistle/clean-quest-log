@@ -132,4 +132,8 @@ function ns.ApplyTheme()
 	if ns.M and ns.RenderXP then
 		ns.RenderXP()
 	end
+	if ns.M and F.listHead then
+		ns.RenderToolbar() -- the headers' centre line is the frame's (ns.HeadMid); RenderDrawer moves the pane's
+		ns.RenderDrawer()
+	end
 end

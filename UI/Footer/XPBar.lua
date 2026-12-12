@@ -180,21 +180,12 @@ function ns.BuildXP()
 	down:SetEndDelay(5.4 * 0.34)
 	down:SetOrder(1)
 
-	-- The ready (blue) segment's own tooltip: a frame over its box, above the spark, caps and ticks (which take no
-	-- mouse), placed by ns.RenderXP; the rest of the bar keeps the XP tooltip.
+	-- The ready (blue) segment's box, placed by ns.RenderXP: the bar owns both tooltips and the pointer's x picks one,
+	-- the ready tooltip over the box, the XP tooltip elsewhere (ns.XPHover).
 	local ready = CreateFrame("Frame", nil, top)
 	X.readyHit = ready
-	ready:EnableMouse(true)
 	ready:Hide()
-	ready:SetScript("OnEnter", function(self)
-		ns.ReadyTooltip(self)
-	end)
-	ready:SetScript("OnLeave", GameTooltip_Hide)
-
-	bar:SetScript("OnEnter", function(self)
-		ns.XPTooltip(self)
-	end)
-	bar:SetScript("OnLeave", GameTooltip_Hide)
+	ns.XPHover(bar, ready, ns.XPTooltip, ns.ReadyTooltip)
 	bar:SetScript("OnHide", function()
 		ag:Stop()
 	end)

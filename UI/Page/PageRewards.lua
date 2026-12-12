@@ -60,19 +60,36 @@ local function makeReward(parent)
 end
 K.MakeReward = makeReward
 
--- The XP (or money) plate: icon 39.4 x 38.9, 2 gap, then the name-frame plate (min 100, padding 4, 9-unit ends).
+-- The XP (or money) plate, drawn as a reward cell is: icon 39.4 x 38.9 and the name frame's plate at the cell's
+-- scale (38.9 / 41 a texel), joined under the icon's right edge and centred on it, the text 8 right of the icon and
+-- centred too. Three pieces (QuestInfoPlayerTitleFrame's), so a long amount stretches the middle, not the ends.
+local function texel()
+	return P.cell.h / 41
+end
+
 local function makePlate(parent)
+	local R, s = L.reward.slice, texel()
 	local p = CreateFrame("Frame", nil, parent)
 	p:SetHeight(U(P.cell.h))
 	p.icon = p:CreateTexture(nil, "ARTWORK")
 	p.icon:SetSize(U(P.plate.icon), U(P.cell.h))
 	p.icon:SetPoint("LEFT", p, "LEFT", 0, 0)
-	p.plate = p:CreateTexture(nil, "BACKGROUND")
-	p.plate:SetTexture(NAMEFRAME)
-	p.plate:SetPoint("TOPLEFT", p.icon, "TOPRIGHT", U(P.plate.gap), 0)
-	p.plate:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", 0, 0)
+	local function piece(c0, c1)
+		local t = p:CreateTexture(nil, "BACKGROUND")
+		t:SetTexture(NAMEFRAME)
+		t:SetTexCoord(c0 / 128, c1 / 128, R.t / 64, R.b / 64)
+		t:SetHeight(U((R.b - R.t) * s))
+		return t
+	end
+	p.left, p.mid, p.right = piece(R.l, R.cl), piece(R.cl, R.cr), piece(R.cr, R.r)
+	p.left:SetWidth(U((R.cl - R.l) * s))
+	p.left:SetPoint("LEFT", p.icon, "RIGHT", U(R.l * s - L.reward.frameL), 0)
+	p.right:SetWidth(U((R.r - R.cr) * s))
+	p.right:SetPoint("RIGHT", p, "RIGHT", 0, 0)
+	p.mid:SetPoint("TOPLEFT", p.left, "TOPRIGHT", 0, 0)
+	p.mid:SetPoint("BOTTOMRIGHT", p.right, "BOTTOMLEFT", 0, 0)
 	p.text = ns.Text(p, P.plate.font, { 1, 1, 1 })
-	p.text:SetPoint("LEFT", p.icon, "RIGHT", U(P.plate.gap + P.plate.border + P.plate.pad), 0)
+	p.text:SetPoint("LEFT", p.icon, "RIGHT", U(L.reward.nameL), 0)
 	return p
 end
 K.MakePlate = makePlate
@@ -155,8 +172,11 @@ local function plate(ctx, top, icon, text)
 	local p = K.Next(ctx, "plates")
 	p.icon:SetTexture(icon)
 	p.text:SetText(text)
-	local tw = max(P.plate.min, p.text:GetStringWidth() / L.k + 2 * P.plate.pad) + 2 * P.plate.border
-	p:SetWidth(U(P.plate.icon + P.plate.gap + tw))
+	-- as wide as a cell's plate, or the text, padded, before the right end
+	local R, s = L.reward.slice, texel()
+	local cell = R.l * s - L.reward.frameL + (R.r - R.l) * s
+	local need = L.reward.nameL + p.text:GetStringWidth() / L.k + P.plate.pad + (R.r - R.cr) * s
+	p:SetWidth(U(P.plate.icon + max(cell, need)))
 	p:ClearAllPoints()
 	p:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0), -U(top))
 	p:Show()
@@ -183,7 +203,8 @@ function K.AddRewards(ctx)
 				K.Add(ctx, 0, 0, plate, "plate", XP_ICON, Logic.Fmt(xp))
 			end
 			if money > 0 then
-				K.Add(ctx, 0, 0, plate, "plate", MONEY_ICON, moneyText(money))
+				-- under the XP plate, the cells' row gap between them (the plates are a cell's height)
+				K.Add(ctx, xp > 0 and P.cell.gy or 0, 0, plate, "plate", MONEY_ICON, moneyText(money))
 			end
 		end
 	end

@@ -8,7 +8,7 @@ local C = ns.C
 local F = ns.F
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local MAP_ICON = "Interface\\AddOns\\Questie\\Icons\\map_scroll"
+local MAP_ICON = "Interface\\AddOns\\Questie\\Icons\\map_scroll.png"
 
 local U = ns.U
 
@@ -78,7 +78,7 @@ local function buildHead(pane)
 	world:SetPoint("RIGHT", h, "TOPRIGHT", -U(W.worldR), -U(H.cap / 2))
 	world.label = ns.Text(world, W.world, C.paneSec)
 	world.label:SetText("World map")
-	world.label:SetPoint("RIGHT", world, "RIGHT", 0, 0)
+	world.label:SetPoint("RIGHT", world, "RIGHT", 0, 0) -- both moved onto the centre line by renderHead
 	world:SetWidth(U(K.Width(world.label)))
 	world:SetScript("OnEnter", function(self)
 		self.label:SetTextColor(C.gold[1], C.gold[2], C.gold[3])
@@ -155,7 +155,7 @@ local function buildArea(body)
 	F.chainThreads = {}
 	body:EnableMouseWheel(true)
 	body:SetScript("OnMouseWheel", function(_, delta)
-		ns.ScrollDrawer(-delta * W.wheel)
+		ns.WheelDrawer(-delta * W.wheel)
 	end)
 end
 

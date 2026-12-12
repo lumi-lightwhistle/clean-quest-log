@@ -1,6 +1,6 @@
 -- Clean Quest Log: the window's life: applying the ideas and rendering everything from the model, show / hide /
--- toggle with the 0.1 s ticker and the 1 s watchdog, and OpenQuest (PLAN.md 4.12, 4.2). Creates ns.Input, the
--- table the App files share.
+-- toggle with the 0.1 s ticker and the 1 s watchdog, the wheel's glide and OpenQuest (PLAN.md 4.12, 4.2). Creates
+-- ns.Input, the table the App files share.
 local _, ns = ...
 local F = ns.F
 local Snap = ns.Snapshot
@@ -137,6 +137,52 @@ function ns.Toggle()
 	else
 		ns.Show()
 	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The wheel's glide (the list, the page, the chain pane)
+------------------------------------------------------------------------------------------------------------------------
+-- A notch moves the pane's target and the offset eases to it, most of the way in a tenth of a second. get() reads
+-- the pane's offset; set(v) draws v and returns the offset it kept (clamped). Any other move (a reveal, a new quest)
+-- leaves the offset unlike the glide's last one and ends the glide.
+local glides, glider = {}, nil
+local function glide(self, el)
+	local k = 1 - math.exp(-24 * el)
+	local busy = false
+	for key, g in pairs(glides) do
+		local now = g.get()
+		local v = now + (g.to - now) * k
+		if math.abs(g.to - v) < 0.25 then
+			v = g.to
+		end
+		if now ~= g.at then
+			glides[key] = nil
+		else
+			g.at = g.set(v)
+			if g.at ~= v or v == g.to then
+				glides[key] = nil
+			else
+				busy = true
+			end
+		end
+	end
+	if not busy then
+		self:SetScript("OnUpdate", nil)
+	end
+end
+
+-- key names the pane; d is the notch's move and hi the pane's last offset, both in units.
+function ns.Glide(key, get, set, d, hi)
+	local now = get()
+	local g = glides[key]
+	if not g or g.at ~= now then
+		g = { to = now }
+		glides[key] = g
+	end
+	g.get, g.set, g.at = get, set, now
+	g.to = math.max(0, math.min(hi, g.to + d))
+	glider = glider or CreateFrame("Frame")
+	glider:SetScript("OnUpdate", glide)
 end
 
 -- OpenQuest (A6): true only when the quest is in the log and is now selected and shown: the window opens, a search

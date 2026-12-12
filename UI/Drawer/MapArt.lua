@@ -31,6 +31,11 @@ local function artLayer(ui)
 	return info, tex
 end
 
+-- True when map ui has an art layer to draw.
+function K.HasArt(ui)
+	return artLayer(ui) ~= nil
+end
+
 local function tile(n)
 	return K.Pooled(F.mapTiles, n, function()
 		return F.mapCanvas:CreateTexture(nil, "BACKGROUND", nil, 1)

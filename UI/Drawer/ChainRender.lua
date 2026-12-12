@@ -117,11 +117,31 @@ function ns.ScrollDrawer(d)
 	drawScroll(F.drawerTotal or 0)
 end
 
--- The header: the quest's zone, cut short before "World map".
+-- The wheel: the chain glides by d units (ns.Glide).
+local function chainOff()
+	return ns.S.drawerOff or 0
+end
+
+local function setChainOff(v)
+	ns.S.drawerOff = v
+	drawScroll(F.drawerTotal or 0)
+	return ns.S.drawerOff
+end
+
+function ns.WheelDrawer(d)
+	ns.Glide("chain", chainOff, setChainOff, d, math.max(0, (F.drawerTotal or 0) - areaH()))
+end
+
+-- The header: the quest's zone, cut short before "World map"; its items on the headers' centre line for the frame
+-- (ns.HeadAt), the icon and World map 6.67 in from its ends, as every header's.
 local function renderHead(q)
 	local W, H = L.wing, L.head
 	local h = F.wingHead
 	local x = W.zoneL + W.icon + W.iconGap
+	ns.HeadAt(h.icon, h, W.zoneL)
+	ns.HeadAt(h.zone, h, x)
+	ns.HeadAt(h.world, h, W.worldR, true)
+	ns.HeadAt(h.world.label, h, W.worldR, true)
 	local room = W.w - x - H.pad - W.worldR - K.Width(h.world.label)
 	K.Fit(h.zone, q and q.zone or "", room)
 end

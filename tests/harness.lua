@@ -143,6 +143,44 @@ function T.raises(fn, msg)
 	end
 end
 
+-- The XP bar's one tooltip owner (ns.XPHover): the pointer walked across the ready segment's box on the bar's hit
+-- frame. Over the box the ready tooltip; 1 unit past its end still the ready one, 2 past the bar's; back 1 past
+-- still the bar's, half a unit inside the ready one; leaving hides it.
+function T.HoverXP(ns, hit, ready)
+	local function at(x, from)
+		local edge = from == "left" and ready:GetLeft() or ready:GetRight()
+		WOW.cursorX = (edge + ns.U(x)) * hit:GetEffectiveScale()
+	end
+	local function tip()
+		return GameTooltip:IsShown() and WOW.tooltip.lines[1].text or nil
+	end
+	at(1, "left")
+	WOW.RunScript(hit, "OnEnter")
+	T.eq(tip(), "Ready to turn in", "over the ready segment: its tooltip")
+	at(1, "right")
+	WOW.RunScript(hit, "OnUpdate", 0.01)
+	T.eq(tip(), "Ready to turn in", "1 past its right end: still the ready tooltip, no flicker")
+	at(2, "right")
+	WOW.RunScript(hit, "OnUpdate", 0.01)
+	T.ok((tip() or ""):find("^Level"), "2 past: the bar's tooltip")
+	at(1, "right")
+	WOW.RunScript(hit, "OnUpdate", 0.01)
+	T.ok((tip() or ""):find("^Level"), "back to 1 past: still the bar's")
+	at(-0.5, "right")
+	WOW.RunScript(hit, "OnUpdate", 0.01)
+	T.eq(tip(), "Ready to turn in", "inside again: the ready tooltip")
+	at(-1, "left")
+	WOW.RunScript(hit, "OnUpdate", 0.01)
+	T.eq(tip(), "Ready to turn in", "1 before its left end: still the ready tooltip")
+	at(-2, "left")
+	WOW.RunScript(hit, "OnUpdate", 0.01)
+	T.ok((tip() or ""):find("^Level"), "2 before: the bar's")
+	WOW.RunScript(hit, "OnLeave")
+	T.eq(GameTooltip:IsShown(), false, "leaving the bar hides it")
+	T.eq(hit:GetScript("OnUpdate"), nil, "and stops following")
+	WOW.cursorX = nil
+end
+
 ------------------------------------------------------------------------------------------------------------------------
 -- A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from). Like the real
 -- install it offers both QuestieDB's public API (LibQuestieDB.Quest / .Npc / .Object with .Get, RequireContract) and

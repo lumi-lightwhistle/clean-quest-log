@@ -108,23 +108,16 @@ function ns.BuildXPF()
 	Y.text:ClearAllPoints()
 	Y.text:SetPoint("CENTER", f, "TOPLEFT", U(P.x + P.bw / 2), -U(P.y + P.f / 2))
 
-	-- Hover: the whole bar shows the bar's tooltip; the ready (blue / green) segment its own, above it
+	-- Hover: one owner, the whole bar's hit frame; over the ready (blue / green) segment's box (readyHit, no mouse of
+	-- its own) the ready tooltip, elsewhere the bar's (ns.XPHover)
 	local hit = CreateFrame("Frame", nil, top)
 	Y.hit = hit
 	ns.Place(hit, f, X.rim.x, P.y - 4, X.crest.x + X.crest.size / 2 - X.rim.x, P.f + 8)
 	hit:EnableMouse(true)
-	hit:SetScript("OnEnter", function(self)
-		ns.XPTooltip5(self)
-	end)
-	hit:SetScript("OnLeave", GameTooltip_Hide)
 	local ready = CreateFrame("Frame", nil, hit)
 	Y.readyHit = ready
-	ready:EnableMouse(true)
 	ready:Hide()
-	ready:SetScript("OnEnter", function(self)
-		ns.ReadyTooltip(self)
-	end)
-	ready:SetScript("OnLeave", GameTooltip_Hide)
+	ns.XPHover(hit, ready, ns.XPTooltip5, ns.ReadyTooltip)
 	ns.LevelNew(top)
 	ns.LevelNew(hit)
 	ns.LevelNew(ready)

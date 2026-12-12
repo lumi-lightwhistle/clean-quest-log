@@ -1,5 +1,6 @@
 -- Clean Quest Log: the list pane (PLAN.md 4.5): its art (fill, QuestLogBackground, inner line, trim rings), a
--- virtual list of pooled 18-unit rows over Logic.Rows, whole-row scrolling with a slim thumb, and the list ideas.
+-- virtual list of pooled 18-unit rows over Logic.Rows, scrolled by whole rows plus the part of a row the wheel's
+-- glide is through, a slim thumb, and the list ideas.
 -- Creates ns.ListKit, the helpers the UI/List files share (the rows are UI/List/ListRows.lua).
 local _, ns = ...
 local L = ns.Layout
@@ -69,7 +70,7 @@ function ns.BuildList()
 	thumb:Hide()
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
-		ns.ScrollList(-delta * WHEEL)
+		K.Wheel(-delta * WHEEL * L.row.h)
 	end)
 end
 
@@ -77,12 +78,40 @@ local function visibleH()
 	return L.ls.h
 end
 
--- Draw the pooled rows from ns.rows at the whole-row offset S.offset.
+-- The pooled rows lifted by S.frac units (the part of a row the wheel's glide is through; 0 at rest) and the thumb.
+local function placeRows()
+	local rows = ns.rows or {}
+	local S = ns.S
+	local H = visibleH()
+	local frac = S.frac or 0
+	for i, row in ipairs(F.rows) do
+		row:SetPoint("TOPLEFT", F.listArea, "TOPLEFT", 0, -U((i - 1) * L.row.h - frac))
+	end
+	local thumb = F.listThumb
+	if #rows * L.row.h > H then
+		local total = #rows * L.row.h
+		local th = max(L.thumb.minH, H * H / total)
+		local top = (S.offset * L.row.h + frac) / (total - H) * (H - th)
+		thumb:ClearAllPoints()
+		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", 0, -U(min(top, H - th)))
+		thumb:SetHeight(U(th))
+		thumb:Show()
+	else
+		thumb:Hide()
+	end
+end
+
+-- Draw the pooled rows from ns.rows at the whole-row offset S.offset (and S.frac: none at the last offset).
 function ns.DrawRows()
 	local rows = ns.rows or {}
 	local S = ns.S
 	local H = visibleH()
-	S.offset = max(0, min(S.offset or 0, Logic.MaxOffset(#rows, H, L.row.h)))
+	local last = Logic.MaxOffset(#rows, H, L.row.h)
+	local o = max(0, min(S.offset or 0, last))
+	if o ~= S.offset or o == last then
+		S.frac = 0
+	end
+	S.offset = o
 	local overflow = #rows * L.row.h > H
 	local rowW = overflow and L.row.wScroll or L.ls.w
 	for i, row in ipairs(F.rows) do
@@ -104,18 +133,7 @@ function ns.DrawRows()
 			row:Hide()
 		end
 	end
-	local thumb = F.listThumb
-	if overflow then
-		local total = #rows * L.row.h
-		local th = max(L.thumb.minH, H * H / total)
-		local top = (S.offset * L.row.h) / (total - H) * (H - th)
-		thumb:ClearAllPoints()
-		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", 0, -U(min(top, H - th)))
-		thumb:SetHeight(U(th))
-		thumb:Show()
-	else
-		thumb:Hide()
-	end
+	placeRows()
 end
 
 -- Rebuild the visible rows from the model and draw them; the headers follow (counts, the fold button's glyph).
@@ -132,12 +150,37 @@ end
 
 function ns.ScrollList(dRows)
 	ns.S.offset = (ns.S.offset or 0) + dRows
+	ns.S.frac = 0
 	ns.DrawRows()
+end
+
+-- The wheel: the list glides by d units (ns.Glide), the rows refilled only when the whole-row offset changes.
+local function listPos()
+	return (ns.S.offset or 0) * L.row.h + (ns.S.frac or 0)
+end
+
+local function setListPos(v)
+	local S = ns.S
+	local o = math.floor(v / L.row.h)
+	S.frac = v - o * L.row.h
+	if o ~= S.offset then
+		S.offset = o
+		ns.DrawRows()
+	else
+		placeRows()
+	end
+	return listPos()
+end
+
+function K.Wheel(d)
+	local rows = ns.rows or {}
+	ns.Glide("list", listPos, setListPos, d, Logic.MaxOffset(#rows, visibleH(), L.row.h) * L.row.h)
 end
 
 -- reveal(): scroll by whole rows so the selected row shows.
 function ns.Reveal()
 	ns.S.offset = Logic.Reveal(ns.rows or {}, ns.S.sel, ns.S.offset or 0, visibleH(), L.row.h)
+	ns.S.frac = 0
 	ns.DrawRows()
 end
 

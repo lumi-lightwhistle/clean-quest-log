@@ -1,6 +1,7 @@
 -- Clean Quest Log: the quest's buttons (Abandon / Track / Share) on the page's strip and their states (PLAN.md 4.9;
 -- the panes build moved them there and dropped Close, BUILD-BRIEF section 1: the header's x closes the window); the
--- abandon popup is UI/Popups/Abandon.lua (ns.Abandon, read at call time: it loads later).
+-- abandon popup is UI/Popups/Abandon.lua (ns.Abandon, read at call time: it loads later). Track and Share are
+-- shared with the list's row menu (ns.ToggleTrack, ns.ShareQuest).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -35,6 +36,42 @@ local function tracked(id)
 	return id and C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id) ~= nil or false
 end
 
+-- The game's watch limit: Constants.QuestWatchConsts in this client (25), MAX_WATCHABLE_QUESTS in the later ones.
+local function watchLimit()
+	local K = rawget(_G, "Constants")
+	local W = K and K.QuestWatchConsts
+	return W and W.MAX_QUEST_WATCHES or rawget(_G, "MAX_WATCHABLE_QUESTS")
+end
+
+-- Track or untrack a quest. At the game's watch limit nothing is added and the game's own red line says so, as its
+-- quest log does (QUEST_WATCH_TOO_MANY). Returns true when it changed.
+local function toggleTrack(id)
+	if not id then
+		return false
+	end
+	if tracked(id) then
+		C_QuestLog.RemoveQuestWatch(id)
+	else
+		local most = watchLimit()
+		local n = C_QuestLog.GetNumQuestWatches and C_QuestLog.GetNumQuestWatches() or 0
+		if most and n >= most then
+			local errors, say = rawget(_G, "UIErrorsFrame"), rawget(_G, "QUEST_WATCH_TOO_MANY")
+			if errors and say then
+				errors:AddMessage(say:format(most), 1.0, 0.1, 0.1, 1.0)
+			end
+			return false
+		end
+		C_QuestLog.AddQuestWatch(id)
+	end
+	Snap.Request(false)
+	ns.RenderButtons()
+	return true
+end
+ns.ToggleTrack = toggleTrack
+ns.IsTracked = tracked
+ns.CanShare = shareable
+ns.ShareQuest = share
+
 function ns.BuildButtons()
 	local f = ns.frame
 	local B = L.buttons
@@ -50,17 +87,7 @@ function ns.BuildButtons()
 		ns.Abandon.Open(selectedId())
 	end)
 	F.track:SetScript("OnClick", function()
-		local id = selectedId()
-		if not id then
-			return
-		end
-		if tracked(id) then
-			C_QuestLog.RemoveQuestWatch(id)
-		else
-			C_QuestLog.AddQuestWatch(id)
-		end
-		Snap.Request(false)
-		ns.RenderButtons()
+		toggleTrack(selectedId())
 	end)
 	F.share:SetScript("OnClick", function()
 		share(selectedId())

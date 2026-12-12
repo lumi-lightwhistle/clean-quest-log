@@ -8,7 +8,7 @@ unpack wipe
 # Frames, input, sound
 CreateFrame UIParent WorldFrame UISpecialFrames GameTooltip GameTooltip_Hide CreateColor GetCursorPosition
 GetPhysicalScreenSize PlaySound SOUNDKIT SlashCmdList InCombatLockdown RegisterStateDriver SetOverrideBindingClick
-ClearOverrideBindings GetBindingKey GetCVarBool NineSliceUtil C_Texture C_Timer C_AddOns
+ClearOverrideBindings GetBindingKey GetCVarBool NineSliceUtil C_Texture C_Timer C_AddOns IsShiftKeyDown
 
 # Quest log, items, map, player
 C_QuestLog C_Item Item C_Map C_MapExplorationInfo QuestUtil QuestLogPushQuest GetQuestLogRewardXP GetQuestLogQuestText

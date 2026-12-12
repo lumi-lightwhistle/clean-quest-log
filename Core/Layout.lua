@@ -49,18 +49,26 @@ local L = {
 	-- The pane headers (header-ux round 2 as the panes mock P draws them, ..\CQL-session-prompts\17-build-handoff\
 	-- mock-source\site app.js cap() and win.css .cap / .capline / .seg): one component on each pane, from the
 	-- section's top (sec.top) down: the fill (`cap`), then the foot line (`line`: black 1 px, gold 2 px, black 1 px),
-	-- then the pane's body. Items sit in a row, centred on the fill: a tab is `pad` + its parts `gap` apart + `pad`,
+	-- then the pane's body. Items sit in a row on one centre line, `mid` down from the header's top: the middle of the
+	-- dark strip the eye sees between the frame's gold line and the foot line's (measured in game, 12 Dec 2026, at
+	-- 1.8 px a unit: Classic's strip is the fill under its top line; a painted frame's dark band starts above the fill,
+	-- 1.94 units higher in Full, 1.67 in Trimmed). Boxes centre on it; text drops `ink` x its size, so its capitals'
+	-- ink centres on it (a font string's middle sits below its capitals). Every header's first and last items sit
+	-- 6.67 in from its ends (the zone's inset; the fold button, the Map button and World map end there too).
+	-- A tab is `pad` + its parts `gap` apart + `pad`,
 	-- labels 12 (#c9bfa6, gold when chosen), counts 11 (#a9a191); the chosen tab is lit 2 % to 15 % gold with a gold
 	-- underline over the foot line's gold (`under`, from the fill's top). Buttons and the search box are 20 high.
 	-- Classic draws a foot-line twin on top (`topLine`, the round 2 strip's top line); a painted frame has its own.
 	head = { y = 30.7, cap = 22.22, line = 2.22, font = 12, sec = 11, pad = 6.67, gap = 3.9, ctl = 20, glyph = 12.2,
-		divider = { w = 0.556, h = 13.3 }, under = { y = 22.78, h = 1.111 }, tabOn = { 0.02, 0.15 }, topLine = 28.48 },
+		divider = { w = 0.556, h = 13.3 }, under = { y = 22.78, h = 1.111 }, tabOn = { 0.02, 0.15 }, topLine = 28.48,
+		mid = { classic = 11.11, full = 9.17, trimmed = 9.44 }, ink = 0.03 },
 	-- The list's header: the tabs start past the book's ring (round 2's LIST_X0, 215 px: 62.11), then 6.67 to the
-	-- search box (it takes the rest), 3.3 to the fold button, 0.6 to the pane's right edge. ready: the "?" icon.
-	listHead = { x = 6.1, w = 394.035, tabX = 62.11, searchGap = 6.67, foldGap = 3.3, endGap = 0.6,
+	-- search box (it takes the rest), 3.3 to the fold button, 6.67 to the pane's right edge (0.6 before the
+	-- alignment pass, 12 Dec 2026). ready: the "?" icon.
+	listHead = { x = 6.1, w = 394.035, tabX = 62.11, searchGap = 6.67, foldGap = 3.3, endGap = 6.67,
 		ready = { w = 7.2, h = 11.8 } },
-	-- The page's header: the zone 6.67 in, the level 7.8 after it; the Map button 4.6 from the right end.
-	pageHead = { x = 403.535, w = 424.665, zoneL = 6.67, levelGap = 7.8, endGap = 4.6, icon = 13 },
+	-- The page's header: the zone 6.67 in, the level 7.8 after it; the Map button 6.67 from the right end (4.6 before).
+	pageHead = { x = 403.535, w = 424.665, zoneL = 6.67, levelGap = 7.8, endGap = 6.67, icon = 13 },
 	-- The search box: SearchBoxTemplate, 20 high in the list's header; its border art overhangs its frame (3.2 units
 	-- left, 2.1 short on the right, measured on the M1 screenshot), so the frame is moved by those to put the art on
 	-- the box. Inside: the 10 x 10 glass 7 in, text 22 in, placeholder Friz 12 #7d776c.
@@ -110,8 +118,10 @@ local L = {
 	strip = { x = 403.535, y = 476.2, w = 424.665, h = 26.6, shade = 0.18, shadeH = 0.4, btnB = 3.6 },
 	corner = { size = 20, out = 1 },
 	-- A reward plate: the name frame starts 10 back under the icon, the name 8 right of the icon, the count 3 in from
-	-- the icon's bottom-right corner.
-	reward = { frameL = 10, nameL = 8, countIn = 3 },
+	-- the icon's bottom-right corner. slice: the plate drawn in UI-QuestItemNameFrame (128 x 64 texels), columns l..r
+	-- and rows t..b, its ends l..cl and cr..r (QuestInfoPlayerTitleFrame's three pieces); the XP and money plates
+	-- stretch the middle.
+	reward = { frameL = 10, nameL = 8, countIn = 3, slice = { l = 10, cl = 15, cr = 106, r = 117, t = 10, b = 53 } },
 	link = { icon = 13 }, -- the chain link line's icon
 	-- Page: Read aloud button beside the title (.play), the turn-in line (.meta)
 	play = { size = 14.4, top = 3, gap = 8 },
@@ -171,7 +181,7 @@ local L = {
 	-- The pane: sec.top to sec.bot under its own header (Zone ... World map). Under the header: the map slot (build 3
 	-- sets its height; 0 until then) with the mock's 2.22 gold rule at its foot, the "Quest chain / Step N of M"
 	-- sub-header (.sh: 18 high, black 28 %, labels 9 in / 10 from the right), then the scroll area to sec.bot.
-	wing = { x = 831.6, y = 30.7, w = 254.6, h = 472.1, zoneL = 6.67, icon = 13, iconGap = 5.6, worldR = 9,
+	wing = { x = 831.6, y = 30.7, w = 254.6, h = 472.1, zoneL = 6.67, icon = 13, iconGap = 5.6, worldR = 6.67,
 		font = 12, world = 11, map = { h = 0, rule = 2.22 },
 		sub = { h = 18, padL = 9, padR = 10, font = 11.5, sec = 10.5, shade = 0.28 }, wheel = 62 },
 	-- A chain row (.cr, round 4): 31 high, 4 in from each side, the first 3 below the sub-header, 10 after the last.

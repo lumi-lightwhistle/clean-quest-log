@@ -336,6 +336,28 @@ T.test("the page: title, chips, objective, goals, description, rewards, XP plate
 		end
 	end
 	T.eq(table.concat(plates, " | "), ns.Logic.Fmt(12400) .. " | 1g 23s 45c", "XP then money")
+	-- the plates drawn as a cell is: the name frame joined under the icon's right edge, a cell's plate high and
+	-- centred on the icon, the text 8 right of the icon, centred; the money plate a cell row gap under the XP's
+	local k = ns.Layout.k
+	for _, p in ipairs(B.plates) do
+		if p:IsShown() then
+			local il, it, ir, ib = WOW.AbsRect(p.icon)
+			local ll, lt, _, lb = WOW.AbsRect(p.left)
+			local _, _, rr = WOW.AbsRect(p.right)
+			T.near((ll - ir) / k, -0.512, 0.01, "joined: the plate starts half a unit under the icon")
+			T.near((lt - lb) / k, 43 * 38.9 / 41, 0.01, "as high as a cell's plate (40.8)")
+			T.near((lt + lb) / 2, (it + ib) / 2, 0.001, "centred on the icon")
+			T.near((rr - il) / k, 39.4 - 0.512 + 107 * 38.9 / 41, 0.01, "a short amount: a cell's width")
+			local _, rel, _, x, y = p.text:GetPoint(1)
+			T.eq(rel, p.icon)
+			T.near(x / k, 8, 1e-6, "the text where a cell's name starts")
+			T.eq(y, 0, "centred")
+		end
+	end
+	local _, xpTop, _, xpBottom = WOW.AbsRect(B.plates[1])
+	local _, moneyTop = WOW.AbsRect(B.plates[2])
+	T.near((xpBottom - moneyTop) / k, 5, 0.01, "a cell row's gap between the plates")
+	T.ok(xpTop > moneyTop, "XP above money")
 	-- the second reward column at 148.3 + 6
 	local c1, c2 = B.cells[1], B.cells[2]
 	local l1 = WOW.AbsRect(c1)

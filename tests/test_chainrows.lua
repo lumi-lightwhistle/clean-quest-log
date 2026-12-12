@@ -202,6 +202,7 @@ T.test("the map slot: everything below follows the map; folding it gives the row
 	T.near(rb.w, 254.6 - L.thumb.w - 8, 0.01, "rows narrower by the thumb")
 	local y0 = box(ns, rows(ns)[1]).y
 	WOW.RunScript(F.drawerBody, "OnMouseWheel", -1)
+	WOW.Advance(1)
 	T.near(box(ns, rows(ns)[1]).y, y0 - 62, 0.01, "one wheel step: 62 (two rows)")
 	ns.FoldMap(true)
 	T.near(box(ns, F.map).h, 44, 0.01, "folded: the 44 strip")

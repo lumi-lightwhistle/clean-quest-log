@@ -16,6 +16,13 @@ local cos, sin = math.cos, math.sin
 ------------------------------------------------------------------------------------------------------------------------
 -- Rendering
 ------------------------------------------------------------------------------------------------------------------------
+-- True when zone z's places belong on the map shown: its zone, or the zone whose art stands in for a dungeon's.
+-- On a dungeon drawn on its entrance zone, only that zone's places: the dungeon's own coordinates are on its own
+-- map, so the door, the label and the chips stand for them.
+local function shown(ctx, z)
+	return z ~= nil and z == (ctx.artZ or ctx.z)
+end
+
 local function area(n)
 	return K.Pooled(F.mapAreas, n, function()
 		local t = F.mapCanvas:CreateTexture(nil, "BORDER")
@@ -29,7 +36,7 @@ local function drawAreas(ctx, v)
 	local P = L.map
 	local n = 0
 	for _, o in ipairs(ctx.pl.objs) do
-		if o.z == ctx.z and o.pts and not o.done then
+		if shown(ctx, o.z) and o.pts and not o.done then
 			o.clusters = Logic.MapClusters(o.pts)
 			for _, c in ipairs(o.clusters) do
 				n = n + 1
@@ -75,7 +82,7 @@ local function pinPlaces(ctx, v, top)
 			out[#out + 1] = p
 		end
 	end
-	if ctx.step and ctx.step.zoneID == ctx.z and ctx.step.x then
+	if ctx.step and shown(ctx, ctx.step.zoneID) and ctx.step.x then
 		local r = ctx.stepRow
 		local x, y = Logic.MapPoint(v, ctx.step.x, ctx.step.y)
 		add({ icon = K.PIN.step, grey = r.state == "future" or r.state == "done", name = ctx.step.name,
@@ -84,13 +91,22 @@ local function pinPlaces(ctx, v, top)
 			x, y, true)
 	end
 	local e = pl["end"]
-	if e and e.z == ctx.z and e.x then
+	if e and shown(ctx, e.z) and e.x then
 		local x, y = Logic.MapPoint(v, e.x, e.y)
 		add({ key = "end", icon = K.PIN["end"], grey = not e.ready, picked = ctx.obj == "end", name = e.name,
 			title = e.name,
 			lines = { { key = e.ready and "Ready to turn in" or "Turn in here when it's done", dim = not e.ready },
 				{ key = Q.ZoneName(e.z) or "", value = ("%.1f, %.1f"):format(e.x, e.y), dim = true },
 				{ key = "Click to show it in the tray", dim = true } } }, x, y, true)
+	end
+	-- a dungeon drawn on its entrance zone: its door (the game's own dungeon icon)
+	local door = ctx.door
+	if door then
+		local x, y = Logic.MapPoint(v, door.x, door.y)
+		add({ atlas = "Dungeon", name = door.name, title = door.name or "",
+			lines = { { key = "Dungeon entrance" },
+				{ key = Q.ZoneName(ctx.artZ) or "", value = ("%.1f, %.1f"):format(door.x, door.y), dim = true } } },
+			x, y, true)
 	end
 	local objs = {}
 	for _, o in ipairs(pl.objs) do
@@ -132,7 +148,8 @@ local function drawPointers(places)
 	K.HideFrom(F.mapPointers, held + 1)
 end
 
-local function drawPins(ctx, v, top)
+-- lift: the dungeon's label is shown, so the door's pin goes above it (a child of the label).
+local function drawPins(ctx, v, top, lift)
 	local P = L.map
 	local places = pinPlaces(ctx, v, top)
 	local beads = Logic.MapGroups(places)
@@ -142,8 +159,18 @@ local function drawPins(ctx, v, top)
 		if not p.hidden then
 			n = n + 1
 			local b = K.Pooled(F.mapPinList, n, K.MakePin)
+			local parent = (p.atlas and lift) and F.mapDungeon or F.mapPins
+			if b:GetParent() ~= parent then
+				b:SetParent(parent)
+				ns.LevelNew(b)
+			end
 			b.place = p
-			b.icon:SetTexture(p.icon)
+			if p.atlas then
+				b.icon:SetAtlas(p.atlas)
+			else
+				b.icon:SetTexture(p.icon)
+				b.icon:SetTexCoord(0, 1, 0, 1) -- a pin that showed the door's atlas keeps its crop otherwise
+			end
 			b.icon:SetDesaturated(p.grey and true or false)
 			local s = P.pin * (p.hot and P.hot or 1)
 			b:SetSize(U(s), U(s))
@@ -263,6 +290,9 @@ function ns.RenderMap(ctx)
 	local v
 	if shut then
 		local fx, fy = Logic.MapFocus(ctx.pl, ctx.z, ctx.step, S.obj)
+		if ctx.door and not (ctx.step and ctx.step.zoneID == ctx.z) then -- a dungeon on its entrance zone: the door
+			fx, fy = ctx.door.x, ctx.door.y
+		end
 		v = Logic.MapView(w, h, P.stripZoom, fx - P.stripShift / P.stripZoom, fy)
 	else
 		v = Logic.MapView(w, h, 1, 50, 50)
@@ -295,7 +325,7 @@ function ns.RenderMap(ctx)
 		K.HideFrom(F.mapChips, 1)
 	end
 	if not blank then
-		drawPins(ctx, v, chipsEnd and (chipsEnd + P.edge.m) or P.edge.top)
+		drawPins(ctx, v, chipsEnd and (chipsEnd + P.edge.m) or P.edge.top, ctx.dungeon ~= nil and not shut)
 	end
 	drawDungeon(ctx, not shut and not blank)
 	-- Questie knows nothing: the map dimmed and, open, saying so

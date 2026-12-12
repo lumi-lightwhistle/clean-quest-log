@@ -85,11 +85,20 @@ T.test("moves keep the selected row in view, scrolling by whole rows", function(
 	T.eq(ns.S.offset, 1, "the first quest's row at the top; its header stays above, as the mock's reveal()")
 end)
 
-T.test("the drawn rows are the rows at the offset; the wheel scrolls three rows and clamps", function()
+T.test("the drawn rows are the rows at the offset; the wheel glides three rows and clamps", function()
 	local ns = open(7261)
 	local area = ns.F.list
+	local y1 = ns.F.rows[1]:GetTop()
 	WOW.RunScript(area, "OnMouseWheel", -1)
+	WOW.NextFrame()
+	WOW.NextFrame()
+	T.eq(ns.S.offset, 0, "a frame into the glide: still on the first row")
+	T.ok(ns.S.frac > 0 and ns.S.frac < 18, "lifted by part of a row")
+	T.near(ns.F.rows[1]:GetTop(), y1 + ns.U(ns.S.frac), 0.001, "the rows ride up by that part")
+	WOW.Advance(1)
 	T.eq(ns.S.offset, 3)
+	T.eq(ns.S.frac, 0, "at rest on a whole row")
+	T.near(ns.F.rows[1]:GetTop(), y1, 0.001)
 	for i, row in ipairs(ns.F.rows) do
 		if row:IsShown() then
 			T.ok(row.data == ns.rows[3 + i], "row " .. i .. " draws rows[offset + i]")
@@ -98,11 +107,19 @@ T.test("the drawn rows are the rows at the offset; the wheel scrolls three rows 
 	for _ = 1, 50 do
 		WOW.RunScript(area, "OnMouseWheel", -1)
 	end
+	WOW.Advance(1)
 	T.eq(ns.S.offset, ns.Logic.MaxOffset(#ns.rows, ns.Layout.ls.h, 18))
 	for _ = 1, 50 do
 		WOW.RunScript(area, "OnMouseWheel", 1)
 	end
+	WOW.Advance(1)
 	T.eq(ns.S.offset, 0)
+	WOW.RunScript(area, "OnMouseWheel", -1)
+	WOW.NextFrame()
+	ns.Reveal()
+	WOW.Advance(1)
+	T.eq(ns.S.offset, 0, "another move (a reveal) ends the glide")
+	T.eq(ns.S.frac, 0)
 	T.eq(ns.S.sel, 7261, "the wheel never changes the selection")
 end)
 
@@ -270,4 +287,203 @@ T.test("the list header's row: All, a rule, Ready, the search box, the fold butt
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphPlus", "all shut: it opens them")
 	F.fold:Click()
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphMinus")
+end)
+
+------------------------------------------------------------------------------------------------------------------------
+-- The row menu (right-click), the chat-link click and the shift-click (the game's quest log's own clicks)
+------------------------------------------------------------------------------------------------------------------------
+-- A MenuUtil stand-in that records the items (Blizzard_Menu's root description; SetEnabled on the proxy).
+local function fakeMenu()
+	local log = { opened = 0 }
+	MenuUtil = { CreateContextMenu = function(owner, gen)
+		log.opened = log.opened + 1
+		log.owner = owner
+		local items, root = {}, {}
+		local function add(it)
+			items[#items + 1] = it
+			return { SetEnabled = function(_, e)
+				it.enabled = e
+			end }
+		end
+		function root:CreateTitle(text)
+			return add({ text = text })
+		end
+		function root:CreateDivider()
+			return add({ divider = true })
+		end
+		function root:CreateButton(text, fn)
+			return add({ text = text, fn = fn })
+		end
+		gen(owner, root)
+		log.items = items
+	end }
+	return log
+end
+
+local function shape(log)
+	local out = {}
+	for _, it in ipairs(log.items) do
+		out[#out + 1] = it.divider and "--" or (it.text .. (it.enabled == false and " (off)" or ""))
+	end
+	return table.concat(out, " | ")
+end
+
+local function pick(log, text)
+	for _, it in ipairs(log.items) do
+		if it.text == text then
+			return it.fn()
+		end
+	end
+	error("no menu item " .. text)
+end
+
+T.test("right-click on a quest row: the game's menu for that quest; Track flips; Abandon opens our popup", function()
+	local log = fakeMenu()
+	local ns = open(6184)
+	local q = ns.M.quests[2]
+	local row = rowFor(ns, q.id)
+	WOW.RunScript(row, "OnClick", "RightButton")
+	T.eq(log.opened, 1)
+	T.eq(log.owner, row)
+	T.eq(ns.S.sel, 6184, "a right-click doesn't select")
+	local track = ns.IsTracked(q.id) and "Untrack" or "Track"
+	T.eq(shape(log), q.title .. " | " .. track .. " | Share quest (off) | Abandon | Link in chat | -- | Show on map (off)"
+		.. " | -- | Collapse this zone", "solo: Share greyed; no Questie: no map")
+	pick(log, track)
+	T.eq(ns.IsTracked(q.id), track == "Track")
+	WOW.RunScript(row, "OnClick", "RightButton")
+	T.ok(shape(log):find(track == "Track" and "| Untrack |" or "| Track |", 1, true), "the label follows")
+	pick(log, "Abandon")
+	T.eq(ns.S.sel, q.id, "Abandon selects the quest it names")
+	T.eq(ns.Abandon.id, q.id)
+	T.ok(ns.F.popup:IsShown(), "our own popup")
+	ns.Abandon.Close()
+	WOW.RunScript(rowFor(ns, q.id), "OnClick", "RightButton")
+	pick(log, "Collapse this zone")
+	T.eq(rowFor(ns, q.id), nil, "its zone shut")
+	T.eq(ns.cdb.closed[q.zone], true)
+	MenuUtil = nil
+	T.eq(ns.OpenRowMenu(zoneRow(ns, q.zone), zoneRow(ns, q.zone).data), false, "no MenuUtil: nothing opens")
+end)
+
+T.test("Track at the game's watch limit: nothing added and the game's own red line", function()
+	local ns = open(6184)
+	local said
+	Constants = { QuestWatchConsts = { MAX_QUEST_WATCHES = 25 } } -- this client's (MAX_WATCHABLE_QUESTS is nil)
+	QUEST_WATCH_TOO_MANY = "You may only watch %d quests at a time."
+	UIErrorsFrame = { AddMessage = function(_, text, r, g, b)
+		said = { text, r, g, b }
+	end }
+	C_QuestLog.GetNumQuestWatches = function()
+		return 25
+	end
+	WOW.watches = {}
+	ns.F.track:Click()
+	T.eq(ns.IsTracked(6184), false)
+	T.eq(said[1], "You may only watch 25 quests at a time.")
+	T.eq(said[2] .. "," .. said[3] .. "," .. said[4], "1,0.1,0.1", "the game's colour for it")
+	C_QuestLog.GetNumQuestWatches = function()
+		return 24
+	end
+	ns.F.track:Click()
+	T.eq(ns.IsTracked(6184), true, "under the limit it tracks")
+	Constants, QUEST_WATCH_TOO_MANY, UIErrorsFrame, C_QuestLog.GetNumQuestWatches = nil, nil, nil, nil
+end)
+
+T.test("right-click on a zone header: this zone, then Collapse all / Expand all (greyed when nothing to do)", function()
+	local log = fakeMenu()
+	local ns = open(6184)
+	local z = ns.M.quests[1].zone
+	WOW.RunScript(zoneRow(ns, z), "OnClick", "RightButton")
+	T.eq(shape(log), z .. " | Collapse | -- | Collapse all | Expand all (off)")
+	pick(log, "Collapse")
+	T.eq(ns.cdb.closed[z], true)
+	WOW.RunScript(zoneRow(ns, z), "OnClick", "RightButton")
+	T.eq(shape(log), z .. " | Expand | -- | Collapse all | Expand all", "some shut: both")
+	pick(log, "Collapse all")
+	for _, r in ipairs(ns.rows) do
+		T.ok(r.kind ~= "zone" or not r.open, "every zone shut, the one shut before too")
+	end
+	WOW.RunScript(zoneRow(ns, z), "OnClick", "RightButton")
+	T.eq(shape(log), z .. " | Expand | -- | Collapse all (off) | Expand all")
+	pick(log, "Expand all")
+	for _, r in ipairs(ns.rows) do
+		T.ok(r.kind ~= "zone" or r.open, "every zone open")
+	end
+	MenuUtil = nil
+end)
+
+T.test("Show on map and Show quest chain open the pane on that quest, the map open or folded", function()
+	local log = fakeMenu()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ cdb = { selected = 6184 } })
+	ns.Show()
+	ns.SelectQuest(6184)
+	local row = rowFor(ns, 4726)
+	T.ok(row, "the chained quest's row")
+	WOW.RunScript(row, "OnClick", "RightButton")
+	T.ok(shape(log):find("| Show on map | Show quest chain |", 1, true), "Questie ready, a chain: both")
+	pick(log, "Show quest chain")
+	T.eq(ns.S.sel, 4726)
+	T.eq(ns.S.want, true, "the pane wished open")
+	T.eq(ns.S.mapShut, true, "the map folded: the chain has the room")
+	WOW.RunScript(rowFor(ns, 4726), "OnClick", "RightButton")
+	pick(log, "Show on map")
+	T.eq(ns.S.mapShut, false, "the map open")
+	T.eq(ns.S.want, true)
+	MenuUtil = nil
+end)
+
+T.test("Link in chat; the chat-link click links with the chat box open; a shift-click tracks and selects", function()
+	local log = fakeMenu()
+	local ns = open(6184)
+	local id = ns.M.quests[2].id
+	local box, put, opened
+	GetQuestLink = function(q)
+		return "[link " .. q .. "]"
+	end
+	ChatFrameUtil = {
+		GetActiveWindow = function()
+			return box
+		end,
+		InsertLink = function(text)
+			put = text
+			return true
+		end,
+		OpenChat = function(text)
+			opened = text
+		end,
+	}
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
+	pick(log, "Link in chat")
+	T.eq(opened, "[link " .. id .. "]", "no chat box open: a new one opened with the link")
+	box = {}
+	T.eq(ns.LinkQuest(id), true)
+	T.eq(put, "[link " .. id .. "]", "a chat box open: into it")
+	put = nil
+	IsModifiedClick = function(k)
+		return k == "CHATLINK"
+	end
+	WOW.RunScript(rowFor(ns, id), "OnClick", "LeftButton")
+	T.eq(put, "[link " .. id .. "]", "the chat-link click links")
+	T.eq(ns.S.sel, 6184, "and doesn't select")
+	box = nil
+	IsModifiedClick = nil
+	local shift = IsShiftKeyDown
+	IsShiftKeyDown = function()
+		return true
+	end
+	WOW.watches = {}
+	WOW.RunScript(rowFor(ns, id), "OnClick", "LeftButton")
+	T.eq(ns.IsTracked(id), true, "shift-click tracks")
+	T.eq(ns.S.sel, id, "and selects, as the game's log")
+	IsShiftKeyDown = shift
+	IsModifiedClick = function(k)
+		return k == "QUESTWATCHTOGGLE"
+	end
+	WOW.RunScript(rowFor(ns, id), "OnClick", "LeftButton")
+	T.eq(ns.IsTracked(id), false, "the game's quest-watch click (rebindable) untracks")
+	IsModifiedClick = nil
+	GetQuestLink, ChatFrameUtil, MenuUtil = nil, nil, nil
 end)

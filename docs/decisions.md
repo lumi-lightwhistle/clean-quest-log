@@ -183,7 +183,7 @@ M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5
 5. **Map for any quest once Questie is ready** (`ns.PaneCan` drops "has a chain"): a quest with no chain shows the
    map and "Where to go" (its sub-header reads "Where to go"); Map's greyed tooltip now says "No quest selected." or
    "The map and chain need Questie."
-6. **Dungeons** show on their own map (`ZoneDB:GetUiMapIdByAreaId`) at zoom 1, not fitted to the art's bounds; their
+6. **Dungeons** (replaced 12 Dec: entrance zone, see "The test-and-fix pass") show on their own map (`ZoneDB:GetUiMapIdByAreaId`) at zoom 1, not fitted to the art's bounds; their
    label ("X is inside", the dungeon, "Dungeon · entrance in Y") and chips "Inside X" / "Turn in Y". Open deviation.
 7. **The fold button (− / +) on every quest**; folded is view state (`S.mapShut`), kept across quests, not saved
    (open after `/reload`).
@@ -202,6 +202,31 @@ M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5
     (cheap, and it picks up newly explored overlays).
 11. **Limits:** at most 400 spawn points per zone per objective (`L.map.maxPts`); areas join points within 78 map
     pixels; the arrow redraws every 0.2 s, the art only when the zone, size or quest changes.
+
+## The test-and-fix pass (12 Dec 2026; `..\CQL-session-prompts\18-test-and-polish\ingame-test-and-fixes.md`)
+The user's six bugs, fixed without restyling (the tray, the Map button's look and the XP bar's look belong to the
+design round). Findings: `..\CQL-session-prompts\18-test-and-polish\test-findings.md`.
+1. **Dungeons:** Questie's dungeon zone IDs have no uiMap here, so a dungeon quest shows its **entrance zone's**
+   art (`Q.MapFor`, from Questie's `GetDungeonLocation`) with a door pin at the entrance, the "Inside X" chip and
+   the dungeon's name (`GetLocalizedDungeonName`); World map opens the entrance zone. Replaces build 3's item 6.
+2. **Smooth wheel** in the list, page and chain: a pixel offset (`S.frac` in the list, whose rows stay pooled and
+   are moved, not refilled, until a whole row passes) and an exponential ease of about 0.1 s (`ns.Glide` in
+   `App/Lifecycle.lua`). Any other move (search, filter, reveal, the scroll buttons) ends the glide at once.
+3. **Row menu** (right-click), the game's `MenuUtil` context menu. Quests: Track / Untrack, Share (greyed in combat
+   or when the game can't share), Abandon (the existing popup), Link in chat, Show on map, Show quest chain (when
+   Questie has one), Collapse this zone. Zones: Collapse / Expand, Collapse all, Expand all. Also the game's own
+   clicks: shift-click tracks; the chat-link modifier with a chat box open links the quest.
+4. **Track at the limit** shows the game's red "You may only watch 25 quests at a time." The limit is
+   `Constants.QuestWatchConsts.MAX_QUEST_WATCHES` (`MAX_WATCHABLE_QUESTS` is nil in this client).
+5. **Reward plates** (XP, money) are the game's `UI-QuestItemNameFrame` as three slices at the item cells' scale:
+   joined to the icon, the cells' height, the text 8 in from the icon and centred; 5 between the plates.
+6. **XP tooltips:** one owner, the bar's hit area, picks the bar or the ready tooltip by the pointer's x, with 1.5
+   units of hysteresis at the ready box's ends; the ready box takes no mouse.
+7. **Headers:** one centre line per frame (`L.head.mid`: Classic 11.11, Full 9.17, Trimmed 9.44 down from the
+   header's top) for every item; text drops by `L.head.ink` x its size so capitals, not the em box, sit on it; the
+   tabs hang from the header's top so their underline stays on the foot line; 6.67 in from both ends of every
+   header (the fold button, the Map tab, World map were 0.6, 4.6, 9). The pane's header got its icon.
+8. **The Map tab's tooltip** follows a click ("Open the map" / "Close the map").
 
 ## Non-goals (v1) (PLAN.md §7)
 - No hooks on Blizzard's quest log, world map, micro button or quest links: L, `/cql` and `OpenQuest` open the

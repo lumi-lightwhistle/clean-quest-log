@@ -10,7 +10,7 @@ local C = ns.C
 local F = ns.F
 
 local W8 = "Interface\\Buttons\\WHITE8X8"
-local MAP_ICON = "Interface\\AddOns\\Questie\\Icons\\map_scroll" -- Questie's own map scroll, as the mock's Map
+local MAP_ICON = "Interface\\AddOns\\Questie\\Icons\\map_scroll.png" -- Questie's own map scroll, as the mock's Map
 
 local U = ns.U
 
@@ -68,10 +68,34 @@ local function divider(h)
 	return d
 end
 
--- Where a header's row puts something: its left edge x (units from the header's left), centred on the fill.
-local function at(region, h, x)
+-- The headers' centre line for the frame picked: units down from a header's top (L.head.mid).
+function ns.HeadMid()
+	local id, detail = ns.Theme()
+	local mid = L.head.mid
+	return id == "classic" and mid.classic or mid[detail]
+end
+
+-- Where a header's row puts something: its left edge x units in from the header's left (its right edge in from the
+-- right with fromRight), on the centre line; text a little lower, so its capitals centre on it.
+local function at(region, h, x, fromRight)
+	local y = ns.HeadMid()
+	if region:GetObjectType() == "FontString" then
+		local _, size = region:GetFont()
+		y = y + L.head.ink * (size or 0) / L.k
+	end
 	region:ClearAllPoints()
-	region:SetPoint("LEFT", h, "TOPLEFT", U(x), -U(L.head.cap / 2))
+	if fromRight then
+		region:SetPoint("RIGHT", h, "TOPRIGHT", -U(x), -U(y))
+	else
+		region:SetPoint("LEFT", h, "TOPLEFT", U(x), -U(y))
+	end
+end
+ns.HeadAt = at
+
+-- A tab hangs from the header's top (it covers the fill and the foot line: its underline sits on the line's gold).
+local function tabAt(b, h, x)
+	b:ClearAllPoints()
+	b:SetPoint("TOPLEFT", h, "TOPLEFT", U(x), 0)
 end
 
 local function tabLook(b)
@@ -248,6 +272,9 @@ local function buildPageHead()
 	F.mapBtn = tab(h, "Map", PH.icon, PH.icon, function(self)
 		if not self.off and ns.PaneCan() then
 			ns.SetDrawer(not ns.DrawerIsOpen())
+			if GameTooltip.IsOwned and GameTooltip:IsOwned(self) then
+				self.tip(self) -- the tooltip under the pointer follows: "Close the map" once it opened
+			end
 		end
 	end)
 	local icon = F.mapBtn.icon
@@ -317,7 +344,7 @@ function ns.RenderPageHead()
 	local can = q and ns.PaneCan() or false
 	local mapW = setTab(F.mapBtn, can and ns.DrawerIsOpen(), nil, not can)
 	local right = PH.w - PH.endGap - mapW
-	at(F.mapBtn, h, right)
+	tabAt(F.mapBtn, h, right)
 	right = right - H.divider.w
 	at(h.divider, h, right)
 	h.zone:SetText(q and q.zone or "")
@@ -339,11 +366,11 @@ function ns.RenderToolbar(allOn)
 	local h = F.listHead
 	local ready = ns.S.flt == "ready"
 	local x = LH.tabX - LH.x
-	at(F.all, h, x)
+	tabAt(F.all, h, x)
 	x = x + setTab(F.all, not ready, M and (M.count .. "/" .. M.max) or "0/0")
 	at(h.divider, h, x)
 	x = x + H.divider.w
-	at(F.ready, h, x)
+	tabAt(F.ready, h, x)
 	x = x + setTab(F.ready, ready, tostring(M and M.readyN or 0))
 	local right = LH.w - LH.endGap - H.ctl
 	at(F.fold, h, right)

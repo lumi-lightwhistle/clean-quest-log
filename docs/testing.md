@@ -184,6 +184,21 @@ One full restart first (new files and TGAs in all three builds). Then:
 10. Headers (build 1): the book's ring whole over the list header in Classic; Ready / All filter; the cog beside the
     x; Esc shuts the pane first, then the window.
 
+### The test-and-fix pass (12 Dec 2026; findings in `..\CQL-session-prompts\18-test-and-polish\test-findings.md`)
+Checked in game: everything below except where marked. Still to check: the list at the end.
+1. Dungeon quest (BRS "Put Her Down", Dire Maul): the entrance zone's art, the door pin and its tooltip, "Inside X",
+   the page header names the dungeon; World map opens the entrance zone.
+2. Wheel in the list and page: the rows glide (catch it mid-way), stop on a whole row; the chain pane (not checked
+   in game: no long chain on the test character).
+3. Right-click a quest and a zone header: every item; Share greyed solo; Show on map greyed until Questie loads;
+   shift-click tracks; Track at 25 watches shows the game's red line.
+4. Page rewards: XP and money plates joined to their icons, the cells' height, text centred (Trimmed; Full not seen).
+5. XP bar: sweep the ready box's ends a pixel at a time; one tooltip, no flicker (Trimmed and Classic).
+6. Headers in Trimmed, Full, Classic: zoom the header band; every capital, icon and box within 1 px of the strip's
+   centre; 12 px (6.67 units) from both ends.
+Still to check: events live (accept, kills, complete, turn in, a real abandon), combat and `taint.log`, level 60,
+40/40, sharing in a group, dragging the window, the game's own tracker, the chain glide, the plates in Full.
+
 ### Build 1: headers (11 Dec 2026; header-ux round 2 on the panes mock P, `17-build-handoff\mocks\P_shut_S1.png`)
 Not checked in game yet: the user does one full restart after builds 1 to 3 (new TGAs `CapLine`, `RedSquare`,
 `GlyphCog`, `GlyphMinus`, `GlyphPlus`).

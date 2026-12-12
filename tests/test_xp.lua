@@ -107,10 +107,8 @@ T.test("the drawn bar follows the snapshot", function()
 	T.near(ht, bt, 0.01, "hit y")
 	T.near(hw, bw, 0.01, "hit w")
 	T.near(hh, bh, 0.01, "hit h")
-	X.readyHit:GetScript("OnEnter")(X.readyHit)
-	T.eq(WOW.tooltip.lines[1].text, "Ready to turn in")
-	X.bar:GetScript("OnEnter")(X.bar)
-	T.ok(WOW.tooltip.lines[1].text:find("^Level"), "the rest of the bar keeps the XP tooltip")
+	T.eq(X.readyHit:IsMouseEnabled(), false, "one owner: the bar takes the mouse")
+	T.HoverXP(ns, X.bar, X.readyHit)
 end)
 
 -- The brief's example: level 22, 5,992 / 27,300, four ready quests (BUILD-BRIEF section 3).

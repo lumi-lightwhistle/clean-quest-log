@@ -293,6 +293,41 @@ T.test("a dungeon: its own map, \"X is inside\", the chips Inside / Turn in; a c
 	T.eq(F.trayText.l2a:GetText(), "Turn in \194\183 Azshara \194\183 42.4, 42.6")
 end)
 
+T.test("a dungeon with no map art: its entrance zone's map, the door pinned; its name from ZoneDB", function()
+	local gem = { {}, {}, { { 90005, "Deadmines Gem" } } }
+	local o = opts(gem)
+	o.zones.ui[40] = 1436 -- the entrance zone, Westfall
+	local ns = open(92069, o, function()
+		WOW.mapArt[1436] = { layer = { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 },
+			tiles = { 5001 } }
+		WOW.mapInfo = { [1436] = { name = "Westfall" } }
+		WOW.areaNames[1581] = nil -- Questie's own dungeon IDs are no area in this client
+	end)
+	local F = ns.F
+	T.eq(F.mapUi, 1436, "the entrance zone's map, not the dungeon's (no art)")
+	T.ok(F.mapHasArt, "its art drawn")
+	T.ok(F.mapDungeon:IsShown(), "the dungeon's label stays")
+	local door
+	for _, b in ipairs(shown(F.mapPinList)) do
+		if b.place and b.place.atlas == "Dungeon" then
+			door = b
+		end
+	end
+	T.ok(door, "the door's pin")
+	for _, b in ipairs(shown(F.mapPinList)) do
+		T.eq(b.place.atlas, "Dungeon", "no pin at the dungeon's own coordinates on the entrance zone's art")
+	end
+	T.eq(door.icon:GetAtlas(), "Dungeon")
+	T.eq(door.place.title, "The Deadmines")
+	T.ok(door:GetFrameLevel() > F.mapDungeon:GetFrameLevel(), "above the dungeon's label")
+	T.eq(shown(F.mapChips)[1].name:GetText(), "The Deadmines", "the chip has the dungeon's name, not ?")
+	T.eq(ns.Questie.ZoneName(1581), "The Deadmines")
+	-- the world map goes to the entrance zone too
+	WOW.mapInfo[291] = nil
+	T.eq(ns.ShowOnMap({ name = "Gem", zoneID = 1581 }), 1436)
+	WOW.mapArt[1436], WOW.mapInfo = nil, nil
+end)
+
 T.test("no places: the map dimmed and saying so; a goal's row says No places known for it", function()
 	local ns = open(92069) -- not in the fixture: no turn-in, no objectives
 	local F = ns.F

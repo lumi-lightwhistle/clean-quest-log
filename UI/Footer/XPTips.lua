@@ -1,6 +1,7 @@
 -- Clean Quest Log: the XP bar's tooltips (PLAN.md 4.7; BUILD-BRIEF section 3; THEMES-PLAN.md 8.4): classic's bar
--- tooltip (xpTip), the ready segment's (both bars) and the painted themes' bar tooltip (tip5). The lines come from
--- Logic.XPTip, Logic.ReadyTip and Logic.XPTip5 (UI/Footer/XPRules.lua).
+-- tooltip (xpTip), the ready segment's (both bars) and the painted themes' bar tooltip (tip5), and the one owner that
+-- picks between the bar's and the ready segment's. The lines come from Logic.XPTip, Logic.ReadyTip and Logic.XPTip5
+-- (UI/Footer/XPRules.lua).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -134,4 +135,48 @@ function ns.XPTooltip5(owner)
 		end
 	end
 	GameTooltip:Show()
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- One owner for the bar's two tooltips (both bars)
+------------------------------------------------------------------------------------------------------------------------
+-- The bar's hit frame owns both tooltips and the pointer's x picks one: the ready segment's over it (its whole height,
+-- the rim included), the bar's elsewhere. Leaving the segment takes EDGE units past its end, so its edges don't
+-- flicker. ready is only a box (it takes no mouse); barTip(hit) and readyTip(ready) draw the tooltips.
+local EDGE = 1.5
+
+local function overReady(hit, ready, was)
+	local l, r = ready:GetLeft(), ready:GetRight()
+	if not (ready:IsShown() and l and r) then
+		return false
+	end
+	local x = GetCursorPosition() / hit:GetEffectiveScale()
+	local m = was and ns.U(EDGE) or 0
+	return x >= l - m and x <= r + m
+end
+
+function ns.XPHover(hit, ready, barTip, readyTip)
+	local on
+	local function follow(self)
+		local now = overReady(self, ready, on == "ready") and "ready" or "bar"
+		if now ~= on then
+			on = now
+			if now == "ready" then
+				readyTip(ready)
+			else
+				barTip(self)
+			end
+		end
+	end
+	hit:SetScript("OnEnter", function(self)
+		on = nil
+		follow(self)
+		self:SetScript("OnUpdate", follow)
+	end)
+	hit:SetScript("OnLeave", function(self)
+		self:SetScript("OnUpdate", nil)
+		on = nil
+		GameTooltip_Hide()
+	end)
+	ready:EnableMouse(false)
 end
