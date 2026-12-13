@@ -71,7 +71,7 @@ local function questZone(q)
 	return type(z) == "number" and z > 0 and z or nil
 end
 
--- The selected quest's map context: { sel, q, chain, pl, rows, z (the zone shown), zName, ui, step (the picked step's
+-- The selected quest's map context: { sel, q, chain, pl, z (the zone shown), zName, ui, step (the picked step's
 -- place), stepN, none, dungeon, obj (the picked objective or "end"), tray (what the tray says for it), chips }. Also
 -- lets a picked place or a chosen zone go when the quest no longer has it.
 function ns.MapContext()
@@ -85,7 +85,7 @@ function ns.MapContext()
 	local turnin = Q.Turnin(q.id)
 	local home = questZone(q)
 	local pl = Logic.MapPlaces(q, Q.Objectives(q.id), { questZone = home, turnin = turnin, isDungeon = Q.IsDungeon })
-	local ctx = { sel = S.sel, q = q, chain = chain, pl = pl, rows = Logic.PlaceRows(pl), none = Logic.NoPlaces(pl) }
+	local ctx = { sel = S.sel, q = q, chain = chain, pl = pl, none = Logic.NoPlaces(pl) }
 	local r = chain and S.pick and chain.rows[S.pick]
 	local step = r and (r.start or r["end"])
 	if step and step.zoneID then
@@ -127,7 +127,7 @@ function ns.MapContext()
 	return ctx
 end
 
--- True when zone z is still one the quest's map can show: a chip's, a place row's or the picked step's.
+-- True when zone z is still one the quest's map can show: a chip's, an objective's, the turn-in's or the picked step's.
 function ns.MapZoneKnown(ctx, z)
 	if ctx.step and ctx.step.zoneID == z then
 		return true
@@ -137,12 +137,13 @@ function ns.MapZoneKnown(ctx, z)
 			return true
 		end
 	end
-	for _, r in ipairs(ctx.rows) do
-		if r.z == z then
+	for _, o in ipairs(ctx.pl.objs) do
+		if o.z == z then
 			return true
 		end
 	end
-	return false
+	local e = ctx.pl["end"]
+	return e ~= nil and e.z == z
 end
 
 ------------------------------------------------------------------------------------------------------------------------

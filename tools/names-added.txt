@@ -68,8 +68,6 @@ Logic.MapEdge      B3  UI/Drawer/MapRules.lua: a pin outside the view held on it
 Logic.MapGroups    B3  UI/Drawer/MapRules.lua: close pins under one "+N" bead, pure
 Logic.MapFocus     B3  UI/Drawer/MapRules.lua: where the folded strip is centred, pure
 Logic.MapStripLine B3  UI/Drawer/PlaceRules.lua: the folded strip's second line, pure
-Logic.PlaceRows    B3  UI/Drawer/PlaceRules.lua: the "Where to go" rows, pure
-Logic.PlaceZones   B3  UI/Drawer/PlaceRules.lua: the zones of those rows, in order, pure
 Logic.ObjVerb      B3  UI/Drawer/PlaceRules.lua: Kill / Collect / Use / Destroy for an objective, pure
 Logic.ObjTray      B3  UI/Drawer/PlaceRules.lua: what the tray says for a picked objective, pure
 ns.MapZoneKnown    B3  UI/Drawer/MapView.lua: whether a chosen zone is still one the quest touches

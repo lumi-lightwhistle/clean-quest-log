@@ -174,35 +174,6 @@ T.test("MapFocus: the step, the chosen objective, the turn-in when ready, else t
 	T.eq(y, 50)
 end)
 
-T.test("PlaceRows and PlaceZones: each objective's state, then the turn-in; zones in order", function()
-	local Logic = logic()
-	local pl = { objs = {
-		{ i = 1, name = "Trapper", kind = "slay", z = 40, pts = { {} }, goal = { have = 3, need = 8 } },
-		{ i = 2, name = "Gem", kind = "loot", z = 1581, why = "inside", goal = { have = 0, need = 1 } },
-		{ i = 3, name = "Talk", kind = "interact", z = 40 },
-		{ i = 4, name = "Box", kind = "object", z = 12, pts = { {} }, done = true } },
-		["end"] = { name = "Gryan", z = 40, x = 56.33, y = 47.51, ready = false } }
-	local rows = Logic.PlaceRows(pl)
-	T.eq(#rows, 5)
-	T.eq(rows[1].right, "3/8")
-	T.eq(rows[1].dim, false)
-	T.eq(rows[2].right, "0/1 \194\183 inside")
-	T.eq(rows[2].dim, false)
-	T.eq(rows[3].right, "no places")
-	T.eq(rows[3].dim, true)
-	T.eq(rows[4].right, "done")
-	T.eq(rows[4].dim, true)
-	T.eq(rows[5].key, "end")
-	T.eq(rows[5].right, "56.3, 47.5")
-	T.eq(rows[5].grey, true, "grey until ready")
-	local zs = Logic.PlaceZones(rows)
-	T.eq(#zs, 3)
-	T.eq(zs[1], 40)
-	T.eq(zs[2], 1581)
-	T.eq(zs[3], 12)
-	T.eq(Logic.PlaceZones({ { z = nil } })[1], false, "a row with no zone")
-end)
-
 T.test("MapStripLine: the folded strip's line", function()
 	local Logic = logic()
 	local pl = { objs = { { i = 1, name = "Trapper", z = 40, pts = { {} } } }, ["end"] = { name = "Gryan", z = 40 } }

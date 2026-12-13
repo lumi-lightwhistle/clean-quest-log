@@ -328,11 +328,11 @@ T.test("no places: the map dimmed and saying so; a goal picked says No places kn
 	T.ok(F.mapNone.n1:IsShown())
 	T.eq(#shown(F.mapPinList), 0)
 	T.ok(F.placesHead:IsShown(), "the log's goals lead the panel")
-	local rows = ns.MapContext().rows
-	T.eq(rows[1].right, "no places")
-	ns.PickPlace(rows[1].key, rows[1].z)
+	local o = ns.MapContext().pl.objs[1]
+	T.ok(not o.pts and o.why ~= "inside", "no places for the first goal")
+	ns.PickPlace(o.i, o.z)
 	T.ok(F.mapNote:IsShown(), "the note")
-	T.eq(F.mapNote.text:GetText(), "No places known for " .. rows[1].name)
+	T.eq(F.mapNote.text:GetText(), "No places known for " .. o.name)
 	T.ok(F.trayText.sub:GetText():find("Questie knows no places", 1, true), F.trayText.sub:GetText())
 	local r, g, b = F.trayText.sub:GetTextColor()
 	T.near(r, ns.C.trayLabel[1], 1e-6, "dim")

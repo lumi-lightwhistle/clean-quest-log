@@ -5,7 +5,6 @@
 local _, ns = ...
 local Logic = ns.Logic -- created in Core/Rules.lua
 
-local format = string.format
 
 local function lower(s)
 	return (tostring(s or ""):lower():gsub("^%s+", ""):gsub("%s+$", ""))
@@ -39,48 +38,6 @@ function Logic.MapStripLine(pl, z, none, dungeon, stepN, stepName)
 		end
 	end
 	return e and ("Turn in \194\183 " .. e.name) or ""
-end
-
--- The "Where to go" rows (rows()): each objective (icon kind, name, "n/m", "done", "inside", "no places"; dim when
--- done or placeless), then the turn-in (its x, y; grey until ready). Each { key (objective index or "end"), kind,
--- name, right, dim, grey, z }.
-function Logic.PlaceRows(pl)
-	local out = {}
-	for _, o in ipairs(pl.objs) do
-		local g = o.goal
-		local prog = g and (g.have .. "/" .. g.need) or ""
-		local right
-		if o.done then
-			right = "done"
-		elseif o.pts then
-			right = prog
-		elseif o.why == "inside" then
-			right = prog ~= "" and (prog .. " \194\183 inside") or "inside"
-		else
-			right = "no places"
-		end
-		out[#out + 1] = { key = o.i, kind = o.kind, name = o.name, right = right, z = o.z,
-			dim = o.done or (not o.pts and o.why ~= "inside") }
-	end
-	local e = pl["end"]
-	if e then
-		out[#out + 1] = { key = "end", kind = "end", name = e.name, z = e.z, grey = not e.ready,
-			right = e.x and format("%.1f, %.1f", e.x, e.y) or "" }
-	end
-	return out
-end
-
--- The zones of the rows, in order of first appearance (false for rows with no zone).
-function Logic.PlaceZones(rows)
-	local out, seen = {}, {}
-	for _, r in ipairs(rows) do
-		local z = r.z or false
-		if not seen[z] then
-			seen[z] = true
-			out[#out + 1] = z
-		end
-	end
-	return out
 end
 
 -- The verb the tray gives an objective: the goal's own word (destroy, slay / kill), else its kind's.
