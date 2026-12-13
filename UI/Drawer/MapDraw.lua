@@ -294,7 +294,7 @@ function ns.RenderMap(ctx)
 	F.mapCanvas:ClearAllPoints()
 	F.mapCanvas:SetPoint("TOPLEFT", F.map, "TOPLEFT", -U(v.ox), U(v.oy))
 	F.mapCanvas:SetSize(U(v.iw), U(v.ih))
-	local key = tostring(ctx.ui) .. ":" .. v.iw .. ":" .. v.ih .. ":" .. tostring(ctx.sel)
+	local key = tostring(ctx.ui) .. ":" .. v.iw .. ":" .. v.ih .. ":" .. K.ArtKey(ctx.ui)
 	if F.mapArtKey ~= key then
 		F.mapArtKey = key
 		F.mapHasArt = K.DrawArt(ctx.ui, v.iw, v.ih)

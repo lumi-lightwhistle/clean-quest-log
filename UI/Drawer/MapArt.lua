@@ -38,6 +38,23 @@ local function tile(n)
 	end)
 end
 
+-- What map ui's art depends on beyond its size: the explored overlays (B7), as "count:first ids".
+function K.ArtKey(ui)
+	local get = C_MapExplorationInfo and C_MapExplorationInfo.GetExploredMapTextures
+	local ok, ex = false, nil
+	if get and ui then
+		ok, ex = pcall(get, ui)
+	end
+	if not (ok and type(ex) == "table") then
+		return "0"
+	end
+	local parts = { #ex }
+	for i, e in ipairs(ex) do
+		parts[i + 1] = type(e.fileDataIDs) == "table" and tostring(e.fileDataIDs[1]) or "-"
+	end
+	return table.concat(parts, ":")
+end
+
 -- Draws map `ui` over a canvas iw x ih units; returns true when it has art.
 function K.DrawArt(ui, iw, ih)
 	local info, tex = artLayer(ui)

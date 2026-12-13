@@ -74,11 +74,11 @@ F: mapDungeon, mapNone, mapNote, mapStripLabel, mapFold, mapChips, map, mapCanva
 - **The places a render needs** L63: questZone L65, ns.MapContext L73, ns.MapZoneKnown L125
 - **Building** L144: pinEnter L146, pinClick L154, K.MakePin L161, K.MakeBead L174, K.MakeChip L186, buildTop L208, ns.BuildMap L297
 
-## UI/Drawer/MapArt.lua (178 lines)
+## UI/Drawer/MapArt.lua (195 lines)
 the zone map's game art (art-layer tiles and explored overlays, drawn as Blizzard's world map does), the continent a map lies on (the zone chips) and the
   player's arrow. Extends ns.DrawerKit.
-- **The game's map art** L13: artLayer L15, K.HasArt L31, tile L35, K.DrawArt L42
-- **Where the player and a map are** L117: K.Continent L119, K.PlayerContinent L139, ns.PlaceMe L150
+- **The game's map art** L13: artLayer L15, K.HasArt L31, tile L35, K.ArtKey L42, K.DrawArt L59
+- **Where the player and a map are** L134: K.Continent L136, K.PlayerContinent L156, ns.PlaceMe L167
 
 ## UI/Drawer/MapDraw.lua (349 lines)
 drawing the zone map (the zone, or the folded strip zoomed on where to go): areas, pins, beads, edge pointers, chips, labels. The frames are MapView.lua's; the

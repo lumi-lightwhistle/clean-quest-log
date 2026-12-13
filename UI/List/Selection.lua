@@ -25,8 +25,7 @@ function ns.SelectQuest(id, force)
 	ns.ResetStep()
 	ns.SaveSelected(id)
 	if ns.frame and ns.frame:IsShown() then
-		ns.RenderList()
-		ns.Reveal()
+		ns.RenderList(true)
 		ns.RenderPage(true, changed)
 		ns.RenderXP()
 		ns.RenderDrawer()
@@ -80,13 +79,10 @@ function ns.SetSearch(text)
 	S.qRaw = raw
 	S.q = raw:lower()
 	wipe(S.qShut)
-	ns.RenderList()
 	if S.q ~= "" then
 		S.offset, S.frac = 0, 0
-		ns.DrawRows()
-	else
-		ns.Reveal()
 	end
+	ns.RenderList(S.q == "")
 end
 
 function ns.ClearSearch()

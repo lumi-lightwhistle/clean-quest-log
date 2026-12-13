@@ -36,7 +36,7 @@ live: the window follows the log while shown: the 0.5 s follow-up after events t
 - L149 the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild
 - L178 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
 
-### tests/test_map.lua (486 lines, 17 tests)
+### tests/test_map.lua (494 lines, 17 tests)
 map (build 3): the zone map at the top of the pane: the game's art tiles and explored overlays across the pane at the map's aspect, Questie's pins (by Questie's
   own icon paths) at each objective's biggest area and the turn-in, a pin picked from the map (the selection panel's objective and...
 - L75 the art: the zone's tiles across the pane at the map's aspect, the explored overlays above them
@@ -45,17 +45,17 @@ map (build 3): the zone map at the top of the pane: the game's art tiles and exp
 - L171 a picked place is never hidden under a bead: the turn-in beside the pack gives way
 - L184 a new quest drops the picked place and zone; a zone the quest no longer touches is dropped
 - L223 the art is drawn once per zone and size: a redraw of the same quest leaves it
-- L239 the folded strip: 44 high, zoomed on the objective, far pins held on the edge with a pointer
-- L259 a dungeon: its own map, "X is inside", the chips Inside / Turn in; a chip shows that zone
-- L289 a dungeon with no map art: its entrance zone's map, the door pinned; its name from ZoneDB
-- L324 no places: the map dimmed and saying so; a goal picked says No places known for it
-- L344 the player's arrow: on the map shown, turned to the player's facing; gone off it
-- L361 the page's turn-in line: a map icon where it fits; a click opens the pane with the turn-in picked
-- L393 Questie still loading: the turn-in link says the map needs Questie and opens nothing
-- L400 Questie's own reordering: an objects-first quest lists its object first
-- L411 Questie's places through either data path: creatures, items from their droppers or objects, dungeons
-- L439 the warm-up: once Questie is ready, the closed window draws the pane and its map art ahead of the first open
-- L472 the warm-up waits while the window is open, and runs without Questie after a minute
+- L247 the folded strip: 44 high, zoomed on the objective, far pins held on the edge with a pointer
+- L267 a dungeon: its own map, "X is inside", the chips Inside / Turn in; a chip shows that zone
+- L297 a dungeon with no map art: its entrance zone's map, the door pinned; its name from ZoneDB
+- L332 no places: the map dimmed and saying so; a goal picked says No places known for it
+- L352 the player's arrow: on the map shown, turned to the player's facing; gone off it
+- L369 the page's turn-in line: a map icon where it fits; a click opens the pane with the turn-in picked
+- L401 Questie still loading: the turn-in link says the map needs Questie and opens nothing
+- L408 Questie's own reordering: an objects-first quest lists its object first
+- L419 Questie's places through either data path: creatures, items from their droppers or objects, dungeons
+- L447 the warm-up: once Questie is ready, the closed window draws the pane and its map art ahead of the first open
+- L480 the warm-up waits while the window is open, and runs without Questie after a minute
 
 ### tests/test_maprules.lua (188 lines, 9 tests)
 maprules: the zone map's pure rules (build 3; UI/Drawer/MapRules.lua and PlaceRules.lua): Questie's objectives matched to the log's goals, each objective's zone

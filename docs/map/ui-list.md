@@ -7,22 +7,22 @@ the list's pure rules, no frames (Logic's list section), so the offline tests ca
 - **List** L10: hit L16, Logic.Rows L29, Logic.ToggleAll L78, Logic.ToggleZone L104, Logic.TypeLetter L118, Logic.RowTitle L130, Logic.RowTitleParts L137,
   Logic.RightText L145, Logic.RowIcons L162, Logic.Order L169, Logic.Move L179, Logic.MaxOffset L195, Logic.Reveal L200, Logic.AfterAbandon L221
 
-## UI/List/ListPane.lua (197 lines)
+## UI/List/ListPane.lua (222 lines)
 the list pane: its art, a virtual list of pooled 18-unit rows over Logic.Rows (scrolled by whole rows plus the wheel's glide), a draggable thumb, and the list
   ideas. Creates ns.ListKit for the UI/List files.
 F: list, listClip, listHolder, listArt, listLine, listTrim, listArea, rows, listThumb, listGrip
-- **Building and drawing** L22: ns.BuildList L24, visibleH L78, placeRows L83, ns.DrawRows L108, ns.RenderList L143, listPos L155, setListPos L159, maxPos L172,
-  K.Wheel L176, K.ListRange L182, ns.Reveal L187, ns.ApplyListIdeas L193
+- **Building and drawing** L22: ns.BuildList L24, visibleH L78, placeRows L83, ns.DrawRows L114, ns.RenderList L161, listPos L180, setListPos L184, maxPos L197,
+  K.Wheel L201, K.ListRange L207, ns.Reveal L212, ns.ApplyListIdeas L218
 
-## UI/List/ListRows.lua (329 lines)
+## UI/List/ListRows.lua (355 lines)
 the list's row pool: making a row, filling a quest or zone row, hover, click, and the difficulty colour. UI/List/ListPane.lua draws them through ns.ListKit.
 - **(top)** L1: ns.QuestRGB L20, ns.QuestTitleRGB L34
-- **Rows** L54: textW L56, cutName L63 (inner: try L68), titleRGB L85, fullName L91, rowEnter L102, rowLeave L135, rowClick L150, makeRow L176, showParts L231,
-  fillQuest L252, fillZone L322
+- **Rows** L54: textW L56, cutName L63 (inner: try L68), titleRGB L85, fullName L91, rowEnter L102, rowLeave L136, rowClick L151, makeRow L177, showParts L232,
+  fillQuest L257, fillZone L343
 
-## UI/List/Selection.lua (294 lines)
+## UI/List/Selection.lua (290 lines)
 the selection and the moves that change it: click, Up / Down, search, All, OpenQuest's reveal, the saved selection, and the next quest after an abandon.
-- **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L38, ns.RestoreSelection L55, ns.RevealZone L59, ns.MoveSelection L68,
-  ns.SetSearch L77, ns.ClearSearch L92, ns.SetFilter L103, ns.ToggleAll L129, ns.AfterAbandon L139
-- **The row menu (right-click) and the chat link** L165: chatBox L167, ns.LinkQuest L175, setAll L195, toggleZone L210, enable L215, questMenu L222, zoneMenu
-  L260, ns.OpenRowMenu L281
+- **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L37, ns.RestoreSelection L54, ns.RevealZone L58, ns.MoveSelection L67,
+  ns.SetSearch L76, ns.ClearSearch L88, ns.SetFilter L99, ns.ToggleAll L125, ns.AfterAbandon L135
+- **The row menu (right-click) and the chat link** L161: chatBox L163, ns.LinkQuest L171, setAll L191, toggleZone L206, enable L211, questMenu L218, zoneMenu
+  L256, ns.OpenRowMenu L277

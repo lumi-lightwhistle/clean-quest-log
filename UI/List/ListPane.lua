@@ -85,8 +85,12 @@ local function placeRows()
 	local S = ns.S
 	local H = visibleH()
 	local frac = S.frac or 0
-	for i, row in ipairs(F.rows) do
-		row:SetPoint("TOPLEFT", F.listArea, "TOPLEFT", 0, -U((i - 1) * L.row.h - frac))
+	for _, row in ipairs(F.rows) do
+		local y = -U(((row.idx or 1) - 1 - (S.offset or 0)) * L.row.h - frac)
+		if row.y ~= y then
+			row.y = y
+			row:SetPoint("TOPLEFT", F.listArea, "TOPLEFT", 0, y)
+		end
 	end
 	local thumb = F.listThumb
 	local on = #rows * L.row.h > H
@@ -104,7 +108,9 @@ local function placeRows()
 	ns.ShowGrip(thumb, on)
 end
 
--- Draws the pooled rows from ns.rows at the whole-row offset S.offset (and S.frac).
+-- Draws the pooled rows from ns.rows at the whole-row offset S.offset (and S.frac). The pool is a ring: each row keeps
+-- its list index while the offset moves, so a wheel step refills only the rows that wrap; rows past the visible
+-- height stay hidden; a row whose content is unchanged skips its fill (K.FillQuest's memo).
 function ns.DrawRows()
 	local rows = ns.rows or {}
 	local S = ns.S
@@ -117,11 +123,18 @@ function ns.DrawRows()
 	S.offset = o
 	local overflow = #rows * L.row.h > H
 	local rowW = overflow and L.row.wScroll or L.ls.w
-	for i, row in ipairs(F.rows) do
-		local r = rows[S.offset + i]
+	local need = math.ceil(H / L.row.h) + 1
+	local pool = #F.rows
+	for k, row in ipairs(F.rows) do
+		local idx = S.offset + ((k - 1 - S.offset) % pool) + 1
+		local r = idx - S.offset <= need and rows[idx] or nil
+		row.idx = idx
 		row.data = r
 		if r then
-			row:SetWidth(U(rowW))
+			if row.w ~= rowW then
+				row.w = rowW
+				row:SetWidth(U(rowW))
+			end
 			K.ShowParts(row, r.kind)
 			if r.kind == "zone" then
 				K.FillZone(row, r)
@@ -131,22 +144,34 @@ function ns.DrawRows()
 				row.none:SetText(r.text)
 			end
 			row.hover:Hide()
-			row:Show()
-		else
+			if not row.on then
+				row.on = true
+				row:Show()
+			end
+		elseif row.on ~= false then
+			row.on = false
 			row:Hide()
 		end
 	end
 	placeRows()
 end
 
--- Rebuilds the visible rows from the model and draws them; the headers follow.
-function ns.RenderList()
+-- Rebuilds the visible rows from the model and draws them once (reveal: scrolled so the selected row shows, as
+-- ns.Reveal); the headers follow.
+function ns.RenderList(reveal)
 	local M = ns.M
 	if not M then
 		return
 	end
 	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed)
 	ns.rows = rows
+	if reveal then
+		local S = ns.S
+		local last = Logic.MaxOffset(#rows, visibleH(), L.row.h)
+		local o = max(0, min(S.offset or 0, last))
+		S.offset = Logic.Reveal(rows, S.sel, o, visibleH(), L.row.h)
+		S.frac = 0
+	end
 	ns.DrawRows()
 	ns.RenderToolbar(allOn)
 end

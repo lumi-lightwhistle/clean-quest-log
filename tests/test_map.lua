@@ -233,6 +233,14 @@ T.test("the art is drawn once per zone and size: a redraw of the same quest leav
 	T.eq(n, 0, "same zone, same size: no redraw")
 	ns.FoldMap(true)
 	T.eq(n, 1, "the strip's size: drawn again")
+	ns.RenderDrawer()
+	T.eq(n, 1, "the art keys on the zone and its overlays, not the selected quest (B7)")
+	local ui = ns.F.mapUi
+	WOW.explored[ui] = WOW.explored[ui] or {}
+	table.insert(WOW.explored[ui], { textureWidth = 256, textureHeight = 256, offsetX = 0, offsetY = 0,
+		fileDataIDs = { 777001 } })
+	ns.RenderDrawer()
+	T.eq(n, 2, "a newly explored overlay: drawn again")
 	K.DrawArt = keep
 end)
 

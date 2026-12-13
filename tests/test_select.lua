@@ -85,25 +85,39 @@ T.test("moves keep the selected row in view, scrolling by whole rows", function(
 	T.eq(ns.S.offset, 1, "the first quest's row at the top; its header stays above, as the mock's reveal()")
 end)
 
+-- The pool is a ring (C8): the row drawing list index offset + 1 is the top one, wherever it sits in F.rows.
+local function topRow(ns)
+	for _, row in ipairs(ns.F.rows) do
+		if row.idx == ns.S.offset + 1 then
+			return row
+		end
+	end
+end
+
 T.test("the drawn rows are the rows at the offset; the wheel glides three rows and clamps", function()
 	local ns = open(7261)
 	local area = ns.F.list
-	local y1 = ns.F.rows[1]:GetTop()
+	local y1 = topRow(ns):GetTop()
 	WOW.RunScript(area, "OnMouseWheel", -1)
 	WOW.NextFrame()
 	WOW.NextFrame()
 	T.eq(ns.S.offset, 0, "a frame into the glide: still on the first row")
 	T.ok(ns.S.frac > 0 and ns.S.frac < 18, "lifted by part of a row")
-	T.near(ns.F.rows[1]:GetTop(), y1 + ns.U(ns.S.frac), 0.001, "the rows ride up by that part")
+	T.near(topRow(ns):GetTop(), y1 + ns.U(ns.S.frac), 0.001, "the rows ride up by that part")
 	WOW.Advance(1)
 	T.eq(ns.S.offset, 3)
 	T.eq(ns.S.frac, 0, "at rest on a whole row")
-	T.near(ns.F.rows[1]:GetTop(), y1, 0.001)
-	for i, row in ipairs(ns.F.rows) do
+	T.near(topRow(ns):GetTop(), y1, 0.001)
+	local need, shown = math.ceil(ns.Layout.ls.h / 18) + 1, 0
+	for _, row in ipairs(ns.F.rows) do
 		if row:IsShown() then
-			T.ok(row.data == ns.rows[3 + i], "row " .. i .. " draws rows[offset + i]")
+			shown = shown + 1
+			local at = row.idx - ns.S.offset
+			T.ok(at >= 1 and at <= need and row.data == ns.rows[row.idx], "a shown row draws rows[its index]")
+			T.near(row:GetTop(), y1 - ns.U((at - 1) * 18), 0.001, "at its place")
 		end
 	end
+	T.eq(shown, math.min(need, #ns.rows - ns.S.offset), "only the rows that can show")
 	for _ = 1, 50 do
 		WOW.RunScript(area, "OnMouseWheel", -1)
 	end

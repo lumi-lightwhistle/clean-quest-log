@@ -114,6 +114,7 @@ local function rowEnter(row)
 	elseif r.kind == "quest" then
 		fullName(row, r.q)
 	end
+	row.memo = nil -- hover changed the title: the next draw fills the row again
 	if r.kind == "quest" and r.q.id ~= ns.S.sel then
 		if light then
 			-- The quest's colour, 19% at the left, 6% at 70%, clear at the end; the title brighter (brightness 1.25).
@@ -229,6 +230,10 @@ local function makeRow(area)
 end
 
 local function showParts(row, kind)
+	if row.kind == kind then
+		return
+	end
+	row.kind, row.memo = kind, nil
 	local zone, quest = kind == "zone", kind == "quest"
 	row.icon:SetShown(zone)
 	row.name:SetShown(zone)
@@ -252,9 +257,21 @@ end
 local function fillQuest(row, q, rowW)
 	local Q = L.quest
 	local iconsOn = ns.Idea("icons")
-	row.chain:SetShown(ns.Questie and ns.Questie.HasChain(q.id) or false)
-	local cr, cg, cb = ns.QuestTitleRGB(q)
+	local chainOn = ns.Questie and ns.Questie.HasChain(q.id) or false
 	local isSel = q.id == ns.S.sel
+	local light, listXP = ns.Idea("light"), ns.ListXP()
+	-- The memo: a model record is never changed once built (a real change builds new ones), so the record, the
+	-- selection, the settings, the width and the scale say everything the fill reads.
+	local m = row.memo
+	if m and m.q == q and m.isSel == isSel and m.chain == chainOn and m.iconsOn == iconsOn and m.light == light
+		and m.listXP == listXP and m.rowW == rowW and m.k == L.k then
+		return
+	end
+	m = m or {}
+	row.memo = m
+	m.q, m.isSel, m.chain, m.iconsOn, m.light, m.listXP, m.rowW, m.k = q, isSel, chainOn, iconsOn, light, listXP, rowW, L.k
+	row.chain:SetShown(chainOn)
+	local cr, cg, cb = ns.QuestTitleRGB(q)
 	local name, tag = Logic.RowTitleParts(q, rawget(_G, "COMPLETE"))
 	row.title:SetText(name)
 	row.tag:SetText(tag)
@@ -308,6 +325,10 @@ local function fillQuest(row, q, rowW)
 		t:Show()
 		x = x - Q.icons.size - Q.icons.gap
 	end
+	for n = #icons + 1, #row.types do
+		row.types[n]:Hide()
+	end
+	row.sel:SetShown(isSel)
 	if isSel then
 		-- The title highlight as the log draws an orange quest; with `light` it takes the quest's colour.
 		if ns.Idea("light") then
@@ -320,6 +341,11 @@ local function fillQuest(row, q, rowW)
 end
 
 local function fillZone(row, r)
+	local m = row.memo
+	if m and m.zone == r.zone and m.open == r.open and m.count == r.count then
+		return
+	end
+	row.memo = { zone = r.zone, open = r.open, count = r.count }
 	row.icon:SetTexture(r.open and MINUS or PLUS)
 	row.name:SetText(r.zone)
 	row.name:SetTextColor(C.zone[1], C.zone[2], C.zone[3])

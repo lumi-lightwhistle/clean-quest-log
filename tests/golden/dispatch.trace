@@ -133,8 +133,6 @@ dispatch
     RenderList combat=false sel=4842 popup=- pending=-
     DrawRows combat=false sel=4842 popup=- pending=-
     RenderToolbar combat=false sel=4842 popup=- pending=-
-    Reveal combat=false sel=4842 popup=- pending=-
-    DrawRows combat=false sel=4842 popup=- pending=-
     RenderPage combat=false sel=4842 popup=- pending=-
     Snapshot.Details.Open combat=false sel=4842 popup=- pending=-
     Snapshot.WithSelected combat=false sel=4842 popup=- pending=-

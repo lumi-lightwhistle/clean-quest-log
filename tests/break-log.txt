@@ -1,4 +1,4 @@
-break check 2026-12-13 23:53
+break check 2026-12-13 23:57
 ok   abandon: Accept abandons whatever quest is staged in UI/Popups/Abandon.lua: 1 test(s) failed, on 'a staged quest other than ours means no AbandonQuest' in a staged quest other than ours means no AbandonQuest
 ok   chain: a step on the current step counted as done in Data/ChainRules.lua: 1 test(s) failed, on 'a same-step sibling ordered before the current quest is marked next' in a same-step sibling ordered before the current quest is marked next
 ok   chainrows: a thread runs into the next bead in UI/Drawer/ChainRender.lua: 1 test(s) failed, on 'to the next bead' in threads (the beads round): dim green behind you, whole dashes from yours on; numbered and plain; path off: none
