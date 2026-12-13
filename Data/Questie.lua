@@ -331,9 +331,24 @@ function Q.Chain(id)
 	return c or nil
 end
 
+-- Whether quest id is on a chain (the list's mark): kept until Questie becomes ready, never filled before.
+local hasCache = {}
+function Q.HasChain(id)
+	local h = hasCache[id]
+	if h == nil then
+		if not (id and Q.Ready()) then
+			return false
+		end
+		h = Q.Chain(id) ~= nil
+		hasCache[id] = h
+	end
+	return h
+end
+
 function Q.Reset(all)
 	wipe(chainCache)
 	if all then
+		wipe(hasCache)
 		wipe(recCache)
 		wipe(placeCache.npc)
 		wipe(placeCache.object)

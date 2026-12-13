@@ -222,13 +222,19 @@ end
 
 function ns.SetActive(b, on)
 	on = on and true or false
-	b.active = on
+	if b.active == on and b.looked then -- the 0.1 s poll: nothing changed, nothing to draw
+		return
+	end
+	b.active, b.looked = on, true
 	b:SetEnabled(on)
 	redLook(b)
 end
 
 function ns.SetLabel(b, text)
-	b.label:SetText(text)
+	if b.labelText ~= text then
+		b.labelText = text
+		b.label:SetText(text)
+	end
 end
 
 ----------------------------------------

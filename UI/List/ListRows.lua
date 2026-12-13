@@ -252,7 +252,7 @@ end
 local function fillQuest(row, q, rowW)
 	local Q = L.quest
 	local iconsOn = ns.Idea("icons")
-	row.chain:SetShown(ns.Questie and ns.Questie.Chain(q.id) ~= nil or false)
+	row.chain:SetShown(ns.Questie and ns.Questie.HasChain(q.id) or false)
 	local cr, cg, cb = ns.QuestTitleRGB(q)
 	local isSel = q.id == ns.S.sel
 	local name, tag = Logic.RowTitleParts(q, rawget(_G, "COMPLETE"))

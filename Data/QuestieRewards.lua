@@ -131,7 +131,7 @@ function Q.ItemsFor(qid)
 		if indexStep() then
 			self:Hide()
 			self:SetScript("OnUpdate", nil)
-			if ns.RenderTray then
+			if ns.Snapshot.Shown() then -- closed mid-build: the next show draws it
 				ns.RenderTray()
 			end
 		end
@@ -180,7 +180,9 @@ local function want(id)
 	local ok, item = pcall(Item.CreateFromItemID, Item, id)
 	if ok and item and item.ContinueOnItemLoad then
 		item:ContinueOnItemLoad(function()
-			ns.RenderTray()
+			if ns.Snapshot.Shown() then
+				ns.RenderTray()
+			end
 		end)
 	end
 end

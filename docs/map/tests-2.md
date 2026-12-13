@@ -76,7 +76,7 @@ drawer (build 2): the chain pane inside the wider window: want / sync, the windo
 - L316 ns.PaneCan: Questie absent, its database alone, loading, ready with and without a chain
 - L343 Questie becoming ready later opens the pane without a new selection
 
-### tests/test_gate.lua (150 lines, 6 tests)
+### tests/test_gate.lua (151 lines, 6 tests)
 gate: the model is rebuilt only when it changes (an event that changes nothing keeps it and draws nothing); XP alone moves the bar and the tray, a level change
   takes the full path; the refreshes that used to ride along on every rebuild have their own triggers; nothing redraws for an item while...
 - L31 an event that changes nothing keeps the model and draws nothing

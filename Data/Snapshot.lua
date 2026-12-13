@@ -94,11 +94,17 @@ local function player()
 	return { level = level, xp = xp, max = max, atMax = (cap and level >= cap) or max == 0 }
 end
 
+-- Whether log entry info is a quest the model holds (seen: the ids already taken this walk).
+local function counts(info, seen)
+	local id = info.questID
+	return not info.isHeader and id and id > 0 and not info.isHidden and not info.isTask and not info.isBounty
+		and not seen[id]
+end
+
 -- The model: { quests (log order), byId, zones, byZone, count, gameCount, max, readyN, readyXP, player }.
 function S.Build()
 	local M = { quests = {}, byId = {}, zones = {}, byZone = {}, readyN = 0, readyXP = 0 }
-	local n = C_QuestLog.GetNumQuestLogEntries()
-	local _, gameCount = C_QuestLog.GetNumQuestLogEntries()
+	local n, gameCount = C_QuestLog.GetNumQuestLogEntries()
 	M.gameCount = gameCount
 	local zone = "Miscellaneous"
 	for i = 1, n or 0 do
@@ -106,8 +112,7 @@ function S.Build()
 		if info then
 			if info.isHeader then
 				zone = info.title or zone
-			elseif info.questID and info.questID > 0 and not info.isHidden and not info.isTask and not info.isBounty
-				and not M.byId[info.questID] then
+			elseif counts(info, M.byId) then
 				local id = info.questID
 				local tag, elite, tagID = readTag(id)
 				local q = {
@@ -140,14 +145,16 @@ end
 
 -- What the once-a-second watchdog compares: quest IDs, completion, every objective's count. One parts table is reused;
 -- entries past this call's count are cleared.
-local sigParts, sigCount = {}, 0
+local sigParts, sigCount, sigSeen = {}, 0, {}
 function S.Signature()
 	local parts, k = sigParts, 0
+	wipe(sigSeen)
 	local n = C_QuestLog.GetNumQuestLogEntries()
 	for i = 1, n or 0 do
 		local info = C_QuestLog.GetInfo(i)
-		if info and not info.isHeader and info.questID then
+		if info and counts(info, sigSeen) then
 			local id = info.questID
+			sigSeen[id] = true
 			local p = { id, isReady(id) and 1 or 0 }
 			local list = C_QuestLog.GetQuestObjectives and C_QuestLog.GetQuestObjectives(id)
 			for _, o in ipairs(type(list) == "table" and list or {}) do
@@ -180,10 +187,11 @@ end
 S.dirty = true
 local queued, followUp = false, false
 
-function S.Rebuild()
+-- A full rebuild (show, OpenQuest, the warm-up); new: a model already built.
+function S.Rebuild(new)
 	S.dirty = false
 	local old = ns.M
-	ns.M = S.Build()
+	ns.M = new or S.Build()
 	S.lastSig = S.Signature()
 	if old then
 		for id in pairs(old.byId) do
@@ -205,6 +213,56 @@ function S.Shown()
 end
 local shown = S.Shown
 
+-- Model a equals b, every field (byId and byZone repeat quests and zones); player is compared by the caller.
+local function same(a, b, top)
+	if a == b then
+		return true
+	end
+	if type(a) ~= "table" or type(b) ~= "table" then
+		return false
+	end
+	for k, v in pairs(a) do
+		if not (top and (k == "byId" or k == "byZone" or k == "player")) and not same(v, b[k]) then
+			return false
+		end
+	end
+	for k in pairs(b) do
+		if a[k] == nil then
+			return false
+		end
+	end
+	return true
+end
+
+-- XP alone moved: the bar, the tray (it reads UnitXP live) and the watchdog's stored signature follow.
+local function xpOnly(pl)
+	local P = ns.M.player
+	P.xp, P.max, P.atMax = pl.xp, pl.max, pl.atMax
+	S.lastSig = S.Signature()
+	ns.RenderXP()
+	if ns.DrawerIsOpen() then
+		ns.RenderTray()
+	end
+end
+
+-- The gate (B1): keep ns.M and draw nothing when the log is unchanged; XP alone takes the short path, a level never.
+local function rebuildIfChanged()
+	local new, old = S.Build(), ns.M
+	if not (old and same(old, new, true)) then
+		return S.Rebuild(new)
+	end
+	S.dirty = false
+	local a, b = old.player, new.player
+	if a.level ~= b.level then
+		return S.Rebuild(new)
+	end
+	if a.xp ~= b.xp or a.max ~= b.max or a.atMax ~= b.atMax then
+		xpOnly(b)
+	else
+		S.lastSig = S.Signature()
+	end
+end
+
 function S.Request(second)
 	S.dirty = true
 	if not shown() then
@@ -215,7 +273,7 @@ function S.Request(second)
 		C_Timer.After(0, function()
 			queued = false
 			if shown() and S.dirty then
-				S.Rebuild()
+				rebuildIfChanged()
 			end
 		end)
 	end
@@ -224,7 +282,7 @@ function S.Request(second)
 		C_Timer.After(0.5, function()
 			followUp = false
 			if shown() then
-				S.Rebuild()
+				rebuildIfChanged()
 			else
 				S.dirty = true
 			end
@@ -243,10 +301,22 @@ for event, second in pairs(LIVE) do
 		S.Request(second)
 	end)
 end
+ns.On("UPDATE_FACTION", function() -- standing shows in the drawer's Overview and Gains tabs
+	if shown() and ns.DrawerIsOpen() then
+		ns.RenderTray()
+	end
+end)
+for _, event in ipairs({ "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED" }) do
+	ns.On(event, function() -- the XP posts snap to whole pixels
+		if shown() then
+			ns.RenderXP()
+		end
+	end)
+end
 
 function S.Watchdog()
 	if S.Signature() ~= S.lastSig then
-		S.Rebuild()
+		rebuildIfChanged()
 	end
 end
 

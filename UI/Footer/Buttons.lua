@@ -118,6 +118,8 @@ end
 for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "GROUP_ROSTER_UPDATE",
 	"QUEST_WATCH_LIST_CHANGED" }) do
 	ns.On(event, function()
-		ns.RenderButtons()
+		if ns.Snapshot.Shown() then -- show draws them
+			ns.RenderButtons()
+		end
 	end)
 end

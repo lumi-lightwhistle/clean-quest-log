@@ -20,9 +20,9 @@ the list's row pool: making a row, filling a quest or zone row, hover, click, an
 - **Rows** L54: textW L56, cutName L63 (inner: try L68), titleRGB L85, fullName L91, rowEnter L102, rowLeave L135, rowClick L150, makeRow L176, showParts L231,
   fillQuest L252, fillZone L322
 
-## UI/List/Selection.lua (291 lines)
+## UI/List/Selection.lua (294 lines)
 the selection and the moves that change it: click, Up / Down, search, All, OpenQuest's reveal, the saved selection, and the next quest after an abandon.
-- **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L35, ns.RestoreSelection L52, ns.RevealZone L56, ns.MoveSelection L65,
-  ns.SetSearch L74, ns.ClearSearch L89, ns.SetFilter L100, ns.ToggleAll L126, ns.AfterAbandon L136
-- **The row menu (right-click) and the chat link** L162: chatBox L164, ns.LinkQuest L172, setAll L192, toggleZone L207, enable L212, questMenu L219, zoneMenu
-  L257, ns.OpenRowMenu L278
+- **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L38, ns.RestoreSelection L55, ns.RevealZone L59, ns.MoveSelection L68,
+  ns.SetSearch L77, ns.ClearSearch L92, ns.SetFilter L103, ns.ToggleAll L129, ns.AfterAbandon L139
+- **The row menu (right-click) and the chat link** L165: chatBox L167, ns.LinkQuest L175, setAll L195, toggleZone L210, enable L215, questMenu L222, zoneMenu
+  L260, ns.OpenRowMenu L281

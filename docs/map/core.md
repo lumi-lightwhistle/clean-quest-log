@@ -53,15 +53,15 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Drawer** L143
 - **Popups** L155
 
-## Core/Widgets.lua (384 lines)
+## Core/Widgets.lua (390 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).
 - **Fonts and art** L14: ns.Text L17, ns.SetFontSize L35, ns.HasAtlas L41, ns.Atlas L50, ns.Media L60, ns.SetIcon L66, ns.PlaceSwirl L76, ns.Solid L82,
   ns.ReadyIcon L89, ns.SetGradient L97
-- **Blizzard's red button** L110: ns.RedButtonAtlases L116, haveRed L126, capWidth L135, redLook L143, ns.RedButton L160, ns.SetActive L223, ns.SetLabel L230
-- **The square red button** L235: ns.RedSquare L241
-- **GameTooltip helpers (gold keys, white values, grey lines)** L269: ns.Tip L271, ns.SetTreeLevel L293
-- **The slim pixel scroll (the page's and the drawer's)** L304: ns.SlimScroll L308
-- **Panel lines (the list's and the page's panes)** L334: ns.TrimRings L338, ns.InnerLine L364 (inner: line L367)
+- **Blizzard's red button** L110: ns.RedButtonAtlases L116, haveRed L126, capWidth L135, redLook L143, ns.RedButton L160, ns.SetActive L223, ns.SetLabel L233
+- **The square red button** L241: ns.RedSquare L247
+- **GameTooltip helpers (gold keys, white values, grey lines)** L275: ns.Tip L277, ns.SetTreeLevel L299
+- **The slim pixel scroll (the page's and the drawer's)** L310: ns.SlimScroll L314
+- **Panel lines (the list's and the page's panes)** L340: ns.TrimRings L344, ns.InnerLine L370 (inner: line L373)
 
 ## Core/Rules.lua (128 lines)
 the shared pure helpers every area uses: numbers and text (Fmt, Pct, Band, GoalName, DifficultyRGB) and geometry (RoundPath, Stripe). This file creates

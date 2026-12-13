@@ -18,6 +18,9 @@ function ns.SelectQuest(id, force)
 		return true
 	end
 	local changed = id ~= S.sel
+	if changed then
+		ns.Questie.Reset() -- the chain is read afresh (its XP follows Questie's buffs, B1)
+	end
 	S.sel = id
 	ns.ResetStep()
 	ns.SaveSelected(id)
@@ -240,7 +243,7 @@ local function questMenu(root, q)
 		ns.FoldMap(false)
 		ns.SetDrawer(true)
 	end), pane)
-	if pane and ns.Questie.Chain(id) then
+	if pane and ns.Questie.HasChain(id) then
 		root:CreateButton("Show quest chain", function()
 			ns.SelectQuest(id)
 			ns.FoldMap(true)

@@ -1,5 +1,5 @@
 # dispatch trace (tests/test_dispatch.lua): the frozen action calls while each event with more than one handler is handled, then on the next frame
-registered: GET_ITEM_INFO_RECEIVED 2, GROUP_ROSTER_UPDATE 1, PLAYER_LEVEL_UP 2, PLAYER_LOGIN 1, PLAYER_REGEN_DISABLED 3, PLAYER_REGEN_ENABLED 4, PLAYER_XP_UPDATE 1, QUEST_ACCEPTED 1, QUEST_DATA_LOAD_RESULT 1, QUEST_LOG_UPDATE 2, QUEST_REMOVED 3, QUEST_TURNED_IN 2, QUEST_WATCH_LIST_CHANGED 2, QUEST_WATCH_UPDATE 1, UNIT_QUEST_LOG_CHANGED 1, UPDATE_BINDINGS 1
+registered: DISPLAY_SIZE_CHANGED 1, GET_ITEM_INFO_RECEIVED 2, GROUP_ROSTER_UPDATE 1, PLAYER_LEVEL_UP 2, PLAYER_LOGIN 1, PLAYER_REGEN_DISABLED 3, PLAYER_REGEN_ENABLED 4, PLAYER_XP_UPDATE 1, QUEST_ACCEPTED 1, QUEST_DATA_LOAD_RESULT 1, QUEST_LOG_UPDATE 2, QUEST_REMOVED 3, QUEST_TURNED_IN 2, QUEST_WATCH_LIST_CHANGED 2, QUEST_WATCH_UPDATE 1, UI_SCALE_CHANGED 1, UNIT_QUEST_LOG_CHANGED 1, UPDATE_BINDINGS 1, UPDATE_FACTION 1
 == GET_ITEM_INFO_RECEIVED 9999 (an item's name loaded; the chain tabs' second handler, 13 Dec 2026)
 dispatch
   [1]
@@ -31,31 +31,7 @@ dispatch
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
 next frame
-    Snapshot.Rebuild combat=false sel=6184 popup=- pending=-
     Snapshot.Build combat=false sel=6184 popup=- pending=-
-    OnModel combat=false sel=6184 popup=- pending=-
-    RenderAll combat=false sel=6184 popup=- pending=-
-    EnsureSelection combat=false sel=6184 popup=- pending=-
-    ApplyIdeas combat=false sel=6184 popup=- pending=-
-    ApplyFrameIdeas combat=false sel=6184 popup=- pending=-
-    ApplyListIdeas combat=false sel=6184 popup=- pending=-
-    ApplyPageIdeas combat=false sel=6184 popup=- pending=-
-    RenderList combat=false sel=6184 popup=- pending=-
-    DrawRows combat=false sel=6184 popup=- pending=-
-    RenderToolbar combat=false sel=6184 popup=- pending=-
-    RenderPage combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    RenderXP combat=false sel=6184 popup=- pending=-
-    RenderDrawer combat=false sel=6184 popup=- pending=-
-    SyncDrawer combat=false sel=6184 popup=- pending=-
-    SlideDrawer combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    RenderButtons combat=false sel=6184 popup=- pending=-
 == PLAYER_REGEN_DISABLED (combat starts, the event before lockdown)
 dispatch
   [1]
@@ -88,31 +64,7 @@ dispatch
     Snapshot.Request combat=false sel=6184 popup=- pending=-
   [2]
 next frame
-    Snapshot.Rebuild combat=false sel=6184 popup=- pending=-
     Snapshot.Build combat=false sel=6184 popup=- pending=-
-    OnModel combat=false sel=6184 popup=- pending=-
-    RenderAll combat=false sel=6184 popup=- pending=-
-    EnsureSelection combat=false sel=6184 popup=- pending=-
-    ApplyIdeas combat=false sel=6184 popup=- pending=-
-    ApplyFrameIdeas combat=false sel=6184 popup=- pending=-
-    ApplyListIdeas combat=false sel=6184 popup=- pending=-
-    ApplyPageIdeas combat=false sel=6184 popup=- pending=-
-    RenderList combat=false sel=6184 popup=- pending=-
-    DrawRows combat=false sel=6184 popup=- pending=-
-    RenderToolbar combat=false sel=6184 popup=- pending=-
-    RenderPage combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    RenderXP combat=false sel=6184 popup=- pending=-
-    RenderDrawer combat=false sel=6184 popup=- pending=-
-    SyncDrawer combat=false sel=6184 popup=- pending=-
-    SlideDrawer combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    RenderButtons combat=false sel=6184 popup=- pending=-
 == QUEST_REMOVED 5082 (plain: the game took it out of the log)
 dispatch
   [1]
@@ -121,8 +73,8 @@ dispatch
     Snapshot.Drop combat=false sel=6184 popup=- pending=-
   [3]
 next frame
-    Snapshot.Rebuild combat=false sel=6184 popup=- pending=-
     Snapshot.Build combat=false sel=6184 popup=- pending=-
+    Snapshot.Rebuild combat=false sel=6184 popup=- pending=-
     Snapshot.Drop combat=false sel=6184 popup=- pending=-
     OnModel combat=false sel=6184 popup=- pending=-
     RenderAll combat=false sel=6184 popup=- pending=-
@@ -199,8 +151,8 @@ dispatch
   [2]
     Snapshot.Drop combat=false sel=4842 popup=- pending=-
 next frame
-    Snapshot.Rebuild combat=false sel=4842 popup=- pending=-
     Snapshot.Build combat=false sel=4842 popup=- pending=-
+    Snapshot.Rebuild combat=false sel=4842 popup=- pending=-
     Snapshot.Drop combat=false sel=4842 popup=- pending=-
     OnModel combat=false sel=4842 popup=- pending=-
     RenderAll combat=false sel=4842 popup=- pending=-
@@ -229,8 +181,8 @@ dispatch
   [2]
     RenderButtons combat=false sel=4842 popup=- pending=-
 next frame
-    Snapshot.Rebuild combat=false sel=4842 popup=- pending=-
     Snapshot.Build combat=false sel=4842 popup=- pending=-
+    Snapshot.Rebuild combat=false sel=4842 popup=- pending=-
     OnModel combat=false sel=4842 popup=- pending=-
     RenderAll combat=false sel=4842 popup=- pending=-
     EnsureSelection combat=false sel=4842 popup=- pending=-

@@ -57,6 +57,8 @@ BREAKS = {
               "rule": "switching the spark redraws the list, not the XP bar", "expect": "spark hidden at once"},
     "keys": {"old": "if F.popup and F.popup:IsShown() then", "new": "if false then", "rule": "Esc skips the popup",
              "expect": "1: the popup"},
+    "gate": {"old": "if not (old and same(old, new, true)) then", "new": "if true then",
+             "rule": "every request rebuilds and redraws", "expect": "the same model"},
     "layout": {"old": "list = { x = 6.1, y = 55.14,", "new": "list = { x = 7.1, y = 55.14,",
                "rule": "the list pane one unit right", "expect": "div#win>div.list:1.x"},
     "list": {"old": "\t\t\t\ton = not S.qShut[z]", "new": "\t\t\t\ton = not closed[z]",

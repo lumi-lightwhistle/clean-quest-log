@@ -356,7 +356,7 @@ end
 
 -- An item drawn without its name has loaded (Forever's cache answers late): redraw.
 ns.On("GET_ITEM_INFO_RECEIVED", function(_, id)
-	if F.tabWant and F.tabWant[id] and F.trayTabs and F.trayTabs:IsShown() then
+	if F.tabWant and F.tabWant[id] and F.trayTabs and F.trayTabs:IsVisible() then
 		F.tabWant[id] = nil
 		ns.RenderTray()
 	end
