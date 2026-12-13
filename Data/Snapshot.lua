@@ -157,7 +157,7 @@ function S.Build()
 end
 
 -- What the once-a-second watchdog compares: quest IDs, completion, every objective's count. One parts table is
--- reused (RESTRUCTURE-PLAN.md 8 item 5); entries past this call's count are cleared, so a shorter log leaves none.
+-- reused (docs/history/RESTRUCTURE-PLAN.md 8 item 5); entries past this call's count are cleared, so a shorter log leaves none.
 -- sigCount rises as each entry is written, so entries left by a call an error stopped part-way are still cleared.
 local sigParts, sigCount = {}, 0
 function S.Signature()

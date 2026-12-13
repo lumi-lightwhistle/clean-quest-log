@@ -5,13 +5,12 @@
                                        gives the same bytes (exit 1 otherwise)
 
 Sources:
-- tools/art-src/*.png: the mock's own SVG art (--a-* custom properties, the tracked check, the tab chevron),
+- tools/art-src/*.png: the mock's own SVG art (--a-* custom properties, the tracked check),
   rasterised at 4x by tools/rasterise_svgs.js in the Browser pane; here averaged 4x4 down to the TGA size.
 - Gradients, vignettes, the XP bar mask, frame ring and glow and the dashes are computed from the
   mock's CSS with numpy, supersampled 4x. MOD textures bake 1 - a + a x colour so that a multiply matches CSS
   mix-blend-mode: multiply.
-- Cog.tga is CleanQuestTracker's Media/Settings.tga (the user's own art), copied byte for byte from the copy kept in
-  tools/art-src/Settings.tga. PartyIcon.tga is CleanQuestTracker's Media/PartyIcon.tga (its party badge's icon; the
+- PartyIcon.tga is CleanQuestTracker's Media/PartyIcon.tga (its party badge's icon; the
   chain rows' party count, 12 Dec 2026), likewise from tools/art-src/PartyIcon.tga. Search.tga is CleanQuestTracker's
   Media/Search.tga (its search glass; the list header's search, 13 Dec 2026), likewise from tools/art-src/Search.tga.
 - EliteIcon.tga is the mock's ico_elite.png (the game's own group icon), used only if the atlas is missing; read from
@@ -33,9 +32,7 @@ ROOT = os.path.dirname(TOOLS)
 MEDIA = os.path.join(ROOT, "Media")
 SRC = os.path.join(TOOLS, "art-src")
 MOCK_ASSETS = SRC  # holds ico_elite.png, copied from the mock's assets folder
-CQT_COG = os.path.join(SRC, "Settings.tga")  # copied from Clean Quest Tracker's Media folder
-COPIES = {"Cog": CQT_COG, "PartyIcon": os.path.join(SRC, "PartyIcon.tga"),
-          "Search": os.path.join(SRC, "Search.tga")}  # byte-for-byte copies
+COPIES = {"PartyIcon": os.path.join(SRC, "PartyIcon.tga"), "Search": os.path.join(SRC, "Search.tga")}  # byte-for-byte copies
 SS = 4
 
 
@@ -258,13 +255,6 @@ def stone_edges():
     return radial_mod(834.0, 539.0, 256, 256, 1.18, 0.96, 0.5, 0.42,
                       [(0.0, (255, 255, 255), 0.0), (0.58, (255, 255, 255), 0.0), (0.88, (70, 46, 24), 0.5),
                        (1.0, (40, 24, 10), 0.78)])
-
-
-def path_dot():
-    # repeating-linear-gradient(#7d766a 0 1.5px, transparent 1.5px 3.5px): one 3.5-unit period in 16 px, 2 units wide.
-    _, y = grid(2.0, 3.5, 4, 16)
-    a = (y < 1.5).astype(np.float64)
-    return down(solid(np.ones(3), a))
 
 
 def swatch_dash():
@@ -498,7 +488,7 @@ def elite_icon():
     return down(np.clip(np.asarray(im, dtype=np.float64) / 255.0, 0, 1))
 
 
-# name -> (maker, width, height); a maker of None means a byte-for-byte copy (COPIES: Cog, PartyIcon, Search).
+# name -> (maker, width, height); a maker of None means a byte-for-byte copy (COPIES: PartyIcon, Search).
 TEXTURES = {
     "XPCap": (from_svg("cap"), 32, 32),
     "XPStreak": (xp_streak, 64, 8),
@@ -512,23 +502,14 @@ TEXTURES = {
     "RuleEnd": (from_svg("end"), 16, 16),
     "PageBurn": (page_burn, 256, 256),
     "StoneEdges": (stone_edges, 256, 256),
-    "PathDot": (path_dot, 4, 16),
-    "PathRing": (from_svg("ring"), 16, 16),
-    "Seal": (from_svg("seal"), 64, 64),
     "CornerGuard": (from_svg("corner"), 32, 32),
     "TitleKnot": (from_svg("gknot"), 64, 16),
     "ChainLink": (from_svg("link"), 32, 32),
     "TrackedCheck": (from_svg("check"), 16, 16),
-    "Chevron": (from_svg("chevron"), 16, 16),
     "SwatchDash": (swatch_dash, 16, 16),
-    "DungeonIcon": (from_svg("dungeon"), 32, 32),
     "PvPIcon": (from_svg("pvp"), 32, 32),
     "EliteIcon": (elite_icon, 32, 32),
-    "Cog": (None, 64, 64),
     "GoldSeam": (gold_seam, 8, 8),
-    "BeadDone": (lambda: bead("3f9c3f", rim="0d250d", rim_w=0.8), 32, 32),
-    "BeadCurrent": (lambda: bead("ffd100", rim="2a1a00", rim_w=0.8), 32, 32),
-    "BeadNext": (lambda: bead("15110c", ring="ffd100", ring_w=1.4), 32, 32),
     "BeadLater": (lambda: bead("15110c", ring="7d766a", ring_w=1.2), 32, 32),
     "BeadDoneTick": (lambda: bead2(9.6, 32, 4, "3f9c3f", rim="0d250d", rim_w=0.8, tick="0b2a0b"), 32, 32),
     "BeadCurrentHalo": (lambda: bead2(14.4, 48, 4, "ffd100", rim="2a1a00", rim_w=0.8, halo="ffd100"), 48, 48),

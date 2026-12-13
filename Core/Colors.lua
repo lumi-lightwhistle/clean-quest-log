@@ -1,5 +1,5 @@
 -- Clean Quest Log: every colour, as 0..1 triples from the mock's CSS (ns.C), in one section per screen area; UI code
--- reads them here and writes no colour of its own except black, white and documented alphas (RESTRUCTURE-PLAN.md 3).
+-- reads them here and writes no colour of its own except black, white and documented alphas (docs/history/RESTRUCTURE-PLAN.md 3).
 local _, ns = ...
 
 local function hex(h)

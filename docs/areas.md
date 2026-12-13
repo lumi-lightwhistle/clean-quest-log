@@ -1,7 +1,7 @@
 # Areas: where each part of the window lives
 
 Start here for a change: find the area, look its files up in `docs/REPOMAP.md` (every section and function with its
-line), then read only that slice. The restructure (`RESTRUCTURE-PLAN.md`, R1-R9) is finished: each area has its own
+line), then read only that slice. The restructure (`docs/history/RESTRUCTURE-PLAN.md`, R1-R9) is finished: each area has its own
 folder (§3), and this page describes those files. A change that moves or adds a function updates its row here.
 
 `L123` below is a line in the file as it stands. Sizes are `Layout` keys in `Core/Layout.lua` and colours `ns.C` keys in

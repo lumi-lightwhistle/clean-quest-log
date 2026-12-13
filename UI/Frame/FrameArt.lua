@@ -101,7 +101,7 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- Frame ideas
 ------------------------------------------------------------------------------------------------------------------------
--- The stone's tints, built once (RESTRUCTURE-PLAN.md 8 item 3): ns.SetGradient and SetVertexColor only read them.
+-- The stone's tints, built once (docs/history/RESTRUCTURE-PLAN.md 8 item 3): ns.SetGradient and SetVertexColor only read them.
 local function shaded(c)
 	return { c[1] * 0.55, c[2] * 0.55, c[3] * 0.55 }
 end

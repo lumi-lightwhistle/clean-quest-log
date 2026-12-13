@@ -169,7 +169,7 @@ T.test("ready tooltip: a ready selected quest is the dashed part; the level reac
 end)
 
 ------------------------------------------------------------------------------------------------------------------------
--- The painted themes' bar, the XP bar FINAL (THEMES-PLAN.md 8.4): Logic.XPBar / XPCentre against the
+-- The painted themes' bar, the XP bar FINAL (docs/history/THEMES-PLAN.md 8.4): Logic.XPBar / XPCentre against the
 -- numbers the mock's own bar5 gives for its nine presets (..\CQL-session-prompts\10-xp-bar\site\xp.js, app.js;
 -- BW 771, rad 6), the ready tooltip's noDash wording; since the design round's build D its tooltip T1 (Logic.XPTip5)
 -- and its motion (Logic.XPMotion) against dr.js / dr.css.

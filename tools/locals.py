@@ -1,4 +1,4 @@
-"""Which file-locals a block of lines uses from the rest of its file (RESTRUCTURE-PLAN.md 6, before each move): run it
+"""Which file-locals a block of lines uses from the rest of its file (docs/history/RESTRUCTURE-PLAN.md 6, before each move): run it
 on the lines about to move to another file; each name it lists becomes a copied library alias, a call through its
 owner on ns, or an area-kit entry in the new file, and check_lua's globals pass fails on any that is missed.
 

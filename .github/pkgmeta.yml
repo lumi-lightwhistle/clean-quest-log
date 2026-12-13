@@ -13,7 +13,6 @@ ignore:
   - README.md
   - CLAUDE.md
   - AGENTS.md
-  - RESTRUCTURE-PLAN.md
 
 manual-changelog:
   filename: CHANGELOG.md

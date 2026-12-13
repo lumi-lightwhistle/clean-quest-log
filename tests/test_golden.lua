@@ -1,4 +1,4 @@
--- golden: the frame tree, byte for byte (RESTRUCTURE-PLAN.md 5.1). Eight states (the mock's four quests, the abandon
+-- golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Eight states (the mock's four quests, the abandon
 -- popup, every idea off, a search with no match, the drawer closed) are each built at a fixed clock (1000, then 2 s
 -- on), one-shot animations finished, and every object the stub holds is written one line each in creation order
 -- (tests/golden/<state>.txt). A restructure step must leave every file identical; `python tools/golden.py` shows the

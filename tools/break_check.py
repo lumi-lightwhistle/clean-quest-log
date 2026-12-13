@@ -1,4 +1,4 @@
-"""Shows each test suite failing once (PLAN.md 6.2; RESTRUCTURE-PLAN.md 5.1 and 5.2): for every suite, copy the add-on
+"""Shows each test suite failing once (PLAN.md 6.2; docs/history/RESTRUCTURE-PLAN.md 5.1 and 5.2): for every suite, copy the add-on
 to a temporary folder, break the rule that suite guards, run only that suite there, and expect it to fail on the
 assertion the break names. A break is a text found exactly once across the add-on's Lua files (by discovery, as
 check_toc.py finds them), so a move doesn't touch it; a step that rewrites a break's text updates it here. A break

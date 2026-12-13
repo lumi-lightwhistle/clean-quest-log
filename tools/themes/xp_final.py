@@ -1,9 +1,8 @@
-"""The picked XP bar (..\\CQL-session-prompts\\10-xp-bar\\final\\FINAL.md) as game textures (THEMES-PLAN.md 8.1).
+"""The picked XP bar (..\\CQL-session-prompts\\10-xp-bar\\final\\FINAL.md) as game textures (docs/history/THEMES-PLAN.md 8.1).
 
 Masters: FINAL's art/ copied once into tools/art-src/themes/<theme>/xp/ (the source of truth from then on). Runtime
-TGAs in Media/Themes/<theme>/ (32-bit, straight alpha, power of two): the one-piece rims (no joins to drift apart),
-the crests, the fill columns (X3 Ice for the ready part since the design round's build D), the divider, the level 60
-stone channel, and the masks drawn here (the lit crest's halo, core and pulse, the crest diamond's fill, X3's dash
+TGAs in Media/Themes/<theme>/ (32-bit, straight alpha, power of two): the crests, the fill columns (X3 Ice for the
+ready part since the design round's build D), the level 60 stone channel, and the masks drawn here (the lit crest's halo, core and pulse, the crest diamond's fill, X3's dash
 tile, the rounded end of the selected quest's fill and the glint's band). The dashed notch, the dashed diamond and
 hud_b's fill (xp_notch, xp_diamond, xp_fill_b) went at the user's word, 12 Dec: the dashes are laid in Lua now.
 
@@ -21,17 +20,14 @@ FINAL = ROOT.parent / "CQL-session-prompts" / "10-xp-bar" / "final" / "art"
 ROUND = ROOT.parent / "CQL-session-prompts" / "18-test-and-polish" / "design-round" / "site" / "art"
 MASTER_DIR = {"dr_b_ice.png": ROUND}
 XP = ART / "xp"
-# texture: (master, size): the rim art covers x 17-822, 30 units tall (5.4 px per unit); crests 28 x 28 units
+# texture: (master, size): crests 28 x 28 units
 FROM_MASTER = {
-    "xp_rim": ("r9_thick_crest.png", (2048, 128)),
-    "xp_rim60": ("s60_thick_crest.png", (2048, 128)),
     "xp_crest_off": ("crest_off.png", (128, 128)),
     "xp_crest_on": ("crest_on.png", (128, 128)),
     "xp_crest_s60": ("crest_s60.png", (128, 128)),
     "xp_fill_p": ("hud_p.png", (4, 16)),
     "xp_fill_g": ("hud_g.png", (4, 16)),
     "xp_fill_i": ("dr_b_ice.png", (4, 16)),  # X3 Ice: the ready part (design round build D)
-    "xp_div": ("hud_div.png", (8, 16)),
     "xp_stone60": ("s60_fill.png", (2048, 32)),  # drawn 640 x 12 units a repeat (the mock's background-size)
 }
 S = 8  # px per unit for the drawn masks

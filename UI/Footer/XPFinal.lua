@@ -1,4 +1,4 @@
--- Clean Quest Log: the XP bar FINAL (THEMES-PLAN.md 8.4; ..\CQL-session-prompts\10-xp-bar\final\FINAL.md), the
+-- Clean Quest Log: the XP bar FINAL (docs/history/THEMES-PLAN.md 8.4; ..\CQL-session-prompts\10-xp-bar\final\FINAL.md), the
 -- window's only XP bar (UI/Footer/XPBar.lua), inlaid in its foot since the footer round's F6 (12 Dec) and rebuilt 13 Dec
 -- to fill the footer's section on its own: the channel is the whole section, the fill seated in it from the frame's
 -- left edge to the crest, whose centre sits on C2's (open or shut), and the game's XP bar's posts between the segments,

@@ -1,4 +1,4 @@
-# Names the restructure adds (RESTRUCTURE-PLAN.md section 3), one per line: the name (ns.Name or Logic.Name), the
+# Names the restructure adds (docs/history/RESTRUCTURE-PLAN.md section 3), one per line: the name (ns.Name or Logic.Name), the
 # milestone that adds it, then why (the rest of the line and # comments are ignored). tools/prereview.py's names lint
 # accepts a new ns.* / Logic.* name only when it is listed here; tools/names-frozen.txt holds today's names (never
 # edited).
@@ -24,7 +24,7 @@ ns.SlimScroll      R7  Core/Widgets.lua: the page's and the drawer's slim pixel 
 ns.BuildSections   P1  UI/Frame/Sections.lua: the panes build's seams, footer plate and page button strip (BUILD-BRIEF 1-2)
 ns.ReadyTooltip    P1  UI/Footer/XPBar.lua: the ready (blue) segment's tooltip (BUILD-BRIEF section 3)
 Logic.ReadyTip     P1  UI/Footer/XPRules.lua: that tooltip's lines, pure, for the offline tests
-ns.THEME_IDS       T1  Settings/Settings.lua: the theme ids a save may hold (THEMES-PLAN.md 8.2)
+ns.THEME_IDS       T1  Settings/Settings.lua: the theme ids a save may hold (docs/history/THEMES-PLAN.md 8.2)
 ns.BuildXPF        T1  UI/Footer/XPFinal.lua: the painted themes' XP bar (FINAL), built the first time it shows
 ns.RenderXPF       T1  UI/Footer/XPFinal.lua: draws it (ns.RenderXP calls it in a painted theme)
 ns.XPTooltip5      T1  UI/Footer/XPTips.lua: its tooltip (the mock's tip5)

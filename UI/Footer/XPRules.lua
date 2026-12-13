@@ -98,7 +98,7 @@ end
 -- Lines: { kind = "title" | "note" | "gap" | "row" | "rule" | "green", key, value, dim, wrap }; nil with nothing
 -- ready or at the level cap. Only the long note about the selected quest wraps (wrap); the rest set the width.
 -- noDash: the bar drew no dashes for the selected quest (a painted theme's bar, when the other ready XP already
--- levels you or the quest's XP is unknown), so the note doesn't point at them (THEMES-PLAN.md 8.4).
+-- levels you or the quest's XP is unknown), so the note doesn't point at them (docs/history/THEMES-PLAN.md 8.4).
 local function byXP(a, b)
 	if (a.xp or 0) ~= (b.xp or 0) then
 		return (a.xp or 0) > (b.xp or 0)
@@ -152,7 +152,7 @@ function Logic.ReadyTip(p, quests, q, noDash)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- The painted themes' bar: the XP bar FINAL (THEMES-PLAN.md 8.4; the mock's bar5 and tip5, ..\CQL-session-prompts\
+-- The painted themes' bar: the XP bar FINAL (docs/history/THEMES-PLAN.md 8.4; the mock's bar5 and tip5, ..\CQL-session-prompts\
 -- 10-xp-bar\site\xp.js, the rules of round 5)
 ------------------------------------------------------------------------------------------------------------------------
 -- bar5: blue is all the ready XP, the selected quest's too, so selecting a quest never moves it (the user, 12 Dec

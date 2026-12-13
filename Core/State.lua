@@ -1,5 +1,5 @@
 -- Clean Quest Log: the shared view state ns.S and the frame registry ns.F, created here before any file captures
--- them (RESTRUCTURE-PLAN.md section 3, "One owner per shared field"). Each field has one owner, an area folder; the
+-- them (docs/history/RESTRUCTURE-PLAN.md section 3, "One owner per shared field"). Each field has one owner, an area folder; the
 -- other files only read it, or ask the owner through ns.
 local _, ns = ...
 

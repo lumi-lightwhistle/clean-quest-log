@@ -1,4 +1,4 @@
-"""One command before a change is handed over (RESTRUCTURE-PLAN.md section 4): every offline check and the lints. It
+"""One command before a change is handed over (docs/history/RESTRUCTURE-PLAN.md section 4): every offline check and the lints. It
 prints only what fails, and one summary line.
 
 Usage: python tools/prereview.py          check_lua, check_toc, make_art --check, runtests, the perf budget
@@ -17,7 +17,7 @@ ERROR_FROM; MILESTONE is the restructure milestone the repo is at (each mileston
   banners    every add-on Lua file has a section banner (a comment between two `-----` lines; the map uses them)
   size       add-on files over 400 lines (an error from R9, like the rest)
   owners     each ns.S field, ns.db / ns.cdb and ns.M is written only in its owner folder, and ns.S / ns.F are
-             created only in Core/State.lua (RESTRUCTURE-PLAN.md section 3, the owner table)
+             created only in Core/State.lua (docs/history/RESTRUCTURE-PLAN.md section 3, the owner table)
   fkeys      each F key is assigned in one file
   defs       each ns.X is defined (a function, or a top-level assignment) in one file
   names      no ns.* / Logic.* name of the frozen list is lost (except those the user had removed, in
@@ -53,7 +53,7 @@ MAX_LINES = 400
 BANNER = re.compile(r"^-{20,}\s*$")
 LONG_OPEN = re.compile(r"\[(=*)\[")
 
-# Owners (RESTRUCTURE-PLAN.md section 3): a path prefix matches today's file (UI/List.lua) and the area folder
+# Owners (docs/history/RESTRUCTURE-PLAN.md section 3): a path prefix matches today's file (UI/List.lua) and the area folder
 # (UI/List/...).
 STATE = "Core/State.lua"
 SETTINGS = ("Settings/",)

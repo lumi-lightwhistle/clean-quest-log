@@ -46,7 +46,7 @@ error from then on. Raise `MILESTONE` at the top of `tools/prereview.py` when a 
 5. Check in game (below), fix, re-copy, `/reload`, recheck.
 
 During the restructure nothing is copied to the game folder until the one in-game pass after R9
-(`RESTRUCTURE-PLAN.md` §6, "Unattended run"): the installed build stays the pre-restructure code.
+(`docs/history/RESTRUCTURE-PLAN.md` §6, "Unattended run"): the installed build stays the pre-restructure code.
 
 ## Driving the game (computer use)
 - **Never call `open_application` on WoW.** It is always open. Grants needed: "World of Warcraft" (full; that is

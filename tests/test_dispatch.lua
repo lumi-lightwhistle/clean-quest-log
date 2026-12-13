@@ -1,4 +1,4 @@
--- dispatch: what each event with more than one handler does, in order (RESTRUCTURE-PLAN.md 5.1). The add-on loads with
+-- dispatch: what each event with more than one handler does, in order (docs/history/RESTRUCTURE-PLAN.md 5.1). The add-on loads with
 -- every ns.On registration recorded (the loops in Snapshot and Buttons included), so the events follow the code. From
 -- one fixed state each such event is fired, and every call of the frozen list of today's action functions (ACTIONS
 -- below) is written in order with ns.combat, S.sel, the popup's quest and the pending abandon, under the registered

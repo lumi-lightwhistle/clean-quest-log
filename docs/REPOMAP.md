@@ -15,7 +15,7 @@ namespace, Public, event hub, combat flag, After / Print, public API, slash /cql
 - **Slash** L103: SlashCmdList.CLEANQUESTLOG L106
 
 ## Core/State.lua (24 lines)
-the shared view state ns.S and the frame registry ns.F, created here before any file captures them (RESTRUCTURE-PLAN.md section 3, "One owner per shared field"). Each field has one owner, an area folder; the other files only read it, or ask the owner through ns.
+the shared view state ns.S and the frame registry ns.F, created here before any file captures them (docs/history/RESTRUCTURE-PLAN.md section 3, "One owner per shared field"). Each field has one owner, an area folder; the other files only read it, or ask the owner through ns.
 - **View state (ns.S)** L7
 - **Frame registry (ns.F)** L22
 
@@ -41,7 +41,7 @@ the pane widths (the pane-size round, 13 Dec 2026; ..\CQL-session-prompts\23-pan
 - **The window's height** L106: L.ValidHeight L117, L.SetHeight L130, L.PlateCoords L158
 
 ## Core/Colors.lua (183 lines)
-every colour, as 0..1 triples from the mock's CSS (ns.C), in one section per screen area; UI code reads them here and writes no colour of its own except black, white and documented alphas (RESTRUCTURE-PLAN.md 3).
+every colour, as 0..1 triples from the mock's CSS (ns.C), in one section per screen area; UI code reads them here and writes no colour of its own except black, white and documented alphas (docs/history/RESTRUCTURE-PLAN.md 3).
 - **(top)** L1: hex L5
 - **Shared** L12
 - **Frame** L25
@@ -243,12 +243,12 @@ the painted XP bar's flowing dashes (UI/Footer/XPFinal.lua), as the user asked a
 - **The stroke, the pieces, the motion** L11: ns.XPStroke L16, ns.XPPixel L29, ns.XPDashPath L41, ns.XPDashMarch L68
 
 ## UI/Footer/XPFinal.lua (376 lines)
-the XP bar FINAL (THEMES-PLAN.md 8.4; ..\CQL-session-prompts\10-xp-bar\final\FINAL.md), the window's only XP bar (UI/Footer/XPBar.lua), inlaid in its foot since the footer round's F6 (12 Dec) and rebuilt 13 Dec to fill the footer's section on its own: the channel is the whole section, the fill...
+the XP bar FINAL (docs/history/THEMES-PLAN.md 8.4; ..\CQL-session-prompts\10-xp-bar\final\FINAL.md), the window's only XP bar (UI/Footer/XPBar.lua), inlaid in its foot since the footer round's F6 (12 Dec) and rebuilt 13 Dec to fill the footer's section on its own: the channel is the whole...
 - **Building** L21: tex L23, hgrad L28, inFill L38, showText L45, place L57, ns.BuildXPF L83
 - **Rendering** L190: selected L192, code L197, band L205, motion L217, loop L241, diamond L270, tick L284, ns.RenderXPF L291 (inner: ext L302)
 
 ## UI/Footer/XPTips.lua (285 lines)
-the XP bar's tooltips (PLAN.md 4.7; BUILD-BRIEF section 3; THEMES-PLAN.md 8.4): classic's bar tooltip (xpTip) and its ready segment's, the painted themes' bar tooltip (T1 since the design round's build D: one tooltip, the part under the pointer lit), and the one owner that picks the part under...
+the XP bar's tooltips (PLAN.md 4.7; BUILD-BRIEF section 3; docs/history/THEMES-PLAN.md 8.4): classic's bar tooltip (xpTip) and its ready segment's, the painted themes' bar tooltip (T1 since the design round's build D: one tooltip, the part under the pointer lit), and the one owner that picks the...
 - **(top)** L1: selected L13
 - **The XP tooltip (xpTip 646)** L19: swatch L21, ns.XPTooltip L26
 - **The ready segment's tooltip (BUILD-BRIEF section 3)** L53: ns.ReadyTooltip L56 (inner: byte L69)
@@ -547,7 +547,7 @@ details: the page's text and rewards are final (cached) only when confirmed, nam
 - L447 a goal that only repeats the objective sentence is left out; counted goals stay
 
 ### tests/test_dispatch.lua (250 lines, 1 tests)
-dispatch: what each event with more than one handler does, in order (RESTRUCTURE-PLAN.md 5.1). The add-on loads with every ns.On registration recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and every call of the...
+dispatch: what each event with more than one handler does, in order (docs/history/RESTRUCTURE-PLAN.md 5.1). The add-on loads with every ns.On registration recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and...
 - L225 each event with more than one handler: the calls, in order, as recorded at R2
 
 ### tests/test_drawer.lua (352 lines, 12 tests)
@@ -566,7 +566,7 @@ drawer (build 2): the chain pane inside the wider window: want / sync, the windo
 - L343 Questie becoming ready later opens the pane without a new selection
 
 ### tests/test_golden.lua (561 lines, 4 tests)
-golden: the frame tree, byte for byte (RESTRUCTURE-PLAN.md 5.1). Eight states (the mock's four quests, the abandon popup, every idea off, a search with no match, the drawer closed) are each built at a fixed clock (1000, then 2 s on), one-shot animations finished, and every object the stub holds...
+golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Eight states (the mock's four quests, the abandon popup, every idea off, a search with no match, the drawer closed) are each built at a fixed clock (1000, then 2 s on), one-shot animations finished, and every object...
 - L357 frame tree: " .. nam
 - L426 frozen names keep their R2 Lua types: load, show, opening, toast, error
 - L481 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)

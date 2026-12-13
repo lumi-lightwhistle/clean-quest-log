@@ -3,7 +3,7 @@
 Usage: python tools/check_lua.py [--self-test]
 
 1. Structure: CQT's tools/luacheck.py (balanced blocks and brackets) on every Lua file of the add-on, found by
-   discovery as check_toc.py finds them (RESTRUCTURE-PLAN.md 5.3: every *.lua outside tools, tests, docs and hidden
+   discovery as check_toc.py finds them (docs/history/RESTRUCTURE-PLAN.md 5.3: every *.lua outside tools, tests, docs and hidden
    folders), and on every Lua file under tests.
 2. Globals, scope-aware: each add-on file (the .toc's list) is compiled by Lua 5.1 (lupa) and its bytecode
    (string.dump, every nested function) is read for GETGLOBAL and SETGLOBAL. The compiler's own scoping decides what

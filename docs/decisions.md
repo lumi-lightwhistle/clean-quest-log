@@ -50,7 +50,7 @@ giver has coordinates (the mock's rule).
 update the handoff (now `docs/STATUS.md`), then hand the next milestone to a new session. Don't start WoW: the user
 tests in the instance they have open.
 
-**The restructure** (9 Dec 2026): `RESTRUCTURE-PLAN.md` §10 holds D1 to D5 (rollback snapshots in
+**The restructure** (9 Dec 2026): `docs/history/RESTRUCTURE-PLAN.md` §10 holds D1 to D5 (rollback snapshots in
 `..\CQL-snapshots\`, approved deletes, this archive, no read-deny rules, runtime items 3 and 5 only) and the user's
 instruction to run R1 to R9 unattended with one in-game pass after R9.
 
@@ -61,6 +61,16 @@ is as it was decided then). Gone with it: `ns.BuildShadow`, `F.shadow`, `F.shado
 3 / 4 / 3 / 9 units outside the window) showed a light band between the frame and the shadow, and a review page for
 fixing it didn't satisfy the user. Don't bring the mock's shadow back, or add another, unless the user asks. An old
 `db.ideas.shadow` in saved variables is ignored. The repo before the change: `..\CQL-snapshots\shadow-before\`.
+
+## The cleanup (13 Dec 2026; `docs/CLEANUP-PLAN.md`, report https://claude.ai/artifact/Bf3b7NTm8HVctPemW5Cdoe)
+The user said yes to every behaviour change (B1-B7) and every delete (D1-D9, D2b) of the plan: "can you just do all
+of C, all of B and D? Just do everything in like one go". So, overriding the "kept until the user says" notes below:
+the 8 old textures (Seal, Chevron, PathRing, DungeonIcon, BeadDone, BeadCurrent, BeadNext, PathDot), `ResizeArrow`
+and `CursorBlank`, `Cog.tga`, the painted themes' unused TGAs, sources and scripts, the hidden classic XP bar and the
+unused names (D5, D6, D8, D9) are deleted; the "End caps" and "Shimmer" switches go (B2); the dead `triggerEnd` branch
+goes (B3); the XP dashes may march as an animation if it looks the same in game (B4); `/cql perf` if the client has
+no add-on profiler (B5); rebuilds only on change with their own triggers (B1); map art keyed by the explored areas
+(B7); a local commit per milestone (B6). The milestones run back to back on branch `cleanup/c1-c9`.
 
 ## Open deviations (BUILD-NOTES: reported, not "fixed")
 - **From M1:** the cog uses CQT's gear (Kerzo's can't ship; since build 1 a gold glyph on a red square); the search
@@ -86,7 +96,7 @@ M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5
 5. **Not changed (reported):** `OpenQuest` on a closed window for the already-selected, still-provisional quest
    reads it twice (OnShow, then the forced select): one extra request and select-read-restore, harmless.
 
-## Themes (THEMES-PLAN.md section 6, the user's answers, 10 Dec 2026)
+## Themes (docs/history/THEMES-PLAN.md section 6, the user's answers, 10 Dec 2026)
 1. **Classic stays.** Today's look is kept as a fifth theme, `classic`, and is the default setting until a painted
    theme is approved ("go with your recommendation").
 2. **Two detail levels per theme.** The user: "is it possible to do the options with their default concepts and
@@ -100,7 +110,7 @@ M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5
 4. **The Default set is approved** (11 Dec 2026). The user: "go off and build what you have right now, and we can
    always change that kind of stuff later if need be." T0 is closed; T1 wires Default (Full and Trimmed) in code.
 
-**T1's build choices** (11 Dec 2026, THEMES-PLAN.md section 8, Codex "Verdict: Go" round 5; the user's to overrule):
+**T1's build choices** (11 Dec 2026, docs/history/THEMES-PLAN.md section 8, Codex "Verdict: Go" round 5; the user's to overrule):
 - The pick is in the cog menu after "Turn all on": a "Frame" title, Classic / Default, then Full detail / Trimmed
   (greyed in Classic). `ns.db.theme` / `themeDetail` fall back to `classic` / `full`; nothing is built in Classic.
 - Full and Trimmed differ only by scale (no extras: decision 2's extras were cut in the 11 Dec consistency pass).

@@ -3,7 +3,7 @@ saved-variable names; the optional dependencies. Exit 1 on any problem.
 
 Usage: python tools/check_toc.py [--self-test]
 
-Add-on files are found by discovery (RESTRUCTURE-PLAN.md 5.3): every *.lua outside tools, tests, docs and hidden
+Add-on files are found by discovery (docs/history/RESTRUCTURE-PLAN.md 5.3): every *.lua outside tools, tests, docs and hidden
 folders, the root's own included, so a new folder (App, Settings) is covered without a list to update; check_lua.py
 finds them the same way. --self-test runs the check on a made-up add-on whose file under a new folder isn't in its
 .toc: that must fail.

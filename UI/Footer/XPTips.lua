@@ -1,4 +1,4 @@
--- Clean Quest Log: the XP bar's tooltips (PLAN.md 4.7; BUILD-BRIEF section 3; THEMES-PLAN.md 8.4): classic's bar
+-- Clean Quest Log: the XP bar's tooltips (PLAN.md 4.7; BUILD-BRIEF section 3; docs/history/THEMES-PLAN.md 8.4): classic's bar
 -- tooltip (xpTip) and its ready segment's, the painted themes' bar tooltip (T1 since the design round's build D: one
 -- tooltip, the part under the pointer lit), and the one owner that picks the part under the pointer. The lines come
 -- from Logic.XPTip, Logic.ReadyTip and Logic.XPTip5 (UI/Footer/XPRules.lua).

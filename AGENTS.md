@@ -31,7 +31,7 @@ Read this whole file; it is short on purpose and kept stable. Detail lives in `d
 - Touch Kerzo, Questie, QuestieDB, Clean Quest Tracker (or its worktrees), saved variables or other add-ons: they are
   read-only references. Ship none of Kerzo's art or code.
 - Commit, push or create a GitHub repo unless the user asks. Ask before deleting anything (the restructure's deletes
-  are approved in `RESTRUCTURE-PLAN.md`, D2).
+  are approved in `docs/history/RESTRUCTURE-PLAN.md`, D2).
 - Start WoW or call `open_application` on it: it is always open. Computer-use grants, in this order: "World of
   Warcraft", "wow.exe", "File Explorer". On a focus error, first find what is in front (`CLAUDE.local.md`); if focus is
   lost, stop and ask. `/run` probes stay under 255 characters.
@@ -56,7 +56,7 @@ Read this whole file; it is short on purpose and kept stable. Detail lives in `d
 - The look: the mock (`..\Clean Quest Log - Mockup\index.html`, `data.js`, `assets\`, at `#heroic-gilded`) wins,
   then `docs/history/PLAN.md`, then the mock's `BUILD-SPEC.md`. Code comments that cite "PLAN.md 4.x" mean
   `docs/history/PLAN.md`.
-- The restructure (`RESTRUCTURE-PLAN.md`, R1 to R9) is done; where things stand: `docs/STATUS.md`.
+- The restructure (`docs/history/RESTRUCTURE-PLAN.md`, R1 to R9) is done; where things stand: `docs/STATUS.md`.
 
 ## Open when needed
 - `docs/areas.md`: each screen area's files, tokens, tests and in-game check, and "to change X, edit Y".

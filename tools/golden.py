@@ -1,4 +1,4 @@
-"""The golden files (RESTRUCTURE-PLAN.md 5.1): the frame tree of 12 states (tests/golden/<state>.txt, built by
+"""The golden files (docs/history/RESTRUCTURE-PLAN.md 5.1): the frame tree of 12 states (tests/golden/<state>.txt, built by
 tests/test_golden.lua) and the dispatch trace (tests/golden/dispatch.trace, built by tests/test_dispatch.lua). Every
 restructure step must leave them byte for byte; the golden and dispatch suites check that on every test run.
 

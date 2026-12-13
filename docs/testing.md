@@ -79,7 +79,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's mea
 
 Each suite's tests, with their lines, are listed in `docs/REPOMAP.md` under Tests.
 
-**The golden files** (`RESTRUCTURE-PLAN.md` §5.1; generated at R2 from that day's code). `golden` builds 12 states
+**The golden files** (`docs/history/RESTRUCTURE-PLAN.md` §5.1; generated at R2 from that day's code). `golden` builds 12 states
 (the mock's four quests, 92069 with its rewards seeded, the abandon popup, every idea off, a search with no match, the
 drawer closed; since T1, Default Full with the drawer open and Default Trimmed with it closed; since build 2, the
 rewards tray on the chain (`tray-rewards`) and on a picked step (`tray-step`)) at a fixed clock (1000, then 2 s on, one-shot animations finished) and writes every object the stub
@@ -105,7 +105,7 @@ milestone.
 - `make_art.py --check`: all 25 textures regenerate byte for byte.
 - `repomap.py --check`: `docs/REPOMAP.md` is current (prereview rewrites it instead).
 - prereview's lints: a header comment and section banners in every Lua file; files over 400 lines; shared fields written
-  only by their owner (`RESTRUCTURE-PLAN.md` §3); each `F` key assigned in one file; each `ns.X` defined in one file; no
+  only by their owner (`docs/history/RESTRUCTURE-PLAN.md` §3); each `F` key assigned in one file; each `ns.X` defined in one file; no
   frozen name lost and every new one in `tools/names-added.txt` (an error from R2); ListRules' ToggleZone / ToggleAll
   called only from the list; `*Kit` tables used only in their folder; no `u(<number>)` or literal colour outside Layout
   / Colors; every break text found exactly once; every `F` key and `ns` name the tests use still defined. Every lint is
@@ -124,7 +124,7 @@ name the assertion. Today 20/20 suites, 21 breaks (golden has two).
 ## In game
 - `/cql check` prints the box checks (the window and its anchors in pixels) and ends with "check: all pass";
   `/cql check <questID>` prints the membership report. `/run print(CleanQuestLog._internal.lastError)` prints nil.
-- After every code milestone (`RESTRUCTURE-PLAN.md` §6, step 5): `lastError` nil; `/cql check` all pass; shotdiff
+- After every code milestone (`docs/history/RESTRUCTURE-PLAN.md` §6, step 5): `lastError` nil; `/cql check` all pass; shotdiff
   within the noise floor and the shimmer burst (the procedure: "In game: the pixel check" below); one look at a zoom of the window; smoke: L, select by click and
   Up / Down, a zone fold, the drawer, search, the cog menu, the abandon popup (Cancel), Esc order. Combat items stay
   on the user's checklist. During the restructure all of this waits for the one pass after R9.
@@ -300,7 +300,7 @@ and elsewhere on the bar. Fixed then: the level note no longer wraps (only the s
 4. The list's left edge: no gold line or black beside the frame's rail; the page's right edge likewise.
 (The Themes T1 checks below are history: the painted theme was removed 13 Dec 2026.)
 
-### Themes T1: Default wired (11 Dec 2026; THEMES-PLAN.md 8.5)
+### Themes T1: Default wired (11 Dec 2026; docs/history/THEMES-PLAN.md 8.5)
 1. A full restart (new files and TGAs), then `/cql check` all pass in Classic; it prints "theme classic".
 2. Classic: the window as before, except the XP bar's dashed outline now sits inside the bar.
 3. The cog: after "Turn all on", "Frame": Classic / Default, Full detail / Trimmed (greyed in Classic). Pick Default:
@@ -470,7 +470,7 @@ Not checked in game yet: the one full restart after build 3 (new files `Data\Que
    and `taintLog 1` clean after opening the map, combat and abandoning.
 
 ## In game: the pixel check (`tools/shotdiff.py`; R2's procedure, first run in the pass after R9)
-`RESTRUCTURE-PLAN.md` §5.4 and §6. The probes, the noise floor and the "before" shots run on the installed (old)
+`docs/history/RESTRUCTURE-PLAN.md` §5.4 and §6. The probes, the noise floor and the "before" shots run on the installed (old)
 build; then the copy, one full restart by the user, the "after" shots and the rest of step 5. The game is always open:
 never start it. Grants, in this order: "World of Warcraft", "wow.exe", "File Explorer" (`docs/agents/workflow.md`).
 Shots are the game's own (`/run Screenshot()` inside P10 below), read from the game's `_forever_\Screenshots` folder
