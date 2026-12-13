@@ -12,6 +12,7 @@ local _, ns = ...
 --   pick, want, drawerOff     UI/Drawer (the picked chain step, the pane wish, the chain's scroll; build 2)
 --   obj, mapZ, mapShut        UI/Drawer (the map's picked place, "end" or an objective's index; the zone chosen; the
 --                             map folded to its strip; build 3)
+--   tabOff                    UI/Drawer (the chain panel's Route / Rewards / XP & rep scroll; 13 Dec 2026)
 --   pageOff                   UI/Page (the page's scroll)
 -- Saved variables (ns.db, ns.cdb) are Settings/'s; the model ns.M is Data/Snapshot's.
 ------------------------------------------------------------------------------------------------------------------------

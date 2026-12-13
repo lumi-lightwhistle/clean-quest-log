@@ -123,6 +123,91 @@ T.test("the drawn rows are the rows at the offset; the wheel glides three rows a
 	T.eq(ns.S.sel, 7261, "the wheel never changes the selection")
 end)
 
+T.test("the wheel's glide takes 0.2 s, eased out, and notches during it add up (CQT's wheel)", function()
+	local ns = open(7261)
+	local area = ns.F.list
+	WOW.RunScript(area, "OnMouseWheel", -1)
+	WOW.Advance(0.1)
+	local half = ns.S.offset * 18 + ns.S.frac
+	T.near(half, 54 * (1 - 0.5 ^ 3), 0.01, "half the time: 7/8 of the way (1 - (1 - t)^3)")
+	WOW.RunScript(area, "OnMouseWheel", -1)
+	WOW.Advance(0.1)
+	T.ok(ns.S.offset * 18 + ns.S.frac < 108, "a new run from where it was to the combined target")
+	WOW.Advance(0.1)
+	T.eq(ns.S.offset, 6, "two notches: six rows")
+	T.eq(ns.S.frac, 0)
+end)
+
+T.test("the page and the chain pane glide as the list does: 0.2 s, eased out (the user, 13 Dec 2026)", function()
+	T.MockLog()
+	T.FakeQuestie()
+	WOW.quests[6184].desc = ("A long paragraph.\n\n"):rep(30) -- a page that scrolls
+	local ns = T.Load({ cdb = { selected = 4726, drawerWant = true } })
+	ns.Show()
+	WOW.Advance(0.3)
+	ns.SelectQuest(6184)
+	WOW.Advance(0.3)
+	local S = ns.S
+	T.eq(S.pageOff, 0)
+	WOW.RunScript(ns.F.page, "OnMouseWheel", -1)
+	WOW.Advance(0.1)
+	local notch = 3 * ns.Type.adv.reading -- three reading lines a notch
+	T.near(S.pageOff, notch * (1 - 0.5 ^ 3), 0.01, "the page: half the time, 7/8 of the way")
+	WOW.Advance(0.1)
+	T.near(S.pageOff, notch, 1e-9, "the page: at rest after 0.2 s")
+	ns.SelectQuest(4726) -- ten rows under the open map overflow
+	WOW.Advance(0.3)
+	T.eq(S.drawerOff, 0)
+	local hi = math.max(0, ns.F.drawerTotal - ns.DrawerKit.ChainAreaH())
+	T.ok(hi > 0, "the chain scrolls")
+	local step = math.min(62, hi)
+	WOW.RunScript(ns.F.drawerBody, "OnMouseWheel", -1)
+	WOW.Advance(0.1)
+	T.near(S.drawerOff, step * (1 - 0.5 ^ 3), 0.01, "the chain: half the time, 7/8 of the way")
+	WOW.Advance(0.1)
+	T.near(S.drawerOff, step, 1e-6, "the chain: at rest after 0.2 s")
+end)
+
+T.test("the thumb drags: the list follows the pointer directly, clamped; the drag ends a glide", function()
+	local ns = open(7261)
+	local F, S = ns.F, ns.S
+	local grip = F.listGrip
+	T.ok(grip:IsShown() and grip:IsMouseEnabled(), "a grip that takes the mouse under the thumb")
+	T.ok(F.listThumb.grip == grip, "laid over the thumb")
+	T.eq(grip:GetFrameLevel(), F.listArea:GetFrameLevel() + 4, "above the rows (area + 1)")
+	local H, total = ns.Layout.ls.h, #ns.rows * 18
+	local th = math.max(ns.Layout.thumb.minH, H * H / total)
+	local scale = F.listArea:GetEffectiveScale()
+	local function pointer(units)
+		WOW.cursorY = 1000 - ns.U(units) * scale
+	end
+	-- a glide under way, then the drag
+	WOW.RunScript(ns.F.list, "OnMouseWheel", -1)
+	WOW.NextFrame()
+	local at = S.offset * 18 + S.frac
+	pointer(0)
+	WOW.RunScript(grip, "OnMouseDown", "LeftButton")
+	WOW.Advance(0.3)
+	T.near(S.offset * 18 + S.frac, at, 0.001, "the drag holds the list: the glide is over")
+	pointer(10)
+	WOW.NextFrame()
+	T.near(S.offset * 18 + S.frac, at + 10 * (total - H) / (H - th), 0.001, "10 down the track")
+	T.near(grip:GetTop(), F.listArea:GetTop() - ns.U(10 + at / (total - H) * (H - th)), 0.001,
+		"the thumb stays under the pointer")
+	pointer(10000)
+	WOW.NextFrame()
+	T.eq(S.offset, ns.Logic.MaxOffset(#ns.rows, H, 18), "clamped at the end")
+	T.eq(S.frac, 0)
+	pointer(-10000)
+	WOW.NextFrame()
+	T.eq(S.offset, 0, "and at the top")
+	WOW.RunScript(grip, "OnMouseUp", "LeftButton")
+	pointer(50)
+	WOW.NextFrame()
+	T.eq(S.offset, 0, "released: the pointer no longer moves it")
+	T.eq(S.sel, 7261, "the drag never changes the selection")
+end)
+
 T.test("a quest row click selects it; a header click shuts and opens its zone for this character", function()
 	local ns = open(6184)
 	rowFor(ns, 6804):Click()
@@ -264,7 +349,7 @@ T.test("the list header's tabs: Ready selects the first ready quest when the sel
 		T.eq(ns.S.sel, first)
 	end)
 
-T.test("the list header's row: All, a rule, Ready, the search box, the fold button at the right end", function()
+T.test("the list header's row: the search glass, then All, a rule, Ready and the fold button at the right end", function()
 	local ns = open(6184)
 	local F, L = ns.F, ns.Layout
 	local function x0(r)
@@ -274,11 +359,13 @@ T.test("the list header's row: All, a rule, Ready, the search box, the fold butt
 	end
 	local a0, a1 = x0(F.all)
 	local r0, r1 = x0(F.ready)
-	local s0 = x0(F.search)
+	local s0, s1 = x0(F.searchBtn)
 	local f0, f1 = x0(F.fold)
-	T.near(a0, L.listHead.tabX, 1e-6, "All at the tabs' start")
+	T.near(s0, L.listHead.tabX, 1e-6, "the glass first, past the book's ring")
+	T.near(s1 - s0, L.head.ctl, 1e-6)
+	T.ok(a0 > s1, "All right of the glass")
 	T.near(r0, a1 + L.head.divider.w, 1e-6, "Ready after the rule")
-	T.near(s0 - L.search.artL, r1 + L.listHead.searchGap, 1e-6, "the search box 6.67 after")
+	T.near(r1, f0 - L.listHead.foldGap, 1e-6, "Ready 3.3 before the fold button")
 	T.near(f1, L.listHead.x + L.listHead.w - L.listHead.endGap, 1e-6, "the fold button at the right end")
 	T.near(f1 - f0, 20, 1e-6)
 	-- the fold button: minus while every zone is open, plus once one is shut

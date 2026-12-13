@@ -64,7 +64,7 @@ function K.HideFrom(pool, n)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- The places a render needs (shared with "Where to go" and the tray): ns.MapContext
+-- The places a render needs (shared with the selection panel): ns.MapContext
 ------------------------------------------------------------------------------------------------------------------------
 local function questZone(q)
 	local rec = ns.Questie.Quest(q.id)
@@ -128,7 +128,7 @@ function ns.MapContext()
 	return ctx
 end
 
--- True when zone z is still one the quest's map can show: a chip's, a "Where to go" row's or the picked step's.
+-- True when zone z is still one the quest's map can show: a chip's, a place row's or the picked step's.
 function ns.MapZoneKnown(ctx, z)
 	if ctx.step and ctx.step.zoneID == z then
 		return true
@@ -275,6 +275,7 @@ local function buildTop()
 	a:SetPoint("TOPLEFT")
 	a:SetPoint("BOTTOMLEFT")
 	a:SetWidth(U(w * 0.68))
+	slab.band = a -- re-sized with the pane (ns.Relayout)
 	K.Gradient(a, "HORIZONTAL", { s[1], s[2], s[3], 0.9 }, { s[1], s[2], s[3], 0.62 })
 	local b = slab:CreateTexture(nil, "BACKGROUND")
 	b:SetTexture(WHITE)

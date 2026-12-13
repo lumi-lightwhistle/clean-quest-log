@@ -1,7 +1,7 @@
--- chain: our Lua builds exactly the mock's chain rows (range, title, levels, req, summed XP, zone, start, end, state,
--- count), current and total for every chained quest in the approved data.js, from the QuestieDB graph in
--- tests/fixtures/chains.lua, as an Alliance player. Also the default step, total XP, the faction masks and a
--- same-step branch.
+-- chain: our Lua builds a row per quest; merged here the way the mock merged same-titled steps, they are exactly the
+-- mock's chain rows (range, title, levels, req, summed XP, zone, start, end, state, count), current and total for
+-- every chained quest in the approved data.js, from the QuestieDB graph in tests/fixtures/chains.lua, as an Alliance
+-- player. Also the default step, total XP, the faction masks, a same-step branch and same-titled steps kept apart.
 local MOCK = dofile(CQL_ROOT .. "/tests/fixtures/mockdata.lua")
 
 local function place(a, b, what)
@@ -15,8 +15,47 @@ local function place(a, b, what)
 	T.eq(a.y, b.y, what .. ".y")
 end
 
+-- The mock's rows (gen_data.chain_rows): consecutive same-titled quests merged into one row. The add-on keeps a row
+-- per quest since 12 Dec 2026 (the user's ask); this is the old merge, kept here only to check against the mock.
+local function mockRows(c)
+	local groups = {}
+	for _, r in ipairs(c.rows) do
+		local g = groups[#groups]
+		if g and g.title == r.title then
+			g.ms[#g.ms + 1] = r
+		else
+			groups[#groups + 1] = { title = r.title, ms = { r } }
+		end
+	end
+	local rows = {}
+	for _, g in ipairs(groups) do
+		local first, last = g.ms[1], g.ms[#g.ms]
+		local lo, hi, xp, cur, obj, lvLo, lvHi = first.step, last.step, nil, false, nil, nil, nil
+		for _, x in ipairs(g.ms) do
+			if x.level then
+				lvLo, lvHi = math.min(lvLo or x.level, x.level), math.max(lvHi or x.level, x.level)
+			end
+			xp = x.xp and (xp or 0) + x.xp or xp
+			cur = cur or x.state == "current"
+			obj = obj or x.obj
+		end
+		rows[#rows + 1] = { range = lo == hi and tostring(lo) or (lo .. "-" .. hi), lo = lo, hi = hi, title = g.title,
+			level = lvLo, levelHi = lvHi, req = first.req, xp = xp, zone = first.zone, obj = obj, count = #g.ms,
+			state = cur and "current" or (hi < c.current and "done" or "future"), start = first.start,
+			["end"] = last["end"], first = first, last = last }
+	end
+	for _, r in ipairs(rows) do
+		if r.state == "future" then
+			r.state = "next"
+			break
+		end
+	end
+	return { total = c.total, current = c.current, rows = rows }
+end
+
 local function chainOf(ns, id)
-	return ns.Questie.Chain(id)
+	local c = ns.Questie.Chain(id)
+	return c and mockRows(c)
 end
 
 local FIELDS = { "range", "lo", "hi", "title", "level", "levelHi", "req", "xp", "zone", "obj", "state", "count" }
@@ -61,9 +100,8 @@ local function checkAll(ns)
 				for _, f in ipairs(FIELDS) do
 					T.eq(row[f], want[f], ("%d row %d %s"):format(q.id, i, f))
 				end
-				local ms = row.ids
-				local s, so = expected(want.start, ms[1].rec.startedBy, T.chains.objects)
-				local e, eo = expected(want["end"], ms[#ms].rec.finishedBy, T.chains.objects)
+				local s, so = expected(want.start, row.first.rec.startedBy, T.chains.objects)
+				local e, eo = expected(want["end"], row.last.rec.finishedBy, T.chains.objects)
 				place(row.start, s, ("%d row %d start"):format(q.id, i))
 				place(row["end"], e, ("%d row %d end"):format(q.id, i))
 				if so then
@@ -200,4 +238,19 @@ T.test("a same-step sibling ordered before the current quest is marked next", fu
 		states[i] = r.title .. ":" .. r.state
 	end
 	T.eq(table.concat(states, ","), "One:done,Two:done,Sibling:next,Three:current,Four:future")
+end)
+
+T.test("same-titled steps stay apart: a row per quest (Crown of the Earth is 8 rows, not one 4-11)", function()
+	local g = graph()
+	for _, r in pairs(g) do
+		r.requiredRaces = 0
+	end
+	g[20].name, g[30].name = "Crown", "Crown" -- two steps with one title, the current one the first
+	T.FakeQuestie({ quests = g })
+	local ns = T.Load()
+	local t = {}
+	for i, r in ipairs(ns.Questie.Chain(20).rows) do
+		t[i] = r.range .. " " .. r.title .. ":" .. r.state .. ":" .. r.id
+	end
+	T.eq(table.concat(t, ","), "1 One:done:10,2 Crown:current:20,3 Crown:next:30,4 Four:future:40")
 end)

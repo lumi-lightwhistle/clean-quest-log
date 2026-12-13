@@ -7,7 +7,7 @@ local F = ns.F
 local U = ns.U
 
 ------------------------------------------------------------------------------------------------------------------------
--- Toast: centred over the window, 27 above its top, Friz 15 gold; fades in 0.35 s, holds 2.6 s, fades out.
+-- Toast: centred over the window, 27 above its top, Friz (the type scale's reading size), gold; fades in 0.35 s, holds 2.6 s, fades out.
 ------------------------------------------------------------------------------------------------------------------------
 function ns.BuildToast(f)
 	local t = CreateFrame("Frame", nil, f)

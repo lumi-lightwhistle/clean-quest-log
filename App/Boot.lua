@@ -10,6 +10,9 @@ function I.Build()
 	if ns.frame then
 		return
 	end
+	local w = ns.Widths()
+	ns.Layout.SetWidths(w.list, w.page, w.chain) -- every box at the pane widths before anything is placed
+	ns.Layout.SetHeight(ns.Height()) -- and at the window's height (M4)
 	local f = ns.BuildFrame()
 	ns.BuildToolbar()
 	ns.BuildList()
@@ -18,7 +21,7 @@ function I.Build()
 	ns.BuildXP()
 	ns.BuildButtons()
 	ns.BuildDrawer()
-	ns.ApplyTheme() -- a saved painted theme (classic: nothing to do)
+	ns.BuildResize() -- UI/Frame/Resize.lua: the lock and the handles
 	ns.ApplyLevels()
 	f:HookScript("OnShow", I.OnShow)
 	f:HookScript("OnHide", I.OnHide)
@@ -26,6 +29,7 @@ function I.Build()
 	ns.RestoreSelection()
 
 	I.BuildKeys()
+	ns.Redirect.Install() -- App/Redirect.lua: quest requests to the game's log open this window
 
 	I.ApplyToggleKeys()
 	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Kerzo Classic Quest Log") then
@@ -35,6 +39,7 @@ end
 
 ns.On("PLAYER_LOGIN", function()
 	I.Build()
+	I.StartWarmUp() -- the first open's work done ahead, once Questie is ready (App/Lifecycle.lua)
 end)
 ns.On("UPDATE_BINDINGS", function()
 	if I.keyOwner then

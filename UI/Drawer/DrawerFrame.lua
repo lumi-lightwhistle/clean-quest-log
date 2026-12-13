@@ -8,7 +8,8 @@ local C = ns.C
 local F = ns.F
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local MAP_ICON = "Interface\\AddOns\\Questie\\Icons\\map_scroll.png"
+local ICON_FRAME = "Interface\\Common\\WhiteIconFrame"
+local HILIGHT = "Interface\\Buttons\\ButtonHilight-Square"
 
 local U = ns.U
 
@@ -41,6 +42,148 @@ function K.Fit(fs, text, room)
 	return w
 end
 
+-- A bar (the selection panel's, dr.css .drbar): a black edge and a rim outside the track, the fill UI-StatusBar
+-- tinted. K.SetBar places it (units, in parent) and fills it to frac.
+function K.MakeBar(parent)
+	local b = {}
+	b.edge = ns.Solid(parent, "BORDER", 0, 0, 0, 1, 1)
+	b.rim = ns.Solid(parent, "BORDER", C.barRim[1], C.barRim[2], C.barRim[3], 1, 2)
+	b.track = ns.Solid(parent, "BORDER", C.barTrack[1], C.barTrack[2], C.barTrack[3], 1, 3)
+	b.fill = parent:CreateTexture(nil, "ARTWORK")
+	b.fill:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
+	b.fill:SetVertexColor(C.barFill[1], C.barFill[2], C.barFill[3], 1)
+	return b
+end
+
+function K.SetBar(b, parent, x, y, w, h, frac)
+	local B = L.tray.bar
+	local e, r = B.rim + B.edge, B.rim
+	ns.Place(b.edge, parent, x - e, y - e, w + 2 * e, h + 2 * e)
+	ns.Place(b.rim, parent, x - r, y - r, w + 2 * r, h + 2 * r)
+	ns.Place(b.track, parent, x, y, w, h)
+	frac = math.max(0, math.min(1, frac or 0))
+	ns.Place(b.fill, parent, x, y, math.max(w * frac, 0.01), h)
+	b.fill:SetTexCoord(0, frac > 0 and frac or 0.01, 0, 1)
+	b.fill:SetShown(frac > 0)
+	for _, t in pairs(b) do
+		if t ~= b.fill then
+			t:Show()
+		end
+	end
+end
+
+function K.HideBar(b)
+	for _, t in pairs(b) do
+		t:Hide()
+	end
+end
+
+-- A rule (dr.css .drrule): mapLine 75 %, faded to nothing over its ends, a black line (80 %) just under it. K.SetRule
+-- places it (units, in parent).
+function K.MakeRule(parent)
+	local r = {}
+	local c = C.mapLine
+	for _, key in ipairs({ "l", "m", "r" }) do
+		r[key] = parent:CreateTexture(nil, "ARTWORK")
+		r[key]:SetTexture(WHITE)
+	end
+	gradient(r.l, "HORIZONTAL", { c[1], c[2], c[3], 0 }, { c[1], c[2], c[3], 0.75 })
+	r.m:SetVertexColor(c[1], c[2], c[3], 0.75) -- alpha: the rule (.drrule)
+	gradient(r.r, "HORIZONTAL", { c[1], c[2], c[3], 0.75 }, { c[1], c[2], c[3], 0 })
+	r.under = ns.Solid(parent, "ARTWORK", 0, 0, 0, 0.8, -1)
+	return r
+end
+
+function K.SetRule(r, parent, x, y, w, h)
+	local R = L.tray.rule
+	local f = w * R.fade
+	ns.Place(r.l, parent, x, y, f, h)
+	ns.Place(r.m, parent, x + f, y, w - 2 * f, h)
+	ns.Place(r.r, parent, x + w - f, y, f, h)
+	ns.Place(r.under, parent, x, y + R.under, w, h)
+	for _, t in pairs(r) do
+		t:Show()
+	end
+end
+
+-- An item's tooltip: the game's own, from the quest log when the item is a logged quest's reward, else by its ID.
+local function iconEnter(self)
+	local it = self.item
+	if not it then
+		return
+	end
+	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	local ok = false
+	if it.kind and it.index and it.questID and GameTooltip.SetQuestLogItem then
+		ok = pcall(GameTooltip.SetQuestLogItem, GameTooltip, it.kind, it.index, it.questID)
+	end
+	if not ok and it.itemID and GameTooltip.SetItemByID then
+		ok = pcall(GameTooltip.SetItemByID, GameTooltip, it.itemID)
+	end
+	if ok then
+		GameTooltip:Show()
+	else
+		ns.Tip(self, it.name or "Item")
+	end
+end
+
+-- The selection panel's item button (dr.css .dri): a black ring, the icon, the quality border (WhiteIconFrame
+-- tinted), the count and the hover light (ButtonHilight-Square).
+function K.MakeItemButton(card)
+	local I = L.tray.item
+	local b = CreateFrame("Button", nil, card)
+	b:SetSize(U(I.size), U(I.size))
+	b.ring = b:CreateTexture(nil, "BACKGROUND")
+	b.ring:SetColorTexture(0, 0, 0, 1)
+	b.ring:SetPoint("TOPLEFT", b, "TOPLEFT", -U(I.ring), U(I.ring))
+	b.ring:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", U(I.ring), -U(I.ring))
+	b.icon = b:CreateTexture(nil, "ARTWORK")
+	b.icon:SetAllPoints(b)
+	b.border = b:CreateTexture(nil, "OVERLAY")
+	b.border:SetTexture(ICON_FRAME)
+	b.border:SetAllPoints(b)
+	b.count = ns.Text(b, I.count, { 1, 1, 1 })
+	b.count:SetJustifyH("RIGHT")
+	b.count:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -U(I.countIn), U(I.countIn))
+	b:SetHighlightTexture(HILIGHT, "ADD")
+	b:SetScript("OnEnter", iconEnter)
+	b:SetScript("OnLeave", GameTooltip_Hide)
+	ns.LevelNew(b)
+	return b
+end
+
+-- The selection panel's chip (dr.css .chip): black 42 %, a mapLine rim, the icon and the word.
+function K.MakePanelChip(card)
+	local H = L.tray.chip
+	local c = CreateFrame("Frame", nil, card)
+	c.fill = ns.Solid(c, "BACKGROUND", 0, 0, 0, 0.42)
+	c.fill:SetAllPoints(c)
+	c.edges = {}
+	for i = 1, 4 do
+		c.edges[i] = ns.Solid(c, "BORDER", C.mapLine[1], C.mapLine[2], C.mapLine[3], 0.55) -- alpha: the chip's rim
+	end
+	local e, line = c.edges, U(H.line)
+	e[1]:SetPoint("TOPLEFT")
+	e[1]:SetPoint("TOPRIGHT")
+	e[1]:SetHeight(line)
+	e[2]:SetPoint("BOTTOMLEFT")
+	e[2]:SetPoint("BOTTOMRIGHT")
+	e[2]:SetHeight(line)
+	e[3]:SetPoint("TOPLEFT", 0, -line)
+	e[3]:SetPoint("BOTTOMLEFT", 0, line)
+	e[3]:SetWidth(line)
+	e[4]:SetPoint("TOPRIGHT", 0, -line)
+	e[4]:SetPoint("BOTTOMRIGHT", 0, line)
+	e[4]:SetWidth(line)
+	c.icon = c:CreateTexture(nil, "ARTWORK")
+	c.icon:SetSize(U(H.icon), U(H.icon))
+	c.icon:SetPoint("LEFT", c, "LEFT", U(H.padX), 0)
+	c.text = ns.Text(c, H.font, C.chipWord)
+	c.text:SetPoint("LEFT", c, "LEFT", U(H.padX + H.icon + H.gap), 0)
+	ns.LevelNew(c)
+	return c
+end
+
 -- The quest's place for the header's World map: its zone (the record's zoneOrSort when it is a zone), else the
 -- turn-in's.
 function K.QuestPlace(q)
@@ -55,23 +198,16 @@ function K.QuestPlace(q)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- Building: the pane, its header, the map slot, the sub-header and the scroll area (the tray: UI/Drawer/Tray.lua)
+-- Building: the pane, its header, the map slot, the sub-header and the scroll area (the selection panel at its foot:
+-- UI/Drawer/Tray.lua)
 ------------------------------------------------------------------------------------------------------------------------
 local function buildHead(pane)
 	local W, H = L.wing, L.head
 	local h = ns.Header(W.x, W.w, pane)
 	F.wingHead = h
-	local icon = h:CreateTexture(nil, "ARTWORK")
-	h.icon = icon
-	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie") then
-		icon:SetTexture(MAP_ICON)
-	else
-		ns.Media(icon, "ChainLink")
-	end
-	icon:SetSize(U(W.icon), U(W.icon))
-	icon:SetPoint("LEFT", h, "TOPLEFT", U(W.zoneL), -U(H.cap / 2))
+	-- No icon before the zone (design round build C): the page header's lit Map tab already says what this pane is.
 	h.zone = ns.Text(h, W.font, C.paneLabel)
-	h.zone:SetPoint("LEFT", h, "TOPLEFT", U(W.zoneL + W.icon + W.iconGap), -U(H.cap / 2))
+	h.zone:SetPoint("LEFT", h, "TOPLEFT", U(W.zoneL), -U(H.cap / 2))
 	local world = CreateFrame("Button", nil, h)
 	h.world = world
 	world:SetHeight(U(H.cap))
@@ -151,6 +287,13 @@ local function buildArea(body)
 	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
 	thumb:SetWidth(U(L.thumb.w))
 	thumb:Hide()
+	F.drawerGrip = ns.ThumbDrag(area, thumb, "chain", function()
+		return K.ChainOff()
+	end, function(v)
+		return K.SetChainOff(v)
+	end, function()
+		return F.drawerTotal or 0, K.ChainAreaH()
+	end)
 	F.chainRows = {}
 	F.chainThreads = {}
 	body:EnableMouseWheel(true)
@@ -182,9 +325,7 @@ function ns.BuildDrawer()
 	buildSub(body)
 	buildArea(body)
 	ns.BuildMap() -- UI/Drawer/MapView.lua
-	ns.BuildPlaces() -- UI/Drawer/Places.lua
-
-	ns.BuildTray()
+	ns.BuildTray() -- UI/Drawer/Tray.lua: the selection panel (and its objectives, UI/Drawer/Places.lua)
 end
 
 -- Sizes the map slot (units, its rule included) without drawing: the map's render (UI/Drawer/MapDraw.lua) uses it.

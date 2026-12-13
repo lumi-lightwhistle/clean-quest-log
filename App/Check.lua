@@ -161,11 +161,8 @@ function ns.CheckLines(questID)
 		local dx = ns.IsWide() and L.wide.dx or 0
 		local winW = L.win.w + dx
 		line(math.abs(w - winW) < 0.6 and math.abs(h - L.win.h) < 0.6,
-			("window %s x %s units (mock %s x 558%s), k %s, scale %s"):format(fmt(w), fmt(h), fmt(winW),
+			("window %s x %s units (mock %s x %s%s), k %s, scale %s"):format(fmt(w), fmt(h), fmt(winW), tostring(L.win.h),
 				dx > 0 and ", pane open" or "", tostring(L.k), fmt(f:GetScale())))
-		local tid, tdetail = ns.Theme()
-		line(nil, ("theme %s%s (art %s, NineSlice %s)"):format(tid, ns.ThemeOn() and (", " .. tdetail) or "",
-			tostring(F.themeArt and F.themeArt:IsShown() or false), tostring(f.NineSlice and f.NineSlice:IsShown())))
 		local nine = f.NineSlice
 		if nine then
 			local top, bottom = {}, {}
@@ -233,17 +230,16 @@ function ns.CheckLines(questID)
 		check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
 		check("page header", F.pageHead, { x = L.pageHead.x, y = H.y, w = L.pageHead.w, h = H.cap + H.line })
 		check("cog", F.cog, { x = L.cog.x + dx, y = L.cog.y, w = L.cog.w, h = L.cog.h })
-		if ns.ThemeOn() and F.xpf then
-			check("xp rim", F.xpf.rim, L.xpf.rim) -- the painted bar (XP bar FINAL)
-		else
-			check("xp bar", F.xp.bar, L.xpb)
+		if F.xpf then -- the XP bar's channel: the footer's whole section, to the crest's centre (13 Dec)
+			local P, Wl = L.xpf.fill, L.xpf.well
+			check("xp channel", F.xpf.channel, { x = P.x, y = Wl.y, w = L.xpf.crest.x - P.x, h = Wl.h })
 		end
 		check("abandon", F.abandon, { x = L.buttons.abandon.x, y = L.buttons.y, w = L.buttons.abandon.w, h = L.buttons.h })
 		check("button strip", F.pageStrip, L.strip)
 		check("footer", F.footer, L.foot)
 		if dx > 0 then
 			check("chain pane", F.drawer, L.wing)
-			check("tray", F.tray, L.tray)
+			check("selection panel", F.tray, F.trayBox or L.tray) -- its box for the quest shown (P3)
 		else
 			line(nil, "chain pane shut (open it with Map for its boxes)")
 		end
@@ -260,11 +256,11 @@ function ns.CheckLines(questID)
 		local wpx, hpx = f:GetWidth() * es * px1, f:GetHeight() * es * px1
 		line(nil, ("screen %d x %d px, UIParent %s x %s units, p = %.4f px per unit"):format(pw, ph,
 			fmt(UIParent:GetWidth()), fmt(uh), p))
-		line(math.abs(wpx - winW * p) < p and math.abs(hpx - 558 * p) < p,
+		line(math.abs(wpx - winW * p) < p and math.abs(hpx - L.win.h * p) < p,
 			("window in pixels: origin (%.1f, %.1f), size %.1f x %.1f (expected %.1f x %.1f)"):format(x0, y0, wpx, hpx,
-				winW * p, 558 * p))
+				winW * p, L.win.h * p))
 		line(nil, ("anchors in pixels: list left %.1f, list top %.1f, page right %.1f, buttons %.1f-%.1f"):format(
-			x0 + 6.1 * p, y0 + 66 * p, x0 + 828.2 * p, y0 + 533.2 * p, y0 + 552.6 * p))
+			x0 + L.sec.xl * p, y0 + 66 * p, x0 + L.sec.xr * p, y0 + (L.sec.bot - 2) * p, y0 + (L.sec.b0 + 0.4) * p))
 		line(nil, "now take the screenshot without moving the window")
 	end
 

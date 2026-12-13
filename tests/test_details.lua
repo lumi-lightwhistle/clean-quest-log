@@ -370,6 +370,26 @@ T.test("the page: title, chips, objective, goals, description, rewards, XP plate
 	ns.ScrollPage(100)
 	T.ok(ns.S.pageOff > 0)
 	T.ok(ns.F.pageThumb:IsShown())
+	-- the thumb drags (ns.ThumbDrag): the page follows the pointer directly, clamped
+	local grip = ns.F.pageGrip
+	T.ok(ns.F.pageThumb.grip == grip and grip:IsShown() and grip:IsMouseEnabled(), "a grip over the thumb")
+	T.eq(grip:GetFrameLevel(), ns.F.pageArea:GetFrameLevel() + 4, "above the page's links")
+	local H, total = ns.Layout.ps.h, ns.F.pageHeight
+	local th = math.max(ns.Layout.thumb.minH, H * H / total)
+	local scale = ns.F.pageArea:GetEffectiveScale()
+	local off0 = ns.S.pageOff
+	WOW.cursorY = 1000
+	WOW.RunScript(grip, "OnMouseDown", "LeftButton")
+	WOW.cursorY = 1000 - ns.U(5) * scale
+	WOW.NextFrame()
+	T.near(ns.S.pageOff, math.min(total - H, off0 + 5 * (total - H) / (H - th)), 0.001, "5 down the track")
+	WOW.cursorY = -100000
+	WOW.NextFrame()
+	T.near(ns.S.pageOff, total - H, 0.001, "clamped at the end")
+	WOW.RunScript(grip, "OnMouseUp", "LeftButton")
+	WOW.cursorY = 1000
+	WOW.NextFrame()
+	T.near(ns.S.pageOff, total - H, 0.001, "released")
 	ns.SelectQuest(6804)
 	T.eq(ns.S.pageOff, 0, "page scroll resets on a new selection")
 end)

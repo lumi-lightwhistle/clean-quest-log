@@ -8,7 +8,8 @@ unpack wipe
 # Frames, input, sound
 CreateFrame UIParent WorldFrame UISpecialFrames GameTooltip GameTooltip_Hide CreateColor GetCursorPosition
 GetPhysicalScreenSize PlaySound SOUNDKIT SlashCmdList InCombatLockdown RegisterStateDriver SetOverrideBindingClick
-ClearOverrideBindings GetBindingKey GetCVarBool NineSliceUtil C_Texture C_Timer C_AddOns IsShiftKeyDown
+ClearOverrideBindings GetBindingKey GetCVarBool NineSliceUtil C_Texture C_Timer C_AddOns IsShiftKeyDown GetTime
+SetCursor hooksecurefunc HideUIPanel
 
 # Quest log, items, map, player
 C_QuestLog C_Item Item C_Map C_MapExplorationInfo QuestUtil QuestLogPushQuest GetQuestLogRewardXP GetQuestLogQuestText
@@ -21,3 +22,8 @@ ABANDON_QUEST_CONFIRM ABANDON_QUEST_CONFIRM_WITH_ITEMS ACCEPT CANCEL
 
 # Time
 date
+
+# The party on the chain's steps (Data/Party.lua, as Clean Quest Tracker's Tracker/Party.lua reads it)
+GetNumSubgroupMembers UnitExists UnitName GetUnitName UnitGUID IsUnitOnQuest C_TooltipInfo Enum issecretvalue
+# Who is on a picked step (the panel's party tooltip): their class and its colour
+UnitClass RAID_CLASS_COLORS

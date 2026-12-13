@@ -113,9 +113,10 @@ local function goalKind(g)
 	return "interact"
 end
 
--- The quest's places: { objs = { { i, name, kind, z, pts, why, goal = { have, need, text }, done } }, end = { name,
+-- The quest's places: { objs = { { i, name, kind, z, pts, why, goal = { have, need, text }, gi, done } }, end = { name,
 -- z, x, y, ready } }. q: the model's quest (goals, ready); raw: Questie's objectives (Q.Objectives); ctx: { questZone,
--- turnin (Q.Turnin's place), isDungeon(z) }. Log goals with no Questie objective are kept, with no places.
+-- turnin (Q.Turnin's place), isDungeon(z) }. Log goals with no Questie objective are kept, with no places. gi: the
+-- log goal's index (the selection panel's objective rows pick their place by it).
 function Logic.MapPlaces(q, raw, ctx)
 	ctx = ctx or {}
 	local isDungeon = ctx.isDungeon or function()
@@ -126,11 +127,11 @@ function Logic.MapPlaces(q, raw, ctx)
 	local match, used = Logic.MatchGoals(raw, goals)
 	local list = {}
 	for i, o in ipairs(raw) do
-		list[#list + 1] = { name = o.name, kind = o.kind, spawns = o.spawns, goal = match[i] and goals[match[i]] }
+		list[#list + 1] = { name = o.name, kind = o.kind, spawns = o.spawns, goal = match[i] and goals[match[i]], gi = match[i] }
 	end
 	for j, g in ipairs(goals) do
 		if not used[j] then
-			list[#list + 1] = { name = g.name or g.text, kind = goalKind(g), goal = g }
+			list[#list + 1] = { name = g.name or g.text, kind = goalKind(g), goal = g, gi = j }
 		end
 	end
 	local home = ctx.questZone or (ctx.turnin and ctx.turnin.zoneID)
@@ -141,7 +142,7 @@ function Logic.MapPlaces(q, raw, ctx)
 		local g = o.goal
 		local goal = g and (g.need or 0) > 0 and { have = g.have or 0, need = g.need, text = g.text } or nil
 		objs[i] = { i = i, name = o.name or "?", kind = o.kind or "interact", z = z or home, pts = pts, why = why,
-			goal = goal, done = ready or (goal ~= nil and goal.have >= goal.need) or (g ~= nil and g.finished == true) }
+			goal = goal, gi = o.gi, done = ready or (goal ~= nil and goal.have >= goal.need) or (g ~= nil and g.finished == true) }
 	end
 	local t = ctx.turnin
 	local e = t and t.zoneID and { name = t.name or "?", z = t.zoneID, x = t.x, y = t.y, ready = ready } or nil

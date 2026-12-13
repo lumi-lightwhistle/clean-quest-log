@@ -34,6 +34,16 @@ function T.Load(opts)
 		chunk("CleanQuestLog", ns)
 	end
 	T.ns = ns
+	-- The suites check the mock's geometry: the window at the mock's pane widths, unless opts.widths asks for the
+	-- add-on's own default (the pane-size round, 13 Dec 2026: tests/test_widths.lua).
+	if not opts.widths and ns.Layout then
+		ns.Layout.DEFAULT_WIDTHS = ns.Layout.MOCK_WIDTHS
+	end
+	-- The window's height (M4, the corner grip): the mock's 558, unless opts.height asks for another default
+	-- (tests/test_height.lua).
+	if ns.Layout and ns.Layout.MOCK_HEIGHT then
+		ns.Layout.DEFAULT_HEIGHT = opts.height or ns.Layout.MOCK_HEIGHT
+	end
 	WOW.Fire("ADDON_LOADED", "CleanQuestLog")
 	if not opts.noLogin then
 		WOW.Fire("PLAYER_LOGIN")
@@ -145,36 +155,44 @@ end
 
 -- The XP bar's one tooltip owner (ns.XPHover): the pointer walked across the ready segment's box on the bar's hit
 -- frame. Over the box the ready tooltip; 1 unit past its end still the ready one, 2 past the bar's; back 1 past
--- still the bar's, half a unit inside the ready one; leaving hides it.
-function T.HoverXP(ns, hit, ready)
+-- still the bar's, half a unit inside the ready one; leaving hides it. which(): what the shown tooltip is, "ready" or
+-- "bar" (default: classic's two tooltips, by their titles).
+function T.HoverXP(ns, hit, ready, which)
 	local function at(x, from)
 		local edge = from == "left" and ready:GetLeft() or ready:GetRight()
 		WOW.cursorX = (edge + ns.U(x)) * hit:GetEffectiveScale()
 	end
 	local function tip()
-		return GameTooltip:IsShown() and WOW.tooltip.lines[1].text or nil
+		if not GameTooltip:IsShown() then
+			return nil
+		end
+		if which then
+			return which()
+		end
+		local t = WOW.tooltip.lines[1].text
+		return t == "Ready to turn in" and "ready" or ((t or ""):find("^Level") and "bar" or t)
 	end
 	at(1, "left")
 	WOW.RunScript(hit, "OnEnter")
-	T.eq(tip(), "Ready to turn in", "over the ready segment: its tooltip")
+	T.eq(tip(), "ready", "over the ready segment: its tooltip")
 	at(1, "right")
 	WOW.RunScript(hit, "OnUpdate", 0.01)
-	T.eq(tip(), "Ready to turn in", "1 past its right end: still the ready tooltip, no flicker")
+	T.eq(tip(), "ready", "1 past its right end: still the ready tooltip, no flicker")
 	at(2, "right")
 	WOW.RunScript(hit, "OnUpdate", 0.01)
-	T.ok((tip() or ""):find("^Level"), "2 past: the bar's tooltip")
+	T.eq(tip(), "bar", "2 past: the bar's tooltip")
 	at(1, "right")
 	WOW.RunScript(hit, "OnUpdate", 0.01)
-	T.ok((tip() or ""):find("^Level"), "back to 1 past: still the bar's")
+	T.eq(tip(), "bar", "back to 1 past: still the bar's")
 	at(-0.5, "right")
 	WOW.RunScript(hit, "OnUpdate", 0.01)
-	T.eq(tip(), "Ready to turn in", "inside again: the ready tooltip")
+	T.eq(tip(), "ready", "inside again: the ready tooltip")
 	at(-1, "left")
 	WOW.RunScript(hit, "OnUpdate", 0.01)
-	T.eq(tip(), "Ready to turn in", "1 before its left end: still the ready tooltip")
+	T.eq(tip(), "ready", "1 before its left end: still the ready tooltip")
 	at(-2, "left")
 	WOW.RunScript(hit, "OnUpdate", 0.01)
-	T.ok((tip() or ""):find("^Level"), "2 before: the bar's")
+	T.eq(tip(), "bar", "2 before: the bar's")
 	WOW.RunScript(hit, "OnLeave")
 	T.eq(GameTooltip:IsShown(), false, "leaving the bar hides it")
 	T.eq(hit:GetScript("OnUpdate"), nil, "and stops following")

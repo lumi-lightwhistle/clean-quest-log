@@ -97,13 +97,18 @@ function ns.SetAllIdeas(on)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- The cog's menu (PLAN.md 4.10): a title, "Inside the window" with its 11 ideas, a divider, "Frame and headers" with
--- its 6, and "Turn all on". Labels are the mock's chip names. A tick switches its idea live and the menu stays open.
--- Then a divider and "Frame" (THEMES-PLAN.md 8.2): one radio row per theme, then the detail level, greyed in
--- classic (a function, so the menu's refresh after a theme click updates it).
+-- The cog's menu (PLAN.md 4.10): a title, then "Quest list": "Show quest XP in the list" (db.listXP, off by default;
+-- 12 Dec 2026). Then a divider and "Quest chain": "Show quest XP on each step" (db.chainXP, on by default; 13 Dec
+-- 2026), the step beads, numbered or plain (db.chainBeads, the beads round), the step line, "What to do" or "Where" (db.chainLine), and which rows have it (db.chainRows: yours and the
+-- picked one, every step not completed, every step; 12 Dec 2026). The "Frame" group (Classic, Default, Full detail,
+-- Trimmed) went with the painted theme, 13 Dec 2026. A tick switches its setting live and the menu stays open. The two idea groups ("Inside the window",
+-- "Frame and headers") and "Turn all on" left the menu at the user's word, 13 Dec 2026: every idea keeps its saved
+-- switch (all on by default) and ns.SetIdea / ns.SetAllIdeas still work, from /run and the tests.
 ------------------------------------------------------------------------------------------------------------------------
-local GROUPS = { { key = "in", title = "Inside the window" }, { key = "fr", title = "Frame and headers" } }
-local DETAILS = { { key = "full", label = "Full detail" }, { key = "trimmed", label = "Trimmed" } }
+local LINES = { { key = "todo", label = "Step line: what to do" }, { key = "where", label = "Step line: where" } }
+local BEADS = { { key = "num", label = "Step beads: numbered" }, { key = "flat", label = "Step beads: plain" } }
+local ROWS = { { key = "mine", label = "On your step and the picked one" },
+	{ key = "open", label = "On steps not completed" }, { key = "all", label = "On every step" } }
 
 local function keepOpen()
 	local R = rawget(_G, "MenuResponse")
@@ -112,49 +117,47 @@ end
 
 function ns.BuildIdeaMenu(root)
 	root:CreateTitle("Clean Quest Log")
-	for n, g in ipairs(GROUPS) do
-		if n > 1 then
-			root:CreateDivider()
-		end
-		root:CreateTitle(g.title)
-		for _, idea in ipairs(ns.IDEAS) do
-			if idea.group == g.key then
-				root:CreateCheckbox(idea.label, function()
-					return ns.Idea(idea.key)
-				end, function()
-					ns.SetIdea(idea.key, not ns.Idea(idea.key))
-					return keepOpen()
-				end)
-			end
-		end
-	end
-	root:CreateDivider()
-	root:CreateButton("Turn all on", function()
-		ns.SetAllIdeas(true)
+	root:CreateTitle("Quest list")
+	root:CreateCheckbox("Show quest XP in the list", function()
+		return ns.ListXP()
+	end, function()
+		ns.SetListXP(not ns.ListXP())
 		return keepOpen()
 	end)
 	root:CreateDivider()
-	root:CreateTitle("Frame")
-	for _, id in ipairs(ns.THEMES.order) do
-		root:CreateRadio(ns.THEMES[id].name, function()
-			return (ns.Theme()) == id
+	root:CreateTitle("Quest chain")
+	root:CreateCheckbox("Show quest XP on each step", function()
+		return ns.ChainXP()
+	end, function()
+		ns.SetChainXP(not ns.ChainXP())
+		return keepOpen()
+	end)
+	root:CreateDivider()
+	for _, l in ipairs(BEADS) do
+		root:CreateRadio(l.label, function()
+			return ns.ChainBeads() == l.key
 		end, function()
-			ns.SetTheme(id)
+			ns.SetChainBeads(l.key)
 			return keepOpen()
-		end, id)
+		end, l.key)
 	end
-	for _, d in ipairs(DETAILS) do
-		local row = root:CreateRadio(d.label, function()
-			return select(2, ns.Theme()) == d.key
+	root:CreateDivider()
+	for _, l in ipairs(LINES) do
+		root:CreateRadio(l.label, function()
+			return ns.ChainLine() == l.key
 		end, function()
-			ns.SetThemeDetail(d.key)
+			ns.SetChainLine(l.key)
 			return keepOpen()
-		end, d.key)
-		if row and row.SetEnabled then
-			row:SetEnabled(function()
-				return ns.ThemeOn()
-			end)
-		end
+		end, l.key)
+	end
+	root:CreateDivider()
+	for _, l in ipairs(ROWS) do
+		root:CreateRadio(l.label, function()
+			return ns.ChainRows() == l.key
+		end, function()
+			ns.SetChainRows(l.key)
+			return keepOpen()
+		end, l.key)
 	end
 end
 

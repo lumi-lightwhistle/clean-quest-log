@@ -6,14 +6,18 @@ local L = ns.Layout
 local C = ns.C
 local F = ns.F
 
-local WHEEL = 52.5 -- three 17.5-unit lines per wheel notch
+local WHEEL = 49.5 -- three reading lines (L.type.adv.reading, 16.5) per wheel notch
 
--- The page's text, from the mock's CSS (.ps 14 / 1.25, h2 19 / 1.15, h3 16 / 1.1, chips 13, goals 13.5, meta 13).
+-- The page's text in the type scale (Core/Layout.lua L.type, 13 Dec 2026; was the mock's CSS: .ps 14 / 1.25, h2 19 /
+-- 1.15, h3 16 / 1.1, chips 13, goals 13.5, meta 13): the title, the heads, reading for the text and the goals, body for
+-- the second lines (chips, the turn-in line, the chain link, the rewards' labels and plates).
+local TY = L.type
 local P = {
-	title = { size = 19, lh = 21.85 }, body = { size = 14, lh = 17.5 }, chip = { size = 13, lh = 16.25 },
-	goal = { size = 13.5, lh = 16.875 }, small = { size = 13, lh = 16.25 }, head = { size = 16, lh = 17.6 },
+	title = { size = TY.title, lh = TY.adv.title }, body = { size = TY.reading, lh = TY.adv.reading },
+	chip = { size = TY.body, lh = TY.adv.body }, goal = { size = TY.reading, lh = TY.adv.reading },
+	small = { size = TY.body, lh = TY.adv.body }, head = { size = TY.heading, lh = TY.adv.heading },
 	chipGap = { x = 14, y = 3, icon = 4 }, cell = { w = 148.3, h = 38.9, gx = 6, gy = 5 },
-	plate = { icon = 39.4, pad = 4, font = 13 },
+	plate = { icon = 39.4, pad = 4, font = TY.body },
 }
 ns.PageText = P
 
@@ -96,7 +100,7 @@ function ns.BuildPage()
 	burn:SetBlendMode("MOD")
 	burn:SetAllPoints(pane)
 	F.pageLine = ns.InnerLine(pane, 0, 0, 0, 0.6, "OVERLAY", 6)
-	F.pageTrim = ns.TrimRings(pane)
+	F.pageTrim = ns.TrimRings(pane, "right") -- none over the frame's right border (or C2's seam)
 	-- Corner guards: one texture, flipped for the other three corners, 20 x 20 one unit outside.
 	F.corners = {}
 	local s, o = L.corner.size, L.corner.out
@@ -142,6 +146,13 @@ function ns.BuildPage()
 	F.pageThumb = thumb
 	thumb:SetColorTexture(C.pageThumb[1], C.pageThumb[2], C.pageThumb[3], 0.72) -- alpha
 	thumb:SetWidth(U(L.thumb.w))
+	F.pageGrip = ns.ThumbDrag(area, thumb, "page", function()
+		return K.PageOff()
+	end, function(v)
+		return K.SetPageOff(v)
+	end, function()
+		return F.pageHeight or L.ps.h, L.ps.h
+	end)
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
 		ns.Glide("page", K.PageOff, K.SetPageOff, -delta * WHEEL, math.max(0, (F.pageHeight or L.ps.h) - L.ps.h))
@@ -223,7 +234,7 @@ function ns.BuildPage()
 	end
 	-- Drop cap (dropcap idea): the letter, the two lines beside it, the rest, and a hidden body-font string that
 	-- measures words.
-	B.cap = ns.Text(content, 14, C.link, ns.MORPHEUS, "OVERLAY", false)
+	B.cap = ns.Text(content, TY.reading, C.link, ns.MORPHEUS, "OVERLAY", false)
 	B.cap:SetJustifyV("TOP")
 	B.capLines = { ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false),
 		ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false) }

@@ -2,8 +2,8 @@
 -- ..\CQL-session-prompts\17-build-handoff\BUILD-BRIEF.md sections 1-2): the gold seams between the list, the page,
 -- the page's button strip and the XP footer, and C2 (between the page and the chain pane, while the window is wide:
 -- build 2); the frame plate under its shade (the footer's, and through ns.PlateSection the chain pane's and the
--- tray's); the strip's dark fill. The boxes are Layout §Sections; the panes themselves are UI/List and UI/Page, the
--- bar UI/Footer, the chain pane and the tray UI/Drawer.
+-- selection panel's); the strip's dark fill. The boxes are Layout §Sections; the panes themselves are UI/List and
+-- UI/Page, the bar UI/Footer, the chain pane and the selection panel UI/Drawer.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -46,7 +46,7 @@ function ns.PlateSection(frame, w, h)
 	local plate = frame:CreateTexture(nil, "BACKGROUND")
 	ns.Media(plate, "SectionPlate")
 	plate:SetAllPoints(frame)
-	plate:SetTexCoord(0, w / P.w, 0, h / P.h)
+	plate:SetTexCoord(L.PlateCoords(w, h))
 	local dark = frame:CreateTexture(nil, "BORDER")
 	dark:SetAllPoints(frame)
 	shade(dark, P.shadeTop, P.shadeBottom)
@@ -85,7 +85,8 @@ function ns.BuildSections()
 	shade(top, B.shade, 0)
 
 	-- The seams, on their own frame above the panes (ns.ApplyLevels): C1 down the panes, the footer's top across the
-	-- window, the strip's top across the page, and C2 from the panes' top to the lip (wide only; ns.PlaceSeams).
+	-- window, the strip's top across the page, C2 from the panes' top to the lip and the selection panel's top
+	-- across the chain pane (wide only; ns.PlaceSeams).
 	local seams = CreateFrame("Frame", nil, f)
 	F.seams = seams
 	seams:SetAllPoints(f)
@@ -95,19 +96,31 @@ function ns.BuildSections()
 		seam(seams, S.xl, S.bot, S.xr, S.foot, true),
 		seam(seams, B.x, B.y - w, B.x + B.w, B.y, true),
 		seam(seams, S.c2 - w / 2, S.top, S.c2 + w / 2, S.b0),
+		seam(seams, L.wing.x, S.bot, L.wing.x + L.wing.w, S.foot, true),
 	}
 	ns.PlaceSeams()
 end
 
--- The window's width decides two seams (build 2): the footer's runs to the right edge, past the tray when wide; C2
--- shows only while the window is wide.
+-- The window's width decides the wide seams (build 2; the design round's P3 panel): while wide, C2 shows, the
+-- footer's seam stops at C2 (the selection panel runs down beside the footer), and the panel's own seam runs across
+-- the pane above it when it sits on a chain (F.traySeamY: its top, set by UI/Drawer/Tray.lua; nil: none).
 function ns.PlaceSeams()
 	local S = L.sec
 	local parts = F.seamParts
 	if not parts then
 		return
 	end
-	local xr = S.xr + (ns.IsWide() and L.wide.dx or 0)
+	local wide = ns.IsWide()
+	local xr = wide and S.c2 or S.xr
+	local w, B = S.seam, L.strip
+	ns.Place(parts[1], ns.frame, S.c1 - w / 2, S.top, w, S.bot - S.top) -- C1, the strip and C2 follow the widths (M3)
+	ns.Place(parts[3], ns.frame, B.x, B.y - w, B.w, w)
+	ns.Place(parts[4], ns.frame, S.c2 - w / 2, S.top, w, S.b0 - S.top)
 	ns.Place(parts[2], ns.frame, S.xl, S.bot, xr - S.xl, S.foot - S.bot)
-	parts[4]:SetShown(ns.IsWide())
+	parts[4]:SetShown(wide)
+	local y = F.traySeamY
+	if wide and y then
+		ns.Place(parts[5], ns.frame, L.wing.x, y, L.wing.w, S.seam)
+	end
+	parts[5]:SetShown(wide and y ~= nil)
 end

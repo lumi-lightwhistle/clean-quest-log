@@ -61,6 +61,25 @@ function ns.Media(tex, name)
 	tex:SetTexture(ns.MEDIA .. name)
 end
 
+-- An icon by name: "Dungeon" or "Raid" is the game's swirl (the user's yes, 13 Dec 2026: the atlas the world map and
+-- the dungeon journal draw replaced Media/DungeonIcon.tga everywhere; Interface\Minimap\<name> where the client lacks
+-- the atlas), any other name a texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
+function ns.SetIcon(tex, name)
+	if name == "Dungeon" or name == "Raid" then
+		ns.Atlas(tex, name, "Interface\\Minimap\\" .. name)
+		return true
+	end
+	ns.Media(tex, name)
+	return false
+end
+
+-- A swirl over the box at (x, y), s square (units in parent): Layout swirl times s, centred on the box (its art fills
+-- only the atlas's middle).
+function ns.PlaceSwirl(tex, parent, x, y, s)
+	local b = s * ns.Layout.swirl
+	ns.Place(tex, parent, x - (b - s) / 2, y - (b - s) / 2, b, b)
+end
+
 -- A solid colour texture (WHITE8X8 tinted).
 function ns.Solid(parent, layer, r, g, b, a, sub)
 	local t = parent:CreateTexture(nil, layer or "ARTWORK", nil, sub)
@@ -283,8 +302,12 @@ function ns.Descendants(frame, out)
 	return out
 end
 
--- Sets a frame's level and gives every descendant its parent's level + 1 (PLAN.md 4.3 ApplyLevels).
+-- Sets a frame's level and gives every descendant its parent's level + 1 (PLAN.md 4.3 ApplyLevels); a frame with a
+-- `raise` (a scroll thumb's grip, ns.ThumbDrag) gets its parent's level + raise instead.
 function ns.SetTreeLevel(frame, level)
+	if frame.raise then
+		level = level - 1 + frame.raise
+	end
 	frame:SetFrameLevel(level)
 	for _, child in ipairs({ frame:GetChildren() }) do
 		ns.SetTreeLevel(child, level + 1)
@@ -295,7 +318,8 @@ end
 -- The slim pixel scroll (the page's and the drawer's): no scroll frame, the content moved by whole units
 ------------------------------------------------------------------------------------------------------------------------
 -- content sits in area (H tall) moved up by off, clamped to the content's total height; the thumb (and its track,
--- when given) is drawn when the content overflows. Returns the clamped offset for its owner to keep.
+-- when given) is drawn when the content overflows, with its grip (ns.ThumbDrag, App/Lifecycle.lua) when it has one. Returns the clamped
+-- offset for its owner to keep.
 function ns.SlimScroll(content, area, thumb, track, off, total, H)
 	local maxOff = max(0, total - H)
 	off = max(0, min(off or 0, maxOff))
@@ -317,14 +341,17 @@ function ns.SlimScroll(content, area, thumb, track, off, total, H)
 			track:Hide()
 		end
 	end
+	ns.ShowGrip(thumb, maxOff > 0)
 	return off
 end
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Panel lines (the list's and the page's panes)
 ------------------------------------------------------------------------------------------------------------------------
--- Three 1-unit rings outside a pane (the trim idea): black, #9a7a44, black .65 (box-shadow spreads 1, 2, 3).
-function ns.TrimRings(pane)
+-- Three 1-unit rings outside a pane (the trim idea): black, #9a7a44, black .65 (box-shadow spreads 1, 2, 3). skip:
+-- "left" or "right", the side left out: a pane flush with the window's frame would draw them over its border (the
+-- list's left side did, 13 Dec 2026: the user's screenshot).
+function ns.TrimRings(pane, skip)
 	local rings = {}
 	local colours = { { 0, 0, 0, 1 }, { C.trim[1], C.trim[2], C.trim[3], 1 }, { 0, 0, 0, 0.65 } }
 	for d, c in ipairs(colours) do
@@ -336,10 +363,15 @@ function ns.TrimRings(pane)
 			t:SetPoint("BOTTOMRIGHT", pane, p2, x2, y2)
 			rings[#rings + 1] = t
 		end
-		band("TOPLEFT", -o, o, "TOPRIGHT", o, i) -- top
-		band("BOTTOMLEFT", -o, -i, "BOTTOMRIGHT", o, -o) -- bottom
-		band("TOPLEFT", -o, i, "BOTTOMLEFT", -i, -i) -- left
-		band("TOPRIGHT", i, i, "BOTTOMRIGHT", o, -i) -- right
+		local l, r = skip == "left" and 0 or o, skip == "right" and 0 or o -- the top and bottom stop at a skipped side
+		band("TOPLEFT", -l, o, "TOPRIGHT", r, i) -- top
+		band("BOTTOMLEFT", -l, -i, "BOTTOMRIGHT", r, -o) -- bottom
+		if skip ~= "left" then
+			band("TOPLEFT", -o, i, "BOTTOMLEFT", -i, -i) -- left
+		end
+		if skip ~= "right" then
+			band("TOPRIGHT", i, i, "BOTTOMRIGHT", o, -i) -- right
+		end
 	end
 	return rings
 end

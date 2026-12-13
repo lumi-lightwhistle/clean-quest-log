@@ -1,6 +1,6 @@
--- map (build 3): the zone map at the top of the pane and "Where to go": the game's art tiles and explored overlays
--- across the pane at the map's aspect, Questie's pins (by Questie's own icon paths) at each objective's biggest area
--- and the turn-in, a pin picked from the map or a row (the tray's objective and turn-in states), close pins under a
+-- map (build 3): the zone map at the top of the pane: the game's art tiles and explored overlays across the pane at
+-- the map's aspect, Questie's pins (by Questie's own icon paths) at each objective's biggest area and the turn-in, a
+-- pin picked from the map (the selection panel's objective and turn-in states), close pins under a
 -- "+N" bead and far ones held on the edge of the folded strip, a dungeon on its own map with its chips, "No places
 -- known", the player's arrow, and the page's turn-in line opening the pane with the turn-in picked.
 local TOL = 0.01
@@ -137,39 +137,30 @@ T.test("pins: each objective at its biggest area with Questie's icon, close pins
 	T.ok(pinFor(ns2, "end"), "the turn-in")
 end)
 
-T.test("a pin or a row picks the objective: the tray's name, verb and zone; again lets it go", function()
+T.test("a pin picks the objective: the panel's name, verb and zone; again lets it go", function()
 	local ns = open(92069, opts(WOLVES))
 	local F = ns.F
 	pinFor(ns, 1):Click()
 	T.eq(ns.S.obj, 1)
-	T.eq(F.trayText.l1a:GetText(), "Plague Wolf")
-	T.eq(F.trayText.l2a:GetText(), "Kill \194\183 Azshara")
+	T.eq(F.trayState, "objective")
+	T.eq(F.trayText.title:GetText(), "Plague Wolf")
+	T.eq(F.trayText.sub:GetText(), "Kill \194\183 Azshara")
 	T.near(box(ns, pinFor(ns, 1)).w, 12 * 1.25, TOL, "the picked pin a quarter bigger")
 	pinFor(ns, 1):Click()
 	T.eq(ns.S.obj, nil, "picked again: let go")
-	-- "Where to go": the rows, the pelt's row picks it
-	T.eq(F.chainSub.label:GetText(), "Where to go", "no chain: the sub-header says where to go")
-	local rows = shown(F.placeRows)
-	T.ok(#rows >= 3, "an objective a row, and the turn-in")
-	local pelt
-	for _, r in ipairs(rows) do
-		if r.key == 3 then
-			pelt = r
-		end
-	end
-	T.eq(pelt.name:GetText(), "Wolf Pelt")
-	pelt:Click()
+	T.eq(F.trayState, "quest")
+	-- no chain: no sub-header, the objectives lead the panel; picking the pelt's place (its pin is under the bead)
+	T.eq(F.chainSub:IsShown(), false, "no chain: no sub-header")
+	T.ok(F.placesHead:IsShown(), "the objectives lead the panel")
+	ns.PickPlace(3, AZ)
 	T.eq(ns.S.obj, 3)
-	T.eq(F.trayText.l2a:GetText(), "Collect \194\183 Azshara")
+	T.eq(F.trayText.sub:GetText(), "Collect \194\183 Azshara")
 	T.ok(pinFor(ns, 3), "a picked pin comes out from under the bead")
-	-- a chained quest: "Where to go" after the chain; a chain row picked, the step wins and the place goes
+	-- a chained quest: no objectives; a chain row picked, the step wins and the place goes
 	local ns2 = open(6184, opts(WOLVES))
 	local F2 = ns2.F
-	T.ok(F2.placesHead:IsShown(), "Where to go after the chain")
+	T.eq(F2.placesHead:IsShown(), false, "a chain: the card alone")
 	T.eq(F2.chainSub.label:GetText(), "Quest chain")
-	local last = shown(F2.chainRows)
-	last = last[#last]
-	T.near(box(ns2, F2.placesHead).y, box(ns2, last).y + 31 + 10 + 2, TOL, "the chain's foot, then 2")
 	ns2.PickPlace("end")
 	T.eq(ns2.S.obj, "end")
 	F2.chainRows[1]:Click()
@@ -269,8 +260,8 @@ T.test("a dungeon: its own map, \"X is inside\", the chips Inside / Turn in; a c
 	local gem = { {}, {}, { { 90005, "Deadmines Gem" } } }
 	local ns = open(92069, opts(gem))
 	local F = ns.F
-	T.eq(F.chainSub.label:GetText(), "Where to go", "no chain: the sub-header says where to go")
-	T.eq(F.placesHead:IsShown(), false, "no second bar")
+	T.eq(F.chainSub:IsShown(), false, "no chain: no sub-header")
+	T.ok(F.placesHead:IsShown(), "the objectives lead the panel")
 	T.eq(F.mapUi, 291, "the dungeon's own map")
 	T.ok(F.mapDungeon:IsShown(), "the dungeon's label")
 	T.eq(F.mapDungeon.d2:GetText(), "The Deadmines")
@@ -289,8 +280,10 @@ T.test("a dungeon: its own map, \"X is inside\", the chips Inside / Turn in; a c
 	T.ok(pinFor(ns, "end"), "the turn-in's pin in its zone")
 	pinFor(ns, "end"):Click()
 	T.eq(ns.S.obj, "end")
-	T.eq(F.trayText.l1a:GetText(), "Ogtinc")
-	T.eq(F.trayText.l2a:GetText(), "Turn in \194\183 Azshara \194\183 42.4, 42.6")
+	T.eq(F.trayState, "turnin")
+	T.eq(F.trayText.badge:GetText(), "TURN IN")
+	T.eq(F.trayText.title:GetText(), "Ogtinc")
+	T.eq(F.trayText.sub:GetText(), "Azshara \194\183 42.4, 42.6")
 end)
 
 T.test("a dungeon with no map art: its entrance zone's map, the door pinned; its name from ZoneDB", function()
@@ -328,19 +321,21 @@ T.test("a dungeon with no map art: its entrance zone's map, the door pinned; its
 	WOW.mapArt[1436], WOW.mapInfo = nil, nil
 end)
 
-T.test("no places: the map dimmed and saying so; a goal's row says No places known for it", function()
+T.test("no places: the map dimmed and saying so; a goal picked says No places known for it", function()
 	local ns = open(92069) -- not in the fixture: no turn-in, no objectives
 	local F = ns.F
 	T.ok(F.mapNone:IsShown(), "Questie has no places")
 	T.ok(F.mapNone.n1:IsShown())
 	T.eq(#shown(F.mapPinList), 0)
-	local rows = shown(F.placeRows)
-	T.ok(#rows > 0, "the log's goals, as rows")
-	T.eq(rows[1].right:GetText(), "no places")
-	rows[1]:Click()
+	T.ok(F.placesHead:IsShown(), "the log's goals lead the panel")
+	local rows = ns.MapContext().rows
+	T.eq(rows[1].right, "no places")
+	ns.PickPlace(rows[1].key, rows[1].z)
 	T.ok(F.mapNote:IsShown(), "the note")
-	T.eq(F.mapNote.text:GetText(), "No places known for " .. rows[1].name:GetText())
-	T.ok(F.trayText.l2a:GetText():find("Questie knows no places", 1, true), F.trayText.l2a:GetText())
+	T.eq(F.mapNote.text:GetText(), "No places known for " .. rows[1].name)
+	T.ok(F.trayText.sub:GetText():find("Questie knows no places", 1, true), F.trayText.sub:GetText())
+	local r, g, b = F.trayText.sub:GetTextColor()
+	T.near(r, ns.C.trayLabel[1], 1e-6, "dim")
 	ns.FoldMap(true)
 	T.eq(F.mapStripLabel.s2:GetText(), "No places known")
 	T.eq(F.mapNone.n1:IsShown(), false, "the strip: dimmed only")
@@ -376,9 +371,18 @@ T.test("the page's turn-in line: a map icon where it fits; a click opens the pan
 	T.eq(ns.S.want, true, "the pane opened")
 	T.eq(ns.S.obj, "end")
 	T.eq(ns.S.mapZ, 16)
-	T.eq(ns.F.trayText.l1a:GetText(), "Ogtinc")
-	-- a value too long for the icon: the icon left off, the value still the link
-	local ns2 = open(6184, opts(WOLVES))
+	T.eq(ns.F.trayText.title:GetText(), "Ogtinc")
+	-- a value too long for the icon: the icon left off, the value still the link. The NPC's name is lengthened so the
+	-- line fits without the icon but not with it (the stub's text is half its size a character).
+	local base = open(6184, opts(WOLVES))
+	local M, Lp = base.Layout.meta, base.Layout.ps
+	local per = base.Type.body / 2
+	local free = Lp.contentW - base.F.pageBlocks.metaKey:GetStringWidth() - M.gap
+	local others = #base.F.pageBlocks.metaVal:GetText() - #"Flint Shadowmore"
+	local name = ("Flint Shadowmore" .. ("e"):rep(80)):sub(1, math.floor(free / per) - others)
+	local ns2 = open(6184, opts(WOLVES), function(F)
+		F.npcs[12425].name = name
+	end)
 	local P2 = ns2.F.pageBlocks
 	T.eq(P2.metaWrap:IsShown(), false, "6184's line still one line")
 	T.eq(P2.metaIcon:IsShown(), false, "no room for the icon")
@@ -430,4 +434,53 @@ T.test("Questie's places through either data path: creatures, items from their d
 		T.eq(d.x, 42.5)
 		T.eq(Q.Dungeon(AZ), nil)
 	end
+end)
+
+T.test("the warm-up: once Questie is ready, the closed window draws the pane and its map art ahead of the first open",
+	function()
+		T.MockLog()
+		local o = opts(WOLVES)
+		o.ready = false
+		places(T.FakeQuestie(o))
+		local tiles = {}
+		for i = 1, 12 do
+			tiles[i] = 5000 + i
+		end
+		WOW.mapArt[WPL_UI] = { layer = { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 },
+			tiles = tiles }
+		local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+		local F = ns.F
+		WOW.Advance(3)
+		T.eq(ns.frame:IsShown(), false)
+		T.eq(ns.DrawerIsOpen(), false, "Questie loading: nothing drawn yet")
+		T.eq(#shown(F.mapTiles), 0)
+		Questie.API.isReady = true
+		WOW.Advance(1)
+		T.eq(ns.frame:IsShown(), false, "the window stays closed")
+		T.ok(ns.DrawerIsOpen(), "the pane drawn")
+		T.eq(#shown(F.mapTiles), 12, "the zone's tiles set on their textures")
+		T.eq(F.mapTiles[1]:GetTexture(), 5001)
+		T.ok(F.drawerChain ~= nil and #F.drawerChain.rows > 0, "the chain worked out")
+		T.eq(ns.S.sel, 6184, "the saved selection kept")
+		T.eq(ns.cdb.selected, 6184)
+		T.eq(ns.Prewarm(), false, "once")
+		ns.Show()
+		T.ok(ns.DrawerIsOpen() and #shown(F.mapTiles) == 12, "the first open draws the same")
+		WOW.mapArt[WPL_UI] = nil
+	end)
+
+T.test("the warm-up waits while the window is open, and runs without Questie after a minute", function()
+	T.MockLog()
+	T.FakeQuestie({ ready = false })
+	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	local I = ns.Input
+	ns.Show()
+	WOW.Advance(70)
+	T.eq(I.warmed, nil, "open: it waits")
+	ns.Hide()
+	WOW.Advance(1)
+	T.eq(I.warmed, true, "closed, past the minute: done without Questie")
+	T.eq(ns.DrawerIsOpen(), false, "no pane without Questie")
+	T.ok(ns.M ~= nil, "the model built")
+	T.eq(I.warmTicker, nil, "the poll stopped")
 end)

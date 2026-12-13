@@ -4,7 +4,7 @@
 local _, ns = ...
 local Logic = ns.Logic -- created in Core/Rules.lua
 
-local max, min = math.max, math.min
+local max = math.max
 local tostring, type, ipairs, pairs = tostring, type, ipairs, pairs
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -155,7 +155,9 @@ end
 
 -- The drawer's rows (gen_data.chain_rows). db: { quest(id) -> raw fields, place(npcID) -> { name, zone, x, y } or
 -- nil, zoneName(zoneOrSort) -> string or nil, xp(id) -> number or nil }. Returns { total, current, rows } or nil when
--- the chain has one step or fewer after the faction filter.
+-- the chain has one step or fewer after the faction filter. A row per quest: { id, step, range (the step as text),
+-- title, level, req, xp, zone, start, end, obj, state, rec }. The mock merged same-titled steps into one row
+-- ("Crown of the Earth" 4-11); the user asked for every quest on 12 Dec 2026, so they stay apart.
 function Logic.Chain(qid, db, mask)
 	local walk = Logic.ChainWalk(qid, db)
 	local steps, curRaw = {}, nil
@@ -185,59 +187,24 @@ function Logic.Chain(qid, db, mask)
 	if not curStep then
 		return nil -- the quest itself is filtered out or in a cycle: no chain to show
 	end
-	local groups = {}
-	for _, s in ipairs(steps) do
-		local name = s.rec.name
-		local m = { id = s.id, step = s.step and renum[s.step] or 999, rec = s.rec }
-		local last = groups[#groups]
-		if last and last.title == name then
-			last.members[#last.members + 1] = m
-		else
-			groups[#groups + 1] = { title = name, members = { m } }
-		end
-	end
 	local rows = {}
-	for _, g in ipairs(groups) do
-		local ms = g.members
-		local first, last = ms[1], ms[#ms]
-		local lo, hi = first.step, last.step
-		local lvLo, lvHi, xp, cur, obj
-		for _, x in ipairs(ms) do
-			local lv = x.rec.questLevel
-			if lv and lv ~= 0 then
-				lvLo = lvLo and min(lvLo, lv) or lv
-				lvHi = lvHi and max(lvHi, lv) or lv
-			end
-			local v = db.xp(x.id)
-			if v and v ~= 0 then
-				xp = (xp or 0) + v
-			end
-			if x.id == qid then
-				cur = true
-			end
-			if not obj then
-				local t = x.rec.objectivesText
-				if type(t) == "table" and type(t[1]) == "string" and t[1] ~= "" then
-					obj = t[1]
-				end
-			end
-		end
+	for _, s in ipairs(steps) do
+		local r, step = s.rec, s.step and renum[s.step] or 999
+		local lv, xp, obj = r.questLevel, db.xp(s.id), r.objectivesText
 		local state
-		if cur then
+		if s.id == qid then
 			state = "current"
-		elseif hi < curStep then
+		elseif step < curStep then
 			state = "done"
 		else
 			state = "future"
 		end
 		rows[#rows + 1] = {
-			range = lo == hi and tostring(lo) or (lo .. "-" .. hi),
-			lo = lo, hi = hi, title = g.title, level = lvLo, levelHi = lvHi,
-			req = first.rec.requiredLevel, xp = xp,
-			zone = db.zoneName(first.rec.zoneOrSort),
-			start = Logic.FirstPlace(first.rec.startedBy, db.place),
-			["end"] = Logic.FirstPlace(last.rec.finishedBy, db.place),
-			obj = obj, state = state, count = #ms, ids = ms,
+			id = s.id, step = step, range = tostring(step), title = r.name, level = lv ~= 0 and lv or nil,
+			req = r.requiredLevel, xp = xp ~= 0 and xp or nil, zone = db.zoneName(r.zoneOrSort),
+			start = Logic.FirstPlace(r.startedBy, db.place), ["end"] = Logic.FirstPlace(r.finishedBy, db.place),
+			obj = type(obj) == "table" and type(obj[1]) == "string" and obj[1] ~= "" and obj[1] or nil,
+			state = state, rec = r,
 		}
 	end
 	for _, r in ipairs(rows) do
@@ -248,7 +215,7 @@ function Logic.Chain(qid, db, mask)
 	end
 	local total = 0
 	for _, r in ipairs(rows) do
-		total = max(total, r.hi)
+		total = max(total, r.step)
 	end
 	return { total = total, current = curStep, rows = rows }
 end
@@ -280,23 +247,21 @@ function Logic.ChainXP(chain)
 end
 
 -- The chain's rewards for the tray (build 2): xp = every row's, steps = the chain's length, rep = reputation summed per
--- faction over every member quest of every row (largest first, then by faction ID; zero sums left out), items and
--- choose = the last row's last member's (repOf(id) -> { { id, amount, name } }; itemsOf(id) -> { items, choose } or
+-- faction over every row's quest (largest first, then by faction ID; zero sums left out), items, choose, nChoice and
+-- guess = the last row's (repOf(id) -> { { id, amount, name } }; itemsOf(id) -> { items, choose, nChoice, guess } or
 -- nil while unknown).
 function Logic.ChainRewards(chain, repOf, itemsOf)
 	local out = { xp = Logic.ChainXP(chain), steps = chain.total, rep = {}, items = {}, choose = false }
 	local by, list = {}, {}
 	for _, r in ipairs(chain.rows) do
-		for _, m in ipairs(r.ids or {}) do
-			for _, e in ipairs(repOf(m.id) or {}) do
-				local t = by[e.id]
-				if not t then
-					t = { id = e.id, name = e.name, amount = 0 }
-					by[e.id] = t
-					list[#list + 1] = t
-				end
-				t.amount = t.amount + e.amount
+		for _, e in ipairs(repOf(r.id) or {}) do
+			local t = by[e.id]
+			if not t then
+				t = { id = e.id, name = e.name, amount = 0 }
+				by[e.id] = t
+				list[#list + 1] = t
 			end
+			t.amount = t.amount + e.amount
 		end
 	end
 	for _, t in ipairs(list) do
@@ -311,13 +276,13 @@ function Logic.ChainRewards(chain, repOf, itemsOf)
 		return a.id < b.id
 	end)
 	local last = chain.rows[#chain.rows]
-	local m = last and last.ids and last.ids[#last.ids]
-	local it = m and itemsOf(m.id)
+	local it = last and itemsOf(last.id)
 	if it then
 		out.items = it.items or {}
 		out.choose = it.choose and true or false
+		out.nChoice, out.guess = it.nChoice, it.guess
 	end
-	out.lastId = m and m.id
+	out.lastId = last and last.id
 	return out
 end
 

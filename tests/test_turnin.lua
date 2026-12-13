@@ -64,8 +64,9 @@ T.test("turn-in line (6184): text, key and value placed as the mock's, gaps arou
 	T.near(vb.y, kb.y, TOL, "one line")
 	-- the key's font string half a leading under the line box's top
 	local pageTop = box(ns, ns.F.pageContent).y
-	T.near(kb.y - pageTop - meta.top, (16.25 - 13) / 2, TOL, "key top in its line box")
-	T.near(meta.h, m.h, TOL, "one line high")
+	local A, TY = ns.Type.adv, ns.Type -- the page's second lines are body (the type scale; the mock's 13 on 16.25)
+	T.near(kb.y - pageTop - meta.top, (A.body - TY.body) / 2, TOL, "key top in its line box")
+	T.near(meta.h, A.body, TOL, "one line high")
 	-- gaps: objective -> turn-in (8), turn-in -> chain link (4 + the link's 1), link -> Description (2 + 12)
 	local prev
 	for i, b in ipairs(bl) do
@@ -80,7 +81,7 @@ T.test("turn-in line (6184): text, key and value placed as the mock's, gaps arou
 		"turn in -> chain link")
 	T.near(link.x, D["div#ps>div.chl:3"].x, TOL, "chain link x")
 	local h3 = bl.heading
-	T.near(h3.top - (link.y - pageTop + 16.25), mockGap(D, "div#ps>div.chl:3", "div#ps>h3:0"), TOL,
+	T.near(h3.top - (link.y - pageTop + A.body), mockGap(D, "div#ps>div.chl:3", "div#ps>h3:0"), TOL,
 		"chain link -> Description")
 end)
 

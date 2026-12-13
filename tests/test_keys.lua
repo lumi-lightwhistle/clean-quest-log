@@ -1,5 +1,5 @@
 -- keys: the L key toggles on the right half; its override bindings wait out combat and survive it; the Esc catcher
--- closes popup, drawer, window in that order (in and out of combat); the arrow keys are bound only while the pointer
+-- closes the popup, then the whole window (in and out of combat), the Map pane left open and remembered; the arrow keys are bound only while the pointer
 -- is over the list, out of combat and shown, and are unbound within one driver update when combat starts, whichever
 -- comes first; keyboard input is never taken (EnableKeyboard / SetPropagateKeyboardInput never called).
 local function load(sel)
@@ -54,21 +54,40 @@ local function escOrder(ns)
 	T.ok(ns.F.popup:IsShown())
 	WOW.PressEscape()
 	WOW.NextFrame()
-	T.ok(not ns.F.popup:IsShown(), "1: the popup")
-	T.ok(ns.DrawerIsOpen() and ns.frame:IsShown())
+	T.ok(not ns.F.popup:IsShown() and ns.frame:IsShown(), "1: the popup (only it)")
+	T.ok(ns.DrawerIsOpen(), "the pane still open")
 	WOW.PressEscape()
 	WOW.NextFrame()
-	T.ok(not ns.DrawerIsOpen(), "2: the drawer")
-	T.ok(ns.frame:IsShown())
-	WOW.PressEscape()
-	WOW.NextFrame()
-	T.ok(not ns.frame:IsShown(), "3: the window")
+	T.ok(not ns.frame:IsShown(), "2: the whole window, the Map pane with it")
+	T.eq(ns.cdb.drawerWant, true, "the pane's state kept")
 	T.eq(WOW.PressEscape(), false, "nothing of ours left for Esc")
 end
 
-T.test("Esc: popup, then drawer, then window", function()
+T.test("Esc: the popup, then the whole window (never the Map pane alone)", function()
 	escOrder(load())
 	noKeyboard()
+end)
+
+T.test("the Map pane is remembered: Esc and reopening, a /reload, and the Map tab's own open / shut", function()
+	local ns = load()
+	ns.Show()
+	WOW.RunTimers()
+	ns.SetDrawer(true)
+	WOW.PressEscape()
+	WOW.NextFrame()
+	T.ok(not ns.frame:IsShown(), "one Esc closes everything")
+	ns.Show()
+	T.ok(ns.DrawerIsOpen(), "open again with the window, at once (ns.SlideDrawer has no slide)")
+	local cdb = ns.cdb
+	ns = T.Load({ cdb = cdb }) -- a /reload: the saved variables come back
+	ns.Show()
+	T.ok(ns.DrawerIsOpen(), "after a reload")
+	ns.SetDrawer(false) -- the Map tab shuts it
+	T.eq(ns.cdb.drawerWant, false, "saved")
+	WOW.PressEscape()
+	WOW.NextFrame()
+	ns.Show()
+	T.eq(ns.DrawerIsOpen(), false, "and stays shut")
 end)
 
 T.test("Esc in combat: the same order (the popup opened before combat)", function()
@@ -83,10 +102,8 @@ T.test("Esc in combat: the same order (the popup opened before combat)", functio
 	T.ok(not ns.F.popup:IsShown(), "1: the popup")
 	WOW.PressEscape()
 	WOW.NextFrame()
-	T.ok(not ns.DrawerIsOpen(), "2: the drawer")
-	WOW.PressEscape()
-	WOW.NextFrame()
-	T.ok(not ns.frame:IsShown(), "3: the window")
+	T.ok(not ns.frame:IsShown(), "2: the whole window")
+	T.eq(ns.cdb.drawerWant, true, "the pane's state kept")
 	WOW.LeaveCombat()
 end)
 
@@ -153,10 +170,10 @@ T.test("typing in the search box never reaches the L key or the arrows", functio
 	WOW.RunScript(ns.F.search, "OnEscapePressed")
 	T.ok(not ns.F.search:HasFocus(), "the second Esc leaves")
 	T.ok(ns.frame:IsShown())
-	-- the clear button keeps focus
+	-- the X clears and shuts the box (13 Dec 2026, as Clean Quest Tracker's)
 	ns.F.search:SetFocus()
 	ns.F.search:SetText("azs")
 	ns.F.search.clearButton:Click()
 	T.eq(ns.S.q, "")
-	T.ok(ns.F.search:HasFocus(), "x clears and keeps focus")
+	T.ok(not ns.F.search:HasFocus() and not ns.SearchOpen(), "x clears and shuts")
 end)

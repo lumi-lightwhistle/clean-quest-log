@@ -15,7 +15,7 @@ the break check); the game is checked by hand.
 | The abandon popup or the buttons (`UI/Popups/Abandon.lua`, `UI/Footer/Buttons.lua`) | abandon | open the popup, Cancel |
 | An idea switch | ideas, plus the area's suite | the cog menu: that idea off and on |
 | A new file or a `.toc` change | check_toc, check_lua, every suite | a full restart |
-| The zone map or "Where to go" (`UI/Drawer/Map*.lua`, `Places.lua`, `PlaceRules.lua`, `Data/QuestiePlaces.lua`) | maprules (the rules), map (drawing on the stub's map APIs), golden | the pane on a quest with places, a dungeon quest, a quest with none |
+| The zone map or the no-chain objectives (`UI/Drawer/Map*.lua`, `Places.lua`, `PlaceRules.lua`, `Data/QuestiePlaces.lua`) | maprules (the rules), map (drawing on the stub's map APIs), golden | the pane on a quest with places, a dungeon quest, a quest with none |
 | Tools or docs only | prereview | nothing |
 
 Anything touching combat (bindings, protected calls, the selected quest) also goes on the user's checklist below:
@@ -67,12 +67,13 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's mea
 | map | the zone map (build 3): art tiles and explored overlays at the map's aspect, Questie's pins at each objective's biggest area, close pins under "+N", a pin or row picking the objective (the tray), the folded strip and a pin held on its edge, a dungeon's map, label and chips, "no places", the player's arrow, the page's turn-in icon and link, both data paths, Questie's objects-first order, a picked place never under a bead, a stale zone dropped, the art drawn once per zone and size | 14 | a picked pin drawn at its usual size |
 | maprules | the map's pure rules: goals matched to objectives, each objective's zone (a dungeon "inside"), the zones and the zone shown, areas, the view, the edge, "+N" groups, the focus, "Where to go" rows, the strip's line | 10 | objectives never matched to goals by index |
 | pagefx | ink rules and the drop cap against the mock | 7 | no room under the title for its ink rule |
+| redirect | quest requests to the game's log (tracker click, "View in quest log", Questie's select-then-map) open the window and shut the game's; combat, gamepad, a map already open, a menu's Show on map, quests the list leaves out stay the game's | 13 | the game's window that opened for the request stays open beside ours |
 | select | Up / Down, reveal, clicks, the wheel, OpenQuest true / false, a hiding search cleared, the All / Ready tabs, the list header's row and fold button | 13 | OpenQuest keeps a search that hides the quest |
 | snapshot | grouping, ready, counts, ready XP, tags, goal text, the membership report | 8 | ready XP not summed |
 | spoken | Read aloud: Spoken's Play button, binding, tooltip, toast, failures | 7 | the title runs under the Read aloud button |
 | stack | CSS margin collapsing (`Logic.Stack`) in the four measured states | 5 | positive margins add instead of collapsing |
 | theme | the painted themes: fallbacks, nothing built in Classic, Default's pieces / boxes / mirrors / levels cold and switched live, the knots, both bars' hit areas, the live level-up, the TGAs, the book's ring lifted over the list's header, the wider window's rails | 9 | the painted frame keeps its shut pieces in the wider window |
-| tray | the rewards tray (build 2): chain rewards (XP, steps, reputation summed, items from the final step's details or the Questie item index, "Choose one" / "Item(s)"), a picked step (Done / In your log / Next / Later), ready to turn in, item icons, quality rims and tooltips, an item loading later | 9 | the index's items offered as a choice |
+| tray | the selection panel (design round P3, build A): its box, seam and the chain's lift; chain rewards (XP, steps, reputation, money, items from the final step's details or the Questie item index), a picked step, a picked objective, turn-in, `Logic.Tray` / `TrayLayout` / `TrayGoals`, the card growing past 150 and back, no chain (the objectives lead, the card alone), "or" between choose-one items, quality borders and tooltips | 14 | no "or" between choose-one items |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing or not ready | 8 | the turn-in line loses its 4-unit bottom margin |
 | xp | the bar's numbers against the mock, clamps, outline, labels, max level; the ready segment's tooltip and its hit frame (BUILD-BRIEF section 3) | 8 | no 5-unit clamp at the bar's ends |
 
@@ -132,6 +133,137 @@ name the assertion. Today 20/20 suites, 21 breaks (golden has two).
   shimmer, the abandon popup and the game's own, Esc order out of combat, arrows, search, the closed
   drawer's gutters, taint after map, popups and arrows. Details: `docs/history/BUILD-NOTES.md` §2.
 
+### The type scale "Six" (13 Dec 2026; docs/decisions.md "The type scale"; checked in game 13 Dec: 1-4 and the map chip; not the long panel title, the beads, the toast or the popup)
+After `/reload` (a new file in the `.toc`, `Core/Type.lua`: `/reload` was enough on Forever):
+1. `lastError` nil; `/cql check` all pass.
+2. The list: rows 12 (were 12.5), the right number 12, the zone counts and header counts 10.5; nothing cut that fit.
+3. The page: title Morpheus 18, heads 14, text 13; chips and the turn-in line 12; the drop cap spans two lines; the
+   wheel moves three lines.
+4. The panel: title Morpheus 14, a long one cut with the full name on hover; XP and heads 12; text 10.5; caps 9.
+5. The map: chips and beads 9 and readable; the toast and the abandon popup read at their new sizes.
+
+### The chain tabs: labels, the lead, the type and size review (13 Dec 2026; docs/decisions.md "The chain panel's tabs", its later items; not checked in game yet)
+Checked in game earlier the same day: a picked step's own items (Drakefire Amulet step 9), no "or" with the "one or
+more of" label (Jail Break!), the Rewards words right of the icons, the tab gold 4 past its label. Still to check
+after `/reload`:
+1. `lastError` nil; `/cql check` all pass.
+2. Overview, a chain whose last step gives several items (Rabine Saturna's, or the 2-step Delivery to Ridgewell): the
+   lead is the first item's icon with its own name (quality colour) and "+N more" 4 after it in the label colour,
+   on the name's line; hovering the icon shows the game's item tooltip (no "One or more of:" list). A long name is
+   cut and "+N more" stays inside the panel.
+3. Overview, Before it: 20-square icons 4 apart, "BEFORE IT" and "+N" centred on them; each hover the item's own
+   tooltip; the row clears the strip's rule.
+4. Route: "Steps a-b ..." and "Done" / "You're here" read 10.5 (as the chain rows' second line); "Done" on the
+   place's line; the steps line's descenders ("pick up") clear the next leg; three legs fit with no thumb.
+5. Rewards: 26 icons 4 apart, rows 32 apart; "STEP N" (caps) and "Yours" / "The end" (10.5) centred on the icons;
+   a lone item's name, or "One of" / "One or more", 5 right of the last icon on the icons' centre line; it opens
+   at your step; the wheel and the thumb scroll it; the last row isn't cut at the foot.
+6. A logged quest that gives a choice and more besides (none was in the log on 13 Dec): the panel's label "...
+   gives one of 2, plus 1", the choices, then a faint line centred in a 12 gap (even each side), then the rest; the
+   Rewards tab's row the same with its 12 gap and 17 line.
+7. Drag the pane widths (M3, unlocked): the tabs re-fit (Overview's "+N more", Rewards' words cut, not overlapping).
+8. The fourth tab reads "XP & Rep".
+9. A chain open with nothing picked: no band on any row (your step still has its gold bead and white title). Click a
+   row: the band on it alone; another row moves it; a second click clears it.
+10. A picked step: a small red X at the badge line's right, "Level N" 6 left of it, both on one centre line; its
+    hover lights; a click goes back to the chain's tabs and clears the row's band. A picked map pin (place) has the
+    X too, and it lets the place go. No X on the chain's tabs or a quest with nothing picked.
+
+### Quest requests from trackers open this window (13 Dec 2026; docs/decisions.md "Quest requests from trackers"; checked in game 13 Dec: items 2, 5, 6; item 3 by a /run of Questie's two calls (its tracker was off); not checked: items 1, 4 (Blizzard's tracker hidden by CQT), 7, 8 (taintLog was off))
+`/reload` is enough (new `App/Redirect.lua`, TOC). `/console taintLog 1` first; window shut, map shut, out of combat.
+1. Blizzard's tracker (Clean Quest Tracker off, or a quest only it shows): left-click a quest. This window opens at
+   it; no map left open. Again with the window open on another quest: it moves to the clicked one.
+2. Clean Quest Tracker: left-click a quest: the same. Its right-click "Open quest details": the same (no popup).
+   Its "Show on map": the map opens and stays (this window doesn't open).
+3. Questie's tracker: left-click a quest (or its menu's "Show in Quest Log"): this window at the quest, no map.
+4. Blizzard's tracker right-click: "View in quest log" opens this window; "Show quest map" keeps the map.
+5. The L key and `/cql` toggle this window as before; M opens the map as before (not redirected).
+6. With the map already open (M), click a tracker quest: the map stays and shows it (this window doesn't open).
+7. In combat: a tracker click opens the game's map, as before; no "Interface action blocked", no error.
+8. After all of it, a fight with the map opened and moved around: nothing about the map or Clean Quest Log in
+   `taint.log`, no blocked action. Note whether the map's open / close sounds on a redirected click bother you.
+
+### The list header's search: glass left, tabs right (13 Dec 2026; mock https://claude.ai/artifact/45ZQqrwQiZQt4Nazenzqcw; not yet checked in game)
+`/reload` is enough (Lua and the new `Media/Search.tga`). Then, at 1:1 and zoomed on the list's header:
+1. `lastError` nil; `/cql check` all pass. Shut: Clean Quest Tracker's magnifier at the header's left, just past the
+   book's ring, bigger than before (18), sharp, on the header's centre line with the tab labels; All | Ready at the
+   right, Ready 3.3 before the red fold button. Hover: the glass lightens on a faint fill, tooltip "Search quests".
+2. Click the glass: the well grows rightwards from it in a quarter second, smooth; the tabs fade and slip right as it
+   comes; the whole header goes dark behind; the well ends where Ready ended. The fold button stays and still works.
+3. Type "mill": the list filters, the count reads "shown/total", the X shows; the glass in the well is gold while
+   typing. Enter: the filter stays, the well quiets, the text, line and glass go bronze. Click the well: typing again.
+4. Esc clears the text, a second Esc shuts; the X clears and shuts; clicking away with the box empty shuts. Shutting
+   runs the motion back: the tabs slide in and return, the header's dark goes, the glass is back where it was.
+5. Ready on, then search: the count is out of the ready ones. Drag C1 (unlocked) with the search open and shut: the
+   tabs stay flush right, the well stays full. The cog's "Search box" off: no glass, the tabs stay right.
+
+### The chain's beads and rail (13 Dec 2026; docs/decisions.md "The chain's beads and rail"; checked in game 13 Dec: items 1-6, item 7 on Drakefire's 16 steps)
+New TGAs and a new Lua file: `/reload` picks them up (no restart). Then:
+1. `lastError` nil; `/cql check` all pass.
+2. A chain open (Drakefire Amulet or Kharan): numbered beads by default, 1, 2, 3... down the list; the digits centred
+   in the discs and readable (dark on green and gold, light on the grey rings; 10+ a size smaller).
+3. Your step's bead gold with a thin gold halo; no other gold on the rail. The row under yours looks like the rest
+   ahead (a grey ring, not a gold one).
+4. The rail behind you solid dim green; from your bead on, grey dashes, each gap a whole number of dashes with a full
+   dash at both ends (no dash running into a bead). Numbered: the rail touches the beads; it reads 1.5 thin.
+5. The cog menu: "Step beads: numbered" / "Step beads: plain" under Quest chain; pick plain: 8 discs, done ones green
+   with a dark tick, yours with the halo, ahead grey rings; the rail 2 wide, 1.5 short of each bead; titles at 21 as
+   before. Pick numbered again; both remembered after `/reload`.
+6. The Route tab: the same beads and rail as the list (numbered: the leg's number; plain: smaller), a dungeon's swirl
+   still stopping the rail, "Done" / "You're here" unchanged.
+7. Scroll a long chain (Onyxia, 16 steps): the rail scrolls with the rows; no seams at row joins.
+8. (Later the same day; checked in game 13 Dec) Plain is the default for a new save; its rail 1.5 wide, behind you and ahead (as thin as the
+   numbered one's). The saved choice still wins: pick "Step beads: plain" once if numbered was picked before.
+
+### Pane sizes M3: the lock and the drags (13 Dec 2026; `..\CQL-session-prompts\23-pane-sizes\BUILD-PLAN.md`; steps 1-9 checked in game 13 Dec, except combat in step 8)
+M1 (long titles), M2 (290 / 330 / 290, the window 633 / 926) and the search glass were checked in game 13 Dec. M3
+needs `/reload` (new `UI/Frame/Resize.lua` in the TOC, new `GlyphLock` / `GlyphUnlock` TGAs); then:
+1. `lastError` nil; `/cql check` all pass. The padlock sits left of the cog on the same red face, the same size and
+   gap; its glyph reads as a shut padlock (gold, the cog's shading). Map open: it moves out with the cog.
+2. Locked (every open): the title strip doesn't move the window; hovering a seam or the right edge shows nothing and
+   keeps the normal cursor; panes click and scroll as before. Tooltip "Locked".
+3. Click the lock: the glyph opens (shackle up and left), tooltip "Unlocked". The title strip moves the window.
+4. Hover C1 (list | page): the seam lights gold, the cursor turns to the resize arrows; off it, both go. Drag it:
+   the list and the page trade width live (rows re-cut, page text re-flows, buttons re-centre, the footer's bar and
+   crest stay put); the window doesn't change width. The page stops at 300, the list at 250 / 470.
+5. Drag the right edge (map shut): the page and the window grow together, the left edge stays; it snaps at 330 and
+   at the mock's 425 within 8; stops at 620 or the mock's 1094-wide limit. The footer, the strip's seam, the XP bar's
+   posts and crest, the close box, the cog and the lock follow.
+6. Map open: C2 (page | chain) shows and trades the page against the chain pane (the map re-draws at the new
+   width, the tray and its tabs fit); the right edge now sizes the chain pane. Shut the map: the left edge holds.
+7. Double-click any handle: back to 290 / 330 / 290. `/reload`: the dragged widths come back (account-wide,
+   `CleanQuestLogDB.widths`); after a double-click nothing is saved.
+8. Close and open the window: locked again. In combat a drag doesn't start.
+9. Watch for: frame-rate drops while dragging (every pane re-draws each frame), a seam handle that blocks a click
+   it shouldn't while unlocked (the list's thumb sits 4 left of C1, the chain pane's thumb by the edge).
+10. The polish (13 Dec; `/reload`, new `UI/Frame/Relayout.lua` and three TGAs; its gold and arrow replaced by step 11): unlocked, each border shows faint
+   gold and a grab pill at its middle (checked). Hover one: a gold left-right arrow rides just above the game's
+   own pointer (checked; no black box: the user saw one while the pointer was hidden with `CursorBlank`). Each pane's width shows across it in a gold-edged tag, live while dragging (checked: 290 /
+   426 / 324 mid-drag).
+
+11. Edit Mode's blue (13 Dec, after the polish; `/reload`, `GripPill.tga` redrawn; not yet checked in game): unlock;
+   every border (C1, C2 with the map open, the right edge) is a clear blue line with a blue pill, plainly seen on the
+   stone and the parchment. Hover one: it brightens and widens a little; no arrow, the game's pointer alone and nothing
+   trailing it. The widths readout: blue lines and edge, white numbers. Lock: all of it goes.
+
+### Pane sizes M4: the corner grip, width and height (13 Dec 2026; `..\CQL-session-prompts\23-pane-sizes\CORNER-PLAN.md`; checked in game 13 Dec except combat, step 7)
+Offline: `tests/test_height.lua` (break entry `height`: the old 26-row list pool). `/reload` is enough (new
+`UI/Frame/Corner.lua` in the TOC). Then:
+1. `/cql check` all pass, `lastError` nil; the window's measured height is `L.win.h` (the saved height).
+2. Locked: no grip. Unlocked: a dark badge with a blue rim and Blizzard's grabber lines just inside the bottom-right
+   corner, clearly seen on the chain pane (map open) and over the XP crest (map shut). The three blue borders (C1, C2,
+   the right edge) are one thickness. The lock's tooltip mentions the corner.
+3. Hover the grip: it brightens; the readout shows the widths and the height (a line down the last pane's right side).
+4. Drag it right and down (map open and shut): the last pane and the window widen, the window grows taller, its top
+   left kept; the list shows more rows down to its foot, the page and the chain list grow, the strip and buttons, the
+   footer, the XP bar and crest and the selection panel move down. Up: stops at 480; down: at 760; snaps to 558.
+5. Double-click the grip: 290 / 330 / 290 and 558; nothing saved. `/reload`: a dragged height comes back
+   (`CleanQuestLogDB.height`).
+6. Lock: the grip goes.
+7. Not tried in game: combat (offline only).
+Checked in game 13 Dec: 1 to 6 (map open: 616 to 715 high; map shut: to the 480 floor; double-click to 558; the
+user's own 694 survived each `/reload` and was put back after the test).
+
 ### The panes build, milestone 1 (11 Dec 2026; `..\CQL-session-prompts\17-build-handoff\BUILD-BRIEF.md` section 7)
 1. A full restart (new file and textures), then `/cql check` all pass (it now checks the strip and the footer).
 2. Zoom each seam join: C1 meets the footer seam; the footer seam runs from the list's left edge to the page's right
@@ -146,6 +278,28 @@ Checked 11 Dec by Claude in game (Nim, 9 ready, 8,440 XP): items 1 to 3; item 4 
 item 5 with several ready, with the selected quest ready (Raven Hill, Business in Auberdine) and the green line,
 and elsewhere on the bar. Fixed then: the level note no longer wraps (only the selected quest's note does).
 
+### The XP bar's intervals and square ends (13 Dec 2026; docs/decisions.md "The XP bar's intervals"; items 2 and 3 checked in game 13 Dec)
+1. A full game restart (two new TGAs, `xp_tooth_seam` / `xp_tooth_rail`; `/reload` may pick them up, see
+   wow-forever-reload); `/cql check` all pass; `lastError` nil.
+2. Zoom the footer: 9 marks, each a gold tooth down from the seam and a bronze one up from the rail, triangles with a
+   smooth outline that reads as part of the border (no seam, no box round them), alike over purple, ice, the dashes and
+   the empty channel. The fill flush to the border: no dark band above or below it.
+3. The right end, map shut and open: the gap from the last mark to the crest's side looks as long as the others (no
+   interval "missing"); the crest's left and right points on the bar's centre.
+4. Select a quest not yet done: its dashed part's right end square (no rounded corners), the corners' strokes whole.
+5. A little XP: right after a level, or `/run` a fake: the purple shows from the frame's left edge at once, one pixel,
+   and grows with each kill; nothing covers it.
+6. If the user picks something else in the mock, these checks change with it.
+
+### The XP bar rebuilt, the themes gone, the list's edge (13 Dec 2026; docs/decisions.md "The painted theme removed")
+1. `/reload` (Lua and the TOC); `/cql check` all pass, "xp channel (6.1, 538.6) 823.8 x 13.6", no theme line; the cog
+   has no "Frame" group; a save that had Default comes back in Classic.
+2. Zoom the footer: the fill clear of the seam above and the lip below (2 px each), from the frame's left edge; 14
+   gold posts all alike (4 px, a 2 px core) over purple, ice, the dashes and the empty channel, seam to lip.
+3. Map open: the crest's centre on C2's seam; shut: on the frame's right edge (it reaches past the window: judge it).
+4. The list's left edge: no gold line or black beside the frame's rail; the page's right edge likewise.
+(The Themes T1 checks below are history: the painted theme was removed 13 Dec 2026.)
+
 ### Themes T1: Default wired (11 Dec 2026; THEMES-PLAN.md 8.5)
 1. A full restart (new files and TGAs), then `/cql check` all pass in Classic; it prints "theme classic".
 2. Classic: the window as before, except the XP bar's dashed outline now sits inside the bar.
@@ -155,7 +309,7 @@ and elsewhere on the bar. Fixed then: the level note no longer wraps (only the s
 4. Default, drawer closed: the tab peeks out past the painted right rail; open and close it: it slides as today.
 5. Default's bar (FINAL): purple, blue, the selected quest's dashes; hover the blue (ready tooltip) and the rest of
    the bar; with ready XP reaching the level the crest lights with its halo, and clears after the hand-in.
-6. `/reload` in Default: it comes back painted; `/cql check` in Default all pass ("xp rim", the tab's closed x).
+6. `/reload` in Default: it comes back painted; `/cql check` in Default all pass ("xp channel", the tab's closed x).
 Checked 11 Dec by Claude in game after the user's full restart (Nim, level 23, 9 ready, 8,280 XP): items 1 to 4 and 6
 (`/cql check` all pass in both; `lastError` nil; every rail join zoomed in Full and Trimmed, no seam; tab 852.7 in
 Full); item 5 but the crest lighting (the ready XP doesn't reach the level here). Left in Classic.
@@ -182,7 +336,7 @@ One full restart first (new files and TGAs in all three builds). Then:
 9. The page's "Turn in" line: the small map icon after it (where there's room); click the line: the pane opens with
    the turn-in picked and its zone on the map.
 10. Headers (build 1): the book's ring whole over the list header in Classic; Ready / All filter; the cog beside the
-    x; Esc shuts the pane first, then the window.
+    x; Esc closes the whole window at once (since 12 Dec 2026), the pane opening with it again.
 
 ### The test-and-fix pass (12 Dec 2026; findings in `..\CQL-session-prompts\18-test-and-polish\test-findings.md`)
 Checked in game: everything below except where marked. Still to check: the list at the end.
@@ -213,13 +367,14 @@ Not checked in game yet: the user does one full restart after builds 1 to 3 (new
 5. List header: "All 14/40" chosen (gold, lit, underline), a rule, "Ready N". Click Ready: only ready quests, their
    zones only; a quest that wasn't ready gives way to the first ready one. With none ready: "Nothing is ready to turn
    in". Click All: everything back. Tooltips on both.
-6. Search: between Ready and the fold button; typing filters (with Ready too); the cog's "Search box" off hides it.
+6. Search: the glass at the header's left, the tabs at its right (13 Dec); typing filters (with Ready too); the
+   cog's "Search box" off hides it.
 7. The red − button folds every zone and turns to +; + opens them. Tooltip "Collapse all" / "Expand all".
 8. Page header: the zone and "Level N" at the left; "Map" at the right end (Questie's map scroll icon). On a chained
    quest Map opens the drawer (Map turns gold) and closes it; on a quest with no chain, or without Questie, it's
    greyed with a tooltip saying why. The drawer's old tab is gone, so the wax seal isn't seen until build 3.
 9. The cog beside the x in the title bar: red square, gold cog, tooltip "Options"; its menu now has 17 switches
-   ("Frame and headers": no Tidy toolbar, no Ready badge). Esc: the drawer first, then the window.
+   ("Frame and headers": no Tidy toolbar, no Ready badge). Esc: the whole window, the pane remembered.
 
 ### Build 2: chain and tray (12 Dec 2026; mock P open, `17-build-handoff\mocks\P_open_S1.png`)
 Not checked in game yet: one full restart after build 3 (new files `Data\QuestieRewards.lua`,
@@ -228,7 +383,7 @@ Not checked in game yet: one full restart after build 3 (new files `Data\Questie
    window as 1094 wide; shut, "chain pane shut (open it with Map for its boxes)".
 2. A chained quest: Map (or the page's red "Quest chain · step N of M" line) opens the pane. The window widens at
    once to the right, its left edge where it was; the list, page and XP bar don't move. Map again shuts it and the
-   window is back where it was. Esc shuts the pane first, then the window.
+   window is back where it was. Esc closes the whole window; L opens it with the pane as it was, also after /reload.
 3. Near the right screen edge: move the window so its right side touches the edge, open the pane (the screen clamps
    the wide window left), shut it: the window goes back to the spot it had. Open, drag the wide window, shut: it
    stays where you dragged it. `/reload` with the pane open: it comes back open at the saved spot.
@@ -334,7 +489,7 @@ window's; prints `name true|hidden left top right bottom`.
 P2, measure the window, the chain pane, its rewards tray and the XP bar (P1 first; the drop shadow it once
 measured was removed on 10 Dec 2026, the drawer's tab and seal with build 2 on 12 Dec 2026):
 ```
-/run local N=CleanQuestLog._internal local F=N.F CQLR("window",N.frame)CQLR("pane",F.drawer)CQLR("tray",F.tray)CQLR("xp",F.xp.bar)
+/run local N=CleanQuestLog._internal local F=N.F CQLR("window",N.frame)CQLR("pane",F.drawer)CQLR("tray",F.tray)CQLR("xp",F.xpf.channel)
 ```
 P3, the state: the drawer open, the saved drawer wish, the selected quest.
 ```

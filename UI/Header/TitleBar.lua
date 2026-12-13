@@ -1,6 +1,7 @@
 -- Clean Quest Log: the title bar (PLAN.md 4.3, 4.9, 4.10): the title, the book portrait and its ring, the close box.
 -- ns.BuildFrame (UI/Frame/Window.lua) calls the builders in today's order. The ready badge on the ring is gone (build
--- 1, 11 Dec 2026: the list header's Ready tab has its count); the cog beside the close box is UI/Header/Toolbar.lua's.
+-- 1, 11 Dec 2026: the list header's Ready tab has its count); the cog beside the close box (ns.BuildCog, called by
+-- UI/Header/Toolbar.lua's ns.BuildToolbar after the headers; moved here in design round build C).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -88,13 +89,31 @@ function ns.BuildRing(f)
 	ns.PlaceRing()
 end
 
--- The mask on the hole of the picked frame's ring; the lifted corner shows in Classic only (a painted theme hides the
--- NineSlice it came from).
+-- The mask on the hole of the frame's ring, and the lifted corner over the list's header.
 function ns.PlaceRing()
 	if not F.ring then
 		return
 	end
-	local id, detail = ns.Theme()
-	ns.PlaceBox(F.bookMask, ns.frame, L.ring[id == "classic" and "classic" or detail])
-	F.ringMetal:SetShown(id == "classic")
+	ns.PlaceBox(F.bookMask, ns.frame, L.ring)
+	F.ringMetal:Show()
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The cog, beside the close box (built after the pane headers, by ns.BuildToolbar)
+------------------------------------------------------------------------------------------------------------------------
+-- The same red face as the close box, a gold cog.
+function ns.BuildCog()
+	local f = ns.frame
+	local cog = ns.RedSquare(f, L.cog, "GlyphCog")
+	F.cog = cog
+	ns.PlaceBox(cog, f, L.cog)
+	cog:SetScript("OnEnter", function(self)
+		ns.Tip(self, "Options")
+	end)
+	cog:SetScript("OnLeave", GameTooltip_Hide)
+	cog:SetScript("OnClick", function(self)
+		if ns.OpenIdeaMenu then
+			ns.OpenIdeaMenu(self)
+		end
+	end)
 end

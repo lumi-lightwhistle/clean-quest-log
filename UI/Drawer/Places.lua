@@ -1,217 +1,132 @@
--- Clean Quest Log: "Where to go" in the chain pane (build 3, the mock P's placesHTML and its .shi bar): after the
--- chain's rows, a bar "Where to go" with the zone (or "N zones"), then each objective with its count and the turn-in
--- with its x, y, grouped under zone lines when the quest spans zones. A quest with no chain has only these rows (the
--- sub-header reads "Where to go"). A row's click picks the place (S.obj, UI/Drawer/DrawerSlide.lua's ns.PickPlace):
--- the map shows its zone and the tray says what it is.
+-- Clean Quest Log: the objectives that lead the selection panel when the quest has no chain (the design round's P3,
+-- dr.js panel()): "Objectives" with "N of M done", each goal with its count and a bar under it (or the objective's
+-- words when the log has no goals), then a rule; the card (UI/Drawer/Tray.lua) goes under it. Build 3's "Where to go"
+-- lived here. As its rows did, a goal's row picks its place (as the map's pins: UI/Drawer/DrawerSlide.lua's
+-- ns.PickPlace); the picked row keeps the hover light.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
 
-local WHITE = "Interface\\Buttons\\WHITE8X8"
-
 local U = ns.U
 
 ------------------------------------------------------------------------------------------------------------------------
--- Building: the bar, the zone lines, the rows, the empty note
+-- Building: the heading, the rows (a name, a count, a bar), the objective's words, the rule
 ------------------------------------------------------------------------------------------------------------------------
-local function makeRow()
-	local R = L.places.row
-	local row = CreateFrame("Button", nil, F.drawerContent)
-	row:SetHeight(U(R.h))
-	row:RegisterForClicks("LeftButtonUp")
-	row.pickA = row:CreateTexture(nil, "BACKGROUND", nil, 2)
-	row.pickA:SetTexture(WHITE)
-	row.pickA:SetPoint("TOPLEFT")
-	row.pickA:SetPoint("BOTTOMLEFT")
-	K.Gradient(row.pickA, "HORIZONTAL", { 1, 209 / 255, 0, 0.18 }, { 1, 209 / 255, 0, 0.05 })
-	row.pickB = row:CreateTexture(nil, "BACKGROUND", nil, 2)
-	row.pickB:SetTexture(WHITE)
-	row.pickB:SetPoint("TOPLEFT", row.pickA, "TOPRIGHT")
-	row.pickB:SetPoint("BOTTOMRIGHT")
-	K.Gradient(row.pickB, "HORIZONTAL", { 1, 209 / 255, 0, 0.05 }, { 1, 209 / 255, 0, 0 })
-	row.pickEdge = row:CreateTexture(nil, "BACKGROUND", nil, 3)
-	row.pickEdge:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 0.8) -- alpha: the picked row's edge (.pr.on)
-	row.pickEdge:SetPoint("TOPLEFT")
-	row.pickEdge:SetPoint("BOTTOMLEFT")
-	row.pickEdge:SetWidth(U(R.pick))
-	local hover = row:CreateTexture(nil, "BACKGROUND", nil, 4) -- over the pick's light
-	row.hover = hover
-	hover:SetAllPoints(row)
-	row.hover:SetColorTexture(1, 1, 1, 0.05) -- alpha: the row's hover light (.pr:hover)
-	row.hover:Hide()
-	row.icon = row:CreateTexture(nil, "ARTWORK")
-	row.icon:SetSize(U(R.icon), U(R.icon))
-	row.icon:SetPoint("LEFT", row, "LEFT", U(R.padL), 0)
-	row.name = ns.Text(row, R.font, C.trayText)
-	row.name:SetPoint("LEFT", row, "LEFT", U(R.padL + R.icon + R.gap), 0)
-	row.right = ns.Text(row, R.right, C.traySub)
-	row.right:SetJustifyH("RIGHT")
-	row.right:SetPoint("RIGHT", row, "RIGHT", -U(R.padR), 0)
-	row:SetScript("OnEnter", function(self)
-		self.hover:Show()
+local function makeRow(parent)
+	local G = L.tray.goals
+	local row = {}
+	row.name = ns.Text(parent, G.font, C.trayText)
+	row.count = ns.Text(parent, G.font, C.trayText)
+	row.count:SetJustifyH("RIGHT")
+	row.bar = K.MakeBar(parent)
+	local hit = CreateFrame("Button", nil, parent)
+	row.hit = hit
+	hit.light = hit:CreateTexture(nil, "BACKGROUND")
+	hit.light:SetAllPoints(hit)
+	hit.light:SetColorTexture(1, 1, 1, 0.05) -- alpha: the old "Where to go" row's hover light (.pr:hover)
+	hit.light:Hide()
+	hit:SetScript("OnEnter", function(self)
+		self.light:Show()
 	end)
-	row:SetScript("OnLeave", function(self)
-		self.hover:Hide()
+	hit:SetScript("OnLeave", function(self)
+		self.light:SetShown(self.key ~= nil and ns.S.obj == self.key)
 	end)
-	row:SetScript("OnClick", function(self)
-		ns.PickPlace(self.key, self.z or nil)
+	hit:SetScript("OnClick", function(self)
+		if self.key then
+			ns.PickPlace(self.key, self.z)
+		end
 	end)
-	ns.LevelNew(row)
 	return row
 end
 
-local function makeZone()
-	local Z = L.places.zone
-	local b = CreateFrame("Button", nil, F.drawerContent)
-	b:SetHeight(U(Z.h))
-	b.text = ns.Text(b, Z.font, C.traySub)
-	b.text:SetPoint("LEFT", b, "LEFT", U(Z.x), 0)
-	b:SetScript("OnClick", function(self)
-		if self.z then
-			ns.ChooseMapZone(self.z)
-		end
-	end)
-	ns.LevelNew(b)
-	return b
-end
-
--- The bar (.shi), the pools and the empty note, in the pane's scroll content (DrawerFrame.lua's ns.BuildDrawer).
-function ns.BuildPlaces()
-	local P = L.places
-	local content = F.drawerContent
-	local head = CreateFrame("Frame", nil, content)
-	F.placesHead = head
-	head:SetHeight(U(P.line + P.head))
-	local bg = head:CreateTexture(nil, "BACKGROUND")
-	bg:SetTexture(WHITE)
-	bg:SetVertexColor(0, 0, 0, L.wing.sub.shade)
-	bg:SetAllPoints(head)
-	local line = head:CreateTexture(nil, "BORDER")
-	line:SetColorTexture(C.mapLine[1], C.mapLine[2], C.mapLine[3], 0.35) -- alpha: the bar's top line (.shi)
-	line:SetPoint("TOPLEFT")
-	line:SetPoint("TOPRIGHT")
-	line:SetHeight(U(P.line))
-	head.label = ns.Text(head, P.font, C.paneLabel)
-	head.label:SetText("Where to go")
-	head.label:SetPoint("LEFT", head, "LEFT", U(P.padL), -U(P.line / 2))
-	head.sec = ns.Text(head, P.sec, C.paneSec)
-	head.sec:SetJustifyH("RIGHT")
-	head.sec:SetPoint("RIGHT", head, "RIGHT", -U(P.padR), -U(P.line / 2))
-	head:Hide()
-	local E = P.empty
-	F.placesEmpty = ns.Text(content, E.font, C.trayRep)
-	F.placesEmpty:SetText("Nothing to list")
-	F.placesEmptySub = ns.Text(content, E.sub, C.trayLabel)
-	F.placesEmptySub:SetText("The quest text is all there is to go on.")
-	F.placesEmpty:Hide()
-	F.placesEmptySub:Hide()
+-- On the panel (Tray.lua's ns.BuildTray), under its card.
+function ns.BuildPlaces(tray)
+	local G = L.tray.goals
+	local f = CreateFrame("Frame", nil, tray)
+	F.placesHead = f
+	f:SetPoint("TOPLEFT", tray, "TOPLEFT", 0, 0)
+	f:SetPoint("TOPRIGHT", tray, "TOPRIGHT", 0, 0)
+	f:SetHeight(U(1))
+	f.label = ns.Text(f, G.head, C.gold)
+	f.label:SetText("Objectives")
+	f.sec = ns.Text(f, G.sec, C.trayLabel)
+	f.sec:SetJustifyH("RIGHT")
+	f.text = ns.Text(f, G.text, C.traySub)
+	f.rule = K.MakeRule(f)
+	f:Hide()
 	F.placeRows = {}
-	F.placeZones = {}
 end
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Laying out
 ------------------------------------------------------------------------------------------------------------------------
-local function hideAll()
-	F.placesHead:Hide()
-	F.placesEmpty:Hide()
-	F.placesEmptySub:Hide()
-	for _, r in ipairs(F.placeRows) do
-		r:Hide()
-	end
-	for _, z in ipairs(F.placeZones) do
-		z:Hide()
+function ns.HidePlaces()
+	if F.placesHead then
+		F.placesHead:Hide()
 	end
 end
 
--- Lays "Where to go" out in the scroll content from y (units) at width w; withHead: the bar first (under a chain).
--- Returns the height used. ctx: ns.MapContext's (nil hides it all).
-function K.LayoutPlaces(ctx, y, w, withHead)
-	hideAll()
-	if not ctx then
-		return 0
-	end
-	local P = L.places
-	local R = P.row
-	local content = F.drawerContent
-	local rows = ctx.rows
-	if withHead and #rows == 0 then
-		return 0
-	end
-	local y0 = y
-	local zones = ns.Logic.PlaceZones(rows)
-	if withHead then
-		y = y + P.gap
-		local head = F.placesHead
-		head:ClearAllPoints()
-		head:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -U(y))
-		head:SetWidth(U(w))
-		local real = 0 -- rows with no zone don't count as one
-		for _, z in ipairs(zones) do
-			real = real + (z and 1 or 0)
+-- Lays the objectives out from the panel's top (g: Logic.TrayGoals). Returns where the card starts (units).
+function ns.RenderPlaces(g)
+	local T = L.tray
+	local G = T.goals
+	local f = F.placesHead
+	local right = T.w - T.padR
+	local room = right - T.padL
+	local y = G.y
+	local function at(fs, text, size, c, top, rowFont, x, toRight, cut)
+		ns.SetFontSize(fs, size)
+		fs:SetTextColor(c[1], c[2], c[3])
+		fs:ClearAllPoints()
+		local w = K.Fit(fs, text, cut or room)
+		local yy = top + (rowFont - size) * T.base
+		if toRight then
+			fs:SetPoint("TOPRIGHT", f, "TOPLEFT", U(x), -U(yy))
+		else
+			fs:SetPoint("TOPLEFT", f, "TOPLEFT", U(x), -U(yy))
 		end
-		head.sec:SetText(real > 1 and (real .. " zones") or (ctx.zName or ""))
-		head:Show()
-		y = y + P.line + P.head
+		fs:Show()
+		return w
 	end
-	if #rows == 0 then
-		local E = P.empty
-		F.placesEmpty:ClearAllPoints()
-		F.placesEmpty:SetPoint("TOP", content, "TOPLEFT", U(w / 2), -U(y + E.y))
-		F.placesEmpty:Show()
-		F.placesEmptySub:ClearAllPoints()
-		F.placesEmptySub:SetPoint("TOP", F.placesEmpty, "BOTTOM", 0, -U(E.gap))
-		F.placesEmptySub:Show()
-		return E.y + E.font + E.gap + E.sub * 2
+	local secText = g.total > 0 and (g.done .. " of " .. g.total .. " done") or ""
+	local sw = secText ~= "" and at(f.sec, secText, G.sec, C.trayLabel, y, G.head, right, true) or 0
+	f.sec:SetShown(secText ~= "")
+	at(f.label, "Objectives", G.head, C.gold, y, G.head, T.padL, false, room - sw - 6)
+	y = y + G.adv
+	for i, r in ipairs(g.rows) do
+		local row = F.placeRows[i] or makeRow(f)
+		F.placeRows[i] = row
+		local cw = r.count ~= "" and at(row.count, r.count, G.font, C.trayText, y, G.font, right, true) or 0
+		row.count:SetShown(r.count ~= "")
+		at(row.name, r.name, G.font, r.done and C.trayTitle.done or C.trayText, y, G.font, T.padL, false,
+			room - cw - 6)
+		K.SetBar(row.bar, f, T.padL, y + G.barY, room, G.barH, r.frac)
+		local hit = row.hit
+		hit.key, hit.z = r.key, r.z
+		hit:ClearAllPoints()
+		hit:SetPoint("TOPLEFT", f, "TOPLEFT", U(T.padL - G.hitX), -U(y - G.hitY))
+		hit:SetSize(U(room + 2 * G.hitX), U(G.row - 1))
+		hit.light:SetShown(r.key ~= nil and ns.S.obj == r.key)
+		hit:SetShown(r.key ~= nil)
+		y = y + G.row
 	end
-	y = y + P.padT
-	local nr, nz = 0, 0
-	local picked = ns.S.obj
-	for _, z in ipairs(zones) do
-		if #zones > 1 then
-			nz = nz + 1
-			local zl = F.placeZones[nz] or makeZone()
-			F.placeZones[nz] = zl
-			zl.z = z
-			zl.text:SetText(z and ns.Questie.ZoneName(z) or "Somewhere else")
-			local c = z == ctx.z and C.gold or C.traySub
-			zl.text:SetTextColor(c[1], c[2], c[3])
-			zl:ClearAllPoints()
-			zl:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -U(y))
-			zl:SetWidth(U(w))
-			zl:Show()
-			y = y + P.zone.h
-		end
-		for _, r in ipairs(rows) do
-			if (r.z or false) == z then
-				nr = nr + 1
-				local row = F.placeRows[nr] or makeRow()
-				F.placeRows[nr] = row
-				row.key, row.z = r.key, r.z
-				local rw = w - 2 * R.inset
-				row:ClearAllPoints()
-				row:SetPoint("TOPLEFT", content, "TOPLEFT", U(R.inset), -U(y))
-				row:SetWidth(U(rw))
-				row.icon:SetTexture(K.PIN[r.kind] or K.PIN.interact)
-				row.icon:SetDesaturated(r.grey and true or false)
-				local on = picked == r.key
-				row.pickA:SetWidth(U(rw * 0.7))
-				row.pickA:SetShown(on)
-				row.pickB:SetShown(on)
-				row.pickEdge:SetShown(on)
-				local nc = r.dim and C.placeDim or C.trayText
-				local rc = r.dim and C.placeDim or C.traySub
-				row.name:SetTextColor(nc[1], nc[2], nc[3])
-				row.right:SetTextColor(rc[1], rc[2], rc[3])
-				row.right:SetText(r.right)
-				local rwid = K.Width(row.right)
-				K.Fit(row.name, r.name, rw - R.padL - R.icon - R.gap - R.padR - rwid - R.gap)
-				row:Show()
-				y = y + R.h
-			end
-		end
+	for i = #g.rows + 1, #F.placeRows do
+		local row = F.placeRows[i]
+		row.name:Hide()
+		row.count:Hide()
+		K.HideBar(row.bar)
+		row.hit:Hide()
 	end
-	return y + P.padB - y0
+	if g.text then
+		at(f.text, g.text, G.text, C.traySub, y, G.text, T.padL)
+		y = y + G.textAdv
+	else
+		f.text:Hide()
+	end
+	K.SetRule(f.rule, f, T.padL, y + G.ruleY, room, G.ruleH)
+	f:SetHeight(U(y + G.card))
+	f:Show()
+	return y + G.card
 end

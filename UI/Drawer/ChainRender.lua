@@ -1,42 +1,20 @@
 -- Clean Quest Log: rendering the chain pane (build 2, the mock P's drawer() and chainHTML): the header's zone, the
--- map (build 3, UI/Drawer/MapView.lua), the sub-header's step, the rows and their threads, "Where to go" (build 3,
--- UI/Drawer/Places.lua), the scroll, and the tray (UI/Drawer/Tray.lua).
+-- map (build 3, UI/Drawer/MapView.lua), the sub-header's step, the rows and their threads, the scroll, and the
+-- selection panel at its foot (the design round's P3, UI/Drawer/Tray.lua; it replaced the tray and "Where to go").
 local _, ns = ...
 local L = ns.Layout
-local C = ns.C
 local F = ns.F
 local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
-
-local WHITE = "Interface\\Buttons\\WHITE8X8"
 
 local U = ns.U
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Rows and threads
 ------------------------------------------------------------------------------------------------------------------------
--- The rows shown (indexes into chain.rows): every row, but done rows are left out when more than three are done.
-local function shown(chain)
-	local done = 0
-	for _, r in ipairs(chain.rows) do
-		if r.state == "done" then
-			done = done + 1
-		end
-	end
-	local out = {}
-	for i, r in ipairs(chain.rows) do
-		if not (done > 3 and r.state == "done") then
-			out[#out + 1] = i
-		end
-	end
-	return out
-end
-K.Shown = shown
-
--- The thread below a row's bead, down to the next bead (the mock's .thread, the path idea): solid green after a done
--- row, gold dots after the current one, grey dots after the others. In the row's own space, so it scrolls with it.
-local function setThread(row, state, on)
-	local R = L.chainRow
-	local T = R.thread
+-- The thread below a row's bead, down to the next row's (the path idea; the beads round, 13 Dec 2026: dim green behind
+-- you, dashes from yours on; UI/Drawer/ChainBeads.lua). In the row's own space, so it scrolls with it; h: the row's
+-- height (the next bead sits as far down the next row), nextState: the next row's.
+local function setThread(row, state, nextState, on, h)
 	local t = row.thread
 	if not t then
 		t = row:CreateTexture(nil, "ARTWORK", nil, -1)
@@ -46,65 +24,62 @@ local function setThread(row, state, on)
 		t:Hide()
 		return
 	end
-	local rad = R.bead.size / 2
-	local cy = R.bead.y + rad -- the bead's centre, in this row and (R.h lower) in the next
-	local top = cy + rad + T.gap
-	local len = R.h + cy - rad - T.gap - top
-	t:ClearAllPoints()
-	t:SetPoint("TOPLEFT", row, "TOPLEFT", U(T.x - R.inset), -U(top))
-	t:SetSize(U(T.w), U(len))
-	local c
-	if state == "done" then
-		t:SetTexture(WHITE)
-		t:SetTexCoord(0, 1, 0, 1)
-		c = C.thread.done
-	else
-		t:SetTexture(ns.MEDIA .. "PathDot", "REPEAT", "REPEAT")
-		t:SetTexCoord(0, 1, 0, len / T.dot)
-		c = state == "current" and C.thread.current or C.thread.future
-	end
-	t:SetVertexColor(c[1], c[2], c[3], 1)
-	t:Show()
+	local B, P = K.BeadLook(), L.chainRow.bead
+	K.SetRail(t, B, state, row, P.cx, P.cy + K.BeadStop(B, state), h + P.cy - K.BeadStop(B, nextState))
 end
 
--- Lays the rows out at content width w; returns the content's height. F.chainEnd: where the rows end (build 3's
--- "Where to go" goes there).
+-- The party on each row (Data/Party.lua): counts[i], sizes[i] and their signature (the watchdog's check).
+local function partyOn(chain)
+	local counts, sizes, parts = {}, {}, {}
+	for i, r in ipairs(chain.rows) do
+		counts[i], sizes[i] = ns.Party.OnStep(r)
+		parts[i] = counts[i] .. "/" .. sizes[i]
+	end
+	return counts, sizes, table.concat(parts, "|")
+end
+
+-- Lays every row of the chain out at content width w (the whole chain since 12 Dec 2026: the user's ask, no done
+-- steps left out); returns the content's height. F.chainEnd: where the rows end.
 local function layoutChain(chain, w)
 	local R = L.chainRow
 	local content = F.drawerContent
-	local list = shown(chain)
+	local list = chain.rows
 	local pathOn = ns.Idea("path")
 	local pick = ns.S.pick
-	for k, i in ipairs(list) do
+	local counts, sizes, sig = partyOn(chain)
+	F.chainPartySig = sig
+	local y = R.y0
+	for k, r in ipairs(list) do
 		local row = F.chainRows[k]
 		if not row then
 			row = K.MakeRow(content)
 			F.chainRows[k] = row
 		end
-		local y = R.y0 + (k - 1) * R.h
+		local h = K.RowH(r, pick == k)
 		row:ClearAllPoints()
 		row:SetPoint("TOPLEFT", content, "TOPLEFT", U(R.inset), -U(y))
 		local rw = w - 2 * R.inset
 		row:SetWidth(U(rw))
-		local r = chain.rows[i]
-		K.FillRow(row, r, i, rw, pick == i)
-		setThread(row, r.state, pathOn and k < #list)
+		K.FillRow(row, r, k, rw, pick == k, counts[k], sizes[k])
+		setThread(row, r.state, list[k + 1] and list[k + 1].state, pathOn and k < #list, h)
+		y = y + h
 	end
 	for k = #list + 1, #F.chainRows do
 		F.chainRows[k]:Hide()
 		F.chainRows[k].data, F.chainRows[k].index = nil, nil
 	end
-	F.chainEnd = R.y0 + #list * R.h
+	F.chainEnd = y
 	return F.chainEnd + R.foot
 end
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Scrolling and rendering
 ------------------------------------------------------------------------------------------------------------------------
--- The scroll area's height: the pane under its header, the map slot and the sub-header.
+-- The scroll area's height: the pane under its header, the map slot and the sub-header, above the selection
+-- panel's seam (F.trayLift: how far the panel reaches up into the pane, its seam included; UI/Drawer/Tray.lua).
 local function areaH()
 	local W, H = L.wing, L.head
-	return W.h - H.cap - H.line - (F.mapH or 0) - W.sub.h
+	return W.h - H.cap - H.line - (F.mapH or 0) - W.sub.h - (F.trayLift or 0)
 end
 
 local function drawScroll(total)
@@ -132,13 +107,15 @@ function ns.WheelDrawer(d)
 	ns.Glide("chain", chainOff, setChainOff, d, math.max(0, (F.drawerTotal or 0) - areaH()))
 end
 
+-- The thumb's drag (ns.ThumbDrag, UI/Drawer/DrawerFrame.lua) reads and sets the same offset.
+K.ChainOff, K.SetChainOff, K.ChainAreaH = chainOff, setChainOff, areaH
+
 -- The header: the quest's zone, cut short before "World map"; its items on the headers' centre line for the frame
--- (ns.HeadAt), the icon and World map 6.67 in from its ends, as every header's.
+-- (ns.HeadAt), the zone and World map 6.67 in from its ends, as every header's (no icon since design round build C).
 local function renderHead(q)
 	local W, H = L.wing, L.head
 	local h = F.wingHead
-	local x = W.zoneL + W.icon + W.iconGap
-	ns.HeadAt(h.icon, h, W.zoneL)
+	local x = W.zoneL
 	ns.HeadAt(h.zone, h, x)
 	ns.HeadAt(h.world, h, W.worldR, true)
 	ns.HeadAt(h.world.label, h, W.worldR, true)
@@ -146,39 +123,99 @@ local function renderHead(q)
 	K.Fit(h.zone, q and q.zone or "", room)
 end
 
--- The rows (and "Where to go" after them) at content width w; returns the content's height.
-local function layoutAll(chain, ctx, w)
-	if chain then
-		local total = layoutChain(chain, w)
-		local more = K.LayoutPlaces(ctx, total, w, true)
-		return more > 0 and total + more or total
+-- The once-a-second watchdog (App/Lifecycle.lua): the open pane is drawn again when the party on its steps changed
+-- (a member took, handed in or dropped a quest; Questie's sync arrived; someone joined or left).
+function ns.CheckChainParty()
+	local chain = F.drawerChain
+	if not (chain and ns.DrawerIsOpen()) then
+		return
 	end
-	return K.LayoutPlaces(ctx, 0, w, false)
+	local _, _, sig = partyOn(chain)
+	if sig ~= F.chainPartySig then
+		ns.RenderDrawer()
+	end
 end
 
-local function renderChain(chain, ctx)
+-- Whenever the chain comes into view (the window shown, the pane opened, another quest or its chain changed) it is
+-- scrolled to the quest you are on (the user, 12 Dec 2026): that row at the top, as the first row sits (drawScroll
+-- holds it back at the content's end).
+function ns.JumpChain()
+	F.chainJump = true
+end
+
+local function jumpOff(chain)
+	local y = 0
+	for k, r in ipairs(chain.rows) do
+		if r.state == "current" then
+			return y
+		end
+		y = y + K.RowH(r, ns.S.pick == k)
+	end
+	return 0
+end
+
+-- A new pick (a step, or a place on it) is kept in view (the user, 13 Dec 2026: a step near the bottom was hidden
+-- under the selection panel as it grew): when its row would end under the panel's seam, or start above the area,
+-- the rows glide to show it, `foot` clear of the seam, in step with the panel (the same 0.2 s ease-out, so the row
+-- rides up with the seam). Any other draw (a kill credit, the party) leaves the scroll where you put it.
+local function keepPick(chain)
+	local S, R = ns.S, L.chainRow
+	local key = S.pick and chain and chain.rows[S.pick] and S.pick .. ":" .. tostring(S.obj)
+	local was = F.chainKept
+	F.chainKept = key
+	if not key or key == was then
+		return
+	end
+	local top = R.y0
+	for k = 1, S.pick - 1 do
+		top = top + K.RowH(chain.rows[k], false)
+	end
+	local bottom = top + K.RowH(chain.rows[S.pick], true)
+	local off, H = chainOff(), areaH()
+	local to = off
+	if bottom + R.foot > off + H then
+		to = bottom + R.foot - H
+	end
+	if top - R.y0 < to then
+		to = top - R.y0
+	end
+	if to ~= off then
+		ns.Glide("chain", chainOff, setChainOff, to - off, math.max(0, (F.drawerTotal or 0) - H), L.tray.motion.dur)
+	end
+end
+
+-- The rows at content width w; returns the content's height (0 with no chain: the panel runs up to the map).
+local function layoutAll(chain, w)
+	return chain and layoutChain(chain, w) or 0
+end
+
+local function renderChain(chain)
 	local W = L.wing
 	local sub = F.chainSub
-	sub:Show()
+	sub:SetShown(chain ~= nil)
+	F.drawerArea:SetPoint("BOTTOMRIGHT", F.drawerBody, "BOTTOMRIGHT", 0, U(F.trayLift or 0))
 	if chain then
 		sub.label:SetText("Quest chain")
 		sub.step:SetText(("Step %d of %d"):format(chain.current, chain.total))
 	else
-		sub.label:SetText("Where to go")
-		sub.step:SetText("")
 		for _, row in ipairs(F.chainRows) do
 			row:Hide()
 			row.data, row.index = nil, nil
 		end
 		F.chainEnd = 0
 	end
-	local total = layoutAll(chain, ctx, W.w)
+	local total = layoutAll(chain, W.w)
 	if total > areaH() then
-		total = layoutAll(chain, ctx, W.w - L.thumb.w)
+		total = layoutAll(chain, W.w - L.thumb.w)
 	end
 	F.drawerTotal = total
 	F.drawerContent:SetHeight(U(math.max(total, 1)))
+	if F.chainJump then
+		F.chainJump = nil
+		ns.S.drawerOff = chain and jumpOff(chain) or 0
+	end
 	drawScroll(total)
+	keepPick(chain)
 end
 
 local function chainSig(chain)
@@ -190,13 +227,15 @@ local function chainSig(chain)
 end
 
 -- The pane for the selected quest: a new quest lets the picked step, the picked place, the chosen zone and the
--- scroll go; then the pane opens or shuts (syncDrawer) and, when open, draws its header, map, rows and tray.
+-- scroll go; then the pane opens or shuts (syncDrawer) and, when open, draws its header, map, the selection panel
+-- (first: the rows' scroll area ends at its seam) and the rows.
 function ns.RenderDrawer()
 	local S = ns.S
 	if F.drawerFor ~= S.sel then
 		F.drawerFor = S.sel
 		S.pick, S.obj, S.mapZ = nil, nil, nil
 		S.drawerOff = 0
+		F.chainJump = true
 	end
 	local chain = ns.SelectedChain()
 	F.drawerChain = chain
@@ -206,6 +245,7 @@ function ns.RenderDrawer()
 	if F.drawerChainSig ~= sig then
 		F.drawerChainSig = sig
 		S.pick = nil
+		F.chainJump = true
 	end
 	if S.pick and not (chain and chain.rows[S.pick]) then
 		S.pick = nil
@@ -227,6 +267,8 @@ function ns.RenderDrawer()
 	end
 	F.mapCtx = ctx
 	ns.RenderMap(ctx)
-	renderChain(chain, ctx)
+	F.inDrawerRender = true
 	ns.RenderTray()
+	F.inDrawerRender = false
+	renderChain(chain)
 end

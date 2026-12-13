@@ -13,9 +13,9 @@ local U = ns.U
 -- until build 2, are free too); NineSlice (with the gild drawn in it) L+11; every other child L+12 and up (the pane
 -- headers, the chain pane and the tray included); the book
 -- and, in Classic, the ring's corner L+13 / L+14 (over the list's header); the sections' seams L+20 (over the panes'
--- edges, under the popup); the popup above the rest. A painted theme (THEMES-PLAN.md 8.3) adds its art at
--- L+21, over the panes' outer edges and the seams, and lifts the title, close box, toolbar and toast to L+22 over
--- it; classic moves nothing. Re-run whenever L changes.
+-- edges, under the popup); the popup above the rest. The XP bar's top layer (its crest, glows, centre text and hit
+-- frame) sits at L+22, over the footer seam and the frame's bottom rail, as the F6 mock draws it (12 Dec 2026). (The
+-- painted themes' art at L+21 went with them, 13 Dec 2026.) Re-run whenever L changes.
 ------------------------------------------------------------------------------------------------------------------------
 function ns.ApplyLevels()
 	local f = ns.frame
@@ -37,11 +37,11 @@ function ns.ApplyLevels()
 	if F.seams then
 		special[F.seams] = true
 	end
+	if F.resize then
+		special[F.resize] = true
+	end
 	if F.ring then
 		special[F.ring] = true
-	end
-	if F.themeArt then
-		special[F.themeArt] = true
 	end
 	for _, child in ipairs({ f:GetChildren() }) do
 		if not special[child] then
@@ -54,13 +54,14 @@ function ns.ApplyLevels()
 	if F.seams then
 		ns.SetTreeLevel(F.seams, base + 20)
 	end
-	if F.themeArt then
-		ns.SetTreeLevel(F.themeArt, base + 21)
-		if ns.ThemeOn() then
-			for _, fr in ipairs(ns.ThemeRaised()) do
-				ns.SetTreeLevel(fr, base + 22)
-			end
-		end
+	if F.resize then
+		ns.SetTreeLevel(F.resize, base + 21) -- M3's handles, over the seams
+	end
+	if F.xpf then
+		ns.SetTreeLevel(F.xpf.top, base + 22)
+	end
+	if F.resize and F.resize.corner then
+		ns.SetTreeLevel(F.resize.corner, base + 26) -- M4's corner grip, over the XP bar's crest and its hover frames
 	end
 	if F.popup then
 		ns.SetTreeLevel(F.popup, base + 30)
@@ -93,6 +94,22 @@ local function cursorInTitle(f)
 	end
 	y = y / f:GetEffectiveScale()
 	return top - y <= U(L.titleDrag.h)
+end
+
+-- After a move or a resize (UI/Frame/Resize.lua): saves the window's place. A wide window is saved by its top left
+-- (a drag re-anchors it to the nearest point of the wide frame), so a reload (or a close with L / x) puts the shut
+-- window's left edge where the wide one's was.
+function ns.SaveWindowPoint()
+	local f = ns.frame
+	if F.wide then
+		local left, top = f:GetLeft(), f:GetTop()
+		if left and top then
+			f:ClearAllPoints()
+			f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+		end
+		F.wideMoved = true -- shutting keeps the dragged place (ns.SetWide)
+	end
+	savePoint(f)
 end
 
 function ns.BuildFrame()
@@ -138,7 +155,7 @@ function ns.BuildFrame()
 		end
 	end
 	face:SetScript("OnMouseDown", function(_, button)
-		if button == "LeftButton" and cursorInTitle(f) then
+		if button == "LeftButton" and ns.Unlocked() and cursorInTitle(f) then -- only while the lock is open (M3)
 			F.moving = true
 			f:StartMoving()
 		end
@@ -147,17 +164,7 @@ function ns.BuildFrame()
 		if F.moving then
 			F.moving = false
 			f:StopMovingOrSizing()
-			if F.wide then
-				-- the drag re-anchors to the nearest point of the 1094-wide frame: save its top left instead, so a
-				-- reload (or a close with L / x) puts the shut window's left edge where the wide one's was
-				local left, top = f:GetLeft(), f:GetTop()
-				if left and top then
-					f:ClearAllPoints()
-					f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
-				end
-				F.wideMoved = true -- shutting keeps the dragged place (ns.SetWide)
-			end
-			savePoint(f)
+			ns.SaveWindowPoint()
 		end
 	end)
 
@@ -230,6 +237,9 @@ function ns.PlaceWide()
 	if F.cog then
 		ns.Place(F.cog, f, L.cog.x + dx, L.cog.y, L.cog.w, L.cog.h)
 	end
+	if F.lock then
+		ns.Place(F.lock, f, L.lock.x + dx, L.lock.y, L.lock.w, L.lock.h)
+	end
 	for i, x in ipairs({ L.knots.x1, L.knots.x2 }) do
 		if F.knots and F.knots[i] then
 			ns.Place(F.knots[i], f, x + dx / 2, L.knots.y, L.knots.w, L.knots.h)
@@ -242,7 +252,7 @@ function ns.PlaceWide()
 		local S = L.sec
 		ns.Place(F.headTopLine, f, S.xl, L.head.topLine, S.xr + dx - S.xl, L.head.line)
 	end
-	if ns.ThemeOn() then
-		ns.ApplyTheme()
+	if ns.PlaceResize then
+		ns.PlaceResize()
 	end
 end

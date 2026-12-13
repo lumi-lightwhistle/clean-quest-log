@@ -4,6 +4,9 @@
 -- the rest full width), each with its off state; all of it drawn inside the page's scrolling content.
 local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
 local TOL = 0.05
+-- The mock's boxes were measured at its own sizes (the title 19 on 21.85, text 14 on 17.5); the page now takes the
+-- type scale (Core/Type.lua, 13 Dec 2026), so positions that follow a title line are moved by the difference.
+local MOCK_TITLE_LH = 21.85
 
 local function open(sel, prep)
 	T.MockLog()
@@ -50,14 +53,17 @@ T.test("ink rules under the title: 9 more below it, the knot and its lines where
 		local D = B.states[st[1]].boxes
 		local ns = open(st[2])
 		local bl = blocks(ns)
-		local ph = D["div#ps>div.ph:0"]
+		local mph = D["div#ps>div.ph:0"]
+		local lines = math.floor((mph.h - 9) / MOCK_TITLE_LH + 0.5)
+		local dT = lines * (MOCK_TITLE_LH - ns.Type.adv.title)
+		local ph = { x = mph.x, y = mph.y, w = mph.w, h = mph.h - dT }
 		local top = pageTop(ns)
 		near(top + bl.title.top, ph.y, st[1] .. " title top")
-		near(bl.title.h, ph.h, st[1] .. " title block (.ph) height")
-		-- the next block where the mock has it: the chips, or the 7-unit spacer
+		near(bl.title.h, ph.h, st[1] .. " title block (.ph) height, in the scale's title lines")
+		-- the next block where the mock has it (less the title's difference): the chips, or the 7-unit spacer
 		local nxt = bl[2]
 		local m = D["div#ps>div.stt:1"] or D["div#ps>div:1"]
-		near(top + nxt.top, m.y, st[1] .. " " .. nxt.kind .. " top")
+		near(top + nxt.top, m.y - dT, st[1] .. " " .. nxt.kind .. " top")
 		-- the band: 7 high at the bottom of the block; the knot centred on the content width. That width is fixed at
 		-- the mock's with its scrollbar (PLAN.md 4.6), so on the long-chain page, which doesn't scroll in the mock
 		-- (389.2 wide), it sits 4.3 further left than the mock's.
@@ -102,7 +108,7 @@ T.test("ink rules after headings: a line from the text to an end diamond at the 
 	for i, hb in ipairs(heads) do
 		local fs, r = P.heads[i], P.headRules[i]
 		T.ok(r.line:IsShown() and r.diamond:IsShown(), "rule " .. i)
-		local y = top + hb.top + (17.6 - 6) / 2 -- the 6-unit band centred on the heading's line box
+		local y = top + hb.top + (ns.Type.adv.heading - 6) / 2 -- the 6-unit band centred on the heading's line box
 		local line, dia = box(ns, r.line), box(ns, r.diamond)
 		local textEnd = box(ns, fs).x + fs:GetStringWidth()
 		near(line.x, textEnd + 8, "line starts 8 after the text")
@@ -155,20 +161,21 @@ T.test("drop cap: the objective's first letter across two lines, the words besid
 	local ob = bl.objective
 	local top = pageTop(ns)
 	local p0 = D["div#ps>p:0"]
-	near(top + ob.top, p0.y, "the paragraph where the mock's is")
+	local stt = D["div#ps>div.stt:1"]
+	near(ob.top - (bl.chips.top + bl.chips.h), p0.y - (stt.y + stt.h), "the paragraph the mock's gap under the chips")
+	local lh, size = ns.Type.adv.reading, ns.Type.reading
 	T.eq(P.cap:GetText(), "T")
 	T.eq(P.objective:IsShown(), false, "the plain paragraph hidden")
-	-- the letter: Morpheus, #7c1d04, its cap from line 1's cap top to line 2's baseline (17.5 + 0.7 x 14)
-	local font, size = P.cap:GetFont()
+	-- the letter: Morpheus, #7c1d04, its cap from line 1's cap top to line 2's baseline (a reading line + its cap)
+	local font, got = P.cap:GetFont()
 	T.eq(font, ns.MORPHEUS)
-	local capSize = (17.5 + DC.friz.cap * 14) / DC.morpheus.cap
-	near(size, capSize, "letter size")
-	-- line 1's cap top to line 2's baseline: one line box plus a body cap (27.3 in the mock's fonts)
-	near(capSize * DC.morpheus.cap, 17.5 + DC.friz.cap * 14, "cap height spans the two lines")
-	T.near(capSize * DC.morpheus.cap, 27.3, 0.5, "as the mock's")
+	local capSize = (lh + DC.friz.cap * size) / DC.morpheus.cap
+	near(got, capSize, "letter size")
+	-- line 1's cap top to line 2's baseline: one line box plus a body cap (27.3 in the mock's fonts, 25.6 in the scale)
+	near(capSize * DC.morpheus.cap, lh + DC.friz.cap * size, "cap height spans the two lines")
 	local c = box(ns, P.cap)
 	near(c.x, p0.x, "letter x")
-	local capTop = top + ob.top + (17.5 - 14) / 2 + DC.friz.top * 14
+	local capTop = top + ob.top + (lh - size) / 2 + DC.friz.top * size
 	near(c.y + DC.morpheus.top * capSize, capTop, "letter's cap top on line 1's")
 	T.eq(table.concat({ P.cap:GetTextColor() }, ","), table.concat(ns.C.link, ",") .. ",1")
 	-- the two lines beside it: the letter's width + 4 in, one line box apart, single lines
@@ -176,8 +183,8 @@ T.test("drop cap: the objective's first letter across two lines, the words besid
 	local l1, l2 = box(ns, P.capLines[1]), box(ns, P.capLines[2])
 	near(l1.x, p0.x + indent, "line 1 x")
 	near(l2.x, p0.x + indent, "line 2 x")
-	near(l1.y, top + ob.top + 1.75, "line 1 y")
-	near(l2.y, top + ob.top + 1.75 + 17.5, "line 2 y")
+	near(l1.y, top + ob.top + (lh - size) / 2, "line 1 y")
+	near(l2.y, top + ob.top + (lh - size) / 2 + lh, "line 2 y")
 	local avail = L.ps.contentW - indent
 	for n = 1, 2 do
 		local fs = P.capLines[n]
@@ -189,10 +196,10 @@ T.test("drop cap: the objective's first letter across two lines, the words besid
 	-- the rest wraps full width under them; nothing is lost
 	local rest = box(ns, P.capRest)
 	near(rest.x, p0.x, "rest x")
-	near(rest.y, top + ob.top + 35 + 1.75, "rest y")
+	near(rest.y, top + ob.top + 2 * lh + (lh - size) / 2, "rest y")
 	near(P.capRest:GetWidth(), L.ps.contentW, "rest width")
 	T.eq(P.cap:GetText() .. P.capLines[1]:GetText() .. " " .. P.capLines[2]:GetText() .. " " .. P.capRest:GetText(), text)
-	near(ob.h, 35 + 17.5, "two lines beside the letter + the rest")
+	near(ob.h, 3 * lh, "two lines beside the letter + the rest")
 	-- only the first paragraph: the description's are plain
 	T.ok(P.paras[1]:IsShown() and P.paras[1]:GetText():find("^The only information"), "description plain")
 end)
@@ -205,7 +212,7 @@ T.test("drop cap off: the plain paragraph; on again: the letter", function()
 	T.eq(P.objective:GetText():sub(1, 6), "Travel")
 	T.ok(not P.cap:IsShown() and not P.capLines[1]:IsShown() and not P.capLines[2]:IsShown()
 		and not P.capRest:IsShown(), "no drop-cap parts")
-	near(blocks(ns).objective.h, 17.5, "one stub line")
+	near(blocks(ns).objective.h, ns.Type.adv.reading, "one stub line")
 	ns.SetIdea("dropcap", true)
 	T.ok(P.cap:IsShown() and not P.objective:IsShown(), "the letter back")
 end)
@@ -226,7 +233,7 @@ T.test("drop cap: the first description paragraph when there's no objective; sho
 			para = para or b
 		end
 	end
-	near(para.h, 35, "still two lines high")
+	near(para.h, 2 * ns.Type.adv.reading, "still two lines high")
 	T.eq(P.paras[1]:IsShown(), false, "its plain string hidden")
 	T.ok(P.paras[2]:IsShown() and P.paras[2]:GetText() == "Second paragraph.", "the next is plain")
 	-- first letters as ::first-letter takes them

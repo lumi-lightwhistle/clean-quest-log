@@ -5,6 +5,7 @@
 local _, ns = ...
 local Q = ns.Questie -- created in Data/Questie.lua
 local L = ns.Layout
+local Logic = ns.Logic
 
 local function module(name)
 	local loader = rawget(_G, "QuestieLoader")
@@ -264,7 +265,91 @@ function Q.MapFor(zid)
 	return nil
 end
 
--- Drop the cached objectives (Questie became ready, Q.Reset(true)).
+------------------------------------------------------------------------------------------------------------------------
+-- Where a chain step takes you (the chain panel's Route and Overview, 13 Dec 2026; Logic.StepAt)
+------------------------------------------------------------------------------------------------------------------------
+-- Area zid's kind: 0 a zone, 1 a dungeon, 2 a raid (Logic.RAIDS).
+function Q.ZoneKind(zid)
+	if not Q.IsDungeon(zid) then
+		return 0
+	end
+	return Logic.RAIDS[zid] and 2 or 1
+end
+
+local function zoneKeys(t)
+	local out = {}
+	for z, v in pairs(type(t) == "table" and t or {}) do
+		if type(z) == "number" and z > 0 and type(v) == "table" and v[1] ~= nil then
+			out[#out + 1] = z
+		end
+	end
+	table.sort(out)
+	return out
+end
+
+-- The zone most of quest qid's objectives are in (the mock's data/objz.py): each objective's spawn zones count 1 (its
+-- creatures, objects, the creatures or objects that drop its items, kill credits: Q.Objectives), an area to reach
+-- (triggerEnd) 3. nil with none.
+local function objZone(qid, rec)
+	local counts, order = {}, {}
+	local function add(z, w)
+		if not counts[z] then
+			counts[z] = 0
+			order[#order + 1] = z
+		end
+		counts[z] = counts[z] + w
+	end
+	for _, o in ipairs(Q.Objectives(qid) or {}) do
+		for _, z in ipairs(zoneKeys(o.spawns)) do
+			add(z, 1)
+		end
+	end
+	local tr = rec and rec.triggerEnd
+	if type(tr) == "table" then
+		for _, z in ipairs(zoneKeys(tr[2])) do
+			add(z, 3)
+		end
+	end
+	return Logic.TopZone(counts, order)
+end
+
+-- A chain row's three places (Logic.ChainSteps' placesOf): { from (the giver's zone), at (where it takes you:
+-- Logic.StepAt), to (the ender's zone) }, each { name, k } (Q.ZoneKind) or nil. Cached per quest once Questie is
+-- ready; nil before.
+local stepCache = {}
+function Q.StepPlaces(r)
+	if not (r and r.id) then
+		return nil
+	end
+	local c = stepCache[r.id]
+	if c then
+		return c
+	end
+	if not Q.Ready() then
+		return nil
+	end
+	local rec = r.rec or Q.Quest(r.id)
+	local function place(zid, name)
+		name = name or (zid and Q.ZoneName(zid))
+		if not name or name == "" then
+			return nil
+		end
+		return { name = name, k = zid and Q.ZoneKind(zid) or 0 }
+	end
+	local s, e = r.start, r["end"]
+	local from = s and place(s.zoneID, s.zone)
+	local to = e and place(e.zoneID, e.zone)
+	local fid = rec and type(rec.zoneOrSort) == "number" and rec.zoneOrSort > 0 and rec.zoneOrSort or nil
+	local filed = fid and place(fid, r.zone) or nil
+	local oz = objZone(r.id, rec)
+	c = { from = from, to = to, at = Logic.StepAt({ obj = oz and place(oz), inst = filed and filed.k > 0 and filed or nil,
+		to = to, from = from, filed = filed }) }
+	stepCache[r.id] = c
+	return c
+end
+
+-- Drop the cached objectives and step places (Questie became ready, Q.Reset(true)).
 function Q.ResetPlaces()
 	wipe(cache)
+	wipe(stepCache)
 end

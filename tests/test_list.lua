@@ -98,14 +98,77 @@ end)
 T.test("right column and icons", function()
 	local ns = T.Load()
 	local L = ns.Logic
-	T.eq(L.RightText({ ready = true, xp = 4950 }, true), "+4,950")
-	T.eq(L.RightText({ goals = { { have = 3, need = 8 } } }, true), "3/8")
-	T.eq(L.RightText({ goals = { { have = 0, need = 1 } }, tag = "Dungeon" }, true), "", "iconed tag hidden")
-	T.eq(L.RightText({ goals = { { have = 0, need = 1 } }, tag = "Dungeon" }, false), "Dungeon")
+	local rt, ready, isXP = L.RightText({ ready = true, xp = 4950 }, true, true)
+	T.eq(rt, "4,950", "a ready quest's XP with the list XP setting: the number, no '+'")
+	T.ok(ready and isXP, "ready, and the text is XP")
+	rt, ready, isXP = L.RightText({ ready = true, xp = 4950 }, true)
+	T.eq(rt, "", "setting off (the default): no XP")
+	T.ok(ready and not isXP)
+	T.eq(L.RightText({ goals = { { have = 3, need = 8 } } }, true), "", "no objective count")
+	T.eq(L.RightText({ goals = { { have = 3, need = 8 } } }, false), "")
+	T.eq(L.RightText({ tag = "Dungeon" }, true), "", "dungeon: the letter says it")
+	T.eq(L.RightText({ tag = "Dungeon" }, false), "", "with icons off too")
+	T.eq(L.RightText({ tag = "Raid", elite = true }, false), "", "raid: the letter says it")
+	T.eq(L.RightText({ tag = "PvP" }, true), "", "PvP iconed")
+	T.eq(L.RightText({ tag = "PvP" }, false), "PvP")
+	T.eq(L.RightText({ tag = "Escort" }, true), "Escort", "a tag without an icon stays a word")
 	T.eq(L.RightText({ elite = true }, true), "")
-	T.eq(L.RightText({ elite = true }, false), "Elite")
-	T.eq(L.RightText({ tag = "Raid" }, true), "Raid", "a tag without an icon stays a word")
-	T.same(L.RowIcons({ tag = "PvP", elite = true }, true), { "pvp", "elite", "chain" })
+	T.eq(L.RightText({ elite = true }, false), "", "no Elite word: the + says it")
+	T.eq(L.RightText({ tag = "PvP", elite = true }, false), "PvP")
+	T.same(L.RowIcons({ tag = "PvP", elite = true }), { "pvp" }, "PvP's icon only: no group icon, no chain")
+	T.same(L.RowIcons({ tag = "Dungeon", elite = true }), {}, "no instance icon")
+	T.same(L.RowIcons({ elite = true }), {}, "no group icon")
+end)
+
+T.test("type letters, as Clean Quest Tracker's T.TypeLetter (tag IDs, then Elite with no tag)", function()
+	local L = T.Load().Logic
+	T.eq(L.TypeLetter({ tagID = 81 }), "D", "dungeon")
+	for _, id in ipairs({ 62, 88, 89 }) do
+		T.eq(L.TypeLetter({ tagID = id }), "R", "raid " .. id)
+	end
+	T.eq(L.TypeLetter({ tagID = 1, elite = true }), "+", "group")
+	T.eq(L.TypeLetter({ tagID = 0, elite = true }), "+", "no tag, Elite: a group quest")
+	T.eq(L.TypeLetter({ tagID = 0 }), "", "no tag")
+	T.eq(L.TypeLetter({ tagID = 41, tag = "PvP", elite = true }), "", "PvP: none, even when elite")
+	T.eq(L.TypeLetter({ tagID = 81, tag = "Dungeon", elite = true }), "D", "a tag wins over Elite")
+	T.eq(L.TypeLetter({ tag = "Raid" }), "R", "no tagID: the tag word")
+	T.eq(L.TypeLetter({ elite = true }), "+")
+	T.eq(L.RowTitle({ level = 59, tagID = 81, title = "Into the Depths" }), "[59D] Into the Depths")
+	T.eq(L.RowTitle({ level = 59, title = "Plain" }), "[59] Plain")
+	T.eq(L.RowTitle({ level = 60, tagID = 0, elite = true, title = "Group" }), "[60+] Group")
+	T.eq(L.RowTitle({ level = 58, tagID = 81, title = "Done", ready = true }, "Complete"), "[58D] Done (Complete)",
+		"a complete quest: the game's COMPLETE after the name, as CQT")
+	T.eq(L.RowTitle({ level = 58, title = "Done", ready = true }), "[58] Done (Complete)", "no string: English")
+	local name, tag = L.RowTitleParts({ level = 58, tagID = 81, title = "Done", ready = true }, "Complete")
+	T.eq(name, "[58D] Done", "in two parts: the name")
+	T.eq(tag, " (Complete)", "and the tag, drawn whole after the cut name (13 Dec 2026)")
+	T.eq(select(2, L.RowTitleParts({ level = 58, title = "Busy" })), "", "no tag until ready")
+end)
+
+T.test("title colours, as CQT's: complete green, else the game's difficulty for the quest, else the level's", function()
+	local ns = T.Load()
+	ns.M = { player = { level = 20 } }
+	local function c(q)
+		return ("%.3f,%.3f,%.3f"):format(ns.QuestTitleRGB(q))
+	end
+	T.eq(c({ id = 1, level = 20, ready = true }), "0.102,1.000,0.102", "complete: #1aff1a")
+	T.eq(c({ id = 1, level = 20 }), ("%.3f,%.3f,%.3f"):format(ns.QuestRGB(20)), "no content API: the level's")
+	local asked
+	C_PlayerInfo = { GetContentDifficultyQuestForPlayer = function(id)
+		asked = id
+		return 4
+	end }
+	GetDifficultyColor = function(d)
+		return d == 4 and { r = 0.25, g = 0.5, b = 1 } or nil
+	end
+	T.eq(c({ id = 77, level = 20 }), "0.250,0.500,1.000", "the game's colour for the quest's difficulty")
+	T.eq(asked, 77, "asked by quest ID")
+	T.eq(c({ id = 77, level = 20, ready = true }), "0.102,1.000,0.102", "complete still wins")
+	C_PlayerInfo.GetContentDifficultyQuestForPlayer = function()
+		error("no data")
+	end
+	T.eq(c({ id = 77, level = 20 }), ("%.3f,%.3f,%.3f"):format(ns.QuestRGB(20)), "an error: the level's")
+	C_PlayerInfo, GetDifficultyColor = nil, nil
 end)
 
 T.test("moves and reveal in whole rows", function()

@@ -20,6 +20,7 @@ function S.WithSelected(id, fn)
 		return false
 	end
 	local prev = C_QuestLog.GetSelectedQuest and C_QuestLog.GetSelectedQuest() or 0
+	S.selecting = true -- App/Redirect.lua: these selections are no one's request to show a quest
 	if prev ~= id then
 		C_QuestLog.SetSelectedQuest(id)
 	end
@@ -27,6 +28,7 @@ function S.WithSelected(id, fn)
 	if prev ~= id then
 		C_QuestLog.SetSelectedQuest(prev or 0)
 	end
+	S.selecting = false
 	if not ok then
 		ns.lastError = err
 	end
@@ -52,7 +54,8 @@ local function readXP(id)
 end
 S.ReadXP = readXP
 
--- tagID -> the canonical tag word Logic.TYPE_ICON knows.
+-- tagID -> the canonical tag word Logic.TYPE_ICON knows. readTag also returns the tagID itself, for the list's type
+-- letter (Logic.TypeLetter: D, R or + after the level, read as Clean Quest Tracker reads it).
 local TAG_WORD = { [81] = "Dungeon", [41] = "PvP", [62] = "Raid", [88] = "Raid", [89] = "Raid" }
 
 local function readTag(id)
@@ -63,16 +66,16 @@ local function readTag(id)
 	if not ok or type(info) ~= "table" then
 		return nil, false
 	end
-	local tagID, name = info.tagID, info.tagName
+	local tagID, name = public(info.tagID), info.tagName
 	local elite = info.isElite and true or false
 	if tagID == 1 or name == "Elite" or name == "Group" then
-		return nil, true
+		return nil, true, tagID
 	end
 	local word = TAG_WORD[tagID or 0] or name
 	if word == "" then
 		word = nil
 	end
-	return word, elite
+	return word, elite, tagID
 end
 
 local function readGoals(id)
@@ -124,11 +127,12 @@ function S.Build()
 			elseif info.questID and info.questID > 0 and not info.isHidden and not info.isTask and not info.isBounty
 				and not M.byId[info.questID] then
 				local id = info.questID
-				local tag, elite = readTag(id)
+				local tag, elite, tagID = readTag(id)
 				local q = {
 					id = id, title = info.title or C_QuestLog.GetTitleForQuestID(id) or ("Quest " .. id),
 					level = public(info.level) or 0, zone = zone, logIndex = info.questLogIndex or i,
-					ready = isReady(id), xp = readXP(id), tag = tag, elite = elite, goals = readGoals(id),
+					ready = isReady(id), xp = readXP(id), tag = tag, elite = elite, tagID = tagID,
+					goals = readGoals(id),
 					tracked = C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id) ~= nil or false,
 				}
 				M.quests[#M.quests + 1] = q

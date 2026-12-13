@@ -1,6 +1,7 @@
 -- Clean Quest Log: the zone map's words, pure rules with no frames (build 3, the mock P's app.js placesHTML, trayHTML
--- and the M4 strip's label; map.js rows): the folded strip's second line, the "Where to go" rows and their zones, and
--- what the tray says for a picked objective. The places come from Logic.MapPlaces (UI/Drawer/MapRules.lua).
+-- and the M4 strip's label; map.js rows): the folded strip's second line, the place rows (the map's pins; "Where to
+-- go", which listed them, gave way to the selection panel) and their zones, and what the panel says for a picked
+-- objective. The places come from Logic.MapPlaces (UI/Drawer/MapRules.lua).
 local _, ns = ...
 local Logic = ns.Logic -- created in Core/Rules.lua
 
@@ -11,7 +12,7 @@ local function lower(s)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- Words: the folded strip's line, "Where to go" rows, the tray's objective
+-- Words: the folded strip's line, the place rows, the panel's objective
 ------------------------------------------------------------------------------------------------------------------------
 -- The folded strip's second line (the M4 strip's lab). stepName / stepN: the picked step in this zone, or nil.
 function Logic.MapStripLine(pl, z, none, dungeon, stepN, stepName)
@@ -93,18 +94,19 @@ function Logic.ObjVerb(o)
 	return ({ slay = "Kill", loot = "Collect", object = "Use" })[o.kind] or "Use"
 end
 
--- What the tray shows for a picked objective (BUILD-BRIEF section 5): { name, count ("n/m" or nil), line ("Kill ·
--- Zone", "Kill · inside Zone" or "Kill · Questie knows no places") }. zoneName: its zone's name.
+-- What the selection panel shows for a picked objective (dr.js model()'s "obj"): { name, count ("n/m" or nil), have,
+-- need, line ("Kill · Zone", "Kill · Inside Zone" or "Kill · Questie knows no places"), noPlace }. zoneName: its
+-- zone's name.
 function Logic.ObjTray(o, zoneName)
 	local where
 	if o.pts then
 		where = zoneName or ""
 	elseif o.why == "inside" then
-		where = "inside " .. (zoneName or "")
+		where = "Inside " .. (zoneName or "")
 	else
 		where = "Questie knows no places"
 	end
-	return { name = o.name, count = o.goal and (o.goal.have .. "/" .. o.goal.need) or nil,
-		line = Logic.ObjVerb(o) .. " \194\183 " .. where }
+	local g = o.goal
+	return { name = o.name, count = g and (g.have .. "/" .. g.need) or nil, have = g and g.have, need = g and g.need,
+		line = Logic.ObjVerb(o) .. " \194\183 " .. where, noPlace = not o.pts and o.why ~= "inside" }
 end
-

@@ -60,7 +60,8 @@ SETTINGS = ("Settings/",)
 S_OWNERS = {"sel": ("UI/List",), "q": ("UI/List",), "qRaw": ("UI/List",), "qShut": ("UI/List",),
             "offset": ("UI/List",), "frac": ("UI/List",), "pick": ("UI/Drawer",), "want": ("UI/Drawer",),
             "drawerOff": ("UI/Drawer",), "pageOff": ("UI/Page",), "flt": ("UI/List",),
-            "obj": ("UI/Drawer",), "mapZ": ("UI/Drawer",), "mapShut": ("UI/Drawer",)}
+            "obj": ("UI/Drawer",), "mapZ": ("UI/Drawer",), "mapShut": ("UI/Drawer",),
+            "tabOff": ("UI/Drawer",)}
 CDB_OWNERS = {"closed": ("UI/List", "Settings/")}
 M_OWNERS = ("Data/Snapshot",)
 KITS = {"PageKit": "UI/Page/", "DrawerKit": "UI/Drawer/", "ListKit": "UI/List/"}

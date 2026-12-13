@@ -1,6 +1,6 @@
 -- Clean Quest Log: the list pane (PLAN.md 4.5): its art (fill, QuestLogBackground, inner line, trim rings), a
 -- virtual list of pooled 18-unit rows over Logic.Rows, scrolled by whole rows plus the part of a row the wheel's
--- glide is through, a slim thumb, and the list ideas.
+-- glide is through, a slim thumb you can drag, and the list ideas.
 -- Creates ns.ListKit, the helpers the UI/List files share (the rows are UI/List/ListRows.lua).
 local _, ns = ...
 local L = ns.Layout
@@ -9,8 +9,11 @@ local F = ns.F
 local Logic = ns.Logic
 local max, min = math.max, math.min
 
-local POOL = 26 -- ceil(439.66 / 18) + 1
+-- The pooled rows: enough for the scroll area at the tallest window (M4's corner grip; the height moves ls.h and
+-- win.h alike), plus one for the row a glide lifts in at the foot. 39 at 760; the mock's 472.06 needs 28.
+local POOL = math.ceil((L.ls.h - L.win.h + L.HEIGHT_LIMITS[2]) / L.row.h) + 1
 local WHEEL = 3 -- rows per wheel notch
+local WHEEL_TIME = 0.2 -- seconds a notch's glide takes, eased out (Clean Quest Tracker's Motion.SCROLL)
 
 local U = ns.U
 
@@ -50,7 +53,7 @@ function ns.BuildList()
 	art:SetPoint("TOP", pane, "TOP", 0, 0)
 	art:SetSize(U(L.list.w), U(h))
 	F.listLine = ns.InnerLine(pane, 0, 0, 0, 0.8, "OVERLAY", 7)
-	F.listTrim = ns.TrimRings(pane)
+	F.listTrim = ns.TrimRings(pane, "left") -- none over the frame's left border
 	-- The scroll area (.ls): inset 4 / 2 / 4 / 0, clips its rows. A child of the art's holder, so every row sits a
 	-- frame level above the art (ApplyLevels gives each child its parent's level + 1; siblings would tie, and the
 	-- opaque art could draw over the rows).
@@ -62,12 +65,14 @@ function ns.BuildList()
 	for i = 1, POOL do
 		F.rows[i] = K.MakeRow(area, i)
 	end
-	-- The slim thumb at the area's right edge (scrollbar-color #6d5a38 transparent).
+	-- The slim thumb at the area's right edge (scrollbar-color #6d5a38 transparent); its grip drags the list
+	-- (ns.ThumbDrag: directly, no glide).
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.listThumb = thumb
 	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
 	thumb:SetWidth(U(L.thumb.w))
 	thumb:Hide()
+	F.listGrip = ns.ThumbDrag(area, thumb, "list", K.ListPos, K.SetListPos, K.ListRange)
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
 		K.Wheel(-delta * WHEEL * L.row.h)
@@ -88,7 +93,8 @@ local function placeRows()
 		row:SetPoint("TOPLEFT", F.listArea, "TOPLEFT", 0, -U((i - 1) * L.row.h - frac))
 	end
 	local thumb = F.listThumb
-	if #rows * L.row.h > H then
+	local on = #rows * L.row.h > H
+	if on then
 		local total = #rows * L.row.h
 		local th = max(L.thumb.minH, H * H / total)
 		local top = (S.offset * L.row.h + frac) / (total - H) * (H - th)
@@ -99,6 +105,7 @@ local function placeRows()
 	else
 		thumb:Hide()
 	end
+	ns.ShowGrip(thumb, on)
 end
 
 -- Draw the pooled rows from ns.rows at the whole-row offset S.offset (and S.frac: none at the last offset).
@@ -172,9 +179,18 @@ local function setListPos(v)
 	return listPos()
 end
 
+local function maxPos()
+	return Logic.MaxOffset(#(ns.rows or {}), visibleH(), L.row.h) * L.row.h
+end
+
 function K.Wheel(d)
-	local rows = ns.rows or {}
-	ns.Glide("list", listPos, setListPos, d, Logic.MaxOffset(#rows, visibleH(), L.row.h) * L.row.h)
+	ns.Glide("list", listPos, setListPos, d, maxPos(), WHEEL_TIME)
+end
+
+-- The thumb's drag (ns.ThumbDrag) reads and sets the same position, clamped to the wheel's range.
+K.ListPos, K.SetListPos = listPos, setListPos
+function K.ListRange()
+	return #(ns.rows or {}) * L.row.h, visibleH(), maxPos()
 end
 
 -- reveal(): scroll by whole rows so the selected row shows.

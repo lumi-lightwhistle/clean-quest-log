@@ -36,6 +36,12 @@ local function chips(ns)
 	return table.concat(out, ", ")
 end
 
+-- The model's count for a quest's one goal, "have/need" (the list rows no longer show it, 12 Dec 2026).
+local function count(ns, id)
+	local g = ns.M.byId[id].goals[1]
+	return g.have .. "/" .. g.need
+end
+
 T.test("QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up shows the new count", function()
 	local ns = open()
 	local id = oneGoal(ns)
@@ -43,15 +49,16 @@ T.test("QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up s
 	ns.SelectQuest(id)
 	local g = WOW.quests[id].objectives[1]
 	local before = g[2]
-	T.eq(rowFor(ns, id).right:GetText(), before .. "/" .. g[3])
+	T.eq(count(ns, id), before .. "/" .. g[3])
+	T.eq(rowFor(ns, id).right:GetText(), "", "the row shows no objective count")
 	WOW.Fire("QUEST_WATCH_UPDATE", id)
 	WOW.NextFrame()
-	T.eq(rowFor(ns, id).right:GetText(), before .. "/" .. g[3], "the first rebuild reads the old count")
+	T.eq(count(ns, id), before .. "/" .. g[3], "the first rebuild reads the old count")
 	g[2] = before + 1 -- the server's count lands after that rebuild
 	WOW.Advance(0.3)
-	T.eq(rowFor(ns, id).right:GetText(), before .. "/" .. g[3], "nothing more before the follow-up")
+	T.eq(count(ns, id), before .. "/" .. g[3], "nothing more before the follow-up")
 	WOW.Advance(0.25)
-	T.eq(rowFor(ns, id).right:GetText(), (before + 1) .. "/" .. g[3], "the follow-up shows the new count")
+	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the follow-up shows the new count")
 	T.eq(ns.F.pageBlocks.goals[1]:GetText(), (before + 1) .. "/" .. g[3] .. " " .. g[1], "and the page's goal")
 end)
 
@@ -62,9 +69,9 @@ T.test("the watchdog catches a change that came with no event", function()
 	local before = g[2]
 	g[2] = before + 1
 	WOW.Advance(0.5)
-	T.eq(rowFor(ns, id).right:GetText(), before .. "/" .. g[3], "nothing yet")
+	T.eq(count(ns, id), before .. "/" .. g[3], "nothing yet")
 	WOW.Advance(0.6)
-	T.eq(rowFor(ns, id).right:GetText(), (before + 1) .. "/" .. g[3], "the 1 s signature check rebuilt")
+	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the 1 s signature check rebuilt")
 end)
 
 T.test("hidden: events only mark the model dirty; showing rebuilds", function()
@@ -81,16 +88,19 @@ T.test("hidden: events only mark the model dirty; showing rebuilds", function()
 	T.eq(ns.M.byId[id].goals[1].have, g[2], "rebuilt on show")
 end)
 
-T.test("a quest turning ready: row icon, right column, page chips, XP blue and badge, the page staying open", function()
+T.test("a quest turning ready: title green, XP only with the setting, page chips, XP blue and badge, the page open",
+	function()
 	local ns = open()
 	local id = oneGoal(ns)
 	ns.SelectQuest(id)
 	local q = WOW.quests[id]
 	local row = rowFor(ns, id)
-	T.ok(not row.ready:IsShown())
+	local done = ns.C.done
+	T.ok(ns.QuestTitleRGB(row.data.q) ~= done[1] or select(2, ns.QuestTitleRGB(row.data.q)) ~= done[2],
+		"not green yet")
 	T.eq(chips(ns), "", "no chips")
 	local readyN = tonumber(ns.F.ready.count:GetText())
-	local blue = ns.F.xp.d.blueW
+	local blue = ns.F.xpf.readyW
 	local readyXP = ns.M.readyXP
 	ns.S.pageOff = 0
 	local selects = #WOW.selectCalls
@@ -99,15 +109,38 @@ T.test("a quest turning ready: row icon, right column, page chips, XP blue and b
 	WOW.Fire("QUEST_LOG_UPDATE")
 	WOW.NextFrame()
 	row = rowFor(ns, id)
-	T.ok(row.ready:IsShown(), "the ready icon")
-	T.eq(row.right:GetText(), "+" .. ns.Logic.Fmt(q.xp), "the right column shows the XP")
-	local r, g, b = row.right:GetTextColor()
-	T.near(r, ns.C.ice[1], 0.01, "in ice blue")
-	T.near(b, ns.C.ice[3], 0.01)
+	T.ok(not row.chain:IsShown() or ns.Questie.Chain(id) ~= nil, "no ready icon: the left slot is the chain's")
+	ns.SetIdea("light", false) -- the selected title in its own colour (white with Row light)
+	row = rowFor(ns, id)
+	local r, g, b = row.title:GetTextColor()
+	T.ok(not row.title:GetText():find("Complete"), "the name alone in the title")
+	T.ok(row.tag:IsShown() and row.tag:GetText() == " (Complete)", "(Complete) after it, as CQT")
+	T.near(r, done[1], 0.01, "the title in CQT's finished green")
+	T.near(g, done[2], 0.01)
+	T.near(b, done[3], 0.01)
+	T.eq(table.concat({ row.tag:GetTextColor() }, ",", 1, 3), table.concat({ r, g, b }, ",", 1, 3), "the tag too")
+	T.eq(row.right:GetText(), "", "list XP off by default: no XP")
+	T.ok(not row.xpIcon:IsShown(), "and no XP icon")
+	ns.SetListXP(true)
+	row = rowFor(ns, id)
+	T.eq(row.right:GetText(), ns.Logic.Fmt(q.xp), "with the setting: the XP, no '+'")
+	r, g, b = row.right:GetTextColor()
+	T.near(r, 1, 0.01, "in white")
+	T.near(g, 1, 0.01)
+	T.near(b, 1, 0.01)
+	T.ok(row.xpIcon:IsShown(), "after the game's XP icon")
+	ns.SetListXP(false)
+	T.ok(not rowFor(ns, id).xpIcon:IsShown(), "off again at once")
+	ns.SetIdea("light", true)
 	T.eq(chips(ns), "Ready to turn in", "the page's chip")
 	T.eq(tonumber(ns.F.ready.count:GetText()), readyN + 1, "the Ready tab's count")
 	T.eq(ns.M.readyXP, readyXP + q.xp)
-	T.ok(ns.F.xp.d.blueW > blue, "the XP bar's blue grows")
+	-- the XP bar FINAL (every theme since F6): the quest now ready joins the ready part, which grows by it; being
+	-- selected, its dashes move onto its share at the ready part's end (the blue never moves with the selection alone)
+	T.ok(ns.F.xpf.readyW > blue, "the ready part grows by the quest")
+	local ol = ns.F.xpf.d.ol
+	T.ok(ol and ol.over, "the selected quest: dashed over the ready part")
+	T.near(ol.s1, ns.F.xpf.d.r, 0.01, "at its end")
 	T.eq(ns.S.sel, id, "the selection stays")
 	T.eq(ns.F.pageFor, id, "the same page")
 	T.eq(#WOW.selectCalls, selects, "a rebuild never re-reads the page")
@@ -136,8 +169,49 @@ T.test("the watchdog's reused signature: a shorter log leaves no stale parts, an
 	WOW.quests[id].objectives[1][2] = WOW.quests[id].objectives[1][2] + 1
 	T.ok(S.Signature() ~= shorter, "a count change after the shrink still changes it")
 	WOW.Advance(1.1)
-	T.eq(rowFor(ns, id).right:GetText(), WOW.quests[id].objectives[1][2] .. "/" .. WOW.quests[id].objectives[1][3],
+	T.eq(count(ns, id), WOW.quests[id].objectives[1][2] .. "/" .. WOW.quests[id].objectives[1][3],
 		"and the watchdog rebuilt it")
 	local now = S.Signature()
 	T.eq(T.Load({ cdb = { selected = id } }).Snapshot.Signature(), now, "equal to a fresh build's signature")
+end)
+
+T.test("a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut", function()
+	local ns = open()
+	local id = oneGoal(ns)
+	local q = WOW.quests[id]
+	q.objectives[1][2] = q.objectives[1][3]
+	q.complete = true
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.NextFrame()
+	local row = rowFor(ns, id)
+	T.ok(row.tag:IsShown() and not row.cut, "a short title: whole, nothing cut")
+	row:GetScript("OnEnter")(row)
+	T.ok(not GameTooltip:IsOwned(row), "and no tooltip")
+	row:GetScript("OnLeave")(row)
+	q.title = "Gyrodrillmatic Excavationators and Several Other Very Long Words Indeed"
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.NextFrame()
+	row = rowFor(ns, id)
+	local L = ns.Layout
+	local m = ns.M.byId[id]
+	local full = "[" .. m.level .. ns.Logic.TypeLetter(m) .. "] " .. q.title
+	local probe = ns.Text(row, L.row.font)
+	probe:SetText(full)
+	local natural = probe:GetStringWidth() / L.k
+	T.ok(row.cut, "cut")
+	T.ok(row.title:GetWidth() / L.k < natural, "the name is shortened")
+	T.ok(row.title:GetText():find("%.%.%.$") and not row.title:GetText():find(" %.%.%.$"), "cut by us: '...' after a letter")
+	T.near(row.title:GetWidth() / L.k, row.title:GetStringWidth() / L.k, 0.11, "sized to its text: no gap before the tag")
+	T.ok(row.tag:IsShown() and row.tag:GetText() == " (Complete)", "(Complete) kept")
+	local rowW = row:GetWidth() / L.k
+	local Q = L.quest
+	local tagR = Q.padL + Q.ready.w + Q.ready.gap + row.title:GetWidth() / L.k + row.tag:GetStringWidth() / L.k
+		+ (row.check:IsShown() and Q.check.gap + Q.check.w or 0)
+	T.ok(tagR <= rowW - Q.padR + 1e-6, "the tag and the check inside the row's padding")
+	row:GetScript("OnEnter")(row)
+	T.ok(GameTooltip:IsOwned(row), "hover: the tooltip")
+	T.eq(WOW.tooltip.lines[1].text, full .. " (Complete)", "the whole name and its (Complete)")
+	T.near(WOW.tooltip.lines[1].r, ns.C.done[1], 0.01, "in the title's colour")
+	row:GetScript("OnLeave")(row)
+	T.ok(not GameTooltip:IsOwned(row) or not GameTooltip:IsShown(), "gone on leave")
 end)

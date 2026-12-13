@@ -1,9 +1,11 @@
 -- Clean Quest Log: the pane headers (header-ux round 2, built 11 Dec 2026 as "build 1: headers"; they replace the
--- toolbar row): one header component on top of the list and of the page. The list's: the All | Ready tabs (Ready
--- filters the list to quests ready to turn in), the search box, the fold button (- / +). The page's: the selected
--- quest's zone and level, and the Map button at the right end (it opens and shuts the chain pane, which widens the
--- window: build 2). The chain pane's own header is built from the same component (ns.Header, UI/Drawer). Also the
--- cog, beside the close box in the title bar. The cog's menu is in Settings/Ideas.lua.
+-- toolbar row): one header component on top of the list and of the page. The list's: the search glass at the left
+-- (13 Dec 2026, the user's: after Clean Quest Tracker's, it grows over the header), the All | Ready tabs at the right
+-- (Ready filters the list to quests ready to turn in), the fold button (- / +). The page's: the selected
+-- quest's zone and level, and the Map button at the right end (the design round's B1 tab since build C, 12 Dec 2026:
+-- no rule before it, a fill under the mouse; it opens and shuts the chain pane, which widens the window: build 2). The
+-- chain pane's own header is built from the same component (ns.Header, UI/Drawer). The cog beside the close box is
+-- built here too, by UI/Header/TitleBar.lua's ns.BuildCog, after the headers (its menu: Settings/Ideas.lua).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -68,11 +70,9 @@ local function divider(h)
 	return d
 end
 
--- The headers' centre line for the frame picked: units down from a header's top (L.head.mid).
+-- The headers' centre line: units down from a header's top (L.head.mid).
 function ns.HeadMid()
-	local id, detail = ns.Theme()
-	local mid = L.head.mid
-	return id == "classic" and mid.classic or mid[detail]
+	return L.head.mid
 end
 
 -- Where a header's row puts something: its left edge x units in from the header's left (its right edge in from the
@@ -98,11 +98,21 @@ local function tabAt(b, h, x)
 	b:SetPoint("TOPLEFT", h, "TOPLEFT", U(x), 0)
 end
 
+-- A tab with `hoverFill` (the Map tab, B1) also lights under the mouse: L.pageHead.map's hover (white) when shut,
+-- onHover (gold) when chosen; `fillKey` keeps the gradient set last.
 local function tabLook(b)
-	local c = (b.on and not b.off) and C.gold or (b.off and C.headOff) or (b.hover and C.headHover) or C.headLabel
+	local chosen = b.on and not b.off
+	local hov = b.hoverFill and b.hover and not b.off
+	local c = chosen and (hov and C.headOnHover or C.gold) or (b.off and C.headOff) or (b.hover and C.headHover)
+		or C.headLabel
 	b.label:SetTextColor(c[1], c[2], c[3])
-	b.lit:SetShown(b.on and not b.off)
-	b.under:SetShown(b.on and not b.off)
+	local key = hov and (chosen and "onHover" or "hover") or (chosen and "tabOn")
+	if b.hoverFill and key and key ~= b.fillKey then
+		b.fillKey = key
+		fade(b.lit, key == "hover" and { 1, 1, 1 } or C.gold, unpack(L.pageHead.map[key] or L.head.tabOn))
+	end
+	b.lit:SetShown(key and true or false)
+	b.under:SetShown(chosen)
 	if b.icon then
 		b.icon:SetDesaturated(b.off and true or false)
 		local v = b.off and 0.6 or 1
@@ -152,12 +162,13 @@ local function tab(h, text, iconW, iconH, onClick)
 	return b
 end
 
--- Lays a tab's parts out for its state and count; returns its width in units.
+-- Lays a tab's parts out for its state and count; returns its width in units (`pad`: the tab's own, else the header's).
 local function setTab(b, on, count, off)
 	local H = L.head
+	local pad = b.pad or H.pad
 	b.on, b.off = on and true or false, off and true or false
 	b.count:SetText(count or "")
-	local x = H.pad
+	local x = pad
 	if b.icon then
 		at(b.icon, b, x)
 		x = x + b.iconW + H.gap
@@ -169,7 +180,7 @@ local function setTab(b, on, count, off)
 		at(b.count, b, x)
 		x = x + width(b.count)
 	end
-	x = x + H.pad
+	x = x + pad
 	b:SetWidth(U(x))
 	tabLook(b)
 	return x
@@ -178,52 +189,6 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 -- Building: the two headers, Classic's top line, the cog
 ------------------------------------------------------------------------------------------------------------------------
-local function buildSearch(h)
-	local sb = CreateFrame("EditBox", "CleanQuestLogSearchBox", h, "SearchBoxTemplate")
-	F.search = sb
-	local s = L.search
-	sb:SetAutoFocus(false)
-	sb:SetHeight(U(s.h))
-	sb:SetFont(ns.FRIZ, U(s.font), "")
-	sb:SetTextColor(1, 1, 1)
-	-- Inside the box: glass, text and placeholder at the mock's insets (the frame starts artL right of the box).
-	if sb.searchIcon then
-		sb.searchIcon:ClearAllPoints()
-		sb.searchIcon:SetSize(U(s.icon.w), U(s.icon.w))
-		sb.searchIcon:SetPoint("LEFT", sb, "LEFT", U(s.icon.x - s.artL), 0)
-	end
-	sb:SetTextInsets(U(s.textL - s.artL), U(s.textR), 0, 0)
-	if sb.Instructions then
-		sb.Instructions:SetText("Search")
-		sb.Instructions:SetFont(ns.FRIZ, U(s.font), "")
-		sb.Instructions:SetTextColor(s.hint[1], s.hint[2], s.hint[3])
-		sb.Instructions:ClearAllPoints()
-		sb.Instructions:SetPoint("TOPLEFT", sb, "TOPLEFT", U(s.textL - s.artL), 0)
-		sb.Instructions:SetPoint("BOTTOMRIGHT", sb, "BOTTOMRIGHT", -U(s.textR), 0)
-	end
-	sb:HookScript("OnTextChanged", function(self)
-		if ns.SetSearch then
-			ns.SetSearch(self:GetText() or "")
-		end
-	end)
-	sb:SetScript("OnEscapePressed", function(self)
-		if (self:GetText() or "") ~= "" then
-			self:SetText("")
-		else
-			self:ClearFocus()
-		end
-	end)
-	sb:SetScript("OnEnterPressed", function(self)
-		self:ClearFocus()
-	end)
-	if sb.clearButton then
-		sb.clearButton:HookScript("OnClick", function()
-			sb:SetText("")
-			sb:SetFocus()
-		end)
-	end
-end
-
 local function buildListHead()
 	local LH = L.listHead
 	local h = header(LH.x, LH.w)
@@ -247,7 +212,7 @@ local function buildListHead()
 			{ key = "Experience", value = "+" .. ns.Logic.Fmt(M and M.readyXP or 0) .. " XP" },
 		})
 	end
-	buildSearch(h)
+	ns.BuildSearch(h) -- the glass and its well (UI/Header/Search.lua)
 	-- The fold button: shuts every zone, or opens them all when any is shut (Logic.ToggleAll).
 	local fold = ns.RedSquare(h, { w = L.head.ctl, h = L.head.ctl, glyph = L.head.glyph }, "GlyphMinus")
 	F.fold = fold
@@ -268,7 +233,7 @@ local function buildPageHead()
 	F.pageHead = h
 	h.zone = ns.Text(h, L.head.font, C.headLabel)
 	h.level = ns.Text(h, L.head.sec, C.headSec)
-	h.divider = divider(h)
+	-- The Map button: the design round's B1 tab (build C), lit while the pane is open, a fill under the mouse.
 	F.mapBtn = tab(h, "Map", PH.icon, PH.icon, function(self)
 		if not self.off and ns.PaneCan() then
 			ns.SetDrawer(not ns.DrawerIsOpen())
@@ -277,6 +242,7 @@ local function buildPageHead()
 			end
 		end
 	end)
+	F.mapBtn.pad, F.mapBtn.hoverFill = PH.map.pad, true
 	local icon = F.mapBtn.icon
 	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie") then
 		icon:SetTexture(MAP_ICON)
@@ -304,28 +270,11 @@ local function buildTopLine()
 	ns.Place(t, f, S.xl, L.head.topLine, S.xr - S.xl, L.head.line)
 end
 
--- The cog, beside the close box: the same red face, a gold cog.
-local function buildCog()
-	local f = ns.frame
-	local cog = ns.RedSquare(f, L.cog, "GlyphCog")
-	F.cog = cog
-	ns.PlaceBox(cog, f, L.cog)
-	cog:SetScript("OnEnter", function(self)
-		ns.Tip(self, "Options")
-	end)
-	cog:SetScript("OnLeave", GameTooltip_Hide)
-	cog:SetScript("OnClick", function(self)
-		if ns.OpenIdeaMenu then
-			ns.OpenIdeaMenu(self)
-		end
-	end)
-end
-
 function ns.BuildToolbar()
 	buildListHead()
 	buildPageHead()
 	buildTopLine()
-	buildCog()
+	ns.BuildCog() -- UI/Header/TitleBar.lua
 end
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -345,8 +294,6 @@ function ns.RenderPageHead()
 	local mapW = setTab(F.mapBtn, can and ns.DrawerIsOpen(), nil, not can)
 	local right = PH.w - PH.endGap - mapW
 	tabAt(F.mapBtn, h, right)
-	right = right - H.divider.w
-	at(h.divider, h, right)
 	h.zone:SetText(q and q.zone or "")
 	h.level:SetText((q and (q.level or 0) > 0) and ("Level " .. q.level) or "")
 	-- The zone gives way first: it is cut short before it reaches the level's room.
@@ -358,39 +305,51 @@ function ns.RenderPageHead()
 	at(h.level, h, PH.zoneL + zw + PH.levelGap)
 end
 
+-- The All | Ready tabs at their places (F.listTabsX, from ns.RenderToolbar), dx units to the right (the search slips
+-- them right as its well grows over them: UI/Header/Search.lua sets F.listTabsDX).
+function ns.PlaceListTabs()
+	local X, h = F.listTabsX, F.listHead
+	if not X then
+		return
+	end
+	local dx = F.listTabsDX or 0
+	tabAt(F.all, h, X.all + dx)
+	at(h.divider, h, X.divider + dx)
+	tabAt(F.ready, h, X.ready + dx)
+end
+
 -- The list's header for the current model, filter and ideas; allOn (from Logic.Rows): every zone shown is open, so
--- the fold button shuts them (minus), else it opens them (plus).
+-- the fold button shuts them (minus), else it opens them (plus). The search glass leads at the tabs' old start, past
+-- the book's ring (L.listHead.tabX); the tabs end foldGap before the fold button.
 function ns.RenderToolbar(allOn)
 	local M = ns.M
 	local LH, H = L.listHead, L.head
 	local h = F.listHead
 	local ready = ns.S.flt == "ready"
-	local x = LH.tabX - LH.x
-	tabAt(F.all, h, x)
-	x = x + setTab(F.all, not ready, M and (M.count .. "/" .. M.max) or "0/0")
-	at(h.divider, h, x)
-	x = x + H.divider.w
-	tabAt(F.ready, h, x)
-	x = x + setTab(F.ready, ready, tostring(M and M.readyN or 0))
 	local right = LH.w - LH.endGap - H.ctl
 	at(F.fold, h, right)
 	if allOn ~= nil then
 		F.fold.allOn = allOn
 		ns.Media(F.fold.glyph, allOn and "GlyphMinus" or "GlyphPlus")
 	end
-	-- The search box takes the rest (its frame is moved by the template art's overhang).
-	local s = L.search
-	local x0, x1 = x + LH.searchGap, right - LH.foldGap
+	local allW = setTab(F.all, not ready, M and (M.count .. "/" .. M.max) or "0/0")
+	local readyW = setTab(F.ready, ready, tostring(M and M.readyN or 0))
+	local x = right - LH.foldGap - readyW - H.divider.w - allW
+	F.listTabsX = { all = x, divider = x + allW, ready = x + allW + H.divider.w }
+	ns.PlaceListTabs()
+	-- The search: the glass at the left, its well from there to the tabs' end while open (UI/Header/Search.lua).
+	F.searchX = { LH.tabX - LH.x, right - LH.foldGap }
 	local search = ns.Idea("search")
 	F.search:SetShown(search)
-	at(F.search, h, x0 + s.artL)
-	F.search:SetWidth(U(x1 - x0 - s.artL - s.artR))
 	if not search then
+		ns.CloseSearch() -- a hidden box mustn't keep filtering the list
 		F.search:ClearFocus()
 		if (F.search:GetText() or "") ~= "" then
-			F.search:SetText("") -- a hidden box mustn't keep filtering the list
+			F.search:SetText("")
 		end
 	end
-	F.headTopLine:SetShown(not ns.ThemeOn())
+	F.searchBtn:SetShown(search and not ns.SearchOpen())
+	ns.PlaceSearch()
+	F.headTopLine:Show()
 	ns.RenderPageHead()
 end

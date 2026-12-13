@@ -1,7 +1,7 @@
--- Clean Quest Log: the Questie bridge's rewards (the chain pane's tray, build 2): reputation from a quest's
--- reputationReward, and the items a quest rewards from QuestieDB's public item entity (LibQuestieDB.Item, its
--- questRewards field) turned round into quest -> items by an index built a slice per frame. Extends ns.Questie
--- (Data/Questie.lua).
+-- Clean Quest Log: the Questie bridge's rewards (the chain pane's tray, build 2; the selection panel since the design
+-- round's P3): reputation from a quest's reputationReward, and the items a quest rewards from QuestieDB's public item
+-- entity (LibQuestieDB.Item, its questRewards field) turned round into quest -> items by an index built a slice per
+-- frame; the panel's items from the log's details first. Extends ns.Questie (Data/Questie.lua).
 local _, ns = ...
 local Q = ns.Questie -- created in Data/Questie.lua
 
@@ -158,4 +158,93 @@ end
 -- The index's state, for /cql check and the tests: nil, "building", "ready" or "none".
 function Q.ItemsState()
 	return index.state
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The selection panel's items (UI/Drawer/Tray.lua): the chain's last step's, from its final details when the log has
+-- read them, else from the database's index; the selected quest's own from its details
+------------------------------------------------------------------------------------------------------------------------
+-- An item's name, quality and icon as far as the client knows them (the name is nil until the item is loaded).
+local function itemInfo(id)
+	local name, quality, icon
+	local get = rawget(_G, "GetItemInfo") or (C_Item and C_Item.GetItemInfo)
+	if type(get) == "function" then
+		local ok, n, _, q, _, _, _, _, _, _, ic = pcall(get, id)
+		if ok then
+			name, quality, icon = n, q, ic
+		end
+	end
+	if not icon and C_Item and type(C_Item.GetItemIconByID) == "function" then
+		local ok, ic = pcall(C_Item.GetItemIconByID, id)
+		if ok then
+			icon = ic
+		end
+	end
+	return name, quality, icon
+end
+
+-- Asks the client to load an item once; the panel is drawn again when it arrives.
+local waiting = {}
+local function want(id)
+	if waiting[id] or not (Item and Item.CreateFromItemID) then
+		return
+	end
+	waiting[id] = true
+	local ok, item = pcall(Item.CreateFromItemID, Item, id)
+	if ok and item and item.ContinueOnItemLoad then
+		item:ContinueOnItemLoad(function()
+			ns.RenderTray()
+		end)
+	end
+end
+
+-- A details entry's items as the panel keeps them (the quest log's kind and index for the game's own tooltip).
+local function copyItems(list, questID)
+	local out = {}
+	for _, it in ipairs(list or {}) do
+		out[#out + 1] = { itemID = it.itemID, name = it.name, texture = it.texture, quality = it.quality,
+			count = it.count, kind = it.kind, index = it.index, questID = questID }
+	end
+	return out
+end
+
+-- The items quest `id` rewards (Logic.ChainRewards' itemsOf): { items = { { itemID, name, texture, quality } },
+-- choose, nChoice, guess } or nil while unknown. A final details entry (the quest is in the log and was read) knows:
+-- its choices first (choose, nChoice of them), then what it gives besides. Otherwise the database's quest -> items
+-- index, which can't tell a choice from a reward: guess with more than one item ("one or more of": the user, 13 Dec
+-- 2026; Jail Break! gives one of two blades and Ward of the Elements besides). Logic.GiveSplit reads it.
+function Q.PanelItems(id)
+	local e = ns.Snapshot.Details.Get(id)
+	if e and e.final then
+		local items = copyItems(e.choices, id)
+		for _, it in ipairs(copyItems(e.rewards, id)) do
+			items[#items + 1] = it
+		end
+		return { items = items, choose = #e.choices > 0, nChoice = #e.choices }
+	end
+	local ids = Q.ItemsFor(id)
+	if not ids then
+		return nil
+	end
+	local out = {}
+	for _, item in ipairs(ids) do
+		local name, quality, icon = itemInfo(item)
+		if not name then
+			want(item)
+		end
+		out[#out + 1] = { itemID = item, name = name, texture = icon, quality = quality }
+	end
+	return { items = out, choose = false, nChoice = 0, guess = #out > 1 }
+end
+
+-- Quest id's reputation (Logic.ChainRewards' repOf).
+function Q.RepOf(id)
+	return Q.Rewards(id).rep
+end
+
+-- Quest id's own rewards (in the log): its details' money, choices and fixed items; Questie's reputation.
+function Q.QuestRewards(id)
+	local e = ns.Snapshot.Details.Get(id)
+	return { money = e and e.money or 0, choose = copyItems(e and e.choices, id),
+		fixed = copyItems(e and e.rewards, id), rep = Q.RepOf(id) }
 end

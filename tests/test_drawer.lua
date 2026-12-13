@@ -1,5 +1,6 @@
 -- drawer (build 2): the chain pane inside the wider window: want / sync, the window widening at once to 1094 and back
--- with its left edge kept, what moves with the right side, the C2 seam and the tray, the shut anchor put back (unless
+-- with its left edge kept, what moves with the right side, the C2 seam and the selection panel's, the shut anchor put
+-- back (unless
 -- the wide window was dragged), draw order and input, the Map button and its one gate (ns.PaneCan).
 local function open(sel, opts)
 	T.MockLog()
@@ -49,10 +50,19 @@ local function checkOrder(ns)
 	local L = f:GetFrameLevel()
 	T.eq(F.face:GetFrameLevel(), L + 10, "face at L+10")
 	T.eq(f.NineSlice:GetFrameLevel(), L + 11)
-	for _, top in ipairs({ F.drawer, F.tray }) do
-		T.eq(top:GetFrameLevel(), L + 12, "the pane and the tray are ordinary children (L+12)")
+	T.eq(F.tray:GetParent(), F.drawerBody, "the panel is the pane body's: over its plate, beside its scroll area")
+	for _, top in ipairs({ F.drawer }) do
+		T.eq(top:GetFrameLevel(), L + 12, "the pane is an ordinary child (L+12)")
 		for _, d in ipairs(under(top)) do
-			if d ~= top then
+			if d == F.drawerGrip or d == F.tabGrip then
+				-- the thumbs' grips (ns.ThumbDrag: the chain's and, since 13 Dec 2026, the chain panel's tabs'), the
+				-- exceptions: raised over every other frame in their area
+				for _, o in ipairs(under(d == F.tabGrip and F.tabArea or F.drawerArea)) do
+					if o ~= d then
+						T.ok(d:GetFrameLevel() > o:GetFrameLevel(), "the grip over the chain's rows")
+					end
+				end
+			elseif d ~= top then
 				T.eq(d:GetFrameLevel(), d:GetParent():GetFrameLevel() + 1, "each descendant at its parent's level + 1")
 			end
 			T.ok(d:GetFrameLevel() < F.seams:GetFrameLevel(), "under the seams (L+20)")
@@ -64,7 +74,7 @@ local function checkOrder(ns)
 		end
 	end
 	T.ok(F.face:IsMouseEnabled())
-	T.ok(F.drawer:IsMouseEnabled() and F.tray:IsMouseEnabled(), "the pane and the tray take the mouse")
+	T.ok(F.drawer:IsMouseEnabled() and F.tray:IsMouseEnabled(), "the pane and the panel take the mouse")
 end
 
 T.test("want and sync", function()
@@ -96,9 +106,12 @@ T.test("opening widens the window at once to 1094, its left edge kept; a quest w
 	box(ns, F.tray, L.tray, "tray")
 	box(ns, F.close, { x = L.close.x + 258, y = L.close.y, w = L.close.w, h = L.close.h }, "close")
 	box(ns, F.cog, { x = L.cog.x + 258, y = L.cog.y, w = L.cog.w, h = L.cog.h }, "cog")
-	ns.SelectQuest(2741) -- no chain: since build 3 the pane stays open on its map and "Where to go"
+	ns.SelectQuest(2741) -- no chain: since build 3 the pane stays open on its map (and, since P3, the panel)
 	T.eq(ns.DrawerIsOpen(), true, "a quest with no chain keeps the pane open")
-	T.eq(ns.F.chainSub.label:GetText(), "Where to go", "no chain: the sub-header reads Where to go")
+	T.eq(ns.F.chainSub:IsShown(), false, "no chain: no sub-header")
+	local _, py, _, ph = rel(F.tray, ns.frame)
+	T.near(py + ph, L.sec.b0, 0.01, "no chain: the panel still ends on the footer's foot")
+	T.near(py, L.wing.y + L.head.cap + L.head.line + ns.F.mapH, 0.01, "and runs up to the map")
 	ns.SetDrawer(false)
 	T.eq(ns.DrawerIsOpen(), false)
 	T.eq(ns.S.want, false)
@@ -109,7 +122,7 @@ T.test("opening widens the window at once to 1094, its left edge kept; a quest w
 	box(ns, F.close, L.close, "close back")
 end)
 
-T.test("the seams: C2 shown only open, the footer seam to the frame's inside edge either way", function()
+T.test("the seams: C2 and the panel's shown only open, the footer seam to C2 open, to the inside edge shut", function()
 	local ns = open(6184)
 	local L, F = ns.Layout, ns.F
 	local S, parts = L.sec, F.seamParts
@@ -118,9 +131,18 @@ T.test("the seams: C2 shown only open, the footer seam to the frame's inside edg
 	T.near(x + w / 2, S.c2, 0.01, "C2 centred on 829.9")
 	local fx, _, fw = rel(parts[2], ns.frame)
 	T.near(fx, S.xl, 0.01)
-	T.near(fx + fw, S.xr + 258, 0.01, "footer seam to 1086.2 open")
+	T.near(fx + fw, S.c2, 0.01, "footer seam to C2 open: the panel runs down beside the footer")
+	T.ok(parts[5]:IsShown(), "the panel's seam on a chain")
+	local px, py, pw, ph = rel(parts[5], ns.frame)
+	T.near(px, L.wing.x, 0.01)
+	T.near(pw, L.wing.w, 0.01)
+	T.near(py, S.b0 - 133 - S.seam, 0.01, "above the 133-high panel")
+	T.near(ph, S.seam, 0.01)
+	ns.SelectQuest(2741)
+	T.eq(parts[5]:IsShown(), false, "no chain: no seam, the panel runs up to the map")
 	ns.SetDrawer(false)
 	T.eq(parts[4]:IsShown(), false, "no C2 seam shut")
+	T.eq(parts[5]:IsShown(), false, "no panel seam shut")
 	fx, _, fw = rel(parts[2], ns.frame)
 	T.near(fx + fw, S.xr, 0.01, "footer seam to 828.2 shut")
 end)
@@ -236,6 +258,59 @@ T.test("the page header's Map button: opens and closes the pane, chosen while op
 	ns.S.want = false
 	map:Click()
 	T.eq(ns.S.want, false, "a greyed Map does nothing")
+end)
+
+T.test("the Map button is the B1 tab: no rule before it, pad 7.2, a fill under the mouse, shut and open", function()
+	local ns = open(6184)
+	local F, C, L = ns.F, ns.C, ns.Layout
+	local map, PH = F.mapBtn, L.pageHead
+	T.eq(F.pageHead.divider, nil, "no rule before the Map tab")
+	local grads = {}
+	map.lit.SetGradient = function(_, _, bottom, top)
+		grads[#grads + 1] = { top.r, top.g, top.b, top.a, bottom.a }
+	end
+	local function last()
+		return grads[#grads]
+	end
+	local function near(g, rgb, a, what)
+		T.near(g[1], rgb[1], 1e-6, what .. ": red")
+		T.near(g[2], rgb[2], 1e-6, what .. ": green")
+		T.near(g[3], rgb[3], 1e-6, what .. ": blue")
+		T.near(g[4], a[1], 1e-6, what .. ": top alpha")
+		T.near(g[5], a[2], 1e-6, what .. ": foot alpha")
+	end
+	-- its parts: pad, icon, gap, label, pad; its right edge on the header's end (flush to C2, as the mock's B1)
+	local l, _, w = rel(map, F.pageHead)
+	T.near(w / L.k, PH.map.pad * 2 + PH.icon + L.head.gap + map.label:GetStringWidth() / L.k, 1e-6, "pad 7.2 each side")
+	T.near((l + w) / L.k, PH.w - PH.endGap, 1e-6, "flush to the header's right end")
+	local il = rel(map.icon, map)
+	T.near(il / L.k, PH.map.pad, 1e-6, "the icon 7.2 in")
+	-- open, then open under the mouse: the fill warms, the label goes light gold; the underline stays
+	T.ok(ns.DrawerIsOpen() and map.lit:IsShown() and map.under:IsShown(), "open: lit and underlined")
+	WOW.RunScript(map, "OnEnter")
+	near(last(), C.gold, PH.map.onHover, "open, hovered")
+	T.ok(map.lit:IsShown() and map.under:IsShown(), "open, hovered: still lit and underlined")
+	T.near((map.label:GetTextColor()), C.headOnHover[1], 1e-6, "open, hovered: light gold label")
+	-- a click shuts it with the pointer still on it: the white fill, no underline
+	map:Click()
+	T.eq(ns.DrawerIsOpen(), false)
+	near(last(), { 1, 1, 1 }, PH.map.hover, "shut, hovered")
+	T.ok(map.lit:IsShown() and not map.under:IsShown(), "shut, hovered: a fill, no underline")
+	T.near((map.label:GetTextColor()), C.headHover[1], 1e-6, "shut, hovered: the hover label")
+	WOW.RunScript(map, "OnLeave")
+	T.ok(not map.lit:IsShown() and not map.under:IsShown(), "shut: no fill")
+	T.near((map.label:GetTextColor()), C.headLabel[1], 1e-6, "shut: the label colour")
+	-- open again, the pointer gone: the chosen tab's 2 % to 15 %
+	map:Click()
+	near(last(), C.gold, L.head.tabOn, "open")
+	T.near((map.label:GetTextColor()), C.gold[1], 1e-6, "open: gold label")
+	-- greyed (Questie loading): no fill under the mouse
+	ns = open(6184, { ready = false })
+	map = ns.F.mapBtn
+	WOW.RunScript(map, "OnEnter")
+	T.ok(map.off and not map.lit:IsShown() and not map.under:IsShown(), "greyed: no fill under the mouse")
+	T.near((map.label:GetTextColor()), C.headOff[1], 1e-6, "greyed: the grey label")
+	WOW.RunScript(map, "OnLeave")
 end)
 
 T.test("ns.PaneCan: Questie absent, its database alone, loading, ready with and without a chain", function()

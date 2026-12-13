@@ -52,8 +52,9 @@ During the restructure nothing is copied to the game folder until the one in-gam
 - **Never call `open_application` on WoW.** It is always open. Grants needed: "World of Warcraft" (full; that is
   the launcher), **then "wow.exe"** (full: the game window belongs to it; without it the game is hidden from
   screenshots), and "File Explorer" (click tier). If keys are blocked because another window is in front, click once
-  on the game at a neutral spot (`CLAUDE.local.md`), or ask the user; if it is Discord's in-game overlay, only the
-  user can turn it off. If focus is lost, stop and ask.
+  on the game at a neutral spot (`CLAUDE.local.md`), or ask the user; if it is Discord's in-game overlay, wait a
+  minute and retry the screenshot (it blanks captures only while full screen; up to ~5 minutes), then ask the user
+  to turn it off. If focus is lost, stop and ask. On this machine the user skill `wow-ingame-check` has the steps.
 - Probes can reach the add-on's namespace as `CleanQuestLog._internal` (e.g. `.F.chainRows`, `.Questie.Quest(id)`).
   `/run print(CleanQuestLog._internal.lastError)` should print nil (`Data/Snapshot.lua` stores a failed read's error
   there).

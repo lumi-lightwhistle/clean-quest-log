@@ -49,7 +49,7 @@ local function chipList(q)
 	end
 	if q.tag then
 		local ti = Logic.TYPE_ICON[q.tag]
-		local media = ti and ns.Idea("icons") and (ti == "dungeon" and "DungeonIcon" or "PvPIcon") or nil
+		local media = ti and ns.Idea("icons") and (ti == "dungeon" and "Dungeon" or "PvPIcon") or nil
 		out[#out + 1] = { text = q.tag, icon = media, w = 13, h = 13 }
 	end
 	return out
@@ -103,7 +103,7 @@ function K.FirstPara(ctx, fs, top, text)
 	return K.PlacePara(fs, P.body, x0, top, W, text)
 end
 
--- Title (.ph h2): Morpheus 19, wraps; Read aloud (14.4, 3 down) 8 to its right when Spoken can read the quest.
+-- Title (.ph h2): Morpheus (L.type.title), wraps; Read aloud (14.4, 3 down) 8 to its right when Spoken can read the quest.
 -- With ink rules the block is 9 taller, the knot and its lines in a band at its bottom (UI/Page/PageInk.lua).
 local function title(ctx, top)
 	local q, B, content, W, x0, play = ctx.q, ctx.B, ctx.content, ctx.W, ctx.x0, ctx.play
@@ -140,14 +140,20 @@ local function chipRow(ctx, top, chips)
 		end
 		local cy = top + y + P.chip.lh / 2
 		if ch.icon then
+			local swirl = false
 			if ch.icon == "ready" then
 				ns.ReadyIcon(c.icon)
 			else
-				ns.Media(c.icon, ch.icon)
+				swirl = ns.SetIcon(c.icon, ch.icon) -- the dungeon's swirl (13 Dec 2026): bigger, centred on its box
 			end
-			c.icon:SetSize(U(ch.w), U(ch.h))
 			c.icon:ClearAllPoints()
-			c.icon:SetPoint("LEFT", content, "TOPLEFT", U(x0 + x), -U(cy))
+			if swirl then
+				c.icon:SetSize(U(ch.w * L.swirl), U(ch.h * L.swirl))
+				c.icon:SetPoint("CENTER", content, "TOPLEFT", U(x0 + x + ch.w / 2), -U(cy))
+			else
+				c.icon:SetSize(U(ch.w), U(ch.h))
+				c.icon:SetPoint("LEFT", content, "TOPLEFT", U(x0 + x), -U(cy))
+			end
 			c.icon:Show()
 		else
 			c.icon:Hide()

@@ -11,7 +11,9 @@ Sources:
   mock's CSS with numpy, supersampled 4x. MOD textures bake 1 - a + a x colour so that a multiply matches CSS
   mix-blend-mode: multiply.
 - Cog.tga is CleanQuestTracker's Media/Settings.tga (the user's own art), copied byte for byte from the copy kept in
-  tools/art-src/Settings.tga.
+  tools/art-src/Settings.tga. PartyIcon.tga is CleanQuestTracker's Media/PartyIcon.tga (its party badge's icon; the
+  chain rows' party count, 12 Dec 2026), likewise from tools/art-src/PartyIcon.tga. Search.tga is CleanQuestTracker's
+  Media/Search.tga (its search glass; the list header's search, 13 Dec 2026), likewise from tools/art-src/Search.tga.
 - EliteIcon.tga is the mock's ico_elite.png (the game's own group icon), used only if the atlas is missing; read from
   the copy kept in tools/art-src/ico_elite.png.
 - SectionPlate.tga is the panes build's frame plate (../CQL-session-prompts/17-build-handoff/art/sections/, cut
@@ -32,6 +34,8 @@ MEDIA = os.path.join(ROOT, "Media")
 SRC = os.path.join(TOOLS, "art-src")
 MOCK_ASSETS = SRC  # holds ico_elite.png, copied from the mock's assets folder
 CQT_COG = os.path.join(SRC, "Settings.tga")  # copied from Clean Quest Tracker's Media folder
+COPIES = {"Cog": CQT_COG, "PartyIcon": os.path.join(SRC, "PartyIcon.tga"),
+          "Search": os.path.join(SRC, "Search.tga")}  # byte-for-byte copies
 SS = 4
 
 
@@ -308,6 +312,51 @@ def bead(fill, ring=None, ring_w=0.0, rim=None, rim_w=0.0):
     return down(img)
 
 
+def seg_dist(x, y, ax, ay, bx, by):
+    """Distance from each point to the segment a-b."""
+    dx, dy = bx - ax, by - ay
+    t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
+    return np.hypot(x - (ax + t * dx), y - (ay + t * dy))
+
+
+def bead2(box, px, r, fill, ring=None, ring_w=0.0, rim=None, rim_w=0.0, halo=None, tick=None):
+    # The chain's beads after the beads round (the user's picks, 13 Dec 2026; the playground's bead()): a disc of
+    # radius r centred on a `box`-unit square in px, a dark rim outside it, or a ring inside it on a dark fill; a gold
+    # halo (radius r + 2.2, 0.9 wide, 85 %) round yours; a done bead's tick (the playground's path, k = r / 4,
+    # 1.1k wide with round ends) in `tick`. A numbered bead's digit is a font string over it.
+    x, y = grid(box, box, px, px)
+    c = box / 2
+    d = np.sqrt((x - c) ** 2 + (y - c) ** 2)
+    img = np.zeros(x.shape + (4,))
+    if halo:
+        on = np.abs(d - (r + 2.2)) <= 0.45
+        img[on, :3] = hexrgb(halo)
+        img[on, 3] = 0.85
+    if rim:
+        on = d <= r + rim_w
+        img[on, :3] = hexrgb(rim)
+        img[on, 3] = 1.0
+    on = d <= r
+    img[on, :3] = hexrgb(fill)
+    img[on, 3] = 1.0
+    if ring:
+        img[on & (d > r - ring_w), :3] = hexrgb(ring)
+    if tick:
+        k = r / 4
+        pts = [(c - 2.1 * k, c + 0.1 * k), (c - 0.6 * k, c + 1.6 * k), (c + 2.2 * k, c - 1.6 * k)]
+        dist = np.minimum(seg_dist(x, y, *pts[0], *pts[1]), seg_dist(x, y, *pts[1], *pts[2]))
+        img[dist <= max(0.9, 1.1 * k) / 2, :3] = hexrgb(tick)
+    return down(img)
+
+
+def path_dash():
+    # The rail ahead of you (the beads round, 13 Dec 2026): dashes 3 on / 2 off, one 5-unit period in 16 px, 2 units
+    # wide. White, tinted; each gap's texture coordinates fit a whole number of dashes (UI/Drawer/ChainBeads.lua).
+    _, y = grid(2.0, 5.0, 4, 16)
+    a = (y < 3.0).astype(np.float64)
+    return down(solid(np.ones(3), a))
+
+
 def map_area():
     # The map's objective area (the mock's .area): an ellipse filled with a radial red, rgba(150,24,8) at 30 % in the
     # middle, 18 % at 75 %, 6 % at the rim, and a 0.8-unit dashed rim rgba(110,14,4,.85); drawn on a 40-unit square in
@@ -371,13 +420,109 @@ def copied_png(name, size):
     return bleed(out)
 
 
+def lock_glyph(unlocked, size=64):
+    # The lock beside the cog (13 Dec 2026, the pane-size round's M3): a padlock in the cog glyph's own style
+    # (tools/art-src/g_cog.png: gold lit #f6d430 at the top to #eab416 at the foot, a black copy 3 px down and right
+    # under it, the same 6..60 box of the 64 canvas), shut, or open with its shackle lifted and swung left. Drawn at
+    # 4x and averaged down; the keyhole is clear.
+    from PIL import ImageDraw
+    k = 4 * size // 64
+    S = size * 4
+
+    def shape():
+        m = Image.new("L", (S, S), 0)
+        d = ImageDraw.Draw(m)
+        bx0, by0, bx1, by1 = 12 * k, 30 * k, 52 * k, 58 * k  # the body
+        d.rounded_rectangle((bx0, by0, bx1, by1), radius=5 * k, fill=255)
+        lift = 7 * k if unlocked else 0
+        shift = -9 * k if unlocked else 0
+        cx, top, r_out, r_in = 32 * k + shift, 8 * k - lift, 15 * k, 8 * k  # the shackle: a ring, cut at its middle
+        ring = Image.new("L", (S, S), 0)
+        rd = ImageDraw.Draw(ring)
+        rd.rounded_rectangle((cx - r_out, top, cx + r_out, by0 + 4 * k), radius=r_out, fill=255)
+        rd.rounded_rectangle((cx - r_in, top + (r_out - r_in), cx + r_in, by0 + 4 * k), radius=r_in, fill=0)
+        if unlocked:  # the right leg ends above the body
+            rd.rectangle((cx + r_in, by0 - 9 * k - lift // 2, cx + r_out + 1, by0 + 4 * k), fill=0)
+        m = Image.fromarray(np.maximum(np.asarray(m), np.asarray(ring)))
+        d = ImageDraw.Draw(m)
+        d.ellipse((28 * k, 38 * k, 36 * k, 46 * k), fill=0)  # the keyhole
+        d.polygon(((30 * k, 44 * k), (34 * k, 44 * k), (35 * k, 52 * k), (29 * k, 52 * k)), fill=0)
+        return np.asarray(m, dtype=np.float64) / 255.0
+
+    a = shape()
+    sh = np.zeros_like(a)
+    o = 3 * k
+    sh[o:, o:] = a[:-o, :-o]
+    ys = np.linspace(0, 1, S)[:, None] * np.ones((1, S))
+    top, foot = np.array([246, 212, 48]) / 255.0, np.array([234, 181, 20]) / 255.0
+    rgb = top[None, None, :] * (1 - ys[..., None]) + foot[None, None, :] * ys[..., None]
+    alpha = np.maximum(a, sh)
+    col = (rgb * a[..., None]) / np.maximum(alpha[..., None], 1e-6)  # the gold over the black shadow
+    big = np.dstack([col, alpha])
+    small = big.reshape(size, 4, size, 4, 4).mean(axis=(1, 3))
+    rgbp = small[..., :3] * small[..., 3:4]
+    out = np.zeros((size, size, 4))
+    out[..., 3] = small[..., 3]
+    out[..., :3] = rgbp / np.maximum(small[..., 3:4], 1e-6)
+    return bleed(out)
+
+
+def grip_pill(w=16, h=64):
+    # The grab pill on each draggable border while the lock is open (13 Dec 2026, after M3): a dark capsule with a
+    # rim and three ridges at its middle, the grip of a handle, in Edit Mode's blue (Colors.lua editBlue, the same day;
+    # gold before). Drawn at 4x and averaged down.
+    from PIL import ImageDraw
+    k = SS
+    W, H = w * k, h * k
+    rim = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(rim).rounded_rectangle((0, 0, W - 1, H - 1), radius=W // 2, fill=255)
+    body = Image.new("L", (W, H), 0)
+    b = int(1.6 * k)
+    ImageDraw.Draw(body).rounded_rectangle((b, b, W - 1 - b, H - 1 - b), radius=W // 2 - b, fill=255)
+    ridge = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(ridge)
+    for i in (-1, 0, 1):
+        cy = H // 2 + i * 7 * k
+        d.rounded_rectangle((4 * k, cy - k, W - 1 - 4 * k, cy + k), radius=k, fill=255)
+    a_rim, a_body, a_ridge = (np.asarray(m, dtype=np.float64) / 255.0 for m in (rim, body, ridge))
+    gold, dark = np.array([0x3f, 0xb0, 0xff]) / 255.0, np.array([21, 17, 12]) / 255.0  # gold: the rim's colour, blue
+    rgb = np.where(a_body[..., None] > 0.5, dark, gold) * np.ones((H, W, 3))
+    rgb = rgb * (1 - a_ridge[..., None]) + gold * a_ridge[..., None]
+    alpha = a_rim * np.where(a_body > 0.5, np.maximum(0.88, a_ridge), 1.0)
+    return down(np.dstack([rgb, alpha]))
+
+
+def resize_arrow(w=64, h=32):
+    # The pointer over a draggable border (13 Dec 2026): a left-right arrow in the cog glyph's gold with a black
+    # outline, drawn by the add-on just above the pointer's tip (CursorBlank, a clear cursor, showed black in game: unused).
+    from PIL import ImageDraw, ImageFilter
+    k = SS
+    W, H = w * k, h * k
+    cy, head, shaft = H // 2, 12 * k, 3.2 * k
+    pts = [(2 * k, cy), (2 * k + head, cy - 11 * k), (2 * k + head, cy - shaft), (W - 2 * k - head, cy - shaft),
+           (W - 2 * k - head, cy - 11 * k), (W - 2 * k, cy), (W - 2 * k - head, cy + 11 * k),
+           (W - 2 * k - head, cy + shaft), (2 * k + head, cy + shaft), (2 * k + head, cy + 11 * k)]
+    m = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(m).polygon(pts, fill=255)
+    ring = m.filter(ImageFilter.MaxFilter(2 * int(1.5 * k) + 1))
+    a, o = (np.asarray(x, dtype=np.float64) / 255.0 for x in (m, ring))
+    ys = np.linspace(0, 1, H)[:, None] * np.ones((1, W))
+    top, foot = np.array([246, 212, 48]) / 255.0, np.array([234, 181, 20]) / 255.0
+    rgb = (top[None, None, :] * (1 - ys[..., None]) + foot[None, None, :] * ys[..., None]) * a[..., None]
+    return down(np.dstack([rgb, np.maximum(a, o)]))
+
+
+def blank(w, h):
+    return np.zeros((h, w, 4))
+
+
 def elite_icon():
     im = Image.open(os.path.join(MOCK_ASSETS, "ico_elite.png")).convert("RGBA")
     im = im.resize((32 * SS, 32 * SS), Image.Resampling.BICUBIC)
     return down(np.clip(np.asarray(im, dtype=np.float64) / 255.0, 0, 1))
 
 
-# name -> (maker, width, height); a maker of None means a byte-for-byte copy (Cog).
+# name -> (maker, width, height); a maker of None means a byte-for-byte copy (COPIES: Cog, PartyIcon, Search).
 TEXTURES = {
     "XPCap": (from_svg("cap"), 32, 32),
     "XPStreak": (xp_streak, 64, 8),
@@ -409,21 +554,34 @@ TEXTURES = {
     "BeadCurrent": (lambda: bead("ffd100", rim="2a1a00", rim_w=0.8), 32, 32),
     "BeadNext": (lambda: bead("15110c", ring="ffd100", ring_w=1.4), 32, 32),
     "BeadLater": (lambda: bead("15110c", ring="7d766a", ring_w=1.2), 32, 32),
+    "BeadDoneTick": (lambda: bead2(9.6, 32, 4, "3f9c3f", rim="0d250d", rim_w=0.8, tick="0b2a0b"), 32, 32),
+    "BeadCurrentHalo": (lambda: bead2(14.4, 48, 4, "ffd100", rim="2a1a00", rim_w=0.8, halo="ffd100"), 48, 48),
+    "BeadNumDone": (lambda: bead2(14.4, 48, 6, "3f9c3f", rim="0d250d", rim_w=0.8), 48, 48),
+    "BeadNumCurrent": (lambda: bead2(19.2, 64, 6, "ffd100", rim="2a1a00", rim_w=0.8, halo="ffd100"), 64, 64),
+    "BeadNumLater": (lambda: bead2(14.4, 48, 6, "15110c", ring="7d766a", ring_w=1.1), 48, 48),
+    "PathDash": (path_dash, 4, 16),
     "SectionPlate": (section_plate, 1024, 512),
     "CapLine": (cap_line, 8, 8),
     "RedSquare": (lambda: copied_png("rbtn", 64), 64, 64),
     "GlyphCog": (lambda: copied_png("g_cog", 64), 64, 64),
     "GlyphMinus": (lambda: copied_png("g_minus", 64), 64, 64),
     "GlyphPlus": (lambda: copied_png("g_plus", 64), 64, 64),
+    "GlyphLock": (lambda: lock_glyph(False), 64, 64),
+    "GlyphUnlock": (lambda: lock_glyph(True), 64, 64),
+    "GripPill": (grip_pill, 16, 64),
+    "ResizeArrow": (resize_arrow, 64, 32),
+    "CursorBlank": (lambda: blank(32, 32), 32, 32),
     "MapArea": (map_area, 128, 128),
     "MapPointer": (map_pointer, 32, 32),
+    "PartyIcon": (None, 64, 64),
+    "Search": (None, 64, 64),
 }
 
 
 def build(name):
     maker, w, h = TEXTURES[name]
     if maker is None:
-        return open(CQT_COG, "rb").read()
+        return open(COPIES[name], "rb").read()
     img = maker()
     assert img.shape == (h, w, 4), (name, img.shape)
     return tga_bytes(img)

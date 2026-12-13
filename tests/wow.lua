@@ -40,6 +40,7 @@ function WOW.Reset()
 	WOW.player = { level = 56, xp = 7802, max = 187900, faction = "Alliance", maxLevel = 60 }
 	WOW.addons = {}
 	WOW.inGroup = false
+	WOW.party = {} -- the other members: { name, full, quests = { [id] = true } } (C_QuestLog.IsUnitOnQuest's answer)
 	WOW.missingAtlas = {}
 	WOW.mouseOver = {}
 	WOW.tooltip = { lines = {}, shown = false }
@@ -84,7 +85,7 @@ for name in ([[SetClampedToScreen SetMovable RegisterForDrag SetUserPlaced SetDo
 	SetTextToFit SetObeyStepOnDrag SetMinMaxValues SetValueStep SetOrientation SetStatusBarTexture SetVertexOffset
 	SetAlphaGradient SetMask SetFixedFrameStrata SetFixedFrameLevel SetFlattensRenderLayers SetCollapsesLayout
 	SetToplevel SetDisplayInfo SetScrollChild SetHorizontalScroll SetCursorPosition HighlightText EnableMouseWheel
-	SetMouseClickEnabled SetMouseMotionEnabled SetDrawEdge RegisterUnitEvent]]):gmatch("%S+") do
+	SetMouseClickEnabled SetMouseMotionEnabled SetDrawEdge RegisterUnitEvent SetStartPoint SetEndPoint SetThickness]]):gmatch("%S+") do
 	NOOP[name] = function(self, ...)
 		if type(self) ~= "table" then
 			return
@@ -702,12 +703,26 @@ function methods:GetChecked()
 end
 
 -- Edit boxes
+-- Focus moves as the client's does: the box losing it gets OnEditFocusLost, the one gaining it OnEditFocusGained.
 function methods:SetFocus()
+	local old = WOW.focus
+	if old == self then
+		return
+	end
 	WOW.focus = self
+	if old and old._scripts.OnEditFocusLost then
+		old._scripts.OnEditFocusLost(old)
+	end
+	if self._scripts.OnEditFocusGained then
+		self._scripts.OnEditFocusGained(self)
+	end
 end
 function methods:ClearFocus()
 	if WOW.focus == self then
 		WOW.focus = nil
+		if self._scripts.OnEditFocusLost then
+			self._scripts.OnEditFocusLost(self)
+		end
 	end
 end
 function methods:HasFocus()
@@ -1422,8 +1437,32 @@ end
 function UnitFactionGroup()
 	return WOW.player.faction
 end
-function UnitName()
-	return "Tester"
+-- partyN: WOW.party[N] (in a group); anything else is the player.
+local function member(unit)
+	local n = type(unit) == "string" and tonumber(unit:match("^party(%d+)$"))
+	return n and WOW.party[n]
+end
+function UnitName(unit)
+	local m = member(unit)
+	return m and m.name or "Tester"
+end
+function GetUnitName(unit, withRealm)
+	local m = member(unit)
+	return m and (withRealm and m.full or m.name) or "Tester"
+end
+function UnitExists(unit)
+	return unit == "player" or member(unit) ~= nil
+end
+function UnitGUID(unit)
+	local m = member(unit)
+	return m and ("Player-1-" .. m.name) or "Player-1-Tester"
+end
+function GetNumSubgroupMembers()
+	return WOW.inGroup and #WOW.party or 0
+end
+function C_QuestLog.IsUnitOnQuest(unit, id)
+	local m = member(unit)
+	return m and m.quests and m.quests[id] or false
 end
 function GetMaxPlayerLevel()
 	return WOW.player.maxLevel
@@ -1457,8 +1496,35 @@ SOUNDKIT = { IG_QUEST_LOG_ABANDON_QUEST = 1, IG_MAINMENU_OPTION_CHECKBOX_ON = 2,
 function IsShiftKeyDown()
 	return false
 end
-function hooksecurefunc()
+-- hooksecurefunc([table,] name, hook): the hook runs after the original with the same arguments; the original's
+-- results are returned. UI panels: ShowUIPanel / HideUIPanel show and hide; an add-on's HideUIPanel in combat is
+-- refused, as the game's CheckProtectedFunctionsAllowed does (WOW.blockedPanels counts the refusals).
+function hooksecurefunc(t, name, hook)
 	count("hooksecurefunc")
+	if type(t) == "string" then
+		t, name, hook = _G, t, name
+	end
+	local old = t[name]
+	t[name] = function(...)
+		local out = { old(...) }
+		hook(...)
+		return unpack(out)
+	end
+end
+function ShowUIPanel(frame)
+	if frame then
+		frame:Show()
+	end
+end
+function HideUIPanel(frame)
+	if not frame then
+		return
+	end
+	if WOW.lockdown then
+		WOW.blockedPanels = (WOW.blockedPanels or 0) + 1
+		return
+	end
+	frame:Hide()
 end
 function issecretvalue()
 	return false
@@ -1499,6 +1565,9 @@ function C_CurrencyInfo.GetCoinTextureString(copper)
 end
 function GetCursorPosition()
 	return WOW.cursorX or 0, WOW.cursorY or 0
+end
+function SetCursor(c) -- WOW.cursor: the cursor an add-on asked for (nil: the default)
+	WOW.cursor = c
 end
 function CreateColor(r, g, b, a)
 	return { r = r, g = g, b = b, a = a or 1 }

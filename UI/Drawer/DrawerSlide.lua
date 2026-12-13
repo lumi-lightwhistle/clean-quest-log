@@ -36,6 +36,9 @@ ns.Ease = ease
 -- Opens (true) or shuts the pane: the window widens or narrows at once and the pane and tray show or hide.
 function ns.SlideDrawer(open)
 	local D = F.drawerState
+	if open and not D.open then
+		ns.JumpChain() -- opening shows the quest you are on
+	end
 	D.open = open and true or false
 	F.drawer:SetShown(D.open)
 	F.tray:SetShown(D.open)
@@ -60,7 +63,7 @@ function ns.HasChain()
 end
 
 -- The one gate for the pane (the Map button, the page's chain link and turn-in line, syncDrawer): Questie itself is
--- ready and a quest is selected. Since build 3 a quest with no chain opens it too: its map and "Where to go".
+-- ready and a quest is selected. Since build 3 a quest with no chain opens it too: its map and the selection panel.
 function ns.PaneCan()
 	return ns.Questie.QuestieReady() and ns.S.sel ~= nil or false
 end
@@ -82,7 +85,7 @@ end
 -- The map's view state (build 3): the picked place (S.obj: an objective's index or "end"), the zone chosen (S.mapZ)
 -- and the fold (S.mapShut, view state: the map is open by default)
 ------------------------------------------------------------------------------------------------------------------------
--- Picks a place (a pin, a "Where to go" row) or lets it go on a second click; a pick lets the picked step go. z: the
+-- Picks a place (a pin on the map) or lets it go on a second click; a pick lets the picked step go. z: the
 -- row's zone, which the map then shows.
 function ns.PickPlace(key, z)
 	local S = ns.S
@@ -98,7 +101,7 @@ function ns.PickPlace(key, z)
 	ns.RenderDrawer()
 end
 
--- Shows zone z on the map (a chip, a zone line in "Where to go").
+-- Shows zone z on the map (a chip).
 function ns.ChooseMapZone(z)
 	ns.S.mapZ = z
 	ns.RenderDrawer()

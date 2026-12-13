@@ -228,9 +228,590 @@ design round). Findings: `..\CQL-session-prompts\18-test-and-polish\test-finding
    header (the fold button, the Map tab, World map were 0.6, 4.6, 9). The pane's header got its icon.
 8. **The Map tab's tooltip** follows a click ("Open the map" / "Close the map").
 
+## Design round build A: the selection panel P3 (12 Dec 2026; `..\CQL-session-prompts\18-test-and-polish\design-round\BUILD-PICKS.md`)
+The user's picks: **P3 Card**, the XP as the game's XP icon with a white number, **no** level/difficulty chip, the
+dungeon tag as a chip. Built 1:1 from `site/dr.js` `model()`, `P3()` and `panel()`; Codex review owed after 16 Dec.
+1. It **replaces build 2's rewards tray and build 3's "Where to go"**, at the foot of the chain pane: 150 high on the
+   footer's foot (sec.b0), a gold seam above it across the pane; the chain's scroll area ends at that seam
+   (`F.trayLift`, 104). The footer's seam stops at C2 while the pane is open (the panel runs down beside it).
+2. **Grows only when its lines need it**, as the mock's `Math.max(H0, r.H)`: a dungeon chain with items and "Leads
+   to" is 152, a dungeon objective with items 164; everything else stays 150, so the chain doesn't jump.
+3. **States**, in this order (Logic.Tray): a picked step, a picked objective (map pin), the turn-in ("end"), the quest
+   with no chain, the chain's rewards. Picking a place stays on the map's pins; the "Where to go" rows are gone.
+4. **No chain**: the panel runs up to the map's foot; "Objectives" (N of M done), each goal with its count and a
+   4-high bar, then the card. A quest with no goals and no objective text gets the card alone.
+5. **Items**: 30-unit buttons, the game's `WhiteIconFrame` tinted by quality, `ButtonHilight-Square` on hover, the
+   stack count, the game's tooltip (`SetQuestLogItem` for a logged quest's items, else `SetItemByID`). "or" only
+   between choose-one items (the mock put it between every item; it never had fixed items beside choices).
+6. **Chips**: "Dungeon · <instance>" (also "Raid · <instance>") with `DungeonIcon`; "Group" with `EliteIcon` for an
+   elite quest with no type tag (as the list's icons).
+7. **Money and reputation**: money as the game writes it (`ns.MoneyText`, coin icons); reputation from Questie, on
+   the chain and on the quest's own states (the mock showed it on the chain only; the brief asks for both).
+8. **Not as the mock** (the client can't): the badge's letter spacing (no tracking in FontStrings) and the italic
+   "or" (no italic Friz). Bars: `UI-StatusBar` tinted `C.barFill` (Blizzard art first) for the mock's gold texture.
+9. **After the in-game check** (the user's "Yes, fix both", 12 Dec): with no chain, a goal's row picks its place as
+   the old "Where to go" rows did (`ns.PickPlace`; again lets go; the picked row keeps the hover light), so a dungeon
+   quest's objectives can be picked without a pin. Each reputation gets its own line (right of the items under the
+   money, or after money and the first one), never cut off; past two lines right of the items the card grows 14.5 a line.
+
+## Design round build B: XP in the chain rows and the quest list (12 Dec 2026; `BUILD-PICKS.md` build B)
+The user's pick: **the game's XP icon and a white number** in both, as the panel shows it (playground switches
+`cxp=icon`, `lxp=icon`; mock `dr.js` `xpAs()` / `xpMark()`, `dr.css` `.xpw`). Codex review owed after 16 Dec.
+1. **Chain rows**: `Interface\Icons\XP_Icon` 12 square, 2.5 before the number (11, `C.xpWhite`, no "+"), the
+   number still 6 from the row's right and 3.8 down; the icon is centred on the number. Done rows show neither.
+2. **Quest list**: a ready quest's right text is the number (11.5, white, no "+") after the same 12 icon and 2.5 gap;
+   the row's right-hand width counts the icon, so the type icons and the title's room move left by 14.5 less the
+   "+" (8.75 in the test stub). `Logic.RightText` returns a third value, `isXP`. A ready quest with no XP keeps its
+   tag word in ice blue, as before (no icon).
+3. **The title's room** stays the mock's 52 (`L.chainRow.title.room`) and grows only when a long number and its icon
+   would come within 4 (`L.chainRow.xp.clear`) of the title: the mock's room was set for "+N", not the icon.
+4. Not touched: the XP bar's "+N" texts (build D), the Map button (build C), the map beads' "+N" (a count of places, not XP).
+
+## Design round build C: the Map tab B1 and the pane's header (12 Dec 2026; `BUILD-PICKS.md` build C)
+The user's picks: the Map button **B1 Tab** (playground `m=B1`), and **no** map icon before the zone in the chain
+pane's header (`mapico=0`: it repeated the lit Map tab). Mock `dr.js` `MAPSEG.B1`, `dr.css` `.drB`, `.hovbg`,
+`.hl.on.hov`; renders `design-round\renders\map\B1_*.png`. Codex review owed after 16 Dec.
+1. **The Map tab** keeps build 1's tab (the map scroll icon 13, "Map" 12, lit 2 % to 15 % gold and underlined while
+   the pane is open) with B1's changes: **no rule before it**, `pad` 7.2 each side (`L.pageHead.map.pad`), and a
+   **hover state**: shut, a white fill 0 % to 6 % and the label #f0e6c8; open, the gold fill 5 % to 22 % and the label
+   #ffe46b (`C.headOnHover`); the underline only while open. Greyed (no Questie, no quest), it takes no hover fill.
+   No gold line bridges into the pane's header (that was B2).
+2. **Not as the mock: the tab ends 6.67 from the header's right end**, the test pass's inset for every header's last
+   item (item 7 of the test-and-fix pass), where the mock's B1 ran flush to C2 (the mock predates that inset).
+   **Changed by the user, 12 Dec** (after the in-game check): the tab is flush to C2 as the mock's B1
+   (`L.pageHead.endGap = 0`); the 6.67 inset stays for the headers' other end items (the fold button, World map).
+3. **Greyed** stays the header's off colour #6f695e with the icon desaturated at 60 %, as before; the mock greyed the
+   whole tab (grayscale, 62 %), a neutral grey about #767676.
+4. **The pane's header**: the map icon and its 5.6 gap are gone (`L.wing.icon`, `iconGap` removed); the zone starts
+   6.67 in, as every header's first item.
+5. The cog's builder moved from `UI/Header/Toolbar.lua` to `UI/Header/TitleBar.lua` (`ns.BuildCog`, still called
+   last by `ns.BuildToolbar`, so the build order and the frame tree are unchanged) to keep Toolbar.lua under 400 lines.
+
+## Design round build D: the XP bar (12 Dec 2026; `BUILD-PICKS.md` build D)
+The user's picks: the look **X3 Ice**, the level moment **as they changed it**, the bar's text **on hover (R4)** and
+the tooltip **T1**. Mock `dr.js` `LOOKS.X3`, `DRV`, `ctext`, `tipLines`; `dr.css` `.march`, `.glint`, `.lsweep`,
+`.cpulse`; renders `design-round\renders\tip\T1_*.png`. The marching dashes are the user's own ask, so they override
+the "no looping glints" rule for the dashes; the motion stays calm. Codex review owed after 16 Dec.
+1. **Painted themes only** (the XP bar FINAL, `UI/Footer/XPFinal.lua`): the design round drew that bar. Classic's
+   bar, its "+N" line and its two tooltips are unchanged.
+2. **X3 Ice**: the ready part is `xp_fill_i`, cut from the mock's `dr_b_ice.png` (hud_b's luminance recoloured) by
+   `tools/themes/xp_final.py`. The selected quest's dashes are 1.7 wide, 3.6 on and 2.4 off, `#dff8ff`, over
+   `rgba(98,211,239,.24)` (green when it would level you: `#b6ff9e` over `.42`). Their long edges march toward the
+   crest, one period every 2.4 s, by scrolling the `xp_dash` tile's texture coordinates in one OnUpdate (`F.xpf.fx`)
+   that is set only while something moves and, as every OnUpdate, runs only while the bar shows. A calm glint (a
+   34-wide band, `rgba(220,235,255,.42)`, added) crosses the ready part in the first 11 % of every 9.6 s.
+3. **The level moment** (ready XP enough to level): the ready part is plain green from the start (no fade or change
+   from the ice); one soft band 46 wide (`rgba(230,255,210,.55)`) sweeps across it in 1.6 s of every 8 s, eased
+   (cubic-bezier(.45,.05,.35,1)); the crest stays lit (halo and core, as before) and warms once as the sweep lands
+   (`xp_pulse`, opacity .25 to .85 at 23 % and back by 36 %). No boundary glow, flare or flashing.
+4. **R4**: the centre text shows only while the pointer is on the bar, on a soft dark plate (`rgba(8,6,4,.8)`, 13
+   past the text each side, its ends fading over 9). It appears at once; the mock faded it in over .12 s.
+5. **T1**: one tooltip for the whole bar (`Logic.XPTip5`, `ns.XPTooltip5`): "Level N" and the XP, a mini bar,
+   Earned, Ready to turn in · N, the selected quest, a rule, then "After turning in" / "Then to level N+1" (or "Turn
+   them in to reach level N+1"). The part under the pointer (earned, ready, the selected quest's dashes) is lit and
+   opened up: earned adds "P% of level N · M to go", ready lists its quests largest first, the selected quest adds
+   "Selected · done, hand it in / not done yet [· it would level you]". One owner, `ns.XPHover`, now takes a list of
+   parts: the part the pointer was on is tested first, 1.5 wider, so every edge keeps the test pass's hysteresis.
+6. **Not as the mock** (the ready-XP part superseded 12 Dec, see "The chain pane" item 9): the ready XP and its
+   count are the bar's (a ready selected quest is the dashed part, not
+   in "Ready to turn in", as the FINAL tooltip had it; the mock counted it in both). The opened-up lines are indented
+   with four spaces and keep the tooltip's font size (the mock: 12 units and 10.5). The mini bar (180 tooltip pixels)
+   is flat strips without the mock's thin grey edge; its selected part is the mock's dashed fill as a flat colour.
+   The lit row's light is our own frame over the tooltip (nothing is added to GameTooltip). The notch round the
+   crest's point and the dashed diamond are redrawn at X3's stroke and dashes but stand still (the mock marched them).
+7. `xp_fill_b` is no longer used; deleted at the user's word (12 Dec), with `xp_notch` and `xp_diamond`.
+8. **Changed by the user, 12 Dec, after seeing it in game** (the dashes looked jittery; the hover plate unwanted):
+   - R4's plate is gone: the centre text just shows on hover and hides off it (`C.xpfPlate`, `L.xpf.plate` dropped).
+   - The dashes are a little bigger (4.2 on, 2.6 off, 1.9 wide; `L.xpf.dash`, `.period`) and run along the top,
+     round the right end and back along the bottom, one period every 2.3 s (was 2.4): none at the left end, where
+     the fill before goes on. The right end's corners are arcs of radius 3 (`L.xpf.round`; at the crest the notch's V,
+     its corners radius 1, under the crest's frame), and the fill's right end is rounded to match (`xp_ghost_cap`).
+   - The jitter was the 64-texel tile shrunk into about 11 pixels and only the long edges moving. The tile is now 16
+     texels (8 tall, the stroke the middle 4 rows), and the path (`Logic.RoundPath`, open) is laid in pieces, each an
+     ordinary texture whose texture coordinates run the tile along it (`Logic.Stripe`, wrapped along, clamped
+     across), all scrolled together, so the dashes flow unbroken round the corners. Line regions were tried first:
+     this client draws short slanted lines as specks or not at all, so the corners vanished.
+   - The user then saw the bottom row a pixel thinner than the top: each row's box met the pixel grid on its own.
+     The stroke is now a whole number of screen pixels and the two rows a whole number apart, inset alike (under half
+     a pixel) from the fill's edges (checked in game at 4K: both rows 3.0 px, same sub-pixel phase).
+   - `xp_notch` is no longer used (deleted, item 7).
+   - When the selected quest would level you (the crest not lit), the crest's diamond moves with the bar (the user's
+     pick of the options, "flowing + breathing"): its dashes go round it clockwise on the bar's beat (a whole number
+     of dashes round it, corners radius 1) and its green fill breathes from 0.6 to 1.4 times `C.xpfDiamond`'s opacity
+     and back once a beat (`L.xpf.breath`). The path code lives in `UI/Footer/XPDash.lua` (`ns.XPStroke`,
+     `ns.XPDashPath`, `ns.XPDashMarch`), shared by the bar and the diamond; `xp_diamond` is no longer used (deleted).
+
+## The quest list matches Clean Quest Tracker (12 Dec 2026; the user's eight asks, via the panel/Map/XP session)
+The list's rows now agree with CQT v0.10.1 (read from its code: `Tracker/Tracker.lua` `T.TypeLetter`, `T.Title`;
+`Tracker/Progress.lua` `Q.CompleteColor`; `UI/Frame.lua` `F.Scroll`; `Core/Core.lua` `Motion`). No Codex review
+(none until 16 Dec).
+1. **Level tag with type letter**: `[59D]` dungeon, `[59R]` raid, `[59+]` group (`Logic.TypeLetter`, `Logic.RowTitle`),
+   CQT's rules exactly: the game's quest tag ID (81 D; 62, 88, 89 R; 1 +), else `isElite` with no tag is +; other
+   tags (PvP, class, escort...) none. The snapshot now keeps `q.tagID`. A complete quest's title ends in
+   " (Complete)", the game's `COMPLETE` string, as CQT's `T.QuestName` (the user asked for "(Completed)"; CQT's
+   wording kept so the two agree).
+2. **Title colours**: a complete quest (`q.ready`) in CQT's finished green `#1aff1a` (`C.done`); else the game's
+   difficulty for that quest ID (`C_PlayerInfo.GetContentDifficultyQuestForPlayer` + `GetDifficultyColor`), as CQT;
+   `ns.QuestTitleRGB`. Row light's hover and selected band use the same colour.
+3. **Left slot = chain only**: the ready ("?") icon is gone; the slot shows `ChainLink` (13, centred in the 14.4
+   slot) when Questie has a chain for the quest, whatever the Type icons idea; the right-hand chain icon is gone.
+4. **No objective count** ("0/10") in the right column.
+5. **No instance icon** (and no "Dungeon" / "Raid" word with Type icons off): the letter replaces them. PvP's icon
+   stays. Then, at the user's ask, **no group (elite) icon** either, nor the "Elite" word with Type icons off: the
+   `+` says it. The page's "Group" chip is untouched.
+6. **Quest XP in the list is a setting**, "Show quest XP in the list" under "Quest list" in the cog's menu
+   (`db.listXP`, **off by default**, not an idea, so Turn all on leaves it); on, build B's look (XP icon + white number).
+7. **The thumbs drag** (the list's, then at the user's report the page's and the chain pane's too): each was a bare
+   texture, which takes no mouse, so nothing handled a drag. `ns.ThumbDrag` (App/Lifecycle.lua) lays a
+   mouse-enabled grip over a thumb (`F.listGrip`, `F.pageGrip`, `F.drawerGrip`; shown with it, `ns.ShowGrip`); a
+   left drag moves the pane directly (no glide), the pointer's travel along the track mapped to the pane's, clamped;
+   it ends any glide (`ns.StopGlide`). The grip is ApplyLevels' one exception: its parent's level + 4 (`raise`, kept
+   by `ns.SetTreeLevel`), over its pane's rows and buttons and under the seams.
+8. **Smooth wheel as CQT's**: a notch runs 0.2 s from where the list is to its target, easing out
+   (1 - (1 - t)^3); notches during it add up into one new run (`ns.Glide`'s optional duration; the page and the
+   chain keep their 0.1 s exponential glide). One OnUpdate, only while gliding; range and clamping unchanged.
+
+Not as CQT, on purpose: CQT's fallback with no content-difficulty API (or its difficulty colours off) is a flat
+gold; CQL falls back to the level's colour (`GetQuestDifficultyColor`, then `Logic.DifficultyRGB`), as before. The
+level number stays the log's `info.level` (CQT prefers `info.difficultyLevel`; the same for non-scaling quests),
+so the list and the page agree. CQT's colours are user settings; CQL uses their defaults. Complete means
+`IsComplete` or `ReadyForTurnIn` (CQT: `IsComplete`).
+
+## Footer round F6: the XP bar inlaid in the lip (12 Dec 2026; `..\CQL-session-prompts\18-test-and-polish\footer-round\`)
+The user's ask: take back the XP bar section's height for the description box and make the bar part of the window's
+bottom edge. Canvas https://claude.ai/artifact/AyhTvQtWzMaMrCbrS7cTrZ; the user picked **F6 "Inlaid in the lip"**,
+then (round 3) "make the glyph flush with the right edge, try and maintain current day sizes".
+1. No rim and no footer band: the panes end at sec.bot 535.2 (list and page +32.4); the footer seam is the
+   channel's top edge; the footer is the 13.6 band down to the lip (its plate stays under the channel).
+2. The channel keeps today's 12, resting on the lip (538.6 to 550.6), from under the left claw (14.5), its left end
+   rounded (a circle-masked cap); the crest keeps today's 28, centred (813.5, 544.6), flush with the right claw.
+3. Classic too: asked what Classic should do, the user picked "Same as Default": every theme draws the XP bar FINAL
+   (Default's art). Classic's old bar is built but never shown (ns.RenderXPClassic draws it for the tests); its
+   ideas End caps and Shimmer now change nothing on screen (Spark still does, on the inlaid bar).
+4. After the user's first look in game ("Some clipping"): the footer seam crossed the crest and the frame's bottom
+   rail hid its lower point, so the bar's top layer (crest, glows, centre text, hit frame) sits at L+22, over the
+   seams and the frame art, as in the mock.
+5. With the Map pane open the user asked "It should go up to the seam no?", after "Shouldn't stretch, should remain
+   the same width and not intersect into the quest chain panel": while wide, the notch's point and the crest sit
+   L.xpf.open further right; first 1.8 (the point on C2's gold line), then, asked which gaps to close, "Crest into
+   the seam": 4.1, so the point covers the seam up to the chain pane's edge (831.6) and stops there. The left end
+   stays under its claw; shut is unchanged.
+6. Then: "The expbar shift when opening map - it should not shift at all. Should remain the same - can you move it
+   even MORE right": one place, open or shut, no L.xpf.open; the crest's point at 831.6 (the chain pane's edge, so
+   no further), fill bw 789.1, crest x 817.6. Shut, the crest lies over the right claw's inner edge.
+
+## The chain pane: the whole chain, the party, the step's objective, Esc (12 Dec 2026)
+The user's asks, relayed by the design-round session: "see the full quest chain ... maybe a toggle on or off", "a
+party icon with the number of people in your party who are on whatever stage of that chain, but concise enough that
+it fits", the step's objective in the box below, and "remove the 'Leads to' section ... it's redundant. Leave 'This
+step gives'".
+1. The whole chain, always. First built as a cog switch ("Show the whole chain", off by default); in game the user
+   found it "doesn't do anything": the chain merged same-titled steps into one row (the mock's rule; Crown of the
+   Earth is 8 quests, steps 4-11, one row), so three done steps plus that row was all there was. Then the user:
+   "That setting should be default and not changeable. Remove any logic not needed after ... always have the
+   visibility for all quests in the chain ... always scrolled to the exact quest that we are on". So: no switch
+   (an old `db.fullChain` is dropped at load), no trimming of done steps, no title merge (`Logic.Chain` makes a row
+   per quest: `id`, `step`, `range` = the step as text; `lo`/`hi`/`levelHi`/`count`/`ids` went; test_chain merges
+   the rows back the mock's way to keep checking against data.js). Whenever the chain comes into view (the window
+   shown, the pane opened, another quest, its rows changed: `ns.JumpChain`) the current quest's row is at the top
+   (held back at the content's end); an ordinary redraw keeps your scroll.
+2. The party: `Data/Party.lua` ports Clean Quest Tracker's detection (`Tracker/Party.lua`): the old
+   `IsUnitOnQuest(logIndex, unit)`, `C_QuestLog.IsUnitOnQuest`, the party-progress tooltip data when those answer
+   "secret", then Questie's sync (`QuestieComms:GetQuest`), in that order; a member counts on a row when on its
+   quest. Only Questie's sync can see a member on a step you aren't on yourself (done or
+   later steps): without Questie, only the current step can show a count. CQL sends nothing and does not hook
+   Questie (CQT post-hooks its comms; CQL's 1 s watchdog, `ns.CheckChainParty`, redraws the pane when the counts
+   change instead). Shown as CQT's own icon (`Media/PartyIcon.tga`, copied byte for byte via `tools/art-src/`) and
+   the count in CQT's badge colour at the sub line's right, the lighter shade when the whole party is on the step;
+   no setting (it only shows in a group). This supersedes the non-goal "no party progress" for the chain rows only.
+3. A picked step's objective: "Objective" (label colour) and Questie's words (`objectivesText[1]`, Logic.Chain's
+   `r.obj`) under "who · where", wrapped to at most 3 lines (cut with "..." past that), the rule moving down.
+4. "Leads to" went everywhere (the chain's rewards, a step, the turn-in, "Last step of the chain"); an objective's
+   "Then turn in to ..." stays (it isn't in the rows), now `t.after`. Its 17 went back to the rows: the panel's
+   floor is 133 (was 150); a step's objective of up to 3 lines still fits in it.
+5. Esc (the user: "it shouldn't close the map section ... everything should just close, and the map section should be
+   a remembered value"): the Esc catcher's steps are the abandon popup, then the whole window; the Map pane is no
+   longer a step. Esc shutting the pane went through `ns.SetDrawer(false)`, which saved "shut": that is what made it
+   seem forgotten. The pane's state was already saved per character (`cdb.drawerWant`, written only by the Map tab,
+   the page's chain link and turn-in line, and Show on map / Show quest chain) and restored at login and on every
+   show, at once (the pane never slides); nothing else changed. The popup keeps its own Esc step (a confirmation).
+6. The step line (the user, from the playground https://claude.ai/artifact/Y8GGXQ4xS8XQiL6NSxFvS7: "Offer What to do
+   and Where as options in game"; rows: "Only yours and the picked one"). "NPC · Zone" left the rows: with eight
+   steps of Crown of the Earth called the same, five in a row said "Corithras Moonrage · Teldrassil", and the panel
+   already shows the giver. Your step's row and the picked one have a second line, the step line: what to do
+   (`Logic.ShortObjective`: the objective up to "and bring ..." / ", then ...", without an ending "in X" / "at X" /
+   "atop X"; the default) or where (`Logic.StepWhere`: the zone, "A to B" when the hand-in is in another; an arrow
+   is not in Friz Quadrata), picked in the cog menu's "Quest chain" (`db.chainLine`, `ns.ChainLine`). The other rows
+   are one line, 19 high (`chainRow.h1`), their party count left of the XP. The panel kept "NPC · Zone" until item 8.
+7. Which rows have the step line (the user: "the option to always show the second line", "upcoming and future
+   quests also"): the cog menu's "Quest chain" has a second radio group, "On your step and the picked one" (the
+   default), "On steps not completed" (yours and every step after it) and "On every step" (`db.chainRows`,
+   `ns.ChainRows`). The user's word for a done step is "Completed", in the menu and the mocks.
+   `Logic.ShortObjective` now also stops at the first sentence's end (". " before a capital).
+8. The panel for a picked step: From | To (the user, from the playground
+   https://claude.ai/artifact/2cykt7AtxDkBREZqk8de1q, 12 Dec 2026). The badge "Step N of M" with no status word
+   (the old "Done" / "In your log" / "Next" / "Later" went with it); the title without "[lvl]"; "Level N" at the
+   badge line's right in the difficulty colour (nothing else: "just say level 54"; first its own line, then the
+   user: "the level actually appears on the right hand side of ... step 2 of 7"); two columns, "From" and "Hand in to",
+   each a caps label, the NPC and the zone (no coordinates; a hand-in to the giver is "The same person"); "Do" and
+   the objective cut short (`Logic.ShortObjective`, the whole text when that cuts to nothing); on a step in your log
+   your progress, the first goal not met and its count with its bar, or "Ready to turn in" in green; then "This
+   step gives", XP and the last step's items. No party line: the user asked for compact options first (a mock). The
+   panel is about 145 high for a step (was 133), so the chain's list is shorter while a step is picked.
+   `Logic.StepWho` went; the chips and item buttons moved to `UI/Drawer/TrayItems.lua` (Tray.lua passed 400 lines).
+9. The XP bar no longer moves with the selection (the user: "whenever I select different quests ... the ready XP bar
+   changes ... the only thing that should be changing is the dashed line area"). Build D's rule took a ready
+   selected quest out of the blue and drew it as the dashes after it, so selecting a ready quest shortened the blue
+   (and lowered the ready count) and selecting another lengthened it again. Now the blue and its count are every
+   ready quest (`Logic.XPBar`'s `R`, `N`); a ready selected quest's dashes lie over its own share at the blue's end
+   (`ol.over`: no ghost fill, `UI/Footer/XPFinal.lua`), nowhere when the rest of the ready XP levels you; one not
+   yet done keeps its dashes after the blue. So the crest lights (`levelUp`) whenever all the ready XP levels you,
+   whatever is selected; the diamond is for a quest not yet done that would. The tooltip lists every ready quest
+   under "Ready to turn in" and its mini bar shows a ready selected quest inside the ready part. Pointing at nested
+   parts picks the narrowest (`ns.XPHover`), so the dashes on the blue open the selected quest's row.
+10. The party on a picked step: the user's pick A, "Count on the badge line", from the mock
+   https://claude.ai/artifact/QK1bykdPxdcArz3LFPZVwh (13 Dec 2026): the chain rows' party icon and count (CQT's badge
+   colour, the lighter shade for the whole party) left of "Level N", nothing when no one else is on the step. Its
+   hover box (`F.trayPartyHit`) shows "On this step", each member in their class colour with their class, then
+   "N of M in your party" or "The whole party". `ns.Party.Who` (Data/Party.lua) gives the names; `OnStep` counts
+   them. Drawn by `K.TrayParty` (UI/Drawer/TrayItems.lua).
+11. The XP bar's segments: 15, not 20 (the user, 13 Dec 2026: "too many ... a bit squished"). The game's own bar
+   (wow-ui-source `forever`, Blizzard_StatusTrackingBar/Camelot: `STATUS_BAR_NUM_SEGMENTS = 20` over a 1,192 wide
+   container) has segments about 60 wide and 14 high; 20 over this bar's 789 made them about 39. 15 gives about 53
+   by 12, the game's shape. `Layout xpf.segs`; 14 dividers.
+12. The selection panel's polish and motion: the user's picks "All + glide-fade" (13 Dec 2026) from the review
+   https://claude.ai/artifact/Jc84eBXRjEGDKCDWn6Enr5 (every state the panel has, today beside the proposal). Spacing:
+   10 in from both sides (was 9 and 12), a 6 foot (was 9: the last line carries about 4 of its own), 6 between
+   blocks (title, columns, objective, goal: was 3.5 to 7.5), the no-chain objectives 23 apart. Sizes: four, not
+   eight: 9 capital labels, 10.5 everything read (the level, the party count, "... gives", the dungeon/group chip
+   on a 14-high chip: the user's "yes" to 10.5 there), 11.5 numbers and heads (the XP, a count), 13.5 the title.
+   Motion (UI/Drawer/TrayMotion.lua): on a chain, when what the panel shows changes (a pick, a place, another
+   quest), its top eases to the new height over 0.2 s (1 - (1 - t)^3) with the chain's scroll area ending at its
+   seam all the way; the old words fade out over 0.07 s, then the new ones are drawn (measured first on
+   `F.trayMeasure`) and fade in over 0.25 s (3p^2 - 2p^3), in place, running on past the box (the user, later on
+   13 Dec: "lengthen the fade in", "remove any of the layout shift off the text"; was a 0.13 s fade rising 2). A
+   second click mid-way runs on from where the panel is. The pane opening, a first draw and a quest with no chain
+   draw at once. Layout tray.motion. A new pick is kept in view (the user, 13 Dec: a step near the bottom went under
+   the growing panel): its row glides up with the seam, 10 clear of it, over the same 0.2 s (ChainRender keepPick);
+   other draws leave the scroll alone. Later the same day (the user, from in-game screenshots): no progress bar
+   under a picked step's goal or an objective's count (the count says it; the panel 12 shorter there); a step
+   Questie knows no NPC or object giver for shows From "An item" (dim, the quest's zone) when it starts from an
+   item, and with no giver at all "Hand in to" takes the left column (an empty From read as a glitch).
+
+## The cog menu: step XP switch, idea groups gone (13 Dec 2026; the user, via the top session)
+- "Make an option in the option dropdown for showing and hiding the quest XP against each item in the quest chain
+  list." Built as "Show quest XP on each step" under Quest chain (`db.chainXP`, `ns.ChainXP` / `ns.SetChainXP`), on
+  by default; off, a row draws no XP icon or number and its title takes their room, as a completed step's does.
+- "Remove all of those options [Inside the window, Frame and headers]. The only ones I want to keep are quest list,
+  quest chain, and frame." The two idea groups and "Turn all on" left the menu. The 16 ideas and `db.ideas` stay:
+  each keeps its saved switch (all on by default and in the user's save of 13 Dec), still settable with
+  `ns.SetIdea` / `ns.SetAllIdeas` from `/run`.
+
+## Scrolling and the first open (13 Dec 2026; the user, via the top session)
+- "Smooth scrolling for all 3 panes": the page and the chain pane glide as the list does, 0.2 s eased out
+  (`ns.Glide`'s default, App/Lifecycle.lua).
+- The chain pane drew a beat after the window on the first open; not seen after a /reload (13 to 14 ms, the pane in
+  the same frame). The user: "Preload it anyway". `ns.Prewarm` draws the closed window once after login, when
+  Questie is ready (or after 60 s without it): the model, the chain and the zone's map art (checked in game: the
+  tiles report loaded while the window is closed).
+
+## The chain panel's tabs (13 Dec 2026; the user's picks in the chain overview round, `..\CQL-session-prompts\24-chain-overview\BUILD-PLAN.md`)
+- Picked: with a chain shown and no step or map place picked, the selection panel shows no chain name and is four
+  tabs: **Overview O8** (the lead reward big with its line, a "Before it" row always shown, "None" when empty, and
+  the number strip pinned at the foot: XP and Rep with their icons, 9 caps labels, 10.5 white numbers, 12 gutters),
+  **Route R2** (legs on a rail, a new leg where the place changes, built from where each step really sends you:
+  objectives' spawn zones and trigger areas, then the giver's and ender's zones; the filed zone only as a fallback),
+  **Rewards W1** (a row per step with items) and **XP & rep G1** (your XP bar with the chain's XP to come, your
+  standing rows). The picked tab is saved (`db.chainTab`, `ns.ChainTab` / `ns.SetChainTab`).
+- The rep icon is `Interface\Icons\Achievement_Reputation_01`. The game's "Dungeon" atlas (green "Raid" for raids)
+  replaces `Media/DungeonIcon.tga` wherever a dungeon is marked (panel chips, the page's tag, the Route's beads);
+  its art fills 75% of the tile, so it is drawn 1.4x its box, centred (Layout `swirl`). The TGA stays in the repo.
+- Numbers: Layout `tray.tabs` (strip at y 6, 10.5 labels, gold line 1.11 under the label and its count, rule at
+  21, body 27 down and 100 high, 25 per wheel notch); its `over`, `route`, `rewards` and `gain` blocks.
+- Open deviations (built as the mock's code, not its plan text, or where the game differs):
+  1. Route opens with the leg before yours at the top (the mock's code); the plan text says yours first in view.
+  2. The gold tab line spans the label and its count (the mock).
+  3. No -0.5 letter spacing on the caps labels: the game has none.
+  4. The XP box's tooltip uses the mock's lines, not `ns.XPTooltip`.
+  5. A step that gives more than one item counts as a choice (the mock's rule; the database can't tell choose
+     from get).
+  6. Route beads reuse the chain rows' Bead textures (no new TGAs).
+  7. XP & rep shows "Nothing more to gain from this chain." when there is neither; a faction the client doesn't
+     know yet shows as Neutral.
+  8. Levels shows one number when the chain's steps are all one level.
+  9. Raids are a fixed list of area IDs (`Logic.RAIDS`).
+  10. The page's Raid tag still has no icon (unchanged; only Dungeon had one).
+- Later the same day, from the user's in-game screenshots (the Drakefire Amulet chain, 16 steps), checked in game:
+  - Before it: "show each ... quest reward as one item ... up to 4, and then just do a plus and then how many other
+    rewards there are, because we have a rewards tab". An icon per item, side by side, nothing overlapping (Layout
+    over.before, 16 square, 4 apart, `max` 4), then "+N" in the label colour; its hover lists the rest by step. A
+    choice no longer fans anywhere: the lead shows its first item, its hover lists the choice.
+  - "The reputation isn't being shown": Forever has no `GetFactionInfoByID` (it errored, so every standing read
+    Neutral) and the tab showed only reputation still to come (none on the last step). Standings now come from
+    `C_Reputation.GetFactionDataByID`; the tab lists every faction the chain gives reputation, its whole-chain amount
+    on the right (as the Overview's strip; dim when all of it is earned), the part still to come as the bar's ghost;
+    the hover gives the whole chain, earned so far, you now, and still to come / after the chain when any is left.
+    Header factions with no standing of their own (the database gives "Alliance" a share of every capital's) are
+    left out of the strip and the tab.
+  - The box before the percentage was the arrow, which the game's fonts lack: "55% to 59%", "+110 to Honored".
+  - The tabs: "we have the divider, but whenever we click on one of the tabs, it highlights that particular section
+    of the divider". One rule; the picked tab's part of it gold, as thick as the rule.
+  - Found in the review: Route showed the descenders of the leg above under the strip (legs now 26 apart, the line
+    12 down, opening 2 above the leg before yours); Rewards' "Pick 1 of 3" was cut off ("Pick one"); XP & rep ran 0.5
+    over its body and showed a thumb (4 after the XP bar, was 5); item names that load after the draw stayed "?" in
+    the hovers (the tabs draw again when such an item loads, and hovers read the name the client has then).
+  - "Show each step's own items when clicked" (the user, after asking whether Abandoned Hope's three pieces belong
+    to the chain: they do, step 9's choice, Wowhead agrees): a picked step's panel lists that step's items (it
+    listed only the last step's). One rule for a choice everywhere (`Q.PanelItems`): a quest in your log, the
+    game's choices; otherwise more than one item from the database is a choice. Still wrong for a quest with a
+    choice and a fixed item (Jail Break!: one of two blades, plus Ward of the Elements): the database can't tell.
+  - No "or" between a reward's items (the user, same day: "not even aligned correctly ... take away the or"); the
+    words say it, the user's labels: "... gives" (all given, or one), "... gives one of" (a choice), "... gives one
+    of 2, plus 1" (a choice and more besides: the choices, then a faint line centred in a wider gap, then the rest;
+    take B, "make sure it's even on each side") and "... gives one or more of" (several from the database, which
+    can't tell). The tabs say the same: Rewards "One of" / "One of 2, plus 1" / "One or more" right of the icons
+    (the label column cut "One or more"; it keeps "The end" / "Yours"), the Overview's lead
+    "One of N" ..., the hovers "Choose one:" ("And:" before the rest) or "One or more of:". A logged quest's panel
+    now shows what it gives besides its choices (it showed the choices only).
+  - The picked tab's gold part of the rule runs 4 past its label each side (the user: "a wee bit extra ..."); the
+    tabs start 4 in, so the first tab's gold starts with the rule.
+  - The Overview's lead (the user, same day: the group's list in its hover "makes it look like it's a broken
+    tooltip"): the first item's icon with its own game tooltip and its name, then "+N more" in the label colour
+    (the Rewards tab has them all, and keeps "One of" / "One or more"). Before it was already an icon per item.
+  - A type and size review of the four tabs against the chain work (chain rows 12 / 10.5, the panel 9 caps / 10.5 /
+    11.5 / 13.5, item buttons 30): Rewards icons 26 (the Overview's lead), 4 apart, rows 32, "Yours" / "The end"
+    10.5 (were 18, 1.2, 22 and 9: "looks very small ... the icons are small"); Route's steps line and "Done" /
+    "You're here" 10.5 (were 9, the only plain 9 text in the chain work), legs 28.5 apart; Before it icons 20
+    (were 16). XP & rep and the Overview's strip already matched the panel (10.5 values, 9 caps keys, 11.5 XP).
+  - Later still (the user, after the in-game look): the tab reads "XP & Rep" (a capital R). The chain list's band
+    shows only on the step you picked, not on your step by default ("difficult ... to discern that we've actually
+    selected that quest"); your step keeps its bead and title colour. A picked step or place has a close X at the
+    badge line's right (the window's red exit art, 15 square, centred on the line, 6 after "Level N"): "another
+    avenue ... to indicate to the user that this is a view that they can kind of back out from"; a click on the
+    row still lets it go too. The beads and rail went to their own round (https://claude.ai/artifact/7jWy5m4FSfR4WtwyndU4g1).
+
+## The chain's beads and rail (13 Dec 2026; the user's picks in the beads round, https://claude.ai/artifact/7jWy5m4FSfR4WtwyndU4g1)
+- The ask: "polish them up ... the sizes, the states ... whether we even need all of the certain states ... the dashed
+  line". The user liked takes A and C: "I would like them to be user available options in the game", C the default.
+- Two looks, the cog menu's "Step beads: numbered" / "Step beads: plain" (db.chainBeads, "num" by default):
+  - Numbered (C): 12 discs with the step's number, yours gold with a halo, a 1.5 rail that meets the beads (gap 0);
+    the user's changes to C: the rail ahead dashes 3 / 2 in whole dashes, the rail behind you dim green. The numbered
+    done beads stay as they are (green with the number, no tick). Ahead stays C's dim grey (#4d463c).
+  - Plain (A, the user's parts): the flat disc, 8; yours the gold halo; done green with a tick; ahead the grey ring;
+    a 2 rail, 1.5 short of each bead; ahead dashes 3 / 2 in whole dashes; under yours like the rest ahead; behind you
+    dim green; ahead grey as before; titles at 21; nothing new when ready to hand in.
+  - Later the same day (the user, after the in-game check): plain is the default, and its rail is 1.5 wide (was 2;
+    behind you and ahead alike, as the numbered one's).
+  - Both: three states (done, yours, ahead): "next" draws as ahead (its gold ring and gold rail went). The row's
+    title colours are unchanged (the next step's title keeps its brighter shade; the playground drew it grey).
+  - A numbered bead shows the step's number, as "Step N of M" (quests on one step share it); the Route tab's beads
+    match the list (the same art and rail; plain at 3 / 4 size; numbered with the leg's first step, so a number is
+    always a step's: the in-game check, 13 Dec, found the leg's own count read as a step).
+- Built: `UI/Drawer/ChainBeads.lua` (K.SetBead, K.SetRail, Logic.DashFit: each gap's texture coordinates fit a whole
+  number of dashes, so no dash butts into a bead); Media BeadNumDone / BeadNumCurrent / BeadNumLater /
+  BeadDoneTick / BeadCurrentHalo / PathDash (tools/make_art.py). BeadDone, BeadCurrent, BeadNext and PathDot are no
+  longer drawn (kept in Media).
+
+## Pane sizes and long titles (13 Dec 2026; the user's picks in the pane-size round, `..\CQL-session-prompts\23-pane-sizes\BUILD-PLAN.md`)
+- The ask: draggable panes and a narrower window, "make it so as the inner text description bit is not as wide and is
+  actually more about as wide as [Kerzo]'s quest log description area ... and then make everything kind of scale
+  around that". Playground: https://claude.ai/artifact/NU8Nmn9TBSfs26cPdEsRdK.
+- The pick, word for word: "Your own sizes: list 290 · page 330 (text 286) · chain 290 · window 926 (633 with the map
+  shut) · H1 · snap on · titles: Keep (Complete) + full name on hover". No Codex review; M1, M2, M3 in this order.
+- M1 (built): a ready quest's " (Complete)" is its own string after the name, always whole (as Blizzard's quest log);
+  the name is cut to make room; a cut title shows its whole name and (Complete) in the game's tooltip, in its colour.
+- M2 (built): `Core/Widths.lua` `L.SetWidths(list, page, chain)` re-derives every box from the three widths; the
+  default `L.DEFAULT_WIDTHS` is list 287.6, page 327.8 (text 283.7), chain 290.2, window 632.7 / 926.3: the
+  playground's window widths (its panes measured 2.4 wider than the add-on's boxes, so its "text 286" is 283.7
+  here). `db.widths` (nil = the default) is checked against the limits (list 250-470, page 300-620, chain 230-360,
+  never wider than 1094). The painted rails are two crops of the baked rail meeting under the plaque and boss (no new
+  TGAs); the page's buttons narrow to fit (98 wide at the default). The suites keep the mock's widths (the harness
+  sets them); `tests/test_widths.lua` checks the default.
+- The search box at the narrow list (seen in game 13 Dec: "..." for a hint): the user's pick "Icon, opens on click",
+  then "Similar to the kind of methodology we've been doing with the clean quest tracker version of the search ... I'm
+  not saying exactly, but I'm saying to reference it." Built (`UI/Header/Search.lua`): a glass before the fold button;
+  clicking or focusing grows a well over the tabs in 0.2 s (the tabs fade), a lit gold line on the header's foot line
+  (bronze, the text too, while a filter rests after Enter or a click away), "Search quests" hint, "shown/total" and the
+  game's clear X. Leaving it empty or the X shuts it. Kept from before (unlike CQT): the first Esc clears the text, the
+  second leaves. The X now clears and shuts (it kept focus before). The box is still `CleanQuestLogSearchBox`.
+- The search moved to the header's left (13 Dec 2026), the user: "I think we should have the search icon on the
+  left-hand side. It should be bigger. It should be more high-quality search icon, kind of like what we have today in
+  the Clean Quest tracker. It should be vertically center aligned in there, and the tabs should then be on the
+  right-hand side. Whenever we search, then obviously the search then takes precedence, by doing a lovely smooth
+  animation over everything and becomes the de facto there, very much like how we do today in the Clean Quest
+  tracker." Mock https://claude.ai/artifact/45ZQqrwQiZQt4Nazenzqcw (`..\CQL-session-prompts\27-list-search\site`);
+  built from its recommended take without waiting for a pick (the user asked for the change): the glass is Clean
+  Quest Tracker's own `Search.tga` (copied byte for byte via `tools/art-src/`, as the cog), 18 in the 20 button, at the
+  tabs' old start (62.11, past the book's ring), on the header's centre line, the labels' colour; All | Ready end 3.3
+  before the fold button. Open: the well grows rightwards from the glass to the tabs' end over 0.25 s (the tracker's
+  smooth; was 0.2), ease-out; the tabs fade out by 87.5 % of the way and slip 14 right; the header behind goes dark
+  (the tracker's band, its panel colour at 0.93); the glass in the well stays put, gold while typing, bronze at rest.
+  The fold button stays outside the well (as the tracker's box stops short of its cog). Unchanged: filtering as you
+  type, the count, Enter, the X, the two-step Esc, the bronze rest. With the search box off, the tabs stay right.
+- M3, with the user's condition (13 Dec): "See up at the top right where you got the close icon and the cog icon.
+  Can you do the same thing again, but with a lock icon, which will go from open lock to close lock. Whenever you
+  open that up, only then can you move the window around and resize the frames ... That way we don't have random
+  borders flashing as we are just navigating between the frames on a normal day." Built (`UI/Frame/Resize.lua`): a
+  padlock on the cog's red face left of it (`GlyphLock` / `GlyphUnlock`, drawn by tools/make_art.py in the cog
+  glyph's style), shut whenever the window opens (not saved). The title strip moves the window only while it is
+  open (a change: it always moved before). Open: H1 handles on C1 (list | page trade), C2 (page | chain trade, wide
+  only) and the right edge (the page, or the chain pane while wide; the window grows to the right, its left edge
+  kept); snap within 8 to the mock's and the default widths and to list = chain; limits as M2; a double click puts
+  290 / 330 / 290 back and saves nothing; saved account-wide in `db.widths`; no drag in combat; every pane re-placed
+  and re-drawn each frame (`ns.Relayout`, tested equal to a fresh build at the same widths). This reverses the v1
+  non-goal "No resizing" at the user's ask. Checked in game 13 Dec.
+- M3 polish (its gold and arrow replaced the same day: "The unlocked borders in Edit Mode's blue" below), the user (13 Dec): "whenever we enter unlock mode, that we somehow highlight ... or show like a
+  grabbable wee thing on the borders"; "a horizontal to horizontal arrow instead of the diagonal one"; the cursor "a
+  little bit off" from where the border lights; and "some sort of in-game representation about how many pixels each
+  window is ... for the people that are very pedantic, which is like me." Built: while unlocked each border shows
+  faint gold and a grab pill (`GripPill`) at its middle; under the pointer a gold left-right arrow (`ResizeArrow`)
+  rides just above the game's own pointer, whose tip sits on the border (first the pointer was hidden with a clear
+  cursor texture, `CursorBlank`; the user: "it looks like you're hiding it by using a black box", so the pointer
+  stays); each border's gold and pill are centred on its handle (the edge's
+  were 3 off). While a border is hovered or held, each pane's width is drawn across it with end ticks and a gold-
+  edged tag, in the numbers the user picked (290 / 330 / 290, `L.Shown`, chosen over screen pixels); drags step in
+  whole shown numbers and list = chain snaps as shown. Not chosen: the game's diagonal `UI_RESIZE_CURSOR`, which has
+  no left-right twin in the client.
+- M4, the corner grip (13 Dec; `..\CQL-session-prompts\23-pane-sizes\CORNER-PLAN.md`), the user: "a grapple bit on the
+  very bottom right. Corner of the entire thing ... resize almost the whole thing, but within reason, you know, like
+  with like some limits." Asked "scale the whole window, or width and height?", the user picked width and height;
+  the height limits "480 to 760" (today 558); no Codex. Built (`UI/Frame/Corner.lua`, `Core/Widths.lua`
+  `L.SetHeight`): while the lock is open a grip sits just inside the window's bottom-right corner (the chain pane's
+  while wide); dragging it sizes the last pane as the right edge does and the height (whole units, snap to 558
+  within 8, 480-760), the top-left kept; the panes grow (more rows; text keeps its size), the strip, buttons, footer,
+  XP bar and the selection panel's foot move down; a double click puts the default widths and height back and
+  saves nothing; no drag in combat; saved account-wide in `db.height` (nil at the default). Hovered or held, the
+  readout adds the height (a line down the last pane's right side). The list's row pool now covers the tallest
+  window (it was 26 rows, 4 units short of the list's foot even at 558); the frame plate scales up evenly past its
+  500-unit texture instead of reading past its edge.
+- The grip's look, after seeing it in game: Blizzard's chat size grabber (`UI-ChatIM-SizeGrabber-*`), but its Up art
+  in Edit Mode's blue was lost on the gold corner, so it uses the bright Highlight art at rest, 24 units, inside the
+  corner, drawn over the XP bar's crest (the crest covers the corner while the map is shut). The user then: "Very
+  hard to see the bottom border bit whenever it's overlaid over the crest. Is there any way to kind of like really
+  enhance its visibility?" So it sits on a badge like the readout's tags: dark ink on a thin blue rim.
+- The same day, the user: "Please ensure that all the borders that you have there are the same thickness. I can see
+  that the panels borders, whenever they're blue, they are thicker than the one on the very far right. I want them
+  all to be even." The right edge's blue rail is now the seams' 3.4 (it was 2), its glow likewise.
+
+## The painted theme removed, the XP bar rebuilt (13 Dec 2026; the user, via the build-A session; screenshots of the bar and the list's left edge)
+1. "Remove the Default Full and Trimmed theme variants ... I just don't like them anymore." The painted Default theme
+   is gone: `UI/Frame/ThemeArt.lua` and `Core/ThemeGeom.lua` left the TOC and the repo (in git history), the cog's
+   "Frame" group went, `ns.Theme` / `ThemeOn` / `SetTheme` / `SetThemeDetail` went, `L.ring` and `L.head.mid` hold
+   Classic's values only, and a save's `theme` / `themeDetail` are dropped at load: Classic is the only frame. The
+   TGAs, `tools/themes/` and the art sources stay until the user says.
+2. The XP bar "fully fleshed out, fully taking up the scope", filling the footer's section on its own (F6's 12-high
+   channel sat 1.6 above the lip and under the seam): the channel is the whole section, sec.foot to the lip (538.6 to
+   552.2), from the frame's left edge (sec.xl; no rounded end, no gap under the claw) to the crest; the fill seated in
+   it 1.11 (2 px) from the top and the bottom ("it goes under the border above it. Seat it properly").
+3. "The centre of the glyph on the right should sit exactly in line with the vertical border where it breaks into the
+   quest area": the crest's centre on C2's (829.9) and on the section's middle (545.4), open or shut (the bar still
+   never moves with the Map pane). Shut, it sits on the frame's right edge and reaches about 8 units past the window.
+4. "The interval dividers look inconsistent (different shades) and make the bar hard to read ... taking inspiration
+   from WoW Forever's own XP bar": the old `xp_div` was half see-through, so it took each part's colour, and 1.5 units
+   drew 2 or 3 px. Now the game's posts (from the user's 4K crop of the game's bar, `10-xp-bar\site\art\hud_ref.jpg`:
+   a 2 px light post between 1 px dark edges, the same on full and empty segments) in the frame's gold: a 4 px dark
+   post with a 2 px gold core lit from the left, whole screen pixels (`ns.XPPixel`), the well's full height from the
+   seam to the lip, opaque over every part. 15 segments kept (the user's pick). Picked from four renders at 1:1 over
+   the user's screenshot (metal posts in the fill, metal / bronze / gold posts the full height); Blizzard's source was
+   not downloaded (the crop was enough).
+5. "The bar on the left-hand side of the quest list overlaps the outer window border": the Panel trim idea's three
+   1-unit rings (black, #9a7a44, black) drawn outside the list; on its left they lay on the frame's rail. The list's
+   rings leave out their left side, the page's their right (the frame's right edge, C2's seam when open); the top and
+   bottom stop at that side.
+
+## The XP bar's intervals and square ends (13 Dec 2026; `..\CQL-session-prompts\25-xp-intervals\`)
+**Picked (round 3, 13 Dec), word for word:** "go with the smooth wedge. With 10 intervals, wedge size of medium, the
+wedge shape is a triangle, the wedge metal is the border's own rows mirrored. The bar edges should be flush to the
+border, and the last mark should be even." Built: each mark is two teeth grown out of the border, one from the
+footer's gold seam (`xp_tooth_seam`), one from the frame's bronze rail (`xp_tooth_rail`): a triangle 14 px wide at its
+base and 10 px deep (8.6 after its cut tip), coloured with the border's own rows mirrored (the seam's for the top,
+the rail's for the bottom), lit from the left, the border's dark line running on round it as its outline; 16 px
+images drawn at their size in screen pixels (`tools/themes/xp_final.py tooth()`, the mock's algorithm). The fill is
+flush to the border (`xpf.well.pad` 0: no dark band above and below; the fill's own darker rows stay). The bar's length
+runs to where the crest's side crosses the middle of a top tooth's part in the fill. The crest sits one pixel under the
+section's middle (`xpf.crest.y` 545.96): asked "is it possible for the glyph, the left and right points, to be the same
+kind of vertical alignment as the center of the exp bar", measured: its points' lit rim was a pixel above the bar's
+centre. The user also asked to see the selected-quest-levels-you state on the mock (added). Rounds 1 and 2 (my faint
+line and ticks, the independent agent's 12 designs) were rejected for theme fit: "None of them kind of seem to fit the
+overall theme". The first build's history, kept below: built before the pick (the user was asleep).
+**Round 1's brief.** The user, on the rebuilt bar's 14 full-height posts: too many, "too cramped", "too visually
+overwhelming", "doesn't look correct"; fewer, sitting a little within the bar as a hint, not its full height; near the
+right end "there should be one more"; "no rounded ends", the fill flush with the left edge so even a few XP shows
+growing. The mock (https://claude.ai/artifact/YSwAuBjQxLfwcuA1rxLmgm, at 1:1 over the user's screenshot) offers
+15 / 10 / 5 / 4 / 3 intervals; ticks from the top, the bottom, both edges, centred notches, faint lines, full posts;
+short or half; gold 2 px / 1 px, the game's 4 px post, a dark cut; the last mark even or at the crest's point; square
+or rounded ends. The user went to bed before picking, so the top session asked for the recommendation to be built so
+it is ready in the morning; swap it for the user's pick when they choose (all of it sits in `Layout xpf.segs` /
+`xpf.post` and `place()` in `UI/Footer/XPFinal.lua`).
+1. Built first (the recommendation, replaced by the pick above): 10 intervals (tenths of a level, about 60 units apart: the game's own segments are about
+   60 wide), short ticks rising from the fill's bottom edge, a third of its height in whole pixels (7 px at 1.8), drawn
+   as the game's post (4 px dark, 2 px gold core). From the bottom they sit in the fill's shaded half and never cut its
+   bright top band; the dark edges keep them readable on purple, ice, the dashes and the empty channel.
+2. The "missing" interval: nothing was miscounted (`Core/Widths.lua` moves `fill.bw` and `crest.x` by the same amount).
+   The 15th mark was the crest's left point, and the crest is a diamond: at the well's top and bottom its outline is
+   6.8 units (12 px) further right, so the last segment looked 85 px against 73 and ended on a slanted gold edge, not
+   a post. Fixed: the bar's length (`Y.bw`, what `Logic.XPBar` fills and the posts divide) runs to where the crest's
+   side crosses the ticks' middle height (3.79 units past the point); the fill past the point stays under the crest.
+3. Square ends: the selected quest's part is a plain box (no `xp_ghost_cap`; `Y.ghostR` stays, hidden) and its dashes
+   turn square corners (the right end's stroke runs half a stroke past the top and the bottom); the crest notch's V
+   and the crest's diamond keep their rounding. `Logic.XPBar`'s end clamp was half the fill's height (10 px: 1 XP and
+   about 250 XP drew alike); it is one screen pixel now (`ns.XPPixel()`), so a little XP shows at once and grows. The
+   fill starts at the frame's left edge (6.1); nothing is drawn over its first units.
+
+## The type scale "Six" (13 Dec 2026; the user's pick in the type-scale round, `..\CQL-session-prompts\27-type-scale\`, https://claude.ai/artifact/CQPa5nFT7RCwikaSSu6KjJ)
+The user: "too many font sizes going on ... make some more consistent overall, like a proper design system would.
+If we need to reduce some font sizes ... that's also good". The review found 14 sizes; the user picked the
+recommended "Six" ("go off and build that using your recommended, which is 6"). Fonts are unchanged: Friz for text,
+Morpheus for the quest's title and heads, both Blizzard's own (the game's QuestTitleFont is Morpheus 18, QuestFont
+Friz 13, GameFontNormal Friz 12).
+1. Six roles in `Core/Type.lua` (`ns.Type`, `L.type`), with line advances: title Morpheus 18 / 21, heading Morpheus
+   14 / 17.5, reading 13 / 16.5, body 12 / 15.5, small 10.5 / 13.5, tag 9 / 11. Every font size in
+   `Core/Layout.lua` and the page's text specs (`UI/Page/PagePane.lua` P) names a role.
+2. What moved: list rows 12.5 -> 12; the right-hand number, step XP, the panel's XP and heads 11 / 11.5 -> 12;
+   header and search counts and the XP text 11 -> 10.5; map beads 7.5 -> 9, dungeon note 10 -> 10.5; the popup 13.5
+   -> 12; the toast 15 -> 13. The page: title 19 -> 18, heads 16 -> 14, text and goals 14 / 13.5 -> 13, chips, the
+   turn-in line, the chain link and reward plates 13 -> 12; the wheel is still three text lines (52.5 -> 49.5). The
+   panel's title 13.5 -> 14, and a long title stays 14 and is cut (it was 11.5).
+3. Earlier picks this changes, on purpose: the panel polish's 11.5 / 13.5, the header round's 11 counts, the page's
+   sizes from the first mock (the offline tests now read the scale, not the mock's boxes, for those).
+4. Not in the scale: the chain beads' digits (sized to their art), the drop cap (spans two text lines), the window's
+   title art, the cog menu and tooltips (the game's own fonts).
+
+## Quest requests from trackers open this window (13 Dec 2026; the user, via the top session)
+- The user: "whenever someone, from any add-on, I guess, or no matter what, if they click on like a quest from like
+  their quest tracker, whether it's Blizzard's own or mine, ... if they have my quest log installed, that actually it
+  opens up mine". This lifts the v1 non-goal "no hooks on Blizzard's quest log" for requests to show a quest.
+- Built (`App/Redirect.lua`): Forever's log is the world map's quest panel (Mainline `QuestMapFrame`). Three post-hooks
+  (hooksecurefunc; nothing of the game's replaced): `QuestMapFrame_OpenToQuestDetails` (Blizzard's tracker, Clean
+  Quest Tracker's click, the quest timer), `QuestUtil.OpenQuestDetails` ("View in quest log" in both trackers' menus,
+  the detail popup), and a quest selected with `C_QuestLog.SetSelectedQuest` while the map is shut followed within
+  0.5 s by `OpenWorldMap` (Questie's tracker on Forever: select, then `C_Map.OpenWorldMap`). The window opens at the
+  quest (`ns.OpenQuest`) and the game's window that opened for it this frame is shut with `HideUIPanel` (its work runs
+  in the game's forbidden panel delegate, so the map isn't tainted by it).
+- Left to the game, on purpose: combat (the game refuses an add-on's `HideUIPanel` then, so the map opens as before),
+  the gamepad UI (no gamepad support here; Questie and CQT both warn of gamepad taint), a quest the list leaves out
+  (`OpenQuest` false), a map or popup that was already open, "Show quest map" / "Show on map" from a Blizzard menu
+  (a menu is open while its item runs: the map was asked for), the micro button and anything else that opens the
+  log without a quest (`ToggleQuestLog`). The L key and `/cql` are unchanged (`App/Keys.lua`).
+- Known side effect: the game's map still opens and shuts in that one frame, so its open and close sounds play.
+- Clean Quest Tracker needs no change. Its own `QuestMapFrame_OpenToQuestDetails` call runs the map's code from an
+  add-on, which Questie's notes say taints the map for the session; calling `CleanQuestLog.OpenQuest` first (the old
+  `CQT-open-in-log` worktree) would avoid that. The user's call.
+
 ## Non-goals (v1) (PLAN.md §7)
+- The unlocked borders in Edit Mode's blue, no arrow (13 Dec 2026), the user: "it sits on top of the Blizzard cursor
+  and it kind of like lags behind ... Maybe we don't even need the icon" and "make them like Blizzard blue of sorts,
+  you know, like almost like they're in edit mode ... whenever we click the unlock, that those railings become like
+  this Blizzard blue". Done the way Blizzard's Edit Mode does it (its source, `Blizzard_EditMode`: every movable
+  frame gets a blue highlight, brighter under the pointer; the cursor is never changed): the drawn arrow and its
+  per-frame OnUpdate are gone (the game's pointer alone, so nothing trails it); each border while unlocked is
+  `C.editBlue` (#3fb0ff) at 0.85 where it was gold at 0.4; under the pointer a brighter blue glow 1.5 wider each side;
+  the grab pills redrawn blue (`GripPill.tga`); the widths readout's lines and edge blue, its numbers white. Plain
+  colour textures, not Edit Mode's `editmode-actionbar-highlight` atlas: its art couldn't be seen offline (the atlas
+  site refused), so it's a choice for the in-game look. `ResizeArrow.tga` stays in Media, unused.
 - No hooks on Blizzard's quest log, world map, micro button or quest links: L, `/cql` and `OpenQuest` open the
-  window; everything else opens the game's map as today.
+  window; everything else opens the game's map as today. (Lifted for requests to show a quest, 13 Dec 2026: "Quest
+  requests from trackers open this window" above.)
 - No resizing; no Kerzo features outside the mock (world quests, party progress, campaigns, nameplates, alts).
 - No completed-predecessor fallback in the chain walk (Kerzo adds completed quests whose `nextQuestInChain` points
   at a quest with no pre-links; the approved mock was generated without it). If chains look short in game, adding

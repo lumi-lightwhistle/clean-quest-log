@@ -68,6 +68,7 @@ local function tick()
 	ticks = ticks + 1
 	if ticks % 10 == 0 then
 		Snap.Watchdog()
+		ns.CheckChainParty() -- the party on the chain's steps (Data/Party.lua)
 	end
 end
 I.Tick = tick
@@ -82,6 +83,7 @@ end
 local function onShow()
 	ns.ApplyLevels()
 	ns.pageOpening = true
+	ns.JumpChain() -- the chain pane opens on the quest you are on
 	if Snap.dirty or not ns.M then
 		Snap.Rebuild()
 	else
@@ -140,18 +142,23 @@ function ns.Toggle()
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- The wheel's glide (the list, the page, the chain pane)
+-- The wheel's glide and the thumbs' drag (the list, the page, the chain pane)
 ------------------------------------------------------------------------------------------------------------------------
--- A notch moves the pane's target and the offset eases to it, most of the way in a tenth of a second. get() reads
--- the pane's offset; set(v) draws v and returns the offset it kept (clamped). Any other move (a reveal, a new quest)
--- leaves the offset unlike the glide's last one and ends the glide.
+-- A notch moves the pane's target and the offset runs from where it is to the target in WHEEL_TIME (Clean Quest
+-- Tracker's wheel: 0.2 s; every pane since 13 Dec 2026, the user: "smooth scrolling for all 3 panes"; before, the page
+-- and the chain eased most of the way in a tenth of a second) or the duration given, easing out (1 - (1 - t)^3), and
+-- a notch during it starts a new run to the combined target. get() reads the pane's offset; set(v) draws v and
+-- returns the offset it kept (clamped). Any other move (a reveal, a new quest, the thumb's drag) leaves the offset
+-- unlike the glide's last one and ends the glide. The OnUpdate runs only while one glides.
+local WHEEL_TIME = 0.2
 local glides, glider = {}, nil
 local function glide(self, el)
-	local k = 1 - math.exp(-24 * el)
 	local busy = false
 	for key, g in pairs(glides) do
 		local now = g.get()
-		local v = now + (g.to - now) * k
+		g.t = g.t + el
+		local p = math.min(1, g.t / g.dur)
+		local v = p >= 1 and g.to or g.from + (g.to - g.from) * (1 - (1 - p) ^ 3)
 		if math.abs(g.to - v) < 0.25 then
 			v = g.to
 		end
@@ -171,8 +178,9 @@ local function glide(self, el)
 	end
 end
 
--- key names the pane; d is the notch's move and hi the pane's last offset, both in units.
-function ns.Glide(key, get, set, d, hi)
+-- key names the pane; d is the notch's move and hi the pane's last offset, both in units; dur (optional, default
+-- WHEEL_TIME) the seconds a run takes.
+function ns.Glide(key, get, set, d, hi, dur)
 	local now = get()
 	local g = glides[key]
 	if not g or g.at ~= now then
@@ -181,10 +189,124 @@ function ns.Glide(key, get, set, d, hi)
 	end
 	g.get, g.set, g.at = get, set, now
 	g.to = math.max(0, math.min(hi, g.to + d))
+	g.dur, g.from, g.t = dur or WHEEL_TIME, now, 0
 	glider = glider or CreateFrame("Frame")
 	glider:SetScript("OnUpdate", glide)
 end
 
+-- Ends a pane's glide where it is (a thumb's drag takes over).
+function ns.StopGlide(key)
+	glides[key] = nil
+end
+
+-- A slim scroll's thumb that drags (12 Dec 2026: a texture takes no mouse, so no thumb ever dragged). A frame laid
+-- over the thumb texture (thumb.grip) takes the left button; while it is held the pane's offset follows the pointer
+-- directly, no glide: the pointer's travel along the track (H less the thumb) maps to the pane's (total less H),
+-- clamped to 0 .. hi. key names the pane's wheel glide, which a drag ends (ns.StopGlide); get() reads the offset,
+-- set(v) draws it; info() returns total, H and hi (default total - H), in units. The OnUpdate runs only while held.
+local GRIP_RAISE = 4 -- the grip's level over its area: above its rows (area + 2) and their buttons (+ 3), under
+-- the seams (the window's ApplyLevels gives every frame its parent's + 1)
+
+function ns.ThumbDrag(area, thumb, key, get, set, info)
+	local grip = CreateFrame("Frame", nil, area)
+	thumb.grip = grip
+	grip.raise = GRIP_RAISE -- kept by ns.SetTreeLevel (the window's ApplyLevels)
+	grip:SetFrameLevel(area:GetFrameLevel() + GRIP_RAISE)
+	grip:SetAllPoints(thumb)
+	grip:EnableMouse(true)
+	grip:Hide()
+	local drag
+	local function pointer()
+		local _, y = GetCursorPosition()
+		return y / area:GetEffectiveScale() / ns.Layout.k
+	end
+	local function stop()
+		drag = nil
+		grip:SetScript("OnUpdate", nil)
+	end
+	local function step()
+		local down = rawget(_G, "IsMouseButtonDown")
+		if not drag or (down and not down("LeftButton")) then
+			stop()
+			return
+		end
+		local total, H, hi = info()
+		local th = math.max(ns.Layout.thumb.minH, H * H / total)
+		if total <= H or H <= th then
+			return
+		end
+		local v = drag.off + (drag.y - pointer()) * (total - H) / (H - th)
+		v = math.max(0, math.min(hi or (total - H), v))
+		if v ~= get() then
+			set(v)
+		end
+	end
+	grip:SetScript("OnMouseDown", function(_, button)
+		if button == "LeftButton" then
+			ns.StopGlide(key)
+			drag = { y = pointer(), off = get() }
+			grip:SetScript("OnUpdate", step)
+		end
+	end)
+	grip:SetScript("OnMouseUp", stop)
+	grip:SetScript("OnHide", stop)
+	return grip
+end
+
+-- Shows or hides a thumb's grip with its thumb, raised over the pane's content each time (the window's ApplyLevels
+-- would leave it level with the rows).
+function ns.ShowGrip(thumb, on)
+	local grip = thumb.grip
+	if grip then
+		grip:SetFrameLevel(grip:GetParent():GetFrameLevel() + GRIP_RAISE)
+		grip:SetShown(on)
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The warm-up (the user, 13 Dec 2026: "preload it"): the first open after a login drew the chain pane a beat after
+-- the window. Once Questie is ready (or WARM_GIVEUP seconds on without it), while the window is closed, everything is
+-- drawn once as an open would draw it: the model, the page's details asked for, the chain worked out and the zone's
+-- map art set on its textures, so the game reads them from disk before the first open. Polled every WARM_POLL
+-- seconds from PLAYER_LOGIN (App/Boot.lua); it waits while the window is open and runs once.
+------------------------------------------------------------------------------------------------------------------------
+local WARM_POLL, WARM_GIVEUP = 1, 60
+
+-- Draws the closed window once; false when there is no window, it is open, or the warm-up already ran.
+function ns.Prewarm()
+	local f = ns.frame
+	if not f or f:IsShown() or I.warmed then
+		return false
+	end
+	I.warmed = true
+	if Snap.dirty or not ns.M then
+		Snap.Rebuild()
+	end
+	ns.RenderAll()
+	return true
+end
+
+function I.StartWarmUp()
+	if I.warmTicker or I.warmed then
+		return
+	end
+	local waited = 0
+	I.warmTicker = C_Timer.NewTicker(WARM_POLL, function()
+		waited = waited + WARM_POLL
+		if ns.frame and ns.frame:IsShown() then
+			return
+		end
+		if I.warmed or ns.Questie.QuestieReady() or waited >= WARM_GIVEUP then
+			I.warmTicker:Cancel()
+			I.warmTicker = nil
+			ns.Prewarm()
+		end
+	end)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- OpenQuest
+------------------------------------------------------------------------------------------------------------------------
 -- OpenQuest (A6): true only when the quest is in the log and is now selected and shown: the window opens, a search
 -- that hides the quest is cleared, its zone opens (for the search, or for good), and the row is revealed.
 function ns.OpenQuest(questID)

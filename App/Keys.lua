@@ -44,13 +44,13 @@ function I.ApplyToggleKeys()
 end
 
 ------------------------------------------------------------------------------------------------------------------------
--- Esc: a hidden catcher in UISpecialFrames; each Esc hides it and its OnHide takes one step.
+-- Esc: a hidden catcher in UISpecialFrames; each Esc hides it and its OnHide takes one step: the abandon popup, then
+-- the whole window. The Map pane is never a step (the user, 12 Dec 2026): it stays as the Map tab left it, saved
+-- (cdb.drawerWant), so the window opens with it again.
 ------------------------------------------------------------------------------------------------------------------------
 local function escStep()
 	if F.popup and F.popup:IsShown() then
 		ns.Abandon.Close()
-	elseif ns.DrawerIsOpen() then
-		ns.SetDrawer(false)
 	else
 		ns.Hide()
 		return

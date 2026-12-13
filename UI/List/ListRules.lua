@@ -11,6 +11,8 @@ local format, ipairs, pairs = string.format, ipairs, pairs
 -- List (renderList 567, rowHTML 557)
 ------------------------------------------------------------------------------------------------------------------------
 Logic.TYPE_ICON = { Dungeon = "dungeon", PvP = "pvp" } -- TAGI: tags drawn as an icon when the icons idea is on
+-- The list's rows draw only PvP's (and elite's): the level's type letter says dungeon or raid (12 Dec 2026).
+local INSTANCE = { Dungeon = true, Raid = true }
 
 local function hit(q, search)
 	if search == "" then
@@ -110,42 +112,64 @@ function Logic.ToggleZone(S, closed, zone)
 	end
 end
 
--- The right column of a quest row (rowHTML): "+XP" when ready with XP, else "n/m" for exactly one goal with m > 1,
--- else the tag word (or "Elite"), hidden when the icons idea draws it as an icon. Returns text, ready.
-function Logic.RightText(q, iconsOn)
-	local ready = q.ready and true or false
-	local g = q.goals
-	local r = ""
-	if ready and (q.xp or 0) > 0 then
-		r = "+" .. Logic.Fmt(q.xp)
-	elseif g and #g == 1 and (g[1].need or 0) > 1 then
-		r = g[1].have .. "/" .. g[1].need
+-- The letter after a row's level, as Clean Quest Tracker's T.TypeLetter (CQT v0.10.1, Tracker/Tracker.lua; Questie's
+-- style): D for dungeon quests, R for raid quests, + for group (Elite) quests; other tags (PvP, class, escort...) get
+-- none. Keyed on the game's quest tag ID (Enum.QuestTag); a quest with no tag but marked Elite is a group quest. A
+-- quest built without its tagID (an old test fixture) falls back to its tag word.
+local TYPE_LETTERS = { [81] = "D", [62] = "R", [88] = "R", [89] = "R", [1] = "+" }
+local WORD_LETTERS = { Dungeon = "D", Raid = "R" }
+
+function Logic.TypeLetter(q)
+	local id = q.tagID
+	if id and id ~= 0 then
+		return TYPE_LETTERS[id] or ""
+	elseif id == nil and q.tag then
+		return WORD_LETTERS[q.tag] or ""
 	end
-	if r ~= "" then
-		return r, ready
-	end
-	local w = q.tag or (q.elite and "Elite") or ""
-	local iconed = Logic.TYPE_ICON[q.tag or ""] or (not q.tag and q.elite)
-	if w ~= "" and iconed and iconsOn then
-		return "", ready
-	end
-	return w, ready
+	return q.elite and "+" or ""
 end
 
--- The type icons of a row, left to right (rowHTML): the tag's icon, elite, chain.
-function Logic.RowIcons(q, hasChain)
-	local out = {}
-	local ti = Logic.TYPE_ICON[q.tag or ""]
-	if ti then
-		out[#out + 1] = ti
+-- A quest row's title: "[59] Name", with the type letter inside the brackets ("[59D] Name"), and a complete quest's
+-- " (Complete)" after the name, as CQT's titles (T.QuestName: the game's COMPLETE string, passed in as `complete`).
+function Logic.RowTitle(q, complete)
+	local name, tag = Logic.RowTitleParts(q, complete)
+	return name .. tag
+end
+
+-- The same title in two parts, as Blizzard's quest log draws it (QuestLogFrame.lua: the tag is its own string, always
+-- shown, and the name is cut to make room): "[lvl] Name" and " (Complete)" ("" until ready). The pane-size round's
+-- pick, 13 Dec 2026: "Keep (Complete)".
+function Logic.RowTitleParts(q, complete)
+	local name = "[" .. (q.level or 0) .. Logic.TypeLetter(q) .. "] " .. (q.title or "")
+	return name, q.ready and (" (" .. (complete or "Complete") .. ")") or ""
+end
+
+-- The right column of a quest row (rowHTML): with the list XP setting on (db.listXP, off by default), the XP number
+-- when ready with XP (no "+": the row draws the game's XP icon before it, design round build B); else the tag word,
+-- hidden when the icons idea draws it as an icon. Dungeon, raid and "Elite" words are gone (the level's type letter
+-- says it) and so is the objective count "n/m" (the user's asks, 12 Dec 2026). Returns text, ready, isXP.
+function Logic.RightText(q, iconsOn, showXP)
+	local ready = q.ready and true or false
+	if showXP and ready and (q.xp or 0) > 0 then
+		return Logic.Fmt(q.xp), ready, true
 	end
-	if q.elite then
-		out[#out + 1] = "elite"
+	local tag = q.tag
+	if not tag or INSTANCE[tag] then
+		return "", ready
 	end
-	if hasChain then
-		out[#out + 1] = "chain"
+	if Logic.TYPE_ICON[tag] and iconsOn then
+		return "", ready
 	end
-	return out
+	return tag, ready
+end
+
+-- The type icons at a row's right (rowHTML): PvP's only. The instance and group (elite) icons are gone (the type
+-- letter replaces them) and the chain icon has the row's left slot (12 Dec 2026).
+function Logic.RowIcons(q)
+	if Logic.TYPE_ICON[q.tag or ""] == "pvp" then
+		return { "pvp" }
+	end
+	return {}
 end
 
 -- The visible quest IDs in row order.

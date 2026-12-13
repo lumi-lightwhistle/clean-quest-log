@@ -185,7 +185,19 @@ function ns.BuildXP()
 	local ready = CreateFrame("Frame", nil, top)
 	X.readyHit = ready
 	ready:Hide()
-	ns.XPHover(bar, ready, ns.XPTooltip, ns.ReadyTooltip)
+	ready:EnableMouse(false)
+	ns.XPHover(bar, {
+		spans = function()
+			return { ns.XPSpan("ready", ready) }
+		end,
+		show = function(self, key)
+			if key == "ready" then
+				ns.ReadyTooltip(ready)
+			else
+				ns.XPTooltip(self)
+			end
+		end,
+	})
 	bar:SetScript("OnHide", function()
 		ag:Stop()
 	end)
@@ -199,27 +211,29 @@ local function selected()
 	return M and S.sel and M.byId[S.sel] or nil
 end
 
--- renderXP
+-- The XP bar: since the footer round's F6 (12 Dec 2026, the user's pick) every theme, classic too, draws the XP bar
+-- FINAL inlaid in the lip (UI/Footer/XPFinal.lua, built the first time); classic's old bar, its "+N" line and its hit
+-- frames stay built but hidden (ns.RenderXPClassic still draws them, for the tests).
 function ns.RenderXP()
+	local X = F.xp
+	if not ns.M then
+		return
+	end
+	if not F.xpf then
+		ns.BuildXPF()
+	end
+	F.xpf.root:Show()
+	X.bar:Hide()
+	X.labels:Hide()
+	X.anim:Stop()
+	ns.RenderXPF()
+end
+
+-- renderXP: classic's old bar (not shown since F6)
+function ns.RenderXPClassic()
 	local M = ns.M
 	local X = F.xp
 	if not M then
-		return
-	end
-	-- A painted theme draws the XP bar FINAL instead (UI/Footer/XPFinal.lua, built the first time); classic's bar, its
-	-- "+N" line and its hit frames are hidden meanwhile, and shown again in classic.
-	local painted = ns.ThemeOn()
-	if painted and not F.xpf then
-		ns.BuildXPF()
-	end
-	if F.xpf then
-		F.xpf.root:SetShown(painted)
-		X.bar:SetShown(not painted)
-		X.labels:SetShown(not painted)
-	end
-	if painted then
-		X.anim:Stop()
-		ns.RenderXPF()
 		return
 	end
 	local q = selected()

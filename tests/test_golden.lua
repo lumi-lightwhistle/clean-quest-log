@@ -264,11 +264,11 @@ local function state(name, shimmer, build)
 	end
 end
 
-state("6184-drawer-open", true, function()
+state("6184-drawer-open", false, function()
 	return open(6184)
 end)
 -- 92069 seeded as test_details.lua seeds it (T.MockLog leaves rewards empty), so the rewards grid is in the tree.
-state("92069-rewards", true, function()
+state("92069-rewards", false, function()
 	return open(92069, { prep = function()
 		local q = WOW.quests[92069]
 		q.choices, q.rewards, q.money = { 3001, 3002 }, { 3003 }, 12345
@@ -278,13 +278,13 @@ state("92069-rewards", true, function()
 		WOW.rewardData[92069] = true
 	end })
 end)
-state("2741", true, function()
+state("2741", false, function()
 	return open(2741)
 end)
-state("3509", true, function()
+state("3509", false, function()
 	return open(3509)
 end)
-state("abandon-popup", true, function()
+state("abandon-popup", false, function()
 	local ns = open(6184)
 	ns.F.abandon:Click()
 	return ns
@@ -298,36 +298,30 @@ state("ideas-off", false, function()
 	end
 	return open(6184, { db = { ideas = ideas } })
 end)
-state("search-no-match", true, function()
+state("search-no-match", false, function()
 	local ns = open(6184)
 	ns.F.search:SetText("Zzz")
 	return ns
 end)
-state("drawer-closed", true, function()
+state("drawer-closed", false, function()
 	return open(6184, { drawer = false })
 end)
--- The painted Default theme (THEMES-PLAN.md 8.5): Full with the drawer open, Trimmed with it closed; its bar has
--- no shimmer (XP bar FINAL).
-state("default-full", false, function()
-	return open(6184, { db = { theme = "default", themeDetail = "full" } })
-end)
-state("default-trimmed", false, function()
-	return open(6184, { db = { theme = "default", themeDetail = "trimmed" }, drawer = false })
-end)
+-- The painted Default theme's two states (default-full, default-trimmed) went with it, 13 Dec 2026.
 -- Build 2's rewards tray: the chain's rewards with reputation and the last step's items (the index built, one item
 -- loaded), and a picked step.
 local TRAY = { extra = { [6182] = { reputationReward = { { 72, 50 } } }, [6187] = { reputationReward = { { 72, 25 },
 	{ 47, 100 } } } }, items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } } }
-state("tray-rewards", true, function()
+state("tray-rewards", false, function()
 	local ns = open(6184, { questie = TRAY, prep = function()
 		item(5001, "Shadowmore's Ring")
 	end })
 	WOW.NextFrame()
 	return ns
 end)
-state("tray-step", true, function()
+state("tray-step", false, function()
 	local ns = open(6184, { questie = TRAY })
 	ns.F.chainRows[4]:Click()
+	WOW.Advance(1) -- the panel's glide and fade end (UI/Drawer/TrayMotion.lua)
 	return ns
 end)
 
@@ -543,8 +537,6 @@ T.test("the in-game /run probes in docs/testing.md run on the stub", function()
 			failed = failed or ("probe %d fails on the stub: %s\n  %s"):format(i, tostring(err), cut(p))
 		elseif p:find("anim:Stop()", 1, true) and ns.F.xp.anim:IsPlaying() then
 			failed = failed or ("probe %d leaves the shimmer playing"):format(i)
-		elseif p:find("RenderXP()", 1, true) and not ns.F.xp.anim:IsPlaying() then
-			failed = failed or ("probe %d doesn't restart the shimmer"):format(i)
 		end
 	end
 	print, Screenshot = realPrint, realShot

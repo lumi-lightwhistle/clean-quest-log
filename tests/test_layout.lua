@@ -72,7 +72,7 @@ T.test("sections: the list, page, strip and footer tile the window with one seam
 	local E = 1e-6
 	T.near(w, 3.4, E, "seam width")
 	T.near(S.c1, 401.835, E, "C1, the brief's column line")
-	T.near(S.bot, 502.8, E, "the panes' foot")
+	T.near(S.bot, 535.2, E, "the panes' foot (F6, the footer round)")
 	T.near(S.b0, L.bot.y, E, "the footer ends on the bottom lip")
 	-- the list: the left edge to C1
 	T.near(L.list.x, S.xl, E, "list x")
@@ -95,14 +95,33 @@ T.test("sections: the list, page, strip and footer tile the window with one seam
 	T.near(L.ps.h, L.page.h - 8, E, "page scroll area ends 8 above the strip's seam")
 	T.near(L.ps.w, L.page.w - 2, E, "page scroll area: inset 2 on the right")
 	T.near(L.ps.contentW, L.ps.w - L.ps.padL - L.ps.padR - L.thumb.w, E, "page content width")
-	-- the footer: the footer seam, then 46 to the bottom lip, the bar centred in it
+	-- the footer (F6 "Inlaid in the lip"): the footer seam, then 13.6 to the bottom lip; the bar's channel under the
+	-- seam, resting on the lip, its notch's point at the crest's left point, the crest flush with the right claw
 	T.near(L.foot.y, S.bot + w, E, "footer under its seam")
 	T.near(L.foot.y, S.foot, E)
-	T.near(L.foot.h, 46, E, "footer height")
+	T.near(L.foot.h, 13.6, E, "footer height")
 	T.near(L.foot.y + L.foot.h, S.b0, E, "footer foot")
 	T.near(L.foot.x, S.xl, E)
 	T.near(L.foot.x + L.foot.w, S.xr, E)
-	T.near(L.xpb.y + L.xpb.h / 2, 529.2, E, "bar centred in the footer")
+	local P, K, Wl = L.xpf.fill, L.xpf.crest, L.xpf.well
+	-- the rebuild (13 Dec 2026): the bar fills the footer's section, the fill flush to its border (the intervals
+	-- round 3, the user's pick; it was seated 2 px in)
+	T.near(Wl.y, S.foot, E, "the channel under the footer seam")
+	T.near(Wl.y + Wl.h, S.b0, E, "the channel down to the lip")
+	T.eq(Wl.pad, 0, "the fill flush")
+	T.near(P.y, Wl.y + Wl.pad, E, "the fill below the seam")
+	T.near(P.y + P.f, S.b0 - Wl.pad, E, "the fill above the lip")
+	T.near(P.x, S.xl, E, "the fill from the frame's left edge")
+	T.near(P.x + P.bw, K.x - K.size / 2, E, "the fill to the crest's left point")
+	-- a screen pixel under the centre line, so its points' lit rim lines up with the bar's centre (round 3, the user)
+	T.near(K.y, Wl.y + Wl.h / 2 + 1 / 1.8, 0.01, "the crest a pixel under the section's centre line")
+	T.near(K.size, 28, E, "today's crest")
+	-- the user (12 Dec): the bar never moves with the Map pane; (13 Dec) the crest's centre on C2, the vertical border
+	-- where the chain pane opens
+	T.eq(L.xpf.open, nil, "one place, open or shut")
+	T.near(K.x, S.c2, E, "the crest's centre on C2")
+	T.near(S.c2 + w / 2, L.wing.x, E, "the chain pane's left edge")
+	T.near(L.xpb.y + L.xpb.h / 2, 529.2, E, "classic's old bar box (not shown since F6)")
 	T.near(L.xpl.y + L.xpl.h, L.xpb.y - 1.5, E, "the +N line 1.5 above the bar")
 	-- the buttons: three 124 wide, 6 apart, centred on the page, 3.6 above the strip's foot; no Close
 	local Bt = L.buttons
@@ -196,7 +215,7 @@ end)
 
 -- Build 2: the chain pane widens the window by dx; its sections and seams follow BUILD-BRIEF sections 1-2 (2.5 units
 -- left of the brief's drawer, as P1 kept the outer edges: docs/decisions.md).
-T.test("the wider window: 1094, the pane and the tray right of C2, their seams centred, headers ending on them", function()
+T.test("the wider window: 1094, the pane and the panel right of C2, their seams centred, headers ending on them", function()
 	local L = T.Load().Layout
 	local S, W, R, E = L.sec, L.wing, L.tray, 1e-6
 	T.near(L.wide.w, L.win.w + L.wide.dx, E, "1094 = 836 + 258")
@@ -204,10 +223,11 @@ T.test("the wider window: 1094, the pane and the tray right of C2, their seams c
 	T.near(W.x, S.c2 + S.seam / 2, E, "the pane starts at C2's seam")
 	T.near(W.x + W.w, S.xr + L.wide.dx, E, "and ends at the frame's moved inside edge")
 	T.near(W.y, L.head.y, E, "the pane's header on the others' row")
-	T.near(W.y + W.h, R.y - S.seam, 0.01, "the pane stops a seam above the tray")
+	T.near(W.y + W.h, S.bot, E, "the pane ends on the panes' foot")
 	T.near(R.x, W.x, E)
 	T.near(R.w, W.w, E)
-	T.near(R.y + R.h, L.foot.y + L.foot.h, 0.01, "the tray ends with the footer")
+	T.near(R.h, 133, E, "the selection panel (P3): 133 high (150 until Leads to went, 12 Dec 2026)")
+	T.near(R.y + R.h, S.b0, 0.01, "the panel ends with the footer")
 	T.near(L.close.x + L.wide.dx, 1070, E, "the close box moves out with the right side")
 end)
 
@@ -235,7 +255,8 @@ T.test("the window placed open (k = 1 and 1.27): 1094 wide, the pane and tray at
 		at(F.wingHead, { x = L.wing.x, y = H.y, w = L.wing.w, h = H.cap + H.line }, "pane header")
 		local S, sw = L.sec, L.sec.seam
 		at(F.seamParts[4], { x = S.c2 - sw / 2, y = S.top, w = sw, h = S.b0 - S.top }, "C2 seam")
-		at(F.seamParts[2], { x = S.xl, y = S.bot, w = S.xr + L.wide.dx - S.xl, h = sw }, "footer seam")
+		at(F.seamParts[2], { x = S.xl, y = S.bot, w = S.c2 - S.xl, h = sw }, "footer seam")
+		at(F.seamParts[5], { x = L.wing.x, y = L.tray.y - sw, w = L.wing.w, h = sw }, "panel seam")
 		at(F.footer, L.foot, "footer unchanged")
 	end
 end)
@@ -257,10 +278,8 @@ T.test("pane headers: one component over each section's top, the panes under its
 	T.near(L.pageHead.x + L.pageHead.w, S.xr, E)
 	-- the tabs start past the book's ring in every frame (round 2's LIST_X0, 215 px at 1.8 px per unit)
 	T.near(L.listHead.tabX, (215 - 100.2) / 1.8 - 1.67, 0.01, "tabs at round 2's 215 px")
-	for _, k in ipairs({ "classic", "full", "trimmed" }) do
-		T.ok(L.listHead.tabX > L.ring[k].x + L.ring[k].w, "tabs right of the " .. k .. " ring")
-		T.ok(L.ring[k].y + L.ring[k].h < H.y + H.cap + H.line, k .. " ring's hole ends above the list's body")
-	end
+	T.ok(L.listHead.tabX > L.ring.x + L.ring.w, "tabs right of the ring")
+	T.ok(L.ring.y + L.ring.h < H.y + H.cap + H.line, "the ring's hole ends above the list's body")
 	-- the controls: 20 high (36 px), centred on the fill
 	T.near(H.ctl, 20, E)
 	-- the cog: 36 px, on the close box's rows, its right edge 6 px left of the close box's rim (screen col 1563)

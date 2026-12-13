@@ -2,7 +2,7 @@
 -- toolbar and Ready badge, gone with the toolbar and the badge in build 1, and Wax seal, gone with the drawer's tab in
 -- build 2): the mock's chip
 -- names, groups and order, all on by default; the cog's menu
--- (title, the two groups, a divider, Turn all on), whose ticks switch an idea live; every switch re-applies only what
+-- (title, Quest list, Quest chain, Frame; the idea groups and Turn all on left it, 13 Dec 2026); every switch re-applies only what
 -- it touches; and each idea's off state looks like the mock with that chip off (index.html 234-328).
 
 local IN = { "spark", "caps", "shimmer", "light", "icons", "rules", "dropcap", "burn", "path", "trim" }
@@ -132,7 +132,7 @@ local function fakeMenu()
 	return log
 end
 
-T.test("the cog's menu: title, the two groups, Turn all on, then the Frame group; ticks switch live", function()
+T.test("the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame group); ticks switch live", function()
 	local log = fakeMenu()
 	local ns = open()
 	ns.F.cog:GetScript("OnClick")(ns.F.cog)
@@ -142,65 +142,55 @@ T.test("the cog's menu: title, the two groups, Turn all on, then the Frame group
 	for _, it in ipairs(log.items) do
 		shape[#shape + 1] = it.kind == "divider" and "--" or (it.kind:sub(1, 1) .. ":" .. it.text)
 	end
-	local want = { "t:Clean Quest Log", "t:Inside the window" }
-	for _, k in ipairs(IN) do
-		want[#want + 1] = "c:" .. LABELS[k]
-	end
-	want[#want + 1] = "--"
-	want[#want + 1] = "t:Frame and headers"
-	for _, k in ipairs(FR) do
-		want[#want + 1] = "c:" .. LABELS[k]
-	end
-	want[#want + 1] = "--"
-	want[#want + 1] = "b:Turn all on"
-	for _, w in ipairs({ "--", "t:Frame", "r:Classic", "r:Default", "r:Full detail", "r:Trimmed" }) do
-		want[#want + 1] = w
-	end
+	local want = { "t:Clean Quest Log", "t:Quest list", "c:Show quest XP in the list", "--", "t:Quest chain",
+		"c:Show quest XP on each step", "--", "r:Step beads: numbered", "r:Step beads: plain", "--", "r:Step line: what to do", "r:Step line: where", "--",
+		"r:On your step and the picked one", "r:On steps not completed", "r:On every step" }
 	T.eq(table.concat(shape, " | "), table.concat(want, " | "))
-	-- a tick reads the setting, switches it live and keeps the menu open
-	local spark = log.items[3]
-	T.eq(spark.text, "Spark")
-	T.eq(spark.isSel(), true)
-	T.ok(ns.F.xp.spark:IsShown(), "spark on")
-	T.eq(spark.setSel(), MenuResponse.Refresh)
-	T.eq(spark.isSel(), false)
-	T.eq(CleanQuestLogDB.ideas.spark, false, "saved")
-	T.eq(ns.F.xp.spark:IsShown(), false, "spark hidden at once")
-	spark.setSel()
-	T.eq(ns.Idea("spark"), true)
-	T.ok(ns.F.xp.spark:IsShown(), "spark back")
-	-- Turn all on
-	ns.SetIdea("knots", false)
-	ns.SetIdea("rules", false)
 	local byText = {}
 	for _, it in ipairs(log.items) do
 		byText[it.text or ""] = it
 	end
-	T.eq(byText["Turn all on"].fn(), MenuResponse.Refresh)
-	for _, idea in ipairs(ns.IDEAS) do
-		T.eq(ns.Idea(idea.key), true, idea.key)
-	end
-	T.ok(shown(ns.F.knots) and ns.F.pageBlocks.rule.knot:IsShown(), "knots and rules back")
-	-- the Frame group: a theme is a radio; the detail rows are greyed while Classic is picked
-	local classic, default, full, trimmed = byText.Classic, byText.Default, byText["Full detail"], byText.Trimmed
-	T.eq(classic.isSel(), true, "classic is the default")
-	T.eq(default.isSel(), false)
-	T.eq(full.isSel(), true, "full is the default detail")
-	T.eq(trimmed.isSel(), false)
-	T.eq(full.enabled(), false, "detail greyed in classic")
-	T.eq(default.setSel(), MenuResponse.Refresh)
-	T.eq(CleanQuestLogDB.theme, "default", "saved")
-	T.eq(default.isSel(), true)
-	T.eq(classic.isSel(), false)
-	T.eq(trimmed.enabled(), true, "detail live in a painted theme")
-	T.ok(ns.F.themeArt:IsShown(), "the art shows at once")
-	T.eq(trimmed.setSel(), MenuResponse.Refresh)
-	T.eq(CleanQuestLogDB.themeDetail, "trimmed")
-	T.eq(trimmed.isSel(), true)
-	T.eq(full.isSel(), false)
-	classic.setSel()
-	T.eq(ns.F.themeArt:IsShown(), false, "classic hides it again")
-	T.eq(trimmed.isSel(), true, "the detail is kept for next time")
+	-- the ideas left the menu (13 Dec 2026) but keep their switches
+	T.eq(byText.Spark, nil)
+	T.eq(byText["Turn all on"], nil)
+	local sp = ns.F.xpf.sparkL -- the XP bar FINAL's spark (every theme since F6)
+	T.ok(sp:IsShown(), "spark on")
+	ns.SetIdea("spark", false)
+	T.eq(ns.Idea("spark"), false)
+	T.eq(CleanQuestLogDB.ideas.spark, false, "saved")
+	T.eq(sp:IsShown(), false, "spark hidden at once")
+	ns.SetAllIdeas(true)
+	T.eq(ns.Idea("spark"), true)
+	T.ok(sp:IsShown(), "spark back")
+	-- Quest chain: "Show quest XP on each step", on by default, saved
+	local cxp = byText["Show quest XP on each step"]
+	T.eq(cxp.isSel(), true, "step XP on by default")
+	T.eq(cxp.setSel(), MenuResponse.Refresh)
+	T.eq(cxp.isSel(), false)
+	T.eq(CleanQuestLogDB.chainXP, false, "saved")
+	cxp.setSel()
+	T.eq(CleanQuestLogDB.chainXP, true)
+	-- Quest chain: "Step beads", plain by default, saved (the beads round, 13 Dec 2026)
+	local num, plain = byText["Step beads: numbered"], byText["Step beads: plain"]
+	T.eq(plain.isSel(), true, "plain by default")
+	T.eq(num.isSel(), false)
+	T.eq(num.setSel(), MenuResponse.Refresh)
+	T.eq(num.isSel(), true)
+	T.eq(CleanQuestLogDB.chainBeads, "num", "saved")
+	plain.setSel()
+	T.eq(CleanQuestLogDB.chainBeads, "flat")
+	-- Quest list: "Show quest XP in the list", off by default, saved, not an idea
+	local lxp = byText["Show quest XP in the list"]
+	T.eq(lxp.isSel(), false, "list XP off by default")
+	T.eq(CleanQuestLogDB.listXP, false, "saved as false")
+	T.eq(lxp.setSel(), MenuResponse.Refresh)
+	T.eq(lxp.isSel(), true)
+	T.eq(CleanQuestLogDB.listXP, true, "saved")
+	lxp.setSel()
+	T.eq(CleanQuestLogDB.listXP, false)
+	-- no Frame group: the painted theme went (13 Dec 2026)
+	T.eq(byText.Classic, nil)
+	T.eq(byText.Trimmed, nil)
 	-- no MenuUtil in the client: nothing opens, nothing breaks
 	MenuUtil = nil
 	T.eq(ns.OpenIdeaMenu(ns.F.cog), false)
@@ -273,19 +263,28 @@ T.test("each switch re-applies only what it touches; no change, no work; a hidde
 ------------------------------------------------------------------------------------------------------------------------
 -- Off states
 ------------------------------------------------------------------------------------------------------------------------
+-- Classic's old bar is not shown since F6; End caps and Shimmer are its ideas, so ns.RenderXPClassic draws it here.
 T.test("XP bar: spark, end caps, shimmer", function()
 	local ns = open()
 	local X = ns.F.xp
+	local R = ns.RenderXPClassic
+	R()
 	T.ok(X.spark:IsShown() and shown(X.caps) and X.clip:IsShown() and X.anim:IsPlaying(), "all on")
+	T.ok(ns.F.xpf.sparkL:IsShown(), "the inlaid bar's spark on")
 	ns.SetIdea("spark", false)
+	T.eq(ns.F.xpf.sparkL:IsShown(), false, "the inlaid bar's spark off")
+	R()
 	T.eq(X.spark:IsShown(), false)
 	ns.SetIdea("caps", false)
+	R()
 	T.ok(hidden(X.caps), "caps hidden")
 	ns.SetIdea("shimmer", false)
+	R()
 	T.eq(X.clip:IsShown(), false, "no streak")
 	T.eq(X.anim:IsPlaying(), false, "no motion")
 	T.eq(X.glow:GetAlpha(), 0, "no flash")
 	ns.SetAllIdeas(true)
+	R()
 	T.ok(X.spark:IsShown() and shown(X.caps) and X.clip:IsShown() and X.anim:IsPlaying(), "all back")
 end)
 
@@ -294,11 +293,14 @@ T.test("XP bar at max level: End caps still switch off and on", function()
 		WOW.player.level, WOW.player.xp, WOW.player.max = 60, 0, 0
 	end)
 	local X = ns.F.xp
+	ns.RenderXPClassic()
 	T.eq(X.d.capped, true, "at max level")
 	T.ok(shown(X.caps), "caps on")
 	ns.SetIdea("caps", false)
+	ns.RenderXPClassic()
 	T.ok(hidden(X.caps), "caps hidden at max level")
 	ns.SetIdea("caps", true)
+	ns.RenderXPClassic()
 	T.ok(shown(X.caps), "caps back")
 end)
 
@@ -341,11 +343,13 @@ T.test("Row light: the selected band orange and its title in the quest's colour;
 		T.ok(ns.F.pageFade:IsPlaying(), "fade with light")
 	end)
 
-T.test("Type icons: words in rows, no type icon in the chip or before the chain link", function()
+T.test("Type icons: a dungeon row has its letter, no icon or word; no type icon in the chip or before the link",
+	function()
 	local ns = open(92069)
 	local row = rowFor(ns, 92069)
-	T.eq(row.right:GetText(), "", "on: the word is iconed")
-	T.ok(row.types[1]:IsShown(), "on: the dungeon icon")
+	T.ok(row.title:GetText():find("^%[%d+D%] "), "the level's D (the instance icon's place)")
+	T.eq(row.right:GetText(), "", "on: no word")
+	T.ok(hidden(row.types), "on: no dungeon icon (the letter replaces it)")
 	local chip
 	for _, c in ipairs(ns.F.pageBlocks.chips) do
 		if c.text:IsShown() and c.text:GetText() == "Dungeon" then
@@ -355,7 +359,7 @@ T.test("Type icons: words in rows, no type icon in the chip or before the chain 
 	T.ok(chip and chip.icon:IsShown(), "on: the chip's icon")
 	ns.SetIdea("icons", false)
 	row = rowFor(ns, 92069)
-	T.eq(row.right:GetText(), "Dungeon", "off: the word")
+	T.eq(row.right:GetText(), "", "off: no word either")
 	T.ok(hidden(row.types), "off: no icons")
 	T.eq(chip.icon:IsShown(), false, "off: no chip icon")
 	ns.SelectQuest(6184)
@@ -394,14 +398,56 @@ T.test("Chain path: the threads between the beads; off, none (Wax seal went with
 	T.eq(ns.IDEA_APPLY.seal, nil, "no Wax seal idea")
 end)
 
-T.test("Search box: in the list's header between the tabs and the fold button; off, no box and no filter", function()
+T.test("Search: a glass at the header's left that grows into a well over the tabs; off, no search and no filter",
+	function()
 	local ns = open()
 	local F, L = ns.F, ns.Layout
-	-- on: from 6.67 after the Ready tab to 3.3 before the fold button (the frame moved by the art's overhang)
-	local r, fold = box(ns, F.ready), box(ns, F.fold)
-	local s = box(ns, F.search)
-	T.near(s.x - L.search.artL, r.x + r.w + L.listHead.searchGap, 0.01, "box x")
-	T.near(s.x + s.w + L.search.artR, fold.x - L.listHead.foldGap, 0.01, "box right")
+	-- shut: the glass, head.ctl square, past the book's ring; the tabs shown at the right, no well, no band
+	local fold, g, rd = box(ns, F.fold), box(ns, F.searchBtn), box(ns, F.ready)
+	T.near(g.x, L.listHead.tabX, 0.01, "the glass at the header's left")
+	T.near(g.w, L.head.ctl, 0.01)
+	T.near(rd.x + rd.w, fold.x - L.listHead.foldGap, 0.01, "the tabs end before the fold button")
+	T.ok(not F.searchWell:IsShown() and F.all:IsShown() and F.ready:IsShown(), "shut: the tabs, no well")
+	T.ok(not F.searchBand:IsShown(), "no band")
+	-- the glass clicked: the well grows from it over the tabs, which fade and slip right; focus in the box
+	F.searchBtn:Click()
+	T.ok(ns.SearchOpen() and F.search:HasFocus(), "open, typing")
+	T.ok(not F.searchBtn:IsShown(), "the glass gives way to the well")
+	WOW.Advance(L.search.dur / 4)
+	local mid = box(ns, F.searchWell)
+	T.ok(mid.w > g.w and mid.w < fold.x - L.listHead.foldGap - g.x, "growing")
+	T.ok(box(ns, F.ready).x > rd.x, "the tabs slipping right")
+	WOW.Advance(L.search.dur + 0.05)
+	local w = box(ns, F.searchWell)
+	T.near(w.x, g.x, 0.01, "the well from the glass")
+	T.near(w.x + w.w, rd.x + rd.w, 0.01, "to the tabs' end")
+	T.ok(not F.all:IsShown() and not F.ready:IsShown(), "the tabs faded away under it")
+	T.ok(F.searchBand:IsShown() and F.searchBand:GetAlpha() == 1, "the header dark behind it")
+	-- typing filters and counts; Enter keeps the filter, the well resting
+	F.search:SetText("azshara")
+	T.eq(ns.S.q, "azshara")
+	T.ok(F.search.clearButton:IsShown(), "the X")
+	local n = 0
+	for _, r in ipairs(ns.rows) do
+		n = n + (r.kind == "quest" and 1 or 0)
+	end
+	T.eq(F.searchWell.count:GetText(), n .. "/" .. ns.M.count, "the count: shown of the log")
+	WOW.RunScript(F.search, "OnEnterPressed")
+	T.ok(not F.search:HasFocus() and ns.SearchOpen(), "Enter: the filter kept, the well stays")
+	T.eq(ns.S.q, "azshara")
+	-- the X: cleared and shut back to the glass, the tabs back
+	F.search.clearButton:Click()
+	WOW.Advance(L.search.dur + 0.05)
+	T.ok(not ns.SearchOpen() and not F.searchWell:IsShown() and F.searchBtn:IsShown(), "shut to the glass")
+	T.ok(F.all:IsShown() and F.ready:IsShown(), "the tabs back")
+	T.near(box(ns, F.ready).x, rd.x, 0.01, "at their places")
+	T.ok(not F.searchBand:IsShown(), "the band gone")
+	T.eq(ns.S.q, "")
+	-- focused and left empty: shuts by itself
+	F.search:SetFocus()
+	F.search:ClearFocus()
+	WOW.Advance(L.search.dur + 0.05)
+	T.ok(not ns.SearchOpen() and F.searchBtn:IsShown(), "left empty: shut")
 	-- search off while filtering: the box hides, the filter goes, focus goes
 	F.search:SetFocus()
 	F.search:SetText("azshara")
@@ -449,7 +495,7 @@ T.test("all off, then Turn all on: every idea back, each part re-applied once", 
 	local ns = open(6184)
 	ns.SetAllIdeas(false)
 	local F = ns.F
-	T.ok(not F.xp.spark:IsShown() and not F.search:IsShown() and hidden(F.knots)
+	T.ok(not F.xpf.sparkL:IsShown() and not F.search:IsShown() and hidden(F.knots)
 		and not F.pageBlocks.rule.knot:IsShown() and not F.pageBlocks.cap:IsShown(), "all off")
 	local calls = counting(ns)
 	ns.SetAllIdeas(true)
