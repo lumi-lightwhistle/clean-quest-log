@@ -19,7 +19,6 @@ K.PIN = { slay = PINS .. "slay.blp", loot = PINS .. "loot.blp", object = PINS ..
 local ARROW = "Interface\\Minimap\\MinimapArrow"
 
 local U = ns.U
-local ceil, cos, sin = math.ceil, math.cos, math.sin
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Small parts: a framed box (chips, the note, the "+N" bead), pools

@@ -295,7 +295,6 @@ local function buildArea(body)
 		return F.drawerTotal or 0, K.ChainAreaH()
 	end)
 	F.chainRows = {}
-	F.chainThreads = {}
 	body:EnableMouseWheel(true)
 	body:SetScript("OnMouseWheel", function(_, delta)
 		ns.WheelDrawer(-delta * W.wheel)
@@ -318,9 +317,7 @@ function ns.BuildDrawer()
 	local body = CreateFrame("Frame", nil, pane)
 	F.drawerBody = body
 	ns.Place(body, pane, 0, top, W.w, W.h - top)
-	local plate, shade = ns.PlateSection(body, W.w, W.h - top)
-	F.drawerPlate = plate
-	F.drawerShade = shade
+	F.drawerPlate = ns.PlateSection(body, W.w, W.h - top)
 	buildMapSlot(body)
 	buildSub(body)
 	buildArea(body)
@@ -333,10 +330,4 @@ function K.SizeMapSlot(h)
 	F.mapH = h or 0
 	F.mapSlot:SetHeight(U(F.mapH))
 	F.mapSlot.rule:SetShown(F.mapH > 0)
-end
-
--- Gives the slot a height (units) and lays the pane out again; 0 takes it away (the pane's render sets it again).
-function ns.SetMapSlot(h)
-	K.SizeMapSlot(h)
-	ns.RenderDrawer()
 end

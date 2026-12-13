@@ -1,5 +1,5 @@
 -- Clean Quest Log: the XP bar FINAL (docs/history/THEMES-PLAN.md 8.4; ..\CQL-session-prompts\10-xp-bar\final\FINAL.md), the
--- window's only XP bar (UI/Footer/XPBar.lua), inlaid in its foot since the footer round's F6 (12 Dec) and rebuilt 13 Dec
+-- window's only XP bar, inlaid in its foot since the footer round's F6 (12 Dec) and rebuilt 13 Dec
 -- to fill the footer's section on its own: the channel is the whole section, the fill seated in it from the frame's
 -- left edge to the crest, whose centre sits on C2's (open or shut), and the game's XP bar's posts between the segments,
 -- the well's full height. Design round build D: X3 Ice, the level moment, R4's text on hover, T1
@@ -96,7 +96,6 @@ function ns.BuildXPF()
 	Y.purple = tex(root, "BORDER", 0)
 	Y.blue = tex(root, "BORDER", 1)
 	Y.ghost = tex(root, "ARTWORK", 0)
-	Y.ghostR = tex(root, "ARTWORK", 0) -- the selected quest's fill's rounded right end (xp_ghost_cap, mirrored)
 	-- X3's calm glint on the ready part and the level moment's sweep (the theme's xp_glint band, tinted), clipped to
 	-- the part by their texture coordinates; drawn over the fill, under the dashes (dr.js DRV.fill)
 	Y.glint = tex(root, "BORDER", 2)
@@ -238,7 +237,7 @@ end
 -- runs half a stroke past the top and the bottom, so each corner's outer square is drawn; at the crest the notch's V
 -- rounds its point).
 -- Laid by ns.XPDashPath (UI/Footer/XPDash.lua); the stroke (ns.XPStroke) whole pixels, the rows a whole number apart.
-local function loop(Y, q5, dir, toCrest)
+local function loop(Y, q5, toCrest)
 	local P, X = L.xpf.fill, L.xpf
 	local s, e = ns.XPStroke(P.f)
 	local h = s / 2
@@ -246,7 +245,7 @@ local function loop(Y, q5, dir, toCrest)
 	local gf = q5.green and C.xpfGhostGreen or C.xpfGhost
 	local bw = Y.bw
 	local x0, xe = q5.s0, toCrest and (bw + P.notch) or q5.s1
-	-- square ends (the intervals round, 13 Dec: "no rounded ends"): the ghost fill a plain box, Y.ghostR unused
+	-- square ends (the intervals round, 13 Dec: "no rounded ends"): the ghost fill a plain box
 	if xe - x0 > 0.01 and not q5.over then -- over the blue: the dashes only, no ghost fill
 		Y.ghost:SetColorTexture(gf[1], gf[2], gf[3], gf[4])
 		inFill(Y.ghost, x0, 0, xe - x0, P.f)
@@ -260,25 +259,25 @@ local function loop(Y, q5, dir, toCrest)
 		local xr = math.max(x0 + 0.01, xe - e - h)
 		pts = { { x0, e + h }, { xr, e + h }, { xr, e }, { xr, P.f - e }, { xr, P.f - e - h }, { x0, P.f - e - h } }
 	end
-	ns.XPDashPath(Y.dash, Y.root, "ARTWORK", 1, Logic.RoundPath(pts, X.arc, true), P.x, P.y, s, X.period, dc, dir)
+	ns.XPDashPath(Y.dash, Y.root, "ARTWORK", 1, Logic.RoundPath(pts, X.arc, true), P.x, P.y, s, X.period, dc)
 	Y.dashN = Y.dash.n
 end
 
 -- When the selected quest would level you (and the crest is not lit already): the crest's diamond, its green fill
 -- (breathing, motion) and its dashes going round it clockwise with the bar's, its corners slightly rounded. The
 -- period is stretched to a whole number of dashes round it, so the loop has no seam (the user's pick, 12 Dec).
-local function diamond(Y, on, dir)
+local function diamond(Y, on)
 	local X = L.xpf
 	Y.diamondFill:SetShown(on)
 	if not on then
 		ns.XPDashPath(Y.dia, Y.top, "OVERLAY", 1, {}, 0, 0)
 		return
 	end
-	Y.diamondFill:SetTexture(dir .. "xp_diamond_fill")
+	Y.diamondFill:SetTexture(DIR .. "xp_diamond_fill")
 	local d, s = X.diamond / 2 - 1, ns.XPStroke(L.xpf.fill.f)
 	local path, len = Logic.RoundPath({ { 0, -d, 1 }, { d, 0, 1 }, { 0, d, 1 }, { -d, 0, 1 } }, X.arc)
 	local per = len / math.max(1, math.floor(len / X.period + 0.5))
-	ns.XPDashPath(Y.dia, Y.top, "OVERLAY", 1, path, Y.cx, X.crest.y, s, per, C.xpfDashGreen, dir)
+	ns.XPDashPath(Y.dia, Y.top, "OVERLAY", 1, path, Y.cx, X.crest.y, s, per, C.xpfDashGreen)
 end
 
 local function tick()
@@ -298,7 +297,6 @@ function ns.RenderXPF()
 	-- the end clamp one screen pixel (square ends): a little XP shows at once and grows (it was half the fill's height)
 	local o = Logic.XPBar(M.player, M.readyXP, M.readyN, q, bw, ns.XPPixel(), X.minSeg)
 	Y.d = o
-	local dir = DIR
 	local function ext(a, b) -- a segment that reaches the crest fills the notch (the crest covers its point)
 		return b >= bw - 0.01 and (b - a + P.notch) or (b - a)
 	end
@@ -308,7 +306,6 @@ function ns.RenderXPF()
 	Y.purple:Hide()
 	Y.blue:Hide()
 	Y.ghost:Hide()
-	Y.ghostR:Hide()
 	Y.sparkL:Hide()
 	Y.sparkR:Hide()
 	Y.stone:Hide()
@@ -321,12 +318,12 @@ function ns.RenderXPF()
 	Y.dash.n, Y.dashN = 0, 0
 	if not cap then
 		if o.c > 0 then
-			Y.purple:SetTexture(dir .. "xp_fill_p")
+			Y.purple:SetTexture(DIR .. "xp_fill_p")
 			inFill(Y.purple, 0, 0, ext(0, o.c), P.f)
 		end
 		if o.r - o.c > 0 then
 			-- X3 Ice; when the ready XP levels you plain green from the start (the user's level moment, 12 Dec)
-			local img = dir .. (o.levelUp and "xp_fill_g" or "xp_fill_i")
+			local img = DIR .. (o.levelUp and "xp_fill_g" or "xp_fill_i")
 			Y.blue:SetTexture(img)
 			Y.readyW = ext(o.c, o.r)
 			inFill(Y.blue, o.c, 0, Y.readyW, P.f)
@@ -337,7 +334,7 @@ function ns.RenderXPF()
 			-- X3's dashes: 1.7 wide, 3.6 on and 2.4 off (the xp_dash tile), round one rounded loop (loop) that the
 			-- motion turns clockwise: along the top toward the crest, back along the bottom
 			local toCrest = q5.s1 >= bw - 0.01
-			loop(Y, q5, dir, toCrest)
+			loop(Y, q5, toCrest)
 			inFill(Y.selHit, q5.s0, 0, (toCrest and (bw + P.notch) or q5.s1) - q5.s0, P.f)
 		end
 		if ns.Idea("spark") and o.c > P.f / 2 then
@@ -350,19 +347,19 @@ function ns.RenderXPF()
 		end
 	else
 		-- Level 60: aged stone, the channel's tile repeated at its own size
-		Y.stone:SetTexture(dir .. "xp_stone60", "REPEAT", "CLAMP")
+		Y.stone:SetTexture(DIR .. "xp_stone60", "REPEAT", "CLAMP")
 		Y.stone:SetTexCoord(0, (bw + P.notch) / X.stone, 0, 1)
 		inFill(Y.stone, 0, 0, bw + P.notch, P.f)
 	end
-	Y.crest:SetTexture(dir .. (cap and "xp_crest_s60" or (on and "xp_crest_on" or "xp_crest_off")))
-	Y.halo:SetTexture(dir .. "xp_halo")
-	Y.core:SetTexture(dir .. "xp_core")
-	Y.pulse:SetTexture(dir .. "xp_pulse")
-	Y.glint:SetTexture(dir .. "xp_glint")
-	Y.sweep:SetTexture(dir .. "xp_glint")
+	Y.crest:SetTexture(DIR .. (cap and "xp_crest_s60" or (on and "xp_crest_on" or "xp_crest_off")))
+	Y.halo:SetTexture(DIR .. "xp_halo")
+	Y.core:SetTexture(DIR .. "xp_core")
+	Y.pulse:SetTexture(DIR .. "xp_pulse")
+	Y.glint:SetTexture(DIR .. "xp_glint")
+	Y.sweep:SetTexture(DIR .. "xp_glint")
 	Y.halo:SetShown(on)
 	Y.core:SetShown(on)
-	diamond(Y, o.ghostLevel and not on and not cap and true or false, dir)
+	diamond(Y, o.ghostLevel and not on and not cap and true or false)
 	local s = {}
 	for i, part in ipairs(Logic.XPCentre(M.player, o)) do
 		s[i] = code(CENTRE[part[2]]) .. part[1] .. "|r"
@@ -373,4 +370,19 @@ function ns.RenderXPF()
 	local moves = not cap and (o.ol ~= nil or Y.readyW > 0)
 	motion(Y, GetTime())
 	Y.fx:SetScript("OnUpdate", moves and tick or nil)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The entry point
+------------------------------------------------------------------------------------------------------------------------
+-- The XP bar, built the first time it draws.
+function ns.RenderXP()
+	if not ns.M then
+		return
+	end
+	if not F.xpf then
+		ns.BuildXPF()
+	end
+	F.xpf.root:Show()
+	ns.RenderXPF()
 end

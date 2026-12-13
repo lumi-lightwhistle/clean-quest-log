@@ -168,7 +168,7 @@ end
 
 -- What the panel shows. q: the selected quest ({ title, level, xp, ready, zone, tag, elite }); chain: its chain or
 -- nil; pick: the picked row's index or nil; obj: the place picked on the map (build 3): "end" for the turn-in, else
--- Logic.ObjTray's; info: { turnin = place or nil, rewards = Logic.ChainRewards(...) or nil, quest = the quest's own
+-- Logic.ObjTray's; info: { turnin = place or nil, quest = the quest's own
 -- rewards { money (copper), choose, fixed (items), rep } or nil, inside = the instance a dungeon quest is inside,
 -- step = the picked step's quest when it is in your log ({ ready, goals }), stepItems = the picked step's own items
 -- (Q.PanelItems: { items, choose } or nil while unknown; the user, 13 Dec 2026: "show each step's own items when
@@ -181,7 +181,8 @@ end
 -- Questie's objectivesText when it cuts to nothing) and goal (stepGoal); after { text, colour } (an objective's "Then
 -- turn in to ..."); party (a picked step's: info.party, its count left of the level). state: "step", "objective",
 -- "turnin", "quest" or
--- "chain" (a picked step first, then the picked place, then the quest with no chain, then the chain's rewards).
+-- "chain" (a picked step first, then the picked place, then the quest with no chain, then the chain: { state } only,
+-- the tabs draw it).
 -- "Leads to" went on 12 Dec 2026 (the user: the chain's rows already say what comes next).
 function Logic.Tray(q, chain, pick, info, obj)
 	info = info or {}
@@ -194,8 +195,7 @@ function Logic.Tray(q, chain, pick, info, obj)
 	local r = chain and pick and chain.rows[pick]
 	if r then
 		local st = r.state or "future"
-		local last = pick == #chain.rows
-		local choose, fixed, also = Logic.GiveSplit(info.stepItems or (last and info.rewards) or nil)
+		local choose, fixed, also = Logic.GiveSplit(info.stepItems)
 		out = {
 			state = "step", badge = "Step " .. tostring(r.range or pick) .. " of " .. tostring(chain.total),
 			title = { r.title or "?", "trayTitle." .. st }, level = r.level and { "Level " .. tostring(r.level), r.level },
@@ -233,14 +233,7 @@ function Logic.Tray(q, chain, pick, info, obj)
 			out.status = q.ready and { "Ready", "trayTitle.done" } or nil
 		end
 	else
-		local rw = info.rewards or {}
-		local choose, fixed, also = Logic.GiveSplit(rw)
-		out = {
-			state = "chain", badge = "Quest chain" .. DOT .. "step " .. tostring(chain.current or "?") .. " of "
-				.. tostring(chain.total), title = { q.title or "?", "gold" }, sub = { who, "traySub" },
-			chips = chips(q, info.inside), label = "The whole chain gives" .. also, xp = rw.xp or Logic.ChainXP(chain),
-			rep = nonEmpty(Logic.RepText(rw.rep)), reps = repLines(rw.rep), choose = choose, fixed = fixed,
-		}
+		out = { state = "chain" } -- drawn as the tabs (UI/Drawer/TrayTabs.lua), from the chain's rewards
 	end
 	if out.xp and out.xp <= 0 then
 		out.xp = nil

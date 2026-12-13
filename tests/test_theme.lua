@@ -43,7 +43,6 @@ T.test("an old save's painted theme is dropped: Classic's frame, the NineSlice a
 		T.ok(knots(ns, true), "knots")
 		T.ok(ns.F.headTopLine:IsShown(), "Classic's top line over the headers")
 		T.ok(shown(ns.F.xpf.root), "the inlaid bar")
-		T.eq(shown(ns.F.xp.bar), false, "classic's old bar hidden")
 		T.ok(ns.F.xpf.top:GetFrameLevel() > ns.F.seams:GetFrameLevel(), "the crest over the footer seam")
 	end
 end)
@@ -58,7 +57,6 @@ T.test("the bar fills the footer's section: the channel, the fill flush in it, t
 	T.near(Wl.y + Wl.h, S.b0, 1e-6, "down to the lip")
 	T.near(P.x, S.xl, 1e-6, "from the frame's left edge")
 	-- flush to the border (the intervals round 3, the user's pick, 13 Dec): no dark band above or below
-	T.eq(Wl.pad, 0, "flush")
 	T.near(P.y, Wl.y, 1e-6, "the fill from the seam")
 	T.near(P.y + P.f, Wl.y + Wl.h, 1e-6, "down to the lip")
 	T.near(X.crest.x, S.c2, 1e-6, "the crest's centre on C2's")
@@ -111,7 +109,7 @@ end)
 T.test("the TGAs the bar names exist and are powers of two", function()
 	local names = {}
 	for _, n in ipairs({ "xp_crest_off", "xp_crest_on", "xp_crest_s60", "xp_fill_p", "xp_fill_g", "xp_fill_i",
-		"xp_stone60", "xp_halo", "xp_core", "xp_pulse", "xp_diamond_fill", "xp_dash", "xp_glint", "xp_ghost_cap",
+		"xp_stone60", "xp_halo", "xp_core", "xp_pulse", "xp_diamond_fill", "xp_dash", "xp_glint",
 		"xp_tooth_seam", "xp_tooth_rail" }) do
 		names[n] = true
 	end
@@ -212,7 +210,6 @@ T.test("the bar: fills from the model, the hit areas and their tooltips", functi
 	T.eq(o.ol.over, true, "a ready selected quest: dashed over the blue")
 	T.near(o.ol.s1, o.r, 1e-6, "its share ends where the blue does")
 	T.eq(Y.ghost:IsShown(), false, "no ghost fill over the blue")
-	T.eq(Y.ghostR:IsShown(), false)
 	-- a quest not yet done: its dashes after the blue, the ghost fill under them
 	for _, q in ipairs(ns.M.quests) do
 		if not q.ready and (q.xp or 0) > 0 then
@@ -262,11 +259,9 @@ T.test("the bar: fills from the model, the hit areas and their tooltips", functi
 	T.near((u0 - first._calls.SetTexCoord[1]) % 1, 0.25, 1e-6, "a quarter of a period in 0.575 s, along the path")
 	T.ok(Y.fx:GetScript("OnUpdate") ~= nil, "the motion runs while the bar shows")
 	-- square ends (the intervals round, 13 Dec): the ghost fill a plain box to the part's end, no cap art
-	T.eq(Y.ghostR:IsShown(), false, "no rounded cap")
 	local _, _, gw = rect(Y.ghost)
 	T.near(gw / ns.U(1), o.ol.s1 - o.ol.s0, 1e-6, "the ghost fill the whole part")
 	T.ok(Y.hit:IsVisible() and Y.readyHit:IsVisible(), "the bar's hit areas take the mouse")
-	T.eq(ns.F.xp.bar:IsVisible(), false, "classic's old bar stays hidden")
 end)
 
 T.test("square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)", function()

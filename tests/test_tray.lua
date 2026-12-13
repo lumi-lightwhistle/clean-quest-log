@@ -92,23 +92,11 @@ T.test("the panel's box: 133 high on the footer's foot, on the plate, a seam abo
 	T.eq(L.tray.h, 133)
 end)
 
-T.test("the chain's model (Logic.Tray): badge, title, who, the chips, the whole chain's XP and reputation; drawn as tabs", function()
+T.test("the chain's model (Logic.Tray) is the bare chain state, drawn as tabs", function()
 	local ns = open()
 	local F = ns.F
 	T.eq(F.trayState, "chain")
-	local t = F.trayModel
-	T.eq(t.badge, "Quest chain" .. DOT .. "step 3 of 6")
-	T.eq(t.status, nil)
-	T.same(t.title, { "Flint Shadowmore", "gold" }, "the quest's title, no level")
-	T.same(t.sub, { "Flint Shadowmore" .. DOT .. "Western Plaguelands", "traySub" }, "the turn-in's NPC and zone")
-	T.eq(#t.chips, 1, "elite: the Group chip")
-	T.eq(t.chips[1].text, "Group")
-	T.eq(t.chips[1].icon, "EliteIcon")
-	T.eq(t.label, "The whole chain gives")
-	T.eq(t.xp, 31120, "every row's XP")
-	T.same(t.reps, { "+110 Ironforge", "+75 Stormwind" }, "reputation summed, largest first, a line each")
-	T.eq(t.after, nil, "no Leads to")
-	T.eq(t.objText, nil, "no step picked: no objective")
+	T.same(F.trayModel, { state = "chain" })
 	-- since the chain overview round (13 Dec 2026) the chain's state is the tabs (UI/Drawer/TrayTabs.lua, test_overview):
 	-- the card's own lines are all hidden
 	T.ok(F.trayTabs:IsShown())
@@ -121,7 +109,7 @@ T.test("the chain's model (Logic.Tray): badge, title, who, the chips, the whole 
 	T.eq(F.trayRepLines[1] and F.trayRepLines[1]:IsShown() or false, false)
 end)
 
-T.test("Logic.ChainRewards: every row's quest counts; items from the last row's", function()
+T.test("Logic.ChainRewards: every row's quest counts", function()
 	local ns = T.Load()
 	local Logic = ns.Logic
 	local chain = { total = 4, rows = {
@@ -130,18 +118,11 @@ T.test("Logic.ChainRewards: every row's quest counts; items from the last row's"
 	local rep = { [1] = { { id = 9, amount = 10, name = "B" } }, [3] = { { id = 9, amount = 5, name = "B" },
 		{ id = 8, amount = 15, name = "A" } }, [5] = { { id = 7, amount = -15, name = "C" } },
 		[2] = { { id = 6, amount = 15, name = "D" }, { id = 6, amount = -15, name = "D" } } }
-	local asked
 	local out = Logic.ChainRewards(chain, function(id)
 		return rep[id]
-	end, function(id)
-		asked = id
-		return { items = { { itemID = 11 } }, choose = true }
 	end)
 	T.eq(out.xp, 300)
 	T.eq(out.steps, 4)
-	T.eq(asked, 5, "the last row's quest")
-	T.eq(out.lastId, 5)
-	T.eq(out.choose, true)
 	local got = {}
 	for _, e in ipairs(out.rep) do
 		got[#got + 1] = e.name .. ":" .. e.amount
@@ -150,10 +131,8 @@ T.test("Logic.ChainRewards: every row's quest counts; items from the last row's"
 	T.eq(Logic.RepText(out.rep), "+15 A, +15 B, -15 C")
 	out = Logic.ChainRewards(chain, function()
 		return nil
-	end, function()
-		return nil
 	end)
-	T.eq(#out.items, 0, "items unknown: none")
+	T.eq(#out.rep, 0, "reputation unknown: none")
 end)
 
 

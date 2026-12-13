@@ -7,12 +7,12 @@ dot or colon (`ns.RenderPage`) are shared with other files, bare names are local
 
 # The add-on (`CleanQuestLog.toc` order)
 
-## Core/Core.lua (117 lines)
-namespace, Public, event hub, combat flag, After / Print, public API, slash /cql (PLAN.md 4.1). Saved settings live in Settings/Settings.lua, the ideas in Settings/Ideas.lua.
-- **Secret values (R14)** L13: ns.Public L15
-- **Events** L27: ns.On L33, ns.InCombat L69, ns.After L73, ns.Print L77
-- **Public API (PLAN.md 4.12)** L87: API.OpenQuest L89, API.Toggle L96
-- **Slash** L103: SlashCmdList.CLEANQUESTLOG L106
+## Core/Core.lua (110 lines)
+namespace, Public, event hub, combat flag, Print, public API, slash /cql (PLAN.md 4.1). Saved settings live in Settings/Settings.lua, the ideas in Settings/Ideas.lua.
+- **Secret values (R14)** L11: ns.Public L13
+- **Events** L25: ns.On L30, ns.InCombat L66, ns.Print L70
+- **Public API (PLAN.md 4.12)** L80: API.OpenQuest L82, API.Toggle L89
+- **Slash** L96: SlashCmdList.CLEANQUESTLOG L99
 
 ## Core/State.lua (24 lines)
 the shared view state ns.S and the frame registry ns.F, created here before any file captures them (docs/history/RESTRUCTURE-PLAN.md section 3, "One owner per shared field"). Each field has one owner, an area folder; the other files only read it, or ask the owner through ns.
@@ -23,7 +23,7 @@ the shared view state ns.S and the frame registry ns.F, created here before any 
 the type scale, the one set of font sizes every text takes (the type-scale round, 13 Dec 2026, the user's pick "Six": ..\CQL-session-prompts\27-type-scale\, claude.ai/artifact/CQPa5nFT7RCwikaSSu6KjJ). Before it the add-on drew 14 sizes; Core/Layout.lua and the page's text specs now name a role...
 - **The scale** L7
 
-## Core/Layout.lua (400 lines)
+## Core/Layout.lua (388 lines)
 every box of the approved mock in window units (PLAN.md 4.2). 1 mock px inside `.ui` = 1 game UI unit; x and y are measured from the window's top-left, y downwards, as in the mock. Nothing else in the add-on hard-codes a position: UI code reads this table and places through ns.Place / ns.U,...
 - **Frame** L12
 - **Header** L32
@@ -31,36 +31,36 @@ every box of the approved mock in window units (PLAN.md 4.2). 1 mock px inside `
 - **List (.list, .ls, .row)** L117
 - **Page (.page, .ps)** L135
 - **Footer** L171
-- **Drawer** L216
-- **Popups** L366
-- **Placing** L378: ns.U L381, ns.Place L386, ns.PlaceBox L398
+- **Drawer** L205
+- **Popups** L354
+- **Placing** L366: ns.U L369, ns.Place L374, ns.PlaceBox L386
 
-## Core/Widths.lua (162 lines)
+## Core/Widths.lua (161 lines)
 the pane widths (the pane-size round, 13 Dec 2026; ..\CQL-session-prompts\23-pane-sizes\ BUILD-PLAN.md): L.SetWidths re-derives every Core/Layout.lua box that follows the list's, the page's or the chain pane's width; the default widths, their limits and the check of a saved set. L.SetHeight (M4)...
-- **Pane widths** L9: L.Shown L23, L.FromShown L27, L.ValidWidths L36, placeButtons L59, L.SetWidths L73
-- **The window's height** L106: L.ValidHeight L117, L.SetHeight L130, L.PlateCoords L158
+- **Pane widths** L9: L.Shown L22, L.FromShown L26, L.ValidWidths L35, placeButtons L58, L.SetWidths L72
+- **The window's height** L105: L.ValidHeight L116, L.SetHeight L129, L.PlateCoords L157
 
-## Core/Colors.lua (183 lines)
+## Core/Colors.lua (168 lines)
 every colour, as 0..1 triples from the mock's CSS (ns.C), in one section per screen area; UI code reads them here and writes no colour of its own except black, white and documented alphas (docs/history/RESTRUCTURE-PLAN.md 3).
 - **(top)** L1: hex L5
-- **Shared** L12
-- **Frame** L25
-- **Header** L34
-- **List** L53
-- **Page** L66
-- **Footer** L80
-- **Drawer** L122
-- **Drawer** L167
-- **Popups** L180
+- **Shared** L11
+- **Frame** L24
+- **Header** L33
+- **List** L52
+- **Page** L65
+- **Footer** L79
+- **Drawer** L109
+- **Drawer** L153
+- **Popups** L165
 
-## Core/Widgets.lua (400 lines)
+## Core/Widgets.lua (389 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line) (PLAN.md 4.1, 4.9, 4.14).
 - **Fonts and art** L14: ns.Text L17, ns.SetFontSize L35, ns.HasAtlas L41, ns.Atlas L50, ns.Media L60, ns.SetIcon L67, ns.PlaceSwirl L78, ns.Solid L84, ns.ReadyIcon L91, ns.SetGradient L99
-- **Blizzard's red button (PLAN.md 4.9)** L112: ns.RedButtonAtlases L118, haveRed L128, capWidth L137, redLook L146, ns.RedButton L163, ns.SetActive L226, ns.SetLabel L233
-- **The square red button (header-ux round 2: one button face for the cog and the fold button)** L238: ns.RedSquare L245
-- **GameTooltip helpers (the mock's .tip: gold keys, white values, grey .d lines)** L273: ns.Tip L275, ns.Descendants L296, ns.SetTreeLevel L307
-- **The slim pixel scroll (the page's and the drawer's)** L318: ns.SlimScroll L323
-- **Panel lines (the list's and the page's panes)** L349: ns.TrimRings L354, ns.InnerLine L380 (inner: line L383)
+- **Blizzard's red button (PLAN.md 4.9)** L112: ns.RedButtonAtlases L118, haveRed L128, capWidth L137, redLook L145, ns.RedButton L162, ns.SetActive L225, ns.SetLabel L232
+- **The square red button (header-ux round 2: one button face for the cog and the fold button)** L237: ns.RedSquare L244
+- **GameTooltip helpers (the mock's .tip: gold keys, white values, grey .d lines)** L272: ns.Tip L274, ns.SetTreeLevel L296
+- **The slim pixel scroll (the page's and the drawer's)** L307: ns.SlimScroll L312
+- **Panel lines (the list's and the page's panes)** L338: ns.TrimRings L343, ns.InnerLine L369 (inner: line L372)
 
 ## Core/Rules.lua (132 lines)
 the shared pure helpers every area uses: numbers and text (Fmt, Pct, Band, GoalName, DifficultyRGB) and geometry (RoundPath, Stripe). This file creates ns.Logic, the one rules table: each area's rules file adds its section to it (UI/List/ListRules, UI/Page/PageRules, UI/Footer/XPRules,...
@@ -72,19 +72,19 @@ saved settings and their schema (PLAN.md 4.13). This file is the only writer of 
 - **Loading (at ADDON_LOADED, Core/Core.lua)** L8: ns.LoadSettings L10
 - **Setters** L60: ns.SavePoint L63, ns.SaveSelected L68, ns.SaveDrawerWant L73, ns.SaveChecks L78, ns.Widths L88, ns.SaveWidths L93, ns.Height L106, ns.SaveHeight L111, ns.ListXP L125, ns.SetListXP L129, ns.ChainLine L142, ns.SetChainLine L146, ns.ChainRows L160, ns.SetChainRows L165, ns.ChainBeads L180, ns.SetChainBeads L185, ns.ChainXP L198, ns.SetChainXP L202, ns.ChainTab L216, ns.SetChainTab L221
 
-## Settings/Ideas.lua (174 lines)
-the 16 ideas (PLAN.md 4.10): the registry and what each one re-applies, side by side, reading and switching them (live), and the cog's menu. The switch writes db.ideas (Settings/ owns the saved variables).
-- **The 16 ideas (PLAN.md 4.10, without the mock's Drop shadow: removed by the user,...** L6: ns.Idea L30
-- **Live switching (PLAN.md 4.10)** L35: reapply L53, ns.SetIdea L72, ns.SetAllIdeas L84
-- **The cog's menu (PLAN.md 4.10)** L100: keepOpen L113, ns.BuildIdeaMenu L118, ns.OpenIdeaMenu L165
+## Settings/Ideas.lua (173 lines)
+the 14 ideas (PLAN.md 4.10): the registry and what each one re-applies, side by side, reading and switching them (live), and the cog's menu. The switch writes db.ideas (Settings/ owns the saved variables).
+- **The 14 ideas (PLAN.md 4.10, without the mock's Drop shadow: removed by the user,...** L6: ns.Idea L29
+- **Live switching (PLAN.md 4.10)** L34: reapply L52, ns.SetIdea L71, ns.SetAllIdeas L83
+- **The cog's menu (PLAN.md 4.10)** L99: keepOpen L112, ns.BuildIdeaMenu L117, ns.OpenIdeaMenu L164
 
-## Data/Snapshot.lua (318 lines)
+## Data/Snapshot.lua (303 lines)
 quest log -> plain tables (zones, quests, ready, XP, tags, goals), keeping it current, and the membership report (PLAN.md 4.11). The selected quest's details cache is Data/Details.lua.
-- **(top)** L1: public L13, S.WithSelected L18, readXP L38, readTag L61, readGoals L81, isReady L95, player L105, S.Build L116, S.Signature L163
-- **Keeping it current (PLAN.md 4.11)** L196: S.Rebuild L202, S.Shown L223, S.Request L228, S.Watchdog L268
-- **The membership report for /cql check <questID> (PLAN.md 4.11 unknown 1)** L275: S.Report L277
+- **(top)** L1: public L9, S.WithSelected L14, readXP L35, readTag L47, readGoals L67, isReady L81, player L91, S.Build L101, S.Signature L148
+- **Keeping it current (PLAN.md 4.11)** L181: S.Rebuild L187, S.Shown L208, S.Request L213, S.Watchdog L253
+- **The membership report for /cql check <questID> (PLAN.md 4.11 unknown 1)** L260: S.Report L262
 
-## Data/Details.lua (180 lines)
+## Data/Details.lua (178 lines)
 the selected quest's details (description, objective, choices, rewards, money) as the page shows them, cached by quest (ns.Snapshot.Details, PLAN.md 4.11), with the data events that re-read them.
 - **Details for the selected quest (PLAN.md 4.11 "Cache rules")** L7: confirmed L15, itemList L24, read L41, request L63, D.Open L88, D.Get L110, D.Reread L116, S.Drop L134
 
@@ -109,9 +109,9 @@ the Questie bridge's places (the zone map, build 3): a quest's objectives and wh
 - **Dungeons (Questie's ZoneDB)** L210: Q.IsDungeon L213, Q.Dungeon L223, Q.MapFor L247 (inner: exists L250)
 - **Where a chain step takes you (the chain panel's Route and Overview, 13 Dec 2026; Logic.StepAt)** L269: Q.ZoneKind L272, zoneKeys L279, objZone L293 (inner: add L295), Q.StepPlaces L320 (inner: place L332), Q.ResetPlaces L352
 
-## Data/ChainRules.lua (293 lines)
+## Data/ChainRules.lua (283 lines)
 the quest chain rules, pure (Logic's chain section, PLAN.md 4.8): a port of the mock's chain generator (tools/reference/gen_data.py chain_rows 36-85 over questdb.py chain 186-231) and the drawer's open rule, so the offline tests (test_chain's fixtures) can check it against the mock exactly.
-- **Quest chain (questdb.py chain() + gen_data.py chain_rows())** L11: ids L17, Logic.FirstPlace L37, Logic.ChainWalk L53 (inner: rec L56, edge L66), Logic.FactionOK L145, Logic.Chain L161, Logic.DefaultStep L224, Logic.ChainXP L241, Logic.ChainRewards L253, Logic.DrawerOpen L291
+- **Quest chain (questdb.py chain() + gen_data.py chain_rows())** L11: ids L17, Logic.FirstPlace L37, Logic.ChainWalk L53 (inner: rec L56, edge L66), Logic.FactionOK L145, Logic.Chain L161, Logic.DefaultStep L224, Logic.ChainXP L241, Logic.ChainRewards L251, Logic.DrawerOpen L281
 
 ## Data/Spoken.lua (28 lines)
 the Spoken lookups (PLAN.md 4.6): Spoken's overlay UI when it is loaded, and whether it would read a quest's text aloud. The page's Read aloud button (UI/Page/ReadAloud.lua) asks these.
@@ -122,7 +122,7 @@ the party on the chain's steps (the user's ask, 12 Dec 2026): how many other mem
 - **Who is on a quest (CQT's sources, in CQT's order; a member counts when any says yes)** L10: readable L17, questieComms L27, shortName L45, questieNames L50, answer L71, progressGUIDs L82, onQuest L109
 - **A chain row's count** L141: P.Who L146, P.OnStep L176
 
-## UI/Frame/Window.lua (258 lines)
+## UI/Frame/Window.lua (254 lines)
 the window (ButtonFrameTemplate) and its opaque face, frame levels, and the drag with its saved position (PLAN.md 4.3). BuildFrame builds the rest in today's order: the art (UI/Frame/FrameArt.lua), the title bar and badge (UI/Header/TitleBar.lua) and the toast (UI/Popups/Toast.lua). The wide...
 - **Levels (PLAN.md 4.3)** L12: ns.ApplyLevels L20, ns.LevelNew L72
 - **Building** L80: savePoint L82, cursorInTitle L89, ns.SaveWindowPoint L102, ns.BuildFrame L115
@@ -138,27 +138,27 @@ the window's sections (the picked panes design "P · C0 on frame plate", 11 Dec 
 - **Helpers** L17: shade L19, seam L32, ns.PlateSection L44
 - **Building (after the panes, before the bar and the buttons, which sit on the footer and the strip)** L57: ns.BuildSections L59, ns.PlaceSeams L107
 
-## UI/Frame/Relayout.lua (122 lines)
+## UI/Frame/Relayout.lua (118 lines)
 re-placing everything a pane width moves (the pane-size round's M3, 13 Dec 2026; split out of UI/Frame/Resize.lua): ns.Relayout puts each box L.SetWidths (and M4's L.SetHeight) sets where the build puts it, read as the build reads it, and ns.ApplyWidths / ns.ApplyHeight set new sizes and...
-- **Re-placing at new widths (the build's own placements, in Boot's order)** L12: fitPlate L14, listArt L21, placeDrawer L30, ns.Relayout L71, ns.ApplyWidths L113, ns.ApplyHeight L119
+- **Re-placing at new widths (the build's own placements, in Boot's order)** L12: fitPlate L14, listArt L21, placeDrawer L30, ns.Relayout L71, ns.ApplyWidths L109, ns.ApplyHeight L115
 
-## UI/Frame/Resize.lua (344 lines)
+## UI/Frame/Resize.lua (338 lines)
 moving and resizing behind the lock (the pane-size round's M3, 13 Dec 2026; ..\CQL-session-prompts\23-pane-sizes\BUILD-PLAN.md). The user: "Can you do the same thing again, but with a lock icon, which will go from open lock to close lock. Whenever you open that up, only then can you move the...
 - **The widths a drag asks for** L22: snap L25, clamp L43, ns.DragWidths L49
-- **The handles (H1)** L73: cursorX L77, pinLeft L83, placeDims L99, showDims L132, lit L146, step L151, stop L163, down L176, makeHandle L195, ns.PlaceResize L230 (inner: put L238)
-- **The lock (beside the cog, the same red face)** L259: ns.Unlocked L261, lockTip L265, ns.SetUnlocked L275, ns.BuildResize L301
+- **The handles (H1)** L73: cursorX L77, pinLeft L83, placeDims L99, showDims L130, lit L144, step L149, stop L161, down L174, makeHandle L193, ns.PlaceResize L228 (inner: put L236)
+- **The lock (beside the cog, the same red face)** L255: ns.Unlocked L257, lockTip L261, ns.SetUnlocked L271, ns.BuildResize L297
 
-## UI/Frame/Corner.lua (226 lines)
+## UI/Frame/Corner.lua (224 lines)
 the corner grip (the pane-size round's M4, 13 Dec 2026; ..\CQL-session-prompts\23-pane-sizes\ CORNER-PLAN.md). The user: "a grapple bit on the very bottom right. Corner of the entire thing ... resize almost the whole thing, but within reason, you know, like with like some limits"; asked "scale...
 - **The height a drag asks for** L21: ns.DragHeight L25
 - **The height's readout** L35: ns.PlaceHeightDim L37, buildDim L58
-- **The grip** L77: cursor L81, pinTopLeft L88, lit L97, show L101, step L107, stop L123, down L137, ns.StopCorner L160, ns.PlaceCorner L170, ns.BuildCorner L187
+- **The grip** L77: cursor L81, pinTopLeft L88, lit L97, show L101, step L105, stop L121, down L135, ns.StopCorner L158, ns.PlaceCorner L168, ns.BuildCorner L185
 
-## UI/Header/TitleBar.lua (119 lines)
+## UI/Header/TitleBar.lua (118 lines)
 the title bar (PLAN.md 4.3, 4.9, 4.10): the title, the book portrait and its ring, the close box. ns.BuildFrame (UI/Frame/Window.lua) calls the builders in today's order. The ready badge on the ring is gone (build 1, 11 Dec 2026: the list header's Ready tab has its count); the cog beside the...
 - **Title, book and close box (after the window's stone, before its gild)** L16: ns.BuildTitleBar L18
 - **The ring over the list's header (build 1)** L60: ns.BuildRing L65, ns.PlaceRing L93
-- **The cog, beside the close box (built after the pane headers, by ns.BuildToolbar)** L102: ns.BuildCog L105
+- **The cog, beside the close box (built after the pane headers, by ns.BuildToolbar)** L101: ns.BuildCog L104
 
 ## UI/Header/Search.lua (369 lines)
 the list header's search (the pane-size round, 13 Dec 2026: the user's "Icon, opens on click", after Clean Quest Tracker's search box, UI/FrameSearch.lua there). Clean Quest Tracker's glass leads the header, at its left (moved there the same day: "the search then takes precedence, by doing a...
@@ -168,34 +168,33 @@ the list header's search (the pane-size round, 13 Dec 2026: the user's "Icon, op
 - **Placing (ns.RenderToolbar sets F.searchX: from the glass's left to the tabs' end)** L174: ns.PlaceSearch L178
 - **Building (from ns.BuildToolbar's list header)** L202: buildButton L205, buildWell L238, ns.BuildSearch L329
 
-## UI/Header/Toolbar.lua (355 lines)
+## UI/Header/Toolbar.lua (349 lines)
 the pane headers (header-ux round 2, built 11 Dec 2026 as "build 1: headers"; they replace the toolbar row): one header component on top of the list and of the page. The list's: the search glass at the left (13 Dec 2026, the user's: after Clean Quest Tracker's, it grows over the header), the All...
-- **The header component** L20: fade L23, width L36, header L42, divider L65, ns.HeadMid L74, at L80, tabAt L96, tabLook L103, tab L126, setTab L166
-- **Building** L190: buildListHead L192 (inner: F.all.tip L200, F.ready.tip L208), buildPageHead L230 (inner: F.mapBtn.tip L252), buildTopLine L264, ns.BuildToolbar L273
-- **Rendering** L281: ns.RenderPageHead L285, ns.PlaceListTabs L310, ns.RenderToolbar L324
+- **The header component** L20: fade L23, width L36, header L42, divider L65, at L75, tabAt L91, tabLook L98, tab L121, setTab L161
+- **Building** L185: buildListHead L187 (inner: F.all.tip L195, F.ready.tip L203), buildPageHead L225 (inner: F.mapBtn.tip L247), buildTopLine L259, ns.BuildToolbar L268
+- **Rendering** L276: ns.RenderPageHead L280, ns.PlaceListTabs L305, ns.RenderToolbar L319
 
 ## UI/List/ListRules.lua (249 lines)
 the list's pure rules, no frames (Logic's list section, PLAN.md 4.1, 4.5): a port of the mock's script (index.html: rowHTML 557, renderList 567, reveal 584, select 693, the list keys 714, All 722, search 727, abandon 765), so the offline tests can check it exactly. ToggleZone / ToggleAll write...
 - **List (renderList 567, rowHTML 557)** L11: hit L17, Logic.Rows L31, Logic.ToggleAll L80, Logic.ToggleZone L107, Logic.TypeLetter L122, Logic.RowTitle L134, Logic.RowTitleParts L142, Logic.RightText L151, Logic.RowIcons L168, Logic.Order L176, Logic.Move L187, Logic.MaxOffset L203, Logic.Reveal L208, Logic.AfterAbandon L229
 
-## UI/List/ListPane.lua (207 lines)
+## UI/List/ListPane.lua (201 lines)
 the list pane (PLAN.md 4.5): its art (fill, QuestLogBackground, inner line, trim rings), a virtual list of pooled 18-unit rows over Logic.Rows, scrolled by whole rows plus the part of a row the wheel's glide is through, a slim thumb you can drag, and the list ideas. Creates ns.ListKit, the...
-- **Building and drawing** L24: ns.BuildList L26, visibleH L82, placeRows L87, ns.DrawRows L112, ns.RenderList L147, ns.ScrollList L158, listPos L165, setListPos L169, maxPos L182, K.Wheel L186, K.ListRange L192, ns.Reveal L197, ns.ApplyListIdeas L203
+- **Building and drawing** L24: ns.BuildList L26, visibleH L82, placeRows L87, ns.DrawRows L112, ns.RenderList L147, listPos L159, setListPos L163, maxPos L176, K.Wheel L180, K.ListRange L186, ns.Reveal L191, ns.ApplyListIdeas L197
 
-## UI/List/ListRows.lua (343 lines)
+## UI/List/ListRows.lua (341 lines)
 the list's row pool (PLAN.md 4.5): making a row, filling a quest or zone row, hover, click, and the game's difficulty colour (a row's title as Clean Quest Tracker colours it). UI/List/ListPane.lua draws them through ns.ListKit.
 - **(top)** L1: ns.QuestRGB L21, ns.QuestTitleRGB L36
-- **Rows** L56: textW L59, cutName L67 (inner: try L72), titleRGB L90, fullName L97, rowEnter L108, rowLeave L142, rowClick L157, makeRow L183, showParts L243, fillQuest L266, fillZone L336
+- **Rows** L56: textW L59, cutName L67 (inner: try L72), titleRGB L90, fullName L97, rowEnter L108, rowLeave L142, rowClick L157, makeRow L183, showParts L241, fillQuest L264, fillZone L334
 
 ## UI/List/Selection.lua (296 lines)
 the selection and the moves that change it (PLAN.md 4.5): click, Up / Down, search, All, OpenQuest's reveal, the saved selection, and the next quest after an abandon.
 - **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L36, ns.RestoreSelection L53, ns.RevealZone L58, ns.MoveSelection L67, ns.SetSearch L76, ns.ClearSearch L91, ns.SetFilter L103, ns.ToggleAll L129, ns.AfterAbandon L139
 - **The row menu (right-click) and the chat link** L165: chatBox L168, ns.LinkQuest L176, setAll L196, toggleZone L211, enable L216, questMenu L223, zoneMenu L261, ns.OpenRowMenu L283
 
-## UI/Page/PageRules.lua (67 lines)
+## UI/Page/PageRules.lua (38 lines)
 the page's pure rules, no frames (Logic's page sections, PLAN.md 4.1, 4.6): CSS margin collapsing between sibling blocks (Collapse, Stack) and the drop cap's split, ports of the approved mock so the offline tests can check them exactly.
 - **Page blocks** L11: collapse L13, Logic.Stack L25
-- **Drop cap** L41: Logic.DropCapSplit L45
 
 ## UI/Page/PagePane.lua (291 lines)
 the parchment page's pane (PLAN.md 4.6): QuestDetailsBackgrounds, inner line, edge burn, corner guards, trim rings, the scroll area with its fade and thumb, the page's text specs (ns.PageText) and its block strings, scrolling, and the page ideas. Creates ns.PageKit, the helpers the UI/Page files...
@@ -207,11 +206,11 @@ the parchment page's pane (PLAN.md 4.6): QuestDetailsBackgrounds, inner line, ed
 rendering the page (renderPage 593, PLAN.md 4.6): the selected quest's blocks in order, stacked with CSS margin collapsing (Logic.Collapse) at the mock's fixed content width, then scrolled and faded in. Each block is a function over the render's context (UI/Page/PageBlocks.lua, PageRewards.lua),...
 - **Rendering (renderPage 593)** L11: K.Add L15, ns.RenderPage L22
 
-## UI/Page/PageBlocks.lua (327 lines)
+## UI/Page/PageBlocks.lua (326 lines)
 the page's blocks (PLAN.md 4.6): title (with Read aloud), chips, objective and goals, turn-in, chain link, headings and the description, each a place function over the render's context (UI/Page/PageRender.lua calls the K.Add* in the page's order); the rewards are UI/Page/PageRewards.lua.
 - **The blocks' pools (UI/Page/PagePane.lua's K.Next)** L15: K.MAKE.chips L17 (inner: c:Hide L20), K.MAKE.goals L27, K.MAKE.heads L31, K.MAKE.paras L35
 - **What the blocks show** L40: chipList L42, ns.PlaceText L60, goalText L68, paragraphs L75
-- **The blocks, in the page's order** L89: K.FirstPara L93, title L108, K.AddTitle L124, chipRow L130, spacer L169, K.AddChips L173, objective L183, trim L188, goalLines L192, K.AddGoals L205, meta L224, K.AddTurnin L266, chainLink L275, K.AddChain L293, heading L301, K.AddHeading L310, para L315, K.AddDescription L319
+- **The blocks, in the page's order** L88: K.FirstPara L92, title L107, K.AddTitle L123, chipRow L129, spacer L168, K.AddChips L172, objective L182, trim L187, goalLines L191, K.AddGoals L204, meta L223, K.AddTurnin L265, chainLink L274, K.AddChain L292, heading L300, K.AddHeading L309, para L314, K.AddDescription L318
 
 ## UI/Page/PageRewards.lua (211 lines)
 the page's rewards (PLAN.md 4.6): the reward cells (LargeItemButtonTemplate's look), the XP and money plates, money as the game writes it, and the rewards blocks (labels, the choices grid, fixed items, plates).
@@ -227,55 +226,48 @@ the page's ink (PLAN.md 4.10): the ink rules under the title and after each head
 the page's Read aloud button (PLAN.md 4.6): Spoken's own round Play button beside the title, bound to the quest, with the mock's toast and tooltip.
 - **Read aloud** L11: speaking L14, readTip L22, playButton L27
 
-## UI/Footer/XPRules.lua (392 lines)
-the XP bar's pure rules, no frames (Logic's XP section, PLAN.md 4.1, 4.7): a port of the mock's renderXP (index.html 617) and xpTip (646), and of the panes build's ready tooltip (BUILD-BRIEF section 3, the review mock's app.js tipHTML), so the offline tests can check them exactly.
-- **XP bar (renderXP 617, xpTip 646)** L11: Logic.XP L16 (inner: u L27, cl L30), Logic.MidX L63, Logic.XPTip L73, byXP L102, Logic.ReadyTip L109
-- **The painted themes' bar** L155: Logic.XPBar L165 (inner: u L173, cl L176), pct0 L223, Logic.XPTip5 L227 (inner: add L236), Logic.XPCentre L283
-- **The painted bar's motion (the design round's build D: X3 Ice and the level moment, dr.css...** L296: Logic.Bezier L300 (inner: at L306), track L324, Logic.Clip L336, sweepEase L350, inOut L353, Logic.XPMotion L361
+## UI/Footer/XPRules.lua (258 lines)
+the XP bar's pure rules, no frames: the bar's parts (Logic.XPBar), its tooltip (Logic.XPTip5), centre text and motion, so the offline tests can check them exactly.
+- **Shared** L10: byXP L13
+- **The painted themes' bar** L21: Logic.XPBar L31 (inner: u L39, cl L42), pct0 L89, Logic.XPTip5 L93 (inner: add L102), Logic.XPCentre L149
+- **The painted bar's motion (the design round's build D: X3 Ice and the level moment, dr.css...** L162: Logic.Bezier L166 (inner: at L172), track L190, Logic.Clip L202, sweepEase L216, inOut L219, Logic.XPMotion L227
 
-## UI/Footer/XPBar.lua (342 lines)
-the XP bar (PLAN.md 4.7, 4.10): fills, ticks, ring, the "+N" label, outline, spark, caps, shimmer; its tooltips are UI/Footer/XPTips.lua's, a painted theme's bar UI/Footer/XPFinal.lua's. It sits on the footer's frame plate (UI/Frame/Sections.lua), bar only (BUILD-BRIEF section 3). All numbers...
-- **Building the bar** L17: masked L19, ns.BuildXP L25
-- **Rendering (renderXP 617)** L207: selected L209, ns.RenderXP L217, ns.RenderXPClassic L233
-
-## UI/Footer/XPDash.lua (74 lines)
+## UI/Footer/XPDash.lua (76 lines)
 the painted XP bar's flowing dashes (UI/Footer/XPFinal.lua), as the user asked after seeing the bar in game (12 Dec): a path (Logic.RoundPath) laid in pieces, each an ordinary texture running the xp_dash tile along it (Logic.Stripe: wrapped along, clamped across), all scrolled together so the...
-- **The stroke, the pieces, the motion** L11: ns.XPStroke L16, ns.XPPixel L29, ns.XPDashPath L41, ns.XPDashMarch L68
+- **The stroke, the pieces, the motion** L13: ns.XPStroke L18, ns.XPPixel L31, ns.XPDashPath L43, ns.XPDashMarch L70
 
-## UI/Footer/XPFinal.lua (376 lines)
-the XP bar FINAL (docs/history/THEMES-PLAN.md 8.4; ..\CQL-session-prompts\10-xp-bar\final\FINAL.md), the window's only XP bar (UI/Footer/XPBar.lua), inlaid in its foot since the footer round's F6 (12 Dec) and rebuilt 13 Dec to fill the footer's section on its own: the channel is the whole...
+## UI/Footer/XPFinal.lua (388 lines)
+the XP bar FINAL (docs/history/THEMES-PLAN.md 8.4; ..\CQL-session-prompts\10-xp-bar\final\FINAL.md), the window's only XP bar, inlaid in its foot since the footer round's F6 (12 Dec) and rebuilt 13 Dec to fill the footer's section on its own: the channel is the whole section, the fill seated in...
 - **Building** L21: tex L23, hgrad L28, inFill L38, showText L45, place L57, ns.BuildXPF L83
-- **Rendering** L190: selected L192, code L197, band L205, motion L217, loop L241, diamond L270, tick L284, ns.RenderXPF L291 (inner: ext L302)
+- **Rendering** L189: selected L191, code L196, band L204, motion L216, loop L240, diamond L269, tick L283, ns.RenderXPF L290 (inner: ext L300)
+- **The entry point** L376: ns.RenderXP L379
 
-## UI/Footer/XPTips.lua (285 lines)
-the XP bar's tooltips (PLAN.md 4.7; BUILD-BRIEF section 3; docs/history/THEMES-PLAN.md 8.4): classic's bar tooltip (xpTip) and its ready segment's, the painted themes' bar tooltip (T1 since the design round's build D: one tooltip, the part under the pointer lit), and the one owner that picks the...
-- **(top)** L1: selected L13
-- **The XP tooltip (xpTip 646)** L19: swatch L21, ns.XPTooltip L26
-- **The ready segment's tooltip (BUILD-BRIEF section 3)** L53: ns.ReadyTooltip L56 (inner: byte L69)
-- **The painted bar's tooltip** L96: rgb L98, strip L103, swatch L107, miniBar L119, hiFrame L136, ns.XPTipHiHide L152, light L158, ns.XPTooltip5 L175
-- **One owner for the bar's tooltips (both bars)** L219: pick L229, ns.XPSpan L253, ns.XPHover L260 (inner: follow L262)
+## UI/Footer/XPTips.lua (206 lines)
+the XP bar's tooltip (T1: one tooltip, the part under the pointer lit) and the one owner that picks the part under the pointer. The lines come from Logic.XPTip5 (UI/Footer/XPRules.lua).
+- **(top)** L1: selected L11
+- **The painted bar's tooltip** L17: rgb L19, strip L24, swatch L28, miniBar L40, hiFrame L57, ns.XPTipHiHide L73, light L79, ns.XPTooltip5 L96
+- **One owner for the bar's tooltips (both bars)** L140: pick L150, ns.XPSpan L174, ns.XPHover L181 (inner: follow L183)
 
 ## UI/Footer/Buttons.lua (127 lines)
 the quest's buttons (Abandon / Track / Share) on the page's strip and their states (PLAN.md 4.9; the panes build moved them there and dropped Close, BUILD-BRIEF section 1: the header's x closes the window); the abandon popup is UI/Popups/Abandon.lua (ns.Abandon, read at call time: it loads...
 - **(top)** L1: selectedId L10
 - **Building** L16: shareable L18, share L22, tracked L35, watchLimit L40, toggleTrack L48, ns.BuildButtons L75 (inner: make L78), ns.RenderButtons L101
 
-## UI/Drawer/DrawerFrame.lua (342 lines)
+## UI/Drawer/DrawerFrame.lua (333 lines)
 the chain pane's frame (build 2, the mock P's drawer(), M1 without the map): a pane inside the widened window (UI/Frame/Window.lua's ns.SetWide), right of the C2 seam, with build 1's header ("Zone" left, "World map" right), the map slot build 3 fills, the "Quest chain · Step N of M" sub-header...
 - **Helpers the UI/Drawer files share** L20: gradient L22, K.Width L32, K.Fit L37, K.MakeBar L47, K.SetBar L58, K.HideBar L75, K.MakeRule L83, K.SetRule L97, iconEnter L110, K.MakeItemButton L132, K.MakePanelChip L156, K.QuestPlace L189
-- **Building** L201: buildHead L204, buildMapSlot L237, buildSub L254, buildArea L274, ns.BuildDrawer L305, K.SizeMapSlot L332, ns.SetMapSlot L339
+- **Building** L201: buildHead L204, buildMapSlot L237, buildSub L254, buildArea L274, ns.BuildDrawer L304, K.SizeMapSlot L329
 
-## UI/Drawer/DrawerSlide.lua (152 lines)
+## UI/Drawer/DrawerSlide.lua (127 lines)
 opening and closing the chain pane (build 2: the window widens at once, ns.SetWide; no slide and no tab), the wish (S.want), the picked step (S.pick) and the map's view state (build 3: S.obj, S.mapZ, S.mapShut) the pane owns, and Show on map.
-- **Easing (CSS `ease`, cubic-bezier(.25, .1, .25, 1)); the pane opens at once since build 2, kept...** L9: ease L11
-- **Opening and closing (setDrawer / syncDrawer)** L34: ns.SlideDrawer L37, ns.DrawerIsOpen L51, ns.SelectedChain L56, ns.HasChain L61, ns.PaneCan L67, ns.SetDrawer L71, ns.ResetStep L79
-- **The map's view state (build 3)** L85: ns.PickPlace L90, ns.ChooseMapZone L105, ns.FoldMap L111, ns.PickTurnin L117, ns.RestoreDrawerWant L130, ns.SyncDrawer L134
-- **Show on map** L139: ns.ShowOnMap L144
+- **Opening and closing (setDrawer / syncDrawer)** L9: ns.SlideDrawer L12, ns.DrawerIsOpen L26, ns.SelectedChain L31, ns.HasChain L36, ns.PaneCan L42, ns.SetDrawer L46, ns.ResetStep L54
+- **The map's view state (build 3)** L60: ns.PickPlace L65, ns.ChooseMapZone L80, ns.FoldMap L86, ns.PickTurnin L92, ns.RestoreDrawerWant L105, ns.SyncDrawer L109
+- **Show on map** L114: ns.ShowOnMap L119
 
-## UI/Drawer/DrawerRules.lua (324 lines)
+## UI/Drawer/DrawerRules.lua (317 lines)
 the chain pane's pure rules, no frames (build 2): a step's two lines of text, and what the selection panel says and where its lines go (the design round's P3, which replaced the rewards tray), so the offline tests can check them exactly.
 - **A step's lines (the rows and the panel share them)** L10: Logic.StepTitle L13, Logic.ShortObjective L21, Logic.StepWhere L46, Logic.StepLine L56
-- **The selection panel (the design round's P3 "Card": dr.js model() and P3())** L61: repLines L66, Logic.RepText L74, nonEmpty L78, stepCols L86, stepGoal L109, chips L128, Logic.GiveSplit L144, Logic.Tray L186, Logic.TrayLayout L257, Logic.TrayGoals L309
+- **The selection panel (the design round's P3 "Card": dr.js model() and P3())** L61: repLines L66, Logic.RepText L74, nonEmpty L78, stepCols L86, stepGoal L109, chips L128, Logic.GiveSplit L144, Logic.Tray L187, Logic.TrayLayout L250, Logic.TrayGoals L302
 
 ## UI/Drawer/OverviewRules.lua (322 lines)
 the chain panel's tabs, pure rules with no frames (the chain overview round, all picked 13 Dec 2026: Overview O8, Route R2, Rewards W1, XP & rep G1; ..\CQL-session-prompts\24-chain-overview\BUILD-PLAN.md and its mock's r3.js / r2.js): where each step takes you, the route's legs and its places,...
@@ -314,20 +306,20 @@ rendering the chain pane (build 2, the mock P's drawer() and chainHTML): the hea
 - **Rows and threads** L12: setThread L17, partyOn L32, layoutChain L43
 - **Scrolling and rendering** L76: areaH L80, drawScroll L85, ns.ScrollDrawer L90, chainOff L96, setChainOff L100, ns.WheelDrawer L106, renderHead L115, ns.CheckChainParty L128, ns.JumpChain L142, jumpOff L146, keepPick L161, layoutAll L188, renderChain L192, chainSig L221, ns.RenderDrawer L232
 
-## UI/Drawer/MapView.lua (349 lines)
+## UI/Drawer/MapView.lua (348 lines)
 the zone map in the chain pane's map slot (build 3, the mock P's M1 with M4's fold; app.js mapBox, map.js view): the zone's own map art (C_Map's art-layer tiles and the player's explored overlays, as the world map draws them), objective areas and Questie's pins, the turn-in and a picked step,...
-- **Small parts** L25: K.BoxFrame L28, K.Pooled L51, K.HideFrom L60
-- **The places a render needs (shared with the selection panel)** L67: questZone L69, ns.MapContext L78, ns.MapZoneKnown L132
-- **Building** L150: pinEnter L152, pinClick L160, K.MakePin L167, K.MakeBead L180, K.MakeChip L192, buildTop L214, ns.BuildMap L308
+- **Small parts** L24: K.BoxFrame L27, K.Pooled L50, K.HideFrom L59
+- **The places a render needs (shared with the selection panel)** L66: questZone L68, ns.MapContext L77, ns.MapZoneKnown L131
+- **Building** L149: pinEnter L151, pinClick L159, K.MakePin L166, K.MakeBead L179, K.MakeChip L191, buildTop L213, ns.BuildMap L307
 
 ## UI/Drawer/MapArt.lua (182 lines)
 the zone map's game art (build 3): the map's art-layer tiles and the player's explored overlays, drawn as Blizzard's world map draws them (Blizzard_MapCanvasDetailLayer, MapExplorationDataProvider; WoW Forever's C_Map.GetMapArtLayers / GetMapArtLayerTextures and...
 - **The game's map art** L15: artLayer L18, K.HasArt L35, tile L39, K.DrawArt L46
 - **Where the player and a map are** L121: K.Continent L123, K.PlayerContinent L143, ns.PlaceMe L154
 
-## UI/Drawer/MapDraw.lua (361 lines)
+## UI/Drawer/MapDraw.lua (360 lines)
 drawing the zone map (build 3, the mock P's map.js view and app.js mapBox): the view (the whole zone, or the folded strip zoomed on where to go), the objective areas, the pins (a picked step, the turn-in, each objective), "+N" beads, pointers for pins held on the edge, the zone chips, a...
-- **Rendering** L17: shown L22, area L26, drawAreas L35, pointer L59, pinPlaces L70 (inner: add L73), drawPointers L134, drawPins L152, drawChips L198, drawDungeon L253, ns.RenderMap L275
+- **Rendering** L17: shown L22, area L26, drawAreas L35, pointer L59, pinPlaces L70 (inner: add L73), drawPointers L134, drawPins L152, drawChips L197, drawDungeon L252, ns.RenderMap L274
 
 ## UI/Drawer/Places.lua (132 lines)
 the objectives that lead the selection panel when the quest has no chain (the design round's P3, dr.js panel()): "Objectives" with "N of M done", each goal with its count and a bar under it (or the objective's words when the log has no goals), then a rule; the card (UI/Drawer/Tray.lua) goes...
@@ -345,13 +337,13 @@ the chain panel's drawing kit (the chain overview round, 13 Dec 2026; split from
 - **Pools** L16: text L19, solid L22, icon L25, swirl L28, rail L31, digit L34, item L39, rule L44, hit L47, regions L56, K.Pool L68, K.Get L72, K.Begin L85, K.Done L89
 - **Drawing helpers (units in the pool's parent)** L101: K.Put L105, K.Move L122, K.Caps L128, K.Solid L133, K.Icon L142, K.Swirl L152, K.Hit L163, K.ItemColour L178, item L190, K.ItemName L208
 
-## UI/Drawer/TrayTabs.lua (400 lines)
+## UI/Drawer/TrayTabs.lua (399 lines)
 the chain's tabbed panel (the chain overview round, all picked 13 Dec 2026: ..\CQL-session-prompts\ 24-chain-overview\BUILD-PLAN.md; the mock's r3.js strip(), tabbed() and O8). With a chain shown and no step or map place picked, the selection panel (UI/Drawer/Tray.lua) is four tabs on its card:...
 - **(top)** L1: code L22
-- **Building** L28: tabClick L30, tabEnter L34, tabLeave L38, tabOff L44, setTabOff L48, K.BuildTabs L54, K.HideCard L104, K.HideTabs L122
-- **The strip (r3.js strip(); one rule under it, the picked tab's part of it gold: the user, 13 Dec...** L130: drawStrip L132
-- **Overview O8 (r3.js lead4(), beforeIcons(), O8)** L157: xpTip L160, repTip L178, placesTip L200, drawNumbers L213, drawOverview L263
-- **Rendering** L331: tabData L334, K.RenderTabs L376
+- **Building** L28: tabClick L30, tabEnter L34, tabLeave L38, tabOff L44, setTabOff L48, K.BuildTabs L53, K.HideCard L103, K.HideTabs L121
+- **The strip (r3.js strip(); one rule under it, the picked tab's part of it gold: the user, 13 Dec...** L129: drawStrip L131
+- **Overview O8 (r3.js lead4(), beforeIcons(), O8)** L156: xpTip L159, repTip L177, placesTip L199, drawNumbers L212, drawOverview L262
+- **Rendering** L330: tabData L333, K.RenderTabs L375
 
 ## UI/Drawer/TrayLists.lua (269 lines)
 the chain panel's three list tabs (the chain overview round, all picked 13 Dec 2026: ..\CQL-session- prompts\24-chain-overview\BUILD-PLAN.md 1.3-1.5): Route R2 (a leg each time the chain moves you, beads on a rail, the swirl for a dungeon; the mock's r3.js R2), Rewards W1 (a row per step that...
@@ -383,20 +375,20 @@ the abandon popup (PLAN.md 4.9): our own confirmation for a quest, its items, th
 the toast over the window (PLAN.md 4.9), built by ns.BuildFrame; ns.Toast shows a message.
 - **Toast** L10: ns.BuildToast L12, ns.Toast L41
 
-## App/Lifecycle.lua (340 lines)
+## App/Lifecycle.lua (339 lines)
 the window's life: applying the ideas and rendering everything from the model, show / hide / toggle with the 0.1 s ticker and the 1 s watchdog, the wheel's glide and OpenQuest (PLAN.md 4.12, 4.2). Creates ns.Input, the table the App files share.
 - **Rendering everything from the model** L12: ns.ApplyIdeas L14, ns.RenderAll L20, ns.OnModel L37
-- **Show / hide / toggle; the 0.1 s ticker (levels, arrows, buttons) and the 1 s watchdog** L44: tick L48, play L76, onShow L83, onHide L102, ns.Show L121, ns.Hide L127, ns.Toggle L133
-- **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L145: glide L155, ns.Glide L183, ns.StopGlide L198, ns.ThumbDrag L210 (inner: pointer L219, stop L223, step L227), ns.ShowGrip L258
-- **The warm-up (the user, 13 Dec 2026: "preload it")** L267: ns.Prewarm L276, I.StartWarmUp L289
-- **OpenQuest** L308: ns.OpenQuest L312
+- **Show / hide / toggle; the 0.1 s ticker (levels, arrows, buttons) and the 1 s watchdog** L44: tick L48, play L75, onShow L82, onHide L101, ns.Show L120, ns.Hide L126, ns.Toggle L132
+- **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L144: glide L154, ns.Glide L182, ns.StopGlide L197, ns.ThumbDrag L209 (inner: pointer L218, stop L222, step L226), ns.ShowGrip L257
+- **The warm-up (the user, 13 Dec 2026: "preload it")** L266: ns.Prewarm L275, I.StartWarmUp L288
+- **OpenQuest** L307: ns.OpenQuest L311
 
-## App/Keys.lua (125 lines)
+## App/Keys.lua (124 lines)
 the keys (PLAN.md 4.12): the L key (override bindings on a hidden button), the Esc catcher and its order, the arrow keys over the list, and their frames (built at login by App/Boot.lua).
-- **The L key** L8: rightHalf L10, pressButton L16, I.ApplyToggleKeys L28
-- **Esc** L47: escStep L51
-- **Arrow keys** L66: I.ClearArrows L70, I.ArrowCheck L77
-- **The key frames, made at login in this order** L90: I.BuildKeys L92
+- **The L key** L8: rightHalf L10, pressButton L15, I.ApplyToggleKeys L27
+- **Esc** L46: escStep L50
+- **Arrow keys** L65: I.ClearArrows L69, I.ArrowCheck L76
+- **The key frames, made at login in this order** L89: I.BuildKeys L91
 
 ## App/Redirect.lua (114 lines)
 a request to show a quest in the game's own quest log opens this window instead (the user, 13 Dec 2026: "if they have my quest log installed, ... it opens up mine"). Forever's log is the world map's quest panel (Mainline QuestMapFrame); every tracker reaches it one of three ways, each caught...
@@ -404,13 +396,13 @@ a request to show a quest in the game's own quest log opens this window instead 
 - **The three ways in** L51: onDetails L53, onPopup L59, onSelect L68, onWorldMap L78
 - **Installing, once at login (App/Boot.lua); a client without the world map's panel keeps every request** L87: stamp L89, R.Install L95
 
-## App/Boot.lua (64 lines)
+## App/Boot.lua (63 lines)
 building at PLAYER_LOGIN in today's order (the window, the areas, levels, the saved state, the keys), the key and combat handlers, and the Kerzo notice.
 - **Building, at PLAYER_LOGIN** L7: I.Build L9
 
-## App/Check.lua (291 lines)
+## App/Check.lua (289 lines)
 /cql check [questID], the in-game self-check (PLAN.md 4.12, 4.11): the client's APIs, atlases and strings, the window's boxes in pixels against the mock, and the snapshot's report for a quest.
-- **/cql check [questID]** L10: lookup L38, fmt L49, box L54, union L66, ns.CheckLines L81 (inner: line L83), ns.Check L278
+- **/cql check [questID]** L10: lookup L38, fmt L49, box L54, union L65, ns.CheckLines L80 (inner: line L82), ns.Check L276
 
 # Frame registry (`ns.F`)
 
@@ -426,18 +418,17 @@ Which file assigns each key (`F.key = ...`). A key the tests use must keep its n
 - UI/List/ListPane.lua: list, listClip, listHolder, listArt, listLine, listTrim, listArea, rows, listThumb, listGrip
 - UI/Page/PagePane.lua: page, pageArt, pageBurn, pageLine, pageTrim, corners, pageArea, pageContent, pageFade, pageTrack, pageThumb, pageGrip, pageBlocks
 - UI/Page/PageRender.lua: pageFor, pageHeight, pageStack, pageEntry
-- UI/Footer/XPBar.lua: xp
 - UI/Footer/XPFinal.lua: xpf
 - UI/Footer/XPTips.lua: xpTipHi
 - UI/Footer/Buttons.lua: abandon, track, share
-- UI/Drawer/DrawerFrame.lua: wingHead, mapSlot, mapH, chainSub, drawerArea, drawerContent, drawerThumb, drawerGrip, chainRows, chainThreads, drawerState, drawer, drawerBody, drawerPlate, drawerShade
+- UI/Drawer/DrawerFrame.lua: wingHead, mapSlot, mapH, chainSub, drawerArea, drawerContent, drawerThumb, drawerGrip, chainRows, drawerState, drawer, drawerBody, drawerPlate
 - UI/Drawer/ChainRender.lua: chainPartySig, chainEnd, chainJump, chainKept, drawerTotal, drawerFor, drawerChain, drawerChainSig, mapCtx, inDrawerRender
 - UI/Drawer/MapView.lua: mapDungeon, mapNone, mapNote, mapStripLabel, mapFold, mapChips, map, mapCanvas, mapPins, mapTop, mapTiles, mapAreas, mapPinList, mapBeads, mapPointers, mapMe
 - UI/Drawer/MapDraw.lua: mapView, mapUi, mapArtKey, mapHasArt
 - UI/Drawer/Places.lua: placesHead, placeRows
 - UI/Drawer/TrayItems.lua: trayPartyIcon, trayPartyHit, trayClose
 - UI/Drawer/TrayTabs.lua: trayTabs, tabButtons, tabRule, tabLine, tabOver, tabOverPool, tabArea, tabContent, tabListPool, tabThumb, tabGrip, tabWant, tabState, tabFor, tabTotal
-- UI/Drawer/Tray.lua: tray, trayShade, trayCard, trayText, trayMeasure, trayRepLines, trayXPIcon, trayRule, trayChips, trayIcons, trayItemDiv, trayState, trayModel, trayLift
+- UI/Drawer/Tray.lua: tray, trayPlate, trayCard, trayText, trayMeasure, trayRepLines, trayXPIcon, trayRule, trayChips, trayIcons, trayItemDiv, trayState, trayModel, trayLift
 - UI/Drawer/TrayMotion.lua: trayBox, traySeamY
 - UI/Popups/Abandon.lua: popup
 - UI/Popups/Toast.lua: toast
@@ -565,12 +556,12 @@ drawer (build 2): the chain pane inside the wider window: want / sync, the windo
 - L316 ns.PaneCan: Questie absent, its database alone, loading, ready with and without a chain
 - L343 Questie becoming ready later opens the pane without a new selection
 
-### tests/test_golden.lua (561 lines, 4 tests)
+### tests/test_golden.lua (560 lines, 4 tests)
 golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Eight states (the mock's four quests, the abandon popup, every idea off, a search with no match, the drawer closed) are each built at a fixed clock (1000, then 2 s on), one-shot animations finished, and every object...
 - L357 frame tree: " .. nam
-- L426 frozen names keep their R2 Lua types: load, show, opening, toast, error
-- L481 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
-- L503 the in-game /run probes in docs/testing.md run on the stub
+- L425 frozen names keep their R2 Lua types: load, show, opening, toast, error
+- L480 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
+- L502 the in-game /run probes in docs/testing.md run on the stub
 
 ### tests/test_height.lua (352 lines, 7 tests)
 height: the window's height and the corner grip (the pane-size round's M4, 13 Dec 2026; ..\CQL-session-prompts\23-pane-sizes\CORNER-PLAN.md): L.SetHeight at the mock's height changes no box; a saved height grows the panes and moves the footer, the strip and the XP bar; a live re-layout at a...
@@ -582,20 +573,19 @@ height: the window's height and the corner grip (the pane-size round's M4, 13 De
 - L249 the corner: shown only while unlocked, on the window's bottom-right, Blizzard's grabber in Edit Mode's blue
 - L285 dragging the corner: width and height, snap, limits, double click, combat, lock
 
-### tests/test_ideas.lua (511 lines, 12 tests)
-ideas: the 16 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the toolbar and the badge in build 1, and Wax seal, gone with the drawer's tab in build 2): the mock's chip names, groups and order, all on by...
-- L74 the 16 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on
+### tests/test_ideas.lua (479 lines, 11 tests)
+ideas: the 14 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the toolbar and the badge in build 1, Wax seal, gone with the drawer's tab in build 2, and End caps and Shimmer, gone with the old XP bar in the...
+- L74 the 14 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on
 - L135 the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame group); ticks switch live
 - L217 each switch re-applies only what it touches; no change, no work; a hidden window waits for its show
-- L267 XP bar: spark, end caps, shimmer
-- L291 XP bar at max level: End caps still switch off and on
-- L307 Row light: the selected band orange and its title in the quest's colour; white 7 % hover; no page fade
-- L346 Type icons: a dungeon row has its letter, no icon or word; no type icon in the chip or before the link
-- L372 Edge burn and Panel trim: gone, the panes' own inner lines stay
-- L383 Chain path: the threads between the beads; off, none (Wax seal went with the tab, build 2)
-- L401 Search: a glass at the header's left that grows into a well over the tabs; off, no search and no filter
-- L464 Stone and metal: warm, top light, dark edges, polished frame, title knots
-- L494 all off, then Turn all on: every idea back, each part re-applied once
+- L266 XP bar: spark
+- L275 Row light: the selected band orange and its title in the quest's colour; white 7 % hover; no page fade
+- L314 Type icons: a dungeon row has its letter, no icon or word; no type icon in the chip or before the link
+- L340 Edge burn and Panel trim: gone, the panes' own inner lines stay
+- L351 Chain path: the threads between the beads; off, none (Wax seal went with the tab, build 2)
+- L369 Search: a glass at the header's left that grows into a well over the tabs; off, no search and no filter
+- L432 Stone and metal: warm, top light, dark edges, polished frame, title knots
+- L462 all off, then Turn all on: every idea back, each part re-applied once
 
 ### tests/test_keys.lua (179 lines, 8 tests)
 keys: the L key toggles on the right half; its override bindings wait out combat and survive it; the Esc catcher closes the popup, then the whole window (in and out of combat), the Map pane left open and remembered; the arrow keys are bound only while the pointer is over the list, out of combat...
@@ -608,16 +598,16 @@ keys: the L key toggles on the right half; its override bindings wait out combat
 - L136 arrow presse
 - L159 typing in the search box never reaches the L key or the arrows
 
-### tests/test_layout.lua (289 lines, 8 tests)
+### tests/test_layout.lua (269 lines, 8 tests)
 layout: Core/Layout.lua against the mock's measured boxes (tools/mock-boxes.json via tests/fixtures/boxes.lua) to 0.5 units, except the boxes the panes build moved (the list, the page, the footer, the buttons: checked against BUILD-BRIEF section 1's sections instead) and the header row build 1...
 - L24 Layout values match the mock's boxes
-- L69 sections: the list, page, strip and footer tile the window with one seam between each pair
-- L135 the mock's zone state is its start rule: zones holding a non-sample quest open
-- L207 the window places its frames at the Layout boxes (k = 1)
-- L211 any k keeps the window 836 x 558 and every box where it was
-- L218 the wider window: 1094, the pane and the panel right of C2, their seams centred, headers ending on them
-- L234 the window placed open (k = 1 and 1.27): 1094 wide, the pane and tray at their boxes
-- L265 pane headers: one component over each section's top, the panes under its foot, the cog beside the x
+- L56 sections: the list, page, strip and footer tile the window with one seam between each pair
+- L119 the mock's zone state is its start rule: zones holding a non-sample quest open
+- L187 the window places its frames at the Layout boxes (k = 1)
+- L191 any k keeps the window 836 x 558 and every box where it was
+- L198 the wider window: 1094, the pane and the panel right of C2, their seams centred, headers ending on them
+- L214 the window placed open (k = 1 and 1.27): 1094 wide, the pane and tray at their boxes
+- L245 pane headers: one component over each section's top, the panes under its foot, the cog beside the x
 
 ### tests/test_list.lua (228 lines, 9 tests)
 list (rules): search, qShut, All in both modes, counts, empty and no-match rows, closed zones per character.
@@ -743,7 +733,7 @@ select: Up / Down, reveal offsets in whole rows, row and header clicks, the whee
 - L503 Show on map and Show quest chain open the pane on that quest, the map open or folded
 - L525 Link in chat; the chat-link click links with the chat box open; a shift-click tracks and selects
 
-### tests/test_snapshot.lua (135 lines, 8 tests)
+### tests/test_snapshot.lua (119 lines, 7 tests)
 snapshot: grouping, ready, counts, ready XP, tag / elite, goal text; the /cql check <questID> membership report with the stub's header collapsed and expanded, whether or not collapsed headers hide quests.
 - L7 the mock's log: zones in order, counts, ready and ready XP
 - L37 tags, elite and goal names
@@ -752,7 +742,6 @@ snapshot: grouping, ready, counts, ready XP, tag / elite, goal text; the /cql ch
 - L89 membership report, header collapsed, quests still listed
 - L99 membership report, header collapsed and hiding its quests
 - L110 membership report, XP read through the selection
-- L120 xpBySelect reads under select-read-restore, never in combat
 
 ### tests/test_spoken.lua (159 lines, 7 tests)
 spoken: Read aloud (PLAN.md 4.6): Spoken's round Play button beside the title, shown only when Spoken is loaded and has audio for the quest, at the mock's box with the title 8 + 14.4 narrower; bound through VoiceOver.QuestOverlayUI:BindPlayButton as CQT does; the mock's tooltip and toast; Spoken...
@@ -772,39 +761,39 @@ stack: CSS margin collapsing (Logic.Stack) reproduces the mock's page block tops
 - L60 long chain, spacer for no chips (3509)
 - L64 collapse rules
 
-### tests/test_theme.lua (467 lines, 8 tests)
+### tests/test_theme.lua (462 lines, 8 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are dropped and Classic is drawn; the XP bar FINAL rebuilt to fill the footer's section (the channel the whole section, the fill flush to its...
 - L37 an old save's painted theme is dropped: Classic's frame, the NineSlice and the knots, the inlaid bar
-- L51 the bar fills the footer's section: the channel, the fill flush in it, the crest on C2, the marks
-- L111 the TGAs the bar names exist and are powers of two
-- L142 the bar: fills from the model, the hit areas and their tooltips
-- L272 square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)
-- L294 the bar live: ready to level lights the crest; the hand-in and level-up clear it
-- L381 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
-- L422 the headers: one centre line for every item, tabs from the top, 6.67 in from each end
+- L50 the bar fills the footer's section: the channel, the fill flush in it, the crest on C2, the marks
+- L109 the TGAs the bar names exist and are powers of two
+- L140 the bar: fills from the model, the hit areas and their tooltips
+- L267 square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)
+- L289 the bar live: ready to level lights the crest; the hand-in and level-up clear it
+- L376 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
+- L417 the headers: one centre line for every item, tabs from the top, 6.67 in from each end
 
-### tests/test_tray.lua (741 lines, 20 tests)
+### tests/test_tray.lua (720 lines, 20 tests)
 tray: the selection panel (the design round's P3 "Card", dr.js P3() and panel(); it replaced build 2's rewards tray and build 3's "Where to go"): its box (133 high on the footer's foot on a chain, a seam above it, the chain's scroll area ending there; up to the map with no chain, the objectives...
 - L75 the panel's box: 133 high on the footer's foot, on the plate, a seam above; the chain scrolls above it
-- L95 the chain's model (Logic.Tray): badge, title, who, the chips, the whole chain's XP and reputation; drawn as tabs
-- L124 Logic.ChainRewards: every row's quest counts; items from the last row's
-- L160 items from the index (the last step picked): buttons 30 square, 4 apart, "one or more of"; any step's own; names later
-- L213 the index works through its IDs a few milliseconds per frame
-- L236 a final details read of the last step: its choices (one of), what it gives besides past a divider
-- L275 From for a step Questie knows no giver of (the user, 13 Dec 2026): an item's, else Hand in to on the left
-- L296 a picked step (From | To): Step N of M and Level N, its title, From and Hand in to, XP; the last step's items
-- L358 a picked step's party (pick A): the rows' icon and count left of the level, names on hover
-- L396 a picked step's objective: "Do" and Questie's words cut short under the columns; the rule moves down
-- L421 Logic.Tray: the quest with no chain, and the turn-in picked (also on a chained quest)
-- L466 Logic.Tray: an objective picked on the map: its name, n/m and bar, verb and zone; then turn in
-- L497 Logic.TrayLayout: each line's place; 133 unless the lines need more (a dungeon chain with items)
-- L552 the card grows when its lines need more: the seam and the chain's scroll area move up with it
-- L586 no chain: the panel runs up to the map, the objectives lead (each with a bar), the card under them
-- L624 no chain: an objective's row picks its place, as a pin does; again lets go; the picked row stays lit
-- L649 Logic.TrayGoals: N of M done, each goal's count and fill; the objective's words with none
-- L667 the left part gives way: cut to the room the right part leaves; the right part is never cut
-- L683 the motion (the user's pick, 13 Dec 2026): a pick glides the panel's top and fades its words out, then in
-- L721 a pick's X lets the step or the place go; none on the chain's tabs or a quest with nothing picked
+- L95 the chain's model (Logic.Tray) is the bare chain state, drawn as tabs
+- L112 Logic.ChainRewards: every row's quest counts
+- L139 items from the index (the last step picked): buttons 30 square, 4 apart, "one or more of"; any step's own; names later
+- L192 the index works through its IDs a few milliseconds per frame
+- L215 a final details read of the last step: its choices (one of), what it gives besides past a divider
+- L254 From for a step Questie knows no giver of (the user, 13 Dec 2026): an item's, else Hand in to on the left
+- L275 a picked step (From | To): Step N of M and Level N, its title, From and Hand in to, XP; the last step's items
+- L337 a picked step's party (pick A): the rows' icon and count left of the level, names on hover
+- L375 a picked step's objective: "Do" and Questie's words cut short under the columns; the rule moves down
+- L400 Logic.Tray: the quest with no chain, and the turn-in picked (also on a chained quest)
+- L445 Logic.Tray: an objective picked on the map: its name, n/m and bar, verb and zone; then turn in
+- L476 Logic.TrayLayout: each line's place; 133 unless the lines need more (a dungeon chain with items)
+- L531 the card grows when its lines need more: the seam and the chain's scroll area move up with it
+- L565 no chain: the panel runs up to the map, the objectives lead (each with a bar), the card under them
+- L603 no chain: an objective's row picks its place, as a pin does; again lets go; the picked row stays lit
+- L628 Logic.TrayGoals: N of M done, each goal's count and fill; the objective's words with none
+- L646 the left part gives way: cut to the room the right part leaves; the right part is never cut
+- L662 the motion (the user's pick, 13 Dec 2026): a pick glides the panel's top and fades its words out, then in
+- L700 a pick's X lets the step or the place go; none on the chain's tabs or a quest with nothing picked
 
 ### tests/test_turnin.lua (178 lines, 8 tests)
 turnin: the page's "Turn in" line (.meta, renderPage 604) from Questie: its text, its key and value placed as the mock's, the gaps around it and around the chain link (an inline-block in its own line box), and Questie missing or not ready (no line, no chain, the tab off) until it becomes ready,...
@@ -826,20 +815,12 @@ widths: the pane widths (the pane-size round, 13 Dec 2026; ..\CQL-session-prompt
 - L209 the lock: shut at first and on every open; while shut nothing moves or resizes
 - L246 dragging: the seams trade widths, the edge grows the window, snaps, limits, double click, combat
 
-### tests/test_xp.lua (479 lines, 15 tests)
-xp: the bar's numbers (Logic.XP / MidX / XPTip) against the mock's default state, clamps, outline, labels, max level; the ready segment's tooltip (Logic.ReadyTip, the panes build's BUILD-BRIEF section 3); and the bar as drawn from the snapshot, on the footer with no side labels.
-- L9 default state matches the mock's fills, outline and middle label
-- L32 clamps, hidden narrow outline, ghost and level-up
-- L54 middle label clamps between the side labels and hides when it can't fit
-- L61 max level shows the level only
-- L69 tooltip numbers
-- L84 the drawn bar follows the snapshot
-- L133 ready tooltip: the ready quests largest first, their total, after turning in, still needed
-- L150 ready tooltip: a ready selected quest is the dashed part; the level reached; nothing ready; cap
-- L201 XP bar FINAL: the mock's presets (bar5)
-- L249 XP bar FINAL: T1, one tooltip lit by the part under the pointer (dr.js tipLines T1)
-- L311 XP bar FINAL: centre text
-- L323 Logic.RoundPath: a closed loop, its corners arcs of the radius, shrunk to fit; sharp where asked
-- L351 Logic.Stripe: a stroke's box and the texture coordinates that lay the tile along it
-- L378 XP bar FINAL: the motion (dr.css .march, .glint, .lsweep, .cpulse)
-- L432 XP bar FINAL: a ready selected quest that is exactly the missing XP; one with no known XP
+### tests/test_xp.lua (290 lines, 7 tests)
+xp: the XP bar's rules (UI/Footer/XPRules.lua) and how the bar draws them.
+- L32 XP bar FINAL: the mock's presets (bar5)
+- L80 XP bar FINAL: T1, one tooltip lit by the part under the pointer (dr.js tipLines T1)
+- L142 XP bar FINAL: centre text
+- L154 Logic.RoundPath: a closed loop, its corners arcs of the radius, shrunk to fit; sharp where asked
+- L182 Logic.Stripe: a stroke's box and the texture coordinates that lay the tile along it
+- L209 XP bar FINAL: the motion (dr.css .march, .glint, .lsweep, .cpulse)
+- L263 XP bar FINAL: a ready selected quest that is exactly the missing XP; one with no known XP

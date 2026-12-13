@@ -192,7 +192,6 @@ local function drawPins(ctx, v, top, lift)
 	K.HideFrom(F.mapBeads, #beads + 1)
 end
 
--- The continent a map lies on (its first Continent-type parent), or nil.
 -- The zone chips along the top (.chips): shown when the quest touches more than one zone, or one on another
 -- continent. Returns the room they take at the top (for pins held on the edge).
 local function drawChips(ctx)

@@ -7,6 +7,8 @@ local _, ns = ...
 local L = ns.Layout
 local Logic = ns.Logic
 
+local DASH = ns.MEDIA .. "Themes\\default\\xp_dash" -- the dash tile
+
 ------------------------------------------------------------------------------------------------------------------------
 -- The stroke, the pieces, the motion
 ------------------------------------------------------------------------------------------------------------------------
@@ -38,7 +40,7 @@ end
 -- Lays the tile along path (Logic.RoundPath's points, layout units from the window's top-left less ox, oy): one
 -- texture a segment, made in `list` on `parent` at layer / sub as needed, the rest hidden. per: the tile's period;
 -- s: the stroke; rgb: its colour. list.n is the pieces shown.
-function ns.XPDashPath(list, parent, layer, sub, path, ox, oy, s, per, rgb, dir)
+function ns.XPDashPath(list, parent, layer, sub, path, ox, oy, s, per, rgb)
 	local n = 0
 	for i = 1, #path - 1 do
 		local a, b = path[i], path[i + 1]
@@ -50,7 +52,7 @@ function ns.XPDashPath(list, parent, layer, sub, path, ox, oy, s, per, rgb, dir)
 				list[n] = t
 			end
 			local box, c = Logic.Stripe(a.x, a.y, b.x, b.y, s / 2, 2 * s, per, a.s)
-			t:SetTexture(dir .. "xp_dash", "REPEAT", "CLAMP")
+			t:SetTexture(DASH, "REPEAT", "CLAMP")
 			t:SetVertexColor(rgb[1], rgb[2], rgb[3], 1)
 			t:SetTexCoord(c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8])
 			ns.Place(t, ns.frame, ox + box.x, oy + box.y, box.w, box.h)

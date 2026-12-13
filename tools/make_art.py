@@ -171,79 +171,6 @@ def from_svg(name):
     return make
 
 
-def xp_streak():
-    # linear-gradient(90deg, transparent, rgba(255,255,255,.7) 50%, transparent), 48 wide; white for ADD
-    x, _ = grid(1.0, 1.0, 64, 8)
-    a = 0.7 * (1.0 - np.abs(2 * x - 1.0))
-    img = solid(np.ones(3), a)
-    return down(img)
-
-
-def xp_glow():
-    # The outline's ::after (inset -2, radius 4): box-shadow 0 0 5px 1px rgba(150,228,255,.9),
-    # inset 0 0 3px rgba(150,228,255,.8). Texture: 32 x 32 units at 2 px/unit; the glow box sits at (6,6.5)-(26,25.5)
-    # (20 x 19 units); the game uses 14-unit caps left and right and stretches the middle.
-    wu = hu = 32.0
-    wpx = hpx = 64
-    x, y = grid(wu, hu, wpx, hpx)
-    pxu = wpx * SS / wu
-    box = cover(rrect_sdf(x, y, 6, 6.5, 26, 25.5, 4))
-    spread = cover(rrect_sdf(x, y, 5, 5.5, 27, 26.5, 5))
-    outer = 0.9 * blur(spread, 2.5 * pxu, 2.5 * pxu) * (1 - box)
-    inner = 0.8 * (1 - blur(box, 1.5 * pxu, 1.5 * pxu)) * box
-    a = 1 - (1 - outer) * (1 - inner)
-    return down(solid(hexrgb("96e4ff"), a))
-
-
-def v_gradient(stops):
-    def make():
-        _, y = grid(1.0, 1.0, 4, 32)
-        ts = [s[0] for s in stops]
-        img = np.zeros(y.shape + (4,))
-        for ch in range(3):
-            img[..., ch] = np.interp(y, ts, [hexrgb(s[1])[ch] for s in stops])
-        img[..., 3] = 1.0
-        return img.reshape(32, SS, 4, SS, 4).mean(axis=(1, 3))
-    return make
-
-
-def xp_mask():
-    # The 808 x 10 pill (radius 5) drawn into 1024 x 16; white, alpha = coverage.
-    x, y = grid(808.0, 10.0, 1024, 16)
-    a = cover(rrect_sdf(x, y, 0, 0, 808, 10, 5))
-    return down(solid(np.ones(3), a))
-
-
-def xp_frame():
-    # Covers (-2,-2)-(810,12) of the bar: rings 0 0 0 1px #6f5634, 0 0 0 2px rgba(0,0,0,.75) outside the pill, and
-    # the inset 0 1px 2px #000 shadow inside it (drawn under the fills, which cover it where they are).
-    wu, hu, wpx, hpx = 812.0, 14.0, 1024, 32
-    x, y = grid(wu, hu, wpx, hpx, ox=-2.0, oy=-2.0)
-    pill = cover(rrect_sdf(x, y, 0, 0, 808, 10, 5))
-    r1 = cover(rrect_sdf(x, y, -1, -1, 809, 11, 6))
-    r2 = cover(rrect_sdf(x, y, -2, -2, 810, 12, 7))
-    ring1 = r1 * (1 - pill)
-    ring2 = r2 * (1 - r1)
-    shifted = cover(rrect_sdf(x, y, 0, 1, 808, 11, 5))
-    pxu_x, pxu_y = wpx * SS / wu, hpx * SS / hu
-    inset = (1 - blur(shifted, 1.0 * pxu_x, 1.0 * pxu_y)) * pill
-    rgb = np.zeros(x.shape + (3,))
-    rgb[ring1 > 0] = hexrgb("6f5634")
-    a = ring1 + ring2 * 0.75 + inset
-    pre = np.concatenate([rgb * a[..., None], a[..., None]], axis=2)
-    pre = pre.reshape(hpx, SS, wpx, SS, 4).mean(axis=(1, 3))
-    al = pre[..., 3:4]
-    out = np.concatenate([np.where(al > 1e-9, pre[..., :3] / np.maximum(al, 1e-9), 0), al], axis=2)
-    return bleed(out)
-
-
-def dash():
-    # 1-unit dashes, 3 on / 3 off; 16 px = one 6-unit period, tiled with texture coordinates. White, tinted #e8f6fb.
-    x, _ = grid(6.0, 1.0, 16, 4)
-    a = (x < 3.0).astype(np.float64)
-    return down(solid(np.ones(3), a))
-
-
 def page_burn():
     return radial_mod(422.2, 434.0, 256, 256, 1.25, 1.08, 0.46, 0.42,
                       [(0.0, (255, 255, 255), 0.0), (0.56, (255, 255, 255), 0.0), (0.80, (160, 92, 36), 0.32),
@@ -490,14 +417,6 @@ def elite_icon():
 
 # name -> (maker, width, height); a maker of None means a byte-for-byte copy (COPIES: PartyIcon, Search).
 TEXTURES = {
-    "XPCap": (from_svg("cap"), 32, 32),
-    "XPStreak": (xp_streak, 64, 8),
-    "XPGlow": (xp_glow, 64, 64),
-    "XPPurple": (v_gradient([(0.0, "b64bd0"), (0.45, "8f1ca8"), (1.0, "5d0f74")]), 4, 32),
-    "XPBlue": (v_gradient([(0.0, "9ee6f7"), (0.45, "3fc7eb"), (1.0, "1f8fb3")]), 4, 32),
-    "XPBarMask": (xp_mask, 1024, 16),
-    "XPBarFrame": (xp_frame, 1024, 32),
-    "Dash": (dash, 16, 4),
     "RuleKnot": (from_svg("knot"), 64, 16),
     "RuleEnd": (from_svg("end"), 16, 16),
     "PageBurn": (page_burn, 256, 256),

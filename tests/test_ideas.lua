@@ -1,14 +1,14 @@
--- ideas: the 16 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy
--- toolbar and Ready badge, gone with the toolbar and the badge in build 1, and Wax seal, gone with the drawer's tab in
--- build 2): the mock's chip
+-- ideas: the 14 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy
+-- toolbar and Ready badge, gone with the toolbar and the badge in build 1, Wax seal, gone with the drawer's tab in
+-- build 2, and End caps and Shimmer, gone with the old XP bar in the cleanup): the mock's chip
 -- names, groups and order, all on by default; the cog's menu
 -- (title, Quest list, Quest chain, Frame; the idea groups and Turn all on left it, 13 Dec 2026); every switch re-applies only what
 -- it touches; and each idea's off state looks like the mock with that chip off (index.html 234-328).
 
-local IN = { "spark", "caps", "shimmer", "light", "icons", "rules", "dropcap", "burn", "path", "trim" }
+local IN = { "spark", "light", "icons", "rules", "dropcap", "burn", "path", "trim" }
 local FR = { "search", "warm", "shade", "edges", "gild", "knots" }
 -- The mock's chip labels (index.html 393-457).
-local LABELS = { spark = "Spark", caps = "End caps", shimmer = "Shimmer", light = "Row light", icons = "Type icons",
+local LABELS = { spark = "Spark", light = "Row light", icons = "Type icons",
 	rules = "Ink rules", dropcap = "Drop cap", burn = "Edge burn", path = "Chain path",
 	trim = "Panel trim", search = "Search box", warm = "Warm stone",
 	shade = "Top light", edges = "Dark edges", gild = "Polished frame", knots = "Title knots" }
@@ -71,9 +71,9 @@ local function rgb(region, getter)
 end
 
 ------------------------------------------------------------------------------------------------------------------------
-T.test("the 16 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on",
+T.test("the 14 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on",
 	function()
-		local ns = open(6184, { ideas = { spark = false, caps = "yes", gone = false } })
+		local ns = open(6184, { ideas = { spark = false, light = "yes", gone = false } })
 		local want = {}
 		for _, k in ipairs(IN) do
 			want[#want + 1] = k .. ":in:" .. LABELS[k]
@@ -88,7 +88,7 @@ T.test("the 16 ideas: the mock's chips in its order and groups, all on by defaul
 		end
 		T.eq(table.concat(got, " | "), table.concat(want, " | "))
 		T.eq(ns.Idea("spark"), false, "a saved false stays")
-		T.eq(CleanQuestLogDB.ideas.caps, true, "a saved non-boolean falls back to on")
+		T.eq(CleanQuestLogDB.ideas.light, true, "a saved non-boolean falls back to on")
 		for _, k in ipairs(FR) do
 			T.eq(CleanQuestLogDB.ideas[k], true, k .. " defaults on")
 		end
@@ -263,45 +263,13 @@ T.test("each switch re-applies only what it touches; no change, no work; a hidde
 ------------------------------------------------------------------------------------------------------------------------
 -- Off states
 ------------------------------------------------------------------------------------------------------------------------
--- Classic's old bar is not shown since F6; End caps and Shimmer are its ideas, so ns.RenderXPClassic draws it here.
-T.test("XP bar: spark, end caps, shimmer", function()
+T.test("XP bar: spark", function()
 	local ns = open()
-	local X = ns.F.xp
-	local R = ns.RenderXPClassic
-	R()
-	T.ok(X.spark:IsShown() and shown(X.caps) and X.clip:IsShown() and X.anim:IsPlaying(), "all on")
-	T.ok(ns.F.xpf.sparkL:IsShown(), "the inlaid bar's spark on")
+	T.ok(ns.F.xpf.sparkL:IsShown(), "the bar's spark on")
 	ns.SetIdea("spark", false)
-	T.eq(ns.F.xpf.sparkL:IsShown(), false, "the inlaid bar's spark off")
-	R()
-	T.eq(X.spark:IsShown(), false)
-	ns.SetIdea("caps", false)
-	R()
-	T.ok(hidden(X.caps), "caps hidden")
-	ns.SetIdea("shimmer", false)
-	R()
-	T.eq(X.clip:IsShown(), false, "no streak")
-	T.eq(X.anim:IsPlaying(), false, "no motion")
-	T.eq(X.glow:GetAlpha(), 0, "no flash")
+	T.eq(ns.F.xpf.sparkL:IsShown(), false, "the bar's spark off")
 	ns.SetAllIdeas(true)
-	R()
-	T.ok(X.spark:IsShown() and shown(X.caps) and X.clip:IsShown() and X.anim:IsPlaying(), "all back")
-end)
-
-T.test("XP bar at max level: End caps still switch off and on", function()
-	local ns = open(nil, nil, function()
-		WOW.player.level, WOW.player.xp, WOW.player.max = 60, 0, 0
-	end)
-	local X = ns.F.xp
-	ns.RenderXPClassic()
-	T.eq(X.d.capped, true, "at max level")
-	T.ok(shown(X.caps), "caps on")
-	ns.SetIdea("caps", false)
-	ns.RenderXPClassic()
-	T.ok(hidden(X.caps), "caps hidden at max level")
-	ns.SetIdea("caps", true)
-	ns.RenderXPClassic()
-	T.ok(shown(X.caps), "caps back")
+	T.ok(ns.F.xpf.sparkL:IsShown(), "back on")
 end)
 
 T.test("Row light: the selected band orange and its title in the quest's colour; white 7 % hover; no page fade",
@@ -506,6 +474,6 @@ T.test("all off, then Turn all on: every idea back, each part re-applied once", 
 	T.eq(calls.RenderPage, 1, "the page once")
 	T.eq(calls.ApplyFrameIdeas, 1, "the frame once")
 	T.eq(calls.RenderAll, nil)
-	T.ok(F.xp.spark:IsShown() and F.search:IsShown() and shown(F.knots)
+	T.ok(F.xpf.sparkL:IsShown() and F.search:IsShown() and shown(F.knots)
 		and F.pageBlocks.rule.knot:IsShown() and F.pageBlocks.cap:IsShown(), "all on")
 end)

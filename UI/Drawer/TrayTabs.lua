@@ -15,7 +15,7 @@ local U = ns.U
 
 local XP_ICON = "Interface\\Icons\\XP_Icon"
 local REP_ICON = "Interface\\Icons\\Achievement_Reputation_01" -- the game's handshake (the user, 13 Dec 2026)
-K.XP_ICON, K.REP_ICON = XP_ICON, REP_ICON
+K.XP_ICON = XP_ICON
 
 local TABS = { { "over", "Overview" }, { "route", "Route" }, { "rw", "Rewards" }, { "gain", "XP & Rep" } }
 
@@ -49,7 +49,6 @@ local function setTabOff(v)
 	ns.S.tabOff = ns.SlimScroll(F.tabContent, F.tabArea, F.tabThumb, nil, v, F.tabTotal or 0, L.tray.tabs.bodyH)
 	return ns.S.tabOff
 end
-K.SetTabOff = setTabOff
 
 function K.BuildTabs(card)
 	local T, TB = L.tray, L.tray.tabs

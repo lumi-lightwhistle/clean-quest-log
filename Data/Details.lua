@@ -133,7 +133,6 @@ end
 
 function S.Drop(id)
 	D.cache[id], D.last[id], D.loaded[id], D.requested[id] = nil, nil, nil, nil
-	S.xpLast[id] = nil
 end
 
 ns.On("QUEST_DATA_LOAD_RESULT", function(_, id, success)
@@ -169,7 +168,6 @@ ns.On("PLAYER_LEVEL_UP", function()
 	wipe(D.last)
 	wipe(D.loaded)
 	wipe(D.requested)
-	wipe(S.xpLast)
 	if keep then
 		D.last[id] = keep
 		if S.Shown() then

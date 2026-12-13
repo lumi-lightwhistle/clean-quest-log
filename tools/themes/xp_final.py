@@ -36,7 +36,6 @@ F = 12.0  # the fill's height (Layout.xpf)
 # user's in-game look, 12 Dec)
 DASH, GAP, STROKE = 4.2, 2.6, 1.9
 DIAMOND = 14.0 * 0.6  # the crest diamond's half-diagonal: 60 % of the crest's (D 14)
-ROUND = 3.0  # the dashes' corner radius along their path, units (Layout.xpf.round); the fill's outer one adds STROKE/2
 
 
 def tga_bytes(a):
@@ -92,23 +91,6 @@ def dash_tile():
     out = np.full((8, w, 4), 255.0, np.float32)
     out[..., 3] = 0
     out[2:6, :, 3] = a[None, :] * 255
-    return out
-
-
-def ghost_cap():
-    """The rounded end of the selected quest's fill, drawn as a left end (the Lua tints it and mirrors it for the
-    right): a strip ROUND + STROKE/2 wide (the dashes' outer edge), F tall, its two corners rounded to that radius,
-    white. 8 x 8 samples a pixel, so the curve is smooth."""
-    r = ROUND + STROKE / 2
-    w, h, k = 32, 128, 8
-    x = (np.arange(w * k) + 0.5) / (w * k) * r
-    y = (np.arange(h * k) + 0.5) / (h * k) * F
-    xx, yy = np.meshgrid(x, y)
-    cy = np.clip(yy, r, F - r)  # the nearest point on the straight part of the left edge's centre line
-    inside = (xx >= r) | (np.hypot(xx - r, yy - cy) <= r)
-    a = inside.astype(np.float32).reshape(h, k, w, k).mean(axis=(1, 3))
-    out = np.full((h, w, 4), 255.0, np.float32)
-    out[..., 3] = a * 255
     return out
 
 
@@ -193,7 +175,6 @@ def textures():
     # rgba(120,240,100,.25) 55%, transparent), drawn with screen blending (ADD here); the Lua sets its opacity
     out["xp_pulse"] = radial(64, [(0, (190, 255, 160, .75)), (.55, (120, 240, 100, .25)), (1, (120, 240, 100, 0))])
     out["xp_dash"] = dash_tile()
-    out["xp_ghost_cap"] = ghost_cap()
     out["xp_glint"] = glint()
     out["xp_diamond_fill"] = rs(diamond_fill(), 128, 128)
     out["xp_tooth_seam"] = tooth(True)

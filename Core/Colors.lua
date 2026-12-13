@@ -5,7 +5,6 @@ local _, ns = ...
 local function hex(h)
 	return { tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255 }
 end
-ns.Hex = hex
 
 ns.C = {
 ------------------------------------------------------------------------------------------------------------------------
@@ -18,7 +17,7 @@ ns.C = {
 	editBlue = hex("3fb0ff"),
 	white = { 1, 1, 1 },
 	grey = hex("808080"),
-	code = { gold = "|cffffd100", ice = "|cff62d3ef", tabCount = "|cffe6e0d2", pass = "|cff40ff40",
+	code = { gold = "|cffffd100", ice = "|cff62d3ef", pass = "|cff40ff40",
 		fail = "|cffff4040" },
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -77,16 +76,9 @@ ns.C = {
 	rule = hex("6b4a22"),
 
 ------------------------------------------------------------------------------------------------------------------------
--- Footer: the XP bar (its trough is a vertical gradient, bottom to top)
+-- Footer: the XP bar
 ------------------------------------------------------------------------------------------------------------------------
-	xpLabel = hex("cfc6b0"),
-	xpMid = hex("eaf8fc"),
-	dash = hex("e8f6fb"),
-	spark = hex("f6dcff"),
-	xpBottom = { 0.086, 0.067, 0.047 },
-	xpTop = { 0.024, 0.02, 0.016 },
-	xpGhost = { 63 / 255, 199 / 255, 235 / 255 }, -- the outline's inside
-	-- The ready segment's tooltip (BUILD-BRIEF section 3): the note line, the dim rows, the level-up line, the rule
+	-- The XP tooltip's note line, dim rows, level-up line and rule
 	tipNote = hex("a9a191"),
 	tipDim = hex("bdb5a5"),
 	tipGreen = hex("4cbc4c"),
@@ -96,11 +88,6 @@ ns.C = {
 	-- quest would level you), the spark, the centre text and its bracket, the level 60 text, the diamond's fill, the
 	-- glint and the level sweep (dr.css .glint b / .lsweep b).
 	xpfChannel = hex("0b0806"),
-	-- The bar's posts (13 Dec 2026, the game's own XP bar's dividers in the frame's gold): a dark post, its light core
-	-- lit from the left, the seam's gold (GoldSeam's profile: #966e3e to #bc9852).
-	xpfPost = hex("150f06"),
-	xpfPostL = hex("96763e"),
-	xpfPostR = hex("bc9852"),
 	xpfDash = hex("dff8ff"),
 	xpfDashGreen = hex("b6ff9e"),
 	xpfGhost = { 98 / 255, 211 / 255, 239 / 255, 0.24 },
@@ -134,7 +121,6 @@ ns.C = {
 	-- (plain beads) or dim grey (numbered); a numbered bead's digit on each state. The beads are textures.
 	rail = { done = hex("2e6a2e"), ahead = hex("7d766a"), dim = hex("4d463c") },
 	beadDigit = { done = hex("0b2a0b"), cur = hex("2a1a00"), ahead = hex("a39b8c") },
-	paneNote = hex("a9a191"),
 	trayText = hex("efe9dc"), -- row 1
 	traySub = hex("a9a191"), -- row 2
 	trayRep = hex("ebe5d6"),
@@ -173,7 +159,6 @@ ns.C = {
 	chipText = hex("c9bfa6"), -- a chip's zone; its key word in trayLabel; the shown zone's chip in gold
 	beadText = hex("d8cfb8"), -- "+N"
 	beadFill = hex("15110c"),
-	placeDim = hex("857f74"), -- a done or placeless row in "Where to go"
 	pageLinkHot = hex("7a1d08"), -- the page's turn-in line under the pointer (.plink:hover)
 
 ------------------------------------------------------------------------------------------------------------------------

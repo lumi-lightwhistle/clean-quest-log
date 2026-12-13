@@ -123,9 +123,7 @@ local function placeDims()
 			ns.Place(d.rim, f, box.x + (box.w - tw) / 2 - Z.rim, y - Z.h / 2 - Z.rim, tw + 2 * Z.rim, Z.h + 2 * Z.rim)
 		end
 	end
-	if ns.PlaceHeightDim then
-		ns.PlaceHeightDim()
-	end
+	ns.PlaceHeightDim()
 end
 
 -- on: the readout shown; height: the window's height too (the corner grip, UI/Frame/Corner.lua).
@@ -247,9 +245,7 @@ function ns.PlaceResize()
 	R.chain:SetShown(wide)
 	local right = wide and (L.wing.x + L.wing.w) or S.xr
 	put(R.edge, right + Z.edge, Z.line)
-	if ns.PlaceCorner then
-		ns.PlaceCorner()
-	end
+	ns.PlaceCorner()
 	if F.resizeDims and F.resizeDims:IsShown() then
 		placeDims()
 	end
@@ -284,7 +280,7 @@ function ns.SetUnlocked(on)
 			stop(h)
 		end
 	end
-	if not on and ns.StopCorner then
+	if not on then
 		ns.StopCorner()
 	end
 	F.resize:SetShown(on)
@@ -334,9 +330,7 @@ function ns.BuildResize()
 		d.text:SetPoint("CENTER", d.tag, "CENTER", 0, 0)
 		D[pk[1]] = d
 	end
-	if ns.BuildCorner then
-		ns.BuildCorner() -- UI/Frame/Corner.lua: the corner grip (M4), in this frame, the readout's height in D
-	end
+	ns.BuildCorner() -- UI/Frame/Corner.lua: the corner grip (M4), in this frame, the readout's height in D
 	f:HookScript("OnHide", function()
 		ns.SetUnlocked(false) -- shut whenever the window opens again
 	end)

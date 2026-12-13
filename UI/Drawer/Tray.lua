@@ -42,7 +42,7 @@ function ns.BuildTray()
 	ns.PlaceBox(tray, ns.frame, T)
 	tray:EnableMouse(true)
 	tray:SetClipsChildren(true)
-	F.trayPlate, F.trayShade = ns.PlateSection(tray, T.w, T.h)
+	F.trayPlate = ns.PlateSection(tray, T.w, T.h)
 	ns.BuildPlaces(tray) -- UI/Drawer/Places.lua: the objectives that lead it with no chain
 	local card = CreateFrame("Frame", nil, tray)
 	F.trayCard = card
@@ -333,7 +333,7 @@ function ns.RenderTray()
 	local obj = ctx and ctx.tray or nil
 	local info = { turnin = Q.Turnin(q.id), inside = insideOf(ctx) }
 	if chain then
-		info.rewards = Logic.ChainRewards(chain, Q.RepOf, Q.PanelItems)
+		info.rewards = Logic.ChainRewards(chain, Q.RepOf)
 		local r = S.pick and chain.rows[S.pick]
 		info.step = r and M.byId[r.id] or nil -- a picked step in your log: your progress on it
 	end

@@ -6,10 +6,6 @@ local Logic = ns.Logic
 local S = {}
 ns.Snapshot = S
 
--- Unknown 2 (PLAN.md 4.11): set to true if /cql check shows GetQuestLogRewardXP reading the selected quest.
-S.xpBySelect = false
-S.xpLast = {}
-
 local function public(v)
 	return ns.Public(v)
 end
@@ -35,24 +31,14 @@ function S.WithSelected(id, fn)
 	return ok
 end
 
+-- A quest's XP: the game's (it reads without selecting the quest, docs/agents/quirks.md), else Questie's.
 local function readXP(id)
-	local xp
-	if not S.xpBySelect then
-		xp = public(GetQuestLogRewardXP and GetQuestLogRewardXP(id))
-	elseif not ns.InCombat() then
-		S.WithSelected(id, function()
-			xp = public(GetQuestLogRewardXP(id))
-		end)
-	else
-		xp = S.xpLast[id]
-	end
+	local xp = public(GetQuestLogRewardXP and GetQuestLogRewardXP(id))
 	if type(xp) == "number" and xp > 0 then
-		S.xpLast[id] = xp
 		return xp
 	end
 	return ns.Questie.QuestXP(id)
 end
-S.ReadXP = readXP
 
 -- tagID -> the canonical tag word Logic.TYPE_ICON knows. readTag also returns the tagID itself, for the list's type
 -- letter (Logic.TypeLetter: D, R or + after the level, read as Clean Quest Tracker reads it).
@@ -109,7 +95,6 @@ local function player()
 	local cap = GetMaxPlayerLevel and GetMaxPlayerLevel()
 	return { level = level, xp = xp, max = max, atMax = (cap and level >= cap) or max == 0 }
 end
-S.Player = player
 
 -- The model: { quests (log order), byId, zones (log order, zones holding quests), byZone, count, gameCount, max,
 -- readyN, readyXP, player }.
@@ -215,7 +200,7 @@ function S.Rebuild()
 		ns.Questie.Reset()
 	end
 	if ns.OnModel then
-		ns.OnModel(old)
+		ns.OnModel()
 	end
 end
 

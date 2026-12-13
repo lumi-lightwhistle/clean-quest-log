@@ -14,7 +14,6 @@ local L = ns.Layout
 -- mock's), so the same window here is DEFAULT: list 287.6, page 327.8 (its text 283.7), chain 290.2; 632.7 wide
 -- shut, 926.3 open.
 L.MOCK_WIDTHS = { list = 394.035, page = 424.665, chain = 254.6 }
-L.MOCK_WIN = { w = 836, dx = 258 } -- the mock's window, shut, and how much wider open (Core/ThemeGeom.lua's two sets)
 L.DEFAULT_WIDTHS = { list = 287.6, page = 327.8, chain = 290.2 }
 -- The widths as the user knows them (the playground's numbers, 290 / 330 / 290 at DEFAULT): what the drag readout
 -- shows, and the whole numbers a drag steps in.
@@ -80,7 +79,7 @@ function L.SetWidths(list, page, chain)
 		sec = { c1 = dl, xr = ds, c2 = ds }, list = { w = dl }, ls = { w = dl }, row = { wScroll = dl },
 		listHead = { w = dl }, pageHead = { x = dl, w = dp }, page = { x = dl, w = dp },
 		ps = { x = dl, w = dp, contentW = dp }, strip = { x = dl, w = dp }, wide = { dx = dc, w = ds + dc },
-		wing = { x = ds, w = dc }, tray = { x = ds, w = dc }, xpl = { w = ds }, xpb = { w = ds, tick = ds / 10 },
+		wing = { x = ds, w = dc }, tray = { x = ds, w = dc },
 	}
 	if not base then
 		base = { xpf = { bw = L.xpf.fill.bw, crest = L.xpf.crest.x } }
@@ -132,7 +131,7 @@ function L.SetHeight(h)
 	local add = {
 		win = { h = dh }, fbg = { h = dh }, list = { h = dh }, ls = { h = dh }, page = { h = dh }, ps = { h = dh },
 		wing = { h = dh }, sec = { bot = dh, foot = dh, b0 = dh }, bot = { y = dh }, strip = { y = dh },
-		buttons = { y = dh }, foot = { y = dh }, xpl = { y = dh }, xpb = { y = dh }, tray = { y = dh },
+		buttons = { y = dh }, foot = { y = dh }, tray = { y = dh },
 	}
 	local X = L.xpf
 	if not baseH then

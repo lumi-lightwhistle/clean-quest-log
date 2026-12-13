@@ -92,10 +92,6 @@ function ns.Relayout()
 	for key, b in pairs({ abandon = F.abandon, track = F.track, share = F.share }) do
 		ns.Place(b, f, B[key].x, B.y, B[key].w, B.h)
 	end
-	if F.xp then -- classic's old bar, hidden since F6
-		ns.PlaceBox(F.xp.labels, f, L.xpl)
-		ns.PlaceBox(F.xp.bar, f, L.xpb)
-	end
 	if F.toast then
 		F.toast:SetSize(U(L.toast.w), U(L.toast.h))
 	end

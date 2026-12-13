@@ -11,7 +11,6 @@ local function rightHalf(down)
 	local useDown = GetCVarBool and GetCVarBool("ActionButtonUseKeyDown")
 	return (down and true or false) == (useDown and true or false)
 end
-I.RightHalf = rightHalf
 
 local function pressButton(name, fn)
 	local b = CreateFrame("Button", name, UIParent)

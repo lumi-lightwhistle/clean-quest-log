@@ -1,12 +1,10 @@
--- Clean Quest Log: namespace, Public, event hub, combat flag, After / Print, public API, slash /cql (PLAN.md 4.1).
+-- Clean Quest Log: namespace, Public, event hub, combat flag, Print, public API, slash /cql (PLAN.md 4.1).
 -- Saved settings live in Settings/Settings.lua, the ideas in Settings/Ideas.lua.
 local ADDON, ns = ...
 
 -- The public table: CleanQuestTracker calls CleanQuestLog.OpenQuest(questID) through pcall (PLAN.md A6).
 local API = rawget(_G, "CleanQuestLog") or {}
 CleanQuestLog = API
-ns.API = API
-ns.ADDON = ADDON
 API._internal = ns -- for the offline tests only; nothing in the add-on reads it
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -28,7 +26,6 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 local handlers = {}
 local hub = CreateFrame("Frame")
-ns.hub = hub
 
 function ns.On(event, fn)
 	if not handlers[event] then
@@ -68,10 +65,6 @@ end)
 
 function ns.InCombat()
 	return InCombatLockdown() or ns.combat
-end
-
-function ns.After(seconds, fn)
-	C_Timer.After(seconds, fn)
 end
 
 function ns.Print(msg)

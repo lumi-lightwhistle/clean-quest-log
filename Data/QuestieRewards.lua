@@ -208,7 +208,7 @@ local function copyItems(list, questID)
 	return out
 end
 
--- The items quest `id` rewards (Logic.ChainRewards' itemsOf): { items = { { itemID, name, texture, quality } },
+-- The items quest `id` rewards (the tray's step items): { items = { { itemID, name, texture, quality } },
 -- choose, nChoice, guess } or nil while unknown. A final details entry (the quest is in the log and was read) knows:
 -- its choices first (choose, nChoice of them), then what it gives besides. Otherwise the database's quest -> items
 -- index, which can't tell a choice from a reward: guess with more than one item ("one or more of": the user, 13 Dec

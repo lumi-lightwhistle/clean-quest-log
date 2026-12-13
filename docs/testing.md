@@ -59,7 +59,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's mea
 | check | `/cql check` and `/cql check <questID>` run offline and report in pixels; the theme line, the bar shown, the pane and tray boxes when the window is wide | 7 | p from the screen width |
 | details | text and rewards cached only when confirmed and named; provisional reads fill in; combat | 21 | unconfirmed or unnamed reads cached as final |
 | drawer | the wider window (1094, left edge kept, shut anchor back, no drift, a drag while wide kept), seams, want / sync, `ns.PaneCan` (Questie absent / loading / ready, no chain), draw order and input, ApplyLevels after a raise, Map and the page's chain link | 11 | the face below the drawer |
-| ideas | the 16 switches, the cog menu (its Frame group: theme and detail radios, greying), live switching, every off state | 12 | switching the spark redraws the list, not the XP bar |
+| ideas | the 14 switches, the cog menu (its Frame group: theme and detail radios, greying), live switching, every off state | 12 | switching the spark redraws the list, not the XP bar |
 | keys | L key, bindings across combat, Esc order, arrow keys | 8 | Esc skips the popup |
 | layout | `Core/Layout.lua` and the built window against the mock's boxes (the panes build's moved boxes against BUILD-BRIEF section 1: flush sections, one 3.4 seam, the strip, the 46-unit footer; build 1's pane headers and cog against header-ux round 2; build 2's pane and tray boxes); any k keeps 836 x 558 shut, 1094 x 558 open | 8 | the list pane one unit right |
 | list | search, qShut, All, counts, empty and no-match rows, closed zones, the Ready filter | 7 | a search ignores zones shut for it |
@@ -125,12 +125,12 @@ name the assertion. Today 20/20 suites, 21 breaks (golden has two).
 - `/cql check` prints the box checks (the window and its anchors in pixels) and ends with "check: all pass";
   `/cql check <questID>` prints the membership report. `/run print(CleanQuestLog._internal.lastError)` prints nil.
 - After every code milestone (`docs/history/RESTRUCTURE-PLAN.md` §6, step 5): `lastError` nil; `/cql check` all pass; shotdiff
-  within the noise floor and the shimmer burst (the procedure: "In game: the pixel check" below); one look at a zoom of the window; smoke: L, select by click and
+  within the noise floor and the XP bar moving (the procedure: "In game: the pixel check" below); one look at a zoom of the window; smoke: L, select by click and
   Up / Down, a zone fold, the drawer, search, the cog menu, the abandon popup (Cancel), Esc order. Combat items stay
   on the user's checklist. During the restructure all of this waits for the one pass after R9.
 - Already checked in game during the build (M1 to M5 and the popup's move): the window against the mock, the drawer
   and its chains, Show on map, the turn-in line, ink rules and drop cap, the cog menu and every idea off and on, the
-  shimmer, the abandon popup and the game's own, Esc order out of combat, arrows, search, the closed
+  the XP bar's motion, the abandon popup and the game's own, Esc order out of combat, arrows, search, the closed
   drawer's gutters, taint after map, popups and arrows. Details: `docs/history/BUILD-NOTES.md` §2.
 
 ### The type scale "Six" (13 Dec 2026; docs/decisions.md "The type scale"; checked in game 13 Dec: 1-4 and the map chip; not the long panel title, the beads, the toast or the popup)
@@ -512,10 +512,10 @@ Take every shot of a pass the same way (all with it), since shots with and witho
 /run CQLB=CQLB or CreateFrame("Frame",nil,UIParent)CQLB:SetAllPoints()CQLB:SetFrameStrata("BACKGROUND")local t=CQLB.t or CQLB:CreateTexture()CQLB.t=t t:SetAllPoints()t:SetColorTexture(.5,.5,.5)CQLB:Show()
 /run CQLB:Hide()
 ```
-P10 pauses the shimmer and takes the shot in the same frame (no saved variable changes; any XP render restarts the
-shimmer, so pause it in the same line as the shot); P11 restarts it.
+P10 stops the XP bar's motion (the dashes, the glint) and takes the shot in the same frame (no saved variable
+changes; any XP render restarts the motion, so stop it in the same line as the shot); P11 restarts it.
 ```
-/run CleanQuestLog._internal.F.xp.anim:Stop()Screenshot()
+/run CleanQuestLog._internal.F.xpf.fx:SetScript("OnUpdate",nil)Screenshot()
 /run CleanQuestLog._internal.RenderXP()
 ```
 P12 prints the last error caught by `WithSelected`: nil.
@@ -527,8 +527,7 @@ P12 prints the last error caught by `WithSelected`: nil.
 1. The same starting state on both builds: select a quest with a chain, clear any search, then `/reload` (it clears
    the search, the list's scroll and the chain's expanded step, as the restart in step 4 will; the selection and the
    drawer wish are saved). Then the log open (L; the drawer shows), the cursor off the window. P3: note the quest and
-   `want`. For step 6 the log needs a ready quest with XP (the bar's blue part) and the shimmer idea on: the
-   shimmer only runs then.
+   `want`.
 2. Measure. P1, then P2 with the drawer open; zoom the chat and record the lines:
    `python tools/shotdiff.py rects open "window true 120.2 55.6 ..." "drawer true ..." ...` (every printed line, as
    printed, except an edge off the screen, clipped to it, or shotdiff refuses the shots; hidden objects are kept apart and left out of the region). P4, wait 2 s, P2, `rects closed ...`. P6,
@@ -536,16 +535,13 @@ P12 prints the last error caught by `WithSelected`: nil.
 3. Noise floor and "before" shots. P8. For each region (open: P5; closed: P4; popup: P6), wait 2 s, P10: shot A.
    Close and reopen the log (L, L; P4 or P6 again for those states), wait 2 s, P10: shot B.
    `python tools/shotdiff.py noise <region> A B --save` records that region's floor. A is its "before" shot. Then P7,
-   the drawer wish back (P4 or P5), P9. Still on the old build: the burst of step 6 (it must say "the streak
-   moves" here too, or the after-burst proves nothing) and `/cql check`'s last line, noted.
+   the drawer wish back (P4 or P5), P9. Still on the old build: `/cql check`'s last line, noted.
 4. The copy (`docs/agents/workflow.md`: `cmp`, new and changed files, the list of old files the new `.toc` no longer
    names). The user restarts the game: a full restart.
 5. After: the same quest (it is saved), no search (the restart cleared it), L, the cursor off the window; P1 again (the
    restart cleared `CQLR`), P8; for each region as in 3, wait 2 s, P10: shot C; `python tools/shotdiff.py diff <region>
    A C` must say "within the noise floor". P7, the drawer wish back, P9.
-6. The shimmer burst, with it running (P11, or reopen the log): 16 zooms of the XP strip in one batch, over its 5.4 s
-   cycle, as in M5 (they are saved as JPGs under the session's tool-results folder);
-   `python tools/shotdiff.py burst --whole <the 16 files>` must say "the streak moves".
+6. The XP bar moves again (P11): two zooms of the bar a second apart show the dashes in different places.
 7. P12 prints nil; `/cql check` ends "check: all pass" (compare with the old build's line from step 3); one look at a
    zoom of the window (scale 0.5), and another wherever shotdiff reports a change; the smoke list above. Combat items
    stay on the user's checklist.

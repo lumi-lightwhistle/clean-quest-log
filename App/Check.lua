@@ -61,7 +61,6 @@ local function box(region)
 	local k = L.k
 	return (l * s - f:GetLeft()) / k, (f:GetTop() - t * s) / k, (r - l) * s / k, (t - b) * s / k
 end
-I.Box = box
 
 local function union(list)
 	local x0, y0, x1, y1
@@ -147,10 +146,10 @@ function ns.CheckLines(questID)
 
 	-- Add-ons
 	local Q = ns.Questie
-	line(nil, ("Questie %s (ready %s, data from %s, contract %d), Spoken %s, rotation %s"):format(
+	line(nil, ("Questie %s (ready %s, data from %s, contract %d), Spoken %s"):format(
 		tostring(Q.Source() ~= nil), tostring(Q.Ready()),
 		Q.Source() == "public" and "QuestieDB's API" or tostring(Q.Source() or "nothing"), Q.CONTRACT,
-		tostring(rawget(_G, "Spoken") ~= nil or rawget(_G, "VoiceOver") ~= nil), tostring(ns.rotation)))
+		tostring(rawget(_G, "Spoken") ~= nil or rawget(_G, "VoiceOver") ~= nil)))
 
 	-- Boxes: the window must be shown for rects.
 	if not f:IsShown() then
@@ -269,7 +268,6 @@ function ns.CheckLines(questID)
 	for _, l in ipairs(lines) do
 		line(nil, l)
 	end
-	line(nil, ("GetQuestLogRewardXP by selection: %s (set from this report)"):format(tostring(Snap.xpBySelect)))
 	return out, fails
 end
 

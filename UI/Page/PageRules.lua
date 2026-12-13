@@ -36,32 +36,3 @@ function Logic.Stack(blocks, padTop, padBottom)
 	end
 	return tops, y + (prevMB or 0) + (padBottom or 0)
 end
-
-------------------------------------------------------------------------------------------------------------------------
--- Drop cap: which words fit on the two short lines beside the capital
-------------------------------------------------------------------------------------------------------------------------
--- words: the paragraph's words after the first letter (the first word without its first letter comes first);
--- measure(text) -> width; w: the width beside the capital. Returns line1, line2, rest (rest may be "").
-function Logic.DropCapSplit(words, measure, w)
-	local lines, i = { "", "" }, 1
-	for li = 1, 2 do
-		local line = ""
-		while i <= #words do
-			local try = line == "" and words[i] or (line .. " " .. words[i])
-			if line ~= "" and measure(try) > w then
-				break
-			end
-			line = try
-			i = i + 1
-			if measure(line) > w then
-				break
-			end
-		end
-		lines[li] = line
-	end
-	local rest = {}
-	for j = i, #words do
-		rest[#rest + 1] = words[j]
-	end
-	return lines[1], lines[2], table.concat(rest, " ")
-end

@@ -141,7 +141,6 @@ local function capWidth(h)
 	end
 	return L.redCap * h / L.buttons.h
 end
-ns.RedCap = capWidth
 
 local function redLook(b)
 	local state = (not b.active) and "-Disabled" or (b.pressed and "-Pressed" or "")
@@ -290,16 +289,6 @@ function ns.Tip(owner, title, lines)
 		end
 	end
 	GameTooltip:Show()
-end
-
--- Every region and child of a frame, recursively, for level and input passes.
-function ns.Descendants(frame, out)
-	out = out or {}
-	for _, child in ipairs({ frame:GetChildren() }) do
-		out[#out + 1] = child
-		ns.Descendants(child, out)
-	end
-	return out
 end
 
 -- Sets a frame's level and gives every descendant its parent's level + 1 (PLAN.md 4.3 ApplyLevels); a frame with a

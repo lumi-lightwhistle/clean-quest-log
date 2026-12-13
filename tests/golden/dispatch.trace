@@ -13,7 +13,6 @@ dispatch
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
   [2]
 next frame
 == PLAYER_LEVEL_UP 57
@@ -24,7 +23,6 @@ dispatch
     Snapshot.Details.Reread combat=false sel=6184 popup=- pending=-
     Snapshot.WithSelected combat=false sel=6184 popup=- pending=-
     RenderPage combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
@@ -57,7 +55,6 @@ next frame
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     RenderButtons combat=false sel=6184 popup=- pending=-
 == PLAYER_REGEN_DISABLED (combat starts, the event before lockdown)
 dispatch
@@ -74,7 +71,6 @@ dispatch
     Snapshot.Details.Reread combat=false sel=6184 popup=- pending=-
     Snapshot.WithSelected combat=false sel=6184 popup=- pending=-
     RenderPage combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
@@ -116,7 +112,6 @@ next frame
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     RenderButtons combat=false sel=6184 popup=- pending=-
 == QUEST_REMOVED 5082 (plain: the game took it out of the log)
 dispatch
@@ -145,7 +140,6 @@ next frame
     RenderDrawer combat=false sel=6184 popup=- pending=-
     SyncDrawer combat=false sel=6184 popup=- pending=-
     SlideDrawer combat=false sel=6184 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
     Snapshot.Details.Get combat=false sel=6184 popup=- pending=-
@@ -182,7 +176,6 @@ dispatch
     RenderDrawer combat=false sel=7261 popup=- pending=-
     SyncDrawer combat=false sel=7261 popup=- pending=-
     SlideDrawer combat=false sel=7261 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=7261 popup=- pending=-
     RenderButtons combat=false sel=7261 popup=- pending=-
     SelectQuest combat=false sel=7261 popup=- pending=-
     RenderList combat=false sel=4842 popup=- pending=-
@@ -197,7 +190,6 @@ dispatch
     RenderDrawer combat=false sel=4842 popup=- pending=-
     SyncDrawer combat=false sel=4842 popup=- pending=-
     SlideDrawer combat=false sel=4842 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     RenderButtons combat=false sel=4842 popup=- pending=-
 next frame
 == QUEST_TURNED_IN 2741 (handed in; it left the log)
@@ -229,7 +221,6 @@ next frame
     Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     RenderButtons combat=false sel=4842 popup=- pending=-
 == QUEST_WATCH_LIST_CHANGED 3509 (tracked)
 dispatch
@@ -256,7 +247,6 @@ next frame
     RenderDrawer combat=false sel=4842 popup=- pending=-
     SyncDrawer combat=false sel=4842 popup=- pending=-
     SlideDrawer combat=false sel=4842 popup=- pending=-
-    Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     Snapshot.Details.Get combat=false sel=4842 popup=- pending=-

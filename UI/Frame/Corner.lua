@@ -99,9 +99,7 @@ local function lit(g, on)
 end
 
 local function show(on)
-	if ns.ShowResizeDims then
-		ns.ShowResizeDims(on, true)
-	end
+	ns.ShowResizeDims(on, true)
 end
 
 local function step(g)

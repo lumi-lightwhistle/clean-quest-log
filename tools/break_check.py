@@ -53,7 +53,7 @@ BREAKS = {
          "new": 'row.hover = row:CreateTexture(nil, "BACKGROUND", nil, 3)',
          "rule": "a chain row texture one sublevel down", "expect": "frame tree differs from tests/golden/"},
     ],
-    "ideas": {"old": 'spark = { "RenderXP" }, caps', "new": 'spark = { "RenderList" }, caps',
+    "ideas": {"old": 'spark = { "RenderXP" },', "new": 'spark = { "RenderList" },',
               "rule": "switching the spark redraws the list, not the XP bar", "expect": "spark hidden at once"},
     "keys": {"old": "if F.popup and F.popup:IsShown() then", "new": "if false then", "rule": "Esc skips the popup",
              "expect": "1: the popup"},
@@ -98,8 +98,8 @@ BREAKS = {
                "rule": "the turn-in line loses its 4-unit bottom margin", "expect": "turn in -> chain link"},
     "widths": {"old": "wing = { x = ds, w = dc }", "new": "wing = { x = ds, w = 0 }",
                "rule": "the chain pane keeps the mock's width", "expect": "the chain pane's width"},
-    "xp": {"old": "return min(BW - 5, max(5, x))", "new": "return x", "rule": "no 5-unit clamp at the bar's ends",
-           "expect": "a sliver is drawn 5 wide"},
+    "xp": {"old": "o.levelUp = CUR + R >= MAX", "new": "o.levelUp = CUR + R > MAX",
+           "rule": "ready XP that exactly fills the level doesn't level you", "expect": "the ready XP levels you"},
 }
 
 # The broken add-on must still load and log in before its suite's failure counts.

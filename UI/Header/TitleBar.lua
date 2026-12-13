@@ -89,13 +89,12 @@ function ns.BuildRing(f)
 	ns.PlaceRing()
 end
 
--- The mask on the hole of the frame's ring, and the lifted corner over the list's header.
+-- The mask on the hole of the frame's ring.
 function ns.PlaceRing()
 	if not F.ring then
 		return
 	end
 	ns.PlaceBox(F.bookMask, ns.frame, L.ring)
-	F.ringMetal:Show()
 end
 
 ------------------------------------------------------------------------------------------------------------------------

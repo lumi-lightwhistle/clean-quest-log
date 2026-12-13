@@ -180,10 +180,9 @@ local function rowClick(row, button)
 	end
 end
 
-local function makeRow(area, i)
+local function makeRow(area)
 	local row = CreateFrame("Button", nil, area)
 	row:SetHeight(U(L.row.h))
-	row:SetPoint("TOPLEFT", area, "TOPLEFT", 0, -U((i - 1) * L.row.h))
 	row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	row.hover = row:CreateTexture(nil, "BACKGROUND", nil, 1)
 	row.hover:SetAllPoints(row)
@@ -211,7 +210,6 @@ local function makeRow(area, i)
 	row.chain:SetPoint("LEFT", row, "LEFT", U(Q.padL + (Q.ready.w - Q.chain) / 2), 0)
 	row.title = ns.Text(row, L.row.font)
 	row.title:SetPoint("LEFT", row, "LEFT", U(Q.padL + Q.ready.w + Q.ready.gap), 0)
-	row.title:SetWordWrap(false)
 	row.tag = ns.Text(row, L.row.font) -- " (Complete)", right after the (cut) name
 	row.tag:SetPoint("LEFT", row.title, "RIGHT", 0, 0)
 	row.check = row:CreateTexture(nil, "ARTWORK")

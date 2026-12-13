@@ -22,8 +22,6 @@ ns.PageKit         R6  UI/Page/PagePane.lua: the helpers the UI/Page files share
 ns.DrawerKit       R7  UI/Drawer/DrawerFrame.lua: the helpers the UI/Drawer files share (gradient, rows, details)
 ns.SlimScroll      R7  Core/Widgets.lua: the page's and the drawer's slim pixel scroll, one function
 ns.BuildSections   P1  UI/Frame/Sections.lua: the panes build's seams, footer plate and page button strip (BUILD-BRIEF 1-2)
-ns.ReadyTooltip    P1  UI/Footer/XPBar.lua: the ready (blue) segment's tooltip (BUILD-BRIEF section 3)
-Logic.ReadyTip     P1  UI/Footer/XPRules.lua: that tooltip's lines, pure, for the offline tests
 ns.THEME_IDS       T1  Settings/Settings.lua: the theme ids a save may hold (docs/history/THEMES-PLAN.md 8.2)
 ns.BuildXPF        T1  UI/Footer/XPFinal.lua: the painted themes' XP bar (FINAL), built the first time it shows
 ns.RenderXPF       T1  UI/Footer/XPFinal.lua: draws it (ns.RenderXP calls it in a painted theme)
@@ -43,7 +41,6 @@ ns.PlaceWide      B2  UI/Frame/Window.lua: moves what hangs off the window's rig
 ns.PlaceSeams     B2  UI/Frame/Sections.lua: the footer seam's length and the C2 seam, by width
 ns.PlateSection   B2  UI/Frame/Sections.lua: the frame plate under its shade, shared by the footer, the pane and the tray
 ns.PaneCan        B2  UI/Drawer/DrawerSlide.lua: the one gate for the chain pane (Questie ready, a chained quest)
-ns.SetMapSlot     B2  UI/Drawer/DrawerFrame.lua: build 3's map slot height under the pane's header
 ns.BuildTray      B2  UI/Drawer/Tray.lua: the rewards tray under the pane, built by ns.BuildDrawer
 ns.RenderTray     B2  UI/Drawer/Tray.lua: draws the tray for the selected quest (pane open only)
 Logic.StepTitle   B2  UI/Drawer/DrawerRules.lua: a chain step's "[lvl] Title", pure
@@ -86,7 +83,6 @@ ns.ChatBox         TP  UI/List/Selection.lua: the chat's open edit box, if any (
 ns.LinkQuest       TP  UI/List/Selection.lua: a quest's link into the chat (the row menu, the chat-link click)
 ns.OpenRowMenu     TP  UI/List/Selection.lua: the list row's right-click menu
 ns.XPHover        TP  UI/Footer/XPTips.lua: the XP bar's one tooltip owner, the pointer's x picking the bar's or the ready one
-ns.HeadMid        TP  UI/Header/Toolbar.lua: the headers' centre line for the frame picked (the alignment pass)
 ns.HeadAt         TP  UI/Header/Toolbar.lua: places a header item on that line, in from either end (the pane's header too)
 Logic.TrayLayout   A   UI/Drawer/DrawerRules.lua: where the selection panel's lines go (design round P3)
 Logic.TrayGoals    A   UI/Drawer/DrawerRules.lua: the objectives that lead the panel when the quest has no chain
@@ -113,7 +109,6 @@ ns.SetListXP      L   Settings/Settings.lua: the cog menu's "Show quest XP in th
 ns.StopGlide      L   App/Lifecycle.lua: ends a pane's wheel glide (the list's thumb drag takes over)
 ns.ThumbDrag      L   App/Lifecycle.lua: a slim scroll's thumb that drags (a grip frame over the texture; list, page, chain)
 ns.ShowGrip       L   App/Lifecycle.lua: shows a thumb's grip with its thumb, raised over the pane's rows
-ns.RenderXPClassic
 ns.Party          CH  Data/Party.lua: the party on the chain's steps, read as Clean Quest Tracker's Party.lua (12 Dec)
 ns.JumpChain      CH  UI/Drawer/ChainRender.lua: the chain pane's next draw scrolls to the quest you are on
 ns.ChainLine      CH  Settings/Settings.lua: the chain step line, "todo" (what to do) or "where" (db.chainLine)

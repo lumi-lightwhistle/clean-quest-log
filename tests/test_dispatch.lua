@@ -19,8 +19,8 @@ DISPATCH = {}
 local ACTIONS = {
 	ns = [[RenderAll RenderList RenderPage RenderXP RenderDrawer RenderButtons RenderToolbar ApplyIdeas
 		ApplyLevels ApplyFrameIdeas ApplyListIdeas ApplyPageIdeas BuildFrame
-		BuildToast BuildToolbar BuildIdeaMenu BuildList BuildPage BuildXP BuildDrawer BuildButtons SelectQuest
-		MoveSelection SetSearch ClearSearch ToggleAll AfterAbandon EnsureSelection Reveal DrawRows ScrollList ScrollPage
+		BuildToast BuildToolbar BuildIdeaMenu BuildList BuildPage BuildDrawer BuildButtons SelectQuest
+		MoveSelection SetSearch ClearSearch ToggleAll AfterAbandon EnsureSelection Reveal DrawRows ScrollPage
 		SetIdea SetAllIdeas SetDrawer SyncDrawer SlideDrawer ScrollDrawer ShowOnMap Show Hide Toggle OpenQuest
 		OpenIdeaMenu OnModel Toast]],
 	Snapshot = "Build Rebuild Request Watchdog Drop WithSelected",

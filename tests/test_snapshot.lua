@@ -117,19 +117,3 @@ T.test("membership report, XP read through the selection", function()
 	T.eq(WOW.selected, 20, "selection restored")
 end)
 
-T.test("xpBySelect reads under select-read-restore, never in combat", function()
-	WOW.SetLog(LOG)
-	WOW.xpSelected = true
-	WOW.selected = 20
-	local ns = T.Load()
-	ns.Snapshot.xpBySelect = true
-	local M = build()
-	T.eq(M.byId[10].xp, 450)
-	T.eq(M.readyXP, 450)
-	T.eq(WOW.selected, 20)
-	WOW.EnterCombat("event-first")
-	local before = #WOW.selectCalls
-	M = build()
-	T.eq(#WOW.selectCalls, before, "no selection change in combat")
-	T.eq(M.byId[10].xp, 450, "the last value out of combat is kept")
-end)

@@ -71,7 +71,6 @@ local function tick()
 		ns.CheckChainParty() -- the party on the chain's steps (Data/Party.lua)
 	end
 end
-I.Tick = tick
 
 local function play(kit)
 	local id = SOUNDKIT and SOUNDKIT[kit]

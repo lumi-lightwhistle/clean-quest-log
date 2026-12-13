@@ -18,7 +18,6 @@ function I.Build()
 	ns.BuildList()
 	ns.BuildPage()
 	ns.BuildSections()
-	ns.BuildXP()
 	ns.BuildButtons()
 	ns.BuildDrawer()
 	ns.BuildResize() -- UI/Frame/Resize.lua: the lock and the handles

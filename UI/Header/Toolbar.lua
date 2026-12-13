@@ -70,15 +70,10 @@ local function divider(h)
 	return d
 end
 
--- The headers' centre line: units down from a header's top (L.head.mid).
-function ns.HeadMid()
-	return L.head.mid
-end
-
 -- Where a header's row puts something: its left edge x units in from the header's left (its right edge in from the
 -- right with fromRight), on the centre line; text a little lower, so its capitals centre on it.
 local function at(region, h, x, fromRight)
-	local y = ns.HeadMid()
+	local y = L.head.mid -- the headers' centre line, units down from a header's top
 	if region:GetObjectType() == "FontString" then
 		local _, size = region:GetFont()
 		y = y + L.head.ink * (size or 0) / L.k
@@ -350,6 +345,5 @@ function ns.RenderToolbar(allOn)
 	end
 	F.searchBtn:SetShown(search and not ns.SearchOpen())
 	ns.PlaceSearch()
-	F.headTopLine:Show()
 	ns.RenderPageHead()
 end

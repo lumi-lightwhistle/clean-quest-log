@@ -9,3 +9,20 @@ ns.PlaceTabParts   2026-12-12  build 2: as above (the tab)
 ns.MakeChainDetail 2026-12-12  build 2: as above (the expanding details)
 ns.ApplyDrawerStone 2026-12-12 build 2: as above (the drawer's own stone; the pane sits on the frame plate)
 ns.rotation       2026-12-12  build 2: as above (how the tab's text was turned)
+ns.BuildXP         2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D5): the user had the hidden classic XP bar deleted
+ns.XPTooltip       2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D5): the user had the hidden classic XP bar deleted
+Logic.BAR_W        2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D5): the user had the hidden classic XP bar deleted
+Logic.MidX         2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D5): the user had the hidden classic XP bar deleted
+Logic.XP           2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D5): the user had the hidden classic XP bar deleted
+Logic.XPTip        2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D5): the user had the hidden classic XP bar deleted
+ns.ADDON           2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+ns.hub             2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+ns.After           2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+ns.Hex             2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+ns.RedCap          2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+ns.Descendants     2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+ns.ScrollList      2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+ns.Paragraphs      2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+Logic.DropCapSplit 2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+ns.Ease            2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+ns.API             2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted

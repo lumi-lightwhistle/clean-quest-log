@@ -1,17 +1,16 @@
--- Clean Quest Log: the 16 ideas (PLAN.md 4.10): the registry and what each one re-applies, side by side, reading
+-- Clean Quest Log: the 14 ideas (PLAN.md 4.10): the registry and what each one re-applies, side by side, reading
 -- and switching them (live), and the cog's menu. The switch writes db.ideas (Settings/ owns the saved variables).
 local _, ns = ...
 
 ------------------------------------------------------------------------------------------------------------------------
--- The 16 ideas (PLAN.md 4.10, without the mock's Drop shadow: removed by the user, docs/decisions.md; without Tidy
+-- The 14 ideas (PLAN.md 4.10, without the mock's Drop shadow: removed by the user, docs/decisions.md; without Tidy
 -- toolbar and Ready badge since the pane headers replaced the toolbar and the badge, build 1, 11 Dec 2026; without
--- Wax seal since the chain pane replaced the drawer's tab, build 2, 12 Dec 2026). Labels
+-- Wax seal since the chain pane replaced the drawer's tab, build 2, 12 Dec 2026; without End caps and Shimmer, the
+-- old XP bar's, in the cleanup, 13 Dec 2026). Labels
 -- are the mock's chip names; every idea defaults on. Old saved switches for the removed ideas are ignored.
 ------------------------------------------------------------------------------------------------------------------------
 ns.IDEAS = {
 	{ key = "spark", label = "Spark", group = "in" },
-	{ key = "caps", label = "End caps", group = "in" },
-	{ key = "shimmer", label = "Shimmer", group = "in" },
 	{ key = "light", label = "Row light", group = "in" },
 	{ key = "icons", label = "Type icons", group = "in" },
 	{ key = "rules", label = "Ink rules", group = "in" },
@@ -36,7 +35,7 @@ end
 -- so they're looked up when the switch happens (and the tests can count the calls).
 ------------------------------------------------------------------------------------------------------------------------
 ns.IDEA_APPLY = {
-	spark = { "RenderXP" }, caps = { "RenderXP" }, shimmer = { "RenderXP" },
+	spark = { "RenderXP" },
 	light = { "RenderList" }, -- selected row band and title; hovers and the page fade read it when they happen
 	icons = { "RenderList", "RenderPage" },
 	rules = { "RenderPage" }, dropcap = { "RenderPage" },

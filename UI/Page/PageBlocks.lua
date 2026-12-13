@@ -83,7 +83,6 @@ local function paragraphs(text)
 	end
 	return out
 end
-ns.Paragraphs = paragraphs
 
 ------------------------------------------------------------------------------------------------------------------------
 -- The blocks, in the page's order

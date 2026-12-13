@@ -441,7 +441,7 @@ function P.session()
 		WOW.Advance(0.5)
 	end, { group = "use" })
 	P.measure("Hover the XP bar 1 s", function()
-		local xp = F.xp
+		local xp = F.xpf
 		local hit
 		for _, f in ipairs(WOW.frames) do
 			if f._scripts and f._scripts.OnEnter and f._parent and (f._parent == xp or f == xp) then

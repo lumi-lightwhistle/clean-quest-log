@@ -47,7 +47,6 @@ UI\Page\PageRewards.lua
 UI\Page\PageInk.lua
 UI\Page\ReadAloud.lua
 UI\Footer\XPRules.lua
-UI\Footer\XPBar.lua
 UI\Footer\XPDash.lua
 UI\Footer\XPFinal.lua
 UI\Footer\XPTips.lua

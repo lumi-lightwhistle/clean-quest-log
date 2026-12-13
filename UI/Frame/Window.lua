@@ -245,14 +245,10 @@ function ns.PlaceWide()
 			ns.Place(F.knots[i], f, x + dx / 2, L.knots.y, L.knots.w, L.knots.h)
 		end
 	end
-	if ns.PlaceSeams then
-		ns.PlaceSeams()
-	end
+	ns.PlaceSeams()
 	if F.headTopLine then
 		local S = L.sec
 		ns.Place(F.headTopLine, f, S.xl, L.head.topLine, S.xr + dx - S.xl, L.head.line)
 	end
-	if ns.PlaceResize then
-		ns.PlaceResize()
-	end
+	ns.PlaceResize()
 end

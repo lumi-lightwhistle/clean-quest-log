@@ -63,7 +63,7 @@ function ns.BuildList()
 	area:SetClipsChildren(true)
 	F.rows = {}
 	for i = 1, POOL do
-		F.rows[i] = K.MakeRow(area, i)
+		F.rows[i] = K.MakeRow(area)
 	end
 	-- The slim thumb at the area's right edge (scrollbar-color #6d5a38 transparent); its grip drags the list
 	-- (ns.ThumbDrag: directly, no glide).
@@ -153,12 +153,6 @@ function ns.RenderList()
 	ns.rows = rows
 	ns.DrawRows()
 	ns.RenderToolbar(allOn)
-end
-
-function ns.ScrollList(dRows)
-	ns.S.offset = (ns.S.offset or 0) + dRows
-	ns.S.frac = 0
-	ns.DrawRows()
 end
 
 -- The wheel: the list glides by d units (ns.Glide), the rows refilled only when the whole-row offset changes.

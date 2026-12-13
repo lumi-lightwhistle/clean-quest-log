@@ -254,21 +254,21 @@ local function open(sel, opts)
 	return ns
 end
 
-local function state(name, shimmer, build)
+local function state(name, build)
 	GOLDEN.order[#GOLDEN.order + 1] = name
 	GOLDEN.build[name] = function()
 		local ns = build()
 		WOW.Advance(2)
 		WOW.FinishAnimations()
-		return ns, shimmer
+		return ns
 	end
 end
 
-state("6184-drawer-open", false, function()
+state("6184-drawer-open", function()
 	return open(6184)
 end)
 -- 92069 seeded as test_details.lua seeds it (T.MockLog leaves rewards empty), so the rewards grid is in the tree.
-state("92069-rewards", false, function()
+state("92069-rewards", function()
 	return open(92069, { prep = function()
 		local q = WOW.quests[92069]
 		q.choices, q.rewards, q.money = { 3001, 3002 }, { 3003 }, 12345
@@ -278,19 +278,19 @@ state("92069-rewards", false, function()
 		WOW.rewardData[92069] = true
 	end })
 end)
-state("2741", false, function()
+state("2741", function()
 	return open(2741)
 end)
-state("3509", false, function()
+state("3509", function()
 	return open(3509)
 end)
-state("abandon-popup", false, function()
+state("abandon-popup", function()
 	local ns = open(6184)
 	ns.F.abandon:Click()
 	return ns
 end)
 -- Every idea off in the saved variables (the 19 keys, PLAN.md 4.10), as after a /reload with all of them switched off.
-state("ideas-off", false, function()
+state("ideas-off", function()
 	local ideas = {}
 	for key in ([[spark caps shimmer light icons rules dropcap burn path seal trim tidy search badge warm shade edges
 		gild knots]]):gmatch("%S+") do
@@ -298,12 +298,12 @@ state("ideas-off", false, function()
 	end
 	return open(6184, { db = { ideas = ideas } })
 end)
-state("search-no-match", false, function()
+state("search-no-match", function()
 	local ns = open(6184)
 	ns.F.search:SetText("Zzz")
 	return ns
 end)
-state("drawer-closed", false, function()
+state("drawer-closed", function()
 	return open(6184, { drawer = false })
 end)
 -- The painted Default theme's two states (default-full, default-trimmed) went with it, 13 Dec 2026.
@@ -311,14 +311,14 @@ end)
 -- loaded), and a picked step.
 local TRAY = { extra = { [6182] = { reputationReward = { { 72, 50 } } }, [6187] = { reputationReward = { { 72, 25 },
 	{ 47, 100 } } } }, items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } } }
-state("tray-rewards", false, function()
+state("tray-rewards", function()
 	local ns = open(6184, { questie = TRAY, prep = function()
 		item(5001, "Shadowmore's Ring")
 	end })
 	WOW.NextFrame()
 	return ns
 end)
-state("tray-step", false, function()
+state("tray-step", function()
 	local ns = open(6184, { questie = TRAY })
 	ns.F.chainRows[4]:Click()
 	WOW.Advance(1) -- the panel's glide and fade end (UI/Drawer/TrayMotion.lua)
@@ -327,8 +327,8 @@ end)
 
 -- Builds a state and returns its dump (tools/golden.py calls this too).
 function GOLDEN.Build(name)
-	local ns, shimmer = GOLDEN.build[name]()
-	return GOLDEN.Dump(name), ns, shimmer
+	local ns = GOLDEN.build[name]()
+	return GOLDEN.Dump(name), ns
 end
 
 local function readFile(path)
@@ -355,8 +355,7 @@ end
 
 for _, name in ipairs(GOLDEN.order) do
 	T.test("frame tree: " .. name, function()
-		local got, ns, shimmer = GOLDEN.Build(name)
-		T.eq(ns.F.xp.anim:IsPlaying(), shimmer, "the shimmer (a looping group) after the one-shot animations finish")
+		local got = GOLDEN.Build(name)
 		local path = "tests/golden/" .. name .. ".txt"
 		local want = readFile(CQL_ROOT .. "/" .. path)
 		if not want then
@@ -425,7 +424,7 @@ end
 
 T.test("frozen names keep their R2 Lua types: load, show, opening, toast, error", function()
 	local names, wrong = frozen(), {}
-	T.ok(#names > 150, "tools/names-frozen.txt lists today's names (" .. #names .. " read)")
+	T.ok(#names > 120, "tools/names-frozen.txt lists today's names (" .. #names .. " read)")
 	for _, n in ipairs(names) do
 		T.ok(MOMENTS[n.moment], n.name .. ": unknown moment " .. n.moment)
 	end
@@ -535,8 +534,8 @@ T.test("the in-game /run probes in docs/testing.md run on the stub", function()
 		end
 		if not ok then
 			failed = failed or ("probe %d fails on the stub: %s\n  %s"):format(i, tostring(err), cut(p))
-		elseif p:find("anim:Stop()", 1, true) and ns.F.xp.anim:IsPlaying() then
-			failed = failed or ("probe %d leaves the shimmer playing"):format(i)
+		elseif p:find("SetScript(\"OnUpdate\",nil)", 1, true) and ns.F.xpf.fx:GetScript("OnUpdate") then
+			failed = failed or ("probe %d leaves the XP bar moving"):format(i)
 		end
 	end
 	print, Screenshot = realPrint, realShot

@@ -119,7 +119,7 @@ local L = {
 	-- The list's body: sec.xl to C1 - seam / 2, under its header (sec.top + head.cap + head.line = 55.14) to sec.bot.
 	list = { x = 6.1, y = 55.14, w = 394.035, h = 480.06 },
 	ls = { x = 6.1, y = 59.14, w = 392.035, h = 472.06 }, -- inset 4 / 2 / 4 / 0
-	row = { h = 18, wScroll = 383.365, font = TY.body, shadow = 1 }, -- wScroll: ls.w - thumb.w
+	row = { h = 18, wScroll = 383.365, font = TY.body }, -- wScroll: ls.w - thumb.w
 	thumb = { w = 8.67, minH = 18 },
 	-- The game's "Dungeon" / "Raid" atlas (the swirl, the user's yes, 13 Dec 2026) is drawn this much bigger than the
 	-- box it marks, centred on it: its art fills 75 % of the atlas (the chain overview mock's background-size 140 %).
@@ -127,7 +127,7 @@ local L = {
 	zone = { padL = 8, icon = { w = 14.4, h = 13.9 }, gap = 4, padR = 12, countFont = TY.small },
 	-- ready: the left slot (the mock's ready icon's); since 12 Dec 2026 it holds only the chain icon, `chain` square,
 	-- centred in it.
-	quest = { padL = 24, ready = { w = 14.4, h = 16.7, gap = 3.6 }, chain = 13, padR = 12,
+	quest = { padL = 24, ready = { w = 14.4, gap = 3.6 }, chain = 13, padR = 12,
 		check = { w = 10, h = 10, gap = 5 }, icons = { size = 13, gap = 3, padL = 8, after = 6 },
 		right = { padL = 10, font = TY.body, icon = 12, iconGap = 2.5 } },
 
@@ -168,21 +168,11 @@ local L = {
 	dropcap = { lines = 2, gap = 4, friz = { top = 0.125, cap = 0.68 }, morpheus = { top = 0.065, cap = 0.747 } },
 
 ------------------------------------------------------------------------------------------------------------------------
--- Footer: the section on the frame plate, the bar (.xpb), its "+N" line, spark, caps, outline, streak; the buttons
+-- Footer: the section on the frame plate, the XP bar, the buttons
 ------------------------------------------------------------------------------------------------------------------------
 	-- The footer (F6, 12 Dec 2026): the band under the footer seam, sec.foot down to the lip (sec.b0), sec.xl to sec.xr,
-	-- the bar's channel resting on the lip in it. xpl / xpb: classic's old bar (UI/Footer/XPBar.lua), no longer shown
-	-- (every theme draws the XP bar FINAL since F6, the user's pick); its boxes stay for ns.RenderXPClassic.
+	-- the bar's channel resting on the lip in it.
 	foot = { x = 6.1, y = 538.6, w = 822.1, h = 13.6 },
-	xpl = { x = 14, y = 510.7, w = 808, h = 12, font = TY.small },
-	xpb = { x = 14, y = 524.2, w = 808, h = 10, tick = 80.8, ring = 2 }, -- ring: XPBarFrame's overhang on each side
-	spark = { w = 12, h = 24, y = -7 },
-	cap = { w = 19, h = 18, x = -7, y = -4 },
-	-- The selected quest's dashed box sits inside the bar (the user's decision 3, Themes): inset 1.1 (2 px at 1.8 px per
-	-- unit) on every side, hidden when its inner width is under `min` (the "+N" line still shows).
-	outline = { pad = 2.5, radius = 3, glowH = 32, inset = 1.1, min = 2 }, -- glowH: the caps' glow box height
-	streak = { w = 48 },
-	readyTip = { rule = 220 }, -- the ready tooltip's rule under its quests, in tooltip pixels
 	-- The XP bar FINAL (..\CQL-session-prompts\10-xp-bar\final\FINAL.md), inlaid in the window's foot since the footer
 	-- round's F6 (12 Dec 2026) and rebuilt 13 Dec 2026 (the user: "fully fleshed out, fully taking up the scope") to fill
 	-- the footer's section on its own. well: the channel, the whole section (sec.foot down to the lip, sec.b0), from
@@ -196,15 +186,14 @@ local L = {
 	-- `reach`: a tooth's depth (px). Spaced to where the crest's outline crosses the middle of a top tooth's part in the
 	-- fill, so the last segment is as long as the others.
 	-- dash / period: the selected quest's dashes' stroke and dash + gap (4.2 + 2.6, the xp_dash tile), round its square
-	-- right end; round: kept, unused since the ends went square (13 Dec; was their corners' radius, xp_ghost_cap);
-	-- arc: the most radians a corner's piece takes;
+	-- right end; arc: the most radians a corner's piece takes;
 	-- diamond: the dashed diamond's box; halo / core: the lit crest's glows; stone: the level 60 tile; spark: its width;
 	-- font: the centre text (on hover only, no plate); glint / sweep: the bands' widths; pulse: the crest's warm-up;
 	-- breath: the diamond fill's opacity, low and high; tip: T1's mini bar and rule (tooltip pixels), swatch, indent.
-	xpf = { well = { y = 538.6, h = 13.6, pad = 0 }, fill = { x = 6.1, y = 538.6, f = 13.6, bw = 809.8, notch = 6 },
+	xpf = { well = { y = 538.6, h = 13.6 }, fill = { x = 6.1, y = 538.6, f = 13.6, bw = 809.8, notch = 6 },
 		crest = { x = 829.9, y = 545.96, size = 28 }, segs = 10, post = { px = 16, top = 1, bot = 2, reach = 8.57, unit = 1 / 1.8 },
 		dash = 1.9, period = 6.8, diamond = 18.8, halo = 46,
-		core = 10, stone = 640, spark = 3, font = TY.small, minSeg = 3, glint = 34, sweep = 46, pulse = 24, round = 3,
+		core = 10, stone = 640, spark = 3, font = TY.small, minSeg = 3, glint = 34, sweep = 46, pulse = 24,
 		arc = 0.2, breath = { 0.6, 1.4 }, tip = { bar = 180, barH = 6, swatch = 9, indent = 4 } },
 
 	-- Buttons, on the page's strip (strip.y + strip.h - strip.btnB - h); Close is dropped, the header's x closes.
@@ -230,8 +219,7 @@ local L = {
 	-- The bead (8) at (6, 5); "[lvl] Title" (12) at (21, 3.2), leaving `room` for the XP (the game's XP icon, `icon`
 	-- square and `iconGap` before a white number 11, 6 from the right, 3.8 down; design round build B, dr.css .xpw;
 	-- a number too long for `room` keeps `clear` between the icon and the title),
-	-- `rest` on a done row; "NPC · Zone" (10.5) at (21, 17.6). The thread between beads: 2 wide at x 13,
-	-- `gap` short of each bead; dotted 1.5 on in `dot` (Media/PathDot). The picked row's gold edge is `pick` wide.
+	-- `rest` on a done row; "NPC · Zone" (10.5) at (21, 17.6). The picked row's gold edge is `pick` wide.
 	-- The party on the step (12 Dec 2026, Data/Party.lua): at the "NPC · Zone" line's right end, `party.r` from the
 	-- row's right, Clean Quest Tracker's party icon (`icon` square, `gap` before the number 10.5); the line is cut
 	-- `clear` short of the icon. 12 Dec 2026 (the user's pick): only your step's row and the picked one have the

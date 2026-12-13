@@ -50,8 +50,8 @@ end
 -- The breadth-first walk with longest-path step numbers (questdb.chain). db.quest(id) returns the raw QuestieDB
 -- fields (or nil). Returns the nodes as { id, step, rec } sorted by (step, id); a node in a cycle has step nil and
 -- sorts last, as there.
-function Logic.ChainWalk(qid, db, limit)
-	limit = limit or Logic.CHAIN_LIMIT
+function Logic.ChainWalk(qid, db)
+	local limit = Logic.CHAIN_LIMIT
 	local recs = {}
 	local function rec(id)
 		local r = recs[id]
@@ -246,12 +246,10 @@ function Logic.ChainXP(chain)
 	return total
 end
 
--- The chain's rewards for the tray (build 2): xp = every row's, steps = the chain's length, rep = reputation summed per
--- faction over every row's quest (largest first, then by faction ID; zero sums left out), items, choose, nChoice and
--- guess = the last row's (repOf(id) -> { { id, amount, name } }; itemsOf(id) -> { items, choose, nChoice, guess } or
--- nil while unknown).
-function Logic.ChainRewards(chain, repOf, itemsOf)
-	local out = { xp = Logic.ChainXP(chain), steps = chain.total, rep = {}, items = {}, choose = false }
+-- The chain's rewards for the tabs: xp = every row's, steps = the chain's length, rep = reputation summed per faction
+-- over every row's quest (largest first, then by faction ID; zero sums left out); repOf(id) -> { { id, amount, name } }.
+function Logic.ChainRewards(chain, repOf)
+	local out = { xp = Logic.ChainXP(chain), steps = chain.total, rep = {} }
 	local by, list = {}, {}
 	for _, r in ipairs(chain.rows) do
 		for _, e in ipairs(repOf(r.id) or {}) do
@@ -275,14 +273,6 @@ function Logic.ChainRewards(chain, repOf, itemsOf)
 		end
 		return a.id < b.id
 	end)
-	local last = chain.rows[#chain.rows]
-	local it = last and itemsOf(last.id)
-	if it then
-		out.items = it.items or {}
-		out.choose = it.choose and true or false
-		out.nChoice, out.guess = it.nChoice, it.guess
-	end
-	out.lastId = last and last.id
 	return out
 end
 
