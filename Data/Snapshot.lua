@@ -1,5 +1,5 @@
 -- Clean Quest Log: quest log -> plain tables (zones, quests, ready, XP, tags, goals), keeping it current, and the
--- membership report (PLAN.md 4.11). The selected quest's details cache is Data/Details.lua.
+-- membership report. Details cache: Data/Details.lua.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -10,13 +10,13 @@ local function public(v)
 	return ns.Public(v)
 end
 
--- Select-read-restore: Blizzard's selected quest is changed only out of combat and always put back (R5, R17).
+-- Select-read-restore: the selected quest is changed only out of combat and always put back.
 function S.WithSelected(id, fn)
 	if ns.InCombat() then
 		return false
 	end
 	local prev = C_QuestLog.GetSelectedQuest and C_QuestLog.GetSelectedQuest() or 0
-	S.selecting = true -- App/Redirect.lua: these selections are no one's request to show a quest
+	S.selecting = true -- not a request to show a quest (App/Redirect.lua)
 	if prev ~= id then
 		C_QuestLog.SetSelectedQuest(id)
 	end
@@ -40,8 +40,6 @@ local function readXP(id)
 	return ns.Questie.QuestXP(id)
 end
 
--- tagID -> the canonical tag word Logic.TYPE_ICON knows. readTag also returns the tagID itself, for the list's type
--- letter (Logic.TypeLetter: D, R or + after the level, read as Clean Quest Tracker reads it).
 local TAG_WORD = { [81] = "Dungeon", [41] = "PvP", [62] = "Raid", [88] = "Raid", [89] = "Raid" }
 
 local function readTag(id)
@@ -96,8 +94,7 @@ local function player()
 	return { level = level, xp = xp, max = max, atMax = (cap and level >= cap) or max == 0 }
 end
 
--- The model: { quests (log order), byId, zones (log order, zones holding quests), byZone, count, gameCount, max,
--- readyN, readyXP, player }.
+-- The model: { quests (log order), byId, zones, byZone, count, gameCount, max, readyN, readyXP, player }.
 function S.Build()
 	local M = { quests = {}, byId = {}, zones = {}, byZone = {}, readyN = 0, readyXP = 0 }
 	local n = C_QuestLog.GetNumQuestLogEntries()
@@ -141,9 +138,8 @@ function S.Build()
 	return M
 end
 
--- What the once-a-second watchdog compares: quest IDs, completion, every objective's count. One parts table is
--- reused (docs/history/RESTRUCTURE-PLAN.md 8 item 5); entries past this call's count are cleared, so a shorter log leaves none.
--- sigCount rises as each entry is written, so entries left by a call an error stopped part-way are still cleared.
+-- What the once-a-second watchdog compares: quest IDs, completion, every objective's count. One parts table is reused;
+-- entries past this call's count are cleared.
 local sigParts, sigCount = {}, 0
 function S.Signature()
 	local parts, k = sigParts, 0
@@ -177,10 +173,10 @@ function S.Signature()
 	return table.concat(parts, ",")
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Keeping it current (PLAN.md 4.11): coalesced once per frame; a second rebuild 0.5 s after the events that arrive
--- before the log settles; a once-a-second signature check while shown. Hidden: only marked dirty.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Keeping it current: coalesced once per frame; a rebuild 0.5 s after events that precede the log settling; a 1 s
+-- signature check while shown. Hidden: only marked dirty.
+----------------------------------------
 S.dirty = true
 local queued, followUp = false, false
 
@@ -204,7 +200,6 @@ function S.Rebuild()
 	end
 end
 
--- Whether the window is shown (Data/Details.lua asks it too).
 function S.Shown()
 	return ns.frame and ns.frame:IsShown()
 end
@@ -249,16 +244,15 @@ for event, second in pairs(LIVE) do
 	end)
 end
 
--- Called by the window's 1 s ticker while shown.
 function S.Watchdog()
 	if S.Signature() ~= S.lastSig then
 		S.Rebuild()
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The membership report for /cql check <questID> (PLAN.md 4.11 unknown 1)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The membership report for /cql check <questID>
+----------------------------------------
 function S.Report(id)
 	local M = S.Build()
 	local n, gameCount = C_QuestLog.GetNumQuestLogEntries()

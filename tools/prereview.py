@@ -32,6 +32,8 @@ ERROR_FROM; MILESTONE is the restructure milestone the repo is at (each mileston
              documents its alpha
   breaks     every break text in tools/break_check.py is found exactly once in the add-on's Lua
   testnames  every ns name and F key the tests use is still defined
+  docs       the docs an agent reads stay small: AGENTS.md <= 5 KB, docs/STATUS.md <= 3 KB, docs/areas.md <= 8 KB,
+             docs/testing.md <= 10 KB, each docs/map/*.md <= 12 KB; lines <= 200 characters in them and REPOMAP.md
 """
 import argparse
 import ast
@@ -47,7 +49,7 @@ TOOLS = ROOT / "tools"
 MILESTONE = 9
 # The milestone from which a lint's hits are errors (before it, warnings); None = always a warning.
 ERROR_FROM = {"header": 1, "banners": 9, "size": 9, "owners": 9, "fkeys": 1, "defs": 1, "names": 2,
-              "listrules": 1, "kits": 1, "tokens": 9, "breaks": 1, "testnames": 1}
+              "listrules": 1, "kits": 1, "tokens": 9, "breaks": 1, "testnames": 1, "docs": 1}
 NOT_ADDON = {"tools", "tests", "docs", ".git", ".github", ".claude"}
 MAX_LINES = 400
 BANNER = re.compile(r"^-{20,}\s*$")
@@ -420,6 +422,31 @@ def lint_testnames(addon, tests):
 
 
 # ---------------------------------------------------------------------------------------------------- checks
+DOC_LIMITS = {"AGENTS.md": 5000, "docs/STATUS.md": 3000, "docs/areas.md": 8000, "docs/testing.md": 10000}
+
+
+def lint_docs():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    files = dict(DOC_LIMITS)
+    mapdir = os.path.join(root, "docs", "map")
+    for name in sorted(os.listdir(mapdir)) if os.path.isdir(mapdir) else []:
+        if name.endswith(".md"):
+            files["docs/map/" + name] = 12000
+    files["docs/REPOMAP.md"] = None
+    hits = []
+    for rel, limit in files.items():
+        path = os.path.join(root, rel)
+        if not os.path.exists(path):
+            continue
+        data = open(path, "rb").read()
+        if limit and len(data) > limit:
+            hits.append((rel, 1, "%d bytes (over %d)" % (len(data), limit)))
+        for i, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+            if len(line) > 200:
+                hits.append((rel, i, "line of %d characters (over 200)" % len(line)))
+    return hits
+
+
 def run(*args):
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
     r = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, env=env)
@@ -489,7 +516,7 @@ def main():
         "header": lint_header(addon, tests), "banners": lint_banners(addon), "size": lint_size(addon),
         "owners": lint_owners(addon), "fkeys": lint_fkeys(addon), "defs": lint_defs(addon), "names": names_hits,
         "listrules": lint_listrules(addon), "kits": lint_kits(addon), "tokens": lint_tokens(addon),
-        "breaks": lint_breaks(addon), "testnames": lint_testnames(addon, tests),
+        "breaks": lint_breaks(addon), "testnames": lint_testnames(addon, tests), "docs": lint_docs(),
     }
     if names_note:
         del lints["names"]

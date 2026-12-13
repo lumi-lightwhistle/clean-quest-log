@@ -3,13 +3,13 @@
 -- on), one-shot animations finished, and every object the stub holds is written one line each in creation order
 -- (tests/golden/<state>.txt). A restructure step must leave every file identical; `python tools/golden.py` shows the
 -- differences and `--update` rewrites the files (only for a deliberate new baseline). Also here: the frozen names keep
--- their R2 Lua types (tools/names-frozen.txt), and the in-game /run probes in docs/testing.md run on the stub.
+-- their R2 Lua types (tools/names-frozen.txt), and the in-game /run probes in docs/probes.md run on the stub.
 GOLDEN = { order = {}, build = {} }
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The dump: one line per object, fields at their defaults left out; numbers rounded to 3 decimals by hand (the same
 -- on every platform); other objects as #index (creation order, the stub's own frames first).
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local REGION = { Texture = true, FontString = true, MaskTexture = true, Line = true }
 local NOT_FRAME = { Texture = true, FontString = true, MaskTexture = true, Line = true, AnimationGroup = true,
 	Font = true, Animation = true, Alpha = true, Translation = true, Scale = true, Rotation = true, Path = true,
@@ -232,9 +232,9 @@ function GOLDEN.Dump(title)
 	return table.concat(out, "\n") .. "\n"
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The twelve states (eight from R2, two painted from T1, two of the rewards tray from build 2)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function item(id, name)
 	WOW.items[id] = { name = name, cached = true, icon = 134400, quality = 3 }
 end
@@ -375,9 +375,9 @@ for _, name in ipairs(GOLDEN.order) do
 	end)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Frozen names (tools/names-frozen.txt): each keeps its R2 Lua type, checked at the moment the list names
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local MOMENTS = { load = true, show = true, opening = true, toast = true, error = true, fallback = true }
 
 local function frozen()
@@ -495,19 +495,19 @@ T.test("frozen names keep their R2 Lua types: fallback (loaded without the red b
 	T.ok(any, "tools/names-frozen.txt names the fallback flag")
 end)
 
-------------------------------------------------------------------------------------------------------------------------
--- The in-game probes (docs/testing.md, "In-game pixel check"): every line there that starts with /run is under 255
+----------------------------------------
+-- The in-game probes (docs/probes.md, "In-game pixel check"): every line there that starts with /run is under 255
 -- characters (WoW drops a longer line silently) and runs on the stub, in the order written
-------------------------------------------------------------------------------------------------------------------------
-T.test("the in-game /run probes in docs/testing.md run on the stub", function()
+----------------------------------------
+T.test("the in-game /run probes in docs/probes.md run on the stub", function()
 	local probes = {}
-	for l in (readFile(CQL_ROOT .. "/docs/testing.md") or ""):gmatch("[^\n]+") do
+	for l in (readFile(CQL_ROOT .. "/docs/probes.md") or ""):gmatch("[^\n]+") do
 		l = l:gsub("\r$", "")
 		if l:match("^/run ") then
 			probes[#probes + 1] = l
 		end
 	end
-	T.ok(#probes >= 10, "docs/testing.md lists the probes (" .. #probes .. " found)")
+	T.ok(#probes >= 10, "docs/probes.md lists the probes (" .. #probes .. " found)")
 	local ns = open(6184)
 	WOW.Advance(2)
 	local out, shots = {}, 0

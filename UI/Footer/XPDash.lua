@@ -1,20 +1,16 @@
--- Clean Quest Log: the painted XP bar's flowing dashes (UI/Footer/XPFinal.lua), as the user asked after seeing the
--- bar in game (12 Dec): a path (Logic.RoundPath) laid in pieces, each an ordinary texture running the xp_dash tile
--- along it (Logic.Stripe: wrapped along, clamped across), all scrolled together so the dashes flow on round corners.
--- Line regions are not used: this client draws short slanted lines as specks or not at all. Used for the selected
--- quest's part and the crest's diamond when that quest would level you.
+-- Clean Quest Log: the XP bar's flowing dashes: a path (Logic.RoundPath) laid as textures running the xp_dash tile
+-- (Logic.Stripe), scrolled together. No line regions: this client draws short slanted lines as specks.
 local _, ns = ...
 local L = ns.Layout
 local Logic = ns.Logic
 
-local DASH = ns.MEDIA .. "Themes\\default\\xp_dash" -- the dash tile
+local DASH = ns.MEDIA .. "Themes\\default\\xp_dash"
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The stroke, the pieces, the motion
-------------------------------------------------------------------------------------------------------------------------
--- The stroke for a box f tall at the bar: s, a whole number of screen pixels near L.xpf.dash, and e, the inset (under
--- half a pixel) at the box's top and bottom that leaves them a whole number of pixels apart, so the two rows meet the
--- pixel grid alike (the user saw the bottom a pixel thinner, 12 Dec). Without the screen's size: dash and 0.
+----------------------------------------
+-- The stroke for a box f tall: s in whole screen pixels near L.xpf.dash, e the inset that keeps its rows whole pixels
+-- apart. Without the screen's size: dash and 0.
 function ns.XPStroke(f)
 	local s, e = L.xpf.dash, 0
 	local ok, _, ph = pcall(GetPhysicalScreenSize)
@@ -27,7 +23,7 @@ function ns.XPStroke(f)
 	return s, e
 end
 
--- One screen pixel in layout units at the bar (the posts' whole pixels); L.xpf.post.unit without the screen's size.
+-- One screen pixel in layout units at the bar; L.xpf.post.unit without the screen's size.
 function ns.XPPixel()
 	local ok, _, ph = pcall(GetPhysicalScreenSize)
 	local uh = UIParent:GetHeight() * UIParent:GetEffectiveScale()
@@ -37,9 +33,8 @@ function ns.XPPixel()
 	return L.xpf.post.unit
 end
 
--- Lays the tile along path (Logic.RoundPath's points, layout units from the window's top-left less ox, oy): one
--- texture a segment, made in `list` on `parent` at layer / sub as needed, the rest hidden. per: the tile's period;
--- s: the stroke; rgb: its colour. list.n is the pieces shown.
+-- Lays the tile along path (layout units less ox, oy): a texture a segment in `list` on `parent` at layer / sub;
+-- per: the tile's period; s: stroke; rgb: colour. list.n is the pieces shown.
 function ns.XPDashPath(list, parent, layer, sub, path, ox, oy, s, per, rgb)
 	local n = 0
 	for i = 1, #path - 1 do
@@ -66,7 +61,6 @@ function ns.XPDashPath(list, parent, layer, sub, path, ox, oy, s, per, rgb)
 	list.n = n
 end
 
--- Moves every shown piece's tile k periods along its path (Logic.XPMotion's march).
 function ns.XPDashMarch(list, k)
 	for i = 1, list.n or 0 do
 		local t = list[i]

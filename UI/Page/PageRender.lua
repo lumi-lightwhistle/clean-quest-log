@@ -1,24 +1,22 @@
--- Clean Quest Log: rendering the page (renderPage 593, PLAN.md 4.6): the selected quest's blocks in order, stacked
--- with CSS margin collapsing (Logic.Collapse) at the mock's fixed content width, then scrolled and faded in. Each block
--- is a function over the render's context (UI/Page/PageBlocks.lua, PageRewards.lua), so a render makes no closures.
+-- Clean Quest Log: rendering the page: the selected quest's blocks stacked with CSS margin collapsing at a fixed
+-- content width, then scrolled and faded in. Blocks are functions over the render's context, so no closures.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
 local Logic = ns.Logic
-local K = ns.PageKit -- created in UI/Page/PagePane.lua
+local K = ns.PageKit
 
-------------------------------------------------------------------------------------------------------------------------
--- Rendering (renderPage 593)
-------------------------------------------------------------------------------------------------------------------------
--- Adds the next block: { mt, mb, place(ctx, top, arg, arg2) -> height, kind, arg, arg2 }. Heights are measured as
--- each is placed.
+----------------------------------------
+-- Rendering
+----------------------------------------
+-- Adds the next block { mt, mb, place(ctx, top, arg, arg2) -> height, kind, arg, arg2 }; heights are measured on place.
 function K.Add(ctx, mt, mb, place, kind, arg, arg2)
 	local blocks = ctx.blocks
 	blocks[#blocks + 1] = { mt = mt, mb = mb, place = place, kind = kind, arg = arg, arg2 = arg2 }
 end
 
--- The page for the selected quest. reset: a page opening (new selection or the window shown) reads the details and
--- goes to the top; fade: the `light` fade-in on a changed quest. Rebuilds call it with neither and never re-read.
+-- The page for the selected quest. reset: a page opening (new selection or window shown) re-reads details and goes to
+-- the top; fade: the `light` fade-in. Rebuilds pass neither and never re-read.
 function ns.RenderPage(reset, fade)
 	if not F.pageContent then
 		return
@@ -27,8 +25,6 @@ function ns.RenderPage(reset, fade)
 	local D = ns.Snapshot.Details
 	local q = M and S.sel and M.byId[S.sel]
 	local B = F.pageBlocks
-	-- The render's context: what the blocks read (the content frame, its width and left pad, the quest, later its
-	-- details and the ideas), the pools' counts and the blocks in order.
 	local ctx = { B = B, content = F.pageContent, W = L.ps.contentW, x0 = L.ps.padL, q = q, used = {}, blocks = {} }
 	B.title:Hide()
 	B.objective:Hide()
@@ -74,9 +70,8 @@ function ns.RenderPage(reset, fade)
 	F.pageEntry = e
 	ctx.e = e
 
-	-- The blocks in order (each K.Add* reads what it needs, then adds its blocks).
 	ctx.rulesOn = ns.Idea("rules")
-	ctx.capFree = ns.Idea("dropcap") -- the first paragraph's drop cap (K.FirstPara)
+	ctx.capFree = ns.Idea("dropcap")
 	K.AddTitle(ctx)
 	K.AddChips(ctx)
 	K.AddGoals(ctx)
@@ -85,7 +80,6 @@ function ns.RenderPage(reset, fade)
 	K.AddDescription(ctx)
 	K.AddRewards(ctx)
 
-	-- Stack with CSS margin collapsing, placing each block as its top becomes known.
 	local blocks = ctx.blocks
 	local y, prevMB = L.ps.padT, nil
 	for _, b in ipairs(blocks) do

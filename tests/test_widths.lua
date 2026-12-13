@@ -38,7 +38,7 @@ local function same(a, b, path)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("at the mock's widths every box is the mock's, and setting widths again starts from the mock's", function()
 	T.MockLog()
 	local ns = T.Load({ noLogin = true })
@@ -121,9 +121,9 @@ T.test("a saved width is used; out of its limits, wider than the mock or not a n
 	T.near(ns.frame:GetWidth(), 632.7, 1e-6, "the default instead")
 end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- M3: the lock and the drags (UI/Frame/Resize.lua)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Every shown object's box against the window, in creation order from `from`.
 local function boxes(ns, from)
 	local wl, wt = WOW.AbsRect(ns.frame)

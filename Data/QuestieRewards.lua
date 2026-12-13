@@ -1,9 +1,7 @@
--- Clean Quest Log: the Questie bridge's rewards (the chain pane's tray, build 2; the selection panel since the design
--- round's P3): reputation from a quest's reputationReward, and the items a quest rewards from QuestieDB's public item
--- entity (LibQuestieDB.Item, its questRewards field) turned round into quest -> items by an index built a slice per
--- frame; the panel's items from the log's details first. Extends ns.Questie (Data/Questie.lua).
+-- Clean Quest Log: the Questie bridge's rewards: reputation (reputationReward) and items (LibQuestieDB.Item
+-- questRewards, turned round into quest -> items by an index built a slice per frame). Extends ns.Questie.
 local _, ns = ...
-local Q = ns.Questie -- created in Data/Questie.lua
+local Q = ns.Questie
 
 local function get(entity, id, name)
 	local ok, v = pcall(entity.Get, id, name)
@@ -13,7 +11,6 @@ local function get(entity, id, name)
 	return nil
 end
 
--- QuestieDB's public item entity, when the bridge reads the public API (Q.Source() == "public"), or nil.
 local function itemEntity()
 	if Q.Source() ~= "public" then
 		return nil
@@ -26,10 +23,9 @@ local function itemEntity()
 	return nil
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Rewards (the tray, build 2): reputation from the quest's reputationReward; items from QuestieDB's item -> quests
--- field (questRewards), turned round into quest -> items by an index built a slice per frame
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Rewards: reputation, and the quest -> items index
+----------------------------------------
 local function factionName(id)
 	local get = rawget(_G, "GetFactionInfoByID")
 	if type(get) == "function" then
@@ -48,8 +44,6 @@ local function factionName(id)
 	return "Faction " .. id
 end
 
--- A quest's rewards the database knows: { rep = { { id, amount, name } } } (the quest record is cached; items are
--- Q.ItemsFor's, not cached here, since the index may still be building).
 function Q.Rewards(id)
 	local r = id and Q.Quest(id)
 	local out = {}
@@ -64,9 +58,8 @@ function Q.Rewards(id)
 	return { rep = out }
 end
 
--- The quest -> items index: state nil (not started), "building", "ready" or "none" (no public item API: the internal
--- fallback has no item list). Each frame works through item IDs until BUDGET ms (debugprofilestop), or SLICE IDs
--- when the client has no clock; the driver frame is shown only while it works (a hidden frame gets no OnUpdate).
+-- The quest -> items index: state nil, "building", "ready" or "none" (no public item API). Built within BUDGET ms a
+-- frame (SLICE IDs without a clock) by a driver frame shown only while it works.
 local BUDGET, SLICE, EMPTY = 2, 300, {}
 local index = { map = {} }
 
@@ -117,8 +110,7 @@ local function indexStep()
 	return false
 end
 
--- The items the database says quest qid rewards (a list, maybe empty) once the index is built; nil while it builds
--- (the first call starts it; ns.RenderTray runs when it is done) or when there is no item API.
+-- The items quest qid rewards (maybe empty) once the index is built; nil while it builds or with no item API.
 function Q.ItemsFor(qid)
 	if index.state == "ready" then
 		return index.map[qid] or EMPTY
@@ -129,7 +121,7 @@ function Q.ItemsFor(qid)
 		return nil
 	end
 	if not itemEntity() then
-		index.state = "none" -- no public item entity: no driver frame, no index
+		index.state = "none"
 		return nil
 	end
 	index.state = "building"
@@ -148,23 +140,19 @@ function Q.ItemsFor(qid)
 	return nil
 end
 
--- Drop the index (Questie became ready, Q.Reset(true)) unless it is being built.
 function Q.ResetItems()
 	if index.state ~= "building" then
 		index.state, index.ids, index.map = nil, nil, {}
 	end
 end
 
--- The index's state, for /cql check and the tests: nil, "building", "ready" or "none".
 function Q.ItemsState()
 	return index.state
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The selection panel's items (UI/Drawer/Tray.lua): the chain's last step's, from its final details when the log has
--- read them, else from the database's index; the selected quest's own from its details
-------------------------------------------------------------------------------------------------------------------------
--- An item's name, quality and icon as far as the client knows them (the name is nil until the item is loaded).
+----------------------------------------
+-- The selection panel's items (UI/Drawer/Tray.lua)
+----------------------------------------
 local function itemInfo(id)
 	local name, quality, icon
 	local get = rawget(_G, "GetItemInfo") or (C_Item and C_Item.GetItemInfo)
@@ -183,7 +171,6 @@ local function itemInfo(id)
 	return name, quality, icon
 end
 
--- Asks the client to load an item once; the panel is drawn again when it arrives.
 local waiting = {}
 local function want(id)
 	if waiting[id] or not (Item and Item.CreateFromItemID) then
@@ -198,7 +185,6 @@ local function want(id)
 	end
 end
 
--- A details entry's items as the panel keeps them (the quest log's kind and index for the game's own tooltip).
 local function copyItems(list, questID)
 	local out = {}
 	for _, it in ipairs(list or {}) do
@@ -208,11 +194,9 @@ local function copyItems(list, questID)
 	return out
 end
 
--- The items quest `id` rewards (the tray's step items): { items = { { itemID, name, texture, quality } },
--- choose, nChoice, guess } or nil while unknown. A final details entry (the quest is in the log and was read) knows:
--- its choices first (choose, nChoice of them), then what it gives besides. Otherwise the database's quest -> items
--- index, which can't tell a choice from a reward: guess with more than one item ("one or more of": the user, 13 Dec
--- 2026; Jail Break! gives one of two blades and Ward of the Elements besides). Logic.GiveSplit reads it.
+-- The items quest `id` rewards: { items = { { itemID, name, texture, quality } }, choose, nChoice, guess } or nil while
+-- unknown. A final details entry knows choices from the rest; the database index can't, so with more than one item it
+-- guesses ("one or more of"). Logic.GiveSplit reads it.
 function Q.PanelItems(id)
 	local e = ns.Snapshot.Details.Get(id)
 	if e and e.final then
@@ -237,12 +221,10 @@ function Q.PanelItems(id)
 	return { items = out, choose = false, nChoice = 0, guess = #out > 1 }
 end
 
--- Quest id's reputation (Logic.ChainRewards' repOf).
 function Q.RepOf(id)
 	return Q.Rewards(id).rep
 end
 
--- Quest id's own rewards (in the log): its details' money, choices and fixed items; Questie's reputation.
 function Q.QuestRewards(id)
 	local e = ns.Snapshot.Details.Get(id)
 	return { money = e and e.money or 0, choose = copyItems(e and e.choices, id),

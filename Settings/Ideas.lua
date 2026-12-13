@@ -1,14 +1,10 @@
--- Clean Quest Log: the 14 ideas (PLAN.md 4.10): the registry and what each one re-applies, side by side, reading
--- and switching them (live), and the cog's menu. The switch writes db.ideas (Settings/ owns the saved variables).
+-- Clean Quest Log: the 14 ideas: the registry, what each re-applies, switching them live, and the cog's menu. The
+-- switch writes db.ideas (Settings/ owns the saved variables).
 local _, ns = ...
 
-------------------------------------------------------------------------------------------------------------------------
--- The 14 ideas (PLAN.md 4.10, without the mock's Drop shadow: removed by the user, docs/decisions.md; without Tidy
--- toolbar and Ready badge since the pane headers replaced the toolbar and the badge, build 1, 11 Dec 2026; without
--- Wax seal since the chain pane replaced the drawer's tab, build 2, 12 Dec 2026; without End caps and Shimmer, the
--- old XP bar's, in the cleanup, 13 Dec 2026). Labels
--- are the mock's chip names; every idea defaults on. Old saved switches for the removed ideas are ignored.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The 14 ideas (every one defaults on; old saved switches for removed ideas are ignored)
+----------------------------------------
 ns.IDEAS = {
 	{ key = "spark", label = "Spark", group = "in" },
 	{ key = "light", label = "Row light", group = "in" },
@@ -30,10 +26,8 @@ function ns.Idea(key)
 	return ns.db and ns.db.ideas[key] ~= false
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Live switching (PLAN.md 4.10): an idea re-applies only what it touches. Rendering functions are named, not held,
--- so they're looked up when the switch happens (and the tests can count the calls).
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+----------------------------------------
 ns.IDEA_APPLY = {
 	spark = { "RenderXP" },
 	light = { "RenderList" }, -- selected row band and title; hovers and the page fade read it when they happen
@@ -47,8 +41,7 @@ ns.IDEA_APPLY = {
 	gild = { "ApplyFrameIdeas" }, knots = { "ApplyFrameIdeas" },
 }
 
--- Runs each applier once for the ideas in `keys`. The page keeps its quest and scroll and doesn't fade. A hidden
--- window is left alone: showing it renders everything.
+-- Runs each applier once for the ideas in `keys`. The page keeps its quest and scroll; a hidden window is left alone.
 local function reapply(keys)
 	if not (ns.frame and ns.frame:IsShown()) then
 		return
@@ -95,15 +88,9 @@ function ns.SetAllIdeas(on)
 	reapply(changed)
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The cog's menu (PLAN.md 4.10): a title, then "Quest list": "Show quest XP in the list" (db.listXP, off by default;
--- 12 Dec 2026). Then a divider and "Quest chain": "Show quest XP on each step" (db.chainXP, on by default; 13 Dec
--- 2026), the step beads, numbered or plain (db.chainBeads, the beads round), the step line, "What to do" or "Where" (db.chainLine), and which rows have it (db.chainRows: yours and the
--- picked one, every step not completed, every step; 12 Dec 2026). The "Frame" group (Classic, Default, Full detail,
--- Trimmed) went with the painted theme, 13 Dec 2026. A tick switches its setting live and the menu stays open. The two idea groups ("Inside the window",
--- "Frame and headers") and "Turn all on" left the menu at the user's word, 13 Dec 2026: every idea keeps its saved
--- switch (all on by default) and ns.SetIdea / ns.SetAllIdeas still work, from /run and the tests.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The cog's menu: "Quest list" (db.listXP) and "Quest chain" (db.chainXP, chainBeads, chainLine, chainRows), live.
+-- The cog's menu: "Quest list" and "Quest chain" ticks, live. Ideas have no entries (ns.SetIdea works).
 local LINES = { { key = "todo", label = "Step line: what to do" }, { key = "where", label = "Step line: where" } }
 local BEADS = { { key = "num", label = "Step beads: numbered" }, { key = "flat", label = "Step beads: plain" } }
 local ROWS = { { key = "mine", label = "On your step and the picked one" },
@@ -160,7 +147,6 @@ function ns.BuildIdeaMenu(root)
 	end
 end
 
--- Opens the menu at the cursor; false when the client has no MenuUtil.
 function ns.OpenIdeaMenu(owner)
 	local MU = rawget(_G, "MenuUtil")
 	if not (MU and MU.CreateContextMenu) then

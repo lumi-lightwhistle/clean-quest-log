@@ -1,19 +1,16 @@
--- Clean Quest Log: the objectives that lead the selection panel when the quest has no chain (the design round's P3,
--- dr.js panel()): "Objectives" with "N of M done", each goal with its count and a bar under it (or the objective's
--- words when the log has no goals), then a rule; the card (UI/Drawer/Tray.lua) goes under it. Build 3's "Where to go"
--- lived here. As its rows did, a goal's row picks its place (as the map's pins: UI/Drawer/DrawerSlide.lua's
--- ns.PickPlace); the picked row keeps the hover light.
+-- Clean Quest Log: the objectives that lead the selection panel when the quest has no chain: a heading, each goal with
+-- its count and bar (or the objective's words), then a rule; the card (Tray.lua) goes under. A row picks its place.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
-local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
+local K = ns.DrawerKit
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Building: the heading, the rows (a name, a count, a bar), the objective's words, the rule
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function makeRow(parent)
 	local G = L.tray.goals
 	local row = {}
@@ -25,7 +22,7 @@ local function makeRow(parent)
 	row.hit = hit
 	hit.light = hit:CreateTexture(nil, "BACKGROUND")
 	hit.light:SetAllPoints(hit)
-	hit.light:SetColorTexture(1, 1, 1, 0.05) -- alpha: the old "Where to go" row's hover light (.pr:hover)
+	hit.light:SetColorTexture(1, 1, 1, 0.05) -- alpha
 	hit.light:Hide()
 	hit:SetScript("OnEnter", function(self)
 		self.light:Show()
@@ -41,7 +38,6 @@ local function makeRow(parent)
 	return row
 end
 
--- On the panel (Tray.lua's ns.BuildTray), under its card.
 function ns.BuildPlaces(tray)
 	local G = L.tray.goals
 	local f = CreateFrame("Frame", nil, tray)
@@ -59,16 +55,16 @@ function ns.BuildPlaces(tray)
 	F.placeRows = {}
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Laying out
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 function ns.HidePlaces()
 	if F.placesHead then
 		F.placesHead:Hide()
 	end
 end
 
--- Lays the objectives out from the panel's top (g: Logic.TrayGoals). Returns where the card starts (units).
+-- Lays the objectives out from the panel's top (g: Logic.TrayGoals); returns where the card starts.
 function ns.RenderPlaces(g)
 	local T = L.tray
 	local G = T.goals

@@ -9,13 +9,13 @@
 -- --update rewrites it, only for a deliberate new baseline). UPDATE_BINDINGS has one handler; test_keys covers it.
 DISPATCH = {}
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The frozen list (R2): Render*, Apply*, Build*, Select*, Set*, Sync*, Show / Hide / Toggle / OpenQuest and the other
 -- moves of the selection, drawer and page, the Snapshot and Details entry points, Abandon.*, Input.*. Left out: queries
 -- (SelectedChain, HasChain, DrawerIsOpen, Signature, ReadXP ...) and the widget helpers SetActive, SetLabel,
 -- SetTreeLevel and SetFontSize, which every render calls many times. RenderBadge and BuildBadge went with the ready
 -- badge (build 1, 11 Dec 2026: tools/names-removed.txt); ApplyDrawerStone with the drawer's stone (build 2, 12 Dec 2026).
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local ACTIONS = {
 	ns = [[RenderAll RenderList RenderPage RenderXP RenderDrawer RenderButtons RenderToolbar ApplyIdeas
 		ApplyLevels ApplyFrameIdeas ApplyListIdeas ApplyPageIdeas BuildFrame
@@ -75,9 +75,9 @@ local STEPS = {
 	end } },
 }
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Loading with the registrations recorded, and the fixed state
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function load()
 	WOW.now = 1000
 	T.MockLog()
@@ -201,9 +201,9 @@ function DISPATCH.Trace()
 	return table.concat(out, "\n") .. "\n"
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The test
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function readFile(path)
 	local f = io.open(path, "rb")
 	if not f then

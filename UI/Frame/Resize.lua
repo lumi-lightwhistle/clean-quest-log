@@ -1,16 +1,9 @@
--- Clean Quest Log: moving and resizing behind the lock (the pane-size round's M3, 13 Dec 2026;
--- ..\CQL-session-prompts\23-pane-sizes\BUILD-PLAN.md). The user: "Can you do the same thing again, but with a lock
--- icon, which will go from open lock to close lock. Whenever you open that up, only then can you move the window
--- around and resize the frames." The lock sits left of the cog, shut whenever the window opens. While it is open the
--- title strip moves the window (UI/Frame/Window.lua) and three handles resize: the seam between the list and the
--- page, the seam between the page and the chain pane (while the window is wide) and the window's right edge (the
--- page, or the chain pane while wide; the window follows). While the lock is open each border shows in Edit Mode's
--- blue with a grab pill at its middle (the user, 13 Dec 2026: "like Blizzard blue of sorts ... almost like they're in
--- edit mode"); under the pointer it lights brighter and each pane's width is drawn across it in the user's numbers
--- (290 / 330 / 290). The pointer is the game's own, as in Edit Mode (an arrow drawn at it lagged behind). A width steps in whole
--- shown numbers and snaps within Layout resize.snap to the mock's and the default sizes and to list = chain; a double
--- click puts the defaults back; nothing moves in combat. What a new width moves is re-placed by UI/Frame/Relayout.lua.
--- M4's corner grip (width and height) is UI/Frame/Corner.lua, built into the same handles frame.
+-- Clean Quest Log: moving and resizing behind the lock (shut whenever the window opens). While it is open the title
+-- strip moves the window (UI/Frame/Window.lua) and three handles resize: the list|page seam, the page|chain seam
+-- (while wide) and the window's right edge (the last pane; the window follows). Borders show in Edit Mode's blue with a
+-- grab pill; under the pointer each lights and shows its pane's width. The pointer stays the game's own. Widths step in
+-- whole shown numbers, snap within Layout resize.snap to the defaults and to list = chain; a double click restores the
+-- defaults; nothing moves in combat. Re-placing is UI/Frame/Relayout.lua; the corner grip is UI/Frame/Corner.lua.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -18,10 +11,10 @@ local C = ns.C
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
--- The widths a drag asks for: the pane it moves snapped, then held inside the limits
-------------------------------------------------------------------------------------------------------------------------
--- A drag steps in whole shown widths (L.Shown, the numbers the readout prints); list = chain is equal as shown.
+----------------------------------------
+-- The widths a drag asks for
+----------------------------------------
+-- Whole shown widths (L.Shown); list = chain is equal as shown.
 local function snap(w, p, v)
 	local Z = L.resize
 	v = L.FromShown(p, L.Shown(p, v))
@@ -44,8 +37,8 @@ local function clamp(v, lo, hi)
 	return math.max(lo, math.min(hi, v))
 end
 
--- kind: "list" (the first seam: the list against the page), "chain" (the second: the page against the chain pane) or
--- "edge" (the right edge: the last pane, the window follows); d: the pointer's move right in window units.
+-- kind: "list" seam, "chain" seam or "edge" (the last pane; the window follows); d: the pointer's move right in window
+-- units.
 function ns.DragWidths(kind, w0, d, wide)
 	local lim, M = L.WIDTH_LIMITS, L.MOCK_WIDTHS
 	local w = { list = w0.list, page = w0.page, chain = w0.chain }
@@ -59,7 +52,7 @@ function ns.DragWidths(kind, w0, d, wide)
 	if kind == "chain" then
 		a, b = "page", "chain"
 	end
-	local p, q, v = a, b, w0[a] + d -- the list seam snaps the list, the chain seam the chain pane
+	local p, q, v = a, b, w0[a] + d
 	if kind == "chain" then
 		p, q, v = b, a, w0[b] - d
 	end
@@ -69,9 +62,9 @@ function ns.DragWidths(kind, w0, d, wide)
 	return w
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The handles (H1)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The handles
+----------------------------------------
 local drag
 
 local function cursorX()
@@ -79,7 +72,7 @@ local function cursorX()
 	return x / ns.frame:GetEffectiveScale() / L.k
 end
 
--- Pins the window by its top-left, so a width change grows or shrinks it to the right.
+-- Pins the window by its top-left, so a width change grows it right.
 local function pinLeft()
 	local f = ns.frame
 	local left, top = f:GetLeft(), f:GetTop()
@@ -89,11 +82,9 @@ local function pinLeft()
 	end
 end
 
--- The pointer over a border stays the game's own, as Blizzard's Edit Mode leaves it: the border lighting is the cue.
--- (Tried 13 Dec 2026: the game's resize cursor is a diagonal one drawn off its hot spot; a clear cursor texture showed
--- a black box; a left-right arrow drawn at the pointer each frame trailed it, a frame behind.)
+-- The pointer over a border stays the game's own, as in Edit Mode (a drawn arrow trailed it a frame behind).
 
--- The widths across the panes, in the numbers the user picked them in (L.Shown), while a border is hovered or held.
+-- The width readout (L.Shown), while a border is hovered or held.
 local DIM_PANES = { { "list", "list" }, { "page", "page" }, { "chain", "wing" } }
 
 local function placeDims()
@@ -165,7 +156,7 @@ local function stop(h)
 	h:SetScript("OnUpdate", nil)
 	ns.SaveWidths(drag.cur)
 	drag = nil
-	ns.SaveWindowPoint() -- pinned by its top left (pinLeft); wide, shutting keeps that left edge
+	ns.SaveWindowPoint() -- pinned by its top left
 	local over = h:IsMouseOver()
 	lit(h, over)
 	showDims(over)
@@ -176,7 +167,7 @@ local function down(h, button)
 		return
 	end
 	local now = GetTime()
-	if h.last and now - h.last <= L.resize.double then -- a double click: the default sizes
+	if h.last and now - h.last <= L.resize.double then
 		h.last = nil
 		pinLeft()
 		ns.ApplyWidths(L.DEFAULT_WIDTHS)
@@ -185,7 +176,7 @@ local function down(h, button)
 	end
 	h.last = now
 	pinLeft()
-	local w = { list = L.list.w, page = L.page.w, chain = L.wing.w } -- as laid out now
+	local w = { list = L.list.w, page = L.page.w, chain = L.wing.w }
 	drag = { x0 = cursorX(), w0 = w, cur = w }
 	h:SetScript("OnUpdate", step)
 end
@@ -195,15 +186,15 @@ local function makeHandle(kind)
 	h.kind = kind
 	h:EnableMouse(true)
 	local B = C.editBlue
-	local rail = h:CreateTexture(nil, "ARTWORK") -- the border, in Edit Mode's blue while the lock is open
+	local rail = h:CreateTexture(nil, "ARTWORK")
 	rail:SetColorTexture(B[1], B[2], B[3], L.resize.rest)
 	h.rail = rail
-	local g = h:CreateTexture(nil, "OVERLAY") -- brighter under the pointer, a little wider than the rail
+	local g = h:CreateTexture(nil, "OVERLAY")
 	g:SetColorTexture(B[1], B[2], B[3], L.resize.glow)
 	g:SetBlendMode("ADD")
 	g:Hide()
 	h.glow = g
-	local pill = h:CreateTexture(nil, "OVERLAY", nil, 1) -- the grab pill at the border's middle
+	local pill = h:CreateTexture(nil, "OVERLAY", nil, 1)
 	ns.Media(pill, "GripPill")
 	h.pill = pill
 	lit(h, false)
@@ -222,9 +213,8 @@ local function makeHandle(kind)
 	return h
 end
 
--- Each handle Layout resize.hit wide, centred on its border (the edge's a little outside the panes' right edge, on
--- the frame's rail), from the headers' top to the panes' foot; the blue and the pill on the handle's own middle, so
--- what lights is where the pointer is.
+-- Each handle Layout resize.hit wide, centred on its border (the edge's a little outside the panes), from the headers'
+-- top to the panes' foot; the blue and the pill sit on the handle's middle, where the pointer is.
 function ns.PlaceResize()
 	local R = F.resize
 	if not R then
@@ -251,9 +241,9 @@ function ns.PlaceResize()
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The lock (beside the cog, the same red face)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The lock (beside the cog)
+----------------------------------------
 function ns.Unlocked()
 	return F.unlocked == true
 end
@@ -309,7 +299,7 @@ function ns.BuildResize()
 	R:SetAllPoints(f)
 	R:EnableMouse(false)
 	R.list, R.chain, R.edge = makeHandle("list"), makeHandle("chain"), makeHandle("edge")
-	local D = CreateFrame("Frame", nil, R) -- the readout, over the panes, never under the pointer
+	local D = CreateFrame("Frame", nil, R) -- the readout, never under the pointer
 	D:EnableMouse(false)
 	D:Hide()
 	F.resizeDims = D
@@ -321,7 +311,7 @@ function ns.BuildResize()
 			d[part] = D:CreateTexture(nil, "ARTWORK")
 			d[part]:SetColorTexture(B[1], B[2], B[3], Z.gold)
 		end
-		d.rim = D:CreateTexture(nil, "ARTWORK", nil, 7) -- the tag's blue edge, over the line
+		d.rim = D:CreateTexture(nil, "ARTWORK", nil, 7)
 		d.rim:SetColorTexture(B[1], B[2], B[3], Z.gold)
 		d.tag = D:CreateTexture(nil, "OVERLAY")
 		d.tag:SetColorTexture(C.ink[1], C.ink[2], C.ink[3], Z.back)
@@ -330,7 +320,7 @@ function ns.BuildResize()
 		d.text:SetPoint("CENTER", d.tag, "CENTER", 0, 0)
 		D[pk[1]] = d
 	end
-	ns.BuildCorner() -- UI/Frame/Corner.lua: the corner grip (M4), in this frame, the readout's height in D
+	ns.BuildCorner() -- UI/Frame/Corner.lua
 	f:HookScript("OnHide", function()
 		ns.SetUnlocked(false) -- shut whenever the window opens again
 	end)

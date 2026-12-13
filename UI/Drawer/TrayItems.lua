@@ -1,20 +1,17 @@
--- Clean Quest Log: the selection panel's chips, item buttons and party count (UI/Drawer/Tray.lua draws the rest; split
--- from it on 12 Dec 2026 when the picked step's From | To grew it past 400 lines): K.TrayChips, a dungeon or group
--- chip from the row's left edge; K.TrayItems, the item buttons (choices, a divider, the rest; quality borders, the
--- game's tooltips); K.TrayParty, the other members on a picked step (the user's pick A, 13 Dec 2026).
+-- Clean Quest Log: the selection panel's chips, item buttons and party count (Tray.lua draws the rest).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
 local C = ns.C
-local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
+local K = ns.DrawerKit
 local U = ns.U
 
 local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
-local POOR = { 0x9d / 255, 0x9d / 255, 0x9d / 255 } -- an item whose quality isn't known yet (the mock's --q)
+local POOR = { 0x9d / 255, 0x9d / 255, 0x9d / 255 }
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The chips and the item buttons
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function hideFrom(pool, n)
 	for i = n, #pool do
 		pool[i]:Hide()
@@ -22,7 +19,6 @@ local function hideFrom(pool, n)
 	end
 end
 
--- The chips, left to right from the row's left edge.
 function K.TrayChips(chips, top)
 	local T = L.tray
 	local H = T.chip
@@ -31,7 +27,7 @@ function K.TrayChips(chips, top)
 		local c = F.trayChips[i] or K.MakePanelChip(F.trayCard)
 		F.trayChips[i] = c
 		c.icon:ClearAllPoints()
-		if ns.SetIcon(c.icon, ch.icon) then -- the swirl: bigger than its box, centred on it (Layout swirl)
+		if ns.SetIcon(c.icon, ch.icon) then -- the swirl, bigger than its box
 			c.icon:SetSize(U(H.icon * L.swirl), U(H.icon * L.swirl))
 			c.icon:SetPoint("CENTER", c, "LEFT", U(H.padX + H.icon / 2), 0)
 		else
@@ -49,8 +45,7 @@ function K.TrayChips(chips, top)
 end
 
 -- The item buttons from the row's left edge, `gap` apart: the choose-one items, then the rest `split` apart with a
--- faint `div` line centred in that gap (take B, the user, 13 Dec 2026). No "or" between them since then (F.trayOr
--- went with it): the label says "one of" (Logic.GiveSplit). Returns their width.
+-- faint `div` line. Returns their width.
 function K.TrayItems(choose, fixed, top)
 	local T = L.tray
 	local I = T.item
@@ -59,7 +54,7 @@ function K.TrayItems(choose, fixed, top)
 	F.trayItemDiv:Hide()
 	local function add(it, split)
 		if split then
-			local prev = x - I.gap -- the last choice's right edge
+			local prev = x - I.gap
 			ns.Place(F.trayItemDiv, F.trayCard, prev + (I.split - D.w) / 2, top + (I.size - D.h) / 2, D.w, D.h)
 			F.trayItemDiv:Show()
 			x = prev + I.split
@@ -87,10 +82,10 @@ function K.TrayItems(choose, fixed, top)
 	return n > 0 and (x - I.gap - T.padL) or 0
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- A picked step's party: the chain rows' icon and count left of the level, names on hover
-------------------------------------------------------------------------------------------------------------------------
-local PARTY_ICON = "PartyIcon" -- Clean Quest Tracker's Media/PartyIcon.tga, as the rows
+----------------------------------------
+local PARTY_ICON = "PartyIcon" -- as the rows
 
 local function partyEnter(self)
 	local pt = self.party
@@ -117,7 +112,6 @@ local function partyLeave(self)
 	end
 end
 
--- The count (F.trayText.party, made with the card's other text), its icon and hover box.
 function K.MakeTrayParty(card)
 	local Pa = L.tray.party
 	F.trayPartyIcon = card:CreateTexture(nil, "ARTWORK")
@@ -132,16 +126,16 @@ function K.MakeTrayParty(card)
 	K.MakeTrayClose(card)
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- A pick's close X: lets the picked step or place go, as a second click on it does (the user, 13 Dec 2026)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- A pick's close X: lets the picked step or place go, as a second click on it does
+----------------------------------------
 function K.MakeTrayClose(card)
 	local b = CreateFrame("Button", nil, card)
 	F.trayClose = b
 	for _, a in ipairs({ { "SetNormal", "RedButton-Exit", "Interface\\Buttons\\UI-Panel-MinimizeButton-Up" },
 		{ "SetPushed", "RedButton-exit-pressed", "Interface\\Buttons\\UI-Panel-MinimizeButton-Down" },
 		{ "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight" } }) do
-		if ns.HasAtlas(a[2]) then -- the window's own close art (UI/Header/TitleBar.lua)
+		if ns.HasAtlas(a[2]) then -- the window's close art
 			b[a[1] .. "Atlas"](b, a[2])
 		else
 			b[a[1] .. "Texture"](b, a[3])

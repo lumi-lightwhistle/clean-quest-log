@@ -1,28 +1,20 @@
--- Clean Quest Log: the selection panel (the design round's P3 "Card", picked 12 Dec 2026: ..\CQL-session-prompts\
--- 18-test-and-polish\design-round\site\dr.js P3() and panel()). It replaced build 2's rewards tray and build 3's
--- "Where to go": at the foot of the chain pane, on the frame plate, a caps badge, the title in Morpheus, "who ·
--- where", the dungeon chip, a rule, "... gives" with the game's XP icon and a white number, the
--- items as item buttons (quality borders, "or" between choose-one items, the game's tooltips), money and reputation;
--- a picked step's objective under "who · where" and an objective's "Then turn in to ..." ("Leads to" went on 12 Dec
--- 2026: the chain's rows say it). What it says comes from Logic.Tray and where its lines go from Logic.TrayLayout
--- (UI/Drawer/DrawerRules.lua): the chain's rewards, a picked step, a picked objective (a map pin), the turn-in or
--- the quest itself. On a chain it is 133 high on the footer's foot, a seam above it (UI/Frame/Sections.lua); with no
--- chain it runs up to the map and the quest's objectives lead it (UI/Drawer/Places.lua).
+-- Clean Quest Log: the selection panel, a card at the foot of the chain pane. Its content comes from Logic.Tray and its
+-- layout from Logic.TrayLayout (DrawerRules.lua); with no chain it runs up to the map (Places.lua).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 local Logic = ns.Logic
-local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
+local K = ns.DrawerKit
 
 local XP_ICON = "Interface\\Icons\\XP_Icon"
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The quest's place: the instance a dungeon quest is inside
-------------------------------------------------------------------------------------------------------------------------
--- The instance a dungeon quest is inside: the first objective Questie places inside one, else the quest's zone.
+----------------------------------------
+-- The first objective Questie places inside an instance, else the quest's zone.
 local function insideOf(ctx)
 	for _, o in ipairs(ctx and ctx.pl and ctx.pl.objs or {}) do
 		if o.why == "inside" and o.z then
@@ -32,9 +24,9 @@ local function insideOf(ctx)
 	return nil
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Building: the panel and its card (the badge, title, lines, bar, chips, rule, items: UI/Drawer/DrawerFrame.lua's kit)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Building: the panel and its card
+----------------------------------------
 function ns.BuildTray()
 	local T = L.tray
 	local tray = CreateFrame("Frame", nil, F.drawerBody)
@@ -43,7 +35,7 @@ function ns.BuildTray()
 	tray:EnableMouse(true)
 	tray:SetClipsChildren(true)
 	F.trayPlate = ns.PlateSection(tray, T.w, T.h)
-	ns.BuildPlaces(tray) -- UI/Drawer/Places.lua: the objectives that lead it with no chain
+	ns.BuildPlaces(tray)
 	local card = CreateFrame("Frame", nil, tray)
 	F.trayCard = card
 	card:SetPoint("TOPLEFT", tray, "TOPLEFT", 0, 0)
@@ -53,9 +45,9 @@ function ns.BuildTray()
 		"plain", "after", "level", "fromKey", "from", "fromZone", "toKey", "to", "toZone", "goal", "goalN", "party" }) do
 		F.trayText[key] = ns.Text(card, T.sub.font, C.trayText)
 	end
-	F.trayText.obj:SetWordWrap(true) -- a picked step's objective wraps, to at most Layout tray.obj.lines
+	F.trayText.obj:SetWordWrap(true)
 	F.trayText.obj:SetMaxLines(T.obj.lines)
-	F.trayMeasure = ns.Text(card, T.obj.font, C.trayText) -- the next card's objective, measured before it is drawn
+	F.trayMeasure = ns.Text(card, T.obj.font, C.trayText)
 	F.trayMeasure:SetWordWrap(true)
 	F.trayMeasure:SetMaxLines(T.obj.lines)
 	F.trayMeasure:SetPoint("TOPLEFT")
@@ -63,7 +55,7 @@ function ns.BuildTray()
 	for _, key in ipairs({ "status", "count", "xp", "money", "rep", "goalN", "level", "party" }) do
 		F.trayText[key]:SetJustifyH("RIGHT")
 	end
-	K.MakeTrayParty(card) -- UI/Drawer/TrayItems.lua: a picked step's party count and its hover box
+	K.MakeTrayParty(card)
 	F.trayRepLines = {}
 	F.trayXPIcon = card:CreateTexture(nil, "ARTWORK")
 	F.trayXPIcon:SetTexture(XP_ICON)
@@ -71,20 +63,19 @@ function ns.BuildTray()
 	F.trayChips = {}
 	F.trayIcons = {}
 	F.trayItemDiv = ns.Solid(card, "ARTWORK", C.mapLine[1], C.mapLine[2], C.mapLine[3], L.tray.item.div.a)
-	K.BuildTabs(card) -- UI/Drawer/TrayTabs.lua: the chain's tabs (13 Dec 2026), on the card so the motion fades them
+	K.BuildTabs(card) -- the chain's tabs, on the card so the motion fades them
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Rendering
-------------------------------------------------------------------------------------------------------------------------
--- A colour key from Logic.Tray: "ice" reads C.ice, "trayTitle.done" reads C.trayTitle.done.
+----------------------------------------
+-- A Logic.Tray colour key: "trayTitle.done" reads C.trayTitle.done.
 local function colour(key)
 	local a, b = key:match("^(%w+)%.(%w+)$")
 	local c = a and C[a] and C[a][b] or C[key]
 	return c or C.trayText
 end
 
--- The game's difficulty colour for a quest level (as the list's titles).
 local function diffColour(level)
 	if GetQuestDifficultyColor then
 		local c = GetQuestDifficultyColor(level or 0)
@@ -96,9 +87,8 @@ local function diffColour(level)
 	return { r, g, b }
 end
 
--- One font string at a line: its size (and family), colour and text, its top at the line's top moved down so a
--- smaller font shares the line's baseline (rowFont: the line's largest). Right-justified ones end at `right`
--- (units), the others start at `left`; `room` cuts the text short. Returns its width.
+-- One font string at a line, its top moved down so a smaller font shares the line's baseline (rowFont: the largest).
+-- Right-justified ones end at `right`, the others start at `left` (units); `room` cuts the text. Returns its width.
 local function put(fs, text, size, c, top, rowFont, left, right, room, family)
 	if not text or text == "" then
 		fs:Hide()
@@ -118,9 +108,9 @@ local function put(fs, text, size, c, top, rowFont, left, right, room, family)
 	return w
 end
 
-K.TrayPut = put -- for UI/Drawer/TrayItems.lua's party count
+K.TrayPut = put
 
--- The reputations after the first: a line each (pool F.trayRepLines, made as needed).
+-- The reputations after the first: a line each (pool F.trayRepLines).
 local function repLine(i)
 	local pool = F.trayRepLines
 	local fs = pool[i]
@@ -131,8 +121,7 @@ local function repLine(i)
 	return fs
 end
 
--- A picked step's "From" and "Hand in to" side by side from `top`: a caps label, the name, its zone (cut to a column).
--- With no From (Questie knows no giver) "Hand in to" takes the left column, no gap beside it (the user, 13 Dec 2026).
+-- A picked step's "From" and "Hand in to" side by side; with no From, "Hand in to" takes the left column.
 local function renderCols(cols, top)
 	local T = L.tray
 	local Co = T.cols
@@ -150,7 +139,7 @@ local function renderCols(cols, top)
 	end
 end
 
--- Your progress on a picked step in your log: the goal and its count at the right, or "Ready to turn in" in green.
+-- Your progress on a picked step: the goal and its count, or "Ready to turn in".
 local function renderGoal(g, top)
 	local T = L.tray
 	local G = T.goal
@@ -167,8 +156,7 @@ local function renderGoal(g, top)
 		G.font, T.padL, nil, right - T.padL - nw - (nw > 0 and 6 or 0))
 end
 
--- A picked step's objective, its label ("Objective", or "Do" for one cut short) in the label colour before its words,
--- wrapped to `room`: sets the text and returns how many lines it takes (1 to Layout tray.obj.lines), or nil with none.
+-- A picked step's objective wrapped to `room`: returns its line count (1 to Layout tray.obj.lines), nil with none.
 local function measureObj(fs, text, room, label)
 	local O = L.tray.obj
 	if not text then
@@ -185,8 +173,7 @@ local function measureObj(fs, text, room, label)
 	return math.max(1, math.min(O.lines, n))
 end
 
--- The height model t's lines need, measured before it is drawn (the motion draws it later: UI/Drawer/TrayMotion.lua).
--- The chain's tabs are always Layout tray.h.
+-- The height model t's lines need, measured before drawing (the motion draws later). The tabs are Layout tray.h.
 local function cardHeight(t)
 	local T = L.tray
 	if t.state == "chain" then
@@ -196,9 +183,7 @@ local function cardHeight(t)
 	return Logic.TrayLayout(t, T).h
 end
 
--- The card for model t (Logic.Tray); its lines from Logic.TrayLayout. Returns the height its lines need. The chain's
--- state (a chain, nothing picked) is the tabs instead (the chain overview round, 13 Dec 2026: UI/Drawer/TrayTabs.lua;
--- rw: the chain's rewards).
+-- The card for model t (Logic.Tray): returns its height. A chain with nothing picked is the tabs instead.
 local function renderCard(t, q, chain, rw)
 	local T = L.tray
 	if t.state == "chain" and chain then
@@ -212,8 +197,7 @@ local function renderCard(t, q, chain, rw)
 	local room = right - T.padL
 	t.objLines = measureObj(fs.obj, t.objText, room, t.objLabel)
 	local p = Logic.TrayLayout(t, T)
-	-- the badge, the status at the right (a picked step: its level, in its difficulty colour)
-	local B, xr = T.badge, right - K.TrayClose(ns.S.pick or ns.S.obj, p.badge, right) -- a pick's X, then the status
+	local B, xr = T.badge, right - K.TrayClose(ns.S.pick or ns.S.obj, p.badge, right)
 	local rowFont = (t.status or t.level) and math.max(B.font, B.status) or B.font
 	local sw = t.status and put(fs.status, t.status[1], B.status, colour(t.status[2]), p.badge, rowFont, nil, xr)
 		or put(fs.status, nil)
@@ -221,28 +205,23 @@ local function renderCard(t, q, chain, rw)
 		p.badge, rowFont, nil, xr) + right - xr
 	sw = sw + K.TrayParty(t.party, p.badge, rowFont, right - sw - (sw > 0 and T.party.before or 0))
 	put(fs.badge, t.badge:upper(), B.font, C.traySub, p.badge, rowFont, T.padL, nil, room - sw - (sw > 0 and 6 or 0))
-	-- the title (Morpheus), an objective's count at the right
 	local Ti = T.title
 	local size = #t.title[1] > Ti.long and Ti.small or Ti.font
 	rowFont = t.count and math.max(size, Ti.count) or size
 	local cw = put(fs.count, t.count, Ti.count, C.trayText, p.title, rowFont, nil, right)
 	local tc = t.title[2] == "diff" and diffColour(q and q.level) or colour(t.title[2])
 	put(fs.title, t.title[1], size, tc, p.title, rowFont, T.padL, nil, room - cw - (cw > 0 and 6 or 0), ns.MORPHEUS)
-	-- who · where; a picked step's From | Hand in to
 	put(fs.sub, t.sub and t.sub[1], T.sub.font, t.sub and colour(t.sub[2]) or C.traySub, p.sub or 0, T.sub.font, T.padL,
 		nil, room)
 	renderCols(t.cols, p.cols)
-	-- a picked step's objective (measured above)
 	if p.obj then
 		fs.obj:ClearAllPoints()
 		fs.obj:SetPoint("TOPLEFT", F.trayCard, "TOPLEFT", U(T.padL), -U(p.obj))
 		fs.obj:Show()
 	end
-	-- your progress on a picked step (no bar under it, nor under an objective's count: the user, 13 Dec 2026)
 	renderGoal(t.goal, p.goal)
 	K.TrayChips(p.chips and t.chips or {}, p.chips)
 	K.SetRule(F.trayRule, F.trayCard, T.padL, p.rule, room, T.rule.h)
-	-- "... gives", the XP icon and its white number at the right
 	local G = T.gives
 	rowFont = t.xp and math.max(G.font, G.xp) or G.font
 	local xw = put(fs.xp, t.xp and Logic.Fmt(t.xp), G.xp, C.xpWhite, p.gives, rowFont, nil, right)
@@ -255,11 +234,10 @@ local function renderCard(t, q, chain, rw)
 	end
 	local xr = t.xp and xw + G.iconGap + G.icon + 6 or 0
 	put(fs.label, t.label, G.font, C.trayLabel, p.gives, rowFont, T.padL, nil, room - xr)
-	-- the items, money and reputation right of them; or money and reputation on one line
 	local I = T.item
 	local money = t.money and ns.MoneyText(t.money)
 	local reps = t.reps or {}
-	local more = 0 -- reputation lines past the first
+	local more = 0
 	if p.items then
 		local iw = K.TrayItems(t.choose, t.fixed, p.items)
 		local free = right - (T.padL + iw + I.after)
@@ -305,17 +283,15 @@ local function renderCard(t, q, chain, rw)
 	for i = more + 1, #F.trayRepLines do
 		F.trayRepLines[i]:Hide()
 	end
-	-- an objective's "Then turn in to ..."
 	local A = T.after
 	put(fs.after, t.after and t.after.text, A.font, t.after and colour(t.after.colour) or C.traySub, p.after or 0,
 		A.font, T.padL, nil, room)
 	return p.h
 end
 
--- Draws the panel for the selected quest (only while the pane is open): its model, its box (on a chain: on the
--- footer's foot, as high as its lines need, at least Layout tray.h; with no chain: from the map down, the objectives
--- first), its plate and seam. The chain's scroll area ends at its seam (ChainRender.lua reads F.trayLift); when that
--- changes outside a pane render, the pane is drawn again.
+-- Draws the panel for the selected quest while the pane is open: on a chain it sits on the footer's foot, at least
+-- Layout tray.h high; with no chain it runs from the map down. ChainRender.lua reads F.trayLift; a change outside a
+-- pane render redraws the pane.
 function ns.RenderTray()
 	if not (F.tray and ns.DrawerIsOpen()) then
 		return
@@ -335,16 +311,16 @@ function ns.RenderTray()
 	if chain then
 		info.rewards = Logic.ChainRewards(chain, Q.RepOf)
 		local r = S.pick and chain.rows[S.pick]
-		info.step = r and M.byId[r.id] or nil -- a picked step in your log: your progress on it
+		info.step = r and M.byId[r.id] or nil
 	end
 	local pr = chain and S.pick and chain.rows[S.pick]
-	if pr then -- the picked step's own items; the other members on it (Data/Party.lua)
+	if pr then
 		info.stepItems = Q.PanelItems(pr.id)
 		local who, size = ns.Party.Who(pr)
 		info.party = #who > 0 and { who = who, size = size } or nil
 	end
-	if not chain or (not (S.pick and chain.rows[S.pick]) and obj ~= nil) then -- the quest's own rewards: read only
-		info.quest = Q.QuestRewards(q.id) -- when shown (the objective, the turn-in, a quest with no chain)
+	if not chain or (not (S.pick and chain.rows[S.pick]) and obj ~= nil) then -- own rewards, read only when shown
+		info.quest = Q.QuestRewards(q.id)
 	end
 	local t = Logic.Tray(q, chain, S.pick, info, obj)
 	F.trayState = t.state
@@ -366,13 +342,13 @@ function ns.RenderTray()
 		top = W.y + H.cap + H.line + (F.mapH or 0)
 		h = Sec.b0 - top
 		local g = Logic.TrayGoals(q.goals, e and e.obj)
-		for _, o in ipairs(ctx and ctx.pl and ctx.pl.objs or {}) do -- each goal's place: a row's click picks it
+		for _, o in ipairs(ctx and ctx.pl and ctx.pl.objs or {}) do
 			local r = o.gi and g.rows[o.gi]
 			if r then
 				r.key, r.z = o.i, o.z
 			end
 		end
-		if g.total == 0 and (g.text or "") == "" then -- nothing to lead with: the card alone
+		if g.total == 0 and (g.text or "") == "" then
 			ns.HidePlaces()
 			cardY = 0
 		else

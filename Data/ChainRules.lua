@@ -1,19 +1,16 @@
--- Clean Quest Log: the quest chain rules, pure (Logic's chain section, PLAN.md 4.8): a port of the mock's chain
--- generator (tools/reference/gen_data.py chain_rows 36-85 over questdb.py chain 186-231) and the drawer's
--- open rule, so the offline tests (test_chain's fixtures) can check it against the mock exactly.
+-- Clean Quest Log: the quest chain rules, pure (Logic's chain section): the chain generator and the drawer's open rule.
 local _, ns = ...
-local Logic = ns.Logic -- created in Core/Rules.lua
+local Logic = ns.Logic
 
 local max = math.max
 local tostring, type, ipairs, pairs = tostring, type, ipairs, pairs
 
-------------------------------------------------------------------------------------------------------------------------
--- Quest chain (questdb.py chain() + gen_data.py chain_rows())
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Quest chain
+----------------------------------------
 Logic.FACTION_MASK = { Alliance = 77, Horde = 178 }
 Logic.CHAIN_LIMIT = 150
 
--- questdb.ids(): a number or a list of numbers -> positive ids in order.
 local function ids(v, out)
 	out = out or {}
 	if type(v) == "number" then
@@ -31,9 +28,8 @@ local function ids(v, out)
 end
 Logic.Ids = ids
 
--- The place of a quest's giver or turn-in from its startedBy / finishedBy ({ npcs, objects, items }): the first NPC,
--- else the first object (Questie's and Kerzo's order; the mock read NPCs only, and the user chose objects too on
--- 9 Dec 2026). Items have no place. `place(id, kind)` looks one up ("npc" / "object"); nil when there is none.
+-- The place of a quest's giver or turn-in (startedBy / finishedBy): the first NPC, else the first object (Questie's and
+-- Kerzo's order); items have none. `place(id, kind)` looks up ("npc" / "object"); nil when none.
 function Logic.FirstPlace(by, place)
 	if type(by) ~= "table" then
 		return nil
@@ -47,9 +43,8 @@ function Logic.FirstPlace(by, place)
 	return oid and place(oid, "object") or nil
 end
 
--- The breadth-first walk with longest-path step numbers (questdb.chain). db.quest(id) returns the raw QuestieDB
--- fields (or nil). Returns the nodes as { id, step, rec } sorted by (step, id); a node in a cycle has step nil and
--- sorts last, as there.
+-- The breadth-first walk with longest-path step numbers: nodes { id, step, rec } sorted by (step, id); a node in a
+-- cycle has step nil and sorts last. db.quest(id) returns the raw QuestieDB fields (or nil).
 function Logic.ChainWalk(qid, db)
 	local limit = Logic.CHAIN_LIMIT
 	local recs = {}
@@ -140,8 +135,6 @@ function Logic.ChainWalk(qid, db)
 	return out
 end
 
--- Whether a quest is open to the player's faction (gen_data.alliance): excluded only when requiredRaces is a
--- non-zero number sharing no bit with the faction mask. mask nil (unknown faction) filters nothing.
 function Logic.FactionOK(rec, mask)
 	if not mask then
 		return true
@@ -153,11 +146,9 @@ function Logic.FactionOK(rec, mask)
 	return Logic.Band(races, mask) ~= 0
 end
 
--- The drawer's rows (gen_data.chain_rows). db: { quest(id) -> raw fields, place(npcID) -> { name, zone, x, y } or
--- nil, zoneName(zoneOrSort) -> string or nil, xp(id) -> number or nil }. Returns { total, current, rows } or nil when
--- the chain has one step or fewer after the faction filter. A row per quest: { id, step, range (the step as text),
--- title, level, req, xp, zone, start, end, obj, state, rec }. The mock merged same-titled steps into one row
--- ("Crown of the Earth" 4-11); the user asked for every quest on 12 Dec 2026, so they stay apart.
+-- The drawer's rows. db: { quest(id) -> raw fields, place(npcID) -> { name, zone, x, y } or nil, zoneName(zoneOrSort),
+-- xp(id) }. Returns { total, current, rows } or nil when the chain has one step or fewer after the faction filter.
+-- A row per quest (same-titled steps stay apart): { id, step, range, title, level, req, xp, zone, ... rec }.
 function Logic.Chain(qid, db, mask)
 	local walk = Logic.ChainWalk(qid, db)
 	local steps, curRaw = {}, nil
@@ -185,7 +176,7 @@ function Logic.Chain(qid, db, mask)
 	end
 	local curStep = curRaw and renum[curRaw]
 	if not curStep then
-		return nil -- the quest itself is filtered out or in a cycle: no chain to show
+		return nil
 	end
 	local rows = {}
 	for _, s in ipairs(steps) do
@@ -220,7 +211,6 @@ function Logic.Chain(qid, db, mask)
 	return { total = total, current = curStep, rows = rows }
 end
 
--- The row the drawer opens by default (renderDrawer): the next step, else the current one.
 function Logic.DefaultStep(chain)
 	if not chain then
 		return nil
@@ -247,7 +237,7 @@ function Logic.ChainXP(chain)
 end
 
 -- The chain's rewards for the tabs: xp = every row's, steps = the chain's length, rep = reputation summed per faction
--- over every row's quest (largest first, then by faction ID; zero sums left out); repOf(id) -> { { id, amount, name } }.
+-- (largest first, then faction ID; zero sums left out); repOf(id) -> { { id, amount, name } }.
 function Logic.ChainRewards(chain, repOf)
 	local out = { xp = Logic.ChainXP(chain), steps = chain.total, rep = {} }
 	local by, list = {}, {}
@@ -276,8 +266,7 @@ function Logic.ChainRewards(chain, repOf)
 	return out
 end
 
--- The drawer is open only while the player wants it and the selected quest has a chain (syncDrawer); the wish is
--- kept when it can't be honoured.
+-- The drawer is open only while the player wants it and the selected quest has a chain; the wish is kept otherwise.
 function Logic.DrawerOpen(want, hasChain)
 	return (want and hasChain) and true or false
 end

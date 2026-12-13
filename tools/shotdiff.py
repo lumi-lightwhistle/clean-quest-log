@@ -1,5 +1,4 @@
-"""The in-game pixel check (docs/history/RESTRUCTURE-PLAN.md 5.4; the procedure and its /run probes: docs/testing.md, "In game: the
-pixel check"). It compares the game's own screenshots of one region before and after a change, against the noise floor
+"""The in-game pixel check (docs/history/RESTRUCTURE-PLAN.md 5.4; the procedure and its /run probes: docs/probes.md). It compares the game's own screenshots of one region before and after a change, against the noise floor
 of two shots of the old build, and checks the XP bar's shimmer moves over a burst of frames. Settings and
 measurements live in tools/shotdiff.json; nothing here touches the game or its folder.
 
@@ -529,7 +528,7 @@ def self_test():
 
 # ---------------------------------------------------------------------------------------------------- main
 def main():
-    ap = argparse.ArgumentParser(description="The in-game pixel check (docs/testing.md).")
+    ap = argparse.ArgumentParser(description="The in-game pixel check (docs/probes.md).")
     ap.add_argument("--self-test", action="store_true", help="check every rule on synthetic images")
     ap.add_argument("--config", type=Path, default=CONFIG, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="cmd")

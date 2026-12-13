@@ -1,5 +1,5 @@
--- Clean Quest Log: the XP bar's tooltip (T1: one tooltip, the part under the pointer lit) and the one owner that
--- picks the part under the pointer. The lines come from Logic.XPTip5 (UI/Footer/XPRules.lua).
+-- Clean Quest Log: the XP bar's tooltip (lines from Logic.XPTip5) and the one owner that picks the part under the
+-- pointer.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -13,9 +13,9 @@ local function selected()
 	return M and S.sel and M.byId[S.sel] or nil
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The painted bar's tooltip: T1 (the design round's build D, dr.js tipLines "T1")
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The bar's tooltip
+----------------------------------------
 local function rgb(c)
 	return math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5)
 end
@@ -36,7 +36,6 @@ local function swatch(key)
 	return strip(n, n, C.xpfTip[key])
 end
 
--- The mini bar: each part's whole pixels, then the empty track to the bar's width.
 local function miniBar(parts)
 	local T = L.xpf.tip
 	local s, used = {}, 0
@@ -53,7 +52,7 @@ local function miniBar(parts)
 	return table.concat(s)
 end
 
--- The lit row's light (.hi): our own frame over the tooltip (nothing is added to GameTooltip), on the row's line.
+-- The lit row's light: our own frame over the tooltip, on the row's line.
 local function hiFrame()
 	local hi = F.xpTipHi
 	if not hi then
@@ -92,7 +91,6 @@ local function light(n)
 	hi:Show()
 end
 
--- T1 for the part kind ("cur", "ready", "sel") as GameTooltip lines.
 function ns.XPTooltip5(owner, kind)
 	local M = ns.M
 	local Y = F.xpf
@@ -128,7 +126,7 @@ function ns.XPTooltip5(owner, kind)
 			local v = line.vcol == "ice" and ice or (line.vcol == "tag" and tag or C.white)
 			GameTooltip:AddDoubleLine(swatch(line.swatch) .. " " .. line.key, line.value, 1, 1, 1, v[1], v[2], v[3])
 			if line.hi then
-				lit = i -- one tooltip line per model line
+				lit = i
 			end
 		end
 	end
@@ -136,15 +134,12 @@ function ns.XPTooltip5(owner, kind)
 	light(lit)
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- One owner for the bar's tooltips (both bars)
-------------------------------------------------------------------------------------------------------------------------
--- The bar's hit frame owns its tooltips and the pointer's x picks the part under it. opt.spans() lists the parts as
--- { key, left, right } (screen x, the hit frame's scale; a part not shown is nil), opt.show(hit, key) draws the
--- tooltip for a key ("bar" off every part); opt.enter / opt.leave run as the pointer comes and goes. Leaving a part
--- takes EDGE units past its ends, so its edges don't flicker: the part the pointer was on is tested first, widened.
--- Parts can nest (a ready selected quest's dashes lie on the ready segment): the narrowest under the pointer wins.
--- Classic's bar has one part, the ready segment (its own tooltip; the bar's elsewhere); the painted bar has three (T1).
+----------------------------------------
+-- One owner for the bar's tooltips
+----------------------------------------
+-- The bar's hit frame owns its tooltips; the pointer's x picks the part. opt.spans() lists { key, left, right } (screen
+-- x; nil when not shown), opt.show(hit, key) draws a key's tooltip ("bar": no part), opt.enter / opt.leave run as the
+-- pointer comes and goes. Leaving a part takes EDGE units of slack, so edges don't flicker. Parts nest: narrowest wins.
 local EDGE = 1.5
 
 local function pick(hit, spans, was)

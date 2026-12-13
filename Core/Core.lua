@@ -1,15 +1,15 @@
--- Clean Quest Log: namespace, Public, event hub, combat flag, Print, public API, slash /cql (PLAN.md 4.1).
+-- Clean Quest Log: namespace, Public, event hub, combat flag, Print, public API, slash /cql.
 -- Saved settings live in Settings/Settings.lua, the ideas in Settings/Ideas.lua.
 local ADDON, ns = ...
 
--- The public table: CleanQuestTracker calls CleanQuestLog.OpenQuest(questID) through pcall (PLAN.md A6).
+-- The public table: CleanQuestTracker calls CleanQuestLog.OpenQuest(questID) through pcall.
 local API = rawget(_G, "CleanQuestLog") or {}
 CleanQuestLog = API
 API._internal = ns -- for the offline tests only; nothing in the add-on reads it
 
-------------------------------------------------------------------------------------------------------------------------
--- Secret values (R14): every number from the game passes this before arithmetic; a secret skips that update.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Secret values: every number from the game passes this before arithmetic; a secret skips that update.
+----------------------------------------
 function ns.Public(v)
 	local secret = rawget(_G, "issecretvalue")
 	if secret and v ~= nil then
@@ -21,9 +21,9 @@ function ns.Public(v)
 	return v
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Events
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local handlers = {}
 local hub = CreateFrame("Frame")
 
@@ -54,7 +54,7 @@ hub:SetScript("OnEvent", function(_, event, ...)
 	end
 end)
 
--- Combat: PLAYER_REGEN_DISABLED can arrive before or after lockdown starts; either one counts (R5).
+-- Combat: PLAYER_REGEN_DISABLED can arrive before or after lockdown starts; either one counts.
 ns.combat = false
 ns.On("PLAYER_REGEN_DISABLED", function()
 	ns.combat = true
@@ -76,9 +76,9 @@ function ns.Print(msg)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Public API (PLAN.md 4.12): wired in Core/Input.lua, so a call before PLAYER_LOGIN just answers false.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Public API: ns.OpenQuest / ns.Toggle come from App/Lifecycle.lua, so a call before PLAYER_LOGIN just answers false.
+----------------------------------------
 function API.OpenQuest(questID)
 	if ns.OpenQuest then
 		return ns.OpenQuest(questID) and true or false
@@ -92,9 +92,9 @@ function API.Toggle()
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Slash: /cql toggles; /cql check [questID] prints the in-game self-check (Core/Input.lua).
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Slash: /cql toggles; /cql check [questID] prints the in-game self-check (App/Check.lua).
+----------------------------------------
 SLASH_CLEANQUESTLOG1 = "/cql"
 SlashCmdList.CLEANQUESTLOG = function(msg)
 	msg = tostring(msg or ""):gsub("^%s+", ""):gsub("%s+$", "")

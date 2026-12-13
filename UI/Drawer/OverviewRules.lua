@@ -1,10 +1,7 @@
--- Clean Quest Log: the chain panel's tabs, pure rules with no frames (the chain overview round, all picked 13 Dec 2026:
--- Overview O8, Route R2, Rewards W1, XP & rep G1; ..\CQL-session-prompts\24-chain-overview\BUILD-PLAN.md and its
--- mock's r3.js / r2.js): where each step takes you, the route's legs and its places, the rewards a step at a time
--- and the one that leads, and the Overview's number strip (your XP line and standing rows: UI/Drawer/GainRules.lua).
--- UI/Drawer/TrayTabs.lua and TrayLists.lua draw them; the offline tests (test_overview) check them exactly.
+-- Clean Quest Log: the chain panel's tabs, pure rules (no frames): where each step takes you, the route's legs and
+-- places, rewards by step, and the Overview's number strip. TrayTabs.lua and TrayLists.lua draw them; tests check them.
 local _, ns = ...
-local Logic = ns.Logic -- created in Core/Rules.lua
+local Logic = ns.Logic
 
 local DOT, NDASH = " \194\183 ", "\226\128\147"
 
@@ -17,12 +14,10 @@ local function has(list, v)
 	return false
 end
 
--- "+75" / "-25" / "0".
 function Logic.Signed(n)
 	return (n > 0 and "+" or "") .. Logic.Fmt(n)
 end
 
--- "Step 3", "Steps 3-5" (an en dash) or "Steps 3, 5, 9" (the mock's range()).
 function Logic.StepRange(list)
 	local n = #list
 	if n == 0 then
@@ -35,16 +30,14 @@ function Logic.StepRange(list)
 	return "Steps " .. table.concat(list, ", ")
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Where a step takes you (the plan's 2.1; the mock's data/objz.py)
-------------------------------------------------------------------------------------------------------------------------
--- The classic raids by area ID (Questie's ZoneDB knows which areas are instances, not which are raids): Molten Core,
--- Onyxia's Lair, Blackwing Lair, Zul'Gurub, the Ruins and Temple of Ahn'Qiraj, Naxxramas.
+----------------------------------------
+-- Where a step takes you
+----------------------------------------
 Logic.RAIDS = { [2717] = true, [2159] = true, [2677] = true, [1977] = true, [3429] = true, [3428] = true,
 	[3456] = true }
 
--- The zone most of a step's objectives are in: counts { [zoneID] = weight } (a spawner's zone 1, an area to reach 3),
--- order the zone IDs as first seen (a tie goes to the first). nil with none.
+-- The zone most of a step's objectives are in: counts { [zoneID] = weight } (a spawner's zone 1, an area to reach 3);
+-- order is first seen (a tie goes to the first). nil with none.
 function Logic.TopZone(counts, order)
 	local best, bw
 	for _, z in ipairs(order or {}) do
@@ -56,19 +49,17 @@ function Logic.TopZone(counts, order)
 	return best
 end
 
--- Where a step takes you, the first known of: its objectives' zone (obj), the dungeon it is filed under (inst), where
--- you hand it in (to), where you pick it up (from), the zone it is filed under (filed). The filed zone, the quest
--- log's header, is only a fallback: for a quarter of chains it is somewhere you don't go (The Missing Diplomat files
--- all 17 steps under Stormwind City).
+-- Where a step takes you: its objectives' zone (obj), else the dungeon it is filed under (inst), where you hand it in
+-- (to), pick it up (from), or its filed zone. Filed is a fallback only: The Missing Diplomat files all 17 steps
+-- under Stormwind City.
 function Logic.StepAt(c)
 	return c.obj or c.inst or c.to or c.from or c.filed
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The steps, their legs and places (Route R2: the mock's stepsOf, legsOf, placesOf)
-------------------------------------------------------------------------------------------------------------------------
--- Each row's step and its three places: placesOf(row) -> { from, at, to } (each a place { name, k }: k 0 a zone, 1 a
--- dungeon, 2 a raid; nil unknown). Returns { { n, id, title, level, xp, from, at, to } } in the rows' order.
+----------------------------------------
+-- The steps, their legs and places
+----------------------------------------
+-- Each row's step and its places: placesOf(row) -> { from, at, to } (each { name, k }: k 0 zone, 1 dungeon, 2 raid).
 function Logic.ChainSteps(chain, placesOf)
 	local out = {}
 	for _, r in ipairs(chain and chain.rows or {}) do
@@ -79,10 +70,9 @@ function Logic.ChainSteps(chain, placesOf)
 	return out
 end
 
--- A leg each time the chain moves you, in order (walking each step's pick up, where it takes you and hand in): { name,
--- k, steps, range, does (the steps you do there), state ("done", "cur" or "ahead"), only ("hand in", "pick up" or
--- "hand in, pick up" for a stop where you only do that), line ("Steps 1-4", "Step 9 · hand in") }. A step that moves
--- you belongs to both legs it joins, so a leg's steps can overlap the next one's. cur: your step. nil with no places.
+-- A leg each time the chain moves you: { name, k, steps, range, does, state ("done", "cur", "ahead"), only ("hand in",
+-- "pick up" or both, for a stop where you only do that), line ("Steps 1-4") }. A step that moves you belongs to both
+-- legs it joins. cur: your step. nil with no places.
 function Logic.Legs(steps, cur)
 	local legs, here, first = {}, nil, {}
 	for _, s in ipairs(steps) do
@@ -132,8 +122,6 @@ function Logic.Legs(steps, cur)
 	return legs
 end
 
--- Every place in the order you first go there: { name, k, steps (every step that touches it) }; Route's count, the
--- strip's dungeons and zones and their hovers.
 function Logic.ChainPlaces(steps)
 	local out, by = {}, {}
 	for _, s in ipairs(steps) do
@@ -154,15 +142,13 @@ function Logic.ChainPlaces(steps)
 	return out
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Rewards a step at a time (Rewards W1, the Overview's reward and Before it)
-------------------------------------------------------------------------------------------------------------------------
--- A group per row that gives items, in the rows' order: { n, id, title, items, kind, nChoice, choice, state ("done",
--- "cur" or "ahead" against cur) }. kind (Logic.GiveSplit's rule, the user's labels, 13 Dec 2026): "one" (choose one of
--- them), "split" (one of the first nChoice, plus the rest), "some" (several from the database's index, which can't
--- tell: one or more of them) or nil (one item, or all given); choice = any kind. itemsOf(id) -> { items, choose,
--- nChoice, guess } or nil while unknown (Q.PanelItems). Returns the groups, the items' count (the Rewards tab's) and
--- whether any step is still unknown.
+----------------------------------------
+-- Rewards a step at a time
+----------------------------------------
+-- A group per row that gives items: { n, id, title, items, kind, nChoice, choice, state ("done", "cur", "ahead" against
+-- cur) }. kind (Logic.GiveSplit): "one", "split" (one of the first nChoice, plus the rest), "some" (database items that
+-- can't tell: one or more) or nil (one item, or all given). itemsOf(id) -> { items, choose, nChoice, guess } or nil
+-- while unknown (Q.PanelItems). Returns the groups, the items' count and whether any step is unknown.
 function Logic.RewardGroups(chain, itemsOf, cur)
 	local out, count, pending = {}, 0, false
 	for _, r in ipairs(chain and chain.rows or {}) do
@@ -183,8 +169,6 @@ function Logic.RewardGroups(chain, itemsOf, cur)
 	return out, count, pending
 end
 
--- A group's words in the Rewards tab, right of its icons (the user's labels, 13 Dec 2026; the Overview's lead shows
--- the first item's name and "+N more" instead).
 function Logic.KindWords(g)
 	local n = #(g.items or {})
 	if g.kind == "one" then
@@ -196,8 +180,7 @@ function Logic.KindWords(g)
 	end
 end
 
--- The reward the Overview leads with: the end's (the last step's), else the chain's last reward; and the ones before
--- it (every other group not on the last step). nil, {} with no rewards.
+-- The reward the Overview leads with (the last step's, else the last) and the ones before it. nil, {} if none.
 function Logic.LeadReward(groups, total)
 	local lead
 	for _, g in ipairs(groups) do
@@ -222,8 +205,6 @@ function Logic.LeadReward(groups, total)
 	return lead, before
 end
 
--- The line under the lead reward: "At the end · 16 steps · you're on 10", "Step 12 of 16 · you're on 10"; with no
--- reward "16 steps · you're on 10".
 function Logic.LeadLine(lead, total, cur)
 	local on = "you're on " .. tostring(cur or "?")
 	if lead and lead.n ~= total then
@@ -233,13 +214,12 @@ function Logic.LeadLine(lead, total, cur)
 	return lead and ("At the end" .. DOT .. prog) or prog
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The Overview's number strip (O8)
-------------------------------------------------------------------------------------------------------------------------
--- The boxes, in order, at most 4: XP, Rep (the biggest gain, more: the other gaining factions), Loss (only with a
--- loss, red), the dungeons (Dungeon / Dungeons / Instances with a raid among them) else the zones, Levels. o: { xp,
--- rep = { { name, amount } } (summed per faction), places = Logic.ChainPlaces, levels = { lo, hi } }. A box: { key,
--- label (caps in the panel), text, icon ("xp", "rep", "Dungeon" or "Raid"), more (+N), red }.
+----------------------------------------
+-- The Overview's number strip
+----------------------------------------
+-- The boxes, at most 4: XP, Rep (biggest gain; more: other gains), Loss (red), the dungeons (or zones), Levels.
+-- o: { xp, rep = { { name, amount } }, places = Logic.ChainPlaces, levels = { lo, hi } }. A box: { key, label, text,
+-- icon ("xp", "rep", "Dungeon" or "Raid"), more (+N), red }.
 function Logic.OverviewStrip(o)
 	local out = {}
 	if o.xp and o.xp > 0 then
@@ -293,7 +273,6 @@ function Logic.OverviewStrip(o)
 	return out
 end
 
--- The steps' lowest and highest level: { lo, hi }, or nil with none known.
 function Logic.ChainLevels(chain)
 	local lo, hi
 	for _, r in ipairs(chain and chain.rows or {}) do
@@ -305,8 +284,7 @@ function Logic.ChainLevels(chain)
 	return lo and { lo, hi } or nil
 end
 
--- Where each box starts: each as wide as widths[i], `gutter` between them, the room left over shared equally to the
--- boxes (not the gutters), from x0. Returns the left edges; a rule sits in each gutter's middle.
+-- Where each box starts: widths[i] wide, `gutter` between, spare room shared by the boxes. Returns the left edges.
 function Logic.StripX(widths, room, gutter, x0)
 	local n, tot = #widths, 0
 	for _, w in ipairs(widths) do

@@ -1,20 +1,17 @@
--- Clean Quest Log: the chain's tabbed panel (the chain overview round, all picked 13 Dec 2026: ..\CQL-session-prompts\
--- 24-chain-overview\BUILD-PLAN.md; the mock's r3.js strip(), tabbed() and O8). With a chain shown and no step or map
--- place picked, the selection panel (UI/Drawer/Tray.lua) is four tabs on its card: Overview (the reward, Before it
--- and the number strip on the foot), Route, Rewards and XP & rep (UI/Drawer/TrayLists.lua draws those three, in a
--- body that scrolls as the chain pane does). The picked tab is saved (db.chainTab, Settings/Settings.lua). What they
--- say comes from UI/Drawer/OverviewRules.lua; every size is Layout tray.tabs.
+-- Clean Quest Log: the chain's tabbed panel. With a chain shown and nothing picked, the selection panel (Tray.lua) is
+-- four tabs: Overview, Route, Rewards and XP & rep (TrayLists.lua draws the last three in a scrolling body). The picked
+-- tab is db.chainTab; content comes from OverviewRules.lua; sizes are Layout tray.tabs.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 local Logic = ns.Logic
-local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
+local K = ns.DrawerKit
 
 local U = ns.U
 
 local XP_ICON = "Interface\\Icons\\XP_Icon"
-local REP_ICON = "Interface\\Icons\\Achievement_Reputation_01" -- the game's handshake (the user, 13 Dec 2026)
+local REP_ICON = "Interface\\Icons\\Achievement_Reputation_01"
 K.XP_ICON = XP_ICON
 
 local TABS = { { "over", "Overview" }, { "route", "Route" }, { "rw", "Rewards" }, { "gain", "XP & Rep" } }
@@ -24,9 +21,9 @@ local function code(c)
 end
 K.Code = code
 
-------------------------------------------------------------------------------------------------------------------------
--- Building: the strip, the Overview's body and the lists' scrolling body
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Building: the strip and the bodies
+----------------------------------------
 local function tabClick(self)
 	ns.SetChainTab(self.id)
 end
@@ -40,7 +37,7 @@ local function tabLeave(self)
 	self.fs:SetTextColor(c[1], c[2], c[3])
 end
 
--- The lists' scroll: S.tabOff, through ns.SlimScroll, the wheel's glide and the thumb's drag as the chain pane's.
+-- The lists' scroll: S.tabOff, via ns.SlimScroll (wheel glide and thumb drag as the chain pane's).
 local function tabOff()
 	return ns.S.tabOff or 0
 end
@@ -68,13 +65,12 @@ function K.BuildTabs(card)
 		F.tabButtons[i] = b
 	end
 	F.tabRule = K.MakeRule(tabs)
-	F.tabLine = ns.Solid(tabs, "ARTWORK", C.gold[1], C.gold[2], C.gold[3], 1, 2) -- the picked tab's part of the rule
+	F.tabLine = ns.Solid(tabs, "ARTWORK", C.gold[1], C.gold[2], C.gold[3], 1, 2)
 	local over = CreateFrame("Frame", nil, tabs)
 	F.tabOver = over
 	ns.Place(over, tabs, 0, TB.body, T.w, TB.bodyH)
 	F.tabOverPool = K.Pool(over)
-	-- the lists' body is the panel's own child, one level less deep than the card's, so its thumb's grip stays under
-	-- the seams (L+20); the motion fades it with the card (UI/Drawer/TrayMotion.lua)
+	-- the lists' body is the panel's own child so its thumb's grip stays under the seams (L+20)
 	local area = CreateFrame("Frame", nil, F.tray)
 	F.tabArea = area
 	ns.Place(area, F.tray, 0, TB.body, T.w, TB.bodyH)
@@ -99,7 +95,7 @@ function K.BuildTabs(card)
 	end)
 end
 
--- Every line of the selection panel's card hidden (UI/Drawer/Tray.lua; the chain's tabs take its place).
+-- Every line of the selection panel's card hidden (the tabs replace it).
 function K.HideCard()
 	for _, fs in pairs(F.trayText) do
 		fs:Hide()
@@ -111,13 +107,12 @@ function K.HideCard()
 		fs:Hide()
 	end
 	F.trayXPIcon:Hide()
-	K.TrayParty(nil) -- the party's icon and hover box
-	K.TrayClose(false) -- a pick's X (UI/Drawer/TrayItems.lua)
+	K.TrayParty(nil)
+	K.TrayClose(false)
 	K.TrayChips({}, 0)
 	K.TrayItems({}, {}, 0)
 end
 
--- The tabs are hidden (any panel state but the chain's).
 function K.HideTabs()
 	if F.trayTabs then
 		F.trayTabs:Hide()
@@ -125,9 +120,9 @@ function K.HideTabs()
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The strip (r3.js strip(); one rule under it, the picked tab's part of it gold: the user, 13 Dec 2026)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The strip
+----------------------------------------
 local function drawStrip(cur, counts)
 	local T, TB = L.tray, L.tray.tabs
 	local x = TB.x
@@ -152,10 +147,10 @@ local function drawStrip(cur, counts)
 	K.SetRule(F.tabRule, F.trayTabs, T.padL, TB.ruleY, T.w - T.padL - T.padR, T.rule.h)
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Overview O8 (r3.js lead4(), beforeIcons(), O8)
-------------------------------------------------------------------------------------------------------------------------
--- The strip's hovers: the XP, every faction, the dungeons or zones with their steps.
+----------------------------------------
+-- Overview
+----------------------------------------
+-- The strip's hovers: XP, factions, dungeons or zones with their steps.
 local function xpTip(d)
 	return function()
 		local g, w = C.gold, C.white
@@ -208,7 +203,7 @@ local function placesTip(box)
 	end
 end
 
--- The number strip on the foot: a rule, then the boxes, each as wide as its words, a gutter (and a thin rule) between.
+-- The number strip on the foot: boxes as wide as their words, a rule between.
 local function drawNumbers(p, d, low)
 	local T, O = L.tray, L.tray.tabs.over.strip
 	local boxes = Logic.OverviewStrip({ xp = d.xp, rep = d.rep, places = d.places, levels = d.levels })
@@ -247,8 +242,7 @@ local function drawNumbers(p, d, low)
 			K.Move(p, m.mo, x + m.iw + m.vw + O.moreGap, ny)
 		end
 		if i > 1 then
-			K.Solid(p, C.mapLine, 0.45, x - O.gutter / 2 - O.vrule / 2, sy + O.vruleY, O.vrule, O.vruleH) -- alpha: the
-			-- strip's rules (rgba(154,122,68,.45))
+			K.Solid(p, C.mapLine, 0.45, x - O.gutter / 2 - O.vrule / 2, sy + O.vruleY, O.vrule, O.vruleH) -- alpha: rules
 		end
 		local tip = (b.key == "xp" and xpTip(d)) or ((b.key == "rep" or b.key == "loss") and repTip(d))
 			or (b.list and placesTip(b)) or nil
@@ -258,7 +252,7 @@ local function drawNumbers(p, d, low)
 	end
 end
 
--- The Overview: the reward (the end's, else the last) with its line, Before it, and the strip on the foot.
+-- The Overview: the reward with its line, Before it, and the strip.
 local function drawOverview(d)
 	local p = F.tabOverPool
 	K.Begin(p)
@@ -270,7 +264,7 @@ local function drawOverview(d)
 	local low
 	if lead then
 		local x = T.padL
-		-- the first item, its own tooltip and name, "+N more" after it (the user, 13 Dec 2026: not the group's list)
+		-- the first item with its tooltip, "+N more" after it
 		local it = lead.items[1]
 		K.Item(p, it, x, y + O.iconY, O.icon)
 		x = x + O.icon + O.nameGap
@@ -284,8 +278,7 @@ local function drawOverview(d)
 			K.Move(p, mfs, x + nw + O.moreGap, y + O.nameY)
 		end
 		K.Put(p, Logic.LeadLine(lead, d.total, d.cur), TB.font, C.traySub, y + O.subY, nil, x, nil, R - x)
-		-- Before it: every item the steps before give, one icon each side by side, the first B.max; then "+N"
-		-- (the user, 13 Dec 2026: "up to 4 ... then a plus and how many other rewards", the Rewards tab has them all)
+		-- Before it: one icon per item the earlier steps give, the first B.max, then "+N"
 		local B = O.before
 		local by = B.y
 		K.Caps(p, "Before it", by + B.labelY, T.padL, B.label)
@@ -326,10 +319,10 @@ local function drawOverview(d)
 	K.Done(p)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Rendering
-------------------------------------------------------------------------------------------------------------------------
--- What every tab reads, for the chain: its steps and places, rewards, XP and reputation (rw: Logic.ChainRewards').
+----------------------------------------
+-- What every tab reads for the chain (rw: Logic.ChainRewards).
 local function tabData(chain, rw)
 	local Q = ns.Questie
 	local steps = Logic.ChainSteps(chain, Q.StepPlaces)
@@ -361,8 +354,7 @@ local function tabData(chain, rw)
 			xpLeft) }
 end
 
--- An item the tabs drew without its name has loaded (Forever's cache answers late; 13 Dec 2026, in game the names
--- stayed "?" until the next draw): draw them again.
+-- An item drawn without its name has loaded (Forever's cache answers late): redraw.
 ns.On("GET_ITEM_INFO_RECEIVED", function(_, id)
 	if F.tabWant and F.tabWant[id] and F.trayTabs and F.trayTabs:IsShown() then
 		F.tabWant[id] = nil
@@ -370,8 +362,8 @@ ns.On("GET_ITEM_INFO_RECEIVED", function(_, id)
 	end
 end)
 
--- Draws the tabs for chain (q: the selected quest; rw: the chain's rewards, Logic.ChainRewards). The lists open
--- scrolled to your step whenever the quest or the tab changes; an ordinary redraw keeps their scroll.
+-- Draws the tabs for chain (q: the selected quest; rw: Logic.ChainRewards). Lists open scrolled to your step when the
+-- quest or tab changes.
 function K.RenderTabs(chain, q, rw)
 	local TB = L.tray.tabs
 	local d = tabData(chain, rw or {})

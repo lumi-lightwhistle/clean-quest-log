@@ -4,7 +4,7 @@
 -- numbers the mock's own bar5 gives for its nine presets (..\CQL-session-prompts\10-xp-bar\site\xp.js, app.js;
 -- BW 771, rad 6); since the design round's build D its tooltip T1 (Logic.XPTip5)
 -- and its motion (Logic.XPMotion) against dr.js / dr.css.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local BW, RAD, MINSEG = 771, 6, 3
 local R22 = 3975 -- the four ready quests: 625 + 1,350 + 250 + 1,750 ("... and that note you found")
 local SEL = { alther = { title = "Alther's Mill", xp = 1650 }, solomon = { title = "Solomon's Law", xp = 1850 },

@@ -1,27 +1,22 @@
--- Clean Quest Log: the zone map's pure rules, no frames (build 3, the mock P's map.js and app.js mapCtx, focusPt,
--- placesHTML and trayHTML): a quest's places (Questie's objectives matched to the log's goals, the turn-in), the zones
--- it touches, which zone the map shows, spawn points grouped into areas, the view's zoom and offset, a pin held on the
--- view's edge, close pins grouped under a "+N" bead, and the "Where to go" rows, so the offline tests check them.
+-- Clean Quest Log: the zone map's pure rules, no frames: places, zones, spawn areas, the view, edge and close pins.
 local _, ns = ...
-local Logic = ns.Logic -- created in Core/Rules.lua
+local Logic = ns.Logic
 local L = ns.Layout
 
 local min, max, sqrt, atan2 = math.min, math.max, math.sqrt, math.atan2
 
--- The map art's canvas in pixels (the game's world-map canvas as the mock's art had it; only its aspect matters).
+-- The map art's canvas in pixels (only its aspect matters).
 local MW, MH = 1024, 683
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- A quest's places
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function lower(s)
 	return (tostring(s or ""):lower():gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
--- Which of the log's goals each objective is: first the goals named exactly as an objective; then, longest objective
--- name first (so "Wolf Pelt" takes "Wolf Pelt: 2/5" before "Wolf" can), the goal that contains the name or is
--- contained in it; else, when the lists are the same length, the goal at its index. Returns { [objective i] =
--- goal j } and the set of goals used.
+-- Which log goal each objective is: exact names first; then, longest name first, a goal containing or contained in it;
+-- else the goal at the same index when the lists match. Returns { [obj i] = goal j } and the goals used.
 function Logic.MatchGoals(objs, goals)
 	goals = goals or {}
 	local out, used = {}, {}
@@ -71,8 +66,8 @@ function Logic.MatchGoals(objs, goals)
 	return out, used
 end
 
--- An objective's zone and points: the quest's own zone when it has points there, else the zone with the most points;
--- a dungeon when it has none outside one ("inside"). Returns z, pts (nil when none), why ("inside" or nil).
+-- An objective's zone and points: the quest's zone when it has points there, else the zone with most; a dungeon when
+-- none outside one. Returns z, pts (nil when none), why ("inside" or nil).
 local function pickZone(spawns, questZone, isDungeon)
 	local best, bestN, dungeon
 	for z, pts in pairs(spawns or {}) do
@@ -104,7 +99,6 @@ local function pickZone(spawns, questZone, isDungeon)
 	return nil, nil, nil
 end
 
--- The kind a log goal with no Questie objective is drawn as.
 local function goalKind(g)
 	local t = lower(g.text or g.name)
 	if t:find("slain", 1, true) or t:find("kill", 1, true) then
@@ -113,10 +107,8 @@ local function goalKind(g)
 	return "interact"
 end
 
--- The quest's places: { objs = { { i, name, kind, z, pts, why, goal = { have, need, text }, gi, done } }, end = { name,
--- z, x, y, ready } }. q: the model's quest (goals, ready); raw: Questie's objectives (Q.Objectives); ctx: { questZone,
--- turnin (Q.Turnin's place), isDungeon(z) }. Log goals with no Questie objective are kept, with no places. gi: the
--- log goal's index (the selection panel's objective rows pick their place by it).
+-- The quest's places: { objs = { { i, name, kind, z, pts, why, goal, gi, done } }, end = { name, z, x, y, ready } }.
+-- raw: Questie's objectives; ctx: { questZone, turnin, isDungeon(z) }. Log goals with no objective are kept, no places.
 function Logic.MapPlaces(q, raw, ctx)
 	ctx = ctx or {}
 	local isDungeon = ctx.isDungeon or function()
@@ -149,7 +141,6 @@ function Logic.MapPlaces(q, raw, ctx)
 	return { objs = objs, ["end"] = e }
 end
 
--- True when Questie knows no place at all for the quest (no turn-in, no objective with points or inside a dungeon).
 function Logic.NoPlaces(pl)
 	if pl["end"] then
 		return false
@@ -162,8 +153,7 @@ function Logic.NoPlaces(pl)
 	return true
 end
 
--- The zones a quest touches, in the order a player needs them (zonesOf): objectives not done ("objectives", or
--- "inside" for a dungeon), then the turn-in ("turn in"). Returns { { z, what = { ... } } }.
+-- The zones a quest touches in the order needed: objectives not done, then the turn-in.
 function Logic.MapZones(pl)
 	local out = {}
 	local function add(z, what)
@@ -194,8 +184,7 @@ function Logic.MapZones(pl)
 	return out
 end
 
--- The zone the map shows (focusZone): the one the player chose (a chip, a place row), else the picked step's, else
--- the first zone the quest touches, else `fallback` (the quest's own zone).
+-- The zone the map shows: the chosen one, else the picked step's, else the quest's first, else `fallback`.
 function Logic.MapZone(pl, mapZ, pickZ, fallback)
 	if mapZ then
 		return mapZ
@@ -207,11 +196,10 @@ function Logic.MapZone(pl, mapZ, pickZ, fallback)
 	return zs[1] and zs[1].z or fallback
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Areas, the view, the edge and close pins
-------------------------------------------------------------------------------------------------------------------------
--- Spawn points (percent) grouped into areas (clusters): a point joins the first area whose centre is within
--- L.map.cluster map pixels. Returns { x0, x1, y0, y1 (map pixels), cx, cy (percent), n }, the biggest first.
+----------------------------------------
+-- Spawn points (percent) grouped into areas: a point joins the first area within L.map.cluster map pixels.
 function Logic.MapClusters(pts)
 	local R = L.map.cluster
 	local cs = {}
@@ -251,9 +239,7 @@ function Logic.MapClusters(pts)
 	return out
 end
 
--- The view (map.js view): a w x h box showing the map at `zoom` (1 = the whole map across w), centred on cx, cy
--- (percent) as far as the edges allow. Returns { iw, ih, ox, oy, k } (the map's drawn size, its offset, units per
--- map pixel).
+-- The view: a w x h box at `zoom` (1 = whole map across w) centred on cx, cy (percent). Returns { iw, ih, ox, oy, k }.
 function Logic.MapView(w, h, zoom, cx, cy)
 	local aspect = MH / MW
 	local iw = w * (zoom or 1)
@@ -267,13 +253,11 @@ function Logic.MapView(w, h, zoom, cx, cy)
 	return { iw = iw, ih = ih, ox = ox, oy = oy, k = iw / MW }
 end
 
--- A place (percent) in the view's units.
 function Logic.MapPoint(v, x, y)
 	return x / 100 * v.iw - v.ox, y / 100 * v.ih - v.oy
 end
 
--- A pin outside the view is held on its edge (edge()): returns x, y and, when held, the angle it lies at (radians,
--- screen y down). top / bot: the room kept at the top (chips) and the bottom.
+-- A pin outside the view is held on its edge: returns x, y and, when held, its angle (radians); top / bot: room kept.
 function Logic.MapEdge(px, py, w, h, top, bot)
 	local E = L.map.edge
 	top, bot = top or E.m, h - (bot or E.m)
@@ -285,8 +269,8 @@ function Logic.MapEdge(px, py, w, h, top, bot)
 	return x, y, atan2(py - y, px - x)
 end
 
--- Close pins (within L.map.group units) are one place: the first in `pins` (most important first) stays, the rest
--- hide behind a "+N" bead L.map.groupX right of it. Sets pin.hidden; returns the beads { x, y, n, names }.
+-- Pins within L.map.group units are one place: the first stays, the rest hide behind a "+N" bead L.map.groupX right
+-- of it. Sets pin.hidden; returns the beads { x, y, n, names }.
 function Logic.MapGroups(pins)
 	local G = L.map.group
 	local keep, beads = {}, {}
@@ -316,9 +300,8 @@ function Logic.MapGroups(pins)
 	return beads
 end
 
--- Where a zoomed map is centred (focusPt): the picked step, the chosen objective, the turn-in once ready (or chosen),
--- else the first objective area in the zone; a dungeon's middle; the turn-in; the map's middle. step: the picked
--- step's place or nil; obj: S.obj.
+-- Where a zoomed map is centred: the picked step, the chosen objective, the turn-in once ready, else the first
+-- objective area; a dungeon's middle; the turn-in; the map's middle.
 function Logic.MapFocus(pl, z, step, obj)
 	if step and step.zoneID == z and step.x then
 		return step.x, step.y

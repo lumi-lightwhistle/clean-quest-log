@@ -1,16 +1,15 @@
--- Clean Quest Log: the page's Read aloud button (PLAN.md 4.6): Spoken's own round Play button beside the title,
--- bound to the quest, with the mock's toast and tooltip.
+-- Clean Quest Log: the page's Read aloud button: Spoken's own round Play button beside the title, bound to the
+-- quest, with a toast and tooltip.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
-local K = ns.PageKit -- created in UI/Page/PagePane.lua
+local K = ns.PageKit
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
--- Read aloud: Spoken's own round Play button (PLAN.md 4.6, CQT TrackerSpoken.lua, Kerzo puenteSpoken.lua), shown
--- only when Spoken is loaded and has audio for the quest
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Read aloud (as in CQT's TrackerSpoken.lua): shown only when Spoken is loaded and has audio for the quest
+----------------------------------------
 local function speaking(ui, b)
 	if type(ui.StateOf) == "function" then
 		local ok, state = pcall(ui.StateOf, ui, b.questID)
@@ -36,7 +35,7 @@ local function playButton(q)
 			B.play = false
 			return nil
 		end
-		b:Hide() -- shown by the title block once bound
+		b:Hide()
 		b.setPlayState = ui.FollowQueue
 		ns.LevelNew(b)
 		B.play = b
@@ -54,7 +53,6 @@ local function playButton(q)
 	if not pcall(ui.BindPlayButton, ui, b, q.id, q.title or "", "Clean Quest Log's page") then
 		return nil
 	end
-	-- Spoken's click (play, stop, replay), then the mock's toast when a line starts; the mock's tooltip.
 	local bound = b:GetScript("OnClick")
 	b:SetScript("OnClick", function(self, ...)
 		local before = speaking(ui, self)

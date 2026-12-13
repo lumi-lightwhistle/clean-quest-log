@@ -1,18 +1,17 @@
--- Clean Quest Log: building at PLAYER_LOGIN in today's order (the window, the areas, levels, the saved state, the
--- keys), the key and combat handlers, and the Kerzo notice.
+-- Clean Quest Log: building at PLAYER_LOGIN, the key and combat handlers, and the Kerzo notice.
 local _, ns = ...
 local I = ns.Input
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Building, at PLAYER_LOGIN
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 function I.Build()
 	if ns.frame then
 		return
 	end
 	local w = ns.Widths()
-	ns.Layout.SetWidths(w.list, w.page, w.chain) -- every box at the pane widths before anything is placed
-	ns.Layout.SetHeight(ns.Height()) -- and at the window's height (M4)
+	ns.Layout.SetWidths(w.list, w.page, w.chain)
+	ns.Layout.SetHeight(ns.Height())
 	local f = ns.BuildFrame()
 	ns.BuildToolbar()
 	ns.BuildList()
@@ -20,7 +19,7 @@ function I.Build()
 	ns.BuildSections()
 	ns.BuildButtons()
 	ns.BuildDrawer()
-	ns.BuildResize() -- UI/Frame/Resize.lua: the lock and the handles
+	ns.BuildResize()
 	ns.ApplyLevels()
 	f:HookScript("OnShow", I.OnShow)
 	f:HookScript("OnHide", I.OnHide)
@@ -28,7 +27,7 @@ function I.Build()
 	ns.RestoreSelection()
 
 	I.BuildKeys()
-	ns.Redirect.Install() -- App/Redirect.lua: quest requests to the game's log open this window
+	ns.Redirect.Install()
 
 	I.ApplyToggleKeys()
 	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Kerzo Classic Quest Log") then
@@ -38,7 +37,7 @@ end
 
 ns.On("PLAYER_LOGIN", function()
 	I.Build()
-	I.StartWarmUp() -- the first open's work done ahead, once Questie is ready (App/Lifecycle.lua)
+	I.StartWarmUp()
 end)
 ns.On("UPDATE_BINDINGS", function()
 	if I.keyOwner then

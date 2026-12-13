@@ -4,6 +4,37 @@ The user's decisions and the deviations reported to them, word for word from the
 (both now in `docs/history/`). Don't undo a decision or "fix" a deviation unless the user asks. Add new decisions
 here with their date.
 
+## Index by area
+The sections below (and their numbered items or bold lead-ins) that concern each area of `docs/areas.md`.
+- **Frame**: "Panes: P · C0 on frame plate"; "Pane sizes and long titles" (widths, the lock, the corner, Edit Mode's
+  blue); "The painted theme removed, the XP bar rebuilt" 1; "Later decisions": **No drop shadow**; history:
+  "Themes", **T1's build choices**.
+- **Header**: "Build 1: headers"; "Design round build C: the Map tab B1 and the pane's header"; "The test-and-fix
+  pass" 7, 8; "Pane sizes and long titles" (the search at the header's left); "Open deviations": **From M1**.
+- **List**: "The quest list matches Clean Quest Tracker"; "Design round build B" 2; "The test-and-fix pass" 2-4;
+  "Pane sizes and long titles" (M1, long titles); "The painted theme removed" 5 (the list's left edge).
+- **Page**: "The test-and-fix pass" 5 (reward plates); "Build 3: map" 8 (the turn-in icon); "Open deviations":
+  **From M4** (the drop cap).
+- **Footer / XP bar**: "Panes: P · C0 on frame plate"; "Design round build D: the XP bar"; "Footer round F6";
+  "The chain pane" 9, 11; "The painted theme removed, the XP bar rebuilt" 2-4; "The XP bar's intervals and square
+  ends"; "The test-and-fix pass" 6.
+- **Chain pane**: "Build 2: chain and tray"; "Design round build B" 1, 3; "Design round build C" 4; "The chain pane:
+  the whole chain, the party, the step's objective, Esc"; "The chain's beads and rail"; "Later decisions": **Show on
+  map**.
+- **Zone map, no-chain objectives**: "Build 3: map"; "The test-and-fix pass" 1 (dungeons); "Design round build A" 4, 9.
+- **Selection panel, tabs**: "Design round build A: the selection panel P3"; "The chain pane" 8, 10, 12; "The chain
+  panel's tabs".
+- **Popups**: "Later decisions": **The abandon popup at the top centre**; "Open deviations": **From M5**, **After
+  M5**.
+- **App lifecycle, keys**: "Quest requests from trackers open this window"; "Scrolling and the first open"; "The
+  chain pane" 5 (Esc); "Build 1: headers" 3 (Esc).
+- **Data, Questie**: "Later decisions": **Questie bridge on QuestieDB's public API**; "Build 2" 3 (Map needs
+  Questie); "Build 3" 4 (Questie's pins).
+- **Settings, ideas**: "The user's decisions in the build plan" 3; "The cog menu: step XP switch, idea groups gone";
+  "Open deviations": **From M4** (the divider), **Untested risk**.
+- **Everywhere**: "The type scale "Six""; "The cleanup"; "Non-goals (v1)"; "Later decisions": **Working rules**,
+  **The restructure**; **GitHub**.
+
 ## The user's decisions in the build plan (PLAN.md §2, 9 Dec 2026)
 1. Source `Clean Quest Log\` (the add-on root, like `Clean Quest Tracker\`), add-on `CleanQuestLog`, local git only.
    Codex reviews through `.claude/hooks/codex_plan_review.py` (claudex-loop isn't installed).

@@ -1,22 +1,16 @@
--- Clean Quest Log: the pane widths (the pane-size round, 13 Dec 2026; ..\CQL-session-prompts\23-pane-sizes\
--- BUILD-PLAN.md): L.SetWidths re-derives every Core/Layout.lua box that follows the list's, the page's or the chain
--- pane's width; the default widths, their limits and the check of a saved set. L.SetHeight (M4) does the same for
--- the window's height; L.PlateCoords crops the frame plate for any section.
+-- Clean Quest Log: pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that
+-- follows them; defaults, limits, the saved-set check; L.PlateCoords.
 local _, ns = ...
 local L = ns.Layout
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Pane widths: L.SetWidths re-derives every box that follows the list's, the page's or the chain pane's width
-------------------------------------------------------------------------------------------------------------------------
--- Core/Layout.lua's boxes are the mock's, at its widths (MOCK, the tests' geometry). The pane-size round (13 Dec
--- 2026, the user's pick) narrowed the window: list 290 / page 330 / chain 290 in the playground, window 926 wide (633
--- with the map shut). The playground drew today's panes 2.4 wider than these boxes (its frame's inner edge is the
--- mock's), so the same window here is DEFAULT: list 287.6, page 327.8 (its text 283.7), chain 290.2; 632.7 wide
--- shut, 926.3 open.
+----------------------------------------
+-- Core/Layout.lua's boxes are the mock's, at its widths (MOCK, the tests' geometry). DEFAULT: list 287.6, page 327.8
+-- (text 283.7), chain 290.2; 632.7 wide shut, 926.3 open.
 L.MOCK_WIDTHS = { list = 394.035, page = 424.665, chain = 254.6 }
 L.DEFAULT_WIDTHS = { list = 287.6, page = 327.8, chain = 290.2 }
--- The widths as the user knows them (the playground's numbers, 290 / 330 / 290 at DEFAULT): what the drag readout
--- shows, and the whole numbers a drag steps in.
+-- The widths as the user knows them (290 / 330 / 290 at DEFAULT): the drag readout and its whole-number steps.
 L.SHOWN_WIDTHS = { list = 290, page = 330, chain = 290 }
 
 function L.Shown(key, w)
@@ -27,11 +21,11 @@ function L.FromShown(key, n)
 	return n - L.SHOWN_WIDTHS[key] + L.DEFAULT_WIDTHS[key]
 end
 
--- Each pane's narrowest and widest (the playground's limits); the window is never wider than the mock's 1094.
+-- Each pane's narrowest and widest; the window is never wider than the mock's 1094.
 L.WIDTH_LIMITS = { list = { 250, 470 }, page = { 300, 620 }, chain = { 230, 360 } }
 
--- A saved { list, page, chain }: kept when each is a number inside its limits and the open window is no wider than
--- the mock's (1094), else nil.
+-- A saved { list, page, chain }: kept when each is inside its limits and the open window fits the mock's 1094, else
+-- nil.
 function L.ValidWidths(w)
 	if type(w) ~= "table" then
 		return nil
@@ -53,8 +47,7 @@ end
 -- Each box's mock value, kept the first time L.SetWidths runs, so every call starts from the mock's.
 local base
 
--- The page's buttons (the playground's pageButtons): Abandon, Track and Share 124 wide, 6 apart, centred on the page,
--- narrower when the page has no room (2.6 in from each side, 16 spare).
+-- The page's buttons: 124 wide, 6 apart, centred; narrower when the page has no room (2.6 in each side, 16 spare).
 local function placeButtons()
 	local gap, P = 6, L.page
 	local bw = math.min(124, (P.w - 2 * 2.6 - 2 * gap - 16) / 3)
@@ -65,10 +58,9 @@ local function placeButtons()
 	end
 end
 
--- Sets the three pane widths (units). The list's change moves everything right of C1; the list's and the page's move
--- the page's right edge, C2, the chain pane, the close box and the cog, and widen the window, its stone, the footer,
--- the XP bar and the toast (the title knots and the popup by half: they are centred); the chain's widens the pane and
--- the wide window. Nothing is placed here: the UI reads these boxes when it builds or places.
+-- Sets the three pane widths (units). The list's change moves everything right of C1; the list's and page's also move
+-- the page's edge, C2, the chain pane, close box and cog and widen the window, stone, footer, XP bar and toast (title
+-- knots and popup by half: centred); the chain's widens the pane and window. Nothing is placed here.
 function L.SetWidths(list, page, chain)
 	local M = L.MOCK_WIDTHS
 	local dl, dp, dc = list - M.list, page - M.page, chain - M.chain
@@ -101,13 +93,11 @@ function L.SetWidths(list, page, chain)
 	L.widths = { list = list, page = page, chain = chain }
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The window's height: L.SetHeight grows the panes and moves everything under them (M4, the corner grip)
-------------------------------------------------------------------------------------------------------------------------
--- M4 (13 Dec 2026; ..\CQL-session-prompts\23-pane-sizes\CORNER-PLAN.md): the corner grip sizes the window's height as
--- well as its width. The mock's window is 558 high, the default too; the user's limits 480 to 760 (13 Dec: "480 to
--- 760"). Text keeps its size: a taller window shows more rows. Height fields (y / h) never meet the width fields (x /
--- w), so the two calls stack in either order.
+----------------------------------------
+-- The window's height: L.SetHeight grows the panes and moves everything under them
+----------------------------------------
+-- The corner grip sizes the height (default 558, limits 480 to 760); text keeps its size. Height fields (y / h) never
+-- meet width fields (x / w), so the two calls stack in either order.
 L.MOCK_HEIGHT = 558
 L.DEFAULT_HEIGHT = 558
 L.HEIGHT_LIMITS = { 480, 760 }
@@ -123,9 +113,8 @@ end
 -- Each box's mock value, kept the first time L.SetHeight runs.
 local baseH
 
--- Sets the window's height (units). The window, its stone, both panes and their scroll areas and the chain pane grow;
--- the panes' foot, the footer seam and lip, the page's strip and buttons, the footer, the XP bar and the selection
--- panel's resting top move down. Everything hung from the top (the title row, the headers, the map) stays.
+-- Sets the window's height (units): the window, stone, panes, scroll areas and chain pane grow; the panes' foot,
+-- footer, strip, buttons, XP bar and the panel's resting top move down; what hangs from the top stays.
 function L.SetHeight(h)
 	local dh = h - L.MOCK_HEIGHT
 	local add = {
@@ -152,8 +141,8 @@ function L.SetHeight(h)
 	L.height = h
 end
 
--- The frame plate cropped at its own scale from its top-left, for a section w x h units; a section taller (or wider)
--- than the texture's 1000 x 500 is drawn from the whole texture scaled up evenly, never past its edge.
+-- The frame plate cropped at its own scale from its top-left for a w x h section; a larger section scales the whole
+-- texture up evenly.
 function L.PlateCoords(w, h)
 	local P = L.plate
 	local s = math.min(1, P.w / w, P.h / h)

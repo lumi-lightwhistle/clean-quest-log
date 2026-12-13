@@ -1,9 +1,6 @@
--- Clean Quest Log: the window's sections (the picked panes design "P · C0 on frame plate", 11 Dec 2026,
--- ..\CQL-session-prompts\17-build-handoff\BUILD-BRIEF.md sections 1-2): the gold seams between the list, the page,
--- the page's button strip and the XP footer, and C2 (between the page and the chain pane, while the window is wide:
--- build 2); the frame plate under its shade (the footer's, and through ns.PlateSection the chain pane's and the
--- selection panel's); the strip's dark fill. The boxes are Layout §Sections; the panes themselves are UI/List and
--- UI/Page, the bar UI/Footer, the chain pane and the selection panel UI/Drawer.
+-- Clean Quest Log: the window's sections: the gold seams between the list, the page, the page's button strip and the
+-- XP footer, and C2 (page | chain pane, while wide); the frame plate under its shade (the footer's; the chain pane's
+-- and the selection panel's via ns.PlateSection); the strip's dark fill. The boxes are Layout §Sections.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -13,9 +10,9 @@ local W8 = "Interface\\Buttons\\WHITE8X8"
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
--- Helpers: a black shade fading from one alpha at the top to another at the foot; a seam
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Helpers: a black shade fading between two alphas; a seam
+----------------------------------------
 local function shade(tex, topA, bottomA)
 	tex:SetTexture(W8)
 	local ok = false
@@ -27,8 +24,7 @@ local function shade(tex, topA, bottomA)
 	end
 end
 
--- One gold seam over the box (x0, y0)-(x1, y1) in window units: the GoldSeam profile runs across a vertical seam's
--- width, and is turned to run down a horizontal one's height.
+-- One gold seam over the box (x0, y0)-(x1, y1) in window units; the GoldSeam profile is turned for a horizontal one.
 local function seam(parent, x0, y0, x1, y1, horizontal)
 	local t = parent:CreateTexture(nil, "OVERLAY")
 	ns.Media(t, "GoldSeam")
@@ -39,8 +35,8 @@ local function seam(parent, x0, y0, x1, y1, horizontal)
 	return t
 end
 
--- The frame plate on a section w x h units: the texture cropped at its own scale from its top-left (BUILD-BRIEF
--- section 2), under the black shade 30 % at the top to 42 % at the foot. Returns the plate and the shade.
+-- The frame plate on a section w x h units, cropped at its own scale from its top-left, under a black shade (30 % at
+-- the top to 42 % at the foot). Returns the plate and the shade.
 function ns.PlateSection(frame, w, h)
 	local P = L.plate
 	local plate = frame:CreateTexture(nil, "BACKGROUND")
@@ -53,15 +49,15 @@ function ns.PlateSection(frame, w, h)
 	return plate, dark
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Building (after the panes, before the bar and the buttons, which sit on the footer and the strip)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Building (after the panes, before the bar and the buttons)
+----------------------------------------
 function ns.BuildSections()
 	local f = ns.frame
 	local S = L.sec
 	local w = S.seam
 
-	-- The footer: the frame plate cropped at its own scale from its top-left, under the shade.
+	-- The footer: the frame plate under the shade.
 	local foot = CreateFrame("Frame", nil, f)
 	F.footer = foot
 	ns.PlaceBox(foot, f, L.foot)
@@ -84,9 +80,8 @@ function ns.BuildSections()
 	top:SetHeight(U(B.h * B.shadeH))
 	shade(top, B.shade, 0)
 
-	-- The seams, on their own frame above the panes (ns.ApplyLevels): C1 down the panes, the footer's top across the
-	-- window, the strip's top across the page, C2 from the panes' top to the lip and the selection panel's top
-	-- across the chain pane (wide only; ns.PlaceSeams).
+	-- The seams, on their own frame above the panes (ns.ApplyLevels): C1, the footer's top, the strip's top, and (wide
+	-- only; ns.PlaceSeams) C2 and the selection panel's top across the chain pane.
 	local seams = CreateFrame("Frame", nil, f)
 	F.seams = seams
 	seams:SetAllPoints(f)
@@ -101,9 +96,8 @@ function ns.BuildSections()
 	ns.PlaceSeams()
 end
 
--- The window's width decides the wide seams (build 2; the design round's P3 panel): while wide, C2 shows, the
--- footer's seam stops at C2 (the selection panel runs down beside the footer), and the panel's own seam runs across
--- the pane above it when it sits on a chain (F.traySeamY: its top, set by UI/Drawer/Tray.lua; nil: none).
+-- While wide, C2 shows and the footer's seam stops at C2; the panel's own seam runs across the pane above it on a
+-- chain (F.traySeamY: its top, set by UI/Drawer/Tray.lua; nil: none).
 function ns.PlaceSeams()
 	local S = L.sec
 	local parts = F.seamParts
@@ -113,7 +107,7 @@ function ns.PlaceSeams()
 	local wide = ns.IsWide()
 	local xr = wide and S.c2 or S.xr
 	local w, B = S.seam, L.strip
-	ns.Place(parts[1], ns.frame, S.c1 - w / 2, S.top, w, S.bot - S.top) -- C1, the strip and C2 follow the widths (M3)
+	ns.Place(parts[1], ns.frame, S.c1 - w / 2, S.top, w, S.bot - S.top)
 	ns.Place(parts[3], ns.frame, B.x, B.y - w, B.w, w)
 	ns.Place(parts[4], ns.frame, S.c2 - w / 2, S.top, w, S.b0 - S.top)
 	ns.Place(parts[2], ns.frame, S.xl, S.bot, xr - S.xl, S.foot - S.bot)

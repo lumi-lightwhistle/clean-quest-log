@@ -1,37 +1,32 @@
--- Clean Quest Log: a request to show a quest in the game's own quest log opens this window instead (the user, 13 Dec
--- 2026: "if they have my quest log installed, ... it opens up mine"). Forever's log is the world map's quest panel
--- (Mainline QuestMapFrame); every tracker reaches it one of three ways, each caught just after the game has run it,
--- with hooksecurefunc (nothing of the game's is replaced):
+-- Clean Quest Log: a request to show a quest in the game's own quest log (Forever's is the world map's panel) opens
+-- this window instead. Each way in is caught just after the game has run it, with hooksecurefunc:
 --   QuestMapFrame_OpenToQuestDetails(questID)  Blizzard's tracker and Clean Quest Tracker (a click), the quest timer
---   QuestUtil.OpenQuestDetails(questID)        the trackers' menu item "View in quest log" (the detail popup)
---   C_QuestLog.SetSelectedQuest, OpenWorldMap   a quest selected, then the map opened (C_Map.OpenWorldMap): Questie
--- The window takes a request only when the game's window opened for it this very frame; that window is then shut
--- with HideUIPanel, whose work runs in the game's secure panel manager. Left to the game: combat (the game refuses to
--- let an add-on shut a panel then), the gamepad UI, a quest the list leaves out, a map or popup already open, and
--- "Show on map" from a Blizzard menu (the map was asked for). The L key and /cql are App/Keys.lua's, unchanged.
+--   QuestUtil.OpenQuestDetails(questID)        the trackers' "View in quest log" menu item
+--   C_QuestLog.SetSelectedQuest, OpenWorldMap   a quest selected, then the map opened: Questie
+-- Taken only when the game's window opened for it this very frame; that window is then shut with HideUIPanel. Left to
+-- the game: combat, the gamepad UI, a quest the list leaves out, a map or popup already open, "Show on map".
 local _, ns = ...
 
 local R = { shownAt = {} }
 ns.Redirect = R
 R.WINDOW = 0.5 -- seconds from a quest's selection to the map opening that still counts as one request
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Taking a request
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function gamepad()
 	local input = rawget(_G, "InputUtil")
 	return input and input.IsGamepadUIEnabled and input.IsGamepadUIEnabled() and true or false
 end
 
--- A Blizzard menu is open while one of its items runs (the menu shuts after the item's function returns).
 local function inMenu()
 	local menu = rawget(_G, "Menu")
 	local manager = menu and menu.GetManager and menu.GetManager()
 	return manager and manager.IsAnyMenuOpen and manager:IsAnyMenuOpen() and true or false
 end
 
--- The window opens at the quest and the game's panel that opened for it shuts. False (the game's window stays, as
--- before) in combat, with the gamepad UI, for a panel that was open before this frame, or a quest the list leaves out.
+-- Opens this window at the quest and shuts the game's panel; false (the game's window stays) in combat, with the
+-- gamepad UI, for a panel open before this frame, or a quest the list leaves out.
 function R.Take(questID, panel)
 	questID = tonumber(questID)
 	if not (questID and questID > 0 and panel and panel:IsShown()) then
@@ -47,9 +42,9 @@ function R.Take(questID, panel)
 	return true
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The three ways in
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function onDetails(questID)
 	if not inMenu() then
 		R.Take(questID, rawget(_G, "WorldMapFrame"))
@@ -63,8 +58,7 @@ local function onPopup(questID)
 	end
 end
 
--- A quest selected while the map is shut is remembered for R.WINDOW; Clean Quest Log's own select-read-restore
--- (Snapshot.WithSelected) never counts.
+-- A quest selected while the map is shut is remembered for R.WINDOW (not Snapshot.WithSelected's).
 local function onSelect(questID)
 	local map = rawget(_G, "WorldMapFrame")
 	questID = tonumber(questID)
@@ -83,9 +77,9 @@ local function onWorldMap()
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Installing, once at login (App/Boot.lua); a client without the world map's panel keeps every request
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function stamp(panel)
 	panel:HookScript("OnShow", function(self)
 		R.shownAt[self] = GetTime()

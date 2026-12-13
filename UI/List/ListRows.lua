@@ -1,23 +1,22 @@
--- Clean Quest Log: the list's row pool (PLAN.md 4.5): making a row, filling a quest or zone row, hover, click, and
--- the game's difficulty colour (a row's title as Clean Quest Tracker colours it). UI/List/ListPane.lua draws them
--- through ns.ListKit.
+-- Clean Quest Log: the list's row pool: making a row, filling a quest or zone row, hover, click, and the difficulty
+-- colour. UI/List/ListPane.lua draws them through ns.ListKit.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local Logic = ns.Logic
 local max, min = math.max, math.min
-local K = ns.ListKit -- created in UI/List/ListPane.lua
+local K = ns.ListKit
 
 local PLUS, MINUS = "Interface\\Buttons\\UI-PlusButton-UP", "Interface\\Buttons\\UI-MinusButton-UP"
 local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
--- The mock's selband.png: that highlight as the log draws it for an orange quest (as the drawer's current row).
+-- The highlight as the log draws it for an orange quest (as the drawer's current row).
 local SEL_BAND = { 1, 0.5, 0.25 }
 local ICON_MEDIA = { pvp = "PvPIcon", chain = "ChainLink" }
-local XP_ICON = "Interface\\Icons\\XP_Icon" -- a ready quest's XP (design round build B), as the page's rewards
+local XP_ICON = "Interface\\Icons\\XP_Icon" -- a ready quest's XP
 
 local U = ns.U
 
--- The game's difficulty colour for a quest level (the mock's col() is a stand-in for it).
+-- The game's difficulty colour for a quest level.
 function ns.QuestRGB(level)
 	if GetQuestDifficultyColor then
 		local c = GetQuestDifficultyColor(level or 0)
@@ -29,10 +28,9 @@ function ns.QuestRGB(level)
 	return Logic.DifficultyRGB(level or 0, pl)
 end
 
--- A quest row's title colour, as Clean Quest Tracker's T.Title (CQT v0.10.1, Tracker/Tracker.lua), so a quest looks
--- the same in both: a complete quest in CQT's finished colour (C.done); else the difficulty the game gives this quest
--- for the player (C_PlayerInfo.GetContentDifficultyQuestForPlayer, coloured by GetDifficultyColor), which follows
--- the game's level-range rules; where the client has neither, the level's colour (ns.QuestRGB).
+-- A quest row's title colour, as CQT's T.Title (Tracker/Tracker.lua): a complete quest in CQT's finished colour
+-- (C.done); else the difficulty the game gives the player (C_PlayerInfo.GetContentDifficultyQuestForPlayer, coloured by
+-- GetDifficultyColor); where the client has neither, the level's colour (ns.QuestRGB).
 function ns.QuestTitleRGB(q)
 	if q.ready then
 		return C.done[1], C.done[2], C.done[3]
@@ -52,18 +50,16 @@ function ns.QuestTitleRGB(q)
 	return ns.QuestRGB(q.level)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Rows
-------------------------------------------------------------------------------------------------------------------------
--- A font string's natural width in units.
+----------------------------------------
 local function textW(fs)
 	return (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth() or fs:GetStringWidth()) / L.k
 end
 
--- Cuts a name to the longest start (whole letters, trailing spaces dropped) that fits `room` units with "..." after
--- it, and sizes the font string to that text, so what follows it (" (Complete)") sits right after the dots. The
--- client's own cut can't do that: it leaves its "..." short of the width it was given (up to 11 units, seen in game
--- 13 Dec 2026) and still measures the whole name.
+-- Cuts a name to the longest start (whole letters, trailing spaces dropped) that fits `room` units with "..." after it,
+-- and sizes the font string to it, so " (Complete)" sits right after the dots. The client's own cut leaves its "..."
+-- up to 11 units short of the width and still measures the whole name.
 local function cutName(fs, name, room)
 	local ends = {}
 	for pos, ch in name:gmatch("()([%z\1-\127\194-\244][\128-\191]*)") do
@@ -86,14 +82,12 @@ local function cutName(fs, name, room)
 	fs:SetWidth(U(w + 0.1))
 end
 
--- A quest row's title and its "(Complete)" take one colour.
 local function titleRGB(row, r, g, b)
 	row.title:SetTextColor(r, g, b)
 	row.tag:SetTextColor(r, g, b)
 end
 
--- A cut title's whole name, in the game's tooltip (the pane-size round's pick, 13 Dec 2026: "full name on hover"),
--- in the title's colour; a title that fits gets none.
+-- A cut title's whole name, in the game's tooltip, in the title's colour; a title that fits gets none.
 local function fullName(row, q)
 	if not row.cut then
 		return
@@ -112,7 +106,7 @@ local function rowEnter(row)
 	end
 	local light = ns.Idea("light")
 	if r.kind == "zone" then
-		row.hover:SetColorTexture(1, 1, 1, 0.07) -- alpha: the hover band
+		row.hover:SetColorTexture(1, 1, 1, 0.07) -- alpha
 		row.hover:Show()
 		if light then
 			row.name:SetTextColor(1, 1, 1)
@@ -122,18 +116,17 @@ local function rowEnter(row)
 	end
 	if r.kind == "quest" and r.q.id ~= ns.S.sel then
 		if light then
-			-- .fx-light .qr:hover: the quest's colour, 19% at the left, 6% at 70%, clear at the end; the title
-			-- brighter (filter: brightness(1.25)).
+			-- The quest's colour, 19% at the left, 6% at 70%, clear at the end; the title brighter (brightness 1.25).
 			local cr, cg, cb = ns.QuestTitleRGB(r.q)
 			titleRGB(row, min(1, cr * C.lightBright), min(1, cg * C.lightBright), min(1, cb * C.lightBright))
 			row.hover:SetColorTexture(1, 1, 1, 1)
 			local ok = CreateColor and pcall(row.hover.SetGradient, row.hover, "HORIZONTAL",
-				CreateColor(cr, cg, cb, 0.19), CreateColor(cr, cg, cb, 0.02)) -- alpha 19% to 2%
+				CreateColor(cr, cg, cb, 0.19), CreateColor(cr, cg, cb, 0.02)) -- alpha
 			if not ok then
 				row.hover:SetColorTexture(cr, cg, cb, 0.12) -- alpha
 			end
 		else
-			row.hover:SetColorTexture(1, 1, 1, 0.07) -- alpha: the hover band
+			row.hover:SetColorTexture(1, 1, 1, 0.07) -- alpha
 		end
 		row.hover:Show()
 	end
@@ -152,8 +145,8 @@ local function rowLeave(row)
 	end
 end
 
--- A click, as the game's quest log takes one: right opens the row menu (UI/List/Selection.lua); on a quest, the
--- chat-link click with the chat box open links it and a shift-click tracks or untracks it (and selects it).
+-- A click as the game's quest log takes it: right opens the row menu (UI/List/Selection.lua); on a quest, a chat-link
+-- click links it into the open chat box, a shift-click tracks or untracks it (and selects it).
 local function rowClick(row, button)
 	local r = row.data
 	if not r then
@@ -192,7 +185,6 @@ local function makeRow(area)
 	row.sel:SetTexture(SELBAND)
 	row.sel:SetBlendMode("ADD")
 	row.sel:Hide()
-	-- zone header parts
 	row.icon = row:CreateTexture(nil, "ARTWORK")
 	row.icon:SetSize(U(L.zone.icon.w), U(L.zone.icon.h))
 	row.icon:SetPoint("LEFT", row, "LEFT", U(L.zone.padL), 0)
@@ -201,8 +193,7 @@ local function makeRow(area)
 	row.count = ns.Text(row, L.zone.countFont, C.count)
 	row.count:SetJustifyH("RIGHT")
 	row.count:SetPoint("RIGHT", row, "RIGHT", -U(L.zone.padR), 0)
-	-- quest row parts: the left slot holds only the chain icon ("part of a chain"); a complete quest shows by its
-	-- title's colour, not an icon (12 Dec 2026)
+	-- quest row parts: the left slot holds only the chain icon; a complete quest shows by its title's colour
 	local Q = L.quest
 	row.chain = row:CreateTexture(nil, "ARTWORK")
 	ns.Media(row.chain, ICON_MEDIA.chain)
@@ -210,7 +201,7 @@ local function makeRow(area)
 	row.chain:SetPoint("LEFT", row, "LEFT", U(Q.padL + (Q.ready.w - Q.chain) / 2), 0)
 	row.title = ns.Text(row, L.row.font)
 	row.title:SetPoint("LEFT", row, "LEFT", U(Q.padL + Q.ready.w + Q.ready.gap), 0)
-	row.tag = ns.Text(row, L.row.font) -- " (Complete)", right after the (cut) name
+	row.tag = ns.Text(row, L.row.font)
 	row.tag:SetPoint("LEFT", row.title, "RIGHT", 0, 0)
 	row.check = row:CreateTexture(nil, "ARTWORK")
 	ns.Media(row.check, "TrackedCheck")
@@ -228,7 +219,6 @@ local function makeRow(area)
 	row.xpIcon:SetTexture(XP_ICON)
 	row.xpIcon:SetSize(U(Q.right.icon), U(Q.right.icon))
 	row.xpIcon:SetPoint("RIGHT", row.right, "LEFT", -U(Q.right.iconGap), 0)
-	-- the empty / no-match row
 	row.none = ns.Text(row, L.row.font, C.count)
 	row.none:SetPoint("LEFT", row, "LEFT", U(L.zone.padL), 0)
 	row:SetScript("OnEnter", rowEnter)
@@ -256,11 +246,9 @@ local function showParts(row, kind)
 	row.sel:Hide()
 end
 
--- One quest row, laid out as the mock's flex row (rowHTML): pad 24, the left slot (the chain icon), title
--- ("[59D] Name", cut with "...", in CQT's colours; a ready quest's " (Complete)" right after it, always whole), check 5
--- after the title, type icons pushed right (pad 8, gap 3), right text (pad 10, or 6 after icons), pad 12. With the
--- list XP setting on, a ready quest's right text is its XP: the game's XP icon, 2.5, then a white number (design
--- round build B, dr.css .xpw).
+-- One quest row: pad 24, the chain-icon slot, title ("[59D] Name", cut with "..."; a ready quest's " (Complete)" after
+-- it, always whole), check 5 after it, type icons pushed right (pad 8, gap 3), right text (pad 10, or 6 after icons),
+-- pad 12. With the list XP setting on, a ready quest's right text is its XP: the game's XP icon, 2.5, a white number.
 local function fillQuest(row, q, rowW)
 	local Q = L.quest
 	local iconsOn = ns.Idea("icons")
@@ -301,7 +289,7 @@ local function fillQuest(row, q, rowW)
 	local avail = rowW - Q.padL - Q.ready.w - Q.ready.gap - checkW - tyW - rPad - rightW - Q.padR - tagW
 	avail = max(0, avail)
 	local natural = textW(row.title)
-	row.cut = natural > avail + 0.5 -- the name is cut: its full name shows on hover
+	row.cut = natural > avail + 0.5 -- cut: the full name shows on hover
 	if row.cut then
 		cutName(row.title, name, avail)
 	else
@@ -321,7 +309,7 @@ local function fillQuest(row, q, rowW)
 		x = x - Q.icons.size - Q.icons.gap
 	end
 	if isSel then
-		-- .qr.sel is the title highlight as the log draws an orange quest; with `light` it takes the quest's colour.
+		-- The title highlight as the log draws an orange quest; with `light` it takes the quest's colour.
 		if ns.Idea("light") then
 			row.sel:SetVertexColor(cr, cg, cb, 1)
 		else

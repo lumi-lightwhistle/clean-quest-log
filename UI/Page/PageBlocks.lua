@@ -1,19 +1,19 @@
--- Clean Quest Log: the page's blocks (PLAN.md 4.6): title (with Read aloud), chips, objective and goals, turn-in,
--- chain link, headings and the description, each a place function over the render's context (UI/Page/PageRender.lua
--- calls the K.Add* in the page's order); the rewards are UI/Page/PageRewards.lua.
+-- Clean Quest Log: the page's blocks: title, chips, objective and goals, turn-in, chain link, headings and the
+-- description, each a place function over the render's context (PageRender.lua adds them in order). Rewards are in
+-- PageRewards.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local Logic = ns.Logic
 local floor, max = math.floor, math.max
 local P = ns.PageText
-local K = ns.PageKit -- created in UI/Page/PagePane.lua
+local K = ns.PageKit
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The blocks' pools (UI/Page/PagePane.lua's K.Next)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 function K.MAKE.chips(content)
 	local c = { icon = content:CreateTexture(nil, "ARTWORK"),
 		text = ns.Text(content, P.chip.size, C.chip, nil, "OVERLAY", false) }
@@ -36,9 +36,9 @@ function K.MAKE.paras(content)
 	return K.Para(content, P.body, C.ink)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- What the blocks show
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function chipList(q)
 	local out = {}
 	if q.ready then
@@ -56,7 +56,6 @@ local function chipList(q)
 end
 ns.PageChips = chipList
 
--- An NPC's place as the mock writes it (place 592): "name · zone x, y", the coordinates only when known.
 function ns.PlaceText(p)
 	local s = (p.name or "?") .. " \194\183 " .. (p.zone or "")
 	if p.x and p.y then
@@ -84,11 +83,10 @@ local function paragraphs(text)
 	return out
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The blocks, in the page's order
-------------------------------------------------------------------------------------------------------------------------
--- The first paragraph (.ps > p:first-of-type: the objective, else the first of the description) takes the drop cap
--- when that idea is on (ctx.capFree); `fs` is the paragraph's own string, hidden when the drop cap draws it.
+----------------------------------------
+-- The first paragraph takes the drop cap when that idea is on (ctx.capFree); `fs` is its own string, hidden then.
 function K.FirstPara(ctx, fs, top, text)
 	local W, x0 = ctx.W, ctx.x0
 	if ctx.capFree then
@@ -102,8 +100,8 @@ function K.FirstPara(ctx, fs, top, text)
 	return K.PlacePara(fs, P.body, x0, top, W, text)
 end
 
--- Title (.ph h2): Morpheus (L.type.title), wraps; Read aloud (14.4, 3 down) 8 to its right when Spoken can read the quest.
--- With ink rules the block is 9 taller, the knot and its lines in a band at its bottom (UI/Page/PageInk.lua).
+-- Title: Morpheus (L.type.title), wraps; Read aloud (14.4, 3 down) 8 to its right when Spoken can read the quest.
+-- With ink rules the block is 9 taller, for the knot band at its bottom (PageInk.lua).
 local function title(ctx, top)
 	local q, B, content, W, x0, play = ctx.q, ctx.B, ctx.content, ctx.W, ctx.x0, ctx.play
 	local tw = W
@@ -125,7 +123,6 @@ function K.AddTitle(ctx)
 	K.Add(ctx, 0, 0, title, "title")
 end
 
--- Chips (.stt), or a 7-unit spacer.
 local function chipRow(ctx, top, chips)
 	local content, W, x0 = ctx.content, ctx.W, ctx.x0
 	local x, y = 0, 0
@@ -143,7 +140,7 @@ local function chipRow(ctx, top, chips)
 			if ch.icon == "ready" then
 				ns.ReadyIcon(c.icon)
 			else
-				swirl = ns.SetIcon(c.icon, ch.icon) -- the dungeon's swirl (13 Dec 2026): bigger, centred on its box
+				swirl = ns.SetIcon(c.icon, ch.icon)
 			end
 			c.icon:ClearAllPoints()
 			if swirl then
@@ -178,7 +175,6 @@ function K.AddChips(ctx)
 	end
 end
 
--- Objective paragraph, then goals ("n/m name"; finished ones dimmed).
 local function objective(ctx, top)
 	return K.FirstPara(ctx, ctx.B.objective, top, ctx.e.obj)
 end
@@ -218,8 +214,8 @@ function K.AddGoals(ctx)
 	end
 end
 
--- Turn in (.meta, margin 0 0 4): the quest's turn-in NPC and place from Questie, then the map icon (build 3); the
--- place and the icon are one link (B.metaBtn) that opens the map with the turn-in picked.
+-- Turn in: the quest's turn-in NPC and place from Questie, then the map icon; place and icon are one link
+-- (B.metaBtn) that opens the map with the turn-in picked.
 local function meta(ctx, top, turnin)
 	local B, content, W, x0 = ctx.B, ctx.content, ctx.W, ctx.x0
 	local M = L.meta
@@ -231,8 +227,7 @@ local function meta(ctx, top, turnin)
 		or B.metaVal:GetStringWidth()) / L.k
 	local btn, icon = B.metaBtn, B.metaIcon
 	btn:ClearAllPoints()
-	-- The one-line rule is the mock's (key, gap, value); the map icon follows only where it fits, so it never makes
-	-- a line wrap that fitted before (the button still covers the value).
+	-- One line: key, gap, value; the map icon only where it fits, so it never makes a line wrap that fitted before.
 	if kw + M.gap + vw <= W then
 		B.metaKey:ClearAllPoints()
 		B.metaKey:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0), -U(ty))
@@ -250,7 +245,6 @@ local function meta(ctx, top, turnin)
 		btn:Show()
 		return P.small.lh
 	end
-	-- too long for one line: one wrapping string as before, with no icon (so the line breaks where it always did)
 	local k = C.metaKey
 	local key = ("|cff%02x%02x%02xTurn in|r "):format(floor(k[1] * 255 + 0.5), floor(k[2] * 255 + 0.5),
 		floor(k[3] * 255 + 0.5))
@@ -269,8 +263,7 @@ function K.AddTurnin(ctx)
 	end
 end
 
--- Chain link (.chl): opens the drawer. An inline-block (margin 1 0 2) in a line box of its own, whose margins
--- don't collapse with its neighbours': a block of its outer height, the link 1 unit down.
+-- Chain link: opens the drawer; an inline-block (margin 1 0 2) in its own line box, the link 1 unit down.
 local function chainLink(ctx, top, chain)
 	local B, content, x0 = ctx.B, ctx.content, ctx.x0
 	local link = B.link
@@ -296,7 +289,6 @@ function K.AddChain(ctx)
 	end
 end
 
--- Headings (.ps h3, margin 12 0 5); with ink rules, a line after the text to an end diamond at the right edge.
 local function heading(ctx, top, text)
 	local fs = K.Next(ctx, "heads")
 	local h = K.PlacePara(fs, P.head, ctx.x0, top, ctx.W, text)

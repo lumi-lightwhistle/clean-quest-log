@@ -1,14 +1,12 @@
--- Clean Quest Log: the selected quest's details (description, objective, choices, rewards, money) as the page
--- shows them, cached by quest (ns.Snapshot.Details, PLAN.md 4.11), with the data events that re-read them.
+-- Clean Quest Log: the selected quest's details as the page shows them, cached by quest, with the re-read events.
 local _, ns = ...
 local S = ns.Snapshot
 
-------------------------------------------------------------------------------------------------------------------------
--- Details for the selected quest (PLAN.md 4.11 "Cache rules"): a read is final (cached) or provisional (shown, never
--- cached). Final needs the reward data confirmed (HaveQuestRewardData, else a successful QUEST_DATA_LOAD_RESULT after
--- our request), every item named with an icon, and the read made with the quest selected. Reads happen only when a
--- page opens and on the data events; log rebuilds never re-read.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- A read is final (cached) or provisional (shown, never cached). Final needs confirmed reward data
+-- (HaveQuestRewardData, else QUEST_DATA_LOAD_RESULT), every item named with an icon, and the quest selected.
+-- Reads happen only when a page opens and on data events; log rebuilds never re-read.
+----------------------------------------
 local D = { cache = {}, last = {}, requested = {}, loaded = {}, opening = 0 }
 S.Details = D
 
@@ -84,7 +82,6 @@ local function request(id, entry)
 	end
 end
 
--- A page opens on quest id (a new selection or the window shown). Returns the entry to show.
 function D.Open(id)
 	D.opening = D.opening + 1
 	D.current = id
@@ -111,8 +108,6 @@ function D.Get(id)
 	return id and (D.cache[id] or D.last[id]) or nil
 end
 
--- A data event for quest id: re-read it out of combat if it is still provisional; re-render the page in place. With
--- the window shut nothing is read (no SetSelectedQuest): the next opening reads it.
 function D.Reread(id)
 	if not id or ns.InCombat() or D.cache[id] or not S.Shown() then
 		return
@@ -127,7 +122,7 @@ function D.Reread(id)
 		ns.RenderPage(false)
 	end
 	if ns.RenderTray then
-		ns.RenderTray() -- the tray shows a final read's items (the chain's last step)
+		ns.RenderTray()
 	end
 end
 
@@ -159,8 +154,7 @@ end)
 ns.On("QUEST_TURNED_IN", function(_, id)
 	S.Drop(id)
 end)
--- A level up drops every entry and every load confirmation; the open page keeps what it shows (as a provisional
--- read) and, while shown, asks for its data again and is re-read at once.
+-- A level up drops every entry and load confirmation; the open page keeps what it shows and is re-read at once.
 ns.On("PLAYER_LEVEL_UP", function()
 	local id = D.current
 	local keep = id and (D.cache[id] or D.last[id])

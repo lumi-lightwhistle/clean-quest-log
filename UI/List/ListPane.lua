@@ -1,7 +1,5 @@
--- Clean Quest Log: the list pane (PLAN.md 4.5): its art (fill, QuestLogBackground, inner line, trim rings), a
--- virtual list of pooled 18-unit rows over Logic.Rows, scrolled by whole rows plus the part of a row the wheel's
--- glide is through, a slim thumb you can drag, and the list ideas.
--- Creates ns.ListKit, the helpers the UI/List files share (the rows are UI/List/ListRows.lua).
+-- Clean Quest Log: the list pane: its art, a virtual list of pooled 18-unit rows over Logic.Rows (scrolled by whole
+-- rows plus the wheel's glide), a draggable thumb, and the list ideas. Creates ns.ListKit for the UI/List files.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -9,20 +7,20 @@ local F = ns.F
 local Logic = ns.Logic
 local max, min = math.max, math.min
 
--- The pooled rows: enough for the scroll area at the tallest window (M4's corner grip; the height moves ls.h and
--- win.h alike), plus one for the row a glide lifts in at the foot. 39 at 760; the mock's 472.06 needs 28.
+-- The pooled rows: enough for the scroll area at the tallest window (the height moves ls.h and win.h alike), plus
+-- one for the row a glide lifts in at the foot. 39 at 760.
 local POOL = math.ceil((L.ls.h - L.win.h + L.HEIGHT_LIMITS[2]) / L.row.h) + 1
 local WHEEL = 3 -- rows per wheel notch
-local WHEEL_TIME = 0.2 -- seconds a notch's glide takes, eased out (Clean Quest Tracker's Motion.SCROLL)
+local WHEEL_TIME = 0.2 -- seconds a notch's glide takes, eased out
 
 local U = ns.U
 
 local K = {}
 ns.ListKit = K
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Building and drawing
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 function ns.BuildList()
 	local f = ns.frame
 	local pane = CreateFrame("Frame", nil, f)
@@ -53,10 +51,9 @@ function ns.BuildList()
 	art:SetPoint("TOP", pane, "TOP", 0, 0)
 	art:SetSize(U(L.list.w), U(h))
 	F.listLine = ns.InnerLine(pane, 0, 0, 0, 0.8, "OVERLAY", 7)
-	F.listTrim = ns.TrimRings(pane, "left") -- none over the frame's left border
-	-- The scroll area (.ls): inset 4 / 2 / 4 / 0, clips its rows. A child of the art's holder, so every row sits a
-	-- frame level above the art (ApplyLevels gives each child its parent's level + 1; siblings would tie, and the
-	-- opaque art could draw over the rows).
+	F.listTrim = ns.TrimRings(pane, "left")
+	-- The scroll area: inset 4 / 2 / 4 / 0, clips its rows. A child of the art's holder, so rows sit a level above the
+	-- art (siblings would tie, and the opaque art could draw over the rows).
 	local area = CreateFrame("Frame", nil, holder)
 	F.listArea = area
 	ns.Place(area, f, L.ls.x, L.ls.y, L.ls.w, L.ls.h)
@@ -65,8 +62,7 @@ function ns.BuildList()
 	for i = 1, POOL do
 		F.rows[i] = K.MakeRow(area)
 	end
-	-- The slim thumb at the area's right edge (scrollbar-color #6d5a38 transparent); its grip drags the list
-	-- (ns.ThumbDrag: directly, no glide).
+	-- The slim thumb at the area's right edge; its grip drags the list (ns.ThumbDrag: directly, no glide).
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.listThumb = thumb
 	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
@@ -83,7 +79,7 @@ local function visibleH()
 	return L.ls.h
 end
 
--- The pooled rows lifted by S.frac units (the part of a row the wheel's glide is through; 0 at rest) and the thumb.
+-- The pooled rows lifted by S.frac units (the wheel's glide; 0 at rest) and the thumb.
 local function placeRows()
 	local rows = ns.rows or {}
 	local S = ns.S
@@ -108,7 +104,7 @@ local function placeRows()
 	ns.ShowGrip(thumb, on)
 end
 
--- Draw the pooled rows from ns.rows at the whole-row offset S.offset (and S.frac: none at the last offset).
+-- Draws the pooled rows from ns.rows at the whole-row offset S.offset (and S.frac).
 function ns.DrawRows()
 	local rows = ns.rows or {}
 	local S = ns.S
@@ -143,7 +139,7 @@ function ns.DrawRows()
 	placeRows()
 end
 
--- Rebuild the visible rows from the model and draw them; the headers follow (counts, the fold button's glyph).
+-- Rebuilds the visible rows from the model and draws them; the headers follow.
 function ns.RenderList()
 	local M = ns.M
 	if not M then
@@ -155,7 +151,7 @@ function ns.RenderList()
 	ns.RenderToolbar(allOn)
 end
 
--- The wheel: the list glides by d units (ns.Glide), the rows refilled only when the whole-row offset changes.
+-- The wheel: glides the list by d units (ns.Glide), refilling rows only when the whole-row offset changes.
 local function listPos()
 	return (ns.S.offset or 0) * L.row.h + (ns.S.frac or 0)
 end
@@ -181,7 +177,7 @@ function K.Wheel(d)
 	ns.Glide("list", listPos, setListPos, d, maxPos(), WHEEL_TIME)
 end
 
--- The thumb's drag (ns.ThumbDrag) reads and sets the same position, clamped to the wheel's range.
+-- The thumb's drag (ns.ThumbDrag) sets the same position, clamped to the wheel's range.
 K.ListPos, K.SetListPos = listPos, setListPos
 function K.ListRange()
 	return #(ns.rows or {}) * L.row.h, visibleH(), maxPos()

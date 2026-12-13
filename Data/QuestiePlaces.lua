@@ -1,9 +1,7 @@
--- Clean Quest Log: the Questie bridge's places (the zone map, build 3): a quest's objectives and where Questie says
--- they are, read from the quest's `objectives` field (creatures, objects, items dropped by creatures or found in
--- objects, kill credits) and the spawns of each, and Questie's dungeon table (ZoneDB: the dungeon's name and its
--- entrance). Extends ns.Questie (Data/Questie.lua). Every read is pcall'd; nothing is cached until Questie is ready.
+-- Clean Quest Log: the Questie bridge's places: a quest's objectives and their spawns, and Questie's dungeon table
+-- (ZoneDB). Extends ns.Questie. Every read is pcall'd; nothing is cached until Questie is ready.
 local _, ns = ...
-local Q = ns.Questie -- created in Data/Questie.lua
+local Q = ns.Questie
 local L = ns.Layout
 local Logic = ns.Logic
 
@@ -30,9 +28,9 @@ local function get(entity, id, name)
 	return nil
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- NPCs, objects and items: a name and spawns ({ [zoneID] = { { x, y }, ... } }), from the public API or the module
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- NPCs, objects and items: a name and spawns ({ [zoneID] = { { x, y }, ... } })
+----------------------------------------
 local function lib()
 	if Q.Source() ~= "public" then
 		return nil
@@ -41,7 +39,6 @@ local function lib()
 	return type(t) == "table" and t or nil
 end
 
--- An NPC's or object's { name, spawns }, or nil.
 local function spawner(id, kind)
 	local a = lib()
 	if a then
@@ -74,7 +71,6 @@ local function spawner(id, kind)
 	return nil
 end
 
--- An item's field (name, npcDrops, objectDrops), or nil.
 local function itemField(id, name)
 	local a = lib()
 	if a then
@@ -90,7 +86,6 @@ local function itemField(id, name)
 	return nil
 end
 
--- Adds a spawner's points to `into` ({ [zoneID] = list }), at most L.map.maxPts per zone.
 local function addSpawns(into, spawns)
 	if type(spawns) ~= "table" then
 		return
@@ -130,12 +125,9 @@ local function list(v)
 	return type(v) == "table" and v or {}
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- A quest's objectives (QuestieDB's objectives: { creatures, objects, items, reputation, kill credits, spells })
-------------------------------------------------------------------------------------------------------------------------
--- Questie's own reordering (QuestieDB.lua's objective list): quests in objectObjectiveFirst, itemObjectiveFirst or
--- killCreditObjectiveFirst have that kind moved to the front, so its order is the log's. The tables live on
--- LibQuestieDB.ObjectiveFirst, and on the QuestieDB module for the internal path.
+----------------------------------------
 local function first(name, qid)
 	local a = rawget(_G, "LibQuestieDB")
 	local t = type(a) == "table" and type(a.ObjectiveFirst) == "table" and a.ObjectiveFirst[name]
@@ -146,8 +138,7 @@ local function first(name, qid)
 	return type(t) == "table" and t[qid] and true or false
 end
 
--- The quest's objectives Questie knows: a list of { name, kind ("slay", "loot", "object"), spawns }, in Questie's
--- order (creatures, objects, items, kill credits, with its "first" reordering). Cached per quest once Questie is ready; nil before.
+-- The quest's objectives: { name, kind ("slay", "loot", "object"), spawns }, cached once Questie is ready.
 local cache = {}
 function Q.Objectives(qid)
 	local c = qid and cache[qid]
@@ -206,10 +197,9 @@ function Q.Objectives(qid)
 	return out
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Dungeons (Questie's ZoneDB)
-------------------------------------------------------------------------------------------------------------------------
--- True when area zid is a dungeon (or one of a dungeon's own areas).
+----------------------------------------
 function Q.IsDungeon(zid)
 	local zdb = module("ZoneDB")
 	if not (zdb and type(zdb.IsDungeonZone) == "function" and type(zid) == "number") then
@@ -219,7 +209,6 @@ function Q.IsDungeon(zid)
 	return ok and yes == true
 end
 
--- A dungeon's { name, zoneID, x, y } (zoneID, x, y: its first entrance), or nil when zid is not a dungeon.
 function Q.Dungeon(zid)
 	if not Q.IsDungeon(zid) then
 		return nil
@@ -242,8 +231,7 @@ function Q.Dungeon(zid)
 	return out
 end
 
--- A map this client has for zone zid: its own, else (a dungeon: ZoneDB's map IDs for instances are not in this
--- client) its entrance zone's. Returns uiMapID, the zone it shows; nil when there is none.
+-- The uiMapID this client has for zone zid: its own, else a dungeon's entrance zone's (instance maps are missing).
 function Q.MapFor(zid)
 	local ui = Q.UiMap(zid)
 	local get = C_Map and C_Map.GetMapInfo
@@ -265,9 +253,9 @@ function Q.MapFor(zid)
 	return nil
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Where a chain step takes you (the chain panel's Route and Overview, 13 Dec 2026; Logic.StepAt)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Where a chain step takes you (the chain panel's Route and Overview; Logic.StepAt)
+----------------------------------------
 -- Area zid's kind: 0 a zone, 1 a dungeon, 2 a raid (Logic.RAIDS).
 function Q.ZoneKind(zid)
 	if not Q.IsDungeon(zid) then
@@ -287,9 +275,7 @@ local function zoneKeys(t)
 	return out
 end
 
--- The zone most of quest qid's objectives are in (the mock's data/objz.py): each objective's spawn zones count 1 (its
--- creatures, objects, the creatures or objects that drop its items, kill credits: Q.Objectives), an area to reach
--- (triggerEnd) 3. nil with none.
+-- The zone most of quest qid's objectives are in: each spawn zone counts 1, an area to reach 3; nil if none.
 local function objZone(qid, rec)
 	local counts, order = {}, {}
 	local function add(z, w)
@@ -313,9 +299,7 @@ local function objZone(qid, rec)
 	return Logic.TopZone(counts, order)
 end
 
--- A chain row's three places (Logic.ChainSteps' placesOf): { from (the giver's zone), at (where it takes you:
--- Logic.StepAt), to (the ender's zone) }, each { name, k } (Q.ZoneKind) or nil. Cached per quest once Questie is
--- ready; nil before.
+-- A chain row's places { from, at, to }, each { name, k } (Q.ZoneKind) or nil; cached once Questie is ready.
 local stepCache = {}
 function Q.StepPlaces(r)
 	if not (r and r.id) then
@@ -348,7 +332,6 @@ function Q.StepPlaces(r)
 	return c
 end
 
--- Drop the cached objectives and step places (Questie became ready, Q.Reset(true)).
 function Q.ResetPlaces()
 	wipe(cache)
 	wipe(stepCache)

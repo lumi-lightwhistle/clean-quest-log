@@ -1,20 +1,17 @@
--- Clean Quest Log: the zone map's game art (build 3): the map's art-layer tiles and the player's explored overlays,
--- drawn as Blizzard's world map draws them (Blizzard_MapCanvasDetailLayer, MapExplorationDataProvider; WoW Forever's
--- C_Map.GetMapArtLayers / GetMapArtLayerTextures and C_MapExplorationInfo.GetExploredMapTextures) scaled to the map's
--- canvas; the continent a map lies on (the zone chips); the player's arrow. Extends ns.DrawerKit (UI/Drawer/MapView.lua).
+-- Clean Quest Log: the zone map's game art (art-layer tiles and explored overlays, drawn as Blizzard's world map
+-- does), the continent a map lies on (the zone chips) and the player's arrow. Extends ns.DrawerKit.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
 local Logic = ns.Logic
-local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
+local K = ns.DrawerKit
 
 local U = ns.U
 local ceil = math.ceil
 
-------------------------------------------------------------------------------------------------------------------------
--- The game's map art: the art layer's tiles and the explored overlays (Blizzard_MapCanvasDetailLayer and
--- MapExplorationDataProvider, scaled to the canvas)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The game's map art: the art layer's tiles and the explored overlays
+----------------------------------------
 local function artLayer(ui)
 	if not (ui and C_Map and C_Map.GetMapArtLayers and C_Map.GetMapArtLayerTextures) then
 		return nil
@@ -31,7 +28,6 @@ local function artLayer(ui)
 	return info, tex
 end
 
--- True when map ui has an art layer to draw.
 function K.HasArt(ui)
 	return artLayer(ui) ~= nil
 end
@@ -117,9 +113,9 @@ function K.DrawArt(ui, iw, ih)
 end
 
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Where the player and a map are
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 function K.Continent(ui)
 	if not (ui and C_Map and C_Map.GetMapInfo) then
 		return nil
@@ -150,7 +146,7 @@ function K.PlayerContinent()
 end
 
 
--- The player's arrow, when they stand on the map shown (every L.map.tick s while the map is shown).
+-- The player's arrow, when they stand on the map shown (updated every L.map.tick s).
 function ns.PlaceMe()
 	local me, v, ui = F.mapMe, F.mapView, F.mapUi
 	local x, y

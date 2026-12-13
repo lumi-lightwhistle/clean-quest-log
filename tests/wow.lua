@@ -64,9 +64,9 @@ function WOW.Reset()
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Frames
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Methods the stand-in doesn't model. Each does nothing except remember its last arguments in f._calls[name]
 -- ({ n = count, ... }), so the golden frame tree (tests/test_golden.lua) sees the visual calls: SetTexCoord,
 -- SetBlendMode, SetGradient, SetRotation, SetJustifyH / V, SetWordWrap, SetSpacing, the animation settings and the
@@ -802,9 +802,9 @@ function WOW.FinishAnimations()
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Templates
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local TEMPLATES = {}
 
 function TEMPLATES.ButtonFrameTemplate(f)
@@ -898,9 +898,9 @@ function WOW.Fire(event, ...)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Clock, timers, OnUpdate
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 function GetTime()
 	return WOW.now
 end
@@ -1003,9 +1003,9 @@ function WOW.NextFrame()
 	runUpdates(0.001)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Bindings, combat, the secure state driver
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 function InCombatLockdown()
 	return WOW.lockdown
 end
@@ -1107,9 +1107,9 @@ function WOW.LeaveCombat()
 	WOW.Fire("PLAYER_REGEN_ENABLED")
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Quest log
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function entries()
 	local out, collapsed, header = {}, false, nil
 	for _, e in ipairs(WOW.log) do
@@ -1121,7 +1121,8 @@ local function entries()
 			if not (collapsed and WOW.collapseHides) then
 				local q = WOW.quests[e.quest]
 				out[#out + 1] = { title = q.title, questID = e.quest, level = q.level, isHeader = false,
-					isHidden = q.hidden or false, isTask = q.task or false, header = header }
+					isHidden = q.hidden or false, isTask = q.task or false, isBounty = q.bounty or false,
+					header = header }
 			end
 		end
 	end
@@ -1364,9 +1365,9 @@ function WOW.RemoveQuest(id, silent)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Items
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 C_Item = {}
 function C_Item.GetItemInfo(id)
 	return itemInfo(id)
@@ -1416,9 +1417,9 @@ function WOW.LoadItem(id)
 	WOW.Fire("GET_ITEM_INFO_RECEIVED", id, true)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Static popups (only read by the add-on)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 STATICPOPUP_NUMDIALOGS = 4
 for i = 1, 4 do
 	local p = newFrame("Frame", "StaticPopup" .. i, UIParent)
@@ -1445,9 +1446,9 @@ function WOW.HideStockAbandon()
 	StaticPopup1.which = nil
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Player, group, add-ons, misc
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 function UnitLevel()
 	return WOW.player.level
 end

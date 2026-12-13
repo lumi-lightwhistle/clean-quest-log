@@ -1,7 +1,6 @@
 -- Clean Quest Log: the shared pure helpers every area uses: numbers and text (Fmt, Pct, Band, GoalName, DifficultyRGB)
 -- and geometry (RoundPath, Stripe).
--- This file creates ns.Logic, the one rules table: each area's rules file adds its section to it (UI/List/ListRules,
--- UI/Page/PageRules, UI/Footer/XPRules, Data/ChainRules).
+-- This file creates ns.Logic, the one rules table; each area's rules file adds its section to it.
 local _, ns = ...
 local Logic = {}
 ns.Logic = Logic
@@ -9,10 +8,10 @@ ns.Logic = Logic
 local floor, abs = math.floor, math.abs
 local format, tostring = string.format, tostring
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Numbers and text
-------------------------------------------------------------------------------------------------------------------------
--- "73,510" (the mock's toLocaleString('en-US') for whole numbers).
+----------------------------------------
+-- "73,510" (whole numbers, en-US grouping).
 function Logic.Fmt(n)
 	n = tonumber(n) or 0
 	local neg = n < 0
@@ -24,7 +23,7 @@ function Logic.Fmt(n)
 	return neg and ("-" .. s) or s
 end
 
--- "4.2%" (the mock's pc(): one decimal).
+-- "4.2%" (one decimal).
 function Logic.Pct(v)
 	return format("%.1f%%", (tonumber(v) or 0) * 100)
 end
@@ -52,7 +51,7 @@ function Logic.GoalName(text)
 	return name
 end
 
--- The game's quest difficulty colour when GetQuestDifficultyColor is missing: the mock's stand-in thresholds (col()).
+-- The game's quest difficulty colour when GetQuestDifficultyColor is missing: stand-in thresholds.
 function Logic.DifficultyRGB(level, playerLevel)
 	local d = (level or 0) - (playerLevel or 0)
 	if d >= 5 then
@@ -68,14 +67,12 @@ function Logic.DifficultyRGB(level, playerLevel)
 end
 
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Geometry
-------------------------------------------------------------------------------------------------------------------------
--- A polygon with its corners rounded, as a polyline: pts = { { x, y, r }, ... } in order, each corner an arc of
--- radius r (r 0 or nil: sharp), shrunk so it takes at most half of either edge; arcs in chords of at most `step`
--- radians. Closed (the last point is the first again) unless `open`, when the first and last points are its ends.
--- Returns { { x, y, s }, ... }, s each point's distance along the path, and the path's length. Any units, either way
--- round, convex or not.
+----------------------------------------
+-- A polygon with rounded corners as a polyline: pts = { { x, y, r }, ... }, each corner an arc of radius r (0 or nil:
+-- sharp) taking at most half of either edge; arcs in chords of at most `step` radians. Closed unless `open`. Returns {
+-- { x, y, s }, ... } (s: distance along the path) and the path's length. Any units, convex or not.
 function Logic.RoundPath(pts, step, open)
 	local n, out = #pts, {}
 	local sqrt, atan2, tan, cos, sin = math.sqrt, math.atan2, math.tan, math.cos, math.sin
@@ -110,11 +107,10 @@ function Logic.RoundPath(pts, step, open)
 	return out, out[#out].s
 end
 
--- A stroke from A to B, `half` either side, drawn by an ordinary texture: the box round it (x, y down, w, h) and the
--- texture coordinates of the box's corners (UL, LL, UR, LR, as SetTexCoord's eight) that lay a tile along it: u runs
--- along the stroke, one per `per` units, starting at s0 at A; v across it, 0.5 on the line, the tile `T` units tall.
--- With the tile clamped across, only the stroke shows; any angle, any length (the client's lines drop short slanted
--- ones). Returns box, coords.
+-- A stroke from A to B, `half` either side, drawn by an ordinary texture: returns the box round it (x, y down, w, h)
+-- and SetTexCoord's eight coordinates that lay a tile along it (u: one per `per` units from s0 at A; v: 0.5 on the
+-- line, the tile `T` tall). The tile is clamped across, so only the stroke shows; any angle or length (the client's
+-- lines drop short slanted ones).
 function Logic.Stripe(ax, ay, bx, by, half, T, per, s0)
 	local dx, dy = bx - ax, by - ay
 	local len = math.sqrt(dx * dx + dy * dy)

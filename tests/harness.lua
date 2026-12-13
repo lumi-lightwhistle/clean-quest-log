@@ -82,9 +82,9 @@ function T.MockLog(filter)
 	return D
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Assertions
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function show(v)
 	if type(v) == "string" then
 		return ("%q"):format(v)
@@ -199,7 +199,7 @@ function T.HoverXP(ns, hit, ready, which)
 	WOW.cursorX = nil
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from). Like the real
 -- install it offers both QuestieDB's public API (LibQuestieDB.Quest / .Npc / .Object with .Get, RequireContract) and
 -- Questie's internal module (QuestieLoader "QuestieDB"). opts.api = "both" (default), "public" or "internal";
@@ -208,7 +208,7 @@ end
 -- value } } offers LibQuestieDB.Item (with GetAllIds) for the tray's item index (and QuestieDB.QueryItemSingle for the
 -- map's item drops); opts.ready = false: Questie loading. opts.zones = { ui = { [areaID] = uiMapID }, dungeons =
 -- { [areaID] = { name, { { zoneID, x, y } } } } } offers Questie's ZoneDB (the map, build 3).
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 function T.FakeQuestie(opts)
 	opts = opts or {}
 	local F = dofile(CQL_ROOT .. "/tests/fixtures/chains.lua")

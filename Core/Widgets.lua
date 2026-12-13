@@ -1,5 +1,5 @@
 -- Clean Quest Log: shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level
--- helpers and the panel lines (trim rings, inner line) (PLAN.md 4.1, 4.9, 4.14).
+-- helpers and the panel lines (trim rings, inner line).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -10,10 +10,10 @@ ns.MEDIA = "Interface\\AddOns\\CleanQuestLog\\Media\\"
 ns.FRIZ = "Fonts\\FRIZQT__.TTF"
 ns.MORPHEUS = "Fonts\\MORPHEUS.TTF"
 
-------------------------------------------------------------------------------------------------------------------------
--- Fonts and art: font strings in the mock's style, atlases with fallbacks, Media textures, solid fills
-------------------------------------------------------------------------------------------------------------------------
--- A font string in the mock's style: Friz (or Morpheus) at the mock's size times k, CSS text-shadow 1px 1px 0 #000.
+----------------------------------------
+-- Fonts and art: font strings, atlases with fallbacks, Media textures, solid fills
+----------------------------------------
+-- A font string: Friz (or Morpheus) at the size times k, shadowed 1px 1px 0 black.
 function ns.Text(parent, size, color, family, layer, shadow)
 	local fs = parent:CreateFontString(nil, layer or "OVERLAY")
 	ns.SetFontSize(fs, size, family)
@@ -61,9 +61,8 @@ function ns.Media(tex, name)
 	tex:SetTexture(ns.MEDIA .. name)
 end
 
--- An icon by name: "Dungeon" or "Raid" is the game's swirl (the user's yes, 13 Dec 2026: the atlas the world map and
--- the dungeon journal draw replaced Media/DungeonIcon.tga everywhere; Interface\Minimap\<name> where the client lacks
--- the atlas), any other name a texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
+-- An icon by name: "Dungeon" or "Raid" is the game's swirl (Interface\Minimap\<name> where the client lacks the atlas),
+-- any other name a texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
 function ns.SetIcon(tex, name)
 	if name == "Dungeon" or name == "Raid" then
 		ns.Atlas(tex, name, "Interface\\Minimap\\" .. name)
@@ -73,8 +72,7 @@ function ns.SetIcon(tex, name)
 	return false
 end
 
--- A swirl over the box at (x, y), s square (units in parent): Layout swirl times s, centred on the box (its art fills
--- only the atlas's middle).
+-- A swirl over the box at (x, y), s square: Layout swirl times s, centred.
 function ns.PlaceSwirl(tex, parent, x, y, s)
 	local b = s * ns.Layout.swirl
 	ns.Place(tex, parent, x - (b - s) / 2, y - (b - s) / 2, b, b)
@@ -87,7 +85,7 @@ function ns.Solid(parent, layer, r, g, b, a, sub)
 	return t
 end
 
--- The ready-to-turn-in icon (QUEST_TAG_ATLAS.COMPLETED, the mock's "?"), set on a texture.
+-- The ready-to-turn-in icon (QUEST_TAG_ATLAS.COMPLETED), set on a texture.
 function ns.ReadyIcon(tex)
 	local atlas = QUEST_TAG_ATLAS and QUEST_TAG_ATLAS.COMPLETED
 	if not ns.Atlas(tex, atlas or "QuestTurnin") then
@@ -108,10 +106,10 @@ function ns.SetGradient(tex, top, bottom)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Blizzard's red button (PLAN.md 4.9): 128-RedButton 3-slice, -Pressed / -Disabled, highlight on ADD; text 12 gold,
--- white on hover, grey disabled, 1 down when pressed. Fallback UIPanelButtonTemplate when an atlas is missing.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Blizzard's red button: 128-RedButton 3-slice, -Pressed / -Disabled, highlight on ADD; gold text, white on hover, grey
+-- disabled, 1 down pressed; UIPanelButtonTemplate fallback.
+----------------------------------------
 local RED = { "128-RedButton-Left", "_128-RedButton-Center", "128-RedButton-Right" }
 local RED_HI = "128-RedButton-Highlight"
 
@@ -233,11 +231,10 @@ function ns.SetLabel(b, text)
 	b.label:SetText(text)
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The square red button (header-ux round 2: one button face for the cog and the fold button): the close box's own
--- red face (Media/RedSquare, cut from the game, 36 of its 64 px), a gold glyph in the middle, brighter under the
--- mouse (the mock's brightness 1.2: the face again on ADD at 20 %), the glyph 1 px down while pressed.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The square red button: the close box's red face (Media/RedSquare, 36 of its 64 px) for the cog and the fold button, a
+-- gold glyph, brighter on hover (the face again on ADD at 20 %), the glyph 1 px down pressed.
+----------------------------------------
 local SQUARE = 36 / 64 -- the face's share of its texture
 
 -- box: { w, h, glyph } in mock units; glyph: a Media name (GlyphCog, GlyphMinus, GlyphPlus).
@@ -253,7 +250,7 @@ function ns.RedSquare(parent, box, glyph)
 	hi:SetTexCoord(0, SQUARE, 0, SQUARE)
 	hi:SetAllPoints(b)
 	hi:SetBlendMode("ADD")
-	hi:SetAlpha(0.2) -- alpha: the mock's brightness(1.2) on hover
+	hi:SetAlpha(0.2) -- the hover brightness
 	local g = b:CreateTexture(nil, "ARTWORK")
 	g:SetSize(ns.U(box.glyph), ns.U(box.glyph))
 	g:SetPoint("CENTER", b, "CENTER", 0, 0)
@@ -268,9 +265,9 @@ function ns.RedSquare(parent, box, glyph)
 	return b
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- GameTooltip helpers (the mock's .tip: gold keys, white values, grey .d lines)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- GameTooltip helpers (gold keys, white values, grey lines)
+----------------------------------------
 function ns.Tip(owner, title, lines)
 	GameTooltip:SetOwner(owner, "ANCHOR_CURSOR_RIGHT", 16, -18)
 	GameTooltip:ClearLines()
@@ -291,7 +288,7 @@ function ns.Tip(owner, title, lines)
 	GameTooltip:Show()
 end
 
--- Sets a frame's level and gives every descendant its parent's level + 1 (PLAN.md 4.3 ApplyLevels); a frame with a
+-- Sets a frame's level and gives every descendant its parent's level + 1; a frame with a
 -- `raise` (a scroll thumb's grip, ns.ThumbDrag) gets its parent's level + raise instead.
 function ns.SetTreeLevel(frame, level)
 	if frame.raise then
@@ -303,12 +300,11 @@ function ns.SetTreeLevel(frame, level)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The slim pixel scroll (the page's and the drawer's): no scroll frame, the content moved by whole units
-------------------------------------------------------------------------------------------------------------------------
--- content sits in area (H tall) moved up by off, clamped to the content's total height; the thumb (and its track,
--- when given) is drawn when the content overflows, with its grip (ns.ThumbDrag, App/Lifecycle.lua) when it has one. Returns the clamped
--- offset for its owner to keep.
+----------------------------------------
+-- The content sits in area (H tall) moved up by off, clamped to its height; a thumb (and track) shows when it
+-- overflows, with its grip (ns.ThumbDrag). Returns the clamped offset.
 function ns.SlimScroll(content, area, thumb, track, off, total, H)
 	local maxOff = max(0, total - H)
 	off = max(0, min(off or 0, maxOff))
@@ -334,12 +330,11 @@ function ns.SlimScroll(content, area, thumb, track, off, total, H)
 	return off
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Panel lines (the list's and the page's panes)
-------------------------------------------------------------------------------------------------------------------------
--- Three 1-unit rings outside a pane (the trim idea): black, #9a7a44, black .65 (box-shadow spreads 1, 2, 3). skip:
--- "left" or "right", the side left out: a pane flush with the window's frame would draw them over its border (the
--- list's left side did, 13 Dec 2026: the user's screenshot).
+----------------------------------------
+-- Three 1-unit rings outside a pane: black, #9a7a44, black .65 (box-shadow spreads 1, 2, 3). skip: "left" or "right",
+-- the side left out: a pane flush with the window's frame would draw them over its border.
 function ns.TrimRings(pane, skip)
 	local rings = {}
 	local colours = { { 0, 0, 0, 1 }, { C.trim[1], C.trim[2], C.trim[3], 1 }, { 0, 0, 0, 0.65 } }
@@ -365,7 +360,7 @@ function ns.TrimRings(pane, skip)
 	return rings
 end
 
--- A 1-unit line just inside a pane's edges (CSS inset 0 0 0 1px).
+-- A 1-unit line just inside a pane's edges.
 function ns.InnerLine(pane, r, g, b, a, layer, sub)
 	local out = {}
 	local w = U(1)

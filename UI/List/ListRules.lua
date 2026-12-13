@@ -1,17 +1,16 @@
--- Clean Quest Log: the list's pure rules, no frames (Logic's list section, PLAN.md 4.1, 4.5): a port of the mock's
--- script (index.html: rowHTML 557, renderList 567, reveal 584, select 693, the list keys 714, All 722, search 727,
--- abandon 765), so the offline tests can check it exactly. ToggleZone / ToggleAll write the tables UI/List passes.
+-- Clean Quest Log: the list's pure rules, no frames (Logic's list section), so the offline tests can check it
+-- exactly. ToggleZone / ToggleAll write the tables UI/List passes.
 local _, ns = ...
 local Logic = ns.Logic -- created in Core/Rules.lua
 
 local ceil, max, min = math.ceil, math.max, math.min
 local format, ipairs, pairs = string.format, ipairs, pairs
 
-------------------------------------------------------------------------------------------------------------------------
--- List (renderList 567, rowHTML 557)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- List
+----------------------------------------
 Logic.TYPE_ICON = { Dungeon = "dungeon", PvP = "pvp" } -- TAGI: tags drawn as an icon when the icons idea is on
--- The list's rows draw only PvP's (and elite's): the level's type letter says dungeon or raid (12 Dec 2026).
+-- The list's rows draw only PvP's (and elite's): the level's type letter says dungeon or raid.
 local INSTANCE = { Dungeon = true, Raid = true }
 
 local function hit(q, search)
@@ -23,11 +22,10 @@ end
 Logic.SearchHit = hit
 
 -- The visible rows. M: { zones = { name, ... } in log order, byZone = { [name] = { quest, ... } } }.
--- S: { q = lower-cased trimmed search, qRaw = trimmed search as typed, qShut = { [zone] = true }, flt = "ready" to
--- show only quests ready to turn in (the list header's Ready tab; zones with none drop out, like a search's) }.
--- closed: { [zone] = true } for zones the player closed (per character; also used under the Ready tab).
+-- S: { q = lower-cased trimmed search, qRaw = as typed, qShut = { [zone] = true }, flt = "ready" to show only quests
+-- ready to turn in (zones with none drop out) }. closed: { [zone] = true } for zones the player closed (per character).
 -- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text }) and allOn
--- (what the All tab's icon shows: minus when every zone shown is open).
+-- (every zone shown is open: the fold button shows minus).
 function Logic.Rows(M, S, closed)
 	local rows, shown, everyOpen = {}, 0, true
 	local search = S.q or ""
@@ -75,8 +73,8 @@ function Logic.Rows(M, S, closed)
 	return rows, allOn
 end
 
--- The All tab: during a search it opens or shuts every zone for this search; otherwise it opens every zone unless
--- all are open, then shuts them all. Changes S.qShut / closed in place.
+-- The All tab: during a search it opens or shuts every zone for this search; otherwise it opens every zone unless all
+-- are open, then shuts them. Changes S.qShut / closed in place.
 function Logic.ToggleAll(M, S, closed, rows)
 	if (S.q or "") ~= "" then
 		if next(S.qShut) ~= nil then
@@ -103,7 +101,6 @@ function Logic.ToggleAll(M, S, closed, rows)
 	end
 end
 
--- A zone header click: during a search it toggles the zone for this search only.
 function Logic.ToggleZone(S, closed, zone)
 	if (S.q or "") ~= "" then
 		S.qShut[zone] = not S.qShut[zone] or nil
@@ -112,10 +109,9 @@ function Logic.ToggleZone(S, closed, zone)
 	end
 end
 
--- The letter after a row's level, as Clean Quest Tracker's T.TypeLetter (CQT v0.10.1, Tracker/Tracker.lua; Questie's
--- style): D for dungeon quests, R for raid quests, + for group (Elite) quests; other tags (PvP, class, escort...) get
--- none. Keyed on the game's quest tag ID (Enum.QuestTag); a quest with no tag but marked Elite is a group quest. A
--- quest built without its tagID (an old test fixture) falls back to its tag word.
+-- The letter after a row's level, as CQT's T.TypeLetter (Tracker/Tracker.lua; Questie's style): D dungeon, R raid,
+-- + group (Elite); other tags get none. Keyed on Enum.QuestTag; an untagged Elite quest is a group quest; a quest
+-- without tagID (an old test fixture) falls back to its tag word.
 local TYPE_LETTERS = { [81] = "D", [62] = "R", [88] = "R", [89] = "R", [1] = "+" }
 local WORD_LETTERS = { Dungeon = "D", Raid = "R" }
 
@@ -130,24 +126,22 @@ function Logic.TypeLetter(q)
 end
 
 -- A quest row's title: "[59] Name", with the type letter inside the brackets ("[59D] Name"), and a complete quest's
--- " (Complete)" after the name, as CQT's titles (T.QuestName: the game's COMPLETE string, passed in as `complete`).
+-- " (Complete)" after the name, as CQT's T.QuestName (`complete` is the game's COMPLETE string).
 function Logic.RowTitle(q, complete)
 	local name, tag = Logic.RowTitleParts(q, complete)
 	return name .. tag
 end
 
--- The same title in two parts, as Blizzard's quest log draws it (QuestLogFrame.lua: the tag is its own string, always
--- shown, and the name is cut to make room): "[lvl] Name" and " (Complete)" ("" until ready). The pane-size round's
--- pick, 13 Dec 2026: "Keep (Complete)".
+-- The same title in two parts, as Blizzard's quest log draws it (QuestLogFrame.lua: the tag is always shown, the name
+-- is cut to make room): "[lvl] Name" and " (Complete)" ("" until ready).
 function Logic.RowTitleParts(q, complete)
 	local name = "[" .. (q.level or 0) .. Logic.TypeLetter(q) .. "] " .. (q.title or "")
 	return name, q.ready and (" (" .. (complete or "Complete") .. ")") or ""
 end
 
--- The right column of a quest row (rowHTML): with the list XP setting on (db.listXP, off by default), the XP number
--- when ready with XP (no "+": the row draws the game's XP icon before it, design round build B); else the tag word,
--- hidden when the icons idea draws it as an icon. Dungeon, raid and "Elite" words are gone (the level's type letter
--- says it) and so is the objective count "n/m" (the user's asks, 12 Dec 2026). Returns text, ready, isXP.
+-- The right column of a quest row: with the list XP setting on (db.listXP, off by default), the XP number when ready
+-- with XP (no "+"; the row draws the XP icon); else the tag word, hidden when the icons idea draws it as an icon.
+-- Dungeon, raid and "Elite" words and the objective count are gone. Returns text, ready, isXP.
 function Logic.RightText(q, iconsOn, showXP)
 	local ready = q.ready and true or false
 	if showXP and ready and (q.xp or 0) > 0 then
@@ -163,8 +157,8 @@ function Logic.RightText(q, iconsOn, showXP)
 	return tag, ready
 end
 
--- The type icons at a row's right (rowHTML): PvP's only. The instance and group (elite) icons are gone (the type
--- letter replaces them) and the chain icon has the row's left slot (12 Dec 2026).
+-- The type icons at a row's right: PvP's only (the type letter replaces the instance and group icons; the chain icon
+-- has the row's left slot).
 function Logic.RowIcons(q)
 	if Logic.TYPE_ICON[q.tag or ""] == "pvp" then
 		return { "pvp" }
@@ -172,7 +166,6 @@ function Logic.RowIcons(q)
 	return {}
 end
 
--- The visible quest IDs in row order.
 function Logic.Order(rows)
 	local out = {}
 	for _, r in ipairs(rows) do
@@ -183,7 +176,6 @@ function Logic.Order(rows)
 	return out
 end
 
--- Up / Down (the list's keydown handler): one visible quest row, clamped at the ends.
 function Logic.Move(rows, sel, dir)
 	local order = Logic.Order(rows)
 	if #order == 0 then
@@ -224,7 +216,7 @@ function Logic.Reveal(rows, sel, offset, H, rowH)
 	return max(0, min(offset, Logic.MaxOffset(#rows, H, rowH)))
 end
 
--- After an abandon (pyes): next visible, else previous, else the first visible, else the first quest left.
+-- After an abandon: the next visible quest, else the previous, else the first visible, else the first left.
 -- order: the visible quest IDs remembered at Accept; remaining: the quests still in the log, in log order.
 function Logic.AfterAbandon(order, id, remaining)
 	local i

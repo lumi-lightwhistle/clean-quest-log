@@ -1,27 +1,23 @@
--- Clean Quest Log: the list header's search (the pane-size round, 13 Dec 2026: the user's "Icon, opens on click",
--- after Clean Quest Tracker's search box, UI/FrameSearch.lua there). Clean Quest Tracker's glass leads the header, at
--- its left (moved there the same day: "the search then takes precedence, by doing a lovely smooth animation over
--- everything"). Clicking it (or anything that focuses the box) grows a well out of the glass, rightwards over the
--- All | Ready tabs, which fade and slip right, while the header behind goes dark (the tracker's band). Typing filters
--- the list (ns.SetSearch); a count "shown/total" and an X sit at the right.
--- Enter or a click elsewhere keeps the filter and quiets the well (resting); clicking it carries on typing. Esc clears
--- the text, a second Esc leaves; leaving the box empty, or the X, shuts it back to the glass. The edit box is
--- F.search, the named CleanQuestLogSearchBox.
+-- Clean Quest Log: the list header's search, after Clean Quest Tracker's search box. The glass leads the header;
+-- clicking it (or anything that focuses the box) grows a well over the All | Ready tabs, which fade and slip right,
+-- while the header goes dark. Typing filters the list (ns.SetSearch); a count and an X sit at the right. Enter or a
+-- click elsewhere keeps the filter (resting); Esc clears, a second Esc leaves; an empty box or the X shuts it back to
+-- the glass. The edit box is F.search (CleanQuestLogSearchBox).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 
 local U = ns.U
-local GLASS = "Search" -- Clean Quest Tracker's Media/Search.tga, copied (tools/make_art.py)
-local CLEAR = "Interface\\FriendsFrame\\ClearBroadcastIcon" -- the game's clear button (SearchBoxTemplate's)
+local GLASS = "Search" -- CQT's Media/Search.tga (tools/make_art.py)
+local CLEAR = "Interface\\FriendsFrame\\ClearBroadcastIcon"
 
 local box, edit, btn, hint, count, clear, glass, band
 local open = false
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Motion: the well's width, eased out over L.search.dur (one at a time)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local mover = CreateFrame("Frame")
 local function tween(from, to, set, done)
 	local dur, t = L.search.dur, 0
@@ -39,10 +35,9 @@ local function tween(from, to, set, done)
 	set(from)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Painting
-------------------------------------------------------------------------------------------------------------------------
--- A horizontal gradient of one colour from alpha a (left) to b (right).
+----------------------------------------
 local function hfade(tex, rgb, a, b)
 	tex:SetTexture("Interface\\Buttons\\WHITE8X8")
 	local ok = false
@@ -55,7 +50,7 @@ local function hfade(tex, rgb, a, b)
 	end
 end
 
--- The lit line's pieces, chained edge to edge, sized to the well's width (L.search.stops: share of the width, alpha).
+-- The lit line's pieces, chained edge to edge (L.search.stops: share of the width, alpha).
 local function layLine(w)
 	local st = L.search.stops
 	for i, piece in ipairs(box.line) do
@@ -63,8 +58,7 @@ local function layLine(w)
 	end
 end
 
--- Typing: the well deep, the line gold, the text light. Resting (a filter kept, no focus): the well faded, the line
--- and the text bronze.
+-- Typing: well deep, line gold, text light. Resting (a filter kept, no focus): well faded, line and text bronze.
 local function paint()
 	local S = L.search
 	local typing = edit:HasFocus()
@@ -90,8 +84,8 @@ local function paint()
 	count:SetShown(text ~= "")
 end
 
--- The header under the well, q of the way open (0 shut, 1 open): the tabs faded out by L.search.tabsGone (hidden at
--- 0, so they take no clicks) and slipped right; the band behind the header dark in step.
+-- The header under the well, q of the way open (0 shut, 1 open): the tabs faded by L.search.tabsGone (hidden at 0, so
+-- they take no clicks) and slipped right; the band dark in step.
 local function underWell(q)
 	local S, h = L.search, F.listHead
 	local a = math.max(0, 1 - q / S.tabsGone)
@@ -105,15 +99,14 @@ local function underWell(q)
 	band:SetShown(q > 0)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Opening and shutting
-------------------------------------------------------------------------------------------------------------------------
--- The well's full width: from the glass (past the book's ring) to the tabs' end.
+----------------------------------------
+-- The well's full width: from the glass to the tabs' end.
 local function fullW()
 	return F.searchX[2] - F.searchX[1]
 end
 
--- The well w wide, and the header under it in step.
 local function setW(w)
 	box:SetWidth(U(w))
 	layLine(w)
@@ -170,11 +163,10 @@ local function watchClicks(on)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Placing (ns.RenderToolbar sets F.searchX: from the glass's left to the tabs' end)
-------------------------------------------------------------------------------------------------------------------------
--- The glass at the room's left end; the well's left edge there too, its width full while open; the count of quests
--- the list shows out of those it filters (the log, or the ready ones on the Ready tab).
+----------------------------------------
+-- Glass and well at the room's left end; the count shown out of the quests the list filters (ready ones on Ready).
 function ns.PlaceSearch()
 	local h, X = F.listHead, F.searchX
 	if not (btn and X) then
@@ -198,10 +190,10 @@ function ns.PlaceSearch()
 	count:SetText(n .. "/" .. total)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Building (from ns.BuildToolbar's list header)
-------------------------------------------------------------------------------------------------------------------------
--- The glass button: the header's tab look (the Map tab's white hover fill), the glass in the labels' colour.
+----------------------------------------
+-- The glass button: the header's tab look, the glass in the labels' colour.
 local function buildButton(h)
 	local H, S = L.head, L.search
 	btn = CreateFrame("Button", nil, h)
@@ -233,8 +225,8 @@ local function buildButton(h)
 	btn:SetScript("OnClick", ns.OpenSearch)
 end
 
--- The well: as tall as the header (its foot is the header's foot line), clipping what it holds while it grows; the
--- glass and the text from its left, the count and the X from its right.
+-- The well: as tall as the header, clipping what it holds while it grows; glass and text from its left, count and X
+-- from its right.
 local function buildWell(h)
 	local H, S = L.head, L.search
 	box = CreateFrame("Frame", nil, h)
@@ -264,7 +256,7 @@ local function buildWell(h)
 		e:SetSize(U(H.divider.w), U(H.cap))
 		box.edges[#box.edges + 1] = e
 	end
-	-- the lit line over the foot line's gold (the chosen tab's underline's place)
+	-- the lit line over the foot line's gold
 	box.line = {}
 	for i = 1, #S.stops - 1 do
 		local piece = box:CreateTexture(nil, "ARTWORK")
@@ -315,7 +307,7 @@ local function buildWell(h)
 	edit.clearButton = clear
 	box:SetWidth(U(H.ctl))
 	layLine(H.ctl)
-	-- the band: the header's own fill gone dark behind an open search (above the fill, under the tabs and the well)
+	-- the band: the header's fill gone dark behind an open search (under the tabs and the well)
 	band = h:CreateTexture(nil, "BACKGROUND", nil, 2)
 	F.searchBand = band
 	band:SetPoint("TOPLEFT", h, "TOPLEFT", 0, 0)

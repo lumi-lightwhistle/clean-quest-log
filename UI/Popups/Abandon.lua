@@ -1,5 +1,5 @@
--- Clean Quest Log: the abandon popup (PLAN.md 4.9): our own confirmation for a quest, its items, the game's own
--- confirmation (read only), and the events that close it or confirm the removal. Built by ns.BuildButtons.
+-- Clean Quest Log: the abandon popup: our confirmation for a quest and its items, the game's own confirmation (read
+-- only), and the events that close it or confirm the removal. Built by ns.BuildButtons.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -8,9 +8,9 @@ local Snap = ns.Snapshot
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The game's own abandon confirmation: read only, never shown or hidden by us.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local STOCK = { ABANDON_QUEST = true, ABANDON_QUEST_WITH_ITEMS = true }
 
 function ns.StockAbandonShown()
@@ -27,10 +27,10 @@ function ns.StockAbandonShown()
 	return false
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Abandon items: IDs from C_QuestLog.GetAbandonQuestItems, named with C_Item.GetItemInfo; else the global
--- GetAbandonQuestItems (names or IDs). Read with the quest selected and staged.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Abandon items: IDs from C_QuestLog.GetAbandonQuestItems named with C_Item.GetItemInfo, else the global; read with
+-- the quest selected and staged.
+----------------------------------------
 local function itemName(itemID)
 	local get = C_Item and C_Item.GetItemInfo or rawget(_G, "GetItemInfo")
 	if not get then
@@ -93,9 +93,9 @@ local function allNamed(items)
 	return true
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The popup
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local A = { token = 0 }
 ns.Abandon = A
 
@@ -168,7 +168,7 @@ function A.Close()
 	ns.RenderButtons()
 end
 
--- Opens our confirmation for quest id; captures the ID and title and reads the items (select-read-restore).
+-- Opens our confirmation for quest id; captures ID and title, reads the items (select-read-restore).
 function A.Open(id)
 	if not id or ns.InCombat() or ns.StockAbandonShown() then
 		return false
@@ -285,14 +285,13 @@ ns.On("QUEST_LOG_UPDATE", function()
 	end
 end)
 
-------------------------------------------------------------------------------------------------------------------------
--- Building (ns.BuildButtons calls it after the four buttons)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Building (ns.BuildButtons)
+----------------------------------------
 function ns.BuildPopup(f)
-	-- Popup: DialogBorderDarkTemplate, 320 wide, at the top centre of the screen where the game's own dialogs appear
-	-- (UIParent, TOP, L.pop.top down, as StaticPopup1), DIALOG strata, at the window's scale; closed by Esc and when
-	-- the log hides. The template uses its parent's level (SetFrameLevel does nothing on it), so it is the art of a
-	-- plain frame that takes the popup's level, and the text sits on its own child above that art.
+	-- Popup: DialogBorderDarkTemplate, 320 wide, top centre like StaticPopup1 (UIParent, TOP, L.pop.top down),
+	-- DIALOG strata, window scale; closed by Esc and when the log hides. The template ignores SetFrameLevel (it uses its
+	-- parent's), so it is the art of a plain frame that takes the popup's level, with the text on a child above.
 	local p = CreateFrame("Frame", nil, UIParent)
 	F.popup = p
 	p:SetFrameStrata("DIALOG")

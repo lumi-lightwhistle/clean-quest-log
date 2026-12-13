@@ -1,29 +1,27 @@
--- Clean Quest Log: the zone map in the chain pane's map slot (build 3, the mock P's M1 with M4's fold; app.js mapBox,
--- map.js view): the zone's own map art (C_Map's art-layer tiles and the player's explored overlays, as the world map
--- draws them), objective areas and Questie's pins, the turn-in and a picked step, close pins under a "+N" bead, pins
--- held on the edge with a pointer, zone chips, a dungeon's label, "No places known for X", the player's arrow and the
--- - / + fold to a 44-unit strip. The places come from Logic.MapPlaces (UI/Drawer/MapRules.lua); the view state is
--- S.obj (the picked place), S.mapZ (the zone chosen) and S.mapShut (folded), all owned here and in DrawerSlide.lua.
+-- Clean Quest Log: the zone map in the chain pane's map slot: the zone's art, areas, Questie's pins, beads, edge
+-- pointers, zone chips, a dungeon's label, the player's arrow and the - / + fold to a 44-unit strip. Places come from
+-- Logic.MapPlaces (MapRules.lua); view state is S.obj (picked place), S.mapZ (zone chosen), S.mapShut (folded), owned
+-- here and in DrawerSlide.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 local Logic = ns.Logic
-local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
+local K = ns.DrawerKit
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local PINS = "Interface\\AddOns\\Questie\\Icons\\"
--- Questie's own pin icons by kind (Questie.lua's ICON_TYPE_*), read from Questie's folder: the map needs Questie.
+-- Questie's own pin icons by kind, read from Questie's folder (the map needs Questie).
 K.PIN = { slay = PINS .. "slay.blp", loot = PINS .. "loot.blp", object = PINS .. "object.blp",
 	interact = PINS .. "interact.blp", ["end"] = PINS .. "complete.blp", step = PINS .. "available.blp" }
 local ARROW = "Interface\\Minimap\\MinimapArrow"
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
--- Small parts: a framed box (chips, the note, the "+N" bead), pools
-------------------------------------------------------------------------------------------------------------------------
--- A frame with a fill and a rim of `line` units (the mock's background + .556 border).
+----------------------------------------
+-- Small parts: a framed box, pools
+-- Small parts
+-- A frame with a fill and a rim of `line` units.
 function K.BoxFrame(parent, kind, fill, fa, line, la)
 	local b = CreateFrame(kind or "Frame", nil, parent)
 	b.fill = b:CreateTexture(nil, "BACKGROUND")
@@ -46,7 +44,6 @@ function K.BoxFrame(parent, kind, fill, fa, line, la)
 	return b
 end
 
--- The n-th item of a pool, made by make() when missing.
 function K.Pooled(pool, n, make)
 	local it = pool[n]
 	if not it then
@@ -62,18 +59,17 @@ function K.HideFrom(pool, n)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The places a render needs (shared with the selection panel): ns.MapContext
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The places a render needs: ns.MapContext
+----------------------------------------
 local function questZone(q)
 	local rec = ns.Questie.Quest(q.id)
 	local z = rec and rec.zoneOrSort
 	return type(z) == "number" and z > 0 and z or nil
 end
 
--- The selected quest's map context: { sel, q, chain, pl, z (the zone shown), zName, ui, step (the picked step's
--- place), stepN, none, dungeon, obj (the picked objective or "end"), tray (what the tray says for it), chips }. Also
--- lets a picked place or a chosen zone go when the quest no longer has it.
+-- The selected quest's map context: { sel, q, chain, pl, z (zone shown), zName, ui, step, stepN, none, dungeon, obj,
+-- tray, chips }; also drops a picked place or chosen zone the quest no longer has.
 function ns.MapContext()
 	local M, S = ns.M, ns.S
 	local q = M and S.sel and M.byId[S.sel]
@@ -95,8 +91,7 @@ function ns.MapContext()
 	ctx.zName = ctx.z and Q.ZoneName(ctx.z) or q.zone
 	ctx.dungeon = ctx.z and Q.Dungeon(ctx.z)
 	ctx.ui = ctx.z and Q.UiMap(ctx.z)
-	-- A dungeon with no art of its own (this client has no maps for instances): its entrance zone's map, the door
-	-- marked (artZ: the zone the art shows; its places are drawn too)
+	-- A dungeon with no art of its own (instances have no maps): its entrance zone's map, the door marked (artZ)
 	local d = ctx.dungeon
 	if d and d.zoneID and not K.HasArt(ctx.ui) then
 		local door = Q.UiMap(d.zoneID)
@@ -112,7 +107,6 @@ function ns.MapContext()
 		ctx.obj = o
 		ctx.tray = Logic.ObjTray(o, o.z and Q.ZoneName(o.z))
 	end
-	-- the chips: the zones the quest touches, and a picked step's when it is elsewhere
 	local chips = Logic.MapZones(pl)
 	if ctx.step then
 		local seen = false
@@ -127,7 +121,7 @@ function ns.MapContext()
 	return ctx
 end
 
--- True when zone z is still one the quest's map can show: a chip's, an objective's, the turn-in's or the picked step's.
+-- True when zone z is still one the quest's map can show.
 function ns.MapZoneKnown(ctx, z)
 	if ctx.step and ctx.step.zoneID == z then
 		return true
@@ -146,9 +140,9 @@ function ns.MapZoneKnown(ctx, z)
 	return e ~= nil and e.z == z
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Building: the map, its canvas, the pin layer, the top layer (chips, labels, the fold button)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Building: the map and its layers
+----------------------------------------
 local function pinEnter(self)
 	local p = self.place
 	if not p then
@@ -214,7 +208,7 @@ end
 local function buildTop()
 	local P = L.map
 	local top = F.mapTop
-	-- the dungeon's label at the foot (.dgn): clear to 88 % black at 45 % of its height, then 88 %
+	-- the dungeon's label at the foot: clear to 88 % black at 45 % of its height, then 88 %
 	local D = P.dgn
 	local dgn = CreateFrame("Frame", nil, top)
 	F.mapDungeon = dgn
@@ -229,7 +223,7 @@ local function buildTop()
 	local s = C.mapShade
 	K.Gradient(fadeIn, "VERTICAL", { s[1], s[2], s[3], 0.88 }, { s[1], s[2], s[3], 0 })
 	local base = dgn:CreateTexture(nil, "BACKGROUND")
-	base:SetColorTexture(s[1], s[2], s[3], 0.88) -- alpha: the dungeon label's band (.dgn)
+	base:SetColorTexture(s[1], s[2], s[3], 0.88) -- alpha: the dungeon label's band
 	base:SetPoint("TOPLEFT", fadeIn, "BOTTOMLEFT")
 	base:SetPoint("BOTTOMRIGHT")
 	dgn.d3 = ns.Text(dgn, D.d3, C.trayLabel)
@@ -239,7 +233,7 @@ local function buildTop()
 	dgn.d1 = ns.Text(dgn, D.d1, C.chipText)
 	dgn.d1:SetPoint("BOTTOMLEFT", dgn.d2, "TOPLEFT", 0, U(D.gap))
 	dgn:Hide()
-	-- Questie has no places for the quest (.mnone): the map dimmed, two lines in its middle
+	-- no places: the map dimmed, two lines
 	local N = P.none
 	local none = CreateFrame("Frame", nil, top)
 	F.mapNone = none
@@ -253,7 +247,6 @@ local function buildTop()
 	none.n2 = ns.Text(none, N.n2, C.traySub)
 	none.n2:SetPoint("TOP", none, "CENTER", 0, -U(N.gap / 2))
 	none:Hide()
-	-- "No places known for X" (.mnote), centred 7 above the foot
 	local T = P.note
 	local note = K.BoxFrame(top, "Frame", C.mapBox, 0.9, T.line, 0.9)
 	F.mapNote = note
@@ -262,7 +255,6 @@ local function buildTop()
 	note:SetHeight(U(T.padT + T.font + T.padB))
 	note:SetPoint("BOTTOM", F.map, "BOTTOM", 0, U(T.b))
 	note:Hide()
-	-- the folded strip's label (.slab): a band fading out to the right, the zone over its line
 	local S = P.slab
 	local slab = CreateFrame("Frame", nil, top)
 	F.mapStripLabel = slab
@@ -287,7 +279,6 @@ local function buildTop()
 	slab.s2 = ns.Text(slab, S.s2, C.traySub)
 	slab.s2:SetPoint("TOPLEFT", slab.s1, "BOTTOMLEFT", 0, -U(S.gap))
 	slab:Hide()
-	-- the fold button: - folds the map to its strip, + unfolds it
 	local fold = ns.RedSquare(top, P.fold, "GlyphMinus")
 	F.mapFold = fold
 	fold:SetScript("OnClick", function()
@@ -300,11 +291,9 @@ local function buildTop()
 	F.mapChips = {}
 end
 
--- Builds the map in the slot (DrawerFrame.lua's ns.BuildDrawer): F.map (clipped, the dark under the art) holds the
--- canvas (the art, the areas) and the pin layer (pins and beads a level up); a lift frame beside the pins carries the
--- top layer a level above them (pointers, the player's arrow; chips, labels and the fold button a level up again),
--- so the arrow never ties with a pin. The slot is the pane's +2, so the top layer's children stay at +7, under the
--- seams (L+20; docs/STATUS.md's build 2 levels).
+-- Builds the map in the slot: F.map (clipped) holds the canvas (art, areas) and the pin layer; a lift frame carries the
+-- top layer (pointers, arrow, chips, labels, fold button) above the pins (the arrow never ties with a pin). The slot is
+-- the pane's +2, so the top layer stays at +7, under the seams (L+20).
 function ns.BuildMap()
 	local slot = F.mapSlot
 	local map = CreateFrame("Frame", nil, slot)

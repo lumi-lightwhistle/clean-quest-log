@@ -1,20 +1,17 @@
--- Clean Quest Log: the chain panel's drawing kit (the chain overview round, 13 Dec 2026; split from UI/Drawer/
--- TrayTabs.lua to keep files short): pools of font strings, textures, item buttons, rules and hover boxes a tab's body
--- draws with and hides when a draw doesn't use them, and the helpers that place them in units: a line of text, a caps
--- label, a solid box, an icon, the dungeon swirl, a hover box with its tooltip, an item button and a step's items as
--- one icon or a fanned choice. UI/Drawer/TrayTabs.lua and TrayLists.lua draw the tabs with them.
+-- Clean Quest Log: the chain panel's drawing kit: pools of font strings, textures, item buttons and hover boxes a tab
+-- draws with, and the helpers that place them (units). TrayTabs.lua and TrayLists.lua draw the tabs with them.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
-local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
+local K = ns.DrawerKit
 
 local U = ns.U
 
 local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Pools: what a body draws, made as needed and hidden when a draw doesn't use it
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local MAKE = {
 	text = function(parent)
 		return ns.Text(parent, L.tray.tabs.font, C.trayText)
@@ -28,10 +25,10 @@ local MAKE = {
 	swirl = function(parent)
 		return parent:CreateTexture(nil, "ARTWORK", nil, 2)
 	end,
-	rail = function(parent) -- the Route tab's rail, under its beads (UI/Drawer/ChainBeads.lua)
+	rail = function(parent)
 		return parent:CreateTexture(nil, "ARTWORK", nil, -1)
 	end,
-	digit = function(parent) -- a numbered bead's number
+	digit = function(parent)
 		local fs = ns.Text(parent, L.chainBeads.num.font, C.beadDigit.ahead, nil, "OVERLAY", false)
 		fs:SetJustifyH("CENTER")
 		return fs
@@ -64,7 +61,7 @@ local function regions(o)
 	return out
 end
 
--- A pool on `parent`: K.Get(p, kind) hands out the next of that kind (shown), K.Done(p) hides the rest.
+-- A pool on `parent`: K.Get(p, kind) hands out the next of that kind, K.Done(p) hides the rest.
 function K.Pool(parent)
 	return { parent = parent, n = {}, list = {} }
 end
@@ -97,11 +94,11 @@ function K.Done(p)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Drawing helpers (units in the pool's parent)
-------------------------------------------------------------------------------------------------------------------------
--- A line of text at `top` (a smaller font on a line of `rowFont` drops to share its baseline, as the card's), from
--- `left`, or ending at `right`; cut to `room`. Returns the font string and its width.
+----------------------------------------
+-- A line of text at `top` (a smaller font on a line of `rowFont` shares its baseline), from `left` or ending at
+-- `right`; cut to `room`. Returns the font string and its width.
 function K.Put(p, s, size, c, top, rowFont, left, right, room)
 	local fs = K.Get(p, "text")
 	ns.SetFontSize(fs, size)
@@ -118,18 +115,15 @@ function K.Put(p, s, size, c, top, rowFont, left, right, room)
 	return fs, w
 end
 
--- Moves a font string K.Put made to x, y (units in the pool's parent).
 function K.Move(p, fs, x, y)
 	fs:ClearAllPoints()
 	fs:SetPoint("TOPLEFT", p.parent, "TOPLEFT", U(x), -U(y))
 end
 
--- A caps label (9, the label colour).
 function K.Caps(p, s, top, left, room)
 	return K.Put(p, s:upper(), L.tray.tabs.caps, C.trayLabel, top, nil, left, nil, room)
 end
 
--- A solid colour box; sub: its ARTWORK sublevel (a bar's edge, back, fill, the chain's part and ticks stack up).
 function K.Solid(p, c, a, x, y, w, h, sub)
 	local t = K.Get(p, "solid")
 	t:SetDrawLayer("ARTWORK", sub or 0)
@@ -138,7 +132,6 @@ function K.Solid(p, c, a, x, y, w, h, sub)
 	return t
 end
 
--- A file icon (XP, the handshake) s square.
 function K.Icon(p, file, x, y, s)
 	local t = K.Get(p, "icon")
 	t:SetTexture(file)
@@ -159,7 +152,6 @@ function K.Swirl(p, k, x, y, s, dim)
 	return t
 end
 
--- A hover box with a tooltip (tip(owner) fills GameTooltip).
 function K.Hit(p, x, y, w, h, tip)
 	local f = K.Get(p, "hit")
 	ns.Place(f, p.parent, x, y, w, h)
@@ -174,7 +166,6 @@ function K.Hit(p, x, y, w, h, tip)
 	return f
 end
 
--- The colour an item's name takes on the plate (C.itemName by quality, else the game's).
 function K.ItemColour(it)
 	local q = it and it.quality
 	local c = q and C.itemName[q]
@@ -185,8 +176,7 @@ function K.ItemColour(it)
 	return qc and { qc.r, qc.g, qc.b } or C.trayText
 end
 
--- One item button s square (the game's tooltip on hover); dim: an earned one's; back: behind a fanned choice; mute:
--- no mouse (a choice's stack, whose hover lists it).
+-- One item button s square; dim: earned; back: behind a fanned choice; mute: no mouse (a choice's stack).
 local function item(p, it, x, y, s, dim, back, mute)
 	local b = K.Get(p, "item")
 	b.item = (not (back or mute)) and it or nil
@@ -204,7 +194,6 @@ local function item(p, it, x, y, s, dim, back, mute)
 end
 K.Item = item
 
--- An item's name for a hover: the one it was drawn with, else the client's now (it may have loaded since), else "?".
 function K.ItemName(it)
 	if it.name then
 		return it.name

@@ -6,9 +6,9 @@ local P = PROF
 local MODE = PROF_MODE or "time"
 local BIG = PROF_BIG or 0 -- extra synthetic quests on top of the mock's log
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Widget method counting: every method looked up through the stub's frame metatable is wrapped once
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local mt = getmetatable(UIParent)
 local origIndex = mt.__index
 local INSTALL = MODE == "count"
@@ -74,10 +74,10 @@ for _, k in ipairs(globalsToWrap) do
 	_G[k] = wrapFn(k, _G[k])
 end end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The stub's C_QuestLog.GetInfo rebuilds the whole entry list on every call (O(n^2) garbage the real client doesn't
 -- make). Memoise the list per clock tick and hand out one fresh table per call, as the client does.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 do
 	local cacheAt, cacheList
 	local function list()
@@ -116,9 +116,9 @@ do
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Sampling hook
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local getinfo, gcount = debug.getinfo, collectgarbage
 local function addOnFile(src)
 	return src and (src:find("/Core/", 1, true) or src:find("/UI/", 1, true) or src:find("/Data/", 1, true)
@@ -172,9 +172,9 @@ local function hook()
 	lastKB = gcount("count")
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Measuring an action
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function copy(t)
 	local o = {}
 	for k, v in pairs(t) do
@@ -237,9 +237,9 @@ function P.measure(name, fn, opts)
 	return r
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The session: a player logs in, the window opens, they use it
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function item(id, name)
 	WOW.items[id] = { name = name, cached = true, icon = 134400, quality = 3 }
 end
@@ -510,9 +510,9 @@ function P.session()
 	P.kinds = kinds
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- JSON out
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function json(v)
 	local t = type(v)
 	if t == "table" then

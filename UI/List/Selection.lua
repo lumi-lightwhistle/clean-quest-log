@@ -1,14 +1,14 @@
--- Clean Quest Log: the selection and the moves that change it (PLAN.md 4.5): click, Up / Down, search, All,
+-- Clean Quest Log: the selection and the moves that change it: click, Up / Down, search, All,
 -- OpenQuest's reveal, the saved selection, and the next quest after an abandon.
 local _, ns = ...
 local F = ns.F
 local Logic = ns.Logic
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Selection and the moves that change it
-------------------------------------------------------------------------------------------------------------------------
--- Select a quest in the model: the page re-opens (scroll to top, fade with `light`), the chain pane follows (its
--- picked step let go), and the row is revealed. Returns true when it is the selection afterwards.
+----------------------------------------
+-- Select a quest: the page re-opens (top, fade with `light`), the chain pane follows (picked step let go), the row is
+-- revealed. Returns true when it is the selection afterwards.
 function ns.SelectQuest(id, force)
 	local M, S = ns.M, ns.S
 	if not (M and id and M.byId[id]) then
@@ -32,7 +32,6 @@ function ns.SelectQuest(id, force)
 	return true
 end
 
--- The selection when the model has none: the saved quest when it is in the log, else the first quest.
 function ns.EnsureSelection()
 	local M, S = ns.M, ns.S
 	if not M then
@@ -49,12 +48,11 @@ function ns.EnsureSelection()
 	end
 end
 
--- The saved selection, restored at login (App/Boot.lua) before anything renders.
+-- The saved selection, restored at login (App/Boot.lua).
 function ns.RestoreSelection()
 	ns.S.sel = ns.cdb.selected
 end
 
--- OpenQuest's zone reveal: the quest's zone opens for the search when one is on, else for good.
 function ns.RevealZone(zone)
 	local S = ns.S
 	if (S.q or "") ~= "" then
@@ -71,8 +69,8 @@ function ns.MoveSelection(dir)
 	end
 end
 
--- The search box (setSearch): trimmed, lower-cased; a new search forgets the zones shut for the old one. With a
--- search the list goes to the top; without one the selected row is revealed.
+-- The search box: trimmed, lower-cased; a new search forgets the zones shut for the old one. With a search the list
+-- goes to the top; without one the selected row is revealed.
 function ns.SetSearch(text)
 	local S = ns.S
 	local raw = (text or ""):match("^%s*(.-)%s*$")
@@ -97,9 +95,8 @@ function ns.ClearSearch()
 	end
 end
 
--- The list header's tabs (header-ux round 2): "all" or "ready" (only quests ready to turn in). Choosing Ready when
--- the selected quest isn't ready selects the first ready one in log order (the mock's rule); with none ready the
--- selection stays and the list says so. The list goes to the top, then reveals the selection.
+-- The list header's tabs: "all" or "ready". Choosing Ready when the selected quest isn't ready selects the first ready
+-- one in log order (none ready: the selection stays and the list says so). The list goes to the top, then reveals.
 function ns.SetFilter(flt)
 	local S, M = ns.S, ns.M
 	flt = flt == "ready" and "ready" or "all"
@@ -135,7 +132,7 @@ function ns.ToggleAll()
 	ns.Reveal()
 end
 
--- After a confirmed abandon: next visible, else previous, else the first visible, else the first quest left.
+-- After a confirmed abandon: the next visible quest, else the previous, else the first visible, else the first left.
 function ns.AfterAbandon(order, id)
 	local Snap = ns.Snapshot
 	if ns.frame and ns.frame:IsShown() and (Snap.dirty or (ns.M and ns.M.byId[id])) then
@@ -161,10 +158,9 @@ function ns.AfterAbandon(order, id)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The row menu (right-click) and the chat link: the game's own context menu (MenuUtil, as the cog's)
-------------------------------------------------------------------------------------------------------------------------
--- The chat's open edit box, if any (ChatFrameUtil in this client; the old names as a fallback).
+----------------------------------------
 local function chatBox()
 	local CF = rawget(_G, "ChatFrameUtil")
 	local get = CF and CF.GetActiveWindow or rawget(_G, "ChatEdit_GetActiveWindow")
@@ -172,7 +168,7 @@ local function chatBox()
 end
 ns.ChatBox = chatBox
 
--- The quest's link into the chat: into the open edit box, else a new one opened with it. Returns true when placed.
+-- The quest's link into the open chat box, else a new one opened with it. Returns true when placed.
 function ns.LinkQuest(id)
 	local getLink = rawget(_G, "GetQuestLink")
 	local link = getLink and getLink(id)
@@ -192,7 +188,7 @@ function ns.LinkQuest(id)
 	return false
 end
 
--- Opens (or shuts) every zone shown: the fold button's ToggleAll, once more when the first run went the other way.
+-- Opens (or shuts) every zone shown: the fold button's ToggleAll, run again when the first run went the other way.
 local function setAll(open)
 	for _ = 1, 2 do
 		local differ = false
@@ -257,7 +253,7 @@ local function questMenu(root, q)
 	end)
 end
 
--- A zone header: this zone, then all of them (each greyed when there is nothing to do).
+-- A zone header: this zone, then all of them (greyed when there is nothing to do).
 local function zoneMenu(root, r)
 	local anyOpen, anyShut = false, false
 	for _, z in ipairs(ns.rows or {}) do
@@ -279,7 +275,6 @@ local function zoneMenu(root, r)
 	end), anyShut)
 end
 
--- Opens the menu for a row's data at the row. Returns true when the client has the menu.
 function ns.OpenRowMenu(owner, r)
 	local MU = rawget(_G, "MenuUtil")
 	if not (r and MU and MU.CreateContextMenu) or r.kind == "none" then

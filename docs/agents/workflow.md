@@ -15,10 +15,13 @@ numpy 2.5.5, Pillow 13.0.0): `make_art.py --check` compares bytes.
 | `python tools/check_toc.py [--self-test]` | The `.toc` lists every add-on Lua file (every `*.lua` outside `tools`, `tests`, `docs` and hidden folders) and each exists; Interface 16001; saved-variable names; OptionalDeps. |
 | `python tools/golden.py [name ...] [--update]` | The golden frame trees (8 states) and the dispatch trace in `tests/golden/`: prints every difference from today's code. `--update` only for a deliberate new baseline. |
 | `python tools/locals.py FILE FIRST-LAST` | The file-locals those lines use from the rest of their file: run it before moving them. |
-| `python tools/shotdiff.py ...` | The in-game pixel check: region rects, noise floor, before / after diff, the shimmer burst (`docs/testing.md`, "In game: the pixel check"); `--self-test` runs offline. |
+| `python tools/shotdiff.py ...` | The in-game pixel check: region rects, noise floor, before / after diff, the motion burst (`docs/probes.md`); `--self-test` runs offline. |
 | `python tools/make_art.py [--check]` | Writes `Media/*.tga` from `tools/art-src/` and the mock's CSS; `--check` regenerates every texture and compares bytes (25/25). |
 | `python tools/break_check.py [suite ...] [--show]` | Shows each suite failing on a named assertion with its rule broken (a text found once across the add-on, changed in a temporary copy that must still load); writes `tests/break-log.txt`. |
-| `python tools/repomap.py [--check]` | Writes `docs/REPOMAP.md`; `--check` fails when it is out of date. prereview rewrites it on every run. |
+| `python tools/repomap.py [--check]` | Writes `docs/REPOMAP.md` (index) and `docs/map/*.md` (one per area); `--check` fails when any is out of date. prereview rewrites them. |
+| `python tools/profile.py [--check]` | Widget and API calls per user action on the stub; `--check` against `tests/perf-budget.json` (prereview and CI run it); `--write-budget` after a deliberate change. |
+| `python tools/media_usage.py` | Which `Media/` textures the code loads, names or never uses. |
+| `python tools/sync_game.py [--apply]` | Compares the shipped files with the installed add-on; `--apply` copies the changed ones; `--remove PATH` deletes an installed leftover. |
 | `python tools/make_chain_fixtures.py [QuestieDB folder]` | Rewrites `tests/fixtures/chains.lua` from the installed QuestieDB (read only), with the mock's `tools/reference/questdb.py`. |
 | `python tools/boxes_fixture.py` | Rewrites `tests/fixtures/boxes.lua` from `tools/mock-boxes.json`. |
 | `tools/extract_boxes.js`, `tools/rasterise_svgs.js` | Run in the Browser pane on the mock served by `tools/devserver.py`; they post `tools/mock-boxes.json` and `tools/art-src/<name>.png`. |
@@ -78,7 +81,7 @@ During the restructure nothing is copied to the game folder until the one in-gam
   `CODEX_REVIEW_OFF=1`.
 
 ## Token habits
-Read `AGENTS.md` (auto-loaded), then the area's row in `docs/areas.md`, then the `docs/REPOMAP.md` lines, then a
+Read `AGENTS.md` (auto-loaded), `docs/STATUS.md`, the area in `docs/areas.md`, its map in `docs/map/`, then a
 slice. Never open fixtures, `tools/mock-boxes.json`, PNG/TGA or `tests/break-log.txt`; `docs/history/` and the mock's
 `index.html` only by line ranges. Tests run quiet; prereview prints failures only. Pixel checks by shotdiff numbers
 (`tools/shotdiff.py`); one look at a zoom (scale 0.5) after every code milestone, as BUILD-NOTES §3 asks,

@@ -67,9 +67,9 @@ local function leftToGame(ns, panel, what)
 	T.ok(not ns.frame:IsShown(), what .. ": the window stays shut")
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Taken
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("a tracker's click (QuestMapFrame_OpenToQuestDetails) opens the window at the quest and shuts the map", function()
 	local ns = load()
 	QuestMapFrame_OpenToQuestDetails(4866)
@@ -110,9 +110,9 @@ T.test("Questie: the map may open up to half a second after the selection", func
 	leftToGame(ns, WorldMapFrame, "0.6 s later")
 end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Left to the game
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("Show on map from a Blizzard menu (a menu is open while its item runs) keeps the map", function()
 	local ns = load()
 	GAME.menu = true
@@ -187,9 +187,9 @@ T.test("View in quest log on the quest the popup already shows shuts the popup, 
 	T.ok(not ns.frame:IsShown(), "the window not opened")
 end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Installing
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("installed once at login: four hooks; a client without the world map hooks nothing", function()
 	local ns = load()
 	T.eq(WOW.calls.hooksecurefunc, 4)

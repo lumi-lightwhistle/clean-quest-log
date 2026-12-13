@@ -1,5 +1,4 @@
--- Clean Quest Log: the window's art (PLAN.md 4.3, 4.10): the stone and its edges, the gild over the metal (with the
--- top bar's drop), the title knots, and the frame ideas that tint or show them.
+-- Clean Quest Log: the window's art: the stone and its edges, the gild over the metal, the knots, the frame ideas.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -10,11 +9,11 @@ local STREAKS = "Interface\\FrameGeneral\\UI-Frame-TopTileStreaks"
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
--- Building (ns.BuildFrame calls these in this order: the stone, the gild and knots)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Building (ns.BuildFrame calls these in order)
+----------------------------------------
 function ns.BuildFrameStone(f, face)
-	-- Stone (the template's Bg) over the mock's .fbg box, tiled; warm / shade tint it.
+	-- Stone (the template's Bg), tiled; warm / shade tint it.
 	local bg = f.Bg
 	if not bg then
 		bg = face:CreateTexture(nil, "BACKGROUND")
@@ -40,12 +39,10 @@ function ns.BuildFrameStone(f, face)
 end
 
 function ns.BuildFrameGild(f, chrome)
-	-- Gild: the window's NineSlice drawn again on ADD in bronze-gold, inside the NineSlice frame on its top layer, so
-	-- it sits right above the metal and under the title, book and close button.
+	-- Gild: the NineSlice drawn again on ADD in bronze-gold, on its top layer: above the metal, under the title.
 	F.gild = {}
 	local nine = f.NineSlice
-	-- The top bar down L.topDrop (calibrated in M1): moving the two top corners moves the top edge between them and
-	-- the side edges hung from them.
+	-- The top bar down L.topDrop: the two top corners move, and the top and side edges follow.
 	if nine then
 		for _, key in ipairs({ "TopLeftCorner", "TopRightCorner" }) do
 			local piece = nine[key]
@@ -76,7 +73,7 @@ function ns.BuildFrameGild(f, chrome)
 				end
 				g:SetAllPoints(piece)
 				g:SetBlendMode("ADD")
-				g:SetVertexColor(C.gild[1], C.gild[2], C.gild[3], 0.42) -- alpha: the polish over the frame art
+				g:SetVertexColor(C.gild[1], C.gild[2], C.gild[3], 0.42) -- alpha
 				F.gild[#F.gild + 1] = g
 				if piece == nine.TopLeftCorner then
 					F.gildCorner = g -- lifted with the corner over the list's header (ns.BuildRing)
@@ -98,17 +95,17 @@ function ns.BuildFrameGild(f, chrome)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Frame ideas
-------------------------------------------------------------------------------------------------------------------------
--- The stone's tints, built once (docs/history/RESTRUCTURE-PLAN.md 8 item 3): ns.SetGradient and SetVertexColor only read them.
+----------------------------------------
+-- The stone's tints, built once: ns.SetGradient and SetVertexColor only read them.
 local function shaded(c)
 	return { c[1] * 0.55, c[2] * 0.55, c[3] * 0.55 }
 end
 local PLAIN = { 1, 1, 1 }
 local SHADED = { [PLAIN] = shaded(PLAIN), [C.warm] = shaded(C.warm) }
 
--- Frame ideas that only re-tint or show textures (PLAN.md 4.10): warm, shade, edges, gild, knots.
+-- Frame ideas that re-tint or show textures.
 function ns.ApplyFrameIdeas()
 	local warm = ns.Idea("warm") and C.warm or PLAIN
 	if ns.Idea("shade") then

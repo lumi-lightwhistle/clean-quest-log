@@ -1,12 +1,11 @@
--- Clean Quest Log: the keys (PLAN.md 4.12): the L key (override bindings on a hidden button), the Esc catcher and
--- its order, the arrow keys over the list, and their frames (built at login by App/Boot.lua).
+-- Clean Quest Log: the keys: the L key, the Esc catcher and its order, the arrow keys over the list, and their frames.
 local _, ns = ...
 local F = ns.F
 local I = ns.Input
 
-------------------------------------------------------------------------------------------------------------------------
--- The L key: a plain hidden button, clicked by override bindings on the TOGGLEQUESTLOG keys, acting on one half.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The L key: a hidden button clicked by override bindings on the TOGGLEQUESTLOG keys, acting on one half.
+----------------------------------------
 local function rightHalf(down)
 	local useDown = GetCVarBool and GetCVarBool("ActionButtonUseKeyDown")
 	return (down and true or false) == (useDown and true or false)
@@ -42,11 +41,10 @@ function I.ApplyToggleKeys()
 	I.keySig = sig
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Esc: a hidden catcher in UISpecialFrames; each Esc hides it and its OnHide takes one step: the abandon popup, then
--- the whole window. The Map pane is never a step (the user, 12 Dec 2026): it stays as the Map tab left it, saved
--- (cdb.drawerWant), so the window opens with it again.
-------------------------------------------------------------------------------------------------------------------------
+-- the whole window. The Map pane is never a step (saved as cdb.drawerWant).
+----------------------------------------
 local function escStep()
 	if F.popup and F.popup:IsShown() then
 		ns.Abandon.Close()
@@ -61,9 +59,9 @@ local function escStep()
 	end)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Arrow keys: override bindings only while over the list, out of combat; a secure owner clears them on combat.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 I.arrows = false
 
 function I.ClearArrows()
@@ -85,9 +83,8 @@ function I.ArrowCheck()
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The key frames, made at login in this order: the key owner, the three buttons, the Esc catcher, the arrow owner
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+----------------------------------------
 function I.BuildKeys()
 	I.keyOwner = CreateFrame("Frame", "CleanQuestLogKeyOwner", UIParent)
 	pressButton("CleanQuestLogToggleButton", ns.Toggle)

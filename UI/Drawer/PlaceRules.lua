@@ -1,19 +1,17 @@
--- Clean Quest Log: the zone map's words, pure rules with no frames (build 3, the mock P's app.js placesHTML, trayHTML
--- and the M4 strip's label; map.js rows): the folded strip's second line, the place rows (the map's pins; "Where to
--- go", which listed them, gave way to the selection panel) and their zones, and what the panel says for a picked
--- objective. The places come from Logic.MapPlaces (UI/Drawer/MapRules.lua).
+-- Clean Quest Log: the zone map's words, pure rules: the folded strip's second line, the place rows and their zones,
+-- and what the panel says for a picked objective. Places come from Logic.MapPlaces (MapRules.lua).
 local _, ns = ...
-local Logic = ns.Logic -- created in Core/Rules.lua
+local Logic = ns.Logic
 
 
 local function lower(s)
 	return (tostring(s or ""):lower():gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Words: the folded strip's line, the place rows, the panel's objective
-------------------------------------------------------------------------------------------------------------------------
--- The folded strip's second line (the M4 strip's lab). stepName / stepN: the picked step in this zone, or nil.
+----------------------------------------
+-- The folded strip's second line. stepName / stepN: the picked step in this zone, or nil.
 function Logic.MapStripLine(pl, z, none, dungeon, stepN, stepName)
 	if none then
 		return "No places known"
@@ -40,7 +38,6 @@ function Logic.MapStripLine(pl, z, none, dungeon, stepN, stepName)
 	return e and ("Turn in \194\183 " .. e.name) or ""
 end
 
--- The verb the tray gives an objective: the goal's own word (destroy, slay / kill), else its kind's.
 function Logic.ObjVerb(o)
 	local t = lower(o.goal and o.goal.text or "")
 	if t:find("destroy", 1, true) then
@@ -51,9 +48,7 @@ function Logic.ObjVerb(o)
 	return ({ slay = "Kill", loot = "Collect", object = "Use" })[o.kind] or "Use"
 end
 
--- What the selection panel shows for a picked objective (dr.js model()'s "obj"): { name, count ("n/m" or nil), have,
--- need, line ("Kill · Zone", "Kill · Inside Zone" or "Kill · Questie knows no places"), noPlace }. zoneName: its
--- zone's name.
+-- What the panel shows for a picked objective: { name, count, have, need, line ("Kill · Zone"), noPlace }.
 function Logic.ObjTray(o, zoneName)
 	local where
 	if o.pts then

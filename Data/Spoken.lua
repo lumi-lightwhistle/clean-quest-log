@@ -1,10 +1,10 @@
--- Clean Quest Log: the Spoken lookups (PLAN.md 4.6): Spoken's overlay UI when it is loaded, and whether it would
--- read a quest's text aloud. The page's Read aloud button (UI/Page/ReadAloud.lua) asks these.
+-- Clean Quest Log: the Spoken lookups: its overlay UI when loaded, and whether it would read a quest aloud (asked by
+-- UI/Page/ReadAloud.lua).
 local _, ns = ...
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Spoken's overlay (VoiceOver.QuestOverlayUI) and Spoken itself, when both have what the page needs
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function spokenUI()
 	local env = rawget(_G, "VoiceOver")
 	local ui = type(env) == "table" and rawget(env, "QuestOverlayUI")
@@ -17,7 +17,7 @@ local function spokenUI()
 end
 ns.SpokenUI = spokenUI
 
--- Whether Spoken would play this quest's text (its part and tracker button are on and a voice pack has the line).
+-- Whether Spoken would play this quest's text (its part and tracker button are on, a voice pack has it).
 function ns.SpokenShows(id)
 	local ui = spokenUI()
 	if not (ui and id) then

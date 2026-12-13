@@ -1,7 +1,5 @@
--- Clean Quest Log: the title bar (PLAN.md 4.3, 4.9, 4.10): the title, the book portrait and its ring, the close box.
--- ns.BuildFrame (UI/Frame/Window.lua) calls the builders in today's order. The ready badge on the ring is gone (build
--- 1, 11 Dec 2026: the list header's Ready tab has its count); the cog beside the close box (ns.BuildCog, called by
--- UI/Header/Toolbar.lua's ns.BuildToolbar after the headers; moved here in design round build C).
+-- Clean Quest Log: the title bar: the title, the book portrait and its ring, the close box (ns.BuildFrame calls them in
+-- order), and the cog (ns.BuildCog, called by ns.BuildToolbar after the headers).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -12,9 +10,9 @@ local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Title, book and close box (after the window's stone, before its gild)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 function ns.BuildTitleBar(f, face)
 	if f.SetTitle then
 		f:SetTitle("Quest Log")
@@ -26,15 +24,14 @@ function ns.BuildTitleBar(f, face)
 		title:SetPoint("TOP", f, "TOP", 0, -U(L.title.y))
 	end
 
-	-- Book portrait (as Kerzo: own texture, 64 x 64 at TOPLEFT (-6, 7), OVERLAY -1)
-	-- Made on the face; ns.BuildRing moves it over the list's header, under the ring's corner, cut to the ring's hole.
+	-- Book portrait (own texture, 64 x 64 at TOPLEFT (-6, 7), OVERLAY -1); ns.BuildRing moves it to the list's header.
 	local book = face:CreateTexture(nil, "OVERLAY", nil, -1)
 	F.book = book
 	book:SetTexture(BOOK)
 	ns.PlaceBox(book, f, L.book)
 
-	-- Close button: the template's, with the red-button exit atlases the mock shows filling the hit box (812, 4.5)
-	-- 21 x 21 (this client has them, 32 x 32; it has no UI-Panel-MinimizeButton atlases, whose files are the fallback).
+	-- Close button: the template's, with the red-button exit atlases (this client has them, 32 x 32; it has no
+	-- UI-Panel-MinimizeButton atlases, whose files are the fallback) filling the hit box, 21 x 21.
 	local close = f.CloseButton
 	if close then
 		F.close = close
@@ -56,12 +53,11 @@ function ns.BuildTitleBar(f, face)
 	end
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The ring over the list's header (build 1): the list's header now runs under the portrait ring, so the book moves to
--- its own frame just over the panes (ns.ApplyLevels: L+13), cut round to the ring's hole (Layout `ring`, per frame);
--- in Classic the NineSlice's portrait corner and its gild go with it, over the book, so the ring stays whole over the
--- header (header-ux round 2: "keep the book whole"). A painted frame's ring is its own art, over everything (L+21).
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The ring over the list's header
+----------------------------------------
+-- The list's header runs under the ring, so the book gets its own frame over the panes (ns.ApplyLevels: L+13), cut to
+-- the ring's hole (Layout `ring`); in Classic the NineSlice's portrait corner and its gild go with it.
 function ns.BuildRing(f)
 	local ring = CreateFrame("Frame", nil, f)
 	F.ring = ring
@@ -89,7 +85,6 @@ function ns.BuildRing(f)
 	ns.PlaceRing()
 end
 
--- The mask on the hole of the frame's ring.
 function ns.PlaceRing()
 	if not F.ring then
 		return
@@ -97,9 +92,9 @@ function ns.PlaceRing()
 	ns.PlaceBox(F.bookMask, ns.frame, L.ring)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The cog, beside the close box (built after the pane headers, by ns.BuildToolbar)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The same red face as the close box, a gold cog.
 function ns.BuildCog()
 	local f = ns.frame

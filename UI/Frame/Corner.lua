@@ -1,13 +1,7 @@
--- Clean Quest Log: the corner grip (the pane-size round's M4, 13 Dec 2026; ..\CQL-session-prompts\23-pane-sizes\
--- CORNER-PLAN.md). The user: "a grapple bit on the very bottom right. Corner of the entire thing ... resize almost the
--- whole thing, but within reason, you know, like with like some limits"; asked "scale the whole window, or width and
--- height?", they picked width and height. While the lock is open (UI/Frame/Resize.lua) Blizzard's chat size grabber
--- (its bright Highlight art: the Up art was lost on the gold, seen in game) sits just inside the window's bottom-right
--- corner in Edit Mode's blue, over the XP bar's crest while the map is shut (UI/Frame/Window.lua's levels): dragging it sizes the last pane as the right edge does
--- (the page, or the chain pane while wide) and the window's height (L.SetHeight: the panes show more or fewer rows,
--- text keeps its size), the top-left kept. The height steps in whole units, snaps within Layout resize.snap to the
--- default and stays inside L.HEIGHT_LIMITS; a double click puts the default widths and height back; nothing moves in
--- combat. While it is hovered or held the readout shows the widths and the height.
+-- Clean Quest Log: the corner grip. While the lock is open (UI/Frame/Resize.lua), Blizzard's chat size grabber sits in
+-- the window's bottom-right corner (over the XP crest while the map is shut). Dragging it sizes the last pane as the
+-- right edge does and the window's height (L.SetHeight; text keeps its size), top-left kept. The height steps in whole
+-- units, snaps within Layout resize.snap to the default, stays inside L.HEIGHT_LIMITS; double click: defaults.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -17,11 +11,10 @@ local U = ns.U
 
 local GRABBER = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-"
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The height a drag asks for
-------------------------------------------------------------------------------------------------------------------------
--- h0: the height when the drag began; d: the pointer's move down in window units. Whole units, snapped to the default
--- within Layout resize.snap, inside the limits.
+----------------------------------------
+-- h0: the height when the drag began; d: the pointer's move down in window units.
 function ns.DragHeight(h0, d)
 	local v = math.floor(h0 + d + 0.5)
 	if math.abs(v - L.DEFAULT_HEIGHT) <= L.resize.snap then
@@ -31,9 +24,9 @@ function ns.DragHeight(h0, d)
 	return math.max(lim[1], math.min(lim[2], v))
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The height's readout: a line down the window beside the last pane's right side, its number in a tag at the middle
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The height's readout
+----------------------------------------
 function ns.PlaceHeightDim()
 	local D = F.resizeDims
 	local d = D and D.height
@@ -54,7 +47,7 @@ function ns.PlaceHeightDim()
 	ns.Place(d.rim, f, x - tw / 2 - Z.rim, ty - Z.rim, tw + 2 * Z.rim, Z.h + 2 * Z.rim)
 end
 
--- The readout's parts for the height, in Resize.lua's readout frame (its widths' own look).
+-- The readout's height parts, in Resize.lua's readout frame.
 local function buildDim()
 	local D = F.resizeDims
 	local Z, B = L.resize.dim, C.editBlue
@@ -73,9 +66,9 @@ local function buildDim()
 	D.height = d
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The grip
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local drag
 
 local function cursor()
@@ -84,7 +77,7 @@ local function cursor()
 	return x / s, y / s
 end
 
--- Pins the window by its top-left: the corner grows it right and down.
+-- Pins the window by its top-left.
 local function pinTopLeft()
 	local f = ns.frame
 	local left, top = f:GetLeft(), f:GetTop()
@@ -137,7 +130,7 @@ local function down(g, button)
 		return
 	end
 	local now = GetTime()
-	if g.last and now - g.last <= L.resize.double then -- a double click: the default widths and height
+	if g.last and now - g.last <= L.resize.double then
 		g.last = nil
 		pinTopLeft()
 		L.SetWidths(L.DEFAULT_WIDTHS.list, L.DEFAULT_WIDTHS.page, L.DEFAULT_WIDTHS.chain)
@@ -149,7 +142,7 @@ local function down(g, button)
 	g.last = now
 	pinTopLeft()
 	local x, y = cursor()
-	local w = { list = L.list.w, page = L.page.w, chain = L.wing.w } -- as laid out now
+	local w = { list = L.list.w, page = L.page.w, chain = L.wing.w }
 	drag = { x0 = x, y0 = y, w0 = w, cur = w, h0 = L.win.h, h = L.win.h }
 	g:SetScript("OnUpdate", step)
 end
@@ -163,8 +156,8 @@ function ns.StopCorner()
 	end
 end
 
--- The grip in the window's bottom-right corner (the chain pane's while wide), its art's right side and foot Layout
--- resize.corner.out past the corner (negative: inside), the hit square around the art.
+-- The grip: its art's right side and foot Layout resize.corner.out past the window's corner (negative: inside), with
+-- the hit square around it.
 function ns.PlaceCorner()
 	local g = F.resize and F.resize.corner
 	if not g then
@@ -188,19 +181,18 @@ function ns.BuildCorner()
 	R.corner = g
 	g:EnableMouse(true)
 	local B, Z = C.editBlue, L.resize.dim
-	-- A badge as the readout's tags: dark ink on a thin blue rim, so the lines read on the crest, the gold or a pane
-	-- (the user, 13 Dec 2026: "Very hard to see ... whenever it's overlaid over the crest").
+	-- A badge for the readout's tags: dark ink on a thin blue rim, readable on the crest, the gold or a pane.
 	local rim = g:CreateTexture(nil, "BACKGROUND")
 	rim:SetColorTexture(B[1], B[2], B[3], Z.gold)
 	g.rim = rim
 	local back = g:CreateTexture(nil, "BORDER")
 	back:SetColorTexture(C.ink[1], C.ink[2], C.ink[3], Z.back)
 	g.back = back
-	local mark = g:CreateTexture(nil, "ARTWORK") -- Blizzard's grabber, in Edit Mode's blue
+	local mark = g:CreateTexture(nil, "ARTWORK")
 	mark:SetTexture(GRABBER .. "Highlight")
 	mark:SetVertexColor(B[1], B[2], B[3])
 	g.mark = mark
-	local glow = g:CreateTexture(nil, "OVERLAY") -- its highlight under the pointer, as the borders brighten
+	local glow = g:CreateTexture(nil, "OVERLAY")
 	glow:SetTexture(GRABBER .. "Highlight")
 	glow:SetVertexColor(B[1], B[2], B[3])
 	glow:SetBlendMode("ADD")

@@ -376,9 +376,9 @@ T.test("the list header's row: the search glass, then All, a rule, Ready and the
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphMinus")
 end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The row menu (right-click), the chat-link click and the shift-click (the game's quest log's own clicks)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- A MenuUtil stand-in that records the items (Blizzard_Menu's root description; SetEnabled on the proxy).
 local function fakeMenu()
 	local log = { opened = 0 }

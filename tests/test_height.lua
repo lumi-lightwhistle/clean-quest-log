@@ -74,7 +74,7 @@ local function named(ns, o)
 	return (p and keys[p] or "?") .. (p == o and "" or " > " .. path)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("at the mock's height every box is the mock's, and setting a height again starts from the mock's", function()
 	T.MockLog()
 	local ns = T.Load({ noLogin = true })
@@ -228,9 +228,9 @@ T.test("the frame plate is never cropped past its texture (the chain pane, the p
 	T.eq(c2, 0)
 end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The corner grip (UI/Frame/Corner.lua)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function at(ns, x, y)
 	local L, f = ns.Layout, ns.frame
 	local wl, wt = WOW.AbsRect(f)

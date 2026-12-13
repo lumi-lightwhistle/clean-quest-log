@@ -1,24 +1,20 @@
--- Clean Quest Log: drawing the zone map (build 3, the mock P's map.js view and app.js mapBox): the view (the whole zone,
--- or the folded strip zoomed on where to go), the objective areas, the pins (a picked step, the turn-in, each
--- objective), "+N" beads, pointers for pins held on the edge, the zone chips, a dungeon's label, the notes, the
--- strip's label and the fold button. The frames are UI/Drawer/MapView.lua's; the art and the player's arrow
--- UI/Drawer/MapArt.lua's.
+-- Clean Quest Log: drawing the zone map (the zone, or the folded strip zoomed on where to go): areas, pins, beads,
+-- edge pointers, chips, labels. The frames are MapView.lua's; the art and the arrow MapArt.lua's.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 local Logic = ns.Logic
-local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
+local K = ns.DrawerKit
 
 local U = ns.U
 local cos, sin = math.cos, math.sin
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Rendering
-------------------------------------------------------------------------------------------------------------------------
--- True when zone z's places belong on the map shown: its zone, or the zone whose art stands in for a dungeon's.
--- On a dungeon drawn on its entrance zone, only that zone's places: the dungeon's own coordinates are on its own
--- map, so the door, the label and the chips stand for them.
+----------------------------------------
+-- True when zone z's places belong on the map shown: its zone, or the zone standing in for a dungeon's (its own
+-- coordinates are on its own map, so the door, label and chips stand for them).
 local function shown(ctx, z)
 	return z ~= nil and z == (ctx.artZ or ctx.z)
 end
@@ -48,7 +44,7 @@ local function drawAreas(ctx, v)
 				t:ClearAllPoints()
 				t:SetPoint("CENTER", F.mapCanvas, "TOPLEFT", U(cx), -U(cy))
 				t:SetSize(U(w), U(h))
-				t:SetAlpha(ctx.obj == o and 1 or 0.72) -- alpha: the mock's .area against .area.hot (.3 / .42)
+				t:SetAlpha(ctx.obj == o and 1 or 0.72) -- alpha: the picked area is brighter
 				t:Show()
 			end
 		end
@@ -65,8 +61,8 @@ local function pointer(n)
 	end)
 end
 
--- The pins: the picked place first (so no bead hides it), then a picked step, the turn-in and each objective (at
--- its biggest area), most important first. A step's or the turn-in's pin outside the view is held on its edge.
+-- The pins, most important first: the picked place, a picked step, the turn-in, each objective. A pin outside the view
+-- is held on its edge.
 local function pinPlaces(ctx, v, top)
 	local P, pl, Q = L.map, ctx.pl, ns.Questie
 	local out = {}
@@ -99,7 +95,6 @@ local function pinPlaces(ctx, v, top)
 				{ key = Q.ZoneName(e.z) or "", value = ("%.1f, %.1f"):format(e.x, e.y), dim = true },
 				{ key = "Click to show it in the tray", dim = true } } }, x, y, true)
 	end
-	-- a dungeon drawn on its entrance zone: its door (the game's own dungeon icon)
 	local door = ctx.door
 	if door then
 		local x, y = Logic.MapPoint(v, door.x, door.y)
@@ -130,7 +125,6 @@ local function pinPlaces(ctx, v, top)
 	return out
 end
 
--- The gold pointers beside held pins that stay shown (a held pin under a bead has none).
 local function drawPointers(places)
 	local P = L.map
 	local held = 0
@@ -148,7 +142,7 @@ local function drawPointers(places)
 	K.HideFrom(F.mapPointers, held + 1)
 end
 
--- lift: the dungeon's label is shown, so the door's pin goes above it (a child of the label).
+-- lift: the dungeon's label is shown, so the door's pin goes above it
 local function drawPins(ctx, v, top, lift)
 	local P = L.map
 	local places = pinPlaces(ctx, v, top)
@@ -169,7 +163,7 @@ local function drawPins(ctx, v, top, lift)
 				b.icon:SetAtlas(p.atlas)
 			else
 				b.icon:SetTexture(p.icon)
-				b.icon:SetTexCoord(0, 1, 0, 1) -- a pin that showed the door's atlas keeps its crop otherwise
+				b.icon:SetTexCoord(0, 1, 0, 1)
 			end
 			b.icon:SetDesaturated(p.grey and true or false)
 			local s = P.pin * (p.hot and P.hot or 1)
@@ -192,8 +186,7 @@ local function drawPins(ctx, v, top, lift)
 	K.HideFrom(F.mapBeads, #beads + 1)
 end
 
--- The zone chips along the top (.chips): shown when the quest touches more than one zone, or one on another
--- continent. Returns the room they take at the top (for pins held on the edge).
+-- The zone chips along the top, shown for more than one zone or another continent. Returns the room they take.
 local function drawChips(ctx)
 	local H = L.map.chip
 	local Q = ns.Questie
@@ -210,7 +203,7 @@ local function drawChips(ctx)
 	end
 	local x, y = H.x, H.y
 	local h = H.padT + H.font + H.padB + 2 * H.line
-	local room = L.wing.w - 2 * H.x - L.map.fold.w - H.gap -- the fold button keeps the top right
+	local room = L.wing.w - 2 * H.x - L.map.fold.w - H.gap
 	for i, c in ipairs(chips) do
 		local b = K.Pooled(F.mapChips, i, K.MakeChip)
 		local name = Q.ZoneName(c.z) or "?"
@@ -269,8 +262,7 @@ local function drawDungeon(ctx, on)
 	dgn:Show()
 end
 
--- Draws the map for the map context (the pane's render, ChainRender.lua): sets the slot's height (the map's and its
--- rule's) and everything in the map.
+-- Draws the map for ctx (ChainRender.lua): sets the slot's height and everything in the map.
 function ns.RenderMap(ctx)
 	if not F.map then
 		return
@@ -289,7 +281,7 @@ function ns.RenderMap(ctx)
 	local v
 	if shut then
 		local fx, fy = Logic.MapFocus(ctx.pl, ctx.z, ctx.step, S.obj)
-		if ctx.door and not (ctx.step and ctx.step.zoneID == ctx.z) then -- a dungeon on its entrance zone: the door
+		if ctx.door and not (ctx.step and ctx.step.zoneID == ctx.z) then
 			fx, fy = ctx.door.x, ctx.door.y
 		end
 		v = Logic.MapView(w, h, P.stripZoom, fx - P.stripShift / P.stripZoom, fy)
@@ -327,12 +319,10 @@ function ns.RenderMap(ctx)
 		drawPins(ctx, v, chipsEnd and (chipsEnd + P.edge.m) or P.edge.top, ctx.dungeon ~= nil and not shut)
 	end
 	drawDungeon(ctx, not shut and not blank)
-	-- Questie knows nothing: the map dimmed and, open, saying so
 	F.mapNone:SetShown(blank)
 	F.mapNone.n1:SetShown(not shut)
 	F.mapNone.n2:SetShown(not shut)
 	F.mapNone.n2:SetText("The map shows its zone, " .. (ctx.zName or ""))
-	-- a picked objective with no places: "No places known for X"
 	local o = type(ctx.obj) == "table" and ctx.obj
 	if o and not o.pts and o.why ~= "inside" and not shut then
 		local T = P.note
@@ -342,7 +332,6 @@ function ns.RenderMap(ctx)
 	else
 		F.mapNote:Hide()
 	end
-	-- the strip's label and the fold button
 	local slab = F.mapStripLabel
 	slab:SetShown(shut)
 	if shut then

@@ -1,7 +1,5 @@
--- Clean Quest Log: the chain pane's frame (build 2, the mock P's drawer(), M1 without the map): a pane inside the
--- widened window (UI/Frame/Window.lua's ns.SetWide), right of the C2 seam, with build 1's header ("Zone" left,
--- "World map" right), the map slot build 3 fills, the "Quest chain · Step N of M" sub-header and the rows' scroll
--- area, all on the frame plate. Creates ns.DrawerKit, the helpers the UI/Drawer files share.
+-- Clean Quest Log: the chain pane's frame in the widened window (ns.SetWide), right of the C2 seam: header, map slot,
+-- sub-header and the rows' scroll area. Creates ns.DrawerKit, the helpers the Drawer files share.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -16,9 +14,9 @@ local U = ns.U
 local K = {}
 ns.DrawerKit = K
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Helpers the UI/Drawer files share
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function gradient(t, orient, a, b)
 	local ok = CreateColor and pcall(t.SetGradient, t, orient, CreateColor(a[1], a[2], a[3], a[4]),
 		CreateColor(b[1], b[2], b[3], b[4]))
@@ -28,12 +26,10 @@ local function gradient(t, orient, a, b)
 end
 K.Gradient = gradient
 
--- A font string's natural width in units.
 function K.Width(fs)
 	return (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth() or fs:GetStringWidth()) / L.k
 end
 
--- Sets a font string's text and cuts it short (the client's ellipsis) to at most `room` units; returns the width.
 function K.Fit(fs, text, room)
 	fs:SetWidth(0)
 	fs:SetText(text)
@@ -42,8 +38,7 @@ function K.Fit(fs, text, room)
 	return w
 end
 
--- A bar (the selection panel's, dr.css .drbar): a black edge and a rim outside the track, the fill UI-StatusBar
--- tinted. K.SetBar places it (units, in parent) and fills it to frac.
+-- A bar: a black edge and rim outside the track, UI-StatusBar fill tinted. K.SetBar places it (units) and fills it.
 function K.MakeBar(parent)
 	local b = {}
 	b.edge = ns.Solid(parent, "BORDER", 0, 0, 0, 1, 1)
@@ -78,8 +73,7 @@ function K.HideBar(b)
 	end
 end
 
--- A rule (dr.css .drrule): mapLine 75 %, faded to nothing over its ends, a black line (80 %) just under it. K.SetRule
--- places it (units, in parent).
+-- A rule: mapLine 75 %, faded over its ends, a black line (80 %) under it. K.SetRule places it (units).
 function K.MakeRule(parent)
 	local r = {}
 	local c = C.mapLine
@@ -88,7 +82,7 @@ function K.MakeRule(parent)
 		r[key]:SetTexture(WHITE)
 	end
 	gradient(r.l, "HORIZONTAL", { c[1], c[2], c[3], 0 }, { c[1], c[2], c[3], 0.75 })
-	r.m:SetVertexColor(c[1], c[2], c[3], 0.75) -- alpha: the rule (.drrule)
+	r.m:SetVertexColor(c[1], c[2], c[3], 0.75) -- alpha
 	gradient(r.r, "HORIZONTAL", { c[1], c[2], c[3], 0.75 }, { c[1], c[2], c[3], 0 })
 	r.under = ns.Solid(parent, "ARTWORK", 0, 0, 0, 0.8, -1)
 	return r
@@ -106,7 +100,6 @@ function K.SetRule(r, parent, x, y, w, h)
 	end
 end
 
--- An item's tooltip: the game's own, from the quest log when the item is a logged quest's reward, else by its ID.
 local function iconEnter(self)
 	local it = self.item
 	if not it then
@@ -127,8 +120,7 @@ local function iconEnter(self)
 	end
 end
 
--- The selection panel's item button (dr.css .dri): a black ring, the icon, the quality border (WhiteIconFrame
--- tinted), the count and the hover light (ButtonHilight-Square).
+-- The selection panel's item button: ring, icon, quality border (WhiteIconFrame tinted), count, hover light.
 function K.MakeItemButton(card)
 	local I = L.tray.item
 	local b = CreateFrame("Button", nil, card)
@@ -152,7 +144,6 @@ function K.MakeItemButton(card)
 	return b
 end
 
--- The selection panel's chip (dr.css .chip): black 42 %, a mapLine rim, the icon and the word.
 function K.MakePanelChip(card)
 	local H = L.tray.chip
 	local c = CreateFrame("Frame", nil, card)
@@ -160,7 +151,7 @@ function K.MakePanelChip(card)
 	c.fill:SetAllPoints(c)
 	c.edges = {}
 	for i = 1, 4 do
-		c.edges[i] = ns.Solid(c, "BORDER", C.mapLine[1], C.mapLine[2], C.mapLine[3], 0.55) -- alpha: the chip's rim
+		c.edges[i] = ns.Solid(c, "BORDER", C.mapLine[1], C.mapLine[2], C.mapLine[3], 0.55)
 	end
 	local e, line = c.edges, U(H.line)
 	e[1]:SetPoint("TOPLEFT")
@@ -184,8 +175,7 @@ function K.MakePanelChip(card)
 	return c
 end
 
--- The quest's place for the header's World map: its zone (the record's zoneOrSort when it is a zone), else the
--- turn-in's.
+-- The quest's place for the header's World map: its zone, else the turn-in's.
 function K.QuestPlace(q)
 	local Q = ns.Questie
 	local rec = Q.Quest(q.id)
@@ -197,15 +187,13 @@ function K.QuestPlace(q)
 	return { name = q.zone, zoneID = t and t.zoneID }
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Building: the pane, its header, the map slot, the sub-header and the scroll area (the selection panel at its foot:
--- UI/Drawer/Tray.lua)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Building: the pane, header, map slot, sub-header, scroll area
+----------------------------------------
 local function buildHead(pane)
 	local W, H = L.wing, L.head
 	local h = ns.Header(W.x, W.w, pane)
 	F.wingHead = h
-	-- No icon before the zone (design round build C): the page header's lit Map tab already says what this pane is.
 	h.zone = ns.Text(h, W.font, C.paneLabel)
 	h.zone:SetPoint("LEFT", h, "TOPLEFT", U(W.zoneL), -U(H.cap / 2))
 	local world = CreateFrame("Button", nil, h)
@@ -214,7 +202,7 @@ local function buildHead(pane)
 	world:SetPoint("RIGHT", h, "TOPRIGHT", -U(W.worldR), -U(H.cap / 2))
 	world.label = ns.Text(world, W.world, C.paneSec)
 	world.label:SetText("World map")
-	world.label:SetPoint("RIGHT", world, "RIGHT", 0, 0) -- both moved onto the centre line by renderHead
+	world.label:SetPoint("RIGHT", world, "RIGHT", 0, 0)
 	world:SetWidth(U(K.Width(world.label)))
 	world:SetScript("OnEnter", function(self)
 		self.label:SetTextColor(C.gold[1], C.gold[2], C.gold[3])
@@ -231,9 +219,8 @@ local function buildHead(pane)
 	end)
 end
 
--- The map slot: across the pane under the header, the zone map's height and the mock's 2.22 gold rule at its foot
--- (build 3's ns.RenderMap sets both; L.wing.map.h, 0, until the pane first draws). Everything below anchors to its
--- bottom.
+-- The map slot: across the pane under the header, the zone map's height plus a gold rule at its foot (ns.RenderMap sets
+-- both; L.wing.map.h, 0, until the pane first draws). Everything below anchors to its bottom.
 local function buildMapSlot(body)
 	local slot = CreateFrame("Frame", nil, body)
 	F.mapSlot = slot
@@ -250,7 +237,6 @@ local function buildMapSlot(body)
 	F.mapH = L.wing.map.h
 end
 
--- The sub-header (the mock's .sh): black 28 %, "Quest chain" left, "Step N of M" right.
 local function buildSub(body)
 	local B = L.wing.sub
 	local sub = CreateFrame("Frame", nil, body)
@@ -270,7 +256,6 @@ local function buildSub(body)
 	sub.step:SetPoint("RIGHT", sub, "RIGHT", -U(B.padR), 0)
 end
 
--- The rows' scroll area: from the sub-header's foot to the pane's foot, a content frame clipped inside, the thumb.
 local function buildArea(body)
 	local W = L.wing
 	local area = CreateFrame("Frame", nil, body)
@@ -321,11 +306,11 @@ function ns.BuildDrawer()
 	buildMapSlot(body)
 	buildSub(body)
 	buildArea(body)
-	ns.BuildMap() -- UI/Drawer/MapView.lua
-	ns.BuildTray() -- UI/Drawer/Tray.lua: the selection panel (and its objectives, UI/Drawer/Places.lua)
+	ns.BuildMap()
+	ns.BuildTray()
 end
 
--- Sizes the map slot (units, its rule included) without drawing: the map's render (UI/Drawer/MapDraw.lua) uses it.
+-- Sizes the map slot (units, rule included) without drawing; MapDraw.lua uses it.
 function K.SizeMapSlot(h)
 	F.mapH = h or 0
 	F.mapSlot:SetHeight(U(F.mapH))

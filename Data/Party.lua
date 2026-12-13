@@ -1,19 +1,16 @@
--- Clean Quest Log: the party on the chain's steps (the user's ask, 12 Dec 2026): how many other members of your party
--- (your raid subgroup in a raid) are on each step of the chain, read the way Clean Quest Tracker's Tracker/Party.lua
--- reads it, so the two add-ons agree. Read only: nothing is sent, and Questie's comms are read, never hooked.
+-- Clean Quest Log: the party on the chain's steps: how many other members of your party (your raid subgroup in a raid)
+-- are on each step, read as Clean Quest Tracker's Tracker/Party.lua reads it. Read only: nothing is sent or hooked.
 local _, ns = ...
 
 local P = {}
 ns.Party = P
 
-------------------------------------------------------------------------------------------------------------------------
--- Who is on a quest (CQT's sources, in CQT's order; a member counts when any says yes):
---   1. IsUnitOnQuest(questLogIndex, unit), the older global: only for a quest in your own log.
---   2. C_QuestLog.IsUnitOnQuest(unit, questID), the newer API.
---   3. The quest's party-progress data (the game's party tooltip), read only when 1 and 2 answered "secret".
---   4. Questie's party sync (QuestieComms:GetQuest): Questie members send each other their quest logs, so this is
---      the one source that sees a member on a step you are not on yourself (a done or later step), at any distance.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Who is on a quest (CQT's sources and order; a member counts when any says yes):
+--   1. IsUnitOnQuest(index, unit): your own log only.   2. C_QuestLog.IsUnitOnQuest(unit, questID).
+--   3. The quest's party-progress data, read only when 1 and 2 answered "secret".
+--   4. Questie's party sync (QuestieComms:GetQuest): the only source that sees a member on a step you are not on.
+----------------------------------------
 local function readable(v)
 	if issecretvalue and issecretvalue(v) then
 		return nil
@@ -21,8 +18,6 @@ local function readable(v)
 	return v
 end
 
--- Questie's comms module, or nil: through Questie's own loader, only once Questie has loaded (so the loader never
--- makes an empty module for us). A miss is tried again next time; a hit is kept.
 local comms
 local function questieComms()
 	if comms then
@@ -46,7 +41,6 @@ local function shortName(name)
 	return type(name) == "string" and (name:match("^[^%-]+") or name) or nil
 end
 
--- Names (full and short) Questie says have the quest, or false when it has nothing for it.
 local function questieNames(id)
 	local c = questieComms()
 	if not c then
@@ -67,7 +61,6 @@ local function questieNames(id)
 	return names
 end
 
--- A source's answer: true, false, or "secret" when the client won't let add-on code read it.
 local function answer(ok, v)
 	if not ok then
 		return false
@@ -78,7 +71,6 @@ local function answer(ok, v)
 	return v and v ~= 0 and true or false
 end
 
--- The GUIDs in the quest's party-progress data, or false when it can't be read.
 local function progressGUIDs(id)
 	local info = C_TooltipInfo and C_TooltipInfo.GetQuestPartyProgress
 	local kinds = Enum and Enum.TooltipDataLineType
@@ -105,7 +97,7 @@ local function progressGUIDs(id)
 	return ok and found or false
 end
 
--- Whether unit is on quest id. cache (one per quest per pass) holds the progress GUIDs and Questie's names once read.
+-- Whether unit is on quest id; cache (per quest per pass) holds the GUIDs and Questie's names once read.
 local function onQuest(unit, id, cache)
 	local legacy, modern = false, false
 	if IsUnitOnQuest and cache.log then
@@ -137,12 +129,11 @@ local function onQuest(unit, id, cache)
 	return false
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- A chain row's count
-------------------------------------------------------------------------------------------------------------------------
--- The other members on chain row r (its quest, r.id), in party order: { { name, class (localized), file (the class
--- token, for its colour) } }, and how many others are in the party; {}, 0 out of a group. P.fake = n pretends n
--- members are on every step (an in-game check; the panel's tooltip names them "Party member 1" ...).
+----------------------------------------
+-- The other members on chain row r, in party order: { { name, class, file } }, and how many others are in the party;
+-- {}, 0 out of a group. P.fake = n pretends n are on every step.
 function P.Who(r)
 	local out = {}
 	if P.fake then
@@ -163,7 +154,7 @@ function P.Who(r)
 		local unit = "party" .. k
 		if UnitExists(unit) and onQuest(unit, r.id, cache) then
 			local class, file
-			if UnitClass then -- the offline stand-in has none
+			if UnitClass then
 				class, file = UnitClass(unit)
 			end
 			out[#out + 1] = { name = readable(UnitName(unit)) or "?", class = readable(class), file = readable(file) }
@@ -172,7 +163,6 @@ function P.Who(r)
 	return out, size
 end
 
--- How many other members are on chain row r, and how many others are in the party (the rows' count).
 function P.OnStep(r)
 	local who, size = P.Who(r)
 	return #who, size

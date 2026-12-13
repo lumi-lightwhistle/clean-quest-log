@@ -1,14 +1,14 @@
--- Clean Quest Log: /cql check [questID], the in-game self-check (PLAN.md 4.12, 4.11): the client's APIs, atlases
--- and strings, the window's boxes in pixels against the mock, and the snapshot's report for a quest.
+-- Clean Quest Log: /cql check [questID], the in-game self-check: APIs, atlases, strings, the window's boxes in pixels
+-- against the mock, and the snapshot's report for a quest.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
 local Snap = ns.Snapshot
 local I = ns.Input
 
-------------------------------------------------------------------------------------------------------------------------
--- /cql check [questID]: the in-game self-check (PLAN.md 4.12)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- /cql check [questID]: the in-game self-check
+----------------------------------------
 local ATLASES = {
 	"QuestLogBackground", "QuestDetailsBackgrounds", "RedButton-Exit", "RedButton-exit-pressed", "RedButton-Highlight",
 	"RedButton-Exit-Disabled",
@@ -50,7 +50,6 @@ local function fmt(v)
 	return ("%.1f"):format(v)
 end
 
--- A region's box in window units (x, y from the window's top-left, y down), using the window's own scale.
 local function box(region)
 	local f = ns.frame
 	local l, t, r, b = region:GetLeft(), region:GetTop(), region:GetRight(), region:GetBottom()
@@ -95,7 +94,6 @@ function ns.CheckLines(questID)
 		return out, fails
 	end
 
-	-- Atlases (and every one the red buttons, ready icon and tag map need)
 	local missing = {}
 	local names = {}
 	for _, a in ipairs(ATLASES) do
@@ -136,7 +134,6 @@ function ns.CheckLines(questID)
 	line(nil, "abandon popup test: " .. (type(rawget(_G, "StaticPopup_Visible")) == "function"
 		and "StaticPopup_Visible" or "StaticPopup1..N scan"))
 
-	-- Fonts
 	local probe = f:CreateFontString(nil, "OVERLAY")
 	local friz = probe:SetFont(ns.FRIZ, 12, "")
 	local morpheus = probe:SetFont(ns.MORPHEUS, 12, "")
@@ -144,7 +141,6 @@ function ns.CheckLines(questID)
 		tostring(morpheus ~= false)))
 	probe:Hide()
 
-	-- Add-ons
 	local Q = ns.Questie
 	line(nil, ("Questie %s (ready %s, data from %s, contract %d), Spoken %s"):format(
 		tostring(Q.Source() ~= nil), tostring(Q.Ready()),
@@ -156,7 +152,6 @@ function ns.CheckLines(questID)
 		line(nil, "open the window (/cql) and run /cql check again for the measurements")
 	else
 		local x, y, w, h = box(f)
-		-- The chain pane widens the window by dx (build 2): what hangs off its right side moves with it.
 		local dx = ns.IsWide() and L.wide.dx or 0
 		local winW = L.win.w + dx
 		line(math.abs(w - winW) < 0.6 and math.abs(h - L.win.h) < 0.6,
@@ -173,8 +168,7 @@ function ns.CheckLines(questID)
 			end
 			local tx, ty, tw, th = union(top)
 			local bx, by, bw, bh = union(bottom)
-			-- Texture quads, padding included, so they don't measure k against the mock's visible art; k and the top
-			-- drop were fitted on the M1 screenshot (Layout.lua). The quads show the drop applied and the layout used.
+			-- Texture quads, padding included, so they don't measure k against the mock's visible art.
 			if tx then
 				line(nil, ("frame top art (%s, %s) %s x %s, top drop %s"):format(fmt(tx), fmt(ty), fmt(tw), fmt(th),
 					fmt(L.topDrop or 0)))
@@ -229,7 +223,7 @@ function ns.CheckLines(questID)
 		check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
 		check("page header", F.pageHead, { x = L.pageHead.x, y = H.y, w = L.pageHead.w, h = H.cap + H.line })
 		check("cog", F.cog, { x = L.cog.x + dx, y = L.cog.y, w = L.cog.w, h = L.cog.h })
-		if F.xpf then -- the XP bar's channel: the footer's whole section, to the crest's centre (13 Dec)
+		if F.xpf then
 			local P, Wl = L.xpf.fill, L.xpf.well
 			check("xp channel", F.xpf.channel, { x = P.x, y = Wl.y, w = L.xpf.crest.x - P.x, h = Wl.h })
 		end
@@ -238,16 +232,16 @@ function ns.CheckLines(questID)
 		check("footer", F.footer, L.foot)
 		if dx > 0 then
 			check("chain pane", F.drawer, L.wing)
-			check("selection panel", F.tray, F.trayBox or L.tray) -- its box for the quest shown (P3)
+			check("selection panel", F.tray, F.trayBox or L.tray)
 		else
 			line(nil, "chain pane shut (open it with Map for its boxes)")
 		end
 
-		-- Absolute size (4.2): p = physical height / UIParent height; the window in screen pixels from the top-left.
+		-- Absolute size: p = physical height / UIParent height.
 		local pw, ph = GetPhysicalScreenSize()
 		local uh = UIParent:GetHeight()
 		local p = ph / uh
-		local px1 = ph / (uh * UIParent:GetEffectiveScale()) -- pixels per scale-1 unit
+		local px1 = ph / (uh * UIParent:GetEffectiveScale())
 		local es = f:GetEffectiveScale()
 		local sh = uh * UIParent:GetEffectiveScale()
 		local x0 = f:GetLeft() * es * px1
@@ -263,7 +257,7 @@ function ns.CheckLines(questID)
 		line(nil, "now take the screenshot without moving the window")
 	end
 
-	-- The two unknowns of 4.11 and the snapshot
+	-- The snapshot's membership report
 	local lines = Snap.Report(questID)
 	for _, l in ipairs(lines) do
 		line(nil, l)
@@ -271,8 +265,6 @@ function ns.CheckLines(questID)
 	return out, fails
 end
 
--- Prints the check and saves this run, colour codes stripped, through ns.SaveChecks (Settings keeps the last five in
--- CleanQuestLogDB.checks, written to disk on /reload or logout), so the results can be read without copying chat.
 function ns.Check(questID)
 	local out, fails = ns.CheckLines(questID)
 	for _, l in ipairs(out) do

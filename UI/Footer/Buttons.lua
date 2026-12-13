@@ -1,7 +1,5 @@
--- Clean Quest Log: the quest's buttons (Abandon / Track / Share) on the page's strip and their states (PLAN.md 4.9;
--- the panes build moved them there and dropped Close, BUILD-BRIEF section 1: the header's x closes the window); the
--- abandon popup is UI/Popups/Abandon.lua (ns.Abandon, read at call time: it loads later). Track and Share are
--- shared with the list's row menu (ns.ToggleTrack, ns.ShareQuest).
+-- Clean Quest Log: the quest's buttons (Abandon / Track / Share) on the page's strip, and their states. Track and Share
+-- are shared with the list's row menu (ns.ToggleTrack, ns.ShareQuest); the popup is UI/Popups/Abandon.lua.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -12,9 +10,9 @@ local function selectedId()
 	return S.sel and M and M.byId[S.sel] and S.sel or nil
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Building
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function shareable(id)
 	return id and IsInGroup() and C_QuestLog.IsPushableQuest and C_QuestLog.IsPushableQuest(id) and true or false
 end
@@ -36,15 +34,14 @@ local function tracked(id)
 	return id and C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id) ~= nil or false
 end
 
--- The game's watch limit: Constants.QuestWatchConsts in this client (25), MAX_WATCHABLE_QUESTS in the later ones.
+-- The game's watch limit (Constants.QuestWatchConsts here, MAX_WATCHABLE_QUESTS later).
 local function watchLimit()
 	local K = rawget(_G, "Constants")
 	local W = K and K.QuestWatchConsts
 	return W and W.MAX_QUEST_WATCHES or rawget(_G, "MAX_WATCHABLE_QUESTS")
 end
 
--- Track or untrack a quest. At the game's watch limit nothing is added and the game's own red line says so, as its
--- quest log does (QUEST_WATCH_TOO_MANY). Returns true when it changed.
+-- Track or untrack; at the watch limit nothing is added and the game's red line says so. True when it changed.
 local function toggleTrack(id)
 	if not id then
 		return false
@@ -96,8 +93,7 @@ function ns.BuildButtons()
 	ns.BuildPopup(f)
 end
 
--- Enabled states and the Track label; also run by the window's 0.1 s ticker (keeps the look honest; the guard is the
--- synchronous test before every SetAbandonQuest).
+-- Enabled states and the Track label; also run by the window's 0.1 s ticker.
 function ns.RenderButtons()
 	local A = ns.Abandon
 	if not F.abandon then

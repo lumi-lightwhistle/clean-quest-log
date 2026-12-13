@@ -70,7 +70,7 @@ local function rgb(region, getter)
 	return ("%.3f,%.3f,%.3f"):format(r, g, b)
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("the 14 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on",
 	function()
 		local ns = open(6184, { ideas = { spark = false, light = "yes", gone = false } })
@@ -95,7 +95,7 @@ T.test("the 14 ideas: the mock's chips in its order and groups, all on by defaul
 		T.eq(CleanQuestLogDB.schema, 1)
 	end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- A MenuUtil stand-in that records the menu the generator builds (Blizzard_Menu's root description).
 local function fakeMenu()
 	local log = { opened = 0 }
@@ -196,7 +196,7 @@ T.test("the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame
 	T.eq(ns.OpenIdeaMenu(ns.F.cog), false)
 end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local APPLIERS = { "RenderXP", "RenderList", "RenderPage", "RenderDrawer", "RenderToolbar",
 	"ApplyFrameIdeas", "ApplyListIdeas", "ApplyPageIdeas", "DrawRows", "RenderButtons", "RenderAll", "Reveal" }
 -- What an applier calls itself.
@@ -260,9 +260,9 @@ T.test("each switch re-applies only what it touches; no change, no work; a hidde
 		T.ok(hidden(ns.F.knots), "knots hidden on show")
 	end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Off states
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("XP bar: spark", function()
 	local ns = open()
 	T.ok(ns.F.xpf.sparkL:IsShown(), "the bar's spark on")

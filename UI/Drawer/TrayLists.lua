@@ -1,19 +1,17 @@
--- Clean Quest Log: the chain panel's three list tabs (the chain overview round, all picked 13 Dec 2026: ..\CQL-session-
--- prompts\24-chain-overview\BUILD-PLAN.md 1.3-1.5): Route R2 (a leg each time the chain moves you, beads on a rail,
--- the swirl for a dungeon; the mock's r3.js R2), Rewards W1 (a row per step that gives items; r2.js stepRows()) and
--- XP & rep G1 (your XP bar and standing with the chain's part on them; r2.js xpBarRow(), standing()). Drawn into the
--- scrolling body UI/Drawer/TrayTabs.lua builds; each returns the height it takes and where it opens (your step).
+-- Clean Quest Log: the chain panel's list tabs: Route (a leg per move, beads on a rail), Rewards (a row per step that
+-- gives items) and XP & rep (your bar and standing). Drawn into TrayTabs.lua's scrolling body; each
+-- returns its height and where it opens (your step).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 local Logic = ns.Logic
-local K = ns.DrawerKit -- created in UI/Drawer/DrawerFrame.lua
+local K = ns.DrawerKit
 
-local TO = " to " -- the game's fonts have no arrow (13 Dec 2026: "->" drew as a box)
+local TO = " to " -- the game's fonts have no arrow ("->" drew as a box)
 local BLACK = { 0, 0, 0 }
 
--- Faction id as the game knows it: C_Reputation.GetFactionDataByID's table (Forever has no GetFactionInfoByID), or nil.
+-- C_Reputation.GetFactionDataByID's table for a faction id (Forever has no GetFactionInfoByID), or nil.
 local function factionData(id)
 	local rep = rawget(_G, "C_Reputation")
 	if type(rep) ~= "table" or type(rep.GetFactionDataByID) ~= "function" then
@@ -23,7 +21,6 @@ local function factionData(id)
 	return ok and type(d) == "table" and d or nil
 end
 
--- Your standing with faction id from the game: { i (reaction 1-8), v (into it), max (its size) }, or nil.
 function K.Standing(id)
 	local d = factionData(id)
 	if not (d and type(d.reaction) == "number") then
@@ -33,23 +30,21 @@ function K.Standing(id)
 	return { i = math.max(1, math.min(8, d.reaction)), v = (d.currentStanding or lo) - lo, max = hi - lo }
 end
 
--- False for a faction that is only a header with no standing of its own (the database gives "Alliance" a share of
--- every capital's reputation; the game has no bar for it).
+-- False for a header-only faction (the database gives "Alliance" a share of every capital; no bar).
 function K.RealFaction(id)
 	local d = factionData(id)
 	return not (d and d.isHeader and not d.isHeaderWithRep)
 end
 
--- "Questie knows no places for this chain." and the like: one line in the sub colour.
 local function nothing(p, s)
 	local TB = L.tray.tabs
 	K.Put(p, s, TB.font, C.traySub, TB.top, nil, L.tray.padL, nil, L.tray.w - L.tray.padL - L.tray.padR)
 	return TB.top + TB.adv, 0
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Route R2
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Route
+----------------------------------------
 local function legTip(l, d)
 	return function()
 		local g = C.gold
@@ -80,9 +75,8 @@ local function drawRoute(p, d)
 	local T, TB, R = L.tray, L.tray.tabs, L.tray.tabs.route
 	local right = T.w - T.padR
 	local y, jump = TB.top, 0
-	-- the list's beads and rail (the beads round, 13 Dec 2026: "the route tab's beads will match the list"), `route`
-	-- times the list's size; a numbered bead shows the leg's first step (as the list: a number is a step's); a
-	-- dungeon's swirl stops the rail as a bead would
+	-- the list's beads and rail (`route` times the list's size); a numbered bead is the leg's first step; a dungeon's
+	-- swirl stops the rail as a bead would
 	local B = K.BeadLook()
 	local function stop(l)
 		return l.k > 0 and R.swirlStop + B.gap or K.BeadStop(B, l.state, B.route)
@@ -116,9 +110,9 @@ local function drawRoute(p, d)
 	return y - R.adv + R.tail, math.max(0, jump)
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- Rewards W1
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Rewards
+----------------------------------------
 local function drawRewards(p, d)
 	if #d.groups == 0 then
 		return nothing(p, "Questie knows no item rewards for this chain.")
@@ -134,7 +128,7 @@ local function drawRewards(p, d)
 		local c = dim and C.trayTitle.done or (g.state == "cur" and C.white or C.trayLabel)
 		K.Put(p, ("Step " .. g.n):upper(), TB.caps, c, y + W.stepY, nil, T.padL, nil, W.labelW)
 		K.Put(p, g.n == d.total and "The end" or "Yours", TB.font, C.traySub, y + W.subY, nil, T.padL, nil, W.labelW)
-		-- the choices, then (a "split": one of them plus the rest) a faint line centred in a wider gap (take B, 13 Dec)
+		-- the choices, then (a "split") a faint line in a wider gap
 		local x = W.x
 		for k, it in ipairs(g.items) do
 			if g.kind == "split" and k == g.nChoice + 1 then
@@ -146,7 +140,6 @@ local function drawRewards(p, d)
 			K.Item(p, it, x, y + W.iconY, W.icon, dim)
 			x = x + W.icon + W.gap
 		end
-		-- right of the icons: a lone item's name, else the group's words ("One of", ...: the column was too narrow)
 		local nx = x - W.gap + W.nameGap
 		if not g.choice then
 			K.Put(p, g.items[1].name or "", TB.font, K.ItemColour(g.items[1]), y + W.nameY, nil, nx, nil, right - nx)
@@ -158,10 +151,9 @@ local function drawRewards(p, d)
 	return y, jump or 0
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- XP & rep G1
-------------------------------------------------------------------------------------------------------------------------
--- A value bar (r2.js bar()): a black edge, the back, the fill (0-1), the chain's part after it (0-1 more), ticks.
+----------------------------------------
+-- XP & rep
+----------------------------------------
 local function bar(p, x, y, w, h, fill, ghost, col, gcol, ticks)
 	local G = L.tray.tabs.gain
 	K.Solid(p, BLACK, 0.85, x - G.edge, y - G.edge, w + 2 * G.edge, h + 2 * G.edge, -2) -- alpha: the bar's edge
@@ -216,7 +208,6 @@ local function drawGain(p, d)
 		K.Hit(p, T.padL, y, room, G.barY + G.barH, K.XPTip(d))
 		y = y + G.barY + G.barH + G.xpAfter
 	end
-	-- every faction the chain gives reputation, its whole amount shown; the part still to come is the bar's ghost
 	local facs, left = {}, {}
 	for _, e in ipairs(Logic.RepLeft(d.chain, ns.Questie.RepOf)) do
 		left[e.id] = e.amount
@@ -252,13 +243,12 @@ local function drawGain(p, d)
 	return y, 0
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Drawing a list tab
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local DRAW = { route = drawRoute, rw = drawRewards, gain = drawGain }
 
--- Draws list tab `tab` ("route", "rw" or "gain") for the tabs' data d into the scrolling body; returns the height it
--- takes and the offset it opens at (your step).
+-- Draws list tab `tab` ("route", "rw" or "gain") for data d; returns its height and opening offset.
 function K.DrawList(tab, d)
 	local p = F.tabListPool
 	K.Begin(p)

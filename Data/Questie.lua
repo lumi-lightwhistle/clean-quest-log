@@ -1,21 +1,17 @@
--- Clean Quest Log: the Questie bridge (PLAN.md 4.11): NPC and object places, the XP fallback and the Kerzo-style chain
--- walk. Every Questie call is pcall'd; Questie missing or not ready means no turn-in line, no chain and a greyed tab.
+-- Clean Quest Log: the Questie bridge: NPC and object places, the XP fallback and the chain walk. Every Questie call
+-- is pcall'd; without Questie ready there is no turn-in line, no chain and a greyed tab.
 --
--- Where the data comes from: QuestieDB's public, versioned API first (QuestieDB 1.1: `LibQuestieDB.Quest / .Npc /
--- .Object` with `.Get(id, field)`, accepted once `LibQuestieDB.RequireContract(CONTRACT)` says yes). Questie reads
--- through the same functions (`QuestieDB.QueryQuestSingle = LibQuestieDB.Quest.Get`), so the data is the same as
--- Questie shows. Older installs, or a contract that no longer covers ours, fall back to Questie's internal module
--- (`QuestieLoader:ImportModule("QuestieDB")`). Still internal, with no public equivalent: zone -> uiMapID
--- (Questie's ZoneDB) and quest XP (Questie's QuestXP).
+-- Data: QuestieDB's public versioned API first (LibQuestieDB, accepted once RequireContract(CONTRACT) says yes), else
+-- Questie's internal module. Still internal only: zone -> uiMapID (ZoneDB) and quest XP (QuestXP).
 local _, ns = ...
 local Logic = ns.Logic
 
 local Q = {}
 ns.Questie = Q
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Where the data comes from: QuestieDB's public API, else Questie's internal module
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local FIELDS = { "name", "questLevel", "requiredLevel", "requiredRaces", "preQuestSingle", "preQuestGroup",
 	"parentQuest", "nextQuestInChain", "childQuests", "startedBy", "finishedBy", "objectivesText", "zoneOrSort",
 	"reputationReward", "objectives" }
@@ -32,11 +28,8 @@ local function module(name)
 	return nil
 end
 
--- The QuestieDB contract this bridge was written against (Questie 12.18 asks for the same). RequireContract accepts
--- it while the installed QuestieDB still supports it, across additive releases.
 Q.CONTRACT = 5
 
--- QuestieDB's public entities { Quest, Npc, Object }, or nil (absent, or the contract check fails).
 local api
 local function public()
 	if api then
@@ -60,7 +53,6 @@ local function public()
 	return api
 end
 
--- Questie's internal QuestieDB module (the fallback), or nil.
 local function internal()
 	local db = module("QuestieDB")
 	if db and type(db.QueryQuestSingle) == "function" then
@@ -69,7 +61,6 @@ local function internal()
 	return nil
 end
 
--- Where the data comes from: "public" (QuestieDB's API), "internal" (Questie's module) or nil (none).
 function Q.Source()
 	if public() then
 		return "public"
@@ -88,17 +79,15 @@ function Q.Ready()
 	return Q.Source() ~= nil
 end
 
--- Questie itself loaded and ready (its API says so), not QuestieDB alone: the chain pane and its Map button need it
--- (ns.PaneCan, build 2; BUILD-BRIEF section 7 "Without Questie: Map is greyed").
 function Q.QuestieReady()
 	local questie = rawget(_G, "Questie")
 	return type(questie) == "table" and type(questie.API) == "table" and questie.API.isReady == true
 		and Q.Source() ~= nil
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Quests, NPCs, objects and zones (pcall'd reads, cached)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function get(entity, id, name)
 	local ok, v = pcall(entity.Get, id, name)
 	if ok then
@@ -122,7 +111,6 @@ local function field(id, name)
 	return nil
 end
 
--- An NPC's or object's { name, zoneID, spawns }, or nil when the database doesn't know it.
 local function entity(id, kind)
 	local isObject = kind == "object"
 	local a = public()
@@ -142,7 +130,7 @@ local function entity(id, kind)
 	local db = internal()
 	local fn
 	if db then
-		-- not "a and b or c": a missing GetObject must give no place, never GetNPC with an object's ID
+		-- not "a and b or c": a missing GetObject must give no place, not GetNPC with an object's ID
 		if isObject then
 			fn = db.GetObject
 		else
@@ -199,8 +187,7 @@ function Q.ZoneName(zid)
 			end
 		end
 	end
-	-- Questie's own IDs for dungeons (Dire Maul 10026, Blackrock Depths 1585 ...) are no area and no map in this
-	-- client: the dungeon's name from ZoneDB
+	-- Questie's dungeon IDs (Dire Maul 10026 ...) are no area or map here: use ZoneDB's name
 	if zdb and type(zdb.GetLocalizedDungeonName) == "function" then
 		local ok, name = pcall(zdb.GetLocalizedDungeonName, zdb, zid)
 		if ok and type(name) == "string" and name ~= "" then
@@ -218,8 +205,7 @@ function Q.UiMap(zid)
 			return ui
 		end
 	end
-	-- no map in ZoneDB: the area's ID is tried as a map's only when that map bears the area's name (the two ID
-	-- ranges overlap, so an unrelated map can't be taken for it)
+	-- no map in ZoneDB: try the area's ID as a map only when that map bears the area's name (the ID ranges overlap)
 	if C_Map and C_Map.GetMapInfo then
 		local ok, info = pcall(C_Map.GetMapInfo, zid)
 		local name = C_Map.GetAreaInfo and select(2, pcall(C_Map.GetAreaInfo, zid))
@@ -230,16 +216,15 @@ function Q.UiMap(zid)
 	return nil
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Places, quest XP and turn-ins
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function round1(v)
 	return tonumber(string.format("%.1f", v))
 end
 
--- An NPC's (kind "npc", the default) or object's (kind "object") place: { name, zone, x, y, zoneID } (x, y 0..100,
--- one decimal; absent when unknown). The zone is its own zoneID when it has spawns there, else the lowest zone ID
--- with spawns.
+-- An NPC's or object's place: { name, zone, x, y, zoneID } (x, y 0..100; absent when unknown). The zone is its own
+-- zoneID when it has spawns there, else the lowest zone ID with spawns.
 local placeCache = { npc = {}, object = {} }
 function Q.Place(id, kind)
 	kind = (kind == "object") and "object" or "npc"
@@ -295,8 +280,7 @@ function Q.QuestXP(id)
 	return nil
 end
 
--- The quest's turn-in place: its first NPC, else its first object (Questie's and Kerzo's order), or nil (none until
--- Questie is ready, so nothing half-loaded is cached).
+-- The quest's turn-in place: its first NPC, else first object; nil until Questie is ready (nothing half-loaded cached).
 function Q.Turnin(id)
 	if not (id and Q.Ready()) then
 		return nil
@@ -305,9 +289,9 @@ function Q.Turnin(id)
 	return Logic.FirstPlace(r and r.finishedBy, Q.Place)
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The chain (Logic.Chain over QuestieDB) and the caches
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The chain and the caches
+----------------------------------------
 local accessor = {
 	quest = function(id)
 		return Q.Quest(id)
@@ -329,7 +313,6 @@ function Q.FactionMask()
 	return Logic.FACTION_MASK[faction or ""]
 end
 
--- The chain rows for a quest (Logic.Chain over QuestieDB), cached per quest until the log changes.
 local chainCache = {}
 function Q.Chain(id)
 	if not id then
@@ -348,7 +331,6 @@ function Q.Chain(id)
 	return c or nil
 end
 
--- Drop cached chains (the log changed) or everything (Questie became ready).
 function Q.Reset(all)
 	wipe(chainCache)
 	if all then
@@ -357,16 +339,15 @@ function Q.Reset(all)
 		wipe(placeCache.object)
 		api = nil
 		if Q.ResetItems then
-			Q.ResetItems() -- Data/QuestieRewards.lua
+			Q.ResetItems()
 		end
 		if Q.ResetPlaces then
-			Q.ResetPlaces() -- Data/QuestiePlaces.lua
+			Q.ResetPlaces()
 		end
 	end
 end
 
--- True once, the first time it sees Questie ready: every cache is dropped so the caller re-renders with Questie's
--- data (PLAN.md 4.11 "re-render once when Questie reports ready"). Polled by the render glue and the ticker.
+-- True once, the first time Questie is seen ready: every cache is dropped so the caller re-renders.
 local sawReady = false
 function Q.BecameReady()
 	if sawReady or not Q.Ready() then

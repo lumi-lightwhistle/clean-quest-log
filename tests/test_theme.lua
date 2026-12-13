@@ -33,7 +33,7 @@ local function knots(ns, on)
 	return #ns.F.knots > 0
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("an old save's painted theme is dropped: Classic's frame, the NineSlice and the knots, the inlaid bar", function()
 	for _, db in ipairs({ {}, { theme = "default", themeDetail = "trimmed" }, { theme = "nope", themeDetail = 3 } }) do
 		local ns = open(db)
@@ -129,9 +129,9 @@ T.test("the TGAs the bar names exist and are powers of two", function()
 	end
 end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- The painted bar in the window (the rules are tests/test_xp.lua's)
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function rect(r)
 	local l, t, rr, b = WOW.AbsRect(r)
 	return l, t, rr - l, t - b

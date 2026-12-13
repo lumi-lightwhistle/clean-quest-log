@@ -1,4 +1,4 @@
--- Clean Quest Log: the toast over the window (PLAN.md 4.9), built by ns.BuildFrame; ns.Toast shows a message.
+-- Clean Quest Log: the toast over the window, built by ns.BuildFrame; ns.Toast shows a message.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -6,9 +6,9 @@ local F = ns.F
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
--- Toast: centred over the window, 27 above its top, Friz (the type scale's reading size), gold; fades in 0.35 s, holds 2.6 s, fades out.
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- Toast: centred over the window, 27 above its top, Friz (reading size), gold; fades in 0.35 s, holds 2.6 s, out.
+----------------------------------------
 function ns.BuildToast(f)
 	local t = CreateFrame("Frame", nil, f)
 	F.toast = t

@@ -1,15 +1,14 @@
 -- Clean Quest Log: the XP bar's pure rules, no frames: the bar's parts (Logic.XPBar), its tooltip (Logic.XPTip5),
 -- centre text and motion, so the offline tests can check them exactly.
 local _, ns = ...
-local Logic = ns.Logic -- created in Core/Rules.lua
+local Logic = ns.Logic
 
 local max, min = math.max, math.min
 local tostring = tostring
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Shared
-------------------------------------------------------------------------------------------------------------------------
--- Ready quests, largest XP first (ties by id).
+----------------------------------------
 local function byXP(a, b)
 	if (a.xp or 0) ~= (b.xp or 0) then
 		return (a.xp or 0) > (b.xp or 0)
@@ -17,17 +16,13 @@ local function byXP(a, b)
 	return (a.id or 0) < (b.id or 0)
 end
 
-------------------------------------------------------------------------------------------------------------------------
--- The painted themes' bar: the XP bar FINAL (docs/history/THEMES-PLAN.md 8.4; the mock's bar5 and tip5, ..\CQL-session-prompts\
--- 10-xp-bar\site\xp.js, the rules of round 5)
-------------------------------------------------------------------------------------------------------------------------
--- bar5: blue is all the ready XP, the selected quest's too, so selecting a quest never moves it (the user, 12 Dec
--- 2026: "the only thing that should be changing is the dashed line area"; it used to take a ready selected quest
--- out). The selected quest is the dashed segment, at least minSeg wide, green when it would level you: a quest not
--- yet done after the blue, drawn nowhere ("past") when the ready XP already levels you (levelUp); a ready one over
--- its own share at the blue's end (ol.over), drawn nowhere when the rest of the ready XP levels you. BW: the channel's
--- length to the notch; rad: the end clamp (half the fill's height). Fields: capped, c, r (bar units), R, N, levelUp,
--- need, mid ("+N"), selDone, past, ghostLevel, ol = { s0, s1, green }.
+----------------------------------------
+-- The bar's parts
+----------------------------------------
+-- Blue is all the ready XP, the selected quest's too, so selecting never moves it. The selected quest is the dashed
+-- segment, at least minSeg wide, green when it would level you: after the blue if not done (nowhere once the ready
+-- XP levels you: past), over its share at the blue's end if ready (ol.over). BW: channel length to the notch; rad:
+-- end clamp. Fields: capped, c, r, R, N, levelUp, need, mid ("+N"), selDone, past, ghostLevel, ol = { s0, s1, green }.
 function Logic.XPBar(p, readyXP, readyN, q, BW, rad, minSeg)
 	local MAX, CUR = p.max or 0, p.xp or 0
 	local R, N = readyXP or 0, readyN or 0
@@ -77,10 +72,8 @@ function Logic.XPBar(p, readyXP, readyN, q, BW, rad, minSeg)
 	return o
 end
 
--- The bar's tooltip: since the design round's build D the pick T1 (dr.js tipLines "T1"), one tooltip for the whole
--- bar, the part under the pointer (kind: "cur", "ready" or "sel"; nil = "cur") lit and opened up. The ready XP and
--- its count are the bar's (o.R, o.N): every ready quest, a ready selected one too (its dashes sit on the blue).
--- quests: the model's (the ready ones are listed under "ready"). Lines ({ kind, key, value, ... }):
+-- The bar's tooltip: one for the whole bar, the part under the pointer (kind "cur", "ready" or "sel"; nil = "cur")
+-- lit. o.R / o.N: every ready quest, a ready selected one too. quests: the model's. Lines ({ kind, key, value, ... }):
 --   head  "Level N" and the XP (value)          bar   the mini bar: parts = { { fraction of the level, swatch } }
 --   row   swatch, key, value, vcol (nil white, "ice", "tag"), hi (the part under the pointer)
 --   sub   a dim row under the lit one (a ready quest)        note  a line under the lit one
@@ -144,8 +137,7 @@ function Logic.XPTip5(p, o, q, quests, kind)
 	return lines
 end
 
--- The centre text's parts: { text, colour key } with "white", "tag" (the bracket), "green" (it would level you) or
--- "max" (the cap): "5,992 / 27,300", then "  (+1,650 XP)" when a quest with XP is selected; "Maximum level" capped.
+-- The centre text's parts { text, colour key }: "white", "tag" (the bracket), "green" (would level you), "max" (cap).
 function Logic.XPCentre(p, o)
 	if o.capped then
 		return { { "Maximum level", "max" } }
@@ -158,10 +150,9 @@ function Logic.XPCentre(p, o)
 end
 
 
-------------------------------------------------------------------------------------------------------------------------
--- The painted bar's motion (the design round's build D: X3 Ice and the level moment, dr.css .march, .glint, .lsweep,
--- .cpulse), as pure numbers of the time so the offline tests can check them
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
+-- The bar's motion, as pure numbers of the time
+----------------------------------------
 -- CSS cubic-bezier(x1, y1, x2, y2) at progress p (0 to 1): x(s) = p solved by bisection, then y(s).
 function Logic.Bezier(x1, y1, x2, y2, p)
 	if p <= 0 then
@@ -185,8 +176,7 @@ function Logic.Bezier(x1, y1, x2, y2, p)
 	return at(y1, y2, (lo + hi) / 2)
 end
 
--- A CSS keyframe track at progress p: frames = { { at, value } }, each step eased by ease(s) (the animation's timing
--- function applies between every two keyframes).
+-- A CSS keyframe track at progress p: frames = { { at, value } }, each step eased by ease(s).
 local function track(p, frames, ease)
 	for i = 2, #frames do
 		local a, b = frames[i - 1], frames[i]
@@ -198,7 +188,7 @@ local function track(p, frames, ease)
 	return frames[#frames][2]
 end
 
--- A band [a, b] clipped to [lo, hi]: its visible x0, x1 and the texture's u0, u1 across it; nil when nothing shows.
+-- A band [a, b] clipped to [lo, hi]: visible x0, x1 and texture u0, u1; nil when nothing shows.
 function Logic.Clip(a, b, lo, hi)
 	local x0, x1 = max(a, lo), min(b, hi)
 	if x1 - x0 <= 0.01 or b <= a then
@@ -207,10 +197,9 @@ function Logic.Clip(a, b, lo, hi)
 	return { x0 = x0, x1 = x1, u0 = (x0 - a) / (b - a), u1 = (x1 - a) / (b - a) }
 end
 
--- The timings (dr.js LOOKS.X3, dr.css): the dashes march one period in 2.3 s (2.4 until the user's in-game look,
--- 12 Dec); the glint (linear) crosses in the first 11 % of 9.6 s; the level sweep (cubic-bezier(.45,.05,.35,1))
--- crosses in the first 20 % of 8 s, fading in by 2 % and out at 21 %; the crest's pulse (ease-in-out) on the same
--- 8 s: .25, up to .85 at 23 %, back at 36 %.
+-- The timings: the dashes march one period in 2.3 s; the glint (linear) crosses in the first 11 % of 9.6 s; the
+-- level sweep (cubic-bezier(.45,.05,.35,1)) crosses in the first 20 % of 8 s, fading in by 2 % and out at 21 %;
+-- the crest's pulse (ease-in-out) on the same 8 s: .25, up to .85 at 23 %, back at 36 %.
 Logic.XPFX = { march = 2.3, glint = 9.6, glintRun = 0.11, sweep = 8, sweepRun = 0.2 }
 
 local function sweepEase(s)
@@ -220,10 +209,9 @@ local function inOut(s)
 	return Logic.Bezier(0.42, 0, 0.58, 1, s)
 end
 
--- What moves at time t (seconds) on the bar o (Logic.XPBar) whose ready part is w long (the notch included when it
--- reaches the crest); gw / sw: the glint's and the sweep's band widths. Fields, each nil when it doesn't show:
--- march (the dashes' offset, in periods), glint / sweep (a clipped band, Logic.Clip, with a = its opacity, 0 to 1),
--- pulse (the crest's pulse opacity).
+-- What moves at time t (seconds) on the bar o (Logic.XPBar), ready part w long (notch included when it reaches the
+-- crest); gw / sw: glint and sweep band widths. Fields (nil when not shown): march (dash offset, in periods), glint /
+-- sweep (a clipped band, Logic.Clip, a = opacity), pulse (crest opacity).
 function Logic.XPMotion(t, o, w, gw, sw)
 	local m, X = {}, Logic.XPFX
 	if o.capped then

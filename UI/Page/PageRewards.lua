@@ -1,12 +1,12 @@
--- Clean Quest Log: the page's rewards (PLAN.md 4.6): the reward cells (LargeItemButtonTemplate's look), the XP and
--- money plates, money as the game writes it, and the rewards blocks (labels, the choices grid, fixed items, plates).
+-- Clean Quest Log: the page's rewards: reward cells (LargeItemButtonTemplate's look), XP and money plates, money text,
+-- and the rewards blocks (labels, choices grid, fixed items, plates).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local Logic = ns.Logic
 local floor, ceil, max = math.floor, math.ceil, math.max
 local P = ns.PageText
-local K = ns.PageKit -- created in UI/Page/PagePane.lua
+local K = ns.PageKit
 
 local NAMEFRAME = "Interface\\QuestFrame\\UI-QuestItemNameFrame"
 local XP_ICON = "Interface\\Icons\\XP_Icon"
@@ -14,10 +14,9 @@ local MONEY_ICON = "Interface\\Icons\\INV_Misc_Coin_01"
 
 local U = ns.U
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Reward cells and plates
-------------------------------------------------------------------------------------------------------------------------
--- A reward cell in the style of Blizzard's LargeItemButtonTemplate: icon (quality border), name plate, count.
+----------------------------------------
 local function makeReward(parent)
 	local b = CreateFrame("Button", nil, parent)
 	b:SetSize(U(P.cell.w), U(P.cell.h))
@@ -60,9 +59,8 @@ local function makeReward(parent)
 end
 K.MakeReward = makeReward
 
--- The XP (or money) plate, drawn as a reward cell is: icon 39.4 x 38.9 and the name frame's plate at the cell's
--- scale (38.9 / 41 a texel), joined under the icon's right edge and centred on it, the text 8 right of the icon and
--- centred too. Three pieces (QuestInfoPlayerTitleFrame's), so a long amount stretches the middle, not the ends.
+-- The XP (or money) plate, drawn as a reward cell: icon 39.4 x 38.9, the name plate at the cell's scale (38.9 / 41 a
+-- texel) under the icon's right edge, text 8 right of the icon. Three pieces, so a long amount stretches the middle.
 local function texel()
 	return P.cell.h / 41
 end
@@ -106,8 +104,8 @@ function K.MAKE.plates(content)
 	return K.MakePlate(content)
 end
 
--- Money as the game writes it with coin icons: C_CurrencyInfo.GetCoinTextureString (this client), else
--- GetMoneyString, else the old global; plain "1g 2s 3c" when none is there.
+-- Money with coin icons: C_CurrencyInfo.GetCoinTextureString (this client), else GetMoneyString, else the old global;
+-- plain "1g 2s 3c" when none.
 local function moneyText(copper)
 	local cur = rawget(_G, "C_CurrencyInfo")
 	local fns = { cur and cur.GetCoinTextureString, rawget(_G, "GetMoneyString"), rawget(_G, "GetCoinTextureString") }
@@ -135,9 +133,9 @@ local function moneyText(copper)
 end
 ns.MoneyText = moneyText
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 -- Rewards: the choices grid, then "You will (also) receive:" with fixed items and the XP and money plates
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 local function label(ctx, top, text)
 	return K.PlacePara(K.Next(ctx, "labels"), P.small, ctx.x0, top, ctx.W, text)
 end

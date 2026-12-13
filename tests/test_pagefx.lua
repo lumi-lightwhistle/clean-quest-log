@@ -47,7 +47,7 @@ local function pageTop(ns)
 	return box(ns, ns.F.pageContent).y
 end
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("ink rules under the title: 9 more below it, the knot and its lines where the mock draws them", function()
 	for _, st in ipairs({ { "default", 6184 }, { "progress", 92069 }, { "longchain", 3509 } }) do
 		local D = B.states[st[1]].boxes
@@ -145,7 +145,7 @@ T.test("ink rules off: no knot, lines or heading rules, and the page 9 higher", 
 	near(blocks(ns).chips.top, chipsTop, "back")
 end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("drop cap: the objective's first letter across two lines, the words beside it, the rest full width", function()
 	local D = B.states.default.boxes
 	-- long enough to leave a rest under the two lines (the stub's text is 7 units a character)
@@ -259,7 +259,7 @@ T.test("drop cap: the first description paragraph when there's no objective; sho
 	T.eq(P.capLines[1]:GetText(), " quest.")
 end)
 
-------------------------------------------------------------------------------------------------------------------------
+----------------------------------------
 T.test("the rules and drop cap draw in the page's scrolling content, over the parchment", function()
 	local ns = open(6184)
 	local P = ns.F.pageBlocks
