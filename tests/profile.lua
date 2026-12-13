@@ -1,0 +1,552 @@
+-- The profiler's session (tools/profile.py runs it): 34 user actions on the offline stub, each measured apart.
+-- Modes (PROF_MODE): "count" (widget and API calls made by add-on code), "time" (clock and garbage, no wrappers) or
+-- "sample" (instruction-count sampling: self and inclusive samples and allocation per add-on function). Not shipped.
+PROF = { on = false, calls = {}, api = {}, results = {}, self = {}, incl = {}, alloc = {}, files = {}, owner = {} }
+local P = PROF
+local MODE = PROF_MODE or "time"
+local BIG = PROF_BIG or 0 -- extra synthetic quests on top of the mock's log
+
+------------------------------------------------------------------------------------------------------------------------
+-- Widget method counting: every method looked up through the stub's frame metatable is wrapped once
+------------------------------------------------------------------------------------------------------------------------
+local mt = getmetatable(UIParent)
+local origIndex = mt.__index
+local INSTALL = MODE == "count"
+local gi = debug.getinfo
+local function fromAddOn()
+	local i = gi(3, "S")
+	local s = i and i.short_src or ""
+	return not (s:find("/tests/", 1, true) or s:find("profile.lua", 1, true))
+end
+local wrapped = {}
+if INSTALL then mt.__index = function(self, key)
+	local v = origIndex(self, key)
+	if type(v) == "function" then
+		local w = wrapped[key]
+		if not w then
+			local f = v
+			w = function(...)
+				if P.on and fromAddOn() then
+					local c = P.calls
+					c[key] = (c[key] or 0) + 1
+				end
+				return f(...)
+			end
+			wrapped[key] = w
+		end
+		return w
+	end
+	return v
+end end
+
+-- Global API counting
+local function wrapFn(name, f)
+	return function(...)
+		if P.on and fromAddOn() then
+			local c = P.api
+			c[name] = (c[name] or 0) + 1
+		end
+		return f(...)
+	end
+end
+local function wrapTable(t, prefix)
+	for k, v in pairs(t) do
+		if type(v) == "function" then
+			t[k] = wrapFn(prefix .. k, v)
+		end
+	end
+end
+if INSTALL then for _, name in ipairs({ "C_QuestLog", "C_Map", "C_Item", "C_Timer", "C_Texture", "C_Reputation",
+	"C_MapExplorationInfo", "C_CurrencyInfo", "C_AddOns", "C_TooltipInfo", "C_PartyInfo", "QuestUtil" }) do
+	if type(rawget(_G, name)) == "table" then
+		wrapTable(_G[name], name .. ".")
+	end
+end
+local globalsToWrap = {}
+for k, v in pairs(_G) do
+	if type(v) == "function" and type(k) == "string" and (k:match("^Get") or k:match("^Unit") or k:match("^Is")
+		or k:match("^Have") or k == "CreateFrame" or k:match("^Set") or k:match("^Clear") or k == "PlaySound"
+		or k == "hooksecurefunc" or k == "InCombatLockdown" or k == "debugprofilestop") then
+		globalsToWrap[#globalsToWrap + 1] = k
+	end
+end
+for _, k in ipairs(globalsToWrap) do
+	_G[k] = wrapFn(k, _G[k])
+end end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The stub's C_QuestLog.GetInfo rebuilds the whole entry list on every call (O(n^2) garbage the real client doesn't
+-- make). Memoise the list per clock tick and hand out one fresh table per call, as the client does.
+------------------------------------------------------------------------------------------------------------------------
+do
+	local cacheAt, cacheList
+	local function list()
+		if cacheAt ~= WOW.now or not cacheList or P.logDirty then
+			cacheAt, cacheList, P.logDirty = WOW.now, WOW.Entries(), false
+		end
+		return cacheList
+	end
+	local origNum = C_QuestLog.GetNumQuestLogEntries
+	C_QuestLog.GetInfo = function(i)
+		local e = list()[i]
+		if not e then
+			return nil
+		end
+		local o = {}
+		for k, v in pairs(e) do
+			o[k] = v
+		end
+		return o
+	end
+	C_QuestLog.GetNumQuestLogEntries = function()
+		local n = 0
+		for _, e in ipairs(WOW.log) do
+			if e.quest and WOW.quests[e.quest] then
+				n = n + 1
+			end
+		end
+		return #list(), n
+	end
+	C_QuestLog.GetLogIndexForQuestID = function(id)
+		for i, e in ipairs(list()) do
+			if e.questID == id then
+				return i
+			end
+		end
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Sampling hook
+------------------------------------------------------------------------------------------------------------------------
+local getinfo, gcount = debug.getinfo, collectgarbage
+local function addOnFile(src)
+	return src and (src:find("/Core/", 1, true) or src:find("/UI/", 1, true) or src:find("/Data/", 1, true)
+		or src:find("/App/", 1, true) or src:find("/Settings/", 1, true))
+end
+local function short(src)
+	return (src:gsub("^.*/Clean Quest Log/", ""))
+end
+local lastKB
+local seen = {}
+local function hook()
+	local kb = gcount("count")
+	local info = getinfo(2, "S")
+	if info and P.on then
+		local src = info.short_src or "?"
+		local key = src .. ":" .. (info.linedefined or 0)
+		P.self[key] = (P.self[key] or 0) + 1
+		P.pself[key] = (P.pself[key] or 0) + 1
+		P.files[src] = (P.files[src] or 0) + 1
+		if lastKB and kb > lastKB then
+			P.alloc[key] = (P.alloc[key] or 0) + (kb - lastKB)
+			P.palloc[key] = (P.palloc[key] or 0) + (kb - lastKB)
+		end
+		-- inclusive: each distinct add-on function on the stack once; owner: the first add-on frame from the top
+		for k in pairs(seen) do
+			seen[k] = nil
+		end
+		local owner
+		for level = 2, 60 do
+			local fi = getinfo(level, "S")
+			if not fi then
+				break
+			end
+			local s = fi.short_src
+			if addOnFile(s) then
+				local fk = s .. ":" .. (fi.linedefined or 0)
+				if not owner then
+					owner = fk
+				end
+				if not seen[fk] then
+					seen[fk] = true
+					P.incl[fk] = (P.incl[fk] or 0) + 1
+					P.pincl[fk] = (P.pincl[fk] or 0) + 1
+				end
+			end
+		end
+		if owner and not addOnFile(src) then
+			P.owner[owner] = (P.owner[owner] or 0) + 1 -- stub (API) work caused by this add-on function
+		end
+	end
+	lastKB = gcount("count")
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Measuring an action
+------------------------------------------------------------------------------------------------------------------------
+local function copy(t)
+	local o = {}
+	for k, v in pairs(t) do
+		o[k] = v
+	end
+	return o
+end
+
+local function frameCount()
+	return #WOW.frames
+end
+
+local function onUpdates()
+	local list = {}
+	for _, f in ipairs(WOW.frames) do
+		local fn = f._scripts and f._scripts.OnUpdate
+		if fn and f:IsVisible() then
+			local i = getinfo(fn, "S")
+			list[#list + 1] = short(i.short_src) .. ":" .. i.linedefined
+		end
+	end
+	table.sort(list)
+	return list
+end
+
+function P.measure(name, fn, opts)
+	opts = opts or {}
+	if opts.settle ~= false and P.settled then
+		P.on = false
+		WOW.Advance(1.1)
+	end
+	P.settled = true
+	P.calls, P.api = {}, {}
+	P.pself, P.pincl, P.palloc = {}, {}, {}
+	if T.reads then
+		T.reads.public, T.reads.internal = 0, 0
+	end
+	local frames0 = frameCount()
+	collectgarbage("collect")
+	collectgarbage("stop")
+	local kb0 = collectgarbage("count")
+	P.on = true
+	local t0 = hrclock and hrclock() or os.clock()
+	if MODE == "sample" then
+		lastKB = nil
+		debug.sethook(hook, "", 97)
+	end
+	local ok, err = pcall(fn)
+	if MODE == "sample" then
+		debug.sethook()
+	end
+	local t1 = hrclock and hrclock() or os.clock()
+	P.on = false
+	local kb1 = collectgarbage("count")
+	collectgarbage("restart")
+	local r = { pself = P.pself, pincl = P.pincl, palloc = P.palloc, name = name, ok = ok, err = (not ok) and tostring(err) or nil, ms = (t1 - t0) * 1000,
+		kb = kb1 - kb0, calls = copy(P.calls), api = copy(P.api), newObjects = frameCount() - frames0,
+		questie = T.reads and (T.reads.public + T.reads.internal) or 0, onUpdates = onUpdates(), group = opts.group }
+	P.results[#P.results + 1] = r
+	return r
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The session: a player logs in, the window opens, they use it
+------------------------------------------------------------------------------------------------------------------------
+local function item(id, name)
+	WOW.items[id] = { name = name, cached = true, icon = 134400, quality = 3 }
+end
+
+local TRAY = { extra = { [6182] = { reputationReward = { { 72, 50 } } }, [6187] = { reputationReward = { { 72, 25 },
+	{ 47, 100 } } } }, items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } } }
+
+local function findWheel(root)
+	for _, f in ipairs(WOW.frames) do
+		if f._scripts and f._scripts.OnMouseWheel then
+			local p = f
+			while p do
+				if p == root then
+					return f
+				end
+				p = p._parent
+			end
+		end
+	end
+end
+
+function P.session()
+	WOW.now = 1000
+	local D = T.MockLog()
+	if BIG > 0 then
+		-- a fuller log: copies of the mock's quests under new IDs and zones (no Questie chain data for them)
+		local spec = {}
+		for _, e in ipairs(WOW.log) do
+			spec[#spec + 1] = e
+		end
+		local base = {}
+		for id, q in pairs(WOW.quests) do
+			base[#base + 1] = { id = id, q = q }
+		end
+		table.sort(base, function(a, b)
+			return a.id < b.id
+		end)
+		local n = 0
+		local zi = 0
+		while n < BIG do
+			zi = zi + 1
+			WOW.log[#WOW.log + 1] = { header = "Extra Zone " .. zi, collapsed = false }
+			for _, b in ipairs(base) do
+				if n >= BIG then
+					break
+				end
+				n = n + 1
+				local id = 900000 + n
+				local q = {}
+				for k, v in pairs(b.q) do
+					q[k] = v
+				end
+				q.title = (q.title or "Quest") .. " " .. n
+				WOW.quests[id] = q
+				WOW.log[#WOW.log + 1] = { quest = id }
+			end
+		end
+		WOW.maxQuests = 60
+	end
+	P.questCount = 0
+	for _, e in ipairs(WOW.log) do
+		if e.quest then
+			P.questCount = P.questCount + 1
+		end
+	end
+	T.FakeQuestie(TRAY)
+	item(5001, "Shadowmore's Ring")
+	WOW.mapInfo = { [28] = { name = "Western Plaguelands" }, [16] = { name = "Azshara" } }
+
+	local ns
+	P.measure("Login: load files + build every frame", function()
+		ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	end, { group = "boot" })
+	local F = ns.F
+	P.measure("Warm-up after login (pre-draws the closed window)", function()
+		WOW.Advance(1.05)
+	end, { group = "boot", settle = false })
+	P.measure("Idle 1 s, window closed", function()
+		WOW.Advance(1)
+	end, { group = "idle" })
+	P.measure("QUEST_LOG_UPDATE, window closed", function()
+		WOW.Fire("QUEST_LOG_UPDATE")
+		WOW.NextFrame()
+	end, { group = "events-closed" })
+	P.measure("PLAYER_XP_UPDATE, window closed", function()
+		WOW.Fire("PLAYER_XP_UPDATE", "player")
+		WOW.NextFrame()
+	end, { group = "events-closed" })
+	P.measure("GET_ITEM_INFO_RECEIVED, window closed", function()
+		WOW.Fire("GET_ITEM_INFO_RECEIVED", 5002, true)
+		WOW.NextFrame()
+	end, { group = "events-closed" })
+	P.measure("BAG_UPDATE_DELAYED, window closed", function()
+		WOW.Fire("BAG_UPDATE_DELAYED")
+		WOW.NextFrame()
+	end, { group = "events-closed" })
+	P.measure("Open the window (L), first time", function()
+		ns.Show()
+		WOW.NextFrame()
+	end, { group = "open" })
+	P.measure("Idle 1 s, window open (ticker, watchdog, OnUpdates)", function()
+		WOW.Advance(1)
+	end, { group = "idle" })
+	P.measure("Idle 1 s, window open (again)", function()
+		WOW.Advance(1)
+	end, { group = "idle" })
+	P.measure("One frame, window open and idle (OnUpdate pass)", function()
+		WOW.NextFrame()
+	end, { group = "idle" })
+	P.measure("Close the window", function()
+		ns.Hide()
+		WOW.NextFrame()
+	end, { group = "open" })
+	P.measure("Open the window again", function()
+		ns.Show()
+		WOW.NextFrame()
+	end, { group = "open" })
+	P.measure("Select another quest (click its row)", function()
+		ns.SelectQuest(2741, true)
+		WOW.NextFrame()
+	end, { group = "use" })
+	P.measure("Select back (chain quest, drawer content)", function()
+		ns.SelectQuest(6184, true)
+		WOW.NextFrame()
+	end, { group = "use" })
+	P.measure("QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)", function()
+		WOW.Fire("QUEST_LOG_UPDATE")
+		WOW.Advance(0.55)
+	end, { group = "events-open" })
+	P.measure("10 x QUEST_LOG_UPDATE in one frame, window open (+0.55 s)", function()
+		for _ = 1, 10 do
+			WOW.Fire("QUEST_LOG_UPDATE")
+		end
+		WOW.Advance(0.55)
+	end, { group = "events-open" })
+	P.measure("Idle 0.55 s, window open (baseline for the two above)", function()
+		WOW.Advance(0.55)
+	end, { group = "idle" })
+	P.measure("PLAYER_XP_UPDATE, window open", function()
+		WOW.Fire("PLAYER_XP_UPDATE", "player")
+		WOW.NextFrame()
+	end, { group = "events-open" })
+	P.measure("UNIT_QUEST_LOG_CHANGED player, window open", function()
+		WOW.Fire("UNIT_QUEST_LOG_CHANGED", "player")
+		WOW.NextFrame()
+	end, { group = "events-open" })
+	P.measure("GET_ITEM_INFO_RECEIVED, window open", function()
+		WOW.Fire("GET_ITEM_INFO_RECEIVED", 5002, true)
+		WOW.NextFrame()
+	end, { group = "events-open" })
+	P.measure("QUEST_WATCH_LIST_CHANGED, window open", function()
+		WOW.Fire("QUEST_WATCH_LIST_CHANGED")
+		WOW.NextFrame()
+	end, { group = "events-open" })
+	local wheel = findWheel(F.list)
+	P.measure("Wheel one notch on the list (+0.25 s glide)", function()
+		if wheel then
+			WOW.RunScript(wheel, "OnMouseWheel", -1)
+		end
+		WOW.Advance(0.25)
+	end, { group = "use" })
+	local pwheel = findWheel(F.page)
+	P.measure("Wheel one notch on the page (+0.25 s glide)", function()
+		if pwheel then
+			WOW.RunScript(pwheel, "OnMouseWheel", -1)
+		end
+		WOW.Advance(0.25)
+	end, { group = "use" })
+	P.measure("Search: type 'the' (3 keystrokes)", function()
+		F.search._userInput = true
+		F.search:SetText("t")
+		F.search:SetText("th")
+		F.search:SetText("the")
+		F.search._userInput = false
+		WOW.NextFrame()
+	end, { group = "use" })
+	P.measure("Search: clear", function()
+		F.search._userInput = true
+		F.search:SetText("")
+		F.search._userInput = false
+		WOW.NextFrame()
+	end, { group = "use" })
+	P.measure("Pick a chain step (row 4) + 1 s glide/fade", function()
+		if F.chainRows and F.chainRows[4] then
+			F.chainRows[4]:Click()
+		end
+		WOW.Advance(1)
+	end, { group = "use" })
+	P.measure("Map button: shut the chain pane", function()
+		if F.mapBtn then
+			F.mapBtn:Click()
+		end
+		WOW.Advance(0.5)
+	end, { group = "use" })
+	P.measure("Map button: open the chain pane", function()
+		if F.mapBtn then
+			F.mapBtn:Click()
+		end
+		WOW.Advance(0.5)
+	end, { group = "use" })
+	P.measure("Hover the XP bar 1 s", function()
+		local xp = F.xp
+		local hit
+		for _, f in ipairs(WOW.frames) do
+			if f._scripts and f._scripts.OnEnter and f._parent and (f._parent == xp or f == xp) then
+				hit = f
+				break
+			end
+		end
+		if hit then
+			WOW.cursorX = 300
+			WOW.RunScript(hit, "OnEnter")
+			WOW.Advance(1)
+			WOW.RunScript(hit, "OnLeave")
+		end
+	end, { group = "use" })
+	P.measure("Relayout once (one step of a corner or edge drag)", function()
+		ns.Layout.SetHeight(600)
+		ns.Relayout()
+	end, { group = "use" })
+	P.measure("Relayout 10 steps (10 frames of a drag)", function()
+		for i = 1, 10 do
+			ns.Layout.SetHeight(600 + i * 3)
+			ns.Relayout()
+			WOW.NextFrame()
+		end
+	end, { group = "use" })
+	P.measure("Hover the XP bar 1 s (XPTips owner)", function()
+		local hit
+		for _, f in ipairs(WOW.frames) do
+			local fn = f._scripts and f._scripts.OnEnter
+			if fn then
+				local i = debug.getinfo(fn, "S")
+				if i.short_src:find("XPTips") or i.short_src:find("XPFinal") then
+					hit = f
+					break
+				end
+			end
+		end
+		if hit then
+			WOW.cursorX = (hit:GetLeft() + 20) * hit:GetEffectiveScale()
+			WOW.RunScript(hit, "OnEnter")
+			WOW.Advance(1)
+			WOW.RunScript(hit, "OnLeave")
+		else
+			error("no XP hover frame found")
+		end
+	end, { group = "use" })
+	P.measure("Close the window (end)", function()
+		ns.Hide()
+		WOW.NextFrame()
+	end, { group = "open" })
+	P.ns = ns
+	P.frames = #WOW.frames
+	-- the event surface: every event any add-on frame registered
+	local evs = {}
+	for _, f in ipairs(WOW.frames) do
+		for ev in pairs(f._events or {}) do
+			evs[ev] = (evs[ev] or 0) + 1
+		end
+	end
+	P.events = evs
+	-- objects by kind
+	local kinds = {}
+	for _, f in ipairs(WOW.frames) do
+		kinds[f._kind] = (kinds[f._kind] or 0) + 1
+	end
+	P.kinds = kinds
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- JSON out
+------------------------------------------------------------------------------------------------------------------------
+local function json(v)
+	local t = type(v)
+	if t == "table" then
+		local isArr = #v > 0 or next(v) == nil
+		local out = {}
+		if isArr and next(v) ~= nil then
+			for i = 1, #v do
+				out[#out + 1] = json(v[i])
+			end
+			return "[" .. table.concat(out, ",") .. "]"
+		end
+		for k, x in pairs(v) do
+			out[#out + 1] = string.format("%q", tostring(k)) .. ":" .. json(x)
+		end
+		return "{" .. table.concat(out, ",") .. "}"
+	elseif t == "string" then
+		return string.format("%q", v):gsub("\\\n", "\\n")
+	elseif t == "number" then
+		if v ~= v or v == math.huge or v == -math.huge then
+			return "0"
+		end
+		return string.format("%.6g", v)
+	elseif t == "boolean" then
+		return tostring(v)
+	end
+	return "null"
+end
+
+function P.run()
+	P.session()
+	local out = { mode = MODE, results = P.results, questCount = P.questCount, frames = P.frames, events = P.events,
+		kinds = P.kinds }
+	if MODE == "sample" then
+		out.self, out.incl, out.alloc, out.files, out.owner = P.self, P.incl, P.alloc, P.files, P.owner
+	end
+	return json(out)
+end

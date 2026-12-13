@@ -492,30 +492,6 @@ def grip_pill(w=16, h=64):
     return down(np.dstack([rgb, alpha]))
 
 
-def resize_arrow(w=64, h=32):
-    # The pointer over a draggable border (13 Dec 2026): a left-right arrow in the cog glyph's gold with a black
-    # outline, drawn by the add-on just above the pointer's tip (CursorBlank, a clear cursor, showed black in game: unused).
-    from PIL import ImageDraw, ImageFilter
-    k = SS
-    W, H = w * k, h * k
-    cy, head, shaft = H // 2, 12 * k, 3.2 * k
-    pts = [(2 * k, cy), (2 * k + head, cy - 11 * k), (2 * k + head, cy - shaft), (W - 2 * k - head, cy - shaft),
-           (W - 2 * k - head, cy - 11 * k), (W - 2 * k, cy), (W - 2 * k - head, cy + 11 * k),
-           (W - 2 * k - head, cy + shaft), (2 * k + head, cy + shaft), (2 * k + head, cy + 11 * k)]
-    m = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(m).polygon(pts, fill=255)
-    ring = m.filter(ImageFilter.MaxFilter(2 * int(1.5 * k) + 1))
-    a, o = (np.asarray(x, dtype=np.float64) / 255.0 for x in (m, ring))
-    ys = np.linspace(0, 1, H)[:, None] * np.ones((1, W))
-    top, foot = np.array([246, 212, 48]) / 255.0, np.array([234, 181, 20]) / 255.0
-    rgb = (top[None, None, :] * (1 - ys[..., None]) + foot[None, None, :] * ys[..., None]) * a[..., None]
-    return down(np.dstack([rgb, np.maximum(a, o)]))
-
-
-def blank(w, h):
-    return np.zeros((h, w, 4))
-
-
 def elite_icon():
     im = Image.open(os.path.join(MOCK_ASSETS, "ico_elite.png")).convert("RGBA")
     im = im.resize((32 * SS, 32 * SS), Image.Resampling.BICUBIC)
@@ -569,8 +545,6 @@ TEXTURES = {
     "GlyphLock": (lambda: lock_glyph(False), 64, 64),
     "GlyphUnlock": (lambda: lock_glyph(True), 64, 64),
     "GripPill": (grip_pill, 16, 64),
-    "ResizeArrow": (resize_arrow, 64, 32),
-    "CursorBlank": (lambda: blank(32, 32), 32, 32),
     "MapArea": (map_area, 128, 128),
     "MapPointer": (map_pointer, 32, 32),
     "PartyIcon": (None, 64, 64),

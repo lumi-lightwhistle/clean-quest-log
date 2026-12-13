@@ -1,15 +1,20 @@
 """Runs the offline tests: every test of every suite (tests/test_*.lua) in a fresh Lua 5.1 state from lupa.
 
-Usage: python tools/runtests.py [suite ...] [-v] [--root DIR]
+Usage: python tools/runtests.py [suite ...] [-v] [-j N] [--root DIR]
 
 Quiet by default: one line per suite, the total, and every failure with its error. -v also lists each passing test
 by name. --quiet is still accepted (it is the default now; tools/break_check.py passes it).
 
 Each test gets its own Lua state: tests/wow.lua (the stand-in WoW API), tests/harness.lua, the suite file, then the
-test function. Exit code 0 when everything passes, 1 when a test fails, 77 when lupa is missing.
+test function. -j N runs N suites at a time in worker processes (default: up to 8, one per CPU); -j 1 runs them in
+this process. Exit code 0 when everything passes, 1 when a test fails, 77 when lupa is missing.
 """
 import argparse
+import io
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import redirect_stdout
 from pathlib import Path
 
 NO_LUA = 77
@@ -40,12 +45,25 @@ def run_suite(root, suite, verbose=False):
     return len(names), failed
 
 
+def _worker(args):
+    root, suite, verbose = args
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        n, f = run_suite(Path(root), suite, verbose)
+    return suite, n, f, buf.getvalue()
+
+
+# The two slowest suites start first, so the run ends with short ones.
+SLOW = ("widths", "height")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("suites", nargs="*")
     ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
     ap.add_argument("-v", "--verbose", action="store_true", help="also list every passing test by name")
     ap.add_argument("--quiet", action="store_true", help="the default; kept for older callers")
+    ap.add_argument("-j", "--jobs", type=int, default=min(8, os.cpu_count() or 1), help="suites run at once")
     a = ap.parse_args()
     try:
         import lupa.lua51  # noqa: F401
@@ -55,11 +73,23 @@ def main():
     root = Path(a.root)
     suites = a.suites or sorted(p.stem[5:] for p in (root / "tests").glob("test_*.lua"))
     total, fails = 0, []
-    for suite in suites:
-        n, f = run_suite(root, suite, a.verbose and not a.quiet)
-        total += n
-        fails += f
-        print("%-10s %d tests, %d failed" % (suite, n, len(f)))
+    verbose = a.verbose and not a.quiet
+    if a.jobs > 1 and len(suites) > 1:
+        order = sorted(suites, key=lambda s: s not in SLOW)
+        with ProcessPoolExecutor(max_workers=a.jobs) as ex:
+            results = {s: r for s, *r in ex.map(_worker, [(str(root), s, verbose) for s in order])}
+        for suite in suites:
+            n, f, out = results[suite]
+            sys.stdout.write(out)
+            total += n
+            fails += f
+            print("%-10s %d tests, %d failed" % (suite, n, len(f)))
+    else:
+        for suite in suites:
+            n, f = run_suite(root, suite, verbose)
+            total += n
+            fails += f
+            print("%-10s %d tests, %d failed" % (suite, n, len(f)))
     print("TOTAL %d tests, %d failed" % (total, len(fails)))
     return 1 if fails else 0
 

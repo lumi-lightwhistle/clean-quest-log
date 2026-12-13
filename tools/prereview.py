@@ -1,9 +1,9 @@
 """One command before a change is handed over (RESTRUCTURE-PLAN.md section 4): every offline check and the lints. It
 prints only what fails, and one summary line.
 
-Usage: python tools/prereview.py          check_lua, check_toc, make_art --check, runtests, the repo map (rewritten
-                                          when stale), the tools' self-tests (check_lua, check_toc, shotdiff, locals)
-                                          and the lints
+Usage: python tools/prereview.py          check_lua, check_toc, make_art --check, runtests, the perf budget
+                                          (tools/profile.py --check), the repo map (rewritten when stale), the tools'
+                                          self-tests (check_lua, check_toc, shotdiff, locals) and the lints
        python tools/prereview.py --full   the same, then tools/break_check.py (every suite shown failing once; it
                                           rewrites tests/break-log.txt)
        python tools/prereview.py -v       also list every hit of the lints that are still warnings
@@ -458,6 +458,10 @@ def checks(full):
             fails += ["runtests: " + line.strip() for line in out
                       if line.startswith("  FAIL") or line.startswith("       ")] or ["runtests: " + "; ".join(out)]
         parts.append("tests %d/%s" % (int(m.group(1)) - int(m.group(2)), m.group(1)) if m else "tests ?")
+    code, out = run("tools/profile.py", "--check")
+    if code:
+        fails += ["perf: " + line[5:] for line in out if line.startswith("FAIL ")] or ["perf: " + "; ".join(out)]
+    parts.append("perf budget")
     code, _ = run("tools/repomap.py", "--check")
     if code:
         run("tools/repomap.py")

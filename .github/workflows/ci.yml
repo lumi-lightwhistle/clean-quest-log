@@ -39,6 +39,8 @@ jobs:
         run: pip install lupa==2.8 numpy==2.5.5 pillow==13.0.0
       - name: Offline tests
         run: python tools/runtests.py --quiet
+      - name: Perf budget (widget and API calls per action)
+        run: python tools/profile.py --check
       - name: docs/REPOMAP.md is current
         run: python tools/repomap.py --check
 

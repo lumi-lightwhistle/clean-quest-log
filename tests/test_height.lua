@@ -55,12 +55,17 @@ local function boxes(ns, from)
 	return out
 end
 
+local keyCache = setmetatable({}, { __mode = "k" })
 local function named(ns, o)
-	local keys = {}
-	for k, v in pairs(ns.F) do
-		if type(v) == "table" then
-			keys[v] = "F." .. tostring(k)
+	local keys = keyCache[ns]
+	if not keys then
+		keys = {}
+		for k, v in pairs(ns.F) do
+			if type(v) == "table" then
+				keys[v] = "F." .. tostring(k)
+			end
 		end
+		keyCache[ns] = keys
 	end
 	local path, p = o._kind, o
 	while p and not keys[p] do

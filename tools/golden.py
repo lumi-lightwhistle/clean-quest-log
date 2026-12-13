@@ -5,11 +5,16 @@ restructure step must leave them byte for byte; the golden and dispatch suites c
 Usage: python tools/golden.py [name ...]            compare today's code with the files and print each difference
        python tools/golden.py --update [name ...]   rewrite the files from today's code: only for a deliberate new
                                                     baseline (say so in docs/STATUS.md), never to make a step pass
+       python tools/golden.py --remap [name ...]    compare by object, not by line: objects are matched across the
+                                                    two dumps (creation numbers shift when one is added or removed),
+                                                    then only objects removed, added or changed are listed. For a
+                                                    named rebaseline: its list may hold nothing but the named objects
        python tools/golden.py --list                the names: the 12 states, then "dispatch"
 No names = all of them. Exit 0 when everything matches (or was written), 1 otherwise, 77 when lupa is missing.
 """
 import argparse
 import difflib
+import re
 import sys
 from pathlib import Path
 
@@ -54,11 +59,66 @@ def diff(path, old, new):
     return shown
 
 
+REF = re.compile(rb"#(\d+)")
+
+
+def objects(data):
+    """{number: line without its number} and the numbers in order, for a frame-tree dump."""
+    out, order = {}, []
+    for line in data.splitlines():
+        m = re.match(rb"(\d+) (.*)", line)
+        if m:
+            out[int(m.group(1))] = m.group(2)
+            order.append(int(m.group(1)))
+    return out, order
+
+
+def remap(old, new):
+    """(removed, added, changed): lines of objects matched by their line with references reduced to the target's kind,
+    aligned in order; a matched pair whose references don't map onto each other counts as changed."""
+    a, ao = objects(old)
+    b, bo = objects(new)
+
+    def shape(objs, n):
+        return REF.sub(lambda m: b"#" + objs.get(int(m.group(1)), b"?").split(b" ", 1)[0], objs[n])
+
+    sm = difflib.SequenceMatcher(None, [shape(a, n) for n in ao], [shape(b, n) for n in bo], autojunk=False)
+    pairs, removed, added = {}, [], []
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal":
+            pairs.update(zip(ao[i1:i2], bo[j1:j2]))
+        else:
+            removed += [(n, a[n]) for n in ao[i1:i2]]
+            added += [(n, b[n]) for n in bo[j1:j2]]
+    back = set(pairs.values())
+    changed = []
+    for x, y in pairs.items():
+        # a reference to an object that was itself removed or added is reported there, not here
+        mine = REF.sub(lambda m: b"#%d" % pairs[int(m.group(1))] if int(m.group(1)) in pairs else b"#?", a[x])
+        theirs = REF.sub(lambda m: m.group(0) if int(m.group(1)) in back else b"#?", b[y])
+        if mine != theirs:
+            changed.append((x, y, a[x], b[y]))
+    return removed, added, changed
+
+
+def show_remap(name, old, new):
+    removed, added, changed = remap(old, new)
+    print("%-18s %d removed, %d added, %d changed" % (name, len(removed), len(added), len(changed)))
+    for n, line in removed[:MAX_DIFF]:
+        print("  - %d %s" % (n, line.decode("utf-8", "replace")))
+    for n, line in added[:MAX_DIFF]:
+        print("  + %d %s" % (n, line.decode("utf-8", "replace")))
+    for x, y, l1, l2 in changed[:MAX_DIFF]:
+        print("  ~ %d->%d %s\n           %s" % (x, y, l1.decode("utf-8", "replace"), l2.decode("utf-8", "replace")))
+    return bool(removed or added or changed)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Compare or rewrite the golden frame trees and the dispatch trace.")
     ap.add_argument("names", nargs="*")
     ap.add_argument("--update", action="store_true", help="rewrite the files from today's code")
     ap.add_argument("--list", action="store_true", help="list the names")
+    ap.add_argument("--remap", action="store_true", help="compare by matched object instead of by line")
     a = ap.parse_args()
     try:
         import lupa.lua51  # noqa: F401
@@ -88,6 +148,9 @@ def main():
             bad += 1
             continue
         old = path.read_bytes()
+        if a.remap and name != "dispatch":
+            bad += show_remap(name, old, data)
+            continue
         if old == data:
             print("%-18s same" % name)
             continue

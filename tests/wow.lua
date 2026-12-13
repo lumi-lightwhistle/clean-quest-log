@@ -111,6 +111,8 @@ local function new(kind, parent, name)
 		_G[name] = f
 	end
 	WOW.frames[#WOW.frames + 1] = f
+	WOW.order = WOW.order or setmetatable({}, { __mode = "k" })
+	WOW.order[f] = #WOW.frames
 	return f
 end
 
@@ -171,11 +173,19 @@ function methods:GetRegions()
 end
 function methods:SetScript(handler, fn)
 	self._scripts[handler] = fn
+	if handler == "OnUpdate" and fn and WOW.updaters and not WOW.updaters[self] then
+		WOW.updaters[self] = true
+		WOW.updDirty = true
+	end
 end
 function methods:GetScript(handler)
 	return self._scripts[handler]
 end
 function methods:HookScript(handler, fn)
+	if handler == "OnUpdate" and WOW.updaters then
+		WOW.updaters[self] = true
+		WOW.updDirty = true
+	end
 	local old = self._scripts[handler]
 	self._scripts[handler] = function(...)
 		if old then
@@ -941,9 +951,22 @@ function WOW.RunTimers()
 	end
 end
 
+local updaters = setmetatable({}, { __mode = "k" }) -- frames that ever set an OnUpdate (scan these, not every frame)
+WOW.updaters = updaters
+local sorted = {}
 local function runUpdates(dt)
+	if WOW.updDirty then
+		sorted = {}
+		for f in pairs(updaters) do
+			sorted[#sorted + 1] = f
+		end
+		table.sort(sorted, function(a, b)
+			return WOW.order[a] < WOW.order[b]
+		end)
+		WOW.updDirty = false
+	end
 	local list = {}
-	for _, f in ipairs(WOW.frames) do
+	for _, f in ipairs(sorted) do
 		if f._scripts.OnUpdate and f:IsVisible() then
 			list[#list + 1] = f
 		end
