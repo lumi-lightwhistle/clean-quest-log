@@ -1,6 +1,6 @@
 -- Clean Quest Log: the selected quest's details as the page shows them, cached by quest, with the re-read events.
 local _, ns = ...
-local S = ns.Snapshot
+local Snap = ns.Snapshot
 
 ----------------------------------------
 -- A read is final (cached) or provisional (shown, never cached). Final needs confirmed reward data
@@ -8,7 +8,7 @@ local S = ns.Snapshot
 -- Reads happen only when a page opens and on data events; log rebuilds never re-read.
 ----------------------------------------
 local D = { cache = {}, last = {}, requested = {}, loaded = {}, opening = 0 }
-S.Details = D
+Snap.Details = D
 
 local function confirmed(id)
 	local have = rawget(_G, "HaveQuestRewardData")
@@ -44,7 +44,7 @@ local function read(id)
 	end
 	local idx = C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(id)
 	local namedC, namedR = true, true
-	local ok = S.WithSelected(id, function()
+	local ok = Snap.WithSelected(id, function()
 		local desc, obj = GetQuestLogQuestText(idx)
 		e.desc, e.obj = desc, obj
 		e.choices, namedC = itemList(GetNumQuestLogChoices(id, true), GetQuestLogChoiceInfo, "choice", id)
@@ -109,7 +109,7 @@ function D.Get(id)
 end
 
 function D.Reread(id)
-	if not id or ns.InCombat() or D.cache[id] or not S.Shown() then
+	if not id or ns.InCombat() or D.cache[id] or not Snap.Shown() then
 		return
 	end
 	local e = read(id)
@@ -118,7 +118,7 @@ function D.Reread(id)
 	else
 		D.last[id] = e
 	end
-	if ns.RenderPage and ns.S and ns.S.sel == id and S.Shown() then
+	if ns.RenderPage and ns.S and ns.S.sel == id and Snap.Shown() then
 		ns.RenderPage(false)
 	end
 	if ns.RenderTray then
@@ -126,7 +126,7 @@ function D.Reread(id)
 	end
 end
 
-function S.Drop(id)
+function Snap.Drop(id)
 	D.cache[id], D.last[id], D.loaded[id], D.requested[id] = nil, nil, nil, nil
 end
 
@@ -149,10 +149,10 @@ ns.On("PLAYER_REGEN_ENABLED", function()
 	end
 end)
 ns.On("QUEST_REMOVED", function(_, id)
-	S.Drop(id)
+	Snap.Drop(id)
 end)
 ns.On("QUEST_TURNED_IN", function(_, id)
-	S.Drop(id)
+	Snap.Drop(id)
 end)
 -- A level up drops every entry and load confirmation; the open page keeps what it shows and is re-read at once.
 ns.On("PLAYER_LEVEL_UP", function()
@@ -164,7 +164,7 @@ ns.On("PLAYER_LEVEL_UP", function()
 	wipe(D.requested)
 	if keep then
 		D.last[id] = keep
-		if S.Shown() then
+		if Snap.Shown() then
 			request(id, keep)
 			D.Reread(id)
 		end

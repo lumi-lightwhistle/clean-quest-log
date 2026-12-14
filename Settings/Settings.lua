@@ -109,100 +109,72 @@ function ns.SaveHeight(h)
 	ns.db.height = h
 end
 
--- Quest XP in the list (cog menu): a ready quest's row shows its XP (UI/List/ListRows.lua); off by default.
-
-function ns.ListXP()
-	return ns.db and ns.db.listXP == true or false
-end
-
-function ns.SetListXP(on)
-	if not ns.db then
-		return
-	end
-	ns.db.listXP = on and true or false
-	if ns.frame and ns.frame:IsShown() then
-		ns.RenderList()
-	end
-end
-
--- The chain step's line (cog menu): "todo" (the objective cut short; the default) or "where" (zone and hand-in).
-function ns.ChainLine()
-	return ns.db and ns.db.chainLine == "where" and "where" or "todo"
-end
-
-function ns.SetChainLine(v)
-	if not ns.db then
-		return
-	end
-	ns.db.chainLine = v == "where" and "where" or "todo"
-	if ns.frame and ns.frame:IsShown() then
-		ns.RenderDrawer()
-	end
-end
-
+----------------------------------------
+-- The cog menu's picks: one getter and setter per saved field, from PICKS
+----------------------------------------
 -- Which chain rows have the step line: "mine" (yours and the picked one; the default), "open" (not completed) or "all".
 ns.CHAIN_ROWS = { mine = true, open = true, all = true }
-
-function ns.ChainRows()
-	local v = ns.db and ns.db.chainRows
-	return ns.CHAIN_ROWS[v] and v or "mine"
-end
-
-function ns.SetChainRows(v)
-	if not ns.db then
-		return
-	end
-	ns.db.chainRows = ns.CHAIN_ROWS[v] and v or "mine"
-	if ns.frame and ns.frame:IsShown() then
-		ns.RenderDrawer()
-	end
-end
-
--- The chain's beads (cog menu): "flat" (plain, a tick when done; the default) or "num" (numbered).
+-- The chain's beads: "flat" (plain, a tick when done; the default) or "num" (numbered).
 ns.CHAIN_BEADS = { num = true, flat = true }
-
-function ns.ChainBeads()
-	local v = ns.db and ns.db.chainBeads
-	return ns.CHAIN_BEADS[v] and v or "flat"
-end
-
-function ns.SetChainBeads(v)
-	if not ns.db then
-		return
-	end
-	ns.db.chainBeads = ns.CHAIN_BEADS[v] and v or "flat"
-	if ns.frame and ns.frame:IsShown() then
-		ns.RenderDrawer()
-	end
-end
-
--- Each chain step's XP on its row (cog menu): on by default; off, the title takes the room.
-function ns.ChainXP()
-	return not (ns.db and ns.db.chainXP == false)
-end
-
-function ns.SetChainXP(on)
-	if not ns.db then
-		return
-	end
-	ns.db.chainXP = on and true or false
-	if ns.frame and ns.frame:IsShown() then
-		ns.RenderDrawer()
-	end
-end
-
 -- The chain panel's tab: "over" (Overview, the default), "route", "rw" (Rewards) or "gain" (XP & rep).
 ns.CHAIN_TABS = { over = true, route = true, rw = true, gain = true }
 
-function ns.ChainTab()
-	local v = ns.db and ns.db.chainTab
-	return ns.CHAIN_TABS[v] and v or "over"
+-- db field -> { choices (a set) + default, or bool = the default; redraw = the ns.Render* to call while the window
+-- shows (always: even when it doesn't) }.
+local PICKS = {
+	-- Quest XP in the list: a ready quest's row shows its XP (UI/List/ListRows.lua); off by default.
+	listXP = { bool = false, redraw = "RenderList" },
+	-- The chain step's line: "todo" (the objective cut short; the default) or "where" (zone and hand-in).
+	chainLine = { choices = { todo = true, where = true }, default = "todo", redraw = "RenderDrawer" },
+	chainRows = { choices = ns.CHAIN_ROWS, default = "mine", redraw = "RenderDrawer" },
+	chainBeads = { choices = ns.CHAIN_BEADS, default = "flat", redraw = "RenderDrawer" },
+	-- Each chain step's XP on its row: on by default; off, the title takes the room.
+	chainXP = { bool = true, redraw = "RenderDrawer" },
+	chainTab = { choices = ns.CHAIN_TABS, default = "over", redraw = "RenderTray", always = true },
+}
+
+-- The saved value, or the default when unset or not one of the choices (a bool only counts when it isn't the default).
+local function getter(field)
+	local p = PICKS[field]
+	return function()
+		local v = ns.db and ns.db[field]
+		if p.choices then
+			return p.choices[v] and v or p.default
+		end
+		if v == not p.bool then
+			return v
+		end
+		return p.bool
+	end
 end
 
-function ns.SetChainTab(v)
-	if not ns.db then
-		return
+-- Saves a choice (else the default) or a bool (truthy), then redraws; nothing before the settings load.
+local function setter(field)
+	local p = PICKS[field]
+	return function(v)
+		if not ns.db then
+			return
+		end
+		if p.choices then
+			ns.db[field] = p.choices[v] and v or p.default
+		else
+			ns.db[field] = v and true or false
+		end
+		if p.always or (ns.frame and ns.frame:IsShown()) then
+			ns[p.redraw]()
+		end
 	end
-	ns.db.chainTab = ns.CHAIN_TABS[v] and v or "over"
-	ns.RenderTray()
 end
+
+ns.ListXP = getter("listXP")
+ns.SetListXP = setter("listXP")
+ns.ChainLine = getter("chainLine")
+ns.SetChainLine = setter("chainLine")
+ns.ChainRows = getter("chainRows")
+ns.SetChainRows = setter("chainRows")
+ns.ChainBeads = getter("chainBeads")
+ns.SetChainBeads = setter("chainBeads")
+ns.ChainXP = getter("chainXP")
+ns.SetChainXP = setter("chainXP")
+ns.ChainTab = getter("chainTab")
+ns.SetChainTab = setter("chainTab")

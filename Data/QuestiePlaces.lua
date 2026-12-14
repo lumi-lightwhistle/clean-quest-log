@@ -5,85 +5,22 @@ local Q = ns.Questie
 local L = ns.Layout
 local Logic = ns.Logic
 
-local function module(name)
-	local loader = rawget(_G, "QuestieLoader")
-	if type(loader) ~= "table" or type(loader.ImportModule) ~= "function" then
-		return nil
-	end
-	local ok, mod = pcall(loader.ImportModule, loader, name)
-	if ok and type(mod) == "table" then
-		return mod
-	end
-	return nil
-end
-
-local function get(entity, id, name)
-	if type(entity) ~= "table" or type(entity.Get) ~= "function" then
-		return nil
-	end
-	local ok, v = pcall(entity.Get, id, name)
-	if ok then
-		return v
-	end
-	return nil
-end
+local module = Q.Module
 
 ----------------------------------------
 -- NPCs, objects and items: a name and spawns ({ [zoneID] = { { x, y }, ... } })
 ----------------------------------------
-local function lib()
-	if Q.Source() ~= "public" then
-		return nil
-	end
-	local t = rawget(_G, "LibQuestieDB")
-	return type(t) == "table" and t or nil
-end
-
+-- An NPC's or object's name and spawns, or nil.
 local function spawner(id, kind)
-	local a = lib()
-	if a then
-		local e
-		if kind == "object" then
-			e = a.Object
-		else
-			e = a.Npc
-		end
-		local name = get(e, id, "name")
-		if name == nil then
-			return nil
-		end
-		return { name = name, spawns = get(e, id, "spawns") }
-	end
-	local db = module("QuestieDB")
-	local fn
-	if db and kind == "object" then
-		fn = db.GetObject
-	elseif db then
-		fn = db.GetNPC
-	end
-	if type(fn) ~= "function" then
-		return nil
-	end
-	local ok, t = pcall(fn, db, id)
-	if ok and type(t) == "table" and t.name then
-		return { name = t.name, spawns = t.spawns }
+	local e = Q.Entity(id, kind)
+	if e and e.name then
+		return { name = e.name, spawns = e.spawns }
 	end
 	return nil
 end
 
 local function itemField(id, name)
-	local a = lib()
-	if a then
-		return get(a.Item, id, name)
-	end
-	local db = module("QuestieDB")
-	if db and type(db.QueryItemSingle) == "function" then
-		local ok, v = pcall(db.QueryItemSingle, id, name)
-		if ok then
-			return v
-		end
-	end
-	return nil
+	return Q.Field("Item", id, name)
 end
 
 local function addSpawns(into, spawns)
@@ -215,11 +152,9 @@ function Q.Dungeon(zid)
 	end
 	local zdb = module("ZoneDB")
 	local out = { name = Q.ZoneName(zid) }
-	if type(zdb.GetLocalizedDungeonName) == "function" then
-		local ok, n = pcall(zdb.GetLocalizedDungeonName, zdb, zid)
-		if ok and type(n) == "string" then
-			out.name = out.name or n
-		end
+	local n = Q.DungeonName(zdb, zid)
+	if n then
+		out.name = out.name or n
 	end
 	if type(zdb.GetDungeonLocation) == "function" then
 		local ok, locs = pcall(zdb.GetDungeonLocation, zdb, zid)

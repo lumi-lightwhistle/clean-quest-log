@@ -43,12 +43,10 @@ function Logic.FirstPlace(by, place)
 	return oid and place(oid, "object") or nil
 end
 
--- The breadth-first walk with longest-path step numbers: nodes { id, step, rec } sorted by (step, id); a node in a
--- cycle has step nil and sorts last. db.quest(id) returns the raw QuestieDB fields (or nil).
-function Logic.ChainWalk(qid, db)
-	local limit = Logic.CHAIN_LIMIT
+-- rec(id): db.quest(id) once per id; {} when it has none.
+local function recReader(db)
 	local recs = {}
-	local function rec(id)
+	return function(id)
 		local r = recs[id]
 		if r == nil then
 			r = db.quest(id) or false
@@ -56,6 +54,11 @@ function Logic.ChainWalk(qid, db)
 		end
 		return r or {}
 	end
+end
+
+-- Breadth-first from qid over pre/next links, at most limit nodes: nodes in visit order, edges[a][b] = true and
+-- edgeList[a] = { b, ... } in first-seen order.
+local function walkLinks(qid, rec, limit)
 	local seen, queue, head, nodes = { [qid] = true }, { qid }, 1, {}
 	local edges, edgeList = {}, {}
 	local function edge(a, b)
@@ -64,6 +67,12 @@ function Logic.ChainWalk(qid, db)
 			edges[a][b] = true
 			edgeList[a] = edgeList[a] or {}
 			edgeList[a][#edgeList[a] + 1] = b
+		end
+	end
+	local function visit(id)
+		if not seen[id] then
+			seen[id] = true
+			queue[#queue + 1] = id
 		end
 	end
 	while head <= #queue and #nodes < limit do
@@ -75,19 +84,18 @@ function Logic.ChainWalk(qid, db)
 		local nxt = ids(r.childQuests, ids(r.nextQuestInChain))
 		for _, p in ipairs(pre) do
 			edge(p, cur)
-			if not seen[p] then
-				seen[p] = true
-				queue[#queue + 1] = p
-			end
+			visit(p)
 		end
 		for _, n in ipairs(nxt) do
 			edge(cur, n)
-			if not seen[n] then
-				seen[n] = true
-				queue[#queue + 1] = n
-			end
+			visit(n)
 		end
 	end
+	return nodes, edges, edgeList
+end
+
+-- Longest-path step numbers over the walked nodes (Kahn's order); a node in a cycle gets none.
+local function longestSteps(nodes, edges, edgeList)
 	local indeg, isNode = {}, {}
 	for _, n in ipairs(nodes) do
 		indeg[n], isNode[n] = 0, true
@@ -121,17 +129,29 @@ function Logic.ChainWalk(qid, db)
 			end
 		end
 	end
+	return step
+end
+
+-- (step, id), stepless last.
+local function byStep(a, b)
+	local sa, sb = a.step or 999, b.step or 999
+	if sa ~= sb then
+		return sa < sb
+	end
+	return a.id < b.id
+end
+
+-- The breadth-first walk with longest-path step numbers: nodes { id, step, rec } sorted by (step, id); a node in a
+-- cycle has step nil and sorts last. db.quest(id) returns the raw QuestieDB fields (or nil).
+function Logic.ChainWalk(qid, db)
+	local rec = recReader(db)
+	local nodes, edges, edgeList = walkLinks(qid, rec, Logic.CHAIN_LIMIT)
+	local step = longestSteps(nodes, edges, edgeList)
 	local out = {}
 	for _, n in ipairs(nodes) do
 		out[#out + 1] = { id = n, step = step[n], rec = rec(n) }
 	end
-	table.sort(out, function(a, b)
-		local sa, sb = a.step or 999, b.step or 999
-		if sa ~= sb then
-			return sa < sb
-		end
-		return a.id < b.id
-	end)
+	table.sort(out, byStep)
 	return out
 end
 

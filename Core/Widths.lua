@@ -44,6 +44,27 @@ function L.ValidWidths(w)
 	return { list = w.list, page = w.page, chain = w.chain }
 end
 
+-- add = { [box key] = { [field] = delta } }: each field's current value, { [box key] = { [field] = value } }.
+local function takeBase(add)
+	local b = {}
+	for key, fields in pairs(add) do
+		b[key] = {}
+		for k in pairs(fields) do
+			b[key][k] = L[key][k]
+		end
+	end
+	return b
+end
+
+-- L[key][field] = base value + delta for every field in add.
+local function applyDeltas(b, add)
+	for key, fields in pairs(add) do
+		for k, d in pairs(fields) do
+			L[key][k] = b[key][k] + d
+		end
+	end
+end
+
 -- Each box's mock value, kept the first time L.SetWidths runs, so every call starts from the mock's.
 local base
 
@@ -74,19 +95,10 @@ function L.SetWidths(list, page, chain)
 		wing = { x = ds, w = dc }, tray = { x = ds, w = dc },
 	}
 	if not base then
-		base = { xpf = { bw = L.xpf.fill.bw, crest = L.xpf.crest.x } }
-		for key, fields in pairs(add) do
-			base[key] = {}
-			for k in pairs(fields) do
-				base[key][k] = L[key][k]
-			end
-		end
+		base = takeBase(add)
+		base.xpf = { bw = L.xpf.fill.bw, crest = L.xpf.crest.x }
 	end
-	for key, fields in pairs(add) do
-		for k, d in pairs(fields) do
-			L[key][k] = base[key][k] + d
-		end
-	end
+	applyDeltas(base, add)
 	L.xpf.fill.bw = base.xpf.bw + ds
 	L.xpf.crest.x = base.xpf.crest + ds
 	placeButtons()
@@ -124,19 +136,10 @@ function L.SetHeight(h)
 	}
 	local X = L.xpf
 	if not baseH then
-		baseH = { xpf = { well = X.well.y, fill = X.fill.y, crest = X.crest.y } }
-		for key, fields in pairs(add) do
-			baseH[key] = {}
-			for k in pairs(fields) do
-				baseH[key][k] = L[key][k]
-			end
-		end
+		baseH = takeBase(add)
+		baseH.xpf = { well = X.well.y, fill = X.fill.y, crest = X.crest.y }
 	end
-	for key, fields in pairs(add) do
-		for k, d in pairs(fields) do
-			L[key][k] = baseH[key][k] + d
-		end
-	end
+	applyDeltas(baseH, add)
 	X.well.y, X.fill.y, X.crest.y = baseH.xpf.well + dh, baseH.xpf.fill + dh, baseH.xpf.crest + dh
 	L.height = h
 end

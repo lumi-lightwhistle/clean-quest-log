@@ -16,7 +16,8 @@ local FIELDS = { "name", "questLevel", "requiredLevel", "requiredRaces", "preQue
 	"parentQuest", "nextQuestInChain", "childQuests", "startedBy", "finishedBy", "objectivesText", "zoneOrSort",
 	"reputationReward", "objectives" }
 
-local function module(name)
+-- Questie's module `name` (QuestieLoader:ImportModule), or nil.
+function Q.Module(name)
 	local loader = rawget(_G, "QuestieLoader")
 	if type(loader) ~= "table" or type(loader.ImportModule) ~= "function" then
 		return nil
@@ -27,9 +28,11 @@ local function module(name)
 	end
 	return nil
 end
+local module = Q.Module
 
 Q.CONTRACT = 5
 
+-- LibQuestieDB once it accepts CONTRACT and has Quest, Npc and Object readers (Q.Lib), else nil.
 local api
 local function public()
 	if api then
@@ -49,9 +52,10 @@ local function public()
 			return nil
 		end
 	end
-	api = { Quest = lib.Quest, Npc = lib.Npc, Object = lib.Object }
+	api = lib
 	return api
 end
+Q.Lib = public
 
 local function internal()
 	local db = module("QuestieDB")
@@ -88,22 +92,30 @@ end
 ----------------------------------------
 -- Quests, NPCs, objects and zones (pcall'd reads, cached)
 ----------------------------------------
-local function get(entity, id, name)
+-- entity.Get(id, name), pcall'd; nil when entity has no Get or the read fails.
+function Q.Get(entity, id, name)
+	if type(entity) ~= "table" or type(entity.Get) ~= "function" then
+		return nil
+	end
 	local ok, v = pcall(entity.Get, id, name)
 	if ok then
 		return v
 	end
 	return nil
 end
+local get = Q.Get
 
-local function field(id, name)
+-- A quest's or item's field: kind "Quest" / "Item" (LibQuestieDB's reader, else QuestieDB's Query<kind>Single).
+local QUERY = { Quest = "QueryQuestSingle", Item = "QueryItemSingle" }
+function Q.Field(kind, id, name)
 	local a = public()
 	if a then
-		return get(a.Quest, id, name)
+		return get(a[kind], id, name)
 	end
-	local db = internal()
-	if db then
-		local ok, v = pcall(db.QueryQuestSingle, id, name)
+	local db = module("QuestieDB")
+	local fn = db and db[QUERY[kind]]
+	if type(fn) == "function" then
+		local ok, v = pcall(fn, id, name)
 		if ok then
 			return v
 		end
@@ -111,16 +123,12 @@ local function field(id, name)
 	return nil
 end
 
-local function entity(id, kind)
+-- An NPC (kind "npc") or object ("object"): { name, zoneID, spawns }, or QuestieDB's own record; nil when unknown.
+function Q.Entity(id, kind)
 	local isObject = kind == "object"
 	local a = public()
 	if a then
-		local e
-		if isObject then
-			e = a.Object
-		else
-			e = a.Npc
-		end
+		local e = isObject and a.Object or a.Npc -- both checked tables (public)
 		local name = get(e, id, "name")
 		if name == nil then
 			return nil
@@ -158,13 +166,35 @@ function Q.Quest(id)
 	end
 	r = {}
 	for _, f in ipairs(FIELDS) do
-		r[f] = field(id, f)
+		r[f] = Q.Field("Quest", id, f)
 	end
 	if r.name == nil and r.questLevel == nil then
 		r = false
 	end
 	recCache[id] = r
 	return r or nil
+end
+
+-- ZoneDB's uiMapID for area zid (pcall'd; not checked), or nil.
+local function areaUiMap(zdb, zid)
+	if zdb and zdb.GetUiMapIdByAreaId then
+		local ok, ui = pcall(zdb.GetUiMapIdByAreaId, zdb, zid)
+		if ok then
+			return ui
+		end
+	end
+	return nil
+end
+
+-- ZoneDB's dungeon name for zid (a string, maybe ""), or nil.
+function Q.DungeonName(zdb, zid)
+	if zdb and type(zdb.GetLocalizedDungeonName) == "function" then
+		local ok, name = pcall(zdb.GetLocalizedDungeonName, zdb, zid)
+		if ok and type(name) == "string" then
+			return name
+		end
+	end
+	return nil
 end
 
 function Q.ZoneName(zid)
@@ -178,32 +208,25 @@ function Q.ZoneName(zid)
 		end
 	end
 	local zdb = module("ZoneDB")
-	if zdb and zdb.GetUiMapIdByAreaId and C_Map and C_Map.GetMapInfo then
-		local ok, ui = pcall(zdb.GetUiMapIdByAreaId, zdb, zid)
-		if ok and ui then
-			local ok2, info = pcall(C_Map.GetMapInfo, ui)
-			if ok2 and info and info.name then
-				return info.name
-			end
+	local ui = C_Map and C_Map.GetMapInfo and areaUiMap(zdb, zid)
+	if ui then
+		local ok2, info = pcall(C_Map.GetMapInfo, ui)
+		if ok2 and info and info.name then
+			return info.name
 		end
 	end
 	-- Questie's dungeon IDs (Dire Maul 10026 ...) are no area or map here: use ZoneDB's name
-	if zdb and type(zdb.GetLocalizedDungeonName) == "function" then
-		local ok, name = pcall(zdb.GetLocalizedDungeonName, zdb, zid)
-		if ok and type(name) == "string" and name ~= "" then
-			return name
-		end
+	local name = Q.DungeonName(zdb, zid)
+	if name and name ~= "" then
+		return name
 	end
 	return nil
 end
 
 function Q.UiMap(zid)
-	local zdb = module("ZoneDB")
-	if zdb and zdb.GetUiMapIdByAreaId then
-		local ok, ui = pcall(zdb.GetUiMapIdByAreaId, zdb, zid)
-		if ok and type(ui) == "number" then
-			return ui
-		end
+	local ui = areaUiMap(module("ZoneDB"), zid)
+	if type(ui) == "number" then
+		return ui
 	end
 	-- no map in ZoneDB: try the area's ID as a map only when that map bears the area's name (the ID ranges overlap)
 	if C_Map and C_Map.GetMapInfo then
@@ -236,7 +259,7 @@ function Q.Place(id, kind)
 	if not Q.Source() then
 		return nil
 	end
-	local e = entity(id, kind)
+	local e = Q.Entity(id, kind)
 	if not e then
 		cache[id] = false
 		return nil

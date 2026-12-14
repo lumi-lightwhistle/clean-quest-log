@@ -290,27 +290,43 @@ function S.Request(second)
 	end
 end
 
-local LIVE = { QUEST_LOG_UPDATE = true, QUEST_WATCH_UPDATE = true, QUEST_WATCH_LIST_CHANGED = false,
-	QUEST_ACCEPTED = false, QUEST_REMOVED = false, QUEST_TURNED_IN = false, UNIT_QUEST_LOG_CHANGED = true,
-	PLAYER_XP_UPDATE = false, PLAYER_LEVEL_UP = false }
-for event, second in pairs(LIVE) do
-	ns.On(event, function(_, unit)
-		if event == "UNIT_QUEST_LOG_CHANGED" and unit ~= "player" then
-			return
+-- What each event does: "rebuild" (S.Request), "rebuild+followup" (and again 0.5 s later), "tray" (standing shows in
+-- the drawer's Overview and Gains tabs), "xp" (the XP posts snap to whole pixels). unit: only for that unit.
+local ROUTES = {
+	{ "QUEST_LOG_UPDATE", "rebuild+followup" }, { "QUEST_WATCH_UPDATE", "rebuild+followup" },
+	{ "QUEST_WATCH_LIST_CHANGED", "rebuild" }, { "QUEST_ACCEPTED", "rebuild" }, { "QUEST_REMOVED", "rebuild" },
+	{ "QUEST_TURNED_IN", "rebuild" }, { "UNIT_QUEST_LOG_CHANGED", "rebuild+followup", unit = "player" },
+	{ "PLAYER_XP_UPDATE", "rebuild" }, { "PLAYER_LEVEL_UP", "rebuild" },
+	{ "UPDATE_FACTION", "tray" },
+	{ "UI_SCALE_CHANGED", "xp" }, { "DISPLAY_SIZE_CHANGED", "xp" },
+}
+
+local EFFECTS = {
+	rebuild = function()
+		S.Request(false)
+	end,
+	["rebuild+followup"] = function()
+		S.Request(true)
+	end,
+	tray = function()
+		if shown() and ns.DrawerIsOpen() then
+			ns.RenderTray()
 		end
-		S.Request(second)
-	end)
-end
-ns.On("UPDATE_FACTION", function() -- standing shows in the drawer's Overview and Gains tabs
-	if shown() and ns.DrawerIsOpen() then
-		ns.RenderTray()
-	end
-end)
-for _, event in ipairs({ "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED" }) do
-	ns.On(event, function() -- the XP posts snap to whole pixels
+	end,
+	xp = function()
 		if shown() then
 			ns.RenderXP()
 		end
+	end,
+}
+
+for _, route in ipairs(ROUTES) do
+	local effect, only = EFFECTS[route[2]], route.unit
+	ns.On(route[1], function(_, unit)
+		if only and unit ~= only then
+			return
+		end
+		effect()
 	end)
 end
 

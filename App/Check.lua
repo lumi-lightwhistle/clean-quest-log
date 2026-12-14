@@ -76,25 +76,23 @@ local function union(list)
 	return x0, y0, x1 - x0, y1 - y0
 end
 
-function ns.CheckLines(questID)
-	local out, fails = {}, 0
-	local function line(ok, text)
-		if ok == false then
-			fails = fails + 1
-			out[#out + 1] = ns.C.code.fail .. "FAIL|r " .. text
-		elseif ok == true then
-			out[#out + 1] = ns.C.code.pass .. "ok|r " .. text
-		else
-			out[#out + 1] = text
+-- The names in list that has(name) refuses.
+local function missingFrom(list, has)
+	local missing = {}
+	for _, name in ipairs(list) do
+		if not has(name) then
+			missing[#missing + 1] = name
 		end
 	end
-	local f = ns.frame
-	if not f then
-		line(false, "window not built (PLAYER_LOGIN not seen)")
-		return out, fails
-	end
+	return missing
+end
 
-	local missing = {}
+local function present(name)
+	return lookup(name) ~= nil
+end
+
+-- Atlases, APIs, global strings, fonts and the add-ons we read.
+local function checkClient(line, f)
 	local names = {}
 	for _, a in ipairs(ATLASES) do
 		names[#names + 1] = a
@@ -104,31 +102,16 @@ function ns.CheckLines(questID)
 	end
 	local tags = rawget(_G, "QUEST_TAG_ATLAS")
 	names[#names + 1] = type(tags) == "table" and tags.COMPLETED or "QUEST_TAG_ATLAS.COMPLETED"
-	for _, a in ipairs(names) do
-		if not ns.HasAtlas(a) then
-			missing[#missing + 1] = a
-		end
-	end
+	local missing = missingFrom(names, ns.HasAtlas)
 	line(#missing == 0, ("atlases %d/%d%s"):format(#names - #missing, #names,
 		#missing > 0 and (": missing " .. table.concat(missing, ", ")) or ""))
 	line(not ns.fallbackButtons, ns.fallbackButtons and "red buttons: fell back to UIPanelButtonTemplate"
 		or "red buttons: 3-slice atlases")
 
-	-- APIs and global strings
-	missing = {}
-	for _, name in ipairs(APIS) do
-		if lookup(name) == nil then
-			missing[#missing + 1] = name
-		end
-	end
+	missing = missingFrom(APIS, present)
 	line(nil, ("APIs %d/%d present%s"):format(#APIS - #missing, #APIS,
 		#missing > 0 and (" (absent: " .. table.concat(missing, ", ") .. ")") or ""))
-	missing = {}
-	for _, name in ipairs(STRINGS) do
-		if lookup(name) == nil then
-			missing[#missing + 1] = name
-		end
-	end
+	missing = missingFrom(STRINGS, present)
 	line(#missing == 0, ("global strings %d/%d%s"):format(#STRINGS - #missing, #STRINGS,
 		#missing > 0 and (": missing " .. table.concat(missing, ", ")) or ""))
 	line(nil, "abandon popup test: " .. (type(rawget(_G, "StaticPopup_Visible")) == "function"
@@ -146,120 +129,160 @@ function ns.CheckLines(questID)
 		tostring(Q.Source() ~= nil), tostring(Q.Ready()),
 		Q.Source() == "public" and "QuestieDB's API" or tostring(Q.Source() or "nothing"), Q.CONTRACT,
 		tostring(rawget(_G, "Spoken") ~= nil or rawget(_G, "VoiceOver") ~= nil)))
+end
 
+local NINE_TOP = { "TopLeftCorner", "TopEdge", "TopRightCorner" }
+local NINE_BOTTOM = { "BottomLeftCorner", "BottomEdge", "BottomRightCorner" }
+local NINE_ALL = { "TopLeftCorner", "TopEdge", "TopRightCorner", "LeftEdge", "RightEdge",
+	"BottomLeftCorner", "BottomEdge", "BottomRightCorner" }
+
+local function pieces(nine, keys)
+	local list = {}
+	for _, key in ipairs(keys) do
+		list[#list + 1] = nine[key]
+	end
+	return list
+end
+
+-- The NineSlice frame art: top and bottom unions, then each piece.
+local function checkFrameArt(line, nine)
+	local tx, ty, tw, th = union(pieces(nine, NINE_TOP))
+	local bx, by, bw, bh = union(pieces(nine, NINE_BOTTOM))
+	-- Texture quads, padding included, so they don't measure k against the mock's visible art.
+	if tx then
+		line(nil, ("frame top art (%s, %s) %s x %s, top drop %s"):format(fmt(tx), fmt(ty), fmt(tw), fmt(th),
+			fmt(L.topDrop or 0)))
+	end
+	if bx then
+		line(nil, ("frame bottom art (%s, %s) %s x %s, layout %s"):format(fmt(bx), fmt(by), fmt(bw), fmt(bh),
+			tostring(nine.layoutType)))
+	end
+	for _, key in ipairs(NINE_ALL) do
+		local piece = nine[key]
+		if piece then
+			local px, py, pw, ph = box(piece)
+			if px then
+				line(nil, ("  %s %s (%s, %s) %s x %s"):format(key, tostring(piece.GetAtlas and piece:GetAtlas()),
+					fmt(px), fmt(py), fmt(pw), fmt(ph)))
+			end
+		end
+	end
+end
+
+-- The window's size, the close box and the title, against the mock (units).
+local function checkChrome(line, f, dx, winW)
+	local _, _, w, h = box(f)
+	line(math.abs(w - winW) < 0.6 and math.abs(h - L.win.h) < 0.6,
+		("window %s x %s units (mock %s x %s%s), k %s, scale %s"):format(fmt(w), fmt(h), fmt(winW), tostring(L.win.h),
+			dx > 0 and ", pane open" or "", tostring(L.k), fmt(f:GetScale())))
+	if f.NineSlice then
+		checkFrameArt(line, f.NineSlice)
+	end
+	if F.close then
+		local cx, cy, cw, ch = box(F.close)
+		line(math.abs(cx - L.close.x - dx) < 0.6 and math.abs(cy - L.close.y) < 0.6 and math.abs(cw - L.close.w) < 0.6,
+			("close box (%s, %s) %s x %s (mock %s, 4.5, 21 x 21)"):format(fmt(cx), fmt(cy), fmt(cw), fmt(ch),
+				fmt(L.close.x + dx)))
+		local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("RedButton-Exit")
+		if info then
+			line(nil, ("close atlas native %d x %d"):format(info.width or 0, info.height or 0))
+		end
+	end
+	local title = f.TitleContainer and f.TitleContainer.TitleText
+	if title then
+		local tx, ty, tw = box(title)
+		if tx then
+			local mid = tx + tw / 2
+			line(math.abs(mid - winW / 2) < 1 and math.abs(ty - L.title.y) < 1,
+				("title centre %s, top %s (mock %s, %s)"):format(fmt(mid), fmt(ty), fmt(winW / 2), fmt(L.title.y)))
+		end
+	end
+end
+
+-- Each section's box against its Layout box (units, 0.6 tolerance; w/h only when the box has them).
+local function checkSections(line, dx)
+	local function check(name, region, b)
+		local rx, ry, rw, rh = box(region)
+		if not rx then
+			return
+		end
+		local ok = math.abs(rx - b.x) < 0.6 and math.abs(ry - b.y) < 0.6 and (not b.w or math.abs(rw - b.w) < 0.6)
+			and (not b.h or math.abs(rh - b.h) < 0.6)
+		line(ok, ("%s (%s, %s) %s x %s"):format(name, fmt(rx), fmt(ry), fmt(rw), fmt(rh)))
+	end
+	check("list", F.list, L.list)
+	check("page", F.page, L.page)
+	local H = L.head
+	check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
+	check("page header", F.pageHead, { x = L.pageHead.x, y = H.y, w = L.pageHead.w, h = H.cap + H.line })
+	check("cog", F.cog, { x = L.cog.x + dx, y = L.cog.y, w = L.cog.w, h = L.cog.h })
+	if F.xpf then
+		local P, Wl = L.xpf.fill, L.xpf.well
+		check("xp channel", F.xpf.channel, { x = P.x, y = Wl.y, w = L.xpf.crest.x - P.x, h = Wl.h })
+	end
+	check("abandon", F.abandon, { x = L.buttons.abandon.x, y = L.buttons.y, w = L.buttons.abandon.w, h = L.buttons.h })
+	check("button strip", F.pageStrip, L.strip)
+	check("footer", F.footer, L.foot)
+	if dx > 0 then
+		check("chain pane", F.drawer, L.wing)
+		check("selection panel", F.tray, F.trayBox or L.tray)
+	else
+		line(nil, "chain pane shut (open it with Map for its boxes)")
+	end
+end
+
+-- Absolute size: p = physical height / UIParent height.
+local function checkPixels(line, f, winW)
+	local pw, ph = GetPhysicalScreenSize()
+	local uh = UIParent:GetHeight()
+	local p = ph / uh
+	local px1 = ph / (uh * UIParent:GetEffectiveScale())
+	local es = f:GetEffectiveScale()
+	local sh = uh * UIParent:GetEffectiveScale()
+	local x0 = f:GetLeft() * es * px1
+	local y0 = (sh - f:GetTop() * es) * px1
+	local wpx, hpx = f:GetWidth() * es * px1, f:GetHeight() * es * px1
+	line(nil, ("screen %d x %d px, UIParent %s x %s units, p = %.4f px per unit"):format(pw, ph,
+		fmt(UIParent:GetWidth()), fmt(uh), p))
+	line(math.abs(wpx - winW * p) < p and math.abs(hpx - L.win.h * p) < p,
+		("window in pixels: origin (%.1f, %.1f), size %.1f x %.1f (expected %.1f x %.1f)"):format(x0, y0, wpx, hpx,
+			winW * p, L.win.h * p))
+	line(nil, ("anchors in pixels: list left %.1f, list top %.1f, page right %.1f, buttons %.1f-%.1f"):format(
+		x0 + L.sec.xl * p, y0 + 66 * p, x0 + L.sec.xr * p, y0 + (L.sec.bot - 2) * p, y0 + (L.sec.b0 + 0.4) * p))
+	line(nil, "now take the screenshot without moving the window")
+end
+
+-- The /cql check lines and the fail count; line(ok, text): true = ok, false = FAIL, nil = plain.
+function ns.CheckLines(questID)
+	local out, fails = {}, 0
+	local function line(ok, text)
+		if ok == false then
+			fails = fails + 1
+			out[#out + 1] = ns.C.code.fail .. "FAIL|r " .. text
+		elseif ok == true then
+			out[#out + 1] = ns.C.code.pass .. "ok|r " .. text
+		else
+			out[#out + 1] = text
+		end
+	end
+	local f = ns.frame
+	if not f then
+		line(false, "window not built (PLAYER_LOGIN not seen)")
+		return out, fails
+	end
+	checkClient(line, f)
 	-- Boxes: the window must be shown for rects.
 	if not f:IsShown() then
 		line(nil, "open the window (/cql) and run /cql check again for the measurements")
 	else
-		local x, y, w, h = box(f)
 		local dx = ns.IsWide() and L.wide.dx or 0
 		local winW = L.win.w + dx
-		line(math.abs(w - winW) < 0.6 and math.abs(h - L.win.h) < 0.6,
-			("window %s x %s units (mock %s x %s%s), k %s, scale %s"):format(fmt(w), fmt(h), fmt(winW), tostring(L.win.h),
-				dx > 0 and ", pane open" or "", tostring(L.k), fmt(f:GetScale())))
-		local nine = f.NineSlice
-		if nine then
-			local top, bottom = {}, {}
-			for _, key in ipairs({ "TopLeftCorner", "TopEdge", "TopRightCorner" }) do
-				top[#top + 1] = nine[key]
-			end
-			for _, key in ipairs({ "BottomLeftCorner", "BottomEdge", "BottomRightCorner" }) do
-				bottom[#bottom + 1] = nine[key]
-			end
-			local tx, ty, tw, th = union(top)
-			local bx, by, bw, bh = union(bottom)
-			-- Texture quads, padding included, so they don't measure k against the mock's visible art.
-			if tx then
-				line(nil, ("frame top art (%s, %s) %s x %s, top drop %s"):format(fmt(tx), fmt(ty), fmt(tw), fmt(th),
-					fmt(L.topDrop or 0)))
-			end
-			if bx then
-				line(nil, ("frame bottom art (%s, %s) %s x %s, layout %s"):format(fmt(bx), fmt(by), fmt(bw), fmt(bh),
-					tostring(nine.layoutType)))
-			end
-			for _, key in ipairs({ "TopLeftCorner", "TopEdge", "TopRightCorner", "LeftEdge", "RightEdge",
-				"BottomLeftCorner", "BottomEdge", "BottomRightCorner" }) do
-				local piece = nine[key]
-				if piece then
-					local px, py, pw, ph = box(piece)
-					if px then
-						line(nil, ("  %s %s (%s, %s) %s x %s"):format(key, tostring(piece.GetAtlas and piece:GetAtlas()),
-							fmt(px), fmt(py), fmt(pw), fmt(ph)))
-					end
-				end
-			end
-		end
-		if F.close then
-			local cx, cy, cw, ch = box(F.close)
-			line(math.abs(cx - L.close.x - dx) < 0.6 and math.abs(cy - L.close.y) < 0.6 and math.abs(cw - L.close.w) < 0.6,
-				("close box (%s, %s) %s x %s (mock %s, 4.5, 21 x 21)"):format(fmt(cx), fmt(cy), fmt(cw), fmt(ch),
-					fmt(L.close.x + dx)))
-			local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("RedButton-Exit")
-			if info then
-				line(nil, ("close atlas native %d x %d"):format(info.width or 0, info.height or 0))
-			end
-		end
-		local title = f.TitleContainer and f.TitleContainer.TitleText
-		if title then
-			local tx, ty, tw = box(title)
-			if tx then
-				local mid = tx + tw / 2
-				line(math.abs(mid - winW / 2) < 1 and math.abs(ty - L.title.y) < 1,
-					("title centre %s, top %s (mock %s, %s)"):format(fmt(mid), fmt(ty), fmt(winW / 2), fmt(L.title.y)))
-			end
-		end
-		local function check(name, region, b)
-			local rx, ry, rw, rh = box(region)
-			if not rx then
-				return
-			end
-			local ok = math.abs(rx - b.x) < 0.6 and math.abs(ry - b.y) < 0.6 and (not b.w or math.abs(rw - b.w) < 0.6)
-				and (not b.h or math.abs(rh - b.h) < 0.6)
-			line(ok, ("%s (%s, %s) %s x %s"):format(name, fmt(rx), fmt(ry), fmt(rw), fmt(rh)))
-		end
-		check("list", F.list, L.list)
-		check("page", F.page, L.page)
-		local H = L.head
-		check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
-		check("page header", F.pageHead, { x = L.pageHead.x, y = H.y, w = L.pageHead.w, h = H.cap + H.line })
-		check("cog", F.cog, { x = L.cog.x + dx, y = L.cog.y, w = L.cog.w, h = L.cog.h })
-		if F.xpf then
-			local P, Wl = L.xpf.fill, L.xpf.well
-			check("xp channel", F.xpf.channel, { x = P.x, y = Wl.y, w = L.xpf.crest.x - P.x, h = Wl.h })
-		end
-		check("abandon", F.abandon, { x = L.buttons.abandon.x, y = L.buttons.y, w = L.buttons.abandon.w, h = L.buttons.h })
-		check("button strip", F.pageStrip, L.strip)
-		check("footer", F.footer, L.foot)
-		if dx > 0 then
-			check("chain pane", F.drawer, L.wing)
-			check("selection panel", F.tray, F.trayBox or L.tray)
-		else
-			line(nil, "chain pane shut (open it with Map for its boxes)")
-		end
-
-		-- Absolute size: p = physical height / UIParent height.
-		local pw, ph = GetPhysicalScreenSize()
-		local uh = UIParent:GetHeight()
-		local p = ph / uh
-		local px1 = ph / (uh * UIParent:GetEffectiveScale())
-		local es = f:GetEffectiveScale()
-		local sh = uh * UIParent:GetEffectiveScale()
-		local x0 = f:GetLeft() * es * px1
-		local y0 = (sh - f:GetTop() * es) * px1
-		local wpx, hpx = f:GetWidth() * es * px1, f:GetHeight() * es * px1
-		line(nil, ("screen %d x %d px, UIParent %s x %s units, p = %.4f px per unit"):format(pw, ph,
-			fmt(UIParent:GetWidth()), fmt(uh), p))
-		line(math.abs(wpx - winW * p) < p and math.abs(hpx - L.win.h * p) < p,
-			("window in pixels: origin (%.1f, %.1f), size %.1f x %.1f (expected %.1f x %.1f)"):format(x0, y0, wpx, hpx,
-				winW * p, L.win.h * p))
-		line(nil, ("anchors in pixels: list left %.1f, list top %.1f, page right %.1f, buttons %.1f-%.1f"):format(
-			x0 + L.sec.xl * p, y0 + 66 * p, x0 + L.sec.xr * p, y0 + (L.sec.bot - 2) * p, y0 + (L.sec.b0 + 0.4) * p))
-		line(nil, "now take the screenshot without moving the window")
+		checkChrome(line, f, dx, winW)
+		checkSections(line, dx)
+		checkPixels(line, f, winW)
 	end
-
 	-- The snapshot's membership report
-	local lines = Snap.Report(questID)
-	for _, l in ipairs(lines) do
+	for _, l in ipairs(Snap.Report(questID)) do
 		line(nil, l)
 	end
 	return out, fails

@@ -3,20 +3,12 @@
 local _, ns = ...
 local Q = ns.Questie
 
-local function get(entity, id, name)
-	local ok, v = pcall(entity.Get, id, name)
-	if ok then
-		return v
-	end
-	return nil
-end
+local get = Q.Get
 
+-- LibQuestieDB's item reader (with GetAllIds), or nil.
 local function itemEntity()
-	if Q.Source() ~= "public" then
-		return nil
-	end
-	local lib = rawget(_G, "LibQuestieDB")
-	local items = type(lib) == "table" and lib.Item
+	local lib = Q.Lib()
+	local items = lib and lib.Item
 	if type(items) == "table" and type(items.Get) == "function" and type(items.GetAllIds) == "function" then
 		return items
 	end
