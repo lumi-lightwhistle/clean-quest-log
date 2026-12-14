@@ -14,15 +14,15 @@ the selected quest's details as the page shows them, cached by quest, with the r
 - **A read is final (cached) or provisional (shown, never cached)** L6: confirmed L13, itemList L22, read L39, request L61, D.Open L85, D.Get L107, D.Reread
   L111, Snap.Drop L129
 
-## Data/Questie.lua (397 lines)
+## Data/Questie.lua (399 lines)
 the Questie bridge: NPC and object places, the XP fallback and the chain walk. Every Questie call is pcall'd; without Questie ready there is no turn-in line, no
   chain and a greyed tab.
 - **Where the data comes from** L13: Q.Module L20, public L37, internal L60, Q.Source L68, Q.Ready L78, Q.QuestieReady L86
 - **Quests, NPCs, objects and zones (pcall'd reads, cached)** L93: Q.Get L96, Q.Field L110, Q.Entity L127, Q.Quest L159, areaUiMap L179, Q.DungeonName L190,
   Q.ZoneName L200, Q.UiMap L226
 - **Places, quest XP and turn-ins** L243: round1 L245, Q.Place L252, Q.QuestXP L294, Q.Turnin L307
-- **The chain and the caches** L316: quest L319, place L322, zoneName L325, xp L328, Q.FactionMask L334, Q.Chain L340, Q.HasChain L359, Q.Reset L371,
-  Q.BecameReady L390
+- **The chain and the caches** L316: quest L319, place L322, zoneName L325, xp L328, Q.FactionMask L334, Q.Chain L340, Q.HasChain L360, Q.Reset L373,
+  Q.BecameReady L392
 
 ## Data/QuestieRewards.lua (226 lines)
 the Questie bridge's rewards: reputation (reputationReward) and items (LibQuestieDB.Item questRewards, turned round into quest -> items by an index built a

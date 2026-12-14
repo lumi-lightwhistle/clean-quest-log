@@ -12,9 +12,9 @@ the chain's rows: bead, "[lvl] Title", XP, step line, party count, band and hove
 - **A row's look** L15: showPick L18, rowEnter L24, rowLeave L28, rowClick L33
 - **Making and filling a row** L45: makeRow L47, fillParty L105, twoLines L123, rowH L128, fillRow L133
 
-## UI/Drawer/Chain/ChainRender.lua (254 lines)
+## UI/Drawer/Chain/ChainRender.lua (259 lines)
 rendering the chain pane: header, map, sub-header, rows and threads, scroll, selection panel.
 F: chainPartySig, chainEnd, chainJump, chainKept, drawerTotal, drawerFor, drawerChain, drawerChainSig, mapCtx, inDrawerRender
-- **Rows and threads** L10: setThread L13, partyOn L27, layoutChain L37
-- **Scrolling and rendering** L70: areaH L73, drawScroll L78, ns.ScrollDrawer L83, chainOff L88, setChainOff L92, ns.WheelDrawer L98, renderHead L105,
-  ns.CheckChainParty L117, ns.JumpChain L129, jumpOff L133, keepPick L145, layoutAll L171, renderChain L175, chainSig L204, ns.RenderDrawer L213
+- **Rows and threads** L10: setThread L13, partyOn L27, layoutChain L42
+- **Scrolling and rendering** L75: areaH L78, drawScroll L83, ns.ScrollDrawer L88, chainOff L93, setChainOff L97, ns.WheelDrawer L103, renderHead L110,
+  ns.CheckChainParty L122, ns.JumpChain L134, jumpOff L138, keepPick L150, layoutAll L176, renderChain L180, chainSig L209, ns.RenderDrawer L218

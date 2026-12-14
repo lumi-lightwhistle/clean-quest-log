@@ -351,6 +351,7 @@ function Q.Chain(id)
 	local ok, res = pcall(Logic.Chain, id, accessor, Q.FactionMask())
 	c = ok and res or false
 	chainCache[id] = c
+	Q.chainFailed = not ok and id or Q.chainFailed -- Q.HasChain doesn't keep a failed read
 	return c or nil
 end
 
@@ -359,11 +360,12 @@ local hasCache = {}
 function Q.HasChain(id)
 	local h = hasCache[id]
 	if h == nil then
-		if not (id and Q.Ready()) then
-			return false
-		end
+		if not (id and Q.Ready()) then return false end
+		Q.chainFailed = nil
 		h = Q.Chain(id) ~= nil
-		hasCache[id] = h
+		if Q.chainFailed ~= id then
+			hasCache[id] = h
+		end
 	end
 	return h
 end

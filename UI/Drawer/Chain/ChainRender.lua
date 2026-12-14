@@ -27,8 +27,13 @@ end
 local function partyOn(chain)
 	local counts, sizes, parts = {}, {}, {}
 	for i, r in ipairs(chain.rows) do
-		counts[i], sizes[i] = ns.Party.OnStep(r)
-		parts[i] = counts[i] .. "/" .. sizes[i]
+		local who, size = ns.Party.Who(r)
+		counts[i], sizes[i] = #who, size
+		local names = {}
+		for k, m in ipairs(who) do
+			names[k] = m.name
+		end
+		parts[i] = counts[i] .. "/" .. sizes[i] .. ":" .. table.concat(names, ",") -- names: the panel lists them
 	end
 	return counts, sizes, table.concat(parts, "|")
 end
