@@ -68,16 +68,9 @@ local function place(Y)
 	ns.Place(Y.hit, f, P.x, P.y - 3, cx + X.crest.size / 2 - P.x, P.f + 6)
 end
 
-function ns.BuildXPF()
-	local f = ns.frame
-	local X = L.xpf
-	local Y = {}
-	F.xpf = Y
-	local root = CreateFrame("Frame", nil, F.footer)
-	Y.root = root
-	root:SetAllPoints(F.footer)
-	root:EnableMouse(false)
-
+-- The fill's layers on root, bottom up: channel, the purple and blue parts, ghost, glint and sweep, dashes, sparks,
+-- stone.
+local function buildFill(Y, root)
 	Y.channel = tex(root, "BACKGROUND", 0)
 	Y.channel:SetColorTexture(C.xpfChannel[1], C.xpfChannel[2], C.xpfChannel[3], 1)
 	Y.purple = tex(root, "BORDER", 0)
@@ -95,10 +88,11 @@ function ns.BuildXPF()
 	hgrad(Y.sparkL, clear, sp)
 	hgrad(Y.sparkR, sp, clear)
 	Y.stone = tex(root, "ARTWORK", 3)
-	local top = CreateFrame("Frame", nil, root)
-	Y.top = top
-	top:SetAllPoints(root)
-	top:EnableMouse(false)
+end
+
+-- Over the fill on top: the posts, the crest's layers and the centre text (outlined).
+local function buildCrest(Y, top)
+	local X = L.xpf
 	Y.posts = {}
 	for i = 1, L.xpf.segs - 1 do
 		local post = { top = tex(top, "BACKGROUND", 1), bot = tex(top, "BACKGROUND", 1) }
@@ -123,8 +117,11 @@ function ns.BuildXPF()
 			Y.text:SetFont(file, size, "OUTLINE")
 		end
 	end
+end
 
-	-- Hover: the hit frame owns one tooltip, lit by the part under the pointer (readyHit, selHit; ns.XPHover).
+-- Hover: the hit frame owns one tooltip, lit by the part under the pointer (readyHit, selHit; ns.XPHover).
+-- Returns hit, ready, sel.
+local function buildHit(Y, top)
 	local hit = CreateFrame("Frame", nil, top)
 	Y.hit = hit
 	hit:EnableMouse(true)
@@ -153,6 +150,24 @@ function ns.BuildXPF()
 			ns.XPTipHiHide()
 		end,
 	})
+	return hit, ready, sel
+end
+
+function ns.BuildXPF()
+	local f = ns.frame
+	local Y = {}
+	F.xpf = Y
+	local root = CreateFrame("Frame", nil, F.footer)
+	Y.root = root
+	root:SetAllPoints(F.footer)
+	root:EnableMouse(false)
+	buildFill(Y, root)
+	local top = CreateFrame("Frame", nil, root)
+	Y.top = top
+	top:SetAllPoints(root)
+	top:EnableMouse(false)
+	buildCrest(Y, top)
+	local hit, ready, sel = buildHit(Y, top)
 	Y.fx = CreateFrame("Frame", nil, root)
 	ns.LevelNew(top)
 	ns.LevelNew(hit)

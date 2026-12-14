@@ -65,8 +65,6 @@ end
 ----------------------------------------
 -- The handles
 ----------------------------------------
-local drag
-
 local function cursorX()
 	local x = GetCursorPosition()
 	return x / ns.frame:GetEffectiveScale() / L.k
@@ -86,6 +84,34 @@ end
 
 -- The width readout (L.Shown), while a border is hovered or held.
 local DIM_PANES = { { "list", "list" }, { "page", "page" }, { "chain", "wing" } }
+
+-- A readout's tag and rim around its text s: top ty, centred on the span from a, b wide (b = 0: centred on a).
+local function placeTag(d, f, s, ty, a, b)
+	local Z = L.resize.dim
+	d.text:SetText(s)
+	local tw = d.text:GetStringWidth() / L.k + 2 * Z.padX
+	local x = a + (b - tw) / 2
+	ns.Place(d.tag, f, x, ty, tw, Z.h)
+	ns.Place(d.rim, f, x - Z.rim, ty - Z.rim, tw + 2 * Z.rim, Z.h + 2 * Z.rim)
+end
+
+-- One pane's readout parts (a line, its two ticks, a rim, a tag, the text) in the readout frame D.
+local function dimParts(D)
+	local Z, B = L.resize.dim, C.editBlue
+	local d = {}
+	for _, part in ipairs({ "line", "l", "r" }) do
+		d[part] = D:CreateTexture(nil, "ARTWORK")
+		d[part]:SetColorTexture(B[1], B[2], B[3], Z.gold)
+	end
+	d.rim = D:CreateTexture(nil, "ARTWORK", nil, 7)
+	d.rim:SetColorTexture(B[1], B[2], B[3], Z.gold)
+	d.tag = D:CreateTexture(nil, "OVERLAY")
+	d.tag:SetColorTexture(C.ink[1], C.ink[2], C.ink[3], Z.back)
+	d.text = ns.Text(D, Z.font, C.white, nil, "OVERLAY")
+	d.text:SetDrawLayer("OVERLAY", 1)
+	d.text:SetPoint("CENTER", d.tag, "CENTER", 0, 0)
+	return d
+end
 
 local function placeDims()
 	local D = F.resizeDims
@@ -108,10 +134,7 @@ local function placeDims()
 			ns.Place(d.line, f, x0, y - Z.line / 2, x1 - x0, Z.line)
 			ns.Place(d.l, f, x0, y - Z.tick / 2, Z.line, Z.tick)
 			ns.Place(d.r, f, x1 - Z.line, y - Z.tick / 2, Z.line, Z.tick)
-			d.text:SetText(L.Shown(pk[1], box.w))
-			local tw = d.text:GetStringWidth() / L.k + 2 * Z.padX
-			ns.Place(d.tag, f, box.x + (box.w - tw) / 2, y - Z.h / 2, tw, Z.h)
-			ns.Place(d.rim, f, box.x + (box.w - tw) / 2 - Z.rim, y - Z.h / 2 - Z.rim, tw + 2 * Z.rim, Z.h + 2 * Z.rim)
+			placeTag(d, f, L.Shown(pk[1], box.w), y - Z.h / 2, box.x, box.w)
 		end
 	end
 	ns.PlaceHeightDim()
@@ -137,49 +160,104 @@ local function lit(h, on)
 	h.pill:SetAlpha(on and 1 or L.resize.pill.rest)
 end
 
-local function step(h)
-	if not drag then
-		return
-	end
-	local w = ns.DragWidths(h.kind, drag.w0, cursorX() - drag.x0, ns.IsWide())
-	local c = drag.cur
-	if math.abs(w.list - c.list) + math.abs(w.page - c.page) + math.abs(w.chain - c.chain) > 0.001 then
-		drag.cur = w
-		ns.ApplyWidths(w)
-	end
+-- True when widths w differ from c (pane widths in window units).
+local function moved(w, c)
+	return math.abs(w.list - c.list) + math.abs(w.page - c.page) + math.abs(w.chain - c.chain) > 0.001
 end
 
-local function stop(h)
-	if not drag then
-		return
-	end
-	h:SetScript("OnUpdate", nil)
-	ns.SaveWidths(drag.cur)
-	drag = nil
-	ns.SaveWindowPoint() -- pinned by its top left
-	local over = h:IsMouseOver()
-	lit(h, over)
-	showDims(over)
-end
-
-local function down(h, button)
+-- A press on grip g for kit K: out of combat, pins the window's top-left and begins (true), or on a second press
+-- within Layout resize.double restores the defaults instead.
+local function press(K, spec, g, button)
 	if button ~= "LeftButton" or InCombatLockdown() then
-		return
+		return false
 	end
 	local now = GetTime()
-	if h.last and now - h.last <= L.resize.double then
-		h.last = nil
+	if g.last and now - g.last <= L.resize.double then
+		g.last = nil
 		pinLeft()
+		spec.reset()
+		return false
+	end
+	g.last = now
+	pinLeft()
+	K.drag = spec.begin()
+	return true
+end
+
+-- Hover lights grip g and shows the readout; leaving undoes both unless kit K is dragging.
+local function hover(K, spec, g)
+	g:SetScript("OnEnter", function(self)
+		spec.lit(self, true)
+		spec.show(true)
+	end)
+	g:SetScript("OnLeave", function(self)
+		if not K.drag then
+			spec.lit(self, false)
+			spec.show(false)
+		end
+	end)
+end
+
+-- One drag behind grip frames (the seams and edge here, the corner in UI/Frame/Corner.lua). Hover lights a grip and
+-- shows the readout; a left press out of combat pins the window's top-left and begins, a second within Layout
+-- resize.double restores the defaults instead; each frame while held steps; the release saves. spec: lit(g, on),
+-- show(on), reset(), begin() -> the drag's state, step(drag, g), save(drag). Returns kit: .drag (nil when idle),
+-- .stop(g), .hook(g).
+local function gripKit(spec)
+	local K = {}
+	local function step(g)
+		if K.drag then
+			spec.step(K.drag, g)
+		end
+	end
+	function K.stop(g)
+		if not K.drag then
+			return
+		end
+		g:SetScript("OnUpdate", nil)
+		spec.save(K.drag)
+		K.drag = nil
+		ns.SaveWindowPoint() -- pinned by its top left
+		local over = g:IsMouseOver()
+		spec.lit(g, over)
+		spec.show(over)
+	end
+	local function down(g, button)
+		if press(K, spec, g, button) then
+			g:SetScript("OnUpdate", step)
+		end
+	end
+	function K.hook(g)
+		spec.lit(g, false)
+		hover(K, spec, g)
+		g:SetScript("OnMouseDown", down)
+		g:SetScript("OnMouseUp", K.stop)
+	end
+	return K
+end
+
+local handles = gripKit({
+	lit = lit,
+	show = showDims,
+	reset = function()
 		ns.ApplyWidths(L.DEFAULT_WIDTHS)
 		ns.SaveWidths(nil)
-		return
-	end
-	h.last = now
-	pinLeft()
-	local w = { list = L.list.w, page = L.page.w, chain = L.wing.w }
-	drag = { x0 = cursorX(), w0 = w, cur = w }
-	h:SetScript("OnUpdate", step)
-end
+	end,
+	begin = function()
+		local w = { list = L.list.w, page = L.page.w, chain = L.wing.w }
+		return { x0 = cursorX(), w0 = w, cur = w }
+	end,
+	step = function(drag, h)
+		local w = ns.DragWidths(h.kind, drag.w0, cursorX() - drag.x0, ns.IsWide())
+		if moved(w, drag.cur) then
+			drag.cur = w
+			ns.ApplyWidths(w)
+		end
+	end,
+	save = function(drag)
+		ns.SaveWidths(drag.cur)
+	end,
+})
 
 local function makeHandle(kind)
 	local h = CreateFrame("Frame", nil, F.resize)
@@ -197,19 +275,7 @@ local function makeHandle(kind)
 	local pill = h:CreateTexture(nil, "OVERLAY", nil, 1)
 	ns.Media(pill, "GripPill")
 	h.pill = pill
-	lit(h, false)
-	h:SetScript("OnEnter", function(self)
-		lit(self, true)
-		showDims(true)
-	end)
-	h:SetScript("OnLeave", function(self)
-		if not drag then
-			lit(self, false)
-			showDims(false)
-		end
-	end)
-	h:SetScript("OnMouseDown", down)
-	h:SetScript("OnMouseUp", stop)
+	handles.hook(h)
 	return h
 end
 
@@ -265,9 +331,9 @@ function ns.SetUnlocked(on)
 		return
 	end
 	ns.Media(F.lock.glyph, on and "GlyphUnlock" or "GlyphLock")
-	if not on and drag then
+	if not on and handles.drag then
 		for _, h in pairs({ F.resize.list, F.resize.chain, F.resize.edge }) do
-			stop(h)
+			handles.stop(h)
 		end
 	end
 	if not on then
@@ -303,24 +369,11 @@ function ns.BuildResize()
 	D:EnableMouse(false)
 	D:Hide()
 	F.resizeDims = D
-	local Z = L.resize.dim
 	for _, pk in ipairs(DIM_PANES) do
-		local d = {}
-		local B = C.editBlue
-		for _, part in ipairs({ "line", "l", "r" }) do
-			d[part] = D:CreateTexture(nil, "ARTWORK")
-			d[part]:SetColorTexture(B[1], B[2], B[3], Z.gold)
-		end
-		d.rim = D:CreateTexture(nil, "ARTWORK", nil, 7)
-		d.rim:SetColorTexture(B[1], B[2], B[3], Z.gold)
-		d.tag = D:CreateTexture(nil, "OVERLAY")
-		d.tag:SetColorTexture(C.ink[1], C.ink[2], C.ink[3], Z.back)
-		d.text = ns.Text(D, Z.font, C.white, nil, "OVERLAY")
-		d.text:SetDrawLayer("OVERLAY", 1)
-		d.text:SetPoint("CENTER", d.tag, "CENTER", 0, 0)
-		D[pk[1]] = d
+		D[pk[1]] = dimParts(D)
 	end
-	ns.BuildCorner() -- UI/Frame/Corner.lua
+	-- UI/Frame/Corner.lua, handed the shared drag and readout pieces
+	ns.BuildCorner({ gripKit = gripKit, moved = moved, dimParts = dimParts, placeTag = placeTag })
 	f:HookScript("OnHide", function()
 		ns.SetUnlocked(false) -- shut whenever the window opens again
 	end)

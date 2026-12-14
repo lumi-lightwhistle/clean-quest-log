@@ -11,6 +11,9 @@ local U = ns.U
 
 local GRABBER = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-"
 
+local kit -- Resize.lua's shared pieces, handed to ns.BuildCorner
+local grip -- the corner's drag (kit.gripKit)
+
 ----------------------------------------
 -- The height a drag asks for
 ----------------------------------------
@@ -40,51 +43,16 @@ function ns.PlaceHeightDim()
 	ns.Place(d.line, f, x - Z.line / 2, y0, Z.line, y1 - y0)
 	ns.Place(d.l, f, x - Z.tick / 2, y0, Z.tick, Z.line)
 	ns.Place(d.r, f, x - Z.tick / 2, y1 - Z.line, Z.tick, Z.line)
-	d.text:SetText(math.floor(L.win.h + 0.5))
-	local tw = d.text:GetStringWidth() / L.k + 2 * Z.padX
-	local ty = (y0 + y1) / 2 - Z.h / 2
-	ns.Place(d.tag, f, x - tw / 2, ty, tw, Z.h)
-	ns.Place(d.rim, f, x - tw / 2 - Z.rim, ty - Z.rim, tw + 2 * Z.rim, Z.h + 2 * Z.rim)
-end
-
--- The readout's height parts, in Resize.lua's readout frame.
-local function buildDim()
-	local D = F.resizeDims
-	local Z, B = L.resize.dim, C.editBlue
-	local d = {}
-	for _, part in ipairs({ "line", "l", "r" }) do
-		d[part] = D:CreateTexture(nil, "ARTWORK")
-		d[part]:SetColorTexture(B[1], B[2], B[3], Z.gold)
-	end
-	d.rim = D:CreateTexture(nil, "ARTWORK", nil, 7)
-	d.rim:SetColorTexture(B[1], B[2], B[3], Z.gold)
-	d.tag = D:CreateTexture(nil, "OVERLAY")
-	d.tag:SetColorTexture(C.ink[1], C.ink[2], C.ink[3], Z.back)
-	d.text = ns.Text(D, Z.font, C.white, nil, "OVERLAY")
-	d.text:SetDrawLayer("OVERLAY", 1)
-	d.text:SetPoint("CENTER", d.tag, "CENTER", 0, 0)
-	D.height = d
+	kit.placeTag(d, f, math.floor(L.win.h + 0.5), (y0 + y1) / 2 - Z.h / 2, x, 0)
 end
 
 ----------------------------------------
 -- The grip
 ----------------------------------------
-local drag
-
 local function cursor()
 	local x, y = GetCursorPosition()
 	local s = ns.frame:GetEffectiveScale() * L.k
 	return x / s, y / s
-end
-
--- Pins the window by its top-left.
-local function pinTopLeft()
-	local f = ns.frame
-	local left, top = f:GetLeft(), f:GetTop()
-	if left and top then
-		f:ClearAllPoints()
-		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
-	end
 end
 
 local function lit(g, on)
@@ -95,63 +63,42 @@ local function show(on)
 	ns.ShowResizeDims(on, true)
 end
 
-local function step(g)
-	if not drag then
-		return
-	end
-	local x, y = cursor()
-	local w = ns.DragWidths("edge", drag.w0, x - drag.x0, ns.IsWide())
-	local h = ns.DragHeight(drag.h0, drag.y0 - y)
-	local c = drag.cur
-	if math.abs(w.list - c.list) + math.abs(w.page - c.page) + math.abs(w.chain - c.chain) > 0.001
-		or math.abs(h - drag.h) > 0.001 then
-		drag.cur, drag.h = w, h
-		L.SetWidths(w.list, w.page, w.chain)
-		ns.ApplyHeight(h)
-	end
-end
-
-local function stop(g)
-	if not drag then
-		return
-	end
-	g:SetScript("OnUpdate", nil)
-	ns.SaveWidths(drag.cur)
-	ns.SaveHeight(drag.h)
-	drag = nil
-	ns.SaveWindowPoint()
-	local over = g:IsMouseOver()
-	lit(g, over)
-	show(over)
-end
-
-local function down(g, button)
-	if button ~= "LeftButton" or InCombatLockdown() then
-		return
-	end
-	local now = GetTime()
-	if g.last and now - g.last <= L.resize.double then
-		g.last = nil
-		pinTopLeft()
+-- The grip's drag, for kit.gripKit: the last pane's width and the height.
+local spec = {
+	lit = lit,
+	show = show,
+	reset = function()
 		L.SetWidths(L.DEFAULT_WIDTHS.list, L.DEFAULT_WIDTHS.page, L.DEFAULT_WIDTHS.chain)
 		ns.ApplyHeight(L.DEFAULT_HEIGHT)
 		ns.SaveWidths(nil)
 		ns.SaveHeight(nil)
-		return
-	end
-	g.last = now
-	pinTopLeft()
-	local x, y = cursor()
-	local w = { list = L.list.w, page = L.page.w, chain = L.wing.w }
-	drag = { x0 = x, y0 = y, w0 = w, cur = w, h0 = L.win.h, h = L.win.h }
-	g:SetScript("OnUpdate", step)
-end
+	end,
+	begin = function()
+		local x, y = cursor()
+		local w = { list = L.list.w, page = L.page.w, chain = L.wing.w }
+		return { x0 = x, y0 = y, w0 = w, cur = w, h0 = L.win.h, h = L.win.h }
+	end,
+	step = function(drag)
+		local x, y = cursor()
+		local w = ns.DragWidths("edge", drag.w0, x - drag.x0, ns.IsWide())
+		local h = ns.DragHeight(drag.h0, drag.y0 - y)
+		if kit.moved(w, drag.cur) or math.abs(h - drag.h) > 0.001 then
+			drag.cur, drag.h = w, h
+			L.SetWidths(w.list, w.page, w.chain)
+			ns.ApplyHeight(h)
+		end
+	end,
+	save = function(drag)
+		ns.SaveWidths(drag.cur)
+		ns.SaveHeight(drag.h)
+	end,
+}
 
 -- Ends a drag in progress (the lock shutting).
 function ns.StopCorner()
 	local g = F.resize and F.resize.corner
 	if g then
-		stop(g)
+		grip.stop(g)
 		lit(g, false)
 	end
 end
@@ -175,7 +122,10 @@ function ns.PlaceCorner()
 	ns.Place(g.glow, g, pad, pad, K.size, K.size)
 end
 
-function ns.BuildCorner()
+-- k: Resize.lua's gripKit, moved, dimParts and placeTag.
+function ns.BuildCorner(k)
+	kit = k
+	grip = kit.gripKit(spec)
 	local R = F.resize
 	local g = CreateFrame("Frame", nil, R)
 	R.corner = g
@@ -198,19 +148,7 @@ function ns.BuildCorner()
 	glow:SetBlendMode("ADD")
 	glow:Hide()
 	g.glow = glow
-	lit(g, false)
-	g:SetScript("OnEnter", function(self)
-		lit(self, true)
-		show(true)
-	end)
-	g:SetScript("OnLeave", function(self)
-		if not drag then
-			lit(self, false)
-			show(false)
-		end
-	end)
-	g:SetScript("OnMouseDown", down)
-	g:SetScript("OnMouseUp", stop)
-	buildDim()
+	grip.hook(g)
+	F.resizeDims.height = kit.dimParts(F.resizeDims) -- the height's readout parts
 	ns.PlaceCorner()
 end

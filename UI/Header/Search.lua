@@ -225,9 +225,9 @@ local function buildButton(h)
 	btn:SetScript("OnClick", ns.OpenSearch)
 end
 
--- The well: as tall as the header, clipping what it holds while it grows; glass and text from its left, count and X
--- from its right.
-local function buildWell(h)
+-- The well's frame: its vertical fill (C.searchWell, S.well.bottom to .top; flat .top where gradients fail) and
+-- its two edges.
+local function wellFrame(h)
 	local H, S = L.head, L.search
 	box = CreateFrame("Frame", nil, h)
 	F.searchWell = box
@@ -256,7 +256,11 @@ local function buildWell(h)
 		e:SetSize(U(H.divider.w), U(H.cap))
 		box.edges[#box.edges + 1] = e
 	end
-	-- the lit line over the foot line's gold
+end
+
+-- The lit line over the foot line's gold: one piece per L.search.stops span, chained left to right.
+local function wellLine()
+	local H, S = L.head, L.search
 	box.line = {}
 	for i = 1, #S.stops - 1 do
 		local piece = box:CreateTexture(nil, "ARTWORK")
@@ -268,12 +272,15 @@ local function buildWell(h)
 		end
 		box.line[i] = piece
 	end
-	local mid = H.cap / 2
+end
+
+-- The glass, the edit box with its hint and the count, centred on the well's cap (mid: its middle).
+local function wellText(mid)
+	local H, S = L.head, L.search
 	glass = box:CreateTexture(nil, "ARTWORK")
 	ns.Media(glass, GLASS)
 	glass:SetSize(U(S.glass), U(S.glass))
 	glass:SetPoint("CENTER", box, "TOPLEFT", U(H.ctl / 2), -U(mid))
-
 	edit = CreateFrame("EditBox", "CleanQuestLogSearchBox", box)
 	F.search = edit
 	edit:SetPoint("LEFT", box, "TOPLEFT", U(S.textL), -U(mid))
@@ -288,6 +295,11 @@ local function buildWell(h)
 	count = ns.Text(box, S.count.font, C.headSec)
 	box.count = count
 	count:SetPoint("RIGHT", box, "TOPRIGHT", -U(S.count.r), -U(mid))
+end
+
+-- The X that clears and shuts the search, from the well's right.
+local function wellClear(mid)
+	local S = L.search
 	clear = CreateFrame("Button", nil, box)
 	clear:SetSize(U(S.clear.w), U(S.clear.w))
 	clear:SetPoint("RIGHT", box, "TOPRIGHT", -U(S.clear.r), -U(mid))
@@ -305,9 +317,11 @@ local function buildWell(h)
 	end)
 	clear:SetScript("OnClick", ns.CloseSearch)
 	edit.clearButton = clear
-	box:SetWidth(U(H.ctl))
-	layLine(H.ctl)
-	-- the band: the header's fill gone dark behind an open search (under the tabs and the well)
+end
+
+-- The band: the header's fill gone dark behind an open search (under the tabs and the well).
+local function buildBand(h)
+	local H, S = L.head, L.search
 	band = h:CreateTexture(nil, "BACKGROUND", nil, 2)
 	F.searchBand = band
 	band:SetPoint("TOPLEFT", h, "TOPLEFT", 0, 0)
@@ -316,6 +330,20 @@ local function buildWell(h)
 	local b = C.searchBand
 	band:SetColorTexture(b[1], b[2], b[3], S.band)
 	band:Hide()
+end
+
+-- The well: as tall as the header, clipping what it holds while it grows; glass and text from its left, count and X
+-- from its right.
+local function buildWell(h)
+	local H = L.head
+	wellFrame(h)
+	wellLine()
+	local mid = H.cap / 2
+	wellText(mid)
+	wellClear(mid)
+	box:SetWidth(U(H.ctl))
+	layLine(H.ctl)
+	buildBand(h)
 end
 
 function ns.BuildSearch(h)
