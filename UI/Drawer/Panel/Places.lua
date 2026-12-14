@@ -72,31 +72,19 @@ function ns.RenderPlaces(g)
 	local right = T.w - T.padR
 	local room = right - T.padL
 	local y = G.y
-	local function at(fs, text, size, c, top, rowFont, x, toRight, cut)
-		ns.SetFontSize(fs, size)
-		fs:SetTextColor(c[1], c[2], c[3])
-		fs:ClearAllPoints()
-		local w = K.Fit(fs, text, cut or room)
-		local yy = top + (rowFont - size) * T.base
-		if toRight then
-			fs:SetPoint("TOPRIGHT", f, "TOPLEFT", U(x), -U(yy))
-		else
-			fs:SetPoint("TOPLEFT", f, "TOPLEFT", U(x), -U(yy))
-		end
-		fs:Show()
-		return w
+	local function at(fs, text, size, c, top, rowFont, lx, rx, cut)
+		return K.PlaceText(fs, f, text, size, c, top, rowFont, lx, rx, cut or room)
 	end
 	local secText = g.total > 0 and (g.done .. " of " .. g.total .. " done") or ""
-	local sw = secText ~= "" and at(f.sec, secText, G.sec, C.trayLabel, y, G.head, right, true) or 0
+	local sw = secText ~= "" and at(f.sec, secText, G.sec, C.trayLabel, y, G.head, nil, right) or 0
 	f.sec:SetShown(secText ~= "")
-	at(f.label, "Objectives", G.head, C.gold, y, G.head, T.padL, false, room - sw - 6)
+	at(f.label, "Objectives", G.head, C.gold, y, G.head, T.padL, nil, room - sw - 6)
 	y = y + G.adv
 	for i, r in ipairs(g.rows) do
-		local row = F.placeRows[i] or makeRow(f)
-		F.placeRows[i] = row
-		local cw = r.count ~= "" and at(row.count, r.count, G.font, C.trayText, y, G.font, right, true) or 0
+		local row = K.Pooled(F.placeRows, i, makeRow, f)
+		local cw = r.count ~= "" and at(row.count, r.count, G.font, C.trayText, y, G.font, nil, right) or 0
 		row.count:SetShown(r.count ~= "")
-		at(row.name, r.name, G.font, r.done and C.trayTitle.done or C.trayText, y, G.font, T.padL, false,
+		at(row.name, r.name, G.font, r.done and C.trayTitle.done or C.trayText, y, G.font, T.padL, nil,
 			room - cw - 6)
 		K.SetBar(row.bar, f, T.padL, y + G.barY, room, G.barH, r.frac)
 		local hit = row.hit

@@ -6,9 +6,6 @@ local Logic = ns.Logic
 local K = ns.DrawerKit
 
 local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
-local WHITE = "Interface\\Buttons\\WHITE8X8"
-local XP_ICON = "Interface\\Icons\\XP_Icon"
-local PARTY_ICON = "PartyIcon" -- copied from Clean Quest Tracker
 -- The list's selected band for an orange quest (UI/List/ListRows.lua's SEL_BAND).
 local BAND = { 1, 0.5, 0.25 }
 
@@ -57,12 +54,12 @@ local function makeRow(parent)
 	row.band:SetTexture(SELBAND)
 	row.band:SetBlendMode("ADD")
 	row.pickA = row:CreateTexture(nil, "BACKGROUND", nil, 2)
-	row.pickA:SetTexture(WHITE)
+	row.pickA:SetTexture(K.WHITE)
 	row.pickA:SetPoint("TOPLEFT")
 	row.pickA:SetPoint("BOTTOMLEFT")
 	K.Gradient(row.pickA, "HORIZONTAL", { 1, 209 / 255, 0, 0.16 }, { 1, 209 / 255, 0, 0.05 })
 	row.pickB = row:CreateTexture(nil, "BACKGROUND", nil, 2)
-	row.pickB:SetTexture(WHITE)
+	row.pickB:SetTexture(K.WHITE)
 	row.pickB:SetPoint("TOPLEFT", row.pickA, "TOPRIGHT")
 	row.pickB:SetPoint("BOTTOMRIGHT")
 	K.Gradient(row.pickB, "HORIZONTAL", { 1, 209 / 255, 0, 0.05 }, { 1, 209 / 255, 0, 0 })
@@ -85,7 +82,7 @@ local function makeRow(parent)
 	row.xp:SetJustifyH("RIGHT")
 	row.xp:SetPoint("TOPRIGHT", row, "TOPRIGHT", -U(R.xp.r), -U(R.xp.y))
 	row.xpIcon = row:CreateTexture(nil, "ARTWORK")
-	row.xpIcon:SetTexture(XP_ICON)
+	row.xpIcon:SetTexture(K.XP_ICON)
 	row.xpIcon:SetSize(U(R.xp.icon), U(R.xp.icon))
 	row.xpIcon:SetPoint("RIGHT", row.xp, "LEFT", -U(R.xp.iconGap), 0)
 	row.sub = ns.Text(row, R.sub.font, C.paneSec)
@@ -94,7 +91,7 @@ local function makeRow(parent)
 	row.party = ns.Text(row, P.font, C.party)
 	row.party:SetJustifyH("RIGHT")
 	row.partyIcon = row:CreateTexture(nil, "ARTWORK")
-	ns.Media(row.partyIcon, PARTY_ICON)
+	ns.Media(row.partyIcon, K.PARTY_ICON)
 	row.partyIcon:SetSize(U(P.icon), U(P.icon))
 	row.partyIcon:SetPoint("RIGHT", row.party, "LEFT", -U(P.gap), 0)
 	row:SetScript("OnEnter", rowEnter)

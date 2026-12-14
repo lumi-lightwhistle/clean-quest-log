@@ -7,7 +7,6 @@ local K = ns.DrawerKit
 
 local U = ns.U
 
-local WHITE = "Interface\\Buttons\\WHITE8X8"
 local STATE = { done = "done", current = "cur", cur = "cur" } -- anything else is ahead
 
 ----------------------------------------
@@ -17,13 +16,13 @@ function K.BeadLook()
 	return L.chainBeads[ns.ChainBeads()]
 end
 
-function K.BeadState(s)
+local function beadState(s)
 	return STATE[s] or "ahead"
 end
 
 -- How far from a bead's centre the rail stops (units; scale: the Route tab's).
 function K.BeadStop(B, s, scale)
-	return (B.size / 2 + (K.BeadState(s) == "cur" and B.halo or 0)) * (scale or 1) + B.gap
+	return (B.size / 2 + (beadState(s) == "cur" and B.halo or 0)) * (scale or 1) + B.gap
 end
 
 -- The texture coordinate's end for a gap `len` long: whole dashes (`on` / `off`), a full dash at each end.
@@ -43,7 +42,7 @@ end
 -- Drawing a bead and a gap's rail
 ----------------------------------------
 function K.SetBead(t, fs, B, s, n, parent, cx, cy, scale)
-	s = K.BeadState(s)
+	s = beadState(s)
 	scale = scale or 1
 	local box = B.box[s] * scale
 	ns.Media(t, B.art[s])
@@ -75,8 +74,8 @@ function K.SetRail(t, B, s, parent, x, y1, y2)
 	end
 	ns.Place(t, parent, x - B.rail / 2, y1, B.rail, len)
 	local c
-	if K.BeadState(s) == "done" then
-		t:SetTexture(WHITE)
+	if beadState(s) == "done" then
+		t:SetTexture(K.WHITE)
 		t:SetTexCoord(0, 1, 0, 1)
 		c = C.rail.done
 	else

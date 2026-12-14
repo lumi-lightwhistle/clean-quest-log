@@ -7,8 +7,6 @@ local K = ns.DrawerKit
 
 local U = ns.U
 
-local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
-
 ----------------------------------------
 -- Pools: what a body draws, made as needed and hidden when a draw doesn't use it
 ----------------------------------------
@@ -71,8 +69,7 @@ function K.Get(p, kind)
 	p.n[kind] = n
 	local list = p.list[kind] or {}
 	p.list[kind] = list
-	local o = list[n] or MAKE[kind](p.parent)
-	list[n] = o
+	local o = K.Pooled(list, n, MAKE[kind], p.parent)
 	if o.Show then
 		o:Show()
 	end
@@ -101,18 +98,8 @@ end
 -- `right`; cut to `room`. Returns the font string and its width.
 function K.Put(p, s, size, c, top, rowFont, left, right, room)
 	local fs = K.Get(p, "text")
-	ns.SetFontSize(fs, size)
-	fs:SetTextColor(c[1], c[2], c[3])
 	fs:SetJustifyH(right and "RIGHT" or "LEFT")
-	fs:ClearAllPoints()
-	local y = top + ((rowFont or size) - size) * L.tray.base
-	local w = K.Fit(fs, s, room or 9999)
-	if right then
-		fs:SetPoint("TOPRIGHT", p.parent, "TOPLEFT", U(right), -U(y))
-	else
-		fs:SetPoint("TOPLEFT", p.parent, "TOPLEFT", U(left), -U(y))
-	end
-	return fs, w
+	return fs, K.PlaceText(fs, p.parent, s, size, c, top, rowFont, left, right, room)
 end
 
 function K.Move(p, fs, x, y)
@@ -181,13 +168,10 @@ local function item(p, it, x, y, s, dim, back, mute)
 	local b = K.Get(p, "item")
 	b.item = (not (back or mute)) and it or nil
 	b:EnableMouse(not (back or mute))
-	b.icon:SetTexture(it.texture or QUESTION)
+	K.FillItem(b, it)
 	b.icon:SetDesaturated(dim and true or false)
 	local v = (dim and (back and 0.35 or 0.62)) or (back and 0.5 or 1)
 	b.icon:SetVertexColor(v, v, v, 1)
-	local qc = it.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[it.quality]
-	local c = qc and { qc.r, qc.g, qc.b } or { 0x9d / 255, 0x9d / 255, 0x9d / 255 }
-	b.border:SetVertexColor(c[1], c[2], c[3], 1)
 	b.count:SetText("")
 	ns.Place(b, p.parent, x, y, s, s)
 	return b

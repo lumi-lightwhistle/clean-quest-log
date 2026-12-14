@@ -10,16 +10,11 @@ local K = ns.DrawerKit
 
 local U = ns.U
 
-local XP_ICON = "Interface\\Icons\\XP_Icon"
 local REP_ICON = "Interface\\Icons\\Achievement_Reputation_01"
-K.XP_ICON = XP_ICON
 
 local TABS = { { "over", "Overview" }, { "route", "Route" }, { "rw", "Rewards" }, { "gain", "XP & Rep" } }
 
-local function code(c)
-	return ("|cff%02x%02x%02x"):format(c[1] * 255, c[2] * 255, c[3] * 255)
-end
-K.Code = code
+local code = K.Code
 
 ----------------------------------------
 -- Building: the strip and the bodies
@@ -235,7 +230,7 @@ local function drawNumbers(p, d, low)
 		if b.icon == "Dungeon" then
 			K.Swirl(p, d.raid and 2 or 1, x, ny, O.inl)
 		elseif b.icon then
-			K.Icon(p, b.icon == "xp" and XP_ICON or REP_ICON, x, ny, O.inl)
+			K.Icon(p, b.icon == "xp" and K.XP_ICON or REP_ICON, x, ny, O.inl)
 		end
 		K.Move(p, m.v, x + m.iw, ny)
 		if m.mo then

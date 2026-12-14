@@ -9,7 +9,6 @@ local F = ns.F
 local Logic = ns.Logic
 local K = ns.DrawerKit
 
-local WHITE = "Interface\\Buttons\\WHITE8X8"
 local PINS = "Interface\\AddOns\\Questie\\Icons\\"
 -- Questie's own pin icons by kind, read from Questie's folder (the map needs Questie).
 K.PIN = { slay = PINS .. "slay.blp", loot = PINS .. "loot.blp", object = PINS .. "object.blp",
@@ -19,10 +18,10 @@ local ARROW = "Interface\\Minimap\\MinimapArrow"
 local U = ns.U
 
 ----------------------------------------
--- Small parts: a framed box, pools
--- Small parts
+-- Small parts: a framed box
+----------------------------------------
 -- A frame with a fill and a rim of `line` units.
-function K.BoxFrame(parent, kind, fill, fa, line, la)
+local function boxFrame(parent, kind, fill, fa, line, la)
 	local b = CreateFrame(kind or "Frame", nil, parent)
 	b.fill = b:CreateTexture(nil, "BACKGROUND")
 	b.fill:SetAllPoints(b)
@@ -42,21 +41,6 @@ function K.BoxFrame(parent, kind, fill, fa, line, la)
 		b.rim[i] = t
 	end
 	return b
-end
-
-function K.Pooled(pool, n, make)
-	local it = pool[n]
-	if not it then
-		it = make()
-		pool[n] = it
-	end
-	return it
-end
-
-function K.HideFrom(pool, n)
-	for i = n, #pool do
-		pool[i]:Hide()
-	end
 end
 
 ----------------------------------------
@@ -173,7 +157,7 @@ end
 
 function K.MakeBead()
 	local B = L.map.bead
-	local b = K.BoxFrame(F.mapPins, "Button", C.beadFill, 1, B.rim, 1)
+	local b = boxFrame(F.mapPins, "Button", C.beadFill, 1, B.rim, 1)
 	b:SetHeight(U(B.h))
 	b.text = ns.Text(b, B.font, C.beadText, nil, "OVERLAY", false)
 	b.text:SetPoint("CENTER", b, "CENTER", 0, 0)
@@ -185,7 +169,7 @@ end
 
 function K.MakeChip()
 	local H = L.map.chip
-	local b = K.BoxFrame(F.mapTop, "Button", C.mapBox, 0.9, H.line, 0.9)
+	local b = boxFrame(F.mapTop, "Button", C.mapBox, 0.9, H.line, 0.9)
 	b.key = ns.Text(b, H.font, C.trayLabel)
 	b.name = ns.Text(b, H.font, C.chipText)
 	b.far = ns.Text(b, H.font, C.trayLabel)
@@ -205,18 +189,16 @@ function K.MakeChip()
 	return b
 end
 
-local function buildTop()
-	local P = L.map
-	local top = F.mapTop
-	-- the dungeon's label at the foot: clear to 88 % black at 45 % of its height, then 88 %
-	local D = P.dgn
+-- The dungeon's label at the foot: clear to 88 % black at 45 % of its height, then 88 %.
+local function buildDungeon(top)
+	local D = L.map.dgn
 	local dgn = CreateFrame("Frame", nil, top)
 	F.mapDungeon = dgn
 	dgn:SetPoint("BOTTOMLEFT", F.map, "BOTTOMLEFT", 0, 0)
 	dgn:SetPoint("BOTTOMRIGHT", F.map, "BOTTOMRIGHT", 0, 0)
 	dgn:SetHeight(U(D.padT + D.d1 + D.gap + D.d2 + D.gap + D.d3 + D.padB))
 	local fadeIn = dgn:CreateTexture(nil, "BACKGROUND")
-	fadeIn:SetTexture(WHITE)
+	fadeIn:SetTexture(K.WHITE)
 	fadeIn:SetPoint("TOPLEFT")
 	fadeIn:SetPoint("TOPRIGHT")
 	fadeIn:SetHeight(dgn:GetHeight() * 0.45)
@@ -233,7 +215,11 @@ local function buildTop()
 	dgn.d1 = ns.Text(dgn, D.d1, C.chipText)
 	dgn.d1:SetPoint("BOTTOMLEFT", dgn.d2, "TOPLEFT", 0, U(D.gap))
 	dgn:Hide()
-	-- no places: the map dimmed, two lines
+end
+
+-- No places: the map dimmed, two lines; and the note box for a picked place with none known.
+local function buildNone(top)
+	local P = L.map
 	local N = P.none
 	local none = CreateFrame("Frame", nil, top)
 	F.mapNone = none
@@ -248,14 +234,19 @@ local function buildTop()
 	none.n2:SetPoint("TOP", none, "CENTER", 0, -U(N.gap / 2))
 	none:Hide()
 	local T = P.note
-	local note = K.BoxFrame(top, "Frame", C.mapBox, 0.9, T.line, 0.9)
+	local note = boxFrame(top, "Frame", C.mapBox, 0.9, T.line, 0.9)
 	F.mapNote = note
 	note.text = ns.Text(note, T.font, C.trayText)
 	note.text:SetPoint("TOPLEFT", note, "TOPLEFT", U(T.padX), -U(T.padT))
 	note:SetHeight(U(T.padT + T.font + T.padB))
 	note:SetPoint("BOTTOM", F.map, "BOTTOM", 0, U(T.b))
 	note:Hide()
-	local S = P.slab
+end
+
+-- The folded strip's label: a slab shaded from the left, the zone and the line under it.
+local function buildSlab(top)
+	local S = L.map.slab
+	local s = C.mapShade
 	local slab = CreateFrame("Frame", nil, top)
 	F.mapStripLabel = slab
 	slab:SetPoint("TOPLEFT", F.map, "TOPLEFT", 0, 0)
@@ -263,14 +254,14 @@ local function buildTop()
 	local w = L.wing.w * S.w
 	slab:SetWidth(U(w))
 	local a = slab:CreateTexture(nil, "BACKGROUND")
-	a:SetTexture(WHITE)
+	a:SetTexture(K.WHITE)
 	a:SetPoint("TOPLEFT")
 	a:SetPoint("BOTTOMLEFT")
 	a:SetWidth(U(w * 0.68))
 	slab.band = a -- re-sized with the pane (ns.Relayout)
 	K.Gradient(a, "HORIZONTAL", { s[1], s[2], s[3], 0.9 }, { s[1], s[2], s[3], 0.62 })
 	local b = slab:CreateTexture(nil, "BACKGROUND")
-	b:SetTexture(WHITE)
+	b:SetTexture(K.WHITE)
 	b:SetPoint("TOPLEFT", a, "TOPRIGHT")
 	b:SetPoint("BOTTOMRIGHT")
 	K.Gradient(b, "HORIZONTAL", { s[1], s[2], s[3], 0.62 }, { s[1], s[2], s[3], 0 })
@@ -279,7 +270,14 @@ local function buildTop()
 	slab.s2 = ns.Text(slab, S.s2, C.traySub)
 	slab.s2:SetPoint("TOPLEFT", slab.s1, "BOTTOMLEFT", 0, -U(S.gap))
 	slab:Hide()
-	local fold = ns.RedSquare(top, P.fold, "GlyphMinus")
+end
+
+local function buildTop()
+	local top = F.mapTop
+	buildDungeon(top)
+	buildNone(top)
+	buildSlab(top)
+	local fold = ns.RedSquare(top, L.map.fold, "GlyphMinus")
 	F.mapFold = fold
 	fold:SetScript("OnClick", function()
 		ns.FoldMap(not ns.S.mapShut)

@@ -8,11 +8,16 @@ local F = ns.F
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local ICON_FRAME = "Interface\\Common\\WhiteIconFrame"
 local HILIGHT = "Interface\\Buttons\\ButtonHilight-Square"
+local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
+local POOR = { 0x9d / 255, 0x9d / 255, 0x9d / 255 }
 
 local U = ns.U
 
 local K = {}
 ns.DrawerKit = K
+K.WHITE = WHITE
+K.XP_ICON = "Interface\\Icons\\XP_Icon"
+K.PARTY_ICON = "PartyIcon" -- copied from Clean Quest Tracker
 
 ----------------------------------------
 -- Helpers the UI/Drawer files share
@@ -26,6 +31,31 @@ local function gradient(t, orient, a, b)
 end
 K.Gradient = gradient
 
+-- The colour code that starts c in a string ("|cffrrggbb"); end it with "|r".
+function K.Code(c)
+	return ("|cff%02x%02x%02x"):format(c[1] * 255, c[2] * 255, c[3] * 255)
+end
+
+-- The n-th of a pool, made by make(...) the first time it is asked for.
+function K.Pooled(pool, n, make, ...)
+	local it = pool[n]
+	if not it then
+		it = make(...)
+		pool[n] = it
+	end
+	return it
+end
+
+-- Hides the pool from the n-th on; `clear`: a field each hidden one drops.
+function K.HideFrom(pool, n, clear)
+	for i = n, #pool do
+		pool[i]:Hide()
+		if clear then
+			pool[i][clear] = nil
+		end
+	end
+end
+
 function K.Width(fs)
 	return (fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth() or fs:GetStringWidth()) / L.k
 end
@@ -35,6 +65,23 @@ function K.Fit(fs, text, room)
 	fs:SetText(text)
 	local w = math.max(0, math.min(K.Width(fs), room))
 	fs:SetWidth(U(w))
+	return w
+end
+
+-- Shows fs with `text` at line `top` in `anchor` (units): a smaller font on a line of `rowFont` (default: its own size)
+-- shares its baseline; it ends at `right`, else starts at `left`; `room` (default 9999) cuts it. Returns its width.
+function K.PlaceText(fs, anchor, text, size, c, top, rowFont, left, right, room, family)
+	ns.SetFontSize(fs, size, family)
+	fs:SetTextColor(c[1], c[2], c[3])
+	fs:ClearAllPoints()
+	local y = top + ((rowFont or size) - size) * L.tray.base
+	local w = K.Fit(fs, text, room or 9999)
+	if right then
+		fs:SetPoint("TOPRIGHT", anchor, "TOPLEFT", U(right), -U(y))
+	else
+		fs:SetPoint("TOPLEFT", anchor, "TOPLEFT", U(left), -U(y))
+	end
+	fs:Show()
 	return w
 end
 
@@ -144,6 +191,14 @@ function K.MakeItemButton(card)
 	return b
 end
 
+-- An item button's icon and its quality border (poor grey with no quality).
+function K.FillItem(b, it)
+	b.icon:SetTexture(it.texture or QUESTION)
+	local qc = it.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[it.quality]
+	local c = qc and { qc.r, qc.g, qc.b } or POOR
+	b.border:SetVertexColor(c[1], c[2], c[3], 1)
+end
+
 function K.MakePanelChip(card)
 	local H = L.tray.chip
 	local c = CreateFrame("Frame", nil, card)
@@ -176,7 +231,7 @@ function K.MakePanelChip(card)
 end
 
 -- The quest's place for the header's World map: its zone, else the turn-in's.
-function K.QuestPlace(q)
+local function questPlace(q)
 	local Q = ns.Questie
 	local rec = Q.Quest(q.id)
 	local zid = rec and type(rec.zoneOrSort) == "number" and rec.zoneOrSort > 0 and rec.zoneOrSort or nil
@@ -214,7 +269,7 @@ local function buildHead(pane)
 		local M, S = ns.M, ns.S
 		local q = M and S.sel and M.byId[S.sel]
 		if q then
-			ns.ShowOnMap(K.QuestPlace(q))
+			ns.ShowOnMap(questPlace(q))
 		end
 	end)
 end

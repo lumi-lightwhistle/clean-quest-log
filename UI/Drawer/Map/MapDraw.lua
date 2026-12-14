@@ -262,22 +262,10 @@ local function drawDungeon(ctx, on)
 	dgn:Show()
 end
 
--- Draws the map for ctx (ChainRender.lua): sets the slot's height and everything in the map.
-function ns.RenderMap(ctx)
-	if not F.map then
-		return
-	end
+-- The view for ctx at w x h units (folded: zoomed on where to go); places the canvas and draws its art when the zone,
+-- size or overlays changed. Returns the view.
+local function placeView(ctx, w, h, shut)
 	local P, S = L.map, ns.S
-	local w = L.wing.w
-	local shut = S.mapShut and true or false
-	local h = shut and P.strip or math.floor(w * P.aspect * 10 + 0.5) / 10
-	K.SizeMapSlot(h + L.wing.map.rule)
-	F.map:SetHeight(U(h))
-	if not ctx then
-		F.map:Hide()
-		return
-	end
-	F.map:Show()
 	local v
 	if shut then
 		local fx, fy = Logic.MapFocus(ctx.pl, ctx.z, ctx.step, S.obj)
@@ -299,6 +287,12 @@ function ns.RenderMap(ctx)
 		F.mapArtKey = key
 		F.mapHasArt = K.DrawArt(ctx.ui, v.iw, v.ih)
 	end
+	return v
+end
+
+-- The areas, chips, pins, beads, pointers and the dungeon's label; a quest with no places (ctx.none) gets none.
+local function drawLayers(ctx, v, shut)
+	local P = L.map
 	local blank = ctx.none
 	if blank then
 		K.HideFrom(F.mapAreas, 1)
@@ -319,6 +313,12 @@ function ns.RenderMap(ctx)
 		drawPins(ctx, v, chipsEnd and (chipsEnd + P.edge.m) or P.edge.top, ctx.dungeon ~= nil and not shut)
 	end
 	drawDungeon(ctx, not shut and not blank)
+end
+
+-- The words over the map: no places, a picked place with none known, the folded strip's label; then the fold button.
+local function drawLabels(ctx, shut)
+	local P = L.map
+	local blank = ctx.none
 	F.mapNone:SetShown(blank)
 	F.mapNone.n1:SetShown(not shut)
 	F.mapNone.n2:SetShown(not shut)
@@ -344,6 +344,26 @@ function ns.RenderMap(ctx)
 	ns.Media(fold.glyph, shut and "GlyphPlus" or "GlyphMinus")
 	fold:ClearAllPoints()
 	fold:SetPoint("TOPRIGHT", F.map, "TOPRIGHT", -U(P.fold.r), -U(shut and P.fold.tStrip or P.fold.t))
-	ns.PlaceMe()
 end
 
+-- Draws the map for ctx (ChainRender.lua): sets the slot's height and everything in the map.
+function ns.RenderMap(ctx)
+	if not F.map then
+		return
+	end
+	local P, S = L.map, ns.S
+	local w = L.wing.w
+	local shut = S.mapShut and true or false
+	local h = shut and P.strip or math.floor(w * P.aspect * 10 + 0.5) / 10
+	K.SizeMapSlot(h + L.wing.map.rule)
+	F.map:SetHeight(U(h))
+	if not ctx then
+		F.map:Hide()
+		return
+	end
+	F.map:Show()
+	local v = placeView(ctx, w, h, shut)
+	drawLayers(ctx, v, shut)
+	drawLabels(ctx, shut)
+	ns.PlaceMe()
+end

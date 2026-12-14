@@ -7,8 +7,6 @@ local F = ns.F
 local Logic = ns.Logic
 local K = ns.DrawerKit
 
-local XP_ICON = "Interface\\Icons\\XP_Icon"
-
 local U = ns.U
 
 ----------------------------------------
@@ -58,7 +56,7 @@ function ns.BuildTray()
 	K.MakeTrayParty(card)
 	F.trayRepLines = {}
 	F.trayXPIcon = card:CreateTexture(nil, "ARTWORK")
-	F.trayXPIcon:SetTexture(XP_ICON)
+	F.trayXPIcon:SetTexture(K.XP_ICON)
 	F.trayRule = K.MakeRule(card)
 	F.trayChips = {}
 	F.trayIcons = {}
@@ -87,38 +85,20 @@ local function diffColour(level)
 	return { r, g, b }
 end
 
--- One font string at a line, its top moved down so a smaller font shares the line's baseline (rowFont: the largest).
--- Right-justified ones end at `right`, the others start at `left` (units); `room` cuts the text. Returns its width.
+-- One font string on the card (K.PlaceText); no text hides it. Returns its width (units).
 local function put(fs, text, size, c, top, rowFont, left, right, room, family)
 	if not text or text == "" then
 		fs:Hide()
 		return 0
 	end
-	ns.SetFontSize(fs, size, family)
-	fs:SetTextColor(c[1], c[2], c[3])
-	fs:ClearAllPoints()
-	local y = top + (rowFont - size) * L.tray.base
-	local w = K.Fit(fs, text, room or 9999)
-	if right then
-		fs:SetPoint("TOPRIGHT", F.trayCard, "TOPLEFT", U(right), -U(y))
-	else
-		fs:SetPoint("TOPLEFT", F.trayCard, "TOPLEFT", U(left), -U(y))
-	end
-	fs:Show()
-	return w
+	return K.PlaceText(fs, F.trayCard, text, size, c, top, rowFont, left, right, room, family)
 end
 
 K.TrayPut = put
 
 -- The reputations after the first: a line each (pool F.trayRepLines).
-local function repLine(i)
-	local pool = F.trayRepLines
-	local fs = pool[i]
-	if not fs then
-		fs = ns.Text(F.trayCard, L.tray.item.font, C.trayRep)
-		pool[i] = fs
-	end
-	return fs
+local function newRepLine()
+	return ns.Text(F.trayCard, L.tray.item.font, C.trayRep)
 end
 
 -- A picked step's "From" and "Hand in to" side by side; with no From, "Hand in to" takes the left column.
@@ -163,11 +143,10 @@ local function measureObj(fs, text, room, label)
 		fs:Hide()
 		return nil
 	end
-	local c = C.trayLabel
 	ns.SetFontSize(fs, O.font)
 	fs:SetTextColor(C.trayText[1], C.trayText[2], C.trayText[3])
 	fs:SetWidth(U(room))
-	fs:SetText(("|cff%02x%02x%02x%s|r  %s"):format(c[1] * 255, c[2] * 255, c[3] * 255, label or "Objective", text))
+	fs:SetText(K.Code(C.trayLabel) .. (label or "Objective") .. "|r  " .. text)
 	local lh = fs.GetLineHeight and fs:GetLineHeight() or 0
 	local n = math.max(lh > 0 and math.floor(fs:GetStringHeight() / lh + 0.5) or 1, fs:GetNumLines())
 	return math.max(1, math.min(O.lines, n))
@@ -183,6 +162,109 @@ local function cardHeight(t)
 	return Logic.TrayLayout(t, T).h
 end
 
+-- The badge line: the badge, then from the right the close X, status, level and party.
+local function renderBadge(t, q, p)
+	local T = L.tray
+	local fs = F.trayText
+	local right = T.w - T.padR
+	local room = right - T.padL
+	local B, xr = T.badge, right - K.TrayClose(ns.S.pick or ns.S.obj, p.badge, right)
+	local rowFont = (t.status or t.level) and math.max(B.font, B.status) or B.font
+	local sw = t.status and put(fs.status, t.status[1], B.status, colour(t.status[2]), p.badge, rowFont, nil, xr)
+		or put(fs.status, nil)
+	sw = sw + put(fs.level, t.level and t.level[1], B.status, t.level and diffColour(t.level[2]) or C.trayText,
+		p.badge, rowFont, nil, xr) + right - xr
+	sw = sw + K.TrayParty(t.party, p.badge, rowFont, right - sw - (sw > 0 and T.party.before or 0))
+	put(fs.badge, t.badge:upper(), B.font, C.traySub, p.badge, rowFont, T.padL, nil, room - sw - (sw > 0 and 6 or 0))
+end
+
+-- The title (Morpheus, smaller when long) with its count at the right, and the line under it.
+local function renderTitle(t, q, p)
+	local T = L.tray
+	local fs = F.trayText
+	local right = T.w - T.padR
+	local room = right - T.padL
+	local Ti = T.title
+	local size = #t.title[1] > Ti.long and Ti.small or Ti.font
+	local rowFont = t.count and math.max(size, Ti.count) or size
+	local cw = put(fs.count, t.count, Ti.count, C.trayText, p.title, rowFont, nil, right)
+	local tc = t.title[2] == "diff" and diffColour(q and q.level) or colour(t.title[2])
+	put(fs.title, t.title[1], size, tc, p.title, rowFont, T.padL, nil, room - cw - (cw > 0 and 6 or 0), ns.MORPHEUS)
+	put(fs.sub, t.sub and t.sub[1], T.sub.font, t.sub and colour(t.sub[2]) or C.traySub, p.sub or 0, T.sub.font, T.padL,
+		nil, room)
+end
+
+-- The "gives" line: its label, and the XP with its icon at the right.
+local function renderGives(t, p)
+	local T = L.tray
+	local G = T.gives
+	local fs = F.trayText
+	local right = T.w - T.padR
+	local rowFont = t.xp and math.max(G.font, G.xp) or G.font
+	local xw = put(fs.xp, t.xp and Logic.Fmt(t.xp), G.xp, C.xpWhite, p.gives, rowFont, nil, right)
+	if t.xp then
+		ns.Place(F.trayXPIcon, F.trayCard, right - xw - G.iconGap - G.icon, p.gives + (rowFont - G.xp) * T.base,
+			G.icon, G.icon)
+		F.trayXPIcon:Show()
+	else
+		F.trayXPIcon:Hide()
+	end
+	local xr = t.xp and xw + G.iconGap + G.icon + 6 or 0
+	put(fs.label, t.label, G.font, C.trayLabel, p.gives, rowFont, T.padL, nil, right - T.padL - xr)
+end
+
+-- With item buttons: the money and the reputations stacked right of them. Returns the extra rep lines used.
+local function rewardsBeside(t, p, money, reps)
+	local T = L.tray
+	local I = T.item
+	local fs = F.trayText
+	local right = T.w - T.padR
+	local iw = K.TrayItems(t.choose, t.fixed, p.items)
+	local free = right - (T.padL + iw + I.after)
+	local y = p.items + I.textY
+	if money then
+		put(fs.money, money, I.font, C.trayText, y, I.font, nil, right, free)
+		y = y + I.font + I.lineGap
+	else
+		put(fs.money, nil)
+	end
+	put(fs.rep, reps[1], I.font, C.trayRep, y, I.font, nil, right, free)
+	for i = 2, #reps do
+		y = y + I.font + I.lineGap
+		local fs2 = K.Pooled(F.trayRepLines, i - 1, newRepLine)
+		fs2:SetJustifyH("RIGHT")
+		put(fs2, reps[i], I.font, C.trayRep, y, I.font, nil, right, free)
+	end
+	put(fs.plain, nil)
+	return math.max(0, #reps - 1)
+end
+
+-- With no items: the money and the first reputation on one dotted line, the rest a line each. Returns the extra lines.
+local function rewardsInline(t, p, money, reps)
+	local T = L.tray
+	local fs = F.trayText
+	local room = T.w - T.padR - T.padL
+	K.TrayItems({}, {}, 0)
+	put(fs.money, nil)
+	put(fs.rep, nil)
+	local parts = {}
+	if money then
+		parts[#parts + 1] = money
+	end
+	if reps[1] then
+		parts[#parts + 1] = K.Code(C.trayRep) .. reps[1] .. "|r"
+	end
+	local dot = K.Code(C.trayLabel) .. "  \194\183  |r"
+	put(fs.plain, p.plain and table.concat(parts, dot), T.plain.font, C.trayText, p.plain or 0, T.plain.font,
+		T.padL, nil, room)
+	for i = 2, p.plain and #reps or 0 do
+		local fs2 = K.Pooled(F.trayRepLines, i - 1, newRepLine)
+		fs2:SetJustifyH("LEFT")
+		put(fs2, reps[i], T.plain.font, C.trayRep, p.plain + (i - 1) * T.plain.adv, T.plain.font, T.padL, nil, room)
+	end
+	return p.plain and math.max(0, #reps - 1) or 0
+end
+
 -- The card for model t (Logic.Tray): returns its height. A chain with nothing picked is the tabs instead.
 local function renderCard(t, q, chain, rw)
 	local T = L.tray
@@ -193,26 +275,11 @@ local function renderCard(t, q, chain, rw)
 	end
 	K.HideTabs()
 	local fs = F.trayText
-	local right = T.w - T.padR
-	local room = right - T.padL
+	local room = T.w - T.padR - T.padL
 	t.objLines = measureObj(fs.obj, t.objText, room, t.objLabel)
 	local p = Logic.TrayLayout(t, T)
-	local B, xr = T.badge, right - K.TrayClose(ns.S.pick or ns.S.obj, p.badge, right)
-	local rowFont = (t.status or t.level) and math.max(B.font, B.status) or B.font
-	local sw = t.status and put(fs.status, t.status[1], B.status, colour(t.status[2]), p.badge, rowFont, nil, xr)
-		or put(fs.status, nil)
-	sw = sw + put(fs.level, t.level and t.level[1], B.status, t.level and diffColour(t.level[2]) or C.trayText,
-		p.badge, rowFont, nil, xr) + right - xr
-	sw = sw + K.TrayParty(t.party, p.badge, rowFont, right - sw - (sw > 0 and T.party.before or 0))
-	put(fs.badge, t.badge:upper(), B.font, C.traySub, p.badge, rowFont, T.padL, nil, room - sw - (sw > 0 and 6 or 0))
-	local Ti = T.title
-	local size = #t.title[1] > Ti.long and Ti.small or Ti.font
-	rowFont = t.count and math.max(size, Ti.count) or size
-	local cw = put(fs.count, t.count, Ti.count, C.trayText, p.title, rowFont, nil, right)
-	local tc = t.title[2] == "diff" and diffColour(q and q.level) or colour(t.title[2])
-	put(fs.title, t.title[1], size, tc, p.title, rowFont, T.padL, nil, room - cw - (cw > 0 and 6 or 0), ns.MORPHEUS)
-	put(fs.sub, t.sub and t.sub[1], T.sub.font, t.sub and colour(t.sub[2]) or C.traySub, p.sub or 0, T.sub.font, T.padL,
-		nil, room)
+	renderBadge(t, q, p)
+	renderTitle(t, q, p)
 	renderCols(t.cols, p.cols)
 	if p.obj then
 		fs.obj:ClearAllPoints()
@@ -222,71 +289,74 @@ local function renderCard(t, q, chain, rw)
 	renderGoal(t.goal, p.goal)
 	K.TrayChips(p.chips and t.chips or {}, p.chips)
 	K.SetRule(F.trayRule, F.trayCard, T.padL, p.rule, room, T.rule.h)
-	local G = T.gives
-	rowFont = t.xp and math.max(G.font, G.xp) or G.font
-	local xw = put(fs.xp, t.xp and Logic.Fmt(t.xp), G.xp, C.xpWhite, p.gives, rowFont, nil, right)
-	if t.xp then
-		ns.Place(F.trayXPIcon, F.trayCard, right - xw - G.iconGap - G.icon, p.gives + (rowFont - G.xp) * T.base,
-			G.icon, G.icon)
-		F.trayXPIcon:Show()
-	else
-		F.trayXPIcon:Hide()
-	end
-	local xr = t.xp and xw + G.iconGap + G.icon + 6 or 0
-	put(fs.label, t.label, G.font, C.trayLabel, p.gives, rowFont, T.padL, nil, room - xr)
-	local I = T.item
+	renderGives(t, p)
 	local money = t.money and ns.MoneyText(t.money)
-	local reps = t.reps or {}
-	local more = 0
-	if p.items then
-		local iw = K.TrayItems(t.choose, t.fixed, p.items)
-		local free = right - (T.padL + iw + I.after)
-		local y = p.items + I.textY
-		if money then
-			put(fs.money, money, I.font, C.trayText, y, I.font, nil, right, free)
-			y = y + I.font + I.lineGap
-		else
-			put(fs.money, nil)
-		end
-		put(fs.rep, reps[1], I.font, C.trayRep, y, I.font, nil, right, free)
-		for i = 2, #reps do
-			y = y + I.font + I.lineGap
-			local fs2 = repLine(i - 1)
-			fs2:SetJustifyH("RIGHT")
-			put(fs2, reps[i], I.font, C.trayRep, y, I.font, nil, right, free)
-		end
-		more = math.max(0, #reps - 1)
-		put(fs.plain, nil)
-	else
-		K.TrayItems({}, {}, 0)
-		put(fs.money, nil)
-		put(fs.rep, nil)
-		local parts = {}
-		if money then
-			parts[#parts + 1] = money
-		end
-		if reps[1] then
-			local c = C.trayRep
-			parts[#parts + 1] = ("|cff%02x%02x%02x%s|r"):format(c[1] * 255, c[2] * 255, c[3] * 255, reps[1])
-		end
-		local dot = ("|cff%02x%02x%02x  \194\183  |r"):format(C.trayLabel[1] * 255, C.trayLabel[2] * 255,
-			C.trayLabel[3] * 255)
-		put(fs.plain, p.plain and table.concat(parts, dot), T.plain.font, C.trayText, p.plain or 0, T.plain.font,
-			T.padL, nil, room)
-		for i = 2, p.plain and #reps or 0 do
-			local fs2 = repLine(i - 1)
-			fs2:SetJustifyH("LEFT")
-			put(fs2, reps[i], T.plain.font, C.trayRep, p.plain + (i - 1) * T.plain.adv, T.plain.font, T.padL, nil, room)
-		end
-		more = p.plain and math.max(0, #reps - 1) or 0
-	end
-	for i = more + 1, #F.trayRepLines do
-		F.trayRepLines[i]:Hide()
-	end
+	local more = (p.items and rewardsBeside or rewardsInline)(t, p, money, t.reps or {})
+	K.HideFrom(F.trayRepLines, more + 1)
 	local A = T.after
 	put(fs.after, t.after and t.after.text, A.font, t.after and colour(t.after.colour) or C.traySub, p.after or 0,
 		A.font, T.padL, nil, room)
 	return p.h
+end
+
+-- What Logic.Tray reads beyond the quest: the turn-in, the dungeon it is inside, the chain's rewards and picked step,
+-- the step's items and party, and the quest's own rewards (read only when shown).
+local function trayInfo(q, chain, ctx, obj)
+	local M, S = ns.M, ns.S
+	local Q = ns.Questie
+	local info = { turnin = Q.Turnin(q.id), inside = insideOf(ctx) }
+	local pr = chain and S.pick and chain.rows[S.pick]
+	if chain then
+		info.rewards = Logic.ChainRewards(chain, Q.RepOf)
+		info.step = pr and M.byId[pr.id] or nil
+	end
+	if pr then
+		info.stepItems = Q.PanelItems(pr.id)
+		local who, size = ns.Party.Who(pr)
+		info.party = #who > 0 and { who = who, size = size } or nil
+	end
+	if not chain or (not pr and obj ~= nil) then
+		info.quest = Q.QuestRewards(q.id)
+	end
+	return info
+end
+
+-- On a chain the card glides to its new height on the footer's foot (TrayMotion.lua): top, h, cardY, lift, seamY.
+local function chainCard(t, q, chain, info)
+	local T, Sec, W, S = L.tray, L.sec, L.wing, ns.S
+	ns.HidePlaces()
+	local want = math.max(T.h, cardHeight(t))
+	local h = ns.TrayMotion(S.sel .. ":" .. tostring(S.pick) .. ":" .. tostring(S.obj), want, function()
+		renderCard(t, q, chain, info.rewards)
+	end)
+	local top = Sec.b0 - h
+	return top, h, 0, (W.y + W.h) - (Sec.b0 - want - T.seam), top - T.seam
+end
+
+-- With no chain: the panel runs from the map down, the objectives (Places.lua) over the card. Returns top, h, cardY,
+-- lift (0).
+local function placesCard(t, q, ctx)
+	local Sec, W, H = L.sec, L.wing, L.head
+	ns.TrayMotion(nil)
+	local e = ns.Snapshot.Details.Get(q.id)
+	local top = W.y + H.cap + H.line + (F.mapH or 0)
+	local g = Logic.TrayGoals(q.goals, e and e.obj)
+	for _, o in ipairs(ctx and ctx.pl and ctx.pl.objs or {}) do
+		local r = o.gi and g.rows[o.gi]
+		if r then
+			r.key, r.z = o.i, o.z
+		end
+	end
+	local cardY = 0
+	if g.total == 0 and (g.text or "") == "" then
+		ns.HidePlaces()
+	else
+		cardY = ns.RenderPlaces(g)
+	end
+	renderCard(t, q)
+	F.trayCard:ClearAllPoints()
+	F.trayCard:SetPoint("TOPLEFT", F.tray, "TOPLEFT", 0, -U(cardY))
+	return top, Sec.b0 - top, cardY, 0
 end
 
 -- Draws the panel for the selected quest while the pane is open: on a chain it sits on the footer's foot, at least
@@ -301,65 +371,19 @@ function ns.RenderTray()
 	if not q then
 		return
 	end
-	local T, Sec, W, H = L.tray, L.sec, L.wing, L.head
 	local chain = ns.SelectedChain()
 	local ctx = F.mapCtx
 	ctx = ctx and ctx.sel == S.sel and ctx or nil
-	local Q = ns.Questie
 	local obj = ctx and ctx.tray or nil
-	local info = { turnin = Q.Turnin(q.id), inside = insideOf(ctx) }
-	if chain then
-		info.rewards = Logic.ChainRewards(chain, Q.RepOf)
-		local r = S.pick and chain.rows[S.pick]
-		info.step = r and M.byId[r.id] or nil
-	end
-	local pr = chain and S.pick and chain.rows[S.pick]
-	if pr then
-		info.stepItems = Q.PanelItems(pr.id)
-		local who, size = ns.Party.Who(pr)
-		info.party = #who > 0 and { who = who, size = size } or nil
-	end
-	if not chain or (not (S.pick and chain.rows[S.pick]) and obj ~= nil) then -- own rewards, read only when shown
-		info.quest = Q.QuestRewards(q.id)
-	end
+	local info = trayInfo(q, chain, ctx, obj)
 	local t = Logic.Tray(q, chain, S.pick, info, obj)
 	F.trayState = t.state
 	F.trayModel = t
 	local top, h, cardY, lift, seamY
-	if chain then -- what it shows changing glides it to its new height (UI/Drawer/Panel/TrayMotion.lua)
-		ns.HidePlaces()
-		cardY = 0
-		local want = math.max(T.h, cardHeight(t))
-		h = ns.TrayMotion(S.sel .. ":" .. tostring(S.pick) .. ":" .. tostring(S.obj), want, function()
-			renderCard(t, q, chain, info.rewards)
-		end)
-		top = Sec.b0 - h
-		seamY = top - T.seam
-		lift = (W.y + W.h) - (Sec.b0 - want - T.seam)
+	if chain then
+		top, h, cardY, lift, seamY = chainCard(t, q, chain, info)
 	else
-		ns.TrayMotion(nil)
-		local e = ns.Snapshot.Details.Get(q.id)
-		top = W.y + H.cap + H.line + (F.mapH or 0)
-		h = Sec.b0 - top
-		local g = Logic.TrayGoals(q.goals, e and e.obj)
-		for _, o in ipairs(ctx and ctx.pl and ctx.pl.objs or {}) do
-			local r = o.gi and g.rows[o.gi]
-			if r then
-				r.key, r.z = o.i, o.z
-			end
-		end
-		if g.total == 0 and (g.text or "") == "" then
-			ns.HidePlaces()
-			cardY = 0
-		else
-			cardY = ns.RenderPlaces(g)
-		end
-		renderCard(t, q)
-		lift = 0
-	end
-	if not chain then
-		F.trayCard:ClearAllPoints()
-		F.trayCard:SetPoint("TOPLEFT", F.tray, "TOPLEFT", 0, -U(cardY))
+		top, h, cardY, lift = placesCard(t, q, ctx)
 	end
 	ns.PlaceTray(top, h, cardY, seamY)
 	for _, b in ipairs(F.trayIcons) do -- a hovered icon whose item changed shows the new item's tooltip

@@ -6,26 +6,15 @@ local C = ns.C
 local K = ns.DrawerKit
 local U = ns.U
 
-local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
-local POOR = { 0x9d / 255, 0x9d / 255, 0x9d / 255 }
-
 ----------------------------------------
 -- The chips and the item buttons
 ----------------------------------------
-local function hideFrom(pool, n)
-	for i = n, #pool do
-		pool[i]:Hide()
-		pool[i].item = nil
-	end
-end
-
 function K.TrayChips(chips, top)
 	local T = L.tray
 	local H = T.chip
 	local x = T.padL
 	for i, ch in ipairs(chips) do
-		local c = F.trayChips[i] or K.MakePanelChip(F.trayCard)
-		F.trayChips[i] = c
+		local c = K.Pooled(F.trayChips, i, K.MakePanelChip, F.trayCard)
 		c.icon:ClearAllPoints()
 		if ns.SetIcon(c.icon, ch.icon) then -- the swirl, bigger than its box
 			c.icon:SetSize(U(H.icon * L.swirl), U(H.icon * L.swirl))
@@ -41,7 +30,7 @@ function K.TrayChips(chips, top)
 		c:Show()
 		x = x + w + H.between
 	end
-	hideFrom(F.trayChips, #chips + 1)
+	K.HideFrom(F.trayChips, #chips + 1, "item")
 end
 
 -- The item buttons from the row's left edge, `gap` apart: the choose-one items, then the rest `split` apart with a
@@ -60,13 +49,9 @@ function K.TrayItems(choose, fixed, top)
 			x = prev + I.split
 		end
 		n = n + 1
-		local b = F.trayIcons[n] or K.MakeItemButton(F.trayCard)
-		F.trayIcons[n] = b
+		local b = K.Pooled(F.trayIcons, n, K.MakeItemButton, F.trayCard)
 		b.item = it
-		b.icon:SetTexture(it.texture or QUESTION)
-		local qc = it.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[it.quality]
-		local c = qc and { qc.r, qc.g, qc.b } or POOR
-		b.border:SetVertexColor(c[1], c[2], c[3], 1)
+		K.FillItem(b, it)
 		b.count:SetText((it.count or 1) > 1 and tostring(it.count) or "")
 		ns.Place(b, F.trayCard, x, top, I.size, I.size)
 		b:Show()
@@ -78,15 +63,46 @@ function K.TrayItems(choose, fixed, top)
 	for i, it in ipairs(fixed) do
 		add(it, i == 1 and #choose > 0)
 	end
-	hideFrom(F.trayIcons, n + 1)
+	K.HideFrom(F.trayIcons, n + 1, "item")
 	return n > 0 and (x - I.gap - T.padL) or 0
+end
+
+----------------------------------------
+-- A pick's close X: lets the picked step or place go, as a second click on it does
+----------------------------------------
+local function makeTrayClose(card)
+	local b = CreateFrame("Button", nil, card)
+	F.trayClose = b
+	for _, a in ipairs({ { "SetNormal", "RedButton-Exit", "Interface\\Buttons\\UI-Panel-MinimizeButton-Up" },
+		{ "SetPushed", "RedButton-exit-pressed", "Interface\\Buttons\\UI-Panel-MinimizeButton-Down" },
+		{ "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight" } }) do
+		if ns.HasAtlas(a[2]) then -- the window's close art
+			b[a[1] .. "Atlas"](b, a[2])
+		else
+			b[a[1] .. "Texture"](b, a[3])
+		end
+	end
+	b:SetScript("OnClick", function()
+		ns.S.pick, ns.S.obj = nil, nil
+		ns.RenderDrawer()
+	end)
+	b:Hide()
+end
+
+-- The X at the badge line's right (top: the line's top) when on; returns the room it takes from `right`.
+function K.TrayClose(on, top, right)
+	local X, B = L.tray.close, L.tray.badge
+	F.trayClose:SetShown(on and true or false)
+	if not on then
+		return 0
+	end
+	ns.Place(F.trayClose, F.trayCard, right - X.size, top + (math.max(B.font, B.status) - X.size) / 2, X.size, X.size)
+	return X.size + X.gap
 end
 
 ----------------------------------------
 -- A picked step's party: the chain rows' icon and count left of the level, names on hover
 ----------------------------------------
-local PARTY_ICON = "PartyIcon" -- as the rows
-
 local function partyEnter(self)
 	local pt = self.party
 	if not pt then
@@ -115,7 +131,7 @@ end
 function K.MakeTrayParty(card)
 	local Pa = L.tray.party
 	F.trayPartyIcon = card:CreateTexture(nil, "ARTWORK")
-	ns.Media(F.trayPartyIcon, PARTY_ICON)
+	ns.Media(F.trayPartyIcon, K.PARTY_ICON)
 	F.trayPartyIcon:SetSize(U(Pa.icon), U(Pa.icon))
 	local hit = CreateFrame("Frame", nil, card)
 	F.trayPartyHit = hit
@@ -123,40 +139,7 @@ function K.MakeTrayParty(card)
 	hit:SetScript("OnEnter", partyEnter)
 	hit:SetScript("OnLeave", partyLeave)
 	hit:Hide()
-	K.MakeTrayClose(card)
-end
-
-----------------------------------------
--- A pick's close X: lets the picked step or place go, as a second click on it does
-----------------------------------------
-function K.MakeTrayClose(card)
-	local b = CreateFrame("Button", nil, card)
-	F.trayClose = b
-	for _, a in ipairs({ { "SetNormal", "RedButton-Exit", "Interface\\Buttons\\UI-Panel-MinimizeButton-Up" },
-		{ "SetPushed", "RedButton-exit-pressed", "Interface\\Buttons\\UI-Panel-MinimizeButton-Down" },
-		{ "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight" } }) do
-		if ns.HasAtlas(a[2]) then -- the window's close art
-			b[a[1] .. "Atlas"](b, a[2])
-		else
-			b[a[1] .. "Texture"](b, a[3])
-		end
-	end
-	b:SetScript("OnClick", function()
-		ns.S.pick, ns.S.obj = nil, nil
-		ns.RenderDrawer()
-	end)
-	b:Hide()
-end
-
--- The X at the badge line's right (top: the line's top) when on; returns the room it takes from `right`.
-function K.TrayClose(on, top, right)
-	local X, B = L.tray.close, L.tray.badge
-	F.trayClose:SetShown(on and true or false)
-	if not on then
-		return 0
-	end
-	ns.Place(F.trayClose, F.trayCard, right - X.size, top + (math.max(B.font, B.status) - X.size) / 2, X.size, X.size)
-	return X.size + X.gap
+	makeTrayClose(card)
 end
 
 -- The party pt ({ who, size } or nil) on the badge line at `top`, ending at `right` (units); returns the room it takes.
