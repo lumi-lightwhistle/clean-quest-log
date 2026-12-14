@@ -80,22 +80,22 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Ei
 - L480 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L502 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_ideas.lua (550 lines, 13 tests)
+### tests/test_ideas.lua (533 lines, 13 tests)
 ideas: the 14 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the
   toolbar and the badge in build 1, Wax seal, gone with the drawer's tab in build 2, and End caps and Shimmer, gone with the old XP bar in the...
 - L74 the 14 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on
-- L115 the cog's menu: six groups, plain labels; no idea entries, no Frame group; ticks switch live
-- L189 the cog's checkboxes keep the old saved values: rewards pin, the pick's area, hover; the radios too
-- L235 the cog's Questie section: only with Questie loaded; its two ticks saved only when off, greyed in turn
-- L287 each switch re-applies only what it touches; no change, no work; a hidden window waits for its show
-- L336 XP bar: spark
-- L345 Row light: the selected band orange and its title in the quest's colour; white 7 % hover; no page fade
-- L384 Type icons: a dungeon row has its letter, no icon or word; no type icon in the chip or before the link
-- L410 Edge burn and Panel trim: gone, the panes' own inner lines stay
-- L421 Chain path: the threads between the beads; off, none (Wax seal went with the tab, build 2)
-- L439 Search: a glass at the header's left that grows into a well over the tabs; off, no search and no filter
-- L502 Stone and metal: warm, top light, dark edges, polished frame; the title knots stay hidden
-- L533 all off, then Turn all on: every idea back, each part re-applied once
+- L114 the cog's menu: six groups, plain labels; no idea entries, no Frame group; ticks switch live
+- L188 the cog's checkboxes keep the old saved values: rewards pin, the pick's area, hover; the radios too
+- L238 the cog without Questie: Map's areas a greyed line, no radios; no Questie group; nothing breaks
+- L270 each switch re-applies only what it touches; no change, no work; a hidden window waits for its show
+- L319 XP bar: spark
+- L328 Row light: the selected band orange and its title in the quest's colour; white 7 % hover; no page fade
+- L367 Type icons: a dungeon row has its letter, no icon or word; no type icon in the chip or before the link
+- L393 Edge burn and Panel trim: gone, the panes' own inner lines stay
+- L404 Chain path: the threads between the beads; off, none (Wax seal went with the tab, build 2)
+- L422 Search: a glass at the header's left that grows into a well over the tabs; off, no search and no filter
+- L485 Stone and metal: warm, top light, dark edges, polished frame; the title knots stay hidden
+- L516 all off, then Turn all on: every idea back, each part re-applied once
 
 ### tests/test_keys.lua (179 lines, 8 tests)
 keys: the L key toggles on the right half; its override bindings wait out combat and survive it; the Esc catcher closes the popup, then the whole window (in and

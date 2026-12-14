@@ -2,7 +2,7 @@
 -- toolbar and Ready badge, gone with the toolbar and the badge in build 1, Wax seal, gone with the drawer's tab in
 -- build 2, and End caps and Shimmer, gone with the old XP bar in the cleanup): the mock's chip
 -- names, groups and order, all on by default; the cog's menu
--- (Layout, Look, Quest chain, Map, Questie, Quest list, 14 Dec 2026; the idea groups and Turn all on left it, 13 Dec); every switch re-applies only what
+-- (Layout, Look, Quest chain, Map, Quest list, 14 Dec 2026; the idea groups and Turn all on left it, 13 Dec); every switch re-applies only what
 -- it touches; and each idea's off state looks like the mock with that chip off (index.html 234-328).
 
 local IN = { "spark", "light", "icons", "rules", "dropcap", "burn", "path", "trim" }
@@ -96,7 +96,7 @@ T.test("the 14 ideas: the mock's chips in its order and groups, all on by defaul
 	end)
 
 ----------------------------------------
--- The cog's menu (the user, 14 Dec): Layout, Look, Quest chain, Map, Questie (with Questie only), Quest list.
+-- The cog's menu (the user, 14 Dec): Layout, Look, Quest chain, Map, Quest list.
 -- tests/harness.lua's T.FakeMenu records it.
 local TREE = {
 	Layout = "r:Quest log on the left | r:Quest log on the right | t:Picking a quest | r:Split list and quest"
@@ -106,9 +106,8 @@ local TREE = {
 	["Quest chain"] = "t:Show it | r:By the list | r:Far side of the map | r:As a tab on the quest | t:Step text"
 		.. " | r:What to do | r:Where | t:Show step text on | r:Your step and the one picked | r:Unfinished steps"
 		.. " | r:Every step | t:Step markers | r:Numbered | r:Plain | c:XP on each step",
-	Map = "c:Show the picked quest's area | c:Hovering a quest in the list shows it on the map"
-		.. " | b:The game's map can't be zoomed by add-ons",
-	Questie = "c:Glow where to go when hovering a quest | c:Skip our glow when Questie already glows it",
+	Map = "t:Show quest areas with | r:Questie | r:Blizzard | r:Both | -- | c:Hovering a quest in the list shows it"
+		.. " on the map | b:The game's map can't be zoomed by add-ons",
 	["Quest list"] = "c:Show quest XP",
 }
 
@@ -118,7 +117,7 @@ T.test("the cog's menu: six groups, plain labels; no idea entries, no Frame grou
 	ns.F.cog:GetScript("OnClick")(ns.F.cog)
 	T.eq(m.opened, 1)
 	T.eq(m.owner, ns.F.cog)
-	T.eq(m.Shape(m.items), "t:Clean Quest Log | b:Layout | b:Look | b:Quest chain | b:Map | b:Questie | b:Quest list")
+	T.eq(m.Shape(m.items), "t:Clean Quest Log | b:Layout | b:Look | b:Quest chain | b:Map | b:Quest list")
 	for name, want in pairs(TREE) do
 		T.eq(m.Shape(m.Find(m.items, name).items), want, name)
 	end
@@ -203,13 +202,17 @@ T.test("the cog's checkboxes keep the old saved values: rewards pin, the pick's 
 	T.eq(pin.isSel(), true)
 	pin.setSel()
 	T.eq(CleanQuestLogDB.mapRwPin, "flow", "off = flow")
-	-- Map > Show the picked quest's area: db.mapShows "blob" (on, unset) / "pins" (off)
-	local area = m.Find(m.items, "Map", "Show the picked quest's area")
-	T.eq(area.isSel(), true, "on by default")
-	T.eq(area.setSel(), MenuResponse.Refresh)
-	T.eq(CleanQuestLogDB.mapShows, "pins", "off = pins")
-	area.setSel()
-	T.eq(CleanQuestLogDB.mapShows, "blob", "on = blob")
+	-- Map > Show quest areas with: db.mapAreas "questie" (the default with Questie, unset) / "bz" / "both"
+	local areas = m.Block(m.Find(m.items, "Map").items, "Show quest areas with")
+	T.eq(#areas, 3)
+	T.eq(areas[1].isSel(), true, "Questie by default")
+	T.eq(CleanQuestLogDB.mapAreas, nil, "unset until picked")
+	for i, key in ipairs({ "bz", "both", "questie" }) do
+		local r = areas[i % 3 + 1]
+		T.eq(r.setSel(), MenuResponse.Refresh, "the menu stays open")
+		T.eq(CleanQuestLogDB.mapAreas, key)
+		T.eq(r.isSel(), true)
+	end
 	-- Map > Hovering a quest...: db.mapHover "on" / "off"
 	local hov = m.Find(m.items, "Map", "Hovering a quest in the list shows it on the map")
 	T.eq(hov.isSel(), true)
@@ -232,38 +235,18 @@ T.test("the cog's checkboxes keep the old saved values: rewards pin, the pick's 
 	T.eq(CleanQuestLogDB.mapChain, "far")
 end)
 
-T.test("the cog's Questie section: only with Questie loaded; its two ticks saved only when off, greyed in turn", function()
+T.test("the cog without Questie: Map's areas a greyed line, no radios; no Questie group; nothing breaks", function()
 	local m = T.FakeMenu()
 	local ns = open()
+	Questie = nil -- its database alone doesn't count
 	ns.F.cog:GetScript("OnClick")(ns.F.cog)
-	local glow = m.Find(m.items, "Questie", "Glow where to go when hovering a quest")
-	local skip = m.Find(m.items, "Questie", "Skip our glow when Questie already glows it")
-	T.eq(glow.isSel(), true, "the glow on by default")
-	T.eq(skip.isSel(), true, "the skip on by default")
-	T.eq(CleanQuestLogDB.mapHoverGlow, nil, "the default not saved")
-	T.eq(skip.enabled(), true)
-	T.eq(glow.setSel(), MenuResponse.Refresh)
-	T.eq(CleanQuestLogDB.mapHoverGlow, false, "off saved")
-	T.eq(skip.enabled(), false, "the skip greyed without the glow")
-	glow.setSel()
-	T.eq(CleanQuestLogDB.mapHoverGlow, nil, "on again: unset")
-	T.eq(skip.setSel(), MenuResponse.Refresh)
-	T.eq(CleanQuestLogDB.mapGlowSkip, false)
-	ns.SetMapHover("off")
-	T.eq(glow.enabled(), false, "the glow greyed while hovering shows nothing")
-	-- saved values at load: only false kept
-	ns = T.Load({ db = { mapHoverGlow = false, mapGlowSkip = "yes" } })
-	T.eq(CleanQuestLogDB.mapHoverGlow, false)
-	T.eq(CleanQuestLogDB.mapGlowSkip, nil, "anything but false dropped")
-	T.eq(ns.MapHoverGlow(), false)
-	T.eq(ns.MapGlowSkip(), true)
-	-- no Questie (its database alone doesn't count): no section, nothing breaks
-	m = T.FakeMenu()
-	ns = open(nil, nil, nil)
-	Questie = nil
-	ns.F.cog:GetScript("OnClick")(ns.F.cog)
-	T.eq(m.Find(m.items, "Questie"), nil, "no Questie section")
 	T.eq(m.Shape(m.items), "t:Clean Quest Log | b:Layout | b:Look | b:Quest chain | b:Map | b:Quest list")
+	local map = m.Find(m.items, "Map").items
+	T.eq(m.Shape(map), "b:Quest areas: the game's own (Questie adds every quest) | c:Hovering a quest in the list"
+		.. " shows it on the map | b:The game's map can't be zoomed by add-ons")
+	T.eq(map[1].enabled, false, "greyed")
+	T.eq(m.Find(map, "Questie"), nil, "no radios")
+	T.eq(ns.MapAreas(), "bz")
 end)
 
 ----------------------------------------

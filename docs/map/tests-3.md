@@ -54,19 +54,21 @@ maprules: the zone map's pure rules (build 3; UI/Drawer/Map/MapRules.lua and Pla
 - L177 MapStripLine: the folded strip's line
 - L190 MapFit: Map mode's zoom and centre on the open spawns, the turn-in when ready, a door, else the whole zone
 
-### tests/test_marks.lua (383 lines, 10 tests)
-marks (MM4; the user, 14 Dec: only what the game draws, plus the hover's glow): the game's own quest area on Blizzard's docked map (UI/Frame/MapMarks.lua). The
-  settings saved and validated, their checkboxes and the zoom note in the cog's Map and Questie groups; the pick's blob (our QuestPOIFrame...
-- L109 the settings: saved, validated, the defaults left unset; the old Other quests dropped
-- L130 the cog: Map > the picked quest's area, hover, the zoom note; Questie > glow, skip; the menu stays open
-- L159 blob: our QuestPOIFrame at the quest's map draws the pick, Blizzard's textures and alphas
-- L181 a quest the game has no POI for on this map: no area at all (never a wrong one); pins: nothing
-- L189 hover: a quest row under the pointer shows the game's area, dimmer than the pick; off does nothing
-- L241 glow: a hovered quest's spawn points in the shown zone, one glow each, over the blobs; none for the pick
-- L282 glow: capped at L.mm.marks.max a draw
-- L302 Questie's own glow: skipped for its focused quest with always-glow on (a number or "id index"); not when off
-- L342 no Questie: the hover shows the game's area only, no glow, no error
-- L359 another zone browsed: ours hidden; back on the quest's zone: redrawn; released or not docked: none
+### tests/test_marks.lua (469 lines, 12 tests)
+marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest areas on Blizzard's docked map (UI/Frame/MapMarks.lua), the picked quest and a
+  hovered list row's quest alike. The setting (db.mapAreas) saved and validated, the old fields cleared, "bz" without Questie; its radios,...
+- L155 the setting: one choice, validated, unset until picked; the old fields cleared; without Questie bz
+- L186 the cog: Map > Show quest areas with Questie / Blizzard / Both, hover, the zoom note; no Questie group
+- L209 the cog without Questie: no radios, one greyed line; no error
+- L228 blob: our QuestPOIFrame at the quest's map draws the pick, Blizzard's textures and alphas
+- L250 a quest the game has no POI for on this map: no area at all (never a wrong one)
+- L255 hover with the game's areas: a quest row under the pointer shows its area, dimmer than the pick; off: nothing
+- L284 each choice draws the pick and the hover the same way: Questie glow, Blizzard area, Both
+- L320 glow: capped at L.mm.marks.max a draw, the pick's and the hover's together
+- L344 Questie's own glow: no glow of ours for its focused quest with always-glow on (a number or "id index")
+- L378 the game's super-tracked quest: no area of ours for it (either API form, redrawn on change); none present
+- L411 no Questie: the game's areas whatever is saved, never a glow; nothing of Questie's at all: nothing; no error
+- L445 another zone browsed: ours hidden; back on the quest's zone: redrawn; released or not docked: none
 
 ### tests/test_overview.lua (780 lines, 17 tests)
 overview: the chain panel's tabs, pure rules (the chain overview round, picked 13 Dec 2026: Overview O8, Route R2, Rewards W1, XP & rep G1;

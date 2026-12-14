@@ -89,10 +89,10 @@ function ns.SetAllIdeas(on)
 end
 
 ----------------------------------------
--- The cog's menu (the user, 14 Dec): Layout, Look, Quest chain, Map, Questie (only while it's loaded) and Quest list,
--- each a submenu of titled radios and checkboxes. Labels only: every saved field keeps its values (a two-choice one
--- shown as a checkbox maps on / off to them). The layout's radios re-lay the window out under the menu and shut it;
--- the rest keep it open and redraw live. The ideas have no entries (ns.SetIdea works).
+-- The cog's menu (the user, 14 Dec): Layout, Look, Quest chain, Map and Quest list, each a submenu of titled radios
+-- and checkboxes; a two-choice saved field shown as a checkbox maps on / off to its two values. Map's quest areas are
+-- one choice (Questie / Blizzard / Both), only while Questie is loaded. The layout's radios re-lay the window out
+-- under the menu and shut it; the rest keep it open and redraw live. The ideas have no entries (ns.SetIdea works).
 ----------------------------------------
 local function keepOpen()
 	local R = rawget(_G, "MenuResponse")
@@ -117,6 +117,9 @@ local CHAINS = { { key = "near", label = "By the list" }, { key = "far", label =
 	{ key = "tab", label = "As a tab on the quest" } }
 -- The chain rows: the step line's text, which rows have it (db.chainRows), the beads.
 local LINES = { { key = "todo", label = "What to do" }, { key = "where", label = "Where" } }
+-- What shows the quest areas on the map (db.mapAreas); without Questie a greyed line instead.
+local AREAS = { { key = "questie", label = "Questie" }, { key = "bz", label = "Blizzard" },
+	{ key = "both", label = "Both" } }
 local ROWS = { { key = "mine", label = "Your step and the one picked" }, { key = "open", label = "Unfinished steps" },
 	{ key = "all", label = "Every step" } }
 local BEADS = { { key = "num", label = "Numbered" }, { key = "flat", label = "Plain" } }
@@ -166,17 +169,9 @@ local function note(sub, text)
 	end
 end
 
--- The rewards' pin matters only for Blizzard's block; the glow only while hovering shows a quest; the skip only with it.
+-- The rewards' pin matters only for Blizzard's block.
 local function bzRewards()
 	return ns.MapRewards() ~= "cql"
-end
-
-local function hoverOn()
-	return ns.MapHover() == "on"
-end
-
-local function glowOn()
-	return hoverOn() and ns.MapHoverGlow()
 end
 
 local GROUPS = {
@@ -201,15 +196,14 @@ local GROUPS = {
 		check(sub, "XP on each step", ns.ChainXP, ns.SetChainXP)
 	end },
 	{ "Map", function(sub)
-		check(sub, "Show the picked quest's area", ns.MapShows, ns.SetMapShows, "blob", "pins")
+		if ns.Questie.Loaded() then
+			radios(sub, "Show quest areas with", AREAS, ns.MapAreas, ns.SetMapAreas, true)
+			sub:CreateDivider()
+		else
+			note(sub, "Quest areas: the game's own (Questie adds every quest)")
+		end
 		check(sub, "Hovering a quest in the list shows it on the map", ns.MapHover, ns.SetMapHover, "on", "off")
 		note(sub, "The game's map can't be zoomed by add-ons") -- why: docs/decisions.md, "the map is Blizzard's own"
-	end },
-	{ "Questie", function(sub)
-		check(sub, "Glow where to go when hovering a quest", ns.MapHoverGlow, ns.SetMapHoverGlow, nil, nil, hoverOn)
-		check(sub, "Skip our glow when Questie already glows it", ns.MapGlowSkip, ns.SetMapGlowSkip, nil, nil, glowOn)
-	end, when = function()
-		return ns.Questie.Loaded()
 	end },
 	{ "Quest list", function(sub)
 		check(sub, "Show quest XP", ns.ListXP, ns.SetListXP)
@@ -219,11 +213,9 @@ local GROUPS = {
 function ns.BuildIdeaMenu(root)
 	root:CreateTitle("Clean Quest Log")
 	for _, g in ipairs(GROUPS) do
-		if not g.when or g.when() then
-			local sub = root:CreateButton(g[1])
-			if sub then
-				g[2](sub)
-			end
+		local sub = root:CreateButton(g[1])
+		if sub then
+			g[2](sub)
 		end
 	end
 end

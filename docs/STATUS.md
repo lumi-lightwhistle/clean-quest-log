@@ -13,9 +13,10 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   area (classic quests have none); our rings / dimmed others removed (the user). The pick's area doubles when it is
   also the game's super-tracked quest. Swap (b28d91a): the quest replaces the list, Back / Esc returns.
 - MM5: every setting in game on a chained, a no-chain and a dungeon quest, both sides; /cql check all pass.
-- MT (e506a8f, the user): the cog regrouped (Layout, Look, Quest chain, Map, Questie, Quest list; checkboxes for two
-  choices, saved values unchanged); a list hover glows the quest's spawns (Questie's data), skipped where Questie's
-  always-glow lights its focused quest. Checked in game (menu, a real hover); the skip offline only.
+- MT (e506a8f, the user): the cog regrouped (Layout, Look, Quest chain, Map, Quest list; checkboxes for two choices).
+- MA (the user): one "Show quest areas with: Questie / Blizzard / Both" for the pick and the hover alike (Questie =
+  our glow on its spawns, the default with Questie; Blizzard = the game's area, the only one without); never doubles
+  Questie's glow or the game's super-tracked area. Checked in game: all three. Without Questie the map isn't moved.
 - Not checked in game: combat with the map docked, a tracker opening the quest panel while docked, Up / Down.
 
 ## Next

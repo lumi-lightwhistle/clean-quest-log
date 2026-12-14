@@ -90,9 +90,9 @@ Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest'
   L99, D.Tick L113
 - **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L181: D.Render L185, D.Note L213, D.Reopen L230
 
-## UI/Frame/MapMarks.lua (263 lines)
-Map mode's marks (MM4), on Blizzard's docked map: the game's own quest area for the selected quest and a hovered list row's quest (the user, 14 Dec: "stay with
-  what Blizzard does"; Questie's spawns have gaps, so rings of ours could be wrong), and for the hovered quest only a soft glow on each...
-- **Making** L38: build L40, blob L60, glowTex L85, hideGlows L106
-- **Drawing** L113: onMap L116, drawQuest L132, glowing L145, drawGlow L151, draw L184
-- **When** L210: M.Clear L213, M.Sync L227, ns.RenderMarks L250, ns.MarkHover L255
+## UI/Frame/MapMarks.lua (272 lines)
+Map mode's marks (MM4), on Blizzard's docked map: the selected quest's and a hovered list row's quest areas, both the same way, by one choice (db.mapAreas,
+  ns.MapAreas; the user, 14 Dec: the simplest to understand): "questie", a soft glow on each spawn point of the quest's open objectives in the...
+- **Making** L37: build L39, blob L59, glowTex L84, hideGlows L106
+- **Drawing** L113: onMap L116, drawQuest L132, superTracked L145, drawGlow L157, draw L191 (inner: marks L202)
+- **When** L218: M.Clear L221, M.Sync L235, ns.RenderMarks L259, ns.MarkHover L264

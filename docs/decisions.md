@@ -929,3 +929,10 @@ Friz 13, GameFontNormal Friz 12).
   its TrackerFocus; read only). A Questie section in the cog (only with Questie): the glow, the skip. The cog tidied to
   the approved groups (Layout, Look, Quest chain, Map, Questie, Quest list) with plainer words; saved names and
   values kept. "Show XP on" became "Show step text on": that setting (db.chainRows) picks the rows with the step line.
+
+- 14 Dec, the user: the hover showed the game's blue area and our glow together, which was hard to follow. Now one
+  setting, "Show quest areas with: Questie / Blizzard / Both", applied the same way to the picked and the hovered
+  quest (the pick glows too, a little stronger). The old area / glow / skip checkboxes and the Questie group went
+  (db.mapShows, mapHoverGlow, mapGlowSkip cleared at load). Never doubling is automatic: no glow of ours where
+  Questie glows its focused quest, no area of ours for the game's super-tracked quest. Blizzard's area alone was
+  not made the default: most classic quests have none, while Questie knows nearly every quest's spawns.

@@ -28,7 +28,7 @@ Combat (bindings, protected calls, the selected quest) goes on the user's list: 
 ## Offline suites (`tests/`)
 `python tools/runtests.py [suite ...]` runs each test in a fresh Lua 5.1 state (lupa): `tests/wow.lua`, then
 `tests/harness.lua`, the suite and the test. `-v` lists the passes; `-j N` runs N suites at once
-(default up to 8). Today 31 suites, 313 tests. Each suite's tests: `docs/map/tests-*.md`.
+(default up to 8). Today 31 suites, 315 tests. Each suite's tests: `docs/map/tests-*.md`.
 
 Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files, then fires ADDON_LOADED
 and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`); `T.MockLog(filter)` the mock's quests;
@@ -61,7 +61,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 | looks | Map mode's looks: Blizzard's bars, details, rewards block (chain's end), pinned or flow |
 | live | the 0.5 s follow-up, 1 s watchdog, a quest turning ready on its page |
 | mapmode | Map mode: boxes, the window, the note, grip, cog, max, saved, dock |
-| marks | the docked map: areas, hover glow, Questie's skip, zone |
+| marks | the docked map: Questie / Blizzard / Both, no doubling, zone |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
 | maprules | the map's pure rules: goals to objectives, zones, areas, view, edge, groups |

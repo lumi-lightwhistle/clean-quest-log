@@ -1,16 +1,15 @@
--- Clean Quest Log: Map mode's marks (MM4), on Blizzard's docked map: the game's own quest area for the selected quest
--- and a hovered list row's quest (the user, 14 Dec: "stay with what Blizzard does"; Questie's spawns have gaps, so
--- rings of ours could be wrong), and for the hovered quest only a soft glow on each spawn point of its open objectives
--- in the shown zone (Questie's data; the user, 14 Dec: "I think we do need to have the glow in there"), the game's
--- UI-QuestPoi-OuterGlow added in a warm tint, skipped where Questie already glows that quest itself
--- (ns.Questie.GlowsQuest, db.mapGlowSkip) and off with db.mapHoverGlow. The area is the game's QuestPOIFrame
--- DrawBlob, in frames of ours with Blizzard's own textures and alphas (QuestBlobPinMixin's), shown only for a quest the
--- game has a POI for on this map; classic quests have no shape and show none. One frame of ours on the map's canvas
--- (WorldMapFrame.ScrollContainer.Child, so the areas pan and zoom with the art), made on the first docked draw, taking
--- no mouse, at the game's own blob level (over the art and fog, under every pin). db.mapShows "blob" (the default) or
--- "pins" (no area for the pick); db.mapHover "on" / "off" (the hover's area and glow). Blizzard's POI buttons, its
--- super-tracked blob and Questie's pins and settings are the game's and Questie's: never touched. Of WorldMapFrame
--- only read-only getters are called (GetMapID, the canvas and its size).
+-- Clean Quest Log: Map mode's marks (MM4), on Blizzard's docked map: the selected quest's and a hovered list row's
+-- quest areas, both the same way, by one choice (db.mapAreas, ns.MapAreas; the user, 14 Dec: the simplest to
+-- understand): "questie", a soft glow on each spawn point of the quest's open objectives in the shown zone (Questie's
+-- data; the game's UI-QuestPoi-OuterGlow added in a warm tint, the pick's a little stronger); "bz", the game's own area
+-- (its QuestPOIFrame DrawBlob, in frames of ours with Blizzard's textures and alphas, QuestBlobPinMixin's), only for a
+-- quest the game has a POI for on this map (classic quests have none); "both". Never doubled: no glow of ours where
+-- Questie already glows the quest (ns.Questie.GlowsQuest), no area of ours for the game's super-tracked quest (it draws
+-- that one itself). One frame of ours on the map's canvas (WorldMapFrame.ScrollContainer.Child, so the marks pan and
+-- zoom with the art), made on the first docked draw, taking no mouse, at the game's own blob level (over the art and
+-- fog, under every pin). db.mapHover "off": nothing for the hover. Blizzard's POI buttons, its super-tracked blob and
+-- Questie's pins and settings are the game's and Questie's: never touched. Of WorldMapFrame only read-only getters are
+-- called (GetMapID, the canvas and its size).
 -- Drawn only while the map is docked (ns.MapDock.saved) and shows the quest's zone (GetMapID() == ctx.ui); checked by
 -- D.Render and each frame by D.Tick (UI/Frame/MapDockWatch.lua), redrawn only when something it draws from changed.
 local _, ns = ...
@@ -81,8 +80,8 @@ local function blob(kind)
 	return b or nil
 end
 
--- Glow n: the game's POI glow, added light in the warm tint, on our glow frame.
-local function glowTex(n)
+-- Glow n: the game's POI glow, added light in the warm tint at the kind's alpha ("pick", "hover"), on our glow frame.
+local function glowTex(n, kind)
 	if not glowF then
 		glowF = CreateFrame("Frame", nil, host)
 		glowF:SetAllPoints(host)
@@ -98,6 +97,7 @@ local function glowTex(n)
 		glows[n] = t
 		M.glows = glows
 	end
+	t:SetAlpha(C.markGlowAlpha[kind])
 	t:ClearAllPoints()
 	t:Show()
 	return t
@@ -141,24 +141,30 @@ local function drawQuest(on, ui, id, kind)
 	end
 end
 
--- Whether the hovered quest glows: the setting on, and not a quest Questie already glows itself (when skipping those).
-local function glowing(id)
-	return ns.MapHoverGlow() and not (ns.MapGlowSkip() and ns.Questie.GlowsQuest(id))
+-- The quest the game super-tracks (it draws that one's area itself), or nil; either API form, else none.
+local function superTracked()
+	local ST = rawget(_G, "C_SuperTrack")
+	local get = type(ST) == "table" and ST.GetSuperTrackedQuestID or rawget(_G, "GetSuperTrackedQuestID")
+	if type(get) ~= "function" then
+		return nil
+	end
+	local ok, id = pcall(get)
+	return ok and type(id) == "number" and id > 0 and id or nil
 end
 
--- The hovered quest's open objectives' spawn points on map ui (w x h), one glow each, at most L.mm.marks.max; returns
--- the glows used. Nothing without Questie (no objectives) or for a ready quest.
-local function drawGlow(ui, id, w, h)
+-- Quest id's open objectives' spawn points on map ui (w x h), one glow each after the n already drawn, at most
+-- L.mm.marks.max in all; returns the glows used. Nothing without Questie (no objectives) or for a ready quest.
+local function drawGlow(ui, id, w, h, n, kind)
 	local Q, Mo = ns.Questie, ns.M
 	local q = Mo and Mo.byId and Mo.byId[id]
 	if not q or q.ready then
-		return 0
+		return n
 	end
 	local rec = Q.Quest(id)
 	local z = rec and rec.zoneOrSort
 	local pl = Logic.MapPlaces(q, Q.Objectives(id), { questZone = type(z) == "number" and z > 0 and z or nil,
 		isDungeon = Q.IsDungeon })
-	local A, n, maps = L.mm.marks, 0, {}
+	local A, maps = L.mm.marks, {}
 	for _, o in ipairs(pl and pl.objs or {}) do
 		local zu = o.z and maps[o.z]
 		if o.z and zu == nil then
@@ -171,7 +177,7 @@ local function drawGlow(ui, id, w, h)
 					return n
 				end
 				n = n + 1
-				local t = glowTex(n)
+				local t = glowTex(n, kind)
 				t:SetPoint("CENTER", host, "TOPLEFT", p[1] / 100 * w, -p[2] / 100 * h)
 				t:SetSize(A.glow, A.glow)
 			end
@@ -180,28 +186,30 @@ local function drawGlow(ui, id, w, h)
 	return n
 end
 
--- Everything ours on the map for ctx: the hovered quest's area and glow, the pick's area over the hover's.
-local function draw(ctx, w, h, hov)
+-- Everything ours on the map for ctx: the pick's marks, then the hovered quest's (none when it is the pick), each by
+-- db.mapAreas; st: the game's super-tracked quest.
+local function draw(ctx, w, h, hov, st)
 	for _, b in pairs(blobs) do
 		if b then
 			b:DrawNone()
 			b:Hide()
 		end
 	end
+	local mode = ns.MapAreas()
+	local area, glow = mode ~= "questie", mode ~= "bz"
+	local on = area and onMap(ctx.ui)
 	local n = 0
-	local pick = ns.MapShows() ~= "pins"
-	local hq = hov and hov ~= ctx.sel and hov or nil
-	if pick or hq then
-		local on = onMap(ctx.ui)
-		if hq then
-			drawQuest(on, ctx.ui, hq, "hover")
-			if glowing(hq) then
-				n = drawGlow(ctx.ui, hq, w, h)
-			end
+	local function marks(id, kind)
+		if area and id ~= st then
+			drawQuest(on, ctx.ui, id, kind)
 		end
-		if pick then
-			drawQuest(on, ctx.ui, ctx.sel, "pick")
+		if glow and id and not ns.Questie.GlowsQuest(id) then
+			n = drawGlow(ctx.ui, id, w, h, n, kind)
 		end
+	end
+	marks(ctx.sel, "pick")
+	if hov and hov ~= ctx.sel then
+		marks(hov, "hover")
 	end
 	hideGlows(n + 1)
 end
@@ -236,14 +244,15 @@ function M.Sync(ctx, force)
 	end
 	local cw, ch = child:GetWidth(), child:GetHeight()
 	local hov = ns.MapHover() == "on" and M.hover or nil
+	local st = superTracked() -- read each tick: a change of the game's super-tracked quest redraws
 	if not force and last.id == id and last.sel == ctx.sel and last.model == ns.M and last.hover == hov
-		and last.w == cw and last.h == ch then
+		and last.w == cw and last.h == ch and last.st == st then
 		return
 	end
-	last.id, last.sel, last.model, last.hover, last.w, last.h = id, ctx.sel, ns.M, hov, cw, ch
+	last.id, last.sel, last.model, last.hover, last.w, last.h, last.st = id, ctx.sel, ns.M, hov, cw, ch, st
 	build(child)
 	host:Show()
-	draw(ctx, cw, ch, hov)
+	draw(ctx, cw, ch, hov, st)
 end
 
 -- A setting changed (Settings/Settings.lua's PICKS): redraw at once.
