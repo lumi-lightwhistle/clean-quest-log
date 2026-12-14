@@ -1,17 +1,17 @@
 # Areas: where each part of the window lives
 
-Find the area, open its map (`docs/map/<file>`: every section and function with its line), then read only that
+Find the area, open its map (`docs/map/<file>`: sections and functions with lines), then read only that
 slice. Moving or adding an entry point updates its area here. Sizes: `Layout` (`Core/Layout.lua`, `Layout/Drawer.lua`);
 colours: `ns.C` (`Core/Colors.lua`); fonts: `ns.Type` (`Core/Type.lua`); shared widgets: `Core/Widgets.lua`, `Scroll.lua`;
 quest colours: `Core/QuestColors.lua`; shared helpers (`Logic.Fmt`, `Pct`, `GoalName`): `Core/Rules.lua`.
 
 ## The areas
 **Frame (Map mode, the one layout)**: the window, stone and gild, seams, the lock, the docked map and its band, the
-grip, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
-`Mode.lua`, `MapGrip.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`, `MapPlace.lua` (the quest's place), `MapMarks.lua`;
+grip, Swap, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
+`Mode.lua`, `MapGrip.lua`, `Swap.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`, `MapPlace.lua` (the quest's place), `MapMarks.lua`;
 `Core/Widths.lua`, `Core/Layout/MapMode.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
-`ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`. Map `ui-frame.md`, `core.md`. Suites layout, theme, mapmode, mapchain,
-places, marks. In game: the docked map, grip, chain button, marks.
+`ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`, `ns.PickQuest`. Map `ui-frame.md`, `core.md`. Suites layout, theme, mapmode,
+mapchain, places, marks, swap. In game: the docked map, grip, chain button, marks, Swap.
 
 **Header**: title, book and ring, close box, cog, lock; the list header (search, All / Ready, fold).
 `UI/Header/TitleBar.lua`, `Search.lua`, `Toolbar.lua`. `ns.BuildToolbar`, `ns.RenderToolbar`, `ns.PlaceRing`,
@@ -38,9 +38,9 @@ abandon. In game: hover the bar and its blue part; the marks; ready XP that leve
 `ns.RenderDrawer`, `ns.ShowOnMap`; kit `ns.DrawerKit`. Owns `S.pick`, `S.want`, `S.drawerOff`. Maps
 `ui-drawer-pane.md`, `ui-drawer-chain.md`. Suites chain, chainrows, mapchain. In game: a chained quest; rows, a pick, Esc.
 
-**Places**: the quest's places (Questie's) for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
-(pure), `UI/Frame/MapPlace.lua`, `Panel/Places.lua` (the no-chain objectives: unreachable since the drawer needs a
-chain); `Data/QuestiePlaces.lua`. `ns.MapContext`, `ns.PickPlace`, `ns.PickTurnin`. Owns `S.obj`, `S.mapZ`. Suites
+**Places**: Questie's places for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
+(pure), `UI/Frame/MapPlace.lua`, `Panel/Places.lua` (unreachable);
+`Data/QuestiePlaces.lua`. `ns.MapContext`, `ns.PickPlace`, `ns.PickTurnin`. Owns `S.obj`, `S.mapZ`. Suites
 maprules, places.
 
 **Selection panel, tabs**: the card at the pane's foot (a step's From | To, a place, the turn-in) and the chain's
@@ -76,6 +76,7 @@ In game: `/cql check <id>`; `lastError` nil.
   `dropcap`, pagefx.
 - Map mode's looks (`db.mapList`, `mapPage`, `mapRewards`, `mapRwPin`): Layout `bz`, looks.
 - Map marks (`db.mapShows`, `mapOthers`, `mapHover`): `MapMarks.lua`, Layout `mm.marks`, marks.
+- Swap (`db.mapSel`, `S.swapOpen`): `Swap.lua`, `L.SetSwap`, Layout `mm.swap`, swap.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.
 - The XP bar's numbers and tooltip: `Logic.XPBar` / `XPTip5`, xp; its boxes: Layout `xpf`.
 - Button greying: `ns.RenderButtons`, abandon. Popup place: Layout `pop.top`; its rules: `A.Accept`, abandon.
@@ -88,5 +89,5 @@ In game: `/cql check <id>`; `lastError` nil.
 - A new quest field: `S.Build`, snapshot. Esc order: `escStep` (`App/Keys.lua`), keys.
 - A new idea: a row in `ns.IDEAS`, its appliers in `ns.IDEA_APPLY` (`Ideas.lua`), the area's render, ideas.
 - A saved field another area writes: a setter in `Settings.lua` (and `names-added.txt`).
-- Owners: `ns.S` fields in `Core/State.lua`'s header; an `F` key in the file that builds it (the maps' `F:`). Kits
-  (`ns.ListKit`, `ns.PageKit`, `ns.DrawerKit`) stay in their own folder.
+- Owners: `ns.S` fields in `Core/State.lua`'s header; an `F` key in the file that builds it (the maps' `F:`). Kits stay
+  in their own folder.

@@ -19,7 +19,8 @@ local L = ns.Layout
 -- of the lock. `chain`: the quest chain over the map (UI/Frame/MapChain.lua): its drawer `w` wide; `tabs`: the page's
 -- Quest | Chain strip, `h` high, labels from `x`, `gap` apart, the picked one's rule `rule` thick, `pad` past each
 -- label; the map's chain button `btn` square, `in` from the map's corner (`noW`: the "No chain" one's width, its icon
--- `iconX` in, the words `gap` after).
+-- `iconX` in, the words `gap` after). `swap`: Swap (Blizzard's way, UI/Frame/Swap.lua): the quest's page in place of the
+-- list, the header's row giving way to a red `back` button (the mock's 84 x 17) where the search glass starts.
 L.mm = {
 	map = { w = 701, h = 467.33 },
 	panel = 330,
@@ -31,6 +32,7 @@ L.mm = {
 	max = { w = 21, h = 21, gap = 2.67 },
 	chain = { w = 236, tabs = { h = 20, x = 12, gap = 12, rule = 1.25, pad = 0 },
 		btn = { size = 22, ["in"] = 6, noW = 78, iconX = 5, gap = 4 } },
+	swap = { back = { w = 84, h = 17 } },
 }
 
 ----------------------------------------
@@ -100,15 +102,17 @@ function L.SplitRoom()
 end
 
 -- Map mode's own places on the boxes SetWidths and SetHeight have made: the map, its band, the panel's list and page.
-local function placePanel(side, split, chainTab)
+-- swap (the quest's place, UI/Frame/Swap.lua): nil, the list over the page with the grip between; "list" or "page",
+-- the one shown takes the whole box (both boxes the same; the grip's box at its foot, unshown).
+local function placePanel(side, split, chainTab, swap)
 	local S, H, M = L.sec, L.head, L.mm
 	local left = side == "left"
 	local panelX = left and S.xl or (S.c1 + S.seam / 2)
 	local mapX = left and (S.c1 + S.seam / 2) or S.xl
 	local top = H.y + H.cap + H.line
-	local lh = L.SplitHeight(split, L.SplitRoom())
+	local lh = swap and (L.SplitRoom() + M.grip.h) or L.SplitHeight(split, L.SplitRoom())
 	local gripY = top + lh
-	local pageY = gripY + M.grip.h
+	local pageY = swap and top or (gripY + M.grip.h)
 	local pageH = (L.strip.y - S.seam) - pageY
 	local pw = M.panel
 	local tabsH = chainTab and M.chain.tabs.h or 0
@@ -131,7 +135,7 @@ local function placePanel(side, split, chainTab)
 		band = { x = mapX, y = S.top, w = M.map.w, h = mapY - S.top },
 		grip = { x = panelX, y = gripY, w = pw, h = M.grip.h },
 		tabs = chainTab and { x = panelX, y = pageY, w = pw, h = tabsH } or nil,
-		panelX = panelX, room = L.SplitRoom(), list = lh, chainTab = chainTab,
+		panelX = panelX, room = L.SplitRoom(), list = lh, chainTab = chainTab, swap = swap,
 	}
 end
 
@@ -160,8 +164,8 @@ function L.PlaceMapChain(box)
 end
 
 -- Lays the boxes out as Map mode: the map in the list's slot and the panel in the page's (L.SetWidths), Map mode's
--- height, then the panel stacked (side "right": the map on the left, Blizzard's; "left": mirrored) and the chain's box
--- (opts.chain: "near", "far" or "tab").
+-- height, then the panel stacked (side "right": the map on the left, Blizzard's; "left": mirrored; opts.swap: nil, or
+-- "list" / "page" alone in the panel) and the chain's box (opts.chain: "near", "far" or "tab").
 function L.SetMapLayout(opts)
 	opts = opts or {}
 	if not base then
@@ -173,7 +177,7 @@ function L.SetMapLayout(opts)
 	local left = opts.side == "left"
 	L.SetWidths(left and L.mm.panel or L.mm.map.w, left and L.mm.map.w or L.mm.panel, L.DEFAULT_WIDTHS.chain)
 	L.SetHeight(L.mm.height)
-	placePanel(opts.side, opts.split, opts.chain == "tab")
+	placePanel(opts.side, opts.split, opts.chain == "tab", opts.swap)
 	L.mmChain = opts.chain or "near"
 	L.PlaceMapChain(L.MapChainBox(L.mmChain))
 end
@@ -183,6 +187,17 @@ function L.SetSplit(split)
 	if not L.mmBox then
 		return nil
 	end
-	placePanel(L.mmBox.side, split, L.mmBox.chainTab)
+	placePanel(L.mmBox.side, split, L.mmBox.chainTab, L.mmBox.swap)
 	return L.mmBox.list
+end
+
+-- Re-places the panel for Swap's view (nil: split at `split`; "list" or "page"); true when laid out. The chain's box
+-- follows at its next draw (ns.PlaceMapChain), as for a split.
+function L.SetSwap(view, split)
+	local B = L.mmBox
+	if not B then
+		return false
+	end
+	placePanel(B.side, split, B.chainTab, view)
+	return true
 end

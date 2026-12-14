@@ -9,11 +9,11 @@ namespace, Public, event hub, combat flag, Print, public API, slash /cql. Saved 
 - **Public API** L80: API.OpenQuest L82, API.Toggle L89
 - **Slash** L96: SlashCmdList.CLEANQUESTLOG L99
 
-## Core/State.lua (23 lines)
+## Core/State.lua (24 lines)
 the shared view state ns.S and the frame registry ns.F, created here before any file captures them. Each field has one owner, an area folder; the other files
   only read it, or ask the owner through ns.
 - **View state (ns.S)** L6
-- **Frame registry (ns.F)** L21
+- **Frame registry (ns.F)** L22
 
 ## Core/Type.lua (17 lines)
 the type scale, the one set of font sizes every text takes (the user's pick, docs/decisions.md). Core/Layout.lua and the page's text specs name a role here

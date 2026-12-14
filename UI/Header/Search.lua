@@ -89,14 +89,15 @@ end
 local function underWell(q)
 	local S, h = L.search, F.listHead
 	local a = math.max(0, 1 - q / S.tabsGone)
+	local swap = ns.SwapOpen() -- Swap's quest page has the header's row (UI/Frame/Swap.lua)
 	for _, r in ipairs({ F.all, F.ready, h.divider }) do
 		r:SetAlpha(a)
-		r:SetShown(a > 0)
+		r:SetShown(a > 0 and not swap)
 	end
 	F.listTabsDX = S.slip * q
 	ns.PlaceListTabs()
 	band:SetAlpha(q)
-	band:SetShown(q > 0)
+	band:SetShown(q > 0 and not swap)
 end
 
 ----------------------------------------
@@ -143,7 +144,7 @@ function ns.CloseSearch()
 	tween(box:GetWidth() / L.k, L.head.ctl, setW, function()
 		if not open then
 			box:Hide()
-			btn:SetShown(ns.Idea("search") and true or false)
+			btn:SetShown(ns.Idea("search") and not ns.SwapOpen())
 		end
 	end)
 end

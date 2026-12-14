@@ -80,11 +80,11 @@ local function questMenu(root, q)
 	root:CreateDivider()
 	local pane = ns.Questie.QuestieReady()
 	enable(root:CreateButton("Show on map", function()
-		ns.SelectQuest(id) -- the map turns to the quest's zone
+		ns.PickQuest(id) -- the map turns to the quest's zone (Swap: its page opens)
 	end), pane)
 	if pane and ns.Questie.HasChain(id) then
 		root:CreateButton("Show quest chain", function()
-			ns.SelectQuest(id)
+			ns.PickQuest(id)
 			ns.ShowChain() -- the drawer or the Chain tab (UI/Frame/MapChain.lua)
 		end)
 	end

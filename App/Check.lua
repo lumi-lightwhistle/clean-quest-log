@@ -199,7 +199,8 @@ local function checkChrome(line, f, winW)
 	end
 end
 
--- Each section's box against its Layout box (units, 0.6 tolerance; w/h only when the box has them).
+-- Each section's box against its Layout box (units, 0.6 tolerance; w/h only when the box has them). A pane Swap hides
+-- (the list or the page, UI/Frame/Swap.lua) is named, not measured.
 local function checkSections(line)
 	local function check(name, region, b)
 		local rx, ry, rw, rh = box(region)
@@ -210,8 +211,13 @@ local function checkSections(line)
 			and (not b.h or math.abs(rh - b.h) < 0.6)
 		line(ok, ("%s (%s, %s) %s x %s"):format(name, fmt(rx), fmt(ry), fmt(rw), fmt(rh)))
 	end
-	check("list", F.list, L.list)
-	check("page", F.page, L.page)
+	for _, p in ipairs({ { "list", F.list, L.list }, { "page", F.page, L.page } }) do
+		if p[2]:IsShown() then
+			check(p[1], p[2], p[3])
+		else
+			line(nil, p[1] .. " hidden (Swap)")
+		end
+	end
 	local H = L.head
 	check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
 	check("cog", F.cog, { x = L.cog.x, y = L.cog.y, w = L.cog.w, h = L.cog.h })

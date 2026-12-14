@@ -37,6 +37,7 @@ UI\Frame\Relayout.lua
 UI\Frame\Lock.lua
 UI\Frame\MapGrip.lua
 UI\Frame\Mode.lua
+UI\Frame\Swap.lua
 UI\Frame\MapChain.lua
 UI\Frame\MapPlace.lua
 UI\Frame\MapDock.lua

@@ -22,7 +22,7 @@ F: footer, footerShade, pageStrip, seams, seamParts
 - **Helpers** L14: shade L16, seam L28, ns.PlateSection L40
 - **Building (after the panes, before the bar and the buttons)** L53: ns.BuildSections L55, ns.PlaceSeams L96
 
-## UI/Frame/Relayout.lua (96 lines)
+## UI/Frame/Relayout.lua (97 lines)
 re-places everything Map mode's lay-out moves (ns.Relayout, after L.SetMapLayout). The tests check it against a fresh build.
 - **Re-placing (the build's own placements, in Boot's order)** L10: fitPlate L12, listArt L19, ns.PlaceDrawer L29, ns.Relayout L62
 
@@ -49,14 +49,22 @@ F: maxBtn, mmBand, mmNav, mmCrumbSlot, mmCrumbKey, mmMap, mode
 - **Switching** L185: ns.ApplyMode L191
 - **Rendering** L217: ns.RenderMapBand L220
 
-## UI/Frame/MapChain.lua (285 lines)
+## UI/Frame/Swap.lua (104 lines)
+Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and swapOpen, CQL-session-prompts/29-map-mode/site/mm.js): with
+  Map mode's "Where the picked quest goes" on "swap" the panel shows the list alone; picking a quest puts its page in the list's place (the...
+F: swapBack
+- **The view** L13: ns.SwapView L16, ns.SwapOpen L24, relayout L29
+- **Opening and going back** L38: ns.OpenSwap L41, ns.SwapBack L53, ns.PickQuest L62
+- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L72: buildBack L74, ns.PlaceSwap L85
+
+## UI/Frame/MapChain.lua (288 lines)
 Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML, mapOverlays and pageInner tabs). The setting (ns.MapChain):
   "near", a drawer over the map by the list (the default); "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page....
 F: mmOver, mmChainBtn, mmTabs
-- **The place and whether the chain shows** L17: ns.MapChainPlace L19, ns.MapChainOpen L24, ns.ShowChain L35
-- **Over the map** L49: treeStrata L54, deepest L61, syncOver L69, buildOver L75, intoOver L86, ns.SlideMapChain L98, ns.PlaceMapChain L109
-- **The map's chain button (drawers) and the page's tabs (tab)** L121: rim L123, buildButton L129, tabButton L171, buildTabs L198, ns.BuildMapChain L211,
-  renderButton L220, renderTabs L249, ns.RenderMapChainBits L276
+- **The place and whether the chain shows** L17: ns.MapChainPlace L19, ns.MapChainOpen L25, ns.ShowChain L36
+- **Over the map** L52: treeStrata L57, deepest L64, syncOver L72, buildOver L78, intoOver L89, ns.SlideMapChain L101, ns.PlaceMapChain L112
+- **The map's chain button (drawers) and the page's tabs (tab)** L124: rim L126, buildButton L132, tabButton L174, buildTabs L201, ns.BuildMapChain L214,
+  renderButton L223, renderTabs L252, ns.RenderMapChainBits L279
 
 ## UI/Frame/MapPlace.lua (167 lines)
 the selected quest's place for Map mode's map (moved from the drawn zone map, removed with Lumi's mode 14 Dec 2026): ns.MapContext (the zone the docked map

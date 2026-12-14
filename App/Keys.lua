@@ -42,12 +42,15 @@ function I.ApplyToggleKeys()
 end
 
 ----------------------------------------
--- Esc: a hidden catcher in UISpecialFrames; each Esc hides it and its OnHide takes one step: the abandon popup, then
--- the whole window. The Map pane is never a step (saved as cdb.drawerWant).
+-- Esc: a hidden catcher in UISpecialFrames; each Esc hides it and its OnHide takes one step: the abandon popup, Swap's
+-- quest page (back to the list, UI/Frame/Swap.lua), then the whole window. The Map pane is never a step (saved as
+-- cdb.drawerWant).
 ----------------------------------------
 local function escStep()
 	if F.popup and F.popup:IsShown() then
 		ns.Abandon.Close()
+	elseif ns.SwapOpen() then
+		ns.SwapBack()
 	else
 		ns.Hide()
 		return
@@ -60,7 +63,8 @@ local function escStep()
 end
 
 ----------------------------------------
--- Arrow keys: override bindings only while over the list, out of combat; a secure owner clears them on combat.
+-- Arrow keys: override bindings only while over the list (not while Swap's quest page hides it), out of combat; a
+-- secure owner clears them on combat.
 ----------------------------------------
 I.arrows = false
 
@@ -73,7 +77,7 @@ end
 
 function I.ArrowCheck()
 	local f = ns.frame
-	local want = f and f:IsShown() and F.list and F.list:IsMouseOver() and not ns.InCombat()
+	local want = f and f:IsShown() and not ns.SwapOpen() and F.list and F.list:IsMouseOver() and not ns.InCombat()
 	if want and not I.arrows then
 		SetOverrideBindingClick(I.arrowOwner, true, "UP", "CleanQuestLogUpButton", "LeftButton")
 		SetOverrideBindingClick(I.arrowOwner, true, "DOWN", "CleanQuestLogDownButton", "LeftButton")

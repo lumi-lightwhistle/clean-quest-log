@@ -186,8 +186,8 @@ end
 ----------------------------------------
 -- Laying out: ns.ApplyMode (Boot, and the settings' setters for Map mode's options)
 ----------------------------------------
--- Lays the window out with Map mode's options (side, split, chain); the first call builds Map mode's parts. The
--- window keeps its top-left where it is.
+-- Lays the window out with Map mode's options (side, split, chain, Swap's view: UI/Frame/Swap.lua); the first call
+-- builds Map mode's parts. The window keeps its top-left where it is.
 function ns.ApplyMode()
 	local f = ns.frame
 	if not f then
@@ -202,7 +202,7 @@ function ns.ApplyMode()
 		end
 	end
 	local left, top = f:GetLeft(), f:GetTop()
-	L.SetMapLayout({ side = ns.MapSide(), split = ns.MapSplit(), chain = ns.MapChain() })
+	L.SetMapLayout({ side = ns.MapSide(), split = ns.MapSplit(), chain = ns.MapChain(), swap = ns.SwapView() })
 	if not first and left and top then
 		f:ClearAllPoints()
 		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)

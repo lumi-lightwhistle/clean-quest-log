@@ -15,7 +15,7 @@ the break check).
 | Keys, Esc, OpenQuest, show / hide (`App/Keys.lua`, `Lifecycle.lua`) | keys, select | L, Esc order, arrows |
 | Tracker clicks (`App/Redirect.lua`) | redirect | a tracker click opens this window |
 | The abandon popup, the buttons (`UI/Popups/Abandon.lua`, `UI/Footer/Buttons.lua`) | abandon | open the popup, Cancel |
-| Map mode: dock, grip, lock, chain, marks (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`) | mapmode, mapchain, marks | the docked map, the grip, the chain button |
+| Map mode: dock, grip, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap.lua`) | mapmode, mapchain, marks, swap | the docked map, the grip, the chain button |
 | The chain pane, the selection panel, its tabs (`UI/Drawer/`) | chainrows, tray, overview, mapchain | a chain: rows, a pick, the tabs |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | An idea switch | ideas, plus the area's suite | the cog menu: that idea off and on |
@@ -23,13 +23,12 @@ the break check).
 | A new file or a `.toc` change | check_toc, check_lua, every suite | `AGENTS.md` step 4 |
 | Tools or docs only | prereview | nothing |
 
-Anything touching combat (bindings, protected calls, the selected quest) goes on the user's list: there is no safe
-way to start combat from here.
+Combat (bindings, protected calls, the selected quest) goes on the user's list: it can't be started from here.
 
 ## Offline suites (`tests/`)
 `python tools/runtests.py [suite ...]` runs each test in a fresh Lua 5.1 state (lupa): `tests/wow.lua`, then
-`tests/harness.lua`, the suite and the test. Quiet by default; `-v` lists every passing test; `-j N` runs N suites at
-once (default up to 8). Today 30 suites, 304 tests. Each suite's tests: `docs/map/tests-*.md`.
+`tests/harness.lua`, the suite and the test. `-v` lists the passes; `-j N` runs N suites at once
+(default up to 8). Today 31 suites, 307 tests. Each suite's tests: `docs/map/tests-*.md`.
 
 Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files, then fires ADDON_LOADED
 and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`); `T.MockLog(filter)` the mock's quests;
@@ -37,7 +36,7 @@ and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`); `T.MockLog
 `opts.contract`, `opts.minContract`, `opts.zones`, `opts.items`; `T.reads` counts reads per path); `T.ok`, `T.eq`,
 `T.near`, `T.same`, `T.raises`, `T.fail`.
 
-The stub (`tests/wow.lua`) is a stand-in, not an emulator. Frames keep what the tests read; other methods remember
+The stub (`tests/wow.lua`) is a stand-in. Frames keep what the tests read; other methods remember
 their last arguments (`f._calls`). It models the clock and timers (`WOW.Advance`, `RunTimers`, `NextFrame`,
 `FinishAnimations`), combat and bindings (`WOW.EnterCombat` / `LeaveCombat`, `PressKey`, `PressEscape`), the quest
 log (`WOW.SetLog`, `Collapse`, `RemoveQuest`), item loads (`WOW.LoadItem`), the game's abandon popup and the map
@@ -73,6 +72,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 | snapshot | grouping, ready, counts, ready XP, tags, goals, the membership report |
 | spoken | Read aloud: the button, binding, tooltip, toast, failures |
 | stack | `Logic.Stack` (margin collapsing) in the four measured states |
+| swap | Swap: the setting, the list or page alone, Back, Esc, the picks, the chain |
 | theme | the frame and the XP bar: its section, crest, marks, hit areas, level-up; the ring, the headers |
 | tray | the selection panel: states, rewards, items, "or", growth |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |
@@ -90,7 +90,7 @@ removed with their feature in `tools/names-removed.txt`.
   disk); both have `--self-test`.
 - `make_art.py --check`: every texture regenerates byte for byte. `media_usage.py`: textures no code loads.
 - `repomap.py --check`: `docs/REPOMAP.md` and `docs/map/*.md` are current (prereview rewrites them).
-- `locals.py FILE FIRST-LAST`: the file-locals those lines use from the rest of their file (before a move).
+- `locals.py FILE FIRST-LAST`: the file-locals those lines use from the rest of their file.
 - `shotdiff.py --self-test`: the pixel check's rules on synthetic images.
 - prereview's lints (all errors): header comments and section banners; files over 400 lines; shared fields written
   only by their owner (`Core/State.lua`'s header); each `F` key and `ns.X` defined in one file; frozen names kept;
@@ -111,14 +111,14 @@ budget, only when a change earns it (say so in `docs/STATUS.md`). `--mode sample
 (`BREAKS`), runs the suite there and expects it to fail on the named assertion; one line per suite goes to
 `tests/break-log.txt` (don't open it). A break's text must occur exactly once in the add-on's Lua (no file named, so
 a move doesn't touch it), and the broken add-on must still load. A new suite needs an entry (`old`, `new`, `rule`,
-`expect`, or a list of them) and must be shown failing once; `--show` prints each failing test's error. Today 30
-suites, 32 breaks (golden has two).
+`expect`, or a list of them) and must be shown failing once; `--show` prints each failing test's error. Today 31
+suites, 33 breaks (golden has two).
 
 ## In game
 - `/cql check` prints the box checks (the window and its anchors in pixels) and ends "check: all pass";
   `/cql check <questID>` prints the membership report. `/run print(CleanQuestLog._internal.lastError)` prints nil.
 - A smoke pass (after `python tools/sync_game.py --verify`): `lastError` nil; `/cql check` all pass; a zoom of the
   window; L, select by click and Up / Down, a zone fold, the chain pane and its tabs, search, the cog menu, the
-  abandon popup (Cancel), Esc order. Combat stays on the user's list.
+  abandon popup (Cancel), Esc order.
 - The `/run` probes and the pixel check: `docs/probes.md`. Each area's check: `docs/areas.md`. Past
-  builds' checklists: `docs/history/ingame-checklists.md`.
+  checklists: `docs/history/ingame-checklists.md`.

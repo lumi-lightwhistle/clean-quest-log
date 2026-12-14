@@ -236,6 +236,7 @@ Logic.BzChainEnd   MM3 UI/Page/PageRules.lua: the rewards block's chain's end ro
 ns.MAP_SHOWS       MM4 Settings/Settings.lua: db.mapShows's choices (blob, areas, glow, pins)
 ns.MapShows        MM4 Settings/Settings.lua: db.mapShows's getter (the quest on the docked map: blob, areas, glow, pins)
 ns.SetMapShows     MM4 Settings/Settings.lua: db.mapShows's setter (redraws the marks)
+Logic.MarkAreas    MM4 UI/Drawer/Map/MapRules.lua: our ring boxes per spawn cluster on the docked map's canvas
 ns.MapOthers       MM4 Settings/Settings.lua: db.mapOthers's getter (other quests: the game's buttons only, or dimmed)
 ns.SetMapOthers    MM4 Settings/Settings.lua: db.mapOthers's setter (redraws the marks)
 ns.MapHover        MM4 Settings/Settings.lua: db.mapHover's getter (a hovered list row shows its place, or not)
@@ -243,4 +244,11 @@ ns.SetMapHover     MM4 Settings/Settings.lua: db.mapHover's setter (redraws the 
 ns.MapMarks        MM4 UI/Frame/MapMarks.lua: our marks on the docked map (Sync, Clear; host, blobs, marks, hover)
 ns.RenderMarks     MM4 UI/Frame/MapMarks.lua: redraws the marks at once (the settings' redraw)
 ns.MarkHover       MM4 UI/Frame/MapMarks.lua: the list row under the pointer (a quest ID or nil), from ListRows
-Logic.MarkAreas    MM4 UI/Drawer/Map/MapRules.lua: our ring boxes per spawn cluster on the docked map's canvas
+ns.MapSel         SW  Settings/Settings.lua: db.mapSel's getter (where the picked quest goes: split or swap)
+ns.SetMapSel      SW  Settings/Settings.lua: db.mapSel's setter (re-lays the window out)
+ns.SwapView       SW  UI/Frame/Swap.lua: Swap's view: nil (split), "list" or "page"
+ns.SwapOpen       SW  UI/Frame/Swap.lua: true while Swap's quest page stands in the list's place
+ns.OpenSwap       SW  UI/Frame/Swap.lua: Swap: the quest's page takes the list's place (a no-op in split)
+ns.SwapBack       SW  UI/Frame/Swap.lua: Swap's Back (the button, Esc): the list again
+ns.PickQuest      SW  UI/Frame/Swap.lua: a pick (list click, OpenQuest, row menu): selects, and with Swap opens the page
+ns.PlaceSwap      SW  UI/Frame/Swap.lua: what Swap's view shows (list, page, grip, Back), from ns.Relayout

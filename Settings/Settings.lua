@@ -37,6 +37,8 @@ function ns.LoadSettings()
 	db.mapSide = db.mapSide == "left" and "left" or nil
 	db.mapChain = (db.mapChain == "far" or db.mapChain == "tab") and db.mapChain or nil
 	db.mapSplit = ns.Layout.ValidSplit(db.mapSplit)
+	-- Where the picked quest goes (UI/Frame/Swap.lua): unset = split (the list over the page); "swap", Blizzard's way.
+	db.mapSel = db.mapSel == "swap" and "swap" or nil
 	-- Map mode's looks (MM3): Blizzard's list, page, rewards block and its place; unset = ours (and the page's flow).
 	db.mapList = db.mapList == "bz" and "bz" or nil
 	db.mapPage = db.mapPage == "bz" and "bz" or nil
@@ -143,6 +145,9 @@ local PICKS = {
 	-- Map mode (UI/Frame/Mode.lua): the window re-lays itself out at once, shown or not.
 	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
 	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
+	-- Where the picked quest goes: "split" (the list over the page, the grip between) or "swap" (Blizzard's: its page in
+	-- the list's place, Back returns; UI/Frame/Swap.lua).
+	mapSel = { choices = { split = true, swap = true }, default = "split", redraw = "ApplyMode", always = true },
 	-- Map mode's looks (MM3): the list "cql" (ours) or "bz" (Blizzard's bars, UI/List/ListBz.lua); the page "cql" or
 	-- "bz" (no drop cap, no ink rules); the rewards "cql", "bz" (Blizzard's block, UI/Page/PageRewardsBz.lua) or "bzc"
 	-- (with the chain's end); Blizzard's block "flow" (at the page's end) or "pin" (fixed at its foot).
@@ -206,6 +211,8 @@ ns.MapSide = getter("mapSide")
 ns.SetMapSide = setter("mapSide")
 ns.MapChain = getter("mapChain")
 ns.SetMapChain = setter("mapChain")
+ns.MapSel = getter("mapSel")
+ns.SetMapSel = setter("mapSel")
 ns.MapList = getter("mapList")
 ns.SetMapList = setter("mapList")
 ns.MapPage = getter("mapPage")

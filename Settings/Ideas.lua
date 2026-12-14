@@ -110,6 +110,9 @@ end
 local SIDES = { { key = "right", label = "Right, map on the left" }, { key = "left", label = "Left, map on the right" } }
 local CHAINS = { { key = "near", label = "Drawer over the map, by the list" },
 	{ key = "far", label = "Drawer over the map, far edge" }, { key = "tab", label = "Tab in the quest" } }
+-- Where the picked quest goes (UI/Frame/Swap.lua): it re-lays the panel out, so the menu shuts too.
+local SELS = { { key = "split", label = "Split panel: list over the quest" },
+	{ key = "swap", label = "Swap (Blizzard): the quest replaces the list" } }
 
 -- The looks (MM3) redraw the list or the page under the menu: it stays open.
 local LISTS = { { key = "cql", label = "Ours" }, { key = "bz", label = "Blizzard's bars" } }
@@ -156,6 +159,7 @@ local function modeMenu(root)
 	local opts = root:CreateButton("Map mode options")
 	radios(opts, "Quest log side", SIDES, ns.MapSide, ns.SetMapSide)
 	radios(opts, "Quest chain", CHAINS, ns.MapChain, ns.SetMapChain)
+	radios(opts, "Where the picked quest goes", SELS, ns.MapSel, ns.SetMapSel)
 	radios(opts, "Quest list", LISTS, ns.MapList, ns.SetMapList, true)
 	radios(opts, "Quest page", PAGES, ns.MapPage, ns.SetMapPage, true)
 	radios(opts, "Rewards", REWARDS, ns.MapRewards, ns.SetMapRewards, true)

@@ -242,6 +242,20 @@ function ns.PlaceListTabs()
 	tabAt(F.ready, h, X.ready + dx)
 end
 
+-- Swap's quest page (UI/Frame/Swap.lua) takes the header's row for its Back button: the glass, the well, the tabs and
+-- the fold button hide; back with the list, each as the search left it (the tabs faded under an open well).
+local function showControls(on)
+	local h = F.listHead
+	local open = ns.SearchOpen()
+	F.fold:SetShown(on)
+	for _, r in ipairs({ F.all, F.ready, h.divider }) do
+		r:SetShown(on and r:GetAlpha() > 0)
+	end
+	F.searchWell:SetShown(on and open)
+	F.searchBand:SetShown(on and open)
+	F.searchBtn:SetShown(on and ns.Idea("search") and not open)
+end
+
 -- The list's header for the current model, filter and ideas; allOn (from Logic.Rows): every zone shown is open, so the
 -- fold button shows minus, else plus. The glass leads at L.listHead.tabX; the tabs end foldGap before the fold button.
 function ns.RenderToolbar(allOn)
@@ -273,4 +287,9 @@ function ns.RenderToolbar(allOn)
 	end
 	F.searchBtn:SetShown(search and not ns.SearchOpen())
 	ns.PlaceSearch()
+	local swap = ns.SwapOpen()
+	if swap or h.swapHid then
+		showControls(not swap)
+		h.swapHid = swap or nil
+	end
 end

@@ -20,13 +20,14 @@ function ns.MapChainPlace()
 	return L.mmChain or ns.MapChain()
 end
 
--- True while Map mode's chain shows: a quest in a chain, Questie ready, and the wish (drawers) or the Chain tab.
+-- True while Map mode's chain shows: a quest in a chain, Questie ready, and the wish (drawers) or the Chain tab (on the
+-- page: not while Swap's list stands in its place, UI/Frame/Swap.lua).
 function ns.MapChainOpen()
 	if not (ns.InMapMode() and ns.PaneCan() and ns.HasChain()) then
 		return false
 	end
 	if ns.MapChainPlace() == "tab" then
-		return ns.S.mmTab == "chain"
+		return ns.S.mmTab == "chain" and ns.SwapView() ~= "list"
 	end
 	return ns.S.want == true
 end
@@ -39,7 +40,9 @@ function ns.ShowChain()
 	end
 	if ns.MapChainPlace() == "tab" then
 		ns.S.mmTab = "chain"
-		ns.RenderDrawer()
+		if not ns.OpenSwap() then -- Swap's list: the page (and its Chain tab) takes its place, drawn
+			ns.RenderDrawer()
+		end
 		return
 	end
 	ns.SetDrawer(true)
@@ -249,7 +252,7 @@ end
 local function renderTabs(place, chain, open)
 	local strip = F.mmTabs
 	local box = L.mmBox and L.mmBox.tabs
-	if place ~= "tab" or not (box and ns.S.sel) then
+	if place ~= "tab" or not (box and ns.S.sel) or ns.SwapView() == "list" then
 		strip:Hide()
 		return
 	end

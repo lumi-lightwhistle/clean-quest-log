@@ -58,8 +58,8 @@ function ns.PlaceDrawer(f)
 	end
 end
 
--- Every placement Map mode's lay-out moves, then the draws that read them.
-function ns.Relayout()
+-- Every placement Map mode's lay-out moves, then the draws that read them (noDraw: the caller draws, ns.PickQuest).
+function ns.Relayout(noDraw)
 	local f = ns.frame
 	if not f then
 		return
@@ -86,7 +86,8 @@ function ns.Relayout()
 	end
 	ns.PlaceDrawer(f)
 	ns.PlaceMapMode() -- Map mode's band, map host and grip (UI/Frame/Mode.lua)
-	if ns.M then
+	ns.PlaceSwap() -- what Swap's view shows (UI/Frame/Swap.lua)
+	if ns.M and not noDraw then
 		ns.RenderList()
 		ns.RenderPage()
 		ns.RenderXP()

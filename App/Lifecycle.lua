@@ -204,5 +204,5 @@ function ns.OpenQuest(questID)
 		ns.ClearSearch()
 	end
 	ns.RevealZone(q.zone)
-	return ns.SelectQuest(questID, true) and S.sel == questID and ns.frame:IsShown() and true or false
+	return ns.PickQuest(questID, true) and S.sel == questID and ns.frame:IsShown() and true or false
 end

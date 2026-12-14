@@ -155,7 +155,7 @@ local function rowClick(row, button)
 		Logic.ToggleZone(ns.S, ns.cdb.closed, r.zone)
 		ns.RenderList()
 	elseif r.kind == "quest" then
-		ns.SelectQuest(r.q.id)
+		ns.PickQuest(r.q.id) -- with Swap, its page takes the list's place (UI/Frame/Swap.lua)
 	end
 end
 

@@ -10,21 +10,21 @@ F: book, close, ring, bookMask, ringMetal, cog
 - **The ring over the list's header** L57: ns.BuildRing L61, ns.PlaceRing L88
 - **The cog, beside the close box (built after the pane headers, by ns.BuildToolbar)** L96: ns.BuildCog L99
 
-## UI/Header/Search.lua (389 lines)
+## UI/Header/Search.lua (390 lines)
 the list header's search, after Clean Quest Tracker's search box. The glass leads the header; clicking it (or anything that focuses the box) grows a well over
   the All | Ready tabs, which fade and slip right, while the header goes dark. Typing filters the list (ns.SetSearch); a count and an X sit...
 F: listTabsDX, searchBtn, searchWell, search, searchBand
 - **Motion** L19: tween L22
 - **Painting** L39: hfade L41, layLine L54, paint L62, underWell L89
-- **Opening and shutting** L103: fullW L106, setW L110, ns.SearchOpen L117, ns.OpenSearch L121, ns.CloseSearch L134, watchClicks L158
-- **Placing (ns.RenderToolbar sets F.searchX: from the glass's left to the tabs' end)** L167: ns.PlaceSearch L170
-- **Building (from ns.BuildToolbar's list header)** L194: buildButton L197, wellFrame L230, wellLine L262, wellText L278, wellClear L301, buildBand L323,
-  buildWell L337, ns.BuildSearch L349
+- **Opening and shutting** L104: fullW L107, setW L111, ns.SearchOpen L118, ns.OpenSearch L122, ns.CloseSearch L135, watchClicks L159
+- **Placing (ns.RenderToolbar sets F.searchX: from the glass's left to the tabs' end)** L168: ns.PlaceSearch L171
+- **Building (from ns.BuildToolbar's list header)** L195: buildButton L198, wellFrame L231, wellLine L263, wellText L279, wellClear L302, buildBand L324,
+  buildWell L338, ns.BuildSearch L350
 
-## UI/Header/Toolbar.lua (276 lines)
+## UI/Header/Toolbar.lua (295 lines)
 the list's header and the header component (ns.Header; Map mode's band over the map uses it too). The list's: the search glass, the All | Ready tabs (Ready:
   quests ready to turn in), the fold button. The cog (ns.BuildCog, UI/Header/TitleBar.lua) is built here too, after the header.
 F: listHead, all, ready, fold, headTopLine, listTabsX, searchX
 - **The header component** L14: fade L16, width L28, header L33, divider L55, at L65, tabAt L83, tabLook L89, tab L111, setTab L151
 - **Building** L175: buildListHead L177 (inner: F.all.tip L184, F.ready.tip L192), buildTopLine L215, ns.BuildToolbar L224
-- **Rendering** L231: ns.PlaceListTabs L234, ns.RenderToolbar L247
+- **Rendering** L231: ns.PlaceListTabs L234, showControls L247, ns.RenderToolbar L261

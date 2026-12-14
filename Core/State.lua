@@ -13,6 +13,7 @@ local _, ns = ...
 --   tabOff                    UI/Drawer (the chain panel's Route / Rewards / XP & rep scroll)
 --   pageOff                   UI/Page (the page's scroll)
 --   mmTab                     UI/Frame/MapChain.lua (Map mode's page tab: "quest" or "chain")
+--   swapOpen                  UI/Frame/Swap.lua (Swap: true while the picked quest's page stands in the list's place)
 -- Saved variables (ns.db, ns.cdb) are Settings/'s; the model ns.M is Data/Snapshot's.
 ----------------------------------------
 ns.S = ns.S or { sel = nil, pick = nil, want = false, q = "", qRaw = "", qShut = {}, offset = 0, flt = "all" }
