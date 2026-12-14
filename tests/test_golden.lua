@@ -321,7 +321,7 @@ end)
 state("tray-step", function()
 	local ns = open(6184, { questie = TRAY })
 	ns.F.chainRows[4]:Click()
-	WOW.Advance(1) -- the panel's glide and fade end (UI/Drawer/TrayMotion.lua)
+	WOW.Advance(1) -- the panel's glide and fade end (UI/Drawer/Panel/TrayMotion.lua)
 	return ns
 end)
 

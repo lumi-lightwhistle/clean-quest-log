@@ -151,7 +151,7 @@ function Q.ItemsState()
 end
 
 ----------------------------------------
--- The selection panel's items (UI/Drawer/Tray.lua)
+-- The selection panel's items (UI/Drawer/Panel/Tray.lua)
 ----------------------------------------
 local function itemInfo(id)
 	local name, quality, icon

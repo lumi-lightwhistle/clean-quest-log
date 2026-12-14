@@ -1,0 +1,145 @@
+-- Clean Quest Log: scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's
+-- glide and the thumbs' drag (the list, the page, the chain pane).
+local _, ns = ...
+local L = ns.Layout
+local U = ns.U
+local max, min = math.max, math.min
+
+----------------------------------------
+-- The slim pixel scroll (the page's and the drawer's): no scroll frame, the content moved by whole units
+----------------------------------------
+-- The content sits in area (H tall) moved up by off, clamped to its height; a thumb (and track) shows when it
+-- overflows, with its grip (ns.ThumbDrag). Returns the clamped offset.
+function ns.SlimScroll(content, area, thumb, track, off, total, H)
+	local maxOff = max(0, total - H)
+	off = max(0, min(off or 0, maxOff))
+	content:ClearAllPoints()
+	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, U(off))
+	if maxOff > 0 then
+		local th = max(L.thumb.minH, H * H / total)
+		local top = off / maxOff * (H - th)
+		thumb:ClearAllPoints()
+		thumb:SetPoint("TOPRIGHT", area, "TOPRIGHT", 0, -U(top))
+		thumb:SetHeight(U(th))
+		thumb:Show()
+		if track then
+			track:Show()
+		end
+	else
+		thumb:Hide()
+		if track then
+			track:Hide()
+		end
+	end
+	ns.ShowGrip(thumb, maxOff > 0)
+	return off
+end
+
+----------------------------------------
+-- The wheel's glide and the thumbs' drag (the list, the page, the chain pane)
+----------------------------------------
+-- A notch moves the pane's target; the offset eases out (1 - (1 - t)^3) to it over WHEEL_TIME (CQT's 0.2 s) or `dur`; a
+-- notch mid-run restarts to the combined target. get() reads the offset; set(v) draws v, returns the kept (clamped).
+local WHEEL_TIME = 0.2
+local glides, glider = {}, nil
+local function glide(self, el)
+	local busy = false
+	for key, g in pairs(glides) do
+		local now = g.get()
+		g.t = g.t + el
+		local p = math.min(1, g.t / g.dur)
+		local v = p >= 1 and g.to or g.from + (g.to - g.from) * (1 - (1 - p) ^ 3)
+		if math.abs(g.to - v) < 0.25 then
+			v = g.to
+		end
+		if now ~= g.at then
+			glides[key] = nil
+		else
+			g.at = g.set(v)
+			if g.at ~= v or v == g.to then
+				glides[key] = nil
+			else
+				busy = true
+			end
+		end
+	end
+	if not busy then
+		self:SetScript("OnUpdate", nil)
+	end
+end
+
+function ns.Glide(key, get, set, d, hi, dur)
+	local now = get()
+	local g = glides[key]
+	if not g or g.at ~= now then
+		g = { to = now }
+		glides[key] = g
+	end
+	g.get, g.set, g.at = get, set, now
+	g.to = math.max(0, math.min(hi, g.to + d))
+	g.dur, g.from, g.t = dur or WHEEL_TIME, now, 0
+	glider = glider or CreateFrame("Frame")
+	glider:SetScript("OnUpdate", glide)
+end
+
+function ns.StopGlide(key)
+	glides[key] = nil
+end
+
+-- A slim scroll's thumb that drags: a frame (thumb.grip) over the texture, which takes no mouse. While held the offset
+-- follows the pointer directly (no glide). info() returns total, H and hi (default total - H), in units.
+local GRIP_RAISE = 4 -- above the rows (area + 2) and their buttons (+ 3), under the seams
+
+function ns.ThumbDrag(area, thumb, key, get, set, info)
+	local grip = CreateFrame("Frame", nil, area)
+	thumb.grip = grip
+	grip.raise = GRIP_RAISE
+	grip:SetFrameLevel(area:GetFrameLevel() + GRIP_RAISE)
+	grip:SetAllPoints(thumb)
+	grip:EnableMouse(true)
+	grip:Hide()
+	local drag
+	local function pointer()
+		local _, y = GetCursorPosition()
+		return y / area:GetEffectiveScale() / ns.Layout.k
+	end
+	local function stop()
+		drag = nil
+		grip:SetScript("OnUpdate", nil)
+	end
+	local function step()
+		local down = rawget(_G, "IsMouseButtonDown")
+		if not drag or (down and not down("LeftButton")) then
+			stop()
+			return
+		end
+		local total, H, hi = info()
+		local th = math.max(ns.Layout.thumb.minH, H * H / total)
+		if total <= H or H <= th then
+			return
+		end
+		local v = drag.off + (drag.y - pointer()) * (total - H) / (H - th)
+		v = math.max(0, math.min(hi or (total - H), v))
+		if v ~= get() then
+			set(v)
+		end
+	end
+	grip:SetScript("OnMouseDown", function(_, button)
+		if button == "LeftButton" then
+			ns.StopGlide(key)
+			drag = { y = pointer(), off = get() }
+			grip:SetScript("OnUpdate", step)
+		end
+	end)
+	grip:SetScript("OnMouseUp", stop)
+	grip:SetScript("OnHide", stop)
+	return grip
+end
+
+function ns.ShowGrip(thumb, on)
+	local grip = thumb.grip
+	if grip then
+		grip:SetFrameLevel(grip:GetParent():GetFrameLevel() + GRIP_RAISE)
+		grip:SetShown(on)
+	end
+end

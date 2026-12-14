@@ -52,6 +52,7 @@ ERROR_FROM = {"header": 1, "banners": 9, "size": 9, "owners": 9, "fkeys": 1, "de
               "listrules": 1, "kits": 1, "tokens": 9, "breaks": 1, "testnames": 1, "docs": 1}
 NOT_ADDON = {"tools", "tests", "docs", ".git", ".github", ".claude"}
 MAX_LINES = 400
+MAX_BYTES = 16384
 BANNER = re.compile(r"^-{20,}\s*$")
 LONG_OPEN = re.compile(r"\[(=*)\[")
 
@@ -68,7 +69,7 @@ CDB_OWNERS = {"closed": ("UI/List", "Settings/")}
 M_OWNERS = ("Data/Snapshot",)
 KITS = {"PageKit": "UI/Page/", "DrawerKit": "UI/Drawer/", "ListKit": "UI/List/"}
 # Where sizes and colours live (R3 moved ns.C from UI/Art.lua to Core/Colors.lua).
-TOKEN_ALLOW = ("Core/Layout.lua", "Core/Colors.lua")
+TOKEN_ALLOW = ("Core/Layout.lua", "Core/Layout/", "Core/Colors.lua")
 COLOUR_CALLS = ("SetColorTexture", "SetTextColor", "SetVertexColor", "SetShadowColor", "CreateColor",
                 "SetBackdropColor", "SetBackdropBorderColor", "SetStatusBarColor")
 
@@ -164,8 +165,13 @@ def lint_banners(addon):
 
 
 def lint_size(addon):
-    return [(s.rel, len(s.lines), "%d lines (over %d)" % (len(s.lines), MAX_LINES))
-            for s in addon if len(s.lines) > MAX_LINES]
+    out = [(s.rel, len(s.lines), "%d lines (over %d)" % (len(s.lines), MAX_LINES))
+           for s in addon if len(s.lines) > MAX_LINES]
+    for s in addon:  # C5: no file is a long read again
+        n = len(s.text.encode("utf-8"))
+        if n > MAX_BYTES:
+            out.append((s.rel, 1, "%d bytes (over %d)" % (n, MAX_BYTES)))
+    return out
 
 
 def aliases(code, table):
@@ -331,7 +337,7 @@ def lint_tokens(addon):
     call = re.compile(r"(?<![\w.])(?:\w+[.:])?(" + "|".join(COLOUR_CALLS) + r")\s*\(")
     number = re.compile(r"(?<![\w.])(\d*\.\d+|\d+)(?![\w.])")
     for s in addon:
-        if s.rel in TOKEN_ALLOW:
+        if s.rel.startswith(TOKEN_ALLOW):
             continue
         for m in u_num.finditer(s.code):
             if float(m.group(1)) not in (0.0, 1.0):

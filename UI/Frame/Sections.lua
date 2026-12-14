@@ -97,7 +97,7 @@ function ns.BuildSections()
 end
 
 -- While wide, C2 shows and the footer's seam stops at C2; the panel's own seam runs across the pane above it on a
--- chain (F.traySeamY: its top, set by UI/Drawer/Tray.lua; nil: none).
+-- chain (F.traySeamY: its top, set by UI/Drawer/Panel/Tray.lua; nil: none).
 function ns.PlaceSeams()
 	local S = L.sec
 	local parts = F.seamParts

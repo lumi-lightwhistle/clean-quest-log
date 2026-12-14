@@ -20,7 +20,7 @@ the type scale, the one set of font sizes every text takes (the user's pick, doc
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (304 lines)
+## Core/Layout.lua (190 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against tools/mock-boxes.json to 0.5 units.
 - **Frame** L10
@@ -29,9 +29,8 @@ every box of the window in layout units (1 unit = 1 mock px). x and y run from t
 - **List** L86
 - **Page** L102
 - **Footer** L131
-- **Drawer** L156
-- **Popups** L270
-- **Placing** L282: ns.U L285, ns.Place L290, ns.PlaceBox L302
+- **Popups** L156
+- **Placing** L168: ns.U L171, ns.Place L176, ns.PlaceBox L188
 
 ## Core/Widths.lua (150 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them; defaults, limits, the saved-set check;
@@ -53,18 +52,28 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Drawer** L143
 - **Popups** L155
 
-## Core/Widgets.lua (390 lines)
+## Core/Widgets.lua (359 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).
-- **Fonts and art** L14: ns.Text L17, ns.SetFontSize L35, ns.HasAtlas L41, ns.Atlas L50, ns.Media L60, ns.SetIcon L66, ns.PlaceSwirl L76, ns.Solid L82,
-  ns.ReadyIcon L89, ns.SetGradient L97
-- **Blizzard's red button** L110: ns.RedButtonAtlases L116, haveRed L126, capWidth L135, redLook L143, ns.RedButton L160, ns.SetActive L223, ns.SetLabel L233
-- **The square red button** L241: ns.RedSquare L247
-- **GameTooltip helpers (gold keys, white values, grey lines)** L275: ns.Tip L277, ns.SetTreeLevel L299
-- **The slim pixel scroll (the page's and the drawer's)** L310: ns.SlimScroll L314
-- **Panel lines (the list's and the page's panes)** L340: ns.TrimRings L344, ns.InnerLine L370 (inner: line L373)
+- **Fonts and art** L13: ns.Text L16, ns.SetFontSize L34, ns.HasAtlas L40, ns.Atlas L49, ns.Media L59, ns.SetIcon L65, ns.PlaceSwirl L75, ns.Solid L81,
+  ns.ReadyIcon L88, ns.SetGradient L96
+- **Blizzard's red button** L109: ns.RedButtonAtlases L115, haveRed L125, capWidth L134, redLook L142, ns.RedButton L159, ns.SetActive L222, ns.SetLabel L232
+- **The square red button** L240: ns.RedSquare L246
+- **GameTooltip helpers (gold keys, white values, grey lines)** L274: ns.Tip L276, ns.SetTreeLevel L298
+- **Panel lines (the list's and the page's panes)** L309: ns.TrimRings L313, ns.InnerLine L339 (inner: line L342)
+
+## Core/Scroll.lua (145 lines)
+scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's glide and the thumbs' drag (the list, the page, the chain
+  pane).
+- **The slim pixel scroll (the page's and the drawer's)** L9: ns.SlimScroll L13
+- **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L39: glide L45, ns.Glide L71, ns.StopGlide L85, ns.ThumbDrag L93 (inner:
+  pointer L102, stop L106, step L110), ns.ShowGrip L139
 
 ## Core/Rules.lua (128 lines)
 the shared pure helpers every area uses: numbers and text (Fmt, Pct, Band, GoalName, DifficultyRGB) and geometry (RoundPath, Stripe). This file creates
   ns.Logic, the one rules table; each area's rules file adds its section to it.
 - **Numbers and text** L12: Logic.Fmt L15, Logic.Pct L27, Logic.Band L33, Logic.GoalName L47, Logic.DifficultyRGB L55
 - **Geometry** L71: Logic.RoundPath L76 (inner: add L79), Logic.Stripe L114
+
+## Core/QuestColors.lua (42 lines)
+a quest's colours: the game's difficulty colour for a level and a quest title's colour (the list's rows, the chain pane's).
+- **Difficulty and title colours** L8: ns.QuestRGB L11, ns.QuestTitleRGB L25

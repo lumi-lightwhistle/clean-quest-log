@@ -97,7 +97,7 @@ T.test("the chain's model (Logic.Tray) is the bare chain state, drawn as tabs", 
 	local F = ns.F
 	T.eq(F.trayState, "chain")
 	T.same(F.trayModel, { state = "chain" })
-	-- since the chain overview round (13 Dec 2026) the chain's state is the tabs (UI/Drawer/TrayTabs.lua, test_overview):
+	-- since the chain overview round (13 Dec 2026) the chain's state is the tabs (UI/Drawer/Panel/TrayTabs.lua, test_overview):
 	-- the card's own lines are all hidden
 	T.ok(F.trayTabs:IsShown())
 	for key, fs in pairs(F.trayText) do
@@ -276,7 +276,7 @@ T.test("a picked step (From | To): Step N of M and Level N, its title, From and 
 	local ns = open()
 	local C, F = ns.C, ns.F
 	F.chainRows[4]:Click()
-	WOW.Advance(1) -- the panel's glide and fade (UI/Drawer/TrayMotion.lua)
+	WOW.Advance(1) -- the panel's glide and fade (UI/Drawer/Panel/TrayMotion.lua)
 	T.eq(F.trayState, "step")
 	T.eq(text(ns, "badge"), "STEP 4 OF 6")
 	T.eq(text(ns, "status"), nil, "no status word")

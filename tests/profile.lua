@@ -473,7 +473,7 @@ function P.session()
 			local fn = f._scripts and f._scripts.OnEnter
 			if fn then
 				local i = debug.getinfo(fn, "S")
-				if i.short_src:find("XPTips") or i.short_src:find("XPFinal") then
+				if i.short_src:find("XPTips") or i.short_src:find("XPBar") then
 					hit = f
 					break
 				end

@@ -64,7 +64,7 @@ function ns.SaveSelected(id)
 	ns.cdb.selected = id
 end
 
--- The drawer wish (UI/Drawer/DrawerSlide.lua).
+-- The drawer wish (UI/Drawer/Pane/DrawerSlide.lua).
 function ns.SaveDrawerWant(on)
 	ns.cdb.drawerWant = on
 end

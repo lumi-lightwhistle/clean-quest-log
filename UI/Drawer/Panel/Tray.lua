@@ -326,7 +326,7 @@ function ns.RenderTray()
 	F.trayState = t.state
 	F.trayModel = t
 	local top, h, cardY, lift, seamY
-	if chain then -- what it shows changing glides it to its new height (UI/Drawer/TrayMotion.lua)
+	if chain then -- what it shows changing glides it to its new height (UI/Drawer/Panel/TrayMotion.lua)
 		ns.HidePlaces()
 		cardY = 0
 		local want = math.max(T.h, cardHeight(t))

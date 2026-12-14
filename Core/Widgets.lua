@@ -4,7 +4,6 @@ local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local U = ns.U
-local max, min = math.max, math.min
 
 ns.MEDIA = "Interface\\AddOns\\CleanQuestLog\\Media\\"
 ns.FRIZ = "Fonts\\FRIZQT__.TTF"
@@ -304,36 +303,6 @@ function ns.SetTreeLevel(frame, level)
 	for _, child in ipairs({ frame:GetChildren() }) do
 		ns.SetTreeLevel(child, level + 1)
 	end
-end
-
-----------------------------------------
--- The slim pixel scroll (the page's and the drawer's): no scroll frame, the content moved by whole units
-----------------------------------------
--- The content sits in area (H tall) moved up by off, clamped to its height; a thumb (and track) shows when it
--- overflows, with its grip (ns.ThumbDrag). Returns the clamped offset.
-function ns.SlimScroll(content, area, thumb, track, off, total, H)
-	local maxOff = max(0, total - H)
-	off = max(0, min(off or 0, maxOff))
-	content:ClearAllPoints()
-	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, U(off))
-	if maxOff > 0 then
-		local th = max(L.thumb.minH, H * H / total)
-		local top = off / maxOff * (H - th)
-		thumb:ClearAllPoints()
-		thumb:SetPoint("TOPRIGHT", area, "TOPRIGHT", 0, -U(top))
-		thumb:SetHeight(U(th))
-		thumb:Show()
-		if track then
-			track:Show()
-		end
-	else
-		thumb:Hide()
-		if track then
-			track:Hide()
-		end
-	end
-	ns.ShowGrip(thumb, maxOff > 0)
-	return off
 end
 
 ----------------------------------------

@@ -12,7 +12,7 @@ Read this whole file. Detail lives in `docs/`; open it when the task needs it.
    section and function with its line; index `docs/REPOMAP.md`), then only the slice you need. Never read a whole
    file to change ten lines. Use a cheaper subagent for wide searches.
 2. **Keep the change small.** No behaviour or pixel change unless the user asks. Match the file's style: a header
-   comment and `-----` section banners (the map is built from them); sizes live in `Core/Layout.lua`, colours in
+   comment and `-----` section banners (the map is built from them); sizes live in `Core/Layout*`, colours in
    `ns.C`.
 3. **Check.** `python tools/prereview.py` runs every offline check (Lua, `.toc`, textures, tests, perf budget, repo
    map) and the lints, failures only; `--full` adds the break check. A new

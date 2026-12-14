@@ -1,5 +1,5 @@
--- Clean Quest Log: the list's row pool: making a row, filling a quest or zone row, hover, click, and the difficulty
--- colour. UI/List/ListPane.lua draws them through ns.ListKit.
+-- Clean Quest Log: the list's row pool: making a row, filling a quest or zone row, hover, click (the colours:
+-- Core/QuestColors.lua). UI/List/ListPane.lua draws them through ns.ListKit.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -15,40 +15,6 @@ local ICON_MEDIA = { pvp = "PvPIcon", chain = "ChainLink" }
 local XP_ICON = "Interface\\Icons\\XP_Icon" -- a ready quest's XP
 
 local U = ns.U
-
--- The game's difficulty colour for a quest level.
-function ns.QuestRGB(level)
-	if GetQuestDifficultyColor then
-		local c = GetQuestDifficultyColor(level or 0)
-		if c and c.r then
-			return c.r, c.g, c.b
-		end
-	end
-	local pl = ns.M and ns.M.player and ns.M.player.level or 1
-	return Logic.DifficultyRGB(level or 0, pl)
-end
-
--- A quest row's title colour, as CQT's T.Title (Tracker/Tracker.lua): a complete quest in CQT's finished colour
--- (C.done); else the difficulty the game gives the player (C_PlayerInfo.GetContentDifficultyQuestForPlayer, coloured by
--- GetDifficultyColor); where the client has neither, the level's colour (ns.QuestRGB).
-function ns.QuestTitleRGB(q)
-	if q.ready then
-		return C.done[1], C.done[2], C.done[3]
-	end
-	local PI = rawget(_G, "C_PlayerInfo")
-	local get, colour = PI and PI.GetContentDifficultyQuestForPlayer, rawget(_G, "GetDifficultyColor")
-	if get and colour and q.id then
-		local ok, d = pcall(get, q.id)
-		d = ok and ns.Public(d) or nil
-		if d ~= nil then
-			local c = colour(d)
-			if type(c) == "table" and c.r then
-				return c.r, c.g, c.b
-			end
-		end
-	end
-	return ns.QuestRGB(q.level)
-end
 
 ----------------------------------------
 -- Rows

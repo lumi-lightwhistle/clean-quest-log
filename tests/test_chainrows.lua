@@ -350,7 +350,7 @@ T.test("the step line: your step's row and the picked one; what to do or where (
 	T.near(box(ns, list[1]).h, R.h, 0.01, "and is two lines high")
 	T.eq(list[1].sub:GetText(), "Speak with Mathias Shaw")
 	T.near(box(ns, list[2], F.drawerContent).y, R.y0 + R.h, 0.01, "the rows below move down")
-	WOW.Advance(1) -- the panel's glide and fade (UI/Drawer/TrayMotion.lua)
+	WOW.Advance(1) -- the panel's glide and fade (UI/Drawer/Panel/TrayMotion.lua)
 	T.eq(F.trayText.from:GetText(), "Highlord Bolvar Fordragon", "the panel's From keeps the NPC")
 	list[1]:Click()
 	T.eq(list[1].sub:IsShown(), false, "let go: one line again")

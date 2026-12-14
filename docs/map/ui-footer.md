@@ -15,7 +15,7 @@ the XP bar's flowing dashes: a path (Logic.RoundPath) laid as textures running t
   draws short slanted lines as specks.
 - **The stroke, the pieces, the motion** L10: ns.XPStroke L14, ns.XPPixel L27, ns.XPDashPath L38, ns.XPDashMarch L64
 
-## UI/Footer/XPFinal.lua (352 lines)
+## UI/Footer/XPBar.lua (352 lines)
 the XP bar, the window's only one, inlaid in the footer: the fill runs from the frame's left edge to the crest (centred on the C2 border), with the game's XP
   bar's posts between segments. Tooltip: XPTips.lua; numbers: XPRules.lua; boxes: Layout.xpf; art: Media/Themes/default/.
 F: xpf

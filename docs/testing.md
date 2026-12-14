@@ -9,7 +9,7 @@ the break check); the game is checked by hand.
 |---|---|---|
 | A pure rule (`ListRules`; `XPRules`: `Logic.XPBar`, `XPTip5`; `UI/Drawer/*Rules`; `Data/ChainRules`) | its suite (list, xp, tray, overview, maprules, chain), a test that fails first | a look |
 | Page stacking (`ns.RenderPage`'s loop, the `K.Add` margins) | pagefx, turnin, golden (stack covers only `Logic.Stack`) | a page with goals and rewards |
-| A box or size (`Core/Layout.lua`, `Widths.lua`, `Type.lua`) | layout, widths, height, the area's suite | a zoom; `/cql check` |
+| A box or size (`Core/Layout.lua`, `Layout/`, `Widths.lua`, `Type.lua`) | layout, widths, height, the area's suite | a zoom; `/cql check` |
 | A colour, a texture or art | `make_art.py --check`; `media_usage.py` | a look; new TGAs: `AGENTS.md` step 4 |
 | Events, live updates, details (`Data/Snapshot.lua`, `Details.lua`) | live, details, snapshot, dispatch | an objective ticking up |
 | Keys, Esc, OpenQuest, show / hide (`App/Keys.lua`, `Lifecycle.lua`) | keys, select | L, Esc order, arrows |
@@ -17,7 +17,7 @@ the break check); the game is checked by hand.
 | The abandon popup, the buttons (`UI/Popups/Abandon.lua`, `UI/Footer/Buttons.lua`) | abandon | open the popup, Cancel |
 | Widths, height, lock, corner (`UI/Frame/Resize.lua`, `Corner.lua`) | widths, height | unlock, drag a seam and the corner |
 | The chain pane, the selection panel, its tabs (`UI/Drawer/`) | chainrows, tray, overview, drawer | a chain: rows, a pick, the tabs |
-| The zone map (`UI/Drawer/Map*.lua`, `Places.lua`, `Data/QuestiePlaces.lua`) | maprules, map, golden | places, a dungeon, none |
+| The zone map (`UI/Drawer/Map/`, `Panel/Places.lua`, `Data/QuestiePlaces.lua`) | maprules, map, golden | places, a dungeon, none |
 | An idea switch | ideas, plus the area's suite | the cog menu: that idea off and on |
 | More work per frame or per event | `profile.py --check` | no stutter with the window open |
 | A new file or a `.toc` change | check_toc, check_lua, every suite | `AGENTS.md` step 4 |

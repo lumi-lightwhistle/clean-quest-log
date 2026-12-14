@@ -499,7 +499,7 @@ step gives'".
    your progress, the first goal not met and its count with its bar, or "Ready to turn in" in green; then "This
    step gives", XP and the last step's items. No party line: the user asked for compact options first (a mock). The
    panel is about 145 high for a step (was 133), so the chain's list is shorter while a step is picked.
-   `Logic.StepWho` went; the chips and item buttons moved to `UI/Drawer/TrayItems.lua` (Tray.lua passed 400 lines).
+   `Logic.StepWho` went; the chips and item buttons moved to `UI/Drawer/Panel/TrayItems.lua` (Tray.lua passed 400 lines).
 9. The XP bar no longer moves with the selection (the user: "whenever I select different quests ... the ready XP bar
    changes ... the only thing that should be changing is the dashed line area"). Build D's rule took a ready
    selected quest out of the blue and drew it as the dashes after it, so selecting a ready quest shortened the blue
@@ -515,7 +515,7 @@ step gives'".
    colour, the lighter shade for the whole party) left of "Level N", nothing when no one else is on the step. Its
    hover box (`F.trayPartyHit`) shows "On this step", each member in their class colour with their class, then
    "N of M in your party" or "The whole party". `ns.Party.Who` (Data/Party.lua) gives the names; `OnStep` counts
-   them. Drawn by `K.TrayParty` (UI/Drawer/TrayItems.lua).
+   them. Drawn by `K.TrayParty` (UI/Drawer/Panel/TrayItems.lua).
 11. The XP bar's segments: 15, not 20 (the user, 13 Dec 2026: "too many ... a bit squished"). The game's own bar
    (wow-ui-source `forever`, Blizzard_StatusTrackingBar/Camelot: `STATUS_BAR_NUM_SEGMENTS = 20` over a 1,192 wide
    container) has segments about 60 wide and 14 high; 20 over this bar's 789 made them about 39. 15 gives about 53
@@ -526,7 +526,7 @@ step gives'".
    blocks (title, columns, objective, goal: was 3.5 to 7.5), the no-chain objectives 23 apart. Sizes: four, not
    eight: 9 capital labels, 10.5 everything read (the level, the party count, "... gives", the dungeon/group chip
    on a 14-high chip: the user's "yes" to 10.5 there), 11.5 numbers and heads (the XP, a count), 13.5 the title.
-   Motion (UI/Drawer/TrayMotion.lua): on a chain, when what the panel shows changes (a pick, a place, another
+   Motion (UI/Drawer/Panel/TrayMotion.lua): on a chain, when what the panel shows changes (a pick, a place, another
    quest), its top eases to the new height over 0.2 s (1 - (1 - t)^3) with the chain's scroll area ending at its
    seam all the way; the old words fade out over 0.07 s, then the new ones are drawn (measured first on
    `F.trayMeasure`) and fade in over 0.25 s (3p^2 - 2p^3), in place, running on past the box (the user, later on
@@ -648,7 +648,7 @@ step gives'".
   - A numbered bead shows the step's number, as "Step N of M" (quests on one step share it); the Route tab's beads
     match the list (the same art and rail; plain at 3 / 4 size; numbered with the leg's first step, so a number is
     always a step's: the in-game check, 13 Dec, found the leg's own count read as a step).
-- Built: `UI/Drawer/ChainBeads.lua` (K.SetBead, K.SetRail, Logic.DashFit: each gap's texture coordinates fit a whole
+- Built: `UI/Drawer/Chain/ChainBeads.lua` (K.SetBead, K.SetRail, Logic.DashFit: each gap's texture coordinates fit a whole
   number of dashes, so no dash butts into a bead); Media BeadNumDone / BeadNumCurrent / BeadNumLater /
   BeadDoneTick / BeadCurrentHalo / PathDash (tools/make_art.py). BeadDone, BeadCurrent, BeadNext and PathDot are no
   longer drawn (kept in Media).

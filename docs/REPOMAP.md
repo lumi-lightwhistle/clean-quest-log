@@ -7,17 +7,20 @@ registry keys the file assigns. What each area does and where to start a change:
 
 ## The add-on (`CleanQuestLog.toc` order)
 
-- **Core**: `docs/map/core.md` - Core.lua, State.lua, Type.lua, Layout.lua, Widths.lua, Colors.lua, Widgets.lua, Rules.lua
+- **Core**: `docs/map/core.md` - Core.lua, State.lua, Type.lua, Layout.lua, Widths.lua, Colors.lua, Widgets.lua, Scroll.lua, Rules.lua, QuestColors.lua
+- **Core/Layout**: `docs/map/core-layout.md` - Drawer.lua
 - **Settings**: `docs/map/settings.md` - Settings.lua, Ideas.lua
 - **Data**: `docs/map/data.md` - Snapshot.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua, Party.lua
 - **UI/Frame**: `docs/map/ui-frame.md` - Window.lua, FrameArt.lua, Sections.lua, Relayout.lua, Resize.lua, Corner.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
-- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, Selection.lua
+- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, Selection.lua, RowMenu.lua
 - **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageRewards.lua, PageInk.lua, ReadAloud.lua
-- **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPDash.lua, XPFinal.lua, XPTips.lua, Buttons.lua
-- **UI/Drawer**: `docs/map/ui-drawer.md` - DrawerFrame.lua, DrawerSlide.lua, DrawerRules.lua, OverviewRules.lua, GainRules.lua, MapRules.lua, PlaceRules.lua,
-  ChainBeads.lua, ChainRows.lua, ChainRender.lua, MapView.lua, MapArt.lua, MapDraw.lua, Places.lua, TrayItems.lua, TabKit.lua, TrayTabs.lua, TrayLists.lua,
+- **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPDash.lua, XPBar.lua, XPTips.lua, Buttons.lua
+- **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerSlide.lua, DrawerRules.lua
+- **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, Places.lua, TrayItems.lua, TabKit.lua, TrayTabs.lua, TrayLists.lua,
   Tray.lua, TrayMotion.lua
+- **UI/Drawer/Map**: `docs/map/ui-drawer-map.md` - MapRules.lua, PlaceRules.lua, MapView.lua, MapArt.lua, MapDraw.lua
+- **UI/Drawer/Chain**: `docs/map/ui-drawer-chain.md` - ChainBeads.lua, ChainRows.lua, ChainRender.lua
 - **UI/Popups**: `docs/map/ui-popups.md` - Abandon.lua, Toast.lua
 - **App**: `docs/map/app.md` - Lifecycle.lua, Keys.lua, Redirect.lua, Boot.lua, Check.lua
 

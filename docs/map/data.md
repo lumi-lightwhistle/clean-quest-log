@@ -27,7 +27,8 @@ the Questie bridge's rewards: reputation (reputationReward) and items (LibQuesti
   slice per frame). Extends ns.Questie.
 - **(top)** L1: get L6, itemEntity L14
 - **Rewards** L27: factionName L29, Q.Rewards L47, indexStep L66, Q.ItemsFor L114, Q.ResetItems L143, Q.ItemsState L149
-- **The selection panel's items (UI/Drawer/Tray.lua)** L154: itemInfo L156, want L175, copyItems L190, Q.PanelItems L202, Q.RepOf L226, Q.QuestRewards L230
+- **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L154: itemInfo L156, want L175, copyItems L190, Q.PanelItems L202, Q.RepOf L226, Q.QuestRewards
+  L230
 
 ## Data/QuestiePlaces.lua (338 lines)
 the Questie bridge's places: a quest's objectives and their spawns, and Questie's dungeon table (ZoneDB). Extends ns.Questie. Every read is pcall'd; nothing is

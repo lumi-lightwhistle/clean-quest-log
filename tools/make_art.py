@@ -268,7 +268,7 @@ def bead2(box, px, r, fill, ring=None, ring_w=0.0, rim=None, rim_w=0.0, halo=Non
 
 def path_dash():
     # The rail ahead of you (the beads round, 13 Dec 2026): dashes 3 on / 2 off, one 5-unit period in 16 px, 2 units
-    # wide. White, tinted; each gap's texture coordinates fit a whole number of dashes (UI/Drawer/ChainBeads.lua).
+    # wide. White, tinted; each gap's texture coordinates fit a whole number of dashes (UI/Drawer/Chain/ChainBeads.lua).
     _, y = grid(2.0, 5.0, 4, 16)
     a = (y < 3.0).astype(np.float64)
     return down(solid(np.ones(3), a))

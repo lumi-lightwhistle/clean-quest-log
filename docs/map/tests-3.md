@@ -58,8 +58,8 @@ map (build 3): the zone map at the top of the pane: the game's art tiles and exp
 - L480 the warm-up waits while the window is open, and runs without Questie after a minute
 
 ### tests/test_maprules.lua (188 lines, 9 tests)
-maprules: the zone map's pure rules (build 3; UI/Drawer/MapRules.lua and PlaceRules.lua): Questie's objectives matched to the log's goals, each objective's zone
-  and points (its own zone first, a dungeon as "inside"), the zones a quest touches and which one the map shows, spawn points grouped...
+maprules: the zone map's pure rules (build 3; UI/Drawer/Map/MapRules.lua and PlaceRules.lua): Questie's objectives matched to the log's goals, each objective's
+  zone and points (its own zone first, a dungeon as "inside"), the zones a quest touches and which one the map shows, spawn points grouped...
 - L16 MatchGoals: by name (equal, contained either way), else by index when the lists match
 - L37 MapPlaces: the quest's zone first, else the zone with most points; a dungeon is inside; goals kept
 - L74 NoPlaces, MapZones and MapZone: what the map shows when nothing is chosen

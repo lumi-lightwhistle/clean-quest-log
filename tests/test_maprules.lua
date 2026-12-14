@@ -1,4 +1,4 @@
--- maprules: the zone map's pure rules (build 3; UI/Drawer/MapRules.lua and PlaceRules.lua): Questie's objectives
+-- maprules: the zone map's pure rules (build 3; UI/Drawer/Map/MapRules.lua and PlaceRules.lua): Questie's objectives
 -- matched to the log's goals, each objective's zone and points (its own zone first, a dungeon as "inside"), the zones
 -- a quest touches and which one the map shows, spawn points grouped into areas, the view's size and offset, a pin
 -- held on the edge, close pins under a "+N" bead, where a zoomed map centres, the "Where to go" rows and the strip's
