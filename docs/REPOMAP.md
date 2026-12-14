@@ -14,8 +14,9 @@ registry keys the file assigns. What each area does and where to start a change:
 - **UI/Frame**: `docs/map/ui-frame.md` - Window.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, MapGrip.lua, Mode.lua, MapChain.lua, MapPlace.lua,
   MapDock.lua, MapDockWatch.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
-- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, Selection.lua, RowMenu.lua
-- **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageRewards.lua, PageInk.lua, ReadAloud.lua
+- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, ListBz.lua, Selection.lua, RowMenu.lua
+- **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageRewards.lua, PageRewardsBz.lua, PageInk.lua,
+  ReadAloud.lua
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPDash.lua, XPBar.lua, XPTips.lua, Buttons.lua
 - **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerSlide.lua, DrawerRules.lua
 - **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, Places.lua, TrayItems.lua, TabKit.lua, TrayTabs.lua, TrayLists.lua,

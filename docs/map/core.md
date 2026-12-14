@@ -38,7 +38,7 @@ pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/La
 - **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L38, L.SetWidths L51
 - **The window's height** L75: L.SetHeight L87, L.PlateCoords L106
 
-## Core/Colors.lua (161 lines)
+## Core/Colors.lua (176 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas.
 - **(top)** L1: hex L5
@@ -50,7 +50,8 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Footer** L76
 - **Drawer** L102
 - **Drawer** L146
-- **Popups** L158
+- **Map mode's looks (MM3)** L158
+- **Popups** L173
 
 ## Core/Widgets.lua (359 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).

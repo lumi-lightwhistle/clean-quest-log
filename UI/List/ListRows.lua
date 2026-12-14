@@ -70,6 +70,10 @@ local function rowEnter(row)
 	if not r then
 		return
 	end
+	if row.kind == "bz" then
+		K.BzHover(row, true)
+		return
+	end
 	local light = ns.Idea("light")
 	if r.kind == "zone" then
 		row.hover:SetColorTexture(1, 1, 1, 0.07) -- alpha
@@ -104,6 +108,10 @@ local function rowLeave(row)
 	if GameTooltip:IsOwned(row) then
 		GameTooltip:Hide()
 	end
+	if row.kind == "bz" then
+		K.BzHover(row, false)
+		return
+	end
 	local r = row.data
 	if r and r.kind == "zone" then
 		row.name:SetTextColor(C.zone[1], C.zone[2], C.zone[3])
@@ -113,9 +121,13 @@ local function rowLeave(row)
 end
 
 -- A click as the game's quest log takes it: right opens the row menu (UI/List/Selection.lua); on a quest, a chat-link
--- click links it into the open chat box, a shift-click tracks or untracks it (and selects it).
+-- click links it into the open chat box, a shift-click tracks or untracks it (and selects it). A goal row (Blizzard's
+-- bars) clicks as its quest's row.
 local function rowClick(row, button)
 	local r = row.data
+	if r and r.kind == "goal" then
+		r = r.quest
+	end
 	if not r then
 		return
 	end
@@ -203,6 +215,9 @@ local function showParts(row, kind)
 		return
 	end
 	row.kind, row.memo = kind, nil
+	if row.bz then -- Blizzard's bars' own parts (UI/List/ListBz.lua), made on the first bz row
+		row.bz:SetShown(kind == "bz")
+	end
 	local zone, quest = kind == "zone", kind == "quest"
 	row.icon:SetShown(zone)
 	row.name:SetShown(zone)

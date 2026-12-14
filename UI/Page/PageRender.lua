@@ -44,6 +44,7 @@ local function clearPage(ctx, S, D)
 	end
 	F.pageFor = nil
 	K.EndPools(ctx)
+	K.PlaceArea(0)
 	F.pageHeight = L.ps.h
 	F.pageStack = {}
 	S.pageOff = 0
@@ -65,17 +66,23 @@ local function openEntry(q, D, reset)
 	return e or {}, reset
 end
 
--- The blocks in page order.
+-- The blocks in page order. Blizzard's details (db.mapPage "bz", MM3): no ink rules, no drop cap; Blizzard's rewards
+-- (db.mapRewards not "cql"): the block of PageRewardsBz.lua, which may pin itself under the scroll area (ctx.pinH).
 local function addBlocks(ctx)
-	ctx.rulesOn = ns.Idea("rules")
-	ctx.capFree = ns.Idea("dropcap")
+	local bzPage = ns.MapPage() == "bz"
+	ctx.rulesOn = ns.Idea("rules") and not bzPage
+	ctx.capFree = ns.Idea("dropcap") and not bzPage
 	K.AddTitle(ctx)
 	K.AddChips(ctx)
 	K.AddGoals(ctx)
 	K.AddTurnin(ctx)
 	K.AddChain(ctx)
 	K.AddDescription(ctx)
-	K.AddRewards(ctx)
+	if ns.MapRewards() == "cql" then
+		K.AddRewards(ctx)
+	else
+		K.AddRewardsBz(ctx)
+	end
 end
 
 -- Logic.Stack's place: a block is placed (and measured) at its top.
@@ -96,6 +103,7 @@ function ns.RenderPage(reset, fade)
 	local B = F.pageBlocks
 	local ctx = { B = B, content = F.pageContent, W = L.ps.contentW, x0 = L.ps.padL, q = q, used = {}, blocks = {} }
 	hideFixed(B)
+	K.HideBz()
 	if not q then
 		clearPage(ctx, S, D)
 		return
@@ -105,7 +113,9 @@ function ns.RenderPage(reset, fade)
 	F.pageEntry = e
 	ctx.e = e
 	addBlocks(ctx)
+	K.PlaceArea(ctx.pinH or 0)
 	local _, h = Logic.Stack(ctx.blocks, L.ps.padT, L.ps.padB, placeBlock, ctx)
+	K.FitBz(h > K.ViewH())
 	F.pageHeight = h
 	F.pageStack = ctx.blocks
 	K.EndPools(ctx)

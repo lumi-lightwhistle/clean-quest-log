@@ -12,9 +12,12 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - LR (14 Dec, the user): Lumi's mode removed; Map mode is the one layout (decisions.md, last entry). Suites drawer,
   widths, height and map went; places is new (the kept map data tests). The perf budget was rewritten for Map mode:
   most actions cheaper; a chain pick 722 -> 1062 widget calls and a page wheel 45 -> 79 dearer (the drawer re-sizes).
+- MM3 (the looks): cog > Map mode options > Quest list (Ours / Blizzard's bars: zone bars, POI, goal rows), Quest page
+  (Ours / Blizzard's details: no drop cap or rules), Rewards (Ours / Blizzard's block / + the chain's end), Rewards
+  place (end of the page / pinned at the foot; greyed with ours). Client atlases only (probed). Checked in game.
 - Not checked in game yet: combat with the map docked, a tracker opening the quest panel while docked, a dungeon
   quest docked, the row menu's "Show quest chain", the cog radios by hand.
 
 ## Next (same branch, one commit each)
-- MM3 looks, MM4 map options (adapted to Blizzard's map: zoom options are moot, say so), MM5 the full pass.
+- MM4 map options (adapted to Blizzard's map: zoom options are moot, say so), MM5 the full pass.
 - Codex's final cleanup inspection is still owed (usage limit). Pushing: only when the user asks.

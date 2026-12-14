@@ -111,20 +111,37 @@ local SIDES = { { key = "right", label = "Right, map on the left" }, { key = "le
 local CHAINS = { { key = "near", label = "Drawer over the map, by the list" },
 	{ key = "far", label = "Drawer over the map, far edge" }, { key = "tab", label = "Tab in the quest" } }
 
--- A submenu of radios for one Map mode setting.
-local function radios(parent, label, list, get, set)
+-- The looks (MM3) redraw the list or the page under the menu: it stays open.
+local LISTS = { { key = "cql", label = "Ours" }, { key = "bz", label = "Blizzard's bars" } }
+local PAGES = { { key = "cql", label = "Ours" }, { key = "bz", label = "Blizzard's details" } }
+local REWARDS = { { key = "cql", label = "Ours" }, { key = "bz", label = "Blizzard's block" },
+	{ key = "bzc", label = "Blizzard's, with the chain's end" } }
+local PINS = { { key = "flow", label = "End of the page" }, { key = "pin", label = "Pinned at the foot" } }
+
+-- A submenu of radios for one Map mode setting; `stay` keeps the menu open, `enabled` (polled by Blizzard's menu)
+-- greys the radios while it says no.
+local function radios(parent, label, list, get, set, stay, enabled)
 	local sub = parent and parent:CreateButton(label)
 	if not sub then
 		return
 	end
 	for _, s in ipairs(list) do
-		sub:CreateRadio(s.label, function()
+		local r = sub:CreateRadio(s.label, function()
 			return get() == s.key
 		end, function()
 			set(s.key)
-			return shut()
+			return stay and keepOpen() or shut()
 		end, s.key)
+		if enabled and r and r.SetEnabled then
+			r:SetEnabled(enabled)
+		end
 	end
+	return sub
+end
+
+-- The rewards' place matters only for Blizzard's block.
+local function bzRewards()
+	return ns.MapRewards() ~= "cql"
 end
 
 -- The "Map mode options" submenu: one submenu of radios per setting (BUILD-PLAN.md, Map mode).
@@ -132,6 +149,13 @@ local function modeMenu(root)
 	local opts = root:CreateButton("Map mode options")
 	radios(opts, "Quest log side", SIDES, ns.MapSide, ns.SetMapSide)
 	radios(opts, "Quest chain", CHAINS, ns.MapChain, ns.SetMapChain)
+	radios(opts, "Quest list", LISTS, ns.MapList, ns.SetMapList, true)
+	radios(opts, "Quest page", PAGES, ns.MapPage, ns.SetMapPage, true)
+	radios(opts, "Rewards", REWARDS, ns.MapRewards, ns.SetMapRewards, true)
+	local pin = radios(opts, "Rewards place", PINS, ns.MapRwPin, ns.SetMapRwPin, true, bzRewards)
+	if pin and pin.CreateTitle and not bzRewards() then
+		pin:CreateTitle("(Blizzard's rewards only)")
+	end
 	root:CreateDivider()
 end
 

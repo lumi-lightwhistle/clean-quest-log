@@ -125,6 +125,7 @@ function ns.DrawRows()
 	local rowW = overflow and L.row.wScroll or L.ls.w
 	local need = math.ceil(H / L.row.h) + 1
 	local pool = #F.rows
+	local bz = ns.MapList() == "bz" -- Blizzard's bars (UI/List/ListBz.lua)
 	for k, row in ipairs(F.rows) do
 		local idx = S.offset + ((k - 1 - S.offset) % pool) + 1
 		local r = idx - S.offset <= need and rows[idx] or nil
@@ -135,8 +136,10 @@ function ns.DrawRows()
 				row.w = rowW
 				row:SetWidth(U(rowW))
 			end
-			K.ShowParts(row, r.kind)
-			if r.kind == "zone" then
+			K.ShowParts(row, (bz and r.kind ~= "none") and "bz" or r.kind)
+			if bz and r.kind ~= "none" then
+				K.FillBz(row, r, rowW)
+			elseif r.kind == "zone" then
 				K.FillZone(row, r)
 			elseif r.kind == "quest" then
 				K.FillQuest(row, r.q, rowW)
@@ -163,7 +166,7 @@ function ns.RenderList(reveal)
 	if not M then
 		return
 	end
-	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed)
+	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed, ns.MapList() == "bz")
 	ns.rows = rows
 	if reveal then
 		local S = ns.S

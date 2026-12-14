@@ -47,6 +47,7 @@ UI\Header\Toolbar.lua
 UI\List\ListRules.lua
 UI\List\ListPane.lua
 UI\List\ListRows.lua
+UI\List\ListBz.lua
 UI\List\Selection.lua
 UI\List\RowMenu.lua
 UI\Page\PageRules.lua
@@ -54,6 +55,7 @@ UI\Page\PagePane.lua
 UI\Page\PageRender.lua
 UI\Page\PageBlocks.lua
 UI\Page\PageRewards.lua
+UI\Page\PageRewardsBz.lua
 UI\Page\PageInk.lua
 UI\Page\ReadAloud.lua
 UI\Footer\XPRules.lua

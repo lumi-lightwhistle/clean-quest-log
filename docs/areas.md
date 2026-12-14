@@ -18,14 +18,14 @@ the docked map, the grip, the chain button.
 `ns.OpenSearch`. Map `ui-header.md`. Suites layout, list, select, theme. In game: `/cql check` "list header", "cog".
 
 **List**: rows, selection, search, the Ready filter, the row menu. `UI/List/ListRules.lua` (pure), `ListPane.lua`,
-`ListRows.lua`, `Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.MoveSelection`, `ns.SetSearch`,
+`ListRows.lua`, `ListBz.lua` (Blizzard's bars), `Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.MoveSelection`, `ns.SetSearch`,
 `ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.offset`, `S.frac`, `S.flt`,
-`cdb.closed`. Map `ui-list.md`. Suites list, select. In game: Up / Down; fold a zone; right-click a row.
+`cdb.closed`. Map `ui-list.md`. Suites list, select, looks. In game: Up / Down; fold a zone; right-click a row.
 
 **Page**: title, chips, goals, turn-in, chain link, text, rewards, ink rules, drop cap, Read aloud.
 `UI/Page/PageRules.lua` (pure), `PagePane.lua`, `PageRender.lua`, `PageBlocks.lua`, `PageRewards.lua`, `PageInk.lua`,
-`ReadAloud.lua`; `Data/Spoken.lua`. `ns.RenderPage`, `ns.ScrollPage`, `ns.MoneyText`; kit `ns.PageKit`. Owns
-`S.pageOff`. Map `ui-page.md`. Suites pagefx, stack, turnin, spoken, details. In game: goals and rewards; a long page.
+`ReadAloud.lua`, `PageRewardsBz.lua` (Blizzard's block); `Data/Spoken.lua`. `ns.RenderPage`, `ns.ScrollPage`, `ns.MoneyText`; kit `ns.PageKit`. Owns
+`S.pageOff`. Map `ui-page.md`. Suites pagefx, stack, turnin, spoken, details, looks. In game: goals and rewards; a long page.
 
 **Footer / XP bar**: the XP bar in the window's foot, its tooltip; Abandon / Track / Share on the page's strip.
 `UI/Footer/XPRules.lua` (pure), `XPBar.lua`, `XPDash.lua`, `XPTips.lua`, `Buttons.lua`. `ns.RenderXP`,
@@ -74,6 +74,7 @@ In game: `/cql check <id>`; `lastError` nil.
 - A new page block: a place function and a `K.Add*` in `PageBlocks.lua`, called from `ns.RenderPage` in page order;
   a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, Layout `reward`. Drop cap: `PageInk.lua`, Layout
   `dropcap`, pagefx.
+- Map mode's looks (`db.mapList`, `mapPage`, `mapRewards`, `mapRwPin`): Layout `bz`, looks.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.
 - The XP bar's numbers and tooltip: `Logic.XPBar` / `XPTip5`, xp; its boxes: Layout `xpf`.
 - Button greying: `ns.RenderButtons`, abandon. Popup place: Layout `pop.top`; its rules: `A.Accept`, abandon.

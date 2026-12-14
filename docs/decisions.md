@@ -898,3 +898,10 @@ Friz 13, GameFontNormal Friz 12).
   the title knots stay hidden (Blizzard's plain title). Three frozen names stay as small functions
   (`ns.SlideDrawer`, `ns.ShowOnMap`, `Logic.DrawerOpen`). The panel's no-chain state (objectives leading) can't be
   reached any more (the drawer needs a chain) and is left for MM3 / MM4 to reuse or remove.
+
+- MM3 built 14 Dec (`UI/List/ListBz.lua`, `UI/Page/PageRewardsBz.lua`): four looks under Map mode options, each
+  default "Ours". Blizzard's parts are the client's own atlases (Options_ListExpand_*, UI-QuestPoi-*,
+  questlog-reward-*, questlog-icon-checkmark-yellow; probed in game), no art shipped. The list keeps its 18-unit rows:
+  objectives are rows of their own (Up / Down skip them; a click picks their quest), titles one line. Not built from the
+  mock: marking a choice reward, Blizzard's smaller page fonts and button order. "At the chain's end" with no known
+  items shows the whole chain's XP and first reputation (the mock's reading).

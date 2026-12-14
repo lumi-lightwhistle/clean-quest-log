@@ -153,12 +153,13 @@ local function buildScroll(pane, area)
 	end, function(v)
 		return K.SetPageOff(v)
 	end, function()
-		return F.pageHeight or L.ps.h, L.ps.h
+		return F.pageHeight or K.ViewH(), K.ViewH()
 	end)
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
 		local wheel = L.ps.wheel
-		ns.Glide("page", K.PageOff, K.SetPageOff, -delta * wheel, math.max(0, (F.pageHeight or L.ps.h) - L.ps.h))
+		local H = K.ViewH()
+		ns.Glide("page", K.PageOff, K.SetPageOff, -delta * wheel, math.max(0, (F.pageHeight or H) - H))
 	end)
 end
 
@@ -188,10 +189,26 @@ end
 ----------------------------------------
 -- Scrolling
 ----------------------------------------
+-- The scroll area's height: L.ps.h, less what a pinned rewards block (UI/Page/PageRewardsBz.lua) takes: then the area
+-- ends at the block's top, which sits on the strip's seam.
+function K.ViewH()
+	local pin = F.pagePin or 0
+	if pin > 0 then
+		return L.page.y + L.page.h - pin - L.ps.y
+	end
+	return L.ps.h
+end
+
+-- Re-places the scroll area for a pinned block `pin` units high (0: none); ns.Place skips it when unchanged.
+function K.PlaceArea(pin)
+	F.pagePin = pin
+	ns.Place(F.pageArea, ns.frame, L.ps.x, L.ps.y, L.ps.w, K.ViewH())
+end
+
 -- The page's slim scroll (ns.SlimScroll): area height, page height, track and thumb.
 local function drawScroll()
 	local S = ns.S
-	local H = L.ps.h
+	local H = K.ViewH()
 	S.pageOff = ns.SlimScroll(F.pageContent, F.pageArea, F.pageThumb, F.pageTrack, S.pageOff, F.pageHeight or H, H)
 end
 

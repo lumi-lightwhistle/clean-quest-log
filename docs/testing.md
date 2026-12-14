@@ -29,7 +29,7 @@ way to start combat from here.
 ## Offline suites (`tests/`)
 `python tools/runtests.py [suite ...]` runs each test in a fresh Lua 5.1 state (lupa): `tests/wow.lua`, then
 `tests/harness.lua`, the suite and the test. Quiet by default; `-v` lists every passing test; `-j N` runs N suites at
-once (default up to 8). Today 29 suites, 318 tests. Each suite's tests: `docs/map/tests-*.md`.
+once (default up to 8). Today 29 suites, 295 tests. Each suite's tests: `docs/map/tests-*.md`.
 
 Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files, then fires ADDON_LOADED
 and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`); `T.MockLog(filter)` the mock's quests;
@@ -59,6 +59,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 | keys | the L key, bindings across combat, Esc order, arrows |
 | layout | `Core/Layout.lua`'s base boxes against the mock's; the built window at Map mode's |
 | list | search, All, counts, empty and no-match rows, closed zones, Ready |
+| looks | Map mode's looks: Blizzard's bars, details, rewards block (chain's end), pinned or flow |
 | live | the 0.5 s follow-up, 1 s watchdog, a quest turning ready on its page |
 | mapmode | Map mode: boxes, the window, the note, grip, cog, max, saved, dock |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
@@ -110,7 +111,7 @@ budget, only when a change earns it (say so in `docs/STATUS.md`). `--mode sample
 `tests/break-log.txt` (don't open it). A break's text must occur exactly once in the add-on's Lua (no file named, so
 a move doesn't touch it), and the broken add-on must still load. A new suite needs an entry (`old`, `new`, `rule`,
 `expect`, or a list of them) and must be shown failing once; `--show` prints each failing test's error. Today 29
-suites, 30 breaks (golden has two).
+suites, 31 breaks (golden has two).
 
 ## In game
 - `/cql check` prints the box checks (the window and its anchors in pixels) and ends "check: all pass";

@@ -155,6 +155,21 @@ ns.C = {
 	pageLinkHot = hex("7a1d08"),
 
 ----------------------------------------
+-- Map mode's looks (MM3): Blizzard's list and rewards block, as the mock (mm.css .zb, .bq, .rwb, .slot)
+----------------------------------------
+	bzZone = hex("a29d95"), -- a zone bar's name (bzZoneHover under the pointer)
+	bzZoneHover = hex("d6d1c7"),
+	bzGoal = hex("d7d2c6"), -- an objective under its quest
+	bzReady = hex("1aff1a"), -- "Ready for turn-in"
+	bzSel = { 1, 209 / 255, 0, 0.09 }, -- the selected quest's band, and its edge
+	bzSelEdge = { 1, 209 / 255, 0, 0.35 },
+	bzGround = hex("2a1a10"), -- the rewards block under its tile
+	bzBand = hex("e6cfa8"), -- its "Rewards" title
+	bzLabel = hex("cfc3ad"), -- "You will receive:", "Choose one of these:"
+	bzEndLine = { 201 / 255, 154 / 255, 46 / 255, 0.3 },
+	bzFade = { 190 / 255, 140 / 255, 80 / 255, 0.85 }, -- the page's fade over a pinned block, at the seam (clear above)
+
+----------------------------------------
 -- Popups
 ----------------------------------------
 	popupText = { 1, 1, 1 },

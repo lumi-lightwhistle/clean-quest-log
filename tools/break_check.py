@@ -68,6 +68,8 @@ BREAKS = {
              "rule": "the follow-up rebuild 5 s late", "expect": "the follow-up shows the new count"},
     "mapmode": {"old": "ns.PlaceBox(F.mmMap, f, B.map)", "new": "ns.PlaceBox(F.mmMap, f, L.page)",
                 "rule": "the map's slot over the page instead of its box", "expect": "the map's place"},
+    "looks": {"old": "\tLogic.GoalRows(row, rows)", "new": "\t-- no goal rows",
+              "rule": "Blizzard's bars draw no objectives under their quests", "expect": "goal rows under each quest"},
     "mapchain": {"old": 'local right = (B.side == "right") == (place ~= "far")', "new": 'local right = B.side == "right"',
                  "rule": "the far drawer opens at the near edge", "expect": "far: the map's left edge"},
     "maprules": {"old": "if #objs == #goals then", "new": "if false then",

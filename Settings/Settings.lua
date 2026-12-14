@@ -37,6 +37,11 @@ function ns.LoadSettings()
 	db.mapSide = db.mapSide == "left" and "left" or nil
 	db.mapChain = (db.mapChain == "far" or db.mapChain == "tab") and db.mapChain or nil
 	db.mapSplit = ns.Layout.ValidSplit(db.mapSplit)
+	-- Map mode's looks (MM3): Blizzard's list, page, rewards block and its place; unset = ours (and the page's flow).
+	db.mapList = db.mapList == "bz" and "bz" or nil
+	db.mapPage = db.mapPage == "bz" and "bz" or nil
+	db.mapRewards = (db.mapRewards == "bz" or db.mapRewards == "bzc") and db.mapRewards or nil
+	db.mapRwPin = db.mapRwPin == "pin" and "pin" or nil
 	db.schema = ns.SCHEMA
 	CleanQuestLogDB = db
 	ns.db = db
@@ -131,6 +136,13 @@ local PICKS = {
 	-- Map mode (UI/Frame/Mode.lua): the window re-lays itself out at once, shown or not.
 	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
 	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
+	-- Map mode's looks (MM3): the list "cql" (ours) or "bz" (Blizzard's bars, UI/List/ListBz.lua); the page "cql" or
+	-- "bz" (no drop cap, no ink rules); the rewards "cql", "bz" (Blizzard's block, UI/Page/PageRewardsBz.lua) or "bzc"
+	-- (with the chain's end); Blizzard's block "flow" (at the page's end) or "pin" (fixed at its foot).
+	mapList = { choices = { cql = true, bz = true }, default = "cql", redraw = "RenderList" },
+	mapPage = { choices = { cql = true, bz = true }, default = "cql", redraw = "RenderPage" },
+	mapRewards = { choices = { cql = true, bz = true, bzc = true }, default = "cql", redraw = "RenderPage" },
+	mapRwPin = { choices = { flow = true, pin = true }, default = "flow", redraw = "RenderPage" },
 }
 
 -- The saved value, or the default when unset or not one of the choices (a bool only counts when it isn't the default).
@@ -182,3 +194,11 @@ ns.MapSide = getter("mapSide")
 ns.SetMapSide = setter("mapSide")
 ns.MapChain = getter("mapChain")
 ns.SetMapChain = setter("mapChain")
+ns.MapList = getter("mapList")
+ns.SetMapList = setter("mapList")
+ns.MapPage = getter("mapPage")
+ns.SetMapPage = setter("mapPage")
+ns.MapRewards = getter("mapRewards")
+ns.SetMapRewards = setter("mapRewards")
+ns.MapRwPin = getter("mapRwPin")
+ns.SetMapRwPin = setter("mapRwPin")
