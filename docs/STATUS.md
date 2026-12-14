@@ -2,7 +2,7 @@
 
 The hand-over between sessions: 3 KB at most, lines of 160 characters at most. Updated 14 Dec 2026.
 
-## Now: the cleanup (`docs/CLEANUP-PLAN.md`, branch `cleanup/c1-c9`, local commits only)
+## Now: the cleanup (`docs/CLEANUP-PLAN.md`; branch `cleanup/c1-c9` merged into `main` 14 Dec, not pushed)
 - The user said yes to every B and D item and asked for C1-C9 in one go. C1-C8 are committed; offline every check
   passes (`prereview --full`: tests 307/307, break 29/29, lints 13/13, perf budget).
 - Done: tools (C1); 15.8 MB of unused media and the theme pipeline (C2); the hidden classic XP bar and other dead code
@@ -31,4 +31,4 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 
 ## Next
 - Codex's final inspection (it hit the account's usage limit on 14 Dec; a Claude review said Go and its two nits are
-  fixed). Merging `cleanup/c1-c9` into `main` and pushing: only when the user asks.
+  fixed). Pushing `main` (19 commits ahead of origin): only when the user asks.
