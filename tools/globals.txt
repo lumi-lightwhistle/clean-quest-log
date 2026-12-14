@@ -20,6 +20,9 @@ GetQuestDifficultyColor ITEM_QUALITY_COLORS
 # Global strings
 ABANDON_QUEST_CONFIRM ABANDON_QUEST_CONFIRM_WITH_ITEMS ACCEPT CANCEL
 
+# Map mode (UI/Frame/Mode.lua): Blizzard's breadcrumb bar and its world map, full screen
+NavBar_Reset NavBar_AddButton ToggleWorldMap
+
 # Time
 date
 

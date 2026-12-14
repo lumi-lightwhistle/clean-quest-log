@@ -69,7 +69,7 @@ end
 local base
 
 -- The page's buttons: 124 wide, 6 apart, centred; narrower when the page has no room (2.6 in each side, 16 spare).
-local function placeButtons()
+function L.PlaceButtons()
 	local gap, P = 6, L.page
 	local bw = math.min(124, (P.w - 2 * 2.6 - 2 * gap - 16) / 3)
 	local x0 = P.x + P.w / 2 - (3 * bw + 2 * gap) / 2
@@ -88,7 +88,7 @@ function L.SetWidths(list, page, chain)
 	local ds = dl + dp
 	local add = {
 		win = { w = ds }, fbg = { w = ds }, foot = { w = ds }, toast = { w = ds }, pop = { x = ds / 2 },
-		knots = { x1 = ds / 2, x2 = ds / 2 }, close = { x = ds }, cog = { x = ds }, lock = { x = ds }, top = { w = ds }, bot = { w = ds },
+		knots = { x1 = ds / 2, x2 = ds / 2 }, close = { x = ds }, cog = { x = ds }, lock = { x = ds }, modeBtn = { x = ds }, top = { w = ds }, bot = { w = ds },
 		sec = { c1 = dl, xr = ds, c2 = ds }, list = { w = dl }, ls = { w = dl }, row = { wScroll = dl },
 		listHead = { w = dl }, pageHead = { x = dl, w = dp }, page = { x = dl, w = dp },
 		ps = { x = dl, w = dp, contentW = dp }, strip = { x = dl, w = dp }, wide = { dx = dc, w = ds + dc },
@@ -101,7 +101,7 @@ function L.SetWidths(list, page, chain)
 	applyDeltas(base, add)
 	L.xpf.fill.bw = base.xpf.bw + ds
 	L.xpf.crest.x = base.xpf.crest + ds
-	placeButtons()
+	L.PlaceButtons()
 	L.widths = { list = list, page = page, chain = chain }
 end
 

@@ -14,6 +14,7 @@ Core\Type.lua
 Core\Layout.lua
 Core\Layout\Drawer.lua
 Core\Widths.lua
+Core\Layout\MapMode.lua
 Core\Colors.lua
 Core\Widgets.lua
 Core\Scroll.lua
@@ -35,6 +36,7 @@ UI\Frame\Sections.lua
 UI\Frame\Relayout.lua
 UI\Frame\Resize.lua
 UI\Frame\Corner.lua
+UI\Frame\Mode.lua
 UI\Header\TitleBar.lua
 UI\Header\Search.lua
 UI\Header\Toolbar.lua

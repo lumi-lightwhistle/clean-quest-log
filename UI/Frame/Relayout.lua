@@ -94,6 +94,7 @@ function ns.Relayout()
 		F.toast:SetSize(U(L.toast.w), U(L.toast.h))
 	end
 	placeDrawer(f)
+	ns.PlaceMapMode() -- Map mode's band, map host and grip (UI/Frame/Mode.lua); nothing in Lumi's mode
 	if ns.M then
 		ns.RenderList()
 		ns.RenderPage()

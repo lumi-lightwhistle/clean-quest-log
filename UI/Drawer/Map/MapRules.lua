@@ -253,6 +253,43 @@ function Logic.MapView(w, h, zoom, cx, cy)
 	return { iw = iw, ih = ih, ox = ox, oy = oy, k = iw / MW }
 end
 
+-- Map mode's focus (the playground's viewFor): the zoom and centre that fit the quest's open spawns in zone z (the
+-- turn-in once it is ready or when no spawn is known; else `door`, a dungeon's entrance) into w x h, Layout mm.fit's
+-- margin round them, at most mm.fit.max, a single point mm.fit.one; nothing known: the whole zone. Returns zoom, cx, cy.
+function Logic.MapFit(pl, z, w, h, door)
+	local FT = L.mm.fit
+	local x0, x1, y0, y1, n = math.huge, -math.huge, math.huge, -math.huge, 0
+	local function add(x, y)
+		n = n + 1
+		x0, x1, y0, y1 = min(x0, x), max(x1, x), min(y0, y), max(y1, y)
+	end
+	local e = pl["end"]
+	if not (e and e.ready) then
+		for _, o in ipairs(pl.objs) do
+			if o.z == z and o.pts and not o.done then
+				for _, p in ipairs(o.pts) do
+					add(p[1], p[2])
+				end
+			end
+		end
+	end
+	if n == 0 and e and e.z == z and e.x then
+		add(e.x, e.y)
+	end
+	if n == 0 and door and door.x then
+		add(door.x, door.y)
+	end
+	if n == 0 then
+		return 1, 50, 50
+	end
+	local k = FT.one
+	if n > 1 then
+		local bw, bh = max((x1 - x0) / 100 * w, 1), max((y1 - y0) / 100 * h, 1)
+		k = min((w - 2 * FT.margin) / bw, (h - 2 * FT.margin) / bh, FT.max)
+	end
+	return max(1, k), (x0 + x1) / 2, (y0 + y1) / 2
+end
+
 function Logic.MapPoint(v, x, y)
 	return x / 100 * v.iw - v.ox, y / 100 * v.ih - v.oy
 end

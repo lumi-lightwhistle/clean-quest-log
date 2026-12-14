@@ -30,6 +30,8 @@ local L = {
 	-- The cog: the close box's red face, 20, 6 px left of its rim; `glyph`: the gold cog's size.
 	cog = { x = 789.33, y = 4.67, w = 20, h = 20, glyph = 12.2 },
 	lock = { x = 766.66, y = 4.67, w = 20, h = 20, glyph = 12.2 }, -- left of the cog, as far again
+	-- The mode button (Lumi's mode | Map mode), left of the lock, as far again; Map mode puts Blizzard's maximise left of it.
+	modeBtn = { x = 744, y = 4.67, w = 20, h = 20, glyph = 12.2 },
 	-- Resize handles (UI/Frame/Resize.lua): hit, snap, the hover glow (`glowPad` wider), the edge's offset and line
 	resize = { hit = 10, snap = 8, glow = 0.55, glowPad = 1.5, edge = 3, line = 3.4, double = 0.3,
 		-- Unlocked (C.editBlue): each border at `rest` alpha, its grab pill, the widths readout (`gold`: the lines' alpha).

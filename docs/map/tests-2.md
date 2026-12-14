@@ -107,20 +107,20 @@ height: the window's height and the corner grip (the pane-size round's M4, 13 De
 - L249 the corner: shown only while unlocked, on the window's bottom-right, Blizzard's grabber in Edit Mode's blue
 - L285 dragging the corner: width and height, snap, limits, double click, combat, lock
 
-### tests/test_ideas.lua (479 lines, 11 tests)
+### tests/test_ideas.lua (482 lines, 11 tests)
 ideas: the 14 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the
   toolbar and the badge in build 1, Wax seal, gone with the drawer's tab in build 2, and End caps and Shimmer, gone with the old XP bar in the...
 - L74 the 14 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on
-- L135 the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame group); ticks switch live
-- L217 each switch re-applies only what it touches; no change, no work; a hidden window waits for its show
-- L266 XP bar: spark
-- L275 Row light: the selected band orange and its title in the quest's colour; white 7 % hover; no page fade
-- L314 Type icons: a dungeon row has its letter, no icon or word; no type icon in the chip or before the link
-- L340 Edge burn and Panel trim: gone, the panes' own inner lines stay
-- L351 Chain path: the threads between the beads; off, none (Wax seal went with the tab, build 2)
-- L369 Search: a glass at the header's left that grows into a well over the tabs; off, no search and no filter
-- L432 Stone and metal: warm, top light, dark edges, polished frame, title knots
-- L462 all off, then Turn all on: every idea back, each part re-applied once
+- L138 the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame group); ticks switch live
+- L220 each switch re-applies only what it touches; no change, no work; a hidden window waits for its show
+- L269 XP bar: spark
+- L278 Row light: the selected band orange and its title in the quest's colour; white 7 % hover; no page fade
+- L317 Type icons: a dungeon row has its letter, no icon or word; no type icon in the chip or before the link
+- L343 Edge burn and Panel trim: gone, the panes' own inner lines stay
+- L354 Chain path: the threads between the beads; off, none (Wax seal went with the tab, build 2)
+- L372 Search: a glass at the header's left that grows into a well over the tabs; off, no search and no filter
+- L435 Stone and metal: warm, top light, dark edges, polished frame, title knots
+- L465 all off, then Turn all on: every idea back, each part re-applied once
 
 ### tests/test_keys.lua (179 lines, 8 tests)
 keys: the L key toggles on the right half; its override bindings wait out combat and survive it; the Esc catcher closes the popup, then the whole window (in and

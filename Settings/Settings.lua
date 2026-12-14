@@ -32,6 +32,11 @@ function ns.LoadSettings()
 	db.chainTab = ns.CHAIN_TABS[db.chainTab] and db.chainTab or "over"
 	db.widths = ns.Layout.ValidWidths(db.widths)
 	db.height = ns.Layout.ValidHeight(db.height) -- the window's height (the corner grip): inside 480-760, else nil
+	-- Map mode (Core/Layout/MapMode.lua): the mode, the quest log's side and the list's share of the panel; unset = the
+	-- defaults (Lumi's mode, the log on the right, 0.4).
+	db.mode = ns.MODES[db.mode] and db.mode ~= "lumi" and db.mode or nil
+	db.mapSide = db.mapSide == "left" and "left" or nil
+	db.mapSplit = ns.Layout.ValidSplit(db.mapSplit)
 	db.schema = ns.SCHEMA
 	CleanQuestLogDB = db
 	ns.db = db
@@ -94,6 +99,22 @@ function ns.SaveWidths(w)
 	ns.db.widths = w
 end
 
+-- The list's share of Map mode's panel (the grip, UI/Frame/Mode.lua); the default is not saved.
+function ns.MapSplit()
+	return ns.db and ns.db.mapSplit or ns.Layout.mm.grip.split
+end
+
+function ns.SaveMapSplit(v)
+	if not ns.db then
+		return
+	end
+	v = ns.Layout.ValidSplit(v)
+	if v and math.abs(v - ns.Layout.mm.grip.split) < 0.001 then
+		v = nil
+	end
+	ns.db.mapSplit = v
+end
+
 function ns.Height()
 	return ns.db and ns.db.height or ns.Layout.DEFAULT_HEIGHT
 end
@@ -116,6 +137,10 @@ end
 ns.CHAIN_ROWS = { mine = true, open = true, all = true }
 -- The chain's beads: "flat" (plain, a tick when done; the default) or "num" (numbered).
 ns.CHAIN_BEADS = { num = true, flat = true }
+-- The window's mode: "lumi" (Lumi's mode: list, page and chain pane; the default) or "map" (Map mode).
+ns.MODES = { lumi = true, map = true }
+-- Map mode's quest log: "right" (the map on the left, Blizzard's; the default) or "left" (mirrored).
+ns.MAP_SIDES = { right = true, left = true }
 -- The chain panel's tab: "over" (Overview, the default), "route", "rw" (Rewards) or "gain" (XP & rep).
 ns.CHAIN_TABS = { over = true, route = true, rw = true, gain = true }
 
@@ -131,6 +156,9 @@ local PICKS = {
 	-- Each chain step's XP on its row: on by default; off, the title takes the room.
 	chainXP = { bool = true, redraw = "RenderDrawer" },
 	chainTab = { choices = ns.CHAIN_TABS, default = "over", redraw = "RenderTray", always = true },
+	-- Map mode (UI/Frame/Mode.lua): the window re-lays itself out at once, shown or not.
+	mode = { choices = ns.MODES, default = "lumi", redraw = "ApplyMode", always = true },
+	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
 }
 
 -- The saved value, or the default when unset or not one of the choices (a bool only counts when it isn't the default).
@@ -178,3 +206,7 @@ ns.ChainXP = getter("chainXP")
 ns.SetChainXP = setter("chainXP")
 ns.ChainTab = getter("chainTab")
 ns.SetChainTab = setter("chainTab")
+ns.Mode = getter("mode")
+ns.SetMode = setter("mode")
+ns.MapSide = getter("mapSide")
+ns.SetMapSide = setter("mapSide")

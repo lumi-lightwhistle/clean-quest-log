@@ -118,7 +118,8 @@ function ns.ApplyFrameIdeas()
 	for _, g in ipairs(F.gild) do
 		g:SetShown(ns.Idea("gild"))
 	end
+	local knots = ns.Idea("knots") and not ns.InMapMode() -- Map mode has Blizzard's plain title
 	for _, t in ipairs(F.knots) do
-		t:SetShown(ns.Idea("knots"))
+		t:SetShown(knots)
 	end
 end

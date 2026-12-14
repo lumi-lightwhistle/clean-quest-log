@@ -86,7 +86,11 @@ function ns.PickTurnin()
 	end
 	local t = S.sel and ns.Questie.Turnin(S.sel)
 	S.pick, S.obj, S.mapZ = nil, t and "end" or nil, t and t.zoneID or nil
-	ns.SetDrawer(true)
+	if ns.InMapMode() then -- the map is already in view: it turns to the turn-in, the pane's wish stays
+		ns.RenderDrawer()
+	else
+		ns.SetDrawer(true)
+	end
 	return true
 end
 
@@ -95,7 +99,7 @@ function ns.RestoreDrawerWant()
 end
 
 function ns.SyncDrawer()
-	ns.SlideDrawer(Logic.DrawerOpen(ns.S.want, ns.PaneCan()))
+	ns.SlideDrawer(not ns.InMapMode() and Logic.DrawerOpen(ns.S.want, ns.PaneCan()))
 end
 
 ----------------------------------------

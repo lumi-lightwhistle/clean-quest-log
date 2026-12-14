@@ -1,4 +1,4 @@
-# 92069-rewards (tests/test_golden.lua; 1207 objects)
+# 92069-rewards (tests/test_golden.lua; 1212 objects)
 1 Frame name=UIParent level=0 size=1365.33x768
 2 Frame name=WorldFrame level=0
 3 Frame name=StaticPopup1 parent=#1 hidden level=1
@@ -1059,150 +1059,155 @@
 1058 Texture parent=#1031 hidden layer=ARTWORK:7 colortex=0.247,0.69,1,0.9 texture="color"
 1059 Texture parent=#1031 hidden layer=OVERLAY:0 colortex=0.118,0.071,0.024,0.95 texture="color"
 1060 FontString parent=#1031 hidden layer=OVERLAY:1 points=CENTER@#1059.CENTER(0,0) font="Fonts\\FRIZQT__.TTF",10.5,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1061 Frame name=CleanQuestLogKeyOwner parent=#1 level=1
-1062 Button name=CleanQuestLogToggleButton parent=#1 hidden level=1 fontstring=#1063 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
-1063 FontString parent=#1062 layer=OVERLAY:0
-1064 Button name=CleanQuestLogUpButton parent=#1 hidden level=1 fontstring=#1065 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
-1065 FontString parent=#1064 layer=OVERLAY:0
-1066 Button name=CleanQuestLogDownButton parent=#1 hidden level=1 fontstring=#1067 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
-1067 FontString parent=#1066 layer=OVERLAY:0
-1068 Frame name=CleanQuestLogEscCatcher parent=#1 level=1 scripts=OnHide
-1069 Frame name=CleanQuestLogArrowOwner parent=#2 level=1 secure attr._onstate-combat="\009\009if newstate == \"combat\" then\n\009\009\009self:ClearBindings()\n\009\009end\n\009"
-1070 Texture parent=#808 layer=ARTWORK:0 size=18.2x18.2 points=CENTER@#808.TOPLEFT(25.965,-55.75) atlas="Dungeon"
-1071 FontString parent=#808 layer=OVERLAY:0 points=LEFT@#808.TOPLEFT(36.465,-55.75) text="Dungeon" font="Fonts\\FRIZQT__.TTF",12,"" color=0.231,0.157,0.063,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
-1072 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-112.25) text="0/1 Claws of the Great Bear" font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1073 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-128.75) text="0/1 Tusks of the Unbroken" font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1074 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-157.25) text="Description" font="Fonts\\MORPHEUS.TTF",14,"" color=0.078,0.043,0.012,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1075 Texture parent=#808 layer=ARTWORK:0 size=287.53x1 points=TOPLEFT@#808.TOPLEFT(104.465,-163.75) colortex=0.42,0.29,0.133,1 texture="color"
-1076 Texture parent=#808 layer=ARTWORK:1 size=6x6 points=TOPLEFT@#808.TOPLEFT(393.995,-161.25) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RuleEnd"
-1077 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-179.75) text="Two behemoths patrol the place the Blackmaw once called home: Bonesnout, the Unbroken and Withermaw, the great bear. Generations of hunters have tried to fell them, and all have failed." font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1078 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-204.25) text="I take no joy in asking you to slay these magnificent beasts, but my people need to be able to return home. The least I can do is ensure their deaths are not in vain. If you bring me their remains, I will fashion a weapon in memory of their strength." font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1079 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-232.75) text="Rewards" font="Fonts\\MORPHEUS.TTF",14,"" color=0.078,0.043,0.012,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1080 Texture parent=#808 layer=ARTWORK:0 size=315.53x1 points=TOPLEFT@#808.TOPLEFT(76.465,-239.25) colortex=0.42,0.29,0.133,1 texture="color"
-1081 Texture parent=#808 layer=ARTWORK:1 size=6x6 points=TOPLEFT@#808.TOPLEFT(393.995,-236.75) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RuleEnd"
-1082 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-255.25) text="You will be able to choose one of these rewards:" font="Fonts\\FRIZQT__.TTF",12,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1083 Button parent=#808 level=16 size=148.3x38.9 points=TOPLEFT@#808.TOPLEFT(19.465,-274) fontstring=#1084 scripts=OnEnter,OnLeave
-1084 FontString parent=#1083 layer=OVERLAY:0
-1085 Texture parent=#1083 layer=ARTWORK:0 size=39.4x38.9 points=LEFT@#1083.LEFT(0,0) texture=134400
-1086 Texture parent=#1083 layer=OVERLAY:0 points=BOTTOMRIGHT@#1085.BOTTOMRIGHT(0,0);TOPLEFT@#1085.TOPLEFT(0,0) vertex=0,0.44,0.87 texture="Interface\\Common\\WhiteIconFrame"
-1087 Texture parent=#1083 layer=BACKGROUND:0 size=121.444x60.722 points=LEFT@#1085.RIGHT(-10,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame"
-1088 FontString parent=#1083 layer=OVERLAY:0 size=96.9x34.9 points=LEFT@#1085.RIGHT(8,0) text="Claw Gloves" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(true)
-1089 FontString parent=#1083 layer=OVERLAY:0 points=BOTTOMRIGHT@#1085.BOTTOMRIGHT(-3,3) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1090 Button parent=#808 level=16 size=148.3x38.9 points=TOPLEFT@#808.TOPLEFT(173.765,-274) fontstring=#1091 scripts=OnEnter,OnLeave
-1091 FontString parent=#1090 layer=OVERLAY:0
-1092 Texture parent=#1090 layer=ARTWORK:0 size=39.4x38.9 points=LEFT@#1090.LEFT(0,0) texture=134400
-1093 Texture parent=#1090 layer=OVERLAY:0 points=BOTTOMRIGHT@#1092.BOTTOMRIGHT(0,0);TOPLEFT@#1092.TOPLEFT(0,0) vertex=0,0.44,0.87 texture="Interface\\Common\\WhiteIconFrame"
-1094 Texture parent=#1090 layer=BACKGROUND:0 size=121.444x60.722 points=LEFT@#1092.RIGHT(-10,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame"
-1095 FontString parent=#1090 layer=OVERLAY:0 size=96.9x34.9 points=LEFT@#1092.RIGHT(8,0) text="Tusk Belt" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(true)
-1096 FontString parent=#1090 layer=OVERLAY:0 points=BOTTOMRIGHT@#1092.BOTTOMRIGHT(-3,3) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1097 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-322.65) text="You will also receive:" font="Fonts\\FRIZQT__.TTF",12,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1098 Button parent=#808 level=16 size=148.3x38.9 points=TOPLEFT@#808.TOPLEFT(19.465,-341.4) fontstring=#1099 scripts=OnEnter,OnLeave
-1099 FontString parent=#1098 layer=OVERLAY:0
-1100 Texture parent=#1098 layer=ARTWORK:0 size=39.4x38.9 points=LEFT@#1098.LEFT(0,0) texture=134400
-1101 Texture parent=#1098 layer=OVERLAY:0 points=BOTTOMRIGHT@#1100.BOTTOMRIGHT(0,0);TOPLEFT@#1100.TOPLEFT(0,0) vertex=0,0.44,0.87 texture="Interface\\Common\\WhiteIconFrame"
-1102 Texture parent=#1098 layer=BACKGROUND:0 size=121.444x60.722 points=LEFT@#1100.RIGHT(-10,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame"
-1103 FontString parent=#1098 layer=OVERLAY:0 size=96.9x34.9 points=LEFT@#1100.RIGHT(8,0) text="Hide Scrap" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(true)
-1104 FontString parent=#1098 layer=OVERLAY:0 points=BOTTOMRIGHT@#1100.BOTTOMRIGHT(-3,3) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1105 Frame parent=#808 level=16 size=140.407x38.9 points=TOPLEFT@#808.TOPLEFT(19.465,-388.3)
-1106 Texture parent=#1105 layer=ARTWORK:0 size=39.4x38.9 points=LEFT@#1105.LEFT(0,0) texture="Interface\\Icons\\XP_Icon"
-1107 Texture parent=#1105 layer=BACKGROUND:0 size=4.744x40.798 points=LEFT@#1106.RIGHT(-0.512,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.078,0.117,0.156,0.828)
-1108 Texture parent=#1105 layer=BACKGROUND:0 size=-x40.798 points=BOTTOMRIGHT@#1109.BOTTOMLEFT(0,0);TOPLEFT@#1107.TOPRIGHT(0,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.117,0.828,0.156,0.828)
-1109 Texture parent=#1105 layer=BACKGROUND:0 size=10.437x40.798 points=RIGHT@#1105.RIGHT(0,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.828,0.914,0.156,0.828)
-1110 FontString parent=#1105 layer=OVERLAY:0 points=LEFT@#1106.RIGHT(8,0) text="12,400" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1111 Frame parent=#808 level=16 size=140.407x38.9 points=TOPLEFT@#808.TOPLEFT(19.465,-432.2)
-1112 Texture parent=#1111 layer=ARTWORK:0 size=39.4x38.9 points=LEFT@#1111.LEFT(0,0) texture="Interface\\Icons\\INV_Misc_Coin_01"
-1113 Texture parent=#1111 layer=BACKGROUND:0 size=4.744x40.798 points=LEFT@#1112.RIGHT(-0.512,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.078,0.117,0.156,0.828)
-1114 Texture parent=#1111 layer=BACKGROUND:0 size=-x40.798 points=BOTTOMRIGHT@#1115.BOTTOMLEFT(0,0);TOPLEFT@#1113.TOPRIGHT(0,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.117,0.828,0.156,0.828)
-1115 Texture parent=#1111 layer=BACKGROUND:0 size=10.437x40.798 points=RIGHT@#1111.RIGHT(0,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.828,0.914,0.156,0.828)
-1116 FontString parent=#1111 layer=OVERLAY:0 points=LEFT@#1112.RIGHT(8,0) text="1g 23s 45c" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1117 Frame parent=#835 level=14 points=BOTTOMRIGHT@#835.BOTTOMRIGHT(0,0);TOPLEFT@#835.TOPLEFT(0,0)
-1118 Texture parent=#1117 layer=BACKGROUND:0 size=823.8x13.6 points=TOPLEFT@#16.TOPLEFT(6.1,-538.6) colortex=0.043,0.031,0.024,1 texture="color"
-1119 Texture parent=#1117 layer=BORDER:0 size=33.846x13.6 points=TOPLEFT@#16.TOPLEFT(6.1,-538.6) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_fill_p"
-1120 Texture parent=#1117 layer=BORDER:1 size=318.899x13.6 points=TOPLEFT@#16.TOPLEFT(39.946,-538.6) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_fill_i"
-1121 Texture parent=#1117 layer=ARTWORK:0 size=53.793x13.6 points=TOPLEFT@#16.TOPLEFT(358.845,-538.6) colortex=0.384,0.827,0.937,0.24 texture="color"
-1122 Texture parent=#1117 hidden layer=BORDER:2 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_glint" SetBlendMode("ADD")
-1123 Texture parent=#1117 hidden layer=BORDER:2 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_glint" SetBlendMode("ADD")
-1124 Texture parent=#1117 layer=ARTWORK:2 size=1.5x13.6 points=TOPLEFT@#16.TOPLEFT(38.446,-538.6) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=1,g=0.863,r=0.965},{a=0.75,b=1,g=0.863,r=0.965})
-1125 Texture parent=#1117 layer=ARTWORK:2 size=1.5x13.6 points=TOPLEFT@#16.TOPLEFT(39.946,-538.6) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.75,b=1,g=0.863,r=0.965},{a=0,b=1,g=0.863,r=0.965})
-1126 Texture parent=#1117 hidden layer=ARTWORK:3
-1127 Frame parent=#1117 level=23 points=BOTTOMRIGHT@#1117.BOTTOMRIGHT(0,0);TOPLEFT@#1117.TOPLEFT(0,0)
-1128 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(83.347,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
-1129 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(83.347,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
-1130 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(164.862,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
-1131 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(164.862,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
-1132 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(246.376,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
-1133 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(246.376,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
-1134 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(327.89,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
-1135 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(327.89,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
-1136 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(409.404,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
-1137 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(409.404,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
-1138 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(490.918,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
-1139 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(490.918,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
-1140 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(572.432,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
-1141 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(572.432,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
-1142 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(653.946,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
-1143 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(653.946,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
-1144 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(735.461,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
-1145 Texture parent=#1127 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(735.461,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
-1146 Texture parent=#1127 hidden layer=BORDER:0 size=46x46 points=TOPLEFT@#16.TOPLEFT(806.9,-522.96) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_halo" SetBlendMode("ADD")
-1147 Texture parent=#1127 layer=ARTWORK:0 size=28x28 points=TOPLEFT@#16.TOPLEFT(815.9,-531.96) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_crest_off"
-1148 Texture parent=#1127 hidden layer=OVERLAY:0 size=18.8x18.8 points=TOPLEFT@#16.TOPLEFT(820.5,-536.56)
-1149 Texture parent=#1127 hidden layer=OVERLAY:2 size=10x10 points=TOPLEFT@#16.TOPLEFT(824.9,-540.96) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_core" SetBlendMode("ADD")
-1150 Texture parent=#1127 hidden layer=OVERLAY:3 size=24x24 points=TOPLEFT@#16.TOPLEFT(817.9,-533.96) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_pulse" SetBlendMode("ADD")
-1151 FontString parent=#1127 hidden layer=OVERLAY:0 points=CENTER@#16.TOPLEFT(413.671,-545.4) text="|cffffffff7,802 / 187,900|r|cffc2cfff  (+12,400 XP)|r" font="Fonts\\FRIZQT__.TTF",10.5,"OUTLINE" color=1,1,1,1 SetJustifyH("CENTER") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1152 Frame parent=#1127 level=24 mouse size=837.8x19.6 points=TOPLEFT@#16.TOPLEFT(6.1,-535.6) scripts=OnEnter,OnLeave
-1153 Frame parent=#1152 level=25 size=318.899x13.6 points=TOPLEFT@#16.TOPLEFT(39.946,-538.6)
-1154 Frame parent=#1152 level=25 size=53.793x13.6 points=TOPLEFT@#16.TOPLEFT(358.845,-538.6)
-1155 Frame parent=#1117 level=15 scripts=OnUpdate
-1156 Texture parent=#1117 layer=ARTWORK:1 size=52.593x2.133 points=TOPLEFT@#16.TOPLEFT(358.845,-538.733) vertex=0.875,0.973,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_dash"("REPEAT","CLAMP") SetTexCoord(-0.652,0.25,-0.652,0.75,7.082,0.25,7.082,0.75)
-1157 Texture parent=#1117 layer=ARTWORK:1 size=2.133x1.067 points=TOPLEFT@#16.TOPLEFT(410.372,-538.733) vertex=0.875,0.973,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_dash"("REPEAT","CLAMP") SetTexCoord(7.239,0.25,7.082,0.25,7.239,0.75,7.082,0.75)
-1158 Texture parent=#1117 layer=ARTWORK:1 size=2.133x13.333 points=TOPLEFT@#16.TOPLEFT(410.372,-538.733) vertex=0.875,0.973,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_dash"("REPEAT","CLAMP") SetTexCoord(7.239,0.75,9.2,0.75,7.239,0.25,9.2,0.25)
-1159 Texture parent=#1117 layer=ARTWORK:1 size=2.133x1.067 points=TOPLEFT@#16.TOPLEFT(410.372,-551) vertex=0.875,0.973,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_dash"("REPEAT","CLAMP") SetTexCoord(9.357,0.25,9.2,0.25,9.357,0.75,9.2,0.75)
-1160 Texture parent=#1117 layer=ARTWORK:1 size=52.593x2.133 points=TOPLEFT@#16.TOPLEFT(358.845,-549.933) vertex=0.875,0.973,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_dash"("REPEAT","CLAMP") SetTexCoord(17.091,0.75,17.091,0.25,9.357,0.75,9.357,0.25)
-1161 FontString parent=#945 layer=OVERLAY:0 size=120.75x- points=TOPLEFT@#945.TOPLEFT(10,-26.5) text="Claws of the Great Bear" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.937,0.914,0.863 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1162 FontString parent=#945 layer=OVERLAY:0 size=15.75x- points=TOPRIGHT@#945.TOPLEFT(244.6,-26.5) text="0/1" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.937,0.914,0.863 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1163 Texture parent=#945 layer=BORDER:1 size=237.8x7.2 points=TOPLEFT@#945.TOPLEFT(8.4,-38.4) colortex=0,0,0,1 texture="color"
-1164 Texture parent=#945 layer=BORDER:2 size=236.6x6 points=TOPLEFT@#945.TOPLEFT(9,-39) colortex=0.365,0.278,0.141,1 texture="color"
-1165 Texture parent=#945 layer=BORDER:3 size=234.6x4 points=TOPLEFT@#945.TOPLEFT(10,-40) colortex=0.043,0.031,0.024,1 texture="color"
-1166 Texture parent=#945 hidden layer=ARTWORK:0 size=0.01x4 points=TOPLEFT@#945.TOPLEFT(10,-40) vertex=0.788,0.58,0.059,1 texture="Interface\\TargetingFrame\\UI-StatusBar" SetTexCoord(0,0.01,0,1)
-1167 Button parent=#945 level=17 size=242.6x22 points=TOPLEFT@#945.TOPLEFT(6,-23.5) fontstring=#1168 scripts=OnClick,OnEnter,OnLeave
-1168 FontString parent=#1167 layer=OVERLAY:0
-1169 Texture parent=#1167 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1167.BOTTOMRIGHT(0,0);TOPLEFT@#1167.TOPLEFT(0,0) colortex=1,1,1,0.05 texture="color"
-1170 FontString parent=#945 layer=OVERLAY:0 size=110.25x- points=TOPLEFT@#945.TOPLEFT(10,-49.5) text="Tusks of the Unbroken" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.937,0.914,0.863 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1171 FontString parent=#945 layer=OVERLAY:0 size=15.75x- points=TOPRIGHT@#945.TOPLEFT(244.6,-49.5) text="0/1" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.937,0.914,0.863 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1172 Texture parent=#945 layer=BORDER:1 size=237.8x7.2 points=TOPLEFT@#945.TOPLEFT(8.4,-61.4) colortex=0,0,0,1 texture="color"
-1173 Texture parent=#945 layer=BORDER:2 size=236.6x6 points=TOPLEFT@#945.TOPLEFT(9,-62) colortex=0.365,0.278,0.141,1 texture="color"
-1174 Texture parent=#945 layer=BORDER:3 size=234.6x4 points=TOPLEFT@#945.TOPLEFT(10,-63) colortex=0.043,0.031,0.024,1 texture="color"
-1175 Texture parent=#945 hidden layer=ARTWORK:0 size=0.01x4 points=TOPLEFT@#945.TOPLEFT(10,-63) vertex=0.788,0.58,0.059,1 texture="Interface\\TargetingFrame\\UI-StatusBar" SetTexCoord(0,0.01,0,1)
-1176 Button parent=#945 level=17 size=242.6x22 points=TOPLEFT@#945.TOPLEFT(6,-46.5) fontstring=#1177 scripts=OnClick,OnEnter,OnLeave
-1177 FontString parent=#1176 layer=OVERLAY:0
-1178 Texture parent=#1176 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1176.BOTTOMRIGHT(0,0);TOPLEFT@#1176.TOPLEFT(0,0) colortex=1,1,1,0.05 texture="color"
-1179 Frame parent=#953 level=17 size=148.5x14 points=TOPLEFT@#953.TOPLEFT(10,-54)
-1180 Texture parent=#1179 layer=BACKGROUND:0 points=BOTTOMRIGHT@#1179.BOTTOMRIGHT(0,0);TOPLEFT@#1179.TOPLEFT(0,0) colortex=0,0,0,0.42 texture="color"
-1181 Texture parent=#1179 layer=BORDER:0 size=-x0.7 points=TOPLEFT@#1179.TOPLEFT(0,0);TOPRIGHT@#1179.TOPRIGHT(0,0) colortex=0.604,0.478,0.267,0.55 texture="color"
-1182 Texture parent=#1179 layer=BORDER:0 size=-x0.7 points=BOTTOMLEFT@#1179.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1179.BOTTOMRIGHT(0,0) colortex=0.604,0.478,0.267,0.55 texture="color"
-1183 Texture parent=#1179 layer=BORDER:0 size=0.7x- points=BOTTOMLEFT@#1179.BOTTOMLEFT(0,0.7);TOPLEFT@#1179.TOPLEFT(0,-0.7) colortex=0.604,0.478,0.267,0.55 texture="color"
-1184 Texture parent=#1179 layer=BORDER:0 size=0.7x- points=BOTTOMRIGHT@#1179.BOTTOMRIGHT(0,0.7);TOPRIGHT@#1179.TOPRIGHT(0,-0.7) colortex=0.604,0.478,0.267,0.55 texture="color"
-1185 Texture parent=#1179 layer=ARTWORK:0 size=14.7x14.7 points=CENTER@#1179.LEFT(9.75,0) atlas="Dungeon"
-1186 FontString parent=#1179 layer=OVERLAY:0 points=LEFT@#1179.LEFT(18,0) text="Dungeon · Blackmaw Hold" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.847,0.812,0.733,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1187 Button parent=#953 level=17 size=30x30 points=TOPLEFT@#953.TOPLEFT(10,-95) fontstring=#1188 scripts=OnEnter,OnLeave
-1188 FontString parent=#1187 layer=OVERLAY:0
-1189 Texture parent=#1187 layer=BACKGROUND:0 points=BOTTOMRIGHT@#1187.BOTTOMRIGHT(0.7,-0.7);TOPLEFT@#1187.TOPLEFT(-0.7,0.7) colortex=0,0,0,1 texture="color"
-1190 Texture parent=#1187 layer=ARTWORK:0 points=BOTTOMRIGHT@#1187.BOTTOMRIGHT(0,0);TOPLEFT@#1187.TOPLEFT(0,0) texture=134400
-1191 Texture parent=#1187 layer=OVERLAY:0 points=BOTTOMRIGHT@#1187.BOTTOMRIGHT(0,0);TOPLEFT@#1187.TOPLEFT(0,0) vertex=0,0.44,0.87,1 texture="Interface\\Common\\WhiteIconFrame"
-1192 FontString parent=#1187 layer=OVERLAY:0 points=BOTTOMRIGHT@#1187.BOTTOMRIGHT(-1.5,1.5) text="" font="Fonts\\FRIZQT__.TTF",9,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1193 Texture parent=#1187 layer=HIGHLIGHT:0 points=BOTTOMRIGHT@#1187.BOTTOMRIGHT(0,0);TOPLEFT@#1187.TOPLEFT(0,0) texture="Interface\\Buttons\\ButtonHilight-Square"
-1194 Button parent=#953 level=17 size=30x30 points=TOPLEFT@#953.TOPLEFT(44,-95) fontstring=#1195 scripts=OnEnter,OnLeave
-1195 FontString parent=#1194 layer=OVERLAY:0
-1196 Texture parent=#1194 layer=BACKGROUND:0 points=BOTTOMRIGHT@#1194.BOTTOMRIGHT(0.7,-0.7);TOPLEFT@#1194.TOPLEFT(-0.7,0.7) colortex=0,0,0,1 texture="color"
-1197 Texture parent=#1194 layer=ARTWORK:0 points=BOTTOMRIGHT@#1194.BOTTOMRIGHT(0,0);TOPLEFT@#1194.TOPLEFT(0,0) texture=134400
-1198 Texture parent=#1194 layer=OVERLAY:0 points=BOTTOMRIGHT@#1194.BOTTOMRIGHT(0,0);TOPLEFT@#1194.TOPLEFT(0,0) vertex=0,0.44,0.87,1 texture="Interface\\Common\\WhiteIconFrame"
-1199 FontString parent=#1194 layer=OVERLAY:0 points=BOTTOMRIGHT@#1194.BOTTOMRIGHT(-1.5,1.5) text="" font="Fonts\\FRIZQT__.TTF",9,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1200 Texture parent=#1194 layer=HIGHLIGHT:0 points=BOTTOMRIGHT@#1194.BOTTOMRIGHT(0,0);TOPLEFT@#1194.TOPLEFT(0,0) texture="Interface\\Buttons\\ButtonHilight-Square"
-1201 Button parent=#953 level=17 size=30x30 points=TOPLEFT@#953.TOPLEFT(86,-95) fontstring=#1202 scripts=OnEnter,OnLeave
-1202 FontString parent=#1201 layer=OVERLAY:0
-1203 Texture parent=#1201 layer=BACKGROUND:0 points=BOTTOMRIGHT@#1201.BOTTOMRIGHT(0.7,-0.7);TOPLEFT@#1201.TOPLEFT(-0.7,0.7) colortex=0,0,0,1 texture="color"
-1204 Texture parent=#1201 layer=ARTWORK:0 points=BOTTOMRIGHT@#1201.BOTTOMRIGHT(0,0);TOPLEFT@#1201.TOPLEFT(0,0) texture=134400
-1205 Texture parent=#1201 layer=OVERLAY:0 points=BOTTOMRIGHT@#1201.BOTTOMRIGHT(0,0);TOPLEFT@#1201.TOPLEFT(0,0) vertex=0,0.44,0.87,1 texture="Interface\\Common\\WhiteIconFrame"
-1206 FontString parent=#1201 layer=OVERLAY:0 points=BOTTOMRIGHT@#1201.BOTTOMRIGHT(-1.5,1.5) text="" font="Fonts\\FRIZQT__.TTF",9,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1207 Texture parent=#1201 layer=HIGHLIGHT:0 points=BOTTOMRIGHT@#1201.BOTTOMRIGHT(0,0);TOPLEFT@#1201.TOPLEFT(0,0) texture="Interface\\Buttons\\ButtonHilight-Square"
+1061 Button parent=#16 level=13 size=20x20 points=TOPLEFT@#16.TOPLEFT(1002,-4.67) fontstring=#1062 scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
+1062 FontString parent=#1061 layer=OVERLAY:0
+1063 Texture parent=#1061 layer=BACKGROUND:0 points=BOTTOMRIGHT@#1061.BOTTOMRIGHT(0,0);TOPLEFT@#1061.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedSquare" SetTexCoord(0,0.563,0,0.563)
+1064 Texture parent=#1061 alpha=0.2 layer=HIGHLIGHT:0 points=BOTTOMRIGHT@#1061.BOTTOMRIGHT(0,0);TOPLEFT@#1061.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedSquare" SetBlendMode("ADD") SetTexCoord(0,0.563,0,0.563)
+1065 Texture parent=#1061 layer=ARTWORK:0 size=12.2x12.2 points=CENTER@#1061.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ChainLink"
+1066 Frame name=CleanQuestLogKeyOwner parent=#1 level=1
+1067 Button name=CleanQuestLogToggleButton parent=#1 hidden level=1 fontstring=#1068 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
+1068 FontString parent=#1067 layer=OVERLAY:0
+1069 Button name=CleanQuestLogUpButton parent=#1 hidden level=1 fontstring=#1070 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
+1070 FontString parent=#1069 layer=OVERLAY:0
+1071 Button name=CleanQuestLogDownButton parent=#1 hidden level=1 fontstring=#1072 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
+1072 FontString parent=#1071 layer=OVERLAY:0
+1073 Frame name=CleanQuestLogEscCatcher parent=#1 level=1 scripts=OnHide
+1074 Frame name=CleanQuestLogArrowOwner parent=#2 level=1 secure attr._onstate-combat="\009\009if newstate == \"combat\" then\n\009\009\009self:ClearBindings()\n\009\009end\n\009"
+1075 Texture parent=#808 layer=ARTWORK:0 size=18.2x18.2 points=CENTER@#808.TOPLEFT(25.965,-55.75) atlas="Dungeon"
+1076 FontString parent=#808 layer=OVERLAY:0 points=LEFT@#808.TOPLEFT(36.465,-55.75) text="Dungeon" font="Fonts\\FRIZQT__.TTF",12,"" color=0.231,0.157,0.063,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
+1077 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-112.25) text="0/1 Claws of the Great Bear" font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1078 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-128.75) text="0/1 Tusks of the Unbroken" font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1079 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-157.25) text="Description" font="Fonts\\MORPHEUS.TTF",14,"" color=0.078,0.043,0.012,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1080 Texture parent=#808 layer=ARTWORK:0 size=287.53x1 points=TOPLEFT@#808.TOPLEFT(104.465,-163.75) colortex=0.42,0.29,0.133,1 texture="color"
+1081 Texture parent=#808 layer=ARTWORK:1 size=6x6 points=TOPLEFT@#808.TOPLEFT(393.995,-161.25) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RuleEnd"
+1082 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-179.75) text="Two behemoths patrol the place the Blackmaw once called home: Bonesnout, the Unbroken and Withermaw, the great bear. Generations of hunters have tried to fell them, and all have failed." font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1083 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-204.25) text="I take no joy in asking you to slay these magnificent beasts, but my people need to be able to return home. The least I can do is ensure their deaths are not in vain. If you bring me their remains, I will fashion a weapon in memory of their strength." font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1084 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-232.75) text="Rewards" font="Fonts\\MORPHEUS.TTF",14,"" color=0.078,0.043,0.012,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1085 Texture parent=#808 layer=ARTWORK:0 size=315.53x1 points=TOPLEFT@#808.TOPLEFT(76.465,-239.25) colortex=0.42,0.29,0.133,1 texture="color"
+1086 Texture parent=#808 layer=ARTWORK:1 size=6x6 points=TOPLEFT@#808.TOPLEFT(393.995,-236.75) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RuleEnd"
+1087 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-255.25) text="You will be able to choose one of these rewards:" font="Fonts\\FRIZQT__.TTF",12,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1088 Button parent=#808 level=16 size=148.3x38.9 points=TOPLEFT@#808.TOPLEFT(19.465,-274) fontstring=#1089 scripts=OnEnter,OnLeave
+1089 FontString parent=#1088 layer=OVERLAY:0
+1090 Texture parent=#1088 layer=ARTWORK:0 size=39.4x38.9 points=LEFT@#1088.LEFT(0,0) texture=134400
+1091 Texture parent=#1088 layer=OVERLAY:0 points=BOTTOMRIGHT@#1090.BOTTOMRIGHT(0,0);TOPLEFT@#1090.TOPLEFT(0,0) vertex=0,0.44,0.87 texture="Interface\\Common\\WhiteIconFrame"
+1092 Texture parent=#1088 layer=BACKGROUND:0 size=121.444x60.722 points=LEFT@#1090.RIGHT(-10,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame"
+1093 FontString parent=#1088 layer=OVERLAY:0 size=96.9x34.9 points=LEFT@#1090.RIGHT(8,0) text="Claw Gloves" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(true)
+1094 FontString parent=#1088 layer=OVERLAY:0 points=BOTTOMRIGHT@#1090.BOTTOMRIGHT(-3,3) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1095 Button parent=#808 level=16 size=148.3x38.9 points=TOPLEFT@#808.TOPLEFT(173.765,-274) fontstring=#1096 scripts=OnEnter,OnLeave
+1096 FontString parent=#1095 layer=OVERLAY:0
+1097 Texture parent=#1095 layer=ARTWORK:0 size=39.4x38.9 points=LEFT@#1095.LEFT(0,0) texture=134400
+1098 Texture parent=#1095 layer=OVERLAY:0 points=BOTTOMRIGHT@#1097.BOTTOMRIGHT(0,0);TOPLEFT@#1097.TOPLEFT(0,0) vertex=0,0.44,0.87 texture="Interface\\Common\\WhiteIconFrame"
+1099 Texture parent=#1095 layer=BACKGROUND:0 size=121.444x60.722 points=LEFT@#1097.RIGHT(-10,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame"
+1100 FontString parent=#1095 layer=OVERLAY:0 size=96.9x34.9 points=LEFT@#1097.RIGHT(8,0) text="Tusk Belt" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(true)
+1101 FontString parent=#1095 layer=OVERLAY:0 points=BOTTOMRIGHT@#1097.BOTTOMRIGHT(-3,3) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1102 FontString parent=#808 layer=OVERLAY:0 size=380.53x- points=TOPLEFT@#808.TOPLEFT(19.465,-322.65) text="You will also receive:" font="Fonts\\FRIZQT__.TTF",12,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1103 Button parent=#808 level=16 size=148.3x38.9 points=TOPLEFT@#808.TOPLEFT(19.465,-341.4) fontstring=#1104 scripts=OnEnter,OnLeave
+1104 FontString parent=#1103 layer=OVERLAY:0
+1105 Texture parent=#1103 layer=ARTWORK:0 size=39.4x38.9 points=LEFT@#1103.LEFT(0,0) texture=134400
+1106 Texture parent=#1103 layer=OVERLAY:0 points=BOTTOMRIGHT@#1105.BOTTOMRIGHT(0,0);TOPLEFT@#1105.TOPLEFT(0,0) vertex=0,0.44,0.87 texture="Interface\\Common\\WhiteIconFrame"
+1107 Texture parent=#1103 layer=BACKGROUND:0 size=121.444x60.722 points=LEFT@#1105.RIGHT(-10,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame"
+1108 FontString parent=#1103 layer=OVERLAY:0 size=96.9x34.9 points=LEFT@#1105.RIGHT(8,0) text="Hide Scrap" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(true)
+1109 FontString parent=#1103 layer=OVERLAY:0 points=BOTTOMRIGHT@#1105.BOTTOMRIGHT(-3,3) text="" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1110 Frame parent=#808 level=16 size=140.407x38.9 points=TOPLEFT@#808.TOPLEFT(19.465,-388.3)
+1111 Texture parent=#1110 layer=ARTWORK:0 size=39.4x38.9 points=LEFT@#1110.LEFT(0,0) texture="Interface\\Icons\\XP_Icon"
+1112 Texture parent=#1110 layer=BACKGROUND:0 size=4.744x40.798 points=LEFT@#1111.RIGHT(-0.512,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.078,0.117,0.156,0.828)
+1113 Texture parent=#1110 layer=BACKGROUND:0 size=-x40.798 points=BOTTOMRIGHT@#1114.BOTTOMLEFT(0,0);TOPLEFT@#1112.TOPRIGHT(0,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.117,0.828,0.156,0.828)
+1114 Texture parent=#1110 layer=BACKGROUND:0 size=10.437x40.798 points=RIGHT@#1110.RIGHT(0,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.828,0.914,0.156,0.828)
+1115 FontString parent=#1110 layer=OVERLAY:0 points=LEFT@#1111.RIGHT(8,0) text="12,400" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1116 Frame parent=#808 level=16 size=140.407x38.9 points=TOPLEFT@#808.TOPLEFT(19.465,-432.2)
+1117 Texture parent=#1116 layer=ARTWORK:0 size=39.4x38.9 points=LEFT@#1116.LEFT(0,0) texture="Interface\\Icons\\INV_Misc_Coin_01"
+1118 Texture parent=#1116 layer=BACKGROUND:0 size=4.744x40.798 points=LEFT@#1117.RIGHT(-0.512,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.078,0.117,0.156,0.828)
+1119 Texture parent=#1116 layer=BACKGROUND:0 size=-x40.798 points=BOTTOMRIGHT@#1120.BOTTOMLEFT(0,0);TOPLEFT@#1118.TOPRIGHT(0,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.117,0.828,0.156,0.828)
+1120 Texture parent=#1116 layer=BACKGROUND:0 size=10.437x40.798 points=RIGHT@#1116.RIGHT(0,0) texture="Interface\\QuestFrame\\UI-QuestItemNameFrame" SetTexCoord(0.828,0.914,0.156,0.828)
+1121 FontString parent=#1116 layer=OVERLAY:0 points=LEFT@#1117.RIGHT(8,0) text="1g 23s 45c" font="Fonts\\FRIZQT__.TTF",12,"" color=1,1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1122 Frame parent=#835 level=14 points=BOTTOMRIGHT@#835.BOTTOMRIGHT(0,0);TOPLEFT@#835.TOPLEFT(0,0)
+1123 Texture parent=#1122 layer=BACKGROUND:0 size=823.8x13.6 points=TOPLEFT@#16.TOPLEFT(6.1,-538.6) colortex=0.043,0.031,0.024,1 texture="color"
+1124 Texture parent=#1122 layer=BORDER:0 size=33.846x13.6 points=TOPLEFT@#16.TOPLEFT(6.1,-538.6) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_fill_p"
+1125 Texture parent=#1122 layer=BORDER:1 size=318.899x13.6 points=TOPLEFT@#16.TOPLEFT(39.946,-538.6) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_fill_i"
+1126 Texture parent=#1122 layer=ARTWORK:0 size=53.793x13.6 points=TOPLEFT@#16.TOPLEFT(358.845,-538.6) colortex=0.384,0.827,0.937,0.24 texture="color"
+1127 Texture parent=#1122 hidden layer=BORDER:2 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_glint" SetBlendMode("ADD")
+1128 Texture parent=#1122 hidden layer=BORDER:2 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_glint" SetBlendMode("ADD")
+1129 Texture parent=#1122 layer=ARTWORK:2 size=1.5x13.6 points=TOPLEFT@#16.TOPLEFT(38.446,-538.6) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=1,g=0.863,r=0.965},{a=0.75,b=1,g=0.863,r=0.965})
+1130 Texture parent=#1122 layer=ARTWORK:2 size=1.5x13.6 points=TOPLEFT@#16.TOPLEFT(39.946,-538.6) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.75,b=1,g=0.863,r=0.965},{a=0,b=1,g=0.863,r=0.965})
+1131 Texture parent=#1122 hidden layer=ARTWORK:3
+1132 Frame parent=#1122 level=23 points=BOTTOMRIGHT@#1122.BOTTOMRIGHT(0,0);TOPLEFT@#1122.TOPLEFT(0,0)
+1133 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(83.347,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
+1134 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(83.347,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
+1135 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(164.862,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
+1136 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(164.862,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
+1137 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(246.376,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
+1138 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(246.376,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
+1139 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(327.89,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
+1140 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(327.89,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
+1141 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(409.404,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
+1142 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(409.404,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
+1143 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(490.918,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
+1144 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(490.918,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
+1145 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(572.432,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
+1146 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(572.432,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
+1147 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(653.946,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
+1148 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(653.946,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
+1149 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(735.461,-538.067) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_seam"
+1150 Texture parent=#1132 layer=BACKGROUND:1 size=8.533x8.533 points=TOPLEFT@#16.TOPLEFT(735.461,-544.733) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_tooth_rail"
+1151 Texture parent=#1132 hidden layer=BORDER:0 size=46x46 points=TOPLEFT@#16.TOPLEFT(806.9,-522.96) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_halo" SetBlendMode("ADD")
+1152 Texture parent=#1132 layer=ARTWORK:0 size=28x28 points=TOPLEFT@#16.TOPLEFT(815.9,-531.96) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_crest_off"
+1153 Texture parent=#1132 hidden layer=OVERLAY:0 size=18.8x18.8 points=TOPLEFT@#16.TOPLEFT(820.5,-536.56)
+1154 Texture parent=#1132 hidden layer=OVERLAY:2 size=10x10 points=TOPLEFT@#16.TOPLEFT(824.9,-540.96) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_core" SetBlendMode("ADD")
+1155 Texture parent=#1132 hidden layer=OVERLAY:3 size=24x24 points=TOPLEFT@#16.TOPLEFT(817.9,-533.96) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_pulse" SetBlendMode("ADD")
+1156 FontString parent=#1132 hidden layer=OVERLAY:0 points=CENTER@#16.TOPLEFT(413.671,-545.4) text="|cffffffff7,802 / 187,900|r|cffc2cfff  (+12,400 XP)|r" font="Fonts\\FRIZQT__.TTF",10.5,"OUTLINE" color=1,1,1,1 SetJustifyH("CENTER") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1157 Frame parent=#1132 level=24 mouse size=837.8x19.6 points=TOPLEFT@#16.TOPLEFT(6.1,-535.6) scripts=OnEnter,OnLeave
+1158 Frame parent=#1157 level=25 size=318.899x13.6 points=TOPLEFT@#16.TOPLEFT(39.946,-538.6)
+1159 Frame parent=#1157 level=25 size=53.793x13.6 points=TOPLEFT@#16.TOPLEFT(358.845,-538.6)
+1160 Frame parent=#1122 level=15 scripts=OnUpdate
+1161 Texture parent=#1122 layer=ARTWORK:1 size=52.593x2.133 points=TOPLEFT@#16.TOPLEFT(358.845,-538.733) vertex=0.875,0.973,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_dash"("REPEAT","CLAMP") SetTexCoord(-0.652,0.25,-0.652,0.75,7.082,0.25,7.082,0.75)
+1162 Texture parent=#1122 layer=ARTWORK:1 size=2.133x1.067 points=TOPLEFT@#16.TOPLEFT(410.372,-538.733) vertex=0.875,0.973,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_dash"("REPEAT","CLAMP") SetTexCoord(7.239,0.25,7.082,0.25,7.239,0.75,7.082,0.75)
+1163 Texture parent=#1122 layer=ARTWORK:1 size=2.133x13.333 points=TOPLEFT@#16.TOPLEFT(410.372,-538.733) vertex=0.875,0.973,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_dash"("REPEAT","CLAMP") SetTexCoord(7.239,0.75,9.2,0.75,7.239,0.25,9.2,0.25)
+1164 Texture parent=#1122 layer=ARTWORK:1 size=2.133x1.067 points=TOPLEFT@#16.TOPLEFT(410.372,-551) vertex=0.875,0.973,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_dash"("REPEAT","CLAMP") SetTexCoord(9.357,0.25,9.2,0.25,9.357,0.75,9.2,0.75)
+1165 Texture parent=#1122 layer=ARTWORK:1 size=52.593x2.133 points=TOPLEFT@#16.TOPLEFT(358.845,-549.933) vertex=0.875,0.973,1,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_dash"("REPEAT","CLAMP") SetTexCoord(17.091,0.75,17.091,0.25,9.357,0.75,9.357,0.25)
+1166 FontString parent=#945 layer=OVERLAY:0 size=120.75x- points=TOPLEFT@#945.TOPLEFT(10,-26.5) text="Claws of the Great Bear" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.937,0.914,0.863 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1167 FontString parent=#945 layer=OVERLAY:0 size=15.75x- points=TOPRIGHT@#945.TOPLEFT(244.6,-26.5) text="0/1" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.937,0.914,0.863 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1168 Texture parent=#945 layer=BORDER:1 size=237.8x7.2 points=TOPLEFT@#945.TOPLEFT(8.4,-38.4) colortex=0,0,0,1 texture="color"
+1169 Texture parent=#945 layer=BORDER:2 size=236.6x6 points=TOPLEFT@#945.TOPLEFT(9,-39) colortex=0.365,0.278,0.141,1 texture="color"
+1170 Texture parent=#945 layer=BORDER:3 size=234.6x4 points=TOPLEFT@#945.TOPLEFT(10,-40) colortex=0.043,0.031,0.024,1 texture="color"
+1171 Texture parent=#945 hidden layer=ARTWORK:0 size=0.01x4 points=TOPLEFT@#945.TOPLEFT(10,-40) vertex=0.788,0.58,0.059,1 texture="Interface\\TargetingFrame\\UI-StatusBar" SetTexCoord(0,0.01,0,1)
+1172 Button parent=#945 level=17 size=242.6x22 points=TOPLEFT@#945.TOPLEFT(6,-23.5) fontstring=#1173 scripts=OnClick,OnEnter,OnLeave
+1173 FontString parent=#1172 layer=OVERLAY:0
+1174 Texture parent=#1172 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1172.BOTTOMRIGHT(0,0);TOPLEFT@#1172.TOPLEFT(0,0) colortex=1,1,1,0.05 texture="color"
+1175 FontString parent=#945 layer=OVERLAY:0 size=110.25x- points=TOPLEFT@#945.TOPLEFT(10,-49.5) text="Tusks of the Unbroken" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.937,0.914,0.863 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1176 FontString parent=#945 layer=OVERLAY:0 size=15.75x- points=TOPRIGHT@#945.TOPLEFT(244.6,-49.5) text="0/1" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.937,0.914,0.863 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1177 Texture parent=#945 layer=BORDER:1 size=237.8x7.2 points=TOPLEFT@#945.TOPLEFT(8.4,-61.4) colortex=0,0,0,1 texture="color"
+1178 Texture parent=#945 layer=BORDER:2 size=236.6x6 points=TOPLEFT@#945.TOPLEFT(9,-62) colortex=0.365,0.278,0.141,1 texture="color"
+1179 Texture parent=#945 layer=BORDER:3 size=234.6x4 points=TOPLEFT@#945.TOPLEFT(10,-63) colortex=0.043,0.031,0.024,1 texture="color"
+1180 Texture parent=#945 hidden layer=ARTWORK:0 size=0.01x4 points=TOPLEFT@#945.TOPLEFT(10,-63) vertex=0.788,0.58,0.059,1 texture="Interface\\TargetingFrame\\UI-StatusBar" SetTexCoord(0,0.01,0,1)
+1181 Button parent=#945 level=17 size=242.6x22 points=TOPLEFT@#945.TOPLEFT(6,-46.5) fontstring=#1182 scripts=OnClick,OnEnter,OnLeave
+1182 FontString parent=#1181 layer=OVERLAY:0
+1183 Texture parent=#1181 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1181.BOTTOMRIGHT(0,0);TOPLEFT@#1181.TOPLEFT(0,0) colortex=1,1,1,0.05 texture="color"
+1184 Frame parent=#953 level=17 size=148.5x14 points=TOPLEFT@#953.TOPLEFT(10,-54)
+1185 Texture parent=#1184 layer=BACKGROUND:0 points=BOTTOMRIGHT@#1184.BOTTOMRIGHT(0,0);TOPLEFT@#1184.TOPLEFT(0,0) colortex=0,0,0,0.42 texture="color"
+1186 Texture parent=#1184 layer=BORDER:0 size=-x0.7 points=TOPLEFT@#1184.TOPLEFT(0,0);TOPRIGHT@#1184.TOPRIGHT(0,0) colortex=0.604,0.478,0.267,0.55 texture="color"
+1187 Texture parent=#1184 layer=BORDER:0 size=-x0.7 points=BOTTOMLEFT@#1184.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1184.BOTTOMRIGHT(0,0) colortex=0.604,0.478,0.267,0.55 texture="color"
+1188 Texture parent=#1184 layer=BORDER:0 size=0.7x- points=BOTTOMLEFT@#1184.BOTTOMLEFT(0,0.7);TOPLEFT@#1184.TOPLEFT(0,-0.7) colortex=0.604,0.478,0.267,0.55 texture="color"
+1189 Texture parent=#1184 layer=BORDER:0 size=0.7x- points=BOTTOMRIGHT@#1184.BOTTOMRIGHT(0,0.7);TOPRIGHT@#1184.TOPRIGHT(0,-0.7) colortex=0.604,0.478,0.267,0.55 texture="color"
+1190 Texture parent=#1184 layer=ARTWORK:0 size=14.7x14.7 points=CENTER@#1184.LEFT(9.75,0) atlas="Dungeon"
+1191 FontString parent=#1184 layer=OVERLAY:0 points=LEFT@#1184.LEFT(18,0) text="Dungeon · Blackmaw Hold" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.847,0.812,0.733,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1192 Button parent=#953 level=17 size=30x30 points=TOPLEFT@#953.TOPLEFT(10,-95) fontstring=#1193 scripts=OnEnter,OnLeave
+1193 FontString parent=#1192 layer=OVERLAY:0
+1194 Texture parent=#1192 layer=BACKGROUND:0 points=BOTTOMRIGHT@#1192.BOTTOMRIGHT(0.7,-0.7);TOPLEFT@#1192.TOPLEFT(-0.7,0.7) colortex=0,0,0,1 texture="color"
+1195 Texture parent=#1192 layer=ARTWORK:0 points=BOTTOMRIGHT@#1192.BOTTOMRIGHT(0,0);TOPLEFT@#1192.TOPLEFT(0,0) texture=134400
+1196 Texture parent=#1192 layer=OVERLAY:0 points=BOTTOMRIGHT@#1192.BOTTOMRIGHT(0,0);TOPLEFT@#1192.TOPLEFT(0,0) vertex=0,0.44,0.87,1 texture="Interface\\Common\\WhiteIconFrame"
+1197 FontString parent=#1192 layer=OVERLAY:0 points=BOTTOMRIGHT@#1192.BOTTOMRIGHT(-1.5,1.5) text="" font="Fonts\\FRIZQT__.TTF",9,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1198 Texture parent=#1192 layer=HIGHLIGHT:0 points=BOTTOMRIGHT@#1192.BOTTOMRIGHT(0,0);TOPLEFT@#1192.TOPLEFT(0,0) texture="Interface\\Buttons\\ButtonHilight-Square"
+1199 Button parent=#953 level=17 size=30x30 points=TOPLEFT@#953.TOPLEFT(44,-95) fontstring=#1200 scripts=OnEnter,OnLeave
+1200 FontString parent=#1199 layer=OVERLAY:0
+1201 Texture parent=#1199 layer=BACKGROUND:0 points=BOTTOMRIGHT@#1199.BOTTOMRIGHT(0.7,-0.7);TOPLEFT@#1199.TOPLEFT(-0.7,0.7) colortex=0,0,0,1 texture="color"
+1202 Texture parent=#1199 layer=ARTWORK:0 points=BOTTOMRIGHT@#1199.BOTTOMRIGHT(0,0);TOPLEFT@#1199.TOPLEFT(0,0) texture=134400
+1203 Texture parent=#1199 layer=OVERLAY:0 points=BOTTOMRIGHT@#1199.BOTTOMRIGHT(0,0);TOPLEFT@#1199.TOPLEFT(0,0) vertex=0,0.44,0.87,1 texture="Interface\\Common\\WhiteIconFrame"
+1204 FontString parent=#1199 layer=OVERLAY:0 points=BOTTOMRIGHT@#1199.BOTTOMRIGHT(-1.5,1.5) text="" font="Fonts\\FRIZQT__.TTF",9,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1205 Texture parent=#1199 layer=HIGHLIGHT:0 points=BOTTOMRIGHT@#1199.BOTTOMRIGHT(0,0);TOPLEFT@#1199.TOPLEFT(0,0) texture="Interface\\Buttons\\ButtonHilight-Square"
+1206 Button parent=#953 level=17 size=30x30 points=TOPLEFT@#953.TOPLEFT(86,-95) fontstring=#1207 scripts=OnEnter,OnLeave
+1207 FontString parent=#1206 layer=OVERLAY:0
+1208 Texture parent=#1206 layer=BACKGROUND:0 points=BOTTOMRIGHT@#1206.BOTTOMRIGHT(0.7,-0.7);TOPLEFT@#1206.TOPLEFT(-0.7,0.7) colortex=0,0,0,1 texture="color"
+1209 Texture parent=#1206 layer=ARTWORK:0 points=BOTTOMRIGHT@#1206.BOTTOMRIGHT(0,0);TOPLEFT@#1206.TOPLEFT(0,0) texture=134400
+1210 Texture parent=#1206 layer=OVERLAY:0 points=BOTTOMRIGHT@#1206.BOTTOMRIGHT(0,0);TOPLEFT@#1206.TOPLEFT(0,0) vertex=0,0.44,0.87,1 texture="Interface\\Common\\WhiteIconFrame"
+1211 FontString parent=#1206 layer=OVERLAY:0 points=BOTTOMRIGHT@#1206.BOTTOMRIGHT(-1.5,1.5) text="" font="Fonts\\FRIZQT__.TTF",9,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1212 Texture parent=#1206 layer=HIGHLIGHT:0 points=BOTTOMRIGHT@#1206.BOTTOMRIGHT(0,0);TOPLEFT@#1206.TOPLEFT(0,0) texture="Interface\\Buttons\\ButtonHilight-Square"

@@ -116,6 +116,9 @@ local function fakeMenu()
 		end
 		function root:CreateButton(text, fn)
 			items[#items + 1] = { kind = "button", text = text, fn = fn }
+			return { CreateButton = function()
+				return { CreateRadio = function() end } -- Map mode's submenus (tests/test_mapmode.lua)
+			end }
 		end
 		function root:CreateRadio(text, isSel, setSel, data)
 			local it = { kind = "radio", text = text, isSel = isSel, setSel = setSel, data = data }
@@ -142,7 +145,7 @@ T.test("the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame
 	for _, it in ipairs(log.items) do
 		shape[#shape + 1] = it.kind == "divider" and "--" or (it.kind:sub(1, 1) .. ":" .. it.text)
 	end
-	local want = { "t:Clean Quest Log", "t:Quest list", "c:Show quest XP in the list", "--", "t:Quest chain",
+	local want = { "t:Clean Quest Log", "t:Mode", "r:Lumi's mode", "r:Map mode", "b:Map mode options", "--", "t:Quest list", "c:Show quest XP in the list", "--", "t:Quest chain",
 		"c:Show quest XP on each step", "--", "r:Step beads: numbered", "r:Step beads: plain", "--", "r:Step line: what to do", "r:Step line: where", "--",
 		"r:On your step and the picked one", "r:On steps not completed", "r:On every step" }
 	T.eq(table.concat(shape, " | "), table.concat(want, " | "))

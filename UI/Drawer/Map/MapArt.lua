@@ -163,6 +163,39 @@ function K.PlayerContinent()
 end
 
 
+-- Map mode's breadcrumbs (UI/Frame/Mode.lua) after World: the continent, a dungeon's entrance zone, the zone shown;
+-- with no ctx, where the player stands.
+function ns.MapCrumbs(ctx)
+	local Q = ns.Questie
+	local ui, names = ctx and ctx.ui, {}
+	if not ui and C_Map and C_Map.GetBestMapForUnit then
+		local ok, best = pcall(C_Map.GetBestMapForUnit, "player")
+		ui = ok and best or nil
+	end
+	local cont = K.Continent(ui)
+	if cont and cont.name then
+		names[#names + 1] = cont.name
+	end
+	if ctx then
+		if ctx.artZ then
+			names[#names + 1] = Q.ZoneName(ctx.artZ) -- a dungeon on its entrance's map
+		end
+		names[#names + 1] = ctx.zName
+	elseif ui and C_Map and C_Map.GetMapInfo then
+		local ok, info = pcall(C_Map.GetMapInfo, ui)
+		if ok and type(info) == "table" and info.mapType ~= 2 then
+			names[#names + 1] = info.name
+		end
+	end
+	local out = {}
+	for _, n in ipairs(names) do
+		if type(n) == "string" and n ~= "" and n ~= out[#out] then
+			out[#out + 1] = n
+		end
+	end
+	return out
+end
+
 -- The player's arrow, when they stand on the map shown (updated every L.map.tick s).
 function ns.PlaceMe()
 	local me, v, ui = F.mapMe, F.mapView, F.mapUi

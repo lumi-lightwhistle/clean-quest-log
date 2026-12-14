@@ -186,3 +186,30 @@ T.test("MapStripLine: the folded strip's line", function()
 	pl["end"].ready = false
 	T.eq(Logic.MapStripLine(pl, 12), "Turn in \194\183 Gryan", "no objective here: the turn-in")
 end)
+
+T.test("MapFit: Map mode's zoom and centre on the open spawns, the turn-in when ready, a door, else the whole zone", function()
+	local Logic = logic()
+	local pl = { objs = { { i = 1, z = 12, pts = { { 40, 50 }, { 44, 52 } } }, { i = 2, z = 12, done = true,
+		pts = { { 90, 90 } } }, { i = 3, z = 99, pts = { { 5, 5 } } } }, ["end"] = { z = 12, x = 60, y = 40 } }
+	local k, x, y = Logic.MapFit(pl, 12, 701, 467.33)
+	T.near(k, 2.1, TOL, "a small pack: the most zoom")
+	T.near(x, 42, TOL, "centred on the open spawns, not the done or other-zone ones")
+	T.near(y, 51, TOL)
+	pl.objs[1].pts = { { 5, 20 }, { 95, 80 } }
+	k = Logic.MapFit(pl, 12, 701, 467.33)
+	T.near(k, 1, TOL, "spread across the zone: the whole map")
+	pl.objs[1].pts = { { 20, 40 }, { 80, 50 } }
+	k = Logic.MapFit(pl, 12, 701, 467.33)
+	T.near(k, (701 - 92) / (0.6 * 701), TOL, "the width binds, the margin kept")
+	pl["end"].ready = true
+	k, x, y = Logic.MapFit(pl, 12, 701, 467.33)
+	T.near(k, 1.6, TOL, "ready: the turn-in alone")
+	T.near(x, 60, TOL)
+	T.near(y, 40, TOL)
+	k, x = Logic.MapFit({ objs = {} }, 12, 701, 467.33, { x = 25, y = 75 })
+	T.near(x, 25, TOL, "only a door: the door")
+	k, x, y = Logic.MapFit({ objs = {} }, 12, 701, 467.33)
+	T.eq(k, 1, "nothing known: the whole zone")
+	T.eq(x, 50)
+	T.eq(y, 50)
+end)

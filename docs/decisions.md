@@ -861,3 +861,12 @@ Friz 13, GameFontNormal Friz 12).
   it is a later change with its own tests, kept apart from the mock-parity suite.
 - No settings window (cog menu only); English text only; no gamepad.
 - No Kerzo art or code; no commits, pushes or GitHub repo unless the user asks.
+
+## Map mode: the map is Blizzard's own (14 Dec 2026)
+- After MM1 the user asked why Map mode's map lacks what Blizzard's has (Questie's pins for every quest, the pulse on a
+  pick, scroll-wheel zoom and drag) and whether we could have Blizzard's map natively, keeping our "go to the quest's
+  place" on a pick. Offered A (our own map canvas from Blizzard's MapCanvas parts; Questie's pins redrawn by us) or
+  B (the real `WorldMapFrame` docked into Map mode's map slot, its quest panel hidden, our panel in its place). The
+  user: "Option B". Moving and resizing that Blizzard frame is approved for this (no method hooks or replacements);
+  in-game probes come first (protected parts, combat, Esc, maximise).
+- Chips: "I don't think we need to have ... the chips" ("Objectives in ...", "Turn in ...") on Map mode's map.

@@ -7,9 +7,10 @@ quest colours: `Core/QuestColors.lua`; shared helpers (`Logic.Fmt`, `Pct`, `Goal
 
 ## The areas
 **Frame**: the window, stone and gild, seams and sections, pane widths, height, the lock, the corner.
-`UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Resize.lua`, `Corner.lua`; `Core/Widths.lua`.
-`ns.BuildFrame`, `ns.ApplyLevels`, `ns.SetWide`, `ns.PlaceSeams`, `ns.Relayout`, `ns.SetUnlocked`. Map
-`ui-frame.md`, `core.md`. Suites layout, widths, height, drawer, theme. In game: a zoom; unlock, drag a seam and the
+`UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Resize.lua`, `Corner.lua`, `Mode.lua` (Map mode);
+`Core/Widths.lua`, `Core/Layout/MapMode.lua`.
+`ns.BuildFrame`, `ns.ApplyLevels`, `ns.SetWide`, `ns.PlaceSeams`, `ns.Relayout`, `ns.SetUnlocked`, `ns.ApplyMode`. Map
+`ui-frame.md`, `core.md`. Suites layout, widths, height, drawer, theme, mapmode. In game: a zoom; unlock, drag a seam and the
 corner.
 
 **Header**: title, book and ring, close box, cog, lock; the list header (search, All / Ready, fold) and the page

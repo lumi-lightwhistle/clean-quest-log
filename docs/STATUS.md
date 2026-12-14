@@ -2,33 +2,29 @@
 
 The hand-over between sessions: 3 KB at most, lines of 160 characters at most. Updated 14 Dec 2026.
 
-## Now: the cleanup (`docs/CLEANUP-PLAN.md`; branch `cleanup/c1-c9` merged into `main` 14 Dec, not pushed)
-- The user said yes to every B and D item and asked for C1-C9 in one go. C1-C8 are committed; offline every check
-  passes (`prereview --full`: tests 307/307, break 29/29, lints 13/13, perf budget).
-- Done: tools (C1); 15.8 MB of unused media and the theme pipeline (C2); the hidden classic XP bar and other dead code
-  (C3); comments 37.6% -> 23% of bytes, `docs/map/` per area, `docs/probes.md` (C4); drawer folders Pane/Chain/Map/
-  Panel, `Core/Layout/Drawer.lua`, `Core/Scroll.lua`, `Core/QuestColors.lua`, `UI/List/RowMenu.lua`, `XPFinal.lua` ->
-  `XPBar.lua`, a 16 KB file cap (C5); no function over 80 lines, shared kits and Questie reader, the event routes
-  table, the page stacks with `Logic.Stack` (C6); the model rebuilt only on change, the XP-only path, B1 triggers (C7);
-  list memo, ring pool and visible rows only, map art keyed by overlays (C8).
-- Not done: B4 (the dash march as an animation) waits on the in-game `TextureCoordTranslation` probe; the header
-  component stays in `Toolbar.lua`; the drawer's per-id memos and one-pass chain layout (C8.4); C8.5 (optional).
-- Codex's final inspection hit the account's usage limit; an independent Claude review ran instead. Rerun Codex later.
+## Now: Map mode, MM1 built (branch `feat/map-mode-mm1` off `main` fcedfc6, uncommitted)
+- The plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md` (MM1-MM5); the mock: `29-map-mode/site/mm.js`, T3, pw 330.
+- `db.mode` ("map" or nil = Lumi's mode), `db.mapSide` ("left" or nil), `db.mapSplit` (0.1-0.9, nil = 0.4).
+- New: `Core/Layout/MapMode.lua` (boxes, `L.SetMode`, the split), `UI/Frame/Mode.lua` (mode button, maximise, crumbs,
+  grip, `ns.ApplyMode`). One window re-laid out: map 701 x 467.33 in the list's slot, panel 330 = list over page.
+- Lumi's mode gains only the mode button (left of the lock). Golden: a deliberate named rebaseline, every state
+  "0 removed, 5 added, 0 changed" (the button's 5 objects).
+- Maximise = Blizzard's (`WorldMapFrame:HandleUserActionMaximizeSelf`, read in the `forever` source): our window
+  hides, the world map opens maximised on the zone shown. Crumbs are Blizzard's NavBar, labels only (not clickable).
+- Cog: "Mode" radios, then "Map mode options" > "Quest log side" (named so, not "Map mode", to avoid two such lines).
+- Map mode: no resize handles (the lock only moves the window), no knots; it shares Lumi's saved window point.
+- Offline: `prereview --full` passes (tests 318/318, break 30/30, lints 13/13, perf budget); new suite `mapmode`.
+- Checked in game (14 Dec, after /reload: new .toc files load): `/cql check` all pass shut, open in Lumi and in Map
+  mode, `lastError` nil; switch both ways (top-left kept); a ready quest, a dungeon quest (entrance + crumbs to the
+  hold), a turn-in-only quest; grip drag, tooltip, double-click reset; cog radios; side left (mirror) and back;
+  maximise; reopen keeps Map mode. Left as found: Lumi's mode, side right, split default, window shut.
+- Not checked in game: a quest with spawns on the big map (offline only), combat, the corner/seams after a switch.
 
-## Where things stand
-- C9 checked in game (14 Dec, after a full restart, level 57 character, Questie ready, 33 quests): `/cql check` all pass
-  shut and open, `lastError` nil throughout; every pane drew; list scroll, search and clear, selecting a dungeon quest
-  and a chain quest, the four tabs, a step pick and unpick, unlock, a seam drag and back (304/414/304 restored).
-- Client profiler (C_AddOnProfiler): 0.039 ms a frame with the window open and idle; peak 15 ms (login / first open).
-- Perf follow-up (14 Dec): item events re-read the page only for an item it waits on; `ns.Place`, `ns.Anchor`,
-  `K.PlaceText` skip repeats (checked by `ns.Checks` in tests); row parts and XP bands trimmed. Session 37,329 ->
-  29,987 widget calls; budget rewritten; checked in game after /reload (check, search, tabs, step, seam drag, reopen).
-  Still over target: idle (the dash march), open, search, relayout.
-- B4 can't be built: this client has no `TextureCoordTranslation` (it makes a plain Animation); the march stays as is.
-  B5 not needed: `C_AddOnProfiler` exists.
-- Not checked in game: an XP gain or level-up with the pane open, level 60, combat during a chain glide.
-- The game folder matches the branch exactly (0 extra; the old copies removed on the user's yes, 14 Dec).
-
-## Next
-- Codex's final inspection (it hit the account's usage limit on 14 Dec; a Claude review said Go and its two nits are
-  fixed). Pushing `main` (ahead of origin): only when the user asks.
+## Next: the map route first, then MM2
+- 14 Dec the user picked Option B: the real `WorldMapFrame` docked into Map mode's map slot (`docs/decisions.md`,
+  last section). The parent session plans it; probes in game first. MM2's chain drawers sit over that map.
+- MM2: chain drawers and the chain tab in Map mode: the page's "Quest chain · step N of M" line opens the chain panel
+  (Overview/Route/Rewards/XP & rep) over or beside the map as in the mock's T3; the drawer stays shut in Map mode
+  today, and the page's chain line only saves the wish (`DrawerSlide.lua`, `ChainRender.lua`). Lumi's mode unchanged.
+- Notes for later: Questie pins look small on the big map (MM4 options); crumbs could be clickable (MM3/MM4).
+- Committing and pushing MM1: only when the user asks. Codex's final cleanup inspection is still owed (usage limit).

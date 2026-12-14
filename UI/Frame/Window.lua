@@ -229,6 +229,9 @@ function ns.PlaceWide()
 	if F.lock then
 		ns.Place(F.lock, f, L.lock.x + dx, L.lock.y, L.lock.w, L.lock.h)
 	end
+	if ns.PlaceTitleButtons then
+		ns.PlaceTitleButtons(dx) -- the mode button; Map mode's maximise (UI/Frame/Mode.lua)
+	end
 	for i, x in ipairs({ L.knots.x1, L.knots.x2 }) do
 		if F.knots and F.knots[i] then
 			ns.Place(F.knots[i], f, x + dx / 2, L.knots.y, L.knots.w, L.knots.h)

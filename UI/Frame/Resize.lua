@@ -301,6 +301,14 @@ function ns.PlaceResize()
 	R.chain:SetShown(wide)
 	local right = wide and (L.wing.x + L.wing.w) or S.xr
 	put(R.edge, right + Z.edge, Z.line)
+	if ns.InMapMode() or R.mapMode then -- Map mode's sizes are fixed: the lock only moves the window
+		local mm = ns.InMapMode()
+		R.mapMode = mm
+		R.list:SetShown(not mm)
+		R.edge:SetShown(not mm)
+		R.chain:SetShown(wide and not mm)
+		R.corner:SetShown(not mm)
+	end
 	ns.PlaceCorner()
 	if F.resizeDims and F.resizeDims:IsShown() then
 		placeDims()
@@ -315,12 +323,15 @@ function ns.Unlocked()
 end
 
 local function lockTip(self)
-	if ns.Unlocked() then
+	if ns.Unlocked() and ns.InMapMode() then
+		ns.Tip(self, "Unlocked", { { key = "Drag the title to move the window. Click to lock.", dim = true } })
+	elseif ns.Unlocked() then
 		ns.Tip(self, "Unlocked", { { key = "Drag the title to move the window, a seam or the right edge to resize.",
 			dim = true }, { key = "Drag the bottom-right corner for the width and the height.", dim = true },
 			{ key = "Double-click a seam or the corner for the default sizes. Click to lock.", dim = true } })
 	else
-		ns.Tip(self, "Locked", { { key = "Click to move the window and resize the panes.", dim = true } })
+		ns.Tip(self, "Locked", { { key = ns.InMapMode() and "Click to move the window."
+			or "Click to move the window and resize the panes.", dim = true } })
 	end
 end
 

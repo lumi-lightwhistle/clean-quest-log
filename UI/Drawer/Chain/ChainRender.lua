@@ -236,13 +236,17 @@ function ns.RenderDrawer()
 		S.pick = nil
 	end
 	ns.SyncDrawer()
-	if not ns.DrawerIsOpen() then
+	-- Map mode (UI/Frame/Mode.lua): the pane stays shut, the map draws in Map mode's place when Questie is ready.
+	local mm = ns.InMapMode()
+	if not (mm or ns.DrawerIsOpen()) then
 		F.mapCtx = nil
 		return
 	end
 	local M = ns.M
-	renderHead(M and S.sel and M.byId[S.sel])
-	local ctx = ns.MapContext()
+	if not mm then
+		renderHead(M and S.sel and M.byId[S.sel])
+	end
+	local ctx = (not mm or ns.Questie.QuestieReady()) and ns.MapContext() or nil
 	if ctx and S.obj ~= nil and ctx.obj == nil then -- the picked place is gone
 		S.obj = nil
 	end
@@ -252,6 +256,10 @@ function ns.RenderDrawer()
 	end
 	F.mapCtx = ctx
 	ns.RenderMap(ctx)
+	if mm then
+		ns.RenderMapBand(ctx)
+		return
+	end
 	F.inDrawerRender = true
 	ns.RenderTray()
 	F.inDrawerRender = false

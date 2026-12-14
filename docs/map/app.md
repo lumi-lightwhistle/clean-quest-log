@@ -24,7 +24,7 @@ a request to show a quest in the game's own quest log (Forever's is the world ma
 - **The three ways in** L46: onDetails L48, onPopup L54, onSelect L62, onWorldMap L72
 - **Installing, once at login (App/Boot.lua); a client without the world map's panel keeps every request** L81: stamp L83, R.Install L89
 
-## App/Boot.lua (62 lines)
+## App/Boot.lua (64 lines)
 building at PLAYER_LOGIN, the key and combat handlers, and the Kerzo notice.
 - **Building, at PLAYER_LOGIN** L6: I.Build L8
 

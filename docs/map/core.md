@@ -20,22 +20,22 @@ the type scale, the one set of font sizes every text takes (the user's pick, doc
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (236 lines)
+## Core/Layout.lua (238 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against tools/mock-boxes.json to 0.5 units.
 - **Frame** L10
 - **Header** L27
-- **Sections** L73
-- **List** L86
-- **Page** L102
-- **Footer** L141
-- **Popups** L166
-- **Placing** L178: ns.U L181, ns.Place L190, ns.Anchor L216, ns.PlaceBox L234
+- **Sections** L75
+- **List** L88
+- **Page** L104
+- **Footer** L143
+- **Popups** L168
+- **Placing** L180: ns.U L183, ns.Place L192, ns.Anchor L218, ns.PlaceBox L236
 
 ## Core/Widths.lua (153 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them; defaults, limits, the saved-set check;
   L.PlateCoords.
-- **Pane widths** L7: L.Shown L16, L.FromShown L20, L.ValidWidths L29, takeBase L48, applyDeltas L60, placeButtons L72, L.SetWidths L85
+- **Pane widths** L7: L.Shown L16, L.FromShown L20, L.ValidWidths L29, takeBase L48, applyDeltas L60, L.PlaceButtons L72, L.SetWidths L85
 - **The window's height** L109: L.ValidHeight L118, L.SetHeight L130, L.PlateCoords L149
 
 ## Core/Colors.lua (158 lines)

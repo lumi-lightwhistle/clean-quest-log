@@ -101,8 +101,44 @@ local function keepOpen()
 	return R and R.Refresh
 end
 
+-- The mode and Map mode's side re-lay the window out under the menu: it shuts.
+local function shut()
+	local R = rawget(_G, "MenuResponse")
+	return R and R.CloseAll
+end
+
+local MODES = { { key = "lumi", label = "Lumi's mode" }, { key = "map", label = "Map mode" } }
+local SIDES = { { key = "right", label = "Right, map on the left" }, { key = "left", label = "Left, map on the right" } }
+
+-- "Mode" radios, then the "Map mode options" submenu: one submenu per setting (BUILD-PLAN.md, Map mode).
+local function modeMenu(root)
+	root:CreateTitle("Mode")
+	for _, m in ipairs(MODES) do
+		root:CreateRadio(m.label, function()
+			return ns.Mode() == m.key
+		end, function()
+			ns.SetMode(m.key)
+			return shut()
+		end, m.key)
+	end
+	local opts = root:CreateButton("Map mode options")
+	local side = opts and opts:CreateButton("Quest log side")
+	if side then
+		for _, s in ipairs(SIDES) do
+			side:CreateRadio(s.label, function()
+				return ns.MapSide() == s.key
+			end, function()
+				ns.SetMapSide(s.key)
+				return shut()
+			end, s.key)
+		end
+	end
+	root:CreateDivider()
+end
+
 function ns.BuildIdeaMenu(root)
 	root:CreateTitle("Clean Quest Log")
+	modeMenu(root)
 	root:CreateTitle("Quest list")
 	root:CreateCheckbox("Show quest XP in the list", function()
 		return ns.ListXP()

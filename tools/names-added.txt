@@ -185,3 +185,19 @@ ns.PlaceHeightDim
 ns.ShowResizeDims  13 Dec  UI/Frame/Resize.lua: the widths readout (and the height's, from the corner)
 ns.Checks         C9  Core/Layout.lua: the place/anchor/text memos' checks (filled by the test stub only)
 ns.Anchor         C9  Core/Layout.lua: one anchor, skipped when already there (the header's items)
+ns.InMapMode       MM1 UI/Frame/Mode.lua: the mode the window is laid out in (Map mode, BUILD-PLAN in CQL-session-prompts/29-map-mode)
+ns.BuildModeButton MM1 UI/Frame/Mode.lua: the title bar's mode button (Lumi's mode | Map mode), built by Boot after the lock
+ns.PlaceTitleButtons MM1 UI/Frame/Mode.lua: the mode button and Map mode's maximise, placed by ns.PlaceWide
+ns.PlaceMapMode    MM1 UI/Frame/Mode.lua: Map mode's band, map host and grip, placed by ns.Relayout
+ns.ApplyMode       MM1 UI/Frame/Mode.lua: lays the window out in the saved mode (the settings' setter, Boot)
+ns.RenderMapBand   MM1 UI/Frame/Mode.lua: Map mode's breadcrumbs and Questie note, from ns.RenderDrawer
+ns.MapCrumbs       MM1 UI/Drawer/Map/MapArt.lua: the continent, entrance zone and zone for Map mode's breadcrumbs
+ns.MODES           MM1 Settings/Settings.lua: the window's modes, lumi and map
+ns.MAP_SIDES       MM1 Settings/Settings.lua: Map mode's quest log side, right and left
+ns.Mode            MM1 Settings/Settings.lua: db.mode's getter
+ns.SetMode         MM1 Settings/Settings.lua: db.mode's setter (re-lays the window out)
+ns.MapSide         MM1 Settings/Settings.lua: db.mapSide's getter
+ns.SetMapSide      MM1 Settings/Settings.lua: db.mapSide's setter
+ns.MapSplit        MM1 Settings/Settings.lua: db.mapSplit's getter (the list's share of Map mode's panel)
+ns.SaveMapSplit    MM1 Settings/Settings.lua: db.mapSplit's setter (the grip)
+Logic.MapFit       MM1 UI/Drawer/Map/MapRules.lua: Map mode's zoom and centre on a quest's place

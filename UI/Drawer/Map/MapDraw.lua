@@ -187,7 +187,7 @@ local function drawPins(ctx, v, top, lift)
 end
 
 -- The zone chips along the top, shown for more than one zone or another continent. Returns the room they take.
-local function drawChips(ctx)
+local function drawChips(ctx, w)
 	local H = L.map.chip
 	local Q = ns.Questie
 	local chips = ctx.chips
@@ -203,7 +203,7 @@ local function drawChips(ctx)
 	end
 	local x, y = H.x, H.y
 	local h = H.padT + H.font + H.padB + 2 * H.line
-	local room = L.wing.w - 2 * H.x - L.map.fold.w - H.gap
+	local room = w - 2 * H.x - L.map.fold.w - H.gap
 	for i, c in ipairs(chips) do
 		local b = K.Pooled(F.mapChips, i, K.MakeChip)
 		local name = Q.ZoneName(c.z) or "?"
@@ -262,12 +262,15 @@ local function drawDungeon(ctx, on)
 	dgn:Show()
 end
 
--- The view for ctx at w x h units (folded: zoomed on where to go); places the canvas and draws its art when the zone,
--- size or overlays changed. Returns the view.
-local function placeView(ctx, w, h, shut)
+-- The view for ctx at w x h units (folded: zoomed on where to go; Map mode: zoomed to fit the quest's place); places
+-- the canvas and draws its art when the zone, size or overlays changed. Returns the view.
+local function placeView(ctx, w, h, shut, fit)
 	local P, S = L.map, ns.S
 	local v
-	if shut then
+	if fit then
+		local door = ctx.door and not ctx.none and ctx.door or nil
+		v = Logic.MapView(w, h, Logic.MapFit(ctx.pl, ctx.artZ or ctx.z, w, h, door))
+	elseif shut then
 		local fx, fy = Logic.MapFocus(ctx.pl, ctx.z, ctx.step, S.obj)
 		if ctx.door and not (ctx.step and ctx.step.zoneID == ctx.z) then
 			fx, fy = ctx.door.x, ctx.door.y
@@ -305,7 +308,7 @@ local function drawLayers(ctx, v, shut)
 	else
 		drawAreas(ctx, v)
 	end
-	local chipsEnd = (not shut) and drawChips(ctx) or nil
+	local chipsEnd = (not shut) and drawChips(ctx, v.w) or nil
 	if shut then
 		K.HideFrom(F.mapChips, 1)
 	end
@@ -346,24 +349,31 @@ local function drawLabels(ctx, shut)
 	fold:SetPoint("TOPRIGHT", F.map, "TOPRIGHT", -U(P.fold.r), -U(shut and P.fold.tStrip or P.fold.t))
 end
 
--- Draws the map for ctx (ChainRender.lua): sets the slot's height and everything in the map.
+-- Draws the map for ctx (ChainRender.lua): sets the slot's height and everything in the map. In Map mode
+-- (UI/Frame/Mode.lua) the map is Blizzard's size in its own place, never folded, zoomed to the quest's place.
 function ns.RenderMap(ctx)
 	if not F.map then
 		return
 	end
 	local P, S = L.map, ns.S
-	local w = L.wing.w
-	local shut = S.mapShut and true or false
-	local h = shut and P.strip or math.floor(w * P.aspect * 10 + 0.5) / 10
-	K.SizeMapSlot(h + L.wing.map.rule)
+	local mm = ns.InMapMode()
+	local w = mm and L.mm.map.w or L.wing.w
+	local shut = not mm and S.mapShut and true or false
+	local h = mm and L.mm.map.h or (shut and P.strip or math.floor(w * P.aspect * 10 + 0.5) / 10)
+	if not mm then
+		K.SizeMapSlot(h + L.wing.map.rule)
+	end
 	F.map:SetHeight(U(h))
 	if not ctx then
 		F.map:Hide()
 		return
 	end
 	F.map:Show()
-	local v = placeView(ctx, w, h, shut)
+	local v = placeView(ctx, w, h, shut, mm)
 	drawLayers(ctx, v, shut)
 	drawLabels(ctx, shut)
+	if mm then
+		F.mapFold:Hide()
+	end
 	ns.PlaceMe()
 end

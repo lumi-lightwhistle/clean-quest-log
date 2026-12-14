@@ -57,7 +57,19 @@ map (build 3): the zone map at the top of the pane: the game's art tiles and exp
 - L447 the warm-up: once Questie is ready, the closed window draws the pane and its map art ahead of the first open
 - L480 the warm-up waits while the window is open, and runs without Questie after a minute
 
-### tests/test_maprules.lua (188 lines, 9 tests)
+### tests/test_mapmode.lua (272 lines, 8 tests)
+mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the second mode beside Lumi's. The boxes (the map 701 x 467.33 flush with the frame, the panel 330
+  with the list over the page and a grip, mirrored, Lumi's put back exactly), the live switch (title, drawer shut, the map moved into its...
+- L62 the boxes: the map, its band, the panel stacked; mirrored; Lumi's boxes put back exactly
+- L97 SplitHeight: the share of the room, the list and the page keeping their least
+- L108 switching live: the title, the drawer shut, the map moved in and back, the top-left kept
+- L149 the map at Blizzard's size, zoomed to the quest's place; the crumbs; the turn-in line
+- L172 the grip: a drag trades the list's height for the page's, saved; a double-click puts 0.4 back
+- L194 the cog: Mode radios, Map mode options > Quest log side; each shuts the menu
+- L243 maximise: Blizzard's own button's path, the world map full screen on the zone shown
+- L262 Map mode saved: the window opens in it after a login; unknown values dropped
+
+### tests/test_maprules.lua (215 lines, 10 tests)
 maprules: the zone map's pure rules (build 3; UI/Drawer/Map/MapRules.lua and PlaceRules.lua): Questie's objectives matched to the log's goals, each objective's
   zone and points (its own zone first, a dungeon as "inside"), the zones a quest touches and which one the map shows, spawn points grouped...
 - L16 MatchGoals: by name (equal, contained either way), else by index when the lists match
@@ -69,6 +81,7 @@ maprules: the zone map's pure rules (build 3; UI/Drawer/Map/MapRules.lua and Pla
 - L141 MapGroups: close pins hide behind a +N bead right of the first
 - L156 MapFocus: the step, the chosen objective, the turn-in when ready, else the first area
 - L177 MapStripLine: the folded strip's line
+- L190 MapFit: Map mode's zoom and centre on the open spawns, the turn-in when ready, a door, else the whole zone
 
 ### tests/test_overview.lua (780 lines, 17 tests)
 overview: the chain panel's tabs, pure rules (the chain overview round, picked 13 Dec 2026: Overview O8, Route R2, Rewards W1, XP & rep G1;
