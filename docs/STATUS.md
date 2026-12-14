@@ -22,7 +22,8 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - Client profiler (C_AddOnProfiler): 0.039 ms a frame with the window open and idle; peak 15 ms (login / first open).
 - Perf follow-up (14 Dec): item events re-read the page only for an item it waits on; `ns.Place`, `ns.Anchor`,
   `K.PlaceText` skip repeats (checked by `ns.Checks` in tests); row parts and XP bands trimmed. Session 37,329 ->
-  29,987 widget calls; budget rewritten. Still over target: idle (the dash march), open, search, relayout.
+  29,987 widget calls; budget rewritten; checked in game after /reload (check, search, tabs, step, seam drag, reopen).
+  Still over target: idle (the dash march), open, search, relayout.
 - B4 can't be built: this client has no `TextureCoordTranslation` (it makes a plain Animation); the march stays as is.
   B5 not needed: `C_AddOnProfiler` exists.
 - Not checked in game: an XP gain or level-up with the pane open, level 60, combat during a chain glide.
