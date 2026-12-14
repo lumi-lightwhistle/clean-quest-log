@@ -46,14 +46,36 @@ the corner grip. While the lock is open (UI/Frame/Resize.lua), Blizzard's chat s
 - **The height's readout** L31: ns.PlaceHeightDim L33
 - **The grip** L50: cursor L52, lit L58, show L62, reset L70, begin L76, step L81, save L91, ns.StopCorner L98, ns.PlaceCorner L108, ns.BuildCorner L126
 
-## UI/Frame/Mode.lua (387 lines)
+## UI/Frame/MapGrip.lua (97 lines)
+Map mode's grip (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM1): the gold seam between the list and the page. Built by UI/Frame/Mode.lua the first time Map
+  mode shows and placed by ns.PlaceMapMode; the split is Core/Layout/MapMode.lua's (L.SetSplit), saved by ns.SaveMapSplit.
+F: mmGrip
+- **The grip** L10: gripLit L12, cursorY L17, applySplit L22, gripStep L28, ns.BuildMapGrip L41
+
+## UI/Frame/Mode.lua (330 lines)
 Map mode (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM1): the mode button, the switch between Lumi's mode (the list, the page and the chain pane) and Map
   mode, and Map mode's own parts, built the first time it shows: the breadcrumb band over the map, the map's host, the grip between the...
-F: modeBtn, maxBtn, mmBand, mmNav, mmCrumbKey, mmGrip, mmMap, mode
+F: modeBtn, maxBtn, mmBand, mmNav, mmCrumbSlot, mmCrumbKey, mmMap, mode
 - **The mode** L16: ns.InMapMode L19, title L23
-- **The title bar's buttons** L28: modeGlyph L30, modeTip L41, ns.BuildModeButton L49, bigMap L67, buildMax L81 (inner: art L84), ns.PlaceTitleButtons L102
-- **The breadcrumbs** L114: buildBand L116, renderCrumbs L136
-- **The grip** L159: gripLit L161, cursorY L166, applySplit L171, gripStep L177, buildGrip L190
-- **Building (the first time Map mode shows) and placing** L248: buildMapMode L250, hostMap L272, ns.PlaceMapMode L288
-- **Switching** L313: showParts L315, ns.ApplyMode L331
-- **Rendering** L378: ns.RenderMapBand L381
+- **The title bar's buttons** L28: modeGlyph L30, modeTip L41, ns.BuildModeButton L49, bigMap L70, buildMax L93 (inner: art L96), ns.PlaceTitleButtons L114
+- **The breadcrumbs** L126: buildBand L128, renderCrumbs L150
+- **Building (the first time Map mode shows) and placing** L173: buildMapMode L175, hostMap L200, ns.PlaceMapMode L216
+- **Switching** L242: showParts L244, ns.ApplyMode L260
+- **Rendering** L309: ns.RenderMapBand L312
+
+## UI/Frame/MapDock.lua (233 lines)
+Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the user's Option B, docs/decisions.md "Map mode: the map is Blizzard's own").
+  Questie's pins, Blizzard's markers, zoom and drag all come from the game. Nothing of the game's is hooked or replaced; the dock only moves...
+- **(top)** L1: D.Map L34, D.QuestPanel L38
+- **Can the map dock** L43: D.Can L45, D.Busy L60, D.Docked L64
+- **The CVars held while the game opens the map** L69: D.HoldCVars L73, D.FreeCVars L84
+- **Setting the map** L95: D.SecureMap L98, another L107, D.Refresh L117
+- **Docking** L128: points L130, setPoints L138, chrome L147, D.Maxed L152, geometry L157, D.Place L162, D.Dock L178, D.Release L205
+
+## UI/Frame/MapDockWatch.lua (233 lines)
+Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole), opening through the game, the watch while docked (the game's
+  panel layout moving or resizing it, the game shutting or maximising it, a tracker opening its quest panel), and the render's entry. The why...
+- **Focus** L10: D.ViewFor L13, D.Focus L18
+- **Opening and the watch (a driver frame's OnUpdate while opening or docked)** L26: watching L30, settled L39, take L46, D.Open L60, D.Close L81, panelTaken
+  L99, D.Tick L113
+- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L180: D.Render L184, D.Note L214, D.Reopen L228

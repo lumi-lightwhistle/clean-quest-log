@@ -292,6 +292,11 @@ T.test("a dungeon: its own map, \"X is inside\", the chips Inside / Turn in; a c
 	T.eq(F.trayText.badge:GetText(), "TURN IN")
 	T.eq(F.trayText.title:GetText(), "Ogtinc")
 	T.eq(F.trayText.sub:GetText(), "Azshara \194\183 42.4, 42.6")
+	-- Map mode's map (the drawn fallback): no chips (the user, docs/decisions.md "Map mode")
+	ns.SetMode("map")
+	T.ok(ns.F.map:IsShown())
+	T.eq(#shown(F.mapChips), 0, "no chips in Map mode")
+	ns.SetMode("lumi")
 end)
 
 T.test("a dungeon with no map art: its entrance zone's map, the door pinned; its name from ZoneDB", function()

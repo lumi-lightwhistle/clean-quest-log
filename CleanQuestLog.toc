@@ -36,7 +36,10 @@ UI\Frame\Sections.lua
 UI\Frame\Relayout.lua
 UI\Frame\Resize.lua
 UI\Frame\Corner.lua
+UI\Frame\MapGrip.lua
 UI\Frame\Mode.lua
+UI\Frame\MapDock.lua
+UI\Frame\MapDockWatch.lua
 UI\Header\TitleBar.lua
 UI\Header\Search.lua
 UI\Header\Toolbar.lua

@@ -870,3 +870,15 @@ Friz 13, GameFontNormal Friz 12).
   user: "Option B". Moving and resizing that Blizzard frame is approved for this (no method hooks or replacements);
   in-game probes come first (protected parts, combat, Esc, maximise).
 - Chips: "I don't think we need to have ... the chips" ("Objectives in ...", "Turn in ...") on Map mode's map.
+- Built 14 Dec (`UI/Frame/MapDock.lua`). Open deviations from the brief, found by the in-game probes (the user has not
+  ruled on them yet):
+  - No zoom to the quest's place on Blizzard's map: a pick sets the quest's zone (whole) through
+    `C_Map.OpenWorldMap`; the user zooms and drags it. Zooming from add-on code left the canvas's scale tainted for the
+    session (Blizzard's own zoom reset reads it before writing, so a secure map change never cleans it), and map pins
+    shown in combat would then call the protected `SetPassThroughButtons` tainted. No `PingQuestID` pulse (same reason).
+  - The map docks as the game last showed it (windowed or maximised; the game reads miniWorldMap / questLogOpen only on
+    its first show after a login, and minimising it from here would taint it). With its quest panel open it stays in
+    its own place with a note until the panel shuts.
+  - Our maximise button: this window and the docked map shut, then the game opens its map on the zone shown as it was
+    last shown (maximised, or windowed with Blizzard's own maximise button); miniWorldMap 0 saved as Blizzard's button
+    does, so M opens it maximised from then on.

@@ -63,18 +63,30 @@ function ns.BuildModeButton()
 end
 
 -- What Blizzard's own maximise button does (Blizzard_WorldMap QuestLogOwnerMixin:HandleUserActionMaximizeSelf): the
--- world map, full screen. This window shuts; the map opens on the zone shown here.
+-- world map, full screen. This window shuts (a docked map with it) and the game opens its map on the zone shown here, its
+-- own way (C_Map.OpenWorldMap; miniWorldMap 0 saved as the button does, so M opens it maximised from then on). No call
+-- of ours writes the map's state, so the game shows it as it was last shown: maximised, or windowed with its own
+-- maximise button (UI/Frame/MapDock.lua's header says why).
 local function bigMap()
 	local wm = rawget(_G, "WorldMapFrame")
 	local ui = F.mapUi
+	local Dock = ns.MapDock
+	if Dock.Docked() then
+		if ns.InCombat() then -- the docked map can't be shut then (HideUIPanel is refused)
+			return
+		end
+		ui = wm:GetMapID() or ui
+	end
 	ns.Hide()
-	if wm and type(wm.HandleUserActionMaximizeSelf) == "function" then
-		wm:HandleUserActionMaximizeSelf()
+	if C_Map and C_Map.OpenWorldMap and SetCVar then
+		SetCVar("miniWorldMap", "0")
+		if ui then
+			C_Map.OpenWorldMap(ui)
+		else
+			C_Map.OpenWorldMap()
+		end
 	elseif type(rawget(_G, "ToggleWorldMap")) == "function" then
 		ToggleWorldMap()
-	end
-	if ui and wm and wm.SetMapID and wm:IsShown() then
-		pcall(wm.SetMapID, wm, ui)
 	end
 end
 
@@ -129,6 +141,8 @@ local function buildBand(f)
 		end
 	end
 	F.mmNav = nav
+	-- where the crumbs go: ours, or the docked map's own nav bar (UI/Frame/MapDock.lua)
+	F.mmCrumbSlot = CreateFrame("Frame", nil, band)
 	band.text = ns.Text(band, L.mm.crumb.font, C.gold)
 	band.text:SetShown(nav == nil)
 end
@@ -156,95 +170,6 @@ local function renderCrumbs(ctx)
 end
 
 ----------------------------------------
--- The grip: a gold seam between the list and the page; drag to share the panel's height, double-click for 0.4
-----------------------------------------
-local function gripLit(g, on)
-	g.glow:SetShown(on and true or false)
-	g.pill:SetAlpha(on and 1 or L.resize.pill.rest)
-end
-
-local function cursorY()
-	local _, y = GetCursorPosition()
-	return (y or 0) / ns.frame:GetEffectiveScale() / L.k
-end
-
-local function applySplit(split)
-	if L.SetSplit(split) then
-		ns.Relayout()
-	end
-end
-
-local function gripStep(g)
-	local d = g.drag
-	if not d then
-		return
-	end
-	local h = d.h0 - (cursorY() - d.y0) -- the cursor up shortens the list
-	local lh = L.SplitHeight(h / d.room, d.room)
-	if lh ~= d.cur then
-		d.cur, d.split = lh, lh / d.room
-		applySplit(d.split)
-	end
-end
-
-local function buildGrip(f)
-	local g = CreateFrame("Button", nil, f)
-	F.mmGrip = g
-	g:EnableMouse(true)
-	g.seam = g:CreateTexture(nil, "ARTWORK")
-	ns.Media(g.seam, "GoldSeam")
-	g.seam:SetTexCoord(0, 0, 1, 0, 0, 1, 1, 1) -- turned, as the footer's seam
-	g.glow = g:CreateTexture(nil, "OVERLAY")
-	ns.Media(g.glow, "GoldSeam")
-	g.glow:SetTexCoord(0, 0, 1, 0, 0, 1, 1, 1)
-	g.glow:SetBlendMode("ADD")
-	g.pill = g:CreateTexture(nil, "OVERLAY", nil, 1)
-	ns.Media(g.pill, "GripPill")
-	g.pill:SetTexCoord(0, 0, 1, 0, 0, 1, 1, 1)
-	g.pill:SetVertexColor(C.gold[1], C.gold[2], C.gold[3])
-	gripLit(g, false)
-	g:SetScript("OnEnter", function(self)
-		gripLit(self, true)
-		ns.Tip(self, "Drag", { { key = "to trade the list's height for the quest's", dim = true },
-			{ key = "Double-click for the default", dim = true } })
-	end)
-	g:SetScript("OnLeave", function(self)
-		if not self.drag then
-			gripLit(self, false)
-		end
-		GameTooltip_Hide()
-	end)
-	g:SetScript("OnMouseDown", function(self, button)
-		if button ~= "LeftButton" then
-			return
-		end
-		local now = GetTime()
-		if self.last and now - self.last <= L.resize.double then
-			self.last = nil
-			ns.SaveMapSplit(nil)
-			applySplit(L.mm.grip.split)
-			return
-		end
-		self.last = now
-		local B = L.mmBox
-		self.drag = { y0 = cursorY(), h0 = B.list, room = B.room, cur = B.list }
-		self:SetScript("OnUpdate", gripStep)
-	end)
-	g:SetScript("OnMouseUp", function(self)
-		local d = self.drag
-		if not d then
-			return
-		end
-		self:SetScript("OnUpdate", nil)
-		self.drag = nil
-		if d.split then
-			ns.SaveMapSplit(d.split)
-		end
-		gripLit(self, self:IsMouseOver())
-	end)
-end
-
-----------------------------------------
 -- Building (the first time Map mode shows) and placing
 ----------------------------------------
 local function buildMapMode()
@@ -262,8 +187,11 @@ local function buildMapMode()
 	host.note:SetPoint("CENTER", host, "CENTER", 0, 0)
 	host.note:SetText("The map needs Questie")
 	host.note:Hide()
+	host:SetScript("OnMouseUp", function()
+		ns.MapDock.Reopen() -- the game's map shut, or open on its own: a click asks for it again
+	end)
 	buildBand(f)
-	buildGrip(f)
+	ns.BuildMapGrip(f) -- UI/Frame/MapGrip.lua
 	buildMax(f)
 	ns.ApplyLevels()
 end
@@ -297,6 +225,7 @@ function ns.PlaceMapMode()
 	band.fill:SetHeight(U(cap))
 	local x = (B.side == "right") and R.ring or R.pad
 	local w = math.min(B.band.w - x - R.padR, 600)
+	ns.Place(F.mmCrumbSlot, band, x, (cap - R.bar) / 2, w, R.bar)
 	if F.mmNav then
 		ns.Place(F.mmNav, band, x, (cap - R.bar) / 2, w, R.bar)
 	end
@@ -351,6 +280,8 @@ function ns.ApplyMode()
 		if ns.IsWide() then
 			ns.SlideDrawer(false)
 		end
+	else
+		ns.MapDock.Close() -- Blizzard's map back in its place, shut
 	end
 	local left, top = f:GetLeft(), f:GetTop()
 	F.mode = mode
@@ -382,6 +313,18 @@ function ns.RenderMapBand(ctx)
 	if not ns.InMapMode() then
 		return
 	end
-	F.mmMap.note:SetShown(not ns.Questie.QuestieReady())
-	renderCrumbs(ctx)
+	local Dock = ns.MapDock
+	local game = Dock.Can()
+	local note = Dock.Note() or (not game and not ns.Questie.QuestieReady() and "The map needs Questie") or nil
+	F.mmMap.note:SetText(note or "")
+	F.mmMap.note:SetShown(note ~= nil)
+	-- the game's map brings its own crumbs (its nav bar, in the same place): ours only with the drawn map
+	local ours = not Dock.Busy()
+	if F.mmNav then
+		F.mmNav:SetShown(ours)
+	end
+	F.mmBand.text:SetShown(ours and F.mmNav == nil)
+	if ours then
+		renderCrumbs(ctx)
+	end
 end

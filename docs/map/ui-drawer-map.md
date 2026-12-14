@@ -30,9 +30,9 @@ the zone map's game art (art-layer tiles and explored overlays, drawn as Blizzar
 - **The game's map art** L13: artLayer L15, K.HasArt L31, tile L35, K.ArtKey L42, K.DrawArt L59
 - **Where the player and a map are** L134: K.Continent L136, K.PlayerContinent L156, ns.MapCrumbs L168, ns.PlaceMe L200
 
-## UI/Drawer/Map/MapDraw.lua (379 lines)
+## UI/Drawer/Map/MapDraw.lua (380 lines)
 drawing the zone map (the zone, or the folded strip zoomed on where to go): areas, pins, beads, edge pointers, chips, labels. The frames are MapView.lua's; the
   art and the arrow MapArt.lua's.
 F: mapView, mapUi, mapArtKey, mapHasArt
 - **Rendering** L14: shown L18, area L22, drawAreas L31, pointer L55, pinPlaces L66 (inner: add L69), drawPointers L128, drawPins L146, drawChips L190,
-  drawDungeon L245, placeView L267, drawLayers L297, drawLabels L322, ns.RenderMap L354
+  drawDungeon L245, placeView L267, drawLayers L297, drawLabels L323, ns.RenderMap L355

@@ -240,23 +240,23 @@ T.test("the cog: Mode radios, Map mode options > Quest log side; each shuts the 
 	T.eq(ns.InMapMode(), false)
 end)
 
-T.test("maximise: Blizzard's own button's path, the world map full screen on the zone shown", function()
+T.test("maximise: the game opens its world map full screen on the zone shown, its own way", function()
 	local calls = {}
-	WorldMapFrame = CreateFrame("Frame", "WorldMapFrame", UIParent)
-	WorldMapFrame:Hide()
-	function WorldMapFrame.HandleUserActionMaximizeSelf(self)
-		calls[#calls + 1] = "max"
-		self:Show()
+	WOW.cvars.miniWorldMap = "1"
+	SetCVar = function(k, v)
+		WOW.cvars[k] = tostring(v)
 	end
-	function WorldMapFrame.SetMapID(_, id)
-		calls[#calls + 1] = id
+	C_Map.OpenWorldMap = function(ui)
+		calls[#calls + 1] = { ui = ui, mini = GetCVar("miniWorldMap") }
 	end
 	local ns = open(92069, { mode = "map" })
 	local b = ns.F.maxBtn
 	b:GetScript("OnClick")(b)
 	T.eq(ns.frame:IsShown(), false, "this window shuts")
-	T.eq(calls[1], "max")
-	T.eq(calls[2], AZ_UI, "the zone shown here")
+	T.eq(#calls, 1)
+	T.eq(calls[1].ui, AZ_UI, "the zone shown here")
+	T.eq(calls[1].mini, "0", "maximised, as Blizzard's button saves it")
+	C_Map.OpenWorldMap, SetCVar = nil, nil
 end)
 
 T.test("Map mode saved: the window opens in it after a login; unknown values dropped", function()
@@ -269,4 +269,250 @@ T.test("Map mode saved: the window opens in it after a login; unknown values dro
 	T.eq(CleanQuestLogDB.mode, nil)
 	T.eq(CleanQuestLogDB.mapSide, nil)
 	T.eq(CleanQuestLogDB.mapSplit, nil)
+end)
+
+----------------------------------------
+-- Blizzard's map docked (UI/Frame/MapDock.lua, the user's Option B): a stand-in WorldMapFrame. C_Map.OpenWorldMap
+-- queues the game's WORLD_MAP_OPEN; deliver() runs it as the game does on the next frame (shows the map windowed or
+-- maximised by miniWorldMap, its quest panel by questLogOpen, sets the map and resets the zoom).
+----------------------------------------
+local function fakeMap()
+	local w = CreateFrame("Frame", "WorldMapFrame", UIParent)
+	w:Hide()
+	w:SetSize(702, 534)
+	w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0)
+	w.mapID, w.maxed, w.opens, w.zooms, w.queue = 1453, false, {}, {}, {}
+	function w.GetMapID(self)
+		return self.mapID
+	end
+	function w.IsMaximized(self)
+		return self.maxed
+	end
+	function w.GetHitRectInsets()
+		return 0, 0, 0, 0
+	end
+	local sc = CreateFrame("Frame", nil, w)
+	w.ScrollContainer, sc.min = sc, true
+	function sc.GetScaleForMinZoom()
+		return 0.5
+	end
+	function sc.GetScaleForMaxZoom()
+		return 2
+	end
+	function sc.IsAtMinZoom(self)
+		return self.min
+	end
+	function w.InstantPanAndZoom(self, s, x, y)
+		self.zooms[#self.zooms + 1] = { s = s, x = x, y = y, combat = WOW.lockdown }
+		sc.min = false
+	end
+	function w.HandleUserActionMaximizeSelf(self)
+		self.maxed = true
+	end
+	w.NavBar = CreateFrame("Frame", nil, w)
+	w.NavBar:SetPoint("TOPLEFT", w, "TOPLEFT", 66, -25)
+	w.BorderFrame = CreateFrame("Frame", nil, w)
+	w.BorderFrame.Bg = w:CreateTexture(nil, "BACKGROUND")
+	w.SidePanelToggle = CreateFrame("Button", nil, w)
+	w.BlackoutFrame = CreateFrame("Frame", nil, w)
+	QuestMapFrame = CreateFrame("Frame", "QuestMapFrame", w)
+	QuestMapFrame:Hide()
+	SetCVar = function(k, v)
+		WOW.cvars[k] = v ~= nil and tostring(v) or nil
+	end
+	WOW.cvars.miniWorldMap, WOW.cvars.questLogOpen = "0", "1"
+	C_Map.OpenWorldMap = function(ui)
+		w.opens[#w.opens + 1] = { ui = ui, mini = GetCVar("miniWorldMap"), log = GetCVar("questLogOpen") }
+		w.queue[#w.queue + 1] = ui or false
+	end
+	function w.deliver()
+		local q = w.queue
+		w.queue = {}
+		for _, ui in ipairs(q) do
+			if not w:IsShown() then
+				if not w.shownOnce then -- the first show after a login reads the CVars; later ones keep the last state
+					w.shownOnce = true
+					w.maxed = GetCVar("miniWorldMap") ~= "1"
+					QuestMapFrame:SetShown(GetCVar("questLogOpen") == "1")
+				end
+				w.BlackoutFrame:SetShown(w.maxed)
+				w:Show()
+			end
+			if ui then
+				w.mapID, sc.min = ui, true
+			end
+			WOW.Fire("WORLD_MAP_OPEN", ui or nil)
+		end
+		WOW.NextFrame()
+	end
+	return w
+end
+
+local function dockOpen(sel)
+	local w = fakeMap()
+	local ns = open(sel or 92069, { mode = "map" })
+	w.deliver() -- the open
+	w.deliver() -- the game sets the map afresh for the docked size (another map, then the quest's)
+	return ns, w
+end
+
+T.test("Blizzard's map docked: opened by the game windowed with no quest panel, the canvas over the slot", function()
+	local ns, w = dockOpen()
+	local F, D = ns.F, ns.MapDock
+	T.eq(w.opens[1].ui, AZ_UI, "opened at the quest's map")
+	T.eq(w.opens[1].mini, "1", "windowed while the game opens it")
+	T.eq(w.opens[1].log, "0", "no quest panel")
+	T.eq(GetCVar("miniWorldMap"), "0", "the player's settings back")
+	T.eq(GetCVar("questLogOpen"), "1")
+	T.ok(w:IsShown() and not w.maxed and not QuestMapFrame:IsShown())
+	T.ok(D.Docked())
+	T.eq(F.map:IsShown(), false, "our drawn map hidden")
+	local p, rel, rp, x, y = w:GetPoint(1)
+	T.eq(rel, F.mmMap, "anchored to the slot")
+	T.eq(p .. rp, "TOPLEFTTOPLEFT")
+	T.eq(x, -D.IN_L)
+	T.eq(y, D.SPACER)
+	T.near(w:GetWidth(), 701 + D.IN_L + D.IN_R, TOL, "the canvas 701 wide")
+	T.near(w:GetHeight(), 467.33 + D.SPACER + D.IN_B, TOL, "and 467.33 high")
+	T.eq(w:GetFrameStrata(), "HIGH")
+	T.eq(w.BorderFrame:IsShown() or w.BorderFrame.Bg:IsShown() or w.SidePanelToggle:IsShown(), false, "its border hidden")
+	T.eq(select(2, w.NavBar:GetPoint(1)), F.mmCrumbSlot, "Blizzard's crumbs in our band")
+	T.eq(F.mmNav and F.mmNav:IsShown() or F.mmBand.text:IsShown(), false, "ours hidden")
+	T.eq(F.mmMap.note:IsShown(), false)
+	T.eq(w.opens[2].ui ~= AZ_UI and w.opens[3].ui, AZ_UI, "set afresh from another map")
+	T.eq(#w.zooms, 0, "never zoomed from here (it would taint the canvas)")
+end)
+
+T.test("the dock follows: the game's panel layout moving it, a pick, combat, shut by the game, M, Esc", function()
+	local ns, w = dockOpen()
+	local F, D = ns.F, ns.MapDock
+	w:ClearAllPoints()
+	w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0) -- UpdateUIPanelPositions
+	WOW.NextFrame()
+	T.eq(select(2, w:GetPoint(1)), F.mmMap, "put back in the slot next frame")
+	-- the user browsed to another map; the quest asked again (in combat too): its zone's map, the game's way
+	local n = #w.opens
+	WOW.EnterCombat()
+	T.eq(#w.opens, n, "nothing at combat's start")
+	w.mapID = 947
+	D.key = nil
+	ns.RenderDrawer()
+	T.eq(#w.opens, n + 1)
+	T.eq(w.opens[n + 1].ui, AZ_UI)
+	w.deliver()
+	WOW.LeaveCombat()
+	-- the game sizes it (its own windowed size): back to the slot's size, the same slot so no fresh map
+	n = #w.opens
+	w:SetSize(702, 534)
+	WOW.NextFrame()
+	T.near(w:GetHeight(), 467.33 + D.SPACER + D.IN_B, TOL, "the slot's height again")
+	T.eq(#w.opens, n)
+	-- the game shuts it (M with a windowed map, another panel): a note, a click opens it again
+	w:Hide()
+	WOW.NextFrame()
+	T.eq(D.Docked(), false)
+	T.ok(F.mmMap.note:IsShown(), "the note")
+	T.eq(select(2, w:GetPoint(1)), UIParent, "back in its own place")
+	F.mmMap:GetScript("OnMouseUp")(F.mmMap)
+	w.deliver()
+	w.deliver()
+	T.ok(D.Docked(), "docked again")
+	-- M maximises it (the game sizes and places it): this window steps aside, the map stays where the game put it
+	w.maxed = true
+	w:ClearAllPoints()
+	w:SetPoint("TOP", UIParent, "TOP", 0, 0)
+	w:SetSize(1703, 1200)
+	WOW.NextFrame()
+	T.eq(select(2, w:GetPoint(1)), UIParent, "the game's place")
+	T.near(w:GetWidth(), 1703, TOL, "the game's size")
+	T.eq(ns.frame:IsShown(), false)
+	T.ok(w:IsShown(), "the game's big map")
+	T.eq(w:GetFrameStrata(), "MEDIUM")
+	-- reopened, then our maximise button: the docked map shut with the window, the game opens it again as it was last
+	-- shown (windowed here) in its own place, its own maximise button back
+	w.maxed = false
+	w:Hide()
+	w:SetSize(702, 534) -- the game's windowed size
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	T.ok(D.Docked())
+	ns.F.maxBtn:GetScript("OnClick")(ns.F.maxBtn)
+	T.eq(ns.frame:IsShown(), false)
+	T.eq(w:IsShown(), false, "shut from here")
+	w.deliver()
+	T.ok(w:IsShown() and not w.maxed, "opened by the game as last shown")
+	T.ok(w.BorderFrame:IsShown(), "its own maximise button")
+	T.eq(D.Docked(), false)
+	T.eq(select(2, w:GetPoint(1)), UIParent)
+	-- reopened, then shut from here: the map back in its place and shut
+	w.maxed = false
+	w:Hide()
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	T.ok(D.Docked())
+	ns.Hide()
+	T.eq(w:IsShown(), false, "shut with the window")
+	T.eq(select(2, w:GetPoint(1)), UIParent)
+	T.near(w:GetWidth(), 702, TOL, "its own size")
+	T.ok(w.BorderFrame:IsShown() and w.SidePanelToggle:IsShown(), "its border back")
+	-- last shown maximised (M): opened as it was, docked maximised with its blackout hidden; M then shuts it
+	w.maxed = true
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	T.ok(D.Docked() and w.maxed, "docked maximised")
+	T.eq(w.BlackoutFrame:IsShown(), false, "no full-screen blackout")
+	T.eq(select(2, w:GetPoint(1)), F.mmMap)
+	w:Hide()
+	WOW.NextFrame()
+	T.ok(F.mmMap.note:IsShown(), "shut by the game: the note")
+	T.ok(w.BlackoutFrame:IsShown(), "its blackout back for the game's next show")
+	ns.Hide()
+end)
+
+T.test("the dock: Lumi's mode, closing in combat, a tracker's quest panel, no map in time", function()
+	local ns, w = dockOpen()
+	local D = ns.MapDock
+	ns.SetMode("lumi")
+	T.eq(w:IsShown(), false, "Lumi's mode shuts it")
+	T.eq(D.Docked(), false)
+	ns.SetMode("map")
+	w.deliver()
+	w.deliver()
+	T.ok(D.Docked())
+	-- a tracker opens the map's quest panel at a quest: the map stays where the game put it with its panel, the quest
+	-- opens here; once the panel shuts it docks again
+	QuestMapFrame:Show()
+	w:ClearAllPoints()
+	w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0) -- the game's SetQuestLogPanelShown: its width, its place
+	w:SetWidth(702 + 333)
+	WOW.NextFrame()
+	T.eq(D.Docked(), false)
+	T.eq(select(2, w:GetPoint(1)), UIParent, "where the game put it")
+	T.near(w:GetWidth(), 1035, TOL, "the game's width kept")
+	T.ok(QuestMapFrame:IsShown(), "its panel left as the game set it")
+	T.ok(ns.F.mmMap.note:IsShown())
+	QuestMapFrame:Hide()
+	WOW.NextFrame()
+	w.deliver()
+	w.deliver()
+	T.ok(D.Docked(), "docked again")
+	-- closing in combat leaves Blizzard's map open in its own place (HideUIPanel is refused then)
+	WOW.EnterCombat()
+	w.deliver()
+	ns.Hide()
+	T.ok(w:IsShown())
+	T.eq(select(2, w:GetPoint(1)), UIParent)
+	T.eq(WOW.blockedPanels or 0, 0, "no refused call")
+	WOW.LeaveCombat()
+	-- the game never opens its map: the drawn map from then on
+	w:Hide()
+	C_Map.OpenWorldMap = function() end
+	ns.Show()
+	WOW.Advance(2)
+	WOW.NextFrame()
+	T.ok(D.broken)
+	T.ok(ns.F.map:IsShown(), "our drawn map")
 end)

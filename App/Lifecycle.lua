@@ -111,6 +111,7 @@ local function onHide()
 	if F.search and F.search:HasFocus() then
 		F.search:ClearFocus()
 	end
+	ns.MapDock.Close() -- Map mode's docked map: back in its place, shut (UI/Frame/MapDock.lua)
 	play("IG_QUEST_LOG_CLOSE")
 end
 I.OnShow, I.OnHide = onShow, onHide

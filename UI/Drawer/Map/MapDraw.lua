@@ -308,8 +308,9 @@ local function drawLayers(ctx, v, shut)
 	else
 		drawAreas(ctx, v)
 	end
-	local chipsEnd = (not shut) and drawChips(ctx, v.w) or nil
-	if shut then
+	local bare = shut or ns.InMapMode() -- Map mode's map has no chips (the user, docs/decisions.md "Map mode")
+	local chipsEnd = (not bare) and drawChips(ctx, v.w) or nil
+	if bare then
 		K.HideFrom(F.mapChips, 1)
 	end
 	if not blank then

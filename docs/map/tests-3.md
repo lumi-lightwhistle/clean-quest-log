@@ -36,7 +36,7 @@ live: the window follows the log while shown: the 0.5 s follow-up after events t
 - L149 the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild
 - L178 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
 
-### tests/test_map.lua (494 lines, 17 tests)
+### tests/test_map.lua (499 lines, 17 tests)
 map (build 3): the zone map at the top of the pane: the game's art tiles and explored overlays across the pane at the map's aspect, Questie's pins (by Questie's
   own icon paths) at each objective's biggest area and the turn-in, a pin picked from the map (the selection panel's objective and...
 - L75 the art: the zone's tiles across the pane at the map's aspect, the explored overlays above them
@@ -47,17 +47,17 @@ map (build 3): the zone map at the top of the pane: the game's art tiles and exp
 - L223 the art is drawn once per zone and size: a redraw of the same quest leaves it
 - L247 the folded strip: 44 high, zoomed on the objective, far pins held on the edge with a pointer
 - L267 a dungeon: its own map, "X is inside", the chips Inside / Turn in; a chip shows that zone
-- L297 a dungeon with no map art: its entrance zone's map, the door pinned; its name from ZoneDB
-- L332 no places: the map dimmed and saying so; a goal picked says No places known for it
-- L352 the player's arrow: on the map shown, turned to the player's facing; gone off it
-- L369 the page's turn-in line: a map icon where it fits; a click opens the pane with the turn-in picked
-- L401 Questie still loading: the turn-in link says the map needs Questie and opens nothing
-- L408 Questie's own reordering: an objects-first quest lists its object first
-- L419 Questie's places through either data path: creatures, items from their droppers or objects, dungeons
-- L447 the warm-up: once Questie is ready, the closed window draws the pane and its map art ahead of the first open
-- L480 the warm-up waits while the window is open, and runs without Questie after a minute
+- L302 a dungeon with no map art: its entrance zone's map, the door pinned; its name from ZoneDB
+- L337 no places: the map dimmed and saying so; a goal picked says No places known for it
+- L357 the player's arrow: on the map shown, turned to the player's facing; gone off it
+- L374 the page's turn-in line: a map icon where it fits; a click opens the pane with the turn-in picked
+- L406 Questie still loading: the turn-in link says the map needs Questie and opens nothing
+- L413 Questie's own reordering: an objects-first quest lists its object first
+- L424 Questie's places through either data path: creatures, items from their droppers or objects, dungeons
+- L452 the warm-up: once Questie is ready, the closed window draws the pane and its map art ahead of the first open
+- L485 the warm-up waits while the window is open, and runs without Questie after a minute
 
-### tests/test_mapmode.lua (272 lines, 8 tests)
+### tests/test_mapmode.lua (518 lines, 11 tests)
 mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the second mode beside Lumi's. The boxes (the map 701 x 467.33 flush with the frame, the panel 330
   with the list over the page and a grip, mirrored, Lumi's put back exactly), the live switch (title, drawer shut, the map moved into its...
 - L62 the boxes: the map, its band, the panel stacked; mirrored; Lumi's boxes put back exactly
@@ -66,8 +66,11 @@ mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the second mode be
 - L149 the map at Blizzard's size, zoomed to the quest's place; the crumbs; the turn-in line
 - L172 the grip: a drag trades the list's height for the page's, saved; a double-click puts 0.4 back
 - L194 the cog: Mode radios, Map mode options > Quest log side; each shuts the menu
-- L243 maximise: Blizzard's own button's path, the world map full screen on the zone shown
+- L243 maximise: the game opens its world map full screen on the zone shown, its own way
 - L262 Map mode saved: the window opens in it after a login; unknown values dropped
+- L359 Blizzard's map docked: opened by the game windowed with no quest panel, the canvas over the slot
+- L386 the dock follows: the game's panel layout moving it, a pick, combat, shut by the game, M, Esc
+- L475 the dock: Lumi's mode, closing in combat, a tracker's quest panel, no map in time
 
 ### tests/test_maprules.lua (215 lines, 10 tests)
 maprules: the zone map's pure rules (build 3; UI/Drawer/Map/MapRules.lua and PlaceRules.lua): Questie's objectives matched to the log's goals, each objective's
@@ -114,20 +117,3 @@ pagefx: the page's two ideas against the mock (index.html 263-268; tests/fixture
 - L207 drop cap off: the plain paragraph; on again: the letter
 - L220 drop cap: the first description paragraph when there's no objective; short, quoted and odd starts
 - L263 the rules and drop cap draw in the page's scrolling content, over the parchment
-
-### tests/test_redirect.lua (205 lines, 13 tests)
-redirect: a request to show a quest in the game's own log (the world map's quest panel) opens the window instead (App/Redirect.lua, 13 Dec 2026): Blizzard's
-  tracker and Clean Quest Tracker (QuestMapFrame_OpenToQuestDetails), the menus' "View in quest log" (QuestUtil.OpenQuestDetails), Questie (a...
-- L73 a tracker's click (QuestMapFrame_OpenToQuestDetails) opens the window at the quest and shuts the map
-- L84 the menus' View in quest log (QuestUtil.OpenQuestDetails) opens the window and shuts the popup
-- L91 Questie: a quest selected, then the map opened through the client, opens the window
-- L99 Questie: the map may open up to half a second after the selection
-- L116 Show on map from a Blizzard menu (a menu is open while its item runs) keeps the map
-- L123 a map that was already open is left as it is
-- L134 in combat the game keeps its window (an add-on may not shut a panel), and nothing is tried
-- L148 with the gamepad UI on, requests stay the game's
-- L155 a quest the list leaves out, or one not in the log, stays the game's
-- L167 a map opened with no request (Show on map, M, the add-on's own selections) stays the map
-- L179 View in quest log on the quest the popup already shows shuts the popup, as the game does
-- L193 installed once at login: four hooks; a client without the world map hooks nothing
-- L200 without WorldMapFrame (the other suites' stub) nothing is hooked

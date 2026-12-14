@@ -201,3 +201,5 @@ ns.SetMapSide      MM1 Settings/Settings.lua: db.mapSide's setter
 ns.MapSplit        MM1 Settings/Settings.lua: db.mapSplit's getter (the list's share of Map mode's panel)
 ns.SaveMapSplit    MM1 Settings/Settings.lua: db.mapSplit's setter (the grip)
 Logic.MapFit       MM1 UI/Drawer/Map/MapRules.lua: Map mode's zoom and centre on a quest's place
+ns.MapDock         MM2 UI/Frame/MapDock.lua: Blizzard's world map docked in Map mode's slot (Option B)
+ns.BuildMapGrip    MM2 UI/Frame/MapGrip.lua: Map mode's grip, moved out of UI/Frame/Mode.lua (size lint)

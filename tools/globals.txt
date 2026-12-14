@@ -22,6 +22,8 @@ ABANDON_QUEST_CONFIRM ABANDON_QUEST_CONFIRM_WITH_ITEMS ACCEPT CANCEL
 
 # Map mode (UI/Frame/Mode.lua): Blizzard's breadcrumb bar and its world map, full screen
 NavBar_Reset NavBar_AddButton ToggleWorldMap
+# Map mode's docked map (UI/Frame/MapDock.lua): the windowed map and no quest panel while the game opens it
+GetCVar SetCVar
 
 # Time
 date

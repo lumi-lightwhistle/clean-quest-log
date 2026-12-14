@@ -12,7 +12,7 @@ the chain's rows: bead, "[lvl] Title", XP, step line, party count, band and hove
 - **A row's look** L15: showPick L18, rowEnter L24, rowLeave L28, rowClick L33
 - **Making and filling a row** L45: makeRow L47, fillParty L105, twoLines L123, rowH L128, fillRow L133
 
-## UI/Drawer/Chain/ChainRender.lua (267 lines)
+## UI/Drawer/Chain/ChainRender.lua (269 lines)
 rendering the chain pane: header, map, sub-header, rows and threads, scroll, selection panel.
 F: chainPartySig, chainEnd, chainJump, chainKept, drawerTotal, drawerFor, drawerChain, drawerChainSig, mapCtx, inDrawerRender
 - **Rows and threads** L10: setThread L13, partyOn L27, layoutChain L42

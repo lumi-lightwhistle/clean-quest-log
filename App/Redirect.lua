@@ -72,6 +72,9 @@ end
 local function onWorldMap()
 	local id, at = R.sel, R.selAt
 	R.sel = nil
+	if ns.MapDock and ns.MapDock.Busy() then -- Map mode's own map (UI/Frame/MapDock.lua)
+		return
+	end
 	if id and GetTime() - at <= R.WINDOW and C_QuestLog.GetSelectedQuest() == id then
 		R.Take(id, rawget(_G, "WorldMapFrame"))
 	end

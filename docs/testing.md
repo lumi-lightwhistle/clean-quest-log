@@ -63,7 +63,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 | list | search, All, counts, empty and no-match rows, closed zones, Ready |
 | live | the 0.5 s follow-up, the 1 s watchdog, a quest turning ready on its page |
 | map | the zone map: art, pins, "+N", picks, the strip, dungeons, the arrow, the page's turn-in link |
-| mapmode | Map mode: switch, map, crumbs, grip, cog, maximise |
+| mapmode | Map mode: switch, map, grip, cog, maximise, the dock |
 | maprules | the map's pure rules: goals to objectives, zones, areas, view, edge, groups, focus |
 | overview | the chain panel's tabs (Overview, Route, Rewards, XP & rep) and their rules |
 | pagefx | ink rules and the drop cap against the mock |

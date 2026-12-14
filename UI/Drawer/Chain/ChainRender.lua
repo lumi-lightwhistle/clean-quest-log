@@ -255,7 +255,9 @@ function ns.RenderDrawer()
 		ctx = ns.MapContext()
 	end
 	F.mapCtx = ctx
-	ns.RenderMap(ctx)
+	if not (mm and ns.MapDock.Render(ctx)) then -- Map mode: Blizzard's map docked (UI/Frame/MapDock.lua), else ours
+		ns.RenderMap(ctx)
+	end
 	if mm then
 		ns.RenderMapBand(ctx)
 		return
