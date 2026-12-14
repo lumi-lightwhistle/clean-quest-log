@@ -16,9 +16,15 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - Codex's final inspection hit the account's usage limit; an independent Claude review ran instead. Rerun Codex later.
 
 ## Where things stand
-- The game folder holds `main` (f50ca2b) until C9 copies the branch (`tools/sync_game.py --apply`); the `.toc` changed,
-  so a full game restart (the user), then `/cql check` and a look at every pane.
-- Check in game after C9: the chain, the map and the rewards (the Questie reader changed in C6d), the resize edges and
-  corner (one grip kit, C6b), scrolling and searching the list (ring pool), an XP gain with the pane open, a level-up.
-- Still unchecked from earlier rounds: level 60, combat during a chain glide, events while the chain pane is open.
+- C9 checked in game (14 Dec, after a full restart, level 57 character, Questie ready, 33 quests): `/cql check` all pass
+  shut and open, `lastError` nil throughout; every pane drew; list scroll, search and clear, selecting a dungeon quest
+  and a chain quest, the four tabs, a step pick and unpick, unlock, a seam drag and back (304/414/304 restored).
+- Client profiler (C_AddOnProfiler): 0.039 ms a frame with the window open and idle; peak 15 ms (login / first open).
+- B4 can't be built: this client has no `TextureCoordTranslation` (it makes a plain Animation); the march stays as is.
+  B5 not needed: `C_AddOnProfiler` exists.
+- Not checked in game: an XP gain or level-up with the pane open, level 60, combat during a chain glide.
 - The game folder matches the branch exactly (0 extra; the old copies removed on the user's yes, 14 Dec).
+
+## Next
+- Codex's final inspection (it hit the account's usage limit on 14 Dec; a Claude review said Go and its two nits are
+  fixed). Merging `cleanup/c1-c9` into `main` and pushing: only when the user asks.

@@ -210,8 +210,8 @@ local function zoneKeys(t)
 	return out
 end
 
--- The zone most of quest qid's objectives are in: each spawn zone counts 1, an area to reach 3; nil if none.
-local function objZone(qid, rec)
+-- The zone most of quest qid's objectives are in (each spawn zone counts 1); nil if none.
+local function objZone(qid)
 	local counts, order = {}, {}
 	local function add(z, w)
 		if not counts[z] then
@@ -223,12 +223,6 @@ local function objZone(qid, rec)
 	for _, o in ipairs(Q.Objectives(qid) or {}) do
 		for _, z in ipairs(zoneKeys(o.spawns)) do
 			add(z, 1)
-		end
-	end
-	local tr = rec and rec.triggerEnd
-	if type(tr) == "table" then
-		for _, z in ipairs(zoneKeys(tr[2])) do
-			add(z, 3)
 		end
 	end
 	return Logic.TopZone(counts, order)
@@ -260,7 +254,7 @@ function Q.StepPlaces(r)
 	local to = e and place(e.zoneID, e.zone)
 	local fid = rec and type(rec.zoneOrSort) == "number" and rec.zoneOrSort > 0 and rec.zoneOrSort or nil
 	local filed = fid and place(fid, r.zone) or nil
-	local oz = objZone(r.id, rec)
+	local oz = objZone(r.id)
 	c = { from = from, to = to, at = Logic.StepAt({ obj = oz and place(oz), inst = filed and filed.k > 0 and filed or nil,
 		to = to, from = from, filed = filed }) }
 	stepCache[r.id] = c

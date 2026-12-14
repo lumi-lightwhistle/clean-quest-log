@@ -32,14 +32,14 @@ the Questie bridge's rewards: reputation (reputationReward) and items (LibQuesti
 - **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L146: itemInfo L148, want L167, copyItems L182, Q.PanelItems L194, Q.RepOf L218, Q.QuestRewards
   L222
 
-## Data/QuestiePlaces.lua (273 lines)
+## Data/QuestiePlaces.lua (267 lines)
 the Questie bridge's places: a quest's objectives and their spawns, and Questie's dungeon table (ZoneDB). Extends ns.Questie. Every read is pcall'd; nothing is
   cached until Questie is ready.
 - **NPCs, objects and items** L11: spawner L14, itemField L22, addSpawns L26, spawnsOf L49, list L61
 - **A quest's objectives (QuestieDB's objectives: { creatures, objects, items, reputation, kill...** L66: first L68, Q.Objectives L80 (inner: put L91)
 - **Dungeons (Questie's ZoneDB)** L138: Q.IsDungeon L140, Q.Dungeon L149, Q.MapFor L170 (inner: exists L173)
 - **Where a chain step takes you (the chain panel's Route and Overview; Logic.StepAt)** L192: Q.ZoneKind L195, zoneKeys L202, objZone L214 (inner: add L216),
-  Q.StepPlaces L239 (inner: place L251), Q.ResetPlaces L270
+  Q.StepPlaces L233 (inner: place L245), Q.ResetPlaces L264
 
 ## Data/ChainRules.lua (292 lines)
 the quest chain rules, pure (Logic's chain section): the chain generator and the drawer's open rule.

@@ -102,6 +102,8 @@ unused names (D5, D6, D8, D9) are deleted; the "End caps" and "Shimmer" switches
 goes (B3); the XP dashes may march as an animation if it looks the same in game (B4); `/cql perf` if the client has
 no add-on profiler (B5); rebuilds only on change with their own triggers (B1); map art keyed by the explored areas
 (B7); a local commit per milestone (B6). The milestones run back to back on branch `cleanup/c1-c9`.
+Outcome (14 Dec, in game): this client has no `TextureCoordTranslation` animation, so B4 stays undone (the march as
+before); it has `C_AddOnProfiler`, so no `/cql perf` (B5).
 
 ## Open deviations (BUILD-NOTES: reported, not "fixed")
 - **From M1:** the cog uses CQT's gear (Kerzo's can't ship; since build 1 a gold glyph on a red square); the search
