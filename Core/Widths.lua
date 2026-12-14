@@ -1,5 +1,5 @@
 -- Clean Quest Log: pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that
--- follows them; defaults, limits, the saved-set check; L.PlateCoords.
+-- follows them (Map mode's lay-out, Core/Layout/MapMode.lua, uses both); L.PlateCoords.
 local _, ns = ...
 local L = ns.Layout
 
@@ -10,40 +10,6 @@ local L = ns.Layout
 -- (text 283.7), chain 290.2; 632.7 wide shut, 926.3 open.
 L.MOCK_WIDTHS = { list = 394.035, page = 424.665, chain = 254.6 }
 L.DEFAULT_WIDTHS = { list = 287.6, page = 327.8, chain = 290.2 }
--- The widths as the user knows them (290 / 330 / 290 at DEFAULT): the drag readout and its whole-number steps.
-L.SHOWN_WIDTHS = { list = 290, page = 330, chain = 290 }
-
-function L.Shown(key, w)
-	return math.floor(w + L.SHOWN_WIDTHS[key] - L.DEFAULT_WIDTHS[key] + 0.5)
-end
-
-function L.FromShown(key, n)
-	return n - L.SHOWN_WIDTHS[key] + L.DEFAULT_WIDTHS[key]
-end
-
--- Each pane's narrowest and widest; the window is never wider than the mock's 1094.
-L.WIDTH_LIMITS = { list = { 250, 470 }, page = { 300, 620 }, chain = { 230, 360 } }
-
--- A saved { list, page, chain }: kept when each is inside its limits and the open window fits the mock's 1094, else
--- nil.
-function L.ValidWidths(w)
-	if type(w) ~= "table" then
-		return nil
-	end
-	local sum = 0
-	for key, lim in pairs(L.WIDTH_LIMITS) do
-		local v = w[key]
-		if type(v) ~= "number" or v < lim[1] or v > lim[2] then
-			return nil
-		end
-		sum = sum + v
-	end
-	if sum > L.MOCK_WIDTHS.list + L.MOCK_WIDTHS.page + L.MOCK_WIDTHS.chain + 1e-6 then
-		return nil
-	end
-	return { list = w.list, page = w.page, chain = w.chain }
-end
-
 -- add = { [box key] = { [field] = delta } }: each field's current value, { [box key] = { [field] = value } }.
 local function takeBase(add)
 	local b = {}
@@ -88,10 +54,10 @@ function L.SetWidths(list, page, chain)
 	local ds = dl + dp
 	local add = {
 		win = { w = ds }, fbg = { w = ds }, foot = { w = ds }, toast = { w = ds }, pop = { x = ds / 2 },
-		knots = { x1 = ds / 2, x2 = ds / 2 }, close = { x = ds }, cog = { x = ds }, lock = { x = ds }, modeBtn = { x = ds }, top = { w = ds }, bot = { w = ds },
+		knots = { x1 = ds / 2, x2 = ds / 2 }, close = { x = ds }, cog = { x = ds }, lock = { x = ds }, top = { w = ds }, bot = { w = ds },
 		sec = { c1 = dl, xr = ds, c2 = ds }, list = { w = dl }, ls = { w = dl }, row = { wScroll = dl },
 		listHead = { w = dl }, pageHead = { x = dl, w = dp }, page = { x = dl, w = dp },
-		ps = { x = dl, w = dp, contentW = dp }, strip = { x = dl, w = dp }, wide = { dx = dc, w = ds + dc },
+		ps = { x = dl, w = dp, contentW = dp }, strip = { x = dl, w = dp },
 		wing = { x = ds, w = dc }, tray = { x = ds, w = dc },
 	}
 	if not base then
@@ -108,19 +74,10 @@ end
 ----------------------------------------
 -- The window's height: L.SetHeight grows the panes and moves everything under them
 ----------------------------------------
--- The corner grip sizes the height (default 558, limits 480 to 760); text keeps its size. Height fields (y / h) never
+-- Text keeps its size. Height fields (y / h) never
 -- meet width fields (x / w), so the two calls stack in either order.
 L.MOCK_HEIGHT = 558
 L.DEFAULT_HEIGHT = 558
-L.HEIGHT_LIMITS = { 480, 760 }
-
--- A saved height: a number inside the limits, else nil.
-function L.ValidHeight(h)
-	if type(h) ~= "number" or h ~= h or h < L.HEIGHT_LIMITS[1] or h > L.HEIGHT_LIMITS[2] then
-		return nil
-	end
-	return h
-end
 
 -- Each box's mock value, kept the first time L.SetHeight runs.
 local baseH

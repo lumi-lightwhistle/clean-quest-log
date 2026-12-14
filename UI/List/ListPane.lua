@@ -7,9 +7,9 @@ local F = ns.F
 local Logic = ns.Logic
 local max, min = math.max, math.min
 
--- The pooled rows: enough for the scroll area at the tallest window (the height moves ls.h and win.h alike), plus
--- one for the row a glide lifts in at the foot. 39 at 760.
-local POOL = math.ceil((L.ls.h - L.win.h + L.HEIGHT_LIMITS[2]) / L.row.h) + 1
+-- The pooled rows: enough for the list at its tallest (Core/Layout's own list box, taller than Map mode's), plus one
+-- for the row a glide lifts in at the foot.
+local POOL = math.ceil(L.ls.h / L.row.h) + 1
 local WHEEL = 3 -- rows per wheel notch
 local WHEEL_TIME = 0.2 -- seconds a notch's glide takes, eased out
 

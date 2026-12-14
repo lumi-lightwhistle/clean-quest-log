@@ -6,15 +6,11 @@ local TY = ns.Type
 local L = ns.Layout
 
 ----------------------------------------
--- Drawer: the chain pane inside the wider window, its rows, the selection panel
+-- Drawer: the chain pane, its rows, the selection panel
 ----------------------------------------
--- While the pane is open the window is `dx` wider; the page keeps its place, C2's seam follows it, the pane runs to
--- sec.xr + dx. Boxes sit 2.5 left of the brief's (docs/decisions.md).
-L.wide = { w = 1094, dx = 258 }
--- The pane: sec.top to sec.bot under its header: the map slot (h 0 until the map sets it) with a `rule` at its foot,
--- the sub-header `sub` (labels `padL` / `padR` in), then the scroll area.
-L.wing = { x = 831.6, y = 30.7, w = 254.6, h = 504.5, zoneL = 6.67, worldR = 6.67,
-	font = TY.body, world = TY.small, map = { h = 0, rule = 2.22 },
+-- The pane (over Map mode's map; L.PlaceMapChain moves it): the sub-header `sub` (labels `padL` / `padR` in), then
+-- the scroll area. Boxes sit 2.5 left of the brief's (docs/decisions.md).
+L.wing = { x = 831.6, y = 30.7, w = 254.6, h = 504.5,
 	sub = { h = 18, padL = 9, padR = 10, font = TY.body, sec = TY.small, shade = 0.28 }, wheel = 62 }
 -- A chain row: `h` high, `inset` in from each side, `y0` below the sub-header, `foot` after the last. Bead at `bead`;
 -- the title at `title.x` / `y`, leaving `room` for the XP (icon + white number `xp.r` from the right, `clear` before

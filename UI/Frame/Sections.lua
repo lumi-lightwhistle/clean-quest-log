@@ -1,5 +1,5 @@
 -- Clean Quest Log: the window's sections: the gold seams between the list, the page, the page's button strip and the
--- XP footer, and C2 (page | chain pane, while wide); the frame plate under its shade (the footer's; the chain pane's
+-- XP footer; the frame plate under its shade (the footer's; the chain pane's
 -- and the selection panel's via ns.PlateSection); the strip's dark fill. The boxes are Layout §Sections.
 local _, ns = ...
 local L = ns.Layout
@@ -80,8 +80,7 @@ function ns.BuildSections()
 	top:SetHeight(U(B.h * B.shadeH))
 	shade(top, B.shade, 0)
 
-	-- The seams, on their own frame above the panes (ns.ApplyLevels): C1, the footer's top, the strip's top, and (wide
-	-- only; ns.PlaceSeams) C2 and the selection panel's top across the chain pane.
+	-- The seams, on their own frame above the panes (ns.ApplyLevels): C1, the footer's top, the strip's top.
 	local seams = CreateFrame("Frame", nil, f)
 	F.seams = seams
 	seams:SetAllPoints(f)
@@ -90,31 +89,18 @@ function ns.BuildSections()
 		seam(seams, S.c1 - w / 2, S.top, S.c1 + w / 2, S.bot),
 		seam(seams, S.xl, S.bot, S.xr, S.foot, true),
 		seam(seams, B.x, B.y - w, B.x + B.w, B.y, true),
-		seam(seams, S.c2 - w / 2, S.top, S.c2 + w / 2, S.b0),
-		seam(seams, L.wing.x, S.bot, L.wing.x + L.wing.w, S.foot, true),
 	}
 	ns.PlaceSeams()
 end
 
--- While wide, C2 shows and the footer's seam stops at C2; the panel's own seam runs across the pane above it on a
--- chain (F.traySeamY: its top, set by UI/Drawer/Panel/Tray.lua; nil: none).
 function ns.PlaceSeams()
 	local S = L.sec
 	local parts = F.seamParts
 	if not parts then
 		return
 	end
-	local wide = ns.IsWide()
-	local xr = wide and S.c2 or S.xr
 	local w, B = S.seam, L.strip
 	ns.Place(parts[1], ns.frame, S.c1 - w / 2, S.top, w, S.bot - S.top)
 	ns.Place(parts[3], ns.frame, B.x, B.y - w, B.w, w)
-	ns.Place(parts[4], ns.frame, S.c2 - w / 2, S.top, w, S.b0 - S.top)
-	ns.Place(parts[2], ns.frame, S.xl, S.bot, xr - S.xl, S.foot - S.bot)
-	parts[4]:SetShown(wide)
-	local y = F.traySeamY
-	if wide and y then
-		ns.Place(parts[5], ns.frame, L.wing.x, y, L.wing.w, S.seam)
-	end
-	parts[5]:SetShown(wide and y ~= nil)
+	ns.Place(parts[2], ns.frame, S.xl, S.bot, S.xr - S.xl, S.foot - S.bot)
 end

@@ -231,6 +231,12 @@ function Logic.Chain(qid, db, mask)
 	return { total = total, current = curStep, rows = rows }
 end
 
+-- The drawer is open only while the player wants it and the selected quest has a chain (a frozen name; nothing
+-- calls it since the chain opens on any quest).
+function Logic.DrawerOpen(want, hasChain)
+	return (want and hasChain) and true or false
+end
+
 function Logic.DefaultStep(chain)
 	if not chain then
 		return nil
@@ -286,7 +292,3 @@ function Logic.ChainRewards(chain, repOf)
 	return out
 end
 
--- The drawer is open only while the player wants it and the selected quest has a chain; the wish is kept otherwise.
-function Logic.DrawerOpen(want, hasChain)
-	return (want and hasChain) and true or false
-end

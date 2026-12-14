@@ -1,9 +1,9 @@
 -- Clean Quest Log: Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML,
 -- mapOverlays and pageInner tabs). The setting (ns.MapChain): "near", a drawer over the map by the list (the default);
--- "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page. The drawer is Lumi's chain pane
--- and selection panel moved into Layout's chain box (L.MapChainBox): the sub-header ("Quest chain", "Step N of M"), the
--- rows, the panel's tabs; 236 wide and as tall as its content (never past the map), in DIALOG strata over Blizzard's
--- docked map (HIGH). Open with the pane's wish (S.want, as Lumi's mode) or the Chain tab (S.mmTab); the map's chain
+-- "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page. The drawer is the chain pane and
+-- its selection panel in Layout's chain box (L.MapChainBox): the sub-header ("Quest chain", "Step N of M"), the rows,
+-- the panel's tabs; 236 wide and as tall as its content (never past the map), in DIALOG strata over Blizzard's docked
+-- map (HIGH). Open with the pane's wish (S.want, saved) or the Chain tab (S.mmTab); the map's chain
 -- button, the page's "Quest chain" line and the row menu's "Show quest chain" open it in every place. A quest with no
 -- chain shows a "No chain" button or a "Chain · none" tab.
 local _, ns = ...
@@ -31,7 +31,7 @@ function ns.MapChainOpen()
 	return ns.S.want == true
 end
 
--- Every "show the chain" in Map mode: the Chain tab, or the drawer (the pane's wish, saved as in Lumi's mode).
+-- Every "show the chain" in Map mode: the Chain tab, or the drawer (the pane's wish, saved).
 function ns.ShowChain()
 	if not ns.PaneCan() then
 		ns.Toast("The quest chain needs Questie")
@@ -69,7 +69,7 @@ end
 local function syncOver()
 	local h = F.mmOver
 	h:SetScale(ns.frame:GetScale())
-	h:SetShown(ns.frame:IsShown() and ns.InMapMode())
+	h:SetShown(ns.frame:IsShown())
 end
 
 local function buildOver(f)
@@ -82,47 +82,34 @@ local function buildOver(f)
 	syncOver()
 end
 
--- Lumi's pane and panel over the map (on: into F.mmOver) or back in the window.
-function ns.OverMap(on)
-	local parent = on and F.mmOver or ns.frame
-	if F.overMap == parent then
-		return
-	end
-	F.overMap = parent
+-- The pane and its panel live in F.mmOver (built once): the panel over the whole pane, the map's button over both.
+local function intoOver()
+	local h = F.mmOver
 	for _, frame in ipairs({ F.drawer, F.tray }) do
-		frame:SetParent(parent)
-		treeStrata(frame, parent:GetFrameStrata())
+		frame:SetParent(h)
+		treeStrata(frame, h:GetFrameStrata())
 	end
-	if on then -- the panel over the whole pane, as in the window
-		local h = F.mmOver
-		ns.SetTreeLevel(h, h:GetFrameLevel())
-		ns.SetTreeLevel(F.tray, deepest(F.drawer) + 1)
-		F.mmChainBtn:SetFrameLevel(deepest(F.tray) + 1)
-	else -- equal levels draw in an order the move upsets (in game: the pane over its panel): the panel one up
-		ns.ApplyLevels()
-		ns.SetTreeLevel(F.tray, F.drawer:GetFrameLevel() + 1)
-	end
+	ns.SetTreeLevel(h, h:GetFrameLevel())
+	ns.SetTreeLevel(F.tray, deepest(F.drawer) + 1)
+	F.mmChainBtn:SetFrameLevel(deepest(F.tray) + 1)
 end
 
--- Opens or shuts the chain in Map mode: no widening, the pane's header (zone, "World map") and map slot kept shut.
+-- Opens or shuts the chain.
 function ns.SlideMapChain(open)
 	local D = F.drawerState
 	if open and not D.open then
 		ns.JumpChain()
 	end
 	D.open = open and true or false
-	ns.OverMap(D.open)
 	F.drawer:SetShown(D.open)
 	F.tray:SetShown(D.open)
-	F.wingHead:Hide()
 end
 
 -- The chain box for the content's height (a drawer), placed; true when it moved.
 function ns.PlaceMapChain(need)
 	local place = ns.MapChainPlace()
 	local box = L.MapChainBox(place, need)
-	local top = L.head.cap + L.head.line
-	if math.abs(box.h - (L.wing.h - top)) < 0.001 and box.x == L.wing.x and box.w == L.wing.w then
+	if math.abs(box.h - L.wing.h) < 0.001 and box.x == L.wing.x and box.w == L.wing.w then
 		return false
 	end
 	L.PlaceMapChain(box)
@@ -224,6 +211,7 @@ end
 function ns.BuildMapChain(f)
 	buildOver(f)
 	buildButton()
+	intoOver()
 	buildTabs(f)
 end
 

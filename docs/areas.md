@@ -6,22 +6,21 @@ colours: `ns.C` (`Core/Colors.lua`); fonts: `ns.Type` (`Core/Type.lua`); shared 
 quest colours: `Core/QuestColors.lua`; shared helpers (`Logic.Fmt`, `Pct`, `GoalName`): `Core/Rules.lua`.
 
 ## The areas
-**Frame**: the window, stone and gild, seams and sections, pane widths, height, the lock, the corner.
-`UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Resize.lua`, `Corner.lua`, `Mode.lua` (Map mode),
-`MapGrip.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`; `Core/Widths.lua`, `Core/Layout/MapMode.lua`.
-`ns.BuildFrame`, `ns.ApplyLevels`, `ns.SetWide`, `ns.PlaceSeams`, `ns.Relayout`, `ns.SetUnlocked`, `ns.ApplyMode`. Map
-`ui-frame.md`, `core.md`. Suites layout, widths, height, drawer, theme, mapmode. In game: a zoom; unlock, drag a seam and the
-corner.
+**Frame (Map mode, the one layout)**: the window, stone and gild, seams, the lock, the docked map and its band, the
+grip, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
+`Mode.lua`, `MapGrip.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`, `MapPlace.lua` (the quest's place);
+`Core/Widths.lua`, `Core/Layout/MapMode.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
+`ns.ShowChain`, `ns.MapContext`. Map `ui-frame.md`, `core.md`. Suites layout, theme, mapmode, mapchain, places. In game:
+the docked map, the grip, the chain button.
 
-**Header**: title, book and ring, close box, cog, lock; the list header (search, All / Ready, fold) and the page
-header (zone, level, Map). `UI/Header/TitleBar.lua`, `Search.lua`, `Toolbar.lua`. `ns.BuildToolbar`,
-`ns.RenderToolbar`, `ns.RenderPageHead`, `ns.PlaceRing`, `ns.OpenSearch`. Map `ui-header.md`. Suites layout, list,
-select, theme. In game: `/cql check` "list header", "page header", "cog"; the ring zoomed; the search well.
+**Header**: title, book and ring, close box, cog, lock; the list header (search, All / Ready, fold).
+`UI/Header/TitleBar.lua`, `Search.lua`, `Toolbar.lua`. `ns.BuildToolbar`, `ns.RenderToolbar`, `ns.PlaceRing`,
+`ns.OpenSearch`. Map `ui-header.md`. Suites layout, list, select, theme. In game: `/cql check` "list header", "cog".
 
 **List**: rows, selection, search, the Ready filter, the row menu. `UI/List/ListRules.lua` (pure), `ListPane.lua`,
 `ListRows.lua`, `Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.MoveSelection`, `ns.SetSearch`,
 `ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.offset`, `S.frac`, `S.flt`,
-`cdb.closed`. Map `ui-list.md`. Suites list, select, height. In game: Up / Down; fold a zone; right-click a row.
+`cdb.closed`. Map `ui-list.md`. Suites list, select. In game: Up / Down; fold a zone; right-click a row.
 
 **Page**: title, chips, goals, turn-in, chain link, text, rewards, ink rules, drop cap, Read aloud.
 `UI/Page/PageRules.lua` (pure), `PagePane.lua`, `PageRender.lua`, `PageBlocks.lua`, `PageRewards.lua`, `PageInk.lua`,
@@ -33,17 +32,16 @@ select, theme. In game: `/cql check` "list header", "page header", "cog"; the ri
 `ns.XPHover`, `ns.RenderButtons`; `Logic.XPBar`, `XPTip5`, `XPMotion`; `F.xpf`. Map `ui-footer.md`. Suites xp, theme,
 abandon. In game: hover the bar and its blue part; the marks; ready XP that levels you lights the crest.
 
-**Chain pane**: the pane the window widens for: header, sub-header, the chain's rows, beads and rail.
+**Chain pane**: the drawer over the map (or the page's Chain tab): sub-header, the chain's rows, beads and rail.
 `UI/Drawer/Pane/` (`DrawerFrame.lua`, `DrawerSlide.lua`, `DrawerRules.lua` pure), `UI/Drawer/Chain/`
 (`ChainBeads.lua`, `ChainRows.lua`, `ChainRender.lua`); `Data/ChainRules.lua`, `Party.lua`. `ns.SetDrawer`, `ns.PaneCan`, `ns.ResetStep`,
 `ns.RenderDrawer`, `ns.ShowOnMap`; kit `ns.DrawerKit`. Owns `S.pick`, `S.want`, `S.drawerOff`. Maps
-`ui-drawer-pane.md`, `ui-drawer-chain.md`. Suites chain, chainrows, drawer. In game: Map on a chained quest; rows, a pick, Esc.
+`ui-drawer-pane.md`, `ui-drawer-chain.md`. Suites chain, chainrows, mapchain. In game: a chained quest; rows, a pick, Esc.
 
-**Zone map, no-chain objectives**: zone art, Questie's pins and areas, chips, the strip, your arrow; the objectives
-that lead the panel with no chain. `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua` (pure), `MapView.lua`, `MapArt.lua`,
-`MapDraw.lua`, `Panel/Places.lua`; `Data/QuestiePlaces.lua`. `ns.RenderMap`, `ns.MapContext`, `ns.RenderPlaces`;
-`ns.PickPlace`, `ns.FoldMap`, `ns.PickTurnin` (DrawerSlide). Owns `S.obj`, `S.mapZ`, `S.mapShut`. Map
-`ui-drawer-map.md`. Suites map, maprules. In game: a quest with places, a dungeon quest, one with none; the fold.
+**Places**: the quest's places (Questie's) for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
+(pure), `UI/Frame/MapPlace.lua`, `Panel/Places.lua` (the no-chain objectives: unreachable since the drawer needs a
+chain); `Data/QuestiePlaces.lua`. `ns.MapContext`, `ns.PickPlace`, `ns.PickTurnin`. Owns `S.obj`, `S.mapZ`. Suites
+maprules, places. (The drawn zone map went with Lumi's mode, 14 Dec 2026.)
 
 **Selection panel, tabs**: the card at the pane's foot (a step's From | To, a place, the turn-in) and the chain's
 tabs (Overview, Route, Rewards, XP & rep). `UI/Drawer/Panel/Tray.lua`, `TrayItems.lua`, `TrayMotion.lua`, `TabKit.lua`,
@@ -67,7 +65,7 @@ In game: `/cql check <id>`; `lastError` nil.
 
 **Settings, ideas**: saved variables and setters, the 14 ideas, the cog menu. `Settings/Settings.lua`, `Ideas.lua`;
 `Core/State.lua` (`ns.S`, `ns.F`). `ns.LoadSettings`, `ns.Save*` / `ns.Set*`, `ns.IDEAS`, `ns.SetIdea`. Map
-`settings.md`. Suites ideas, select, drawer. In game: the cog menu: one idea off and on.
+`settings.md`. Suites ideas, select, mapmode. In game: the cog menu: one idea off and on.
 
 ## To change X, edit Y
 - Page spacing: Layout `block` (each block's `mt` / `mb`); `ns.RenderPage` stacks them with `Logic.Stack`
@@ -76,14 +74,14 @@ In game: `/cql check <id>`; `lastError` nil.
 - A new page block: a place function and a `K.Add*` in `PageBlocks.lua`, called from `ns.RenderPage` in page order;
   a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, Layout `reward`. Drop cap: `PageInk.lua`, Layout
   `dropcap`, pagefx.
-- Row height: Layout `row.h` (height checks the pool). The list's right column: `Logic.RightText`, list.
+- Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.
 - The XP bar's numbers and tooltip: `Logic.XPBar` / `XPTip5`, xp; its boxes: Layout `xpf`.
 - Button greying: `ns.RenderButtons`, abandon. Popup place: Layout `pop.top`; its rules: `A.Accept`, abandon.
 - Chain rules: `Data/ChainRules.lua`, chain. Rows: `ChainRows.lua` (`fillRow`, `rowH`), `ChainRender.lua`
   (`layoutChain`), Layout `chainRow`, chainrows; beads: `ChainBeads.lua`; the step line: `Logic.StepLine`.
 - The panel's words: `Logic.Tray`, tray. The tabs: `OverviewRules.lua`, `GainRules.lua`, overview.
-- The map: `MapRules.lua` / `PlaceRules.lua`, maprules; drawing `MapDraw.lua`, `MapView.lua`, map; Layout `map`.
-- Scrolling: `ns.SlimScroll` (`Core/Scroll.lua`), from each `drawScroll`. Widths, height: `L.SetWidths` / `L.SetHeight`.
+- The map: Blizzard's, docked (`MapDock*.lua`); the quest's place: `MapRules.lua` / `PlaceRules.lua`, maprules.
+- Scrolling: `ns.SlimScroll` (`Core/Scroll.lua`), from each `drawScroll`. Map mode's boxes: `L.SetMapLayout`.
 - Frame levels: `ns.ApplyLevels` (`Window.lua`); sibling frames tie (quirks).
 - A new quest field: `S.Build`, snapshot. Esc order: `escStep` (`App/Keys.lua`), keys.
 - A new idea: a row in `ns.IDEAS`, its appliers in `ns.IDEA_APPLY` (`Ideas.lua`), the area's render, ideas.

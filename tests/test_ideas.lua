@@ -145,7 +145,7 @@ T.test("the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame
 	for _, it in ipairs(log.items) do
 		shape[#shape + 1] = it.kind == "divider" and "--" or (it.kind:sub(1, 1) .. ":" .. it.text)
 	end
-	local want = { "t:Clean Quest Log", "t:Mode", "r:Lumi's mode", "r:Map mode", "b:Map mode options", "--", "t:Quest list", "c:Show quest XP in the list", "--", "t:Quest chain",
+	local want = { "t:Clean Quest Log", "b:Map mode options", "--", "t:Quest list", "c:Show quest XP in the list", "--", "t:Quest chain",
 		"c:Show quest XP on each step", "--", "r:Step beads: numbered", "r:Step beads: plain", "--", "r:Step line: what to do", "r:Step line: where", "--",
 		"r:On your step and the picked one", "r:On steps not completed", "r:On every step" }
 	T.eq(table.concat(shape, " | "), table.concat(want, " | "))
@@ -432,7 +432,7 @@ T.test("Search: a glass at the header's left that grows into a well over the tab
 	T.ok(F.search:IsShown(), "box back")
 end)
 
-T.test("Stone and metal: warm, top light, dark edges, polished frame, title knots", function()
+T.test("Stone and metal: warm, top light, dark edges, polished frame; the title knots stay hidden", function()
 	local ns = open()
 	local F, C = ns.F, ns.C
 	local grads = {}
@@ -455,7 +455,8 @@ T.test("Stone and metal: warm, top light, dark edges, polished frame, title knot
 	T.eq(rgb(F.rock), "1.000,1.000,1.000")
 	ns.SetIdea("warm", true)
 	T.eq(rgb(F.rock), ("%.3f,%.3f,%.3f"):format(w[1], w[2], w[3]), "warm, flat")
-	T.ok(F.edges:IsShown() and shown(F.gild) and shown(F.knots), "on")
+	T.ok(F.edges:IsShown() and shown(F.gild), "on")
+	T.ok(hidden(F.knots), "no title knots: Map mode has Blizzard's plain title")
 	for _, k in ipairs({ "edges", "gild", "knots" }) do
 		ns.SetIdea(k, false)
 	end
@@ -477,6 +478,6 @@ T.test("all off, then Turn all on: every idea back, each part re-applied once", 
 	T.eq(calls.RenderPage, 1, "the page once")
 	T.eq(calls.ApplyFrameIdeas, 1, "the frame once")
 	T.eq(calls.RenderAll, nil)
-	T.ok(F.xpf.sparkL:IsShown() and F.search:IsShown() and shown(F.knots)
+	T.ok(F.xpf.sparkL:IsShown() and F.search:IsShown() and hidden(F.knots)
 		and F.pageBlocks.rule.knot:IsShown() and F.pageBlocks.cap:IsShown(), "all on")
 end)

@@ -60,7 +60,6 @@ local function tick()
 	local ready = ns.Questie.QuestieReady()
 	if ready ~= I.questieReady then
 		I.questieReady = ready
-		ns.RenderPageHead()
 		ns.RenderDrawer()
 	end
 	ticks = ticks + 1

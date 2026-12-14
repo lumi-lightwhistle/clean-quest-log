@@ -17,8 +17,7 @@
 -- map itself (HideUIPanel is refused then): closing the window leaves Blizzard's map open in its own place.
 -- This file: whether the map can dock, the CVars, the game's way to set the map, docking and putting it back; the
 -- focus, the opening, the watch and the render are UI/Frame/MapDockWatch.lua's.
--- Fallback: without WorldMapFrame / C_Map.OpenWorldMap, or when the map won't open, today's drawn map
--- (UI/Drawer/Map) draws in the slot.
+-- Without WorldMapFrame / C_Map.OpenWorldMap, or when the map won't open, the slot says so (D.Note).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -29,7 +28,7 @@ ns.MapDock = D
 -- Blizzard_WorldMap: the title band over the canvas (TITLE_CANVAS_SPACER_FRAME_HEIGHT) and the scroll container's
 -- insets in the frame (left, right, bottom).
 D.SPACER, D.IN_L, D.IN_R, D.IN_B = 67, 2, 3, 2
-D.WAIT = 1.5 -- seconds the game may take to open the map before the drawn map takes over
+D.WAIT = 1.5 -- seconds the game may take to open the map before the slot gives up (its note)
 
 function D.Map()
 	return rawget(_G, "WorldMapFrame")

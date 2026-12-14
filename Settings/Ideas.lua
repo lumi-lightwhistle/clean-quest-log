@@ -107,7 +107,6 @@ local function shut()
 	return R and R.CloseAll
 end
 
-local MODES = { { key = "lumi", label = "Lumi's mode" }, { key = "map", label = "Map mode" } }
 local SIDES = { { key = "right", label = "Right, map on the left" }, { key = "left", label = "Left, map on the right" } }
 local CHAINS = { { key = "near", label = "Drawer over the map, by the list" },
 	{ key = "far", label = "Drawer over the map, far edge" }, { key = "tab", label = "Tab in the quest" } }
@@ -128,17 +127,8 @@ local function radios(parent, label, list, get, set)
 	end
 end
 
--- "Mode" radios, then the "Map mode options" submenu: one submenu per setting (BUILD-PLAN.md, Map mode).
+-- The "Map mode options" submenu: one submenu of radios per setting (BUILD-PLAN.md, Map mode).
 local function modeMenu(root)
-	root:CreateTitle("Mode")
-	for _, m in ipairs(MODES) do
-		root:CreateRadio(m.label, function()
-			return ns.Mode() == m.key
-		end, function()
-			ns.SetMode(m.key)
-			return shut()
-		end, m.key)
-	end
 	local opts = root:CreateButton("Map mode options")
 	radios(opts, "Quest log side", SIDES, ns.MapSide, ns.SetMapSide)
 	radios(opts, "Quest chain", CHAINS, ns.MapChain, ns.SetMapChain)

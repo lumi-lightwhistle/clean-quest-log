@@ -890,4 +890,11 @@ Friz 13, GameFontNormal Friz 12).
   open it in every place; "Show on map" in Map mode selects only (the map is in view). The drawer's wish is Lumi's
   (saved); the tab opens on Quest. The panel's tabs close their gaps on the narrower panel.
 - 14 Dec, the user: "get rid of Lumi's mode completely ... make map mode the default going forward, and just changing
-  the layouts within there." Next milestone, before MM3.
+  the layouts within there." Asked how far: the drawn zone map "Delete it" (the slot shows a note when Blizzard's map
+  can't come; the pure place rules stay for MM4); pane widths and the corner grip "Delete them" (Map mode keeps its
+  fixed size, 1048.3 x 558; its grip between the list and the page stays). Done 14 Dec: the mode switch, Lumi's
+  layout, the pane header and page header (with its Map button), the drawn map, the widths, height and corner grips
+  and their saved fields (db.widths / height / mode, dropped at load) are gone; the cog has Map mode options only;
+  the title knots stay hidden (Blizzard's plain title). Three frozen names stay as small functions
+  (`ns.SlideDrawer`, `ns.ShowOnMap`, `Logic.DrawerOpen`). The panel's no-chain state (objectives leading) can't be
+  reached any more (the drawer needs a chain) and is left for MM3 / MM4 to reuse or remove.

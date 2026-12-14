@@ -1,13 +1,13 @@
 -- mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest chain. The drawer by the list and
 -- from the far edge (236 wide over the map's edge, as tall as its content, the panel's foot on its foot, over
 -- Blizzard's map, the window never widened), both sides; the map's chain button and its "No chain" state; the Quest |
--- Chain tabs; the page's chain line opening it in every place; the setting's radios; Lumi's mode put back.
+-- Chain tabs; the page's chain line opening it in every place; the setting's radios; the one gate (Questie).
 local TOL = 0.01
 
 local function open(sel, db, want)
 	T.MockLog()
 	T.FakeQuestie()
-	local ns = T.Load({ db = db or { mode = "map" }, cdb = { selected = sel or 6184, drawerWant = want ~= false } })
+	local ns = T.Load({ db = db, cdb = { selected = sel or 6184, drawerWant = want ~= false } })
 	ns.Show()
 	return ns
 end
@@ -44,16 +44,14 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 	local F, L = ns.F, ns.Layout
 	local m = L.mmBox.map
 	T.ok(ns.DrawerIsOpen(), "the wish opens it")
-	T.eq(ns.IsWide(), false, "the window keeps its width")
 	T.near(ns.frame:GetWidth(), L.win.w, TOL)
 	T.ok(F.drawer:IsShown() and F.tray:IsShown())
-	T.eq(F.wingHead:IsShown(), false, "no pane header")
 	local b, foot = body(ns)
 	T.near(b.x, m.x + m.w - 236, TOL, "at the map's right edge (the list's side)")
 	T.near(b.y, m.y, TOL, "from the map's top")
 	T.near(b.w, 236, TOL)
 	T.ok(b.h <= m.h + TOL, "never past the map")
-	local need = F.mapH + L.wing.sub.h + F.drawerTotal + F.trayLift
+	local need = L.wing.sub.h + F.drawerTotal + F.trayLift
 	T.near(b.h, math.min(m.h, need), TOL, "as tall as its content")
 	T.eq(F.drawerThumb and F.drawerThumb:IsShown() or false, false, "no scroll thumb when the rows fit")
 	T.near(foot, b.y + b.h, TOL, "the panel's foot on the drawer's")
@@ -69,7 +67,6 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 	T.eq(F.drawer:GetFrameStrata(), "DIALOG", "over the docked map (HIGH)")
 	T.eq(F.tray:GetFrameStrata(), "DIALOG")
 	T.ok(F.chainSub:IsShown() and F.chainSub.step:GetText():find("Step", 1, true))
-	T.ok(F.mapSlot:GetHeight() > 0, "the map slot shut but never 0 high (no rect in game, nor under it)")
 	local function deepest(fr)
 		local n = fr:GetFrameLevel()
 		for _, c in ipairs({ fr:GetChildren() }) do
@@ -128,7 +125,7 @@ T.test("no chain: the button says so and the drawer stays shut; the wish is kept
 end)
 
 T.test("tab in the quest: Quest | Chain over the page; the chain line and the tab open it; Chain · none", function()
-	local ns = open(6184, { mode = "map", mapChain = "tab" })
+	local ns = open(6184, { mapChain = "tab" })
 	local F, L = ns.F, ns.Layout
 	T.eq(ns.DrawerIsOpen(), false, "the page shows the quest first, whatever the wish")
 	T.eq(F.mmChainBtn:IsShown(), false, "no map button")
@@ -161,7 +158,7 @@ T.test("tab in the quest: Quest | Chain over the page; the chain line and the ta
 	T.eq(ns.DrawerIsOpen(), false)
 end)
 
-T.test("the cog: Map mode options > Quest chain radios; Lumi's mode put back after the chain was over the map", function()
+T.test("the cog: Map mode options > Quest chain radios; the tabs and back", function()
 	local ns = open()
 	local F, L = ns.F, ns.Layout
 	ns.SetMapChain("tab")
@@ -171,24 +168,38 @@ T.test("the cog: Map mode options > Quest chain radios; Lumi's mode put back aft
 	T.eq(F.mmTabs:IsShown(), false)
 	T.near(L.ps.y, L.page.y, TOL, "the page's text back at its top")
 	T.ok(ns.DrawerIsOpen())
-	ns.SetMode("lumi")
-	T.eq(ns.IsWide(), true, "Lumi's pane opens with the wish, the window wide")
-	T.ok(F.wingHead:IsShown(), "its header back")
-	T.eq(F.drawer:GetFrameStrata(), ns.frame:GetFrameStrata(), "back in the window's strata")
-	T.eq(F.drawer:GetParent(), ns.frame, "back in the window")
-	T.eq(F.tray:GetParent(), ns.frame)
-	T.ok(F.tray:GetFrameLevel() > F.drawer:GetFrameLevel(), "the panel over the pane")
-	T.eq(F.mmOver:IsShown(), false)
-	T.eq(L.trayFoot, nil)
-	T.near(L.wing.y, 30.7, TOL, "the pane's own top")
-	T.eq(F.mmChainBtn:IsShown() or F.mmTabs:IsShown(), false)
-	T.near(rel(ns, F.drawer).x, L.wing.x, TOL)
+	T.eq(F.drawer:GetParent(), F.mmOver, "still over the map")
+end)
+
+T.test("the one gate: Questie absent, its database alone, loading; ready later opens the chain unasked", function()
+	T.MockLog()
+	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	ns.Show()
+	T.eq(ns.PaneCan(), false, "no Questie")
+	T.eq(ns.DrawerIsOpen(), false)
+	T.MockLog()
+	T.FakeQuestie()
+	Questie = nil -- QuestieDB alone (LibQuestieDB): data, but not Questie itself
+	ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	ns.Show()
+	T.ok(ns.HasChain(), "the chain comes from the database alone")
+	T.eq(ns.PaneCan(), false, "but the drawer needs Questie itself")
+	T.MockLog()
+	T.FakeQuestie({ ready = false })
+	ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	ns.Show()
+	T.eq(ns.DrawerIsOpen(), false, "Questie loading")
+	Questie.API.isReady = true
+	WOW.Advance(0.1)
+	T.ok(ns.DrawerIsOpen(), "the ticker saw Questie ready")
+	ns.SelectQuest(single(ns))
+	T.ok(ns.PaneCan(), "a quest with no chain passes the gate too")
 end)
 
 T.test("saved: unknown chain places dropped at login; the default unset", function()
-	local ns = open(6184, { mode = "map", mapChain = "ribbon" })
+	local ns = open(6184, { mapChain = "ribbon" })
 	T.eq(CleanQuestLogDB.mapChain, nil)
 	T.eq(ns.MapChain(), "near")
-	ns = open(6184, { mode = "map", mapChain = "far" })
+	ns = open(6184, { mapChain = "far" })
 	T.eq(ns.MapChain(), "far")
 end)

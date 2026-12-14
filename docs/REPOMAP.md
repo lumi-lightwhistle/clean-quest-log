@@ -11,7 +11,7 @@ registry keys the file assigns. What each area does and where to start a change:
 - **Core/Layout**: `docs/map/core-layout.md` - Drawer.lua, MapMode.lua
 - **Settings**: `docs/map/settings.md` - Settings.lua, Ideas.lua
 - **Data**: `docs/map/data.md` - Snapshot.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua, Party.lua
-- **UI/Frame**: `docs/map/ui-frame.md` - Window.lua, FrameArt.lua, Sections.lua, Relayout.lua, Resize.lua, Corner.lua, MapGrip.lua, Mode.lua, MapChain.lua,
+- **UI/Frame**: `docs/map/ui-frame.md` - Window.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, MapGrip.lua, Mode.lua, MapChain.lua, MapPlace.lua,
   MapDock.lua, MapDockWatch.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
 - **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, Selection.lua, RowMenu.lua
@@ -20,7 +20,7 @@ registry keys the file assigns. What each area does and where to start a change:
 - **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerSlide.lua, DrawerRules.lua
 - **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, Places.lua, TrayItems.lua, TabKit.lua, TrayTabs.lua, TrayLists.lua,
   Tray.lua, TrayMotion.lua
-- **UI/Drawer/Map**: `docs/map/ui-drawer-map.md` - MapRules.lua, PlaceRules.lua, MapView.lua, MapArt.lua, MapDraw.lua
+- **UI/Drawer/Map**: `docs/map/ui-drawer-map.md` - MapRules.lua, PlaceRules.lua
 - **UI/Drawer/Chain**: `docs/map/ui-drawer-chain.md` - ChainBeads.lua, ChainRows.lua, ChainRender.lua
 - **UI/Popups**: `docs/map/ui-popups.md` - Abandon.lua, Toast.lua
 - **App**: `docs/map/app.md` - Lifecycle.lua, Keys.lua, Redirect.lua, Boot.lua, Check.lua

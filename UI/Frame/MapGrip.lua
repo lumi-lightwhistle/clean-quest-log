@@ -11,7 +11,7 @@ local F = ns.F
 ----------------------------------------
 local function gripLit(g, on)
 	g.glow:SetShown(on and true or false)
-	g.pill:SetAlpha(on and 1 or L.resize.pill.rest)
+	g.pill:SetAlpha(on and 1 or L.mm.grip.pill.rest)
 end
 
 local function cursorY()
@@ -70,7 +70,7 @@ function ns.BuildMapGrip(f)
 			return
 		end
 		local now = GetTime()
-		if self.last and now - self.last <= L.resize.double then
+		if self.last and now - self.last <= L.mm.grip.double then
 			self.last = nil
 			ns.SaveMapSplit(nil)
 			applySplit(L.mm.grip.split)

@@ -1,14 +1,12 @@
--- Clean Quest Log: the pane headers, one component for the list and the page. List: the search glass, the All | Ready
--- tabs (Ready: quests ready to turn in), the fold button. Page: the quest's zone and level and the Map button (opens
--- and shuts the chain pane, widening the window). The chain pane's header uses the same component (ns.Header,
--- UI/Drawer). The cog (ns.BuildCog, UI/Header/TitleBar.lua) is built here too, after the headers.
+-- Clean Quest Log: the list's header and the header component (ns.Header; Map mode's band over the map uses it too).
+-- The list's: the search glass, the All | Ready tabs (Ready: quests ready to turn in), the fold button. The cog
+-- (ns.BuildCog, UI/Header/TitleBar.lua) is built here too, after the header.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 
 local W8 = "Interface\\Buttons\\WHITE8X8"
-local MAP_ICON = "Interface\\AddOns\\Questie\\Icons\\map_scroll.png"
 
 local U = ns.U
 
@@ -86,7 +84,7 @@ local function tabAt(b, h, x)
 	ns.Anchor(b, "TOPLEFT", h, "TOPLEFT", U(x), 0)
 end
 
--- With `hoverFill` (the Map tab) a tab also lights under the mouse: L.pageHead.map's hover (white) when shut, onHover
+-- With `hoverFill` a tab also lights under the mouse: L.pageHead.map's hover (white) when shut, onHover
 -- (gold) when chosen; `fillKey` keeps the gradient set last.
 local function tabLook(b)
 	local chosen = b.on and not b.off
@@ -174,7 +172,7 @@ local function setTab(b, on, count, off)
 end
 
 ----------------------------------------
--- Building: the two headers, Classic's top line, the cog
+-- Building: the list's header, Classic's top line, the cog
 ----------------------------------------
 local function buildListHead()
 	local LH = L.listHead
@@ -213,39 +211,7 @@ local function buildListHead()
 	fold:SetScript("OnLeave", GameTooltip_Hide)
 end
 
-local function buildPageHead()
-	local PH = L.pageHead
-	local h = header(PH.x, PH.w)
-	F.pageHead = h
-	h.zone = ns.Text(h, L.head.font, C.headLabel)
-	h.level = ns.Text(h, L.head.sec, C.headSec)
-	-- The Map button: lit while the pane is open, a fill under the mouse.
-	F.mapBtn = tab(h, "Map", PH.icon, PH.icon, function(self)
-		if not self.off and ns.PaneCan() then
-			ns.SetDrawer(not ns.DrawerIsOpen())
-			if GameTooltip.IsOwned and GameTooltip:IsOwned(self) then
-				self.tip(self) -- the tooltip follows ("Close the map" once opened)
-			end
-		end
-	end)
-	F.mapBtn.pad, F.mapBtn.hoverFill = PH.map.pad, true
-	local icon = F.mapBtn.icon
-	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie") then
-		icon:SetTexture(MAP_ICON)
-	else
-		ns.Media(icon, "ChainLink")
-	end
-	F.mapBtn.tip = function(self)
-		if not self.off then
-			ns.Tip(self, ns.DrawerIsOpen() and "Close the map" or "Open the map")
-		else
-			local why = ns.Questie.QuestieReady() and "No quest selected." or "The map and chain need Questie."
-			ns.Tip(self, "Map", { { key = why, dim = true } })
-		end
-	end
-end
-
--- A foot line's twin at the headers' top, over the stone, across both headers.
+-- A foot line's twin at the headers' top, over the stone, across the window.
 local function buildTopLine()
 	local f = ns.frame
 	local t = F.listHead:CreateTexture(nil, "BORDER")
@@ -257,39 +223,13 @@ end
 
 function ns.BuildToolbar()
 	buildListHead()
-	buildPageHead()
 	buildTopLine()
 	ns.BuildCog()
 end
 
 ----------------------------------------
--- Rendering: the list's header (from ns.RenderList, with allOn) and the page's (the selection, the drawer)
+-- Rendering: the list's header (from ns.RenderList, with allOn)
 ----------------------------------------
--- The page's header: zone and level; the Map button, chosen while the drawer is open, greyed when it can't open
--- (ns.PaneCan). Called by ns.RenderToolbar and when the pane opens or shuts.
-function ns.RenderPageHead()
-	local h = F.pageHead
-	if not h then
-		return
-	end
-	local PH, H = L.pageHead, L.head
-	local M, S = ns.M, ns.S
-	local q = M and S.sel and M.byId[S.sel]
-	local can = q and ns.PaneCan() or false
-	local mapW = setTab(F.mapBtn, can and ns.DrawerIsOpen(), nil, not can)
-	local right = PH.w - PH.endGap - mapW
-	tabAt(F.mapBtn, h, right)
-	h.zone:SetText(q and q.zone or "")
-	h.level:SetText((q and (q.level or 0) > 0) and ("Level " .. q.level) or "")
-	-- The zone is cut short first, before it reaches the level's room.
-	local roomZ = right - PH.zoneL - H.pad - (h.level:GetText() ~= "" and PH.levelGap + width(h.level) or 0)
-	h.zone:SetWidth(0)
-	local zw = math.max(0, math.min(width(h.zone), roomZ))
-	h.zone:SetWidth(U(zw))
-	at(h.zone, h, PH.zoneL)
-	at(h.level, h, PH.zoneL + zw + PH.levelGap)
-end
-
 -- The All | Ready tabs at F.listTabsX, dx units right (the search slips them as its well grows: F.listTabsDX).
 function ns.PlaceListTabs()
 	local X, h = F.listTabsX, F.listHead
@@ -333,5 +273,4 @@ function ns.RenderToolbar(allOn)
 	end
 	F.searchBtn:SetShown(search and not ns.SearchOpen())
 	ns.PlaceSearch()
-	ns.RenderPageHead()
 end

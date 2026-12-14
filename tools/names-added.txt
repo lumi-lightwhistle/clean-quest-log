@@ -215,3 +215,10 @@ ns.PlaceMapChain   MM2 UI/Frame/MapChain.lua: the chain box for the content's he
 ns.BuildMapChain   MM2 UI/Frame/MapChain.lua: the map's chain button and the page's Quest | Chain tabs
 ns.RenderMapChainBits MM2 UI/Frame/MapChain.lua: draws the chain button and the tabs
 ns.PlaceDrawer     MM2 UI/Frame/Relayout.lua: the chain pane and panel at Layout wing / tray (was local)
+# LR (14 Dec 2026): Lumi's mode removed, Map mode the one layout. Gone with it (lines above kept as history):
+# ns.IsWide, SetWide, PlaceWide, RenderPageHead, BuildMap, RenderMap, ChooseMapZone, FoldMap, Widths, SaveWidths,
+# ApplyWidths, DragWidths, PlaceResize, BuildResize, Height, SaveHeight, ApplyHeight, BuildCorner, PlaceCorner,
+# StopCorner, BuildModeButton, MODES, Mode, SetMode, OverMap. ns.MapContext, MapZoneKnown and MapCrumbs moved to
+# UI/Frame/MapPlace.lua.
+ns.BuildLock       LR  UI/Frame/Lock.lua: the lock (the window moves only while unlocked), built by Boot
+ns.PlaceTitleRow   LR  UI/Frame/Window.lua: ns.PlaceWide without the widening: the title row's buttons and knots

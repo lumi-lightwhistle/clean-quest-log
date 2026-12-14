@@ -13,7 +13,6 @@ ns.C = {
 	gold = { 1, 209 / 255, 0 },
 	ice = hex("62d3ef"),
 	-- Edit Mode's blue: the unlocked borders, their grab pills and the widths readout (UI/Frame/Resize.lua)
-	editBlue = hex("3fb0ff"),
 	white = { 1, 1, 1 },
 	grey = hex("808080"),
 	code = { gold = "|cffffd100", ice = "|cff62d3ef", pass = "|cff40ff40",

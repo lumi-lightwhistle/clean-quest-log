@@ -1,6 +1,6 @@
 -- tray: the selection panel (the design round's P3 "Card", dr.js P3() and panel(); it replaced build 2's rewards tray
--- and build 3's "Where to go"): its box (133 high on the footer's foot on a chain, a seam above it, the chain's scroll
--- area ending there; up to the map with no chain, the objectives leading), its lines at the mock's places, each state
+-- and build 3's "Where to go"): its box (133 high on the drawer's foot, the chain's scroll area ending a seam above
+-- it), its lines at the mock's places, each state
 -- (the chain's rewards, a picked step, a picked objective, the turn-in, the quest with no chain), the XP icon and white
 -- number, the dungeon and group chips, item buttons (quality borders, a divider before the rest, tooltips) from
 -- the item index built a slice per frame or a final details read, money and reputation, a picked step's objective,
@@ -32,6 +32,14 @@ local function box(ns, region, of)
 	local l, t, r, b = WOW.AbsRect(region)
 	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
 end
+
+-- The drawer's foot (units down the window): the panel sits on it.
+local function foot(ns)
+	local d = box(ns, ns.F.drawerBody)
+	return d.y + d.h
+end
+
+local SEAM = 3.4 -- Layout tray.seam: the gap between the chain's rows and the panel
 
 local function text(ns, key)
 	local fs = ns.F.trayText[key]
@@ -72,20 +80,19 @@ local function top(ns, key)
 	return box(ns, ns.F.trayText[key], ns.F.trayCard).y
 end
 
-T.test("the panel's box: 133 high on the footer's foot, on the plate, a seam above; the chain scrolls above it", function()
+T.test("the panel's box: 133 high on the drawer's foot, on the plate; the chain scrolls above it", function()
 	local ns = open()
 	local F, L = ns.F, ns.Layout
 	T.ok(F.tray:IsShown())
 	local b = box(ns, F.tray)
-	T.near(b.x, 831.6, 0.01)
-	T.near(b.y, 552.2 - 133, 0.01)
-	T.near(b.w, 254.6, 0.01)
+	T.near(b.x, L.wing.x, 0.01)
+	T.near(b.y, foot(ns) - 133, 0.01)
+	T.near(b.w, L.wing.w, 0.01)
 	T.near(b.h, 133, 0.01)
 	T.eq(F.trayPlate:GetTexture(), ns.MEDIA .. "SectionPlate")
-	T.near(box(ns, F.seamParts[5]).y, 552.2 - 133 - 3.4, 0.01, "the seam above it")
 	local a = box(ns, F.drawerArea)
-	T.near(a.y + a.h, 552.2 - 133 - 3.4, 0.01, "the chain's scroll area ends at the seam")
-	T.near(F.trayLift, 87 + 32.4, 0.01, "Leads to's 17 given back to the rows")
+	T.near(a.y + a.h, foot(ns) - 133 - SEAM, 0.01, "the chain's scroll area ends a seam above it")
+	T.near(F.trayLift, 133 + SEAM, 0.01, "the panel and its seam")
 	T.eq(F.placesHead:IsShown(), false, "a chain: no objectives over the card")
 	ns.SetDrawer(false)
 	T.eq(F.tray:IsShown(), false)
@@ -284,10 +291,10 @@ T.test("a picked step (From | To): Step N of M and Level N, its title, From and 
 	sameRGB(F.trayText.title, C.trayTitle.next, "next")
 	T.eq(text(ns, "level"), "Level 60", "Level N, nothing else")
 	local lb = box(ns, F.trayText.level, F.trayCard)
-	T.near(lb.x + lb.w, 254.6 - 10 - 15 - 6, 0.01, "at the badge line's right, 6 left of the X")
+	T.near(lb.x + lb.w, ns.Layout.wing.w - 10 - 15 - 6, 0.01, "at the badge line's right, 6 left of the X")
 	T.ok(F.trayClose:IsShown(), "a pick's X (the user, 13 Dec 2026)")
 	local xb = box(ns, F.trayClose, F.trayCard)
-	T.near(xb.x + xb.w, 254.6 - 10, 0.01, "the X at the right")
+	T.near(xb.x + xb.w, ns.Layout.wing.w - 10, 0.01, "the X at the right")
 	T.near(xb.w, 15, 0.01)
 	T.near(xb.h, 15, 0.01)
 	T.near(xb.y + xb.h / 2, 8 + 10.5 / 2, 0.01, "centred on the level's line")
@@ -306,7 +313,8 @@ T.test("a picked step (From | To): Step N of M and Level N, its title, From and 
 	T.near(top(ns, "fromKey"), 40.5, 0.01)
 	T.near(top(ns, "from"), 51.5, 0.01)
 	T.near(top(ns, "fromZone"), 64.5, 0.01)
-	T.near(box(ns, F.trayText.toKey, F.trayCard).x, 10 + 113.3 + 8, 0.01, "the second column")
+	local col = (ns.Layout.wing.w - 10 - 10 - 8) / 2 -- two columns, 8 apart (113.3 in the mock's pane)
+	T.near(box(ns, F.trayText.toKey, F.trayCard).x, 10 + col + 8, 0.01, "the second column")
 	T.eq(text(ns, "label"), "This step gives")
 	T.eq(text(ns, "xp"), "8,300")
 	T.eq(#shown(F.trayChips), 0, "no chips for a step")
@@ -327,7 +335,7 @@ T.test("a picked step (From | To): Step N of M and Level N, its title, From and 
 	T.eq(text(ns, "goal"), "SI:7 Insignia", "not yet: the goal")
 	T.eq(text(ns, "goalN"), "2/5", "and its count at the right")
 	local nb = box(ns, F.trayText.goalN, F.trayCard)
-	T.near(nb.x + nb.w, 254.6 - 10, 0.01)
+	T.near(nb.x + nb.w, ns.Layout.wing.w - 10, 0.01)
 	F.chainRows[6]:Click()
 	WOW.Advance(1)
 	sameRGB(F.trayText.title, C.trayTitle.future, "later")
@@ -383,7 +391,7 @@ T.test("a picked step's objective: \"Do\" and Questie's words cut short under th
 	T.eq(text(ns, "obj"), lab .. ns.Logic.ShortObjective(r.obj))
 	sameRGB(F.trayText.obj, C.trayText, "its words in the card's text colour")
 	T.near(top(ns, "obj"), 80 + 1, 0.01, "1 under the columns")
-	T.near(box(ns, F.trayText.obj, F.trayCard).w, 254.6 - 10 - 10, 0.01, "wrapped across the card")
+	T.near(box(ns, F.trayText.obj, F.trayCard).w, ns.Layout.wing.w - 10 - 10, 0.01, "wrapped across the card")
 	local n = F.trayModel.objLines
 	T.ok(n >= 1 and n <= 3, "one to three lines")
 	T.near(box(ns, F.trayRule.m, F.trayCard).y, 81 + 13 * n + 2.5 + 3, 0.01, "the rule under it")
@@ -528,7 +536,7 @@ T.test("Logic.TrayLayout: each line's place; 133 unless the lines need more (a d
 	T.eq(p.rule, 113.5, "ready: the same")
 end)
 
-T.test("the card grows when its lines need more: the seam and the chain's scroll area move up with it", function()
+T.test("the card grows when its lines need more: the chain's scroll area moves up with it", function()
 	local ns = open()
 	local F = ns.F
 	ns.M.byId[6184].tag = "Dungeon"
@@ -550,79 +558,15 @@ T.test("the card grows when its lines need more: the seam and the chain's scroll
 	T.eq(F.trayModel.label, "Turning it in gives one of")
 	local b = box(ns, F.tray)
 	T.near(b.h, 135, 0.01, "chips and items: 135")
-	T.near(b.y + b.h, 552.2, 0.01, "still on the footer's foot")
-	T.near(box(ns, F.seamParts[5]).y, 552.2 - 135 - 3.4, 0.01, "the seam moved up with it")
-	T.near(F.trayLift, 89 + 32.4, 0.01)
+	T.near(b.y + b.h, foot(ns), 0.01, "still on the drawer's foot")
+	T.near(F.trayLift, 135 + SEAM, 0.01)
 	local a = box(ns, F.drawerArea)
-	T.near(a.y + a.h, 552.2 - 135 - 3.4, 0.01, "and the chain's scroll area")
+	T.near(a.y + a.h, foot(ns) - 135 - SEAM, 0.01, "and the chain's scroll area")
 	ns.Snapshot.Details.cache[6187] = nil
 	ns.PickPlace("end") -- let go: the chain's rewards (no items now: a line per reputation), back to 133
 	WOW.Advance(1)
 	T.near(box(ns, F.tray).h, 133, 0.01)
-	T.near(F.trayLift, 87 + 32.4, 0.01)
-end)
-
-T.test("no chain: the panel runs up to the map, the objectives lead (each with a bar), the card under them", function()
-	local ns = open(2741)
-	local F, L, C = ns.F, ns.Layout, ns.C
-	T.eq(F.trayState, "quest")
-	T.eq(F.traySeamY, nil, "no seam")
-	T.eq(F.trayLift, 0)
-	local b = box(ns, F.tray)
-	local mapFoot = L.wing.y + L.head.cap + L.head.line + F.mapH
-	T.near(b.y, mapFoot, 0.01, "from the map's foot")
-	T.near(b.y + b.h, 552.2, 0.01, "to the footer's foot")
-	local q = ns.M.byId[2741]
-	q.goals = { { name = "Egg", have = 1, need = 3 }, { name = "Report", have = 1, need = 1, finished = true } }
-	ns.RenderDrawer()
-	T.ok(F.placesHead:IsShown())
-	T.eq(F.placesHead.label:GetText(), "Objectives")
-	sameRGB(F.placesHead.label, C.gold, "gold")
-	local g = ns.Logic.TrayGoals(q.goals)
-	T.eq(g.total, 2)
-	if g.total > 0 then
-		T.eq(F.placesHead.sec:GetText(), g.done .. " of " .. g.total .. " done")
-		T.eq(F.placeRows[1].name:GetText(), g.rows[1].name)
-		T.near(box(ns, F.placeRows[1].name, F.tray).y, 9 + 17.5, 0.01)
-		T.near(box(ns, F.placeRows[1].bar.track, F.tray).y, 9 + 17.5 + 13.5, 0.01, "its bar 13.5 under")
-		T.near(box(ns, F.placeRows[1].bar.track, F.tray).h, 4, 0.01)
-	end
-	local cardY = 9 + 17.5 + (g.total > 0 and 23 * g.total or 16) + 7
-	T.near(box(ns, F.trayCard, F.tray).y, cardY, 0.01, "the card 7 under the last line")
-	T.eq(text(ns, "badge"), "THIS QUEST")
-	T.eq(text(ns, "title"), "[" .. q.level .. "] " .. q.title)
-	T.eq(text(ns, "label"), "Turning it in gives")
-	T.eq(F.chainSub:IsShown(), false)
-	sameRGB(F.placeRows[2].name, C.trayTitle.done, "a done goal in green")
-	q.goals = nil -- no goals and no objective text: the card alone, at the top
-	ns.RenderDrawer()
-	T.eq(F.placesHead:IsShown(), false)
-	T.near(box(ns, F.trayCard, F.tray).y, 0, 0.01)
-end)
-
-T.test("no chain: an objective's row picks its place, as a pin does; again lets go; the picked row stays lit", function()
-	local ns = open(2741)
-	local F, S = ns.F, ns.S
-	local q = ns.M.byId[2741]
-	q.goals = { { name = "Egg", have = 1, need = 3 }, { name = "Report", have = 1, need = 1, finished = true } }
-	ns.RenderDrawer()
-	local hit = F.placeRows[2].hit
-	T.ok(hit:IsShown())
-	T.ok(hit.key ~= nil, "each goal's row has its place")
-	local hb, nb = box(ns, hit, F.tray), box(ns, F.placeRows[2].name, F.tray)
-	T.near(hb.y, nb.y - 3, 0.01, "the row's light from 3 over its name")
-	T.near(hb.x, 10 - 4, 0.01)
-	T.near(hb.h, 22, 0.01)
-	hit:GetScript("OnClick")(hit)
-	T.eq(S.obj, hit.key)
-	T.eq(F.trayState, "objective")
-	T.eq(text(ns, "title"), "Report")
-	T.ok(F.placeRows[2].hit.light:IsShown(), "the picked row lit")
-	T.eq(F.placeRows[1].hit.light:IsShown(), false)
-	hit:GetScript("OnClick")(hit)
-	T.eq(S.obj, nil, "again: let go")
-	T.eq(F.trayState, "quest")
-	T.eq(F.placeRows[2].hit.light:IsShown(), false)
+	T.near(F.trayLift, 133 + SEAM, 0.01)
 end)
 
 T.test("Logic.TrayGoals: N of M done, each goal's count and fill; the objective's words with none", function()
@@ -649,7 +593,7 @@ T.test("the left part gives way: cut to the room the right part leaves; the righ
 	FACTIONS[54], FACTIONS[69], FACTIONS[930] = "Gnomeregan Exiles", "Darnassus", "Exodar"
 	ns.RenderTray()
 	local pl = ns.F.trayText.plain
-	T.ok(pl:GetWidth() <= 254.6 - 21 + 1e-6, "cut to the row")
+	T.ok(pl:GetWidth() <= ns.Layout.wing.w - 21 + 1e-6, "cut to the row")
 	ns.F.chainRows[5]:Click()
 	WOW.Advance(1)
 	local xp = box(ns, ns.F.trayText.xp, ns.F.trayCard)
@@ -667,14 +611,14 @@ T.test("the motion (the user's pick, 13 Dec 2026): a pick glides the panel's top
 	F.chainRows[4]:Click()
 	T.near(box(ns, F.tray).h, 133, 0.01, "at first where it was")
 	T.eq(text(ns, "badge"), before, "the old words, still on")
-	T.near(F.trayLift, 152.5 - 13.6, 0.01, "the scroll range takes the new height at once")
+	T.near(F.trayLift, 152.5 + SEAM, 0.01, "the scroll range takes the new height at once")
 	WOW.Advance(0.05) -- a quarter of the way
 	local e = 1 - (1 - 0.25) ^ 3
 	T.near(box(ns, F.tray).h, 133 + 19.5 * e, 0.01, "easing up")
 	T.near(F.trayCard:GetAlpha(), 1 - 0.05 / M.fadeOut, 0.01, "the old words fading")
 	T.eq(text(ns, "badge"), before)
 	local a = box(ns, F.drawerArea)
-	T.near(a.y + a.h, 552.2 - box(ns, F.tray).h - 3.4, 0.01, "the chain's scroll area ends at the moving seam")
+	T.near(a.y + a.h, foot(ns) - box(ns, F.tray).h - SEAM, 0.01, "the chain's scroll area ends at the moving seam")
 	WOW.Advance(0.03) -- past `fadeOut`: the new words, fading in, in place
 	T.eq(text(ns, "badge"), "STEP 4 OF 6")
 	local q = (0.08 - M.fadeOut) / M.fadeIn

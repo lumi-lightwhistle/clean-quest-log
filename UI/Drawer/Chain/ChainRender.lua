@@ -76,8 +76,8 @@ end
 ----------------------------------------
 -- The scroll area's height: under header, map and sub-header, above the panel's seam (F.trayLift).
 local function areaH()
-	local W, H = L.wing, L.head
-	return W.h - H.cap - H.line - (F.mapH or 0) - W.sub.h - (F.trayLift or 0)
+	local W = L.wing
+	return W.h - W.sub.h - (F.trayLift or 0)
 end
 
 local function drawScroll(total)
@@ -105,18 +105,6 @@ function ns.WheelDrawer(d)
 end
 
 K.ChainOff, K.SetChainOff, K.ChainAreaH = chainOff, setChainOff, areaH
-
--- The header: the quest's zone, cut short before "World map"; items 6.67 in from its ends (ns.HeadAt).
-local function renderHead(q)
-	local W, H = L.wing, L.head
-	local h = F.wingHead
-	local x = W.zoneL
-	ns.HeadAt(h.zone, h, x)
-	ns.HeadAt(h.world, h, W.worldR, true)
-	ns.HeadAt(h.world.label, h, W.worldR, true)
-	local room = W.w - x - H.pad - W.worldR - K.Width(h.world.label)
-	K.Fit(h.zone, q and q.zone or "", room)
-end
 
 -- The once-a-second watchdog (App/Lifecycle.lua): redraws the pane when the party on its steps changed.
 function ns.CheckChainParty()
@@ -193,7 +181,7 @@ local function renderChain(chain)
 		F.chainEnd = 0
 	end
 	local total = layoutAll(chain, W.w)
-	if total > areaH() then
+	if total > areaH() + 0.01 then -- a drawer sized to its rows matches them only to float rounding
 		total = layoutAll(chain, W.w - L.thumb.w)
 	end
 	F.drawerTotal = total
@@ -217,15 +205,12 @@ end
 -- Map mode's chain (UI/Frame/MapChain.lua): the panel and rows drawn, then the box sized to them (a drawer: as tall
 -- as its content, never past the map; the tab: the page under its tabs) and drawn again when it moved.
 local function mapChain(chain)
-	if F.mapH ~= L.mm.chain.slot then -- the pane's map slot shut: Map mode's map is elsewhere
-		K.SizeMapSlot(L.mm.chain.slot)
-	end
 	for _ = 1, 3 do
 		F.inDrawerRender = true
 		ns.RenderTray()
 		F.inDrawerRender = false
 		renderChain(chain)
-		local need = F.mapH + L.wing.sub.h + (F.drawerTotal or 0) + (F.trayLift or 0)
+		local need = L.wing.sub.h + (F.drawerTotal or 0) + (F.trayLift or 0)
 		if not ns.PlaceMapChain(need) then
 			return
 		end
@@ -255,17 +240,11 @@ function ns.RenderDrawer()
 		S.pick = nil
 	end
 	ns.SyncDrawer()
-	-- Map mode (UI/Frame/Mode.lua): the pane stays shut, the map draws in Map mode's place when Questie is ready.
-	local mm = ns.InMapMode()
-	if not (mm or ns.DrawerIsOpen()) then
+	if not ns.InMapMode() then -- before Boot's lay-out (UI/Frame/Mode.lua)
 		F.mapCtx = nil
 		return
 	end
-	local M = ns.M
-	if not mm then
-		renderHead(M and S.sel and M.byId[S.sel])
-	end
-	local ctx = (not mm or ns.Questie.QuestieReady()) and ns.MapContext() or nil
+	local ctx = ns.Questie.QuestieReady() and ns.MapContext() or nil
 	if ctx and S.obj ~= nil and ctx.obj == nil then -- the picked place is gone
 		S.obj = nil
 	end
@@ -274,19 +253,10 @@ function ns.RenderDrawer()
 		ctx = ns.MapContext()
 	end
 	F.mapCtx = ctx
-	if not (mm and ns.MapDock.Render(ctx)) then -- Map mode: Blizzard's map docked (UI/Frame/MapDock.lua), else ours
-		ns.RenderMap(ctx)
+	ns.MapDock.Render(ctx) -- Blizzard's map, docked (UI/Frame/MapDock.lua)
+	ns.RenderMapBand(ctx)
+	if ns.DrawerIsOpen() then
+		mapChain(chain)
 	end
-	if mm then
-		ns.RenderMapBand(ctx)
-		if ns.DrawerIsOpen() then
-			mapChain(chain)
-		end
-		ns.RenderMapChainBits(chain)
-		return
-	end
-	F.inDrawerRender = true
-	ns.RenderTray()
-	F.inDrawerRender = false
-	renderChain(chain)
+	ns.RenderMapChainBits(chain)
 end

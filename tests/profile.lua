@@ -436,15 +436,15 @@ function P.session()
 		end
 		WOW.Advance(1)
 	end, { group = "use" })
-	P.measure("Map button: shut the chain pane", function()
-		if F.mapBtn then
-			F.mapBtn:Click()
+	P.measure("Chain button: shut the chain", function()
+		if F.mmChainBtn then
+			F.mmChainBtn:Click()
 		end
 		WOW.Advance(0.5)
 	end, { group = "use" })
-	P.measure("Map button: open the chain pane", function()
-		if F.mapBtn then
-			F.mapBtn:Click()
+	P.measure("Chain button: open the chain", function()
+		if F.mmChainBtn then
+			F.mmChainBtn:Click()
 		end
 		WOW.Advance(0.5)
 	end, { group = "use" })
@@ -464,13 +464,13 @@ function P.session()
 			WOW.RunScript(hit, "OnLeave")
 		end
 	end, { group = "use" })
-	P.measure("Relayout once (one step of a corner or edge drag)", function()
-		ns.Layout.SetHeight(600)
+	P.measure("Relayout once (one step of the grip's drag)", function()
+		ns.Layout.SetSplit(0.45)
 		ns.Relayout()
 	end, { group = "use" })
 	P.measure("Relayout 10 steps (10 frames of a drag)", function()
 		for i = 1, 10 do
-			ns.Layout.SetHeight(600 + i * 3)
+			ns.Layout.SetSplit(0.45 + i * 0.01)
 			ns.Relayout()
 			WOW.NextFrame()
 		end

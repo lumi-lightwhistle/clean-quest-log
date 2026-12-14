@@ -41,10 +41,10 @@ the Questie bridge's places: a quest's objectives and their spawns, and Questie'
 - **Where a chain step takes you (the chain panel's Route and Overview; Logic.StepAt)** L192: Q.ZoneKind L195, zoneKeys L202, objZone L214 (inner: add L216),
   Q.StepPlaces L233 (inner: place L245), Q.ResetPlaces L264
 
-## Data/ChainRules.lua (292 lines)
+## Data/ChainRules.lua (294 lines)
 the quest chain rules, pure (Logic's chain section): the chain generator and the drawer's open rule.
 - **Quest chain** L9: ids L14, Logic.FirstPlace L33, recReader L47, walkLinks L61 (inner: edge L64, visit L72), longestSteps L98, byStep L136, Logic.ChainWalk
-  L146, Logic.FactionOK L158, Logic.Chain L172, Logic.DefaultStep L234, Logic.ChainXP L251, Logic.ChainRewards L261, Logic.DrawerOpen L290
+  L146, Logic.FactionOK L158, Logic.Chain L172, Logic.DrawerOpen L236, Logic.DefaultStep L240, Logic.ChainXP L257, Logic.ChainRewards L267
 
 ## Data/Spoken.lua (28 lines)
 the Spoken lookups: its overlay UI when loaded, and whether it would read a quest aloud (asked by UI/Page/ReadAloud.lua).

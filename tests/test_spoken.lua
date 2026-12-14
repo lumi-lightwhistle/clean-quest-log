@@ -5,12 +5,23 @@ local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
 local D = B.states.default.boxes
 local TOL = 0.05
 
+-- The mock's page text: its left and width (Map mode's page is narrower: Layout ps.contentW).
+local MOCK_X, MOCK_W = D["div#ps>div.ph:0"].x, 380.53
+
 -- A page region's box in the mock's window units (the page moved up under its header in build 1: y is measured back
--- from where the mock's page starts).
+-- from where the mock's page starts; Map mode puts the page in its panel: x is measured back from the page text's
+-- right edge, where the Play button sits).
 local function box(ns, region)
 	local wl, wt = WOW.AbsRect(ns.frame)
 	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t - (ns.Layout.ps.y - D["div#ps"].y), w = r - l, h = t - b }
+	local P = ns.Layout.ps
+	local dx = (P.x + P.padL + P.contentW) - (MOCK_X + MOCK_W)
+	return { x = l - wl - dx, y = wt - t - (P.y - D["div#ps"].y), w = r - l, h = t - b }
+end
+
+-- The page text's full width (Map mode's).
+local function fullW(ns)
+	return ns.Layout.ps.contentW
 end
 
 -- A stand-in for Spoken and Spoken_Quests' overlay: a queue of quest lines; the bound click plays or stops.
@@ -73,12 +84,10 @@ local function open(sel, opts)
 	return ns, log
 end
 
-local W = 380.53
-
 T.test("Spoken absent: no button, the title the page's full width", function()
 	local ns = open(6184, false)
 	T.ok(not ns.F.pageBlocks.play, "no button")
-	T.near(box(ns, ns.F.pageBlocks.title).w, W, TOL, "title width")
+	T.near(box(ns, ns.F.pageBlocks.title).w, fullW(ns), TOL, "title width")
 	T.eq(ns.SpokenShows(6184), false)
 end)
 
@@ -91,7 +100,8 @@ T.test("Spoken with audio: Play at the mock's box, the title 22.4 narrower, boun
 	for _, f in ipairs({ "x", "y", "w", "h" }) do
 		T.near(g[f], m[f], TOL, "play." .. f)
 	end
-	T.near(box(ns, ns.F.pageBlocks.title).w, D["div#ps>div.ph:0>h2"].w, TOL, "title width beside it")
+	T.near(box(ns, ns.F.pageBlocks.title).w, D["div#ps>div.ph:0>h2"].w - (MOCK_W - fullW(ns)), TOL,
+		"title width beside it")
 	T.eq(log.kind, "play", "Spoken's round Play button")
 	local last = log.binds[#log.binds]
 	T.same(last, { id = 6184, title = "Flint Shadowmore", origin = "Clean Quest Log's page" })
@@ -103,7 +113,7 @@ T.test("no audio for this quest: hidden, the title full width", function()
 	local ns = open(6184, { silent = { [6184] = true } })
 	local b = ns.F.pageBlocks.play
 	T.ok(not (b and b:IsShown()), "hidden")
-	T.near(box(ns, ns.F.pageBlocks.title).w, W, TOL)
+	T.near(box(ns, ns.F.pageBlocks.title).w, fullW(ns), TOL)
 end)
 
 T.test("a click plays (toast) and a second stops (no toast); the mock's tooltip", function()
@@ -142,11 +152,11 @@ end)
 T.test("Spoken failing: no button, the page renders", function()
 	local ns = open(6184, { createFails = true })
 	T.eq(ns.F.pageBlocks.play, false)
-	T.near(box(ns, ns.F.pageBlocks.title).w, W, TOL)
+	T.near(box(ns, ns.F.pageBlocks.title).w, fullW(ns), TOL)
 	local ns2 = open(6184, { bindFails = true })
 	local b = ns2.F.pageBlocks.play
 	T.ok(not (b and b:IsShown()), "hidden when binding fails")
-	T.near(box(ns2, ns2.F.pageBlocks.title).w, W, TOL)
+	T.near(box(ns2, ns2.F.pageBlocks.title).w, fullW(ns2), TOL)
 end)
 
 T.test("Spoken's click failing: no Lua error from our button, no toast", function()

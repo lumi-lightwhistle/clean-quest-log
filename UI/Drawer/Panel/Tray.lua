@@ -336,10 +336,10 @@ end
 -- With no chain: the panel runs from the map down, the objectives (Places.lua) over the card. Returns top, h, cardY,
 -- lift (0).
 local function placesCard(t, q, ctx)
-	local W, H = L.wing, L.head
+	local W = L.wing
 	ns.TrayMotion(nil)
 	local e = ns.Snapshot.Details.Get(q.id)
-	local top = W.y + H.cap + H.line + (F.mapH or 0)
+	local top = W.y
 	local g = Logic.TrayGoals(q.goals, e and e.obj)
 	for _, o in ipairs(ctx and ctx.pl and ctx.pl.objs or {}) do
 		local r = o.gi and g.rows[o.gi]

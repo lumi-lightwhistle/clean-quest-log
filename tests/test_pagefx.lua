@@ -20,13 +20,17 @@ local function open(sel, prep)
 end
 
 -- A page region's box in the mock's window units: the page moved up under its header (build 1: its scroll area's
--- top from the mock's 66 to Layout ps.y), so y is measured back from where the mock's page starts.
-local MOCK_PS_Y = B.states.default.boxes["div#ps"].y
+-- top from the mock's 66 to Layout ps.y), so y is measured back from where the mock's page starts; and Map mode puts
+-- the page in its panel (Layout ps.x), so x is measured back from the mock's page text's left. Map mode's page is narrower
+-- than the mock's (Layout ps.contentW): right edges are checked against that width.
+local MOCK_PS = B.states.default.boxes["div#ps"]
+local MOCK_TEXT_X = B.states.default.boxes["div#ps>div.ph:0"].x -- the page text's left
 
 local function box(ns, region)
 	local wl, wt = WOW.AbsRect(ns.frame)
 	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t - (ns.Layout.ps.y - MOCK_PS_Y), w = r - l, h = t - b }
+	local P = ns.Layout.ps
+	return { x = l - wl - (P.x + P.padL - MOCK_TEXT_X), y = wt - t - (P.y - MOCK_PS.y), w = r - l, h = t - b }
 end
 
 local function near(a, b, what)
@@ -64,13 +68,8 @@ T.test("ink rules under the title: 9 more below it, the knot and its lines where
 		local nxt = bl[2]
 		local m = D["div#ps>div.stt:1"] or D["div#ps>div:1"]
 		near(top + nxt.top, m.y - dT, st[1] .. " " .. nxt.kind .. " top")
-		-- the band: 7 high at the bottom of the block; the knot centred on the content width. That width is fixed at
-		-- the mock's with its scrollbar (PLAN.md 4.6), so on the long-chain page, which doesn't scroll in the mock
-		-- (389.2 wide), it sits 4.3 further left than the mock's.
+		-- the band: 7 high at the bottom of the block; the knot centred on the content width (Map mode's).
 		local W = ns.Layout.ps.contentW
-		if st[1] ~= "longchain" then
-			near(ph.w, W, st[1] .. " content width")
-		end
 		local R = ns.F.pageBlocks.rule
 		local band = ph.y + ph.h - 7
 		local k = box(ns, R.knot)
@@ -104,7 +103,7 @@ T.test("ink rules after headings: a line from the text to an end diamond at the 
 	end
 	T.eq(#heads, 2, "Description and Rewards")
 	local h3 = D["div#ps>h3:0"]
-	local right = h3.x + h3.w
+	local right = h3.x + ns.Layout.ps.contentW -- the page's right edge (Map mode's width)
 	for i, hb in ipairs(heads) do
 		local fs, r = P.heads[i], P.headRules[i]
 		T.ok(r.line:IsShown() and r.diamond:IsShown(), "rule " .. i)

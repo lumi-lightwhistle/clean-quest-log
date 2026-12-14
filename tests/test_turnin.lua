@@ -1,7 +1,8 @@
 -- turnin: the page's "Turn in" line (.meta, renderPage 604) from Questie: its text, its key and value placed as the
 -- mock's, the gaps around it and around the chain link (an inline-block in its own line box), and Questie missing or
--- not ready (no line, no chain, the tab off) until it becomes ready, which re-renders once; an object turn-in (the
--- first NPC, else the first object) through either data path.
+-- not ready (no line, no chain, the drawer's gate shut) until it becomes ready, which re-renders once; an object
+-- turn-in (the first NPC, else the first object) through either data path. Map mode puts the page in its panel: x is
+-- measured back from the page text's left (the mock's).
 local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
 local TOL = 0.05
 
@@ -9,10 +10,13 @@ local function txt(s)
 	return (s:gsub("u00b7", "\194\183"):gsub("u203a", "\226\128\186"))
 end
 
+local MOCK_TEXT_X = B.states.default.boxes["div#ps>div.ph:0"].x
+
 local function box(ns, region)
 	local wl, wt = WOW.AbsRect(ns.frame)
 	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
+	local P = ns.Layout.ps
+	return { x = l - wl - (P.x + P.padL - MOCK_TEXT_X), y = wt - t, w = r - l, h = t - b }
 end
 
 -- Ogtinc, 92069's turn-in NPC in the mock (not in the chain fixture: 92069 has no chain).
@@ -26,7 +30,11 @@ end
 local function open(sel, opts)
 	T.MockLog()
 	if not (opts and opts.noQuestie) then
-		addOgtinc(T.FakeQuestie(opts))
+		local F = T.FakeQuestie(opts)
+		addOgtinc(F)
+		if opts and opts.prep then
+			opts.prep(F)
+		end
 	end
 	local ns = T.Load({ cdb = { selected = sel } })
 	ns.Show()
@@ -49,14 +57,17 @@ end
 
 T.test("turn-in line (6184): text, key and value placed as the mock's, gaps around it and the chain link", function()
 	local D = B.states.default.boxes
-	local ns = open(6184)
+	-- Map mode's page is narrower than the mock's: Flint's line is kept to one line with a shorter name
+	local ns = open(6184, { prep = function(F)
+		F.npcs[12425].name = "Flint"
+	end })
 	local P = ns.F.pageBlocks
 	local bl = blocks(ns)
 	local meta = bl.meta
 	T.ok(meta, "a turn-in block")
 	local m = D["div#ps>div.meta:2"]
 	T.eq(P.metaKey:GetText(), "Turn in")
-	T.eq(P.metaVal:GetText(), txt(m.text))
+	T.eq(P.metaVal:GetText(), (txt(m.text):gsub("Flint Shadowmore", "Flint")))
 	T.ok(P.metaKey:IsShown() and P.metaVal:IsShown() and not P.metaWrap:IsShown(), "key and value, no wrap")
 	local kb, vb = box(ns, P.metaKey), box(ns, P.metaVal)
 	T.near(kb.x, m.x, TOL, "key x")
@@ -155,12 +166,12 @@ T.test("Questie's module without GetObject: an object turn-in has no place, neve
 	T.eq(Q.Place(141980).name, "Not The Lockbox", "the NPC lookup still works")
 end)
 
-T.test("no Questie: no turn-in line, no chain link, Map greyed", function()
+T.test("no Questie: no turn-in line, no chain link, the drawer's gate shut", function()
 	local ns = open(6184, { noQuestie = true })
 	T.eq(blocks(ns).meta, nil)
 	T.eq(ns.F.pageBlocks.metaKey:IsShown(), false)
 	T.eq(ns.F.pageBlocks.link:IsShown(), false)
-	T.ok(ns.F.mapBtn.off, "Map greyed")
+	T.eq(ns.PaneCan(), false, "the gate shut")
 	T.eq(ns.DrawerIsOpen(), false)
 end)
 
@@ -168,11 +179,11 @@ T.test("Questie not ready: nothing from it, then one re-render when it becomes r
 	local ns = open(6184, { ready = false })
 	T.eq(blocks(ns).meta, nil, "no turn-in while loading")
 	T.eq(ns.HasChain(), false)
-	T.ok(ns.F.mapBtn.off, "Map greyed while loading")
+	T.eq(ns.PaneCan(), false, "the gate shut while loading")
 	Questie.API.isReady = true
 	WOW.Advance(0.1) -- the ticker sees it ready and re-renders
 	T.ok(blocks(ns).meta, "turn-in after ready")
 	T.ok(ns.F.pageBlocks.link:IsShown(), "chain link after ready")
-	T.eq(ns.F.mapBtn.off, false, "Map lit once ready")
+	T.ok(ns.PaneCan(), "the gate open once ready")
 	T.eq(ns.Questie.BecameReady(), false, "only once")
 end)

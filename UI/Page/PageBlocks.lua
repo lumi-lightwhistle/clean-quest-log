@@ -320,11 +320,7 @@ function K.BuildLink(B, content)
 		self.under:Hide()
 	end)
 	link:SetScript("OnClick", function()
-		if ns.InMapMode() then
-			ns.ShowChain() -- the drawer or the Chain tab (UI/Frame/MapChain.lua)
-		elseif ns.PaneCan() then
-			ns.SetDrawer(true)
-		end
+		ns.ShowChain() -- the drawer or the Chain tab (UI/Frame/MapChain.lua)
 	end)
 end
 

@@ -1,33 +1,11 @@
--- Clean Quest Log: opening and closing the chain pane, the wish (S.want), S.pick, the map's view state and Show on map.
+-- Clean Quest Log: the chain pane's state: open or shut (over the map, UI/Frame/MapChain.lua), the wish (S.want),
+-- S.pick, and the picked place (S.obj, S.mapZ: the docked map turns to its zone).
 local _, ns = ...
 local F = ns.F
-local Logic = ns.Logic
 
 ----------------------------------------
--- Opening and closing (setDrawer / syncDrawer)
+-- Open or shut
 ----------------------------------------
-function ns.SlideDrawer(open)
-	if ns.InMapMode() then -- over the map, the window's width kept (UI/Frame/MapChain.lua)
-		ns.SlideMapChain(open)
-		return
-	end
-	if F.overMap then
-		ns.OverMap(false)
-	end
-	F.wingHead:Show()
-	local D = F.drawerState
-	if open and not D.open then
-		ns.JumpChain()
-	end
-	D.open = open and true or false
-	F.drawer:SetShown(D.open)
-	F.tray:SetShown(D.open)
-	ns.SetWide(D.open)
-	if ns.RenderPageHead then
-		ns.RenderPageHead()
-	end
-end
-
 function ns.DrawerIsOpen()
 	return F.drawerState ~= nil and F.drawerState.open == true
 end
@@ -46,6 +24,23 @@ function ns.PaneCan()
 	return ns.Questie.QuestieReady() and ns.S.sel ~= nil or false
 end
 
+-- Opens or shuts the chain over the map (a frozen name, tools/names-frozen.txt; the dispatch trace records it).
+function ns.SlideDrawer(open)
+	ns.SlideMapChain(open)
+end
+
+-- A frozen name: opens the game's world map at a place ({ name, zone, zoneID, x, y }); returns the uiMapID, or nil
+-- with a toast. Nothing calls it since the drawn map went (Map mode's map is Blizzard's).
+function ns.ShowOnMap(p)
+	local map = p and p.zoneID and ns.Questie.MapFor(p.zoneID) -- a dungeon with no map: its entrance zone's
+	local open = rawget(_G, "OpenWorldMap")
+	if map and type(open) == "function" and pcall(open, map) then
+		return map
+	end
+	ns.Toast("No map position for " .. (p and p.name or "?"))
+	return nil
+end
+
 function ns.SetDrawer(on)
 	ns.S.want = on and true or false
 	ns.SaveDrawerWant(ns.S.want)
@@ -58,9 +53,9 @@ function ns.ResetStep()
 end
 
 ----------------------------------------
--- The map's view state: S.obj (objective index or "end"), S.mapZ (zone chosen), S.mapShut (fold; open by default)
+-- The picked place: S.obj (objective index or "end"), S.mapZ (its zone, the docked map's)
 ----------------------------------------
--- Picks a place (a pin) or lets it go on a second click; z: the row's zone.
+-- Picks a place (an objective's row) or lets it go on a second click; z: the row's zone.
 function ns.PickPlace(key, z)
 	local S = ns.S
 	if S.obj == key then
@@ -75,17 +70,7 @@ function ns.PickPlace(key, z)
 	ns.RenderDrawer()
 end
 
-function ns.ChooseMapZone(z)
-	ns.S.mapZ = z
-	ns.RenderDrawer()
-end
-
-function ns.FoldMap(shut)
-	ns.S.mapShut = shut and true or false
-	ns.RenderDrawer()
-end
-
--- The page's turn-in line: opens the pane with the turn-in picked; returns true when it opened.
+-- The page's turn-in line: the turn-in picked (the map turns to its zone; the pane's wish stays); true when it could.
 function ns.PickTurnin()
 	local S = ns.S
 	if not ns.PaneCan() then
@@ -94,11 +79,7 @@ function ns.PickTurnin()
 	end
 	local t = S.sel and ns.Questie.Turnin(S.sel)
 	S.pick, S.obj, S.mapZ = nil, t and "end" or nil, t and t.zoneID or nil
-	if ns.InMapMode() then -- the map is already in view: it turns to the turn-in, the pane's wish stays
-		ns.RenderDrawer()
-	else
-		ns.SetDrawer(true)
-	end
+	ns.RenderDrawer()
 	return true
 end
 
@@ -107,23 +88,5 @@ function ns.RestoreDrawerWant()
 end
 
 function ns.SyncDrawer()
-	if ns.InMapMode() then
-		ns.SlideDrawer(ns.MapChainOpen())
-	else
-		ns.SlideDrawer(Logic.DrawerOpen(ns.S.want, ns.PaneCan()))
-	end
-end
-
-----------------------------------------
--- Show on map: opens the game's world map at a zone, nothing more (no waypoint, no TomTom, no route)
-----------------------------------------
--- Opens the world map at a place ({ name, zone, zoneID, x, y }); returns the uiMapID, or nil with a toast.
-function ns.ShowOnMap(p)
-	local map = p and p.zoneID and ns.Questie.MapFor(p.zoneID) -- a dungeon with no map: its entrance zone's
-	local open = rawget(_G, "OpenWorldMap")
-	if map and type(open) == "function" and pcall(open, map) then
-		return map
-	end
-	ns.Toast("No map position for " .. (p and p.name or "?"))
-	return nil
+	ns.SlideDrawer(ns.MapChainOpen())
 end

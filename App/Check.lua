@@ -169,20 +169,20 @@ local function checkFrameArt(line, nine)
 	end
 end
 
--- The window's size, the close box and the title, against the mock (units).
-local function checkChrome(line, f, dx, winW)
+-- The window's size, the close box and the title, against Layout (units).
+local function checkChrome(line, f, winW)
 	local _, _, w, h = box(f)
 	line(math.abs(w - winW) < 0.6 and math.abs(h - L.win.h) < 0.6,
-		("window %s x %s units (mock %s x %s%s), k %s, scale %s"):format(fmt(w), fmt(h), fmt(winW), tostring(L.win.h),
-			dx > 0 and ", pane open" or "", tostring(L.k), fmt(f:GetScale())))
+		("window %s x %s units (layout %s x %s), k %s, scale %s"):format(fmt(w), fmt(h), fmt(winW), tostring(L.win.h),
+			tostring(L.k), fmt(f:GetScale())))
 	if f.NineSlice then
 		checkFrameArt(line, f.NineSlice)
 	end
 	if F.close then
 		local cx, cy, cw, ch = box(F.close)
-		line(math.abs(cx - L.close.x - dx) < 0.6 and math.abs(cy - L.close.y) < 0.6 and math.abs(cw - L.close.w) < 0.6,
-			("close box (%s, %s) %s x %s (mock %s, 4.5, 21 x 21)"):format(fmt(cx), fmt(cy), fmt(cw), fmt(ch),
-				fmt(L.close.x + dx)))
+		line(math.abs(cx - L.close.x) < 0.6 and math.abs(cy - L.close.y) < 0.6 and math.abs(cw - L.close.w) < 0.6,
+			("close box (%s, %s) %s x %s (layout %s, 4.5, 21 x 21)"):format(fmt(cx), fmt(cy), fmt(cw), fmt(ch),
+				fmt(L.close.x)))
 		local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("RedButton-Exit")
 		if info then
 			line(nil, ("close atlas native %d x %d"):format(info.width or 0, info.height or 0))
@@ -194,13 +194,13 @@ local function checkChrome(line, f, dx, winW)
 		if tx then
 			local mid = tx + tw / 2
 			line(math.abs(mid - winW / 2) < 1 and math.abs(ty - L.title.y) < 1,
-				("title centre %s, top %s (mock %s, %s)"):format(fmt(mid), fmt(ty), fmt(winW / 2), fmt(L.title.y)))
+				("title centre %s, top %s (layout %s, %s)"):format(fmt(mid), fmt(ty), fmt(winW / 2), fmt(L.title.y)))
 		end
 	end
 end
 
 -- Each section's box against its Layout box (units, 0.6 tolerance; w/h only when the box has them).
-local function checkSections(line, dx)
+local function checkSections(line)
 	local function check(name, region, b)
 		local rx, ry, rw, rh = box(region)
 		if not rx then
@@ -214,8 +214,7 @@ local function checkSections(line, dx)
 	check("page", F.page, L.page)
 	local H = L.head
 	check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
-	check("page header", F.pageHead, { x = L.pageHead.x, y = H.y, w = L.pageHead.w, h = H.cap + H.line })
-	check("cog", F.cog, { x = L.cog.x + dx, y = L.cog.y, w = L.cog.w, h = L.cog.h })
+	check("cog", F.cog, { x = L.cog.x, y = L.cog.y, w = L.cog.w, h = L.cog.h })
 	if F.xpf then
 		local P, Wl = L.xpf.fill, L.xpf.well
 		check("xp channel", F.xpf.channel, { x = P.x, y = Wl.y, w = L.xpf.crest.x - P.x, h = Wl.h })
@@ -223,11 +222,11 @@ local function checkSections(line, dx)
 	check("abandon", F.abandon, { x = L.buttons.abandon.x, y = L.buttons.y, w = L.buttons.abandon.w, h = L.buttons.h })
 	check("button strip", F.pageStrip, L.strip)
 	check("footer", F.footer, L.foot)
-	if dx > 0 then
+	if ns.DrawerIsOpen() then
 		check("chain pane", F.drawer, L.wing)
 		check("selection panel", F.tray, F.trayBox or L.tray)
 	else
-		line(nil, "chain pane shut (open it with Map for its boxes)")
+		line(nil, "chain shut (open it for its boxes)")
 	end
 end
 
@@ -275,10 +274,9 @@ function ns.CheckLines(questID)
 	if not f:IsShown() then
 		line(nil, "open the window (/cql) and run /cql check again for the measurements")
 	else
-		local dx = ns.IsWide() and L.wide.dx or 0
-		local winW = L.win.w + dx
-		checkChrome(line, f, dx, winW)
-		checkSections(line, dx)
+		local winW = L.win.w
+		checkChrome(line, f, winW)
+		checkSections(line)
 		checkPixels(line, f, winW)
 	end
 	-- The snapshot's membership report

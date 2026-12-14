@@ -26,7 +26,7 @@ the selection and the moves that change it: click, Up / Down, search, All, OpenQ
 - **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L37, ns.RestoreSelection L54, ns.RevealZone L58, ns.MoveSelection L67,
   ns.SetSearch L76, ns.ClearSearch L88, ns.SetFilter L99, ns.ToggleAll L125, ns.AfterAbandon L135
 
-## UI/List/RowMenu.lua (141 lines)
+## UI/List/RowMenu.lua (132 lines)
 the list's row menu (right-click) and the quest chat link.
-- **The row menu (right-click) and the chat link** L6: chatBox L8, ns.LinkQuest L16, setAll L36, toggleZone L51, enable L56, questMenu L63, zoneMenu L107,
-  ns.OpenRowMenu L128
+- **The row menu (right-click) and the chat link** L6: chatBox L8, ns.LinkQuest L16, setAll L36, toggleZone L51, enable L56, questMenu L63, zoneMenu L98,
+  ns.OpenRowMenu L119

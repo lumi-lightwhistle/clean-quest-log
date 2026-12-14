@@ -80,21 +80,12 @@ local function questMenu(root, q)
 	root:CreateDivider()
 	local pane = ns.Questie.QuestieReady()
 	enable(root:CreateButton("Show on map", function()
-		ns.SelectQuest(id)
-		if not ns.InMapMode() then -- Map mode's map is in view already
-			ns.FoldMap(false)
-			ns.SetDrawer(true)
-		end
+		ns.SelectQuest(id) -- the map turns to the quest's zone
 	end), pane)
 	if pane and ns.Questie.HasChain(id) then
 		root:CreateButton("Show quest chain", function()
 			ns.SelectQuest(id)
-			if ns.InMapMode() then
-				ns.ShowChain()
-			else
-				ns.FoldMap(true)
-				ns.SetDrawer(true)
-			end
+			ns.ShowChain() -- the drawer or the Chain tab (UI/Frame/MapChain.lua)
 		end)
 	end
 	root:CreateDivider()

@@ -1,5 +1,5 @@
--- Clean Quest Log: the chain pane's frame in the widened window (ns.SetWide), right of the C2 seam: header, map slot,
--- sub-header and the rows' scroll area. Creates ns.DrawerKit, the helpers the Drawer files share.
+-- Clean Quest Log: the chain pane's frame (over Map mode's map, UI/Frame/MapChain.lua): the sub-header and the rows'
+-- scroll area, the selection panel at its foot (UI/Drawer/Panel/Tray.lua). Creates ns.DrawerKit, the helpers the Drawer files share.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -242,74 +242,15 @@ function K.MakePanelChip(card)
 	return c
 end
 
--- The quest's place for the header's World map: its zone, else the turn-in's.
-local function questPlace(q)
-	local Q = ns.Questie
-	local rec = Q.Quest(q.id)
-	local zid = rec and type(rec.zoneOrSort) == "number" and rec.zoneOrSort > 0 and rec.zoneOrSort or nil
-	if zid then
-		return { name = q.zone, zoneID = zid }
-	end
-	local t = Q.Turnin(q.id)
-	return { name = q.zone, zoneID = t and t.zoneID }
-end
-
 ----------------------------------------
--- Building: the pane, header, map slot, sub-header, scroll area
+-- Building: the pane, sub-header, scroll area
 ----------------------------------------
-local function buildHead(pane)
-	local W, H = L.wing, L.head
-	local h = ns.Header(W.x, W.w, pane)
-	F.wingHead = h
-	h.zone = ns.Text(h, W.font, C.paneLabel)
-	h.zone:SetPoint("LEFT", h, "TOPLEFT", U(W.zoneL), -U(H.cap / 2))
-	local world = CreateFrame("Button", nil, h)
-	h.world = world
-	world:SetHeight(U(H.cap))
-	world:SetPoint("RIGHT", h, "TOPRIGHT", -U(W.worldR), -U(H.cap / 2))
-	world.label = ns.Text(world, W.world, C.paneSec)
-	world.label:SetText("World map")
-	world.label:SetPoint("RIGHT", world, "RIGHT", 0, 0)
-	world:SetWidth(U(K.Width(world.label)))
-	world:SetScript("OnEnter", function(self)
-		self.label:SetTextColor(C.gold[1], C.gold[2], C.gold[3])
-	end)
-	world:SetScript("OnLeave", function(self)
-		self.label:SetTextColor(C.paneSec[1], C.paneSec[2], C.paneSec[3])
-	end)
-	world:SetScript("OnClick", function()
-		local M, S = ns.M, ns.S
-		local q = M and S.sel and M.byId[S.sel]
-		if q then
-			ns.ShowOnMap(questPlace(q))
-		end
-	end)
-end
-
--- The map slot: across the pane under the header, the zone map's height plus a gold rule at its foot (ns.RenderMap sets
--- both; L.wing.map.h, 0, until the pane first draws). Everything below anchors to its bottom.
-local function buildMapSlot(body)
-	local slot = CreateFrame("Frame", nil, body)
-	F.mapSlot = slot
-	slot:SetPoint("TOPLEFT", body, "TOPLEFT", 0, 0)
-	slot:SetPoint("TOPRIGHT", body, "TOPRIGHT", 0, 0)
-	slot:SetHeight(U(0))
-	local rule = slot:CreateTexture(nil, "ARTWORK")
-	slot.rule = rule
-	ns.Media(rule, "CapLine")
-	rule:SetPoint("BOTTOMLEFT", slot, "BOTTOMLEFT", 0, 0)
-	rule:SetPoint("BOTTOMRIGHT", slot, "BOTTOMRIGHT", 0, 0)
-	rule:SetHeight(U(L.wing.map.rule))
-	rule:Hide()
-	F.mapH = L.wing.map.h
-end
-
 local function buildSub(body)
 	local B = L.wing.sub
 	local sub = CreateFrame("Frame", nil, body)
 	F.chainSub = sub
-	sub:SetPoint("TOPLEFT", F.mapSlot, "BOTTOMLEFT", 0, 0)
-	sub:SetPoint("TOPRIGHT", F.mapSlot, "BOTTOMRIGHT", 0, 0)
+	sub:SetPoint("TOPLEFT", body, "TOPLEFT", 0, 0)
+	sub:SetPoint("TOPRIGHT", body, "TOPRIGHT", 0, 0)
 	sub:SetHeight(U(B.h))
 	local bg = sub:CreateTexture(nil, "BACKGROUND")
 	bg:SetTexture(WHITE)
@@ -355,7 +296,7 @@ end
 
 function ns.BuildDrawer()
 	local f = ns.frame
-	local W, H = L.wing, L.head
+	local W = L.wing
 	F.drawerState = { open = false }
 
 	local pane = CreateFrame("Frame", nil, f)
@@ -363,23 +304,12 @@ function ns.BuildDrawer()
 	ns.Place(pane, f, W.x, W.y, W.w, W.h)
 	pane:EnableMouse(true)
 	pane:Hide()
-	buildHead(pane)
 
-	local top = H.cap + H.line
 	local body = CreateFrame("Frame", nil, pane)
 	F.drawerBody = body
-	ns.Place(body, pane, 0, top, W.w, W.h - top)
-	F.drawerPlate = ns.PlateSection(body, W.w, W.h - top)
-	buildMapSlot(body)
+	ns.Place(body, pane, 0, 0, W.w, W.h)
+	F.drawerPlate = ns.PlateSection(body, W.w, W.h)
 	buildSub(body)
 	buildArea(body)
-	ns.BuildMap()
 	ns.BuildTray()
-end
-
--- Sizes the map slot (units, rule included) without drawing; MapDraw.lua uses it.
-function K.SizeMapSlot(h)
-	F.mapH = h or 0
-	F.mapSlot:SetHeight(U(F.mapH))
-	F.mapSlot.rule:SetShown(F.mapH > 0)
 end

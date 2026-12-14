@@ -9,8 +9,7 @@ local _, ns = ...
 --                             row the wheel's glide is through)
 --   flt                       UI/List (the list header's tab: "all" or "ready", quests ready to turn in)
 --   pick, want, drawerOff     UI/Drawer (the picked chain step, the pane wish, the chain's scroll)
---   obj, mapZ, mapShut        UI/Drawer (the map's picked place, "end" or an objective's index; the zone chosen; the
---                             map folded to its strip)
+--   obj, mapZ                 UI/Drawer (the picked place, "end" or an objective's index; its zone, the map's)
 --   tabOff                    UI/Drawer (the chain panel's Route / Rewards / XP & rep scroll)
 --   pageOff                   UI/Page (the page's scroll)
 --   mmTab                     UI/Frame/MapChain.lua (Map mode's page tab: "quest" or "chain")

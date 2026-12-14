@@ -30,11 +30,10 @@ function ns.LoadSettings()
 	db.chainRows = ns.CHAIN_ROWS[db.chainRows] and db.chainRows or "mine"
 	db.chainXP = db.chainXP ~= false
 	db.chainTab = ns.CHAIN_TABS[db.chainTab] and db.chainTab or "over"
-	db.widths = ns.Layout.ValidWidths(db.widths)
-	db.height = ns.Layout.ValidHeight(db.height) -- the window's height (the corner grip): inside 480-760, else nil
-	-- Map mode (Core/Layout/MapMode.lua): the mode, the quest log's side and the list's share of the panel; unset = the
-	-- defaults (Lumi's mode, the log on the right, 0.4).
-	db.mode = ns.MODES[db.mode] and db.mode ~= "lumi" and db.mode or nil
+	-- Lumi's mode, its pane widths and the window's height went 14 Dec 2026: Map mode is the one layout
+	db.widths, db.height, db.mode = nil, nil, nil
+	-- Map mode (Core/Layout/MapMode.lua): the quest log's side, the chain's place and the list's share of the panel;
+	-- unset = the defaults (the log on the right, the chain by the list, 0.4).
 	db.mapSide = db.mapSide == "left" and "left" or nil
 	db.mapChain = (db.mapChain == "far" or db.mapChain == "tab") and db.mapChain or nil
 	db.mapSplit = ns.Layout.ValidSplit(db.mapSplit)
@@ -84,21 +83,6 @@ function ns.SaveChecks(record)
 	ns.db.checks = checks
 end
 
-function ns.Widths()
-	return ns.db and ns.db.widths or ns.Layout.DEFAULT_WIDTHS
-end
-
-function ns.SaveWidths(w)
-	if not ns.db then
-		return
-	end
-	w = ns.Layout.ValidWidths(w)
-	local d = ns.Layout.DEFAULT_WIDTHS
-	if w and math.abs(w.list - d.list) + math.abs(w.page - d.page) + math.abs(w.chain - d.chain) < 0.001 then
-		w = nil
-	end
-	ns.db.widths = w
-end
 
 -- The list's share of Map mode's panel (the grip, UI/Frame/Mode.lua); the default is not saved.
 function ns.MapSplit()
@@ -116,20 +100,6 @@ function ns.SaveMapSplit(v)
 	ns.db.mapSplit = v
 end
 
-function ns.Height()
-	return ns.db and ns.db.height or ns.Layout.DEFAULT_HEIGHT
-end
-
-function ns.SaveHeight(h)
-	if not ns.db then
-		return
-	end
-	h = ns.Layout.ValidHeight(h)
-	if h and math.abs(h - ns.Layout.DEFAULT_HEIGHT) < 0.001 then
-		h = nil
-	end
-	ns.db.height = h
-end
 
 ----------------------------------------
 -- The cog menu's picks: one getter and setter per saved field, from PICKS
@@ -138,8 +108,6 @@ end
 ns.CHAIN_ROWS = { mine = true, open = true, all = true }
 -- The chain's beads: "flat" (plain, a tick when done; the default) or "num" (numbered).
 ns.CHAIN_BEADS = { num = true, flat = true }
--- The window's mode: "lumi" (Lumi's mode: list, page and chain pane; the default) or "map" (Map mode).
-ns.MODES = { lumi = true, map = true }
 -- Map mode's quest log: "right" (the map on the left, Blizzard's; the default) or "left" (mirrored).
 ns.MAP_SIDES = { right = true, left = true }
 -- Map mode's quest chain (UI/Frame/MapChain.lua): "near" (a drawer over the map by the list; the default), "far" (the
@@ -161,7 +129,6 @@ local PICKS = {
 	chainXP = { bool = true, redraw = "RenderDrawer" },
 	chainTab = { choices = ns.CHAIN_TABS, default = "over", redraw = "RenderTray", always = true },
 	-- Map mode (UI/Frame/Mode.lua): the window re-lays itself out at once, shown or not.
-	mode = { choices = ns.MODES, default = "lumi", redraw = "ApplyMode", always = true },
 	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
 	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
 }
@@ -211,8 +178,6 @@ ns.ChainXP = getter("chainXP")
 ns.SetChainXP = setter("chainXP")
 ns.ChainTab = getter("chainTab")
 ns.SetChainTab = setter("chainTab")
-ns.Mode = getter("mode")
-ns.SetMode = setter("mode")
 ns.MapSide = getter("mapSide")
 ns.SetMapSide = setter("mapSide")
 ns.MapChain = getter("mapChain")

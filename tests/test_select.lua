@@ -169,17 +169,18 @@ T.test("the page and the chain pane glide as the list does: 0.2 s, eased out (th
 	T.near(S.pageOff, notch * (1 - 0.5 ^ 3), 0.01, "the page: half the time, 7/8 of the way")
 	WOW.Advance(0.1)
 	T.near(S.pageOff, notch, 1e-9, "the page: at rest after 0.2 s")
-	ns.SelectQuest(4726) -- ten rows under the open map overflow
+	ns.SelectQuest(3509) -- the long chain overflows the drawer, opened scrolled to your step
 	WOW.Advance(0.3)
-	T.eq(S.drawerOff, 0)
 	local hi = math.max(0, ns.F.drawerTotal - ns.DrawerKit.ChainAreaH())
 	T.ok(hi > 0, "the chain scrolls")
-	local step = math.min(62, hi)
-	WOW.RunScript(ns.F.drawerBody, "OnMouseWheel", -1)
+	local off0 = S.drawerOff
+	T.ok(off0 > 0, "scrolled down to your step")
+	local step = math.min(62, off0)
+	WOW.RunScript(ns.F.drawerBody, "OnMouseWheel", 1)
 	WOW.Advance(0.1)
-	T.near(S.drawerOff, step * (1 - 0.5 ^ 3), 0.01, "the chain: half the time, 7/8 of the way")
+	T.near(S.drawerOff, off0 - step * (1 - 0.5 ^ 3), 0.01, "the chain: half the time, 7/8 of the way")
 	WOW.Advance(0.1)
-	T.near(S.drawerOff, step, 1e-6, "the chain: at rest after 0.2 s")
+	T.near(S.drawerOff, off0 - step, 1e-6, "the chain: at rest after 0.2 s")
 end)
 
 T.test("the thumb drags: the list follows the pointer directly, clamped; the drag ends a glide", function()
@@ -357,7 +358,11 @@ T.test("the list header's tabs: Ready selects the first ready quest when the sel
 		F.all:Click()
 		T.eq(ns.S.flt, "all")
 		T.eq(ns.S.sel, first)
-		T.ok(#drawn(ns) > M.readyN or #drawn(ns) >= 20, "all rows back")
+		local notReady = false
+		for _, r in ipairs(ns.rows) do
+			notReady = notReady or (r.kind == "quest" and not r.q.ready)
+		end
+		T.ok(notReady, "all rows back")
 		-- the selected quest already ready: Ready keeps it
 		F.ready:Click()
 		T.eq(ns.S.sel, first)
@@ -494,6 +499,7 @@ end)
 T.test("right-click on a zone header: this zone, then Collapse all / Expand all (greyed when nothing to do)", function()
 	local log = fakeMenu()
 	local ns = open(6184)
+	ns.SelectQuest(ns.M.quests[1].id) -- the list's top in view (Map mode's list is short)
 	local z = ns.M.quests[1].zone
 	WOW.RunScript(zoneRow(ns, z), "OnClick", "RightButton")
 	T.eq(shape(log), z .. " | Collapse | -- | Collapse all | Expand all (off)")
@@ -514,25 +520,32 @@ T.test("right-click on a zone header: this zone, then Collapse all / Expand all 
 	MenuUtil = nil
 end)
 
-T.test("Show on map and Show quest chain open the pane on that quest, the map open or folded", function()
+T.test("Show on map selects the quest; Show quest chain also opens its chain", function()
 	local log = fakeMenu()
 	T.MockLog()
 	T.FakeQuestie()
-	local ns = T.Load({ cdb = { selected = 6184 } })
+	local ns = T.Load({ cdb = { selected = 6184, drawerWant = false } })
 	ns.Show()
 	ns.SelectQuest(6184)
-	local row = rowFor(ns, 4726)
-	T.ok(row, "the chained quest's row")
-	WOW.RunScript(row, "OnClick", "RightButton")
+	ns.S.offset, ns.S.frac = 0, 0 -- the list's top (Map mode's list is short)
+	ns.RenderList()
+	local id
+	for _, row in ipairs(ns.F.rows) do
+		local q = row:IsShown() and row.data.kind == "quest" and row.data.q
+		if not id and q and q.id ~= 6184 and ns.Questie.HasChain(q.id) then
+			id = q.id
+		end
+	end
+	T.ok(id, "a chained quest's row in view")
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
 	T.ok(shape(log):find("| Show on map | Show quest chain |", 1, true), "Questie ready, a chain: both")
-	pick(log, "Show quest chain")
-	T.eq(ns.S.sel, 4726)
-	T.eq(ns.S.want, true, "the pane wished open")
-	T.eq(ns.S.mapShut, true, "the map folded: the chain has the room")
-	WOW.RunScript(rowFor(ns, 4726), "OnClick", "RightButton")
 	pick(log, "Show on map")
-	T.eq(ns.S.mapShut, false, "the map open")
-	T.eq(ns.S.want, true)
+	T.eq(ns.S.sel, id)
+	T.eq(ns.S.want, false, "the chain's wish untouched")
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
+	pick(log, "Show quest chain")
+	T.eq(ns.S.want, true, "the chain wished open")
+	T.ok(ns.DrawerIsOpen(), "the drawer over the map")
 	MenuUtil = nil
 end)
 

@@ -34,13 +34,13 @@ local function knots(ns, on)
 end
 
 ----------------------------------------
-T.test("an old save's painted theme is dropped: Classic's frame, the NineSlice and the knots, the inlaid bar", function()
+T.test("an old save's painted theme is dropped: Classic's frame, the NineSlice, no knots, the inlaid bar", function()
 	for _, db in ipairs({ {}, { theme = "default", themeDetail = "trimmed" }, { theme = "nope", themeDetail = 3 } }) do
 		local ns = open(db)
 		T.eq(CleanQuestLogDB.theme, nil, "no theme field")
 		T.eq(CleanQuestLogDB.themeDetail, nil, "no detail field")
 		T.ok(ns.frame.NineSlice:IsShown(), "the template's frame")
-		T.ok(knots(ns, true), "knots")
+		T.ok(knots(ns, false), "no knots: Map mode has Blizzard's plain title")
 		T.ok(ns.F.headTopLine:IsShown(), "Classic's top line over the headers")
 		T.ok(shown(ns.F.xpf.root), "the inlaid bar")
 		T.ok(ns.F.xpf.top:GetFrameLevel() > ns.F.seams:GetFrameLevel(), "the crest over the footer seam")
@@ -414,7 +414,7 @@ T.test("the ring over the list's header: the book cut to the hole, Classic's cor
 	T.ok(F.ring:IsShown(), "the book shows")
 end)
 
-T.test("the headers: one centre line for every item, tabs from the top, 6.67 in from each end", function()
+T.test("the list's header: one centre line for every item, tabs from the top, 6.67 in from its end", function()
 	local ns = open({}, { drawerWant = true })
 	local F, L = ns.F, ns.Layout
 	local H = L.head
@@ -432,20 +432,16 @@ T.test("the headers: one centre line for every item, tabs from the top, 6.67 in 
 		local items = {
 			{ F.all.label, F.listHead }, { F.all.count, F.listHead }, { F.ready.icon, F.listHead },
 			{ F.ready.label, F.listHead }, { F.search, F.listHead }, { F.searchBtn, F.listHead }, { F.fold, F.listHead },
-			{ F.pageHead.zone, F.pageHead }, { F.pageHead.level, F.pageHead }, { F.mapBtn.label, F.pageHead },
-			{ F.mapBtn.icon, F.pageHead }, { F.wingHead.zone, F.wingHead },
-			{ F.wingHead.world.label, F.wingHead },
 		}
 		for i, it in ipairs(items) do
 			T.near(mid(it[1], it[2]), want, 0.01, what .. ": item " .. i .. " on the line")
 		end
-		for _, b in ipairs({ { F.all, F.listHead }, { F.ready, F.listHead }, { F.mapBtn, F.pageHead } }) do
+		for _, b in ipairs({ { F.all, F.listHead }, { F.ready, F.listHead } }) do
 			local _, bt = WOW.AbsRect(b[1])
 			local _, ht = WOW.AbsRect(b[2])
 			T.near(bt, ht, 0.001, what .. ": a tab hangs from the header's top (its underline on the foot line)")
 		end
 	end
-	T.ok(ns.DrawerIsOpen(), "the pane open")
 	check(H.mid, "Classic")
 	-- the same inset at both ends of every header
 	local function inset(region, head, side)
@@ -453,10 +449,5 @@ T.test("the headers: one centre line for every item, tabs from the top, 6.67 in 
 		local l, _, r = WOW.AbsRect(region)
 		return (side == "left" and (l - hl) or (hr - r)) / L.k
 	end
-	T.near(inset(F.pageHead.zone, F.pageHead, "left"), 6.67, 0.01, "the zone")
-	T.near(inset(F.mapBtn, F.pageHead, "right"), 0, 0.01, "the Map tab flush to C2 (the user, 12 Dec: as the mock's B1)")
 	T.near(inset(F.fold, F.listHead, "right"), 6.67, 0.01, "the fold button")
-	T.near(inset(F.wingHead.zone, F.wingHead, "left"), 6.67, 0.01, "the pane's zone (no icon before it: build C)")
-	T.eq(F.wingHead.icon, nil, "no map icon in the pane's header")
-	T.near(inset(F.wingHead.world.label, F.wingHead, "right"), 6.67, 0.01, "World map")
 end)

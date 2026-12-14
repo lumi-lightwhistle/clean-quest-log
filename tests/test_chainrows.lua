@@ -1,8 +1,7 @@
--- chainrows (build 2, quest-chain option C round 4, the mock's chainHTML): the pane's header and sub-header, the rows
--- (bead, "[lvl] Title", "+XP", the step line on your step's row and the picked one, one-line rows for the rest,
--- colours, the current row's band), the whole chain (a row per quest, scrolled to the current one), the party on each
--- step, the threads, picking a step, the map slot build 3
--- fills, scrolling, World map, and the rows' draw order.
+-- chainrows (build 2, quest-chain option C round 4, the mock's chainHTML): the drawer's sub-header, the rows (bead,
+-- "[lvl] Title", "+XP", the step line on your step's row and the picked one, one-line rows for the rest, colours,
+-- the current row's band), the whole chain (a row per quest, scrolled to the current one), the party on each step,
+-- the threads, picking a step, scrolling, ShowOnMap's toast, and the rows' draw order.
 local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
@@ -47,16 +46,14 @@ T.test("6184: the header, the sub-header and six rows; only your step's has the 
 	local ns = open(6184)
 	ns.SetChainBeads("num") -- the numbered beads (plain is the default; its own test below)
 	local F, L, C = ns.F, ns.Layout, ns.C
-	T.eq(F.wingHead.zone:GetText(), "Western Plaguelands", "the header names the quest's zone")
-	T.eq(F.wingHead.world.label:GetText(), "World map")
-	local hb = box(ns, F.wingHead)
-	T.near(hb.x, 831.6, 0.01)
-	T.near(hb.w, 254.6, 0.01)
+	T.eq(F.wingHead, nil, "no pane header (Map mode: the drawer over the map)")
+	local db = box(ns, F.drawerBody)
+	T.near(db.w, L.wing.w, 0.01)
 	T.ok(F.chainSub:IsShown())
 	T.eq(F.chainSub.label:GetText(), "Quest chain")
 	T.eq(F.chainSub.step:GetText(), "Step 3 of 6")
 	local sb = box(ns, F.chainSub)
-	T.near(sb.y, 30.7 + 24.44 + 169.8 + 2.22, 0.01, "sub-header under the map and its rule (build 3)")
+	T.near(sb.y, db.y, 0.01, "the sub-header at the drawer's top")
 	T.near(sb.h, 18, 0.01)
 	local list = rows(ns)
 	T.eq(#list, 6)
@@ -76,7 +73,7 @@ T.test("6184: the header, the sub-header and six rows; only your step's has the 
 		local b = box(ns, row, F.drawerContent)
 		T.near(b.x, 4, 0.01, "row " .. k .. " 4 in")
 		T.near(b.y, y, 0.01, "row " .. k .. " y")
-		T.near(b.w, 254.6 - 8, 0.01, "row " .. k .. " w: six rows fit, no thumb")
+		T.near(b.w, L.wing.w - 8, 0.01, "row " .. k .. " w: six rows fit, no thumb")
 		T.near(b.h, w[3] and 31 or 19, 0.01, "row " .. k .. ": 31 with the step line, else 19")
 		y = y + b.h
 		T.eq(row.title:GetText(), w[2])
@@ -433,16 +430,16 @@ T.test("hover: a white light over the row", function()
 	T.eq(row.hover:IsShown(), false)
 end)
 
-T.test("the map slot: everything below follows the map; folding it gives the rows room; scrolling on overflow", function()
-	local ns = open(4726)
+T.test("scrolling on overflow: the drawer at the map's height, the thumb, its drag, the wheel", function()
+	local ns = open(3509)
 	local F, L = ns.F, ns.Layout
-	T.ok(F.mapSlot.rule:IsShown(), "the gold rule at the slot's foot")
-	T.near(box(ns, F.map).h, 169.8, 0.01, "the map at its art's aspect across the pane (254.6 x 683 / 1024)")
-	T.near(box(ns, F.chainSub).y, 30.7 + 24.44 + 169.8 + 2.22, 0.01, "the sub-header under the map")
-	T.ok(F.drawerThumb:IsShown(), "ten rows under the open map overflow: the thumb shows")
+	T.near(box(ns, F.drawerBody).h, L.mmBox.map.h, 0.01, "the long chain's drawer as tall as the map")
+	T.ok(F.drawerThumb:IsShown(), "its rows overflow: the thumb shows")
 	local grip = F.drawerGrip
 	T.ok(F.drawerThumb.grip == grip and grip:IsShown() and grip:IsMouseEnabled(), "a grip over the thumb")
 	T.eq(grip:GetFrameLevel(), F.drawerArea:GetFrameLevel() + 4, "above the chain's rows")
+	ns.S.drawerOff = 0 -- the long chain opens scrolled to your step: from the top
+	ns.RenderDrawer()
 	do -- the thumb drags (ns.ThumbDrag), directly, then goes back to the top
 		local H, total = ns.DrawerKit.ChainAreaH(), F.drawerTotal
 		local th = math.max(L.thumb.minH, H * H / total)
@@ -458,29 +455,17 @@ T.test("the map slot: everything below follows the map; folding it gives the row
 		WOW.RunScript(grip, "OnMouseUp", "LeftButton")
 	end
 	local rb = box(ns, rows(ns)[1], F.drawerContent)
-	T.near(rb.w, 254.6 - L.thumb.w - 8, 0.01, "rows narrower by the thumb")
+	T.near(rb.w, L.wing.w - L.thumb.w - 8, 0.01, "rows narrower by the thumb")
 	local y0 = box(ns, rows(ns)[1]).y
 	WOW.RunScript(F.drawerBody, "OnMouseWheel", -1)
 	WOW.Advance(1)
 	T.near(box(ns, rows(ns)[1]).y, y0 - math.min(62, F.drawerTotal - ns.DrawerKit.ChainAreaH()), 0.01,
 		"one wheel step: 62, held at the end")
-	ns.FoldMap(true)
-	T.near(box(ns, F.map).h, 44, 0.01, "folded: the 44 strip")
-	T.near(box(ns, F.chainSub).y, 30.7 + 24.44 + 44 + 2.22, 0.01)
-	T.ok(F.mapStripLabel:IsShown(), "the strip's label")
-	ns.FoldMap(false)
-	T.near(box(ns, F.chainSub).y, 30.7 + 24.44 + 169.8 + 2.22, 0.01, "unfolded")
-	T.eq(F.mapStripLabel:IsShown(), false)
 end)
 
-T.test("World map: opens the world map at the quest's zone", function()
+T.test("ShowOnMap: no map for the zone, a toast and no map", function()
 	local ns = open(6184)
 	WOW.worldMap, ns.lastToast = nil, nil
-	ns.F.wingHead.world:Click()
-	T.ok(WOW.worldMap ~= nil or ns.lastToast ~= nil, "a map or a toast")
-	T.eq(ns.lastToast == nil, WOW.worldMap ~= nil)
-	-- no map for the zone: a toast and no map
-	WOW.worldMap = nil
 	T.eq(ns.ShowOnMap({ name = "Lost", zoneID = 999 }), nil)
 	T.eq(ns.lastToast, "No map position for Lost")
 end)

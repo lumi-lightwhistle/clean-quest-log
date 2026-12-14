@@ -129,7 +129,7 @@ function D.Tick()
 			D.opening = nil
 			D.FreeCVars()
 			watching(false)
-			D.broken = not o.cancel -- the game didn't open its map: the drawn map from now on
+			D.broken = not o.cancel -- the game didn't open its map: the slot's note from now on
 			ns.RenderDrawer()
 		end
 		return
@@ -180,13 +180,10 @@ end
 -- From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life
 ----------------------------------------
 -- Map mode's map for ctx: true when the game's map takes the slot (opening, docked, or shut by the game with a note),
--- false for the drawn map. A new quest, place or step sets its zone's map (the user's own pan and zoom stay otherwise).
+-- false when it can't (no WorldMapFrame: the slot shows its note). A new quest, place or step sets its zone's map (the user's own pan and zoom stay otherwise).
 function D.Render(ctx)
 	if not (D.Can() and ns.frame and ns.frame:IsShown()) then
 		return false
-	end
-	if F.map then
-		F.map:Hide()
 	end
 	local S = ns.S
 	local key = ctx and table.concat({ tostring(ctx.sel), tostring(ctx.ui), tostring(S.obj), tostring(S.pick) }, ":")
@@ -210,10 +207,13 @@ function D.Render(ctx)
 	return true
 end
 
--- The words on the slot while the game's map isn't in it (nil when it is, or when the drawn map shows).
+-- The words on the slot while the game's map isn't in it (nil when it is).
 function D.Note()
-	if not ns.InMapMode() or not D.Can() or D.saved then
+	if D.saved then
 		return nil
+	end
+	if not D.Can() then
+		return "The game's map can't open here."
 	end
 	if D.closed then
 		return "The map is shut. Click to open it."

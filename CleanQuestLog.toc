@@ -34,11 +34,11 @@ UI\Frame\Window.lua
 UI\Frame\FrameArt.lua
 UI\Frame\Sections.lua
 UI\Frame\Relayout.lua
-UI\Frame\Resize.lua
-UI\Frame\Corner.lua
+UI\Frame\Lock.lua
 UI\Frame\MapGrip.lua
 UI\Frame\Mode.lua
 UI\Frame\MapChain.lua
+UI\Frame\MapPlace.lua
 UI\Frame\MapDock.lua
 UI\Frame\MapDockWatch.lua
 UI\Header\TitleBar.lua
@@ -71,9 +71,6 @@ UI\Drawer\Map\PlaceRules.lua
 UI\Drawer\Chain\ChainBeads.lua
 UI\Drawer\Chain\ChainRows.lua
 UI\Drawer\Chain\ChainRender.lua
-UI\Drawer\Map\MapView.lua
-UI\Drawer\Map\MapArt.lua
-UI\Drawer\Map\MapDraw.lua
 UI\Drawer\Panel\Places.lua
 UI\Drawer\Panel\TrayItems.lua
 UI\Drawer\Panel\TabKit.lua

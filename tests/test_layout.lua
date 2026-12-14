@@ -1,8 +1,8 @@
--- layout: Core/Layout.lua against the mock's measured boxes (tools/mock-boxes.json via tests/fixtures/boxes.lua) to
--- 0.5 units, except the boxes the panes build moved (the list, the page, the footer, the buttons: checked against
--- BUILD-BRIEF section 1's sections instead) and the header row build 1 replaced (the pane headers and the cog:
--- checked against header-ux round 2); the built window places its frames at those boxes; any k keeps the window
--- 836 x 558 UIParent units.
+-- layout: Core/Layout.lua's base boxes (before Map mode lays the window out at PLAYER_LOGIN: loaded with noLogin)
+-- against the mock's measured boxes (tools/mock-boxes.json via tests/fixtures/boxes.lua) to 0.5 units, except the
+-- boxes the panes build moved (the list, the page, the footer, the buttons: checked against BUILD-BRIEF section 1's
+-- sections instead) and the header row build 1 replaced (the pane headers and the cog: checked against header-ux
+-- round 2); the built window places its frames at Map mode's boxes; any k keeps the window its size in UIParent units.
 local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
 local D = B.states.default.boxes
 local TOL = 0.5
@@ -21,8 +21,13 @@ local function same(lbox, key, what, fields)
 	end
 end
 
+-- The base boxes: Layout before Map mode moves them (no PLAYER_LOGIN).
+local function base()
+	return T.Load({ noLogin = true }).Layout
+end
+
 T.test("Layout values match the mock's boxes", function()
-	local L = T.Load().Layout
+	local L = base()
 	same(L.win, "div#win")
 	same(L.fbg, "div#win>div.fbg:0")
 	same(L.list, "div#win>div.list:1", nil, { "x" })
@@ -54,7 +59,7 @@ end)
 
 -- The panes build (BUILD-BRIEF section 1) on today's frame: flush sections, one 3.4 seam centred on each line.
 T.test("sections: the list, page, strip and footer tile the window with one seam between each pair", function()
-	local L = T.Load().Layout
+	local L = base()
 	local S, w = L.sec, L.sec.seam
 	local E = 1e-6
 	T.near(w, 3.4, E, "seam width")
@@ -149,7 +154,7 @@ local function placed(ns, k)
 	ns.Show()
 	local f, F, L = ns.frame, ns.F, ns.Layout
 	local _, _, w, h = rel(f, f)
-	near(w, 836, "window width at k " .. k)
+	near(w, L.win.w, "window width at k " .. k)
 	near(h, 558, "window height at k " .. k)
 	local function at(region, bx, what)
 		local x, y, rw, rh = rel(region, f)
@@ -167,7 +172,6 @@ local function placed(ns, k)
 	at(F.page, L.page, "page")
 	local H = L.head
 	at(F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line }, "list header")
-	at(F.pageHead, { x = L.pageHead.x, y = H.y, w = L.pageHead.w, h = H.cap + H.line }, "page header")
 	at(F.cog, L.cog, "cog")
 	at(F.close, L.close, "close box")
 	at(F.footer, L.foot, "footer")
@@ -188,62 +192,14 @@ T.test("the window places its frames at the Layout boxes (k = 1)", function()
 	placed(nil, 1)
 end)
 
-T.test("any k keeps the window 836 x 558 and every box where it was", function()
+T.test("any k keeps the window its size in units and every box where it was", function()
 	local ns = placed(nil, 1.27)
 	T.near(ns.frame:GetScale(), 1 / 1.27, 1e-9)
 end)
 
--- Build 2: the chain pane widens the window by dx; its sections and seams follow BUILD-BRIEF sections 1-2 (2.5 units
--- left of the brief's drawer, as P1 kept the outer edges: docs/decisions.md).
-T.test("the wider window: 1094, the pane and the panel right of C2, their seams centred, headers ending on them", function()
-	local L = T.Load().Layout
-	local S, W, R, E = L.sec, L.wing, L.tray, 1e-6
-	T.near(L.wide.w, L.win.w + L.wide.dx, E, "1094 = 836 + 258")
-	T.near(S.c2, S.xr + S.seam / 2, E, "C2 seam right of the page's edge")
-	T.near(W.x, S.c2 + S.seam / 2, E, "the pane starts at C2's seam")
-	T.near(W.x + W.w, S.xr + L.wide.dx, E, "and ends at the frame's moved inside edge")
-	T.near(W.y, L.head.y, E, "the pane's header on the others' row")
-	T.near(W.y + W.h, S.bot, E, "the pane ends on the panes' foot")
-	T.near(R.x, W.x, E)
-	T.near(R.w, W.w, E)
-	T.near(R.h, 133, E, "the selection panel (P3): 133 high (150 until Leads to went, 12 Dec 2026)")
-	T.near(R.y + R.h, S.b0, 0.01, "the panel ends with the footer")
-	T.near(L.close.x + L.wide.dx, 1070, E, "the close box moves out with the right side")
-end)
-
-T.test("the window placed open (k = 1 and 1.27): 1094 wide, the pane and tray at their boxes", function()
-	for _, k in ipairs({ 1, 1.27 }) do
-		T.MockLog()
-		T.FakeQuestie()
-		local ns = T.Load({ noLogin = true, cdb = { selected = 6184, drawerWant = true } })
-		ns.Layout.k = k
-		WOW.Fire("PLAYER_LOGIN")
-		ns.Show()
-		local f, F, L = ns.frame, ns.F, ns.Layout
-		local _, _, w = rel(f, f)
-		near(w, 1094, "window width at k " .. k)
-		local function at(region, bx, what)
-			local x, y, rw, rh = rel(region, f)
-			near(x, bx.x, what .. ".x")
-			near(y, bx.y, what .. ".y")
-			near(rw, bx.w, what .. ".w")
-			near(rh, bx.h, what .. ".h")
-		end
-		at(F.drawer, L.wing, "pane")
-		at(F.tray, L.tray, "tray")
-		local H = L.head
-		at(F.wingHead, { x = L.wing.x, y = H.y, w = L.wing.w, h = H.cap + H.line }, "pane header")
-		local S, sw = L.sec, L.sec.seam
-		at(F.seamParts[4], { x = S.c2 - sw / 2, y = S.top, w = sw, h = S.b0 - S.top }, "C2 seam")
-		at(F.seamParts[2], { x = S.xl, y = S.bot, w = S.c2 - S.xl, h = sw }, "footer seam")
-		at(F.seamParts[5], { x = L.wing.x, y = L.tray.y - sw, w = L.wing.w, h = sw }, "panel seam")
-		at(F.footer, L.foot, "footer unchanged")
-	end
-end)
-
 -- Build 1 (header-ux round 2 on the panes mock P): one header component on each pane, the cog beside the close box.
 T.test("pane headers: one component over each section's top, the panes under its foot, the cog beside the x", function()
-	local L = T.Load().Layout
+	local L = base()
 	local S, H, E = L.sec, L.head, 1e-6
 	T.near(S.top, 30.7, E, "the sections start at the brief's 30.7")
 	T.near(H.y, S.top, E, "the headers start there")

@@ -1,6 +1,5 @@
 -- Clean Quest Log: the window (ButtonFrameTemplate), its opaque face, frame levels, and the drag with its saved
--- position. BuildFrame builds the rest in order (FrameArt, TitleBar, UI/Popups/Toast.lua). While the chain pane is
--- open the window is Layout `wide.dx` wider (ns.SetWide).
+-- position. BuildFrame builds the rest in order (FrameArt, TitleBar, UI/Popups/Toast.lua).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -32,9 +31,6 @@ function ns.ApplyLevels()
 	if F.seams then
 		special[F.seams] = true
 	end
-	if F.resize then
-		special[F.resize] = true
-	end
 	if F.ring then
 		special[F.ring] = true
 	end
@@ -49,14 +45,8 @@ function ns.ApplyLevels()
 	if F.seams then
 		ns.SetTreeLevel(F.seams, base + 20)
 	end
-	if F.resize then
-		ns.SetTreeLevel(F.resize, base + 21)
-	end
 	if F.xpf then
 		ns.SetTreeLevel(F.xpf.top, base + 22)
-	end
-	if F.resize and F.resize.corner then
-		ns.SetTreeLevel(F.resize.corner, base + 26) -- over the XP bar's crest and its hover frames
 	end
 	if F.popup then
 		ns.SetTreeLevel(F.popup, base + 30)
@@ -91,19 +81,9 @@ local function cursorInTitle(f)
 	return top - y <= U(L.titleDrag.h)
 end
 
--- Saves the window's place after a move or resize (UI/Frame/Resize.lua). A wide window is saved by its top left, so a
--- reload puts the shut window's left edge where the wide one's was.
+-- Saves the window's place after a move.
 function ns.SaveWindowPoint()
-	local f = ns.frame
-	if F.wide then
-		local left, top = f:GetLeft(), f:GetTop()
-		if left and top then
-			f:ClearAllPoints()
-			f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
-		end
-		F.wideMoved = true -- shutting keeps the dragged place (ns.SetWide)
-	end
-	savePoint(f)
+	savePoint(ns.frame)
 end
 
 function ns.BuildFrame()
@@ -169,78 +149,31 @@ function ns.BuildFrame()
 	return f
 end
 
-----------------------------------------
--- The wide window: the chain pane sits inside the window, which grows to the right
-----------------------------------------
-function ns.IsWide()
-	return F.wide == true
-end
-
--- Widens (on) or narrows the window at once, keeping its left edge. Opening remembers the shut anchor; shutting puts
--- it back (so a screen-clamped wide window leaves no shift), unless the player dragged the wide window: then its new
--- left and top are kept and saved.
-function ns.SetWide(on)
+-- The title row and what follows the window's width: the close box, the cog, the lock, the maximise button, the title
+-- knots, the seams and Classic's line over the headers. The title, the toast, the NineSlice, the stone and its edges
+-- follow by themselves.
+function ns.PlaceTitleRow()
 	local f = ns.frame
-	on = on and true or false
-	if not f or (F.wide == true) == on then
-		return
-	end
-	if on then
-		F.shutPoint = { f:GetPoint(1) }
-		F.wideMoved = false
-		local left, top = f:GetLeft(), f:GetTop()
-		if left and top then
-			f:ClearAllPoints()
-			f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
-		end
-	end
-	-- A dragged wide window may be anchored anywhere: read its left and top before the width changes.
-	local left, top = f:GetLeft(), f:GetTop()
-	F.wide = on
-	f:SetWidth(U(on and L.wide.w or L.win.w))
-	if not on then
-		local p = F.shutPoint
-		if F.wideMoved or not (p and p[1]) then
-			if left and top then
-				f:ClearAllPoints()
-				f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
-				savePoint(f)
-			end
-		else
-			f:ClearAllPoints()
-			f:SetPoint(p[1], p[2] or UIParent, p[3] or p[1], p[4] or 0, p[5] or 0)
-		end
-		F.shutPoint, F.wideMoved = nil, nil
-	end
-	ns.PlaceWide()
-end
-
--- Follows the width: the close box and the cog (+dx), the title knots (+dx / 2), the seams and Classic's line over the
--- headers. The title, the toast, the NineSlice, the stone and its edges follow by themselves.
-function ns.PlaceWide()
-	local f = ns.frame
-	local dx = ns.IsWide() and L.wide.dx or 0
 	if F.close then
-		ns.Place(F.close, f, L.close.x + dx, L.close.y, L.close.w, L.close.h)
+		ns.Place(F.close, f, L.close.x, L.close.y, L.close.w, L.close.h)
 	end
 	if F.cog then
-		ns.Place(F.cog, f, L.cog.x + dx, L.cog.y, L.cog.w, L.cog.h)
+		ns.Place(F.cog, f, L.cog.x, L.cog.y, L.cog.w, L.cog.h)
 	end
 	if F.lock then
-		ns.Place(F.lock, f, L.lock.x + dx, L.lock.y, L.lock.w, L.lock.h)
+		ns.Place(F.lock, f, L.lock.x, L.lock.y, L.lock.w, L.lock.h)
 	end
 	if ns.PlaceTitleButtons then
-		ns.PlaceTitleButtons(dx) -- the mode button; Map mode's maximise (UI/Frame/Mode.lua)
+		ns.PlaceTitleButtons() -- Map mode's maximise (UI/Frame/Mode.lua)
 	end
 	for i, x in ipairs({ L.knots.x1, L.knots.x2 }) do
 		if F.knots and F.knots[i] then
-			ns.Place(F.knots[i], f, x + dx / 2, L.knots.y, L.knots.w, L.knots.h)
+			ns.Place(F.knots[i], f, x, L.knots.y, L.knots.w, L.knots.h)
 		end
 	end
 	ns.PlaceSeams()
 	if F.headTopLine then
 		local S = L.sec
-		ns.Place(F.headTopLine, f, S.xl, L.head.topLine, S.xr + dx - S.xl, L.head.line)
+		ns.Place(F.headTopLine, f, S.xl, L.head.topLine, S.xr - S.xl, L.head.line)
 	end
-	ns.PlaceResize()
 end

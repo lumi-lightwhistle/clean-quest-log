@@ -9,48 +9,48 @@ namespace, Public, event hub, combat flag, Print, public API, slash /cql. Saved 
 - **Public API** L80: API.OpenQuest L82, API.Toggle L89
 - **Slash** L96: SlashCmdList.CLEANQUESTLOG L99
 
-## Core/State.lua (24 lines)
+## Core/State.lua (23 lines)
 the shared view state ns.S and the frame registry ns.F, created here before any file captures them. Each field has one owner, an area folder; the other files
   only read it, or ask the owner through ns.
 - **View state (ns.S)** L6
-- **Frame registry (ns.F)** L22
+- **Frame registry (ns.F)** L21
 
 ## Core/Type.lua (17 lines)
 the type scale, the one set of font sizes every text takes (the user's pick, docs/decisions.md). Core/Layout.lua and the page's text specs name a role here
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (238 lines)
+## Core/Layout.lua (231 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against tools/mock-boxes.json to 0.5 units.
 - **Frame** L10
 - **Header** L27
-- **Sections** L75
-- **List** L88
-- **Page** L104
-- **Footer** L143
-- **Popups** L168
-- **Placing** L180: ns.U L183, ns.Place L192, ns.Anchor L218, ns.PlaceBox L236
+- **Sections** L68
+- **List** L81
+- **Page** L97
+- **Footer** L136
+- **Popups** L161
+- **Placing** L173: ns.U L176, ns.Place L185, ns.Anchor L211, ns.PlaceBox L229
 
-## Core/Widths.lua (153 lines)
-pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them; defaults, limits, the saved-set check;
-  L.PlateCoords.
-- **Pane widths** L7: L.Shown L16, L.FromShown L20, L.ValidWidths L29, takeBase L48, applyDeltas L60, L.PlaceButtons L72, L.SetWidths L85
-- **The window's height** L109: L.ValidHeight L118, L.SetHeight L130, L.PlateCoords L149
+## Core/Widths.lua (110 lines)
+pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them (Map mode's lay-out, Core/Layout/MapMode.lua,
+  uses both); L.PlateCoords.
+- **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L38, L.SetWidths L51
+- **The window's height** L75: L.SetHeight L87, L.PlateCoords L106
 
-## Core/Colors.lua (162 lines)
+## Core/Colors.lua (161 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas.
 - **(top)** L1: hex L5
 - **Shared** L11
-- **Frame** L23
-- **Header** L32
-- **List** L51
-- **Page** L63
-- **Footer** L77
-- **Drawer** L103
-- **Drawer** L147
-- **Popups** L159
+- **Frame** L22
+- **Header** L31
+- **List** L50
+- **Page** L62
+- **Footer** L76
+- **Drawer** L102
+- **Drawer** L146
+- **Popups** L158
 
 ## Core/Widgets.lua (359 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).

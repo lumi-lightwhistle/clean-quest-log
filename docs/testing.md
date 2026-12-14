@@ -9,15 +9,15 @@ the break check).
 |---|---|---|
 | A pure rule (`ListRules`; `XPRules`: `Logic.XPBar`, `XPTip5`; `UI/Drawer/*Rules`; `Data/ChainRules`) | its suite (list, xp, tray, overview, maprules, chain), a test that fails first | a look |
 | Page stacking (`ns.RenderPage`'s loop, the `K.Add` margins) | pagefx, turnin, golden (stack covers only `Logic.Stack`) | a page with goals and rewards |
-| A box or size (`Core/Layout.lua`, `Layout/`, `Widths.lua`, `Type.lua`) | layout, widths, height, the area's suite | a zoom; `/cql check` |
+| A box or size (`Core/Layout.lua`, `Layout/`, `Widths.lua`, `Type.lua`) | layout, mapmode, the area's suite | a zoom; `/cql check` |
 | A colour, a texture or art | `make_art.py --check`; `media_usage.py` | a look; new TGAs: `AGENTS.md` step 4 |
 | Events, live updates, details (`Data/Snapshot.lua`, `Details.lua`) | live, details, snapshot, dispatch | an objective ticking up |
 | Keys, Esc, OpenQuest, show / hide (`App/Keys.lua`, `Lifecycle.lua`) | keys, select | L, Esc order, arrows |
 | Tracker clicks (`App/Redirect.lua`) | redirect | a tracker click opens this window |
 | The abandon popup, the buttons (`UI/Popups/Abandon.lua`, `UI/Footer/Buttons.lua`) | abandon | open the popup, Cancel |
-| Widths, height, lock, corner (`UI/Frame/Resize.lua`, `Corner.lua`) | widths, height | unlock, drag a seam and the corner |
-| The chain pane, the selection panel, its tabs (`UI/Drawer/`) | chainrows, tray, overview, drawer | a chain: rows, a pick, the tabs |
-| The zone map (`UI/Drawer/Map/`, `Panel/Places.lua`, `Data/QuestiePlaces.lua`) | maprules, map, golden | places, a dungeon, none |
+| Map mode: the dock, grip, lock, chain (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`) | mapmode, mapchain | the docked map, the grip, the chain button |
+| The chain pane, the selection panel, its tabs (`UI/Drawer/`) | chainrows, tray, overview, mapchain | a chain: rows, a pick, the tabs |
+| The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | An idea switch | ideas, plus the area's suite | the cog menu: that idea off and on |
 | More work per frame or per event | `profile.py --check` | no stutter with the window open |
 | A new file or a `.toc` change | check_toc, check_lua, every suite | `AGENTS.md` step 4 |
@@ -55,16 +55,14 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 | chainrows | the chain pane's rows, beads and rail, the pick and its reset, scroll |
 | check | `/cql check` and `/cql check <questID>` offline, in pixels |
 | details | text and rewards cached only when confirmed and named; combat |
-| drawer | the wider window, seams, want / sync, `ns.PaneCan`, levels and input, the Map tab |
-| height | the window's height, the row pool, the corner grip |
 | ideas | the 14 switches, the cog menu, live switching, every off state |
 | keys | the L key, bindings across combat, Esc order, arrows |
-| layout | `Core/Layout.lua` and the built window against the mock's boxes |
+| layout | `Core/Layout.lua`'s base boxes against the mock's; the built window at Map mode's |
 | list | search, All, counts, empty and no-match rows, closed zones, Ready |
 | live | the 0.5 s follow-up, 1 s watchdog, a quest turning ready on its page |
-| map | the zone map: art, pins, "+N", picks, the strip, dungeons, the arrow, the page's turn-in link |
-| mapmode | Map mode: switch, map, grip, cog, max, dock |
-| mapchain | Map mode's chain: drawers, button, tabs |
+| mapmode | Map mode: boxes, the window, the note, grip, cog, max, saved, dock |
+| mapchain | Map mode's chain: drawers, button, tabs, the gate |
+| places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
 | maprules | the map's pure rules: goals to objectives, zones, areas, view, edge, groups |
 | overview | the chain panel's tabs (Overview, Route, Rewards, XP & rep), their rules |
 | pagefx | ink rules and the drop cap against the mock |
@@ -74,9 +72,8 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 | spoken | Read aloud: the button, binding, tooltip, toast, failures |
 | stack | `Logic.Stack` (margin collapsing) in the four measured states |
 | theme | the frame and the XP bar: its section, crest, marks, hit areas, level-up; the ring, the headers |
-| tray | the selection panel: states, rewards, items, "or", growth, no chain |
+| tray | the selection panel: states, rewards, items, "or", growth |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |
-| widths | the pane widths, the lock, the drags, snaps and limits |
 | xp | `Logic.XPBar`, `XPTip5`, centre text, motion, `RoundPath`, `Stripe` |
 
 **The golden files.** `golden` builds 10 states (the mock's quests, the abandon popup, every idea off, a search with
