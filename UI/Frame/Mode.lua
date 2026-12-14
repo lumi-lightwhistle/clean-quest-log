@@ -192,6 +192,7 @@ local function buildMapMode()
 	end)
 	buildBand(f)
 	ns.BuildMapGrip(f) -- UI/Frame/MapGrip.lua
+	ns.BuildMapChain(f) -- UI/Frame/MapChain.lua
 	buildMax(f)
 	ns.ApplyLevels()
 end
@@ -247,6 +248,11 @@ local function showParts(mm)
 	F.mmBand:SetShown(mm)
 	F.mmGrip:SetShown(mm)
 	F.maxBtn:SetShown(mm)
+	if not mm then
+		F.mmChainBtn:Hide()
+		F.mmTabs:Hide()
+	end
+	F.mmOver:SetShown(mm and ns.frame:IsShown())
 	if F.mapFold then
 		F.mapFold:SetShown(not mm)
 	end
@@ -270,7 +276,7 @@ function ns.ApplyMode()
 	end
 	if was == mode then
 		if mode == "map" then
-			L.SetMode("map", { side = ns.MapSide(), split = ns.MapSplit() })
+			L.SetMode("map", { side = ns.MapSide(), split = ns.MapSplit(), chain = ns.MapChain() })
 			ns.Relayout()
 		end
 		return
@@ -286,7 +292,7 @@ function ns.ApplyMode()
 	local left, top = f:GetLeft(), f:GetTop()
 	F.mode = mode
 	if mode == "map" then
-		L.SetMode("map", { side = ns.MapSide(), split = ns.MapSplit() })
+		L.SetMode("map", { side = ns.MapSide(), split = ns.MapSplit(), chain = ns.MapChain() })
 	else
 		L.SetMode("lumi", { widths = ns.Widths(), height = ns.Height() })
 	end

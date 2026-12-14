@@ -7,6 +7,14 @@ local Logic = ns.Logic
 -- Opening and closing (setDrawer / syncDrawer)
 ----------------------------------------
 function ns.SlideDrawer(open)
+	if ns.InMapMode() then -- over the map, the window's width kept (UI/Frame/MapChain.lua)
+		ns.SlideMapChain(open)
+		return
+	end
+	if F.overMap then
+		ns.OverMap(false)
+	end
+	F.wingHead:Show()
 	local D = F.drawerState
 	if open and not D.open then
 		ns.JumpChain()
@@ -99,7 +107,11 @@ function ns.RestoreDrawerWant()
 end
 
 function ns.SyncDrawer()
-	ns.SlideDrawer(not ns.InMapMode() and Logic.DrawerOpen(ns.S.want, ns.PaneCan()))
+	if ns.InMapMode() then
+		ns.SlideDrawer(ns.MapChainOpen())
+	else
+		ns.SlideDrawer(Logic.DrawerOpen(ns.S.want, ns.PaneCan()))
+	end
 end
 
 ----------------------------------------

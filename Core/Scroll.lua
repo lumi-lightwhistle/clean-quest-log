@@ -9,9 +9,10 @@ local max, min = math.max, math.min
 -- The slim pixel scroll (the page's and the drawer's): no scroll frame, the content moved by whole units
 ----------------------------------------
 -- The content sits in area (H tall) moved up by off, clamped to its height; a thumb (and track) shows when it
--- overflows, with its grip (ns.ThumbDrag). Returns the clamped offset.
+-- overflows (by more than a rounding: Map mode's chain box is sized to its content), with its grip (ns.ThumbDrag).
+-- Returns the clamped offset.
 function ns.SlimScroll(content, area, thumb, track, off, total, H)
-	local maxOff = max(0, total - H)
+	local maxOff = total - H > 0.01 and total - H or 0
 	off = max(0, min(off or 0, maxOff))
 	content:ClearAllPoints()
 	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, U(off))

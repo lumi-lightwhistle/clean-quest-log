@@ -104,6 +104,10 @@ ns.C = {
 ----------------------------------------
 	paneLabel = hex("c9bfa6"),
 	paneSec = hex("a9a191"), -- "Step N of M", "World map", a row's "NPC · Zone"
+	-- Map mode's chain (UI/Frame/MapChain.lua): the map's chain button's backing; the page tabs' rule; "Chain · none"
+	mmBtnBg = { 0, 0, 0, 0.72 },
+	mmTabLine = { 107 / 255, 74 / 255, 34 / 255, 0.35 },
+	mmTabNone = { 110 / 255, 84 / 255, 52 / 255, 0.7 },
 	-- A row's "[lvl] Title" per step state; the tray's picked step uses `trayTitle` for later steps
 	rowTitle = { done = hex("4cbc4c"), current = { 1, 1, 1 }, next = hex("efe9dc"), future = hex("857f74") },
 	rowSubDone = hex("6f695e"),

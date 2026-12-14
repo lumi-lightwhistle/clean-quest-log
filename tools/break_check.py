@@ -73,6 +73,8 @@ BREAKS = {
     "mapmode": {"old": "local parent = mm and F.mmMap or F.mapSlot", "new": "local parent = F.mapSlot",
                 "rule": "the map stays in the chain pane's slot in Map mode",
                 "expect": "the map moves into Map mode's place"},
+    "mapchain": {"old": 'local right = (B.side == "right") == (place ~= "far")', "new": 'local right = B.side == "right"',
+                 "rule": "the far drawer opens at the near edge", "expect": "far: the map's left edge"},
     "maprules": {"old": "if #objs == #goals then", "new": "if false then",
                  "rule": "objectives never matched to goals by index", "expect": "same length: by index"},
     "pagefx": {"old": "return th + R.pad", "new": "return th", "rule": "no room under the title for its ink rule",

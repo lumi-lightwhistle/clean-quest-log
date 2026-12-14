@@ -882,3 +882,12 @@ Friz 13, GameFontNormal Friz 12).
   - Our maximise button: this window and the docked map shut, then the game opens its map on the zone shown as it was
     last shown (maximised, or windowed with Blizzard's own maximise button); miniWorldMap 0 saved as Blizzard's button
     does, so M opens it maximised from then on.
+- MM2 built 14 Dec (`UI/Frame/MapChain.lua`): the cog's Map mode options > Quest chain: "Drawer over the map, by the
+  list" (default), "Drawer over the map, far edge", "Tab in the quest". The drawer is the chain pane and its panel,
+  236 wide, as tall as its content (never past the map), over the map; the map's chain button (top corner by the list)
+  shows and hides it, "No chain" on a single quest. The tab: Quest | Chain · step N of M ("Chain · none" greyed) over
+  the page; the chain shows in the page's place. The page's "Quest chain" line and the row menu's "Show quest chain"
+  open it in every place; "Show on map" in Map mode selects only (the map is in view). The drawer's wish is Lumi's
+  (saved); the tab opens on Quest. The panel's tabs close their gaps on the narrower panel.
+- 14 Dec, the user: "get rid of Lumi's mode completely ... make map mode the default going forward, and just changing
+  the layouts within there." Next milestone, before MM3.

@@ -203,3 +203,15 @@ ns.SaveMapSplit    MM1 Settings/Settings.lua: db.mapSplit's setter (the grip)
 Logic.MapFit       MM1 UI/Drawer/Map/MapRules.lua: Map mode's zoom and centre on a quest's place
 ns.MapDock         MM2 UI/Frame/MapDock.lua: Blizzard's world map docked in Map mode's slot (Option B)
 ns.BuildMapGrip    MM2 UI/Frame/MapGrip.lua: Map mode's grip, moved out of UI/Frame/Mode.lua (size lint)
+ns.MAP_CHAINS      MM2 Settings/Settings.lua: Map mode's chain places, near, far and tab
+ns.MapChain        MM2 Settings/Settings.lua: db.mapChain's getter
+ns.SetMapChain     MM2 Settings/Settings.lua: db.mapChain's setter (re-lays the window out)
+ns.MapChainPlace   MM2 UI/Frame/MapChain.lua: the chain's place in Map mode (the layout's, else the setting)
+ns.MapChainOpen    MM2 UI/Frame/MapChain.lua: whether Map mode's chain shows (wish or Chain tab, a chain, Questie)
+ns.ShowChain       MM2 UI/Frame/MapChain.lua: every "show the chain" in Map mode (drawer or Chain tab)
+ns.OverMap         MM2 UI/Frame/MapChain.lua: the chain pane and panel in DIALOG strata over the docked map, or back
+ns.SlideMapChain   MM2 UI/Frame/MapChain.lua: opens or shuts the chain in Map mode, the window's width kept
+ns.PlaceMapChain   MM2 UI/Frame/MapChain.lua: the chain box for the content's height, placed
+ns.BuildMapChain   MM2 UI/Frame/MapChain.lua: the map's chain button and the page's Quest | Chain tabs
+ns.RenderMapChainBits MM2 UI/Frame/MapChain.lua: draws the chain button and the tabs
+ns.PlaceDrawer     MM2 UI/Frame/Relayout.lua: the chain pane and panel at Layout wing / tray (was local)

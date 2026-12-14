@@ -214,6 +214,25 @@ local function chainSig(chain)
 	return table.concat(parts, "|")
 end
 
+-- Map mode's chain (UI/Frame/MapChain.lua): the panel and rows drawn, then the box sized to them (a drawer: as tall
+-- as its content, never past the map; the tab: the page under its tabs) and drawn again when it moved.
+local function mapChain(chain)
+	if F.mapH ~= L.mm.chain.slot then -- the pane's map slot shut: Map mode's map is elsewhere
+		K.SizeMapSlot(L.mm.chain.slot)
+	end
+	for _ = 1, 3 do
+		F.inDrawerRender = true
+		ns.RenderTray()
+		F.inDrawerRender = false
+		renderChain(chain)
+		local need = F.mapH + L.wing.sub.h + (F.drawerTotal or 0) + (F.trayLift or 0)
+		if not ns.PlaceMapChain(need) then
+			return
+		end
+	end
+	renderChain(chain)
+end
+
 -- The pane for the selected quest: a new quest drops pick, place, zone and scroll; draws the panel before the rows.
 function ns.RenderDrawer()
 	local S = ns.S
@@ -260,6 +279,10 @@ function ns.RenderDrawer()
 	end
 	if mm then
 		ns.RenderMapBand(ctx)
+		if ns.DrawerIsOpen() then
+			mapChain(chain)
+		end
+		ns.RenderMapChainBits(chain)
 		return
 	end
 	F.inDrawerRender = true

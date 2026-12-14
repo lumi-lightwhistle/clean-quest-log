@@ -23,11 +23,11 @@ F: footer, footerShade, pageStrip, seams, seamParts
 - **Helpers** L14: shade L16, seam L28, ns.PlateSection L40
 - **Building (after the panes, before the bar and the buttons)** L53: ns.BuildSections L55, ns.PlaceSeams L101
 
-## UI/Frame/Relayout.lua (115 lines)
+## UI/Frame/Relayout.lua (117 lines)
 re-places everything a pane width or the height moves (ns.Relayout); ns.ApplyWidths / ns.ApplyHeight set new sizes and re-place at once. The tests check it
   against a fresh build.
-- **Re-placing at new widths (the build's own placements, in Boot's order)** L10: fitPlate L12, listArt L19, placeDrawer L28, ns.Relayout L69, ns.ApplyWidths
-  L107, ns.ApplyHeight L112
+- **Re-placing at new widths (the build's own placements, in Boot's order)** L10: fitPlate L12, listArt L19, ns.PlaceDrawer L29, ns.Relayout L71, ns.ApplyWidths
+  L109, ns.ApplyHeight L114
 
 ## UI/Frame/Resize.lua (392 lines)
 moving and resizing behind the lock (shut whenever the window opens). While it is open the title strip moves the window (UI/Frame/Window.lua) and three handles
@@ -52,16 +52,25 @@ Map mode's grip (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM1): the gold s
 F: mmGrip
 - **The grip** L10: gripLit L12, cursorY L17, applySplit L22, gripStep L28, ns.BuildMapGrip L41
 
-## UI/Frame/Mode.lua (330 lines)
+## UI/Frame/Mode.lua (336 lines)
 Map mode (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM1): the mode button, the switch between Lumi's mode (the list, the page and the chain pane) and Map
   mode, and Map mode's own parts, built the first time it shows: the breadcrumb band over the map, the map's host, the grip between the...
 F: modeBtn, maxBtn, mmBand, mmNav, mmCrumbSlot, mmCrumbKey, mmMap, mode
 - **The mode** L16: ns.InMapMode L19, title L23
 - **The title bar's buttons** L28: modeGlyph L30, modeTip L41, ns.BuildModeButton L49, bigMap L70, buildMax L93 (inner: art L96), ns.PlaceTitleButtons L114
 - **The breadcrumbs** L126: buildBand L128, renderCrumbs L150
-- **Building (the first time Map mode shows) and placing** L173: buildMapMode L175, hostMap L200, ns.PlaceMapMode L216
-- **Switching** L242: showParts L244, ns.ApplyMode L260
-- **Rendering** L309: ns.RenderMapBand L312
+- **Building (the first time Map mode shows) and placing** L173: buildMapMode L175, hostMap L201, ns.PlaceMapMode L217
+- **Switching** L243: showParts L245, ns.ApplyMode L266
+- **Rendering** L315: ns.RenderMapBand L318
+
+## UI/Frame/MapChain.lua (297 lines)
+Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML, mapOverlays and pageInner tabs). The setting (ns.MapChain):
+  "near", a drawer over the map by the list (the default); "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page....
+F: mmOver, overMap, mmChainBtn, mmTabs
+- **The place and whether the chain shows** L17: ns.MapChainPlace L19, ns.MapChainOpen L24, ns.ShowChain L35
+- **Over the map** L49: treeStrata L54, deepest L61, syncOver L69, buildOver L75, ns.OverMap L86, ns.SlideMapChain L108, ns.PlaceMapChain L121
+- **The map's chain button (drawers) and the page's tabs (tab)** L134: rim L136, buildButton L142, tabButton L184, buildTabs L211, ns.BuildMapChain L224,
+  renderButton L232, renderTabs L261, ns.RenderMapChainBits L288
 
 ## UI/Frame/MapDock.lua (233 lines)
 Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the user's Option B, docs/decisions.md "Map mode: the map is Blizzard's own").

@@ -15,6 +15,9 @@ cover the other. Put content frames *under* the frame that holds the art (as `F.
 instance).
 
 ## This client (Interface 16001; BUILD-NOTES §5)
+- A child frame never draws (or takes the mouse) above its window's strata, whatever its own strata says: what must go
+  over Blizzard's map (HIGH) is parented to UIParent and laid over the window (`F.mmOver`, `UI/Frame/MapChain.lua`).
+- A frame 0 high has no rect, and nor has anything anchored to it: nothing under it draws. Use a sliver (0.01).
 - k = 1 (the mock's art fits the game's at scale 1.00); `topDrop = 3.9` (NineSlice top corners moved down).
 - `FontString:SetRotation` turns text about its **top-left corner**; rotation animations on font strings don't draw.
 - Close button: `RedButton-Exit`, `-exit-pressed`, `-Highlight`, `-Exit-Disabled` atlases exist; the

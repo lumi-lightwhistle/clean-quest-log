@@ -323,20 +323,20 @@ end
 
 -- On a chain the card glides to its new height on the footer's foot (TrayMotion.lua): top, h, cardY, lift, seamY.
 local function chainCard(t, q, chain, info)
-	local T, Sec, W, S = L.tray, L.sec, L.wing, ns.S
+	local T, W, S, foot = L.tray, L.wing, ns.S, L.TrayFoot() -- foot: the lip, or Map mode's chain box's foot
 	ns.HidePlaces()
 	local want = math.max(T.h, cardHeight(t))
 	local h = ns.TrayMotion(S.sel .. ":" .. tostring(S.pick) .. ":" .. tostring(S.obj), want, function()
 		renderCard(t, q, chain, info.rewards)
 	end)
-	local top = Sec.b0 - h
-	return top, h, 0, (W.y + W.h) - (Sec.b0 - want - T.seam), top - T.seam
+	local top = foot - h
+	return top, h, 0, (W.y + W.h) - (foot - want - T.seam), top - T.seam
 end
 
 -- With no chain: the panel runs from the map down, the objectives (Places.lua) over the card. Returns top, h, cardY,
 -- lift (0).
 local function placesCard(t, q, ctx)
-	local Sec, W, H = L.sec, L.wing, L.head
+	local W, H = L.wing, L.head
 	ns.TrayMotion(nil)
 	local e = ns.Snapshot.Details.Get(q.id)
 	local top = W.y + H.cap + H.line + (F.mapH or 0)
@@ -356,7 +356,7 @@ local function placesCard(t, q, ctx)
 	renderCard(t, q)
 	F.trayCard:ClearAllPoints()
 	F.trayCard:SetPoint("TOPLEFT", F.tray, "TOPLEFT", 0, -U(cardY))
-	return top, Sec.b0 - top, cardY, 0
+	return top, L.TrayFoot() - top, cardY, 0
 end
 
 -- Draws the panel for the selected quest while the pane is open: on a chain it sits on the footer's foot, at least

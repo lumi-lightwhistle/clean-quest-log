@@ -57,6 +57,16 @@ map (build 3): the zone map at the top of the pane: the game's art tiles and exp
 - L452 the warm-up: once Questie is ready, the closed window draws the pane and its map art ahead of the first open
 - L485 the warm-up waits while the window is open, and runs without Questie after a minute
 
+### tests/test_mapchain.lua (194 lines, 6 tests)
+mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest chain. The drawer by the list and from the far edge (236 wide over the map's
+  edge, as tall as its content, the panel's foot on its foot, over Blizzard's map, the window never widened), both sides; the map's chain...
+- L42 the drawer by the list: over the map's near edge, 236 wide, as tall as its content, over Blizzard's map
+- L96 the far edge and the mirrored side: the drawer and the button at the right edges
+- L114 no chain: the button says so and the drawer stays shut; the wish is kept for the next chain
+- L130 tab in the quest: Quest | Chain over the page; the chain line and the tab open it; Chain · none
+- L164 the cog: Map mode options > Quest chain radios; Lumi's mode put back after the chain was over the map
+- L188 saved: unknown chain places dropped at login; the default unset
+
 ### tests/test_mapmode.lua (518 lines, 11 tests)
 mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the second mode beside Lumi's. The boxes (the map 701 x 467.33 flush with the frame, the panel 330
   with the list over the page and a grip, mirrored, Lumi's put back exactly), the live switch (title, drawer shut, the map moved into its...

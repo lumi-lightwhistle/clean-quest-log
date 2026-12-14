@@ -16,7 +16,11 @@ local L = ns.Layout
 -- high, pill `pill`); the list keeps at least `minList`, the page `minPage`; `split`: the list's share of the room
 -- (the mock's 0.4). `fit`: zooming to a quest's place (the mock's viewFor): `margin` kept round its spawns, at most
 -- `max`, a single point `one`. `max`: the maximise button (Blizzard's 21-unit red button, as the close box), `gap` left of the mode button
--- (Layout `modeBtn`).
+-- (Layout `modeBtn`). `chain`: the quest chain over the map (UI/Frame/MapChain.lua): its drawer `w` wide; `tabs`: the
+-- page's Quest | Chain strip, `h` high, labels from `x`, `gap` apart, the picked one's rule `rule` thick, `pad` past
+-- each label; the map's chain button `btn` square, `in` from the map's corner (`noW`: the "No chain" one's width, its
+-- icon `iconX` in, the words `gap` after). `slot`: the pane's map slot's height there (the map is elsewhere): not 0,
+-- since a frame 0 high has no rect in this client, and nor has anything anchored to it (in game, 14 Dec 2026).
 L.mm = {
 	map = { w = 701, h = 467.33 },
 	panel = 330,
@@ -25,6 +29,7 @@ L.mm = {
 	grip = { h = 3.4, hit = 10, pill = { w = 30, h = 8 }, minList = 90, minPage = 150, split = 0.4 },
 	fit = { margin = 46, max = 2.1, one = 1.6 },
 	max = { w = 21, h = 21, gap = 2.67 },
+	chain = { w = 236, slot = 0.01, tabs = { h = 20, x = 12, gap = 12, rule = 1.25, pad = 0 }, btn = { size = 22, ["in"] = 6, noW = 78, iconX = 5, gap = 4 } },
 }
 
 -- A saved split: a number from 0.1 to 0.9, else nil.
@@ -41,6 +46,7 @@ end
 -- The boxes Map mode rewrites: kept from Lumi's mode the first time, put back when it returns.
 local OWN = { "list", "ls", "row", "listHead", "page", "ps", "pageHead", "strip" }
 local lumi
+local lumiWingY -- the chain pane's top in Lumi's mode (Map mode moves it over the map)
 
 local function copy(t)
 	local c = {}
@@ -65,7 +71,7 @@ function L.SplitRoom()
 end
 
 -- Map mode's own places on the boxes SetWidths and SetHeight have made: the map, its band, the panel's list and page.
-local function placePanel(side, split)
+local function placePanel(side, split, chainTab)
 	local S, H, M = L.sec, L.head, L.mm
 	local left = side == "left"
 	local panelX = left and S.xl or (S.c1 + S.seam / 2)
@@ -76,6 +82,7 @@ local function placePanel(side, split)
 	local pageY = gripY + M.grip.h
 	local pageH = (L.strip.y - S.seam) - pageY
 	local pw = M.panel
+	local tabsH = chainTab and M.chain.tabs.h or 0
 	L.list.x, L.list.y, L.list.w, L.list.h = panelX, top, pw, lh
 	L.ls.x, L.ls.y, L.ls.w, L.ls.h = panelX, top + 4, pw - 2, lh - 8 -- Lumi's inset 4 / 2 / 4 / 0
 	L.row.wScroll = L.ls.w - L.thumb.w
@@ -83,7 +90,7 @@ local function placePanel(side, split)
 	-- the glass: after the ring when the panel is under it, else a pad in (Lumi: tabX - x = 56)
 	L.listHead.tabX = panelX + (left and (lumi.listHead.tabX - lumi.listHead.x) or H.pad)
 	L.page.x, L.page.y, L.page.w, L.page.h = panelX, pageY, pw, pageH
-	L.ps.x, L.ps.y, L.ps.w, L.ps.h = panelX, pageY, pw - 2, pageH - 8
+	L.ps.x, L.ps.y, L.ps.w, L.ps.h = panelX, pageY + tabsH, pw - 2, pageH - 8 - tabsH
 	L.ps.contentW = L.ps.w - L.ps.padL - L.ps.padR - L.thumb.w
 	L.pageHead.x, L.pageHead.w = panelX, pw
 	L.strip.x, L.strip.w = panelX, pw
@@ -94,8 +101,35 @@ local function placePanel(side, split)
 		map = { x = mapX, y = mapY, w = M.map.w, h = M.map.h },
 		band = { x = mapX, y = S.top, w = M.map.w, h = mapY - S.top },
 		grip = { x = panelX, y = gripY, w = pw, h = M.grip.h },
-		panelX = panelX, room = L.SplitRoom(), list = lh,
+		tabs = chainTab and { x = panelX, y = pageY, w = pw, h = tabsH } or nil,
+		panelX = panelX, room = L.SplitRoom(), list = lh, chainTab = chainTab,
 	}
+end
+
+----------------------------------------
+-- Map mode: the quest chain's box (UI/Frame/MapChain.lua)
+----------------------------------------
+-- The chain's box for a place ("near": a drawer at the map's edge by the panel, "far": at its other edge, "tab": the
+-- page under its tabs), `h` high at most (a drawer is as tall as its content, never past the map).
+function L.MapChainBox(place, h)
+	local B = L.mmBox
+	if place == "tab" then
+		local t = B.tabs
+		local y = t.y + t.h
+		return { x = t.x, y = y, w = t.w, h = L.page.y + L.page.h - y }
+	end
+	local m, w = B.map, L.mm.chain.w
+	local right = (B.side == "right") == (place ~= "far") -- the drawer on the map's right edge
+	return { x = right and (m.x + m.w - w) or m.x, y = m.y, w = w, h = math.min(m.h, h or m.h) }
+end
+
+-- Puts the chain pane (Layout wing, its header hidden) and the selection panel (tray) in a box: the pane's body over
+-- it, the panel's foot on its foot (L.TrayFoot).
+function L.PlaceMapChain(box)
+	local top = L.head.cap + L.head.line
+	L.wing.x, L.wing.y, L.wing.w, L.wing.h = box.x, box.y - top, box.w, box.h + top
+	L.tray.x, L.tray.w = box.x, box.w
+	L.trayFoot = box.y + box.h
 end
 
 -- Turns the boxes to a mode. "map": the map in the list's slot and the panel in the page's (L.SetWidths), Lumi's
@@ -112,9 +146,12 @@ function L.SetMode(mode, opts)
 		end
 		local left = opts.side == "left"
 		local chain = (L.widths and L.widths.chain) or L.DEFAULT_WIDTHS.chain
+		lumiWingY = lumiWingY or L.wing.y
 		L.SetWidths(left and L.mm.panel or L.mm.map.w, left and L.mm.map.w or L.mm.panel, chain)
 		L.SetHeight(L.mm.height)
-		placePanel(opts.side, opts.split)
+		placePanel(opts.side, opts.split, opts.chain == "tab")
+		L.mmChain = opts.chain or "near"
+		L.PlaceMapChain(L.MapChainBox(L.mmChain))
 		L.mode = "map"
 		return
 	end
@@ -124,9 +161,13 @@ function L.SetMode(mode, opts)
 		end
 	end
 	local w = opts.widths or L.DEFAULT_WIDTHS
+	if lumiWingY then
+		L.wing.y = lumiWingY
+	end
+	L.trayFoot = nil
 	L.SetWidths(w.list, w.page, w.chain)
 	L.SetHeight(opts.height or L.DEFAULT_HEIGHT)
-	L.mmBox = nil
+	L.mmBox, L.mmChain = nil, nil
 	L.mode = "lumi"
 end
 
@@ -135,6 +176,6 @@ function L.SetSplit(split)
 	if L.mode ~= "map" then
 		return nil
 	end
-	placePanel(L.mmBox.side, split)
+	placePanel(L.mmBox.side, split, L.mmBox.chainTab)
 	return L.mmBox.list
 end

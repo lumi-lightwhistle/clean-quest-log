@@ -36,6 +36,7 @@ function ns.LoadSettings()
 	-- defaults (Lumi's mode, the log on the right, 0.4).
 	db.mode = ns.MODES[db.mode] and db.mode ~= "lumi" and db.mode or nil
 	db.mapSide = db.mapSide == "left" and "left" or nil
+	db.mapChain = (db.mapChain == "far" or db.mapChain == "tab") and db.mapChain or nil
 	db.mapSplit = ns.Layout.ValidSplit(db.mapSplit)
 	db.schema = ns.SCHEMA
 	CleanQuestLogDB = db
@@ -141,6 +142,9 @@ ns.CHAIN_BEADS = { num = true, flat = true }
 ns.MODES = { lumi = true, map = true }
 -- Map mode's quest log: "right" (the map on the left, Blizzard's; the default) or "left" (mirrored).
 ns.MAP_SIDES = { right = true, left = true }
+-- Map mode's quest chain (UI/Frame/MapChain.lua): "near" (a drawer over the map by the list; the default), "far" (the
+-- same from the map's far edge) or "tab" (Quest | Chain tabs on the page).
+ns.MAP_CHAINS = { near = true, far = true, tab = true }
 -- The chain panel's tab: "over" (Overview, the default), "route", "rw" (Rewards) or "gain" (XP & rep).
 ns.CHAIN_TABS = { over = true, route = true, rw = true, gain = true }
 
@@ -159,6 +163,7 @@ local PICKS = {
 	-- Map mode (UI/Frame/Mode.lua): the window re-lays itself out at once, shown or not.
 	mode = { choices = ns.MODES, default = "lumi", redraw = "ApplyMode", always = true },
 	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
+	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
 }
 
 -- The saved value, or the default when unset or not one of the choices (a bool only counts when it isn't the default).
@@ -210,3 +215,5 @@ ns.Mode = getter("mode")
 ns.SetMode = setter("mode")
 ns.MapSide = getter("mapSide")
 ns.SetMapSide = setter("mapSide")
+ns.MapChain = getter("mapChain")
+ns.SetMapChain = setter("mapChain")

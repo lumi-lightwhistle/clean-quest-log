@@ -51,7 +51,7 @@ local function tick(self, el)
 	mo.t = mo.t + el
 	if was < M.dur then
 		mo.h = mo.from + (mo.to - mo.from) * ease(math.min(1, mo.t / M.dur))
-		local top = L.sec.b0 - mo.h
+		local top = L.TrayFoot() - mo.h
 		ns.PlaceTray(top, mo.h, 0, top - L.tray.seam)
 	end
 	if mo.draw and mo.t >= M.fadeOut then -- the old words are out: draw the new ones

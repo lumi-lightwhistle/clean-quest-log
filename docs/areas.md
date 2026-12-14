@@ -8,7 +8,7 @@ quest colours: `Core/QuestColors.lua`; shared helpers (`Logic.Fmt`, `Pct`, `Goal
 ## The areas
 **Frame**: the window, stone and gild, seams and sections, pane widths, height, the lock, the corner.
 `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Resize.lua`, `Corner.lua`, `Mode.lua` (Map mode),
-`MapGrip.lua`, `MapDock*.lua` (Blizzard's map docked); `Core/Widths.lua`, `Core/Layout/MapMode.lua`.
+`MapGrip.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`; `Core/Widths.lua`, `Core/Layout/MapMode.lua`.
 `ns.BuildFrame`, `ns.ApplyLevels`, `ns.SetWide`, `ns.PlaceSeams`, `ns.Relayout`, `ns.SetUnlocked`, `ns.ApplyMode`. Map
 `ui-frame.md`, `core.md`. Suites layout, widths, height, drawer, theme, mapmode. In game: a zoom; unlock, drag a seam and the
 corner.

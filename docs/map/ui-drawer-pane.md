@@ -10,12 +10,12 @@ F: wingHead, mapSlot, mapH, chainSub, drawerArea, drawerContent, drawerThumb, dr
   K.SetBar L112, K.HideBar L129, K.MakeRule L136, K.SetRule L150, iconEnter L162, K.MakeItemButton L183, K.FillItem L207, K.MakePanelChip L214, questPlace L246
 - **Building** L258: buildHead L260, buildMapSlot L291, buildSub L307, buildArea L326, ns.BuildDrawer L356, K.SizeMapSlot L381
 
-## UI/Drawer/Pane/DrawerSlide.lua (117 lines)
+## UI/Drawer/Pane/DrawerSlide.lua (129 lines)
 opening and closing the chain pane, the wish (S.want), S.pick, the map's view state and Show on map.
-- **Opening and closing (setDrawer / syncDrawer)** L7: ns.SlideDrawer L9, ns.DrawerIsOpen L23, ns.SelectedChain L27, ns.HasChain L32, ns.PaneCan L37,
-  ns.SetDrawer L41, ns.ResetStep L47
-- **The map's view state** L53: ns.PickPlace L56, ns.ChooseMapZone L70, ns.FoldMap L75, ns.PickTurnin L81, ns.RestoreDrawerWant L97, ns.SyncDrawer L101
-- **Show on map** L106: ns.ShowOnMap L109
+- **Opening and closing (setDrawer / syncDrawer)** L7: ns.SlideDrawer L9, ns.DrawerIsOpen L31, ns.SelectedChain L35, ns.HasChain L40, ns.PaneCan L45,
+  ns.SetDrawer L49, ns.ResetStep L55
+- **The map's view state** L61: ns.PickPlace L64, ns.ChooseMapZone L78, ns.FoldMap L83, ns.PickTurnin L89, ns.RestoreDrawerWant L105, ns.SyncDrawer L109
+- **Show on map** L118: ns.ShowOnMap L121
 
 ## UI/Drawer/Pane/DrawerRules.lua (292 lines)
 the chain pane's pure rules (no frames): a step's text lines, and what the selection panel says and where its lines go.

@@ -118,9 +118,10 @@ end
 ----------------------------------------
 -- The strip
 ----------------------------------------
+-- A panel narrower than the labels (Map mode's 236) closes their gaps, down to `gapMin`, then starts them at `padL`.
 local function drawStrip(cur, counts)
 	local T, TB = L.tray, L.tray.tabs
-	local x = TB.x
+	local ws, sum = {}, 0
 	for i, t in ipairs(TABS) do
 		local b = F.tabButtons[i]
 		local on = t[1] == cur
@@ -128,16 +129,27 @@ local function drawStrip(cur, counts)
 		local s = t[2] .. ((n and n > 0) and (code(on and C.traySub or C.tabCountDim) .. " " .. n .. "|r") or "")
 		b.on = on
 		ns.SetFontSize(b.fs, TB.font)
+		ws[i] = K.Fit(b.fs, s, 9999)
+		sum = sum + ws[i]
+	end
+	local x, gap = TB.x, TB.gap
+	local room = T.w - T.padR - sum
+	if x + gap * (#TABS - 1) > room then
+		gap = math.max(TB.gapMin, (room - x) / (#TABS - 1))
+		x = math.max(T.padL, math.min(x, room - gap * (#TABS - 1)))
+	end
+	for i, t in ipairs(TABS) do
+		local b = F.tabButtons[i]
+		local on, w = b.on, ws[i]
 		local c = on and C.gold or C.trayLabel
 		b.fs:SetTextColor(c[1], c[2], c[3])
 		b.fs:ClearAllPoints()
 		b.fs:SetPoint("TOPLEFT", F.trayTabs, "TOPLEFT", U(x), -U(TB.y))
-		local w = K.Fit(b.fs, s, 9999)
 		ns.Place(b, F.trayTabs, x - 2, TB.y - 3, w + 4, TB.font + 6)
 		if on then
 			ns.Place(F.tabLine, F.trayTabs, x - TB.out, TB.ruleY, w + 2 * TB.out, T.rule.h)
 		end
-		x = x + w + TB.gap
+		x = x + w + gap
 	end
 	K.SetRule(F.tabRule, F.trayTabs, T.padL, TB.ruleY, T.w - T.padL - T.padR, T.rule.h)
 end

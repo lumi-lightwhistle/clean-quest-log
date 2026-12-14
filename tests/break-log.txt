@@ -1,4 +1,4 @@
-break check 2026-12-14 02:59
+break check 2026-12-14 03:22
 ok   abandon: Accept abandons whatever quest is staged in UI/Popups/Abandon.lua: 1 test(s) failed, on 'a staged quest other than ours means no AbandonQuest' in a staged quest other than ours means no AbandonQuest
 ok   chain: a step on the current step counted as done in Data/ChainRules.lua: 1 test(s) failed, on 'a same-step sibling ordered before the current quest is marked next' in a same-step sibling ordered before the current quest is marked next
 ok   chainrows: a thread runs into the next bead in UI/Drawer/Chain/ChainRender.lua: 1 test(s) failed, on 'to the next bead' in threads (the beads round): dim green behind you, whole dashes from yours on; numbered and plain; path off: none
@@ -15,6 +15,7 @@ ok   layout: the list pane one unit right in Core/Layout.lua: 2 test(s) failed, 
 ok   list: a search ignores zones shut for it in UI/List/ListRules.lua: 1 test(s) failed, on 'a zone name match, opened despite being closed' in search: title or zone, case-insensitive; zones with a match open; qShut lasts for the search
 ok   live: the follow-up rebuild 5 s late in Data/Snapshot.lua: 1 test(s) failed, on 'the follow-up shows the new count' in QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up shows the new count
 ok   map: a picked pin drawn at its usual size in UI/Drawer/Map/MapDraw.lua: 1 test(s) failed, on 'the picked pin a quarter bigger' in a pin picks the objective: the panel's name, verb and zone; again lets it go
+ok   mapchain: the far drawer opens at the near edge in Core/Layout/MapMode.lua: 1 test(s) failed, on "far: the map's left edge" in the far edge and the mirrored side: the drawer and the button at the right edges
 ok   mapmode: the map stays in the chain pane's slot in Map mode in UI/Frame/Mode.lua: 1 test(s) failed, on "the map moves into Map mode's place" in switching live: the title, the drawer shut, the map moved in and back, the top-left kept
 ok   maprules: objectives never matched to goals by index in UI/Drawer/Map/MapRules.lua: 1 test(s) failed, on 'same length: by index' in MatchGoals: by name (equal, contained either way), else by index when the lists match
 ok   overview: the route's leg you're on never marked yours in UI/Drawer/Panel/OverviewRules.lua: 2 test(s) failed, on 'The Haunted Isle: three legs, not one' in Logic.Legs: a leg each time the chain moves you; a step that moves you joins both (the mock's three chains)

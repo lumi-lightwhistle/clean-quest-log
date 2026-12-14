@@ -41,6 +41,11 @@ L.chainBeads = { num = { size = 12, halo = 2.5, rail = 1.5, gap = 0, on = 3, off
 -- panel's foot. `obj`: a picked step's objective (`line` apart, at most `lines`, `foot` before the rule). `motion`
 -- (UI/Drawer/Panel/TrayMotion.lua): a change glides the box over `dur` s; old words fade out over `fadeOut`, the new in over
 -- `fadeIn`.
+-- L.TrayFoot: where the panel's foot sits: the lip (sec.b0), or Map mode's chain box's foot (L.trayFoot).
+function L.TrayFoot()
+	return L.trayFoot or L.sec.b0
+end
+
 L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR = 10, foot = 6, seam = 3.4,
 	base = 0.8, motion = { dur = 0.2, fadeOut = 0.07, fadeIn = 0.25 },
 	badge = { y = 8, adv = 13, font = TY.tag, status = TY.small },
@@ -64,9 +69,9 @@ L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR 
 	obj = { y = 1, font = TY.small, line = 13, lines = 3, foot = 2.5 },
 	after = { y = 3, adv = 13.5, font = TY.small },
 	-- The chain's tabs (UI/Drawer/Panel/TrayTabs.lua, TrayLists.lua), shown with a chain and nothing picked. Strip: tabs at `y`
-	-- from `x`, `gap` apart; the rule at `ruleY`, the picked part gold, `out` past each label; body from `body`, `bodyH`
+	-- from `x`, `gap` apart (`gapMin` on a narrow panel); the rule at `ruleY`, the picked part gold, `out` past each label; body from `body`, `bodyH`
 	-- high, scrolled `wheel` a notch; `top` the first line, `adv` a line, `caps` labels.
-	tabs = { y = 6, x = 14, out = 4, font = TY.small, gap = 11, ruleY = 21, body = 27, bodyH = 100,
+	tabs = { y = 6, x = 14, out = 4, font = TY.small, gap = 11, gapMin = 6, ruleY = 21, body = 27, bodyH = 100,
 		wheel = 25, top = 2, adv = 13.5, caps = TY.tag,
 		-- Overview: the reward `icon` (`iconY`, `nameY`, `nameGap`, `subY` down; several: the first, its name, "+N more"
 		-- `moreGap` after). `before`: caps label `labelY`, an icon per item (`gap` apart, `max`, then "+N"), "None" at

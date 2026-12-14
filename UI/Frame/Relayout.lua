@@ -25,7 +25,9 @@ local function listArt()
 	F.listArt:SetSize(U(L.list.w), U(h))
 end
 
-local function placeDrawer(f)
+-- The chain pane and its panel at Layout wing / tray (Lumi's mode: right of C2; Map mode: its chain box).
+function ns.PlaceDrawer(f)
+	f = f or ns.frame
 	local W, H, T = L.wing, L.head, L.tray
 	local top = H.cap + H.line
 	ns.Place(F.drawer, f, W.x, W.y, W.w, W.h)
@@ -36,9 +38,9 @@ local function placeDrawer(f)
 	if box then -- placed by ns.PlaceTray's last draw: its foot on the lip (sec.b0)
 		box.x, box.w = T.x, T.w
 		if F.traySeamY then -- on a chain: its own height, its top from the lip
-			box.y = L.sec.b0 - box.h
+			box.y = L.TrayFoot() - box.h
 		else -- no chain: from under the map down to the lip
-			box.h = L.sec.b0 - box.y
+			box.h = L.TrayFoot() - box.y
 		end
 		ns.Place(F.tray, f, T.x, box.y, T.w, box.h)
 		fitPlate(F.trayPlate, T.w, box.h)
@@ -93,7 +95,7 @@ function ns.Relayout()
 	if F.toast then
 		F.toast:SetSize(U(L.toast.w), U(L.toast.h))
 	end
-	placeDrawer(f)
+	ns.PlaceDrawer(f)
 	ns.PlaceMapMode() -- Map mode's band, map host and grip (UI/Frame/Mode.lua); nothing in Lumi's mode
 	if ns.M then
 		ns.RenderList()

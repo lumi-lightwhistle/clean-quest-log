@@ -22,14 +22,14 @@ rendering the page: the selected quest's blocks stacked with CSS margin collapsi
 F: pageFor, pageHeight, pageStack, pageEntry
 - **Rendering** L10: K.Add L13, hideFixed L19, clearPage L41, openEntry L54, addBlocks L69, placeBlock L82, ns.RenderPage L89
 
-## UI/Page/PageBlocks.lua (381 lines)
+## UI/Page/PageBlocks.lua (383 lines)
 the page's blocks: title, chips, objective and goals, turn-in, chain link, headings and the description, each a place function over the render's context
   (PageRender.lua adds them in order). Rewards are in PageRewards.lua.
 - **The blocks' pools (UI/Page/PagePane.lua's K.Next)** L16: K.MAKE.chips L18 (inner: c:Hide L21), K.MAKE.goals L28, K.MAKE.heads L32, K.MAKE.paras L36
 - **What the blocks show** L41: chipList L43, ns.PlaceText L60, goalText L68, paragraphs L75
 - **The blocks, in the page's order** L88: K.FirstPara L91, title L106, K.AddTitle L122, chipRow L127, spacer L166, K.AddChips L170, objective L179, trim L184,
-  goalLines L188, K.AddGoals L201, K.BuildTurnin L221, meta L254, K.AddTurnin L294, K.BuildLink L302, chainLink L330, K.AddChain L348, heading L355,
-  K.AddHeading L364, para L369, K.AddDescription L373
+  goalLines L188, K.AddGoals L201, K.BuildTurnin L221, meta L254, K.AddTurnin L294, K.BuildLink L302, chainLink L332, K.AddChain L350, heading L357,
+  K.AddHeading L366, para L371, K.AddDescription L375
 
 ## UI/Page/PageRewards.lua (209 lines)
 the page's rewards: reward cells (LargeItemButtonTemplate's look), XP and money plates, money text, and the rewards blocks (labels, choices grid, fixed items,

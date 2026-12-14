@@ -9,11 +9,11 @@ namespace, Public, event hub, combat flag, Print, public API, slash /cql. Saved 
 - **Public API** L80: API.OpenQuest L82, API.Toggle L89
 - **Slash** L96: SlashCmdList.CLEANQUESTLOG L99
 
-## Core/State.lua (23 lines)
+## Core/State.lua (24 lines)
 the shared view state ns.S and the frame registry ns.F, created here before any file captures them. Each field has one owner, an area folder; the other files
   only read it, or ask the owner through ns.
 - **View state (ns.S)** L6
-- **Frame registry (ns.F)** L21
+- **Frame registry (ns.F)** L22
 
 ## Core/Type.lua (17 lines)
 the type scale, the one set of font sizes every text takes (the user's pick, docs/decisions.md). Core/Layout.lua and the page's text specs name a role here
@@ -38,7 +38,7 @@ pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/La
 - **Pane widths** L7: L.Shown L16, L.FromShown L20, L.ValidWidths L29, takeBase L48, applyDeltas L60, L.PlaceButtons L72, L.SetWidths L85
 - **The window's height** L109: L.ValidHeight L118, L.SetHeight L130, L.PlateCoords L149
 
-## Core/Colors.lua (158 lines)
+## Core/Colors.lua (162 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas.
 - **(top)** L1: hex L5
@@ -49,8 +49,8 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Page** L63
 - **Footer** L77
 - **Drawer** L103
-- **Drawer** L143
-- **Popups** L155
+- **Drawer** L147
+- **Popups** L159
 
 ## Core/Widgets.lua (359 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).
@@ -61,12 +61,12 @@ shared widgets: fonts and art names with fallbacks, the red 3-slice button, tool
 - **GameTooltip helpers (gold keys, white values, grey lines)** L274: ns.Tip L276, ns.SetTreeLevel L298
 - **Panel lines (the list's and the page's panes)** L309: ns.TrimRings L313, ns.InnerLine L339 (inner: line L342)
 
-## Core/Scroll.lua (145 lines)
+## Core/Scroll.lua (146 lines)
 scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's glide and the thumbs' drag (the list, the page, the chain
   pane).
-- **The slim pixel scroll (the page's and the drawer's)** L9: ns.SlimScroll L13
-- **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L39: glide L45, ns.Glide L71, ns.StopGlide L85, ns.ThumbDrag L93 (inner:
-  pointer L102, stop L106, step L110), ns.ShowGrip L139
+- **The slim pixel scroll (the page's and the drawer's)** L9: ns.SlimScroll L14
+- **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L40: glide L46, ns.Glide L72, ns.StopGlide L86, ns.ThumbDrag L94 (inner:
+  pointer L103, stop L107, step L111), ns.ShowGrip L140
 
 ## Core/Rules.lua (128 lines)
 the shared pure helpers every area uses: numbers and text (Fmt, Pct, Band, GoalName, DifficultyRGB) and geometry (RoundPath, Stripe). This file creates

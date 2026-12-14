@@ -48,7 +48,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 
 | Suite | Covers |
 |---|---|
-| golden | the frame tree of 10 states byte for byte; frozen names keep their types; `docs/probes.md`'s probes run |
+| golden | 10 states' frame trees byte for byte; names keep types; `docs/probes.md`'s probes run |
 | dispatch | each event with several handlers: its action calls in order (`tests/golden/dispatch.trace`) |
 | abandon | the popup: its own quest, Accept rechecks, toast, items, combat, the game's popup |
 | chain | the mock's chain rows, default step, total XP, factions, both Questie paths |
@@ -61,13 +61,14 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 | keys | the L key, bindings across combat, Esc order, arrows |
 | layout | `Core/Layout.lua` and the built window against the mock's boxes |
 | list | search, All, counts, empty and no-match rows, closed zones, Ready |
-| live | the 0.5 s follow-up, the 1 s watchdog, a quest turning ready on its page |
+| live | the 0.5 s follow-up, 1 s watchdog, a quest turning ready on its page |
 | map | the zone map: art, pins, "+N", picks, the strip, dungeons, the arrow, the page's turn-in link |
-| mapmode | Map mode: switch, map, grip, cog, maximise, the dock |
-| maprules | the map's pure rules: goals to objectives, zones, areas, view, edge, groups, focus |
-| overview | the chain panel's tabs (Overview, Route, Rewards, XP & rep) and their rules |
+| mapmode | Map mode: switch, map, grip, cog, max, dock |
+| mapchain | Map mode's chain: drawers, button, tabs |
+| maprules | the map's pure rules: goals to objectives, zones, areas, view, edge, groups |
+| overview | the chain panel's tabs (Overview, Route, Rewards, XP & rep), their rules |
 | pagefx | ink rules and the drop cap against the mock |
-| redirect | tracker requests open this window and shut the game's; combat, gamepad, the map |
+| redirect | tracker requests open this window, shut the game's; combat, gamepad, map |
 | select | Up / Down, reveal, clicks, the wheel, OpenQuest, the tabs, the fold button |
 | snapshot | grouping, ready, counts, ready XP, tags, goals, the membership report |
 | spoken | Read aloud: the button, binding, tooltip, toast, failures |

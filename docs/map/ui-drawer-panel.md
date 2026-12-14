@@ -37,14 +37,14 @@ the chain panel's drawing kit: pools of font strings, textures, item buttons and
 - **Drawing helpers (units in the pool's parent)** L95: K.Put L99, K.Move L105, K.Caps L111, K.Solid L115, K.Icon L123, K.Swirl L133, K.Hit L143, K.ItemColour
   L157, item L168, K.ItemName L182
 
-## UI/Drawer/Panel/TrayTabs.lua (386 lines)
+## UI/Drawer/Panel/TrayTabs.lua (398 lines)
 the chain's tabbed panel. With a chain shown and nothing picked, the selection panel (Tray.lua) is four tabs: Overview, Route, Rewards and XP & rep
   (TrayLists.lua draws the last three in a scrolling body). The picked tab is db.chainTab; content comes from OverviewRules.lua; sizes are Layout...
 F: trayTabs, tabButtons, tabRule, tabLine, tabOver, tabOverPool, tabArea, tabContent, tabListPool, tabThumb, tabGrip, tabWant, tabState, tabFor, tabTotal
 - **Building** L20: tabClick L22, tabEnter L26, tabLeave L30, tabOff L36, setTabOff L40, K.BuildTabs L45, K.HideCard L94, K.HideTabs L111
-- **The strip** L119: drawStrip L121
-- **Overview** L146: xpTip L149, repTip L167, placesTip L189, drawNumbers L202, drawOverview L251
-- **Rendering** L318: tabData L321, K.RenderTabs L362
+- **The strip** L119: drawStrip L122
+- **Overview** L158: xpTip L161, repTip L179, placesTip L201, drawNumbers L214, drawOverview L263
+- **Rendering** L330: tabData L333, K.RenderTabs L374
 
 ## UI/Drawer/Panel/TrayLists.lua (259 lines)
 the chain panel's list tabs: Route (a leg per move, beads on a rail), Rewards (a row per step that gives items) and XP & rep (your bar and standing). Drawn into
