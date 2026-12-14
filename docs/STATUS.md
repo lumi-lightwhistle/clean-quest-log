@@ -21,4 +21,4 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - Check in game after C9: the chain, the map and the rewards (the Questie reader changed in C6d), the resize edges and
   corner (one grip kit, C6b), scrolling and searching the list (ring pool), an XP gain with the pane open, a level-up.
 - Still unchecked from earlier rounds: level 60, combat during a chain glide, events while the chain pane is open.
-- The old drawer Lua paths and `XPFinal.lua` stay in the game folder (not loaded) until the user says to remove them.
+- The game folder matches the branch exactly (0 extra; the old copies removed on the user's yes, 14 Dec).
