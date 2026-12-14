@@ -20,7 +20,7 @@ the type scale, the one set of font sizes every text takes (the user's pick, doc
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (190 lines)
+## Core/Layout.lua (200 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against tools/mock-boxes.json to 0.5 units.
 - **Frame** L10
@@ -28,15 +28,15 @@ every box of the window in layout units (1 unit = 1 mock px). x and y run from t
 - **Sections** L73
 - **List** L86
 - **Page** L102
-- **Footer** L131
-- **Popups** L156
-- **Placing** L168: ns.U L171, ns.Place L176, ns.PlaceBox L188
+- **Footer** L141
+- **Popups** L166
+- **Placing** L178: ns.U L181, ns.Place L186, ns.PlaceBox L198
 
-## Core/Widths.lua (150 lines)
+## Core/Widths.lua (153 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them; defaults, limits, the saved-set check;
   L.PlateCoords.
-- **Pane widths** L7: L.Shown L16, L.FromShown L20, L.ValidWidths L29, placeButtons L51, L.SetWidths L64
-- **The window's height** L97: L.ValidHeight L106, L.SetHeight L118, L.PlateCoords L146
+- **Pane widths** L7: L.Shown L16, L.FromShown L20, L.ValidWidths L29, takeBase L48, applyDeltas L60, placeButtons L72, L.SetWidths L85
+- **The window's height** L109: L.ValidHeight L118, L.SetHeight L130, L.PlateCoords L149
 
 ## Core/Colors.lua (158 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented

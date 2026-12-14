@@ -15,13 +15,14 @@ the zone map's words, pure rules: the folded strip's second line, the place rows
 - **(top)** L1: lower L7
 - **Words** L12: Logic.MapStripLine L15, Logic.ObjVerb L41, Logic.ObjTray L52
 
-## UI/Drawer/Map/MapView.lua (338 lines)
+## UI/Drawer/Map/MapView.lua (336 lines)
 the zone map in the chain pane's map slot: the zone's art, areas, Questie's pins, beads, edge pointers, zone chips, a dungeon's label, the player's arrow and
   the - / + fold to a 44-unit strip. Places come from Logic.MapPlaces (MapRules.lua); view state is S.obj (picked place), S.mapZ (zone...
 F: mapDungeon, mapNone, mapNote, mapStripLabel, mapFold, mapChips, map, mapCanvas, mapPins, mapTop, mapTiles, mapAreas, mapPinList, mapBeads, mapPointers, mapMe
-- **(top)** L1: K.BoxFrame L25, K.Pooled L47, K.HideFrom L56
-- **The places a render needs** L63: questZone L65, ns.MapContext L73, ns.MapZoneKnown L125
-- **Building** L144: pinEnter L146, pinClick L154, K.MakePin L161, K.MakeBead L174, K.MakeChip L186, buildTop L208, ns.BuildMap L297
+- **Small parts** L21: boxFrame L24
+- **The places a render needs** L47: questZone L49, ns.MapContext L57, ns.MapZoneKnown L109
+- **Building** L128: pinEnter L130, pinClick L138, K.MakePin L145, K.MakeBead L158, K.MakeChip L170, buildDungeon L193, buildNone L221, buildSlab L247, buildTop
+  L275, ns.BuildMap L295
 
 ## UI/Drawer/Map/MapArt.lua (195 lines)
 the zone map's game art (art-layer tiles and explored overlays, drawn as Blizzard's world map does), the continent a map lies on (the zone chips) and the
@@ -29,9 +30,9 @@ the zone map's game art (art-layer tiles and explored overlays, drawn as Blizzar
 - **The game's map art** L13: artLayer L15, K.HasArt L31, tile L35, K.ArtKey L42, K.DrawArt L59
 - **Where the player and a map are** L134: K.Continent L136, K.PlayerContinent L156, ns.PlaceMe L167
 
-## UI/Drawer/Map/MapDraw.lua (349 lines)
+## UI/Drawer/Map/MapDraw.lua (369 lines)
 drawing the zone map (the zone, or the folded strip zoomed on where to go): areas, pins, beads, edge pointers, chips, labels. The frames are MapView.lua's; the
   art and the arrow MapArt.lua's.
 F: mapView, mapUi, mapArtKey, mapHasArt
 - **Rendering** L14: shown L18, area L22, drawAreas L31, pointer L55, pinPlaces L66 (inner: add L69), drawPointers L128, drawPins L146, drawChips L190,
-  drawDungeon L245, ns.RenderMap L266
+  drawDungeon L245, placeView L267, drawLayers L294, drawLabels L319, ns.RenderMap L350

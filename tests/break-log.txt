@@ -1,4 +1,4 @@
-break check 2026-12-14 00:03
+break check 2026-12-14 00:17
 ok   abandon: Accept abandons whatever quest is staged in UI/Popups/Abandon.lua: 1 test(s) failed, on 'a staged quest other than ours means no AbandonQuest' in a staged quest other than ours means no AbandonQuest
 ok   chain: a step on the current step counted as done in Data/ChainRules.lua: 1 test(s) failed, on 'a same-step sibling ordered before the current quest is marked next' in a same-step sibling ordered before the current quest is marked next
 ok   chainrows: a thread runs into the next bead in UI/Drawer/Chain/ChainRender.lua: 1 test(s) failed, on 'to the next bead' in threads (the beads round): dim green behind you, whole dashes from yours on; numbered and plain; path off: none
@@ -25,6 +25,6 @@ ok   spoken: the title runs under the Read aloud button in UI/Page/PageBlocks.lu
 ok   stack: positive margins add instead of collapsing in UI/Page/PageRules.lua: 4 test(s) failed, on 'default div#ps>h3:1' in default page (6184)
 ok   theme: the XP bar's length stops at the crest's point again (the last segment looks a post short) in UI/Footer/XPBar.lua: 2 test(s) failed, on "the bar's length: to the crest's side at the teeth's middle" in the bar fills the footer's section: the channel, the fill flush in it, the crest on C2, the marks
 ok   tray: the divider before what a quest gives besides sits centred in its gap in UI/Drawer/Panel/TrayItems.lua: 1 test(s) failed, on 'the divider centred: even each side' in a final details read of the last step: its choices (one of), what it gives besides past a divider
-ok   turnin: the turn-in line loses its 4-unit bottom margin in UI/Page/PageBlocks.lua: 1 test(s) failed, on 'turn in -> chain link' in turn-in line (6184): text, key and value placed as the mock's, gaps around it and the chain link
+ok   turnin: the turn-in line loses its 4-unit bottom margin in Core/Layout.lua: 1 test(s) failed, on 'turn in -> chain link' in turn-in line (6184): text, key and value placed as the mock's, gaps around it and the chain link
 ok   widths: the chain pane keeps the mock's width in Core/Widths.lua: 2 test(s) failed, on "the chain pane's width" in the default widths: list 287.6, page 327.8, chain 290.2; the window 632.7 wide, 926.3 open
 ok   xp: ready XP that exactly fills the level doesn't level you in UI/Footer/XPRules.lua: 3 test(s) failed, on 'the ready XP levels you' in XP bar FINAL: a ready selected quest that is exactly the missing XP; one with no known XP

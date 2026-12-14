@@ -15,37 +15,36 @@ the chain panel's tabs, pure rules (no frames): where each step takes you, the r
 the chain panel's XP & rep tab, pure rules: the chain's XP still to come, and your standing rows.
 - **XP & rep** L6: Logic.XPLeft L8, Logic.XPLine L20, Logic.StandAfter L39, Logic.RepLeft L54, Logic.StandRows L80 (inner: amt L119)
 
-## UI/Drawer/Panel/Places.lua (128 lines)
+## UI/Drawer/Panel/Places.lua (116 lines)
 the objectives that lead the selection panel when the quest has no chain: a heading, each goal with its count and bar (or the objective's words), then a rule;
   the card (Tray.lua) goes under. A row picks its place.
 F: placesHead, placeRows
 - **Building** L12: makeRow L14, ns.BuildPlaces L41
 - **Laying out** L59: ns.HidePlaces L61, ns.RenderPlaces L68 (inner: at L75)
 
-## UI/Drawer/Panel/TrayItems.lua (184 lines)
+## UI/Drawer/Panel/TrayItems.lua (167 lines)
 the selection panel's chips, item buttons and party count (Tray.lua draws the rest).
-F: trayPartyIcon, trayPartyHit, trayClose
-- **The chips and the item buttons** L13: hideFrom L15, K.TrayChips L22, K.TrayItems L49 (inner: add L55)
-- **A picked step's party** L86: partyEnter L90, partyLeave L109, K.MakeTrayParty L115
-- **A pick's close X** L130: K.MakeTrayClose L132, K.TrayClose L152, K.TrayParty L163
+F: trayClose, trayPartyIcon, trayPartyHit
+- **The chips and the item buttons** L10: K.TrayChips L12, K.TrayItems L38 (inner: add L44)
+- **A pick's close X** L71: makeTrayClose L73, K.TrayClose L93
+- **A picked step's party** L104: partyEnter L106, partyLeave L125, K.MakeTrayParty L131, K.TrayParty L146
 
-## UI/Drawer/Panel/TabKit.lua (208 lines)
+## UI/Drawer/Panel/TabKit.lua (192 lines)
 the chain panel's drawing kit: pools of font strings, textures, item buttons and hover boxes a tab draws with, and the helpers that place them (units).
   TrayTabs.lua and TrayLists.lua draw the tabs with them.
-- **Pools** L13: text L16, solid L19, icon L22, swirl L25, rail L28, digit L31, item L36, rule L41, hit L44, regions L53, K.Pool L65, K.Get L69, K.Begin L82,
-  K.Done L86
-- **Drawing helpers (units in the pool's parent)** L98: K.Put L102, K.Move L118, K.Caps L123, K.Solid L127, K.Icon L135, K.Swirl L145, K.Hit L155, K.ItemColour
-  L169, item L180, K.ItemName L197
+- **Pools** L11: text L14, solid L17, icon L20, swirl L23, rail L26, digit L29, item L34, rule L39, hit L42, regions L51, K.Pool L63, K.Get L67, K.Begin L79,
+  K.Done L83
+- **Drawing helpers (units in the pool's parent)** L95: K.Put L99, K.Move L105, K.Caps L110, K.Solid L114, K.Icon L122, K.Swirl L132, K.Hit L142, K.ItemColour
+  L156, item L167, K.ItemName L181
 
-## UI/Drawer/Panel/TrayTabs.lua (391 lines)
+## UI/Drawer/Panel/TrayTabs.lua (386 lines)
 the chain's tabbed panel. With a chain shown and nothing picked, the selection panel (Tray.lua) is four tabs: Overview, Route, Rewards and XP & rep
   (TrayLists.lua draws the last three in a scrolling body). The picked tab is db.chainTab; content comes from OverviewRules.lua; sizes are Layout...
 F: trayTabs, tabButtons, tabRule, tabLine, tabOver, tabOverPool, tabArea, tabContent, tabListPool, tabThumb, tabGrip, tabWant, tabState, tabFor, tabTotal
-- **(top)** L1: code L19
-- **Building** L25: tabClick L27, tabEnter L31, tabLeave L35, tabOff L41, setTabOff L45, K.BuildTabs L50, K.HideCard L99, K.HideTabs L116
-- **The strip** L124: drawStrip L126
-- **Overview** L151: xpTip L154, repTip L172, placesTip L194, drawNumbers L207, drawOverview L256
-- **Rendering** L323: tabData L326, K.RenderTabs L367
+- **Building** L20: tabClick L22, tabEnter L26, tabLeave L30, tabOff L36, setTabOff L40, K.BuildTabs L45, K.HideCard L94, K.HideTabs L111
+- **The strip** L119: drawStrip L121
+- **Overview** L146: xpTip L149, repTip L167, placesTip L189, drawNumbers L202, drawOverview L251
+- **Rendering** L318: tabData L321, K.RenderTabs L362
 
 ## UI/Drawer/Panel/TrayLists.lua (259 lines)
 the chain panel's list tabs: Route (a leg per move, beads on a rail), Rewards (a row per step that gives items) and XP & rep (your bar and standing). Drawn into
@@ -56,14 +55,15 @@ the chain panel's list tabs: Route (a leg per move, beads on a rail), Rewards (a
 - **XP & rep** L155: bar L157, factionTip L174, drawGain L195
 - **Drawing a list tab** L247: K.DrawList L252
 
-## UI/Drawer/Panel/Tray.lua (376 lines)
+## UI/Drawer/Panel/Tray.lua (400 lines)
 the selection panel, a card at the foot of the chain pane. Its content comes from Logic.Tray and its layout from Logic.TrayLayout (DrawerRules.lua); with no
   chain it runs up to the map (Places.lua).
 F: tray, trayPlate, trayCard, trayText, trayMeasure, trayRepLines, trayXPIcon, trayRule, trayChips, trayIcons, trayItemDiv, trayState, trayModel, trayLift
-- **The quest's place** L15: insideOf L18
-- **Building** L28: ns.BuildTray L30
-- **Rendering** L70: colour L73, diffColour L79, put L92, repLine L114, renderCols L125, renderGoal L143, measureObj L160, cardHeight L177, renderCard L187,
-  ns.RenderTray L295
+- **The quest's place** L13: insideOf L16
+- **Building** L26: ns.BuildTray L28
+- **Rendering** L68: colour L71, diffColour L77, put L89, newRepLine L100, renderCols L105, renderGoal L123, measureObj L140, cardHeight L156, renderBadge L166,
+  renderTitle L182, renderGives L198, rewardsBeside L217, rewardsInline L243, renderCard L269, trayInfo L304, chainCard L325, placesCard L338, ns.RenderTray
+  L365
 
 ## UI/Drawer/Panel/TrayMotion.lua (107 lines)
 the selection panel's motion (glide + fade). When what the panel shows changes, its top eases to the new height (1 - (1 - t)^3 over Layout tray.motion.dur s)

@@ -14,11 +14,11 @@ F: list, listClip, listHolder, listArt, listLine, listTrim, listArea, rows, list
 - **Building and drawing** L22: ns.BuildList L24, visibleH L78, placeRows L83, ns.DrawRows L114, ns.RenderList L161, listPos L180, setListPos L184, maxPos L197,
   K.Wheel L201, K.ListRange L207, ns.Reveal L212, ns.ApplyListIdeas L218
 
-## UI/List/ListRows.lua (321 lines)
+## UI/List/ListRows.lua (349 lines)
 the list's row pool: making a row, filling a quest or zone row, hover, click (the colours: Core/QuestColors.lua). UI/List/ListPane.lua draws them through
   ns.ListKit.
 - **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, fullName L57, rowEnter L68, rowLeave L102, rowClick L117, makeRow L143, showParts L198,
-  fillQuest L223, fillZone L309
+  fillTitle L221, fillRight L235, fitTitle L255, placeIcons L274, fillBand L291, fillQuest L306, fillZone L337
 
 ## UI/List/Selection.lua (158 lines)
 the selection and the moves that change it: click, Up / Down, search, All, OpenQuest's reveal, the saved selection, and the next quest after an abandon. The row

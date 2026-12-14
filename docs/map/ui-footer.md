@@ -15,13 +15,13 @@ the XP bar's flowing dashes: a path (Logic.RoundPath) laid as textures running t
   draws short slanted lines as specks.
 - **The stroke, the pieces, the motion** L10: ns.XPStroke L14, ns.XPPixel L27, ns.XPDashPath L38, ns.XPDashMarch L64
 
-## UI/Footer/XPBar.lua (352 lines)
+## UI/Footer/XPBar.lua (367 lines)
 the XP bar, the window's only one, inlaid in the footer: the fill runs from the frame's left edge to the crest (centred on the C2 border), with the game's XP
   bar's posts between segments. Tooltip: XPTips.lua; numbers: XPRules.lua; boxes: Layout.xpf; art: Media/Themes/default/.
 F: xpf
-- **Building** L16: tex L18, hgrad L22, inFill L32, showText L38, place L45, ns.BuildXPF L71
-- **Rendering** L167: selected L169, code L174, band L181, motion L191, loop L212, diamond L239, tick L253, ns.RenderXPF L260 (inner: ext L269)
-- **The entry point** L341: ns.RenderXP L343
+- **Building** L16: tex L18, hgrad L22, inFill L32, showText L38, place L45, buildFill L73, buildCrest L94, buildHit L124, ns.BuildXPF L156
+- **Rendering** L182: selected L184, code L189, band L196, motion L206, loop L227, diamond L254, tick L268, ns.RenderXPF L275 (inner: ext L284)
+- **The entry point** L356: ns.RenderXP L358
 
 ## UI/Footer/XPTips.lua (201 lines)
 the XP bar's tooltip (lines from Logic.XPTip5) and the one owner that picks the part under the pointer.

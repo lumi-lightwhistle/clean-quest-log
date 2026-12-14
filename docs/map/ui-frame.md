@@ -29,18 +29,19 @@ re-places everything a pane width or the height moves (ns.Relayout); ns.ApplyWid
 - **Re-placing at new widths (the build's own placements, in Boot's order)** L10: fitPlate L12, listArt L19, placeDrawer L28, ns.Relayout L69, ns.ApplyWidths
   L106, ns.ApplyHeight L111
 
-## UI/Frame/Resize.lua (328 lines)
+## UI/Frame/Resize.lua (381 lines)
 moving and resizing behind the lock (shut whenever the window opens). While it is open the title strip moves the window (UI/Frame/Window.lua) and three handles
   resize: the list|page seam, the page|chain seam (while wide) and the window's right edge (the last pane; the window follows). Borders...
 F: unlocked, lock, resize, resizeDims
 - **The widths a drag asks for** L15: snap L18, clamp L36, ns.DragWidths L42
-- **The handles** L66: cursorX L70, pinLeft L76, placeDims L90, showDims L121, lit L135, step L140, stop L152, down L165, makeHandle L184, ns.PlaceResize L218
-  (inner: put L226)
-- **The lock (beside the cog)** L245: ns.Unlocked L247, lockTip L251, ns.SetUnlocked L261, ns.BuildResize L287
+- **The handles** L66: cursorX L68, pinLeft L74, placeTag L89, dimParts L99, placeDims L116, showDims L144, lit L158, moved L164, press L170, hover L188,
+  gripKit L206 (inner: step L208, K.stop L213, down L225, K.hook L230), reset L242, begin L246, step L250, save L257, makeHandle L262, ns.PlaceResize L284
+  (inner: put L292)
+- **The lock (beside the cog)** L311: ns.Unlocked L313, lockTip L317, ns.SetUnlocked L327, ns.BuildResize L353
 
-## UI/Frame/Corner.lua (216 lines)
+## UI/Frame/Corner.lua (154 lines)
 the corner grip. While the lock is open (UI/Frame/Resize.lua), Blizzard's chat size grabber sits in the window's bottom-right corner (over the XP crest while
   the map is shut). Dragging it sizes the last pane as the right edge does and the window's height (L.SetHeight; text keeps its size),...
-- **The height a drag asks for** L15: ns.DragHeight L18
-- **The height's readout** L28: ns.PlaceHeightDim L30, buildDim L51
-- **The grip** L70: cursor L74, pinTopLeft L81, lit L90, show L94, step L98, stop L114, down L128, ns.StopCorner L151, ns.PlaceCorner L161, ns.BuildCorner L178
+- **The height a drag asks for** L18: ns.DragHeight L21
+- **The height's readout** L31: ns.PlaceHeightDim L33
+- **The grip** L50: cursor L52, lit L58, show L62, reset L70, begin L76, step L81, save L91, ns.StopCorner L98, ns.PlaceCorner L108, ns.BuildCorner L126

@@ -28,6 +28,7 @@ a request to show a quest in the game's own quest log (Forever's is the world ma
 building at PLAYER_LOGIN, the key and combat handlers, and the Kerzo notice.
 - **Building, at PLAYER_LOGIN** L6: I.Build L8
 
-## App/Check.lua (281 lines)
+## App/Check.lua (304 lines)
 /cql check [questID], the in-game self-check: APIs, atlases, strings, the window's boxes in pixels against the mock, and the snapshot's report for a quest.
-- **/cql check [questID]** L10: lookup L38, fmt L49, box L53, union L64, ns.CheckLines L79 (inner: line L81), ns.Check L268
+- **/cql check [questID]** L10: lookup L38, fmt L49, box L53, union L64, missingFrom L80, present L90, checkClient L95, pieces L139, checkFrameArt L148,
+  checkChrome L173, checkSections L203 (inner: check L204), checkPixels L235, ns.CheckLines L256 (inner: line L258), ns.Check L291

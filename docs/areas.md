@@ -69,9 +69,8 @@ In game: `/cql check <id>`; `lastError` nil.
 `settings.md`. Suites ideas, select, drawer. In game: the cog menu: one idea off and on.
 
 ## To change X, edit Y
-- Page spacing: the runtime stacks in `ns.RenderPage`'s own loop (`PageRender.lua`, with `Logic.Collapse`) on the
-  margins of each `K.Add(ctx, mt, mb, ...)` in `PageBlocks.lua` / `PageRewards.lua`. `Logic.Stack` (`PageRules.lua`)
-  is test-only: editing it alone changes nothing in game.
+- Page spacing: Layout `block` (each block's `mt` / `mb`); `ns.RenderPage` stacks them with `Logic.Stack`
+  (`PageRules.lua`), which test_stack guards.
 - The list thumb's drag: `ns.ThumbDrag` (`Core/Scroll.lua`); the wheel: `K.Wheel` (`ListPane.lua`), `ns.Glide`.
 - A new page block: a place function and a `K.Add*` in `PageBlocks.lua`, called from `ns.RenderPage` in page order;
   a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, Layout `reward`. Drop cap: `PageInk.lua`, Layout
