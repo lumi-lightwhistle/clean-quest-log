@@ -36,24 +36,25 @@ check: /cql check and /cql check <questID> run without errors offline, print the
 - L60 the slash command prints it
 - L78 a missing atlas and a missing global string fail
 
-### tests/test_details.lua (460 lines, 15 tests)
+### tests/test_details.lua (487 lines, 16 tests)
 details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the
   data events; reads happen when a page opens, never from rebuilds; combat shows what the log gives and reads the rest afterwards.
 - L64 [built] name .. " (HaveQuestRewardData present)"
 - L69 [built] name .. " (HaveQuestRewardData removed)"
 - L136 with neither API an empty read stays provisional, re-read once per opening, never from rebuilds
 - L158 an item without a name keeps the read provisional until GET_ITEM_INFO_RECEIVED
-- L171 entries dropped on QUEST_REMOVED, QUEST_TURNED_IN and leaving the log; all on PLAYER_LEVEL_UP
-- L198 a level up with the page open keeps its text and rewards on screen and re-reads them
-- L212 a level up forgets load confirmations: a reward missing just after it stays provisional, then fills in
-- L233 a level up in combat, the window shut and reopened in combat: the page keeps its text and rewards
-- L249 the last quest leaving the log: no current page, no reads for it on later item events
-- L270 data events with the window shut don't re-read (no SetSelectedQuest); the next opening does
-- L294 select-read-restore leaves the game's selection as it was
-- L302 the page: title, chips, objective, goals, description, rewards, XP plate, scroll reset
-- L397 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
-- L434 money text: the client's coin string, else the plain fallback
-- L447 a goal that only repeats the objective sentence is left out; counted goals stay
+- L171 an item event re-reads only for an item the page waits on
+- L198 entries dropped on QUEST_REMOVED, QUEST_TURNED_IN and leaving the log; all on PLAYER_LEVEL_UP
+- L225 a level up with the page open keeps its text and rewards on screen and re-reads them
+- L239 a level up forgets load confirmations: a reward missing just after it stays provisional, then fills in
+- L260 a level up in combat, the window shut and reopened in combat: the page keeps its text and rewards
+- L276 the last quest leaving the log: no current page, no reads for it on later item events
+- L297 data events with the window shut don't re-read (no SetSelectedQuest); the next opening does
+- L321 select-read-restore leaves the game's selection as it was
+- L329 the page: title, chips, objective, goals, description, rewards, XP plate, scroll reset
+- L424 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
+- L461 money text: the client's coin string, else the plain fallback
+- L474 a goal that only repeats the objective sentence is left out; counted goals stay
 
 ### tests/test_dispatch.lua (250 lines, 1 tests)
 dispatch: what each event with more than one handler does, in order (docs/history/RESTRUCTURE-PLAN.md 5.1). The add-on loads with every ns.On registration
@@ -76,7 +77,7 @@ drawer (build 2): the chain pane inside the wider window: want / sync, the windo
 - L316 ns.PaneCan: Questie absent, its database alone, loading, ready with and without a chain
 - L343 Questie becoming ready later opens the pane without a new selection
 
-### tests/test_gate.lua (151 lines, 6 tests)
+### tests/test_gate.lua (178 lines, 7 tests)
 gate: the model is rebuilt only when it changes (an event that changes nothing keeps it and draws nothing); XP alone moves the bar and the tray, a level change
   takes the full path; the refreshes that used to ride along on every rebuild have their own triggers; nothing redraws for an item while...
 - L31 an event that changes nothing keeps the model and draws nothing
@@ -85,6 +86,7 @@ gate: the model is rebuilt only when it changes (an event that changes nothing k
 - L101 hidden, task, bounty and repeated entries never make the watchdog rebuild
 - L123 standing and UI scale have their own triggers
 - L137 an item arriving while the window is hidden redraws nothing; showing draws it
+- L153 ns.Place, ns.Anchor and K.PlaceText skip a repeat; a region moved behind their back is caught
 
 ### tests/test_golden.lua (560 lines, 4 tests)
 golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Eight states (the mock's four quests, the abandon popup, every idea off, a search

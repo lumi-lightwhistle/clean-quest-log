@@ -66,23 +66,24 @@ end
 -- text a little lower, so its capitals centre on it.
 local function at(region, h, x, fromRight)
 	local y = L.head.mid -- units down from a header's top
-	if region:GetObjectType() == "FontString" then
+	if region.isText == nil then
+		region.isText = region:GetObjectType() == "FontString"
+	end
+	if region.isText then
 		local _, size = region:GetFont()
 		y = y + L.head.ink * (size or 0) / L.k
 	end
-	region:ClearAllPoints()
 	if fromRight then
-		region:SetPoint("RIGHT", h, "TOPRIGHT", -U(x), -U(y))
+		ns.Anchor(region, "RIGHT", h, "TOPRIGHT", -U(x), -U(y))
 	else
-		region:SetPoint("LEFT", h, "TOPLEFT", U(x), -U(y))
+		ns.Anchor(region, "LEFT", h, "TOPLEFT", U(x), -U(y))
 	end
 end
 ns.HeadAt = at
 
 -- A tab hangs from the header's top, covering the fill and foot line (its underline sits on the line's gold).
 local function tabAt(b, h, x)
-	b:ClearAllPoints()
-	b:SetPoint("TOPLEFT", h, "TOPLEFT", U(x), 0)
+	ns.Anchor(b, "TOPLEFT", h, "TOPLEFT", U(x), 0)
 end
 
 -- With `hoverFill` (the Map tab) a tab also lights under the mouse: L.pageHead.map's hover (white) when shut, onHover

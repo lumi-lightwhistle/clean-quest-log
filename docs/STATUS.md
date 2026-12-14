@@ -20,8 +20,9 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   shut and open, `lastError` nil throughout; every pane drew; list scroll, search and clear, selecting a dungeon quest
   and a chain quest, the four tabs, a step pick and unpick, unlock, a seam drag and back (304/414/304 restored).
 - Client profiler (C_AddOnProfiler): 0.039 ms a frame with the window open and idle; peak 15 ms (login / first open).
-- Offline perf: 6 of the plan's 15 per-action targets met; the rest got cheaper but not enough (unrelated item event
-  1,013 unchanged, idle 205 vs 40, open/select/search/drag over). Report republished with the results.
+- Perf follow-up (14 Dec): item events re-read the page only for an item it waits on; `ns.Place`, `ns.Anchor`,
+  `K.PlaceText` skip repeats (checked by `ns.Checks` in tests); row parts and XP bands trimmed. Session 37,329 ->
+  29,987 widget calls; budget rewritten. Still over target: idle (the dash march), open, search, relayout.
 - B4 can't be built: this client has no `TextureCoordTranslation` (it makes a plain Animation); the march stays as is.
   B5 not needed: `C_AddOnProfiler` exists.
 - Not checked in game: an XP gain or level-up with the pane open, level 60, combat during a chain glide.

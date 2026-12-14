@@ -13,10 +13,18 @@ local mt = getmetatable(UIParent)
 local origIndex = mt.__index
 local INSTALL = MODE == "count"
 local gi = debug.getinfo
-local function fromAddOn()
+local SITES = PROF_SITES -- set: each call is also counted under the add-on function that made it (P.sites)
+local function fromAddOn(widget)
 	local i = gi(3, "S")
 	local s = i and i.short_src or ""
-	return not (s:find("/tests/", 1, true) or s:find("profile.lua", 1, true))
+	if s:find("/tests/", 1, true) or s:find("profile.lua", 1, true) then
+		return false
+	end
+	if widget and SITES and P.sites then
+		local k = s:gsub("^.*/Clean Quest Log/", "") .. ":" .. (i.linedefined or 0)
+		P.sites[k] = (P.sites[k] or 0) + 1
+	end
+	return true
 end
 local wrapped = {}
 if INSTALL then mt.__index = function(self, key)
@@ -26,7 +34,7 @@ if INSTALL then mt.__index = function(self, key)
 		if not w then
 			local f = v
 			w = function(...)
-				if P.on and fromAddOn() then
+				if P.on and fromAddOn(true) then
 					local c = P.calls
 					c[key] = (c[key] or 0) + 1
 				end
@@ -207,7 +215,7 @@ function P.measure(name, fn, opts)
 		WOW.Advance(1.1)
 	end
 	P.settled = true
-	P.calls, P.api = {}, {}
+	P.calls, P.api, P.sites = {}, {}, {}
 	P.pself, P.pincl, P.palloc = {}, {}, {}
 	if T.reads then
 		T.reads.public, T.reads.internal = 0, 0
@@ -231,7 +239,7 @@ function P.measure(name, fn, opts)
 	local kb1 = collectgarbage("count")
 	collectgarbage("restart")
 	local r = { pself = P.pself, pincl = P.pincl, palloc = P.palloc, name = name, ok = ok, err = (not ok) and tostring(err) or nil, ms = (t1 - t0) * 1000,
-		kb = kb1 - kb0, calls = copy(P.calls), api = copy(P.api), newObjects = frameCount() - frames0,
+		kb = kb1 - kb0, calls = copy(P.calls), api = copy(P.api), sites = SITES and copy(P.sites) or nil, newObjects = frameCount() - frames0,
 		questie = T.reads and (T.reads.public + T.reads.internal) or 0, onUpdates = onUpdates(), group = opts.group }
 	P.results[#P.results + 1] = r
 	return r

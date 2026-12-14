@@ -193,11 +193,16 @@ end
 
 local CENTRE = { white = C.white, tag = C.xpfTag, green = C.xpfDashGreen, max = C.xpfMax }
 
+-- t.off: hidden here last frame (motion runs every frame; an idle bar's bands stay hidden without a call).
 local function band(t, b, c)
 	if not b then
-		t:Hide()
+		if not t.off then
+			t:Hide()
+			t.off = true
+		end
 		return
 	end
+	t.off = false
 	inFill(t, b.x0, 0, b.x1 - b.x0, L.xpf.fill.f)
 	t:SetTexCoord(b.u0, b.u1, 0, 1)
 	t:SetVertexColor(c[1], c[2], c[3], c[4] * b.a)
@@ -216,7 +221,10 @@ local function motion(Y, now)
 	end
 	band(Y.glint, m.glint, C.xpfGlint)
 	band(Y.sweep, m.sweep, C.xpfSweep)
-	Y.pulse:SetShown(m.pulse ~= nil)
+	if Y.pulseOn ~= (m.pulse ~= nil) then
+		Y.pulseOn = m.pulse ~= nil
+		Y.pulse:SetShown(Y.pulseOn)
+	end
 	if m.pulse then
 		Y.pulse:SetAlpha(m.pulse)
 	end

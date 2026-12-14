@@ -70,18 +70,30 @@ end
 
 -- Shows fs with `text` at line `top` in `anchor` (units): a smaller font on a line of `rowFont` (default: its own size)
 -- shares its baseline; it ends at `right`, else starts at `left`; `room` (default 9999) cuts it. Returns its width.
+-- A shown fs asked for the same again keeps what it has (fs.textMemo; K.Move, the one other mover, clears it).
 function K.PlaceText(fs, anchor, text, size, c, top, rowFont, left, right, room, family)
+	local m = fs.textMemo
+	if m and m.anchor == anchor and m.text == text and m.size == size and m.c == c and m.top == top
+		and m.rowFont == rowFont and m.left == left and m.right == right and m.room == room and m.family == family
+		and m.k == L.k and fs:IsShown() then
+		if ns.Checks.Text then
+			ns.Checks.Text(fs, m)
+		end
+		return m.w
+	end
+	fs.textMemo = nil
 	ns.SetFontSize(fs, size, family)
 	fs:SetTextColor(c[1], c[2], c[3])
 	fs:ClearAllPoints()
 	local y = top + ((rowFont or size) - size) * L.tray.base
 	local w = K.Fit(fs, text, room or 9999)
-	if right then
-		fs:SetPoint("TOPRIGHT", anchor, "TOPLEFT", U(right), -U(y))
-	else
-		fs:SetPoint("TOPLEFT", anchor, "TOPLEFT", U(left), -U(y))
-	end
+	local point, x = right and "TOPRIGHT" or "TOPLEFT", U(right or left)
+	fs:SetPoint(point, anchor, "TOPLEFT", x, -U(y))
 	fs:Show()
+	m = m or {}
+	fs.textMemo = m
+	m.anchor, m.text, m.size, m.c, m.top, m.rowFont, m.left, m.right = anchor, text, size, c, top, rowFont, left, right
+	m.room, m.family, m.k, m.w, m.point, m.x, m.y = room, family, L.k, w, point, x, -U(y)
 	return w
 end
 

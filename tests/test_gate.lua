@@ -149,3 +149,30 @@ T.test("an item arriving while the window is hidden redraws nothing; showing dra
 	T.ok(page[1] >= 1, "showing draws the page")
 	T.ok(tray[1] >= (ns.DrawerIsOpen() and 1 or 0), "and the tray when the pane shows")
 end)
+
+T.test("ns.Place, ns.Anchor and K.PlaceText skip a repeat; a region moved behind their back is caught", function()
+	local ns = open()
+	local f = ns.frame
+	local t = f:CreateTexture()
+	local calls, clear = 0, t.ClearAllPoints
+	t.ClearAllPoints = function(...)
+		calls = calls + 1
+		return clear(...)
+	end
+	ns.Place(t, f, 1, 2, 3, 4)
+	ns.Place(t, f, 1, 2, 3, 4)
+	T.eq(calls, 1, "the repeat Place made no calls")
+	ns.Anchor(t, "LEFT", f, "LEFT", 5, 6)
+	ns.Anchor(t, "LEFT", f, "LEFT", 5, 6)
+	T.eq(calls, 2, "the repeat Anchor made no calls")
+	ns.Place(t, f, 1, 2, 3, 4)
+	T.eq(calls, 3, "an Anchor in between: Place places again")
+	t:SetPoint("CENTER", f, "CENTER", 0, 0)
+	T.ok(not pcall(ns.Place, t, f, 1, 2, 3, 4), "a region moved by other code is caught")
+	local fs = f:CreateFontString()
+	local K = ns.DrawerKit
+	local w = K.PlaceText(fs, f, "Hello", 10, ns.C.gold, 3, nil, 4)
+	T.eq(K.PlaceText(fs, f, "Hello", 10, ns.C.gold, 3, nil, 4), w, "a repeat keeps the width")
+	fs:SetText("Changed")
+	T.ok(not pcall(K.PlaceText, fs, f, "Hello", 10, ns.C.gold, 3, nil, 4), "text changed by other code is caught")
+end)

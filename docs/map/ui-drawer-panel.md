@@ -29,13 +29,13 @@ F: trayClose, trayPartyIcon, trayPartyHit
 - **A pick's close X** L71: makeTrayClose L73, K.TrayClose L93
 - **A picked step's party** L104: partyEnter L106, partyLeave L125, K.MakeTrayParty L131, K.TrayParty L146
 
-## UI/Drawer/Panel/TabKit.lua (192 lines)
+## UI/Drawer/Panel/TabKit.lua (193 lines)
 the chain panel's drawing kit: pools of font strings, textures, item buttons and hover boxes a tab draws with, and the helpers that place them (units).
   TrayTabs.lua and TrayLists.lua draw the tabs with them.
 - **Pools** L11: text L14, solid L17, icon L20, swirl L23, rail L26, digit L29, item L34, rule L39, hit L42, regions L51, K.Pool L63, K.Get L67, K.Begin L79,
   K.Done L83
-- **Drawing helpers (units in the pool's parent)** L95: K.Put L99, K.Move L105, K.Caps L110, K.Solid L114, K.Icon L122, K.Swirl L132, K.Hit L142, K.ItemColour
-  L156, item L167, K.ItemName L181
+- **Drawing helpers (units in the pool's parent)** L95: K.Put L99, K.Move L105, K.Caps L111, K.Solid L115, K.Icon L123, K.Swirl L133, K.Hit L143, K.ItemColour
+  L157, item L168, K.ItemName L182
 
 ## UI/Drawer/Panel/TrayTabs.lua (386 lines)
 the chain's tabbed panel. With a chain shown and nothing picked, the selection panel (Tray.lua) is four tabs: Overview, Route, Rewards and XP & rep

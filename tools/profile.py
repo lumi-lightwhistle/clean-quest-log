@@ -5,6 +5,7 @@ Usage: python tools/profile.py                  widget calls, API calls, garbage
        python tools/profile.py --write-budget   writes today's counts as the budget (after a milestone earns it)
        python tools/profile.py --mode sample    the add-on functions with the most self samples (where time goes)
        python tools/profile.py --json           the raw results
+       python tools/profile.py --sites TEXT     for actions whose name contains TEXT: calls by the add-on function making them
 
 Widget calls are the C-boundary crossings the add-on makes (methods on frames, textures, font strings): the best
 offline proxy for frame time. Counts come from "count" mode, garbage and time from "time" mode (no wrappers, the
@@ -21,13 +22,14 @@ BUDGET = ROOT / "tests" / "perf-budget.json"
 SLACK = 1.05  # a budget is exceeded only above 105% (+2 calls)
 
 
-def run(mode, big=0, root=ROOT):
+def run(mode, big=0, root=ROOT, sites=False):
     from lupa import lua51
     lua = lua51.LuaRuntime(unpack_returned_tuples=True)
     g = lua.globals()
     g.CQL_ROOT = root.as_posix()
     g.PROF_MODE = mode
     g.PROF_BIG = big
+    g.PROF_SITES = sites
     g.hrclock = time.perf_counter
     for name in ("wow.lua", "harness.lua", "profile.lua"):
         lua.execute('dofile("%s")' % (root / "tests" / name).as_posix())
@@ -72,6 +74,7 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write-budget", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--sites", metavar="TEXT")
     a = ap.parse_args()
     if a.check or a.write_budget:
         cnt = run("count")
@@ -85,6 +88,13 @@ def main():
             print("FAIL " + f)
         print("perf budget: %d actions, %d over" % (len(cnt["results"]), len(fails)))
         return 1 if fails else 0
+    if a.sites:
+        for r in run("count", sites=True)["results"]:
+            if a.sites.lower() in r["name"].lower():
+                print("%s: %d widget calls" % (r["name"], counts(r)[0]))
+                for k, v in sorted(r["sites"].items(), key=lambda kv: -kv[1])[:20]:
+                    print("%8d  %s" % (v, k))
+        return 0
     if a.mode == "sample":
         out = run("sample")
         if a.json:

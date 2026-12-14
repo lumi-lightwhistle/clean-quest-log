@@ -102,8 +102,9 @@ removed with their feature in `tools/names-removed.txt`.
 `python tools/profile.py` replays a 34-action session on the stub (`tests/profile.lua`) and counts each action's
 widget calls, API calls, garbage and time. `--check` fails when an action's widget or API calls pass
 `tests/perf-budget.json` by more than 5 % (and 2 calls); prereview and CI run it. `--write-budget` rewrites the
-budget, only when a change earns it (say so in `docs/STATUS.md`). `--mode sample` shows where time goes. The stub
-isn't the game: compare runs with each other.
+budget, only when a change earns it (say so in `docs/STATUS.md`). `--mode sample` shows where time goes;
+`--sites TEXT` who makes an action's calls. The stub isn't the game: compare runs. `ns.Place`, `ns.Anchor`,
+`K.PlaceText` skip repeats; in tests `ns.Checks` errors on a stale skip.
 
 ## Break check
 `python tools/break_check.py [suite ...]` copies the add-on to a temporary folder, makes each suite's text change

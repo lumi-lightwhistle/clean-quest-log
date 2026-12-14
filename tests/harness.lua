@@ -34,6 +34,36 @@ function T.Load(opts)
 		chunk("CleanQuestLog", ns)
 	end
 	T.ns = ns
+	-- ns.Place skips a repeat of its last arguments: check the region really is still where that put it (a region
+	-- moved by other code would be left stale by the skip).
+	ns.Checks.Place = function(r, parent, x, y, w, h)
+		local p = r._points
+		local ok = #p == 1 and p[1][1] == "TOPLEFT" and p[1][2] == parent and p[1][3] == "TOPLEFT"
+			and math.abs(p[1][4] - x) < 1e-6 and math.abs(p[1][5] - y) < 1e-6
+			and (not w or math.abs((r._w or -1) - w) < 1e-6) and (not h or math.abs((r._h or -1) - h) < 1e-6)
+		if not ok then
+			error("ns.Place skipped a region that other code moved", 2)
+		end
+	end
+	ns.Checks.Anchor = function(r, point, rel, relPoint, x, y)
+		local p = r._points
+		if not (#p == 1 and p[1][1] == point and p[1][2] == rel and p[1][3] == relPoint
+			and math.abs(p[1][4] - x) < 1e-6 and math.abs(p[1][5] - y) < 1e-6) then
+			error("ns.Anchor skipped a region that other code moved", 2)
+		end
+	end
+	-- K.PlaceText skips a repeat too: the text, anchor, width, colour and size must still be what it set.
+	ns.Checks.Text = function(fs, m)
+		local p, k = fs._points, ns.Layout.k
+		local c, col, font = m.c, fs._color or {}, fs._font or {}
+		local ok = #p == 1 and p[1][1] == m.point and p[1][2] == m.anchor and math.abs(p[1][4] - m.x) < 1e-6
+			and math.abs(p[1][5] - m.y) < 1e-6 and fs._text == (m.text ~= nil and tostring(m.text) or nil)
+			and math.abs((fs._w or -1) - m.w * k) < 1e-6 and col[1] == c[1] and col[2] == c[2] and col[3] == c[3]
+			and math.abs((font[2] or -1) - m.size * k) < 1e-6
+		if not ok then
+			error("K.PlaceText skipped a font string that other code changed", 2)
+		end
+	end
 	-- The suites check the mock's geometry: the window at the mock's pane widths, unless opts.widths asks for the
 	-- add-on's own default (the pane-size round, 13 Dec 2026: tests/test_widths.lua).
 	if not opts.widths and ns.Layout then

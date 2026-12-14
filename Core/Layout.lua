@@ -182,9 +182,26 @@ function ns.U(v)
 	return v * L.k
 end
 
--- Place a region by a mock box: TOPLEFT of `parent` at (x, -y), size w x h (nil keeps that dimension).
+-- Place a region by a mock box: TOPLEFT of `parent` at (x, -y), size w x h (nil keeps that dimension). The same
+-- arguments again skip the four calls (region.placeMemo): a region placed here is moved only through here.
+-- The memos' checks: empty in game; the offline test stub fills Place, Anchor and Text to catch a stale skip.
+ns.Checks = {}
+
 function ns.Place(region, parent, x, y, w, h)
 	local k = L.k
+	local m = region.placeMemo
+	if m and m.p == parent and m.x == x and m.y == y and m.w == w and m.h == h and m.k == k then
+		if ns.Checks.Place then
+			ns.Checks.Place(region, parent, x * k, -y * k, w and w * k, h and h * k)
+		end
+		return
+	end
+	if not m then
+		m = {}
+		region.placeMemo = m
+	end
+	m.p, m.x, m.y, m.w, m.h, m.k = parent, x, y, w, h, k
+	region.anchorMemo = nil
 	region:ClearAllPoints()
 	region:SetPoint("TOPLEFT", parent, "TOPLEFT", x * k, -y * k)
 	if w then
@@ -193,6 +210,25 @@ function ns.Place(region, parent, x, y, w, h)
 	if h then
 		region:SetHeight(h * k)
 	end
+end
+
+-- One anchor (pixels): ClearAllPoints + SetPoint, skipped when this already put region there (region.anchorMemo).
+function ns.Anchor(region, point, rel, relPoint, x, y)
+	local m = region.anchorMemo
+	if m and m.point == point and m.rel == rel and m.relPoint == relPoint and m.x == x and m.y == y then
+		if ns.Checks.Anchor then
+			ns.Checks.Anchor(region, point, rel, relPoint, x, y)
+		end
+		return
+	end
+	if not m then
+		m = {}
+		region.anchorMemo = m
+	end
+	m.point, m.rel, m.relPoint, m.x, m.y = point, rel, relPoint, x, y
+	region.placeMemo = nil
+	region:ClearAllPoints()
+	region:SetPoint(point, rel, relPoint, x, y)
 end
 
 function ns.PlaceBox(region, parent, box)

@@ -1,9 +1,9 @@
-break check 2026-12-14 00:38
+break check 2026-12-14 00:54
 ok   abandon: Accept abandons whatever quest is staged in UI/Popups/Abandon.lua: 1 test(s) failed, on 'a staged quest other than ours means no AbandonQuest' in a staged quest other than ours means no AbandonQuest
 ok   chain: a step on the current step counted as done in Data/ChainRules.lua: 1 test(s) failed, on 'a same-step sibling ordered before the current quest is marked next' in a same-step sibling ordered before the current quest is marked next
 ok   chainrows: a thread runs into the next bead in UI/Drawer/Chain/ChainRender.lua: 1 test(s) failed, on 'to the next bead' in threads (the beads round): dim green behind you, whole dashes from yours on; numbered and plain; path off: none
 ok   check: p from the screen width in App/Check.lua: 4 test(s) failed, on 'FAIL|r window in pixels' in window shown: boxes, absolute size and snapshot
-ok   details: unconfirmed or unnamed reads cached as final in Data/Details.lua: 12 test(s) failed, on 'not cached' in a delayed reward stays provisional, isn't cached, and fills in while the page stays open (HaveQuestRewardData present)
+ok   details: unconfirmed or unnamed reads cached as final in Data/Details.lua: 13 test(s) failed, on 'not cached' in a delayed reward stays provisional, isn't cached, and fills in while the page stays open (HaveQuestRewardData present); every item event re-reads an uncached page in Data/Details.lua: 1 test(s) failed, on "an item the page doesn't show: no read" in an item event re-reads only for an item the page waits on
 ok   dispatch: QUEST_TURNED_IN's second handler runs first in Core/Core.lua: 1 test(s) failed, on 'dispatch trace differs from tests/golden/dispatch.trace' in each event with more than one handler: the calls, in order, as recorded at R2
 ok   drawer: the face below the drawer in UI/Frame/Window.lua: 2 test(s) failed, on 'face at L+10' in draw order and input after ApplyLevels
 ok   gate: every request rebuilds and redraws in Data/Snapshot.lua: 2 test(s) failed, on 'the same model' in an event that changes nothing keeps the model and draws nothing

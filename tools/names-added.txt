@@ -183,3 +183,5 @@ ns.PlaceCorner
 ns.StopCorner
 ns.PlaceHeightDim
 ns.ShowResizeDims  13 Dec  UI/Frame/Resize.lua: the widths readout (and the height's, from the corner)
+ns.Checks         C9  Core/Layout.lua: the place/anchor/text memos' checks (filled by the test stub only)
+ns.Anchor         C9  Core/Layout.lua: one anchor, skipped when already there (the header's items)

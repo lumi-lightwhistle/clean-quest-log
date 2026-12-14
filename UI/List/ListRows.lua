@@ -195,8 +195,11 @@ local function makeRow(area)
 	return row
 end
 
+-- A quest row's own parts (chain, tag, check, type icons, XP icon, band) are set by K.FillQuest, which always follows
+-- for a quest row; they are hidden here only when a row stops being one (or is new).
 local function showParts(row, kind)
-	if row.kind == kind then
+	local was = row.kind
+	if was == kind then
 		return
 	end
 	row.kind, row.memo = kind, nil
@@ -204,17 +207,19 @@ local function showParts(row, kind)
 	row.icon:SetShown(zone)
 	row.name:SetShown(zone)
 	row.count:SetShown(zone)
-	row.chain:SetShown(false)
 	row.title:SetShown(quest)
-	row.tag:SetShown(false)
-	row.check:SetShown(false)
-	for _, t in ipairs(row.types) do
-		t:Hide()
-	end
 	row.right:SetShown(quest)
-	row.xpIcon:Hide()
 	row.none:SetShown(kind == "none")
-	row.sel:Hide()
+	if not quest and (was == nil or was == "quest") then
+		row.chain:Hide()
+		row.tag:Hide()
+		row.check:Hide()
+		for _, t in ipairs(row.types) do
+			t:Hide()
+		end
+		row.xpIcon:Hide()
+		row.sel:Hide()
+	end
 end
 
 -- The title and its tag in the quest's colour (white when selected under `light`); returns name, tag.

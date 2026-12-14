@@ -1,10 +1,10 @@
 {
  "Login: load files + build every frame": {
-  "widget": 5724,
+  "widget": 5700,
   "api": 201
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 3339,
+  "widget": 2995,
   "api": 527
  },
  "Idle 1 s, window closed": {
@@ -20,99 +20,99 @@
   "api": 0
  },
  "GET_ITEM_INFO_RECEIVED, window closed": {
-  "widget": 1,
-  "api": 1
+  "widget": 0,
+  "api": 0
  },
  "BAG_UPDATE_DELAYED, window closed": {
   "widget": 0,
   "api": 0
  },
  "Open the window (L), first time": {
-  "widget": 2103,
+  "widget": 1746,
   "api": 424
  },
  "Idle 1 s, window open (ticker, watchdog, OnUpdates)": {
-  "widget": 205,
+  "widget": 145,
   "api": 181
  },
  "Idle 1 s, window open (again)": {
-  "widget": 205,
+  "widget": 145,
   "api": 181
  },
  "One frame, window open and idle (OnUpdate pass)": {
-  "widget": 8,
+  "widget": 5,
   "api": 1
  },
  "Close the window": {
-  "widget": 91,
+  "widget": 23,
   "api": 1
  },
  "Open the window again": {
-  "widget": 1663,
+  "widget": 1256,
   "api": 52
  },
  "Select another quest (click its row)": {
-  "widget": 1243,
+  "widget": 934,
   "api": 136
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 1527,
+  "widget": 1130,
   "api": 67
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
-  "widget": 114,
+  "widget": 81,
   "api": 861
  },
  "10 x QUEST_LOG_UPDATE in one frame, window open (+0.55 s)": {
-  "widget": 127,
+  "widget": 94,
   "api": 738
  },
  "Idle 0.55 s, window open (baseline for the two above)": {
-  "widget": 111,
+  "widget": 78,
   "api": 29
  },
  "PLAYER_XP_UPDATE, window open": {
-  "widget": 10,
+  "widget": 7,
   "api": 354
  },
  "UNIT_QUEST_LOG_CHANGED player, window open": {
-  "widget": 11,
+  "widget": 8,
   "api": 356
  },
  "GET_ITEM_INFO_RECEIVED, window open": {
-  "widget": 1013,
-  "api": 25
+  "widget": 277,
+  "api": 7
  },
  "QUEST_WATCH_LIST_CHANGED, window open": {
-  "widget": 18,
+  "widget": 16,
   "api": 358
  },
  "Wheel one notch on the list (+0.25 s glide)": {
-  "widget": 403,
+  "widget": 380,
   "api": 20
  },
  "Wheel one notch on the page (+0.25 s glide)": {
-  "widget": 60,
+  "widget": 45,
   "api": 13
  },
  "Search: type 'the' (3 keystrokes)": {
-  "widget": 1861,
+  "widget": 1612,
   "api": 25
  },
  "Search: clear": {
-  "widget": 552,
+  "widget": 475,
   "api": 5
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 933,
+  "widget": 722,
   "api": 208
  },
  "Map button: shut the chain pane": {
-  "widget": 254,
+  "widget": 138,
   "api": 25
  },
  "Map button: open the chain pane": {
-  "widget": 821,
+  "widget": 528,
   "api": 178
  },
  "Hover the XP bar 1 s": {
@@ -120,19 +120,19 @@
   "api": 0
  },
  "Relayout once (one step of a corner or edge drag)": {
-  "widget": 1353,
+  "widget": 1044,
   "api": 35
  },
  "Relayout 10 steps (10 frames of a drag)": {
-  "widget": 13122,
+  "widget": 10074,
   "api": 351
  },
  "Hover the XP bar 1 s (XPTips owner)": {
-  "widget": 364,
+  "widget": 304,
   "api": 202
  },
  "Close the window (end)": {
-  "widget": 91,
+  "widget": 23,
   "api": 1
  }
 }

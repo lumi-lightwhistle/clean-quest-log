@@ -9,10 +9,10 @@ quest log -> plain tables (zones, quests, ready, XP, tags, goals), keeping it cu
   S.Watchdog L333
 - **The membership report for /cql check <questID>** L340: S.Report L342
 
-## Data/Details.lua (172 lines)
+## Data/Details.lua (192 lines)
 the selected quest's details as the page shows them, cached by quest, with the re-read events.
 - **A read is final (cached) or provisional (shown, never cached)** L6: confirmed L13, itemList L22, read L39, request L61, D.Open L85, D.Get L107, D.Reread
-  L111, Snap.Drop L129
+  L111, Snap.Drop L129, waitsFor L143
 
 ## Data/Questie.lua (399 lines)
 the Questie bridge: NPC and object places, the XP fallback and the chain walk. Every Questie call is pcall'd; without Questie ready there is no turn-in line, no

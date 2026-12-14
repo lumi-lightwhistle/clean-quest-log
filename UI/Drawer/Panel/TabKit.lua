@@ -103,6 +103,7 @@ function K.Put(p, s, size, c, top, rowFont, left, right, room)
 end
 
 function K.Move(p, fs, x, y)
+	fs.textMemo = nil
 	fs:ClearAllPoints()
 	fs:SetPoint("TOPLEFT", p.parent, "TOPLEFT", U(x), -U(y))
 end

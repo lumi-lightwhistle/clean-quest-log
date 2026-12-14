@@ -168,6 +168,33 @@ T.test("an item without a name keeps the read provisional until GET_ITEM_INFO_RE
 	T.ok(D.cache[ID] and D.cache[ID].final)
 end)
 
+T.test("an item event re-reads only for an item the page waits on", function()
+	local ns, q = setup({})
+	item(3002, "Runed Ring", false)
+	q.choices = { 3002 }
+	WOW.rewardData[ID] = true
+	ns.Show()
+	local reads, money = 0, GetQuestLogRewardMoney
+	GetQuestLogRewardMoney = function(...)
+		reads = reads + 1
+		return money(...)
+	end
+	WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
+	T.eq(reads, 0, "an item the page doesn't show: no read")
+	WOW.Fire("GET_ITEM_INFO_RECEIVED", 3002, true)
+	T.eq(reads, 1, "the unnamed choice: one read")
+	WOW.LoadItem(3002)
+	T.ok(ns.Snapshot.Details.cache[ID], "named: cached")
+	WOW.rewardData[6804] = false
+	WOW.quests[6804].desc = "Water."
+	ns.SelectQuest(6804)
+	reads = 0
+	WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
+	T.eq(reads, 0, "waiting only on reward data: items don't re-read")
+	WOW.Fire("QUEST_DATA_LOAD_RESULT", 6804, true)
+	T.eq(reads, 1, "the reward data does")
+end)
+
 T.test("entries dropped on QUEST_REMOVED, QUEST_TURNED_IN and leaving the log; all on PLAYER_LEVEL_UP", function()
 	local ns = setup({})
 	WOW.rewardData[ID], WOW.rewardData[6804], WOW.rewardData[6805] = true, true, true

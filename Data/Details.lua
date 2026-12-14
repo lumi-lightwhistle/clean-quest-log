@@ -138,9 +138,29 @@ ns.On("QUEST_DATA_LOAD_RESULT", function(_, id, success)
 		D.Reread(id)
 	end
 end)
-ns.On("GET_ITEM_INFO_RECEIVED", function()
-	if D.current and not D.cache[D.current] then
-		D.Reread(D.current)
+-- Whether item itemID can change read e: an incomplete read retries on any item; a read waiting only on reward data
+-- (QUEST_DATA_LOAD_RESULT brings that) on none; otherwise only one of its unnamed items (or one with no ID).
+local function waitsFor(e, itemID)
+	if not (e and e.selected and e.desc ~= nil) then
+		return true
+	end
+	if e.named then
+		return false
+	end
+	for _, list in ipairs({ e.choices, e.rewards }) do
+		for _, it in ipairs(list) do
+			if (not it.name or it.name == "" or not it.texture) and (not it.itemID or it.itemID == itemID) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+ns.On("GET_ITEM_INFO_RECEIVED", function(_, itemID)
+	local id = D.current
+	if id and not D.cache[id] and waitsFor(D.last[id], itemID) then
+		D.Reread(id)
 	end
 end)
 ns.On("PLAYER_REGEN_ENABLED", function()
