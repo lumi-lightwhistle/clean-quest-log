@@ -12,6 +12,23 @@ local U = ns.U
 ----------------------------------------
 -- Ink rules (rules idea)
 ----------------------------------------
+-- The title's rules (B.rule): the knot and a line each side, hidden until placed.
+function K.BuildRules(B, content)
+	local R = L.rules
+	B.rule = {
+		left = ns.Solid(content, "ARTWORK", C.rule[1], C.rule[2], C.rule[3], 1),
+		right = ns.Solid(content, "ARTWORK", C.rule[1], C.rule[2], C.rule[3], 1),
+		knot = content:CreateTexture(nil, "ARTWORK", nil, 1),
+	}
+	ns.Media(B.rule.knot, "RuleKnot")
+	B.rule.knot:SetSize(U(R.knot.w), U(R.knot.h))
+	B.rule.left:SetHeight(U(R.line))
+	B.rule.right:SetHeight(U(R.line))
+	for _, t in pairs(B.rule) do
+		t:Hide()
+	end
+end
+
 -- The title's rules: the knot and a line each side, in a band under the title (the block grows by R.pad).
 function K.PlaceTitleRules(ctx, top, th)
 	local content, W, x0 = ctx.content, ctx.W, ctx.x0
@@ -64,6 +81,21 @@ end
 -- Drop cap (dropcap idea): the letter in Morpheus over two lines; the words beside it measured with a hidden
 -- body-font string and drawn as two single lines; the rest wraps below.
 ----------------------------------------
+-- The drop cap's strings: the letter, the two lines beside it, the rest, and the hidden measuring string.
+function K.BuildDropCap(B, content)
+	B.cap = ns.Text(content, L.type.reading, C.link, ns.MORPHEUS, "OVERLAY", false)
+	B.cap:SetJustifyV("TOP")
+	B.capLines = { ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false),
+		ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false) }
+	B.capRest = K.Para(content, P.body, C.ink)
+	B.measure = ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false)
+	B.cap:Hide()
+	B.capLines[1]:Hide()
+	B.capLines[2]:Hide()
+	B.capRest:Hide()
+	B.measure:Hide()
+end
+
 local QUOTES = { ["\226\128\156"] = true, ["\226\128\157"] = true, ["\226\128\152"] = true, ["\226\128\153"] = true,
 	["\226\128\158"] = true, ["\194\171"] = true, ["\194\187"] = true }
 

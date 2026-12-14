@@ -217,6 +217,89 @@ local function showParts(row, kind)
 	row.sel:Hide()
 end
 
+-- The title and its tag in the quest's colour (white when selected under `light`); returns name, tag.
+local function fillTitle(row, q, isSel, cr, cg, cb)
+	local name, tag = Logic.RowTitleParts(q, rawget(_G, "COMPLETE"))
+	row.title:SetText(name)
+	row.tag:SetText(tag)
+	row.tag:SetShown(tag ~= "")
+	if isSel and ns.Idea("light") then
+		titleRGB(row, 1, 1, 1)
+	else
+		titleRGB(row, cr, cg, cb)
+	end
+	return name, tag
+end
+
+-- The right text (white XP with its icon, ice when ready, else the right colour); returns its width in units.
+local function fillRight(row, q, iconsOn)
+	local Q = L.quest
+	local rt, ready, isXP = Logic.RightText(q, iconsOn, ns.ListXP())
+	row.right:SetText(rt)
+	if isXP then
+		row.right:SetTextColor(C.xpWhite[1], C.xpWhite[2], C.xpWhite[3])
+	elseif ready then
+		row.right:SetTextColor(C.ice[1], C.ice[2], C.ice[3])
+	else
+		row.right:SetTextColor(C.right[1], C.right[2], C.right[3])
+	end
+	row.xpIcon:SetShown(isXP and true or false)
+	local rightW = rt ~= "" and row.right:GetStringWidth() / L.k or 0
+	if isXP then
+		rightW = rightW + Q.right.iconGap + Q.right.icon
+	end
+	return rightW
+end
+
+-- The title's width: whole, or cut with "..." to the room the check, type icons and right text leave; the check after.
+local function fitTitle(row, q, name, tag, rowW, tyW, rPad, rightW)
+	local Q = L.quest
+	local checkW = q.tracked and (Q.check.gap + Q.check.w) or 0
+	local tagW = tag ~= "" and row.tag:GetStringWidth() / L.k or 0
+	local avail = rowW - Q.padL - Q.ready.w - Q.ready.gap - checkW - tyW - rPad - rightW - Q.padR - tagW
+	avail = max(0, avail)
+	local natural = textW(row.title)
+	row.cut = natural > avail + 0.5 -- cut: the full name shows on hover
+	if row.cut then
+		cutName(row.title, name, avail)
+	else
+		row.title:SetWidth(U(natural))
+	end
+	row.check:ClearAllPoints()
+	row.check:SetPoint("LEFT", tag ~= "" and row.tag or row.title, "RIGHT", U(Q.check.gap), 0)
+	row.check:SetShown(q.tracked and true or false)
+end
+
+-- The type icons, right to left from the right text's padding; the unused ones hidden.
+local function placeIcons(row, icons, rowW, rightW, rPad)
+	local Q = L.quest
+	local x = rowW - Q.padR - rightW - rPad
+	for n = #icons, 1, -1 do
+		local t = row.types[n]
+		ns.Media(t, ICON_MEDIA[icons[n]])
+		t:ClearAllPoints()
+		t:SetPoint("LEFT", row, "LEFT", U(x - Q.icons.size), 0)
+		t:Show()
+		x = x - Q.icons.size - Q.icons.gap
+	end
+	for n = #icons + 1, #row.types do
+		row.types[n]:Hide()
+	end
+end
+
+-- The selected row's band: the title highlight as the log draws an orange quest; with `light` the quest's colour.
+local function fillBand(row, isSel, cr, cg, cb)
+	row.sel:SetShown(isSel)
+	if isSel then
+		if ns.Idea("light") then
+			row.sel:SetVertexColor(cr, cg, cb, 1)
+		else
+			row.sel:SetVertexColor(SEL_BAND[1], SEL_BAND[2], SEL_BAND[3], 1)
+		end
+		row.sel:Show()
+	end
+end
+
 -- One quest row: pad 24, the chain-icon slot, title ("[59D] Name", cut with "..."; a ready quest's " (Complete)" after
 -- it, always whole), check 5 after it, type icons pushed right (pad 8, gap 3), right text (pad 10, or 6 after icons),
 -- pad 12. With the list XP setting on, a ready quest's right text is its XP: the game's XP icon, 2.5, a white number.
@@ -238,72 +321,17 @@ local function fillQuest(row, q, rowW)
 	m.q, m.isSel, m.chain, m.iconsOn, m.light, m.listXP, m.rowW, m.k = q, isSel, chainOn, iconsOn, light, listXP, rowW, L.k
 	row.chain:SetShown(chainOn)
 	local cr, cg, cb = ns.QuestTitleRGB(q)
-	local name, tag = Logic.RowTitleParts(q, rawget(_G, "COMPLETE"))
-	row.title:SetText(name)
-	row.tag:SetText(tag)
-	row.tag:SetShown(tag ~= "")
-	if isSel and ns.Idea("light") then
-		titleRGB(row, 1, 1, 1)
-	else
-		titleRGB(row, cr, cg, cb)
-	end
-	local rt, ready, isXP = Logic.RightText(q, iconsOn, ns.ListXP())
-	row.right:SetText(rt)
-	if isXP then
-		row.right:SetTextColor(C.xpWhite[1], C.xpWhite[2], C.xpWhite[3])
-	elseif ready then
-		row.right:SetTextColor(C.ice[1], C.ice[2], C.ice[3])
-	else
-		row.right:SetTextColor(C.right[1], C.right[2], C.right[3])
-	end
-	row.xpIcon:SetShown(isXP and true or false)
-	local rightW = rt ~= "" and row.right:GetStringWidth() / L.k or 0
-	if isXP then
-		rightW = rightW + Q.right.iconGap + Q.right.icon
-	end
+	local name, tag = fillTitle(row, q, isSel, cr, cg, cb)
+	local rightW = fillRight(row, q, iconsOn)
 	local icons = iconsOn and Logic.RowIcons(q) or {}
 	local tyW = 0
 	if #icons > 0 then
 		tyW = Q.icons.padL + #icons * Q.icons.size + (#icons - 1) * Q.icons.gap
 	end
 	local rPad = #icons > 0 and Q.icons.after or Q.right.padL
-	local checkW = q.tracked and (Q.check.gap + Q.check.w) or 0
-	local tagW = tag ~= "" and row.tag:GetStringWidth() / L.k or 0
-	local avail = rowW - Q.padL - Q.ready.w - Q.ready.gap - checkW - tyW - rPad - rightW - Q.padR - tagW
-	avail = max(0, avail)
-	local natural = textW(row.title)
-	row.cut = natural > avail + 0.5 -- cut: the full name shows on hover
-	if row.cut then
-		cutName(row.title, name, avail)
-	else
-		row.title:SetWidth(U(natural))
-	end
-	row.check:ClearAllPoints()
-	row.check:SetPoint("LEFT", tag ~= "" and row.tag or row.title, "RIGHT", U(Q.check.gap), 0)
-	row.check:SetShown(q.tracked and true or false)
-	-- icons, right to left from the right text's padding
-	local x = rowW - Q.padR - rightW - rPad
-	for n = #icons, 1, -1 do
-		local t = row.types[n]
-		ns.Media(t, ICON_MEDIA[icons[n]])
-		t:ClearAllPoints()
-		t:SetPoint("LEFT", row, "LEFT", U(x - Q.icons.size), 0)
-		t:Show()
-		x = x - Q.icons.size - Q.icons.gap
-	end
-	for n = #icons + 1, #row.types do
-		row.types[n]:Hide()
-	end
-	row.sel:SetShown(isSel)
-	if isSel then
-		-- The title highlight as the log draws an orange quest; with `light` it takes the quest's colour.
-		if ns.Idea("light") then
-			row.sel:SetVertexColor(cr, cg, cb, 1)
-		else
-			row.sel:SetVertexColor(SEL_BAND[1], SEL_BAND[2], SEL_BAND[3], 1)
-		end
-		row.sel:Show()
-	end
+	fitTitle(row, q, name, tag, rowW, tyW, rPad, rightW)
+	placeIcons(row, icons, rowW, rightW, rPad)
+	fillBand(row, isSel, cr, cg, cb)
 end
 
 local function fillZone(row, r)

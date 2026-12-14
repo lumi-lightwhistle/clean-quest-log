@@ -96,7 +96,7 @@ BREAKS = {
     "tray": {"old": "prev + (I.split - D.w) / 2, top", "new": "prev, top",
              "rule": "the divider before what a quest gives besides sits centred in its gap",
              "expect": "the divider centred: even each side"},
-    "turnin": {"old": "K.Add(ctx, 0, 4, meta, \"meta\", turnin)", "new": "K.Add(ctx, 0, 0, meta, \"meta\", turnin)",
+    "turnin": {"old": "meta = { mt = 0, mb = 4 }", "new": "meta = { mt = 0, mb = 0 }",
                "rule": "the turn-in line loses its 4-unit bottom margin", "expect": "turn in -> chain link"},
     "widths": {"old": "wing = { x = ds, w = dc }", "new": "wing = { x = ds, w = 0 }",
                "rule": "the chain pane keeps the mock's width", "expect": "the chain pane's width"},

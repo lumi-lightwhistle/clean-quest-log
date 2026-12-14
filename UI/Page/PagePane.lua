@@ -5,8 +5,6 @@ local L = ns.Layout
 local C = ns.C
 local F = ns.F
 
-local WHEEL = 49.5 -- three reading lines (L.type.adv.reading, 16.5) per wheel notch
-
 -- The page's text in the type scale (Core/Layout.lua L.type): title, heads, reading (text, goals), body (second lines).
 local TY = L.type
 local P = {
@@ -75,8 +73,28 @@ function K.EndPools(ctx)
 	end
 end
 
-function ns.BuildPage()
-	local f = ns.frame
+-- Corner guards: one texture flipped for the other corners, 20 x 20 one unit outside.
+local function buildCorners(pane)
+	F.corners = {}
+	local s, o = L.corner.size, L.corner.out
+	local specs = {
+		{ "TOPLEFT", -o, o, 0, 1, 0, 1 },
+		{ "TOPRIGHT", o, o, 1, 0, 0, 1 },
+		{ "BOTTOMLEFT", -o, -o, 0, 1, 1, 0 },
+		{ "BOTTOMRIGHT", o, -o, 1, 0, 1, 0 },
+	}
+	for _, c in ipairs(specs) do
+		local t = pane:CreateTexture(nil, "OVERLAY", nil, 7)
+		ns.Media(t, "CornerGuard")
+		t:SetSize(U(s), U(s))
+		t:SetPoint(c[1], pane, c[1], U(c[2]), U(c[3]))
+		t:SetTexCoord(c[4], c[5], c[6], c[7])
+		F.corners[#F.corners + 1] = t
+	end
+end
+
+-- The pane: parchment, edge burn, inner line, trim rings and corner guards.
+local function buildPane(f)
 	local pane = CreateFrame("Frame", nil, f)
 	F.page = pane
 	ns.PlaceBox(pane, f, L.page)
@@ -94,25 +112,12 @@ function ns.BuildPage()
 	burn:SetAllPoints(pane)
 	F.pageLine = ns.InnerLine(pane, 0, 0, 0, 0.6, "OVERLAY", 6)
 	F.pageTrim = ns.TrimRings(pane, "right") -- none over the frame's right border (or C2's seam)
-	-- Corner guards: one texture flipped for the other corners, 20 x 20 one unit outside.
-	F.corners = {}
-	local s, o = L.corner.size, L.corner.out
-	local specs = {
-		{ "TOPLEFT", -o, o, 0, 1, 0, 1 },
-		{ "TOPRIGHT", o, o, 1, 0, 0, 1 },
-		{ "BOTTOMLEFT", -o, -o, 0, 1, 1, 0 },
-		{ "BOTTOMRIGHT", o, -o, 1, 0, 1, 0 },
-	}
-	for _, c in ipairs(specs) do
-		local t = pane:CreateTexture(nil, "OVERLAY", nil, 7)
-		ns.Media(t, "CornerGuard")
-		t:SetSize(U(s), U(s))
-		t:SetPoint(c[1], pane, c[1], U(c[2]), U(c[3]))
-		t:SetTexCoord(c[4], c[5], c[6], c[7])
-		F.corners[#F.corners + 1] = t
-	end
+	buildCorners(pane)
+	return pane
+end
 
-	-- The scroll area: inset 0 / 2 / 8 / 0, clipping a content frame moved by the scroll offset.
+-- The scroll area: inset 0 / 2 / 8 / 0, clipping a content frame moved by the scroll offset; the fade-in.
+local function buildArea(f, pane)
 	local area = CreateFrame("Frame", nil, pane)
 	F.pageArea = area
 	ns.Place(area, f, L.ps.x, L.ps.y, L.ps.w, L.ps.h)
@@ -128,6 +133,11 @@ function ns.BuildPage()
 	fade:SetToAlpha(1)
 	fade:SetDuration(0.24)
 	fade:SetSmoothing("OUT")
+	return area, content
+end
+
+-- The slim scroll's track and thumb (dragged through ns.ThumbDrag) and the wheel's glide (L.ps.wheel a notch).
+local function buildScroll(pane, area)
 	local track = area:CreateTexture(nil, "OVERLAY", nil, 1)
 	F.pageTrack = track
 	track:SetColorTexture(C.pageThumb[1], C.pageThumb[2], C.pageThumb[3], 0.12) -- alpha
@@ -147,93 +157,31 @@ function ns.BuildPage()
 	end)
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
-		ns.Glide("page", K.PageOff, K.SetPageOff, -delta * WHEEL, math.max(0, (F.pageHeight or L.ps.h) - L.ps.h))
+		local wheel = L.ps.wheel
+		ns.Glide("page", K.PageOff, K.SetPageOff, -delta * wheel, math.max(0, (F.pageHeight or L.ps.h) - L.ps.h))
 	end)
+end
 
+-- The fixed blocks (F.pageBlocks), each built beside its place function: chain link and turn-in line in
+-- PageBlocks.lua, ink rules and drop cap in PageInk.lua; then the pools' empty lists.
+local function buildBlocks(content)
 	local B = {}
 	F.pageBlocks = B
 	B.title = para(content, P.title, C.title, ns.MORPHEUS)
 	B.objective = para(content, P.body, C.ink)
-	local link = CreateFrame("Button", nil, content)
-	B.link = link
-	link.icon = link:CreateTexture(nil, "ARTWORK")
-	ns.Media(link.icon, "ChainLink")
-	link.icon:SetSize(U(L.link.icon), U(L.link.icon))
-	link.text = ns.Text(link, P.small.size, C.link, nil, "OVERLAY", false)
-	link.under = link:CreateTexture(nil, "OVERLAY")
-	link.under:SetColorTexture(C.link[1], C.link[2], C.link[3], 1)
-	link.under:SetHeight(U(1))
-	link.under:SetPoint("TOPLEFT", link.text, "BOTTOMLEFT", 0, -U(1))
-	link.under:SetPoint("TOPRIGHT", link.text, "BOTTOMRIGHT", 0, -U(1))
-	link.under:Hide()
-	link:SetScript("OnEnter", function(self)
-		self.under:Show()
-	end)
-	link:SetScript("OnLeave", function(self)
-		self.under:Hide()
-	end)
-	link:SetScript("OnClick", function()
-		if ns.PaneCan() then
-			ns.SetDrawer(true)
-		end
-	end)
-	-- The turn-in line: "Turn in" (#6e5434), 5 units, then "NPC · zone x, y" (#2e1d0a); one wrapping string in the key's
-	-- colour codes when the value would not fit.
-	B.metaKey = ns.Text(content, P.small.size, C.metaKey, nil, "OVERLAY", false)
-	B.metaKey:SetText("Turn in")
-	B.metaVal = ns.Text(content, P.small.size, C.meta, nil, "OVERLAY", false)
-	B.metaWrap = para(content, P.small, C.meta)
-	-- The map icon (10 square, 4 after the place): the line is a link opening the map with the turn-in picked
-	-- (ns.PickTurnin), dark red under the pointer.
-	B.metaIcon = content:CreateTexture(nil, "OVERLAY")
-	B.metaIcon:SetSize(U(L.meta.icon), U(L.meta.icon))
-	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie") then
-		B.metaIcon:SetTexture(K.MAP_ICON)
-	else
-		ns.Media(B.metaIcon, "ChainLink")
-	end
-	B.metaBtn = CreateFrame("Button", nil, content)
-	B.metaBtn:SetScript("OnEnter", function(self)
-		local c = C.pageLinkHot
-		B.metaVal:SetTextColor(c[1], c[2], c[3])
-		B.metaWrap:SetTextColor(c[1], c[2], c[3])
-		ns.Tip(self, "Show on the map")
-	end)
-	B.metaBtn:SetScript("OnLeave", function()
-		B.metaVal:SetTextColor(C.meta[1], C.meta[2], C.meta[3])
-		B.metaWrap:SetTextColor(C.meta[1], C.meta[2], C.meta[3])
-		GameTooltip_Hide()
-	end)
-	B.metaBtn:SetScript("OnClick", function()
-		ns.PickTurnin()
-	end)
-	B.metaIcon:Hide()
-	B.metaBtn:Hide()
-	local R = L.rules
-	B.rule = {
-		left = ns.Solid(content, "ARTWORK", C.rule[1], C.rule[2], C.rule[3], 1),
-		right = ns.Solid(content, "ARTWORK", C.rule[1], C.rule[2], C.rule[3], 1),
-		knot = content:CreateTexture(nil, "ARTWORK", nil, 1),
-	}
-	ns.Media(B.rule.knot, "RuleKnot")
-	B.rule.knot:SetSize(U(R.knot.w), U(R.knot.h))
-	B.rule.left:SetHeight(U(R.line))
-	B.rule.right:SetHeight(U(R.line))
-	for _, t in pairs(B.rule) do
-		t:Hide()
-	end
-	B.cap = ns.Text(content, TY.reading, C.link, ns.MORPHEUS, "OVERLAY", false)
-	B.cap:SetJustifyV("TOP")
-	B.capLines = { ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false),
-		ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false) }
-	B.capRest = para(content, P.body, C.ink)
-	B.measure = ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false)
-	B.cap:Hide()
-	B.capLines[1]:Hide()
-	B.capLines[2]:Hide()
-	B.capRest:Hide()
-	B.measure:Hide()
+	K.BuildLink(B, content)
+	K.BuildTurnin(B, content)
+	K.BuildRules(B, content)
+	K.BuildDropCap(B, content)
 	B.chips, B.goals, B.heads, B.paras, B.labels, B.cells, B.plates, B.headRules = {}, {}, {}, {}, {}, {}, {}, {}
+end
+
+function ns.BuildPage()
+	local f = ns.frame
+	local pane = buildPane(f)
+	local area, content = buildArea(f, pane)
+	buildScroll(pane, area)
+	buildBlocks(content)
 	return pane
 end
 

@@ -15,17 +15,8 @@ function K.Add(ctx, mt, mb, place, kind, arg, arg2)
 	blocks[#blocks + 1] = { mt = mt, mb = mb, place = place, kind = kind, arg = arg, arg2 = arg2 }
 end
 
--- The page for the selected quest. reset: a page opening (new selection or window shown) re-reads details and goes to
--- the top; fade: the `light` fade-in. Rebuilds pass neither and never re-read.
-function ns.RenderPage(reset, fade)
-	if not F.pageContent then
-		return
-	end
-	local S, M = ns.S, ns.M
-	local D = ns.Snapshot.Details
-	local q = M and S.sel and M.byId[S.sel]
-	local B = F.pageBlocks
-	local ctx = { B = B, content = F.pageContent, W = L.ps.contentW, x0 = L.ps.padL, q = q, used = {}, blocks = {} }
+-- The fixed blocks (not pooled) start hidden; a place shows what it uses.
+local function hideFixed(B)
 	B.title:Hide()
 	B.objective:Hide()
 	B.link:Hide()
@@ -44,18 +35,23 @@ function ns.RenderPage(reset, fade)
 	B.capLines[1]:Hide()
 	B.capLines[2]:Hide()
 	B.capRest:Hide()
-	if not q then
-		if D.current ~= nil then
-			D.Open(nil) -- no current page: data events and pending item loads stop reading the quest that left
-		end
-		F.pageFor = nil
-		K.EndPools(ctx)
-		F.pageHeight = L.ps.h
-		F.pageStack = {}
-		S.pageOff = 0
-		K.DrawScroll()
-		return
+end
+
+-- No quest selected: an empty page at the top.
+local function clearPage(ctx, S, D)
+	if D.current ~= nil then
+		D.Open(nil) -- no current page: data events and pending item loads stop reading the quest that left
 	end
+	F.pageFor = nil
+	K.EndPools(ctx)
+	F.pageHeight = L.ps.h
+	F.pageStack = {}
+	S.pageOff = 0
+	K.DrawScroll()
+end
+
+-- The quest's details: re-read on a page opening (reset, or another quest than the page shows); returns entry, reset.
+local function openEntry(q, D, reset)
 	if F.pageFor ~= q.id then
 		reset = true
 	end
@@ -66,10 +62,11 @@ function ns.RenderPage(reset, fade)
 	else
 		e = D.Get(q.id)
 	end
-	e = e or {}
-	F.pageEntry = e
-	ctx.e = e
+	return e or {}, reset
+end
 
+-- The blocks in page order.
+local function addBlocks(ctx)
 	ctx.rulesOn = ns.Idea("rules")
 	ctx.capFree = ns.Idea("dropcap")
 	K.AddTitle(ctx)
@@ -79,22 +76,38 @@ function ns.RenderPage(reset, fade)
 	K.AddChain(ctx)
 	K.AddDescription(ctx)
 	K.AddRewards(ctx)
+end
 
-	local blocks = ctx.blocks
-	local y, prevMB = L.ps.padT, nil
-	for _, b in ipairs(blocks) do
-		if prevMB == nil then
-			y = y + b.mt
-		else
-			y = y + Logic.Collapse(prevMB, b.mt)
-		end
-		b.top = y
-		b.h = b.place(ctx, y, b.arg, b.arg2) or 0
-		y = y + b.h
-		prevMB = b.mb
+-- Logic.Stack's place: a block is placed (and measured) at its top.
+local function placeBlock(ctx, b, top)
+	b.top = top
+	return b.place(ctx, top, b.arg, b.arg2)
+end
+
+-- The page for the selected quest. reset: a page opening (new selection or window shown) re-reads details and goes to
+-- the top; fade: the `light` fade-in. Rebuilds pass neither and never re-read.
+function ns.RenderPage(reset, fade)
+	if not F.pageContent then
+		return
 	end
-	F.pageHeight = y + (prevMB or 0) + L.ps.padB
-	F.pageStack = blocks
+	local S, M = ns.S, ns.M
+	local D = ns.Snapshot.Details
+	local q = M and S.sel and M.byId[S.sel]
+	local B = F.pageBlocks
+	local ctx = { B = B, content = F.pageContent, W = L.ps.contentW, x0 = L.ps.padL, q = q, used = {}, blocks = {} }
+	hideFixed(B)
+	if not q then
+		clearPage(ctx, S, D)
+		return
+	end
+	local e
+	e, reset = openEntry(q, D, reset)
+	F.pageEntry = e
+	ctx.e = e
+	addBlocks(ctx)
+	local _, h = Logic.Stack(ctx.blocks, L.ps.padT, L.ps.padB, placeBlock, ctx)
+	F.pageHeight = h
+	F.pageStack = ctx.blocks
 	K.EndPools(ctx)
 	if reset then
 		S.pageOff = 0

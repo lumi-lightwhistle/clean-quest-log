@@ -10,6 +10,7 @@ local P = ns.PageText
 local K = ns.PageKit
 
 local U = ns.U
+local BM = L.block -- each block's CSS margins (mt, mb)
 
 ----------------------------------------
 -- The blocks' pools (UI/Page/PagePane.lua's K.Next)
@@ -40,17 +41,17 @@ end
 -- What the blocks show
 ----------------------------------------
 local function chipList(q)
-	local out = {}
+	local out, CH = {}, L.chip
 	if q.ready then
-		out[#out + 1] = { text = "Ready to turn in", icon = "ready", w = 12, h = 13.9 }
+		out[#out + 1] = { text = "Ready to turn in", icon = "ready", w = CH.ready.w, h = CH.ready.h }
 	end
 	if q.elite then
-		out[#out + 1] = { text = "Elite", icon = "EliteIcon", w = 16, h = 14.5 }
+		out[#out + 1] = { text = "Elite", icon = "EliteIcon", w = CH.elite.w, h = CH.elite.h }
 	end
 	if q.tag then
 		local ti = Logic.TYPE_ICON[q.tag]
 		local media = ti and ns.Idea("icons") and (ti == "dungeon" and "Dungeon" or "PvPIcon") or nil
-		out[#out + 1] = { text = q.tag, icon = media, w = 13, h = 13 }
+		out[#out + 1] = { text = q.tag, icon = media, w = CH.tag.w, h = CH.tag.h }
 	end
 	return out
 end
@@ -120,7 +121,7 @@ end
 
 function K.AddTitle(ctx)
 	ctx.play = K.PlayButton(ctx.q)
-	K.Add(ctx, 0, 0, title, "title")
+	K.Add(ctx, BM.title.mt, BM.title.mb, title, "title")
 end
 
 local function chipRow(ctx, top, chips)
@@ -163,15 +164,15 @@ local function chipRow(ctx, top, chips)
 end
 
 local function spacer()
-	return 7
+	return L.block.spacerH
 end
 
 function K.AddChips(ctx)
 	local chips = chipList(ctx.q)
 	if #chips > 0 then
-		K.Add(ctx, 5, 8, chipRow, "chips", chips)
+		K.Add(ctx, BM.chips.mt, BM.chips.mb, chipRow, "chips", chips)
 	else
-		K.Add(ctx, 0, 0, spacer, "spacer")
+		K.Add(ctx, BM.spacer.mt, BM.spacer.mb, spacer, "spacer")
 	end
 end
 
@@ -200,7 +201,7 @@ end
 function K.AddGoals(ctx)
 	local q, e = ctx.q, ctx.e
 	if e.obj and e.obj ~= "" then
-		K.Add(ctx, 0, 8, objective, "objective")
+		K.Add(ctx, BM.objective.mt, BM.objective.mb, objective, "objective")
 	end
 	local goals = {}
 	for _, g in ipairs(q.goals or {}) do
@@ -210,8 +211,42 @@ function K.AddGoals(ctx)
 		end
 	end
 	if #goals > 0 then
-		K.Add(ctx, -2, 8, goalLines, "goals", goals)
+		K.Add(ctx, BM.goals.mt, BM.goals.mb, goalLines, "goals", goals)
 	end
+end
+
+-- The turn-in line: "Turn in" (#6e5434), L.meta.gap, then "NPC · zone x, y" (#2e1d0a); one wrapping string in
+-- the key's colour codes when the value would not fit. The map icon (L.meta.icon square, iconGap after the place): the
+-- line is a link opening the map with the turn-in picked (ns.PickTurnin), dark red under the pointer.
+function K.BuildTurnin(B, content)
+	B.metaKey = ns.Text(content, P.small.size, C.metaKey, nil, "OVERLAY", false)
+	B.metaKey:SetText("Turn in")
+	B.metaVal = ns.Text(content, P.small.size, C.meta, nil, "OVERLAY", false)
+	B.metaWrap = K.Para(content, P.small, C.meta)
+	B.metaIcon = content:CreateTexture(nil, "OVERLAY")
+	B.metaIcon:SetSize(U(L.meta.icon), U(L.meta.icon))
+	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie") then
+		B.metaIcon:SetTexture(K.MAP_ICON)
+	else
+		ns.Media(B.metaIcon, "ChainLink")
+	end
+	B.metaBtn = CreateFrame("Button", nil, content)
+	B.metaBtn:SetScript("OnEnter", function(self)
+		local c = C.pageLinkHot
+		B.metaVal:SetTextColor(c[1], c[2], c[3])
+		B.metaWrap:SetTextColor(c[1], c[2], c[3])
+		ns.Tip(self, "Show on the map")
+	end)
+	B.metaBtn:SetScript("OnLeave", function()
+		B.metaVal:SetTextColor(C.meta[1], C.meta[2], C.meta[3])
+		B.metaWrap:SetTextColor(C.meta[1], C.meta[2], C.meta[3])
+		GameTooltip_Hide()
+	end)
+	B.metaBtn:SetScript("OnClick", function()
+		ns.PickTurnin()
+	end)
+	B.metaIcon:Hide()
+	B.metaBtn:Hide()
 end
 
 -- Turn in: the quest's turn-in NPC and place from Questie, then the map icon; place and icon are one link
@@ -238,7 +273,7 @@ local function meta(ctx, top, turnin)
 		B.metaVal:Show()
 		local room = kw + M.gap + vw + M.iconGap + M.icon <= W
 		icon:ClearAllPoints()
-		icon:SetPoint("TOPLEFT", content, "TOPLEFT", U(vx + vw + M.iconGap), -U(ty + (P.small.size - M.icon) / 2 + 1))
+		icon:SetPoint("TOPLEFT", content, "TOPLEFT", U(vx + vw + M.iconGap), -U(ty + (P.small.size - M.icon) / 2 + M.iconY))
 		icon:SetShown(room)
 		btn:SetPoint("TOPLEFT", content, "TOPLEFT", U(vx), -U(top))
 		btn:SetSize(U(vw + (room and (M.iconGap + M.icon) or 0)), U(P.small.lh))
@@ -259,33 +294,61 @@ end
 function K.AddTurnin(ctx)
 	local turnin = ns.Questie.Turnin(ctx.q.id)
 	if turnin then
-		K.Add(ctx, 0, 4, meta, "meta", turnin)
+		K.Add(ctx, BM.meta.mt, BM.meta.mb, meta, "meta", turnin)
 	end
 end
 
--- Chain link: opens the drawer; an inline-block (margin 1 0 2) in its own line box, the link 1 unit down.
+-- The chain link (B.link): icon, text, and an underline shown under the pointer; a click opens the drawer.
+function K.BuildLink(B, content)
+	local LK = L.link
+	local link = CreateFrame("Button", nil, content)
+	B.link = link
+	link.icon = link:CreateTexture(nil, "ARTWORK")
+	ns.Media(link.icon, "ChainLink")
+	link.icon:SetSize(U(LK.icon), U(LK.icon))
+	link.text = ns.Text(link, P.small.size, C.link, nil, "OVERLAY", false)
+	link.under = link:CreateTexture(nil, "OVERLAY")
+	link.under:SetColorTexture(C.link[1], C.link[2], C.link[3], 1)
+	link.under:SetHeight(U(LK.under))
+	link.under:SetPoint("TOPLEFT", link.text, "BOTTOMLEFT", 0, -U(LK.under))
+	link.under:SetPoint("TOPRIGHT", link.text, "BOTTOMRIGHT", 0, -U(LK.under))
+	link.under:Hide()
+	link:SetScript("OnEnter", function(self)
+		self.under:Show()
+	end)
+	link:SetScript("OnLeave", function(self)
+		self.under:Hide()
+	end)
+	link:SetScript("OnClick", function()
+		if ns.PaneCan() then
+			ns.SetDrawer(true)
+		end
+	end)
+end
+
+-- Chain link: opens the drawer; an inline-block (margin L.link.mt 0 mb) in its own line box, the link mt down.
 local function chainLink(ctx, top, chain)
-	local B, content, x0 = ctx.B, ctx.content, ctx.x0
+	local B, content, x0, LK = ctx.B, ctx.content, ctx.x0, L.link
 	local link = B.link
 	local iconsOn = ns.Idea("icons")
 	link.text:SetText(("Quest chain \194\183 step %d of %d \226\128\186"):format(chain.current, chain.total))
-	local iw = iconsOn and (13 + 4) or 0
+	local iw = iconsOn and (LK.icon + LK.gap) or 0
 	link.icon:SetShown(iconsOn)
 	link.icon:ClearAllPoints()
-	link.icon:SetPoint("LEFT", link, "LEFT", 0, -U(1))
+	link.icon:SetPoint("LEFT", link, "LEFT", 0, -U(LK.iconY))
 	link.text:ClearAllPoints()
 	link.text:SetPoint("LEFT", link, "LEFT", U(iw), 0)
 	link:SetSize(U(iw) + link.text:GetStringWidth(), U(P.small.lh))
 	link:ClearAllPoints()
-	link:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0), -U(top + 1))
+	link:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0), -U(top + LK.mt))
 	link:Show()
-	return 1 + P.small.lh + 2
+	return LK.mt + P.small.lh + LK.mb
 end
 
 function K.AddChain(ctx)
 	local chain = ns.SelectedChain and ns.SelectedChain()
 	if chain then
-		K.Add(ctx, 0, 0, chainLink, "chain", chain)
+		K.Add(ctx, BM.chain.mt, BM.chain.mb, chainLink, "chain", chain)
 	end
 end
 
@@ -299,7 +362,7 @@ local function heading(ctx, top, text)
 end
 
 function K.AddHeading(ctx, text)
-	K.Add(ctx, 12, 5, heading, "heading", text)
+	K.Add(ctx, BM.heading.mt, BM.heading.mb, heading, "heading", text)
 end
 
 -- Description
@@ -312,7 +375,7 @@ function K.AddDescription(ctx)
 	if #desc > 0 then
 		K.AddHeading(ctx, "Description")
 		for _, text in ipairs(desc) do
-			K.Add(ctx, 0, 8, para, "para", text)
+			K.Add(ctx, BM.para.mt, BM.para.mb, para, "para", text)
 		end
 	end
 end

@@ -105,7 +105,15 @@ local L = {
 	-- thumb.w.
 	page = { x = 403.535, y = 55.14, w = 424.665, h = 450.06 },
 	ps = { x = 403.535, y = 55.14, w = 422.665, h = 442.06, padT = 13, padR = 14, padB = 16, padL = 19.465,
-		contentW = 380.53 },
+		contentW = 380.53, wheel = 49.5 }, -- wheel: a notch scrolls three reading lines (L.type.adv.reading, 16.5)
+	-- The page's blocks: CSS margins (mt, mb; they collapse between siblings) as the mock's (index.html 81-94);
+	-- `spacerH`: the height of the spacer block that stands in for no chips.
+	block = { title = { mt = 0, mb = 0 }, chips = { mt = 5, mb = 8 }, spacer = { mt = 0, mb = 0 },
+		objective = { mt = 0, mb = 8 }, goals = { mt = -2, mb = 8 }, meta = { mt = 0, mb = 4 }, chain = { mt = 0, mb = 0 },
+		heading = { mt = 12, mb = 5 }, para = { mt = 0, mb = 8 }, label = { mt = 0, mb = 5 }, grid = { mt = 0, mb = 8 },
+		plate = { mt = 0, mb = 0 }, spacerH = 7 },
+	-- The chips' icons (w x h): Ready to turn in, Elite, the quest's type.
+	chip = { ready = { w = 12, h = 13.9 }, elite = { w = 16, h = 14.5 }, tag = { w = 13, h = 13 } },
 	-- The page's button strip: Abandon / Track / Share 124 wide, 6 apart, centred, `btnB` above the strip's foot; `shade`:
 	-- its top shade alpha, fading over `shadeH`.
 	strip = { x = 403.535, y = 508.6, w = 424.665, h = 26.6, shade = 0.18, shadeH = 0.4, btnB = 3.6 },
@@ -114,10 +122,12 @@ local L = {
 	-- `countIn` in from its corner. slice: UI-QuestItemNameFrame (128 x 64 texels) columns l..r, rows t..b, ends l..cl and
 	-- cr..r; the XP and money plates stretch the middle.
 	reward = { frameL = 10, nameL = 8, countIn = 3, slice = { l = 10, cl = 15, cr = 106, r = 117, t = 10, b = 53 } },
-	link = { icon = 13 }, -- the chain link line's icon
+	-- The chain link line: its icon (`iconY` down), `gap` to the text, an `under` line under the pointer; an inline-block
+	-- with margin `mt` 0 `mb`.
+	link = { icon = 13, gap = 4, iconY = 1, under = 1, mt = 1, mb = 2 },
 	-- Read aloud button beside the title; the turn-in line
 	play = { size = 14.4, top = 3, gap = 8 },
-	meta = { gap = 5, icon = 10, iconGap = 4 }, -- icon: the turn-in line's map icon, iconGap before it
+	meta = { gap = 5, icon = 10, iconGap = 4, iconY = 1 }, -- icon: the turn-in line's map icon, iconGap before it
 	-- Ink rules: `pad` under the title; a `band` at the bottom with the `knot` centred and a `line` each side, `half`
 	-- short of the centre. After a heading: `head.gap`, then a `head.h` band with a line `lineY` down ending `lineEnd`
 	-- short of the right edge and an end `diamond`.

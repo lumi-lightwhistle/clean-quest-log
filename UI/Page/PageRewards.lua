@@ -182,27 +182,27 @@ local function plate(ctx, top, icon, text)
 end
 
 function K.AddRewards(ctx)
-	local q, e = ctx.q, ctx.e
+	local q, e, BM = ctx.q, ctx.e, L.block
 	local choices, rewards = e.choices or {}, e.rewards or {}
 	local xp, money = q.xp or 0, e.money or 0
 	if #choices > 0 or #rewards > 0 or xp > 0 or money > 0 then
 		K.AddHeading(ctx, "Rewards")
 		if #choices > 0 then
-			K.Add(ctx, 0, 5, label, "label", "You will be able to choose one of these rewards:")
-			K.Add(ctx, 0, 8, grid, "grid", choices)
+			K.Add(ctx, BM.label.mt, BM.label.mb, label, "label", "You will be able to choose one of these rewards:")
+			K.Add(ctx, BM.grid.mt, BM.grid.mb, grid, "grid", choices)
 		end
 		if #rewards > 0 or xp > 0 or money > 0 then
 			local also = #choices > 0 and "also " or ""
-			K.Add(ctx, 0, 5, label, "label", "You will " .. also .. "receive:")
+			K.Add(ctx, BM.label.mt, BM.label.mb, label, "label", "You will " .. also .. "receive:")
 			if #rewards > 0 then
-				K.Add(ctx, 0, 8, grid, "grid", rewards)
+				K.Add(ctx, BM.grid.mt, BM.grid.mb, grid, "grid", rewards)
 			end
 			if xp > 0 then
-				K.Add(ctx, 0, 0, plate, "plate", XP_ICON, Logic.Fmt(xp))
+				K.Add(ctx, BM.plate.mt, BM.plate.mb, plate, "plate", XP_ICON, Logic.Fmt(xp))
 			end
 			if money > 0 then
 				-- under the XP plate, the cells' row gap between them (the plates are a cell's height)
-				K.Add(ctx, xp > 0 and P.cell.gy or 0, 0, plate, "plate", MONEY_ICON, moneyText(money))
+				K.Add(ctx, xp > 0 and P.cell.gy or BM.plate.mt, BM.plate.mb, plate, "plate", MONEY_ICON, moneyText(money))
 			end
 		end
 	end
