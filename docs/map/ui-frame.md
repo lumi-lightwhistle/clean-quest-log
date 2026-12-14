@@ -90,9 +90,9 @@ Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest'
   L99, D.Tick L113
 - **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L181: D.Render L185, D.Note L213, D.Reopen L230
 
-## UI/Frame/MapMarks.lua (289 lines)
-Map mode's marks (MM4), ours on Blizzard's docked map: the selected quest's place, a hovered list row's quest, and (an option) the other log quests' places,
-  faint. One frame of ours on the map's canvas (WorldMapFrame.ScrollContainer.Child, so the marks pan and zoom with the art), made on the...
-- **Making** L33: build L35, blob L55, mark L80
-- **Drawing** L106: placesOf L109, onMap L118, inZone L135, open L145, drawQuest L157, hideFrom L200, draw L207
-- **When** L236: M.Clear L239, M.Sync L253, ns.RenderMarks L276, ns.MarkHover L281
+## UI/Frame/MapMarks.lua (180 lines)
+Map mode's marks (MM4), on Blizzard's docked map: the game's own quest area for the selected quest and a hovered list row's quest, nothing drawn of ours (the
+  user, 14 Dec: "stay with what Blizzard does"; Questie's spawns have gaps, so rings of ours could be wrong). The area is the game's...
+- **Making** L30: build L32, blob L52
+- **Drawing** L77: onMap L80, drawQuest L96, draw L109
+- **When** L127: M.Clear L130, M.Sync L144, ns.RenderMarks L167, ns.MarkHover L172

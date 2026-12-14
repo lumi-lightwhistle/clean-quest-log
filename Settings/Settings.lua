@@ -45,8 +45,8 @@ function ns.LoadSettings()
 	db.mapRewards = (db.mapRewards == "bz" or db.mapRewards == "bzc") and db.mapRewards or nil
 	db.mapRwPin = db.mapRwPin == "pin" and "pin" or nil
 	-- Map mode's marks (MM4): what our overlay draws on the docked map; unset = the defaults (blob, off, on).
-	db.mapShows = ns.MAP_SHOWS[db.mapShows] and db.mapShows ~= "areas" and db.mapShows or nil
-	db.mapOthers = db.mapOthers == "dim" and "dim" or nil
+	db.mapShows = db.mapShows == "pins" and "pins" or nil -- our own areas (areas, glow) went 14 Dec: the game's only
+	db.mapOthers = nil -- Other quests (our dimmed areas) went with them
 	db.mapHover = db.mapHover == "off" and "off" or nil
 	db.schema = ns.SCHEMA
 	CleanQuestLogDB = db
@@ -128,7 +128,7 @@ ns.MAP_CHAINS = { near = true, far = true, tab = true }
 ns.CHAIN_TABS = { over = true, route = true, rw = true, gain = true }
 -- The quest on the docked map (UI/Frame/MapMarks.lua): "blob" (Blizzard-style area, the default), "areas" (our rings),
 -- "glow" (a soft glow per spawn) or "pins" (nothing of ours).
-ns.MAP_SHOWS = { blob = true, areas = true, glow = true, pins = true }
+ns.MAP_SHOWS = { blob = true, pins = true }
 
 -- db field -> { choices (a set) + default, or bool = the default; redraw = the ns.Render* to call while the window
 -- shows (always: even when it doesn't) }.
@@ -155,10 +155,9 @@ local PICKS = {
 	mapPage = { choices = { cql = true, bz = true }, default = "cql", redraw = "RenderPage" },
 	mapRewards = { choices = { cql = true, bz = true, bzc = true }, default = "cql", redraw = "RenderPage" },
 	mapRwPin = { choices = { flow = true, pin = true }, default = "flow", redraw = "RenderPage" },
-	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest on the map (ns.MAP_SHOWS); the other quests "off" (the
-	-- game's buttons only) or "dim" (their areas, faint); hovering a list row "on" (shows its place) or "off".
-	mapShows = { choices = ns.MAP_SHOWS, default = "areas", redraw = "RenderMarks" },
-	mapOthers = { choices = { off = true, dim = true }, default = "off", redraw = "RenderMarks" },
+	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest on the map "blob" (the game's own area, where it has
+	-- one) or "pins" (nothing of ours); hovering a list row "on" (shows its area) or "off".
+	mapShows = { choices = ns.MAP_SHOWS, default = "blob", redraw = "RenderMarks" },
 	mapHover = { choices = { on = true, off = true }, default = "on", redraw = "RenderMarks" },
 }
 
@@ -223,7 +222,5 @@ ns.MapRwPin = getter("mapRwPin")
 ns.SetMapRwPin = setter("mapRwPin")
 ns.MapShows = getter("mapShows")
 ns.SetMapShows = setter("mapShows")
-ns.MapOthers = getter("mapOthers")
-ns.SetMapOthers = setter("mapOthers")
 ns.MapHover = getter("mapHover")
 ns.SetMapHover = setter("mapHover")

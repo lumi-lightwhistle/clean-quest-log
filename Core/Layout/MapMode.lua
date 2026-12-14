@@ -57,12 +57,11 @@ L.bz = {
 }
 
 ----------------------------------------
--- Map mode's marks (MM4): ours on Blizzard's docked map
+-- Map mode's marks (MM4): the game's quest area on Blizzard's docked map
 ----------------------------------------
--- In the map canvas's own units (WorldMapFrame.ScrollContainer.Child: 1002 x 668, at scale 0.70 docked; the mock's px
--- times 1002 / 701), so they zoom with the art. `pad`: our MapArea ring past a cluster's outermost spawns
--- (Logic.MarkAreas), at least `min` square; `glow`: the soft glow's square on each spawn point, at most `max` a draw.
-L.mm.marks = { pad = 32, min = 48, glow = 60, max = 400, level = 2007 }
+-- `level`: our frame's level on the map canvas when the game's own quest blob pin can't be found (its level in this
+-- client, probed 14 Dec: over the art and fog, under every pin).
+L.mm.marks = { level = 2007 }
 
 -- A saved split: a number from 0.1 to 0.9, else nil.
 function L.ValidSplit(v)

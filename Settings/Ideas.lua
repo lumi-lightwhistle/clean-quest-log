@@ -121,11 +121,8 @@ local REWARDS = { { key = "cql", label = "Ours" }, { key = "bz", label = "Blizza
 	{ key = "bzc", label = "Blizzard's, with the chain's end" } }
 local PINS = { { key = "flow", label = "End of the page" }, { key = "pin", label = "Pinned at the foot" } }
 -- The marks on the docked map (MM4) redraw under the menu: it stays open.
--- The game's own area exists only for quests with a shape (Forever's newer ones; classic quests have none, probed
--- 14 Dec), and an empty draw can't be told from here: our areas are the default.
-local SHOWS = { { key = "areas", label = "Our areas" }, { key = "blob", label = "Blizzard's area (quests that have one)" },
-	{ key = "glow", label = "Soft glow" }, { key = "pins", label = "Pins only" } }
-local OTHERS = { { key = "off", label = "The game's buttons only" }, { key = "dim", label = "Their areas, dimmed" } }
+-- The game's own area only (the user, 14 Dec: "stay with what Blizzard does"); classic quests have none.
+local SHOWS = { { key = "blob", label = "The game's area (where it has one)" }, { key = "pins", label = "Pins only" } }
 local HOVERS = { { key = "on", label = "Shows its place" }, { key = "off", label = "Does nothing" } }
 
 -- A submenu of radios for one Map mode setting; `stay` keeps the menu open, `enabled` (polled by Blizzard's menu)
@@ -168,7 +165,6 @@ local function modeMenu(root)
 		pin:CreateTitle("(Blizzard's rewards only)")
 	end
 	radios(opts, "The quest on the map", SHOWS, ns.MapShows, ns.SetMapShows, true)
-	radios(opts, "Other quests", OTHERS, ns.MapOthers, ns.SetMapOthers, true)
 	radios(opts, "Hover a quest in the list", HOVERS, ns.MapHover, ns.SetMapHover, true)
 	if opts and opts.CreateTitle then -- why: docs/decisions.md, "Map mode: the map is Blizzard's own"
 		opts:CreateTitle("Zoom: the game's map can't be zoomed by an add-on")

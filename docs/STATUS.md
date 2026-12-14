@@ -16,11 +16,14 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   (Ours / Blizzard's details: no drop cap or rules), Rewards (Ours / Blizzard's block / + the chain's end), Rewards
   place (end of the page / pinned at the foot; greyed with ours). Client atlases only (probed). Checked in game.
 - MM4 (the map options): our marks on Blizzard's canvas (`UI/Frame/MapMarks.lua`, at the game's quest-blob frame level):
-  The quest on the map (our areas / Blizzard's area, only quests with a shape / soft glow / pins only), Other quests
-  (the game's buttons only / their areas dimmed), list hover on / off; zoom is a greyed line. Checked in game.
+  only the game's own quest area (where it has one: Forever's newer quests; classic ones have none) or pins only; list
+  hover shows the hovered quest's area; zoom is a greyed line. Our rings / glow / dimmed others removed (the user).
+  Open: the pick's area doubles when it is also the game's super-tracked quest (both draw). Checked in game.
+- Swap (b28d91a): Where the picked quest goes: Split panel (default) / Swap (Blizzard): the quest replaces the list,
+  Back (or Esc) returns. Checked in game.
 - Not checked in game yet: combat with the map docked, a tracker opening the quest panel while docked, a dungeon
   quest docked, the row menu's "Show quest chain", the cog radios by hand.
 
 ## Next (same branch, one commit each)
-- Swap (Blizzard) as a layout choice (the user, 14 Dec), then MM5 the full pass.
+- MM5 the full pass.
 - Codex's final cleanup inspection is still owed (usage limit). Pushing: only when the user asks.

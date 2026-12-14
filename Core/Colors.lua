@@ -170,12 +170,10 @@ ns.C = {
 	bzFade = { 190 / 255, 140 / 255, 80 / 255, 0.85 }, -- the page's fade over a pinned block, at the seam (clear above)
 
 ----------------------------------------
--- Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua; the mock's .marea, .marea.dim, .glow)
+-- Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)
 ----------------------------------------
-	markAlpha = { pick = 1, hover = 0.55, other = 0.3 }, -- our rings and glows: the pick, a hovered quest, the others
-	markGlow = { 1, 0.886, 0.47 }, -- the glow's tint (the mock's rgba(255, 226, 120))
 	-- the blob's fill and border alphas (0-255, as QuestPOIFrame takes them); the pick's are Blizzard's own
-	markBlob = { pick = { 128, 192 }, hover = { 80, 140 }, other = { 40, 90 } },
+	markBlob = { pick = { 128, 192 }, hover = { 80, 140 } },
 
 ----------------------------------------
 -- Popups

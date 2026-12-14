@@ -915,3 +915,10 @@ Friz 13, GameFontNormal Friz 12).
 - 14 Dec, the user: "instead of the 2 columns, I would rather go for the swap by Blizzard": asked, the user picked
   "Add swap as a choice": the split panel stays the default; Swap (Blizzard) replaces the list with the quest, Back
   returns. Two columns was never built.
+
+- 14 Dec, the user (relayed from a side chat): "I think we should stay with what Blizzard does and what the de facto
+  is. I don't think we should be drawing our own ... maybe we should remove our version of it where we draw our own as
+  the default", then "Yes" to removing them (our rings can't always be right: Questie's spawn data has gaps). Done:
+  "Our areas", "Soft glow" and "Other quests: dimmed" are gone; the quest on the map is the game's own area where it
+  has one (our QuestPOIFrame DrawBlob for the pick, and for a hovered list row) or pins only. Classic quests show no
+  area, never a wrong one.

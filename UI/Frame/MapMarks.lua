@@ -1,36 +1,33 @@
--- Clean Quest Log: Map mode's marks (MM4), ours on Blizzard's docked map: the selected quest's place, a hovered list
--- row's quest, and (an option) the other log quests' places, faint. One frame of ours on the map's canvas
--- (WorldMapFrame.ScrollContainer.Child, so the marks pan and zoom with the art), made on the first docked draw, taking
--- no mouse, a level or two over the canvas (its art layers take the canvas's + 1; Blizzard's pins sit higher). The
--- styles (db.mapShows): "blob", the game's own quest area in QuestPOIFrames of ours (Blizzard's own textures and
--- alphas, QuestBlobPinMixin's; a quest the game has no POI for on this map gets our areas instead), "areas" (a
--- MapArea ring per cluster of an objective's spawns), "glow" (a soft glow per spawn) or "pins" (nothing of ours).
--- Blizzard's POI buttons, its super-tracked blob and Questie's pins are the game's and Questie's: never touched. Of
--- WorldMapFrame only read-only getters are called (GetMapID, the canvas and its size): no zoom, no pan.
+-- Clean Quest Log: Map mode's marks (MM4), on Blizzard's docked map: the game's own quest area for the selected quest
+-- and a hovered list row's quest, nothing drawn of ours (the user, 14 Dec: "stay with what Blizzard does"; Questie's
+-- spawns have gaps, so rings of ours could be wrong). The area is the game's QuestPOIFrame DrawBlob, in frames of ours
+-- with Blizzard's own textures and alphas (QuestBlobPinMixin's), shown only for a quest the game has a POI for on this
+-- map; classic quests have no shape and show none. One frame of ours on the map's canvas
+-- (WorldMapFrame.ScrollContainer.Child, so the areas pan and zoom with the art), made on the first docked draw, taking
+-- no mouse, at the game's own blob level (over the art and fog, under every pin). db.mapShows "blob" (the default) or
+-- "pins" (nothing of ours). Blizzard's POI buttons, its super-tracked blob and Questie's pins are the game's and
+-- Questie's: never touched. Of WorldMapFrame only read-only getters are called (GetMapID, the canvas and its size).
 -- Drawn only while the map is docked (ns.MapDock.saved) and shows the quest's zone (GetMapID() == ctx.ui); checked by
 -- D.Render and each frame by D.Tick (UI/Frame/MapDockWatch.lua), redrawn only when something it draws from changed.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
-local Logic = ns.Logic
 
 local M = { hover = nil } -- hover: the quest under the pointer in the list (ns.MarkHover)
 ns.MapMarks = M
 
 local BLOB_IN, BLOB_OUT = "Interface\\WorldMap\\UI-QuestBlob-Inside", "Interface\\WorldMap\\UI-QuestBlob-Outside"
-local GLOW = "UI-QuestPoi-OuterGlow"
 -- Our level: the game's own quest blob's (QuestBlobPinTemplate; probed in game 14 Dec: art and exploration 2002, fog
 -- 2006, blob 2007, pins 2023 and up, on a canvas at 3), else L.mm.marks.level: over the art and fog, under every pin.
 local BLOB_PIN = "QuestBlobPinTemplate"
-local SUB = { other = 0, hover = 1, pick = 2 } -- draw sublevels: the pick on top
+local SUB = { hover = 0, pick = 1 } -- draw sublevels: the pick on top
 
 local host -- our frame on the canvas
-local blobs = {} -- the QuestPOIFrames by kind ("pick", "hover", "other"); false when the client has none
-local marks = {} -- pooled textures: rings and glows
+local blobs = {} -- the QuestPOIFrames by kind ("pick", "hover"); false when the client has none
 local last = {} -- what the shown marks were drawn from (id nil: nothing shown)
 
 ----------------------------------------
--- Making: our frame, the blob frames, the pooled marks
+-- Making: our frame and the blob frames
 ----------------------------------------
 local function build(child)
 	if not host then
@@ -76,44 +73,9 @@ local function blob(kind)
 	return b or nil
 end
 
--- Mark n: a ring (MapArea) or a glow (the game's POI glow, added light), at the kind's alpha and sublevel.
-local function mark(n, glow, kind)
-	local t = marks[n]
-	if not t then
-		t = host:CreateTexture(nil, "ARTWORK")
-		marks[n] = t
-		M.marks = marks
-	end
-	if t.glow ~= glow then
-		t.glow = glow
-		if glow and ns.Atlas(t, GLOW) then
-			t:SetBlendMode("ADD")
-			t:SetVertexColor(C.markGlow[1], C.markGlow[2], C.markGlow[3])
-		else
-			ns.Media(t, "MapArea")
-			t:SetBlendMode("BLEND")
-			t:SetVertexColor(1, 1, 1)
-		end
-	end
-	t:SetDrawLayer("ARTWORK", SUB[kind])
-	t:SetAlpha(C.markAlpha[kind])
-	t:ClearAllPoints()
-	t:Show()
-	return t
-end
-
 ----------------------------------------
 -- Drawing
 ----------------------------------------
--- A log quest's places (the selected quest's come with ctx).
-local function placesOf(q)
-	local Q = ns.Questie
-	local rec = Q.Quest(q.id)
-	local z = rec and rec.zoneOrSort
-	return Logic.MapPlaces(q, Q.Objectives(q.id), { questZone = type(z) == "number" and z > 0 and z or nil,
-		isDungeon = Q.IsDungeon })
-end
-
 -- The quests the game has a POI for on map ui (its own buttons and blobs), as a set.
 local function onMap(ui)
 	local set = {}
@@ -130,106 +92,35 @@ local function onMap(ui)
 	return set
 end
 
--- One draw: d = { ui, w, h, style, n (marks used), on (the game's quests on this map), maps (zone -> uiMap memo),
--- used (blob frames drawn into) }.
-local function inZone(d, z)
-	local ui = d.maps[z]
-	if ui == nil then
-		ui = z and ns.Questie.UiMap(z) or false
-		d.maps[z] = ui
-	end
-	return ui == d.ui
-end
-
--- The objectives of pl still to do, with spawns on the map shown.
-local function open(d, pl)
-	local out = {}
-	for _, o in ipairs(pl and pl.objs or {}) do
-		if o.pts and not o.done and inZone(d, o.z) then
-			out[#out + 1] = o
-		end
-	end
-	return out
-end
-
--- A quest's marks: its blob when the game has a POI for it here (the others and a hover only with places of their own in
--- this zone), else ours.
-local function drawQuest(d, q, pl, kind)
-	if not q or q.ready then
+-- A quest's area: the game's, when it has a POI for the quest on this map.
+local function drawQuest(on, ui, id, kind)
+	if not (id and on[id]) then
 		return
 	end
-	local objs = open(d, pl)
-	if kind ~= "pick" and #objs == 0 then
-		return
-	end
-	if d.style == "blob" and d.on[q.id] then
-		local b = blob(kind)
-		if b then
-			if not d.used[kind] then
-				d.used[kind] = true
-				b:SetMapID(d.ui)
-				b:Show()
-			end
-			b:DrawBlob(q.id, true)
-			return
-		end
-	end
-	local A = L.mm.marks
-	for _, o in ipairs(objs) do
-		if d.style == "glow" then
-			for _, p in ipairs(o.pts) do
-				if d.n >= A.max then
-					return
-				end
-				d.n = d.n + 1
-				local t = mark(d.n, true, kind)
-				t:SetPoint("CENTER", host, "TOPLEFT", p[1] / 100 * d.w, -p[2] / 100 * d.h)
-				t:SetSize(A.glow, A.glow)
-			end
-		else
-			for _, a in ipairs(Logic.MarkAreas(o.pts, d.w, d.h)) do
-				d.n = d.n + 1
-				local t = mark(d.n, false, kind)
-				t:SetPoint("CENTER", host, "TOPLEFT", a.x, -a.y)
-				t:SetSize(a.w, a.h)
-			end
-		end
+	local b = blob(kind)
+	if b then
+		b:SetMapID(ui)
+		b:Show()
+		b:DrawBlob(id, true)
 	end
 end
 
-local function hideFrom(n)
-	for i = n, #marks do
-		marks[i]:Hide()
-	end
-end
-
--- Everything ours on the map for ctx: the others (faint), the hovered quest, then the pick on top.
-local function draw(ctx, w, h, hov)
+-- Everything ours on the map for ctx: the hovered quest's area, then the pick's on top.
+local function draw(ctx, hov)
 	for _, b in pairs(blobs) do
 		if b then
 			b:DrawNone()
 			b:Hide()
 		end
 	end
-	local style = ns.MapShows()
-	local d = { ui = ctx.ui, w = w, h = h, style = style, n = 0, maps = {}, used = {} }
-	if style ~= "pins" then
-		d.on = style == "blob" and onMap(ctx.ui) or {}
-		local Mo = ns.M
-		if ns.MapOthers() == "dim" and Mo then
-			for _, q in ipairs(Mo.quests) do
-				if q.id ~= ctx.sel and q.id ~= hov then
-					drawQuest(d, q, placesOf(q), "other")
-				end
-			end
-		end
-		local hq = hov and hov ~= ctx.sel and Mo and Mo.byId[hov]
-		if hq then
-			drawQuest(d, hq, placesOf(hq), "hover")
-		end
-		drawQuest(d, ctx.q, ctx.pl, "pick")
+	if ns.MapShows() == "pins" then
+		return
 	end
-	hideFrom(d.n + 1)
+	local on = onMap(ctx.ui)
+	if hov and hov ~= ctx.sel then
+		drawQuest(on, ctx.ui, hov, "hover")
+	end
+	drawQuest(on, ctx.ui, ctx.sel, "pick")
 end
 
 ----------------------------------------
@@ -269,7 +160,7 @@ function M.Sync(ctx, force)
 	last.id, last.sel, last.model, last.hover, last.w, last.h = id, ctx.sel, ns.M, hov, cw, ch
 	build(child)
 	host:Show()
-	draw(ctx, cw, ch, hov)
+	draw(ctx, hov)
 end
 
 -- A setting changed (Settings/Settings.lua's PICKS): redraw at once.
