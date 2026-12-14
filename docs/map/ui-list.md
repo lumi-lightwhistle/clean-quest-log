@@ -15,11 +15,11 @@ F: list, listClip, listHolder, listArt, listLine, listTrim, listArea, rows, list
 - **Building and drawing** L22: ns.BuildList L24, visibleH L78, placeRows L83, ns.DrawRows L114, ns.RenderList L164, listPos L183, setListPos L187, maxPos L200,
   K.Wheel L204, K.ListRange L210, ns.Reveal L215, ns.ApplyListIdeas L221
 
-## UI/List/ListRows.lua (369 lines)
+## UI/List/ListRows.lua (376 lines)
 the list's row pool: making a row, filling a quest or zone row, hover, click (the colours: Core/QuestColors.lua). UI/List/ListPane.lua draws them through
   ns.ListKit.
-- **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, fullName L57, rowEnter L68, rowLeave L106, rowClick L126, makeRow L155, showParts L212,
-  fillTitle L241, fillRight L255, fitTitle L275, placeIcons L294, fillBand L311, fillQuest L326, fillZone L357
+- **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, fullName L57, rowQuest L69, rowEnter L73, rowLeave L112, rowClick L133, makeRow L162,
+  showParts L219, fillTitle L248, fillRight L262, fitTitle L282, placeIcons L301, fillBand L318, fillQuest L333, fillZone L364
 
 ## UI/List/ListBz.lua (237 lines)
 Map mode's "Blizzard's bars" list (MM3, db.mapList "bz"; the mock's listHTML, mm.css .zb / .bq): each zone a bar from the client's Options_ListExpand atlases,

@@ -204,6 +204,7 @@ end
 function D.Release(asIs)
 	local s, w = D.saved, D.Map()
 	D.saved, D.size = nil, nil
+	ns.MapMarks.Clear(true) -- our marks on the map go with it (UI/Frame/MapMarks.lua)
 	if not (s and w) then
 		return
 	end

@@ -1,4 +1,4 @@
-break check 2026-12-14 04:11
+break check 2026-12-14 04:38
 ok   abandon: Accept abandons whatever quest is staged in UI/Popups/Abandon.lua: 1 test(s) failed, on 'a staged quest other than ours means no AbandonQuest' in a staged quest other than ours means no AbandonQuest
 ok   chain: a step on the current step counted as done in Data/ChainRules.lua: 1 test(s) failed, on 'a same-step sibling ordered before the current quest is marked next' in a same-step sibling ordered before the current quest is marked next
 ok   chainrows: a thread runs into the next bead in UI/Drawer/Chain/ChainRender.lua: 1 test(s) failed, on 'to the next bead' in threads (the beads round): dim green behind you, whole dashes from yours on; numbered and plain; path off: none
@@ -16,6 +16,7 @@ ok   looks: Blizzard's bars draw no objectives under their quests in UI/List/Lis
 ok   mapchain: the far drawer opens at the near edge in Core/Layout/MapMode.lua: 1 test(s) failed, on "far: the map's left edge" in the far edge and the mirrored side: the drawer and the button at the right edges
 ok   mapmode: the map's slot over the page instead of its box in UI/Frame/Mode.lua: 4 test(s) failed, on "the map's place" in the window as built: the title, the map's place, the panel; the lock only moves; the side live
 ok   maprules: objectives never matched to goals by index in UI/Drawer/Map/MapRules.lua: 1 test(s) failed, on 'same length: by index' in MatchGoals: by name (equal, contained either way), else by index when the lists match
+ok   marks: our marks drawn on whatever map the game shows in UI/Frame/MapMarks.lua: 1 test(s) failed, on 'hidden on another map' in another zone browsed: ours hidden; back on the quest's zone: redrawn; released or not docked: none
 ok   overview: the route's leg you're on never marked yours in UI/Drawer/Panel/OverviewRules.lua: 2 test(s) failed, on 'The Haunted Isle: three legs, not one' in Logic.Legs: a leg each time the chain moves you; a step that moves you joins both (the mock's three chains)
 ok   pagefx: no room under the title for its ink rule in UI/Page/PageInk.lua: 2 test(s) failed, on 'default title block (.ph) height' in ink rules under the title: 9 more below it, the knot and its lines where the mock draws them
 ok   places: the map stays on one zone whatever the quest's place in UI/Frame/MapPlace.lua: 2 test(s) failed, on "the chosen zone's map" in a new quest drops the picked place and zone; a zone the quest no longer touches is dropped

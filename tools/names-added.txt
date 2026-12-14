@@ -233,3 +233,14 @@ ns.SetMapRwPin     MM3 Settings/Settings.lua: db.mapRwPin's setter (redraws the 
 Logic.GoalRows     MM3 UI/List/ListRules.lua: Blizzard's bars' goal rows under a quest row
 Logic.BzTag        MM3 UI/List/ListRules.lua: the "(Dungeon)" word after a quest's title in Blizzard's bars
 Logic.BzChainEnd   MM3 UI/Page/PageRules.lua: the rewards block's chain's end row
+ns.MAP_SHOWS       MM4 Settings/Settings.lua: db.mapShows's choices (blob, areas, glow, pins)
+ns.MapShows        MM4 Settings/Settings.lua: db.mapShows's getter (the quest on the docked map: blob, areas, glow, pins)
+ns.SetMapShows     MM4 Settings/Settings.lua: db.mapShows's setter (redraws the marks)
+ns.MapOthers       MM4 Settings/Settings.lua: db.mapOthers's getter (other quests: the game's buttons only, or dimmed)
+ns.SetMapOthers    MM4 Settings/Settings.lua: db.mapOthers's setter (redraws the marks)
+ns.MapHover        MM4 Settings/Settings.lua: db.mapHover's getter (a hovered list row shows its place, or not)
+ns.SetMapHover     MM4 Settings/Settings.lua: db.mapHover's setter (redraws the marks)
+ns.MapMarks        MM4 UI/Frame/MapMarks.lua: our marks on the docked map (Sync, Clear; host, blobs, marks, hover)
+ns.RenderMarks     MM4 UI/Frame/MapMarks.lua: redraws the marks at once (the settings' redraw)
+ns.MarkHover       MM4 UI/Frame/MapMarks.lua: the list row under the pointer (a quest ID or nil), from ListRows
+Logic.MarkAreas    MM4 UI/Drawer/Map/MapRules.lua: our ring boxes per spawn cluster on the docked map's canvas

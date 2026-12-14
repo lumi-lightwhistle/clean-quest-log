@@ -65,7 +65,7 @@ the selected quest's place for Map mode's map (moved from the drawn zone map, re
 - **The quest's place** L32: questZone L34, ns.MapContext L42, ns.MapZoneKnown L94
 - **The breadcrumbs** L113: continent L116, ns.MapCrumbs L138
 
-## UI/Frame/MapDock.lua (232 lines)
+## UI/Frame/MapDock.lua (233 lines)
 Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the user's Option B, docs/decisions.md "Map mode: the map is Blizzard's own").
   Questie's pins, Blizzard's markers, zoom and drag all come from the game. Nothing of the game's is hooked or replaced; the dock only moves...
 - **(top)** L1: D.Map L33, D.QuestPanel L37
@@ -74,10 +74,17 @@ Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the
 - **Setting the map** L94: D.SecureMap L97, another L106, D.Refresh L116
 - **Docking** L127: points L129, setPoints L137, chrome L146, D.Maxed L151, geometry L156, D.Place L161, D.Dock L177, D.Release L204
 
-## UI/Frame/MapDockWatch.lua (233 lines)
+## UI/Frame/MapDockWatch.lua (235 lines)
 Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole), opening through the game, the watch while docked (the game's
   panel layout moving or resizing it, the game shutting or maximising it, a tracker opening its quest panel), and the render's entry. The why...
 - **Focus** L10: D.ViewFor L13, D.Focus L18
 - **Opening and the watch (a driver frame's OnUpdate while opening or docked)** L26: watching L30, settled L39, take L46, D.Open L60, D.Close L81, panelTaken
   L99, D.Tick L113
-- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L180: D.Render L184, D.Note L211, D.Reopen L228
+- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L181: D.Render L185, D.Note L213, D.Reopen L230
+
+## UI/Frame/MapMarks.lua (289 lines)
+Map mode's marks (MM4), ours on Blizzard's docked map: the selected quest's place, a hovered list row's quest, and (an option) the other log quests' places,
+  faint. One frame of ours on the map's canvas (WorldMapFrame.ScrollContainer.Child, so the marks pan and zoom with the art), made on the...
+- **Making** L33: build L35, blob L55, mark L80
+- **Drawing** L106: placesOf L109, onMap L118, inZone L135, open L145, drawQuest L157, hideFrom L200, draw L207
+- **When** L236: M.Clear L239, M.Sync L253, ns.RenderMarks L276, ns.MarkHover L281

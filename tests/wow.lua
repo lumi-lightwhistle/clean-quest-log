@@ -18,6 +18,10 @@
 --                         the map's art layer (C_Map.GetMapArtLayers / GetMapArtLayerTextures); WOW.explored[uiMapID]
 --                         its explored overlays (C_MapExplorationInfo); WOW.playerMap, WOW.playerPos = { x, y } (0..1)
 --                         and WOW.facing: where the player stands (GetBestMapForUnit, GetPlayerMapPosition)
+-- WOW.questsOnMap[uiMapID] the log quests the game has a POI for on that map (C_QuestLog.GetQuestsOnMap's questIDs)
+-- CreateFrame("QuestPOIFrame") the game's quest blob frame: f.mapID (SetMapID), f.blobs (DrawBlob's quest IDs in
+--                         order, emptied by DrawNone), f.fill / f.border (textures), f.fillAlpha / f.borderAlpha,
+--                         f.scalar
 -- WOW.Reset()             empties the game side; tests/run.lua calls it before each suite
 
 WOW = { now = 1000, frames = {}, printed = {}, calls = {} }
@@ -51,6 +55,7 @@ function WOW.Reset()
 	WOW.popups = {}
 	WOW.maxQuests = 25
 	WOW.mapArt, WOW.explored = {}, {}
+	WOW.questsOnMap = {}
 	WOW.playerMap, WOW.playerPos, WOW.facing = nil, nil, nil
 	for i = 1, 4 do
 		local p = _G["StaticPopup" .. i]
@@ -848,6 +853,35 @@ function TEMPLATES.SecureHandlerStateTemplate(f)
 	f._secure = true
 end
 
+-- The game's quest blob frame (CreateFrame("QuestPOIFrame")): its calls recorded for the tests.
+local function questPOI(f)
+	f.blobs = {}
+	function f.SetMapID(self, ui)
+		self.mapID = ui
+	end
+	function f.DrawBlob(self, id, on)
+		self.blobs[#self.blobs + 1] = on and id or -id
+	end
+	function f.DrawNone(self)
+		self.blobs = {}
+	end
+	function f.SetFillTexture(self, t)
+		self.fill = t
+	end
+	function f.SetBorderTexture(self, t)
+		self.border = t
+	end
+	function f.SetFillAlpha(self, a)
+		self.fillAlpha = a
+	end
+	function f.SetBorderAlpha(self, a)
+		self.borderAlpha = a
+	end
+	function f.SetBorderScalar(self, s)
+		self.scalar = s
+	end
+end
+
 local function newFrame(kind, name, parent, template)
 	local f = new(kind or "Frame", nil, name)
 	if parent then
@@ -859,6 +893,9 @@ local function newFrame(kind, name, parent, template)
 	end
 	if kind == "EditBox" then
 		f._text = ""
+	end
+	if kind == "QuestPOIFrame" then
+		questPOI(f)
 	end
 	for t in tostring(template or ""):gmatch("[^,%s]+") do
 		if TEMPLATES[t] then
@@ -1144,6 +1181,13 @@ local function numQuests()
 end
 
 C_QuestLog = {}
+function C_QuestLog.GetQuestsOnMap(ui)
+	local out = {}
+	for _, id in ipairs(WOW.questsOnMap[ui] or {}) do
+		out[#out + 1] = { questID = id, x = 0.5, y = 0.5 }
+	end
+	return out
+end
 function C_QuestLog.GetNumQuestLogEntries()
 	return #entries(), numQuests()
 end

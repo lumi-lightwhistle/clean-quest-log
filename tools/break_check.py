@@ -70,6 +70,8 @@ BREAKS = {
                 "rule": "the map's slot over the page instead of its box", "expect": "the map's place"},
     "looks": {"old": "\tLogic.GoalRows(row, rows)", "new": "\t-- no goal rows",
               "rule": "Blizzard's bars draw no objectives under their quests", "expect": "goal rows under each quest"},
+    "marks": {"old": "if not (id and id == ctx.ui) then", "new": "if not id then",
+              "rule": "our marks drawn on whatever map the game shows", "expect": "hidden on another map"},
     "mapchain": {"old": 'local right = (B.side == "right") == (place ~= "far")', "new": 'local right = B.side == "right"',
                  "rule": "the far drawer opens at the near edge", "expect": "far: the map's left edge"},
     "maprules": {"old": "if #objs == #goals then", "new": "if false then",

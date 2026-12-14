@@ -54,6 +54,14 @@ L.bz = {
 		minPage = 130, fade = 16 },
 }
 
+----------------------------------------
+-- Map mode's marks (MM4): ours on Blizzard's docked map
+----------------------------------------
+-- In the map canvas's own units (WorldMapFrame.ScrollContainer.Child: 1002 x 668, at scale 0.70 docked; the mock's px
+-- times 1002 / 701), so they zoom with the art. `pad`: our MapArea ring past a cluster's outermost spawns
+-- (Logic.MarkAreas), at least `min` square; `glow`: the soft glow's square on each spawn point, at most `max` a draw.
+L.mm.marks = { pad = 32, min = 48, glow = 60, max = 400, level = 2007 }
+
 -- A saved split: a number from 0.1 to 0.9, else nil.
 function L.ValidSplit(v)
 	if type(v) ~= "number" or v ~= v or v < 0.1 or v > 0.9 then

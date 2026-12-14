@@ -15,7 +15,7 @@ the break check).
 | Keys, Esc, OpenQuest, show / hide (`App/Keys.lua`, `Lifecycle.lua`) | keys, select | L, Esc order, arrows |
 | Tracker clicks (`App/Redirect.lua`) | redirect | a tracker click opens this window |
 | The abandon popup, the buttons (`UI/Popups/Abandon.lua`, `UI/Footer/Buttons.lua`) | abandon | open the popup, Cancel |
-| Map mode: the dock, grip, lock, chain (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`) | mapmode, mapchain | the docked map, the grip, the chain button |
+| Map mode: dock, grip, lock, chain, marks (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`) | mapmode, mapchain, marks | the docked map, the grip, the chain button |
 | The chain pane, the selection panel, its tabs (`UI/Drawer/`) | chainrows, tray, overview, mapchain | a chain: rows, a pick, the tabs |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | An idea switch | ideas, plus the area's suite | the cog menu: that idea off and on |
@@ -29,7 +29,7 @@ way to start combat from here.
 ## Offline suites (`tests/`)
 `python tools/runtests.py [suite ...]` runs each test in a fresh Lua 5.1 state (lupa): `tests/wow.lua`, then
 `tests/harness.lua`, the suite and the test. Quiet by default; `-v` lists every passing test; `-j N` runs N suites at
-once (default up to 8). Today 29 suites, 295 tests. Each suite's tests: `docs/map/tests-*.md`.
+once (default up to 8). Today 30 suites, 304 tests. Each suite's tests: `docs/map/tests-*.md`.
 
 Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files, then fires ADDON_LOADED
 and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`); `T.MockLog(filter)` the mock's quests;
@@ -62,6 +62,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 | looks | Map mode's looks: Blizzard's bars, details, rewards block (chain's end), pinned or flow |
 | live | the 0.5 s follow-up, 1 s watchdog, a quest turning ready on its page |
 | mapmode | Map mode: boxes, the window, the note, grip, cog, max, saved, dock |
+| marks | our marks on the docked map: styles, others, hover, zone |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
 | maprules | the map's pure rules: goals to objectives, zones, areas, view, edge, groups |
@@ -110,8 +111,8 @@ budget, only when a change earns it (say so in `docs/STATUS.md`). `--mode sample
 (`BREAKS`), runs the suite there and expects it to fail on the named assertion; one line per suite goes to
 `tests/break-log.txt` (don't open it). A break's text must occur exactly once in the add-on's Lua (no file named, so
 a move doesn't touch it), and the broken add-on must still load. A new suite needs an entry (`old`, `new`, `rule`,
-`expect`, or a list of them) and must be shown failing once; `--show` prints each failing test's error. Today 29
-suites, 31 breaks (golden has two).
+`expect`, or a list of them) and must be shown failing once; `--show` prints each failing test's error. Today 30
+suites, 32 breaks (golden has two).
 
 ## In game
 - `/cql check` prints the box checks (the window and its anchors in pixels) and ends "check: all pass";

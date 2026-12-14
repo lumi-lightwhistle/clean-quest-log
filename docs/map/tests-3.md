@@ -54,6 +54,19 @@ maprules: the zone map's pure rules (build 3; UI/Drawer/Map/MapRules.lua and Pla
 - L177 MapStripLine: the folded strip's line
 - L190 MapFit: Map mode's zoom and centre on the open spawns, the turn-in when ready, a door, else the whole zone
 
+### tests/test_marks.lua (359 lines, 9 tests)
+marks (MM4, CQL-session-prompts/29-map-mode/site/mm.js options focus / others / hover, areas and glow): our marks on Blizzard's docked map
+  (UI/Frame/MapMarks.lua). The three settings saved and validated, their radios and the zoom line in the cog's "Map mode options"; the quest's blob (our...
+- L125 the settings: saved, validated, the defaults left unset
+- L148 the cog: Map mode options > the quest on the map, other quests, hover, the zoom line; the menu stays open
+- L210 blob: our QuestPOIFrame at the quest's map draws the pick, Blizzard's textures and alphas; no rings
+- L233 blob: a quest the game has no POI for on this map gets our areas
+- L241 areas: one ring per cluster of the objective's spawns, at its canvas point, padded, at least min
+- L260 glow: one soft glow per spawn point, added light; pins: nothing of ours
+- L281 others dimmed: every other log quest with places in this zone, faint, under the pick
+- L304 hover: a quest row under the pointer shows its place, dimmer than the pick; off does nothing
+- L335 another zone browsed: ours hidden; back on the quest's zone: redrawn; released or not docked: none
+
 ### tests/test_overview.lua (780 lines, 17 tests)
 overview: the chain panel's tabs, pure rules (the chain overview round, picked 13 Dec 2026: Overview O8, Route R2, Rewards W1, XP & rep G1;
   ..\CQL-session-prompts\24-chain-overview\BUILD-PLAN.md): where a step takes you, the route's legs (the mock's three chains: The Haunted Isle, The Missing...

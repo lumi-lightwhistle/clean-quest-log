@@ -65,8 +65,14 @@ local function fullName(row, q)
 	GameTooltip:Show()
 end
 
+-- The quest a row stands for (a quest row or one of its goal rows), else nil.
+local function rowQuest(r)
+	return r and (r.kind == "quest" or r.kind == "goal") and r.q and r.q.id or nil
+end
+
 local function rowEnter(row)
 	local r = row.data
+	ns.MarkHover(rowQuest(r)) -- its place on the docked map (UI/Frame/MapMarks.lua)
 	if not r then
 		return
 	end
@@ -104,6 +110,7 @@ local function rowEnter(row)
 end
 
 local function rowLeave(row)
+	ns.MarkHover(nil)
 	row.hover:Hide()
 	if GameTooltip:IsOwned(row) then
 		GameTooltip:Hide()

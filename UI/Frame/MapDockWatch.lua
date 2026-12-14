@@ -174,6 +174,7 @@ function D.Tick()
 			D.Refresh() -- zoom levels for the new size
 		end
 	end
+	ns.MapMarks.Sync(F.mapCtx) -- our marks: hidden while the user browses another map, back with the quest's
 end
 
 ----------------------------------------
@@ -204,6 +205,7 @@ function D.Render(ctx)
 	elseif not D.closed and not D.note then
 		D.Open(view or D.ViewFor(ctx))
 	end
+	ns.MapMarks.Sync(ctx) -- our marks on the docked map (UI/Frame/MapMarks.lua)
 	return true
 end
 

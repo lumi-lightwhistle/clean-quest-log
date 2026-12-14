@@ -12,7 +12,7 @@ registry keys the file assigns. What each area does and where to start a change:
 - **Settings**: `docs/map/settings.md` - Settings.lua, Ideas.lua
 - **Data**: `docs/map/data.md` - Snapshot.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua, Party.lua
 - **UI/Frame**: `docs/map/ui-frame.md` - Window.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, MapGrip.lua, Mode.lua, MapChain.lua, MapPlace.lua,
-  MapDock.lua, MapDockWatch.lua
+  MapDock.lua, MapDockWatch.lua, MapMarks.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
 - **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, ListBz.lua, Selection.lua, RowMenu.lua
 - **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageRewards.lua, PageRewardsBz.lua, PageInk.lua,

@@ -1,4 +1,5 @@
--- Clean Quest Log: the zone map's pure rules, no frames: places, zones, spawn areas, the view, edge and close pins.
+-- Clean Quest Log: the zone map's pure rules, no frames: places, zones, spawn areas (ours on the docked map), the view,
+-- edge and close pins.
 local _, ns = ...
 local Logic = ns.Logic
 local L = ns.Layout
@@ -236,6 +237,18 @@ function Logic.MapClusters(pts)
 		end
 		return a.k < b.k
 	end)
+	return out
+end
+
+-- Our areas on Blizzard's docked map (UI/Frame/MapMarks.lua): a box per cluster of spawn points (percent) on a w x h
+-- canvas, { x, y (its centre from the canvas's top-left, y down), w, h }, L.mm.marks.pad past the spawns, at least min.
+function Logic.MarkAreas(pts, w, h)
+	local A, kx, ky = L.mm.marks, w / MW, h / MH
+	local out = {}
+	for _, c in ipairs(Logic.MapClusters(pts)) do
+		out[#out + 1] = { x = (c.x0 + c.x1) / 2 * kx, y = (c.y0 + c.y1) / 2 * ky,
+			w = max(A.min, (c.x1 - c.x0) * kx + 2 * A.pad), h = max(A.min, (c.y1 - c.y0) * ky + 2 * A.pad) }
+	end
 	return out
 end
 

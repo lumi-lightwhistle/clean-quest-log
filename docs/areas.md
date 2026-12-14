@@ -8,10 +8,10 @@ quest colours: `Core/QuestColors.lua`; shared helpers (`Logic.Fmt`, `Pct`, `Goal
 ## The areas
 **Frame (Map mode, the one layout)**: the window, stone and gild, seams, the lock, the docked map and its band, the
 grip, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
-`Mode.lua`, `MapGrip.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`, `MapPlace.lua` (the quest's place);
+`Mode.lua`, `MapGrip.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`, `MapPlace.lua` (the quest's place), `MapMarks.lua`;
 `Core/Widths.lua`, `Core/Layout/MapMode.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
-`ns.ShowChain`, `ns.MapContext`. Map `ui-frame.md`, `core.md`. Suites layout, theme, mapmode, mapchain, places. In game:
-the docked map, the grip, the chain button.
+`ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`. Map `ui-frame.md`, `core.md`. Suites layout, theme, mapmode, mapchain,
+places, marks. In game: the docked map, grip, chain button, marks.
 
 **Header**: title, book and ring, close box, cog, lock; the list header (search, All / Ready, fold).
 `UI/Header/TitleBar.lua`, `Search.lua`, `Toolbar.lua`. `ns.BuildToolbar`, `ns.RenderToolbar`, `ns.PlaceRing`,
@@ -41,7 +41,7 @@ abandon. In game: hover the bar and its blue part; the marks; ready XP that leve
 **Places**: the quest's places (Questie's) for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
 (pure), `UI/Frame/MapPlace.lua`, `Panel/Places.lua` (the no-chain objectives: unreachable since the drawer needs a
 chain); `Data/QuestiePlaces.lua`. `ns.MapContext`, `ns.PickPlace`, `ns.PickTurnin`. Owns `S.obj`, `S.mapZ`. Suites
-maprules, places. (The drawn zone map went with Lumi's mode, 14 Dec 2026.)
+maprules, places.
 
 **Selection panel, tabs**: the card at the pane's foot (a step's From | To, a place, the turn-in) and the chain's
 tabs (Overview, Route, Rewards, XP & rep). `UI/Drawer/Panel/Tray.lua`, `TrayItems.lua`, `TrayMotion.lua`, `TabKit.lua`,
@@ -75,6 +75,7 @@ In game: `/cql check <id>`; `lastError` nil.
   a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, Layout `reward`. Drop cap: `PageInk.lua`, Layout
   `dropcap`, pagefx.
 - Map mode's looks (`db.mapList`, `mapPage`, `mapRewards`, `mapRwPin`): Layout `bz`, looks.
+- Map marks (`db.mapShows`, `mapOthers`, `mapHover`): `MapMarks.lua`, Layout `mm.marks`, marks.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.
 - The XP bar's numbers and tooltip: `Logic.XPBar` / `XPTip5`, xp; its boxes: Layout `xpf`.
 - Button greying: `ns.RenderButtons`, abandon. Popup place: Layout `pop.top`; its rules: `A.Accept`, abandon.

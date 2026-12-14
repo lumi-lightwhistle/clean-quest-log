@@ -41,6 +41,7 @@ UI\Frame\MapChain.lua
 UI\Frame\MapPlace.lua
 UI\Frame\MapDock.lua
 UI\Frame\MapDockWatch.lua
+UI\Frame\MapMarks.lua
 UI\Header\TitleBar.lua
 UI\Header\Search.lua
 UI\Header\Toolbar.lua
