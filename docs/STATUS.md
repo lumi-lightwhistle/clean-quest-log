@@ -15,9 +15,12 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - MM3 (the looks): cog > Map mode options > Quest list (Ours / Blizzard's bars: zone bars, POI, goal rows), Quest page
   (Ours / Blizzard's details: no drop cap or rules), Rewards (Ours / Blizzard's block / + the chain's end), Rewards
   place (end of the page / pinned at the foot; greyed with ours). Client atlases only (probed). Checked in game.
+- MM4 (the map options): our marks on Blizzard's canvas (`UI/Frame/MapMarks.lua`, at the game's quest-blob frame level):
+  The quest on the map (our areas / Blizzard's area, only quests with a shape / soft glow / pins only), Other quests
+  (the game's buttons only / their areas dimmed), list hover on / off; zoom is a greyed line. Checked in game.
 - Not checked in game yet: combat with the map docked, a tracker opening the quest panel while docked, a dungeon
   quest docked, the row menu's "Show quest chain", the cog radios by hand.
 
 ## Next (same branch, one commit each)
-- MM4 map options (adapted to Blizzard's map: zoom options are moot, say so), MM5 the full pass.
+- Swap (Blizzard) as a layout choice (the user, 14 Dec), then MM5 the full pass.
 - Codex's final cleanup inspection is still owed (usage limit). Pushing: only when the user asks.

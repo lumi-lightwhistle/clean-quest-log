@@ -905,3 +905,13 @@ Friz 13, GameFontNormal Friz 12).
   objectives are rows of their own (Up / Down skip them; a click picks their quest), titles one line. Not built from the
   mock: marking a choice reward, Blizzard's smaller page fonts and button order. "At the chain's end" with no known
   items shows the whole chain's XP and first reputation (the mock's reading).
+
+- MM4 built 14 Dec (`UI/Frame/MapMarks.lua`): marks of ours on Blizzard's docked canvas, never touching its pins,
+  POI buttons or super-tracked blob, nor Questie's. Probed in game: the game draws a quest area (QuestPOIFrame
+  DrawBlob) only for quests with a shape (Forever's newer ones; classic quests such as 128 have none) and an empty
+  draw can't be told, so the default is "Our areas" (the mock's T3 had the Blizzard-style area). Our marks sit at the
+  game's quest-blob level (2007), over the art and fog, under every pin. Questie's markers are the size they are on
+  the game's own windowed map (the canvas is at 0.70 in both); Questie's own scale settings change them.
+- 14 Dec, the user: "instead of the 2 columns, I would rather go for the swap by Blizzard": asked, the user picked
+  "Add swap as a choice": the split panel stays the default; Swap (Blizzard) replaces the list with the quest, Back
+  returns. Two columns was never built.
