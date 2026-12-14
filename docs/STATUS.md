@@ -31,4 +31,4 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 
 ## Next
 - Codex's final inspection (it hit the account's usage limit on 14 Dec; a Claude review said Go and its two nits are
-  fixed). Pushing `main` (19 commits ahead of origin): only when the user asks.
+  fixed). Pushing `main` (ahead of origin): only when the user asks.
