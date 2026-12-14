@@ -25,5 +25,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   quest docked, the row menu's "Show quest chain", the cog radios by hand.
 
 ## Next (same branch, one commit each)
-- MM5 the full pass.
+- MM5 (14 Dec, in game): both sides; chain near / far / tab; every look; Swap and split; a chained quest (93), a
+  no-chain one (79362) and a dungeon one (Gnomeregan); /cql check all pass, lastError nil. Settings put back after.
+- Next: the user's review of the whole of Map mode; Codex's cleanup inspection (owed); push only when asked.
 - Codex's final cleanup inspection is still owed (usage limit). Pushing: only when the user asks.
