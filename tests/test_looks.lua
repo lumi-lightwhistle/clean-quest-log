@@ -1,5 +1,5 @@
 -- looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageInner, rewardsBlock, pageBlock): Map mode's
--- four looks in the cog's "Map mode options": the list as Blizzard's bars (zone bars, POI buttons, the tick, goal rows
+-- four looks in the cog's "Look" group: the list as Blizzard's bars (zone bars, POI buttons, the tick, goal rows
 -- under each quest that Up / Down skip and a click selects through), the page as Blizzard's details (no drop cap, no
 -- ink rules), the rewards as Blizzard's block (and with the chain's end), and the block pinned at the page's foot or
 -- in its flow (the fallback when the page would be too short). Each saved, validated and switched live.
@@ -98,68 +98,35 @@ T.test("the four looks: saved, validated at load, unknown values dropped to the 
 	T.eq(ns2.MapRwPin(), "flow")
 end)
 
-T.test("the cog: Map mode options > Quest list, Quest page, Rewards, Rewards place; they keep the menu open", function()
-	local items = {}
-	local function root(list)
-		local r = {}
-		function r:CreateTitle(t)
-			list[#list + 1] = { kind = "t", text = t }
-		end
-		function r:CreateDivider() end
-		function r:CreateCheckbox() end
-		function r:CreateButton(t)
-			local sub = {}
-			list[#list + 1] = { kind = "b", text = t, items = sub }
-			return root(sub)
-		end
-		function r:CreateRadio(t, isSel, setSel)
-			local it = { kind = "r", text = t, isSel = isSel, setSel = setSel }
-			list[#list + 1] = it
-			return { SetEnabled = function(_, e)
-				it.enabled = e
-			end }
-		end
-		return r
-	end
-	MenuResponse = { Refresh = 2, CloseAll = 4 }
-	MenuUtil = { CreateContextMenu = function(owner, gen)
-		gen(owner, root(items))
-	end }
+T.test("the cog: Look > Quest list, Quest page, Rewards, Pin rewards to the bottom; they keep the menu open", function()
+	local m = T.FakeMenu()
 	local ns = open()
 	ns.F.cog:GetScript("OnClick")(ns.F.cog)
-	local function find(list, text)
-		for _, it in ipairs(list) do
-			if it.text == text then
-				return it
-			end
-		end
-	end
-	local opts = find(items, "Map mode options").items
-	local function texts(sub)
+	local look = m.Find(m.items, "Look").items
+	local function texts(title)
 		local out = {}
-		for _, it in ipairs(find(opts, sub).items) do
+		for _, it in ipairs(m.Block(look, title)) do
 			out[#out + 1] = it.text
 		end
 		return table.concat(out, " | ")
 	end
-	T.eq(texts("Quest list"), "Ours | Blizzard's bars")
-	T.eq(texts("Quest page"), "Ours | Blizzard's details")
-	T.eq(texts("Rewards"), "Ours | Blizzard's block | Blizzard's, with the chain's end")
-	T.eq(texts("Rewards place"), "End of the page | Pinned at the foot | (Blizzard's rewards only)",
+	T.eq(texts("Quest list"), "Clean | Blizzard")
+	T.eq(texts("Quest page"), "Clean | Blizzard")
+	T.eq(texts("Rewards"), "Clean | Blizzard | Blizzard + chain's end | Pin rewards to the bottom | (Blizzard's rewards only)",
 		"the note while the rewards are ours")
-	local list = find(opts, "Quest list").items
+	local list = m.Block(look, "Quest list")
 	T.ok(list[1].isSel(), "ours by default")
 	T.eq(list[2].setSel(), MenuResponse.Refresh, "the menu stays open")
 	T.eq(CleanQuestLogDB.mapList, "bz")
 	T.eq(ns.rows[3].kind, "goal", "the list redrawn at once")
-	local pin = find(opts, "Rewards place").items
-	T.eq(type(pin[1].enabled), "function", "greyed by a function the menu polls")
-	T.eq(pin[1].enabled(), false, "grey with our rewards")
-	T.eq(pin[2].enabled(), false)
-	find(opts, "Rewards").items[2].setSel()
+	local pin = m.Find(look, "Pin rewards to the bottom")
+	T.eq(pin.kind, "checkbox")
+	T.eq(type(pin.enabled), "function", "greyed by a function the menu polls")
+	T.eq(pin.enabled(), false, "grey with our rewards")
+	m.Block(look, "Rewards")[2].setSel()
 	T.eq(CleanQuestLogDB.mapRewards, "bz")
-	T.eq(pin[2].enabled(), true, "live with Blizzard's block")
-	T.eq(pin[2].setSel(), MenuResponse.Refresh)
+	T.eq(pin.enabled(), true, "live with Blizzard's block")
+	T.eq(pin.setSel(), MenuResponse.Refresh)
 	T.eq(CleanQuestLogDB.mapRwPin, "pin")
 	MenuUtil, MenuResponse = nil, nil
 end)

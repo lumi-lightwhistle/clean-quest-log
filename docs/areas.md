@@ -75,7 +75,7 @@ In game: `/cql check <id>`; `lastError` nil.
   a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, Layout `reward`. Drop cap: `PageInk.lua`, Layout
   `dropcap`, pagefx.
 - Map mode's looks (`db.mapList`, `mapPage`, `mapRewards`, `mapRwPin`): Layout `bz`, looks.
-- Map marks (`db.mapShows`, `mapOthers`, `mapHover`): `MapMarks.lua`, Layout `mm.marks`, marks.
+- Map marks (`db.mapShows`, `mapHover`, `mapHoverGlow`, `mapGlowSkip`): `MapMarks.lua`, marks.
 - Swap (`db.mapSel`, `S.swapOpen`): `Swap.lua`, `L.SetSwap`, Layout `mm.swap`, swap.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.
 - The XP bar's numbers and tooltip: `Logic.XPBar` / `XPTip5`, xp; its boxes: Layout `xpf`.

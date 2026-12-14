@@ -158,7 +158,7 @@ T.test("tab in the quest: Quest | Chain over the page; the chain line and the ta
 	T.eq(ns.DrawerIsOpen(), false)
 end)
 
-T.test("the cog: Map mode options > Quest chain radios; the tabs and back", function()
+T.test("the cog: Quest chain > Show it (its setter); the tabs and back", function()
 	local ns = open()
 	local F, L = ns.F, ns.Layout
 	ns.SetMapChain("tab")

@@ -84,44 +84,14 @@ T.test("the setting: saved, validated at load, unknown values dropped; the cog's
 	ns = open({ mapSel = "stack" })
 	T.eq(CleanQuestLogDB.mapSel, nil, "an unknown value dropped at load")
 	T.eq(ns.MapSel(), "split", "the default")
-	local items = {}
-	local function root(list)
-		local r = {}
-		function r:CreateTitle(t)
-			list[#list + 1] = { kind = "t", text = t }
-		end
-		function r:CreateDivider() end
-		function r:CreateCheckbox() end
-		function r:CreateButton(t)
-			local sub = {}
-			list[#list + 1] = { kind = "b", text = t, items = sub }
-			return root(sub)
-		end
-		function r:CreateRadio(t, isSel, setSel)
-			list[#list + 1] = { kind = "r", text = t, isSel = isSel, setSel = setSel }
-			return { SetEnabled = function() end }
-		end
-		return r
-	end
-	MenuResponse = { Refresh = 2, CloseAll = 4 }
-	MenuUtil = { CreateContextMenu = function(owner, gen)
-		gen(owner, root(items))
-	end }
+	local m = T.FakeMenu()
 	ns.F.cog:GetScript("OnClick")(ns.F.cog)
-	local function find(list, text)
-		for _, it in ipairs(list) do
-			if it.text == text then
-				return it
-			end
-		end
-	end
-	local sel = find(find(items, "Map mode options").items, "Where the picked quest goes")
-	T.ok(sel, "the submenu")
-	T.eq(#sel.items, 2)
-	T.eq(sel.items[1].text, "Split panel: list over the quest")
-	T.eq(sel.items[2].text, "Swap (Blizzard): the quest replaces the list")
-	T.ok(sel.items[1].isSel(), "split by default")
-	T.eq(sel.items[2].setSel(), MenuResponse.CloseAll, "it re-lays the panel out: the menu shuts")
+	local sel = m.Block(m.Find(m.items, "Layout").items, "Picking a quest")
+	T.eq(#sel, 2, "Layout > Picking a quest")
+	T.eq(sel[1].text, "Split list and quest")
+	T.eq(sel[2].text, "Swap (like Blizzard)")
+	T.ok(sel[1].isSel(), "split by default")
+	T.eq(sel[2].setSel(), MenuResponse.CloseAll, "it re-lays the panel out: the menu shuts")
 	T.eq(CleanQuestLogDB.mapSel, "swap")
 	T.eq(ns.F.page:IsShown(), false, "laid out at once: the list alone")
 	near(rel(ns, ns.F.list), box(ns), "the list")

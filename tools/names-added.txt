@@ -249,3 +249,7 @@ ns.OpenSwap       SW  UI/Frame/Swap.lua: Swap: the quest's page takes the list's
 ns.SwapBack       SW  UI/Frame/Swap.lua: Swap's Back (the button, Esc): the list again
 ns.PickQuest      SW  UI/Frame/Swap.lua: a pick (list click, OpenQuest, row menu): selects, and with Swap opens the page
 ns.PlaceSwap      SW  UI/Frame/Swap.lua: what Swap's view shows (list, page, grip, Back), from ns.Relayout
+ns.MapHoverGlow   MT  Settings/Settings.lua: db.mapHoverGlow's getter (the hovered quest's glow on Questie's spawn points; on)
+ns.SetMapHoverGlow MT Settings/Settings.lua: db.mapHoverGlow's setter (saved only when off; redraws the marks)
+ns.MapGlowSkip    MT  Settings/Settings.lua: db.mapGlowSkip's getter (skip our glow where Questie glows the quest; on)
+ns.SetMapGlowSkip MT  Settings/Settings.lua: db.mapGlowSkip's setter (saved only when off; redraws the marks)

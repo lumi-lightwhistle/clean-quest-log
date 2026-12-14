@@ -89,133 +89,142 @@ function ns.SetAllIdeas(on)
 end
 
 ----------------------------------------
--- The cog's menu: "Quest list" (db.listXP) and "Quest chain" (db.chainXP, chainBeads, chainLine, chainRows), live.
--- The cog's menu: "Quest list" and "Quest chain" ticks, live. Ideas have no entries (ns.SetIdea works).
-local LINES = { { key = "todo", label = "Step line: what to do" }, { key = "where", label = "Step line: where" } }
-local BEADS = { { key = "num", label = "Step beads: numbered" }, { key = "flat", label = "Step beads: plain" } }
-local ROWS = { { key = "mine", label = "On your step and the picked one" },
-	{ key = "open", label = "On steps not completed" }, { key = "all", label = "On every step" } }
-
+-- The cog's menu (the user, 14 Dec): Layout, Look, Quest chain, Map, Questie (only while it's loaded) and Quest list,
+-- each a submenu of titled radios and checkboxes. Labels only: every saved field keeps its values (a two-choice one
+-- shown as a checkbox maps on / off to them). The layout's radios re-lay the window out under the menu and shut it;
+-- the rest keep it open and redraw live. The ideas have no entries (ns.SetIdea works).
+----------------------------------------
 local function keepOpen()
 	local R = rawget(_G, "MenuResponse")
 	return R and R.Refresh
 end
 
--- The mode and Map mode's side re-lay the window out under the menu: it shuts.
 local function shut()
 	local R = rawget(_G, "MenuResponse")
 	return R and R.CloseAll
 end
 
-local SIDES = { { key = "right", label = "Right, map on the left" }, { key = "left", label = "Left, map on the right" } }
-local CHAINS = { { key = "near", label = "Drawer over the map, by the list" },
-	{ key = "far", label = "Drawer over the map, far edge" }, { key = "tab", label = "Tab in the quest" } }
--- Where the picked quest goes (UI/Frame/Swap.lua): it re-lays the panel out, so the menu shuts too.
-local SELS = { { key = "split", label = "Split panel: list over the quest" },
-	{ key = "swap", label = "Swap (Blizzard): the quest replaces the list" } }
+-- Each radio: its saved value and label.
+local SIDES = { { key = "left", label = "Quest log on the left" }, { key = "right", label = "Quest log on the right" } }
+-- Where the picked quest goes (UI/Frame/Swap.lua).
+local SELS = { { key = "split", label = "Split list and quest" }, { key = "swap", label = "Swap (like Blizzard)" } }
+-- The looks (MM3): ours ("cql") or Blizzard's list, page and rewards block.
+local LOOKS = { { key = "cql", label = "Clean" }, { key = "bz", label = "Blizzard" } }
+local REWARDS = { { key = "cql", label = "Clean" }, { key = "bz", label = "Blizzard" },
+	{ key = "bzc", label = "Blizzard + chain's end" } }
+-- The chain over the map (UI/Frame/MapChain.lua): a drawer by the list, from the far edge, or a tab on the page.
+local CHAINS = { { key = "near", label = "By the list" }, { key = "far", label = "Far side of the map" },
+	{ key = "tab", label = "As a tab on the quest" } }
+-- The chain rows: the step line's text, which rows have it (db.chainRows), the beads.
+local LINES = { { key = "todo", label = "What to do" }, { key = "where", label = "Where" } }
+local ROWS = { { key = "mine", label = "Your step and the one picked" }, { key = "open", label = "Unfinished steps" },
+	{ key = "all", label = "Every step" } }
+local BEADS = { { key = "num", label = "Numbered" }, { key = "flat", label = "Plain" } }
 
--- The looks (MM3) redraw the list or the page under the menu: it stays open.
-local LISTS = { { key = "cql", label = "Ours" }, { key = "bz", label = "Blizzard's bars" } }
-local PAGES = { { key = "cql", label = "Ours" }, { key = "bz", label = "Blizzard's details" } }
-local REWARDS = { { key = "cql", label = "Ours" }, { key = "bz", label = "Blizzard's block" },
-	{ key = "bzc", label = "Blizzard's, with the chain's end" } }
-local PINS = { { key = "flow", label = "End of the page" }, { key = "pin", label = "Pinned at the foot" } }
--- The marks on the docked map (MM4) redraw under the menu: it stays open.
--- The game's own area only (the user, 14 Dec: "stay with what Blizzard does"); classic quests have none.
-local SHOWS = { { key = "blob", label = "The game's area (where it has one)" }, { key = "pins", label = "Pins only" } }
-local HOVERS = { { key = "on", label = "Shows its place" }, { key = "off", label = "Does nothing" } }
-
--- A submenu of radios for one Map mode setting; `stay` keeps the menu open, `enabled` (polled by Blizzard's menu)
--- greys the radios while it says no.
-local function radios(parent, label, list, get, set, stay, enabled)
-	local sub = parent and parent:CreateButton(label)
-	if not sub then
-		return
+-- A block of radios in sub for one saved field, under `title` (nil: none); `stay` keeps the menu open.
+local function radios(sub, title, list, get, set, stay)
+	if title then
+		sub:CreateTitle(title)
 	end
 	for _, s in ipairs(list) do
-		local r = sub:CreateRadio(s.label, function()
+		sub:CreateRadio(s.label, function()
 			return get() == s.key
 		end, function()
 			set(s.key)
 			return stay and keepOpen() or shut()
 		end, s.key)
-		if enabled and r and r.SetEnabled then
-			r:SetEnabled(enabled)
-		end
 	end
-	return sub
 end
 
--- The rewards' place matters only for Blizzard's block.
+-- A checkbox in sub: a bool field (on nil), or a two-choice one ticked at `on`, unticked at `off`; `enabled` (polled
+-- by Blizzard's menu) greys it while it says no. The menu stays open.
+local function check(sub, label, get, set, on, off, enabled)
+	local c = sub:CreateCheckbox(label, function()
+		if on == nil then
+			return get() and true or false
+		end
+		return get() == on
+	end, function()
+		if on == nil then
+			set(not get())
+		else
+			set(get() == on and off or on)
+		end
+		return keepOpen()
+	end)
+	if enabled and c and c.SetEnabled then
+		c:SetEnabled(enabled)
+	end
+	return c
+end
+
+-- A greyed line of text (a disabled button with nothing under it).
+local function note(sub, text)
+	local b = sub:CreateButton(text)
+	if b and b.SetEnabled then
+		b:SetEnabled(false)
+	end
+end
+
+-- The rewards' pin matters only for Blizzard's block; the glow only while hovering shows a quest; the skip only with it.
 local function bzRewards()
 	return ns.MapRewards() ~= "cql"
 end
 
--- The "Map mode options" submenu: one submenu of radios per setting (BUILD-PLAN.md, Map mode).
-local function modeMenu(root)
-	local opts = root:CreateButton("Map mode options")
-	radios(opts, "Quest log side", SIDES, ns.MapSide, ns.SetMapSide)
-	radios(opts, "Quest chain", CHAINS, ns.MapChain, ns.SetMapChain)
-	radios(opts, "Where the picked quest goes", SELS, ns.MapSel, ns.SetMapSel)
-	radios(opts, "Quest list", LISTS, ns.MapList, ns.SetMapList, true)
-	radios(opts, "Quest page", PAGES, ns.MapPage, ns.SetMapPage, true)
-	radios(opts, "Rewards", REWARDS, ns.MapRewards, ns.SetMapRewards, true)
-	local pin = radios(opts, "Rewards place", PINS, ns.MapRwPin, ns.SetMapRwPin, true, bzRewards)
-	if pin and pin.CreateTitle and not bzRewards() then
-		pin:CreateTitle("(Blizzard's rewards only)")
-	end
-	radios(opts, "The quest on the map", SHOWS, ns.MapShows, ns.SetMapShows, true)
-	radios(opts, "Hover a quest in the list", HOVERS, ns.MapHover, ns.SetMapHover, true)
-	if opts and opts.CreateTitle then -- why: docs/decisions.md, "Map mode: the map is Blizzard's own"
-		opts:CreateTitle("Zoom: the game's map can't be zoomed by an add-on")
-	end
-	root:CreateDivider()
+local function hoverOn()
+	return ns.MapHover() == "on"
 end
+
+local function glowOn()
+	return hoverOn() and ns.MapHoverGlow()
+end
+
+local GROUPS = {
+	{ "Layout", function(sub)
+		radios(sub, nil, SIDES, ns.MapSide, ns.SetMapSide)
+		radios(sub, "Picking a quest", SELS, ns.MapSel, ns.SetMapSel)
+	end },
+	{ "Look", function(sub)
+		radios(sub, "Quest list", LOOKS, ns.MapList, ns.SetMapList, true)
+		radios(sub, "Quest page", LOOKS, ns.MapPage, ns.SetMapPage, true)
+		radios(sub, "Rewards", REWARDS, ns.MapRewards, ns.SetMapRewards, true)
+		check(sub, "Pin rewards to the bottom", ns.MapRwPin, ns.SetMapRwPin, "pin", "flow", bzRewards)
+		if not bzRewards() then
+			note(sub, "(Blizzard's rewards only)")
+		end
+	end },
+	{ "Quest chain", function(sub)
+		radios(sub, "Show it", CHAINS, ns.MapChain, ns.SetMapChain)
+		radios(sub, "Step text", LINES, ns.ChainLine, ns.SetChainLine, true)
+		radios(sub, "Show step text on", ROWS, ns.ChainRows, ns.SetChainRows, true)
+		radios(sub, "Step markers", BEADS, ns.ChainBeads, ns.SetChainBeads, true)
+		check(sub, "XP on each step", ns.ChainXP, ns.SetChainXP)
+	end },
+	{ "Map", function(sub)
+		check(sub, "Show the picked quest's area", ns.MapShows, ns.SetMapShows, "blob", "pins")
+		check(sub, "Hovering a quest in the list shows it on the map", ns.MapHover, ns.SetMapHover, "on", "off")
+		note(sub, "The game's map can't be zoomed by add-ons") -- why: docs/decisions.md, "the map is Blizzard's own"
+	end },
+	{ "Questie", function(sub)
+		check(sub, "Glow where to go when hovering a quest", ns.MapHoverGlow, ns.SetMapHoverGlow, nil, nil, hoverOn)
+		check(sub, "Skip our glow when Questie already glows it", ns.MapGlowSkip, ns.SetMapGlowSkip, nil, nil, glowOn)
+	end, when = function()
+		return ns.Questie.Loaded()
+	end },
+	{ "Quest list", function(sub)
+		check(sub, "Show quest XP", ns.ListXP, ns.SetListXP)
+	end },
+}
 
 function ns.BuildIdeaMenu(root)
 	root:CreateTitle("Clean Quest Log")
-	modeMenu(root)
-	root:CreateTitle("Quest list")
-	root:CreateCheckbox("Show quest XP in the list", function()
-		return ns.ListXP()
-	end, function()
-		ns.SetListXP(not ns.ListXP())
-		return keepOpen()
-	end)
-	root:CreateDivider()
-	root:CreateTitle("Quest chain")
-	root:CreateCheckbox("Show quest XP on each step", function()
-		return ns.ChainXP()
-	end, function()
-		ns.SetChainXP(not ns.ChainXP())
-		return keepOpen()
-	end)
-	root:CreateDivider()
-	for _, l in ipairs(BEADS) do
-		root:CreateRadio(l.label, function()
-			return ns.ChainBeads() == l.key
-		end, function()
-			ns.SetChainBeads(l.key)
-			return keepOpen()
-		end, l.key)
-	end
-	root:CreateDivider()
-	for _, l in ipairs(LINES) do
-		root:CreateRadio(l.label, function()
-			return ns.ChainLine() == l.key
-		end, function()
-			ns.SetChainLine(l.key)
-			return keepOpen()
-		end, l.key)
-	end
-	root:CreateDivider()
-	for _, l in ipairs(ROWS) do
-		root:CreateRadio(l.label, function()
-			return ns.ChainRows() == l.key
-		end, function()
-			ns.SetChainRows(l.key)
-			return keepOpen()
-		end, l.key)
+	for _, g in ipairs(GROUPS) do
+		if not g.when or g.when() then
+			local sub = root:CreateButton(g[1])
+			if sub then
+				g[2](sub)
+			end
+		end
 	end
 end
 

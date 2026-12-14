@@ -57,11 +57,12 @@ L.bz = {
 }
 
 ----------------------------------------
--- Map mode's marks (MM4): the game's quest area on Blizzard's docked map
+-- Map mode's marks (MM4): the game's quest area on Blizzard's docked map, the hover's glow
 ----------------------------------------
 -- `level`: our frame's level on the map canvas when the game's own quest blob pin can't be found (its level in this
--- client, probed 14 Dec: over the art and fog, under every pin).
-L.mm.marks = { level = 2007 }
+-- client, probed 14 Dec: over the art and fog, under every pin). In the canvas's own units (1002 x 668, so they zoom
+-- with the art): `glow`, the soft glow's square on each spawn point of a hovered quest, at most `max` a draw.
+L.mm.marks = { level = 2007, glow = 60, max = 400 }
 
 -- A saved split: a number from 0.1 to 0.9, else nil.
 function L.ValidSplit(v)

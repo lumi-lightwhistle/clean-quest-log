@@ -146,43 +146,15 @@ T.test("the grip: a drag trades the list's height for the page's, saved; a doubl
 	T.eq(L.list.h, h0, "0.4 again")
 end)
 
-T.test("the cog: Map mode options > Quest log side; each shuts the menu", function()
-	local items = {}
-	local function root(list)
-		local r = {}
-		function r:CreateTitle(t)
-			list[#list + 1] = { kind = "t", text = t }
-		end
-		function r:CreateDivider() end
-		function r:CreateCheckbox() end
-		function r:CreateButton(t)
-			local sub = {}
-			list[#list + 1] = { kind = "b", text = t, items = sub }
-			return root(sub)
-		end
-		function r:CreateRadio(t, isSel, setSel)
-			list[#list + 1] = { kind = "r", text = t, isSel = isSel, setSel = setSel }
-			return { SetEnabled = function() end }
-		end
-		return r
-	end
-	MenuResponse = { Refresh = 2, CloseAll = 4 }
-	MenuUtil = { CreateContextMenu = function(owner, gen)
-		gen(owner, root(items))
-	end }
+T.test("the cog: Layout > Quest log on the left / right; each shuts the menu", function()
+	local m = T.FakeMenu()
 	local ns = open()
 	ns.F.cog:GetScript("OnClick")(ns.F.cog)
-	local function find(list, text)
-		for _, it in ipairs(list) do
-			if it.text == text then
-				return it
-			end
-		end
-	end
-	T.eq(items[2].text, "Map mode options", "no Mode radios")
-	T.eq(find(items, "Lumi's mode"), nil)
-	local side = find(find(items, "Map mode options").items, "Quest log side")
-	local right, left = find(side.items, "Right, map on the left"), find(side.items, "Left, map on the right")
+	T.eq(m.items[2].text, "Layout", "no Mode radios")
+	T.eq(m.Find(m.items, "Lumi's mode"), nil)
+	local lay = m.Find(m.items, "Layout").items
+	local right, left = m.Find(lay, "Quest log on the right"), m.Find(lay, "Quest log on the left")
+	T.eq(left.kind, "radio")
 	T.ok(right.isSel(), "right by default")
 	T.eq(left.setSel(), MenuResponse.CloseAll)
 	T.eq(CleanQuestLogDB.mapSide, "left")

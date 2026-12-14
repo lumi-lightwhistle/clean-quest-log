@@ -27,5 +27,8 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 ## Next (same branch, one commit each)
 - MM5 (14 Dec, in game): both sides; chain near / far / tab; every look; Swap and split; a chained quest (93), a
   no-chain one (79362) and a dungeon one (Gnomeregan); /cql check all pass, lastError nil. Settings put back after.
+- MT (the user, 14 Dec): the cog regrouped (Layout, Look, Quest chain, Map, Questie, Quest list; two-choice settings
+  are checkboxes, saved values unchanged); a list hover glows the quest's spawns (Questie's data), skipped where
+  Questie's always-glow already lights its focused quest; Questie section only with Questie.
 - Next: the user's review of the whole of Map mode; Codex's cleanup inspection (owed); push only when asked.
 - Codex's final cleanup inspection is still owed (usage limit). Pushing: only when the user asks.

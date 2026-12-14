@@ -1,7 +1,9 @@
--- marks (MM4; the user, 14 Dec: only what the game draws): the game's own quest area on Blizzard's docked map
--- (UI/Frame/MapMarks.lua). The two settings saved and validated, their radios and the zoom line in the cog's "Map mode
--- options"; the pick's blob (our QuestPOIFrame at the quest's map); nothing for a quest the game has no POI for;
--- pins: nothing; a hovered list row's quest; nothing while the map shows another zone or isn't docked, back when it is.
+-- marks (MM4; the user, 14 Dec: only what the game draws, plus the hover's glow): the game's own quest area on
+-- Blizzard's docked map (UI/Frame/MapMarks.lua). The settings saved and validated, their checkboxes and the zoom note
+-- in the cog's Map and Questie groups; the pick's blob (our QuestPOIFrame at the quest's map); nothing for a quest the
+-- game has no POI for; pins: no area for the pick; a hovered list row's quest: its area and a glow per open spawn point
+-- in the shown zone (capped; none for the pick, another zone or a ready quest), skipped where Questie glows it itself;
+-- no Questie: no glow; nothing while the map shows another zone or isn't docked, back when it is.
 
 local AZ, AZ_UI = 16, 1447
 local DESO, DESO_UI = 405, 1443
@@ -125,60 +127,29 @@ T.test("the settings: saved, validated, the defaults left unset; the old Other q
 	T.eq(CleanQuestLogDB.mapShows, "blob")
 end)
 
-T.test("the cog: Map mode options > the quest on the map, hover, the zoom line; the menu stays open", function()
-	local items = {}
-	local function root(list)
-		local r = {}
-		function r:CreateTitle(t)
-			list[#list + 1] = { kind = "t", text = t }
-		end
-		function r:CreateDivider() end
-		function r:CreateCheckbox() end
-		function r:CreateButton(t)
-			local sub = {}
-			list[#list + 1] = { kind = "b", text = t, items = sub }
-			return root(sub)
-		end
-		function r:CreateRadio(t, isSel, setSel)
-			list[#list + 1] = { kind = "r", text = t, isSel = isSel, setSel = setSel }
-			return { SetEnabled = function() end }
-		end
-		return r
-	end
-	MenuResponse = { Refresh = 2, CloseAll = 4 }
-	MenuUtil = { CreateContextMenu = function(owner, gen)
-		gen(owner, root(items))
-	end }
+T.test("the cog: Map > the picked quest's area, hover, the zoom note; Questie > glow, skip; the menu stays open", function()
+	local m = T.FakeMenu()
 	local ns = dockOpen(nil, { 92069 })
 	ns.F.cog:GetScript("OnClick")(ns.F.cog)
-	local function find(list, text)
-		for _, it in ipairs(list) do
-			if it.text == text then
-				return it
-			end
-		end
-	end
-	local opts = find(items, "Map mode options").items
-	local function texts(sub)
-		local out = {}
-		for _, it in ipairs(find(opts, sub).items) do
-			out[#out + 1] = it.text
-		end
-		return table.concat(out, " | ")
-	end
-	T.eq(texts("The quest on the map"), "The game's area (where it has one) | Pins only")
-	T.eq(find(opts, "Other quests"), nil, "no Other quests")
-	T.eq(texts("Hover a quest in the list"), "Shows its place | Does nothing")
-	local zoom = find(opts, "Zoom: the game's map can't be zoomed by an add-on")
-	T.ok(zoom and zoom.kind == "t", "the zoom line, a title")
-	local shows = find(opts, "The quest on the map").items
-	T.ok(shows[1].isSel(), "the game's area by default")
+	local map = m.Find(m.items, "Map").items
+	T.eq(m.Shape(map), "c:Show the picked quest's area | c:Hovering a quest in the list shows it on the map"
+		.. " | b:The game's map can't be zoomed by add-ons")
+	T.eq(m.Find(map, "Other quests"), nil, "no Other quests")
+	T.eq(map[3].enabled, false, "the zoom note, greyed")
+	local shows = map[1]
+	T.ok(shows.isSel(), "the game's area by default")
 	T.ok(blob(ns, "pick"), "drawn")
-	T.eq(shows[2].setSel(), MenuResponse.Refresh, "the menu stays open")
+	T.eq(shows.setSel(), MenuResponse.Refresh, "the menu stays open")
 	T.eq(CleanQuestLogDB.mapShows, "pins")
 	T.eq(blob(ns, "pick"), nil, "redrawn at once: pins only")
-	T.eq(find(opts, "Hover a quest in the list").items[2].setSel(), MenuResponse.Refresh)
+	T.eq(map[2].setSel(), MenuResponse.Refresh)
 	T.eq(CleanQuestLogDB.mapHover, "off")
+	local qs = m.Find(m.items, "Questie").items
+	T.eq(m.Shape(qs), "c:Glow where to go when hovering a quest | c:Skip our glow when Questie already glows it")
+	T.eq(qs[1].setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.mapHoverGlow, false)
+	T.eq(qs[2].setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.mapGlowSkip, false)
 	MenuUtil, MenuResponse = nil, nil
 end)
 
@@ -242,6 +213,144 @@ T.test("hover: a quest row under the pointer shows the game's area, dimmer than 
 	ns.SetMapHover("off")
 	row:GetScript("OnEnter")(row)
 	T.eq(blob(ns, "hover"), nil, "off: does nothing")
+end)
+
+----------------------------------------
+-- The hover's glow (Questie's spawn points)
+----------------------------------------
+-- The shown glows: { x, y, size } on our canvas, in draw order; each checked for the game's glow, added, warm.
+local function shownGlows(ns)
+	local out = {}
+	for _, t in ipairs(ns.MapMarks.glows or {}) do
+		if t:IsShown() and t:GetParent():IsShown() then
+			local _, rel, rp, x, y = t:GetPoint(1)
+			T.eq(rel, ns.MapMarks.host, "on our frame")
+			T.eq(rp, "TOPLEFT")
+			T.eq(t:GetAtlas(), "UI-QuestPoi-OuterGlow", "the game's POI glow")
+			T.eq(t._calls.SetBlendMode[1], "ADD", "added light")
+			local r, g, b = t:GetVertexColor()
+			T.near(r, ns.C.markGlow[1], 0.001)
+			T.near(g, ns.C.markGlow[2], 0.001)
+			T.near(b, ns.C.markGlow[3], 0.001)
+			out[#out + 1] = { x = x, y = -y, size = t:GetWidth() }
+		end
+	end
+	return out
+end
+
+T.test("glow: a hovered quest's spawn points in the shown zone, one glow each, over the blobs; none for the pick", function()
+	local ns = dockOpen(nil, { 92069, 6805 })
+	T.eq(#shownGlows(ns), 0, "nothing for the pick alone")
+	ns.MarkHover(6805)
+	local g = shownGlows(ns)
+	T.eq(#g, 1, "6805's one Rumbler")
+	T.near(g[1].x, 20 / 100 * CW, 0.01)
+	T.near(g[1].y, 80 / 100 * CH, 0.01)
+	T.eq(g[1].size, ns.Layout.mm.marks.glow)
+	T.ok(blob(ns, "hover"), "the game's area too")
+	local gf = ns.MapMarks.glows[1]:GetParent()
+	T.ok(gf:GetFrameLevel() > blob(ns, "pick"):GetFrameLevel(), "the glows over both areas")
+	T.eq(gf:IsMouseEnabled(), false, "take no mouse")
+	-- a quest the game has no area for still glows (classic quests): 92069's wolves while 6805 is picked
+	ns.SelectQuest(6805)
+	ns.MarkHover(92069)
+	T.eq(#shownGlows(ns), 4, "the pack of three and the far one")
+	-- the pick itself: no glow
+	ns.MarkHover(6805)
+	T.eq(#shownGlows(ns), 0, "none for the pick")
+	-- another zone's quest: none
+	ns.MarkHover(3509)
+	T.eq(#shownGlows(ns), 0, "Desolace's beast: not on this map")
+	-- a ready quest: nothing to do, none
+	ns.MarkHover(6804)
+	T.eq(#shownGlows(ns), 0, "ready: none")
+	ns.MarkHover(nil)
+	T.eq(#shownGlows(ns), 0, "cleared on leave")
+	-- the settings: the glow off, hover off; the pick's area off leaves the hover alone
+	ns.SetMapHoverGlow(false)
+	ns.MarkHover(92069)
+	T.eq(#shownGlows(ns), 0, "glow off")
+	ns.SetMapHoverGlow(true)
+	T.eq(#shownGlows(ns), 4, "on again at once")
+	ns.SetMapShows("pins")
+	T.eq(#shownGlows(ns), 4, "the picked quest's area off: the hover still glows")
+	T.eq(blob(ns, "pick"), nil)
+	ns.SetMapHover("off")
+	T.eq(#shownGlows(ns), 0, "hover off: nothing")
+end)
+
+T.test("glow: capped at L.mm.marks.max a draw", function()
+	T.MockLog()
+	local w = fakeMap()
+	WOW.questsOnMap[AZ_UI] = {}
+	local F = T.FakeQuestie({ zones = { ui = { [AZ] = AZ_UI, [DESO] = DESO_UI } }, extra = extra() })
+	places(F)
+	local many = {}
+	for i = 1, 450 do
+		many[i] = { (i % 90) + 5, math.floor(i / 90) * 10 + 5 }
+	end
+	F.npcs[90002].spawns = { [AZ] = many }
+	local ns = T.Load({ cdb = { selected = 92069, drawerWant = true } })
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	ns.MarkHover(6805)
+	T.eq(#shownGlows(ns), ns.Layout.mm.marks.max, "400, no more")
+	T.eq(ns.Layout.mm.marks.max, 400)
+end)
+
+T.test("Questie's own glow: skipped for its focused quest with always-glow on (a number or \"id index\"); not when off", function()
+	local ns = dockOpen(nil, { 92069, 6805 })
+	Questie.db = { profile = { alwaysGlowMap = true }, char = { TrackerFocus = 6805 } }
+	T.eq(ns.Questie.GlowsQuest(6805), true)
+	T.eq(ns.Questie.GlowsQuest(92069), false, "another quest")
+	ns.MarkHover(6805)
+	T.eq(#shownGlows(ns), 0, "Questie glows it already: ours skipped")
+	T.ok(blob(ns, "hover"), "the game's area still shown")
+	Questie.db.char.TrackerFocus = "6805 2" -- one objective focused
+	T.eq(ns.Questie.GlowsQuest(6805), true, "the string form")
+	ns.SetMapGlowSkip(false)
+	T.eq(#shownGlows(ns), 1, "the skip off: ours too")
+	ns.SetMapGlowSkip(true)
+	T.eq(#shownGlows(ns), 0)
+	Questie.db.profile.alwaysGlowMap = false
+	T.eq(ns.Questie.GlowsQuest(6805), false, "always-glow off: Questie fades it like the rest")
+	ns.RenderMarks()
+	T.eq(#shownGlows(ns), 1, "ours shows")
+	Questie.db.profile.alwaysGlowMap = true
+	Questie.db.char.TrackerFocus = "92069"
+	T.eq(ns.Questie.GlowsQuest(6805), false, "focus on another quest")
+	ns.RenderMarks()
+	T.eq(#shownGlows(ns), 1)
+	-- half a Questie: no db, no profile, no char, no focus: false, no error, nothing written
+	for _, db in ipairs({ nil, {}, { profile = { alwaysGlowMap = true } }, { char = { TrackerFocus = 6805 } },
+		{ profile = { alwaysGlowMap = true }, char = {} } }) do
+		Questie.db = db
+		T.eq(ns.Questie.GlowsQuest(6805), false)
+	end
+	local db = setmetatable({}, { __index = function()
+		error("an AceDB section made on read")
+	end })
+	Questie.db = db
+	T.eq(ns.Questie.GlowsQuest(6805), false, "read through rawget")
+	T.eq(next(db), nil, "nothing written")
+	Questie = nil
+	T.eq(ns.Questie.GlowsQuest(6805), false, "no Questie")
+	T.eq(ns.Questie.Loaded(), false)
+end)
+
+T.test("no Questie: the hover shows the game's area only, no glow, no error", function()
+	T.MockLog()
+	local w = fakeMap()
+	WOW.questsOnMap[AZ_UI] = { 92069, 6805 }
+	local ns = T.Load({ cdb = { selected = 92069, drawerWant = true } })
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	T.eq(ns.Questie.Loaded(), false)
+	ns.MarkHover(6805)
+	T.eq(#shownGlows(ns), 0, "no glow")
+	T.eq(ns.lastError, nil)
 end)
 
 ----------------------------------------

@@ -2,7 +2,7 @@
 -- toolbar and Ready badge, gone with the toolbar and the badge in build 1, Wax seal, gone with the drawer's tab in
 -- build 2, and End caps and Shimmer, gone with the old XP bar in the cleanup): the mock's chip
 -- names, groups and order, all on by default; the cog's menu
--- (title, Quest list, Quest chain, Frame; the idea groups and Turn all on left it, 13 Dec 2026); every switch re-applies only what
+-- (Layout, Look, Quest chain, Map, Questie, Quest list, 14 Dec 2026; the idea groups and Turn all on left it, 13 Dec); every switch re-applies only what
 -- it touches; and each idea's off state looks like the mock with that chip off (index.html 234-328).
 
 local IN = { "spark", "light", "icons", "rules", "dropcap", "burn", "path", "trim" }
@@ -96,66 +96,40 @@ T.test("the 14 ideas: the mock's chips in its order and groups, all on by defaul
 	end)
 
 ----------------------------------------
--- A MenuUtil stand-in that records the menu the generator builds (Blizzard_Menu's root description).
-local function fakeMenu()
-	local log = { opened = 0 }
-	MenuResponse = { Open = 1, Refresh = 2, Close = 3, CloseAll = 4 }
-	MenuUtil = { CreateContextMenu = function(owner, gen)
-		log.opened = log.opened + 1
-		log.owner = owner
-		local items = {}
-		local root = {}
-		function root:CreateTitle(text)
-			items[#items + 1] = { kind = "title", text = text }
-		end
-		function root:CreateCheckbox(text, isSel, setSel)
-			items[#items + 1] = { kind = "checkbox", text = text, isSel = isSel, setSel = setSel }
-		end
-		function root:CreateDivider()
-			items[#items + 1] = { kind = "divider" }
-		end
-		function root:CreateButton(text, fn)
-			items[#items + 1] = { kind = "button", text = text, fn = fn }
-			return { CreateButton = function()
-				return { CreateRadio = function() end } -- Map mode's submenus (tests/test_mapmode.lua)
-			end }
-		end
-		function root:CreateRadio(text, isSel, setSel, data)
-			local it = { kind = "radio", text = text, isSel = isSel, setSel = setSel, data = data }
-			items[#items + 1] = it
-			-- Blizzard_Menu's proxy: SetEnabled takes a boolean or a function it polls (Menu.lua, forever)
-			return { SetEnabled = function(_, e)
-				it.enabled = e
-			end }
-		end
-		gen(owner, root)
-		log.items = items
-		return {}
-	end }
-	return log
-end
+-- The cog's menu (the user, 14 Dec): Layout, Look, Quest chain, Map, Questie (with Questie only), Quest list.
+-- tests/harness.lua's T.FakeMenu records it.
+local TREE = {
+	Layout = "r:Quest log on the left | r:Quest log on the right | t:Picking a quest | r:Split list and quest"
+		.. " | r:Swap (like Blizzard)",
+	Look = "t:Quest list | r:Clean | r:Blizzard | t:Quest page | r:Clean | r:Blizzard | t:Rewards | r:Clean"
+		.. " | r:Blizzard | r:Blizzard + chain's end | c:Pin rewards to the bottom | b:(Blizzard's rewards only)",
+	["Quest chain"] = "t:Show it | r:By the list | r:Far side of the map | r:As a tab on the quest | t:Step text"
+		.. " | r:What to do | r:Where | t:Show step text on | r:Your step and the one picked | r:Unfinished steps"
+		.. " | r:Every step | t:Step markers | r:Numbered | r:Plain | c:XP on each step",
+	Map = "c:Show the picked quest's area | c:Hovering a quest in the list shows it on the map"
+		.. " | b:The game's map can't be zoomed by add-ons",
+	Questie = "c:Glow where to go when hovering a quest | c:Skip our glow when Questie already glows it",
+	["Quest list"] = "c:Show quest XP",
+}
 
-T.test("the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame group); ticks switch live", function()
-	local log = fakeMenu()
+T.test("the cog's menu: six groups, plain labels; no idea entries, no Frame group; ticks switch live", function()
+	local m = T.FakeMenu()
 	local ns = open()
 	ns.F.cog:GetScript("OnClick")(ns.F.cog)
-	T.eq(log.opened, 1)
-	T.eq(log.owner, ns.F.cog)
-	local shape = {}
-	for _, it in ipairs(log.items) do
-		shape[#shape + 1] = it.kind == "divider" and "--" or (it.kind:sub(1, 1) .. ":" .. it.text)
+	T.eq(m.opened, 1)
+	T.eq(m.owner, ns.F.cog)
+	T.eq(m.Shape(m.items), "t:Clean Quest Log | b:Layout | b:Look | b:Quest chain | b:Map | b:Questie | b:Quest list")
+	for name, want in pairs(TREE) do
+		T.eq(m.Shape(m.Find(m.items, name).items), want, name)
 	end
-	local want = { "t:Clean Quest Log", "b:Map mode options", "--", "t:Quest list", "c:Show quest XP in the list", "--", "t:Quest chain",
-		"c:Show quest XP on each step", "--", "r:Step beads: numbered", "r:Step beads: plain", "--", "r:Step line: what to do", "r:Step line: where", "--",
-		"r:On your step and the picked one", "r:On steps not completed", "r:On every step" }
-	T.eq(table.concat(shape, " | "), table.concat(want, " | "))
-	local byText = {}
-	for _, it in ipairs(log.items) do
-		byText[it.text or ""] = it
-	end
+	-- the notes are greyed (disabled buttons with nothing under them)
+	local zoom = m.Find(m.items, "Map", "The game's map can't be zoomed by add-ons")
+	T.eq(zoom.enabled, false, "the zoom note greyed")
+	T.eq(#zoom.items, 0)
+	T.eq(m.Find(m.items, "Look", "(Blizzard's rewards only)").enabled, false)
 	-- the ideas left the menu (13 Dec 2026) but keep their switches
-	T.eq(byText.Spark, nil)
-	T.eq(byText["Turn all on"], nil)
+	T.eq(m.Find(m.items, "Spark"), nil)
+	T.eq(m.Find(m.items, "Turn all on"), nil)
 	local sp = ns.F.xpf.sparkL -- the XP bar FINAL's spark (every theme since F6)
 	T.ok(sp:IsShown(), "spark on")
 	ns.SetIdea("spark", false)
@@ -165,16 +139,18 @@ T.test("the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame
 	ns.SetAllIdeas(true)
 	T.eq(ns.Idea("spark"), true)
 	T.ok(sp:IsShown(), "spark back")
-	-- Quest chain: "Show quest XP on each step", on by default, saved
-	local cxp = byText["Show quest XP on each step"]
+	-- Quest chain: "XP on each step", on by default, saved
+	local cxp = m.Find(m.items, "Quest chain", "XP on each step")
 	T.eq(cxp.isSel(), true, "step XP on by default")
 	T.eq(cxp.setSel(), MenuResponse.Refresh)
 	T.eq(cxp.isSel(), false)
 	T.eq(CleanQuestLogDB.chainXP, false, "saved")
 	cxp.setSel()
 	T.eq(CleanQuestLogDB.chainXP, true)
-	-- Quest chain: "Step beads", plain by default, saved (the beads round, 13 Dec 2026)
-	local num, plain = byText["Step beads: numbered"], byText["Step beads: plain"]
+	-- Quest chain: "Step markers", plain by default, saved (the beads round, 13 Dec 2026)
+	local chain = m.Find(m.items, "Quest chain").items
+	local beads = m.Block(chain, "Step markers")
+	local num, plain = beads[1], beads[2]
 	T.eq(plain.isSel(), true, "plain by default")
 	T.eq(num.isSel(), false)
 	T.eq(num.setSel(), MenuResponse.Refresh)
@@ -182,8 +158,19 @@ T.test("the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame
 	T.eq(CleanQuestLogDB.chainBeads, "num", "saved")
 	plain.setSel()
 	T.eq(CleanQuestLogDB.chainBeads, "flat")
-	-- Quest list: "Show quest XP in the list", off by default, saved, not an idea
-	local lxp = byText["Show quest XP in the list"]
+	-- Quest chain: "Step text" (db.chainLine todo / where) and "Show step text on" (db.chainRows mine / open / all)
+	local lines = m.Block(chain, "Step text")
+	T.eq(lines[1].isSel(), true, "what to do by default")
+	T.eq(lines[2].setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.chainLine, "where")
+	local rows = m.Block(chain, "Show step text on")
+	T.eq(rows[1].isSel(), true, "your step and the picked one by default")
+	T.eq(rows[2].setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.chainRows, "open")
+	T.eq(rows[3].setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.chainRows, "all")
+	-- Quest list: "Show quest XP", off by default, saved, not an idea
+	local lxp = m.Find(m.items, "Quest list", "Show quest XP")
 	T.eq(lxp.isSel(), false, "list XP off by default")
 	T.eq(CleanQuestLogDB.listXP, false, "saved as false")
 	T.eq(lxp.setSel(), MenuResponse.Refresh)
@@ -192,11 +179,91 @@ T.test("the cog's menu: title, Quest list, Quest chain (no idea groups, no Frame
 	lxp.setSel()
 	T.eq(CleanQuestLogDB.listXP, false)
 	-- no Frame group: the painted theme went (13 Dec 2026)
-	T.eq(byText.Classic, nil)
-	T.eq(byText.Trimmed, nil)
+	T.eq(m.Find(m.items, "Classic"), nil)
+	T.eq(m.Find(m.items, "Trimmed"), nil)
 	-- no MenuUtil in the client: nothing opens, nothing breaks
 	MenuUtil = nil
 	T.eq(ns.OpenIdeaMenu(ns.F.cog), false)
+end)
+
+T.test("the cog's checkboxes keep the old saved values: rewards pin, the pick's area, hover; the radios too", function()
+	local m = T.FakeMenu()
+	local ns = open()
+	ns.F.cog:GetScript("OnClick")(ns.F.cog)
+	-- Look > Pin rewards to the bottom: db.mapRwPin "pin" / "flow" (unset), greyed while the rewards are ours
+	local pin = m.Find(m.items, "Look", "Pin rewards to the bottom")
+	T.eq(pin.isSel(), false, "flow by default")
+	T.eq(type(pin.enabled), "function", "greyed by a function the menu polls")
+	T.eq(pin.enabled(), false, "grey with our rewards")
+	T.eq(m.Block(m.Find(m.items, "Look").items, "Rewards")[2].setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.mapRewards, "bz")
+	T.eq(pin.enabled(), true, "live with Blizzard's block")
+	T.eq(pin.setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.mapRwPin, "pin", "on = pin")
+	T.eq(pin.isSel(), true)
+	pin.setSel()
+	T.eq(CleanQuestLogDB.mapRwPin, "flow", "off = flow")
+	-- Map > Show the picked quest's area: db.mapShows "blob" (on, unset) / "pins" (off)
+	local area = m.Find(m.items, "Map", "Show the picked quest's area")
+	T.eq(area.isSel(), true, "on by default")
+	T.eq(area.setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.mapShows, "pins", "off = pins")
+	area.setSel()
+	T.eq(CleanQuestLogDB.mapShows, "blob", "on = blob")
+	-- Map > Hovering a quest...: db.mapHover "on" / "off"
+	local hov = m.Find(m.items, "Map", "Hovering a quest in the list shows it on the map")
+	T.eq(hov.isSel(), true)
+	T.eq(hov.setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.mapHover, "off")
+	hov.setSel()
+	T.eq(CleanQuestLogDB.mapHover, "on")
+	-- Look's lists: "Clean" = "cql", "Blizzard" = "bz"
+	local look = m.Find(m.items, "Look").items
+	T.eq(m.Block(look, "Quest page")[2].setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.mapPage, "bz")
+	m.Block(look, "Quest page")[1].setSel()
+	T.eq(CleanQuestLogDB.mapPage, "cql")
+	-- Layout and the chain's place re-lay the window out: they shut the menu
+	local lay = m.Find(m.items, "Layout").items
+	T.eq(lay[2].isSel(), true, "the log on the right by default")
+	T.eq(lay[1].setSel(), MenuResponse.CloseAll)
+	T.eq(CleanQuestLogDB.mapSide, "left")
+	T.eq(m.Block(m.Find(m.items, "Quest chain").items, "Show it")[2].setSel(), MenuResponse.CloseAll)
+	T.eq(CleanQuestLogDB.mapChain, "far")
+end)
+
+T.test("the cog's Questie section: only with Questie loaded; its two ticks saved only when off, greyed in turn", function()
+	local m = T.FakeMenu()
+	local ns = open()
+	ns.F.cog:GetScript("OnClick")(ns.F.cog)
+	local glow = m.Find(m.items, "Questie", "Glow where to go when hovering a quest")
+	local skip = m.Find(m.items, "Questie", "Skip our glow when Questie already glows it")
+	T.eq(glow.isSel(), true, "the glow on by default")
+	T.eq(skip.isSel(), true, "the skip on by default")
+	T.eq(CleanQuestLogDB.mapHoverGlow, nil, "the default not saved")
+	T.eq(skip.enabled(), true)
+	T.eq(glow.setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.mapHoverGlow, false, "off saved")
+	T.eq(skip.enabled(), false, "the skip greyed without the glow")
+	glow.setSel()
+	T.eq(CleanQuestLogDB.mapHoverGlow, nil, "on again: unset")
+	T.eq(skip.setSel(), MenuResponse.Refresh)
+	T.eq(CleanQuestLogDB.mapGlowSkip, false)
+	ns.SetMapHover("off")
+	T.eq(glow.enabled(), false, "the glow greyed while hovering shows nothing")
+	-- saved values at load: only false kept
+	ns = T.Load({ db = { mapHoverGlow = false, mapGlowSkip = "yes" } })
+	T.eq(CleanQuestLogDB.mapHoverGlow, false)
+	T.eq(CleanQuestLogDB.mapGlowSkip, nil, "anything but false dropped")
+	T.eq(ns.MapHoverGlow(), false)
+	T.eq(ns.MapGlowSkip(), true)
+	-- no Questie (its database alone doesn't count): no section, nothing breaks
+	m = T.FakeMenu()
+	ns = open(nil, nil, nil)
+	Questie = nil
+	ns.F.cog:GetScript("OnClick")(ns.F.cog)
+	T.eq(m.Find(m.items, "Questie"), nil, "no Questie section")
+	T.eq(m.Shape(m.items), "t:Clean Quest Log | b:Layout | b:Look | b:Quest chain | b:Map | b:Quest list")
 end)
 
 ----------------------------------------

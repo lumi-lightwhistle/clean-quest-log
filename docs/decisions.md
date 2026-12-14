@@ -922,3 +922,10 @@ Friz 13, GameFontNormal Friz 12).
   "Our areas", "Soft glow" and "Other quests: dimmed" are gone; the quest on the map is the game's own area where it
   has one (our QuestPOIFrame DrawBlob for the pick, and for a hovered list row) or pins only. Classic quests show no
   area, never a wrong one.
+
+- 14 Dec, the user (relayed from a side chat): "I think we do need to have the glow in there": a hovered list row's
+  quest glows on its spawn points again (UI-QuestPoi-OuterGlow per Questie spawn, not for the pick, which stays the
+  game's area only); never doubling Questie's own glow (skipped when Questie's alwaysGlowMap is on and the quest is
+  its TrackerFocus; read only). A Questie section in the cog (only with Questie): the glow, the skip. The cog tidied to
+  the approved groups (Layout, Look, Quest chain, Map, Questie, Quest list) with plainer words; saved names and
+  values kept. "Show XP on" became "Show step text on": that setting (db.chainRows) picks the rows with the step line.

@@ -32,14 +32,15 @@ the Questie bridge's rewards: reputation (reputationReward) and items (LibQuesti
 - **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L146: itemInfo L148, want L167, copyItems L182, Q.PanelItems L194, Q.RepOf L218, Q.QuestRewards
   L222
 
-## Data/QuestiePlaces.lua (267 lines)
-the Questie bridge's places: a quest's objectives and their spawns, and Questie's dungeon table (ZoneDB). Extends ns.Questie. Every read is pcall'd; nothing is
-  cached until Questie is ready.
-- **NPCs, objects and items** L11: spawner L14, itemField L22, addSpawns L26, spawnsOf L49, list L61
-- **A quest's objectives (QuestieDB's objectives: { creatures, objects, items, reputation, kill...** L66: first L68, Q.Objectives L80 (inner: put L91)
-- **Dungeons (Questie's ZoneDB)** L138: Q.IsDungeon L140, Q.Dungeon L149, Q.MapFor L170 (inner: exists L173)
-- **Where a chain step takes you (the chain panel's Route and Overview; Logic.StepAt)** L192: Q.ZoneKind L195, zoneKeys L202, objZone L214 (inner: add L216),
-  Q.StepPlaces L233 (inner: place L245), Q.ResetPlaces L264
+## Data/QuestiePlaces.lua (295 lines)
+the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table (ZoneDB), and whether Questie is loaded and glows a quest on the map
+  itself (the cog's Questie section, the map's hover glow; here because Data/Questie.lua is at its size limit). Extends ns.Questie. Every...
+- **NPCs, objects and items** L13: spawner L16, itemField L24, addSpawns L28, spawnsOf L51, list L63
+- **A quest's objectives (QuestieDB's objectives: { creatures, objects, items, reputation, kill...** L68: first L70, Q.Objectives L82 (inner: put L93)
+- **Dungeons (Questie's ZoneDB)** L140: Q.IsDungeon L142, Q.Dungeon L151, Q.MapFor L172 (inner: exists L175)
+- **Where a chain step takes you (the chain panel's Route and Overview; Logic.StepAt)** L194: Q.ZoneKind L197, zoneKeys L204, objZone L216 (inner: add L218),
+  Q.StepPlaces L235 (inner: place L247), Q.ResetPlaces L266
+- **Questie itself** L272: Q.Loaded L275, Q.GlowsQuest L282
 
 ## Data/ChainRules.lua (294 lines)
 the quest chain rules, pure (Logic's chain section): the chain generator and the drawer's open rule.

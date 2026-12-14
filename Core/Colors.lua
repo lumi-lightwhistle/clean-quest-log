@@ -174,6 +174,7 @@ ns.C = {
 ----------------------------------------
 	-- the blob's fill and border alphas (0-255, as QuestPOIFrame takes them); the pick's are Blizzard's own
 	markBlob = { pick = { 128, 192 }, hover = { 80, 140 } },
+	markGlow = { 1, 0.886, 0.47 }, -- the hover's soft glow on each spawn point (the mock's .glow, rgba(255, 226, 120))
 
 ----------------------------------------
 -- Popups

@@ -57,15 +57,15 @@ stack: CSS margin collapsing (Logic.Stack) reproduces the mock's page block tops
 - L60 long chain, spacer for no chips (3509)
 - L64 collapse rules
 
-### tests/test_swap.lua (289 lines, 6 tests)
+### tests/test_swap.lua (259 lines, 6 tests)
 swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/mm.js panelHTML, swapOpen): Map mode's "Where the picked quest goes": split (the
   list over the page, the default, as before) or Swap, Blizzard's way: the list alone; a pick (a list click, OpenQuest, the row menu, the...
 - L78 the setting: saved, validated at load, unknown values dropped; the cog's radios shut the menu
-- L134 split (the default): the list over the page, the grip between, no Back button; a click only selects
-- L153 swap: the list takes the whole box; a click puts the quest's page there with Back in the header's row
-- L201 swap: OpenQuest and the row menu open the page; Esc goes back first, then shuts the window
-- L239 switching back to split restores the list over the page, the grip and the header
-- L259 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
+- L104 split (the default): the list over the page, the grip between, no Back button; a click only selects
+- L123 swap: the list takes the whole box; a click puts the quest's page there with Back in the header's row
+- L171 swap: OpenQuest and the row menu open the page; Esc goes back first, then shuts the window
+- L209 switching back to split restores the list over the page, the grip and the header
+- L229 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
 
 ### tests/test_theme.lua (453 lines, 8 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are

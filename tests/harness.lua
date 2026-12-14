@@ -230,6 +230,89 @@ function T.HoverXP(ns, hit, ready, which)
 end
 
 ----------------------------------------
+-- A MenuUtil stand-in that records the menus a generator builds (Blizzard_Menu's root description), and
+-- MenuResponse. m.items: { kind ("title", "button", "checkbox", "radio", "divider"), text, isSel, setSel, data,
+-- enabled (SetEnabled's argument: a boolean or a function the menu polls), items (a button's submenu) }, rebuilt on
+-- each open (m.opened, m.owner). m.Find(list, text, ...): the item by text, walking submenus; m.Block(list, title):
+-- the items after that title up to the next title or divider; m.Shape(list): "t:Title | b:Button | c:Box | r:Radio |
+-- --", one level.
+----------------------------------------
+function T.FakeMenu()
+	local m = { items = {}, opened = 0 }
+	local function root(list)
+		local r = {}
+		local function add(it)
+			list[#list + 1] = it
+			return { SetEnabled = function(_, e)
+				it.enabled = e
+			end }
+		end
+		function r:CreateTitle(t)
+			add({ kind = "title", text = t })
+		end
+		function r:CreateDivider()
+			add({ kind = "divider" })
+		end
+		function r:CreateCheckbox(t, isSel, setSel, data)
+			return add({ kind = "checkbox", text = t, isSel = isSel, setSel = setSel, data = data })
+		end
+		function r:CreateRadio(t, isSel, setSel, data)
+			return add({ kind = "radio", text = t, isSel = isSel, setSel = setSel, data = data })
+		end
+		function r:CreateButton(t, fn)
+			local it = { kind = "button", text = t, fn = fn, items = {} }
+			list[#list + 1] = it
+			local sub = root(it.items)
+			function sub.SetEnabled(_, e)
+				it.enabled = e
+			end
+			return sub
+		end
+		return r
+	end
+	MenuResponse = { Open = 1, Refresh = 2, Close = 3, CloseAll = 4 }
+	MenuUtil = { CreateContextMenu = function(owner, gen)
+		m.opened = m.opened + 1
+		m.owner = owner
+		m.items = {}
+		gen(owner, root(m.items))
+		return {}
+	end }
+	function m.Find(list, text, ...)
+		for _, it in ipairs(list) do
+			if it.text == text then
+				if select("#", ...) == 0 then
+					return it
+				end
+				return it.items and m.Find(it.items, ...)
+			end
+		end
+		return nil
+	end
+	function m.Block(list, title)
+		local out, on = {}, false
+		for _, it in ipairs(list) do
+			if on and (it.kind == "title" or it.kind == "divider") then
+				break
+			end
+			if on then
+				out[#out + 1] = it
+			end
+			on = on or (it.kind == "title" and it.text == title)
+		end
+		return out
+	end
+	function m.Shape(list)
+		local out = {}
+		for _, it in ipairs(list) do
+			out[#out + 1] = it.kind == "divider" and "--" or (it.kind:sub(1, 1) .. ":" .. it.text)
+		end
+		return table.concat(out, " | ")
+	end
+	return m
+end
+
+----------------------------------------
 -- A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from). Like the real
 -- install it offers both QuestieDB's public API (LibQuestieDB.Quest / .Npc / .Object with .Get, RequireContract) and
 -- Questie's internal module (QuestieLoader "QuestieDB"). opts.api = "both" (default), "public" or "internal";

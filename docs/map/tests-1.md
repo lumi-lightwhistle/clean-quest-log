@@ -57,14 +57,16 @@ A stand-in for the WoW client API, enough to load Clean Quest Log outside the ga
   GameTooltip:AddLine L1725, GameTooltip:AddDoubleLine L1728, GameTooltip:SetText L1731, GameTooltip:IsOwned L1734, GameTooltip:SetHyperlink L1737,
   GameTooltip:SetQuestLogItem L1740, GameTooltip_Hide L1743, DEFAULT_CHAT_FRAME:AddMessage L1748, CreateFont L1753
 
-## tests/harness.lua (356 lines)
+## tests/harness.lua (439 lines)
 Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the assertions. tools/runtests.py runs every test
   in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test. Globals set by the runner: CQL_ROOT (the add-on folder, forward...
 - **(top)** L1: T.test L6, T.TocFiles L12, T.Load L27 (inner: ns.Checks.Place L39, ns.Checks.Anchor L48, ns.Checks.Text L56), T.MockLog L85
 - **Assertions** L116: show L118, T.fail L125, T.ok L129, T.eq L135, T.near L141, same L149, T.same L173, T.raises L180, T.HoverXP L190 (inner: at L191, tip
   L195)
-- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L233: T.FakeQuestie L242 (inner: row L266,
-  db.QueryQuestSingle L274, db:GetNPC L282, db:GetObject L286, entity L290, xp:GetQuestLogRewardXP L345)
+- **A MenuUtil stand-in that records the menus a generator builds (Blizzard_Menu's root...** L233: T.FakeMenu L240 (inner: root L242, m.Find L281, m.Block L292,
+  m.Shape L305)
+- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L316: T.FakeQuestie L325 (inner: row L349,
+  db.QueryQuestSingle L357, db:GetNPC L365, db:GetObject L369, entity L373, xp:GetQuestLogRewardXP L428)
 
 ### tests/test_abandon.lua (370 lines, 19 tests)
 abandon: our confirmation keeps its own quest, Accept rechecks everything, the toast and the move wait for the game to confirm the removal, item warnings,

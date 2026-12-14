@@ -48,6 +48,12 @@ function ns.LoadSettings()
 	db.mapShows = db.mapShows == "pins" and "pins" or nil -- our own areas (areas, glow) went 14 Dec: the game's only
 	db.mapOthers = nil -- Other quests (our dimmed areas) went with them
 	db.mapHover = db.mapHover == "off" and "off" or nil
+	-- The cog's Questie section (MapMarks.lua): the hover's glow and its skip; unset = on, saved only when off.
+	for _, k in ipairs({ "mapHoverGlow", "mapGlowSkip" }) do
+		if db[k] ~= false then
+			db[k] = nil
+		end
+	end
 	db.schema = ns.SCHEMA
 	CleanQuestLogDB = db
 	ns.db = db
@@ -126,8 +132,8 @@ ns.MAP_SIDES = { right = true, left = true }
 ns.MAP_CHAINS = { near = true, far = true, tab = true }
 -- The chain panel's tab: "over" (Overview, the default), "route", "rw" (Rewards) or "gain" (XP & rep).
 ns.CHAIN_TABS = { over = true, route = true, rw = true, gain = true }
--- The quest on the docked map (UI/Frame/MapMarks.lua): "blob" (Blizzard-style area, the default), "areas" (our rings),
--- "glow" (a soft glow per spawn) or "pins" (nothing of ours).
+-- The picked quest on the docked map (UI/Frame/MapMarks.lua): "blob" (the game's own area, the default) or "pins" (no
+-- area: the cog's "Show the picked quest's area" unticked); the old "areas" and "glow" are dropped at load.
 ns.MAP_SHOWS = { blob = true, pins = true }
 
 -- db field -> { choices (a set) + default, or bool = the default; redraw = the ns.Render* to call while the window
@@ -156,9 +162,13 @@ local PICKS = {
 	mapRewards = { choices = { cql = true, bz = true, bzc = true }, default = "cql", redraw = "RenderPage" },
 	mapRwPin = { choices = { flow = true, pin = true }, default = "flow", redraw = "RenderPage" },
 	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest on the map "blob" (the game's own area, where it has
-	-- one) or "pins" (nothing of ours); hovering a list row "on" (shows its area) or "off".
+	-- one) or "pins" (none for the pick); hovering a list row "on" (its area and glow) or "off".
 	mapShows = { choices = ns.MAP_SHOWS, default = "blob", redraw = "RenderMarks" },
 	mapHover = { choices = { on = true, off = true }, default = "on", redraw = "RenderMarks" },
+	-- The hovered quest's glow on Questie's spawn points, and its skip where Questie already glows that quest; on by
+	-- default, saved only when off (sparse: the default is stored as nil).
+	mapHoverGlow = { bool = true, sparse = true, redraw = "RenderMarks" },
+	mapGlowSkip = { bool = true, sparse = true, redraw = "RenderMarks" },
 }
 
 -- The saved value, or the default when unset or not one of the choices (a bool only counts when it isn't the default).
@@ -176,7 +186,8 @@ local function getter(field)
 	end
 end
 
--- Saves a choice (else the default) or a bool (truthy), then redraws; nothing before the settings load.
+-- Saves a choice (else the default) or a bool (truthy; a sparse one's default as nil), then redraws; nothing before the
+-- settings load.
 local function setter(field)
 	local p = PICKS[field]
 	return function(v)
@@ -186,7 +197,11 @@ local function setter(field)
 		if p.choices then
 			ns.db[field] = p.choices[v] and v or p.default
 		else
-			ns.db[field] = v and true or false
+			local b = v and true or false
+			if p.sparse and b == p.bool then
+				b = nil
+			end
+			ns.db[field] = b
 		end
 		if p.always or (ns.frame and ns.frame:IsShown()) then
 			ns[p.redraw]()
@@ -224,3 +239,7 @@ ns.MapShows = getter("mapShows")
 ns.SetMapShows = setter("mapShows")
 ns.MapHover = getter("mapHover")
 ns.SetMapHover = setter("mapHover")
+ns.MapHoverGlow = getter("mapHoverGlow")
+ns.SetMapHoverGlow = setter("mapHoverGlow")
+ns.MapGlowSkip = getter("mapGlowSkip")
+ns.SetMapGlowSkip = setter("mapGlowSkip")

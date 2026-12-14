@@ -1,5 +1,7 @@
--- Clean Quest Log: the Questie bridge's places: a quest's objectives and their spawns, and Questie's dungeon table
--- (ZoneDB). Extends ns.Questie. Every read is pcall'd; nothing is cached until Questie is ready.
+-- Clean Quest Log: the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table
+-- (ZoneDB), and whether Questie is loaded and glows a quest on the map itself (the cog's Questie section, the map's
+-- hover glow; here because Data/Questie.lua is at its size limit). Extends ns.Questie. Every read is pcall'd or
+-- rawget'd; nothing is cached until Questie is ready.
 local _, ns = ...
 local Q = ns.Questie
 local L = ns.Layout
@@ -264,4 +266,30 @@ end
 function Q.ResetPlaces()
 	wipe(cache)
 	wipe(stepCache)
+end
+
+----------------------------------------
+-- Questie itself: loaded, and glowing a quest's map icons on its own
+----------------------------------------
+-- True when Questie (the add-on, not its database alone) is loaded: the cog's Questie section shows.
+function Q.Loaded()
+	return type(rawget(_G, "Questie")) == "table"
+end
+
+-- True when Questie keeps quest id's map icons glowing itself: its "always glow" option (Questie.db.profile
+-- .alwaysGlowMap) on and id its tracker's focused quest (Questie.db.char.TrackerFocus: a quest ID, or "questID index"
+-- for one objective). Read only, through rawget (indexing an AceDB database can make a section): nothing written.
+function Q.GlowsQuest(id)
+	local qt = rawget(_G, "Questie")
+	local db = type(qt) == "table" and rawget(qt, "db")
+	local prof = type(db) == "table" and rawget(db, "profile")
+	local char = type(db) == "table" and rawget(db, "char")
+	if not (id and type(prof) == "table" and rawget(prof, "alwaysGlowMap") and type(char) == "table") then
+		return false
+	end
+	local f = rawget(char, "TrackerFocus")
+	if type(f) == "string" then
+		f = tonumber(f:match("^%s*(%d+)"))
+	end
+	return f == id
 end
