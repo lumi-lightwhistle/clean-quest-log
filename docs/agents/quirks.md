@@ -51,6 +51,8 @@ instance).
 - `StaticPopup1:GetPoint()` is TOP, UIParent, TOP, 0, -135 at scale 1, the same as our abandon popup, so
   `L.pop.top` = 135 stands (BUILD-NOTES, "After M5: the abandon popup at the top centre").
 - `taintLog 1` logs blocked actions only (BUILD-NOTES, M5 in-game check).
+- `GetPoint` offsets come back as floats near the value set: `SetPoint(..., -4000, 0)` reads back -4000.0002, so
+  compare offsets with a tolerance (seen 15 Dec, `MapDockPanel.lua`'s `isParked`).
 - GameTooltip: after `SetItemByID` on an item the client doesn't have, the tooltip stays empty and ignores a following
   `SetText` (`ClearLines` doesn't help) until `SetOwner` is called again (seen 15 Dec, PageRewards.lua's itemTip).
 - A Scale animation shrinks only the animated frame's own textures, never its child frames, clipped or not (Swap's
