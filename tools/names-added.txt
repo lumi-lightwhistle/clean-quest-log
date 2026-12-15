@@ -312,4 +312,4 @@ ns.SnapNumber         SW  Settings/Settings.lua: a slider's value on its steps a
 ns.RepMedal           RP  Settings/Settings.lua: the rewards' reputation medallion shown (db.repMedal; on by default)
 ns.SetRepMedal        RP  Settings/Settings.lua: its setter (the settings window's Quest page, Rewards)
 ns.QuestHoverRGB   HG  Core/QuestColors.lua: a quest row's hover tint, its hue at one brightness (the hover glow bug, 15 Dec)
-ns.PaintRowHover   HG  UI/List/ListRows.lua: the one painter of a quest row's hover tint (rowEnter, Swap's press)
+ns.PaintRowHover   HG  UI/List/RowInput.lua: the one painter of a quest row's hover tint (rowEnter, Swap's press)

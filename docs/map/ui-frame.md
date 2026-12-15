@@ -115,11 +115,11 @@ Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the
 - **Docking** L132: points L134, setPoints L142, chrome L151, bezel L163, D.Maxed L184, geometry L190, D.Place L195, D.Dock L224, D.Release L260, D.GameSize
   L300
 
-## UI/Frame/MapDockPanel.lua (131 lines)
+## UI/Frame/MapDockPanel.lua (132 lines)
 the game's quest panel (QuestMapFrame, Forever's quest log: the world map's side panel) and its quest giver's portrait while the map is docked. A request to
   show the game's log (a tracker's click, the "!" button, M with the panel's setting on) leaves the panel open on WorldMapFrame, and only the...
-- **Parking** L15: points L21, D.Locked L30, parkable L35, isParked L40, D.Parked L45, D.PanelShown L50, park L55, D.Park L67, D.Unpark L75
-- **The map's own parts while docked** L95: D.RightGap L99, D.HideChrome L114, D.Sync L123
+- **Parking** L15: points L21, D.Locked L30, parkable L35, isParked L41, D.Parked L46, D.PanelShown L51, park L56, D.Park L68, D.Unpark L76
+- **The map's own parts while docked** L96: D.RightGap L100, D.HideChrome L115, D.Sync L124
 
 ## UI/Frame/MapDockWatch.lua (263 lines)
 Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole), opening through the game, the watch while docked (the game's

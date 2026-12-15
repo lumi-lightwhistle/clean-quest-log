@@ -156,7 +156,9 @@ function ns.DrawRows()
 			else
 				row.none:SetText(r.text)
 			end
-			row.hover:Hide()
+			if row ~= K.Hovered() then -- the hovered row's tint stays (RowInput.lua)
+				row.hover:Hide()
+			end
 			if not row.on then
 				row.on = true
 				row:Show()
@@ -166,6 +168,7 @@ function ns.DrawRows()
 			row:Hide()
 		end
 	end
+	K.Rehover()
 	placeRows()
 end
 

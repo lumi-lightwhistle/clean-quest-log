@@ -8,18 +8,24 @@ the list's pure rules, no frames (Logic's list section), so the offline tests ca
   L161, Logic.RowTitle L173, Logic.RowTitleParts L180, Logic.RightText L188, Logic.RowIcons L205, Logic.Order L212, Logic.Move L222, Logic.MaxOffset L239,
   Logic.Reveal L244, Logic.AfterAbandon L265
 
-## UI/List/ListPane.lua (243 lines)
+## UI/List/ListPane.lua (246 lines)
 the list pane: its art, a virtual list of pooled 18-unit rows over Logic.Rows (scrolled by whole rows plus the wheel's glide), a draggable thumb, and the list
   ideas. Creates ns.ListKit for the UI/List files.
 F: list, listClip, listHolder, listArt, listLine, listTrim, listArea, rows, listThumb, listGrip
-- **Building and drawing** L22: ns.BuildList L24, visibleH L81, placeRows L86, ns.DrawRows L117, ns.RenderList L174, listPos L193, setListPos L197, maxPos L210,
-  K.Wheel L214, K.ListRange L220, ns.Reveal L225, ns.ApplyListGap L232, ns.ApplyListIdeas L239
+- **Building and drawing** L22: ns.BuildList L24, visibleH L81, placeRows L86, ns.DrawRows L117, ns.RenderList L177, listPos L196, setListPos L200, maxPos L213,
+  K.Wheel L217, K.ListRange L223, ns.Reveal L228, ns.ApplyListGap L235, ns.ApplyListIdeas L242
 
-## UI/List/ListRows.lua (391 lines)
-the list's row pool: making a row, filling a quest or zone row, hover, click (the colours: Core/QuestColors.lua). UI/List/ListPane.lua draws them through
-  ns.ListKit.
-- **Rows** L22: textW L24, cutName L31 (inner: try L36), titleRGB L53, fullName L59, rowQuest L71, ns.PaintRowHover L78, rowEnter L94, rowLeave L124, rowClick
-  L145, makeRow L175, showParts L228, fillTitle L257, fillRight L271, fitTitle L291, placeRight L305, fillBand L335, fillQuest L351, fillZone L378
+## UI/List/ListRows.lua (272 lines)
+the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws
+  them through ns.ListKit.
+- **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, makeRow L56, showParts L109, fillTitle L138, fillRight L152, fitTitle L172, placeRight
+  L186, fillBand L216, fillQuest L232, fillZone L259
+
+## UI/List/RowInput.lua (178 lines)
+a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `look` alike on entering and after every
+  redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip and map glow to the quest...
+- **The hover** L15: key L20, rowQuest L25, fullName L30, ns.PaintRowHover L44, look L62, rowEnter L86, rowLeave L100, K.Hovered L122, K.Rehover L128
+- **Clicks** L143: rowClick L148
 
 ## UI/List/RowFocus.lua (265 lines)
 focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,

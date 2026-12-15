@@ -18,7 +18,7 @@ mapchain, places, marks, swap*. In game: the docked map, grip, chain button, mar
 `ns.OpenSearch`. Map `ui-header.md`. Suites layout, list, select, theme. In game: `/cql check` "list header", "cog".
 
 **List**: rows, selection, search, the Ready filter, the row menu. `UI/List/ListRules.lua` (pure), `ListPane.lua`,
-`ListRows.lua`, `RowFocus.lua` (focus), `ListBz.lua`, `Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.MoveSelection`, `ns.SetSearch`,
+`ListRows.lua`, `RowInput.lua` (hover), `RowFocus.lua` (focus), `ListBz.lua`, `Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.MoveSelection`, `ns.SetSearch`,
 `ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.offset`, `S.frac`, `S.flt`,
 `cdb.closed`. Map `ui-list.md`. Suites list, select, looks, focus. In game: Up / Down; fold; row menu; focus.
 

@@ -37,9 +37,10 @@ local function parkable()
 	return p, m and w and m.GetParent and m:GetParent() == w and m or nil
 end
 
+-- Parked: anchored at our spot off the screen (the game hands the offset back as a float, -4000.0002: never ==).
 local function isParked(f)
 	local _, rel, _, x = f:GetPoint(1)
-	return rel == UIParent and x == -OFF
+	return rel == UIParent and type(x) == "number" and math.abs(x + OFF) < 1
 end
 
 function D.Parked()

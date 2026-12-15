@@ -47,27 +47,28 @@ places: the selected quest's place for Map mode's map (UI/Frame/MapPlace.lua's n
 - L157 the turn-in line under the pointer: hot blue, underlined, the icon lit; a tooltip says what a click does
 - L179 Questie still loading: the turn-in link says the map needs Questie and opens nothing
 
-### tests/test_redirect.lua (476 lines, 18 tests)
+### tests/test_redirect.lua (491 lines, 19 tests)
 redirect: all roads lead here (App/Redirect.lua, 15 Dec 2026). Every way the game opens its quest log (the world map's quest panel, the quest popup) opens this
   window at the quest with the map docked and the game's panel parked (UI/Frame/MapDockPanel.lua): the trackers' clicks and "Show quest...
 - L211 a tracker's click opens the window at the quest with the map docked, the game's panel parked
-- L227 the map docks after a click even when the game left its panel open from before (the shut-map bug)
-- L244 a click with the window open and its map docked: the quest follows, the map stays docked
-- L255 View in quest log opens the window at the quest and shuts the game's popup
-- L268 Questie: a quest selected, then the map opened through the client, opens the window with the map
-- L288 the quest giver's portrait the game hangs off the map's edge is parked with the panel, and put back
-- L303 closing gives the game's map back at the game's own size for its state (the panel shut while docked)
-- L315 in combat '!' with the window open shuts the window and doesn't reopen it the same frame
-- L331 the '!' button (ToggleQuestLog) opens the window with the map, and shuts both again
-- L346 M: with the panel's setting on it opens this window; off, the game's plain map; with the window open, both shut
-- L371 the map's shrink and side-panel buttons open this window instead of the game's panel
-- L392 OpenQuestLog from anyone (no hook of its own) is caught on the next frame
-- L403 a plain map (Show on map, a waypoint) stays the game's
-- L416 a quest the list leaves out opens the window as it was (never the game's log)
-- L428 in combat: a click opens the window with the map docked; the popup stays the game's; nothing refused
-- L452 with the gamepad UI on, requests stay the game's
-- L464 installed once at login: six hooks, three OnShow watches; a client without the world map hooks nothing
-- L471 without WorldMapFrame (the other suites' stub) nothing is hooked
+- L227 the game hands offsets back as floats (-4000.0002): the panel counts as parked and goes back home
+- L242 the map docks after a click even when the game left its panel open from before (the shut-map bug)
+- L259 a click with the window open and its map docked: the quest follows, the map stays docked
+- L270 View in quest log opens the window at the quest and shuts the game's popup
+- L283 Questie: a quest selected, then the map opened through the client, opens the window with the map
+- L303 the quest giver's portrait the game hangs off the map's edge is parked with the panel, and put back
+- L318 closing gives the game's map back at the game's own size for its state (the panel shut while docked)
+- L330 in combat '!' with the window open shuts the window and doesn't reopen it the same frame
+- L346 the '!' button (ToggleQuestLog) opens the window with the map, and shuts both again
+- L361 M: with the panel's setting on it opens this window; off, the game's plain map; with the window open, both shut
+- L386 the map's shrink and side-panel buttons open this window instead of the game's panel
+- L407 OpenQuestLog from anyone (no hook of its own) is caught on the next frame
+- L418 a plain map (Show on map, a waypoint) stays the game's
+- L431 a quest the list leaves out opens the window as it was (never the game's log)
+- L443 in combat: a click opens the window with the map docked; the popup stays the game's; nothing refused
+- L467 with the gamepad UI on, requests stay the game's
+- L479 installed once at login: six hooks, three OnShow watches; a client without the world map hooks nothing
+- L486 without WorldMapFrame (the other suites' stub) nothing is hooked
 
 ### tests/test_select.lua (638 lines, 22 tests)
 select: Up / Down, reveal offsets in whole rows, row and header clicks, the wheel, OpenQuest true / false, and a search cleared (or a zone opened) when it hides
@@ -124,15 +125,3 @@ stack: CSS margin collapsing (Logic.Stack) reproduces the mock's page block tops
 - L56 no chain, no text (2741)
 - L60 long chain, spacer for no chips (3509)
 - L64 collapse rules
-
-### tests/test_swap.lua (333 lines, 8 tests)
-swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/mm.js panelHTML, swapOpen): Map mode's "Where the picked quest goes": split (the
-  list over the page, the default, as before) or Swap, Blizzard's way: the list alone; a pick (a list click, OpenQuest, the row menu, the...
-- L78 the setting: saved, validated at load, unknown values dropped; the cog's radios shut the menu
-- L104 split (the default): the list over the page, the grip between, no Back button; a click only selects
-- L123 swap: the list takes the whole box; a click puts the quest's page there with Back in the header's row
-- L171 swap: OpenQuest and the row menu open the page; Esc shuts the whole window from the page
-- L206 swap: a right-click on the quest's side goes Back; the map keeps Blizzard's; the Back tip says so
-- L244 swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas
-- L283 switching back to split restores the list over the page, the grip and the header
-- L303 the chain: its tab over the full-height page (none while the list shows); the drawer over the map

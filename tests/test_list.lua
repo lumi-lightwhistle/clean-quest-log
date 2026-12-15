@@ -267,3 +267,50 @@ T.test("hover: every quest row's tint is equally bright, whatever the quest's co
 	end
 	T.ok(lit >= 5 and colours >= 4, ("%d rows, %d title colours"):format(lit, colours))
 end)
+
+-- The list structure review (15 Dec 2026): the hover has one owner (UI/List/RowInput.lua), so a redraw under a still
+-- pointer keeps it, a quest that moves into the hovered row takes over its tooltip and map glow, and a row no longer
+-- under the pointer is let go.
+local function hoverSetup()
+	T.MockLog()
+	local ns = T.Load()
+	ns.Show()
+	WOW.RunTimers()
+	local marks = {}
+	local mark = ns.MarkHover
+	ns.MarkHover = function(id)
+		marks[#marks + 1] = id or false
+		return mark(id)
+	end
+	local rows = {}
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data.kind == "quest" and row.data.q.id ~= ns.S.sel then
+			rows[#rows + 1] = row
+		end
+	end
+	return ns, marks, rows
+end
+
+T.test("hover: a redraw under a still pointer keeps the hover, its title and its map glow", function()
+	local ns, marks, rows = hoverSetup()
+	local row = rows[1]
+	local id = row.data.q.id
+	WOW.mouseOver[row] = true
+	WOW.RunScript(row, "OnEnter")
+	local r1, g1, b1 = row.title:GetTextColor()
+	ns.RenderList()
+	T.ok(row.hover:IsShown(), "the tint stays")
+	T.same({ row.title:GetTextColor() }, { r1, g1, b1 }, "the title stays lit")
+	T.eq(marks[#marks], id, "the map glow is still this quest's")
+	-- the hovered quest leaves the log: the quest now in that row takes the hover
+	WOW.RemoveQuest(id)
+	WOW.RunTimers()
+	T.ok(row.data and row.data.kind == "quest" and row.data.q.id ~= id, "another quest in the row")
+	T.ok(row.hover:IsShown(), "still lit")
+	T.eq(marks[#marks], row.data.q.id, "the map glow follows the quest under the pointer")
+	-- the pointer has gone (the wheel moved the row): let go at the next redraw
+	WOW.mouseOver[row] = nil
+	ns.RenderList()
+	T.eq(row.hover:IsShown(), false, "let go")
+	T.eq(marks[#marks], false, "no map glow")
+end)

@@ -224,6 +224,21 @@ T.test("a tracker's click opens the window at the quest with the map docked, the
 	T.eq(ns.MapDock.Parked(), false, "the panel back in its place once the map is hidden")
 end)
 
+T.test("the game hands offsets back as floats (-4000.0002): the panel counts as parked and goes back home", function()
+	local ns, w, p = load()
+	local get = p.GetPoint
+	function p.GetPoint(self, i) -- as in game, 15 Dec 2026
+		local a, rel, b, x, y = get(self, i)
+		return a, rel, b, x and x - 0.0002441406, y
+	end
+	QuestMapFrame_OpenToQuestDetails(4866)
+	settle()
+	settle()
+	T.eq(ns.MapDock.PanelShown(), false, "parked, not the game's log in view")
+	ns.Hide()
+	T.eq(select(2, p:GetPoint(1)), w, "back on the map, not left off the screen")
+end)
+
 T.test("the map docks after a click even when the game left its panel open from before (the shut-map bug)", function()
 	local ns = load()
 	QuestMapFrame_OpenToQuestDetails(4866)
