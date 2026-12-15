@@ -20,17 +20,17 @@ the type scale, the one set of font sizes every text takes (the user's pick, doc
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (249 lines)
+## Core/Layout.lua (248 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against tools/mock-boxes.json to 0.5 units.
 - **Frame** L10
 - **Header** L27
 - **Sections** L69
 - **List** L82
-- **Page** L108
-- **Footer** L155
-- **Popups** L179
-- **Placing** L191: ns.U L194, ns.Place L203, ns.Anchor L229, ns.PlaceBox L247
+- **Page** L107
+- **Footer** L154
+- **Popups** L178
+- **Placing** L190: ns.U L193, ns.Place L202, ns.Anchor L228, ns.PlaceBox L246
 
 ## Core/Widths.lua (128 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them (Map mode's lay-out, Core/Layout/MapMode.lua,
@@ -38,7 +38,7 @@ pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/La
 - **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L38, L.SetWidths L53
 - **The window's height** L78: L.SetHeight L90, L.SetHeadHeight L111, L.PlateCoords L124
 
-## Core/Colors.lua (229 lines)
+## Core/Colors.lua (228 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas.
 - **(top)** L1: hex L5
@@ -46,14 +46,14 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Frame** L22
 - **Header** L31
 - **List** L50
-- **Page** L67
-- **Footer** L99
-- **Drawer** L122
-- **Drawer** L171
-- **Map mode's looks (MM3)** L182
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L197
-- **Popups** L205
-- **The settings window (UI/Options/)** L210
+- **Page** L66
+- **Footer** L98
+- **Drawer** L121
+- **Drawer** L170
+- **Map mode's looks (MM3)** L181
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L196
+- **Popups** L204
+- **The settings window (UI/Options/)** L209
 
 ## Core/Widgets.lua (359 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).

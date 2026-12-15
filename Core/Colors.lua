@@ -52,7 +52,6 @@ ns.C = {
 	-- The zone row: its name off-white in Friz (the user undid Z3's Morpheus and gold, 14 Dec 2026); Z3's rule to the
 	-- count stays.
 	zone = hex("e4dfd2"),
-	zoneRule = hex("8a6a33"),
 	count = hex("8c8677"),
 	right = hex("9b9586"),
 	thumb = hex("6d5a38"),

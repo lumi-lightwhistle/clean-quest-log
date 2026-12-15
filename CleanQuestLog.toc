@@ -55,7 +55,6 @@ UI\List\ListRules.lua
 UI\List\ListPane.lua
 UI\List\ListRows.lua
 UI\List\RowFocus.lua
-UI\List\ZoneRule.lua
 UI\List\ListBz.lua
 UI\List\Selection.lua
 UI\List\RowMenu.lua

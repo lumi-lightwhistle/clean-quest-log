@@ -431,17 +431,6 @@ def elite_icon():
     return down(np.clip(np.asarray(im, dtype=np.float64) / 255.0, 0, 1))
 
 
-def zone_diamond(n=16):
-    """A white diamond (the list's zone rule's end, tinted in game: the page review's Z3), edge-smoothed."""
-    m = n * SS
-    y, x = np.mgrid[0:m, 0:m] + 0.5
-    d = np.abs(x - m / 2) + np.abs(y - m / 2)
-    a = (d <= m / 2 - SS / 2).astype(np.float64)
-    img = np.ones((m, m, 4))
-    img[..., 3] = a
-    return down(img)
-
-
 def chain_pair(n=64, ss=512):
     """The chain icon (14 Dec 2026, the chain panel round, ../CQL-session-prompts/31-chain-panel/, the user's pick
     "Two links, gold"): two gold links at 45 degrees that really interlock, a dark outline and a soft shadow, fitted to
@@ -619,7 +608,6 @@ TEXTURES = {
     "GripRod": (grip_rod, 1024, 32),
     "MapArea": (map_area, 128, 128),
     "MapPointer": (map_pointer, 32, 32),
-    "ZoneDiamond": (zone_diamond, 16, 16),
     "SoftShadow": (soft_shadow, 32, 32),
     "RewardHollow": (reward_hollow, 128, 128),
     "MedalRing": (medal_ring, 64, 64),

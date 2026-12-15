@@ -238,11 +238,6 @@ local function showParts(row, kind)
 	row.icon:SetShown(zone)
 	row.name:SetShown(zone)
 	row.count:SetShown(zone)
-	if not zone and row.zroom then
-		row.zroom = false
-		row.zline:Hide()
-		row.zdia:Hide()
-	end
 	row.title:SetShown(quest)
 	row.right:SetShown(quest)
 	row.none:SetShown(kind == "none")
