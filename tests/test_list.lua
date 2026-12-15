@@ -374,3 +374,146 @@ T.test("parts: a row changing kind hides every part of the others, whatever it w
 		T.eq(zone[k]:IsShown(), false, k .. " hidden")
 	end
 end)
+
+-- The list structure review (15 Dec 2026): a row walked through everything the list does to it (hover, redraws, the
+-- wheel, a fold, the other list style, Swap's press, the window hiding mid-press) draws as a fresh one when it is over:
+-- nothing an earlier state set stays behind. A row's look: every shown part, by its name on the row, with its place,
+-- text, colours, alpha and texture.
+local function fmt(v)
+	return type(v) == "number" and string.format("%.3f", v) or tostring(v)
+end
+
+local function lookOf(row)
+	local names = {}
+	local function name(t, prefix)
+		for k, v in pairs(t) do
+			if type(k) == "string" and k:sub(1, 1) ~= "_" and type(v) == "table" and v.IsShown and not names[v] then
+				names[v] = prefix .. k
+			end
+		end
+	end
+	name(row, "")
+	if row.bz then
+		name(row.bz, "bz.")
+	end
+	local out = {}
+	local function walk(o, path)
+		if not o:IsShown() then
+			return
+		end
+		local bits = { names[o] or path }
+		for i = 1, o:GetNumPoints() do
+			local p, rel, rp, x, y = o:GetPoint(i)
+			bits[#bits + 1] = table.concat({ p, names[rel] or (rel == row and "row") or "?", rp, fmt(x), fmt(y) }, ",")
+		end
+		for _, m in ipairs({ "GetText", "GetTextColor", "GetVertexColor", "GetAlpha", "GetTexture", "GetAtlas" }) do
+			if o[m] then
+				local vals = { o[m](o) }
+				for i, v in ipairs(vals) do
+					vals[i] = fmt(v)
+				end
+				bits[#bits + 1] = m .. "=" .. table.concat(vals, ",")
+			end
+		end
+		out[#out + 1] = table.concat(bits, " ")
+		for i, r in ipairs({ o:GetRegions() }) do
+			walk(r, path .. ".r" .. i)
+		end
+		for i, c in ipairs({ o:GetChildren() }) do
+			walk(c, path .. ".c" .. i)
+		end
+	end
+	walk(row, "row")
+	table.sort(out)
+	return out
+end
+
+-- Every drawn row's look, by its place in the list.
+local function listLook(ns)
+	local by = {}
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data then
+			by[row.idx] = lookOf(row)
+		end
+	end
+	return by
+end
+
+local function swapList()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ db = { mapSel = "swap" }, cdb = { selected = 6184 } })
+	ns.Show()
+	WOW.Advance(0.2)
+	return ns
+end
+
+local function firstRow(ns, kind, skip)
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data and row.data.kind == kind and row ~= skip
+			and (kind ~= "quest" or row.data.q.id ~= ns.S.sel) then
+			return row
+		end
+	end
+end
+
+T.test("rows: walked through hover, redraws, the wheel, a fold, the other style and a press, they draw as fresh ones",
+	function()
+		local ns = swapList()
+		local F = ns.F
+		-- hover, then a redraw under it, then the wheel moves the list under the still pointer
+		local a = firstRow(ns, "quest")
+		WOW.mouseOver[a] = true
+		WOW.RunScript(a, "OnEnter")
+		ns.RenderList()
+		WOW.RunScript(F.list, "OnMouseWheel", -1)
+		WOW.Advance(0.5)
+		WOW.mouseOver[a] = nil
+		WOW.RunScript(a, "OnLeave")
+		WOW.RunScript(F.list, "OnMouseWheel", 1)
+		WOW.Advance(0.5)
+		T.eq(ns.S.offset, 0, "back at the top")
+		-- fold a zone and open it again, with the pointer on it
+		local z = firstRow(ns, "zone")
+		WOW.mouseOver[z] = true
+		WOW.RunScript(z, "OnEnter")
+		WOW.RunScript(z, "OnClick", "LeftButton")
+		WOW.RunScript(z, "OnClick", "LeftButton")
+		WOW.mouseOver[z] = nil
+		WOW.RunScript(z, "OnLeave")
+		-- the other list style and back
+		ns.SetMapList("bz")
+		WOW.RunTimers()
+		ns.SetMapList("cql")
+		WOW.RunTimers()
+		-- a press slid off, and a press the window hid
+		local b = firstRow(ns, "quest")
+		WOW.mouseOver[b] = true
+		WOW.RunScript(b, "OnEnter")
+		WOW.RunScript(b, "OnMouseDown", "LeftButton")
+		WOW.mouseOver[b] = nil
+		WOW.RunScript(b, "OnLeave")
+		WOW.RunScript(b, "OnMouseUp", "LeftButton")
+		local c = firstRow(ns, "quest", b)
+		WOW.mouseOver[c] = true
+		WOW.RunScript(c, "OnEnter")
+		WOW.RunScript(c, "OnMouseDown", "LeftButton")
+		ns.RenderList()
+		ns.Hide()
+		WOW.mouseOver[c] = nil
+		ns.Show()
+		WOW.Advance(0.5)
+		T.eq(ns.SwapView(), "list", "still the list")
+		local walked = listLook(ns)
+
+		local fresh = listLook(swapList())
+		local n = 0
+		for idx, want in pairs(fresh) do
+			n = n + 1
+			T.same(walked[idx], want, "row " .. idx .. " as fresh")
+		end
+		T.ok(n >= 10, "rows compared: " .. n)
+		for idx in pairs(walked) do
+			T.ok(fresh[idx], "row " .. idx .. " drawn in both")
+		end
+	end)
