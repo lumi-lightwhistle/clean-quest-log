@@ -8,25 +8,26 @@ registry keys the file assigns. What each area does and where to start a change:
 ## The add-on (`CleanQuestLog.toc` order)
 
 - **Core**: `docs/map/core.md` - Core.lua, State.lua, Type.lua, Layout.lua, Widths.lua, Colors.lua, Widgets.lua, Scroll.lua, Rules.lua, QuestColors.lua
-- **Core/Layout**: `docs/map/core-layout.md` - Drawer.lua, MapMode.lua
+- **Core/Layout**: `docs/map/core-layout.md` - Drawer.lua, MapMode.lua, Settings.lua
 - **Settings**: `docs/map/settings.md` - Settings.lua, Ideas.lua
 - **Data**: `docs/map/data.md` - Snapshot.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua, Party.lua
-- **UI/Frame**: `docs/map/ui-frame.md` - Window.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, MapGrip.lua, Mode.lua, Swap.lua, MapChain.lua,
-  MapPlace.lua, MapDock.lua, MapDockWatch.lua, MapMarks.lua
+- **UI/Frame**: `docs/map/ui-frame.md` - Window.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, MapGrip.lua, Mode.lua, Swap.lua, SwapPress.lua,
+  SwapMotion.lua, MapChain.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapMarks.lua, MapPing.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
-- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, ListBz.lua, Selection.lua, RowMenu.lua
-- **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageRewards.lua, PageRewardsBz.lua, PageInk.lua,
-  ReadAloud.lua
-- **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPDash.lua, XPBar.lua, XPTips.lua, Buttons.lua
+- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, RowFocus.lua, ZoneRule.lua, ListBz.lua, Selection.lua, RowMenu.lua
+- **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageLinks.lua, PageRewards.lua, PageRewardsPin.lua,
+  PageRewardsBz.lua, PageInk.lua, ReadAloud.lua
+- **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua
 - **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerSlide.lua, DrawerRules.lua
 - **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, Places.lua, TrayItems.lua, TabKit.lua, TrayTabs.lua, TrayLists.lua,
   Tray.lua, TrayMotion.lua
 - **UI/Drawer/Map**: `docs/map/ui-drawer-map.md` - MapRules.lua, PlaceRules.lua
 - **UI/Drawer/Chain**: `docs/map/ui-drawer-chain.md` - ChainBeads.lua, ChainRows.lua, ChainRender.lua
 - **UI/Popups**: `docs/map/ui-popups.md` - Abandon.lua, Toast.lua
+- **UI/Options**: `docs/map/ui-options.md` - OptionsKit.lua, OptionsControls.lua, OptionsPages.lua, OptionsDock.lua, OptionsBars.lua, OptionsWindow.lua
 - **App**: `docs/map/app.md` - Lifecycle.lua, Keys.lua, Redirect.lua, Boot.lua, Check.lua
 
 ## Tests
 
-- `docs/map/tests-1.md`, `docs/map/tests-2.md`, `docs/map/tests-3.md`, `docs/map/tests-4.md` - the stub (`wow.lua`), the harness and every suite's tests with
-  their lines. Fixtures in `tests/fixtures/` are generated data: don't open them.
+- `docs/map/tests-1.md`, `docs/map/tests-2.md`, `docs/map/tests-3.md`, `docs/map/tests-4.md`, `docs/map/tests-5.md` - the stub (`wow.lua`), the harness and
+  every suite's tests with their lines. Fixtures in `tests/fixtures/` are generated data: don't open them.

@@ -262,7 +262,8 @@ design round). Findings: `..\CQL-session-prompts\18-test-and-polish\test-finding
 4. **Track at the limit** shows the game's red "You may only watch 25 quests at a time." The limit is
    `Constants.QuestWatchConsts.MAX_QUEST_WATCHES` (`MAX_WATCHABLE_QUESTS` is nil in this client).
 5. **Reward plates** (XP, money) are the game's `UI-QuestItemNameFrame` as three slices at the item cells' scale:
-   joined to the icon, the cells' height, the text 8 in from the icon and centred; 5 between the plates.
+   joined to the icon, the cells' height, the text 8 in from the icon and centred; 5 between the plates. Replaced by
+   medallions and ink rows (the rewards round, 14 Dec 2026, last section); Blizzard's block keeps its own.
 6. **XP tooltips:** one owner, the bar's hit area, picks the bar or the ready tooltip by the pointer's x, with 1.5
    units of hysteresis at the ready box's ends; the ready box takes no mouse.
 7. **Headers:** one centre line per frame (`L.head.mid`: Classic 11.11, Full 9.17, Trimmed 9.44 down from the
@@ -821,6 +822,7 @@ Friz 13, GameFontNormal Friz 12).
    title art, the cog menu and tooltips (the game's own fonts).
 
 ## Quest requests from trackers open this window (13 Dec 2026; the user, via the top session)
+(Widened and partly replaced on 15 Dec 2026: "All roads lead here", next section.)
 - The user: "whenever someone, from any add-on, I guess, or no matter what, if they click on like a quest from like
   their quest tracker, whether it's Blizzard's own or mine, ... if they have my quest log installed, that actually it
   opens up mine". This lifts the v1 non-goal "no hooks on Blizzard's quest log" for requests to show a quest.
@@ -840,6 +842,34 @@ Friz 13, GameFontNormal Friz 12).
 - Clean Quest Tracker needs no change. Its own `QuestMapFrame_OpenToQuestDetails` call runs the map's code from an
   add-on, which Questie's notes say taints the map for the session; calling `CleanQuestLog.OpenQuest` first (the old
   `CQT-open-in-log` worktree) would avoid that. The user's call.
+
+## All roads lead here: every way into the game's quest log (15 Dec 2026; the user, via the top session)
+- The brief: "all roads lead to us": while CQL is installed, everything that opens a quest or the quest log in the
+  game's UI opens this window (with the docked map, at the right quest); the game's log never shows; native and stable.
+  The bug it started from: a tracker click opened the window with the map shut ("The map is shut" note).
+- Why the map stayed shut: `QuestMapFrame_OpenToQuestDetails` -> `OpenQuestLog` -> `SetDisplayState(WITH_LOG)` leaves
+  the map's quest panel (`QuestMapFrame`, Forever's log) open on `WorldMapFrame` after `HideUIPanel`; `C_Map.OpenWorldMap`
+  only `ShowUIPanel`s it, so the panel came back and the dock gave up. Only the game's secure code may shut the panel
+  (`QuestMapFrame_OnHide` writes the map's state), and no C API does it.
+- Built (`App/Redirect.lua`): one router `R.Route(questID, how)`; post-hooks give the quest and the intent:
+  `QuestMapFrame_OpenToQuestDetails` (trackers, CQT, "Show quest map", quest timer), `QuestUtil.OpenQuestDetails`
+  ("View in quest log": the popup is shut), `ToggleQuestLog` (the "!" button: a toggle), `ToggleWorldMap` (M with the
+  window open shuts both), select + `OpenWorldMap` (Questie). A choke point catches the rest: OnShow on the panel, the
+  map and the popup, checked on the next OnUpdate against what really shows (M or the shrink / side-panel buttons with
+  the game's "quest log open" setting, `OpenQuestLog` from anyone).
+- The dock (`UI/Frame/MapDockPanel.lua`) takes the map whatever the panel's state and parks the panel: the same size,
+  anchored off the screen; put back where the game had it once the map is hidden or the game shuts it. The canvas
+  still fills the slot (the map's right gap is measured). A new allowed call on a Blizzard frame: moving
+  `QuestMapFrame` (no Show / Hide, no scripts). No more "away" note.
+- Changed from 13 Dec: "Show quest map" from a menu, a map already open, the micro button and a quest the list leaves
+  out now open this window (the last one as it was). Combat: a click opens the window and docks the map unless the map
+  or panel is protected; the popup stays the game's (HideUIPanel is refused). Closing the window in combat leaves the
+  map open with its panel parked and shuts it once combat ends. Left to the game: the gamepad UI.
+- My calls, for the user to overrule: M opens this window when the game would show its quest log beside the map
+  (windowed with "quest log open"); otherwise M is the game's plain or full-screen map. A plain map opened after a
+  request (Questie's "Show on map") also comes here while the game's panel is still left open (it keeps the map
+  asked for). Untouched on purpose: chat quest links (a tooltip, not the log), map / minimap POI clicks (super-track
+  only), accept / complete / turn-in (the NPC's quest frame, not the log), the Esc chain and UIPanel layout (as built).
 
 ## Non-goals (v1) (PLAN.md §7)
 - The unlocked borders in Edit Mode's blue, no arrow (13 Dec 2026), the user: "it sits on top of the Blizzard cursor
@@ -930,9 +960,453 @@ Friz 13, GameFontNormal Friz 12).
   the approved groups (Layout, Look, Quest chain, Map, Questie, Quest list) with plainer words; saved names and
   values kept. "Show XP on" became "Show step text on": that setting (db.chainRows) picks the rows with the step line.
 
+## The XP bar in the game's look (14 Dec 2026)
+- The user's pick H1 + N1 (mock: CQL-session-prompts/xp-game-bar): the game's XP bar height (fill 10 = its 18 px; the user: no gap, part of the frame), the footer cut to
+  the bar's height (the seam on its top, its foot on the lip; the window 558 -> 554.4, the panes unmoved), its
+  twenty dividers and frame lines, its purple (0.58, 0, 0.55) on the client's UI-StatusBar texture. Kept: ice blue ready
+  part, the dashed selected part. "Remove the glyph": no crest, diamond, halo, pulse or level sweep; turning green is
+  the only sign that the ready or selected XP would level you. The crest/tooth/fill TGAs are now unused (not deleted).
+
+- D4 dividers (14 Dec): `xp_divider`, bronze from the seam to the lip, 5 px wide, whole screen pixels.
+- E10 ends (14 Dec): built, then dropped the same day: drawn ends overlapped the frame (the user).
+- The window's border on top (14 Dec, the user: "the outer border … should be on top of all of the artwork"): the
+  NineSlice at L+24, over the panes (+12), seams (+20) and the bar's top (+22); the title, close button, portrait
+  ring, cog / lock / maximise and toast at L+26 (the ring's corner metal +27). The footer seam and the bar run
+  `xpf.tuck` (3) under the border each side, as Blizzard sets its bars into frames (border over the fill); the bar's
+  maths keeps the visible span. Fixes the seam's 3 px gap on the right (it ended at sec.xr, the bar at c2). Replaces
+  F6 point 4 (the bar's top over the frame art), which only served the crest, now gone.
+
 - 14 Dec, the user: the hover showed the game's blue area and our glow together, which was hard to follow. Now one
   setting, "Show quest areas with: Questie / Blizzard / Both", applied the same way to the picked and the hovered
   quest (the pick glows too, a little stronger). The old area / glow / skip checkboxes and the Questie group went
   (db.mapShows, mapHoverGlow, mapGlowSkip cleared at load). Never doubling is automatic: no glow of ours where
   Questie glows its focused quest, no area of ours for the game's super-tracked quest. Blizzard's area alone was
   not made the default: most classic quests have none, while Questie knows nearly every quest's spawns.
+
+## The XP bar: earned + ready only (14 Dec 2026)
+The user, after the XP colour round (https://claude.ai/artifact/NJr9mmdkaB1NYCs9ruKnfF, source
+`..\CQL-session-prompts\xp-colour-swarm\v2\`; plan `..\CQL-session-prompts\xp-colour-swarm\BUILD-PLAN.md`). Supersedes
+the selected-quest parts of "Design round build D", "Footer round F6" and every later XP bar section (the dashed part,
+its ghost fill, the green dashes, the "(+N XP)" in the centre text, the tooltip's selected row, the march and glint).
+- The selected quest is not on the bar at all. The bar shows two things: your XP (earned) and the XP your completed
+  quests will give you (ready). The ready part turns green when earned + ready reaches the level's max (it levels
+  you). Selecting a quest no longer redraws the bar.
+- Colours "Rested & ice" with a lime level-up: earned `#1f4fbf`, ready `#3fc0e8`, levels you `#a8f07a` (1.55:1 over
+  the ice, the clearest step of the round). The tooltip's swatches and mini bar match.
+- Texture: a soft rounded tube in the style of ElvUI's Melli (the user's pick), as CQL's own `xp_bar.tga`, drawn by
+  `tools/themes/xp_final.py` from a profile we wrote (EllesmereUI's file is all rights reserved: nothing taken from
+  it). It replaces the client's UI-StatusBar on the bar.
+- Where the colours meet: a feather 24 screen px wide (13.3 units at 1.8), centred on the earned part's end, never
+  more than 1.4 x the shorter part; none with no ready XP. Green when levelling (it fades blue into lime).
+- Shimmer: the "glass top light" only, still: white, added, .20 fading to nothing over 4 screen px a pixel under the
+  fill's top, over the whole fill. Nothing on the bar moves (the user's no-unseen-animation rule).
+- Dividers: both offered, a setting (db.xpDividers, the cog's Look > "XP bar dividers"): "Bronze posts" (the D4
+  posts, the default) or "Hairlines" (a dark .55 and a light .07 screen pixel per segment, over the fill's rows).
+- Centre text on hover: just the numbers ("13,354 / 21,300"). The cap's "Maximum level" and the level 60 stone stay.
+- The Spark idea is dropped (its switch, textures, colours, layout key; a saved `spark` is ignored): 13 ideas now.
+  `UI/Footer/XPDash.lua`, `xp_dash.tga` and `xp_glint.tga` are deleted (`ns.XPPixel` moved to `XPBar.lua`).
+
+## The list / page grip's drag (14 Dec 2026)
+- The user: "If I drag and I drag it below a certain point on the quest log, it jumps back up to the default position.
+  And then if I do the same where I kind of go up, it does the same", and asked for the drag to be "very tactile ...
+  to the highest degree of polish possible". The cause: a drag past a 0.1 / 0.9 share was read as "no split" and laid
+  out at 0.4. Now `L.SplitHeight` holds any number at the limits (the list's 90, the page's 150) and only a missing
+  or NaN split means 0.4.
+- The feel (`UI/Frame/MapGrip.lua`): the grab's offset kept (the seam moves exactly as far as the cursor); past a limit
+  the seam leans at most `give` (6) further under growing resistance, its glow dimming, and settles onto the limit in
+  0.14 s once let go (the limit is what is saved); back inside, it follows again. Glow 0.55 hovered, full held. A
+  double-click glides to 0.4 in 0.2 s; a drag's click never counts toward a double-click. A drag ends and saves when
+  the button is let go off the grip (`IsMouseButtonDown`) or the grip hides (Swap, the window shut). The cursor is
+  never changed (the Edit Mode decision above). Only the user's own click or release starts a glide.
+- The tooltip was "Drag" / "to trade the list's height for the quest's" / "Double-click for the default"; now "Drag to
+  resize" / "Double-click to reset", hidden for the drag.
+
+## The list's rows, the breadcrumbs and the header's edges (14 Dec 2026)
+- The user: the quest title "should start flush with like the zone name. Left aligned, and then the chain icon should
+  kind of then be moved to the left". Now the title starts where the zone's name does (26.4) and the chain icon sits
+  centred under the zone's fold button (`L.quest`).
+- The breadcrumbs' Blizzard texture "doesn't fit inside of our area. It's kind of breaking out". Now Blizzard's nav
+  bar is its buttons' 30 high with its inset border (3 below and at the sides) centred in the band, and the map's
+  filter button with its red reset badge sits whole at the band's end, the badge level with the bar's top
+  (`L.mm.crumb`; the filter button is moved and put back like the nav bar, `UI/Frame/MapDock.lua`).
+- The header is not "flush with the top" nor "on the right hand side ... make sure that our inner contents are flush
+  with the frame on all sides". Map mode now lifts the headers' row 2.6 (`L.mm.lift`) so it meets the frame's top bar,
+  and the window ends 6.1 past the panes as it starts 6.1 before them (`L.SetWidths`' trim: the mock's 1.7 kept for
+  C2's seam, which Map mode has none of): 1046.6 wide, the panel still 330.
+- The handle (14 Dec, the grip art round: `..\CQL-session-prompts\32-grip-art\`, a playground of 13 handles, 11 painted
+  by Codex): the user picked "13 Scroll Rod - Large - Soft". The pill (which read olive: its blue art under the gold
+  tint) gives way to `GripRod.tga`, a dark wood rod with bronze ferrules and finials and a leather-wrapped grip, drawn
+  across the panel 10 units high on the seam; hovered and held an added-light copy of it brightens it (0.22 / 0.38).
+  "Soft" glow: the seam's glow 0.3 hovered, 0.55 held (0.3 leaning on a limit). The grip's hit is 12 units high.
+  `GripPill.tga` is no longer used (kept until the user says).
+- A wider grab (14 Dec, the user via the main session: "more forgiving", the art no bigger): the grip takes the mouse
+  8 units up into the list's foot and 10 down into the page, across the panel (21.4 high in all, was 12). The list's
+  rows stop 4 above the seam, so its last row loses at most 4 of its 18; the page's text starts 13 below, so nothing
+  on it is covered. Over the page's Quest | Chain strip it reaches 3 down only, clear of the tab labels.
+
+## The header bar, round 2 (14 Dec 2026)
+Relayed from the main session (the user's words, as given): "make the chevron buttons more compact if at all
+possible ... Keep Blizzard's own art and keep it fully inside the band"; the collapse-all button "doesn't update its
+text between 'Collapse all' and 'Expand all' ... right-align it so it is the same size as the window's close X above
+it and shares its right edge"; the title bar's buttons "cog, lock, maximize, X. Keep the spacing even."
+- Done: Blizzard's nav bar and the map's filter button drawn at 0.875 (their 12-point text at our small, 10.5): the
+  bar 26.25 high, every crumb 12.5 % narrower, both still inside the band (restored to 1 when the map leaves).
+- The fold button's tip says what a click does now, again when it changes under the mouse. In Map mode (map left) it
+  is the close box's red face (19.66) with the same right edge, 2.4 past the header's end onto the rail; mirrored, it
+  keeps its place at the header's end.
+- The title bar runs cog, lock, maximise, close, 2.67 apart (L.SetMapLayout).
+
+## Level headers across the seam (15 Dec 2026)
+Relayed from the main session: the band over the map (crumbs, filter button) and the list's header (glass, All |
+Ready, fold button) are different heights, their feet not level across C1. "Make the two bands exactly the same
+height ... pixel for pixel"; shrinking the left, growing the right or meeting in the middle were all fine, "pick
+whichever looks best", the contents centred in each.
+- Measured in game: the band 39.77 high, the list's header 24.44, the same top. Three takes shown in game: middle
+  32.22 (crumbs as they were), left down 24.44 (the crumbs would drop to 0.67, about 8 pt), right up 39.77 (the list
+  loses 15.3). Picked the middle: both 32.22 (`L.mm.head`; `L.SetHeadHeight`, Core/Widths.lua), the crumbs still
+  0.875 and just inside the fill, the window 546.85 high (7.55 shorter: the map keeps its size), the list's header 7.78
+  taller with its items on the new middle. Level in game, map left and mirrored (foot line on the same pixel rows).
+- Side effect: the panel is 15.3 shorter, so a pinned rewards block of three items stays the compact strip even with the
+  grip at the top (the full block needs 178 of 344 at most half); Swap's page view still shows it in full.
+- Round 2 (the user, same day): "just ... the inner bit ... We don't have this like outer bezel bit at all ... flush with
+  the top frame and then flush with the bottom border, which means we can kind of shrink it a bit more without having
+  to reduce font size". Now the nav bar's inset border (WorldMapNavBarTemplate's InsetBorder* textures) is hidden while
+  docked and shown again on release; the bar (26.25 at 0.875) fills the band's fill, so both headers are 28.47 and the
+  window 543.1. And over C1 in the headers' row: "a different divider here, which is kind of like a gray, kind of like
+  embeveled, kind of like what we did for the quest rewards section ... the vertical border bit, as a separator
+  between the two headers": the gold seam now starts under the headers' row; over it, the header's fill and foot line
+  with a grey groove (dark 1.11 + pale lip 0.56, fading at both ends; `L.mm.join`, C.headGroove / headLip).
+- Round 3 (the user, same day): "Is it possible to remove that and just have the inner accordions as flush as possible
+  without the extra stuff around it?" Built: the nav bar's tiled background and bevelled overlay are hidden too while
+  docked (back on release), so the crumbs sit on the header's own fill (take A of three shown in game; B also trims
+  each crumb's soft top/bottom bevel, C keeps Blizzard's dark bar with its edge strips cut). "the icon there for ready
+  is gone": the Ready tab has no icon. "shift them all to the left a wee bit ... so as our button can fully show": the
+  title bar's four buttons sit `L.mm.max.shift` (5.2) further left, so the fold button under the close box clears the
+  frame's rail. "make sure that's center aligned properly": All | Ready measured centred in the band already (ink rows
+  214-228 in a 199-244 fill, 14 px either side in its tab); a take with the pair centred between the glass and the
+  fold button was shown. The user's pick: "Keep A + T1" (crumbs on the header fill, the pair by the fold button).
+- Same day (the user): "the core button to be vertically centered aligned ... If we have the red X on that button ...
+  Just allow that to overlay our the top": the map's filter button is centred in the band's fill (`crumb.filter.y`
+  gone); its red reset badge falls where it falls.
+
+## Swap's right-click Back and the page's type (14 Dec 2026)
+The user: in the Swap view a right-click should do the same as Back, "a quick way to backtrack". Then, of the hint
+options (CQL-session-prompts/34-swap-back): "use the mouse glyph ... vertically center aligned with the rest of that
+row ... after the button, say the word or, and then we have that glyph", then "add the text ... and then after that,
+it'll say the quest page".
+- Right-click counts on our own frames on the quest's side only (page, strip, header row, Back); never the docked map,
+  whose right-click is Blizzard's zoom out (UI/Frame/Swap.lua). The row reads "Back  or  [mouse]  the quest page".
+The user on the page: "I don't want the Morpheus font for the quest title. It looks a little bit too weird. I'd rather
+it just be a normal title where it's not all uppercase, and I don't want description to be all uppercase either, and I
+don't want rewards to be all uppercase either", in "the font that is used in the ... body".
+- The title is Friz at the scale's 14 (`heading`) in C.title; Description and Rewards are written as is (Friz 13, ink).
+  This undoes the capitals of the page review's "Ledger caps" and the Morpheus title; the drop cap stays Morpheus.
+- Later the same day, asked what font Blizzard's quest pane uses for its titles (QuestTitleFont, Morpheus 18) and whether
+  to match it, the user picked "Morpheus 18, as Blizzard": the page title is Morpheus at the scale's `title` (18) again;
+  Description and Rewards stay Friz as written.
+- The turn-in line: "make it so as the map icon is actually on the left-hand side of that line ... consistent with what we
+  have for the quest chain bit below. And then maybe make it a slightly different color, maybe like a tinge of blue". The
+  icon sits as the chain link's (L.link), the whole line in C.turnin (blue), C.turninHot under the pointer.
+- The chain panel (same day): the sub-header gets a grey hairline under it, "stronger in the middle and then kind of fades
+  out as it kind of goes towards the edges"; "Step N of M" a size down (small) under "Quest chain" (body); the step titles
+  "a slither bigger" with the second line kept: on the scale that is body (12), the user's pick over an off-scale 11.25.
+
+## The rewards block (14 Dec 2026)
+Our rewards block (db.mapRewards "cql"), from a playground of three rounds (`CQL-session-prompts/33-rewards`, the
+artifact "CQL rewards"). The user's picks: "Go for row under heading. For the reputation, go for figure plus count.
+And then for fixed items, just go for ink rows", on round 3b's "soft hollow, deeper ... flush with ... the rewards title
+and also the reward below ... a wee bit of padding for the inside".
+- XP, money and reputation are medallions (Codex's bronze ring, `Media/MedalRing`, round a circled icon; the figure
+  beside it) in a row under the heading's rule, wrapping when the row is full. Reputation is ONE medallion however many
+  factions ("can be 5 or even 6 ... long names"): the biggest gain (or the smallest loss) as its figure, the count on a
+  badge (`Media/CountBadge`) when more than one, every faction in its tooltip (gains green, losses red).
+- Choices: two columns of ink rows (a 28 icon with its quality ring, red when unusable; the name in quality ink, two
+  lines at most) under "CHOOSE ONE · 1 of N" in small caps, in the soft hollow (`Media/RewardHollow`, nine-sliced, the
+  playground's "hollow2" made in `tools/make_art.py`): its edge on the page's edges, 9.6 / 10.6 of room inside.
+- Fixed items: ink rows under the hollow ("ALSO" when there are choices); a lone one takes the full width.
+- No chosen-reward glow or picking: the log is read-only ("we're never going to be accepting in here").
+- The old plates and cells (`K.MakeReward`, `K.MakePlate`, pools labels / cells / plates) are gone; Blizzard's block
+  (`PageRewardsBz.lua`) keeps its own slots.
+
+## The page's turn-in line and chain line clicks (14 Dec 2026)
+The user: "Turn in to Calor, Duskwood" (Worgen in the Woods) and "Sven Yorgen" (Sven's Camp, complete) gave "no
+highlight and no ping" when clicked; the "Quest chain" line should close the chain on a second click, a toggle that
+shows open and shut as the map's chain button does.
+- A click on the turn-in line turns the docked map to the NPC's zone (`D.Focus`: `C_Map.OpenWorldMap`, also after the
+  user browsed away; a map the game shut opens again) and marks the NPC (`UI/Frame/MapPing.lua`): Blizzard's own map
+  ping rebuilt in our frame on the canvas (its `MapPinPingTemplate`: `UI-Minimap-Ping-Expand` grown 0.5 to 1.2 over
+  0.575 s while it blinks twice, two loops, at the ping pin's scale and level; what `PingQuestID` shows), and the game's
+  POI glow (`UI-QuestPoi-OuterGlow`, added, warm) under it while the turn-in stays picked. The game's ping itself is
+  not called (`PingQuestID` / `PingPin` acquire pins from our code: taint, as above). No sound.
+- Where: Questie's finisher pins for the quest on that map (read only: `QuestieMap.questIdFrames`, a frame's data /
+  x / y / UiMapID; one per spawn, at most 4), else the NPC's place from Questie's data with the game's turn-in POI
+  drawn there (disc + "?", greyed while the quest isn't ready: Questie draws no finisher before then). The same with
+  every "Show quest areas with" choice. Not built: calling Questie's own `MapIconFlash` (it hides every other Questie
+  icon and sets its waypoints' solo mode). Look chosen without a mock: it is the game's own ping.
+- Hover: C.turninHot, underlined as the chain link (one-line form), the icon lit (its copy added at 0.6), a tooltip:
+  "Turn in to NPC", the zone and coordinates, "Click to show NPC on the map".
+- The chain line: a toggle (`ns.HideChain`, the Quest tab in the tab place). Open reads as the map's button lit: the
+  chain icon lit (added copy) and the underline kept; it follows the button, the row menu and Esc (`ns.SyncChainLink`
+  on every drawer render); its tooltip says Show / Hide.
+- The two lines moved to `UI/Page/PageLinks.lua` (PageBlocks.lua was over 400 lines).
+- Then the user: "whenever they click that one, that it just makes it close the quest chain box" (the drawer hid the
+  ping): a turn-in click shuts the chain's drawer (`want` off and saved); the tab place has no drawer to shut.
+- The ring at Blizzard's size was too faint on the 4K screen: it is added (ADD), 64 grown 0.5 to 1.5, over two added
+  warm glows (64, alpha 1). Then the user: "make it do the ping twice at max ... And then slow it down by about 1/5":
+  one loop (two flashes) and `L.mm.ping.pace` 1.2 on the grow and the blinks (about 1.4 s in all). Game-checked.
+
+## The rewards pinned, bigger medallions (14 Dec 2026)
+From the playground `CQL-session-prompts/35-rewards-pin` (artifact "CQL rewards pinned"). The user: "go with recommended,
+but for the medallion size, start with 24. The figure beside it, go with 12. For the reputation icon, go with the
+handshake. ... For the count badge, go with the big dark disk, but ensure that ... the number fits with inside of it
+comfortably."
+- Pinned is the default (db.mapRwPin "pin"; "Pin rewards to the bottom" in the cog, now for ours and Blizzard's block
+  alike; "flow" puts them back at the text's end). `UI/Page/PageRewardsPin.lua`: its own
+  frame over the page's foot under a hairline; the scroll area (and its fade, its bar) ends above it.
+- The step-down ("Recommended"): the whole block if it fits in half the page (and the text keeps 66 above it); else the
+  compact strip (medallions beside "Rewards", "CHOOSE ONE · 1 of N · ALSO k", 24 icons in rows); else the medallions
+  alone pinned, the items at the text's end; else all of it in the flow (`Logic.RwPinMax` / `RwPinPick`).
+- Medallions 24 across (icon inset 4.08), the figure Friz 12. Reputation's icon is the chain panel's handshake
+  (`Achievement_Reputation_01`, the game's own 64 px icon). The count badge is Codex's dark disc
+  (`tools/art-src/count_disc.png` into `Media/CountBadge` by `tools/make_art.py`, its rim widened to read at 16): 16
+  across, centred 1 in and 2 up from the ring's corner; the number white, outlined, Friz 10.5.
+- The badge's number dead centre (15 Dec 2026). The user: "is it possible for the number to be in the dead center, both
+  vertically and horizontally of that badge all the time, no matter what number it is, going between 1 and 9?" Friz's
+  digits sit off their box (up to 1.6 px high and left at 4K), so each is nudged by its measured offset (Layout
+  `rw.medal.nx[n]`, `ny`). Vertically the game snaps text to whole pixels: every nudge from -0.15 to -0.45 lands on
+  the centre, so -0.3 (the middle). Checked in game: all nine within half a pixel both ways.
+- The divider above the pinned rewards (round 2, 15 Dec 2026): the user picked "Engraved, weight 2, long ends" from
+  the dividers line-up. A 2-unit line of dark brown (C.rwGroove, 0.6) with a 1.2-unit pale lip under it (C.rwLip, 0.75),
+  6 in from each side of the page, full across the middle half and fading to nothing over a quarter at each end (three
+  textures a line, horizontal gradients); the pin's top 7 -> 9.2 to make room, as the mock. Was a 0.7 hairline.
+- The pinned block moves with the page (15 Dec 2026). The user: "whenever we do the right click to close the quest
+  description page, like the whole page and everything on it should do the shrink and move as a part of that ... the
+  current divider actually stays put". Swap's slide moved only the page's text frame; the pin is placed on the window,
+  so it now slides the same x (`ns.ShiftPin`, called from SwapMotion.lua's shift; a draw mid-motion keeps the shift).
+- Checked in game 15 Dec: the groove draws as built (the dark line 137,95,44 then the lip 245,219,170 over parchment
+  220,170,100; a wide zoom blurs the two into the parchment, so check it at native size). 80 ms into Back the text and
+  the pinned block had both moved 26.9 units. The right-button squeeze (a Scale animation on F.page) shrinks only the
+  page's own art in this client, not its child frames: the text and the pinned block both stay full size (as before).
+- Softer dividers on the quest page (15 Dec 2026, relayed). The user: "is there any way for all of the dividers that we
+  have on the quest page be a bit better? Maybe kind of like following the pattern that we have elsewhere, where it's
+  kind of stronger in the middle and it kind of fades out towards the edges. I just want them to be softer, overall.
+  As you can see here in the rewards section divider bit, it is cutting through the reputation badge." Every divider
+  on the page is now a soft rule (`K.SoftRule`, `PageInk.lua`): two even halves, clear at both ends and full only at
+  the middle, as the chain panel's rule. That covers the title's and the headings' ink rules, the pinned block's
+  Rewards rule, the compact strip's divider (top to bottom) and both lines of the engraved groove (was full across its
+  middle half, "long ends"). Colours and peaks as before (rule 0.55, groove 0.6). The pinned Rewards rule sits a
+  heading's gap (3) under a reputation count's badge when the medallions share Rewards' line (the badge hangs 6 under
+  them; only then is the block 6 taller).
+- The engraved divider's lip (15 Dec 2026, relayed). The user: "for the engraved divider that we have at the top of
+  the rewards section, where it's kind of got that white sheen, is it possible to kind of maybe not make it so white?
+  Is it possible to make it like a lighter shade of the top bevel bit?" C.rwLip is the groove's own brown made light:
+  hue 30 and saturation 0.68 as C.rwGroove, lightness 0.77 (236,196,156; was 255,238,198), alpha 0.75 as before.
+- The reputation medallion setting (15 Dec 2026, relayed). The user: "add in an option to the settings regarding if
+  they want to be able to see the reputation medallion in the quest rewards area." `db.repMedal` (unset = shown, false
+  = hidden; `ns.RepMedal`): the settings window's Quest page, Rewards, "Reputation medallion" ("The reputation a quest
+  gives, each faction in its tooltip"), greyed without Questie (its only source) or with Blizzard's rewards block. Off,
+  the medallion goes from the page's flow and the pinned block alike.
+- The pinned block slides inside a still clip (15 Dec 2026). The user found Back "kind of broken" after the slide: the
+  block slid 30 units past the page's right edge, over the window's border, where the text stays inside its scroll
+  area's clip. Now F.rwPin sits in its own clip frame (child of F.page, SetClipsChildren, placed where the block rests),
+  so it is cut at the page's edge like the text. Checked in game at 10x slow: both cut at the edge; tooltips still open.
+- Measured in game (15 Dec): right-click Back animates (the page fades 0.95 to 0 as the text and the pin slide 4.3 to
+  30, the list fades in). The squeeze (SwapSqueeze, a Scale animation on F.page) shrinks the page's own art only: the
+  text and the pin keep their size with or without the pin (hidden entirely: the same), and F.pageArea is placed on the
+  window (ns.Place(area, f, ...)) as in HEAD, so this is how it has always drawn here.
+- The squeeze on a quick right-click, measured per frame (15 Dec): the hold starts on the press and Back on the release
+  at once; the page is gone (alpha 0) by the 5th frame while the squeeze is under half way (< 1% smaller), so a quick
+  click hardly shows it; held, the parchment's corner moves in ~3 px, the text stays crisp. As built (SwapPress.lua,
+  SwapMotion.lua unchanged but for ns.ShiftPin); scaling the text too would bring back the row's "jittery" text.
+- The squeeze back to the page alone (15 Dec 2026). The user: the squeeze no longer felt as when it was first built
+  ("pressed in, then away"). Cause: a later change (02:23) squeezed the text's clip and the pinned rewards' clip with
+  the page. In game a Scale animation on a frame that clips its children hides every icon inside it while it plays
+  (turn-in, chain, reward medallions vanished at 98.5% and 90%) and leaves the text full size, cut at the clip's edge.
+  SwapPress.lua squeezes F.page alone again, as first built; test_swapmotion checks the clips never get one. Checked
+  in game after /reload: held at 98.5% every icon stays and Back shows pressed; right-click Back lands on the list.
+- The "away" punch back (15 Dec 2026). The open/back session's smoothing (DECEL 0.05,0.7,0.1,1 to 0.33,1,0.68,1) also
+  drove the outgoing content's move, so the page's text left at 4.3 of 30 units in Back's first frame instead of ~13:
+  the "pressed in, then away" the user missed. The outgoing move has the first build's curve again (AWAY in
+  SwapMotion.lua); the incoming content and the fades keep the gentler ones. In game, Back per frame: text 14.1 at
+  page alpha 0.94, 23.1 at 0.53, 25.9 at 0.04, then 30.
+- The page's pushed look (15 Dec 2026). The user: holding the right button, "only the parchment paper in the back"
+  moves; "it doesn't feel like my right click is pressing". No animation reaches inside the page's clips here (a
+  Scale hides their icons, a Translation does nothing), so the press is by placement: while held, the text area and
+  the pinned block sink 1 unit right and down (`swapMotion.sink`, Blizzard's pushed label) and a dark wash
+  (`C.pagePress`, 16%) lies over the whole page; let go, both come up at once and Back takes over. The parchment's
+  squeeze stays. The wash is shown before the squeeze starts: a frame shown while its parent's Scale plays drew as a
+  small square. In game: held, parchment (207,157,94) to (173,132,78), text 2 px right and down; let go and after
+  Back, exactly as before; no errors.
+- A quick right-click finishes its press (15 Dec 2026). The user: "Yes, this feels right" (the pushed look), then
+  "Yes, finish the press": let go over the page before the press has fully shown (`swapMotion.press`, 0.09 s), it
+  stays pressed for the time left, then comes up and goes Back (`ns.SwapPressTakesBack`, called by Swap.lua's
+  right-click; C_Timer). Held longer, Back goes at once on release as before. Measured in game on a quick click: the
+  squeeze reaches 1.00 at 89 ms with the page sunk, washed and fully shown, then Back fades it (0.95 at 97 ms).
+- The press leaves with the page (15 Dec 2026). The user saw a flicker on letting go: the wash and the sink came up
+  as Back began. Now a right-click Back keeps them (SwapPress.lua goes Back itself, then sinks the text area again
+  after Back's relayout placed it afresh) and they come up at the motion's end (ns.SwapPressDone), when the page has
+  gone; let go off the page, they come up at once as before. In game, a quick click per frame: wash on and text sunk
+  (57.6) on every frame from 0 to 179 ms while the page fades 1.00 to 0; afterwards wash off, text back at 56.57.
+- Performance and smoothness review of both motions (15 Dec 2026). The user: the crossfade "doesn't load in as snappy
+  as before" and the rewards, divider and frame look "really jittery"; asked to make both far more performant and
+  smooth. Measured in game first: no performance problem (8-12 ms frames, ~107 fps, one relayout on the first frame,
+  3 placements a frame after). What was wrong: (1) the crossfade's list faded out evenly over the whole 0.2 s while
+  drawn over the page, so its rows lay over the page's text for most of the fade (the muddle seen as jitter), and the
+  page came in on the gentler curve; (2) the slide moved by fractions of a pixel: text snaps to pixels, textures don't,
+  so the rewards' numbers and icons stepped apart; (3) every frame re-anchored the page's text frame, even with nothing
+  moving. Now (SwapMotion.lua): the crossfade's page comes in on the first build's snappy curve (SNAP) and the outgoing
+  pane is gone in the first 30% (`swapMotion.out`); the slide stands on whole screen pixels (ns.XPPixel); a layer is
+  re-anchored only when its pixel changes. In game: crossfade open, list 0.28/0.10/0.04 and page 0.41/0.64/0.74 over
+  the first 3 frames, 0 placements a frame after the first (was 3); slide positions all multiples of the 0.556-unit
+  pixel. test_swapmotion checks both, and that a crossfade frame re-anchors nothing.
+- Both motions as one dissolve (15 Dec 2026). The user: still "a jitter in the middle ... like it's going in steps",
+  the crossfade's overlay not holding on a quick click; "make this 100 times smoother ... gliding along butter".
+  Recorded per frame: the slide faded one pane out before the other in, so the middle frames were near-empty (Back:
+  page 0.34, 0.10, then list 0.18, 0.36); the strong ease-out jumped 41-45% in a frame; the pinned rewards' medallions
+  and the press wash sit above the list's frame levels, so they floated over it. Now (SwapMotion.lua): the list lies
+  over the page, so only its alpha moves (out as a page opens, in on Back) and the page under it stays whole; the
+  rewards' clip and the wash show as much as the page does (1 - list alpha); everything moves on one curve that starts
+  from rest (GLIDE, cubic-bezier 0.2, 0, 0, 1: 2% in the first frame, half way at 20%); the old staging's `out` and
+  `turnOut` are gone. In game per frame: page 1.00 on every frame of both styles; slide open list 0.97, 0.82, 0.65,
+  0.51 ... and text 29.4, 24.4, 19.4, 15.6 ...; quick-click Back's wash 0.97, 0.77, 0.59 ... with the list coming in.
+  Frame pacing seen (not changed, the user's settings): vsync off, the frame rate capped at 120 (~115 fps).
+- Fade through: the writing never doubles (15 Dec 2026). The user: the crossfade "doesn't go to like 100% opacity at
+  any one point ... it just stops like halfway there and then just completely disappears"; on a quick click "the text
+  and stuff stays on afterwards for a bit"; do what the best do, and restructure if needed. Recorded per frame: the
+  dissolve drew the list's writing over the page's (both readable mid-motion), GLIDE's tail left the outgoing pane at
+  10-30% for over half the motion before it was cut, and the header's controls switched at once; the list's surface is
+  dark slate, the page bright parchment. Now (SwapMotion.lua) Material's fade through and shared axis (MDC-Android
+  FadeThroughProvider, threshold 0.35; MaterialSharedAxis X; standard easing 0.4, 0, 0.2, 1): the slate crossfades over
+  the whole motion, the outgoing writing goes in the first 35% of the eased progress and the incoming comes after it,
+  never both; the slide runs the whole motion; a turn starts where it stands (`swapMotion.seam` scaled by the outgoing
+  writing). In game (~8.5 ms frames): fade open, the list's writing gone by ~60 ms, the page's 0.03 to 1.00 after it;
+  slide text 30 to 0 (Back 0 to 30); four fast open/Back pairs, worst overlap of the two writings 0.000.
+- The list's controls on one frame (15 Dec 2026). The user, through the golden-tests chat: "I'm ready for the hit to
+  be taken if what you think is the best pattern and structure", "Yes, send this decision. Go ahead." `F.listCtl`
+  (Toolbar.lua) holds All, Ready, the divider, the search and the fold: Swap's page hides it as one, the motion fades
+  it with the list's writing (each control was hidden on its own, so the row popped). Goldens rebaselined once for it
+  (`golden.py --remap`: only F.listCtl and the controls one level under it).
+- Back on the release (15 Dec 2026). The user: "a quick right click will actually finish the animation. So if we do it
+  quickly, that's why it feels like it's not as snappy". The wait for the press ("finish the press", above) is gone:
+  Back starts on the release and the squeeze goes on to its end as the page leaves. In game: Back 1.3 ms after the
+  button came up.
+- A deeper page squeeze (15 Dec 2026). The user: "make the squeeze just a little bit more pronounced ... a little bit
+  too subtle". The page 98.5% to 97.5% (`swapMotion.page`), the wash 16% to 20% (`C.pagePress`); the sink stays 1 unit,
+  Blizzard's pushed-text offset. In game, held: the parchment draws in, every icon stays, Back pressed.
+  Then the user: "now it's become jittery because of the text. Maybe we need to revert that": the page is back at
+  98.5% (the text doesn't scale with the parchment, so a deeper squeeze moves the paper under still text); the 20%
+  wash stays (a still layer). Recorded in game, a quick click per frame: the text sinks 1 unit on the press, stays
+  sunk through Back and comes up at 157 ms with the page gone; its writing fades out over ~40 ms.
+  Checked in game at a test squeeze of 0.9 (then 0.985 again), both rewards looks: only the parchment shrinks; the
+  text, the medallions and Blizzard's pinned block keep size and place. Nothing scales the page's text.
+- Codex's reviews (the rewards round's six, this build's two): with the medallions alone pinned, "Rewards" stays with
+  the items in the flow (one heading); header-only factions left out of the rep medallion; an empty item tooltip falls
+  back to the item, then its name; a pooled part's open tooltip follows a re-render or shuts when it hides; the rep
+  medallion's hit area takes in its figure and badge; "CHOOSE ONE" drawn on the hollow, above its shading.
+- Checked in game 15 Dec (Worgen in the Woods, faked items): Swap pins the full block (2 choices + 1) or the compact
+  strip (10 + 2); the split's least page pins the medallions alone, its most the strip; the badge reads 4 (Alliance
+  out); the figure's hover opens the rep tooltip. Found there: after SetItemByID on an item the client lacks, the
+  tooltip ignores SetText until SetOwner again, so each fallback starts afresh.
+
+## Map mode's window as one piece: Esc and layering (14 Dec 2026)
+The brief: Esc closed the docked map and left the window open with a "map has been closed" note; another add-on's
+window covered our frame while the map, its pins, the chain button, the breadcrumbs and the filter drew on top.
+- Esc (the user: "escape should just exit the entire thing. Even if we are inside of a quest, escape shouldn't do the
+  back"): one Esc closes the whole window, with the abandon popup, Swap's quest page, the Map pane and the docked map.
+  This replaces the popup's and Swap's Esc steps (above). The game's Esc (`CloseAllWindows`) shuts its UI panels, our
+  docked map with them, and `UISpecialFrames` in the same press, so a step could never keep the map. Reopening shows the
+  window as it was (as after the X), the map docked again.
+- Never `RegisterGameMenuEscHandler` (tried first): its `table.sort` runs in our code, and the game's own Esc handlers then
+  run tainted; in game every Esc was refused (`SpellStopCasting`, `SpellStopTargeting`, "CleanQuestLog has been blocked").
+- The game shutting the docked map in any way (M on a windowed map, Esc, another panel) closes our window too
+  (`MapDockWatch.lua`); no note. M on a maximisable map still maximises it and our window steps aside (as before).
+- Layering: the window, the docked map and the layer over it (`F.mmOver`) share the window's strata (MEDIUM); the
+  map's filter button (HIGH by its template) goes to that strata while docked and back on release. In game, toplevel
+  frames of one strata draw in raise order (`GetRaisedFrameLevel`), not by frame level: our face drew over the map at
+  levels 11 vs 32 after a click on it. `ns.Stack` (`UI/Frame/Window.lua`) raises the three in order whenever one of
+  ours was raised out of turn: after each click (GLOBAL_MOUSE_DOWN, the next OnUpdate), each dock tick, and on show,
+  dock and new levels.
+- The game's panel manager raises its open panels in order (left, the map; then center, right) when one opens: a
+  panel it raised after the map (the character pane opened over the window) is raised again after ours, so it stays
+  on top. New allowed calls on Blizzard frames: `Raise` and `SetFrameStrata` on `WorldMapFrame` and its filter button
+  while docked, and `Raise` on an open UI panel (what a click on it does); a protected panel is left alone in combat.
+- Game-checked: the character pane both ways round (it opened over us; a click on our title or map brings all of ours
+  over; a click on it sends us under), Esc from the list and from a Swap page, X, L, `/cql`, M, no blocked action.
+  Forever Leveling BiS is HIGH strata, so it always lies over our MEDIUM window (whole, map included). Combat and the
+  abandon popup's Esc: offline only.
+
+## Swap's open and back (15 Dec 2026)
+The brief: make opening a quest and going back in Swap feel tactile and high quality, subtle, in the game's idiom,
+interruptible, never animating unseen. Playground: `CQL-session-prompts/35-open-back/` (published as "Open and back
+feel"). The user's picks, word for word:
+- "press both; squeeze row subtle; motion fade; open 200 ms, back 160 ms; ease decel; mid-click turn; right-click btn +
+  page squeeze subtle; return mark none; sound book" and the same with "motion axis 30u", and "I want instant, the
+  crossfade, and the slide and fade. So they have an option to choose from" (instant = "the way it is today").
+- "The squeeze should be on the right click close" (the page squeezes while the right button is held; the row's
+  squeeze on a left press stays, as picked).
+- Built: `db.swapMotion` "instant" / "fade" / "slide" (the cog, Layout: "Swap opens and goes back": At once,
+  Crossfade, Slide and fade). Default "slide" (my call: the user's last pick; one click in the cog changes it).
+  `UI/Frame/SwapMotion.lua` (the motion), `SwapPress.lua` (the presses); sizes `L.mm.swapMotion`.
+- In game the panes (their art) fade in place and only what they hold slides (the list's rows, the page's text,
+  inside the clips they already have), so nothing slides over the docked map; the mock slid the whole pane. The
+  pinned rewards and the button strip fade with their pane. The press and the sounds go with the motion: "At once" is
+  exactly as before (no press, no sound). Sounds: IG_SPELLBOOK_OPEN / CLOSE (the mailbox letter's book).
+- "Strong ease-out" is CSS's cubic-bezier(0.05, 0.7, 0.1, 1) in a Lua stepper (the game's AnimationGroups only ease
+  IN / OUT / IN_OUT); the squeezes are the game's Scale animations (OUT), held by a long end delay.
+- Game-checked 15 Dec: all three choices, the row press and let-go off the row, the right-click hold (held, Back
+  pressed), a turn mid-Back, Esc mid-motion (ends at once; reopens on the page, still), /reload loads the new files.
+- 15 Dec, the user: the row's squeeze "causes the text to look weird and it looks jittery ... make it 100 times smoother";
+  on closing "the slide-in is very, very quick and doesn't really match the mock feel". Measured in game (110 fps, no
+  stalls): the picked strong ease-out moved 45% in the first frame, and the incoming content slid while still clear
+  (on Back about 4 of its 30 units were seen). Now: an ease-out cubic (0.33, 1, 0.68, 1), the incoming content slides
+  only once it shows (all 30 units seen), a stalled frame slows it (steps of 50 ms at most), and the row's squeeze is
+  its tint only (the text stays crisp, 1 unit in). The page's right-click squeeze still scales the page.
+- 15 Dec, the user: an option to turn off the open and close sounds. The cog, Layout: "Sound on open and back"
+  (`db.swapSound`, on by default, greyed with "At once", which is silent anyway).
+
+## Quest focus from the list (15 Dec 2026)
+Focus is the game's super-track. Playground "Quest focus from the list" (`CQL-session-prompts/35-quest-focus/`). The
+user, word for word: "I kind of want to follow the Blizzard pattern here and be as native as possible", then "Build
+Native". Built (`UI/List/RowFocus.lua`), as Blizzard's log row: the game's quest icon in the slot on every quest, the
+same tracked or not, lit while focused (soft glow); its click is the game's (focus, tracking first; again stops;
+shift-click untracks); the game's tick box ends the row (click tracks); the chain just before it; the row menu's
+"Focus" / "Stop focusing" after Track, tracking nothing (as Blizzard's). No ctrl-click, F key or folded-zone mark.
+My calls: the game's hover light on both buttons (Blizzard's have it); at the 25-quest limit the icon still focuses,
+untracked, and also shows the game's red "too many" line (Blizzard's icon says nothing); the playground's focus icon
+on the quest page is not built (Blizzard's page has none).
+Then "Picking on a quest should also still track and untrack toggle, much like Blizzard's original" and, asked,
+"Shift-click only toggles": a shift-click on a row tracks or untracks it and does nothing else (no select, no page),
+as Forever's Blizzard log; it and the tick box play the game's checkbox sound.
+Then (with a drawing): indent the quest rows so the icon's centre sits "exactly halfway between aligned where it is
+right now and where it would be if it was to be aligned directly with the zone header": `L.quest.padL` 8 to 17.1 (the
+centre from the fold button's 15.2 to 24.3, half way to a ring left-aligned with the zone's name; the title follows to
+35.5). And "get rid of that divider completely ... have the number of quests ... just sit beside the zone name
+comfortably on the right": the Z3 rule (line + diamond) is gone, the count 6 after the name.
+
+## The settings window (15 Dec 2026)
+Supersedes "No settings window in v1" (decisions 3 and the v1 limits above): the cog opens a settings window.
+Mock: `CQL-session-prompts/37-settings-window/` (artifact "Clean Quest Log settings"). The user, on four takes A-D:
+"No, that's not what I was wanting", asking for CQT's settings style with "a window section where it's got general,
+animation, and Sounds" and parts "map, quest list, quest page, XP bar, and then maybe a separate section entirely
+for the quest chain", toggles "as we do in the clean quest tracker one", the XP bar "turn offable. And then it
+disappears, and the rest of the quest log fills the space", and quest spacing "within reason and it starts off at
+the default". On the one mock in CQT's style: "Build it".
+Built (`UI/Options/`, sizes `Core/Layout/Settings.lua`, colours `C.opt` / `C.optA`): docked 6 right of the log (left
+when there is no room), as tall as it, made on first use; side nav WINDOW (General, Animation, Sounds) and PARTS (Map,
+Quest list, Quest page, XP bar, Quest chain), section links under the open page ("Show sections"); every cog setting
+carried over in plain words; pointing at a row lights the part of the log it changes, with its name. New settings,
+each defaulting to today's behaviour (nothing moves until picked): Scale 80-120 % (`db.scale`), Glides smooth / quick / off
+(`db.glide`), the log's open/close sounds and the focus clicks (`db.soundWindow`, `db.soundFocus`), Show the XP bar
+(`db.xpShow`; off: the footer band goes and the window is 13.4 shorter, the panes unchanged), Quest spacing 0-6
+units over the row's 18 (`db.listGap`). Reset to defaults asks once ("Click again to reset"). One Esc still shuts
+the log and the settings together (`ns.Stack`). The old cog menu (`ns.OpenIdeaMenu`) stays in the code and its tests.
+My calls: the window's opacity 0.98 as CQT's (the tracker shows faintly through); the Quest chain page's rows greyed
+with a notice when Questie isn't loaded; With chain greyed in Rewards style without Questie.
+Then, the same day (relayed): "can you just remove that? Can you remove that option in its entirety? The only
+animation we want to have in there is opening and going back for the quest. So the selections are none, fade, and
+slide." Glides (`db.glide`) is gone, dropped at load; every glide is today's smooth one. The Animation page holds only
+Opening and going back: None / Fade / Slide.
+- 15 Dec, the user: a quick right-click still read as a step. Now the wash fades in with the squeeze (90 ms, OUT), and
+  Back takes the parchment's squeeze on from where it stands to half as deep again (97.75%) over its 160 ms
+  (`ns.SwapSqueezeOn`), so press and exit are one movement. Measured in game frame by frame: an instant click and a
+  release 60 ms in both go 1 -> 0.9775 with no pause at the hand-off.

@@ -89,16 +89,9 @@ ns.HidePlaces      A   UI/Drawer/Places.lua: hides them (on a chain)
 ns.BuildCog       C   UI/Header/TitleBar.lua: the cog beside the close box (moved from Toolbar.lua in design round build C)
 ns.XPSpan         D   UI/Footer/XPTips.lua: a box frame as one of the XP bar's parts for ns.XPHover (design round build D)
 ns.XPTipHiHide    D   UI/Footer/XPTips.lua: hides T1's lit-row light (the painted bar's tooltip)
-Logic.Bezier      D   UI/Footer/XPRules.lua: CSS cubic-bezier easing, pure (the bar's motion)
-Logic.Clip        D   UI/Footer/XPRules.lua: a moving band clipped to the ready part, with its texture coordinates
-Logic.XPFX        D   UI/Footer/XPRules.lua: the motion's timings (dr.js LOOKS.X3, dr.css)
-Logic.XPMotion    D   UI/Footer/XPRules.lua: what moves on the painted bar at a time: march, glint, level sweep, pulse
 Logic.RoundPath   D   Core/Rules.lua: a closed polygon with rounded corners as a polyline (the XP bar dashes' loop)
 Logic.Stripe      D   Core/Rules.lua: a stroke from A to B as a box and texture coordinates (the XP bar's dashes)
-ns.XPStroke       D   UI/Footer/XPDash.lua: the XP bar dashes' stroke in whole pixels and the rows' inset
-ns.XPPixel        CL  UI/Footer/XPDash.lua: one screen pixel in units at the bar (the posts' whole pixels; 13 Dec 2026)
-ns.XPDashPath     D   UI/Footer/XPDash.lua: lays the dash tile along a path in textures (the bar and the crest's diamond)
-ns.XPDashMarch    D   UI/Footer/XPDash.lua: moves those dashes along their path
+ns.XPPixel        CL  UI/Footer/XPBar.lua: one screen pixel in units at the bar (the posts' whole pixels; 13 Dec 2026)
 Logic.TypeLetter  L   UI/List/ListRules.lua: D, R or + after a row's level, as Clean Quest Tracker's T.TypeLetter (list parity, 12 Dec)
 Logic.RowTitle    L   UI/List/ListRules.lua: a quest row's title text, "[59D] Name"
 ns.QuestTitleRGB  L   UI/List/ListRows.lua: a quest row's title colour as CQT's (complete green, else the game's difficulty)
@@ -248,3 +241,75 @@ ns.OpenSwap       SW  UI/Frame/Swap.lua: Swap: the quest's page takes the list's
 ns.SwapBack       SW  UI/Frame/Swap.lua: Swap's Back (the button, Esc): the list again
 ns.PickQuest      SW  UI/Frame/Swap.lua: a pick (list click, OpenQuest, row menu): selects, and with Swap opens the page
 ns.PlaceSwap      SW  UI/Frame/Swap.lua: what Swap's view shows (list, page, grip, Back), from ns.Relayout
+Logic.XPJoin      XB  UI/Footer/XPRules.lua: the XP bar's feather join between earned and ready (the user's pick, 14 Dec 2026)
+ns.XPDividers     XB  Settings/Settings.lua: db.xpDividers's getter (the XP bar's bronze posts or hairlines)
+ns.SetXPDividers  XB  Settings/Settings.lua: db.xpDividers's setter (redraws the XP bar)
+ns.HoverThumb     PR  Core/Scroll.lua: a pane's scroll bar shown only under the pointer (the page review, 14 Dec 2026)
+ns.CentreSlimThumb PR  Core/Scroll.lua: a slim scroll bar moved into the middle of its thumb slot (the page review, 14 Dec 2026)
+Logic.AlongCount  CO  UI/Drawer/Panel/OverviewRules.lua: how many items the steps before the Overview's lead give
+Logic.OverviewLow CO  UI/Drawer/Panel/OverviewRules.lua: where the Overview's content ends (the tabs' fitted height)
+Logic.TabsH       CO  UI/Drawer/Panel/OverviewRules.lua: the chain tabs' height, fitted to the Overview (the user, 14 Dec 2026)
+ns.MapChainShort   CO  UI/Frame/MapChain.lua: whether the drawer stops short of the map's foot (its foot line; the strip's centring)
+ns.ShiftTray   CO  UI/Drawer/Panel/TrayMotion.lua: a chain's panel re-placed on its moved box's foot without drawing (one draw per open)
+ns.MapPing   CO  UI/Frame/MapPing.lua: the turn-in marked on the docked map (state, pool, Tick)
+ns.PingTurnin   CO  UI/Frame/MapPing.lua: marks and pings the turn-in NPC on the docked map (the turn-in click round, 14 Dec 2026)
+ns.SyncChainLink   CO  UI/Page/PageLinks.lua: the page's chain link shows open or shut (every drawer render)
+ns.HideChain   CO  UI/Frame/MapChain.lua: every "hide the chain" (the page's chain link toggle)
+ns.Stack   CO  UI/Frame/Window.lua: the window, the docked map and the layer over it as one stack (the one-layer round, 14 Dec 2026)
+ns.LevelMapOver   CO  UI/Frame/Window.lua: the levels inside the layer over the map (MapChain's, moved; re-run when the stack moves it)
+Logic.RwPinMax     RP  UI/Page/PageRules.lua: the most height pinned rewards may take (the pinned-rewards round, 14 Dec 2026), pure
+Logic.RwPinPick    RP  UI/Page/PageRules.lua: which pinned form fits (full, compact, medals, or none), pure
+Logic.RwWrapH      RP  UI/Page/PageRules.lua: the height of wrapped icon rows, pure
+ns.SwapMotion      OB  Settings/Settings.lua: how Swap's page opens and goes back, instant / fade / slide (the open-back round, 15 Dec 2026)
+ns.SwapSound       OB  Settings/Settings.lua: the book sound on Swap's open and back, on or off (15 Dec 2026)
+ns.SetSwapSound    OB  Settings/Settings.lua: sets it
+ns.SetSwapMotion   OB  Settings/Settings.lua: its setter (the cog's Layout radios)
+ns.SwapMove        OB  UI/Frame/SwapMotion.lua: starts or turns the list <-> page motion (from ns.PlaceSwap)
+ns.SwapMoving      OB  UI/Frame/SwapMotion.lua: the view a motion under way goes to
+ns.StopSwapMotion  OB  UI/Frame/SwapMotion.lua: snaps a motion to its end (window hidden, setting changed)
+ns.ArmSwapMotion   OB  UI/Frame/SwapMotion.lua: the hooks on our own window, rows and the quest's side, once
+ns.SwapCurve       OB  UI/Frame/SwapMotion.lua: the strong ease-out curve (for the tests)
+ns.SwapPressLook   OB  UI/Frame/SwapPress.lua: a row's pressed look (title in, tint deeper)
+ns.SwapSqueeze     OB  UI/Frame/SwapPress.lua: squeezes a frame, held (row, page)
+ns.SwapLetGo       OB  UI/Frame/SwapPress.lua: gives a squeeze back
+ns.SwapSqueezeOn   OB  UI/Frame/SwapPress.lua: takes a held squeeze on deeper (Back carrying the page's press)
+ns.SwapPressDone   OB  UI/Frame/SwapPress.lua: the carried row and the page let go when the motion ends
+ns.SwapPressReset  OB  UI/Frame/SwapPress.lua: nothing held once the window hides
+ns.ArmSwapPress    OB  UI/Frame/SwapPress.lua: the press hooks
+ns.SwapAfterDraw   OB  UI/Frame/SwapMotion.lua: the motion's own fade and content shift kept after Swap's draws
+ns.FocusedQuest    QF  UI/List/RowFocus.lua: the game's focused (super-tracked) quest ID, or nil
+ns.SetFocus        QF  UI/List/RowFocus.lua: focus a quest or stop (the row menu's Focus / Stop focusing)
+ns.FocusClick      QF  UI/List/RowFocus.lua: the quest icon's click, as the game's POI button click
+ns.TrackClick      QF  UI/List/RowFocus.lua: the tick box's and the row's shift-click: track or untrack, with the sound
+ns.ShiftPin        RP  UI/Page/PageRewardsPin.lua: the pinned rewards slid x units with the page's text (Swap's motion)
+ns.SinkPin         RP  UI/Page/PageRewardsPin.lua: the pinned rewards sunk d units right and down with the pressed page (SwapPress.lua)
+ns.SwapPressTakesBack OB UI/Frame/SwapPress.lua: a quick right-click over the page finishes its press, then goes Back itself (true: Swap.lua leaves Back to it)
+ns.NUMS              SW  Settings/Settings.lua: the settings window's sliders (scale, listGap): range, step, default, redraw
+ns.Scale             SW  Settings/Settings.lua: the window's scale in % (100 = today's)
+ns.SetScale          SW  Settings/Settings.lua: its setter (snapped, held in range; ns.ApplyScale)
+ns.ListGap           SW  Settings/Settings.lua: the quest spacing, units over the list's 18 (0 = today's)
+ns.SetListGap        SW  Settings/Settings.lua: its setter (ns.ApplyListGap)
+ns.XPShow            SW  Settings/Settings.lua: the XP bar shown (off: the footer cut away)
+ns.SetXPShow         SW  Settings/Settings.lua: its setter (ns.ApplyMode)
+ns.SoundWindow       SW  Settings/Settings.lua: the log's open / close sounds on
+ns.SetSoundWindow    SW  Settings/Settings.lua: its setter
+ns.SoundFocus        SW  Settings/Settings.lua: the focus / track click sounds on
+ns.SetSoundFocus     SW  Settings/Settings.lua: its setter
+ns.ShowSections      SW  Settings/Settings.lua: the settings window's section links shown
+ns.SetShowSections   SW  Settings/Settings.lua: its setter
+ns.ResetSettings     SW  Settings/Settings.lua: every pick, slider and idea back to its default, then ns.ApplyAllSettings
+ns.ApplyAllSettings  SW  App/Lifecycle.lua: re-applies every setting at once (after Reset to defaults)
+ns.ApplyScale        SW  UI/Frame/Window.lua: a new scale: the window keeps its place; popup, docked map, lay-out follow
+ns.WindowScale       SW  UI/Frame/Window.lua: the window's scale: 1 / k times the Scale setting
+ns.ApplyListGap      SW  UI/List/ListPane.lua: the rows' pitch from the quest spacing, then the list again
+ns.Opt               SW  UI/Options/OptionsKit.lua: the settings window's kit (helpers, rows, controls)
+ns.OPTION_PAGES      SW  UI/Options/OptionsPages.lua: what each page of the settings window holds
+ns.OptionsLight      SW  UI/Options/OptionsDock.lua: lights the part of the log a setting changes (nil: none)
+ns.PlaceOptions      SW  UI/Options/OptionsDock.lua: docks the settings window beside the log
+ns.ToggleOptions     SW  UI/Options/OptionsWindow.lua: the cog's click: opens or shuts the settings window
+ns.RefreshOptions    SW  UI/Options/OptionsWindow.lua: redraws every control of the settings window
+ns.SnapNumber         SW  Settings/Settings.lua: a slider's value on its steps and in its range (load and setters)
+ns.RepMedal           RP  Settings/Settings.lua: the rewards' reputation medallion shown (db.repMedal; on by default)
+ns.SetRepMedal        RP  Settings/Settings.lua: its setter (the settings window's Quest page, Rewards)
+ns.QuestHoverRGB   HG  Core/QuestColors.lua: a quest row's hover tint, its hue at one brightness (the hover glow bug, 15 Dec)
+ns.PaintRowHover   HG  UI/List/ListRows.lua: the one painter of a quest row's hover tint (rowEnter, Swap's press)

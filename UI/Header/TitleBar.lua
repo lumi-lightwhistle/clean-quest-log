@@ -56,8 +56,8 @@ end
 ----------------------------------------
 -- The ring over the list's header
 ----------------------------------------
--- The list's header runs under the ring, so the book gets its own frame over the panes (ns.ApplyLevels: L+13), cut to
--- the ring's hole (Layout `ring`); in Classic the NineSlice's portrait corner and its gild go with it.
+-- The list's header runs under the ring, so the book gets its own frame over the panes and the border (ns.ApplyLevels:
+-- L+26), cut to the ring's hole (Layout `ring`); in Classic the NineSlice's portrait corner and its gild go with it.
 function ns.BuildRing(f)
 	local ring = CreateFrame("Frame", nil, f)
 	F.ring = ring
@@ -105,9 +105,7 @@ function ns.BuildCog()
 		ns.Tip(self, "Options")
 	end)
 	cog:SetScript("OnLeave", GameTooltip_Hide)
-	cog:SetScript("OnClick", function(self)
-		if ns.OpenIdeaMenu then
-			ns.OpenIdeaMenu(self)
-		end
+	cog:SetScript("OnClick", function()
+		ns.ToggleOptions() -- the settings window beside the log (UI/Options/; the user's pick, 15 Dec 2026)
 	end)
 end

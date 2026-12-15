@@ -9,15 +9,20 @@ local L = ns.Layout
 -- Drawer: the chain pane, its rows, the selection panel
 ----------------------------------------
 -- The pane (over Map mode's map; L.PlaceMapChain moves it): the sub-header `sub` (labels `padL` / `padR` in), then
--- the scroll area. Boxes sit 2.5 left of the brief's (docs/decisions.md).
-L.wing = { x = 831.6, y = 30.7, w = 254.6, h = 504.5,
-	sub = { h = 18, padL = 9, padR = 10, font = TY.body, sec = TY.small, shade = 0.28 }, wheel = 62 }
+-- the scroll area, on the frame plate under a lighter shade than the window's (`shade`, top and foot; the chain panel
+-- round 2, 14 Dec 2026: lighter steps over a darker shelf). The sub-header: "Quest chain" at `font`, "Step N of M" a
+-- size down at `sec`, on a darker band with a grey `rule` hairline under it, full in the middle and fading to both
+-- ends (the user, 14 Dec 2026). Boxes sit 2.5 left of the brief's (docs/decisions.md).
+L.wing = { x = 831.6, y = 30.7, w = 254.6, h = 504.5, shade = { 0.22, 0.32 },
+	sub = { h = 22, padL = 10, padR = 10, font = TY.body, sec = TY.small, shade = 0.5,
+		rule = { h = 0.556, a = 0.55 } }, wheel = 62 }
 -- A chain row: `h` high, `inset` in from each side, `y0` below the sub-header, `foot` after the last. Bead at `bead`;
 -- the title at `title.x` / `y`, leaving `room` for the XP (icon + white number `xp.r` from the right, `clear` before
 -- the title), `rest` on a done row; "NPC · Zone" at `sub`; `pick`: the picked row's gold edge. `party`: Clean Quest
 -- Tracker's party icon and count at the "NPC · Zone" line's right end, `r` from the row's right (the line is cut
 -- `clear` short). Only your step's row and the picked one have the second line (ns.ChainLine); the others are `h1`
 -- high with the party count left of the XP (`party.clear`).
+-- Titles at `body`, second lines at `small` (the user, 14 Dec 2026: titles a size up again, second lines kept).
 L.chainRow = { h = 31, h1 = 19, y0 = 3, foot = 10, inset = 4, bead = { cx = 10, cy = 9 },
 	title = { x = 21, y = 3.2, font = TY.body, room = 52, rest = 6 }, xp = { r = 6, y = 3.8, font = TY.body, icon = 12, iconGap = 2.5, clear = 4 },
 	sub = { x = 21, y = 17.6, font = TY.small }, pick = 1.2, party = { r = 6, icon = 11, gap = 1.5, font = TY.small, clear = 5 } }
@@ -28,7 +33,8 @@ L.chainBeads = { num = { size = 12, halo = 2.5, rail = 1.5, gap = 0, on = 3, off
 	box = { done = 14.4, cur = 19.2, ahead = 14.4 } }, flat = { size = 8, halo = 2.4, rail = 1.5, gap = 1.5, on = 3,
 	off = 2, ahead = "ahead", route = 0.75, art = { done = "BeadDoneTick", cur = "BeadCurrentHalo",
 	ahead = "BeadLater" }, box = { done = 9.6, cur = 14.4, ahead = 9.6 } } }
--- The selection panel: on a chain `h` high (`min` at least), its foot on sec.b0, a `seam` above it; with no chain it
+-- The selection panel: on a chain `h` high (`min` at least), its foot on sec.b0, a `seam` above it (the window's gold
+-- seam, turned) and the plate under the `shelf` shade (top, foot: darker than the steps'); with no chain it
 -- runs up to the map and the objectives lead it (`goals`). Rows `padL` / `padR` in; `base`: per-unit drop of a smaller
 -- font to share a baseline. Each line: top `y`, advance `adv`, sizes from the type scale: `badge` (status at the
 -- right), `title` (Morpheus; `long` is cut), `sub` "who · where", `bar` (`rim`, `edge`), `chip`s (`between` apart),
@@ -42,7 +48,7 @@ function L.TrayFoot()
 	return L.trayFoot or L.sec.b0
 end
 
-L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR = 10, foot = 6, seam = 3.4,
+L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR = 10, foot = 6, seam = 3.4, shelf = { 0.32, 0.58 },
 	base = 0.8, motion = { dur = 0.2, fadeOut = 0.07, fadeIn = 0.25 },
 	badge = { y = 8, adv = 13, font = TY.tag, status = TY.small },
 	-- A pick's close X: `size` square at the badge line's right, `gap` before the level.
@@ -64,19 +70,23 @@ L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR 
 	plain = { adv = 13.5, font = TY.small },
 	obj = { y = 1, font = TY.small, line = 13, lines = 3, foot = 2.5 },
 	after = { y = 3, adv = 13.5, font = TY.small },
-	-- The chain's tabs (UI/Drawer/Panel/TrayTabs.lua, TrayLists.lua), shown with a chain and nothing picked. Strip: tabs at `y`
-	-- from `x`, `gap` apart (`gapMin` on a narrow panel); the rule at `ruleY`, the picked part gold, `out` past each label; body from `body`, `bodyH`
-	-- high, scrolled `wheel` a notch; `top` the first line, `adv` a line, `caps` labels.
-	tabs = { y = 6, x = 14, out = 4, font = TY.small, gap = 11, gapMin = 6, ruleY = 21, body = 27, bodyH = 100,
+	-- The chain's tabs (UI/Drawer/Panel/TrayTabs.lua, TrayLists.lua), shown with a chain and nothing picked. Strip: tabs at `y`,
+	-- spread evenly along the rule `out` in from each end (`gapMin` at least); the rule at `ruleY`, the picked part gold, `out`
+	-- past each label; body from `body`, `bodyH`
+	-- high (as much less as the tabs are shorter than tray.h: K.BodyH), scrolled `wheel` a notch; `top` the first line, `adv` a line, `caps` labels.
+	tabs = { y = 6, out = 4, font = TY.small, gapMin = 6, ruleY = 21, body = 27, bodyH = 100,
 		wheel = 25, top = 2, adv = 13.5, caps = TY.tag,
-		-- Overview: the reward `icon` (`iconY`, `nameY`, `nameGap`, `subY` down; several: the first, its name, "+N more"
-		-- `moreGap` after). `before`: caps label `labelY`, an icon per item (`gap` apart, `max`, then "+N"), "None" at
-		-- `noneY`, from the `label` column. `strip`: labels at `sy`, numbers `keyAdv` under, a full-width rule `ruleUp`
-		-- above, a `gutter` between boxes with a `vrule` line (`vruleY`, `vruleH`); inline icon `inl`, `inlGap` before its
+		-- Overview: the reward `icon` (`iconY`, `nameY`, `nameGap`, `subY` down; several: the first, its name, "+N"
+		-- `moreGap` after). `before`, only when earlier steps give items: caps "Along the way" at `labelY`, an icon per
+		-- item (`gap` apart, `max`, then "+N") from the `label` column (`labelGap` past a longer label). `strip`: labels
+		-- `keyAdv` over their numbers, the ink `inkTop` under the labels' top and `inkH` high to the icons' foot, `gap` from the
+		-- full-width rule above and from the foot you see (the footer's seam, or a short drawer's foot line inside it:
+		-- L.mm.chain.edge up; centred, measured in game: the user, 14 Dec 2026), the rule `lead` under the content
+		-- (Logic.TabsH); a `gutter` between boxes with a `vrule` line (`vruleY`, `vruleH`); inline icon `inl`, `inlGap` before its
 		-- digits.
 		over = { icon = 26, iconY = 1, nameY = 2, nameGap = 5, subY = 15.5, moreGap = 4,
-			before = { y = 35, labelY = 5.5, label = 52, icon = 20, iconY = 0, gap = 4, max = 4, noneY = 4.75 },
-			strip = { sy = 73, keyAdv = 11, ruleUp = 4.5, gutter = 12, vrule = 0.9, vruleY = 0.5, vruleH = 22,
+			before = { y = 35, labelY = 5.5, label = 92, labelGap = 8, icon = 20, iconY = 0, gap = 4, max = 4 },
+			strip = { keyAdv = 11, inkTop = 1.6, inkH = 19.3, gap = 9.5, lead = 13.5, gutter = 12, vrule = 0.9, vruleY = 0.5, vruleH = 22,
 				inl = 10.5, inlGap = 3, moreGap = 3 } },
 		-- Route: a leg per `adv`; bead at `railX`, `railY` down (chainBeads at `route` size); a dungeon's swirl `swirl`
 		-- square (the rail stops `swirlStop` short); place at `x`, "You're here" / "Done" at the right (`rightY`,

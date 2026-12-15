@@ -147,9 +147,10 @@ function K.MakeRule(parent)
 	return r
 end
 
-function K.SetRule(r, parent, x, y, w, h)
+-- fade: the share of w each end fades over (rule.fade unless given; 0 for square ends).
+function K.SetRule(r, parent, x, y, w, h, fade)
 	local R = L.tray.rule
-	local f = w * R.fade
+	local f = w * (fade or R.fade)
 	ns.Place(r.l, parent, x, y, f, h)
 	ns.Place(r.m, parent, x + f, y, w - 2 * f, h)
 	ns.Place(r.r, parent, x + w - f, y, f, h)
@@ -157,6 +158,8 @@ function K.SetRule(r, parent, x, y, w, h)
 	for _, t in pairs(r) do
 		t:Show()
 	end
+	r.l:SetShown(f > 0) -- a size of 0 is no size to the client: hide the ends instead
+	r.r:SetShown(f > 0)
 end
 
 local function iconEnter(self)
@@ -256,6 +259,17 @@ local function buildSub(body)
 	bg:SetTexture(WHITE)
 	bg:SetVertexColor(0, 0, 0, B.shade)
 	bg:SetAllPoints(sub)
+	-- the hairline under it: grey, full in the middle, fading out to both ends (two halves)
+	local c, a = C.paneSec, B.rule.a
+	for i, from in ipairs({ "LEFT", "RIGHT" }) do
+		local t = sub:CreateTexture(nil, "BORDER")
+		t:SetTexture(WHITE)
+		t:SetHeight(U(B.rule.h))
+		t:SetPoint("BOTTOM" .. from, sub, "BOTTOM" .. from, 0, 0)
+		t:SetPoint("BOTTOM" .. (i == 1 and "RIGHT" or "LEFT"), sub, "BOTTOM", 0, 0)
+		gradient(t, "HORIZONTAL", { c[1], c[2], c[3], i == 1 and 0 or a }, { c[1], c[2], c[3], i == 1 and a or 0 })
+		sub[i == 1 and "ruleL" or "ruleR"] = t
+	end
 	sub.label = ns.Text(sub, B.font, C.paneLabel)
 	sub.label:SetText("Quest chain")
 	sub.label:SetPoint("LEFT", sub, "LEFT", U(B.padL), 0)
@@ -275,10 +289,12 @@ local function buildArea(body)
 	F.drawerContent = content
 	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, 0)
 	content:SetSize(U(W.w), U(W.h))
+	-- The chain's scroll bar: slim as the list's (L.lbar, in the middle of the thumb.w slot the rows leave), its grip
+	-- wider than the bar, shown only while the pointer is on the pane (the page review, 14 Dec 2026).
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.drawerThumb = thumb
 	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
-	thumb:SetWidth(U(L.thumb.w))
+	thumb:SetWidth(U(L.lbar.w))
 	thumb:Hide()
 	F.drawerGrip = ns.ThumbDrag(area, thumb, "chain", function()
 		return K.ChainOff()
@@ -287,6 +303,8 @@ local function buildArea(body)
 	end, function()
 		return F.drawerTotal or 0, K.ChainAreaH()
 	end)
+	F.drawerGrip:SetHitRectInsets(-U(L.lbar.hit), -U(L.lbar.hit), 0, 0)
+	ns.HoverThumb(body, thumb)
 	F.chainRows = {}
 	body:EnableMouseWheel(true)
 	body:SetScript("OnMouseWheel", function(_, delta)
@@ -308,7 +326,9 @@ function ns.BuildDrawer()
 	local body = CreateFrame("Frame", nil, pane)
 	F.drawerBody = body
 	ns.Place(body, pane, 0, 0, W.w, W.h)
-	F.drawerPlate = ns.PlateSection(body, W.w, W.h)
+	local dark
+	F.drawerPlate, dark = ns.PlateSection(body, W.w, W.h)
+	gradient(dark, "VERTICAL", { 0, 0, 0, W.shade[2] }, { 0, 0, 0, W.shade[1] }) -- lighter than the window's
 	buildSub(body)
 	buildArea(body)
 	ns.BuildTray()

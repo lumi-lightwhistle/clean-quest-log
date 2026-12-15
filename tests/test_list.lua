@@ -226,3 +226,44 @@ T.test("the Ready tab: only quests ready to turn in, zones without one drop out,
 	T.eq(rows[1].text, "Nothing is ready to turn in")
 	T.eq(allOn, false)
 end)
+
+-- The bug of 15 Dec 2026: the hover drew the quest's own colour at one alpha, so a yellow quest's hover added about
+-- twice the light of a red one's (in game: +42 red +34 green over the row on "The Totem of Infliction", +41 red alone
+-- on "Worgen in the Woods"). The tint is the quest's hue levelled to one brightness, so every hover is as strong.
+T.test("hover: every quest row's tint is equally bright, whatever the quest's colour", function()
+	T.MockLog()
+	WOW.player.level = 54 -- the top rows: complete (green), 56 yellow, 57 and 58 orange, and one at 60 (red)
+	for _, q in pairs(WOW.quests) do
+		if q.title == "The Name of the Beast" then
+			q.level = 60
+		end
+	end
+	local ns = T.Load()
+	ns.Show()
+	WOW.RunTimers()
+	local function luma(c)
+		return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+	end
+	local seen, lit, first = {}, 0, nil
+	for _, row in ipairs(ns.F.rows) do
+		local r = row:IsShown() and row.data
+		if r and r.kind == "quest" and r.q.id ~= ns.S.sel then
+			WOW.RunScript(row, "OnEnter")
+			local g = row.hover._calls and row.hover._calls.SetGradient
+			T.ok(g and g[1] == "HORIZONTAL", "a gradient on " .. r.q.title)
+			local strength = luma(g[2]) * g[2].a
+			first = first or strength
+			T.near(strength, first, 0.002, "as bright as the first: " .. r.q.title)
+			T.near(g[3].a / g[2].a, 0.02 / 0.19, 0.002, "the fade")
+			T.same({ g[3].r, g[3].g, g[3].b }, { g[2].r, g[2].g, g[2].b }, "one colour")
+			seen[("%.2f,%.2f,%.2f"):format(ns.QuestTitleRGB(r.q))] = true
+			lit = lit + 1
+			WOW.RunScript(row, "OnLeave")
+		end
+	end
+	local colours = 0
+	for _ in pairs(seen) do
+		colours = colours + 1
+	end
+	T.ok(lit >= 5 and colours >= 4, ("%d rows, %d title colours"):format(lit, colours))
+end)

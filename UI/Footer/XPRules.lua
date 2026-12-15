@@ -1,5 +1,5 @@
--- Clean Quest Log: the XP bar's pure rules, no frames: the bar's parts (Logic.XPBar), its tooltip (Logic.XPTip5),
--- centre text and motion, so the offline tests can check them exactly.
+-- Clean Quest Log: the XP bar's pure rules, no frames: the bar's parts and feather join (Logic.XPBar), its tooltip
+-- (Logic.XPTip5) and centre text, so the offline tests can check them exactly. Nothing on the bar moves.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -19,11 +19,11 @@ end
 ----------------------------------------
 -- The bar's parts
 ----------------------------------------
--- Blue is all the ready XP, the selected quest's too, so selecting never moves it. The selected quest is the dashed
--- segment, at least minSeg wide, green when it would level you: after the blue if not done (nowhere once the ready
--- XP levels you: past), over its share at the blue's end if ready (ol.over). BW: channel length to the notch; rad:
--- end clamp. Fields: capped, c, r, R, N, levelUp, need, mid ("+N"), selDone, past, ghostLevel, ol = { s0, s1, green }.
-function Logic.XPBar(p, readyXP, readyN, q, BW, rad, minSeg)
+-- Two parts (14 Dec 2026, the user: the selected quest is not on the bar): your XP (0 to c) and the XP your completed
+-- quests will give you (c to r), green when turning them in would level you. BW: channel length; rad: end clamp; fw:
+-- the feather join's width (nil: no join). Fields: capped, c, r, R, N, levelUp, need, join ({ x0, x1 }: where the
+-- ready part fades in over the earned one; nil with no ready XP).
+function Logic.XPBar(p, readyXP, readyN, BW, rad, fw)
 	local MAX, CUR = p.max or 0, p.xp or 0
 	local R, N = readyXP or 0, readyN or 0
 	local o = { R = R, N = N, BW = BW, rad = rad }
@@ -45,45 +45,33 @@ function Logic.XPBar(p, readyXP, readyN, q, BW, rad, minSeg)
 	o.c, o.r = cl(u(CUR)), cl(u(CUR + R))
 	o.levelUp = CUR + R >= MAX
 	o.need = max(0, MAX - CUR - R)
-	if q and q.xp and q.xp > 0 then
-		o.mid = "+" .. Logic.Fmt(q.xp)
-		o.selDone = q.ready and true or false
-		local before = CUR + R - q.xp -- a ready selected quest: where its share of the blue starts
-		if q.ready and before >= MAX then
-			o.past = true
-		elseif q.ready then
-			o.ghostLevel = o.levelUp
-			local s0 = cl(u(before))
-			if o.r - s0 < minSeg then
-				s0 = max(0, o.r - minSeg)
-			end
-			o.ol = { s0 = s0, s1 = o.r, green = o.ghostLevel, over = true }
-		elseif o.levelUp then
-			o.past = true
-		else
-			o.ghostLevel = CUR + R + q.xp >= MAX
-			local s1 = cl(u(CUR + R + q.xp))
-			if s1 - o.r < minSeg then
-				s1 = min(BW, o.r + minSeg)
-			end
-			o.ol = { s0 = o.r, s1 = s1, green = o.ghostLevel }
-		end
-	end
+	o.join = Logic.XPJoin(o.c, o.r, fw)
 	return o
 end
 
--- The bar's tooltip: one for the whole bar, the part under the pointer (kind "cur", "ready" or "sel"; nil = "cur")
--- lit. o.R / o.N: every ready quest, a ready selected one too. quests: the model's. Lines ({ kind, key, value, ... }):
+-- The feather join (the user's pick, 14 Dec 2026): fw wide (L.xpf.feather screen pixels), centred on c, but never more
+-- than 1.4 x the shorter part (the earned or the ready one), so a thin part is never swallowed. nil when either part
+-- is empty.
+function Logic.XPJoin(c, r, fw)
+	if not fw or r - c <= 0.01 or c <= 0.01 then
+		return nil
+	end
+	local w = min(fw, 1.4 * (r - c), 1.4 * c)
+	return { x0 = c - w / 2, x1 = c + w / 2 }
+end
+
+-- The bar's tooltip: one for the whole bar, the part under the pointer (kind "cur" or "ready"; nil = "cur") lit.
+-- o.R / o.N: every ready quest. quests: the model's. Lines ({ kind, key, value, ... }):
 --   head  "Level N" and the XP (value)          bar   the mini bar: parts = { { fraction of the level, swatch } }
---   row   swatch, key, value, vcol (nil white, "ice", "tag"), hi (the part under the pointer)
+--   row   swatch, key, value, vcol (nil white, "ice"), hi (the part under the pointer)
 --   sub   a dim row under the lit one (a ready quest)        note  a line under the lit one
 --   rule  the line above the outcome            green  the level-up line   (a row with dim = true: the outcome's)
--- Swatches: "cur", "ready", "green" (ready XP that levels you), "sel", "selGreen" (a selected quest that would).
+-- Swatches: "cur", "ready", "green" (ready XP that levels you).
 local function pct0(v)
 	return tostring(math.floor(100 * v + 0.5)) .. "%"
 end
 
-function Logic.XPTip5(p, o, q, quests, kind)
+function Logic.XPTip5(p, o, quests, kind)
 	local lines = { { kind = "head", key = "Level " .. tostring(p.level) } }
 	if o.capped then
 		return lines
@@ -91,14 +79,11 @@ function Logic.XPTip5(p, o, q, quests, kind)
 	kind = kind or "cur"
 	local MAX, CUR = p.max, p.xp or 0
 	local nextLv = tostring((p.level or 0) + 1)
-	local sel = q and q.xp and q.xp > 0 and q or nil
 	local function add(l)
 		lines[#lines + 1] = l
 	end
 	lines[1].value = Logic.Fmt(CUR) .. " / " .. Logic.Fmt(MAX)
-	local selPart = sel and not sel.ready and min(sel.xp, max(0, MAX - CUR - o.R)) / MAX or 0 -- a ready one: in the blue
-	add({ kind = "bar", parts = { { CUR / MAX, "cur" }, { min(o.R, MAX - CUR) / MAX, o.levelUp and "green" or "ready" },
-		{ selPart, o.ghostLevel and "selGreen" or "sel" } } })
+	add({ kind = "bar", parts = { { CUR / MAX, "cur" }, { min(o.R, MAX - CUR) / MAX, o.levelUp and "green" or "ready" } } })
 	add({ kind = "row", swatch = "cur", key = "Earned", value = Logic.Fmt(CUR), hi = kind == "cur" })
 	if kind == "cur" then
 		add({ kind = "note", key = pct0(CUR / MAX) .. " of level " .. tostring(p.level) .. " \194\183 "
@@ -118,14 +103,6 @@ function Logic.XPTip5(p, o, q, quests, kind)
 			add({ kind = "sub", key = x.title or "", value = "+" .. Logic.Fmt(x.xp or 0) })
 		end
 	end
-	if sel then
-		add({ kind = "row", swatch = o.ghostLevel and "selGreen" or "sel", key = sel.title or "",
-			value = "+" .. Logic.Fmt(sel.xp), vcol = "tag", hi = kind == "sel" })
-		if kind == "sel" then
-			add({ kind = "note", key = "Selected \194\183 " .. (sel.ready and "done, hand it in" or "not done yet")
-				.. (o.ghostLevel and " \194\183 it would level you" or "") })
-		end
-	end
 	add({ kind = "rule" })
 	if o.levelUp then
 		add({ kind = "green", key = "Turn them in to reach level " .. nextLv })
@@ -137,110 +114,10 @@ function Logic.XPTip5(p, o, q, quests, kind)
 	return lines
 end
 
--- The centre text's parts { text, colour key }: "white", "tag" (the bracket), "green" (would level you), "max" (cap).
+-- The centre text's parts { text, colour key }: "white" (the numbers, the user 14 Dec 2026: nothing else), "max" (cap).
 function Logic.XPCentre(p, o)
 	if o.capped then
 		return { { "Maximum level", "max" } }
 	end
-	local parts = { { Logic.Fmt(p.xp or 0) .. " / " .. Logic.Fmt(p.max), "white" } }
-	if o.mid then
-		parts[2] = { "  (" .. o.mid .. " XP)", o.ghostLevel and "green" or "tag" }
-	end
-	return parts
-end
-
-
-----------------------------------------
--- The bar's motion, as pure numbers of the time
-----------------------------------------
--- CSS cubic-bezier(x1, y1, x2, y2) at progress p (0 to 1): x(s) = p solved by bisection, then y(s).
-function Logic.Bezier(x1, y1, x2, y2, p)
-	if p <= 0 then
-		return 0
-	elseif p >= 1 then
-		return 1
-	end
-	local function at(a, b, s)
-		local m = 1 - s
-		return 3 * m * m * s * a + 3 * m * s * s * b + s * s * s
-	end
-	local lo, hi = 0, 1
-	for _ = 1, 24 do
-		local s = (lo + hi) / 2
-		if at(x1, x2, s) < p then
-			lo = s
-		else
-			hi = s
-		end
-	end
-	return at(y1, y2, (lo + hi) / 2)
-end
-
--- A CSS keyframe track at progress p: frames = { { at, value } }, each step eased by ease(s).
-local function track(p, frames, ease)
-	for i = 2, #frames do
-		local a, b = frames[i - 1], frames[i]
-		if p <= b[1] then
-			local s = b[1] > a[1] and (p - a[1]) / (b[1] - a[1]) or 1
-			return a[2] + (b[2] - a[2]) * (ease and ease(s) or s)
-		end
-	end
-	return frames[#frames][2]
-end
-
--- A band [a, b] clipped to [lo, hi]: visible x0, x1 and texture u0, u1; nil when nothing shows.
-function Logic.Clip(a, b, lo, hi)
-	local x0, x1 = max(a, lo), min(b, hi)
-	if x1 - x0 <= 0.01 or b <= a then
-		return nil
-	end
-	return { x0 = x0, x1 = x1, u0 = (x0 - a) / (b - a), u1 = (x1 - a) / (b - a) }
-end
-
--- The timings: the dashes march one period in 2.3 s; the glint (linear) crosses in the first 11 % of 9.6 s; the
--- level sweep (cubic-bezier(.45,.05,.35,1)) crosses in the first 20 % of 8 s, fading in by 2 % and out at 21 %;
--- the crest's pulse (ease-in-out) on the same 8 s: .25, up to .85 at 23 %, back at 36 %.
-Logic.XPFX = { march = 2.3, glint = 9.6, glintRun = 0.11, sweep = 8, sweepRun = 0.2 }
-
-local function sweepEase(s)
-	return Logic.Bezier(0.45, 0.05, 0.35, 1, s)
-end
-local function inOut(s)
-	return Logic.Bezier(0.42, 0, 0.58, 1, s)
-end
-
--- What moves at time t (seconds) on the bar o (Logic.XPBar), ready part w long (notch included when it reaches the
--- crest); gw / sw: glint and sweep band widths. Fields (nil when not shown): march (dash offset, in periods), glint /
--- sweep (a clipped band, Logic.Clip, a = opacity), pulse (crest opacity).
-function Logic.XPMotion(t, o, w, gw, sw)
-	local m, X = {}, Logic.XPFX
-	if o.capped then
-		return m
-	end
-	if o.ol then
-		m.march = (t % X.march) / X.march
-	end
-	if w > 0 and not o.levelUp then
-		local p = (t % X.glint) / X.glint
-		if p < X.glintRun then
-			local x = o.c - gw + p / X.glintRun * (w + gw)
-			m.glint = Logic.Clip(x, x + gw, o.c, o.c + w)
-			if m.glint then
-				m.glint.a = 1
-			end
-		end
-	end
-	if o.levelUp then
-		local p = (t % X.sweep) / X.sweep
-		local a = track(p, { { 0, 0 }, { 0.02, 1 }, { X.sweepRun, 1 }, { X.sweepRun + 0.01, 0 }, { 1, 0 } }, sweepEase)
-		if a > 0 and w > 0 then
-			local x = o.c - sw + track(p, { { 0, 0 }, { X.sweepRun, w + sw }, { 1, w + sw } }, sweepEase)
-			m.sweep = Logic.Clip(x, x + sw, o.c, o.c + w)
-			if m.sweep then
-				m.sweep.a = a
-			end
-		end
-		m.pulse = track(p, { { 0, 0.25 }, { 0.16, 0.25 }, { 0.23, 0.85 }, { 0.36, 0.25 }, { 1, 0.25 } }, inOut)
-	end
-	return m
+	return { { Logic.Fmt(p.xp or 0) .. " / " .. Logic.Fmt(p.max), "white" } }
 end

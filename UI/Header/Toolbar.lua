@@ -174,21 +174,31 @@ end
 ----------------------------------------
 -- Building: the list's header, Classic's top line, the cog
 ----------------------------------------
+-- The fold button's tip, for what a click does now (ns.RenderToolbar says it again when that changes under the mouse).
+local function foldTip(self)
+	ns.Tip(self, self.allOn and "Collapse all" or "Expand all")
+end
+
 local function buildListHead()
 	local LH = L.listHead
 	local h = header(LH.x, LH.w)
 	F.listHead = h
-	F.all = tab(h, "All", nil, nil, function()
+	-- The list's controls (the tabs, the search, the fold button) on one frame over the header's fill, placed on h:
+	-- Swap's page takes the header's row for its Back button, so they hide as one (UI/Frame/Swap.lua), and Swap's
+	-- motion fades them as one (SwapMotion.lua); the search still fades its own tabs under an open well.
+	local ctl = CreateFrame("Frame", nil, h)
+	ctl:SetAllPoints(h)
+	F.listCtl = ctl
+	F.all = tab(ctl, "All", nil, nil, function()
 		ns.SetFilter("all")
 	end)
 	F.all.tip = function(self)
 		ns.Tip(self, "All quests", { { key = "Quests", value = ns.M and (ns.M.count .. " of " .. ns.M.max) or "0" } })
 	end
-	h.divider = divider(h)
-	F.ready = tab(h, "Ready", LH.ready.w, LH.ready.h, function()
+	h.divider = divider(ctl)
+	F.ready = tab(ctl, "Ready", nil, nil, function() -- no icon: the word says it (the user, 15 Dec 2026)
 		ns.SetFilter("ready")
 	end)
-	ns.ReadyIcon(F.ready.icon)
 	F.ready.tip = function(self)
 		local M = ns.M
 		ns.Tip(self, "Ready to turn in", {
@@ -196,18 +206,16 @@ local function buildListHead()
 			{ key = "Experience", value = "+" .. ns.Logic.Fmt(M and M.readyXP or 0) .. " XP" },
 		})
 	end
-	ns.BuildSearch(h)
+	ns.BuildSearch(ctl)
 	-- The fold button: shuts every zone, or opens them all when any is shut (Logic.ToggleAll).
-	local fold = ns.RedSquare(h, { w = L.head.ctl, h = L.head.ctl, glyph = L.head.glyph }, "GlyphMinus")
+	local fold = ns.RedSquare(ctl, { w = L.head.ctl, h = L.head.ctl, glyph = L.head.glyph }, "GlyphMinus")
 	F.fold = fold
 	fold:SetScript("OnClick", function()
 		if ns.ToggleAll then
 			ns.ToggleAll()
 		end
 	end)
-	fold:SetScript("OnEnter", function(self)
-		ns.Tip(self, self.allOn and "Collapse all" or "Expand all")
-	end)
+	fold:SetScript("OnEnter", foldTip)
 	fold:SetScript("OnLeave", GameTooltip_Hide)
 end
 
@@ -242,32 +250,31 @@ function ns.PlaceListTabs()
 	tabAt(F.ready, h, X.ready + dx)
 end
 
--- Swap's quest page (UI/Frame/Swap.lua) takes the header's row for its Back button: the glass, the well, the tabs and
--- the fold button hide; back with the list, each as the search left it (the tabs faded under an open well).
-local function showControls(on)
-	local h = F.listHead
-	local open = ns.SearchOpen()
-	F.fold:SetShown(on)
-	for _, r in ipairs({ F.all, F.ready, h.divider }) do
-		r:SetShown(on and r:GetAlpha() > 0)
-	end
-	F.searchWell:SetShown(on and open)
-	F.searchBand:SetShown(on and open)
-	F.searchBtn:SetShown(on and ns.Idea("search") and not open)
-end
-
 -- The list's header for the current model, filter and ideas; allOn (from Logic.Rows): every zone shown is open, so the
--- fold button shows minus, else plus. The glass leads at L.listHead.tabX; the tabs end foldGap before the fold button.
+-- fold button shows minus, else plus. The glass leads at L.listHead.tabX; the tabs end foldGap before the fold button,
+-- which sits under the close box when the header reaches it (Layout listHead).
 function ns.RenderToolbar(allOn)
 	local M = ns.M
 	local LH, H = L.listHead, L.head
 	local h = F.listHead
 	local ready = ns.S.flt == "ready"
-	local right = LH.w - LH.endGap - H.ctl
+	-- the fold button: under the close box, its face's size and right edge; else head.ctl, endGap from the end
+	local size, right = H.ctl, nil
+	if LH.x + LH.w >= L.sec.xr - 0.01 then
+		local X = L.close
+		size = X.w - 2 * X.rim
+		right = X.x + X.w - X.rim - LH.x - size
+	else
+		right = LH.w - LH.endGap - size
+	end
+	F.fold:SetSize(U(size), U(size))
 	at(F.fold, h, right)
-	if allOn ~= nil then
+	if allOn ~= nil and allOn ~= F.fold.allOn then
 		F.fold.allOn = allOn
 		ns.Media(F.fold.glyph, allOn and "GlyphMinus" or "GlyphPlus")
+		if GameTooltip:IsOwned(F.fold) then
+			foldTip(F.fold)
+		end
 	end
 	local allW = setTab(F.all, not ready, M and (M.count .. "/" .. M.max) or "0/0")
 	local readyW = setTab(F.ready, ready, tostring(M and M.readyN or 0))
@@ -287,9 +294,4 @@ function ns.RenderToolbar(allOn)
 	end
 	F.searchBtn:SetShown(search and not ns.SearchOpen())
 	ns.PlaceSearch()
-	local swap = ns.SwapOpen()
-	if swap or h.swapHid then
-		showControls(not swap)
-		h.swapHid = swap or nil
-	end
 end

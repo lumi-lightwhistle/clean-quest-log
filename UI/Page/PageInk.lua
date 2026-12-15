@@ -3,78 +3,93 @@ local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
-local max = math.max
 local P = ns.PageText
 local K = ns.PageKit
 
 local U = ns.U
 
 ----------------------------------------
--- Ink rules (rules idea)
+-- Soft rules (15 Dec 2026; the user: "stronger in the middle and ... fades out towards the edges ... softer"): every
+-- divider on the page is two halves, clear at its ends and full at its middle, as the chain panel's (DrawerFrame.lua).
 ----------------------------------------
--- The title's rules (B.rule): the knot and a line each side, hidden until placed.
-function K.BuildRules(B, content)
-	local R = L.rules
-	B.rule = {
-		left = ns.Solid(content, "ARTWORK", C.rule[1], C.rule[2], C.rule[3], 1),
-		right = ns.Solid(content, "ARTWORK", C.rule[1], C.rule[2], C.rule[3], 1),
-		knot = content:CreateTexture(nil, "ARTWORK", nil, 1),
-	}
-	ns.Media(B.rule.knot, "RuleKnot")
-	B.rule.knot:SetSize(U(R.knot.w), U(R.knot.h))
-	B.rule.left:SetHeight(U(R.line))
-	B.rule.right:SetHeight(U(R.line))
-	for _, t in pairs(B.rule) do
+local Soft = {}
+Soft.__index = Soft
+
+-- A texture's colour c from alpha a (left, or bottom) to b (right, or top).
+local function fade(t, vert, c, a, b)
+	local o = vert and "VERTICAL" or "HORIZONTAL"
+	local ok = CreateColor and pcall(t.SetGradient, t, o, CreateColor(c[1], c[2], c[3], a),
+		CreateColor(c[1], c[2], c[3], b))
+	if not ok then
+		pcall(t.SetGradientAlpha, t, o, c[1], c[2], c[3], a, c[1], c[2], c[3], b)
+	end
+end
+
+-- A soft rule on `parent`, colour c at alpha `a` in its middle; `vert` runs it top to bottom. Hidden until placed.
+function K.SoftRule(parent, c, a, vert)
+	local r = setmetatable({ vert = vert }, Soft)
+	for i = 1, 2 do
+		local t = parent:CreateTexture(nil, "ARTWORK")
+		t:SetColorTexture(1, 1, 1, 1)
+		local rise = (i == 1) ~= (vert == true) -- the left half, or the lower one: clear, then full
+		fade(t, vert, c, rise and 0 or a, rise and a or 0)
 		t:Hide()
+		r[i] = t
 	end
-end
-
--- The title's rules: the knot and a line each side, in a band under the title (the block grows by R.pad).
-function K.PlaceTitleRules(ctx, top, th)
-	local content, W, x0 = ctx.content, ctx.W, ctx.x0
-	local R, rl = L.rules, ctx.B.rule
-	local band, mid, half = top + th + R.bandTop, x0 + W / 2, W / 2 - R.half
-	rl.knot:ClearAllPoints()
-	rl.knot:SetPoint("TOPLEFT", content, "TOPLEFT", U(mid - R.knot.w / 2), -U(band + (R.band - R.knot.h) / 2))
-	rl.left:ClearAllPoints()
-	rl.left:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0), -U(band + R.lineY))
-	rl.left:SetWidth(U(half))
-	rl.right:ClearAllPoints()
-	rl.right:SetPoint("TOPLEFT", content, "TOPLEFT", U(mid + R.half), -U(band + R.lineY))
-	rl.right:SetWidth(U(half))
-	for _, t in pairs(rl) do
-		t:Show()
-	end
-	return th + R.pad
-end
-
-function K.MAKE.headRules(content)
-	local H = L.rules.head
-	local r = { line = ns.Solid(content, "ARTWORK", C.rule[1], C.rule[2], C.rule[3], 1),
-		diamond = content:CreateTexture(nil, "ARTWORK", nil, 1) }
-	r.line:SetHeight(U(L.rules.line))
-	ns.Media(r.diamond, "RuleEnd")
-	r.diamond:SetSize(U(H.diamond), U(H.diamond))
-	function r:Hide()
-		self.line:Hide()
-		self.diamond:Hide()
-	end
+	r[2]:SetPoint("TOPLEFT", r[1], vert and "BOTTOMLEFT" or "TOPRIGHT", 0, 0)
 	return r
 end
 
+-- Lays the rule from (x, y) units off rel's top left, `len` long and `th` thick, and shows it.
+function Soft:Place(rel, x, y, len, th)
+	local w, h = self.vert and th or len / 2, self.vert and len / 2 or th
+	self[1]:ClearAllPoints()
+	self[1]:SetPoint("TOPLEFT", rel, "TOPLEFT", U(x), -U(y))
+	for i = 1, 2 do
+		self[i]:SetSize(U(w), U(h))
+		self[i]:Show()
+	end
+end
+
+function Soft:Hide()
+	self[1]:Hide()
+	self[2]:Hide()
+end
+
+function Soft:IsShown()
+	return self[1]:IsShown()
+end
+
+----------------------------------------
+-- Ink rules (rules idea): the page review's "Ledger caps" (14 Dec 2026), soft since 15 Dec
+----------------------------------------
+local function hairline(content)
+	return K.SoftRule(content, C.rule, L.rules.alpha)
+end
+
+-- The title's rule (B.rule.line): the full width, hidden until placed.
+function K.BuildRules(B, content)
+	B.rule = { line = hairline(content) }
+end
+
+-- The title's rule, L.rules.gap under the title (the block grows by the gap and the line).
+function K.PlaceTitleRules(ctx, top, th)
+	local R = L.rules
+	ctx.B.rule.line:Place(ctx.content, ctx.x0, top + th + R.gap, ctx.W, R.line)
+	return th + R.gap + R.line
+end
+
+function K.MAKE.headRules(content)
+	return { line = hairline(content), Hide = function(self)
+		self.line:Hide()
+	end }
+end
+
+-- A heading's rule: the full width, head.gap under its line; returns what it adds to the block.
 function K.PlaceHeadingRule(ctx, fs, top)
-	local content, W, x0 = ctx.content, ctx.W, ctx.x0
-	local H = L.rules.head
-	local r = K.Next(ctx, "headRules")
-	local y = top + (P.head.lh - H.h) / 2
-	local x1 = x0 + fs:GetStringWidth() / L.k + H.gap
-	r.line:ClearAllPoints()
-	r.line:SetPoint("TOPLEFT", content, "TOPLEFT", U(x1), -U(y + H.lineY))
-	r.line:SetWidth(U(max(0, x0 + W - H.lineEnd - x1)))
-	r.line:Show()
-	r.diamond:ClearAllPoints()
-	r.diamond:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0 + W - H.diamond), -U(y))
-	r.diamond:Show()
+	local R = L.rules
+	K.Next(ctx, "headRules").line:Place(ctx.content, ctx.x0, top + P.head.lh + R.head.gap, ctx.W, R.line)
+	return R.head.gap + R.line
 end
 
 ----------------------------------------
@@ -83,7 +98,7 @@ end
 ----------------------------------------
 -- The drop cap's strings: the letter, the two lines beside it, the rest, and the hidden measuring string.
 function K.BuildDropCap(B, content)
-	B.cap = ns.Text(content, L.type.reading, C.link, ns.MORPHEUS, "OVERLAY", false)
+	B.cap = ns.Text(content, L.type.reading, C.capInk, ns.MORPHEUS, "OVERLAY", false)
 	B.cap:SetJustifyV("TOP")
 	B.capLines = { ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false),
 		ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false) }

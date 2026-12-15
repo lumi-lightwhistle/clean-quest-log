@@ -13,6 +13,8 @@ local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
 local SEL_BAND = { 1, 0.5, 0.25 }
 local ICON_MEDIA = { pvp = "PvPIcon", chain = "ChainLink" }
 local XP_ICON = "Interface\\Icons\\XP_Icon" -- a ready quest's XP
+-- A quest row's hover: gradient from / to, flat (no gradient), white (no `light`); Swap's press: Layout mm.swapMotion.tint
+local HOVER = { 0.19, 0.02, 0.12, 0.07 } -- alpha
 
 local U = ns.U
 
@@ -70,6 +72,25 @@ local function rowQuest(r)
 	return r and (r.kind == "quest" or r.kind == "goal") and r.q and r.q.id or nil
 end
 
+-- The one painter of a quest row's hover tint (here and Swap's press, UI/Frame/SwapPress.lua), so every row's hover is
+-- alike: with `light`, the quest's hue at one brightness (ns.QuestHoverRGB) fading left to right, T[1] to T[2] (T[3]
+-- flat where the client has no gradient); else white at T[4]. Every value is set each time, so nothing earlier stays.
+function ns.PaintRowHover(row, q, T)
+	local h = row.hover
+	if ns.Idea("light") then
+		local cr, cg, cb = ns.QuestHoverRGB(q)
+		h:SetColorTexture(1, 1, 1, 1)
+		local ok = CreateColor and pcall(h.SetGradient, h, "HORIZONTAL", CreateColor(cr, cg, cb, T[1]),
+			CreateColor(cr, cg, cb, T[2]))
+		if not ok then
+			h:SetColorTexture(cr, cg, cb, T[3])
+		end
+	else
+		h:SetColorTexture(1, 1, 1, T[4])
+	end
+	h:Show()
+end
+
 local function rowEnter(row)
 	local r = row.data
 	ns.MarkHover(rowQuest(r)) -- its place on the docked map (UI/Frame/MapMarks.lua)
@@ -92,20 +113,11 @@ local function rowEnter(row)
 	end
 	row.memo = nil -- hover changed the title: the next draw fills the row again
 	if r.kind == "quest" and r.q.id ~= ns.S.sel then
-		if light then
-			-- The quest's colour, 19% at the left, 6% at 70%, clear at the end; the title brighter (brightness 1.25).
+		if light then -- the title brighter (brightness 1.25)
 			local cr, cg, cb = ns.QuestTitleRGB(r.q)
 			titleRGB(row, min(1, cr * C.lightBright), min(1, cg * C.lightBright), min(1, cb * C.lightBright))
-			row.hover:SetColorTexture(1, 1, 1, 1)
-			local ok = CreateColor and pcall(row.hover.SetGradient, row.hover, "HORIZONTAL",
-				CreateColor(cr, cg, cb, 0.19), CreateColor(cr, cg, cb, 0.02)) -- alpha
-			if not ok then
-				row.hover:SetColorTexture(cr, cg, cb, 0.12) -- alpha
-			end
-		else
-			row.hover:SetColorTexture(1, 1, 1, 0.07) -- alpha
 		end
-		row.hover:Show()
+		ns.PaintRowHover(row, r.q, HOVER)
 	end
 end
 
@@ -128,8 +140,8 @@ local function rowLeave(row)
 end
 
 -- A click as the game's quest log takes it: right opens the row menu (UI/List/Selection.lua); on a quest, a chat-link
--- click links it into the open chat box, a shift-click tracks or untracks it (and selects it). A goal row (Blizzard's
--- bars) clicks as its quest's row.
+-- click links it into the open chat box, a shift-click only tracks or untracks it (as Forever's Blizzard log: no
+-- select, no page; the user, 15 Dec 2026). A goal row (Blizzard's bars) clicks as its quest's row.
 local function rowClick(row, button)
 	local r = row.data
 	if r and r.kind == "goal" then
@@ -149,7 +161,8 @@ local function rowClick(row, button)
 	end
 	-- the game's quest-watch click (shift unless rebound)
 	if r.kind == "quest" and (modified and modified("QUESTWATCHTOGGLE") or not modified and IsShiftKeyDown()) then
-		ns.ToggleTrack(r.q.id)
+		ns.TrackClick(r.q.id)
+		return
 	end
 	if r.kind == "zone" then
 		Logic.ToggleZone(ns.S, ns.cdb.closed, r.zone)
@@ -177,21 +190,17 @@ local function makeRow(area)
 	row.name = ns.Text(row, L.row.font, C.zone)
 	row.name:SetPoint("LEFT", row.icon, "RIGHT", U(L.zone.gap), 0)
 	row.count = ns.Text(row, L.zone.countFont, C.count)
-	row.count:SetJustifyH("RIGHT")
-	row.count:SetPoint("RIGHT", row, "RIGHT", -U(L.zone.padR), 0)
-	-- quest row parts: the left slot holds only the chain icon; a complete quest shows by its title's colour
+	row.count:SetPoint("LEFT", row.name, "RIGHT", U(L.zone.countGap), 0) -- beside the name (no rule since 15 Dec 2026)
+	-- quest row parts: the left slot holds the game's quest icon, the row's end its tick box (UI/List/RowFocus.lua); the
+	-- chain icon sits before the box; a complete quest shows by its title's colour
 	local Q = L.quest
 	row.chain = row:CreateTexture(nil, "ARTWORK")
 	ns.Media(row.chain, ICON_MEDIA.chain)
 	row.chain:SetSize(U(Q.chain), U(Q.chain))
-	row.chain:SetPoint("LEFT", row, "LEFT", U(Q.padL + (Q.ready.w - Q.chain) / 2), 0)
 	row.title = ns.Text(row, L.row.font)
 	row.title:SetPoint("LEFT", row, "LEFT", U(Q.padL + Q.ready.w + Q.ready.gap), 0)
 	row.tag = ns.Text(row, L.row.font)
 	row.tag:SetPoint("LEFT", row.title, "RIGHT", 0, 0)
-	row.check = row:CreateTexture(nil, "ARTWORK")
-	ns.Media(row.check, "TrackedCheck")
-	row.check:SetSize(U(Q.check.w), U(Q.check.h))
 	row.types = {}
 	for n = 1, 3 do
 		local t = row:CreateTexture(nil, "ARTWORK")
@@ -200,7 +209,7 @@ local function makeRow(area)
 	end
 	row.right = ns.Text(row, Q.right.font, C.right)
 	row.right:SetJustifyH("RIGHT")
-	row.right:SetPoint("RIGHT", row, "RIGHT", -U(Q.padR), 0)
+	row.right:SetPoint("RIGHT", row, "RIGHT", -U(Q.padR + Q.box.w + Q.box.gap), 0)
 	row.xpIcon = row:CreateTexture(nil, "ARTWORK")
 	row.xpIcon:SetTexture(XP_ICON)
 	row.xpIcon:SetSize(U(Q.right.icon), U(Q.right.icon))
@@ -214,8 +223,8 @@ local function makeRow(area)
 	return row
 end
 
--- A quest row's own parts (chain, tag, check, type icons, XP icon, band) are set by K.FillQuest, which always follows
--- for a quest row; they are hidden here only when a row stops being one (or is new).
+-- A quest row's own parts (chain, tag, quest icon and tick box, type icons, XP icon, band) are set by K.FillQuest,
+-- which always follows for a quest row; they are hidden here only when a row stops being one (or is new).
 local function showParts(row, kind)
 	local was = row.kind
 	if was == kind then
@@ -229,13 +238,18 @@ local function showParts(row, kind)
 	row.icon:SetShown(zone)
 	row.name:SetShown(zone)
 	row.count:SetShown(zone)
+	if not zone and row.zroom then
+		row.zroom = false
+		row.zline:Hide()
+		row.zdia:Hide()
+	end
 	row.title:SetShown(quest)
 	row.right:SetShown(quest)
 	row.none:SetShown(kind == "none")
 	if not quest and (was == nil or was == "quest") then
 		row.chain:Hide()
 		row.tag:Hide()
-		row.check:Hide()
+		K.FillFocus(row, nil)
 		for _, t in ipairs(row.types) do
 			t:Hide()
 		end
@@ -278,13 +292,10 @@ local function fillRight(row, q, iconsOn)
 	return rightW
 end
 
--- The title's width: whole, or cut with "..." to the room the check, type icons and right text leave; the check after.
-local function fitTitle(row, q, name, tag, rowW, tyW, rPad, rightW)
-	local Q = L.quest
-	local checkW = q.tracked and (Q.check.gap + Q.check.w) or 0
+-- The title's width: whole, or cut with "..." to the `room` (units) the row's right parts leave.
+local function fitTitle(row, name, tag, room)
 	local tagW = tag ~= "" and row.tag:GetStringWidth() / L.k or 0
-	local avail = rowW - Q.padL - Q.ready.w - Q.ready.gap - checkW - tyW - rPad - rightW - Q.padR - tagW
-	avail = max(0, avail)
+	local avail = max(0, room - L.quest.padL - L.quest.ready.w - L.quest.ready.gap - tagW)
 	local natural = textW(row.title)
 	row.cut = natural > avail + 0.5 -- cut: the full name shows on hover
 	if row.cut then
@@ -292,26 +303,37 @@ local function fitTitle(row, q, name, tag, rowW, tyW, rPad, rightW)
 	else
 		row.title:SetWidth(U(natural))
 	end
-	row.check:ClearAllPoints()
-	row.check:SetPoint("LEFT", tag ~= "" and row.tag or row.title, "RIGHT", U(Q.check.gap), 0)
-	row.check:SetShown(q.tracked and true or false)
 end
 
--- The type icons, right to left from the right text's padding; the unused ones hidden.
-local function placeIcons(row, icons, rowW, rightW, rPad)
+-- Right to left before the tick box, `box.gap` apart: the right text (anchored in makeRow), the type icons (`icons.gap`
+-- apart), the chain icon; the unused icons hidden. Returns where the title's room ends (units from the row's left).
+local function placeRight(row, icons, chainOn, rowW, rightW)
 	local Q = L.quest
-	local x = rowW - Q.padR - rightW - rPad
+	local G = Q.box.gap
+	local x = rowW - Q.padR - Q.box.w - G
+	if rightW > 0 then
+		x = x - rightW - G
+	end
 	for n = #icons, 1, -1 do
 		local t = row.types[n]
 		ns.Media(t, ICON_MEDIA[icons[n]])
 		t:ClearAllPoints()
 		t:SetPoint("LEFT", row, "LEFT", U(x - Q.icons.size), 0)
 		t:Show()
-		x = x - Q.icons.size - Q.icons.gap
+		x = x - Q.icons.size - (n > 1 and Q.icons.gap or G)
 	end
 	for n = #icons + 1, #row.types do
 		row.types[n]:Hide()
 	end
+	if chainOn then
+		if row.chainX ~= x then -- placed only when it moves
+			row.chainX = x
+			row.chain:ClearAllPoints()
+			row.chain:SetPoint("LEFT", row, "LEFT", U(x - Q.chain), 0)
+		end
+		x = x - Q.chain - G
+	end
+	return x
 end
 
 -- The selected row's band: the title highlight as the log draws an orange quest; with `light` the quest's colour.
@@ -327,46 +349,44 @@ local function fillBand(row, isSel, cr, cg, cb)
 	end
 end
 
--- One quest row: pad 24, the chain-icon slot, title ("[59D] Name", cut with "..."; a ready quest's " (Complete)" after
--- it, always whole), check 5 after it, type icons pushed right (pad 8, gap 3), right text (pad 10, or 6 after icons),
--- pad 12. With the list XP setting on, a ready quest's right text is its XP: the game's XP icon, 2.5, a white number.
+-- One quest row: the quest icon's slot under the zone's fold button, title ("[59D] Name", cut with "..."; a ready
+-- quest's " (Complete)" after it, always whole), then from the right: the tick box (pad 12), the right text, the type
+-- icons and the chain, 4 apart (placeRight). With the list XP setting on, a ready quest's right text is its XP: the
+-- game's XP icon, 2.5, a white number.
 local function fillQuest(row, q, rowW)
-	local Q = L.quest
 	local iconsOn = ns.Idea("icons")
 	local chainOn = ns.Questie and ns.Questie.HasChain(q.id) or false
 	local isSel = q.id == ns.S.sel
 	local light, listXP = ns.Idea("light"), ns.ListXP()
+	local isF = ns.FocusedQuest() == q.id
 	-- The memo: a model record is never changed once built (a real change builds new ones), so the record, the
-	-- selection, the settings, the width and the scale say everything the fill reads.
+	-- selection, the focus, the settings, the width and the scale say everything the fill reads.
 	local m = row.memo
 	if m and m.q == q and m.isSel == isSel and m.chain == chainOn and m.iconsOn == iconsOn and m.light == light
-		and m.listXP == listXP and m.rowW == rowW and m.k == L.k then
+		and m.listXP == listXP and m.rowW == rowW and m.k == L.k and m.isF == isF then
 		return
 	end
 	m = m or {}
 	row.memo = m
 	m.q, m.isSel, m.chain, m.iconsOn, m.light, m.listXP, m.rowW, m.k = q, isSel, chainOn, iconsOn, light, listXP, rowW, L.k
+	m.isF = isF
+	K.FillFocus(row, q, isF)
 	row.chain:SetShown(chainOn)
 	local cr, cg, cb = ns.QuestTitleRGB(q)
 	local name, tag = fillTitle(row, q, isSel, cr, cg, cb)
 	local rightW = fillRight(row, q, iconsOn)
 	local icons = iconsOn and Logic.RowIcons(q) or {}
-	local tyW = 0
-	if #icons > 0 then
-		tyW = Q.icons.padL + #icons * Q.icons.size + (#icons - 1) * Q.icons.gap
-	end
-	local rPad = #icons > 0 and Q.icons.after or Q.right.padL
-	fitTitle(row, q, name, tag, rowW, tyW, rPad, rightW)
-	placeIcons(row, icons, rowW, rightW, rPad)
+	fitTitle(row, name, tag, placeRight(row, icons, chainOn, rowW, rightW))
 	fillBand(row, isSel, cr, cg, cb)
 end
 
 local function fillZone(row, r)
 	local m = row.memo
-	if m and m.zone == r.zone and m.open == r.open and m.count == r.count then
+	local rw = row.w or 0 -- the row's width in units (ns.DrawRows)
+	if m and m.zone == r.zone and m.open == r.open and m.count == r.count and m.w == rw then
 		return
 	end
-	row.memo = { zone = r.zone, open = r.open, count = r.count }
+	row.memo = { zone = r.zone, open = r.open, count = r.count, w = rw }
 	row.icon:SetTexture(r.open and MINUS or PLUS)
 	row.name:SetText(r.zone)
 	row.name:SetTextColor(C.zone[1], C.zone[2], C.zone[3])

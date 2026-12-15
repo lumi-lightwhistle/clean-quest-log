@@ -8,11 +8,6 @@ local Logic = ns.Logic
 
 local W8 = "Interface\\Buttons\\WHITE8X8"
 
-local function selected()
-	local M, S = ns.M, ns.S
-	return M and S.sel and M.byId[S.sel] or nil
-end
-
 ----------------------------------------
 -- The bar's tooltip
 ----------------------------------------
@@ -27,12 +22,6 @@ end
 
 local function swatch(key)
 	local n = L.xpf.tip.swatch
-	if key == "sel" then
-		return ("|T%sSwatchDash:%d:%d|t"):format(ns.MEDIA, n, n)
-	elseif key == "selGreen" then
-		local r, g, b = rgb(C.xpfDashGreen)
-		return ("|T%sSwatchDash:%d:%d:0:0:8:8:0:8:0:8:%d:%d:%d|t"):format(ns.MEDIA, n, n, r, g, b)
-	end
 	return strip(n, n, C.xpfTip[key])
 end
 
@@ -97,10 +86,10 @@ function ns.XPTooltip5(owner, kind)
 	if not (M and Y and Y.d) then
 		return
 	end
-	local lines = Logic.XPTip5(M.player, Y.d, selected(), M.quests, kind)
+	local lines = Logic.XPTip5(M.player, Y.d, M.quests, kind)
 	GameTooltip:SetOwner(owner, "ANCHOR_CURSOR_RIGHT", 16, -18)
 	GameTooltip:ClearLines()
-	local green, dim, note, ice, tag = C.tipGreen, C.tipDim, C.tipNote, C.ice, C.xpfTag
+	local green, dim, note, ice = C.tipGreen, C.tipDim, C.tipNote, C.ice
 	local pad = (" "):rep(L.xpf.tip.indent)
 	local lit
 	for i, line in ipairs(lines) do
@@ -123,7 +112,7 @@ function ns.XPTooltip5(owner, kind)
 		elseif line.dim then
 			GameTooltip:AddDoubleLine(line.key, line.value, dim[1], dim[2], dim[3], dim[1], dim[2], dim[3])
 		else
-			local v = line.vcol == "ice" and ice or (line.vcol == "tag" and tag or C.white)
+			local v = line.vcol == "ice" and ice or C.white
 			GameTooltip:AddDoubleLine(swatch(line.swatch) .. " " .. line.key, line.value, 1, 1, 1, v[1], v[2], v[3])
 			if line.hi then
 				lit = i

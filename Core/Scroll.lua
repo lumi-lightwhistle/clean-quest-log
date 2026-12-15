@@ -43,6 +43,7 @@ end
 -- notch mid-run restarts to the combined target. get() reads the offset; set(v) draws v, returns the kept (clamped).
 local WHEEL_TIME = 0.2
 local glides, glider = {}, nil
+
 local function glide(self, el)
 	local busy = false
 	for key, g in pairs(glides) do
@@ -106,6 +107,7 @@ function ns.ThumbDrag(area, thumb, key, get, set, info)
 	end
 	local function stop()
 		drag = nil
+		grip.dragging = false -- read by ns.HoverThumb (a field, not a widget call)
 		grip:SetScript("OnUpdate", nil)
 	end
 	local function step()
@@ -129,12 +131,53 @@ function ns.ThumbDrag(area, thumb, key, get, set, info)
 		if button == "LeftButton" then
 			ns.StopGlide(key)
 			drag = { y = pointer(), off = get() }
+			grip.dragging = true
 			grip:SetScript("OnUpdate", step)
 		end
 	end)
 	grip:SetScript("OnMouseUp", stop)
 	grip:SetScript("OnHide", stop)
 	return grip
+end
+
+-- The page review's "Only when needed" (14 Dec 2026; every pane's bar since): a pane's scroll bar shows only while
+-- the pointer is on the pane or the bar is being dragged; the pointer checked a few times a second while the window
+-- is open (children take the pointer, so the pane's own OnEnter / OnLeave can't tell). It fades in softly over
+-- L.barFade.inT, eased (smoothstep), and is gone at once when the pointer leaves; alpha is set only while it changes.
+-- Its grip still takes a drag where the bar would be.
+local HOVER_EVERY = 0.05
+local function smooth(t)
+	return t * t * (3 - 2 * t)
+end
+function ns.HoverThumb(pane, thumb)
+	local inT = L.barFade.inT
+	local watch = CreateFrame("Frame", nil, pane)
+	local acc, over, v = 0, false, 0
+	thumb:SetAlpha(0)
+	watch:SetScript("OnUpdate", function(_, el)
+		acc = acc + el
+		if acc >= HOVER_EVERY then
+			acc = 0
+			over = (thumb.grip and thumb.grip.dragging) or pane:IsMouseOver() -- one widget call a check
+		end
+		if over and v < 1 then
+			v = min(1, v + el / inT)
+			thumb:SetAlpha(smooth(v))
+		elseif not over and v > 0 then
+			v = 0
+			thumb:SetAlpha(0)
+		end
+	end)
+	return watch
+end
+
+-- A slim bar (L.lbar) drawn by ns.SlimScroll at its area's right edge, moved into the middle of the thumb.w slot the
+-- rows leave (the chain pane, the tray's lists).
+function ns.CentreSlimThumb(thumb)
+	if thumb:IsShown() then
+		local p, rel, rp, _, y = thumb:GetPoint(1)
+		thumb:SetPoint(p, rel, rp, -U((L.thumb.w - L.lbar.w) / 2), y)
+	end
 end
 
 function ns.ShowGrip(thumb, on)

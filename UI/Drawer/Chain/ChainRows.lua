@@ -85,7 +85,7 @@ local function makeRow(parent)
 	row.xpIcon:SetTexture(K.XP_ICON)
 	row.xpIcon:SetSize(U(R.xp.icon), U(R.xp.icon))
 	row.xpIcon:SetPoint("RIGHT", row.xp, "LEFT", -U(R.xp.iconGap), 0)
-	row.sub = ns.Text(row, R.sub.font, C.paneSec)
+	row.sub = ns.Text(row, R.sub.font, C.rowSub)
 	row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", U(R.sub.x), -U(R.sub.y))
 	local P = R.party
 	row.party = ns.Text(row, P.font, C.party)
@@ -163,7 +163,7 @@ local function fillRow(row, r, i, w, picked, n, size)
 	row:SetHeight(U(rowH(r, picked)))
 	row.sub:SetShown(two)
 	if two then
-		local sc = done and C.rowSubDone or C.paneSec
+		local sc = done and C.rowSubDone or C.rowSub
 		row.sub:SetTextColor(sc[1], sc[2], sc[3])
 		local pw = fillParty(row, n or 0, size or 0, R.party.r, R.sub.y)
 		K.Fit(row.sub, Logic.StepLine(r, ns.ChainLine()), w - R.sub.x - math.max(R.title.rest, pw))

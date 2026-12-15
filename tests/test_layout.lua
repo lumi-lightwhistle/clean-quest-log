@@ -28,13 +28,15 @@ end
 
 T.test("Layout values match the mock's boxes", function()
 	local L = base()
-	same(L.win, "div#win")
-	same(L.fbg, "div#win>div.fbg:0")
+	-- the window, its stone and the bottom rail: the mock's less 3.6, the footer cut to the XP bar's height (14 Dec 2026)
+	local cut = 3.6
+	same({ x = L.win.x, w = L.win.w, h = L.win.h + cut }, "div#win")
+	same({ x = L.fbg.x, y = L.fbg.y, w = L.fbg.w, h = L.fbg.h + cut }, "div#win>div.fbg:0")
 	same(L.list, "div#win>div.list:1", nil, { "x" })
 	same(L.ls, "div#ls", nil, { "x" })
 	same(L.close, "i#xhit")
 	same(L.top, "div#win>div.top:3")
-	same(L.bot, "div#win>div.bot:4")
+	same({ x = L.bot.x, y = L.bot.y + cut, w = L.bot.w, h = L.bot.h }, "div#win>div.bot:4")
 	near(L.knots.y, D["div#win>i.tkn:2"].y, "knots y")
 	near(L.knots.h, D["div#win>i.tkn:2"].h, "knots h")
 	near(L.buttons.h, D["div#bAb"].h, "button height")
@@ -50,9 +52,11 @@ T.test("Layout values match the mock's boxes", function()
 	near(L.toast.y, D["div#toast"].y, "toast y")
 	near(L.corner.out, D["div#win>div.page:2"].x - D["div#win>div.page:2>i.cg.tl:0"].x, "corner guard 1 outside")
 	near(L.corner.size, D["div#win>div.page:2>i.cg.tl:0"].w, "corner guard size")
-	near(L.ps.x + L.ps.padL, D["div#ps>div.ph:0"].x, "page content x (kept where it was)")
-	near(L.ps.padT, D["div#ps>div.ph:0"].y - D["div#ps"].y, "page content inset from the page's top")
-	near(L.ps.contentW, D["div#ps>div.ph:0"].w, "page content width")
+	-- the page's pads: the page review's "Even 16" and "Compact" (14 Dec 2026), not the mock's
+	T.eq(L.ps.padL, 16, "page content 16 in")
+	T.eq(L.ps.padR, 16, "and 16 from the right")
+	T.eq(L.ps.padT, 13, "page content inset from the page's top")
+	near(L.ps.contentW, L.ps.w - 32, "page content width")
 	near(L.row.wScroll, L.ls.w - L.thumb.w, "row width beside the thumb")
 	near(L.row.h, D["div#ls>div.row.zh.on:0"].h, "row pitch")
 end)
@@ -68,8 +72,8 @@ T.test("sections: the list, page, strip and footer tile the window with one seam
 	T.near(S.b0, L.bot.y, E, "the footer ends on the bottom lip")
 	-- the list: the left edge to C1
 	T.near(L.list.x, S.xl, E, "list x")
-	local H = L.head
-	T.near(L.list.y, S.top + H.cap + H.line, E, "list body under its header")
+	local head = 24.44 -- the mock's header (Map mode's, both: L.mm.head, placed by L.SetMapLayout)
+	T.near(L.list.y, S.top + head, E, "list body under its header")
 	T.near(L.list.x + L.list.w, S.c1 - w / 2, E, "list right edge at the seam")
 	T.near(L.list.y + L.list.h, S.bot, E, "list foot")
 	T.near(L.ls.w, L.list.w - 2, E, "list scroll area: inset 2 on the right")
@@ -77,7 +81,7 @@ T.test("sections: the list, page, strip and footer tile the window with one seam
 	-- the page: C1 to the right edge, down to the strip's seam; the strip under it, down to the panes' foot
 	T.near(L.page.x, S.c1 + w / 2, E, "page x at the seam")
 	T.near(L.page.x + L.page.w, S.xr, E, "page right edge")
-	T.near(L.page.y, S.top + H.cap + H.line, E, "page body under its header")
+	T.near(L.page.y, S.top + head, E, "page body under its header")
 	T.near(L.page.y + L.page.h + w, L.strip.y, E, "the strip's seam between page and strip")
 	T.near(L.strip.y + L.strip.h, S.bot, E, "strip foot")
 	T.near(L.strip.h, 26.6, E, "strip height")
@@ -86,12 +90,12 @@ T.test("sections: the list, page, strip and footer tile the window with one seam
 	T.near(L.ps.x, L.page.x, E, "page scroll area x")
 	T.near(L.ps.h, L.page.h - 8, E, "page scroll area ends 8 above the strip's seam")
 	T.near(L.ps.w, L.page.w - 2, E, "page scroll area: inset 2 on the right")
-	T.near(L.ps.contentW, L.ps.w - L.ps.padL - L.ps.padR - L.thumb.w, E, "page content width")
+	T.near(L.ps.contentW, L.ps.w - L.ps.padL - L.ps.padR, E, "page content width (the bar in the right margin)")
 	-- the footer (F6 "Inlaid in the lip"): the footer seam, then 13.6 to the bottom lip; the bar's channel under the
 	-- seam, resting on the lip, its notch's point at the crest's left point, the crest flush with the right claw
 	T.near(L.foot.y, S.bot + w, E, "footer under its seam")
 	T.near(L.foot.y, S.foot, E)
-	T.near(L.foot.h, 13.6, E, "footer height")
+	T.near(L.foot.h, 10, E, "footer height: the XP bar's (14 Dec 2026)")
 	T.near(L.foot.y + L.foot.h, S.b0, E, "footer foot")
 	T.near(L.foot.x, S.xl, E)
 	T.near(L.foot.x + L.foot.w, S.xr, E)
@@ -100,17 +104,16 @@ T.test("sections: the list, page, strip and footer tile the window with one seam
 	-- round 3, the user's pick; it was seated 2 px in)
 	T.near(Wl.y, S.foot, E, "the channel under the footer seam")
 	T.near(Wl.y + Wl.h, S.b0, E, "the channel down to the lip")
-	T.near(P.y, Wl.y, E, "the fill flush under the seam")
-	T.near(P.y + P.f, S.b0, E, "the fill flush on the lip")
+	-- the game's XP bar's look (14 Dec 2026, H1 + N1): its height, centred in the section, from the frame's left edge
+	-- to C2; no crest
+	T.near(P.f, 10, E, "the game's bar height (18 px)")
+	T.near(P.y + P.f / 2, Wl.y + Wl.h / 2, E, "the bar centred in the section")
+	T.near(K.y, P.y + P.f / 2, E, "the centre line")
 	T.near(P.x, S.xl, E, "the fill from the frame's left edge")
-	T.near(P.x + P.bw, K.x - K.size / 2, E, "the fill to the crest's left point")
-	-- a screen pixel under the centre line, so its points' lit rim lines up with the bar's centre (round 3, the user)
-	T.near(K.y, Wl.y + Wl.h / 2 + 1 / 1.8, 0.01, "the crest a pixel under the section's centre line")
-	T.near(K.size, 28, E, "today's crest")
-	-- the user (12 Dec): the bar never moves with the Map pane; (13 Dec) the crest's centre on C2, the vertical border
-	-- where the chain pane opens
+	T.near(P.x + P.bw, K.x, E, "the bar to its end")
+	T.eq(L.xpf.segs, 20, "the game's twenty segments")
 	T.eq(L.xpf.open, nil, "one place, open or shut")
-	T.near(K.x, S.c2, E, "the crest's centre on C2")
+	T.near(K.x, S.c2, E, "the bar's end on C2")
 	T.near(S.c2 + w / 2, L.wing.x, E, "the chain pane's left edge")
 	-- the buttons: three 124 wide, 6 apart, centred on the page, 3.6 above the strip's foot; no Close
 	local Bt = L.buttons
@@ -155,7 +158,7 @@ local function placed(ns, k)
 	local f, F, L = ns.frame, ns.F, ns.Layout
 	local _, _, w, h = rel(f, f)
 	near(w, L.win.w, "window width at k " .. k)
-	near(h, 558, "window height at k " .. k)
+	near(h, L.mm.height, "window height at k " .. k)
 	local function at(region, bx, what)
 		local x, y, rw, rh = rel(region, f)
 		near(x, bx.x, what .. ".x")
@@ -181,8 +184,10 @@ local function placed(ns, k)
 		at(F[key], { x = b.x, y = L.buttons.y, w = b.w, h = L.buttons.h }, key)
 	end
 	local S, w = L.sec, L.sec.seam
-	at(F.seamParts[1], { x = S.c1 - w / 2, y = S.top, w = w, h = S.bot - S.top }, "C1 seam")
-	at(F.seamParts[2], { x = S.xl, y = S.bot, w = S.xr - S.xl, h = w }, "footer seam")
+	local foot = L.head.y + L.head.cap + L.head.line
+	at(F.seamParts[1], { x = S.c1 - w / 2, y = foot, w = w, h = S.bot - foot }, "C1 seam, under the headers' row")
+	at(F.headJoin, { x = S.c1 - w / 2, y = L.head.y, w = w, h = foot - L.head.y }, "the headers' join over C1")
+	at(F.seamParts[2], { x = S.xl - L.xpf.tuck, y = S.bot, w = S.c2 - S.xl + 2 * L.xpf.tuck, h = w }, "footer seam, under the border each side")
 	at(F.seamParts[3], { x = L.strip.x, y = L.strip.y - w, w = L.strip.w, h = w }, "strip seam")
 	T.eq(F.drawer:IsShown(), false, "the chain pane shut")
 	return ns
@@ -203,7 +208,8 @@ T.test("pane headers: one component over each section's top, the panes under its
 	local S, H, E = L.sec, L.head, 1e-6
 	T.near(S.top, 30.7, E, "the sections start at the brief's 30.7")
 	T.near(H.y, S.top, E, "the headers start there")
-	T.near(H.cap, 22.22, E, "fill 40 px")
+	T.near(H.cap + H.line, L.mm.head, E, "both headers L.mm.head high")
+	T.near(H.mid, H.cap / 2, E, "items on the fill's middle")
 	T.near(H.line, 2.22, E, "foot line 4 px")
 	T.near(H.under.y + H.under.h, H.cap + H.line / 2 + 0.5555, 0.01, "the chosen tab's underline on the line's gold")
 	T.near(H.topLine + H.line, H.y, E, "Classic's top line just above the headers")

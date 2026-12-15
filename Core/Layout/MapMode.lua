@@ -4,36 +4,63 @@
 local _, ns = ...
 
 local L = ns.Layout
+local TY = ns.Type
 
 ----------------------------------------
 -- Map mode: the boxes
 ----------------------------------------
 -- The map is Blizzard's (701 x 467.33, its art's 3:2) flush with the window's frame on one side, the panel 330 on the
--- other, C1's seam between them. The window is 558 high: the map's foot is the panes' foot (sec.bot), and the band
--- over it, from sec.top, holds the breadcrumbs (World, continent, zone). `crumb`: the crumbs' left inset (`ring`: past
--- the book's ring when the map is on the left), Blizzard's nav bar `bar` high and at most `maxW` wide, `padR` free at
--- the right. `grip`: the gold seam between the list and the page (`h`, its hit `hit` high, pill `pill`, at `rest`
--- alpha until hovered; a second click within `double` s resets it); the list keeps at least `minList`, the page
--- `minPage`; `split`: the list's share of the room (the mock's 0.4). `fit`: zooming to a quest's place (the mock's viewFor): `margin` kept round its spawns, at most
--- `max`, a single point `one`. `max`: the maximise button (Blizzard's 21-unit red button, as the close box), `gap` left
--- of the lock. `chain`: the quest chain over the map (UI/Frame/MapChain.lua): its drawer `w` wide; `tabs`: the page's
+-- other, C1's seam between them. The map's foot is the panes' foot (sec.bot), and the band over it, from sec.top,
+-- holds the breadcrumbs (World, continent, zone). `head`: both headers' height (15 Dec 2026); over C1 between them a
+-- `join`: a groove `gw` wide, a pale `lip` beside it, both fading over `gf` of its height at each end (as the rewards'
+-- join). `lift`: the headers' row (sec.top, head.y, its top line) rises this far, to meet the frame's top bar (in game,
+-- 14 Dec). `crumb`: the crumbs' left inset (`ring`: past the book's ring when the map is on the left), Blizzard's nav
+-- bar `bar` high (its buttons'), flush with the band's fill (its dressing hidden while docked: UI/Frame/MapDock.lua);
+-- the bar and the filter button drawn at
+-- `scale` (their 12-point text at our small, 10.5: the user's "more compact"), so every size of theirs below is
+-- Blizzard's own, times `scale` in the band; `filter`: the map's filter button (`size` square), `gap` after the bar,
+-- its right `r` in from the band's end, its box centred in the band's fill; its red reset badge (23 square, centred 5
+-- in and 7 down from its corner) overlays the top wherever it falls (the user, 15 Dec 2026).
+-- `grip`: the gold seam between the list and the page (`h`; it takes the mouse `reach` past the seam's edges: `list` up
+-- into the list's foot (its rows stop 4 above the seam, so the last row loses at most 4 of its 18), `page` down into
+-- the page (its text starts 13 below), `tabs` when the page's Quest | Chain strip is under it; its handle the scroll rod
+-- `rod`, `h` high across the panel, an added-light copy of it at `over` hovered / held; the seam's glow `glow`
+-- hovered and `held` held, the user's "Soft"); a second click within `double` s glides it back in `reset` s); the
+-- list keeps at least `minList`, the page `minPage`, a drag past either yielding at most `give` under resistance and
+-- settling back in `settle` s once let go; `split`: the list's share of the room (the mock's 0.4). `fit`: zooming to a
+-- quest's place (the mock's viewFor): `margin` kept round its spawns, at most
+-- `max`, a single point `one`. `max`: the maximise button (Blizzard's 21-unit red button), by the close box:
+-- cog, lock, maximise, close, `gap` apart (14 Dec 2026), all `shift` left: the fold button under the close box clears
+-- the frame's rail (15 Dec). `chain`: the quest chain over the map (UI/Frame/MapChain.lua): its drawer `w` wide; `tabs`: the page's
 -- Quest | Chain strip, `h` high, labels from `x`, `gap` apart, the picked one's rule `rule` thick, `pad` past each
 -- label; the map's chain button `btn` square, `in` from the map's corner (`noW`: the "No chain" one's width, its icon
 -- `iconX` in, the words `gap` after). `swap`: Swap (Blizzard's way, UI/Frame/Swap.lua): the quest's page in place of the
--- list, the header's row giving way to a red `back` button (the mock's 84 x 17) where the search glass starts.
+-- list, the header's row giving way to a red `back` button (the mock's 84 x 17) where the search glass starts; then
+-- the hint (the user, 14 Dec 2026): "or" `gap` after it, Blizzard's right-button mouse `glyph` square `word` after
+-- that, then "the quest page" `word` after the mouse, all on the button's centre line.
 L.mm = {
 	map = { w = 701, h = 467.33 },
 	panel = 330,
-	height = 558,
-	crumb = { ring = 56, pad = 6.67, padR = 8, bar = 34, font = 12, sep = 8 },
-	grip = { h = 3.4, hit = 10, pill = { w = 30, h = 8, rest = 0.85 }, minList = 90, minPage = 150, split = 0.4,
-		double = 0.3 },
+	head = 28.47,
+	join = { gw = 1.11, lip = 0.56, gf = 0.25 },
+	lift = 2.6,
+	crumb = { ring = 56, pad = 6.67, bar = 30, font = 12, sep = 8, scale = TY.small / TY.body,
+		filter = { size = 32, gap = 10, r = 5.5 } },
+	grip = { h = 3.4, reach = { list = 8, page = 10, tabs = 3 }, rod = { h = 10, over = { hover = 0.22, held = 0.38 } },
+		glow = 0.3, held = 0.55, minList = 90, minPage = 150, split = 0.4, double = 0.3, reset = 0.2, give = 6,
+		settle = 0.14 },
 	fit = { margin = 46, max = 2.1, one = 1.6 },
-	max = { w = 21, h = 21, gap = 2.67 },
-	chain = { w = 236, tabs = { h = 20, x = 12, gap = 12, rule = 1.25, pad = 0 },
-		btn = { size = 22, ["in"] = 6, noW = 78, iconX = 5, gap = 4 } },
-	swap = { back = { w = 84, h = 17 } },
+	max = { w = 21, h = 21, gap = 2.67, shift = 5.2 },
+	-- the drawer over the map: `edge` a bronze line on the map side and, short of the map's foot, below; `shadow`
+	-- (SoftShadow) on the map side and below; flush under the header and on the footer, a `tuck` shade `h` high fading
+	-- from `a` (round 2); the button: a `rim` all round, the `glyph` square (the chain panel round, 14 Dec 2026)
+	chain = { w = 236, tabs = { h = 20, x = 12, gap = 12, rule = 1.25, pad = 0 }, edge = 0.8, shadow = { size = 12, a = 0.6 },
+		tuck = { h = 6, a = 0.55 },
+		btn = { size = 22, ["in"] = 6, noW = 78, iconX = 5, gap = 4, rim = 0.8, glyph = 15 } },
+	swap = { back = { w = 84, h = 17 }, hint = { gap = 6, word = 3, glyph = 16 } },
 }
+
+L.SetHeadHeight(L.mm.head) -- both headers, the crumbs' fit and the window's height (Core/Widths.lua)
 
 ----------------------------------------
 -- Map mode's looks (MM3): Blizzard's list, page and rewards block
@@ -65,6 +92,30 @@ L.bz = {
 -- draw.
 L.mm.marks = { level = 2007, glow = 60, max = 400 }
 
+-- The turn-in on the map (UI/Frame/MapPing.lua; the turn-in click round, 14 Dec 2026), in pin units (a frame scaled
+-- `pin` / the canvas's scale x the game's pin scale, as Blizzard's MapPinPingTemplate, so it keeps its size at any zoom):
+-- `ring`, the ping's ring (Blizzard's Expand, 50 grown 0.5 to 1.2; larger and added here: the game's size read faint on
+-- a bright zone map in game), grown from `from` to `to` over `grow` s while it blinks twice (`blink`: its
+-- DriverAnimation's four fades of `dur` s, starting `at`: in, out, in, out), `loops` times (the user, 14 Dec: "the ping
+-- twice at max ... not too overdone", so once: two pings, not the game's four), every time x `pace` ("slow it down by
+-- about 1/5"); `glow`, the game's POI glow
+-- under the NPC (its LinkGlow is 75 round a 20 button; two added copies here), at `glowA`; `disc` / `mark`, the game's
+-- turn-in POI where Questie draws no finisher pin (greyed to `notReady` while the quest isn't ready); `levels`, the
+-- canvas levels when the game's pin level manager can't be read (its QUEST_PING; the glow over the quest blob); `wait`,
+-- how long a ping waits for its map (s); `every`, how often Questie's finisher pins are looked for (s); `max`, spots at
+-- most (one per finisher spawn).
+L.mm.ping = { pin = 0.65, ring = 64, from = 0.5, to = 1.5, grow = 0.575, loops = 1, pace = 1.2,
+	blink = { dur = 0.2, at = { 0, 0.45, 0.575, 0.95 } },
+	glow = 64, glowA = 1, disc = 24, mark = 24, notReady = 0.6, levels = { ping = 2019, glow = 2010 }, wait = 4,
+	every = 0.25, max = 4 }
+
+-- Swap's open and back (UI/Frame/SwapMotion.lua, SwapPress.lua; the user's picks, 15 Dec 2026): seconds, units, shares
+-- of the time (`seam`: of progress); tint = gradient left, right, plain, white alphas (hover: ListRows'
+-- rowEnter); squeezes `row`, `page`.
+L.mm.swapMotion = { open = 0.2, back = 0.8, dist = 30, turnMin = 0.35, seam = 0.35, sink = 1,
+	tint = { press = { 0.30, 0.06, 0.18, 0.12 }, hover = { 0.19, 0.02, 0.12, 0.07 } }, row = 0.97, page = 0.985,
+	press = 0.09, holdFor = 600, give = 0.15, settle = 0.1 }
+
 -- A saved split: a number from 0.1 to 0.9, else nil.
 function L.ValidSplit(v)
 	if type(v) ~= "number" or v ~= v or v < 0.1 or v > 0.9 then
@@ -88,11 +139,24 @@ local function copy(t)
 	return c
 end
 
--- The list's height for a split: its share of the room under the panel's header, kept inside the limits.
-function L.SplitHeight(split, room)
+-- The list's height for a split: its share of the room under the panel's header, held at the limits (a split past
+-- them is held there, never reset; no number: the default). give: units past either limit allowed (the grip's
+-- resistance while held, UI/Frame/MapGrip.lua).
+function L.SplitHeight(split, room, give)
 	local G = L.mm.grip
-	local h = math.floor(room * (L.ValidSplit(split) or G.split) + 0.5)
-	return math.max(G.minList, math.min(room - G.minPage, h))
+	if type(split) ~= "number" or split ~= split then
+		split = G.split
+	end
+	local h = math.floor(room * split + 0.5)
+	local lo, hi = L.SplitLimits(room)
+	give = give or 0
+	return math.max(lo - give, math.min(hi + give, h))
+end
+
+-- The list's least and most heights in the room, in whole units (the page keeps at least its least).
+function L.SplitLimits(room)
+	local G = L.mm.grip
+	return G.minList, math.floor(room - G.minPage)
 end
 
 -- The panel's room for the list and the page: under the header to the strip's seam, less the grip.
@@ -105,13 +169,13 @@ end
 -- Map mode's own places on the boxes SetWidths and SetHeight have made: the map, its band, the panel's list and page.
 -- swap (the quest's place, UI/Frame/Swap.lua): nil, the list over the page with the grip between; "list" or "page",
 -- the one shown takes the whole box (both boxes the same; the grip's box at its foot, unshown).
-local function placePanel(side, split, chainTab, swap)
+local function placePanel(side, split, chainTab, swap, give)
 	local S, H, M = L.sec, L.head, L.mm
 	local left = side == "left"
 	local panelX = left and S.xl or (S.c1 + S.seam / 2)
 	local mapX = left and (S.c1 + S.seam / 2) or S.xl
 	local top = H.y + H.cap + H.line
-	local lh = swap and (L.SplitRoom() + M.grip.h) or L.SplitHeight(split, L.SplitRoom())
+	local lh = swap and (L.SplitRoom() + M.grip.h) or L.SplitHeight(split, L.SplitRoom(), give)
 	local gripY = top + lh
 	local pageY = swap and top or (gripY + M.grip.h)
 	local pageH = (L.strip.y - S.seam) - pageY
@@ -125,7 +189,7 @@ local function placePanel(side, split, chainTab, swap)
 	L.listHead.tabX = panelX + (left and (base.listHead.tabX - base.listHead.x) or H.pad)
 	L.page.x, L.page.y, L.page.w, L.page.h = panelX, pageY, pw, pageH
 	L.ps.x, L.ps.y, L.ps.w, L.ps.h = panelX, pageY + tabsH, pw - 2, pageH - 8 - tabsH
-	L.ps.contentW = L.ps.w - L.ps.padL - L.ps.padR - L.thumb.w
+	L.ps.contentW = L.ps.w - L.ps.padL - L.ps.padR
 	L.pageHead.x, L.pageHead.w = panelX, pw
 	L.strip.x, L.strip.w = panelX, pw
 	L.PlaceButtons()
@@ -164,8 +228,10 @@ function L.PlaceMapChain(box)
 	L.trayFoot = box.y + box.h
 end
 
--- Lays the boxes out as Map mode: the map in the list's slot and the panel in the page's (L.SetWidths), Map mode's
--- height, then the panel stacked (side "right": the map on the left, Blizzard's; "left": mirrored; opts.swap: nil, or
+-- Lays the boxes out as Map mode: the map in the list's slot and the panel in the page's (L.SetWidths, the window
+-- ending as far past the panes as it starts before them), Map mode's height, the headers' row lifted (L.mm.lift), the
+-- title bar's cog and lock moved left of the maximise button (L.mm.max), then
+-- the panel stacked (side "right": the map on the left, Blizzard's; "left": mirrored; opts.swap: nil, or
 -- "list" / "page" alone in the panel) and the chain's box (opts.chain: "near", "far" or "tab").
 function L.SetMapLayout(opts)
 	opts = opts or {}
@@ -174,21 +240,31 @@ function L.SetMapLayout(opts)
 		for _, key in ipairs(OWN) do
 			base[key] = copy(L[key])
 		end
+		-- the headers' row, and the mock's C2 past its page's edge (the window's right edge follows C2)
+		base.top = { sec = L.sec.top, y = L.head.y, line = L.head.topLine, trim = L.sec.c2 - L.sec.xr }
 	end
 	local left = opts.side == "left"
-	L.SetWidths(left and L.mm.panel or L.mm.map.w, left and L.mm.map.w or L.mm.panel, L.DEFAULT_WIDTHS.chain)
+	L.SetWidths(left and L.mm.panel or L.mm.map.w, left and L.mm.map.w or L.mm.panel, L.DEFAULT_WIDTHS.chain,
+		base.top.trim)
 	L.SetHeight(L.mm.height)
+	local T, lift = base.top, L.mm.lift
+	L.sec.top, L.head.y, L.head.topLine = T.sec - lift, T.y - lift, T.line - lift
+	local X = L.mm.max
+	L.close.x = L.close.x - X.shift
+	X.x = L.close.x - X.gap - X.w
+	L.lock.x = X.x - X.gap - L.lock.w
+	L.cog.x = L.lock.x - X.gap - L.cog.w
 	placePanel(opts.side, opts.split, opts.chain == "tab", opts.swap)
 	L.mmChain = opts.chain or "near"
 	L.PlaceMapChain(L.MapChainBox(L.mmChain))
 end
 
--- Re-places the panel for a new split in Map mode (the grip's drag); returns the list's height.
-function L.SetSplit(split)
+-- Re-places the panel for a new split in Map mode (the grip's drag; give: as L.SplitHeight); returns the list's height.
+function L.SetSplit(split, give)
 	if not L.mmBox then
 		return nil
 	end
-	placePanel(L.mmBox.side, split, L.mmBox.chainTab, L.mmBox.swap)
+	placePanel(L.mmBox.side, split, L.mmBox.chainTab, L.mmBox.swap, give)
 	return L.mmBox.list
 end
 

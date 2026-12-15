@@ -14,7 +14,8 @@ local function open(sel, prep)
 		prep()
 	end
 	T.FakeQuestie()
-	local ns = T.Load({ cdb = { selected = sel } })
+	-- the rewards in the page's flow, as these tests measure the page's stack (the pinned block: tests/test_looks.lua)
+	local ns = T.Load({ db = { mapRwPin = "flow" }, cdb = { selected = sel } })
 	ns.Show()
 	return ns
 end
@@ -52,47 +53,50 @@ local function pageTop(ns)
 end
 
 ----------------------------------------
-T.test("ink rules under the title: 9 more below it, the knot and its lines where the mock draws them", function()
-	for _, st in ipairs({ { "default", 6184 }, { "progress", 92069 }, { "longchain", 3509 } }) do
-		local D = B.states[st[1]].boxes
-		local ns = open(st[2])
+-- Ink rules: the page review's "Ledger caps" (14 Dec 2026): a hairline the full width under the title and under each
+-- heading; the headings as written (the user dropped the capitals, 14 Dec 2026). Soft since 15 Dec 2026 (the user:
+-- "stronger in the middle and ... fades out towards the edges"): two even halves, clear at the ends, full in the middle.
+-- Returns the whole rule's box.
+local function hairline(ns, r, what)
+	local R = ns.Layout.rules
+	for i = 1, 2 do
+		near(box(ns, r[i]).h, R.line, what .. " height")
+		T.eq(r[i]:GetTexture(), "color")
+		T.ok(r[i]:IsShown(), what .. " shown")
+	end
+	local a, b = box(ns, r[1]), box(ns, r[2])
+	near(b.x, a.x + a.w, what .. ": the halves meet")
+	near(b.w, a.w, what .. ": even halves")
+	near(b.y, a.y, what .. ": on one line")
+	local g1, g2 = r[1]._calls.SetGradient, r[2]._calls.SetGradient
+	T.eq(table.concat({ g1[1], g1[2].a, g1[3].a, g2[2].a, g2[3].a }, " "), "HORIZONTAL 0 " .. R.alpha .. " " .. R.alpha
+		.. " 0", what .. ": clear at the ends, full at the middle")
+	return { x = a.x, y = a.y, w = a.w + b.w, h = a.h }
+end
+
+T.test("ink rules under the title: a hairline the full width, 4 under it; the block grows by 4.7", function()
+	for _, id in ipairs({ 6184, 92069, 3509 }) do
+		local ns = open(id)
+		local L = ns.Layout
 		local bl = blocks(ns)
-		local mph = D["div#ps>div.ph:0"]
-		local lines = math.floor((mph.h - 9) / MOCK_TITLE_LH + 0.5)
-		local dT = lines * (MOCK_TITLE_LH - ns.Type.adv.title)
-		local ph = { x = mph.x, y = mph.y, w = mph.w, h = mph.h - dT }
 		local top = pageTop(ns)
-		near(top + bl.title.top, ph.y, st[1] .. " title top")
-		near(bl.title.h, ph.h, st[1] .. " title block (.ph) height, in the scale's title lines")
-		-- the next block where the mock has it (less the title's difference): the chips, or the 7-unit spacer
+		near(bl.title.top, L.ps.padT, id .. " title at the page's top pad")
+		local th = bl.title.h - L.rules.gap - L.rules.line
+		local lines = th / ns.PageText.title.lh
+		near(lines, math.floor(lines + 0.5), id .. " whole title lines above the rule")
+		local b = hairline(ns, ns.F.pageBlocks.rule.line, id .. " rule")
+		near(b.x, box(ns, ns.F.pageBlocks.title).x, id .. " from the text's left")
+		near(b.w, L.ps.contentW, id .. " the full width")
+		near(b.y, top + bl.title.top + th + L.rules.gap, id .. " 4 under the title")
 		local nxt = bl[2]
-		local m = D["div#ps>div.stt:1"] or D["div#ps>div:1"]
-		near(top + nxt.top, m.y - dT, st[1] .. " " .. nxt.kind .. " top")
-		-- the band: 7 high at the bottom of the block; the knot centred on the content width (Map mode's).
-		local W = ns.Layout.ps.contentW
-		local R = ns.F.pageBlocks.rule
-		local band = ph.y + ph.h - 7
-		local k = box(ns, R.knot)
-		near(k.x, ph.x + W / 2 - 11, "knot x")
-		near(k.y, band, "knot y")
-		near(k.w, 22, "knot w")
-		near(k.h, 7, "knot h")
-		local l, r = box(ns, R.left), box(ns, R.right)
-		near(l.x, ph.x, "left line x")
-		near(l.x + l.w, ph.x + W / 2 - 9.5, "left line end")
-		near(r.x, ph.x + W / 2 + 9.5, "right line x")
-		near(r.x + r.w, ph.x + W, "right line end")
-		near(l.y, band + 3, "left line y")
-		near(r.y, band + 3, "right line y")
-		near(l.h, 1, "1 unit")
-		T.eq(R.left:GetTexture(), "color")
-		T.ok(R.knot:IsShown() and R.left:IsShown() and R.right:IsShown(), "shown")
+		local gap = nxt.kind == "chips" and L.block.chips.mt or 0
+		near(nxt.top, bl.title.top + bl.title.h + gap, id .. " the " .. nxt.kind .. " under it")
 	end
 end)
 
-T.test("ink rules after headings: a line from the text to an end diamond at the right edge", function()
-	local D = B.states.default.boxes
+T.test("ink rules after headings: as written in ink, a hairline the full width 3 under the line", function()
 	local ns = open(6184)
+	local L = ns.Layout
 	local P = ns.F.pageBlocks
 	local top = pageTop(ns)
 	local heads = {}
@@ -102,44 +106,47 @@ T.test("ink rules after headings: a line from the text to an end diamond at the 
 		end
 	end
 	T.eq(#heads, 2, "Description and Rewards")
-	local h3 = D["div#ps>h3:0"]
-	local right = h3.x + ns.Layout.ps.contentW -- the page's right edge (Map mode's width)
+	T.eq(P.heads[1]:GetText(), "Description", "as written: no capitals (the user, 14 Dec 2026)")
+	T.eq(P.heads[2]:GetText(), "Rewards")
+	local font, size = P.heads[1]:GetFont()
+	T.eq(font, ns.FRIZ, "Friz")
+	near(size, ns.Type.reading, "the reading size")
+	T.eq(table.concat({ P.heads[1]:GetTextColor() }, ","), table.concat(ns.C.ink, ",") .. ",1")
 	for i, hb in ipairs(heads) do
 		local fs, r = P.heads[i], P.headRules[i]
-		T.ok(r.line:IsShown() and r.diamond:IsShown(), "rule " .. i)
-		local y = top + hb.top + (ns.Type.adv.heading - 6) / 2 -- the 6-unit band centred on the heading's line box
-		local line, dia = box(ns, r.line), box(ns, r.diamond)
-		local textEnd = box(ns, fs).x + fs:GetStringWidth()
-		near(line.x, textEnd + 8, "line starts 8 after the text")
-		near(line.x + line.w, right - 8, "line ends 8 short of the edge")
-		near(line.y, y + 2.5, "line y")
-		near(line.h, 1, "line h")
-		near(dia.x, right - 6, "diamond x")
-		near(dia.y, y, "diamond y")
-		near(dia.w, 6, "diamond w")
-		near(dia.h, 6, "diamond h")
-		T.eq(dia.x + dia.w, right)
+		local b = hairline(ns, r.line, "rule " .. i)
+		near(b.x, box(ns, fs).x, "from the text's left")
+		near(b.w, L.ps.contentW, "the full width")
+		near(b.y, top + hb.top + L.rules.head.lh + L.rules.head.gap, "3 under the heading's line")
+		near(hb.h, L.rules.head.lh + L.rules.head.gap + L.rules.line, "the block: a line, the gap and the rule")
 	end
-	T.eq(P.headRules[1].diamond:GetTexture(), ns.MEDIA .. "RuleEnd")
 	-- a page with one heading uses one rule; the other hides
 	ns.SelectQuest(2741)
 	T.ok(P.headRules[1].line:IsShown(), "Rewards' rule")
 	T.eq(P.headRules[2].line:IsShown(), false, "no second rule")
+	-- nothing to choose: no reward label (round 2's "Short")
+	for _, l in ipairs(P.labels or {}) do
+		T.eq(l:IsShown(), false, "no label")
+	end
 end)
 
-T.test("ink rules off: no knot, lines or heading rules, and the page 9 higher", function()
+T.test("ink rules off: no hairlines, the title 4.7 shorter, the headings as written", function()
 	local ns = open(6184)
+	local L = ns.Layout
 	local before = blocks(ns)
 	local chipsTop, titleH = before.chips.top, before.title.h
 	ns.SetIdea("rules", false)
 	local P = ns.F.pageBlocks
 	local bl = blocks(ns)
-	T.ok(not P.rule.knot:IsShown() and not P.rule.left:IsShown() and not P.rule.right:IsShown(), "no title rule")
+	T.ok(not P.rule.line:IsShown(), "no title rule")
 	for _, r in ipairs(P.headRules) do
-		T.ok(not r.line:IsShown() and not r.diamond:IsShown(), "no heading rule")
+		T.ok(not r.line:IsShown(), "no heading rule")
 	end
-	near(bl.title.h, titleH - 9, "title block")
-	near(bl.chips.top, chipsTop - 9, "chips 9 higher")
+	local grow = L.rules.gap + L.rules.line
+	near(bl.title.h, titleH - grow, "title block")
+	near(bl.chips.top, chipsTop - grow, "chips higher")
+	near(bl.heading.h, L.rules.head.lh, "a heading one line")
+	T.eq(P.heads[1]:GetText(), "Description")
 	ns.SetIdea("rules", true)
 	near(blocks(ns).chips.top, chipsTop, "back")
 end)
@@ -161,7 +168,7 @@ T.test("drop cap: the objective's first letter across two lines, the words besid
 	local top = pageTop(ns)
 	local p0 = D["div#ps>p:0"]
 	local stt = D["div#ps>div.stt:1"]
-	near(ob.top - (bl.chips.top + bl.chips.h), p0.y - (stt.y + stt.h), "the paragraph the mock's gap under the chips")
+	near(ob.top - (bl.chips.top + bl.chips.h), L.block.chips.mb, "the paragraph the chips' gap under them")
 	local lh, size = ns.Type.adv.reading, ns.Type.reading
 	T.eq(P.cap:GetText(), "T")
 	T.eq(P.objective:IsShown(), false, "the plain paragraph hidden")
@@ -176,7 +183,7 @@ T.test("drop cap: the objective's first letter across two lines, the words besid
 	near(c.x, p0.x, "letter x")
 	local capTop = top + ob.top + (lh - size) / 2 + DC.friz.top * size
 	near(c.y + DC.morpheus.top * capSize, capTop, "letter's cap top on line 1's")
-	T.eq(table.concat({ P.cap:GetTextColor() }, ","), table.concat(ns.C.link, ",") .. ",1")
+	T.eq(table.concat({ P.cap:GetTextColor() }, ","), table.concat(ns.C.capInk, ",") .. ",1", "in ink (the page review)")
 	-- the two lines beside it: the letter's width + 4 in, one line box apart, single lines
 	local indent = P.cap:GetStringWidth() + DC.gap
 	local l1, l2 = box(ns, P.capLines[1]), box(ns, P.capLines[2])
@@ -263,8 +270,8 @@ T.test("the rules and drop cap draw in the page's scrolling content, over the pa
 	local ns = open(6184)
 	local P = ns.F.pageBlocks
 	local content = ns.F.pageContent
-	local parts = { P.rule.knot, P.rule.left, P.rule.right, P.cap, P.capLines[1], P.capLines[2], P.capRest,
-		P.headRules[1].line, P.headRules[1].diamond }
+	local parts = { P.rule.line[1], P.rule.line[2], P.cap, P.capLines[1], P.capLines[2], P.capRest, P.headRules[1].line[1],
+		P.headRules[1].line[2] }
 	for i, r in ipairs(parts) do
 		T.eq(r:GetParent(), content, "part " .. i .. " in the content")
 		T.ok(r:GetDrawLayer() == "ARTWORK" or r:GetDrawLayer() == "OVERLAY", "part " .. i .. " above BACKGROUND")
@@ -272,8 +279,80 @@ T.test("the rules and drop cap draw in the page's scrolling content, over the pa
 	T.eq(P.measure:IsShown(), false, "the measuring string never shows")
 	-- the content frame (holding them) sits above the pane with the parchment, and scrolls
 	T.ok(content:GetFrameLevel() > ns.F.page:GetFrameLevel(), "over the parchment's frame")
-	local y0 = box(ns, P.rule.knot).y
+	local y0 = box(ns, P.rule.line[1]).y
 	ns.F.pageHeight = 1000
 	ns.ScrollPage(40)
-	near(box(ns, P.rule.knot).y, y0 - 40, "scrolls with the page")
+	near(box(ns, P.rule.line[1]).y, y0 - 40, "scrolls with the page")
+	near(box(ns, P.rule.line[2]).y, y0 - 40, "both halves")
 end)
+
+----------------------------------------
+-- The page review's "Soft fade" and "Only when needed" (14 Dec 2026)
+----------------------------------------
+T.test("the foot fades while there is more below: the pane's art cut to the strip, clear at the top", function()
+	local ns = open(6184)
+	local L, F = ns.Layout, ns.F
+	local fr = F.pageFadeFrame
+	T.ok(F.pageHeight > L.ps.h, "the page overflows")
+	T.ok(fr:IsShown(), "faded at the top of the page")
+	local fb, ab = box(ns, fr), box(ns, F.pageArea)
+	near(fb.h, L.ps.fade, "the last 22 units")
+	near(fb.y + fb.h, ab.y + ab.h, "at the scroll area's foot")
+	T.ok(fb.x + fb.w <= ab.x + ab.w - L.ps.padR / 2 - L.ps.bar.w / 2, "short of the scroll bar")
+	T.ok(fr:GetFrameLevel() > F.pageContent:GetFrameLevel(), "over the text")
+	T.ok(fr:GetFrameLevel() < F.pageGrip:GetFrameLevel(), "under the bar's grip")
+	T.ok(not fr:IsMouseEnabled(), "clicks go through")
+	ns.ScrollPage(10000)
+	T.eq(fr:IsShown(), false, "at the end: nothing more, no fade")
+	ns.ScrollPage(-10)
+	T.ok(fr:IsShown(), "more below again")
+	ns.SelectQuest(2741)
+	if F.pageHeight <= L.ps.h then
+		T.eq(fr:IsShown(), false, "a page that fits: no fade")
+	end
+end)
+
+T.test("the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page", function()
+	local ns = open(6184)
+	local L, F = ns.Layout, ns.F
+	local thumb = F.pageThumb
+	T.ok(thumb:IsShown(), "a bar: the page overflows")
+	local tb, ab = box(ns, thumb), box(ns, F.pageArea)
+	near(tb.w, L.ps.bar.w, "3 wide")
+	near(ab.x + ab.w - (tb.x + tb.w), L.ps.padR / 2 - L.ps.bar.w / 2, "centred in the right margin")
+	WOW.Advance(0.1)
+	T.eq(thumb:GetAlpha(), 0, "hidden at rest")
+	WOW.mouseOver[F.page] = true
+	WOW.Advance(1)
+	T.eq(thumb:GetAlpha(), 1, "shown with the pointer on the page")
+	WOW.mouseOver[F.page] = nil
+	WOW.Advance(1)
+	T.eq(thumb:GetAlpha(), 0, "gone when it leaves")
+	ns.ScrollPage(40)
+	near(ab.x + ab.w - (box(ns, thumb).x + box(ns, thumb).w), L.ps.padR / 2 - L.ps.bar.w / 2, "kept there on a scroll")
+end)
+
+T.test("the scroll bars fade in softly and are gone at once when the pointer leaves", function()
+	local ns = open(6184)
+	local F, FD = ns.F, ns.Layout.barFade
+	local thumb = F.pageThumb
+	WOW.Advance(0.1)
+	WOW.mouseOver[F.page] = true
+	WOW.Advance(FD.inT / 2) -- the next check (a 0.05 s phase), then part of the fade in
+	local a = thumb:GetAlpha()
+	T.ok(a > 0 and a < 1, "part way in: " .. a)
+	WOW.Advance(FD.inT)
+	T.eq(thumb:GetAlpha(), 1, "in")
+	WOW.mouseOver[F.page] = nil
+	WOW.Advance(0.05) -- the next check
+	T.eq(thumb:GetAlpha(), 0, "gone at the first check after the pointer leaves")
+	WOW.mouseOver[F.page] = true
+	WOW.Advance(FD.inT / 2)
+	WOW.mouseOver[F.page] = nil
+	WOW.Advance(0.05)
+	T.eq(thumb:GetAlpha(), 0, "gone mid fade too")
+	WOW.mouseOver[F.page] = true
+	WOW.Advance(1)
+	T.eq(thumb:GetAlpha(), 1, "and back in")
+end)
+

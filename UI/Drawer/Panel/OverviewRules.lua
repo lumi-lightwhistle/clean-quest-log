@@ -205,13 +205,45 @@ function Logic.LeadReward(groups, total)
 	return lead, before
 end
 
-function Logic.LeadLine(lead, total, cur)
-	local on = "you're on " .. tostring(cur or "?")
-	if lead and lead.n ~= total then
-		return "Step " .. lead.n .. " of " .. total .. DOT .. on
+-- How many items the steps before the lead give (the Overview's "Along the way" row).
+function Logic.AlongCount(before)
+	local n = 0
+	for _, g in ipairs(before) do
+		n = n + #g.items
 	end
-	local prog = tostring(total) .. " steps" .. DOT .. on
-	return lead and ("At the end" .. DOT .. prog) or prog
+	return n
+end
+
+-- Where the Overview's content ends (tab body units): the lead's lines, or the Along the way row under them.
+function Logic.OverviewLow(lead, along, TB)
+	local O = TB.over
+	if not lead then
+		return TB.top + TB.adv
+	end
+	if along > 0 then
+		return O.before.y + O.before.iconY + O.before.icon
+	end
+	return TB.top + O.subY + TB.adv
+end
+
+-- The chain tabs' height: T.h with an Along the way row, else fitted to the Overview (the strip `lead` under it, its
+-- rule, the numbers `gap` from the rule and the foot, room for a foot line `edge`); never more than T.h (the user,
+-- 14 Dec 2026: "fit the content").
+function Logic.TabsH(lead, along, T, edge)
+	local TB = T.tabs
+	local S = TB.over.strip
+	if along > 0 then
+		return T.h
+	end
+	return math.min(T.h, TB.body + Logic.OverviewLow(lead, along, TB) + S.lead + T.rule.h + 2 * S.gap + S.inkH
+		+ (edge or 0))
+end
+
+function Logic.LeadLine(lead, total, cur)
+	if lead then
+		return "Reward for step " .. tostring(lead.n) -- the header says which step you're on (the user, 14 Dec 2026)
+	end
+	return tostring(total) .. " steps" .. DOT .. "you're on " .. tostring(cur or "?")
 end
 
 ----------------------------------------

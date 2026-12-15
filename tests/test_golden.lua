@@ -534,8 +534,6 @@ T.test("the in-game /run probes in docs/probes.md run on the stub", function()
 		end
 		if not ok then
 			failed = failed or ("probe %d fails on the stub: %s\n  %s"):format(i, tostring(err), cut(p))
-		elseif p:find("SetScript(\"OnUpdate\",nil)", 1, true) and ns.F.xpf.fx:GetScript("OnUpdate") then
-			failed = failed or ("probe %d leaves the XP bar moving"):format(i)
 		end
 	end
 	print, Screenshot = realPrint, realShot

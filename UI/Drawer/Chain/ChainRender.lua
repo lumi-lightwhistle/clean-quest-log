@@ -83,6 +83,7 @@ end
 local function drawScroll(total)
 	local S = ns.S
 	S.drawerOff = ns.SlimScroll(F.drawerContent, F.drawerArea, F.drawerThumb, nil, S.drawerOff, total, areaH())
+	ns.CentreSlimThumb(F.drawerThumb)
 end
 
 function ns.ScrollDrawer(d)
@@ -202,16 +203,34 @@ local function chainSig(chain)
 	return table.concat(parts, "|")
 end
 
--- Map mode's chain (UI/Frame/MapChain.lua): the panel and rows drawn, then the box sized to them (a drawer: as tall
--- as its content, never past the map; the tab: the page under its tabs) and drawn again when it moved.
+-- Map mode's chain (UI/Frame/MapChain.lua): the panel drawn, the box sized to it and the rows (a drawer: as tall as
+-- its content, never past the map; the tab: the page under its tabs), the rows drawn, the box again. The box goes
+-- first from the rows' last total, so a panel that changed height (the chain tabs fit the Overview) moves it before
+-- the rows draw; a moved box takes the chain's panel along (ns.ShiftTray) without drawing it again.
+local function trayNow()
+	F.inDrawerRender = true
+	ns.RenderTray()
+	F.inDrawerRender = false
+end
+
+local function placeBox() -- true when it moved
+	if not ns.PlaceMapChain(L.wing.sub.h + (F.drawerTotal or 0) + (F.trayLift or 0)) then
+		return false
+	end
+	if not ns.ShiftTray() then
+		trayNow()
+	end
+	return true
+end
+
 local function mapChain(chain)
+	trayNow()
+	if F.drawerTotal then
+		placeBox()
+	end
 	for _ = 1, 3 do
-		F.inDrawerRender = true
-		ns.RenderTray()
-		F.inDrawerRender = false
 		renderChain(chain)
-		local need = L.wing.sub.h + (F.drawerTotal or 0) + (F.trayLift or 0)
-		if not ns.PlaceMapChain(need) then
+		if not placeBox() then
 			return
 		end
 	end

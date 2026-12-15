@@ -1,14 +1,15 @@
--- ideas: the 14 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy
+-- ideas: the 13 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy
 -- toolbar and Ready badge, gone with the toolbar and the badge in build 1, Wax seal, gone with the drawer's tab in
--- build 2, and End caps and Shimmer, gone with the old XP bar in the cleanup): the mock's chip
+-- build 2, End caps and Shimmer, gone with the old XP bar in the cleanup, and Spark, dropped with the XP bar's new look,
+-- 14 Dec 2026): the mock's chip
 -- names, groups and order, all on by default; the cog's menu
 -- (Layout, Look, Quest chain, Map, Quest list, 14 Dec 2026; the idea groups and Turn all on left it, 13 Dec); every switch re-applies only what
 -- it touches; and each idea's off state looks like the mock with that chip off (index.html 234-328).
 
-local IN = { "spark", "light", "icons", "rules", "dropcap", "burn", "path", "trim" }
+local IN = { "light", "icons", "rules", "dropcap", "burn", "path", "trim" }
 local FR = { "search", "warm", "shade", "edges", "gild", "knots" }
 -- The mock's chip labels (index.html 393-457).
-local LABELS = { spark = "Spark", light = "Row light", icons = "Type icons",
+local LABELS = { light = "Row light", icons = "Type icons",
 	rules = "Ink rules", dropcap = "Drop cap", burn = "Edge burn", path = "Chain path",
 	trim = "Panel trim", search = "Search box", warm = "Warm stone",
 	shade = "Top light", edges = "Dark edges", gild = "Polished frame", knots = "Title knots" }
@@ -71,9 +72,9 @@ local function rgb(region, getter)
 end
 
 ----------------------------------------
-T.test("the 14 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on",
+T.test("the 13 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on",
 	function()
-		local ns = open(6184, { ideas = { spark = false, light = "yes", gone = false } })
+		local ns = open(6184, { ideas = { search = false, light = "yes", spark = false, gone = false } })
 		local want = {}
 		for _, k in ipairs(IN) do
 			want[#want + 1] = k .. ":in:" .. LABELS[k]
@@ -87,10 +88,13 @@ T.test("the 14 ideas: the mock's chips in its order and groups, all on by defaul
 			T.ok(ns.IDEA_APPLY[idea.key], "an applier for " .. idea.key)
 		end
 		T.eq(table.concat(got, " | "), table.concat(want, " | "))
-		T.eq(ns.Idea("spark"), false, "a saved false stays")
+		T.eq(ns.Idea("search"), false, "a saved false stays")
+		T.eq(ns.IDEA_APPLY.spark, nil, "a saved switch for the dropped spark is ignored")
 		T.eq(CleanQuestLogDB.ideas.light, true, "a saved non-boolean falls back to on")
 		for _, k in ipairs(FR) do
-			T.eq(CleanQuestLogDB.ideas[k], true, k .. " defaults on")
+			if k ~= "search" then
+				T.eq(CleanQuestLogDB.ideas[k], true, k .. " defaults on")
+			end
 		end
 		T.eq(CleanQuestLogDB.schema, 1)
 	end)
@@ -100,9 +104,11 @@ T.test("the 14 ideas: the mock's chips in its order and groups, all on by defaul
 -- tests/harness.lua's T.FakeMenu records it.
 local TREE = {
 	Layout = "r:Quest log on the left | r:Quest log on the right | t:Picking a quest | r:Split list and quest"
-		.. " | r:Swap (like Blizzard)",
+		.. " | r:Swap (like Blizzard) | t:Swap opens and goes back | r:At once | r:Crossfade | r:Slide and fade"
+		.. " | c:Sound on open and back",
 	Look = "t:Quest list | r:Clean | r:Blizzard | t:Quest page | r:Clean | r:Blizzard | t:Rewards | r:Clean"
-		.. " | r:Blizzard | r:Blizzard + chain's end | c:Pin rewards to the bottom | b:(Blizzard's rewards only)",
+		.. " | r:Blizzard | r:Blizzard + chain's end | c:Pin rewards to the bottom"
+		.. " | t:XP bar dividers | r:Bronze posts | r:Hairlines",
 	["Quest chain"] = "t:Show it | r:By the list | r:Far side of the map | r:As a tab on the quest | t:Step text"
 		.. " | r:What to do | r:Where | t:Show step text on | r:Your step and the one picked | r:Unfinished steps"
 		.. " | r:Every step | t:Step markers | r:Numbered | r:Plain | c:XP on each step",
@@ -114,7 +120,7 @@ local TREE = {
 T.test("the cog's menu: six groups, plain labels; no idea entries, no Frame group; ticks switch live", function()
 	local m = T.FakeMenu()
 	local ns = open()
-	ns.F.cog:GetScript("OnClick")(ns.F.cog)
+	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
 	T.eq(m.opened, 1)
 	T.eq(m.owner, ns.F.cog)
 	T.eq(m.Shape(m.items), "t:Clean Quest Log | b:Layout | b:Look | b:Quest chain | b:Map | b:Quest list")
@@ -125,19 +131,35 @@ T.test("the cog's menu: six groups, plain labels; no idea entries, no Frame grou
 	local zoom = m.Find(m.items, "Map", "The game's map can't be zoomed by add-ons")
 	T.eq(zoom.enabled, false, "the zoom note greyed")
 	T.eq(#zoom.items, 0)
-	T.eq(m.Find(m.items, "Look", "(Blizzard's rewards only)").enabled, false)
+	T.eq(m.Find(m.items, "Look", "(Blizzard's rewards only)"), nil, "the pin is ours too: no note")
 	-- the ideas left the menu (13 Dec 2026) but keep their switches
 	T.eq(m.Find(m.items, "Spark"), nil)
 	T.eq(m.Find(m.items, "Turn all on"), nil)
-	local sp = ns.F.xpf.sparkL -- the XP bar FINAL's spark (every theme since F6)
-	T.ok(sp:IsShown(), "spark on")
-	ns.SetIdea("spark", false)
-	T.eq(ns.Idea("spark"), false)
-	T.eq(CleanQuestLogDB.ideas.spark, false, "saved")
-	T.eq(sp:IsShown(), false, "spark hidden at once")
+	local sb = ns.F.search
+	T.ok(sb:IsShown(), "search box on")
+	ns.SetIdea("search", false)
+	T.eq(ns.Idea("search"), false)
+	T.eq(CleanQuestLogDB.ideas.search, false, "saved")
+	T.eq(sb:IsShown(), false, "search box hidden at once")
 	ns.SetAllIdeas(true)
-	T.eq(ns.Idea("spark"), true)
-	T.ok(sp:IsShown(), "spark back")
+	T.eq(ns.Idea("search"), true)
+	T.ok(sb:IsShown(), "search box back")
+	-- Look > XP bar dividers: db.xpDividers "posts" (unset) / "lines", the bar redrawn at once, the menu kept open
+	local div = m.Block(m.Find(m.items, "Look").items, "XP bar dividers")
+	T.eq(#div, 2)
+	T.eq(div[1].isSel(), true, "bronze posts by default")
+	T.eq(ns.db.xpDividers, nil, "nothing saved yet")
+	local Y = ns.F.xpf
+	T.ok(Y.posts[1]:IsShown(), "posts")
+	T.eq(div[2].setSel(), MenuResponse.Refresh)
+	T.eq(ns.db.xpDividers, "lines", "saved")
+	T.ok(div[2].isSel() and not div[1].isSel(), "hairlines ticked")
+	T.ok(Y.lines[1][1]:IsShown() and not Y.posts[1]:IsShown(), "hairlines at once")
+	ns.db.xpDividers = "bogus"
+	T.eq(ns.XPDividers(), "posts", "a bad saved value: posts")
+	div[1].setSel()
+	T.eq(ns.db.xpDividers, "posts")
+	T.ok(Y.posts[1]:IsShown() and not Y.lines[1][1]:IsShown(), "posts again")
 	-- Quest chain: "XP on each step", on by default, saved
 	local cxp = m.Find(m.items, "Quest chain", "XP on each step")
 	T.eq(cxp.isSel(), true, "step XP on by default")
@@ -188,20 +210,17 @@ end)
 T.test("the cog's checkboxes keep the old saved values: rewards pin, the pick's area, hover; the radios too", function()
 	local m = T.FakeMenu()
 	local ns = open()
-	ns.F.cog:GetScript("OnClick")(ns.F.cog)
-	-- Look > Pin rewards to the bottom: db.mapRwPin "pin" / "flow" (unset), greyed while the rewards are ours
+	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
+	-- Look > Pin rewards to the bottom: db.mapRwPin "pin" (unset, the default since 14 Dec 2026) / "flow"; ours and
+	-- Blizzard's block alike
 	local pin = m.Find(m.items, "Look", "Pin rewards to the bottom")
-	T.eq(pin.isSel(), false, "flow by default")
-	T.eq(type(pin.enabled), "function", "greyed by a function the menu polls")
-	T.eq(pin.enabled(), false, "grey with our rewards")
-	T.eq(m.Block(m.Find(m.items, "Look").items, "Rewards")[2].setSel(), MenuResponse.Refresh)
-	T.eq(CleanQuestLogDB.mapRewards, "bz")
-	T.eq(pin.enabled(), true, "live with Blizzard's block")
+	T.eq(pin.isSel(), true, "pinned by default")
+	T.eq(pin.enabled, nil, "never greyed")
 	T.eq(pin.setSel(), MenuResponse.Refresh)
-	T.eq(CleanQuestLogDB.mapRwPin, "pin", "on = pin")
-	T.eq(pin.isSel(), true)
-	pin.setSel()
 	T.eq(CleanQuestLogDB.mapRwPin, "flow", "off = flow")
+	T.eq(pin.isSel(), false)
+	pin.setSel()
+	T.eq(CleanQuestLogDB.mapRwPin, "pin", "on = pin")
 	-- Map > Show quest areas with: db.mapAreas "questie" (the default with Questie, unset) / "bz" / "both"
 	local areas = m.Block(m.Find(m.items, "Map").items, "Show quest areas with")
 	T.eq(#areas, 3)
@@ -239,7 +258,7 @@ T.test("the cog without Questie: Map's areas a greyed line, no radios; no Questi
 	local m = T.FakeMenu()
 	local ns = open()
 	Questie = nil -- its database alone doesn't count
-	ns.F.cog:GetScript("OnClick")(ns.F.cog)
+	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
 	T.eq(m.Shape(m.items), "t:Clean Quest Log | b:Layout | b:Look | b:Quest chain | b:Map | b:Quest list")
 	local map = m.Find(m.items, "Map").items
 	T.eq(m.Shape(map), "b:Quest areas: the game's own (Questie adds every quest) | c:Hovering a quest in the list"
@@ -316,15 +335,6 @@ T.test("each switch re-applies only what it touches; no change, no work; a hidde
 ----------------------------------------
 -- Off states
 ----------------------------------------
-T.test("XP bar: spark", function()
-	local ns = open()
-	T.ok(ns.F.xpf.sparkL:IsShown(), "the bar's spark on")
-	ns.SetIdea("spark", false)
-	T.eq(ns.F.xpf.sparkL:IsShown(), false, "the bar's spark off")
-	ns.SetAllIdeas(true)
-	T.ok(ns.F.xpf.sparkL:IsShown(), "back on")
-end)
-
 T.test("Row light: the selected band orange and its title in the quest's colour; white 7 % hover; no page fade",
 	function()
 		local ns = open(92069)
@@ -517,17 +527,17 @@ T.test("all off, then Turn all on: every idea back, each part re-applied once", 
 	local ns = open(6184)
 	ns.SetAllIdeas(false)
 	local F = ns.F
-	T.ok(not F.xpf.sparkL:IsShown() and not F.search:IsShown() and hidden(F.knots)
-		and not F.pageBlocks.rule.knot:IsShown() and not F.pageBlocks.cap:IsShown(), "all off")
+	T.ok(not F.search:IsShown() and hidden(F.knots)
+		and not F.pageBlocks.rule.line:IsShown() and not F.pageBlocks.cap:IsShown(), "all off")
 	local calls = counting(ns)
 	ns.SetAllIdeas(true)
-	for _, name in ipairs({ "RenderXP", "RenderList", "RenderPage", "RenderDrawer", "RenderToolbar",
+	for _, name in ipairs({ "RenderList", "RenderPage", "RenderDrawer", "RenderToolbar",
 		"ApplyFrameIdeas", "ApplyListIdeas", "ApplyPageIdeas" }) do
 		T.ok(calls[name] and calls[name] >= 1, name)
 	end
 	T.eq(calls.RenderPage, 1, "the page once")
 	T.eq(calls.ApplyFrameIdeas, 1, "the frame once")
 	T.eq(calls.RenderAll, nil)
-	T.ok(F.xpf.sparkL:IsShown() and F.search:IsShown() and hidden(F.knots)
-		and F.pageBlocks.rule.knot:IsShown() and F.pageBlocks.cap:IsShown(), "all on")
+	T.ok(F.search:IsShown() and hidden(F.knots)
+		and F.pageBlocks.rule.line:IsShown() and F.pageBlocks.cap:IsShown(), "all on")
 end)

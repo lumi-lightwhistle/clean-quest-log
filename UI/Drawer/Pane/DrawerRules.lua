@@ -12,8 +12,27 @@ function Logic.StepTitle(r)
 	return "[" .. tostring(r.level or "?") .. "] " .. (r.title or "?")
 end
 
--- "What to do": the step's objective cut to its first sentence, before "and bring ..." or ", then ...", without an
--- ending place ("in Dolanaar"). nil for no text.
+-- "What to do": the step's objective cut to its first sentence, before "and bring ..." or ", then ...", without the
+-- giver's lead-in ("Commander Althea Ebonlocke of Darkshire wants you to kill ..." is "Kill ...") and without an ending
+-- place ("in Dolanaar", "in the eastern ..."): the chain panel round, 14 Dec 2026. nil for no text.
+-- A lead-in counts after a name: capitalised, no pronoun ("Tell her she wants you to stay" is kept). On QuestieDB's
+-- 5,338 objectives: 224 of the 225 with a lead-in go (the other one's is past its first sentence).
+local LEAD_IN = { " wants you to ", " needs you to ", " would like you to ", " wishes you to " }
+local PRONOUN = { he = true, she = true, it = true, they = true, i = true, we = true, who = true, that = true,
+	which = true, you = true, someone = true, everyone = true, nobody = true }
+
+local function giverLead(pre)
+	if not pre:find("^%u") then
+		return false
+	end
+	for w in pre:lower():gmatch("[%a']+") do
+		if PRONOUN[w] then
+			return false
+		end
+	end
+	return true
+end
+
 function Logic.ShortObjective(s)
 	if type(s) ~= "string" then
 		return nil
@@ -27,8 +46,17 @@ function Logic.ShortObjective(s)
 		end
 	end
 	s = s:sub(1, cut - 1)
+	low = s:lower()
+	for _, w in ipairs(LEAD_IN) do
+		local i = low:find(w, 1, true)
+		if i and i <= 80 and giverLead(s:sub(1, i - 1)) then
+			s = s:sub(i + #w)
+			s = s:sub(1, 1):upper() .. s:sub(2)
+			break
+		end
+	end
 	cut = #s + 1
-	for _, p in ipairs({ "%s+in%s+the%s+%u", "%s+in%s+%u", "%s+at%s+the%s+%u", "%s+at%s+%u", "%s+atop%s+%u" }) do
+	for _, p in ipairs({ "%s+in%s+the%s+", "%s+in%s+%u", "%s+at%s+the%s+%u", "%s+at%s+%u", "%s+atop%s+%u" }) do
 		local i = s:find(p)
 		if i and i > 1 and i < cut then
 			cut = i

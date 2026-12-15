@@ -16,7 +16,8 @@ local function box(ns, region)
 	local l, t, r, b = WOW.AbsRect(region)
 	local P = ns.Layout.ps
 	local dx = (P.x + P.padL + P.contentW) - (MOCK_X + MOCK_W)
-	return { x = l - wl - dx, y = wt - t - (P.y - D["div#ps"].y), w = r - l, h = t - b }
+	-- the page's top pad was the mock's 13 (the page review's "Compact" made it L.ps.padT)
+	return { x = l - wl - dx, y = wt - t - (P.y - D["div#ps"].y) - (P.padT - 13), w = r - l, h = t - b }
 end
 
 -- The page text's full width (Map mode's).

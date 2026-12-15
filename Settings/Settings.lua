@@ -47,16 +47,33 @@ function ns.LoadSettings()
 	db.mapList = db.mapList == "bz" and "bz" or nil
 	db.mapPage = db.mapPage == "bz" and "bz" or nil
 	db.mapRewards = (db.mapRewards == "bz" or db.mapRewards == "bzc") and db.mapRewards or nil
-	db.mapRwPin = db.mapRwPin == "pin" and "pin" or nil
+	db.mapRwPin = (db.mapRwPin == "pin" or db.mapRwPin == "flow") and db.mapRwPin or nil
 	-- Map mode's marks (MM4): what draws the quest areas on the docked map (unset: Questie's glow with Questie, else the
 	-- game's), and the list's hover (unset: on). The pick's area, the hover's glow and its skip (mapShows,
 	-- mapHoverGlow, mapGlowSkip) went 14 Dec for the one choice, as Other quests (mapOthers) went before.
 	db.mapAreas = MAP_AREAS[db.mapAreas] and db.mapAreas or nil
 	db.mapShows, db.mapOthers, db.mapHoverGlow, db.mapGlowSkip = nil, nil, nil, nil
 	db.mapHover = db.mapHover == "off" and "off" or nil
+	-- The settings window's own (15 Dec 2026, the user's pick): unset = today's look and feel. The XP bar, two sounds
+	-- and the window's section links off (false); the scale and the quest spacing in range. Glides (glide) went the same
+	-- day (the user: every glide smooth; the open / back motion the window's one animation setting).
+	db.glide = nil
+	for _, key in ipairs({ "xpShow", "soundWindow", "soundFocus", "showSections" }) do
+		if db[key] ~= false then
+			db[key] = nil
+		end
+	end
+	if db.repMedal ~= false then -- the reputation medallion: unset = shown
+		db.repMedal = nil
+	end
+	for key, n in pairs(ns.NUMS) do
+		local v = ns.SnapNumber(key, db[key])
+		db[key] = (v and v ~= n.default) and v or nil
+	end
 	db.schema = ns.SCHEMA
 	CleanQuestLogDB = db
 	ns.db = db
+	ns.Layout.SetRowGap(ns.ListGap())
 
 	local cdb = rawget(_G, "CleanQuestLogCharDB")
 	if type(cdb) ~= "table" then
@@ -151,18 +168,54 @@ local PICKS = {
 	-- Where the picked quest goes: "split" (the list over the page, the grip between) or "swap" (Blizzard's: its page in
 	-- the list's place, Back returns; UI/Frame/Swap.lua).
 	mapSel = { choices = { split = true, swap = true }, default = "split", redraw = "ApplyMode", always = true },
+	-- How Swap's page opens and goes back (UI/Frame/SwapMotion.lua; the user's picks, 15 Dec 2026): "instant" (as
+	-- before), "fade" (a crossfade) or "slide" (slide and fade; the default); a change snaps any motion under way.
+	swapMotion = { choices = { instant = true, fade = true, slide = true }, default = "slide",
+		redraw = "StopSwapMotion", always = true },
+	-- The book's sound as the page opens and goes back with that motion (on by default; the user, 15 Dec 2026).
+	swapSound = { bool = true, redraw = "StopSwapMotion" },
 	-- Map mode's looks (MM3): the list "cql" (ours) or "bz" (Blizzard's bars, UI/List/ListBz.lua); the page "cql" or
 	-- "bz" (no drop cap, no ink rules); the rewards "cql", "bz" (Blizzard's block, UI/Page/PageRewardsBz.lua) or "bzc"
-	-- (with the chain's end); Blizzard's block "flow" (at the page's end) or "pin" (fixed at its foot).
+	-- (with the chain's end); the rewards "pin" (fixed at the page's foot, the default since the pinned-rewards round,
+	-- 14 Dec 2026) or "flow" (at the page's end), ours and Blizzard's block alike.
 	mapList = { choices = { cql = true, bz = true }, default = "cql", redraw = "RenderList" },
 	mapPage = { choices = { cql = true, bz = true }, default = "cql", redraw = "RenderPage" },
 	mapRewards = { choices = { cql = true, bz = true, bzc = true }, default = "cql", redraw = "RenderPage" },
-	mapRwPin = { choices = { flow = true, pin = true }, default = "flow", redraw = "RenderPage" },
+	mapRwPin = { choices = { flow = true, pin = true }, default = "pin", redraw = "RenderPage" },
 	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest areas (MAP_AREAS; ns.MapAreas says "bz" without
 	-- Questie); hovering a list row "on" (the hovered quest shown too) or "off".
 	mapAreas = { choices = MAP_AREAS, default = "questie", redraw = "RenderMarks" },
 	mapHover = { choices = { on = true, off = true }, default = "on", redraw = "RenderMarks" },
+	-- The XP bar's dividers (the user, 14 Dec 2026: both offered): "posts" (the bronze D4 posts; the default) or "lines"
+	-- (hairlines: a dark and a light screen pixel over the fill).
+	xpDividers = { choices = { posts = true, lines = true }, default = "posts", redraw = "RenderXP" },
+	-- The settings window's own (UI/Options/; the user, 15 Dec 2026): the XP bar shown (off: the footer cut away,
+	-- Core/Layout/Settings.lua); the log's open / close sounds and the focus / track clicks' (App/Lifecycle.lua,
+	-- UI/List/RowFocus.lua); the window's section links.
+	xpShow = { bool = true, redraw = "ApplyMode", always = true },
+	soundWindow = { bool = true },
+	soundFocus = { bool = true },
+	showSections = { bool = true },
+	-- The rewards' reputation medallion (UI/Page/PageRewards.lua; the user, 15 Dec 2026): shown by default.
+	repMedal = { bool = true, redraw = "RenderPage" },
 }
+
+-- The settings window's sliders: min, max, step, default; redraw always. The window's scale in % (ns.ApplyScale) and
+-- the quest spacing in units over the list's 18 (L.SetRowGap).
+ns.NUMS = {
+	scale = { min = 80, max = 120, step = 5, default = 100, redraw = "ApplyScale" },
+	listGap = { min = 0, max = 6, step = 1, default = 0, redraw = "ApplyListGap" },
+}
+
+-- A slider's value on its steps and in its range (nil: not a number). Loading and the setters share it.
+function ns.SnapNumber(field, v)
+	local n = ns.NUMS[field]
+	v = tonumber(v)
+	if not (n and v) or v ~= v then
+		return nil
+	end
+	return math.max(n.min, math.min(n.max, math.floor((v - n.min) / n.step + 0.5) * n.step + n.min))
+end
 
 -- The saved value, or the default when unset or not one of the choices (a bool only counts when it isn't the default).
 local function getter(field)
@@ -191,11 +244,38 @@ local function setter(field)
 		else
 			ns.db[field] = v and true or false
 		end
-		if p.always or (ns.frame and ns.frame:IsShown()) then
+		if p.redraw and (p.always or (ns.frame and ns.frame:IsShown())) then
 			ns[p.redraw]()
 		end
 	end
 end
+
+-- A slider's number: the saved value, else the default.
+local function number(field)
+	local n = ns.NUMS[field]
+	return function()
+		local v = ns.db and ns.db[field]
+		return type(v) == "number" and v or n.default
+	end
+end
+
+-- Saves a number snapped to its step and held in range (the default unsaved), then redraws.
+local function setNumber(field)
+	local n, get = ns.NUMS[field], number(field)
+	return function(v)
+		v = ns.db and ns.SnapNumber(field, v)
+		if not v or v == get() then -- a drag within one step: nothing to save or redraw
+			return
+		end
+		ns.db[field] = v ~= n.default and v or nil
+		ns[n.redraw]()
+	end
+end
+
+ns.Scale = number("scale")
+ns.SetScale = setNumber("scale")
+ns.ListGap = number("listGap")
+ns.SetListGap = setNumber("listGap")
 
 ns.ListXP = getter("listXP")
 ns.SetListXP = setter("listXP")
@@ -215,6 +295,10 @@ ns.MapChain = getter("mapChain")
 ns.SetMapChain = setter("mapChain")
 ns.MapSel = getter("mapSel")
 ns.SetMapSel = setter("mapSel")
+ns.SwapMotion = getter("swapMotion")
+ns.SetSwapMotion = setter("swapMotion")
+ns.SwapSound = getter("swapSound")
+ns.SetSwapSound = setter("swapSound")
 ns.MapList = getter("mapList")
 ns.SetMapList = setter("mapList")
 ns.MapPage = getter("mapPage")
@@ -234,3 +318,36 @@ end
 ns.SetMapAreas = setter("mapAreas")
 ns.MapHover = getter("mapHover")
 ns.SetMapHover = setter("mapHover")
+ns.XPDividers = getter("xpDividers")
+ns.SetXPDividers = setter("xpDividers")
+ns.XPShow = getter("xpShow")
+ns.SetXPShow = setter("xpShow")
+ns.SoundWindow = getter("soundWindow")
+ns.SetSoundWindow = setter("soundWindow")
+ns.SoundFocus = getter("soundFocus")
+ns.SetSoundFocus = setter("soundFocus")
+ns.ShowSections = getter("showSections")
+ns.SetShowSections = setter("showSections")
+ns.RepMedal = getter("repMedal")
+ns.SetRepMedal = setter("repMedal")
+
+----------------------------------------
+-- Reset to defaults (the settings window's foot): every pick, slider and idea back to its default, then one redraw.
+-- The window's place, the grip's split, the selection and the closed zones are kept.
+----------------------------------------
+function ns.ResetSettings()
+	local db = ns.db
+	if not db then
+		return
+	end
+	for field in pairs(PICKS) do
+		db[field] = nil
+	end
+	for field in pairs(ns.NUMS) do
+		db[field] = nil
+	end
+	for _, idea in ipairs(ns.IDEAS) do
+		db.ideas[idea.key] = true
+	end
+	ns.ApplyAllSettings()
+end

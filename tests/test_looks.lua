@@ -95,13 +95,15 @@ T.test("the four looks: saved, validated at load, unknown values dropped to the 
 	T.eq(CleanQuestLogDB.mapList, nil)
 	T.eq(CleanQuestLogDB.mapRewards, nil)
 	T.eq(CleanQuestLogDB.mapRwPin, nil)
-	T.eq(ns2.MapRwPin(), "flow")
+	T.eq(ns2.MapRwPin(), "pin", "pinned by default (the pinned-rewards round, 14 Dec 2026)")
+	open({ mapRwPin = "flow" })
+	T.eq(CleanQuestLogDB.mapRwPin, "flow", "a chosen flow kept")
 end)
 
 T.test("the cog: Look > Quest list, Quest page, Rewards, Pin rewards to the bottom; they keep the menu open", function()
 	local m = T.FakeMenu()
 	local ns = open()
-	ns.F.cog:GetScript("OnClick")(ns.F.cog)
+	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
 	local look = m.Find(m.items, "Look").items
 	local function texts(title)
 		local out = {}
@@ -112,8 +114,8 @@ T.test("the cog: Look > Quest list, Quest page, Rewards, Pin rewards to the bott
 	end
 	T.eq(texts("Quest list"), "Clean | Blizzard")
 	T.eq(texts("Quest page"), "Clean | Blizzard")
-	T.eq(texts("Rewards"), "Clean | Blizzard | Blizzard + chain's end | Pin rewards to the bottom | (Blizzard's rewards only)",
-		"the note while the rewards are ours")
+	T.eq(texts("Rewards"), "Clean | Blizzard | Blizzard + chain's end | Pin rewards to the bottom",
+		"the pin for ours and Blizzard's block alike")
 	local list = m.Block(look, "Quest list")
 	T.ok(list[1].isSel(), "ours by default")
 	T.eq(list[2].setSel(), MenuResponse.Refresh, "the menu stays open")
@@ -121,13 +123,10 @@ T.test("the cog: Look > Quest list, Quest page, Rewards, Pin rewards to the bott
 	T.eq(ns.rows[3].kind, "goal", "the list redrawn at once")
 	local pin = m.Find(look, "Pin rewards to the bottom")
 	T.eq(pin.kind, "checkbox")
-	T.eq(type(pin.enabled), "function", "greyed by a function the menu polls")
-	T.eq(pin.enabled(), false, "grey with our rewards")
-	m.Block(look, "Rewards")[2].setSel()
-	T.eq(CleanQuestLogDB.mapRewards, "bz")
-	T.eq(pin.enabled(), true, "live with Blizzard's block")
+	T.eq(pin.enabled, nil, "live with our rewards too")
+	T.ok(pin.isSel(), "pinned by default")
 	T.eq(pin.setSel(), MenuResponse.Refresh)
-	T.eq(CleanQuestLogDB.mapRwPin, "pin")
+	T.eq(CleanQuestLogDB.mapRwPin, "flow")
 	MenuUtil, MenuResponse = nil, nil
 end)
 
@@ -230,14 +229,14 @@ T.test("Blizzard's details: no drop cap, no ink rules; the rest as ours", functi
 	end), "", "no heading rules")
 	ns.SetMapPage("cql")
 	T.ok(B.cap:IsShown(), "ours: the drop cap back")
-	T.ok(B.rule.knot:IsShown(), "and the rule")
+	T.ok(B.rule.line:IsShown(), "and the rule")
 end)
 
 ----------------------------------------
 -- Blizzard's block
 ----------------------------------------
 T.test("Blizzard's block: the band, You will receive (XP, money, items), Choose one of these", function()
-	local ns = open({ mapRewards = "bz" }, 92069, rewards)
+	local ns = open({ mapRewards = "bz", mapRwPin = "flow" }, 92069, rewards)
 	local f = ns.F.rwBz
 	T.ok(f and f:IsShown(), "the block")
 	T.eq(f:GetParent(), ns.F.pageContent, "in the page's flow")
@@ -256,19 +255,19 @@ T.test("Blizzard's block: the band, You will receive (XP, money, items), Choose 
 	T.ok(b.x > a.x)
 	T.near(rel(ns, f.slots[3]).y, a.y + 19 + 3, TOL, "the next row")
 	-- ours left the page
-	T.eq(shown(ns.F.pageBlocks.plates, function()
-		return "p"
-	end), "", "no XP plate of ours")
-	T.eq(shown(ns.F.pageBlocks.cells, function()
-		return "c"
-	end), "", "no cells of ours")
+	T.eq(shown(ns.F.pageBlocks.medals, function()
+		return "m"
+	end), "", "no medallions of ours")
+	T.eq(shown(ns.F.pageBlocks.inks, function()
+		return "i"
+	end), "", "no ink rows of ours")
 	-- the page's foot: the block ends the page
 	local last = ns.F.pageStack[#ns.F.pageStack]
 	T.eq(last.kind, "bzRewards")
 	T.near(ns.F.pageHeight, last.top + last.h, TOL, "the page ends with the block")
 	ns.SetMapRewards("cql")
 	T.eq(f:IsShown(), false, "ours again")
-	T.ok(ns.F.pageBlocks.plates[1]:IsShown())
+	T.ok(ns.F.pageBlocks.medals[1]:IsShown(), "our medallions (in the flow)")
 end)
 
 T.test("Blizzard's, with the chain's end: the last step's items, else its XP; on the last step, the whole chain", function()
@@ -330,10 +329,182 @@ T.test("pinned: the block at the page's foot, the scroll area shorter by it; too
 	T.ok(L.page.h - h < L.bz.rw.minPage, "a short page")
 	T.eq(f:GetParent(), F.pageContent, "the fallback: in the flow")
 	T.near(rel(ns, F.pageArea).h, L.ps.h, TOL)
-	-- ours: the place does nothing
+	-- ours pins its own block instead
 	L.SetSplit(0.4)
 	ns.Relayout()
 	ns.SetMapRewards("cql")
 	T.eq(f:IsShown(), false)
-	T.near(rel(ns, F.pageArea).h, L.ps.h, TOL, "ours: the whole scroll area, pinned or not")
+	T.ok(F.rwPin:IsShown(), "ours pinned")
+end)
+
+-- The medallions' figures shown in a pool, in order.
+local function figures(list)
+	return shown(list, function(m)
+		return m.text:GetText()
+	end)
+end
+
+T.test("ours pinned (the default): at the page's foot under a hairline, the text above shorter; it steps down", function()
+	local ns = open(nil, 92069, rewards)
+	local F, L = ns.F, ns.Layout
+	local f, PN = F.rwPin, L.rw.pin
+	local function check(kind, what)
+		T.ok(f:IsShown(), what .. ": pinned")
+		T.eq(f.kind, kind, what)
+		local foot = L.page.y + L.page.h
+		local b, area = rel(ns, f), rel(ns, F.pageArea)
+		T.near(b.y + b.h, foot, TOL, what .. ": on the page's foot")
+		T.near(area.y + area.h, b.y, TOL, what .. ": the text ends at its top")
+		local room = foot - L.ps.y
+		T.ok(b.h <= math.min(room * PN.share, room - PN.keep) + TOL, what .. ": at most half, four lines kept")
+		local j = rel(ns, f.join)
+		T.near(j.y, b.y, TOL, what .. ": the groove at its top")
+		T.near(j.x - b.x, PN.gx, TOL, what .. ": the groove 6 in from each side")
+		T.near(j.w, L.ps.w - 2 * PN.gx, TOL, what)
+		T.near(j.h, PN.gw + PN.lip, TOL, what .. ": the dark line and its lip")
+		return b
+	end
+	-- the default split: the full block is too tall, so the compact strip (icons, names in tooltips)
+	local b = check("compact", "default split")
+	-- the groove: each line soft (the user, 15 Dec 2026: every divider on the page): two even halves, clear at the ends,
+	-- full only at the middle; the lip a lighter shade of the groove's own brown, not near-white
+	for n, ln in ipairs(f.join.lines) do
+		local l, r = rel(ns, ln.rule[1]), rel(ns, ln.rule[2])
+		local jw = L.ps.w - 2 * PN.gx
+		T.near(l.w, jw / 2, TOL, "line " .. n .. ": its left half")
+		T.near(r.x, l.x + l.w, TOL, "then its right half")
+		T.near(r.x + r.w - l.x, jw, TOL, "to its right end")
+		T.near(l.y - b.y, n == 1 and 0 or PN.gw, TOL, "the lip under the line")
+		local c = n == 1 and ns.C.rwGroove or ns.C.rwLip
+		local g1, g2 = ln.rule[1]._calls.SetGradient, ln.rule[2]._calls.SetGradient
+		T.eq(table.concat({ g1[2].a, g1[3].a, g2[2].a, g2[3].a }, " "), "0 " .. c[4] .. " " .. c[4] .. " 0",
+			"line " .. n .. ": clear, full at the middle, clear")
+	end
+	local function hsl(c)
+		local hi, lo = math.max(c[1], c[2], c[3]), math.min(c[1], c[2], c[3])
+		local l = (hi + lo) / 2
+		return 60 * (c[2] - c[3]) / (hi - lo), (hi - lo) / (1 - math.abs(2 * l - 1)), l -- (red the largest: these browns)
+	end
+	local gh, gs, gl = hsl(ns.C.rwGroove)
+	local lh, ls, ll = hsl(ns.C.rwLip)
+	T.near(lh, gh, 1, "the lip the groove's hue")
+	T.near(ls, gs, 0.02, "and its saturation")
+	T.ok(ll > gl + 0.4 and ll < 0.85, "lighter, not near-white")
+	-- Swap's slide moves the pinned block with the page's text, and puts it back
+	ns.ShiftPin(30)
+	T.near(rel(ns, f).x - b.x, 30, TOL, "slid with the page")
+	T.near(rel(ns, f.clip).x, b.x, TOL, "inside a clip that stays put (nothing past the page's edge)")
+	T.eq(f.clip:GetParent(), F.page)
+	ns.Relayout()
+	T.near(rel(ns, f).x - b.x, 30, TOL, "still, after a draw mid-motion")
+	ns.ShiftPin(0)
+	T.near(rel(ns, f).x, b.x, TOL, "back in place")
+	T.eq(figures(f.B.medals), ns.Logic.Fmt(12400) .. " | 1g 23s 45c", "XP and money pinned")
+	T.eq(figures(F.pageBlocks.medals), "", "none in the flow")
+	T.eq(shown(f.B.rwIcons, function(i)
+		return i.item.name
+	end), "Claw Gloves | Tusk Belt | Hide Scrap", "the choices, then the fixed item")
+	T.ok(f.div:IsShown(), "a divider between them")
+	T.eq(shown(f.B.caps, function(c)
+		return (c:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+	end), "CHOOSE ONE \194\183 1 of 2  \194\183  ALSO 1")
+	WOW.RunScript(f.B.rwIcons[1], "OnEnter")
+	T.ok(#WOW.tooltip.lines > 0, "a name in its tooltip")
+	-- "Rewards" beside the medallions, right-aligned, the rule under the line
+	local hd, m1 = rel(ns, f.head), rel(ns, f.B.medals[1])
+	T.ok(f.head:IsShown() and f.rule:IsShown(), "the heading and its rule")
+	T.near(hd.x - b.x, L.ps.padL, TOL, "Rewards at the column's left")
+	T.ok(m1.x > hd.x + hd.w, "the medallions on its line")
+	T.near(m1.y - b.y, PN.top + (math.max(ns.PageText.head.lh, L.rw.medal.d) - L.rw.medal.d) / 2, TOL, "centred on it")
+	T.eq(shown(F.pageBlocks.heads, function(fs)
+		return fs:GetText()
+	end):find("Rewards", 1, true), nil, "no Rewards heading in the flow")
+	-- the grip at the top: still the strip for these three items (the full block needs 178 of the page's 344 since the
+	-- headers went level, 15 Dec 2026: at most half)
+	L.SetSplit(0.1)
+	ns.Relayout()
+	check("compact", "grip at the top")
+	-- the page alone (Swap's view) gives it its most: the full block, the hollow and the ink rows
+	L.SetSwap("page")
+	ns.Relayout()
+	check("full", "page at its most")
+	T.ok(f.B.hollows[1]:IsShown(), "the hollow")
+	T.eq(shown(f.B.inks, function(i)
+		return i.name:GetText()
+	end), "Claw Gloves | Tusk Belt | Hide Scrap")
+	T.eq(shown(f.B.rwIcons, function()
+		return "i"
+	end), "", "no strip")
+	-- the page at its least: only the medallions stay; the items go to the text's end under a heading
+	L.SetSwap(nil, 0.9)
+	ns.Relayout()
+	check("medals", "page at its least")
+	T.eq(f.head:IsShown() or f.rule:IsShown(), false, "the medallions alone: the heading stays with the items")
+	T.near(rel(ns, f.B.medals[1]).x - rel(ns, f).x, L.ps.padL, TOL, "the medallions at the column's left")
+	T.eq(figures(f.B.medals), ns.Logic.Fmt(12400) .. " | 1g 23s 45c")
+	T.eq(figures(F.pageBlocks.medals), "", "not repeated in the flow")
+	T.eq(shown(F.pageBlocks.inks, function(i)
+		return i.name:GetText()
+	end), "Claw Gloves | Tusk Belt | Hide Scrap", "the items in the flow")
+	local _, heads = shown(F.pageBlocks.heads, function(fs)
+		return fs:GetText()
+	end):gsub("Rewards", "")
+	T.eq(heads, 1, "under their own heading, one in all")
+	-- the flow: the whole block in the page, the whole scroll area
+	ns.SetMapRwPin("flow")
+	T.eq(f:IsShown(), false)
+	T.near(rel(ns, F.pageArea).h, L.ps.h, TOL, "the whole scroll area")
+	T.eq(figures(F.pageBlocks.medals), ns.Logic.Fmt(12400) .. " | 1g 23s 45c", "the medallions in the flow")
+end)
+
+T.test("ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)",
+	function()
+	T.MockLog()
+	local q = WOW.quests[6184]
+	q.choices, q.rewards, q.money = { 3001, 3002 }, { 3003 }, 0 -- XP and reputation: they fit on Rewards' line
+	for id, name in pairs({ [3001] = "Claw Gloves", [3002] = "Tusk Belt", [3003] = "Hide Scrap" }) do
+		WOW.items[id] = { name = name, cached = true, icon = 134400, quality = 2 }
+	end
+	WOW.rewardData[6184] = true
+	T.FakeQuestie({ extra = { [6184] = { reputationReward = { { 72, 250 }, { 47, 100 } } } } })
+	local ns = T.Load({ db = {}, cdb = { selected = 6184 } })
+	ns.Show()
+	local F, L = ns.F, ns.Layout
+	local f = F.rwPin
+	local function repMedal()
+		for _, m in ipairs(f.B.medals) do
+			if m:IsShown() and m.rep then
+				return m
+			end
+		end
+	end
+	local m = repMedal()
+	T.ok(m and m.badge:IsShown(), "two factions: a count on the badge")
+	local hd, mb = rel(ns, f.head), rel(ns, m)
+	T.ok(mb.x > hd.x + hd.w and math.abs((mb.y + mb.h / 2) - (hd.y + hd.h / 2)) < 1, "the medallions on Rewards' line")
+	local badge, rule = rel(ns, m.badge), rel(ns, f.rule[1])
+	T.ok(f.rule:IsShown(), "the rule (items follow)")
+	T.near(rule.y, badge.y + badge.h + L.rules.head.gap, TOL, "the rule a heading's gap under the badge")
+	local h = rel(ns, f).h
+	-- the medallion turned off: no badge, the rule back under the line
+	ns.SetRepMedal(false)
+	T.eq(repMedal(), nil, "the medallion turned off")
+	T.near(rel(ns, f.rule[1]).y - rel(ns, f).y, L.rw.pin.top + L.rw.medal.d + L.rules.head.gap, TOL,
+		"no badge: the rule under the line again")
+	T.ok(rel(ns, f).h < h, "and the block shorter")
+end)
+
+T.test("the pin's rules: at most half, four lines kept; the step-down; rows of boxes", function()
+	local ns = open()
+	local Logic = ns.Logic
+	T.near(Logic.RwPinMax(260, 0.5, 66), 130, TOL, "half")
+	T.near(Logic.RwPinMax(130, 0.5, 66), 64, TOL, "four lines kept on a short page")
+	T.eq(Logic.RwPinPick({ full = 100, compact = 60, medals = 40 }, 120), "full")
+	T.eq(Logic.RwPinPick({ full = 100, compact = 60, medals = 40 }, 70), "compact")
+	T.eq(Logic.RwPinPick({ full = 100, compact = 60, medals = 40 }, 50), "medals")
+	T.eq(Logic.RwPinPick({ full = 100, compact = 60, medals = 40 }, 30), nil, "none fits: the flow")
+	T.eq(Logic.RwPinPick({ full = 100 }, 70), nil, "no items, no strip")
+	T.eq(Logic.RwWrapH({}, 100, 4, 24, 4), 0)
+	T.eq(Logic.RwWrapH({ 24, 24, 24 }, 100, 4, 24, 4), 24, "one row")
+	T.eq(Logic.RwWrapH({ 24, 24, 24, 24 }, 100, 4, 24, 4), 52, "a second row")
 end)

@@ -129,35 +129,51 @@ T.test("a new quest drops the picked place and zone; a zone the quest no longer 
 	T.ok(q, "the model's quest")
 end)
 
-T.test("the page's turn-in line: a map icon where it fits; a click picks the turn-in, the map on its zone", function()
+T.test("the page's turn-in line: the map icon on its left; a click picks the turn-in, the map on its zone", function()
 	local ns = open(92069, opts(WOLVES))
 	local P = ns.F.pageBlocks
 	T.ok(P.metaIcon:IsShown(), "the icon")
-	local vb, ib = box(ns, P.metaVal), box(ns, P.metaIcon)
-	T.near(ib.x, vb.x + vb.w + 4, TOL, "4 after the value")
-	T.near(ib.w, 10, TOL)
-	ns.SetDrawer(false)
+	local kb, ib, LK = box(ns, P.metaKey), box(ns, P.metaIcon), ns.Layout.link
+	T.near(kb.x, ib.x + LK.icon + LK.gap, TOL, "the key after the icon and the chain link's gap")
+	T.near(ib.w, LK.icon, TOL, "the chain link's icon size")
+	local bb, vb = box(ns, P.metaBtn), box(ns, P.metaVal)
+	T.near(bb.x, ib.x, TOL, "the link from the icon")
+	T.near(bb.x + bb.w, vb.x + vb.w, TOL, "to the value's end")
+	ns.SetDrawer(true)
 	P.metaBtn:Click()
-	T.eq(ns.S.want, false, "the chain's wish stays")
+	T.eq(ns.S.want, false, "the chain's drawer shut: the whole map shows (the user, 14 Dec)")
+	T.eq(CleanQuestLogCharDB.drawerWant, false, "saved, as the map's button does")
+	T.eq(ns.DrawerIsOpen(), false)
 	T.eq(ns.S.obj, "end")
 	T.eq(ns.S.mapZ, 16)
 	T.eq(ns.F.mapCtx.ui, AZ_UI, "the map on the turn-in's zone")
-	-- a value too long for the icon: the icon left off, the value still the link. The NPC's name is lengthened so the
-	-- line fits without the icon but not with it (the stub's text is half its size a character).
-	local base = open(6184, opts(WOLVES))
-	local M, Lp = base.Layout.meta, base.Layout.ps
-	local per = base.Type.body / 2
-	local free = Lp.contentW - base.F.pageBlocks.metaKey:GetStringWidth() - M.gap
-	local others = #base.F.pageBlocks.metaVal:GetText() - #"Flint Shadowmore"
-	local name = ("Flint Shadowmore" .. ("e"):rep(80)):sub(1, math.floor(free / per) - others)
-	local ns2 = open(6184, opts(WOLVES), function(F)
-		F.npcs[12425].name = name
-	end)
-	local P2 = ns2.F.pageBlocks
-	T.eq(P2.metaWrap:IsShown(), false, "6184's line still one line")
-	T.eq(P2.metaIcon:IsShown(), false, "no room for the icon")
-	T.ok(P2.metaBtn:IsShown(), "the link")
-	T.near(box(ns2, P2.metaBtn).w, box(ns2, P2.metaVal).w, TOL, "the link covers the value")
+	-- the icons idea off: no icon, the words from the line's start
+	ns.SetIdea("icons", false)
+	T.eq(P.metaIcon:IsShown(), false, "no icon")
+	T.near(box(ns, P.metaKey).x, ib.x, TOL, "the key where the icon was")
+	ns.SetIdea("icons", true)
+end)
+
+T.test("the turn-in line under the pointer: hot blue, underlined, the icon lit; a tooltip says what a click does", function()
+	local ns = open(92069, opts(WOLVES))
+	local P, C = ns.F.pageBlocks, ns.C
+	T.eq(P.metaUnder:IsShown(), false)
+	T.eq(P.metaIconHi:IsShown(), false)
+	P.metaBtn:GetScript("OnEnter")(P.metaBtn)
+	local r, g, b = P.metaKey:GetTextColor()
+	T.near(r + g + b, C.turninHot[1] + C.turninHot[2] + C.turninHot[3], 0.001, "hot blue")
+	T.ok(P.metaUnder:IsShown(), "underlined")
+	T.ok(P.metaIconHi:IsShown(), "the icon lit")
+	T.eq(P.metaIconHi._calls.SetBlendMode[1], "ADD")
+	local lines = WOW.tooltip.lines
+	T.ok(lines[1].text:find("^Turn in to "), "the NPC")
+	T.ok(lines[2].text:find(P.metaBtn.at, 1, true), "where")
+	T.ok(lines[#lines].text:find("^Click to show .+ on the map$"), "what a click does")
+	P.metaBtn:GetScript("OnLeave")(P.metaBtn)
+	T.eq(P.metaUnder:IsShown(), false)
+	T.eq(P.metaIconHi:IsShown(), false)
+	r = P.metaKey:GetTextColor()
+	T.near(r, C.turnin[1], 0.001, "back to blue")
 end)
 
 T.test("Questie still loading: the turn-in link says the map needs Questie and opens nothing", function()

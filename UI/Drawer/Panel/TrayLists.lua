@@ -254,6 +254,6 @@ function K.DrawList(tab, d)
 	K.Begin(p)
 	local total, jump = DRAW[tab](p, d)
 	K.Done(p)
-	F.tabContent:SetHeight(ns.U(math.max(total, L.tray.tabs.bodyH)))
+	F.tabContent:SetHeight(ns.U(math.max(total, K.BodyH())))
 	return total, jump
 end

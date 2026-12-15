@@ -38,7 +38,8 @@ local function tabOff()
 end
 
 local function setTabOff(v)
-	ns.S.tabOff = ns.SlimScroll(F.tabContent, F.tabArea, F.tabThumb, nil, v, F.tabTotal or 0, L.tray.tabs.bodyH)
+	ns.S.tabOff = ns.SlimScroll(F.tabContent, F.tabArea, F.tabThumb, nil, v, F.tabTotal or 0, K.BodyH())
+	ns.CentreSlimThumb(F.tabThumb)
 	return ns.S.tabOff
 end
 
@@ -65,6 +66,8 @@ function K.BuildTabs(card)
 	F.tabOver = over
 	ns.Place(over, tabs, 0, TB.body, T.w, TB.bodyH)
 	F.tabOverPool = K.Pool(over)
+	F.tabStrip = CreateFrame("Frame", nil, over) -- the number strip, over the foot you see (K.PlaceStrip)
+	F.tabStripPool = K.Pool(F.tabStrip)
 	-- the lists' body is the panel's own child so its thumb's grip stays under the seams (L+20)
 	local area = CreateFrame("Frame", nil, F.tray)
 	F.tabArea = area
@@ -76,17 +79,20 @@ function K.BuildTabs(card)
 	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, 0)
 	content:SetSize(U(T.w), U(TB.bodyH))
 	F.tabListPool = K.Pool(content)
+	-- the lists' scroll bar: slim as the chain's (L.lbar), its grip wider, shown only under the pointer
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.tabThumb = thumb
 	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
-	thumb:SetWidth(U(L.thumb.w))
+	thumb:SetWidth(U(L.lbar.w))
 	thumb:Hide()
 	F.tabGrip = ns.ThumbDrag(area, thumb, "tabs", tabOff, setTabOff, function()
-		return F.tabTotal or 0, TB.bodyH
+		return F.tabTotal or 0, K.BodyH()
 	end)
+	F.tabGrip:SetHitRectInsets(-U(L.lbar.hit), -U(L.lbar.hit), 0, 0)
+	ns.HoverThumb(area, thumb)
 	area:EnableMouseWheel(true)
 	area:SetScript("OnMouseWheel", function(_, delta)
-		ns.Glide("tabs", tabOff, setTabOff, -delta * TB.wheel, math.max(0, (F.tabTotal or 0) - TB.bodyH))
+		ns.Glide("tabs", tabOff, setTabOff, -delta * TB.wheel, math.max(0, (F.tabTotal or 0) - K.BodyH()))
 	end)
 end
 
@@ -118,25 +124,24 @@ end
 ----------------------------------------
 -- The strip
 ----------------------------------------
--- A panel narrower than the labels (Map mode's 236) closes their gaps, down to `gapMin`, then starts them at `padL`.
-local function drawStrip(cur, counts)
+-- Spread across the rule: the first label `out` in from its left end, the last `out` in from its right, the gaps
+-- even, the rule's ends square as the gold's (the user, 14 Dec 2026: the same room each side); a panel too narrow
+-- for `gapMin` starts at `padL`. Labels only, no counts (the user, 14 Dec 2026).
+local function drawStrip(cur)
 	local T, TB = L.tray, L.tray.tabs
 	local ws, sum = {}, 0
 	for i, t in ipairs(TABS) do
 		local b = F.tabButtons[i]
 		local on = t[1] == cur
-		local n = counts[t[1]]
-		local s = t[2] .. ((n and n > 0) and (code(on and C.traySub or C.tabCountDim) .. " " .. n .. "|r") or "")
 		b.on = on
 		ns.SetFontSize(b.fs, TB.font)
-		ws[i] = K.Fit(b.fs, s, 9999)
+		ws[i] = K.Fit(b.fs, t[2], 9999)
 		sum = sum + ws[i]
 	end
-	local x, gap = TB.x, TB.gap
-	local room = T.w - T.padR - sum
-	if x + gap * (#TABS - 1) > room then
-		gap = math.max(TB.gapMin, (room - x) / (#TABS - 1))
-		x = math.max(T.padL, math.min(x, room - gap * (#TABS - 1)))
+	local x = T.padL + TB.out
+	local gap = (T.w - T.padR - TB.out - x - sum) / (#TABS - 1)
+	if gap < TB.gapMin then
+		gap, x = TB.gapMin, T.padL
 	end
 	for i, t in ipairs(TABS) do
 		local b = F.tabButtons[i]
@@ -151,7 +156,7 @@ local function drawStrip(cur, counts)
 		end
 		x = x + w + gap
 	end
-	K.SetRule(F.tabRule, F.trayTabs, T.padL, TB.ruleY, T.w - T.padL - T.padR, T.rule.h)
+	K.SetRule(F.tabRule, F.trayTabs, T.padL, TB.ruleY, T.w - T.padL - T.padR, T.rule.h, 0)
 end
 
 ----------------------------------------
@@ -198,28 +203,21 @@ end
 
 K.XPTip, K.RepTip = xpTip, repTip
 
-local function placesTip(box)
-	return function()
-		local g = C.gold
-		GameTooltip:AddLine(box.key == "zones" and (#box.list == 1 and "Zone" or "Zones") or box.label, g[1], g[2], g[3])
-		for _, pl in ipairs(box.list) do
-			local kind = pl.k == 2 and "Raid" or (pl.k == 1 and "Dungeon" or nil)
-			GameTooltip:AddDoubleLine(pl.name .. (kind and (" " .. code(C.gold) .. kind .. "|r") or ""),
-				Logic.StepRange(pl.steps), 1, 1, 1, 0.67, 0.67, 0.67)
-		end
-	end
-end
-
--- The number strip on the foot: boxes as wide as their words, a rule between.
-local function drawNumbers(p, d, low)
-	local T, O = L.tray, L.tray.tabs.over.strip
+-- The number strip on the foot: boxes as wide as their words, a rule between; the words centred between the rule and
+-- the foot (strip `gap` each side of their ink).
+local function drawNumbers(d)
+	local T, O, p = L.tray, L.tray.tabs.over.strip, F.tabStripPool
+	K.Begin(p)
+	K.PlaceStrip()
 	local boxes = Logic.OverviewStrip({ xp = d.xp, rep = d.rep, places = d.places, levels = d.levels })
 	if #boxes == 0 then
+		K.Done(p)
 		return
 	end
 	local room = T.w - T.padL - T.padR
-	local sy = math.max(O.sy, low + 6)
-	K.SetRule(K.Get(p, "rule"), p.parent, T.padL, sy - O.ruleUp, room, T.rule.h)
+	local ink = (F.tabsH or T.h) - L.tray.tabs.body - O.gap - O.inkH -- over the panel's foot (K.PlaceStrip: a line)
+	local sy = ink - O.inkTop
+	K.SetRule(K.Get(p, "rule"), p.parent, T.padL, ink - O.gap - T.rule.h, room, T.rule.h)
 	local made, widths = {}, {}
 	for i, b in ipairs(boxes) do
 		local a, aw = K.Caps(p, b.label, sy, 0)
@@ -252,14 +250,15 @@ local function drawNumbers(p, d, low)
 			K.Solid(p, C.mapLine, 0.45, x - O.gutter / 2 - O.vrule / 2, sy + O.vruleY, O.vrule, O.vruleH) -- alpha: rules
 		end
 		local tip = (b.key == "xp" and xpTip(d)) or ((b.key == "rep" or b.key == "loss") and repTip(d))
-			or (b.list and placesTip(b)) or nil
+			or (b.list and K.PlacesTip(b)) or nil
 		if tip then
 			K.Hit(p, x, sy, widths[i], O.keyAdv + L.tray.tabs.adv, tip)
 		end
 	end
+	K.Done(p)
 end
 
--- The Overview: the reward with its line, Before it, and the strip.
+-- The Overview: the reward with its line, Along the way, and the strip.
 local function drawOverview(d)
 	local p = F.tabOverPool
 	K.Begin(p)
@@ -268,61 +267,57 @@ local function drawOverview(d)
 	local R = T.w - T.padR
 	local y = TB.top
 	local lead, before = Logic.LeadReward(d.groups, d.total)
-	local low
 	if lead then
 		local x = T.padL
-		-- the first item with its tooltip, "+N more" after it
+		-- the first item with its tooltip, "+N" after it (the chain panel round, 14 Dec 2026), every one in its hover
 		local it = lead.items[1]
 		K.Item(p, it, x, y + O.iconY, O.icon)
 		x = x + O.icon + O.nameGap
 		local mfs, mw
 		if #lead.items > 1 then
-			mfs, mw = K.Put(p, "+" .. (#lead.items - 1) .. " more", TB.font, C.trayLabel, y + O.nameY, nil, x)
+			mfs, mw = K.Put(p, "+" .. (#lead.items - 1), TB.font, C.trayLabel, y + O.nameY, nil, x)
 		end
 		local _, nw = K.Put(p, it.name or "", TB.font, K.ItemColour(it), y + O.nameY, nil, x, nil,
 			R - x - (mfs and (mw + O.moreGap) or 0))
 		if mfs then
 			K.Move(p, mfs, x + nw + O.moreGap, y + O.nameY)
+			K.Hit(p, x + nw + O.moreGap, y + O.nameY - 2, mw, TB.font + 4, function()
+				local words = Logic.KindWords(lead) -- "One of" / "One or more": "One of these", "One or more of these"
+				K.ItemsTip((words and words:gsub(" of$", "") or "All") .. " of these", lead.items)
+			end)
 		end
 		K.Put(p, Logic.LeadLine(lead, d.total, d.cur), TB.font, C.traySub, y + O.subY, nil, x, nil, R - x)
-		-- Before it: one icon per item the earlier steps give, the first B.max, then "+N"
+		-- Along the way: one icon per item the earlier steps give, the first B.max, then "+N"; no row when they give
+		-- nothing (the chain panel round, 14 Dec 2026: "Before it · None" read like a missing value)
 		local B = O.before
 		local by = B.y
-		K.Caps(p, "Before it", by + B.labelY, T.padL, B.label)
-		local bx = T.padL + B.label
 		local all = {}
 		for _, g in ipairs(before) do
 			for _, it2 in ipairs(g.items) do
 				all[#all + 1] = { it = it2, dim = g.state == "done", g = g }
 			end
 		end
-		if #all == 0 then
-			K.Put(p, "None", TB.font, C.trayLabel, by + B.noneY, nil, bx, nil, 80)
+		local bx = T.padL + B.label
+		if #all > 0 then
+			local _, lw = K.Caps(p, "Along the way", by + B.labelY, T.padL)
+			bx = T.padL + math.max(B.label, lw + B.labelGap)
 		end
 		for k, e in ipairs(all) do
 			if k > B.max then
 				local more = #all - B.max
 				local _, mw = K.Put(p, "+" .. more, TB.font, C.trayLabel, by + B.iconY + (B.icon - TB.font) / 2, nil, bx)
 				K.Hit(p, bx, by + B.iconY, mw, B.icon, function()
-					local gc = C.gold
-					GameTooltip:AddLine(more .. " more in the Rewards tab", gc[1], gc[2], gc[3])
-					for j = B.max + 1, #all do
-						local c = K.ItemColour(all[j].it)
-						GameTooltip:AddDoubleLine(K.ItemName(all[j].it), "Step " .. all[j].g.n, c[1], c[2], c[3], 0.67, 0.67,
-							0.67)
-					end
+					K.ItemsTip(more .. " more in the Rewards tab", { unpack(all, B.max + 1) }, true)
 				end)
 				break
 			end
 			K.Item(p, e.it, bx, by + B.iconY, B.icon, e.dim)
 			bx = bx + B.icon + B.gap
 		end
-		low = by + B.iconY + B.icon
 	else
 		K.Put(p, Logic.LeadLine(nil, d.total, d.cur), TB.font, C.trayText, y, nil, T.padL, nil, R - T.padL)
-		low = y + TB.adv
 	end
-	drawNumbers(p, d, low)
+	drawNumbers(d)
 	K.Done(p)
 end
 
@@ -334,7 +329,13 @@ local function tabData(chain, rw)
 	local Q = ns.Questie
 	local steps = Logic.ChainSteps(chain, Q.StepPlaces)
 	local places = Logic.ChainPlaces(steps)
-	local groups, count = Logic.RewardGroups(chain, Q.PanelItems, chain.current)
+	-- K.TabsHeight's read, unless an item had no name then: the motion draws later, and a name that loaded in between
+	-- would be missed (its GET_ITEM_INFO_RECEIVED comes before F.tabWant names it)
+	local had = F.tabsGroups or {}
+	local groups, count = had.groups, had.count
+	if had.chain ~= chain or had.unnamed then
+		groups, count = Logic.RewardGroups(chain, Q.PanelItems, chain.current)
+	end
 	F.tabWant = {} -- items drawn without a name: the tabs are drawn again when one loads
 	for _, g in ipairs(groups) do
 		for _, it in ipairs(g.items) do
@@ -377,7 +378,7 @@ function K.RenderTabs(chain, q, rw)
 	local cur = ns.ChainTab()
 	F.trayTabs:Show()
 	F.tabState = cur
-	drawStrip(cur, { route = #d.places, rw = d.count })
+	drawStrip(cur)
 	local list = cur ~= "over"
 	F.tabOver:SetShown(not list)
 	F.tabArea:SetShown(list)
@@ -388,11 +389,12 @@ function K.RenderTabs(chain, q, rw)
 		drawOverview(d)
 		return
 	end
+	ns.Place(F.tabArea, F.tray, 0, TB.body, L.tray.w, K.BodyH()) -- the tabs fitted to the Overview: a shorter body
 	local total, jump = K.DrawList(cur, d)
 	F.tabTotal = total
 	if new then
 		ns.StopGlide("tabs")
-		ns.S.tabOff = math.max(0, math.min(jump or 0, total - TB.bodyH))
+		ns.S.tabOff = math.max(0, math.min(jump or 0, total - K.BodyH()))
 	end
 	setTabOff(ns.S.tabOff)
 end

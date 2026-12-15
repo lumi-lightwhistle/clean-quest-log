@@ -5,14 +5,15 @@ local L = ns.Layout
 local C = ns.C
 local F = ns.F
 
--- The page's text in the type scale (Core/Layout.lua L.type): title, heads, reading (text, goals), body (second lines).
+-- The page's text in the type scale (Core/Layout.lua L.type): title (Morpheus at the title size, Blizzard's QuestTitleFont:
+-- the user, 14 Dec 2026, after a day in Friz),
+-- heads (as written, L.rules.head), reading (text, goals), body (second lines).
 local TY = L.type
 local P = {
 	title = { size = TY.title, lh = TY.adv.title }, body = { size = TY.reading, lh = TY.adv.reading },
 	chip = { size = TY.body, lh = TY.adv.body }, goal = { size = TY.reading, lh = TY.adv.reading },
-	small = { size = TY.body, lh = TY.adv.body }, head = { size = TY.heading, lh = TY.adv.heading },
-	chipGap = { x = 14, y = 3, icon = 4 }, cell = { w = 148.3, h = 38.9, gx = 6, gy = 5 },
-	plate = { icon = 39.4, pad = 4, font = TY.body },
+	small = { size = TY.body, lh = TY.adv.body }, head = { size = TY.reading, lh = L.rules.head.lh },
+	chipGap = { x = 14, y = 3, icon = 4 },
 }
 ns.PageText = P
 
@@ -51,7 +52,7 @@ K.PlacePara = placePara
 
 -- The page's pools (lists in F.pageBlocks), in the order a render hides their unused members: K.MAKE[name](content)
 -- makes a member on demand; a render counts its use in ctx.used, so it makes no closures.
-local POOLS = { "chips", "goals", "heads", "paras", "labels", "cells", "plates", "headRules" }
+local POOLS = { "chips", "goals", "heads", "paras", "headRules", "caps", "inks", "medals", "hollows", "rwIcons" }
 K.MAKE = {}
 
 function K.Next(ctx, name)
@@ -66,8 +67,8 @@ end
 
 function K.EndPools(ctx)
 	for _, name in ipairs(POOLS) do
-		local list = ctx.B[name]
-		for n = (ctx.used[name] or 0) + 1, #list do
+		local list = ctx.B[name] -- the pinned rewards' frame keeps only its own (UI/Page/PageRewardsPin.lua)
+		for n = (ctx.used[name] or 0) + 1, list and #list or 0 do
 			list[n]:Hide()
 		end
 	end
@@ -136,18 +137,14 @@ local function buildArea(f, pane)
 	return area, content
 end
 
--- The slim scroll's track and thumb (dragged through ns.ThumbDrag) and the wheel's glide (L.ps.wheel a notch).
+-- The slim scroll's bar (L.ps.bar; dragged through ns.ThumbDrag, its hit area wider), no track, and the wheel's glide
+-- (L.ps.wheel a notch).
 local function buildScroll(pane, area)
-	local track = area:CreateTexture(nil, "OVERLAY", nil, 1)
-	F.pageTrack = track
-	track:SetColorTexture(C.pageThumb[1], C.pageThumb[2], C.pageThumb[3], 0.12) -- alpha
-	track:SetPoint("TOPRIGHT", area, "TOPRIGHT", 0, 0)
-	track:SetPoint("BOTTOMRIGHT", area, "BOTTOMRIGHT", 0, 0)
-	track:SetWidth(U(L.thumb.w))
+	local B = L.ps.bar
 	local thumb = area:CreateTexture(nil, "OVERLAY", nil, 2)
 	F.pageThumb = thumb
-	thumb:SetColorTexture(C.pageThumb[1], C.pageThumb[2], C.pageThumb[3], 0.72) -- alpha
-	thumb:SetWidth(U(L.thumb.w))
+	thumb:SetColorTexture(C.pageThumb[1], C.pageThumb[2], C.pageThumb[3], 0.65) -- alpha
+	thumb:SetWidth(U(B.w))
 	F.pageGrip = ns.ThumbDrag(area, thumb, "page", function()
 		return K.PageOff()
 	end, function(v)
@@ -155,6 +152,8 @@ local function buildScroll(pane, area)
 	end, function()
 		return F.pageHeight or K.ViewH(), K.ViewH()
 	end)
+	F.pageGrip:SetHitRectInsets(-U(B.hit), -U(B.hit), 0, 0)
+	ns.HoverThumb(pane, thumb)
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
 		local wheel = L.ps.wheel
@@ -163,18 +162,89 @@ local function buildScroll(pane, area)
 	end)
 end
 
+-- The page review's "Soft fade" (14 Dec 2026): the scroll area's last L.ps.fade units fade into the parchment while
+-- there is more below. A copy of the pane's own art (parchment, burn, the two lower corner guards) cut to that strip,
+-- clear at its top and whole at its foot, in a frame over the text; it stops short of the scroll bar's margin.
+local function buildFade(pane, area)
+	local fr = CreateFrame("Frame", nil, area)
+	F.pageFadeFrame = fr
+	fr.raise = 3 -- over the text (+1) and its buttons (+2), under the grip (+4); kept by ns.SetTreeLevel
+	fr:SetFrameLevel(area:GetFrameLevel() + fr.raise)
+	fr.parch = fr:CreateTexture(nil, "BACKGROUND")
+	local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("QuestDetailsBackgrounds")
+	if info and (info.file or info.filename) and info.leftTexCoord and info.rightTexCoord and info.topTexCoord
+		and info.bottomTexCoord then
+		fr.parch:SetTexture(info.file or info.filename)
+		fr.atlas = { info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord }
+	else
+		fr.parch:SetColorTexture(C.parchment[1], C.parchment[2], C.parchment[3], 1)
+	end
+	fr.parch:SetAllPoints(fr)
+	fr.burn = fr:CreateTexture(nil, "BORDER")
+	ns.Media(fr.burn, "PageBurn")
+	fr.burn:SetBlendMode("MOD")
+	fr.burn:SetAllPoints(fr)
+	fr.corners = {}
+	local s, o = L.corner.size, L.corner.out
+	for i, c in ipairs({ { "BOTTOMLEFT", -o, 0, 1 }, { "BOTTOMRIGHT", o, 1, 0 } }) do
+		local t = fr:CreateTexture(nil, "ARTWORK")
+		ns.Media(t, "CornerGuard")
+		t:SetSize(U(s), U(s))
+		t:SetPoint(c[1], pane, c[1], U(c[2]), -U(o))
+		t:SetTexCoord(c[3], c[4], 1, 0)
+		fr.corners[i] = t
+	end
+	for _, t in ipairs({ fr.parch, fr.corners[1], fr.corners[2] }) do
+		if not (CreateColor and pcall(t.SetGradient, t, "VERTICAL", CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1, 0))) then
+			pcall(t.SetGradientAlpha, t, "VERTICAL", 1, 1, 1, 1, 1, 1, 1, 0)
+		end
+	end
+	fr:Hide()
+end
+
+-- Places the fade for a scroll area H high (its strip's texture cut from the pane's art); shown while `more` is below.
+local function placeFade(H, more)
+	local fr = F.pageFadeFrame
+	if not fr then
+		return
+	end
+	if not more then
+		fr:Hide()
+		return
+	end
+	local ps, pg, fade = L.ps, L.page, L.ps.fade
+	local x0, x1 = ps.x - pg.x + 2, ps.x - pg.x + ps.w - ps.padR / 2 - ps.bar.w / 2 - ps.bar.hit
+	local y1 = ps.y - pg.y + H
+	local y0 = y1 - fade
+	if fr.key ~= H .. "/" .. x1 then
+		fr.key = H .. "/" .. x1
+		fr:ClearAllPoints()
+		fr:SetPoint("BOTTOMLEFT", F.pageArea, "BOTTOMLEFT", U(x0 - (ps.x - pg.x)), 0)
+		fr:SetSize(U(x1 - x0), U(fade))
+		local u0, u1, v0, v1 = x0 / pg.w, x1 / pg.w, y0 / pg.h, y1 / pg.h
+		fr.burn:SetTexCoord(u0, u1, v0, v1)
+		local a = fr.atlas
+		if a then
+			fr.parch:SetTexCoord(a[1] + u0 * (a[2] - a[1]), a[1] + u1 * (a[2] - a[1]), a[3] + v0 * (a[4] - a[3]),
+				a[3] + v1 * (a[4] - a[3]))
+		end
+	end
+	fr:Show()
+end
+
 -- The fixed blocks (F.pageBlocks), each built beside its place function: chain link and turn-in line in
 -- PageBlocks.lua, ink rules and drop cap in PageInk.lua; then the pools' empty lists.
 local function buildBlocks(content)
 	local B = {}
 	F.pageBlocks = B
-	B.title = para(content, P.title, C.title, ns.MORPHEUS)
+	B.title = para(content, P.title, C.title, ns.MORPHEUS) -- Blizzard's QuestTitleFont (the user, 14 Dec 2026)
 	B.objective = para(content, P.body, C.ink)
 	K.BuildLink(B, content)
 	K.BuildTurnin(B, content)
 	K.BuildRules(B, content)
 	K.BuildDropCap(B, content)
-	B.chips, B.goals, B.heads, B.paras, B.labels, B.cells, B.plates, B.headRules = {}, {}, {}, {}, {}, {}, {}, {}
+	B.chips, B.goals, B.heads, B.paras, B.headRules = {}, {}, {}, {}, {}
+	B.caps, B.inks, B.medals, B.hollows, B.rwIcons = {}, {}, {}, {}, {} -- the rewards block (UI/Page/PageRewards.lua)
 end
 
 function ns.BuildPage()
@@ -182,6 +252,7 @@ function ns.BuildPage()
 	local pane = buildPane(f)
 	local area, content = buildArea(f, pane)
 	buildScroll(pane, area)
+	buildFade(pane, area)
 	buildBlocks(content)
 	return pane
 end
@@ -205,11 +276,19 @@ function K.PlaceArea(pin)
 	ns.Place(F.pageArea, ns.frame, L.ps.x, L.ps.y, L.ps.w, K.ViewH())
 end
 
--- The page's slim scroll (ns.SlimScroll): area height, page height, track and thumb.
+-- The page's slim scroll (ns.SlimScroll): area height, page height and the bar, moved into the right margin's middle;
+-- then the foot's fade.
 local function drawScroll()
 	local S = ns.S
 	local H = K.ViewH()
-	S.pageOff = ns.SlimScroll(F.pageContent, F.pageArea, F.pageThumb, F.pageTrack, S.pageOff, F.pageHeight or H, H)
+	local total = F.pageHeight or H
+	S.pageOff = ns.SlimScroll(F.pageContent, F.pageArea, F.pageThumb, nil, S.pageOff, total, H)
+	local thumb = F.pageThumb
+	if thumb:IsShown() then
+		local p, rel, rp, _, y = thumb:GetPoint(1)
+		thumb:SetPoint(p, rel, rp, -U(L.ps.padR / 2 - L.ps.bar.w / 2), y)
+	end
+	placeFade(H, total - H - S.pageOff > 0.5)
 end
 
 function ns.ScrollPage(d)

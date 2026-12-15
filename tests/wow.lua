@@ -275,8 +275,15 @@ end
 function methods:IsUsingParentLevel()
 	return self._useParentLevel and true or false
 end
+-- As this client (in game, 14 Dec 2026): a strata's toplevel frames draw in the order they were raised, whatever
+-- their levels; Raise puts the frame last in that order (a counter) and leaves its level.
+WOW.raises = 0
 function methods:Raise()
-	self._level = self._level + 1
+	WOW.raises = WOW.raises + 1
+	self._raised = WOW.raises
+end
+function methods:GetRaisedFrameLevel()
+	return self._raised or 0
 end
 function methods:SetFrameStrata(strata)
 	self._strata = strata
@@ -501,6 +508,14 @@ function methods:GetRight()
 end
 function methods:GetBottom()
 	return edge(self, 4)
+end
+function methods:GetCenter()
+	local l, t, r, b = absRect(self)
+	if not l then
+		return nil
+	end
+	local es = self:GetEffectiveScale()
+	return (l + r) / 2 / es, (t + b) / 2 / es
 end
 function methods:GetRect()
 	local l, t, r, b = absRect(self)
@@ -914,9 +929,30 @@ UIParent._w, UIParent._h = 1365.33, 768
 WorldFrame = newFrame("Frame", "WorldFrame")
 UISpecialFrames = {}
 
--- Esc: CloseAllWindows hides the shown frames listed in UISpecialFrames.
+-- Esc, as Blizzard_GameMenuEsc: the handlers by priority (the first that returns true ends the press), then
+-- CloseAllWindows (AddOnPost): the shown UI panels (here the world map, a "left" panel) and UISpecialFrames.
+GameMenuEscPriority = { Dialog = 1, Menu = 2, Casting = 4, FrameworkPre = 5, Framework = 6, FrameworkPost = 7, AddOn = 8,
+	AddOnPost = 9, AddOnPost2 = 10, World = 11 }
+WOW.escHandlers = {}
+function RegisterGameMenuEscHandler(priority, handler)
+	assert(type(priority) == "number" and type(handler) == "function")
+	table.insert(WOW.escHandlers, { p = priority, fn = handler })
+	table.sort(WOW.escHandlers, function(a, b)
+		return a.p < b.p
+	end)
+end
 function WOW.PressEscape()
+	for _, h in ipairs(WOW.escHandlers) do
+		if h.p < GameMenuEscPriority.AddOnPost and h.fn() then
+			return true
+		end
+	end
 	local closed = false
+	local map = rawget(_G, "WorldMapFrame")
+	if map and map:IsShown() then
+		map:Hide()
+		closed = true
+	end
 	for _, name in ipairs(UISpecialFrames) do
 		local f = _G[name]
 		if f and f:IsShown() then

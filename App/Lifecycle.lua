@@ -32,6 +32,27 @@ function ns.RenderAll()
 	ns.RenderButtons()
 end
 
+-- Every setting at once (the settings window's Reset to defaults, Settings/Settings.lua): the rows' pitch, the scale,
+-- the lay-out, then every draw a setting reaches, as each setter would.
+function ns.ApplyAllSettings()
+	ns.Layout.SetRowGap(ns.ListGap())
+	if not ns.frame then
+		return
+	end
+	ns.StopSwapMotion()
+	ns.ApplyScale()
+	ns.ApplyMode()
+	ns.RenderTray()
+	if ns.frame:IsShown() then
+		ns.RenderAll()
+		ns.RenderToolbar()
+		ns.RenderMarks()
+	end
+	if ns.RefreshOptions then
+		ns.RefreshOptions()
+	end
+end
+
 function ns.OnModel()
 	if ns.frame and ns.frame:IsShown() then
 		ns.RenderAll()
@@ -70,6 +91,9 @@ local function tick()
 end
 
 local function play(kit)
+	if not ns.SoundWindow() then -- the settings window's "Opening and closing the log"
+		return
+	end
 	local id = SOUNDKIT and SOUNDKIT[kit]
 	if id and PlaySound then
 		pcall(PlaySound, id)

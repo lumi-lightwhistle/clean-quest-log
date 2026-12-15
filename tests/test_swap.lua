@@ -51,12 +51,12 @@ local function near(a, b, what)
 	end
 end
 
--- The header's controls (glass, tabs, fold): shown or not, as one string.
+-- The header's controls (glass, tabs, fold): seen or not (Swap hides their frame, F.listCtl), as one string.
 local function controls(ns)
 	local F = ns.F
 	local out = {}
 	for _, k in ipairs({ "searchBtn", "all", "ready", "fold" }) do
-		out[#out + 1] = k .. "=" .. tostring(F[k]:IsShown())
+		out[#out + 1] = k .. "=" .. tostring(F[k]:IsVisible())
 	end
 	return table.concat(out, " ")
 end
@@ -85,7 +85,7 @@ T.test("the setting: saved, validated at load, unknown values dropped; the cog's
 	T.eq(CleanQuestLogDB.mapSel, nil, "an unknown value dropped at load")
 	T.eq(ns.MapSel(), "split", "the default")
 	local m = T.FakeMenu()
-	ns.F.cog:GetScript("OnClick")(ns.F.cog)
+	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
 	local sel = m.Block(m.Find(m.items, "Layout").items, "Picking a quest")
 	T.eq(#sel, 2, "Layout > Picking a quest")
 	T.eq(sel[1].text, "Split list and quest")
@@ -168,7 +168,7 @@ T.test("swap: the list takes the whole box; a click puts the quest's page there 
 	checkPasses(ns, "page")
 end)
 
-T.test("swap: OpenQuest and the row menu open the page; Esc goes back first, then shuts the window", function()
+T.test("swap: OpenQuest and the row menu open the page; Esc shuts the whole window from the page", function()
 	local ns = open({ mapSel = "swap" })
 	local F = ns.F
 	ns.Hide()
@@ -179,14 +179,11 @@ T.test("swap: OpenQuest and the row menu open the page; Esc goes back first, the
 	T.ok(F.page:IsShown() and not F.list:IsShown())
 	WOW.PressEscape()
 	WOW.NextFrame()
-	T.ok(ns.frame:IsShown(), "1: back to the list, the window stays")
-	T.eq(ns.SwapView(), "list")
-	T.ok(F.list:IsShown())
-	WOW.PressEscape()
-	WOW.NextFrame()
-	T.eq(ns.frame:IsShown(), false, "2: the window")
+	T.eq(ns.frame:IsShown(), false, "one Esc: the whole window, from the page")
 	-- the row menu's Show on map opens the page too
 	ns.Show()
+	T.eq(ns.SwapView(), "page", "reopened where it was, as after the X")
+	ns.SwapBack()
 	local items = {}
 	MenuUtil = { CreateContextMenu = function(owner, gen)
 		local root = {}
@@ -204,6 +201,83 @@ T.test("swap: OpenQuest and the row menu open the page; Esc goes back first, the
 	T.eq(ns.S.sel, 6804)
 	T.eq(ns.SwapView(), "page")
 	MenuUtil = nil
+end)
+
+T.test("swap: a right-click on the quest's side goes Back; the map keeps Blizzard's; the Back tip says so", function()
+	local ns = open({ mapSel = "swap" })
+	local F = ns.F
+	local function rightUp(f, over, button)
+		WOW.mouseOver[f] = over
+		WOW.RunScript(f, "OnMouseUp", button or "RightButton")
+		WOW.mouseOver[f] = nil
+	end
+	local function reopen()
+		otherRow(ns):Click()
+		T.eq(ns.SwapView(), "page")
+	end
+	reopen()
+	for _, key in ipairs({ "page", "pageStrip", "listHead" }) do
+		rightUp(F[key], true, "LeftButton")
+		T.eq(ns.SwapView(), "page", key .. ": a left-click stays")
+		rightUp(F[key], false)
+		T.eq(ns.SwapView(), "page", key .. ": let go off it, stays")
+		rightUp(F[key], true)
+		T.eq(ns.SwapView(), "list", key .. ": a right-click goes back")
+		T.ok(F.list:IsShown() and not F.page:IsShown(), key)
+		reopen()
+	end
+	rightUp(F.mmMap, true)
+	T.eq(ns.SwapView(), "page", "the map's host: not ours to take (Blizzard's right-click zooms out there)")
+	-- the Back button's tooltip
+	WOW.RunScript(F.swapBack, "OnEnter")
+	local lines = WOW.tooltip.lines
+	T.eq(lines[1].text, "Back to the list")
+	T.eq(lines[2].text, "Or right-click the quest page")
+	WOW.RunScript(F.swapBack, "OnLeave")
+	-- in split a right-click does nothing
+	ns.SetMapSel("split")
+	rightUp(F.page, true)
+	T.eq(ns.SwapView(), nil)
+	T.ok(F.list:IsShown() and F.page:IsShown())
+end)
+
+T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas", function()
+	local ns = open({ mapSel = "swap" })
+	local F, L = ns.F, ns.Layout
+	local Wh = L.mm.swap.hint
+	otherRow(ns):Click()
+	local back, word, mouse = F.swapBack, F.swapOr, F.swapMouse
+	T.ok(word and mouse, "built with Back")
+	T.eq(word:GetText(), "or")
+	T.eq(mouse:GetAtlas(), "newplayertutorial-icon-mouse-rightbutton")
+	T.eq(word:GetParent(), back, "regions of the button: shown and hidden with it")
+	T.eq(mouse:GetParent(), back)
+	local b, w, m = rel(ns, back), rel(ns, word), rel(ns, mouse)
+	T.near(w.x, b.x + b.w + Wh.gap, TOL, "'or' a gap after Back")
+	T.near(m.x, w.x + w.w + Wh.word, TOL, "the mouse after 'or'")
+	T.near(m.w, Wh.glyph, TOL)
+	T.near(m.h, Wh.glyph, TOL)
+	local mid = b.y + b.h / 2
+	T.near(w.y + w.h / 2, mid, TOL, "'or' on Back's centre line")
+	T.near(m.y + m.h / 2, mid, TOL, "the mouse on Back's centre line")
+	local where = F.swapWhere
+	T.eq(where:GetText(), "the quest page")
+	T.eq(where:GetParent(), back)
+	local p = rel(ns, where)
+	T.near(p.x, m.x + m.w + Wh.word, TOL, "'the quest page' after the mouse")
+	T.near(p.y + p.h / 2, mid, TOL, "on Back's centre line")
+	T.ok(p.x + p.w < L.mmBox.panelX + L.mm.panel, "inside the panel's width")
+	back:Click()
+	T.eq(back:IsShown(), false, "gone with Back on the list")
+	-- no atlas: no hint, Back as before
+	WOW.missingAtlas["newplayertutorial-icon-mouse-rightbutton"] = true
+	ns = open({ mapSel = "swap" })
+	otherRow(ns):Click()
+	T.ok(ns.F.swapBack:IsShown())
+	T.eq(ns.F.swapOr, nil, "no 'or' without the mouse")
+	T.eq(ns.F.swapMouse, nil)
+	T.eq(ns.F.swapWhere, nil)
+	WOW.missingAtlas["newplayertutorial-icon-mouse-rightbutton"] = nil
 end)
 
 T.test("switching back to split restores the list over the page, the grip and the header", function()

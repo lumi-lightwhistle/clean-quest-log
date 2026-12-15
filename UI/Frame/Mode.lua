@@ -73,11 +73,11 @@ local function buildMax(f)
 	b:SetScript("OnClick", bigMap)
 end
 
--- The maximise button left of the lock (Layout mm.max, `gap` before the lock).
+-- The maximise button right beside the close box (Layout mm.max: L.SetMapLayout puts the lock and cog left of it).
 function ns.PlaceTitleButtons()
 	if F.maxBtn then
 		local X = L.mm.max
-		ns.Place(F.maxBtn, ns.frame, L.lock.x - X.gap - X.w, L.close.y, X.w, X.h)
+		ns.Place(F.maxBtn, ns.frame, X.x, L.close.y, X.w, X.h)
 	end
 end
 
@@ -100,8 +100,9 @@ local function buildBand(f)
 		end
 	end
 	F.mmNav = nav
-	-- where the crumbs go: ours, or the docked map's own nav bar (UI/Frame/MapDock.lua)
+	-- where the crumbs go: ours, or the docked map's own nav bar; and the docked map's filter button (UI/Frame/MapDock.lua)
 	F.mmCrumbSlot = CreateFrame("Frame", nil, band)
+	F.mmFilterSlot = CreateFrame("Frame", nil, band)
 	band.text = ns.Text(band, L.mm.crumb.font, C.gold)
 	band.text:SetShown(nav == nil)
 end
@@ -166,19 +167,28 @@ function ns.PlaceMapMode()
 	ns.PlaceBox(band, f, B.band)
 	local cap = B.band.h - H.line
 	band.fill:SetHeight(U(cap))
-	local x = (B.side == "right") and R.ring or R.pad
-	local w = math.min(B.band.w - x - R.padR, 600)
-	ns.Place(F.mmCrumbSlot, band, x, (cap - R.bar) / 2, w, R.bar)
+	-- the bar centred in the band (flush with its fill); the filter button at the band's end, centred in the fill
+	-- (both at R.scale: their sizes are Blizzard's, times it here; our own nav bar's place is in its own units)
+	local x, Fl, s = (B.side == "right") and R.ring or R.pad, R.filter, R.scale
+	local size = Fl.size * s
+	local w = math.min(B.band.w - x - Fl.r - size - Fl.gap * s, 600)
+	local y = (cap - R.bar * s) / 2
+	ns.Place(F.mmCrumbSlot, band, x, y, w, R.bar * s)
 	if F.mmNav then
-		ns.Place(F.mmNav, band, x, (cap - R.bar) / 2, w, R.bar)
+		F.mmNav:SetScale(s)
+		ns.Place(F.mmNav, band, x / s, y / s, w / s, R.bar)
 	end
+	ns.Place(F.mmFilterSlot, band, B.band.w - Fl.r - size, (cap - size) / 2, size, size)
 	ns.Anchor(band.text, "LEFT", band, "TOPLEFT", U(x), -U(cap / 2))
 	local G, Z = B.grip, L.mm.grip
-	local hit = Z.hit
-	ns.Place(F.mmGrip, f, G.x, G.y + G.h / 2 - hit / 2, G.w, hit)
-	ns.Place(F.mmGrip.seam, F.mmGrip, 0, (hit - G.h) / 2, G.w, G.h)
-	ns.Place(F.mmGrip.glow, F.mmGrip, 0, (hit - G.h) / 2 - 1, G.w, G.h + 2)
-	ns.Place(F.mmGrip.pill, F.mmGrip, (G.w - Z.pill.w) / 2, (hit - Z.pill.h) / 2, Z.pill.w, Z.pill.h)
+	-- the grip takes the mouse well past the rod (up into the list, down into the page), across the panel
+	local up, down = Z.reach.list, B.tabs and Z.reach.tabs or Z.reach.page
+	local rodY = up + (G.h - Z.rod.h) / 2
+	ns.Place(F.mmGrip, f, G.x, G.y - up, G.w, up + G.h + down)
+	ns.Place(F.mmGrip.seam, F.mmGrip, 0, up, G.w, G.h)
+	ns.Place(F.mmGrip.glow, F.mmGrip, 0, up - 1, G.w, G.h + 2)
+	ns.Place(F.mmGrip.rod, F.mmGrip, 0, rodY, G.w, Z.rod.h)
+	ns.Place(F.mmGrip.over, F.mmGrip, 0, rodY, G.w, Z.rod.h)
 end
 
 ----------------------------------------
@@ -203,6 +213,7 @@ function ns.ApplyMode()
 	end
 	local left, top = f:GetLeft(), f:GetTop()
 	L.SetMapLayout({ side = ns.MapSide(), split = ns.MapSplit(), chain = ns.MapChain(), swap = ns.SwapView() })
+	L.CutFooter(not ns.XPShow()) -- the XP bar off: the window closes up under the panes (Core/Layout/Settings.lua)
 	if not first and left and top then
 		f:ClearAllPoints()
 		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)

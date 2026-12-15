@@ -42,26 +42,13 @@ function I.ApplyToggleKeys()
 end
 
 ----------------------------------------
--- Esc: a hidden catcher in UISpecialFrames; each Esc hides it and its OnHide takes one step: the abandon popup, Swap's
--- quest page (back to the list, UI/Frame/Swap.lua), then the whole window. The Map pane is never a step (saved as
--- cdb.drawerWant).
+-- Esc: a hidden catcher in UISpecialFrames; one Esc closes the whole window, as one piece: the abandon popup, Swap's
+-- quest page, the Map pane (saved as cdb.drawerWant) and the docked map go with it (the user, 14 Dec 2026: "escape
+-- should just exit the entire thing"). The game's Esc (CloseAllWindows) shuts its UI panels, the docked map with them,
+-- and UISpecialFrames in the same press, so no step could keep the map. Never RegisterGameMenuEscHandler from here: its
+-- table.sort runs in our code and the game's own Esc handlers then run tainted (in game, 14 Dec 2026: SpellStopCasting
+-- and SpellStopTargeting refused on every Esc).
 ----------------------------------------
-local function escStep()
-	if F.popup and F.popup:IsShown() then
-		ns.Abandon.Close()
-	elseif ns.SwapOpen() then
-		ns.SwapBack()
-	else
-		ns.Hide()
-		return
-	end
-	C_Timer.After(0, function()
-		if ns.frame:IsShown() and not I.esc:IsShown() then
-			I.esc:Show()
-		end
-	end)
-end
-
 ----------------------------------------
 -- Arrow keys: override bindings only while over the list (not while Swap's quest page hides it), out of combat; a
 -- secure owner clears them on combat.
@@ -111,7 +98,7 @@ function I.BuildKeys()
 		if self.quiet or not ns.frame:IsShown() then
 			return
 		end
-		escStep()
+		ns.Hide() -- Esc: the whole window, in one press
 	end)
 
 	local owner = CreateFrame("Frame", "CleanQuestLogArrowOwner", WorldFrame, "SecureHandlerStateTemplate")

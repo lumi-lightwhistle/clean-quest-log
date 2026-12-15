@@ -32,7 +32,7 @@ function ns.BuildTray()
 	ns.PlaceBox(tray, ns.frame, T)
 	tray:EnableMouse(true)
 	tray:SetClipsChildren(true)
-	F.trayPlate = ns.PlateSection(tray, T.w, T.h)
+	F.trayPlate, F.trayShade = ns.PlateSection(tray, T.w, T.h)
 	ns.BuildPlaces(tray)
 	local card = CreateFrame("Frame", nil, tray)
 	F.trayCard = card
@@ -325,7 +325,7 @@ end
 local function chainCard(t, q, chain, info)
 	local T, W, S, foot = L.tray, L.wing, ns.S, L.TrayFoot() -- foot: the lip, or Map mode's chain box's foot
 	ns.HidePlaces()
-	local want = math.max(T.h, cardHeight(t))
+	local want = t.state == "chain" and chain and K.TabsHeight(chain) or math.max(T.h, cardHeight(t))
 	local h = ns.TrayMotion(S.sel .. ":" .. tostring(S.pick) .. ":" .. tostring(S.obj), want, function()
 		renderCard(t, q, chain, info.rewards)
 	end)

@@ -223,6 +223,33 @@ T.test("the thumb drags: the list follows the pointer directly, clamped; the dra
 	T.eq(S.sel, 7261, "the drag never changes the selection")
 end)
 
+T.test("the list's thumb: slim, and shown only while the pointer is on the list or the thumb is dragged (as the page's)", function()
+	local ns = open(7261)
+	local F = ns.F
+	T.ok(F.listThumb:IsShown(), "a thumb: the list overflows")
+	local L = ns.Layout
+	local tl, _, tr = WOW.AbsRect(F.listThumb)
+	local _, _, ar = WOW.AbsRect(F.listArea)
+	T.near((tr - tl) / L.k, L.lbar.w, 0.01, "slim: as wide as the page's bar")
+	T.near((ar - tr) / L.k, (L.thumb.w - L.lbar.w) / 2, 0.01, "in the middle of the thumb's slot")
+	-- the grip's wider hit rect (SetHitRectInsets -lbar.hit each side) is in the golden frame trees
+	WOW.Advance(0.1)
+	T.eq(F.listThumb:GetAlpha(), 0, "hidden at rest")
+	T.ok(F.listGrip:IsShown() and F.listGrip:IsMouseEnabled(), "its grip still takes a drag")
+	WOW.mouseOver[F.list] = true
+	WOW.Advance(1)
+	T.eq(F.listThumb:GetAlpha(), 1, "shown with the pointer on the list")
+	WOW.mouseOver[F.list] = nil
+	WOW.Advance(1)
+	T.eq(F.listThumb:GetAlpha(), 0, "gone when it leaves")
+	WOW.RunScript(F.listGrip, "OnMouseDown", "LeftButton")
+	WOW.Advance(1)
+	T.eq(F.listThumb:GetAlpha(), 1, "kept while dragged")
+	WOW.RunScript(F.listGrip, "OnMouseUp", "LeftButton")
+	WOW.Advance(1)
+	T.eq(F.listThumb:GetAlpha(), 0, "gone when the drag ends off the list")
+end)
+
 T.test("a quest row click selects it; a header click shuts and opens its zone for this character", function()
 	local ns = open(6184)
 	rowFor(ns, 6804):Click()
@@ -385,14 +412,22 @@ T.test("the list header's row: the search glass, then All, a rule, Ready and the
 	T.ok(a0 > s1, "All right of the glass")
 	T.near(r0, a1 + L.head.divider.w, 1e-6, "Ready after the rule")
 	T.near(r1, f0 - L.listHead.foldGap, 1e-6, "Ready 3.3 before the fold button")
-	T.near(f1, L.listHead.x + L.listHead.w - L.listHead.endGap, 1e-6, "the fold button at the right end")
-	T.near(f1 - f0, 20, 1e-6)
-	-- the fold button: minus while every zone is open, plus once one is shut
+	-- under the close box (Map mode, map left): its face's size, sharing its right edge
+	local X = L.close
+	T.near(f1, X.x + X.w - X.rim, 1e-6, "the fold button's right edge is the close box's")
+	T.near(f1 - f0, X.w - 2 * X.rim, 1e-6, "as big as the close box's face")
+	-- the fold button: minus while every zone is open, plus once one is shut; its tip follows, under the mouse too
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphMinus")
+	F.fold:GetScript("OnEnter")(F.fold)
+	T.eq(WOW.tooltip.lines[1].text, "Collapse all")
 	F.fold:Click()
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphPlus", "all shut: it opens them")
+	T.ok(GameTooltip:IsOwned(F.fold), "the tip stays")
+	T.eq(WOW.tooltip.lines[1].text, "Expand all", "and says what a click does now")
 	F.fold:Click()
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphMinus")
+	T.eq(WOW.tooltip.lines[1].text, "Collapse all")
+	F.fold:GetScript("OnLeave")(F.fold)
 end)
 
 ----------------------------------------
@@ -453,7 +488,7 @@ T.test("right-click on a quest row: the game's menu for that quest; Track flips;
 	T.eq(log.owner, row)
 	T.eq(ns.S.sel, 6184, "a right-click doesn't select")
 	local track = ns.IsTracked(q.id) and "Untrack" or "Track"
-	T.eq(shape(log), q.title .. " | " .. track .. " | Share quest (off) | Abandon | Link in chat | -- | Show on map (off)"
+	T.eq(shape(log), q.title .. " | " .. track .. " | Focus | Share quest (off) | Abandon | Link in chat | -- | Show on map (off)"
 		.. " | -- | Collapse this zone", "solo: Share greyed; no Questie: no map")
 	pick(log, track)
 	T.eq(ns.IsTracked(q.id), track == "Track")
@@ -549,7 +584,7 @@ T.test("Show on map selects the quest; Show quest chain also opens its chain", f
 	MenuUtil = nil
 end)
 
-T.test("Link in chat; the chat-link click links with the chat box open; a shift-click tracks and selects", function()
+T.test("Link in chat; the chat-link click links with the chat box open; a shift-click only tracks", function()
 	local log = fakeMenu()
 	local ns = open(6184)
 	local id = ns.M.quests[2].id
@@ -591,7 +626,7 @@ T.test("Link in chat; the chat-link click links with the chat box open; a shift-
 	WOW.watches = {}
 	WOW.RunScript(rowFor(ns, id), "OnClick", "LeftButton")
 	T.eq(ns.IsTracked(id), true, "shift-click tracks")
-	T.eq(ns.S.sel, id, "and selects, as the game's log")
+	T.eq(ns.S.sel, 6184, "and doesn't select (Forever's Blizzard log)")
 	IsShiftKeyDown = shift
 	IsModifiedClick = function(k)
 		return k == "QUESTWATCHTOGGLE"

@@ -1,12 +1,11 @@
--- Clean Quest Log: the 14 ideas: the registry, what each re-applies, switching them live, and the cog's menu. The
+-- Clean Quest Log: the 13 ideas: the registry, what each re-applies, switching them live, and the cog's menu. The
 -- switch writes db.ideas (Settings/ owns the saved variables).
 local _, ns = ...
 
 ----------------------------------------
--- The 14 ideas (every one defaults on; old saved switches for removed ideas are ignored)
+-- The 13 ideas (every one defaults on; old saved switches for removed ideas are ignored)
 ----------------------------------------
 ns.IDEAS = {
-	{ key = "spark", label = "Spark", group = "in" },
 	{ key = "light", label = "Row light", group = "in" },
 	{ key = "icons", label = "Type icons", group = "in" },
 	{ key = "rules", label = "Ink rules", group = "in" },
@@ -29,7 +28,6 @@ end
 ----------------------------------------
 ----------------------------------------
 ns.IDEA_APPLY = {
-	spark = { "RenderXP" },
 	light = { "RenderList" }, -- selected row band and title; hovers and the page fade read it when they happen
 	icons = { "RenderList", "RenderPage" },
 	rules = { "RenderPage" }, dropcap = { "RenderPage" },
@@ -108,6 +106,9 @@ end
 local SIDES = { { key = "left", label = "Quest log on the left" }, { key = "right", label = "Quest log on the right" } }
 -- Where the picked quest goes (UI/Frame/Swap.lua).
 local SELS = { { key = "split", label = "Split list and quest" }, { key = "swap", label = "Swap (like Blizzard)" } }
+-- How Swap's page opens and goes back (UI/Frame/SwapMotion.lua).
+local MOTIONS = { { key = "instant", label = "At once" }, { key = "fade", label = "Crossfade" },
+	{ key = "slide", label = "Slide and fade" } }
 -- The looks (MM3): ours ("cql") or Blizzard's list, page and rewards block.
 local LOOKS = { { key = "cql", label = "Clean" }, { key = "bz", label = "Blizzard" } }
 local REWARDS = { { key = "cql", label = "Clean" }, { key = "bz", label = "Blizzard" },
@@ -123,6 +124,8 @@ local AREAS = { { key = "questie", label = "Questie" }, { key = "bz", label = "B
 local ROWS = { { key = "mine", label = "Your step and the one picked" }, { key = "open", label = "Unfinished steps" },
 	{ key = "all", label = "Every step" } }
 local BEADS = { { key = "num", label = "Numbered" }, { key = "flat", label = "Plain" } }
+-- The XP bar's dividers (db.xpDividers).
+local DIVIDERS = { { key = "posts", label = "Bronze posts" }, { key = "lines", label = "Hairlines" } }
 
 -- A block of radios in sub for one saved field, under `title` (nil: none); `stay` keeps the menu open.
 local function radios(sub, title, list, get, set, stay)
@@ -169,24 +172,21 @@ local function note(sub, text)
 	end
 end
 
--- The rewards' pin matters only for Blizzard's block.
-local function bzRewards()
-	return ns.MapRewards() ~= "cql"
-end
-
 local GROUPS = {
 	{ "Layout", function(sub)
 		radios(sub, nil, SIDES, ns.MapSide, ns.SetMapSide)
 		radios(sub, "Picking a quest", SELS, ns.MapSel, ns.SetMapSel)
+		radios(sub, "Swap opens and goes back", MOTIONS, ns.SwapMotion, ns.SetSwapMotion, true)
+		check(sub, "Sound on open and back", ns.SwapSound, ns.SetSwapSound, nil, nil, function()
+			return ns.SwapMotion() ~= "instant" -- "At once" is silent
+		end)
 	end },
 	{ "Look", function(sub)
 		radios(sub, "Quest list", LOOKS, ns.MapList, ns.SetMapList, true)
 		radios(sub, "Quest page", LOOKS, ns.MapPage, ns.SetMapPage, true)
 		radios(sub, "Rewards", REWARDS, ns.MapRewards, ns.SetMapRewards, true)
-		check(sub, "Pin rewards to the bottom", ns.MapRwPin, ns.SetMapRwPin, "pin", "flow", bzRewards)
-		if not bzRewards() then
-			note(sub, "(Blizzard's rewards only)")
-		end
+		check(sub, "Pin rewards to the bottom", ns.MapRwPin, ns.SetMapRwPin, "pin", "flow") -- ours and Blizzard's block
+		radios(sub, "XP bar dividers", DIVIDERS, ns.XPDividers, ns.SetXPDividers, true)
 	end },
 	{ "Quest chain", function(sub)
 		radios(sub, "Show it", CHAINS, ns.MapChain, ns.SetMapChain)

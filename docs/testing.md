@@ -13,9 +13,9 @@ the break check).
 | A colour, a texture or art | `make_art.py --check`; `media_usage.py` | a look; new TGAs: `AGENTS.md` step 4 |
 | Events, live updates, details (`Data/Snapshot.lua`, `Details.lua`) | live, details, snapshot, dispatch | an objective ticking up |
 | Keys, Esc, OpenQuest, show / hide (`App/Keys.lua`, `Lifecycle.lua`) | keys, select | L, Esc order, arrows |
-| Tracker clicks (`App/Redirect.lua`) | redirect | a tracker click opens this window |
+| The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | The abandon popup, the buttons (`UI/Popups/Abandon.lua`, `UI/Footer/Buttons.lua`) | abandon | open the popup, Cancel |
-| Map mode: dock, grip, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap.lua`) | mapmode, mapchain, marks, swap | the docked map, the grip, the chain button |
+| Map mode: dock, grip, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, mapchain, marks, swap* | the docked map, the grip, the chain button |
 | The chain pane, the selection panel, its tabs (`UI/Drawer/`) | chainrows, tray, overview, mapchain | a chain: rows, a pick, the tabs |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | An idea switch | ideas, plus the area's suite | the cog menu: that idea off and on |
@@ -28,7 +28,7 @@ Combat (bindings, protected calls, the selected quest) goes on the user's list: 
 ## Offline suites (`tests/`)
 `python tools/runtests.py [suite ...]` runs each test in a fresh Lua 5.1 state (lupa): `tests/wow.lua`, then
 `tests/harness.lua`, the suite and the test. `-v` lists the passes; `-j N` runs N suites at once
-(default up to 8). Today 31 suites, 315 tests. Each suite's tests: `docs/map/tests-*.md`.
+(default up to 8). Each suite's tests: `docs/map/tests-*.md`.
 
 Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files, then fires ADDON_LOADED
 and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`); `T.MockLog(filter)` the mock's quests;
@@ -55,10 +55,11 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 | check | `/cql check` and `/cql check <questID>` offline, in pixels |
 | details | text and rewards cached only when confirmed and named; combat |
 | ideas | the 14 switches, the cog menu, live switching, every off state |
+| focus | quest icon, tick box: clicks, watch limit, menu |
 | keys | the L key, bindings across combat, Esc order, arrows |
 | layout | `Core/Layout.lua`'s base boxes against the mock's; the built window at Map mode's |
 | list | search, All, counts, empty and no-match rows, closed zones, Ready |
-| looks | Map mode's looks: Blizzard's bars, details, rewards block (chain's end), pinned or flow |
+| looks | Map mode's Blizzard bars, details, rewards block (chain's end), pinned or flow |
 | live | the 0.5 s follow-up, 1 s watchdog, a quest turning ready on its page |
 | mapmode | Map mode: boxes, the window, the note, grip, cog, max, saved, dock |
 | marks | the docked map: Questie / Blizzard / Both, no doubling, zone |
@@ -67,16 +68,16 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (`tools/boxes_f
 | maprules | the map's pure rules: goals to objectives, zones, areas, view, edge, groups |
 | overview | the chain panel's tabs (Overview, Route, Rewards, XP & rep), their rules |
 | pagefx | ink rules and the drop cap against the mock |
-| redirect | tracker requests open this window, shut the game's; combat, gamepad, map |
+| redirect | each way into the game's log opens this window, map docked, panel parked |
 | select | Up / Down, reveal, clicks, the wheel, OpenQuest, the tabs, the fold button |
 | snapshot | grouping, ready, counts, ready XP, tags, goals, the membership report |
 | spoken | Read aloud: the button, binding, tooltip, toast, failures |
 | stack | `Logic.Stack` (margin collapsing) in the four measured states |
-| swap | Swap: the setting, the list or page alone, Back, Esc, the picks, the chain |
-| theme | the frame and the XP bar: its section, crest, marks, hit areas, level-up; the ring, the headers |
+| swap, swapmotion | Swap: setting, views, Back, Esc, right-click + hint, picks, chain; motion, press |
+| theme | the frame, the XP bar (parts, join, glass, dividers, hit areas, level-up), the ring, the headers |
 | tray | the selection panel: states, rewards, items, "or", growth |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |
-| xp | `Logic.XPBar`, `XPTip5`, centre text, motion, `RoundPath`, `Stripe` |
+| xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text, `RoundPath`, `Stripe` |
 
 **The golden files.** `golden` builds 10 states (the mock's quests, the abandon popup, every idea off, a search with
 no match, the pane shut, the panel on a chain and on a picked step) at a fixed clock and writes every object the stub
@@ -111,14 +112,13 @@ budget, only when a change earns it (say so in `docs/STATUS.md`). `--mode sample
 (`BREAKS`), runs the suite there and expects it to fail on the named assertion; one line per suite goes to
 `tests/break-log.txt` (don't open it). A break's text must occur exactly once in the add-on's Lua (no file named, so
 a move doesn't touch it), and the broken add-on must still load. A new suite needs an entry (`old`, `new`, `rule`,
-`expect`, or a list of them) and must be shown failing once; `--show` prints each failing test's error. Today 31
-suites, 33 breaks (golden has two).
+`expect`, or a list of them) and must be shown failing once; `--show` prints each failing test's error.
 
 ## In game
 - `/cql check` prints the box checks (the window and its anchors in pixels) and ends "check: all pass";
   `/cql check <questID>` prints the membership report. `/run print(CleanQuestLog._internal.lastError)` prints nil.
 - A smoke pass (after `python tools/sync_game.py --verify`): `lastError` nil; `/cql check` all pass; a zoom of the
   window; L, select by click and Up / Down, a zone fold, the chain pane and its tabs, search, the cog menu, the
-  abandon popup (Cancel), Esc order.
+  abandon popup (Cancel), Esc.
 - The `/run` probes and the pixel check: `docs/probes.md`. Each area's check: `docs/areas.md`. Past
   checklists: `docs/history/ingame-checklists.md`.

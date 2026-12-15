@@ -3,18 +3,23 @@
 -- from the game. Nothing of the game's is hooked or replaced; the dock only moves and sizes WorldMapFrame:
 --   opening    C_Map.OpenWorldMap (the game's own WORLD_MAP_OPEN runs it, so the map's state is never ours), with
 --              the CVars miniWorldMap 1 and questLogOpen 0 held until it shows (the windowed map, no quest panel);
---   placing    anchors, size, strata and hit insets: the canvas fills L.mmBox.map, Blizzard's nav bar sits in the
---              crumbs' band, the map's own border, title and side-panel toggle hidden (all put back on release);
+--   placing    anchors, size, strata and hit insets: the canvas fills L.mmBox.map, Blizzard's nav bar and filter
+--              button sit in the crumbs' band, the map's own border, title and side-panel toggle hidden (all put back on release);
+--   layering   the map and its filter button (HIGH by its template) in this window's strata, raised after the
+--              window and before the layer over the map: one stack with the window (ns.Stack, UI/Frame/Window.lua),
+--              so another window covers all of it or none (the user, 14 Dec 2026);
 --   a pick     the quest's map through C_Map.OpenWorldMap: the whole zone; the user zooms and drags it themselves.
 --              Never zoomed from here: a scale written by add-on code taints the canvas for the session (the game's
 --              own zoom reset reads it before writing; checked in game 14 Dec), and pins acquired in combat then call
 --              SetPassThroughButtons tainted. Nor minimised or maximised, nor its quest panel shut from here (same
 --              reason). The game opens it as it was last shown (it reads miniWorldMap and questLogOpen only on its
---              first show after a login), so it docks windowed or maximised (the full-screen blackout hidden); with
---              its quest panel showing it is left in its own place with a note (D.note "away") until the panel shuts.
--- Kept from the game: Esc shuts the map and this window together; M maximises it (this window steps aside); a map
--- the game shuts while the window shows leaves a note to open it again. In combat the window never shows or hides the
--- map itself (HideUIPanel is refused then): closing the window leaves Blizzard's map open in its own place.
+--              first show after a login), so it docks windowed or maximised (the full-screen blackout hidden). With
+--              its quest panel open (a tracker's request, App/Redirect.lua) it docks all the same: the panel is
+--              parked out of sight while docked (UI/Frame/MapDockPanel.lua), never shut from here.
+-- Kept from the game: Esc shuts the map and this window together, in one press (App/Keys.lua); M maximises it (this window steps aside), or with a windowed map shuts it;
+-- a map the game shuts (M, a panel) takes the window with it, as one piece. In combat the window never shows or hides the
+-- map itself (HideUIPanel is refused then): closing the window leaves Blizzard's map open in its own place, its quest
+-- panel still parked, and shuts it once combat ends.
 -- This file: whether the map can dock, the CVars, the game's way to set the map, docking and putting it back; the
 -- focus, the opening, the watch and the render are UI/Frame/MapDockWatch.lua's.
 -- Without WorldMapFrame / C_Map.OpenWorldMap, or when the map won't open, the slot says so (D.Note).
@@ -148,28 +153,70 @@ local function chrome(w)
 	return b, b and b.Bg, w.SidePanelToggle, w.BlackoutFrame
 end
 
+-- The nav bar's dressing: its inset border (WorldMapNavBarTemplate's, 3 out at its sides and foot), its tiled
+-- background and its bevelled overlay (NavBarTemplate's): hidden while docked, so only the crumbs themselves sit in
+-- the band, on the header's own fill (the user, 15 Dec 2026: "just the inner bit", "without the extra stuff around
+-- it"); each shown again on release if it was.
+local BEZEL = { "InsetBorderBottomLeft", "InsetBorderBottomRight", "InsetBorderBottom", "InsetBorderLeft",
+	"InsetBorderRight", "overlay" }
+
+local function bezel(nav, shown)
+	local was = {}
+	if not nav then
+		return was
+	end
+	local parts = {}
+	for _, key in ipairs(BEZEL) do
+		parts[key] = nav[key]
+	end
+	for _, r in ipairs({ nav:GetRegions() }) do
+		if r:GetDrawLayer() == "BACKGROUND" then
+			parts.bg = r
+		end
+	end
+	for key, t in pairs(parts) do
+		was[key] = t:IsShown()
+		t:SetShown(shown and shown[key] or false)
+	end
+	return was
+end
+
 function D.Maxed(w)
 	return w.IsMaximized and w:IsMaximized() and true or false
 end
 
--- The map's size and place for the slot: the canvas exactly over F.mmMap (in the map's own units).
-local function geometry(w, host)
+-- The map's size and place for the slot: the canvas exactly over F.mmMap (in the map's own units); the right gap is
+-- the container's inset, or more while the game has its quest panel open (D.RightGap, MapDockPanel.lua).
+local function geometry(w, host, gap)
 	local k = host:GetEffectiveScale() / w:GetEffectiveScale()
-	return host:GetWidth() * k + D.IN_L + D.IN_R, host:GetHeight() * k + D.SPACER + D.IN_B
+	return host:GetWidth() * k + D.IN_L + gap, host:GetHeight() * k + D.SPACER + D.IN_B
 end
 
 function D.Place(w)
 	local host = F.mmMap
-	local width, height = geometry(w, host)
+	local gap = D.RightGap(w)
+	local width, height = geometry(w, host, gap)
+	w:SetHitRectInsets(0, gap - D.IN_R, D.SPACER, 0) -- no clicks from the title band, nor from the parked panel's gap
 	w:ClearAllPoints()
 	w:SetPoint("TOPLEFT", host, "TOPLEFT", -D.IN_L, D.SPACER)
 	w:SetSize(width, height)
-	D.size = { width, height }
+	D.size, D.stale = { width, height }, nil
+	D.canvas = { host:GetWidth(), host:GetHeight() }
+	-- its nav bar and filter button at the band's scale (L.mm.crumb.scale; their own sizes otherwise), on our slots
+	local s = L.mm.crumb.scale
 	local nav, slot = w.NavBar, F.mmCrumbSlot
 	if nav and slot then
+		nav:SetScale(s)
 		nav:ClearAllPoints()
 		nav:SetPoint("TOPLEFT", slot, "TOPLEFT", 0, 0)
 		nav:SetPoint("BOTTOMRIGHT", slot, "BOTTOMRIGHT", 0, 0)
+	end
+	-- its filter button (Forever hangs it off the nav bar's end), whole at the band's end: centre on our slot's centre
+	local filter, fslot = w.WorldMapTrackingOptionsButton, F.mmFilterSlot
+	if filter and fslot then
+		filter:SetScale(s)
+		filter:ClearAllPoints()
+		filter:SetPoint("CENTER", fslot, "CENTER", 0, 0)
 	end
 end
 
@@ -179,11 +226,18 @@ function D.Dock(w)
 	D.saved = {
 		points = points(w), w = w:GetWidth(), h = w:GetHeight(), strata = w:GetFrameStrata(),
 		hit = { w:GetHitRectInsets() }, nav = w.NavBar and points(w.NavBar), max = D.Maxed(w),
+		navScale = w.NavBar and w.NavBar:GetScale(),
+		filter = w.WorldMapTrackingOptionsButton and points(w.WorldMapTrackingOptionsButton),
+		filterScale = w.WorldMapTrackingOptionsButton and w.WorldMapTrackingOptionsButton:GetScale(),
+		filterStrata = w.WorldMapTrackingOptionsButton and w.WorldMapTrackingOptionsButton:GetFrameStrata(),
 		border = b and b:IsShown(), bg = bg and bg:IsShown(), toggle = toggle and toggle:IsShown(),
 		black = black and black:IsShown(),
+		bezel = bezel(w.NavBar, nil),
 	}
-	w:SetFrameStrata("HIGH") -- over this window's panes; the panes meant to cover it go higher (ns.OverMap)
-	w:SetHitRectInsets(0, 0, D.SPACER, 0) -- the band over the canvas takes no clicks from the title bar
+	w:SetFrameStrata(ns.frame:GetFrameStrata()) -- the window's one stack: raised in order by ns.Stack, below
+	if w.WorldMapTrackingOptionsButton then
+		w.WorldMapTrackingOptionsButton:SetFrameStrata(ns.frame:GetFrameStrata()) -- HIGH by its template
+	end
 	if b then
 		b:Hide()
 	end
@@ -196,26 +250,35 @@ function D.Dock(w)
 	if black then
 		black:Hide()
 	end
+	D.Park() -- the game's quest panel, if a request left it open: out of sight while docked (MapDockPanel.lua)
 	D.Place(w)
+	ns.Stack(true)
 end
 
--- The map as it was: its place, size, strata, border and nav bar. The map stays shown or shut as it is. asIs: the game
+-- The map as it was: its place, size, strata, border, nav bar and filter button (and their scale). The map stays shown or shut as it is. asIs: the game
 -- has just placed and sized it for a state of its own (maximised, its quest panel): that place and size stay.
 function D.Release(asIs)
 	local s, w = D.saved, D.Map()
-	D.saved, D.size = nil, nil
+	D.saved, D.size, D.canvas = nil, nil, nil
 	ns.MapMarks.Clear(true) -- our marks on the map go with it (UI/Frame/MapMarks.lua)
 	if not (s and w) then
 		return
 	end
 	if not asIs then
 		setPoints(w, s.points)
-		w:SetSize(s.w, s.h)
+		w:SetSize(D.GameSize(w, s))
 	end
 	w:SetFrameStrata(s.strata)
 	w:SetHitRectInsets(unpack(s.hit))
 	if s.nav and w.NavBar then
+		w.NavBar:SetScale(s.navScale or 1)
 		setPoints(w.NavBar, s.nav)
+		bezel(w.NavBar, s.bezel)
+	end
+	if s.filter and w.WorldMapTrackingOptionsButton then
+		w.WorldMapTrackingOptionsButton:SetFrameStrata(s.filterStrata or "HIGH")
+		w.WorldMapTrackingOptionsButton:SetScale(s.filterScale or 1)
+		setPoints(w.WorldMapTrackingOptionsButton, s.filter)
 	end
 	local b, bg, toggle, black = chrome(w)
 	if black and s.black and D.Maxed(w) then
@@ -227,7 +290,18 @@ function D.Release(asIs)
 	if bg and s.bg then
 		bg:Show()
 	end
-	if toggle and s.toggle then
+	if toggle and (s.toggle or not D.Maxed(w)) then -- the windowed map keeps its side-panel button
 		toggle:Show()
 	end
+end
+
+-- The size the game gives the map in the state it is in now: windowed, its own minimised size plus the quest panel's
+-- width while that is open (the panel may have opened or shut while docked); maximised, what it had when docked.
+function D.GameSize(w, s)
+	local mw, mh = w.minimizedWidth, w.minimizedHeight
+	if D.Maxed(w) or not (mw and mh) then
+		return s.w, s.h
+	end
+	local p = D.QuestPanel()
+	return mw + (p and p:IsShown() and (w.questLogWidth or 0) or 0), mh
 end

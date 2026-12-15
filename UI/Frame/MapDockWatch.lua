@@ -1,7 +1,7 @@
 -- Clean Quest Log: Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole),
 -- opening through the game, the watch while docked (the game's panel layout moving or resizing it, the game shutting
--- or maximising it, a tracker opening its quest panel), and the render's entry. The why of each step: MapDock.lua's
--- header.
+-- or maximising it, a request opening its quest panel: parked, MapDockPanel.lua), and the render's entry. The why of each
+-- step: MapDock.lua's header.
 local _, ns = ...
 local F = ns.F
 local D = ns.MapDock
@@ -17,7 +17,7 @@ end
 -- Turns the docked map to the view's map (the user's own zoom and drag stay while it is the same map).
 function D.Focus(view)
 	local w = D.Map()
-	if D.saved and w and view.ui and w:GetMapID() ~= view.ui then
+	if D.saved and w and w:IsShown() and view.ui and w:GetMapID() ~= view.ui then -- shut (a panel pushed it out): D.Redock
 		D.SecureMap(view.ui)
 	end
 end
@@ -35,25 +35,20 @@ local function watching(on)
 	driver:SetScript("OnUpdate", on and D.Tick or nil)
 end
 
--- The map can dock: windowed or maximised, its quest panel shut (the game's own state; never changed from here).
-local function settled()
-	local panel = D.QuestPanel()
-	return not (panel and panel:IsShown())
+-- The shown map into the slot (windowed or maximised, its quest panel parked if a request left it open), the game making
+-- its zoom levels for the slot's size, at the view's map; at the map the game shows after D.KeepView (a request for the
+-- map itself, App/Redirect.lua).
+local function take(w, view)
+	local keep = D.keepView
+	D.keepView = nil
+	D.Dock(w)
+	watching(true)
+	D.Refresh(not keep and view and view.ui or w:GetMapID())
 end
 
--- The shown map into the slot, the game making its zoom levels for the slot's size, at the view's map. A map with its
--- quest panel open stays where it is with a note; it docks when the panel shuts (D.Tick).
-local function take(w, view)
-	if not settled() then
-		D.note = "away"
-		watching(true)
-		ns.RenderDrawer()
-		return
-	end
-	D.Dock(w)
-	D.note = nil
-	watching(true)
-	D.Refresh(view and view.ui or w:GetMapID())
+-- The next take keeps the map the game shows (not the quest's).
+function D.KeepView()
+	D.keepView = true
 end
 
 -- Opens (or takes, when it shows already) the game's map for Map mode, at view.ui.
@@ -62,7 +57,7 @@ function D.Open(view)
 	if not w or D.saved then
 		return
 	end
-	D.closed, D.note = nil, nil
+	D.closed = nil
 	if w:IsShown() then
 		take(w, view)
 		return
@@ -80,38 +75,50 @@ end
 -- Our window closed or left Map mode: the map put back and (out of combat) shut, unless D.keep (maximise).
 function D.Close()
 	local w, keep = D.Map(), D.keep
-	D.keep = nil
+	D.keep, D.keepView = nil, nil
 	if D.opening then
 		D.opening.cancel = true -- the game's open is already on its way: shut it when it shows (D.Tick)
 		return
 	end
 	local docked = D.saved ~= nil
+	if docked and ns.InCombat() then
+		D.Park() -- a panel the game opened this very frame: out of sight too while the map can't be shut
+	end
 	D.Release()
 	watching(false)
-	D.key, D.closed, D.note = nil, nil, nil
-	if docked and not keep and w and w:IsShown() and not ns.InCombat() then
-		HideUIPanel(w)
+	D.key, D.closed = nil, nil
+	if docked and not keep and w and w:IsShown() then
+		if ns.InCombat() then
+			D.shutAfterCombat = true -- refused now: shut once combat ends, the panel parked till then (D.Tick)
+			watching(true)
+		else
+			HideUIPanel(w)
+		end
 	end
+	D.Unpark()
 end
 
--- A tracker asked the map's quest panel for a quest while docked: the map stays where the game put it with its panel
--- (the game's state, not changed from here), the quest opens here too, and the map docks again when the panel shuts.
-local function panelTaken()
-	if settled() then
-		return false
+-- After a close in combat: the map shut once combat ends (unless docked again first), then its panel put back.
+local function shutAfterCombat(w)
+	if D.saved or not w:IsShown() then
+		D.shutAfterCombat = nil
+	elseif not ns.InCombat() then
+		D.shutAfterCombat = nil
+		HideUIPanel(w)
 	end
-	D.Release(true)
-	D.note = "away"
-	local id = C_QuestLog.GetSelectedQuest and C_QuestLog.GetSelectedQuest()
-	if id and id > 0 and not ns.InCombat() then
-		ns.OpenQuest(id)
+	if not D.shutAfterCombat then
+		D.Unpark()
+		if not D.saved then
+			watching(false)
+		end
 	end
-	ns.RenderDrawer()
-	return true
 end
 
 function D.Tick()
 	local w = D.Map()
+	if D.shutAfterCombat then
+		shutAfterCombat(w)
+	end
 	local o = D.opening
 	if o then
 		if w:IsShown() then
@@ -119,7 +126,10 @@ function D.Tick()
 			D.FreeCVars()
 			if o.cancel then
 				watching(false)
-				if not ns.InCombat() then
+				if ns.InCombat() then
+					D.shutAfterCombat = true -- refused now: once combat ends
+					watching(true)
+				else
 					HideUIPanel(w)
 				end
 				return
@@ -134,46 +144,49 @@ function D.Tick()
 		end
 		return
 	end
-	if D.note == "away" then -- the map with its quest panel: docks once the panel shuts; shut, a note
-		if not w:IsShown() then
-			D.note, D.closed = nil, true
+	if not D.saved then
+		if not D.shutAfterCombat then
 			watching(false)
-			ns.RenderDrawer()
-		elseif settled() then
-			take(w, D.ViewFor(F.mapCtx))
 		end
 		return
 	end
-	if not D.saved then
-		watching(false)
-		return
-	end
-	if not w:IsShown() then -- the game shut it (M, Esc with the popup up, another panel)
+	if not w:IsShown() then -- the game shut it (M, Esc, another panel): the window goes with it, as one piece
 		D.Release()
-		watching(false)
-		D.closed = true
-		ns.RenderDrawer()
-		return
-	end
-	if D.Maxed(w) ~= D.saved.max then -- the game changed it (M maximises a windowed map): this window steps aside
-		D.keep = true
-		D.Release(true)
+		D.Unpark()
 		watching(false)
 		ns.Hide()
 		return
 	end
-	if panelTaken() then
+	if D.Maxed(w) ~= D.saved.max then
+		if D.Maxed(w) then -- the game maximised it (M on a windowed map): this window steps aside
+			D.keep = true
+			D.Release(true)
+			D.Unpark() -- the game hid its panel to maximise
+			watching(false)
+			ns.Hide()
+			return
+		end
+		D.saved.max = false -- the game shrank it for its quest panel (a request): it stays docked, the panel parked
+	end
+	if D.Locked(w) then -- a secure frame hung on the map by someone: not moved in combat
 		return
 	end
+	D.Park()
+	D.Unpark() -- the game shut the parked panel (M): back in its place, unseen
+	D.HideChrome(w)
 	local _, rel = w:GetPoint(1)
 	local width, height = w:GetSize()
 	local s = D.size
-	if rel ~= F.mmMap or w:GetNumPoints() ~= 1 or not s or math.abs(width - s[1]) > 0.5 or math.abs(height - s[2]) > 0.5 then
-		D.Place(w) -- the game's panel layout moved it, or the window's size changed
-		if not s or math.abs(D.size[1] - s[1]) > 0.5 or math.abs(D.size[2] - s[2]) > 0.5 then
-			D.Refresh() -- zoom levels for the new size
+	local stale = D.stale and not ns.InCombat() -- the window rescaled while the map was locked (ns.ApplyScale)
+	if stale or rel ~= F.mmMap or w:GetNumPoints() ~= 1 or not s or math.abs(width - s[1]) > 0.5
+		or math.abs(height - s[2]) > 0.5 then
+		local c = D.canvas
+		D.Place(w) -- the game's panel layout moved or resized it, or the window's size changed
+		if not c or math.abs(D.canvas[1] - c[1]) > 0.5 or math.abs(D.canvas[2] - c[2]) > 0.5 then
+			D.Refresh() -- zoom levels for the canvas's new size (not for the frame's: the panel's gap changes it)
 		end
 	end
+	ns.Stack() -- the game raises its map when it sets it: the window's one stack again (UI/Frame/Window.lua)
 	ns.MapMarks.Sync(F.mapCtx) -- our marks: hidden while the user browses another map, back with the quest's
 end
 
@@ -202,7 +215,7 @@ function D.Render(ctx)
 		if view then
 			D.opening.view = view
 		end
-	elseif not D.closed and not D.note then
+	elseif not D.closed then
 		D.Open(view or D.ViewFor(ctx))
 	end
 	ns.MapMarks.Sync(ctx) -- our marks on the docked map (UI/Frame/MapMarks.lua)
@@ -220,16 +233,31 @@ function D.Note()
 	if D.closed then
 		return "The map is shut. Click to open it."
 	end
-	if D.note == "away" then
-		return "The game's map shows its quest log. Hide the log to bring the map here."
-	end
 	return nil
+end
+
+-- A request for the game's log (App/Redirect.lua) while the window is open: the map docks again if the game's own
+-- panel layout pushed it out (the quest popup takes the same left slot) or a past open timed out (D.broken).
+function D.Redock()
+	local w = D.Map()
+	if not (w and ns.frame and ns.frame:IsShown()) then
+		return
+	end
+	D.broken = nil
+	if D.saved and not w:IsShown() then
+		D.Release()
+		D.Unpark()
+	end
+	if not D.Busy() then
+		D.key, D.closed = nil, nil
+		ns.RenderDrawer() -- D.Render: opens or takes the map
+	end
 end
 
 -- A click on the slot's note: the map again.
 function D.Reopen()
-	if D.closed or D.note then
-		D.closed, D.note, D.key = nil, nil, nil
+	if D.closed then
+		D.closed, D.key = nil, nil
 		ns.RenderDrawer()
 	end
 end

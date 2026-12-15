@@ -54,7 +54,12 @@ T.test("6184: the header, the sub-header and six rows; only your step's has the 
 	T.eq(F.chainSub.step:GetText(), "Step 3 of 6")
 	local sb = box(ns, F.chainSub)
 	T.near(sb.y, db.y, 0.01, "the sub-header at the drawer's top")
-	T.near(sb.h, 18, 0.01)
+	T.near(sb.h, 22, 0.01, "22 high (the user, 14 Dec 2026)")
+	local _, s1 = F.chainSub.label:GetFont()
+	local _, s2 = F.chainSub.step:GetFont()
+	T.eq(s1, ns.Type.body, "Quest chain at body, as the rows' titles")
+	T.eq(s2, ns.Type.small, "Step N of M a size down (the user, 14 Dec 2026)")
+	T.ok(F.chainSub.ruleL:IsShown() and F.chainSub.ruleR:IsShown(), "the hairline under it, in two fading halves")
 	local list = rows(ns)
 	T.eq(#list, 6)
 	local want = { -- the step line: what to do, the objective cut short ("... in the Western Plaguelands and meet ...")
@@ -74,13 +79,13 @@ T.test("6184: the header, the sub-header and six rows; only your step's has the 
 		T.near(b.x, 4, 0.01, "row " .. k .. " 4 in")
 		T.near(b.y, y, 0.01, "row " .. k .. " y")
 		T.near(b.w, L.wing.w - 8, 0.01, "row " .. k .. " w: six rows fit, no thumb")
-		T.near(b.h, w[3] and 31 or 19, 0.01, "row " .. k .. ": 31 with the step line, else 19")
+		T.near(b.h, w[3] and 31 or 19, 0.01, "row " .. k .. ": 31 with the step line, else 19 (titles at body)")
 		y = y + b.h
 		T.eq(row.title:GetText(), w[2])
 		T.eq(row.sub:IsShown(), w[3] ~= nil, "row " .. k .. ": the step line only on your step")
 		if w[3] then
 			T.eq(row.sub:GetText(), w[3])
-			sameRGB(rgb(row.sub), C.paneSec, "row " .. k .. " sub colour")
+			sameRGB(rgb(row.sub), C.rowSub, "row " .. k .. " sub colour")
 		end
 		sameRGB(rgb(row.title), C.rowTitle[w[1]], "row " .. k .. " title colour")
 		T.eq(row.xp:IsShown(), w[4] ~= nil, "row " .. k .. " XP only on steps not done")
@@ -295,7 +300,7 @@ T.test("threads (the beads round): dim green behind you, whole dashes from yours
 				T.near(b.w, look[2], 0.01)
 				local rb = box(ns, row, ns.F.drawerContent)
 				local state, nextState = row.data.state, list[k + 1].data.state
-				T.near(b.y, rb.y + 9 + look[4][state], 0.01, what .. " from the bead")
+				T.near(b.y, rb.y + ns.Layout.chainRow.bead.cy + look[4][state], 0.01, what .. " from the bead")
 				T.near(b.h, rb.h - look[4][state] - look[4][nextState], 0.01, what .. " to the next bead")
 				local want = state == "done" and C.rail.done or look[5]
 				local r, g, bb = t:GetVertexColor()
@@ -394,7 +399,7 @@ T.test("which rows have the step line (the cog menu): yours and the picked one, 
 	T.eq(ns.db.chainRows, "mine", "a bad save: yours and the picked one")
 end)
 
-T.test("Logic.ShortObjective: the first sentence, up to 'and bring ...', without an ending place; StepWhere", function()
+T.test("Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere", function()
 	local ns = T.Load()
 	local Lg = ns.Logic
 	local cases = {
@@ -410,6 +415,13 @@ T.test("Logic.ShortObjective: the first sentence, up to 'and bring ...', without
 		{ "In Darnassus, speak to Mathrengyl.", "In Darnassus, speak to Mathrengyl" },
 		{ "Scour the Eastern Plaguelands for clues. If you find any, return them to Flint Shadowmore.",
 			"Scour the Eastern Plaguelands for clues" },
+		-- the giver's lead-in goes, the verb capitalised; "in the <anything>" is a place (the chain panel round, 14 Dec 2026)
+		{ "Commander Althea Ebonlocke of Darkshire wants you to kill 8 Skeletal Warriors and 6 Skeletal Mages.",
+			"Kill 8 Skeletal Warriors and 6 Skeletal Mages" },
+		{ "Commander Althea Ebonlocke of Darkshire wants you to kill 20 Plague Spreaders in the eastern Raven Hill mausoleum.",
+			"Kill 20 Plague Spreaders" },
+		{ "Mayor Oakley would like you to speak with Smith Ott.", "Speak with Smith Ott" },
+		{ "Tell her she wants you to stay.", "Tell her she wants you to stay" },
 		{ "", nil },
 	}
 	for _, c in ipairs(cases) do
@@ -430,7 +442,7 @@ T.test("hover: a white light over the row", function()
 	T.eq(row.hover:IsShown(), false)
 end)
 
-T.test("scrolling on overflow: the drawer at the map's height, the thumb, its drag, the wheel", function()
+T.test("scrolling on overflow: the drawer at the map's height, the slim hover thumb, its drag, the wheel", function()
 	local ns = open(3509)
 	local F, L = ns.F, ns.Layout
 	T.near(box(ns, F.drawerBody).h, L.mmBox.map.h, 0.01, "the long chain's drawer as tall as the map")
@@ -456,6 +468,19 @@ T.test("scrolling on overflow: the drawer at the map's height, the thumb, its dr
 	end
 	local rb = box(ns, rows(ns)[1], F.drawerContent)
 	T.near(rb.w, L.wing.w - L.thumb.w - 8, 0.01, "rows narrower by the thumb")
+	do -- the bar: slim as the list's, in the middle of the thumb's slot, shown only with the pointer on the pane
+		local tb, ab = box(ns, F.drawerThumb), box(ns, F.drawerArea)
+		T.near(tb.w, L.lbar.w, 0.01, "slim")
+		T.near(ab.x + ab.w - (tb.x + tb.w), (L.thumb.w - L.lbar.w) / 2, 0.01, "in the slot's middle")
+		WOW.Advance(0.1)
+		T.eq(F.drawerThumb:GetAlpha(), 0, "hidden at rest")
+		WOW.mouseOver[F.drawerBody] = true
+		WOW.Advance(1)
+		T.eq(F.drawerThumb:GetAlpha(), 1, "shown with the pointer on the chain")
+		WOW.mouseOver[F.drawerBody] = nil
+		WOW.Advance(1)
+		T.eq(F.drawerThumb:GetAlpha(), 0, "gone when it leaves")
+	end
 	local y0 = box(ns, rows(ns)[1]).y
 	WOW.RunScript(F.drawerBody, "OnMouseWheel", -1)
 	WOW.Advance(1)

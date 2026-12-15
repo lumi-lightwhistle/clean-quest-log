@@ -93,7 +93,8 @@ function API.Toggle()
 end
 
 ----------------------------------------
--- Slash: /cql toggles; /cql check [questID] prints the in-game self-check (App/Check.lua).
+-- Slash: /cql toggles; /cql check [questID] prints the in-game self-check (App/Check.lua); /cql options opens the log
+-- with its settings window (UI/Options/).
 ----------------------------------------
 SLASH_CLEANQUESTLOG1 = "/cql"
 SlashCmdList.CLEANQUESTLOG = function(msg)
@@ -103,6 +104,11 @@ SlashCmdList.CLEANQUESTLOG = function(msg)
 	if cmd == "check" then
 		if ns.Check then
 			ns.Check(tonumber(arg))
+		end
+	elseif cmd == "options" or cmd == "settings" then
+		ns.Show()
+		if not (ns.F.options and ns.F.options:IsShown()) then
+			ns.ToggleOptions()
 		end
 	else
 		API.Toggle()

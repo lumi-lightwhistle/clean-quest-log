@@ -8,18 +8,30 @@ the list's pure rules, no frames (Logic's list section), so the offline tests ca
   L161, Logic.RowTitle L173, Logic.RowTitleParts L180, Logic.RightText L188, Logic.RowIcons L205, Logic.Order L212, Logic.Move L222, Logic.MaxOffset L239,
   Logic.Reveal L244, Logic.AfterAbandon L265
 
-## UI/List/ListPane.lua (225 lines)
+## UI/List/ListPane.lua (243 lines)
 the list pane: its art, a virtual list of pooled 18-unit rows over Logic.Rows (scrolled by whole rows plus the wheel's glide), a draggable thumb, and the list
   ideas. Creates ns.ListKit for the UI/List files.
 F: list, listClip, listHolder, listArt, listLine, listTrim, listArea, rows, listThumb, listGrip
-- **Building and drawing** L22: ns.BuildList L24, visibleH L78, placeRows L83, ns.DrawRows L114, ns.RenderList L164, listPos L183, setListPos L187, maxPos L200,
-  K.Wheel L204, K.ListRange L210, ns.Reveal L215, ns.ApplyListIdeas L221
+- **Building and drawing** L22: ns.BuildList L24, visibleH L81, placeRows L86, ns.DrawRows L117, ns.RenderList L174, listPos L193, setListPos L197, maxPos L210,
+  K.Wheel L214, K.ListRange L220, ns.Reveal L225, ns.ApplyListGap L232, ns.ApplyListIdeas L239
 
-## UI/List/ListRows.lua (376 lines)
+## UI/List/ListRows.lua (396 lines)
 the list's row pool: making a row, filling a quest or zone row, hover, click (the colours: Core/QuestColors.lua). UI/List/ListPane.lua draws them through
   ns.ListKit.
-- **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, fullName L57, rowQuest L69, rowEnter L73, rowLeave L112, rowClick L133, makeRow L162,
-  showParts L219, fillTitle L248, fillRight L262, fitTitle L282, placeIcons L301, fillBand L318, fillQuest L333, fillZone L364
+- **Rows** L22: textW L24, cutName L31 (inner: try L36), titleRGB L53, fullName L59, rowQuest L71, ns.PaintRowHover L78, rowEnter L94, rowLeave L124, rowClick
+  L145, makeRow L175, showParts L228, fillTitle L262, fillRight L276, fitTitle L296, placeRight L310, fillBand L340, fillQuest L356, fillZone L383
+
+## UI/List/RowFocus.lua (265 lines)
+focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,
+  the map and the list agree. Each quest row has the game's quest icon in its left slot, the same whether tracked or not and lit while it...
+- **Focus (the game's super-track)** L25: superTrack L27, focused L34, ns.SetFocus L49, sound L59, ns.FocusClick L73, ns.TrackClick L106
+- **The two buttons on a quest row** L120: quest L122, tip L127, untip L136, enter L143, leave L164, click L170, button L189, art L199, setAtlas L208, makeParts
+  L218, K.FillFocus L250
+
+## UI/List/ZoneRule.lua (45 lines)
+the list's zone row rule (the page review's Z3, 14 Dec 2026): after the zone's name, a line to a diamond before the count, in C.zoneRule; made on a row's first
+  zone fill (UI/List/ListRows.lua's fillZone).
+- **The zone row's rule** L11: make L13, K.ZoneRule L29
 
 ## UI/List/ListBz.lua (237 lines)
 Map mode's "Blizzard's bars" list (MM3, db.mapList "bz"; the mock's listHTML, mm.css .zb / .bq): each zone a bar from the client's Options_ListExpand atlases,
@@ -28,13 +40,13 @@ Map mode's "Blizzard's bars" list (MM3, db.mapList "bz"; the mock's listHTML, mm
 - **Filling a row** L67: hideAll L69, fillZone L79, fillBand L100, titleColour L130, fillQuest L138, fillGoal L173, K.FillBz L186
 - **Hover** L217: K.BzHover L220
 
-## UI/List/Selection.lua (158 lines)
+## UI/List/Selection.lua (157 lines)
 the selection and the moves that change it: click, Up / Down, search, All, OpenQuest's reveal, the saved selection, and the next quest after an abandon. The row
   menu: RowMenu.lua.
-- **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L37, ns.RestoreSelection L54, ns.RevealZone L58, ns.MoveSelection L67,
-  ns.SetSearch L76, ns.ClearSearch L88, ns.SetFilter L99, ns.ToggleAll L125, ns.AfterAbandon L135
+- **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L36, ns.RestoreSelection L53, ns.RevealZone L57, ns.MoveSelection L66,
+  ns.SetSearch L75, ns.ClearSearch L87, ns.SetFilter L98, ns.ToggleAll L124, ns.AfterAbandon L134
 
-## UI/List/RowMenu.lua (132 lines)
+## UI/List/RowMenu.lua (138 lines)
 the list's row menu (right-click) and the quest chat link.
-- **The row menu (right-click) and the chat link** L6: chatBox L8, ns.LinkQuest L16, setAll L36, toggleZone L51, enable L56, questMenu L63, zoneMenu L98,
-  ns.OpenRowMenu L119
+- **The row menu (right-click) and the chat link** L6: chatBox L8, ns.LinkQuest L16, setAll L36, toggleZone L51, enable L56, questMenu L63, zoneMenu L104,
+  ns.OpenRowMenu L125

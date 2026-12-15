@@ -59,13 +59,19 @@ local function enable(item, on)
 	end
 end
 
--- Track, Share (greyed when it can't), Abandon (its popup), the link; the pane on the map or on the chain; the zone.
+-- Track, Focus, Share (greyed when it can't), Abandon (its popup), the link; the pane on the map or on the chain; the zone.
 local function questMenu(root, q)
 	local id, A = q.id, ns.Abandon
 	local combat = ns.InCombat()
 	root:CreateTitle(q.title)
 	root:CreateButton(ns.IsTracked(id) and "Untrack" or "Track", function()
 		ns.ToggleTrack(id)
+	end)
+	-- the game's focus (super-track), as Blizzard's row menu has it: after Track, tracking nothing (UI/List/RowFocus.lua)
+	local isF = ns.FocusedQuest() == id
+	root:CreateButton(isF and (rawget(_G, "STOP_SUPER_TRACK_QUEST") or "Stop focusing")
+		or (rawget(_G, "SUPER_TRACK_QUEST") or "Focus"), function()
+		ns.SetFocus(not isF and id or nil)
 	end)
 	enable(root:CreateButton("Share quest", function()
 		ns.ShareQuest(id)

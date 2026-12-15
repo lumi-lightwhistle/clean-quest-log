@@ -27,7 +27,6 @@ function ns.SelectQuest(id, force)
 	if ns.frame and ns.frame:IsShown() then
 		ns.RenderList(true)
 		ns.RenderPage(true, changed)
-		ns.RenderXP()
 		ns.RenderDrawer()
 		ns.RenderButtons()
 	end

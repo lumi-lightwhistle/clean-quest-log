@@ -62,13 +62,16 @@ function ns.BuildList()
 	for i = 1, POOL do
 		F.rows[i] = K.MakeRow(area)
 	end
-	-- The slim thumb at the area's right edge; its grip drags the list (ns.ThumbDrag: directly, no glide).
+	-- The slim bar (L.lbar) in the middle of the thumb's slot at the area's right edge; its grip, wider than the bar,
+	-- drags the list (ns.ThumbDrag: directly, no glide).
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.listThumb = thumb
 	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
-	thumb:SetWidth(U(L.thumb.w))
+	thumb:SetWidth(U(L.lbar.w))
 	thumb:Hide()
 	F.listGrip = ns.ThumbDrag(area, thumb, "list", K.ListPos, K.SetListPos, K.ListRange)
+	F.listGrip:SetHitRectInsets(-U(L.lbar.hit), -U(L.lbar.hit), 0, 0)
+	ns.HoverThumb(pane, thumb) -- shown only while the pointer is on the list, as the page's
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
 		K.Wheel(-delta * WHEEL * L.row.h)
@@ -99,7 +102,7 @@ local function placeRows()
 		local th = max(L.thumb.minH, H * H / total)
 		local top = (S.offset * L.row.h + frac) / (total - H) * (H - th)
 		thumb:ClearAllPoints()
-		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", 0, -U(min(top, H - th)))
+		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", -U((L.thumb.w - L.lbar.w) / 2), -U(min(top, H - th)))
 		thumb:SetHeight(U(th))
 		thumb:Show()
 	else
@@ -135,6 +138,13 @@ function ns.DrawRows()
 			if row.w ~= rowW then
 				row.w = rowW
 				row:SetWidth(U(rowW))
+			end
+			if row.pitch ~= L.row.h then -- the quest spacing changed (ns.ApplyListGap): the row, its parts, a fresh fill
+				row.pitch, row.memo = L.row.h, nil
+				row:SetHeight(U(L.row.h))
+				for _, part in ipairs({ row.poi, row.box }) do
+					part:SetHeight(U(L.row.h))
+				end
 			end
 			K.ShowParts(row, (bz and r.kind ~= "none") and "bz" or r.kind)
 			if bz and r.kind ~= "none" then
@@ -216,6 +226,14 @@ function ns.Reveal()
 	ns.S.offset = Logic.Reveal(ns.rows or {}, ns.S.sel, ns.S.offset or 0, visibleH(), L.row.h)
 	ns.S.frac = 0
 	ns.DrawRows()
+end
+
+-- The settings window's Quest spacing (db.listGap): the rows' pitch, then the list again with the pick in view.
+function ns.ApplyListGap()
+	L.SetRowGap(ns.ListGap())
+	if ns.frame and ns.frame:IsShown() and ns.M then
+		ns.RenderList(true)
+	end
 end
 
 function ns.ApplyListIdeas()

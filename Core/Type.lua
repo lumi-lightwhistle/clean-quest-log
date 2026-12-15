@@ -5,8 +5,8 @@ local _, ns = ...
 ----------------------------------------
 -- The scale: six roles, their sizes and line advances (units)
 ----------------------------------------
--- Morpheus: `title` the quest's name on the page (QuestFont_Huge 18); `heading` page section heads and the panel's
--- title.
+-- Morpheus: `title` the page's quest title (Blizzard's QuestTitleFont 18: the user, 14 Dec 2026, after a day in Friz
+-- at `heading`); `heading` the panel's title.
 -- Friz: `reading` parchment text, goals and the toast (QuestFont 13); `body` anything clicked or scanned, the page's
 -- second lines, and a block's own figure or head (GameFontNormal 12); `small` second lines, counts, levels, the panel's
 -- text; `tag` caps keys on art (SystemFont_Tiny 9).

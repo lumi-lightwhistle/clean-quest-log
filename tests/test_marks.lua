@@ -186,7 +186,7 @@ end)
 T.test("the cog: Map > Show quest areas with Questie / Blizzard / Both, hover, the zoom note; no Questie group", function()
 	local m = T.FakeMenu()
 	local ns = dockOpen(nil, { 92069 })
-	ns.F.cog:GetScript("OnClick")(ns.F.cog)
+	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
 	local map = m.Find(m.items, "Map").items
 	T.eq(m.Shape(map), "t:Show quest areas with | r:Questie | r:Blizzard | r:Both | -- | c:Hovering a quest in the"
 		.. " list shows it on the map | b:The game's map can't be zoomed by add-ons")
@@ -210,7 +210,7 @@ T.test("the cog without Questie: no radios, one greyed line; no error", function
 	local m = T.FakeMenu()
 	local ns = dockOpen(nil, { 92069 })
 	Questie = nil
-	ns.F.cog:GetScript("OnClick")(ns.F.cog)
+	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
 	local map = m.Find(m.items, "Map").items
 	T.eq(m.Shape(map), "b:Quest areas: the game's own (Questie adds every quest) | c:Hovering a quest in the list"
 		.. " shows it on the map | b:The game's map can't be zoomed by add-ons")
@@ -466,4 +466,116 @@ T.test("another zone browsed: ours hidden; back on the quest's zone: redrawn; re
 	ns2.Show()
 	WOW.NextFrame()
 	T.eq(ns2.MapMarks.host, nil, "not docked: nothing made")
+end)
+
+----------------------------------------
+-- The turn-in on the map (UI/Frame/MapPing.lua; the turn-in click round, 14 Dec 2026)
+----------------------------------------
+-- The shown spots: x, y on the canvas, whether our turn-in POI shows (no Questie pin) and whether the ping plays.
+local function spotsShown(ns)
+	local out = {}
+	local P = ns.MapPing
+	for _, s in ipairs(P.pool or {}) do
+		if s.f:IsShown() and P.root:IsShown() then
+			local _, rel, rp, x, y = s.f:GetPoint(1)
+			T.eq(rel, P.root, "on our frame")
+			T.eq(rp, "TOPLEFT")
+			local k = s.f:GetScale()
+			out[#out + 1] = { x = x * k, y = -y * k, mark = s.markF:IsShown(), ping = s.blink:IsPlaying() }
+		end
+	end
+	return out
+end
+
+T.test("the turn-in line: the NPC pinged the game's way, its glow kept; browsed away and clicked: the map back, pinged", function()
+	local ns, w = dockOpen(nil, { 92069 })
+	local P, A = ns.F.pageBlocks, ns.Layout.mm.ping
+	P.metaBtn:Click()
+	local s = spotsShown(ns)
+	T.eq(#s, 1, "one spot")
+	T.near(s[1].x, 42.4 / 100 * CW, 0.01, "at the NPC's place")
+	T.near(s[1].y, 42.6 / 100 * CH, 0.01)
+	T.ok(s[1].mark, "the game's turn-in POI: Questie draws no finisher pin")
+	T.ok(s[1].ping, "pinging")
+	local sp = ns.MapPing.pool[1]
+	T.eq(sp.ring:GetTexture(), "Interface\\Minimap\\UI-Minimap-Ping-Expand", "Blizzard's ping")
+	T.eq(sp.glow:GetAtlas(), "UI-QuestPoi-OuterGlow", "the game's POI glow")
+	T.eq(sp.glow._calls.SetBlendMode[1], "ADD")
+	T.eq(sp.disc:GetAtlas(), "UI-QuestPoi-QuestNumber")
+	T.eq(sp.mark:GetAtlas(), "UI-QuestIcon-TurnIn-Normal")
+	T.eq(sp.disc._calls.SetDesaturated[1], true, "greyed: the quest isn't ready")
+	T.near(sp.f:GetScale(), A.pin / 0.7, 0.0001, "the ping pin's scale: its size kept at any zoom")
+	T.eq(sp.markF:GetFrameLevel(), sp.ringF:GetFrameLevel() + 1, "the POI over the ping")
+	T.ok(sp.glowF:GetFrameLevel() < sp.ringF:GetFrameLevel(), "the glow under")
+	T.near(sp.grow._anims[1]._calls.SetDuration[1], 0.575 * 1.2, 0.0001, "a fifth slower than the game's")
+	WOW.FinishAnimations()
+	T.eq(sp.blink:IsPlaying(), false, "one loop (two pings), then still")
+	T.eq(sp.grow:IsPlaying(), false)
+	WOW.NextFrame()
+	T.ok(sp.f:IsShown(), "the glow stays while the turn-in is picked")
+	-- the user browses to Azeroth: hidden; a click turns the map back and pings once it shows
+	w.mapID = 947
+	WOW.NextFrame()
+	T.eq(#spotsShown(ns), 0, "hidden on another map")
+	P.metaBtn:Click()
+	T.eq(w.queue[#w.queue], AZ_UI, "the map turned back through the game")
+	w.deliver()
+	s = spotsShown(ns)
+	T.eq(#s, 1)
+	T.ok(s[1].ping, "pinged when the map shows")
+	-- the map never comes: no ping later, out of the blue
+	w.mapID = 947
+	WOW.NextFrame()
+	P.metaBtn:Click()
+	w.queue = {}
+	WOW.Advance(A.wait + 0.5)
+	w.mapID = AZ_UI
+	WOW.NextFrame()
+	T.eq(spotsShown(ns)[1].ping, false, "the glow, no late ping")
+	-- another quest: gone, the watch stopped
+	ns.SelectQuest(6805)
+	WOW.NextFrame()
+	T.eq(#spotsShown(ns), 0, "cleared")
+	T.eq(ns.MapPing.driver:GetScript("OnUpdate"), nil, "no OnUpdate left")
+end)
+
+T.test("Questie's finisher pins: the ping on each (read only), no POI of ours; its minimap twin, hidden and others' not", function()
+	local ns = dockOpen({ mapAreas = "bz" }, { 92069 })
+	local child = WorldMapFrame.ScrollContainer.Child
+	local function pin(name, id, x, y, ui, extra)
+		local f = CreateFrame("Button", name, child)
+		f.data, f.x, f.y, f.UiMapID = { Id = id, Type = "complete" }, x, y, ui
+		for k, v in pairs(extra or {}) do
+			f[k] = v
+		end
+		return name
+	end
+	local names = {}
+	for _, n in ipairs({ pin("QuestieFrame901", 92069, 50, 60, AZ_UI), pin("QuestieFrame902", 92069, 50, 60, AZ_UI,
+		{ miniMapIcon = true }), pin("QuestieFrame903", 92069, 10, 10, AZ_UI, { hidden = true }),
+		pin("QuestieFrame904", 92069, 20, 20, DESO_UI), pin("QuestieFrame905", 92069, 70, 30, AZ_UI) }) do
+		names[n] = n
+	end
+	_G.QuestieFrame903:Hide()
+	local read, old = 0, QuestieLoader.ImportModule
+	QuestieLoader.ImportModule = function(self, m)
+		if m == "QuestieMap" then
+			read = read + 1
+			return { questIdFrames = { [92069] = names } }
+		end
+		return old(self, m)
+	end
+	ns.F.pageBlocks.metaBtn:Click()
+	local s = spotsShown(ns)
+	table.sort(s, function(a, b)
+		return a.x < b.x
+	end)
+	T.eq(#s, 2, "the two shown finisher pins on this map")
+	T.near(s[1].x, 50 / 100 * CW, 0.01, "at Questie's pin")
+	T.near(s[2].y, 30 / 100 * CH, 0.01)
+	T.eq(s[1].mark or s[2].mark, false, "Questie's own pins mark them: no POI of ours")
+	T.ok(s[1].ping and s[2].ping, "both pinged")
+	T.ok(read > 0, "Questie's frames read")
+	T.eq(_G.QuestieFrame901:GetScale(), 1, "Questie's pin untouched")
+	QuestieLoader.ImportModule = old
 end)

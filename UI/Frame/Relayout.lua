@@ -76,6 +76,7 @@ function ns.Relayout(noDraw)
 	ns.Place(F.listHead, f, LH.x, H.y, LH.w, H.cap + H.line)
 	ns.PlaceBox(F.footer, f, L.foot)
 	fitPlate(F.footerPlate, L.foot.w, L.foot.h)
+	F.footer:SetShown(ns.XPShow()) -- the XP bar off: no footer (its seam: ns.PlaceSeams)
 	ns.PlaceBox(F.pageStrip, f, L.strip)
 	local B = L.buttons
 	for key, b in pairs({ abandon = F.abandon, track = F.track, share = F.share }) do

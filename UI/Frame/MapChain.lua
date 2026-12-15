@@ -48,25 +48,28 @@ function ns.ShowChain()
 	ns.SetDrawer(true)
 end
 
+-- Every "hide the chain" (the page's chain link, a toggle): back to the Quest tab, or the drawer shut (the wish, saved).
+function ns.HideChain()
+	if ns.MapChainPlace() == "tab" then
+		ns.S.mmTab = "quest"
+		ns.RenderDrawer()
+		return
+	end
+	ns.SetDrawer(false)
+end
+
 ----------------------------------------
 -- Over the map: the pane and panel moved into the chain box, above the docked map
 ----------------------------------------
 -- Here a child never draws above its window's strata, whatever its own says (in game, 14 Dec 2026): what goes over
--- Blizzard's map (HIGH) lives in F.mmOver, a DIALOG frame on UIParent laid over the window at its scale, shown with
--- the window in Map mode. Its regions are still placed against the window (ns.Place).
+-- Blizzard's docked map lives in F.mmOver, a toplevel frame on UIParent laid over the window at its scale, shown with
+-- the window in Map mode. Its regions are still placed against the window (ns.Place). It shares the window's strata,
+-- raised just after the map (the window's one stack, ns.Stack in UI/Frame/Window.lua).
 local function treeStrata(frame, strata)
 	frame:SetFrameStrata(strata)
 	for _, child in ipairs({ frame:GetChildren() }) do
 		treeStrata(child, strata)
 	end
-end
-
-local function deepest(frame)
-	local n = frame:GetFrameLevel()
-	for _, child in ipairs({ frame:GetChildren() }) do
-		n = math.max(n, deepest(child))
-	end
-	return n
 end
 
 local function syncOver()
@@ -78,11 +81,95 @@ end
 local function buildOver(f)
 	local h = CreateFrame("Frame", nil, UIParent)
 	F.mmOver = h
-	h:SetFrameStrata("DIALOG")
+	h:SetFrameStrata(f:GetFrameStrata())
+	h:SetToplevel(true)
 	h:SetAllPoints(f)
 	f:HookScript("OnShow", syncOver)
 	f:HookScript("OnHide", syncOver)
 	syncOver()
+end
+
+-- The drawer's depth over the map (the chain panel rounds, 14 Dec 2026: "Shadow + thin line", then "Flush, tucked
+-- under"): a bronze line on the map side, and on the foot when the drawer stops short of the map's foot, in F.mmEdge (a
+-- frame in F.mmOver over the panel, shown with the pane); no line under the header or on the footer, a tuck shade
+-- instead. SoftShadow on the map side and below, on the pane. renderEdge picks the sides.
+-- A vertical gradient on WHITE8X8 from `a` at the foot to `b` at the top ({ r, g, b, a }; newer clients take colours).
+local function vgrad(t, a, b)
+	t:SetTexture("Interface\\Buttons\\WHITE8X8")
+	if not (CreateColor and pcall(t.SetGradient, t, "VERTICAL", CreateColor(unpack(a)), CreateColor(unpack(b)))) then
+		pcall(t.SetGradientAlpha, t, "VERTICAL", a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
+	end
+end
+
+local function buildEdge()
+	local pane, E = F.drawer, L.mm.chain
+	local e = CreateFrame("Frame", nil, F.mmOver)
+	F.mmEdge = e
+	e:SetAllPoints(pane)
+	local c = C.mmEdge
+	e.foot, e.side = ns.Solid(e, "OVERLAY", c[1], c[2], c[3], c[4]), ns.Solid(e, "OVERLAY", c[1], c[2], c[3], c[4])
+	e.foot:SetHeight(U(E.edge))
+	e.side:SetWidth(U(E.edge))
+	for i, key in ipairs({ "tuckTop", "tuckFoot" }) do -- black, fading away from the header / the footer
+		local t, clear, dark = e:CreateTexture(nil, "ARTWORK"), { 0, 0, 0, 0 }, { 0, 0, 0, E.tuck.a }
+		t:SetHeight(U(E.tuck.h))
+		vgrad(t, i == 1 and clear or dark, i == 1 and dark or clear)
+		e[key] = t
+	end
+	local sh = {}
+	for _, key in ipairs({ "side", "foot", "corner" }) do
+		local t = pane:CreateTexture(nil, "BACKGROUND", nil, -8)
+		ns.Media(t, "SoftShadow")
+		t:SetVertexColor(0, 0, 0, E.shadow.a)
+		sh[key] = t
+	end
+	F.mmShadow = sh
+end
+
+-- The line and shadow for the drawer's place: right, on the map's right edge (its open side the left); foot, whether
+-- it stops short of the map's foot (a line and shadow below; else the tuck). Anchored again only when the side moves.
+local function renderEdge(show, right, foot)
+	local e, sh, pane = F.mmEdge, F.mmShadow, F.drawer
+	e:SetShown(show and pane:IsShown())
+	sh.side:SetShown(show)
+	sh.foot:SetShown(show and foot)
+	sh.corner:SetShown(show and foot)
+	e.foot:SetShown(foot)
+	e.tuckFoot:SetShown(not foot)
+	local s = U(L.mm.chain.shadow.size)
+	local key = (right and "right " or "left ") .. s
+	if not show or e.key == key then
+		return
+	end
+	e.key = key
+	local near, far = right and "LEFT" or "RIGHT", right and "RIGHT" or "LEFT"
+	for _, k in ipairs({ "foot", "tuckFoot" }) do
+		e[k]:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 0, 0)
+		e[k]:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", 0, 0)
+	end
+	e.tuckTop:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
+	e.tuckTop:SetPoint("TOPRIGHT", pane, "TOPRIGHT", 0, 0)
+	e.side:ClearAllPoints()
+	e.side:SetPoint("TOP" .. near, pane, "TOP" .. near, 0, 0)
+	e.side:SetPoint("BOTTOM" .. near, pane, "BOTTOM" .. near, 0, 0)
+	-- the texture's top-left is the panel's corner; its first row runs out along an edge, its first column down
+	local px = 1 / 32
+	local t = sh.side
+	t:ClearAllPoints()
+	t:SetPoint("TOP" .. far, pane, "TOP" .. near, 0, 0)
+	t:SetPoint("BOTTOM" .. far, pane, "BOTTOM" .. near, 0, 0)
+	t:SetWidth(s)
+	t:SetTexCoord(right and 1 or 0, right and 0 or 1, 0, px)
+	t = sh.foot
+	t:SetPoint("TOPLEFT", pane, "BOTTOMLEFT", 0, 0)
+	t:SetPoint("TOPRIGHT", pane, "BOTTOMRIGHT", 0, 0)
+	t:SetHeight(s)
+	t:SetTexCoord(0, px, 0, 1)
+	t = sh.corner
+	t:ClearAllPoints()
+	t:SetPoint("TOP" .. far, pane, "BOTTOM" .. near, 0, 0)
+	t:SetSize(s, s)
+	t:SetTexCoord(right and 1 or 0, right and 0 or 1, 0, 1)
 end
 
 -- The pane and its panel live in F.mmOver (built once): the panel over the whole pane, the map's button over both.
@@ -92,9 +179,7 @@ local function intoOver()
 		frame:SetParent(h)
 		treeStrata(frame, h:GetFrameStrata())
 	end
-	ns.SetTreeLevel(h, h:GetFrameLevel())
-	ns.SetTreeLevel(F.tray, deepest(F.drawer) + 1)
-	F.mmChainBtn:SetFrameLevel(deepest(F.tray) + 1)
+	ns.LevelMapOver() -- (UI/Frame/Window.lua)
 end
 
 -- Opens or shuts the chain.
@@ -106,6 +191,9 @@ function ns.SlideMapChain(open)
 	D.open = open and true or false
 	F.drawer:SetShown(D.open)
 	F.tray:SetShown(D.open)
+	if F.mmEdge then
+		F.mmEdge:SetShown(D.open and ns.MapChainPlace() ~= "tab")
+	end
 end
 
 -- The chain box for the content's height (a drawer), placed; true when it moved.
@@ -123,9 +211,11 @@ end
 ----------------------------------------
 -- The map's chain button (drawers) and the page's tabs (tab)
 ----------------------------------------
-local function rim(b, a)
+-- The rim: gold while the chain shows or under the mouse, else bronze (the chain panel round's "Full thin rim").
+local function rim(b, lit)
+	local c = lit and C.gold or C.mmBtnRim
 	for _, t in ipairs(b.rim) do
-		t:SetAlpha(a)
+		t:SetColorTexture(c[1], c[2], c[3], 1)
 	end
 end
 
@@ -135,19 +225,26 @@ local function buildButton()
 	F.mmChainBtn = b
 	b.bg = b:CreateTexture(nil, "BACKGROUND")
 	b.bg:SetAllPoints(b)
-	b.bg:SetColorTexture(unpack(C.mmBtnBg))
+	local top, foot = C.mmBtnTop, C.mmBtnFoot
+	vgrad(b.bg, { foot[1], foot[2], foot[3], 1 }, { top[1], top[2], top[3], 1 })
 	b.rim = {}
-	for i, p in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" } }) do
+	local r = U(Bt.rim)
+	for i, p in ipairs({ { "TOPLEFT", "TOPRIGHT", "h" }, { "BOTTOMLEFT", "BOTTOMRIGHT", "h" }, { "TOPLEFT", "BOTTOMLEFT", "w" },
+		{ "TOPRIGHT", "BOTTOMRIGHT", "w" } }) do
 		local t = b:CreateTexture(nil, "BORDER")
-		t:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 1)
 		t:SetPoint(p[1], b, p[1], 0, 0)
 		t:SetPoint(p[2], b, p[2], 0, 0)
-		t:SetHeight(1)
+		if p[3] == "h" then
+			t:SetHeight(r)
+		else
+			t:SetWidth(r)
+		end
 		b.rim[i] = t
 	end
+	rim(b, false)
 	b.icon = b:CreateTexture(nil, "ARTWORK")
 	ns.Media(b.icon, "ChainLink")
-	b.icon:SetSize(U(Bt.size * 0.62), U(Bt.size * 0.62))
+	b.icon:SetSize(U(Bt.glyph), U(Bt.glyph))
 	b.label = ns.Text(b, ns.Type.small, C.paneSec)
 	b.label:SetText("No chain")
 	b:SetScript("OnClick", function(self)
@@ -156,7 +253,7 @@ local function buildButton()
 		end
 	end)
 	b:SetScript("OnEnter", function(self)
-		rim(self, 1)
+		rim(self, not self.none)
 		local q = ns.M and ns.S.sel and ns.M.byId[ns.S.sel]
 		if self.none then
 			ns.Tip(self, "No quest chain", { { key = (q and q.title or "This quest") .. " is a single quest", dim = true },
@@ -166,7 +263,7 @@ local function buildButton()
 		end
 	end)
 	b:SetScript("OnLeave", function(self)
-		rim(self, self.on and 1 or 0.45)
+		rim(self, self.on)
 		GameTooltip_Hide()
 	end)
 end
@@ -214,6 +311,7 @@ end
 function ns.BuildMapChain(f)
 	buildOver(f)
 	buildButton()
+	buildEdge()
 	intoOver()
 	buildTabs(f)
 end
@@ -244,7 +342,7 @@ local function renderButton(place, chain, open)
 	b.label:SetShown(b.none)
 	b.icon:SetDesaturated(b.none)
 	b.icon:SetAlpha(b.none and 0.55 or 1)
-	rim(b, open and 1 or 0.45)
+	rim(b, open)
 	b:Show()
 end
 
@@ -285,4 +383,13 @@ function ns.RenderMapChainBits(chain)
 	local open = ns.DrawerIsOpen()
 	renderButton(place, chain, open)
 	renderTabs(place, chain, open)
+	local B = L.mmBox
+	local right = (B and B.side == "right") == (place ~= "far")
+	renderEdge(place ~= "tab" and B ~= nil, right, ns.MapChainShort())
+end
+
+-- Whether the drawer stops short of the map's foot (its own foot line, inside it, then a shadow below).
+function ns.MapChainShort()
+	local B = L.mmBox
+	return B ~= nil and L.wing.y + L.wing.h < B.map.y + B.map.h - 1
 end

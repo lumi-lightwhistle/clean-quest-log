@@ -59,7 +59,7 @@ T.test("QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up s
 	T.eq(count(ns, id), before .. "/" .. g[3], "nothing more before the follow-up")
 	WOW.Advance(0.25)
 	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the follow-up shows the new count")
-	T.eq(ns.F.pageBlocks.goals[1]:GetText(), (before + 1) .. "/" .. g[3] .. " " .. g[1], "and the page's goal")
+	T.eq(ns.F.pageBlocks.goals[1]:GetText(), g[1] .. ": " .. (before + 1) .. "/" .. g[3], "and the page's goal")
 end)
 
 T.test("the watchdog catches a change that came with no event", function()
@@ -135,12 +135,10 @@ T.test("a quest turning ready: title green, XP only with the setting, page chips
 	T.eq(chips(ns), "Ready to turn in", "the page's chip")
 	T.eq(tonumber(ns.F.ready.count:GetText()), readyN + 1, "the Ready tab's count")
 	T.eq(ns.M.readyXP, readyXP + q.xp)
-	-- the XP bar FINAL (every theme since F6): the quest now ready joins the ready part, which grows by it; being
-	-- selected, its dashes move onto its share at the ready part's end (the blue never moves with the selection alone)
+	-- the XP bar: the quest now ready joins the ready part, which grows by it (the selected quest is not on the bar,
+	-- the user 14 Dec 2026: nothing of it is drawn)
 	T.ok(ns.F.xpf.readyW > blue, "the ready part grows by the quest")
-	local ol = ns.F.xpf.d.ol
-	T.ok(ol and ol.over, "the selected quest: dashed over the ready part")
-	T.near(ol.s1, ns.F.xpf.d.r, 0.01, "at its end")
+	T.eq(ns.F.xpf.d.ol, nil, "no selected part")
 	T.eq(ns.S.sel, id, "the selection stays")
 	T.eq(ns.F.pageFor, id, "the same page")
 	T.eq(#WOW.selectCalls, selects, "a rebuild never re-reads the page")
@@ -206,8 +204,7 @@ T.test("a long title: the name is cut, (Complete) stays whole, the full name on 
 	local rowW = row:GetWidth() / L.k
 	local Q = L.quest
 	local tagR = Q.padL + Q.ready.w + Q.ready.gap + row.title:GetWidth() / L.k + row.tag:GetStringWidth() / L.k
-		+ (row.check:IsShown() and Q.check.gap + Q.check.w or 0)
-	T.ok(tagR <= rowW - Q.padR + 1e-6, "the tag and the check inside the row's padding")
+	T.ok(tagR <= rowW - Q.padR - Q.box.w - Q.box.gap + 1e-6, "the tag before the tick box")
 	row:GetScript("OnEnter")(row)
 	T.ok(GameTooltip:IsOwned(row), "hover: the tooltip")
 	T.eq(WOW.tooltip.lines[1].text, full .. " (Complete)", "the whole name and its (Complete)")

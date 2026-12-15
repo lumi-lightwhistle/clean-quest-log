@@ -1,0 +1,304 @@
+-- Clean Quest Log: how Swap's page opens and goes back (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back:
+-- "motion fade | axis 30u; open 200 ms, back 160 ms; ease decel; mid-click turn; sound book", and "instant, the way
+-- it is today": the three choices of db.swapMotion). With "fade" or "slide" the views go through each other as
+-- Material's "fade through" (with "slide", its "shared axis") does: the outgoing view's writing goes first, and only
+-- then does the incoming view's come, so two texts never show at once (the user, 15 Dec: in a dissolve the text "stays
+-- on afterwards"). Under the writing the panes' grounds cross over all the way: the list's slate lies over the page's
+-- parchment, so only the list's alpha moves and nothing ever thins to the window behind. With "slide" the writing also
+-- travels 30 units all the way (the rows out to the left, the text in from the right) inside the clips it already
+-- has, so nothing crosses the map. The header's row goes with its view's writing (the list's controls, Back). A second
+-- click turns the motion from where it stands. Nothing moves while the window is shut or as it opens straight to a
+-- page (the user's rule: no unseen animations). The presses (rows, the right button on the page): SwapPress.lua.
+local _, ns = ...
+local L = ns.Layout
+local F = ns.F
+local U = ns.U
+local floor, max, min, abs = math.floor, math.max, math.min, math.abs
+
+local SOUNDS = { open = "IG_SPELLBOOK_OPEN", back = "IG_SPELLBOOK_CLOSE" } -- the mailbox letter's book (829 / 830)
+
+----------------------------------------
+-- The curve: CSS's cubic-bezier as 33 samples, read with a straight line between them
+----------------------------------------
+local N = 32
+
+local function bez(a1, a2, s)
+	local r = 1 - s
+	return 3 * r * r * s * a1 + 3 * r * s * s * a2 + s * s * s
+end
+
+local function curve(x1, y1, x2, y2)
+	local lut = {}
+	for i = 0, N do
+		local lo, hi = 0, 1
+		for _ = 1, 24 do
+			local m = (lo + hi) / 2
+			if bez(x1, x2, m) < i / N then
+				lo = m
+			else
+				hi = m
+			end
+		end
+		lut[i] = bez(y1, y2, (lo + hi) / 2)
+	end
+	return function(t)
+		if t <= 0 then
+			return 0
+		elseif t >= 1 then
+			return 1
+		end
+		local f = t * N
+		local i = floor(f)
+		return lut[i] + (lut[i + 1] - lut[i]) * (f - i)
+	end
+end
+
+-- One curve for every part: Material's standard one (fast out, slow in). It starts from rest, so nothing jumps in the
+-- first frame, and settles softly. The writing's windows are shares of its progress, as Material's are: the outgoing
+-- writing leaves at full speed, the incoming lands gently.
+local EASE = curve(0.4, 0, 0.2, 1)
+ns.SwapCurve = EASE -- for the tests
+
+-- p's share of the way from lo to hi: 0 before it, 1 after.
+local function share(p, lo, hi)
+	if p >= hi then
+		return 1
+	elseif p <= lo then
+		return 0
+	end
+	return (p - lo) / (hi - lo)
+end
+
+----------------------------------------
+-- Where the panes stand
+----------------------------------------
+-- Numbers, painted by paint(): pos, from the list (0) to the page (1); a, the list's alpha (its slate and everything on
+-- it, over the page: the grounds' cross-over); cl / cp, the list's / the page's writing (its rows' / its text's clip);
+-- xl / xp, how far the rows / the text stand from their places (units, + right). A view as seen: its writing whole and
+-- in place, the other's gone and off its place.
+local function pose(page, d)
+	if page then
+		return { pos = 1, a = 0, cl = 0, cp = 1, xl = -d, xp = 0 }
+	end
+	return { pos = 0, a = 1, cl = 1, cp = 0, xl = 0, xp = d }
+end
+
+local ALL_WAY = { "pos", "a", "xl", "xp" } -- these move all of the way; the writing in its windows
+
+local now = { pos = 0, a = 1, cl = 1, cp = 1, xl = 0, xp = 0 } -- at rest everything is whole and in place
+local run -- the motion under way: { t, dur, fwd, seam, from, to, px }
+local driver -- runs the motion's OnUpdate
+local shownAt -- GetTime() of the window's last show
+
+-- On whole screen pixels: text snaps to pixels and textures don't, so a fraction set the rewards' numbers and their
+-- icons a pixel apart from frame to frame.
+local function snap(x)
+	local px = run and run.px
+	if px and px > 0 then
+		return floor(x / px + 0.5) * px
+	end
+	return x
+end
+
+-- The list's rows: their clip x units over (ns.Place is memoised: a frame where they stand still sets nothing). The
+-- page's text: its content frame on the scroll's own offset, re-anchored only when it stands elsewhere (a draw puts
+-- it back at 0: ns.SlimScroll), with the rewards pinned at the page's foot (PageRewardsPin.lua).
+local function shiftList(x)
+	local A = L.ls
+	ns.Place(F.listArea, ns.frame, A.x + x, A.y, A.w, A.h)
+end
+
+local function shiftPage(x)
+	local c = F.pageContent
+	local _, _, _, cx, y = c:GetPoint(1)
+	if not cx or abs(cx - U(x)) > 0.001 then
+		c:ClearAllPoints()
+		c:SetPoint("TOPLEFT", F.pageArea, "TOPLEFT", U(x), y or 0)
+	end
+	ns.ShiftPin(x)
+end
+
+-- The panes as `now` has them, while a motion runs: the list over the page, each one's writing; the page's parts that
+-- draw over the list (the pinned rewards' medallions, the press's wash) as the page shows under it; the header's row
+-- with its view's writing.
+local function paint()
+	local s = now
+	F.list:SetAlpha(s.a)
+	F.listArea:SetAlpha(s.cl)
+	F.pageArea:SetAlpha(s.cp)
+	local page = s.cp * (1 - s.a) -- the page's writing as it shows under the list
+	local pin = F.rwPin
+	if pin and pin.clip then
+		pin.clip:SetAlpha(page)
+	end
+	if F.pagePress then
+		F.pagePress:SetAlpha(1 - s.a)
+	end
+	F.listCtl:SetAlpha(s.a * s.cl) -- the list's controls with its writing as it shows
+	if F.swapBack then
+		F.swapBack:SetAlpha(page)
+	end
+	shiftList(snap(s.xl))
+	shiftPage(snap(s.xp))
+end
+
+-- Ends the motion: the view as Swap now has it (the other pane hidden), everything whole and in place, the header's
+-- row as the view has it, the presses let go at once.
+local function finish()
+	if not run then
+		return
+	end
+	run = nil
+	driver:SetScript("OnUpdate", nil)
+	local view = ns.SwapView()
+	F.list:SetShown(view ~= "page")
+	F.page:SetShown(view ~= "list")
+	now = { pos = view == "page" and 1 or 0, a = 1, cl = 1, cp = 1, xl = 0, xp = 0 }
+	F.list:SetAlpha(1)
+	F.listArea:SetAlpha(1)
+	F.pageArea:SetAlpha(1)
+	local pin = F.rwPin
+	if pin and pin.clip then
+		pin.clip:SetAlpha(1)
+	end
+	if F.pagePress then
+		F.pagePress:SetAlpha(1)
+	end
+	F.listCtl:SetAlpha(1)
+	F.listCtl:SetShown(view ~= "page")
+	if F.swapBack then
+		F.swapBack:SetAlpha(1)
+		F.swapBack:SetShown(view == "page")
+	end
+	shiftList(0)
+	shiftPage(0)
+	ns.SwapPressDone()
+end
+
+-- One frame: pos, the grounds and the slide all of the way on the curve; the outgoing writing in [0, seam] of its
+-- progress, the incoming in [seam, 1].
+local function step(_, elapsed)
+	local r = run
+	r.t = r.t + min(elapsed, 0.05) -- a stall (over 50 ms) slows the motion instead of skipping part of it
+	local t = min(1, r.t / r.dur)
+	local p = EASE(t)
+	local f, to, s = r.from, r.to, now
+	for _, k in ipairs(ALL_WAY) do
+		s[k] = f[k] + (to[k] - f[k]) * p
+	end
+	local out, come = r.fwd and "cl" or "cp", r.fwd and "cp" or "cl"
+	s[out] = f[out] + (to[out] - f[out]) * share(p, 0, r.seam)
+	s[come] = f[come] + (to[come] - f[come]) * share(p, r.seam, 1)
+	paint()
+	if t >= 1 then
+		finish()
+	end
+end
+
+----------------------------------------
+-- Starting, turning and stopping (from ns.PlaceSwap)
+----------------------------------------
+-- "fade" or "slide" while the motion is on, else nil.
+local function style()
+	local m = ns.SwapMotion and ns.SwapMotion()
+	return (m == "fade" or m == "slide") and m or nil
+end
+
+-- True when a change of view now would be seen: the window shows and has shown a moment (OpenQuest or a tracker's
+-- click opening it straight to a page lays it out at once).
+local function seen()
+	local f = ns.frame
+	return f and f:IsVisible() and shownAt and GetTime() - shownAt >= L.mm.swapMotion.settle
+end
+
+local function sound(key)
+	if ns.SwapSound and not ns.SwapSound() then
+		return
+	end
+	local kit = rawget(_G, "SOUNDKIT")
+	local id = kit and kit[SOUNDS[key]]
+	if id then
+		pcall(PlaySound, id)
+	end
+end
+
+-- Snaps any motion to its end (the window hides, the view leaves Swap, the setting changes).
+function ns.StopSwapMotion()
+	finish()
+end
+
+-- After a draw while a motion is under way (ns.PickQuest, ns.SwapBack): its own fade instead of the page's, and
+-- everything where the motion has it (the page's draw puts its text back at 0).
+function ns.SwapAfterDraw()
+	if run then
+		F.pageFade:Stop()
+		paint()
+	end
+end
+
+-- The view a motion under way goes to ("page" / "list"), else nil.
+function ns.SwapMoving()
+	return run and (run.fwd and "page" or "list") or nil
+end
+
+-- Swap's view changed from `was` to `view` ("list" / "page"; nil: split). True when a motion takes it over (both panes
+-- and both sets of the header's controls shown until it ends); false: the caller shows the view at once.
+function ns.SwapMove(was, view)
+	local how = style()
+	local pair = (was == "list" and view == "page") or (was == "page" and view == "list")
+	if not (how and pair and seen()) then
+		finish()
+		return false
+	end
+	driver = driver or CreateFrame("Frame")
+	local M = L.mm.swapMotion
+	local fwd = view == "page"
+	local d = how == "slide" and M.dist or 0
+	local turn = run ~= nil
+	-- a turn: from where everything stands, in the share of the way still to go
+	local from = turn and { pos = now.pos, a = now.a, cl = now.cl, cp = now.cp, xl = now.xl, xp = now.xp }
+		or pose(not fwd, d)
+	local to = pose(fwd, d)
+	local dur = M.open * (fwd and 1 or M.back)
+	if turn then
+		dur = dur * max(M.turnMin, abs(to.pos - from.pos))
+	end
+	-- the outgoing writing's window: all of the seam when it shows whole, none when it has gone already
+	local seam = M.seam * (fwd and from.cl or from.cp)
+	run = { t = 0, dur = dur, fwd = fwd, seam = seam, from = from, to = to, px = ns.XPPixel() }
+	now = { pos = from.pos, a = from.a, cl = from.cl, cp = from.cp, xl = from.xl, xp = from.xp }
+	F.list:Show()
+	F.page:Show()
+	F.listCtl:Show()
+	if F.swapBack then
+		F.swapBack:Show()
+	end
+	paint()
+	driver:SetScript("OnUpdate", step)
+	sound(fwd and "open" or "back")
+	return true
+end
+
+----------------------------------------
+-- Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)
+----------------------------------------
+local armed
+
+function ns.ArmSwapMotion()
+	if armed or not (ns.frame and F.rows and F.page) then
+		return
+	end
+	armed = true
+	ns.frame:HookScript("OnShow", function()
+		shownAt = GetTime()
+	end)
+	ns.frame:HookScript("OnHide", function()
+		shownAt = nil
+		finish()
+		ns.SwapPressReset()
+	end)
+	if ns.frame:IsVisible() then
+		shownAt = GetTime()
+	end
+	ns.ArmSwapPress()
+end

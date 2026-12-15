@@ -70,7 +70,11 @@ function ns.PickPlace(key, z)
 	ns.RenderDrawer()
 end
 
--- The page's turn-in line: the turn-in picked (the map turns to its zone; the pane's wish stays); true when it could.
+-- The page's turn-in line: the turn-in picked, the chain's drawer shut so the whole map shows (the user, 14 Dec 2026:
+-- "whenever they click that one ... it just makes it close the quest chain box"; the wish saved, as the button does),
+-- the docked map turned to its zone (again when the user browsed away; opened again when the game shut it) and the NPC
+-- marked and pinged there (UI/Frame/MapPing.lua; a dungeon's turn-in at its door on the entrance's map); true when it
+-- could.
 function ns.PickTurnin()
 	local S = ns.S
 	if not ns.PaneCan() then
@@ -79,7 +83,20 @@ function ns.PickTurnin()
 	end
 	local t = S.sel and ns.Questie.Turnin(S.sel)
 	S.pick, S.obj, S.mapZ = nil, t and "end" or nil, t and t.zoneID or nil
+	if S.want and ns.MapChainPlace() ~= "tab" then
+		S.want = false
+		ns.SaveDrawerWant(false)
+	end
 	ns.RenderDrawer()
+	local ctx, D = F.mapCtx, ns.MapDock
+	if t and ctx and ctx.obj == "end" and ctx.ui then
+		if D.saved then
+			D.Focus(D.ViewFor(ctx))
+		elseif D.closed then
+			D.Reopen()
+		end
+		ns.PingTurnin(ctx.artZ and ctx.door or t, ctx.ui)
+	end
 	return true
 end
 
@@ -89,4 +106,5 @@ end
 
 function ns.SyncDrawer()
 	ns.SlideDrawer(ns.MapChainOpen())
+	ns.SyncChainLink() -- the page's chain link shows open or shut (UI/Page/PageBlocks.lua)
 end

@@ -51,10 +51,8 @@ local function blocks(ns)
 	return out
 end
 
-local function mockGap(boxes, a, b)
-	return boxes[b].y - (boxes[a].y + boxes[a].h)
-end
-
+-- The turn-in line is a sentence (the page review's "Sentence", 14 Dec 2026): "Turn in to" and "NPC, zone", the
+-- coordinates in the link's tooltip; its gaps are the page's "Compact" margins (Layout block, link).
 T.test("turn-in line (6184): text, key and value placed as the mock's, gaps around it and the chain link", function()
 	local D = B.states.default.boxes
 	-- Map mode's page is narrower than the mock's: Flint's line is kept to one line with a shorter name
@@ -66,11 +64,17 @@ T.test("turn-in line (6184): text, key and value placed as the mock's, gaps arou
 	local meta = bl.meta
 	T.ok(meta, "a turn-in block")
 	local m = D["div#ps>div.meta:2"]
-	T.eq(P.metaKey:GetText(), "Turn in")
-	T.eq(P.metaVal:GetText(), (txt(m.text):gsub("Flint Shadowmore", "Flint")))
+	T.eq(P.metaKey:GetText(), "Turn in to")
+	T.eq(P.metaVal:GetText(), "Flint, " .. (txt(m.text):match("\194\183 (.-) %d")))
+	T.eq(P.metaBtn.at, txt(m.text):match("(%d+%.?%d*, %d+%.?%d*)$"), "the coordinates in the tooltip")
 	T.ok(P.metaKey:IsShown() and P.metaVal:IsShown() and not P.metaWrap:IsShown(), "key and value, no wrap")
 	local kb, vb = box(ns, P.metaKey), box(ns, P.metaVal)
-	T.near(kb.x, m.x, TOL, "key x")
+	local LK = ns.Layout.link
+	T.near(box(ns, P.metaIcon).x, m.x, TOL, "the map icon at the line's start, as the chain link's")
+	T.near(kb.x, m.x + LK.icon + LK.gap, TOL, "key in the chain link's text column")
+	T.near(kb.x, box(ns, P.link.text).x, TOL)
+	local c = { P.metaKey:GetTextColor() }
+	T.near(c[3], ns.C.turnin[3], 0.01, "blue (the user, 14 Dec 2026)")
 	T.near(vb.x, kb.x + kb.w + 5, TOL, "value 5 after the key")
 	T.near(vb.y, kb.y, TOL, "one line")
 	-- the key's font string half a leading under the line box's top
@@ -78,7 +82,7 @@ T.test("turn-in line (6184): text, key and value placed as the mock's, gaps arou
 	local A, TY = ns.Type.adv, ns.Type -- the page's second lines are body (the type scale; the mock's 13 on 16.25)
 	T.near(kb.y - pageTop - meta.top, (A.body - TY.body) / 2, TOL, "key top in its line box")
 	T.near(meta.h, A.body, TOL, "one line high")
-	-- gaps: objective -> turn-in (8), turn-in -> chain link (4 + the link's 1), link -> Description (2 + 12)
+	-- gaps ("Compact"): objective -> turn-in 6, turn-in -> chain link 5, link -> Description 14 (the link's 6 collapses into it)
 	local prev
 	for i, b in ipairs(bl) do
 		if b == meta then
@@ -86,28 +90,27 @@ T.test("turn-in line (6184): text, key and value placed as the mock's, gaps arou
 		end
 	end
 	T.eq(prev.kind, "objective")
-	T.near(meta.top - (prev.top + prev.h), mockGap(D, "div#ps>p:0", "div#ps>div.meta:2"), TOL, "objective -> turn in")
+	T.near(meta.top - (prev.top + prev.h), 6, TOL, "objective -> turn in")
 	local link = box(ns, P.link)
-	T.near(link.y - pageTop - (meta.top + meta.h), mockGap(D, "div#ps>div.meta:2", "div#ps>div.chl:3"), TOL,
-		"turn in -> chain link")
+	T.near(link.y - pageTop - (meta.top + meta.h), 5, TOL, "turn in -> chain link")
 	T.near(link.x, D["div#ps>div.chl:3"].x, TOL, "chain link x")
 	local h3 = bl.heading
-	T.near(h3.top - (link.y - pageTop + A.body), mockGap(D, "div#ps>div.chl:3", "div#ps>h3:0"), TOL,
-		"chain link -> Description")
+	T.near(h3.top - (link.y - pageTop + A.body), 14, TOL, "chain link -> Description")
 end)
 
-T.test("turn-in after goals, no chain (92069): gaps 8 above, 12 below to the heading", function()
+T.test("turn-in after goals, no chain (92069): gaps 6 above, 14 below to the heading", function()
 	local D = B.states.progress.boxes
 	local ns = open(92069)
 	local bl = blocks(ns)
 	T.ok(bl.meta and bl.goals, "goals and turn-in")
-	T.eq(ns.F.pageBlocks.metaVal:GetText(), txt(D["div#ps>div.meta:2"].text))
+	T.eq(ns.F.pageBlocks.metaVal:GetText(), "Ogtinc, Azshara")
+	T.eq(ns.F.pageBlocks.metaBtn.at, "42.4, 42.6")
 	T.eq(ns.F.pageBlocks.link:IsShown(), false, "no chain link")
-	T.near(bl.meta.top - (bl.goals.top + bl.goals.h), mockGap(D, "div#ps>ul.goals", "div#ps>div.meta:2"), TOL)
-	T.near(bl.heading.top - (bl.meta.top + bl.meta.h), mockGap(D, "div#ps>div.meta:2", "div#ps>h3:0"), TOL)
+	T.near(bl.meta.top - (bl.goals.top + bl.goals.h), 6, TOL, "goals -> turn in")
+	T.near(bl.heading.top - (bl.meta.top + bl.meta.h), 14, TOL, "turn in -> the heading")
 end)
 
-T.test("a turn-in too long for one line wraps as one string, the key in its colour", function()
+T.test("a turn-in too long for one line wraps as one string, the icon on its left", function()
 	T.MockLog()
 	local F = T.FakeQuestie()
 	F.npcs[12425].name = "Flint Shadowmore the Exceedingly Long-Named Contact of the Stormwind Intelligence"
@@ -116,9 +119,9 @@ T.test("a turn-in too long for one line wraps as one string, the key in its colo
 	local P = ns.F.pageBlocks
 	T.eq(P.metaKey:IsShown(), false)
 	T.ok(P.metaWrap:IsShown(), "the wrapping string")
-	T.ok(P.metaWrap:GetText():find("^|cff6e5434Turn in|r Flint Shadowmore the Exceedingly"), P.metaWrap:GetText())
-	T.eq(P.metaWrap:GetText():find("|T", 1, true), nil, "no map icon in a wrapped line (build 3)")
-	T.eq(P.metaIcon:IsShown(), false)
+	T.ok(P.metaWrap:GetText():find("^Turn in to Flint Shadowmore the Exceedingly"), P.metaWrap:GetText())
+	T.eq(P.metaWrap:GetText():find("|T", 1, true), nil, "no map icon inside the text")
+	T.ok(P.metaIcon:IsShown(), "the icon on the left, as on one line")
 	T.ok(P.metaBtn:IsShown(), "the wrapped line is the link")
 end)
 
@@ -130,8 +133,9 @@ T.test("a quest turned in at an object: the object's name and place, through eit
 		local ns = T.Load({ cdb = { selected = 6184 } })
 		ns.Show()
 		local P = ns.F.pageBlocks
-		T.eq(P.metaKey:GetText(), "Turn in", api)
-		T.eq(P.metaVal:GetText(), ("Spectral Lockbox \194\183 %s 33.3, 66.2"):format(F.zones[8]), api)
+		T.eq(P.metaKey:GetText(), "Turn in to", api)
+		T.eq(P.metaVal:GetText(), ("Spectral Lockbox, %s"):format(F.zones[8]), api)
+		T.eq(P.metaBtn.at, "33.3, 66.2", api)
 		T.ok(blocks(ns).meta, api .. ": a turn-in block")
 	end
 end)

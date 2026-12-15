@@ -2,9 +2,10 @@
 
 Masters: FINAL's art/ copied once into tools/art-src/themes/<theme>/xp/ (the source of truth from then on). Runtime
 TGAs in Media/Themes/<theme>/ (32-bit, straight alpha, power of two): the crests, the fill columns (X3 Ice for the
-ready part since the design round's build D), the level 60 stone channel, and the masks drawn here (the lit crest's halo, core and pulse, the crest diamond's fill, X3's dash
-tile, the rounded end of the selected quest's fill and the glint's band). The dashed notch, the dashed diamond and
-hud_b's fill (xp_notch, xp_diamond, xp_fill_b) went at the user's word, 12 Dec: the dashes are laid in Lua now.
+ready part since the design round's build D), the level 60 stone channel, and the art drawn here (the lit crest's halo, core and pulse, the crest diamond's fill, the
+interval teeth, the D4 divider and the bar's own tube, xp_bar). The dashed notch, the dashed diamond and hud_b's fill
+(xp_notch, xp_diamond, xp_fill_b) went at the user's word, 12 Dec; the selected quest's dash tile and the glint's band
+(xp_dash, xp_glint) on 14 Dec, with the selected quest's part of the bar.
 
     python tools/themes/xp_final.py          copy the masters if missing, write the TGAs
     python tools/themes/xp_final.py --check  build in memory, compare with the TGAs on disk byte for byte
@@ -32,9 +33,6 @@ FROM_MASTER = {
 }
 S = 8  # px per unit for the drawn masks
 F = 12.0  # the fill's height (Layout.xpf)
-# X3's stroke-dasharray and width, units (dr.js LOOKS.X3 had 3.6 2.4 1.7, FINAL 2.6 1.8 1.0; a little bigger after the
-# user's in-game look, 12 Dec)
-DASH, GAP, STROKE = 4.2, 2.6, 1.9
 DIAMOND = 14.0 * 0.6  # the crest diamond's half-diagonal: 60 % of the crest's (D 14)
 
 
@@ -70,7 +68,7 @@ def canvas(wu, hu):
 
 
 def diamond_fill():
-    """The crest's diamond (its fill; the Lua lays its flowing dashes, UI/Footer/XPDash.lua): DIAMOND from its centre to
+    """The crest's diamond (its fill; the crest and its dashes are no longer drawn): DIAMOND from its centre to
     each point, in a box 1 unit wider each side, white."""
     sz = 2 * DIAMOND + 2
     im, d = canvas(sz, sz)
@@ -80,27 +78,27 @@ def diamond_fill():
     return np.asarray(im).astype(np.float32)
 
 
-def dash_tile():
-    """One period of X3's dashes, along x: DASH on, GAP off, in 16 px (a period is about 12 screen pixels, so the tile
-    is barely shrunk and scrolls without shimmer; 64 px did). 8 px tall: the stroke the middle 4 rows, clear rows
-    above and below, so with the tile clamped across (Logic.Stripe) a texture can lay it along any slant. The Lua
-    repeats it along the dashes' rounded path and scrolls its texture coordinates round it."""
-    w, period = 16, DASH + GAP
-    x = (np.arange(w * 8) + 0.5) / (w * 8) * period
-    a = (x < DASH).astype(np.float32).reshape(w, 8).mean(axis=1)  # area-averaged: soft dash ends
-    out = np.full((8, w, 4), 255.0, np.float32)
-    out[..., 3] = 0
-    out[2:6, :, 3] = a[None, :] * 255
-    return out
+# The bar's own texture (the user's pick, 14 Dec 2026: a soft rounded tube in the style of ElvUI's Melli, drawn here
+# from our own profile; EllesmereUI's file is all rights reserved, so nothing is taken from it). Greyscale, tinted by
+# the Lua per part: a dark top edge easing up to full light a little below the middle, then rolling off to a softer
+# dark bottom edge, as a tube lit from above. Uniform along x. TUBE_TOP / TUBE_BOT: the edges' light; TUBE_PEAK: where
+# it is brightest (0 top, 1 bottom).
+TUBE_W, TUBE_H = 256, 32
+TUBE_TOP, TUBE_BOT, TUBE_PEAK = 0.68, 0.76, 0.76
 
 
-def glint():
-    """The calm glint's (and the level sweep's) band: CSS linear-gradient(90deg, clear, colour, clear), white with
-    its alpha peaking at 1 in the middle; the Lua tints it and sets the peak alpha."""
-    w = 64
-    x = (np.arange(w) + 0.5) / w
-    out = np.full((4, w, 4), 255.0, np.float32)
-    out[..., 3] = (1 - np.abs(2 * x - 1))[None, :] * 255
+def tube_profile(n=TUBE_H):
+    """The light of each of n rows, top to bottom: a cos^2 ease from each edge to the peak (flat at the edges and at
+    the peak, so no row stands out as a line)."""
+    t = (np.arange(n) + 0.5) / n
+    up = TUBE_TOP + (1 - TUBE_TOP) * np.cos(np.pi / 2 * (TUBE_PEAK - t) / TUBE_PEAK) ** 2
+    dn = TUBE_BOT + (1 - TUBE_BOT) * np.cos(np.pi / 2 * (t - TUBE_PEAK) / (1 - TUBE_PEAK)) ** 2
+    return np.where(t <= TUBE_PEAK, up, dn)
+
+
+def tube():
+    out = np.full((TUBE_H, TUBE_W, 4), 255.0, np.float32)
+    out[..., :3] = np.round(tube_profile() * 255)[:, None, None]
     return out
 
 
@@ -160,6 +158,27 @@ def tooth(top):
     return out
 
 
+# The game-look bar's divider (D4, the user's pick, 14 Dec 2026; ..\\CQL-session-prompts\\xp-game-bar\\dividers.html): 5 x 23
+# screen pixels, drawn 1:1 from the footer seam's lit bronze (top) through the bar to the bottom lip's (bottom),
+# lifted a little in its top third as the lip is lit; across: dark edge, lit, brightest, mid, dark edge. In the top-left
+# of an 8 x 32 texture (the Lua's texture coordinates take 5 x 23).
+DIV_W, DIV_H = 5, 23
+DIV_TOP, DIV_BOT = (178, 138, 72), (168, 118, 56)
+DIV_ACROSS = (0.42, 0.88, 1.12, 0.78, 0.38)
+
+
+def divider():
+    a = np.zeros((32, 8, 4), np.float32)
+    for y in range(DIV_H):
+        t = y / (DIV_H - 1)
+        lift = 1 + 0.18 * max(0.0, 1 - abs(t - 0.3) / 0.3)
+        c = [(DIV_TOP[i] * (1 - t) + DIV_BOT[i] * t) * lift for i in range(3)]
+        for x, f in enumerate(DIV_ACROSS):
+            a[y, x, :3] = [min(255.0, int(v * f)) for v in c]
+            a[y, x, 3] = 255
+    return a
+
+
 def textures():
     out = {}
     for name, (master, (w, h)) in FROM_MASTER.items():
@@ -174,11 +193,11 @@ def textures():
     # the level moment's crest pulse (dr.css .cpulse): radial-gradient(closest-side, rgba(190,255,160,.75),
     # rgba(120,240,100,.25) 55%, transparent), drawn with screen blending (ADD here); the Lua sets its opacity
     out["xp_pulse"] = radial(64, [(0, (190, 255, 160, .75)), (.55, (120, 240, 100, .25)), (1, (120, 240, 100, 0))])
-    out["xp_dash"] = dash_tile()
-    out["xp_glint"] = glint()
+    out["xp_bar"] = tube()
     out["xp_diamond_fill"] = rs(diamond_fill(), 128, 128)
     out["xp_tooth_seam"] = tooth(True)
     out["xp_tooth_rail"] = tooth(False)
+    out["xp_divider"] = divider()
     return {k: bleed(v) for k, v in out.items()}
 
 

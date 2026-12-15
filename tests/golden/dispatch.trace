@@ -1,5 +1,5 @@
 # dispatch trace (tests/test_dispatch.lua): the frozen action calls while each event with more than one handler is handled, then on the next frame
-registered: DISPLAY_SIZE_CHANGED 1, GET_ITEM_INFO_RECEIVED 2, GROUP_ROSTER_UPDATE 1, PLAYER_LEVEL_UP 2, PLAYER_LOGIN 1, PLAYER_REGEN_DISABLED 3, PLAYER_REGEN_ENABLED 4, PLAYER_XP_UPDATE 1, QUEST_ACCEPTED 1, QUEST_DATA_LOAD_RESULT 1, QUEST_LOG_UPDATE 2, QUEST_REMOVED 3, QUEST_TURNED_IN 2, QUEST_WATCH_LIST_CHANGED 2, QUEST_WATCH_UPDATE 1, UI_SCALE_CHANGED 1, UNIT_QUEST_LOG_CHANGED 1, UPDATE_BINDINGS 1, UPDATE_FACTION 1
+registered: DISPLAY_SIZE_CHANGED 1, GET_ITEM_INFO_RECEIVED 2, GROUP_ROSTER_UPDATE 1, PLAYER_LEVEL_UP 2, PLAYER_LOGIN 1, PLAYER_REGEN_DISABLED 3, PLAYER_REGEN_ENABLED 4, PLAYER_XP_UPDATE 1, QUEST_ACCEPTED 1, QUEST_DATA_LOAD_RESULT 1, QUEST_LOG_UPDATE 2, QUEST_REMOVED 3, QUEST_TURNED_IN 2, QUEST_WATCH_LIST_CHANGED 2, QUEST_WATCH_UPDATE 1, SUPER_TRACKING_CHANGED 1, UI_SCALE_CHANGED 1, UNIT_QUEST_LOG_CHANGED 1, UPDATE_BINDINGS 1, UPDATE_FACTION 1
 == GET_ITEM_INFO_RECEIVED 9999 (an item's name loaded; the chain tabs' second handler, 13 Dec 2026)
 dispatch
   [1]
@@ -118,6 +118,13 @@ dispatch
     RenderDrawer combat=false sel=7261 popup=- pending=-
     SyncDrawer combat=false sel=7261 popup=- pending=-
     SlideDrawer combat=false sel=7261 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=7261 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=7261 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=7261 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=7261 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=7261 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=7261 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=7261 popup=- pending=-
     RenderButtons combat=false sel=7261 popup=- pending=-
     SelectQuest combat=false sel=7261 popup=- pending=-
     RenderList combat=false sel=4842 popup=- pending=-
@@ -126,10 +133,12 @@ dispatch
     RenderPage combat=false sel=4842 popup=- pending=-
     Snapshot.Details.Open combat=false sel=4842 popup=- pending=-
     Snapshot.WithSelected combat=false sel=4842 popup=- pending=-
-    RenderXP combat=false sel=4842 popup=- pending=-
     RenderDrawer combat=false sel=4842 popup=- pending=-
     SyncDrawer combat=false sel=4842 popup=- pending=-
     SlideDrawer combat=false sel=4842 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
+    Snapshot.Details.Get combat=false sel=4842 popup=- pending=-
     RenderButtons combat=false sel=4842 popup=- pending=-
 next frame
 == QUEST_TURNED_IN 2741 (handed in; it left the log)

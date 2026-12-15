@@ -222,8 +222,8 @@ local function checkSections(line)
 	check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
 	check("cog", F.cog, { x = L.cog.x, y = L.cog.y, w = L.cog.w, h = L.cog.h })
 	if F.xpf then
-		local P, Wl = L.xpf.fill, L.xpf.well
-		check("xp channel", F.xpf.channel, { x = P.x, y = Wl.y, w = L.xpf.crest.x - P.x, h = Wl.h })
+		local P = L.xpf.fill
+		check("xp channel", F.xpf.channel, { x = P.x - L.xpf.tuck, y = P.y, w = P.bw + 2 * L.xpf.tuck, h = P.f })
 	end
 	check("abandon", F.abandon, { x = L.buttons.abandon.x, y = L.buttons.y, w = L.buttons.abandon.w, h = L.buttons.h })
 	check("button strip", F.pageStrip, L.strip)

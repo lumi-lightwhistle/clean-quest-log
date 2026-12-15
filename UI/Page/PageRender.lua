@@ -104,6 +104,7 @@ function ns.RenderPage(reset, fade)
 	local ctx = { B = B, content = F.pageContent, W = L.ps.contentW, x0 = L.ps.padL, q = q, used = {}, blocks = {} }
 	hideFixed(B)
 	K.HideBz()
+	K.HidePin()
 	if not q then
 		clearPage(ctx, S, D)
 		return
