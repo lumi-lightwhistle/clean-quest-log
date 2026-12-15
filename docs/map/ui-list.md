@@ -18,7 +18,7 @@ F: list, listClip, listHolder, listArt, listLine, listTrim, listArea, rows, list
 ## UI/List/ListRows.lua (274 lines)
 the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws
   them through ns.ListKit.
-- **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, makeRow L56, showParts L111, fillTitle L140, fillRight L154, fitTitle L174, placeRight
+- **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, makeRow L56, showParts L112, fillTitle L140, fillRight L154, fitTitle L174, placeRight
   L188, fillBand L218, fillQuest L234, fillZone L261
 
 ## UI/List/RowInput.lua (309 lines)

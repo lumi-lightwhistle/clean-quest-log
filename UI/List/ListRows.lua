@@ -107,10 +107,10 @@ local function makeRow(area)
 end
 
 -- A quest row's own parts (chain, tag, quest icon and tick box, type icons, XP icon, band) are set by K.FillQuest,
--- which always follows for a quest row; they are hidden here only when a row stops being one (or is new).
+-- which always follows for a quest row; they are hidden here whenever a row changes to another kind (not only from a
+-- quest: so no part shown out of turn outlasts the change; the list structure review, 15 Dec 2026).
 local function showParts(row, kind)
-	local was = row.kind
-	if was == kind then
+	if row.kind == kind then
 		return
 	end
 	row.kind, row.memo = kind, nil
@@ -124,7 +124,7 @@ local function showParts(row, kind)
 	row.title:SetShown(quest)
 	row.right:SetShown(quest)
 	row.none:SetShown(kind == "none")
-	if not quest and (was == nil or was == "quest") then
+	if not quest then -- every quest part, whatever the row was: nothing of an earlier kind can stay shown
 		row.chain:Hide()
 		row.tag:Hide()
 		K.FillFocus(row, nil)

@@ -352,3 +352,25 @@ T.test("hover: onto the row's own focus icon or tick box it stays as it is; off 
 		T.eq(row.hover:IsShown(), false, "the first row let go")
 		T.ok(other.hover:IsShown(), "the second lit")
 	end)
+
+T.test("parts: a row changing kind hides every part of the others, whatever it was before", function()
+	local ns = hoverSetup()
+	local zone
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data.kind == "zone" then
+			zone = row
+			break
+		end
+	end
+	T.ok(zone, "a zone row")
+	-- a quest part shown out of turn on the zone row (none does now: this keeps it so)
+	for _, k in ipairs({ "tag", "chain", "xpIcon", "sel" }) do
+		zone[k]:Show()
+	end
+	ns.SetSearch("no quest is called this")
+	WOW.RunTimers()
+	T.eq(zone.kind, "none", "the zone row is the no-match line now") -- the first row
+	for _, k in ipairs({ "tag", "chain", "xpIcon", "sel", "icon", "name", "count", "title", "right" }) do
+		T.eq(zone[k]:IsShown(), false, k .. " hidden")
+	end
+end)
