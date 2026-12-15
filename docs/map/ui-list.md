@@ -21,18 +21,19 @@ the list's row pool: making a row, filling a quest or zone row (the colours: Cor
 - **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, makeRow L56, showParts L109, fillTitle L138, fillRight L152, fitTitle L172, placeRight
   L186, fillBand L216, fillQuest L232, fillZone L259
 
-## UI/List/RowInput.lua (178 lines)
+## UI/List/RowInput.lua (197 lines)
 a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `look` alike on entering and after every
   redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip and map glow to the quest...
-- **The hover** L15: key L20, rowQuest L25, fullName L30, ns.PaintRowHover L44, look L62, rowEnter L86, rowLeave L100, K.Hovered L122, K.Rehover L128
-- **Clicks** L143: rowClick L148
+- **The hover** L15: key L20, rowQuest L25, fullName L30, ns.PaintRowHover L44, look L62, rowEnter L88, release L105, onOwnButton L127, rowLeave L134, K.Hovered
+  L141, K.Rehover L147
+- **Clicks** L162: rowClick L167
 
-## UI/List/RowFocus.lua (265 lines)
+## UI/List/RowFocus.lua (267 lines)
 focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,
   the map and the list agree. Each quest row has the game's quest icon in its left slot, the same whether tracked or not and lit while it...
 - **Focus (the game's super-track)** L25: superTrack L27, focused L34, ns.SetFocus L49, sound L59, ns.FocusClick L73, ns.TrackClick L106
-- **The two buttons on a quest row** L120: quest L122, tip L127, untip L136, enter L143, leave L164, click L170, button L189, art L199, setAtlas L208, makeParts
-  L218, K.FillFocus L250
+- **The two buttons on a quest row** L120: quest L122, tip L127, untip L136, enter L143, leave L164, click L172, button L191, art L201, setAtlas L210, makeParts
+  L220, K.FillFocus L252
 
 ## UI/List/ListBz.lua (237 lines)
 Map mode's "Blizzard's bars" list (MM3, db.mapList "bz"; the mock's listHTML, mm.css .zb / .bq): each zone a bar from the client's Options_ListExpand atlases,

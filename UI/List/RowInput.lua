@@ -83,8 +83,13 @@ local function look(row)
 	end
 end
 
+local release
+
 local function rowEnter(row)
 	local r = row.data
+	if hovered and hovered ~= row then
+		release(hovered) -- one hovered row, whatever order the client's leave and enter come in
+	end
 	hovered, hoverKey = row, key(r)
 	ns.MarkHover(rowQuest(r)) -- its place on the docked map (UI/Frame/MapMarks.lua)
 	if not r then
@@ -97,7 +102,7 @@ local function rowEnter(row)
 end
 
 -- The row as at rest: no tint, no tooltip, no map glow, its title or zone name in its own colour.
-local function rowLeave(row)
+function release(row)
 	if hovered == row then
 		hovered, hoverKey = nil, nil
 	end
@@ -118,6 +123,20 @@ local function rowLeave(row)
 	end
 end
 
+-- True while the pointer is on one of the row's own buttons (its focus icon or tick box, RowFocus.lua).
+local function onOwnButton(row)
+	local p, b = row.poi, row.box
+	return p and p:IsVisible() and (p:IsMouseOver() or b:IsMouseOver()) or false
+end
+
+-- The row's leave. Onto its own icon or tick box the pointer is still on the row: the hover stays as it is (its map
+-- glow and tint unchanged, no refill), and the button's leave lets it go only off the row (RowFocus.lua).
+local function rowLeave(row)
+	if not onOwnButton(row) then
+		release(row)
+	end
+end
+
 -- The hovered row, or nil (ns.DrawRows leaves its tint alone: hiding and showing it again would blink it).
 function K.Hovered()
 	return hovered
@@ -131,7 +150,7 @@ function K.Rehover()
 		return
 	end
 	if not (row.data and row:IsVisible() and row:IsMouseOver()) then
-		rowLeave(row)
+		release(row)
 	elseif key(row.data) ~= hoverKey then
 		rowEnter(row)
 	else

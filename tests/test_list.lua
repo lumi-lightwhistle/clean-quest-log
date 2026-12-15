@@ -314,3 +314,41 @@ T.test("hover: a redraw under a still pointer keeps the hover, its title and its
 	T.eq(row.hover:IsShown(), false, "let go")
 	T.eq(marks[#marks], false, "no map glow")
 end)
+
+T.test("hover: onto the row's own focus icon or tick box it stays as it is; off the row it goes; one row at a time",
+	function()
+		local ns, marks, rows = hoverSetup()
+		local row = rows[1]
+		WOW.mouseOver[row] = true
+		WOW.RunScript(row, "OnEnter")
+		local n, memo = #marks, row.memo
+		for _, part in ipairs({ "poi", "box" }) do
+			WOW.mouseOver[row[part]] = true -- the client: the row's leave, then the button's enter
+			WOW.RunScript(row, "OnLeave")
+			T.ok(row.hover:IsShown(), part .. ": the tint stays")
+			WOW.RunScript(row[part], "OnEnter")
+			T.ok(row.hover:IsShown(), part .. ": still lit")
+			for i = n + 1, #marks do
+				T.eq(marks[i], row.data.q.id, part .. ": the map glow never went out")
+			end
+			T.ok(row.memo == memo, part .. ": no refill")
+			WOW.mouseOver[row[part]] = nil -- back onto the row's body
+			WOW.RunScript(row[part], "OnLeave")
+			T.ok(row.hover:IsShown(), part .. ": back on the row, still lit")
+		end
+		WOW.mouseOver[row.poi], WOW.mouseOver[row] = true, true
+		WOW.RunScript(row, "OnLeave")
+		WOW.RunScript(row.poi, "OnEnter")
+		WOW.mouseOver[row.poi], WOW.mouseOver[row] = nil, nil -- off the row from its icon
+		WOW.RunScript(row.poi, "OnLeave")
+		T.eq(row.hover:IsShown(), false, "off the row: let go")
+		T.eq(marks[#marks], false, "no map glow")
+		-- a leave the client never sent: entering the next row still lets the first go
+		local other = rows[2]
+		WOW.mouseOver[row] = true
+		WOW.RunScript(row, "OnEnter")
+		WOW.mouseOver[row], WOW.mouseOver[other] = nil, true
+		WOW.RunScript(other, "OnEnter")
+		T.eq(row.hover:IsShown(), false, "the first row let go")
+		T.ok(other.hover:IsShown(), "the second lit")
+	end)

@@ -139,10 +139,10 @@ local function untip(btn)
 	end
 end
 
--- Pointing at a button keeps its row's hover (the row's own leave ran as the pointer came onto the button).
+-- Pointing at a button keeps its row's hover (the row's leave kept it as the pointer came onto the button: RowInput.lua).
 local function enter(btn)
 	local row = btn.row
-	row:GetScript("OnEnter")(row)
+	K.RowEnter(row)
 	local q = quest(btn)
 	if not q then
 		return
@@ -164,7 +164,9 @@ end
 local function leave(btn)
 	local row = btn.row
 	untip(btn)
-	row:GetScript("OnLeave")(row)
+	if not row:IsMouseOver() then -- back on the row's body, the row keeps its hover
+		K.RowLeave(row)
+	end
 end
 
 local function click(btn, button)
