@@ -334,3 +334,33 @@ T.test("the sound: the book opens and closes with the motion; the setting turns 
 	T.eq(#played, 2, "off: silent")
 	PlaySound, SOUNDKIT.IG_SPELLBOOK_OPEN, SOUNDKIT.IG_SPELLBOOK_CLOSE = play, nil, nil
 end)
+
+-- The list structure review (15 Dec 2026): the row's press is the list's (UI/List/RowInput.lua), so a redraw keeps it
+-- as drawn and the window hiding mid-press leaves nothing behind (the title moved, the tint squeezed).
+T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops it", function()
+	local ns = open({ mapSel = "swap" })
+	local k, P = ns.Layout.k, ns.Layout.mm.swapMotion.tint.press
+	local row = otherRow(ns)
+	local _, _, _, x0, y0 = row.title:GetPoint(1)
+	WOW.mouseOver[row] = true
+	WOW.RunScript(row, "OnEnter")
+	WOW.RunScript(row, "OnMouseDown", "LeftButton")
+	ns.RenderList()
+	local g = row.hover._calls.SetGradient
+	T.ok(row.hover:IsShown() and g and math.abs(g[2].a - P[1]) < 1e-6, "still the press's deeper tint")
+	T.ok(row.hover.squeeze.hold:IsPlaying(), "still squeezed")
+	local _, _, _, x1 = row.title:GetPoint(1)
+	T.near((x1 - x0) / k, 1, TOL, "the title still in")
+	ns.Hide() -- the button still down: the client sends the row no mouse-up
+	local _, _, _, x2, y2 = row.title:GetPoint(1)
+	T.near(x2, x0, TOL, "hidden: the title back")
+	T.near(y2, y0, TOL)
+	T.ok(not row.hover.squeeze.hold:IsPlaying(), "hidden: the squeeze let go")
+	T.eq(row.titleAt, nil, "nothing kept")
+	WOW.mouseOver[row] = nil
+	ns.Show()
+	WOW.RunTimers()
+	T.eq(row.hover:IsShown(), false, "shown again: no tint left")
+	local _, _, _, x3 = row.title:GetPoint(1)
+	T.near(x3, x0, TOL, "shown again: the title where it belongs")
+end)

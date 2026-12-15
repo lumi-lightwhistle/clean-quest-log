@@ -14,7 +14,7 @@ swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/m
 - L283 switching back to split restores the list over the page, the grip and the header
 - L303 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
 
-### tests/test_swapmotion.lua (336 lines, 8 tests)
+### tests/test_swapmotion.lua (366 lines, 9 tests)
 swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back): how Swap's page opens and goes back. "instant" swaps at once (as before);
   "fade" goes through (the outgoing writing first, then the incoming, never both, while the grounds cross over); "slide" (the default) also...
 - L50 the setting: slide by default; instant swaps at once as before; the curve: fast out, slow in, from rest
@@ -25,6 +25,7 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
 - L206 unseen: no motion as the window opens straight to a page; a hide mid-motion snaps it to its end
 - L221 the press: a row's title 1 unit in and its tint squeezed, given back off the row; the right button squeezes the page
 - L316 the sound: the book opens and closes with the motion; the setting turns it off (on by default)
+- L340 the press: a redraw keeps it as it is; the window hiding mid-press drops it
 
 ### tests/test_theme.lua (422 lines, 8 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are

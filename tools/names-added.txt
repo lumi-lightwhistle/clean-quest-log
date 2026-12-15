@@ -269,7 +269,8 @@ ns.SwapMoving      OB  UI/Frame/SwapMotion.lua: the view a motion under way goes
 ns.StopSwapMotion  OB  UI/Frame/SwapMotion.lua: snaps a motion to its end (window hidden, setting changed)
 ns.ArmSwapMotion   OB  UI/Frame/SwapMotion.lua: the hooks on our own window, rows and the quest's side, once
 ns.SwapCurve       OB  UI/Frame/SwapMotion.lua: the strong ease-out curve (for the tests)
-ns.SwapPressLook   OB  UI/Frame/SwapPress.lua: a row's pressed look (title in, tint deeper)
+ns.SwapRowPress    OB  UI/Frame/SwapPress.lua: true when a left press on a list row shows (Swap's list, motion on); the list holds the press (UI/List/RowInput.lua)
+ns.DropRowPress    HG  UI/List/RowInput.lua: lets a row's press go at once (true: only one riding out with the list); the window hid
 ns.SwapSqueeze     OB  UI/Frame/SwapPress.lua: squeezes a frame, held (row, page)
 ns.SwapLetGo       OB  UI/Frame/SwapPress.lua: gives a squeeze back
 ns.SwapSqueezeOn   OB  UI/Frame/SwapPress.lua: takes a held squeeze on deeper (Back carrying the page's press)

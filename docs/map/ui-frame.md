@@ -66,18 +66,17 @@ F: swapOr, swapMouse, swapWhere, swapBack
 - **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack)** L75: onRightUp L86, armRightClick L94, backTip L108, buildHint L116
 - **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L137: buildBack L139, ns.PlaceSwap L154
 
-## UI/Frame/SwapPress.lua (359 lines)
+## UI/Frame/SwapPress.lua (273 lines)
 the presses that go with Swap's motion (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "press both; squeeze row subtle; right-click btn + page
   squeeze subtle"). With the motion on (db.swapMotion "fade" or "slide"), a quest row in Swap's list shows its press: the title 1 unit in...
 F: pagePress
 - **(top)** L1: on L16
 - **The squeezes** L22: kit L25, where L46, ns.SwapSqueeze L52, ns.SwapSqueezeOn L69, ns.SwapLetGo L84, squeezePage L102, letGoPage L106, washFrame L116,
   pageLook L140
-- **The row's press (the left button on a quest row while Swap's list shows)** L164: ns.SwapPressLook L170, press L189, ns.SwapPressDone L200, rowDown L213,
-  rowLeave L224, rowEnter L231, rowUp L238, rowClicked L246
-- **Holding the right button on the quest's side** L260: backLook L265, goBack L276, backOnRelease L299, ns.SwapPressTakesBack L307, rightDown L311, rightUp
-  L322, ns.SwapPressReset L335
-- **Hooks on our own rows and the quest's side (from ns.ArmSwapMotion, once the panes exist)** L342: ns.ArmSwapPress L344
+- **The row's press (the left button on a quest row while Swap's list shows)** L164: ns.SwapRowPress L168, ns.SwapPressDone L173
+- **Holding the right button on the quest's side** L180: backLook L185, goBack L196, backOnRelease L219, ns.SwapPressTakesBack L227, rightDown L231, rightUp
+  L242, ns.SwapPressReset L255
+- **Hooks on the quest's side (from ns.ArmSwapMotion, once the panes exist; the rows' press is the...** L263: ns.ArmSwapPress L265
 
 ## UI/Frame/SwapMotion.lua (304 lines)
 how Swap's page opens and goes back (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "motion fade | axis 30u; open 200 ms, back 160 ms; ease

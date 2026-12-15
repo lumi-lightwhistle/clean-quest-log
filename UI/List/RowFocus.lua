@@ -142,7 +142,7 @@ end
 -- Pointing at a button keeps its row's hover (the row's leave kept it as the pointer came onto the button: RowInput.lua).
 local function enter(btn)
 	local row = btn.row
-	K.RowEnter(row)
+	K.RowEnter(row, true)
 	local q = quest(btn)
 	if not q then
 		return

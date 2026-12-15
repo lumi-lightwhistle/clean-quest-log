@@ -2,14 +2,14 @@
 -- "press both; squeeze row subtle; right-click btn + page squeeze subtle"). With the motion on (db.swapMotion "fade" or
 -- "slide"), a quest row in Swap's list shows its press: the title 1 unit in (Blizzard's pushed title), the hover tint
 -- deeper and drawn in to 97% (the tint only: scaling the row redrew its text at each step, which the user found
--- jittery, 15 Dec); let go over it and the press rides out with the leaving list, slide off and it is given back. Holding the right button on the quest's side squeezes the page's parchment to 98.5%, sinks what it holds a unit
--- under a dark wash, with Back pressed: let go over it and
--- the page leaves still pressed in (Swap.lua's right-click goes Back), anywhere else both are given back. The motion
--- itself: SwapMotion.lua.
+-- jittery, 15 Dec); let go over it and the press rides out with the leaving list, slide off and it is given back (the
+-- list holds the row's press: UI/List/RowInput.lua). Holding the right button on the quest's side squeezes the page's
+-- parchment to 98.5%, sinks what it holds a unit under a dark wash, with Back pressed: let go over it and the page
+-- leaves still pressed in (Swap.lua's right-click goes Back), anywhere else both are given back. The motion itself:
+-- SwapMotion.lua.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
-local U = ns.U
 local max = math.max
 
 -- True while Swap's motion is on (the presses go with it; "instant" is as before).
@@ -161,99 +161,19 @@ local function pageLook(down)
 end
 
 ----------------------------------------
--- The row's press (the left button on a quest row while Swap's list shows)
+-- The row's press (the left button on a quest row while Swap's list shows): the list holds and draws it
+-- (UI/List/RowInput.lua); this says when, and the squeezes above make it
 ----------------------------------------
-local carried -- the row whose press rides out with the leaving list
-
--- The title 1 unit right and down, the hover tint deeper (ns.PaintRowHover, as ListRows.lua's rowEnter draws the
--- hover); off: the title back where it was and the hover as rowEnter draws it, when the pointer is still on the row.
-function ns.SwapPressLook(row, down)
-	local M = L.mm.swapMotion
-	local t = row.title
-	if down then
-		local p, rel, rp, x, y = t:GetPoint(1)
-		row.titleAt = row.titleAt or { p, rel, rp, x, y }
-		t:SetPoint(p, rel, rp, x + U(M.sink), y - U(M.sink))
-	elseif row.titleAt then
-		local a = row.titleAt
-		row.titleAt = nil
-		t:SetPoint(a[1], a[2], a[3], a[4], a[5])
-	end
-	local r = row.data
-	if not (r and r.kind == "quest" and r.q.id ~= ns.S.sel and row:IsVisible() and row:IsMouseOver()) then
-		return
-	end
-	ns.PaintRowHover(row, r.q, down and M.tint.press or M.tint.hover) -- UI/List/ListRows.lua, the one hover painter
+-- True when a left press on a list row shows (Swap's list in view, its motion on).
+function ns.SwapRowPress()
+	return on() and ns.SwapView() == "list"
 end
 
-local function press(row, down)
-	ns.SwapPressLook(row, down)
-	if down then
-		ns.SwapSqueeze(row.hover, L.mm.swapMotion.row)
-	else
-		ns.SwapLetGo(row.hover)
-	end
-end
-
--- The carried row once its list has gone (from the motion's end): its title back, squeeze and tint gone (a hover draws
--- afresh when the pointer comes); the page's squeeze let go too.
+-- A press that rode out with the leaving list is let go once it has gone (from the motion's end); the page's too.
 function ns.SwapPressDone()
-	local row = carried
-	carried = nil
 	letGoPage(true)
 	pageLook(false)
-	if row and row.pressed then
-		row.pressed, row.lifted = nil, nil
-		ns.SwapLetGo(row.hover, true)
-		ns.SwapPressLook(row, false)
-		row.hover:Hide()
-	end
-end
-
-local function rowDown(row, button)
-	local r = row.data
-	if button == "LeftButton" and on() and ns.SwapView() == "list" and row.kind ~= "bz" and r and r.kind == "quest" then
-		ns.SwapPressDone()
-		row.pressed = true
-		press(row, true)
-	end
-end
-
--- Slid off while held: the press given back; back on before letting go: pressed again (OnMouseUp clears `pressed`
--- wherever the button comes up, so a row still pressed has the button down).
-local function rowLeave(row)
-	if row.pressed and not row.lifted then
-		row.lifted = true
-		press(row, false)
-	end
-end
-
-local function rowEnter(row)
-	if row.pressed and row.lifted then
-		row.lifted = nil
-		press(row, true)
-	end
-end
-
-local function rowUp(row)
-	if row.pressed and not row:IsMouseOver() then
-		row.pressed, row.lifted = nil, nil
-		press(row, false)
-	end
-end
-
--- After the row's own click (ns.PickQuest): the press rides out with the leaving list, else it is given back.
-local function rowClicked(row)
-	if not row.pressed then
-		return
-	end
-	row.lifted = nil
-	if ns.SwapMoving() == "page" then
-		carried = row
-	else
-		row.pressed = nil
-		press(row, false)
-	end
+	ns.DropRowPress(true)
 end
 
 ----------------------------------------
@@ -331,24 +251,18 @@ local function rightUp(self, button)
 	end
 end
 
--- The window hid: nothing held.
+-- The window hid: nothing held, on the page or a row.
 function ns.SwapPressReset()
 	held = nil
 	pageLook(false)
 	ns.SwapPressDone()
+	ns.DropRowPress()
 end
 
 ----------------------------------------
--- Hooks on our own rows and the quest's side (from ns.ArmSwapMotion, once the panes exist)
+-- Hooks on the quest's side (from ns.ArmSwapMotion, once the panes exist; the rows' press is the list's own)
 ----------------------------------------
 function ns.ArmSwapPress()
-	for _, row in ipairs(F.rows) do
-		row:HookScript("OnMouseDown", rowDown)
-		row:HookScript("OnMouseUp", rowUp)
-		row:HookScript("OnEnter", rowEnter)
-		row:HookScript("OnLeave", rowLeave)
-		row:HookScript("OnClick", rowClicked)
-	end
 	for _, key in ipairs({ "page", "pageStrip", "listHead" }) do
 		local f = F[key]
 		if f then

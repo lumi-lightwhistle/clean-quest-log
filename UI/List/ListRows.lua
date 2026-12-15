@@ -100,6 +100,8 @@ local function makeRow(area)
 	row:SetScript("OnEnter", K.RowEnter) -- RowInput.lua
 	row:SetScript("OnLeave", K.RowLeave)
 	row:SetScript("OnClick", K.RowClick)
+	row:SetScript("OnMouseDown", K.RowDown)
+	row:SetScript("OnMouseUp", K.RowUp)
 	row:Hide()
 	return row
 end

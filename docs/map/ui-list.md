@@ -15,18 +15,19 @@ F: list, listClip, listHolder, listArt, listLine, listTrim, listArea, rows, list
 - **Building and drawing** L22: ns.BuildList L24, visibleH L81, placeRows L86, ns.DrawRows L117, ns.RenderList L177, listPos L196, setListPos L200, maxPos L213,
   K.Wheel L217, K.ListRange L223, ns.Reveal L228, ns.ApplyListGap L235, ns.ApplyListIdeas L242
 
-## UI/List/ListRows.lua (272 lines)
+## UI/List/ListRows.lua (274 lines)
 the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws
   them through ns.ListKit.
-- **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, makeRow L56, showParts L109, fillTitle L138, fillRight L152, fitTitle L172, placeRight
-  L186, fillBand L216, fillQuest L232, fillZone L259
+- **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, makeRow L56, showParts L111, fillTitle L140, fillRight L154, fitTitle L174, placeRight
+  L188, fillBand L218, fillQuest L234, fillZone L261
 
-## UI/List/RowInput.lua (197 lines)
+## UI/List/RowInput.lua (309 lines)
 a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `look` alike on entering and after every
   redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip and map glow to the quest...
-- **The hover** L15: key L20, rowQuest L25, fullName L30, ns.PaintRowHover L44, look L62, rowEnter L88, release L105, onOwnButton L127, rowLeave L134, K.Hovered
-  L141, K.Rehover L147
-- **Clicks** L162: rowClick L167
+- **The hover** L19: key L25, rowQuest L30, fullName L35, ns.PaintRowHover L49, look L69, onOwnButton L94
+- **Swap's press** L100: sinkTitle L103, pressLook L117, ns.DropRowPress L131, rowDown L147, rowUp L157, afterClick L165
+- **Entering and leaving** L179: rowEnter L184, release L209, rowLeave L232, K.Hovered L244, K.Rehover L250
+- **Clicks** L269: clickAction L274, rowClick L304
 
 ## UI/List/RowFocus.lua (267 lines)
 focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,
