@@ -1,7 +1,8 @@
 -- lean: what a show and a render skip when nothing they draw changed (lean-down SP3): the model kept over an unchanged
 -- log (L3), the XP bar drawn only when an input moves (L4), the chain pane's rows and map context kept on an unchanged
 -- show (IG5). Each skip is checked against a forced full draw (the goldens' frame tree, tests/test_golden.lua), and each
--- input that must redraw is changed alone.
+-- input that must redraw is changed alone. SP5: the model signs itself, an XP tick reads the player only, one layering
+-- walk at login, atlases asked once.
 
 -- The goldens' dump, without their tests.
 local order, tests = T.order, T.tests
@@ -266,4 +267,199 @@ T.test("a quest with no chain: a show after a rebuild reads its map context from
 	show()
 	T.eq(ns.F.mapCtxM, ns.M, "the map context read from the new model")
 	T.eq(ns.F.mapCtx.q, ns.M.byId[id], "its quest record the new one")
+end)
+
+----------------------------------------
+-- SP5: the log read once (L1), an XP tick reads the player only (I2), one layering walk at login (L2), atlases asked
+-- once (L13). The no-Questie warm-up (L9): tests/test_window.lua.
+----------------------------------------
+-- Counts calls to the game's log reads from now on; the returned function puts them back and gives the count.
+local function logReads()
+	local names, real, n = { "GetNumQuestLogEntries", "GetInfo", "GetQuestObjectives" }, {}, { 0 }
+	for _, name in ipairs(names) do
+		real[name] = C_QuestLog[name]
+		C_QuestLog[name] = function(...)
+			n[1] = n[1] + 1
+			return real[name](...)
+		end
+	end
+	return function()
+		for _, name in ipairs(names) do
+			C_QuestLog[name] = real[name]
+		end
+		return n[1]
+	end
+end
+
+local function signed(ns, what)
+	local S = ns.Snapshot
+	local live = S.Signature()
+	T.eq(S.SignatureOf(ns.M), live, what .. ": the model's signature is the game's")
+	T.eq(S.lastSig, live, what .. ": the watchdog's stored signature too")
+end
+
+-- A quest of the model with a goal short of done, other than the selected one.
+local function goalQuest(ns)
+	for _, q in ipairs(ns.M.quests) do
+		local o = WOW.quests[q.id].objectives
+		if o and o[1] and o[1][2] < o[1][3] - 1 and q.id ~= ns.S.sel then
+			return q.id, o[1]
+		end
+	end
+end
+
+T.test("the model's signature equals the game's after every rebuild, gate pass, show and XP tick", function()
+	local ns = open()
+	local real, rebuilds = ns.OnModel, 0
+	ns.OnModel = function(...)
+		rebuilds = rebuilds + 1
+		real(...)
+		signed(ns, "rebuild " .. rebuilds)
+	end
+	signed(ns, "the first open")
+	local id, o = goalQuest(ns)
+	T.ok(id, "fixture: a quest with a goal")
+	o[2] = o[2] + 1
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.Advance(0.6)
+	signed(ns, "progress")
+	WOW.quests[id].complete = true
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.Advance(0.6)
+	signed(ns, "ready")
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.Advance(0.6)
+	signed(ns, "an unchanged update (the gate keeps the model)")
+	WOW.player.xp = WOW.player.xp + 77
+	WOW.Fire("PLAYER_XP_UPDATE", "player")
+	WOW.NextFrame()
+	signed(ns, "an XP tick")
+	WOW.RemoveQuest(id)
+	WOW.Fire("QUEST_REMOVED", id)
+	WOW.NextFrame()
+	signed(ns, "a quest gone")
+	local show = reopen(ns)
+	WOW.player.xp = WOW.player.xp + 5
+	WOW.Fire("PLAYER_XP_UPDATE", "player")
+	show()
+	signed(ns, "a show keeping the model")
+	show = reopen(ns)
+	WOW.player.level, WOW.player.xp = WOW.player.level + 1, 3
+	WOW.Fire("PLAYER_LEVEL_UP", WOW.player.level)
+	show()
+	signed(ns, "a show after a level")
+	T.ok(rebuilds >= 4, "the rebuilds were checked: " .. rebuilds)
+	WOW.SetLog({})
+	ns.Snapshot.Rebuild()
+	signed(ns, "an empty log")
+end)
+
+T.test("a count the game hides reads 0 in both signatures, so the watchdog doesn't rebuild every pass", function()
+	local ns = open()
+	local id, o = goalQuest(ns)
+	o[2] = 7777
+	local secret = issecretvalue
+	issecretvalue = function(v)
+		return v == 7777
+	end
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.Advance(0.6)
+	T.eq(ns.M.byId[id].goals[1].have, 0, "the model's 0")
+	signed(ns, "a hidden count")
+	local drawn = counter(ns, "OnModel")
+	WOW.Advance(ns.Input.WATCH_EVERY * 2 + 0.1)
+	issecretvalue = secret
+	T.eq(drawn[1], 0, "the watchdog found nothing new")
+end)
+
+T.test("an XP tick reads the player only: the model kept, the bar and the tray follow, no log read", function()
+	local ns = open()
+	local M, drawn, bar = ns.M, counter(ns, "OnModel"), counter(ns, "RenderXP")
+	local done = logReads()
+	WOW.player.xp = WOW.player.xp + 250
+	WOW.Fire("PLAYER_XP_UPDATE", "player")
+	T.eq(bar[1], 0, "nothing before the frame's pass, as before")
+	WOW.NextFrame()
+	T.eq(done(), 0, "no log read")
+	T.eq(ns.M, M, "the same model")
+	T.eq(ns.M.player.xp, WOW.player.xp, "its XP follows")
+	T.eq(drawn[1], 0, "no full redraw")
+	T.eq(bar[1], 1, "the bar once")
+	T.ok(ns.F.xpf.text:GetText():find(ns.Logic.Fmt(WOW.player.xp), 1, true), "the bar's numbers")
+	signed(ns, "after the tick")
+	sameAsFull(ns, "an XP tick")
+	bar = counter(ns, "RenderXP")
+	done = logReads()
+	WOW.Fire("PLAYER_XP_UPDATE", "player")
+	WOW.NextFrame()
+	T.eq(done(), 0, "an XP tick that moved nothing: no log read")
+	T.eq(bar[1], 0, "and no draw")
+end)
+
+T.test("an XP tick with a log change in the same frame: one rebuild, which takes the XP too", function()
+	local ns = open()
+	local id, o = goalQuest(ns)
+	local drawn, bar = counter(ns, "OnModel"), counter(ns, "RenderXP")
+	WOW.player.xp = WOW.player.xp + 40
+	WOW.Fire("PLAYER_XP_UPDATE", "player")
+	o[2] = o[2] + 1
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.NextFrame()
+	T.eq(drawn[1], 1, "one full redraw")
+	T.eq(bar[1], 1, "the bar drawn once, by it")
+	T.eq(ns.M.byId[id].goals[1].have, o[2], "the new count")
+	T.eq(ns.M.player.xp, WOW.player.xp, "the new XP")
+	signed(ns, "XP and a count")
+end)
+
+T.test("an XP tick, then the window shut before the frame's pass: the next show has the XP", function()
+	local ns = open()
+	WOW.player.xp = WOW.player.xp + 60
+	WOW.Fire("PLAYER_XP_UPDATE", "player")
+	ns.Hide()
+	WOW.NextFrame()
+	T.eq(ns.Snapshot.dirty, true, "marked dirty, as a log event while shut")
+	ns.Show()
+	WOW.NextFrame()
+	T.eq(ns.M.player.xp, WOW.player.xp, "the show took the XP")
+	T.ok(ns.F.xpf.text:GetText():find(ns.Logic.Fmt(WOW.player.xp), 1, true), "the bar's numbers")
+end)
+
+-- Every frame's level, in creation order.
+local function levels()
+	local out = {}
+	for i, f in ipairs(WOW.frames) do
+		out[i] = f.GetFrameLevel and f:GetFrameLevel() or "-"
+	end
+	return table.concat(out, ",")
+end
+
+T.test("login walks the window's layers once, and a second walk would change nothing", function()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ cdb = { selected = 3509, drawerWant = true }, noLogin = true })
+	local walks = counter(ns, "ApplyLevels")
+	WOW.Fire("PLAYER_LOGIN")
+	T.ok(ns.frame, "built")
+	T.eq(walks[1], 1, "one walk (Map mode's build, UI/Frame/Mode.lua)")
+	local before = levels()
+	ns.ApplyLevels()
+	T.eq(levels(), before, "the levels one walk left are the two walks' levels")
+end)
+
+T.test("an atlas is asked of the client once per name, with the same answers", function()
+	local ns = open()
+	local real, asked = C_Texture.GetAtlasInfo, 0
+	C_Texture.GetAtlasInfo = function(...)
+		asked = asked + 1
+		return real(...)
+	end
+	WOW.missingAtlas["sp5-missing"] = true
+	local a = { ns.HasAtlas("sp5-present"), ns.HasAtlas("sp5-missing"), ns.HasAtlas("sp5-present"),
+		ns.HasAtlas("sp5-missing") }
+	C_Texture.GetAtlasInfo = real
+	WOW.missingAtlas["sp5-missing"] = nil
+	T.same(a, { true, false, true, false }, "the client's answers")
+	T.eq(asked, 2, "asked once each")
+	T.eq(ns.HasAtlas(nil), false, "no name: no atlas, as before")
 end)

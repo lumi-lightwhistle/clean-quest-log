@@ -10,7 +10,7 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 | Page stacking (`ns.RenderPage`'s loop, the `K.Add` margins) | pagefx, turnin, golden (stack covers only `Logic.Stack`) | a page with goals and rewards |
 | A box or size (`Core/Layout.lua`, `Layout/`, `Widths.lua`, `Type.lua`) | layout, mapmode, the area's suite | a zoom; `/cql check` |
 | A colour, a texture or art | `make_art.py --check`; `media_usage.py` | a look; new TGAs: `AGENTS.md` step 4 |
-| Events, live updates, details (`Data/Snapshot.lua`, `Details.lua`) | live, details, snapshot, dispatch | an objective ticking up |
+| Events, live updates, details (`Data/Snapshot*.lua`, `Details.lua`) | live, details, snapshot, dispatch | an objective ticking up |
 | Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot | L, Esc order, arrows |
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | The abandon popup, the buttons (`UI/Popups/Abandon.lua`, `UI/Footer/Buttons.lua`) | abandon | open the popup, Cancel |

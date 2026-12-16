@@ -36,7 +36,7 @@ turnin: the page's "Turn in" line (.meta, renderPage 604) from Questie: its text
 - L173 no Questie: no turn-in line, no chain link, the drawer's gate shut
 - L182 Questie not ready: nothing from it, then one re-render when it becomes ready
 
-### tests/test_window.lua (170 lines, 7 tests)
+### tests/test_window.lua (173 lines, 7 tests)
 window: the window's own chrome, clicked: the title's X shuts it all, the lock, dragging the window by its title (unlocked only; the place kept), the toast's
   fade, and the warm-up (everything drawn once while the window is shut, so the first open draws nothing new).
 - L20 the title's X shuts the window, the docked map and the settings window with it
@@ -45,7 +45,7 @@ window: the window's own chrome, clicked: the title's X shuts it all, the lock, 
 - L93 a toast fades in, holds, fades out and then hides; a second one while it shows comes at full at once
 - L127 warm-up: shut, Questie ready: the window drawn once within a second; the first open makes nothing new
 - L148 warm-up waits for Questie: nothing drawn while it loads, drawn within a second once it is ready
-- L160 warm-up without Questie: it waits a minute, then draws once; an open still draws
+- L160 warm-up without Questie: nothing to wait for, the first poll draws once; an open still draws
 
 ### tests/test_xp.lua (146 lines, 4 tests)
 xp: the XP bar's rules (UI/Footer/XPRules.lua) and how the bar draws them.

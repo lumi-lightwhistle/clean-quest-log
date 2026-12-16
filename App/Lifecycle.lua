@@ -174,6 +174,7 @@ end
 -- The warm-up: the first open's work done ahead, so the chain pane doesn't draw a beat after the window
 ----------------------------------------
 -- With the window closed, once Questie is ready (or WARM_GIVEUP s on) everything is drawn once; polled each WARM_POLL.
+-- Without Questie (no global at the first poll) there is nothing to wait for: the first poll draws.
 ----------------------------------------
 local WARM_POLL, WARM_GIVEUP = 1, 60
 
@@ -200,7 +201,7 @@ function I.StartWarmUp()
 		if ns.frame and ns.frame:IsShown() then
 			return
 		end
-		if I.warmed or ns.Questie.QuestieReady() or waited >= WARM_GIVEUP then
+		if I.warmed or ns.Questie.QuestieReady() or rawget(_G, "Questie") == nil or waited >= WARM_GIVEUP then
 			I.warmTicker:Cancel()
 			I.warmTicker = nil
 			ns.Prewarm()

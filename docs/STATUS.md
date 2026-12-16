@@ -17,16 +17,15 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
 - Built: SP1-2, SP4, SP7, ST2-ST4, CO1-CO3, AR1, AR3 (not the plate), DO1-DO5, TT1-TT4; idle: 192 to 6 API calls/s.
 - In game: `/cql check` all pass, no error. Not yet: ST3 in a fight (`taint.log` off); AR3's TGAs (a restart); Scale drag.
-- SP3 (uncommitted, `tests/test_lean.lua`): an unchanged show keeps the model, XP bar and chain rows. Stub:
-  open 1449 to 1212 calls, reopen 1135 to 849. In game: RenderAll 4-7 to 3.7 ms; the open's other ~22 ms is the game's
-  (CQT: 0). Reviewed, no Codex (the user's call).
-- Waiting: Codex steps SP5, SP6, ST1, CO4-CO6; TT6.
+- SP3 (25cf58c): an unchanged show keeps the model, XP bar and chain rows; reopen 1135 to 849 calls.
+- SP5 (uncommitted): the model signs itself; XP ticks read the player only; one login layering walk; no Questie:
+  warm at once; atlases cached; `Data/SnapshotLive.lua` split off. Stub: all reads 6299 to 4363. Reviewed. In game:
+  `/cql check` all pass shut and open, signatures equal (0.22 to 0.02 ms). Not seen: an XP gain (AFK).
+- Waiting (Claude review): SP6, ST1, CO4-CO6; TT6.
 
-## Bloat guards (16 Dec, uncommitted): `CQL-session-prompts/39-bloat-guards/BRIEF.md`
+## Bloat guards (bb64276): `CQL-session-prompts/39-bloat-guards/BRIEF.md`
 - `profile.py --write-budget` only lowers (`--raise A --reason T`); lints `art`, `savedkeys`, `unused` (allowlists
-  in `prereview.py`); `tools/space.py` (4.6 GB, 21 rounds over 50 MB); workflow.md "Keeping it lean"; `..\CLAUDE.md`.
-- Removed (the user's OK): the Title knots idea, `F.knots`, `L.knots`, TitleKnot.tga; goldens lose 2 hidden
-  textures only; budget lowered. In game: `/cql check` all pass shut and open, no error. Kept: test hooks; `schema`.
+  in `prereview.py`); `tools/space.py`; workflow.md "Keeping it lean". Title knots removed (the user's OK).
 
 ## Tracker click (16 Dec, uncommitted)
 - Slot = the game's canvas (697 x 465), the map at the window's Scale; refresh only if the view doesn't fit (presize

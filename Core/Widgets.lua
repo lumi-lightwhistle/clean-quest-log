@@ -37,12 +37,19 @@ function ns.SetFontSize(fs, size, family)
 	end
 end
 
+-- Whether the client has an atlas; asked once per name (lean-down SP5, L13: the client's atlases don't change).
+local atlasKnown = {}
 function ns.HasAtlas(name)
-	if not (C_Texture and C_Texture.GetAtlasInfo) then
+	if name == nil or not (C_Texture and C_Texture.GetAtlasInfo) then
 		return false
 	end
-	local ok, info = pcall(C_Texture.GetAtlasInfo, name)
-	return ok and info ~= nil
+	local has = atlasKnown[name]
+	if has == nil then
+		local ok, info = pcall(C_Texture.GetAtlasInfo, name)
+		has = ok and info ~= nil
+		atlasKnown[name] = has
+	end
+	return has
 end
 
 -- Set an atlas, or a fallback file when the client lacks it. Returns true when the atlas was used.

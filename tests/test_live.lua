@@ -70,6 +70,7 @@ end)
 
 T.test("hidden: events only mark the model dirty; showing rebuilds", function()
 	local ns = open()
+	ns.Input.warmed = true -- the warm-up done: without Questie its first poll would rebuild while shut
 	local id = oneGoal(ns)
 	ns.Hide()
 	local g = WOW.quests[id].objectives[1]

@@ -40,17 +40,24 @@ layout: Core/Layout.lua's boxes as the player sees them (after PLAYER_LOGIN, whe
 - L184 any k keeps the window its size in units and every box where it was
 - L190 pane headers: one component over each section's top, the panes under its foot, the cog beside the x
 
-### tests/test_lean.lua (269 lines, 8 tests)
+### tests/test_lean.lua (465 lines, 15 tests)
 lean: what a show and a render skip when nothing they draw changed (lean-down SP3): the model kept over an unchanged log (L3), the XP bar drawn only when an
   input moves (L4), the chain pane's rows and map context kept on an unchanged show (IG5). Each skip is checked against a forced full draw...
-- L68 a show after an unchanged log update keeps the model, the rows' memo and the chain
-- L86 a show after a real change while shut rebuilds: progress, a quest gone, a level
-- L119 XP gained while shut: the model kept, the player's XP and the bar follow
-- L134 the XP bar draws only when an input changes, and then as a fresh draw would
-- L183 an unchanged show keeps the chain's rows and map context; the docked map still opens
-- L202 the chain's rows are drawn again on a show when anything they read changed while shut
-- L244 a shut drawer forgets the rows' key
-- L252 a quest with no chain: a show after a rebuild reads its map context from the new model
+- L69 a show after an unchanged log update keeps the model, the rows' memo and the chain
+- L87 a show after a real change while shut rebuilds: progress, a quest gone, a level
+- L120 XP gained while shut: the model kept, the player's XP and the bar follow
+- L135 the XP bar draws only when an input changes, and then as a fresh draw would
+- L184 an unchanged show keeps the chain's rows and map context; the docked map still opens
+- L203 the chain's rows are drawn again on a show when anything they read changed while shut
+- L245 a shut drawer forgets the rows' key
+- L253 a quest with no chain: a show after a rebuild reads its map context from the new model
+- L311 the model's signature equals the game's after every rebuild, gate pass, show and XP tick
+- L357 a count the game hides reads 0 in both signatures, so the watchdog doesn't rebuild every pass
+- L375 an XP tick reads the player only: the model kept, the bar and the tray follow, no log read
+- L399 an XP tick with a log change in the same frame: one rebuild, which takes the XP too
+- L415 an XP tick, then the window shut before the frame's pass: the next show has the XP
+- L437 login walks the window's layers once, and a second walk would change nothing
+- L450 an atlas is asked of the client once per name, with the same answers
 
 ### tests/test_list.lua (519 lines, 14 tests)
 list (rules): search, qShut, All in both modes, counts, empty and no-match rows, closed zones per character.
@@ -69,15 +76,15 @@ list (rules): search, qShut, All in both modes, counts, empty and no-match rows,
 - L356 parts: a row changing kind hides every part of the others, whatever it was before
 - L460 rows: walked through hover, redraws, the wheel, a fold, the other style and a press, they draw as fresh ones
 
-### tests/test_live.lua (208 lines, 6 tests)
+### tests/test_live.lua (209 lines, 6 tests)
 live: the window follows the log while shown: the 0.5 s follow-up after events that come before the log settles, the watchdog (ns.Input.WATCH_EVERY) for changes
   with no event, and a quest turning ready updating its row, page, XP bar and badge while its page stays open.
 - L39 QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up shows the new count
 - L59 the watchdog catches a change that came with no event
 - L71 hidden: events only mark the model dirty; showing rebuilds
-- L85 a quest turning ready: title green, XP only with the setting, page chips, XP blue and badge, the page open
-- L141 the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild
-- L170 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
+- L86 a quest turning ready: title green, XP only with the setting, page chips, XP blue and badge, the page open
+- L142 the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild
+- L171 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
 
 ### tests/test_looks.lua (525 lines, 11 tests)
 looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageInner, rewardsBlock, pageBlock): Map mode's four looks (the settings window): the list as

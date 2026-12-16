@@ -1,5 +1,5 @@
--- Clean Quest Log: quest log -> plain tables (zones, quests, ready, XP, tags, goals), keeping it current, and the
--- membership report. Details cache: Data/Details.lua.
+-- Clean Quest Log: quest log -> plain tables (zones, quests, ready, XP, tags, goals), the watchdog's signature and the
+-- membership report. Keeping it current: Data/SnapshotLive.lua; details cache: Data/Details.lua.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -93,6 +93,7 @@ local function player()
 	local cap = GetMaxPlayerLevel and GetMaxPlayerLevel()
 	return { level = level, xp = xp, max = max, atMax = (cap and level >= cap) or max == 0 }
 end
+S.Player = player -- an XP tick's one read (Data/SnapshotLive.lua)
 
 -- Whether log entry info is a quest the model holds (seen: the ids already taken this walk).
 local function counts(info, seen)
@@ -143,8 +144,10 @@ function S.Build()
 	return M
 end
 
--- What the watchdog (every 5 s, App/Lifecycle.lua) compares: quest IDs, completion, every objective's count. One parts
--- table is reused; entries past this call's count are cleared.
+-- What the watchdog (every 5 s, App/Lifecycle.lua) compares: quest IDs, completion, every objective's count, then the
+-- player's level, XP and max. S.Signature reads it from the game; S.SignatureOf(M) (Data/SnapshotLive.lua) makes the
+-- same string from a model (a count the game hides reads 0 in both, as in the model). One parts table is reused; entries past this call's count
+-- are cleared.
 local sigParts, sigCount, sigSeen = {}, 0, {}
 function S.Signature()
 	local parts, k = sigParts, 0
@@ -158,7 +161,7 @@ function S.Signature()
 			local p = { id, isReady(id) and 1 or 0 }
 			local list = C_QuestLog.GetQuestObjectives and C_QuestLog.GetQuestObjectives(id)
 			for _, o in ipairs(type(list) == "table" and list or {}) do
-				p[#p + 1] = tostring(public(o.numFulfilled) or "?")
+				p[#p + 1] = tostring(public(o.numFulfilled) or 0)
 			end
 			k = k + 1
 			parts[k] = table.concat(p, ":")
@@ -180,177 +183,6 @@ function S.Signature()
 	return table.concat(parts, ",")
 end
 
-----------------------------------------
--- Keeping it current: coalesced once per frame; a rebuild 0.5 s after events that precede the log settling; a 1 s
--- signature check while shown. Hidden: only marked dirty.
-----------------------------------------
-S.dirty = true
-local queued, followUp = false, false
-
--- A full rebuild (show, OpenQuest, the warm-up); new: a model already built.
-function S.Rebuild(new)
-	S.dirty = false
-	local old = ns.M
-	ns.M = new or S.Build()
-	S.lastSig = S.Signature()
-	if old then
-		for id in pairs(old.byId) do
-			if not ns.M.byId[id] then
-				S.Drop(id)
-			end
-		end
-	end
-	if ns.Questie then
-		ns.Questie.Reset()
-	end
-	if ns.OnModel then
-		ns.OnModel()
-	end
-end
-
-function S.Shown()
-	return ns.frame and ns.frame:IsShown()
-end
-local shown = S.Shown
-
--- Model a equals b, every field (byId and byZone repeat quests and zones); player is compared by the caller.
-local function same(a, b, top)
-	if a == b then
-		return true
-	end
-	if type(a) ~= "table" or type(b) ~= "table" then
-		return false
-	end
-	for k, v in pairs(a) do
-		if not (top and (k == "byId" or k == "byZone" or k == "player")) and not same(v, b[k]) then
-			return false
-		end
-	end
-	for k in pairs(b) do
-		if a[k] == nil then
-			return false
-		end
-	end
-	return true
-end
-
--- XP alone moved: the bar, the tray (it reads UnitXP live) and the watchdog's stored signature follow.
-local function xpOnly(pl)
-	local P = ns.M.player
-	P.xp, P.max, P.atMax = pl.xp, pl.max, pl.atMax
-	S.lastSig = S.Signature()
-	ns.RenderXP()
-	if ns.DrawerIsOpen() then
-		ns.RenderTray()
-	end
-end
-
--- Whether the model old can stay for new: every field the same, the player's level too (the rows colour by it).
-local function keeps(old, new)
-	return old and same(old, new, true) and old.player.level == new.player.level
-end
-
--- The gate (B1): keep ns.M and draw nothing when the log is unchanged; XP alone takes the short path, a level never.
-local function rebuildIfChanged()
-	local new, old = S.Build(), ns.M
-	if not keeps(old, new) then
-		return S.Rebuild(new)
-	end
-	S.dirty = false
-	local a, b = old.player, new.player
-	if a.xp ~= b.xp or a.max ~= b.max or a.atMax ~= b.atMax then
-		xpOnly(b)
-	else
-		S.lastSig = S.Signature()
-	end
-end
-
--- A show's rebuild (lean-down SP3, L3): the same gate, so an unchanged log keeps ns.M, the list rows' memo and the
--- chain cache; the player's XP is copied in, then everything is drawn as a show does.
-function S.Refresh()
-	local new, old = S.Build(), ns.M
-	if not keeps(old, new) then
-		return S.Rebuild(new)
-	end
-	S.dirty = false
-	local P, pl = old.player, new.player
-	P.xp, P.max, P.atMax = pl.xp, pl.max, pl.atMax
-	S.lastSig = S.Signature()
-	ns.OnModel() -- App/Lifecycle.lua: a show's only caller
-end
-
-function S.Request(second)
-	S.dirty = true
-	if not shown() then
-		return
-	end
-	if not queued then
-		queued = true
-		C_Timer.After(0, function()
-			queued = false
-			if shown() and S.dirty then
-				rebuildIfChanged()
-			end
-		end)
-	end
-	if second and not followUp then
-		followUp = true
-		C_Timer.After(0.5, function()
-			followUp = false
-			if shown() then
-				rebuildIfChanged()
-			else
-				S.dirty = true
-			end
-		end)
-	end
-end
-
--- What each event does: "rebuild" (S.Request), "rebuild+followup" (and again 0.5 s later), "tray" (standing shows in
--- the drawer's Overview and Gains tabs), "xp" (the XP posts snap to whole pixels). unit: only for that unit.
-local ROUTES = {
-	{ "QUEST_LOG_UPDATE", "rebuild+followup" }, { "QUEST_WATCH_UPDATE", "rebuild+followup" },
-	{ "QUEST_WATCH_LIST_CHANGED", "rebuild" }, { "QUEST_ACCEPTED", "rebuild" }, { "QUEST_REMOVED", "rebuild" },
-	{ "QUEST_TURNED_IN", "rebuild" }, { "UNIT_QUEST_LOG_CHANGED", "rebuild+followup", unit = "player" },
-	{ "PLAYER_XP_UPDATE", "rebuild" }, { "PLAYER_LEVEL_UP", "rebuild" },
-	{ "UPDATE_FACTION", "tray" },
-	{ "UI_SCALE_CHANGED", "xp" }, { "DISPLAY_SIZE_CHANGED", "xp" },
-}
-
-local EFFECTS = {
-	rebuild = function()
-		S.Request(false)
-	end,
-	["rebuild+followup"] = function()
-		S.Request(true)
-	end,
-	tray = function()
-		if shown() and ns.DrawerIsOpen() then
-			ns.RenderTray()
-		end
-	end,
-	xp = function()
-		if shown() then
-			ns.RenderXP()
-		end
-	end,
-}
-
-for _, route in ipairs(ROUTES) do
-	local effect, only = EFFECTS[route[2]], route.unit
-	ns.On(route[1], function(_, unit)
-		if only and unit ~= only then
-			return
-		end
-		effect()
-	end)
-end
-
-function S.Watchdog()
-	if S.Signature() ~= S.lastSig then
-		rebuildIfChanged()
-	end
-end
 
 ----------------------------------------
 -- The membership report for /cql check <questID>

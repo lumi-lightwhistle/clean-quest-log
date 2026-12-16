@@ -24,6 +24,7 @@ Core\QuestColors.lua
 Settings\Settings.lua
 Settings\Ideas.lua
 Data\Snapshot.lua
+Data\SnapshotLive.lua
 Data\Details.lua
 Data\Questie.lua
 Data\QuestieRewards.lua
