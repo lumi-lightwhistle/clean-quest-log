@@ -28,7 +28,7 @@ options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the moc
 - L615 a value that hides the slider during the press stops the drag cleanly: no handler left running
 - L634 the settings window's X and Done shut it; pointing at them lights them, leaving puts them back
 
-### tests/test_overview.lua (811 lines, 17 tests)
+### tests/test_overview.lua (817 lines, 17 tests)
 overview: the chain panel's tabs, pure rules (the chain overview round, picked 13 Dec 2026: Overview O8, Route R2, Rewards W1, XP & rep G1;
   ..\CQL-session-prompts\24-chain-overview\BUILD-PLAN.md): where a step takes you, the route's legs (the mock's three chains: The Haunted Isle, The Missing...
 - L47 Logic.Legs: a leg each time the chain moves you; a step that moves you joins both (the mock's three chains)
