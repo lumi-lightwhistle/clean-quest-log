@@ -102,6 +102,9 @@ def main():
     ap.add_argument("--quiet", action="store_true", help="the default; kept for older callers")
     ap.add_argument("-j", "--jobs", type=int, default=min(12, os.cpu_count() or 1), help="suites run at once")
     a = ap.parse_args()
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import lowprio
+    lowprio.lower()  # the game first (tools/lowprio.py)
     try:
         import lupa.lua51  # noqa: F401
     except ImportError:

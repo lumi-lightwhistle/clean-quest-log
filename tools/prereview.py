@@ -725,6 +725,9 @@ def main():
     ap = argparse.ArgumentParser(description="Offline checks and lints, failures only.")
     ap.add_argument("--full", action="store_true", help="also run tools/break_check.py")
     a = ap.parse_args()
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import lowprio
+    lowprio.lower()  # the game first: every check started below inherits it (tools/lowprio.py)
 
     procs = start(a.full)
     addon, tests = addon_sources(), test_sources()
