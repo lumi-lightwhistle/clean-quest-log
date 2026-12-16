@@ -15,13 +15,7 @@ local U = ns.U
 ----------------------------------------
 local function shade(tex, topA, bottomA)
 	tex:SetTexture(W8)
-	local ok = false
-	if CreateColor then
-		ok = pcall(tex.SetGradient, tex, "VERTICAL", CreateColor(0, 0, 0, bottomA), CreateColor(0, 0, 0, topA))
-	end
-	if not ok and tex.SetGradientAlpha then
-		pcall(tex.SetGradientAlpha, tex, "VERTICAL", 0, 0, 0, bottomA, 0, 0, 0, topA)
-	end
+	ns.Gradient(tex, "VERTICAL", 0, 0, 0, bottomA, 0, 0, 0, topA)
 end
 
 -- One gold seam over the box (x0, y0)-(x1, y1) in window units; the GoldSeam profile is turned for a horizontal one.
@@ -59,11 +53,7 @@ local function grooveLine(j, c)
 		local t = j:CreateTexture(nil, "ARTWORK")
 		t:SetTexture(W8)
 		local top, bottom = i == 1 and 0 or c[4], i == 3 and 0 or c[4]
-		local ok = CreateColor and pcall(t.SetGradient, t, "VERTICAL", CreateColor(c[1], c[2], c[3], bottom),
-			CreateColor(c[1], c[2], c[3], top))
-		if not ok then
-			pcall(t.SetGradientAlpha, t, "VERTICAL", c[1], c[2], c[3], bottom, c[1], c[2], c[3], top)
-		end
+		ns.Gradient(t, "VERTICAL", c[1], c[2], c[3], bottom, c[1], c[2], c[3], top)
 		parts[i] = t
 	end
 	return parts

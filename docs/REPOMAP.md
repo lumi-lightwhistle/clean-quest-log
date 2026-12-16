@@ -9,7 +9,7 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 ## The add-on (`CleanQuestLog.toc` order)
 
 - **Core**: `docs/map/core.md` - Core.lua, State.lua, Type.lua, Layout.lua, Widths.lua, Colors.lua, Widgets.lua, Scroll.lua, Rules.lua, QuestColors.lua
-- **Core/Layout**: `docs/map/core-layout.md` - Drawer.lua, MapMode.lua, Settings.lua
+- **Core/Layout**: `docs/map/core-layout.md` - Drawer.lua, MapMode.lua, MapLooks.lua, Settings.lua
 - **Settings**: `docs/map/settings.md` - Settings.lua, Ideas.lua
 - **Data**: `docs/map/data.md` - Snapshot.lua, SnapshotLive.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua,
   Party.lua, QuestActions.lua
@@ -32,5 +32,6 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 
 ## Tests
 
-- `docs/map/tests-1.md`, `docs/map/tests-2.md`, `docs/map/tests-3.md`, `docs/map/tests-4.md`, `docs/map/tests-5.md`, `docs/map/tests-6.md` - the stub
-  (`wow.lua`), the harness and every suite's tests with their lines. Fixtures in `tests/fixtures/` are generated data: don't open them.
+- `docs/map/tests-1.md`, `docs/map/tests-2.md`, `docs/map/tests-3.md`, `docs/map/tests-4.md`, `docs/map/tests-5.md`, `docs/map/tests-6.md`,
+  `docs/map/tests-7.md` - the stub (`wow.lua`), the harness and every suite's tests with their lines. Fixtures in `tests/fixtures/` are generated data: don't
+  open them.

@@ -22,36 +22,36 @@ F: list, listClip, listHolder, listArt, listLine, listTrim, listArea, rows, list
 - **Building and drawing** L22: ns.BuildList L24, visibleH L81, placeRows L86, ns.DrawRows L117, ns.RenderList L177, listPos L196, setListPos L200, maxPos L213,
   K.Wheel L217, K.ListPos (= listPos) L222, K.SetListPos (= setListPos) L222, K.ListRange L223, ns.Reveal L228, ns.ApplyListGap L235, ns.ApplyListIdeas L242
 
-## UI/List/ListRows.lua (274 lines)
+## UI/List/ListRows.lua (294 lines)
 the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws
   them through ns.ListKit.
 - **Rows** L20: textW L22, cutName L29 (inner: try L34), titleRGB L51, makeRow L56, showParts L112, fillTitle L140, fillRight L154, fitTitle L174, placeRight
-  L188, fillBand L218, fillQuest L234, fillZone L261, K.MakeRow (= makeRow) L274, K.ShowParts (= showParts) L274, K.FillQuest (= fillQuest) L274, K.FillZone (=
-  fillZone) L274, K.TitleRGB (= titleRGB) L274
+  L188, fillBand L218, memoSame L235, K.MemoSame (= memoSame) L254, fillQuest L263, fillZone L284, K.MakeRow (= makeRow) L294, K.ShowParts (= showParts) L294,
+  K.FillQuest (= fillQuest) L294, K.FillZone (= fillZone) L294, K.TitleRGB (= titleRGB) L294
 
-## UI/List/RowInput.lua (309 lines)
+## UI/List/RowInput.lua (307 lines)
 a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `look` alike on entering and after every
   redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip and map glow to the quest...
-- **The hover** L19: key L25, rowQuest L30, fullName L35, ns.PaintRowHover L49, look L69, onOwnButton L94
-- **Swap's press** L100: sinkTitle L103, pressLook L117, ns.DropRowPress L131, rowDown L147, rowUp L157, afterClick L165
-- **Entering and leaving** L179: rowEnter L184, release L209, rowLeave L232, K.Hovered L244, K.Rehover L250
-- **Clicks** L269: clickAction L274, rowClick L304, K.RowEnter (= rowEnter) L309, K.RowLeave (= rowLeave) L309, K.RowClick (= rowClick) L309, K.RowDown (=
-  rowDown) L309, K.RowUp (= rowUp) L309
+- **The hover** L19: key L25, rowQuest L30, fullName L35, ns.PaintRowHover L49, look L67, onOwnButton L92
+- **Swap's press** L98: sinkTitle L101, pressLook L115, ns.DropRowPress L129, rowDown L145, rowUp L155, afterClick L163
+- **Entering and leaving** L177: rowEnter L182, release L207, rowLeave L230, K.Hovered L242, K.Rehover L248
+- **Clicks** L267: clickAction L272, rowClick L302, K.RowEnter (= rowEnter) L307, K.RowLeave (= rowLeave) L307, K.RowClick (= rowClick) L307, K.RowDown (=
+  rowDown) L307, K.RowUp (= rowUp) L307
 
-## UI/List/RowFocus.lua (267 lines)
+## UI/List/RowFocus.lua (273 lines)
 focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,
   the map and the list agree. Each quest row has the game's quest icon in its left slot, the same whether tracked or not and lit while it...
-- **Focus (the game's super-track)** L25: superTrack L27, focused L34, ns.FocusedQuest (= focused) L46, ns.SetFocus L49, sound L59, ns.FocusClick L73,
-  ns.TrackClick L106
-- **The two buttons on a quest row** L120: quest L122, tip L127, untip L136, enter L143, leave L164, click L172, button L191, art L201, setAtlas L210, makeParts
-  L220, K.FillFocus L252
+- **Focus (the game's super-track)** L25: superTrack L27, ns.SuperTracked L34, focused L46, ns.FocusedQuest (= focused) L52, ns.SetFocus L55, sound L65,
+  ns.FocusClick L79, ns.TrackClick L112
+- **The two buttons on a quest row** L126: quest L128, tip L133, untip L142, enter L149, leave L170, click L178, button L197, art L207, setAtlas L216, makeParts
+  L226, K.FillFocus L258
 
-## UI/List/ListBz.lua (237 lines)
+## UI/List/ListBz.lua (234 lines)
 Map mode's "Blizzard's bars" list (MM3, db.mapList "bz"; the mock's listHTML, mm.css .zb / .bq): each zone a bar from the client's Options_ListExpand atlases,
   each quest a row with its POI button, "[lvl] Title", the chain link, "(Dungeon)" and the tracked tick, its objectives on goal rows under...
 - **The parts (a child frame of the row, shown only while it is a bz row)** L20: tex L22, makeBand L29, makeParts L40
-- **Filling a row** L67: hideAll L69, fillZone L79, fillBand L100, titleColour L130, fillQuest L138, fillGoal L173, K.FillBz L186
-- **Hover** L217: K.BzHover L220
+- **Filling a row** L67: hideAll L69, fillZone L79, fillBand L100, titleColour L130, fillQuest L138, fillGoal L173, K.FillBz L188
+- **Hover** L214: K.BzHover L217
 
 ## UI/List/Selection.lua (157 lines)
 the selection and the moves that change it: click, Up / Down, search, All, OpenQuest's reveal, the saved selection, and the next quest after an abandon. The row

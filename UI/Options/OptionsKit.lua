@@ -30,11 +30,7 @@ local solid = K.Solid
 -- the average on a client without gradients.
 function K.Fade(t, dir, c, a, b)
 	t:SetTexture(W8)
-	local from, to = { c[1], c[2], c[3], a }, { c[1], c[2], c[3], b }
-	if CreateColor and pcall(t.SetGradient, t, dir, CreateColor(unpack(from)), CreateColor(unpack(to))) then
-		return
-	end
-	if not pcall(t.SetGradientAlpha, t, dir, from[1], from[2], from[3], a, to[1], to[2], to[3], b) then
+	if not ns.Gradient(t, dir, c[1], c[2], c[3], a, c[1], c[2], c[3], b) then
 		local mid = (a + b) / 2
 		t:SetColorTexture(c[1], c[2], c[3], mid)
 	end

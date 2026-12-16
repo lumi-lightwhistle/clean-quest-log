@@ -71,6 +71,9 @@ T.test("made on first use; the cog opens it 6 right of the log, 790 wide, as tal
 		T.eq(ns.F.options, nil, "no settings window before the cog")
 		local p = cog(ns)
 		T.ok(p and p:IsShown(), "shown")
+		local kids = { p:GetChildren() }
+		T.ok(kids[1] and kids[1]:GetObjectType() == "ScrollFrame" and kids[2] == p.side,
+			"built in order: the pages' scroll, then the side column (their levels follow)")
 		local w, o = rect(ns.frame), rect(p)
 		T.near(o.l - w.r, 6, 1e-3, "docked 6 right of the log")
 		T.near(o.r - o.l, 790, 1e-3, "790 wide")

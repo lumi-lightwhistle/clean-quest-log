@@ -46,6 +46,12 @@ function Logic.GoalName(text)
 	return name
 end
 
+-- A name or goal text to compare by: lower case, no spaces at either end ("" for nil). The places' rules match
+-- Questie's objectives to the log's goals with it (UI/Drawer/Map/MapRules.lua, PlaceRules.lua).
+function Logic.Lower(s)
+	return (tostring(s or ""):lower():gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
 -- The game's quest difficulty colour when GetQuestDifficultyColor is missing: stand-in thresholds.
 function Logic.DifficultyRGB(level, playerLevel)
 	local d = (level or 0) - (playerLevel or 0)

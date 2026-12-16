@@ -304,3 +304,35 @@ T.test("zone headers: the count beside the name, no rule; quest rows half a fold
 	local alignedC = L.zone.padL + L.zone.icon.w + L.zone.gap + L.quest.poi.ring / 2
 	T.near(iconC, (foldC + alignedC) / 2, 0.01, "the icon half way")
 end)
+
+T.test("one read of the game's focus (ns.SuperTracked): the list keeps it until SUPER_TRACKING_CHANGED", function()
+	local ns, st = open()
+	T.eq(ns.FocusedQuest(), nil, "no focus: nil (the game's 0 read through ns.SuperTracked)")
+	st.id = SIDE -- changed with no event yet: the list keeps what it read
+	T.eq(ns.SuperTracked(), SIDE, "read now")
+	T.eq(ns.FocusedQuest(), nil, "kept until the event")
+	local reads, read = 0, ns.SuperTracked
+	ns.SuperTracked = function()
+		reads = reads + 1
+		return read()
+	end
+	WOW.Fire("SUPER_TRACKING_CHANGED")
+	T.eq(ns.FocusedQuest(), SIDE, "read again after the event")
+	local n = reads
+	T.ok(n >= 1, "through ns.SuperTracked")
+	for _ = 1, 5 do
+		ns.FocusedQuest()
+	end
+	T.eq(reads, n, "then kept: no read per row")
+	C_SuperTrack = nil
+	GetSuperTrackedQuestID = function()
+		return 6804
+	end
+	T.eq(ns.SuperTracked(), 6804, "the old global form")
+	GetSuperTrackedQuestID = function()
+		error("not here")
+	end
+	T.eq(ns.SuperTracked(), nil, "an error: none")
+	GetSuperTrackedQuestID = nil
+	T.eq(ns.SuperTracked(), nil, "no API: none")
+end)

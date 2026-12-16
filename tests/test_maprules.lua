@@ -9,6 +9,17 @@ local function dungeon(z)
 	return z == 1581
 end
 
+T.test("Logic.Lower: names compared in lower case with no spaces at either end; a goal matched that way", function()
+	local Logic = logic()
+	T.eq(Logic.Lower("  Plague Wolf Pelt \t"), "plague wolf pelt")
+	T.eq(Logic.Lower(nil), "")
+	T.eq(Logic.Lower(12), "12")
+	local m = Logic.MatchGoals({ { name = " plague WOLF " } }, { { name = "Rat" }, { name = "Plague Wolf" } })
+	T.eq(m[1], 2, "matched despite case and spaces")
+	T.eq(Logic.ObjVerb({ goal = { text = "  DESTROY the cart" } }), Logic.ObjVerb({ goal = { text = "destroy the cart" } }),
+		"the verb read the same way")
+end)
+
 T.test("MatchGoals: by name (equal, contained either way), else by index when the lists match", function()
 	local Logic = logic()
 	local m, used = Logic.MatchGoals({ { name = "Defias Trapper" }, { name = "Red Leather Bandana" } },

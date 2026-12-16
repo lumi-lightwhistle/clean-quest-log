@@ -227,6 +227,35 @@ local function fillBand(row, isSel, cr, cg, cb)
 	end
 end
 
+-- A row's memo (C11): each kind of row names its fill's inputs once (QUEST_MEMO, ZONE_MEMO here, BZ_MEMO in ListBz.lua),
+-- and both the compare and the keep walk that list, so no input is compared but not kept, or kept but not compared. A
+-- model record is never changed once built (a real change builds new ones), so the inputs say everything the fill
+-- reads. True when the row already shows these values (in the list's order); else they are kept, in the row's one
+-- memo table while its kind stays, and the caller fills the row.
+local function memoSame(row, keys, ...)
+	local m = row.memo
+	if m and m.keys == keys then
+		local i, n = 1, #keys
+		while i <= n and m[keys[i]] == (select(i, ...)) do
+			i = i + 1
+		end
+		if i > n then
+			return true
+		end
+	else
+		m = { keys = keys }
+		row.memo = m
+	end
+	for i = 1, #keys do
+		m[keys[i]] = (select(i, ...))
+	end
+	return false
+end
+K.MemoSame = memoSame
+
+-- The record, the selection, the focus, the settings, the width and the scale.
+local QUEST_MEMO = { "q", "isSel", "chain", "iconsOn", "light", "listXP", "rowW", "k", "isF" }
+
 -- One quest row: the quest icon's slot under the zone's fold button, title ("[59D] Name", cut with "..."; a ready
 -- quest's " (Complete)" after it, always whole), then from the right: the tick box (pad 12), the right text, the type
 -- icons and the chain, 4 apart (placeRight). With the list XP setting on, a ready quest's right text is its XP: the
@@ -237,17 +266,9 @@ local function fillQuest(row, q, rowW)
 	local isSel = q.id == ns.S.sel
 	local light, listXP = ns.Idea("light"), ns.ListXP()
 	local isF = ns.FocusedQuest() == q.id
-	-- The memo: a model record is never changed once built (a real change builds new ones), so the record, the
-	-- selection, the focus, the settings, the width and the scale say everything the fill reads.
-	local m = row.memo
-	if m and m.q == q and m.isSel == isSel and m.chain == chainOn and m.iconsOn == iconsOn and m.light == light
-		and m.listXP == listXP and m.rowW == rowW and m.k == L.k and m.isF == isF then
+	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, iconsOn, light, listXP, rowW, L.k, isF) then
 		return
 	end
-	m = m or {}
-	row.memo = m
-	m.q, m.isSel, m.chain, m.iconsOn, m.light, m.listXP, m.rowW, m.k = q, isSel, chainOn, iconsOn, light, listXP, rowW, L.k
-	m.isF = isF
 	K.FillFocus(row, q, isF)
 	row.chain:SetShown(chainOn)
 	local cr, cg, cb = ns.QuestTitleRGB(q)
@@ -258,13 +279,12 @@ local function fillQuest(row, q, rowW)
 	fillBand(row, isSel, cr, cg, cb)
 end
 
+local ZONE_MEMO = { "zone", "open", "count", "w" }
+
 local function fillZone(row, r)
-	local m = row.memo
-	local rw = row.w or 0 -- the row's width in units (ns.DrawRows)
-	if m and m.zone == r.zone and m.open == r.open and m.count == r.count and m.w == rw then
+	if memoSame(row, ZONE_MEMO, r.zone, r.open, r.count, row.w or 0) then -- row.w: its width in units (ns.DrawRows)
 		return
 	end
-	row.memo = { zone = r.zone, open = r.open, count = r.count, w = rw }
 	row.icon:SetTexture(r.open and MINUS or PLUS)
 	row.name:SetText(r.zone)
 	row.name:SetTextColor(C.zone[1], C.zone[2], C.zone[3])

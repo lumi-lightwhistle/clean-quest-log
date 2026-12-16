@@ -45,14 +45,7 @@ end
 ----------------------------------------
 local function hfade(tex, rgb, a, b)
 	tex:SetTexture("Interface\\Buttons\\WHITE8X8")
-	local ok = false
-	if CreateColor then
-		ok = pcall(tex.SetGradient, tex, "HORIZONTAL", CreateColor(rgb[1], rgb[2], rgb[3], a),
-			CreateColor(rgb[1], rgb[2], rgb[3], b))
-	end
-	if not ok and tex.SetGradientAlpha then
-		pcall(tex.SetGradientAlpha, tex, "HORIZONTAL", rgb[1], rgb[2], rgb[3], a, rgb[1], rgb[2], rgb[3], b)
-	end
+	ns.Gradient(tex, "HORIZONTAL", rgb[1], rgb[2], rgb[3], a, rgb[1], rgb[2], rgb[3], b)
 end
 
 -- The lit line's pieces, chained edge to edge (L.search.stops: share of the width, alpha).
@@ -247,9 +240,7 @@ local function wellFrame(h)
 	box.fill:SetHeight(U(H.cap))
 	box.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
 	local k = C.searchWell
-	local ok = CreateColor and pcall(box.fill.SetGradient, box.fill, "VERTICAL",
-		CreateColor(k[1], k[2], k[3], S.well.bottom), CreateColor(k[1], k[2], k[3], S.well.top))
-	if not ok then
+	if not ns.Gradient(box.fill, "VERTICAL", k[1], k[2], k[3], S.well.bottom, k[1], k[2], k[3], S.well.top) then
 		box.fill:SetColorTexture(k[1], k[2], k[3], S.well.top)
 	end
 	box.edges = {}

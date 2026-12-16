@@ -16,15 +16,15 @@ the page's pure rules, no frames: CSS margin collapsing (Collapse, Stack), the r
 - **Blizzard's rewards block, with the chain's end (MM3, db.mapRewards "bzc"; the mock's rewardsBlock)** L44: Logic.BzChainEnd L50 (inner: lit L54)
 - **The pinned rewards (UI/Page/PageRewardsPin.lua; the pinned-rewards round, 14 Dec 2026)** L78: Logic.RwPinMax L82, Logic.RwWrapH L87, Logic.RwPinPick L105
 
-## UI/Page/PagePane.lua (322 lines)
+## UI/Page/PagePane.lua (320 lines)
 the parchment page's pane: backgrounds, edge burn, corner guards, trim rings, the scroll area, text specs (ns.PageText), block strings and the page ideas.
   Creates ns.PageKit, the helpers the UI/Page files share.
 F: corners, page, pageArt, pageBurn, pageLine, pageTrim, pageArea, pageContent, pageFade, pageThumb, pageGrip, pageFadeFrame, pageBlocks, pagePin
 - **(top)** L1: ns.PageText (= P) L18, ns.PageKit (= K) L23
 - **Building** L27: para L29, K.Para (= para) L36, placePara L39, K.PlacePara (= placePara) L51, K.Next L58, K.EndPools L68, buildCorners L78, buildPane L98,
-  buildArea L121, buildScroll L142, buildFade L168, placeFade L206, buildBlocks L237, ns.BuildPage L250
-- **Scrolling** L261: K.ViewH L265, K.PlaceArea L274, drawScroll L281, ns.ScrollPage L294, K.DrawScroll (= drawScroll) L298, K.PageOff L300, K.SetPageOff L304
-- **Page ideas** L311: ns.ApplyPageIdeas L313
+  buildArea L121, buildScroll L142, buildFade L168, placeFade L204, buildBlocks L235, ns.BuildPage L248
+- **Scrolling** L259: K.ViewH L263, K.PlaceArea L272, drawScroll L279, ns.ScrollPage L292, K.DrawScroll (= drawScroll) L296, K.PageOff L298, K.SetPageOff L302
+- **Page ideas** L309: ns.ApplyPageIdeas L311
 
 ## UI/Page/PageRender.lua (131 lines)
 rendering the page: the selected quest's blocks stacked with CSS margin collapsing at a fixed content width, then scrolled and faded in. Blocks are functions
@@ -70,21 +70,21 @@ the pinned rewards' ground (the dividers round, 15 Dec 2026: the user picked "Pl
 - **The plate** L27: build L30, K.ShowPlate L51, K.HidePlate L80
 - **The well** L89: solid L91, K.MAKE.wells L98, K.PlaceWell L120
 
-## UI/Page/PageRewardsBz.lua (316 lines)
+## UI/Page/PageRewardsBz.lua (314 lines)
 Map mode's "Blizzard's block" rewards (MM3, db.mapRewards "bz" / "bzc"; the mock's rewardsBlock, mm.css .rwb / .slot): a dark tile under a "Rewards" band, "You
   will receive:" with the XP, money and items in two columns of slots, "Choose one of these:" with the choices, and with "bzc" the chain's...
 F: rwBz
-- **The block's frame and its parts (pooled slots and labels)** L22: slotTip L25, makeSlot L44 (inner: piece L55), makeFade L77, block L93
-- **Filling the block** L127: spec L131, label L148, slots L164, itemSlot L193, itemSlots L202, fill L212
-- **In the page** L262: placeFlow L265, K.AddRewardsBz L279, K.HideBz L304, K.FitBz L311
+- **The block's frame and its parts (pooled slots and labels)** L22: slotTip L25, makeSlot L44 (inner: piece L55), makeFade L77, block L91
+- **Filling the block** L125: spec L129, label L146, slots L162, itemSlot L191, itemSlots L200, fill L210
+- **In the page** L260: placeFlow L263, K.AddRewardsBz L277, K.HideBz L302, K.FitBz L309
 
-## UI/Page/PageInk.lua (212 lines)
+## UI/Page/PageInk.lua (208 lines)
 the page's ink: rules under the title and headings (rules idea), the drop cap (dropcap idea).
-- **Soft rules (15 Dec 2026; the user: "stronger in the middle and ... fades out towards the edges...** L12: K.Grad L19, K.SoftRule L28, Soft:Place L43,
-  Soft:Hide L53, Soft:IsShown L58, K.Hex L63 (inner: d L64), K.Ink L72
-- **Ink rules (rules idea)** L83: hairline L85, K.BuildRules L90, K.PlaceTitleRules L95, K.MAKE.headRules L101, K.PlaceHeadingRule L108
-- **Drop cap (dropcap idea)** L115: K.BuildDropCap L119, splitFirst L138, ns.SplitFirstLetter (= splitFirst) L153, measure L155, fillLine L162, placeDropCap
-  L175, K.PlaceDropCap (= placeDropCap) L212
+- **Soft rules (15 Dec 2026; the user: "stronger in the middle and ... fades out towards the edges...** L12: K.Grad L19, K.SoftRule L24, Soft:Place L39,
+  Soft:Hide L49, Soft:IsShown L54, K.Hex L59 (inner: d L60), K.Ink L68
+- **Ink rules (rules idea)** L79: hairline L81, K.BuildRules L86, K.PlaceTitleRules L91, K.MAKE.headRules L97, K.PlaceHeadingRule L104
+- **Drop cap (dropcap idea)** L111: K.BuildDropCap L115, splitFirst L134, ns.SplitFirstLetter (= splitFirst) L149, measure L151, fillLine L158, placeDropCap
+  L171, K.PlaceDropCap (= placeDropCap) L208
 
 ## UI/Page/ReadAloud.lua (73 lines)
 the page's Read aloud button: Spoken's own round Play button beside the title, bound to the quest, with a toast and tooltip.

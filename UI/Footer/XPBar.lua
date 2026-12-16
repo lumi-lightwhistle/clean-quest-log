@@ -27,11 +27,7 @@ end
 -- A gradient of vertex colours a to b (r, g, b, a) over t's own texture: "HORIZONTAL" left to right, "VERTICAL" bottom
 -- to top (the client's order).
 local function grad(t, dir, a, b)
-	local ok = CreateColor and pcall(t.SetGradient, t, dir, CreateColor(a[1], a[2], a[3], a[4]),
-		CreateColor(b[1], b[2], b[3], b[4]))
-	if not ok and t.SetGradientAlpha then
-		pcall(t.SetGradientAlpha, t, dir, a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
-	end
+	ns.Gradient(t, dir, a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
 end
 
 -- One screen pixel in layout units at the bar; L.xpf.post.unit without the screen's size.

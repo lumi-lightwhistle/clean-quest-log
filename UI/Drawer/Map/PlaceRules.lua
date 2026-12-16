@@ -3,16 +3,11 @@
 local _, ns = ...
 local Logic = ns.Logic
 
-
-local function lower(s)
-	return (tostring(s or ""):lower():gsub("^%s+", ""):gsub("%s+$", ""))
-end
-
 ----------------------------------------
 -- Words: an objective's verb, the panel's objective
 ----------------------------------------
 function Logic.ObjVerb(o)
-	local t = lower(o.goal and o.goal.text or "")
+	local t = Logic.Lower(o.goal and o.goal.text or "")
 	if t:find("destroy", 1, true) then
 		return "Destroy"
 	elseif t:find("slain", 1, true) or t:find("kill", 1, true) then

@@ -17,11 +17,7 @@ Soft.__index = Soft
 
 -- A texture shaded from colour c1 at alpha a1 (its left, or with "VERTICAL" its bottom) to c2 at a2, on either API.
 function K.Grad(t, o, c1, a1, c2, a2)
-	local ok = CreateColor and pcall(t.SetGradient, t, o, CreateColor(c1[1], c1[2], c1[3], a1),
-		CreateColor(c2[1], c2[2], c2[3], a2))
-	if not ok then
-		pcall(t.SetGradientAlpha, t, o, c1[1], c1[2], c1[3], a1, c2[1], c2[2], c2[3], a2)
-	end
+	ns.Gradient(t, o, c1[1], c1[2], c1[3], a1, c2[1], c2[2], c2[3], a2)
 end
 
 -- A soft rule on `parent`, colour c at alpha `a` in its middle; `vert` runs it top to bottom. Hidden until placed.

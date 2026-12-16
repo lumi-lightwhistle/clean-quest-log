@@ -181,21 +181,18 @@ local function fillGoal(f, r, rowW)
 	f.goal:Show()
 end
 
--- One bz row (zone, quest or goal). The memo: the rows are rebuilt each render, but the model records they point at
--- are never changed once built, so these fields say everything the fill reads.
+-- One bz row (zone, quest or goal). The memo (K.MemoSame, ListRows.lua): the rows are rebuilt each render, but the
+-- model records they point at are never changed once built, so these inputs say everything the fill reads.
+local BZ_MEMO = { "kind", "q", "zone", "open", "text", "isSel", "last", "goals", "chain", "rowW", "k" }
+
 function K.FillBz(row, r, rowW)
 	local f = row.bz or makeParts(row)
 	f:Show()
 	local isSel = r.q ~= nil and r.q.id == ns.S.sel
 	local chainOn = r.kind == "quest" and ns.Questie and ns.Questie.HasChain(r.q.id) or false
-	local m = row.memo
-	if m and m.kind == r.kind and m.q == r.q and m.zone == r.zone and m.open == r.open and m.text == r.text
-		and m.isSel == isSel and m.last == r.last and m.goals == r.goals and m.chain == chainOn and m.rowW == rowW
-		and m.k == L.k then
+	if K.MemoSame(row, BZ_MEMO, r.kind, r.q, r.zone, r.open, r.text, isSel, r.last, r.goals, chainOn, rowW, L.k) then
 		return
 	end
-	row.memo = { kind = r.kind, q = r.q, zone = r.zone, open = r.open, text = r.text, isSel = isSel, last = r.last,
-		goals = r.goals, chain = chainOn, rowW = rowW, k = L.k }
 	hideAll(f)
 	row.cut = false
 	if r.kind == "zone" then

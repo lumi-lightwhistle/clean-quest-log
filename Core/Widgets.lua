@@ -99,16 +99,28 @@ function ns.ReadyIcon(tex)
 	end
 end
 
--- A vertical gradient on a texture (the badge's centre, the window's warm / shade).
-function ns.SetGradient(tex, top, bottom)
-	-- top / bottom: { r, g, b } multipliers. Newer clients take colour objects, older ones numbers.
-	local ok = false
-	if CreateColor then
-		ok = pcall(tex.SetGradient, tex, "VERTICAL", CreateColor(bottom[1], bottom[2], bottom[3], 1),
-			CreateColor(top[1], top[2], top[3], 1))
+-- The one gradient (CO4): vertex colours over tex's own texture from (r1, g1, b1, a1) to (r2, g2, b2, a2), "HORIZONTAL"
+-- left to right, "VERTICAL" bottom to top (the client's order). Newer clients take colour objects, older ones
+-- SetGradientAlpha. True when either took it: a caller with a flat fallback paints that when not.
+function ns.Gradient(tex, orient, r1, g1, b1, a1, r2, g2, b2, a2)
+	if CreateColor and pcall(tex.SetGradient, tex, orient, CreateColor(r1, g1, b1, a1), CreateColor(r2, g2, b2, a2)) then
+		return true
 	end
-	if not ok then
-		pcall(tex.SetGradient, tex, "VERTICAL", bottom[1], bottom[2], bottom[3], top[1], top[2], top[3])
+	return tex.SetGradientAlpha and pcall(tex.SetGradientAlpha, tex, orient, r1, g1, b1, a1, r2, g2, b2, a2) or false
+end
+
+-- A vertical gradient on a texture (the badge's centre, the window's warm / shade); top / bottom: { r, g, b }.
+function ns.SetGradient(tex, top, bottom)
+	ns.Gradient(tex, "VERTICAL", bottom[1], bottom[2], bottom[3], 1, top[1], top[2], top[3], 1)
+end
+
+-- One of a button's textures (setter "SetNormal", "SetPushed", "SetHighlight" or "SetDisabled") from the atlas when the
+-- client has it, else from the file: the title bar's close (UI/Header/TitleBar.lua), Map mode's maximise (Mode.lua).
+function ns.ButtonArt(b, setter, atlas, file)
+	if ns.HasAtlas(atlas) then
+		b[setter .. "Atlas"](b, atlas)
+	elseif b[setter .. "Texture"] then
+		b[setter .. "Texture"](b, file)
 	end
 end
 

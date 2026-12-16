@@ -18,14 +18,6 @@ local D = ns.MapDock
 ----------------------------------------
 local OFF = 4000 -- units left of the screen's left edge: never on screen, never under the mouse
 
-local function points(f)
-	local t = {}
-	for i = 1, f:GetNumPoints() do
-		t[i] = { f:GetPoint(i) }
-	end
-	return t
-end
-
 -- A frame add-on code may not move now (combat, a protected frame).
 function D.Locked(f)
 	return f and ns.InCombat() and f.IsProtected and f:IsProtected() and true or false
@@ -59,7 +51,7 @@ local function park(f)
 	end
 	local width, height = f:GetSize()
 	D.parked = D.parked or {}
-	D.parked[f] = points(f) -- the game's own anchors (again, if the game set them anew while parked)
+	D.parked[f] = D.Points(f) -- the game's own anchors (again, if the game set them anew while parked)
 	f:SetSize(width, height) -- the size it has now, so nothing inside it lays out again
 	f:ClearAllPoints()
 	f:SetPoint("TOPRIGHT", UIParent, "TOPLEFT", -OFF, 0)

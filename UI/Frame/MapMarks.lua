@@ -164,17 +164,6 @@ local function drawQuest(on, ui, id, kind)
 	end
 end
 
--- The quest the game super-tracks (it draws that one's area itself), or nil; either API form, else none.
-local function superTracked()
-	local ST = rawget(_G, "C_SuperTrack")
-	local get = type(ST) == "table" and ST.GetSuperTrackedQuestID or rawget(_G, "GetSuperTrackedQuestID")
-	if type(get) ~= "function" then
-		return nil
-	end
-	local ok, id = pcall(get)
-	return ok and type(id) == "number" and id > 0 and id or nil
-end
-
 -- Quest id's open objectives' spawn points on map ui (w x h), one glow each after the n already drawn, at most
 -- L.mm.marks.max in all; returns the glows used. Nothing without Questie (no objectives) or for a ready quest.
 local function drawGlow(ui, id, w, h, n, kind)
@@ -275,7 +264,7 @@ function M.Sync(ctx, force)
 	end
 	local cw, ch = child:GetWidth(), child:GetHeight()
 	local hov = ns.MapHover() == "on" and M.hover or nil
-	local st = superTracked() -- read each tick: a change of the game's super-tracked quest redraws
+	local st = ns.SuperTracked() -- read each tick (the game draws that one's area itself): a change redraws
 	local sel = ns.SwapView() ~= "list" and ctx.sel or nil -- Swap's Back: no pick marks (the user, 16 Dec 2026)
 	if not force and last.id == id and last.sel == sel and last.model == ns.M and last.hover == hov
 		and last.w == cw and last.h == ch and last.st == st then

@@ -51,9 +51,7 @@ function ns.PaintRowHover(row, q, T)
 	if ns.Idea("light") then
 		local cr, cg, cb = ns.QuestHoverRGB(q)
 		h:SetColorTexture(1, 1, 1, 1)
-		local ok = CreateColor and pcall(h.SetGradient, h, "HORIZONTAL", CreateColor(cr, cg, cb, T[1]),
-			CreateColor(cr, cg, cb, T[2]))
-		if not ok then
+		if not ns.Gradient(h, "HORIZONTAL", cr, cg, cb, T[1], cr, cg, cb, T[2]) then
 			h:SetColorTexture(cr, cg, cb, T[3])
 		end
 	else

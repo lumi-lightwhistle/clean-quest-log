@@ -303,26 +303,7 @@ end
 ----------------------------------------
 -- Building, docking, opening
 ----------------------------------------
-local function create()
-	local f = ns.frame
-	-- A toplevel on UIParent, not the log's child: a child never draws above its window's strata here, and where this
-	-- overlaps the log (no room either side) it must sit over the docked map (ns.Stack raises it after the map).
-	panel = CreateFrame("Frame", nil, UIParent)
-	F.options = panel
-	panel:SetToplevel(true)
-	panel:SetFrameStrata(f:GetFrameStrata())
-	panel:SetScale(f:GetScale())
-	panel:SetWidth(U(O.w))
-	panel:EnableMouse(true)
-	panel:Hide()
-	K.Solid(panel, "BACKGROUND", OC.window, A.win):SetAllPoints()
-	K.Outline(panel, OC.accent, A.outline, "OVERLAY")
-	for _, corner in ipairs({ "BOTTOMLEFT", "BOTTOMRIGHT" }) do -- the teal rim light in the lower corners
-		local glow = panel:CreateTexture(nil, "BORDER")
-		glow:SetSize(U(O.glow.w), U(O.glow.h))
-		glow:SetPoint(corner, corner == "BOTTOMLEFT" and U(1) or -U(1), U(1))
-		K.Fade(glow, "VERTICAL", OC.teal, A.glow, 0)
-	end
+local function buildScroll() -- the pages' scroll frame beside the side column, its wheel and its thumb
 	scroll = CreateFrame("ScrollFrame", nil, panel)
 	scroll:SetPoint("TOPLEFT", U(O.side + 1 + O.pad), -U(O.top + O.gap))
 	scroll:SetPoint("BOTTOMRIGHT", -U(O.pad + O.bar - 1), U(O.foot + O.footGap))
@@ -341,9 +322,10 @@ local function create()
 	thumb = K.Solid(panel, "ARTWORK", OC.accent, A.thumb)
 	thumb:SetWidth(U(O.thumb.w))
 	thumb:Hide()
-	buildSide()
-	title, note = K.BuildBars(panel)
-	panel.nav, panel.title = nav, title
+end
+
+-- Shown: beside the log at its scale, the page redrawn, raised; hidden: no row left lit; shut with the log.
+local function hookShowHide(f)
 	panel:SetScript("OnShow", function()
 		panel:SetScale(f:GetScale())
 		ns.PlaceOptions()
@@ -365,6 +347,33 @@ local function create()
 	f:HookScript("OnHide", function() -- the log shut: this goes with it, and stays shut when the log opens again
 		panel:Hide()
 	end)
+end
+
+local function create()
+	local f = ns.frame
+	-- A toplevel on UIParent, not the log's child: a child never draws above its window's strata here, and where this
+	-- overlaps the log (no room either side) it must sit over the docked map (ns.Stack raises it after the map).
+	panel = CreateFrame("Frame", nil, UIParent)
+	F.options = panel
+	panel:SetToplevel(true)
+	panel:SetFrameStrata(f:GetFrameStrata())
+	panel:SetScale(f:GetScale())
+	panel:SetWidth(U(O.w))
+	panel:EnableMouse(true)
+	panel:Hide()
+	K.Solid(panel, "BACKGROUND", OC.window, A.win):SetAllPoints()
+	K.Outline(panel, OC.accent, A.outline, "OVERLAY")
+	for _, corner in ipairs({ "BOTTOMLEFT", "BOTTOMRIGHT" }) do -- the teal rim light in the lower corners
+		local glow = panel:CreateTexture(nil, "BORDER")
+		glow:SetSize(U(O.glow.w), U(O.glow.h))
+		glow:SetPoint(corner, corner == "BOTTOMLEFT" and U(1) or -U(1), U(1))
+		K.Fade(glow, "VERTICAL", OC.teal, A.glow, 0)
+	end
+	buildScroll()
+	buildSide()
+	title, note = K.BuildBars(panel)
+	panel.nav, panel.title = nav, title
+	hookShowHide(f)
 	ns.SetTreeLevel(panel, f:GetFrameLevel() + 12)
 end
 

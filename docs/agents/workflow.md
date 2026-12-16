@@ -39,7 +39,7 @@ re-copy, `/reload`, recheck.
 
 ## Keeping it lean (the bloat guards, 16 Dec 2026)
 - **Done includes the leftovers.** A change that replaces something removes, in the same change: the old art and its
-  recipe in `tools/make_art.py`; its saved keys (with a clearing line in `LoadSettings`); its names (in
+  recipe in `tools/make_art.py`; its saved keys (with a clearing line in `LoadSettings`' `migrate`); its names (in
   `tools/names-removed.txt`, with the user's OK); its tests; its decisions (to `docs/history/decisions-archive.md`,
   leaving a pointer). The hand-over names what went; prereview's `art`, `savedkeys` and `unused` lints catch what
   stays.

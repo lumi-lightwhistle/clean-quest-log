@@ -148,7 +148,9 @@ end
 ----------------------------------------
 -- Docking: where the map goes, and putting it back
 ----------------------------------------
-local function points(f)
+-- A frame's anchors as it has them, each { point, relativeTo, relativePoint, x, y } (also for the parked frames,
+-- MapDockPanel.lua).
+function D.Points(f)
 	local t = {}
 	for i = 1, f:GetNumPoints() do
 		t[i] = { f:GetPoint(i) }
@@ -249,10 +251,10 @@ end
 function D.Dock(w)
 	local b, bg, toggle, black = chrome(w)
 	D.saved = {
-		points = points(w), w = w:GetWidth(), h = w:GetHeight(), scale = w:GetScale(), strata = w:GetFrameStrata(),
-		hit = { w:GetHitRectInsets() }, nav = w.NavBar and points(w.NavBar), max = D.Maxed(w),
+		points = D.Points(w), w = w:GetWidth(), h = w:GetHeight(), scale = w:GetScale(), strata = w:GetFrameStrata(),
+		hit = { w:GetHitRectInsets() }, nav = w.NavBar and D.Points(w.NavBar), max = D.Maxed(w),
 		navScale = w.NavBar and w.NavBar:GetScale(),
-		filter = w.WorldMapTrackingOptionsButton and points(w.WorldMapTrackingOptionsButton),
+		filter = w.WorldMapTrackingOptionsButton and D.Points(w.WorldMapTrackingOptionsButton),
 		filterScale = w.WorldMapTrackingOptionsButton and w.WorldMapTrackingOptionsButton:GetScale(),
 		filterStrata = w.WorldMapTrackingOptionsButton and w.WorldMapTrackingOptionsButton:GetFrameStrata(),
 		border = b and b:IsShown(), bg = bg and bg:IsShown(), toggle = toggle and toggle:IsShown(),

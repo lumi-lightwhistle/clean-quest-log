@@ -193,6 +193,75 @@ local function follow(w)
 	end
 end
 
+-- The game opening its map: shown, it is taken (or shut again: the open was cancelled; in combat, once it ends); past
+-- D.WAIT, the slot's note from now on.
+local function opening(w, o)
+	if w:IsShown() then
+		D.opening = nil
+		D.FreeCVars()
+		if o.cancel then
+			watching(false)
+			if ns.InCombat() then
+				D.shutAfterCombat = true -- refused now: once combat ends
+				watching(true)
+			else
+				HideUIPanel(w)
+			end
+			return
+		end
+		take(w, o.view, true)
+	elseif GetTime() - o.at > D.WAIT then
+		D.opening = nil
+		D.FreeCVars()
+		watching(false)
+		D.broken = not o.cancel -- the game didn't open its map: the slot's note from now on
+		ns.RenderDrawer()
+	end
+end
+
+-- The game shut it (M, Esc, another panel): the window goes with it, as one piece.
+local function shutByGame(w)
+	if D.Locked(w) then
+		ns.Hide() -- D.Close puts the map back once combat ends
+		return
+	end
+	D.Release()
+	D.Unpark()
+	watching(false)
+	ns.Hide()
+end
+
+-- The game changed the map's size. Maximised (M on a windowed map): this window steps aside, and true (the tick ends
+-- here). Shrunk for its quest panel (a request): it stays docked, the panel parked.
+local function resized(w)
+	if not D.Maxed(w) then
+		D.saved.max = false
+		return false
+	end
+	D.keep = true
+	if D.Locked(w) then
+		ns.Hide() -- D.Close lets it go as the game placed it, once combat ends
+		return true
+	end
+	D.Release(true)
+	D.Unpark() -- the game hid its panel to maximise
+	watching(false)
+	ns.Hide()
+	return true
+end
+
+-- Docked: the window follows the map, raises its stack and syncs our marks.
+local function docked(w)
+	if D.Locked(w) then -- a secure frame hung on the map by someone: not moved in combat
+		ns.MapMarks.Sync(F.mapCtx) -- our marks still follow the hover
+		return
+	end
+	ns.Try("map place", follow, w) -- an error there still raises the stack and syncs the marks (ST1)
+	ns.Stack() -- the game raises its map when it sets it: the window's one stack again (UI/Frame/Window.lua)
+	ns.MapMarks.Sync(F.mapCtx) -- our marks: hidden while the user browses another map, back with the quest's
+end
+
+-- The watch's steps, in order: a combat wait, a shut owed after combat, the opening, then the docked map's changes.
 local function tick()
 	local w = D.Map()
 	if D.lockWait then
@@ -202,29 +271,8 @@ local function tick()
 	if D.shutAfterCombat then
 		shutAfterCombat(w)
 	end
-	local o = D.opening
-	if o then
-		if w:IsShown() then
-			D.opening = nil
-			D.FreeCVars()
-			if o.cancel then
-				watching(false)
-				if ns.InCombat() then
-					D.shutAfterCombat = true -- refused now: once combat ends
-					watching(true)
-				else
-					HideUIPanel(w)
-				end
-				return
-			end
-			take(w, o.view, true)
-		elseif GetTime() - o.at > D.WAIT then
-			D.opening = nil
-			D.FreeCVars()
-			watching(false)
-			D.broken = not o.cancel -- the game didn't open its map: the slot's note from now on
-			ns.RenderDrawer()
-		end
+	if D.opening then
+		opening(w, D.opening)
 		return
 	end
 	if not D.saved then
@@ -233,39 +281,14 @@ local function tick()
 		end
 		return
 	end
-	if not w:IsShown() then -- the game shut it (M, Esc, another panel): the window goes with it, as one piece
-		if D.Locked(w) then
-			ns.Hide() -- D.Close puts the map back once combat ends
-			return
-		end
-		D.Release()
-		D.Unpark()
-		watching(false)
-		ns.Hide()
+	if not w:IsShown() then
+		shutByGame(w)
 		return
 	end
-	if D.Maxed(w) ~= D.saved.max then
-		if D.Maxed(w) then -- the game maximised it (M on a windowed map): this window steps aside
-			D.keep = true
-			if D.Locked(w) then
-				ns.Hide() -- D.Close lets it go as the game placed it, once combat ends
-				return
-			end
-			D.Release(true)
-			D.Unpark() -- the game hid its panel to maximise
-			watching(false)
-			ns.Hide()
-			return
-		end
-		D.saved.max = false -- the game shrank it for its quest panel (a request): it stays docked, the panel parked
-	end
-	if D.Locked(w) then -- a secure frame hung on the map by someone: not moved in combat
-		ns.MapMarks.Sync(F.mapCtx) -- our marks still follow the hover
+	if D.Maxed(w) ~= D.saved.max and resized(w) then
 		return
 	end
-	ns.Try("map place", follow, w) -- an error there still raises the stack and syncs the marks (ST1)
-	ns.Stack() -- the game raises its map when it sets it: the window's one stack again (UI/Frame/Window.lua)
-	ns.MapMarks.Sync(F.mapCtx) -- our marks: hidden while the user browses another map, back with the quest's
+	docked(w)
 end
 
 -- The watch's tick, the driver's OnUpdate while opening or docked. An error is kept (ST1) and the watch goes on: it

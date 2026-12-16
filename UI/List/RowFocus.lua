@@ -29,18 +29,24 @@ local function superTrack()
 	return type(ST) == "table" and ST or nil
 end
 
+-- The quest the game super-tracks, read now: C_SuperTrack's, else the old global form; nil for none or an error. The
+-- one read of it (CO4): the list keeps it below; the map's marks read it each tick (UI/Frame/MapMarks.lua).
+function ns.SuperTracked()
+	local ST = superTrack()
+	local get = ST and ST.GetSuperTrackedQuestID or rawget(_G, "GetSuperTrackedQuestID")
+	if type(get) ~= "function" then
+		return nil
+	end
+	local ok, id = pcall(get)
+	return ok and type(id) == "number" and id > 0 and id or nil
+end
+
 -- The focused quest's ID, or nil: read once, then again after each SUPER_TRACKING_CHANGED (every row's fill asks).
 local cur, known = nil, false
 local function focused()
-	if known then
-		return cur
+	if not known then
+		cur, known = ns.SuperTracked(), true
 	end
-	local ST = superTrack()
-	local ok, id = false, nil
-	if ST and ST.GetSuperTrackedQuestID then
-		ok, id = pcall(ST.GetSuperTrackedQuestID)
-	end
-	cur, known = ok and type(id) == "number" and id > 0 and id or nil, true
 	return cur
 end
 ns.FocusedQuest = focused

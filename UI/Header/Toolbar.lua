@@ -15,14 +15,7 @@ local U = ns.U
 ----------------------------------------
 local function fade(tex, rgb, topA, bottomA)
 	tex:SetTexture(W8)
-	local ok = false
-	if CreateColor then
-		ok = pcall(tex.SetGradient, tex, "VERTICAL", CreateColor(rgb[1], rgb[2], rgb[3], bottomA),
-			CreateColor(rgb[1], rgb[2], rgb[3], topA))
-	end
-	if not ok and tex.SetGradientAlpha then
-		pcall(tex.SetGradientAlpha, tex, "VERTICAL", rgb[1], rgb[2], rgb[3], bottomA, rgb[1], rgb[2], rgb[3], topA)
-	end
+	ns.Gradient(tex, "VERTICAL", rgb[1], rgb[2], rgb[3], bottomA, rgb[1], rgb[2], rgb[3], topA)
 end
 
 local function width(fs)

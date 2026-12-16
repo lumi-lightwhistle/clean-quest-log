@@ -8,10 +8,6 @@ local min = math.min
 ----------------------------------------
 -- A quest's places
 ----------------------------------------
-local function lower(s)
-	return (tostring(s or ""):lower():gsub("^%s+", ""):gsub("%s+$", ""))
-end
-
 -- Which log goal each objective is: exact names first; then, longest name first, a goal containing or contained in it;
 -- else the goal at the same index when the lists match. Returns { [obj i] = goal j } and the goals used.
 function Logic.MatchGoals(objs, goals)
@@ -19,10 +15,10 @@ function Logic.MatchGoals(objs, goals)
 	local out, used = {}, {}
 	local gn = {}
 	for j, g in ipairs(goals) do
-		gn[j] = lower(g.name or g.text)
+		gn[j] = Logic.Lower(g.name or g.text)
 	end
 	for i, o in ipairs(objs) do
-		local n = lower(o.name)
+		local n = Logic.Lower(o.name)
 		for j = 1, #goals do
 			if not used[j] and n ~= "" and gn[j] == n then
 				out[i], used[j] = j, true
@@ -35,14 +31,14 @@ function Logic.MatchGoals(objs, goals)
 		order[#order + 1] = i
 	end
 	table.sort(order, function(a, b)
-		local la, lb = #lower(objs[a].name), #lower(objs[b].name)
+		local la, lb = #Logic.Lower(objs[a].name), #Logic.Lower(objs[b].name)
 		if la ~= lb then
 			return la > lb
 		end
 		return a < b
 	end)
 	for _, i in ipairs(order) do
-		local n = lower(objs[i].name)
+		local n = Logic.Lower(objs[i].name)
 		if not out[i] and n ~= "" then
 			for j = 1, #goals do
 				local g = gn[j]
@@ -97,7 +93,7 @@ local function pickZone(spawns, questZone, isDungeon)
 end
 
 local function goalKind(g)
-	local t = lower(g.text or g.name)
+	local t = Logic.Lower(g.text or g.name)
 	if t:find("slain", 1, true) or t:find("kill", 1, true) then
 		return "slay"
 	end

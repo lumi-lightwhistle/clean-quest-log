@@ -22,12 +22,8 @@ K.PARTY_ICON = "PartyIcon" -- copied from Clean Quest Tracker
 ----------------------------------------
 -- Helpers the UI/Drawer files share
 ----------------------------------------
-local function gradient(t, orient, a, b)
-	local ok = CreateColor and pcall(t.SetGradient, t, orient, CreateColor(a[1], a[2], a[3], a[4]),
-		CreateColor(b[1], b[2], b[3], b[4]))
-	if not ok then
-		pcall(t.SetGradientAlpha, t, orient, a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
-	end
+local function gradient(t, orient, a, b) -- a, b: { r, g, b, a }
+	ns.Gradient(t, orient, a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
 end
 K.Gradient = gradient
 

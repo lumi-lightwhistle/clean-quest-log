@@ -14,13 +14,13 @@ the XP bar's pure rules, no frames: the bar's parts and feather join (Logic.XPBa
 - **Shared** L10: byXP L12
 - **The bar's parts** L20: Logic.XPBar L26 (inner: u L34, cl L37), Logic.XPJoin L55, pct0 L70, Logic.XPTip5 L74 (inner: add L82), Logic.XPCentre L118
 
-## UI/Footer/XPBar.lua (290 lines)
+## UI/Footer/XPBar.lua (286 lines)
 the XP bar, the window's only one, in the footer: the game's own XP bar's height and twenty dividers (14 Dec 2026, the user's pick H1 + N1), from the frame's
   left edge to C2. Two parts on CQL's own soft tube texture (xp_bar): your XP (the rested blue) and the XP your completed quests will give...
 F: xpf
-- **Building** L21: tex L23, grad L29, ns.XPPixel L38, inFill L48, showText L54, place L61, buildFill L94, buildFrame L114, buildHit L140, ns.BuildXPF L168
-- **Rendering** L192: code L194, drawKey L203, ns.RenderXPF L209 (inner: out L234)
-- **The entry point** L279: ns.RenderXP L281
+- **Building** L21: tex L23, grad L29, ns.XPPixel L34, inFill L44, showText L50, place L57, buildFill L90, buildFrame L110, buildHit L136, ns.BuildXPF L164
+- **Rendering** L188: code L190, drawKey L199, ns.RenderXPF L205 (inner: out L230)
+- **The entry point** L275: ns.RenderXP L277
 
 ## UI/Footer/XPTips.lua (201 lines)
 the XP bar's tooltip (lines from Logic.XPTip5) and the one owner that picks the part under the pointer.

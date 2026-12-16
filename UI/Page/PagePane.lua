@@ -195,9 +195,7 @@ local function buildFade(pane, area)
 		fr.corners[i] = t
 	end
 	for _, t in ipairs({ fr.parch, fr.corners[1], fr.corners[2] }) do
-		if not (CreateColor and pcall(t.SetGradient, t, "VERTICAL", CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1, 0))) then
-			pcall(t.SetGradientAlpha, t, "VERTICAL", 1, 1, 1, 1, 1, 1, 1, 0)
-		end
+		ns.Gradient(t, "VERTICAL", 1, 1, 1, 1, 1, 1, 1, 0)
 	end
 	fr:Hide()
 end

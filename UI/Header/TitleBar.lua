@@ -35,17 +35,11 @@ function ns.BuildTitleBar(f, face)
 	local close = f.CloseButton
 	if close then
 		F.close = close
-		local function art(setter, atlas, file)
-			if ns.HasAtlas(atlas) then
-				close[setter .. "Atlas"](close, atlas)
-			elseif close[setter .. "Texture"] then
-				close[setter .. "Texture"](close, file)
-			end
-		end
-		art("SetNormal", "RedButton-Exit", "Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
-		art("SetPushed", "RedButton-exit-pressed", "Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
-		art("SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
-		art("SetDisabled", "RedButton-Exit-Disabled", "Interface\\Buttons\\UI-Panel-MinimizeButton-Disabled")
+		ns.ButtonArt(close, "SetNormal", "RedButton-Exit", "Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
+		ns.ButtonArt(close, "SetPushed", "RedButton-exit-pressed", "Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
+		ns.ButtonArt(close, "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
+		ns.ButtonArt(close, "SetDisabled", "RedButton-Exit-Disabled",
+			"Interface\\Buttons\\UI-Panel-MinimizeButton-Disabled")
 		ns.PlaceBox(close, f, L.close)
 		close:SetScript("OnClick", function()
 			ns.Hide()

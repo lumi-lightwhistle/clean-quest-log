@@ -11,11 +11,23 @@ local MAP_AREAS = { questie = true, bz = true, both = true }
 ----------------------------------------
 -- Loading (at ADDON_LOADED, Core/Core.lua)
 ----------------------------------------
-function ns.LoadSettings()
-	local db = rawget(_G, "CleanQuestLogDB")
-	if type(db) ~= "table" then
-		db = {}
-	end
+-- Keys no code reads any more, dropped (none of them is a kept key: dropping them first changes nothing below).
+local function migrate(db)
+	-- the lean-down audit, 15 Dec 2026
+	db.chars, db.rewardStyle, db.markOnMapClick, db.useQuestLogKey = nil, nil, nil, nil
+	db.showLevels, db.mapInPage, db.width = nil, nil, nil
+	db.theme, db.themeDetail = nil, nil
+	db.fullChain = nil -- the old whole-chain switch
+	-- Lumi's mode, its pane widths and the window's height went 14 Dec 2026: Map mode is the one layout
+	db.widths, db.height, db.mode = nil, nil, nil
+	-- the pick's area, the hover's glow and its skip went 14 Dec for one choice (mapAreas), as Other quests went before
+	db.mapShows, db.mapOthers, db.mapHoverGlow, db.mapGlowSkip = nil, nil, nil, nil
+	-- glides went 15 Dec 2026 (the user: every glide smooth; the open / back motion the window's one animation setting)
+	db.glide = nil
+end
+
+-- Every kept key held to its values; unset (nil) where the default is meant.
+local function validate(db)
 	if type(db.ideas) ~= "table" then
 		db.ideas = {}
 	end
@@ -32,18 +44,11 @@ function ns.LoadSettings()
 		end
 	end
 	db.point = ns.Logic.ValidPoint(db.point) -- an odd one made SetPoint throw at login
-	-- keys no code reads any more (the lean-down audit, 15 Dec 2026)
-	db.chars, db.rewardStyle, db.markOnMapClick, db.useQuestLogKey = nil, nil, nil, nil
-	db.showLevels, db.mapInPage, db.width = nil, nil, nil
-	db.theme, db.themeDetail = nil, nil
 	db.listXP = db.listXP == true
-	db.fullChain = nil -- the old whole-chain switch
 	db.chainLine = db.chainLine == "where" and "where" or "todo"
 	db.chainRows = ns.CHAIN_ROWS[db.chainRows] and db.chainRows or "mine"
 	db.chainXP = db.chainXP ~= false
 	db.chainTab = ns.CHAIN_TABS[db.chainTab] and db.chainTab or "over"
-	-- Lumi's mode, its pane widths and the window's height went 14 Dec 2026: Map mode is the one layout
-	db.widths, db.height, db.mode = nil, nil, nil
 	-- Map mode (Core/Layout/MapMode.lua): the quest log's side, the chain's place and the list's share of the panel;
 	-- unset = the defaults (the log on the right, the chain by the list, 0.4).
 	db.mapSide = db.mapSide == "left" and "left" or nil
@@ -57,15 +62,11 @@ function ns.LoadSettings()
 	db.mapRewards = (db.mapRewards == "bz" or db.mapRewards == "bzc") and db.mapRewards or nil
 	db.mapRwPin = (db.mapRwPin == "pin" or db.mapRwPin == "flow") and db.mapRwPin or nil
 	-- Map mode's marks (MM4): what draws the quest areas on the docked map (unset: Questie's glow with Questie, else the
-	-- game's), and the list's hover (unset: on). The pick's area, the hover's glow and its skip (mapShows,
-	-- mapHoverGlow, mapGlowSkip) went 14 Dec for the one choice, as Other quests (mapOthers) went before.
+	-- game's), and the list's hover (unset: on).
 	db.mapAreas = MAP_AREAS[db.mapAreas] and db.mapAreas or nil
-	db.mapShows, db.mapOthers, db.mapHoverGlow, db.mapGlowSkip = nil, nil, nil, nil
 	db.mapHover = db.mapHover == "off" and "off" or nil
 	-- The settings window's own (15 Dec 2026, the user's pick): unset = today's look and feel. The XP bar, two sounds
-	-- and the window's section links off (false); the scale and the quest spacing in range. Glides (glide) went the same
-	-- day (the user: every glide smooth; the open / back motion the window's one animation setting).
-	db.glide = nil
+	-- and the window's section links off (false); the scale and the quest spacing in range.
 	for _, key in ipairs({ "xpShow", "soundWindow", "soundFocus", "showSections" }) do
 		if db[key] ~= false then
 			db[key] = nil
@@ -78,11 +79,10 @@ function ns.LoadSettings()
 		local v = ns.SnapNumber(key, db[key])
 		db[key] = (v and v ~= n.default) and v or nil
 	end
-	db.schema = ns.SCHEMA
-	CleanQuestLogDB = db
-	ns.db = db
-	ns.Layout.SetRowGap(ns.ListGap())
+end
 
+-- The character's own: the zones shut, the selected quest, the chain pane's wish.
+local function loadChar()
 	local cdb = rawget(_G, "CleanQuestLogCharDB")
 	if type(cdb) ~= "table" then
 		cdb = {}
@@ -106,6 +106,20 @@ function ns.LoadSettings()
 	cdb.heldCVars = nil
 	CleanQuestLogCharDB = cdb
 	ns.cdb = cdb
+end
+
+function ns.LoadSettings()
+	local db = rawget(_G, "CleanQuestLogDB")
+	if type(db) ~= "table" then
+		db = {}
+	end
+	migrate(db)
+	validate(db)
+	db.schema = ns.SCHEMA
+	CleanQuestLogDB = db
+	ns.db = db
+	ns.Layout.SetRowGap(ns.ListGap())
+	loadChar()
 end
 
 ----------------------------------------

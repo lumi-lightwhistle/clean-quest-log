@@ -1,15 +1,16 @@
 # Areas: where each part of the window lives
 
-Each card below is copied to the top of its folder's map (`docs/map/`) by `tools/repomap.py`: read it there, edit
-it here. Moving or adding an entry point updates its card. Sizes: `Layout` (`Core/Layout.lua`, `Layout/Drawer.lua`);
-colours: `ns.C` (`Core/Colors.lua`); fonts: `ns.Type` (`Core/Type.lua`); shared widgets: `Core/Widgets.lua`, `Scroll.lua`;
-quest colours: `Core/QuestColors.lua`; shared helpers (`Logic.Fmt`, `GoalName`): `Core/Rules.lua`.
+`tools/repomap.py` copies each card below to the top of its folder's map (`docs/map/`): read it there, edit it
+here. A moved or new entry point updates its card. Sizes: `Layout` (`Core/Layout.lua`, `Layout/*.lua`);
+colours: `ns.C` (`Core/Colors.lua`); fonts: `ns.Type` (`Core/Type.lua`); widgets: `Core/Widgets.lua`
+(`ns.Gradient`, `ButtonArt`), `Scroll.lua`; quest colours: `Core/QuestColors.lua`; helpers (`Logic.Fmt`, `GoalName`,
+`Lower`): `Core/Rules.lua`.
 
 ## The areas
 **Frame (Map mode, the one layout)**: the window, stone and gild, seams, the lock, the docked map and its band, the
 grip, Swap, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
 `Mode.lua`, `MapGrip.lua`, `Swap*.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`, `MapPlace.lua` (the quest's place), `MapMarks.lua`, `MapPing.lua`;
-`Core/Widths.lua`, `Core/Layout/MapMode.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
+`Core/Widths.lua`, `Core/Layout/MapMode.lua`, `MapLooks.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
 `ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`, `ns.PickQuest`. Maps `ui-frame-1.md`, `ui-frame-2.md`, `core.md`. Suites layout, theme, mapmode,
 mapchain, places, marks, swap*. In game: the docked map, grip, chain button, marks, Swap.
 Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/swap-motion.md`.

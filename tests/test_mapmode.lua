@@ -359,6 +359,23 @@ T.test("the refresh's in-between map: never a map the client hasn't (Forever has
 	C_Map.GetMapInfo = info
 end)
 
+T.test("D.Points: a frame's anchors, every one, as it has them (kept to put the map and its parked frames back)", function()
+	local ns = open()
+	local D, f = ns.MapDock, ns.frame
+	local t = f:CreateTexture()
+	t:SetPoint("TOPLEFT", f, "TOPLEFT", 3, -4)
+	t:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -5, 6)
+	local p = D.Points(t)
+	T.eq(#p, 2, "both anchors")
+	local want = { { "TOPLEFT", f, "TOPLEFT", 3, -4 }, { "BOTTOMRIGHT", f, "BOTTOMRIGHT", -5, 6 } }
+	for i = 1, 2 do
+		for k = 1, 5 do
+			T.ok(p[i][k] == want[i][k], ("anchor %d, value %d"):format(i, k))
+		end
+	end
+	T.eq(#D.Points(f:CreateTexture()), 0, "none: none")
+end)
+
 T.test("the settings window's scale in combat: the locked map waits, then fits the new scale once combat ends", function()
 	local ns, w = dockOpen()
 	local D = ns.MapDock
@@ -1087,3 +1104,44 @@ T.test("the map at the window's scale while docked (110%), its own again when pu
 		T.eq(w:IsShown(), false, "shut")
 		T.eq(#refused, 0, table.concat(refused, ", "))
 	end)
+
+T.test("docked from the full-screen map, the game shrinking it (for its quest panel) is noted, and it stays docked",
+	function()
+		local ns, w = dockOpen()
+		local D = ns.MapDock
+		D.saved.max = true -- as when docked from the full-screen map; the map is windowed now
+		local stacks, stack = 0, ns.Stack
+		ns.Stack = function(...)
+			stacks = stacks + 1
+			return stack(...)
+		end
+		WOW.NextFrame()
+		ns.Stack = stack
+		T.eq(D.saved and D.saved.max, false, "the shrink noted")
+		T.ok(stacks > 0, "that same frame the map placed and the stack raised")
+		T.ok(D.Docked() and ns.frame:IsShown(), "still docked, the window open")
+		T.eq(D.driver:GetScript("OnUpdate"), D.Tick, "still watched")
+	end)
+
+T.test("the window shut while the game opens its map: shut again as it shows, not docked, no watch left", function()
+	local w = fakeMap()
+	local ns = open(92069)
+	local D = ns.MapDock
+	T.ok(D.opening, "the game's map on its way")
+	ns.Hide()
+	T.ok(D.opening and D.opening.cancel, "the open cancelled")
+	local docks, dock = 0, D.Dock
+	D.Dock = function(...)
+		docks = docks + 1
+		return dock(...)
+	end
+	w.deliver()
+	WOW.NextFrame()
+	WOW.NextFrame()
+	D.Dock = dock
+	T.eq(D.opening, nil, "the open over")
+	T.eq(docks, 0, "a cancelled open never taken, not even for a frame")
+	T.eq(D.saved, nil, "not docked")
+	T.eq(w:IsShown(), false, "the map shut again")
+	T.eq(D.driver:GetScript("OnUpdate"), nil, "no watch left")
+end)

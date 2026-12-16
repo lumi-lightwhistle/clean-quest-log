@@ -78,9 +78,7 @@ local function makeFade(f)
 	local t = f:CreateTexture(nil, "OVERLAY")
 	t:SetColorTexture(1, 1, 1, 1)
 	local c = C.bzFade
-	local ok = CreateColor and pcall(t.SetGradient, t, "VERTICAL", CreateColor(c[1], c[2], c[3], c[4]),
-		CreateColor(c[1], c[2], c[3], 0)) -- alpha
-	if not ok then
+	if not ns.Gradient(t, "VERTICAL", c[1], c[2], c[3], c[4], c[1], c[2], c[3], 0) then -- alpha
 		t:SetColorTexture(c[1], c[2], c[3], c[4])
 	end
 	t:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 0, 0)

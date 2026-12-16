@@ -56,16 +56,9 @@ end
 local function buildMax(f)
 	local b = CreateFrame("Button", nil, f)
 	F.maxBtn = b
-	local function art(setter, atlas, file)
-		if ns.HasAtlas(atlas) then
-			b[setter .. "Atlas"](b, atlas)
-		elseif b[setter .. "Texture"] then
-			b[setter .. "Texture"](b, file)
-		end
-	end
-	art("SetNormal", "RedButton-Expand", "Interface\\Buttons\\UI-Panel-BiggerButton-Up")
-	art("SetPushed", "RedButton-Expand-Pressed", "Interface\\Buttons\\UI-Panel-BiggerButton-Down")
-	art("SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
+	ns.ButtonArt(b, "SetNormal", "RedButton-Expand", "Interface\\Buttons\\UI-Panel-BiggerButton-Up")
+	ns.ButtonArt(b, "SetPushed", "RedButton-Expand-Pressed", "Interface\\Buttons\\UI-Panel-BiggerButton-Down")
+	ns.ButtonArt(b, "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
 	b:SetScript("OnEnter", function(self)
 		ns.Tip(self, "Maximise", { { key = "The world map, full screen", dim = true } })
 	end)

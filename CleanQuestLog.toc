@@ -15,6 +15,7 @@ Core\Layout.lua
 Core\Layout\Drawer.lua
 Core\Widths.lua
 Core\Layout\MapMode.lua
+Core\Layout\MapLooks.lua
 Core\Layout\Settings.lua
 Core\Colors.lua
 Core\Widgets.lua

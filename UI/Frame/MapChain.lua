@@ -96,9 +96,7 @@ end
 -- A vertical gradient on WHITE8X8 from `a` at the foot to `b` at the top ({ r, g, b, a }; newer clients take colours).
 local function vgrad(t, a, b)
 	t:SetTexture("Interface\\Buttons\\WHITE8X8")
-	if not (CreateColor and pcall(t.SetGradient, t, "VERTICAL", CreateColor(unpack(a)), CreateColor(unpack(b)))) then
-		pcall(t.SetGradientAlpha, t, "VERTICAL", a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
-	end
+	ns.Gradient(t, "VERTICAL", a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
 end
 
 local function buildEdge()

@@ -58,14 +58,14 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Popups** L205
 - **The settings window (UI/Options/)** L210
 
-## Core/Widgets.lua (366 lines)
+## Core/Widgets.lua (378 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).
 - **Fonts and art** L13: ns.Text L16, ns.SetFontSize L34, ns.HasAtlas L42, ns.Atlas L56, ns.Media L66, ns.SetIcon L72, ns.PlaceSwirl L82, ns.Solid L88,
-  ns.ReadyIcon L95, ns.SetGradient L103
-- **Blizzard's red button** L116: ns.RedButtonAtlases L122, haveRed L132, capWidth L141, redLook L149, ns.RedButton L166, ns.SetActive L229, ns.SetLabel L239
-- **The square red button** L247: ns.RedSquare L253
-- **GameTooltip helpers (gold keys, white values, grey lines)** L281: ns.Tip L283, ns.SetTreeLevel L305
-- **Panel lines (the list's and the page's panes)** L316: ns.TrimRings L320, ns.InnerLine L346 (inner: line L349)
+  ns.ReadyIcon L95, ns.Gradient L105, ns.SetGradient L113, ns.ButtonArt L119
+- **Blizzard's red button** L128: ns.RedButtonAtlases L134, haveRed L144, capWidth L153, redLook L161, ns.RedButton L178, ns.SetActive L241, ns.SetLabel L251
+- **The square red button** L259: ns.RedSquare L265
+- **GameTooltip helpers (gold keys, white values, grey lines)** L293: ns.Tip L295, ns.SetTreeLevel L317
+- **Panel lines (the list's and the page's panes)** L328: ns.TrimRings L332, ns.InnerLine L358 (inner: line L361)
 
 ## Core/Scroll.lua (211 lines)
 scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's glide and the thumbs' drag (the list, the page, the chain
@@ -74,12 +74,12 @@ scrolling without scroll frames: the slim pixel scroll (the page's and the drawe
 - **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L40: glide L47, glideEnd L75, ns.Glide L87, ns.StopGlide L101, ns.ThumbDrag
   L109 (inner: pointer L118, stop L122, step L127), smooth L165, ns.HoverThumb L168, ns.CentreSlimThumb L197, ns.ShowGrip L204
 
-## Core/Rules.lua (89 lines)
+## Core/Rules.lua (95 lines)
 the shared pure helpers every area uses: numbers and text (Fmt, Band, GoalName, DifficultyRGB) and the saved window position's check (ValidPoint). This file
   creates ns.Logic, the one rules table; each area's rules file adds its section to it.
 - **(top)** L1: ns.Logic (= Logic) L6
-- **Numbers and text** L12: Logic.Fmt L15, Logic.Band L28, Logic.GoalName L42, Logic.DifficultyRGB L50
-- **The saved window position** L65: anchor L72, finite L76, Logic.ValidPoint L80
+- **Numbers and text** L12: Logic.Fmt L15, Logic.Band L28, Logic.GoalName L42, Logic.Lower L51, Logic.DifficultyRGB L56
+- **The saved window position** L71: anchor L78, finite L82, Logic.ValidPoint L86
 
 ## Core/QuestColors.lua (57 lines)
 a quest's colours: the game's difficulty colour for a level and a quest title's colour (the list's rows, the chain pane's).
