@@ -36,8 +36,6 @@ T.test("Layout values match the mock's boxes", function()
 	same(L.close, "i#xhit", nil, { "y", "w", "h" })
 	same(L.top, "div#win>div.top:3", nil, { "x", "y", "h" })
 	same(L.bot, "div#win>div.bot:4", nil, { "x", "h" })
-	near(L.knots.y, D["div#win>i.tkn:2"].y, "knots y")
-	near(L.knots.h, D["div#win>i.tkn:2"].h, "knots h")
 	near(L.buttons.h, D["div#bAb"].h, "button height")
 	local pop = B.states.default.popup
 	near(L.pop.y, pop["div#pop"].y, "popup y")

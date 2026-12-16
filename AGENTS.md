@@ -9,10 +9,10 @@ Read this whole file. Detail lives in `docs/`: open it when a task needs it.
 ## Workflow (every change, in order)
 1. **Orient cheaply.** `docs/STATUS.md`, then your area's map in `docs/map/` (index `docs/REPOMAP.md`): its card
    on top, then every section and function with its line. Open only the slice you need. `python tools/where.py
-   NAME` gives a name's definition, uses and suites. Search with the path set to this repo (the parent folder holds
-   old copies); a cheap subagent for wide searches.
-2. **Keep the change small** and in the file's style: a header comment and `-----` section banners (the map is
-   built from them); sizes live in `Core/Layout*`, colours in `ns.C`.
+   NAME` gives a name's definition, uses and suites. Search with the path set to this repo; a cheap subagent for
+   wide searches.
+2. **Keep the change small**, in the file's style (a header comment, `-----` banners: the map is built from them;
+   sizes in `Core/Layout*`, colours in `ns.C`), and **remove what it replaces** (workflow.md, "Keeping it lean").
 3. **Check.** `python tools/prereview.py` runs every offline check (Lua, `.toc`, textures, tests, perf budget, repo
    map) and the lints, failures only; `--full` adds the break check. A new test suite needs a break entry in
    `tools/break_check.py` and must be shown failing once. Which change needs which kind of test: `docs/testing.md`.
@@ -53,7 +53,7 @@ Read this whole file. Detail lives in `docs/`: open it when a task needs it.
 
 ## Open when needed
 - `docs/areas.md`: the area cards (edit them there) and "to change X, edit Y".
-- `docs/agents/workflow.md`: tools, copying, driving the game, the Claudex loop, token habits.
+- `docs/agents/workflow.md`: tools, keeping it lean, driving the game, the Claudex loop, token habits.
 - `docs/agents/quirks.md`: what this client and the test stub do that you wouldn't guess.
 - `docs/testing.md`: the offline suites, the static and break checks, the perf budget, `/cql check`.
 - `docs/probes.md`: the in-game `/run` probes and the pixel check.

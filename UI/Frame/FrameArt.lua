@@ -1,4 +1,4 @@
--- Clean Quest Log: the window's art: the stone and its edges, the gild over the metal, the knots, the frame ideas.
+-- Clean Quest Log: the window's art: the stone and its edges, the gild over the metal, the frame ideas.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -38,7 +38,7 @@ function ns.BuildFrameStone(f, face)
 	edges:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -U(L.edges.r), U(L.edges.b))
 end
 
-function ns.BuildFrameGild(f, chrome)
+function ns.BuildFrameGild(f)
 	-- Gild: the NineSlice drawn again on ADD in bronze-gold, on its top layer: above the metal, under the title.
 	F.gild = {}
 	local nine = f.NineSlice
@@ -81,18 +81,6 @@ function ns.BuildFrameGild(f, chrome)
 			end
 		end
 	end
-
-	-- Title knots (gold), on the chrome frame
-	F.knots = {}
-	for i, x in ipairs({ L.knots.x1, L.knots.x2 }) do
-		local t = chrome:CreateTexture(nil, "OVERLAY")
-		ns.Media(t, "TitleKnot")
-		ns.Place(t, f, x, L.knots.y, L.knots.w, L.knots.h)
-		if i == 2 then
-			t:SetTexCoord(1, 0, 0, 1)
-		end
-		F.knots[i] = t
-	end
 end
 
 ----------------------------------------
@@ -117,8 +105,5 @@ function ns.ApplyFrameIdeas()
 	F.edges:SetShown(ns.Idea("edges"))
 	for _, g in ipairs(F.gild) do
 		g:SetShown(ns.Idea("gild"))
-	end
-	for _, t in ipairs(F.knots) do -- Map mode has Blizzard's plain title: the knots idea shows nothing
-		t:Hide()
 	end
 end

@@ -97,9 +97,6 @@ T.test("the window as built: the title, the map's place, the panel; the lock onl
 	T.eq(F.pageHead, nil, "no page header")
 	T.eq(F.map, nil, "no drawn map")
 	T.ok(F.mmMap:IsShown() and F.mmBand:IsShown() and F.mmGrip:IsShown() and F.maxBtn:IsShown())
-	for _, k in ipairs(F.knots) do
-		T.eq(k:IsShown(), false, "no title knots")
-	end
 	near(rel(ns, F.mmMap), L.mmBox.map, "the map's place")
 	near(rel(ns, F.list), L.list, "the list in the panel")
 	near(rel(ns, F.page), L.page, "the page under it")

@@ -1,4 +1,4 @@
-// Rasterises the mock's own SVG art (three --a-* custom properties and the tracked check) at 4x the
+// Rasterises the mock's own SVG art (two --a-* custom properties and the tracked check) at 4x the
 // size of the TGA each becomes, stretched to fill it (the game draws it back at the mock's size, which undoes the
 // stretch). Run in the Browser pane on the mock served by tools/devserver.py:
 //   await import('/cql/rasterise_svgs.js?' + Date.now())
@@ -6,7 +6,6 @@
 const ART = [
   // name, source, TGA width, TGA height
   ['corner', '--a-corner', 32, 32],
-  ['gknot', '--a-gknot', 64, 16],
   ['pvp', '--a-pvp', 32, 32],
   ['check', 'svg.tk', 16, 16],
 ];

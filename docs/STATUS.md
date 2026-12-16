@@ -16,20 +16,20 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   (all roads, settings rescale); Up / Down.
 - All committed 15 Dec (d508167 on); the list restructure steps 1-6 after it.
 
-## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): uncommitted
-- Built: SP2, SP4 (watchdog every 5 s), SP7, ST2-ST4 (a locked map waits for combat's end; reviewed, fixed),
-  CO1-CO3 (the cog's old menu and the drawn map's rules gone, -709 lines; CQT's track guard), AR1, AR3 (not the
-  plate), DO1-DO5 (decisions by area in `docs/decisions/`), TT1-TT4. Goldens redone once (the pinned rewards'
-  level 16 to 17); the perf budget lowered (window open, idle: 192 to 6 API calls a second).
-- Copied to the game 16 Dec: needs `/reload` (the StoneEdges and xp_bar TGAs: a restart). Not checked there yet:
-  `/cql check`; ST3 with `taint.log`; marks on a row hover; settings kept over `/reload`; TT5's pixels.
-- SP1 (`MapDockOnce.lua`, in game 16 Dec): an unchanged reopen sets the map once (29 ms; was 3, 78 ms), twice
-  (48 ms) when the player is elsewhere (the game's show sets their map after ours). Map, Scale: right. Codex-reviewed
-  (all of it).
+## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
+- Built: SP2, SP4, SP7, ST2-ST4, CO1-CO3 (-709 lines), AR1, AR3 (not the plate), DO1-DO5 (`docs/decisions/`),
+  TT1-TT4; idle with the window open: 192 to 6 API calls a second.
+- In game: `/cql check` all pass, no error. Not yet: ST3 in a fight (`taint.log` off); AR3's TGAs (a restart); Scale drag.
+- SP1 (`MapDockOnce.lua`, in game, Codex-reviewed): an unchanged reopen sets the map once (29 ms; was 3, 78 ms).
 - Waiting: Codex steps SP3, SP5, SP6, ST1, CO4-CO6 (a session each); TT6. AR2, TT5's tools, game leftovers: deleted.
-- Fixed 16 Dec (the user's yes; each with a test and a break): a failed `Q.Chain` read kept the list's chain mark
-  off for the session; the Scale slider's drag fed back on itself; `/cql check` failed "window in pixels" at any Scale
-  but 100% (ST1 drops that part).
+- Fixed (each with a test and a break): the list's chain mark after a failed `Q.Chain` read; the Scale drag's
+  feedback; `/cql check` "window in pixels" at Scale != 100% (ST1 drops that part).
+
+## Bloat guards (16 Dec, uncommitted): `CQL-session-prompts/39-bloat-guards/BRIEF.md`
+- `profile.py --write-budget` only lowers (`--raise A --reason T`); lints `art`, `savedkeys`, `unused` (allowlists
+  in `prereview.py`); `tools/space.py` (4.6 GB, 21 rounds over 50 MB); workflow.md "Keeping it lean"; `..\CLAUDE.md`.
+- Removed (the user's OK): the Title knots idea, `F.knots`, `L.knots`, TitleKnot.tga; goldens lose 2 hidden
+  textures only; budget lowered. In game: `/cql check` all pass shut and open, no error. Kept: test hooks; `schema`.
 
 ## Next
 - The user's review of all of Map mode. Codex's cleanup inspection is still owed. Push only when asked.

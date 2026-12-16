@@ -93,17 +93,18 @@ Names: `tools/names-frozen.txt` (never edited); a frozen name removed with its f
 `tools/names-removed.txt`.
 
 ## Static checks
-- `check_lua.py`, `check_toc.py`, `make_art.py --check`, `repomap.py --check` (prereview rewrites a stale map), and
-  the self-tests of the first two, `shotdiff.py` and `locals.py`: each in `docs/agents/workflow.md`'s tools table.
+- `check_lua.py`, `check_toc.py`, `make_art.py --check`, `repomap.py --check` (prereview rewrites the map), and
+  the self-tests of the first two, `shotdiff`, `locals` and `profile`: each in `docs/agents/workflow.md`'s tools.
 - prereview's lints (all errors; `tools/prereview.py`): headers and banners; 400 lines a file; shared fields written
   by their owner (`Core/State.lua`); one definition per `F` key and `ns.X`; frozen names; kits in their folder; sizes
-  and colours only in Layout / Colors; break texts found once; test names defined; doc sizes and line lengths; a row per suite.
+  and colours only in Layout / Colors; break texts found once; test names defined; doc sizes and line lengths; a row per suite;
+  no unused art, saved keys or `ns` functions (reasoned allowlists).
 
 ## Perf budget
 `python tools/profile.py` replays 41 stub actions, then 8 with the map docked (`tests/profile.lua`), and counts
-their widget calls, API calls, garbage and time. `--check` fails when an action's widget or API calls pass
-`tests/perf-budget.json` by more than 5 % (and 2 calls); prereview and CI run it. `--write-budget` rewrites the
-budget, only when a change earns it (say so in `docs/STATUS.md`). `--mode sample` shows where time goes;
+widget calls, API calls, garbage and time. `--check` fails when an action's widget or API calls pass
+`tests/perf-budget.json` by more than 5 % (and 2 calls); prereview and CI run it. `--write-budget` only lowers
+it; a rise takes `--raise "ACTION" --reason "TEXT"` (and a STATUS line). `--mode sample` shows where time goes;
 `--sites TEXT` who makes an action's calls. The stub isn't the game: compare runs. `ns.Place`, `ns.Anchor`,
 `K.PlaceText` skip repeats; in tests `ns.Checks` errors on a stale skip.
 
@@ -116,7 +117,7 @@ a move doesn't touch it), and the broken add-on must still load. A new suite nee
 
 ## In game
 - `/cql check` prints the box checks (the window and its anchors in pixels) and ends "check: all pass";
-  `/cql check <questID>` prints the membership report. `/run print(CleanQuestLog._internal.lastError)` prints nil.
+  `/cql check <questID>` prints the membership report.
 - A smoke pass (after `python tools/sync_game.py --verify`): `lastError` nil; `/cql check` all pass; a zoom of the
   window; L, select by click and Up / Down, a zone fold, the chain pane and its tabs, search, the settings window, the
   abandon popup (Cancel), Esc.

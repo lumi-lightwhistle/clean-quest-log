@@ -23,11 +23,11 @@ the settings window's controls, as Clean Quest Tracker draws them (its UI/Option
 - **Controls** L16: K.Pill L19 (inner: sw:SetOn L35), toggle L48 (inner: flip L54, r:Refresh L61), stepButton L67, slider L95 (inner: set L107, fromCursor L137,
   stop L141, r:Refresh L163), choice L176 (inner: r:Refresh L228), K.Inset L247
 
-## UI/Options/OptionsPages.lua (187 lines)
+## UI/Options/OptionsPages.lua (186 lines)
 what each page of the settings window holds, word for word from the approved mock (15 Dec 2026, CQL-session-prompts/37-settings-window/site/data.js). A page:
   name, note (beside its title), group (the side column's "Window" or "Parts"), groups of { t = section label, side = its right-hand note,...
-- **Getting and setting** L11: idea L14, pair L23, with L32, swap L37
-- **The pages** L44
+- **Getting and setting** L10: idea L13, pair L22, with L31, swap L36
+- **The pages** L43
 
 ## UI/Options/OptionsDock.lua (181 lines)
 where the settings window sits (docked beside the log, ns.PlaceOptions) and the light it puts over the log: pointing at a setting edges the part of the log it

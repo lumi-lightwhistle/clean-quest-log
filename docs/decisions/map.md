@@ -80,7 +80,8 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   fixed size, 1048.3 x 558; its grip between the list and the page stays). Done 14 Dec: the mode switch, Lumi's
   layout, the pane header and page header (with its Map button), the drawn map, the widths, height and corner grips
   and their saved fields (db.widths / height / mode, dropped at load) are gone; the cog has Map mode options only;
-  the title knots stay hidden (Blizzard's plain title). Three frozen names stay as small functions
+  the title knots stay hidden (Blizzard's plain title; the knots, their idea and art removed 16 Dec 2026, the
+  user's OK). Three frozen names stay as small functions
   (`ns.SlideDrawer`, `ns.ShowOnMap`, `Logic.DrawerOpen`). The panel's no-chain state (objectives leading) can't be
   reached any more (the drawer needs a chain) and is left for MM3 / MM4 to reuse or remove.
 

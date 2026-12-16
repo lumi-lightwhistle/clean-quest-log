@@ -23,24 +23,13 @@ local function shown(r)
 	return r:IsShown() and (r:GetParent() == nil or r:GetParent():IsVisible())
 end
 
--- The knots are a list of textures: all shown / none shown.
-local function knots(ns, on)
-	for _, t in ipairs(ns.F.knots) do
-		if t:IsShown() ~= on then
-			return false
-		end
-	end
-	return #ns.F.knots > 0
-end
-
 ----------------------------------------
-T.test("an old save's painted theme is dropped: Classic's frame, the NineSlice, no knots, the inlaid bar", function()
+T.test("an old save's painted theme is dropped: Classic's frame, the NineSlice, the inlaid bar", function()
 	for _, db in ipairs({ {}, { theme = "default", themeDetail = "trimmed" }, { theme = "nope", themeDetail = 3 } }) do
 		local ns = open(db)
 		T.eq(CleanQuestLogDB.theme, nil, "no theme field")
 		T.eq(CleanQuestLogDB.themeDetail, nil, "no detail field")
 		T.ok(ns.frame.NineSlice:IsShown(), "the template's frame")
-		T.ok(knots(ns, false), "no knots: Map mode has Blizzard's plain title")
 		T.ok(ns.F.headTopLine:IsShown(), "Classic's top line over the headers")
 		T.ok(shown(ns.F.xpf.root), "the inlaid bar")
 		T.ok(ns.F.xpf.top:GetFrameLevel() > ns.F.seams:GetFrameLevel(), "the bar's frame lines over the footer seam")

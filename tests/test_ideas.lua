@@ -1,18 +1,18 @@
--- ideas: the 13 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy
+-- ideas: the 12 switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy
 -- toolbar and Ready badge, gone with the toolbar and the badge in build 1, Wax seal, gone with the drawer's tab in
--- build 2, End caps and Shimmer, gone with the old XP bar in the cleanup, and Spark, dropped with the XP bar's new look,
--- 14 Dec 2026): the mock's chip
+-- build 2, End caps and Shimmer, gone with the old XP bar in the cleanup, Spark, dropped with the XP bar's new look,
+-- 14 Dec 2026, and Title knots, which Map mode's plain title never drew, 16 Dec 2026): the mock's chip
 -- names, groups and order, all on by default; the settings window's rows, each saved and redrawn at once (the cog's
 -- old menu went 16 Dec 2026), and Reset to defaults; every switch re-applies only what
 -- it touches; and each idea's off state looks like the mock with that chip off (index.html 234-328).
 
 local IN = { "light", "icons", "rules", "dropcap", "burn", "path", "trim" }
-local FR = { "search", "warm", "shade", "edges", "gild", "knots" }
+local FR = { "search", "warm", "shade", "edges", "gild" }
 -- The mock's chip labels (index.html 393-457).
 local LABELS = { light = "Row light", icons = "Type icons",
 	rules = "Ink rules", dropcap = "Drop cap", burn = "Edge burn", path = "Chain path",
 	trim = "Panel trim", search = "Search box", warm = "Warm stone",
-	shade = "Top light", edges = "Dark edges", gild = "Polished frame", knots = "Title knots" }
+	shade = "Top light", edges = "Dark edges", gild = "Polished frame" }
 
 local function open(sel, db, prep)
 	T.MockLog()
@@ -66,7 +66,7 @@ local function rgb(region, getter)
 end
 
 ----------------------------------------
-T.test("the 13 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on",
+T.test("the 12 ideas: the mock's chips in its order and groups, all on by default; bad saved values fall back to on",
 	function()
 		local ns = open(6184, { ideas = { search = false, light = "yes", spark = false, gone = false } })
 		local want = {}
@@ -280,11 +280,11 @@ T.test("each switch re-applies only what it touches; no change, no work; a hidde
 		T.eq(next(calls), nil)
 		-- hidden: saved, nothing drawn until the window shows
 		ns.Hide()
-		ns.SetIdea("knots", false)
+		ns.SetIdea("gild", false)
 		T.eq(next(calls), nil)
-		T.eq(CleanQuestLogDB.ideas.knots, false)
+		T.eq(CleanQuestLogDB.ideas.gild, false)
 		ns.Show()
-		T.ok(hidden(ns.F.knots), "knots hidden on show")
+		T.ok(hidden(ns.F.gild), "gild hidden on show")
 	end)
 
 ----------------------------------------
@@ -447,7 +447,7 @@ T.test("Search: a glass at the header's left that grows into a well over the tab
 	T.ok(F.search:IsShown(), "box back")
 end)
 
-T.test("Stone and metal: warm, top light, dark edges, polished frame; the title knots stay hidden", function()
+T.test("Stone and metal: warm, top light, dark edges, polished frame", function()
 	local ns = open()
 	local F, C = ns.F, ns.C
 	local grads = {}
@@ -471,11 +471,10 @@ T.test("Stone and metal: warm, top light, dark edges, polished frame; the title 
 	ns.SetIdea("warm", true)
 	T.eq(rgb(F.rock), ("%.3f,%.3f,%.3f"):format(w[1], w[2], w[3]), "warm, flat")
 	T.ok(F.edges:IsShown() and shown(F.gild), "on")
-	T.ok(hidden(F.knots), "no title knots: Map mode has Blizzard's plain title")
-	for _, k in ipairs({ "edges", "gild", "knots" }) do
+	for _, k in ipairs({ "edges", "gild" }) do
 		ns.SetIdea(k, false)
 	end
-	T.ok(not F.edges:IsShown() and hidden(F.gild) and hidden(F.knots), "off")
+	T.ok(not F.edges:IsShown() and hidden(F.gild), "off")
 end)
 
 T.test("all off, then Reset to defaults: every idea back, each part they touch redrawn in one pass", function()
@@ -484,7 +483,7 @@ T.test("all off, then Reset to defaults: every idea back, each part they touch r
 		ns.SetIdea(idea.key, false)
 	end
 	local F = ns.F
-	T.ok(not F.search:IsShown() and hidden(F.knots)
+	T.ok(not F.search:IsShown() and hidden(F.gild)
 		and not F.pageBlocks.rule.line:IsShown() and not F.pageBlocks.cap:IsShown(), "all off")
 	ns.F.cog:Click() -- the settings window; Reset to defaults at its foot asks once
 	local reset = ns.F.options.reset
@@ -499,6 +498,6 @@ T.test("all off, then Reset to defaults: every idea back, each part they touch r
 		T.ok(calls[name] and calls[name] >= 1, name)
 	end
 	T.eq(calls.RenderAll, 1, "one pass for every setting (ns.ApplyAllSettings), not one an idea")
-	T.ok(F.search:IsShown() and hidden(F.knots)
+	T.ok(F.search:IsShown() and shown(F.gild)
 		and F.pageBlocks.rule.line:IsShown() and F.pageBlocks.cap:IsShown(), "all on")
 end)

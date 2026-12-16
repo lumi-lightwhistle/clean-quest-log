@@ -1,9 +1,10 @@
--- Clean Quest Log: the 13 ideas: the registry, what each re-applies and switching them live (the settings window's
+-- Clean Quest Log: the 12 ideas: the registry, what each re-applies and switching them live (the settings window's
 -- switches, UI/Options/OptionsPages.lua). The switch writes db.ideas (Settings/ owns the saved variables).
 local _, ns = ...
 
 ----------------------------------------
--- The 13 ideas (every one defaults on; old saved switches for removed ideas are ignored)
+-- The 12 ideas (every one defaults on; old saved switches for removed ideas are ignored: Title knots went
+-- 16 Dec 2026, Map mode's title is Blizzard's plain one)
 ----------------------------------------
 ns.IDEAS = {
 	{ key = "light", label = "Row light", group = "in" },
@@ -18,7 +19,6 @@ ns.IDEAS = {
 	{ key = "shade", label = "Top light", group = "fr" },
 	{ key = "edges", label = "Dark edges", group = "fr" },
 	{ key = "gild", label = "Polished frame", group = "fr" },
-	{ key = "knots", label = "Title knots", group = "fr" },
 }
 
 function ns.Idea(key)
@@ -37,7 +37,7 @@ ns.IDEA_APPLY = {
 	trim = { "ApplyListIdeas", "ApplyPageIdeas" },
 	search = { "RenderToolbar" },
 	warm = { "ApplyFrameIdeas" }, shade = { "ApplyFrameIdeas" }, edges = { "ApplyFrameIdeas" },
-	gild = { "ApplyFrameIdeas" }, knots = { "ApplyFrameIdeas" },
+	gild = { "ApplyFrameIdeas" },
 }
 
 -- Runs each applier once for the ideas in `keys`. The page keeps its quest and scroll; a hidden window is left alone.

@@ -602,7 +602,6 @@ TEXTURES = {
     "PageBurn": (page_burn, 256, 256),
     "StoneEdges": (stone_edges, 128, 128),
     "CornerGuard": (from_svg("corner"), 32, 32),
-    "TitleKnot": (from_svg("gknot"), 64, 16),
     "ChainLink": (chain_pair, 64, 64),
     "TrackedCheck": (from_svg("check"), 16, 16),
     "PvPIcon": (from_svg("pvp"), 32, 32),

@@ -3,7 +3,7 @@ prints only what fails, and one summary line.
 
 Usage: python tools/prereview.py          check_lua, check_toc, make_art --check, runtests, the perf budget
                                           (tools/profile.py --check), the repo map (rewritten when stale), the tools'
-                                          self-tests (check_lua, check_toc, shotdiff, locals) and the lints
+                                          self-tests (check_lua, check_toc, shotdiff, locals, profile) and the lints
        python tools/prereview.py --full   the same, then tools/break_check.py (every suite shown failing once; it
                                           rewrites tests/break-log.txt)
 
@@ -34,6 +34,14 @@ reviewer still reads the change. Every lint's hits are errors.
              docs/testing.md <= 10 KB, each docs/map/*.md and docs/decisions/*.md <= 12 KB; lines <= 200 characters
              in them and REPOMAP.md; the cards' maps and decisions files exist; the decisions index (docs/decisions.md)
              names every file of docs/decisions/; every suite has its row in docs/testing.md
+  The leftover lints (a replaced thing goes in the same change; each allowlist entry has its reason, and a stale one
+  fails):
+  art        every TGA in Media/ is named (a string) by add-on Lua, every tools/art-src/ file by tools/make_art.py
+             (make_art --check covers the textures' bytes and files it doesn't make); exceptions in ART_ALLOW
+  savedkeys  every key Settings/Settings.lua stores (db / cdb, PICKS, NUMS) is read besides its writing lines, directly
+             or through its getter, and every idea through ns.Idea("key"); exceptions in SAVED_ALLOW
+  unused     every ns function is used by add-on code besides its definition (a call, an alias, its name as a string);
+             test hooks and the like in UNUSED_ALLOW. A frozen name goes only with the user's OK
 """
 import argparse
 import ast
@@ -420,6 +428,133 @@ def lint_testnames(addon, tests):
     return hits
 
 
+# ---------------------------------------------------------------------------------------------------- leftovers
+# The leftover lints (the bloat guards, 16 Dec 2026): a change that replaces something removes what it replaced
+# (docs/agents/workflow.md, "Done includes the leftovers"). An exception goes on its allowlist with its reason; an entry
+# that no longer applies fails too, so the lists hold only live exceptions. "Found 16 Dec 2026" entries were in the
+# repo when the lints arrived: listed for the user, who decides whether they go.
+ART_ALLOW = {}  # a Media/ texture's stem: why no add-on Lua names it (a name built at runtime)
+SAVED_ALLOW = {  # a saved key (ideas.<key> for an idea): why no add-on code reads it
+    "schema": "the saved variables' version (AGENTS.md: the schema keeps its name): read when a migration needs it",
+}
+UNUSED_ALLOW = {  # an ns function: why nothing in the add-on calls it
+    "ScrollDrawer": "a test hook: the chainrows suite scrolls the chain with it",
+    "ScrollPage": "a test hook: the details, ideas and pagefx suites scroll the page with it",
+}
+ART_SRC = TOOLS / "art-src"
+
+
+def stale_allow(table, where, live):
+    """An allowlist entry whose exception is gone (`live` is the set of names that still need one)."""
+    return [(where, 0, "allowlist entry %s no longer applies: take it off" % k) for k in sorted(set(table) - live)]
+
+
+def lint_art(addon):
+    """Every TGA in Media/ is named by add-on Lua, and every file in tools/art-src/ by tools/make_art.py. Names, not
+    paths: textures go through ns.MEDIA .. "Name" and helpers given a bare name (ns.Media, ns.SetIcon)."""
+    code, hits, need = "\n".join(s.code for s in addon), [], set()
+    for f in sorted((ROOT / "Media").rglob("*.tga")):
+        if not re.search(r"[\"'\\/]%s[\"'.]" % re.escape(f.stem), code):
+            need.add(f.stem)
+            if f.stem not in ART_ALLOW:
+                hits.append((f.relative_to(ROOT).as_posix(), 0, "no add-on Lua names it: remove it and its recipe in "
+                             "tools/make_art.py, or allow it (ART_ALLOW) with the reason"))
+    maker = (TOOLS / "make_art.py").read_text(encoding="utf-8")
+    for f in sorted(p for p in ART_SRC.rglob("*") if p.is_file()) if ART_SRC.is_dir() else []:
+        if not re.search(r"[\"']%s(?:\.\w+)?[\"']" % re.escape(f.stem), maker):
+            hits.append((f.relative_to(ROOT).as_posix(), 0, "tools/make_art.py doesn't use this source: remove it"))
+    return hits + stale_allow(ART_ALLOW, "tools/prereview.py ART_ALLOW", need)
+
+
+def lua_block(code, opener):
+    """The field names of the table literal that starts at `opener` (one per line, tab-indented, `name = {`)."""
+    m = re.search(re.escape(opener) + r".*?\n\}", code, re.S)
+    return re.findall(r"^\t(\w+)\s*=\s*\{", m.group(0), re.M) if m else []
+
+
+def saved_keys():
+    """(keys, writes, accessors): the db / cdb fields Settings/Settings.lua stores a value in (a line that only clears
+    one doesn't count), with its PICKS and NUMS fields; the (file, line) of each key's writes; and the getter a PICKS or
+    NUMS field is read through ("ns.Name" or a local's name)."""
+    src = Source(ROOT / "Settings" / "Settings.lua")
+    keys, writes, accessors = {}, {}, {}
+    lhs = re.compile(r"^[ \t]*((?:(?:ns\.)?c?db\.\w+\s*,\s*)*(?:ns\.)?c?db\.\w+)\s*=(?!=)(.*)$", re.M)
+    for m in lhs.finditer(src.code):
+        line = src.line(m.start())
+        clears = re.fullmatch(r"\s*nil(?:\s*,\s*nil)*\s*", m.group(2)) is not None
+        for key in re.findall(r"c?db\.(\w+)", m.group(1)):
+            writes.setdefault(key, set()).add((src.rel, line))
+            if not clears:
+                keys.setdefault(key, (src.rel, line))
+    for opener in ("local PICKS = {", "ns.NUMS = {"):
+        for key in lua_block(src.code, opener):
+            keys.setdefault(key, (src.rel, src.line(src.code.find(opener))))
+    for m in re.finditer(r"(?:(ns\.\w+)|local\s+(\w+))\s*=\s*(?:getter|number)\(\"(\w+)\"\)", src.code):
+        accessors[m.group(3)] = (m.group(1) or m.group(2), src.line(m.start()))
+    return keys, writes, accessors
+
+
+def lint_savedkeys(addon):
+    """Every key Settings/Settings.lua stores is read by some add-on code besides the lines that write it (its
+    defaults and clearing lines), directly or through its getter; every idea is read through ns.Idea("key")."""
+    keys, writes, accessors = saved_keys()
+    settings = next(s for s in addon if s.rel == "Settings/Settings.lua")
+    need, hits = set(), []
+    for key, (f, line) in sorted(keys.items()):
+        read = False
+        for s in addon:
+            for m in re.finditer(r"\b\w*(?:db|DB)\.%s\b(?!\s*=(?!=))" % key, s.code):
+                if (s.rel, s.line(m.start())) not in writes.get(key, ()):
+                    read = True
+        if key in accessors and not read:
+            name, at = accessors[key]
+            if name.startswith("ns."):
+                read = any(s.line(m.start()) != at or s.rel != settings.rel for s in addon
+                           for m in re.finditer(r"(?<![\w.])%s\b|[\"']%s[\"']" % (re.escape(name), name[3:]), s.code))
+            else:
+                read = len(re.findall(r"(?<![\w.])%s\b" % name, settings.code)) > 1
+        if not read:
+            need.add(key)
+            if key not in SAVED_ALLOW:
+                hits.append((f, line, "saved key %s: no add-on code reads it (clear it in LoadSettings and drop its "
+                             "writes, or allow it in SAVED_ALLOW with the reason)" % key))
+    ideas = Source(ROOT / "Settings" / "Ideas.lua")
+    used = {k for s in addon for k in re.findall(r"\bIdea\(\s*\"(\w+)\"\s*\)", s.code)}
+    for m in re.finditer(r"\{\s*key\s*=\s*\"(\w+)\"", ideas.code):
+        if m.group(1) not in used:
+            need.add("ideas." + m.group(1))
+            if "ideas." + m.group(1) not in SAVED_ALLOW:
+                hits.append((ideas.rel, ideas.line(m.start()), "idea %s: nothing reads ns.Idea(\"%s\")" % ((m.group(1),) * 2)))
+    return hits + stale_allow(SAVED_ALLOW, "tools/prereview.py SAVED_ALLOW", need)
+
+
+FUNC_DEF = re.compile(r"^[ \t]*function\s+ns\.([A-Za-z_]\w*)\s*\(|^[ \t]*ns\.([A-Za-z_]\w*)\s*=\s*(?:function\b|\w+\(\s*\")",
+                      re.M)
+
+
+def lint_unused(addon, tests):
+    """Every ns function (function ns.X, ns.X = function, ns.X = maker("field")) is used by add-on code besides its
+    definition: a call, an alias, or its name as a string (ns[name]() dispatch, the settings' redraw names)."""
+    defs = {}
+    for s in addon:
+        for m in FUNC_DEF.finditer(s.code):
+            defs.setdefault(m.group(1) or m.group(2), (s.rel, s.line(m.start())))
+    frozen = set(name_list(TOOLS / "names-frozen.txt")) if (TOOLS / "names-frozen.txt").exists() else set()
+    test_code = "\n".join(s.code for s in tests)
+    need, hits = set(), []
+    for name, (f, line) in sorted(defs.items()):
+        pat = re.compile(r"(?<![\w.])ns\.%s\b(?!\s*=(?!=))|[\"']%s[\"']" % (name, name))
+        if any((s.rel, s.line(m.start())) != (f, line) for s in addon for m in pat.finditer(s.code)):
+            continue
+        need.add(name)
+        if name in UNUSED_ALLOW:
+            continue
+        by = "only the tests use it" if re.search(r"(?<![\w.])ns\.%s\b" % name, test_code) else "nothing uses it"
+        hits.append((f, line, "ns.%s: %s (remove it%s, or allow it in UNUSED_ALLOW with the reason)"
+                     % (name, by, ", a frozen name, only with the user's OK" if "ns." + name in frozen else "")))
+    return hits + stale_allow(UNUSED_ALLOW, "tools/prereview.py UNUSED_ALLOW", need)
+
+
 # ---------------------------------------------------------------------------------------------------- checks
 # docs/areas.md is read through its cards, which tools/repomap.py copies to the top of each map.
 DOC_LIMITS = {"AGENTS.md": 5000, "docs/STATUS.md": 3000, "docs/areas.md": 9500, "docs/testing.md": 10000,
@@ -481,6 +616,7 @@ ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
 COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.py"),
             ("self check_lua", "tools/check_lua.py", "--self-test"), ("self check_toc", "tools/check_toc.py", "--self-test"),
             ("self shotdiff", "tools/shotdiff.py", "--self-test"), ("self locals", "tools/locals.py", "--self-test"),
+            ("self profile", "tools/profile.py", "--self-test"),
             ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check"),
             ("map", "tools/repomap.py", "--check")]
 
@@ -513,7 +649,7 @@ def checks(procs, full):
             fails += ["%s: %s" % (label, line.strip()) for line in out if line.strip()]
         parts.append(label + (" FAILED" if code else ""))
     failed = []
-    for tool in ("check_lua", "check_toc", "shotdiff", "locals"):
+    for tool in ("check_lua", "check_toc", "shotdiff", "locals", "profile"):
         code, out = result(procs, "self " + tool)
         if code:
             failed.append(tool)
@@ -567,6 +703,7 @@ def main():
         "owners": lint_owners(addon), "fkeys": lint_fkeys(addon), "defs": lint_defs(addon), "names": names_hits,
         "listrules": lint_listrules(addon), "kits": lint_kits(addon), "tokens": lint_tokens(addon),
         "breaks": lint_breaks(addon), "testnames": lint_testnames(addon, tests), "docs": lint_docs(),
+        "art": lint_art(addon), "savedkeys": lint_savedkeys(addon), "unused": lint_unused(addon, tests),
     }
     if names_note:
         del lints["names"]

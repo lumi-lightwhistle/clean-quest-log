@@ -16,7 +16,7 @@ saved settings and their schema. This file is the only writer of ns.db / ns.cdb:
 - **Reset to defaults (the settings window's foot)** L359: ns.ResetSettings L362
 
 ## Settings/Ideas.lua (73 lines)
-the 13 ideas: the registry, what each re-applies and switching them live (the settings window's switches, UI/Options/OptionsPages.lua). The switch writes
+the 12 ideas: the registry, what each re-applies and switching them live (the settings window's switches, UI/Options/OptionsPages.lua). The switch writes
   db.ideas (Settings/ owns the saved variables).
-- **The 13 ideas (every one defaults on; old saved switches for removed ideas are ignored)** L6: ns.Idea L24
+- **The 12 ideas (every one defaults on; old saved switches for removed ideas are ignored: Title...** L6: ns.Idea L24
 - **What each idea redraws when it is switched** L29: reapply L44, ns.SetIdea L63

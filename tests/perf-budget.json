@@ -80,7 +80,7 @@
   "api": 426
  },
  "GET_ITEM_INFO_RECEIVED, window open": {
-  "widget": 274,
+  "widget": 273,
   "api": 9
  },
  "QUEST_WATCH_LIST_CHANGED, window open": {
@@ -104,7 +104,7 @@
   "api": 0
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 841,
+  "widget": 840,
   "api": 37
  },
  "Chain button: shut the chain": {
@@ -112,7 +112,7 @@
   "api": 4
  },
  "Chain button: open the chain": {
-  "widget": 365,
+  "widget": 364,
   "api": 24
  },
  "Hover the XP bar 1 s": {
@@ -156,7 +156,7 @@
   "api": 1
  },
  "OpenQuest from the closed window (another quest)": {
-  "widget": 1236,
+  "widget": 1233,
   "api": 58
  },
  "Close the window (after OpenQuest)": {
@@ -164,11 +164,11 @@
   "api": 1
  },
  "Map: login": {
-  "widget": 4930,
+  "widget": 4907,
   "api": 196
  },
  "Map: warm-up after login": {
-  "widget": 3184,
+  "widget": 3183,
   "api": 565
  },
  "Map: open the window (the map docks: 2 deliveries)": {

@@ -336,15 +336,15 @@ function ns.BuildFrame()
 
 	ns.BuildFrameStone(f, face)
 	ns.BuildTitleBar(f, face)
-	ns.BuildFrameGild(f, chrome)
+	ns.BuildFrameGild(f)
 	ns.BuildRing(f)
 	ns.BuildToast(f)
 	watchRaises(f)
 	return f
 end
 
--- The title row and what follows the window's width: the close box, the cog, the lock, the maximise button, the title
--- knots, the seams and the line over the headers. The title, the toast, the NineSlice, the stone and its edges
+-- The title row and what follows the window's width: the close box, the cog, the lock, the maximise button, the
+-- seams and the line over the headers. The title, the toast, the NineSlice, the stone and its edges
 -- follow by themselves.
 function ns.PlaceTitleRow()
 	local f = ns.frame
@@ -359,11 +359,6 @@ function ns.PlaceTitleRow()
 	end
 	if ns.PlaceTitleButtons then
 		ns.PlaceTitleButtons() -- Map mode's maximise (UI/Frame/Mode.lua)
-	end
-	for i, x in ipairs({ L.knots.x1, L.knots.x2 }) do
-		if F.knots and F.knots[i] then
-			ns.Place(F.knots[i], f, x, L.knots.y, L.knots.w, L.knots.h)
-		end
 	end
 	ns.PlaceSeams()
 	if F.headTopLine then

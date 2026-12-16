@@ -7,7 +7,7 @@ local TY = ns.Type -- the type scale (Core/Type.lua): every font size below is o
 local L = {
 	type = TY,
 ----------------------------------------
--- Frame: the scale, the window and its stone, the template's art, the title knots
+-- Frame: the scale, the window and its stone, the template's art
 ----------------------------------------
 	-- k scales positions, sizes and fonts (the window is scaled by 1 / k); k = 1 fits the template's art best (measured).
 	k = 1,
@@ -21,7 +21,6 @@ local L = {
 	-- Reference boxes of the template's art for k; not drawn.
 	top = { x = -8.9, y = -8.3, w = 850.6, h = 65.6 },
 	bot = { x = -2.2, y = 548.6, w = 841.1, h = 9.4 },
-	knots = { y = 11.2, w = 44, h = 8, x1 = 338, x2 = 454 },
 
 ----------------------------------------
 -- Header: the close box, the cog beside it, the book and its ring, the title; the pane headers

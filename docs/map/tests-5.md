@@ -107,14 +107,14 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
 - L319 the sound: the book opens and closes with the motion; the setting turns it off (on by default)
 - L343 the press: a redraw keeps it as it is; the window hiding mid-press drops it
 
-### tests/test_theme.lua (422 lines, 8 tests)
+### tests/test_theme.lua (411 lines, 8 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are
   dropped and Classic is drawn; the XP bar FINAL rebuilt to fill the footer's section (the channel the whole section, the fill flush to its...
-- L37 an old save's painted theme is dropped: Classic's frame, the NineSlice, no knots, the inlaid bar
-- L50 the bar in the game's XP bar's look: its height, centred, to C2, twenty dividers, the whole footer
-- L118 the TGAs the bar names exist and are powers of two
-- L147 the bar: fills from the model, the feather join, the glass light, the hit areas and their tooltips
-- L259 square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)
-- L284 the bar live: ready to level turns it green; the hand-in and level-up clear it
-- L341 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
-- L384 the list's header: one centre line for every item, tabs from the top, the fold button under the close box
+- L27 an old save's painted theme is dropped: Classic's frame, the NineSlice, the inlaid bar
+- L39 the bar in the game's XP bar's look: its height, centred, to C2, twenty dividers, the whole footer
+- L107 the TGAs the bar names exist and are powers of two
+- L136 the bar: fills from the model, the feather join, the glass light, the hit areas and their tooltips
+- L248 square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)
+- L273 the bar live: ready to level turns it green; the hand-in and level-up clear it
+- L330 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
+- L373 the list's header: one centre line for every item, tabs from the top, the fold button under the close box
