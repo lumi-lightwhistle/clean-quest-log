@@ -10,7 +10,7 @@ is as it was decided then). Gone with it: `ns.BuildShadow`, `F.shadow`, `F.shado
 `Media/Shadow.tga` and make_art's `shadow()`; level L+9 is left free. The mock's `.win::before` shadow (a hollow box
 3 / 4 / 3 / 9 units outside the window) showed a light band between the frame and the shadow, and a review page for
 fixing it didn't satisfy the user. Don't bring the mock's shadow back, or add another, unless the user asks. An old
-`db.ideas.shadow` in saved variables is ignored. The repo before the change: `..\CQL-snapshots\shadow-before\`.
+`db.ideas.shadow` in saved variables is ignored. The repo before the change: `shadow-before\` in `..\..\WoW Forever Add-ons Archive\CQL-snapshots.zip`.
 
 ## Panes: "P · C0 on frame plate" (11 Dec 2026; `..\CQL-session-prompts\17-build-handoff\BUILD-BRIEF.md`)
 1. **Picked.** Flush sections with one 3.4-unit gold seam between each pair; Abandon / Track / Share on a strip at
