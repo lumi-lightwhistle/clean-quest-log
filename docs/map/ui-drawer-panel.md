@@ -73,10 +73,10 @@ F: tray, trayShade, trayCard, trayText, trayMeasure, trayRepLines, trayXPIcon, t
   L156, renderBadge L166, renderTitle L182, renderGives L198, rewardsBeside L217, rewardsInline L243, renderCard L269, trayInfo L304, chainCard L325,
   ns.RenderTray L337
 
-## UI/Drawer/Panel/TrayMotion.lua (150 lines)
+## UI/Drawer/Panel/TrayMotion.lua (168 lines)
 the selection panel's motion (glide + fade). When what the panel shows changes, its top eases to the new height (1 - (1 - t)^3 over Layout tray.motion.dur s)
   while the scroll area ends at its seam; its words fade out over `fadeOut` s, the new ones are drawn and fade in over `fadeIn` (3p^2 -...
 F: traySeam, trayShadeOn, trayBox, traySeamY
 - **The seam and the shelf (the chain panel round 2, 14 Dec 2026)** L13: shelf L17
 - **Placing** L40: ns.PlaceTray L43, ns.ShiftTray L60
-- **The motion** L72: ease L78, setCard L82, tick L91, ns.TrayMotion L118
+- **The motion** L72: ease L78, setCard L82, tick L91, placeEnd L118, tickEnd L123, ns.TrayMotion L136

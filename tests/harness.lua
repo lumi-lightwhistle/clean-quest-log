@@ -1,11 +1,30 @@
 -- Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the
 -- assertions. tools/runtests.py runs every test in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test.
 -- Globals set by the runner: CQL_ROOT (the add-on folder, forward slashes).
-T = { order = {}, tests = {} }
+T = { order = {}, tests = {}, loaded = {} }
 
 function T.test(name, fn)
 	T.order[#T.order + 1] = name
 	T.tests[name] = fn
+end
+
+-- Run by tools/runtests.py after each test that passed: an error a guard caught and kept (ns.errors, Core/Core.lua's
+-- ns.Record) fails it, as an error out of the test would, unless the test said it expects errors.
+function T.AfterTest()
+	if T.errorsExpected then
+		return
+	end
+	for _, ns in ipairs(T.loaded) do
+		local e = ns.errors and ns.errors[1]
+		if e then
+			error(("%d error(s) kept, the newest %s: %s"):format(#ns.errors, e.area, e.msg), 0)
+		end
+	end
+end
+
+-- A test that makes errors on purpose: they don't fail it (it checks them itself).
+function T.ExpectErrors()
+	T.errorsExpected = true
 end
 
 -- The .toc's Lua files in load order.
@@ -34,6 +53,7 @@ function T.Load(opts)
 		chunk("CleanQuestLog", ns)
 	end
 	T.ns = ns
+	T.loaded[#T.loaded + 1] = ns
 	-- ns.Place skips a repeat of its last arguments: check the region really is still where that put it (a region
 	-- moved by other code would be left stale by the skip).
 	ns.Checks.Place = function(r, parent, x, y, w, h)

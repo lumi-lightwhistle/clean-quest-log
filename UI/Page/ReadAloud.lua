@@ -12,7 +12,7 @@ local U = ns.U
 ----------------------------------------
 local function speaking(ui, b)
 	if type(ui.StateOf) == "function" then
-		local ok, state = pcall(ui.StateOf, ui, b.questID)
+		local ok, state = ns.CallOut("Spoken", ui.StateOf, ui, b.questID)
 		return ok and state == "stop"
 	end
 	return b.soundData ~= nil
@@ -30,7 +30,7 @@ local function playButton(q)
 	end
 	local B = F.pageBlocks
 	if B.play == nil then
-		local ok, b = pcall(spoken.CreateRoundButton, spoken, F.pageContent, "play")
+		local ok, b = ns.CallOut("Spoken", spoken.CreateRoundButton, spoken, F.pageContent, "play")
 		if not (ok and type(b) == "table" and b.SetScript) then
 			B.play = false
 			return nil
@@ -50,14 +50,14 @@ local function playButton(q)
 		b.cqlQuest = q.id
 	end
 	b.questID = q.id
-	if not pcall(ui.BindPlayButton, ui, b, q.id, q.title or "", "Clean Quest Log's page") then
+	if not ns.CallOut("Spoken", ui.BindPlayButton, ui, b, q.id, q.title or "", "Clean Quest Log's page") then
 		return nil
 	end
 	local bound = b:GetScript("OnClick")
 	b:SetScript("OnClick", function(self, ...)
 		local before = speaking(ui, self)
 		if bound then
-			pcall(bound, self, ...) -- Spoken's own click; a failure there stays out of our button
+			ns.CallOut("Spoken", bound, self, ...) -- Spoken's own click; a failure there stays out of our button
 		end
 		if not before and speaking(ui, self) then
 			ns.Toast("Reading the quest text aloud")
@@ -66,7 +66,7 @@ local function playButton(q)
 	b:SetScript("OnEnter", readTip)
 	b:SetScript("OnLeave", GameTooltip_Hide)
 	if type(ui.SetPlayButtonState) == "function" then
-		pcall(ui.SetPlayButtonState, ui, b)
+		ns.CallOut("Spoken", ui.SetPlayButtonState, ui, b)
 	end
 	return b
 end

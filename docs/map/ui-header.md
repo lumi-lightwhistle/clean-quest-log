@@ -15,16 +15,16 @@ F: book, close, ring, bookMask, ringMetal, cog
 - **The ring over the list's header** L57: ns.BuildRing L61, ns.PlaceRing L88
 - **The cog, beside the close box (built after the pane headers, by ns.BuildToolbar)** L96: ns.BuildCog L99
 
-## UI/Header/Search.lua (389 lines)
+## UI/Header/Search.lua (394 lines)
 the list header's search, after Clean Quest Tracker's search box. The glass leads the header; clicking it (or anything that focuses the box) grows a well over
   the All | Ready tabs, which fade and slip right, while the header goes dark. Typing filters the list (ns.SetSearch); a count and an X sit...
 F: listTabsDX, searchBtn, searchWell, search, searchBand
 - **Motion** L19: tween L22
-- **Painting** L39: hfade L41, layLine L54, paint L62, underWell L89
-- **Opening and shutting** L103: fullW L106, setW L110, ns.SearchOpen L117, ns.OpenSearch L121, ns.CloseSearch L134, watchClicks L158
-- **Placing (ns.RenderToolbar sets F.searchX: from the glass's left to the tabs' end)** L167: ns.PlaceSearch L170
-- **Building (from ns.BuildToolbar's list header)** L194: buildButton L197, wellFrame L230, wellLine L262, wellText L278, wellClear L301, buildBand L323,
-  buildWell L337, ns.BuildSearch L349
+- **Painting** L44: hfade L46, layLine L59, paint L67, underWell L94
+- **Opening and shutting** L108: fullW L111, setW L115, ns.SearchOpen L122, ns.OpenSearch L126, ns.CloseSearch L139, watchClicks L163
+- **Placing (ns.RenderToolbar sets F.searchX: from the glass's left to the tabs' end)** L172: ns.PlaceSearch L175
+- **Building (from ns.BuildToolbar's list header)** L199: buildButton L202, wellFrame L235, wellLine L267, wellText L283, wellClear L306, buildBand L328,
+  buildWell L342, ns.BuildSearch L354
 
 ## UI/Header/Toolbar.lua (297 lines)
 the list's header and the header component (ns.Header; Map mode's band over the map uses it too). The list's: the search glass, the All | Ready tabs (Ready:

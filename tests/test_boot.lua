@@ -31,6 +31,7 @@ T.test("a saved position nothing can use: the window built and centred, no error
 	end)
 
 T.test("a build step failing at login: one chat line, the window stands down, the game's quest log stays", function()
+	T.ExpectErrors() -- the failing build's, kept as "build"
 	local ns = T.Load({ noLogin = true })
 	ns.BuildDrawer = function()
 		error("a step fails")

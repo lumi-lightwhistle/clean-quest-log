@@ -181,13 +181,14 @@ function ns.XPHover(hit, opt)
 			opt.show(self, now)
 		end
 	end
+	local guarded = ns.Guard("xp tooltip", follow) -- an error stops the follow; the leave still hides (ST1)
 	hit:SetScript("OnEnter", function(self)
 		on, lastX = nil, nil
 		if opt.enter then
 			opt.enter(self)
 		end
-		follow(self)
-		self:SetScript("OnUpdate", follow)
+		guarded(self, 0)
+		self:SetScript("OnUpdate", guarded)
 	end)
 	hit:SetScript("OnLeave", function(self)
 		self:SetScript("OnUpdate", nil)

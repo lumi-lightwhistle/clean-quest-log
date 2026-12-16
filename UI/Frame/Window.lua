@@ -145,22 +145,8 @@ local function panelsAfter(w, m)
 	return out
 end
 
--- force: raise the three in order now (a show, a dock, new levels). True when it raised them.
-function ns.Stack(force)
-	local f, o = ns.frame, F.mmOver
-	if not f or stacking or not f:IsShown() then
-		return false
-	end
-	local D = ns.MapDock
-	local w = D and D.Docked() and D.Map() or nil
-	if w and ns.InCombat() and w.IsProtected and w:IsProtected() then
-		w = nil -- the game's map is locked in combat: it keeps its place in the order till then
-	end
-	local a, m, v = raised(f), w and raised(w), o and raised(o)
-	if not force and a == stack.a and m == stack.m and v == stack.v then
-		return false
-	end
-	stacking = true
+-- The raise itself: the window f, the docked map w (at m), the layer o, the panels after the map, the settings window.
+local function raiseAll(f, w, o, force, m)
 	local after = (w and not force and m ~= stack.m) and panelsAfter(w, m) or {} -- none after a click on the map
 	local strata = f:GetFrameStrata()
 	f:Raise()
@@ -183,8 +169,28 @@ function ns.Stack(force)
 		opt:Raise()
 	end
 	stack.a, stack.m, stack.v = raised(f), w and raised(w), o and raised(o)
+end
+
+-- force: raise the three in order now (a show, a dock, new levels). True when it raised them. An error in the raise is
+-- kept (ST1) and the flag cleared, so the next call raises again (before, one error stopped every raise till /reload).
+function ns.Stack(force)
+	local f, o = ns.frame, F.mmOver
+	if not f or stacking or not f:IsShown() then
+		return false
+	end
+	local D = ns.MapDock
+	local w = D and D.Docked() and D.Map() or nil
+	if w and ns.InCombat() and w.IsProtected and w:IsProtected() then
+		w = nil -- the game's map is locked in combat: it keeps its place in the order till then
+	end
+	local a, m, v = raised(f), w and raised(w), o and raised(o)
+	if not force and a == stack.a and m == stack.m and v == stack.v then
+		return false
+	end
+	stacking = true
+	local ok = ns.Try("stack", raiseAll, f, w, o, force, m)
 	stacking = false
-	return true
+	return ok
 end
 
 -- After a click anywhere (the game raises a toplevel frame on the press), once, on the next OnUpdate.

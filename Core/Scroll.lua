@@ -70,6 +70,20 @@ local function glide(self, el)
 	end
 end
 
+-- After an error in a glide (ST1): the glides dropped (the glider stopped by ns.Guard), each pane still where its glide
+-- left it drawn at its target (a pane redrawn meanwhile kept, as glide drops it); one that fails again is passed by.
+local function glideEnd()
+	local list = glides
+	glides = {}
+	for _, g in pairs(list) do
+		local ok, now = pcall(g.get)
+		if ok and now == g.at then
+			pcall(g.set, g.to)
+		end
+	end
+end
+local guardedGlide = ns.Guard("scroll glide", glide, glideEnd)
+
 function ns.Glide(key, get, set, d, hi, dur)
 	local now = get()
 	local g = glides[key]
@@ -81,7 +95,7 @@ function ns.Glide(key, get, set, d, hi, dur)
 	g.to = math.max(0, math.min(hi, g.to + d))
 	g.dur, g.from, g.t = dur or WHEEL_TIME, now, 0
 	glider = glider or CreateFrame("Frame")
-	glider:SetScript("OnUpdate", glide)
+	glider:SetScript("OnUpdate", guardedGlide)
 end
 
 function ns.StopGlide(key)
@@ -127,12 +141,13 @@ function ns.ThumbDrag(area, thumb, key, get, set, info)
 			set(v)
 		end
 	end
+	local guardedStep = ns.Guard("scroll drag", step, stop) -- an error ends the drag (ST1)
 	grip:SetScript("OnMouseDown", function(_, button)
 		if button == "LeftButton" then
 			ns.StopGlide(key)
 			drag = { y = pointer(), off = get() }
 			grip.dragging = true
-			grip:SetScript("OnUpdate", step)
+			grip:SetScript("OnUpdate", guardedStep)
 		end
 	end)
 	grip:SetScript("OnMouseUp", stop)
@@ -155,7 +170,7 @@ function ns.HoverThumb(pane, thumb)
 	local watch = CreateFrame("Frame", nil, pane)
 	local acc, over, v = 0, false, 0
 	thumb:SetAlpha(0)
-	watch:SetScript("OnUpdate", function(_, el)
+	watch:SetScript("OnUpdate", ns.Guard("scroll bar", function(_, el)
 		if not thumb.overflow and v == 0 then
 			return
 		end
@@ -171,7 +186,9 @@ function ns.HoverThumb(pane, thumb)
 			v = 0
 			thumb:SetAlpha(0)
 		end
-	end)
+	end, function() -- after an error (ST1): the watch stopped, the bar left showing where the pane scrolls
+		thumb:SetAlpha(thumb.overflow and 1 or 0)
+	end))
 	return watch
 end
 

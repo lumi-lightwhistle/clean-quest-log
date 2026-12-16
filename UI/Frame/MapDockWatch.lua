@@ -173,7 +173,27 @@ local function lockWait(w, t)
 	end
 end
 
-function D.Tick()
+-- Docked and free to move: the map kept in its slot, its panel parked, its chrome hidden, its size and zoom levels
+-- the slot's.
+local function follow(w)
+	D.Park()
+	D.Unpark() -- the game shut the parked panel (M): back in its place, unseen
+	D.HideChrome(w)
+	local _, rel = w:GetPoint(1)
+	local width, height = w:GetSize()
+	local s = D.size
+	local stale = D.stale and not ns.InCombat() -- the window rescaled while the map was locked (ns.ApplyScale)
+	if stale or rel ~= F.mmMap or w:GetNumPoints() ~= 1 or not s or math.abs(width - s[1]) > 0.5
+		or math.abs(height - s[2]) > 0.5 then
+		local c = D.canvas
+		D.Place(w) -- the game's panel layout moved or resized it, or the window's size changed
+		if not c or math.abs(D.canvas[1] - c[1]) > 0.5 or math.abs(D.canvas[2] - c[2]) > 0.5 then
+			D.Refresh() -- zoom levels for the canvas's new size (not for the frame's: the panel's gap changes it)
+		end
+	end
+end
+
+local function tick()
 	local w = D.Map()
 	if D.lockWait then
 		lockWait(w, D.lockWait)
@@ -243,23 +263,15 @@ function D.Tick()
 		ns.MapMarks.Sync(F.mapCtx) -- our marks still follow the hover
 		return
 	end
-	D.Park()
-	D.Unpark() -- the game shut the parked panel (M): back in its place, unseen
-	D.HideChrome(w)
-	local _, rel = w:GetPoint(1)
-	local width, height = w:GetSize()
-	local s = D.size
-	local stale = D.stale and not ns.InCombat() -- the window rescaled while the map was locked (ns.ApplyScale)
-	if stale or rel ~= F.mmMap or w:GetNumPoints() ~= 1 or not s or math.abs(width - s[1]) > 0.5
-		or math.abs(height - s[2]) > 0.5 then
-		local c = D.canvas
-		D.Place(w) -- the game's panel layout moved or resized it, or the window's size changed
-		if not c or math.abs(D.canvas[1] - c[1]) > 0.5 or math.abs(D.canvas[2] - c[2]) > 0.5 then
-			D.Refresh() -- zoom levels for the canvas's new size (not for the frame's: the panel's gap changes it)
-		end
-	end
+	ns.Try("map place", follow, w) -- an error there still raises the stack and syncs the marks (ST1)
 	ns.Stack() -- the game raises its map when it sets it: the window's one stack again (UI/Frame/Window.lua)
 	ns.MapMarks.Sync(F.mapCtx) -- our marks: hidden while the user browses another map, back with the quest's
+end
+
+-- The watch's tick, the driver's OnUpdate while opening or docked. An error is kept (ST1) and the watch goes on: it
+-- is how the window follows the map, so it isn't stopped (a repeat is counted, sent on to the error handler once).
+function D.Tick()
+	ns.Try("map watch", tick)
 end
 
 ----------------------------------------

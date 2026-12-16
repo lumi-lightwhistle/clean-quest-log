@@ -62,7 +62,7 @@ local function indexStep()
 		return true
 	end
 	if not index.ids then
-		local ok, ids = pcall(items.GetAllIds)
+		local ok, ids = ns.CallOut("Questie", items.GetAllIds)
 		if not ok or type(ids) ~= "table" then
 			index.state = "none"
 			return true
@@ -119,7 +119,7 @@ function Q.ItemsFor(qid)
 	index.state = "building"
 	local driver = index.driver or CreateFrame("Frame")
 	index.driver = driver
-	driver:SetScript("OnUpdate", function(self)
+	driver:SetScript("OnUpdate", ns.Guard("item index", function(self)
 		if indexStep() then
 			self:Hide()
 			self:SetScript("OnUpdate", nil)
@@ -127,7 +127,12 @@ function Q.ItemsFor(qid)
 				ns.RenderTray()
 			end
 		end
-	end)
+	end, function(self) -- after an error (ST1): no index, as with no item API (one built kept: the draw failed)
+		self:Hide()
+		if index.state == "building" then
+			index.state, index.ids = "none", nil
+		end
+	end))
 	driver:Show()
 	return nil
 end

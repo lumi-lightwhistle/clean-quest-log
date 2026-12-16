@@ -21,7 +21,7 @@ local open = false
 local mover = CreateFrame("Frame")
 local function tween(from, to, set, done)
 	local dur, t = L.search.dur, 0
-	mover:SetScript("OnUpdate", function(_, e)
+	mover:SetScript("OnUpdate", ns.Guard("search motion", function(_, e)
 		t = t + e
 		local p = math.min(1, t / dur)
 		set(from + (to - from) * (1 - (1 - p) ^ 3))
@@ -31,8 +31,13 @@ local function tween(from, to, set, done)
 				done()
 			end
 		end
-	end)
-	set(from)
+	end, function() -- after an error (ST1): the well at its end (tried: one that fails again can't stop the done)
+		ns.Try("search motion", set, to)
+		if done then
+			done()
+		end
+	end))
+	ns.Try("search motion", set, from) -- the first frame guarded as the rest
 end
 
 ----------------------------------------

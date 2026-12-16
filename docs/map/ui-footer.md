@@ -22,7 +22,7 @@ F: xpf
 - **Rendering** L192: code L194, drawKey L203, ns.RenderXPF L209 (inner: out L234)
 - **The entry point** L279: ns.RenderXP L281
 
-## UI/Footer/XPTips.lua (200 lines)
+## UI/Footer/XPTips.lua (201 lines)
 the XP bar's tooltip (lines from Logic.XPTip5) and the one owner that picks the part under the pointer.
 F: xpTipHi
 - **The bar's tooltip** L12: rgb L14, strip L19, swatch L23, miniBar L28, hiFrame L45, ns.XPTipHiHide L61, light L67, ns.XPTooltip5 L83

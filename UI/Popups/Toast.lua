@@ -20,7 +20,8 @@ function ns.BuildToast(f)
 	t.text:SetPoint("TOP", t, "TOP", 0, 0)
 	t:SetAlpha(0)
 	t:Hide()
-	t:SetScript("OnUpdate", function(self, dt)
+	local fade
+	fade = ns.Guard("toast", function(self, dt)
 		self.age = (self.age or 0) + dt
 		local a = self.age
 		local alpha
@@ -35,7 +36,11 @@ function ns.BuildToast(f)
 			alpha = 0
 		end
 		self:SetAlpha(alpha)
+	end, function(self) -- after an error (ST1): this toast gone, the fade ready for the next
+		self:Hide()
+		self:SetScript("OnUpdate", fade)
 	end)
+	t:SetScript("OnUpdate", fade)
 end
 
 function ns.Toast(msg)

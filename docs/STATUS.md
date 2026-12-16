@@ -21,12 +21,11 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - SP5 (uncommitted): the model signs itself; XP ticks read the player only; one login layering walk; no Questie:
   warm at once; atlases cached; `Data/SnapshotLive.lua` split off. Stub: all reads 6299 to 4363. Reviewed. In game:
   `/cql check` all pass shut and open, signatures equal (0.22 to 0.02 ms). Not seen: an XP gain (AFK).
-- SP6: settings pages built on first visit; first cog 5771 to 1774 calls. In game: 8 pages; Scale drag.
-- Next (Claude reviews): ST1, CO4-6; TT6.
+- SP6 (1d8ddae): settings pages built on first visit; first cog 5771 to 1766 calls. In game: 8 pages; Scale drag.
+- ST1: errors kept (last 8, `ns.Record`) and listed by `/cql check`; open, tick, hub, flags, motions guarded.
+- Next (Claude reviews): CO5, CO4, CO6; TT6.
 
-## Bloat guards (bb64276): `CQL-session-prompts/39-bloat-guards/BRIEF.md`
-- `profile.py --write-budget` only lowers (`--raise A --reason T`); lints `art`, `savedkeys`, `unused`
-  (allowlists in `prereview.py`); `tools/space.py`; workflow.md "Keeping it lean".
+## Bloat guards (bb64276): `CQL-session-prompts/39-bloat-guards/BRIEF.md`; workflow.md "Keeping it lean"
 
 ## Tracker click (16 Dec): map ping, glow (`40-tracker-ping`)
 - No game pin: soft pulse on Questie's icons (ready: full), rings sized by gap to the quest's nearest icon;

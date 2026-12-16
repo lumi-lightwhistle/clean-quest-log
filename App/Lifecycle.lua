@@ -6,6 +6,7 @@ local Snap = ns.Snapshot
 
 local I = {}
 ns.Input = I
+local try = ns.Try
 
 ----------------------------------------
 -- Rendering everything from the model
@@ -16,22 +17,23 @@ function ns.ApplyIdeas()
 	ns.ApplyPageIdeas()
 end
 
+-- Each step guarded (ns.Try, ST1): a step's error leaves that part undrawn, kept for /cql check; the rest still draw.
 function ns.RenderAll()
 	if not ns.frame then
 		return
 	end
-	ns.Questie.BecameReady()
-	ns.EnsureSelection()
-	ns.ApplyIdeas()
+	try("questie", ns.Questie.BecameReady)
+	try("selection", ns.EnsureSelection)
+	try("ideas", ns.ApplyIdeas)
 	local reveal = ns.listReveal -- OpenQuest's quest picked while shut: its row scrolled into view
 	ns.listReveal = nil
-	ns.RenderList(reveal)
+	try("list", ns.RenderList, reveal)
 	local opening = ns.pageOpening
 	ns.pageOpening = nil
-	ns.RenderPage(opening)
-	ns.RenderXP()
-	ns.RenderDrawer()
-	ns.RenderButtons()
+	try("page", ns.RenderPage, opening)
+	try("xp bar", ns.RenderXP)
+	try("chain pane", ns.RenderDrawer)
+	try("buttons", ns.RenderButtons)
 end
 
 -- Every setting at once (the settings window's Reset to defaults, Settings/Settings.lua): the rows' pitch, the scale,
@@ -105,23 +107,29 @@ local function play(kit)
 	end
 end
 
+-- The tick's body guarded: an error is kept and the next tick runs again (the ticker isn't lost).
+local function guardedTick()
+	try("tick", tick)
+end
+
+-- Each step guarded (ST1): an error in one still shows the Esc catcher and starts the ticker, in the same order.
 local function onShow()
-	ns.ApplyLevels()
+	try("levels", ns.ApplyLevels)
 	ns.pageOpening = true
-	ns.JumpChain()
+	try("chain jump", ns.JumpChain)
 	F.showing = true -- the chain pane may keep its rows (UI/Drawer/Chain/ChainRender.lua)
 	if Snap.dirty or not ns.M then
-		Snap.Refresh()
+		try("refresh", Snap.Refresh)
 	else
 		ns.RenderAll()
 	end
 	F.showing = false
-	ns.SyncDrawer()
+	try("drawer sync", ns.SyncDrawer)
 	I.questieReady = ns.Questie.QuestieReady()
 	I.esc.quiet = false
 	I.esc:Show()
 	if not I.ticker then
-		I.ticker = C_Timer.NewTicker(0.1, tick)
+		I.ticker = C_Timer.NewTicker(0.1, guardedTick)
 	end
 	play("IG_QUEST_LOG_OPEN")
 end

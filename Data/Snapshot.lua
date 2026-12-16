@@ -20,14 +20,11 @@ function S.WithSelected(id, fn)
 	if prev ~= id then
 		C_QuestLog.SetSelectedQuest(id)
 	end
-	local ok, err = pcall(fn)
+	local ok = ns.Try("snapshot", fn) -- an error kept with its stack
 	if prev ~= id then
 		C_QuestLog.SetSelectedQuest(prev or 0)
 	end
 	S.selecting = false
-	if not ok then
-		ns.lastError = err
-	end
 	return ok
 end
 

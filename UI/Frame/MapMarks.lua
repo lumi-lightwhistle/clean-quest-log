@@ -264,8 +264,9 @@ function M.Sync(ctx, force)
 	local w = D.saved and D.Map()
 	local sc = w and w.ScrollContainer
 	local child = sc and sc.Child
-	if child and ns.MapPing.mode == "pulse" then
-		ns.MapPing.Pulse() -- a tracker click's pulse, ticked while docked (UI/Frame/MapPing.lua)
+	-- a tracker click's pulse, ticked while docked (UI/Frame/MapPing.lua); an error lets it go (ST1)
+	if child and ns.MapPing.mode == "pulse" and not ns.Try("map ping", ns.MapPing.Pulse) then
+		ns.Try("map ping", ns.MapPing.Stop)
 	end
 	local id = child and ctx and ctx.ui and w:GetMapID()
 	if not (id and id == ctx.ui) then

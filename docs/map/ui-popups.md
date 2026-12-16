@@ -16,7 +16,7 @@ F: popup
   confirmed L256, left L268
 - **Building (ns.BuildButtons)** L289: ns.BuildPopup L291
 
-## UI/Popups/Toast.lua (50 lines)
+## UI/Popups/Toast.lua (55 lines)
 the toast over the window, built by ns.BuildFrame; ns.Toast shows a message.
 F: toast
-- **Toast** L10: ns.BuildToast L12, ns.Toast L41
+- **Toast** L10: ns.BuildToast L12, ns.Toast L46

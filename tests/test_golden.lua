@@ -458,6 +458,7 @@ T.test("frozen names keep their R2 Lua types: load, show, opening, toast, error"
 	ns.Toast("probe")
 	checkMoment(names, "toast", now, wrong)
 
+	T.ExpectErrors() -- the forced failure below is kept
 	T.eq(ns.Snapshot.WithSelected(6184, function()
 		error("forced failure")
 	end), false, "WithSelected returns false when its callback fails")

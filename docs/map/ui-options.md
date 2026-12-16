@@ -17,11 +17,11 @@ the settings window's parts, drawn as Clean Quest Tracker draws its own (its UI/
   K.RowH L216
 - **The greyed state** L221: K.Enabled L224, gate L231 (inner: r:Refresh L248), K.Build L257
 
-## UI/Options/OptionsControls.lua (280 lines)
+## UI/Options/OptionsControls.lua (281 lines)
 the settings window's controls, as Clean Quest Tracker draws them (its UI/Options.lua): the pill switch, the slider with its step buttons and value box, the
   choice buttons and the boxed note. Each builds a row on a page with UI/Options/OptionsKit.lua's helpers and gives it a Refresh. Ported from...
 - **Controls** L16: K.Pill L19 (inner: sw:SetOn L35), toggle L48 (inner: flip L54, r:Refresh L61), stepButton L67, slider L95 (inner: set L107, fromCursor L137,
-  stop L141, r:Refresh L163), choice L176 (inner: r:Refresh L228), K.Inset L247
+  stop L141, r:Refresh L164), choice L177 (inner: r:Refresh L229), K.Inset L248
 
 ## UI/Options/OptionsPages.lua (186 lines)
 what each page of the settings window holds, word for word from the approved mock (15 Dec 2026, CQL-session-prompts/37-settings-window/site/data.js). A page:

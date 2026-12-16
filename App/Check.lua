@@ -1,5 +1,5 @@
 -- Clean Quest Log: /cql check [questID], the in-game self-check: APIs, atlases, strings, the window's boxes in pixels
--- against the mock, and the snapshot's report for a quest.
+-- against the mock, the snapshot's report for a quest and the errors kept (ns.errors, Core/Core.lua).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -90,6 +90,50 @@ local function present(name)
 	return lookup(name) ~= nil
 end
 
+-- The calls into other add-ons that failed (ns.CallOut), by add-on: "none" or "Questie 3, Spoken 1".
+local function outsideFails()
+	local list = {}
+	for dep, n in pairs(ns.outsideFails) do
+		list[#list + 1] = dep .. " " .. n
+	end
+	table.sort(list)
+	return #list > 0 and table.concat(list, ", ") or "none"
+end
+
+-- Where an error happened: the first 3 lines of its stack that name a file, as file:line, innermost first; past the
+-- first, Core.lua's (ns.Try and its kin, the call into the code that failed) left out.
+local function where(stack)
+	local at = {}
+	for l in stack:gmatch("[^\n]+") do
+		local file, n = l:match('([%w_]+%.lua)"?%]?:(%d+)')
+		if file and not (#at > 0 and file == "Core.lua") then
+			at[#at + 1] = file .. ":" .. n
+			if #at == 3 then
+				break
+			end
+		end
+	end
+	return table.concat(at, " < ")
+end
+
+-- The errors kept (ns.Record), newest first: area, how many times, the message, where.
+local function checkErrors(line)
+	local list = ns.errors
+	if #list == 0 then
+		line(nil, "errors: none")
+		return
+	end
+	line(nil, ("errors: %d kept, newest first"):format(#list))
+	for _, e in ipairs(list) do
+		local msg = e.msg:gsub("|", "||") -- shown as written: a | in it starts no colour or link in chat
+		line(nil, ("  %s%s: %s"):format(e.area, e.count > 1 and (" x" .. e.count) or "", msg))
+		local at = e.stack and where(e.stack) or ""
+		if at ~= "" then
+			line(nil, "    at " .. at)
+		end
+	end
+end
+
 -- Atlases, APIs, global strings, fonts and the add-ons we read.
 local function checkClient(line, f)
 	local names = {}
@@ -124,10 +168,10 @@ local function checkClient(line, f)
 	probe:Hide()
 
 	local Q = ns.Questie
-	line(nil, ("Questie %s (ready %s, data from %s, contract %d), Spoken %s"):format(
+	line(nil, ("Questie %s (ready %s, data from %s, contract %d), Spoken %s; failed calls %s"):format(
 		tostring(Q.Source() ~= nil), tostring(Q.Ready()),
 		Q.Source() == "public" and "QuestieDB's API" or tostring(Q.Source() or "nothing"), Q.CONTRACT,
-		tostring(rawget(_G, "Spoken") ~= nil or rawget(_G, "VoiceOver") ~= nil)))
+		tostring(rawget(_G, "Spoken") ~= nil or rawget(_G, "VoiceOver") ~= nil), outsideFails()))
 end
 
 local NINE_TOP = { "TopLeftCorner", "TopEdge", "TopRightCorner" }
@@ -274,6 +318,7 @@ function ns.CheckLines(questID)
 	local f = ns.frame
 	if not f then
 		line(false, "window not built (PLAYER_LOGIN not seen)")
+		checkErrors(line) -- a build that failed: its error
 		return out, fails
 	end
 	checkClient(line, f)
@@ -290,6 +335,7 @@ function ns.CheckLines(questID)
 	for _, l in ipairs(Snap.Report(questID)) do
 		line(nil, l)
 	end
+	checkErrors(line)
 	return out, fails
 end
 

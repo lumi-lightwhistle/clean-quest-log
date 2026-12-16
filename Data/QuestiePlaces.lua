@@ -144,7 +144,7 @@ function Q.IsDungeon(zid)
 	if not (zdb and type(zdb.IsDungeonZone) == "function" and type(zid) == "number") then
 		return false
 	end
-	local ok, yes = pcall(zdb.IsDungeonZone, zid)
+	local ok, yes = ns.CallOut("Questie", zdb.IsDungeonZone, zid)
 	return ok and yes == true
 end
 
@@ -159,7 +159,7 @@ function Q.Dungeon(zid)
 		out.name = out.name or n
 	end
 	if type(zdb.GetDungeonLocation) == "function" then
-		local ok, locs = pcall(zdb.GetDungeonLocation, zdb, zid)
+		local ok, locs = ns.CallOut("Questie", zdb.GetDungeonLocation, zdb, zid)
 		local e = ok and type(locs) == "table" and locs[1]
 		if type(e) == "table" and type(e[1]) == "number" then
 			out.zoneID, out.x, out.y = e[1], e[2], e[3]

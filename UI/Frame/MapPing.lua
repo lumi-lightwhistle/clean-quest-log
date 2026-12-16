@@ -78,7 +78,7 @@ local function pins(id, ui, objectives)
 	if type(loader) ~= "table" or type(loader.ImportModule) ~= "function" then
 		return out
 	end
-	local ok, qm = pcall(loader.ImportModule, loader, "QuestieMap")
+	local ok, qm = ns.CallOut("Questie", loader.ImportModule, loader, "QuestieMap")
 	local names = ok and type(qm) == "table" and type(qm.questIdFrames) == "table" and qm.questIdFrames[id]
 	if type(names) ~= "table" then
 		return out
@@ -284,10 +284,11 @@ end
 -- The watch: the driver's OnUpdate while a turn-in is marked
 ----------------------------------------
 local function stop()
-	if P.mode == "pulse" then
-		ns.MapMarks.Lift(0) -- the pick's glow at its rest
+	local pulse = P.mode == "pulse"
+	P.mode, P.sel, P.ui, P.play, P.til = nil, nil, nil, false, nil -- first: a glow that fails can't keep the pulse
+	if pulse then
+		ns.Try("map ping", ns.MapMarks.Lift, 0) -- the pick's glow at its rest
 	end
-	P.mode, P.sel, P.ui, P.play, P.til = nil, nil, nil, false, nil
 	hide()
 	if driver then
 		driver:SetScript("OnUpdate", nil)
@@ -318,6 +319,7 @@ function P.Tick()
 		draw(child, w)
 	end
 end
+local guardedTick = ns.Guard("map ping", P.Tick, stop) -- an error lets the mark go (ST1)
 
 -- Marks turn-in t ({ name, x, y, zoneID }) of the selected quest on map ui, and pings it once the map shows ui.
 function ns.PingTurnin(t, ui)
@@ -330,12 +332,10 @@ function ns.PingTurnin(t, ui)
 	P.mode, P.sel, P.ui, P.x, P.y = "end", S.sel, ui, t.x, t.y
 	P.ready = q and q.ready or false
 	P.at, P.play, P.shown = GetTime(), true, nil
-	if not driver then
-		driver = CreateFrame("Frame")
-		P.driver = driver
-	end
-	driver:SetScript("OnUpdate", P.Tick)
-	P.Tick()
+	driver = driver or CreateFrame("Frame")
+	P.driver = driver
+	driver:SetScript("OnUpdate", guardedTick)
+	guardedTick(driver, 0) -- the first look now, guarded as the rest
 	return true
 end
 

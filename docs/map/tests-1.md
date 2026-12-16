@@ -52,20 +52,21 @@ A stand-in for the WoW client API, enough to load Clean Quest Log outside the ga
   GameTooltip:AddLine L1614, GameTooltip:AddDoubleLine L1617, GameTooltip:SetText L1620, GameTooltip:IsOwned L1623, GameTooltip:SetQuestLogItem L1626,
   GameTooltip_Hide L1629, DEFAULT_CHAT_FRAME:AddMessage L1634, CreateFont L1639
 
-## tests/harness.lua (672 lines)
+## tests/harness.lua (692 lines)
 Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the assertions. tools/runtests.py runs every test
   in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test. Globals set by the runner: CQL_ROOT (the add-on folder, forward...
-- **(top)** L1: T.test L6, T.TocFiles L12, T.Load L27 (inner: ns.Checks.Place L39, ns.Checks.Anchor L48, ns.Checks.Text L56), T.MockLog L79
-- **Assertions** L110: show L112, T.fail L119, T.ok L123, T.eq L129, T.near L135, same L143, T.same L167, T.box L176, T.rowFor L182, T.readFile L190, T.Setting
-  L203, T.SettingRow L212 (inner: built L213), T.Choice L236, T.HoverXP L249 (inner: at L250, tip L254)
-- **A MenuUtil stand-in that records the menus a generator builds (Blizzard_Menu's root...** L292: T.FakeMenu L299 (inner: root L301, m.Find L340, m.Block L351,
-  m.Shape L364)
-- **A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua)** L375: T.FakeMap L380 (inner: w.GetMapID L387, w.IsMaximized L390,
-  w.GetHitRectInsets L393, sc.GetWidth L407, sc.GetHeight L410, clamp L413, place L416, sc.reset L424, sc.make L429, sc.GetCanvasScale L443,
-  sc.GetScaleForMinZoom L446, sc.GetScaleForMaxZoom L449, sc.IsAtMinZoom L452, sc.GetNormalizedHorizontalScroll L455, sc.GetNormalizedVerticalScroll L459,
-  setMap L464, w.userView L473, w.InstantPanAndZoom L476, w.HandleUserActionMaximizeSelf L479, SetCVar L496, C_Map.OpenWorldMap L500, w.deliver L504)
-- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L549: T.FakeQuestie L558 (inner: row L582,
-  db.QueryQuestSingle L590, db:GetNPC L598, db:GetObject L602, entity L606, xp:GetQuestLogRewardXP L661)
+- **(top)** L1: T.test L6, T.AfterTest L13, T.ExpectErrors L26, T.TocFiles L31, T.Load L46 (inner: ns.Checks.Place L59, ns.Checks.Anchor L68, ns.Checks.Text
+  L76), T.MockLog L99
+- **Assertions** L130: show L132, T.fail L139, T.ok L143, T.eq L149, T.near L155, same L163, T.same L187, T.box L196, T.rowFor L202, T.readFile L210, T.Setting
+  L223, T.SettingRow L232 (inner: built L233), T.Choice L256, T.HoverXP L269 (inner: at L270, tip L274)
+- **A MenuUtil stand-in that records the menus a generator builds (Blizzard_Menu's root...** L312: T.FakeMenu L319 (inner: root L321, m.Find L360, m.Block L371,
+  m.Shape L384)
+- **A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua)** L395: T.FakeMap L400 (inner: w.GetMapID L407, w.IsMaximized L410,
+  w.GetHitRectInsets L413, sc.GetWidth L427, sc.GetHeight L430, clamp L433, place L436, sc.reset L444, sc.make L449, sc.GetCanvasScale L463,
+  sc.GetScaleForMinZoom L466, sc.GetScaleForMaxZoom L469, sc.IsAtMinZoom L472, sc.GetNormalizedHorizontalScroll L475, sc.GetNormalizedVerticalScroll L479,
+  setMap L484, w.userView L493, w.InstantPanAndZoom L496, w.HandleUserActionMaximizeSelf L499, SetCVar L516, C_Map.OpenWorldMap L520, w.deliver L524)
+- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L569: T.FakeQuestie L578 (inner: row L602,
+  db.QueryQuestSingle L610, db:GetNPC L618, db:GetObject L622, entity L626, xp:GetQuestLogRewardXP L681)
 
 ### tests/test_abandon.lua (370 lines, 19 tests)
 abandon: our confirmation keeps its own quest, Accept rechecks everything, the toast and the move wait for the game to confirm the removal, item warnings,
@@ -90,10 +91,10 @@ abandon: our confirmation keeps its own quest, Accept rechecks everything, the t
 - L323 (f) A's late item-name callback leaves B's popup untouched
 - L341 Track and Untrack; Share only when shareable
 
-### tests/test_boot.lua (108 lines, 4 tests)
+### tests/test_boot.lua (109 lines, 4 tests)
 boot: logging in with odd saves or a failing build (Settings/Settings.lua, App/Boot.lua). A saved position nothing can use centres the window; a build step that
   fails stands the window down with one chat line and leaves the game's quest log in charge; the map's CVars held over a /reload come...
 - L15 a saved position nothing can use: the window built and centred, no error; a good one kept, filled out
 - L33 a build step failing at login: one chat line, the window stands down, the game's quest log stays
-- L76 a /reload while the map opened: its held CVars back at the next load; an open keeps them in the save
-- L96 saved keys nothing reads and retired ideas are cleared; the ideas in use keep their values
+- L77 a /reload while the map opened: its held CVars back at the next load; an open keeps them in the save
+- L97 saved keys nothing reads and retired ideas are cleared; the ideas in use keep their values

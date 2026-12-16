@@ -72,7 +72,8 @@ def run_suite(root, suite, verbose=False):
     failed = []
     for name in names:
         lua = state(root, suite)
-        ok, err = lua.eval("function(name) local ok, err = pcall(T.tests[name]) return ok, tostring(err) end")(name)
+        ok, err = lua.eval("function(name) local ok, err = pcall(T.tests[name]) if ok then ok, err = pcall(T.AfterTest) end "
+                       "return ok, tostring(err) end")(name)
         if not ok:
             failed.append((name, err))
             print("  FAIL %s / %s\n       %s" % (suite, name, err))

@@ -44,7 +44,7 @@ P10 takes the shot (the XP bar is still since 14 Dec 2026: nothing to stop first
 /run Screenshot()
 /run CleanQuestLog._internal.RenderXP()
 ```
-P12 prints the last error caught by `WithSelected`: nil.
+P12 prints the newest error kept (any area; `/cql check` lists them): nil.
 ```
 /run print(CleanQuestLog._internal.lastError)
 ```

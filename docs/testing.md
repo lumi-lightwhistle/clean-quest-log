@@ -11,7 +11,7 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 | A box or size (`Core/Layout.lua`, `Layout/`, `Widths.lua`, `Type.lua`) | layout, mapmode, the area's suite | a zoom; `/cql check` |
 | A colour, a texture or art | `make_art.py --check`; `media_usage.py` | a look; new TGAs: `AGENTS.md` step 4 |
 | Events, live updates, details (`Data/Snapshot*.lua`, `Details.lua`) | live, details, snapshot, dispatch | an objective ticking up |
-| Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot | L, Esc order, arrows |
+| Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot, errors | L, Esc order, arrows |
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | The abandon popup, the buttons (`UI/Popups/Abandon.lua`, `UI/Footer/Buttons.lua`) | abandon | open the popup, Cancel |
 | Map mode: dock, grip, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, mapchain, marks, swap* | the docked map, the grip, the chain button |
@@ -22,18 +22,18 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 | A new file or a `.toc` change | check_toc, check_lua, every suite | `AGENTS.md` step 4 |
 | Tools or docs only | prereview | nothing |
 
-Combat (bindings, protected calls, the selected quest) goes on the user's list: it can't be started from here.
+Combat (bindings, protected calls, the selected quest) is the user's to check: it can't be started here.
 
 ## Offline suites (`tests/`)
-`python tools/runtests.py [suite ...]` runs each test in a fresh Lua 5.1 state (lupa): `tests/wow.lua`, then
-`tests/harness.lua`, the suite and the test. `-v` lists the passes; `-j N` runs N suites at once. Each suite's
-tests: `docs/map/tests-*.md`.
+`python tools/runtests.py [suite ...]` runs each test in a fresh Lua 5.1 state (lupa): `tests/wow.lua`,
+`tests/harness.lua`, the suite, the test. `-v` lists the passes; `-j N` runs N suites at once. Tests:
+`docs/map/tests-*.md`.
 
 Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files (at the mock's sizes),
 then fires ADDON_LOADED and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`);
 `T.MockLog(filter)` the mock's quests; `T.FakeQuestie(opts)` a Questie over the chain fixture; `T.FakeMap()`
 Blizzard's map; `T.FakeMenu()`; `T.Setting`, `T.Choice` the settings window's rows; `T.ok`, `T.eq`, `T.near`, `T.same`,
-`T.fail`; `T.box`, `T.rowFor`, `T.readFile`.
+`T.fail`; `T.box`, `T.rowFor`, `T.readFile`. A kept error fails a test (unless `T.ExpectErrors()`).
 
 The stub (`tests/wow.lua`): frames keep what the tests read; other methods remember
 their last arguments (`f._calls`). It models the clock and timers (`WOW.Advance`, `RunTimers`, `NextFrame`,
@@ -81,7 +81,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |
 | window | the title's X, the lock, a drag and its saved place, the toast, the warm-up |
-| boot | login with odd saves (position, held map CVars, dead keys) or a failing build step |
+| boot, errors | login with odd saves (position, held map CVars, dead keys), a failing build; errors contained |
 | cover | every pair of 39 settings' values in 21 sessions (`tools/make_cover.py`), `/cql check` in each |
 | random | 5 seeded runs of 60 steps: the shown quest is in the log; the map docked only while shown |
 
@@ -101,7 +101,7 @@ Names: `tools/names-frozen.txt` (never edited); a frozen name removed with its f
   no unused art, saved keys or `ns` functions (reasoned allowlists).
 
 ## Perf budget
-`python tools/profile.py` replays 41 stub actions, then 9 with the map docked (`tests/profile.lua`), and counts
+`python tools/profile.py` replays 43 stub actions, then 9 with the map docked (`tests/profile.lua`), and counts
 widget calls, API calls, garbage and time. `--check` fails when an action's widget or API calls pass
 `tests/perf-budget.json` by more than 5 % (and 2 calls); prereview and CI run it. `--write-budget` only lowers
 it; a rise takes `--raise "ACTION" --reason "TEXT"` (and a STATUS line). `--mode sample` shows where time goes;
@@ -110,15 +110,15 @@ it; a rise takes `--raise "ACTION" --reason "TEXT"` (and a STATUS line). `--mode
 
 ## Break check
 `python tools/break_check.py [suite ...]` makes each suite's text change (`BREAKS`) in memory, runs the
-suites in parallel and expects it to fail on the named assertion; one line per suite goes to
-`tests/break-log.txt` (don't open it). A break's text must occur exactly once in the add-on's Lua (no file named, so
-a move doesn't touch it), and the broken add-on must still load. A new suite needs an entry (`old`, `new`, `rule`,
-`expect`, or a list of them) and must be shown failing once; `--show` prints each failing test's error.
+suites in parallel, expecting a failure on the named assertion; one line per suite goes to
+`tests/break-log.txt` (don't open it). A break's text must occur exactly once in the add-on's Lua, and the broken
+add-on must still load. A new suite needs an entry (`old`, `new`, `rule`, `expect`, or a list of them) and must be
+shown failing once; `--show` prints each failing test's error.
 
 ## In game
 - `/cql check` prints the box checks (the window and its anchors in pixels) and ends "check: all pass";
   `/cql check <questID>` prints the membership report.
-- A smoke pass (after `python tools/sync_game.py --verify`): `lastError` nil; `/cql check` all pass; a zoom of the
+- A smoke pass (after `python tools/sync_game.py --verify`): `/cql check` all pass, "errors: none"; a zoom of the
   window; L, select by click and Up / Down, a zone fold, the chain pane and its tabs, search, the settings window, the
   abandon popup (Cancel), Esc.
 - The `/run` probes and the pixel check: `docs/probes.md`. Each area's check: `docs/areas.md`. Past

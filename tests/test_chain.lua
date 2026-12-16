@@ -256,6 +256,7 @@ T.test("same-titled steps stay apart: a row per quest (Crown of the Earth is 8 r
 end)
 
 T.test("a chain Questie can't read at first is read again: the list's chain mark comes back at the next rebuild", function()
+	T.ExpectErrors() -- the failed read, kept as "chain"
 	T.MockLog()
 	T.FakeQuestie()
 	local ns = T.Load({ cdb = { selected = 2741 } })
@@ -282,6 +283,7 @@ end)
 
 T.test("a failed chain read met again in the cache is still a failure: the list's mark comes back after a rebuild",
 	function()
+		T.ExpectErrors() -- the failed read, kept as "chain"
 		T.MockLog()
 		T.FakeQuestie()
 		local ns = T.Load({ cdb = { selected = 2741 } })

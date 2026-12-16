@@ -113,6 +113,24 @@ local function tick(self, el)
 	end
 end
 
+-- After an error in the run (ST1): the panel at its new height, its new words drawn and whole; each part tried on its
+-- own, so the part that failed can't stop the others.
+local function placeEnd()
+	local top = L.TrayFoot() - mo.h
+	ns.PlaceTray(top, mo.h, 0, top - L.tray.seam)
+end
+
+local function tickEnd()
+	local draw = mo.draw
+	mo.draw, mo.t, mo.h = nil, L.tray.motion.dur, mo.to
+	ns.Try("chain panel motion", placeEnd)
+	if draw then
+		ns.Try("chain panel motion", draw)
+	end
+	setCard(1)
+end
+local guardedTick = ns.Guard("chain panel motion", tick, tickEnd)
+
 -- What the panel shows now (key; nil: no chain), the height it needs (h) and how to draw it (draw). Draws now, or
 -- at the run's turn when it changed; returns the height to place the panel at now.
 function ns.TrayMotion(key, h, draw)
@@ -130,7 +148,7 @@ function ns.TrayMotion(key, h, draw)
 		mo.a0 = F.trayCard:GetAlpha()
 		mo.draw = draw -- a draw still waiting from the run before is dropped: its words never showed
 		mover = mover or CreateFrame("Frame")
-		mover:SetScript("OnUpdate", tick)
+		mover:SetScript("OnUpdate", guardedTick)
 		return mo.h
 	end
 	mo.key = key

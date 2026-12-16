@@ -84,6 +84,7 @@ local function glideStep(g, elapsed)
 	local e = 1 - (1 - p) ^ 3 -- ease out: quick off the mark, soft into place
 	showHeight(s.from + (s.to - s.from) * e, L.mm.grip.give)
 end
+local guardedGlide = ns.Guard("grip glide", glideStep, endGlide) -- an error ends the glide at its end (ST1)
 
 local function glideTo(g, to, dur)
 	local from = L.mmBox and L.mmBox.list
@@ -92,7 +93,7 @@ local function glideTo(g, to, dur)
 		return
 	end
 	g.glide = { from = from, to = to, t = 0, dur = dur }
-	g:SetScript("OnUpdate", glideStep)
+	g:SetScript("OnUpdate", guardedGlide)
 	look(g)
 end
 
@@ -145,6 +146,10 @@ stopDrag = function(g)
 	look(g)
 end
 
+local guardedDrag = ns.Guard("grip drag", dragStep, function(g) -- an error ends the drag as a release (ST1)
+	stopDrag(g)
+end)
+
 local function startDrag(g)
 	endGlide(g) -- a click mid-glide takes the seam where it stands
 	local B = L.mmBox
@@ -152,7 +157,7 @@ local function startDrag(g)
 		return
 	end
 	g.drag = { y0 = cursorY(), h0 = B.list, room = B.room }
-	g:SetScript("OnUpdate", dragStep)
+	g:SetScript("OnUpdate", guardedDrag)
 	look(g)
 end
 

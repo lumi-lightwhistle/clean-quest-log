@@ -142,6 +142,7 @@ local function slider(page, spec)
 		from = nil
 		self:SetScript("OnUpdate", nil)
 	end
+	local dragStep = ns.Guard("settings slider", fromCursor, stop) -- an error ends the drag (ST1)
 	track:SetScript("OnMouseDown", function(self)
 		local left, w, es = self:GetLeft(), self:GetWidth(), self:GetEffectiveScale()
 		if not (left and w and w > 0) then
@@ -149,8 +150,8 @@ local function slider(page, spec)
 		end
 		from = { x = left * es, w = w * es }
 		-- the drag's handler before the first value: a value that hides the track stops the drag (stop clears both)
-		self:SetScript("OnUpdate", fromCursor)
-		fromCursor()
+		self:SetScript("OnUpdate", dragStep)
+		dragStep(self, 0)
 	end)
 	track:SetScript("OnMouseUp", stop)
 	track:SetScript("OnHide", stop)

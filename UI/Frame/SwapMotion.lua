@@ -200,6 +200,14 @@ local function step(_, elapsed)
 		finish()
 	end
 end
+-- After an error in the motion (ST1): the end as finish draws it, even after an error in finish itself; the presses let
+-- go first (finish's last step), so a part that fails again can't keep them held.
+local function stopped()
+	ns.Try("swap motion", ns.SwapPressDone)
+	run = true
+	finish()
+end
+local guardedStep = ns.Guard("swap motion", step, stopped)
 
 ----------------------------------------
 -- Starting, turning and stopping (from ns.PlaceSwap)
@@ -280,7 +288,7 @@ function ns.SwapMove(was, view)
 		F.swapBack:Show()
 	end
 	paint()
-	driver:SetScript("OnUpdate", step)
+	driver:SetScript("OnUpdate", guardedStep)
 	sound(fwd and "open" or "back")
 	return true
 end

@@ -262,9 +262,9 @@ end
 -- its content, never past the map; the tab: the page under its tabs), the rows drawn, the box again. The box goes
 -- first from the rows' last total, so a panel that changed height (the chain tabs fit the Overview) moves it before
 -- the rows draw; a moved box takes the chain's panel along (ns.ShiftTray) without drawing it again.
-local function trayNow()
+local function trayNow() -- the flag set, the draw guarded (ST1), the flag cleared: an error can't leave it set
 	F.inDrawerRender = true
-	ns.RenderTray()
+	ns.Try("chain panel", ns.RenderTray)
 	F.inDrawerRender = false
 end
 

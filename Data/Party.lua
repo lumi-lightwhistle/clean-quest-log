@@ -31,7 +31,7 @@ local function questieComms()
 	if not (C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie")) then
 		return nil
 	end
-	local ok, mod = pcall(loader.ImportModule, loader, "QuestieComms")
+	local ok, mod = ns.CallOut("Questie", loader.ImportModule, loader, "QuestieComms")
 	if ok and type(mod) == "table" and type(mod.GetQuest) == "function" then
 		comms = mod
 	end
@@ -47,7 +47,7 @@ local function questieNames(id)
 	if not c then
 		return false
 	end
-	local ok, players = pcall(c.GetQuest, c, id)
+	local ok, players = ns.CallOut("Questie", c.GetQuest, c, id)
 	if not ok or type(players) ~= "table" then
 		return false
 	end

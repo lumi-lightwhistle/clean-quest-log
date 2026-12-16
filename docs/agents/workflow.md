@@ -59,7 +59,7 @@ re-copy, `/reload`, recheck.
 - **Never call `open_application` on WoW.** It is always open. The user skill `wow-ingame-check` has the routine
   (the grants in order, a blank screenshot, a refused key, focus lost: stop and ask).
 - Probes can reach the add-on's namespace as `CleanQuestLog._internal` (e.g. `.F.chainRows`, `.Questie.Quest(id)`).
-  `/run print(CleanQuestLog._internal.lastError)` should print nil (a failed snapshot read's error).
+  `/run print(CleanQuestLog._internal.lastError)` should print nil (the newest error kept; `/cql check` lists them).
 - `/run` probes must stay under 255 characters (longer ones fail silently). `/cql check` prints the box checks and
   ends with "check: all pass"; `/cql check <questID>` prints the membership report.
 - Reload: Enter, `/reload`, Enter, ~20 s (grey while loading). `L` opens the window.
