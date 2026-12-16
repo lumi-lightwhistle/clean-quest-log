@@ -48,15 +48,14 @@ local MAKE = {
 	end,
 }
 
-local function regions(o)
+local function hideAll(o) -- a region, or a table of them
 	if o.Hide then
-		return { o }
+		o:Hide()
+		return
 	end
-	local out = {}
 	for _, t in pairs(o) do
-		out[#out + 1] = t
+		t:Hide()
 	end
-	return out
 end
 
 -- A pool on `parent`: K.Get(p, kind) hands out the next of that kind, K.Done(p) hides the rest.
@@ -77,15 +76,15 @@ function K.Get(p, kind)
 end
 
 function K.Begin(p)
-	p.n = {}
+	for kind in pairs(p.n) do
+		p.n[kind] = nil
+	end
 end
 
 function K.Done(p)
 	for kind, list in pairs(p.list) do
 		for i = (p.n[kind] or 0) + 1, #list do
-			for _, r in ipairs(regions(list[i])) do
-				r:Hide()
-			end
+			hideAll(list[i])
 			list[i].item, list[i].tip = nil, nil
 		end
 	end
@@ -140,17 +139,19 @@ function K.Swirl(p, k, x, y, s, dim)
 	return t
 end
 
+local function hitEnter(self)
+	if self.tip then
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		self.tip(self)
+		GameTooltip:Show()
+	end
+end
+
 function K.Hit(p, x, y, w, h, tip)
 	local f = K.Get(p, "hit")
 	ns.Place(f, p.parent, x, y, w, h)
 	f.tip = tip
-	f:SetScript("OnEnter", function(self)
-		if self.tip then
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			self.tip(self)
-			GameTooltip:Show()
-		end
-	end)
+	f:SetScript("OnEnter", hitEnter) -- set each time: a pooled hit may have had another
 	return f
 end
 

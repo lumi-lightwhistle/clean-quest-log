@@ -1,10 +1,9 @@
 """Local helper server for the M0 tools (not shipped, not installed).
 
 Serves the approved mock (`..\\Clean Quest Log - Mockup`) at `/`, this add-on's `tools/` folder at `/cql/`, and
-accepts `POST /save/<path>` to write the request body into `tools/<path>`; only `mock-boxes.json` and
-`art-src/<name>.png` may be written. The extraction script (`tools/extract_boxes.js`) and the SVG rasteriser
-(`tools/rasterise_svgs.js`) run in the Browser pane on the mock page and post their results here, so nothing has to
-pass through the chat.
+accepts `POST /save/<path>` to write the request body into `tools/<path>`; only `art-src/<name>.png` may be written.
+The SVG rasteriser (`tools/rasterise_svgs.js`) runs in the Browser pane on the mock page and posts its results here,
+so nothing has to pass through the chat.
 
 Run through `.claude/launch.json` (config `cql-tools`), bound to 127.0.0.1:8766.
 """
@@ -15,7 +14,7 @@ import sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 MOCK = os.path.normpath(os.path.join(TOOLS, "..", "..", "Clean Quest Log - Mockup"))
-ALLOWED = re.compile(r"^(mock-boxes\.json|art-src/[A-Za-z0-9_]+\.png)$")
+ALLOWED = re.compile(r"^art-src/[A-Za-z0-9_]+\.png$")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

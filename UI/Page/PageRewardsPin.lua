@@ -1,8 +1,8 @@
 -- Clean Quest Log: the rewards block pinned at the page's foot (the pinned-rewards round, 14 Dec 2026,
 -- ../CQL-session-prompts/35-rewards-pin; db.mapRwPin "pin", the default): the text above scrolls, the rewards stay in
 -- view. The block is PageRewards.lua's own parts, laid out in a frame of their own under the scroll area, which
--- shortens by it (ctx.pinH, as Blizzard's pinned block). The join: the scroll area's fade, then an engraved groove (the
--- dividers round, 15 Dec 2026: "Engraved, weight 2"; soft, as every divider on the page, the same day). At most
+-- shortens by it (ctx.pinH, as Blizzard's pinned block). It stands on the frame plate (PagePlate.lua: the dividers
+-- round, 15 Dec 2026, "Plate"), its writing light; the join: the scroll area's fade, the plate's gold edge. At most
 -- L.rw.pin.share of the room, never leaving the text less than `keep`; too tall, it steps down (Logic.RwPinPick): the
 -- full block, a compact strip (icons, names in their tooltips), the medallions alone (the items at the text's end),
 -- else the whole block in the flow. "Rewards" sits beside the medallions when they fit on its line; with the
@@ -19,47 +19,29 @@ local RW, PN = L.rw, L.rw.pin
 local max = math.max
 
 ----------------------------------------
--- The pinned frame: the join's groove, the heading and its rule, the compact strip's divider, its own pools
+-- The pinned frame: the heading and its rule, the compact strip's divider, its own pools (on the plate: the writing
+-- light, the rule old gold, the divider the small caps' gold; soft rules, PageInk.lua)
 ----------------------------------------
--- The join: a dark line pressed into the parchment with a lighter lip under it (`gw`, `lip` units), each a soft rule
--- (PageInk.lua: full at its middle, clear at its ends).
-local function groove(f)
-	local j = CreateFrame("Frame", nil, f)
-	j.lines = {
-		{ y = 0, h = PN.gw, rule = K.SoftRule(j, C.rwGroove, C.rwGroove[4]) },
-		{ y = PN.gw, h = PN.lip, rule = K.SoftRule(j, C.rwLip, C.rwLip[4]) },
-	}
-	return j
-end
-
-local function placeGroove(j, w)
-	j:SetSize(U(w), U(PN.gw + PN.lip))
-	for _, ln in ipairs(j.lines) do
-		ln.rule:Place(j, 0, ln.y, w, ln.h)
-	end
-end
-
-local function hairline(f, vert)
-	return K.SoftRule(f, C.rule, L.rules.alpha, vert)
-end
-
 local function pinFrame()
 	local f = F.rwPin
 	if f then
 		return f
 	end
-	-- a still clip at the block's place: Swap's slide moves the block inside it, as the text slides in its scroll area
+	-- a still clip at the block's place: Swap's slide moves the block inside it, as the text slides in its scroll area.
+	-- Over the text (the page + 2), on a cold open and after any reopen alike (raise, kept by ns.SetTreeLevel; the
+	-- user's pick, 15 Dec 2026: the layer a cold open always had)
 	local clip = CreateFrame("Frame", nil, F.page)
 	clip:SetClipsChildren(true)
-	clip:SetFrameLevel(F.pageContent:GetFrameLevel() + 1)
+	clip.raise = 3
+	clip:SetFrameLevel(F.page:GetFrameLevel() + clip.raise)
 	f = CreateFrame("Frame", nil, clip)
 	F.rwPin = f
 	f.clip = clip
-	f:SetFrameLevel(clip:GetFrameLevel())
-	f.join, f.rule, f.div = groove(f), hairline(f), hairline(f, true)
-	f.head = ns.Text(f, ns.PageText.head.size, C.ink, nil, "OVERLAY", false)
+	ns.LevelNew(f)
+	f.rule, f.div = K.SoftRule(f, C.rwPlateRule, C.rwPlateRule[4]), K.SoftRule(f, C.rwPlateDiv, C.rwPlateDiv[4], true)
+	f.head = ns.Text(f, ns.PageText.head.size, C.rwPlateText, nil, "OVERLAY") -- with the game's dark shadow
 	f.head:SetText("Rewards")
-	f.B = { caps = {}, inks = {}, medals = {}, hollows = {}, rwIcons = {} }
+	f.B = { caps = {}, inks = {}, medals = {}, hollows = {}, rwIcons = {}, wells = {} }
 	f:Hide()
 	return f
 end
@@ -244,6 +226,7 @@ end
 function K.HidePin()
 	if F.rwPin then
 		F.rwPin:Hide()
+		K.HidePlate(F.rwPin)
 	end
 end
 
@@ -279,7 +262,7 @@ end
 -- ctx.pinH; returns "full", "compact" or "medals" (the items left for the flow), or nil (all of it for the flow).
 function K.PinRewards(ctx, s, choices, rewards)
 	local f = pinFrame()
-	local p = { B = f.B, content = f, W = L.ps.contentW, x0 = L.ps.padL, used = {}, q = ctx.q, e = ctx.e }
+	local p = { B = f.B, content = f, W = L.ps.contentW, x0 = L.ps.padL, used = {}, q = ctx.q, e = ctx.e, lite = true }
 	local list = (s.xp > 0 or s.money > 0 or #s.rep > 0) and K.MedalList(p, s) or {}
 	local widths, need = {}, f.head:GetStringWidth() / L.k
 	for i, e in ipairs(list) do
@@ -311,14 +294,13 @@ function K.PinRewards(ctx, s, choices, rewards)
 	local kind = Logic.RwPinPick(heights, Logic.RwPinMax(room, PN.share, PN.keep))
 	if not kind then
 		f:Hide()
+		K.HidePlate(f)
 		return nil
 	end
 	local h = heights[kind]
 	f.at = { L.ps.x, L.page.y + L.page.h - h, L.ps.w, h }
 	placePin(f)
-	f.join:ClearAllPoints()
-	f.join:SetPoint("TOPLEFT", f, "TOPLEFT", U(PN.gx), 0)
-	placeGroove(f.join, L.ps.w - 2 * PN.gx)
+	K.ShowPlate(f, h)
 	p.y = PN.top
 	local items = kind ~= "medals" and hasItems
 	f.div:Hide()

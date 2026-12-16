@@ -15,13 +15,12 @@ local U = ns.U
 local Soft = {}
 Soft.__index = Soft
 
--- A texture's colour c from alpha a (left, or bottom) to b (right, or top).
-local function fade(t, vert, c, a, b)
-	local o = vert and "VERTICAL" or "HORIZONTAL"
-	local ok = CreateColor and pcall(t.SetGradient, t, o, CreateColor(c[1], c[2], c[3], a),
-		CreateColor(c[1], c[2], c[3], b))
+-- A texture shaded from colour c1 at alpha a1 (its left, or with "VERTICAL" its bottom) to c2 at a2, on either API.
+function K.Grad(t, o, c1, a1, c2, a2)
+	local ok = CreateColor and pcall(t.SetGradient, t, o, CreateColor(c1[1], c1[2], c1[3], a1),
+		CreateColor(c2[1], c2[2], c2[3], a2))
 	if not ok then
-		pcall(t.SetGradientAlpha, t, o, c[1], c[2], c[3], a, c[1], c[2], c[3], b)
+		pcall(t.SetGradientAlpha, t, o, c1[1], c1[2], c1[3], a1, c2[1], c2[2], c2[3], a2)
 	end
 end
 
@@ -32,7 +31,7 @@ function K.SoftRule(parent, c, a, vert)
 		local t = parent:CreateTexture(nil, "ARTWORK")
 		t:SetColorTexture(1, 1, 1, 1)
 		local rise = (i == 1) ~= (vert == true) -- the left half, or the lower one: clear, then full
-		fade(t, vert, c, rise and 0 or a, rise and a or 0)
+		K.Grad(t, vert and "VERTICAL" or "HORIZONTAL", c, rise and 0 or a, c, rise and a or 0)
 		t:Hide()
 		r[i] = t
 	end
@@ -58,6 +57,26 @@ end
 
 function Soft:IsShown()
 	return self[1]:IsShown()
+end
+
+-- A colour's digits for a |c escape ("rrggbb").
+function K.Hex(c)
+	local function d(v)
+		return math.floor(v * 255 + 0.5)
+	end
+	return string.format("%02x%02x%02x", d(c[1]), d(c[2]), d(c[3]))
+end
+
+-- A font string in colour c, returned; `lite`: light writing on the pinned rewards' plate (PagePlate.lua), with the
+-- game's dark shadow under it (on the parchment, none: its shadow is touched only when that changes).
+function K.Ink(fs, lite, c)
+	fs:SetTextColor(c[1], c[2], c[3])
+	if (fs.lite or false) ~= (lite or false) then
+		fs.lite = lite or false
+		fs:SetShadowOffset(lite and 1 or 0, lite and -1 or 0)
+		fs:SetShadowColor(0, 0, 0, 1)
+	end
+	return fs
 end
 
 ----------------------------------------

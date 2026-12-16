@@ -1,8 +1,8 @@
 -- mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one layout (Lumi's mode went 14 Dec
 -- 2026). The boxes (the map 701 x 467.33 flush with the frame, the panel 330 with the list over the page and a grip,
 -- mirrored), the window as built (title, the map's place, the lock only moving, the side switched live with the
--- top-left kept), the slot's note and our crumbs when the game's map can't come, the grip's drag and reset, the cog's
--- side radios, Blizzard's maximise, the settings saved across a login, and Blizzard's map docked.
+-- top-left kept), the slot's note and our crumbs when the game's map can't come, the grip's drag and reset, the
+-- settings window's List side, Blizzard's maximise, the settings saved across a login, and Blizzard's map docked.
 local TOL = 0.01
 
 local AZ, AZ_UI = 16, 1447
@@ -26,11 +26,7 @@ local function open(sel, db)
 	return ns
 end
 
-local function rel(ns, region)
-	local wl, wt = WOW.AbsRect(ns.frame)
-	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
-end
+local rel = T.box
 
 local function near(got, want, what)
 	for _, k in ipairs({ "x", "y", "w", "h" }) do
@@ -263,18 +259,15 @@ T.test("the grip: no jump on the grab, a click alone saves nothing, let go off t
 	g:Show()
 end)
 
-T.test("the cog: Layout > Quest log on the left / right; each shuts the menu", function()
-	local m = T.FakeMenu()
+T.test("the settings window: List side, right by default; Left mirrors the window at once", function()
 	local ns = open()
-	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
-	T.eq(m.items[2].text, "Layout", "no Mode radios")
-	T.eq(m.Find(m.items, "Lumi's mode"), nil)
-	local lay = m.Find(m.items, "Layout").items
-	local right, left = m.Find(lay, "Quest log on the right"), m.Find(lay, "Quest log on the left")
-	T.eq(left.kind, "radio")
-	T.ok(right.isSel(), "right by default")
-	T.eq(left.setSel(), MenuResponse.CloseAll)
+	local side = T.Setting(ns, "List side")
+	T.eq(#side.segs, 2, "two sides, no mode (Lumi's went 14 Dec 2026)")
+	local left, right = T.Choice(side, "Left"), T.Choice(side, "Right")
+	T.ok(right.fill:IsShown(), "right by default")
+	left:Click()
 	T.eq(CleanQuestLogDB.mapSide, "left")
+	T.ok(left.fill:IsShown() and not right.fill:IsShown(), "left picked")
 	T.near(rel(ns, ns.F.mmMap).x, 339.5, TOL, "mirrored at once")
 	T.near(rel(ns, ns.F.list).x, 6.1, TOL)
 end)
@@ -312,87 +305,10 @@ T.test("the side and split saved across a login; unknown values and an old save'
 end)
 
 ----------------------------------------
--- Blizzard's map docked (UI/Frame/MapDock.lua, the user's Option B): a stand-in WorldMapFrame. C_Map.OpenWorldMap
--- queues the game's WORLD_MAP_OPEN; deliver() runs it as the game does on the next frame (shows the map windowed or
--- maximised by miniWorldMap, its quest panel by questLogOpen, sets the map and resets the zoom).
+-- Blizzard's map docked (UI/Frame/MapDock.lua, the user's Option B): T.FakeMap (tests/harness.lua) stands in for
+-- WorldMapFrame.
 ----------------------------------------
-local function fakeMap()
-	local w = CreateFrame("Frame", "WorldMapFrame", UIParent)
-	w:Hide()
-	w:SetSize(702, 534)
-	w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0)
-	w.mapID, w.maxed, w.opens, w.zooms, w.queue = 1453, false, {}, {}, {}
-	function w.GetMapID(self)
-		return self.mapID
-	end
-	function w.IsMaximized(self)
-		return self.maxed
-	end
-	function w.GetHitRectInsets()
-		return 0, 0, 0, 0
-	end
-	local sc = CreateFrame("Frame", nil, w)
-	w.ScrollContainer, sc.min = sc, true
-	function sc.GetScaleForMinZoom()
-		return 0.5
-	end
-	function sc.GetScaleForMaxZoom()
-		return 2
-	end
-	function sc.IsAtMinZoom(self)
-		return self.min
-	end
-	function w.InstantPanAndZoom(self, s, x, y)
-		self.zooms[#self.zooms + 1] = { s = s, x = x, y = y, combat = WOW.lockdown }
-		sc.min = false
-	end
-	function w.HandleUserActionMaximizeSelf(self)
-		self.maxed = true
-	end
-	w.NavBar = CreateFrame("Frame", nil, w)
-	w.NavBar:SetPoint("TOPLEFT", w, "TOPLEFT", 66, -25)
-	for _, key in ipairs({ "InsetBorderBottomLeft", "InsetBorderBottomRight", "InsetBorderBottom", "InsetBorderLeft",
-		"InsetBorderRight" }) do
-		w.NavBar[key] = w.NavBar:CreateTexture(nil, "BORDER")
-	end
-	w.NavBar.bg = w.NavBar:CreateTexture(nil, "BACKGROUND") -- NavBarTemplate's tiled background (no key in the game)
-	w.NavBar.overlay = CreateFrame("Frame", nil, w.NavBar)
-	w.BorderFrame = CreateFrame("Frame", nil, w)
-	w.BorderFrame.Bg = w:CreateTexture(nil, "BACKGROUND")
-	w.SidePanelToggle = CreateFrame("Button", nil, w)
-	w.BlackoutFrame = CreateFrame("Frame", nil, w)
-	QuestMapFrame = CreateFrame("Frame", "QuestMapFrame", w)
-	QuestMapFrame:Hide()
-	SetCVar = function(k, v)
-		WOW.cvars[k] = v ~= nil and tostring(v) or nil
-	end
-	WOW.cvars.miniWorldMap, WOW.cvars.questLogOpen = "0", "1"
-	C_Map.OpenWorldMap = function(ui)
-		w.opens[#w.opens + 1] = { ui = ui, mini = GetCVar("miniWorldMap"), log = GetCVar("questLogOpen") }
-		w.queue[#w.queue + 1] = ui or false
-	end
-	function w.deliver()
-		local q = w.queue
-		w.queue = {}
-		for _, ui in ipairs(q) do
-			if not w:IsShown() then
-				if not w.shownOnce then -- the first show after a login reads the CVars; later ones keep the last state
-					w.shownOnce = true
-					w.maxed = GetCVar("miniWorldMap") ~= "1"
-					QuestMapFrame:SetShown(GetCVar("questLogOpen") == "1")
-				end
-				w.BlackoutFrame:SetShown(w.maxed)
-				w:Show()
-			end
-			if ui then
-				w.mapID, sc.min = ui, true
-			end
-			WOW.Fire("WORLD_MAP_OPEN", ui or nil)
-		end
-		WOW.NextFrame()
-	end
-	return w
-end
+local fakeMap = T.FakeMap
 
 local function dockOpen(sel)
 	local w = fakeMap()
@@ -450,6 +366,191 @@ T.test("the settings window's scale in combat: the locked map waits, then fits t
 	T.near(w:GetWidth(), D.size[1], 1e-6)
 	T.ok(math.abs(D.size[1] - before) > 1, "to the new scale")
 end)
+
+-- A map locked in combat (a secure frame hung on it by someone): every move of it or its parts, and our shut of it,
+-- would be refused ("Interface action failed"); counted here instead.
+local function lock(w)
+	local refused = {}
+	w.IsProtected = function()
+		return true
+	end
+	local function guard(f, name)
+		for _, m in ipairs({ "SetPoint", "ClearAllPoints", "SetAllPoints", "SetSize", "SetWidth", "SetHeight",
+			"SetFrameStrata", "SetHitRectInsets", "SetScale" }) do
+			local real = f[m]
+			f[m] = function(self, ...)
+				if WOW.lockdown then
+					refused[#refused + 1] = name .. ":" .. m
+					return
+				end
+				return real(self, ...)
+			end
+		end
+	end
+	guard(w, "map")
+	guard(w.NavBar, "nav")
+	guard(QuestMapFrame, "panel")
+	local hide = HideUIPanel
+	HideUIPanel = function(f)
+		if f == w and WOW.lockdown then
+			refused[#refused + 1] = "HideUIPanel"
+			return
+		end
+		return hide(f)
+	end
+	return refused
+end
+
+T.test("a map locked in combat: the window opens without it, a note says so; docked once combat ends; none refused",
+	function()
+		local w = fakeMap()
+		local refused = lock(w)
+		local ns = open(92069)
+		local D, F = ns.MapDock, ns.F
+		WOW.EnterCombat()
+		w.deliver() -- the game shows its map in combat (its own show is allowed)
+		T.eq(D.Docked(), false, "not taken in combat")
+		T.ok(ns.frame:IsShown(), "the window open")
+		T.ok(F.mmMap.note:IsShown(), "the slot's note")
+		T.eq(F.mmMap.note:GetText(), "The map joins once combat ends.")
+		WOW.NextFrame()
+		T.eq(D.Docked(), false, "still waiting")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		w.deliver()
+		T.ok(D.Docked(), "docked once combat ends")
+		T.eq(select(2, w:GetPoint(1)), F.mmMap, "in the slot")
+		T.eq(F.mmMap.note:IsShown(), false, "the note gone")
+		T.eq(#refused, 0, table.concat(refused, ", "))
+	end)
+
+T.test("a map locked in combat: shut there, it stays put; once combat ends it goes back (and shuts); none refused",
+	function()
+		local ns, w = dockOpen()
+		local D, F = ns.MapDock, ns.F
+		local refused = lock(w)
+		WOW.EnterCombat()
+		ns.Hide()
+		WOW.NextFrame()
+		T.eq(ns.frame:IsShown(), false, "the window shut")
+		T.ok(w:IsShown(), "the map can't be shut in combat")
+		T.eq(select(2, w:GetPoint(1)), F.mmMap, "nor moved")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.eq(D.Docked(), false, "put back once combat ends")
+		T.eq(select(2, w:GetPoint(1)), UIParent, "in its own place")
+		T.eq(w:IsShown(), false, "and shut")
+		-- the window back before combat ends: the map never left its slot, and stays
+		ns.Show()
+		w.deliver()
+		w.deliver()
+		T.ok(D.Docked())
+		WOW.EnterCombat()
+		ns.Hide()
+		ns.Show()
+		WOW.NextFrame()
+		T.ok(D.Docked(), "still docked")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.ok(D.Docked() and ns.frame:IsShown() and w:IsShown(), "and stays docked once combat ends")
+		-- the game shuts it in combat (Esc): the window goes with it; the map put back once combat ends
+		WOW.EnterCombat()
+		w:Hide()
+		WOW.NextFrame()
+		T.eq(ns.frame:IsShown(), false, "the window went with the map")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.eq(D.Docked(), false)
+		T.eq(select(2, w:GetPoint(1)), UIParent, "put back")
+		-- M maximises it in combat: the window steps aside; the map left as the game placed it once combat ends
+		ns.Show()
+		w.deliver()
+		w.deliver()
+		T.ok(D.Docked())
+		WOW.EnterCombat()
+		w.maxed = true
+		WOW.NextFrame()
+		T.eq(ns.frame:IsShown(), false, "the window stepped aside")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.eq(D.Docked(), false)
+		T.ok(w:IsShown(), "the game's big map stays")
+		T.eq(#refused, 0, table.concat(refused, ", "))
+	end)
+
+T.test("a map locked in combat, the window waiting: no open of ours in combat, whatever redraws; it joins after",
+	function()
+		local w = fakeMap()
+		local refused = lock(w)
+		local ns = open(92069)
+		local D = ns.MapDock
+		WOW.EnterCombat()
+		w.deliver() -- our open's map shows in combat: the window waits
+		T.ok(D.lockWait and not D.Docked())
+		w:Hide() -- the game shuts it (M)
+		WOW.NextFrame()
+		ns.RenderDrawer() -- any redraw in combat (an objective ticks)
+		T.eq(#w.queue, 0, "no open of ours in combat")
+		T.eq(D.opening, nil)
+		T.eq(w:IsShown(), false)
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		w.deliver()
+		T.ok(D.Docked(), "it joins once combat ends")
+		T.eq(D.driver:GetScript("OnUpdate"), D.Tick, "watched")
+		T.eq(GetCVar("miniWorldMap"), "0", "the CVars freed")
+		w.deliver() -- the game sets the map afresh for the docked size
+		-- opened in combat with the map shut: the game's map isn't opened; the note; it joins once combat ends
+		ns.Hide()
+		WOW.NextFrame()
+		T.eq(w:IsShown(), false, "shut with the window")
+		WOW.EnterCombat()
+		ns.Show()
+		WOW.NextFrame()
+		T.eq(#w.queue, 0, "not opened in combat")
+		T.eq(ns.F.mmMap.note:GetText(), "The map joins once combat ends.")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		w.deliver()
+		T.ok(D.Docked(), "joined after")
+		T.eq(#refused, 0, table.concat(refused, ", "))
+	end)
+
+T.test("a map locked in combat: the window back after the game shut it opens without it; our open's map goes with us",
+	function()
+		local ns, w = dockOpen()
+		local D, F = ns.MapDock, ns.F
+		local refused = lock(w)
+		WOW.EnterCombat()
+		w:Hide() -- Esc: the game shuts its map, the window goes with it
+		WOW.NextFrame()
+		T.eq(ns.frame:IsShown(), false)
+		ns.Show() -- L, still in combat
+		WOW.NextFrame()
+		WOW.NextFrame()
+		T.ok(ns.frame:IsShown(), "the window stays open")
+		T.eq(F.mmMap.note:GetText(), "The map joins once combat ends.", "without the map")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		w.deliver()
+		T.ok(D.Docked() and w:IsShown(), "put back, then docked again")
+		T.eq(select(2, w:GetPoint(1)), F.mmMap)
+		-- our own open's map shows in combat, locked; the window shuts before combat ends: the map shut after it
+		ns.Hide()
+		WOW.NextFrame()
+		ns.Show() -- out of combat: our open
+		WOW.EnterCombat()
+		w.deliver()
+		T.ok(D.lockWait and D.lockWait.ours, "the window waits")
+		ns.Hide()
+		WOW.NextFrame()
+		T.ok(w:IsShown(), "it can't be shut in combat")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.eq(w:IsShown(), false, "shut once combat ends, as our open showed it")
+		T.eq(D.driver:GetScript("OnUpdate"), nil, "and the watch stops")
+		T.eq(#refused, 0, table.concat(refused, ", "))
+	end)
 
 T.test("the dock follows: the game's panel layout moving it, a pick, combat, shut by the game, M, Esc", function()
 	local ns, w = dockOpen()
@@ -703,3 +804,359 @@ T.test("the dock: a request's quest panel parked while docked, closing in combat
 	T.ok(ns.F.mmMap.note:IsShown(), "the note")
 	T.eq(ns.F.mmMap.note:GetText(), "The game's map can't open here.")
 end)
+
+----------------------------------------
+-- Set once (lean-down SP1, the user's "skip when unchanged", 16 Dec 2026): a reopen with the same map, art and slot is
+-- sized for the slot before our open (D.Presize), so the game's own show makes its view there and the refresh's two
+-- sets are skipped (D.Same, D.Fits); anything changed is set afresh as before. T.FakeMap models the game's view.
+----------------------------------------
+-- no tiles: MapPlace's art stays absent, as elsewhere here; zoom levels from 0.8 of the fit (Forever's layer fields)
+local LAYER = { layerWidth = 1002, layerHeight = 668, minScale = 0.8, maxScale = 2.4, additionalZoomSteps = 1 }
+
+-- others: the other maps' own layers (by map ID), the quest's map keeping layer.
+local function artOpen(layer, others)
+	local w = fakeMap()
+	local ns = open(92069)
+	for _, ui in ipairs({ AZ_UI, 1453, 947, 946 }) do
+		WOW.mapArt[ui] = { layer = ui ~= AZ_UI and others and others[ui] or layer or LAYER }
+	end
+	w.deliver() -- the open
+	w.deliver() -- another map, then the quest's
+	return ns, w
+end
+
+-- Close and open the window again: the map's sets for that open.
+local function reopen(ns, w)
+	ns.Hide()
+	WOW.NextFrame()
+	local n = #w.opens
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	return #w.opens - n
+end
+
+-- The game's view as a fresh set leaves it: the map, zoom levels for the slot's canvas, least zoom, centred.
+local function freshView(w, ui, what)
+	local sc = w.ScrollContainer
+	T.eq(w:GetMapID(), ui, what .. ": the map")
+	T.near(sc.baseScale, math.min(sc:GetWidth() / 1002, sc:GetHeight() / 668), 1e-9, what .. ": zoom levels for the slot")
+	T.ok(sc:IsAtMinZoom(), what .. ": least zoom")
+	T.near(sc:GetNormalizedHorizontalScroll(), 0.5, 1e-9, what .. ": centred across")
+	T.near(sc:GetNormalizedVerticalScroll(), 0.5, 1e-9, what .. ": centred down")
+end
+
+T.test("set once: a reopen with nothing changed sets the map once; a new Scale or art, or stale zoom levels, afresh",
+	function()
+		local ns, w = artOpen()
+		local D, sc = ns.MapDock, w.ScrollContainer
+		T.eq(#w.opens, 3, "the first open: ours, then another map and the quest's")
+		freshView(w, AZ_UI, "first open")
+		T.eq(reopen(ns, w), 1, "a reopen with nothing changed sets the map once")
+		T.ok(D.Docked(), "docked")
+		freshView(w, AZ_UI, "reopened")
+		w.userView(sc.zoomLevels[2].scale, 0.3, 0.6) -- the user zooms and pans while docked
+		T.eq(reopen(ns, w), 1, "after the user's zoom and pan: once")
+		freshView(w, AZ_UI, "after the user's zoom")
+		WOW.playerMap = 1453 -- the map's show lands on the player's map (fresh, at the slot's size): one set of ours
+		T.eq(reopen(ns, w), 2, "the player on another map: our open, then one set")
+		freshView(w, AZ_UI, "the player elsewhere")
+		WOW.playerMap = nil
+		-- the Scale changed while shut: set afresh, then once again
+		ns.Hide()
+		WOW.NextFrame()
+		ns.SetScale(110)
+		T.eq(reopen(ns, w), 3, "a new Scale: set afresh")
+		freshView(w, AZ_UI, "a new Scale")
+		T.eq(reopen(ns, w), 1, "then once again")
+		-- the art changed under the same map ID (phasing): set afresh
+		local artIDs = { [AZ_UI] = 1 }
+		C_Map.GetMapArtID = function(ui)
+			return artIDs[ui]
+		end
+		T.eq(reopen(ns, w), 3, "the art's first ID seen: set afresh")
+		artIDs[AZ_UI] = 2
+		T.eq(reopen(ns, w), 3, "another art: set afresh")
+		freshView(w, AZ_UI, "another art")
+		C_Map.GetMapArtID = nil
+		T.eq(reopen(ns, w), 3, "no art IDs again: set afresh")
+		-- the user browsed the map at the game's own size and came back: its zoom levels made for that size survive
+		-- the show (the zone is the player's map): set afresh
+		ns.Hide()
+		WOW.NextFrame()
+		w.setMap(947)
+		w.setMap(AZ_UI)
+		T.ok(math.abs(sc.baseScale - math.min(697 / 1002, 465 / 668)) < 1e-9, "made for the game's size")
+		local n = #w.opens
+		ns.Show()
+		w.deliver()
+		w.deliver()
+		T.eq(#w.opens - n, 3, "made for the game's size: set afresh")
+		freshView(w, AZ_UI, "made for the game's size")
+		-- the same, with the player elsewhere: the game's show remakes both at the slot's size: once is right
+		ns.Hide()
+		WOW.NextFrame()
+		w.setMap(947)
+		w.setMap(AZ_UI)
+		WOW.playerMap = 1453
+		T.eq(reopen(ns, w), 2, "remade by the game's show at the slot's size: our open and one set")
+		freshView(w, AZ_UI, "remade by the show")
+		WOW.playerMap = nil
+		T.eq(#w.zooms, 0, "never zoomed from here")
+	end)
+
+-- The view after a reopen from a zoomed and panned view, and the released map: the old path (no presize, no skip)
+-- and set once must give the same, with and without the game's quest panel open (it moves the canvas's right edge).
+-- Both run in one session, each from the same docked, zoomed and panned view.
+local function zoomedReopen(ns, w, old)
+	local D, sc = ns.MapDock, w.ScrollContainer
+	local presize, fits = D.Presize, D.Fits
+	if old then
+		D.Presize = function() end
+		D.Fits = function()
+			return false
+		end
+	end
+	w.userView(sc.zoomLevels[2].scale, 0.3, 0.6)
+	local opens = reopen(ns, w)
+	w.deliver() -- nothing left queued
+	WOW.NextFrame()
+	local v = { ui = w:GetMapID(), s = sc:GetCanvasScale(), x = sc:GetNormalizedHorizontalScroll(),
+		y = sc:GetNormalizedVerticalScroll(), w = w:GetWidth(), h = w:GetHeight(), cw = sc:GetWidth(), ch = sc:GetHeight() }
+	ns.Hide()
+	WOW.NextFrame()
+	v.pt = { w:GetPoint(1) }
+	v.rw, v.rh, v.shown = w:GetWidth(), w:GetHeight(), w:IsShown()
+	D.Presize, D.Fits = presize, fits
+	ns.Show() -- docked again for the next run, the same map and slot
+	w.deliver()
+	w.deliver()
+	return v, opens
+end
+
+-- The other maps' own layers: the player's map and the refresh's in-between maps unlike the quest's.
+local OTHERS = {
+	[1453] = { layerWidth = 1400, layerHeight = 700, minScale = 0.6, maxScale = 1.8, additionalZoomSteps = 2 },
+	[947] = { layerWidth = 800, layerHeight = 760, minScale = 1, maxScale = 1, additionalZoomSteps = 0 },
+	[946] = { layerWidth = 1100, layerHeight = 600, minScale = 0.9, maxScale = 3, additionalZoomSteps = 1 },
+}
+
+-- { quest panel, player's map, the other maps' own layers, the map's OnShow before the requested set }
+for _, case in ipairs({ { false }, { true }, { false, 1453 }, { false, 1453, true }, { true, 1453, true },
+	{ false, 1453, true, true }, { false, nil, true, true } }) do
+	local panel, player, others, showFirst = case[1], case[2], case[3], case[4]
+	T.test(("set once: a zoomed and panned reopen gives the old path's view and release, %s%s%s%s"):format(
+		panel and "the quest panel open" or "no quest panel", player and ", the player on another map" or "",
+		others and ", other maps unlike it" or "", showFirst and ", the show first" or ""), function()
+		local ns, w = artOpen(nil, others and OTHERS)
+		w.showFirst = showFirst
+		WOW.playerMap = player
+		if panel then -- a request's quest panel (the game's SetQuestLogPanelShown): parked while docked
+			w.questLogWidth = 333
+			QuestMapFrame:SetSize(333, 500)
+			QuestMapFrame:Show()
+			w:SetWidth(702 + 333)
+			WOW.NextFrame()
+		end
+		local o, oldOpens = zoomedReopen(ns, w, true)
+		local v, opens = zoomedReopen(ns, w, false)
+		T.eq(oldOpens, 3, "the old path: set afresh")
+		T.eq(opens, player and not showFirst and 2 or 1, "the reopen's sets")
+		T.eq(v.ui, o.ui, "the map")
+		for _, k in ipairs({ "s", "x", "y", "w", "h", "cw", "ch", "rw", "rh" }) do
+			T.near(v[k], o[k], 1e-9, "as the old path: " .. k)
+		end
+		T.eq(v.shown, o.shown, "shut as the old path")
+		for i = 1, 5 do
+			T.eq(v.pt[i], o.pt[i], "released to the old path's place " .. i)
+		end
+		T.eq(#w.zooms, 0, "never zoomed from here")
+	end)
+end
+
+T.test("set once: a map whose least zoom overflows the slot (minScale above 1) isn't presized: the old path's view",
+	function()
+		local ns, w = artOpen({ layerWidth = 1002, layerHeight = 668, minScale = 1.2, maxScale = 2.4 })
+		ns.SetScale(80)
+		w.deliver() -- the rescale's fresh set
+		local o, oldOpens = zoomedReopen(ns, w, true)
+		local presized
+		local presize = ns.MapDock.Presize
+		ns.MapDock.Presize = function(...)
+			presized = true
+			return presize(...)
+		end
+		local v, opens = zoomedReopen(ns, w, false)
+		T.eq(presized, nil, "not presized")
+		T.eq(oldOpens, 3)
+		T.eq(opens, 3, "set afresh, as before")
+		for _, k in ipairs({ "s", "x", "y", "w", "h", "cw", "ch", "rw", "rh" }) do
+			T.near(v[k], o[k], 1e-9, "as the old path: " .. k)
+		end
+	end)
+
+T.test("set once: a zoom or pan still on its way when the map docks: set afresh", function()
+	local ns, w = artOpen()
+	local sc = w.ScrollContainer
+	w.afterShow = function() -- the game's show reset the view; a wheel turn the same frame (its target only)
+		sc.targetScale = sc.zoomLevels[2].scale
+	end
+	T.eq(reopen(ns, w), 3, "a pending zoom: set afresh")
+	w.afterShow = function()
+		sc.targetScrollX = 0.4
+	end
+	T.eq(reopen(ns, w), 3, "a pending pan: set afresh")
+	w.afterShow = nil
+	T.eq(reopen(ns, w), 1, "settled: once")
+end)
+
+T.test("set once: the game's view unreadable (a field gone): the full refresh, no error; a maximised map as before",
+	function()
+		local ns, w = artOpen()
+		local D, sc = ns.MapDock, w.ScrollContainer
+		w.expandedMapInsetsByMapID = nil
+		T.eq(reopen(ns, w), 3, "the insets' state unreadable: set afresh")
+		w.expandedMapInsetsByMapID[AZ_UI] = true -- an inset the user expanded (the game's own table, set afresh)
+		T.eq(reopen(ns, w), 3, "an inset expanded: set afresh")
+		local base = sc.baseScale
+		sc.baseScale = nil
+		T.eq(reopen(ns, w), 3, "no baseScale: set afresh")
+		T.ok(sc.baseScale, "made by the game again")
+		local norm = sc.GetNormalizedHorizontalScroll
+		sc.GetNormalizedHorizontalScroll = nil
+		T.eq(D.Fits(w, AZ_UI), false, "a method gone: no fit, no error")
+		T.eq(reopen(ns, w), 3, "a method gone: set afresh")
+		sc.GetNormalizedHorizontalScroll = norm
+		T.near(sc.baseScale, base, 1e-9)
+		T.eq(reopen(ns, w), 1, "readable again: once")
+		-- last shown maximised: no presize; set afresh; its own size kept for the game
+		ns.Hide()
+		WOW.NextFrame()
+		w.maxed = true
+		w:SetSize(1703, 1200)
+		local n = #w.opens
+		ns.Show()
+		T.eq(D.presized, nil, "a maximised map isn't presized")
+		T.near(w:GetWidth(), 1703, TOL, "its size as the game left it while it opens")
+		w.deliver()
+		w.deliver()
+		T.eq(#w.opens - n, 3, "a maximised map: set afresh")
+		ns.Hide()
+		WOW.NextFrame()
+		T.near(w:GetWidth(), 1703, TOL, "put back at its own size")
+	end)
+
+T.test("set once: a presized map never docked gets its own size back (cancelled, timed out, in combat)", function()
+	local ns, w = artOpen()
+	local D = ns.MapDock
+	local dockW, dockH = w:GetWidth(), w:GetHeight()
+	local function shut()
+		ns.Hide()
+		WOW.NextFrame()
+		T.near(w:GetWidth(), 702, TOL, "shut at its own width")
+	end
+	-- the window closed before the game showed the map
+	shut()
+	ns.Show()
+	T.ok(D.presized, "presized for the slot")
+	T.near(w:GetWidth(), dockW, TOL, "the slot's width before the show")
+	T.near(w:GetHeight(), dockH, TOL, "and height")
+	ns.Hide()
+	w.deliver() -- shown, then shut by us
+	WOW.NextFrame()
+	T.eq(w:IsShown(), false, "shut")
+	T.eq(D.presized, nil, "put back")
+	T.near(w:GetWidth(), 702, TOL, "cancelled: its own width")
+	T.near(w:GetHeight(), 534, TOL, "and height")
+	T.eq(D.driver:GetScript("OnUpdate"), nil, "the watch stopped")
+	-- the game widens it for its quest panel before the cancel: its width kept, the height back
+	ns.Show()
+	w:SetWidth(702 + 333)
+	ns.Hide()
+	w.deliver()
+	WOW.NextFrame()
+	T.near(w:GetWidth(), 702 + 333, TOL, "the game's width kept")
+	T.near(w:GetHeight(), 534, TOL, "the height back")
+	w:SetWidth(702)
+	-- a retry before the first cancel's put-back, the game's width changed between: the newest own width back
+	ns.Show()
+	ns.Hide()
+	w.deliver() -- shown, shut by us; its size not yet put back
+	T.ok(D.presized)
+	w:SetWidth(702 + 333)
+	ns.Show()
+	ns.Hide()
+	w.deliver()
+	WOW.NextFrame()
+	T.near(w:GetWidth(), 702 + 333, TOL, "a retry: the game's newest width kept")
+	T.near(w:GetHeight(), 534, TOL, "a retry: the height back")
+	w:SetWidth(702)
+	-- the game never shows it: put back once the open times out
+	local deliverable = C_Map.OpenWorldMap
+	C_Map.OpenWorldMap = function() end
+	ns.Show()
+	T.ok(D.presized)
+	WOW.Advance(2)
+	WOW.NextFrame()
+	T.ok(D.broken, "timed out")
+	T.near(w:GetWidth(), 702, TOL, "timed out: its own width")
+	T.near(w:GetHeight(), 534, TOL, "and height")
+	C_Map.OpenWorldMap = deliverable
+	ns.Hide()
+	WOW.NextFrame()
+	D.broken = nil
+	T.eq(D.presized, nil)
+end)
+
+T.test("set once: a presized map locked in combat keeps its size till combat ends, then its own; none refused",
+	function()
+		local ns, w = artOpen()
+		local D = ns.MapDock
+		local refused = lock(w)
+		-- combat starts between our open and the game's show; the window closes while the take waits
+		ns.Hide()
+		WOW.NextFrame()
+		ns.Show()
+		T.ok(D.presized, "presized out of combat")
+		WOW.EnterCombat()
+		w.deliver()
+		T.ok(D.lockWait and not D.Docked(), "the take waits for combat's end")
+		ns.Hide()
+		WOW.NextFrame()
+		T.ok(D.presized, "kept while locked")
+		T.ok(w:IsShown(), "the map open in combat")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		WOW.NextFrame()
+		T.eq(w:IsShown(), false, "shut once combat ends")
+		T.eq(D.presized, nil, "put back")
+		T.near(w:GetWidth(), 702, TOL, "its own width")
+		T.near(w:GetHeight(), 534, TOL, "and height")
+		-- the game shuts it in combat first (M): put back once combat ends all the same
+		ns.Show()
+		T.ok(D.presized)
+		WOW.EnterCombat()
+		w.deliver()
+		ns.Hide()
+		w:Hide()
+		WOW.NextFrame()
+		T.ok(D.presized, "kept while locked, though shut")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.eq(D.presized, nil, "put back")
+		T.near(w:GetWidth(), 702, TOL, "its own width")
+		-- the open times out in combat (the game never shows it): put back once combat ends
+		local deliverable = C_Map.OpenWorldMap
+		C_Map.OpenWorldMap = function() end
+		ns.Show()
+		WOW.EnterCombat()
+		WOW.Advance(2)
+		WOW.NextFrame()
+		T.ok(D.presized, "kept while locked")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.eq(D.presized, nil, "put back")
+		T.near(w:GetWidth(), 702, TOL, "its own width")
+		C_Map.OpenWorldMap = deliverable
+		T.eq(#refused, 0, table.concat(refused, ", "))
+	end)

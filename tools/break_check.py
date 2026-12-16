@@ -1,11 +1,11 @@
-"""Shows each test suite failing once (PLAN.md 6.2; docs/history/RESTRUCTURE-PLAN.md 5.1 and 5.2): for every suite, copy the add-on
-to a temporary folder, break the rule that suite guards, run only that suite there, and expect it to fail on the
-assertion the break names. A break is a text found exactly once across the add-on's Lua files (by discovery, as
+"""Shows each test suite failing once (PLAN.md 6.2; docs/history/RESTRUCTURE-PLAN.md 5.1 and 5.2): for every suite, break the rule that
+suite guards (in memory, through tools/runtests.py's OVERRIDES: no file is written), run only that suite, and expect
+it to fail on the assertion the break names. The breaks run in parallel worker processes. A break is a text found exactly once across the add-on's Lua files (by discovery, as
 check_toc.py finds them), so a move doesn't touch it; a step that rewrites a break's text updates it here. A break
 counts only when the broken add-on still loads and logs in (on the stub, with the mock's log and Questie) and some
 failing test's name or error holds its assertion text, so a load error can't pass for a caught break. A suite may
-have a list of breaks; it counts when every one does. One line per suite goes to tests/break-log.txt (rewritten every
-run).
+have a list of breaks; it counts when every one does. One line per suite goes to tests/break-log.txt (a partial run
+replaces only its suites' lines).
 Exit 1 if a suite still passes with a rule broken, fails on another assertion, a break's text isn't found exactly
 once, or a broken add-on doesn't load.
 
@@ -13,16 +13,18 @@ Usage: python tools/break_check.py [suite ...]
        python tools/break_check.py --show [suite ...]   also print every failing test's error (to name an assertion)
 """
 import datetime
+import io
+import os
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from check_toc import addon_lua  # noqa: E402
+import runtests  # noqa: E402
 
 # suite: {old: the text to replace, new: its replacement, rule: the rule it breaks, expect: the assertion it must trip
 # (its message, or for an assertion without one its test's name)}, or a list of them.
@@ -30,13 +32,30 @@ BREAKS = {
     "abandon": {"old": "if C_QuestLog.GetAbandonQuest() ~= id then", "new": "if false then",
                 "rule": "Accept abandons whatever quest is staged",
                 "expect": "a staged quest other than ours means no AbandonQuest"},
-    "chain": {"old": "elseif step < curStep then", "new": "elseif step <= curStep then",
-              "rule": "a step on the current step counted as done",
-              "expect": "a same-step sibling ordered before the current quest is marked next"},
-    "chainrows": {"old": "h + P.cy - K.BeadStop(B, nextState))", "new": "h + P.cy)",
-                  "rule": "a thread runs into the next bead", "expect": "to the next bead"},
-    "check": {"old": "local p = ph / uh", "new": "local p = pw / uh", "rule": "p from the screen width",
-              "expect": "FAIL|r window in pixels"},
+    "chain": [{"old": "elseif step < curStep then", "new": "elseif step <= curStep then",
+               "rule": "a step on the current step counted as done",
+               "expect": "a same-step sibling ordered before the current quest is marked next"},
+              {"old": "if Q.chainFailed ~= id then", "new": "if true then",
+               "rule": "a chain read that failed is kept as no chain", "expect": "read again: the mark is back"},
+              {"old": "\tif c == FAILED then\n\t\tQ.chainFailed = id\n", "new": "\tif c == FAILED then\n",
+               "rule": "a failed chain read met again in the cache passes for no chain",
+               "expect": "the failure wasn't kept"}],
+    "chainrows": [{"old": "h + P.cy - K.BeadStop(B, nextState))", "new": "h + P.cy)",
+                   "rule": "a thread runs into the next bead", "expect": "to the next bead"},
+                  {"old": ' .. ":" .. table.concat(names, ",") -- names: the panel lists them',
+                   "new": " -- names: the panel lists them",
+                   "rule": "the party's signature counts members but not who: another member doesn't redraw",
+                   "expect": "the panel names Bo, not Ana"},
+                  {"old": "w - R.sub.x - math.max(R.title.rest, pw))", "new": "w - R.sub.x - R.title.rest)",
+                   "rule": "the step line runs under the party's count",
+                   "expect": "every row two lines, the party's count on each"}],
+    "check": [{"old": "local p = ph / uh", "new": "local p = pw / uh", "rule": "p from the screen width",
+               "expect": "FAIL|r window in pixels"},
+              {"old": "local q = p * ns.Scale() / 100", "new": "local q = p",
+               "rule": "the window's pixels checked against 100 % at any Scale", "expect": "the pixel line at 120%"},
+              {"old": "local q = p * ns.Scale() / 100", "new": "local q = p * f:GetScale() * L.k",
+               "rule": "the pixels expected from the window's own scale (a wrong scale passes)",
+               "expect": "a window at the wrong scale is caught"}],
     "details": [{"old": "e.final = ok and e.named and e.confirmed and e.desc ~= nil",
                  "new": "e.final = ok and e.desc ~= nil", "rule": "unconfirmed or unnamed reads cached as final",
                  "expect": "not cached"},
@@ -60,27 +79,95 @@ BREAKS = {
              "expect": "one Esc: the whole window"},
     "gate": {"old": "if not (old and same(old, new, true)) then", "new": "if true then",
              "rule": "every request rebuilds and redraws", "expect": "the same model"},
-    "layout": {"old": "list = { x = 6.1, y = 55.14,", "new": "list = { x = 7.1, y = 55.14,",
-               "rule": "the list pane one unit right", "expect": "div#win>div.list:1.x"},
+    "layout": {"old": "pop = { x = 258, y = 118, w = 320,", "new": "pop = { x = 258, y = 118, w = 321,",
+               "rule": "the popup one unit wider than the mock's", "expect": "popup w"},
     "list": {"old": "\t\t\t\ton = not S.qShut[z]", "new": "\t\t\t\ton = not closed[z]",
              "rule": "a search ignores zones shut for it", "expect": "a zone name match, opened despite being closed"},
-    "focus": {"old": "\telse\n\t\tns.ToggleTrack(id)\n\tend\n\tns.SetFocus(id)", "new": "\tend\n\tns.SetFocus(id)",
-              "rule": "the quest icon focuses an untracked quest without tracking it", "expect": "tracked first"},
+    "focus": [{"old": "\telse\n\t\tns.ToggleTrack(id)\n\tend\n\tns.SetFocus(id)", "new": "\tend\n\tns.SetFocus(id)",
+               "rule": "the quest icon focuses an untracked quest without tracking it", "expect": "tracked first"},
+              {"old": "rawget(_G, \"MAX_WATCHABLE_QUESTS\") or 25", "new": "rawget(_G, \"MAX_WATCHABLE_QUESTS\")",
+               "rule": "no watch limit without the game's constants", "expect": "nothing added at 25"},
+              {"old": "\t\tif not canUntrack() then", "new": "\t\tif false then",
+               "rule": "a new player's watch untracked", "expect": "the tick box can't untrack it"}],
     "live": {"old": "C_Timer.After(0.5, function()", "new": "C_Timer.After(5, function()",
              "rule": "the follow-up rebuild 5 s late", "expect": "the follow-up shows the new count"},
-    "mapmode": {"old": "ns.PlaceBox(F.mmMap, f, B.map)", "new": "ns.PlaceBox(F.mmMap, f, L.page)",
-                "rule": "the map's slot over the page instead of its box", "expect": "the map's place"},
+    "mapmode": [{"old": "ns.PlaceBox(F.mmMap, f, B.map)", "new": "ns.PlaceBox(F.mmMap, f, L.page)",
+                 "rule": "the map's slot over the page instead of its box", "expect": "the map's place"},
+                {"old": "\telseif D.Locked(w) then -- it can't be moved in combat",
+                 "new": "\telseif false then -- it can't be moved in combat",
+                 "rule": "a locked map moved back in combat (refused: left stranded)", "expect": "in its own place"},
+                {"old": "\tif D.Locked(w) then -- the window opens without it",
+                 "new": "\tif false then -- the window opens without it",
+                 "rule": "a locked map docked in combat", "expect": "not taken in combat"},
+                {"old": "\tif D.lockWait or D.Locked(w) then", "new": "\tif D.lockWait then",
+                 "rule": "the game's map opened in combat for a window opened then", "expect": "not opened in combat"},
+                {"old": "\t\tt.take = true -- waiting for combat's end", "new": "\t\tlocal _ = t -- waiting for combat's end",
+                 "rule": "the window back after the game shut a locked map: no note, never taken again",
+                 "expect": "without the map"},
+                {"old": "\tif waited and waited.ours and not docked and w and w:IsShown() then", "new": "\tif false then",
+                 "rule": "a map our open showed in combat left open after the window went",
+                 "expect": "shut once combat ends, as our open showed it"},
+                {"old": "\tif not (D.Busy() or D.shutAfterCombat) then", "new": "\tif true then",
+                 "rule": "the watch stopped with an open in flight after combat", "expect": "it joins once combat ends"},
+                {"old": "\tif same and D.Fits(w, ui) then", "new": "\tif false then",
+                 "rule": "every open sets the map afresh (SP1's skip gone)",
+                 "expect": "a reopen with nothing changed sets the map once"},
+                {"old": "return base > 0 and math.abs(sc.baseScale - base) <= base * 1e-4 and",
+                 "new": "return base > 0 and",
+                 "rule": "zoom levels the game made for another size pass for the slot's",
+                 "expect": "made for the game's size: set afresh"},
+                {"old": "l.ui == ui and l.art == artOf(ui)", "new": "l.ui == ui",
+                 "rule": "a reopen after the map's art changed skips the refresh (not unchanged)",
+                 "expect": "the art's first ID seen: set afresh"},
+                {"old": "\t\t\tD.Unsize(w) -- presized but never docked", "new": "\t\t\tD.presized = nil -- presized but never docked",
+                 "rule": "a presized map never docked keeps the slot's size", "expect": "cancelled: its own width"},
+                {"old": "(on or D.presized) and D.Tick", "new": "on and D.Tick",
+                 "rule": "the watch stops with a presize still to put back (locked in combat)",
+                 "expect": "put back"},
+                {"old": " and select(2, pcall(whole, ui)) == true", "new": "",
+                 "rule": "a map whose least zoom overflows the slot presized (its reset pan moves)",
+                 "expect": "not presized"},
+                {"old": "\t\tand sc.targetScale == s and", "new": "\t\tand",
+                 "rule": "a zoom still on its way passes for the reset view", "expect": "a pending zoom: set afresh"},
+                {"old": "\telseif same and shown ~= ui and D.Fits(w, shown) then", "new": "\telseif false then",
+                 "rule": "the show's fresh view of the player's map wasted: the full refresh",
+                 "expect": "the player on another map: our open, then one set"}],
     "looks": {"old": "\tLogic.GoalRows(row, rows)", "new": "\t-- no goal rows",
               "rule": "Blizzard's bars draw no objectives under their quests", "expect": "goal rows under each quest"},
-    "marks": {"old": "if not (id and id == ctx.ui) then", "new": "if not id then",
-              "rule": "our marks drawn on whatever map the game shows", "expect": "hidden on another map"},
-    "options": {"old": "L.row.h = L.row.base + (tonumber(gap) or 0)", "new": "L.row.h = L.row.base",
-                "rule": "the quest spacing never reaches the list's rows", "expect": "pitch 19"},
+    "marks": [{"old": "if not (id and id == ctx.ui) then", "new": "if not id then",
+               "rule": "our marks drawn on whatever map the game shows", "expect": "hidden on another map"},
+              {"old": "function ns.MarkHover(id)\n\tM.hover = id", "new": "function ns.MarkHover(id)\n\tM.hover = id\n\tM.Sync(ns.F.mapCtx)",
+               "rule": "a row hover draws the map at once (a draw per row crossed)",
+               "expect": "nothing drawn by the hover itself"},
+              {"old": "\t\tns.MapMarks.Sync(F.mapCtx) -- our marks still follow the hover", "new": "\t\t-- no marks while locked",
+               "rule": "a locked map's marks stop following the hover", "expect": "drawn by the locked map's tick"}],
+    "options": [{"old": "L.row.h = L.row.base + (tonumber(gap) or 0)", "new": "L.row.h = L.row.base",
+                 "rule": "the quest spacing never reaches the list's rows", "expect": "pitch 19"},
+                {"old": "return { x = li.x, y = y0, w = li.w, h = y1 - y0 }",
+                 "new": "return { x = li.x, y = li.y, w = li.w, h = li.h }",
+                 "rule": "the panel's light covers only the list", "expect": "panel.b at 100%"},
+                {"old": "\tlight:SetScale(f:GetScale())\n\tlight:ClearAllPoints()", "new": "\tlight:ClearAllPoints()",
+                 "rule": "the light keeps the scale it was made at", "expect": "at 120%"},
+                {"old": 'track:SetScript("OnMouseUp", stop)', "new": 'track:SetScript("OnMouseUp", function() end)',
+                 "rule": "a slider follows the pointer after the release",
+                 "expect": "after the release the pointer moves nothing"},
+                {"old": "\t\tlocal share = math.max(0, math.min(1, (GetCursorPosition() - from.x) / from.w))",
+                 "new": "\t\tlocal es = track:GetEffectiveScale()\n\t\tlocal share = math.max(0, math.min(1, "
+                        "(GetCursorPosition() - track:GetLeft() * es) / (track:GetWidth() * es)))",
+                 "rule": "a slider's drag reads the track afresh each frame (Scale feeds back on itself)",
+                 "expect": "the value holds as the window moves under it"},
+                {"old": '\t\tself:SetScript("OnUpdate", fromCursor)\n\t\tfromCursor()\n',
+                 "new": '\t\tfromCursor()\n\t\tself:SetScript("OnUpdate", fromCursor)\n',
+                 "rule": "a press whose value hides the slider leaves its drag running",
+                 "expect": "the drag stopped with the hide"},
+                {"old": 'close:SetScript("OnClick", function()\n\t\tpanel:Hide()',
+                 "new": 'close:SetScript("OnClick", function()\n\t\t-- shuts nothing',
+                 "rule": "the settings window's X shuts nothing", "expect": "the X shuts the settings"}],
     "swap": {"old": "local pageY = swap and top or (gripY + M.grip.h)", "new": "local pageY = gripY + M.grip.h",
              "rule": "Swap's page stays under the grip's place instead of taking the whole box",
              "expect": "the page y"},
     "swapmotion": {"old": "local dur = M.open * (fwd and 1 or M.back)", "new": "local dur = M.open",
-                   "rule": "Back takes as long as the open", "expect": "turned and done within a Back"},
+                   "rule": "Back takes as long as the open", "expect": "the slate most of the way over"},
     "mapchain": {"old": 'local right = (B.side == "right") == (place ~= "far")', "new": 'local right = B.side == "right"',
                  "rule": "the far drawer opens at the near edge", "expect": "far: the map's left edge"},
     "maprules": {"old": "if #objs == #goals then", "new": "if false then",
@@ -92,8 +179,11 @@ BREAKS = {
     "redirect": {"old": "\tR.driver:SetScript(\"OnUpdate\", R.Check)", "new": "\t-- no check on the next frame",
                  "rule": "a way in no hook knows (M with the panel's setting on) leaves the game's quest log showing",
                  "expect": "M, quest log setting on: the window opens"},
-    "select": {"old": "\t\tns.ClearSearch()\n", "new": "\t\t-- search kept\n",
-               "rule": "OpenQuest keeps a search that hides the quest", "expect": "the search is cleared"},
+    "select": [{"old": "\t\tns.ClearSearch()\n", "new": "\t\t-- search kept\n",
+                "rule": "OpenQuest keeps a search that hides the quest", "expect": "the search is cleared"},
+               {"old": "pcall(QuestUtil.ShareQuest, id)", "new": "pcall(QuestUtil.ShareQuest, ns.S.sel)",
+                "rule": "Share quest in a row's menu shares the selected quest, not the row's",
+                "expect": "the row's quest shared"}],
     "snapshot": {"old": "M.readyXP = M.readyXP + (q.xp or 0)", "new": "M.readyXP = M.readyXP",
                  "rule": "ready XP not summed", "expect": "the mock's '+73,510 XP'"},
     "overview": {"old": 'l.state, curSet = "cur", true', "new": 'l.state, curSet = "ahead", true',
@@ -107,13 +197,45 @@ BREAKS = {
     "theme": {"old": "ns.Place(post, f, x - d / 2, P.y - T.up * px,", "new": "ns.Place(post, f, x - d / 2, P.y,",
               "rule": "the dividers stop at the bar's top instead of bridging up to the footer seam",
               "expect": "from the seam's bronze, 2 px over the bar"},
-    "tray": {"old": "prev + (I.split - D.w) / 2, top", "new": "prev, top",
-             "rule": "the divider before what a quest gives besides sits centred in its gap",
-             "expect": "the divider centred: even each side"},
+    "tray": [{"old": "prev + (I.split - D.w) / 2, top", "new": "prev, top",
+              "rule": "the divider before what a quest gives besides sits centred in its gap",
+              "expect": "the divider centred: even each side"},
+             {"old": "p.plain + (i - 1) * T.plain.adv", "new": "p.plain",
+              "rule": "the reputations after the first drawn over the money's line", "expect": "one under another"}],
     "turnin": {"old": "meta = { mt = 0, mb = 5 }", "new": "meta = { mt = 0, mb = 0 }",
                "rule": "the turn-in line loses its 5-unit bottom margin", "expect": "turn in -> chain link"},
     "xp": {"old": "o.levelUp = CUR + R >= MAX", "new": "o.levelUp = CUR + R > MAX",
            "rule": "ready XP that exactly fills the level doesn't level you", "expect": "exactly the missing XP levels you"},
+    "window": [{"old": 'close:SetScript("OnClick", function()\n\t\t\tns.Hide()',
+                "new": 'close:SetScript("OnClick", function()\n\t\t\t-- shuts nothing',
+                "rule": "the title's X shuts nothing", "expect": "the window shut"},
+               {"old": "ns.SetUnlocked(not ns.Unlocked())", "new": "ns.SetUnlocked(true)",
+                "rule": "the lock's click only ever unlocks", "expect": "a second click locks"},
+               {"old": "\t\t\tf:StopMovingOrSizing()\n\t\t\tns.SaveWindowPoint()", "new": "\t\t\tf:StopMovingOrSizing()",
+                "rule": "a drag's new place isn't saved", "expect": "the place is saved"},
+               {"old": "\t\t\tself:Hide()\n\t\t\talpha = 0", "new": "\t\t\talpha = 0",
+                "rule": "a toast that has faded out stays shown", "expect": "and then hides"},
+               {"old": "if I.warmed or ns.Questie.QuestieReady() or waited >= WARM_GIVEUP then",
+                "new": "if I.warmed or waited >= WARM_GIVEUP then",
+                "rule": "the warm-up waits the whole minute though Questie is ready", "expect": "drawn once"}],
+    "cover": [{"old": "rightW = rightW + Q.right.iconGap + Q.right.icon\n",
+               "new": "rightW = rightW + Q.right.iconGap + Q.right.icons\n",
+               "rule": "with quest XP in the list on, a ready quest's row reads a size that isn't there",
+               "expect": "listXP true"},
+              {"old": '\tlistXP = { bool = false, redraw = "RenderList" },',
+               "new": '\tlistXP = { bool = false, redraw = "RenderList" },\n\tlistBold = { bool = false, redraw = "RenderList" },',
+               "rule": "a setting added without the cover's rows written again", "expect": "listBold"}],
+    "random": {"old": "if S.sel and M.byId[S.sel] then", "new": "if S.sel then",
+               "rule": "the selection kept after its quest leaves the log", "expect": "which left the log"},
+    "boot": [{"old": "\tdb.point = ns.Logic.ValidPoint(db.point)",
+              "new": "\tdb.point = type(db.point) == \"table\" and db.point or nil",
+              "rule": "a saved position used unchecked", "expect": "the window built"},
+             {"old": "\tif xpcall(I.Build, failed) then", "new": "\tif pcall(I.Build) or true then",
+              "rule": "a failed build carries on half-built", "expect": "no half-built window in use"},
+             {"old": "\t\tif ns.frame and ns.frame:IsShown() and ns.MapDock.Busy() then",
+              "new": "\t\tif ns.frame:IsShown() and ns.MapDock.Busy() then",
+              "rule": "the redirect's check reads a stood-down window",
+              "expect": "the redirect's check leaves the game's log be"}],
 }
 
 # The broken add-on must still load and log in before its suite's failure counts.
@@ -125,79 +247,72 @@ LOAD = """return function()
 end"""
 
 
-def apply(tmp, old, new):
-    """Replaces the one occurrence of old across the copy's add-on Lua; (file, None) or (None, problem)."""
-    found = [(p, p.read_bytes().decode("utf-8").count(old)) for p in addon_lua(tmp)]
+def apply(old, new):
+    """Finds the one occurrence of old across the add-on's Lua: (file, its text with the break, None) or
+    (None, None, problem)."""
+    found = [(p, p.read_bytes().decode("utf-8").count(old)) for p in addon_lua(ROOT)]
     found = [(p, n) for p, n in found if n]
     total = sum(n for _, n in found)
     if total != 1:
-        where = ", ".join("%s x%d" % (p.relative_to(tmp).as_posix(), n) for p, n in found) or "nowhere"
-        return None, "the break's text is found %d times (%s), not once" % (total, where)
+        where = ", ".join("%s x%d" % (p.relative_to(ROOT).as_posix(), n) for p, n in found) or "nowhere"
+        return None, None, "the break's text is found %d times (%s), not once" % (total, where)
     path = found[0][0]
-    path.write_bytes(path.read_bytes().decode("utf-8").replace(old, new).encode("utf-8"))
-    return path.relative_to(tmp).as_posix(), None
+    return path.relative_to(ROOT).as_posix(), path.read_bytes().decode("utf-8").replace(old, new), None
 
 
-def loads(tmp):
-    """(True, None) when the add-on in tmp loads and logs in on the stub, else (False, the error)."""
-    from lupa import lua51
-    lua = lua51.LuaRuntime(unpack_returned_tuples=True)
-    lua.globals().CQL_ROOT = tmp.as_posix()
-    for name in ("wow.lua", "harness.lua"):
-        lua.execute((tmp / "tests" / name).read_text(encoding="utf-8"))
+def loads():
+    """(True, None) when the add-on, with the break planted in runtests.OVERRIDES, loads and logs in on the stub."""
+    lua = runtests.base(ROOT)
     ok, err = lua.eval("function(f) local ok, err = pcall(f) return ok, tostring(err) end")(lua.execute(LOAD))
     return bool(ok), None if ok else err
 
 
-def failures(out):
-    """[(test name, error)] from runtests' output."""
-    blocks, cur = [], None
-    for line in out.splitlines():
-        m = re.match(r"  FAIL \S+ / (.*)$", line)
-        if m:
-            cur = (m.group(1), [])
-            blocks.append(cur)
-        elif line.startswith("  ok   ") or line.startswith("TOTAL ") or re.match(r"\S+\s+\d+ tests, \d+ failed$", line):
-            cur = None
-        elif cur is not None:
-            cur[1].append(line.strip())
-    return [(name, "\n".join(err)) for name, err in blocks]
-
-
-def one(suite, brk, show):
-    """(counted, message) for one break of one suite."""
-    with tempfile.TemporaryDirectory() as d:
-        tmp = Path(d) / "CleanQuestLog"
-        shutil.copytree(ROOT, tmp, ignore=shutil.ignore_patterns(".git", "art-src", "Media", "reference"))
-        file, problem = apply(tmp, brk["old"], brk["new"])
-        if problem:
-            return False, "%s: %s" % (brk["rule"], problem)
-        ok, err = loads(tmp)
+def one(args):
+    """(suite, counted, message, shown errors) for one break of one suite. Runs in a worker process: the break is
+    planted in memory (runtests.OVERRIDES), never written to a file."""
+    suite, brk, show = args
+    file, text, problem = apply(brk["old"], brk["new"])
+    if problem:
+        return suite, False, "%s: %s" % (brk["rule"], problem), ""
+    runtests.OVERRIDES.clear()
+    runtests.OVERRIDES[(ROOT / file).as_posix()] = text
+    runtests._BC.clear()
+    try:
+        ok, err = loads()
         if not ok:
-            return False, "%s: the broken add-on doesn't load and log in (%s), so the break proves nothing" % (
-                brk["rule"], err.splitlines()[0] if err else "?")
-        r = subprocess.run([sys.executable, str(ROOT / "tools" / "runtests.py"), suite, "--root", str(tmp)],
-                           capture_output=True)
-        out = r.stdout.decode("utf-8", "replace")
-    fails = failures(out)
-    if show:
-        for name, err in fails:
-            print("    %s / %s\n      %s" % (suite, name, err.replace("\n", "\n      ")))
-    if r.returncode != 1 or not fails:
-        return False, "%s in %s: the suite STILL PASSES" % (brk["rule"], file)
-    hit = next(((name, err) for name, err in fails if brk["expect"] in name + " / " + err), None)
+            return suite, False, "%s: the broken add-on doesn't load and log in (%s), so the break proves nothing" % (
+                brk["rule"], err.splitlines()[0] if err else "?"), ""
+        with redirect_stdout(io.StringIO()):
+            _, fails = runtests.run_suite(ROOT, suite)
+    finally:
+        runtests.OVERRIDES.clear()
+        runtests._BC.clear()
+    shown = "".join("    %s / %s\n      %s\n" % (suite, n, e.replace("\n", "\n      ")) for n, e in fails) if show else ""
+    if not fails:
+        return suite, False, "%s in %s: the suite STILL PASSES" % (brk["rule"], file), shown
+    hit = next(((n, e) for n, e in fails if brk["expect"] in n + " / " + e), None)
     if not hit:
-        name, err = fails[0]
-        return False, "%s in %s: %d test(s) failed, but none on %r; first: %s / %s" % (
-            brk["rule"], file, len(fails), brk["expect"], name, err.splitlines()[0] if err else "")
-    return True, "%s in %s: %d test(s) failed, on %r in %s" % (brk["rule"], file, len(fails), brk["expect"], hit[0])
+        n, e = fails[0]
+        return suite, False, "%s in %s: %d test(s) failed, but none on %r; first: %s / %s" % (
+            brk["rule"], file, len(fails), brk["expect"], n, e.splitlines()[0] if e else ""), shown
+    return suite, True, "%s in %s: %d test(s) failed, on %r in %s" % (
+        brk["rule"], file, len(fails), brk["expect"], hit[0]), shown
 
 
-def run(suite, show=False):
-    brks = BREAKS[suite]
-    brks = brks if isinstance(brks, list) else [brks]
-    results = [one(suite, b, show) for b in brks]
-    return all(ok for ok, _ in results), "%s: %s" % (suite, "; ".join(msg for _, msg in results))
+def write_log(lines, suites):
+    """tests/break-log.txt keeps one line per suite: a run of some suites replaces only their lines."""
+    log = ROOT / "tests" / "break-log.txt"
+    keep = {}
+    if log.exists():
+        for ln in log.read_text(encoding="utf-8").splitlines()[1:]:
+            m = re.match(r"(?:ok  |FAIL) (\S+?):", ln)
+            if m:
+                keep[m.group(1)] = ln
+    for ln in lines[1:]:
+        m = re.match(r"(?:ok  |FAIL) (\S+?):", ln)
+        if m:
+            keep[m.group(1)] = ln
+    log.write_bytes(("\n".join([lines[0]] + [keep[k] for k in sorted(keep)]) + "\n").encode("utf-8"))
 
 
 def main():
@@ -209,10 +324,17 @@ def main():
     missing = [s for s in have if s not in BREAKS] if not asked else []
     lines = ["break check %s" % datetime.datetime.now().strftime("%Y-%m-%d %H:%M")]
     ok_all = True
+    work = [(s, b, show) for s in suites for b in (BREAKS[s] if isinstance(BREAKS[s], list) else [BREAKS[s]])]
+    work.sort(key=lambda w: runtests.SLOW.index(w[0]) if w[0] in runtests.SLOW else len(runtests.SLOW))
+    with ProcessPoolExecutor(max_workers=min(12, os.cpu_count() or 1)) as ex:
+        res = list(ex.map(one, work))
     for s in suites:
-        ok, msg = run(s, show)
+        mine = [r for r in res if r[0] == s]
+        for r in mine:
+            sys.stdout.write(r[3])
+        ok = all(r[1] for r in mine)
         ok_all = ok_all and ok
-        lines.append(("ok   " if ok else "FAIL ") + msg)
+        lines.append(("ok   " if ok else "FAIL ") + "%s: %s" % (s, "; ".join(r[2] for r in mine)))
         print(lines[-1])
     for s in missing:
         lines.append("FAIL %s: no break defined" % s)
@@ -222,7 +344,7 @@ def main():
         lines.append("FAIL %s: no such suite in BREAKS" % s)
         print(lines[-1])
         ok_all = False
-    (ROOT / "tests" / "break-log.txt").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
+    write_log(lines, suites)
     return 0 if ok_all else 1
 
 

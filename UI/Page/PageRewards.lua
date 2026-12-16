@@ -243,8 +243,8 @@ local function inkRows(ctx, x, top, w, items, cols)
 			b.border:Hide()
 		end
 		ns.SetFontSize(b.name, size)
-		local ink = C.qualityInk[q or 1] or C.qualityInk[1]
-		b.name:SetTextColor(ink[1], ink[2], ink[3])
+		local qi = ctx.lite and C.qualityLite or C.qualityInk -- on the plate (PagePlate.lua), the game's bright colours
+		K.Ink(b.name, ctx.lite, qi[q or 1] or qi[1])
 		b.name:SetWidth(U(cw - RW.icon - RW.nameL))
 		b.name:SetText(it.name or "")
 		b.count:SetText((it.count or 1) > 1 and tostring(it.count) or "")
@@ -255,15 +255,12 @@ local function inkRows(ctx, x, top, w, items, cols)
 	return rows * rowH + (rows - 1) * RW.gy
 end
 
-local SOFT_HEX = string.format("%02x%02x%02x", floor(C.rwCapSoft[1] * 255 + 0.5), floor(C.rwCapSoft[2] * 255 + 0.5),
-	floor(C.rwCapSoft[3] * 255 + 0.5))
-
 -- The small-caps label, "CHOOSE ONE · 1 of N" (the 1 of N softer), then " · " and `more` (the compact strip's
 -- "ALSO 2"); returns its height.
 local function capLabel(ctx, x, top, text, n, more, on)
-	local fs = K.Next(ctx, "caps")
+	local fs = K.Ink(K.Next(ctx, "caps"), ctx.lite, ctx.lite and C.rwPlateCap or C.rwCap) -- on the plate, gold
 	fs:SetParent(on or ctx.content) -- on the hollow inside it, above its shading
-	local tail = n and (" |cff" .. SOFT_HEX .. "\194\183 1 of " .. n .. "|r") or ""
+	local tail = n and (" |cff" .. K.Hex(ctx.lite and C.rwPlateSoft or C.rwCapSoft) .. "\194\183 1 of " .. n .. "|r") or ""
 	fs:SetText(string.upper(text) .. tail .. (more and ("  \194\183  " .. string.upper(more)) or ""))
 	fs:ClearAllPoints()
 	fs:SetPoint("TOPLEFT", ctx.content, "TOPLEFT", U(x), -U(top + (RW.cap - L.type.tag) / 2))
@@ -278,7 +275,7 @@ local function medalList(ctx, s)
 	local function add(icon, text, rep)
 		local m = K.Next(ctx, "medals")
 		m.icon:SetTexture(icon)
-		m.text:SetText(text)
+		K.Ink(m.text, ctx.lite, ctx.lite and C.rwPlateText or C.ink):SetText(text)
 		m.rep = rep
 		m:EnableMouse(rep ~= nil)
 		local n = rep and #rep or 0
@@ -331,12 +328,12 @@ end
 
 -- The choices: the hollow flush with the heading, the label and two columns of ink rows inside.
 local function hollowBlock(ctx, top, items)
-	local H = RW.hollow
+	local H, place = RW.hollow, ctx.lite and K.PlaceWell or placeHollow -- on the plate, a gold-edged well (PagePlate.lua)
 	local x, w = ctx.x0 + H.side, ctx.W - 2 * H.side
-	local hol = K.Next(ctx, "hollows")
+	local hol = K.Next(ctx, ctx.lite and "wells" or "hollows")
 	local h = H.top + capLabel(ctx, x, top + H.top, "Choose one", #items, nil, hol) + RW.capMb
 	h = h + inkRows(ctx, x, top + h, w, items, 2) + H.bottom
-	placeHollow(ctx, hol, ctx.x0, top, ctx.W, h)
+	place(ctx, hol, ctx.x0, top, ctx.W, h)
 	return h
 end
 

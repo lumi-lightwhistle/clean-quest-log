@@ -2,8 +2,8 @@
 -- toolbar and Ready badge, gone with the toolbar and the badge in build 1, Wax seal, gone with the drawer's tab in
 -- build 2, End caps and Shimmer, gone with the old XP bar in the cleanup, and Spark, dropped with the XP bar's new look,
 -- 14 Dec 2026): the mock's chip
--- names, groups and order, all on by default; the cog's menu
--- (Layout, Look, Quest chain, Map, Quest list, 14 Dec 2026; the idea groups and Turn all on left it, 13 Dec); every switch re-applies only what
+-- names, groups and order, all on by default; the settings window's rows, each saved and redrawn at once (the cog's
+-- old menu went 16 Dec 2026), and Reset to defaults; every switch re-applies only what
 -- it touches; and each idea's off state looks like the mock with that chip off (index.html 234-328).
 
 local IN = { "light", "icons", "rules", "dropcap", "burn", "path", "trim" }
@@ -50,13 +50,7 @@ local function hidden(list)
 	return true
 end
 
-local function rowFor(ns, id)
-	for _, row in ipairs(ns.F.rows) do
-		if row:IsShown() and row.data and row.data.kind == "quest" and row.data.q.id == id then
-			return row
-		end
-	end
-end
+local rowFor = T.rowFor
 
 local function zoneRow(ns)
 	for _, row in ipairs(ns.F.rows) do
@@ -100,172 +94,133 @@ T.test("the 13 ideas: the mock's chips in its order and groups, all on by defaul
 	end)
 
 ----------------------------------------
--- The cog's menu (the user, 14 Dec): Layout, Look, Quest chain, Map, Quest list.
--- tests/harness.lua's T.FakeMenu records it.
-local TREE = {
-	Layout = "r:Quest log on the left | r:Quest log on the right | t:Picking a quest | r:Split list and quest"
-		.. " | r:Swap (like Blizzard) | t:Swap opens and goes back | r:At once | r:Crossfade | r:Slide and fade"
-		.. " | c:Sound on open and back",
-	Look = "t:Quest list | r:Clean | r:Blizzard | t:Quest page | r:Clean | r:Blizzard | t:Rewards | r:Clean"
-		.. " | r:Blizzard | r:Blizzard + chain's end | c:Pin rewards to the bottom"
-		.. " | t:XP bar dividers | r:Bronze posts | r:Hairlines",
-	["Quest chain"] = "t:Show it | r:By the list | r:Far side of the map | r:As a tab on the quest | t:Step text"
-		.. " | r:What to do | r:Where | t:Show step text on | r:Your step and the one picked | r:Unfinished steps"
-		.. " | r:Every step | t:Step markers | r:Numbered | r:Plain | c:XP on each step",
-	Map = "t:Show quest areas with | r:Questie | r:Blizzard | r:Both | -- | c:Hovering a quest in the list shows it"
-		.. " on the map | b:The game's map can't be zoomed by add-ons",
-	["Quest list"] = "c:Show quest XP",
-}
-
-T.test("the cog's menu: six groups, plain labels; no idea entries, no Frame group; ticks switch live", function()
-	local m = T.FakeMenu()
+-- The settings window's rows (UI/Options/; the cog opens it), driven as the user does (tests/harness.lua's
+-- T.Setting and T.Choice): each saved, and its part of the log redrawn at once.
+T.test("the settings window's rows: saved, their part redrawn at once; the ideas keep their switches", function()
 	local ns = open()
-	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
-	T.eq(m.opened, 1)
-	T.eq(m.owner, ns.F.cog)
-	T.eq(m.Shape(m.items), "t:Clean Quest Log | b:Layout | b:Look | b:Quest chain | b:Map | b:Quest list")
-	for name, want in pairs(TREE) do
-		T.eq(m.Shape(m.Find(m.items, name).items), want, name)
-	end
-	-- the notes are greyed (disabled buttons with nothing under them)
-	local zoom = m.Find(m.items, "Map", "The game's map can't be zoomed by add-ons")
-	T.eq(zoom.enabled, false, "the zoom note greyed")
-	T.eq(#zoom.items, 0)
-	T.eq(m.Find(m.items, "Look", "(Blizzard's rewards only)"), nil, "the pin is ours too: no note")
-	-- the ideas left the menu (13 Dec 2026) but keep their switches
-	T.eq(m.Find(m.items, "Spark"), nil)
-	T.eq(m.Find(m.items, "Turn all on"), nil)
+	-- an idea (Quest list > Search): its row and its switch flip it, saved; the search box follows at once
 	local sb = ns.F.search
 	T.ok(sb:IsShown(), "search box on")
-	ns.SetIdea("search", false)
+	local search = T.Setting(ns, "Search")
+	search:Click()
 	T.eq(ns.Idea("search"), false)
 	T.eq(CleanQuestLogDB.ideas.search, false, "saved")
 	T.eq(sb:IsShown(), false, "search box hidden at once")
-	ns.SetAllIdeas(true)
+	search.sw:Click()
 	T.eq(ns.Idea("search"), true)
 	T.ok(sb:IsShown(), "search box back")
-	-- Look > XP bar dividers: db.xpDividers "posts" (unset) / "lines", the bar redrawn at once, the menu kept open
-	local div = m.Block(m.Find(m.items, "Look").items, "XP bar dividers")
-	T.eq(#div, 2)
-	T.eq(div[1].isSel(), true, "bronze posts by default")
+	-- XP bar > Dividers: db.xpDividers "posts" (unset) / "lines", the bar redrawn at once
+	local div = T.Setting(ns, "Dividers")
+	T.eq(#div.segs, 2)
+	local posts, lines = T.Choice(div, "Bronze posts"), T.Choice(div, "Hairlines")
+	T.ok(posts.fill:IsShown() and not lines.fill:IsShown(), "bronze posts by default")
 	T.eq(ns.db.xpDividers, nil, "nothing saved yet")
 	local Y = ns.F.xpf
 	T.ok(Y.posts[1]:IsShown(), "posts")
-	T.eq(div[2].setSel(), MenuResponse.Refresh)
+	lines:Click()
 	T.eq(ns.db.xpDividers, "lines", "saved")
-	T.ok(div[2].isSel() and not div[1].isSel(), "hairlines ticked")
+	T.ok(lines.fill:IsShown() and not posts.fill:IsShown(), "hairlines picked")
 	T.ok(Y.lines[1][1]:IsShown() and not Y.posts[1]:IsShown(), "hairlines at once")
 	ns.db.xpDividers = "bogus"
 	T.eq(ns.XPDividers(), "posts", "a bad saved value: posts")
-	div[1].setSel()
+	posts:Click()
 	T.eq(ns.db.xpDividers, "posts")
 	T.ok(Y.posts[1]:IsShown() and not Y.lines[1][1]:IsShown(), "posts again")
-	-- Quest chain: "XP on each step", on by default, saved
-	local cxp = m.Find(m.items, "Quest chain", "XP on each step")
-	T.eq(cxp.isSel(), true, "step XP on by default")
-	T.eq(cxp.setSel(), MenuResponse.Refresh)
-	T.eq(cxp.isSel(), false)
+	-- Quest chain > XP on each step: on by default, saved
+	local cxp = T.Setting(ns, "XP on each step")
+	T.eq(cxp.spec.get(), true, "step XP on by default")
+	cxp:Click()
+	T.eq(cxp.spec.get(), false)
 	T.eq(CleanQuestLogDB.chainXP, false, "saved")
-	cxp.setSel()
+	cxp:Click()
 	T.eq(CleanQuestLogDB.chainXP, true)
-	-- Quest chain: "Step markers", plain by default, saved (the beads round, 13 Dec 2026)
-	local chain = m.Find(m.items, "Quest chain").items
-	local beads = m.Block(chain, "Step markers")
-	local num, plain = beads[1], beads[2]
-	T.eq(plain.isSel(), true, "plain by default")
-	T.eq(num.isSel(), false)
-	T.eq(num.setSel(), MenuResponse.Refresh)
-	T.eq(num.isSel(), true)
+	-- Quest chain > Markers: plain by default, saved (the beads round, 13 Dec 2026)
+	local beads = T.Setting(ns, "Markers")
+	local num, plain = T.Choice(beads, "Numbered"), T.Choice(beads, "Plain")
+	T.ok(plain.fill:IsShown() and not num.fill:IsShown(), "plain by default")
+	num:Click()
+	T.ok(num.fill:IsShown(), "numbered picked")
 	T.eq(CleanQuestLogDB.chainBeads, "num", "saved")
-	plain.setSel()
+	plain:Click()
 	T.eq(CleanQuestLogDB.chainBeads, "flat")
-	-- Quest chain: "Step text" (db.chainLine todo / where) and "Show step text on" (db.chainRows mine / open / all)
-	local lines = m.Block(chain, "Step text")
-	T.eq(lines[1].isSel(), true, "what to do by default")
-	T.eq(lines[2].setSel(), MenuResponse.Refresh)
+	-- Quest chain > Step detail (db.chainLine todo / where) and Show it on (db.chainRows mine / open / all)
+	local detail = T.Setting(ns, "Step detail")
+	T.ok(T.Choice(detail, "What to do").fill:IsShown(), "what to do by default")
+	T.Choice(detail, "Where"):Click()
 	T.eq(CleanQuestLogDB.chainLine, "where")
-	local rows = m.Block(chain, "Show step text on")
-	T.eq(rows[1].isSel(), true, "your step and the picked one by default")
-	T.eq(rows[2].setSel(), MenuResponse.Refresh)
+	local rows = T.Setting(ns, "Show it on")
+	T.ok(T.Choice(rows, "Your step").fill:IsShown(), "your step and the picked one by default")
+	T.Choice(rows, "Unfinished"):Click()
 	T.eq(CleanQuestLogDB.chainRows, "open")
-	T.eq(rows[3].setSel(), MenuResponse.Refresh)
+	T.Choice(rows, "Every step"):Click()
 	T.eq(CleanQuestLogDB.chainRows, "all")
-	-- Quest list: "Show quest XP", off by default, saved, not an idea
-	local lxp = m.Find(m.items, "Quest list", "Show quest XP")
-	T.eq(lxp.isSel(), false, "list XP off by default")
+	-- Quest list > XP on quests ready to hand in: off by default, saved, not an idea
+	local lxp = T.Setting(ns, "XP on quests ready to hand in")
+	T.eq(lxp.spec.get(), false, "list XP off by default")
 	T.eq(CleanQuestLogDB.listXP, false, "saved as false")
-	T.eq(lxp.setSel(), MenuResponse.Refresh)
-	T.eq(lxp.isSel(), true)
+	lxp:Click()
+	T.eq(lxp.spec.get(), true)
 	T.eq(CleanQuestLogDB.listXP, true, "saved")
-	lxp.setSel()
+	lxp:Click()
 	T.eq(CleanQuestLogDB.listXP, false)
-	-- no Frame group: the painted theme went (13 Dec 2026)
-	T.eq(m.Find(m.items, "Classic"), nil)
-	T.eq(m.Find(m.items, "Trimmed"), nil)
-	-- no MenuUtil in the client: nothing opens, nothing breaks
-	MenuUtil = nil
-	T.eq(ns.OpenIdeaMenu(ns.F.cog), false)
 end)
 
-T.test("the cog's checkboxes keep the old saved values: rewards pin, the pick's area, hover; the radios too", function()
-	local m = T.FakeMenu()
+T.test("the settings rows keep the saved values: Keep in view, quest areas, the hover mark; the choices too", function()
 	local ns = open()
-	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
-	-- Look > Pin rewards to the bottom: db.mapRwPin "pin" (unset, the default since 14 Dec 2026) / "flow"; ours and
+	-- Quest page > Keep in view: db.mapRwPin "pin" (unset, the default since 14 Dec 2026) / "flow"; ours and
 	-- Blizzard's block alike
-	local pin = m.Find(m.items, "Look", "Pin rewards to the bottom")
-	T.eq(pin.isSel(), true, "pinned by default")
-	T.eq(pin.enabled, nil, "never greyed")
-	T.eq(pin.setSel(), MenuResponse.Refresh)
+	local pin = T.Setting(ns, "Keep in view")
+	T.eq(pin.spec.get(), true, "pinned by default")
+	T.eq(pin.blocker, nil, "never greyed")
+	pin:Click()
 	T.eq(CleanQuestLogDB.mapRwPin, "flow", "off = flow")
-	T.eq(pin.isSel(), false)
-	pin.setSel()
+	T.eq(pin.spec.get(), false)
+	pin:Click()
 	T.eq(CleanQuestLogDB.mapRwPin, "pin", "on = pin")
 	-- Map > Show quest areas with: db.mapAreas "questie" (the default with Questie, unset) / "bz" / "both"
-	local areas = m.Block(m.Find(m.items, "Map").items, "Show quest areas with")
-	T.eq(#areas, 3)
-	T.eq(areas[1].isSel(), true, "Questie by default")
+	local areas = T.Setting(ns, "Show quest areas with")
+	T.eq(#areas.segs, 3)
+	T.ok(T.Choice(areas, "Questie").fill:IsShown(), "Questie by default")
 	T.eq(CleanQuestLogDB.mapAreas, nil, "unset until picked")
 	for i, key in ipairs({ "bz", "both", "questie" }) do
-		local r = areas[i % 3 + 1]
-		T.eq(r.setSel(), MenuResponse.Refresh, "the menu stays open")
+		local s = areas.segs[i % 3 + 1]
+		s:Click()
 		T.eq(CleanQuestLogDB.mapAreas, key)
-		T.eq(r.isSel(), true)
+		T.ok(s.fill:IsShown(), key .. " lit")
 	end
-	-- Map > Hovering a quest...: db.mapHover "on" / "off"
-	local hov = m.Find(m.items, "Map", "Hovering a quest in the list shows it on the map")
-	T.eq(hov.isSel(), true)
-	T.eq(hov.setSel(), MenuResponse.Refresh)
+	-- Map > Mark the quest you point at: db.mapHover "on" / "off"
+	local hov = T.Setting(ns, "Mark the quest you point at")
+	T.eq(hov.spec.get(), true)
+	hov:Click()
 	T.eq(CleanQuestLogDB.mapHover, "off")
-	hov.setSel()
+	hov:Click()
 	T.eq(CleanQuestLogDB.mapHover, "on")
-	-- Look's lists: "Clean" = "cql", "Blizzard" = "bz"
-	local look = m.Find(m.items, "Look").items
-	T.eq(m.Block(look, "Quest page")[2].setSel(), MenuResponse.Refresh)
+	-- the styles: "Clean" = "cql", "Blizzard" = "bz"
+	local page = T.Setting(ns, "Page style")
+	T.Choice(page, "Blizzard"):Click()
 	T.eq(CleanQuestLogDB.mapPage, "bz")
-	m.Block(look, "Quest page")[1].setSel()
+	T.Choice(page, "Clean"):Click()
 	T.eq(CleanQuestLogDB.mapPage, "cql")
-	-- Layout and the chain's place re-lay the window out: they shut the menu
-	local lay = m.Find(m.items, "Layout").items
-	T.eq(lay[2].isSel(), true, "the log on the right by default")
-	T.eq(lay[1].setSel(), MenuResponse.CloseAll)
+	-- the list's side and the chain's place re-lay the window out
+	local side = T.Setting(ns, "List side")
+	T.ok(T.Choice(side, "Right").fill:IsShown(), "the log on the right by default")
+	T.Choice(side, "Left"):Click()
 	T.eq(CleanQuestLogDB.mapSide, "left")
-	T.eq(m.Block(m.Find(m.items, "Quest chain").items, "Show it")[2].setSel(), MenuResponse.CloseAll)
+	T.Choice(T.Setting(ns, "Where it opens"), "Far side"):Click()
 	T.eq(CleanQuestLogDB.mapChain, "far")
 end)
 
-T.test("the cog without Questie: Map's areas a greyed line, no radios; no Questie group; nothing breaks", function()
-	local m = T.FakeMenu()
+T.test("the settings window without Questie: quest areas greyed, Blizzard's lit, none pickable; no error", function()
 	local ns = open()
 	Questie = nil -- its database alone doesn't count
-	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
-	T.eq(m.Shape(m.items), "t:Clean Quest Log | b:Layout | b:Look | b:Quest chain | b:Map | b:Quest list")
-	local map = m.Find(m.items, "Map").items
-	T.eq(m.Shape(map), "b:Quest areas: the game's own (Questie adds every quest) | c:Hovering a quest in the list"
-		.. " shows it on the map | b:The game's map can't be zoomed by add-ons")
-	T.eq(map[1].enabled, false, "greyed")
-	T.eq(m.Find(map, "Questie"), nil, "no radios")
+	local areas = T.Setting(ns, "Show quest areas with")
+	T.ok(areas.blocker:IsShown() and math.abs(areas:GetAlpha() - 0.4) < 1e-6, "greyed")
+	T.ok(T.Choice(areas, "Blizzard").fill:IsShown(), "Blizzard's lit")
+	T.ok(T.Choice(areas, "Questie").na and T.Choice(areas, "Both").na, "Questie and Both need Questie")
+	T.Choice(areas, "Both"):Click()
+	T.eq(CleanQuestLogDB.mapAreas, nil, "nothing picked")
 	T.eq(ns.MapAreas(), "bz")
+	T.eq(ns.lastError, nil)
 end)
 
 ----------------------------------------
@@ -523,21 +478,27 @@ T.test("Stone and metal: warm, top light, dark edges, polished frame; the title 
 	T.ok(not F.edges:IsShown() and hidden(F.gild) and hidden(F.knots), "off")
 end)
 
-T.test("all off, then Turn all on: every idea back, each part re-applied once", function()
+T.test("all off, then Reset to defaults: every idea back, each part they touch redrawn in one pass", function()
 	local ns = open(6184)
-	ns.SetAllIdeas(false)
+	for _, idea in ipairs(ns.IDEAS) do
+		ns.SetIdea(idea.key, false)
+	end
 	local F = ns.F
 	T.ok(not F.search:IsShown() and hidden(F.knots)
 		and not F.pageBlocks.rule.line:IsShown() and not F.pageBlocks.cap:IsShown(), "all off")
+	ns.F.cog:Click() -- the settings window; Reset to defaults at its foot asks once
+	local reset = ns.F.options.reset
+	reset:Click()
 	local calls = counting(ns)
-	ns.SetAllIdeas(true)
+	reset:Click()
+	for _, idea in ipairs(ns.IDEAS) do
+		T.eq(ns.Idea(idea.key), true, idea.key)
+	end
 	for _, name in ipairs({ "RenderList", "RenderPage", "RenderDrawer", "RenderToolbar",
 		"ApplyFrameIdeas", "ApplyListIdeas", "ApplyPageIdeas" }) do
 		T.ok(calls[name] and calls[name] >= 1, name)
 	end
-	T.eq(calls.RenderPage, 1, "the page once")
-	T.eq(calls.ApplyFrameIdeas, 1, "the frame once")
-	T.eq(calls.RenderAll, nil)
+	T.eq(calls.RenderAll, 1, "one pass for every setting (ns.ApplyAllSettings), not one an idea")
 	T.ok(F.search:IsShown() and hidden(F.knots)
 		and F.pageBlocks.rule.line:IsShown() and F.pageBlocks.cap:IsShown(), "all on")
 end)

@@ -144,7 +144,8 @@ end
 -- the pointer is on the pane or the bar is being dragged; the pointer checked a few times a second while the window
 -- is open (children take the pointer, so the pane's own OnEnter / OnLeave can't tell). It fades in softly over
 -- L.barFade.inT, eased (smoothstep), and is gone at once when the pointer leaves; alpha is set only while it changes.
--- Its grip still takes a drag where the bar would be.
+-- Its grip still takes a drag where the bar would be. A pane that can't scroll (ns.ShowGrip's thumb.overflow off) is
+-- not watched once its bar has faded out.
 local HOVER_EVERY = 0.05
 local function smooth(t)
 	return t * t * (3 - 2 * t)
@@ -155,6 +156,9 @@ function ns.HoverThumb(pane, thumb)
 	local acc, over, v = 0, false, 0
 	thumb:SetAlpha(0)
 	watch:SetScript("OnUpdate", function(_, el)
+		if not thumb.overflow and v == 0 then
+			return
+		end
 		acc = acc + el
 		if acc >= HOVER_EVERY then
 			acc = 0
@@ -181,6 +185,7 @@ function ns.CentreSlimThumb(thumb)
 end
 
 function ns.ShowGrip(thumb, on)
+	thumb.overflow = on -- read by ns.HoverThumb
 	local grip = thumb.grip
 	if grip then
 		grip:SetFrameLevel(grip:GetParent():GetFrameLevel() + GRIP_RAISE)

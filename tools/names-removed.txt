@@ -26,3 +26,10 @@ ns.Paragraphs      2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the us
 Logic.DropCapSplit 2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
 ns.Ease            2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
 ns.API             2026-12-13  the cleanup (C3, docs/CLEANUP-PLAN.md D6): the user had frozen names nothing used deleted
+ns.SetAllIdeas     2026-12-16  the user had the dead name removed (lean-down audit CO3)
+ns.BuildIdeaMenu   2026-12-16  the user had the dead name removed (lean-down audit CO3)
+ns.OpenIdeaMenu    2026-12-16  the user had the dead name removed (lean-down audit CO3)
+Logic.Pct          2026-12-16  the user had the dead name removed (lean-down audit CO3)
+Logic.DrawerOpen   2026-12-16  the user had the dead name removed (lean-down audit CO3)
+ns.PlaceText       2026-12-16  the user had the dead name removed (lean-down audit CO3)
+ns.ShowOnMap       2026-12-16  the user had the dead name removed (lean-down audit CO3)

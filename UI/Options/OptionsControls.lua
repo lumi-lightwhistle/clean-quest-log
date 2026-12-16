@@ -1,6 +1,7 @@
 -- Clean Quest Log: the settings window's controls, as Clean Quest Tracker draws them (its UI/Options.lua): the pill
 -- switch, the slider with its step buttons and value box, the choice buttons and the boxed note. Each builds a row on a
 -- page with UI/Options/OptionsKit.lua's helpers and gives it a Refresh.
+-- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
@@ -130,25 +131,29 @@ local function slider(page, spec)
 	knob:SetSize(U(S.knob), U(S.knob))
 	knob:SetPoint("CENTER", ring)
 	K.Round(knob, track)
+	-- The drag measures the pointer against the track's place on screen at the press (pixels): Scale rescales and
+	-- moves this window as it goes, and the track read afresh each frame fed that back into the value.
+	local from
 	local function fromCursor()
-		local left, w = track:GetLeft(), track:GetWidth()
+		local share = math.max(0, math.min(1, (GetCursorPosition() - from.x) / from.w))
+		set(spec.min + share * (spec.max - spec.min)) -- the setter snaps it to the step
+	end
+	local function stop(self)
+		from = nil
+		self:SetScript("OnUpdate", nil)
+	end
+	track:SetScript("OnMouseDown", function(self)
+		local left, w, es = self:GetLeft(), self:GetWidth(), self:GetEffectiveScale()
 		if not (left and w and w > 0) then
 			return
 		end
-		local x = GetCursorPosition() / track:GetEffectiveScale()
-		local share = math.max(0, math.min(1, (x - left) / w))
-		set(spec.min + share * (spec.max - spec.min)) -- the setter snaps it to the step
-	end
-	track:SetScript("OnMouseDown", function(self)
-		fromCursor()
+		from = { x = left * es, w = w * es }
+		-- the drag's handler before the first value: a value that hides the track stops the drag (stop clears both)
 		self:SetScript("OnUpdate", fromCursor)
+		fromCursor()
 	end)
-	track:SetScript("OnMouseUp", function(self)
-		self:SetScript("OnUpdate", nil)
-	end)
-	track:SetScript("OnHide", function(self)
-		self:SetScript("OnUpdate", nil)
-	end)
+	track:SetScript("OnMouseUp", stop)
+	track:SetScript("OnHide", stop)
 	K.PassHover(r, track)
 	local less = stepButton(r, -1, function()
 		set(math.max(spec.min, spec.get() - spec.step))

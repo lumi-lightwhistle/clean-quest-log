@@ -27,11 +27,7 @@ local function open(sel, opts)
 	return ns
 end
 
-local function box(ns, region, of)
-	local wl, wt = WOW.AbsRect(of or ns.frame)
-	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
-end
+local box = T.box
 
 -- The drawer's foot (units down the window): the panel sits on it.
 local function foot(ns)
@@ -73,6 +69,13 @@ local function pickLast(ns)
 	ns.S.pick = #ns.SelectedChain().rows
 	ns.RenderDrawer()
 	WOW.Advance(1)
+end
+
+-- Picks the turn-in with the chain open: S.obj "end", as the page's turn-in line leaves it (ns.PickTurnin) once the
+-- chain is opened again. The pick's X (F.trayClose) lets it go.
+local function pickEnd(ns)
+	ns.S.pick, ns.S.obj = nil, "end"
+	ns.RenderDrawer()
 end
 
 -- A line's top in the card (units).
@@ -545,7 +548,7 @@ T.test("the card grows when its lines need more: the chain's scroll area moves u
 	ns.Snapshot.Details.cache[6187] = { id = 6187, final = true, rewards = {}, choices = {
 		{ itemID = 9001, name = "A", texture = 1, quality = 2 }, { itemID = 9002, name = "B", texture = 2, quality = 3 } } }
 	ns.RenderDrawer()
-	ns.PickPlace("end")
+	pickEnd(ns)
 	local t = F.trayModel
 	T.eq(t.state, "turnin")
 	ns.Snapshot.Details.cache[6184] = { id = 6184, final = true, money = 0, rewards = {}, choices = {
@@ -565,28 +568,10 @@ T.test("the card grows when its lines need more: the chain's scroll area moves u
 	local a = box(ns, F.drawerArea)
 	T.near(a.y + a.h, foot(ns) - 135 - SEAM, 0.01, "and the chain's scroll area")
 	ns.Snapshot.Details.cache[6187] = nil
-	ns.PickPlace("end") -- let go: the chain's tabs, fitted to the Overview again
+	F.trayClose:Click() -- let go: the chain's tabs, fitted to the Overview again
 	WOW.Advance(1)
 	T.near(box(ns, F.tray).h, F.tabsH, 0.01)
 	T.near(F.trayLift, F.tabsH + SEAM, 0.01)
-end)
-
-T.test("Logic.TrayGoals: N of M done, each goal's count and fill; the objective's words with none", function()
-	local Logic = T.Load().Logic
-	local g = Logic.TrayGoals({ { name = "Wolf", have = 3, need = 8 }, { name = "Pelt", have = 5, need = 5 },
-		{ name = "", text = "Talk to Bob", have = 0, need = 0, finished = true } }, "ignored")
-	T.eq(g.total, 3)
-	T.eq(g.done, 2)
-	T.eq(g.rows[1].count, "3/8")
-	T.near(g.rows[1].frac, 3 / 8, 1e-9)
-	T.eq(g.rows[2].done, true)
-	T.eq(g.rows[3].name, "Talk to Bob")
-	T.eq(g.rows[3].count, "done")
-	T.eq(g.rows[3].frac, 1)
-	T.eq(g.text, nil)
-	g = Logic.TrayGoals(nil, "Find the lost tools.")
-	T.eq(g.total, 0)
-	T.eq(g.text, "Find the lost tools.")
 end)
 
 T.test("the left part gives way: cut to the room the right part leaves; the right part is never cut", function()
@@ -657,11 +642,59 @@ T.test("a pick's X lets the step or the place go; none on the chain's tabs or a 
 	T.eq(ns.S.pick, nil, "the X lets the step go")
 	T.eq(F.trayState, "chain", "back to the chain's tabs")
 	T.eq(F.trayClose:IsShown(), false)
-	ns.PickPlace("end")
+	pickEnd(ns)
 	WOW.Advance(1)
 	T.ok(F.trayClose:IsShown(), "a picked place has one too")
 	F.trayClose:Click()
 	WOW.Advance(1)
 	T.eq(ns.S.obj, nil, "and it lets the place go")
 	T.eq(F.trayClose:IsShown(), false)
+end)
+
+T.test("the turn-in picked: every reputation the quest gives, a line each, named by the game's C_Reputation", function()
+	local NAMES = { [72] = "Stormwind", [47] = "Ironforge", [54] = "Gnomeregan Exiles" }
+	C_Reputation = { GetFactionDataByID = function(id) -- no GetFactionInfoByID (WoW Forever)
+		return NAMES[id] and { name = NAMES[id], reaction = 5 } or nil
+	end }
+	local function load(items)
+		WOW.Reset()
+		T.MockLog()
+		T.FakeQuestie({ extra = { [6184] = { reputationReward = { { 72, 50 }, { 47, 25 }, { 54, 10 } } } } })
+		WOW.quests[6184].money = 1200
+		if items then
+			WOW.quests[6184].choices = { 3001, 3002 }
+			WOW.items[3001] = { name = "Claw Gloves", cached = true, icon = 1, quality = 2 }
+			WOW.items[3002] = { name = "Tusk Belt", cached = true, icon = 2, quality = 3 }
+		end
+		WOW.rewardData[6184] = true
+		local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+		ns.Show()
+		pickEnd(ns) -- the turn-in: the quest's own rewards
+		WOW.Advance(0.6) -- the panel's words fade out and in
+		return ns
+	end
+	local ns = load()
+	local F, TL = ns.F, ns.Layout.tray
+	local lines = F.trayRepLines
+	T.ok(F.trayText.plain:GetText():find("+50 Stormwind", 1, true), "no items: the first on the money's line")
+	local plain = box(ns, F.trayText.plain, F.trayCard)
+	for i, want in ipairs({ "+25 Ironforge", "+10 Gnomeregan Exiles" }) do
+		local b = box(ns, lines[i], F.trayCard)
+		T.eq(lines[i]:IsShown() and lines[i]:GetText(), want, "the rest a line each")
+		T.near(b.x, TL.padL, 0.01, "from the left")
+		T.near(b.y, plain.y + i * TL.plain.adv, 0.01, "one under another")
+	end
+	T.eq(lines[3] and lines[3]:IsShown() or false, false, "no more")
+	ns = load(true)
+	F = ns.F
+	lines = F.trayRepLines
+	local I = ns.Layout.tray.item
+	T.eq(F.trayText.rep:GetText(), "+50 Stormwind", "with items: the first under the money, right of the buttons")
+	local rep = box(ns, F.trayText.rep, F.trayCard)
+	for i, want in ipairs({ "+25 Ironforge", "+10 Gnomeregan Exiles" }) do
+		local b = box(ns, lines[i], F.trayCard)
+		T.eq(lines[i]:IsShown() and lines[i]:GetText(), want, "with items: the rest a line each")
+		T.near(b.x + b.w, rep.x + rep.w, 0.01, "flush right")
+		T.near(b.y, rep.y + i * (I.font + I.lineGap), 0.01, "under the first")
+	end
 end)

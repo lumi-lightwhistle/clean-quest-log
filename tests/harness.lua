@@ -64,15 +64,9 @@ function T.Load(opts)
 			error("K.PlaceText skipped a font string that other code changed", 2)
 		end
 	end
-	-- The suites check the mock's geometry: the window at the mock's pane widths, unless opts.widths asks for the
-	-- add-on's own default (the pane-size round, 13 Dec 2026: tests/test_widths.lua).
-	if not opts.widths and ns.Layout then
+	-- The suites check the mock's geometry: the window at the mock's pane widths.
+	if ns.Layout then
 		ns.Layout.DEFAULT_WIDTHS = ns.Layout.MOCK_WIDTHS
-	end
-	-- The window's height (M4, the corner grip): the mock's 558, unless opts.height asks for another default
-	-- (tests/test_height.lua).
-	if ns.Layout and ns.Layout.MOCK_HEIGHT then
-		ns.Layout.DEFAULT_HEIGHT = opts.height or ns.Layout.MOCK_HEIGHT
 	end
 	WOW.Fire("ADDON_LOADED", "CleanQuestLog")
 	if not opts.noLogin then
@@ -177,10 +171,54 @@ function T.same(a, b, msg)
 	end
 end
 
-function T.raises(fn, msg)
-	if pcall(fn) then
-		error((msg or "expected an error") .. " (none raised)", 2)
+-- Helpers the suites share: a region's box in UIParent units from the window's top-left (or `of`'s), y down; the
+-- shown list row drawing a quest; a file's bytes (nil if it is missing).
+function T.box(ns, region, of)
+	local wl, wt = WOW.AbsRect(of or ns.frame)
+	local l, t, r, b = WOW.AbsRect(region)
+	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
+end
+
+function T.rowFor(ns, id)
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data and row.data.kind == "quest" and row.data.q.id == id then
+			return row
+		end
 	end
+end
+
+function T.readFile(path)
+	local f = io.open(path, "rb")
+	if not f then
+		return nil
+	end
+	local s = f:read("*a")
+	f:close()
+	return s
+end
+
+-- The settings window (UI/Options/) as the user drives it: T.Setting(ns, label) opens it with the cog when it is
+-- shut and gives the row with that label (a toggle's r:Click() flips it); T.Choice(r, text), a choice row's
+-- segment with those words (s:Click() picks it, s.fill shows while it is the one picked).
+function T.Setting(ns, label)
+	if not (ns.F.options and ns.F.options:IsShown()) then
+		ns.F.cog:Click()
+	end
+	for _, r in ipairs(ns.Opt.controls) do
+		if r.spec and r.spec.label == label then
+			return r
+		end
+	end
+	T.fail("no setting " .. label)
+end
+
+function T.Choice(r, text)
+	for _, s in ipairs(r.segs or {}) do
+		if s.label:GetText() == text then
+			return s
+		end
+	end
+	T.fail("no choice " .. text)
 end
 
 -- The XP bar's one tooltip owner (ns.XPHover): the pointer walked across the ready segment's box on the bar's hit
@@ -310,6 +348,179 @@ function T.FakeMenu()
 		return table.concat(out, " | ")
 	end
 	return m
+end
+
+----------------------------------------
+-- A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua). C_Map.OpenWorldMap queues the game's
+-- WORLD_MAP_OPEN; w.deliver() runs it as the game does on the next frame (shows the map windowed or maximised by
+-- miniWorldMap, its quest panel by questLogOpen, sets the map and resets the zoom). test_mapmode.lua and
+-- tests/profile.lua (the docked-map session) use it.
+----------------------------------------
+function T.FakeMap()
+	local w = CreateFrame("Frame", "WorldMapFrame", UIParent)
+	w:Hide()
+	w:SetSize(702, 534)
+	w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0)
+	w.mapID, w.maxed, w.opens, w.zooms, w.queue = 1453, false, {}, {}, {}
+	function w.GetMapID(self)
+		return self.mapID
+	end
+	function w.IsMaximized(self)
+		return self.maxed
+	end
+	function w.GetHitRectInsets()
+		return 0, 0, 0, 0
+	end
+	-- The game's view (Blizzard_MapCanvas's scroll container, forever branch). The canvas: the frame less its insets
+	-- (2, 67, 3, 2) and the quest panel's width while it shows (the spacer). Zoom levels are made at the canvas's size
+	-- when the map or its art changes (CreateZoomLevels); the view is reset on every show and after a rebuild
+	-- (ResetZoom: the lerp from the last scroll by the scale ratio, clamped to the scroll extents at the size then);
+	-- a size change alone makes nothing. The scroll is kept as the game keeps it: an offset for the width it was set at.
+	local sc = CreateFrame("Frame", nil, w)
+	w.ScrollContainer, w.expandedMapInsetsByMapID = sc, {}
+	w:SetScript("OnHide", function() -- the scroll container's OnHide (it hides with the map)
+		sc.currentScale, sc.currentScrollX, sc.currentScrollY = nil, nil, nil
+	end)
+	local gameSize = w.SetSize -- the game's own sizing, past any test's guard
+	function sc.GetWidth()
+		return w:GetWidth() - 2 - 3 - (QuestMapFrame:IsShown() and (w.questLogWidth or 0) or 0)
+	end
+	function sc.GetHeight()
+		return w:GetHeight() - 67 - 2
+	end
+	local function clamp(v, lo, hi)
+		return math.max(lo, math.min(hi, v))
+	end
+	local function place(s, x, y) -- InstantPanAndZoom's end: the scale, the target scroll and its offsets
+		local W, H = sc:GetWidth(), sc:GetHeight()
+		local ex, ey = math.min(W * .5 / s / sc.lw, .5), math.min(H * .5 / s / sc.lh, .5)
+		sc.currentScale, sc.targetScale = s, s
+		sc.targetScrollX, sc.targetScrollY = clamp(x, ex, 1 - ex), clamp(y, ey, 1 - ey)
+		sc.currentScrollX, sc.currentScrollY = sc.targetScrollX, sc.targetScrollY
+		sc.hs, sc.vs = sc.targetScrollX * sc.lw - W / (2 * s), sc.targetScrollY * sc.lh - H / (2 * s)
+	end
+	function sc.reset() -- ResetZoom
+		local s = sc.zoomLevels[1].scale
+		local r = sc:GetCanvasScale() / s
+		place(s, .5 + ((sc.currentScrollX or sc.targetScrollX or .5) - .5) * r, .5 + ((sc.currentScrollY or sc.targetScrollY or .5) - .5) * r)
+	end
+	function sc.make(ui) -- the scroll container's SetMapID: CreateZoomLevels at the canvas's size now, then ResetZoom
+		local a = C_Map.GetMapArtLayers(ui)[1] or { layerWidth = 1000, layerHeight = 667 }
+		sc.lw, sc.lh, sc.art = a.layerWidth, a.layerHeight, C_Map.GetMapArtID and C_Map.GetMapArtID(ui)
+		sc.baseScale = math.min(sc:GetWidth() / sc.lw, sc:GetHeight() / sc.lh)
+		local lo, hi = a.minScale or 1, a.maxScale or 1 -- one layer's levels, as CreateZoomLevels makes them
+		local n = hi > lo and 2 + (a.additionalZoomSteps or 0) or 1
+		sc.zoomLevels = {}
+		local cur = 0
+		for i = 0, n - 1 do
+			cur = math.max(lo + (n > 1 and (hi - lo) / (n - 1) or 1) * i, cur + 0.01)
+			sc.zoomLevels[#sc.zoomLevels + 1] = { scale = cur * sc.baseScale }
+		end
+		sc.reset()
+	end
+	function sc.GetCanvasScale()
+		return sc.currentScale or sc.targetScale or 1
+	end
+	function sc.GetScaleForMinZoom()
+		return sc.zoomLevels[1].scale
+	end
+	function sc.GetScaleForMaxZoom()
+		return sc.zoomLevels[#sc.zoomLevels].scale
+	end
+	function sc.IsAtMinZoom()
+		return sc:GetCanvasScale() == sc:GetScaleForMinZoom()
+	end
+	function sc.GetNormalizedHorizontalScroll()
+		local s = sc:GetCanvasScale()
+		return (2 * sc.hs * s + sc:GetWidth()) / (2 * sc.lw * s)
+	end
+	function sc.GetNormalizedVerticalScroll()
+		local s = sc:GetCanvasScale()
+		return (2 * sc.vs * s + sc:GetHeight()) / (2 * sc.lh * s)
+	end
+	-- the map set by the game (MapCanvasMixin:SetMapID): rebuilt only when the map or its art changes
+	local function setMap(ui)
+		local art = C_Map.GetMapArtID and C_Map.GetMapArtID(ui)
+		if ui ~= w.mapID or art ~= sc.art or not sc.zoomLevels then
+			w.mapID, w.expandedMapInsetsByMapID = ui, {}
+			sc.make(ui)
+		end
+	end
+	w.setMap = setMap
+	-- the user's own zoom and pan (the game's doing: not ours, not counted)
+	function w.userView(s, x, y)
+		place(s, x, y)
+	end
+	function w.InstantPanAndZoom(self, s, x, y)
+		self.zooms[#self.zooms + 1] = { s = s, x = x, y = y, combat = WOW.lockdown }
+	end
+	function w.HandleUserActionMaximizeSelf(self)
+		self.maxed = true
+	end
+	w.NavBar = CreateFrame("Frame", nil, w)
+	w.NavBar:SetPoint("TOPLEFT", w, "TOPLEFT", 66, -25)
+	for _, key in ipairs({ "InsetBorderBottomLeft", "InsetBorderBottomRight", "InsetBorderBottom", "InsetBorderLeft",
+		"InsetBorderRight" }) do
+		w.NavBar[key] = w.NavBar:CreateTexture(nil, "BORDER")
+	end
+	w.NavBar.bg = w.NavBar:CreateTexture(nil, "BACKGROUND") -- NavBarTemplate's tiled background (no key in the game)
+	w.NavBar.overlay = CreateFrame("Frame", nil, w.NavBar)
+	w.BorderFrame = CreateFrame("Frame", nil, w)
+	w.BorderFrame.Bg = w:CreateTexture(nil, "BACKGROUND")
+	w.SidePanelToggle = CreateFrame("Button", nil, w)
+	w.BlackoutFrame = CreateFrame("Frame", nil, w)
+	QuestMapFrame = CreateFrame("Frame", "QuestMapFrame", w)
+	QuestMapFrame:Hide()
+	SetCVar = function(k, v)
+		WOW.cvars[k] = v ~= nil and tostring(v) or nil
+	end
+	WOW.cvars.miniWorldMap, WOW.cvars.questLogOpen = "0", "1"
+	C_Map.OpenWorldMap = function(ui)
+		w.opens[#w.opens + 1] = { ui = ui, mini = GetCVar("miniWorldMap"), log = GetCVar("questLogOpen") }
+		w.queue[#w.queue + 1] = ui or false
+	end
+	function w.deliver()
+		local q = w.queue
+		w.queue = {}
+		for _, ui in ipairs(q) do
+			if not w:IsShown() then
+				-- this client (in game 16 Dec 2026): the requested map is set first, then the map's deferred OnShow sets the
+				-- player's map and resets the view; w.showFirst: the other order (OnShow, then the requested map)
+				if ui and not w.showFirst then
+					setMap(ui)
+				end
+				local first = not w.shownOnce
+				if first then -- the first show after a login reads the CVars; later ones keep the last state
+					w.shownOnce = true
+					w.maxed = GetCVar("miniWorldMap") ~= "1"
+					QuestMapFrame:SetShown(GetCVar("questLogOpen") == "1")
+					if not w.maxed then
+						gameSize(w, 702, 534) -- the game's Minimize: its windowed size (its own call: never refused)
+					end
+				end
+				w.BlackoutFrame:SetShown(w.maxed)
+				w:Show()
+				if first then
+					sc.make(w.mapID) -- Minimize's OnFrameSizeChanged
+				end
+				if WOW.playerMap then -- OnShow: the player's map, then ResetZoom
+					setMap(WOW.playerMap)
+				end
+				sc.reset()
+				if ui and w.showFirst then
+					setMap(ui)
+				end
+			elseif ui then
+				setMap(ui)
+			end
+			WOW.Fire("WORLD_MAP_OPEN", ui or nil)
+		end
+		if w.afterShow then -- the same frame as the game's show, before our take (a test's hook)
+			w.afterShow()
+		end
+		WOW.NextFrame()
+	end
+	return w
 end
 
 ----------------------------------------

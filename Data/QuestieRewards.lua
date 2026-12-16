@@ -138,7 +138,7 @@ function Q.ResetItems()
 	end
 end
 
-function Q.ItemsState()
+function Q.ItemsState() -- test hook
 	return index.state
 end
 

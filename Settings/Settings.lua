@@ -19,14 +19,22 @@ function ns.LoadSettings()
 	if type(db.ideas) ~= "table" then
 		db.ideas = {}
 	end
+	local known = {}
 	for _, idea in ipairs(ns.IDEAS) do
+		known[idea.key] = true
 		if type(db.ideas[idea.key]) ~= "boolean" then
 			db.ideas[idea.key] = true
 		end
 	end
-	if type(db.point) ~= "table" then
-		db.point = nil
+	for key in pairs(db.ideas) do
+		if not known[key] then
+			db.ideas[key] = nil -- a retired idea
+		end
 	end
+	db.point = ns.Logic.ValidPoint(db.point) -- an odd one made SetPoint throw at login
+	-- keys no code reads any more (the lean-down audit, 15 Dec 2026)
+	db.chars, db.rewardStyle, db.markOnMapClick, db.useQuestLogKey = nil, nil, nil, nil
+	db.showLevels, db.mapInPage, db.width = nil, nil, nil
 	db.theme, db.themeDetail = nil, nil
 	db.listXP = db.listXP == true
 	db.fullChain = nil -- the old whole-chain switch
@@ -86,6 +94,16 @@ function ns.LoadSettings()
 		cdb.selected = nil
 	end
 	cdb.drawerWant = cdb.drawerWant and true or false
+	-- a /reload while the game opened the docked map left its CVars held (UI/Frame/MapDock.lua): the values from before
+	local held = cdb.heldCVars
+	if type(held) == "table" and SetCVar then
+		for k in pairs(ns.MapDock.HELD) do
+			if type(held[k]) == "string" then
+				SetCVar(k, held[k])
+			end
+		end
+	end
+	cdb.heldCVars = nil
 	CleanQuestLogCharDB = cdb
 	ns.cdb = cdb
 end
@@ -96,6 +114,12 @@ end
 -- The window's position after a drag (UI/Frame/Window.lua).
 function ns.SavePoint(point, rel, x, y)
 	ns.db.point = { point, rel, x, y }
+end
+
+-- The map's CVars held while the game opens it, with their values from before (UI/Frame/MapDock.lua); nil once put
+-- back.
+function ns.SaveHeldCVars(values)
+	ns.cdb.heldCVars = values
 end
 
 -- The selected quest (UI/List/Selection.lua).
@@ -136,7 +160,7 @@ end
 
 
 ----------------------------------------
--- The cog menu's picks: one getter and setter per saved field, from PICKS
+-- The settings' picks: one getter and setter per saved field, from PICKS
 ----------------------------------------
 -- Which chain rows have the step line: "mine" (yours and the picked one; the default), "open" (not completed) or "all".
 ns.CHAIN_ROWS = { mine = true, open = true, all = true }

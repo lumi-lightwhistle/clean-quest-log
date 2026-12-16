@@ -4,6 +4,7 @@
 -- slider, choice, inset), label, note, light (the part of the log it lights, ns.OptionsLight), get / set (the setting's
 -- own, Settings/), and when it only matters in some state, gate (a function) or questie, with needs (the tooltip).
 -- Title knots are left out: Map mode never draws them (UI/Frame/FrameArt.lua).
+-- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 
 ----------------------------------------

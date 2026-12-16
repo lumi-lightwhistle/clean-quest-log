@@ -59,6 +59,47 @@ instance).
   page squeeze at 0.9, 15 Dec: the text, the pinned medallions and Blizzard's pinned rewards block all kept size and
   place). On a frame that clips, it hides the icons inside while it plays. Text scaled any other way steps and wobbles
   (it is redrawn at whole pixel sizes), so presses keep the text still: squeeze art, darken, sink 1 unit.
+- No `TextureCoordTranslation` animation; `C_AddOnProfiler` exists (14 Dec; decisions.md "The cleanup").
+- `MAX_WATCHABLE_QUESTS` is nil: use `Constants.QuestWatchConsts.MAX_QUEST_WATCHES` (12 Dec; decisions.md "The
+  test-and-fix pass" 4).
+- No letter spacing in FontStrings, no italic Friz, no "→" in the fonts (a box) (12-13 Dec; decisions.md "Design
+  round build A" 8, "The chain panel's tabs").
+- Short slanted `CreateLine` lines draw as specks or not at all: use Textures with 8-argument texcoords
+  (`Logic.Stripe`, in git history; probed 12 Dec).
+- No `GetFactionInfoByID`: use `C_Reputation.GetFactionDataByID` (13 Dec; `TrayLists.lua`).
+- Item names come late: redraw on `GET_ITEM_INFO_RECEIVED`; read the name at hover time (13 Dec; `TrayTabs.lua`).
+- A clear `SetCursor` texture shows as a black box; `UI_RESIZE_CURSOR` has no left-right twin; Edit Mode never
+  changes the cursor (13 Dec; decisions.md "Pane sizes and long titles", "Non-goals").
+- Text snaps to whole screen pixels, textures don't: move text and its icons by whole pixels (`ns.XPPixel`) (15 Dec;
+  decisions.md "The rewards pinned").
+- A Translation animation on a frame that clips does nothing; a frame shown while its parent's Scale plays draws as a
+  small square: show it first (15 Dec; `SwapPress.lua`).
+- Blizzard's frame art is in CASC, not loose files: use its atlases (probe first); ship none (14 Dec; decisions.md
+  "MM3 built").
+- No reduce-motion CVar; Blizzard's log swaps list and quest at once and plays sound 856 on a row and on Back
+  (15 Dec; decisions.md "Swap's open and back").
+- Non-power-of-two TGAs draw (the 48 x 48 beads, 13 Dec); REPEAT-wrapped ones stay power of two.
+
+## Blizzard's world map, docked (12-15 Dec 2026)
+The first four are taint traps: each breaks the map or Esc.
+- Forever's log is the map's side panel `QuestMapFrame`. Only the game's secure code may shut it (no C API does;
+  `C_Map.OpenWorldMap` only shows the map); our `HideUIPanel` doesn't taint but is refused in combat (13-15 Dec;
+  `MapDockPanel.lua`).
+- Zooming, minimising or maximising the map from add-on code taints its canvas for the session; pins shown in combat
+  then call the protected `SetPassThroughButtons` tainted (14 Dec; `MapDock.lua`).
+- `PingQuestID` and a data provider's `PingPin` acquire pins from the calling code (14 Dec; `MapPing.lua`).
+- `RegisterGameMenuEscHandler` runs its `table.sort` in our code, so the game's Esc handlers run tainted
+  (`SpellStopCasting` refused); Esc is a catcher in `UISpecialFrames` (14 Dec; `App/Keys.lua`).
+- Toplevel frames of one strata draw in raise order (`GetRaisedFrameLevel`), not by frame level (14 Dec; `ns.Stack`
+  in `Window.lua`).
+- `DrawBlob` draws an area only for quests with a shape (classic ones such as 128 have none), and an empty draw can't
+  be told; canvas levels: fog 2006, blob 2007, pins 2023 up (14 Dec; `MapMarks.lua`).
+- `WorldMapNavBarTemplate` draws a 3-unit inset border outside its frame; `WorldMapTrackingOptionsButton` is anchored
+  LEFT to the nav bar's RIGHT, +10, -2 (14 Dec; `MapDock.lua`).
+- A HelpTip parented to our Back button draws under the docked map; the atlas
+  `newplayertutorial-icon-mouse-rightbutton` exists (14 Dec; `Swap.lua`).
+- No instance maps: `C_Map.GetMapInfo` is nil for each; raw tiles load from
+  `Interface\WorldMap\<Name>\<Name><floor>_<1..12>`; `ns.MapContext` shows the entrance zone's (12 Dec probes).
 
 ## Questie and QuestieDB (BUILD-NOTES, M3 and "After M3")
 - Questie gives some quests object finishers / givers only. 79008 is finished by 2 objects (first 415106), so its
@@ -76,7 +117,23 @@ instance).
 - `Questie.Turnin` returns nil until Questie is ready (nothing half-loaded is cached); `Questie.BecameReady()` (true
   once; drops every cache) runs at the start of `ns.RenderAll` and in the 0.1 s ticker, which re-renders.
 - "A Dark Threat Looms": all 7 steps share the title, so they merge into one "1-7." row (PLAN 4.11 line 400).
+- Questie knows a dungeon quest's floor (ZoneDB), never its spot: in BRD 0 of 104 NPC spawns have x, y (all -1, -1)
+  (12 Dec probes; build E in decisions.md).
+- QuestieDB gives the header faction 469 "Alliance" a share of every capital's reputation: leave out header factions
+  with no standing (13 Dec; `TrayLists.lua`).
+- A quest's `zoneOrSort` is its log header, not where you go: use the objectives' spawns and trigger areas, then the
+  NPCs' zones (13 Dec; `Q.StepPlaces`).
+- 225 of 5,338 QuestieDB objectives open with "<Giver> wants you to" (or needs / would like / wishes); the step line
+  drops it (14 Dec; `DrawerRules.lua`).
 
 ## The test stub
 More stub facts (`GetNumLines`, text width, the `·` escapes in `boxes.lua`) are in `docs/agents/workflow.md`,
 "Mock and tool facts"; what the stub models is in `docs/testing.md`.
+
+## Checking in game, and tools (12-15 Dec 2026)
+- `/reload` loads a file newly named in the `.toc` (12 and 15 Dec). New TGAs: the notes say /reload too (a new TGA
+  checked after a /reload, 14 Dec); AGENTS.md step 4 still says restart.
+- `Screenshot()` in a `C_Timer` callback saves nothing; in `/run`, `format('%s', bool)` fails silently: print 1 or 0
+  (15 Dec).
+- Zooms blur thin lines and can be stale: measure rows at native size in the saved JPG (15 Dec).
+- Python's text mode writes CRLF on Windows; files here keep exact bytes (`* -text`): write bytes (14 Dec).

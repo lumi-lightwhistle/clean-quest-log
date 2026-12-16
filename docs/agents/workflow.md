@@ -9,29 +9,28 @@ numpy 2.5.5, Pillow 13.0.0): `make_art.py --check` compares bytes.
 
 | Command | What it does |
 |---|---|
-| `python tools/prereview.py` | Every offline check below plus the lints; prints failures and one summary line. `--full` adds the break check, `-v` lists the warnings. Exit 0 / 1. |
+| `python tools/prereview.py` | Every offline check below plus the lints; prints failures and one summary line. `--full` adds the break check. Exit 0 / 1. |
 | `python tools/runtests.py [suite ...] [-v]` | The offline suites. Quiet by default (one line per suite, the total, each failure with its error); `-v` lists every passing test. |
 | `python tools/check_lua.py [--self-test]` | Structure (balanced blocks and brackets) of every Lua file (the add-on's, found by discovery, and the tests'), and the scope-aware globals check of the `.toc`'s files (Lua 5.1 bytecode). A new game global goes in `tools/globals.txt`, or is read with `rawget(_G, name)` when it may be missing. |
 | `python tools/check_toc.py [--self-test]` | The `.toc` lists every add-on Lua file (every `*.lua` outside `tools`, `tests`, `docs` and hidden folders) and each exists; Interface 16001; saved-variable names; OptionalDeps. |
-| `python tools/golden.py [name ...] [--update]` | The golden frame trees (8 states) and the dispatch trace in `tests/golden/`: prints every difference from today's code. `--update` only for a deliberate new baseline. |
+| `python tools/golden.py [name ...] [--update]` | The golden frame trees and the dispatch trace in `tests/golden/`: prints every difference from today's code. `--update` only for a deliberate new baseline. |
+| `python tools/where.py NAME ...` | Where a name is defined (aliases too), the lines that use it, the suites that mention it and its map. |
 | `python tools/locals.py FILE FIRST-LAST` | The file-locals those lines use from the rest of their file: run it before moving them. |
 | `python tools/shotdiff.py ...` | The in-game pixel check: region rects, noise floor, before / after diff, the motion burst (`docs/probes.md`); `--self-test` runs offline. |
-| `python tools/make_art.py [--check]` | Writes `Media/*.tga` from `tools/art-src/` and the mock's CSS; `--check` regenerates every texture and compares bytes (25/25). |
-| `python tools/break_check.py [suite ...] [--show]` | Shows each suite failing on a named assertion with its rule broken (a text found once across the add-on, changed in a temporary copy that must still load); writes `tests/break-log.txt`. |
+| `python tools/make_art.py [--check]` | Writes `Media/*.tga` from `tools/art-src/` and the mock's CSS; `--check` regenerates every texture and compares bytes. |
+| `python tools/break_check.py [suite ...] [--show]` | Shows each suite failing on a named assertion with its rule broken (a text found once across the add-on, changed in memory; the add-on must still load); updates its suites' lines in `tests/break-log.txt`. |
 | `python tools/repomap.py [--check]` | Writes `docs/REPOMAP.md` (index) and `docs/map/*.md` (one per area); `--check` fails when any is out of date. prereview rewrites them. |
 | `python tools/profile.py [--check]` | Widget and API calls per user action on the stub; `--check` against `tests/perf-budget.json` (prereview and CI run it); `--write-budget` after a deliberate change. |
 | `python tools/media_usage.py` | Which `Media/` textures the code loads, names or never uses. |
 | `python tools/sync_game.py [--apply]` | Compares the shipped files with the installed add-on; `--apply` copies the changed ones; `--remove PATH` deletes an installed leftover. |
+| `python tools/cqt_drift.py [CQT folder]` | Read only, by hand: how far CQL's copies of Clean Quest Tracker code have drifted from CQT (its version, how alike each pair is, API names one side lacks). |
 | `python tools/make_chain_fixtures.py [QuestieDB folder]` | Rewrites `tests/fixtures/chains.lua` from the installed QuestieDB (read only), with the mock's `tools/reference/questdb.py`. |
-| `python tools/boxes_fixture.py` | Rewrites `tests/fixtures/boxes.lua` from `tools/mock-boxes.json`. |
-| `tools/extract_boxes.js`, `tools/rasterise_svgs.js` | Run in the Browser pane on the mock served by `tools/devserver.py`; they post `tools/mock-boxes.json` and `tools/art-src/<name>.png`. |
+| `tools/rasterise_svgs.js` | Runs in the Browser pane on the mock served by `tools/devserver.py`; posts `tools/art-src/<name>.png`. |
 
-`tools/img.py` and `tools/luacheck.py` are libraries for the above; `tools/reference/` holds the mock's own
-`questdb.py` and `gen_data.py` (read only). `tools/art-src/` also keeps copies of make_art's two outside inputs: the
-mock's `ico_elite.png` (the game's group icon) and Clean Quest Tracker's `Media/Settings.tga` (the user's own art).
+`tools/luacheck.py` is check_lua's library; `tools/reference/` holds the mock's own `questdb.py` (read only; its
+`gen_data.py` is in the mock's folder). `tools/art-src/` keeps make_art's outside inputs, listed in its docstring.
 
-prereview's lints follow the restructure: each lint is a warning until the milestone set in `ERROR_FROM` and an
-error from then on. Raise `MILESTONE` at the top of `tools/prereview.py` when a milestone starts.
+Every prereview lint's hits are errors.
 
 ## The method (from BUILD-NOTES §3)
 1. Read the plan's section and the mock's code for the piece (slices by line number), then write the Lua.
@@ -43,21 +42,12 @@ error from then on. Raise `MILESTONE` at the top of `tools/prereview.py` when a 
 3. Static checks: `python tools\check_lua.py` (structure + scope-aware globals; a new game global must be added to
    `tools\globals.txt`, or read with `rawget(_G, name)` when it may be missing), `python tools\check_toc.py`,
    `python tools\make_art.py --check`. `python tools\prereview.py` runs all of these at once.
-4. Copy only changed files to the installed add-on, `...\_forever_\Interface\AddOns\CleanQuestLog\` (the full path is
-   in `CLAUDE.local.md`; compare with `cmp` first). Tell the user which applies: **`/reload` is enough** for changed
-   Lua; **a full game restart** is needed for new files (TOC change) or new/changed TGAs.
+4. Copy and reload as `AGENTS.md` step 4 says (`tools/sync_game.py`; `--verify` after copying).
 5. Check in game (below), fix, re-copy, `/reload`, recheck.
 
-During the restructure nothing is copied to the game folder until the one in-game pass after R9
-(`docs/history/RESTRUCTURE-PLAN.md` §6, "Unattended run"): the installed build stays the pre-restructure code.
-
 ## Driving the game (computer use)
-- **Never call `open_application` on WoW.** It is always open. Grants needed: "World of Warcraft" (full; that is
-  the launcher), **then "wow.exe"** (full: the game window belongs to it; without it the game is hidden from
-  screenshots), and "File Explorer" (click tier). If keys are blocked because another window is in front, click once
-  on the game at a neutral spot (`CLAUDE.local.md`), or ask the user; if it is Discord's in-game overlay, wait a
-  minute and retry the screenshot (it blanks captures only while full screen; up to ~5 minutes), then ask the user
-  to turn it off. If focus is lost, stop and ask. On this machine the user skill `wow-ingame-check` has the steps.
+- **Never call `open_application` on WoW.** It is always open. On this machine the user skill `wow-ingame-check`
+  has the routine: the grants in order, a blank screenshot or a refused key, focus lost (stop and ask).
 - Probes can reach the add-on's namespace as `CleanQuestLog._internal` (e.g. `.F.chainRows`, `.Questie.Quest(id)`).
   `/run print(CleanQuestLog._internal.lastError)` should print nil (`Data/Snapshot.lua` stores a failed read's error
   there).
@@ -69,9 +59,10 @@ During the restructure nothing is copied to the game folder until the one in-gam
 - Don't press Enter while a game popup is up (`docs/agents/quirks.md`).
 
 ## The Claudex loop (Codex reviews, read only)
-- Multi-step work starts with a written plan. Codex reviews it read-only; revise and send it again until Codex
-  answers "Verdict: Go" (at most 5 rounds for a plan). Build only after that and the user's go-ahead. Then Codex
-  inspects the code, read-only, at most 2 rounds. Codex only reads; it never edits.
+- Ask the user, for each piece of work, whether Codex reviews it (their rule since 12 Dec). If yes: Codex reviews
+  the written plan read-only; revise and send it again until Codex answers "Verdict: Go" (at most 5 rounds). Build
+  only after that and the user's go-ahead. Then Codex inspects the code, read-only, at most 2 rounds. Codex never
+  edits.
 - From `WoW Forever Add-ons`: `python .claude/hooks/codex_plan_review.py --plan-file <plan.md>` prints the review
   (about 45 s; set `PYTHONIOENCODING=utf-8`, or a non-cp1252 character in the review crashes the print, though the
   review is still saved). The same script runs as a PreToolUse hook on ExitPlanMode: the first submission comes back
@@ -86,7 +77,7 @@ slice. Never open fixtures, `tools/mock-boxes.json`, PNG/TGA or `tests/break-log
 `index.html` only by line ranges. Tests run quiet; prereview prints failures only. Pixel checks by shotdiff numbers
 (`tools/shotdiff.py`); one look at a zoom (scale 0.5) after every code milestone, as BUILD-NOTES §3 asks,
 and another whenever shotdiff reports a change. A cheaper subagent for wide searches. One milestone per session,
-fresh context, the handoff in `docs/STATUS.md` (40 lines max). Keep `AGENTS.md` stable (prompt cache). Batch
+fresh context, the handoff in `docs/STATUS.md`. Keep `AGENTS.md` stable (prompt cache). Batch
 independent calls. No read-deny rules in `.claude/settings.json` (the user chose none, D4).
 
 ## Mock and tool facts (from BUILD-NOTES §6)
@@ -94,8 +85,8 @@ independent calls. No read-deny rules in `.claude/settings.json` (the user chose
   `xpTip` 646, `detailHTML` 657, `renderDrawer` 667, `setDrawer` 682, `syncDrawer` 683, `renderAll` 689,
   `select` 693, `toast` 702, list handlers 708-725, `setSearch` 728, tooltips ~790-805. CSS: list 58-76, page
   77-128, drawer 129-160, ideas 240-290.
-- Dev server: `.claude\launch.json` in `WoW Forever Add-ons` has `cql-tools` (port 8766, serves the mock and
-  tools) and `clean-quest-log-mockup` (port 8765). Start with the browser pane's `preview_start` by name.
+- Dev servers: `.claude\launch.json` in `WoW Forever Add-ons`: `cql-tools` (port 8766, serves the mock and tools),
+  `clean-quest-log-mockup` (8765) and three rounds' sites. Start one with the browser pane's `preview_start` by name.
 - Headless Chrome render of the mock (for side-by-sides): `chrome.exe --headless=new --force-device-scale-factor=1.5
   --window-size=2400,1500 --user-data-dir=<scratchpad>\chrome-prof` (Chrome's path: `CLAUDE.local.md`); it renders at
   the mock's "Fit" zoom 1.13, so rescale by 1.2 / 1.13. The mock's Game size is CSS zoom 1.2.

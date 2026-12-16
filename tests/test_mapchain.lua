@@ -12,11 +12,7 @@ local function open(sel, db, want)
 	return ns
 end
 
-local function rel(ns, region)
-	local wl, wt = WOW.AbsRect(ns.frame)
-	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
-end
+local rel = T.box
 
 -- A quest in the log with no chain.
 local function single(ns)

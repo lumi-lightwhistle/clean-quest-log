@@ -5,7 +5,7 @@ local ADDON, ns = ...
 -- The public table: CleanQuestTracker calls CleanQuestLog.OpenQuest(questID) through pcall.
 local API = rawget(_G, "CleanQuestLog") or {}
 CleanQuestLog = API
-API._internal = ns -- for the offline tests only; nothing in the add-on reads it
+API._internal = ns -- the in-game /run probes (docs/probes.md) reach the namespace here; nothing in the add-on reads it
 
 ----------------------------------------
 -- Secret values: every number from the game passes this before arithmetic; a secret skips that update.

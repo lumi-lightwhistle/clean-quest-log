@@ -46,6 +46,7 @@ UI\Frame\MapPlace.lua
 UI\Frame\MapDock.lua
 UI\Frame\MapDockPanel.lua
 UI\Frame\MapDockWatch.lua
+UI\Frame\MapDockOnce.lua
 UI\Frame\MapMarks.lua
 UI\Frame\MapPing.lua
 UI\Header\TitleBar.lua
@@ -66,6 +67,7 @@ UI\Page\PageBlocks.lua
 UI\Page\PageLinks.lua
 UI\Page\PageRewards.lua
 UI\Page\PageRewardsPin.lua
+UI\Page\PagePlate.lua
 UI\Page\PageRewardsBz.lua
 UI\Page\PageInk.lua
 UI\Page\ReadAloud.lua

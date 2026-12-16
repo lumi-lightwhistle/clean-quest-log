@@ -15,19 +15,9 @@ local function open(db, sel, cdb)
 	return ns
 end
 
-local function rel(ns, region)
-	local wl, wt = WOW.AbsRect(ns.frame)
-	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
-end
+local rel = T.box
 
-local function rowFor(ns, id)
-	for _, row in ipairs(ns.F.rows) do
-		if row:IsShown() and row.data and row.data.kind == "quest" and row.data.q.id == id then
-			return row
-		end
-	end
-end
+local rowFor = T.rowFor
 
 -- A drawn quest row other than the selected one, and its quest.
 local function otherRow(ns)
@@ -75,7 +65,7 @@ end
 ----------------------------------------
 -- The setting
 ----------------------------------------
-T.test("the setting: saved, validated at load, unknown values dropped; the cog's radios shut the menu", function()
+T.test("the setting: saved, validated at load, unknown values dropped; the choice lays it out at once", function()
 	local ns = open({ mapSel = "swap" })
 	T.eq(CleanQuestLogDB.mapSel, "swap")
 	T.eq(ns.MapSel(), "swap")
@@ -84,18 +74,16 @@ T.test("the setting: saved, validated at load, unknown values dropped; the cog's
 	ns = open({ mapSel = "stack" })
 	T.eq(CleanQuestLogDB.mapSel, nil, "an unknown value dropped at load")
 	T.eq(ns.MapSel(), "split", "the default")
-	local m = T.FakeMenu()
-	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
-	local sel = m.Block(m.Find(m.items, "Layout").items, "Picking a quest")
-	T.eq(#sel, 2, "Layout > Picking a quest")
-	T.eq(sel[1].text, "Split list and quest")
-	T.eq(sel[2].text, "Swap (like Blizzard)")
-	T.ok(sel[1].isSel(), "split by default")
-	T.eq(sel[2].setSel(), MenuResponse.CloseAll, "it re-lays the panel out: the menu shuts")
+	local sel = T.Setting(ns, "Opening a quest").segs
+	T.eq(#sel, 2, "General > Opening a quest")
+	T.eq(sel[1].label:GetText(), "Under the list")
+	T.eq(sel[2].label:GetText(), "In its place")
+	T.ok(sel[1].fill:IsShown(), "split by default")
+	sel[2]:Click()
 	T.eq(CleanQuestLogDB.mapSel, "swap")
+	T.ok(sel[2].fill:IsShown() and not sel[1].fill:IsShown(), "In its place picked")
 	T.eq(ns.F.page:IsShown(), false, "laid out at once: the list alone")
 	near(rel(ns, ns.F.list), box(ns), "the list")
-	MenuUtil, MenuResponse = nil, nil
 end)
 
 ----------------------------------------

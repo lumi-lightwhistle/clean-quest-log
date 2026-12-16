@@ -1,6 +1,6 @@
 """Makes every shipped texture in Media/ (PLAN.md 4.14). Not installed with the add-on.
 
-    python tools/make_art.py           write Media/*.tga
+    python tools/make_art.py           write Media/*.tga and the XP bar's Media/Themes/default/xp_*.tga
     python tools/make_art.py --check   every TGA present, 32-bit, descriptor 8, expected size, and regenerating it
                                        gives the same bytes (exit 1 otherwise)
 
@@ -13,8 +13,9 @@ Sources:
 - PartyIcon.tga is CleanQuestTracker's Media/PartyIcon.tga (its party badge's icon; the
   chain rows' party count, 12 Dec 2026), likewise from tools/art-src/PartyIcon.tga. Search.tga is CleanQuestTracker's
   Media/Search.tga (its search glass; the list header's search, 13 Dec 2026), likewise from tools/art-src/Search.tga.
-- EliteIcon.tga is the mock's ico_elite.png (the game's own group icon), used only if the atlas is missing; read from
+- EliteIcon.tga is the mock's ico_elite.png (the game's own group icon), drawn for group and elite quests; read from
   the copy kept in tools/art-src/ico_elite.png.
+- The XP bar's tube, divider and level 60 stone: see "the XP bar" below.
 - GripRod.tga is Codex's painted scroll rod (../CQL-session-prompts/32-grip-art/gen/out/g4-rod.png), trimmed into
   tools/art-src/grip_rod.png.
 - MedalRing.tga is Codex's painted bronze medallion ring (../CQL-session-prompts/33-rewards/gen/out/medal.png, trimmed
@@ -185,19 +186,9 @@ def page_burn():
 
 
 def stone_edges():
-    return radial_mod(834.0, 539.0, 256, 256, 1.18, 0.96, 0.5, 0.42,
+    return radial_mod(834.0, 539.0, 128, 128, 1.18, 0.96, 0.5, 0.42,  # a smooth vignette: 128 is plenty
                       [(0.0, (255, 255, 255), 0.0), (0.58, (255, 255, 255), 0.0), (0.88, (70, 46, 24), 0.5),
                        (1.0, (40, 24, 10), 0.78)])
-
-
-def swatch_dash():
-    # .sw.s3: 9 x 9, radius 2, 1px dashed #e8f6fb (as the outline), on 16 x 16 at 16/9 px per unit.
-    x, y = grid(9.0, 9.0, 16, 16)
-    outer = rrect_sdf(x, y, 0, 0, 9, 9, 2)
-    border = (outer <= 0) & (outer > -1.0)
-    along = np.where(np.abs(y - 4.5) > np.abs(x - 4.5), x, y)
-    a = (border & ((along % 6.0) < 3.0)).astype(np.float64)
-    return down(solid(hexrgb("e8f6fb"), a))
 
 
 def gold_seam():
@@ -280,41 +271,6 @@ def path_dash():
     return down(solid(np.ones(3), a))
 
 
-def map_area():
-    # The map's objective area (the mock's .area): an ellipse filled with a radial red, rgba(150,24,8) at 30 % in the
-    # middle, 18 % at 75 %, 6 % at the rim, and a 0.8-unit dashed rim rgba(110,14,4,.85); drawn on a 40-unit square in
-    # 128 px and stretched to each area's box in game (the dashes stretch with it).
-    x, y = grid(40.0, 40.0, 128, 128)
-    d = np.sqrt((x - 20.0) ** 2 + (y - 20.0) ** 2) / 20.0
-    a = np.interp(d, [0.0, 0.75, 1.0], [0.30, 0.18, 0.06])
-    a = np.where(d <= 1.0, a, 0.0)
-    img = np.zeros(x.shape + (4,))
-    img[..., :3] = np.array([150, 24, 8]) / 255.0
-    img[..., 3] = a
-    ang = np.arctan2(y - 20.0, x - 20.0)
-    dash = ((ang + np.pi) * 20.0 % 4.0) < 2.2
-    rim = (d <= 1.0) & (d > 1.0 - 0.8 / 20.0) & dash
-    img[rim, :3] = np.array([110, 14, 4]) / 255.0
-    img[rim, 3] = 0.85
-    return down(img)
-
-
-def map_pointer():
-    # A pin held on the map's edge points the way it lies (the mock's .ea:after): a gold #ffd100 wedge 4.5 long and 6.4
-    # across, pointing right, with a dark edge; on an 8-unit square in 32 px, rotated in game.
-    x, y = grid(8.0, 8.0, 32, 32)
-    tip, base, half = 6.25, 1.75, 3.2
-    t = (x - base) / (tip - base)
-    inside = (t >= 0) & (t <= 1) & (np.abs(y - 4.0) <= half * (1 - t))
-    edge = (t >= -0.12) & (t <= 1.08) & (np.abs(y - 4.0) <= half * (1 - t) + 0.55) & ~inside
-    img = np.zeros(x.shape + (4,))
-    img[edge, :3] = 0.0
-    img[edge, 3] = 0.75
-    img[inside, :3] = hexrgb("ffd100")
-    img[inside, 3] = 1.0
-    return down(img)
-
-
 
 def section_plate():
     im = Image.open(os.path.join(SRC, "SectionPlate.tga")).convert("RGBA")
@@ -334,8 +290,8 @@ def cap_line():
 
 def copied_png(name, size):
     # A header-ux round 2 cut (../CQL-session-prompts/11-header/work/art2.py: from the game's own close box), kept
-    # in tools/art-src: drawn into the top-left of a size x size canvas (the button face is 36 px, the client wants
-    # powers of two; the code crops it with texture coordinates), its clear pixels bled.
+    # in tools/art-src: drawn into the top-left of a size x size canvas (the button face is 36 px; the code crops it
+    # with texture coordinates), its clear pixels bled.
     im = Image.open(os.path.join(SRC, name + ".png")).convert("RGBA")
     out = np.zeros((size, size, 4))
     a = np.asarray(im, dtype=np.float64) / 255.0
@@ -388,31 +344,6 @@ def lock_glyph(unlocked, size=64):
     out[..., 3] = small[..., 3]
     out[..., :3] = rgbp / np.maximum(small[..., 3:4], 1e-6)
     return bleed(out)
-
-
-def grip_pill(w=16, h=64):
-    # The grab pill on each draggable border while the lock is open (13 Dec 2026, after M3): a dark capsule with a
-    # rim and three ridges at its middle, the grip of a handle, in Edit Mode's blue (Colors.lua editBlue, the same day;
-    # gold before). Drawn at 4x and averaged down.
-    from PIL import ImageDraw
-    k = SS
-    W, H = w * k, h * k
-    rim = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(rim).rounded_rectangle((0, 0, W - 1, H - 1), radius=W // 2, fill=255)
-    body = Image.new("L", (W, H), 0)
-    b = int(1.6 * k)
-    ImageDraw.Draw(body).rounded_rectangle((b, b, W - 1 - b, H - 1 - b), radius=W // 2 - b, fill=255)
-    ridge = Image.new("L", (W, H), 0)
-    d = ImageDraw.Draw(ridge)
-    for i in (-1, 0, 1):
-        cy = H // 2 + i * 7 * k
-        d.rounded_rectangle((4 * k, cy - k, W - 1 - 4 * k, cy + k), radius=k, fill=255)
-    a_rim, a_body, a_ridge = (np.asarray(m, dtype=np.float64) / 255.0 for m in (rim, body, ridge))
-    gold, dark = np.array([0x3f, 0xb0, 0xff]) / 255.0, np.array([21, 17, 12]) / 255.0  # gold: the rim's colour, blue
-    rgb = np.where(a_body[..., None] > 0.5, dark, gold) * np.ones((H, W, 3))
-    rgb = rgb * (1 - a_ridge[..., None]) + gold * a_ridge[..., None]
-    alpha = a_rim * np.where(a_body > 0.5, np.maximum(0.88, a_ridge), 1.0)
-    return down(np.dstack([rgb, alpha]))
 
 
 def grip_rod(w=1024, h=32):
@@ -576,16 +507,104 @@ def count_badge(n=64):
 
 
 # name -> (maker, width, height); a maker of None means a byte-for-byte copy (COPIES: PartyIcon, Search).
+# ---------------------------------------------------------------------------------------------------- the XP bar
+# Its tube, divider and level 60 stone (Media/Themes/default/: the frame goldens and tests/test_theme.lua record those
+# paths), moved from tools/themes/xp_final.py unchanged: they keep that tool's 0..255 pipeline (its own bleed, resize
+# and TGA writer), so their bytes stay the same. The stone's master: tools/art-src/themes/default/xp/s60_fill.png.
+XP_SRC = os.path.join(SRC, "themes", "default", "xp")
+
+
+def xp_tga(a):
+    h, w = a.shape[:2]
+    px = np.clip(np.round(a), 0, 255).astype(np.uint8)
+    head = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, w, h, 32, 8)
+    return head + px[::-1, :, [2, 1, 0, 3]].tobytes()
+
+
+def xp_bleed(a):
+    """Transparent pixels take their visible neighbours' colour (no dark fringe under bilinear filtering)."""
+    out = a.copy()
+    for _ in range(8):
+        al = out[..., 3] > 0
+        acc = np.zeros(out.shape[:2] + (3,)); n = np.zeros(out.shape[:2])
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            sh = np.roll(np.roll(out, dy, 0), dx, 1); m = np.roll(np.roll(al, dy, 0), dx, 1)
+            acc += sh[..., :3] * m[..., None]; n += m
+        fill = (~al) & (n > 0) & (out[..., :3].sum(axis=2) == 0)
+        out[fill, :3] = acc[fill] / n[fill, None]
+    return out
+
+
+def xp_rs(a, w, h):
+    """Resize premultiplied, so transparent pixels don't bleed dark into the edges."""
+    w, h = max(1, int(round(w))), max(1, int(round(h)))
+    al = a[..., 3:4] / 255.0
+    pm = np.concatenate([a[..., :3] * al, a[..., 3:4]], axis=2)
+    r = np.dstack([np.asarray(Image.fromarray(pm[..., c].astype(np.float32), mode="F").resize((w, h), Image.LANCZOS))
+                   for c in range(pm.shape[2])])
+    al2 = np.clip(r[..., 3:4], 0, 255) / 255.0
+    rgb = np.where(al2 > 1e-3, r[..., :3] / np.maximum(al2, 1e-3), 0)
+    return np.concatenate([np.clip(rgb, 0, 255), np.clip(r[..., 3:4], 0, 255)], axis=2)
+
+
+# dark bottom edge, as a tube lit from above. Uniform along x. TUBE_TOP / TUBE_BOT: the edges' light; TUBE_PEAK: where
+# it is brightest (0 top, 1 bottom).
+TUBE_W, TUBE_H = 4, 32  # uniform along x, drawn stretched: 4 columns are as good as 256
+TUBE_TOP, TUBE_BOT, TUBE_PEAK = 0.68, 0.76, 0.76
+
+
+def tube_profile(n=TUBE_H):
+    """The light of each of n rows, top to bottom: a cos^2 ease from each edge to the peak (flat at the edges and at
+    the peak, so no row stands out as a line)."""
+    t = (np.arange(n) + 0.5) / n
+    up = TUBE_TOP + (1 - TUBE_TOP) * np.cos(np.pi / 2 * (TUBE_PEAK - t) / TUBE_PEAK) ** 2
+    dn = TUBE_BOT + (1 - TUBE_BOT) * np.cos(np.pi / 2 * (t - TUBE_PEAK) / (1 - TUBE_PEAK)) ** 2
+    return np.where(t <= TUBE_PEAK, up, dn)
+
+
+def xp_tube():
+    out = np.full((TUBE_H, TUBE_W, 4), 255.0, np.float32)
+    out[..., :3] = np.round(tube_profile() * 255)[:, None, None]
+    return out
+
+
+# The game-look bar's divider (D4, the user's pick, 14 Dec 2026; ..\\CQL-session-prompts\\xp-game-bar\\dividers.html): 5 x 23
+# screen pixels, drawn 1:1 from the footer seam's lit bronze (top) through the bar to the bottom lip's (bottom),
+# lifted a little in its top third as the lip is lit; across: dark edge, lit, brightest, mid, dark edge. In the top-left
+# of an 8 x 32 texture (the Lua's texture coordinates take 5 x 23).
+DIV_W, DIV_H = 5, 23
+DIV_TOP, DIV_BOT = (178, 138, 72), (168, 118, 56)
+DIV_ACROSS = (0.42, 0.88, 1.12, 0.78, 0.38)
+
+
+def xp_divider():
+    a = np.zeros((32, 8, 4), np.float32)
+    for y in range(DIV_H):
+        t = y / (DIV_H - 1)
+        lift = 1 + 0.18 * max(0.0, 1 - abs(t - 0.3) / 0.3)
+        c = [(DIV_TOP[i] * (1 - t) + DIV_BOT[i] * t) * lift for i in range(3)]
+        for x, f in enumerate(DIV_ACROSS):
+            a[y, x, :3] = [min(255.0, int(v * f)) for v in c]
+            a[y, x, 3] = 255
+    return a
+
+
+def xp_stone60():
+    """The level 60 stone channel: its master at 2048 x 32 (drawn 640 x 12 units a repeat, the mock's background-size)."""
+    a = np.asarray(Image.open(os.path.join(XP_SRC, "s60_fill.png")).convert("RGBA")).astype(np.float32)
+    r = xp_rs(a, 2048, 32)
+    r[..., 3] = np.where(r[..., 3] >= 252, 255, r[..., 3])
+    r[r[..., 3] < 1] = 0
+    return r
+
+
 TEXTURES = {
-    "RuleKnot": (from_svg("knot"), 64, 16),
-    "RuleEnd": (from_svg("end"), 16, 16),
     "PageBurn": (page_burn, 256, 256),
-    "StoneEdges": (stone_edges, 256, 256),
+    "StoneEdges": (stone_edges, 128, 128),
     "CornerGuard": (from_svg("corner"), 32, 32),
     "TitleKnot": (from_svg("gknot"), 64, 16),
     "ChainLink": (chain_pair, 64, 64),
     "TrackedCheck": (from_svg("check"), 16, 16),
-    "SwatchDash": (swatch_dash, 16, 16),
     "PvPIcon": (from_svg("pvp"), 32, 32),
     "EliteIcon": (elite_icon, 32, 32),
     "GoldSeam": (gold_seam, 8, 8),
@@ -604,16 +623,16 @@ TEXTURES = {
     "GlyphPlus": (lambda: copied_png("g_plus", 64), 64, 64),
     "GlyphLock": (lambda: lock_glyph(False), 64, 64),
     "GlyphUnlock": (lambda: lock_glyph(True), 64, 64),
-    "GripPill": (grip_pill, 16, 64),
     "GripRod": (grip_rod, 1024, 32),
-    "MapArea": (map_area, 128, 128),
-    "MapPointer": (map_pointer, 32, 32),
     "SoftShadow": (soft_shadow, 32, 32),
     "RewardHollow": (reward_hollow, 128, 128),
     "MedalRing": (medal_ring, 64, 64),
     "CountBadge": (count_badge, 64, 64),
     "PartyIcon": (None, 64, 64),
     "Search": (None, 64, 64),
+    "Themes/default/xp_bar": (lambda: xp_tga(xp_bleed(xp_tube())), TUBE_W, TUBE_H),
+    "Themes/default/xp_divider": (lambda: xp_tga(xp_bleed(xp_divider())), 8, 32),
+    "Themes/default/xp_stone60": (lambda: xp_tga(xp_bleed(xp_stone60())), 2048, 32),
 }
 
 
@@ -622,6 +641,8 @@ def build(name):
     if maker is None:
         return open(COPIES[name], "rb").read()
     img = maker()
+    if isinstance(img, bytes):  # the XP bar's, written by its own pipeline
+        return img
     assert img.shape == (h, w, 4), (name, img.shape)
     return tga_bytes(img)
 

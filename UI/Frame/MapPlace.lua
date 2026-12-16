@@ -71,10 +71,6 @@ function ns.MapContext()
 	end
 	if S.obj == "end" and pl["end"] then
 		ctx.obj, ctx.tray = "end", "end"
-	elseif type(S.obj) == "number" and pl.objs[S.obj] then
-		local o = pl.objs[S.obj]
-		ctx.obj = o
-		ctx.tray = Logic.ObjTray(o, o.z and Q.ZoneName(o.z))
 	end
 	local chips = Logic.MapZones(pl)
 	if ctx.step then

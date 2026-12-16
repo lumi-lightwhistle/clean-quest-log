@@ -97,41 +97,6 @@ function K.PlaceText(fs, anchor, text, size, c, top, rowFont, left, right, room,
 	return w
 end
 
--- A bar: a black edge and rim outside the track, UI-StatusBar fill tinted. K.SetBar places it (units) and fills it.
-function K.MakeBar(parent)
-	local b = {}
-	b.edge = ns.Solid(parent, "BORDER", 0, 0, 0, 1, 1)
-	b.rim = ns.Solid(parent, "BORDER", C.barRim[1], C.barRim[2], C.barRim[3], 1, 2)
-	b.track = ns.Solid(parent, "BORDER", C.barTrack[1], C.barTrack[2], C.barTrack[3], 1, 3)
-	b.fill = parent:CreateTexture(nil, "ARTWORK")
-	b.fill:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
-	b.fill:SetVertexColor(C.barFill[1], C.barFill[2], C.barFill[3], 1)
-	return b
-end
-
-function K.SetBar(b, parent, x, y, w, h, frac)
-	local B = L.tray.bar
-	local e, r = B.rim + B.edge, B.rim
-	ns.Place(b.edge, parent, x - e, y - e, w + 2 * e, h + 2 * e)
-	ns.Place(b.rim, parent, x - r, y - r, w + 2 * r, h + 2 * r)
-	ns.Place(b.track, parent, x, y, w, h)
-	frac = math.max(0, math.min(1, frac or 0))
-	ns.Place(b.fill, parent, x, y, math.max(w * frac, 0.01), h)
-	b.fill:SetTexCoord(0, frac > 0 and frac or 0.01, 0, 1)
-	b.fill:SetShown(frac > 0)
-	for _, t in pairs(b) do
-		if t ~= b.fill then
-			t:Show()
-		end
-	end
-end
-
-function K.HideBar(b)
-	for _, t in pairs(b) do
-		t:Hide()
-	end
-end
-
 -- A rule: mapLine 75 %, faded over its ends, a black line (80 %) under it. K.SetRule places it (units).
 function K.MakeRule(parent)
 	local r = {}

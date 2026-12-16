@@ -28,6 +28,33 @@ T.test("window shown: boxes, absolute size and snapshot", function()
 	T.ok(text:find("abandon popup test: StaticPopup_Visible", 1, true), text)
 end)
 
+T.test("at another Scale the window's pixels are checked at that scale: 120% is 1.2 times the size, and passes",
+	function()
+		local text, fails, ns = run(nil, true, { scale = 120 })
+		T.near(ns.frame:GetScale() * ns.Layout.k, 1.2, 1e-9, "the window at 120%")
+		local mark, w, h, ew, eh = text:match("(%a+)|r window in pixels: [^\n]* size ([%d.]+) x ([%d.]+) %(expected "
+			.. "([%d.]+) x ([%d.]+)%)")
+		T.eq(mark, "ok", "the pixel line at 120%: " .. tostring(text:match("[^\n]*window in pixels[^\n]*")))
+		T.near(tonumber(w), 1962.4 * 1.2, 0.1, "1.2 times the 100% width in pixels")
+		T.near(tonumber(h), 1018.3 * 1.2, 0.1, "and height")
+		T.near(tonumber(ew), tonumber(w), 0.1, "expected so")
+		T.near(tonumber(eh), tonumber(h), 0.1)
+		T.eq(fails, 0, text)
+	end)
+
+T.test("a window drawn at another scale than its Scale setting fails the pixel line (100% set, 120% drawn)", function()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({})
+	ns.Show()
+	ns.frame:SetScale(1.2 / ns.Layout.k) -- rescaled behind the setting's back
+	local out, fails = ns.CheckLines()
+	local text = table.concat(out, "\n")
+	T.ok(text:find("FAIL|r window in pixels", 1, true),
+		"a window at the wrong scale is caught: " .. tostring(text:match("[^\n]*window in pixels[^\n]*")))
+	T.eq(fails, 1, text)
+end)
+
 T.test("the bar's channel fills the footer's section; no theme line; the chain's line while shut", function()
 	local text, fails = run(nil, true)
 	T.eq(fails, 0, text)

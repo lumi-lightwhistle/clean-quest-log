@@ -57,7 +57,7 @@ end
 -- The ring over the list's header
 ----------------------------------------
 -- The list's header runs under the ring, so the book gets its own frame over the panes and the border (ns.ApplyLevels:
--- L+26), cut to the ring's hole (Layout `ring`); in Classic the NineSlice's portrait corner and its gild go with it.
+-- L+26), cut to the ring's hole (Layout `ring`); the NineSlice's portrait corner and its gild go with it.
 function ns.BuildRing(f)
 	local ring = CreateFrame("Frame", nil, f)
 	F.ring = ring

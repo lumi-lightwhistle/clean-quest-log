@@ -119,8 +119,8 @@ local function shiftPage(x)
 end
 
 -- The panes as `now` has them, while a motion runs: the list over the page, each one's writing; the page's parts that
--- draw over the list (the pinned rewards' medallions, the press's wash) as the page shows under it; the header's row
--- with its view's writing.
+-- draw over the list (the pinned rewards' medallions, the plate's edge, the press's wash) as the page shows under it;
+-- the header's row with its view's writing.
 local function paint()
 	local s = now
 	F.list:SetAlpha(s.a)
@@ -130,6 +130,9 @@ local function paint()
 	local pin = F.rwPin
 	if pin and pin.clip then
 		pin.clip:SetAlpha(page)
+	end
+	if pin and pin.edge then -- the plate's gold edge and cast shadow (PagePlate.lua): ground, as the wash
+		pin.edge:SetAlpha(1 - s.a)
 	end
 	if F.pagePress then
 		F.pagePress:SetAlpha(1 - s.a)
@@ -160,6 +163,9 @@ local function finish()
 	local pin = F.rwPin
 	if pin and pin.clip then
 		pin.clip:SetAlpha(1)
+	end
+	if pin and pin.edge then
+		pin.edge:SetAlpha(1)
 	end
 	if F.pagePress then
 		F.pagePress:SetAlpha(1)

@@ -299,22 +299,3 @@ function Logic.TrayLayout(t, T)
 	p.h = math.max(T.min, y + T.foot)
 	return p
 end
-
--- The objectives that lead a chainless quest's panel (panel()): { done, total, rows = { { name, count, done, frac } },
--- text }, text only with no rows.
-function Logic.TrayGoals(goals, text)
-	local out = { done = 0, total = 0, rows = {} }
-	for _, g in ipairs(goals or {}) do
-		local need, have = g.need or 0, g.have or 0
-		local done = g.finished or (need > 0 and have >= need) or false
-		out.total = out.total + 1
-		out.done = out.done + (done and 1 or 0)
-		out.rows[#out.rows + 1] = { name = g.name ~= "" and g.name or g.text or "?", done = done,
-			count = need > 0 and (have .. "/" .. need) or (done and "done" or ""),
-			frac = need > 0 and math.min(1, have / need) or (done and 1 or 0) }
-	end
-	if out.total == 0 then
-		out.text = text or ""
-	end
-	return out
-end

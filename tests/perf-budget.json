@@ -1,11 +1,11 @@
 {
  "Login: load files + build every frame": {
   "widget": 4811,
-  "api": 192
+  "api": 193
  },
  "Warm-up after login (pre-draws the closed window)": {
   "widget": 3146,
-  "api": 492
+  "api": 567
  },
  "Idle 1 s, window closed": {
   "widget": 0,
@@ -29,18 +29,18 @@
  },
  "Open the window (L), first time": {
   "widget": 1412,
-  "api": 409
+  "api": 482
  },
  "Idle 1 s, window open (ticker, watchdog, OnUpdates)": {
-  "widget": 97,
-  "api": 156
+  "widget": 78,
+  "api": 6
  },
  "Idle 1 s, window open (again)": {
-  "widget": 97,
-  "api": 156
+  "widget": 78,
+  "api": 6
  },
  "One frame, window open and idle (OnUpdate pass)": {
-  "widget": 3,
+  "widget": 2,
   "api": 0
  },
  "Close the window": {
@@ -49,71 +49,71 @@
  },
  "Open the window again": {
   "widget": 1100,
-  "api": 44
+  "api": 45
  },
  "Select another quest (click its row)": {
-  "widget": 829,
-  "api": 110
+  "widget": 811,
+  "api": 111
  },
  "Select back (chain quest, drawer content)": {
   "widget": 1207,
-  "api": 65
+  "api": 66
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
-  "widget": 56,
-  "api": 847
+  "widget": 45,
+  "api": 1012
  },
  "10 x QUEST_LOG_UPDATE in one frame, window open (+0.55 s)": {
-  "widget": 69,
-  "api": 724
+  "widget": 58,
+  "api": 850
  },
  "Idle 0.55 s, window open (baseline for the two above)": {
-  "widget": 53,
-  "api": 15
+  "widget": 42,
+  "api": 0
  },
  "PLAYER_XP_UPDATE, window open": {
-  "widget": 5,
-  "api": 353
+  "widget": 4,
+  "api": 425
  },
  "UNIT_QUEST_LOG_CHANGED player, window open": {
-  "widget": 5,
-  "api": 354
+  "widget": 4,
+  "api": 426
  },
  "GET_ITEM_INFO_RECEIVED, window open": {
   "widget": 274,
   "api": 9
  },
  "QUEST_WATCH_LIST_CHANGED, window open": {
-  "widget": 6,
-  "api": 356
+  "widget": 5,
+  "api": 428
  },
  "Wheel one notch on the list (+0.25 s glide)": {
-  "widget": 382,
-  "api": 18
+  "widget": 368,
+  "api": 9
  },
  "Wheel one notch on the page (+0.25 s glide)": {
-  "widget": 81,
-  "api": 6
+  "widget": 76,
+  "api": 0
  },
  "Search: type 'the' (3 keystrokes)": {
-  "widget": 725,
+  "widget": 666,
   "api": 17
  },
  "Search: clear": {
-  "widget": 114,
+  "widget": 111,
   "api": 0
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 1058,
-  "api": 199
+  "widget": 841,
+  "api": 37
  },
  "Chain button: shut the chain": {
   "widget": 75,
-  "api": 19
+  "api": 4
  },
  "Chain button: open the chain": {
-  "widget": 374,
-  "api": 159
+  "widget": 365,
+  "api": 24
  },
  "Hover the XP bar 1 s": {
   "widget": 0,
@@ -128,11 +128,71 @@
   "api": 240
  },
  "Hover the XP bar 1 s (XPTips owner)": {
-  "widget": 194,
-  "api": 178
+  "widget": 95,
+  "api": 28
+ },
+ "GET_ITEM_INFO_RECEIVED, an item no quest shows, window open": {
+  "widget": 2,
+  "api": 0
+ },
+ "Open the settings window, first time": {
+  "widget": 5771,
+  "api": 184
+ },
+ "Close the settings window": {
+  "widget": 74,
+  "api": 0
+ },
+ "Open the settings window again": {
+  "widget": 403,
+  "api": 1
+ },
+ "Close the settings window again": {
+  "widget": 74,
+  "api": 0
  },
  "Close the window (end)": {
   "widget": 13,
   "api": 1
+ },
+ "OpenQuest from the closed window (another quest)": {
+  "widget": 1236,
+  "api": 58
+ },
+ "Close the window (after OpenQuest)": {
+  "widget": 14,
+  "api": 1
+ },
+ "Map: login": {
+  "widget": 4930,
+  "api": 196
+ },
+ "Map: warm-up after login": {
+  "widget": 3184,
+  "api": 565
+ },
+ "Map: open the window (the map docks: 2 deliveries)": {
+  "widget": 1377,
+  "api": 57
+ },
+ "Map: idle 1 s, map docked": {
+  "widget": 298,
+  "api": 46
+ },
+ "Map: select another quest (the map follows)": {
+  "widget": 834,
+  "api": 112
+ },
+ "Map: relayout once (one step of the grip's drag)": {
+  "widget": 330,
+  "api": 8
+ },
+ "Map: close the window": {
+  "widget": 46,
+  "api": 3
+ },
+ "Map: open again (the map docks again)": {
+  "widget": 647,
+  "api": 30
  }
 }

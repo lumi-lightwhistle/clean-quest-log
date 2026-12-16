@@ -64,6 +64,5 @@ function L.CutFooter(cut)
 	end
 	L.win.h, L.fbg.h, L.bot.y = L.win.h - d, L.fbg.h - d, L.bot.y - d
 	S.foot, S.b0 = S.bot, S.bot
-	L.footCut = d
 	return d
 end

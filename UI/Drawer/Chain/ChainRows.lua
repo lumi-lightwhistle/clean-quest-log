@@ -119,7 +119,7 @@ local function fillParty(row, n, size, r, y)
 	return r + row.party:GetStringWidth() / L.k + P.gap + P.icon + P.clear
 end
 
--- True when row r has the step line (the cog menu, ns.ChainRows).
+-- True when row r has the step line (a setting, ns.ChainRows).
 local function twoLines(r, picked)
 	local m = ns.ChainRows()
 	return r.state == "current" or picked or m == "all" or (m == "open" and r.state ~= "done")

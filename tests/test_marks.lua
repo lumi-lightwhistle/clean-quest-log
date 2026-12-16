@@ -1,10 +1,10 @@
 -- marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest areas on Blizzard's docked map
 -- (UI/Frame/MapMarks.lua), the picked quest and a hovered list row's quest alike. The setting (db.mapAreas) saved and
--- validated, the old fields cleared, "bz" without Questie; its radios, the hover checkbox and the zoom note in the cog's
--- Map group (a greyed line without Questie); Questie: a glow per open spawn point in the shown zone (the pick's
--- stronger; capped); Blizzard: the game's area (our QuestPOIFrame), only where the game has a POI; Both; the hover
--- skipped when it is the pick; never doubled: Questie's own glow, the game's super-tracked area; nothing while the
--- map shows another zone or isn't docked, back when it is.
+-- validated, the old fields cleared, "bz" without Questie; its choice, the hover switch and the Zoom note on the
+-- settings window's Map page (greyed without Questie); Questie: a glow per open spawn point in the shown zone (the
+-- pick's stronger; capped); Blizzard: the game's area (our QuestPOIFrame), only where the game has a POI; Both; the
+-- hover skipped when it is the pick; never doubled: Questie's own glow, the game's super-tracked area; nothing while
+-- the map shows another zone or isn't docked, back when it is.
 
 local AZ, AZ_UI = 16, 1447
 local DESO, DESO_UI = 405, 1443
@@ -128,6 +128,12 @@ local function shownGlows(ns)
 end
 
 -- What shows: "pick" / "hover" blobs as their DrawBlob ids, glows by alpha ("pick n, hover n").
+-- A row hover reaches the map on the docked map's next tick (ns.MarkHover).
+local function hover(ns, id)
+	ns.MarkHover(id)
+	WOW.NextFrame()
+end
+
 local function shown(ns)
 	local parts = {}
 	for _, kind in ipairs({ "pick", "hover" }) do
@@ -183,43 +189,43 @@ T.test("the setting: one choice, validated, unset until picked; the old fields c
 	T.eq(ns.MapAreas(), "both", "back with Questie")
 end)
 
-T.test("the cog: Map > Show quest areas with Questie / Blizzard / Both, hover, the zoom note; no Questie group", function()
-	local m = T.FakeMenu()
+T.test("Map: quest areas with Questie / Blizzard / Both, redrawn at once; the hover mark; the Zoom note", function()
 	local ns = dockOpen(nil, { 92069 })
-	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
-	local map = m.Find(m.items, "Map").items
-	T.eq(m.Shape(map), "t:Show quest areas with | r:Questie | r:Blizzard | r:Both | -- | c:Hovering a quest in the"
-		.. " list shows it on the map | b:The game's map can't be zoomed by add-ons")
-	T.eq(m.Find(m.items, "Questie"), nil, "no Questie group")
-	T.eq(map[7].enabled, false, "the zoom note, greyed")
-	local areas = m.Block(map, "Show quest areas with")
-	T.ok(areas[1].isSel(), "Questie by default")
+	local areas = T.Setting(ns, "Show quest areas with")
+	T.eq(#areas.segs, 3)
+	T.ok(T.Choice(areas, "Questie").fill:IsShown(), "Questie by default")
 	T.eq(shown(ns), "pick glow 4", "the pick's glow")
-	T.eq(areas[2].setSel(), MenuResponse.Refresh, "the menu stays open")
+	T.Choice(areas, "Blizzard"):Click()
 	T.eq(CleanQuestLogDB.mapAreas, "bz")
 	T.eq(shown(ns), "pick area 92069", "redrawn at once: the game's area")
-	T.eq(areas[3].setSel(), MenuResponse.Refresh)
+	T.Choice(areas, "Both"):Click()
 	T.eq(CleanQuestLogDB.mapAreas, "both")
 	T.eq(shown(ns), "pick area 92069; pick glow 4")
-	T.eq(map[6].setSel(), MenuResponse.Refresh)
+	T.Setting(ns, "Mark the quest you point at"):Click()
 	T.eq(CleanQuestLogDB.mapHover, "off")
-	MenuUtil, MenuResponse = nil, nil
+	-- the Map page's Zoom note: the game's map can't be zoomed by add-ons
+	local zoom
+	for _, P in ipairs(ns.OPTION_PAGES) do
+		for _, g in ipairs(P.name == "Map" and P.groups or {}) do
+			for _, r in ipairs(g.rows) do
+				zoom = zoom or r.kind == "inset" and r.parts[2][2]
+			end
+		end
+	end
+	T.ok(zoom and zoom:find("add-ons can't zoom it", 1, true), "the Zoom note")
 end)
 
-T.test("the cog without Questie: no radios, one greyed line; no error", function()
-	local m = T.FakeMenu()
+T.test("the settings window without Questie: quest areas greyed on Blizzard's, the game's area; no error", function()
 	local ns = dockOpen(nil, { 92069 })
 	Questie = nil
-	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
-	local map = m.Find(m.items, "Map").items
-	T.eq(m.Shape(map), "b:Quest areas: the game's own (Questie adds every quest) | c:Hovering a quest in the list"
-		.. " shows it on the map | b:The game's map can't be zoomed by add-ons")
-	T.eq(map[1].enabled, false, "greyed")
-	T.eq(#map[1].items, 0)
+	local areas = T.Setting(ns, "Show quest areas with")
+	T.ok(areas.blocker:IsShown(), "greyed")
+	T.ok(T.Choice(areas, "Blizzard").fill:IsShown(), "Blizzard's lit")
+	T.Choice(areas, "Questie"):Click()
+	T.eq(CleanQuestLogDB.mapAreas, nil, "Questie can't be picked")
 	ns.RenderMarks()
 	T.eq(shown(ns), "pick area 92069", "the game's area")
 	T.eq(ns.lastError, nil)
-	MenuUtil, MenuResponse = nil, nil
 end)
 
 ----------------------------------------
@@ -263,19 +269,44 @@ T.test("hover with the game's areas: a quest row under the pointer shows its are
 	end
 	T.ok(row, "6805's row")
 	row:GetScript("OnEnter")(row)
+	WOW.NextFrame()
 	T.eq(shown(ns), "pick area 92069; hover area 6805", "its area, and the pick's")
 	T.eq(blob(ns, "hover").fillAlpha, ns.C.markBlob.hover[1], "dimmer than the pick")
 	T.ok(ns.C.markBlob.hover[1] < ns.C.markBlob.pick[1])
 	row:GetScript("OnLeave")(row)
+	WOW.NextFrame()
 	T.eq(shown(ns), "pick area 92069", "cleared on leave")
-	ns.MarkHover(3509)
+	hover(ns, 3509)
 	T.eq(shown(ns), "pick area 92069", "a quest the game has no POI for here: nothing")
-	ns.MarkHover(92069)
+	hover(ns, 92069)
 	T.eq(shown(ns), "pick area 92069", "the pick itself: nothing more")
-	ns.MarkHover(nil)
+	hover(ns, nil)
 	ns.SetMapHover("off")
 	row:GetScript("OnEnter")(row)
+	WOW.NextFrame()
 	T.eq(shown(ns), "pick area 92069", "off: nothing for the hover")
+end)
+
+T.test("a row hover reaches the map on its next tick, once however many rows the pointer crossed; locked, too", function()
+	local ns = dockOpen(nil, { 92069, 6805 })
+	ns.MarkHover(6805)
+	T.eq(shown(ns), "pick glow 4", "nothing drawn by the hover itself")
+	ns.MarkHover(92069)
+	ns.MarkHover(3509)
+	ns.MarkHover(6805) -- a sweep over rows within one frame
+	WOW.NextFrame()
+	T.eq(shown(ns), "pick glow 4; hover glow 1", "the last row's, on the next tick")
+	hover(ns, nil)
+	-- the map locked in combat (a secure frame hung on it by someone): the dock moves nothing; the marks still follow
+	WorldMapFrame.IsProtected = function()
+		return true
+	end
+	WOW.EnterCombat()
+	hover(ns, 6805)
+	T.eq(shown(ns), "pick glow 4; hover glow 1", "drawn by the locked map's tick")
+	hover(ns, nil)
+	T.eq(shown(ns), "pick glow 4", "and cleared")
+	WOW.LeaveCombat()
 end)
 
 ----------------------------------------
@@ -283,7 +314,7 @@ end)
 ----------------------------------------
 T.test("each choice draws the pick and the hover the same way: Questie glow, Blizzard area, Both", function()
 	local ns = dockOpen(nil, { 92069, 6805 })
-	ns.MarkHover(6805)
+	hover(ns, 6805)
 	T.eq(shown(ns), "pick glow 4; hover glow 1", "Questie (the default): glows only, never the blue area")
 	local g = shownGlows(ns)
 	T.near(g[1].x, 40 / 100 * CW, 0.01, "the pick first")
@@ -302,18 +333,18 @@ T.test("each choice draws the pick and the hover the same way: Questie glow, Bli
 	T.ok(gf:GetFrameLevel() > blob(ns, "pick"):GetFrameLevel(), "the glows over both areas")
 	T.eq(gf:IsMouseEnabled(), false, "take no mouse")
 	-- the hover skipped when it is the pick; another zone's quest, a ready one: nothing
-	ns.MarkHover(92069)
+	hover(ns, 92069)
 	T.eq(shown(ns), "pick area 92069; pick glow 4", "the hover is the pick: drawn once")
-	ns.MarkHover(3509)
+	hover(ns, 3509)
 	T.eq(shown(ns), "pick area 92069; pick glow 4", "Desolace's beast: not on this map")
-	ns.MarkHover(6804)
+	hover(ns, 6804)
 	T.eq(shown(ns), "pick area 92069; pick glow 4", "ready: nothing to do")
-	ns.MarkHover(nil)
+	hover(ns, nil)
 	-- a quest the game has no area for still glows (classic quests): 6805 picked
 	ns.SelectQuest(6805)
 	T.eq(shown(ns), "pick area 6805; pick glow 1")
 	ns.SetMapHover("off")
-	ns.MarkHover(92069)
+	hover(ns, 92069)
 	T.eq(shown(ns), "pick area 6805; pick glow 1", "hover off: nothing for the hover")
 end)
 
@@ -332,7 +363,7 @@ T.test("glow: capped at L.mm.marks.max a draw, the pick's and the hover's togeth
 	ns.Show()
 	w.deliver()
 	w.deliver()
-	ns.MarkHover(6805)
+	hover(ns, 6805)
 	T.eq(#shownGlows(ns), ns.Layout.mm.marks.max, "400, no more")
 	T.eq(shown(ns), "pick glow 4; hover glow 396", "the pick's first")
 	T.eq(ns.Layout.mm.marks.max, 400)
@@ -346,7 +377,7 @@ T.test("Questie's own glow: no glow of ours for its focused quest with always-gl
 	Questie.db = { profile = { alwaysGlowMap = true }, char = { TrackerFocus = 6805 } }
 	T.eq(ns.Questie.GlowsQuest(6805), true)
 	T.eq(ns.Questie.GlowsQuest(92069), false, "another quest")
-	ns.MarkHover(6805)
+	hover(ns, 6805)
 	T.eq(shown(ns), "pick area 92069; hover area 6805; pick glow 4", "Questie glows 6805 already: ours skipped")
 	Questie.db.char.TrackerFocus = "92069 1" -- one objective of the pick focused
 	T.eq(ns.Questie.GlowsQuest(92069), true, "the string form")
@@ -377,7 +408,7 @@ end)
 
 T.test("the game's super-tracked quest: no area of ours for it (either API form, redrawn on change); none present", function()
 	local ns = dockOpen({ mapAreas = "both" }, { 92069, 6805 })
-	ns.MarkHover(6805)
+	hover(ns, 6805)
 	T.eq(shown(ns), "pick area 92069; hover area 6805; pick glow 4; hover glow 1", "no super-tracking API: both drawn")
 	C_SuperTrack = { GetSuperTrackedQuestID = function()
 		return 92069
@@ -423,7 +454,7 @@ T.test("no Questie: the game's areas whatever is saved, never a glow; nothing of
 	w.deliver()
 	T.eq(ns.Questie.Loaded(), false)
 	T.eq(ns.MapAreas(), "bz", "bz whatever is saved")
-	ns.MarkHover(6805)
+	hover(ns, 6805)
 	T.eq(#shownGlows(ns), 0, "no glow")
 	-- nothing of Questie's at all: nothing drawn, no error
 	QuestieLoader, LibQuestieDB = nil, nil
@@ -434,7 +465,7 @@ T.test("no Questie: the game's areas whatever is saved, never a glow; nothing of
 	ns.Show()
 	w.deliver()
 	w.deliver()
-	ns.MarkHover(6805)
+	hover(ns, 6805)
 	T.eq(shown(ns), "", "nothing")
 	T.eq(ns.lastError, nil)
 end)
@@ -453,7 +484,7 @@ T.test("another zone browsed: ours hidden; back on the quest's zone: redrawn; re
 	WOW.NextFrame()
 	T.ok(host:IsShown(), "back")
 	T.ok(blob(ns, "pick"), "drawn again")
-	ns.MarkHover(6805)
+	hover(ns, 6805)
 	ns.Hide()
 	T.eq(host:IsShown(), false, "released with the window")
 	T.eq(ns.MapMarks.hover, nil, "the hover forgotten")

@@ -33,9 +33,36 @@ function I.Build()
 	end
 end
 
+-- A build step failing at login: the error goes on to the game's error handler, one chat line says so, and the
+-- half-built window stands down (ns.frame unset), so L, the redirect, Toggle and OpenQuest leave the game's own quest
+-- log in charge (the user's pick, 15 Dec 2026). Before, the add-on stayed half-built and silent.
+local function failed(err)
+	ns.lastError = err
+	local handler = rawget(_G, "geterrorhandler")
+	if handler then
+		handler()(err)
+	end
+	return err
+end
+
+local function standDown()
+	if ns.frame then
+		ns.frame:Hide()
+		ns.frame = nil
+	end
+	if I.keyOwner and not InCombatLockdown() then
+		ClearOverrideBindings(I.keyOwner)
+	end
+	I.keyOwner, I.pendingKeys = nil, nil
+	ns.Print("couldn't start, so the game's own quest log is in use. /reload tries again.")
+end
+
 ns.On("PLAYER_LOGIN", function()
-	I.Build()
-	I.StartWarmUp()
+	if xpcall(I.Build, failed) then
+		I.StartWarmUp()
+	else
+		standDown()
+	end
 end)
 ns.On("UPDATE_BINDINGS", function()
 	if I.keyOwner then

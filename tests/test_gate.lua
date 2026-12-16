@@ -20,13 +20,7 @@ local function counter(ns, name)
 	return n
 end
 
-local function rowFor(ns, id)
-	for _, row in ipairs(ns.F.rows) do
-		if row:IsShown() and row.data.kind == "quest" and row.data.q.id == id then
-			return row
-		end
-	end
-end
+local rowFor = T.rowFor
 
 T.test("an event that changes nothing keeps the model and draws nothing", function()
 	local ns = open()
@@ -40,7 +34,7 @@ T.test("an event that changes nothing keeps the model and draws nothing", functi
 	WOW.Advance(0.6)
 	T.eq(ns.M, M, "the same model")
 	T.eq(drawn[1], 0, "nothing redrawn")
-	WOW.Advance(2.1)
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.eq(drawn[1], 0, "the watchdog stays still too")
 end)
 
@@ -85,7 +79,7 @@ T.test("XP alone moves the bar and the tray; a level change takes the full path"
 	T.eq(drawn[1], 0, "no full redraw")
 	T.eq(bar[1], 1, "the bar once")
 	T.eq(tray[1], ns.DrawerIsOpen() and 1 or 0, "the tray when the pane shows")
-	WOW.Advance(2.1)
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.eq(drawn[1], 0, "the watchdog agrees")
 	-- crossing a level: the list's colours depend on it
 	WOW.player.level, WOW.player.xp = WOW.player.level + 1, 10
@@ -110,13 +104,14 @@ T.test("hidden, task, bounty and repeated entries never make the watchdog rebuil
 	ns.Show()
 	WOW.RunTimers()
 	local drawn = counter(ns, "OnModel")
-	WOW.Advance(2.1)
+	local watch = ns.Input.WATCH_EVERY
+	WOW.Advance(2 * watch + 0.1)
 	T.eq(drawn[1], 0, "two idle watchdog ticks: no rebuild")
 	WOW.quests[2].objectives[1][2] = 1 -- a hidden quest's count moves
-	WOW.Advance(2.1)
+	WOW.Advance(watch + 0.1)
 	T.eq(drawn[1], 0, "a hidden quest's change draws nothing")
 	WOW.quests[1].objectives[1][2] = 2
-	WOW.Advance(1.1)
+	WOW.Advance(watch + 0.1)
 	T.eq(drawn[1], 1, "a shown quest's change rebuilds")
 end)
 

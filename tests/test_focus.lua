@@ -33,13 +33,7 @@ local function open(sel)
 	return ns, st
 end
 
-local function rowFor(ns, id)
-	for _, row in ipairs(ns.F.rows) do
-		if row:IsShown() and row.data.kind == "quest" and row.data.q.id == id then
-			return row
-		end
-	end
-end
+local rowFor = T.rowFor
 
 local function quests(ns)
 	local out = {}
@@ -151,6 +145,51 @@ T.test("at the watch limit the icon still focuses, untracked, and the game's red
 	T.eq(said[1], ("You can only track %d quests."):format(#WOW.watches))
 	local row = rowFor(ns, id)
 	T.ok(row.poiGlow:IsShown() and not row.check:IsShown(), "lit, its box empty")
+end)
+
+T.test("with no watch limit given the game's own 25 holds; a new player's watches can't be removed (as CQT)", function()
+	QuestUtil.CanRemoveQuestWatch = function() -- the game's own check: false in the New Player Experience
+		return false
+	end
+	local ns = open()
+	C_QuestLog.GetNumQuestWatches = function()
+		return 25
+	end
+	QUEST_WATCH_TOO_MANY = "You can only track %d quests."
+	local said = {}
+	UIErrorsFrame = { AddMessage = function(_, text)
+		said[#said + 1] = text
+	end }
+	local free
+	for _, row in ipairs(quests(ns)) do
+		if not ns.IsTracked(row.data.q.id) then
+			free = row.data.q.id
+		end
+	end
+	T.eq(ns.ToggleTrack(free), false, "nothing added at 25")
+	T.ok(not ns.IsTracked(free))
+	T.eq(said[1], "You can only track 25 quests.")
+	T.ok(ns.IsTracked(SIDE))
+	T.eq(ns.F.track:IsEnabled(), false, "the footer's Track greyed on a held watch (SIDE: tracked and selected)")
+	local held
+	for _, row in ipairs(quests(ns)) do
+		if ns.IsTracked(row.data.q.id) then
+			held = row.data.q.id
+		end
+	end
+	T.eq(ns.TrackClick(held), false, "the tick box can't untrack it")
+	withShift(function()
+		click(ns, held, "poi")
+	end)
+	T.ok(ns.IsTracked(held), "nor the icon's shift-click: still tracked")
+	local m = T.FakeMenu()
+	WOW.RunScript(rowFor(ns, held), "OnClick", "RightButton")
+	T.eq(m.Find(m.items, "Untrack").enabled, false, "the row menu's Untrack greyed")
+	QuestUtil.CanRemoveQuestWatch = function()
+		return true
+	end
+	T.eq(ns.TrackClick(held), true)
+	T.ok(not ns.IsTracked(held), "untracked once the game allows it")
 end)
 
 T.test("focus set elsewhere (the tracker, the map) lights the row; the tick box tracks and untracks", function()

@@ -15,7 +15,6 @@
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
-local F = ns.F
 
 local P = { spots = {} } -- the marked turn-in: sel, ui, x, y, ready, at (asked), play (a ping waits), shown
 ns.MapPing = P

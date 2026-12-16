@@ -336,23 +336,22 @@ function Q.FactionMask()
 	return Logic.FACTION_MASK[faction or ""]
 end
 
-local chainCache = {}
+-- A read that failed stays FAILED till the next Q.Reset (each rebuild), flagged on every read: Q.HasChain keeps none.
+local chainCache, FAILED = {}, {}
 function Q.Chain(id)
-	if not id then
+	local c = id and chainCache[id]
+	if c == FAILED then
+		Q.chainFailed = id
 		return nil
-	end
-	local c = chainCache[id]
-	if c ~= nil then
+	elseif c ~= nil or not (id and Q.Ready()) then
 		return c or nil
 	end
-	if not Q.Ready() then
-		return nil
-	end
 	local ok, res = pcall(Logic.Chain, id, accessor, Q.FactionMask())
-	c = ok and res or false
-	chainCache[id] = c
-	Q.chainFailed = not ok and id or Q.chainFailed -- Q.HasChain doesn't keep a failed read
-	return c or nil
+	if not ok then
+		res, Q.chainFailed = FAILED, id -- Q.HasChain doesn't keep a failed read
+	end
+	chainCache[id] = res or false
+	return res ~= FAILED and res or nil
 end
 
 -- Whether quest id is on a chain (the list's mark): kept until Questie becomes ready, never filled before.

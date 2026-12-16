@@ -6,10 +6,10 @@ local L = ns.Layout
 ----------------------------------------
 -- Pane widths: L.SetWidths re-derives every box that follows the list's, the page's or the chain pane's width
 ----------------------------------------
--- Core/Layout.lua's boxes are the mock's, at its widths (MOCK, the tests' geometry). DEFAULT: list 287.6, page 327.8
--- (text 283.7), chain 290.2; 632.7 wide shut, 926.3 open.
+-- Core/Layout.lua's boxes are the mock's, at its widths (MOCK, the tests' geometry). DEFAULT: the chain pane's in game
+-- (L.SetMapLayout, Core/Layout/MapMode.lua).
 L.MOCK_WIDTHS = { list = 394.035, page = 424.665, chain = 254.6 }
-L.DEFAULT_WIDTHS = { list = 287.6, page = 327.8, chain = 290.2 }
+L.DEFAULT_WIDTHS = { chain = 290.2 }
 -- add = { [box key] = { [field] = delta } }: each field's current value, { [box key] = { [field] = value } }.
 local function takeBase(add)
 	local b = {}
@@ -80,7 +80,6 @@ end
 -- Text keeps its size. Height fields (y / h) never
 -- meet width fields (x / w), so the two calls stack in either order.
 L.MOCK_HEIGHT = 554.4
-L.DEFAULT_HEIGHT = 554.4
 
 -- Each box's mock value, kept the first time L.SetHeight runs.
 local baseH

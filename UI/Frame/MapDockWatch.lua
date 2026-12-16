@@ -32,18 +32,36 @@ local function watching(on)
 		driver = CreateFrame("Frame")
 		D.driver = driver
 	end
-	driver:SetScript("OnUpdate", on and D.Tick or nil)
+	driver:SetScript("OnUpdate", (on or D.presized) and D.Tick or nil) -- a presize not yet taken or put back: kept on
 end
 
 -- The shown map into the slot (windowed or maximised, its quest panel parked if a request left it open), the game making
 -- its zoom levels for the slot's size, at the view's map; at the map the game shows after D.KeepView (a request for the
--- map itself, App/Redirect.lua).
-local function take(w, view)
+-- map itself, App/Redirect.lua). fresh: our open presized it (D.Open), the map, art and slot are the last dock's
+-- (D.Same; SP1): no set when the game's show already made the view (D.Fits); one when its show left another map's fresh
+-- view (the map's OnShow runs after our open's set and shows the player's map: in game 16 Dec 2026), as the refresh's
+-- second set would; any other take sets it afresh.
+local function take(w, view, ours, fresh)
+	if D.Locked(w) then -- the window opens without it; docked once combat ends (D.Tick; the user's pick, 15 Dec 2026)
+		D.lockWait = { take = true, ours = ours } -- ours: our own open showed it (shut after combat if the window goes)
+		watching(true)
+		ns.RenderMapBand(F.mapCtx) -- the slot's note
+		return
+	end
 	local keep = D.keepView
 	D.keepView = nil
 	D.Dock(w)
 	watching(true)
-	D.Refresh(not keep and view and view.ui or w:GetMapID())
+	local ui, shown = not keep and view and view.ui or w:GetMapID(), w:GetMapID()
+	local same = fresh and D.Same(w, ui)
+	if same and D.Fits(w, ui) then
+		D.Remember(w, ui)
+	elseif same and shown ~= ui and D.Fits(w, shown) then
+		D.SecureMap(ui) -- from a fresh view of another map, at the slot's size: the refresh's second set alone
+		D.Remember(w, ui)
+	else
+		D.Refresh(ui)
+	end
 end
 
 -- The next take keeps the map the game shows (not the quest's).
@@ -58,6 +76,12 @@ function D.Open(view)
 		return
 	end
 	D.closed = nil
+	if D.lockWait or D.Locked(w) then -- a locked map is neither opened nor taken in combat: it joins once combat ends
+		D.lockWait = D.lockWait or {}
+		D.lockWait.take = true
+		watching(true)
+		return
+	end
 	if w:IsShown() then
 		take(w, view)
 		return
@@ -66,8 +90,12 @@ function D.Open(view)
 		D.opening.view = view
 		return
 	end
+	local fresh = D.Presizable(w, view and view.ui) -- nothing changed since the last dock: sized for it first
+	if fresh then
+		D.Presize(w)
+	end
 	D.HoldCVars()
-	D.opening = { at = GetTime(), view = view }
+	D.opening = { at = GetTime(), view = view, fresh = fresh }
 	watching(true)
 	D.SecureMap(view and view.ui)
 end
@@ -80,7 +108,16 @@ function D.Close()
 		D.opening.cancel = true -- the game's open is already on its way: shut it when it shows (D.Tick)
 		return
 	end
-	local docked = D.saved ~= nil
+	local docked, waited = D.saved ~= nil, D.lockWait
+	if not docked then
+		D.lockWait = nil -- a take waiting on combat: the window went first
+	elseif D.Locked(w) then -- it can't be moved in combat: put back (and shut) once combat ends, by D.Tick
+		D.lockWait = { release = true, asIs = keep, shut = not keep }
+		ns.MapMarks.Clear(true)
+		D.key, D.closed = nil, nil
+		watching(true)
+		return
+	end
 	if docked and ns.InCombat() then
 		D.Park() -- a panel the game opened this very frame: out of sight too while the map can't be shut
 	end
@@ -96,6 +133,10 @@ function D.Close()
 		end
 	end
 	D.Unpark()
+	if waited and waited.ours and not docked and w and w:IsShown() then
+		D.shutAfterCombat = true -- the map our own open showed in combat: shut once combat ends, as a docked one is
+		watching(true)
+	end
 end
 
 -- After a close in combat: the map shut once combat ends (unless docked again first), then its panel put back.
@@ -114,8 +155,44 @@ local function shutAfterCombat(w)
 	end
 end
 
+-- A locked map in combat (D.Locked: a secure frame hung on it by someone) is never opened, moved or shut by us: what
+-- the window wants waits here for combat's end (D.lockWait): take (the window shows: the map joins then), release (the
+-- window went while it was docked: put back, as D.Close does, asIs and shut as there), or both (the window back after
+-- the game shut or maximised it). Out of combat the map isn't locked (in game, 15 Dec 2026).
+local function lockWait(w, t)
+	if D.Locked(w) then
+		return
+	end
+	D.lockWait = nil
+	if t.release then
+		if ns.InCombat() then
+			D.Park()
+		end
+		D.Release(t.asIs)
+		if t.shut and not t.take and w:IsShown() then
+			if ns.InCombat() then
+				D.shutAfterCombat = true -- refused now (D.Close)
+			else
+				HideUIPanel(w)
+			end
+		end
+		D.Unpark()
+	end
+	if t.take and ns.frame and ns.frame:IsShown() then
+		D.key = nil
+		ns.RenderDrawer() -- D.Render opens or takes the map now
+	end
+	if not (D.Busy() or D.shutAfterCombat) then
+		watching(false)
+	end
+end
+
 function D.Tick()
 	local w = D.Map()
+	if D.lockWait then
+		lockWait(w, D.lockWait)
+		return
+	end
 	if D.shutAfterCombat then
 		shutAfterCombat(w)
 	end
@@ -134,7 +211,7 @@ function D.Tick()
 				end
 				return
 			end
-			take(w, o.view)
+			take(w, o.view, true, o.fresh)
 		elseif GetTime() - o.at > D.WAIT then
 			D.opening = nil
 			D.FreeCVars()
@@ -145,12 +222,19 @@ function D.Tick()
 		return
 	end
 	if not D.saved then
+		if D.presized and not D.Locked(w) and not (D.shutAfterCombat and w:IsShown()) then
+			D.Unsize(w) -- presized but never docked: its own size back (the watch stays on till then: watching)
+		end
 		if not D.shutAfterCombat then
 			watching(false)
 		end
 		return
 	end
 	if not w:IsShown() then -- the game shut it (M, Esc, another panel): the window goes with it, as one piece
+		if D.Locked(w) then
+			ns.Hide() -- D.Close puts the map back once combat ends
+			return
+		end
 		D.Release()
 		D.Unpark()
 		watching(false)
@@ -160,6 +244,10 @@ function D.Tick()
 	if D.Maxed(w) ~= D.saved.max then
 		if D.Maxed(w) then -- the game maximised it (M on a windowed map): this window steps aside
 			D.keep = true
+			if D.Locked(w) then
+				ns.Hide() -- D.Close lets it go as the game placed it, once combat ends
+				return
+			end
 			D.Release(true)
 			D.Unpark() -- the game hid its panel to maximise
 			watching(false)
@@ -169,6 +257,7 @@ function D.Tick()
 		D.saved.max = false -- the game shrank it for its quest panel (a request): it stays docked, the panel parked
 	end
 	if D.Locked(w) then -- a secure frame hung on the map by someone: not moved in combat
+		ns.MapMarks.Sync(F.mapCtx) -- our marks still follow the hover
 		return
 	end
 	D.Park()
@@ -207,7 +296,13 @@ function D.Render(ctx)
 		D.key = key
 		view = D.ViewFor(ctx)
 	end
-	if D.saved then
+	local t, w = D.lockWait, D.Map()
+	if t and t.release and D.saved and w and w:IsShown() and D.Maxed(w) == D.saved.max then
+		D.lockWait, t = nil, nil -- the window back before combat ended, the map still in its slot: it stays
+	end
+	if t then
+		t.take = true -- waiting for combat's end: the map (put back first if the game shut or maximised it) joins then
+	elseif D.saved then
 		if view then
 			D.Focus(view)
 		end
@@ -224,6 +319,9 @@ end
 
 -- The words on the slot while the game's map isn't in it (nil when it is).
 function D.Note()
+	if D.lockWait and D.lockWait.take then
+		return "The map joins once combat ends."
+	end
 	if D.saved then
 		return nil
 	end
@@ -244,7 +342,7 @@ function D.Redock()
 		return
 	end
 	D.broken = nil
-	if D.saved and not w:IsShown() then
+	if D.saved and not w:IsShown() and not D.Locked(w) then
 		D.Release()
 		D.Unpark()
 	end

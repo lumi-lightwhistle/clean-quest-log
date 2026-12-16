@@ -3,6 +3,7 @@
 -- pages under "Window" and "Parts", the open page's section links under its button (the Show sections switch at the
 -- column's foot); the top bar the page's name; the foot Reset to defaults (a second click confirms) and Done. Made on
 -- first use as a child of the log, so it shows, hides and scales with it: one Esc shuts both (ns.Stack's one piece).
+-- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local F = ns.F

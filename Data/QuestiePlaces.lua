@@ -1,7 +1,7 @@
 -- Clean Quest Log: the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table
--- (ZoneDB), and whether Questie is loaded and glows a quest on the map itself (the cog's Questie section, the map's
--- hover glow; here because Data/Questie.lua is at its size limit). Extends ns.Questie. Every read is pcall'd or
--- rawget'd; nothing is cached until Questie is ready.
+-- (ZoneDB), and whether Questie is loaded and glows a quest on the map itself (the settings window's Questie rows,
+-- the map's hover glow; here because Data/Questie.lua is at its size limit). Extends ns.Questie. Every read is
+-- pcall'd or rawget'd; nothing is cached until Questie is ready.
 local _, ns = ...
 local Q = ns.Questie
 local L = ns.Layout
@@ -168,28 +168,6 @@ function Q.Dungeon(zid)
 	return out
 end
 
--- The uiMapID this client has for zone zid: its own, else a dungeon's entrance zone's (instance maps are missing).
-function Q.MapFor(zid)
-	local ui = Q.UiMap(zid)
-	local get = C_Map and C_Map.GetMapInfo
-	local function exists(m)
-		if not (m and get) then
-			return false
-		end
-		local ok, info = pcall(get, m)
-		return ok and type(info) == "table"
-	end
-	if exists(ui) then
-		return ui, zid
-	end
-	local d = Q.Dungeon(zid)
-	local door = d and d.zoneID and Q.UiMap(d.zoneID)
-	if exists(door) then
-		return door, d.zoneID
-	end
-	return nil
-end
-
 ----------------------------------------
 -- Where a chain step takes you (the chain panel's Route and Overview; Logic.StepAt)
 ----------------------------------------
@@ -271,7 +249,7 @@ end
 ----------------------------------------
 -- Questie itself: loaded, and glowing a quest's map icons on its own
 ----------------------------------------
--- True when Questie (the add-on, not its database alone) is loaded: the cog's Questie section shows.
+-- True when Questie (the add-on, not its database alone) is loaded: the settings window's Questie rows work.
 function Q.Loaded()
 	return type(rawget(_G, "Questie")) == "table"
 end

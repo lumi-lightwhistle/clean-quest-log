@@ -1,6 +1,7 @@
 -- Clean Quest Log: the settings window's parts, drawn as Clean Quest Tracker draws its own (its UI/Options.lua): the
 -- drawing helpers, the section labels, the rows (a switch, a slider, a choice, a boxed note) and the greyed state. The
 -- window (UI/Options/OptionsWindow.lua) builds its pages (UI/Options/OptionsPages.lua) with these, on first use.
+-- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA

@@ -1,0 +1,100 @@
+# Decisions: the chain pane
+
+The quest chain pane, word for word: the whole chain, its rows, XP, beads and rail, the step line, the party count,
+and the chain over the map.
+
+## Build 2: chain and tray (12 Dec 2026; mock P open, builds 1 to 3)
+Superseded parts: `docs/history/decisions-archive.md`, Build 2: chain and tray (item 1, the wider window: Lumi's layout, gone 14 Dec; item 6, the tray: replaced by build A).
+
+2. **The user's answers:** Esc shuts the pane first, then the window; the page's red "Quest chain · step N of M"
+   line opens the pane; only Default matters beyond Classic (Alliance, Horde, Elune and the leather band parked).
+3. **Map needs Questie itself** (`ns.PaneCan`: Questie's `API.isReady`, a selected quest, a chain); greyed with a
+   tooltip otherwise. The wish (`cdb.drawerWant`) is kept, so the pane comes back when Questie gets ready.
+4. **The boxes sit 2.5 left of the brief's**, as P1's outer edges do (the pane x 831.6, w 254.6; the tray under it on
+   the frame plate). The map slot (`F.mapSlot`) is 0 high until build 3; its gold foot rule shows only when it has
+   height.
+5. **Chain rows (option C round 4):** beads, "[lvl] Title", "+XP" (not on done steps), "NPC · Zone"; a click picks a
+   step (`S.pick`), a second click lets it go; a new quest resets the pick and the scroll. More than 3 done steps
+   fold the done ones (the mock's rule).
+7. **The "Wax seal" idea is removed** with the tab (16 switches). Unused now and kept until the user says: `Seal`,
+   `Chevron`, `PathRing` TGAs and the drawer skin's `chain_*` TGAs.
+
+## Design round build B: XP in the chain rows and the quest list (12 Dec 2026; `BUILD-PICKS.md` build B)
+The user's pick: **the game's XP icon and a white number** in both, as the panel shows it (playground switches
+`cxp=icon`, `lxp=icon`; mock `dr.js` `xpAs()` / `xpMark()`, `dr.css` `.xpw`). Codex review owed after 16 Dec.
+1. **Chain rows**: `Interface\Icons\XP_Icon` 12 square, 2.5 before the number (11, `C.xpWhite`, no "+"), the
+   number still 6 from the row's right and 3.8 down; the icon is centred on the number. Done rows show neither.
+3. **The title's room** stays the mock's 52 (`L.chainRow.title.room`) and grows only when a long number and its icon
+   would come within 4 (`L.chainRow.xp.clear`) of the title: the mock's room was set for "+N", not the icon.
+4. Not touched: the XP bar's "+N" texts (build D), the Map button (build C), the map beads' "+N" (a count of places, not XP).
+
+## The chain pane: the whole chain, the party, the step's objective, Esc (12 Dec 2026)
+The user's asks, relayed by the design-round session: "see the full quest chain ... maybe a toggle on or off", "a
+party icon with the number of people in your party who are on whatever stage of that chain, but concise enough that
+it fits", the step's objective in the box below, and "remove the 'Leads to' section ... it's redundant. Leave 'This
+step gives'".
+1. The whole chain, always. First built as a cog switch ("Show the whole chain", off by default); in game the user
+   found it "doesn't do anything": the chain merged same-titled steps into one row (the mock's rule; Crown of the
+   Earth is 8 quests, steps 4-11, one row), so three done steps plus that row was all there was. Then the user:
+   "That setting should be default and not changeable. Remove any logic not needed after ... always have the
+   visibility for all quests in the chain ... always scrolled to the exact quest that we are on". So: no switch
+   (an old `db.fullChain` is dropped at load), no trimming of done steps, no title merge (`Logic.Chain` makes a row
+   per quest: `id`, `step`, `range` = the step as text; `lo`/`hi`/`levelHi`/`count`/`ids` went; test_chain merges
+   the rows back the mock's way to keep checking against data.js). Whenever the chain comes into view (the window
+   shown, the pane opened, another quest, its rows changed: `ns.JumpChain`) the current quest's row is at the top
+   (held back at the content's end); an ordinary redraw keeps your scroll.
+2. The party: `Data/Party.lua` ports Clean Quest Tracker's detection (`Tracker/Party.lua`): the old
+   `IsUnitOnQuest(logIndex, unit)`, `C_QuestLog.IsUnitOnQuest`, the party-progress tooltip data when those answer
+   "secret", then Questie's sync (`QuestieComms:GetQuest`), in that order; a member counts on a row when on its
+   quest. Only Questie's sync can see a member on a step you aren't on yourself (done or
+   later steps): without Questie, only the current step can show a count. CQL sends nothing and does not hook
+   Questie (CQT post-hooks its comms; CQL's 1 s watchdog, `ns.CheckChainParty`, redraws the pane when the counts
+   change instead). Shown as CQT's own icon (`Media/PartyIcon.tga`, copied byte for byte via `tools/art-src/`) and
+   the count in CQT's badge colour at the sub line's right, the lighter shade when the whole party is on the step;
+   no setting (it only shows in a group). This supersedes the non-goal "no party progress" for the chain rows only.
+6. The step line (the user, from the playground https://claude.ai/artifact/Y8GGXQ4xS8XQiL6NSxFvS7: "Offer What to do
+   and Where as options in game"; rows: "Only yours and the picked one"). "NPC · Zone" left the rows: with eight
+   steps of Crown of the Earth called the same, five in a row said "Corithras Moonrage · Teldrassil", and the panel
+   already shows the giver. Your step's row and the picked one have a second line, the step line: what to do
+   (`Logic.ShortObjective`: the objective up to "and bring ..." / ", then ...", without an ending "in X" / "at X" /
+   "atop X"; the default) or where (`Logic.StepWhere`: the zone, "A to B" when the hand-in is in another; an arrow
+   is not in Friz Quadrata), picked in the cog menu's "Quest chain" (`db.chainLine`, `ns.ChainLine`). The other rows
+   are one line, 19 high (`chainRow.h1`), their party count left of the XP. The panel kept "NPC · Zone" until item 8.
+7. Which rows have the step line (the user: "the option to always show the second line", "upcoming and future
+   quests also"): the cog menu's "Quest chain" has a second radio group, "On your step and the picked one" (the
+   default), "On steps not completed" (yours and every step after it) and "On every step" (`db.chainRows`,
+   `ns.ChainRows`). The user's word for a done step is "Completed", in the menu and the mocks.
+   `Logic.ShortObjective` now also stops at the first sentence's end (". " before a capital).
+
+Superseded parts: `docs/history/decisions-archive.md`, The chain pane: the whole chain, the party, the step's objective, Esc (items 9 and 11, the selected quest on the XP bar and its 15 segments).
+
+## The chain's beads and rail (13 Dec 2026; the user's picks in the beads round, https://claude.ai/artifact/7jWy5m4FSfR4WtwyndU4g1)
+- The ask: "polish them up ... the sizes, the states ... whether we even need all of the certain states ... the dashed
+  line". The user liked takes A and C: "I would like them to be user available options in the game", C the default.
+- Two looks, the cog menu's "Step beads: numbered" / "Step beads: plain" (db.chainBeads, "num" by default):
+  - Numbered (C): 12 discs with the step's number, yours gold with a halo, a 1.5 rail that meets the beads (gap 0);
+    the user's changes to C: the rail ahead dashes 3 / 2 in whole dashes, the rail behind you dim green. The numbered
+    done beads stay as they are (green with the number, no tick). Ahead stays C's dim grey (#4d463c).
+  - Plain (A, the user's parts): the flat disc, 8; yours the gold halo; done green with a tick; ahead the grey ring;
+    a 2 rail, 1.5 short of each bead; ahead dashes 3 / 2 in whole dashes; under yours like the rest ahead; behind you
+    dim green; ahead grey as before; titles at 21; nothing new when ready to hand in.
+  - Later the same day (the user, after the in-game check): plain is the default, and its rail is 1.5 wide (was 2;
+    behind you and ahead alike, as the numbered one's).
+  - Both: three states (done, yours, ahead): "next" draws as ahead (its gold ring and gold rail went). The row's
+    title colours are unchanged (the next step's title keeps its brighter shade; the playground drew it grey).
+  - A numbered bead shows the step's number, as "Step N of M" (quests on one step share it); the Route tab's beads
+    match the list (the same art and rail; plain at 3 / 4 size; numbered with the leg's first step, so a number is
+    always a step's: the in-game check, 13 Dec, found the leg's own count read as a step).
+- Built: `UI/Drawer/Chain/ChainBeads.lua` (K.SetBead, K.SetRail, Logic.DashFit: each gap's texture coordinates fit a whole
+  number of dashes, so no dash butts into a bead); Media BeadNumDone / BeadNumCurrent / BeadNumLater /
+  BeadDoneTick / BeadCurrentHalo / PathDash (tools/make_art.py). BeadDone, BeadCurrent, BeadNext and PathDot are no
+  longer drawn (kept in Media).
+
+## Map mode: the map is Blizzard's own (14 Dec 2026)
+- MM2 built 14 Dec (`UI/Frame/MapChain.lua`): the cog's Map mode options > Quest chain: "Drawer over the map, by the
+  list" (default), "Drawer over the map, far edge", "Tab in the quest". The drawer is the chain pane and its panel,
+  236 wide, as tall as its content (never past the map), over the map; the map's chain button (top corner by the list)
+  shows and hides it, "No chain" on a single quest. The tab: Quest | Chain · step N of M ("Chain · none" greyed) over
+  the page; the chain shows in the page's place. The page's "Quest chain" line and the row menu's "Show quest chain"
+  open it in every place; "Show on map" in Map mode selects only (the map is in view). The drawer's wish is Lumi's
+  (saved); the tab opens on Quest. The panel's tabs close their gaps on the narrower panel.

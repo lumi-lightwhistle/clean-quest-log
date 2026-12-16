@@ -9,7 +9,7 @@ local U = ns.U
 ----------------------------------------
 -- Levels: window L; face L+10; every other child L+12 and up; the sections' seams L+20; the XP bar's top layer L+22;
 -- the NineSlice and its gild L+24, over all of that, so the inner art runs under the border (Blizzard's way of setting
--- a bar into a frame); what sits on the border over it at L+26 (the book's ring, its Classic corner L+27, the title,
+-- a bar into a frame); what sits on the border over it at L+26 (the book's ring, its corner L+27, the title,
 -- the title-bar buttons, the chrome, the toast, Map mode's grip); the popup L+30. Re-run whenever L changes.
 ----------------------------------------
 -- On the border, over the NineSlice: the template's frames and ours (F keys), those that exist.
@@ -344,7 +344,7 @@ function ns.BuildFrame()
 end
 
 -- The title row and what follows the window's width: the close box, the cog, the lock, the maximise button, the title
--- knots, the seams and Classic's line over the headers. The title, the toast, the NineSlice, the stone and its edges
+-- knots, the seams and the line over the headers. The title, the toast, the NineSlice, the stone and its edges
 -- follow by themselves.
 function ns.PlaceTitleRow()
 	local f = ns.frame

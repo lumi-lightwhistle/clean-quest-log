@@ -143,8 +143,8 @@ function S.Build()
 	return M
 end
 
--- What the once-a-second watchdog compares: quest IDs, completion, every objective's count. One parts table is reused;
--- entries past this call's count are cleared.
+-- What the watchdog (every 5 s, App/Lifecycle.lua) compares: quest IDs, completion, every objective's count. One parts
+-- table is reused; entries past this call's count are cleared.
 local sigParts, sigCount, sigSeen = {}, 0, {}
 function S.Signature()
 	local parts, k = sigParts, 0

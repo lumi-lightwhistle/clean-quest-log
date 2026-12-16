@@ -4,7 +4,6 @@ local _, ns = ...
 local L = ns.Layout
 local F = ns.F
 local Snap = ns.Snapshot
-local I = ns.Input
 
 ----------------------------------------
 -- /cql check [questID]: the in-game self-check
@@ -249,11 +248,13 @@ local function checkPixels(line, f, winW)
 	local wpx, hpx = f:GetWidth() * es * px1, f:GetHeight() * es * px1
 	line(nil, ("screen %d x %d px, UIParent %s x %s units, p = %.4f px per unit"):format(pw, ph,
 		fmt(UIParent:GetWidth()), fmt(uh), p))
-	line(math.abs(wpx - winW * p) < p and math.abs(hpx - L.win.h * p) < p,
+	local q = p * ns.Scale() / 100 -- pixels per layout unit at the Scale setting (p at 100 %): a window drawn at
+	-- another scale than its setting fails
+	line(math.abs(wpx - winW * q) < p and math.abs(hpx - L.win.h * q) < p,
 		("window in pixels: origin (%.1f, %.1f), size %.1f x %.1f (expected %.1f x %.1f)"):format(x0, y0, wpx, hpx,
-			winW * p, L.win.h * p))
+			winW * q, L.win.h * q))
 	line(nil, ("anchors in pixels: list left %.1f, list top %.1f, page right %.1f, buttons %.1f-%.1f"):format(
-		x0 + L.sec.xl * p, y0 + 66 * p, x0 + L.sec.xr * p, y0 + (L.sec.bot - 2) * p, y0 + (L.sec.b0 + 0.4) * p))
+		x0 + L.sec.xl * q, y0 + 66 * q, x0 + L.sec.xr * q, y0 + (L.sec.bot - 2) * q, y0 + (L.sec.b0 + 0.4) * q))
 	line(nil, "now take the screenshot without moving the window")
 end
 

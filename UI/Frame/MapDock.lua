@@ -3,6 +3,7 @@
 -- from the game. Nothing of the game's is hooked or replaced; the dock only moves and sizes WorldMapFrame:
 --   opening    C_Map.OpenWorldMap (the game's own WORLD_MAP_OPEN runs it, so the map's state is never ours), with
 --              the CVars miniWorldMap 1 and questLogOpen 0 held until it shows (the windowed map, no quest panel);
+--              a reopen with nothing changed is sized for the slot first and not set again (UI/Frame/MapDockOnce.lua: SP1);
 --   placing    anchors, size, strata and hit insets: the canvas fills L.mmBox.map, Blizzard's nav bar and filter
 --              button sit in the crumbs' band, the map's own border, title and side-panel toggle hidden (all put back on release);
 --   layering   the map and its filter button (HIGH by its template) in this window's strata, raised after the
@@ -73,6 +74,7 @@ end
 -- The CVars held while the game opens the map
 ----------------------------------------
 local HELD = { miniWorldMap = "1", questLogOpen = "0" }
+D.HELD = HELD -- read at load by Settings/Settings.lua (a /reload while they were held)
 
 function D.HoldCVars()
 	if D.cvars then
@@ -83,6 +85,7 @@ function D.HoldCVars()
 		D.cvars[k] = GetCVar(k)
 		SetCVar(k, v)
 	end
+	ns.SaveHeldCVars(D.cvars) -- a /reload before the map shows: put back at the next load
 end
 
 function D.FreeCVars()
@@ -92,6 +95,7 @@ function D.FreeCVars()
 		for k, v in pairs(saved) do
 			SetCVar(k, v)
 		end
+		ns.SaveHeldCVars(nil)
 	end
 end
 
@@ -126,6 +130,7 @@ function D.Refresh(ui)
 	end
 	D.SecureMap(another(ui))
 	D.SecureMap(ui)
+	D.Remember(w, ui)
 end
 
 ----------------------------------------
@@ -191,6 +196,7 @@ local function geometry(w, host, gap)
 	local k = host:GetEffectiveScale() / w:GetEffectiveScale()
 	return host:GetWidth() * k + D.IN_L + gap, host:GetHeight() * k + D.SPACER + D.IN_B
 end
+D.Geometry = geometry -- the presize's too (UI/Frame/MapDockOnce.lua)
 
 function D.Place(w)
 	local host = F.mmMap
@@ -223,8 +229,10 @@ end
 -- Takes the shown map into the slot: what it had is kept for D.Release.
 function D.Dock(w)
 	local b, bg, toggle, black = chrome(w)
+	local ow, oh = D.OwnSize(w, D.presized) -- before a presize (UI/Frame/MapDockOnce.lua)
+	D.presized = nil
 	D.saved = {
-		points = points(w), w = w:GetWidth(), h = w:GetHeight(), strata = w:GetFrameStrata(),
+		points = points(w), w = ow, h = oh, strata = w:GetFrameStrata(),
 		hit = { w:GetHitRectInsets() }, nav = w.NavBar and points(w.NavBar), max = D.Maxed(w),
 		navScale = w.NavBar and w.NavBar:GetScale(),
 		filter = w.WorldMapTrackingOptionsButton and points(w.WorldMapTrackingOptionsButton),

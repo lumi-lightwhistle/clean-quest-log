@@ -1,9 +1,10 @@
--- golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Eight states (the mock's four quests, the abandon
--- popup, every idea off, a search with no match, the drawer closed) are each built at a fixed clock (1000, then 2 s
--- on), one-shot animations finished, and every object the stub holds is written one line each in creation order
--- (tests/golden/<state>.txt). A restructure step must leave every file identical; `python tools/golden.py` shows the
--- differences and `--update` rewrites the files (only for a deliberate new baseline). Also here: the frozen names keep
--- their R2 Lua types (tools/names-frozen.txt), and the in-game /run probes in docs/probes.md run on the stub.
+-- golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Ten states (the mock's four quests, the
+-- abandon popup, every idea off, a search with no match, the drawer closed, the panel on a chain and on a picked step)
+-- are each built at a fixed clock (1000, then 2 s on), one-shot animations finished, and every object the stub holds is
+-- written one line each in creation order (tests/golden/<state>.txt). A restructure step must leave every file
+-- identical; `python tools/golden.py` shows the differences and `--update` rewrites the files (only for a deliberate
+-- new baseline). Also here: the frozen names keep their R2 Lua types (tools/names-frozen.txt), and the in-game /run
+-- probes in docs/probes.md run on the stub.
 GOLDEN = { order = {}, build = {} }
 
 ----------------------------------------
@@ -331,15 +332,7 @@ function GOLDEN.Build(name)
 	return GOLDEN.Dump(name), ns
 end
 
-local function readFile(path)
-	local f = io.open(path, "rb")
-	if not f then
-		return nil
-	end
-	local s = f:read("*a")
-	f:close()
-	return s
-end
+local readFile = T.readFile
 
 local function lines(s)
 	local out = {}

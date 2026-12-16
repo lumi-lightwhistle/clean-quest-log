@@ -26,7 +26,7 @@ L.wing = { x = 831.6, y = 30.7, w = 254.6, h = 504.5, shade = { 0.22, 0.32 },
 L.chainRow = { h = 31, h1 = 19, y0 = 3, foot = 10, inset = 4, bead = { cx = 10, cy = 9 },
 	title = { x = 21, y = 3.2, font = TY.body, room = 52, rest = 6 }, xp = { r = 6, y = 3.8, font = TY.body, icon = 12, iconGap = 2.5, clear = 4 },
 	sub = { x = 21, y = 17.6, font = TY.small }, pick = 1.2, party = { r = 6, icon = 11, gap = 1.5, font = TY.small, clear = 5 } }
--- The chain's beads (the cog's "Step beads"): "flat" (default) a tick when done, "num" numbered (`small` font past 9);
+-- The chain's beads (the "Markers" setting): "flat" (default) a tick when done, "num" numbered (`small` font past 9);
 -- `halo` on yours, the rail stops past it; rail `gap` short, dashes `on` / `off` from yours on; `box`: art's square.
 L.chainBeads = { num = { size = 12, halo = 2.5, rail = 1.5, gap = 0, on = 3, off = 2, ahead = "dim", font = 7.5,
 	small = 6.8, route = 1, art = { done = "BeadNumDone", cur = "BeadNumCurrent", ahead = "BeadNumLater" },
@@ -34,15 +34,14 @@ L.chainBeads = { num = { size = 12, halo = 2.5, rail = 1.5, gap = 0, on = 3, off
 	off = 2, ahead = "ahead", route = 0.75, art = { done = "BeadDoneTick", cur = "BeadCurrentHalo",
 	ahead = "BeadLater" }, box = { done = 9.6, cur = 14.4, ahead = 9.6 } } }
 -- The selection panel: on a chain `h` high (`min` at least), its foot on sec.b0, a `seam` above it (the window's gold
--- seam, turned) and the plate under the `shelf` shade (top, foot: darker than the steps'); with no chain it
--- runs up to the map and the objectives lead it (`goals`). Rows `padL` / `padR` in; `base`: per-unit drop of a smaller
--- font to share a baseline. Each line: top `y`, advance `adv`, sizes from the type scale: `badge` (status at the
--- right), `title` (Morpheus; `long` is cut), `sub` "who · where", `bar` (`rim`, `edge`), `chip`s (`between` apart),
--- `rule` (`fade` of its width, a black line `under`), `gives` (XP icon `iconGap`), `item`s (`gap` apart; money and
--- reputation right of them from `after`, first line `textY`, `lineGap`), `after` "Then turn in to ...". `foot`: to the
--- panel's foot. `obj`: a picked step's objective (`line` apart, at most `lines`, `foot` before the rule). `motion`
--- (UI/Drawer/Panel/TrayMotion.lua): a change glides the box over `dur` s; old words fade out over `fadeOut`, the new in over
--- `fadeIn`.
+-- seam, turned) and the plate under the `shelf` shade (top, foot: darker than the steps'). Rows `padL` / `padR` in;
+-- `base`: per-unit drop of a smaller font to share a baseline. Each line: top `y`, advance `adv`, sizes from the type
+-- scale: `badge` (status at the right), `title` (Morpheus; `long` is cut), `sub` "who · where", `chip`s (`between`
+-- apart), `rule` (`fade` of its width, a black line `under`), `gives` (XP icon `iconGap`), `item`s (`gap` apart; money
+-- and reputation right of them from `after`, first line `textY`, `lineGap`), `after` "Then turn in to ...". `foot`: to
+-- the panel's foot. `obj`: a picked step's objective (`line` apart, at most `lines`, `foot` before the rule). `motion`
+-- (UI/Drawer/Panel/TrayMotion.lua): a change glides the box over `dur` s; old words fade out over `fadeOut`, the new in
+-- over `fadeIn`.
 -- L.TrayFoot: where the panel's foot sits: the lip (sec.b0), or Map mode's chain box's foot (L.trayFoot).
 function L.TrayFoot()
 	return L.trayFoot or L.sec.b0
@@ -61,7 +60,6 @@ L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR 
 	cols = { y = 1, adv = 39.5, gap = 8, key = TY.tag, keyAdv = 11, font = TY.small, line = 13 },
 	goal = { y = 1, adv = 13, font = TY.small },
 	party = { icon = 11, gap = 1.5, before = 6, pad = 2 },
-	bar = { rim = 1, edge = 0.6 }, -- the no-chain objectives' bars (K.SetBar)
 	chip = { y = 1, adv = 18, h = 14, padX = 4.5, icon = 10.5, gap = 3, font = TY.small, line = 0.7, between = 3 },
 	rule = { y = 3, adv = 10, h = 1.111, under = 0.556, fade = 0.12 },
 	gives = { adv = 14, font = TY.small, xp = TY.body, icon = 11.5, iconGap = 2 },
@@ -104,29 +102,8 @@ L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR 
 		-- line.
 		gain = { xp = TY.body, icon = 11.5, iconGap = 2, xpRoom = 70, barY = 14.5, barH = 4, ticks = 15, tick = 0.6,
 			edge = 0.6, xpAfter = 4, top = 3, nameRoom = 90, gainRoom = 120, standY = 13, standH = 3, standAfter = 4.5 } },
-	-- No chain: "Objectives" head and "N of M done" at `y`, `adv` on; each goal with its bar (`barY`, `barH`), `row`
-	-- apart (or the text, `textAdv`); a `ruleH` rule `ruleY` under the last, `card` under that.
-	goals = { y = 9, head = TY.body, sec = TY.small, adv = 17.5, font = TY.small, row = 23,
-		barY = 13.5, barH = 4, hitX = 4, hitY = 3,
-		text = TY.small, textAdv = 16, ruleY = 3, ruleH = 0.9, card = 7 } }
--- The zone map, in the map slot at the art's own aspect. Folded: a `strip` band zoomed `stripZoom` on where to go,
--- centred `stripShift` / zoom left of the focus. `pin` square (`hot` when a picked objective's); pins within `group`
--- stack under a "+N" bead `groupX` right; spawn points within `cluster` map px are one area (padded `areaPad`, at
--- least `area` units, at most `maxPts` points a zone). An off-view pin is held `edge.e` in from the edge (`edge.m`
--- under the chips' foot) with a `edge.size` pointer `edge.off` beyond. Fold button at `fold.r` / `fold.t` (`tStrip` on
--- the strip). `me`: the player's arrow, redrawn every `tick` s.
-L.map = { aspect = 683 / 1024, strip = 44, stripZoom = 2.6, stripShift = 24, pin = 12, hot = 1.25, group = 7,
-	groupX = 11, cluster = 78, areaPad = 16, area = { w = 12, h = 10 }, maxPts = 400, me = 12, tick = 0.2,
-	bead = { h = 12, font = TY.tag, pad = 2.5, rim = 1 },
-	edge = { m = 6, e = 16, top = 8, size = 8, off = 7.5 },
-	fold = { w = 20, h = 20, glyph = 12.2, r = 4, t = 4, tStrip = 12 },
-	-- zone chips along the top, 4 in, 3 apart: 9 text, 4.5 / 2.8 / 2.6 padding, a 0.556 rim
-	chip = { x = 4, y = 4, gap = 3, font = TY.tag, padX = 4.5, padT = 2.8, padB = 2.6, line = 0.556, keyGap = 4 },
-	-- a dungeon's label at the foot: "X is inside" 10.5, the dungeon 13, "Dungeon · entrance in Y" 10
-	dgn = { padT = 16, padX = 9, padB = 8, gap = 3.5, d1 = TY.small, d2 = TY.body, d3 = TY.small },
-	-- "No places known for X", 7 above the foot; "Questie has no places for this quest"
-	note = { b = 7, font = TY.small, padX = 7, padT = 4, padB = 3.5, line = 0.556 },
-	none = { n1 = TY.body, n2 = TY.small, gap = 5, shade = 0.62 },
-	-- the folded strip's label: the left 72 %, "Zone" 12 over its line 10.5
-	slab = { w = 0.72, padX = 9, padT = 8, gap = 5.5, s1 = TY.body, s2 = TY.small } }
+	-- The hidden "Objectives" heading's fonts (ns.BuildPlaces, UI/Drawer/Panel/Places.lua): head, count, words.
+	goals = { head = TY.body, sec = TY.small, text = TY.small } }
+-- The quest's places (Data/QuestiePlaces.lua): at most `maxPts` spawn points a zone.
+L.map = { maxPts = 400 }
 

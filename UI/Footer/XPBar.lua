@@ -13,7 +13,7 @@ local Logic = ns.Logic
 
 local W8 = "Interface\\Buttons\\WHITE8X8"
 local DIR = ns.MEDIA .. "Themes\\default\\"
-local BAR = DIR .. "xp_bar" -- CQL's own soft tube (tools/themes/xp_final.py), tinted per part
+local BAR = DIR .. "xp_bar" -- CQL's own soft tube (tools/make_art.py), tinted per part
 
 local U = ns.U
 
@@ -214,6 +214,7 @@ function ns.RenderXPF()
 	Y.glass:Hide()
 	Y.stone:Hide()
 	Y.readyHit:Hide()
+	Y.hit.spansMoved = true -- the hover picks its part again (ns.XPHover)
 	Y.readyW = 0
 	-- The parts at either end of the bar run `tuck` on under the window's border (the bar's own ends are the border's)
 	local k = X.tuck

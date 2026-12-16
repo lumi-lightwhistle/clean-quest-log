@@ -29,18 +29,6 @@ function ns.SlideDrawer(open)
 	ns.SlideMapChain(open)
 end
 
--- A frozen name: opens the game's world map at a place ({ name, zone, zoneID, x, y }); returns the uiMapID, or nil
--- with a toast. Nothing calls it since the drawn map went (Map mode's map is Blizzard's).
-function ns.ShowOnMap(p)
-	local map = p and p.zoneID and ns.Questie.MapFor(p.zoneID) -- a dungeon with no map: its entrance zone's
-	local open = rawget(_G, "OpenWorldMap")
-	if map and type(open) == "function" and pcall(open, map) then
-		return map
-	end
-	ns.Toast("No map position for " .. (p and p.name or "?"))
-	return nil
-end
-
 function ns.SetDrawer(on)
 	ns.S.want = on and true or false
 	ns.SaveDrawerWant(ns.S.want)
@@ -53,23 +41,8 @@ function ns.ResetStep()
 end
 
 ----------------------------------------
--- The picked place: S.obj (objective index or "end"), S.mapZ (its zone, the docked map's)
+-- The picked place: S.obj ("end": the turn-in), S.mapZ (its zone, the docked map's)
 ----------------------------------------
--- Picks a place (an objective's row) or lets it go on a second click; z: the row's zone.
-function ns.PickPlace(key, z)
-	local S = ns.S
-	if S.obj == key then
-		S.obj = nil
-	else
-		S.obj = key
-		if z then
-			S.mapZ = z
-		end
-	end
-	S.pick = nil
-	ns.RenderDrawer()
-end
-
 -- The page's turn-in line: the turn-in picked, the chain's drawer shut so the whole map shows (the user, 14 Dec 2026:
 -- "whenever they click that one ... it just makes it close the quest chain box"; the wish saved, as the button does),
 -- the docked map turned to its zone (again when the user browsed away; opened again when the game shut it) and the NPC

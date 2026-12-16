@@ -43,7 +43,7 @@ local function isParked(f)
 	return rel == UIParent and type(x) == "number" and math.abs(x + OFF) < 1
 end
 
-function D.Parked()
+function D.Parked() -- test hook
 	return D.parked ~= nil and D.parked[D.QuestPanel()] ~= nil
 end
 

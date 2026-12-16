@@ -1,5 +1,6 @@
 -- Clean Quest Log: the party on the chain's steps: how many other members of your party (your raid subgroup in a raid)
 -- are on each step, read as Clean Quest Tracker's Tracker/Party.lua reads it. Read only: nothing is sent or hooked.
+-- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 
 local P = {}
@@ -161,9 +162,4 @@ function P.Who(r)
 		end
 	end
 	return out, size
-end
-
-function P.OnStep(r)
-	local who, size = P.Who(r)
-	return #who, size
 end

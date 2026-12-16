@@ -1,22 +1,14 @@
-// Rasterises the mock's own SVG art (the --a-* custom properties, the tracked check and the tab chevron) at 4x the
+// Rasterises the mock's own SVG art (three --a-* custom properties and the tracked check) at 4x the
 // size of the TGA each becomes, stretched to fill it (the game draws it back at the mock's size, which undoes the
 // stretch). Run in the Browser pane on the mock served by tools/devserver.py:
 //   await import('/cql/rasterise_svgs.js?' + Date.now())
 // Each PNG is posted to tools/art-src/<name>.png; tools/make_art.py turns them into Media/*.tga.
 const ART = [
   // name, source, TGA width, TGA height
-  ['cap', '--a-cap', 32, 32],
-  ['knot', '--a-knot', 64, 16],
-  ['end', '--a-end', 16, 16],
-  ['seal', '--a-seal', 64, 64],
   ['corner', '--a-corner', 32, 32],
   ['gknot', '--a-gknot', 64, 16],
-  ['link', '--a-link', 32, 32],
-  ['ring', '--a-ring', 16, 16],
-  ['dungeon', '--a-dungeon', 32, 32],
   ['pvp', '--a-pvp', 32, 32],
   ['check', 'svg.tk', 16, 16],
-  ['chevron', '#dtab svg', 16, 16],
 ];
 const SS = 4;
 function svgText(src) {

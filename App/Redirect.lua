@@ -119,7 +119,7 @@ function R.Check()
 	if p and p:IsShown() then
 		R.Route(p.questID)
 	elseif ns.MapDock.PanelShown() then
-		if ns.frame:IsShown() and ns.MapDock.Busy() then
+		if ns.frame and ns.frame:IsShown() and ns.MapDock.Busy() then -- (no ns.frame: the window stood down at login)
 			return -- our own map, opening or docked: the dock parks the panel (D.Tick)
 		end
 		local id = panelQuest()

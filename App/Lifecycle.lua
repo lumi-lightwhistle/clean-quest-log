@@ -60,8 +60,9 @@ function ns.OnModel()
 end
 
 ----------------------------------------
--- Show / hide / toggle; the 0.1 s ticker (levels, arrows, buttons) and the 1 s watchdog
+-- Show / hide / toggle; the 0.1 s ticker (levels, arrows, the game's abandon popup), the party check, the watchdog
 ----------------------------------------
+I.WATCH_EVERY = 5 -- seconds between the watchdog's signature checks (the user's pick, 15 Dec 2026; was 1)
 local ticks = 0
 
 local function tick()
@@ -73,7 +74,7 @@ local function tick()
 		ns.ApplyLevels()
 	end
 	I.ArrowCheck()
-	ns.RenderButtons()
+	ns.ButtonsTick()
 	if ns.Questie.BecameReady() then
 		ns.RenderAll()
 	end
@@ -85,8 +86,10 @@ local function tick()
 	end
 	ticks = ticks + 1
 	if ticks % 10 == 0 then
-		Snap.Watchdog()
 		ns.CheckChainParty()
+	end
+	if ticks % (I.WATCH_EVERY * 10) == 0 then
+		Snap.Watchdog()
 	end
 end
 

@@ -14,15 +14,16 @@ DISPATCH = {}
 -- moves of the selection, drawer and page, the Snapshot and Details entry points, Abandon.*, Input.*. Left out: queries
 -- (SelectedChain, HasChain, DrawerIsOpen, Signature, ReadXP ...) and the widget helpers SetActive, SetLabel,
 -- SetTreeLevel and SetFontSize, which every render calls many times. RenderBadge and BuildBadge went with the ready
--- badge (build 1, 11 Dec 2026: tools/names-removed.txt); ApplyDrawerStone with the drawer's stone (build 2, 12 Dec 2026).
+-- badge (build 1, 11 Dec 2026: tools/names-removed.txt); ApplyDrawerStone with the drawer's stone (build 2, 12 Dec 2026);
+-- BuildIdeaMenu, OpenIdeaMenu, SetAllIdeas and ShowOnMap with the old cog menu and the dead names (16 Dec 2026).
 ----------------------------------------
 local ACTIONS = {
 	ns = [[RenderAll RenderList RenderPage RenderXP RenderDrawer RenderButtons RenderToolbar ApplyIdeas
 		ApplyLevels ApplyFrameIdeas ApplyListIdeas ApplyPageIdeas BuildFrame
-		BuildToast BuildToolbar BuildIdeaMenu BuildList BuildPage BuildDrawer BuildButtons SelectQuest
+		BuildToast BuildToolbar BuildList BuildPage BuildDrawer BuildButtons SelectQuest
 		MoveSelection SetSearch ClearSearch ToggleAll AfterAbandon EnsureSelection Reveal DrawRows ScrollPage
-		SetIdea SetAllIdeas SetDrawer SyncDrawer SlideDrawer ScrollDrawer ShowOnMap Show Hide Toggle OpenQuest
-		OpenIdeaMenu OnModel Toast]],
+		SetIdea SetDrawer SyncDrawer SlideDrawer ScrollDrawer Show Hide Toggle OpenQuest
+		OnModel Toast]],
 	Snapshot = "Build Rebuild Request Watchdog Drop WithSelected",
 	["Snapshot.Details"] = "Open Get Reread",
 	Abandon = "Open Close Accept Refresh",
@@ -204,15 +205,7 @@ end
 ----------------------------------------
 -- The test
 ----------------------------------------
-local function readFile(path)
-	local f = io.open(path, "rb")
-	if not f then
-		return nil
-	end
-	local s = f:read("*a")
-	f:close()
-	return s
-end
+local readFile = T.readFile
 
 local function lines(s)
 	local out = {}

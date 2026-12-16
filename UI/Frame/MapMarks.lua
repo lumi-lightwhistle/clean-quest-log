@@ -260,13 +260,8 @@ function ns.RenderMarks()
 	M.Sync(ns.F.mapCtx, true)
 end
 
--- The list's pointer entered a quest's row (its id) or left (nil): UI/List/ListRows.lua.
+-- The list's pointer entered a quest's row (its id) or left (nil): UI/List/RowInput.lua. The docked map's next tick
+-- draws it (UI/Frame/MapDockWatch.lua): one draw a frame however many rows the pointer crossed (the user, 15 Dec 2026).
 function ns.MarkHover(id)
-	if M.hover == id then
-		return
-	end
 	M.hover = id
-	if ns.MapHover() == "on" then
-		M.Sync(ns.F.mapCtx)
-	end
 end

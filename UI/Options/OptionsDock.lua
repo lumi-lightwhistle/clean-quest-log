@@ -1,6 +1,7 @@
 -- Clean Quest Log: where the settings window sits (docked beside the log, ns.PlaceOptions) and the light it puts over
 -- the log: pointing at a setting edges the part of the log it changes in bronze, with its name on a chip (the mock's
 -- light, as Clean Quest Tracker shades the part of its tracker a setting changes).
+-- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local F = ns.F

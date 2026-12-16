@@ -152,7 +152,7 @@ function Logic.ToggleZone(S, closed, zone)
 	end
 end
 
--- The letter after a row's level, as CQT's T.TypeLetter (Tracker/Tracker.lua; Questie's style): D dungeon, R raid,
+-- The letter after a row's level, as CQT 0.10.1's T.TypeLetter (Tracker/Tracker.lua; Questie's style): D dungeon, R raid,
 -- + group (Elite); other tags get none. Keyed on Enum.QuestTag; an untagged Elite quest is a group quest; a quest
 -- without tagID (an old test fixture) falls back to its tag word.
 local TYPE_LETTERS = { [81] = "D", [62] = "R", [88] = "R", [89] = "R", [1] = "+" }

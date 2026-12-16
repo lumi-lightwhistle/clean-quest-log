@@ -1,4 +1,4 @@
-"""The golden files (docs/history/RESTRUCTURE-PLAN.md 5.1): the frame tree of 12 states (tests/golden/<state>.txt, built by
+"""The golden files (docs/history/RESTRUCTURE-PLAN.md 5.1): each state's frame tree (tests/golden/<state>.txt, built by
 tests/test_golden.lua) and the dispatch trace (tests/golden/dispatch.trace, built by tests/test_dispatch.lua). Every
 restructure step must leave them byte for byte; the golden and dispatch suites check that on every test run.
 
@@ -9,7 +9,7 @@ Usage: python tools/golden.py [name ...]            compare today's code with th
                                                     two dumps (creation numbers shift when one is added or removed),
                                                     then only objects removed, added or changed are listed. For a
                                                     named rebaseline: its list may hold nothing but the named objects
-       python tools/golden.py --list                the names: the 12 states, then "dispatch"
+       python tools/golden.py --list                the names: the 10 states, then "dispatch"
 No names = all of them. Exit 0 when everything matches (or was written), 1 otherwise, 77 when lupa is missing.
 """
 import argparse
@@ -133,7 +133,7 @@ def main():
     if unknown:
         print("unknown: %s (python tools/golden.py --list)" % ", ".join(unknown))
         return 1
-    bad = 0
+    bad, seen = 0, {}  # seen: a diff's changed lines -> the first state that showed them (printed once)
     for name in a.names or every:
         path, data = build(ROOT, name)
         rel = path.relative_to(ROOT).as_posix()
@@ -155,8 +155,14 @@ def main():
             print("%-18s same" % name)
             continue
         bad += 1
+        lines = diff(path, old, data)
+        key = tuple(ln for ln in lines if ln[:1] in "+-" and not ln.startswith(("+++", "---")))
+        if key in seen:
+            print("%-18s DIFFERS from %s: the same changed lines as %s" % (name, rel, seen[key]))
+            continue
+        seen[key] = name
         print("%-18s DIFFERS from %s" % (name, rel))
-        for line in diff(path, old, data):
+        for line in lines:
             print("  " + line)
     if not a.update:
         print("golden: %s" % ("%d of %d differ" % (bad, len(a.names or every)) if bad else "all same"))

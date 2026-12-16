@@ -52,7 +52,7 @@ K.PlacePara = placePara
 
 -- The page's pools (lists in F.pageBlocks), in the order a render hides their unused members: K.MAKE[name](content)
 -- makes a member on demand; a render counts its use in ctx.used, so it makes no closures.
-local POOLS = { "chips", "goals", "heads", "paras", "headRules", "caps", "inks", "medals", "hollows", "rwIcons" }
+local POOLS = { "chips", "goals", "heads", "paras", "headRules", "caps", "inks", "medals", "hollows", "rwIcons", "wells" }
 K.MAKE = {}
 
 function K.Next(ctx, name)
@@ -291,7 +291,7 @@ local function drawScroll()
 	placeFade(H, total - H - S.pageOff > 0.5)
 end
 
-function ns.ScrollPage(d)
+function ns.ScrollPage(d) -- test hook
 	ns.S.pageOff = (ns.S.pageOff or 0) + d
 	drawScroll()
 end

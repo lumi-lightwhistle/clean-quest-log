@@ -1,5 +1,5 @@
 -- looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageInner, rewardsBlock, pageBlock): Map mode's
--- four looks in the cog's "Look" group: the list as Blizzard's bars (zone bars, POI buttons, the tick, goal rows
+-- four looks (the settings window): the list as Blizzard's bars (zone bars, POI buttons, the tick, goal rows
 -- under each quest that Up / Down skip and a click selects through), the page as Blizzard's details (no drop cap, no
 -- ink rules), the rewards as Blizzard's block (and with the chain's end), and the block pinned at the page's foot or
 -- in its flow (the fallback when the page would be too short). Each saved, validated and switched live.
@@ -16,11 +16,7 @@ local function open(db, sel, prep)
 	return ns
 end
 
-local function rel(ns, region)
-	local wl, wt = WOW.AbsRect(ns.frame)
-	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
-end
+local rel = T.box
 
 -- The pooled row frame drawing list row n (nil while it is scrolled out).
 local function rowFrame(ns, n)
@@ -100,34 +96,28 @@ T.test("the four looks: saved, validated at load, unknown values dropped to the 
 	T.eq(CleanQuestLogDB.mapRwPin, "flow", "a chosen flow kept")
 end)
 
-T.test("the cog: Look > Quest list, Quest page, Rewards, Pin rewards to the bottom; they keep the menu open", function()
-	local m = T.FakeMenu()
+T.test("the settings window: List style, Page style, Rewards style, Keep in view; the list redrawn at once", function()
 	local ns = open()
-	ns.OpenIdeaMenu(ns.F.cog) -- the old menu, kept (the cog opens the settings window)
-	local look = m.Find(m.items, "Look").items
-	local function texts(title)
+	local function texts(label)
 		local out = {}
-		for _, it in ipairs(m.Block(look, title)) do
-			out[#out + 1] = it.text
+		for _, s in ipairs(T.Setting(ns, label).segs) do
+			out[#out + 1] = s.label:GetText()
 		end
 		return table.concat(out, " | ")
 	end
-	T.eq(texts("Quest list"), "Clean | Blizzard")
-	T.eq(texts("Quest page"), "Clean | Blizzard")
-	T.eq(texts("Rewards"), "Clean | Blizzard | Blizzard + chain's end | Pin rewards to the bottom",
-		"the pin for ours and Blizzard's block alike")
-	local list = m.Block(look, "Quest list")
-	T.ok(list[1].isSel(), "ours by default")
-	T.eq(list[2].setSel(), MenuResponse.Refresh, "the menu stays open")
+	T.eq(texts("List style"), "Clean | Blizzard")
+	T.eq(texts("Page style"), "Clean | Blizzard")
+	T.eq(texts("Rewards style"), "Clean | Blizzard | With chain")
+	local list = T.Setting(ns, "List style")
+	T.ok(T.Choice(list, "Clean").fill:IsShown(), "ours by default")
+	T.Choice(list, "Blizzard"):Click()
 	T.eq(CleanQuestLogDB.mapList, "bz")
 	T.eq(ns.rows[3].kind, "goal", "the list redrawn at once")
-	local pin = m.Find(look, "Pin rewards to the bottom")
-	T.eq(pin.kind, "checkbox")
-	T.eq(pin.enabled, nil, "live with our rewards too")
-	T.ok(pin.isSel(), "pinned by default")
-	T.eq(pin.setSel(), MenuResponse.Refresh)
+	local pin = T.Setting(ns, "Keep in view")
+	T.eq(pin.blocker, nil, "never greyed: ours and Blizzard's block alike")
+	T.ok(pin.spec.get(), "pinned by default")
+	pin:Click()
 	T.eq(CleanQuestLogDB.mapRwPin, "flow")
-	MenuUtil, MenuResponse = nil, nil
 end)
 
 ----------------------------------------
@@ -344,7 +334,7 @@ local function figures(list)
 	end)
 end
 
-T.test("ours pinned (the default): at the page's foot under a hairline, the text above shorter; it steps down", function()
+T.test("ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down", function()
 	local ns = open(nil, 92069, rewards)
 	local F, L = ns.F, ns.Layout
 	local f, PN = F.rwPin, L.rw.pin
@@ -357,39 +347,53 @@ T.test("ours pinned (the default): at the page's foot under a hairline, the text
 		T.near(area.y + area.h, b.y, TOL, what .. ": the text ends at its top")
 		local room = foot - L.ps.y
 		T.ok(b.h <= math.min(room * PN.share, room - PN.keep) + TOL, what .. ": at most half, four lines kept")
-		local j = rel(ns, f.join)
-		T.near(j.y, b.y, TOL, what .. ": the groove at its top")
-		T.near(j.x - b.x, PN.gx, TOL, what .. ": the groove 6 in from each side")
-		T.near(j.w, L.ps.w - 2 * PN.gx, TOL, what)
-		T.near(j.h, PN.gw + PN.lip, TOL, what .. ": the dark line and its lip")
+		-- on the plate (the user, 15 Dec 2026: "Plate", filling the page left, right and to its foot)
+		local pl, pg = rel(ns, f.plate), rel(ns, F.page)
+		T.ok(f.plate:IsShown() and f.plate:GetParent() == F.page, what .. ": on the plate, drawn on the page")
+		T.near(pl.x, pg.x, TOL, what .. ": no gap left")
+		T.near(pl.w, pg.w, TOL, what .. ": nor right")
+		T.near(pl.y, b.y, TOL, what .. ": from the block's top")
+		T.near(pl.y + pl.h, foot, TOL, what .. ": to the page's foot")
 		return b
 	end
 	-- the default split: the full block is too tall, so the compact strip (icons, names in tooltips)
 	local b = check("compact", "default split")
-	-- the groove: each line soft (the user, 15 Dec 2026: every divider on the page): two even halves, clear at the ends,
-	-- full only at the middle; the lip a lighter shade of the groove's own brown, not near-white
-	for n, ln in ipairs(f.join.lines) do
-		local l, r = rel(ns, ln.rule[1]), rel(ns, ln.rule[2])
-		local jw = L.ps.w - 2 * PN.gx
-		T.near(l.w, jw / 2, TOL, "line " .. n .. ": its left half")
-		T.near(r.x, l.x + l.w, TOL, "then its right half")
-		T.near(r.x + r.w - l.x, jw, TOL, "to its right end")
-		T.near(l.y - b.y, n == 1 and 0 or PN.gw, TOL, "the lip under the line")
-		local c = n == 1 and ns.C.rwGroove or ns.C.rwLip
-		local g1, g2 = ln.rule[1]._calls.SetGradient, ln.rule[2]._calls.SetGradient
-		T.eq(table.concat({ g1[2].a, g1[3].a, g2[2].a, g2[3].a }, " "), "0 " .. c[4] .. " " .. c[4] .. " 0",
-			"line " .. n .. ": clear, full at the middle, clear")
+	-- the plate over the parchment and its burn (BACKGROUND), under the inner line and the corner guards (OVERLAY); its
+	-- gold edge and the shadow it casts up in a strip over the text's fade
+	local C, PL = ns.C, PN.plate
+	T.eq(f.plate:GetDrawLayer(), "BORDER", "over the parchment")
+	T.eq(F.corners[3]:GetDrawLayer(), "OVERLAY", "under the corner guards")
+	local e, pl = f.edge, rel(ns, f.plate)
+	T.ok(e:IsShown() and e:GetFrameLevel() > F.pageFadeFrame:GetFrameLevel(), "the edge over the text's fade")
+	local g1, g4 = rel(ns, e.gold[1]), rel(ns, e.gold[4])
+	T.near(g1.x, pl.x, TOL, "the gold edge from the plate's left")
+	T.near(g4.x + g4.w, pl.x + pl.w, TOL, "to its right")
+	T.near(g1.y, pl.y - PL.up, TOL, "half a unit over the plate's top")
+	T.near(g1.h, PL.edge, TOL)
+	local function ends(t)
+		local g = t._calls.SetGradient
+		return g[2].a .. " " .. g[3].a
 	end
-	local function hsl(c)
-		local hi, lo = math.max(c[1], c[2], c[3]), math.min(c[1], c[2], c[3])
-		local l = (hi + lo) / 2
-		return 60 * (c[2] - c[3]) / (hi - lo), (hi - lo) / (1 - math.abs(2 * l - 1)), l -- (red the largest: these browns)
+	T.eq(ends(e.gold[1]) .. " | " .. ends(e.gold[2]) .. " | " .. ends(e.gold[4]), "0 1 | 1 1 | 1 0", "clear at its ends")
+	T.near(e.gold[2]._calls.SetGradient[3].g, C.rwPlateEdgeMid[2], TOL, "lighter at the middle")
+	local cast = rel(ns, e.cast)
+	T.near(cast.y + cast.h, pl.y, TOL, "its shadow cast up on the page, down to the plate")
+	T.near(cast.h, PL.cast, TOL)
+	-- the writing light, with the game's dark shadow: Rewards, the figures, the small caps (their "1 of N" softer)
+	local function ink(fs)
+		local r, g, b = fs:GetTextColor()
+		return string.format("%.3f %.3f %.3f", r, g, b)
 	end
-	local gh, gs, gl = hsl(ns.C.rwGroove)
-	local lh, ls, ll = hsl(ns.C.rwLip)
-	T.near(lh, gh, 1, "the lip the groove's hue")
-	T.near(ls, gs, 0.02, "and its saturation")
-	T.ok(ll > gl + 0.4 and ll < 0.85, "lighter, not near-white")
+	local function hue(c)
+		return string.format("%.3f %.3f %.3f", c[1], c[2], c[3])
+	end
+	T.eq(ink(f.head), hue(C.rwPlateText), "Rewards light")
+	T.eq(f.head._calls.SetShadowOffset[1], 1, "with a shadow")
+	T.eq(ink(f.B.medals[1].text), hue(C.rwPlateText), "the figures")
+	T.eq(f.B.medals[1].text._calls.SetShadowOffset[1], 1)
+	T.eq(ink(f.B.caps[1]), hue(C.rwPlateCap), "the small caps gold")
+	T.ok(f.B.caps[1]:GetText():find("|cff" .. ns.PageKit.Hex(C.rwPlateSoft), 1, true), "their 1 of N softer")
+	T.near(f.div[1]._calls.SetGradient[3].r, C.rwPlateDiv[1], TOL, "the strip's divider the caps' gold")
 	-- Swap's slide moves the pinned block with the page's text, and puts it back
 	ns.ShiftPin(30)
 	T.near(rel(ns, f).x - b.x, 30, TOL, "slid with the page")
@@ -427,8 +431,14 @@ T.test("ours pinned (the default): at the page's foot under a hairline, the text
 	-- the page alone (Swap's view) gives it its most: the full block, the hollow and the ink rows
 	L.SetSwap("page")
 	ns.Relayout()
-	check("full", "page at its most")
-	T.ok(f.B.hollows[1]:IsShown(), "the hollow")
+	local bf = check("full", "page at its most")
+	local well = f.B.wells[1]
+	T.ok(well:IsShown() and not (f.B.hollows[1] and f.B.hollows[1]:IsShown()), "the choices in a gold-edged well")
+	local wr, edge = rel(ns, well), rel(ns, well.edges[1])
+	T.near(wr.x - bf.x, L.ps.padL, TOL, "flush with the column")
+	T.near(edge.w, wr.w, TOL, "its gold edge along its top")
+	T.eq(ink(f.B.inks[1].name), hue(C.qualityLite[3]), "a blue item's name in the game's bright blue")
+	T.eq(ink(f.B.inks[3].name), hue(C.qualityLite[1]), "a white one's light")
 	T.eq(shown(f.B.inks, function(i)
 		return i.name:GetText()
 	end), "Claw Gloves | Tusk Belt | Hide Scrap")
@@ -453,8 +463,12 @@ T.test("ours pinned (the default): at the page's foot under a hairline, the text
 	-- the flow: the whole block in the page, the whole scroll area
 	ns.SetMapRwPin("flow")
 	T.eq(f:IsShown(), false)
+	T.ok(not f.plate:IsShown() and not f.inner:IsShown() and not f.edge:IsShown(), "no plate in the flow")
 	T.near(rel(ns, F.pageArea).h, L.ps.h, TOL, "the whole scroll area")
 	T.eq(figures(F.pageBlocks.medals), ns.Logic.Fmt(12400) .. " | 1g 23s 45c", "the medallions in the flow")
+	T.eq(ink(F.pageBlocks.inks[1].name), hue(C.qualityInk[3]), "on the parchment: the names in quality ink")
+	T.eq(F.pageBlocks.inks[1].name._calls.SetShadowOffset[1], 0, "no shadow")
+	T.ok(F.pageBlocks.hollows[1]:IsShown(), "the choices in the soft hollow")
 end)
 
 T.test("ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)",

@@ -391,3 +391,193 @@ T.test("over the docked map: a toplevel at the log's scale and strata, raised af
 	ns.SetScale(110)
 	T.near(p:GetScale(), ns.frame:GetScale(), 1e-9, "scaled with the log")
 end)
+
+-- Whether two boxes (rect's) overlap (touching is apart).
+local function meet(a, b)
+	local w = math.min(a.r, b.r) - math.max(a.l, b.l)
+	local h = math.min(a.t, b.t) - math.max(a.b, b.b)
+	return w > 1e-3 and h > 1e-3
+end
+
+T.test("the light at 100% and 120% on the map, list, header, panel, page, rewards and chain; none overlap", function()
+	wide(function()
+		local ns = open()
+		local F = ns.F
+		cog(ns)
+		local function lit(label)
+			row(ns, label).Enter()
+			local b, tag = rect(F.optLight), F.optLight.chip.text:GetText()
+			row(ns, label).Leave()
+			return b, tag
+		end
+		local function same(got, want, key, at)
+			for _, k in ipairs({ "l", "t", "r", "b" }) do
+				T.near(got[k], want[k], 0.01, key .. "." .. k .. at)
+			end
+		end
+		for _, scale in ipairs({ 100, 120 }) do
+			local at = " at " .. scale .. "%"
+			if scale ~= 100 then
+				ns.SetScale(scale) -- the light was made at 100%: it follows
+			end
+			local map, list, page, head = rect(F.mmMap), rect(F.list), rect(F.page), rect(F.listHead)
+			local boxes = {}
+			local function check(key, label, want, tag)
+				local b, said = lit(label)
+				same(b, want, key, at)
+				T.eq(said, tag, key .. " named" .. at)
+				boxes[key] = b
+			end
+			check("map", "Show quest areas with", map, "Map")
+			check("list", "Focusing and tracking", list, "Quest list")
+			check("head", "Search", head, "The list's header")
+			check("panel", "Opening a quest", { l = list.l, r = list.r, t = list.t, b = page.b },
+				"Where a quest opens: under the list")
+			check("page", "Page style", page, "Quest page")
+			check("rewards", "Rewards style", rect(F.rwPin), "Rewards")
+			local body = rect(F.drawerBody)
+			check("chain", "Where it opens", { l = body.l, r = body.r, t = body.t, b = map.b },
+				"Quest chain (opens here)")
+			for _, pair in ipairs({ { "map", "list" }, { "map", "head" }, { "map", "panel" }, { "head", "list" },
+				{ "head", "panel" }, { "list", "page" }, { "chain", "panel" } }) do
+				T.eq(meet(boxes[pair[1]], boxes[pair[2]]), false, pair[1] .. " and " .. pair[2] .. " apart" .. at)
+			end
+			T.near(F.optLight:GetScale(), ns.frame:GetScale(), 1e-9, "the light at the log's scale" .. at)
+		end
+	end)
+end)
+
+-- The game sets a scroll frame's child at its top-left; the stub leaves it where it was put (nowhere).
+local function placeChild(region)
+	local f = region
+	while f:GetParent():GetObjectType() ~= "ScrollFrame" do
+		f = f:GetParent()
+	end
+	f:SetPoint("TOPLEFT", f:GetParent(), "TOPLEFT", 0, 0)
+end
+
+T.test("a slider's drag: the press sets the value under the pointer, it follows to the release, then stops", function()
+	local ns = open()
+	cog(ns)
+	page(ns, "Quest list")
+	local track = row(ns, "Quest spacing").track
+	placeChild(track)
+	local function at(share)
+		WOW.cursorX = (track:GetLeft() + share * track:GetWidth()) * track:GetEffectiveScale()
+	end
+	at(0.5)
+	WOW.RunScript(track, "OnMouseDown", "LeftButton")
+	T.eq(ns.ListGap(), 3, "pressed half way along 0 to 6: 3")
+	T.eq(ns.Layout.row.h, 21, "the list's rows at 18 + 3")
+	at(1.3)
+	WOW.NextFrame()
+	T.eq(ns.ListGap(), 6, "dragged past the end: held at 6")
+	at(0.1)
+	WOW.NextFrame()
+	T.eq(ns.ListGap(), 1, "dragged back: 0.6 rounds to 1")
+	T.eq(ns.db.listGap, 1, "saved as it goes")
+	WOW.RunScript(track, "OnMouseUp", "LeftButton")
+	at(0.9)
+	WOW.NextFrame()
+	T.eq(ns.ListGap(), 1, "after the release the pointer moves nothing")
+	WOW.RunScript(track, "OnMouseDown", "LeftButton")
+	T.eq(ns.ListGap(), 5)
+	WOW.RunScript(track, "OnHide") -- the settings window shut mid-drag (the game hides the track with it)
+	at(0)
+	WOW.NextFrame()
+	T.eq(ns.ListGap(), 5, "hidden mid-drag: it stops")
+end)
+
+T.test("the Scale slider's drag follows the pointer, not the window it rescales under it; a still pointer holds", function()
+	local ns = open()
+	cog(ns)
+	local track = row(ns, "Scale").track
+	placeChild(track)
+	local es = track:GetEffectiveScale()
+	local x0, w0 = track:GetLeft() * es, track:GetWidth() * es -- where the track was on screen at the press
+	local function at(share)
+		WOW.cursorX = x0 + share * w0
+	end
+	at(0.75)
+	WOW.RunScript(track, "OnMouseDown", "LeftButton")
+	T.eq(ns.Scale(), 110, "pressed three quarters along 80 to 120: 110")
+	T.near(ns.F.options:GetScale(), 1.1, 1e-9, "the settings window rescaled with the log")
+	for _ = 1, 4 do
+		WOW.NextFrame()
+	end
+	T.eq(ns.Scale(), 110, "the pointer still: the value holds as the window moves under it")
+	at(0.25)
+	WOW.NextFrame()
+	T.eq(ns.Scale(), 90, "dragged to a quarter of where the track was: 90")
+	WOW.NextFrame()
+	T.eq(ns.Scale(), 90, "and holds")
+	WOW.RunScript(track, "OnMouseUp", "LeftButton")
+	at(1)
+	WOW.NextFrame()
+	T.eq(ns.Scale(), 90, "after the release the pointer moves nothing")
+	WOW.cursorX = nil
+end)
+
+T.test("a value that hides the slider during the press stops the drag cleanly: no handler left running", function()
+	local ns = open()
+	cog(ns)
+	local r = row(ns, "Scale")
+	local track, set = r.track, r.spec.set
+	placeChild(track)
+	r.spec.set = function(v) -- as if the setting shut the settings window (the game hides the track with it)
+		set(v)
+		WOW.RunScript(track, "OnHide")
+	end
+	WOW.cursorX = (track:GetLeft() + 0.75 * track:GetWidth()) * track:GetEffectiveScale()
+	WOW.RunScript(track, "OnMouseDown", "LeftButton")
+	T.eq(ns.Scale(), 110, "the press set its value")
+	T.eq(track:GetScript("OnUpdate"), nil, "the drag stopped with the hide")
+	WOW.NextFrame()
+	r.spec.set = set
+	WOW.cursorX = nil
+end)
+
+T.test("the settings window's X and Done shut it; pointing at them lights them, leaving puts them back", function()
+	local ns = open()
+	local p = cog(ns)
+	local OC, A = ns.C.opt, ns.C.optA
+	local bar = p.title:GetParent()
+	local close, done
+	for _, fr in ipairs(WOW.frames) do
+		if fr:GetParent() == bar and fr:GetObjectType() == "Button" then
+			close = fr
+		elseif fr.text and fr:GetObjectType() == "Button" and fr.text:GetText() == "Done" then
+			done = fr
+		end
+	end
+	local function colours(f, layer)
+		local out = {}
+		for _, t in ipairs({ f:GetRegions() }) do
+			if t:GetDrawLayer() == layer and t._colorTex then
+				local c = t._colorTex
+				out[#out + 1] = string.format("%.2f,%.2f,%.2f,%.2f", c[1], c[2], c[3], c[4])
+			end
+		end
+		return table.concat(out, " ")
+	end
+	local accent = string.format("%.2f,%.2f,%.2f", OC.accent[1], OC.accent[2], OC.accent[3])
+	local strokes = colours(close, "ARTWORK")
+	T.eq(strokes, "1.00,1.00,1.00,0.70 1.00,1.00,1.00,0.70", "the X: two white strokes")
+	WOW.RunScript(close, "OnEnter")
+	T.eq(colours(close, "ARTWORK"), accent .. ",1.00 " .. accent .. ",1.00", "pointed at: the strokes in the accent")
+	T.ok(colours(close, "BORDER"):find(accent .. string.format(",%.2f", A.hot), 1, true), "and its edges")
+	WOW.RunScript(close, "OnLeave")
+	T.eq(colours(close, "ARTWORK"), strokes, "left: white again")
+	close:Click()
+	T.eq(p:IsShown(), false, "the X shuts the settings")
+	T.eq(ns.frame:IsShown(), true, "not the log")
+	cog(ns)
+	local fill = colours(done, "BACKGROUND")
+	WOW.RunScript(done, "OnEnter")
+	T.ok(colours(done, "BACKGROUND") ~= fill, "Done pointed at: its fill brighter")
+	T.ok(colours(done, "BORDER"):find(string.format(",%.2f", A.doneHot), 1, true), "and its edges")
+	WOW.RunScript(done, "OnLeave")
+	T.eq(colours(done, "BACKGROUND"), fill, "left: as it was")
+	done:Click()
+	T.eq(p:IsShown(), false, "Done shuts it")
+end)

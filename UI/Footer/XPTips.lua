@@ -129,17 +129,22 @@ end
 -- The bar's hit frame owns its tooltips; the pointer's x picks the part. opt.spans() lists { key, left, right } (screen
 -- x; nil when not shown), opt.show(hit, key) draws a key's tooltip ("bar": no part), opt.enter / opt.leave run as the
 -- pointer comes and goes. Leaving a part takes EDGE units of slack, so edges don't flicker. Parts nest: narrowest wins.
+-- A still pointer over a bar not redrawn since (hit.spansMoved, set by the redraw) picks nothing new: skipped.
 local EDGE = 1.5
+local list = {} -- reused by pick
+local function byLeft(a, b)
+	return a[2] < b[2]
+end
 
-local function pick(hit, spans, was)
-	local x = GetCursorPosition() / hit:GetEffectiveScale()
-	local list = {}
+local function pick(hit, spans, was, cx)
+	local x = cx / hit:GetEffectiveScale()
+	for i = #list, 1, -1 do
+		list[i] = nil
+	end
 	for _, s in pairs(spans()) do -- a part not shown is nil: pairs, not ipairs, keeps the ones after it
 		list[#list + 1] = s
 	end
-	table.sort(list, function(a, b)
-		return a[2] < b[2]
-	end)
+	table.sort(list, byLeft)
 	for _, s in ipairs(list) do
 		if s[1] == was and x >= s[2] - ns.U(EDGE) and x <= s[3] + ns.U(EDGE) then
 			return was
@@ -163,16 +168,21 @@ function ns.XPSpan(key, box)
 end
 
 function ns.XPHover(hit, opt)
-	local on
+	local on, lastX
 	local function follow(self)
-		local now = pick(self, opt.spans, on)
+		local cx = GetCursorPosition()
+		if cx == lastX and not self.spansMoved then
+			return
+		end
+		lastX, self.spansMoved = cx, nil
+		local now = pick(self, opt.spans, on, cx)
 		if now ~= on then
 			on = now
 			opt.show(self, now)
 		end
 	end
 	hit:SetScript("OnEnter", function(self)
-		on = nil
+		on, lastX = nil, nil
 		if opt.enter then
 			opt.enter(self)
 		end

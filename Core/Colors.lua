@@ -88,9 +88,18 @@ ns.C = {
 	rwCapSoft = hex("5b4a30"),
 	headGroove = { 0, 0, 0, 0.75 }, headLip = { 0.62, 0.6, 0.56, 0.4 }, -- the headers' join over C1 (grey)
 	pagePress = { 0, 0, 0, 0.20 }, -- the wash over Swap's page while the right button holds it (SwapPress.lua)
-	-- the pin's engraved join: the groove, and its lip in a lighter shade of the groove's brown (hue 30, saturation
-	-- 0.68; the user, 15 Dec 2026: the near-white lip didn't look right)
-	rwGroove = { 74 / 255, 44 / 255, 14 / 255, 0.6 }, rwLip = { 236 / 255, 196 / 255, 156 / 255, 0.75 },
+	-- The pinned rewards on the frame plate (the dividers round, 15 Dec 2026: the user picked "Plate"; the mock's
+	-- dv.js): its gold edge (the ends' gold, the middle's lighter), the shadow it casts up on the page and the one under
+	-- its edge; on it the writing light (the small caps gold, their "1 of N" softer, the rule old gold, the strip's
+	-- divider the caps' gold), item names in the game's bright quality colours, the choices in a gold-edged well.
+	rwPlateEdge = hex("e8c070"), rwPlateEdgeMid = hex("f6d890"), rwPlateCast = { 30 / 255, 15 / 255, 3 / 255, 0.375 },
+	rwPlateInner = { 0, 0, 0, 0.27 }, rwPlateText = hex("f4e4be"), rwPlateCap = hex("e6bf6c"),
+	rwPlateSoft = hex("b9a27c"), rwPlateRule = { 168 / 255, 120 / 255, 42 / 255, 0.7 },
+	rwPlateDiv = { 230 / 255, 191 / 255, 108 / 255, 0.5 },
+	qualityLite = { [0] = hex("b0b0b0"), [1] = hex("f4ead6"), [2] = hex("3cff2a"), [3] = hex("3a98ff"),
+		[4] = hex("c06cff"), [5] = hex("ff8000") },
+	rwWellFill = { 1, 226 / 255, 160 / 255, 0.07 }, rwWellEdge = { 230 / 255, 191 / 255, 108 / 255, 0.45 },
+	rwWellShade = { 0, 0, 0, 0.28 }, rwWellSide = { 0, 0, 0, 0.175 },
 	rwBadge = { 1, 1, 1 }, -- the count on its dark disc, outlined in black (the pinned-rewards round, 14 Dec 2026)
 	rwCantUse = { 0.9, 0, 0 }, -- an item the character can't use: its icon red, as Blizzard tints it
 
@@ -146,16 +155,11 @@ ns.C = {
 	trayRep = hex("ebe5d6"),
 	trayLabel = hex("8d8779"),
 	trayTitle = { done = hex("4cbc4c"), current = { 1, 1, 1 }, next = hex("efe9dc"), future = hex("b9b2a4") },
-	-- The selection panel: a chip's text, fill (black 42 %) and rim (mapLine 55 %); a bar's track, rim and fill; the XP
-	-- number.
+	-- The selection panel: a chip's text, fill (black 42 %) and rim (mapLine 55 %); the XP number.
 	chipWord = hex("d8cfbb"),
-	barTrack = hex("0b0806"),
-	barRim = hex("5d4724"),
-	barFill = hex("c9940f"),
 	xpWhite = { 1, 1, 1 },
-	-- The chain's tabs: unpicked tab counts; reputation loss red; item names by quality; your XP bar and the chain's part
-	-- of it; a standing bar's back and ghost; the standings (FACTION_BAR_COLORS, Hated to Exalted).
-	tabCountDim = hex("6f6a5e"),
+	-- The chain's tabs: reputation loss red; item names by quality; your XP bar and the chain's part of it; a standing
+	-- bar's back and ghost; the standings (FACTION_BAR_COLORS, Hated to Exalted).
 	repLoss = hex("ff4d33"),
 	itemName = { [0] = hex("9d9d9d"), [1] = { 1, 1, 1 }, [2] = hex("1eff00"), [3] = hex("3c9cf0"), [4] = hex("b45cf5"),
 		[5] = hex("ff8000") },
@@ -167,15 +171,10 @@ ns.C = {
 		hex("00991a") },
 
 ----------------------------------------
--- Drawer: the zone map
+-- Drawer: the map's ground and the panel's lines
 ----------------------------------------
 	mapBg = hex("0b0907"), -- under the map art, and all of a map with no art
-	mapShade = hex("080604"),
-	mapBox = hex("0d0b09"),
-	mapLine = hex("9a7a44"), -- their rim, the "+N" bead's (35 %)
-	chipText = hex("c9bfa6"),
-	beadText = hex("d8cfb8"),
-	beadFill = hex("15110c"),
+	mapLine = hex("9a7a44"), -- the panel's rules, chip rims and dividers
 
 ----------------------------------------
 -- Map mode's looks (MM3): Blizzard's list and rewards block, as the mock (mm.css .zb, .bq, .rwb, .slot)

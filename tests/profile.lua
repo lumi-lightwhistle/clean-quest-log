@@ -1,4 +1,5 @@
--- The profiler's session (tools/profile.py runs it): 34 user actions on the offline stub, each measured apart.
+-- The profiler's sessions (tools/profile.py runs them): 41 user actions on the offline stub, then 8 with Blizzard's
+-- map docked (PROF_MAP), each measured apart.
 -- Modes (PROF_MODE): "count" (widget and API calls made by add-on code), "time" (clock and garbage, no wrappers) or
 -- "sample" (instruction-count sampling: self and inclusive samples and allocation per add-on function). Not shipped.
 PROF = { on = false, calls = {}, api = {}, results = {}, self = {}, incl = {}, alloc = {}, files = {}, owner = {} }
@@ -65,7 +66,7 @@ local function wrapTable(t, prefix)
 	end
 end
 if INSTALL then for _, name in ipairs({ "C_QuestLog", "C_Map", "C_Item", "C_Timer", "C_Texture", "C_Reputation",
-	"C_MapExplorationInfo", "C_CurrencyInfo", "C_AddOns", "C_TooltipInfo", "C_PartyInfo", "QuestUtil" }) do
+	"C_CurrencyInfo", "C_AddOns", "C_TooltipInfo", "C_PartyInfo", "QuestUtil" }) do
 	if type(rawget(_G, name)) == "table" then
 		wrapTable(_G[name], name .. ".")
 	end
@@ -84,7 +85,8 @@ end end
 
 ----------------------------------------
 -- The stub's C_QuestLog.GetInfo rebuilds the whole entry list on every call (O(n^2) garbage the real client doesn't
--- make). Memoise the list per clock tick and hand out one fresh table per call, as the client does.
+-- make). Memoise the list per clock tick and hand out one fresh table per call, as the client does. These three
+-- replace functions wrapped above, so they are wrapped again to be counted.
 ----------------------------------------
 do
 	local cacheAt, cacheList
@@ -120,6 +122,11 @@ do
 			if e.questID == id then
 				return i
 			end
+		end
+	end
+	if INSTALL then
+		for _, k in ipairs({ "GetInfo", "GetNumQuestLogEntries", "GetLogIndexForQuestID" }) do
+			C_QuestLog[k] = wrapFn("C_QuestLog." .. k, C_QuestLog[k])
 		end
 	end
 end
@@ -496,7 +503,26 @@ function P.session()
 			error("no XP hover frame found")
 		end
 	end, { group = "use" })
+	P.measure("GET_ITEM_INFO_RECEIVED, an item no quest shows, window open", function()
+		WOW.Fire("GET_ITEM_INFO_RECEIVED", 99901, true)
+		WOW.NextFrame()
+	end, { group = "events-open" })
+	for _, name in ipairs({ "Open the settings window, first time", "Close the settings window",
+		"Open the settings window again", "Close the settings window again" }) do
+		P.measure(name, function()
+			ns.ToggleOptions()
+			WOW.NextFrame()
+		end, { group = "settings" })
+	end
 	P.measure("Close the window (end)", function()
+		ns.Hide()
+		WOW.NextFrame()
+	end, { group = "open" })
+	P.measure("OpenQuest from the closed window (another quest)", function()
+		CleanQuestLog.OpenQuest(2741)
+		WOW.NextFrame()
+	end, { group = "open" })
+	P.measure("Close the window (after OpenQuest)", function()
 		ns.Hide()
 		WOW.NextFrame()
 	end, { group = "open" })
@@ -516,6 +542,54 @@ function P.session()
 		kinds[f._kind] = (kinds[f._kind] or 0) + 1
 	end
 	P.kinds = kinds
+end
+
+----------------------------------------
+-- The docked-map session (PROF_MAP, its own Lua state): Map mode with Blizzard's map docked, on the WorldMapFrame
+-- stand-in (T.FakeMap, made before login as in the game). Our side only: the game's own map work isn't in the stub.
+----------------------------------------
+function P.mapSession()
+	WOW.now = 1000
+	T.MockLog()
+	T.FakeQuestie(TRAY)
+	item(5001, "Shadowmore's Ring")
+	WOW.mapInfo = { [28] = { name = "Western Plaguelands" }, [16] = { name = "Azshara" } }
+	local w = T.FakeMap()
+	if INSTALL then -- the stand-in replaces a function wrapped at load
+		C_Map.OpenWorldMap = wrapFn("C_Map.OpenWorldMap", C_Map.OpenWorldMap)
+	end
+	local ns
+	local function opens()
+		ns.Show()
+		WOW.NextFrame()
+		w.deliver() -- the open
+		w.deliver() -- the map set afresh for the docked size (another map, then the quest's)
+	end
+	P.measure("Map: login", function()
+		ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	end, { group = "map" })
+	P.measure("Map: warm-up after login", function()
+		WOW.Advance(1.05)
+	end, { group = "map", settle = false })
+	P.measure("Map: open the window (the map docks: 2 deliveries)", opens, { group = "map" })
+	P.measure("Map: idle 1 s, map docked", function()
+		WOW.Advance(1)
+	end, { group = "map" })
+	P.measure("Map: select another quest (the map follows)", function()
+		ns.SelectQuest(2741, true)
+		WOW.NextFrame()
+		w.deliver()
+	end, { group = "map" })
+	P.measure("Map: relayout once (one step of the grip's drag)", function()
+		ns.Layout.SetSplit(0.45)
+		ns.Relayout()
+		WOW.NextFrame()
+	end, { group = "map" })
+	P.measure("Map: close the window", function()
+		ns.Hide()
+		WOW.NextFrame()
+	end, { group = "map" })
+	P.measure("Map: open again (the map docks again)", opens, { group = "map" })
 end
 
 ----------------------------------------
@@ -550,7 +624,11 @@ local function json(v)
 end
 
 function P.run()
-	P.session()
+	if PROF_MAP then
+		P.mapSession()
+	else
+		P.session()
+	end
 	local out = { mode = MODE, results = P.results, questCount = P.questCount, frames = P.frames, events = P.events,
 		kinds = P.kinds }
 	if MODE == "sample" then

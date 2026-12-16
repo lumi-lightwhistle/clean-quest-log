@@ -254,3 +254,51 @@ T.test("same-titled steps stay apart: a row per quest (Crown of the Earth is 8 r
 	end
 	T.eq(table.concat(t, ","), "1 One:done:10,2 Crown:current:20,3 Crown:next:30,4 Four:future:40")
 end)
+
+T.test("a chain Questie can't read at first is read again: the list's chain mark comes back at the next rebuild", function()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ cdb = { selected = 2741 } })
+	local real, failing, reads = ns.Logic.Chain, true, 0
+	ns.Logic.Chain = function(id, ...)
+		if id == 3509 then
+			reads = reads + 1
+			if failing then
+				error("Questie still loading")
+			end
+		end
+		return real(id, ...)
+	end
+	ns.Show()
+	local function mark()
+		return T.rowFor(ns, 3509).chain:IsShown()
+	end
+	T.eq(mark(), false, "the read failed: no mark yet")
+	failing = false
+	ns.Snapshot.Rebuild() -- the next change to the quest log
+	T.eq(mark(), true, "read again: the mark is back")
+	T.eq(reads, 2, "read twice")
+end)
+
+T.test("a failed chain read met again in the cache is still a failure: the list's mark comes back after a rebuild",
+	function()
+		T.MockLog()
+		T.FakeQuestie()
+		local ns = T.Load({ cdb = { selected = 2741 } })
+		local Q = ns.Questie
+		local real, failing = ns.Logic.Chain, true
+		ns.Logic.Chain = function(id, ...)
+			if id == 3509 and failing then
+				error("Questie still loading")
+			end
+			return real(id, ...)
+		end
+		T.ok(Q.Ready(), "Questie ready: reads are cached")
+		Q.BecameReady() -- long past in game (the first draw once Questie is ready drops every cache, once)
+		T.eq(Q.Chain(3509), nil, "the chain's own read fails first (the pane, the page)")
+		T.eq(Q.HasChain(3509), false, "then the list's, from the cache")
+		failing = false
+		ns.Snapshot.Rebuild() -- the next change to the quest log
+		ns.Show()
+		T.eq(T.rowFor(ns, 3509).chain:IsShown(), true, "the failure wasn't kept: the mark is back")
+	end)

@@ -3,6 +3,7 @@
 
 # Lua 5.1 as WoW ships it
 _G assert error ipairs math next pairs pcall print rawget select setmetatable string table tonumber tostring type
+xpcall
 unpack wipe
 
 # Frames, input, sound

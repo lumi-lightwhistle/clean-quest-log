@@ -75,6 +75,7 @@ function I.ArrowCheck()
 end
 
 ----------------------------------------
+-- Building the keys: their owner frame and its buttons
 ----------------------------------------
 function I.BuildKeys()
 	I.keyOwner = CreateFrame("Frame", "CleanQuestLogKeyOwner", UIParent)

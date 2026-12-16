@@ -57,14 +57,6 @@ local function chipList(q)
 end
 ns.PageChips = chipList
 
-function ns.PlaceText(p)
-	local s = (p.name or "?") .. " \194\183 " .. (p.zone or "")
-	if p.x and p.y then
-		s = s .. " " .. tostring(p.x) .. ", " .. tostring(p.y)
-	end
-	return s
-end
-
 -- A goal in the game's own wording (the page review's "Game's wording", 14 Dec 2026): "Name: 1/12", and a done goal
 -- says so, as Blizzard's quest log: "Name: 6/6 (Complete)".
 local function goalText(g, done)

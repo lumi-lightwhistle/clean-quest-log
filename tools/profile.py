@@ -1,4 +1,5 @@
-"""Profiles the add-on on the offline stub: tests/profile.lua replays a 34-action session and measures each action.
+"""Profiles the add-on on the offline stub: tests/profile.lua replays a 41-action session, then an 8-action one with
+Blizzard's map docked (a fresh Lua state), and measures each action.
 
 Usage: python tools/profile.py                  widget calls, API calls, garbage and stub time per action
        python tools/profile.py --check          fails when an action's widget or API calls exceed tests/perf-budget.json
@@ -22,7 +23,7 @@ BUDGET = ROOT / "tests" / "perf-budget.json"
 SLACK = 1.05  # a budget is exceeded only above 105% (+2 calls)
 
 
-def run(mode, big=0, root=ROOT, sites=False):
+def session(mode, big, root, sites, docked):
     from lupa import lua51
     lua = lua51.LuaRuntime(unpack_returned_tuples=True)
     g = lua.globals()
@@ -30,10 +31,19 @@ def run(mode, big=0, root=ROOT, sites=False):
     g.PROF_MODE = mode
     g.PROF_BIG = big
     g.PROF_SITES = sites
+    g.PROF_MAP = docked
     g.hrclock = time.perf_counter
     for name in ("wow.lua", "harness.lua", "profile.lua"):
         lua.execute('dofile("%s")' % (root / "tests" / name).as_posix())
     return json.loads(lua.eval("PROF.run()"))
+
+
+def run(mode, big=0, root=ROOT, sites=False):
+    """The standard session, then (except in sample mode or with --big) the docked-map one appended."""
+    out = session(mode, big, root, sites, False)
+    if mode != "sample" and not big:
+        out["results"] += session(mode, big, root, sites, True)["results"]
+    return out
 
 
 def counts(r):

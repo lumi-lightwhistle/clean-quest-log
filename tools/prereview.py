@@ -6,24 +6,22 @@ Usage: python tools/prereview.py          check_lua, check_toc, make_art --check
                                           self-tests (check_lua, check_toc, shotdiff, locals) and the lints
        python tools/prereview.py --full   the same, then tools/break_check.py (every suite shown failing once; it
                                           rewrites tests/break-log.txt)
-       python tools/prereview.py -v       also list every hit of the lints that are still warnings
 
 Exit 0 when nothing fails, 1 otherwise. Needs lupa, numpy and pillow (pip install lupa numpy pillow).
 
 The lints read the Lua as text with comments blanked, so each is a heuristic that names a file and a line; a
-reviewer still reads the change. A lint that the code failed when it was written is a warning until the milestone in
-ERROR_FROM; MILESTONE is the restructure milestone the repo is at (each milestone's session raises it as it starts).
+reviewer still reads the change. Every lint's hits are errors.
   header     every add-on and test Lua file starts with a comment
   banners    every add-on Lua file has a section banner (a comment between two `-----` lines; the map uses them)
-  size       add-on files over 400 lines (an error from R9, like the rest)
+  size       add-on files over 400 lines
   owners     each ns.S field, ns.db / ns.cdb and ns.M is written only in its owner folder, and ns.S / ns.F are
              created only in Core/State.lua (docs/history/RESTRUCTURE-PLAN.md section 3, the owner table)
   fkeys      each F key is assigned in one file
   defs       each ns.X is defined (a function, or a top-level assignment) in one file
   names      no ns.* / Logic.* name of the frozen list is lost (except those the user had removed, in
-             tools/names-removed.txt), and every other one is in tools/names-added.txt. The files list one name
-             per line (`ns.Name` or `Logic.Name`; the rest of the line and `#` comments are ignored). Skipped until
-             R2 writes the frozen list to tools/names-frozen.txt
+             tools/names-removed.txt). The files list one name per line (`ns.Name` or `Logic.Name`; the rest of
+             the line and `#` comments are ignored). New names need no list (the user dropped that ledger, 15 Dec
+             2026). Skipped until R2 writes the frozen list to tools/names-frozen.txt
   listrules  Logic.ToggleZone / Logic.ToggleAll are called only from UI/List (they write cdb.closed and S.qShut
              through their arguments, which a text lint can't see)
   kits       ns.PageKit / ns.DrawerKit / ns.ListKit are used only inside their own folder
@@ -32,8 +30,10 @@ ERROR_FROM; MILESTONE is the restructure milestone the repo is at (each mileston
              documents its alpha
   breaks     every break text in tools/break_check.py is found exactly once in the add-on's Lua
   testnames  every ns name and F key the tests use is still defined
-  docs       the docs an agent reads stay small: AGENTS.md <= 5 KB, docs/STATUS.md <= 3 KB, docs/areas.md <= 8 KB,
-             docs/testing.md <= 10 KB, each docs/map/*.md <= 12 KB; lines <= 200 characters in them and REPOMAP.md
+  docs       the docs an agent reads stay small: AGENTS.md <= 5 KB, docs/STATUS.md <= 3 KB, docs/areas.md <= 9.5 KB,
+             docs/testing.md <= 10 KB, each docs/map/*.md and docs/decisions/*.md <= 12 KB; lines <= 200 characters
+             in them and REPOMAP.md; the cards' maps and decisions files exist; the decisions index (docs/decisions.md)
+             names every file of docs/decisions/; every suite has its row in docs/testing.md
 """
 import argparse
 import ast
@@ -46,10 +46,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / "tools"
-MILESTONE = 9
-# The milestone from which a lint's hits are errors (before it, warnings); None = always a warning.
-ERROR_FROM = {"header": 1, "banners": 9, "size": 9, "owners": 9, "fkeys": 1, "defs": 1, "names": 2,
-              "listrules": 1, "kits": 1, "tokens": 9, "breaks": 1, "testnames": 1, "docs": 1}
 NOT_ADDON = {"tools", "tests", "docs", ".git", ".github", ".claude"}
 MAX_LINES = 400
 MAX_BYTES = 16384
@@ -286,18 +282,14 @@ def name_list(path):
 
 def lint_names(addon):
     """Returns (hits, note)."""
-    frozen_path, added_path = TOOLS / "names-frozen.txt", TOOLS / "names-added.txt"
-    removed_path = TOOLS / "names-removed.txt"
+    frozen_path, removed_path = TOOLS / "names-frozen.txt", TOOLS / "names-removed.txt"
     if not frozen_path.exists():
         return [], "names: skipped until R2 writes tools/names-frozen.txt"
     frozen = set(name_list(frozen_path))
     if removed_path.exists():
         frozen -= set(name_list(removed_path))
-    added = set(name_list(added_path)) if added_path.exists() else set()
     have = defined_names(addon)
-    hits = [("tools/names-frozen.txt", 0, "%s is no longer defined" % n) for n in sorted(frozen - have)]
-    hits += [("tools/names-added.txt", 0, "%s is new and not listed" % n) for n in sorted(have - frozen - added)]
-    return hits, None
+    return [("tools/names-frozen.txt", 0, "%s is no longer defined" % n) for n in sorted(frozen - have)], None
 
 
 def lint_listrules(addon):
@@ -429,16 +421,22 @@ def lint_testnames(addon, tests):
 
 
 # ---------------------------------------------------------------------------------------------------- checks
-DOC_LIMITS = {"AGENTS.md": 5000, "docs/STATUS.md": 3000, "docs/areas.md": 8000, "docs/testing.md": 10000}
+# docs/areas.md is read through its cards, which tools/repomap.py copies to the top of each map.
+DOC_LIMITS = {"AGENTS.md": 5000, "docs/STATUS.md": 3000, "docs/areas.md": 9500, "docs/testing.md": 10000,
+              "docs/agents/workflow.md": 10000, "docs/agents/quirks.md": 12000, "docs/probes.md": 8000,
+              "docs/decisions.md": 8000}
 
 
 def lint_docs():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     files = dict(DOC_LIMITS)
-    mapdir = os.path.join(root, "docs", "map")
+    mapdir, decdir = os.path.join(root, "docs", "map"), os.path.join(root, "docs", "decisions")
     for name in sorted(os.listdir(mapdir)) if os.path.isdir(mapdir) else []:
         if name.endswith(".md"):
             files["docs/map/" + name] = 12000
+    decisions = sorted(n for n in os.listdir(decdir) if n.endswith(".md")) if os.path.isdir(decdir) else []
+    for name in decisions:
+        files["docs/decisions/" + name] = 12000
     files["docs/REPOMAP.md"] = None
     hits = []
     for rel, limit in files.items():
@@ -448,40 +446,85 @@ def lint_docs():
         data = open(path, "rb").read()
         if limit and len(data) > limit:
             hits.append((rel, 1, "%d bytes (over %d)" % (len(data), limit)))
+        fenced = False  # a table row or a line in a ``` block can't wrap: only prose lines are held to 200
         for i, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
-            if len(line) > 200:
+            if line.startswith("```"):
+                fenced = not fenced
+            elif len(line) > 200 and not fenced and not line.startswith("|"):
                 hits.append((rel, i, "line of %d characters (over 200)" % len(line)))
+    areas = os.path.join(root, "docs", "areas.md")
+    for i, line in enumerate(open(areas, encoding="utf-8").read().splitlines() if os.path.exists(areas) else [], 1):
+        for name in re.findall(r"`([\w-]+\.md)`", line):  # a card's maps: a map split or renamed leaves them stale
+            if not os.path.exists(os.path.join(mapdir, name)):
+                hits.append(("docs/areas.md", i, "no map docs/map/%s" % name))
+        for name in re.findall(r"`docs/decisions/([\w-]+\.md)`", line):  # and its decisions files
+            if name not in decisions:
+                hits.append(("docs/areas.md", i, "no docs/decisions/%s" % name))
+    index = os.path.join(root, "docs", "decisions.md")  # the index names every decisions file, and only those
+    named = set(re.findall(r"`([\w-]+\.md)`", open(index, encoding="utf-8").read())) if os.path.exists(index) else set()
+    for name in sorted(set(decisions) ^ named) if decisions else []:
+        hits.append(("docs/decisions.md", 1, "the index names %s, not in docs/decisions/" % name if name in named
+                     else "the index doesn't name docs/decisions/%s" % name))
+    testing, rows = os.path.join(root, "docs", "testing.md"), set()  # every suite has its row in the suites table
+    for line in open(testing, encoding="utf-8").read().splitlines() if os.path.exists(testing) else []:
+        m = re.match(r"\| ([\w, ]+) \| ", line)
+        if m:
+            rows.update(n.strip() for n in m.group(1).split(","))
+    for name in sorted(os.listdir(os.path.join(root, "tests"))):
+        m = re.match(r"test_(\w+)\.lua$", name)
+        if m and m.group(1) not in rows:
+            hits.append(("docs/testing.md", 1, "no row for the suite %s (tests/%s)" % (m.group(1), name)))
     return hits
 
 
+ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.py"),
+            ("self check_lua", "tools/check_lua.py", "--self-test"), ("self check_toc", "tools/check_toc.py", "--self-test"),
+            ("self shotdiff", "tools/shotdiff.py", "--self-test"), ("self locals", "tools/locals.py", "--self-test"),
+            ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check"),
+            ("map", "tools/repomap.py", "--check")]
+
+
+def start(full):
+    """Starts every check at once (they are separate processes); checks() gathers them in a fixed order."""
+    cmds = COMMANDS + ([("break", "tools/break_check.py")] if full else [])
+    return {c[0]: subprocess.Popen([sys.executable, *c[1:]], cwd=ROOT, env=ENV, stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT) for c in cmds}
+
+
 def run(*args):
-    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
-    r = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, env=env)
+    r = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, env=ENV)
     text = (r.stdout + r.stderr).decode("utf-8", "replace")
     return r.returncode, [line.rstrip() for line in text.splitlines() if line.strip()]
 
 
-def checks(full):
-    """Returns (failure lines, summary parts, notes)."""
+def result(procs, key):
+    p = procs[key]
+    text = p.communicate()[0].decode("utf-8", "replace")
+    return p.returncode, [line.rstrip() for line in text.splitlines() if line.strip()]
+
+
+def checks(procs, full):
+    """Gathers the started checks: (failure lines, summary parts, notes)."""
     fails, parts, notes = [], [], []
-    for label, args in (("check_lua", ["tools/check_lua.py"]), ("check_toc", ["tools/check_toc.py"])):
-        code, out = run(*args)
+    for label in ("check_lua", "check_toc"):
+        code, out = result(procs, label)
         if code:
             fails += ["%s: %s" % (label, line.strip()) for line in out if line.strip()]
         parts.append(label + (" FAILED" if code else ""))
     failed = []
     for tool in ("check_lua", "check_toc", "shotdiff", "locals"):
-        code, out = run("tools/%s.py" % tool, "--self-test")
+        code, out = result(procs, "self " + tool)
         if code:
             failed.append(tool)
             fails += ["%s --self-test: %s" % (tool, line.strip()) for line in out if line.strip()]
     parts.append("self-tests" + (" FAILED (%s)" % ", ".join(failed) if failed else ""))
-    code, out = run("tools/make_art.py", "--check")
+    code, out = result(procs, "art")
     total = next((line.split(":", 1)[1].split()[0] for line in out if line.startswith("art check:")), "?")
     if code:
         fails += ["make_art: " + line for line in out if line.startswith("FAIL")] or ["make_art: " + "; ".join(out)]
     parts.append("art " + total)
-    code, out = run("tools/runtests.py")
+    code, out = result(procs, "tests")
     if code == 77:
         fails.append("runtests: " + " ".join(out))
         parts.append("tests not run")
@@ -492,17 +535,17 @@ def checks(full):
             fails += ["runtests: " + line.strip() for line in out
                       if line.startswith("  FAIL") or line.startswith("       ")] or ["runtests: " + "; ".join(out)]
         parts.append("tests %d/%s" % (int(m.group(1)) - int(m.group(2)), m.group(1)) if m else "tests ?")
-    code, out = run("tools/profile.py", "--check")
+    code, out = result(procs, "perf")
     if code:
         fails += ["perf: " + line[5:] for line in out if line.startswith("FAIL ")] or ["perf: " + "; ".join(out)]
     parts.append("perf budget")
-    code, _ = run("tools/repomap.py", "--check")
+    code, _ = result(procs, "map")
     if code:
         run("tools/repomap.py")
         notes.append("docs/REPOMAP.md was stale and is rewritten")
     parts.append("map")
     if full:
-        code, out = run("tools/break_check.py")
+        code, out = result(procs, "break")
         ok = sum(1 for line in out if line.startswith("ok "))
         if code:
             fails += ["break_check: " + line for line in out if line.startswith("FAIL")] or ["break_check failed"]
@@ -513,12 +556,12 @@ def checks(full):
 def main():
     ap = argparse.ArgumentParser(description="Offline checks and lints, failures only.")
     ap.add_argument("--full", action="store_true", help="also run tools/break_check.py")
-    ap.add_argument("-v", "--verbose", action="store_true", help="list every hit of the lints that are warnings")
     a = ap.parse_args()
 
-    fails, parts, notes = checks(a.full)
+    procs = start(a.full)
     addon, tests = addon_sources(), test_sources()
     names_hits, names_note = lint_names(addon)
+    lint_notes = []
     lints = {
         "header": lint_header(addon, tests), "banners": lint_banners(addon), "size": lint_size(addon),
         "owners": lint_owners(addon), "fkeys": lint_fkeys(addon), "defs": lint_defs(addon), "names": names_hits,
@@ -527,29 +570,17 @@ def main():
     }
     if names_note:
         del lints["names"]
-        notes.append(names_note)
-    warned, listing = [], []
-    for name, hits in lints.items():
-        if not hits:
-            continue
-        start = ERROR_FROM[name]
-        if start is not None and MILESTONE >= start:
-            fails += ["lint %s: %s:%s: %s" % (name, f, line, msg) for f, line, msg in hits]
-        else:
-            warned.append("%s %d" % (name, len(hits)))
-            listing += ["  warn %s: %s:%s: %s" % (name, f, line, msg) for f, line, msg in hits]
+        lint_notes.append(names_note)
+    lint_fails = ["lint %s: %s:%s: %s" % (name, f, line, msg) for name, hits in lints.items() for f, line, msg in hits]
+    fails, parts, notes = checks(procs, a.full)
+    notes += lint_notes
+    fails = fails + lint_fails
     clean = sum(1 for h in lints.values() if not h)
     parts.append("lints %d/%d clean" % (clean, len(lints)))
 
     for line in fails:
         print(line)
-    if a.verbose:
-        for line in listing:
-            print(line)
-    summary = "prereview: %s (R%d). %s" % ("FAILED, %d problem(s)" % len(fails) if fails else "OK", MILESTONE,
-                                         ", ".join(parts))
-    if warned:
-        summary += "; warnings: %s (-v lists them)" % ", ".join(warned)
+    summary = "prereview: %s. %s" % ("FAILED, %d problem(s)" % len(fails) if fails else "OK", ", ".join(parts))
     if notes:
         summary += "; " + "; ".join(notes)
     print(summary)

@@ -1,6 +1,6 @@
 -- Clean Quest Log: every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's
 -- top-left, y down. UI code reads this table and places through ns.Place / ns.U, which apply the art scale k.
--- tests/test_layout.lua checks the values against tools/mock-boxes.json to 0.5 units.
+-- tests/test_layout.lua checks the values against the mock's measured boxes to 0.5 units.
 local _, ns = ...
 
 local TY = ns.Type -- the type scale (Core/Type.lua): every font size below is one of its roles
@@ -50,9 +50,9 @@ local L = {
 	-- `endGap` from the edge; under the close box (the header reaching the window's right: Map mode, map left) the fold
 	-- button is the close box's face again, sharing its right edge (the user, 14 Dec 2026).
 	listHead = { x = 6.1, w = 394.035, tabX = 62.11, foldGap = 3.3, endGap = 6.67 },
-	-- The page's header: zone `zoneL` in, level `levelGap` after; the Map tab flush right. The Map button: `pad` each
-	-- side, a fill fades in on hover (white `hover` shut, gold `onHover` open).
-	pageHead = { x = 403.535, w = 424.665, zoneL = 6.67, levelGap = 7.8, endGap = 0, icon = 13,
+	-- The page's header: the Map tab flush right. The Map button: `pad` each side, a fill fades in on hover (white
+	-- `hover` shut, gold `onHover` open).
+	pageHead = { x = 403.535, w = 424.665, endGap = 0, icon = 13,
 		map = { pad = 7.2, hover = { 0, 0.06 }, onHover = { 0.05, 0.22 } } },
 	-- The search (UI/Header/Search.lua): a head.ctl square with Clean Quest Tracker's glass (`glass` wide) growing over
 	-- `dur` s into a well to the tabs' end; the tabs fade out by `tabsGone` and slip `slip`; `band`: C.searchBand's alpha;
@@ -126,16 +126,17 @@ local L = {
 	-- its top shade alpha, fading over `shadeH`.
 	strip = { x = 403.535, y = 508.6, w = 424.665, h = 26.6, shade = 0.18, shadeH = 0.4, btnB = 3.6 },
 	corner = { size = 20, out = 1 },
-	-- A reward plate: the name frame starts `frameL` back under the icon, the name `nameL` right of it, the count
-	-- `countIn` in from its corner. slice: UI-QuestItemNameFrame (128 x 64 texels) columns l..r, rows t..b, ends l..cl and
-	-- cr..r; the XP and money plates stretch the middle.
-	reward = { frameL = 10, nameL = 8, countIn = 3, slice = { l = 10, cl = 15, cr = 106, r = 117, t = 10, b = 53 } },
+	-- A reward plate: the name `nameL` right of the icon, the count `countIn` in from its corner. slice:
+	-- UI-QuestItemNameFrame (128 x 64 texels) columns l..r, rows t..b, ends l..cl and cr..r; the XP and money plates
+	-- stretch the middle.
+	reward = { nameL = 8, countIn = 3, slice = { l = 10, cl = 15, cr = 106, r = 117, t = 10, b = 53 } },
 	-- Rewards (35-rewards-pin): badge `bx`/`by` off the ring's corner, digit n nudged `nx[n]`/`ny` (measured) to its centre
 	rw = { medal = { d = 24, inset = 4.08, gap = 4.8, gx = 12, gy = 4, mb = 6, fig = TY.body, badge = 16, bx = 1, by = 2,
 		ny = -0.3, nx = { -0.58, 0.73, 0, 0.88, 0, 0.77, 0.56, 0.71, 0.7 } },
 		hollow = { corner = 32 / 1.8, spill = 4 / 1.8, side = 9.56, top = 10.56, bottom = 10.56 },
 		cap = 11, capMb = 4, icon = 28, nameL = 6, gx = 6, gy = 4, two = 10.5, one = 12, also = 8, countR = 2.5, countB = 1,
-		pin = { share = 0.5, keep = 66, top = 9.2, foot = 20, icon = 24, gap = 4, capGap = 3, gw = 2, lip = 1.2, gx = 6 } },
+		pin = { share = 0.5, keep = 66, top = 9.2, foot = 20, icon = 24, gap = 4, capGap = 3,
+			plate = { edge = 1.2, up = 0.5, cast = 3.6, inner = 7 }, well = { edge = 0.6, shade = 5.6, side = 3 } } },
 	-- The chain link line: its icon (`iconY` down), `gap` to the text, an `under` line under the pointer; margin `mt` 0
 	-- `mb`, which collapses with the next block's (a heading's 14 above it, not 14 + 6).
 	link = { icon = 13, gap = 4, iconY = 1, under = 1, mt = 0, mb = 6 },

@@ -15,9 +15,8 @@
 -- WOW.bindings[key]       { owner, button } from SetOverrideBindingClick
 -- WOW.Fire(event, ...)    sends an event to every frame that registered it
 -- WOW.mapArt[uiMapID]     { layer = { layerWidth, layerHeight, tileWidth, tileHeight }, tiles = { fileID, ... } }:
---                         the map's art layer (C_Map.GetMapArtLayers / GetMapArtLayerTextures); WOW.explored[uiMapID]
---                         its explored overlays (C_MapExplorationInfo); WOW.playerMap, WOW.playerPos = { x, y } (0..1)
---                         and WOW.facing: where the player stands (GetBestMapForUnit, GetPlayerMapPosition)
+--                         the map's art layer (C_Map.GetMapArtLayers / GetMapArtLayerTextures); WOW.playerMap: the
+--                         player's map (GetBestMapForUnit)
 -- WOW.questsOnMap[uiMapID] the log quests the game has a POI for on that map (C_QuestLog.GetQuestsOnMap's questIDs)
 -- CreateFrame("QuestPOIFrame") the game's quest blob frame: f.mapID (SetMapID), f.blobs (DrawBlob's quest IDs in
 --                         order, emptied by DrawNone), f.fill / f.border (textures), f.fillAlpha / f.borderAlpha,
@@ -54,9 +53,9 @@ function WOW.Reset()
 	WOW.timers, WOW.tickers = {}, {}
 	WOW.popups = {}
 	WOW.maxQuests = 25
-	WOW.mapArt, WOW.explored = {}, {}
+	WOW.mapArt = {}
 	WOW.questsOnMap = {}
-	WOW.playerMap, WOW.playerPos, WOW.facing = nil, nil, nil
+	WOW.playerMap = nil
 	for i = 1, 4 do
 		local p = _G["StaticPopup" .. i]
 		if p then
@@ -170,9 +169,6 @@ end
 function methods:GetChildren()
 	return unpack(self._children)
 end
-function methods:GetNumChildren()
-	return #self._children
-end
 function methods:GetRegions()
 	return unpack(self._regions)
 end
@@ -199,20 +195,11 @@ function methods:HookScript(handler, fn)
 		return fn(...)
 	end
 end
-function methods:HasScript()
-	return true
-end
 function methods:RegisterEvent(event)
 	self._events[event] = true
 end
 function methods:UnregisterEvent(event)
 	self._events[event] = nil
-end
-function methods:UnregisterAllEvents()
-	self._events = {}
-end
-function methods:IsEventRegistered(event)
-	return self._events[event] or false
 end
 local function run(self, handler, ...)
 	local fn = self._scripts[handler]
@@ -272,9 +259,6 @@ function methods:GetFrameLevel()
 	end
 	return self._level
 end
-function methods:IsUsingParentLevel()
-	return self._useParentLevel and true or false
-end
 -- As this client (in game, 14 Dec 2026): a strata's toplevel frames draw in the order they were raised, whatever
 -- their levels; Raise puts the frame last in that order (a counter) and leaves its level.
 WOW.raises = 0
@@ -322,15 +306,6 @@ function methods:GetEffectiveScale()
 end
 function methods:SetAttribute(k, v)
 	self._attrs[k] = v
-end
-function methods:GetAttribute(k)
-	return self._attrs[k]
-end
-function methods:SetID(id)
-	self._id = id
-end
-function methods:GetID()
-	return self._id or 0
 end
 
 -- Anchors and sizes
@@ -509,14 +484,6 @@ end
 function methods:GetBottom()
 	return edge(self, 4)
 end
-function methods:GetCenter()
-	local l, t, r, b = absRect(self)
-	if not l then
-		return nil
-	end
-	local es = self:GetEffectiveScale()
-	return (l + r) / 2 / es, (t + b) / 2 / es
-end
 function methods:GetRect()
 	local l, t, r, b = absRect(self)
 	if not l then
@@ -546,9 +513,6 @@ function methods:GetText()
 		return self._fontString:GetText()
 	end
 	return self._text
-end
-function methods:SetFormattedText(fmt, ...)
-	self:SetText(fmt:format(...))
 end
 function methods:SetFont(path, size, flags)
 	self._font = { path, size, flags }
@@ -584,17 +548,11 @@ end
 function methods:GetLineHeight()
 	return self._font and self._font[2] or 12
 end
-function methods:IsTruncated()
-	return self._w and self:GetStringWidth() > self._w or false
-end
 function methods:GetNumLines()
 	return 1
 end
 function methods:SetFontString(fs)
 	self._fontString = fs
-end
-function methods:GetFontString()
-	return self._fontString
 end
 function methods:SetTextColor(r, g, b, a)
 	self._color = { r, g, b, a }
@@ -645,9 +603,6 @@ for _, state in ipairs({ "Normal", "Pushed", "Highlight", "Disabled" }) do
 	methods["Set" .. state .. "Texture"] = function(self, tex)
 		region(self):SetTexture(tex)
 	end
-	methods["Get" .. state .. "Texture"] = function(self)
-		return self[key]
-	end
 end
 function methods:SetVertexColor(r, g, b, a)
 	self._vertex = { r, g, b, a }
@@ -657,7 +612,7 @@ function methods:GetVertexColor()
 	return c[1], c[2], c[3], c[4]
 end
 -- Regions keep their draw layer, the template they name and their sublevel (the drawer orders overlapping textures by
--- sublevel); SetDrawLayer changes both. Masks: AddMaskTexture / RemoveMaskTexture keep the list (_masks).
+-- sublevel); SetDrawLayer changes both. Masks: AddMaskTexture keeps the list (_masks).
 local function newRegion(kind, parent, name, layer, inherits, sublevel)
 	local t = new(kind, nil, name)
 	t:SetParent(parent)
@@ -669,9 +624,6 @@ function methods:CreateTexture(name, layer, inherits, sublevel)
 end
 function methods:CreateMaskTexture(name, layer, inherits, sublevel)
 	return newRegion("MaskTexture", self, name, layer, inherits, sublevel)
-end
-function methods:CreateLine(name, layer, inherits, sublevel)
-	return newRegion("Line", self, name, layer, inherits, sublevel)
 end
 function methods:CreateFontString(name, layer, inherits)
 	return newRegion("FontString", self, name, layer, inherits, nil)
@@ -691,21 +643,8 @@ function methods:AddMaskTexture(mask)
 	end
 	self._masks[#self._masks + 1] = mask
 end
-function methods:RemoveMaskTexture(mask)
-	for i = #(self._masks or {}), 1, -1 do
-		if self._masks[i] == mask then
-			table.remove(self._masks, i)
-		end
-	end
-end
 
 -- Buttons
-function methods:Enable()
-	self._enabled = true
-end
-function methods:Disable()
-	self._enabled = false
-end
 function methods:SetEnabled(on)
 	self._enabled = on and true or false
 end
@@ -718,18 +657,6 @@ function methods:Click(button, down)
 		run(self, "OnClick", button or "LeftButton", down)
 		run(self, "PostClick", button or "LeftButton", down)
 	end
-end
-for _, part in ipairs({ "Normal", "Pushed", "Highlight", "Disabled" }) do
-	methods["Get" .. part .. "Texture"] = function(self)
-		self["_" .. part] = self["_" .. part] or self:CreateTexture()
-		return self["_" .. part]
-	end
-end
-function methods:SetChecked(on)
-	self._checked = on and true or false
-end
-function methods:GetChecked()
-	return self._checked
 end
 
 -- Edit boxes
@@ -776,9 +703,6 @@ function methods:SetLooping(mode)
 	self._loop = mode
 	self._looping = mode == "REPEAT" or mode == "BOUNCE"
 end
-function methods:GetLooping()
-	return self._loop or "NONE"
-end
 function methods:CreateAnimationGroup()
 	local g = new("AnimationGroup")
 	g._parent = self
@@ -807,9 +731,6 @@ function methods:Finish()
 		self._playing = false
 		run(self, "OnFinished")
 	end
-end
-function methods:Pause()
-	self._playing = false
 end
 function methods:IsPlaying()
 	return self._playing or false
@@ -841,20 +762,6 @@ function TEMPLATES.ButtonFrameTemplate(f)
 	f.SetTitle = function(self, t)
 		self.TitleContainer.TitleText:SetText(t)
 	end
-	f.SetPortraitShown = function() end
-	f.SetPortraitToAsset = function() end
-end
-function TEMPLATES.SearchBoxTemplate(f)
-	f.Instructions = f:CreateFontString(nil, "ARTWORK")
-	f.searchIcon = f:CreateTexture(nil, "OVERLAY")
-	f.clearButton = CreateFrame("Button", nil, f)
-	f.Left = f:CreateTexture(nil, "BACKGROUND")
-	f.Middle = f:CreateTexture(nil, "BACKGROUND")
-	f.Right = f:CreateTexture(nil, "BACKGROUND")
-end
-function TEMPLATES.InsetFrameTemplate3(f)
-	f.NineSlice = CreateFrame("Frame", nil, f)
-	f.Bg = f:CreateTexture(nil, "BACKGROUND")
 end
 function TEMPLATES.DialogBorderDarkTemplate(f)
 	f._useParentLevel = true
@@ -990,18 +897,7 @@ function C_Timer.NewTicker(seconds, fn)
 	t.Cancel = function(self)
 		self.cancelled = true
 	end
-	t.IsCancelled = function(self)
-		return self.cancelled
-	end
 	WOW.tickers[#WOW.tickers + 1] = t
-	return t
-end
-function C_Timer.NewTimer(seconds, fn)
-	local t = { at = WOW.now + seconds, fn = fn }
-	t.Cancel = function(self)
-		self.cancelled = true
-	end
-	WOW.timers[#WOW.timers + 1] = t
 	return t
 end
 
@@ -1133,9 +1029,6 @@ function WOW.UpdateStateDrivers()
 						end
 					end
 				end
-				function handle:SetAttribute(k, v)
-					d.frame._attrs[k] = v
-				end
 				local chunk = assert(loadstring("local self, stateid, newstate = ...\n" .. body))
 				chunk(handle, d.state, value)
 			end
@@ -1251,7 +1144,7 @@ function C_QuestLog.IsComplete(id)
 	return q and q.complete or false
 end
 function C_QuestLog.ReadyForTurnIn(id)
-	return C_QuestLog.IsComplete(id)
+	return (C_QuestLog.IsComplete(id)) -- not a tail call, so the profiler doesn't count it as the add-on's own call
 end
 function C_QuestLog.GetTitleForQuestID(id)
 	local q = WOW.quests[id]
@@ -1346,10 +1239,6 @@ function C_QuestLog.RequestLoadQuestByID(id)
 end
 function HaveQuestRewardData(id)
 	return WOW.rewardData[id] and true or false
-end
-function C_QuestLog.GetQuestDifficultyLevel(id)
-	local q = WOW.quests[id]
-	return q and q.level
 end
 
 -- The legacy getters read the selected quest.
@@ -1467,13 +1356,6 @@ function Item:CreateFromItemID(id)
 		else
 			WOW.itemCallbacks[#WOW.itemCallbacks + 1] = { id = self.id, cb = cb }
 		end
-	end
-	function obj:IsItemDataCached()
-		local it = WOW.items[self.id]
-		return it and it.cached or false
-	end
-	function obj:GetItemName()
-		return (itemInfo(self.id))
 	end
 	return obj
 end
@@ -1639,9 +1521,6 @@ function wipe(t)
 	end
 	return t
 end
-function strtrim(s)
-	return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
-end
 SlashCmdList = {}
 function date(fmt)
 	return os.date(fmt, 0)
@@ -1670,9 +1549,6 @@ end
 function GetCursorPosition()
 	return WOW.cursorX or 0, WOW.cursorY or 0
 end
-function SetCursor(c) -- WOW.cursor: the cursor an add-on asked for (nil: the default)
-	WOW.cursor = c
-end
 function CreateColor(r, g, b, a)
 	return { r = r, g = g, b = b, a = a or 1 }
 end
@@ -1699,14 +1575,6 @@ function NineSliceUtil.GetLayout(name)
 		RightEdge = { atlas = "!UI-Frame-R" } }
 	return layouts[name]
 end
-function NineSliceUtil.ApplyLayout(frame, layout)
-	for key, info in pairs(layout) do
-		if type(info) == "table" then
-			frame[key] = frame[key] or frame:CreateTexture(nil, "BORDER")
-			frame[key]:SetAtlas(info.atlas)
-		end
-	end
-end
 
 C_Map = {}
 function C_Map.GetAreaInfo(id)
@@ -1715,7 +1583,7 @@ end
 function C_Map.GetMapInfo(id)
 	return WOW.mapInfo and WOW.mapInfo[id]
 end
--- The map's art and where the player is (build 3's zone map).
+-- The map's art (UI/Frame/MapPlace.lua) and the player's map.
 function C_Map.GetMapArtLayers(id)
 	local a = WOW.mapArt[id]
 	return a and { a.layer } or {}
@@ -1727,23 +1595,8 @@ end
 function C_Map.GetBestMapForUnit()
 	return WOW.playerMap
 end
-function C_Map.GetPlayerMapPosition(id)
-	local p = WOW.playerPos
-	if not (p and id == WOW.playerMap) then
-		return nil
-	end
-	return { GetXY = function()
-		return p[1], p[2]
-	end }
-end
-C_MapExplorationInfo = {}
-function C_MapExplorationInfo.GetExploredMapTextures(id)
-	return WOW.explored[id] or {}
-end
-function GetPlayerFacing()
-	return WOW.facing
-end
--- The world map: OpenWorldMap(uiMapID) shows it at that map (WOW.worldMap records the last one).
+-- The world map: OpenWorldMap(uiMapID) shows it at that map (WOW.worldMap records the last one). App/Redirect.lua
+-- hooks it by name.
 function OpenWorldMap(map)
 	WOW.worldMap = map
 end
@@ -1769,9 +1622,6 @@ function GameTooltip:SetText(text, r, g, b)
 end
 function GameTooltip:IsOwned(f)
 	return self._owner == f
-end
-function GameTooltip:SetHyperlink(link)
-	WOW.tooltip.lines = { { text = link } }
 end
 function GameTooltip:SetQuestLogItem(kind, i)
 	WOW.tooltip.lines = { { text = kind .. i } }

@@ -1,7 +1,7 @@
 -- chainrows (build 2, quest-chain option C round 4, the mock's chainHTML): the drawer's sub-header, the rows (bead,
 -- "[lvl] Title", "+XP", the step line on your step's row and the picked one, one-line rows for the rest, colours,
 -- the current row's band), the whole chain (a row per quest, scrolled to the current one), the party on each step,
--- the threads, picking a step, scrolling, ShowOnMap's toast, and the rows' draw order.
+-- the threads, picking a step, scrolling, and the rows' draw order.
 local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
@@ -15,11 +15,7 @@ local function open(sel)
 end
 
 -- A region's box in window units: x, y (down), w, h.
-local function box(ns, region, of)
-	local wl, wt = WOW.AbsRect(of or ns.frame)
-	local l, t, r, b = WOW.AbsRect(region)
-	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
-end
+local box = T.box
 
 local function rgb(fs)
 	local r, g, b = fs:GetTextColor()
@@ -249,7 +245,7 @@ T.test("the party on each step: CQT's icon and a count (step line's right, else 
 	T.eq(cur.party:IsShown(), false, "left the group: gone")
 end)
 
-T.test("the cog menu's step XP: on by default; off, no icon or number, the title runs to the edge; saved", function()
+T.test("the step XP setting: on by default; off, no icon or number, the title runs to the edge; saved", function()
 	local ns = open(6184)
 	local R = ns.Layout.chainRow
 	T.eq(ns.ChainXP(), true, "on by default")
@@ -342,7 +338,7 @@ T.test("a click picks a step, a second lets it go; a new quest clears the pick; 
 	T.eq(ns.S.pick, nil)
 end)
 
-T.test("the step line: your step's row and the picked one; what to do or where (the cog menu); the panel's From", function()
+T.test("the step line: your step's row and the picked one; what to do or where (Step detail); the panel's From", function()
 	local ns = open(6184)
 	local F, R = ns.F, ns.Layout.chainRow
 	local list = rows(ns)
@@ -368,7 +364,7 @@ T.test("the step line: your step's row and the picked one; what to do or where (
 	T.eq(ns.db.chainLine, "todo", "a bad save: what to do")
 end)
 
-T.test("which rows have the step line (the cog menu): yours and the picked one, steps not completed, every step", function()
+T.test("which rows have the step line (Show it on): yours and the picked one, steps not completed, every step", function()
 	local ns = open(6184)
 	local F, R = ns.F, ns.Layout.chainRow
 	local list = rows(ns)
@@ -486,13 +482,6 @@ T.test("scrolling on overflow: the drawer at the map's height, the slim hover th
 	WOW.Advance(1)
 	T.near(box(ns, rows(ns)[1]).y, y0 - math.min(62, F.drawerTotal - ns.DrawerKit.ChainAreaH()), 0.01,
 		"one wheel step: 62, held at the end")
-end)
-
-T.test("ShowOnMap: no map for the zone, a toast and no map", function()
-	local ns = open(6184)
-	WOW.worldMap, ns.lastToast = nil, nil
-	T.eq(ns.ShowOnMap({ name = "Lost", zoneID = 999 }), nil)
-	T.eq(ns.lastToast, "No map position for Lost")
 end)
 
 T.test("draw order: rows above the plate, under the seams and the face's chrome, after a raise too", function()
@@ -631,4 +620,120 @@ T.test("the beads (the beads round, 13 Dec 2026): plain by default: 8, a tick wh
 	T.eq(ns.ChainBeads(), "flat", "anything else: plain")
 	ns.db.chainBeads = nil
 	T.eq(ns.ChainBeads(), "flat")
+end)
+
+T.test("the same number in the party on a step, another member: the panel's names follow within a second", function()
+	local ns = open(6184)
+	local F = ns.F
+	WOW.inGroup = true
+	WOW.party = { { name = "Ana", full = "Ana-Realm", quests = { [6184] = true } },
+		{ name = "Bo", full = "Bo-Other", quests = {} } }
+	F.chainRows[3]:Click() -- your step, picked: the panel lists who is on it
+	WOW.Advance(0.3)
+	local function names()
+		WOW.RunScript(F.trayPartyHit, "OnEnter")
+		local out = {}
+		for i, l in ipairs(WOW.tooltip.lines) do
+			out[i] = l.text
+		end
+		WOW.RunScript(F.trayPartyHit, "OnLeave")
+		return table.concat(out, " | ")
+	end
+	T.eq(F.chainRows[3].party:GetText(), "1")
+	T.eq(names(), "On this step | Ana | 1 of 2 in your party")
+	WOW.party[1].quests[6184], WOW.party[2].quests[6184] = nil, true -- Ana drops it, Bo takes it: still one of two
+	WOW.Advance(1.05) -- the watchdog's once-a-second look
+	T.eq(F.chainRows[3].party:GetText(), "1", "the count is the same")
+	T.eq(names(), "On this step | Bo | 1 of 2 in your party", "the panel names Bo, not Ana")
+end)
+
+-- ns.Text draws one line (SetWordWrap(false)): the stub's GetStringHeight wraps a long text, so it counts one high.
+local function lineBox(ns, r)
+	local b = box(ns, r)
+	local calls = rawget(r, "_calls")
+	if r:GetObjectType() == "FontString" and calls and calls.SetWordWrap and calls.SetWordWrap[1] == false then
+		local _, size = r:GetFont()
+		b.h = size * 1.15 * r:GetEffectiveScale()
+	end
+	return b
+end
+
+local PARTS = { "bead", "num", "title", "xpIcon", "xp", "sub", "partyIcon", "party" }
+
+-- What overflows or overlaps in the chain pane: rows out of the pane or on the row above, parts out of their row or
+-- on one another (the number sits in its bead). Empty: nothing.
+local function crowding(ns)
+	local pane, prev, out = box(ns, ns.F.drawerBody), nil, {}
+	local function inside(b, of)
+		return b.x >= of.x - 1e-6 and b.x + b.w <= of.x + of.w + 1e-6 and b.y >= of.y - 1e-6
+			and b.y + b.h <= of.y + of.h + 1e-6
+	end
+	for k, row in ipairs(rows(ns)) do
+		local rb = box(ns, row)
+		if rb.x < pane.x - 1e-6 or rb.x + rb.w > pane.x + pane.w + 1e-6 then
+			out[#out + 1] = "row " .. k .. " out of the pane"
+		end
+		if prev and prev.y + prev.h > rb.y + 1e-6 then
+			out[#out + 1] = "row " .. k .. " on the row above"
+		end
+		prev = rb
+		local parts = {}
+		for _, key in ipairs(PARTS) do
+			local r = row[key]
+			if r:IsVisible() and not (r.GetText and (r:GetText() or "") == "") then
+				local b = lineBox(ns, r)
+				parts[#parts + 1] = { key, b }
+				if not inside(b, rb) then
+					out[#out + 1] = "row " .. k .. "'s " .. key .. " out of its row"
+				end
+			end
+		end
+		for i = 1, #parts do
+			for j = i + 1, #parts do
+				local a, b = parts[i][2], parts[j][2]
+				local pair = parts[i][1] .. " and " .. parts[j][1]
+				if pair ~= "bead and num" and math.min(a.x + a.w, b.x + b.w) - math.max(a.x, b.x) > 1e-6
+					and math.min(a.y + a.h, b.y + b.h) - math.max(a.y, b.y) > 1e-6 then
+					out[#out + 1] = "row " .. k .. "'s " .. pair .. " overlap"
+				end
+			end
+		end
+	end
+	return table.concat(out, "; ")
+end
+
+T.test("at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else", function()
+	local g = { Layout = {} }
+	assert(loadfile(CQL_ROOT .. "/Core/Widths.lua"))("CleanQuestLog", g) -- the game's widths, not the mock's
+	T.MockLog()
+	T.FakeQuestie()
+	WOW.mapInfo = { [28] = { name = "Western Plaguelands" }, [16] = { name = "Azshara" } }
+	local ns = T.Load({ noLogin = true, cdb = { selected = 6184, drawerWant = true } })
+	ns.Layout.DEFAULT_WIDTHS = g.Layout.DEFAULT_WIDTHS
+	WOW.Fire("PLAYER_LOGIN")
+	ns.Show()
+	T.eq(#rows(ns), 6, "fixture: six steps drawn")
+	T.near(box(ns, ns.F.drawerBody).w, ns.Layout.mm.chain.w, 0.01, "the drawer's own width, as at the mock's")
+	T.eq(crowding(ns), "", "plain beads, the step line on yours")
+	ns.SetChainBeads("num")
+	ns.SetChainRows("all")
+	WOW.inGroup = true
+	WOW.party = { { name = "Ana", full = "Ana-Realm", quests = {} }, { name = "Bo", full = "Bo-Other", quests = {} } }
+	for _, r in ipairs(ns.F.drawerChain.rows) do
+		WOW.party[1].quests[r.id], WOW.party[2].quests[r.id] = true, true
+	end
+	ns.CheckChainParty()
+	T.eq(rows(ns)[1].party:GetText(), "2", "fixture: the party on every step")
+	T.eq(crowding(ns), "", "numbered, every row two lines, the party's count on each")
+	ns.SetChainRows("mine")
+	T.eq(crowding(ns), "", "one-line rows: the count left of the XP")
+	for _, place in ipairs({ "tab", "far" }) do
+		ns.SetMapChain(place)
+		if place == "tab" then
+			ns.F.mmTabs.chain:Click()
+		end
+		WOW.Advance(0.5)
+		T.eq(ns.DrawerIsOpen(), true, place .. ": the chain shown")
+		T.eq(crowding(ns), "", place)
+	end
 end)

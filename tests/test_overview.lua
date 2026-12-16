@@ -778,12 +778,12 @@ T.test("no tabs in any other state: a picked step, the turn-in, a quest with no 
 	T.eq(F.trayTabs:IsShown(), false)
 	T.eq(F.tabArea:IsShown(), false)
 	T.ok(F.trayText.badge:IsShown(), "the card is back")
-	ns.S.pick = nil
-	ns.PickPlace("end")
+	ns.S.pick, ns.S.obj = nil, "end" -- the turn-in picked (ns.PickTurnin's S.obj), the chain kept open
+	ns.RenderDrawer()
 	WOW.Advance(1)
 	T.eq(F.trayState, "turnin")
 	T.eq(F.trayTabs:IsShown(), false)
-	ns.PickPlace("end")
+	F.trayClose:Click() -- its X lets it go
 	WOW.Advance(1)
 	T.eq(F.trayState, "chain")
 	T.ok(F.tabArea:IsShown(), "back on the chain: the tab it was on")

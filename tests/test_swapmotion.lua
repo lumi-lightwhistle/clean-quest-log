@@ -116,6 +116,8 @@ T.test("slide: the list's writing goes, then the page's comes, never both; the g
 	if F.rwPin and F.rwPin.clip then
 		T.near(F.rwPin.clip:GetAlpha(), coming(p) * p, 0.01, "the pinned rewards (drawn over the list) with it too")
 	end
+	T.ok(F.rwPin and F.rwPin.edge and F.rwPin.edge:IsShown(), "the pinned rewards on their plate")
+	T.near(F.rwPin.edge:GetAlpha(), p, 0.01, "its edge (drawn over the list) as the parchment shows under the slate")
 	WOW.Advance(0.1)
 	settled(ns, "page", "opened")
 	T.ok(not F.listCtl:IsShown() and not F.fold:IsVisible(), "the list's controls hidden")
@@ -144,6 +146,7 @@ T.test("slide: the list's writing goes, then the page's comes, never both; the g
 	T.ok(F.fold:IsVisible() and math.abs(F.listCtl:GetAlpha() - 1) < TOL, "the list's controls whole")
 	T.ok(not F.swapBack:IsShown(), "Back hidden")
 	T.ok(not F.rwPin or not F.rwPin.clip or F.rwPin.clip:GetAlpha() == 1, "the pinned block whole again")
+	T.eq(F.rwPin.edge:GetAlpha(), 1, "and the plate's edge")
 end)
 
 T.test("fade: the same way through, nothing slides, nothing re-anchored", function()

@@ -1,6 +1,6 @@
 -- live: the window follows the log while shown: the 0.5 s follow-up after events that come before the log settles,
--- the 1 s watchdog for changes with no event, and a quest turning ready updating its row, page, XP bar and badge
--- while its page stays open.
+-- the watchdog (ns.Input.WATCH_EVERY) for changes with no event, and a quest turning ready updating its row, page,
+-- XP bar and badge while its page stays open.
 local function open(sel)
 	T.MockLog()
 	local ns = T.Load({ cdb = { selected = sel or 6184 } })
@@ -9,13 +9,7 @@ local function open(sel)
 	return ns
 end
 
-local function rowFor(ns, id)
-	for _, row in ipairs(ns.F.rows) do
-		if row:IsShown() and row.data.kind == "quest" and row.data.q.id == id then
-			return row
-		end
-	end
-end
+local rowFor = T.rowFor
 
 -- A quest with exactly one goal needing more than one (its right column is "n/m").
 local function oneGoal(ns)
@@ -70,8 +64,8 @@ T.test("the watchdog catches a change that came with no event", function()
 	g[2] = before + 1
 	WOW.Advance(0.5)
 	T.eq(count(ns, id), before .. "/" .. g[3], "nothing yet")
-	WOW.Advance(0.6)
-	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the 1 s signature check rebuilt")
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1 - 0.5)
+	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the watchdog's signature check rebuilt")
 end)
 
 T.test("hidden: events only mark the model dirty; showing rebuilds", function()
@@ -160,13 +154,13 @@ T.test("the watchdog's reused signature: a shorter log leaves no stale parts, an
 	local shorter = S.Signature()
 	T.ok(shorter ~= full, "three quests fewer: a new signature")
 	T.ok(not shorter:find("^" .. ids[1] .. ":") and not shorter:find("," .. ids[3] .. ":"), "no removed quest's part")
-	WOW.Advance(1.1)
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.ok(not ns.M.byId[ids[1]], "the watchdog rebuilt without the removed quests (no event)")
 	T.eq(S.lastSig, shorter, "the rebuild kept the shorter signature")
 	local id = oneGoal(ns)
 	WOW.quests[id].objectives[1][2] = WOW.quests[id].objectives[1][2] + 1
 	T.ok(S.Signature() ~= shorter, "a count change after the shrink still changes it")
-	WOW.Advance(1.1)
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.eq(count(ns, id), WOW.quests[id].objectives[1][2] .. "/" .. WOW.quests[id].objectives[1][3],
 		"and the watchdog rebuilt it")
 	local now = S.Signature()

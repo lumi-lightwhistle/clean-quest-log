@@ -7,7 +7,7 @@ local L = ns.Layout
 local TY = ns.Type
 
 ----------------------------------------
--- Map mode: the boxes
+-- Map mode's boxes
 ----------------------------------------
 -- The map is Blizzard's (701 x 467.33, its art's 3:2) flush with the window's frame on one side, the panel 330 on the
 -- other, C1's seam between them. The map's foot is the panes' foot (sec.bot), and the band over it, from sec.top,
@@ -27,9 +27,8 @@ local TY = ns.Type
 -- `rod`, `h` high across the panel, an added-light copy of it at `over` hovered / held; the seam's glow `glow`
 -- hovered and `held` held, the user's "Soft"); a second click within `double` s glides it back in `reset` s); the
 -- list keeps at least `minList`, the page `minPage`, a drag past either yielding at most `give` under resistance and
--- settling back in `settle` s once let go; `split`: the list's share of the room (the mock's 0.4). `fit`: zooming to a
--- quest's place (the mock's viewFor): `margin` kept round its spawns, at most
--- `max`, a single point `one`. `max`: the maximise button (Blizzard's 21-unit red button), by the close box:
+-- settling back in `settle` s once let go; `split`: the list's share of the room (the mock's 0.4). `max`: the
+-- maximise button (Blizzard's 21-unit red button), by the close box:
 -- cog, lock, maximise, close, `gap` apart (14 Dec 2026), all `shift` left: the fold button under the close box clears
 -- the frame's rail (15 Dec). `chain`: the quest chain over the map (UI/Frame/MapChain.lua): its drawer `w` wide; `tabs`: the page's
 -- Quest | Chain strip, `h` high, labels from `x`, `gap` apart, the picked one's rule `rule` thick, `pad` past each
@@ -44,12 +43,11 @@ L.mm = {
 	head = 28.47,
 	join = { gw = 1.11, lip = 0.56, gf = 0.25 },
 	lift = 2.6,
-	crumb = { ring = 56, pad = 6.67, bar = 30, font = 12, sep = 8, scale = TY.small / TY.body,
+	crumb = { ring = 56, pad = 6.67, bar = 30, font = 12, scale = TY.small / TY.body,
 		filter = { size = 32, gap = 10, r = 5.5 } },
 	grip = { h = 3.4, reach = { list = 8, page = 10, tabs = 3 }, rod = { h = 10, over = { hover = 0.22, held = 0.38 } },
 		glow = 0.3, held = 0.55, minList = 90, minPage = 150, split = 0.4, double = 0.3, reset = 0.2, give = 6,
 		settle = 0.14 },
-	fit = { margin = 46, max = 2.1, one = 1.6 },
 	max = { w = 21, h = 21, gap = 2.67, shift = 5.2 },
 	-- the drawer over the map: `edge` a bronze line on the map side and, short of the map's foot, below; `shadow`
 	-- (SoftShadow) on the map side and below; flush under the header and on the footer, a `tuck` shade `h` high fading
@@ -125,7 +123,7 @@ function L.ValidSplit(v)
 end
 
 ----------------------------------------
--- Map mode: where things go
+-- Where Map mode puts things
 ----------------------------------------
 -- The boxes Map mode rewrites from Core/Layout's own (the mock's), kept the first time.
 local OWN = { "list", "ls", "row", "listHead", "page", "ps", "pageHead", "strip" }
@@ -205,7 +203,7 @@ local function placePanel(side, split, chainTab, swap, give)
 end
 
 ----------------------------------------
--- Map mode: the quest chain's box (UI/Frame/MapChain.lua)
+-- Map mode's quest chain box (UI/Frame/MapChain.lua)
 ----------------------------------------
 -- The chain's box for a place ("near": a drawer at the map's edge by the panel, "far": at its other edge, "tab": the
 -- page under its tabs), `h` high at most (a drawer is as tall as its content, never past the map).

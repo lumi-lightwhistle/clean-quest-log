@@ -3,7 +3,7 @@ local _, ns = ...
 local Logic = ns.Logic
 
 ----------------------------------------
--- The row menu (right-click) and the chat link: the game's own context menu (MenuUtil, as the cog's)
+-- The row menu (right-click) and the chat link: the game's own context menu (MenuUtil)
 ----------------------------------------
 local function chatBox()
 	local CF = rawget(_G, "ChatFrameUtil")
@@ -64,9 +64,10 @@ local function questMenu(root, q)
 	local id, A = q.id, ns.Abandon
 	local combat = ns.InCombat()
 	root:CreateTitle(q.title)
-	root:CreateButton(ns.IsTracked(id) and "Untrack" or "Track", function()
+	local tr = ns.IsTracked(id)
+	enable(root:CreateButton(tr and "Untrack" or "Track", function()
 		ns.ToggleTrack(id)
-	end)
+	end), not tr or ns.CanUntrack()) -- the game holds a new player's watches
 	-- the game's focus (super-track), as Blizzard's row menu has it: after Track, tracking nothing (UI/List/RowFocus.lua)
 	local isF = ns.FocusedQuest() == id
 	root:CreateButton(isF and (rawget(_G, "STOP_SUPER_TRACK_QUEST") or "Stop focusing")

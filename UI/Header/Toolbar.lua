@@ -172,7 +172,7 @@ local function setTab(b, on, count, off)
 end
 
 ----------------------------------------
--- Building: the list's header, Classic's top line, the cog
+-- Building: the list's header, the top line, the cog
 ----------------------------------------
 -- The fold button's tip, for what a click does now (ns.RenderToolbar says it again when that changes under the mouse).
 local function foldTip(self)

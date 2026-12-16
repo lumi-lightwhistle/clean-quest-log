@@ -20,13 +20,7 @@ local function drawn(ns)
 	return out
 end
 
-local function rowFor(ns, id)
-	for _, row in ipairs(ns.F.rows) do
-		if row:IsShown() and row.data.kind == "quest" and row.data.q.id == id then
-			return row
-		end
-	end
-end
+local rowFor = T.rowFor
 
 local function zoneRow(ns, zone)
 	for _, row in ipairs(ns.F.rows) do
@@ -635,4 +629,34 @@ T.test("Link in chat; the chat-link click links with the chat box open; a shift-
 	T.eq(ns.IsTracked(id), false, "the game's quest-watch click (rebindable) untracks")
 	IsModifiedClick = nil
 	GetQuestLink, ChatFrameUtil, MenuUtil = nil, nil, nil
+end)
+
+T.test("Share quest in a quest row's menu shares that row's quest, not the selected one; greyed in combat", function()
+	local log = fakeMenu()
+	local ns = open(6184)
+	local id = ns.M.quests[2].id
+	WOW.quests[id].pushable = true
+	WOW.inGroup = true
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
+	T.ok(shape(log):find("| Share quest |", 1, true), "in a group, a quest that can be shared: Share on")
+	pick(log, "Share quest")
+	T.eq(WOW.shared, id, "the row's quest shared")
+	T.eq(ns.S.sel, 6184, "the selection kept")
+	local push = QuestUtil.ShareQuest
+	QuestUtil.ShareQuest = nil -- a client without QuestUtil's: the game's push, with the quest selected meanwhile
+	WOW.selected = 6184
+	local seen
+	QuestLogPushQuest = function()
+		seen = C_QuestLog.GetSelectedQuest()
+	end
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
+	pick(log, "Share quest")
+	T.eq(seen, id, "pushed with the row's quest selected")
+	T.eq(WOW.selected, 6184, "and the game's selection put back")
+	QuestUtil.ShareQuest = push
+	WOW.lockdown = true
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
+	T.ok(shape(log):find("| Share quest (off) |", 1, true), "in combat: greyed")
+	WOW.lockdown = false
+	MenuUtil = nil
 end)

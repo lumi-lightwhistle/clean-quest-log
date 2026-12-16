@@ -86,7 +86,7 @@ local function drawScroll(total)
 	ns.CentreSlimThumb(F.drawerThumb)
 end
 
-function ns.ScrollDrawer(d)
+function ns.ScrollDrawer(d) -- test hook
 	ns.S.drawerOff = (ns.S.drawerOff or 0) + d
 	drawScroll(F.drawerTotal or 0)
 end
@@ -107,7 +107,7 @@ end
 
 K.ChainOff, K.SetChainOff, K.ChainAreaH = chainOff, setChainOff, areaH
 
--- The once-a-second watchdog (App/Lifecycle.lua): redraws the pane when the party on its steps changed.
+-- The once-a-second party check (App/Lifecycle.lua's ticker): redraws the pane when the party on its steps changed.
 function ns.CheckChainParty()
 	local chain = F.drawerChain
 	if not (chain and ns.DrawerIsOpen()) then
@@ -166,6 +166,19 @@ local function layoutAll(chain, w)
 	return chain and layoutChain(chain, w) or 0
 end
 
+-- What layoutChain returns, without filling a row: a row's height doesn't depend on the width, so the scroll bar's
+-- need (and the rows' width) is known before the one layout.
+local function heightOf(chain)
+	if not chain then
+		return 0
+	end
+	local R, pick, y = L.chainRow, ns.S.pick, L.chainRow.y0
+	for k, r in ipairs(chain.rows) do
+		y = y + K.RowH(r, pick == k)
+	end
+	return y + R.foot
+end
+
 local function renderChain(chain)
 	local W = L.wing
 	local sub = F.chainSub
@@ -181,10 +194,8 @@ local function renderChain(chain)
 		end
 		F.chainEnd = 0
 	end
-	local total = layoutAll(chain, W.w)
-	if total > areaH() + 0.01 then -- a drawer sized to its rows matches them only to float rounding
-		total = layoutAll(chain, W.w - L.thumb.w)
-	end
+	-- one layout, narrower when the rows overflow (a drawer sized to its rows matches them only to float rounding)
+	local total = layoutAll(chain, heightOf(chain) > areaH() + 0.01 and W.w - L.thumb.w or W.w)
 	F.drawerTotal = total
 	F.drawerContent:SetHeight(U(math.max(total, 1)))
 	if F.chainJump then

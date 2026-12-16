@@ -93,7 +93,7 @@ T.test("a new quest drops the picked place and zone; a zone the quest no longer 
 	local gem = { { { 90001, "Plague Wolf" } }, {}, { { 90005, "Deadmines Gem" } } }
 	local ns = open(92069, opts(gem))
 	local F = ns.F
-	ns.PickPlace(1)
+	ns.PickTurnin() -- the turn-in picked (S.obj "end")
 	ns.S.mapZ = 1581
 	ns.RenderDrawer()
 	T.eq(F.mapCtx.ui, 291, "the chosen zone's map")
@@ -120,7 +120,7 @@ T.test("a new quest drops the picked place and zone; a zone the quest no longer 
 	ns.Logic.MapPlaces = keep
 	T.eq(ns.S.mapZ, nil, "the chosen zone dropped")
 	T.eq(F.mapCtx.ui, AZ_UI, "back on the quest's zone")
-	T.eq(ns.S.obj, 1, "the picked wolves kept")
+	T.eq(ns.S.obj, "end", "the picked turn-in kept")
 	-- another quest: the place and the zone go
 	ns.S.mapZ = AZ
 	ns.SelectQuest(6184)

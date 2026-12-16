@@ -1,6 +1,7 @@
 -- Clean Quest Log: the settings window's top bar (the page's name and note, the close box, the teal rim light) and its
 -- foot (Reset to defaults, which asks once, and Done), as Clean Quest Tracker draws them. UI/Options/OptionsWindow.lua
 -- builds them once, with the window.
+-- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
