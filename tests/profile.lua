@@ -1,4 +1,4 @@
--- The profiler's sessions (tools/profile.py runs them): 41 user actions on the offline stub, then 8 with Blizzard's
+-- The profiler's sessions (tools/profile.py runs them): 41 user actions on the offline stub, then 9 with Blizzard's
 -- map docked (PROF_MAP), each measured apart.
 -- Modes (PROF_MODE): "count" (widget and API calls made by add-on code), "time" (clock and garbage, no wrappers) or
 -- "sample" (instruction-count sampling: self and inclusive samples and allocation per add-on function). Not shipped.
@@ -558,6 +558,14 @@ function P.mapSession()
 	if INSTALL then -- the stand-in replaces a function wrapped at load
 		C_Map.OpenWorldMap = wrapFn("C_Map.OpenWorldMap", C_Map.OpenWorldMap)
 	end
+	-- a tracker's click (Clean Quest Tracker, Questie, Blizzard's own): the game opens its map with its quest panel at the
+	-- quest, then our hook takes the click (App/Redirect.lua)
+	function QuestMapFrame_OpenToQuestDetails(id)
+		C_QuestLog.SetSelectedQuest(id)
+		SetCVar("questLogOpen", "1")
+		C_Map.OpenWorldMap()
+		w.deliver()
+	end
 	local ns
 	local function opens()
 		ns.Show()
@@ -590,6 +598,14 @@ function P.mapSession()
 		WOW.NextFrame()
 	end, { group = "map" })
 	P.measure("Map: open again (the map docks again)", opens, { group = "map" })
+	ns.Hide()
+	WOW.NextFrame()
+	P.measure("Map: a tracker's click on another quest, the window shut", function()
+		QuestMapFrame_OpenToQuestDetails(6184)
+		WOW.NextFrame()
+		w.deliver()
+	end, { group = "map" })
+	assert(ns.frame:IsShown() and ns.MapDock.Docked() and ns.S.sel == 6184, "the tracker's click: open at the quest, docked")
 end
 
 ----------------------------------------

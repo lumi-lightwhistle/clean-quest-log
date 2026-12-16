@@ -1,5 +1,5 @@
 -- mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one layout (Lumi's mode went 14 Dec
--- 2026). The boxes (the map 701 x 467.33 flush with the frame, the panel 330 with the list over the page and a grip,
+-- 2026). The boxes (the map 697 x 465, Blizzard's windowed canvas, flush with the frame, the panel 330 with the list over the page and a grip,
 -- mirrored), the window as built (title, the map's place, the lock only moving, the side switched live with the
 -- top-left kept), the slot's note and our crumbs when the game's map can't come, the grip's drag and reset, the
 -- settings window's List side, Blizzard's maximise, the settings saved across a login, and Blizzard's map docked.
@@ -41,34 +41,34 @@ T.test("the boxes: the map, its band, the panel stacked; mirrored", function()
 	local ns = T.Load()
 	local L = ns.Layout
 	local B = L.mmBox
-	T.near(L.win.w, 1046.6, TOL, "the window: map, seam, panel and the frame, 6.1 each side")
+	T.near(L.win.w, 1042.6, TOL, "the window: map, seam, panel and the frame, 6.1 each side")
 	T.near(L.mm.head, 28.47, TOL, "both headers 28.47 high: the crumbs' bar flush in the band (was 39.77 and 24.44)")
-	T.near(L.win.h, 543.1, TOL, "543.1 high: the lifted headers, the map, the footer")
+	T.near(L.win.h, 540.77, TOL, "540.77 high: the lifted headers, the map, the footer")
 	T.near(L.win.h, L.mm.height, TOL)
-	near(B.map, { x = 6.1, y = L.sec.bot - 467.33, w = 701, h = 467.33 }, "the map flush left, its foot the panes' foot")
+	near(B.map, { x = 6.1, y = L.sec.bot - 465, w = 697, h = 465 }, "the map flush left, its foot the panes' foot")
 	local top = 30.7 - L.mm.lift -- the headers' row lifted to the frame's top bar
-	near(B.band, { x = 6.1, y = top, w = 701, h = L.mm.head }, "the crumbs' band")
+	near(B.band, { x = 6.1, y = top, w = 697, h = L.mm.head }, "the crumbs' band")
 	T.near(B.band.y, L.head.y, TOL, "level with the list's header: its top")
 	T.near(B.band.y + B.band.h, L.head.y + L.head.cap + L.head.line, TOL, "and its foot")
-	T.near(L.sec.c1, 708.8, TOL, "C1 between the map and the panel")
-	near(L.list, { x = 710.5, y = top + L.mm.head, w = 330 }, "the list at the panel's top")
+	T.near(L.sec.c1, 704.8, TOL, "C1 between the map and the panel")
+	near(L.list, { x = 706.5, y = top + L.mm.head, w = 330 }, "the list at the panel's top")
 	T.eq(L.list.h, L.SplitHeight(0.4, L.SplitRoom()), "0.4 of the room")
 	T.near(B.grip.y, L.list.y + L.list.h, TOL, "the grip under the list")
 	T.near(L.page.y, B.grip.y + L.mm.grip.h, TOL, "the page under the grip")
 	T.near(L.page.y + L.page.h, L.strip.y - L.sec.seam, TOL, "down to the strip's seam")
-	near(L.page, { x = 710.5, w = 330 }, "the page across the panel")
+	near(L.page, { x = 706.5, w = 330 }, "the page across the panel")
 	T.near(L.ps.contentW, 328 - L.ps.padL - L.ps.padR, TOL, "the page's text width")
 	T.near(L.listHead.tabX - L.listHead.x, L.head.pad, TOL, "the glass a pad in: no ring over the panel")
-	T.near(L.close.x, 1046.6 - 24 - L.mm.max.shift, TOL, "the close box follows the right edge, shifted in")
-	T.near(L.lock.x, 1046.6 - 70.34 - L.mm.max.shift, TOL, "the lock too, left of the maximise button")
+	T.near(L.close.x, 1042.6 - 24 - L.mm.max.shift, TOL, "the close box follows the right edge, shifted in")
+	T.near(L.lock.x, 1042.6 - 70.34 - L.mm.max.shift, TOL, "the lock too, left of the maximise button")
 	L.SetMapLayout({ side = "left", split = 0.6 })
 	B = L.mmBox
 	near(L.list, { x = 6.1, w = 330 }, "mirrored: the panel at the left")
-	near(B.map, { x = 339.5, w = 701 }, "the map at the right")
+	near(B.map, { x = 339.5, w = 697 }, "the map at the right")
 	T.near(L.listHead.tabX, 62.11, TOL, "the glass after the book's ring")
 	T.eq(L.list.h, L.SplitHeight(0.6, L.SplitRoom()))
 	L.SetMapLayout({ side = "right" })
-	near(L.list, { x = 710.5, w = 330 }, "back at the right")
+	near(L.list, { x = 706.5, w = 330 }, "back at the right")
 end)
 
 T.test("SplitHeight: the share of the room, the list and the page keeping their least", function()
@@ -91,7 +91,7 @@ T.test("the window as built: the title, the map's place, the panel; the lock onl
 	local ns = open()
 	local F, f, L = ns.F, ns.frame, ns.Layout
 	T.ok(ns.InMapMode())
-	T.near(f:GetWidth(), 1046.6, TOL, "the window's width")
+	T.near(f:GetWidth(), 1042.6, TOL, "the window's width")
 	T.near(f:GetHeight(), L.mm.height, TOL)
 	T.eq(f.TitleContainer.TitleText:GetText(), "Map & Quest Log", "Blizzard's title")
 	T.eq(F.pageHead, nil, "no page header")
@@ -118,7 +118,7 @@ T.test("the window as built: the title, the map's place, the panel; the lock onl
 	ns.ApplyMode()
 	T.near(f:GetLeft(), left, TOL, "the left edge kept")
 	T.near(f:GetTop(), top, TOL, "the top kept")
-	near(rel(ns, F.mmMap), { x = 339.5, w = 701 }, "the map at the right")
+	near(rel(ns, F.mmMap), { x = 339.5, w = 697 }, "the map at the right")
 	near(rel(ns, F.list), { x = 6.1, w = 330 }, "the list at the left")
 end)
 
@@ -330,8 +330,8 @@ T.test("Blizzard's map docked: opened by the game windowed with no quest panel, 
 	T.eq(p .. rp, "TOPLEFTTOPLEFT")
 	T.eq(x, -D.IN_L)
 	T.eq(y, D.SPACER)
-	T.near(w:GetWidth(), 701 + D.IN_L + D.IN_R, TOL, "the canvas 701 wide")
-	T.near(w:GetHeight(), 467.33 + D.SPACER + D.IN_B, TOL, "and 467.33 high")
+	T.near(w:GetWidth(), 697 + D.IN_L + D.IN_R, TOL, "the canvas 697 wide: the game's own windowed size")
+	T.near(w:GetHeight(), 465 + D.SPACER + D.IN_B, TOL, "and 465 high")
 	T.eq(w:GetFrameStrata(), ns.frame:GetFrameStrata(), "the window's strata (one stack)")
 	T.eq(w.BorderFrame:IsShown() or w.BorderFrame.Bg:IsShown() or w.SidePanelToggle:IsShown(), false, "its border hidden")
 	T.eq(select(2, w.NavBar:GetPoint(1)), F.mmCrumbSlot, "Blizzard's crumbs in our band")
@@ -344,24 +344,39 @@ T.test("Blizzard's map docked: opened by the game windowed with no quest panel, 
 	T.eq(#w.zooms, 0, "never zoomed from here (it would taint the canvas)")
 end)
 
+T.test("the refresh's in-between map: never a map the client hasn't (Forever has no cosmic map, 946)", function()
+	local ns, w = dockOpen()
+	local info = C_Map.GetMapInfo
+	C_Map.GetMapInfo = function(ui)
+		return ui ~= 946 and { mapID = ui, mapType = ui == 947 and 1 or 3, parentMapID = ui == 947 and 946 or 947 } or nil
+	end
+	w.setMap(947) -- Azeroth shown, its parent the cosmic map
+	local n = #w.opens
+	ns.MapDock.Refresh(947)
+	T.eq(#w.opens - n, 2, "set afresh from another map")
+	T.ok(w.opens[n + 1].ui ~= 946, "never a map the client hasn't")
+	T.eq(w.opens[n + 2].ui, 947)
+	C_Map.GetMapInfo = info
+end)
+
 T.test("the settings window's scale in combat: the locked map waits, then fits the new scale once combat ends", function()
 	local ns, w = dockOpen()
 	local D = ns.MapDock
-	local before = D.size[1]
+	local before, size = w:GetScale(), D.size[1]
 	w.IsProtected = function()
 		return true
 	end
 	WOW.EnterCombat()
 	ns.SetScale(110)
-	T.eq(D.size[1], before, "untouched in combat")
+	T.eq(w:GetScale(), before, "untouched in combat")
 	T.ok(D.stale, "marked for after")
 	WOW.NextFrame()
-	T.eq(D.size[1], before, "still waiting")
+	T.eq(w:GetScale(), before, "still waiting")
 	WOW.LeaveCombat()
 	WOW.NextFrame()
 	T.ok(not D.stale, "fitted after")
-	T.near(w:GetWidth(), D.size[1], 1e-6)
-	T.ok(math.abs(D.size[1] - before) > 1, "to the new scale")
+	T.near(w:GetScale(), before * 1.1, 1e-6, "to the new scale: the map's own")
+	T.near(w:GetWidth(), size, 1e-6, "its size in its own units kept: the game's canvas, no new zoom levels")
 end)
 
 -- A map locked in combat (a secure frame hung on it by someone): every move of it or its parts, and our shut of it,
@@ -571,7 +586,7 @@ T.test("the dock follows: the game's panel layout moving it, a pick, combat, shu
 	n = #w.opens
 	w:SetSize(702, 534)
 	WOW.NextFrame()
-	T.near(w:GetHeight(), 467.33 + D.SPACER + D.IN_B, TOL, "the slot's height again")
+	T.near(w:GetHeight(), 465 + D.SPACER + D.IN_B, TOL, "the slot's height again")
 	T.eq(#w.opens, n)
 	-- the game shuts it (M with a windowed map, another panel): the window goes with it, one piece; reopened, docked
 	w:Hide()
@@ -757,7 +772,7 @@ T.test("the dock: a request's quest panel parked while docked, closing in combat
 	WOW.NextFrame()
 	T.ok(D.Docked(), "still docked")
 	T.eq(select(2, w:GetPoint(1)), F.mmMap, "in the slot")
-	T.near(w:GetWidth(), 701 + D.IN_L + D.IN_R + 333, TOL, "the canvas still 701 wide, the panel's gap past it")
+	T.near(w:GetWidth(), 697 + D.IN_L + D.IN_R + 333, TOL, "the canvas still 697 wide, the panel's gap past it")
 	T.ok(QuestMapFrame:IsShown(), "the game's panel left open (never shut from here)")
 	T.ok(D.Parked() and not D.PanelShown(), "parked")
 	T.eq(select(2, QuestMapFrame:GetPoint(1)), UIParent, "off the screen")
@@ -772,7 +787,7 @@ T.test("the dock: a request's quest panel parked while docked, closing in combat
 	T.eq(D.Parked(), false)
 	local back = { QuestMapFrame:GetPoint(1) }
 	T.ok(back[1] == home[1] and back[2] == w and back[3] == home[3] and back[4] == -3, "where the game had it")
-	T.near(w:GetWidth(), 701 + D.IN_L + D.IN_R, TOL)
+	T.near(w:GetWidth(), 697 + D.IN_L + D.IN_R, TOL)
 	-- closing in combat leaves Blizzard's map open in its own place (HideUIPanel is refused then), its panel still
 	-- parked; once combat ends the map shuts and the panel goes back
 	QuestMapFrame:Show()
@@ -803,9 +818,10 @@ T.test("the dock: a request's quest panel parked while docked, closing in combat
 end)
 
 ----------------------------------------
--- Set once (lean-down SP1, the user's "skip when unchanged", 16 Dec 2026): a reopen with the same map, art and slot is
--- sized for the slot before our open (D.Presize), so the game's own show makes its view there and the refresh's two
--- sets are skipped (D.Same, D.Fits); anything changed is set afresh as before. T.FakeMap models the game's view.
+-- Set once (lean-down SP1, the user's "skip when unchanged", 16 Dec 2026; the slot at the game's own canvas, 16 Dec):
+-- the game's own show makes its view at the slot's size, so the refresh sets nothing when that view fits (D.Fits), the
+-- quest's map once when the show left another, and afresh (two sets) when the view is older. T.FakeMap models the
+-- game's view.
 ----------------------------------------
 -- no tiles: MapPlace's art stays absent, as elsewhere here; zoom levels from 0.8 of the fit (Forever's layer fields)
 local LAYER = { layerWidth = 1002, layerHeight = 668, minScale = 0.8, maxScale = 2.4, additionalZoomSteps = 1 }
@@ -843,12 +859,16 @@ local function freshView(w, ui, what)
 	T.near(sc:GetNormalizedVerticalScroll(), 0.5, 1e-9, what .. ": centred down")
 end
 
-T.test("set once: a reopen with nothing changed sets the map once; a new Scale or art, or stale zoom levels, afresh",
+T.test("set once: every open sets the map once (ours) when the game's view fits; a new Scale or art too; stale, afresh",
 	function()
 		local ns, w = artOpen()
 		local D, sc = ns.MapDock, w.ScrollContainer
-		T.eq(#w.opens, 3, "the first open: ours, then another map and the quest's")
+		T.eq(#w.opens, 1, "the first open: ours alone, the game's show made the view at the slot's size")
 		freshView(w, AZ_UI, "first open")
+		local base = sc.baseScale
+		sc.baseScale = base * 1.05 -- zoom levels made for another size, the view otherwise as fresh
+		T.eq(D.Fits(w, AZ_UI), false, "zoom levels made for another size: no fit")
+		sc.baseScale = base
 		T.eq(reopen(ns, w), 1, "a reopen with nothing changed sets the map once")
 		T.ok(D.Docked(), "docked")
 		freshView(w, AZ_UI, "reopened")
@@ -863,22 +883,28 @@ T.test("set once: a reopen with nothing changed sets the map once; a new Scale o
 		ns.Hide()
 		WOW.NextFrame()
 		ns.SetScale(110)
-		T.eq(reopen(ns, w), 3, "a new Scale: set afresh")
+		T.eq(reopen(ns, w), 1, "a new Scale: the map's own scale follows, its canvas the same: once")
 		freshView(w, AZ_UI, "a new Scale")
-		T.eq(reopen(ns, w), 1, "then once again")
 		-- the art changed under the same map ID (phasing): set afresh
 		local artIDs = { [AZ_UI] = 1 }
 		C_Map.GetMapArtID = function(ui)
 			return artIDs[ui]
 		end
-		T.eq(reopen(ns, w), 3, "the art's first ID seen: set afresh")
+		T.eq(reopen(ns, w), 1, "the art's first ID seen: our open's set remakes the view")
+		freshView(w, AZ_UI, "the art's first ID")
 		artIDs[AZ_UI] = 2
-		T.eq(reopen(ns, w), 3, "another art: set afresh")
+		T.eq(reopen(ns, w), 1, "another art: the same")
 		freshView(w, AZ_UI, "another art")
+		artIDs[AZ_UI] = 3 -- phased while docked: the next refresh (a rescale's) sets it afresh
+		local n0 = #w.opens
+		ns.SetScale(105)
+		w.deliver()
+		T.eq(#w.opens - n0, 2, "phased while docked: a rescale sets it afresh")
+		freshView(w, AZ_UI, "phased while docked")
 		C_Map.GetMapArtID = nil
-		T.eq(reopen(ns, w), 3, "no art IDs again: set afresh")
-		-- the user browsed the map at the game's own size and came back: its zoom levels made for that size survive
-		-- the show (the zone is the player's map): set afresh
+		T.eq(reopen(ns, w), 1, "no art IDs again: the same")
+		-- the user browsed the map at the game's own size and came back: its zoom levels, made for that size, are the
+		-- slot's
 		ns.Hide()
 		WOW.NextFrame()
 		w.setMap(947)
@@ -888,9 +914,9 @@ T.test("set once: a reopen with nothing changed sets the map once; a new Scale o
 		ns.Show()
 		w.deliver()
 		w.deliver()
-		T.eq(#w.opens - n, 3, "made for the game's size: set afresh")
+		T.eq(#w.opens - n, 1, "made for the game's size, the slot's: once")
 		freshView(w, AZ_UI, "made for the game's size")
-		-- the same, with the player elsewhere: the game's show remakes both at the slot's size: once is right
+		-- the same, with the player elsewhere: the game's show lands on the player's map: one set of ours
 		ns.Hide()
 		WOW.NextFrame()
 		w.setMap(947)
@@ -902,14 +928,13 @@ T.test("set once: a reopen with nothing changed sets the map once; a new Scale o
 		T.eq(#w.zooms, 0, "never zoomed from here")
 	end)
 
--- The view after a reopen from a zoomed and panned view, and the released map: the old path (no presize, no skip)
--- and set once must give the same, with and without the game's quest panel open (it moves the canvas's right edge).
+-- The view after a reopen from a zoomed and panned view, and the released map: the old path (no skip) and set once
+-- must give the same, with and without the game's quest panel open (it moves the canvas's right edge).
 -- Both run in one session, each from the same docked, zoomed and panned view.
 local function zoomedReopen(ns, w, old)
 	local D, sc = ns.MapDock, w.ScrollContainer
-	local presize, fits = D.Presize, D.Fits
+	local fits = D.Fits
 	if old then
-		D.Presize = function() end
 		D.Fits = function()
 			return false
 		end
@@ -924,7 +949,7 @@ local function zoomedReopen(ns, w, old)
 	WOW.NextFrame()
 	v.pt = { w:GetPoint(1) }
 	v.rw, v.rh, v.shown = w:GetWidth(), w:GetHeight(), w:IsShown()
-	D.Presize, D.Fits = presize, fits
+	D.Fits = fits
 	ns.Show() -- docked again for the next run, the same map and slot
 	w.deliver()
 	w.deliver()
@@ -957,8 +982,9 @@ for _, case in ipairs({ { false }, { true }, { false, 1453 }, { false, 1453, tru
 		end
 		local o, oldOpens = zoomedReopen(ns, w, true)
 		local v, opens = zoomedReopen(ns, w, false)
-		T.eq(oldOpens, 3, "the old path: set afresh")
-		T.eq(opens, player and not showFirst and 2 or 1, "the reopen's sets")
+		local moved = player and not showFirst -- the show left the player's map: the quest's set once either way
+		T.eq(oldOpens, moved and 2 or 3, "the old path: set afresh")
+		T.eq(opens, moved and 2 or 1, "the reopen's sets")
 		T.eq(v.ui, o.ui, "the map")
 		for _, k in ipairs({ "s", "x", "y", "w", "h", "cw", "ch", "rw", "rh" }) do
 			T.near(v[k], o[k], 1e-9, "as the old path: " .. k)
@@ -971,22 +997,15 @@ for _, case in ipairs({ { false }, { true }, { false, 1453 }, { false, 1453, tru
 	end)
 end
 
-T.test("set once: a map whose least zoom overflows the slot (minScale above 1) isn't presized: the old path's view",
+T.test("set once: a map whose least zoom overflows the slot (minScale above 1), at 80%: the old path's view",
 	function()
 		local ns, w = artOpen({ layerWidth = 1002, layerHeight = 668, minScale = 1.2, maxScale = 2.4 })
 		ns.SetScale(80)
-		w.deliver() -- the rescale's fresh set
+		w.deliver() -- nothing queued: the map's own scale follows, its canvas the same
 		local o, oldOpens = zoomedReopen(ns, w, true)
-		local presized
-		local presize = ns.MapDock.Presize
-		ns.MapDock.Presize = function(...)
-			presized = true
-			return presize(...)
-		end
 		local v, opens = zoomedReopen(ns, w, false)
-		T.eq(presized, nil, "not presized")
 		T.eq(oldOpens, 3)
-		T.eq(opens, 3, "set afresh, as before")
+		T.eq(opens, 3, "the show's reset keeps some of the pan: set afresh, as before")
 		for _, k in ipairs({ "s", "x", "y", "w", "h", "cw", "ch", "rw", "rh" }) do
 			T.near(v[k], o[k], 1e-9, "as the old path: " .. k)
 		end
@@ -1026,14 +1045,13 @@ T.test("set once: the game's view unreadable (a field gone): the full refresh, n
 		sc.GetNormalizedHorizontalScroll = norm
 		T.near(sc.baseScale, base, 1e-9)
 		T.eq(reopen(ns, w), 1, "readable again: once")
-		-- last shown maximised: no presize; set afresh; its own size kept for the game
+		-- last shown maximised: set afresh; its own size kept for the game
 		ns.Hide()
 		WOW.NextFrame()
 		w.maxed = true
 		w:SetSize(1703, 1200)
 		local n = #w.opens
 		ns.Show()
-		T.eq(D.presized, nil, "a maximised map isn't presized")
 		T.near(w:GetWidth(), 1703, TOL, "its size as the game left it while it opens")
 		w.deliver()
 		w.deliver()
@@ -1043,117 +1061,29 @@ T.test("set once: the game's view unreadable (a field gone): the full refresh, n
 		T.near(w:GetWidth(), 1703, TOL, "put back at its own size")
 	end)
 
-T.test("set once: a presized map never docked gets its own size back (cancelled, timed out, in combat)", function()
-	local ns, w = artOpen()
-	local D = ns.MapDock
-	local dockW, dockH = w:GetWidth(), w:GetHeight()
-	local function shut()
-		ns.Hide()
-		WOW.NextFrame()
-		T.near(w:GetWidth(), 702, TOL, "shut at its own width")
-	end
-	-- the window closed before the game showed the map
-	shut()
-	ns.Show()
-	T.ok(D.presized, "presized for the slot")
-	T.near(w:GetWidth(), dockW, TOL, "the slot's width before the show")
-	T.near(w:GetHeight(), dockH, TOL, "and height")
-	ns.Hide()
-	w.deliver() -- shown, then shut by us
-	WOW.NextFrame()
-	T.eq(w:IsShown(), false, "shut")
-	T.eq(D.presized, nil, "put back")
-	T.near(w:GetWidth(), 702, TOL, "cancelled: its own width")
-	T.near(w:GetHeight(), 534, TOL, "and height")
-	T.eq(D.driver:GetScript("OnUpdate"), nil, "the watch stopped")
-	-- the game widens it for its quest panel before the cancel: its width kept, the height back
-	ns.Show()
-	w:SetWidth(702 + 333)
-	ns.Hide()
-	w.deliver()
-	WOW.NextFrame()
-	T.near(w:GetWidth(), 702 + 333, TOL, "the game's width kept")
-	T.near(w:GetHeight(), 534, TOL, "the height back")
-	w:SetWidth(702)
-	-- a retry before the first cancel's put-back, the game's width changed between: the newest own width back
-	ns.Show()
-	ns.Hide()
-	w.deliver() -- shown, shut by us; its size not yet put back
-	T.ok(D.presized)
-	w:SetWidth(702 + 333)
-	ns.Show()
-	ns.Hide()
-	w.deliver()
-	WOW.NextFrame()
-	T.near(w:GetWidth(), 702 + 333, TOL, "a retry: the game's newest width kept")
-	T.near(w:GetHeight(), 534, TOL, "a retry: the height back")
-	w:SetWidth(702)
-	-- the game never shows it: put back once the open times out
-	local deliverable = C_Map.OpenWorldMap
-	C_Map.OpenWorldMap = function() end
-	ns.Show()
-	T.ok(D.presized)
-	WOW.Advance(2)
-	WOW.NextFrame()
-	T.ok(D.broken, "timed out")
-	T.near(w:GetWidth(), 702, TOL, "timed out: its own width")
-	T.near(w:GetHeight(), 534, TOL, "and height")
-	C_Map.OpenWorldMap = deliverable
-	ns.Hide()
-	WOW.NextFrame()
-	D.broken = nil
-	T.eq(D.presized, nil)
-end)
-
-T.test("set once: a presized map locked in combat keeps its size till combat ends, then its own; none refused",
+T.test("the map at the window's scale while docked (110%), its own again when put back; in combat once combat ends",
 	function()
 		local ns, w = artOpen()
 		local D = ns.MapDock
+		ns.SetScale(110)
+		T.near(w:GetEffectiveScale(), ns.F.mmMap:GetEffectiveScale(), 1e-9, "the window's scale while docked")
+		T.near(w:GetWidth(), 697 + D.IN_L + D.IN_R, TOL, "the game's own canvas, in the map's units")
+		T.near(w.NavBar:GetScale(), ns.Layout.mm.crumb.scale, 1e-9, "its crumbs at the band's scale, within it")
+		ns.Hide()
+		WOW.NextFrame()
+		T.eq(w:GetScale(), 1, "put back: its own scale")
+		T.near(w:GetWidth(), 702, TOL, "and its own size")
 		local refused = lock(w)
-		-- combat starts between our open and the game's show; the window closes while the take waits
-		ns.Hide()
-		WOW.NextFrame()
 		ns.Show()
-		T.ok(D.presized, "presized out of combat")
-		WOW.EnterCombat()
 		w.deliver()
-		T.ok(D.lockWait and not D.Docked(), "the take waits for combat's end")
+		WOW.EnterCombat()
 		ns.Hide()
 		WOW.NextFrame()
-		T.ok(D.presized, "kept while locked")
-		T.ok(w:IsShown(), "the map open in combat")
+		T.near(w:GetScale(), ns.frame:GetScale(), 1e-9, "kept while locked")
 		WOW.LeaveCombat()
 		WOW.NextFrame()
 		WOW.NextFrame()
-		T.eq(w:IsShown(), false, "shut once combat ends")
-		T.eq(D.presized, nil, "put back")
-		T.near(w:GetWidth(), 702, TOL, "its own width")
-		T.near(w:GetHeight(), 534, TOL, "and height")
-		-- the game shuts it in combat first (M): put back once combat ends all the same
-		ns.Show()
-		T.ok(D.presized)
-		WOW.EnterCombat()
-		w.deliver()
-		ns.Hide()
-		w:Hide()
-		WOW.NextFrame()
-		T.ok(D.presized, "kept while locked, though shut")
-		WOW.LeaveCombat()
-		WOW.NextFrame()
-		T.eq(D.presized, nil, "put back")
-		T.near(w:GetWidth(), 702, TOL, "its own width")
-		-- the open times out in combat (the game never shows it): put back once combat ends
-		local deliverable = C_Map.OpenWorldMap
-		C_Map.OpenWorldMap = function() end
-		ns.Show()
-		WOW.EnterCombat()
-		WOW.Advance(2)
-		WOW.NextFrame()
-		T.ok(D.presized, "kept while locked")
-		WOW.LeaveCombat()
-		WOW.NextFrame()
-		T.eq(D.presized, nil, "put back")
-		T.near(w:GetWidth(), 702, TOL, "its own width")
-		C_Map.OpenWorldMap = deliverable
+		T.eq(w:GetScale(), 1, "its own scale once combat ends")
+		T.eq(w:IsShown(), false, "shut")
 		T.eq(#refused, 0, table.concat(refused, ", "))
 	end)

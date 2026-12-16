@@ -112,15 +112,15 @@ the selected quest's place for Map mode's map (moved from the drawn zone map, re
 - **The quest's place** L32: questZone L34, ns.MapContext L42, ns.MapZoneKnown L90
 - **The breadcrumbs** L109: continent L112, ns.MapCrumbs L134
 
-## UI/Frame/MapDock.lua (315 lines)
+## UI/Frame/MapDock.lua (334 lines)
 Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the user's Option B, docs/decisions.md "Map mode: the map is Blizzard's own").
   Questie's pins, Blizzard's markers, zoom and drag all come from the game. Nothing of the game's is hooked or replaced; the dock only moves...
-- **(top)** L1: ns.MapDock (= D) L32, D.Map L39, D.QuestPanel L43
-- **Can the map dock** L48: D.Can L50, D.Busy L65, D.Docked L69
-- **The CVars held while the game opens the map** L74: D.HELD (= HELD) L77, D.HoldCVars L79, D.FreeCVars L91
-- **Setting the map** L103: D.SecureMap L106, another L115, D.Refresh L125
-- **Docking** L137: points L139, setPoints L147, chrome L156, bezel L168, D.Maxed L189, geometry L195, D.Geometry (= geometry) L199, D.Place L201, D.Dock L230,
-  D.Release L268, D.GameSize L308
+- **(top)** L1: ns.MapDock (= D) L33, D.Map L40, D.QuestPanel L44
+- **Can the map dock** L49: D.Can L51, D.Busy L66, D.Docked L70
+- **The CVars held while the game opens the map** L75: D.HELD (= HELD) L78, D.HoldCVars L80, D.FreeCVars L92
+- **Setting the map** L104: D.SecureMap L107, another L120, D.Refresh L132
+- **Docking** L149: points L151, setPoints L159, chrome L168, bezel L180, D.Maxed L201, scaleFor L207, geometry L214, D.Place L219, D.Dock L249, D.Release L286,
+  D.GameSize L327
 
 ## UI/Frame/MapDockPanel.lua (132 lines)
 the game's quest panel (QuestMapFrame, Forever's quest log: the world map's side panel) and its quest giver's portrait while the map is docked. A request to
@@ -128,16 +128,15 @@ the game's quest panel (QuestMapFrame, Forever's quest log: the world map's side
 - **Parking** L15: points L21, D.Locked L30, parkable L35, isParked L41, D.Parked L46, D.PanelShown L51, park L56, D.Park L68, D.Unpark L76
 - **The map's own parts while docked** L96: D.RightGap L100, D.HideChrome L115, D.Sync L124
 
-## UI/Frame/MapDockWatch.lua (361 lines)
+## UI/Frame/MapDockWatch.lua (343 lines)
 Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole), opening through the game, the watch while docked (the game's
   panel layout moving or resizing it, the game shutting or maximising it, a request opening its quest panel: parked, MapDockPanel.lua), and...
 - **Focus** L10: D.ViewFor L13, D.Focus L18
-- **Opening and the watch (a driver frame's OnUpdate while opening or docked)** L26: watching L30, take L44, D.KeepView L68, D.Open L73, D.Close L104,
-  shutAfterCombat L143, lockWait L162, D.Tick L190
-- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L283: D.Render L287, D.Note L321, D.Redock L339, D.Reopen L356
+- **Opening and the watch (a driver frame's OnUpdate while opening or docked)** L26: watching L30, take L42, D.KeepView L57, D.Open L62, D.Close L89,
+  shutAfterCombat L128, lockWait L147, D.Tick L175
+- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L265: D.Render L269, D.Note L303, D.Redock L321, D.Reopen L338
 
-## UI/Frame/MapDockOnce.lua (131 lines)
-the docked map set once per open (lean-down SP1, the user's "skip when unchanged", 16 Dec 2026). D.Refresh (UI/Frame/MapDock.lua) sets the map twice so the game
-  makes its zoom levels for the slot: about 45 ms in game, on every open. A reopen with the same map, art and slot (D.Same) is sized for...
-- **The last docked view, and the game's view read** L13: artOf L15, slot L20, D.Remember L26, D.Same L34, whole L45, D.Presizable L52, fits L60, D.Fits L89
-- **The presize, and putting it back** L95: D.Presize L101, D.OwnSize L113, D.Unsize L124
+## UI/Frame/MapDockOnce.lua (53 lines)
+whether the docked map's view is already what a fresh set would make (lean-down SP1, the user's "skip when unchanged", 16 Dec 2026). D.Refresh
+  (UI/Frame/MapDock.lua) sets the map so the game makes its zoom levels for the slot: 20 to 48 ms a set in game. The slot is the game's own windowed canvas...
+- **The game's view, read** L11: fits L18, D.Fits L50

@@ -362,6 +362,7 @@ function T.FakeMap()
 	w:SetSize(702, 534)
 	w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0)
 	w.mapID, w.maxed, w.opens, w.zooms, w.queue = 1453, false, {}, {}, {}
+	w.minimizedWidth, w.minimizedHeight = 702, 534 -- WorldMapMixin's windowed size (Blizzard_WorldMap.lua)
 	function w.GetMapID(self)
 		return self.mapID
 	end
@@ -442,7 +443,7 @@ function T.FakeMap()
 	local function setMap(ui)
 		local art = C_Map.GetMapArtID and C_Map.GetMapArtID(ui)
 		if ui ~= w.mapID or art ~= sc.art or not sc.zoomLevels then
-			w.mapID, w.expandedMapInsetsByMapID = ui, {}
+			w.mapID, w.mapArtID, w.expandedMapInsetsByMapID = ui, art, {}
 			sc.make(ui)
 		end
 	end

@@ -277,6 +277,20 @@ T.test("OpenQuest: false for a quest not in the log (or no number), true and sho
 	T.eq(ns.S.sel, 6184)
 end)
 
+T.test("OpenQuest from a shut window: the quest picked first, so the window's first draw is its (one page draw)", function()
+	local ns = open(6184)
+	ns.Hide()
+	local pages, render = {}, ns.RenderPage
+	ns.RenderPage = function(...)
+		pages[#pages + 1] = ns.S.sel
+		return render(...)
+	end
+	T.eq(ns.OpenQuest(4866), true)
+	ns.RenderPage = render
+	T.eq(table.concat(pages, " "), "4866", "one draw, of the quest asked for")
+	T.ok(visible(ns, 4866), "its row revealed")
+end)
+
 T.test("OpenQuest on a quest the game has but the list leaves out (hidden): false, the window stays shut", function()
 	local ns = open(6184)
 	ns.Hide()

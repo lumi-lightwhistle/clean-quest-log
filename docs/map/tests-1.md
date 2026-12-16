@@ -52,7 +52,7 @@ A stand-in for the WoW client API, enough to load Clean Quest Log outside the ga
   GameTooltip:AddLine L1614, GameTooltip:AddDoubleLine L1617, GameTooltip:SetText L1620, GameTooltip:IsOwned L1623, GameTooltip:SetQuestLogItem L1626,
   GameTooltip_Hide L1629, DEFAULT_CHAT_FRAME:AddMessage L1634, CreateFont L1639
 
-## tests/harness.lua (650 lines)
+## tests/harness.lua (651 lines)
 Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the assertions. tools/runtests.py runs every test
   in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test. Globals set by the runner: CQL_ROOT (the add-on folder, forward...
 - **(top)** L1: T.test L6, T.TocFiles L12, T.Load L27 (inner: ns.Checks.Place L39, ns.Checks.Anchor L48, ns.Checks.Text L56), T.MockLog L79
@@ -60,12 +60,12 @@ Test harness: registers tests, loads the add-on in TOC order on the stand-in API
   L203, T.Choice L215, T.HoverXP L228 (inner: at L229, tip L233)
 - **A MenuUtil stand-in that records the menus a generator builds (Blizzard_Menu's root...** L271: T.FakeMenu L278 (inner: root L280, m.Find L319, m.Block L330,
   m.Shape L343)
-- **A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua)** L354: T.FakeMap L359 (inner: w.GetMapID L365, w.IsMaximized L368,
-  w.GetHitRectInsets L371, sc.GetWidth L385, sc.GetHeight L388, clamp L391, place L394, sc.reset L402, sc.make L407, sc.GetCanvasScale L421,
-  sc.GetScaleForMinZoom L424, sc.GetScaleForMaxZoom L427, sc.IsAtMinZoom L430, sc.GetNormalizedHorizontalScroll L433, sc.GetNormalizedVerticalScroll L437,
-  setMap L442, w.userView L451, w.InstantPanAndZoom L454, w.HandleUserActionMaximizeSelf L457, SetCVar L474, C_Map.OpenWorldMap L478, w.deliver L482)
-- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L527: T.FakeQuestie L536 (inner: row L560,
-  db.QueryQuestSingle L568, db:GetNPC L576, db:GetObject L580, entity L584, xp:GetQuestLogRewardXP L639)
+- **A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua)** L354: T.FakeMap L359 (inner: w.GetMapID L366, w.IsMaximized L369,
+  w.GetHitRectInsets L372, sc.GetWidth L386, sc.GetHeight L389, clamp L392, place L395, sc.reset L403, sc.make L408, sc.GetCanvasScale L422,
+  sc.GetScaleForMinZoom L425, sc.GetScaleForMaxZoom L428, sc.IsAtMinZoom L431, sc.GetNormalizedHorizontalScroll L434, sc.GetNormalizedVerticalScroll L438,
+  setMap L443, w.userView L452, w.InstantPanAndZoom L455, w.HandleUserActionMaximizeSelf L458, SetCVar L475, C_Map.OpenWorldMap L479, w.deliver L483)
+- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L528: T.FakeQuestie L537 (inner: row L561,
+  db.QueryQuestSingle L569, db:GetNPC L577, db:GetObject L581, entity L585, xp:GetQuestLogRewardXP L640)
 
 ### tests/test_abandon.lua (370 lines, 19 tests)
 abandon: our confirmation keeps its own quest, Accept rechecks everything, the toast and the move wait for the game to confirm the removal, item warnings,

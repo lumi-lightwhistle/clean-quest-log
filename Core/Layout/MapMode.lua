@@ -9,8 +9,9 @@ local TY = ns.Type
 ----------------------------------------
 -- Map mode's boxes
 ----------------------------------------
--- The map is Blizzard's (701 x 467.33, its art's 3:2) flush with the window's frame on one side, the panel 330 on the
--- other, C1's seam between them. The map's foot is the panes' foot (sec.bot), and the band over it, from sec.top,
+-- The map is Blizzard's windowed canvas, 697 x 465 (its minimizedWidth 702 and minimizedHeight 534 less the insets and
+-- title band, UI/Frame/MapDock.lua: the game's own view fits the slot, so docking makes no new zoom levels; the user,
+-- 16 Dec 2026), flush with the window's frame on one side, the panel 330 on the other, C1's seam between them. The map's foot is the panes' foot (sec.bot), and the band over it, from sec.top,
 -- holds the breadcrumbs (World, continent, zone). `head`: both headers' height (15 Dec 2026); over C1 between them a
 -- `join`: a groove `gw` wide, a pale `lip` beside it, both fading over `gf` of its height at each end (as the rewards'
 -- join). `lift`: the headers' row (sec.top, head.y, its top line) rises this far, to meet the frame's top bar (in game,
@@ -38,7 +39,7 @@ local TY = ns.Type
 -- the hint (the user, 14 Dec 2026): "or" `gap` after it, Blizzard's right-button mouse `glyph` square `word` after
 -- that, then "the quest page" `word` after the mouse, all on the button's centre line.
 L.mm = {
-	map = { w = 701, h = 467.33 },
+	map = { w = 697, h = 465 },
 	panel = 330,
 	head = 28.47,
 	join = { gw = 1.11, lip = 0.56, gf = 0.25 },

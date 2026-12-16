@@ -215,7 +215,7 @@ T.test("a tracker's click opens the window at the quest with the map docked, the
 	T.ok(p:IsShown() and ns.MapDock.Parked(), "the game's panel left open, parked (never shut from here)")
 	settle()
 	ours(ns, 4866, "a frame later")
-	T.near(w:GetWidth(), 701 + ns.MapDock.IN_L + ns.MapDock.IN_R + LOG_W, 0.01, "the canvas fills the slot")
+	T.near(w:GetWidth(), 697 + ns.MapDock.IN_L + ns.MapDock.IN_R + LOG_W, 0.01, "the canvas fills the slot")
 	WOW.now = WOW.now + 1
 	QuestMapFrame_OpenToQuestDetails(4729)
 	ours(ns, 4729, "a second click with the window open")

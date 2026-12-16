@@ -292,7 +292,8 @@ end)
 -- Pinned or in the flow
 ----------------------------------------
 T.test("pinned: the block at the page's foot, the scroll area shorter by it; too short a page falls back to the flow", function()
-	local ns = open({ mapRewards = "bz", mapRwPin = "pin" }, 92069, rewards)
+	-- the list at 0.35: at the default 0.4 this block leaves the page just short of minPage since the map is 465 high
+	local ns = open({ mapRewards = "bz", mapRwPin = "pin", mapSplit = 0.35 }, 92069, rewards)
 	local F, L = ns.F, ns.Layout
 	local f = F.rwBz
 	local h = f:GetHeight() / L.k
@@ -320,7 +321,7 @@ T.test("pinned: the block at the page's foot, the scroll area shorter by it; too
 	T.eq(f:GetParent(), F.pageContent, "the fallback: in the flow")
 	T.near(rel(ns, F.pageArea).h, L.ps.h, TOL)
 	-- ours pins its own block instead
-	L.SetSplit(0.4)
+	L.SetSplit(0.35)
 	ns.Relayout()
 	ns.SetMapRewards("cql")
 	T.eq(f:IsShown(), false)

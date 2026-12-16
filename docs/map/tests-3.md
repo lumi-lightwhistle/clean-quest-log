@@ -67,7 +67,7 @@ live: the window follows the log while shown: the 0.5 s follow-up after events t
 - L141 the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild
 - L170 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
 
-### tests/test_looks.lua (524 lines, 11 tests)
+### tests/test_looks.lua (525 lines, 11 tests)
 looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageInner, rewardsBlock, pageBlock): Map mode's four looks (the settings window): the list as
   Blizzard's bars (zone bars, POI buttons, the tick, goal rows under each quest that Up / Down skip and a click selects through), the page...
 - L75 the four looks: saved, validated at load, unknown values dropped to the default
@@ -78,9 +78,9 @@ looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageInner, rewa
 - L228 Blizzard's block: the band, You will receive (XP, money, items), Choose one of these
 - L263 Blizzard's, with the chain's end: the last step's items, else its XP; on the last step, the whole chain
 - L294 pinned: the block at the page's foot, the scroll area shorter by it; too short a page falls back to the flow
-- L337 ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down
-- L474 ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)
-- L511 the pin's rules: at most half, four lines kept; the step-down; rows of boxes
+- L338 ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down
+- L475 ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)
+- L512 the pin's rules: at most half, four lines kept; the step-down; rows of boxes
 
 ### tests/test_mapchain.lua (264 lines, 9 tests)
 mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest chain. The drawer by the list and from the far edge (236 wide over the map's
@@ -95,9 +95,9 @@ mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest 
 - L214 the page's chain line is a toggle: shows the chain, then hides it; open reads lit and underlined, as the button
 - L250 the page's turn-in line shuts the chain's drawer (the whole map shows; the user, 14 Dec); the tab place untouched
 
-### tests/test_mapmode.lua (1159 lines, 28 tests)
-mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one layout (Lumi's mode went 14 Dec 2026). The boxes (the map 701 x 467.33 flush with
-  the frame, the panel 330 with the list over the page and a grip, mirrored), the window as built (title, the map's place, the lock only...
+### tests/test_mapmode.lua (1089 lines, 28 tests)
+mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one layout (Lumi's mode went 14 Dec 2026). The boxes (the map 697 x 465, Blizzard's
+  windowed canvas, flush with the frame, the panel 330 with the list over the page and a grip, mirrored), the window as built (title, the...
 - L40 the boxes: the map, its band, the panel stacked; mirrored
 - L74 SplitHeight: the share of the room, the list and the page keeping their least
 - L90 the window as built: the title, the map's place, the panel; the lock only moves; the side live
@@ -110,19 +110,19 @@ mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one l
 - L272 maximise: the game opens its world map full screen on the zone shown, its own way
 - L291 the side and split saved across a login; unknown values and an old save's mode dropped
 - L318 Blizzard's map docked: opened by the game windowed with no quest panel, the canvas over the slot
-- L347 the settings window's scale in combat: the locked map waits, then fits the new scale once combat ends
-- L401 a map locked in combat: the window opens without it, a note says so; docked once combat ends; none refused
-- L424 a map locked in combat: shut there, it stays put; once combat ends it goes back (and shuts); none refused
-- L478 a map locked in combat, the window waiting: no open of ours in combat, whatever redraws; it joins after
-- L516 a map locked in combat: the window back after the game shut it opens without it; our open's map goes with us
-- L552 the dock follows: the game's panel layout moving it, a pick, combat, shut by the game, M, Esc
-- L644 one stack: the window, the docked map and the layer over it, in one strata, raised together
-- L707 Esc closes the window and the docked map as one piece, from Swap's page too
-- L742 the dock: a request's quest panel parked while docked, closing in combat, no map in time
-- L846 set once: a reopen with nothing changed sets the map once; a new Scale or art, or stale zoom levels, afresh
-- L945 [built] ("set once: a zoomed and panned reopen gives the old path's view and release
-- L974 set once: a map whose least zoom overflows the slot (minScale above 1) isn't presized: the old path's view
-- L995 set once: a zoom or pan still on its way when the map docks: set afresh
-- L1010 set once: the game's view unreadable (a field gone): the full refresh, no error; a maximised map as before
-- L1046 set once: a presized map never docked gets its own size back (cancelled, timed out, in combat)
-- L1108 set once: a presized map locked in combat keeps its size till combat ends, then its own; none refused
+- L347 the refresh's in-between map: never a map the client hasn't (Forever has no cosmic map, 946)
+- L362 the settings window's scale in combat: the locked map waits, then fits the new scale once combat ends
+- L416 a map locked in combat: the window opens without it, a note says so; docked once combat ends; none refused
+- L439 a map locked in combat: shut there, it stays put; once combat ends it goes back (and shuts); none refused
+- L493 a map locked in combat, the window waiting: no open of ours in combat, whatever redraws; it joins after
+- L531 a map locked in combat: the window back after the game shut it opens without it; our open's map goes with us
+- L567 the dock follows: the game's panel layout moving it, a pick, combat, shut by the game, M, Esc
+- L659 one stack: the window, the docked map and the layer over it, in one strata, raised together
+- L722 Esc closes the window and the docked map as one piece, from Swap's page too
+- L757 the dock: a request's quest panel parked while docked, closing in combat, no map in time
+- L862 set once: every open sets the map once (ours) when the game's view fits; a new Scale or art too; stale, afresh
+- L970 [built] ("set once: a zoomed and panned reopen gives the old path's view and release
+- L1000 set once: a map whose least zoom overflows the slot (minScale above 1), at 80%: the old path's view
+- L1014 set once: a zoom or pan still on its way when the map docks: set afresh
+- L1029 set once: the game's view unreadable (a field gone): the full refresh, no error; a maximised map as before
+- L1064 the map at the window's scale while docked (110%), its own again when put back; in combat once combat ends

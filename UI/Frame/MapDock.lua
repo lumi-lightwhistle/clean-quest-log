@@ -3,9 +3,10 @@
 -- from the game. Nothing of the game's is hooked or replaced; the dock only moves and sizes WorldMapFrame:
 --   opening    C_Map.OpenWorldMap (the game's own WORLD_MAP_OPEN runs it, so the map's state is never ours), with
 --              the CVars miniWorldMap 1 and questLogOpen 0 held until it shows (the windowed map, no quest panel);
---              a reopen with nothing changed is sized for the slot first and not set again (UI/Frame/MapDockOnce.lua: SP1);
---   placing    anchors, size, strata and hit insets: the canvas fills L.mmBox.map, Blizzard's nav bar and filter
---              button sit in the crumbs' band, the map's own border, title and side-panel toggle hidden (all put back on release);
+--              then set again only when the game's view doesn't fit the slot already (UI/Frame/MapDockOnce.lua);
+--   placing    anchors, scale (the window's), size, strata and hit insets: the canvas fills L.mmBox.map,
+--              Blizzard's nav bar and filter button sit in the crumbs' band, the map's own border, title and
+--              side-panel toggle hidden (all put back on release);
 --   layering   the map and its filter button (HIGH by its template) in this window's strata, raised after the
 --              window and before the layer over the map: one stack with the window (ns.Stack, UI/Frame/Window.lua),
 --              so another window covers all of it or none (the user, 14 Dec 2026);
@@ -111,26 +112,37 @@ function D.SecureMap(ui)
 	end
 end
 
--- A map other than ui, for setting ui afresh (the game rebuilds its zoom levels and resets the view on a change).
+-- A map other than ui, for setting ui afresh (the game rebuilds its zoom levels and resets the view on a change): its
+-- parent, but not a world map's (the cosmic map, 946, which Forever lacks: setting it errors in the game's canvas, in
+-- game 16 Dec 2026), else Azeroth, else Eastern Kingdoms.
+local WORLD = 1 -- Enum.UIMapType.World
+
 local function another(ui)
-	local info = ui and C_Map.GetMapInfo and C_Map.GetMapInfo(ui)
-	local p = info and info.parentMapID
+	local info = C_Map.GetMapInfo and C_Map.GetMapInfo(ui)
+	local p = info and info.mapType ~= WORLD and info.parentMapID
 	if p and p ~= 0 and p ~= ui then
 		return p
 	end
-	return ui == 947 and 946 or 947 -- Azeroth, else the cosmic map
+	return ui == 947 and 1415 or 947
 end
 
--- The game sets ui again from another map: its own zoom levels for the docked size (a resize alone doesn't make them).
+-- The game's zoom levels and view for ui at the docked size (a resize alone doesn't make them): none set when its view
+-- is already that (D.Fits: UI/Frame/MapDockOnce.lua), one when it shows another map (a change of map makes them), two
+-- when it shows ui with an older view (another map first).
 function D.Refresh(ui)
 	local w = D.Map()
 	ui = ui or (w and w:GetMapID())
 	if not ui then
 		return
 	end
-	D.SecureMap(another(ui))
+	local shown = w:GetMapID()
+	if shown == ui and D.Fits(w, ui) then
+		return
+	end
+	if shown == ui then
+		D.SecureMap(another(ui))
+	end
 	D.SecureMap(ui)
-	D.Remember(w, ui)
 end
 
 ----------------------------------------
@@ -190,17 +202,24 @@ function D.Maxed(w)
 	return w.IsMaximized and w:IsMaximized() and true or false
 end
 
+-- The map's scale while docked: the window's (its Scale setting), so the slot is the game's own canvas in the map's
+-- units at any Scale, and the nav bar and filter button follow the window's size too.
+local function scaleFor(w, host)
+	local p = w:GetParent()
+	return host:GetEffectiveScale() / (p and p:GetEffectiveScale() or 1)
+end
+
 -- The map's size and place for the slot: the canvas exactly over F.mmMap (in the map's own units); the right gap is
 -- the container's inset, or more while the game has its quest panel open (D.RightGap, MapDockPanel.lua).
 local function geometry(w, host, gap)
 	local k = host:GetEffectiveScale() / w:GetEffectiveScale()
 	return host:GetWidth() * k + D.IN_L + gap, host:GetHeight() * k + D.SPACER + D.IN_B
 end
-D.Geometry = geometry -- the presize's too (UI/Frame/MapDockOnce.lua)
 
 function D.Place(w)
 	local host = F.mmMap
 	local gap = D.RightGap(w)
+	w:SetScale(scaleFor(w, host))
 	local width, height = geometry(w, host, gap)
 	w:SetHitRectInsets(0, gap - D.IN_R, D.SPACER, 0) -- no clicks from the title band, nor from the parked panel's gap
 	w:ClearAllPoints()
@@ -229,10 +248,8 @@ end
 -- Takes the shown map into the slot: what it had is kept for D.Release.
 function D.Dock(w)
 	local b, bg, toggle, black = chrome(w)
-	local ow, oh = D.OwnSize(w, D.presized) -- before a presize (UI/Frame/MapDockOnce.lua)
-	D.presized = nil
 	D.saved = {
-		points = points(w), w = ow, h = oh, strata = w:GetFrameStrata(),
+		points = points(w), w = w:GetWidth(), h = w:GetHeight(), scale = w:GetScale(), strata = w:GetFrameStrata(),
 		hit = { w:GetHitRectInsets() }, nav = w.NavBar and points(w.NavBar), max = D.Maxed(w),
 		navScale = w.NavBar and w.NavBar:GetScale(),
 		filter = w.WorldMapTrackingOptionsButton and points(w.WorldMapTrackingOptionsButton),
@@ -263,8 +280,9 @@ function D.Dock(w)
 	ns.Stack(true)
 end
 
--- The map as it was: its place, size, strata, border, nav bar and filter button (and their scale). The map stays shown or shut as it is. asIs: the game
--- has just placed and sized it for a state of its own (maximised, its quest panel): that place and size stay.
+-- The map as it was: its scale, place, size, strata, border, nav bar and filter button (and their scale). The map stays
+-- shown or shut as it is. asIs: the game has just placed and sized it for a state of its own (maximised, its quest
+-- panel): that place and size stay.
 function D.Release(asIs)
 	local s, w = D.saved, D.Map()
 	D.saved, D.size, D.canvas = nil, nil, nil
@@ -272,6 +290,7 @@ function D.Release(asIs)
 	if not (s and w) then
 		return
 	end
+	w:SetScale(s.scale or 1)
 	if not asIs then
 		setPoints(w, s.points)
 		w:SetSize(D.GameSize(w, s))

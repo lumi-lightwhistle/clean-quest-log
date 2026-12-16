@@ -156,8 +156,8 @@
   "api": 1
  },
  "OpenQuest from the closed window (another quest)": {
-  "widget": 1233,
-  "api": 58
+  "widget": 639,
+  "api": 23
  },
  "Close the window (after OpenQuest)": {
   "widget": 14,
@@ -194,5 +194,9 @@
  "Map: open again (the map docks again)": {
   "widget": 647,
   "api": 30
+ },
+ "Map: a tracker's click on another quest, the window shut": {
+  "widget": 1698,
+  "api": 84
  }
 }

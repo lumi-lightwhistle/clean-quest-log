@@ -32,16 +32,14 @@ local function watching(on)
 		driver = CreateFrame("Frame")
 		D.driver = driver
 	end
-	driver:SetScript("OnUpdate", (on or D.presized) and D.Tick or nil) -- a presize not yet taken or put back: kept on
+	driver:SetScript("OnUpdate", on and D.Tick or nil)
 end
 
 -- The shown map into the slot (windowed or maximised, its quest panel parked if a request left it open), the game making
--- its zoom levels for the slot's size, at the view's map; at the map the game shows after D.KeepView (a request for the
--- map itself, App/Redirect.lua). fresh: our open presized it (D.Open), the map, art and slot are the last dock's
--- (D.Same; SP1): no set when the game's show already made the view (D.Fits); one when its show left another map's fresh
--- view (the map's OnShow runs after our open's set and shows the player's map: in game 16 Dec 2026), as the refresh's
--- second set would; any other take sets it afresh.
-local function take(w, view, ours, fresh)
+-- its zoom levels for the slot's size (D.Refresh: none when the game's own show made them), at the view's map; at the
+-- map the game shows after D.KeepView (a request for the map itself, App/Redirect.lua). The map's OnShow may run after
+-- our open's set and show the player's map (in game 16 Dec 2026): the refresh then sets the quest's once.
+local function take(w, view, ours)
 	if D.Locked(w) then -- the window opens without it; docked once combat ends (D.Tick; the user's pick, 15 Dec 2026)
 		D.lockWait = { take = true, ours = ours } -- ours: our own open showed it (shut after combat if the window goes)
 		watching(true)
@@ -52,16 +50,7 @@ local function take(w, view, ours, fresh)
 	D.keepView = nil
 	D.Dock(w)
 	watching(true)
-	local ui, shown = not keep and view and view.ui or w:GetMapID(), w:GetMapID()
-	local same = fresh and D.Same(w, ui)
-	if same and D.Fits(w, ui) then
-		D.Remember(w, ui)
-	elseif same and shown ~= ui and D.Fits(w, shown) then
-		D.SecureMap(ui) -- from a fresh view of another map, at the slot's size: the refresh's second set alone
-		D.Remember(w, ui)
-	else
-		D.Refresh(ui)
-	end
+	D.Refresh(not keep and view and view.ui or w:GetMapID())
 end
 
 -- The next take keeps the map the game shows (not the quest's).
@@ -90,12 +79,8 @@ function D.Open(view)
 		D.opening.view = view
 		return
 	end
-	local fresh = D.Presizable(w, view and view.ui) -- nothing changed since the last dock: sized for it first
-	if fresh then
-		D.Presize(w)
-	end
 	D.HoldCVars()
-	D.opening = { at = GetTime(), view = view, fresh = fresh }
+	D.opening = { at = GetTime(), view = view }
 	watching(true)
 	D.SecureMap(view and view.ui)
 end
@@ -211,7 +196,7 @@ function D.Tick()
 				end
 				return
 			end
-			take(w, o.view, true, o.fresh)
+			take(w, o.view, true)
 		elseif GetTime() - o.at > D.WAIT then
 			D.opening = nil
 			D.FreeCVars()
@@ -222,9 +207,6 @@ function D.Tick()
 		return
 	end
 	if not D.saved then
-		if D.presized and not D.Locked(w) and not (D.shutAfterCombat and w:IsShown()) then
-			D.Unsize(w) -- presized but never docked: its own size back (the watch stays on till then: watching)
-		end
 		if not D.shutAfterCombat then
 			watching(false)
 		end

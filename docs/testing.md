@@ -101,7 +101,7 @@ Names: `tools/names-frozen.txt` (never edited); a frozen name removed with its f
   no unused art, saved keys or `ns` functions (reasoned allowlists).
 
 ## Perf budget
-`python tools/profile.py` replays 41 stub actions, then 8 with the map docked (`tests/profile.lua`), and counts
+`python tools/profile.py` replays 41 stub actions, then 9 with the map docked (`tests/profile.lua`), and counts
 widget calls, API calls, garbage and time. `--check` fails when an action's widget or API calls pass
 `tests/perf-budget.json` by more than 5 % (and 2 calls); prereview and CI run it. `--write-budget` only lowers
 it; a rise takes `--raise "ACTION" --reason "TEXT"` (and a STATUS line). `--mode sample` shows where time goes;

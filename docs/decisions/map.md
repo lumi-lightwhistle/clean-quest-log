@@ -109,6 +109,11 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   the approved groups (Layout, Look, Quest chain, Map, Questie, Quest list) with plainer words; saved names and
   values kept. "Show XP on" became "Show step text on": that setting (db.chainRows) picks the rows with the step line.
 
+- 16 Dec, the user (a voice call, after an in-memory test in game): the map slot is Blizzard's own windowed canvas,
+  697 x 465 (MM1's "map size Blizzard's" had been 701 x 467.33), and the docked map takes the window's Scale, so
+  docking makes no new zoom levels; "Window shrinks" (4 x 2.33 units) picked over a wider panel. A tracker's click:
+  33-51 ms in its frame (was 92-140), none of it a map set.
+
 ## The XP bar in the game's look (14 Dec 2026)
 - 14 Dec, the user: the hover showed the game's blue area and our glow together, which was hard to follow. Now one
   setting, "Show quest areas with: Questie / Blizzard / Both", applied the same way to the picked and the hovered
