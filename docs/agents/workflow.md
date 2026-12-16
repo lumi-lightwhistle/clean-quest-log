@@ -22,7 +22,7 @@ numpy 2.5.5, Pillow 13.0.0): `make_art.py --check` compares bytes.
 | `python tools/repomap.py [--check]` | Writes `docs/REPOMAP.md` (index) and `docs/map/*.md` (one per area); `--check` fails when any is out of date. prereview rewrites them. |
 | `python tools/profile.py [--check]` | Widget and API calls per user action on the stub; `--check` against `tests/perf-budget.json` (prereview and CI run it). `--write-budget` only lowers it; a rise takes `--raise "ACTION" --reason "TEXT"` (kept in the budget). |
 | `python tools/media_usage.py` | Which `Media/` textures the code loads, names or never uses. |
-| `python tools/space.py [--top N]` | Read only: the add-ons folder's sizes, each round folder (over 50 MB flagged), the git worktrees and whether they are merged. |
+| `python tools/space.py [--top N]` | Read only: the add-ons folder's sizes, each round folder (flagged over 20 MB or closed), the git worktrees and whether merged. |
 | `python tools/sync_game.py [--apply]` | Compares the shipped files with the installed add-on; `--apply` copies the changed ones; `--remove PATH` deletes an installed leftover. |
 | `python tools/cqt_drift.py [CQT folder]` | Read only, by hand: how far CQL's copies of Clean Quest Tracker code have drifted from CQT (its version, how alike each pair is, API names one side lacks). |
 | `python tools/make_chain_fixtures.py [QuestieDB folder]` | Rewrites `tests/fixtures/chains.lua` from the installed QuestieDB (read only), with the mock's `tools/reference/questdb.py`. |
@@ -50,10 +50,10 @@ re-copy, `/reload`, recheck.
 - **A new area starts complete:** its card in `docs/areas.md`, its `docs/decisions/<area>.md`, a `*Rules.lua` for its
   logic, a test suite with a break entry, and a profile action if it does work while idle.
 - **After a design round lands:** a light re-measure (`profile.py --check`, `tools/cqt_drift.py`, `prereview.py
-  --full`, `/cql check`), not a full audit.
-- **Snapshots and worktrees:** a repo snapshot before a milestone is a git tag, made when the user asks, not a folder
-  copy (the game folder's stays a copy: it isn't in git). Agent worktrees (`.claude/worktrees/`) are removed at the
-  end of the session that made them, after asking. The hand-over runs `python tools/space.py`.
+  --full`, `/cql check`), no full audit; then the round closes (`..\CLAUDE.md`).
+- **Snapshots and worktrees:** a repo snapshot before a milestone is a git tag, when the user asks, not a folder
+  copy (the game folder's stays a copy). Agent worktrees (`.claude/worktrees/`) go at the end of the session that
+  made them, after asking; the hand-over runs `python tools/space.py`.
 
 ## Driving the game (computer use)
 - **Never call `open_application` on WoW.** It is always open. The user skill `wow-ingame-check` has the routine

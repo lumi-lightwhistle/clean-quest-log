@@ -24,7 +24,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - CO6: gone, the hidden places header and the footer's plate (the XP bar covers it); 10 goldens new. A17: the
   elite icon the game's atlas (no tex-coord carry-over in game); 7 goldens; `EliteIcon.tga` deleted.
 
-## Bloat guards (bb64276): `CQL-session-prompts/39-bloat-guards/BRIEF.md`; workflow.md "Keeping it lean"
+## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `40-tracker-ping`
 
 ## Tracker click (16 Dec): map ping, glow (`40-tracker-ping`)
 - No game pin: soft pulse on Questie's icons (ready: full), rings sized by gap to the quest's nearest icon;

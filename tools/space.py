@@ -2,23 +2,27 @@
 don't build up again (the lean-down audit found 4.4 GB in ..\\CQL-session-prompts). Reads only; it never deletes.
 
 Usage: python tools/space.py            the add-ons folder's top folders by size; each round folder of
-                                        CQL-session-prompts and CQT-session-prompts, a round over 50 MB flagged; every
-                                        git worktree of the add-ons' repos and whether its branch is merged
+                                        CQL-session-prompts and CQT-session-prompts, flagged when over 20 MB or closed
+                                        (not on its repo's docs/STATUS.md "Open rounds" line); every git worktree of the
+                                        add-ons' repos and whether its branch is merged
        python tools/space.py --top N    only the N biggest rounds of each prompts folder (the flagged ones always show)
 
 A round folder keeps the brief, the published playground's source, the chosen art, the reference crops the next step
-needs and the scripts; renders, candidates, frames and number arrays go in the session's scratchpad (..\\CLAUDE.md).
-The hand-over runs this (docs/agents/workflow.md). Exit 0 always: it reports, the user decides what goes.
+needs and the scripts; renders, candidates, frames and number arrays go in the session's scratchpad. A closed round's
+folder is deleted by the session that closes it (..\\CLAUDE.md, the user's standing OK of 16 Dec 2026). The hand-over
+runs this (docs/agents/workflow.md). Exit 0 always: it reports; it never deletes.
 """
 import argparse
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ADDONS = Path(__file__).resolve().parent.parent.parent
-PROMPTS = ("CQL-session-prompts", "CQT-session-prompts")
-ROUND_CAP = 50 * 1024 * 1024
+# Each prompts folder and the repo whose docs/STATUS.md lists its open rounds ("Open rounds: `name`, `name`").
+PROMPTS = {"CQL-session-prompts": "Clean Quest Log", "CQT-session-prompts": "Clean Quest Tracker"}
+ROUND_CAP = 20 * 1024 * 1024
 
 
 # ---------------------------------------------------------------------------------------------------- sizes
@@ -75,6 +79,19 @@ def worktrees():
     return out
 
 
+def open_rounds(repo):
+    """The round names on the repo's STATUS "Open rounds" line, or None when it has no such line."""
+    status = ADDONS / repo / "docs" / "STATUS.md"
+    try:
+        lines = status.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        if "Open rounds" in line:
+            return set(re.findall(r"`([^`]+)`", line))
+    return None
+
+
 def rel(path):
     try:
         return Path(path).resolve().relative_to(ADDONS).as_posix()
@@ -97,18 +114,21 @@ def main():
     print("  (folders and files under 1 MB not shown)")
 
     flagged = 0
-    for prompts in PROMPTS:
+    for prompts, repo in PROMPTS.items():
         base = ADDONS / prompts
         if not base.is_dir():
             continue
-        rounds = sorted(((size(p), p.name) for p in base.iterdir() if p.is_dir()), key=lambda t: -t[0][0])
-        print("\n%s: %d rounds, %s" % (prompts, len(rounds), human(sum(s for (s, _), _ in rounds))))
+        opened = open_rounds(repo)
+        rounds = sorted(((size(p), p.name) for p in base.iterdir()), key=lambda t: -t[0][0])
+        print("\n%s: %d rounds, %s%s" % (prompts, len(rounds), human(sum(s for (s, _), _ in rounds)),
+                                         "" if opened is not None else " (%s's STATUS has no Open rounds line)" % repo))
         for i, ((s, f), name) in enumerate(rounds):
-            over = s > ROUND_CAP
-            flagged += over
-            if a.top is None or i < a.top or over:
-                print("  %10s %8d files  %s%s" % (human(s), f, name, "  OVER 50 MB" if over else ""))
-    print("\n%d round folder(s) over 50 MB" % flagged)
+            notes = (["OVER 20 MB"] if s > ROUND_CAP else []) + (
+                ["CLOSED: delete"] if opened is not None and name not in opened else [])
+            flagged += bool(notes)
+            if a.top is None or i < a.top or notes:
+                print("  %10s %8d files  %s%s" % (human(s), f, name, "  " + ", ".join(notes) if notes else ""))
+    print("\n%d round folder(s) flagged (over 20 MB, or closed: not on the repo's Open rounds line)" % flagged)
 
     trees = worktrees()
     print("\nGit worktrees: %d" % len(trees))
