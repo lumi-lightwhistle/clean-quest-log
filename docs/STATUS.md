@@ -22,7 +22,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   `/cql check` all pass shut and open, signatures equal (0.22 to 0.02 ms). Not seen: an XP gain (AFK).
 - ST1 (5d4caf2): errors kept (last 8) and listed by `/cql check`; every step and per-frame driver guarded.
 - CO6: gone, the hidden places header and the footer's plate (the XP bar covers it); 10 goldens new. A17: the
-  elite icon the game's atlas, `EliteIcon.tga` its fallback (no tex-coord carry-over in game); 7 goldens.
+  elite icon the game's atlas (no tex-coord carry-over in game); 7 goldens; `EliteIcon.tga` deleted.
 - Next: TT6 (Claude reviews).
 
 ## Bloat guards (bb64276): `CQL-session-prompts/39-bloat-guards/BRIEF.md`; workflow.md "Keeping it lean"

@@ -13,8 +13,6 @@ Sources:
 - PartyIcon.tga is CleanQuestTracker's Media/PartyIcon.tga (its party badge's icon; the
   chain rows' party count, 12 Dec 2026), likewise from tools/art-src/PartyIcon.tga. Search.tga is CleanQuestTracker's
   Media/Search.tga (its search glass; the list header's search, 13 Dec 2026), likewise from tools/art-src/Search.tga.
-- EliteIcon.tga is the mock's ico_elite.png (the game's own group icon), the fallback for group and elite quests where the
-  client lacks its atlas (questlog-questtypeicon-group); read from the copy kept in tools/art-src/ico_elite.png.
 - The XP bar's tube, divider and level 60 stone: see "the XP bar" below.
 - GripRod.tga is Codex's painted scroll rod (../CQL-session-prompts/32-grip-art/gen/out/g4-rod.png), trimmed into
   tools/art-src/grip_rod.png.
@@ -38,7 +36,6 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 MEDIA = os.path.join(ROOT, "Media")
 SRC = os.path.join(TOOLS, "art-src")
-MOCK_ASSETS = SRC  # holds ico_elite.png, copied from the mock's assets folder
 COPIES = {"PartyIcon": os.path.join(SRC, "PartyIcon.tga"), "Search": os.path.join(SRC, "Search.tga")}  # byte-for-byte copies
 SS = 4
 
@@ -356,12 +353,6 @@ def grip_rod(w=1024, h=32):
     return bleed(np.asarray(im, dtype=np.float64) / 255.0)
 
 
-def elite_icon():
-    im = Image.open(os.path.join(MOCK_ASSETS, "ico_elite.png")).convert("RGBA")
-    im = im.resize((32 * SS, 32 * SS), Image.Resampling.BICUBIC)
-    return down(np.clip(np.asarray(im, dtype=np.float64) / 255.0, 0, 1))
-
-
 def chain_pair(n=64, ss=512):
     """The chain icon (14 Dec 2026, the chain panel round, ../CQL-session-prompts/31-chain-panel/, the user's pick
     "Two links, gold"): two gold links at 45 degrees that really interlock, a dark outline and a soft shadow, fitted to
@@ -605,7 +596,6 @@ TEXTURES = {
     "ChainLink": (chain_pair, 64, 64),
     "TrackedCheck": (from_svg("check"), 16, 16),
     "PvPIcon": (from_svg("pvp"), 32, 32),
-    "EliteIcon": (elite_icon, 32, 32),
     "GoldSeam": (gold_seam, 8, 8),
     "BeadLater": (lambda: bead("15110c", ring="7d766a", ring_w=1.2), 32, 32),
     "BeadDoneTick": (lambda: bead2(9.6, 32, 4, "3f9c3f", rim="0d250d", rim_w=0.8, tick="0b2a0b"), 32, 32),

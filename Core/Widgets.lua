@@ -68,14 +68,16 @@ function ns.Media(tex, name)
 end
 
 -- An icon by name: "Dungeon" or "Raid" is the game's swirl (Interface\Minimap\<name> where the client lacks the atlas),
--- "EliteIcon" the game's group icon (Media/EliteIcon.tga, made from it, where the client lacks the atlas), any other
--- name a texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
+-- "EliteIcon" the game's group icon (none where the client lacks its atlas: no file of our own), any other name a
+-- texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
 function ns.SetIcon(tex, name)
 	if name == "Dungeon" or name == "Raid" then
 		ns.Atlas(tex, name, "Interface\\Minimap\\" .. name)
 		return true
 	elseif name == "EliteIcon" then
-		ns.Atlas(tex, "questlog-questtypeicon-group", ns.MEDIA .. name)
+		if not ns.Atlas(tex, "questlog-questtypeicon-group") then
+			tex:SetTexture(nil)
+		end
 		return false
 	end
 	ns.Media(tex, name)

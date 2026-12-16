@@ -808,7 +808,7 @@ T.test("the dungeon swirl everywhere: the panel's chip and the page's tag draw t
 	ns.SetIcon(ns.frame:CreateTexture(), "EliteIcon")
 	local tex2 = ns.frame:CreateTexture()
 	ns.SetIcon(tex2, "EliteIcon")
-	T.eq(tex2:GetTexture(), ns.MEDIA .. "EliteIcon", "no atlas: the TGA made from it")
+	T.eq(tex2:GetTexture(), nil, "no atlas: no icon (no file of our own)")
 	WOW.missingAtlas["questlog-questtypeicon-group"] = nil
 	WOW.missingAtlas.Raid = true
 	ns.SetIcon(tex, "Raid")

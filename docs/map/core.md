@@ -58,14 +58,14 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Popups** L205
 - **The settings window (UI/Options/)** L210
 
-## Core/Widgets.lua (382 lines)
+## Core/Widgets.lua (384 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).
-- **Fonts and art** L13: ns.Text L16, ns.SetFontSize L34, ns.HasAtlas L42, ns.Atlas L56, ns.Media L66, ns.SetIcon L73, ns.PlaceSwirl L86, ns.Solid L92,
-  ns.ReadyIcon L99, ns.Gradient L109, ns.SetGradient L117, ns.ButtonArt L123
-- **Blizzard's red button** L132: ns.RedButtonAtlases L138, haveRed L148, capWidth L157, redLook L165, ns.RedButton L182, ns.SetActive L245, ns.SetLabel L255
-- **The square red button** L263: ns.RedSquare L269
-- **GameTooltip helpers (gold keys, white values, grey lines)** L297: ns.Tip L299, ns.SetTreeLevel L321
-- **Panel lines (the list's and the page's panes)** L332: ns.TrimRings L336, ns.InnerLine L362 (inner: line L365)
+- **Fonts and art** L13: ns.Text L16, ns.SetFontSize L34, ns.HasAtlas L42, ns.Atlas L56, ns.Media L66, ns.SetIcon L73, ns.PlaceSwirl L88, ns.Solid L94,
+  ns.ReadyIcon L101, ns.Gradient L111, ns.SetGradient L119, ns.ButtonArt L125
+- **Blizzard's red button** L134: ns.RedButtonAtlases L140, haveRed L150, capWidth L159, redLook L167, ns.RedButton L184, ns.SetActive L247, ns.SetLabel L257
+- **The square red button** L265: ns.RedSquare L271
+- **GameTooltip helpers (gold keys, white values, grey lines)** L299: ns.Tip L301, ns.SetTreeLevel L323
+- **Panel lines (the list's and the page's panes)** L334: ns.TrimRings L338, ns.InnerLine L364 (inner: line L367)
 
 ## Core/Scroll.lua (211 lines)
 scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's glide and the thumbs' drag (the list, the page, the chain
