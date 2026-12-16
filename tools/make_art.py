@@ -13,8 +13,8 @@ Sources:
 - PartyIcon.tga is CleanQuestTracker's Media/PartyIcon.tga (its party badge's icon; the
   chain rows' party count, 12 Dec 2026), likewise from tools/art-src/PartyIcon.tga. Search.tga is CleanQuestTracker's
   Media/Search.tga (its search glass; the list header's search, 13 Dec 2026), likewise from tools/art-src/Search.tga.
-- EliteIcon.tga is the mock's ico_elite.png (the game's own group icon), drawn for group and elite quests; read from
-  the copy kept in tools/art-src/ico_elite.png.
+- EliteIcon.tga is the mock's ico_elite.png (the game's own group icon), the fallback for group and elite quests where the
+  client lacks its atlas (questlog-questtypeicon-group); read from the copy kept in tools/art-src/ico_elite.png.
 - The XP bar's tube, divider and level 60 stone: see "the XP bar" below.
 - GripRod.tga is Codex's painted scroll rod (../CQL-session-prompts/32-grip-art/gen/out/g4-rod.png), trimmed into
   tools/art-src/grip_rod.png.

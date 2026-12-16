@@ -913,7 +913,7 @@
 912 Texture parent=#907 layer=ARTWORK:0 size=49.5x1.2 points=TOPLEFT@#907.TOPLEFT(280.5,-3.1) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=1,b=0.439,g=0.753,r=0.91},{a=0,b=0.439,g=0.753,r=0.91})
 913 Texture parent=#581 layer=ARTWORK:0 size=12x13.9 points=LEFT@#581.TOPLEFT(16,-49.45) atlas="QuestTurnin"
 914 FontString parent=#581 layer=OVERLAY:0 points=LEFT@#581.TOPLEFT(32,-49.45) text="Ready to turn in" font="Fonts\\FRIZQT__.TTF",12,"" color=0.231,0.157,0.063,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
-915 Texture parent=#581 layer=ARTWORK:0 size=16x14.5 points=LEFT@#581.TOPLEFT(142,-49.45) texture="Interface\\AddOns\\CleanQuestLog\\Media\\EliteIcon"
+915 Texture parent=#581 layer=ARTWORK:0 size=16x14.5 points=LEFT@#581.TOPLEFT(142,-49.45) atlas="questlog-questtypeicon-group"
 916 FontString parent=#581 layer=OVERLAY:0 points=LEFT@#581.TOPLEFT(162,-49.45) text="Elite" font="Fonts\\FRIZQT__.TTF",12,"" color=0.231,0.157,0.063,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
 917 FontString parent=#581 layer=OVERLAY:0 size=296x- points=TOPLEFT@#581.TOPLEFT(16,-170.2) text="Description" font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3) SetWordWrap(true)
 918 Texture parent=#581 layer=ARTWORK:0 size=148x0.7 points=TOPLEFT@#581.TOPLEFT(16,-187.7) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0,b=0.133,g=0.29,r=0.42},{a=0.55,b=0.133,g=0.29,r=0.42})

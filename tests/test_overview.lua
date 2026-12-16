@@ -802,8 +802,14 @@ T.test("the dungeon swirl everywhere: the panel's chip and the page's tag draw t
 	local tex = ns.frame:CreateTexture()
 	T.eq(ns.SetIcon(tex, "Raid"), true)
 	T.eq(tex:GetAtlas(), "Raid")
-	T.eq(ns.SetIcon(tex, "EliteIcon"), false)
-	T.eq(tex:GetTexture(), ns.MEDIA .. "EliteIcon")
+	T.eq(ns.SetIcon(tex, "EliteIcon"), false, "the group icon: no swirl")
+	T.eq(tex:GetAtlas(), "questlog-questtypeicon-group", "the game's group icon")
+	WOW.missingAtlas["questlog-questtypeicon-group"] = true
+	ns.SetIcon(ns.frame:CreateTexture(), "EliteIcon")
+	local tex2 = ns.frame:CreateTexture()
+	ns.SetIcon(tex2, "EliteIcon")
+	T.eq(tex2:GetTexture(), ns.MEDIA .. "EliteIcon", "no atlas: the TGA made from it")
+	WOW.missingAtlas["questlog-questtypeicon-group"] = nil
 	WOW.missingAtlas.Raid = true
 	ns.SetIcon(tex, "Raid")
 	T.eq(tex:GetTexture(), "Interface\\Minimap\\Raid", "no atlas: the minimap's file")
