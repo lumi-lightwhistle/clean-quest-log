@@ -73,8 +73,8 @@ local L = {
 	-- channel rests on the lip (`b0`).
 	sec = { xl = 6.1, xr = 828.2, top = 30.7, bot = 535.2, foot = 538.6, b0 = 548.6, c1 = 401.835, seam = 3.4,
 		c2 = 829.9 },
-	-- The frame plate behind the footer: cropped at the texture's own scale (1024 x 512 px = 1000 x 500 units) under a
-	-- black shade, `shadeTop` to `shadeBottom`.
+	-- The frame plate behind the chain pane, the selection panel and the pinned rewards: cropped at the texture's own
+	-- scale (1024 x 512 px = 1000 x 500 units) under a black shade, `shadeTop` to `shadeBottom`.
 	plate = { w = 1000, h = 500, shadeTop = 0.30, shadeBottom = 0.42 },
 
 ----------------------------------------
@@ -151,7 +151,7 @@ local L = {
 	dropcap = { lines = 2, gap = 4, friz = { top = 0.125, cap = 0.68 }, morpheus = { top = 0.065, cap = 0.747 } },
 
 ----------------------------------------
--- Footer: the section on the frame plate, the XP bar, the buttons
+-- Footer: the XP bar's section, the buttons
 ----------------------------------------
 	-- The footer: sec.foot down to the lip (sec.b0), sec.xl to sec.xr, the bar's channel resting on the lip.
 	foot = { x = 6.1, y = 538.6, w = 822.1, h = 10 },

@@ -104,6 +104,33 @@ T.test("the bar in the game's XP bar's look: its height, centred, to C2, twenty 
 	T.near(Wl.h, P.f, 1e-6, "the section the bar's height")
 end)
 
+-- The footer has no plate of its own (CO6, A12): the bar's opaque channel, over it, covers it whole at any width,
+-- height and scale; the bar off, the footer hides.
+T.test("the footer: no plate; the bar's channel covers it whole, at any size; the bar off, no footer", function()
+	local ns = open()
+	local F = ns.F
+	local function covered(what)
+		local fl, ft, fr, fb = WOW.AbsRect(F.footer)
+		local cl, ct, cr, cb = WOW.AbsRect(F.xpf.channel)
+		T.ok(cl <= fl + 1e-6 and cr >= fr - 1e-6 and ct >= ft - 1e-6 and cb <= fb + 1e-6, what .. ": covered whole")
+		T.eq(F.xpf.channel._colorTex[4], 1, what .. ": opaque")
+		T.ok(F.xpf.root:GetFrameLevel() > F.footer:GetFrameLevel(), what .. ": over it")
+	end
+	for _, r in ipairs({ F.footer:GetRegions() }) do
+		T.ok(false, "a region of the footer's own: " .. tostring(r:GetObjectType()))
+	end
+	covered("at first")
+	ns.SetScale(120)
+	covered("at 120 %")
+	ns.SetMapSide("left")
+	covered("the log on the left")
+	ns.SetXPShow(false)
+	T.eq(F.footer:IsShown(), false, "the bar off: no footer")
+	ns.SetXPShow(true)
+	T.ok(F.footer:IsShown() and shown(F.xpf.root), "on again: the footer and its bar")
+	covered("on again")
+end)
+
 T.test("the TGAs the bar names exist and are powers of two", function()
 	local names = {}
 	for _, n in ipairs({ "xp_stone60", "xp_bar", "xp_divider" }) do

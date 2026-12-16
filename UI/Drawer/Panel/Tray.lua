@@ -33,7 +33,6 @@ function ns.BuildTray()
 	tray:EnableMouse(true)
 	tray:SetClipsChildren(true)
 	F.trayPlate, F.trayShade = ns.PlateSection(tray, T.w, T.h)
-	ns.BuildPlaces(tray)
 	local card = CreateFrame("Frame", nil, tray)
 	F.trayCard = card
 	card:SetPoint("TOPLEFT", tray, "TOPLEFT", 0, 0)

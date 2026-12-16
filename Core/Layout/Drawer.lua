@@ -101,9 +101,7 @@ L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR 
 		-- `nameRoom`), gain at the right (`gainRoom`), a `standH` bar at `standY`, `standAfter` on; then the rest on one
 		-- line.
 		gain = { xp = TY.body, icon = 11.5, iconGap = 2, xpRoom = 70, barY = 14.5, barH = 4, ticks = 15, tick = 0.6,
-			edge = 0.6, xpAfter = 4, top = 3, nameRoom = 90, gainRoom = 120, standY = 13, standH = 3, standAfter = 4.5 } },
-	-- The hidden "Objectives" heading's fonts (ns.BuildPlaces, UI/Drawer/Panel/Places.lua): head, count, words.
-	goals = { head = TY.body, sec = TY.small, text = TY.small } }
+			edge = 0.6, xpAfter = 4, top = 3, nameRoom = 90, gainRoom = 120, standY = 13, standH = 3, standAfter = 4.5 } } }
 -- The quest's places (Data/QuestiePlaces.lua): at most `maxPts` spawn points a zone.
 L.map = { maxPts = 400 }
 

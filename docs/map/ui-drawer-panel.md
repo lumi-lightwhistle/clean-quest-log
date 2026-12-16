@@ -22,12 +22,6 @@ the chain panel's tabs, pure rules (no frames): where each step takes you, the r
 the chain panel's XP & rep tab, pure rules: the chain's XP still to come, and your standing rows.
 - **XP & rep** L6: Logic.XPLeft L8, Logic.XPLine L20, Logic.StandAfter L39, Logic.RepLeft L54, Logic.StandRows L80 (inner: amt L119)
 
-## UI/Drawer/Panel/Places.lua (29 lines)
-the objectives heading the selection panel once had for a quest with no chain (the pane opens only on a chain now): built hidden and never shown. It stays in
-  the goldens until their next refresh.
-F: placesHead, placeRows
-- **Building** L12: ns.BuildPlaces L14
-
 ## UI/Drawer/Panel/TrayItems.lua (167 lines)
 the selection panel's chips, item buttons and party count (Tray.lua draws the rest).
 F: trayClose, trayPartyIcon, trayPartyHit
@@ -64,14 +58,14 @@ the chain panel's list tabs: Route (a leg per move, beads on a rail), Rewards (a
 - **XP & rep** L155: bar L157, factionTip L174, drawGain L195
 - **Drawing a list tab** L247: K.DrawList L252
 
-## UI/Drawer/Panel/Tray.lua (370 lines)
+## UI/Drawer/Panel/Tray.lua (369 lines)
 the selection panel, a card at the foot of the chain pane. Its content comes from Logic.Tray and its layout from Logic.TrayLayout (DrawerRules.lua).
 F: tray, trayShade, trayCard, trayText, trayMeasure, trayRepLines, trayXPIcon, trayRule, trayChips, trayIcons, trayItemDiv, trayState, trayModel, trayLift
 - **The quest's place** L13: insideOf L16
 - **Building** L26: ns.BuildTray L28
-- **Rendering** L68: colour L71, diffColour L77, put L89, K.TrayPut (= put) L97, newRepLine L100, renderCols L105, renderGoal L123, measureObj L140, cardHeight
-  L156, renderBadge L166, renderTitle L182, renderGives L198, rewardsBeside L217, rewardsInline L243, renderCard L269, trayInfo L304, chainCard L325,
-  ns.RenderTray L337
+- **Rendering** L67: colour L70, diffColour L76, put L88, K.TrayPut (= put) L96, newRepLine L99, renderCols L104, renderGoal L122, measureObj L139, cardHeight
+  L155, renderBadge L165, renderTitle L181, renderGives L197, rewardsBeside L216, rewardsInline L242, renderCard L268, trayInfo L303, chainCard L324,
+  ns.RenderTray L336
 
 ## UI/Drawer/Panel/TrayMotion.lua (168 lines)
 the selection panel's motion (glide + fade). When what the panel shows changes, its top eases to the new height (1 - (1 - t)^3 over Layout tray.motion.dur s)

@@ -98,7 +98,6 @@ T.test("the panel's box: fitted to the Overview on the drawer's foot, on the pla
 	local a = box(ns, F.drawerArea)
 	T.near(a.y + a.h, foot(ns) - H - SEAM, 0.01, "the chain's scroll area ends a seam above it")
 	T.near(F.trayLift, H + SEAM, 0.01, "the panel and its seam")
-	T.eq(F.placesHead:IsShown(), false, "a chain: no objectives over the card")
 	ns.SetDrawer(false)
 	T.eq(F.tray:IsShown(), false)
 	T.eq(L.tray.h, 133)

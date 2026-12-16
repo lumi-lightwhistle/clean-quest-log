@@ -47,8 +47,7 @@ Decisions: `docs/decisions/xp-bar.md`.
 Decisions: `docs/decisions/chain.md`.
 
 **Places**: Questie's places for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
-(pure), `UI/Frame/MapPlace.lua`, `Panel/Places.lua` (a hidden heading, kept for the goldens);
-`Data/QuestiePlaces.lua`. `ns.MapContext`, `ns.PickTurnin` (its pick: `ns.SetPick`). Suites
+(pure), `UI/Frame/MapPlace.lua`, `Data/QuestiePlaces.lua`. `ns.MapContext`, `ns.PickTurnin` (its pick: `ns.SetPick`). Suites
 maprules, places.
 Decisions: `docs/decisions/map.md`.
 

@@ -1,7 +1,7 @@
 {
  "Login: load files + build every frame": {
-  "widget": 4706,
-  "api": 149
+  "widget": 4646,
+  "api": 148
  },
  "Warm-up after login (pre-draws the closed window)": {
   "widget": 3146,
@@ -172,8 +172,8 @@
   "api": 1
  },
  "Map: login": {
-  "widget": 4708,
-  "api": 153
+  "widget": 4648,
+  "api": 152
  },
  "Map: warm-up after login": {
   "widget": 3183,
@@ -192,7 +192,7 @@
   "api": 111
  },
  "Map: relayout once (one step of the grip's drag)": {
-  "widget": 256,
+  "widget": 255,
   "api": 7
  },
  "Map: close the window": {

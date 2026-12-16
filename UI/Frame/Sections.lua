@@ -1,6 +1,6 @@
 -- Clean Quest Log: the window's sections: the gold seams between the list, the page, the page's button strip and the
--- XP footer; over C1 in the headers' row, their join (a grey groove); the frame plate under its shade (the footer's; the chain pane's
--- and the selection panel's via ns.PlateSection); the strip's dark fill. The boxes are Layout §Sections.
+-- XP footer; over C1 in the headers' row, their join (a grey groove); the frame plate under its shade (ns.PlateSection: the
+-- chain pane's and the selection panel's); the strip's dark fill. The boxes are Layout §Sections.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -107,12 +107,11 @@ function ns.BuildSections()
 	local S = L.sec
 	local w = S.seam
 
-	-- The footer: the frame plate under the shade.
+	-- The footer: the XP bar's section, no plate of its own (the bar's channel covers it whole; the bar off, it hides).
 	local foot = CreateFrame("Frame", nil, f)
 	F.footer = foot
 	ns.PlaceBox(foot, f, L.foot)
 	foot:EnableMouse(true)
-	F.footerPlate, F.footerShade = ns.PlateSection(foot, L.foot.w, L.foot.h)
 
 	-- The page's button strip: #1c150e to #0f0b08, a black shade over its top 40 %.
 	local B = L.strip

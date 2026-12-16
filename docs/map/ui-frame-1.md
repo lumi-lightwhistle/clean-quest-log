@@ -26,15 +26,15 @@ F: rock, edges, gild, gildCorner
 - **Building (ns.BuildFrame calls these in order)** L13: ns.BuildFrameStone L15, ns.BuildFrameGild L41
 - **Frame ideas** L87: shaded L90, ns.ApplyFrameIdeas L97
 
-## UI/Frame/Sections.lua (164 lines)
+## UI/Frame/Sections.lua (163 lines)
 the window's sections: the gold seams between the list, the page, the page's button strip and the XP footer; over C1 in the headers' row, their join (a grey
-  groove); the frame plate under its shade (the footer's; the chain pane's and the selection panel's via ns.PlateSection); the strip's dark...
-F: footer, footerShade, pageStrip, seams, seamParts, headJoin
+  groove); the frame plate under its shade (ns.PlateSection: the chain pane's and the selection panel's); the strip's dark fill. The boxes...
+F: footer, pageStrip, seams, seamParts, headJoin
 - **Helpers** L14: shade L16, seam L22, ns.PlateSection L34
 - **The headers' join over C1** L47: grooveLine L50, buildJoin L62, placeLine L74, placeJoin L86
-- **Building (after the panes, before the bar and the buttons)** L103: ns.BuildSections L105, ns.PlaceSeams L148
+- **Building (after the panes, before the bar and the buttons)** L103: ns.BuildSections L105, ns.PlaceSeams L147
 
-## UI/Frame/Relayout.lua (98 lines)
+## UI/Frame/Relayout.lua (97 lines)
 re-places everything Map mode's lay-out moves (ns.Relayout, after L.SetMapLayout). The tests check it against a fresh build.
 - **Re-placing (the build's own placements, in Boot's order)** L10: fitPlate L12, listArt L19, ns.PlaceDrawer L29, ns.Relayout L62
 

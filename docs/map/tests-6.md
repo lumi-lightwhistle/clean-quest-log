@@ -85,40 +85,41 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
 - L319 the sound: the book opens and closes with the motion; the setting turns it off (on by default)
 - L343 the press: a redraw keeps it as it is; the window hiding mid-press drops it
 
-### tests/test_theme.lua (411 lines, 8 tests)
+### tests/test_theme.lua (438 lines, 9 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are
   dropped and Classic is drawn; the XP bar FINAL rebuilt to fill the footer's section (the channel the whole section, the fill flush to its...
 - L27 an old save's painted theme is dropped: Classic's frame, the NineSlice, the inlaid bar
 - L39 the bar in the game's XP bar's look: its height, centred, to C2, twenty dividers, the whole footer
-- L107 the TGAs the bar names exist and are powers of two
-- L136 the bar: fills from the model, the feather join, the glass light, the hit areas and their tooltips
-- L248 square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)
-- L273 the bar live: ready to level turns it green; the hand-in and level-up clear it
-- L330 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
-- L373 the list's header: one centre line for every item, tabs from the top, the fold button under the close box
+- L109 the footer: no plate; the bar's channel covers it whole, at any size; the bar off, no footer
+- L134 the TGAs the bar names exist and are powers of two
+- L163 the bar: fills from the model, the feather join, the glass light, the hit areas and their tooltips
+- L275 square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)
+- L300 the bar live: ready to level turns it green; the hand-in and level-up clear it
+- L357 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
+- L400 the list's header: one centre line for every item, tabs from the top, the fold button under the close box
 
-### tests/test_tray.lua (732 lines, 19 tests)
+### tests/test_tray.lua (731 lines, 19 tests)
 tray: the selection panel (the design round's P3 "Card", dr.js P3() and panel(); it replaced build 2's rewards tray and build 3's "Where to go"): its box (133
   high on the drawer's foot, the chain's scroll area ending a seam above it), its lines at the mock's places, each state (the chain's...
 - L86 the panel's box: fitted to the Overview on the drawer's foot, on the plate; the chain scrolls above it
-- L107 the chain's model (Logic.Tray) is the bare chain state, drawn as tabs
-- L124 Logic.ChainRewards: every row's quest counts
-- L161 the item index built, or an item's name come, while the window is shut: no redraw; shown: the panel
-- L183 items from the index (the last step picked): buttons 30 square, 4 apart, "one or more of"; any step's own; names later
-- L236 the index works through its IDs a few milliseconds per frame
-- L259 a final details read of the last step: its choices (one of), what it gives besides past a divider
-- L298 From for a step Questie knows no giver of (the user, 13 Dec 2026): an item's, else Hand in to on the left
-- L319 a picked step (From | To): Step N of M and Level N, its title, From and Hand in to, XP; the last step's items
-- L382 a picked step's party (pick A): the rows' icon and count left of the level, names on hover
-- L420 a picked step's objective: "Do" and Questie's words cut short under the columns; the rule moves down
-- L445 Logic.Tray: the quest with no chain, and the turn-in picked (also on a chained quest)
-- L490 Logic.Tray: an objective picked on the map: its name, n/m and bar, verb and zone; then turn in
-- L521 Logic.TrayLayout: each line's place; 133 unless the lines need more (a dungeon chain with items)
-- L576 the card grows when its lines need more: the chain's scroll area moves up with it
-- L609 the left part gives way: cut to the room the right part leaves; the right part is never cut
-- L625 the motion (the user's pick, 13 Dec 2026): a pick glides the panel's top and fades its words out, then in
-- L664 a pick's X lets the step or the place go; none on the chain's tabs or a quest with nothing picked
-- L686 the turn-in picked: every reputation the quest gives, a line each, named by the game's C_Reputation
+- L106 the chain's model (Logic.Tray) is the bare chain state, drawn as tabs
+- L123 Logic.ChainRewards: every row's quest counts
+- L160 the item index built, or an item's name come, while the window is shut: no redraw; shown: the panel
+- L182 items from the index (the last step picked): buttons 30 square, 4 apart, "one or more of"; any step's own; names later
+- L235 the index works through its IDs a few milliseconds per frame
+- L258 a final details read of the last step: its choices (one of), what it gives besides past a divider
+- L297 From for a step Questie knows no giver of (the user, 13 Dec 2026): an item's, else Hand in to on the left
+- L318 a picked step (From | To): Step N of M and Level N, its title, From and Hand in to, XP; the last step's items
+- L381 a picked step's party (pick A): the rows' icon and count left of the level, names on hover
+- L419 a picked step's objective: "Do" and Questie's words cut short under the columns; the rule moves down
+- L444 Logic.Tray: the quest with no chain, and the turn-in picked (also on a chained quest)
+- L489 Logic.Tray: an objective picked on the map: its name, n/m and bar, verb and zone; then turn in
+- L520 Logic.TrayLayout: each line's place; 133 unless the lines need more (a dungeon chain with items)
+- L575 the card grows when its lines need more: the chain's scroll area moves up with it
+- L608 the left part gives way: cut to the room the right part leaves; the right part is never cut
+- L624 the motion (the user's pick, 13 Dec 2026): a pick glides the panel's top and fades its words out, then in
+- L663 a pick's X lets the step or the place go; none on the chain's tabs or a quest with nothing picked
+- L685 the turn-in picked: every reputation the quest gives, a line each, named by the game's C_Reputation
 
 ### tests/test_turnin.lua (193 lines, 8 tests)
 turnin: the page's "Turn in" line (.meta, renderPage 604) from Questie: its text, its key and value placed as the mock's, the gaps around it and around the

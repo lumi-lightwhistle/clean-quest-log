@@ -88,7 +88,6 @@ UI\Drawer\Map\PlaceRules.lua
 UI\Drawer\Chain\ChainBeads.lua
 UI\Drawer\Chain\ChainRows.lua
 UI\Drawer\Chain\ChainRender.lua
-UI\Drawer\Panel\Places.lua
 UI\Drawer\Panel\TrayItems.lua
 UI\Drawer\Panel\TabKit.lua
 UI\Drawer\Panel\TrayTabs.lua
