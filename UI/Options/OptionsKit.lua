@@ -9,7 +9,7 @@ local U = ns.U
 
 local K = {}
 ns.Opt = K
-K.controls = {} -- every row with a Refresh: all are redrawn after any change (a gate reads other settings)
+K.controls = {} -- every built row with a Refresh: all are redrawn after any change (a gate reads other settings)
 K.pageW = O.w - O.side - 2 * O.pad - O.bar
 
 local W8 = "Interface\\Buttons\\WHITE8X8"

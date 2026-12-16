@@ -16,16 +16,17 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
 - Built: SP1-2, SP4, SP7, ST2-ST4, CO1-CO3, AR1, AR3 (not the plate), DO1-DO5, TT1-TT4; idle: 192 to 6 API calls/s.
-- In game: `/cql check` all pass, no error. Not yet: ST3 in a fight (`taint.log` off); AR3's TGAs (a restart); Scale drag.
-- SP3 (25cf58c): an unchanged show keeps the model, XP bar and chain rows; reopen 1135 to 849 calls.
+- In game: `/cql check` all pass, no error. Not yet: ST3 in a fight (`taint.log` off); AR3's TGAs (a restart).
+- SP3 (25cf58c): an unchanged show keeps the model, XP bar, chain rows; reopen 1135 to 849 calls.
 - SP5 (uncommitted): the model signs itself; XP ticks read the player only; one login layering walk; no Questie:
   warm at once; atlases cached; `Data/SnapshotLive.lua` split off. Stub: all reads 6299 to 4363. Reviewed. In game:
   `/cql check` all pass shut and open, signatures equal (0.22 to 0.02 ms). Not seen: an XP gain (AFK).
-- Waiting (Claude review): SP6, ST1, CO4-CO6; TT6.
+- SP6: settings pages built on first visit; first cog 5771 to 1774 calls. In game: 8 pages; Scale drag.
+- Next (Claude reviews): ST1, CO4-6; TT6.
 
 ## Bloat guards (bb64276): `CQL-session-prompts/39-bloat-guards/BRIEF.md`
-- `profile.py --write-budget` only lowers (`--raise A --reason T`); lints `art`, `savedkeys`, `unused` (allowlists
-  in `prereview.py`); `tools/space.py`; workflow.md "Keeping it lean". Title knots removed (the user's OK).
+- `profile.py --write-budget` only lowers (`--raise A --reason T`); lints `art`, `savedkeys`, `unused`
+  (allowlists in `prereview.py`); `tools/space.py`; workflow.md "Keeping it lean".
 
 ## Tracker click (16 Dec): map ping, glow (`40-tracker-ping`)
 - No game pin: soft pulse on Questie's icons (ready: full), rings sized by gap to the quest's nearest icon;
@@ -33,4 +34,4 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   turn-in solid grey, unglowed; ping pace 1.8 (~2.1 s). In game; not combat.
 
 ## Next
-- The user's review of all of Map mode. Codex's cleanup inspection is still owed. Push only when asked.
+- The user's review of all of Map mode. Push only when asked.

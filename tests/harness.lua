@@ -204,12 +204,33 @@ function T.Setting(ns, label)
 	if not (ns.F.options and ns.F.options:IsShown()) then
 		ns.F.cog:Click()
 	end
-	for _, r in ipairs(ns.Opt.controls) do
-		if r.spec and r.spec.label == label then
-			return r
+	return T.SettingRow(ns, label) or T.fail("no setting " .. label)
+end
+
+-- The built row with that label; a page is built on its first visit, so a row on a page not yet shown is reached as
+-- the user does: its page button clicked (the window must be open). nil when no page has it.
+function T.SettingRow(ns, label)
+	local function built()
+		for _, r in ipairs(ns.Opt.controls) do
+			if r.spec and r.spec.label == label then
+				return r
+			end
 		end
 	end
-	T.fail("no setting " .. label)
+	if built() then
+		return built()
+	end
+	for i, P in ipairs(ns.OPTION_PAGES) do
+		for _, g in ipairs(P.groups) do
+			for _, spec in ipairs(g.rows) do
+				if spec.label == label then
+					T.ok(ns.F.options and ns.F.options:IsShown(), "the settings window open to reach " .. label)
+					ns.F.options.nav[i]:Click()
+					return built()
+				end
+			end
+		end
+	end
 end
 
 function T.Choice(r, text)

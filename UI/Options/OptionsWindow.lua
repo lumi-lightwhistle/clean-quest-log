@@ -3,6 +3,7 @@
 -- pages under "Window" and "Parts", the open page's section links under its button (the Show sections switch at the
 -- column's foot); the top bar the page's name; the foot Reset to defaults (a second click confirms) and Done. Made on
 -- first use as a child of the log, so it shows, hides and scales with it: one Esc shuts both (ns.Stack's one piece).
+-- Each page and its section links are built on the page's first visit (ensurePage; SP6, 16 Dec 2026).
 -- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
@@ -117,11 +118,36 @@ local function layoutNav()
 	end
 end
 
-local function showPage(i)
+local buildPage, sectionLinks
+
+-- A page is built on its first visit (its rows, then its section links), not all 8 at the first cog click, and
+-- takes the levels the window's tree rule gave the rest at create (ns.LevelNew). Returns the index of its first new
+-- row in K.controls, or nil when it was built already.
+local function ensurePage(i)
+	if pages[i] then
+		return nil
+	end
+	local first = #K.controls + 1
+	pages[i] = buildPage(ns.OPTION_PAGES[i])
+	ns.LevelNew(pages[i])
+	if #pages[i].sections > 1 then
+		nav[i].links = sectionLinks(panel.side, pages[i].sections)
+	end
+	return first
+end
+
+-- shown: the window's own OnShow, which redraws every row next; a page button redraws only the rows it just built.
+local function showPage(i, shown)
 	current, jumped = i, nil
 	ns.StopGlide("options")
+	local first = ensurePage(i)
+	if first and not shown then
+		for n = first, #K.controls do
+			K.controls[n]:Refresh()
+		end
+	end
 	layoutNav()
-	for n, page in ipairs(pages) do
+	for n, page in pairs(pages) do
 		page:SetShown(n == i)
 	end
 	child:SetHeight(U(pages[i].height))
@@ -140,7 +166,7 @@ local function showPage(i)
 	C_Timer.After(0, placeThumb)
 end
 
-local function buildPage(P)
+function buildPage(P)
 	local page = CreateFrame("Frame", nil, child)
 	page:SetPoint("TOPLEFT")
 	page:SetSize(U(K.pageW), U(1))
@@ -160,7 +186,7 @@ local function buildPage(P)
 	return page
 end
 
-local function sectionLinks(side, sections)
+function sectionLinks(side, sections)
 	local N = O.nav
 	local links = {}
 	for i, s in ipairs(sections) do
@@ -270,10 +296,6 @@ local function buildSide()
 		end
 		b.groupLabel = labels[P.group]
 		nav[i] = b
-		pages[i] = buildPage(P)
-		if #pages[i].sections > 1 then
-			b.links = sectionLinks(side, pages[i].sections)
-		end
 	end
 	sectionsSwitch(side)
 end
@@ -325,7 +347,7 @@ local function create()
 	panel:SetScript("OnShow", function()
 		panel:SetScale(f:GetScale())
 		ns.PlaceOptions()
-		showPage(current)
+		showPage(current, true)
 		K.Refresh()
 		ns.Stack(true)
 	end)

@@ -42,11 +42,11 @@ the settings window's top bar (the page's name and note, the close box, the teal
   Clean Quest Tracker draws them. UI/Options/OptionsWindow.lua builds them once, with the window. Ported from Clean Quest Tracker 0.10.1;...
 - **The top bar, the foot** L15: K.Button L17, ask L42, K.BuildBars L55
 
-## UI/Options/OptionsWindow.lua (369 lines)
+## UI/Options/OptionsWindow.lua (391 lines)
 the settings window (the cog, or /cql options): Clean Quest Tracker's own settings window (its UI/Options.lua), docked beside the log and as tall as it (the
   user's pick, 15 Dec 2026). The side column lists the pages under "Window" and "Parts", the open page's section links under its button (the...
 F: options
-- **The page and its section links** L20: offset L22, range L26, litSections L32, placeThumb L56, setOffset L70, glideTo L78
-- **The side column** L83: layoutNav L85, showPage L120, buildPage L143, sectionLinks L163, sectionsSwitch L195 (inner: flip L211, r:Refresh L217), buildSide
-  L225
-- **Building, docking, opening** L282: create L284, ns.ToggleOptions L350, ns.RefreshOptions L362
+- **The page and its section links** L21: offset L23, range L27, litSections L33, placeThumb L57, setOffset L71, glideTo L79
+- **The side column** L84: layoutNav L86, ensurePage L126, showPage L140, buildPage L169, sectionLinks L189, sectionsSwitch L221 (inner: flip L237, r:Refresh
+  L243), buildSide L251
+- **Building, docking, opening** L304: create L306, ns.ToggleOptions L372, ns.RefreshOptions L384

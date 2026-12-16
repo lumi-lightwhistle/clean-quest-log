@@ -32,12 +32,7 @@ local function cog(ns)
 end
 
 local function row(ns, label)
-	for _, r in ipairs(ns.Opt.controls) do
-		if r.spec and r.spec.label == label then
-			return r
-		end
-	end
-	T.fail("no row " .. label)
+	return T.SettingRow(ns, label) or T.fail("no row " .. label)
 end
 
 local function seg(r, text)
@@ -122,6 +117,87 @@ T.test("every page: its button lit, its name on top; the section links under the
 	ns.SetShowSections(false)
 	ns.RefreshOptions()
 	T.ok(not b.links[1]:IsShown(), "Show sections off: no links")
+end)
+
+T.test("pages built on first visit: the cog builds the open page only; a page shows settings changed before its first "
+	.. "visit; each page built once, its section links with it", function()
+	local ns = open()
+	local K = ns.Opt
+	local pageOf = {}
+	for i, P in ipairs(ns.OPTION_PAGES) do
+		for _, g in ipairs(P.groups) do
+			for _, spec in ipairs(g.rows) do
+				if spec.label then
+					pageOf[spec.label] = i
+				end
+			end
+		end
+	end
+	local function built()
+		local n = {}
+		for _, r in ipairs(K.controls) do
+			local i = r.spec and pageOf[r.spec.label]
+			if i then
+				n[i] = (n[i] or 0) + 1
+			end
+		end
+		return n
+	end
+	local p = cog(ns)
+	T.same(built(), { 8 }, "the first click: General's 8 rows only")
+	local xpPage, quest = 7, 6
+	T.eq(ns.OPTION_PAGES[xpPage].name, "XP bar")
+	T.eq(p.nav[quest].links, nil, "no links before the Quest page's visit")
+	ns.SetXPShow(false) -- changed while the XP bar page is not built yet
+	local real, last = K.Pill, {}
+	K.Pill = function(...)
+		local sw = real(...)
+		local set = sw.SetOn
+		function sw:SetOn(on)
+			last[self] = on
+			return set(self, on)
+		end
+		return sw
+	end
+	page(ns, "XP bar")
+	K.Pill = real
+	local show = row(ns, "Show the XP bar")
+	T.eq(last[show.sw], false, "its switch drawn off at its first visit")
+	T.ok(greyed(row(ns, "Dividers")), "Dividers greyed at its first visit")
+	local n = #K.controls
+	page(ns, "General")
+	T.ok(not show:IsVisible(), "General shown: the XP bar page hidden")
+	page(ns, "XP bar")
+	T.eq(#K.controls, n, "a second visit builds nothing")
+	local b = page(ns, "Quest page")
+	T.ok(b.links and b.links[1]:IsShown(), "the Quest page's links on its first visit")
+	T.eq(p.title:GetText(), "Quest page")
+	ns.SetXPShow(true)
+	-- every page visited: each frame at the level the window's tree rule gave the rest at create (ns.SetTreeLevel:
+	-- its parent's + 1, or + raise), as when all 8 were built at the first click
+	for _, P in ipairs(ns.OPTION_PAGES) do
+		page(ns, P.name)
+	end
+	local want = {}
+	for i, P in ipairs(ns.OPTION_PAGES) do
+		for _, g in ipairs(P.groups) do
+			for _, spec in ipairs(g.rows) do
+				want[i] = (want[i] or 0) + (spec.kind ~= "inset" and 1 or 0)
+			end
+		end
+	end
+	T.same(built(), want, "every page's rows, each once")
+	local off = {}
+	local function walk(fr)
+		for _, c in ipairs({ fr:GetChildren() }) do
+			if c:GetFrameLevel() ~= fr:GetFrameLevel() + (c.raise or 1) then
+				off[#off + 1] = c:GetFrameLevel() - fr:GetFrameLevel()
+			end
+			walk(c)
+		end
+	end
+	walk(p)
+	T.same(off, {}, "every frame at its parent's level + 1 (+ raise)")
 end)
 
 T.test("a switch: the row's click flips the idea and saves it; the switch itself too", function()
@@ -292,6 +368,21 @@ T.test("without Questie: quest areas and the chain greyed, With chain unpickable
 		T.ok(greyed(row(ns, label)), label .. " greyed")
 	end
 	page(ns, "Quest chain")
+	local function holds(fr, text) -- a string with these words anywhere under fr
+		for _, r in ipairs({ fr:GetRegions() }) do
+			if r.GetText and r:GetText() == text then
+				return true
+			end
+		end
+		for _, c in ipairs({ fr:GetChildren() }) do
+			if holds(c, text) then
+				return true
+			end
+		end
+		return false
+	end
+	local chainPage = row(ns, "Where it opens"):GetParent():GetParent()
+	T.ok(chainPage:IsVisible() and holds(chainPage, ns.OPTION_PAGES[8].questieNote), "the chain page's notice")
 end)
 
 T.test("Reset to defaults asks once; a click elsewhere cancels; the second click resets every setting", function()

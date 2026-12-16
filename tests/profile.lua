@@ -508,12 +508,29 @@ function P.session()
 		WOW.NextFrame()
 	end, { group = "events-open" })
 	for _, name in ipairs({ "Open the settings window, first time", "Close the settings window",
-		"Open the settings window again", "Close the settings window again" }) do
+		"Open the settings window again" }) do
 		P.measure(name, function()
 			ns.ToggleOptions()
 			WOW.NextFrame()
 		end, { group = "settings" })
 	end
+	local nav, quest = ns.F.options.nav, nil -- a page is built on its first visit (SP6)
+	for i, page in ipairs(ns.OPTION_PAGES) do
+		quest = page.name == "Quest page" and i or quest
+	end
+	P.measure("Settings: the Quest page, first visit", function()
+		nav[quest]:Click()
+		WOW.NextFrame()
+	end, { group = "settings" })
+	nav[1]:Click()
+	P.measure("Settings: the Quest page again", function()
+		nav[quest]:Click()
+		WOW.NextFrame()
+	end, { group = "settings" })
+	P.measure("Close the settings window again", function()
+		ns.ToggleOptions()
+		WOW.NextFrame()
+	end, { group = "settings" })
 	P.measure("Close the window (end)", function()
 		ns.Hide()
 		WOW.NextFrame()

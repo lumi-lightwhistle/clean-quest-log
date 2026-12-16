@@ -136,19 +136,27 @@
   "api": 0
  },
  "Open the settings window, first time": {
-  "widget": 5771,
-  "api": 181
+  "widget": 1766,
+  "api": 51
  },
  "Close the settings window": {
-  "widget": 74,
+  "widget": 20,
   "api": 0
  },
  "Open the settings window again": {
-  "widget": 403,
+  "widget": 175,
+  "api": 1
+ },
+ "Settings: the Quest page, first visit": {
+  "widget": 995,
+  "api": 30
+ },
+ "Settings: the Quest page again": {
+  "widget": 70,
   "api": 1
  },
  "Close the settings window again": {
-  "widget": 74,
+  "widget": 34,
   "api": 0
  },
  "Close the window (end)": {
