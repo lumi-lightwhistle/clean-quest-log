@@ -148,6 +148,38 @@ T.test("Logic.ChainRewards: every row's quest counts", function()
 end)
 
 
+-- Counts calls to ns[name] from now on (the add-on looks its ns functions up at call time).
+local function counter(ns, name)
+	local n, real = { 0 }, ns[name]
+	ns[name] = function(...)
+		n[1] = n[1] + 1
+		return real(...)
+	end
+	return n
+end
+
+T.test("the item index built, or an item's name come, while the window is shut: no redraw; shown: the panel", function()
+	local items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187, 6186 } } }
+	local ns = open(6184, { items = items })
+	T.eq(ns.Questie.ItemsState(), "building")
+	ns.Hide()
+	local tray = counter(ns, "RenderTray")
+	WOW.NextFrame()
+	T.eq(ns.Questie.ItemsState(), "ready")
+	T.eq(tray[1], 0, "the index built while shut: no panel drawn")
+	ns.Show()
+	pickLast(ns)
+	T.eq(#icons(ns), 2, "the last step's two items")
+	ns.Hide()
+	local n = tray[1]
+	WOW.LoadItem(5001)
+	T.eq(tray[1], n, "an item's name while shut: no panel drawn")
+	ns.Show()
+	n = tray[1]
+	WOW.LoadItem(5002)
+	T.eq(tray[1], n + 1, "an item's name while shown: the panel once")
+end)
+
 T.test("items from the index (the last step picked): buttons 30 square, 4 apart, \"one or more of\"; any step's own; names later", function()
 	local ns = open(6184, { items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187, 6186 } },
 		[5003] = { questRewards = { 6186 } } } })

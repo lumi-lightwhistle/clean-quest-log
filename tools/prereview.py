@@ -15,7 +15,8 @@ reviewer still reads the change. Every lint's hits are errors.
   banners    every add-on Lua file has a section banner (a comment between two `-----` lines; the map uses them)
   size       add-on files over 400 lines
   owners     each ns.S field, ns.db / ns.cdb and ns.M is written only in its owner folder, and ns.S / ns.F are
-             created only in Core/State.lua (docs/history/RESTRUCTURE-PLAN.md section 3, the owner table)
+             created only in Core/State.lua (docs/history/RESTRUCTURE-PLAN.md section 3, the owner table); the pick
+             only by ns.SetPick; Data/ calls no ns.Render* (ns.DataChanged instead)
   fkeys      each F key is assigned in one file
   defs       each ns.X is defined (a function, or a top-level assignment) in one file
   names      no ns.* / Logic.* name of the frozen list is lost (except those the user had removed, in
@@ -64,10 +65,12 @@ LONG_OPEN = re.compile(r"\[(=*)\[")
 # (UI/List/...).
 STATE = "Core/State.lua"
 SETTINGS = ("Settings/",)
+PICK = "UI/Drawer/Pane/DrawerSlide.lua"  # the pick and its place: ns.SetPick only (CO5)
+UI_CALLS = re.compile(r"(?<![\w.])ns\.(Render\w*|DrawerIsOpen)\b")  # the UI's draws and its drawer's state, called or passed
 S_OWNERS = {"sel": ("UI/List",), "q": ("UI/List",), "qRaw": ("UI/List",), "qShut": ("UI/List",),
-            "offset": ("UI/List",), "frac": ("UI/List",), "pick": ("UI/Drawer",), "want": ("UI/Drawer",),
+            "offset": ("UI/List",), "frac": ("UI/List",), "pick": (PICK,), "want": ("UI/Drawer",),
             "drawerOff": ("UI/Drawer",), "pageOff": ("UI/Page",), "flt": ("UI/List",),
-            "obj": ("UI/Drawer",), "mapZ": ("UI/Drawer",), "mapShut": ("UI/Drawer",),
+            "obj": (PICK,), "mapZ": (PICK,), "mapShut": ("UI/Drawer",),
             "tabOff": ("UI/Drawer",), "mmTab": ("UI/Frame/MapChain",),
             "swapOpen": ("UI/Frame/Swap",)}
 CDB_OWNERS = {"closed": ("UI/List", "Settings/")}
@@ -180,20 +183,46 @@ def lint_size(addon):
 
 
 def aliases(code, table):
-    """Local names bound to ns.<table> anywhere in the file: `local S = ns.S`, `local M, S = ns.M, ns.S`."""
+    """Names bound to ns.<table> anywhere in the file: `local S = ns.S`, `local M, S = ns.M, ns.S`, `local S = ns.S or
+    {}`, a later `S = ns.S`. (A function's parameter given ns.S is not seen.)"""
     out = set()
     for m in re.finditer(r"\blocal\s+([A-Za-z_][\w \t,]*?)[ \t]*=[ \t]*([\w. \t,]+?)[ \t]*(?:\n|;|--|$)", code):
         names = [n.strip() for n in m.group(1).split(",")]
         values = [v.strip() for v in m.group(2).split(",")]
         out |= {n for n, v in zip(names, values) if v == "ns." + table}
+    one = (r"(?<![\w.])(?:local[ \t]+)?([A-Za-z_]\w*)[ \t]*=[ \t]*ns\." + re.escape(table)
+           + r"(?=[ \t]*(?:\n|$|;|--|or\b|end\b))")  # ns.X alone, or before "or": not `x = ns.M and ...`
+    for m in re.finditer(one, code):  # one name (a list's last name is the local form's, above)
+        if m.group(1) != "local" and not code[:m.start(1)].rstrip(" \t").endswith(","):
+            out.add(m.group(1))
     return out
 
 
+# An assignment's targets: one or more lvalues (a.b, a[k].c), comma-separated, before a lone "=".
+LVALUE = r"[A-Za-z_][\w.]*(?:\[[^\]\n]*\][\w.]*)*"
+ASSIGN = re.compile(r"(?<![\w.\]])(" + LVALUE + r"(?:[ \t]*,[ \t]*" + LVALUE + r")*)[ \t]*=(?!=)")
+STATEMENT_KEY = re.compile(r"(?<![\w.])(?:then|do|else|end|repeat)$")  # several targets only at a statement's start
+
+
 def field_writes(src, bases):
-    """(offset, field) for each assignment to <base>.field, <base>.field.x or <base>.field[k]."""
+    """(offset, field) for each assignment to <base>.field, <base>.field.x, <base>.field[k] or <base>["field"], as the
+    only target or one of several (`S.pick, S.obj = ...`), and for each rawset(<base>, "field", ...)."""
     alt = "|".join(re.escape(b) for b in sorted(bases))
-    pat = re.compile(r"(?<![\w.])(?:" + alt + r")\.([A-Za-z_]\w*)(?:\.[A-Za-z_]\w*|\[[^\]\n]*\])*\s*=(?!=)")
-    return [(m.start(), m.group(1)) for m in pat.finditer(src.code)]
+    target = re.compile(r"(?:" + alt + r")(?:\.([A-Za-z_]\w*)|\[[ \t]*[\"']([A-Za-z_]\w*)[\"'][ \t]*\])")
+    out = []
+    for m in ASSIGN.finditer(src.code):
+        at, parts = m.start(1), m.group(1).split(",")
+        before = src.code[:at].rstrip(" \t")
+        if len(parts) > 1 and not (before == "" or before[-1] in "\n;)" or STATEMENT_KEY.search(before)):
+            at, parts = at + len(",".join(parts[:-1])) + 1, parts[-1:]  # a table constructor's key = value, ...
+        for part in parts:
+            lead = len(part) - len(part.lstrip())
+            t = target.match(part.strip())
+            if t:
+                out.append((at + lead, t.group(1) or t.group(2)))
+            at += len(part) + 1
+    rawset = re.compile(r"(?<![\w.])rawset[ \t]*\([ \t]*(?:" + alt + r")[ \t]*,[ \t]*[\"']([A-Za-z_]\w*)[\"']")
+    return out + [(m.start(), m.group(1)) for m in rawset.finditer(src.code)]
 
 
 def table_writes(src, name):
@@ -223,6 +252,9 @@ def lint_owners(addon):
         if not owned(s.rel, M_OWNERS):
             offsets = table_writes(s, "ns.M") + [o for o, _ in field_writes(s, {"ns.M"} | aliases(s.code, "M"))]
             hits += [(s.rel, s.line(o), "writes ns.M (owner: %s)" % M_OWNERS[0]) for o in offsets]
+        if s.rel.startswith("Data/"):  # data code asks for a redraw through ns.DataChanged (App/Lifecycle.lua, CO5)
+            hits += [(s.rel, s.line(m.start()), "data code reaches ns.%s (ask through ns.DataChanged)" % m.group(1))
+                     for m in UI_CALLS.finditer(s.code)]
     return hits
 
 

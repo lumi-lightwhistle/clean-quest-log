@@ -13,7 +13,7 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 | Events, live updates, details (`Data/Snapshot*.lua`, `Details.lua`) | live, details, snapshot, dispatch | an objective ticking up |
 | Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot, errors | L, Esc order, arrows |
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
-| The abandon popup, the buttons (`UI/Popups/Abandon.lua`, `UI/Footer/Buttons.lua`) | abandon | open the popup, Cancel |
+| Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel |
 | Map mode: dock, grip, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, mapchain, marks, swap* | the docked map, the grip, the chain button |
 | The chain pane, the selection panel, its tabs (`UI/Drawer/`) | chainrows, tray, overview, mapchain | a chain: rows, a pick, the tabs |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |

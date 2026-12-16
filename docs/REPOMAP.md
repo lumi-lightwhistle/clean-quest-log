@@ -12,7 +12,7 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 - **Core/Layout**: `docs/map/core-layout.md` - Drawer.lua, MapMode.lua, Settings.lua
 - **Settings**: `docs/map/settings.md` - Settings.lua, Ideas.lua
 - **Data**: `docs/map/data.md` - Snapshot.lua, SnapshotLive.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua,
-  Party.lua
+  Party.lua, QuestActions.lua
 - **UI/Frame**: `docs/map/ui-frame-1.md`, `docs/map/ui-frame-2.md` - Window.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, MapGrip.lua, Mode.lua,
   Swap.lua, SwapPress.lua, SwapMotion.lua, MapChain.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua, MapMarks.lua,
   MapPing.lua

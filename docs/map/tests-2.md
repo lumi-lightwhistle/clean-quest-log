@@ -15,7 +15,7 @@ chain: our Lua builds a row per quest; merged here the way the mock merged same-
 - L258 a chain Questie can't read at first is read again: the list's chain mark comes back at the next rebuild
 - L284 a failed chain read met again in the cache is still a failure: the list's mark comes back after a rebuild
 
-### tests/test_chainrows.lua (739 lines, 20 tests)
+### tests/test_chainrows.lua (791 lines, 22 tests)
 chainrows (build 2, quest-chain option C round 4, the mock's chainHTML): the drawer's sub-header, the rows (bead, "[lvl] Title", "+XP", the step line on your
   step's row and the picked one, one-line rows for the rest, colours, the current row's band), the whole chain (a row per quest, scrolled to...
 - L41 6184: the header, the sub-header and six rows; only your step's has the step line
@@ -25,19 +25,21 @@ chainrows (build 2, quest-chain option C round 4, the mock's chainHTML): the dra
 - L248 the step XP setting: on by default; off, no icon or number, the title runs to the edge; saved
 - L278 threads (the beads round): dim green behind you, whole dashes from yours on; numbered and plain; path off: none
 - L318 a click picks a step, a second lets it go; a new quest clears the pick; the tray follows
-- L341 the step line: your step's row and the picked one; what to do or where (Step detail); the panel's From
-- L367 which rows have the step line (Show it on): yours and the picked one, steps not completed, every step
-- L398 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
-- L432 hover: a white light over the row
-- L441 scrolling on overflow: the drawer at the map's height, the slim hover thumb, its drag, the wheel
-- L487 draw order: rows above the plate, under the seams and the face's chrome, after a raise too
-- L508 the selected quest leaving the log while a step is picked lets the pick go
-- L518 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
-- L548 a pick near the bottom is kept in view as the panel grows (the user, 13 Dec 2026); other draws keep the scroll
-- L577 Logic.DashFit: a whole number of 3 / 2 dashes, a full dash at each end; one dash when only one fits
-- L587 the beads (the beads round, 13 Dec 2026): plain by default: 8, a tick when done, yours haloed; numbered
-- L625 the same number in the party on a step, another member: the panel's names follow within a second
-- L705 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
+- L351 each pick through ns.SetPick: a click lets the place and zone go; new rows, the step only; the X, step and place
+- L372 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
+- L393 the step line: your step's row and the picked one; what to do or where (Step detail); the panel's From
+- L419 which rows have the step line (Show it on): yours and the picked one, steps not completed, every step
+- L450 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
+- L484 hover: a white light over the row
+- L493 scrolling on overflow: the drawer at the map's height, the slim hover thumb, its drag, the wheel
+- L539 draw order: rows above the plate, under the seams and the face's chrome, after a raise too
+- L560 the selected quest leaving the log while a step is picked lets the pick go
+- L570 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
+- L600 a pick near the bottom is kept in view as the panel grows (the user, 13 Dec 2026); other draws keep the scroll
+- L629 Logic.DashFit: a whole number of 3 / 2 dashes, a full dash at each end; one dash when only one fits
+- L639 the beads (the beads round, 13 Dec 2026): plain by default: 8, a tick when done, yours haloed; numbered
+- L677 the same number in the party on a step, another member: the panel's names follow within a second
+- L757 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
 
 ### tests/test_check.lua (111 lines, 9 tests)
 check: /cql check and /cql check <questID> run without errors offline, print their sections, and report the window and the anchors in pixels from the stand-in's

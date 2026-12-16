@@ -7,11 +7,11 @@ the chain's beads and the rail between them (ns.ChainBeads; Core/Layout.lua chai
 - **The look and where the rail stops** L13: K.BeadLook L15, beadState L19, K.BeadStop L24, Logic.DashFit L29
 - **Drawing a bead and a gap's rail** L42: K.SetBead L44, K.SetRail L69
 
-## UI/Drawer/Chain/ChainRows.lua (179 lines)
+## UI/Drawer/Chain/ChainRows.lua (173 lines)
 the chain's rows: bead, "[lvl] Title", XP, step line, party count, band and hover.
 - **A row's look** L15: showPick L18, rowEnter L24, rowLeave L28, rowClick L33
-- **Making and filling a row** L45: makeRow L47, fillParty L105, twoLines L123, rowH L128, fillRow L133, K.MakeRow (= makeRow) L179, K.FillRow (= fillRow) L179,
-  K.RowH (= rowH) L179
+- **Making and filling a row** L39: makeRow L41, fillParty L99, twoLines L117, rowH L122, fillRow L127, K.MakeRow (= makeRow) L173, K.FillRow (= fillRow) L173,
+  K.RowH (= rowH) L173
 
 ## UI/Drawer/Chain/ChainRender.lua (378 lines)
 rendering the chain pane: header, map, sub-header, rows and threads, scroll, selection panel.

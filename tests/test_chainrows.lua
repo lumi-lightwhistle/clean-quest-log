@@ -338,6 +338,58 @@ T.test("a click picks a step, a second lets it go; a new quest clears the pick; 
 	T.eq(ns.S.pick, nil)
 end)
 
+-- Records ns.SetPick's calls from now on (the pick's one setter, CO5): each { pick, obj, mapZ }.
+local function picks(ns)
+	local got, set = {}, ns.SetPick
+	ns.SetPick = function(pick, obj, mapZ)
+		got[#got + 1] = { pick, obj, mapZ }
+		return set(pick, obj, mapZ)
+	end
+	return got
+end
+
+T.test("each pick through ns.SetPick: a click lets the place and zone go; new rows, the step only; the X, step and place",
+	function()
+		local ns = open(6184)
+		local F = ns.F
+		local list = rows(ns)
+		local got = picks(ns)
+		ns.S.obj, ns.S.mapZ = "end", 28 -- a picked place and its zone
+		list[4]:Click()
+		T.same(got[1], { 4 }, "a row's click: its step; the place and zone let go")
+		ns.S.obj, ns.S.mapZ = "end", 28
+		local n = #got
+		F.drawerChainSig = "the rows before" -- the chain's rows changed (compared by ranges and titles)
+		ns.RenderDrawer()
+		T.same(got[n + 1], { nil, "end", 28 }, "new rows: the step goes, the place and zone stay")
+		list[4]:Click()
+		ns.S.obj, ns.S.mapZ = 2, 28
+		n = #got
+		F.trayClose:Click()
+		T.same(got[n + 1], { nil, nil, 28 }, "the panel's X: the step and the place go, the zone stays")
+	end)
+
+T.test("ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all", function()
+	local ns = open(6184)
+	local S, F = ns.S, ns.F
+	T.ok(F.mapCtx, "the map's context")
+	local got = picks(ns)
+	local function redraw(pick, obj, mapZ)
+		S.pick, S.obj, S.mapZ = pick, obj, mapZ
+		local n = #got
+		ns.RenderDrawer()
+		return got[n + 1]
+	end
+	T.same(redraw(4, 99, 28), { 4, nil, 28 }, "a place the quest doesn't have: the step and zone kept")
+	T.same(redraw(4, nil, 99999), { 4 }, "a zone the quest doesn't touch: the step kept")
+	T.same(redraw(99, "end", 28), { nil, "end", 28 }, "a step the chain doesn't have: the place and zone kept")
+	F.drawerFor = nil -- the pane last drew another quest
+	T.same(redraw(4, "end", 28), {}, "a new quest: the step, the place and the zone go")
+	S.pick, S.obj, S.mapZ = 4, "end", 28
+	ns.ResetStep()
+	T.same(got[#got], {}, "ResetStep: all three")
+end)
+
 T.test("the step line: your step's row and the picked one; what to do or where (Step detail); the panel's From", function()
 	local ns = open(6184)
 	local F, R = ns.F, ns.Layout.chainRow

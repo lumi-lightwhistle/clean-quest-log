@@ -16,16 +16,16 @@ focus: the list's quest icon and tick box (UI/List/RowFocus.lua), as Blizzard's 
 - L275 our own focus change is read at once, before the game's event (the icon's tooltip after a click)
 - L290 zone headers: the count beside the name, no rule; quest rows half a fold button further in
 
-### tests/test_gate.lua (173 lines, 7 tests)
+### tests/test_gate.lua (195 lines, 7 tests)
 gate: the model is rebuilt only when it changes (an event that changes nothing keeps it and draws nothing); XP alone moves the bar and the tray, a level change
   takes the full path; the refreshes that used to ride along on every rebuild have their own triggers; nothing redraws for an item while...
-- L25 an event that changes nothing keeps the model and draws nothing
-- L41 a real change still rebuilds: a title, the tracked flag, a goal's text
-- L70 XP alone moves the bar and the tray; a level change takes the full path
-- L95 hidden, task, bounty and repeated entries never make the watchdog rebuild
-- L118 standing and UI scale have their own triggers
-- L132 an item arriving while the window is hidden redraws nothing; showing draws it
-- L148 ns.Place, ns.Anchor and K.PlaceText skip a repeat; a region moved behind their back is caught
+- L28 an event that changes nothing keeps the model and draws nothing
+- L44 a real change still rebuilds: a title, the tracked flag, a goal's text
+- L73 XP alone moves the bar and the tray; a level change takes the full path
+- L109 hidden, task, bounty and repeated entries never make the watchdog rebuild
+- L132 standing and UI scale have their own triggers
+- L154 an item arriving while the window is hidden redraws nothing; showing draws it
+- L170 ns.Place, ns.Anchor and K.PlaceText skip a repeat; a region moved behind their back is caught
 
 ### tests/test_golden.lua (552 lines, 4 tests)
 golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Ten states (the mock's four quests, the abandon popup, every idea off, a search

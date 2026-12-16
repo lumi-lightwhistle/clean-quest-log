@@ -123,9 +123,7 @@ function Q.ItemsFor(qid)
 		if indexStep() then
 			self:Hide()
 			self:SetScript("OnUpdate", nil)
-			if ns.Snapshot.Shown() then -- closed mid-build: the next show draws it
-				ns.RenderTray()
-			end
+			ns.DataChanged("items") -- shut mid-build: the next show draws it
 		end
 	end, function(self) -- after an error (ST1): no index, as with no item API (one built kept: the draw failed)
 		self:Hide()
@@ -177,9 +175,7 @@ local function want(id)
 	local ok, item = pcall(Item.CreateFromItemID, Item, id)
 	if ok and item and item.ContinueOnItemLoad then
 		item:ContinueOnItemLoad(function()
-			if ns.Snapshot.Shown() then
-				ns.RenderTray()
-			end
+			ns.DataChanged("items")
 		end)
 	end
 end

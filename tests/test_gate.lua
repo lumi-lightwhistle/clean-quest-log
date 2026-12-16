@@ -1,9 +1,12 @@
 -- gate: the model is rebuilt only when it changes (an event that changes nothing keeps it and draws nothing); XP
 -- alone moves the bar and the tray, a level change takes the full path; the refreshes that used to ride along on
 -- every rebuild have their own triggers; nothing redraws for an item while the window is hidden.
-local function open(sel)
+local function open(sel, pane)
 	T.MockLog()
-	local ns = T.Load({ cdb = { selected = sel or 6184 } })
+	if pane then -- the chain pane shown (it needs Questie)
+		T.FakeQuestie()
+	end
+	local ns = T.Load({ cdb = { selected = sel or 6184, drawerWant = pane or nil } })
 	ns.Show()
 	WOW.RunTimers()
 	WOW.Advance(1)
@@ -68,7 +71,18 @@ T.test("a real change still rebuilds: a title, the tracked flag, a goal's text",
 end)
 
 T.test("XP alone moves the bar and the tray; a level change takes the full path", function()
-	local ns = open()
+	do -- the pane shut: the bar alone
+		local ns = open()
+		T.eq(ns.DrawerIsOpen(), false, "the chain pane is shut")
+		local bar, tray = counter(ns, "RenderXP"), counter(ns, "RenderTray")
+		WOW.player.xp = WOW.player.xp + 500
+		WOW.Fire("PLAYER_XP_UPDATE", "player")
+		WOW.NextFrame()
+		T.eq(bar[1], 1, "the bar once, the pane shut")
+		T.eq(tray[1], 0, "no tray: the pane is shut")
+	end
+	local ns = open(nil, true)
+	T.ok(ns.DrawerIsOpen(), "the chain pane shows")
 	local M, drawn = ns.M, counter(ns, "OnModel")
 	local bar, tray = counter(ns, "RenderXP"), counter(ns, "RenderTray")
 	WOW.player.xp = WOW.player.xp + 500
@@ -78,7 +92,7 @@ T.test("XP alone moves the bar and the tray; a level change takes the full path"
 	T.eq(ns.M.player.xp, WOW.player.xp, "its XP follows")
 	T.eq(drawn[1], 0, "no full redraw")
 	T.eq(bar[1], 1, "the bar once")
-	T.eq(tray[1], ns.DrawerIsOpen() and 1 or 0, "the tray when the pane shows")
+	T.eq(tray[1], 1, "the tray (the pane shows)")
 	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.eq(drawn[1], 0, "the watchdog agrees")
 	-- crossing a level: the list's colours depend on it
@@ -116,17 +130,25 @@ T.test("hidden, task, bounty and repeated entries never make the watchdog rebuil
 end)
 
 T.test("standing and UI scale have their own triggers", function()
-	local ns = open()
+	do -- the pane shut: standing draws nothing
+		local ns = open()
+		T.eq(ns.DrawerIsOpen(), false, "the chain pane is shut")
+		local tray = counter(ns, "RenderTray")
+		WOW.Fire("UPDATE_FACTION")
+		T.eq(tray[1], 0, "standing: no tray while the pane is shut")
+	end
+	local ns = open(nil, true)
+	T.ok(ns.DrawerIsOpen(), "the chain pane shows")
 	local tray, bar = counter(ns, "RenderTray"), counter(ns, "RenderXP")
 	WOW.Fire("UPDATE_FACTION")
-	T.eq(tray[1], ns.DrawerIsOpen() and 1 or 0, "standing redraws the tray while the pane shows")
+	T.eq(tray[1], 1, "standing redraws the tray while the pane shows")
 	WOW.Fire("UI_SCALE_CHANGED")
 	WOW.Fire("DISPLAY_SIZE_CHANGED")
 	T.eq(bar[1], 2, "a scale change re-snaps the bar")
 	ns.Hide()
 	WOW.Fire("UPDATE_FACTION")
 	WOW.Fire("UI_SCALE_CHANGED")
-	T.eq(tray[1] + bar[1], (ns.DrawerIsOpen() and 1 or 0) + 2, "hidden: nothing")
+	T.eq(tray[1] + bar[1], 1 + 2, "hidden: nothing")
 end)
 
 T.test("an item arriving while the window is hidden redraws nothing; showing draws it", function()

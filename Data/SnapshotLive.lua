@@ -96,10 +96,7 @@ local function xpOnly(pl)
 	local P = ns.M.player
 	P.xp, P.max, P.atMax = pl.xp, pl.max, pl.atMax
 	S.lastSig = withPlayer(lastLog or logPart(ns.M), P)
-	ns.RenderXP()
-	if ns.DrawerIsOpen() then
-		ns.RenderTray()
-	end
+	ns.DataChanged("xp")
 end
 
 -- Whether the model old can stay for new: every field the same, the player's level too (the rows colour by it).
@@ -189,8 +186,8 @@ function S.Request(second)
 end
 
 -- What each event does: "rebuild" (S.Request), "rebuild+followup" (and again 0.5 s later), "xpgain" (in the same pass,
--- the player alone; shut: as "rebuild"), "tray" (standing shows in the drawer's Overview and Gains tabs), "xp" (the
--- XP posts snap to whole pixels). unit: only for that unit.
+-- the player alone; shut: as "rebuild"), "tray" (ns.DataChanged "standing": it shows in the drawer's Overview and
+-- Gains tabs), "xp" (ns.DataChanged "screen": the XP posts snap to whole pixels). unit: only for that unit.
 local ROUTES = {
 	{ "QUEST_LOG_UPDATE", "rebuild+followup" }, { "QUEST_WATCH_UPDATE", "rebuild+followup" },
 	{ "QUEST_WATCH_LIST_CHANGED", "rebuild" }, { "QUEST_ACCEPTED", "rebuild" }, { "QUEST_REMOVED", "rebuild" },
@@ -218,14 +215,10 @@ local EFFECTS = {
 		end
 	end,
 	tray = function()
-		if shown() and ns.DrawerIsOpen() then
-			ns.RenderTray()
-		end
+		ns.DataChanged("standing")
 	end,
 	xp = function()
-		if shown() then
-			ns.RenderXP()
-		end
+		ns.DataChanged("screen")
 	end,
 }
 

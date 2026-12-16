@@ -138,12 +138,7 @@ function D.Reread(id)
 	else
 		D.last[id] = e
 	end
-	if ns.RenderPage and ns.S and ns.S.sel == id and Snap.Shown() then
-		ns.RenderPage(false)
-	end
-	if ns.RenderTray then
-		ns.RenderTray()
-	end
+	ns.DataChanged("details", id)
 end
 
 function Snap.Drop(id)

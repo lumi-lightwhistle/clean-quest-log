@@ -32,6 +32,7 @@ Data\QuestiePlaces.lua
 Data\ChainRules.lua
 Data\Spoken.lua
 Data\Party.lua
+Data\QuestActions.lua
 UI\Frame\Window.lua
 UI\Frame\FrameArt.lua
 UI\Frame\Sections.lua

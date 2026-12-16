@@ -32,13 +32,13 @@ PAIRS = {
     "search: the line": ("UI/Header/Search.lua", ["layLine"], "UI/FrameSearch.lua", ["LayoutLine"]),
     "search: open and close": ("UI/Header/Search.lua", ["ns.OpenSearch", "ns.CloseSearch"], "UI/FrameSearch.lua",
                                ["F.OpenSearch", "F.CloseSearch"]),
-    "track and untrack": ("UI/Footer/Buttons.lua", ["watchLimit", "toggleTrack"], "Tracker/Tracker.lua",
+    "track and untrack": ("Data/QuestActions.lua", ["watchLimit", "toggleTrack"], "Tracker/Tracker.lua",
                           ["OpenQuestMenu"]),
 }
 # label: (pattern, CQL file, CQT file)
 FACTS = {
-    "the 25-watch fallback": (r"\bor 25\b", "UI/Footer/Buttons.lua", "Tracker/Tracker.lua"),
-    "the can-untrack check": (r"QuestUtil\.CanRemoveQuestWatch", "UI/Footer/Buttons.lua", "Tracker/Tracker.lua"),
+    "the 25-watch fallback": (r"\bor 25\b", "Data/QuestActions.lua", "Tracker/Tracker.lua"),
+    "the can-untrack check": (r"QuestUtil\.CanRemoveQuestWatch", "Data/QuestActions.lua", "Tracker/Tracker.lua"),
 }
 API = re.compile(r"\b(?:C_[A-Za-z]+|QuestUtil|Constants|Questie\w*)(?:\.\w+)+|\b(?:MAX_[A-Z_]+|Unit[A-Z]\w+|Get[A-Z]\w+)\b")
 

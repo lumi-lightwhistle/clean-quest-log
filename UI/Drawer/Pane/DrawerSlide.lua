@@ -1,5 +1,5 @@
 -- Clean Quest Log: the chain pane's state: open or shut (over the map, UI/Frame/MapChain.lua), the wish (S.want),
--- S.pick, and the picked place (S.obj, S.mapZ: the docked map turns to its zone).
+-- S.pick, and the picked place (S.obj, S.mapZ: the docked map turns to its zone), all three set by ns.SetPick.
 local _, ns = ...
 local F = ns.F
 
@@ -35,9 +35,16 @@ function ns.SetDrawer(on)
 	ns.RenderDrawer()
 end
 
-function ns.ResetStep()
+-- The one setter for the pick and its place (CO5): pick, the picked chain row's index; obj, the picked place ("end":
+-- the turn-in, else an objective's index); mapZ, its zone (the docked map's). A caller changing one passes the others'
+-- current values. Nothing is redrawn here.
+function ns.SetPick(pick, obj, mapZ)
 	local S = ns.S
-	S.pick, S.obj, S.mapZ = nil, nil, nil
+	S.pick, S.obj, S.mapZ = pick, obj, mapZ
+end
+
+function ns.ResetStep()
+	ns.SetPick(nil, nil, nil)
 end
 
 ----------------------------------------
@@ -55,7 +62,7 @@ function ns.PickTurnin()
 		return false
 	end
 	local t = S.sel and ns.Questie.Turnin(S.sel)
-	S.pick, S.obj, S.mapZ = nil, t and "end" or nil, t and t.zoneID or nil
+	ns.SetPick(nil, t and "end" or nil, t and t.zoneID or nil)
 	if S.want and ns.MapChainPlace() ~= "tab" then
 		S.want = false
 		ns.SaveDrawerWant(false)

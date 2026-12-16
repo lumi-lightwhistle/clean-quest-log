@@ -83,7 +83,7 @@ local function makeTrayClose(card)
 		end
 	end
 	b:SetScript("OnClick", function()
-		ns.S.pick, ns.S.obj = nil, nil
+		ns.SetPick(nil, nil, ns.S.mapZ)
 		ns.RenderDrawer()
 	end)
 	b:Hide()

@@ -328,7 +328,7 @@ function ns.RenderDrawer()
 	local S = ns.S
 	if F.drawerFor ~= S.sel then
 		F.drawerFor = S.sel
-		S.pick, S.obj, S.mapZ = nil, nil, nil
+		ns.SetPick(nil, nil, nil)
 		S.drawerOff = 0
 		F.chainJump = true
 	end
@@ -338,11 +338,11 @@ function ns.RenderDrawer()
 	local sig = chain and chainSig(chain) or false
 	if F.drawerChainSig ~= sig then
 		F.drawerChainSig = sig
-		S.pick = nil
+		ns.SetPick(nil, S.obj, S.mapZ)
 		F.chainJump = true
 	end
 	if S.pick and not (chain and chain.rows[S.pick]) then
-		S.pick = nil
+		ns.SetPick(nil, S.obj, S.mapZ)
 	end
 	ns.SyncDrawer()
 	if not ns.InMapMode() then -- before Boot's lay-out (UI/Frame/Mode.lua)
@@ -358,10 +358,10 @@ function ns.RenderDrawer()
 		ctx = ready and ns.MapContext() or nil
 	end
 	if ctx and S.obj ~= nil and ctx.obj == nil then -- the picked place is gone
-		S.obj = nil
+		ns.SetPick(S.pick, nil, S.mapZ)
 	end
 	if ctx and S.mapZ and not ns.MapZoneKnown(ctx, S.mapZ) then -- the chosen zone left the quest
-		S.mapZ = nil
+		ns.SetPick(S.pick, S.obj, nil)
 		ctx = ns.MapContext()
 	end
 	F.mapCtx = ctx

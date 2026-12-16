@@ -31,13 +31,7 @@ end
 
 -- A click picks the row's step (the map goes to its place); a second click lets it go. A picked place lets go.
 local function rowClick(row)
-	local S = ns.S
-	if S.pick == row.index then
-		S.pick = nil
-	else
-		S.pick = row.index
-	end
-	S.obj, S.mapZ = nil, nil
+	ns.SetPick(ns.S.pick ~= row.index and row.index or nil, nil, nil)
 	ns.RenderDrawer()
 end
 

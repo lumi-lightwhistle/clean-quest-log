@@ -33,21 +33,21 @@ Decisions: `docs/decisions/list.md`.
 Decisions: `docs/decisions/page.md`, `docs/decisions/page-rewards.md`.
 
 **Footer / XP bar**: the XP bar in the window's foot, its tooltip; Abandon / Track / Share on the page's strip.
-`UI/Footer/XPRules.lua` (pure), `XPBar.lua`, `XPTips.lua`, `Buttons.lua`. `ns.RenderXP`,
-`ns.XPHover`, `ns.RenderButtons`; `Logic.XPBar`, `XPJoin`, `XPTip5`; `F.xpf`. Map `ui-footer.md`. Suites xp, theme,
+`UI/Footer/XPRules.lua` (pure), `XPBar.lua`, `XPTips.lua`, `Buttons.lua`; `Data/QuestActions.lua`. `ns.RenderXP`,
+`ns.XPHover`, `ns.RenderButtons`, `ns.ToggleTrack`, `ns.ShareQuest`; `Logic.XPBar`, `XPJoin`, `XPTip5`; `F.xpf`. Map `ui-footer.md`. Suites xp, theme,
 abandon. In game: hover the bar and its ready part; the feather join; ready XP that levels you turns lime; both dividers.
 Decisions: `docs/decisions/xp-bar.md`.
 
 **Chain pane**: the drawer over the map (or the page's Chain tab): sub-header, the chain's rows, beads and rail.
 `UI/Drawer/Pane/` (`DrawerFrame.lua`, `DrawerSlide.lua`, `DrawerRules.lua` pure), `UI/Drawer/Chain/`
 (`ChainBeads.lua`, `ChainRows.lua`, `ChainRender.lua`); `Data/ChainRules.lua`, `Party.lua`. `ns.SetDrawer`, `ns.PaneCan`, `ns.ResetStep`,
-`ns.RenderDrawer`; kit `ns.DrawerKit`. Owns `S.pick`, `S.want`, `S.drawerOff`. Maps
-`ui-drawer-pane.md`, `ui-drawer-chain.md`. Suites chain, chainrows, mapchain. In game: a chained quest; rows, a pick, Esc.
+`ns.RenderDrawer`; kit `ns.DrawerKit`. Owns `S.want`, `S.drawerOff`; `S.pick`, `S.obj`, `S.mapZ` by
+`ns.SetPick` only. Maps `ui-drawer-pane.md`, `ui-drawer-chain.md`. Suites chain, chainrows, mapchain. In game: a chained quest; rows, a pick, Esc.
 Decisions: `docs/decisions/chain.md`.
 
 **Places**: Questie's places for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
 (pure), `UI/Frame/MapPlace.lua`, `Panel/Places.lua` (a hidden heading, kept for the goldens);
-`Data/QuestiePlaces.lua`. `ns.MapContext`, `ns.PickTurnin`. Owns `S.obj`, `S.mapZ`. Suites
+`Data/QuestiePlaces.lua`. `ns.MapContext`, `ns.PickTurnin` (its pick: `ns.SetPick`). Suites
 maprules, places.
 Decisions: `docs/decisions/map.md`.
 
@@ -65,14 +65,16 @@ Decisions: `docs/decisions/app.md`.
 **App lifecycle, keys**: rendering, show / hide, the ticker, glide and thumb drags, OpenQuest, keys, tracker
 redirects, boot, `/cql check`. `App/Lifecycle.lua`, `Keys.lua`, `Redirect.lua`, `Boot.lua`, `Check.lua`;
 `Core/Core.lua` (events, public API, `/cql`), `Core/Scroll.lua` (glide, thumbs, slim scroll). `ns.RenderAll`, `ns.Toggle`, `ns.OpenQuest`, `ns.Glide`,
-`ns.ThumbDrag`, `ns.Redirect`, `ns.CheckLines`. Map `app.md`. Suites keys, select, check, dispatch, redirect, live, gate.
+`ns.ThumbDrag`, `ns.Redirect`, `ns.CheckLines`, `ns.DataChanged` (data code's redraws). Map `app.md`. Suites keys,
+select, check, dispatch, redirect, live, gate.
 In game: L, Esc order, arrows, a tracker click.
 Decisions: `docs/decisions/app.md`.
 
 **Data**: the model `ns.M`, details, Questie. `Data/Snapshot.lua` (`ns.Snapshot`: `S.Build`, `S.Report`),
 `SnapshotLive.lua` (keeping it current: `S.Rebuild`, `S.Refresh`, the gate, the routes, the watchdog), `Details.lua`
 (`ns.Snapshot.Details`), `Questie.lua` (`ns.Questie`: `Q.Chain`, `Q.Turnin`, `Q.QuestieReady`),
-`QuestieRewards.lua`, `QuestiePlaces.lua`. Map `data.md`. Suites snapshot, live, details, chain, check.
+`QuestieRewards.lua`, `QuestiePlaces.lua`, `QuestActions.lua` (track, share). Asks for redraws by `ns.DataChanged`.
+Map `data.md`. Suites snapshot, live, details, chain, check.
 In game: `/cql check <id>`; `lastError` nil.
 Decisions: `docs/decisions/process.md`.
 

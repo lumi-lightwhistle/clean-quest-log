@@ -63,6 +63,48 @@ function ns.OnModel()
 	end
 end
 
+-- Data changed under the window (CO5): how data code asks the UI for a redraw (a new model still goes through
+-- ns.OnModel), each kind drawn here as it was. "details" (id): a quest's text or rewards read (Data/Details.lua);
+-- "items": the item index built or an item named (Data/QuestieRewards.lua); "xp": the player's XP alone moved,
+-- "standing": a reputation, "screen": the screen's size or scale (Data/SnapshotLive.lua); "watch": a quest tracked or
+-- untracked (Data/QuestActions.lua).
+local CHANGED = {
+	details = function(id)
+		if ns.S.sel == id and Snap.Shown() then
+			ns.RenderPage(false)
+		end
+		ns.RenderTray()
+	end,
+	items = function()
+		if Snap.Shown() then
+			ns.RenderTray()
+		end
+	end,
+	xp = function()
+		ns.RenderXP()
+		if ns.DrawerIsOpen() then
+			ns.RenderTray()
+		end
+	end,
+	standing = function()
+		if Snap.Shown() and ns.DrawerIsOpen() then
+			ns.RenderTray()
+		end
+	end,
+	screen = function()
+		if Snap.Shown() then
+			ns.RenderXP()
+		end
+	end,
+	watch = function()
+		ns.RenderButtons()
+	end,
+}
+
+function ns.DataChanged(what, id)
+	CHANGED[what](id)
+end
+
 ----------------------------------------
 -- Show / hide / toggle; the 0.1 s ticker (levels, arrows, the game's abandon popup), the party check, the watchdog
 ----------------------------------------

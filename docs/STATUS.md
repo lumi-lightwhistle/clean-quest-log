@@ -15,15 +15,14 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - Not in game: the rewards (medallions 24, pinned on a plate, soft rules, rep switch; 15 Dec); combat; Up / Down.
 
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
-- Built: SP1-2, SP4, SP7, ST2-ST4, CO1-CO3, AR1, AR3 (not the plate), DO1-DO5, TT1-TT4; idle: 192 to 6 API calls/s.
-- In game: `/cql check` all pass, no error. Not yet: ST3 in a fight (`taint.log` off); AR3's TGAs (a restart).
-- SP3 (25cf58c): an unchanged show keeps the model, XP bar, chain rows; reopen 1135 to 849 calls.
+- Built: SP1-4, SP6 (1d8ddae), SP7, ST2-ST4, CO1-CO3, AR1, AR3 (not the plate), DO1-DO5, TT1-TT4; idle: 192 to 6 API calls/s.
+- In game: `/cql check` all pass, no error. Not yet: ST3 in a fight (`taint.log` off); AR3's TGAs (a restart); ST1, CO5 (game shut).
 - SP5 (uncommitted): the model signs itself; XP ticks read the player only; one login layering walk; no Questie:
   warm at once; atlases cached; `Data/SnapshotLive.lua` split off. Stub: all reads 6299 to 4363. Reviewed. In game:
   `/cql check` all pass shut and open, signatures equal (0.22 to 0.02 ms). Not seen: an XP gain (AFK).
-- SP6 (1d8ddae): settings pages built on first visit; first cog 5771 to 1766 calls. In game: 8 pages; Scale drag.
-- ST1: errors kept (last 8, `ns.Record`) and listed by `/cql check`; open, tick, hub, flags, motions guarded.
-- Next (Claude reviews): CO5, CO4, CO6; TT6.
+- ST1 (5d4caf2): errors kept (last 8) and listed by `/cql check`; every step and per-frame driver guarded.
+- CO5: the pick set by `ns.SetPick` only; data asks for redraws by `ns.DataChanged`; `Data/QuestActions.lua`.
+- Next: CO4, CO6; TT6 (Claude reviews).
 
 ## Bloat guards (bb64276): `CQL-session-prompts/39-bloat-guards/BRIEF.md`; workflow.md "Keeping it lean"
 
