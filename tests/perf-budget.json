@@ -28,8 +28,8 @@
   "api": 0
  },
  "Open the window (L), first time": {
-  "widget": 1412,
-  "api": 482
+  "widget": 1211,
+  "api": 469
  },
  "Idle 1 s, window open (ticker, watchdog, OnUpdates)": {
   "widget": 78,
@@ -48,8 +48,8 @@
   "api": 2
  },
  "Open the window again": {
-  "widget": 1100,
-  "api": 45
+  "widget": 849,
+  "api": 31
  },
  "Select another quest (click its row)": {
   "widget": 811,
@@ -120,11 +120,11 @@
   "api": 0
  },
  "Relayout once (one step of the grip's drag)": {
-  "widget": 677,
+  "widget": 635,
   "api": 24
  },
  "Relayout 10 steps (10 frames of a drag)": {
-  "widget": 6781,
+  "widget": 6355,
   "api": 240
  },
  "Hover the XP bar 1 s (XPTips owner)": {
@@ -172,7 +172,7 @@
   "api": 565
  },
  "Map: open the window (the map docks: 2 deliveries)": {
-  "widget": 1377,
+  "widget": 1305,
   "api": 57
  },
  "Map: idle 1 s, map docked": {
@@ -184,7 +184,7 @@
   "api": 112
  },
  "Map: relayout once (one step of the grip's drag)": {
-  "widget": 330,
+  "widget": 256,
   "api": 8
  },
  "Map: close the window": {
@@ -192,11 +192,11 @@
   "api": 3
  },
  "Map: open again (the map docks again)": {
-  "widget": 647,
+  "widget": 576,
   "api": 30
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1698,
+  "widget": 1624,
   "api": 84
  }
 }

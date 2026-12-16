@@ -1,8 +1,7 @@
 # Testing
 
-Four layers: the offline suites (rules and frames on a stand-in API), the static checks, the break check (each suite
-shown to fail with its rule broken), and the game. `python tools/prereview.py` runs the first two; `--full` adds the
-third.
+Four layers: the offline suites (rules and frames on a stand-in API), the static checks, the break check, and the
+game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 
 ## Which change needs which check
 | Change | Offline | In game |
@@ -30,13 +29,13 @@ Combat (bindings, protected calls, the selected quest) goes on the user's list: 
 `tests/harness.lua`, the suite and the test. `-v` lists the passes; `-j N` runs N suites at once. Each suite's
 tests: `docs/map/tests-*.md`.
 
-Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files (the panes at the mock's
-widths and height), then fires ADDON_LOADED and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`);
+Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files (at the mock's sizes),
+then fires ADDON_LOADED and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`);
 `T.MockLog(filter)` the mock's quests; `T.FakeQuestie(opts)` a Questie over the chain fixture; `T.FakeMap()`
 Blizzard's map; `T.FakeMenu()`; `T.Setting`, `T.Choice` the settings window's rows; `T.ok`, `T.eq`, `T.near`, `T.same`,
 `T.fail`; `T.box`, `T.rowFor`, `T.readFile`.
 
-The stub (`tests/wow.lua`) is a stand-in. Frames keep what the tests read; other methods remember
+The stub (`tests/wow.lua`): frames keep what the tests read; other methods remember
 their last arguments (`f._calls`). It models the clock and timers (`WOW.Advance`, `RunTimers`, `NextFrame`,
 `FinishAnimations`), combat and bindings (`WOW.EnterCombat` / `LeaveCombat`, `PressKey`, `PressEscape`), the quest
 log (`WOW.SetLog`, `Collapse`, `RemoveQuest`), item loads (`WOW.LoadItem`), the game's abandon popup and the map
@@ -57,6 +56,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | ideas | each idea's switch, live switching, every off state |
 | focus | quest icon, tick box: clicks, watch limit (else 25), a held watch, menu |
 | gate | the model rebuilt only on a change; XP alone moves the bar; no item redraws while hidden |
+| lean | a show's skips (model, XP bar, chain rows), each against a full draw |
 | keys | the L key, bindings across combat, Esc order, arrows |
 | layout | `Core/Layout.lua`'s boxes after login against the mock's (Map mode's moves: mapmode) |
 | list | search, All, counts, empty and no-match rows, closed zones, Ready |

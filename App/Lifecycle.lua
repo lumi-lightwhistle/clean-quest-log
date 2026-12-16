@@ -109,11 +109,13 @@ local function onShow()
 	ns.ApplyLevels()
 	ns.pageOpening = true
 	ns.JumpChain()
+	F.showing = true -- the chain pane may keep its rows (UI/Drawer/Chain/ChainRender.lua)
 	if Snap.dirty or not ns.M then
-		Snap.Rebuild()
+		Snap.Refresh()
 	else
 		ns.RenderAll()
 	end
+	F.showing = false
 	ns.SyncDrawer()
 	I.questieReady = ns.Questie.QuestieReady()
 	I.esc.quiet = false
@@ -125,6 +127,7 @@ local function onShow()
 end
 
 local function onHide()
+	F.showing = false
 	if I.ticker then
 		I.ticker:Cancel()
 		I.ticker = nil

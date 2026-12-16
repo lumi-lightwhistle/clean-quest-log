@@ -58,9 +58,8 @@ end
 -- Places the channel, the dividers (posts or hairlines), the text and the hit frame. The bar fills the footer section:
 -- the window's seam above and lip below are its frame (the user, 14 Dec 2026). The dividers are whole screen pixels
 -- (ns.XPPixel), as the game draws them.
-local function place(Y)
+local function place(Y, px)
 	local f, P, X = ns.frame, L.xpf.fill, L.xpf
-	local px = ns.XPPixel()
 	local T = X.post
 	local bw = P.bw
 	Y.bw, Y.px = bw, px
@@ -184,13 +183,13 @@ function ns.BuildXPF()
 	ns.LevelNew(top)
 	ns.LevelNew(hit)
 	ns.LevelNew(ready)
-	place(Y)
+	place(Y, ns.XPPixel())
 	-- The dividers and text over the footer seam and the frame's lip (L+22, as ns.ApplyLevels).
 	ns.SetTreeLevel(top, f:GetFrameLevel() + 22)
 end
 
 ----------------------------------------
--- Rendering: every part set or hidden each call
+-- Rendering: every part set or hidden when an input changed (lean-down SP3, L4), else nothing
 ----------------------------------------
 local function code(c)
 	return ("|cff%02x%02x%02x"):format(math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5),
@@ -199,12 +198,27 @@ end
 
 local CENTRE = { white = C.white, max = C.xpfMax }
 
+-- Everything a draw reads that can change: the player, the ready quests, the fill box, the pixel, the scale, the
+-- dividers, the hover (the rest of L.xpf, the colours and textures are fixed at load).
+local function drawKey(M, P, px)
+	local p = M.player
+	return table.concat({ p.level, p.xp, p.max, tostring(p.atMax), M.readyXP, M.readyN, P.x, P.y, P.f, P.bw, px, L.k,
+		tostring(ns.XPDividers()), tostring(F.xpf.hover) }, ":")
+end
+
 function ns.RenderXPF()
 	local M = ns.M
 	local Y = F.xpf
 	local P, X = L.xpf.fill, L.xpf
-	place(Y)
-	local bw, px = Y.bw, Y.px
+	Y.hit.spansMoved = true -- the hover picks its part again (ns.XPHover), drawn or not
+	local px = ns.XPPixel()
+	local key = drawKey(M, P, px)
+	if key == Y.drawn then
+		return
+	end
+	Y.drawn = key
+	place(Y, px)
+	local bw = Y.bw
 	local o = Logic.XPBar(M.player, M.readyXP, M.readyN, bw, px, X.feather * px)
 	Y.d = o
 
@@ -214,7 +228,6 @@ function ns.RenderXPF()
 	Y.glass:Hide()
 	Y.stone:Hide()
 	Y.readyHit:Hide()
-	Y.hit.spansMoved = true -- the hover picks its part again (ns.XPHover)
 	Y.readyW = 0
 	-- The parts at either end of the bar run `tuck` on under the window's border (the bar's own ends are the border's)
 	local k = X.tuck

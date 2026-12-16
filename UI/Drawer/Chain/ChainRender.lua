@@ -214,6 +214,50 @@ local function chainSig(chain)
 	return table.concat(parts, "|")
 end
 
+----------------------------------------
+-- A show keeps the rows (lean-down SP3, IG5): when nothing they read changed since they were drawn
+----------------------------------------
+-- Setters saved while the window was shut don't draw (they draw a shown window; the show does): every plain value of
+-- ns.db and of its ideas, by key.
+local function settingsPrint()
+	local db, keys, parts = ns.db, {}, {}
+	if not db then
+		return "-"
+	end
+	for _, t in ipairs({ db, db.ideas or {} }) do
+		for k, v in pairs(t) do
+			if type(v) ~= "table" then
+				keys[#keys + 1] = tostring(k) .. "=" .. tostring(v)
+			end
+		end
+		table.sort(keys)
+		parts[#parts + 1] = table.concat(keys, ",")
+		keys = {}
+	end
+	return table.concat(parts, ";")
+end
+
+-- Everything the rows, their threads and the scroll read; party: the party signature (partyOn's third value). The
+-- scroll twice, clamped as ns.SlimScroll does: where it is (a wheel moves it without a draw) and where the draw would
+-- leave it (a pending jump).
+local function rowsKey(chain, party)
+	local S, W = ns.S, L.wing
+	local H, total = areaH(), F.drawerTotal or 0
+	local function clamp(off)
+		return math.max(0, math.min(off, total - H > 0.01 and total - H or 0))
+	end
+	local off = clamp(S.drawerOff or 0)
+	local to = off
+	if F.chainJump then
+		to = clamp(chain and jumpOff(chain) or 0)
+	end
+	return table.concat({ tostring(S.sel), tostring(chain), tostring(S.pick), tostring(S.obj), off, to, H, W.w,
+		L.thumb.w, L.k, party or "-", ns.M and ns.M.player.level or 0, settingsPrint() }, "|")
+end
+
+----------------------------------------
+-- Map mode's chain and the pane's render
+----------------------------------------
 -- Map mode's chain (UI/Frame/MapChain.lua): the panel drawn, the box sized to it and the rows (a drawer: as tall as
 -- its content, never past the map; the tab: the page under its tabs), the rows drawn, the box again. The box goes
 -- first from the rows' last total, so a panel that changed height (the chain tabs fit the Overview) moves it before
@@ -234,11 +278,7 @@ local function placeBox() -- true when it moved
 	return true
 end
 
-local function mapChain(chain)
-	trayNow()
-	if F.drawerTotal then
-		placeBox()
-	end
+local function drawRows(chain)
 	for _ = 1, 3 do
 		renderChain(chain)
 		if not placeBox() then
@@ -246,6 +286,41 @@ local function mapChain(chain)
 		end
 	end
 	renderChain(chain)
+end
+
+-- partyOn's signature for the check below: out of a group (and no P.fake) every row is "0/0:" (ns.Party.Who), read once.
+local function partySig(chain)
+	if not chain then
+		return nil
+	end
+	if ns.Party.fake or (IsInGroup and IsInGroup()) then
+		return (select(3, partyOn(chain)))
+	end
+	local parts = {}
+	for i = 1, #chain.rows do
+		parts[i] = "0/0:"
+	end
+	return table.concat(parts, "|")
+end
+
+-- On a show (F.showing, App/Lifecycle.lua) the rows stay when their key is the last draw's and the box didn't move.
+local function mapChain(chain)
+	trayNow()
+	local keep = F.showing and F.drawerTotal and F.chainRowsKey and rowsKey(chain, partySig(chain)) == F.chainRowsKey
+	if F.drawerTotal and not placeBox() and keep then
+		F.chainJump = nil -- taken: the rows are where it would put them
+		return
+	end
+	drawRows(chain)
+	-- keyed only when drawn shown: a hidden draw (the warm-up) is measured again on the first show
+	F.chainRowsKey = ns.frame:IsShown() and rowsKey(chain, chain and F.chainPartySig) or nil
+end
+
+-- What ns.MapContext reads that can change: the quest, the pick, the place and the zone (the model and the chain are
+-- compared by reference: F.mapCtxM, ctx.chain).
+local function ctxKey()
+	local S = ns.S
+	return table.concat({ tostring(S.sel), tostring(S.pick), tostring(S.obj), tostring(S.mapZ) }, "|")
 end
 
 -- The pane for the selected quest: a new quest drops pick, place, zone and scroll; draws the panel before the rows.
@@ -271,10 +346,17 @@ function ns.RenderDrawer()
 	end
 	ns.SyncDrawer()
 	if not ns.InMapMode() then -- before Boot's lay-out (UI/Frame/Mode.lua)
-		F.mapCtx = nil
+		F.mapCtx, F.chainRowsKey = nil, nil
 		return
 	end
-	local ctx = ns.Questie.QuestieReady() and ns.MapContext() or nil
+	-- A show keeps the map's context when the quest, its model, chain and pick are the same (lean-down SP3)
+	local ready = ns.Questie.QuestieReady()
+	local old, ctx = F.mapCtx, nil
+	if F.showing and ready and old and old.chain == chain and F.mapCtxM == ns.M and ctxKey() == F.mapCtxKey then
+		ctx = F.mapCtx
+	else
+		ctx = ready and ns.MapContext() or nil
+	end
 	if ctx and S.obj ~= nil and ctx.obj == nil then -- the picked place is gone
 		S.obj = nil
 	end
@@ -283,10 +365,14 @@ function ns.RenderDrawer()
 		ctx = ns.MapContext()
 	end
 	F.mapCtx = ctx
+	F.mapCtxM = ctx and ns.M
+	F.mapCtxKey = ctx and ctxKey() or nil
 	ns.MapDock.Render(ctx) -- Blizzard's map, docked (UI/Frame/MapDock.lua)
 	ns.RenderMapBand(ctx)
 	if ns.DrawerIsOpen() then
 		mapChain(chain)
+	else
+		F.chainRowsKey = nil -- the rows aren't drawn: the next draw is a full one
 	end
 	ns.RenderMapChainBits(chain)
 end

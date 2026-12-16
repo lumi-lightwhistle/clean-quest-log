@@ -13,10 +13,12 @@ the chain's rows: bead, "[lvl] Title", XP, step line, party count, band and hove
 - **Making and filling a row** L45: makeRow L47, fillParty L105, twoLines L123, rowH L128, fillRow L133, K.MakeRow (= makeRow) L179, K.FillRow (= fillRow) L179,
   K.RowH (= rowH) L179
 
-## UI/Drawer/Chain/ChainRender.lua (292 lines)
+## UI/Drawer/Chain/ChainRender.lua (378 lines)
 rendering the chain pane: header, map, sub-header, rows and threads, scroll, selection panel.
-F: chainPartySig, chainEnd, chainJump, chainKept, drawerTotal, inDrawerRender, drawerFor, drawerChain, drawerChainSig, mapCtx
+F: chainPartySig, chainEnd, chainJump, chainKept, drawerTotal, inDrawerRender, chainRowsKey, drawerFor, drawerChain, drawerChainSig, mapCtx, mapCtxM, mapCtxKey
 - **Rows and threads** L10: setThread L13, partyOn L27, layoutChain L42
 - **Scrolling and rendering** L75: areaH L78, drawScroll L83, ns.ScrollDrawer L89, chainOff L94, setChainOff L98, ns.WheelDrawer L104, K.ChainOff (= chainOff)
   L108, K.SetChainOff (= setChainOff) L108, K.ChainAreaH (= areaH) L108, ns.CheckChainParty L111, ns.JumpChain L123, jumpOff L127, keepPick L139, layoutAll
-  L165, heightOf L171, renderChain L182, chainSig L209, trayNow L221, placeBox L227, mapChain L237, ns.RenderDrawer L252
+  L165, heightOf L171, renderChain L182, chainSig L209
+- **A show keeps the rows (lean-down SP3, IG5)** L218: settingsPrint L222, rowsKey L243 (inner: clamp L246)
+- **Map mode's chain and the pane's render** L259: trayNow L265, placeBox L271, drawRows L281, partySig L292, mapChain L307, ctxKey L321, ns.RenderDrawer L327

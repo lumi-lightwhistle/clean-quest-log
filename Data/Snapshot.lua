@@ -245,22 +245,38 @@ local function xpOnly(pl)
 	end
 end
 
+-- Whether the model old can stay for new: every field the same, the player's level too (the rows colour by it).
+local function keeps(old, new)
+	return old and same(old, new, true) and old.player.level == new.player.level
+end
+
 -- The gate (B1): keep ns.M and draw nothing when the log is unchanged; XP alone takes the short path, a level never.
 local function rebuildIfChanged()
 	local new, old = S.Build(), ns.M
-	if not (old and same(old, new, true)) then
+	if not keeps(old, new) then
 		return S.Rebuild(new)
 	end
 	S.dirty = false
 	local a, b = old.player, new.player
-	if a.level ~= b.level then
-		return S.Rebuild(new)
-	end
 	if a.xp ~= b.xp or a.max ~= b.max or a.atMax ~= b.atMax then
 		xpOnly(b)
 	else
 		S.lastSig = S.Signature()
 	end
+end
+
+-- A show's rebuild (lean-down SP3, L3): the same gate, so an unchanged log keeps ns.M, the list rows' memo and the
+-- chain cache; the player's XP is copied in, then everything is drawn as a show does.
+function S.Refresh()
+	local new, old = S.Build(), ns.M
+	if not keeps(old, new) then
+		return S.Rebuild(new)
+	end
+	S.dirty = false
+	local P, pl = old.player, new.player
+	P.xp, P.max, P.atMax = pl.xp, pl.max, pl.atMax
+	S.lastSig = S.Signature()
+	ns.OnModel() -- App/Lifecycle.lua: a show's only caller
 end
 
 function S.Request(second)

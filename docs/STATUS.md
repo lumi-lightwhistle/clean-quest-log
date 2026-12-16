@@ -17,9 +17,10 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
 - Built: SP1-2, SP4, SP7, ST2-ST4, CO1-CO3, AR1, AR3 (not the plate), DO1-DO5, TT1-TT4; idle: 192 to 6 API calls/s.
 - In game: `/cql check` all pass, no error. Not yet: ST3 in a fight (`taint.log` off); AR3's TGAs (a restart); Scale drag.
-- Waiting: Codex steps SP3, SP5, SP6, ST1, CO4-CO6 (a session each); TT6. AR2, TT5's tools, game leftovers: deleted.
-- Fixed (each with a test and a break): the list's chain mark after a failed `Q.Chain` read; the Scale drag's
-  feedback; `/cql check` "window in pixels" at Scale != 100% (ST1 drops that part).
+- SP3 (uncommitted, `tests/test_lean.lua`): an unchanged show keeps the model, XP bar and chain rows. Stub:
+  open 1449 to 1212 calls, reopen 1135 to 849. In game: RenderAll 4-7 to 3.7 ms; the open's other ~22 ms is the game's
+  (CQT: 0). Reviewed, no Codex (the user's call).
+- Waiting: Codex steps SP5, SP6, ST1, CO4-CO6; TT6.
 
 ## Bloat guards (16 Dec, uncommitted): `CQL-session-prompts/39-bloat-guards/BRIEF.md`
 - `profile.py --write-budget` only lowers (`--raise A --reason T`); lints `art`, `savedkeys`, `unused` (allowlists

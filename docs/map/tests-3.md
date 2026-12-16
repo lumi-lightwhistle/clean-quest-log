@@ -40,6 +40,18 @@ layout: Core/Layout.lua's boxes as the player sees them (after PLAYER_LOGIN, whe
 - L184 any k keeps the window its size in units and every box where it was
 - L190 pane headers: one component over each section's top, the panes under its foot, the cog beside the x
 
+### tests/test_lean.lua (269 lines, 8 tests)
+lean: what a show and a render skip when nothing they draw changed (lean-down SP3): the model kept over an unchanged log (L3), the XP bar drawn only when an
+  input moves (L4), the chain pane's rows and map context kept on an unchanged show (IG5). Each skip is checked against a forced full draw...
+- L68 a show after an unchanged log update keeps the model, the rows' memo and the chain
+- L86 a show after a real change while shut rebuilds: progress, a quest gone, a level
+- L119 XP gained while shut: the model kept, the player's XP and the bar follow
+- L134 the XP bar draws only when an input changes, and then as a fresh draw would
+- L183 an unchanged show keeps the chain's rows and map context; the docked map still opens
+- L202 the chain's rows are drawn again on a show when anything they read changed while shut
+- L244 a shut drawer forgets the rows' key
+- L252 a quest with no chain: a show after a rebuild reads its map context from the new model
+
 ### tests/test_list.lua (519 lines, 14 tests)
 list (rules): search, qShut, All in both modes, counts, empty and no-match rows, closed zones per character.
 - L23 every zone with its count; closed zones per character
@@ -94,35 +106,3 @@ mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest 
 - L206 saved: unknown chain places dropped at login; the default unset
 - L214 the page's chain line is a toggle: shows the chain, then hides it; open reads lit and underlined, as the button
 - L250 the page's turn-in line shuts the chain's drawer (the whole map shows; the user, 14 Dec); the tab place untouched
-
-### tests/test_mapmode.lua (1089 lines, 28 tests)
-mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one layout (Lumi's mode went 14 Dec 2026). The boxes (the map 697 x 465, Blizzard's
-  windowed canvas, flush with the frame, the panel 330 with the list over the page and a grip, mirrored), the window as built (title, the...
-- L40 the boxes: the map, its band, the panel stacked; mirrored
-- L74 SplitHeight: the share of the room, the list and the page keeping their least
-- L90 the window as built: the title, the map's place, the panel; the lock only moves; the side live
-- L125 no game map: the slot says so, our crumbs; the turn-in line turns the place and shuts the chain
-- L138 the grip takes the mouse past the rod: into the list's foot, the page's top margin; less over the tabs
-- L155 the grip: a drag trades the list's height for the page's, saved; a double-click puts 0.4 back
-- L196 the grip held at its limits: past either the seam leans a little, never snaps back; let go, it settles
-- L227 the grip: no jump on the grab, a click alone saves nothing, let go off the window, hidden mid-drag
-- L259 the settings window: List side, right by default; Left mirrors the window at once
-- L272 maximise: the game opens its world map full screen on the zone shown, its own way
-- L291 the side and split saved across a login; unknown values and an old save's mode dropped
-- L318 Blizzard's map docked: opened by the game windowed with no quest panel, the canvas over the slot
-- L347 the refresh's in-between map: never a map the client hasn't (Forever has no cosmic map, 946)
-- L362 the settings window's scale in combat: the locked map waits, then fits the new scale once combat ends
-- L416 a map locked in combat: the window opens without it, a note says so; docked once combat ends; none refused
-- L439 a map locked in combat: shut there, it stays put; once combat ends it goes back (and shuts); none refused
-- L493 a map locked in combat, the window waiting: no open of ours in combat, whatever redraws; it joins after
-- L531 a map locked in combat: the window back after the game shut it opens without it; our open's map goes with us
-- L567 the dock follows: the game's panel layout moving it, a pick, combat, shut by the game, M, Esc
-- L659 one stack: the window, the docked map and the layer over it, in one strata, raised together
-- L722 Esc closes the window and the docked map as one piece, from Swap's page too
-- L757 the dock: a request's quest panel parked while docked, closing in combat, no map in time
-- L862 set once: every open sets the map once (ours) when the game's view fits; a new Scale or art too; stale, afresh
-- L970 [built] ("set once: a zoomed and panned reopen gives the old path's view and release
-- L1000 set once: a map whose least zoom overflows the slot (minScale above 1), at 80%: the old path's view
-- L1014 set once: a zoom or pan still on its way when the map docks: set afresh
-- L1029 set once: the game's view unreadable (a field gone): the full refresh, no error; a maximised map as before
-- L1064 the map at the window's scale while docked (110%), its own again when put back; in combat once combat ends
