@@ -41,7 +41,7 @@ maprules: the quest's places, pure rules (build 3; UI/Drawer/Map/MapRules.lua): 
 - L33 MapPlaces: the quest's zone first, else the zone with most points; a dungeon is inside; goals kept
 - L70 NoPlaces, MapZones and MapZone: what the map shows when nothing is chosen
 
-### tests/test_marks.lua (612 lines, 15 tests)
+### tests/test_marks.lua (852 lines, 22 tests)
 marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest areas on Blizzard's docked map (UI/Frame/MapMarks.lua), the picked quest and a
   hovered list row's quest alike. The setting (db.mapAreas) saved and validated, the old fields cleared, "bz" without Questie; its choice,...
 - L161 the setting: one choice, validated, unset until picked; the old fields cleared; without Questie bz
@@ -53,12 +53,19 @@ marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest
 - L290 a row hover reaches the map on its next tick, once however many rows the pointer crossed; locked, too
 - L315 each choice draws the pick and the hover the same way: Questie glow, Blizzard area, Both
 - L351 glow: capped at L.mm.marks.max a draw, the pick's and the hover's together
-- L375 Questie's own glow: no glow of ours for its focused quest with always-glow on (a number or "id index")
-- L409 the game's super-tracked quest: no area of ours for it (either API form, redrawn on change); none present
-- L442 no Questie: the game's areas whatever is saved, never a glow; nothing of Questie's at all: nothing; no error
-- L476 another zone browsed: ours hidden; back on the quest's zone: redrawn; released or not docked: none
-- L521 the turn-in line: the NPC pinged the game's way, its glow kept; browsed away and clicked: the map back, pinged
-- L573 Questie's finisher pins: the ping on each (read only), no POI of ours; its minimap twin, hidden and others' not
+- L375 Questie's own glow: none of ours while its "Map Icons Glow" is on (it glows every quest's icons); read only
+- L412 the game's super-tracked quest: no area of ours for it (either API form, redrawn on change); none present
+- L445 no Questie: the game's areas whatever is saved, never a glow; nothing of Questie's at all: nothing; no error
+- L479 another zone browsed: ours hidden; back on the quest's zone: redrawn; released or not docked: none
+- L525 the turn-in line: the NPC pinged the game's way, its glow kept; browsed away and clicked: the map back, pinged
+- L577 Questie's finisher pins: the ping on each (read only), no POI of ours; its minimap twin, hidden and others' not
+- L649 a tracker click, no pin of the game's: a soft pulse on each of Questie's icons; the glow full, then 70%
+- L695 Swap's Back: the pick's glow and the turn-in mark leave the map; the list's hover still glows; the page: back
+- L718 a pulse's rings sized by the gap to the quest's nearest other icon: crowded soft, alone full, between
+- L741 Swap: a list click that opens the page pulses as a tracker click does; split's list click: none
+- L761 a tracker click where the game shows its own pin: Blizzard's focus and ping left alone, nothing of ours
+- L780 a tracker click with the window shut: Esc before the map shows drops it; a late map plays none
+- L812 ready to hand in: the full ping on Questie's finisher pins only; no pins: none later; a pick or shut: gone
 
 ### tests/test_options.lua (583 lines, 22 tests)
 options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the mock in CQL-session-prompts/37-settings-window): made on first use; the cog opens
@@ -106,17 +113,3 @@ overview: the chain panel's tabs, pure rules (the chain overview round, picked 1
 - L718 XP & rep: your level and XP bar with the chain's XP to come; your standings, a new one first
 - L768 no tabs in any other state: a picked step, the turn-in, a quest with no chain; the tabs fade with the card
 - L795 the dungeon swirl everywhere: the panel's chip and the page's tag draw the game's atlas, 1.4 x their box
-
-### tests/test_pagefx.lua (358 lines, 10 tests)
-pagefx: the page's two ideas against the mock (index.html 263-268; tests/fixtures/boxes.lua, measured with both on): ink rules (the title 9 taller with the knot
-  and its lines in a band at its bottom; a rule after each heading to an end diamond) and the drop cap (the first paragraph's first...
-- L77 ink rules under the title: a hairline the full width, 4 under it; the block grows by 4.7
-- L97 ink rules after headings: as written in ink, a hairline the full width 3 under the line
-- L133 ink rules off: no hairlines, the title 4.7 shorter, the headings as written
-- L155 drop cap: the objective's first letter across two lines, the words beside it, the rest full width
-- L213 drop cap off: the plain paragraph; on again: the letter
-- L226 drop cap: the first description paragraph when there's no objective; short, quoted and odd starts
-- L269 the rules and drop cap draw in the page's scrolling content, over the parchment
-- L292 the foot fades while there is more below: the pane's art cut to the strip, clear at the top
-- L315 the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page
-- L335 the scroll bars fade in softly and are gone at once when the pointer leaves

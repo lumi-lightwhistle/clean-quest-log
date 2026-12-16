@@ -91,6 +91,7 @@ function D.Close()
 	D.keep, D.keepView = nil, nil
 	if D.opening then
 		D.opening.cancel = true -- the game's open is already on its way: shut it when it shows (D.Tick)
+		ns.MapMarks.Clear(true) -- a tracker click's pulse waiting on it: none when the window opens again
 		return
 	end
 	local docked, waited = D.saved ~= nil, D.lockWait

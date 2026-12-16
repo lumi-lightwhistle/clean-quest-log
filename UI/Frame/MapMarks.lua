@@ -1,15 +1,16 @@
 -- Clean Quest Log: Map mode's marks (MM4), on Blizzard's docked map: the selected quest's and a hovered list row's
 -- quest areas, both the same way, by one choice (db.mapAreas, ns.MapAreas; the user, 14 Dec: the simplest to
 -- understand): "questie", a soft glow on each spawn point of the quest's open objectives in the shown zone (Questie's
--- data; the game's UI-QuestPoi-OuterGlow added in a warm tint, the pick's a little stronger); "bz", the game's own area
--- (its QuestPOIFrame DrawBlob, in frames of ours with Blizzard's textures and alphas, QuestBlobPinMixin's), only for a
--- quest the game has a POI for on this map (classic quests have none); "both". Never doubled: no glow of ours where
--- Questie already glows the quest (ns.Questie.GlowsQuest), no area of ours for the game's super-tracked quest (it draws
--- that one itself). One frame of ours on the map's canvas (WorldMapFrame.ScrollContainer.Child, so the marks pan and
--- zoom with the art), made on the first docked draw, taking no mouse, at the game's own blob level (over the art and
--- fog, under every pin). db.mapHover "off": nothing for the hover. Blizzard's POI buttons, its super-tracked blob and
--- Questie's pins and settings are the game's and Questie's: never touched. Of WorldMapFrame only read-only getters are
--- called (GetMapID, the canvas and its size).
+-- data; the game's UI-QuestPoi-OuterGlow added in a warm tint; the pick's faint, full while a tracker click's pulse
+-- plays: M.Lift, UI/Frame/MapPing.lua; the user's picks, 16 Dec 2026); "bz", the game's own area (its QuestPOIFrame
+-- DrawBlob, in frames of ours with Blizzard's textures and alphas, QuestBlobPinMixin's), only for a quest the game has a
+-- POI for on this map (classic quests have none); "both". Never doubled: no glow of ours while Questie glows quests' icons itself
+-- (ns.Questie.GlowsQuest), no area of ours for the game's super-tracked quest (it draws that one itself). One frame of
+-- ours on the map's canvas (WorldMapFrame.ScrollContainer.Child, so the marks pan and zoom with the art), made on the
+-- first docked draw, taking no mouse, at the game's own blob level (over the art and fog, under every pin).
+-- db.mapHover "off": nothing for the hover. Blizzard's POI buttons, its super-tracked blob and Questie's pins and
+-- settings are the game's and Questie's: never touched. Of WorldMapFrame only read-only getters are called (GetMapID,
+-- the canvas and its size).
 -- Drawn only while the map is docked (ns.MapDock.saved) and shows the quest's zone (GetMapID() == ctx.ui); checked by
 -- D.Render and each frame by D.Tick (UI/Frame/MapDockWatch.lua), redrawn only when something it draws from changed.
 local _, ns = ...
@@ -17,7 +18,8 @@ local L = ns.Layout
 local C = ns.C
 local Logic = ns.Logic
 
-local M = { hover = nil } -- hover: the quest under the pointer in the list (ns.MarkHover)
+local M = { hover = nil, lift = 0, picked = 0 } -- hover: the list's hovered quest (ns.MarkHover); lift: the pick's glow
+-- from its rest (0) to full (1); picked: how many of the shown glows are the pick's (drawn first)
 ns.MapMarks = M
 
 local BLOB_IN, BLOB_OUT = "Interface\\WorldMap\\UI-QuestBlob-Inside", "Interface\\WorldMap\\UI-QuestBlob-Outside"
@@ -80,6 +82,12 @@ local function blob(kind)
 	return b or nil
 end
 
+-- A kind's glow alpha: the pick's lifted toward full while a pulse plays.
+local function alpha(kind)
+	local A = C.markGlowAlpha
+	return kind == "pick" and A.pick + (A.pulse - A.pick) * M.lift or A[kind]
+end
+
 -- Glow n: the game's POI glow, added light in the warm tint at the kind's alpha ("pick", "hover"), on our glow frame.
 local function glowTex(n, kind)
 	if not glowF then
@@ -97,7 +105,7 @@ local function glowTex(n, kind)
 		glows[n] = t
 		M.glows = glows
 	end
-	t:SetAlpha(C.markGlowAlpha[kind])
+	t:SetAlpha(alpha(kind))
 	t:ClearAllPoints()
 	t:Show()
 	return t
@@ -126,6 +134,21 @@ local function onMap(ui)
 		end
 	end
 	return set
+end
+
+-- True when map w shows the game's own quest pin for id (QuestPinTemplate's, what its PingQuestID pings): read only.
+-- Not the same as a POI above: on Forever the game draws no pin for most quests it lists (in game 16 Dec 2026).
+function M.GamePin(w, id)
+	local ok, each, t, k = pcall(w.EnumeratePinsByTemplate, w, "QuestPinTemplate")
+	if not (ok and type(each) == "function") then
+		return false
+	end
+	for pin in each, t, k do
+		if type(pin) == "table" and pin.questID == id and pin.IsShown and pin:IsShown() then
+			return true
+		end
+	end
+	return false
 end
 
 -- A quest's area: the game's, when it has a POI for the quest on this map.
@@ -186,9 +209,9 @@ local function drawGlow(ui, id, w, h, n, kind)
 	return n
 end
 
--- Everything ours on the map for ctx: the pick's marks, then the hovered quest's (none when it is the pick), each by
--- db.mapAreas; st: the game's super-tracked quest.
-local function draw(ctx, w, h, hov, st)
+-- Everything ours on the map for ctx: the pick's (sel) marks, then the hovered quest's (none when it is the pick), each
+-- by db.mapAreas; st: the game's super-tracked quest.
+local function draw(ctx, w, h, hov, st, sel)
 	for _, b in pairs(blobs) do
 		if b then
 			b:DrawNone()
@@ -207,8 +230,9 @@ local function draw(ctx, w, h, hov, st)
 			n = drawGlow(ctx.ui, id, w, h, n, kind)
 		end
 	end
-	marks(ctx.sel, "pick")
-	if hov and hov ~= ctx.sel then
+	marks(sel, "pick")
+	M.picked = n
+	if hov and hov ~= sel then
 		marks(hov, "hover")
 	end
 	hideGlows(n + 1)
@@ -221,6 +245,9 @@ end
 function M.Clear(drop)
 	if drop then
 		M.hover = nil
+		if ns.MapPing.mode == "pulse" then
+			ns.MapPing.Stop() -- a pulse still waiting: none when the window opens again
+		end
 	end
 	if last.id == nil then
 		return
@@ -237,6 +264,9 @@ function M.Sync(ctx, force)
 	local w = D.saved and D.Map()
 	local sc = w and w.ScrollContainer
 	local child = sc and sc.Child
+	if child and ns.MapPing.mode == "pulse" then
+		ns.MapPing.Pulse() -- a tracker click's pulse, ticked while docked (UI/Frame/MapPing.lua)
+	end
 	local id = child and ctx and ctx.ui and w:GetMapID()
 	if not (id and id == ctx.ui) then
 		M.Clear()
@@ -245,14 +275,23 @@ function M.Sync(ctx, force)
 	local cw, ch = child:GetWidth(), child:GetHeight()
 	local hov = ns.MapHover() == "on" and M.hover or nil
 	local st = superTracked() -- read each tick: a change of the game's super-tracked quest redraws
-	if not force and last.id == id and last.sel == ctx.sel and last.model == ns.M and last.hover == hov
+	local sel = ns.SwapView() ~= "list" and ctx.sel or nil -- Swap's Back: no pick marks (the user, 16 Dec 2026)
+	if not force and last.id == id and last.sel == sel and last.model == ns.M and last.hover == hov
 		and last.w == cw and last.h == ch and last.st == st then
 		return
 	end
-	last.id, last.sel, last.model, last.hover, last.w, last.h, last.st = id, ctx.sel, ns.M, hov, cw, ch, st
+	last.id, last.sel, last.model, last.hover, last.w, last.h, last.st = id, sel, ns.M, hov, cw, ch, st
 	build(child)
 	host:Show()
-	draw(ctx, cw, ch, hov, st)
+	draw(ctx, cw, ch, hov, st, sel)
+end
+
+-- The pick's glow lifted to v (0 its rest, 1 full): UI/Frame/MapPing.lua's pulse, each frame while it eases.
+function M.Lift(v)
+	M.lift = v
+	for i = 1, last.id and M.picked or 0 do
+		glows[i]:SetAlpha(alpha("pick"))
+	end
 end
 
 -- A setting changed (Settings/Settings.lua's PICKS): redraw at once.

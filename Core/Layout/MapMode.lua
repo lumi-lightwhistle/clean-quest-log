@@ -91,22 +91,21 @@ L.bz = {
 -- draw.
 L.mm.marks = { level = 2007, glow = 60, max = 400 }
 
--- The turn-in on the map (UI/Frame/MapPing.lua; the turn-in click round, 14 Dec 2026), in pin units (a frame scaled
--- `pin` / the canvas's scale x the game's pin scale, as Blizzard's MapPinPingTemplate, so it keeps its size at any zoom):
--- `ring`, the ping's ring (Blizzard's Expand, 50 grown 0.5 to 1.2; larger and added here: the game's size read faint on
--- a bright zone map in game), grown from `from` to `to` over `grow` s while it blinks twice (`blink`: its
--- DriverAnimation's four fades of `dur` s, starting `at`: in, out, in, out), `loops` times (the user, 14 Dec: "the ping
--- twice at max ... not too overdone", so once: two pings, not the game's four), every time x `pace` ("slow it down by
--- about 1/5"); `glow`, the game's POI glow
--- under the NPC (its LinkGlow is 75 round a 20 button; two added copies here), at `glowA`; `disc` / `mark`, the game's
--- turn-in POI where Questie draws no finisher pin (greyed to `notReady` while the quest isn't ready); `levels`, the
--- canvas levels when the game's pin level manager can't be read (its QUEST_PING; the glow over the quest blob); `wait`,
--- how long a ping waits for its map (s); `every`, how often Questie's finisher pins are looked for (s); `max`, spots at
--- most (one per finisher spawn).
-L.mm.ping = { pin = 0.65, ring = 64, from = 0.5, to = 1.5, grow = 0.575, loops = 1, pace = 1.2,
+-- The ping on the map (UI/Frame/MapPing.lua; the turn-in click round, 14 Dec 2026), in pin units (a frame scaled `pin` /
+-- the canvas's scale x the game's pin scale, as Blizzard's MapPinPingTemplate: its size kept at any zoom): `ring`, its
+-- Expand ring (50 there, grown 0.5 to 1.2; larger here: the game's read faint on a bright map), grown `from` to
+-- `to` over `grow` s while it blinks twice (`blink`: its DriverAnimation's fades of `dur` s at `at`), `loops` times (the
+-- user: "the ping twice at max ... not too overdone"), every time x `pace` (16 Dec, the user: it comes and goes too
+-- quickly to see; about 2.1 s); `glow`, the game's POI glow under the NPC (two added) at `glowA`; `disc` / `mark`, the
+-- game's turn-in POI where Questie draws no finisher (solid grey, unglowed, till ready); `levels`, canvas
+-- levels when the game's can't be read; `wait`, a ping's wait for its map (s); `every`, how often Questie's pins
+-- are looked for (s); `max`, finishers at most. `soft`, a tracker click's pulse on an in-progress quest's icons (the
+-- tracker ping round, 16 Dec 2026): `str` its peak, `size` of the ring, `max` icons; the pick's glow full for `hold` s
+-- (the ping's length), then eased to its rest over `settle` s.
+L.mm.ping = { pin = 0.65, ring = 64, from = 0.5, to = 1.5, grow = 0.575, loops = 1, pace = 1.8,
 	blink = { dur = 0.2, at = { 0, 0.45, 0.575, 0.95 } },
-	glow = 64, glowA = 1, disc = 24, mark = 24, notReady = 0.6, levels = { ping = 2019, glow = 2010 }, wait = 4,
-	every = 0.25, max = 4 }
+	glow = 64, glowA = 1, disc = 32, mark = 32, levels = { ping = 2019, glow = 2010 }, wait = 4,
+	every = 0.25, max = 4, soft = { str = 0.4, size = 0.55, max = 40, hold = 2.1, settle = 0.8 } }
 
 -- Swap's open and back (UI/Frame/SwapMotion.lua, SwapPress.lua; the user's picks, 15 Dec 2026): seconds, units, shares
 -- of the time (`seam`: of progress); tint = gradient left, right, plain, white alphas (hover: ListRows'

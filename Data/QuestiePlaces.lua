@@ -254,20 +254,13 @@ function Q.Loaded()
 	return type(rawget(_G, "Questie")) == "table"
 end
 
--- True when Questie keeps quest id's map icons glowing itself: its "always glow" option (Questie.db.profile
--- .alwaysGlowMap) on and id its tracker's focused quest (Questie.db.char.TrackerFocus: a quest ID, or "questID index"
--- for one objective). Read only, through rawget (indexing an AceDB database can make a section): nothing written.
+-- True when Questie keeps quest id's map icons glowing itself: its "Map Icons Glow" option (Questie.db.profile
+-- .alwaysGlowMap, on by default) glows every quest's objective icons (QuestieFrame.lua's _ApplyBaseGlow), not only its
+-- tracker's focused one (the tracker ping round, 16 Dec 2026: ours sat on Questie's for nearly every pick). Read only,
+-- through rawget (indexing an AceDB database can make a section): nothing written.
 function Q.GlowsQuest(id)
 	local qt = rawget(_G, "Questie")
 	local db = type(qt) == "table" and rawget(qt, "db")
 	local prof = type(db) == "table" and rawget(db, "profile")
-	local char = type(db) == "table" and rawget(db, "char")
-	if not (id and type(prof) == "table" and rawget(prof, "alwaysGlowMap") and type(char) == "table") then
-		return false
-	end
-	local f = rawget(char, "TrackerFocus")
-	if type(f) == "string" then
-		f = tonumber(f:match("^%s*(%d+)"))
-	end
-	return f == id
+	return id ~= nil and type(prof) == "table" and rawget(prof, "alwaysGlowMap") and true or false
 end

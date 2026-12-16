@@ -27,9 +27,10 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - `profile.py --write-budget` only lowers (`--raise A --reason T`); lints `art`, `savedkeys`, `unused` (allowlists
   in `prereview.py`); `tools/space.py`; workflow.md "Keeping it lean". Title knots removed (the user's OK).
 
-## Tracker click (16 Dec, uncommitted)
-- Slot = the game's canvas (697 x 465), the map at the window's Scale; refresh only if the view doesn't fit (presize
-  gone); OpenQuest picks before showing; no 946; goldens redone. In game: 33-51 ms (was 92-140); 90% ok. Not: combat.
+## Tracker click (16 Dec): map ping, glow (`40-tracker-ping`)
+- No game pin: soft pulse on Questie's icons (ready: full), rings sized by gap to the quest's nearest icon;
+  also a Swap list click opening a page; glow 1, then 70%, none while Questie glows; Back clears ours; not-ready
+  turn-in solid grey, unglowed; ping pace 1.8 (~2.1 s). In game; not combat.
 
 ## Next
 - The user's review of all of Map mode. Codex's cleanup inspection is still owed. Push only when asked.

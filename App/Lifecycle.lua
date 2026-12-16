@@ -237,5 +237,9 @@ function ns.OpenQuest(questID)
 	local ok = ns.PickQuest(questID, true) -- shut: the selection and Swap's view only (no draw while hidden)
 	ns.listReveal = ok and not ns.frame:IsShown() or nil
 	ns.Show()
-	return ok and S.sel == questID and ns.frame:IsShown() and true or false
+	ok = ok and S.sel == questID and ns.frame:IsShown() and true or false
+	if ok then
+		ns.PulseQuest(questID) -- a tracker's click: its place found on the docked map (UI/Frame/MapPing.lua)
+	end
+	return ok
 end

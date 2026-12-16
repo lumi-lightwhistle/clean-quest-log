@@ -197,7 +197,9 @@ ns.C = {
 	-- the blob's fill and border alphas (0-255, as QuestPOIFrame takes them); the pick's are Blizzard's own
 	markBlob = { pick = { 128, 192 }, hover = { 80, 140 } },
 	markGlow = { 1, 0.886, 0.47 }, -- the soft glow on each spawn point (the mock's .glow, rgba(255, 226, 120))
-	markGlowAlpha = { pick = 1, hover = 0.7 }, -- the picked quest's glow a little stronger than a hovered one's
+	-- the glows' alphas: the pick's at rest, full (`pulse`) while a tracker click's pulse plays (the user's picks, 16 Dec
+	-- 2026: "stays, faint", 70%); a hovered row's
+	markGlowAlpha = { pick = 0.7, pulse = 1, hover = 0.7 },
 
 ----------------------------------------
 -- Popups

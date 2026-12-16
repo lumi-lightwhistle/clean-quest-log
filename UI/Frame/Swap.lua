@@ -60,13 +60,16 @@ function ns.SwapBack()
 	ns.SwapAfterDraw()
 end
 
--- A pick (a list click, OpenQuest, the row menu): selects the quest and, with swap, opens its page, in one draw.
+-- A pick (a list click, OpenQuest, the row menu): selects the quest and, with swap, opens its page, in one draw; the
+-- page opened: the tracker click's ping on the map (UI/Frame/MapPing.lua; the user, 16 Dec 2026).
 function ns.PickQuest(id, force)
 	local moved = ns.OpenSwap(true)
 	local ok = ns.SelectQuest(id, force or moved)
 	ns.SwapAfterDraw()
 	if moved and not ok then
 		ns.Relayout()
+	elseif moved then
+		ns.PulseQuest(id)
 	end
 	return ok
 end

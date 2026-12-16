@@ -65,14 +65,14 @@ F: maxBtn, mmBand, mmNav, mmCrumbSlot, mmFilterSlot, mmCrumbKey, mmMap, mode
 - **Switching** L195: ns.ApplyMode L201
 - **Rendering** L228: ns.RenderMapBand L231
 
-## UI/Frame/Swap.lua (180 lines)
+## UI/Frame/Swap.lua (183 lines)
 Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and swapOpen, CQL-session-prompts/29-map-mode/site/mm.js): with
   Map mode's "Where the picked quest goes" on "swap" the panel shows the list alone; picking a quest puts its page in the list's place (the...
 F: swapOr, swapMouse, swapWhere, swapBack
 - **The view** L14: ns.SwapView L17, ns.SwapOpen L25, relayout L30
-- **Opening and going back** L39: ns.OpenSwap L42, ns.SwapBack L54, ns.PickQuest L64
-- **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack)** L75: onRightUp L86, armRightClick L94, backTip L108, buildHint L116
-- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L137: buildBack L139, ns.PlaceSwap L154
+- **Opening and going back** L39: ns.OpenSwap L42, ns.SwapBack L54, ns.PickQuest L65
+- **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack)** L78: onRightUp L89, armRightClick L97, backTip L111, buildHint L119
+- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L140: buildBack L142, ns.PlaceSwap L157
 
 ## UI/Frame/SwapPress.lua (273 lines)
 the presses that go with Swap's motion (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "press both; squeeze row subtle; right-click btn + page
@@ -128,13 +128,13 @@ the game's quest panel (QuestMapFrame, Forever's quest log: the world map's side
 - **Parking** L15: points L21, D.Locked L30, parkable L35, isParked L41, D.Parked L46, D.PanelShown L51, park L56, D.Park L68, D.Unpark L76
 - **The map's own parts while docked** L96: D.RightGap L100, D.HideChrome L115, D.Sync L124
 
-## UI/Frame/MapDockWatch.lua (343 lines)
+## UI/Frame/MapDockWatch.lua (344 lines)
 Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole), opening through the game, the watch while docked (the game's
   panel layout moving or resizing it, the game shutting or maximising it, a request opening its quest panel: parked, MapDockPanel.lua), and...
 - **Focus** L10: D.ViewFor L13, D.Focus L18
 - **Opening and the watch (a driver frame's OnUpdate while opening or docked)** L26: watching L30, take L42, D.KeepView L57, D.Open L62, D.Close L89,
-  shutAfterCombat L128, lockWait L147, D.Tick L175
-- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L265: D.Render L269, D.Note L303, D.Redock L321, D.Reopen L338
+  shutAfterCombat L129, lockWait L148, D.Tick L176
+- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L266: D.Render L270, D.Note L304, D.Redock L322, D.Reopen L339
 
 ## UI/Frame/MapDockOnce.lua (53 lines)
 whether the docked map's view is already what a fresh set would make (lean-down SP1, the user's "skip when unchanged", 16 Dec 2026). D.Refresh

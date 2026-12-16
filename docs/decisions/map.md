@@ -114,6 +114,15 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   docking makes no new zoom levels; "Window shrinks" (4 x 2.33 units) picked over a wider panel. A tracker's click:
   33-51 ms in its frame (was 92-140), none of it a map set.
 
+- 16 Dec, the user's picks (`..\CQL-session-prompts\40-tracker-ping`): a tracker click (`ns.OpenQuest`), where the
+  map shows no quest pin of the game's for the quest (so its ping found nothing): in progress, a soft pulse on every
+  Questie icon (strength 40%, size 55% of the turn-in ping); ready, the full ping on its finisher pins. No new icons;
+  the turn-in line unchanged. The pick's glow: full during the pulse, then 70%, kept. Voice "Yes": no glow of ours
+  while Questie's alwaysGlowMap is on (it glows every quest, not only its focus). In game: Duskwood showed no
+  game quest pins at all, though `GetQuestsOnMap` lists classic quests, so the test is the pin (`M.GamePin`).
+  Then ("Yes"): Back clears our glow, turn-in mark; a not-ready turn-in POI is solid grey, unglowed, 32.
+  Then: Swap list click opening page pings; 2.1 s; rings: gap.
+
 ## The XP bar in the game's look (14 Dec 2026)
 - 14 Dec, the user: the hover showed the game's blue area and our glow together, which was hard to follow. Now one
   setting, "Show quest areas with: Questie / Blizzard / Both", applied the same way to the picked and the hovered
