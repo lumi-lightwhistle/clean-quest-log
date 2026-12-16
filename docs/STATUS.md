@@ -15,7 +15,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - Not in game: the rewards (medallions 24, pinned on a plate, soft rules, rep switch; 15 Dec); combat.
 
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
-- Built: SP1-4, SP6 (1d8ddae), SP7, ST2-ST4, CO1-CO3, CO4 (0bd3f0f), CO5 (f8ea912), AR1, AR3 (not the plate), DO1-DO5, TT1-TT4; idle: 192 to 6 API calls/s.
+- Built: SP1-4, SP6 (1d8ddae), SP7, ST2-ST4, CO1-CO3, CO4 (0bd3f0f), CO5 (f8ea912), AR1, AR3 (not the plate), DO1-DO5, TT1-TT4, TT6; idle: 192 to 6 API calls/s.
 - In game (16 Dec, after a restart): `/cql check` all pass, no error; ST1's probe, CO4-CO6, AR3's TGAs seen. Not yet: ST3 in a fight.
 - SP5 (uncommitted): the model signs itself; XP ticks read the player only; one login layering walk; no Questie:
   warm at once; atlases cached; `Data/SnapshotLive.lua` split off. Stub: all reads 6299 to 4363. Reviewed. In game:
@@ -23,7 +23,6 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - ST1 (5d4caf2): errors kept (last 8) and listed by `/cql check`; every step and per-frame driver guarded.
 - CO6: gone, the hidden places header and the footer's plate (the XP bar covers it); 10 goldens new. A17: the
   elite icon the game's atlas (no tex-coord carry-over in game); 7 goldens; `EliteIcon.tga` deleted.
-- Next: TT6 (Claude reviews).
 
 ## Bloat guards (bb64276): `CQL-session-prompts/39-bloat-guards/BRIEF.md`; workflow.md "Keeping it lean"
 
