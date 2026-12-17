@@ -3,7 +3,8 @@ prints only what fails, and one summary line.
 
 Usage: python tools/prereview.py          check_lua, check_toc, make_art --check, runtests, the perf budget
                                           (tools/profile.py --check), the repo map (rewritten when stale), the tools'
-                                          self-tests (check_lua, check_toc, shotdiff, locals, profile) and the lints
+                                          self-tests (check_lua, check_toc, shotdiff, locals, profile,
+                                          release, zipcheck) and the lints
        python tools/prereview.py --full   the same, then tools/break_check.py (every suite shown failing once; it
                                           rewrites tests/break-log.txt)
 
@@ -647,6 +648,7 @@ COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.
             ("self check_lua", "tools/check_lua.py", "--self-test"), ("self check_toc", "tools/check_toc.py", "--self-test"),
             ("self shotdiff", "tools/shotdiff.py", "--self-test"), ("self locals", "tools/locals.py", "--self-test"),
             ("self profile", "tools/profile.py", "--self-test"),
+            ("self release", "tools/release.py", "--self-test"), ("self zipcheck", "tools/zipcheck.py", "--self-test"),
             ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check"),
             ("map", "tools/repomap.py", "--check")]
 

@@ -1,6 +1,7 @@
-# Packaging config, passed to the packager by the Package workflow (-m). The add-on is the
-# repository root: CleanQuestLog.toc and its Lua folders, and Media/. Everything else is
-# listed here to keep it out of the zip.
+# Packaging config for the BigWigs packager (-m), used by CI's zip job and the Release workflow (docs/RELEASING.md).
+# The add-on is the repository root: CleanQuestLog.toc, its Lua folders and Media/. Everything else is listed here
+# to keep it out of the zip (the packager already skips dot folders and files git ignores); tools/zipcheck.py fails
+# on anything else that gets in.
 package-as: CleanQuestLog
 
 ignore:
@@ -14,6 +15,7 @@ ignore:
   - CLAUDE.md
   - AGENTS.md
 
+# The Release workflow writes the whole changelog here first (tools/release.py --changelog); CurseForge shows it.
 manual-changelog:
   filename: CHANGELOG.md
   markup-type: markdown

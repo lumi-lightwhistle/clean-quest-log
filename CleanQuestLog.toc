@@ -2,7 +2,7 @@
 ## Title: Clean Quest Log
 ## Notes: A clean, classic quest log: list, parchment page, XP bar and quest chain drawer.
 ## Author: Jack
-## Version: 0.1.0
+## Version: dev
 ## Category: Quests
 ## SavedVariables: CleanQuestLogDB
 ## SavedVariablesPerCharacter: CleanQuestLogCharDB

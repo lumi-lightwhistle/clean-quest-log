@@ -1,0 +1,246 @@
+"""The next release's version and changelog, from the titles of the commits on main since the last release
+(docs/RELEASING.md). Run by the Release workflow and, as a preview, by CI's zip job; read only, apart from --changelog.
+
+Usage: python tools/release.py [--kind release|beta] [--version X.Y.Z] [--pr-title TITLE] [--pr-body TEXT]
+                               [--changelog FILE] [--github-output FILE] [--self-test]
+
+- The last release is the newest `vX.Y.Z` tag on HEAD's history; before the first one, the commit BASE (main when the
+  pipeline was set up, 17 Dec 2026, nothing ever released) and the newest version heading in CHANGELOG.md.
+- Commits are read with --first-parent, so a PR counts once by its title (squash-merged: the title is the commit).
+  `feat` lines go under New, `fix` under Fixed, `perf` under Faster; other types (docs, chore, ci, refactor, test)
+  are not for players and stay out. A title like `fix(map): a pick shows at once (#12)` becomes "A pick shows at once".
+- The next version: before 1.0, a feat or a `!` (breaking) raises the minor number, anything else the patch; from 1.0,
+  `!` raises the major, feat the minor. --version sets it by hand (the first CurseForge release, say 1.0.0). A beta
+  is the next version plus `-beta.N`. No player-facing line since the last release: exit 1 (nothing to release).
+- A big PR may list more lines for players in its description, each on its own line as `- feat: ...` (or fix, perf):
+  the squash commit's body is the PR's description, so they count with its title.
+- --pr-title (and --pr-body) add a would-be commit on top (CI's preview of "if you release after this PR").
+- --changelog writes the whole changelog: this version, then every earlier tagged release (betas left out), then
+  CHANGELOG.md's own text (the versions before the pipeline). The packager ships it and CurseForge shows it.
+- Prints `version`, `tag` and the version's notes; --github-output also appends them to that file.
+"""
+import datetime
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BASE = "fcedfc6a366895b06d07937fc49d69c27b9c8752"
+SECTIONS = [("feat", "New"), ("fix", "Fixed"), ("perf", "Faster")]
+TITLE = re.compile(r"^(?P<type>[a-z]+)(?:\([^)]*\))?(?P<bang>!)?:\s*(?P<text>.+?)\s*$")
+TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$")
+
+
+def git(*args, cwd=ROOT):
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                          check=True).stdout
+
+
+def parse(title):
+    """(type, breaking, line for players) of a conventional title, or None."""
+    m = TITLE.match(title.strip())
+    if not m:
+        return None
+    text = re.sub(r"\s*\(#\d+\)$", "", m.group("text"))
+    return m.group("type"), bool(m.group("bang")) or "BREAKING CHANGE" in title, text[:1].upper() + text[1:]
+
+
+def tags(cwd):
+    """Every vX.Y.Z[-beta.N] tag on HEAD's history, newest first: [(name, (x, y, z), beta or None)]."""
+    out = []
+    for name in git("tag", "--merged", "HEAD", "--list", "v*", cwd=cwd).split():
+        m = TAG.match(name)
+        if m:
+            out.append((name, tuple(int(m.group(i)) for i in (1, 2, 3)), int(m.group(4)) if m.group(4) else None))
+    return sorted(out, key=lambda t: (t[1], t[2] is None, t[2] or 0), reverse=True)
+
+
+def titles(since, until, cwd):
+    """[(title, body)] of the first-parent commits, newest first."""
+    rng = "%s..%s" % (since, until) if since else until
+    out = git("log", "--first-parent", "--format=%s%x1f%b%x1e", rng, cwd=cwd)
+    return [tuple((c.split("\x1f") + [""])[:2]) for c in (x.strip("\n") for x in out.split("\x1e")) if c.strip()]
+
+
+def extra(body):
+    """The `- feat: ...` lines of a commit's body (a PR's description)."""
+    return [m.group(1) for m in re.finditer(r"^- ((?:feat|fix|perf)\b.*)$", body or "", re.M)]
+
+
+def notes(commits):
+    """{section: [lines]} and whether any is breaking, from (title, body) newest first, listed oldest first."""
+    got, breaking = {}, False
+    for title, body in reversed(commits):
+        for line in [title] + extra(body):
+            p = parse(line)
+            if not p:
+                continue
+            breaking |= p[1]
+            for typ, head in SECTIONS:
+                if p[0] == typ:
+                    got.setdefault(head, []).append(p[2])
+    return got, breaking
+
+
+def render(version, date, got):
+    out = ["## %s (%s)" % (version, date), ""]
+    for _, head in SECTIONS:
+        if got.get(head):
+            out += ["### " + head, ""] + ["- " + line for line in got[head]] + [""]
+    return "\n".join(out)
+
+
+def bump(last, got, breaking):
+    x, y, z = last
+    if x == 0:
+        return (0, y + 1, 0) if breaking or got.get("New") else (0, y, z + 1)
+    if breaking:
+        return (x + 1, 0, 0)
+    return (x, y + 1, 0) if got.get("New") else (x, y, z + 1)
+
+
+def history_text(cwd):
+    """CHANGELOG.md without its title: the versions before the pipeline."""
+    path = Path(cwd) / "CHANGELOG.md"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    return re.sub(r"\A# Changelog\s*", "", text).strip()
+
+
+def plan(cwd=ROOT, kind="release", version=None, pr_title=None, pr_body=None, today=None):
+    """{version, tag, notes, changelog}; raises SystemExit when there is nothing to release."""
+    today = today or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    all_tags = tags(cwd)
+    releases = [t for t in all_tags if t[2] is None]
+    known = subprocess.run(["git", "cat-file", "-e", BASE + "^{commit}"], cwd=cwd, capture_output=True)
+    base = BASE if known.returncode == 0 else None  # the start of the first release's notes
+    if releases:
+        since, last = releases[0][0], releases[0][1]
+    else:
+        m = re.search(r"^## (\d+)\.(\d+)\.(\d+)", history_text(cwd), re.M)
+        last = tuple(int(g) for g in m.groups()) if m else (0, 0, 0)
+        since = base
+    lines = titles(since, "HEAD", cwd)
+    if pr_title:
+        lines.insert(0, (pr_title, pr_body or ""))
+    got, breaking = notes(lines)
+    if not got and not version:
+        raise SystemExit("Nothing for players since %s: no feat, fix or perf titles." % (since or "the start"))
+    if version:
+        if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+            raise SystemExit("--version must look like 1.2.3, not %r" % version)
+        nxt = version
+    else:
+        nxt = "%d.%d.%d" % bump(last, got, breaking)
+    if kind == "beta":
+        n = max([t[2] for t in all_tags if t[2] is not None and "%d.%d.%d" % t[1] == nxt] + [0]) + 1
+        nxt = "%s-beta.%d" % (nxt, n)
+    if any(t[0] == "v" + nxt for t in all_tags):
+        raise SystemExit("v%s is already released." % nxt)
+    section = render(nxt, today, got)
+    parts = ["# Changelog", "", section]
+    for i, (name, _, _) in enumerate(releases):  # every earlier release, newest first, from the commits between tags
+        prev = releases[i + 1][0] if i + 1 < len(releases) else base
+        date = git("log", "-1", "--format=%cs", name, cwd=cwd).strip()
+        parts.append(render(name[1:], date, notes(titles(prev, name, cwd))[0]))
+    hist = history_text(cwd)
+    if hist:
+        parts.append(hist + "\n")
+    return {"version": nxt, "tag": "v" + nxt, "notes": section, "changelog": "\n".join(parts)}
+
+
+def main(argv):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--kind", choices=["release", "beta"], default="release")
+    ap.add_argument("--version")
+    ap.add_argument("--pr-title")
+    ap.add_argument("--pr-body")
+    ap.add_argument("--changelog")
+    ap.add_argument("--github-output")
+    ap.add_argument("--self-test", action="store_true")
+    a = ap.parse_args(argv)
+    if a.self_test:
+        return self_test()
+    p = plan(kind=a.kind, version=a.version or None, pr_title=a.pr_title or None,
+             pr_body=a.pr_body)
+    if a.changelog:
+        Path(a.changelog).write_text(p["changelog"], encoding="utf-8", newline="\n")
+    print("version=%s\ntag=%s\n\n%s" % (p["version"], p["tag"], p["notes"]))
+    if a.github_output:
+        with open(a.github_output, "a", encoding="utf-8", newline="\n") as f:
+            f.write("version=%s\ntag=%s\nnotes<<NOTES_END\n%s\nNOTES_END\n" % (p["version"], p["tag"], p["notes"]))
+    return 0
+
+
+def self_test():
+    """A made-up repo: titles to sections, the bumps, betas, a tag's own section, nothing-to-release."""
+    fails = []
+
+    def check(what, got, want):
+        if got != want:
+            fails.append("%s: got %r, want %r" % (what, got, want))
+
+    with tempfile.TemporaryDirectory() as d:
+        env = dict(os.environ, GIT_AUTHOR_DATE="2026-12-20T10:00:00Z", GIT_COMMITTER_DATE="2026-12-20T10:00:00Z",
+                   GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")  # no signing or hooks from this machine
+
+        def run(*args):
+            subprocess.run(args, cwd=d, check=True, capture_output=True, env=env)
+
+        def commit(title):
+            run("git", "commit", "-q", "--allow-empty", "-m", title)
+
+        run("git", "init", "-q")
+        run("git", "config", "user.email", "t@example.com")
+        run("git", "config", "user.name", "t")
+        Path(d, "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.0 (2026-12-09)\n\nThe first version.\n",
+                                           encoding="utf-8")
+        run("git", "add", "-A")
+        commit("chore: start")
+        commit("docs: notes")
+        try:
+            plan(d)
+            fails.append("only docs and chore since the start: want nothing to release")
+        except SystemExit:
+            pass
+        commit("fix(map): a pick shows at once (#3)")
+        p = plan(d)
+        check("fix before 1.0", p["version"], "0.1.1")
+        check("fix line", "- A pick shows at once" in p["notes"], True)
+        run("git", "commit", "-q", "--allow-empty", "-m", "feat: Map mode", "-m",
+            "Why it changed.\n\n- feat: the chain over the map\n- fix: a row's hover\n* fix: a squashed commit")
+        commit("perf: idle calls down")
+        p = plan(d)
+        check("feat before 1.0", p["version"], "0.2.0")
+        check("sections in order", re.findall(r"### (\w+)", p["notes"]), ["New", "Fixed", "Faster"])
+        check("lines from the body", ["- The chain over the map" in p["notes"], "- A row's hover" in p["notes"],
+                                      "squashed" in p["notes"]], [True, True, False])
+        check("history kept", p["changelog"].rstrip().endswith("The first version."), True)
+        check("beta", plan(d, kind="beta")["version"], "0.2.0-beta.1")
+        run("git", "tag", "v0.2.0-beta.1")
+        check("second beta", plan(d, kind="beta")["version"], "0.2.0-beta.2")
+        check("by hand", plan(d, version="1.0.0")["version"], "1.0.0")
+        run("git", "tag", "v1.0.0")
+        commit("fix: after one")
+        p = plan(d, pr_title="feat!: new save format")
+        check("breaking after 1.0", p["version"], "2.0.0")
+        check("earlier release's section", "## 1.0.0 (2026-12-20)" in p["changelog"], True)
+        check("its lines", p["changelog"].count("- Map mode"), 1)
+        check("betas left out", "beta" in p["changelog"], False)
+        check("plain fix after 1.0", plan(d)["version"], "1.0.1")
+        try:
+            plan(d, version="1.0.0")
+            fails.append("v1.0.0 exists: want a refusal")
+        except SystemExit:
+            pass
+    for f in fails:
+        print(f)
+    print("release self-test: %s" % ("FAILED" if fails else "ok"))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

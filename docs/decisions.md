@@ -42,6 +42,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Open deviations (BUILD-NOTES): `header.md` (From M1); `page.md` (From M4); `app.md` (M5); `settings.md` (the
   untested risk).
 - Themes (10 Dec 2026): `process.md` (GitHub); parts in the archive.
+- Releasing (17 Dec 2026): `process.md`.
 - Panes: "P · C0 on frame plate" (11 Dec 2026): `frame.md`; parts in the archive.
 - Build 1: headers (11 Dec 2026): `header.md`; `list.md` (item 6); parts in the archive.
 - Build 2: chain and tray (12 Dec 2026): `chain.md`; parts in the archive.

@@ -1,8 +1,15 @@
 version: 2
 updates:
+  # The actions the workflows use, all in one PR a month, each version at least a week old. The PR merges itself
+  # once the checks pass (workflows/dependabot-merge.yml).
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
     commit-message:
       prefix: "ci"
