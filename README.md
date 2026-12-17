@@ -1,4 +1,16 @@
-![Clean Quest Log. Your quests and the world map in one window: what to do, where to go, and what it pays. For WoW Forever. Works best with Questie. Top: pick a quest, and its page opens beside the map. Bottom: click its quest chain to see every step, over the map.](docs/readme/hero.jpg)
+<div align="center">
+
+# Clean Quest Log
+
+**Your quests and the world map in one window: what to do, where to go, and what it pays.**
+
+For WoW Forever. Works best with Questie.
+
+![Clean Quest Log in the game: a click on a quest in the list opens its page beside the map, a click on its quest chain shows every step over the map, and a right-click on the page goes back to the list.](docs/readme/hero.webp)
+
+*Pick a quest, open its chain, right-click to go back*
+
+</div>
 
 ## Before and after
 The game's own map and quest log, then Clean Quest Log: the same quest, in the same spot.
