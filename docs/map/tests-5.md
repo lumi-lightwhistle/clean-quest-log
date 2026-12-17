@@ -82,7 +82,7 @@ random: a few short sessions of random steps, weighted toward what users do most
   rows, selecting and opening quests, Up and Down, the game's events, a setting changed, combat, Swap's Back, the chain's button and a step...
 - L157 [built] ("random session %d: %d steps of clicks
 
-### tests/test_redirect.lua (491 lines, 19 tests)
+### tests/test_redirect.lua (519 lines, 20 tests)
 redirect: all roads lead here (App/Redirect.lua, 15 Dec 2026). Every way the game opens its quest log (the world map's quest panel, the quest popup) opens this
   window at the quest with the map docked and the game's panel parked (UI/Frame/MapDockPanel.lua): the trackers' clicks and "Show quest...
 - L211 a tracker's click opens the window at the quest with the map docked, the game's panel parked
@@ -90,17 +90,18 @@ redirect: all roads lead here (App/Redirect.lua, 15 Dec 2026). Every way the gam
 - L242 the map docks after a click even when the game left its panel open from before (the shut-map bug)
 - L259 a click with the window open and its map docked: the quest follows, the map stays docked
 - L270 View in quest log opens the window at the quest and shuts the game's popup
-- L283 Questie: a quest selected, then the map opened through the client, opens the window with the map
-- L303 the quest giver's portrait the game hangs off the map's edge is parked with the panel, and put back
-- L318 closing gives the game's map back at the game's own size for its state (the panel shut while docked)
-- L330 in combat '!' with the window open shuts the window and doesn't reopen it the same frame
-- L346 the '!' button (ToggleQuestLog) opens the window with the map, and shuts both again
-- L361 M: with the panel's setting on it opens this window; off, the game's plain map; with the window open, both shut
-- L386 the map's shrink and side-panel buttons open this window instead of the game's panel
-- L407 OpenQuestLog from anyone (no hook of its own) is caught on the next frame
-- L418 a plain map (Show on map, a waypoint) stays the game's
-- L431 a quest the list leaves out opens the window as it was (never the game's log)
-- L443 in combat: a click opens the window with the map docked; the popup stays the game's; nothing refused
-- L467 with the gamepad UI on, requests stay the game's
-- L479 installed once at login: six hooks, three OnShow watches; a client without the world map hooks nothing
-- L486 without WorldMapFrame (the other suites' stub) nothing is hooked
+- L283 every way in pings the quest as a tracker's click does, View in quest log with the window open too
+- L311 Questie: a quest selected, then the map opened through the client, opens the window with the map
+- L331 the quest giver's portrait the game hangs off the map's edge is parked with the panel, and put back
+- L346 closing gives the game's map back at the game's own size for its state (the panel shut while docked)
+- L358 in combat '!' with the window open shuts the window and doesn't reopen it the same frame
+- L374 the '!' button (ToggleQuestLog) opens the window with the map, and shuts both again
+- L389 M: with the panel's setting on it opens this window; off, the game's plain map; with the window open, both shut
+- L414 the map's shrink and side-panel buttons open this window instead of the game's panel
+- L435 OpenQuestLog from anyone (no hook of its own) is caught on the next frame
+- L446 a plain map (Show on map, a waypoint) stays the game's
+- L459 a quest the list leaves out opens the window as it was (never the game's log)
+- L471 in combat: a click opens the window with the map docked; the popup stays the game's; nothing refused
+- L495 with the gamepad UI on, requests stay the game's
+- L507 installed once at login: six hooks, three OnShow watches; a client without the world map hooks nothing
+- L514 without WorldMapFrame (the other suites' stub) nothing is hooked

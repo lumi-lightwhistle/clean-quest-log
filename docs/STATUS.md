@@ -25,14 +25,14 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
 - Built: SP1-4, SP6 (1d8ddae), SP7, ST2-ST4, CO1-CO3, CO4 (0bd3f0f), CO5 (f8ea912), AR1, AR3 (not the plate), DO1-DO5, TT1-TT4, TT6; idle: 192 to 6 API calls/s.
 - In game (16 Dec): all pass; ST1's probe, CO4-CO6, AR3's TGAs seen. Not yet: ST3 in a fight.
-- SP5 (0e820e2): the model signs itself; `Data/SnapshotLive.lua`. In game: all pass. Not seen: an XP gain.
-- ST1 (5d4caf2): `/cql check` lists the last 8 errors; every step and driver guarded.
+- SP5 (0e820e2): the model signs itself (no XP gain seen). ST1 (5d4caf2): `/cql check` lists the last 8 errors.
 
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`
 
 ## Tracker click: ping, glow (decisions/map.md; round closed 17 Dec)
 - Ring 90, 80%; one set of rings (the game's pin, else Questie's); near icons once; escort/extra spots pick the map.
 - 3 smooth pulses from near the spot (2.6 s), every ping; crowds soft (65%, shrunk, fainter when many). In game.
+- Blizzard's tracker: all clicks open ours, ping, draw once (17 Dec, in game).
 
 ## Next
 - The user's review of all of Map mode. Push only when asked.

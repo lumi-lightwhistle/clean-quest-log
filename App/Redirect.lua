@@ -77,12 +77,16 @@ local function take(questID, how)
 		ns.MapDock.KeepView() -- the map the game was asked for stays in view
 	end
 	local id = tonumber(questID)
-	if not (id and id > 0 and ns.OpenQuest(id)) then
+	local opened = id and id > 0 and ns.OpenQuest(id)
+	if not opened then
 		ns.Show() -- no quest, or one the list leaves out: the window as it was
 	end
 	shutPopup()
 	ns.MapDock.Redock() -- the popup pushed the docked map out of its slot, or the map is open but not docked
 	ns.MapDock.Sync() -- a map docked already: the game's panel parked now, before it draws
+	if opened and ns.MapPing.mode ~= "pulse" then
+		ns.PulseQuest(id) -- the redock let the click's pulse go with the old dock: it waits for the new one
+	end
 	return ns.frame:IsShown()
 end
 
