@@ -65,16 +65,17 @@ F: maxBtn, mmBand, mmNav, mmCrumbSlot, mmFilterSlot, mmCrumbKey, mmMap, mode
 - **Switching** L188: ns.ApplyMode L194
 - **Rendering** L221: ns.RenderMapBand L224
 
-## UI/Frame/Swap.lua (183 lines)
+## UI/Frame/Swap.lua (215 lines)
 Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and swapOpen, CQL-session-prompts/29-map-mode/site/mm.js): with
   Map mode's "Where the picked quest goes" on "swap" the panel shows the list alone; picking a quest puts its page in the list's place (the...
 F: swapOr, swapMouse, swapWhere, swapBack
 - **The view** L14: ns.SwapView L17, ns.SwapOpen L25, relayout L30
-- **Opening and going back** L39: ns.OpenSwap L42, ns.SwapBack L54, ns.PickQuest L65
-- **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack)** L78: onRightUp L89, armRightClick L97, backTip L111, buildHint L119
-- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L140: buildBack L142, ns.PlaceSwap L157
+- **Opening and going back** L39: ns.OpenSwap L42, ns.SwapBack L56, ns.PickQuest L68
+- **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack), anywhere on the quest's...** L81: onRightDown L94, ns.SwapSideOver L100, onRightUp
+  L106, onHide L114, ns.ArmRightBack L119, armRightClick L131, backTip L142, buildHint L150
+- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L171: buildBack L173, ns.PlaceSwap L189
 
-## UI/Frame/SwapPress.lua (273 lines)
+## UI/Frame/SwapPress.lua (278 lines)
 the presses that go with Swap's motion (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "press both; squeeze row subtle; right-click btn + page
   squeeze subtle"). With the motion on (db.swapMotion "fade" or "slide"), a quest row in Swap's list shows its press: the title 1 unit in...
 F: pagePress
@@ -82,11 +83,10 @@ F: pagePress
 - **The squeezes** L22: kit L25, where L46, ns.SwapSqueeze L52, ns.SwapSqueezeOn L69, ns.SwapLetGo L84, squeezePage L102, letGoPage L106, washFrame L116,
   pageLook L140
 - **The row's press (the left button on a quest row while Swap's list shows)** L164: ns.SwapRowPress L168, ns.SwapPressDone L173
-- **Holding the right button on the quest's side** L180: backLook L185, goBack L196, backOnRelease L219, ns.SwapPressTakesBack L227, rightDown L231, rightUp
-  L242, ns.SwapPressReset L255
-- **Hooks on the quest's side (from ns.ArmSwapMotion, once the panes exist; the rows' press is the...** L263: ns.ArmSwapPress L265
+- **Holding the right button on the quest's side** L180: backLook L185, goBack L196, backOnRelease L219, ns.SwapPressTakesBack L227, ns.SwapPressDown L233,
+  giveBack L244, ns.SwapPressUp L253, ns.SwapPressLost L261, ns.SwapPressReset L273
 
-## UI/Frame/SwapMotion.lua (318 lines)
+## UI/Frame/SwapMotion.lua (317 lines)
 how Swap's page opens and goes back (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "motion fade | axis 30u; open 200 ms, back 160 ms; ease
   decel; mid-click turn; sound book", and "instant, the way it is today": the three choices of db.swapMotion). With "fade" or "slide" the...
 - **The curve** L21: bez L25, curve L30, ns.SwapCurve (= EASE) L60, share L63
@@ -95,15 +95,15 @@ how Swap's page opens and goes back (the user's picks, 15 Dec 2026, CQL-session-
   L254, ns.SwapMove L260
 - **Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)** L297: ns.ArmSwapMotion L301
 
-## UI/Frame/MapChain.lua (393 lines)
+## UI/Frame/MapChain.lua (400 lines)
 Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML, mapOverlays and pageInner tabs). The setting (ns.MapChain):
   "near", a drawer over the map by the list (the default); "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page....
 F: mmOver, mmEdge, mmShadow, mmChainBtn, mmTabs
-- **The place and whether the chain shows** L17: ns.MapChainPlace L19, ns.MapChainOpen L25, ns.ShowChain L36, ns.HideChain L52
-- **Over the map** L62: treeStrata L68, syncOver L75, buildOver L81, vgrad L97, buildEdge L102, renderEdge L129, intoOver L174, ns.SlideMapChain L184,
-  ns.PlaceMapChain L198
-- **The map's chain button (drawers) and the page's tabs (tab)** L210: rim L213, buildButton L220, tabButton L269, buildTabs L296, ns.BuildMapChain L309,
-  renderButton L319, renderTabs L348, ns.RenderMapChainBits L375, ns.MapChainShort L390
+- **The place and whether the chain shows** L17: ns.MapChainPlace L19, ns.MapChainOpen L25, ns.ShowChain L36, ns.HideChain L52, ns.ShutChainWithPage L62
+- **Over the map** L68: treeStrata L74, syncOver L81, buildOver L87, vgrad L103, buildEdge L108, renderEdge L135, intoOver L180, ns.SlideMapChain L190,
+  ns.PlaceMapChain L204
+- **The map's chain button (drawers) and the page's tabs (tab)** L216: rim L219, buildButton L226, tabButton L275, buildTabs L303, ns.BuildMapChain L316,
+  renderButton L326, renderTabs L355, ns.RenderMapChainBits L382, ns.MapChainShort L397
 
 ## UI/Frame/MapPlace.lua (163 lines)
 the selected quest's place for Map mode's map (moved from the drawn zone map, removed with Lumi's mode 14 Dec 2026): ns.MapContext (the zone the docked map

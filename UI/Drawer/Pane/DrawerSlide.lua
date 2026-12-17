@@ -35,6 +35,15 @@ function ns.SetDrawer(on)
 	ns.RenderDrawer()
 end
 
+-- The drawer's wish off and saved, not drawn (the turn-in click, Swap's Back); the Chain tab is the page's own.
+function ns.DropDrawerWant()
+	local S = ns.S
+	if S.want and ns.MapChainPlace() ~= "tab" then
+		S.want = false
+		ns.SaveDrawerWant(false)
+	end
+end
+
 -- The one setter for the pick and its place (CO5): pick, the picked chain row's index; obj, the picked place ("end":
 -- the turn-in, else an objective's index); mapZ, its zone (the docked map's). A caller changing one passes the others'
 -- current values. Nothing is redrawn here.
@@ -63,10 +72,7 @@ function ns.PickTurnin()
 	end
 	local t = S.sel and ns.Questie.Turnin(S.sel)
 	ns.SetPick(nil, t and "end" or nil, t and t.zoneID or nil)
-	if S.want and ns.MapChainPlace() ~= "tab" then
-		S.want = false
-		ns.SaveDrawerWant(false)
-	end
+	ns.DropDrawerWant()
 	ns.RenderDrawer()
 	local ctx, D = F.mapCtx, ns.MapDock
 	if t and ctx and ctx.obj == "end" and ctx.ui then

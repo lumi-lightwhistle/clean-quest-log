@@ -314,5 +314,4 @@ function ns.ArmSwapMotion()
 	if ns.frame:IsVisible() then
 		shownAt = GetTime()
 	end
-	ns.ArmSwapPress()
 end

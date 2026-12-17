@@ -58,6 +58,12 @@ function ns.HideChain()
 	ns.SetDrawer(false)
 end
 
+-- The chain shut with Swap's page (its Back), not drawn: the Chain tab back to Quest, the drawer's wish off and saved.
+function ns.ShutChainWithPage()
+	ns.S.mmTab = "quest"
+	ns.DropDrawerWant()
+end
+
 ----------------------------------------
 -- Over the map: the pane and panel moved into the chain box, above the docked map
 ----------------------------------------
@@ -290,6 +296,7 @@ local function tabButton(strip, key)
 		end
 	end)
 	b:SetScript("OnLeave", GameTooltip_Hide)
+	ns.ArmRightBack(b) -- on the page: a right-click goes Back, as anywhere on it (UI/Frame/Swap.lua)
 	return b
 end
 

@@ -229,6 +229,102 @@ T.test("swap: a right-click on the quest's side goes Back; the map keeps Blizzar
 	T.ok(F.list:IsShown() and F.page:IsShown())
 end)
 
+T.test("swap: a right-click anywhere on the quest's side goes Back, its children too; each keeps its left click", function()
+	local ns = open({ mapSel = "swap" })
+	local F = ns.F
+	local function rightUp(f, over)
+		WOW.mouseOver[f] = over
+		WOW.RunScript(f, "OnMouseDown", "RightButton")
+		WOW.RunScript(f, "OnMouseUp", "RightButton")
+		WOW.mouseOver[f] = nil
+	end
+	ns.PickQuest(6184)
+	T.eq(ns.SwapView(), "page")
+	local B = F.pageBlocks
+	local kids = { turnin = B.metaBtn, chain = B.link, abandon = F.abandon, track = F.track, share = F.share }
+	for _, key in ipairs({ "inks", "rwIcons", "medals" }) do -- the rewards' makers (the stub's quest has none)
+		local b = ns.PageKit.MAKE[key](F.pageContent)
+		b:EnableMouse(true) -- a medallion takes the mouse with a tooltip (reputation)
+		kids[key] = b
+	end
+	local n = 0
+	for what, f in pairs(kids) do
+		n = n + 1
+		ns.PickQuest(6184)
+		rightUp(f, false)
+		T.eq(ns.SwapView(), "page", what .. ": let go off it, stays")
+		rightUp(f, true)
+		T.eq(ns.SwapView(), "list", what .. ": a right-click on it goes Back")
+	end
+	T.eq(n, 8, "the links, the strip's buttons and the rewards")
+	-- let go a little off a small child, still on the page: Back all the same
+	ns.PickQuest(6184)
+	WOW.RunScript(B.link, "OnMouseDown", "RightButton")
+	WOW.mouseOver[F.page] = true
+	WOW.RunScript(B.link, "OnMouseUp", "RightButton")
+	WOW.mouseOver[F.page] = nil
+	T.eq(ns.SwapView(), "list", "released on the page beside the line: Back")
+	-- the page's scroll grip and the Quest | Chain tabs (the chain on the page's tabs)
+	local tab = select(1, F.mmTabs:GetChildren())
+	T.ok(F.pageGrip and tab, "the grip and a tab")
+	for what, f in pairs({ grip = F.pageGrip, tab = tab }) do
+		ns.PickQuest(6184)
+		rightUp(f, true)
+		T.eq(ns.SwapView(), "list", what .. ": a right-click on it goes Back")
+	end
+	-- a strip button's press shows only for its own (left) button
+	ns.PickQuest(6184)
+	WOW.RunScript(F.abandon, "OnMouseDown", "RightButton")
+	T.ok(not F.abandon.pressed, "a right press doesn't press Abandon")
+	WOW.RunScript(F.abandon, "OnMouseDown", "LeftButton")
+	T.eq(F.abandon.pressed, true)
+	WOW.RunScript(F.abandon, "OnMouseUp", "LeftButton")
+	WOW.RunScript(F.swapBack, "OnMouseDown", "RightButton")
+	T.eq(F.swapBack.pressed, true, "Back's press shows for both")
+	WOW.RunScript(F.swapBack, "OnMouseUp", "RightButton")
+	-- the turn-in line's left click still shows the NPC (and stays on the page)
+	B.metaBtn:Click()
+	T.eq(ns.SwapView(), "page", "a left click on the turn-in line stays on the page")
+end)
+
+T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-click; Esc keeps it; the tab goes back to Quest", function()
+	local ns = open({ mapSel = "swap" }, 6184, { drawerWant = true })
+	local F = ns.F
+	ns.PickQuest(6184)
+	T.ok(ns.DrawerIsOpen(), "the drawer with the page")
+	T.ok(F.pageBlocks.link.open, "the chain line reads open")
+	F.swapBack:Click()
+	T.eq(ns.SwapView(), "list")
+	T.eq(ns.DrawerIsOpen(), false, "Back: the drawer shut with the page")
+	T.eq(ns.cdb.drawerWant, false, "and saved, as the turn-in click")
+	ns.PickQuest(6184)
+	T.eq(ns.DrawerIsOpen(), false, "the next page opens without it")
+	F.pageBlocks.link:Click()
+	T.ok(ns.DrawerIsOpen(), "the chain line opens it")
+	WOW.mouseOver[F.page] = true
+	WOW.RunScript(F.page, "OnMouseUp", "RightButton")
+	WOW.mouseOver[F.page] = nil
+	T.eq(ns.SwapView(), "list")
+	T.eq(ns.DrawerIsOpen(), false, "a right-click Back shuts it too")
+	-- Esc: the whole window; reopened, the page and its drawer as left
+	ns.PickQuest(6184)
+	F.pageBlocks.link:Click()
+	WOW.PressEscape()
+	WOW.NextFrame()
+	T.eq(ns.frame:IsShown(), false)
+	ns.Show()
+	T.eq(ns.SwapView(), "page", "Esc isn't Back")
+	T.ok(ns.DrawerIsOpen(), "the drawer as left")
+	-- the Chain tab: Back puts the page back on Quest
+	ns = open({ mapSel = "swap", mapChain = "tab" })
+	ns.ShowChain()
+	T.eq(ns.S.mmTab, "chain")
+	ns.F.swapBack:Click()
+	T.eq(ns.S.mmTab, "quest", "the next page opens on its Quest tab")
+	ns.PickQuest(6184)
+	T.eq(ns.DrawerIsOpen(), false)
+end)
+
 T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas", function()
 	local ns = open({ mapSel = "swap" })
 	local F, L = ns.F, ns.Layout

@@ -84,6 +84,7 @@ function K.BuildTurnin(B, content)
 	B.metaBtn:SetScript("OnClick", function()
 		ns.PickTurnin()
 	end)
+	ns.ArmRightBack(B.metaBtn) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
 	B.metaIcon:Hide()
 	B.metaBtn:Hide()
 end
@@ -193,6 +194,7 @@ function K.BuildLink(B, content)
 			linkTip(self)
 		end
 	end)
+	ns.ArmRightBack(link) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
 end
 
 -- The chain shown or hidden from anywhere (the map's button, the row menu, Esc): the page's link follows

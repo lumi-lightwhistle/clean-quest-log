@@ -60,7 +60,7 @@ stack: CSS margin collapsing (Logic.Stack) reproduces the mock's page block tops
 - L60 long chain, spacer for no chips (3509)
 - L64 collapse rules
 
-### tests/test_swap.lua (321 lines, 8 tests)
+### tests/test_swap.lua (417 lines, 10 tests)
 swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/mm.js panelHTML, swapOpen): Map mode's "Where the picked quest goes": split (the
   list over the page, the default, as before) or Swap, Blizzard's way: the list alone; a pick (a list click, OpenQuest, the row menu, the...
 - L68 the setting: saved, validated at load, unknown values dropped; the choice lays it out at once
@@ -68,11 +68,13 @@ swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/m
 - L111 swap: the list takes the whole box; a click puts the quest's page there with Back in the header's row
 - L159 swap: OpenQuest and the row menu open the page; Esc shuts the whole window from the page
 - L194 swap: a right-click on the quest's side goes Back; the map keeps Blizzard's; the Back tip says so
-- L232 swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas
-- L271 switching back to split restores the list over the page, the grip and the header
-- L291 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
+- L232 swap: a right-click anywhere on the quest's side goes Back, its children too; each keeps its left click
+- L290 swap: Back shuts the chain's drawer (saved), by the button or a right-click; Esc keeps it; the tab goes back to Quest
+- L328 swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas
+- L367 switching back to split restores the list over the page, the grip and the header
+- L387 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
 
-### tests/test_swapmotion.lua (369 lines, 9 tests)
+### tests/test_swapmotion.lua (388 lines, 10 tests)
 swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back): how Swap's page opens and goes back. "instant" swaps at once (as before);
   "fade" goes through (the outgoing writing first, then the incoming, never both, while the grounds cross over); "slide" (the default) also...
 - L50 the setting: slide by default; instant swaps at once as before; the curve: fast out, slow in, from rest
@@ -84,6 +86,7 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
 - L224 the press: a row's title 1 unit in and its tint squeezed, given back off the row; the right button squeezes the page
 - L319 the sound: the book opens and closes with the motion; the setting turns it off (on by default)
 - L343 the press: a redraw keeps it as it is; the window hiding mid-press drops it
+- L371 the press from a child of the page (the chain line): shown; the child hidden mid-hold gives it back
 
 ### tests/test_theme.lua (438 lines, 9 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are

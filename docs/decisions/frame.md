@@ -93,6 +93,18 @@ it'll say the quest page".
 - Right-click counts on our own frames on the quest's side only (page, strip, header row, Back); never the docked map,
   whose right-click is Blizzard's zoom out (UI/Frame/Swap.lua). The row reads "Back  or  [mouse]  the quest page".
 
+## Swap's Back shuts the chain; right-click Back anywhere on the quest's side (17 Dec 2026)
+The user: with the chain panel open, a right-click Back should close it "instead of staying open"; a right-click
+"anywhere in that pane" should go Back (the turn-in and "Quest chain" lines swallowed it). Asked whether a right-click
+on the chain panel itself should go Back: "Leave it as today". Round `41-chain-open`.
+- Back (the button or a right-click) shuts the chain: the drawer's wish off and saved, as the turn-in click does; the
+  Chain tab back to Quest. Esc isn't Back: it closes the window and, reopened, the page and drawer are as left.
+- Widens the bullet above: every child of ours on the quest's side that takes the mouse passes a right-click to Back
+  (the turn-in and chain lines, rewards, Abandon / Track / Share, the page's scroll grip, the Quest | Chain tabs);
+  none has a right-click of its own. Let go anywhere on the quest's side counts. Not: the docked map (Blizzard's zoom
+  out), Spoken's play button (another add-on's), the chain panel (nothing, as before). A red button shows no press
+  for the right button unless it clicks with it (Back).
+
 ## Map mode's window as one piece: Esc and layering (14 Dec 2026)
 - Layering: the window, the docked map and the layer over it (`F.mmOver`) share the window's strata (MEDIUM); the
   map's filter button (HIGH by its template) goes to that strata while docked and back on release. In game, toplevel

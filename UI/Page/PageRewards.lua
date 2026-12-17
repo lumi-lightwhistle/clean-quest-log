@@ -149,6 +149,7 @@ function K.MAKE.medals(content)
 	m:SetScript("OnEnter", repTip)
 	m:SetScript("OnLeave", hideTip)
 	m:SetScript("OnHide", shutTip)
+	ns.ArmRightBack(m) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
 	return m
 end
 
@@ -173,6 +174,7 @@ function K.MAKE.inks(content)
 	b:SetScript("OnEnter", itemTip)
 	b:SetScript("OnLeave", hideTip)
 	b:SetScript("OnHide", shutTip)
+	ns.ArmRightBack(b)
 	return b
 end
 

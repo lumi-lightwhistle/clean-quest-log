@@ -232,7 +232,10 @@ function ns.RedButton(parent, w, h, text, fontSize)
 			GameTooltip:Hide()
 		end
 	end)
-	b:SetScript("OnMouseDown", function(self)
+	b:SetScript("OnMouseDown", function(self, button) -- pressed only by a button it clicks with (b.right: both)
+		if button == "RightButton" and not self.right then
+			return
+		end
 		self.pressed = true
 		redLook(self)
 	end)

@@ -217,7 +217,7 @@ end
 -- waiting for the press made a quick click feel slower than it is). True when it goes Back (Swap.lua's right-click
 -- then leaves Back to it).
 local function backOnRelease(self)
-	if not (held and self:IsMouseOver() and ns.SwapOpen()) then
+	if not (held and ns.SwapSideOver(self) and ns.SwapOpen()) then
 		return false
 	end
 	goBack()
@@ -228,26 +228,44 @@ function ns.SwapPressTakesBack(self)
 	return backOnRelease(self)
 end
 
-local function rightDown(_, button)
+-- The right button down on the quest's side (Swap.lua's hooks, ns.ArmRightBack: the page, strip, header row and their
+-- children): the press, with the motion on.
+function ns.SwapPressDown(self, button)
 	if button == "RightButton" and on() and ns.SwapOpen() and ns.SwapMoving() ~= "page" then
-		held = true
+		held = self
 		pageLook(true) -- before the squeeze: a frame shown while its parent's Scale plays draws as a small square (in game)
 		squeezePage(L.mm.swapMotion.page)
 		backLook(true)
 	end
 end
 
--- Over the frame with the page still open, Swap.lua's hook goes Back (before or after this one) and the motion takes
--- the squeeze; anywhere else it is given back.
-local function rightUp(self, button)
-	if button ~= "RightButton" or not held or backOnRelease(self) then
-		return
-	end
+-- Over the frame with the page still open, Swap.lua's hook has gone Back and the motion took the squeeze; anywhere
+-- else it is given back (Swap.lua's hook calls this after its own).
+local function giveBack(self)
 	held = nil
 	pageLook(false)
 	backLook(false)
-	if not (self:IsMouseOver() and ns.SwapOpen()) and not ns.SwapMoving() then
+	if not (ns.SwapSideOver(self) and ns.SwapOpen()) and not ns.SwapMoving() then
 		letGoPage()
+	end
+end
+
+function ns.SwapPressUp(self, button)
+	if button ~= "RightButton" or not held or backOnRelease(self) then
+		return
+	end
+	giveBack(self)
+end
+
+-- The frame holding the press hid before the release (a page redraw): it is given back, as let go off the page.
+function ns.SwapPressLost(self)
+	if held == self then
+		held = nil
+		pageLook(false)
+		backLook(false)
+		if not ns.SwapMoving() then
+			letGoPage()
+		end
 	end
 end
 
@@ -257,17 +275,4 @@ function ns.SwapPressReset()
 	pageLook(false)
 	ns.SwapPressDone()
 	ns.DropRowPress()
-end
-
-----------------------------------------
--- Hooks on the quest's side (from ns.ArmSwapMotion, once the panes exist; the rows' press is the list's own)
-----------------------------------------
-function ns.ArmSwapPress()
-	for _, key in ipairs({ "page", "pageStrip", "listHead" }) do
-		local f = F[key]
-		if f then
-			f:HookScript("OnMouseDown", rightDown)
-			f:HookScript("OnMouseUp", rightUp)
-		end
-	end
 end

@@ -70,6 +70,7 @@ local function makeSlot(parent)
 	b.text:SetPoint("LEFT", b.left, "LEFT", U(L.bz.rw.textL), 0)
 	b:SetScript("OnEnter", slotTip)
 	b:SetScript("OnLeave", GameTooltip_Hide)
+	ns.ArmRightBack(b) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
 	return b
 end
 

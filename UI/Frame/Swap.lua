@@ -50,12 +50,15 @@ function ns.OpenSwap(noDraw)
 	return relayout(noDraw)
 end
 
--- Back: the list again, the whole box.
+-- Back: the list again, the whole box, and the chain shut with the page (the user, 17 Dec 2026: the chain's drawer
+-- no longer stays open over the map once the page is left): the drawer's wish off and saved, as the turn-in click
+-- does; the Chain tab back to Quest. Esc keeps both (the whole window closes; reopened, it shows them as left).
 function ns.SwapBack()
 	if not ns.S.swapOpen then
 		return
 	end
 	ns.S.swapOpen = false
+	ns.ShutChainWithPage()
 	relayout()
 	ns.SwapAfterDraw()
 end
@@ -75,35 +78,63 @@ function ns.PickQuest(id, force)
 end
 
 ----------------------------------------
--- Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack). Only on our own surfaces on the quest's
--- side: the page, its button strip and the header's row (the Back button takes both buttons). Never on the docked
--- map, where Blizzard's right-click zooms out a level (MapCanvasScrollControllerMixin:OnMouseUp: NavigateToParentMap
--- / ZoomOut) and pins use it; our hooks sit on our own frames only (AGENTS.md: no Blizzard hooks). A child that takes
--- the mouse (a reward, a link, a strip button) keeps the click. It runs ns.SwapBack, the Back button's own path, so
--- combat is as safe as that button: it only re-places our panel.
+-- Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack), anywhere on the quest's side (17 Dec 2026:
+-- "a right-click anywhere in that pane"): the page, its button strip, the header's row and each of their children
+-- that takes the mouse, which would otherwise swallow it (a click never reaches the parent): the turn-in and chain
+-- lines, the rewards, the strip's buttons. None of them has a right-click of its own (their clicks are left-button;
+-- Blizzard's reward items take none either), so each keeps its left click and its tooltip. Not: Spoken's play button
+-- (another add-on's, its clicks its own) and never the docked map, where Blizzard's right-click zooms out a level
+-- (MapCanvasScrollControllerMixin:OnMouseUp: NavigateToParentMap / ZoomOut) and pins use it; our hooks sit on our own
+-- frames only (AGENTS.md: no Blizzard hooks). It runs ns.SwapBack, the Back button's own path, so combat is as safe as
+-- that button: it only re-places our panel. With the motion on, the press shows from any of them (SwapPress.lua).
 ----------------------------------------
 local armed
 
--- Back on a right-button release still over the frame, while Swap's page shows; with the motion on, the page's press
--- goes Back itself (SwapPress.lua: the press shown in full, kept while the page leaves).
+-- The press on the right button's down (SwapPress.lua: shown only with the motion on).
+local function onRightDown(self, button)
+	ns.SwapPressDown(self, button)
+end
+
+-- True while the pointer is on the quest's side (f, the frame that took the press, or the page, its strip or the
+-- header's row): let go a little off a small child (a reward, the one-line links) and it still counts.
+function ns.SwapSideOver(f)
+	return f:IsMouseOver() or F.page:IsMouseOver() or F.pageStrip:IsMouseOver() or F.listHead:IsMouseOver()
+end
+
+-- Back on a right-button release still on the quest's side, while Swap's page shows; with the motion on, the page's
+-- press goes Back itself (SwapPress.lua: the press shown in full, kept while the page leaves), else it is given back.
 local function onRightUp(self, button)
-	if button == "RightButton" and ns.SwapOpen() and self:IsMouseOver() then
-		if not (ns.SwapPressTakesBack and ns.SwapPressTakesBack(self)) then
-			ns.SwapBack()
-		end
+	if button == "RightButton" and ns.SwapOpen() and ns.SwapSideOver(self) and not ns.SwapPressTakesBack(self) then
+		ns.SwapBack()
+	end
+	ns.SwapPressUp(self, button)
+end
+
+-- A pressed frame hidden mid-hold (a page redraw hides the rewards' block) gets no release: the press is given back.
+local function onHide(self)
+	ns.SwapPressLost(self)
+end
+
+-- Right-click goes Back over f (a frame of ours on the quest's side, made at any time; idempotent).
+function ns.ArmRightBack(f)
+	if f and not f.cqlRightBack then
+		f.cqlRightBack = true
+		f:HookScript("OnMouseDown", onRightDown)
+		f:HookScript("OnMouseUp", onRightUp)
+		f:HookScript("OnHide", onHide)
 	end
 end
 
+-- The quest's side's own frames, the strip's buttons and the page's scroll grip (its drag is the left button's), once,
+-- the first time the page shows; the page's links and rewards and the Quest | Chain tabs arm themselves when made
+-- (UI/Page/PageLinks.lua, PageRewards*.lua, UI/Frame/MapChain.lua).
 local function armRightClick()
 	if armed then
 		return
 	end
 	armed = true
-	for _, key in ipairs({ "page", "pageStrip", "listHead" }) do
-		local f = F[key]
-		if f then
-			f:HookScript("OnMouseUp", onRightUp)
-		end
+	for _, key in ipairs({ "page", "pageStrip", "listHead", "abandon", "track", "share", "pageGrip" }) do
+		ns.ArmRightBack(F[key])
 	end
 end
 
@@ -144,6 +175,7 @@ local function buildBack()
 	local b = ns.RedButton(F.listHead, W.w, W.h, "Back", L.buttons.font)
 	F.swapBack = b
 	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	b.right = true -- its press shows for both (Core/Widgets.lua)
 	b:SetScript("OnClick", ns.SwapBack)
 	b.tip = backTip
 	buildHint(b)

@@ -367,3 +367,22 @@ T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops
 	local _, _, _, x3 = row.title:GetPoint(1)
 	T.near(x3, x0, TOL, "shown again: the title where it belongs")
 end)
+
+T.test("the press from a child of the page (the chain line): shown; the child hidden mid-hold gives it back", function()
+	local ns = open({ mapSel = "swap", swapMotion = "fade" })
+	local F = ns.F
+	ns.PickQuest(6184)
+	WOW.Advance(0.3)
+	local link = F.pageBlocks.link
+	WOW.RunScript(link, "OnMouseDown", "RightButton")
+	T.ok(F.pagePress:IsShown() and F.swapBack.pressed, "pressed from the line")
+	link:Hide() -- a page redraw hides it before the release: no OnMouseUp comes
+	T.ok(not F.pagePress:IsShown() and not F.swapBack.pressed, "given back, not stuck down")
+	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y, TOL, "the text up again")
+	T.eq(ns.SwapView(), "page")
+	link:Show()
+	WOW.mouseOver[link] = true
+	WOW.RunScript(link, "OnMouseUp", "RightButton")
+	WOW.mouseOver[link] = nil
+	T.eq(ns.SwapView(), "list", "let go over it after all: Back")
+end)

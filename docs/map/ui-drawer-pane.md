@@ -18,12 +18,12 @@ F: chainSub, drawerArea, drawerContent, drawerThumb, drawerGrip, chainRows, draw
   K.PlaceText L70, K.MakeRule L97, K.SetRule L112, iconEnter L126, K.MakeItemButton L147, K.FillItem L171, K.MakePanelChip L178
 - **Building** L210: buildSub L212, buildArea L242, ns.BuildDrawer L276
 
-## UI/Drawer/Pane/DrawerSlide.lua (90 lines)
+## UI/Drawer/Pane/DrawerSlide.lua (96 lines)
 the chain pane's state: open or shut (over the map, UI/Frame/MapChain.lua), the wish (S.want), S.pick, and the picked place (S.obj, S.mapZ: the docked map turns
   to its zone), all three set by ns.SetPick.
-- **Open or shut** L7: ns.DrawerIsOpen L9, ns.SelectedChain L13, ns.HasChain L18, ns.PaneCan L23, ns.SlideDrawer L28, ns.SetDrawer L32, ns.SetPick L41,
-  ns.ResetStep L46
-- **The picked place** L51: ns.PickTurnin L58, ns.RestoreDrawerWant L83, ns.SyncDrawer L87
+- **Open or shut** L7: ns.DrawerIsOpen L9, ns.SelectedChain L13, ns.HasChain L18, ns.PaneCan L23, ns.SlideDrawer L28, ns.SetDrawer L32, ns.DropDrawerWant L39,
+  ns.SetPick L50, ns.ResetStep L55
+- **The picked place** L60: ns.PickTurnin L67, ns.RestoreDrawerWant L89, ns.SyncDrawer L93
 
 ## UI/Drawer/Pane/DrawerRules.lua (301 lines)
 the chain pane's pure rules (no frames): a step's text lines, and what the selection panel says and where its lines go.

@@ -40,28 +40,28 @@ the page's blocks: title, chips, objective and goals, headings and the descripti
 - **The blocks, in the page's order** L88: K.FirstPara L91, title L107, K.AddTitle L123, chipRow L128, spacer L167, K.AddChips L171, objective L180, trim L185,
   goalLines L189, K.AddGoals L202, heading L221, K.AddHeading L230, para L235, K.AddDescription L239
 
-## UI/Page/PageLinks.lua (233 lines)
+## UI/Page/PageLinks.lua (235 lines)
 the page's two links under the objective (moved from PageBlocks.lua in the turn-in click round, 14 Dec 2026): the turn-in line (a click shows the NPC on the
   docked map) and the quest chain link (a click shows or hides the chain), each a place function over the render's context (PageRender.lua...
-- **The turn-in line** L15: tint L25, turninTip L34, K.BuildTurnin L51, meta L93, K.AddTurnin L130
-- **The chain link** L138: linkLook L144, linkTip L151, K.BuildLink L155, ns.SyncChainLink L200, chainLink L209, K.AddChain L228
+- **The turn-in line** L15: tint L25, turninTip L34, K.BuildTurnin L51, meta L94, K.AddTurnin L131
+- **The chain link** L139: linkLook L145, linkTip L152, K.BuildLink L156, ns.SyncChainLink L202, chainLink L211, K.AddChain L230
 
-## UI/Page/PageRewards.lua (397 lines)
+## UI/Page/PageRewards.lua (399 lines)
 the page's rewards. The rewards round's block (14 Dec 2026, ../CQL-session-prompts/33-rewards round 3b): XP, money and one reputation medallion in a row under
   the heading, the choices as ink rows in a soft hollow, the fixed items as ink rows under it (before it, Blizzard's plates in one column)....
 - **(top)** L1: moneyText L17, ns.MoneyText (= moneyText) L42
 - **The rewards round's block** L45: signed L52, filled L57, itemTip L62, repTip L86, hideTip L100, shutTip L103, retip L110, K.MAKE.medals L122, K.MAKE.inks
-  L156, K.MAKE.caps L179, K.MAKE.hollows L184, placeHollow L200, inkRows L220, capLabel L260, medalList L273 (inner: add L275), K.MedalList (= medalList) L306,
-  layMedals L309, K.LayMedals (= layMedals) L322, medalRow L325, hollowBlock L330, alsoLabel L340, fixedRows L344, realFaction L349, K.AddRewards L364
+  L157, K.MAKE.caps L181, K.MAKE.hollows L186, placeHollow L202, inkRows L222, capLabel L262, medalList L275 (inner: add L277), K.MedalList (= medalList) L308,
+  layMedals L311, K.LayMedals (= layMedals) L324, medalRow L327, hollowBlock L332, alsoLabel L342, fixedRows L346, realFaction L351, K.AddRewards L366
 
-## UI/Page/PageRewardsPin.lua (327 lines)
+## UI/Page/PageRewardsPin.lua (328 lines)
 the rewards block pinned at the page's foot (the pinned-rewards round, 14 Dec 2026, ../CQL-session-prompts/35-rewards-pin; db.mapRwPin "pin", the default): the
   text above scrolls, the rewards stay in view. The block is PageRewards.lua's own parts, laid out in a frame of their own under the...
 F: rwPin
-- **The pinned frame** L22: pinFrame L25, K.MAKE.rwIcons L50, fillIcon L67
-- **Heights (units), before anything is placed** L88: itemsH L90, stripWidths L109
-- **Placing** L124: lineDepth L128, placeHead L144, placeStrip L172 (inner: put L177), placeItems L208
-- **The pin** L223: K.HidePin L226, placePin L235, ns.ShiftPin L242, ns.SinkPin L252, K.PinRewards L263 (inner: headH L275)
+- **The pinned frame** L22: pinFrame L25, K.MAKE.rwIcons L50, fillIcon L68
+- **Heights (units), before anything is placed** L89: itemsH L91, stripWidths L110
+- **Placing** L125: lineDepth L129, placeHead L145, placeStrip L173 (inner: put L178), placeItems L209
+- **The pin** L224: K.HidePin L227, placePin L236, ns.ShiftPin L243, ns.SinkPin L253, K.PinRewards L264 (inner: headH L276)
 
 ## UI/Page/PagePlate.lua (136 lines)
 the pinned rewards' ground (the dividers round, 15 Dec 2026: the user picked "Plate", the mock at ../CQL-session-prompts/38-dividers, dv.js's bed() "plate";
@@ -70,13 +70,13 @@ the pinned rewards' ground (the dividers round, 15 Dec 2026: the user picked "Pl
 - **The plate** L27: build L30, K.ShowPlate L51, K.HidePlate L80
 - **The well** L89: solid L91, K.MAKE.wells L98, K.PlaceWell L120
 
-## UI/Page/PageRewardsBz.lua (315 lines)
+## UI/Page/PageRewardsBz.lua (316 lines)
 Map mode's "Blizzard's block" rewards (MM3, db.mapRewards "bz" / "bzc"; the mock's rewardsBlock, mm.css .rwb / .slot): a dark tile under a "Rewards" band, "You
   will receive:" with the XP, money and items in two columns of slots, "Choose one of these:" with the choices, and with "bzc" the chain's...
 F: rwBz
-- **The block's frame and its parts (pooled slots and labels)** L22: slotTip L25, makeSlot L44 (inner: piece L55), makeFade L77, block L91
-- **Filling the block** L125: spec L129, label L146, slots L162, itemSlot L191, itemSlots L200, fill L210
-- **In the page** L260: placeFlow L263, K.AddRewardsBz L277, K.HideBz L302, K.FitBz L309
+- **The block's frame and its parts (pooled slots and labels)** L22: slotTip L25, makeSlot L44 (inner: piece L55), makeFade L78, block L92
+- **Filling the block** L126: spec L130, label L147, slots L163, itemSlot L192, itemSlots L201, fill L211
+- **In the page** L261: placeFlow L264, K.AddRewardsBz L278, K.HideBz L303, K.FitBz L310
 
 ## UI/Page/PageInk.lua (208 lines)
 the page's ink: rules under the title and headings (rules idea), the drop cap (dropcap idea).
