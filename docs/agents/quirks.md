@@ -1,9 +1,7 @@
 # Quirks: what this client, Questie and the test stub do that you wouldn't guess
 
-Learned in game or in tests while building Clean Quest Log. The draw-order note and the client facts are
-BUILD-NOTES' own words (now `docs/history/BUILD-NOTES.md`), except that a click spot moved to `CLAUDE.local.md` and
-the last two client facts come from its M5 notes; the Questie notes are condensed from its M3 sections. Add new facts
-here.
+Learned in game or in tests while building Clean Quest Log. The oldest notes are BUILD-NOTES' words (now
+`docs/history/BUILD-NOTES.md`; a click spot moved to `CLAUDE.local.md`; Questie's condensed from M3). Add facts here.
 
 ## Frame levels and draw order (BUILD-NOTES, "The stub can't see draw order")
 `tests\wow.lua` does not render. Two of M2's three bugs only showed in game. Always look at the window in game
@@ -46,10 +44,9 @@ instance).
 - The micro menu's "!" button opens the world map with the game's quest list; right-click a quest -> Abandon Quest
   shows the game's own confirmation (StaticPopup, Yes / No); closing the map closes it too. Don't press Enter while
   a game popup is up (focus the chat box with a click first, then Enter goes to the chat box).
-- Spoken is loaded (9 Dec 2026, evening) but has audio for none of the current quests (SpokenQuestsAudioAlliance
-  isn't loaded), so `SpokenShows` is false for all 18.
+- Spoken (9 Dec): no audio for Nim's 18 quests (SpokenQuestsAudioAlliance not loaded): `SpokenShows` false.
 - `StaticPopup1:GetPoint()` is TOP, UIParent, TOP, 0, -135 at scale 1, the same as our abandon popup, so
-  `L.pop.top` = 135 stands (BUILD-NOTES, "After M5: the abandon popup at the top centre").
+  `L.pop.top` = 135 stands (BUILD-NOTES, "After M5").
 - `taintLog 1` logs blocked actions only (BUILD-NOTES, M5 in-game check).
 - `GetPoint` offsets come back as floats near the value set: `SetPoint(..., -4000, 0)` reads back -4000.0002, so
   compare offsets with a tolerance (seen 15 Dec, `MapDockPanel.lua`'s `isParked`).
@@ -79,6 +76,8 @@ instance).
 - No reduce-motion CVar; Blizzard's log swaps list and quest at once and plays sound 856 on a row and on Back
   (15 Dec; decisions.md "Swap's open and back").
 - Non-power-of-two TGAs draw (the 48 x 48 beads, 13 Dec); REPEAT-wrapped ones stay power of two.
+- A quest's level can read differently now and then (95924: one 58 among 60s; rare). The game's log prints
+  `GetInfo(i).difficultyLevel`; the model holds it till the player's level changes (17 Dec; `Snapshot.lua`).
 
 ## Blizzard's world map, docked (12-15 Dec 2026)
 The first four are taint traps: each breaks the map or Esc.

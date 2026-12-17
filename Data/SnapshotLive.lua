@@ -131,9 +131,9 @@ local function xpCheck()
 end
 
 -- A show's rebuild (lean-down SP3, L3): the same gate, so an unchanged log keeps ns.M, the list rows' memo and the
--- chain cache; the player's XP is copied in, then everything is drawn as a show does.
+-- chain cache; the player's XP is copied in, then everything is drawn as a show does. Quest levels are read anew (readLevel).
 function S.Refresh()
-	local new, old = S.Build(), ns.M
+	local new, old = S.Build(true), ns.M
 	if not keeps(old, new) then
 		return S.Rebuild(new)
 	end

@@ -106,6 +106,52 @@ T.test("XP alone moves the bar and the tray; a level change takes the full path"
 	T.eq(drawn[1], 1, "the level-up event finds nothing more")
 end)
 
+-- In game (17 Dec), 95924 read 58 once among 60s, and each flip redrew the whole window (docs/agents/quirks.md).
+T.test("a quest's level holds while the player's level stays; a new player level or a show reads the game's shown one",
+	function()
+	local ns = open()
+	local SETTLE = ns.Snapshot.SETTLE
+	WOW.Advance(SETTLE) -- past login's settling
+	local M, drawn = ns.M, counter(ns, "OnModel")
+	local id = ns.F.rows[2].data.q.id -- the first quest row (row 1 is its zone)
+	local was = WOW.quests[id].level
+	local function update()
+		WOW.Fire("QUEST_LOG_UPDATE")
+		WOW.NextFrame()
+	end
+	WOW.quests[id].level = was - 2
+	update()
+	WOW.Advance(0.6)
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
+	T.eq(drawn[1], 0, "a level flip redraws nothing")
+	T.eq(ns.M, M, "the same model")
+	T.eq(ns.M.byId[id].level, was, "the level held")
+	T.ok(rowFor(ns, id).title:GetText():find("[" .. was, 1, true), "the row keeps its label")
+	WOW.quests[id].difficulty = was + 2 -- GetInfo's difficultyLevel, what the game's own log prints
+	WOW.player.level = WOW.player.level + 1
+	WOW.Fire("PLAYER_LEVEL_UP", WOW.player.level)
+	WOW.NextFrame()
+	T.eq(drawn[1], 1, "a new player level redraws")
+	T.eq(ns.M.byId[id].level, was + 2, "the level the game's log prints")
+	T.ok(rowFor(ns, id).title:GetText():find("[" .. (was + 2), 1, true), "the row shows it")
+	WOW.quests[id].difficulty = was + 3 -- the server's rescale, a moment after the level-up
+	update()
+	T.eq(ns.M.byId[id].level, was + 3, "a read just after a level-up counts")
+	WOW.Advance(SETTLE)
+	drawn[1] = 0
+	WOW.quests[id].difficulty = was + 1
+	update()
+	T.eq(drawn[1], 0, "settled: a flip redraws nothing")
+	T.eq(ns.M.byId[id].level, was + 3, "settled: held")
+	ns.Hide()
+	WOW.quests[id].difficulty = 0 -- not given: GetInfo's level
+	update() -- shut: marks the model dirty
+	ns.Show()
+	WOW.NextFrame()
+	T.eq(ns.M.byId[id].level, was - 2, "a show after a log event reads afresh; no difficultyLevel: the level")
+	T.ok(rowFor(ns, id).title:GetText():find("[" .. (was - 2), 1, true), "the row shows it after a show")
+end)
+
 T.test("hidden, task, bounty and repeated entries never make the watchdog rebuild", function()
 	WOW.SetLog({ { name = "Elwynn Forest",
 		{ id = 1, title = "One", level = 5, objectives = { { "Wolves", 1, 8 } } },

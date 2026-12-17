@@ -92,6 +92,23 @@ local function player()
 end
 S.Player = player -- an XP tick's one read (Data/SnapshotLive.lua)
 
+-- A quest's level: the one the game's own log prints (difficultyLevel, Blizzard's Camelot QuestUtilsOverrides), else
+-- level. Every quest here scales with the player, and now and then a read gives another level (95924: one 58 among
+-- 60s, docs/agents/quirks.md), so while the player's level stays a quest keeps the level the model has (held): a flip
+-- neither redraws the window nor changes its label. Every read counts for SETTLE s after the player's level changes
+-- (login too: the server rescales then), and on a show's rebuild (S.Refresh: it draws everything anyway).
+S.SETTLE = 5
+local function readLevel(info, held)
+	if held and held > 0 then
+		return held
+	end
+	local shown = public(info.difficultyLevel)
+	if shown and shown > 0 then
+		return shown
+	end
+	return public(info.level) or 0
+end
+
 -- Whether log entry info is a quest the model holds (seen: the ids already taken this walk).
 local function counts(info, seen)
 	local id = info.questID
@@ -99,9 +116,14 @@ local function counts(info, seen)
 		and not seen[id]
 end
 
--- The model: { quests (log order), byId, zones, byZone, count, gameCount, max, readyN, readyXP, player }.
-function S.Build()
-	local M = { quests = {}, byId = {}, zones = {}, byZone = {}, readyN = 0, readyXP = 0 }
+-- The model: { quests (log order), byId, zones, byZone, count, gameCount, max, readyN, readyXP, player }; fresh:
+-- every quest's level read anew (readLevel).
+function S.Build(fresh)
+	local M = { quests = {}, byId = {}, zones = {}, byZone = {}, readyN = 0, readyXP = 0, player = player() }
+	local old, now = ns.M, GetTime()
+	local kept = old and old.player.level == M.player.level
+	M.player.since = kept and old.player.since or now -- when the player's level was first seen
+	local held = not fresh and kept and now - M.player.since >= S.SETTLE and old.byId or {} -- levels kept
 	local n, gameCount = C_QuestLog.GetNumQuestLogEntries()
 	M.gameCount = gameCount
 	local zone = "Miscellaneous"
@@ -115,7 +137,7 @@ function S.Build()
 				local tag, elite, tagID = readTag(id)
 				local q = {
 					id = id, title = info.title or C_QuestLog.GetTitleForQuestID(id) or ("Quest " .. id),
-					level = public(info.level) or 0, zone = zone, logIndex = info.questLogIndex or i,
+					level = readLevel(info, held[id] and held[id].level), zone = zone, logIndex = info.questLogIndex or i,
 					ready = isReady(id), xp = readXP(id), tag = tag, elite = elite, tagID = tagID,
 					goals = readGoals(id),
 					tracked = C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id) ~= nil or false,
@@ -137,7 +159,6 @@ function S.Build()
 	end
 	M.count = #M.quests
 	M.max = (C_QuestLog.GetMaxNumQuestsCanAccept and C_QuestLog.GetMaxNumQuestsCanAccept()) or rawget(_G, "MAX_QUESTS") or 25
-	M.player = player()
 	return M
 end
 

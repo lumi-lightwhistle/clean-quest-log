@@ -8,7 +8,8 @@
 --                         C_Timer callbacks and tickers in 0.05 s steps
 -- WOW.log                 the quest log top to bottom: { header = "Zone", collapsed = bool } or { quest = id }
 -- WOW.quests[id]          { title, level, complete, xp, objectives, tag, elite, desc, obj, choices, rewards, money,
---                           items (abandon items, item IDs), pushable, canAbandon }
+--                           items (abandon items, item IDs), pushable, canAbandon, difficulty (GetInfo's
+--                           difficultyLevel when it differs from level) }
 -- WOW.collapseHides       true: GetInfo skips quests under a collapsed header (the in-game unknown, PLAN.md 4.11)
 -- WOW.xpSelected          true: GetQuestLogRewardXP reads the selected quest, not its argument
 -- WOW.lockdown            InCombatLockdown(); WOW.inCombat drives the "[combat]" state driver
@@ -1093,6 +1094,7 @@ local function entries()
 			if not (collapsed and WOW.collapseHides) then
 				local q = WOW.quests[e.quest]
 				out[#out + 1] = { title = q.title, questID = e.quest, level = q.level, isHeader = false,
+					difficultyLevel = q.difficulty or q.level,
 					isHidden = q.hidden or false, isTask = q.task or false, isBounty = q.bounty or false,
 					header = header }
 			end

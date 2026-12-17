@@ -1,6 +1,6 @@
 # Status
 
-The hand-over between sessions: 3 KB at most, lines of 160 characters at most. Updated 17 Dec.
+Hand-over: 3 KB, lines of 160 characters at most. Updated 17 Dec.
 
 ## Now: Map mode (branch `feat/map-mode-mm1`, not pushed). The plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - MM1 (77e210c): boxes (map 697 x 465, panel 330), cog. Option B (37732ea): Blizzard's own `WorldMapFrame`
@@ -24,7 +24,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
 - Built: SP1-4, SP6, SP7, ST2-ST4, CO1-CO5, AR1, AR3 (not the plate), DO1-DO5, TT1-TT4, TT6; idle: 192 to 6 API calls/s.
 - In game (16 Dec): all pass; ST1's probe, CO4-CO6, AR3's TGAs seen. Not yet: ST3 in a fight.
-- SP5: the model signs itself (no XP gain seen). ST1: `/cql check` lists the last 8 errors.
+- SP5: the model signs itself (no XP gain seen); quest levels held (quirks.md). ST1: `/cql check` lists the last 8 errors.
 
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`
 
