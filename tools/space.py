@@ -3,7 +3,8 @@ don't build up again (the lean-down audit found 4.4 GB in ..\\CQL-session-prompt
 
 Usage: python tools/space.py            the add-ons folder's top folders by size; each round folder of
                                         CQL-session-prompts and CQT-session-prompts, flagged when over 20 MB or closed
-                                        (not on its repo's docs/STATUS.md "Open rounds" line); every git worktree of the
+                                        (not on its repo's "Open rounds" line:
+                                        CQL docs/STATUS.md, CQT CLAUDE.local.md); every git worktree of the
                                         add-ons' repos and whether its branch is merged
        python tools/space.py --top N    only the N biggest rounds of each prompts folder (the flagged ones always show)
 
@@ -20,8 +21,10 @@ import sys
 from pathlib import Path
 
 ADDONS = Path(__file__).resolve().parent.parent.parent
-# Each prompts folder and the repo whose docs/STATUS.md lists its open rounds ("Open rounds: `name`, `name`").
-PROMPTS = {"CQL-session-prompts": "Clean Quest Log", "CQT-session-prompts": "Clean Quest Tracker"}
+# Each prompts folder, its repo and the file listing its open rounds ("Open rounds: `name`, `name`"). CQT's line is in
+# CLAUDE.local.md (not in git): CQT has no STATUS, and a repo file there needs a PR.
+PROMPTS = {"CQL-session-prompts": ("Clean Quest Log", "docs/STATUS.md"),
+           "CQT-session-prompts": ("Clean Quest Tracker", "CLAUDE.local.md")}
 ROUND_CAP = 20 * 1024 * 1024
 
 
@@ -79,9 +82,9 @@ def worktrees():
     return out
 
 
-def open_rounds(repo):
-    """The round names on the repo's STATUS "Open rounds" line, or None when it has no such line."""
-    status = ADDONS / repo / "docs" / "STATUS.md"
+def open_rounds(repo, listing):
+    """The round names on the listing file's "Open rounds" line, or None when it has no such line."""
+    status = ADDONS / repo / listing
     try:
         lines = status.read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -114,14 +117,14 @@ def main():
     print("  (folders and files under 1 MB not shown)")
 
     flagged = 0
-    for prompts, repo in PROMPTS.items():
+    for prompts, (repo, listing) in PROMPTS.items():
         base = ADDONS / prompts
         if not base.is_dir():
             continue
-        opened = open_rounds(repo)
+        opened = open_rounds(repo, listing)
         rounds = sorted(((size(p), p.name) for p in base.iterdir()), key=lambda t: -t[0][0])
         print("\n%s: %d rounds, %s%s" % (prompts, len(rounds), human(sum(s for (s, _), _ in rounds)),
-                                         "" if opened is not None else " (%s's STATUS has no Open rounds line)" % repo))
+                                         "" if opened is not None else " (%s/%s has no Open rounds line)" % (repo, listing)))
         for i, ((s, f), name) in enumerate(rounds):
             notes = (["OVER 20 MB"] if s > ROUND_CAP else []) + (
                 ["CLOSED: delete"] if opened is not None and name not in opened else [])
