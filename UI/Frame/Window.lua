@@ -249,8 +249,9 @@ function ns.WindowScale()
 	return 1 / L.k * ns.Scale() / 100
 end
 
--- A new scale: the window keeps its top-left where it is on screen; the popup and Blizzard's docked map follow (the
--- layer over the map at the next draw, UI/Frame/MapChain.lua), then the lay-out again (ns.ApplyMode).
+-- A new scale: the window keeps its top-left where it is on screen; the popup, the settings window, the layer over the
+-- map and Blizzard's docked map follow, then the lay-out again (ns.ApplyMode). The layer goes first: the chain's text
+-- fitted at its old scale stayed cut at the new one (the settings review, 17 Dec 2026).
 function ns.ApplyScale()
 	local f = ns.frame
 	if not f then
@@ -274,6 +275,9 @@ function ns.ApplyScale()
 	local D = ns.MapDock
 	if F.options then -- the settings window: a toplevel of its own (above the docked map), at the window's scale
 		F.options:SetScale(s)
+	end
+	if F.mmOver then -- the layer over the map (UI/Frame/MapChain.lua): at the new scale before the lay-out fits its text
+		F.mmOver:SetScale(s)
 	end
 	local w = D and D.Docked() and D.Map()
 	if w and not (ns.InCombat() and w.IsProtected and w:IsProtected()) then

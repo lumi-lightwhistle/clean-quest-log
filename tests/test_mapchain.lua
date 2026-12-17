@@ -309,3 +309,24 @@ T.test("the page's turn-in line shuts the chain's drawer (the whole map shows; t
 	ns.PickTurnin()
 	T.eq(ns.S.mmTab, "chain", "the tab place: nothing to uncover")
 end)
+
+T.test("a new Scale: the layer over the map scaled before the chain's text is fitted (it stayed cut at the old one)", function()
+	local ns = open()
+	local F, K = ns.F, ns.DrawerKit
+	T.ok(ns.DrawerIsOpen(), "the chain shows")
+	local fit, fits, stale = K.Fit, 0, 0
+	K.Fit = function(...)
+		fits = fits + 1
+		if math.abs(F.mmOver:GetScale() - ns.frame:GetScale()) > 1e-6 then
+			stale = stale + 1
+		end
+		return fit(...)
+	end
+	for _, pct in ipairs({ 120, 100 }) do
+		fits, stale = 0, 0
+		ns.SetScale(pct)
+		T.ok(fits > 0, pct .. "%: the chain's text fitted again")
+		T.eq(stale, 0, pct .. "%: every fit at the window's scale")
+	end
+	K.Fit = fit
+end)
