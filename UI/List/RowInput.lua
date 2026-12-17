@@ -12,7 +12,7 @@ local Logic = ns.Logic
 local min = math.min
 local K = ns.ListKit
 
--- A quest row's hover and Swap's press: gradient from / to, flat (no gradient), white (the zone wash)
+-- A quest row's hover and Swap's press: gradient from / to, flat (no gradient); hover's 4th: the zone's white wash
 local TINT = L.mm.swapMotion.tint -- { hover, press }
 
 ----------------------------------------
