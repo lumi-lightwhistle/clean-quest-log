@@ -264,7 +264,10 @@ function K.BuildLink(B, content)
 		self.pocket:SetShown(self.pshown == true)
 	end)
 	link:SetScript("OnHide", function(self)
-		self.down = nil
+		if self.down then -- a press cut short (the page hidden mid-hold): its look as if let go, so OnShow shows that
+			self.down = nil
+			linkLook(self)
+		end
 		self.pocket:Hide()
 	end)
 	link:SetScript("OnEnter", function(self)

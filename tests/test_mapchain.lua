@@ -235,6 +235,10 @@ T.test("the page's chain line is a toggle: shows the chain, then hides it; open 
 	link:GetScript("OnMouseDown")(link, "LeftButton")
 	T.ok(pk:IsShown(), "pressed: a shallow pocket")
 	T.near(pk:GetAlpha(), PK.a * PK.shut, 1e-6)
+	link:GetScript("OnHide")(link) -- the page hidden mid-hold, shown again by its parent: no pocket left over
+	link:GetScript("OnShow")(link)
+	T.eq(pk:IsShown(), false, "a press cut short leaves no pocket")
+	link:GetScript("OnMouseDown")(link, "LeftButton")
 	link:GetScript("OnMouseUp")(link, "LeftButton")
 	link:Click()
 	T.ok(ns.DrawerIsOpen(), "shown")
