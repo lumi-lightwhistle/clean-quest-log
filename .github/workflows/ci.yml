@@ -71,7 +71,8 @@ jobs:
       - name: Put the test version in the .toc
         env:
           VERSION: ${{ steps.next.outputs.version }}
-        run: sed -i "s/^## Version: .*/## Version: $VERSION/" CleanQuestLog.toc
+        run: |
+          sed -i "s/^## Version: .*/## Version: $VERSION/" CleanQuestLog.toc
       - name: Build the zip (uploads nothing)
         uses: BigWigsMods/packager@v2
         with:
