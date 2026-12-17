@@ -6,7 +6,8 @@ Usage: python tools/release.py [--kind release|beta] [--version X.Y.Z] [--pr-tit
 
 - The last release is the newest `vX.Y.Z` tag on HEAD's history; before the first one, the commit BASE (main when the
   pipeline was set up, 17 Dec 2026, nothing ever released) and the newest version heading in CHANGELOG.md.
-- Commits are read with --first-parent, so a PR counts once by its title (squash-merged: the title is the commit).
+- Commits are read with --first-parent, so a PR counts once by its title (squash-merged: the title is the commit;
+  a merge commit, "Merge pull request #N from ...": the PR title is its body's first line).
   `feat` lines go under New, `fix` under Fixed, `perf` under Faster; other types (docs, chore, ci, refactor, test)
   are not for players and stay out. A title like `fix(map): a pick shows at once (#12)` becomes "A pick shows at once".
 - The next version: before 1.0, a feat or a `!` (breaking) raises the minor number, anything else the patch; from 1.0,
@@ -74,6 +75,8 @@ def notes(commits):
     """{section: [lines]} and whether any is breaking, from (title, body) newest first, listed oldest first."""
     got, breaking = {}, False
     for title, body in reversed(commits):
+        if re.match(r"Merge pull request #\d+ from ", title):  # GitHub's merge commit: the PR title, then its text
+            title, _, body = (body.strip() + "\n").partition("\n")
         for line in [title] + extra(body):
             p = parse(line)
             if not p:
@@ -231,6 +234,11 @@ def self_test():
         check("its lines", p["changelog"].count("- Map mode"), 1)
         check("betas left out", "beta" in p["changelog"], False)
         check("plain fix after 1.0", plan(d)["version"], "1.0.1")
+        run("git", "commit", "-q", "--allow-empty", "-m", "Merge pull request #7 from o/feat-x", "-m",
+            "feat: the merged PR's title\n\n- fix: a line from its text")
+        p = plan(d)
+        check("a merge commit's PR title", ["- The merged PR's title" in p["notes"], "- A line from its text" in
+                                            p["notes"], p["version"]], [True, True, "1.1.0"])
         try:
             plan(d, version="1.0.0")
             fails.append("v1.0.0 exists: want a refusal")
