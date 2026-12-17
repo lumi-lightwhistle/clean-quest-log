@@ -709,8 +709,37 @@ T.test("Overview reward icons: the game's modified click (Shift links, Ctrl trie
 		WOW.RunScript(items[2], "OnClick", "LeftButton")
 		WOW.LoadItem(9003)
 		T.eq(#got, 3, "a plain click on an unloaded item asks for nothing")
+		held = true
+		final(ns, 6187, {}, { { itemID = 9005, texture = 9005, quality = 2 } })
+		ns.RenderTray()
+		local late = used(p, "item")[1]
+		WOW.RunScript(late, "OnClick", "LeftButton")
+		WOW.Advance(1.5)
+		WOW.RunScript(late, "OnClick", "LeftButton")
+		WOW.Advance(1.5)
+		WOW.LoadItem(9005)
+		T.eq(got[4], "item:9005", "clicked again while it loads: the wait starts again")
 	end)
 	HandleModifiedItemClick, IsModifierKeyDown = nil, nil
+	assert(ok, err)
+end)
+
+T.test("Rewards tab icons take the game's modified click too", function()
+	local got = {}
+	HandleModifiedItemClick = function(link)
+		got[#got + 1] = link
+	end
+	local ok, err = pcall(function()
+		local ns = open({ db = { chainTab = "rw" } })
+		WOW.LoadItem(9201)
+		final(ns, 6185, { it(9201, "B") })
+		ns.RenderTray()
+		local b = used(ns.F.tabListPool, "item")[1]
+		T.eq(b.item.itemID, 9201)
+		WOW.RunScript(b, "OnClick", "LeftButton")
+		T.same(got, { "item:9201" })
+	end)
+	HandleModifiedItemClick = nil
 	assert(ok, err)
 end)
 

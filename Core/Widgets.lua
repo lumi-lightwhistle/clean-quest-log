@@ -334,6 +334,46 @@ function ns.SetTreeLevel(frame, level)
 end
 
 ----------------------------------------
+-- Items: the game's modified click (the page's rewards, the chain panel's)
+----------------------------------------
+local function itemLink(id)
+	local get = rawget(_G, "GetItemInfo") or (C_Item and C_Item.GetItemInfo)
+	local ok, _, link = pcall(get, id)
+	return ok and link or nil
+end
+
+-- An item button clicked (self.item): HandleModifiedItemClick, as every item in the game (Shift links it in an open
+-- chat box, Ctrl tries it on; a plain click does nothing). An item not loaded yet has no link: with a modifier held it
+-- is asked for once and the click finished if it arrives within WAIT seconds.
+local asked, WAIT = {}, 2
+function ns.ItemClick(self)
+	local id, handle = self.item and self.item.itemID, rawget(_G, "HandleModifiedItemClick")
+	local link = id and type(handle) == "function" and itemLink(id)
+	if link then
+		return handle(link)
+	end
+	local held, now = rawget(_G, "IsModifierKeyDown"), rawget(_G, "GetTime")
+	if not (id and type(handle) == "function" and held and held() and now and Item and Item.CreateFromItemID) then
+		return
+	end
+	local first = asked[id] == nil
+	asked[id] = now()
+	if not first then
+		return
+	end
+	local ok, obj = pcall(Item.CreateFromItemID, Item, id)
+	if ok and obj and obj.ContinueOnItemLoad then
+		pcall(obj.ContinueOnItemLoad, obj, function()
+			local at, l = asked[id], itemLink(id)
+			asked[id] = nil
+			if l and at and now() - at <= WAIT then
+				handle(l)
+			end
+		end)
+	end
+end
+
+----------------------------------------
 -- Panel lines (the list's and the page's panes)
 ----------------------------------------
 -- A 1-unit line just inside a pane's edges.

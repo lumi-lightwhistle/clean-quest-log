@@ -23,4 +23,6 @@ same day. Supersedes O8's lead (the first item, "+N", "Reward for step N") and t
 - Defaults for the playground's other controls (the user didn't speak to them): choose-one stays "In your log only"
   (a built-in list from the open classic database needs its licence and Forever's quests checked: its own round);
   no "Best for you" ring; no Progress, Up next, Who & what or Travel blocks.
-- Open: the quest page's reward medallions and the Rewards tab's icons have no modified clicks yet (not asked).
+- 17 Dec, the user ("Add them"): the quest page's reward items (rows and pinned icons) and the Rewards tab's icons take
+  the same clicks (`ns.ItemClick`, Core/Widgets.lua); a plain click does nothing, right-click still goes Back; money,
+  XP and reputation medallions have no item and no click.

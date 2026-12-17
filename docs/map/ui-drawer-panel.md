@@ -29,15 +29,15 @@ F: trayClose, trayPartyIcon, trayPartyHit
 - **A pick's close X** L71: makeTrayClose L73, K.TrayClose L93
 - **A picked step's party** L104: partyEnter L106, partyLeave L125, K.MakeTrayParty L131, K.TrayParty L146
 
-## UI/Drawer/Panel/TabKit.lua (300 lines)
+## UI/Drawer/Panel/TabKit.lua (264 lines)
 the chain panel's drawing kit: pools of font strings, textures, item buttons and hover boxes a tab draws with, and the helpers that place them (units).
   TrayTabs.lua and TrayLists.lua draw the tabs with them.
 F: tabsGroups, tabsH
 - **Pools** L11: text L14, solid L17, icon L20, swirl L23, rail L26, digit L29, item L34, rule L39, hit L42, hideAll L51, K.Pool L62, K.Get L66, K.Begin L78,
   K.Done L84
 - **Drawing helpers (units in the pool's parent)** L94: K.Put L98, K.Move L104, K.Caps L110, K.Solid L114, K.Icon L122, K.Swirl L132, hitEnter L142, K.Hit L150,
-  K.ItemColour L158, item L169, K.Item (= item) L181, itemLink L183, K.ItemClick L196, K.ItemName L229, K.ItemsTip L243, K.PlacesTip L257
-- **The tabs' height** L270: K.TabsHeight L274, K.PlaceStrip L290, K.BodyH L297
+  K.ItemColour L158, item L169, K.Item (= item) L181, K.Reward L184, K.ItemName L193, K.ItemsTip L207, K.PlacesTip L221
+- **The tabs' height** L234: K.TabsHeight L238, K.PlaceStrip L254, K.BodyH L261
 
 ## UI/Drawer/Panel/TrayTabs.lua (234 lines)
 the chain's tabbed panel. With a chain shown and nothing picked, the selection panel (Tray.lua) is four tabs: Overview, Route, Rewards and XP & rep
@@ -48,11 +48,11 @@ F: trayTabs, tabButtons, tabRule, tabLine, tabOver, tabOverPool, tabStrip, tabSt
 - **The strip** L121: drawStrip L126
 - **Rendering** L159: tabData L162, K.RenderTabs L209
 
-## UI/Drawer/Panel/TrayOverview.lua (259 lines)
+## UI/Drawer/Panel/TrayOverview.lua (249 lines)
 the chain panel's Overview tab (TrayTabs.lua shows it): the lead reward (round 42, Showcase), Earlier rewards and the number strip on the foot. Content from
   OverviewRules.lua; sizes are Layout tray.tabs.over.
-- **Overview** L15: xpTip L18, repTip L36, K.XPTip (= xpTip) L56, K.RepTip (= repTip) L56, drawNumbers L60, itemKind L114, reward L132, besideWords L143,
-  someTip L159, drawLead L169, drawEarlier L216, K.DrawOverview L245
+- **Overview** L15: xpTip L18, repTip L36, K.XPTip (= xpTip) L56, K.RepTip (= repTip) L56, drawNumbers L60, itemKind L114, besideWords L133, someTip L149,
+  drawLead L159, drawEarlier L206, K.DrawOverview L235
 
 ## UI/Drawer/Panel/TrayLists.lua (259 lines)
 the chain panel's list tabs: Route (a leg per move, beads on a rail), Rewards (a row per step that gives items) and XP & rep (your bar and standing). Drawn into

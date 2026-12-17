@@ -128,16 +128,6 @@ local function itemKind(id)
 	end
 end
 
--- A reward icon: the game's tooltip on hover, its modified clicks (K.ItemClick) as any item's.
-local function reward(p, it, x, y, s, dim)
-	local b = K.Item(p, it, x, y, s, dim)
-	if not b.clicks then
-		b.clicks = true
-		b:SetScript("OnClick", K.ItemClick)
-	end
-	return b
-end
-
 -- `s` beside the icons from x, `room` wide, in c: one line centred on them, else broken at a space onto the name and
 -- type lines (the playground's two-line box); cut when no break fits.
 local function besideWords(p, s, c, x, ry, room)
@@ -190,7 +180,7 @@ local function drawLead(p, d, lead)
 			K.Solid(p, C.mapLine, D.a, prev + (O.split - D.w) / 2, ry + (O.icon - O.divH) / 2, D.w, O.divH)
 			x = prev + O.split
 		end
-		reward(p, it, x, ry, O.icon)
+		K.Reward(p, it, x, ry, O.icon)
 		x = x + O.icon + O.gap
 	end
 	local tx = x - O.gap + O.textGap
@@ -236,7 +226,7 @@ local function drawEarlier(p, before, by)
 			end)
 			break
 		end
-		reward(p, e.it, bx, by, B.icon, e.dim)
+		K.Reward(p, e.it, bx, by, B.icon, e.dim)
 		bx = bx + B.icon + B.gap
 	end
 end

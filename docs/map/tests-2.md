@@ -60,7 +60,7 @@ cover: every pair of values of every setting (the picks and sliders of Settings/
 - L184 [built] ("settings cover
 - L196 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
 
-### tests/test_details.lua (638 lines, 20 tests)
+### tests/test_details.lua (673 lines, 21 tests)
 details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the
   data events; reads happen when a page opens, never from rebuilds; combat shows what the log gives and reads the rest afterwards.
 - L67 [built] name .. " (HaveQuestRewardData present)"
@@ -80,9 +80,10 @@ details: the page's text and rewards are final (cached) only when confirmed, nam
 - L487 the reputation medallion can be turned off (the user, 15 Dec 2026): saved, gone from the flow and the pin
 - L520 reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it
 - L553 an item tooltip the quest log leaves empty falls back to the item's name in its quality colour
-- L575 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
-- L612 money text: the client's coin string, else the plain fallback
-- L625 a goal that only repeats the objective sentence is left out; counted goals stay
+- L575 the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back
+- L610 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
+- L647 money text: the client's coin string, else the plain fallback
+- L660 a goal that only repeats the objective sentence is left out; counted goals stay
 
 ### tests/test_dispatch.lua (247 lines, 1 tests)
 dispatch: what each event with more than one handler does, in order (docs/history/RESTRUCTURE-PLAN.md 5.1). The add-on loads with every ns.On registration

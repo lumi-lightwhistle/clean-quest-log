@@ -44,22 +44,22 @@ the page's two links under the objective (moved from PageBlocks.lua in the turn-
 - **The chain link** L131: buildPocket L147, easePocket L191, pocketTo L210, linkLook L235, linkTip L266, K.BuildLink L270, ns.SyncChainLink L342, chainLink
   L351, K.AddChain L364
 
-## UI/Page/PageRewards.lua (400 lines)
+## UI/Page/PageRewards.lua (399 lines)
 the page's rewards. The rewards round's block (14 Dec 2026, ../CQL-session-prompts/33-rewards round 3b): XP, money and one reputation medallion in a row under
   the heading, the choices as ink rows in a soft hollow, the fixed items as ink rows under it (before it, Blizzard's plates in one column)....
 - **(top)** L1: moneyText L17, ns.MoneyText (= moneyText) L42
-- **The rewards round's block** L45: signed L52, filled L57, itemTip L62, repTip L86, hideTip L100, shutTip L103, retip L110, K.MAKE.medals L122, K.MAKE.inks
-  L157, K.MAKE.caps L181, K.MAKE.hollows L186, placeHollow L202, inkRows L222, capLabel L262, medalList L275 (inner: add L277), K.MedalList (= medalList) L308,
-  layMedals L311, K.LayMedals (= layMedals) L324, medalRow L327, hollowBlock L332, alsoLabel L343, fixedRows L347, realFaction L352, K.AddRewards L367
+- **The rewards round's block** L45: signed L52, filled L57, itemTip L60, repTip L84, hideTip L98, shutTip L101, retip L108, K.MAKE.medals L120, K.MAKE.inks
+  L155, K.MAKE.caps L180, K.MAKE.hollows L185, placeHollow L201, inkRows L221, capLabel L261, medalList L274 (inner: add L276), K.MedalList (= medalList) L307,
+  layMedals L310, K.LayMedals (= layMedals) L323, medalRow L326, hollowBlock L331, alsoLabel L342, fixedRows L346, realFaction L351, K.AddRewards L366
 
-## UI/Page/PageRewardsPin.lua (328 lines)
+## UI/Page/PageRewardsPin.lua (329 lines)
 the rewards block pinned at the page's foot (the pinned-rewards round, 14 Dec 2026, ../CQL-session-prompts/35-rewards-pin; always pinned since 17 Dec 2026): the
   text above scrolls, the rewards stay in view. The block is PageRewards.lua's own parts, laid out in a frame of their own under the...
 F: rwPin
-- **The pinned frame** L22: pinFrame L25, K.MAKE.rwIcons L50, fillIcon L68
-- **Heights (units), before anything is placed** L89: itemsH L91, stripWidths L110
-- **Placing** L125: lineDepth L129, placeHead L145, placeStrip L173 (inner: put L178), placeItems L209
-- **The pin** L224: K.HidePin L227, placePin L236, ns.ShiftPin L243, ns.SinkPin L253, K.PinRewards L264 (inner: headH L276)
+- **The pinned frame** L22: pinFrame L25, K.MAKE.rwIcons L50, fillIcon L69
+- **Heights (units), before anything is placed** L90: itemsH L92, stripWidths L111
+- **Placing** L126: lineDepth L130, placeHead L146, placeStrip L174 (inner: put L179), placeItems L210
+- **The pin** L225: K.HidePin L228, placePin L237, ns.ShiftPin L244, ns.SinkPin L254, K.PinRewards L265 (inner: headH L277)
 
 ## UI/Page/PagePlate.lua (125 lines)
 the pinned rewards' ground (the dividers round, 15 Dec 2026: the user picked "Plate", the mock at ../CQL-session-prompts/38-dividers, dv.js's bed() "plate";

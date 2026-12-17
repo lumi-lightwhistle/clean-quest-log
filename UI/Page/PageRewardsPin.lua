@@ -61,6 +61,7 @@ function K.MAKE.rwIcons(content)
 	b:SetScript("OnEnter", K.ItemTip)
 	b:SetScript("OnLeave", K.HideTip)
 	b:SetScript("OnHide", K.ShutTip)
+	b:SetScript("OnClick", ns.ItemClick) -- Shift links, Ctrl tries on; a plain click does nothing
 	ns.ArmRightBack(b) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
 	return b
 end

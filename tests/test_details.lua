@@ -572,6 +572,41 @@ T.test("an item tooltip the quest log leaves empty falls back to the item's name
 	restore()
 end)
 
+T.test("the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back", function()
+	local got = {}
+	HandleModifiedItemClick = function(link)
+		got[#got + 1] = link
+		return false
+	end
+	local ok, err = pcall(function()
+		local ns = setup({ choices = { 3001 }, rewards = { 3002 }, sel = ID })
+		item(3001, "Claw Gloves", true)
+		item(3002, "Tusk Belt", true)
+		WOW.rewardData[ID] = true
+		ns.Show()
+		ns.PickQuest(ID)
+		T.eq(ns.SwapView(), "page")
+		local ink = ns.F.pageBlocks.inks[1]
+		T.ok(ink:IsShown() and ink.item, "a reward row")
+		WOW.RunScript(ink, "OnClick", "LeftButton")
+		T.same(got, { "item:" .. ink.item.itemID }, "the game's own handler with the item's link (it does nothing unmodified)")
+		T.eq(ns.SwapView(), "page", "a left click stays on the page")
+		local pin = ns.PageKit.MAKE.rwIcons(ns.F.pageContent) -- the pinned block's icon (its placing: test_looks)
+		pin.item = { itemID = 3002 }
+		WOW.RunScript(pin, "OnClick", "LeftButton")
+		T.eq(got[2], "item:3002", "the pinned strip's icons too")
+		WOW.mouseOver[ink] = true
+		WOW.RunScript(ink, "OnMouseDown", "RightButton")
+		WOW.RunScript(ink, "OnMouseUp", "RightButton")
+		WOW.mouseOver[ink] = nil
+		T.eq(ns.SwapView(), "list", "a right-click on it goes Back")
+		T.eq(#got, 2, "and links nothing")
+	end)
+	HandleModifiedItemClick = nil
+	restore()
+	assert(ok, err)
+end)
+
 T.test("combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards", function()
 	local ns, q = setup({ sel = 7261 })
 	T.FakeQuestie()

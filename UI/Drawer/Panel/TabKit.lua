@@ -180,50 +180,14 @@ local function item(p, it, x, y, s, dim, back, mute)
 end
 K.Item = item
 
-local function itemLink(id)
-	local get = rawget(_G, "GetItemInfo") or (C_Item and C_Item.GetItemInfo)
-	if type(get) ~= "function" then
-		return nil
+-- A reward icon (the Overview's, the Rewards tab's): an item button with the game's modified clicks (ns.ItemClick).
+function K.Reward(p, it, x, y, s, dim)
+	local b = item(p, it, x, y, s, dim)
+	if not b.clicks then
+		b.clicks = true
+		b:SetScript("OnClick", ns.ItemClick)
 	end
-	local ok, _, link = pcall(get, id)
-	return ok and link or nil
-end
-
--- An item button clicked: the game's own modified click (HandleModifiedItemClick: Shift links it in an open chat box,
--- Ctrl tries it on), as every item in the game. An item the client hasn't loaded has no link yet: with a modifier
--- held it is asked for once and the click finished if it arrives within `wait` seconds (a modifier still held).
-local asked, WAIT = {}, 2
-function K.ItemClick(self)
-	local it, handle = self.item, rawget(_G, "HandleModifiedItemClick")
-	if not (it and it.itemID and type(handle) == "function") then
-		return
-	end
-	local id = it.itemID
-	local link = itemLink(id)
-	if link then
-		handle(link)
-		return
-	end
-	local held, now = rawget(_G, "IsModifierKeyDown"), rawget(_G, "GetTime")
-	if not (type(held) == "function" and held() and type(now) == "function" and Item and Item.CreateFromItemID) then
-		return
-	end
-	local first = asked[id] == nil
-	asked[id] = now()
-	if not first then
-		return
-	end
-	local ok, obj = pcall(Item.CreateFromItemID, Item, id)
-	if ok and obj and obj.ContinueOnItemLoad then
-		pcall(obj.ContinueOnItemLoad, obj, function()
-			local at = asked[id]
-			asked[id] = nil
-			local l = itemLink(id)
-			if l and at and now() - at <= WAIT then
-				handle(l)
-			end
-		end)
-	end
+	return b
 end
 
 function K.ItemName(it)

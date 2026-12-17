@@ -54,9 +54,7 @@ local function signed(n)
 end
 
 -- True when the tooltip has lines (a call can return without error and fill nothing while the item loads).
-local function filled()
-	return not GameTooltip.NumLines or GameTooltip:NumLines() > 0
-end
+local function filled() return not GameTooltip.NumLines or GameTooltip:NumLines() > 0 end
 
 -- The game's tooltip on an item (as the reward cells show it): the quest log's, else the item's, else its name.
 local function itemTip(self)
@@ -174,6 +172,7 @@ function K.MAKE.inks(content)
 	b:SetScript("OnEnter", itemTip)
 	b:SetScript("OnLeave", hideTip)
 	b:SetScript("OnHide", shutTip)
+	b:SetScript("OnClick", ns.ItemClick) -- Shift links, Ctrl tries on; a plain click does nothing
 	ns.ArmRightBack(b)
 	return b
 end

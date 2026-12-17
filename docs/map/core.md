@@ -58,14 +58,15 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Popups** L198
 - **The settings window (UI/Options/)** L203
 
-## Core/Widgets.lua (360 lines)
+## Core/Widgets.lua (400 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).
 - **Fonts and art** L13: ns.Text L16, ns.SetFontSize L34, ns.HasAtlas L42, ns.Atlas L56, ns.Media L66, ns.SetIcon L73, ns.PlaceSwirl L88, ns.Solid L94,
   ns.ReadyIcon L101, ns.Gradient L111, ns.SetGradient L119, ns.ButtonArt L125
 - **Blizzard's red button** L134: ns.RedButtonAtlases L140, haveRed L150, capWidth L159, redLook L167, ns.RedButton L184, ns.SetActive L250, ns.SetLabel L260
 - **The square red button** L268: ns.RedSquare L274
 - **GameTooltip helpers (gold keys, white values, grey lines)** L302: ns.Tip L304, ns.SetTreeLevel L326
-- **Panel lines (the list's and the page's panes)** L337: ns.InnerLine L340 (inner: line L343)
+- **Items** L337: itemLink L339, ns.ItemClick L349
+- **Panel lines (the list's and the page's panes)** L377: ns.InnerLine L380 (inner: line L383)
 
 ## Core/Scroll.lua (211 lines)
 scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's glide and the thumbs' drag (the list, the page, the chain

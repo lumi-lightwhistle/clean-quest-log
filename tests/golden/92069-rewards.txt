@@ -985,20 +985,20 @@
 984 Texture parent=#976 layer=BACKGROUND:0 size=282.667x6.667 points=TOPLEFT@#976.TOPLEFT(6.667,-54.333) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RewardWell" SetTexCoord(0.375,0.625,0.625,1)
 985 Texture parent=#976 layer=BACKGROUND:0 size=6.667x6.667 points=TOPLEFT@#976.TOPLEFT(289.333,-54.333) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RewardWell" SetTexCoord(0.625,1,0.625,1)
 986 FontString parent=#976 layer=OVERLAY:0 points=TOPLEFT@#948.TOPLEFT(25.56,-57.9) text="CHOOSE ONE |cffb9a27c· 1 of 2|r" font="Fonts\\FRIZQT__.TTF",9,"" color=0.902,0.749,0.424 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-987 Button parent=#948 level=18 size=135.44x28 points=TOPLEFT@#948.TOPLEFT(25.56,-71.9) fontstring=#988 scripts=OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
+987 Button parent=#948 level=18 size=135.44x28 points=TOPLEFT@#948.TOPLEFT(25.56,-71.9) fontstring=#988 scripts=OnClick,OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
 988 FontString parent=#987 layer=OVERLAY:0
 989 Texture parent=#987 layer=ARTWORK:0 size=28x28 points=LEFT@#987.LEFT(0,0) vertex=1,1,1 texture=134400
 990 Texture parent=#987 layer=OVERLAY:0 points=BOTTOMRIGHT@#989.BOTTOMRIGHT(0,0);TOPLEFT@#989.TOPLEFT(0,0) vertex=0,0.44,0.87 texture="Interface\\Common\\WhiteIconFrame"
 991 FontString parent=#987 layer=OVERLAY:0 size=101.44x- points=LEFT@#989.RIGHT(6,0) text="Claw Gloves" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.227,0.596,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetMaxLines(2) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(true)
 992 FontString parent=#987 layer=OVERLAY:0 points=BOTTOMRIGHT@#989.BOTTOMRIGHT(-2.5,1) text="" font="Fonts\\FRIZQT__.TTF",10.5,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-993 Button parent=#948 level=18 size=135.44x28 points=TOPLEFT@#948.TOPLEFT(167,-71.9) fontstring=#994 scripts=OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
+993 Button parent=#948 level=18 size=135.44x28 points=TOPLEFT@#948.TOPLEFT(167,-71.9) fontstring=#994 scripts=OnClick,OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
 994 FontString parent=#993 layer=OVERLAY:0
 995 Texture parent=#993 layer=ARTWORK:0 size=28x28 points=LEFT@#993.LEFT(0,0) vertex=1,1,1 texture=134400
 996 Texture parent=#993 layer=OVERLAY:0 points=BOTTOMRIGHT@#995.BOTTOMRIGHT(0,0);TOPLEFT@#995.TOPLEFT(0,0) vertex=0,0.44,0.87 texture="Interface\\Common\\WhiteIconFrame"
 997 FontString parent=#993 layer=OVERLAY:0 size=101.44x- points=LEFT@#995.RIGHT(6,0) text="Tusk Belt" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.227,0.596,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetMaxLines(2) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(true)
 998 FontString parent=#993 layer=OVERLAY:0 points=BOTTOMRIGHT@#995.BOTTOMRIGHT(-2.5,1) text="" font="Fonts\\FRIZQT__.TTF",10.5,"" color=1,1,1,1 SetJustifyH("RIGHT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 999 FontString parent=#948 layer=OVERLAY:0 points=TOPLEFT@#948.TOPLEFT(16,-117.9) text="ALSO" font="Fonts\\FRIZQT__.TTF",9,"" color=0.902,0.749,0.424 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1000 Button parent=#948 level=18 size=296x28 points=TOPLEFT@#948.TOPLEFT(16,-131.9) fontstring=#1001 scripts=OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
+1000 Button parent=#948 level=18 size=296x28 points=TOPLEFT@#948.TOPLEFT(16,-131.9) fontstring=#1001 scripts=OnClick,OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
 1001 FontString parent=#1000 layer=OVERLAY:0
 1002 Texture parent=#1000 layer=ARTWORK:0 size=28x28 points=LEFT@#1000.LEFT(0,0) vertex=1,1,1 texture=134400
 1003 Texture parent=#1000 layer=OVERLAY:0 points=BOTTOMRIGHT@#1002.BOTTOMRIGHT(0,0);TOPLEFT@#1002.TOPLEFT(0,0) vertex=0,0.44,0.87 texture="Interface\\Common\\WhiteIconFrame"
