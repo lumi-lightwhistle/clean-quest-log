@@ -23,11 +23,11 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
 - L152 fade: the same way through, nothing slides, nothing re-anchored
 - L182 a second click turns the motion from where it stands, in the time still to go
 - L209 unseen: no motion as the window opens straight to a page; a hide mid-motion snaps it to its end
-- L224 the press: a row's title 1 unit in and its tint squeezed, given back off the row; the right button squeezes the page
-- L319 the sound: the book opens and closes with the motion; the setting turns it off (on by default)
-- L343 the press: a redraw keeps it as it is; the window hiding mid-press drops it
-- L372 the press from a child of the page (the chain line): shown; the child hidden mid-hold gives it back
-- L394 the press eases in and out; the leaving list keeps its look until it has gone, then shows the pick
+- L224 the press: a row's title 1 unit in and its tint deeper, never squeezed, given back off the row; the right button squeezes the page
+- L318 the sound: the book opens and closes with the motion; the setting turns it off (on by default)
+- L342 the press: a redraw keeps it as it is; the window hiding mid-press drops it
+- L370 the press from a child of the page (the chain line): shown; the child hidden mid-hold gives it back
+- L393 a quick click: the press whole at once, kept unchanged every frame until the list has gone
 
 ### tests/test_theme.lua (438 lines, 9 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are

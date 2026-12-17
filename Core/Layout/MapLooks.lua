@@ -53,7 +53,7 @@ L.mm.ping = { pin = 0.65, ring = 64, from = 0.5, to = 1.5, grow = 0.575, loops =
 
 -- Swap's open and back (UI/Frame/SwapMotion.lua, SwapPress.lua; the user's picks, 15 Dec 2026): seconds, units, shares
 -- of the time (`seam`: of progress); tint = gradient left, right, plain, and for hover a white alpha
--- (RowInput's zone wash); squeezes `row`, `page`.
+-- (RowInput's zone wash); the page's squeeze `page`.
 L.mm.swapMotion = { open = 0.2, back = 0.8, dist = 30, turnMin = 0.35, seam = 0.35, sink = 1,
-	tint = { press = { 0.30, 0.06, 0.18 }, hover = { 0.19, 0.02, 0.12, 0.07 } }, row = 0.97, page = 0.985,
+	tint = { press = { 0.30, 0.06, 0.18 }, hover = { 0.19, 0.02, 0.12, 0.07 } }, page = 0.985,
 	press = 0.09, holdFor = 600, give = 0.15, settle = 0.1 }

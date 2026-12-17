@@ -64,16 +64,16 @@ F: swapOr, swapMouse, swapWhere, swapBack
   L103, onHide L111, ns.ArmRightBack L116, armRightClick L128, backTip L139, buildHint L147
 - **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L168: buildBack L170, ns.PlaceSwap L186
 
-## UI/Frame/SwapPress.lua (278 lines)
+## UI/Frame/SwapPress.lua (277 lines)
 the presses that go with Swap's motion (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "press both; squeeze row subtle; right-click btn + page
   squeeze subtle"). With the motion on (db.swapMotion "fade" or "slide"), a quest row in Swap's list shows its press: the title 1 unit in...
 F: pagePress
-- **(top)** L1: on L16
-- **The squeezes** L22: kit L25, where L46, ns.SwapSqueeze L52, ns.SwapSqueezeOn L69, ns.SwapLetGo L84, squeezePage L102, letGoPage L106, washFrame L116,
-  pageLook L140
-- **The row's press (the left button on a quest row while Swap's list shows)** L164: ns.SwapRowPress L168, ns.SwapPressDone L173
-- **Holding the right button on the quest's side** L180: backLook L185, goBack L196, backOnRelease L219, ns.SwapPressTakesBack L227, ns.SwapPressDown L233,
-  giveBack L244, ns.SwapPressUp L253, ns.SwapPressLost L261, ns.SwapPressReset L273
+- **(top)** L1: on L15
+- **The squeezes** L21: kit L24, where L45, ns.SwapSqueeze L51, ns.SwapSqueezeOn L68, ns.SwapLetGo L83, squeezePage L101, letGoPage L105, washFrame L115,
+  pageLook L139
+- **The row's press (the left button on a quest row while Swap's list shows)** L163: ns.SwapRowPress L167, ns.SwapPressDone L172
+- **Holding the right button on the quest's side** L179: backLook L184, goBack L195, backOnRelease L218, ns.SwapPressTakesBack L226, ns.SwapPressDown L232,
+  giveBack L243, ns.SwapPressUp L252, ns.SwapPressLost L260, ns.SwapPressReset L272
 
 ## UI/Frame/SwapMotion.lua (320 lines)
 how Swap's page opens and goes back (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "motion fade | axis 30u; open 200 ms, back 160 ms; ease

@@ -70,17 +70,13 @@ Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigge
   sunk through Back and comes up at 157 ms with the page gone; its writing fades out over ~40 ms.
   Checked in game at a test squeeze of 0.9 (then 0.985 again), both rewards looks: only the parchment shrinks; the
   text, the medallions and Blizzard's pinned block keep size and place. Nothing scales the page's text.
-- A row's click without a change of shade (17 Dec 2026). The user: "whenever you click, it presses down, and then
-  whenever you release, it goes to then a different shade ... It would be like butter." Two steps showed:
-  - the press tint went deeper in one frame;
-  - on the release the pick redrew the leaving list, so the band jumped to the clicked row and its title turned
-    white as the list faded.
-  Now:
-  - the tint eases between the hover's and the press's depth over the press's 90 ms, both ways (`RowInput.lua`);
-  - the leaving list keeps its look while it goes and is drawn with the pick once it has gone (`ns.listLater`,
-    Selection.lua, SwapMotion.lua's finish).
-  In game, probed 40 ms after the release: the clicked row has no band and its full press tint. After Back the band
-  is on the pick alone.
+- A row's click in two changes (17 Dec 2026). The user: on a release "it goes to then a different shade", then "just
+  transition immediately to the end state whenever we click ... as little steps as possible". The steps were a press
+  tint in one frame, the pick redrawing the leaving list (the band onto the row) and the page under the pointer
+  sending the row its leave (the tint dropped). Now:
+  - the press, whole in the button's frame: the press tint and the title a unit in (no easing, no squeeze);
+  - the list leaves with the row as pressed (`release` keeps it; `ns.listLater`: drawn with the pick once gone).
+  In game, a quick click per frame: the press tint every frame until the list had gone, never the band.
 
 ## Swap's open and back (15 Dec 2026)
 The brief: make opening a quest and going back in Swap feel tactile and high quality, subtle, in the game's idiom,

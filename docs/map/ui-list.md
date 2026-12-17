@@ -29,14 +29,14 @@ the list's row pool: making a row, filling a quest or zone row (the colours: Cor
   L186, fillBand L216, memoSame L229, K.MemoSame (= memoSame) L248, fillQuest L257, fillZone L277, K.MakeRow (= makeRow) L287, K.ShowParts (= showParts) L287,
   K.FillQuest (= fillQuest) L287, K.FillZone (= fillZone) L287, K.TitleRGB (= titleRGB) L287
 
-## UI/List/RowInput.lua (347 lines)
+## UI/List/RowInput.lua (296 lines)
 a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `look` alike on entering and after every
   redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip and map glow to the quest...
-- **The hover** L19: key L25, rowQuest L30, fullName L35, ns.PaintRowHover L49, mix L65, ease L73, pressTint L96, look L111, onOwnButton L131
-- **Swap's press** L137: sinkTitle L140, pressLook L154, ns.DropRowPress L168, rowDown L185, rowUp L195, afterClick L203
-- **Entering and leaving** L217: rowEnter L222, release L247, rowLeave L270, K.Hovered L282, K.Rehover L288
-- **Clicks** L307: clickAction L312, rowClick L342, K.RowEnter (= rowEnter) L347, K.RowLeave (= rowLeave) L347, K.RowClick (= rowClick) L347, K.RowDown (=
-  rowDown) L347, K.RowUp (= rowUp) L347
+- **The hover** L19: key L25, rowQuest L30, fullName L35, ns.PaintRowHover L49, look L62, onOwnButton L82
+- **Swap's press** L88: sinkTitle L91, pressLook L107, ns.DropRowPress L116, rowDown L131, rowUp L141, afterClick L149
+- **Entering and leaving** L163: rowEnter L168, release L192, rowLeave L220, K.Hovered L231, K.Rehover L237
+- **Clicks** L256: clickAction L261, rowClick L291, K.RowEnter (= rowEnter) L296, K.RowLeave (= rowLeave) L296, K.RowClick (= rowClick) L296, K.RowDown (=
+  rowDown) L296, K.RowUp (= rowUp) L296
 
 ## UI/List/RowFocus.lua (273 lines)
 focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,
