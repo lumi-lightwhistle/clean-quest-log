@@ -30,21 +30,22 @@ L.mm.marks = { level = 2007, glow = 60, max = 400 }
 
 -- The ping on the map (UI/Frame/MapPing.lua; the turn-in click round, 14 Dec 2026), in pin units (a frame scaled `pin` /
 -- the canvas's scale x the game's pin scale, as Blizzard's MapPinPingTemplate: its size kept at any zoom): `ring`, its
--- Expand ring (50 there, grown 0.5 to 1.2; larger here: the game's read faint on a bright map), grown `from` to
--- `to` over `grow` s while it blinks twice (`blink`: its DriverAnimation's fades of `dur` s at `at`), `loops` times (the
--- user: "the ping twice at max ... not too overdone"), every time x `pace` (16 Dec, the user: it comes and goes too
--- quickly to see; about 2.1 s); `glow`, the game's POI glow under the NPC (two added) at `glowA`; `disc` / `mark`, the
+-- Expand ring (50 there; larger here: the game's read faint on a bright map). `pulses` rings (the smooth-pulse round,
+-- 17 Dec 2026; docs/decisions/map.md), each grown from near the spot (scale `from`) to `to`, eased out, over `each`
+-- s, faded in over `fadeIn` s and out, evenly, from `fadeAt` of the way; the next starts `next` s after one ends
+-- (less than 0: they overlap). `glow`, the game's POI glow under the NPC (two added) at `glowA`; `disc` / `mark`, the
 -- game's turn-in POI where Questie draws no finisher (solid grey, unglowed, till ready); `levels`, canvas
 -- levels when the game's can't be read; `wait`, a ping's wait for its map (s); `every`, how often Questie's pins
 -- are looked for (s); `max`, finishers at most; `merge`, spots closer than this (canvas units) ring once. `soft`, a
--- tracker click's pulse on an in-progress quest's icons (the tracker ping round, 16 Dec 2026): `str` its peak, `max`
--- icons; the pick's glow full for `hold` s (the ping's length), then eased to its rest over `settle` s. The user's
--- picks (the noticeable-ping round, 17 Dec 2026; docs/decisions/map.md): 140% size (`ring` 64 to 90), twice as bright
--- (`str` 0.4 to 0.8), 4 flashes (`loops` 2) of 0.86 s (`pace` 1.5): 3.45 s; every ring full, in crowds too.
-L.mm.ping = { pin = 0.65, ring = 90, from = 0.5, to = 1.5, grow = 0.575, loops = 2, pace = 1.5,
-	blink = { dur = 0.2, at = { 0, 0.45, 0.575, 0.95 } },
-	glow = 64, glowA = 1, disc = 32, mark = 32, levels = { ping = 2019, glow = 2010 }, wait = 4,
-	every = 0.25, max = 4, merge = 12, soft = { str = 0.8, max = 40, hold = 3.45, settle = 0.8 } }
+-- tracker click's pulse on an in-progress quest's icons (the tracker ping round, 16 Dec 2026): `str` its peak (0.8:
+-- the noticeable-ping round's twice as bright), `max` icons; the pick's glow full while the rings play, then eased to
+-- its rest over `settle` s. `crowd`, those icons' rings where another is within a bold ring's width (the crowded-quests
+-- round, 17 Dec 2026): the 16 Dec look, `ring` wide shrunk to the gap to the nearest (`small` at least), at `str`,
+-- fainter the more of them (x the root of `many` / their count, at most 1).
+L.mm.ping = { pin = 0.65, ring = 90, from = 0.15, to = 1.5, pulses = 3, each = 1.1, next = -0.35, fadeIn = 0.1,
+	fadeAt = 0.3, glow = 64, glowA = 1, disc = 32, mark = 32, levels = { ping = 2019, glow = 2010 }, wait = 4,
+	every = 0.25, max = 4, merge = 12, soft = { str = 0.8, max = 40, settle = 0.8 },
+	crowd = { ring = 64, str = 0.65, small = 0.55, many = 6 } }
 
 -- The map-icons question over the docked map (UI/Frame/MapAsk.lua, MapAskArt.lua; the user's plan and its prototype,
 -- 17 Dec 2026, docs/decisions/app.md): a dim over the map box; the title and help line (`title`, `help` fonts) `gap`

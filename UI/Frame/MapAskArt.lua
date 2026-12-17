@@ -10,7 +10,6 @@ local U = ns.U
 local A = {}
 ns.MapAskArt = A
 
-local EXPAND = "Interface\\Minimap\\UI-Minimap-Ping-Expand"
 A.FILE = { questie = "MapAskQuestie", bz = "MapAskBlizzard", both = "MapAskBoth" }
 
 ----------------------------------------
@@ -34,52 +33,15 @@ function A.Draw(card, kind, mode)
 end
 
 ----------------------------------------
--- The ping: the map's ring (UI/Frame/MapPing.lua's timing, L.mm.ping), twice, on the picked quest's spot
+-- The ping: the map's rings (UI/Frame/MapPing.lua, L.mm.ping), on the picked quest's spot
 ----------------------------------------
 function A.MakeRing(card)
-	local P, T = L.mm.ask, L.mm.ping
 	local f = CreateFrame("Frame", nil, card.art)
 	f:SetSize(1, 1)
-	local ring = f:CreateTexture(nil, "OVERLAY")
-	ring:SetTexture(EXPAND)
-	ring:SetBlendMode("ADD")
-	ring:SetSize(U(P.ring), U(P.ring))
-	ring:SetPoint("CENTER")
-	ring:SetAlpha(0)
-	local grow = ring:CreateAnimationGroup()
-	grow:SetLooping("REPEAT")
-	local sc = grow:CreateAnimation("Scale")
-	sc:SetScaleFrom(T.from, T.from)
-	sc:SetScaleTo(T.to, T.to)
-	sc:SetDuration(T.grow * T.pace)
-	local blink = ring:CreateAnimationGroup()
-	for i, at in ipairs(T.blink.at) do
-		local a = blink:CreateAnimation("Alpha")
-		local up = i % 2 == 1
-		a:SetFromAlpha(up and 0 or 1)
-		a:SetToAlpha(up and 1 or 0)
-		a:SetStartDelay(at * T.pace)
-		a:SetDuration(T.blink.dur * T.pace)
-	end
-	blink:SetScript("OnFinished", function()
-		card.loops = (card.loops or 1) - 1
-		grow:Stop()
-		if card.loops > 0 then
-			grow:Play()
-			blink:Play()
-		else
-			ring:SetAlpha(0)
-		end
-	end)
-	card.ringF, card.ring, card.grow, card.blink = f, ring, grow, blink
+	card.ringF, card.rings = f, ns.MapPing.MakeRings(f, U(L.mm.ask.ring), "OVERLAY")
 end
 
--- Plays the ring on a card (L.mm.ping.loops times).
+-- Plays the rings on a card, from the start.
 function A.Ping(card)
-	card.grow:Stop()
-	card.blink:Stop()
-	card.ring:SetAlpha(0)
-	card.loops = L.mm.ping.loops
-	card.grow:Play()
-	card.blink:Play()
+	card.rings:Play()
 end

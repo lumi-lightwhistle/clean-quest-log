@@ -158,6 +158,27 @@ function Logic.MergeSpots(list, cw, ch, near)
 	return out
 end
 
+-- A pulse's rings on spots ({ x, y }, 0..100; cw x ch canvas units): per spot { bold, size (x its full), str }. Bold
+-- where no other spot is within `room`; else the crowd's (c: L.mm.ping.crowd): its gap to the nearest over `fit`
+-- (`small` at least), at c.str x the root of c.many / the crowd's count, at most 1 (the crowded-quests round, 17 Dec).
+function Logic.RingLooks(list, cw, ch, room, fit, c)
+	local gaps, n, out = {}, 0, {}
+	for i, p in ipairs(list) do
+		local d = math.huge
+		for j, o in ipairs(list) do
+			d = j ~= i and math.min(d, ((o[1] - p[1]) * cw / 100) ^ 2 + ((o[2] - p[2]) * ch / 100) ^ 2) or d
+		end
+		gaps[i] = math.sqrt(d)
+		n = n + (gaps[i] < room and 1 or 0)
+	end
+	local str = c.str * math.min(1, math.sqrt(c.many / math.max(1, n)))
+	for i, g in ipairs(gaps) do
+		out[i] = g >= room and { bold = true, size = 1, str = 1 }
+			or { size = math.max(c.small, math.min(1, g / fit)), str = str }
+	end
+	return out
+end
+
 function Logic.NoPlaces(pl)
 	if pl["end"] then
 		return false

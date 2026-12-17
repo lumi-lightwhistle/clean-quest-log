@@ -357,7 +357,7 @@ T.test("the cards: baked shots of one explored spot (whatever the map, Quest Obj
 				T.ok(near((tc[2] - tc[1]) * sh.w, S.w) and near((tc[4] - tc[3]) * sh.h, S.h), "shown 1:1 (" .. kind .. ")")
 				local _, _, _, x, y = c.ringF:GetPoint(1)
 				T.ok(near(x, ns.U(L.spot[kind][1] - v.x)) and near(y, -ns.U(L.spot[kind][2] - v.y)), "the ring on the spot")
-				T.ok(c.blink:IsPlaying(), "the ping plays")
+				T.ok(c.rings:IsPlaying(), "the ping plays")
 			end
 		end
 	end)

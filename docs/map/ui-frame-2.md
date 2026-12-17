@@ -11,23 +11,23 @@ Map mode's marks (MM4), on Blizzard's docked map: the selected quest's and a hov
 - **Drawing** L121: onMap L124, M.GamePin L141, drawQuest L155, drawGlow L169, draw L203 (inner: marks L214)
 - **When** L231: M.Clear L234, M.Sync L251, M.Lift L280, ns.RenderMarks L288, ns.MarkHover L294
 
-## UI/Frame/MapPing.lua (394 lines)
+## UI/Frame/MapPing.lua (399 lines)
 the turn-in on Map mode's docked map (the turn-in click round, 14 Dec 2026). The page's turn-in line (ns.PickTurnin, UI/Drawer/Pane/DrawerSlide.lua) turns the
   map to the NPC's zone and marks the NPC there: the ping   Blizzard's map ping (MapPinPingTemplate rebuilt: L.mm.ping), on every click;...
 - **(top)** L1: ns.MapPing (= P) L19
 - **The map's numbers (read only)** L28: canvas L31, level L42, pinScale L58
 - **Where** L69: pins L73 (inner: kind L75), spots L103
-- **Making** L116: build L118, sub L130, makePing L138, spot L177
-- **Drawing** L216: hideFrom L218, draw L229, hide L270
-- **The watch** L279: stop L281, P.Tick L295, ns.PingTurnin L320
-- **A tracker click's pulse (the tracker ping round, 16 Dec 2026)** L338: P.Pulse L343, ns.PulseQuest L379, P.Stop (= stop) L394
+- **Making** L116: build L118, sub L130, P.MakeRings L139 (inner: r:Play L163, r:Stop L169, r:IsPlaying L174, r:SetSize L177), spot L186
+- **Drawing** L225: hideFrom L227, draw L236, hide L275
+- **The watch** L284: stop L286, P.Tick L300, ns.PingTurnin L325
+- **A tracker click's pulse (the tracker ping round, 16 Dec 2026)** L343: P.Pulse L348, ns.PulseQuest L384, P.Stop (= stop) L399
 
-## UI/Frame/MapAskArt.lua (85 lines)
+## UI/Frame/MapAskArt.lua (47 lines)
 the map-icons question's card pictures (UI/Frame/MapAsk.lua; the user's plan and its prototype, 17 Dec 2026, docs/decisions/app.md): baked shots of one explored
   spot, the same for every player whatever their settings or map (the user, 17 Dec: a live crop showed fog, and no game pins with Quest...
 - **(top)** L1: ns.MapAskArt (= A) L11
-- **A card's picture** L17: A.Draw L21
-- **The ping** L37: A.MakeRing L39, A.Ping L78
+- **A card's picture** L16: A.Draw L20
+- **The ping** L36: A.MakeRing L38, A.Ping L45
 
 ## UI/Frame/MapAsk.lua (216 lines)
 the map-icons question over the docked map (the user's plan and its prototype, 17 Dec 2026, docs/decisions/app.md "Map icons: the first-open question"; the

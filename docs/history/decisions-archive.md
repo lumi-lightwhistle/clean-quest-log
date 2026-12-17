@@ -394,3 +394,10 @@ Moved from `docs/decisions/list.md` 17 Dec 2026: the list's XP went (list.md, "T
   draw can't be told, so the default is "Our areas" (the mock's T3 had the Blizzard-style area).
 - 14 Dec ("I think we do need to have the glow in there"): A Questie section in the cog (only with Questie): the glow,
   the skip.
+
+- 17 Dec, the user's picks (https://claude.ai/artifact/FvtudHKgA3cx3f2ytnFzui): "Size 140%, Brightness 200%, Flashes
+  4, Each flash 0.86 s, Style Ring, In crowds Always full, Length 3.4 s": ring 64 to 90, a pulse's strength 0.4 to
+  0.8, 2 loops at pace 1.5, no gap sizing (the turn-in line's ping too). Fixes 1-3: where the game shows its pin for
+  the quest, one full ring on it alone (never two sets), else Questie's icons; icons within 12 canvas units ring once;
+  Questie's escort end and extra objectives choose the map (not a chain step's place). Pings work whatever Blizzard's
+  filter.

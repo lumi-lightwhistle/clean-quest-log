@@ -8,9 +8,9 @@
 -- A tracker click (ns.OpenQuest, or Swap's list opening a page; 16 Dec 2026): a pulse on each of Questie's icons for
 -- the quest (L.mm.ping.soft), or the full ping on its finishers once ready; where the game shows its own pin for it
 -- (Quest Objectives ticked), on that pin alone: one set of rings whatever Blizzard's setting, never both (Fix 1, 17
--- Dec 2026). Icons on or near one spot ring once (Fix 2); every ring full size. The game's ping is never called. The
--- pick's glow (MapMarks.lua) is full while it plays, then eases to its rest. Ticked by MapMarks' M.Sync; a driver's
--- OnUpdate runs while a turn-in is marked.
+-- Dec 2026). Icons on or near one spot ring once (Fix 2); a lone one's ring bold, a crowd's soft. The game's ping is
+-- never called. The pick's glow (MapMarks.lua): full while it plays, then eased to its rest. Ticked by MapMarks'
+-- M.Sync; a driver's OnUpdate runs while a turn-in is marked.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -22,7 +22,7 @@ local EXPAND = "Interface\\Minimap\\UI-Minimap-Ping-Expand"
 local GLOW, DISC, MARK = "UI-QuestPoi-OuterGlow", "UI-QuestPoi-QuestNumber", "UI-QuestIcon-TurnIn-Normal"
 
 local root, driver -- our frame on the canvas; the OnUpdate's
-local pool = {} -- the spots' frames: { f, glow, ring, disc, mark, blinkA, grow }
+local pool = {} -- the spots' frames: { f, glowF, glow, glow2, ringF, rings, markF, disc, mark }
 
 ----------------------------------------
 -- The map's numbers (read only)
@@ -133,45 +133,54 @@ local function sub(parent)
 	return f
 end
 
--- The ping (Blizzard's MapPinPingTemplate): the ring blinks twice (DriverAnimation) while it grows (ScaleAnimation,
--- repeating); at the driver's end another loop, or still.
-local function makePing(s)
-	local A = L.mm.ping
-	local ring = s.ringF:CreateTexture(nil, "BACKGROUND")
-	ring:SetTexture(EXPAND)
-	ring:SetBlendMode("ADD")
-	ring:SetSize(A.ring, A.ring)
-	ring:SetPoint("CENTER", s.ringF, "CENTER", 0, 0)
-	ring:SetAlpha(0)
-	s.ring = ring
-	local grow = ring:CreateAnimationGroup()
-	grow:SetLooping("REPEAT")
-	local sc = grow:CreateAnimation("Scale")
-	sc:SetScaleFrom(A.from, A.from)
-	sc:SetScaleTo(A.to, A.to)
-	sc:SetDuration(A.grow * A.pace)
-	sc:SetOrder(1)
-	local blink = ring:CreateAnimationGroup()
-	for i, at in ipairs(A.blink.at) do
-		local a = blink:CreateAnimation("Alpha")
-		local up = i % 2 == 1
-		a:SetFromAlpha(up and 0 or 1)
-		a:SetToAlpha(up and 1 or 0)
-		a:SetStartDelay(at * A.pace)
-		a:SetDuration(A.blink.dur * A.pace)
-		a:SetOrder(1)
-	end
-	blink:SetScript("OnFinished", function()
-		s.loops = (s.loops or 1) - 1
-		grow:Stop()
-		if s.loops > 0 then
-			grow:Play()
-			blink:Play()
-		else
-			ring:SetAlpha(0)
+-- The ping's rings (Blizzard's Expand ring; the smooth-pulse round, 17 Dec 2026): L.mm.ping.pulses textures `size`
+-- wide on parent (each its own: they overlap), each one pulse: grown from near the spot, eased out, faded in, then
+-- out evenly; each later one waits its turn. Also the map-icons question's cards (UI/Frame/MapAskArt.lua).
+function P.MakeRings(parent, size, layer)
+	local A, r = L.mm.ping, { tex = {}, anims = {} }
+	for i = 1, A.pulses do
+		local ring = parent:CreateTexture(nil, layer or "BACKGROUND")
+		ring:SetTexture(EXPAND)
+		ring:SetBlendMode("ADD")
+		ring:SetPoint("CENTER", parent, "CENTER", 0, 0)
+		ring:SetAlpha(0) -- seen only while its fades play
+		local g, at = ring:CreateAnimationGroup(), (i - 1) * (A.each + A.next)
+		local sc = g:CreateAnimation("Scale")
+		sc:SetScaleFrom(A.from, A.from)
+		sc:SetScaleTo(A.to, A.to)
+		sc:SetSmoothing("OUT")
+		sc:SetStartDelay(at)
+		sc:SetDuration(A.each)
+		for _, f in ipairs({ { 0, 1, 0, A.fadeIn }, { 1, 0, A.each * A.fadeAt, A.each * (1 - A.fadeAt) } }) do
+			local a = g:CreateAnimation("Alpha")
+			a:SetFromAlpha(f[1])
+			a:SetToAlpha(f[2])
+			a:SetStartDelay(at + f[3])
+			a:SetDuration(f[4])
 		end
-	end)
-	s.grow, s.blink = grow, blink
+		r.tex[i], r.anims[i] = ring, g
+	end
+	function r:Play() -- from the start
+		for _, g in ipairs(self.anims) do
+			g:Stop()
+			g:Play()
+		end
+	end
+	function r:Stop()
+		for _, g in ipairs(self.anims) do
+			g:Stop()
+		end
+	end
+	function r:IsPlaying()
+		return self.anims[#self.anims]:IsPlaying() -- the last pulse ends last
+	end
+	function r:SetSize(w)
+		for _, t in ipairs(self.tex) do
+			t:SetSize(w, w)
+		end
+	end
+	r:SetSize(size)
+	return r
 end
 
 local function spot(i)
@@ -206,7 +215,7 @@ local function spot(i)
 	ns.Atlas(s.mark, MARK)
 	s.mark:SetSize(A.mark, A.mark)
 	s.mark:SetPoint("CENTER", s.f, "CENTER", 0, 0)
-	makePing(s)
+	s.rings = P.MakeRings(s.ringF, A.ring)
 	pool[i] = s
 	P.pool = pool
 	return s
@@ -218,9 +227,7 @@ end
 local function hideFrom(i)
 	for k = i, #pool do
 		local s = pool[k]
-		s.blink:Stop()
-		s.grow:Stop()
-		s.ring:SetAlpha(0)
+		s.rings:Stop()
 		s.f:Hide()
 	end
 end
@@ -235,8 +242,10 @@ local function draw(child, w)
 	local glowLv = level(w, "PIN_FRAME_LEVEL_QUEST_BLOB", A.levels.glow - 3) + 3
 	local pingLv = level(w, "PIN_FRAME_LEVEL_QUEST_PING", A.levels.ping)
 	local list = spots(cw, ch)
-	local soft = P.mode == "pulse" and not P.ready and not P.game and A.soft
+	local soft = P.mode == "pulse" and not P.ready and not P.game -- Questie's objective icons: bold alone, soft in crowds
+	local looks = soft and ns.Logic.RingLooks(list, cw, ch, A.ring * A.to * k, A.crowd.ring * A.to * k, A.crowd) or {}
 	for i, p in ipairs(list) do
+		local o = looks[i] or { bold = true }
 		local s = spot(i)
 		s.f:SetScale(k)
 		s.f:SetSize(A.ring, A.ring)
@@ -247,17 +256,13 @@ local function draw(child, w)
 		s.markF:SetFrameLevel(pingLv + 1)
 		s.markF:SetShown(not p.pin) -- Questie's own pin marks it
 		s.glowF:SetShown(P.mode == "end" and (P.ready or p.pin)) -- not ready, or a pulse: none (the pick's is MapMarks')
-		s.ringF:SetAlpha(soft and soft.str or 1)
-		s.ring:SetSize(A.ring, A.ring)
+		s.ringF:SetAlpha(not soft and 1 or o.bold and A.soft.str or o.str)
+		s.rings:SetSize(o.bold and A.ring or A.crowd.ring * o.size)
 		s.disc:SetDesaturated(not P.ready)
 		s.mark:SetDesaturated(not P.ready)
 		s.f:Show()
 		if P.play then
-			s.loops = A.loops
-			s.grow:Stop()
-			s.blink:Stop()
-			s.grow:Play()
-			s.blink:Play()
+			s.rings:Play()
 		end
 	end
 	hideFrom(#list + 1)
@@ -361,7 +366,7 @@ function P.Pulse()
 			P.ui, P.looked = ui, now
 			if #spots(child:GetWidth(), child:GetHeight()) > 0 then
 				draw(child, w)
-				P.til = now + A.soft.hold
+				P.til = now + (A.pulses - 1) * (A.each + A.next) + A.each -- the last pulse's end
 				return
 			end
 		end

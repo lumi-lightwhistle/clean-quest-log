@@ -521,11 +521,40 @@ local function spotsShown(ns)
 			T.eq(rel, P.root, "on our frame")
 			T.eq(rp, "TOPLEFT")
 			local k = s.f:GetScale()
-			out[#out + 1] = { x = x * k, y = -y * k, mark = s.markF:IsShown(), ping = s.blink:IsPlaying(),
-				ring = s.ring:GetWidth(), k = k }
+			out[#out + 1] = { x = x * k, y = -y * k, mark = s.markF:IsShown(), ping = s.rings:IsPlaying(),
+				ring = s.rings.tex[1]:GetWidth(), str = s.ringF:GetAlpha(), k = k }
 		end
 	end
 	return out
+end
+
+-- The rings' motion (the smooth-pulse round, 17 Dec 2026; the user's pick, "Smooth 3", each from near the spot):
+-- three pulses, each grown 0.15 to 1.5 eased out over 1.1 s, faded in over 0.1 s, out evenly from 30% of the way; one
+-- every 0.75 s (overlapping by 0.35 s), each on its own ring.
+local function smoothPulses(rings, size)
+	T.eq(#rings.tex, 3, "three pulses, a ring each")
+	for i, t in ipairs(rings.tex) do
+		local at = (i - 1) * 0.75
+		T.eq(t:GetTexture(), "Interface\\Minimap\\UI-Minimap-Ping-Expand", "Blizzard's ping")
+		T.eq(t._calls.SetBlendMode[1], "ADD")
+		T.near(t:GetWidth(), size, 0.0001, "its size")
+		T.eq(t:GetAlpha(), 0, "seen only while it plays")
+		local sc, up, down = unpack(rings.anims[i]._anims)
+		T.eq(sc._kind, "Scale")
+		T.eq(sc._calls.SetScaleFrom[1], 0.15, "from near the spot: 10% of its full size")
+		T.eq(sc._calls.SetScaleTo[1], 1.5)
+		T.eq((sc._calls.SetSmoothing or {})[1], "OUT", "eased out: fast from the spot, slowing as it grows")
+		T.near(sc._calls.SetDuration[1], 1.1, 1e-9, "each pulse 1.1 s")
+		T.near(sc._calls.SetStartDelay[1], at, 1e-9, "pulse " .. i .. " at " .. at .. " s")
+		T.eq(up._calls.SetFromAlpha[1] .. ">" .. up._calls.SetToAlpha[1], "0>1", "faded in")
+		T.near(up._calls.SetStartDelay[1], at, 1e-9)
+		T.near(up._calls.SetDuration[1], 0.1, 1e-9, "over 0.1 s")
+		T.eq(down._calls.SetFromAlpha[1] .. ">" .. down._calls.SetToAlpha[1], "1>0", "then out")
+		T.near(down._calls.SetStartDelay[1], at + 0.33, 1e-9, "from 30% of the way")
+		T.near(down._calls.SetDuration[1], 0.77, 1e-9, "to its end")
+		T.eq(down._calls.SetSmoothing, nil, "evenly")
+	end
+	T.near(rings.anims[3]._anims[1]._calls.SetStartDelay[1] + 1.1, 2.6, 1e-9, "the ping 2.6 s long")
 end
 
 T.test("the turn-in line: the NPC pinged the game's way, its glow kept; browsed away and clicked: the map back, pinged", function()
@@ -539,7 +568,6 @@ T.test("the turn-in line: the NPC pinged the game's way, its glow kept; browsed 
 	T.ok(s[1].mark, "the game's turn-in POI: Questie draws no finisher pin")
 	T.ok(s[1].ping, "pinging")
 	local sp = ns.MapPing.pool[1]
-	T.eq(sp.ring:GetTexture(), "Interface\\Minimap\\UI-Minimap-Ping-Expand", "Blizzard's ping")
 	T.eq(sp.glow:GetAtlas(), "UI-QuestPoi-OuterGlow", "the game's POI glow")
 	T.eq(sp.glow._calls.SetBlendMode[1], "ADD")
 	T.eq(sp.disc:GetAtlas(), "UI-QuestPoi-QuestNumber")
@@ -548,11 +576,10 @@ T.test("the turn-in line: the NPC pinged the game's way, its glow kept; browsed 
 	T.near(sp.f:GetScale(), A.pin / 0.7, 0.0001, "the ping pin's scale: its size kept at any zoom")
 	T.eq(sp.markF:GetFrameLevel(), sp.ringF:GetFrameLevel() + 1, "the POI over the ping")
 	T.ok(sp.glowF:GetFrameLevel() < sp.ringF:GetFrameLevel(), "the glow under")
-	T.near(sp.grow._anims[1]._calls.SetDuration[1], 0.575 * 1.5, 0.0001, "each flash 0.86 s (the user's pick, 17 Dec)")
+	smoothPulses(sp.rings, A.ring) -- the turn-in line's ping moves as the tracker click's (the user, 17 Dec 2026)
+	T.near(s[1].str, 1, 1e-9, "at full strength")
 	WOW.FinishAnimations()
-	WOW.FinishAnimations()
-	T.eq(sp.blink:IsPlaying(), false, "two loops (four flashes), then still")
-	T.eq(sp.grow:IsPlaying(), false)
+	T.eq(sp.rings:IsPlaying(), false, "three pulses, then still")
 	WOW.NextFrame()
 	T.ok(sp.f:IsShown(), "the glow stays while the turn-in is picked")
 	-- the user browses to Azeroth: hidden; a click turns the map back and pings once it shows
@@ -675,18 +702,14 @@ T.test("a tracker click, no pin of the game's: a soft pulse on each of Questie's
 	T.ok(s[1].ping and s[2].ping, "both pulsing")
 	T.eq(s[1].mark or s[2].mark, false, "no icon of ours")
 	local sp = ns.MapPing.pool[1]
-	-- the user's picks (the noticeable-ping round, 17 Dec 2026): 140% size, twice as bright, 4 flashes of 0.86 s
+	-- the user's picks (the noticeable-ping round, 17 Dec 2026): 140% size, twice as bright; alone, so bold
 	T.near(sp.ringF:GetAlpha(), 0.8, 0.0001, "twice today's 40%")
-	T.near(sp.ring:GetWidth(), 64 * 1.4, 0.5, "140% of today's ring")
-	T.near(sp.grow._anims[1]._calls.SetDuration[1], 0.575 * 1.5, 0.0001, "each flash 0.86 s")
-	T.near(A.soft.hold, 4 * 0.8625, 0.001, "the pick's glow held for the ping's length, 3.45 s")
+	T.near(sp.rings.tex[1]:GetWidth(), 64 * 1.4, 0.5, "140% of today's ring")
+	smoothPulses(sp.rings, A.ring)
 	WOW.FinishAnimations()
-	T.ok(sp.blink:IsPlaying(), "flashes 3 and 4 still to come")
-	WOW.FinishAnimations()
-	T.eq(sp.blink:IsPlaying(), false, "4 flashes, then still")
+	T.eq(sp.rings:IsPlaying(), false, "three pulses, then still")
 	T.eq(sp.glowF:IsShown(), false, "the ping only: no NPC glow")
-	T.eq(sp.ring:GetTexture(), "Interface\\Minimap\\UI-Minimap-Ping-Expand", "Blizzard's ping")
-	WOW.Advance(A.soft.hold - 0.1)
+	WOW.Advance(2.6 - 0.1) -- the pick's glow full for the ping's length
 	T.eq(pickAlpha(ns), 1, "full while the pulse plays")
 	WOW.Advance(0.1 + A.soft.settle / 2)
 	local mid = pickAlpha(ns)
@@ -699,7 +722,7 @@ T.test("a tracker click, no pin of the game's: a soft pulse on each of Questie's
 	ns.F.pageBlocks.metaBtn:Click()
 	sp = ns.MapPing.pool[1]
 	T.near(sp.ringF:GetAlpha(), 1, 0.0001, "the turn-in's ping at full strength")
-	T.near(sp.ring:GetWidth(), A.ring, 0.0001, "and full size")
+	T.near(sp.rings.tex[1]:GetWidth(), A.ring, 0.0001, "and full size")
 	T.ok(sp.markF:IsShown(), "our turn-in POI: Questie draws no finisher yet")
 	T.eq(sp.markF:GetAlpha(), 1, "solid, not faded (the user, 16 Dec 2026)")
 	T.eq(sp.disc._calls.SetDesaturated[1], true, "grey")
@@ -729,13 +752,13 @@ T.test("Swap's Back: the pick's glow and the turn-in mark leave the map; the lis
 	T.eq(shown(ns), "pick glow 4", "the page again: the pick's glow back")
 end)
 
-T.test("a pulse's rings: full in crowds; icons on or near one spot one ring (Fix 2, 17 Dec 2026)", function()
+T.test("a pulse's rings: bold alone, soft in a crowd; icons on or near one spot one ring (the crowded-quests round)", function()
 	local ns = dockOpen(nil, { 92069 })
 	local A = ns.Layout.mm.ping
 	-- two icons on one spot (Doomrigger's Clasp's twin spawns); two 0.4% apart (Pawn Captures Queen's loot and object);
 	-- a pair 30 units apart (a crowd); another quest's icon on the first spot: not the quest's
 	questiePins({ { "QuestieFrame931", 92069, "monster", 34.8, 85.3 }, { "QuestieFrame932", 92069, "item", 34.8, 85.3 },
-		{ "QuestieFrame933", 92069, "item", 43.85, 81.39 }, { "QuestieFrame934", 92069, "object", 43.46, 81 },
+		{ "QuestieFrame933", 92069, "item", 80.39, 81.39 }, { "QuestieFrame934", 92069, "object", 80, 81 },
 		{ "QuestieFrame935", 92069, "object", 60, 20 }, { "QuestieFrame936", 92069, "object", 60 + 3000 / CW, 20 },
 		{ "QuestieFrame937", 6805, "monster", 34.8, 85.3 } })
 	T.eq(CleanQuestLog.OpenQuest(92069), true)
@@ -746,9 +769,38 @@ T.test("a pulse's rings: full in crowds; icons on or near one spot one ring (Fix
 	end)
 	T.eq(#s, 4, "one ring per spot: the twins merged, the near pair merged, the crowd's two kept")
 	T.near(s[1].x, 34.8 / 100 * CW, 0.01, "on the twins' spot")
-	for i = 1, 4 do
-		T.near(s[i].ring, A.ring, 0.0001, "every ring full, in a crowd too (the user's pick)")
+	for _, i in ipairs({ 1, 4 }) do
+		T.near(s[i].ring, A.ring, 1e-9, "alone: bold, full size")
+		T.near(s[i].str, 0.8, 1e-9, "and twice the 16 Dec strength")
 	end
+	for _, i in ipairs({ 2, 3 }) do
+		T.near(s[i].ring, 64 * 0.55, 1e-9, "in a crowd: the 16 Dec ring, shrunk to its gap (55% at least)")
+		T.near(s[i].str, 0.65, 1e-9, "at 65% (the user, 17 Dec 2026)")
+		T.ok(s[i].ping, "pulsing")
+	end
+	smoothPulses(ns.MapPing.pool[1].rings, 64 * 0.55)
+end)
+
+T.test("crowd rings: bold where no other spot is within a bold ring; shrunk to the gap; fainter the more there are", function()
+	local Logic = T.Load({}).Logic
+	local C = { ring = 64, str = 0.65, small = 0.55, many = 6 }
+	-- on a 1000 x 1000 canvas: a bold ring 120 wide, the crowd's 80
+	local out = Logic.RingLooks({ { 10, 10 }, { 22, 10 }, { 50, 50 }, { 56, 50 }, { 90, 90 } }, 1000, 1000, 120, 80, C)
+	T.eq(out[1].bold and out[2].bold, true, "120 apart: still alone, both bold")
+	T.eq(out[1].size .. " " .. out[1].str, "1 1")
+	T.eq(out[3].bold or out[4].bold or false, false, "60 apart: a crowd")
+	T.near(out[3].size, 0.75, 1e-9, "its gap over the crowd's full ring")
+	T.near(out[3].str, 0.65, 1e-9, "two in the crowd: 65%")
+	T.eq(out[5].bold, true, "far from all")
+	local many = {}
+	for i = 1, 24 do
+		many[i] = { i * 1.5, 50 }
+	end
+	out = Logic.RingLooks(many, 1000, 1000, 120, 80, C)
+	T.near(out[1].size, 0.55, 1e-9, "15 apart: shrunk to 55% at most")
+	T.near(out[1].str, 0.65 * 0.5, 1e-9, "24 in the crowd: half as bright (the root of 6 / 24)")
+	T.eq(#Logic.RingLooks({ { 50, 50 } }, 1000, 1000, 120, 80, C), 1)
+	T.eq(Logic.RingLooks({ { 50, 50 } }, 1000, 1000, 120, 80, C)[1].bold, true, "a lone spot: bold")
 end)
 
 T.test("Swap: a list click that opens the page pulses as a tracker click does", function()
@@ -840,7 +892,7 @@ T.test("ready to hand in: the full ping on Questie's finisher pins only; no pins
 	T.ok(s[1].ping, "pinged")
 	local sp = ns.MapPing.pool[1]
 	T.near(sp.ringF:GetAlpha(), 1, 0.0001, "the full ping")
-	T.near(sp.ring:GetWidth(), A.ring, 0.0001)
+	T.near(sp.rings.tex[1]:GetWidth(), A.ring, 0.0001)
 	T.eq(s[1].mark, false, "Questie's pin marks it: no POI of ours")
 	-- Questie draws no pin for it on this map: nothing, and no ping later
 	CleanQuestLog.OpenQuest(3509)

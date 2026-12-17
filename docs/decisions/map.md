@@ -118,12 +118,11 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   is on (it glows every quest, not only its focus). Then ("Yes"): Back clears our glow, turn-in mark; a not-ready
   turn-in POI is solid grey, unglowed, 32. A Swap list click opening a page pings too.
 
-- 17 Dec, the user's picks (https://claude.ai/artifact/FvtudHKgA3cx3f2ytnFzui): "Size 140%, Brightness 200%, Flashes
-  4, Each flash 0.86 s, Style Ring, In crowds Always full, Length 3.4 s": ring 64 to 90, a pulse's strength 0.4 to
-  0.8, 2 loops at pace 1.5, no gap sizing (the turn-in line's ping too). Fixes 1-3: where the game shows its pin for
-  the quest, one full ring on it alone (never two sets), else Questie's icons; icons within 12 canvas units ring once;
-  Questie's escort end and extra objectives choose the map (not a chain step's place). Pings work whatever Blizzard's
-  filter.
+- 17 Dec, the user's picks (https://claude.ai/artifact/FvtudHKgA3cx3f2ytnFzui): ring 64 to 90, a pulse 0.4 to 0.8.
+  Fixes 1-3: where the game shows its pin, one ring on it alone (never two sets), else Questie's icons; icons within
+  12 canvas units ring once; escort ends and extras choose the map. Then "Smooth 3", nearer the spot: 3 pulses of
+  1.1 s, 0.75 s apart, 0.15 to 1.5 eased out, in 0.1 s, out from 30%: 2.6 s, every ping. Crowds ("As before", 65%,
+  fainter when many): bold with no spot within a bold ring; else 64 shrunk to the gap (55%+), 65% x root(6/n).
 
 ## The XP bar in the game's look (14 Dec 2026)
 - 14 Dec, the user: the hover showed the game's blue area and our glow together, which was hard to follow. Now one

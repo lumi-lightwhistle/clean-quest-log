@@ -27,11 +27,11 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - ST1 (5d4caf2): `/cql check` lists the last 8 errors; every step and driver guarded.
 - CO6: the hidden places header and the footer's plate gone. A17: the elite icon the game's atlas.
 
-## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `40-tracker-ping`
+## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`
 
-## Tracker click: ping, glow (decisions/map.md; `40-tracker-ping`: the motion asked)
-- 17 Dec: ring 90, 80%, 4 flashes (~3.4 s), always full; one set of rings (the game's pin where shown, else
-  Questie's); near icons ring once; escort/extra spots pick the map. In game, Objectives on and off; not combat.
+## Tracker click: ping, glow (decisions/map.md; round closed 17 Dec)
+- Ring 90, 80%; one set of rings (the game's pin, else Questie's); near icons once; escort/extra spots pick the map.
+- 3 smooth pulses from near the spot (2.6 s), every ping; crowds soft (65%, shrunk, fainter when many). In game.
 
 ## Next
 - The user's review of all of Map mode. Push only when asked.
