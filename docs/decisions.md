@@ -22,6 +22,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `chain.md`: the chain pane: rows, XP, beads and rail, the step line, the party, the chain over the map.
 - `chain-panel.md`: the selection panel: a picked step, items, chips, the party on a step, its motion.
 - `chain-tabs.md`: the chain's tabs (Overview, Route, Rewards, XP & Rep) and the drawer's rounds.
+- `chain-overview.md`: the Overview tab's middle (the lead reward, Earlier rewards).
 - `settings.md`: the settings window and the cog menu.
 - `app.md`: keys, Esc, the abandon popup, the first open, tracker redirects (all roads lead here).
 - `swap-motion.md`: Swap's open and back: the motion, the presses, the sounds.
@@ -56,6 +57,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Scrolling and the first open (13 Dec 2026): `list.md` (scrolling); `app.md` (the first open).
 - The chain panel's tabs (13 Dec 2026): `chain-tabs.md`.
 - The chain panel, rounds 1 to 2e (14 Dec 2026): `chain-tabs.md`.
+- The Overview's middle, Showcase (round 42, 17 Dec 2026): `chain-overview.md`.
 - The chain's beads and rail (13 Dec 2026): `chain.md`.
 - Pane sizes and long titles (13 Dec 2026): `frame.md` (the ask, the pick, M3); `list.md` (M1); `header.md` (the
   search); parts in the archive.

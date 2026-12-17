@@ -125,6 +125,27 @@ T.test("Logic.GiveSplit / KindWords: one of, one of N plus the rest, one or more
 	T.eq(Logic.KindWords(gs[2]), "One or more")
 end)
 
+T.test("Logic.ChoiceWords / ItemKind: the words beside a reward (Just the choice), one item's type line", function()
+	local Logic = T.Load().Logic
+	local a, b, c = { itemID = 1 }, { itemID = 2 }, { itemID = 3 }
+	T.eq(Logic.ChoiceWords({ items = { a } }), nil, "one item: its name and type instead")
+	T.eq(Logic.ChoiceWords({ items = { a, b, c }, kind = "one", nChoice = 3 }), "Choose 1 of 3")
+	T.eq(Logic.ChoiceWords({ items = { a, b, c }, kind = "split", nChoice = 2 }), "Choose 1 of 2, plus 1")
+	T.eq(Logic.ChoiceWords({ items = { a, b }, kind = "some" }), "One or more of 2", "the database can't tell")
+	T.eq(Logic.ChoiceWords({ items = { a, b } }), "All 2")
+	T.eq(Logic.ItemKind("Armor", "Leather", "INVTYPE_LEGS"), "Leather legs")
+	T.eq(Logic.ItemKind("Armor", "Cloth", "INVTYPE_ROBE"), "Cloth chest")
+	T.eq(Logic.ItemKind("Armor", "Miscellaneous", "INVTYPE_FINGER"), "Ring")
+	T.eq(Logic.ItemKind("Armor", "Cloth", "INVTYPE_CLOAK"), "Cloak")
+	T.eq(Logic.ItemKind("Weapon", "One-Handed Swords", "INVTYPE_WEAPON"), "One-handed sword")
+	T.eq(Logic.ItemKind("Weapon", "Daggers", "INVTYPE_WEAPON"), "Dagger")
+	T.eq(Logic.ItemKind("Weapon", "Staves", "INVTYPE_2HWEAPON"), "Staff")
+	T.eq(Logic.ItemKind("Container", "Bag", "INVTYPE_BAG"), "Bag")
+	T.eq(Logic.ItemKind("Quiver", "Ammo Pouch", "INVTYPE_BAG"), "Ammo pouch")
+	T.eq(Logic.ItemKind("Quest", "Quest", ""), "Quest item")
+	T.eq(Logic.ItemKind(nil, nil, nil), nil, "unknown: no line")
+end)
+
 T.test("Logic.RewardGroups / LeadReward / LeadLine: the end's reward leads, else the last; the others before it", function()
 	local Logic = T.Load().Logic
 	local chain = { total = 5, current = 3, rows = {
@@ -150,11 +171,11 @@ T.test("Logic.RewardGroups / LeadReward / LeadLine: the end's reward leads, else
 	local lead, before = Logic.LeadReward(gs, 5)
 	T.eq(lead.n, 5, "the end's reward")
 	T.eq(#before, 2)
-	T.eq(Logic.LeadLine(lead, 5, 3), "Reward for step 5", "the header says which step you're on")
+	T.eq(Logic.LeadLine(lead, 5, 3), "Final reward", "the end's: its heading (round 42, the user's pick, 17 Dec 2026)")
 	lead, before = Logic.LeadReward({ gs[1], gs[2] }, 5)
 	T.eq(lead.n, 4, "no reward at the end: the last one leads")
 	T.eq(#before, 1)
-	T.eq(Logic.LeadLine(lead, 5, 3), "Reward for step 4")
+	T.eq(Logic.LeadLine(lead, 5, 3), "Step 4 reward")
 	lead, before = Logic.LeadReward({}, 5)
 	T.eq(lead, nil)
 	T.eq(#before, 0)
@@ -462,54 +483,64 @@ T.test("Overview, no reward known: the line alone; the strip on the foot (icons,
 	T.eq(WOW.tooltip.lines[2].right, "Steps 1, 2, 3, 5, 6", "every step that touches it")
 end)
 
-T.test("Overview with a reward: the end's item and name, the line under it; Along the way (no row for none, then an icon per item, four, then +N)", function()
+T.test("Overview (Showcase, round 42): Final reward over its icons; one item's name and type; a choice's words alone; Earlier rewards (none, four, then +N)", function()
 	local ns = open()
 	local F, C = ns.F, ns.C
 	local p = F.tabOverPool
+	WOW.LoadItem(9001)
 	final(ns, 6187, { it(9001, "Shadowmore's Ring", 3) })
 	ns.RenderTray()
+	local head = textFs(p, "FINAL REWARD")
+	T.ok(head, "the end's reward: Final reward (the user, 17 Dec 2026)")
+	T.near(box(head, F.tabOver).x, 10, 0.01)
+	T.near(box(head, F.tabOver).y, 2, 0.01)
+	rgb(head, C.trayLabel)
+	T.eq(textFs(p, "Reward for step 6"), nil, "no step line under it")
 	local items = used(p, "item")
 	T.eq(#items, 1)
 	local ib = box(items[1], F.tabOver)
 	T.near(ib.x, 10, 0.01)
-	T.near(ib.y, 3, 0.01, "26 square, 1 under the top")
+	T.near(ib.y, 14, 0.01, "26 square, 12 under the heading")
 	T.near(ib.w, 26, 0.01)
 	T.eq(items[1].item.itemID, 9001, "the game's tooltip")
 	local name = textFs(p, "Shadowmore's Ring")
 	T.near(box(name, F.tabOver).x, 10 + 26 + 5, 0.01)
-	T.near(box(name, F.tabOver).y, 4, 0.01)
+	T.near(box(name, F.tabOver).y, 14 + 1, 0.01)
 	rgb(name, C.itemName[3], "its quality colour, readable on the plate")
-	local sub = textFs(p, "Reward for step 6")
-	T.near(box(sub, F.tabOver).y, 2 + 15.5, 0.01)
-	rgb(sub, C.traySub)
-	T.eq(textFs(p, "ALONG THE WAY"), nil, "the reward is the only one: no row (the chain panel round, 14 Dec 2026)")
-	T.eq(textFs(p, "None"), nil)
+	local kind = textFs(p, "Mail chest")
+	T.ok(kind, "its type under it, from the game's item info")
+	T.near(box(kind, F.tabOver).x, 10 + 26 + 5, 0.01)
+	T.near(box(kind, F.tabOver).y, 14 + 14.5, 0.01)
+	rgb(kind, C.traySub)
+	T.eq(textFs(p, "EARLIER REWARDS"), nil, "the reward is the only one: no row (the chain panel round, 14 Dec 2026)")
 	WOW.Advance(1)
-	T.near(box(F.tray, ns.frame).h, 27 + 2 + 15.5 + 13.5 + 13.5 + 1.111 + 2 * 9.5 + 19.3 + 0.8, 0.01,
-		"no Along the way: the panel fitted to the reward's lines and the strip (the user, 14 Dec 2026)")
+	T.near(box(F.tray, ns.frame).h, 27 + 2 + 12 + 26 + 1 + 13.5 + 1.111 + 2 * 9.5 + 19.3 + 0.8, 0.01,
+		"the panel fitted to the reward's block and the strip")
 	T.near(ns.DrawerKit.BodyH(), 100 - (133 - F.tabsH), 0.01, "the list tabs' body as much shorter")
 	final(ns, 6182, { it(9101, "Old Boots") })
 	final(ns, 6185, {}, { it(9201, "A"), it(9202, "B", 3), it(9203, "C", 4) })
 	ns.RenderTray()
-	local lab = textFs(p, "ALONG THE WAY")
-	T.ok(lab, "earlier items: the row")
-	T.near(box(lab, F.tabOver).y, 35 + 5.5, 0.01, "centred on the 20 icons")
+	local lab = textFs(p, "EARLIER REWARDS")
+	T.ok(lab, "earlier items: the row (the user, 17 Dec 2026: Earlier rewards)")
+	T.near(box(lab, F.tabOver).y, 48 + 5.5, 0.01, "7 under the reward's block, centred on the 20 icons")
 	WOW.Advance(1)
-	T.near(box(F.tray, ns.frame).h, 133, 0.01, "with Along the way: the full 133")
+	T.near(box(F.tray, ns.frame).h, 27 + 68 + 13.5 + 1.111 + 2 * 9.5 + 19.3 + 0.8, 0.01,
+		"with Earlier rewards: taller than 133, the steps list above giving the room (the playground's Showcase)")
+	T.near(ns.DrawerKit.BodyH(), 100 + (F.tabsH - 133), 0.01, "the list tabs' body as much taller")
 	T.eq(F.tabButtons[3].fs:GetText(), "Rewards", "no count, even with items")
 	items = used(p, "item")
 	T.eq(#items, 5, "the reward, then step 1's and step 4's three: an icon per item, none overlapping")
 	for k = 2, 5 do
 		local b = box(items[k], F.tabOver)
 		T.near(b.x, 102 + (k - 2) * 24, 0.01, "20 square (the type and size review, 13 Dec 2026), 4 apart, side by side")
-		T.near(b.y, 35, 0.01)
+		T.near(b.y, 48, 0.01)
 		T.near(b.w, 20, 0.01)
 		T.eq(items[k].item ~= nil, true, "each its own game tooltip")
 	end
 	T.ok(desat(items[2].icon), "step 1 is earned: dim")
 	T.eq(desat(items[3].icon), false)
 	for _, fs in ipairs(used(p, "text")) do
-		T.ok(not (fs:GetText():find("^%+") and box(fs, F.tabOver).y < 60), "four fit: no +N")
+		T.ok(not (fs:GetText():find("^%+") and box(fs, F.tabOver).y < 75), "four fit: no +N")
 	end
 	final(ns, 6183, { it(9301, "D"), it(9302, "E") })
 	ns.RenderTray()
@@ -519,15 +550,17 @@ T.test("Overview with a reward: the end's item and name, the line under it; Alon
 	local more = textFs(p, "+2")
 	T.ok(more, "then +N, the rest")
 	T.near(box(more, F.tabOver).x, 102 + 4 * 24, 0.01)
-	T.near(box(more, F.tabOver).y, 35 + (20 - 10.5) / 2, 0.01, "centred on the icons")
+	T.near(box(more, F.tabOver).y, 48 + (20 - 10.5) / 2, 0.01, "centred on the icons")
 	rgb(more, C.trayLabel)
-	local hits = used(p, "hit")
-	local mh
-	for _, h in ipairs(hits) do
-		if box(h, F.tabOver).x > 140 and box(h, F.tabOver).y < 60 then
-			mh = h
+	local function moreHit()
+		for _, h in ipairs(used(p, "hit")) do
+			local hb = box(h, F.tabOver)
+			if hb.x > 140 and hb.y > 40 and hb.y < 75 then
+				return h
+			end
 		end
 	end
+	local mh = moreHit()
 	WOW.RunScript(mh, "OnEnter")
 	T.eq(WOW.tooltip.lines[1].text, "2 more in the Rewards tab")
 	T.eq(WOW.tooltip.lines[2].text, "B")
@@ -550,31 +583,171 @@ T.test("Overview with a reward: the end's item and name, the line under it; Alon
 	WOW.LoadItem(9202)
 	T.eq(draws - b2, base, "every name drawn: no draw of ours")
 	ns.RenderTray = render
-	for _, h in ipairs(used(p, "hit")) do
-		if box(h, F.tabOver).x > 140 and box(h, F.tabOver).y < 60 then
-			mh = h
-		end
-	end
+	mh = moreHit()
 	WOW.RunScript(mh, "OnEnter")
 	T.eq(WOW.tooltip.lines[2].text, "Item 9202", "a hover reads the name the client has now")
 	WOW.RunScript(mh, "OnLeave")
+	-- a choice: every icon, then its words alone (the user's pick, 17 Dec 2026: "Just the choice")
 	final(ns, 6187, {}, { it(9001, "A"), it(9002, "B") })
 	ns.RenderTray()
-	local n = textFs(p, "A")
-	T.ok(n, "several lead with the first's own name (the user, 13 Dec 2026: the list read like a broken tooltip)")
-	T.near(box(n, F.tabOver).x, 10 + 26 + 5, 0.01)
-	rgb(n, C.itemName[2], "its quality colour")
-	T.eq(used(p, "item")[1].item.itemID, 9001, "the first item's own game tooltip")
-	local m = textFs(p, "+1")
-	T.ok(m, "then how many more: +N (the chain panel round, 14 Dec 2026)")
-	T.near(box(m, F.tabOver).x, box(n, F.tabOver).x + box(n, F.tabOver).w + 4, 0.01, "4 after the name")
-	T.near(box(m, F.tabOver).y, box(n, F.tabOver).y, 0.01, "on its line")
-	rgb(m, C.trayLabel)
-	final(ns, 6187, {}, { it(9001, string.rep("Long Name ", 12)), it(9002, "B") })
+	items = used(p, "item")
+	T.eq(items[1].item.itemID, 9001)
+	T.eq(items[2].item.itemID, 9002, "every item of the choice")
+	T.near(box(items[2], F.tabOver).x, 10 + 30, 0.01, "4 apart")
+	local w = textFs(p, "Choose 1 of 2")
+	T.ok(w, "the choice's words")
+	T.near(box(w, F.tabOver).x, 10 + 30 + 26 + 5, 0.01)
+	T.near(box(w, F.tabOver).y, 14 + 7.75, 0.01, "centred on the icons")
+	rgb(w, C.white)
+	T.eq(textFs(p, "A"), nil, "no item's name: nothing presumed")
+	-- a choice and an item besides: a faint line in a wider gap
+	final(ns, 6187, { it(9003, "C") }, { it(9001, "A"), it(9002, "B") })
 	ns.RenderTray()
-	m = textFs(p, "+1")
-	T.ok(box(m, F.tabOver).x + box(m, F.tabOver).w <= ns.Layout.tray.w - ns.Layout.tray.padR + 0.01,
-		"a long name is cut, \"+N\" kept")
+	items = used(p, "item")
+	T.eq(items[3].item.itemID, 9003, "the choices, then what comes besides")
+	T.near(box(items[3], F.tabOver).x, 10 + 30 + 26 + 12, 0.01, "12 apart")
+	local div
+	for _, sl in ipairs(used(p, "solid")) do
+		local sb = box(sl, F.tabOver)
+		if sb.y > 10 and sb.y < 40 then
+			div = sb
+		end
+	end
+	T.ok(div, "the faint line")
+	T.near(div.x + div.w / 2, 10 + 30 + 26 + 6, 0.01, "centred in the gap")
+	T.near(div.y, 14 + 4.5, 0.01)
+	T.near(div.h, 17, 0.01)
+	T.ok(textFs(p, "Choose 1 of 2, plus 1"), "one line when it fits")
+	-- six at most, then +N; words too long for the room break onto two lines
+	local six = {}
+	for k = 1, 8 do
+		six[k] = it(9400 + k, "S" .. k)
+	end
+	final(ns, 6187, {}, six)
+	ns.RenderTray()
+	items = used(p, "item")
+	T.eq(items[6].item.itemID, 9406)
+	T.eq(items[7].item.itemID, 9101, "six of the reward's, then Earlier rewards'")
+	local m = textFs(p, "+2")
+	T.ok(m, "+N after six")
+	T.near(box(m, F.tabOver).x, 10 + 6 * 30, 0.01)
+	T.near(box(m, F.tabOver).y, 14 + 7.75, 0.01)
+	for _, h in ipairs(used(p, "hit")) do
+		local hb = box(h, F.tabOver)
+		if math.abs(hb.x - 190) < 0.01 and math.abs(hb.y - 14) < 0.01 then
+			WOW.RunScript(h, "OnEnter")
+			T.eq(WOW.tooltip.lines[1].text, "2 more in the Rewards tab", "the lead's +N lists the rest")
+			T.eq(WOW.tooltip.lines[2].text, "S7")
+			WOW.RunScript(h, "OnLeave")
+			m = nil
+		end
+	end
+	T.eq(m, nil, "the lead's +N hovers")
+	local top = used(F.tabStripPool, "rule")[1]
+	T.near(box(top.m, F.tabOver).y, 68 + 13.5, 0.01, "the strip's rule 13.5 under Earlier rewards, on the taller panel")
+	local right = ns.Layout.tray.w - ns.Layout.tray.padR
+	for _, fs in ipairs(used(p, "text")) do
+		local fb = box(fs, F.tabOver)
+		T.ok(fb.x + fb.w <= right + 0.01, "no room left: the words cut, inside")
+	end
+	final(ns, 6187, {}, { unpack(six, 1, 5) })
+	ns.RenderTray()
+	local l1, l2 = textFs(p, "Choose 1 of"), textFs(p, "5")
+	T.ok(l1 and l2, "too long for the room: broken at a space onto two lines")
+	T.near(box(l1, F.tabOver).x, 10 + 5 * 30 - 4 + 5, 0.01)
+	T.near(box(l1, F.tabOver).y, 14 + 1, 0.01)
+	T.near(box(l2, F.tabOver).y, 14 + 14.5, 0.01)
+	T.ok(box(l2, F.tabOver).x + box(l2, F.tabOver).w <= ns.Layout.tray.w - ns.Layout.tray.padR + 0.01, "inside")
+	final(ns, 6187, { it(9001, string.rep("Long Name ", 12)) })
+	ns.RenderTray()
+	local long = used(p, "text")
+	local cut = false
+	for _, fs in ipairs(long) do
+		if fs:GetText():find("^Long Name") then
+			cut = box(fs, F.tabOver).x + box(fs, F.tabOver).w <= ns.Layout.tray.w - ns.Layout.tray.padR + 0.01
+		end
+	end
+	T.ok(cut, "a long name is cut")
+end)
+
+T.test("Overview reward icons: the game's modified click (Shift links, Ctrl tries on); an item not loaded yet is asked for", function()
+	local got, held = {}, true
+	HandleModifiedItemClick = function(link)
+		got[#got + 1] = link
+		return true
+	end
+	IsModifierKeyDown = function()
+		return held
+	end
+	local ok, err = pcall(function()
+		local ns = open()
+		local p = ns.F.tabOverPool
+		WOW.LoadItem(9001)
+		final(ns, 6187, {}, { it(9001, "A"), { itemID = 9002, texture = 9002, quality = 2 } })
+		final(ns, 6185, { it(9201, "B") })
+		WOW.LoadItem(9201)
+		ns.RenderTray()
+		local items = used(p, "item")
+		WOW.RunScript(items[1], "OnClick", "LeftButton")
+		T.same(got, { "item:9001" }, "the game's own handler, with the item's link")
+		WOW.RunScript(items[3], "OnClick", "LeftButton")
+		T.same(got, { "item:9001", "item:9201" }, "Earlier rewards' icons too")
+		WOW.RunScript(items[2], "OnClick", "LeftButton")
+		WOW.RunScript(items[2], "OnClick", "LeftButton")
+		T.eq(#got, 2, "no link yet: nothing")
+		WOW.LoadItem(9002)
+		T.same(got, { "item:9001", "item:9201", "item:9002" }, "asked for once: the click finished when it loads")
+		final(ns, 6187, {}, { it(9001, "A"), { itemID = 9003, texture = 9003, quality = 2 },
+			{ itemID = 9004, texture = 9004, quality = 2 } })
+		ns.RenderTray()
+		items = used(p, "item")
+		WOW.RunScript(items[3], "OnClick", "LeftButton")
+		WOW.Advance(3)
+		WOW.LoadItem(9004)
+		T.eq(#got, 3, "it arrives too late: nothing")
+		held = false
+		WOW.RunScript(items[2], "OnClick", "LeftButton")
+		WOW.LoadItem(9003)
+		T.eq(#got, 3, "a plain click on an unloaded item asks for nothing")
+	end)
+	HandleModifiedItemClick, IsModifierKeyDown = nil, nil
+	assert(ok, err)
+end)
+
+T.test("Overview: the database can't tell (One or more, its hover); a lead before the end; the game's instant type", function()
+	local ns = open({ items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } } })
+	local F, C = ns.F, ns.C
+	local p = F.tabOverPool
+	WOW.NextFrame() -- the item index is built a frame later
+	ns.RenderTray()
+	local w = textFs(p, "One or more of 2")
+	T.ok(w, "no quest in the log: one or more")
+	rgb(w, C.trayLabel, "in the label colour")
+	local hit
+	for _, h in ipairs(used(p, "hit")) do
+		if math.abs(box(h, F.tabOver).x - box(w, F.tabOver).x) < 0.01 then
+			hit = h
+		end
+	end
+	WOW.RunScript(hit, "OnEnter")
+	T.eq(WOW.tooltip.lines[1].text, "One or more of these")
+	T.eq(WOW.tooltip.lines[2].text, "The game tells choose-one from get-all")
+	WOW.RunScript(hit, "OnLeave")
+	for _, it2 in ipairs(used(p, "item")) do
+		T.ok(box(it2, F.tabOver).x + box(it2, F.tabOver).w <= box(hit, F.tabOver).x, "the hover beside the icons")
+	end
+	local ok, err = pcall(function()
+		GetItemInfoInstant = function(id)
+			return id, "Weapon", "Daggers", "INVTYPE_WEAPON", 135641, 2, 15
+		end
+		final(ns, 6187, {})
+		final(ns, 6185, { { itemID = 9500, texture = 9500, quality = 3 } })
+		ns.RenderTray()
+		T.ok(textFs(p, "STEP 4 REWARD"), "no reward at the end: the last one leads, its step said")
+		T.ok(textFs(p, "Dagger"), "a type from the game's instant info, before the item loads")
+	end)
+	GetItemInfoInstant = nil
+	assert(ok, err)
 end)
 
 T.test("Route: a leg each time the chain moves you, beads on a rail; a dungeon's leg is the swirl; hovers", function()

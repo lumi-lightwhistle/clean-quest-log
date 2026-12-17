@@ -28,26 +28,29 @@ options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the moc
 - L612 a value that hides the slider during the press stops the drag cleanly: no handler left running
 - L631 the settings window's X and Done shut it; pointing at them lights them, leaving puts them back
 
-### tests/test_overview.lua (818 lines, 17 tests)
+### tests/test_overview.lua (991 lines, 20 tests)
 overview: the chain panel's tabs, pure rules (the chain overview round, picked 13 Dec 2026: Overview O8, Route R2, Rewards W1, XP & rep G1;
   ..\CQL-session-prompts\24-chain-overview\BUILD-PLAN.md): where a step takes you, the route's legs (the mock's three chains: The Haunted Isle, The Missing...
 - L47 Logic.Legs: a leg each time the chain moves you; a step that moves you joins both (the mock's three chains)
 - L69 Logic.ChainPlaces: every place once, in the order you first go there, with the steps that touch it
 - L85 Logic.StepAt / TopZone: objectives' zone, then the dungeon it's filed under, the hand-in, the pick-up, the filed zone
 - L97 Logic.GiveSplit / KindWords: one of, one of N plus the rest, one or more of (the index can't tell)
-- L128 Logic.RewardGroups / LeadReward / LeadLine: the end's reward leads, else the last; the others before it
-- L164 Logic.OverviewStrip: XP, Rep, Loss, the dungeons (Instances with a raid) else zones, Levels; at most 4
-- L193 Logic.StripX: boxes as wide as their words, a 12 gutter, the room left over shared to the boxes
-- L203 Logic.XPLine / XPLeft: P% -> Q%, or up a level and how far in; the XP from your step on
-- L220 Logic.StandAfter / RepLeft / StandRows: a new standing first, then the biggest; the rest on one line
-- L341 the tabs: a chain with nothing picked is Overview · Route · Rewards · XP & Rep, no counts; the pick saved
-- L396 Overview, no reward known: the line alone; the strip on the foot (icons, gutters, the room shared, hovers)
-- L465 Overview with a reward: the end's item and name, the line under it; Along the way (no row for none, then an icon per item, four, then +N)
-- L580 Route: a leg each time the chain moves you, beads on a rail; a dungeon's leg is the swirl; hovers
-- L654 Rewards: a row per step that gives items; opens at your step; the wheel and the tab keep or reset the scroll
-- L719 XP & rep: your level and XP bar with the chain's XP to come; your standings, a new one first
-- L769 no tabs in any other state: a picked step, the turn-in, a quest with no chain; the tabs fade with the card
-- L796 the dungeon swirl everywhere: the panel's chip and the page's tag draw the game's atlas, 1.4 x their box
+- L128 Logic.ChoiceWords / ItemKind: the words beside a reward (Just the choice), one item's type line
+- L149 Logic.RewardGroups / LeadReward / LeadLine: the end's reward leads, else the last; the others before it
+- L185 Logic.OverviewStrip: XP, Rep, Loss, the dungeons (Instances with a raid) else zones, Levels; at most 4
+- L214 Logic.StripX: boxes as wide as their words, a 12 gutter, the room left over shared to the boxes
+- L224 Logic.XPLine / XPLeft: P% -> Q%, or up a level and how far in; the XP from your step on
+- L241 Logic.StandAfter / RepLeft / StandRows: a new standing first, then the biggest; the rest on one line
+- L362 the tabs: a chain with nothing picked is Overview · Route · Rewards · XP & Rep, no counts; the pick saved
+- L417 Overview, no reward known: the line alone; the strip on the foot (icons, gutters, the room shared, hovers)
+- L486 Overview (Showcase, round 42): Final reward over its icons; one item's name and type; a choice's words alone; Earlier rewards (none, four, then +N)
+- L673 Overview reward icons: the game's modified click (Shift links, Ctrl tries on); an item not loaded yet is asked for
+- L717 Overview: the database can't tell (One or more, its hover); a lead before the end; the game's instant type
+- L753 Route: a leg each time the chain moves you, beads on a rail; a dungeon's leg is the swirl; hovers
+- L827 Rewards: a row per step that gives items; opens at your step; the wheel and the tab keep or reset the scroll
+- L892 XP & rep: your level and XP bar with the chain's XP to come; your standings, a new one first
+- L942 no tabs in any other state: a picked step, the turn-in, a quest with no chain; the tabs fade with the card
+- L969 the dungeon swirl everywhere: the panel's chip and the page's tag draw the game's atlas, 1.4 x their box
 
 ### tests/test_pagefx.lua (348 lines, 9 tests)
 pagefx: the page's ink against the mock (index.html 263-268; tests/fixtures/boxes.lua, measured with both on): ink rules (the title 9 taller with the knot and

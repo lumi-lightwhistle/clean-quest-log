@@ -52,9 +52,9 @@ Decisions: `docs/decisions/chain.md`.
 maprules, places.
 Decisions: `docs/decisions/map.md`.
 
-**Selection panel, tabs**: the card at the pane's foot (a step's From | To, the turn-in) and the chain's
+**Selection panel, tabs**: the card at the pane's foot (a step's From | To, turn-in) and the chain
 tabs (Overview, Route, Rewards, XP & rep). `UI/Drawer/Panel/Tray.lua`, `TrayItems.lua`, `TrayMotion.lua`, `TabKit.lua`,
-`TrayTabs.lua`, `TrayLists.lua`, `OverviewRules.lua`, `GainRules.lua`; `Data/QuestieRewards.lua`. `ns.RenderTray`,
+`TrayTabs.lua`, `TrayOverview.lua`, `TrayLists.lua`, `OverviewRules.lua`, `GainRules.lua`; `Data/QuestieRewards.lua`. `ns.RenderTray`,
 `ns.TrayMotion`, `K.RenderTabs`. Owns `S.tabOff`. Map `ui-drawer-panel.md`. Suites tray, overview.
 In game: a chain with nothing picked: four tabs; a pick and its X.
 Decisions: `docs/decisions/chain-panel.md`, `docs/decisions/chain-tabs.md`.

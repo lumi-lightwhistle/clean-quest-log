@@ -19,13 +19,13 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   chains, the map's chain button gone, Back bar's tip (chain.md; perf: +55 widget calls, once). Settings: 12 gone.
 - 17 Dec: the list's XP gone; rows' party pill (party.md), in game with test members (solo; no real group).
 - 17 Dec: the map-icons question (decisions/app.md); in game: picks, Choose again.
+- 17 Dec: Overview Showcase (chain-overview.md): Final reward, Earlier rewards, item clicks; in game.
 
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
 - Built: SP1-4, SP6 (1d8ddae), SP7, ST2-ST4, CO1-CO3, CO4 (0bd3f0f), CO5 (f8ea912), AR1, AR3 (not the plate), DO1-DO5, TT1-TT4, TT6; idle: 192 to 6 API calls/s.
 - In game (16 Dec): all pass; ST1's probe, CO4-CO6, AR3's TGAs seen. Not yet: ST3 in a fight.
 - SP5 (0e820e2): the model signs itself; `Data/SnapshotLive.lua`. In game: all pass. Not seen: an XP gain.
 - ST1 (5d4caf2): `/cql check` lists the last 8 errors; every step and driver guarded.
-- CO6: the hidden places header and the footer's plate gone. A17: the elite icon the game's atlas.
 
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`
 

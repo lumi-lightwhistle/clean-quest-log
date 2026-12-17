@@ -1,6 +1,6 @@
 -- Clean Quest Log: the chain's tabbed panel. With a chain shown and nothing picked, the selection panel (Tray.lua) is
 -- four tabs: Overview, Route, Rewards and XP & rep (TrayLists.lua draws the last three in a scrolling body). The picked
--- tab is db.chainTab; content comes from OverviewRules.lua; sizes are Layout tray.tabs.
+-- tab is db.chainTab; TrayOverview.lua draws the Overview, its content from OverviewRules.lua; sizes are Layout tray.tabs.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -10,11 +10,7 @@ local K = ns.DrawerKit
 
 local U = ns.U
 
-local REP_ICON = "Interface\\Icons\\Achievement_Reputation_01"
-
 local TABS = { { "over", "Overview" }, { "route", "Route" }, { "rw", "Rewards" }, { "gain", "XP & Rep" } }
-
-local code = K.Code
 
 ----------------------------------------
 -- Building: the strip and the bodies
@@ -160,168 +156,6 @@ local function drawStrip(cur)
 end
 
 ----------------------------------------
--- Overview
-----------------------------------------
--- The strip's hovers: XP, factions, dungeons or zones with their steps.
-local function xpTip(d)
-	return function()
-		local g, w = C.gold, C.white
-		GameTooltip:AddLine("Experience", g[1], g[2], g[3])
-		GameTooltip:AddDoubleLine("The whole chain", Logic.Fmt(d.xp), 1, 1, 1, w[1], w[2], w[3])
-		if d.xpLeft < d.xp then
-			GameTooltip:AddDoubleLine("Earned so far", Logic.Fmt(d.xp - d.xpLeft), 0.25, 0.75, 0.25, 0.25, 0.75, 0.25)
-		end
-		GameTooltip:AddDoubleLine("Still to come", Logic.Fmt(d.xpLeft), g[1], g[2], g[3], g[1], g[2], g[3])
-		local x = d.xpLine
-		if x then
-			GameTooltip:AddDoubleLine("Your level " .. tostring(x.level), x.from .. "%", 0.67, 0.67, 0.67, 0.67, 0.67, 0.67)
-			GameTooltip:AddDoubleLine("After the chain", x.up and ("level " .. (x.level + 1)) or (x.to .. "% of " .. x.level),
-				0.67, 0.67, 0.67, 1, 1, 1)
-		end
-	end
-end
-
-local function repTip(d)
-	return function()
-		local g = C.gold
-		GameTooltip:AddLine("Reputation from the whole chain", g[1], g[2], g[3])
-		local list = {}
-		for _, e in ipairs(d.rep) do
-			list[#list + 1] = e
-		end
-		table.sort(list, function(a, b)
-			return a.amount > b.amount
-		end)
-		for _, e in ipairs(list) do
-			local st = K.Standing(e.id)
-			local name = e.name .. (st and (" " .. code(C.standing[st.i]) .. Logic.STANDING[st.i] .. "|r") or "")
-			local c = e.amount < 0 and C.repLoss or C.white
-			GameTooltip:AddDoubleLine(name, Logic.Signed(e.amount), 1, 1, 1, c[1], c[2], c[3])
-		end
-	end
-end
-
-K.XPTip, K.RepTip = xpTip, repTip
-
--- The number strip on the foot: boxes as wide as their words, a rule between; the words centred between the rule and
--- the foot (strip `gap` each side of their ink).
-local function drawNumbers(d)
-	local T, O, p = L.tray, L.tray.tabs.over.strip, F.tabStripPool
-	K.Begin(p)
-	K.PlaceStrip()
-	local boxes = Logic.OverviewStrip({ xp = d.xp, rep = d.rep, places = d.places, levels = d.levels })
-	if #boxes == 0 then
-		K.Done(p)
-		return
-	end
-	local room = T.w - T.padL - T.padR
-	local ink = (F.tabsH or T.h) - L.tray.tabs.body - O.gap - O.inkH -- over the panel's foot (K.PlaceStrip: a line)
-	local sy = ink - O.inkTop
-	K.SetRule(K.Get(p, "rule"), p.parent, T.padL, ink - O.gap - T.rule.h, room, T.rule.h)
-	local made, widths = {}, {}
-	for i, b in ipairs(boxes) do
-		local a, aw = K.Caps(p, b.label, sy, 0)
-		local num = b.red and C.repLoss or C.white
-		local v, vw = K.Put(p, b.text, L.tray.tabs.font, num, sy + O.keyAdv, nil, 0)
-		local mo, mw
-		if b.more then
-			mo, mw = K.Put(p, "+" .. b.more, L.tray.tabs.font, C.trayLabel, sy + O.keyAdv, nil, 0)
-		end
-		local iw = b.icon and (O.inl + O.inlGap) or 0
-		local w = iw + vw + (mo and (O.moreGap + mw) or 0)
-		made[i] = { a = a, v = v, mo = mo, iw = iw, vw = vw, w = w }
-		widths[i] = math.max(aw, w)
-	end
-	local xs = Logic.StripX(widths, room, O.gutter, T.padL)
-	local ny = sy + O.keyAdv
-	for i, b in ipairs(boxes) do
-		local m, x = made[i], xs[i]
-		K.Move(p, m.a, x, sy)
-		if b.icon == "Dungeon" then
-			K.Swirl(p, d.raid and 2 or 1, x, ny, O.inl)
-		elseif b.icon then
-			K.Icon(p, b.icon == "xp" and K.XP_ICON or REP_ICON, x, ny, O.inl)
-		end
-		K.Move(p, m.v, x + m.iw, ny)
-		if m.mo then
-			K.Move(p, m.mo, x + m.iw + m.vw + O.moreGap, ny)
-		end
-		if i > 1 then
-			K.Solid(p, C.mapLine, 0.45, x - O.gutter / 2 - O.vrule / 2, sy + O.vruleY, O.vrule, O.vruleH) -- alpha: rules
-		end
-		local tip = (b.key == "xp" and xpTip(d)) or ((b.key == "rep" or b.key == "loss") and repTip(d))
-			or (b.list and K.PlacesTip(b)) or nil
-		if tip then
-			K.Hit(p, x, sy, widths[i], O.keyAdv + L.tray.tabs.adv, tip)
-		end
-	end
-	K.Done(p)
-end
-
--- The Overview: the reward with its line, Along the way, and the strip.
-local function drawOverview(d)
-	local p = F.tabOverPool
-	K.Begin(p)
-	local T, TB = L.tray, L.tray.tabs
-	local O = TB.over
-	local R = T.w - T.padR
-	local y = TB.top
-	local lead, before = Logic.LeadReward(d.groups, d.total)
-	if lead then
-		local x = T.padL
-		-- the first item with its tooltip, "+N" after it (the chain panel round, 14 Dec 2026), every one in its hover
-		local it = lead.items[1]
-		K.Item(p, it, x, y + O.iconY, O.icon)
-		x = x + O.icon + O.nameGap
-		local mfs, mw
-		if #lead.items > 1 then
-			mfs, mw = K.Put(p, "+" .. (#lead.items - 1), TB.font, C.trayLabel, y + O.nameY, nil, x)
-		end
-		local _, nw = K.Put(p, it.name or "", TB.font, K.ItemColour(it), y + O.nameY, nil, x, nil,
-			R - x - (mfs and (mw + O.moreGap) or 0))
-		if mfs then
-			K.Move(p, mfs, x + nw + O.moreGap, y + O.nameY)
-			K.Hit(p, x + nw + O.moreGap, y + O.nameY - 2, mw, TB.font + 4, function()
-				local words = Logic.KindWords(lead) -- "One of" / "One or more": "One of these", "One or more of these"
-				K.ItemsTip((words and words:gsub(" of$", "") or "All") .. " of these", lead.items)
-			end)
-		end
-		K.Put(p, Logic.LeadLine(lead, d.total, d.cur), TB.font, C.traySub, y + O.subY, nil, x, nil, R - x)
-		-- Along the way: one icon per item the earlier steps give, the first B.max, then "+N"; no row when they give
-		-- nothing (the chain panel round, 14 Dec 2026: "Before it · None" read like a missing value)
-		local B = O.before
-		local by = B.y
-		local all = {}
-		for _, g in ipairs(before) do
-			for _, it2 in ipairs(g.items) do
-				all[#all + 1] = { it = it2, dim = g.state == "done", g = g }
-			end
-		end
-		local bx = T.padL + B.label
-		if #all > 0 then
-			local _, lw = K.Caps(p, "Along the way", by + B.labelY, T.padL)
-			bx = T.padL + math.max(B.label, lw + B.labelGap)
-		end
-		for k, e in ipairs(all) do
-			if k > B.max then
-				local more = #all - B.max
-				local _, mw = K.Put(p, "+" .. more, TB.font, C.trayLabel, by + B.iconY + (B.icon - TB.font) / 2, nil, bx)
-				K.Hit(p, bx, by + B.iconY, mw, B.icon, function()
-					K.ItemsTip(more .. " more in the Rewards tab", { unpack(all, B.max + 1) }, true)
-				end)
-				break
-			end
-			K.Item(p, e.it, bx, by + B.iconY, B.icon, e.dim)
-			bx = bx + B.icon + B.gap
-		end
-	else
-		K.Put(p, Logic.LeadLine(nil, d.total, d.cur), TB.font, C.trayText, y, nil, T.padL, nil, R - T.padL)
-	end
-	drawNumbers(d)
-	K.Done(p)
-end
-
-----------------------------------------
 -- Rendering
 ----------------------------------------
 -- What every tab reads for the chain (rw: Logic.ChainRewards).
@@ -386,7 +220,7 @@ function K.RenderTabs(chain, q, rw)
 	local new = F.tabFor ~= key
 	F.tabFor = key
 	if not list then
-		drawOverview(d)
+		K.DrawOverview(d)
 		return
 	end
 	ns.Place(F.tabArea, F.tray, 0, TB.body, L.tray.w, K.BodyH()) -- the tabs fitted to the Overview: a shorter body

@@ -94,6 +94,7 @@ UI\Drawer\Chain\ChainRender.lua
 UI\Drawer\Panel\TrayItems.lua
 UI\Drawer\Panel\TabKit.lua
 UI\Drawer\Panel\TrayTabs.lua
+UI\Drawer\Panel\TrayOverview.lua
 UI\Drawer\Panel\TrayLists.lua
 UI\Drawer\Panel\Tray.lua
 UI\Drawer\Panel\TrayMotion.lua
