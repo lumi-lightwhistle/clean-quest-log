@@ -82,9 +82,13 @@ shows open and shut as the map's chain button does.
 The user asked that the "Quest chain" line show the chain panel is open; of the playground (round `41-chain-open`,
 https://claude.ai/artifact/EeGJEiUisPG5NLD8AdoUbR): "go with pressed, but you can remove the underline. I don't think
 we need the underline really."
-- Open: the line sits in a pocket (the rewards' hollow, `Media/RewardHollow` in three pieces, `L.link.pocket`), sunk 1
-  unit right and down, its arrow pointing left (at the chain over the map), the icon lit as before. No underline while
-  open, under the pointer either; shut, the pointer still underlines it, as the turn-in line.
+- Open: the line sits in a pocket (the rewards' hollow, `Media/RewardHollow` nine-sliced on its own frame under the
+  line, `L.link.pocket`), its arrow pointing left (at the chain over the map), the icon lit as before.
+- Then the user (17 Dec, a screenshot): "remove the underline, especially whenever we hover ... similar to ... the
+  turn in line, where we ... lighten things"; the pressed spacing "on all sides is not equal"; "round the corners just
+  a tad". So: never underlined; under the pointer the text brightens (`C.linkHot`) and the icon lights, as the turn-in
+  line; the line no longer sinks (that made the gaps uneven), the pocket 3.6 clear of the ink on every side (measured
+  in game); corners about 2.5 units round (were about 1.6).
 - The click presses it: the pocket deeper while held open, a shallow one while held shut. Replaces "the underline
   kept" in the clicks entry above. Not taken: the lit bar, the gold rail, an arrow pointing down. Game-checked.
 

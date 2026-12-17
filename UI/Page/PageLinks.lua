@@ -19,7 +19,7 @@ local BM = L.block -- each block's CSS margins (mt, mb)
 -- icon's square and gap, so both lines' words start in one column) and coloured as it, in blue (C.turnin; the user,
 -- 14 Dec 2026). The coordinates are in the tooltip. The whole line is a link: a click shows the turn-in NPC on the
 -- docked map (ns.PickTurnin: its zone, then a glow and a ping, UI/Frame/MapPing.lua). Under the pointer (the turn-in
--- click round, 14 Dec 2026) it reads as one: C.turninHot, underlined as the chain link (one-line form), the icon lit
+-- click round, 14 Dec 2026) it reads as one: C.turninHot, underlined (one-line form), the icon lit
 -- (its copy added on top, a button's highlight) and a tooltip saying what a click does.
 local KEY = "Turn in to"
 local function tint(B, c, hot)
@@ -138,55 +138,60 @@ end
 ----------------------------------------
 -- The chain link
 ----------------------------------------
--- The chain link (B.link): icon, text, and an underline under the pointer. A click shows the chain or, showing, hides it
--- (the turn-in click round, 14 Dec 2026: a toggle, as the map's chain button). Open reads pressed (round 41, the user's
--- pick "Pressed", 17 Dec 2026, no underline: docs/decisions/page.md): the line sunk into a pocket (the rewards' hollow,
--- Media/RewardHollow, drawn small), its arrow pointing left (at the chain over the map) and the icon lit (its copy
--- added on top); the click presses it (the pocket deeper, or a shallow one while shut); the tooltip says what a click
--- does.
+-- The chain link (B.link): icon and text. A click shows the chain or, showing, hides it (the turn-in click round, 14 Dec
+-- 2026: a toggle, as the map's chain button). Open reads pressed (round 41, the user's pick "Pressed", 17 Dec 2026:
+-- docs/decisions/page.md): the line in a pocket (the rewards' hollow, Media/RewardHollow, drawn small), its arrow
+-- pointing left (at the chain over the map) and the icon lit (its copy added on top). Under the pointer it brightens as
+-- the turn-in line does (C.linkHot, the icon lit), never underlined (the user, 17 Dec 2026). The click presses it (the
+-- pocket deeper, or a shallow one while shut); the tooltip says what a click does.
 local NEXT, BACK = " \226\128\186", " \226\128\185" -- the arrow: shut, open
 
--- The pocket: Media/RewardHollow in three pieces (its 32 px sides of 128, the middle stretched), behind the line
--- (L.link.pocket: `l` before it, `r` past it, `y` over and under, its sides `corner` wide (an eighth of it the blur's spill), at
--- `a`; pressed `down` x deeper, or `shut` x while shut; the line `sink` right and down while open).
-local function buildPocket(link)
-	local cut = { 0, 32 / 128, 96 / 128, 1 }
-	link.pocket = {}
-	for i = 1, 3 do
-		local t = link:CreateTexture(nil, "BACKGROUND")
-		ns.Media(t, "RewardHollow")
-		t:SetTexCoord(cut[i], cut[i + 1], 0, 1)
-		t:Hide()
-		link.pocket[i] = t
+-- The pocket: its own frame under the line (the link a level above it, `raise`), Media/RewardHollow nine-sliced (32 px corners
+-- of 128) at `corner`, an eighth of that the blur's spill. L.link.pocket: `l`, `r`, `t`, `b` past the line's box, from
+-- the ink measured in game (the icon's 0.55 in, the arrow's 0.67 short of the end, the icon 2.78 to 13.9 down the
+-- 15.5 line), so 3.6 clear on every side; at `a`, pressed `down` x deeper, or `shut` x while shut. Hidden with the line.
+local function buildPocket(link, content)
+	local PK, c = L.link.pocket, L.link.pocket.corner
+	local s = c / 8
+	local pk = CreateFrame("Frame", nil, content)
+	link.raise = 2 -- a level over its sibling pocket, kept by ns.SetTreeLevel (siblings otherwise tie: quirks.md)
+	link:SetFrameLevel(pk:GetFrameLevel() + 1)
+	pk:SetPoint("TOPLEFT", link, "TOPLEFT", -U(PK.l + s), U(PK.t + s))
+	pk:Hide()
+	local cut, at = { 0, 32 / 128, 96 / 128, 1 }, { "TOP", "", "BOTTOM" }
+	local side = { "LEFT", "", "RIGHT" }
+	local parts = {}
+	for row = 1, 3 do
+		for col = 1, 3 do
+			local t = pk:CreateTexture(nil, "BACKGROUND")
+			ns.Media(t, "RewardHollow")
+			t:SetTexCoord(cut[col], cut[col + 1], cut[row], cut[row + 1])
+			parts[(row - 1) * 3 + col] = t
+		end
 	end
+	for row = 1, 3, 2 do -- the corners
+		for col = 1, 3, 2 do
+			local t, p = parts[(row - 1) * 3 + col], at[row] .. side[col]
+			t:SetPoint(p, pk, p, 0, 0)
+			t:SetSize(U(c), U(c))
+		end
+	end
+	local TL, TR, BL, BR = parts[1], parts[3], parts[7], parts[9]
+	parts[2]:SetPoint("TOPLEFT", TL, "TOPRIGHT", 0, 0)
+	parts[2]:SetPoint("BOTTOMRIGHT", TR, "BOTTOMLEFT", 0, 0)
+	parts[8]:SetPoint("TOPLEFT", BL, "TOPRIGHT", 0, 0)
+	parts[8]:SetPoint("BOTTOMRIGHT", BR, "BOTTOMLEFT", 0, 0)
+	parts[4]:SetPoint("TOPLEFT", TL, "BOTTOMLEFT", 0, 0)
+	parts[4]:SetPoint("BOTTOMRIGHT", BL, "TOPRIGHT", 0, 0)
+	parts[6]:SetPoint("TOPLEFT", TR, "BOTTOMLEFT", 0, 0)
+	parts[6]:SetPoint("BOTTOMRIGHT", BR, "TOPRIGHT", 0, 0)
+	parts[5]:SetPoint("TOPLEFT", TL, "BOTTOMRIGHT", 0, 0)
+	parts[5]:SetPoint("BOTTOMRIGHT", BR, "TOPLEFT", 0, 0)
+	link.pocket = pk
 end
 
--- Lays the pocket round the line (w units wide; again only when w changes) at alpha a, or hides it (a nil).
-local function placePocket(link, w, a)
-	local PK = L.link.pocket
-	if a and link.pw ~= w then
-		link.pw = w
-		local s, c = PK.corner / 8, PK.corner
-		local W, H = PK.l + w + PK.r + 2 * s, P.small.lh + 2 * PK.y + 2 * s
-		local xs, ws = { 0, c, W - c }, { c, W - 2 * c, c }
-		for i, t in ipairs(link.pocket) do
-			t:SetPoint("TOPLEFT", link, "TOPLEFT", U(xs[i] - PK.l - s), U(PK.y + s))
-			t:SetSize(U(ws[i]), U(H))
-		end
-	end
-	local alpha, shown = a and a ~= link.pa, (a ~= nil) ~= (link.pshown == true)
-	for _, t in ipairs(link.pocket) do
-		if alpha then
-			t:SetAlpha(a)
-		end
-		if shown then
-			t:SetShown(a ~= nil)
-		end
-	end
-	link.pa, link.pshown = a or link.pa, a ~= nil
-end
-
--- The line's look, open or shut, pressed or not; each part set only when it changes (a drawer render calls it).
+-- The line's look, open or shut, under the pointer, pressed; each part set only when it changes (a drawer render
+-- calls it).
 local function linkLook(link)
 	local open = ns.MapChainOpen()
 	local PK = L.link.pocket
@@ -197,18 +202,32 @@ local function linkLook(link)
 		link.text:SetText(text)
 		link.tw = link.text:GetStringWidth() / L.k
 	end
-	local iw, sink = link.iw or 0, open and PK.sink or 0
-	local key = iw .. "/" .. sink .. "/" .. link.tw
+	local iw = link.iw or 0
+	local key = iw .. "/" .. link.tw
 	if link.placed ~= key then
 		link.placed = key
-		link.icon:SetPoint("LEFT", link, "LEFT", U(sink), -U(L.link.iconY + sink))
-		link.text:SetPoint("LEFT", link, "LEFT", U(iw + sink), -U(sink))
+		link.icon:SetPoint("LEFT", link, "LEFT", 0, -U(L.link.iconY))
+		link.text:SetPoint("LEFT", link, "LEFT", U(iw), 0)
 		link:SetSize(U(iw + link.tw), U(P.small.lh))
+		local s = PK.corner / 8
+		link.pocket:SetSize(U(PK.l + iw + link.tw + PK.r + 2 * s), U(PK.t + P.small.lh + PK.b + 2 * s))
 	end
 	local a = open and PK.a * (link.down and PK.down or 1) or link.down and PK.a * PK.shut or nil
-	placePocket(link, iw + link.tw, a)
-	link.under:SetShown(not open and link.hot == true)
-	link.lit:SetShown(open and link.icon:IsShown())
+	if a and a ~= link.pa then
+		link.pa = a
+		link.pocket:SetAlpha(a)
+	end
+	if (a ~= nil) ~= (link.pshown == true) then
+		link.pshown = a ~= nil
+		link.pocket:SetShown(link.pshown and link:IsShown())
+	end
+	local hot = link.hot == true
+	if link.hotLook ~= hot then
+		link.hotLook = hot
+		local c = hot and C.linkHot or C.link
+		link.text:SetTextColor(c[1], c[2], c[3])
+	end
+	link.lit:SetShown((open or hot) and link.icon:IsShown())
 end
 
 local function linkTip(link)
@@ -229,13 +248,7 @@ function K.BuildLink(B, content)
 	link.lit:SetAllPoints(link.icon)
 	link.lit:Hide()
 	link.text = ns.Text(link, P.small.size, C.link, nil, "OVERLAY", false)
-	link.under = link:CreateTexture(nil, "OVERLAY")
-	link.under:SetColorTexture(C.link[1], C.link[2], C.link[3], 1)
-	link.under:SetHeight(U(LK.under))
-	link.under:SetPoint("TOPLEFT", link.text, "BOTTOMLEFT", 0, -U(LK.under))
-	link.under:SetPoint("TOPRIGHT", link.text, "BOTTOMRIGHT", 0, -U(LK.under))
-	link.under:Hide()
-	buildPocket(link)
+	buildPocket(link, content)
 	link:SetScript("OnMouseDown", function(self, button)
 		if button == "LeftButton" then
 			self.down = true
@@ -248,8 +261,12 @@ function K.BuildLink(B, content)
 			linkLook(self)
 		end
 	end)
+	link:SetScript("OnShow", function(self)
+		self.pocket:SetShown(self.pshown == true)
+	end)
 	link:SetScript("OnHide", function(self)
 		self.down = nil
+		self.pocket:Hide()
 	end)
 	link:SetScript("OnEnter", function(self)
 		self.hot = true

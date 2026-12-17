@@ -74,6 +74,7 @@ ns.C = {
 	meta = hex("2e1d0a"),
 	metaKey = hex("6e5434"),
 	link = hex("7c1d04"),
+	linkHot = hex("b02a06"), -- the chain line under the pointer (as turninHot; round 41, 17 Dec 2026)
 	-- the turn-in line, blue as the chain link is red (the user, 14 Dec 2026); turninHot under the pointer
 	turnin = hex("1d4378"),
 	turninHot = hex("2c5fa8"),
