@@ -140,7 +140,7 @@ local L = {
 	-- The chain link line: icon (`iconY` down), `gap` to the text; margins `mt`, `mb` (it collapses: a heading's 14
 	-- after it, not 20); `pocket`: PageLinks.
 	link = { icon = 13, gap = 4, iconY = 1, mt = 0, mb = 6,
-		pocket = { l = 3.05, r = 2.93, t = 0.82, b = 2, corner = 8, a = 0.9, down = 1.1, shut = 0.6 } },
+		pocket = { l = 3.05, r = 2.93, t = 0.82, b = 2, corner = 8, a = 0.9, ease = 0.15 } },
 	-- Read aloud button beside the title; the turn-in line
 	play = { size = 14.4, top = 3, gap = 8 },
 	meta = { gap = 5, lit = 0.6 }, -- the turn-in line: `gap` after "Turn in to"; `lit`, the lit icon's added copy

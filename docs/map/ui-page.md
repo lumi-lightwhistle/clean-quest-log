@@ -39,11 +39,12 @@ the page's blocks: title, chips, objective and goals, headings and the descripti
 - **The blocks, in the page's order** L88: K.FirstPara L91, title L107, K.AddTitle L120, chipRow L125, spacer L164, K.AddChips L168, objective L177, trim L182,
   goalLines L186, K.AddGoals L199, heading L218, K.AddHeading L224, para L229, K.AddDescription L233
 
-## UI/Page/PageLinks.lua (319 lines)
+## UI/Page/PageLinks.lua (369 lines)
 the page's two links under the objective (moved from PageBlocks.lua in the turn-in click round, 14 Dec 2026): the turn-in line (a click shows the NPC on the
   docked map) and the quest chain link (a click shows or hides the chain), each a place function over the render's context (PageRender.lua...
 - **The turn-in line** L15: tint L25, turninTip L33, K.BuildTurnin L50, meta L87, K.AddTurnin L123
-- **The chain link** L131: buildPocket L145, linkLook L187, linkTip L225, K.BuildLink L229, ns.SyncChainLink L292, chainLink L301, K.AddChain L314
+- **The chain link** L131: buildPocket L147, easePocket L191, pocketTo L210, linkLook L235, linkTip L266, K.BuildLink L270, ns.SyncChainLink L342, chainLink
+  L351, K.AddChain L364
 
 ## UI/Page/PageRewards.lua (399 lines)
 the page's rewards. The rewards round's block (14 Dec 2026, ../CQL-session-prompts/33-rewards round 3b): XP, money and one reputation medallion in a row under

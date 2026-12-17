@@ -214,12 +214,15 @@ T.test("saved: unknown chain places dropped at login; the default unset", functi
 end)
 
 -- Open reads pressed (round 41, the user's "Pressed", 17 Dec 2026): the pocket behind, the arrow pointing left, the icon
--- lit; under the pointer it brightens (never underlined); the click presses it.
+-- lit; under the pointer it brightens (never underlined); the press eases to the click's end, the release changes nothing.
 T.test("the page's chain line is a toggle: shows the chain, then hides it; open reads pressed and lit, as the button", function()
 	local ns = open(6184, nil, false)
+	ns.OpenSwap() -- the quest's page, where the line is: seen, so its press eases
+	WOW.Advance(1)
 	local link, btn = ns.F.pageBlocks.link, ns.F.mmChainBtn
 	local PK, C = ns.Layout.link.pocket, ns.C
 	local pk = link.pocket
+	T.ok(link:IsVisible(), "the line on show")
 	local function col() return (link.text:GetTextColor()) end
 	local x0, y0 = WOW.AbsRect(link.text)
 	T.eq(ns.DrawerIsOpen(), false)
@@ -233,14 +236,31 @@ T.test("the page's chain line is a toggle: shows the chain, then hides it; open 
 	T.ok(link.lit:IsShown(), "and the icon lit, as the turn-in line")
 	T.eq(WOW.tooltip.lines[2].text, "Show the chain over the map")
 	link:GetScript("OnMouseDown")(link, "LeftButton")
-	T.ok(pk:IsShown(), "pressed: a shallow pocket")
-	T.near(pk:GetAlpha(), PK.a * PK.shut, 1e-6)
+	T.ok(pk:IsShown(), "pressed: the pocket coming")
+	T.near(pk:GetAlpha(), 0, 1e-6, "from nothing")
+	T.ok(link.text:GetText():find("\226\128\185$"), "the arrow as the click leaves it")
+	WOW.Advance(PK.ease + 0.05)
+	T.near(pk:GetAlpha(), PK.a, 1e-6, "held: the click's end, no shallower step")
 	link:GetScript("OnHide")(link) -- the page hidden mid-hold, shown again by its parent: no pocket left over
 	link:GetScript("OnShow")(link)
 	T.eq(pk:IsShown(), false, "a press cut short leaves no pocket")
+	-- a quick click: one ease from nothing to the open pocket, rising every frame, never back
 	link:GetScript("OnMouseDown")(link, "LeftButton")
-	link:GetScript("OnMouseUp")(link, "LeftButton")
-	link:Click()
+	local was, seen = 0, {}
+	for i = 1, 30 do
+		if i == 3 then
+			link:GetScript("OnMouseUp")(link, "LeftButton")
+			link:Click()
+		end
+		WOW.Advance(1 / 60)
+		local a = pk:IsShown() and pk:GetAlpha() or 0
+		T.ok(a >= was - 1e-9, "frame " .. i .. ": the pocket never goes back (" .. a .. " after " .. was .. ")")
+		T.ok(a - was <= PK.a * 0.2, "frame " .. i .. ": no jump")
+		seen[#seen + 1] = a
+		was = a
+	end
+	T.near(was, PK.a, 1e-6, "the open pocket")
+	T.ok(#seen > 5 and seen[5] < PK.a, "eased over frames, not at once")
 	T.ok(ns.DrawerIsOpen(), "shown")
 	T.ok(link.lit:IsShown(), "the icon lit")
 	T.eq(link.lit._calls.SetBlendMode[1], "ADD")
@@ -262,8 +282,13 @@ T.test("the page's chain line is a toggle: shows the chain, then hides it; open 
 	T.near(math.abs(pt - lt), PK.t + s, 0.01)
 	T.near(math.abs(lb - pb), PK.b + s, 0.01)
 	link:GetScript("OnMouseDown")(link, "LeftButton")
-	T.near(pk:GetAlpha(), PK.a * PK.down, 1e-6, "the click presses it deeper")
-	link:GetScript("OnMouseUp")(link, "LeftButton")
+	WOW.Advance(PK.ease / 2)
+	local mid = pk:GetAlpha()
+	T.ok(mid < PK.a and mid > 0, "the press eases the pocket out (to the shut look)")
+	link:GetScript("OnMouseUp")(link, "LeftButton") -- let go off the line: no click, so back again from where it stood
+	WOW.Advance(1 / 60)
+	T.ok(pk:GetAlpha() >= mid - 1e-9, "turned back without a jump")
+	WOW.Advance(PK.ease)
 	T.near(pk:GetAlpha(), PK.a, 1e-6)
 	link:GetScript("OnMouseDown")(link, "RightButton")
 	T.near(pk:GetAlpha(), PK.a, 1e-6, "not by the right button (Back)")
@@ -275,6 +300,7 @@ T.test("the page's chain line is a toggle: shows the chain, then hides it; open 
 	link:GetScript("OnShow")(link)
 	T.ok(pk:IsShown(), "and back with it")
 	link:Click()
+	WOW.Advance(PK.ease + 0.05)
 	T.eq(pk:IsShown(), false, "shut: the pocket gone")
 	T.eq(ns.DrawerIsOpen(), false, "a second click hides it")
 	T.eq(link.lit:IsShown(), false)

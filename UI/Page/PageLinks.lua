@@ -134,14 +134,16 @@ end
 -- 2026: a toggle, as the map's chain button). Open reads pressed (round 41, the user's pick "Pressed", 17 Dec 2026:
 -- docs/decisions/page.md): the line in a pocket (the rewards' hollow, Media/RewardHollow, drawn small), its arrow
 -- pointing left (at the chain over the map) and the icon lit (its copy added on top). Under the pointer it brightens as
--- the turn-in line does (C.linkHot, the icon lit), never underlined (the user, 17 Dec 2026). The click presses it (the
--- pocket deeper, or a shallow one while shut); the tooltip says what a click does.
+-- the turn-in line does (C.linkHot, the icon lit), never underlined (the user, 17 Dec 2026). The press is one smooth
+-- change (the user, 17 Dec 2026: "smoothly presses that background bit, which is the end result"; no middle step): from
+-- the button's down the line goes to the look the click leaves, the pocket easing in or out (linkEase), and the release
+-- changes nothing; a press let go off the line eases back. The tooltip says what a click does.
 local NEXT, BACK = " \226\128\186", " \226\128\185" -- the arrow: shut, open
 
 -- The pocket: its own frame under the line (the link a level above it, `raise`), Media/RewardHollow nine-sliced (32 px corners
 -- of 128) at `corner`, an eighth of that the blur's spill. L.link.pocket: `l`, `r`, `t`, `b` past the line's box, from
 -- the ink measured in game (the icon's 0.55 in, the arrow's 0.67 short of the end, the icon 2.78 to 13.9 down the
--- 15.5 line), so 3.6 clear on every side; at `a`, pressed `down` x deeper, or `shut` x while shut. Hidden with the line.
+-- 15.5 line), so 3.6 clear on every side; at `a` while open, eased over `ease` seconds. Hidden with the line.
 local function buildPocket(link, content)
 	local PK, c = L.link.pocket, L.link.pocket.corner
 	local s = c / 8
@@ -150,6 +152,7 @@ local function buildPocket(link, content)
 	link:SetFrameLevel(pk:GetFrameLevel() + 1)
 	pk:SetPoint("TOPLEFT", link, "TOPLEFT", -U(PK.l + s), U(PK.t + s))
 	pk:Hide()
+	pk.link = link
 	local cut, at = { 0, 32 / 128, 96 / 128, 1 }, { "TOP", "", "BOTTOM" }
 	local side = { "LEFT", "", "RIGHT" }
 	local parts = {}
@@ -182,12 +185,58 @@ local function buildPocket(link, content)
 	link.pocket = pk
 end
 
--- The line's look, open or shut, under the pointer, pressed; each part set only when it changes (a drawer render
--- calls it).
+-- The pocket's ease: from where it stands to `link.want`, smooth at both ends (smoothstep), restarted only when the want
+-- changes; a want that flips and back in one frame (the release, then the click: linkLook twice) is one frame's
+-- reading, so the ease runs on unbroken. Unseen (the line hidden), it stands at the want at once.
+local function easePocket(pk, elapsed)
+	local link = pk.link
+	local want = link.want or 0
+	local e = pk.ease
+	if not e or e.to ~= want then
+		e = { from = pk:GetAlpha() * (pk:IsShown() and 1 or 0), to = want, t = 0 }
+		pk.ease = e
+	end
+	e.t = e.t + elapsed
+	local u = math.min(1, e.t / L.link.pocket.ease)
+	local a = e.from + (e.to - e.from) * u * u * (3 - 2 * u)
+	pk:SetAlpha(a)
+	if u >= 1 then
+		pk.ease = nil
+		pk:SetScript("OnUpdate", nil)
+		pk:SetShown(want > 0 and link:IsShown())
+	end
+end
+
+local function pocketTo(link, want)
+	local pk = link.pocket
+	link.want = want
+	if not link:IsVisible() then
+		pk.ease = nil
+		pk:SetScript("OnUpdate", nil)
+		if want > 0 then
+			pk:SetAlpha(want)
+		end
+		pk:SetShown(want > 0 and link:IsShown())
+		return
+	end
+	local shown = pk:IsShown()
+	if (shown and math.abs(pk:GetAlpha() - want) < 1e-6 and not pk.ease) or (not shown and want == 0) then
+		return
+	end
+	if not shown then
+		pk:SetAlpha(0)
+		pk:Show()
+	end
+	pk:SetScript("OnUpdate", easePocket)
+end
+
+-- The line's look, open or shut, under the pointer, pressed (the look the click will leave); each part set only when
+-- it changes (a drawer render calls it).
 local function linkLook(link)
 	local open = ns.MapChainOpen()
 	local PK = L.link.pocket
 	link.open = open
+	open = open ~= (link.down == true) -- held down: the click's end
 	local text = (link.step or "") .. (open and BACK or NEXT)
 	if link.shown ~= text then
 		link.shown = text
@@ -204,15 +253,7 @@ local function linkLook(link)
 		local s = PK.corner / 8
 		link.pocket:SetSize(U(PK.l + iw + link.tw + PK.r + 2 * s), U(PK.t + P.small.lh + PK.b + 2 * s))
 	end
-	local a = open and PK.a * (link.down and PK.down or 1) or link.down and PK.a * PK.shut or nil
-	if a and a ~= link.pa then
-		link.pa = a
-		link.pocket:SetAlpha(a)
-	end
-	if (a ~= nil) ~= (link.pshown == true) then
-		link.pshown = a ~= nil
-		link.pocket:SetShown(link.pshown and link:IsShown())
-	end
+	pocketTo(link, open and PK.a or 0)
 	local hot = link.hot == true
 	if link.hotLook ~= hot then
 		link.hotLook = hot
@@ -250,17 +291,26 @@ function K.BuildLink(B, content)
 	link:SetScript("OnMouseUp", function(self, button)
 		if button == "LeftButton" and self.down then
 			self.down = nil
-			linkLook(self)
+			linkLook(self) -- over the line the click follows in the same frame and wants the same look again
 		end
 	end)
-	link:SetScript("OnShow", function(self)
-		self.pocket:SetShown(self.pshown == true)
+	link:SetScript("OnShow", function(self) -- where it stands, no ease (nothing moves unseen)
+		local pk = self.pocket
+		pk.ease = nil
+		pk:SetScript("OnUpdate", nil)
+		local want = self.want or 0
+		if want > 0 then
+			pk:SetAlpha(want)
+		end
+		pk:SetShown(want > 0)
 	end)
 	link:SetScript("OnHide", function(self)
 		if self.down then -- a press cut short (the page hidden mid-hold): its look as if let go, so OnShow shows that
 			self.down = nil
 			linkLook(self)
 		end
+		self.pocket.ease = nil
+		self.pocket:SetScript("OnUpdate", nil)
 		self.pocket:Hide()
 	end)
 	link:SetScript("OnEnter", function(self)

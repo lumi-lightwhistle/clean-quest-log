@@ -93,6 +93,12 @@ we need the underline really."
   kept" in the clicks entry above. Not taken: the lit bar, the gold rail, an arrow pointing down. Game-checked.
 - Then the user: "drop the underline on the turn-in line too": under the pointer it only turns C.turninHot with its
   icon lit. Replaces "underlined as the chain link" in the clicks entry above.
+- The click is one smooth change (17 Dec 2026). The user: on a click it "presses down, and then whenever you release, it
+  goes to then a different shade"; "it smoothly presses that background bit, which is the end result"; no middle step.
+  From the button's down the line takes the look the click leaves (arrow and lit icon), the pocket easing in or out
+  over 0.15 s (smoothstep, `L.link.pocket.ease`); the release changes nothing; let go off the line, it eases back.
+  Replaces "the click presses it" above. In game, recorded at 60 fps: each click one rise or fall over 9 frames, no
+  step.
 
 ## The rewards pinned, bigger medallions (14 Dec 2026)
 - Softer dividers on the quest page (15 Dec 2026, relayed). The user: "is there any way for all of the dividers that we
