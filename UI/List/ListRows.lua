@@ -10,7 +10,6 @@ local K = ns.ListKit
 local PLUS, MINUS = "Interface\\Buttons\\UI-PlusButton-UP", "Interface\\Buttons\\UI-MinusButton-UP"
 local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
 local ICON_MEDIA = { pvp = "PvPIcon", chain = "ChainLink" }
-local XP_ICON = "Interface\\Icons\\XP_Icon" -- a ready quest's XP
 
 local U = ns.U
 
@@ -89,10 +88,6 @@ local function makeRow(area)
 	row.right = ns.Text(row, Q.right.font, C.right)
 	row.right:SetJustifyH("RIGHT")
 	row.right:SetPoint("RIGHT", row, "RIGHT", -U(Q.padR + Q.box.w + Q.box.gap), 0)
-	row.xpIcon = row:CreateTexture(nil, "ARTWORK")
-	row.xpIcon:SetTexture(XP_ICON)
-	row.xpIcon:SetSize(U(Q.right.icon), U(Q.right.icon))
-	row.xpIcon:SetPoint("RIGHT", row.right, "LEFT", -U(Q.right.iconGap), 0)
 	row.none = ns.Text(row, L.row.font, C.count)
 	row.none:SetPoint("LEFT", row, "LEFT", U(L.zone.padL), 0)
 	row:SetScript("OnEnter", K.RowEnter) -- RowInput.lua
@@ -104,7 +99,7 @@ local function makeRow(area)
 	return row
 end
 
--- A quest row's own parts (chain, tag, quest icon and tick box, type icons, XP icon, band) are set by K.FillQuest,
+-- A quest row's own parts (chain, tag, quest icon and tick box, type icons, band) are set by K.FillQuest,
 -- which always follows for a quest row; they are hidden here whenever a row changes to another kind (not only from a
 -- quest: so no part shown out of turn outlasts the change; the list structure review, 15 Dec 2026).
 local function showParts(row, kind)
@@ -129,7 +124,6 @@ local function showParts(row, kind)
 		for _, t in ipairs(row.types) do
 			t:Hide()
 		end
-		row.xpIcon:Hide()
 		row.sel:Hide()
 	end
 end
@@ -148,24 +142,16 @@ local function fillTitle(row, q, isSel, cr, cg, cb)
 	return name, tag
 end
 
--- The right text (white XP with its icon, ice when ready, else the right colour); returns its width in units.
+-- The right text (ice when ready, else the right colour); returns its width in units.
 local function fillRight(row, q)
-	local Q = L.quest
-	local rt, ready, isXP = Logic.RightText(q, ns.ListXP())
+	local rt, ready = Logic.RightText(q)
 	row.right:SetText(rt)
-	if isXP then
-		row.right:SetTextColor(C.xpWhite[1], C.xpWhite[2], C.xpWhite[3])
-	elseif ready then
+	if ready then
 		row.right:SetTextColor(C.ice[1], C.ice[2], C.ice[3])
 	else
 		row.right:SetTextColor(C.right[1], C.right[2], C.right[3])
 	end
-	row.xpIcon:SetShown(isXP and true or false)
-	local rightW = rt ~= "" and row.right:GetStringWidth() / L.k or 0
-	if isXP then
-		rightW = rightW + Q.right.iconGap + Q.right.icon
-	end
-	return rightW
+	return rt ~= "" and row.right:GetStringWidth() / L.k or 0
 end
 
 -- The title's width: whole, or cut with "..." to the `room` (units) the row's right parts leave.
@@ -248,18 +234,16 @@ end
 K.MemoSame = memoSame
 
 -- The record, the selection, the focus, the settings, the width and the scale.
-local QUEST_MEMO = { "q", "isSel", "chain", "listXP", "rowW", "k", "isF" }
+local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "k", "isF" }
 
 -- One quest row: the quest icon's slot under the zone's fold button, title ("[59D] Name", cut with "..."; a ready
 -- quest's " (Complete)" after it, always whole), then from the right: the tick box (pad 12), the right text, the type
--- icons and the chain, 4 apart (placeRight). With the list XP setting on, a ready quest's right text is its XP: the
--- game's XP icon, 2.5, a white number.
+-- icons and the chain, 4 apart (placeRight). The list never shows a quest's XP (decisions/list.md, 17 Dec 2026).
 local function fillQuest(row, q, rowW)
 	local chainOn = ns.Questie and ns.Questie.HasChain(q.id) or false
 	local isSel = q.id == ns.S.sel
-	local listXP = ns.ListXP()
 	local isF = ns.FocusedQuest() == q.id
-	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, listXP, rowW, L.k, isF) then
+	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, L.k, isF) then
 		return
 	end
 	K.FillFocus(row, q, isF)

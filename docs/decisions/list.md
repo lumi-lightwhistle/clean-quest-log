@@ -20,11 +20,13 @@ design round). Findings: `..\CQL-session-prompts\18-test-and-polish\test-finding
 4. **Track at the limit** shows the game's red "You may only watch 25 quests at a time." The limit is
    `Constants.QuestWatchConsts.MAX_QUEST_WATCHES` (`MAX_WATCHABLE_QUESTS` is nil in this client).
 
-## Design round build B: XP in the chain rows and the quest list (12 Dec 2026; `BUILD-PICKS.md` build B)
-2. **Quest list**: a ready quest's right text is the number (11.5, white, no "+") after the same 12 icon and 2.5 gap;
-   the row's right-hand width counts the icon, so the type icons and the title's room move left by 14.5 less the
-   "+" (8.75 in the test stub). `Logic.RightText` returns a third value, `isXP`. A ready quest with no XP keeps its
-   tag word in ice blue, as before (no icon).
+## The list's XP gone (17 Dec 2026; the user's decision)
+- "XP on quests ready to hand in" (Quest list > Rows) is removed, with everything behind it: **the list never shows a
+  quest's XP**. No XP icon or number on a row; a ready quest's right text is its tag word in ice blue, as before (most
+  have none). `db.listXP`, `ns.ListXP` / `ns.SetListXP`, the row's `xpIcon` and `L.quest.right`'s icon sizes are gone;
+  `Logic.RightText(q)` returns text, ready. A saved `listXP` (on or off) is dropped at load. The chain rows' XP
+  (`db.chainXP`) and the XP bar's ready part stay. Replaced: build B's item 2 and item 6 of "The quest list matches
+  Clean Quest Tracker" (both in `docs/history/decisions-archive.md`).
 
 ## The quest list matches Clean Quest Tracker (12 Dec 2026; the user's eight asks, via the panel/Map/XP session)
 The list's rows now agree with CQT v0.10.1 (read from its code: `Tracker/Tracker.lua` `T.TypeLetter`, `T.Title`;
@@ -45,8 +47,6 @@ Superseded parts: `docs/history/decisions-archive.md`, The quest list matches Cl
 5. **No instance icon** (and no "Dungeon" / "Raid" word with Type icons off): the letter replaces them. PvP's icon
    stays. Then, at the user's ask, **no group (elite) icon** either, nor the "Elite" word with Type icons off: the
    `+` says it. The page's "Group" chip is untouched.
-6. **Quest XP in the list is a setting**, "Show quest XP in the list" under "Quest list" in the cog's menu
-   (`db.listXP`, **off by default**, not an idea, so Turn all on leaves it); on, build B's look (XP icon + white number).
 7. **The thumbs drag** (the list's, then at the user's report the page's and the chain pane's too): each was a bare
    texture, which takes no mouse, so nothing handled a drag. `ns.ThumbDrag` (App/Lifecycle.lua) lays a
    mouse-enabled grip over a thumb (`F.listGrip`, `F.pageGrip`, `F.drawerGrip`; shown with it, `ns.ShowGrip`); a

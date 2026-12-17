@@ -92,7 +92,7 @@ options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the moc
 - L281 scale: 80 to 120 in fives; the window's scale follows and its top-left stays on screen
 - L302 no Glides: the Animation page holds only Opening and going back; an old saved glide dropped
 - L323 sounds: Opening and closing the log off silences the log's own sounds
-- L341 greyed rows: XP on ready quests with Blizzard's lis
+- L341 greyed rows: Page turn with Opening and going back None (itself never greyed); a click does nothing
 - L363 without Questie: quest areas and the chain greyed, With chain unpickable, the chain page's notice
 - L394 Reset to defaults asks once; a click elsewhere cancels; the second click resets every setting
 - L415 one Esc shuts the log and the settings; the log opens again without them

@@ -136,15 +136,6 @@ T.test("the settings window's rows: saved, their part redrawn at once; the ideas
 	T.eq(CleanQuestLogDB.chainRows, "open")
 	T.Choice(rows, "Every step"):Click()
 	T.eq(CleanQuestLogDB.chainRows, "all")
-	-- Quest list > XP on quests ready to hand in: off by default, saved, not an idea
-	local lxp = T.Setting(ns, "XP on quests ready to hand in")
-	T.eq(lxp.spec.get(), false, "list XP off by default")
-	T.eq(CleanQuestLogDB.listXP, false, "saved as false")
-	lxp:Click()
-	T.eq(lxp.spec.get(), true)
-	T.eq(CleanQuestLogDB.listXP, true, "saved")
-	lxp:Click()
-	T.eq(CleanQuestLogDB.listXP, false)
 end)
 
 T.test("the settings rows keep the saved values: Keep in view, quest areas, the hover mark; the choices too", function()

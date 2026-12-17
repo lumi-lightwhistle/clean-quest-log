@@ -108,6 +108,13 @@ T.test("saved keys nothing reads and retired ideas are cleared; the ideas in use
 	T.eq(CleanQuestLogDB.ideas.dropcap, false, "an idea in use keeps its value")
 end)
 
+T.test("the list's XP gone (17 Dec 2026): a saved listXP, on or off, loads and is dropped", function()
+	for _, v in ipairs({ true, false }) do
+		T.Load({ db = { listXP = v } })
+		T.eq(CleanQuestLogDB.listXP, nil, tostring(v) .. ": the key dropped")
+	end
+end)
+
 T.test("Page style gone (17 Dec 2026): a Blizzard page loads with the drop cap off, a Clean one keeps its own", function()
 	T.Load({ db = { mapPage = "bz", ideas = { rules = false, warm = false, dropcap = true } } })
 	local db = CleanQuestLogDB

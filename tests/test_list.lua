@@ -98,12 +98,9 @@ end)
 T.test("right column and icons", function()
 	local ns = T.Load()
 	local L = ns.Logic
-	local rt, ready, isXP = L.RightText({ ready = true, xp = 4950 }, true)
-	T.eq(rt, "4,950", "a ready quest's XP with the list XP setting: the number, no '+'")
-	T.ok(ready and isXP, "ready, and the text is XP")
-	rt, ready, isXP = L.RightText({ ready = true, xp = 4950 }, false)
-	T.eq(rt, "", "setting off (the default): no XP")
-	T.ok(ready and not isXP)
+	local rt, ready = L.RightText({ ready = true, xp = 4950 })
+	T.eq(rt, "", "a ready quest's XP never shows (17 Dec 2026)")
+	T.ok(ready, "ready")
 	T.eq(L.RightText({ goals = { { have = 3, need = 8 } } }), "", "no objective count")
 	T.eq(L.RightText({ tag = "Dungeon" }), "", "dungeon: the letter says it")
 	T.eq(L.RightText({ tag = "Raid", elite = true }), "", "raid: the letter says it")
@@ -379,12 +376,6 @@ T.test("a quest row's memo: each input on its own fills it again; the same input
 	end, function()
 		ns.Questie.HasChain = has
 	end)
-	local xp = ns.db.listXP
-	each("listXP", function()
-		ns.db.listXP = not ns.ListXP()
-	end, function()
-		ns.db.listXP = xp
-	end)
 	local k = L.k
 	each("k", function()
 		L.k = k * 1.25
@@ -562,13 +553,13 @@ T.test("parts: a row changing kind hides every part of the others, whatever it w
 	end
 	T.ok(zone, "a zone row")
 	-- a quest part shown out of turn on the zone row (none does now: this keeps it so)
-	for _, k in ipairs({ "tag", "chain", "xpIcon", "sel" }) do
+	for _, k in ipairs({ "tag", "chain", "sel" }) do
 		zone[k]:Show()
 	end
 	ns.SetSearch("no quest is called this")
 	WOW.RunTimers()
 	T.eq(zone.kind, "none", "the zone row is the no-match line now") -- the first row
-	for _, k in ipairs({ "tag", "chain", "xpIcon", "sel", "icon", "name", "count", "title", "right" }) do
+	for _, k in ipairs({ "tag", "chain", "sel", "icon", "name", "count", "title", "right" }) do
 		T.eq(zone[k]:IsShown(), false, k .. " hidden")
 	end
 end)

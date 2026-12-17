@@ -35,6 +35,8 @@ local function migrate(db)
 		db.ideas.dropcap = false
 	end
 	db.mapPage = nil
+	-- XP on quests ready to hand in (the list's XP) went 17 Dec 2026 (the user): the list never shows a quest's XP
+	db.listXP = nil
 end
 
 -- Every kept key held to its values; unset (nil) where the default is meant.
@@ -55,7 +57,6 @@ local function validate(db)
 		end
 	end
 	db.point = ns.Logic.ValidPoint(db.point) -- an odd one made SetPoint throw at login
-	db.listXP = db.listXP == true
 	db.chainLine = db.chainLine == "where" and "where" or "todo"
 	db.chainRows = ns.CHAIN_ROWS[db.chainRows] and db.chainRows or "mine"
 	db.chainXP = db.chainXP ~= false
@@ -181,8 +182,6 @@ ns.CHAIN_TABS = { over = true, route = true, rw = true, gain = true }
 -- db field -> { choices (a set) + default, or bool = the default; redraw = the ns.Render* to call while the window
 -- shows (always: even when it doesn't) }.
 local PICKS = {
-	-- Quest XP in the list: a ready quest's row shows its XP (UI/List/ListRows.lua); off by default.
-	listXP = { bool = false, redraw = "RenderList" },
 	-- The chain step's line: "todo" (the objective cut short; the default) or "where" (zone and hand-in).
 	chainLine = { choices = { todo = true, where = true }, default = "todo", redraw = "RenderDrawer" },
 	chainRows = { choices = ns.CHAIN_ROWS, default = "mine", redraw = "RenderDrawer" },
@@ -301,8 +300,6 @@ ns.SetScale = setNumber("scale")
 ns.ListGap = number("listGap")
 ns.SetListGap = setNumber("listGap")
 
-ns.ListXP = getter("listXP")
-ns.SetListXP = setter("listXP")
 ns.ChainLine = getter("chainLine")
 ns.SetChainLine = setter("chainLine")
 ns.ChainRows = getter("chainRows")

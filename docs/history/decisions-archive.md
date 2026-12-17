@@ -367,3 +367,15 @@ Moved from `docs/decisions/frame.md` 17 Dec 2026: the grip went with "Under the 
 ## Swap's open and back (15 Dec 2026)
 - Game-checked 15 Dec: all three choices, the row press and let-go off the row, the right-click hold (held, Back
   pressed), a turn mid-Back, Esc mid-motion (ends at once; reopens on the page, still), /reload loads the new files.
+
+## Design round build B: XP in the chain rows and the quest list (12 Dec 2026; `BUILD-PICKS.md` build B)
+Moved from `docs/decisions/list.md` 17 Dec 2026: the list's XP went (list.md, "The list's XP gone").
+2. **Quest list**: a ready quest's right text is the number (11.5, white, no "+") after the same 12 icon and 2.5 gap;
+   the row's right-hand width counts the icon, so the type icons and the title's room move left by 14.5 less the
+   "+" (8.75 in the test stub). `Logic.RightText` returns a third value, `isXP`. A ready quest with no XP keeps its
+   tag word in ice blue, as before (no icon).
+
+## The quest list matches Clean Quest Tracker (12 Dec 2026): item 6
+Moved from `docs/decisions/list.md` 17 Dec 2026: the list's XP went (list.md, "The list's XP gone").
+6. **Quest XP in the list is a setting**, "Show quest XP in the list" under "Quest list" in the cog's menu
+   (`db.listXP`, **off by default**, not an idea, so Turn all on leaves it); on, build B's look (XP icon + white number).

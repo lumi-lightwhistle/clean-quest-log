@@ -182,14 +182,10 @@ function Logic.RowTitleParts(q, complete)
 	return name, q.ready and (" (" .. (complete or "Complete") .. ")") or ""
 end
 
--- The right column of a quest row: with the list XP setting on (db.listXP, off by default), the XP number when ready
--- with XP (no "+"; the row draws the XP icon); else the tag word, hidden where an icon draws it.
--- Dungeon, raid and "Elite" words and the objective count are gone. Returns text, ready, isXP.
-function Logic.RightText(q, showXP)
+-- The right column of a quest row: the tag word, hidden where an icon draws it. Dungeon, raid and "Elite" words, the
+-- objective count and the quest's XP (17 Dec 2026, decisions/list.md) are gone. Returns text, ready.
+function Logic.RightText(q)
 	local ready = q.ready and true or false
-	if showXP and ready and (q.xp or 0) > 0 then
-		return Logic.Fmt(q.xp), ready, true
-	end
 	local tag = q.tag
 	if not tag or INSTANCE[tag] or Logic.TYPE_ICON[tag] then
 		return "", ready

@@ -90,10 +90,6 @@ ns.OPTION_PAGES = {
 		{ t = "Rows", rows = {
 			with({ kind = "slider", label = "Quest spacing", note = "Room between one row and the next", light = "list",
 				min = 0, max = 6, step = 1 }, ns.ListGap, ns.SetListGap),
-			with({ kind = "toggle", label = "XP on quests ready to hand in", note = "Each shows the XP it gives",
-				light = "list", gate = function()
-					return ns.MapList() == "cql"
-				end, needs = "Set List style to Clean to use this" }, ns.ListXP, ns.SetListXP),
 		} },
 	} },
 	{ name = "Quest page", note = "The quest you picked", group = "parts", groups = {

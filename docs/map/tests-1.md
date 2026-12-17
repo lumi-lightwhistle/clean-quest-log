@@ -91,11 +91,12 @@ abandon: our confirmation keeps its own quest, Accept rechecks everything, the t
 - L323 (f) A's late item-name callback leaves B's popup untouched
 - L341 Track and Untrack; Share only when shareable
 
-### tests/test_boot.lua (123 lines, 5 tests)
+### tests/test_boot.lua (130 lines, 6 tests)
 boot: logging in with odd saves or a failing build (Settings/Settings.lua, App/Boot.lua). A saved position nothing can use centres the window; a build step that
   fails stands the window down with one chat line and leaves the game's quest log in charge; the map's CVars held over a /reload come...
 - L15 a saved position nothing can use: the window built and centred, no error; a good one kept, filled out
 - L33 a build step failing at login: one chat line, the window stands down, the game's quest log stays
 - L77 a /reload while the map opened: its held CVars back at the next load; an open keeps them in the save
 - L97 saved keys nothing reads and retired ideas are cleared; the ideas in use keep their values
-- L111 Page style gone (17 Dec 2026): a Blizzard page loads with the drop cap off, a Clean one keeps its own
+- L111 the list's XP gone (17 Dec 2026): a saved listXP, on or off, loads and is dropped
+- L118 Page style gone (17 Dec 2026): a Blizzard page loads with the drop cap off, a Clean one keeps its own

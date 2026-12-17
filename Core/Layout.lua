@@ -100,7 +100,7 @@ local L = {
 	-- `padR` before its end (12 from the frame, 17 Dec 2026), the right text, type icons and chain before it, `box.gap`
 	-- apart.
 	quest = { padL = 17.1, ready = { w = 14.4, gap = 4 }, chain = 13, padR = 5.5, icons = { size = 13, gap = 3 },
-		right = { font = TY.body, icon = 12, iconGap = 2.5 },
+		right = { font = TY.body },
 		poi = { ring = 14, art = 1.6, glow = 3.2, glowA = 0.5 }, box = { w = 14, tick = 17, gap = 4, hit = 4 } },
 
 ----------------------------------------

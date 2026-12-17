@@ -338,14 +338,12 @@ T.test("sounds: Opening and closing the log off silences the log's own sounds", 
 	PlaySound = was
 end)
 
-T.test("greyed rows: XP on ready quests with Blizzard's list, Page turn with Opening and going back None (itself "
-	.. "never greyed); a click does nothing", function()
+T.test("greyed rows: Page turn with Opening and going back None (itself never greyed); a click does nothing", function()
 	local ns = open()
 	cog(ns)
-	local cap, xp = row(ns, "Drop cap"), row(ns, "XP on quests ready to hand in")
-	T.ok(not greyed(cap) and not greyed(xp), "usable at first")
+	local cap = row(ns, "Drop cap")
+	T.ok(not greyed(cap), "usable at first")
 	seg(row(ns, "List style"), "Blizzard"):Click()
-	T.ok(greyed(xp), "XP greyed")
 	T.ok(not greyed(cap), "the drop cap never greyed")
 	T.ok(not greyed(row(ns, "Page turn")), "Slide (the default): Page turn usable")
 	T.ok(not greyed(row(ns, "Opening and going back")), "Opening and going back usable")
@@ -355,9 +353,11 @@ T.test("greyed rows: XP on ready quests with Blizzard's list, Page turn with Ope
 	T.ok(not greyed(row(ns, "Opening and going back")), "Opening and going back never greyed")
 	seg(row(ns, "Opening and going back"), "Fade"):Click()
 	T.ok(not greyed(row(ns, "Page turn")), "Fade: Page turn usable again")
-	xp.blocker:GetScript("OnEnter")(xp.blocker)
+	seg(row(ns, "Opening and going back"), "None"):Click()
+	local turn = row(ns, "Page turn")
+	turn.blocker:GetScript("OnEnter")(turn.blocker)
 	T.ok(GameTooltip:IsShown(), "the tooltip says what it needs")
-	xp.blocker:GetScript("OnLeave")(xp.blocker)
+	turn.blocker:GetScript("OnLeave")(turn.blocker)
 end)
 
 T.test("without Questie: quest areas and the chain greyed, With chain unpickable, the chain page's notice", function()
