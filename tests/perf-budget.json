@@ -49,7 +49,7 @@
   "api": 2
  },
  "Open the window again": {
-  "widget": 895,
+  "widget": 888,
   "api": 31,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
@@ -59,7 +59,7 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 975,
+  "widget": 968,
   "api": 57
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
@@ -113,8 +113,9 @@
   "api": 37
  },
  "Chain button: shut the chain": {
-  "widget": 65,
-  "api": 4
+  "widget": 73,
+  "api": 4,
+  "raised": "17 Dec 2026: the chain line's open look (round 41, Pressed): its arrow, sink and 3-piece pocket follow the chain"
  },
  "Chain button: open the chain": {
   "widget": 355,
@@ -125,11 +126,11 @@
   "api": 0
  },
  "Relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 622,
+  "widget": 615,
   "api": 23
  },
  "Relayout 10 times (10 frames)": {
-  "widget": 6221,
+  "widget": 6151,
   "api": 230
  },
  "Hover the XP bar 1 s (XPTips owner)": {
@@ -213,7 +214,7 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1568,
+  "widget": 1561,
   "api": 82
  }
 }

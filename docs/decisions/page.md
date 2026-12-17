@@ -78,6 +78,16 @@ shows open and shut as the map's chain button does.
   warm glows (64, alpha 1). Then the user: "make it do the ping twice at max ... And then slow it down by about 1/5":
   one loop (two flashes) and `L.mm.ping.pace` 1.2 on the grow and the blinks (about 1.4 s in all). Game-checked.
 
+## The chain line reads pressed while the chain shows (17 Dec 2026)
+The user asked that the "Quest chain" line show the chain panel is open; of the playground (round `41-chain-open`,
+https://claude.ai/artifact/EeGJEiUisPG5NLD8AdoUbR): "go with pressed, but you can remove the underline. I don't think
+we need the underline really."
+- Open: the line sits in a pocket (the rewards' hollow, `Media/RewardHollow` in three pieces, `L.link.pocket`), sunk 1
+  unit right and down, its arrow pointing left (at the chain over the map), the icon lit as before. No underline while
+  open, under the pointer either; shut, the pointer still underlines it, as the turn-in line.
+- The click presses it: the pocket deeper while held open, a shallow one while held shut. Replaces "the underline
+  kept" in the clicks entry above. Not taken: the lit bar, the gold rail, an arrow pointing down. Game-checked.
+
 ## The rewards pinned, bigger medallions (14 Dec 2026)
 - Softer dividers on the quest page (15 Dec 2026, relayed). The user: "is there any way for all of the dividers that we
   have on the quest page be a bit better? Maybe kind of like following the pattern that we have elsewhere, where it's

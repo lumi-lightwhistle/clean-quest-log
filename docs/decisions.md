@@ -89,4 +89,5 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Under the list removed (17 Dec 2026): `settings.md`; `frame.md` (the grip, gone).
 - The scroll bars' gutters (17 Dec 2026): `list.md`.
 - Swap's Back shuts the chain; right-click Back anywhere (17 Dec 2026): `frame.md`.
+- The chain line reads pressed while the chain shows (17 Dec 2026): `page.md`.
 - Design rounds rejected or still open (12-15 Dec 2026): `process.md`.
