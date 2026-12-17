@@ -53,11 +53,9 @@ local function boxOf(b, tag, under)
 	return rect(b.x, b.y, b.w, b.h, tag, under)
 end
 
--- The panel: the list and the page together (with Swap, the one box both share).
+-- The panel: the one box the list and the page share (UI/Frame/Swap.lua).
 local function panelBox()
-	local li, pg = L.list, L.page
-	local y0, y1 = math.min(li.y, pg.y), math.max(li.y + li.h, pg.y + pg.h)
-	return { x = li.x, y = y0, w = li.w, h = y1 - y0 }
+	return L.list
 end
 
 -- A shown frame's box in the log's units.
@@ -77,39 +75,38 @@ local TARGET = {
 	map = function()
 		return L.mmBox and boxOf(L.mmBox.map, "Map")
 	end,
-	panel = function(swap, page)
-		local tag = not swap and "Where a quest opens: under the list"
-			or page and "The quest, in the list's place" or "Where a quest opens: in the list's place"
+	panel = function(page)
+		local tag = page and "The quest, in the list's place" or "Where a quest opens: in the list's place"
 		return boxOf(panelBox(), tag)
 	end,
-	list = function(swap, page)
-		if swap and page then
+	list = function(page)
+		if page then
 			return boxOf(panelBox(), "Quest list (Back shows it)")
 		end
 		return boxOf(L.list, "Quest list")
 	end,
-	head = function(swap, page)
+	head = function(page)
 		local H, LH = L.head, L.listHead
 		return rect(LH.x, H.y, LH.w, H.cap + H.line,
-			(swap and page) and "The list's header (Back shows it)" or "The list's header")
+			page and "The list's header (Back shows it)" or "The list's header")
 	end,
-	page = function(swap, page)
-		if swap and not page then
+	page = function(page)
+		if not page then
 			return boxOf(panelBox(), "Quest page (opens here)")
 		end
 		return boxOf(L.page, "Quest page")
 	end,
-	rewards = function(swap, page)
-		if swap and not page then
+	rewards = function(page)
+		if not page then
 			return boxOf(panelBox(), "Quest page (opens here)")
 		end
 		local pin = F.rwPin and F.rwPin:IsVisible() and frameBox(F.rwPin)
 		return boxOf(pin or L.page, pin and "Rewards" or "Quest page: its rewards", true)
 	end,
-	chain = function(swap, page)
+	chain = function(page)
 		local place = ns.MapChain()
 		if place == "tab" then
-			return boxOf((swap and not page) and panelBox() or L.page, "Quest chain (a tab on the quest)")
+			return boxOf(not page and panelBox() or L.page, "Quest chain (a tab on the quest)")
 		end
 		return L.mmBox and boxOf(L.MapChainBox(place), "Quest chain (opens here)")
 	end,
@@ -154,7 +151,7 @@ end
 function ns.OptionsLight(key)
 	local f = ns.frame
 	local get = key and TARGET[key]
-	local b = get and f and f:IsVisible() and get(ns.MapSel() == "swap", ns.SwapView and ns.SwapView() == "page")
+	local b = get and f and f:IsVisible() and get(ns.SwapView and ns.SwapView() == "page")
 	if not b then
 		if light then
 			light:Hide()

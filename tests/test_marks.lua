@@ -85,7 +85,9 @@ local function fakeMap()
 	return w
 end
 
-local function dockOpen(db, onMap)
+-- The window shown with 92069 selected, Blizzard's map docked; its page open (the pick's marks show only with it,
+-- UI/Frame/MapMarks.lua) unless list: the list, as the window opens.
+local function dockOpen(db, onMap, list)
 	T.MockLog()
 	local w = fakeMap()
 	WOW.questsOnMap[AZ_UI] = onMap or {}
@@ -93,6 +95,9 @@ local function dockOpen(db, onMap)
 	places(F)
 	local ns = T.Load({ db = db, cdb = { selected = 92069, drawerWant = true } })
 	ns.Show()
+	if not list then
+		ns.OpenSwap()
+	end
 	w.deliver()
 	w.deliver()
 	T.ok(ns.MapDock.Docked(), "docked")
@@ -361,6 +366,7 @@ T.test("glow: capped at L.mm.marks.max a draw, the pick's and the hover's togeth
 	F.npcs[90002].spawns = { [AZ] = many }
 	local ns = T.Load({ cdb = { selected = 92069, drawerWant = true } })
 	ns.Show()
+	ns.OpenSwap() -- the page: the pick's marks
 	w.deliver()
 	w.deliver()
 	hover(ns, 6805)
@@ -693,7 +699,7 @@ T.test("a tracker click, no pin of the game's: a soft pulse on each of Questie's
 end)
 
 T.test("Swap's Back: the pick's glow and the turn-in mark leave the map; the list's hover still glows; the page: back", function()
-	local ns = dockOpen({ mapSel = "swap" }, {})
+	local ns = dockOpen(nil, {}, true)
 	T.eq(CleanQuestLog.OpenQuest(92069), true)
 	WOW.Advance(3)
 	T.eq(ns.SwapView(), "page")
@@ -738,8 +744,8 @@ T.test("a pulse's rings sized by the gap to the quest's nearest other icon: crow
 	T.near(s[4].ring * s[4].k * A.to, 70, 0.01, "touching its neighbour's at their widest, not over it")
 end)
 
-T.test("Swap: a list click that opens the page pulses as a tracker click does; split's list click: none", function()
-	local ns = dockOpen({ mapSel = "swap" }, { 92069 })
+T.test("Swap: a list click that opens the page pulses as a tracker click does", function()
+	local ns = dockOpen(nil, { 92069 }, true)
 	questiePins({ { "QuestieFrame921", 92069, "monster", 30, 60 } })
 	T.eq(ns.SwapView(), "list")
 	T.rowFor(ns, 92069):Click()
@@ -750,12 +756,6 @@ T.test("Swap: a list click that opens the page pulses as a tracker click does; s
 	local s = spotsShown(ns)
 	T.eq(#s, 1)
 	T.ok(s[1].ping, "pulsing on Questie's icon")
-	ns = dockOpen(nil, { 92069 })
-	questiePins({ { "QuestieFrame922", 92069, "monster", 30, 60 } })
-	T.rowFor(ns, 92069):Click()
-	WOW.NextFrame()
-	T.eq(ns.MapPing.mode, nil, "split: a list click, no pulse")
-	T.eq(#spotsShown(ns), 0)
 end)
 
 T.test("a tracker click where the game shows its own pin: Blizzard's focus and ping left alone, nothing of ours", function()

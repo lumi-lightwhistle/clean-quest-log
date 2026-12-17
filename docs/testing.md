@@ -14,7 +14,7 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 | Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot, errors | L, Esc order, arrows |
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel |
-| Map mode: dock, grip, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, mapchain, marks, swap* | the docked map, the grip, the chain button |
+| Map mode: dock, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, mapchain, marks, swap* | the docked map, the chain button |
 | The chain pane, the selection panel, its tabs (`UI/Drawer/`) | chainrows, tray, overview, mapchain | a chain: rows, a pick, the tabs |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | A setting or an idea | options, ideas, cover (a new one: `tools/make_cover.py`), the area's suite | the settings window: that switch off and on |
@@ -62,7 +62,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | list | search, All, counts, empty and no-match rows, closed zones, Ready |
 | looks | Map mode's Blizzard bars, details, rewards block (chain's end), pinned or flow |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |
-| mapmode | Map mode: boxes, the window, the note, grip, side, max, saved, dock, a locked map in combat |
+| mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, a locked map in combat |
 | marks | the docked map: Questie / Blizzard / Both, no doubling, zone |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
@@ -82,7 +82,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |
 | window | the title's X, the lock, a drag and its saved place, the toast, the warm-up |
 | boot, errors | login with odd saves (position, held map CVars, dead keys), a failing build; errors contained |
-| cover | every pair of 39 settings' values in 21 sessions (`tools/make_cover.py`), `/cql check` in each |
+| cover | every pair of 37 settings' values in 22 sessions (`tools/make_cover.py`), `/cql check` in each |
 | random | 5 seeded runs of 60 steps: the shown quest is in the log; the map docked only while shown |
 
 **The golden files.** `golden` builds 10 states (`tests/test_golden.lua`) at a fixed clock and writes every object

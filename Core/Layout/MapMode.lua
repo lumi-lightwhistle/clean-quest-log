@@ -1,5 +1,5 @@
 -- Clean Quest Log: Map mode's boxes in layout units, and L.SetMapLayout, which lays the window's boxes out as Map mode
--- (Blizzard's map beside a 330 panel: the list over the page, a grip between), the window's one layout.
+-- (Blizzard's map beside a 330 panel: the list, or the picked quest's page in its place), the window's one layout.
 -- Part of ns.Layout (Core/Layout.lua). The playground: CQL-session-prompts/29-map-mode/site/mm.js (geo, panelHTML).
 local _, ns = ...
 
@@ -22,14 +22,7 @@ local TY = ns.Type
 -- Blizzard's own, times `scale` in the band; `filter`: the map's filter button (`size` square), `gap` after the bar,
 -- its right `r` in from the band's end, its box centred in the band's fill; its red reset badge (23 square, centred 5
 -- in and 7 down from its corner) overlays the top wherever it falls (the user, 15 Dec 2026).
--- `grip`: the gold seam between the list and the page (`h`; it takes the mouse `reach` past the seam's edges: `list` up
--- into the list's foot (its rows stop 4 above the seam, so the last row loses at most 4 of its 18), `page` down into
--- the page (its text starts 13 below), `tabs` when the page's Quest | Chain strip is under it; its handle the scroll rod
--- `rod`, `h` high across the panel, an added-light copy of it at `over` hovered / held; the seam's glow `glow`
--- hovered and `held` held, the user's "Soft"); a second click within `double` s glides it back in `reset` s); the
--- list keeps at least `minList`, the page `minPage`, a drag past either yielding at most `give` under resistance and
--- settling back in `settle` s once let go; `split`: the list's share of the room (the mock's 0.4). `max`: the
--- maximise button (Blizzard's 21-unit red button), by the close box:
+-- `max`: the maximise button (Blizzard's 21-unit red button), by the close box:
 -- cog, lock, maximise, close, `gap` apart (14 Dec 2026), all `shift` left: the fold button under the close box clears
 -- the frame's rail (15 Dec). `chain`: the quest chain over the map (UI/Frame/MapChain.lua): its drawer `w` wide; `tabs`: the page's
 -- Quest | Chain strip, `h` high, labels from `x`, `gap` apart, the picked one's rule `rule` thick, `pad` past each
@@ -46,9 +39,6 @@ L.mm = {
 	lift = 2.6,
 	crumb = { ring = 56, pad = 6.67, bar = 30, font = 12, scale = TY.small / TY.body,
 		filter = { size = 32, gap = 10, r = 5.5 } },
-	grip = { h = 3.4, reach = { list = 8, page = 10, tabs = 3 }, rod = { h = 10, over = { hover = 0.22, held = 0.38 } },
-		glow = 0.3, held = 0.55, minList = 90, minPage = 150, split = 0.4, double = 0.3, reset = 0.2, give = 6,
-		settle = 0.14 },
 	max = { w = 21, h = 21, gap = 2.67, shift = 5.2 },
 	-- the drawer over the map: `edge` a bronze line on the map side and, short of the map's foot, below; `shadow`
 	-- (SoftShadow) on the map side and below; flush under the header and on the footer, a `tuck` shade `h` high fading
@@ -60,14 +50,6 @@ L.mm = {
 }
 
 L.SetHeadHeight(L.mm.head) -- both headers, the crumbs' fit and the window's height (Core/Widths.lua)
-
--- A saved split: a number from 0.1 to 0.9, else nil.
-function L.ValidSplit(v)
-	if type(v) ~= "number" or v ~= v or v < 0.1 or v > 0.9 then
-		return nil
-	end
-	return v
-end
 
 ----------------------------------------
 -- Where Map mode puts things
@@ -84,46 +66,16 @@ local function copy(t)
 	return c
 end
 
--- The list's height for a split: its share of the room under the panel's header, held at the limits (a split past
--- them is held there, never reset; no number: the default). give: units past either limit allowed (the grip's
--- resistance while held, UI/Frame/MapGrip.lua).
-function L.SplitHeight(split, room, give)
-	local G = L.mm.grip
-	if type(split) ~= "number" or split ~= split then
-		split = G.split
-	end
-	local h = math.floor(room * split + 0.5)
-	local lo, hi = L.SplitLimits(room)
-	give = give or 0
-	return math.max(lo - give, math.min(hi + give, h))
-end
-
--- The list's least and most heights in the room, in whole units (the page keeps at least its least).
-function L.SplitLimits(room)
-	local G = L.mm.grip
-	return G.minList, math.floor(room - G.minPage)
-end
-
--- The panel's room for the list and the page: under the header to the strip's seam, less the grip.
-function L.SplitRoom()
-	local H = L.head
-	local top = H.y + H.cap + H.line
-	return (L.strip.y - L.sec.seam) - top - L.mm.grip.h
-end
-
 -- Map mode's own places on the boxes SetWidths and SetHeight have made: the map, its band, the panel's list and page.
--- swap (the quest's place, UI/Frame/Swap.lua): nil, the list over the page with the grip between; "list" or "page",
--- the one shown takes the whole box (both boxes the same; the grip's box at its foot, unshown).
-local function placePanel(side, split, chainTab, swap, give)
+-- swap (the quest's place, UI/Frame/Swap.lua): "list" or "page", the one shown; both boxes are the same, the whole
+-- panel under the header (since 17 Dec 2026 a quest always opens in the list's place: "Under the list" went).
+local function placePanel(side, chainTab, swap)
 	local S, H, M = L.sec, L.head, L.mm
 	local left = side == "left"
 	local panelX = left and S.xl or (S.c1 + S.seam / 2)
 	local mapX = left and (S.c1 + S.seam / 2) or S.xl
 	local top = H.y + H.cap + H.line
-	local lh = swap and (L.SplitRoom() + M.grip.h) or L.SplitHeight(split, L.SplitRoom(), give)
-	local gripY = top + lh
-	local pageY = swap and top or (gripY + M.grip.h)
-	local pageH = (L.strip.y - S.seam) - pageY
+	local lh = (L.strip.y - S.seam) - top
 	local pw = M.panel
 	local tabsH = chainTab and M.chain.tabs.h or 0
 	L.list.x, L.list.y, L.list.w, L.list.h = panelX, top, pw, lh
@@ -132,8 +84,8 @@ local function placePanel(side, split, chainTab, swap, give)
 	L.listHead.x, L.listHead.w = panelX, pw
 	-- the glass: after the ring when the panel is under it, else a pad in (the mock: tabX - x = 56)
 	L.listHead.tabX = panelX + (left and (base.listHead.tabX - base.listHead.x) or H.pad)
-	L.page.x, L.page.y, L.page.w, L.page.h = panelX, pageY, pw, pageH
-	L.ps.x, L.ps.y, L.ps.w, L.ps.h = panelX, pageY + tabsH, pw - 2, pageH - 8 - tabsH
+	L.page.x, L.page.y, L.page.w, L.page.h = panelX, top, pw, lh
+	L.ps.x, L.ps.y, L.ps.w, L.ps.h = panelX, top + tabsH, pw - 2, lh - 8 - tabsH
 	L.ps.contentW = L.ps.w - L.ps.padL - L.ps.padR
 	L.pageHead.x, L.pageHead.w = panelX, pw
 	L.strip.x, L.strip.w = panelX, pw
@@ -143,9 +95,8 @@ local function placePanel(side, split, chainTab, swap, give)
 		side = left and "left" or "right",
 		map = { x = mapX, y = mapY, w = M.map.w, h = M.map.h },
 		band = { x = mapX, y = S.top, w = M.map.w, h = mapY - S.top },
-		grip = { x = panelX, y = gripY, w = pw, h = M.grip.h },
-		tabs = chainTab and { x = panelX, y = pageY, w = pw, h = tabsH } or nil,
-		panelX = panelX, room = L.SplitRoom(), list = lh, chainTab = chainTab, swap = swap,
+		tabs = chainTab and { x = panelX, y = top, w = pw, h = tabsH } or nil,
+		panelX = panelX, list = lh, chainTab = chainTab, swap = swap,
 	}
 end
 
@@ -176,8 +127,8 @@ end
 -- Lays the boxes out as Map mode: the map in the list's slot and the panel in the page's (L.SetWidths, the window
 -- ending as far past the panes as it starts before them), Map mode's height, the headers' row lifted (L.mm.lift), the
 -- title bar's cog and lock moved left of the maximise button (L.mm.max), then
--- the panel stacked (side "right": the map on the left, Blizzard's; "left": mirrored; opts.swap: nil, or
--- "list" / "page" alone in the panel) and the chain's box (opts.chain: "near", "far" or "tab").
+-- the panel (side "right": the map on the left, Blizzard's; "left": mirrored; opts.swap: "list" or "page", alone in
+-- the panel) and the chain's box (opts.chain: "near", "far" or "tab").
 function L.SetMapLayout(opts)
 	opts = opts or {}
 	if not base then
@@ -199,27 +150,18 @@ function L.SetMapLayout(opts)
 	X.x = L.close.x - X.gap - X.w
 	L.lock.x = X.x - X.gap - L.lock.w
 	L.cog.x = L.lock.x - X.gap - L.cog.w
-	placePanel(opts.side, opts.split, opts.chain == "tab", opts.swap)
+	placePanel(opts.side, opts.chain == "tab", opts.swap or "list")
 	L.mmChain = opts.chain or "near"
 	L.PlaceMapChain(L.MapChainBox(L.mmChain))
 end
 
--- Re-places the panel for a new split in Map mode (the grip's drag; give: as L.SplitHeight); returns the list's height.
-function L.SetSplit(split, give)
-	if not L.mmBox then
-		return nil
-	end
-	placePanel(L.mmBox.side, split, L.mmBox.chainTab, L.mmBox.swap, give)
-	return L.mmBox.list
-end
-
--- Re-places the panel for Swap's view (nil: split at `split`; "list" or "page"); true when laid out. The chain's box
--- follows at its next draw (ns.PlaceMapChain), as for a split.
-function L.SetSwap(view, split)
+-- Re-places the panel for Swap's view ("list" or "page"); true when laid out. The chain's box follows at its next
+-- draw (ns.PlaceMapChain).
+function L.SetSwap(view)
 	local B = L.mmBox
 	if not B then
 		return false
 	end
-	placePanel(B.side, split, B.chainTab, view)
+	placePanel(B.side, B.chainTab, view)
 	return true
 end

@@ -1,9 +1,9 @@
 -- random: a few short sessions of random steps, weighted toward what users do most and seeded, so every run (on any
 -- machine) takes the same steps: clicking list rows, selecting and opening quests, Up and Down, the game's events, a
 -- setting changed, combat, Swap's Back, the chain's button and a step picked, the game shutting and giving back its
--- map, the settings window, a quest turned in, Reset to defaults; half the sessions start in Swap. A Lua error fails
--- the session; after every step a shown window's quest is one in the log, and Blizzard's map is docked only while
--- the window shows (out of combat).
+-- map, the settings window, a quest turned in, Reset to defaults; half the sessions start on the quest's page. A Lua
+-- error fails the session; after every step a shown window's quest is one in the log, and Blizzard's map is docked
+-- only while the window shows (out of combat).
 local SEEDS, STEPS = { 1, 2, 3, 4, 5 }, 60
 
 -- Park and Miller's generator: the same numbers everywhere (math.random is the C library's). r(n): 1 to n; r(): 0 to 1.
@@ -16,7 +16,7 @@ local function generator(seed)
 end
 
 local OPTIONS = {
-	{ "SetMapSel", { "split", "swap" } }, { "SetSwapMotion", { "instant", "fade", "slide" } },
+	{ "SetSwapMotion", { "instant", "fade", "slide" } },
 	{ "SetMapChain", { "near", "far", "tab" } }, { "SetMapSide", { "left", "right" } }, { "SetXPShow", { true, false } },
 	{ "SetScale", { 80, 100, 120 } }, { "SetMapList", { "cql", "bz" } }, { "SetMapPage", { "cql", "bz" } },
 	{ "SetMapRewards", { "cql", "bz", "bzc" } }, { "SetMapRwPin", { "pin", "flow" } }, { "SetListGap", { 0, 6 } },
@@ -31,11 +31,13 @@ local function session(seed)
 	T.MockLog()
 	T.FakeQuestie()
 	local w = T.FakeMap()
-	-- half the sessions start in Swap (the quest's page in the list's place, Back to return)
-	local ns = T.Load({ db = seed % 2 == 0 and { mapSel = "swap" } or nil, cdb = { selected = 6184, drawerWant = true } })
+	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
 	ns.Show()
 	w.deliver()
 	w.deliver()
+	if seed % 2 == 0 then
+		ns.OpenSwap() -- half the sessions start on the quest's page (in the list's place, Back to return)
+	end
 	local F = ns.F
 	local ids = {}
 	for id in pairs(ns.M.byId) do

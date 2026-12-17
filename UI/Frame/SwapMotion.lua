@@ -255,7 +255,7 @@ function ns.SwapMoving()
 	return run and (run.fwd and "page" or "list") or nil
 end
 
--- Swap's view changed from `was` to `view` ("list" / "page"; nil: split). True when a motion takes it over (both panes
+-- Swap's view changed from `was` to `view` ("list" / "page"; was nil: the first lay-out). True when a motion takes it over (both panes
 -- and both sets of the header's controls shown until it ends); false: the caller shows the view at once.
 function ns.SwapMove(was, view)
 	local how = style()

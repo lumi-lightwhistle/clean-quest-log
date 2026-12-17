@@ -783,6 +783,7 @@ T.test("at the game's widths the chain pane's rows and words stay in the pane, n
 	for _, place in ipairs({ "tab", "far" }) do
 		ns.SetMapChain(place)
 		if place == "tab" then
+			ns.OpenSwap() -- the quest's page, where the tabs are
 			ns.F.mmTabs.chain:Click()
 		end
 		WOW.Advance(0.5)

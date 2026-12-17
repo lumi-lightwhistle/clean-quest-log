@@ -1,6 +1,6 @@
 -- Clean Quest Log: Map mode, the window's one layout (CQL-session-prompts/29-map-mode/BUILD-PLAN.md; Lumi's mode was
 -- removed 14 Dec 2026): the breadcrumb band over the map, the map's host (Blizzard's map docks into it,
--- UI/Frame/MapDock.lua), the grip between the list and the page, and Blizzard's maximise button. The boxes are
+-- UI/Frame/MapDock.lua) and Blizzard's maximise button. The boxes are
 -- Core/Layout/MapMode.lua's.
 local _, ns = ...
 local L = ns.Layout
@@ -143,7 +143,6 @@ local function buildMapMode()
 		ns.MapDock.Reopen() -- the game's map shut, or open on its own: a click asks for it again
 	end)
 	buildBand(f)
-	ns.BuildMapGrip(f) -- UI/Frame/MapGrip.lua
 	ns.BuildMapChain(f) -- UI/Frame/MapChain.lua
 	buildMax(f)
 	ns.ApplyLevels()
@@ -173,15 +172,6 @@ function ns.PlaceMapMode()
 	end
 	ns.Place(F.mmFilterSlot, band, B.band.w - Fl.r - size, (cap - size) / 2, size, size)
 	ns.Anchor(band.text, "LEFT", band, "TOPLEFT", U(x), -U(cap / 2))
-	local G, Z = B.grip, L.mm.grip
-	-- the grip takes the mouse well past the rod (up into the list, down into the page), across the panel
-	local up, down = Z.reach.list, B.tabs and Z.reach.tabs or Z.reach.page
-	local rodY = up + (G.h - Z.rod.h) / 2
-	ns.Place(F.mmGrip, f, G.x, G.y - up, G.w, up + G.h + down)
-	ns.Place(F.mmGrip.seam, F.mmGrip, 0, up, G.w, G.h)
-	ns.Place(F.mmGrip.glow, F.mmGrip, 0, up - 1, G.w, G.h + 2)
-	ns.Place(F.mmGrip.rod, F.mmGrip, 0, rodY, G.w, Z.rod.h)
-	ns.Place(F.mmGrip.over, F.mmGrip, 0, rodY, G.w, Z.rod.h)
 end
 
 ----------------------------------------
@@ -189,7 +179,7 @@ end
 ----------------------------------------
 -- Laying out: ns.ApplyMode (Boot, and the settings' setters for Map mode's options)
 ----------------------------------------
--- Lays the window out with Map mode's options (side, split, chain, Swap's view: UI/Frame/Swap.lua); the first call
+-- Lays the window out with Map mode's options (side, chain, Swap's view: UI/Frame/Swap.lua); the first call
 -- builds Map mode's parts. The window keeps its top-left where it is.
 function ns.ApplyMode()
 	local f = ns.frame
@@ -205,7 +195,7 @@ function ns.ApplyMode()
 		end
 	end
 	local left, top = f:GetLeft(), f:GetTop()
-	L.SetMapLayout({ side = ns.MapSide(), split = ns.MapSplit(), chain = ns.MapChain(), swap = ns.SwapView() })
+	L.SetMapLayout({ side = ns.MapSide(), chain = ns.MapChain(), swap = ns.SwapView() })
 	L.CutFooter(not ns.XPShow()) -- the XP bar off: the window closes up under the panes (Core/Layout/Settings.lua)
 	if not first and left and top then
 		f:ClearAllPoints()

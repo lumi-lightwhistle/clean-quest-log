@@ -1,18 +1,19 @@
 # Status
 
-The hand-over between sessions: 3 KB at most, lines of 160 characters at most. Updated 17 Dec 2026.
+The hand-over between sessions: 3 KB at most, lines of 160 characters at most. Updated 17 Dec.
 
 ## Now: Map mode (branch `feat/map-mode-mm1`, not pushed). The plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
-- MM1 (77e210c): boxes (map 697 x 465 since 16 Dec, panel 330), grip, cog. Option B (37732ea): Blizzard's own `WorldMapFrame`
+- MM1 (77e210c): boxes (map 697 x 465 since 16 Dec, panel 330), cog. Option B (37732ea): Blizzard's own `WorldMapFrame`
   docked (`UI/Frame/MapDock*.lua`), opened only via `C_Map.OpenWorldMap`; no zoom or minimise calls; the quest panel
   only parked off-screen (taint: `docs/decisions/map.md`). MM2 (e19934e): the chain over the map (`MapChain.lua`).
   LR (7e8822b): Lumi's mode removed. MM3 (eecf463): Blizzard's list bars, details, rewards block. MM4 (ecc6e6a,
-  ec0a9cb): `MapMarks.lua` at the quest-blob level, the game's own area only. Swap (b28d91a): the quest replaces the list.
+  ec0a9cb): `MapMarks.lua` at the quest-blob level, the game's own area only. Swap (b28d91a): the quest replaces the list
+  (the only way since 17 Dec: Under the list gone).
 - In game: Swap's motion (none / fade / slide + presses); quest areas (Questie / Blizzard / Both); the XP bar (the
-  game's look, earned + ready only); the grip (lean + settle, rod); edges and level (crumbs only, headers 28.47);
+  game's look, earned + ready only); edges and level (crumbs only, headers 28.47);
   page picks; turn-in/chain lines, one Esc (`ns.Stack`); focus and hover (`RowFocus.lua`, `RowInput.lua`); the
   settings window (`UI/Options/`, CQT's style; not: map overlap at 120%); all roads (`R.Route`, `MapDockPanel.lua`).
-- Not in game: the rewards (medallions 24, pinned on a plate, soft rules, rep switch; 15 Dec); combat.
+- Not in game: rewards (medallions 24, pinned on a plate, soft rules, rep switch; 15 Dec); combat.
 - Gutters (17 Dec, decisions/list.md): bars 2 in, rows 1.5 clear, tick box 12 from the frame; in game.
 - Swap's Back (17 Dec, decisions/frame.md): shuts the chain; right-click Back anywhere on the quest's side; in game.
 

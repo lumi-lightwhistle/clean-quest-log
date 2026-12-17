@@ -652,7 +652,7 @@ end
 local function swapList()
 	T.MockLog()
 	T.FakeQuestie()
-	local ns = T.Load({ db = { mapSel = "swap" }, cdb = { selected = 6184 } })
+	local ns = T.Load({ cdb = { selected = 6184 } })
 	ns.Show()
 	WOW.Advance(0.2)
 	return ns

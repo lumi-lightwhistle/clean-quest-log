@@ -48,7 +48,7 @@ local function settled(ns, view, what)
 end
 
 T.test("the setting: slide by default; instant swaps at once as before; the curve: fast out, slow in, from rest", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open()
 	T.eq(ns.SwapMotion(), "slide")
 	ns.SetSwapMotion("bogus")
 	T.eq(ns.SwapMotion(), "slide", "unknown values: the default")
@@ -83,7 +83,7 @@ local function frames(F, n, dt, what)
 end
 
 T.test("slide: the list's writing goes, then the page's comes, never both; the grounds cross over all the way; the rows go left and the text comes from the right; Back mirrors it", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open()
 	local F = ns.F
 	local M, C, PX = ns.Layout.mm.swapMotion, ns.SwapCurve, ns.XPPixel()
 	local function coming(p)
@@ -150,7 +150,7 @@ T.test("slide: the list's writing goes, then the page's comes, never both; the g
 end)
 
 T.test("fade: the same way through, nothing slides, nothing re-anchored", function()
-	local ns = open({ mapSel = "swap", swapMotion = "fade" })
+	local ns = open({ swapMotion = "fade" })
 	local F = ns.F
 	local M, C = ns.Layout.mm.swapMotion, ns.SwapCurve
 	otherRow(ns):Click()
@@ -180,7 +180,7 @@ T.test("fade: the same way through, nothing slides, nothing re-anchored", functi
 end)
 
 T.test("a second click turns the motion from where it stands, in the time still to go", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open()
 	local F = ns.F
 	otherRow(ns):Click()
 	WOW.Advance(0.05)
@@ -207,7 +207,7 @@ T.test("a second click turns the motion from where it stands, in the time still 
 end)
 
 T.test("unseen: no motion as the window opens straight to a page; a hide mid-motion snaps it to its end", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open()
 	local id = otherRow(ns).data.q.id
 	ns.Hide()
 	T.ok(CleanQuestLog.OpenQuest(id), "OpenQuest while shut")
@@ -222,7 +222,7 @@ T.test("unseen: no motion as the window opens straight to a page; a hide mid-mot
 end)
 
 T.test("the press: a row's title 1 unit in and its tint squeezed, given back off the row; the right button squeezes the page", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open()
 	local F, k = ns.F, ns.Layout.k
 	local row = otherRow(ns)
 	local _, _, _, x0, y0 = row.title:GetPoint(1)
@@ -322,7 +322,7 @@ T.test("the sound: the book opens and closes with the motion; the setting turns 
 	PlaySound = function(id)
 		played[#played + 1] = id
 	end
-	local ns = open({ mapSel = "swap" })
+	local ns = open()
 	T.eq(ns.SwapSound(), true, "on by default")
 	played = {} -- the window's own open sound
 	otherRow(ns):Click()
@@ -341,7 +341,7 @@ end)
 -- The list structure review (15 Dec 2026): the row's press is the list's (UI/List/RowInput.lua), so a redraw keeps it
 -- as drawn and the window hiding mid-press leaves nothing behind (the title moved, the tint squeezed).
 T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops it", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open()
 	local k, P = ns.Layout.k, ns.Layout.mm.swapMotion.tint.press
 	local row = otherRow(ns)
 	local _, _, _, x0, y0 = row.title:GetPoint(1)
@@ -369,7 +369,7 @@ T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops
 end)
 
 T.test("the press from a child of the page (the chain line): shown; the child hidden mid-hold gives it back", function()
-	local ns = open({ mapSel = "swap", swapMotion = "fade" })
+	local ns = open({ swapMotion = "fade" })
 	local F = ns.F
 	ns.PickQuest(6184)
 	WOW.Advance(0.3)

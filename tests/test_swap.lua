@@ -1,8 +1,8 @@
--- swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/mm.js panelHTML, swapOpen): Map
--- mode's "Where the picked quest goes": split (the list over the page, the default, as before) or Swap, Blizzard's
--- way: the list alone; a pick (a list click, OpenQuest, the row menu, the chain's "show") puts the quest's page in its
--- place (the whole box) and a red Back button in the header's row; Back or Esc brings the list back. The setting is
--- saved and validated; /cql check passes in each view; the chain's tab and drawer still place.
+-- swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/mm.js panelHTML, swapOpen): the one
+-- way a quest opens since 17 Dec 2026 ("Under the list" went): the list alone; a pick (a list click, OpenQuest, the
+-- row menu, the chain's "show") puts the quest's page in its place (the whole box) and a red Back button in the
+-- header's row; Back or Esc brings the list back. The old setting's saved values are dropped; /cql check passes in each
+-- view; the chain's tab and drawer still place.
 local TOL = 0.01
 
 local function open(db, sel, cdb)
@@ -65,57 +65,28 @@ end
 ----------------------------------------
 -- The setting
 ----------------------------------------
-T.test("the setting: saved, validated at load, unknown values dropped; the choice lays it out at once", function()
-	local ns = open({ mapSel = "swap" })
-	T.eq(CleanQuestLogDB.mapSel, "swap")
-	T.eq(ns.MapSel(), "swap")
-	ns.SetMapSel("nonsense")
-	T.eq(CleanQuestLogDB.mapSel, "split", "a setter saves the default for an unknown value")
-	ns = open({ mapSel = "stack" })
-	T.eq(CleanQuestLogDB.mapSel, nil, "an unknown value dropped at load")
-	T.eq(ns.MapSel(), "split", "the default")
-	local sel = T.Setting(ns, "Opening a quest").segs
-	T.eq(#sel, 2, "General > Opening a quest")
-	T.eq(sel[1].label:GetText(), "Under the list")
-	T.eq(sel[2].label:GetText(), "In its place")
-	T.ok(sel[1].fill:IsShown(), "split by default")
-	sel[2]:Click()
-	T.eq(CleanQuestLogDB.mapSel, "swap")
-	T.ok(sel[2].fill:IsShown() and not sel[1].fill:IsShown(), "In its place picked")
-	T.eq(ns.F.page:IsShown(), false, "laid out at once: the list alone")
+T.test("Under the list gone: its saved choice and split dropped at load, no row for it; the list alone at open", function()
+	local ns = open({ mapSel = "split", mapSplit = 0.6 })
+	T.eq(CleanQuestLogDB.mapSel, nil, "the old choice dropped")
+	T.eq(CleanQuestLogDB.mapSplit, nil, "the list's old share dropped")
+	T.eq(ns.SwapView(), "list")
+	T.eq(ns.F.page:IsShown(), false, "the list alone")
 	near(rel(ns, ns.F.list), box(ns), "the list")
-end)
-
-----------------------------------------
--- Split: as before
-----------------------------------------
-T.test("split (the default): the list over the page, the grip between, no Back button; a click only selects", function()
-	local ns = open()
-	local F, L = ns.F, ns.Layout
-	T.eq(ns.SwapView(), nil)
-	T.ok(F.list:IsShown() and F.page:IsShown() and F.mmGrip:IsShown())
-	T.eq(F.swapBack, nil, "the Back button is never built in split")
-	T.near(L.page.y, L.mmBox.grip.y + L.mm.grip.h, TOL, "the page under the grip")
-	T.near(L.list.h, L.SplitHeight(ns.MapSplit(), L.SplitRoom()), TOL)
-	T.eq(controls(ns), SHOWN)
-	rowFor(ns, 6804):Click()
-	T.eq(ns.S.sel, 6804)
-	T.eq(ns.S.swapOpen, nil, "no swap state in split")
-	T.ok(F.list:IsShown() and F.page:IsShown())
-	checkPasses(ns)
+	ns.F.cog:Click()
+	T.eq(T.SettingRow(ns, "Opening a quest"), nil, "no Opening a quest row")
+	T.ok(T.SettingRow(ns, "List side"), "General's rows still there")
 end)
 
 ----------------------------------------
 -- Swap
 ----------------------------------------
 T.test("swap: the list takes the whole box; a click puts the quest's page there with Back in the header's row", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open(nil)
 	local F, L = ns.F, ns.Layout
 	local B = box(ns)
 	T.eq(ns.SwapView(), "list")
 	T.ok(F.list:IsShown())
 	T.eq(F.page:IsShown(), false)
-	T.eq(F.mmGrip:IsShown(), false, "no grip")
 	near(rel(ns, F.list), B, "the list")
 	T.near(L.ls.h, B.h - 8, TOL, "its rows' area")
 	T.eq(controls(ns), SHOWN)
@@ -129,7 +100,6 @@ T.test("swap: the list takes the whole box; a click puts the quest's page there 
 	T.eq(ns.SwapView(), "page")
 	T.ok(F.page:IsShown())
 	T.eq(F.list:IsShown(), false)
-	T.eq(F.mmGrip:IsShown(), false)
 	near(rel(ns, F.page), B, "the page")
 	T.near(L.ps.y, B.y, TOL, "its text from the top")
 	T.ok(ns.F.pageBlocks.title:GetText():find(ns.M.byId[id].title, 1, true), "the picked quest drawn")
@@ -157,7 +127,7 @@ T.test("swap: the list takes the whole box; a click puts the quest's page there 
 end)
 
 T.test("swap: OpenQuest and the row menu open the page; Esc shuts the whole window from the page", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open(nil)
 	local F = ns.F
 	ns.Hide()
 	T.eq(ns.OpenQuest(6805), true)
@@ -192,7 +162,7 @@ T.test("swap: OpenQuest and the row menu open the page; Esc shuts the whole wind
 end)
 
 T.test("swap: a right-click on the quest's side goes Back; the map keeps Blizzard's; the Back tip says so", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open(nil)
 	local F = ns.F
 	local function rightUp(f, over, button)
 		WOW.mouseOver[f] = over
@@ -222,15 +192,10 @@ T.test("swap: a right-click on the quest's side goes Back; the map keeps Blizzar
 	T.eq(lines[1].text, "Back to the list")
 	T.eq(lines[2].text, "Or right-click the quest page")
 	WOW.RunScript(F.swapBack, "OnLeave")
-	-- in split a right-click does nothing
-	ns.SetMapSel("split")
-	rightUp(F.page, true)
-	T.eq(ns.SwapView(), nil)
-	T.ok(F.list:IsShown() and F.page:IsShown())
 end)
 
 T.test("swap: a right-click anywhere on the quest's side goes Back, its children too; each keeps its left click", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open(nil)
 	local F = ns.F
 	local function rightUp(f, over)
 		WOW.mouseOver[f] = over
@@ -288,7 +253,7 @@ T.test("swap: a right-click anywhere on the quest's side goes Back, its children
 end)
 
 T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-click; Esc keeps it; the tab goes back to Quest", function()
-	local ns = open({ mapSel = "swap" }, 6184, { drawerWant = true })
+	local ns = open(nil, 6184, { drawerWant = true })
 	local F = ns.F
 	ns.PickQuest(6184)
 	T.ok(ns.DrawerIsOpen(), "the drawer with the page")
@@ -316,7 +281,7 @@ T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-cl
 	T.eq(ns.SwapView(), "page", "Esc isn't Back")
 	T.ok(ns.DrawerIsOpen(), "the drawer as left")
 	-- the Chain tab: Back puts the page back on Quest
-	ns = open({ mapSel = "swap", mapChain = "tab" })
+	ns = open({ mapChain = "tab" })
 	ns.ShowChain()
 	T.eq(ns.S.mmTab, "chain")
 	ns.F.swapBack:Click()
@@ -326,7 +291,7 @@ T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-cl
 end)
 
 T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open(nil)
 	local F, L = ns.F, ns.Layout
 	local Wh = L.mm.swap.hint
 	otherRow(ns):Click()
@@ -355,7 +320,7 @@ T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Ba
 	T.eq(back:IsShown(), false, "gone with Back on the list")
 	-- no atlas: no hint, Back as before
 	WOW.missingAtlas["newplayertutorial-icon-mouse-rightbutton"] = true
-	ns = open({ mapSel = "swap" })
+	ns = open(nil)
 	otherRow(ns):Click()
 	T.ok(ns.F.swapBack:IsShown())
 	T.eq(ns.F.swapOr, nil, "no 'or' without the mouse")
@@ -364,28 +329,11 @@ T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Ba
 	WOW.missingAtlas["newplayertutorial-icon-mouse-rightbutton"] = nil
 end)
 
-T.test("switching back to split restores the list over the page, the grip and the header", function()
-	local ns = open({ mapSel = "swap" })
-	local F, L = ns.F, ns.Layout
-	rowFor(ns, 6804):Click()
-	T.eq(ns.SwapView(), "page")
-	ns.SetMapSel("split")
-	T.eq(ns.SwapView(), nil)
-	T.ok(F.list:IsShown() and F.page:IsShown() and F.mmGrip:IsShown())
-	T.eq(F.swapBack:IsShown(), false)
-	T.eq(controls(ns), SHOWN)
-	T.near(L.list.h, L.SplitHeight(ns.MapSplit(), L.SplitRoom()), TOL, "the split as saved")
-	T.near(rel(ns, F.page).y, L.mmBox.grip.y + L.mm.grip.h, TOL)
-	checkPasses(ns)
-	rowFor(ns, 6805):Click()
-	T.ok(F.list:IsShown() and F.page:IsShown(), "a click in split only selects")
-end)
-
 ----------------------------------------
 -- The chain
 ----------------------------------------
 T.test("the chain: its tab over the full-height page (none while the list shows); the drawer over the map", function()
-	local ns = open({ mapSel = "swap", mapChain = "tab" })
+	local ns = open({ mapChain = "tab" })
 	local F, L = ns.F, ns.Layout
 	local B = box(ns)
 	T.eq(F.mmTabs:IsShown(), false, "no Quest | Chain tabs over the list")
@@ -404,7 +352,7 @@ T.test("the chain: its tab over the full-height page (none while the list shows)
 	T.eq(ns.DrawerIsOpen(), false, "Back: the list, the chain with the page")
 	T.eq(F.mmTabs:IsShown(), false)
 	-- the drawer by the list, over the map, in both views
-	ns = open({ mapSel = "swap" }, 6184, { drawerWant = true })
+	ns = open(nil, 6184, { drawerWant = true })
 	F, L = ns.F, ns.Layout
 	local m = L.mmBox.map
 	T.ok(ns.DrawerIsOpen(), "the drawer with the list")

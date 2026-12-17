@@ -24,6 +24,9 @@ local function migrate(db)
 	db.mapShows, db.mapOthers, db.mapHoverGlow, db.mapGlowSkip = nil, nil, nil, nil
 	-- glides went 15 Dec 2026 (the user: every glide smooth; the open / back motion the window's one animation setting)
 	db.glide = nil
+	-- "Under the list" went 17 Dec 2026 (the user): a quest always opens in the list's place (UI/Frame/Swap.lua), so
+	-- the choice and the list's share of the panel (the grip between the list and the page) are dropped
+	db.mapSel, db.mapSplit = nil, nil
 end
 
 -- Every kept key held to its values; unset (nil) where the default is meant.
@@ -49,13 +52,10 @@ local function validate(db)
 	db.chainRows = ns.CHAIN_ROWS[db.chainRows] and db.chainRows or "mine"
 	db.chainXP = db.chainXP ~= false
 	db.chainTab = ns.CHAIN_TABS[db.chainTab] and db.chainTab or "over"
-	-- Map mode (Core/Layout/MapMode.lua): the quest log's side, the chain's place and the list's share of the panel;
-	-- unset = the defaults (the log on the right, the chain by the list, 0.4).
+	-- Map mode (Core/Layout/MapMode.lua): the quest log's side and the chain's place; unset = the defaults (the log on
+	-- the right, the chain by the list).
 	db.mapSide = db.mapSide == "left" and "left" or nil
 	db.mapChain = (db.mapChain == "far" or db.mapChain == "tab") and db.mapChain or nil
-	db.mapSplit = ns.Layout.ValidSplit(db.mapSplit)
-	-- Where the picked quest goes (UI/Frame/Swap.lua): unset = split (the list over the page); "swap", Blizzard's way.
-	db.mapSel = db.mapSel == "swap" and "swap" or nil
 	-- Map mode's looks (MM3): Blizzard's list, page, rewards block and its place; unset = ours (and the page's flow).
 	db.mapList = db.mapList == "bz" and "bz" or nil
 	db.mapPage = db.mapPage == "bz" and "bz" or nil
@@ -156,23 +156,6 @@ function ns.SaveChecks(record)
 end
 
 
--- The list's share of Map mode's panel (the grip, UI/Frame/Mode.lua); the default is not saved.
-function ns.MapSplit()
-	return ns.db and ns.db.mapSplit or ns.Layout.mm.grip.split
-end
-
-function ns.SaveMapSplit(v)
-	if not ns.db then
-		return
-	end
-	v = ns.Layout.ValidSplit(v)
-	if v and math.abs(v - ns.Layout.mm.grip.split) < 0.001 then
-		v = nil
-	end
-	ns.db.mapSplit = v
-end
-
-
 ----------------------------------------
 -- The settings' picks: one getter and setter per saved field, from PICKS
 ----------------------------------------
@@ -203,9 +186,6 @@ local PICKS = {
 	-- Map mode (UI/Frame/Mode.lua): the window re-lays itself out at once, shown or not.
 	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
 	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
-	-- Where the picked quest goes: "split" (the list over the page, the grip between) or "swap" (Blizzard's: its page in
-	-- the list's place, Back returns; UI/Frame/Swap.lua).
-	mapSel = { choices = { split = true, swap = true }, default = "split", redraw = "ApplyMode", always = true },
 	-- How Swap's page opens and goes back (UI/Frame/SwapMotion.lua; the user's picks, 15 Dec 2026): "instant" (as
 	-- before), "fade" (a crossfade) or "slide" (slide and fade; the default); a change snaps any motion under way.
 	swapMotion = { choices = { instant = true, fade = true, slide = true }, default = "slide",
@@ -331,8 +311,6 @@ ns.MapSide = getter("mapSide")
 ns.SetMapSide = setter("mapSide")
 ns.MapChain = getter("mapChain")
 ns.SetMapChain = setter("mapChain")
-ns.MapSel = getter("mapSel")
-ns.SetMapSel = setter("mapSel")
 ns.SwapMotion = getter("swapMotion")
 ns.SetSwapMotion = setter("swapMotion")
 ns.SwapSound = getter("swapSound")
@@ -371,7 +349,7 @@ ns.SetRepMedal = setter("repMedal")
 
 ----------------------------------------
 -- Reset to defaults (the settings window's foot): every pick, slider and idea back to its default, then one redraw.
--- The window's place, the grip's split, the selection and the closed zones are kept.
+-- The window's place, the selection and the closed zones are kept.
 ----------------------------------------
 function ns.ResetSettings()
 	local db = ns.db

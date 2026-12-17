@@ -11,8 +11,7 @@ bar along the window's foot.
   and the game's focus. Its header has All / Ready, a search box and a button that folds or opens every zone. Up and
   Down move through the list while the pointer is over it.
 - **The page:** the picked quest's title, goals, where to turn it in, its description and its rewards, with Abandon,
-  Track and Share. It sits under the list, or takes the list's place (a setting); then Back or a right-click brings
-  the list back.
+  Track and Share. It takes the list's place; then Back or a right-click brings the list back.
 - **The quest chain:** for a quest in a Questie chain, every step over the map with your place in it, how many of
   your party are on each step, and tabs for the chain's overview, route, rewards, and XP and reputation.
 - **The XP bar:** your XP and what your quests ready to turn in will add. Hover it for the numbers.

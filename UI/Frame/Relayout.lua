@@ -85,7 +85,7 @@ function ns.Relayout(noDraw)
 		F.toast:SetSize(U(L.toast.w), U(L.toast.h))
 	end
 	ns.PlaceDrawer(f)
-	ns.PlaceMapMode() -- Map mode's band, map host and grip (UI/Frame/Mode.lua)
+	ns.PlaceMapMode() -- Map mode's band and map host (UI/Frame/Mode.lua)
 	ns.PlaceSwap() -- what Swap's view shows (UI/Frame/Swap.lua)
 	if ns.M and not noDraw then
 		ns.RenderList()

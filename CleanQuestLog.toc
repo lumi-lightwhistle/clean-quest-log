@@ -39,7 +39,6 @@ UI\Frame\FrameArt.lua
 UI\Frame\Sections.lua
 UI\Frame\Relayout.lua
 UI\Frame\Lock.lua
-UI\Frame\MapGrip.lua
 UI\Frame\Mode.lua
 UI\Frame\Swap.lua
 UI\Frame\SwapPress.lua

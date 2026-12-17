@@ -1,11 +1,12 @@
 {
  "Login: load files + build every frame": {
-  "widget": 4646,
-  "api": 148
+  "widget": 4619,
+  "api": 147
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 3146,
-  "api": 411
+  "widget": 3987,
+  "api": 471,
+  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Idle 1 s, window closed": {
   "widget": 0,
@@ -32,15 +33,15 @@
   "api": 311
  },
  "Idle 1 s, window open (ticker, watchdog, OnUpdates)": {
-  "widget": 78,
+  "widget": 59,
   "api": 6
  },
  "Idle 1 s, window open (again)": {
-  "widget": 78,
+  "widget": 59,
   "api": 6
  },
  "One frame, window open and idle (OnUpdate pass)": {
-  "widget": 2,
+  "widget": 1,
   "api": 0
  },
  "Close the window": {
@@ -48,115 +49,119 @@
   "api": 2
  },
  "Open the window again": {
-  "widget": 849,
-  "api": 30
+  "widget": 895,
+  "api": 31,
+  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 811,
-  "api": 110
+  "widget": 1017,
+  "api": 152,
+  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 1207,
-  "api": 65
+  "widget": 975,
+  "api": 57
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
-  "widget": 45,
+  "widget": 34,
   "api": 700
  },
  "10 x QUEST_LOG_UPDATE in one frame, window open (+0.55 s)": {
-  "widget": 58,
+  "widget": 47,
   "api": 538
  },
  "Idle 0.55 s, window open (baseline for the two above)": {
-  "widget": 42,
+  "widget": 31,
   "api": 0
  },
  "PLAYER_XP_UPDATE, window open": {
-  "widget": 4,
+  "widget": 3,
   "api": 5
  },
  "UNIT_QUEST_LOG_CHANGED player, window open": {
-  "widget": 4,
+  "widget": 3,
   "api": 270
  },
  "GET_ITEM_INFO_RECEIVED, window open": {
-  "widget": 273,
+  "widget": 272,
   "api": 9
  },
  "QUEST_WATCH_LIST_CHANGED, window open": {
-  "widget": 5,
+  "widget": 4,
   "api": 272
  },
  "Wheel one notch on the list (+0.25 s glide)": {
-  "widget": 368,
-  "api": 9
+  "widget": 289,
+  "api": 5
  },
  "Wheel one notch on the page (+0.25 s glide)": {
-  "widget": 76,
+  "widget": 24,
   "api": 0
  },
  "Search: type 'the' (3 keystrokes)": {
-  "widget": 666,
-  "api": 17
+  "widget": 1791,
+  "api": 33,
+  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Search: clear": {
-  "widget": 111,
-  "api": 0
+  "widget": 561,
+  "api": 6,
+  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 840,
+  "widget": 822,
   "api": 37
  },
  "Chain button: shut the chain": {
-  "widget": 75,
+  "widget": 65,
   "api": 4
  },
  "Chain button: open the chain": {
-  "widget": 364,
+  "widget": 355,
   "api": 24
  },
  "Hover the XP bar 1 s": {
   "widget": 0,
   "api": 0
  },
- "Relayout once (one step of the grip's drag)": {
-  "widget": 635,
+ "Relayout once (the panel re-placed, as Swap's open and Back)": {
+  "widget": 622,
   "api": 23
  },
- "Relayout 10 steps (10 frames of a drag)": {
-  "widget": 6355,
+ "Relayout 10 times (10 frames)": {
+  "widget": 6221,
   "api": 230
  },
  "Hover the XP bar 1 s (XPTips owner)": {
-  "widget": 95,
+  "widget": 76,
   "api": 28
  },
  "GET_ITEM_INFO_RECEIVED, an item no quest shows, window open": {
-  "widget": 2,
+  "widget": 1,
   "api": 0
  },
  "Open the settings window, first time": {
-  "widget": 1766,
-  "api": 51
+  "widget": 1624,
+  "api": 47
  },
  "Close the settings window": {
-  "widget": 20,
+  "widget": 17,
   "api": 0
  },
  "Open the settings window again": {
-  "widget": 175,
+  "widget": 168,
   "api": 1
  },
  "Settings: the Quest page, first visit": {
-  "widget": 995,
+  "widget": 994,
   "api": 30
  },
  "Settings: the Quest page again": {
-  "widget": 70,
+  "widget": 69,
   "api": 1
  },
  "Close the settings window again": {
-  "widget": 34,
+  "widget": 31,
   "api": 0
  },
  "Close the window (end)": {
@@ -164,35 +169,38 @@
   "api": 1
  },
  "OpenQuest from the closed window (another quest)": {
-  "widget": 639,
-  "api": 22
+  "widget": 792,
+  "api": 29,
+  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Close the window (after OpenQuest)": {
   "widget": 14,
   "api": 1
  },
  "Map: login": {
-  "widget": 4648,
-  "api": 152
+  "widget": 4621,
+  "api": 151
  },
  "Map: warm-up after login": {
-  "widget": 3183,
-  "api": 409
+  "widget": 3988,
+  "api": 469,
+  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
   "widget": 1305,
   "api": 56
  },
  "Map: idle 1 s, map docked": {
-  "widget": 298,
+  "widget": 279,
   "api": 46
  },
  "Map: select another quest (the map follows)": {
-  "widget": 834,
-  "api": 111
+  "widget": 1040,
+  "api": 153,
+  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
- "Map: relayout once (one step of the grip's drag)": {
-  "widget": 255,
+ "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
+  "widget": 232,
   "api": 7
  },
  "Map: close the window": {
@@ -200,11 +208,12 @@
   "api": 3
  },
  "Map: open again (the map docks again)": {
-  "widget": 576,
-  "api": 30
+  "widget": 627,
+  "api": 33,
+  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1624,
-  "api": 83
+  "widget": 1568,
+  "api": 82
  }
 }

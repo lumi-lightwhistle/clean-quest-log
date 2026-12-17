@@ -33,22 +33,16 @@ local function with(spec, get, set)
 	return spec
 end
 
-local function swap()
-	return ns.MapSel() == "swap"
-end
-
 local QUESTIE = "Load Questie to use this"
 
 ----------------------------------------
 -- The pages
 ----------------------------------------
 ns.OPTION_PAGES = {
-	{ name = "General", note = "The window and how quests open", group = "window", groups = {
+	{ name = "General", note = "The window and its frame", group = "window", groups = {
 		{ t = "Layout", rows = {
 			with({ kind = "choice", label = "List side", note = "Which side of the map your quests sit on", light = "frame",
 				o = { { "left", "Left" }, { "right", "Right" } } }, ns.MapSide, ns.SetMapSide),
-			with({ kind = "choice", label = "Opening a quest", note = "Under the list, or in its place like Blizzard's log",
-				light = "panel", o = { { "split", "Under the list" }, { "swap", "In its place" } } }, ns.MapSel, ns.SetMapSel),
 			with({ kind = "slider", label = "Scale", note = "The whole window, text and all", light = "frame",
 				min = 80, max = 120, step = 5, unit = "%" }, ns.Scale, ns.SetScale),
 		} },
@@ -69,8 +63,7 @@ ns.OPTION_PAGES = {
 		{ t = "Opening a quest", rows = {
 			with({ kind = "choice", label = "Opening and going back",
 				note = "How a quest's page comes in and goes back, and how rows react to a click", light = "panel",
-				o = { { "instant", "None" }, { "fade", "Fade" }, { "slide", "Slide" } }, gate = swap,
-				needs = "Set Opening a quest (General) to In its place to use this" }, ns.SwapMotion, ns.SetSwapMotion),
+				o = { { "instant", "None" }, { "fade", "Fade" }, { "slide", "Slide" } } }, ns.SwapMotion, ns.SetSwapMotion),
 		} },
 	} },
 	{ name = "Sounds", note = "What you hear", group = "window", groups = {
@@ -81,9 +74,9 @@ ns.OPTION_PAGES = {
 				light = "list" }, ns.SoundFocus, ns.SetSoundFocus),
 			with({ kind = "toggle", label = "Page turn", note = "A book sound as a quest opens and as you go back",
 				light = "panel", gate = function()
-					return swap() and ns.SwapMotion() ~= "instant"
-				end, needs = "Set Opening a quest (General) to In its place, and Opening and going back (Animation) to"
-					.. " Fade or Slide, to use this" }, ns.SwapSound, ns.SetSwapSound),
+					return ns.SwapMotion() ~= "instant"
+				end, needs = "Set Opening and going back (Animation) to Fade or Slide to use this" }, ns.SwapSound,
+				ns.SetSwapSound),
 		} },
 	} },
 	{ name = "Map", note = "The game's world map, beside your quests", group = "parts", groups = {

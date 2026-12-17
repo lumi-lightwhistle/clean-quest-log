@@ -134,6 +134,7 @@ end)
 T.test("tab in the quest: Quest | Chain over the page; the chain line and the tab open it; Chain · none", function()
 	local ns = open(6184, { mapChain = "tab" })
 	local F, L = ns.F, ns.Layout
+	ns.OpenSwap() -- the quest's page, where the tabs are
 	T.eq(ns.DrawerIsOpen(), false, "the page shows the quest first, whatever the wish")
 	T.eq(F.mmChainBtn:IsShown(), false, "no map button")
 	local strip = F.mmTabs
@@ -168,6 +169,7 @@ end)
 T.test("the cog: Quest chain > Show it (its setter); the tabs and back", function()
 	local ns = open()
 	local F, L = ns.F, ns.Layout
+	ns.OpenSwap() -- the quest's page, where the tabs are
 	ns.SetMapChain("tab")
 	T.eq(CleanQuestLogDB.mapChain, "tab")
 	T.ok(F.mmTabs:IsShown())

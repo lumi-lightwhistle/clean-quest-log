@@ -17,7 +17,15 @@ local function open(sel, prep)
 	-- the rewards in the page's flow, as these tests measure the page's stack (the pinned block: tests/test_looks.lua)
 	local ns = T.Load({ db = { mapRwPin = "flow" }, cdb = { selected = sel } })
 	ns.Show()
+	ns.OpenSwap() -- the quest's page, in the list's place
 	return ns
+end
+
+-- 6184's text three times over: a page taller than the panel (the page has the whole panel since 17 Dec 2026, and
+-- every mock quest fits it).
+local function long()
+	local q = WOW.quests[6184]
+	q.desc = q.desc .. "\n\n" .. q.desc .. "\n\n" .. q.desc
 end
 
 -- A page region's box in the mock's window units: the page moved up under its header (build 1: its scroll area's
@@ -290,7 +298,7 @@ end)
 -- The page review's "Soft fade" and "Only when needed" (14 Dec 2026)
 ----------------------------------------
 T.test("the foot fades while there is more below: the pane's art cut to the strip, clear at the top", function()
-	local ns = open(6184)
+	local ns = open(6184, long)
 	local L, F = ns.Layout, ns.F
 	local fr = F.pageFadeFrame
 	T.ok(F.pageHeight > L.ps.h, "the page overflows")
@@ -313,7 +321,7 @@ T.test("the foot fades while there is more below: the pane's art cut to the stri
 end)
 
 T.test("the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page", function()
-	local ns = open(6184)
+	local ns = open(6184, long)
 	local L, F = ns.Layout, ns.F
 	local thumb = F.pageThumb
 	T.ok(thumb:IsShown(), "a bar: the page overflows")
@@ -333,7 +341,7 @@ T.test("the scroll bar: 3 wide in the right margin's middle, shown only while th
 end)
 
 T.test("the scroll bars fade in softly and are gone at once when the pointer leaves", function()
-	local ns = open(6184)
+	local ns = open(6184, long)
 	local F, FD = ns.F, ns.Layout.barFade
 	local thumb = F.pageThumb
 	WOW.Advance(0.1)

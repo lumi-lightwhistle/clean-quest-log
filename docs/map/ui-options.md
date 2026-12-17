@@ -23,19 +23,19 @@ the settings window's controls, as Clean Quest Tracker draws them (its UI/Option
 - **Controls** L16: K.Pill L19 (inner: sw:SetOn L35), toggle L48 (inner: flip L54, r:Refresh L61), stepButton L67, slider L95 (inner: set L107, fromCursor L137,
   stop L141, r:Refresh L164), choice L177 (inner: r:Refresh L229), K.Inset L248
 
-## UI/Options/OptionsPages.lua (186 lines)
+## UI/Options/OptionsPages.lua (179 lines)
 what each page of the settings window holds, word for word from the approved mock (15 Dec 2026, CQL-session-prompts/37-settings-window/site/data.js). A page:
   name, note (beside its title), group (the side column's "Window" or "Parts"), groups of { t = section label, side = its right-hand note,...
-- **Getting and setting** L10: idea L13, pair L22, with L31, swap L36
-- **The pages** L43
+- **Getting and setting** L10: idea L13, pair L22, with L31
+- **The pages** L39
 
-## UI/Options/OptionsDock.lua (181 lines)
+## UI/Options/OptionsDock.lua (178 lines)
 where the settings window sits (docked beside the log, ns.PlaceOptions) and the light it puts over the log: pointing at a setting edges the part of the log it
   changes in bronze, with its name on a chip (the mock's light, as Clean Quest Tracker shades the part of its tracker a setting changes)....
 F: optLight
 - **Docking** L13: ns.PlaceOptions L17
-- **The light** L46: rect L48, boxOf L52, panelBox L57, frameBox L64, frame L74, map L77, panel L80, list L85, head L91, page L96, rewards L102, chain L109, xp
-  L116, build L127, ns.OptionsLight L154
+- **The light** L46: rect L48, boxOf L52, panelBox L57, frameBox L62, frame L72, map L75, panel L78, list L82, head L88, page L93, rewards L99, chain L106, xp
+  L113, build L124, ns.OptionsLight L151
 
 ## UI/Options/OptionsBars.lua (133 lines)
 the settings window's top bar (the page's name and note, the close box, the teal rim light) and its foot (Reset to defaults, which asks once, and Done), as

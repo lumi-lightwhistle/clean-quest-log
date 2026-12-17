@@ -291,9 +291,20 @@ end)
 ----------------------------------------
 -- Pinned or in the flow
 ----------------------------------------
+-- The page cut to h high, its foot kept (L.page and its scroll area), then drawn: the pin's rules in a shorter room.
+-- The page has the whole panel since 17 Dec 2026 ("Under the list" went), so only a tall block meets them in game;
+-- L.SetSwap("page") puts the whole panel back.
+local function shortPage(ns, h)
+	local L = ns.Layout
+	local d = L.page.h - h
+	L.page.y, L.page.h = L.page.y + d, h
+	L.ps.y, L.ps.h = L.ps.y + d, L.ps.h - d
+	ns.Relayout()
+end
+
 T.test("pinned: the block at the page's foot, the scroll area shorter by it; too short a page falls back to the flow", function()
-	-- the list at 0.35: at the default 0.4 this block leaves the page just short of minPage since the map is 465 high
-	local ns = open({ mapRewards = "bz", mapRwPin = "pin", mapSplit = 0.35 }, 92069, rewards)
+	local ns = open({ mapRewards = "bz", mapRwPin = "pin" }, 92069, rewards)
+	ns.OpenSwap() -- the quest's page
 	local F, L = ns.F, ns.Layout
 	local f = F.rwBz
 	local h = f:GetHeight() / L.k
@@ -312,16 +323,15 @@ T.test("pinned: the block at the page's foot, the scroll area shorter by it; too
 	T.eq(f:GetParent(), F.pageContent)
 	T.near(rel(ns, F.pageArea).h, L.ps.h, TOL, "the whole scroll area")
 	T.eq(f.fade:IsShown(), false)
-	-- pinned again, then the grip leaves the page too short: the flow
+	-- pinned again, then too short a page: the flow
 	ns.SetMapRwPin("pin")
 	T.eq(f:GetParent(), F.page)
-	L.SetSplit(0.9)
-	ns.Relayout()
+	shortPage(ns, h + L.bz.rw.minPage - 10)
 	T.ok(L.page.h - h < L.bz.rw.minPage, "a short page")
 	T.eq(f:GetParent(), F.pageContent, "the fallback: in the flow")
 	T.near(rel(ns, F.pageArea).h, L.ps.h, TOL)
 	-- ours pins its own block instead
-	L.SetSplit(0.35)
+	L.SetSwap("page")
 	ns.Relayout()
 	ns.SetMapRewards("cql")
 	T.eq(f:IsShown(), false)
@@ -337,6 +347,7 @@ end
 
 T.test("ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down", function()
 	local ns = open(nil, 92069, rewards)
+	ns.OpenSwap() -- the quest's page
 	local F, L = ns.F, ns.Layout
 	local f, PN = F.rwPin, L.rw.pin
 	local function check(kind, what)
@@ -357,8 +368,10 @@ T.test("ours pinned (the default): at the page's foot on the plate, the text abo
 		T.near(pl.y + pl.h, foot, TOL, what .. ": to the page's foot")
 		return b
 	end
-	-- the default split: the full block is too tall, so the compact strip (icons, names in tooltips)
-	local b = check("compact", "default split")
+	-- a page 260 high (about the old default's, under the list): the full block is too tall, so the compact strip
+	-- (icons, names in tooltips)
+	shortPage(ns, 260)
+	local b = check("compact", "a shorter page")
 	-- the plate over the parchment and its burn (BACKGROUND), under the inner line and the corner guards (OVERLAY); its
 	-- gold edge and the shadow it casts up in a strip over the text's fade
 	local C, PL = ns.C, PN.plate
@@ -424,12 +437,11 @@ T.test("ours pinned (the default): at the page's foot on the plate, the text abo
 	T.eq(shown(F.pageBlocks.heads, function(fs)
 		return fs:GetText()
 	end):find("Rewards", 1, true), nil, "no Rewards heading in the flow")
-	-- the grip at the top: still the strip for these three items (the full block needs 178 of the page's 344 since the
-	-- headers went level, 15 Dec 2026: at most half)
-	L.SetSplit(0.1)
-	ns.Relayout()
-	check("compact", "grip at the top")
-	-- the page alone (Swap's view) gives it its most: the full block, the hollow and the ink rows
+	-- a page 344 high: still the strip for these three items (the full block needs 178: at most half)
+	L.SetSwap("page")
+	shortPage(ns, 344)
+	check("compact", "a page 344 high")
+	-- the whole panel (the page's own box) gives it its most: the full block, the hollow and the ink rows
 	L.SetSwap("page")
 	ns.Relayout()
 	local bf = check("full", "page at its most")
@@ -446,10 +458,9 @@ T.test("ours pinned (the default): at the page's foot on the plate, the text abo
 	T.eq(shown(f.B.rwIcons, function()
 		return "i"
 	end), "", "no strip")
-	-- the page at its least: only the medallions stay; the items go to the text's end under a heading
-	L.SetSwap(nil, 0.9)
-	ns.Relayout()
-	check("medals", "page at its least")
+	-- a page 150 high: only the medallions stay; the items go to the text's end under a heading
+	shortPage(ns, 150)
+	check("medals", "a page 150 high")
 	T.eq(f.head:IsShown() or f.rule:IsShown(), false, "the medallions alone: the heading stays with the items")
 	T.near(rel(ns, f.B.medals[1]).x - rel(ns, f).x, L.ps.padL, TOL, "the medallions at the column's left")
 	T.eq(figures(f.B.medals), ns.Logic.Fmt(12400) .. " | 1g 23s 45c")

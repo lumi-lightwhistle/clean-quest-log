@@ -46,3 +46,15 @@ Opening and going back: None / Fade / Slide.
   goldens don't change; files under 16 KB, new sizes in `Core/Layout/Settings.lua`; Esc through `ns.Stack`;
   `ns.OpenIdeaMenu` and `ns.BuildIdeaMenu` stay (the tests use them); new saved keys validated in
   `Settings/Settings.lua`; the picks recorded here.
+
+## Under the list removed (17 Dec 2026)
+The user, via the top session: General > "Opening a quest" had two choices, "Under the list" (the list over the page,
+a grip between; the default) and "In its place" (Swap: the page takes the list's place, Back returns). "Remove
+everything to do with Under the list ... In its place becomes the only behaviour."
+Built: the row is gone from the settings window; a quest always opens in the list's place (`UI/Frame/Swap.lua`), so
+the list and the page share the whole panel. Gone with it: `db.mapSel` and the list's share `db.mapSplit` (both
+dropped at load, `Settings/Settings.lua` migrate), `ns.MapSel` / `ns.SetMapSel`, `ns.MapSplit` / `ns.SaveMapSplit`,
+the grip (`UI/Frame/MapGrip.lua`, `F.mmGrip`, `L.mm.grip`, `L.SplitHeight` / `SplitLimits` / `SplitRoom` /
+`SetSplit` / `ValidSplit`, `Media/GripRod.tga` and its source art) and their tests. Opening and going back (Animation)
+is never greyed now; Page turn (Sounds) is greyed only while that is None. The window opens on the list; the saved
+quest stays picked and opens with a click.

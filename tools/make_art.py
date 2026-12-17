@@ -14,8 +14,6 @@ Sources:
   chain rows' party count, 12 Dec 2026), likewise from tools/art-src/PartyIcon.tga. Search.tga is CleanQuestTracker's
   Media/Search.tga (its search glass; the list header's search, 13 Dec 2026), likewise from tools/art-src/Search.tga.
 - The XP bar's tube, divider and level 60 stone: see "the XP bar" below.
-- GripRod.tga is Codex's painted scroll rod (../CQL-session-prompts/32-grip-art/gen/out/g4-rod.png), trimmed into
-  tools/art-src/grip_rod.png.
 - MedalRing.tga is Codex's painted bronze medallion ring (../CQL-session-prompts/33-rewards/gen/out/medal.png, trimmed
   and squared into tools/art-src/medal_ring.png; the rewards round, 14 Dec 2026).
 - CountBadge.tga is Codex's painted count disc (../CQL-session-prompts/35-rewards-pin/gen/out/badge_disc.png, trimmed
@@ -343,16 +341,6 @@ def lock_glyph(unlocked, size=64):
     return bleed(out)
 
 
-def grip_rod(w=1024, h=32):
-    # The list / page grip's handle (14 Dec 2026, the grip art round, ../CQL-session-prompts/32-grip-art/; the user's
-    # pick "13 Scroll Rod - Large - Soft"): Codex's painted scroll rod (dark wood, bronze ferrules and finials, a leather
-    # wrapped grip in the middle), trimmed to its alpha in tools/art-src/grip_rod.png and squeezed to the texture, as
-    # the playground drew it: the grip stretches it across the panel, 10 units high. Pillow resamples with
-    # premultiplied alpha; clear pixels bled.
-    im = Image.open(os.path.join(SRC, "grip_rod.png")).convert("RGBA").resize((w, h), Image.Resampling.LANCZOS)
-    return bleed(np.asarray(im, dtype=np.float64) / 255.0)
-
-
 def chain_pair(n=64, ss=512):
     """The chain icon (14 Dec 2026, the chain panel round, ../CQL-session-prompts/31-chain-panel/, the user's pick
     "Two links, gold"): two gold links at 45 degrees that really interlock, a dark outline and a soft shadow, fitted to
@@ -612,7 +600,6 @@ TEXTURES = {
     "GlyphPlus": (lambda: copied_png("g_plus", 64), 64, 64),
     "GlyphLock": (lambda: lock_glyph(False), 64, 64),
     "GlyphUnlock": (lambda: lock_glyph(True), 64, 64),
-    "GripRod": (grip_rod, 1024, 32),
     "SoftShadow": (soft_shadow, 32, 32),
     "RewardHollow": (reward_hollow, 128, 128),
     "MedalRing": (medal_ring, 64, 64),

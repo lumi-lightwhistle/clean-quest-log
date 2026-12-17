@@ -340,6 +340,7 @@ T.test("the page: title, chips, objective, goals, description, rewards, XP plate
 	item(3003, "Hide Scrap", true)
 	WOW.rewardData[92069] = true
 	ns.Show()
+	ns.OpenSwap() -- the quest's page, in the list's place
 	local B = ns.F.pageBlocks
 	T.eq(B.title:GetText(), "Claws That Rend, Tusks that Gore")
 	-- the objective, drawn as the drop cap (an idea on by default), then as a plain paragraph
@@ -397,7 +398,11 @@ T.test("the page: title, chips, objective, goals, description, rewards, XP plate
 	T.near((r3 - l3) / k, ns.Layout.ps.contentW, 0.01, "a lone fixed item the full width")
 	-- goals in the game's wording: "name: have/need", finished ones dimmed and "(Complete)"
 	T.ok(B.goals[1]:IsShown() and B.goals[1]:GetText():match(": %d+/%d+"), "goal text")
-	-- scroll: the page overflows; a new selection goes back to the top
+	-- scroll: a longer text overflows the page (it has the whole panel since 17 Dec 2026, so the three short
+	-- paragraphs fit); a new selection goes back to the top
+	Q.desc = Q.desc .. "\n\n" .. string.rep("Four, and a good deal more. ", 40)
+	ns.Snapshot.Details.cache[92069] = nil -- read again
+	ns.RenderPage(true)
 	T.ok(ns.F.pageHeight > ns.Layout.ps.h, "overflows")
 	ns.ScrollPage(100)
 	T.ok(ns.S.pageOff > 0)
@@ -519,6 +524,7 @@ T.test("reputation: a header-only faction (the Alliance's share) left out; a too
 		return { isHeader = id == 469, reaction = 5 }
 	end }
 	ns.Show()
+	ns.OpenSwap() -- the quest's page, in the list's place
 	local rep
 	for _, m in ipairs(ns.F.pageBlocks.medals) do
 		if m:IsShown() and m.rep then

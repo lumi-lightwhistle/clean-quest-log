@@ -147,7 +147,7 @@ T.test("pages built on first visit: the cog builds the open page only; a page sh
 		return n
 	end
 	local p = cog(ns)
-	T.same(built(), { 8 }, "the first click: General's 8 rows only")
+	T.same(built(), { 7 }, "the first click: General's 7 rows only")
 	local xpPage, quest = 7, 6
 	T.eq(ns.OPTION_PAGES[xpPage].name, "XP bar")
 	T.eq(p.nav[quest].links, nil, "no links before the Quest page's visit")
@@ -314,7 +314,6 @@ T.test("no Glides: the Animation page holds only Opening and going back; an old 
 		end
 	end
 	T.same(labels, { "Opening and going back" })
-	seg(row(ns, "Opening a quest"), "In its place"):Click()
 	local r = row(ns, "Opening and going back")
 	T.eq(#r.segs, 3, "None, Fade, Slide")
 	T.eq(r.segs[1].label:GetText(), "None")
@@ -339,7 +338,7 @@ T.test("sounds: Opening and closing the log off silences the log's own sounds", 
 end)
 
 T.test("greyed rows: Drop cap and Ink rules with Blizzard's page, XP on ready quests with Blizzard's list, Page turn "
-	.. "and Opening and going back without In its place; a click does nothing", function()
+	.. "with Opening and going back None (itself never greyed); a click does nothing", function()
 	local ns = open()
 	cog(ns)
 	local cap, xp = row(ns, "Drop cap"), row(ns, "XP on quests ready to hand in")
@@ -349,9 +348,14 @@ T.test("greyed rows: Drop cap and Ink rules with Blizzard's page, XP on ready qu
 	T.ok(greyed(cap) and greyed(row(ns, "Ink rules")), "drop cap and ink rules greyed")
 	seg(row(ns, "List style"), "Blizzard"):Click()
 	T.ok(greyed(xp), "XP greyed")
-	T.ok(greyed(row(ns, "Page turn")) and greyed(row(ns, "Opening and going back")), "split: swap's rows greyed")
-	seg(row(ns, "Opening a quest"), "In its place"):Click()
-	T.ok(not greyed(row(ns, "Page turn")), "In its place: Page turn usable")
+	T.ok(not greyed(row(ns, "Page turn")), "Slide (the default): Page turn usable")
+	T.ok(not greyed(row(ns, "Opening and going back")), "Opening and going back usable")
+	seg(row(ns, "Opening and going back"), "None"):Click()
+	T.eq(ns.SwapMotion(), "instant")
+	T.ok(greyed(row(ns, "Page turn")), "None: Page turn greyed")
+	T.ok(not greyed(row(ns, "Opening and going back")), "Opening and going back never greyed")
+	seg(row(ns, "Opening and going back"), "Fade"):Click()
+	T.ok(not greyed(row(ns, "Page turn")), "Fade: Page turn usable again")
 	cap.blocker:GetScript("OnEnter")(cap.blocker)
 	T.ok(GameTooltip:IsShown(), "the tooltip says what it needs")
 	cap.blocker:GetScript("OnLeave")(cap.blocker)
@@ -497,6 +501,7 @@ T.test("the light at 100% and 120% on the map, list, header, panel, page, reward
 	wide(function()
 		local ns = open()
 		local F = ns.F
+		ns.OpenSwap() -- the quest's page in the list's place: its parts lit as they show
 		cog(ns)
 		local function lit(label)
 			row(ns, label).Enter()
@@ -523,17 +528,16 @@ T.test("the light at 100% and 120% on the map, list, header, panel, page, reward
 				boxes[key] = b
 			end
 			check("map", "Show quest areas with", map, "Map")
-			check("list", "Focusing and tracking", list, "Quest list")
-			check("head", "Search", head, "The list's header")
-			check("panel", "Opening a quest", { l = list.l, r = list.r, t = list.t, b = page.b },
-				"Where a quest opens: under the list")
+			check("list", "Focusing and tracking", list, "Quest list (Back shows it)")
+			check("head", "Search", head, "The list's header (Back shows it)")
+			check("panel", "Opening and going back", list, "The quest, in the list's place")
 			check("page", "Page style", page, "Quest page")
 			check("rewards", "Rewards style", rect(F.rwPin), "Rewards")
 			local body = rect(F.drawerBody)
 			check("chain", "Where it opens", { l = body.l, r = body.r, t = body.t, b = map.b },
 				"Quest chain (opens here)")
 			for _, pair in ipairs({ { "map", "list" }, { "map", "head" }, { "map", "panel" }, { "head", "list" },
-				{ "head", "panel" }, { "list", "page" }, { "chain", "panel" } }) do
+				{ "head", "panel" }, { "chain", "panel" } }) do
 				T.eq(meet(boxes[pair[1]], boxes[pair[2]]), false, pair[1] .. " and " .. pair[2] .. " apart" .. at)
 			end
 			T.near(F.optLight:GetScale(), ns.frame:GetScale(), 1e-9, "the light at the log's scale" .. at)

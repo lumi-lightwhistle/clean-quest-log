@@ -1,8 +1,8 @@
 -- mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one layout (Lumi's mode went 14 Dec
--- 2026). The boxes (the map 697 x 465, Blizzard's windowed canvas, flush with the frame, the panel 330 with the list over the page and a grip,
--- mirrored), the window as built (title, the map's place, the lock only moving, the side switched live with the
--- top-left kept), the slot's note and our crumbs when the game's map can't come, the grip's drag and reset, the
--- settings window's List side, Blizzard's maximise, the settings saved across a login, and Blizzard's map docked.
+-- 2026). The boxes (the map 697 x 465, Blizzard's windowed canvas, flush with the frame, the panel 330 holding the
+-- list or the quest's page, mirrored), the window as built (title, the map's place, the lock only moving, the side
+-- switched live with the top-left kept), the slot's note and our crumbs when the game's map can't come, the settings
+-- window's List side, Blizzard's maximise, the settings saved across a login, and Blizzard's map docked.
 local TOL = 0.01
 
 local AZ, AZ_UI = 16, 1447
@@ -52,39 +52,19 @@ T.test("the boxes: the map, its band, the panel stacked; mirrored", function()
 	T.near(B.band.y + B.band.h, L.head.y + L.head.cap + L.head.line, TOL, "and its foot")
 	T.near(L.sec.c1, 704.8, TOL, "C1 between the map and the panel")
 	near(L.list, { x = 706.5, y = top + L.mm.head, w = 330 }, "the list at the panel's top")
-	T.eq(L.list.h, L.SplitHeight(0.4, L.SplitRoom()), "0.4 of the room")
-	T.near(B.grip.y, L.list.y + L.list.h, TOL, "the grip under the list")
-	T.near(L.page.y, B.grip.y + L.mm.grip.h, TOL, "the page under the grip")
-	T.near(L.page.y + L.page.h, L.strip.y - L.sec.seam, TOL, "down to the strip's seam")
-	near(L.page, { x = 706.5, w = 330 }, "the page across the panel")
+	T.near(L.list.y + L.list.h, L.strip.y - L.sec.seam, TOL, "the list down to the strip's seam: the whole panel")
+	near(L.page, { x = L.list.x, y = L.list.y, w = L.list.w, h = L.list.h }, "the page in the list's place, its box")
 	T.near(L.ps.contentW, 328 - L.ps.padL - L.ps.padR, TOL, "the page's text width")
 	T.near(L.listHead.tabX - L.listHead.x, L.head.pad, TOL, "the glass a pad in: no ring over the panel")
 	T.near(L.close.x, 1042.6 - 24 - L.mm.max.shift, TOL, "the close box follows the right edge, shifted in")
 	T.near(L.lock.x, 1042.6 - 70.34 - L.mm.max.shift, TOL, "the lock too, left of the maximise button")
-	L.SetMapLayout({ side = "left", split = 0.6 })
+	L.SetMapLayout({ side = "left" })
 	B = L.mmBox
 	near(L.list, { x = 6.1, w = 330 }, "mirrored: the panel at the left")
 	near(B.map, { x = 339.5, w = 697 }, "the map at the right")
 	T.near(L.listHead.tabX, 62.11, TOL, "the glass after the book's ring")
-	T.eq(L.list.h, L.SplitHeight(0.6, L.SplitRoom()))
 	L.SetMapLayout({ side = "right" })
 	near(L.list, { x = 706.5, w = 330 }, "back at the right")
-end)
-
-T.test("SplitHeight: the share of the room, the list and the page keeping their least", function()
-	local L = T.Load().Layout
-	local G = L.mm.grip
-	T.eq(L.SplitHeight(0.5, 400), 200)
-	T.eq(L.SplitHeight(nil, 400), 160, "no split: 0.4")
-	T.eq(L.SplitHeight(0 / 0, 400), 160, "not a number: 0.4")
-	T.eq(L.SplitHeight(0.1, 400), G.minList, "never under the list's least")
-	T.eq(L.SplitHeight(0.01, 400), G.minList, "a split past the list's least is held there, never reset")
-	T.eq(L.SplitHeight(0.9, 400), 400 - G.minPage, "the page keeps its least")
-	T.eq(L.SplitHeight(0.99, 400), 400 - G.minPage, "a split past the page's least is held there, never reset")
-	T.eq(L.SplitHeight(0.01, 400, 6), G.minList - 6, "give: a little past the limit while held")
-	T.eq(select(2, L.SplitLimits(400.6)), 250, "the limits in whole units: the page keeps at least its least")
-	T.eq(L.ValidSplit(0.95), nil)
-	T.eq(L.ValidSplit(0 / 0), nil)
 end)
 
 T.test("the window as built: the title, the map's place, the panel; the lock only moves; the side live", function()
@@ -96,10 +76,10 @@ T.test("the window as built: the title, the map's place, the panel; the lock onl
 	T.eq(f.TitleContainer.TitleText:GetText(), "Map & Quest Log", "Blizzard's title")
 	T.eq(F.pageHead, nil, "no page header")
 	T.eq(F.map, nil, "no drawn map")
-	T.ok(F.mmMap:IsShown() and F.mmBand:IsShown() and F.mmGrip:IsShown() and F.maxBtn:IsShown())
+	T.ok(F.mmMap:IsShown() and F.mmBand:IsShown() and F.maxBtn:IsShown())
 	near(rel(ns, F.mmMap), L.mmBox.map, "the map's place")
 	near(rel(ns, F.list), L.list, "the list in the panel")
-	near(rel(ns, F.page), L.page, "the page under it")
+	near(rel(ns, F.page), L.page, "the page in the list's place")
 	-- the map's filter button centred in the band's fill (the user, 15 Dec 2026: "the core button ... vertically centered")
 	local slot, band, size = rel(ns, F.mmFilterSlot), L.mmBox.band, L.mm.crumb.filter.size * L.mm.crumb.scale
 	T.near(slot.y + slot.h / 2, band.y + L.head.cap / 2, TOL, "the filter button's centre on the fill's centre")
@@ -135,127 +115,6 @@ T.test("no game map: the slot says so, our crumbs; the turn-in line turns the pl
 	T.eq(CleanQuestLogCharDB.drawerWant, false, "the chain's drawer shut (the user, 14 Dec)")
 end)
 
-T.test("the grip takes the mouse past the rod: into the list's foot, the page's top margin; less over the tabs", function()
-	local ns = open(92069)
-	local F, L = ns.F, ns.Layout
-	local B, Z = L.mmBox, L.mm.grip
-	local hit = rel(ns, F.mmGrip)
-	near(hit, { x = B.grip.x, y = B.grip.y - Z.reach.list, w = L.mm.panel,
-		h = Z.reach.list + B.grip.h + Z.reach.page }, "the grip's hit")
-	local rod = rel(ns, F.mmGrip.rod)
-	T.near(rod.y + rod.h / 2, B.grip.y + B.grip.h / 2, TOL, "the rod on the seam")
-	T.near(rod.w, L.mm.panel, TOL, "the rod across the panel")
-	T.ok(hit.y + 0.5 > L.ls.y + L.ls.h - L.row.h / 4, "the list's last row loses at most a quarter")
-	T.ok(hit.y + hit.h < L.ps.y + L.ps.padT, "clear of the page's first line")
-	ns.SetMapChain("tab")
-	T.ok(L.mmBox.tabs, "the page's tabs strip")
-	near(rel(ns, F.mmGrip), { h = Z.reach.list + B.grip.h + Z.reach.tabs }, "less into the tabs")
-end)
-
-T.test("the grip: a drag trades the list's height for the page's, saved; a double-click puts 0.4 back", function()
-	local ns = open(92069)
-	local F, L = ns.F, ns.Layout
-	local g = F.mmGrip
-	local h0 = L.list.h
-	WOW.cursorY = 300
-	g:GetScript("OnMouseDown")(g, "LeftButton")
-	WOW.cursorY = 260 -- 40 units down
-	WOW.NextFrame()
-	T.near(L.list.h, h0 + 40, TOL, "the list 40 taller")
-	near(rel(ns, F.list), { h = h0 + 40 }, "the list frame follows")
-	near(rel(ns, F.page), L.page, "the page follows")
-	g:GetScript("OnMouseUp")(g)
-	T.near(CleanQuestLogDB.mapSplit, (h0 + 40) / L.SplitRoom(), 1e-6, "saved")
-	WOW.Advance(1)
-	g:GetScript("OnMouseDown")(g, "LeftButton")
-	g:GetScript("OnMouseUp")(g)
-	g:GetScript("OnMouseDown")(g, "LeftButton")
-	T.eq(CleanQuestLogDB.mapSplit, nil, "the default is not saved")
-	T.ok(L.list.h > h0, "a glide back, not a jump")
-	WOW.Advance(0.5)
-	T.eq(L.list.h, h0, "0.4 again")
-end)
-
--- Drags the grip from y 300 to each y in turn (a frame each), then lets go; returns the list's heights seen.
-local function drag(ns, ys, noUp)
-	local g, L = ns.F.mmGrip, ns.Layout
-	WOW.cursorY = 300
-	g:GetScript("OnMouseDown")(g, "LeftButton")
-	local seen = {}
-	for i, y in ipairs(ys) do
-		WOW.cursorY = y
-		WOW.NextFrame()
-		seen[i] = L.list.h
-	end
-	if not noUp then
-		g:GetScript("OnMouseUp")(g)
-	end
-	return seen
-end
-
-T.test("the grip held at its limits: past either the seam leans a little, never snaps back; let go, it settles", function()
-	local ns = open(92069)
-	local L, G = ns.Layout, ns.Layout.mm.grip
-	local room = L.SplitRoom()
-	local lo, hi = L.SplitLimits(room)
-	local h0 = L.list.h
-	-- down past the page's least: far, farther, very far (a fast throw)
-	local seen = drag(ns, { 300 - (hi - h0) - 30, 300 - (hi - h0) - 200, -5000 }, true)
-	for i, h in ipairs(seen) do
-		T.ok(h > hi and h <= hi + G.give, "leaning past the page's least, step " .. i .. ": " .. h)
-	end
-	T.ok(seen[3] >= seen[1], "more pull, more lean")
-	-- back inside: it follows again, the grab's offset kept
-	WOW.cursorY = 300 - 20
-	WOW.NextFrame()
-	T.eq(L.list.h, h0 + 20, "follows again once back")
-	WOW.cursorY = -5000
-	WOW.NextFrame()
-	ns.F.mmGrip:GetScript("OnMouseUp")(ns.F.mmGrip)
-	T.near(CleanQuestLogDB.mapSplit, hi / room, 1e-6, "the limit saved, not the lean")
-	WOW.Advance(0.5)
-	T.eq(L.list.h, hi, "settled on the limit")
-	-- up past the list's least
-	WOW.Advance(1)
-	seen = drag(ns, { 300 + (hi - lo) + 40, 5000 })
-	T.ok(seen[2] < lo and seen[2] >= lo - G.give, "leaning past the list's least")
-	T.near(CleanQuestLogDB.mapSplit, lo / room, 1e-6, "the list's least saved")
-	WOW.Advance(0.5)
-	T.eq(L.list.h, lo, "settled on the list's least")
-end)
-
-T.test("the grip: no jump on the grab, a click alone saves nothing, let go off the window, hidden mid-drag", function()
-	local ns = open(92069)
-	local F, L = ns.F, ns.Layout
-	local g = F.mmGrip
-	local h0 = L.list.h
-	local seen = drag(ns, { 300, 300 })
-	T.eq(seen[1], h0, "taking hold moves nothing")
-	T.eq(CleanQuestLogDB.mapSplit, nil, "a click alone saves nothing")
-	-- the button let go where no OnMouseUp reaches the grip
-	WOW.Advance(1)
-	local was = rawget(_G, "IsMouseButtonDown")
-	local held = true
-	_G.IsMouseButtonDown = function()
-		return held
-	end
-	drag(ns, { 280 }, true)
-	T.eq(L.list.h, h0 + 20)
-	held = false
-	WOW.NextFrame()
-	T.eq(g.drag, nil, "the drag ends")
-	T.near(CleanQuestLogDB.mapSplit, (h0 + 20) / L.SplitRoom(), 1e-6, "and is saved")
-	_G.IsMouseButtonDown = was
-	-- hidden mid-drag: the drag ends, saved
-	WOW.Advance(1)
-	drag(ns, { 290 }, true)
-	g:Hide()
-	T.eq(g.drag, nil, "hidden: the drag ends")
-	T.eq(g:GetScript("OnUpdate"), nil, "nothing left running")
-	T.near(CleanQuestLogDB.mapSplit, (h0 + 30) / L.SplitRoom(), 1e-6)
-	g:Show()
-end)
-
 T.test("the settings window: List side, right by default; Left mirrors the window at once", function()
 	local ns = open()
 	local side = T.Setting(ns, "List side")
@@ -288,12 +147,13 @@ T.test("maximise: the game opens its world map full screen on the zone shown, it
 	C_Map.OpenWorldMap, SetCVar = nil, nil
 end)
 
-T.test("the side and split saved across a login; unknown values and an old save's mode dropped", function()
-	local ns = open(92069, { mode = "lumi", mapSide = "left", mapSplit = 0.55 })
+T.test("the side saved across a login; unknown values, an old save's mode and split dropped", function()
+	local ns = open(92069, { mode = "lumi", mapSide = "left", mapSplit = 0.55, mapSel = "split" })
 	T.ok(ns.InMapMode(), "Map mode whatever the old save says")
 	T.eq(CleanQuestLogDB.mode, nil, "the old mode dropped")
+	T.eq(CleanQuestLogDB.mapSplit, nil, "the old split dropped (\"Under the list\" went 17 Dec 2026)")
+	T.eq(CleanQuestLogDB.mapSel, nil, "and its choice")
 	T.eq(ns.MapSide(), "left")
-	T.eq(ns.Layout.list.h, ns.Layout.SplitHeight(0.55, ns.Layout.SplitRoom()))
 	ns = open(92069, { mapSide = "up", mapSplit = 2, widths = { list = 300 }, height = 600 })
 	T.eq(CleanQuestLogDB.mapSide, nil)
 	T.eq(CleanQuestLogDB.mapSplit, nil)
@@ -752,7 +612,6 @@ T.test("Esc closes the window and the docked map as one piece, from Swap's page 
 	T.ok(D.Docked(), "reopened: docked again")
 	T.eq(F.mmMap.note:IsShown(), false, "no note")
 	-- Swap's quest page: one Esc still closes everything (no step back)
-	ns.SetMapSel("swap")
 	ns.OpenQuest(92069)
 	T.eq(ns.SwapView(), "page")
 	T.eq(#WOW.escHandlers, 0, "no Esc handler of ours: one taints the game's own (SpellStopCasting refused, in game)")

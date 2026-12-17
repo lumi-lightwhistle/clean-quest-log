@@ -328,7 +328,7 @@ local function otherRow(ns)
 end
 
 T.test("Swap's motion failing: one record, the page open and whole", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open()
 	WOW.Advance(0.2)
 	local F = ns.F
 	otherRow(ns):Click()
@@ -344,7 +344,7 @@ T.test("Swap's motion failing: one record, the page open and whole", function()
 end)
 
 T.test("Swap's motion failing in its own end: the end drawn still, the presses let go", function()
-	local ns = open({ mapSel = "swap" })
+	local ns = open()
 	WOW.Advance(0.2)
 	local F = ns.F
 	local let, done = 0, ns.SwapPressDone
@@ -447,6 +447,7 @@ T.test("the map's watch: a placing error still raises the stack and syncs the ma
 T.test("the turn-in's ping failing: one record, the mark let go, its watch stopped", function()
 	local ns = dockOpen()
 	local P = ns.MapPing
+	ns.OpenSwap() -- the quest's page, where the turn-in line is
 	ns.F.pageBlocks.metaBtn:Click()
 	local run = P.driver and P.driver:GetScript("OnUpdate")
 	T.ok(run, "the ping watched")
@@ -467,6 +468,7 @@ T.test("the turn-in's ping failing at its first look: kept as the ping's, the cl
 		end
 		return swap(...)
 	end
+	ns.OpenSwap()
 	ns.F.pageBlocks.metaBtn:Click()
 	T.eq(P.driver:GetScript("OnUpdate"), nil, "its watch stopped")
 	T.eq(P.mode, nil, "the mark let go")
@@ -499,6 +501,7 @@ T.test("a tracker click's pulse whose glow fails: the pulse let go, once", funct
 	local sc = w.ScrollContainer
 	sc.Child = CreateFrame("Frame", nil, sc)
 	sc.Child:SetSize(1002, 668)
+	ns.OpenSwap() -- the quest's page: the pick's glow drawn
 	T.ok(ns.PulseQuest(92069), "a pulse")
 	local P = ns.MapPing
 	P.play, P.til, P.ui = false, GetTime() - 0.1, AZ_UI -- drawn and held (the stub's map has no pins): settling
@@ -561,42 +564,6 @@ T.test("the XP bar's tooltip failing as the pointer enters: kept, the enter unha
 	T.ok(hit:GetScript("OnUpdate"), "following")
 	WOW.NextFrame()
 	T.eq(#ns.errors, 1, "once")
-end)
-
-T.test("the grip's drag failing: one record, let go as a release", function()
-	local ns = open()
-	local g = ns.F.mmGrip
-	WOW.cursorY = 300
-	g:GetScript("OnMouseDown")(g, "LeftButton")
-	once(_G, "GetCursorPosition", "grip probe")
-	WOW.NextFrame()
-	T.eq(g.drag, nil, "the drag ended")
-	T.eq(g:GetScript("OnUpdate"), nil, "its OnUpdate gone")
-	T.eq(CleanQuestLogDB.mapSplit, nil, "nothing saved: it never moved")
-	kept(ns, "grip drag", "grip probe", "the drag")
-	T.eq(#ns.errors, 1, "no other error kept")
-end)
-
-T.test("the grip's glide failing: one record, the split at the glide's end", function()
-	local ns = open()
-	local g, L = ns.F.mmGrip, ns.Layout
-	local h0 = L.list.h
-	WOW.cursorY = 300
-	g:GetScript("OnMouseDown")(g, "LeftButton")
-	WOW.cursorY = 260
-	WOW.NextFrame()
-	g:GetScript("OnMouseUp")(g)
-	WOW.Advance(1)
-	g:GetScript("OnMouseDown")(g, "LeftButton")
-	g:GetScript("OnMouseUp")(g)
-	g:GetScript("OnMouseDown")(g, "LeftButton") -- a double-click: a glide back to 0.4
-	T.ok(g:GetScript("OnUpdate"), "gliding")
-	once(ns, "Relayout", "glide probe")
-	WOW.NextFrame()
-	T.eq(g:GetScript("OnUpdate"), nil, "its OnUpdate gone")
-	T.near(L.list.h, h0, TOL, "0.4 again")
-	kept(ns, "grip glide", "glide probe", "the glide")
-	T.eq(#ns.errors, 1, "no other error kept")
 end)
 
 T.test("the toast's fade failing: one record, that toast gone, the next one fades in", function()

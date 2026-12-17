@@ -10,8 +10,8 @@ date, and its section title goes in the list below.
 
 ## Index by area
 The files in `docs/decisions/`; each holds its sections under their old titles, the text word for word.
-- `frame.md`: the window: frame, seams, layering, drop shadow, the lock, the list / page grip, Swap's right-click
-  Back.
+- `frame.md`: the window: frame, seams, layering, drop shadow, the lock, the list / page grip (gone), Swap's
+  right-click Back.
 - `header.md`: the title bar and the header bands: search, All / Ready, the fold button, breadcrumbs, filter button.
 - `map.md`: Map mode and Blizzard's docked map: the dock, looks, marks, quest areas, places, Show on map.
 - `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; scrolling in every pane.
@@ -70,9 +70,9 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - The XP bar in the game's look (14 Dec 2026): `xp-bar.md`; `frame.md` (the window's border on top); `map.md` (quest
   areas).
 - The XP bar: earned + ready only (14 Dec 2026): `xp-bar.md`.
-- The list / page grip's drag (14 Dec 2026): `frame.md`.
+- The list / page grip's drag (14 Dec 2026): the archive (the grip went 17 Dec 2026).
 - The list's rows, the breadcrumbs and the header's edges (14 Dec 2026): `header.md` (the breadcrumbs, the edges);
-  `frame.md` (the grip's handle); parts in the archive.
+  the grip's handle in the archive (gone 17 Dec 2026); parts in the archive.
 - The header bar, round 2 (14 Dec 2026): `header.md`.
 - Level headers across the seam (15 Dec 2026): `header.md`.
 - The quest page review (14 Dec 2026): `page.md`; `list.md` (the scroll bars).
@@ -86,6 +86,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Swap's open and back (15 Dec 2026): `swap-motion.md`; parts in the archive.
 - Quest focus from the list (15 Dec 2026): `list.md`.
 - The settings window (15 Dec 2026): `settings.md`; `swap-motion.md` (a quick right-click).
+- Under the list removed (17 Dec 2026): `settings.md`; `frame.md` (the grip, gone).
 - The scroll bars' gutters (17 Dec 2026): `list.md`.
 - Swap's Back shuts the chain; right-click Back anywhere (17 Dec 2026): `frame.md`.
 - Design rounds rejected or still open (12-15 Dec 2026): `process.md`.

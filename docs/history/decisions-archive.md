@@ -336,6 +336,33 @@ it is ready in the morning; swap it for the user's pick when they choose (all of
   `turnOut` are gone. In game per frame: page 1.00 on every frame of both styles; slide open list 0.97, 0.82, 0.65,
   0.51 ... and text 29.4, 24.4, 19.4, 15.6 ...; quick-click Back's wash 0.97, 0.77, 0.59 ... with the list coming in.
   Frame pacing seen (not changed, the user's settings): vsync off, the frame rate capped at 120 (~115 fps).
+- (Moved from `docs/decisions/frame.md` 17 Dec 2026, when the grip went with "Under the list".)
+- The handle (14 Dec, the grip art round: `..\CQL-session-prompts\32-grip-art\`, a playground of 13 handles, 11 painted
+  by Codex): the user picked "13 Scroll Rod - Large - Soft". The pill (which read olive: its blue art under the gold
+  tint) gives way to `GripRod.tga`, a dark wood rod with bronze ferrules and finials and a leather-wrapped grip, drawn
+  across the panel 10 units high on the seam; hovered and held an added-light copy of it brightens it (0.22 / 0.38).
+  "Soft" glow: the seam's glow 0.3 hovered, 0.55 held (0.3 leaning on a limit). The grip's hit is 12 units high.
+  `GripPill.tga` is no longer used (kept until the user says).
+- A wider grab (14 Dec, the user via the main session: "more forgiving", the art no bigger): the grip takes the mouse
+  8 units up into the list's foot and 10 down into the page, across the panel (21.4 high in all, was 12). The list's
+  rows stop 4 above the seam, so its last row loses at most 4 of its 18; the page's text starts 13 below, so nothing
+  on it is covered. Over the page's Quest | Chain strip it reaches 3 down only, clear of the tab labels.
+
+## The list / page grip's drag (14 Dec 2026)
+Moved from `docs/decisions/frame.md` 17 Dec 2026: the grip went with "Under the list".
+- The user: "If I drag and I drag it below a certain point on the quest log, it jumps back up to the default position.
+  And then if I do the same where I kind of go up, it does the same", and asked for the drag to be "very tactile ...
+  to the highest degree of polish possible". The cause: a drag past a 0.1 / 0.9 share was read as "no split" and laid
+  out at 0.4. Now `L.SplitHeight` holds any number at the limits (the list's 90, the page's 150) and only a missing
+  or NaN split means 0.4.
+- The feel (`UI/Frame/MapGrip.lua`): the grab's offset kept (the seam moves exactly as far as the cursor); past a limit
+  the seam leans at most `give` (6) further under growing resistance, its glow dimming, and settles onto the limit in
+  0.14 s once let go (the limit is what is saved); back inside, it follows again. Glow 0.55 hovered, full held. A
+  double-click glides to 0.4 in 0.2 s; a drag's click never counts toward a double-click. A drag ends and saves when
+  the button is let go off the grip (`IsMouseButtonDown`) or the grip hides (Swap, the window shut). The cursor is
+  never changed (the Edit Mode decision above). Only the user's own click or release starts a glide.
+- The tooltip was "Drag" / "to trade the list's height for the quest's" / "Double-click for the default"; now "Drag to
+  resize" / "Double-click to reset", hidden for the drag.
 
 ## Swap's open and back (15 Dec 2026)
 - Game-checked 15 Dec: all three choices, the row press and let-go off the row, the right-click hold (held, Back
