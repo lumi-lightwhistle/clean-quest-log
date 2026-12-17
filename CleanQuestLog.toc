@@ -4,6 +4,7 @@
 ## Author: Jack
 ## Version: dev
 ## Category: Quests
+## IconTexture: Interface\AddOns\CleanQuestLog\Media\AddonIcon
 ## SavedVariables: CleanQuestLogDB
 ## SavedVariablesPerCharacter: CleanQuestLogCharDB
 ## OptionalDeps: Questie, QuestieDB, Spoken, Spoken_Quests, TomTom, CleanQuestTracker
