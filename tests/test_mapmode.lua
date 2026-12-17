@@ -16,12 +16,17 @@ local function places(F)
 		finishedBy = { { 99001 }, {}, {} } }
 end
 
-local function open(sel, db)
+-- page: the window opens on the quest's page (left open at the last close), so the docked map opens at the quest's
+-- map; else on the list, at the player's (D.PlayerView).
+local function open(sel, db, page)
 	T.MockLog()
 	local F = T.FakeQuestie({ zones = { ui = { [AZ] = AZ_UI } },
 		extra = { [92069] = { objectives = { { { 90001, "Plague Wolf" } }, {}, {} } } } })
 	places(F)
 	local ns = T.Load({ db = db, cdb = { selected = sel or 92069, drawerWant = true } })
+	if page then
+		ns.OpenSwap(true)
+	end
 	ns.Show()
 	return ns
 end
@@ -169,7 +174,7 @@ local fakeMap = T.FakeMap
 
 local function dockOpen(sel)
 	local w = fakeMap()
-	local ns = open(sel or 92069)
+	local ns = open(sel or 92069, nil, true)
 	w.deliver() -- the open
 	w.deliver() -- the game sets the map afresh for the docked size (another map, then the quest's)
 	return ns, w
@@ -715,7 +720,7 @@ local LAYER = { layerWidth = 1002, layerHeight = 668, minScale = 0.8, maxScale =
 -- others: the other maps' own layers (by map ID), the quest's map keeping layer.
 local function artOpen(layer, others)
 	local w = fakeMap()
-	local ns = open(92069)
+	local ns = open(92069, nil, true)
 	for _, ui in ipairs({ AZ_UI, 1453, 947, 946 }) do
 		WOW.mapArt[ui] = { layer = ui ~= AZ_UI and others and others[ui] or layer or LAYER }
 	end
@@ -1014,3 +1019,245 @@ T.test("the window shut while the game opens its map: shut again as it shows, no
 	T.eq(w:IsShown(), false, "the map shut again")
 	T.eq(D.driver:GetScript("OnUpdate"), nil, "no watch left")
 end)
+
+-- The window opened on the list: the player's own map (the user, 17 Dec 2026: "the player's CURRENT zone", not the
+-- zone the map was last left on); on a quest's page (left open at the close, or a tracker's click): that quest's map.
+local PLAYER_UI = 1453
+
+-- Every map with art (D.Fits: a fitting view sets nothing more), the player on PLAYER_UI.
+local function withArt()
+	for _, ui in ipairs({ AZ_UI, PLAYER_UI, 1429, 947, 946 }) do
+		WOW.mapArt[ui] = { layer = LAYER }
+	end
+end
+
+local function listOpen()
+	local w = fakeMap()
+	withArt()
+	WOW.playerMap = PLAYER_UI
+	local ns = open(92069) -- 92069 still selected, its page shut: the list
+	w.deliver()
+	w.deliver()
+	return ns, w
+end
+
+T.test("opened on the list: the player's map, one set (ours); a page's quest turns it; Back turns it back", function()
+	local ns, w = listOpen()
+	T.eq(ns.SwapView(), "list")
+	T.ok(ns.MapDock.Docked(), "docked")
+	T.eq(#w.opens, 1, "one set: our open")
+	T.eq(w.opens[1].ui, PLAYER_UI, "at the player's map, not the selected quest's")
+	T.eq(w:GetMapID(), PLAYER_UI)
+	-- a redraw on the list (a log update) leaves it
+	ns.RenderDrawer()
+	w.deliver()
+	T.eq(#w.opens, 1, "a redraw on the list: no set")
+	-- the selected quest's page (the same quest as selected): its map now
+	T.eq(ns.PickQuest(92069), true)
+	w.deliver()
+	T.eq(ns.SwapView(), "page")
+	T.eq(w:GetMapID(), AZ_UI, "the page: its quest's map")
+	-- Back: the player's map again (the user, 17 Dec 2026: "go back to where you are whenever you go back out of a
+	-- quest"), set once; a redraw on the list then leaves the user's own browsing alone
+	local n = #w.opens
+	ns.SwapBack()
+	w.deliver()
+	T.eq(#w.opens - n, 1, "Back: one set")
+	T.eq(w.opens[n + 1].ui, PLAYER_UI, "at the player's map")
+	T.eq(w:GetMapID(), PLAYER_UI)
+	w.setMap(947) -- the user browses
+	ns.RenderDrawer()
+	w.deliver()
+	T.eq(#w.opens - n, 1, "a redraw on the list: no set")
+	T.eq(w:GetMapID(), 947, "the user's map kept")
+	WOW.playerMap = nil
+end)
+
+T.test("closed on the list: reopened on the player's map, wherever the map was left or the player went", function()
+	local ns, w = listOpen()
+	w.setMap(947) -- the user browses another map
+	ns.Hide()
+	WOW.NextFrame()
+	WOW.playerMap = 1429 -- the player moved on
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	T.eq(w:GetMapID(), 1429, "the player's map now")
+	T.eq(w.opens[#w.opens].ui, 1429, "set once, ours")
+	-- the page left open at the close: reopened there, at its quest's map
+	T.eq(ns.PickQuest(92069), true)
+	w.deliver()
+	ns.Hide()
+	WOW.NextFrame()
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	T.eq(ns.SwapView(), "page", "the page as left")
+	T.eq(w:GetMapID(), AZ_UI, "its quest's map")
+	WOW.playerMap = nil
+end)
+
+T.test("closed on the list, a tracker's click opens a quest: its map alone, as from its page", function()
+	local ns, w = listOpen()
+	ns.Hide()
+	WOW.NextFrame()
+	local n = #w.opens
+	T.eq(CleanQuestLog.OpenQuest(92069), true)
+	w.deliver()
+	w.deliver()
+	T.eq(w:GetMapID(), AZ_UI, "the quest's map")
+	T.eq(#w.opens - n, 2, "as a reopen on its page with the player elsewhere: ours, then one (the show's player's map)")
+	for i = n + 1, #w.opens do
+		T.eq(w.opens[i].ui, AZ_UI, "never the player's map first")
+	end
+	WOW.playerMap = nil
+end)
+
+T.test("the player's map: up to a parent with art; none (an instance here), the game's own pick; already shown, taken",
+	function()
+		local w = fakeMap()
+		withArt()
+		WOW.playerMap = 2001 -- a map with no art (a cave's floor), its parent the zone
+		WOW.mapInfo = { [2001] = { mapID = 2001, parentMapID = PLAYER_UI } }
+		C_Map.MapHasArt = function(ui)
+			return ui ~= 2001
+		end
+		local ns = open(92069)
+		T.eq(w.opens[1].ui, PLAYER_UI, "the parent with art")
+		w.deliver()
+		ns.Hide()
+		WOW.NextFrame()
+		WOW.playerMap = nil -- no map for the player (an instance: Forever has none)
+		ns.Show()
+		T.eq(w.opens[#w.opens].ui, nil, "no map named: the game's own open picks")
+		w.deliver()
+		w.deliver()
+		T.ok(ns.MapDock.Docked(), "docked")
+		ns.Hide()
+		WOW.NextFrame()
+		-- the game's own map open (M) on another map, then the window on the list: taken at the player's map
+		WOW.playerMap = PLAYER_UI
+		C_Map.OpenWorldMap()
+		w.deliver()
+		w.setMap(947) -- the user browses it
+		T.eq(w:IsShown() and w:GetMapID(), 947)
+		ns.Show()
+		w.deliver()
+		T.eq(w:GetMapID(), PLAYER_UI, "the player's map")
+		WOW.playerMap, WOW.mapInfo, C_Map.MapHasArt = nil, nil, nil
+	end)
+
+----------------------------------------
+-- No fade while docked (the user, 17 Dec 2026: "solid always" in this window; Blizzard's fade, by mapFade, otherwise):
+-- UI/Frame/MapDockSolid.lua. The fader (T.FakeMap's stand-in) is never called by the add-on and the map's alpha never
+-- written by it: the map's frame buffer off and its frames ignoring its alpha while docked, as they were once released.
+----------------------------------------
+-- The map's drawn alpha, as the player sees it: its canvas, its crumbs, its parked quest panel.
+local function drawn(w)
+	return WOW.DrawnAlpha(w.ScrollContainer), WOW.DrawnAlpha(w.NavBar)
+end
+
+T.test("walking while docked: the map drawn solid, the fader's alpha and mapFade untouched; standing, the same",
+	function()
+		local ns, w = dockOpen()
+		w.walk(true)
+		T.eq(w:GetAlpha(), 0.5, "the fader still sets the map's alpha (never written from here)")
+		local canvas, crumbs = drawn(w)
+		T.eq(canvas, 1, "the canvas drawn solid")
+		T.eq(crumbs, 1, "its crumbs too")
+		T.eq(WOW.DrawnAlpha(QuestMapFrame), 1, "and every frame of the map's")
+		T.eq(w:IsFrameBuffer(), false, "its frame buffer off while docked")
+		w.walk(false)
+		T.eq(drawn(w), 1, "standing: solid")
+		T.eq(GetCVar("mapFade"), "1", "the player's mapFade setting untouched")
+		-- a redraw, a pick, the watch's frames: still solid, nothing set again
+		ns.RenderDrawer()
+		WOW.NextFrame()
+		w.walk(true)
+		T.eq(drawn(w), 1)
+	end)
+
+T.test("released, the game's fade at once: the window shut then M, Blizzard's maximise, a close in combat", function()
+	local ns, w = dockOpen()
+	local sc = w.ScrollContainer
+	T.eq(sc:IsIgnoringParentAlpha(), true, "docked: the canvas ignores the map's alpha")
+	-- the window shut: the map shut with it, as it was; the game's own map (M) fades as the game's does
+	ns.Hide()
+	T.eq(w:IsShown(), false)
+	T.eq(w:IsFrameBuffer(), true, "its frame buffer back")
+	T.eq(sc:IsIgnoringParentAlpha(), false, "each frame as it was")
+	C_Map.OpenWorldMap() -- M
+	w.deliver()
+	w.walk(true)
+	T.eq(drawn(w), 0.5, "the game's map fades while walking")
+	w.walk(false)
+	T.eq(drawn(w), 1)
+	w:Hide()
+	-- docked, then M maximises it: the window steps aside, the game's big map fades
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	T.ok(ns.MapDock.Docked())
+	w.walk(true)
+	T.eq(drawn(w), 1, "docked: solid")
+	w.maxed = true
+	w:SetSize(1703, 1200)
+	WOW.NextFrame()
+	T.eq(ns.frame:IsShown(), false, "the window stepped aside")
+	T.ok(w:IsShown(), "the game's big map")
+	T.eq(drawn(w), 0.5, "faded at once: the player still walking")
+	w.walk(false)
+	T.eq(drawn(w), 1)
+	w.maxed = false
+	w:Hide()
+	w:SetSize(702, 534)
+	-- docked, the window shut in combat: the map can't be shut till combat ends, its own again meanwhile
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	T.ok(ns.MapDock.Docked())
+	WOW.EnterCombat()
+	ns.Hide()
+	T.ok(w:IsShown(), "shown till combat ends")
+	w.walk(true)
+	T.eq(drawn(w), 0.5, "released: the game's fade")
+	WOW.LeaveCombat()
+	WOW.NextFrame()
+	T.eq(w:IsShown(), false, "shut once combat ends")
+	T.eq(GetCVar("mapFade"), "1", "mapFade untouched throughout")
+end)
+
+T.test("a map shown faded when the window takes it: solid at once; frames ignoring its alpha already stay so", function()
+	local w = fakeMap()
+	C_Map.OpenWorldMap() -- the game's own map, the player walking
+	w.deliver()
+	w.walk(true)
+	local own = CreateFrame("Frame", nil, w) -- a frame of the map's that ignores its alpha by its own choice
+	own:SetIgnoreParentAlpha(true)
+	T.eq(drawn(w), 0.5)
+	local ns = open(92069, nil, true)
+	w.deliver()
+	w.deliver()
+	T.ok(ns.MapDock.Docked())
+	T.eq(drawn(w), 1, "taken: solid")
+	ns.Hide()
+	T.eq(own:IsIgnoringParentAlpha(), true, "its own choice kept")
+	T.eq(w.ScrollContainer:IsIgnoringParentAlpha(), false, "the rest as they were")
+end)
+
+T.test("put away and back (D.Cycle, a pick's Quest Objectives): the game's own while shut, solid again once docked",
+	function()
+		local ns, w = dockOpen()
+		local D = ns.MapDock
+		local seen
+		T.eq(D.Cycle(function()
+			seen = { w:IsFrameBuffer(), w.ScrollContainer:IsIgnoringParentAlpha() }
+		end), true)
+		T.eq(seen[1], true, "shut: its frame buffer back")
+		T.eq(seen[2], false, "and its frames as they were")
+		w.deliver()
+		w.deliver()
+		T.ok(D.Docked(), "docked again")
+		w.walk(true)
+		T.eq(drawn(w), 1, "solid again")
+	end)

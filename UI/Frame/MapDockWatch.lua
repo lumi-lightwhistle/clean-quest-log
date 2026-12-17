@@ -88,7 +88,7 @@ end
 -- Our window closed or left Map mode: the map put back and (out of combat) shut, unless D.keep (maximise).
 function D.Close()
 	local w, keep = D.Map(), D.keep
-	D.keep, D.keepView = nil, nil
+	D.keep, D.keepView, D.atPlayer = nil, nil, nil
 	D.broken = nil -- a past open that timed out (the Game Menu up, say): the next open tries again
 	if D.opening then
 		D.opening.cancel = true -- the game's open is already on its way: shut it when it shows (D.Tick)
@@ -310,8 +310,16 @@ function D.Render(ctx)
 	local S = ns.S
 	local key = ctx and table.concat({ tostring(ctx.sel), tostring(ctx.ui), tostring(S.obj), tostring(S.pick) }, ":")
 		or "-"
+	-- The list shows the player's map (D.PlayerView), set as it opens or comes back (Back), then left to the user;
+	-- a quest's page shows its quest's map (the user, 17 Dec 2026, docs/decisions/map-view.md).
+	local list = not ns.SwapOpen()
+	local turned = (D.atPlayer == true) ~= list
+	D.atPlayer = list or nil
 	local view
-	if key ~= D.key then
+	if list then
+		D.key = key
+		view = turned and D.PlayerView() or nil
+	elseif turned or key ~= D.key then
 		D.key = key
 		view = D.ViewFor(ctx)
 	end
@@ -330,7 +338,7 @@ function D.Render(ctx)
 			D.opening.view = view
 		end
 	elseif not D.closed then
-		D.Open(view or D.ViewFor(ctx))
+		D.Open(view or (list and D.PlayerView() or D.ViewFor(ctx)))
 	end
 	ns.MapMarks.Sync(ctx) -- our marks on the docked map (UI/Frame/MapMarks.lua)
 	return true

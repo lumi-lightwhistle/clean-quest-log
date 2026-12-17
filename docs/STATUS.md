@@ -20,7 +20,7 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 17 Dec.
 - 17 Dec: Overview Showcase (chain-overview.md): Final reward, Earlier rewards; item clicks there, on the page
   and in the Rewards tab; in game.
 - 17 Dec: others' Questie icons 35% with a quest open, Map tick box (map-dim.md); in game.
-- 17 Dec: add-on icon (readme.md): `AddonIcon.tga`; CurseForge `docs/icon-400.png`.
+- 17 Dec: icon (readme.md); docked map solid; list, Back: player's zone (map-view.md).
 
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
 - Built: SP1-4, SP6, SP7, ST2-ST4, CO1-CO5, AR1, AR3 (not the plate), DO1-DO5, TT1-TT4, TT6; idle: 192 to 6 API calls/s.

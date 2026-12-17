@@ -52,6 +52,7 @@ UI\Frame\MapDock.lua
 UI\Frame\MapDockPanel.lua
 UI\Frame\MapDockWatch.lua
 UI\Frame\MapDockOnce.lua
+UI\Frame\MapDockSolid.lua
 UI\Frame\MapMarks.lua
 UI\Frame\MapPing.lua
 UI\Frame\MapDim.lua

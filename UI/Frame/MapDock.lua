@@ -113,6 +113,25 @@ function D.SecureMap(ui)
 	end
 end
 
+-- The player's own map, for the window opened on the list (the user, 17 Dec 2026: where the character is now, not
+-- the last quest's or the last browsed map): the best map for the player that has art, walking up its parents as the
+-- game's own open does (MapUtil.GetDisplayableMapForPlayer); none (an instance with no map here): ui nil, the game's
+-- own pick (C_Map.OpenWorldMap with no map: its OnShow shows the player's map, else its fallback).
+function D.PlayerView()
+	local ui = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+	for _ = 1, 8 do -- a map's parents: a few levels at most
+		if not ui or ui == 0 then
+			break
+		end
+		if not C_Map.MapHasArt or C_Map.MapHasArt(ui) then
+			return { ui = ui }
+		end
+		local info = C_Map.GetMapInfo(ui)
+		ui = info and info.parentMapID
+	end
+	return { ui = nil }
+end
+
 -- A map other than ui, for setting ui afresh (the game rebuilds its zoom levels and resets the view on a change): its
 -- parent, but not a world map's (the cosmic map, 946, which Forever lacks: setting it errors in the game's canvas, in
 -- game 16 Dec 2026), else Azeroth, else Eastern Kingdoms.
@@ -278,6 +297,7 @@ function D.Dock(w)
 	if black then
 		black:Hide()
 	end
+	D.saved.solid = D.Solid(w) -- no fade while the player moves (UI/Frame/MapDockSolid.lua)
 	D.Park() -- the game's quest panel, if a request left it open: out of sight while docked (MapDockPanel.lua)
 	D.Place(w)
 	ns.Stack(true)
@@ -323,6 +343,7 @@ function D.Release(asIs)
 	if toggle and (s.toggle or not D.Maxed(w)) then -- the windowed map keeps its side-panel button
 		toggle:Show()
 	end
+	D.Unsolid(w, s.solid) -- the game's fade again
 end
 
 -- The size the game gives the map in the state it is in now: windowed, its own minimised size plus the quest panel's

@@ -86,7 +86,7 @@ for name in ([[SetClampedToScreen SetMovable RegisterForDrag SetUserPlaced SetDo
 	SetMotionScriptsWhileDisabled SetAutoFocus SetMaxLetters SetTextInsets SetFontObject SetNormalFontObject
 	SetHighlightFontObject SetDisabledFontObject SetPushedTextOffset SetDuration SetOrder SetFromAlpha
 	SetToAlpha SetOffset SetScaleFrom SetScaleTo SetSmoothing SetStartDelay SetOrigin SetChildKey SetTarget
-	SetDegrees SetEndDelay SetWordWrap SetIgnoreParentAlpha SetIgnoreParentScale SetClampRectInsets
+	SetDegrees SetEndDelay SetWordWrap SetIgnoreParentScale SetClampRectInsets
 	SetHighlightLocked LockHighlight UnlockHighlight SetCountInvisibleLetters SetHistoryLines SetMultiLine
 	SetTextToFit SetObeyStepOnDrag SetMinMaxValues SetValueStep SetOrientation SetStatusBarTexture SetVertexOffset
 	SetAlphaGradient SetMask SetFixedFrameStrata SetFixedFrameLevel SetFlattensRenderLayers SetCollapsesLayout
@@ -291,6 +291,31 @@ function methods:SetAlpha(a)
 end
 function methods:GetAlpha()
 	return self._alpha
+end
+-- Alpha as drawn (seen in game, 17 Dec 2026): a frame ignoring its parent's alpha drops its ancestors' alpha, but a
+-- frame buffer's (its children drawn into one image, shown at its alpha) applies all the same. WOW.DrawnAlpha(f).
+function methods:SetIgnoreParentAlpha(v)
+	self._ignoreAlpha = v and true or nil
+end
+function methods:IsIgnoringParentAlpha()
+	return self._ignoreAlpha == true
+end
+function methods:SetIsFrameBuffer(v)
+	self._buffer = v and true or nil
+end
+function methods:IsFrameBuffer()
+	return self._buffer == true
+end
+function WOW.DrawnAlpha(f)
+	local a, cut, p = f._alpha or 1, f._ignoreAlpha, f:GetParent()
+	while p do
+		if not cut or p._buffer then
+			a = a * (p._alpha or 1)
+		end
+		cut = cut or p._ignoreAlpha
+		p = p:GetParent()
+	end
+	return a
 end
 function methods:SetScale(s)
 	self._scale = s

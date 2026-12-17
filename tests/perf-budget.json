@@ -49,7 +49,7 @@
   "api": 2
  },
  "Open the window again": {
-  "widget": 862,
+  "widget": 860,
   "api": 31,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
@@ -59,7 +59,7 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 956,
+  "widget": 949,
   "api": 57
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
@@ -83,7 +83,7 @@
   "api": 270
  },
  "GET_ITEM_INFO_RECEIVED, window open": {
-  "widget": 272,
+  "widget": 265,
   "api": 9
  },
  "QUEST_WATCH_LIST_CHANGED, window open": {
@@ -195,7 +195,7 @@
   "api": 46
  },
  "Map: select another quest (the map follows)": {
-  "widget": 1006,
+  "widget": 1005,
   "api": 153,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
@@ -204,8 +204,9 @@
   "api": 7
  },
  "Map: close the window": {
-  "widget": 46,
-  "api": 3
+  "widget": 55,
+  "api": 4,
+  "raised": "17 Dec 2026: no fade while docked (UI/Frame/MapDockSolid.lua): the release puts back each of the map's frames' ignore-parent-alpha and its frame buffer, once per close (25 frames in game), nothing per frame"
  },
  "Map: open again (the map docks again)": {
   "widget": 593,
@@ -214,7 +215,7 @@
  },
  "Map: a tracker's click on another quest, the window shut": {
   "widget": 1598,
-  "api": 91,
+  "api": 88,
   "raised": "17 Dec 2026: 17 Dec 2026: the Back bar's first build also makes the Auto-open chains tick box and the first-time help tip (once; their atlases read once)"
  }
 }

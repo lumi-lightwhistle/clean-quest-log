@@ -109,16 +109,16 @@ the selected quest's place for Map mode's map (moved from the drawn zone map, re
 - **The quest's place** L32: questZone L34, ns.MapContext L42, ns.MapZoneKnown L90
 - **The breadcrumbs** L109: continent L112, ns.MapCrumbs L134
 
-## UI/Frame/MapDock.lua (368 lines)
+## UI/Frame/MapDock.lua (389 lines)
 Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the user's Option B, docs/decisions.md "Map mode: the map is Blizzard's own").
   Questie's pins, Blizzard's markers, zoom and drag all come from the game. Nothing of the game's is hooked or replaced; the dock only moves...
 - **(top)** L1: ns.MapDock (= D) L34, D.Map L41, D.QuestPanel L45
 - **Can the map dock** L50: D.Can L52, D.Busy L67, D.Docked L71
 - **The CVars held while the game opens the map** L76: D.HELD (= HELD) L79, D.HoldCVars L81, D.FreeCVars L93
-- **Setting the map** L105: D.SecureMap L108, another L121, D.Refresh L133
-- **Docking** L150: D.Points L154, setPoints L162, chrome L171, bezel L183, D.Maxed L204, scaleFor L210, geometry L217, D.Place L222, D.Dock L252, D.Release
-  L289, D.GameSize L330
-- **Put away and back** L340: D.Cycle L348
+- **Setting the map** L105: D.SecureMap L108, D.PlayerView L120, another L140, D.Refresh L152
+- **Docking** L169: D.Points L173, setPoints L181, chrome L190, bezel L202, D.Maxed L223, scaleFor L229, geometry L236, D.Place L241, D.Dock L271, D.Release
+  L309, D.GameSize L351
+- **Put away and back** L361: D.Cycle L369
 
 ## UI/Frame/MapDockPanel.lua (124 lines)
 the game's quest panel (QuestMapFrame, Forever's quest log: the world map's side panel) and its quest giver's portrait while the map is docked. A request to
@@ -126,13 +126,13 @@ the game's quest panel (QuestMapFrame, Forever's quest log: the world map's side
 - **Parking** L15: D.Locked L22, parkable L27, isParked L33, D.Parked L38, D.PanelShown L43, park L48, D.Park L60, D.Unpark L68
 - **The map's own parts while docked** L88: D.RightGap L92, D.HideChrome L107, D.Sync L116
 
-## UI/Frame/MapDockWatch.lua (380 lines)
+## UI/Frame/MapDockWatch.lua (388 lines)
 Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole), opening through the game, the watch while docked (the game's
   panel layout moving or resizing it, the game shutting or maximising it, a request opening its quest panel: parked, MapDockPanel.lua), and...
 - **Focus** L10: D.ViewFor L13, D.Focus L18
 - **Opening and the watch (a driver frame's OnUpdate while opening or docked)** L26: watching L30, take L42, D.KeepView L57, D.Open L62, D.Close L89,
   shutAfterCombat L130, lockWait L149, follow L179, opening L199, shutByGame L224, resized L237, docked L255, tick L266, D.Tick L297
-- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L302: D.Render L306, D.Note L340, D.Redock L358, D.Reopen L375
+- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L302: D.Render L306, D.Note L348, D.Redock L366, D.Reopen L383
 
 ## UI/Frame/MapDockOnce.lua (53 lines)
 whether the docked map's view is already what a fresh set would make (lean-down SP1, the user's "skip when unchanged", 16 Dec 2026). D.Refresh

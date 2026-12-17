@@ -428,8 +428,27 @@ function T.FakeMap()
 	-- a size change alone makes nothing. The scroll is kept as the game keeps it: an offset for the width it was set at.
 	local sc = CreateFrame("Frame", nil, w)
 	w.ScrollContainer, w.expandedMapInsetsByMapID = sc, {}
-	w:SetScript("OnHide", function() -- the scroll container's OnHide (it hides with the map)
+	w:SetIsFrameBuffer(true) -- Blizzard_WorldMap.xml's frameBuffer="true"
+	-- The game's PlayerMovementFrameFader (Blizzard_FrameXMLBase): the map's OnShow joins it, its OnHide leaves it (alpha
+	-- 1); w.walk(moving): the fader's alpha while the player moves (50% with mapFade on) or stands. The add-on never
+	-- calls it: each of its functions is an error.
+	local function never()
+		error("PlayerMovementFrameFader called by the add-on", 2)
+	end
+	PlayerMovementFrameFader = { AddFrame = never, AddDeferredFrame = never, RemoveFrame = never }
+	WOW.cvars.mapFade = "1"
+	w:SetScript("OnShow", function()
+		w.fading = true
+	end)
+	function w.walk(moving)
+		if w.fading then
+			w:SetAlpha(moving and GetCVar("mapFade") == "1" and 0.5 or 1)
+		end
+	end
+	w:SetScript("OnHide", function() -- the scroll container's OnHide (it hides with the map); the fader left
 		sc.currentScale, sc.currentScrollX, sc.currentScrollY = nil, nil, nil
+		w.fading = nil
+		w:SetAlpha(1)
 	end)
 	local gameSize = w.SetSize -- the game's own sizing, past any test's guard
 	function sc.GetWidth()
