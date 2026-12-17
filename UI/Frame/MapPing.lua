@@ -243,9 +243,9 @@ local function draw(child, w)
 	local pingLv = level(w, "PIN_FRAME_LEVEL_QUEST_PING", A.levels.ping)
 	local list = spots(cw, ch)
 	local soft = P.mode == "pulse" and not P.ready and not P.game -- Questie's objective icons: bold alone, soft in crowds
-	local looks = soft and ns.Logic.RingLooks(list, cw, ch, A.ring * A.to * k, A.crowd.ring * A.to * k, A.crowd) or {}
+	local looks = ns.Logic.PulseLooks(list, cw, ch, k, soft, A) -- each ring's size and strength
 	for i, p in ipairs(list) do
-		local o = looks[i] or { bold = true }
+		local o = looks[i]
 		local s = spot(i)
 		s.f:SetScale(k)
 		s.f:SetSize(A.ring, A.ring)
@@ -256,8 +256,8 @@ local function draw(child, w)
 		s.markF:SetFrameLevel(pingLv + 1)
 		s.markF:SetShown(not p.pin) -- Questie's own pin marks it
 		s.glowF:SetShown(P.mode == "end" and (P.ready or p.pin)) -- not ready, or a pulse: none (the pick's is MapMarks')
-		s.ringF:SetAlpha(not soft and 1 or o.bold and A.soft.str or o.str)
-		s.rings:SetSize(o.bold and A.ring or A.crowd.ring * o.size)
+		s.ringF:SetAlpha(o.str)
+		s.rings:SetSize(o.size)
 		s.disc:SetDesaturated(not P.ready)
 		s.mark:SetDesaturated(not P.ready)
 		s.f:Show()

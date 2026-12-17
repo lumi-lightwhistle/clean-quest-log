@@ -179,6 +179,19 @@ function Logic.RingLooks(list, cw, ch, room, fit, c)
 	return out
 end
 
+-- Each spot's rings for a ping ({ size, str }; A: L.mm.ping): `soft` (a pulse on Questie's objective icons) bold alone,
+-- soft in crowds (RingLooks; k: the rings' scale on the cw x ch canvas), else all bold at full strength. The docked
+-- map's (UI/Frame/MapPing.lua) and the map-icons question's cards' (UI/Frame/MapAskArt.lua): they ping alike.
+function Logic.PulseLooks(list, cw, ch, k, soft, A)
+	local out = {}
+	local looks = soft and Logic.RingLooks(list, cw, ch, A.ring * A.to * k, A.crowd.ring * A.to * k, A.crowd) or {}
+	for i in ipairs(list) do
+		local o = looks[i] or { bold = true }
+		out[i] = { size = o.bold and A.ring or A.crowd.ring * o.size, str = not soft and 1 or o.bold and A.soft.str or o.str }
+	end
+	return out
+end
+
 function Logic.NoPlaces(pl)
 	if pl["end"] then
 		return false

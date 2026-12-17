@@ -22,12 +22,12 @@ the turn-in on Map mode's docked map (the turn-in click round, 14 Dec 2026). The
 - **The watch** L284: stop L286, P.Tick L300, ns.PingTurnin L325
 - **A tracker click's pulse (the tracker ping round, 16 Dec 2026)** L343: P.Pulse L348, ns.PulseQuest L384, P.Stop (= stop) L399
 
-## UI/Frame/MapAskArt.lua (47 lines)
+## UI/Frame/MapAskArt.lua (89 lines)
 the map-icons question's card pictures (UI/Frame/MapAsk.lua; the user's plan and its prototype, 17 Dec 2026, docs/decisions/app.md): baked shots of one explored
   spot, the same for every player whatever their settings or map (the user, 17 Dec: a live crop showed fog, and no game pins with Quest...
 - **(top)** L1: ns.MapAskArt (= A) L11
 - **A card's picture** L16: A.Draw L20
-- **The ping** L36: A.MakeRing L38, A.Ping L45
+- **The ping** L34: A.Spots L39, A.Rings L55, A.MakeRing L79, A.Ping L85
 
 ## UI/Frame/MapAsk.lua (216 lines)
 the map-icons question over the docked map (the user's plan and its prototype, 17 Dec 2026, docs/decisions/app.md "Map icons: the first-open question"; the
