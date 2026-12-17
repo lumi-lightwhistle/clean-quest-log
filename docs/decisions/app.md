@@ -127,6 +127,5 @@ asked for a question over the map). Built: `App/MapChoice.lua`, `Settings/MapCho
   applies there. A character without Questie waits until it has it.
 - Players saved before the question (schema 1, the user too): never asked, nothing changes; Choose again is there.
 - CQL writes `questPOI` (the user overrode the "point at the map's filter" recommendation): only out of combat, only
-  with the world map shut (its data providers hear `CVAR_UPDATE` inside our call and would re-acquire their pins
-  tainted: the `SetPassThroughButtons` trap, quirks.md), once per pick per character, waiting (0.5 s checks) until both
-  hold.
+  with the world map shut (shown, its quest providers hear `CVAR_UPDATE` in our call: pins tainted, quirks.md), once
+  per pick per character. Docked: shut, written, redocked at once (`D.Cycle`, 17 Dec); else 0.5 s checks.

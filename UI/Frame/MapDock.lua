@@ -22,7 +22,8 @@
 -- a map the game shuts (M, a panel) takes the window with it, as one piece. In combat the window never shows or hides the
 -- map itself (HideUIPanel is refused then): closing the window leaves Blizzard's map open in its own place, its quest
 -- panel still parked, and shuts it once combat ends.
--- This file: whether the map can dock, the CVars, the game's way to set the map, docking and putting it back; the
+-- This file: whether the map can dock, the CVars, the game's way to set the map, docking and putting it back (and
+-- away and back again for a pick, D.Cycle); the
 -- focus, the opening, the watch and the render are UI/Frame/MapDockWatch.lua's.
 -- Without WorldMapFrame / C_Map.OpenWorldMap, or when the map won't open, the slot says so (D.Note).
 local _, ns = ...
@@ -333,4 +334,35 @@ function D.GameSize(w, s)
 	end
 	local p = D.QuestPanel()
 	return mw + (p and p:IsShown() and (w.questLogWidth or 0) or 0), mh
+end
+
+----------------------------------------
+-- Put away and back: fn run while the map is shut (a pick's Quest Objectives, App/MapChoice.lua)
+----------------------------------------
+-- The docked map let go and shut as D.Close does, fn run, then opened again the game's way (D.Open: C_Map.OpenWorldMap,
+-- the game's WORLD_MAP_OPEN shows it) at the map it showed, and docked again; the window stays open. Blizzard's quest
+-- providers hear CVAR_UPDATE only while the map shows (QuestDataProviderMixin:OnShow / OnHide, forever branch), so a
+-- write in fn reaches none of them; the show then rebuilds their pins in the game's own call (MapCanvasMixin:OnShow).
+-- Out of combat only, docked and settled (not opening, not waiting on combat); true when fn ran (false: nothing done,
+-- or the game kept its map shown and it stays docked).
+function D.Cycle(fn)
+	local w = D.Map()
+	if not (D.saved and w and w:IsShown() and ns.frame and ns.frame:IsShown()) or D.opening or D.lockWait
+		or ns.InCombat() then
+		return false
+	end
+	local view = { ui = w:GetMapID() }
+	D.keepView = nil -- the retake at view.ui
+	D.Release()
+	HideUIPanel(w)
+	D.Unpark()
+	local shut = not w:IsShown()
+	if shut then
+		fn()
+	end
+	D.Open(view) -- shut: the game's open, taken when it shows (MapDockWatch.lua); still shown (refused): taken again now
+	if D.opening and w:IsShown() then
+		D.Tick() -- the game showed it within our call: docked before it draws
+	end
+	return shut
 end

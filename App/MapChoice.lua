@@ -9,7 +9,8 @@
 -- Writing questPOI (docs/agents/quirks.md): an add-on's SetCVar fires CVAR_UPDATE inside our call, so every listener
 -- runs tainted. While the world map shows, its quest data providers listen and would re-acquire their pins tainted;
 -- pins shown later in combat then call the protected SetPassThroughButtons tainted (the docked map's trap). So the
--- write waits until the world map is shut and combat is over, and happens once per pick per character. With the map
+-- write happens only while the world map is shut and combat is over, once per pick per character: a pick made with the
+-- map docked puts it away for the write and docks it straight back (now, below); otherwise it waits. With the map
 -- shut, the listeners left are QuestMapFrame's (C calls only: QuestMapUpdateAllQuests, QuestPOIUpdateIcons) and the
 -- objective tracker's questPOIEnabled (written from our call).
 local _, ns = ...
@@ -67,14 +68,7 @@ end
 -- The write waiting (MC.pending = "0" or "1"), checked every MC.EVERY s until combat is over and the map is shut.
 MC.EVERY = 0.5
 
-local function flush()
-	local want = MC.pending
-	if not want then
-		return true
-	end
-	if ns.InCombat() or mapShown() then
-		return false
-	end
+local function write(want)
 	MC.pending = nil
 	if GetCVar("questPOI") ~= want then
 		SetCVar("questPOI", want)
@@ -83,7 +77,31 @@ local function flush()
 	if ns.RefreshOptions then
 		ns.RefreshOptions()
 	end
+end
+
+-- The write, once combat is over and the map is shut (or Quest Objectives already are the pick: no SetCVar, nothing
+-- for the map to hear).
+local function flush()
+	local want = MC.pending
+	if not want then
+		return true
+	end
+	if ns.InCombat() or (mapShown() and GetCVar("questPOI") ~= want) then
+		return false
+	end
+	write(want)
 	return true
+end
+
+-- A pick's write at once, its effect seen now: the docked map put away for it and docked straight back (D.Cycle,
+-- UI/Frame/MapDock.lua), out of combat only. Not a map shown on its own (not ours to shut): it waits, as in combat.
+local function now()
+	local want, D = MC.pending, ns.MapDock
+	if want and not ns.InCombat() and mapShown() and GetCVar("questPOI") ~= want and D and D.Docked() then
+		D.Cycle(function()
+			write(want)
+		end)
+	end
 end
 
 local function wait()
@@ -113,6 +131,9 @@ function MC.ApplyChar(explicit)
 		return
 	end
 	MC.pending = MC.POI[c]
+	if explicit then
+		now()
+	end
 	wait()
 end
 

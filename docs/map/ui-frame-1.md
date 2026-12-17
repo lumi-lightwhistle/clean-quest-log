@@ -109,15 +109,16 @@ the selected quest's place for Map mode's map (moved from the drawn zone map, re
 - **The quest's place** L32: questZone L34, ns.MapContext L42, ns.MapZoneKnown L90
 - **The breadcrumbs** L109: continent L112, ns.MapCrumbs L134
 
-## UI/Frame/MapDock.lua (336 lines)
+## UI/Frame/MapDock.lua (368 lines)
 Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the user's Option B, docs/decisions.md "Map mode: the map is Blizzard's own").
   Questie's pins, Blizzard's markers, zoom and drag all come from the game. Nothing of the game's is hooked or replaced; the dock only moves...
-- **(top)** L1: ns.MapDock (= D) L33, D.Map L40, D.QuestPanel L44
-- **Can the map dock** L49: D.Can L51, D.Busy L66, D.Docked L70
-- **The CVars held while the game opens the map** L75: D.HELD (= HELD) L78, D.HoldCVars L80, D.FreeCVars L92
-- **Setting the map** L104: D.SecureMap L107, another L120, D.Refresh L132
-- **Docking** L149: D.Points L153, setPoints L161, chrome L170, bezel L182, D.Maxed L203, scaleFor L209, geometry L216, D.Place L221, D.Dock L251, D.Release
-  L288, D.GameSize L329
+- **(top)** L1: ns.MapDock (= D) L34, D.Map L41, D.QuestPanel L45
+- **Can the map dock** L50: D.Can L52, D.Busy L67, D.Docked L71
+- **The CVars held while the game opens the map** L76: D.HELD (= HELD) L79, D.HoldCVars L81, D.FreeCVars L93
+- **Setting the map** L105: D.SecureMap L108, another L121, D.Refresh L133
+- **Docking** L150: D.Points L154, setPoints L162, chrome L171, bezel L183, D.Maxed L204, scaleFor L210, geometry L217, D.Place L222, D.Dock L252, D.Release
+  L289, D.GameSize L330
+- **Put away and back** L340: D.Cycle L348
 
 ## UI/Frame/MapDockPanel.lua (124 lines)
 the game's quest panel (QuestMapFrame, Forever's quest log: the world map's side panel) and its quest giver's portrait while the map is docked. A request to

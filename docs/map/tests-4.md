@@ -17,27 +17,31 @@ mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest 
 - L353 the page's turn-in line shuts the chain's drawer (the whole map shows; the user, 14 Dec); the tab place untouched
 - L368 a new Scale: the layer over the map scaled before the chain's text is fitted (it stayed cut at the old one)
 
-### tests/test_mapchoice.lua (415 lines, 18 tests)
+### tests/test_mapchoice.lua (544 lines, 22 tests)
 mapchoice: the map-icons question (App/MapChoice.lua, Settings/MapChoice.lua, UI/Frame/MapAsk.lua, MapAskArt.lua, UI/Options/OptionsMapIcons.lua; the user's
   plan, 17 Dec 2026, docs/decisions/app.md). Who is asked: the first player with Questie, at the first open (two cards, Questie only...
-- L86 a first player with Questie: asked at the first open; two cards, Questie only recommended and picked
-- L106 Not now: nothing changes; asked again at the next open, not twice in one
-- L121 a player saved before the question (schema 1): never asked, nothing changes; Choose again still there
-- L137 no Questie: no question; Questie installed later: asked at the next open
-- L148 the window shut with the question up: it goes too, and the next open asks afresh
-- L166 Questie only: CQL's areas, Questie's icons on, this character's Quest Objectives off; asked no more
-- L184 Blizzard only: Questie's icons off (all characters), the game's areas, Quest Objectives on
-- L201 the write waits for combat's end and the world map to shut; then once
-- L223 another character: no question; the account's pick applied once at its login; a newer pick once more
-- L239 a character whose player changed Quest Objectives: never written; Options notes it; Choose again sets it
-- L271 Both, from Choose again: Questie's icons and Quest Objectives on
-- L284 a character without Questie: the account's pick waits (not applied, not counted); applied once it's there
-- L294 login: the character's CVars read once both PLAYER_LOGIN and VARIABLES_LOADED have come, in either order
-- L306 a pick made on a character that was the player's survives a /reload before its write
-- L323 the saved keys held to their kinds
-- L339 the cards: baked shots of one explored spot (whatever the map, Quest Objectives or Questie's switch)
-- L363 the cards ping as the docked map would on that map: Questie's icons soft in their crowd, the game's pin bold
-- L403 the shots are in the add-on at the size the layout says (1.8 px a unit)
+- L101 a first player with Questie: asked at the first open; two cards, Questie only recommended and picked
+- L121 Not now: nothing changes; asked again at the next open, not twice in one
+- L136 a player saved before the question (schema 1): never asked, nothing changes; Choose again still there
+- L152 no Questie: no question; Questie installed later: asked at the next open
+- L163 the window shut with the question up: it goes too, and the next open asks afresh
+- L181 Questie only: CQL's areas, Questie's icons on, this character's Quest Objectives off; asked no more
+- L199 Blizzard only: Questie's icons off (all characters), the game's areas, Quest Objectives on
+- L216 the write waits for combat's end and the world map to shut; then once
+- L270 a pick with the map docked: put away, Quest Objectives written while it's shut, docked straight back
+- L297 a pick that leaves Quest Objectives as they are: the docked map stays put (no flicker), applied here
+- L314 a pick in combat with the map docked: not put away; written once combat is over and the map shut
+- L331 Choose again with the settings window open, without Questie: Blizzard only seen at once; the settings stay
+- L352 another character: no question; the account's pick applied once at its login; a newer pick once more
+- L368 a character whose player changed Quest Objectives: never written; Options notes it; Choose again sets it
+- L400 Both, from Choose again: Questie's icons and Quest Objectives on
+- L413 a character without Questie: the account's pick waits (not applied, not counted); applied once it's there
+- L423 login: the character's CVars read once both PLAYER_LOGIN and VARIABLES_LOADED have come, in either order
+- L435 a pick made on a character that was the player's survives a /reload before its write
+- L452 the saved keys held to their kinds
+- L468 the cards: baked shots of one explored spot (whatever the map, Quest Objectives or Questie's switch)
+- L492 the cards ping as the docked map would on that map: Questie's icons soft in their crowd, the game's pin bold
+- L532 the shots are in the add-on at the size the layout says (1.8 px a unit)
 
 ### tests/test_mapmode.lua (1016 lines, 26 tests)
 mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one layout (Lumi's mode went 14 Dec 2026). The boxes (the map 697 x 465, Blizzard's

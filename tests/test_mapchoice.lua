@@ -7,16 +7,30 @@
 -- once at login; one whose player changed Quest Objectives is never written again, and Options > Map says so; Choose
 -- again shows three cards and applies here. The saved keys held to their kinds; the cards' pictures.
 
-local writes, toggles
+local writes, toggles, wmap
 
--- The game's CVars as a log of writes; questPOI starts at `poi`.
+-- The game's CVars as a log of writes; questPOI starts at `poi`. A questPOI write made while the world map shows is
+-- logged with "(map shown)": its quest providers would hear it.
 local function cvars(poi)
 	writes = {}
 	SetCVar = function(k, v)
-		writes[#writes + 1] = k .. "=" .. tostring(v)
+		local w = rawget(_G, "WorldMapFrame")
+		local seen = k == "questPOI" and w and w:IsShown() and " (map shown)" or ""
+		writes[#writes + 1] = k .. "=" .. tostring(v) .. seen
 		WOW.cvars[k] = tostring(v)
 	end
 	WOW.cvars.questPOI = poi or "1"
+end
+
+-- The questPOI writes only (the docked map's open holds miniWorldMap and questLogOpen too).
+local function poiWrites()
+	local out = {}
+	for _, w in ipairs(writes) do
+		if w:find("^questPOI=") then
+			out[#out + 1] = w
+		end
+	end
+	return out
 end
 
 -- Questie with its profile (map icons `icons`) and QuestieQuest:ToggleNotes recorded.
@@ -39,6 +53,7 @@ end
 local function load(db, cdb, opts)
 	opts = opts or {}
 	T.MockLog()
+	wmap = opts.map and T.FakeMap() or nil -- Map mode's docked map (before the CVar log: it has its own SetCVar)
 	cvars(opts.poi)
 	if not opts.noQuestie then
 		questie(opts.icons)
@@ -216,6 +231,120 @@ T.test("the write waits for combat's end and the world map to shut; then once", 
 	T.eq(#writes, 1, "and no more")
 	rawset(_G, "WorldMapFrame", nil)
 end)
+
+----------------------------------------
+-- A pick with the map docked: seen at once
+----------------------------------------
+local function openDocked(ns)
+	ns.Show()
+	wmap.deliver()
+	wmap.deliver()
+	WOW.Advance(0.3)
+	T.ok(ns.MapDock.Docked() and wmap:IsShown(), "fixture: the map docked")
+	return ns.F.mapAsk
+end
+
+-- The map's hides and shows, counted.
+local function watchMap()
+	local n = { hide = 0, show = 0 }
+	wmap:HookScript("OnHide", function()
+		n.hide = n.hide + 1
+	end)
+	wmap:HookScript("OnShow", function()
+		n.show = n.show + 1
+	end)
+	return n
+end
+
+local function settingsMapRow(ns)
+	ns.F.cog:Click()
+	WOW.Advance(0.1)
+	for _, b in ipairs(ns.F.options.nav) do
+		if b.label:GetText() == "Map" then
+			b:Click()
+		end
+	end
+	return T.SettingRow(ns, "Quest icons on the map") or T.fail("no row")
+end
+
+T.test("a pick with the map docked: put away, Quest Objectives written while it's shut, docked straight back",
+	function()
+		local ns = load(nil, nil, { map = true, icons = false, poi = "1" })
+		local ask = openDocked(ns)
+		T.ok(asking(ns), "fixture: the question")
+		wmap.setMap(1429) -- the user went to another map
+		WOW.playerMap = 1453 -- this client's OnShow sets the player's map after the requested one (harness.lua)
+		local n = watchMap()
+		local opens = #wmap.opens
+		ask.use:Click()
+		T.same(poiWrites(), { "questPOI=0" }, "written at once, with the map shut (its quest providers don't hear it)")
+		T.eq(n.hide, 1, "put away once")
+		T.ok(ns.frame:IsShown(), "the window stays open")
+		T.eq(#wmap.opens, opens + 1, "opened again the game's way, once")
+		T.eq(wmap.opens[#wmap.opens].ui, 1429, "at the map it showed")
+		wmap.deliver()
+		wmap.deliver()
+		T.eq(n.show, 1, "shown again once: one refresh")
+		T.ok(ns.MapDock.Docked() and wmap:IsShown(), "docked again")
+		T.eq(wmap:GetMapID(), 1429, "showing the map it showed")
+		T.eq(ns.cdb.poiSet, "0")
+		T.eq(ns.MapIcons.CharDiffers(), false)
+		T.eq(Questie.db.profile.enableMapIcons, true, "Questie's icons on")
+		WOW.Advance(2)
+		T.eq(#poiWrites(), 1, "and no more")
+	end)
+
+T.test("a pick that leaves Quest Objectives as they are: the docked map stays put (no flicker), applied here", function()
+	local ns = load({ mapChoice = "bz", mapChoiceN = 1 }, { selected = 6184, poiN = 1, poiSet = "1" },
+		{ map = true, icons = false, poi = "1" })
+	openDocked(ns)
+	local n = watchMap()
+	local opens = #wmap.opens
+	ns.ShowMapAsk("again")
+	cardOf(ns.F.mapAsk, "both"):Click()
+	ns.F.mapAsk.use:Click()
+	T.eq(n.hide, 0, "not put away")
+	T.eq(#wmap.opens, opens, "nor opened again")
+	T.same(poiWrites(), {}, "nothing written")
+	T.eq(ns.cdb.poiN, 2, "the pick counted as applied on this character")
+	T.eq(Questie.db.profile.enableMapIcons, true, "Questie's icons on")
+	T.ok(ns.MapDock.Docked(), "still docked")
+end)
+
+T.test("a pick in combat with the map docked: not put away; written once combat is over and the map shut", function()
+	local ns = load(nil, nil, { map = true, poi = "1" })
+	local ask = openDocked(ns)
+	local n = watchMap()
+	WOW.lockdown = true
+	ask.use:Click()
+	T.eq(n.hide, 0, "the map stays docked in combat")
+	T.same(poiWrites(), {}, "not written in combat")
+	WOW.lockdown = false
+	WOW.Advance(1)
+	T.same(poiWrites(), {}, "nor once combat ends with it still docked (the wait, as before)")
+	T.ok(ns.MapDock.Docked())
+	shut(ns)
+	WOW.Advance(1)
+	T.same(poiWrites(), { "questPOI=0" }, "the window shut: written")
+end)
+
+T.test("Choose again with the settings window open, without Questie: Blizzard only seen at once; the settings stay",
+	function()
+		local ns = load({ mapChoice = "questie", mapChoiceN = 1 }, { selected = 6184, poiN = 1, poiSet = "0" },
+			{ map = true, poi = "0", noQuestie = true })
+		openDocked(ns)
+		local r = settingsMapRow(ns)
+		r.btn:Click()
+		local ask = ns.F.mapAsk
+		cardOf(ask, "bz"):Click()
+		ask.use:Click()
+		T.same(poiWrites(), { "questPOI=1" }, "written at once, the map shut")
+		wmap.deliver()
+		T.ok(ns.MapDock.Docked() and wmap:IsShown(), "docked again")
+		T.ok(ns.F.options:IsShown(), "the settings window still open")
+		T.eq(r.now:GetText(), "Blizzard only", "and showing the pick")
+		T.ok(not r.note:IsShown())
+	end)
 
 ----------------------------------------
 -- Other characters

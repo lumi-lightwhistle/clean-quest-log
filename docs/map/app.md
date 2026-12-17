@@ -41,13 +41,14 @@ all roads lead here (the user, 15 Dec 2026). Whatever opens the game's quest log
 building at PLAYER_LOGIN, the key and combat handlers, and the Kerzo notice.
 - **Building, at PLAYER_LOGIN** L6: I.Build L8, standDown L39
 
-## App/MapChoice.lua (202 lines)
+## App/MapChoice.lua (223 lines)
 the map-icons choice (the user's plan, 17 Dec 2026; docs/decisions/app.md "Map icons: the first-open question"): which quest icons the docked map shows,
   Questie's, the game's or both. Asked once, at the first log open with Questie loaded (UI/Frame/MapAsk.lua), or again from Options > Map. A pick...
-- **(top)** L1: ns.MapIcons (= MC) L18
-- **Questie's map icons (Questie.db.profile.enableMapIcons; its own setter also calls...** L25: questieProfile L27, MC.QuestieIcons L35, setQuestieIcons L44
-- **This character's Quest Objectives** L60: mapShown L62, flush L70, wait L89, MC.ApplyChar L104, own L122, MC.OnShow L135, start L150, MC.CharDiffers L176
-- **The question and a pick** L183: MC.ShouldAsk L186, MC.Pick L191
+- **(top)** L1: ns.MapIcons (= MC) L19
+- **Questie's map icons (Questie.db.profile.enableMapIcons; its own setter also calls...** L26: questieProfile L28, MC.QuestieIcons L36, setQuestieIcons L45
+- **This character's Quest Objectives** L61: mapShown L63, write L71, flush L84, now L98, wait L107, MC.ApplyChar L122, own L143, MC.OnShow L156, start L171,
+  MC.CharDiffers L197
+- **The question and a pick** L204: MC.ShouldAsk L207, MC.Pick L212
 
 ## App/Check.lua (355 lines)
 /cql check [questID], the in-game self-check: APIs, atlases, strings, the window's boxes in pixels against the mock, the snapshot's report for a quest and the
