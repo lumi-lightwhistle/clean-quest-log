@@ -7,8 +7,8 @@ the game from here. Git: `main`, pushed to the private GitHub repo `lumi-lightwh
 Read this whole file. Detail lives in `docs/`: open it when a task needs it.
 
 ## Workflow (every change, in order)
-1. **Orient cheaply.** `docs/STATUS.md`, then your area's map in `docs/map/` (index `docs/REPOMAP.md`): its card
-   on top, then every section and function with its line. Open only the slice you need. `python tools/where.py
+1. **Orient cheaply.** `docs/STATUS.md`, then your area's map in `docs/map/` (index `docs/REPOMAP.md`): its card,
+   then every section and function with its line. Open only the slice you need. `python tools/where.py
    NAME` gives a name's definition, uses and suites. Search with the path set to this repo; a cheap subagent for
    wide searches.
 2. **Keep the change small**, in the file's style (a header comment, `-----` banners: the map is built from them;
@@ -27,7 +27,9 @@ Read this whole file. Detail lives in `docs/`: open it when a task needs it.
   / `.Toggle`, the saved-variable names and schema, `/cql`, named frames and the `.toc` tags keep their names.
 - Undo a user decision or "fix" an open deviation (`docs/decisions.md`) unasked.
 - Touch Kerzo, Questie, QuestieDB, Clean Quest Tracker (or its worktrees), saved variables or other add-ons: they are
-  read-only references. Ship none of Kerzo's art or code.
+  read-only references. Except (17 Dec 2026, `docs/decisions/map-dim.md`): `MapDim.lua` may set only the alpha of
+  Questie's own map icon frames, restored on close or off, fail-safe; never its settings, focus or data. Ship none
+  of Kerzo's art or code.
 - Commit, push or create a GitHub repo unless the user asks. Ask before deleting anything.
 - Start WoW or call `open_application` on it: it is always open. Drive it as the `wow-ingame-check` skill says
   (grants in order; a refused key; focus lost: stop and ask); `/run` probes stay under 255 characters.
@@ -38,23 +40,22 @@ Read this whole file. Detail lives in `docs/`: open it when a task needs it.
 
 ## Shape of the add-on
 - The root is the add-on: `CleanQuestLog.toc` is the load order. Lua in `Core/` (namespace, events, public API,
-  `State`, `Layout` boxes, `Colors`, `Widgets`, the shared `Rules`), `Settings/` (saved variables and their setters,
-  the ideas), `Data/` (the `Snapshot` model, the details cache, the Questie bridge, the chain rules, Spoken), `UI/`
-  (one folder per screen area: `Frame`, `Header`, `List`, `Page`, `Footer`, `Drawer`, `Popups`, `Options`; an
-  area's pure rules sit in its `*Rules.lua`) and `App/` (lifecycle and the ticker, keys, boot, `/cql check`);
+  `State`, `Layout`, `Colors`, `Widgets`, shared `Rules`), `Settings/` (saved variables, setters, ideas),
+  `Data/` (`Snapshot` model, details cache, Questie bridge, chain rules, Spoken), `UI/` (a folder per screen
+  area, its pure rules in its `*Rules.lua`) and `App/` (lifecycle, ticker, keys, boot, `/cql check`);
   textures in `Media/`, made by `tools/make_art.py`. `tests/`, `tools/` and `docs/` are not installed.
 - Files share one table, `ns`: `ns.S` view state, `ns.F` frame registry, `ns.M` the model, `ns.db` / `ns.cdb` saved
   variables, `ns.Layout`, `ns.C` colours, `ns.Logic`. Cross-file calls go through `ns.X()` at call time. Tests and
   `/run` probes reach it as `CleanQuestLog._internal`.
 - Clean Quest Tracker calls `CleanQuestLog.OpenQuest(questID)` via `pcall`; `true` only when the quest opened.
-- The look: the newest decision on it (and its round's playground) wins. Where no round changed
-  it: the mock (`..\Clean Quest Log - Mockup\index.html`, `data.js`, `assets\`, at `#heroic-gilded`; 9 Dec), then
+- The look: the newest decision (and its round's playground) wins. Where no round changed it: the mock
+  (`..\Clean Quest Log - Mockup\index.html`, `data.js`, `assets\`, at `#heroic-gilded`; 9 Dec), then
   `docs/history/PLAN.md` ("PLAN.md 4.x" in comments), then the mock's `BUILD-SPEC.md`.
 
 ## Open when needed
-- `docs/areas.md`: the area cards (edit them there) and "to change X, edit Y".
+- `docs/areas.md`: area cards (edit there) and "to change X, edit Y".
 - `docs/agents/workflow.md`: tools, keeping it lean, driving the game, the Claudex loop, token habits.
-- `docs/agents/quirks.md`: what this client and the test stub do that you wouldn't guess.
-- `docs/testing.md`: the offline suites, the static and break checks, the perf budget, `/cql check`.
-- `docs/probes.md`: the in-game `/run` probes and the pixel check.
-- `docs/decisions.md`: the index to the user's decisions and open deviations (by area, word for word).
+- `docs/agents/quirks.md`: what this client and the test stub do unexpectedly.
+- `docs/testing.md`: offline suites, static and break checks, perf budget, `/cql check`.
+- `docs/probes.md`: in-game `/run` probes, the pixel check.
+- `docs/decisions.md`: index of the user's decisions and open deviations (by area, word for word).
