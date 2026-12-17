@@ -5,11 +5,12 @@
 -- Where: Questie's finisher pins for the quest on that map (read only: QuestieMap.questIdFrames), else the NPC's place
 -- with the game's turn-in POI (solid grey, unglowed, till ready: the user, 16 Dec 2026). The game's PingQuestID /
 -- PingPin would taint the map (docs/decisions.md): never called; of WorldMapFrame only getters are read.
--- A tracker click (ns.OpenQuest, or Swap's list opening a page; 16 Dec 2026): where the map shows no pin of the game's
--- for the quest, a soft pulse on each of Questie's icons for it (L.mm.ping.soft; each ring as large as the gap to the
--- quest's nearest other icon lets it grow, soft size to full), or the full ping on its finishers once ready. Where
--- the game shows its pin, its focus and ping are left alone. The pick's glow (MapMarks.lua) is full while it plays,
--- then eases to its rest. Ticked by MapMarks' M.Sync; a driver's OnUpdate runs while a turn-in is marked.
+-- A tracker click (ns.OpenQuest, or Swap's list opening a page; 16 Dec 2026): a pulse on each of Questie's icons for
+-- the quest (L.mm.ping.soft), or the full ping on its finishers once ready; where the game shows its own pin for it
+-- (Quest Objectives ticked), on that pin alone: one set of rings whatever Blizzard's setting, never both (Fix 1, 17
+-- Dec 2026). Icons on or near one spot ring once (Fix 2); every ring full size. The game's ping is never called. The
+-- pick's glow (MapMarks.lua) is full while it plays, then eases to its rest. Ticked by MapMarks' M.Sync; a driver's
+-- OnUpdate runs while a turn-in is marked.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -97,10 +98,14 @@ local function pins(id, ui, objectives)
 	return out
 end
 
--- The spots to mark: Questie's finisher pins, else the NPC's place (our turn-in POI drawn there); a pulse: Questie's
--- pins only (its objectives', or its finishers' once ready).
-local function spots()
-	local out = pins(P.sel, P.ui, P.mode == "pulse" and not P.ready)
+-- The spots to mark: Questie's finisher pins, else the NPC's place (our turn-in POI drawn there); a pulse: the game's
+-- pin where it shows one (P.game), else Questie's pins (its objectives', or its finishers' once ready).
+local function spots(cw, ch)
+	if P.mode == "pulse" and P.game then
+		return { P.game }
+	end
+	local out = ns.Logic.MergeSpots(pins(P.sel, P.ui, P.mode == "pulse" and not P.ready), cw or 100, ch or 100,
+		L.mm.ping.merge)
 	if #out == 0 and P.mode == "end" and P.x and P.y then
 		out[1] = { P.x, P.y }
 	end
@@ -220,15 +225,6 @@ local function hideFrom(i)
 	end
 end
 
--- p's gap to the quest's nearest other spot, in canvas units (16 Dec 2026: "ignores ones not to do with itself").
-local function gap(list, p, cw, ch)
-	local d = math.huge
-	for _, o in ipairs(list) do
-		d = o ~= p and math.min(d, ((o[1] - p[1]) * cw) ^ 2 + ((o[2] - p[2]) * ch) ^ 2) or d
-	end
-	return math.sqrt(d) / 100
-end
-
 -- Places the spots on child (w: the map) and plays the ping when one waits.
 local function draw(child, w)
 	local A = L.mm.ping
@@ -238,8 +234,8 @@ local function draw(child, w)
 	local k = pinScale(child, w)
 	local glowLv = level(w, "PIN_FRAME_LEVEL_QUEST_BLOB", A.levels.glow - 3) + 3
 	local pingLv = level(w, "PIN_FRAME_LEVEL_QUEST_PING", A.levels.ping)
-	local list = spots()
-	local soft = P.mode == "pulse" and not P.ready and A.soft
+	local list = spots(cw, ch)
+	local soft = P.mode == "pulse" and not P.ready and not P.game and A.soft
 	for i, p in ipairs(list) do
 		local s = spot(i)
 		s.f:SetScale(k)
@@ -252,8 +248,7 @@ local function draw(child, w)
 		s.markF:SetShown(not p.pin) -- Questie's own pin marks it
 		s.glowF:SetShown(P.mode == "end" and (P.ready or p.pin)) -- not ready, or a pulse: none (the pick's is MapMarks')
 		s.ringF:SetAlpha(soft and soft.str or 1)
-		local r = soft and math.max(soft.size, math.min(1, gap(list, p, cw, ch) / (A.ring * k * A.to))) or 1
-		s.ring:SetSize(A.ring * r, A.ring * r)
+		s.ring:SetSize(A.ring, A.ring)
 		s.disc:SetDesaturated(not P.ready)
 		s.mark:SetDesaturated(not P.ready)
 		s.f:Show()
@@ -285,7 +280,7 @@ end
 ----------------------------------------
 local function stop()
 	local pulse = P.mode == "pulse"
-	P.mode, P.sel, P.ui, P.play, P.til = nil, nil, nil, false, nil -- first: a glow that fails can't keep the pulse
+	P.mode, P.sel, P.ui, P.play, P.til, P.game = nil, nil, nil, false, nil, nil -- first: a glow that fails can't keep it
 	if pulse then
 		ns.Try("map ping", ns.MapMarks.Lift, 0) -- the pick's glow at its rest
 	end
@@ -343,8 +338,8 @@ end
 -- A tracker click's pulse (the tracker ping round, 16 Dec 2026)
 ----------------------------------------
 -- Each docked frame of a pulse: waits (L.mm.ping.wait s at most from the click) for the docked map to show the
--- pick's zone and Questie's pins there (drawn a little after a map change), looking every L.mm.ping.every s; lets go
--- where the game has its own icon for the quest; plays once; holds the pick's glow full, then eases it to rest.
+-- pick's zone and the game's pin or Questie's pins there (drawn a little after a map change), looking every
+-- L.mm.ping.every s; plays once; holds the pick's glow full, then eases it to rest.
 function P.Pulse()
 	local A, now = L.mm.ping, GetTime()
 	if ns.S.sel ~= P.sel or ns.SwapView() == "list" or not (P.play or canvas(P.ui)) then
@@ -360,12 +355,11 @@ function P.Pulse()
 		local ui = ctx and ctx.sel == P.sel and ctx.ui or nil
 		local child, w = canvas(ui)
 		if child and now - (P.looked or 0) >= A.every then
-			if ns.MapMarks.GamePin(w, P.sel) then
-				stop() -- the game's own pin for it (and its ping, a Blizzard click): left to the game
-				return
-			end
+			local pin = ns.MapMarks.GamePin(w, P.sel) -- read only: its place (MapCanvasPinMixin:SetPosition's fields)
+			local x, y = pin and tonumber(pin.normalizedX), pin and tonumber(pin.normalizedY)
+			P.game = x and y and { x * 100, y * 100, pin = true } or nil
 			P.ui, P.looked = ui, now
-			if #spots() > 0 then
+			if #spots(child:GetWidth(), child:GetHeight()) > 0 then
 				draw(child, w)
 				P.til = now + A.soft.hold
 				return

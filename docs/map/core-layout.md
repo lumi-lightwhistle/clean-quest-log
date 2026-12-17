@@ -13,7 +13,7 @@ Map mode's boxes in layout units, and L.SetMapLayout, which lays the window's bo
 - **Where Map mode puts things** L65: copy L71, placePanel L82
 - **Map mode's quest chain box (UI/Frame/MapChain.lua)** L114: L.MapChainBox L118, L.PlaceMapChain L131, L.SetMapLayout L142, L.SetSwap L170
 
-## Core/Layout/MapLooks.lua (52 lines)
+## Core/Layout/MapLooks.lua (54 lines)
 Map mode's looks and marks in layout units: Blizzard's list (MM3); the marks, the ping and Swap's motion (MM4). Part of ns.Layout, after Core/Layout/MapMode.lua
   (L.mm); split off to keep each layout file under the size lint (CO4).
 - **Map mode's look (MM3)** L9

@@ -548,9 +548,10 @@ T.test("the turn-in line: the NPC pinged the game's way, its glow kept; browsed 
 	T.near(sp.f:GetScale(), A.pin / 0.7, 0.0001, "the ping pin's scale: its size kept at any zoom")
 	T.eq(sp.markF:GetFrameLevel(), sp.ringF:GetFrameLevel() + 1, "the POI over the ping")
 	T.ok(sp.glowF:GetFrameLevel() < sp.ringF:GetFrameLevel(), "the glow under")
-	T.near(sp.grow._anims[1]._calls.SetDuration[1], 0.575 * 1.8, 0.0001, "slower than the game's: about 2.1 s")
+	T.near(sp.grow._anims[1]._calls.SetDuration[1], 0.575 * 1.5, 0.0001, "each flash 0.86 s (the user's pick, 17 Dec)")
 	WOW.FinishAnimations()
-	T.eq(sp.blink:IsPlaying(), false, "one loop (two pings), then still")
+	WOW.FinishAnimations()
+	T.eq(sp.blink:IsPlaying(), false, "two loops (four flashes), then still")
 	T.eq(sp.grow:IsPlaying(), false)
 	WOW.NextFrame()
 	T.ok(sp.f:IsShown(), "the glow stays while the turn-in is picked")
@@ -674,8 +675,15 @@ T.test("a tracker click, no pin of the game's: a soft pulse on each of Questie's
 	T.ok(s[1].ping and s[2].ping, "both pulsing")
 	T.eq(s[1].mark or s[2].mark, false, "no icon of ours")
 	local sp = ns.MapPing.pool[1]
-	T.near(sp.ringF:GetAlpha(), 0.4, 0.0001, "soft: strength 40%")
-	T.near(sp.ring:GetWidth(), A.ring, 0.0001, "two icons far apart: each grown to the turn-in ping's size")
+	-- the user's picks (the noticeable-ping round, 17 Dec 2026): 140% size, twice as bright, 4 flashes of 0.86 s
+	T.near(sp.ringF:GetAlpha(), 0.8, 0.0001, "twice today's 40%")
+	T.near(sp.ring:GetWidth(), 64 * 1.4, 0.5, "140% of today's ring")
+	T.near(sp.grow._anims[1]._calls.SetDuration[1], 0.575 * 1.5, 0.0001, "each flash 0.86 s")
+	T.near(A.soft.hold, 4 * 0.8625, 0.001, "the pick's glow held for the ping's length, 3.45 s")
+	WOW.FinishAnimations()
+	T.ok(sp.blink:IsPlaying(), "flashes 3 and 4 still to come")
+	WOW.FinishAnimations()
+	T.eq(sp.blink:IsPlaying(), false, "4 flashes, then still")
 	T.eq(sp.glowF:IsShown(), false, "the ping only: no NPC glow")
 	T.eq(sp.ring:GetTexture(), "Interface\\Minimap\\UI-Minimap-Ping-Expand", "Blizzard's ping")
 	WOW.Advance(A.soft.hold - 0.1)
@@ -721,27 +729,26 @@ T.test("Swap's Back: the pick's glow and the turn-in mark leave the map; the lis
 	T.eq(shown(ns), "pick glow 4", "the page again: the pick's glow back")
 end)
 
-T.test("a pulse's rings sized by the gap to the quest's nearest other icon: crowded soft, alone full, between", function()
+T.test("a pulse's rings: full in crowds; icons on or near one spot one ring (Fix 2, 17 Dec 2026)", function()
 	local ns = dockOpen(nil, { 92069 })
 	local A = ns.Layout.mm.ping
-	-- crowded pair (10 units apart); one alone; a pair 70 units apart; another quest's icon beside the lone one: ignored
-	questiePins({ { "QuestieFrame931", 92069, "monster", 10, 10 }, { "QuestieFrame932", 92069, "monster", 10 + 1000 / CW, 10 },
-		{ "QuestieFrame933", 92069, "item", 90, 20 }, { "QuestieFrame934", 92069, "object", 40, 70 },
-		{ "QuestieFrame935", 92069, "object", 40 + 7000 / CW, 70 }, { "QuestieFrame936", 6805, "monster", 90.5, 20 } })
+	-- two icons on one spot (Doomrigger's Clasp's twin spawns); two 0.4% apart (Pawn Captures Queen's loot and object);
+	-- a pair 30 units apart (a crowd); another quest's icon on the first spot: not the quest's
+	questiePins({ { "QuestieFrame931", 92069, "monster", 34.8, 85.3 }, { "QuestieFrame932", 92069, "item", 34.8, 85.3 },
+		{ "QuestieFrame933", 92069, "item", 43.85, 81.39 }, { "QuestieFrame934", 92069, "object", 43.46, 81 },
+		{ "QuestieFrame935", 92069, "object", 60, 20 }, { "QuestieFrame936", 92069, "object", 60 + 3000 / CW, 20 },
+		{ "QuestieFrame937", 6805, "monster", 34.8, 85.3 } })
 	T.eq(CleanQuestLog.OpenQuest(92069), true)
 	WOW.NextFrame()
 	local s = spotsShown(ns)
 	table.sort(s, function(a, b)
-		return a.x + a.y * 10 < b.x + b.y * 10
+		return a.x < b.x
 	end)
-	T.eq(#s, 5, "the quest's icons only")
-	local full = A.ring * s[1].k * A.to -- a full ring's widest, on the canvas
-	T.near(s[1].ring, A.ring * A.soft.size, 0.0001, "crowded: today's soft size, the least")
-	T.near(s[2].ring, A.ring * A.soft.size, 0.0001)
-	T.near(s[3].ring, A.ring, 0.0001, "alone (another quest's icon beside it ignored): the turn-in ping's size")
-	T.near(s[4].ring, A.ring * 70 / full, 0.001, "between: as large as its gap lets it grow")
-	T.ok(s[4].ring > A.ring * A.soft.size and s[4].ring < A.ring, "between the two ends")
-	T.near(s[4].ring * s[4].k * A.to, 70, 0.01, "touching its neighbour's at their widest, not over it")
+	T.eq(#s, 4, "one ring per spot: the twins merged, the near pair merged, the crowd's two kept")
+	T.near(s[1].x, 34.8 / 100 * CW, 0.01, "on the twins' spot")
+	for i = 1, 4 do
+		T.near(s[i].ring, A.ring, 0.0001, "every ring full, in a crowd too (the user's pick)")
+	end
 end)
 
 T.test("Swap: a list click that opens the page pulses as a tracker click does", function()
@@ -758,11 +765,12 @@ T.test("Swap: a list click that opens the page pulses as a tracker click does", 
 	T.ok(s[1].ping, "pulsing on Questie's icon")
 end)
 
-T.test("a tracker click where the game shows its own pin: Blizzard's focus and ping left alone, nothing of ours", function()
+T.test("a tracker click where the game shows its own pin: one full ring on Blizzard's pin, none on Questie's (Fix 1)", function()
 	local ns, w = dockOpen(nil, { 92069 })
-	questiePins({ { "QuestieFrame921", 92069, "monster", 40, 50 } })
+	local A = ns.Layout.mm.ping
+	questiePins({ { "QuestieFrame921", 92069, "monster", 40, 50 }, { "QuestieFrame922", 92069, "monster", 70, 20 } })
 	local pin = CreateFrame("Button", nil, w.ScrollContainer.Child) -- the game's quest pin (QuestDataProvider's)
-	pin.questID = 92069
+	pin.questID, pin.normalizedX, pin.normalizedY = 92069, 0.631, 0.255 -- MapCanvasPinMixin:SetPosition's fields
 	function w.EnumeratePinsByTemplate(_, t)
 		return pairs(t == "QuestPinTemplate" and { [pin] = true } or {})
 	end
@@ -770,11 +778,22 @@ T.test("a tracker click where the game shows its own pin: Blizzard's focus and p
 	pin:Hide()
 	T.eq(ns.MapMarks.GamePin(w, 92069), false, "a hidden pin")
 	pin:Show()
+	T.eq(ns.MapMarks.GamePin(w, 92069), pin, "the game's pin")
 	CleanQuestLog.OpenQuest(92069)
 	WOW.NextFrame()
-	T.eq(#spotsShown(ns), 0, "no pulse on top of the game's")
-	T.eq(ns.MapPing.mode, nil, "let go")
-	T.eq(pickAlpha(ns), 0.7, "the glow at its rest")
+	local s = spotsShown(ns)
+	T.eq(#s, 1, "one set of rings: Blizzard's pin only, never Questie's as well (both sources on)")
+	T.near(s[1].x, 63.1 / 100 * CW, 0.01, "on the game's pin")
+	T.near(s[1].y, 25.5 / 100 * CH, 0.01)
+	T.ok(s[1].ping, "pulsing")
+	T.eq(s[1].mark, false, "the game's pin marks it: no icon of ours")
+	T.near(s[1].ring, A.ring, 0.0001, "a full ring")
+	T.eq(pin:GetScale(), 1, "the game's pin untouched")
+	-- the game's pin gone (Quest Objectives unticked): Questie's icons again
+	pin:Hide()
+	CleanQuestLog.OpenQuest(92069)
+	WOW.NextFrame()
+	T.eq(#spotsShown(ns), 2, "Questie's two icons")
 end)
 
 T.test("a tracker click with the window shut: Esc before the map shows drops it; a late map plays none", function()

@@ -86,10 +86,8 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   reached any more (the drawer needs a chain) and is left for MM3 / MM4 to reuse or remove.
 
 - MM4 built 14 Dec (`UI/Frame/MapMarks.lua`): marks of ours on Blizzard's docked canvas, never touching its pins,
-  POI buttons or super-tracked blob, nor Questie's. Probed in game: the game draws a quest area (QuestPOIFrame
-  DrawBlob) only for quests with a shape (Forever's newer ones; classic quests such as 128 have none) and an empty
-  draw can't be told, so the default is "Our areas" (the mock's T3 had the Blizzard-style area). Our marks sit at the
-  game's quest-blob level (2007), over the art and fog, under every pin. Questie's markers are the size they are on
+  POI buttons or super-tracked blob, nor Questie's (its first default, "Our areas", in the archive). Our marks sit at
+  the game's quest-blob level (2007), over the art and fog, under every pin. Questie's markers are the size they are on
   the game's own windowed map (the canvas is at 0.70 in both); Questie's own scale settings change them.
 - 14 Dec, the user: "instead of the 2 columns, I would rather go for the swap by Blizzard": asked, the user picked
   "Add swap as a choice": the split panel stays the default; Swap (Blizzard) replaces the list with the quest, Back
@@ -105,7 +103,7 @@ built as a second mode with the shortlisted options in the cog to try in game. T
 - 14 Dec, the user (relayed from a side chat): "I think we do need to have the glow in there": a hovered list row's
   quest glows on its spawn points again (UI-QuestPoi-OuterGlow per Questie spawn, not for the pick, which stays the
   game's area only); never doubling Questie's own glow (skipped when Questie's alwaysGlowMap is on and the quest is
-  its TrackerFocus; read only). A Questie section in the cog (only with Questie): the glow, the skip. The cog tidied to
+  its TrackerFocus; read only). The cog tidied to
   the approved groups (Layout, Look, Quest chain, Map, Questie, Quest list) with plainer words; saved names and
   values kept. "Show XP on" became "Show step text on": that setting (db.chainRows) picks the rows with the step line.
 
@@ -114,14 +112,18 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   docking makes no new zoom levels; "Window shrinks" (4 x 2.33 units) picked over a wider panel. A tracker's click:
   33-51 ms in its frame (was 92-140), none of it a map set.
 
-- 16 Dec, the user's picks (`..\CQL-session-prompts\40-tracker-ping`): a tracker click (`ns.OpenQuest`), where the
-  map shows no quest pin of the game's for the quest (so its ping found nothing): in progress, a soft pulse on every
-  Questie icon (strength 40%, size 55% of the turn-in ping); ready, the full ping on its finisher pins. No new icons;
-  the turn-in line unchanged. The pick's glow: full during the pulse, then 70%, kept. Voice "Yes": no glow of ours
-  while Questie's alwaysGlowMap is on (it glows every quest, not only its focus). In game: Duskwood showed no
-  game quest pins at all, though `GetQuestsOnMap` lists classic quests, so the test is the pin (`M.GamePin`).
-  Then ("Yes"): Back clears our glow, turn-in mark; a not-ready turn-in POI is solid grey, unglowed, 32.
-  Then: Swap list click opening page pings; 2.1 s; rings: gap.
+- 16 Dec, the user's picks (`..\CQL-session-prompts\40-tracker-ping`): a tracker click (`ns.OpenQuest`) pulses the
+  quest's spots (17 Dec below; the 16 Dec rings archived); ready, the full ping on its finisher pins. No new icons.
+  The pick's glow: full during the pulse, then 70%, kept. Voice "Yes": no glow of ours while Questie's alwaysGlowMap
+  is on (it glows every quest, not only its focus). Then ("Yes"): Back clears our glow, turn-in mark; a not-ready
+  turn-in POI is solid grey, unglowed, 32. A Swap list click opening a page pings too.
+
+- 17 Dec, the user's picks (https://claude.ai/artifact/FvtudHKgA3cx3f2ytnFzui): "Size 140%, Brightness 200%, Flashes
+  4, Each flash 0.86 s, Style Ring, In crowds Always full, Length 3.4 s": ring 64 to 90, a pulse's strength 0.4 to
+  0.8, 2 loops at pace 1.5, no gap sizing (the turn-in line's ping too). Fixes 1-3: where the game shows its pin for
+  the quest, one full ring on it alone (never two sets), else Questie's icons; icons within 12 canvas units ring once;
+  Questie's escort end and extra objectives choose the map (not a chain step's place). Pings work whatever Blizzard's
+  filter.
 
 ## The XP bar in the game's look (14 Dec 2026)
 - 14 Dec, the user: the hover showed the game's blue area and our glow together, which was hard to follow. Now one

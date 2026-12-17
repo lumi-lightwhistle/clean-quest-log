@@ -36,13 +36,15 @@ L.mm.marks = { level = 2007, glow = 60, max = 400 }
 -- quickly to see; about 2.1 s); `glow`, the game's POI glow under the NPC (two added) at `glowA`; `disc` / `mark`, the
 -- game's turn-in POI where Questie draws no finisher (solid grey, unglowed, till ready); `levels`, canvas
 -- levels when the game's can't be read; `wait`, a ping's wait for its map (s); `every`, how often Questie's pins
--- are looked for (s); `max`, finishers at most. `soft`, a tracker click's pulse on an in-progress quest's icons (the
--- tracker ping round, 16 Dec 2026): `str` its peak, `size` of the ring, `max` icons; the pick's glow full for `hold` s
--- (the ping's length), then eased to its rest over `settle` s.
-L.mm.ping = { pin = 0.65, ring = 64, from = 0.5, to = 1.5, grow = 0.575, loops = 1, pace = 1.8,
+-- are looked for (s); `max`, finishers at most; `merge`, spots closer than this (canvas units) ring once. `soft`, a
+-- tracker click's pulse on an in-progress quest's icons (the tracker ping round, 16 Dec 2026): `str` its peak, `max`
+-- icons; the pick's glow full for `hold` s (the ping's length), then eased to its rest over `settle` s. The user's
+-- picks (the noticeable-ping round, 17 Dec 2026; docs/decisions/map.md): 140% size (`ring` 64 to 90), twice as bright
+-- (`str` 0.4 to 0.8), 4 flashes (`loops` 2) of 0.86 s (`pace` 1.5): 3.45 s; every ring full, in crowds too.
+L.mm.ping = { pin = 0.65, ring = 90, from = 0.5, to = 1.5, grow = 0.575, loops = 2, pace = 1.5,
 	blink = { dur = 0.2, at = { 0, 0.45, 0.575, 0.95 } },
 	glow = 64, glowA = 1, disc = 32, mark = 32, levels = { ping = 2019, glow = 2010 }, wait = 4,
-	every = 0.25, max = 4, soft = { str = 0.4, size = 0.55, max = 40, hold = 2.1, settle = 0.8 } }
+	every = 0.25, max = 4, merge = 12, soft = { str = 0.8, max = 40, hold = 3.45, settle = 0.8 } }
 
 -- Swap's open and back (UI/Frame/SwapMotion.lua, SwapPress.lua; the user's picks, 15 Dec 2026): seconds, units, shares
 -- of the time (`seam`: of progress); tint = gradient left, right, plain, and for hover a white alpha

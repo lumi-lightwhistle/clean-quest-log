@@ -28,10 +28,9 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `40-tracker-ping`
 
-## Tracker click (16 Dec): map ping, glow (`40-tracker-ping`)
-- No game pin: soft pulse on Questie's icons (ready: full), rings sized by gap to the quest's nearest icon;
-  also a Swap list click opening a page; glow 1, then 70%, none while Questie glows; Back clears ours; not-ready
-  turn-in solid grey, unglowed; ping pace 1.8 (~2.1 s). In game; not combat.
+## Tracker click: ping, glow (decisions/map.md; `40-tracker-ping`: the motion asked)
+- 17 Dec: ring 90, 80%, 4 flashes (~3.4 s), always full; one set of rings (the game's pin where shown, else
+  Questie's); near icons ring once; escort/extra spots pick the map. In game, Objectives on and off; not combat.
 
 ## Next
 - The user's review of all of Map mode. Push only when asked.

@@ -55,7 +55,7 @@ maprules: the quest's places, pure rules (build 3; UI/Drawer/Map/MapRules.lua): 
 - L44 MapPlaces: the quest's zone first, else the zone with most points; a dungeon is inside; goals kept
 - L81 NoPlaces, MapZones and MapZone: what the map shows when nothing is chosen
 
-### tests/test_marks.lua (852 lines, 22 tests)
+### tests/test_marks.lua (871 lines, 22 tests)
 marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest areas on Blizzard's docked map (UI/Frame/MapMarks.lua), the picked quest and a
   hovered list row's quest alike. The setting (db.mapAreas) saved and validated, the old fields cleared, "bz" without Questie; its choice,...
 - L166 the setting: one choice, validated, unset until picked; the old fields cleared; without Questie bz
@@ -72,14 +72,14 @@ marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest
 - L451 no Questie: the game's areas whatever is saved, never a glow; nothing of Questie's at all: nothing; no error
 - L485 another zone browsed: ours hidden; back on the quest's zone: redrawn; released or not docked: none
 - L531 the turn-in line: the NPC pinged the game's way, its glow kept; browsed away and clicked: the map back, pinged
-- L583 Questie's finisher pins: the ping on each (read only), no POI of ours; its minimap twin, hidden and others' not
-- L655 a tracker click, no pin of the game's: a soft pulse on each of Questie's icons; the glow full, then 70%
-- L701 Swap's Back: the pick's glow and the turn-in mark leave the map; the list's hover still glows; the page: back
-- L724 a pulse's rings sized by the gap to the quest's nearest other icon: crowded soft, alone full, between
-- L747 Swap: a list click that opens the page pulses as a tracker click does
-- L761 a tracker click where the game shows its own pin: Blizzard's focus and ping left alone, nothing of ours
-- L780 a tracker click with the window shut: Esc before the map shows drops it; a late map plays none
-- L812 ready to hand in: the full ping on Questie's finisher pins only; no pins: none later; a pick or shut: gone
+- L584 Questie's finisher pins: the ping on each (read only), no POI of ours; its minimap twin, hidden and others' not
+- L656 a tracker click, no pin of the game's: a soft pulse on each of Questie's icons; the glow full, then 70%
+- L709 Swap's Back: the pick's glow and the turn-in mark leave the map; the list's hover still glows; the page: back
+- L732 a pulse's rings: full in crowds; icons on or near one spot one ring (Fix 2, 17 Dec 2026)
+- L754 Swap: a list click that opens the page pulses as a tracker click does
+- L768 a tracker click where the game shows its own pin: one full ring on Blizzard's pin, none on Questie's (Fix 1)
+- L799 a tracker click with the window shut: Esc before the map shows drops it; a late map plays none
+- L831 ready to hand in: the full ping on Questie's finisher pins only; no pins: none later; a pick or shut: gone
 
 ### tests/test_options.lua (674 lines, 22 tests)
 options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the mock in CQL-session-prompts/37-settings-window): made on first use; the cog opens

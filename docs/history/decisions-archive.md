@@ -379,3 +379,18 @@ Moved from `docs/decisions/list.md` 17 Dec 2026: the list's XP went (list.md, "T
 Moved from `docs/decisions/list.md` 17 Dec 2026: the list's XP went (list.md, "The list's XP gone").
 6. **Quest XP in the list is a setting**, "Show quest XP in the list" under "Quest list" in the cog's menu
    (`db.listXP`, **off by default**, not an idea, so Turn all on leaves it); on, build B's look (XP icon + white number).
+
+## Map mode: the map is Blizzard's own (14 Dec 2026)
+- 16 Dec, the user's picks (`..\CQL-session-prompts\40-tracker-ping`): a tracker click (`ns.OpenQuest`), where the
+  map shows no quest pin of the game's for the quest (so its ping found nothing): in progress, a soft pulse on every
+  Questie icon (strength 40%, size 55% of the turn-in ping); ready, the full ping on its finisher pins. No new icons;
+  the turn-in line unchanged. The pick's glow: full during the pulse, then 70%, kept. Voice "Yes": no glow of ours
+  while Questie's alwaysGlowMap is on (it glows every quest, not only its focus). In game: Duskwood showed no
+  game quest pins at all, though `GetQuestsOnMap` lists classic quests, so the test is the pin (`M.GamePin`).
+  Then ("Yes"): Back clears our glow, turn-in mark; a not-ready turn-in POI is solid grey, unglowed, 32.
+  Then: Swap list click opening page pings; 2.1 s; rings: gap.
+- MM4 (14 Dec): Probed in game: the game draws a quest area (QuestPOIFrame
+  DrawBlob) only for quests with a shape (Forever's newer ones; classic quests such as 128 have none) and an empty
+  draw can't be told, so the default is "Our areas" (the mock's T3 had the Blizzard-style area).
+- 14 Dec ("I think we do need to have the glow in there"): A Questie section in the cog (only with Questie): the glow,
+  the skip.

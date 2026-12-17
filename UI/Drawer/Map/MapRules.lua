@@ -101,23 +101,31 @@ local function goalKind(g)
 end
 
 -- The quest's places: { objs = { { i, name, kind, z, pts, why, goal, gi, done } }, end = { name, z, x, y, ready } }.
--- raw: Questie's objectives; ctx: { questZone, turnin, isDungeon(z) }. Log goals with no objective are kept, no places.
+-- raw: Questie's objectives; ctx: { questZone, turnin, isDungeon(z) }. Log goals with no objective are kept, no places;
+-- Questie's extra objectives that describe no log row (`extra`) come last, matched to no goal.
 function Logic.MapPlaces(q, raw, ctx)
 	ctx = ctx or {}
 	local isDungeon = ctx.isDungeon or function()
 		return false
 	end
 	local goals = q and q.goals or {}
-	raw = raw or {}
-	local match, used = Logic.MatchGoals(raw, goals)
+	local rows, extras = {}, {}
+	for _, o in ipairs(raw or {}) do
+		local into = o.extra and extras or rows
+		into[#into + 1] = o
+	end
+	local match, used = Logic.MatchGoals(rows, goals)
 	local list = {}
-	for i, o in ipairs(raw) do
+	for i, o in ipairs(rows) do
 		list[#list + 1] = { name = o.name, kind = o.kind, spawns = o.spawns, goal = match[i] and goals[match[i]], gi = match[i] }
 	end
 	for j, g in ipairs(goals) do
 		if not used[j] then
 			list[#list + 1] = { name = g.name or g.text, kind = goalKind(g), goal = g, gi = j }
 		end
+	end
+	for _, o in ipairs(extras) do
+		list[#list + 1] = { name = o.name, kind = o.kind, spawns = o.spawns }
 	end
 	local home = ctx.questZone or (ctx.turnin and ctx.turnin.zoneID)
 	local ready = q and q.ready and true or false
@@ -132,6 +140,22 @@ function Logic.MapPlaces(q, raw, ctx)
 	local t = ctx.turnin
 	local e = t and t.zoneID and { name = t.name or "?", z = t.zoneID, x = t.x, y = t.y, ready = ready } or nil
 	return { objs = objs, ["end"] = e }
+end
+
+-- Spots ({ x, y }, 0..100) closer than `near` on a cw x ch canvas kept once (the first): a ping's twin spawns, an
+-- item and its dropper (Fix 2 of the noticeable-ping round, 17 Dec 2026).
+function Logic.MergeSpots(list, cw, ch, near)
+	local out = {}
+	for _, p in ipairs(list) do
+		local dup = false
+		for _, o in ipairs(out) do
+			dup = dup or ((o[1] - p[1]) * cw / 100) ^ 2 + ((o[2] - p[2]) * ch / 100) ^ 2 < near ^ 2
+		end
+		if not dup then
+			out[#out + 1] = p
+		end
+	end
+	return out
 end
 
 function Logic.NoPlaces(pl)

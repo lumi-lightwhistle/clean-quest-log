@@ -77,7 +77,29 @@ local function first(name, qid)
 	return type(t) == "table" and t[qid] and true or false
 end
 
--- The quest's objectives: { name, kind ("slay", "loot", "object"), spawns }, cached once Questie is ready.
+-- Spot lists ({ [zoneID] = { { x, y }, ... } }) or a db ref's ({ { "monster" | "object" | "item", id }, ... }) spawns;
+-- an item's from the creatures that drop it, else the objects (as the items objectives below).
+local REF = { monster = "npc", killcredit = "npc", object = "object" }
+local function spotsOf(spawns, refs)
+	local out = {}
+	addSpawns(out, spawns)
+	for _, ref in ipairs(list(refs)) do
+		local kind = type(ref) == "table" and type(ref[2]) == "number" and (ref[1] == "item" and "item" or REF[ref[1]])
+		if kind == "item" then
+			local from = spawnsOf(list(itemField(ref[2], "npcDrops")), "npc")
+			addSpawns(out, next(from) and from or spawnsOf(list(itemField(ref[2], "objectDrops")), "object"))
+		elseif kind then
+			local e = spawner(ref[2], kind)
+			addSpawns(out, e and e.spawns)
+		end
+	end
+	return out
+end
+
+-- The quest's objectives: { name, kind ("slay", "loot", "object", "event"), spawns[, spot] }, cached once Questie is
+-- ready. After QuestieDB's objectives, as Questie lists them (QuestieDB.GetQuest): its event (triggerEnd: an escort's
+-- or an area's end), then its extra objectives (those describing a log row as rows; the rest after, `extra`). Events
+-- and extras are `spot`: they choose the map (Fix 3, 17 Dec 2026), not a chain step's place.
 local cache = {}
 function Q.Objectives(qid)
 	local c = qid and cache[qid]
@@ -130,6 +152,21 @@ function Q.Objectives(qid)
 				local base = type(t[2]) == "number" and spawner(t[2], "npc")
 				put({ name = t[3] or (base and base.name) or name, kind = "slay", spawns = spawns }, creditFirst)
 			end
+		end
+	end
+	local te = Q.Field("Quest", qid, "triggerEnd") -- { text, spots }
+	if type(te) == "table" and type(te[2]) == "table" then
+		put({ name = te[1], kind = "event", spawns = spotsOf(te[2]), spot = true }, first("eventObjectiveFirst", qid))
+	end
+	local rows = #out + (type(o) == "table" and type(o[4]) == "table" and 1 or 0) + #list(type(o) == "table" and o[6])
+	-- Questie's rows, with reputation's (one pair, one row) and spells' (a list): they have no places
+	for _, e in ipairs(list(Q.Field("Quest", qid, "extraObjectives"))) do -- { spots?, icon, text, row, refs? }
+		if type(e) == "table" then
+			local ref = type(e[5]) == "table" and type(e[5][1]) == "table" and e[5][1][1]
+			local row = e[4] == rows + 1
+			rows = row and rows + 1 or rows
+			local kind = ref == "object" and "object" or ref == "item" and "loot" or ref and "slay" or "event"
+			out[#out + 1] = { name = e[3], kind = kind, spawns = spotsOf(e[1], e[5]), spot = true, extra = not row or nil }
 		end
 	end
 	cache[qid] = out
@@ -201,7 +238,7 @@ local function objZone(qid)
 		counts[z] = counts[z] + w
 	end
 	for _, o in ipairs(Q.Objectives(qid) or {}) do
-		for _, z in ipairs(zoneKeys(o.spawns)) do
+		for _, z in ipairs(o.spot and {} or zoneKeys(o.spawns)) do
 			add(z, 1)
 		end
 	end

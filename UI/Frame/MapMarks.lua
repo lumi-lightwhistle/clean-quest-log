@@ -136,8 +136,8 @@ local function onMap(ui)
 	return set
 end
 
--- True when map w shows the game's own quest pin for id (QuestPinTemplate's, what its PingQuestID pings): read only.
--- Not the same as a POI above: on Forever the game draws no pin for most quests it lists (in game 16 Dec 2026).
+-- The game's own quest pin for id shown on map w (QuestPinTemplate's, what its PingQuestID pings), else false: read
+-- only. Not the same as a POI above: on Forever the game draws no pin for most quests it lists (in game 16 Dec 2026).
 function M.GamePin(w, id)
 	local ok, each, t, k = pcall(w.EnumeratePinsByTemplate, w, "QuestPinTemplate")
 	if not (ok and type(each) == "function") then
@@ -145,7 +145,7 @@ function M.GamePin(w, id)
 	end
 	for pin in each, t, k do
 		if type(pin) == "table" and pin.questID == id and pin.IsShown and pin:IsShown() then
-			return true
+			return pin
 		end
 	end
 	return false

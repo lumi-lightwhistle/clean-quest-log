@@ -176,3 +176,50 @@ T.test("Questie still loading: the turn-in link says the map needs Questie and o
 	T.eq(ns.PickTurnin(), false)
 	T.eq(ns.lastToast, "The map needs Questie")
 end)
+
+T.test("escort, event and extra-objective spots choose the map (Fix 3, 17 Dec 2026); a chain step's place unchanged", function()
+	-- an escort whose quest zone is Azshara but whose end is in Westfall: Questie's triggerEnd, the only objective
+	local o = opts({ {}, {}, {} })
+	o.extra[92069].triggerEnd = { "Escort OOX-22/FE to Westfall", { [WPL] = { { 51, 52 } } } }
+	local ns = open(92069, o)
+	ns.RenderDrawer()
+	T.eq(ns.F.mapCtx.ui, WPL_UI, "the map on the escort's end")
+	local objs = ns.Questie.Objectives(92069)
+	T.eq(#objs, 1)
+	T.eq(objs[1].kind, "event")
+	T.eq(objs[1].spawns[WPL][1][2], 52, "its spot")
+	-- an extra objective describing the log's row: its own spawns, or a creature's
+	o = opts({ {}, {}, {} })
+	o.extra[92069].extraObjectives = { { { [WPL] = { { 30, 31 } } }, "Interface\\Icons\\x", "Use the Totem", 1 },
+		{ nil, "Interface\\Icons\\y", "Lure the Ghoul", 2, { { "monster", 90002 } } } }
+	ns = open(92069, o)
+	ns.RenderDrawer()
+	objs = ns.Questie.Objectives(92069)
+	T.eq(#objs, 2, "both")
+	T.eq(objs[1].name, "Use the Totem")
+	T.eq(objs[1].spawns[WPL][1][1], 30)
+	T.eq(objs[2].kind, "slay", "a creature's spot")
+	T.eq(#objs[2].spawns[AZ], 1)
+	T.eq(ns.F.mapCtx.ui, WPL_UI, "the first open objective's zone, as for any objective")
+	-- a reputation objective is one row (a pair, not a list); an item ref: its droppers' spots, a loot row; an extra
+	-- naming no row of the log comes last, out of the rows' goals
+	o = opts({ { { 90001, "Plague Wolf" } }, {}, {}, { 529, 3000 } })
+	o.extra[92069].extraObjectives = { { nil, "Interface\\Icons\\z", "Skin a pelt", 3, { { "item", 90003 } } },
+		{ { [WPL] = { { 9, 9 } } }, "Interface\\Icons\\w", "A hint", 9 } }
+	ns = open(92069, o)
+	objs = ns.Questie.Objectives(92069)
+	T.eq(#objs, 3)
+	T.eq(objs[2].extra, nil, "row 3, after the wolf's and the reputation's")
+	T.eq(objs[2].kind, "loot")
+	T.eq(#objs[2].spawns[AZ], #objs[1].spawns[AZ], "the wolf's spots, as it drops it")
+	T.eq(objs[3].extra, true, "no row of the log")
+	-- the chain's step places keep to the objectives proper (17 Dec 2026: only the map's choice changed)
+	local function at(withEvent) -- the event alone: counted, it would be the step's only place
+		o = opts({ {}, {}, {} })
+		o.extra[92069].triggerEnd = withEvent and { "Reach the shore", { [WPL] = { { 1, 1 } } } } or nil
+		ns = open(92069, o)
+		local p = ns.Questie.StepPlaces({ id = 92069 })
+		return p and p.at and p.at.name
+	end
+	T.eq(at(true), at(false), "the chain's place: the event's zone not counted")
+end)

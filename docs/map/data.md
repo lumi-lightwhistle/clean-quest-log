@@ -46,15 +46,16 @@ the Questie bridge's rewards: reputation (reputationReward) and items (LibQuesti
 - **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L149: itemInfo L151, want L170, copyItems L183, Q.PanelItems L195, Q.RepOf L219, Q.QuestRewards
   L223
 
-## Data/QuestiePlaces.lua (266 lines)
+## Data/QuestiePlaces.lua (303 lines)
 the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table (ZoneDB), and whether Questie is loaded and glows a quest on the map
   itself (the settings window's Questie rows, the map's hover glow; here because Data/Questie.lua is at its size limit). Extends...
 - **NPCs, objects and items** L13: spawner L16, itemField L24, addSpawns L28, spawnsOf L51, list L63
-- **A quest's objectives (QuestieDB's objectives: { creatures, objects, items, reputation, kill...** L68: first L70, Q.Objectives L82 (inner: put L93)
-- **Dungeons (Questie's ZoneDB)** L140: Q.IsDungeon L142, Q.Dungeon L151
-- **Where a chain step takes you (the chain panel's Route and Overview; Logic.StepAt)** L172: Q.ZoneKind L175, zoneKeys L182, objZone L194 (inner: add L196),
-  Q.StepPlaces L213 (inner: place L225), Q.ResetPlaces L244
-- **Questie itself** L250: Q.Loaded L253, Q.GlowsQuest L261
+- **A quest's objectives (QuestieDB's objectives: { creatures, objects, items, reputation, kill...** L68: first L70, spotsOf L83, Q.Objectives L104 (inner: put
+  L115)
+- **Dungeons (Questie's ZoneDB)** L177: Q.IsDungeon L179, Q.Dungeon L188
+- **Where a chain step takes you (the chain panel's Route and Overview; Logic.StepAt)** L209: Q.ZoneKind L212, zoneKeys L219, objZone L231 (inner: add L233),
+  Q.StepPlaces L250 (inner: place L262), Q.ResetPlaces L281
+- **Questie itself** L287: Q.Loaded L290, Q.GlowsQuest L298
 
 ## Data/ChainRules.lua (288 lines)
 the quest chain rules, pure (Logic's chain section): the chain generator and the drawer's open rule.

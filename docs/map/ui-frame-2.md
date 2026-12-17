@@ -11,13 +11,13 @@ Map mode's marks (MM4), on Blizzard's docked map: the selected quest's and a hov
 - **Drawing** L121: onMap L124, M.GamePin L141, drawQuest L155, drawGlow L169, draw L203 (inner: marks L214)
 - **When** L231: M.Clear L234, M.Sync L251, M.Lift L280, ns.RenderMarks L288, ns.MarkHover L294
 
-## UI/Frame/MapPing.lua (400 lines)
+## UI/Frame/MapPing.lua (394 lines)
 the turn-in on Map mode's docked map (the turn-in click round, 14 Dec 2026). The page's turn-in line (ns.PickTurnin, UI/Drawer/Pane/DrawerSlide.lua) turns the
   map to the NPC's zone and marks the NPC there: the ping   Blizzard's map ping (MapPinPingTemplate rebuilt: L.mm.ping), on every click;...
-- **(top)** L1: ns.MapPing (= P) L18
-- **The map's numbers (read only)** L27: canvas L30, level L41, pinScale L57
-- **Where** L68: pins L72 (inner: kind L74), spots L102
-- **Making** L111: build L113, sub L125, makePing L133, spot L172
-- **Drawing** L211: hideFrom L213, gap L224, draw L233, hide L275
-- **The watch** L284: stop L286, P.Tick L300, ns.PingTurnin L325
-- **A tracker click's pulse (the tracker ping round, 16 Dec 2026)** L343: P.Pulse L348, ns.PulseQuest L385, P.Stop (= stop) L400
+- **(top)** L1: ns.MapPing (= P) L19
+- **The map's numbers (read only)** L28: canvas L31, level L42, pinScale L58
+- **Where** L69: pins L73 (inner: kind L75), spots L103
+- **Making** L116: build L118, sub L130, makePing L138, spot L177
+- **Drawing** L216: hideFrom L218, draw L229, hide L270
+- **The watch** L279: stop L281, P.Tick L295, ns.PingTurnin L320
+- **A tracker click's pulse (the tracker ping round, 16 Dec 2026)** L338: P.Pulse L343, ns.PulseQuest L379, P.Stop (= stop) L394

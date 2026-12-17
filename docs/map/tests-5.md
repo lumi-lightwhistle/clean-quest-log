@@ -36,7 +36,7 @@ pagefx: the page's ink against the mock (index.html 263-268; tests/fixtures/boxe
 - L305 the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page
 - L325 the scroll bars fade in softly and are gone at once when the pointer leaves
 
-### tests/test_places.lua (178 lines, 6 tests)
+### tests/test_places.lua (225 lines, 7 tests)
 places: the selected quest's place for Map mode's map (UI/Frame/MapPlace.lua's ns.MapContext): Questie's places through either data path and in Questie's own
   order, a dungeon's entrance, the picked place and zone dropped when they go, and the page's turn-in line picking the turn-in (the map on...
 - L53 Questie's own reordering: an objects-first quest lists its object first
@@ -45,6 +45,7 @@ places: the selected quest's place for Map mode's map (UI/Frame/MapPlace.lua's n
 - L132 the page's turn-in line: the map icon on its left; a click picks the turn-in, the map on its zone
 - L153 the turn-in line under the pointer: hot blue, the icon lit, never underlined; a tooltip says what a click does
 - L173 Questie still loading: the turn-in link says the map needs Questie and opens nothing
+- L180 escort, event and extra-objective spots choose the map (Fix 3, 17 Dec 2026); a chain step's place unchanged
 
 ### tests/test_random.lua (161 lines, 1 tests)
 random: a few short sessions of random steps, weighted toward what users do most and seeded, so every run (on any machine) takes the same steps: clicking list
