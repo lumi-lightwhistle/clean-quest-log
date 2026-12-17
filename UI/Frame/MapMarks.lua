@@ -9,8 +9,9 @@
 -- ours on the map's canvas (WorldMapFrame.ScrollContainer.Child, so the marks pan and zoom with the art), made on the
 -- first docked draw, taking no mouse, at the game's own blob level (over the art and fog, under every pin).
 -- db.mapHover "off": nothing for the hover. Blizzard's POI buttons, its super-tracked blob and Questie's pins and
--- settings are the game's and Questie's: never touched. Of WorldMapFrame only read-only getters are called (GetMapID,
--- the canvas and its size).
+-- settings are the game's and Questie's: never touched here (the one exception, other quests' Questie icons dimmed
+-- while a quest is open, is UI/Frame/MapDim.lua's, synced from here). Of WorldMapFrame only read-only getters are
+-- called (GetMapID, the canvas and its size).
 -- Drawn only while the map is docked (ns.MapDock.saved) and shows the quest's zone (GetMapID() == ctx.ui); checked by
 -- D.Render and each frame by D.Tick (UI/Frame/MapDockWatch.lua), redrawn only when something it draws from changed.
 local _, ns = ...
@@ -233,6 +234,7 @@ end
 -- Hides ours (the map shut, released, or on another zone); drop: forget the hovered row too (the window shut).
 function M.Clear(drop)
 	if drop then
+		ns.MapDim.Restore() -- the map released or the window shut: Questie's icons as it left them (MapDim.lua)
 		M.hover = nil
 		if ns.MapPing.mode == "pulse" then
 			ns.MapPing.Stop() -- a pulse still waiting: none when the window opens again
@@ -257,7 +259,10 @@ function M.Sync(ctx, force)
 	if child and ns.MapPing.mode == "pulse" and not ns.Try("map ping", ns.MapPing.Pulse) then
 		ns.Try("map ping", ns.MapPing.Stop)
 	end
-	local id = child and ctx and ctx.ui and w:GetMapID()
+	local sel = ns.SwapView() ~= "list" and ctx and ctx.sel or nil -- Swap's Back: no pick marks (the user, 16 Dec 2026)
+	local map = child and (sel or ctx and ctx.ui) and w:GetMapID() or nil
+	ns.MapDim.Sync(child and sel or nil, map) -- other quests' Questie icons dimmed, on whatever map shows (MapDim.lua)
+	local id = child and ctx and ctx.ui and map
 	if not (id and id == ctx.ui) then
 		M.Clear()
 		return
@@ -265,7 +270,6 @@ function M.Sync(ctx, force)
 	local cw, ch = child:GetWidth(), child:GetHeight()
 	local hov = ns.MapHover() == "on" and M.hover or nil
 	local st = ns.SuperTracked() -- read each tick (the game draws that one's area itself): a change redraws
-	local sel = ns.SwapView() ~= "list" and ctx.sel or nil -- Swap's Back: no pick marks (the user, 16 Dec 2026)
 	if not force and last.id == id and last.sel == sel and last.model == ns.M and last.hover == hov
 		and last.w == cw and last.h == ch and last.st == st then
 		return

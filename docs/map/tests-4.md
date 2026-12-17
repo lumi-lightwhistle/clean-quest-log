@@ -77,29 +77,34 @@ maprules: the quest's places, pure rules (build 3; UI/Drawer/Map/MapRules.lua): 
 - L44 MapPlaces: the quest's zone first, else the zone with most points; a dungeon is inside; goals kept
 - L81 NoPlaces, MapZones and MapZone: what the map shows when nothing is chosen
 
-### tests/test_marks.lua (923 lines, 23 tests)
+### tests/test_marks.lua (1170 lines, 28 tests)
 marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest areas on Blizzard's docked map (UI/Frame/MapMarks.lua), the picked quest and a
   hovered list row's quest alike. The setting (db.mapAreas) saved and validated, the old fields cleared, "bz" without Questie; its choice,...
-- L166 the setting: one choice, validated, unset until picked; the old fields cleared; without Questie bz
-- L197 Map: quest areas with Questie / Blizzard / Both, redrawn at once; the hover mark; the Zoom note
-- L223 the settings window without Questie: quest areas greyed on Blizzard's, the game's area; no error
-- L239 blob: our QuestPOIFrame at the quest's map draws the pick, Blizzard's textures and alphas
-- L261 a quest the game has no POI for on this map: no area at all (never a wrong one)
-- L266 hover with the game's areas: a quest row under the pointer shows its area, dimmer than the pick; off: nothing
-- L295 a row hover reaches the map on its next tick, once however many rows the pointer crossed; locked, too
-- L320 each choice draws the pick and the hover the same way: Questie glow, Blizzard area, Both
-- L356 glow: capped at L.mm.marks.max a draw, the pick's and the hover's together
-- L381 Questie's own glow: none of ours while its "Map Icons Glow" is on (it glows every quest's icons); read only
-- L418 the game's super-tracked quest: no area of ours for it (either API form, redrawn on change); none present
-- L451 no Questie: the game's areas whatever is saved, never a glow; nothing of Questie's at all: nothing; no error
-- L485 another zone browsed: ours hidden; back on the quest's zone: redrawn; released or not docked: none
-- L560 the turn-in line: the NPC pinged the game's way, its glow kept; browsed away and clicked: the map back, pinged
-- L611 Questie's finisher pins: the ping on each (read only), no POI of ours; its minimap twin, hidden and others' not
-- L683 a tracker click, no pin of the game's: a soft pulse on each of Questie's icons; the glow full, then 70%
-- L732 Swap's Back: the pick's glow and the turn-in mark leave the map; the list's hover still glows; the page: back
-- L755 a pulse's rings: bold alone, soft in a crowd; icons on or near one spot one ring (the crowded-quests round)
-- L784 crowd rings: bold where no other spot is within a bold ring; shrunk to the gap; fainter the more there are
-- L806 Swap: a list click that opens the page pulses as a tracker click does
-- L820 a tracker click where the game shows its own pin: one full ring on Blizzard's pin, none on Questie's (Fix 1)
-- L851 a tracker click with the window shut: Esc before the map shows drops it; a late map plays none
-- L883 ready to hand in: the full ping on Questie's finisher pins only; no pins: none later; a pick or shut: gone
+- L168 the setting: one choice, validated, unset until picked; the old fields cleared; without Questie bz
+- L199 Map: quest areas with Questie / Blizzard / Both, redrawn at once; the hover mark; the Zoom note
+- L225 the settings window without Questie: quest areas greyed on Blizzard's, the game's area; no error
+- L241 blob: our QuestPOIFrame at the quest's map draws the pick, Blizzard's textures and alphas
+- L263 a quest the game has no POI for on this map: no area at all (never a wrong one)
+- L268 hover with the game's areas: a quest row under the pointer shows its area, dimmer than the pick; off: nothing
+- L297 a row hover reaches the map on its next tick, once however many rows the pointer crossed; locked, too
+- L322 each choice draws the pick and the hover the same way: Questie glow, Blizzard area, Both
+- L358 glow: capped at L.mm.marks.max a draw, the pick's and the hover's together
+- L383 Questie's own glow: none of ours while its "Map Icons Glow" is on (it glows every quest's icons); read only
+- L420 the game's super-tracked quest: no area of ours for it (either API form, redrawn on change); none present
+- L453 no Questie: the game's areas whatever is saved, never a glow; nothing of Questie's at all: nothing; no error
+- L487 another zone browsed: ours hidden; back on the quest's zone: redrawn; released or not docked: none
+- L562 the turn-in line: the NPC pinged the game's way, its glow kept; browsed away and clicked: the map back, pinged
+- L613 Questie's finisher pins: the ping on each (read only), no POI of ours; its minimap twin, hidden and others' not
+- L685 a tracker click, no pin of the game's: a soft pulse on each of Questie's icons; the glow full, then 70%
+- L734 Swap's Back: the pick's glow and the turn-in mark leave the map; the list's hover still glows; the page: back
+- L757 a pulse's rings: bold alone, soft in a crowd; icons on or near one spot one ring (the crowded-quests round)
+- L786 crowd rings: bold where no other spot is within a bold ring; shrunk to the gap; fainter the more there are
+- L808 Swap: a list click that opens the page pulses as a tracker click does
+- L822 a tracker click where the game shows its own pin: one full ring on Blizzard's pin, none on Questie's (Fix 1)
+- L853 a tracker click with the window shut: Esc before the map shows drops it; a late map plays none
+- L885 ready to hand in: the full ping on Questie's finisher pins only; no pins: none later; a pick or shut: gone
+- L1002 dim others: while a quest's page is open, other quests' Questie icons at 35%, the open quest's full
+- L1025 dim others: Questie's redraws and reused icons are set again on the next walk; a lifted icon back on the map keeps its own alpha
+- L1077 dim others: the open quest out of Questie's focus fade (its FadeIn), faded back on restore; others it faded stay at 30%
+- L1104 dim others' setting: on by default, its tick box under Map; off restores every icon at once, on dims again; greyed when Questie can't be dimmed
+- L1142 dim others fails safe: another Questie major, its pieces gone or an error: nothing dimmed, all restored

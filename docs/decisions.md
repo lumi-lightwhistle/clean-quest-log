@@ -19,6 +19,8 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `page.md`: the quest page: title, type, goals, turn-in and chain lines, dividers, the button strip.
 - `page-rewards.md`: the page's rewards: medallions, ink rows, the pinned block, its plate.
 - `xp-bar.md`: the XP bar and its tooltip.
+- `map-dim.md`: other quests' Questie icons dimmed while a quest is open; Questie's alpha, the one exception to
+  read-only.
 - `chain.md`: the chain pane: rows, XP, beads and rail, the step line, the party, the chain over the map.
 - `chain-panel.md`: the selection panel: a picked step, items, chips, the party on a step, its motion.
 - `chain-tabs.md`: the chain's tabs (Overview, Route, Rewards, XP & Rep) and the drawer's rounds.
@@ -98,4 +100,5 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - The party pill on quest rows (17 Dec 2026): `party.md`.
 - Auto-open chains, the map's chain button gone, the Back bar's first-time tip (17 Dec 2026): `chain.md`.
 - Map icons: the first-open question (17 Dec 2026): `app.md`.
+- Other quests dimmed (17 Dec 2026): `map-dim.md`.
 - Design rounds rejected or still open (12-15 Dec 2026): `process.md`.

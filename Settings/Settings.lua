@@ -74,9 +74,9 @@ local function validate(db)
 	-- game's), and the list's hover (unset: on).
 	db.mapAreas = MAP_AREAS[db.mapAreas] and db.mapAreas or nil
 	db.mapHover = db.mapHover == "off" and "off" or nil
-	-- The settings window's own (15 Dec 2026, the user's pick): unset = today's look and feel. The XP bar, two sounds
-	-- and the window's section links off (false); the scale and the quest spacing in range.
-	for _, key in ipairs({ "xpShow", "soundWindow", "soundFocus", "showSections" }) do
+	-- On unless false (the settings window, 15 Dec 2026; dimming, 17 Dec): the XP bar, two sounds, the section links,
+	-- other quests dimmed. Scale and spacing in range.
+	for _, key in ipairs({ "xpShow", "soundWindow", "soundFocus", "showSections", "dimOthers" }) do
 		if db[key] ~= false then
 			db[key] = nil
 		end
@@ -225,6 +225,8 @@ local PICKS = {
 	-- Auto-open chains (UI/Frame/MapChain.lua, the tick box UI/Frame/SwapBar.lua; the user, 17 Dec 2026): off by
 	-- default; on, every quest opened shows its chain. ns.SetAutoChain draws.
 	autoChain = { bool = false },
+	-- Other quests dimmed (UI/Frame/MapDim.lua, 17 Dec 2026).
+	dimOthers = { bool = true, redraw = "RenderMarks" },
 }
 
 -- The settings window's sliders: min, max, step, default; redraw always. The window's scale in % (ns.ApplyScale) and
@@ -347,6 +349,8 @@ ns.ShowSections = getter("showSections")
 ns.SetShowSections = setter("showSections")
 ns.RepMedal = getter("repMedal")
 ns.SetRepMedal = setter("repMedal")
+ns.DimOthers = getter("dimOthers")
+ns.SetDimOthers = setter("dimOthers")
 ns.AutoChain = getter("autoChain")
 local setAutoChain = setter("autoChain")
 -- Saves the switch, then the chain opens for the quest shown (on) and the tick box and Options agree.

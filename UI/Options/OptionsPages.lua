@@ -73,6 +73,11 @@ ns.OPTION_PAGES = {
 			{ kind = "icons", label = "Quest icons on the map",
 				note = "Questie's, the game's or both", light = "map",
 				questie = true, needs = QUESTIE .. ". Without it, the game's own icons show" },
+			-- UI/Frame/MapDim.lua; the user, 17 Dec 2026: on by default
+			with({ kind = "toggle", label = "Dim other quests' icons",
+				note = "While a quest is open, other quests' Questie icons show faint", light = "map", questie = true,
+				gate = ns.Questie.CanDim, needs = "Needs Questie 12: other versions' icons can't be dimmed" },
+				ns.DimOthers, ns.SetDimOthers),
 		} },
 		{ t = "Quest areas", rows = {
 			with({ kind = "choice", label = "Show quest areas with",

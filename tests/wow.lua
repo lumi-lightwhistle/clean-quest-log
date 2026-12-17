@@ -42,6 +42,7 @@ function WOW.Reset()
 	WOW.rewardData, WOW.loadRequests = {}, {}
 	WOW.player = { level = 56, xp = 7802, max = 187900, faction = "Alliance", maxLevel = 60 }
 	WOW.addons = {}
+	WOW.addonMeta = {} -- C_AddOns.GetAddOnMetadata's answers: { [addon] = { [field] = value } }
 	WOW.inGroup = false
 	WOW.party = {} -- the other members: { name, full, quests = { [id] = true } } (C_QuestLog.IsUnitOnQuest's answer)
 	WOW.missingAtlas = {}
@@ -1477,6 +1478,10 @@ end
 C_AddOns = {}
 function C_AddOns.IsAddOnLoaded(name)
 	return WOW.addons[name] and true or false
+end
+function C_AddOns.GetAddOnMetadata(name, field)
+	local m = WOW.addonMeta[name]
+	return m and m[field]
 end
 function GetPhysicalScreenSize()
 	return 2560, 1440

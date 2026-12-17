@@ -86,13 +86,15 @@ local function fakeMap()
 end
 
 -- The window shown with 92069 selected, Blizzard's map docked; its page open (the pick's marks show only with it,
--- UI/Frame/MapMarks.lua) unless list: the list, as the window opens.
-local function dockOpen(db, onMap, list)
+-- UI/Frame/MapMarks.lua) unless list: the list, as the window opens. before(): run once the fake Questie and map are
+-- made, before the add-on loads; its result is returned third.
+local function dockOpen(db, onMap, list, before)
 	T.MockLog()
 	local w = fakeMap()
 	WOW.questsOnMap[AZ_UI] = onMap or {}
 	local F = T.FakeQuestie({ zones = { ui = { [AZ] = AZ_UI, [DESO] = DESO_UI } }, extra = extra() })
 	places(F)
+	local extra = before and before()
 	local ns = T.Load({ db = db, cdb = { selected = 92069, drawerWant = true } })
 	ns.Show()
 	if not list then
@@ -101,7 +103,7 @@ local function dockOpen(db, onMap, list)
 	w.deliver()
 	w.deliver()
 	T.ok(ns.MapDock.Docked(), "docked")
-	return ns, w
+	return ns, w, extra
 end
 
 local function blob(ns, kind)
@@ -920,4 +922,249 @@ T.test("ready to hand in: the full ping on Questie's finisher pins only; no pins
 	CleanQuestLog.OpenQuest(92069)
 	ns.Hide()
 	T.eq(ns.MapPing.mode, nil, "shut: dropped")
+end)
+
+----------------------------------------
+-- Other quests dimmed (UI/Frame/MapDim.lua; the user's picks, 17 Dec 2026: "Dim others, other quests at 35%, while a
+-- quest is open"; the one exception to "Questie is read-only": its map icons' frame alpha)
+----------------------------------------
+-- Questie 12's world-map icons placed on the docked map, as its HereBeDragons layer lists them: { name, quest id,
+-- Type[, fields] }; each with Questie's FadeIn / FadeOut (its focus fade on the texture, counted). Returns the icons by
+-- name and the placed set (add or remove to place or lift one).
+local function dimIcons(list, opts)
+	opts = opts or {}
+	WOW.addonMeta.Questie = { Version = opts.version or "12.21.0" }
+	Questie.db = { profile = { iconFadeLevel = 0.3 } }
+	local child, by, placed = WorldMapFrame.ScrollContainer.Child, {}, {}
+	for _, p in ipairs(list) do
+		local f = CreateFrame("Button", p[1], child)
+		f.data = { Id = p[2], Type = p[3], QuestData = { FadeIcons = p[4] and p[4].fadeIcons } }
+		f.fadeIns, f.fadeOuts = 0, 0
+		function f.FadeIn(self)
+			self.faded, self.fadeIns = nil, self.fadeIns + 1
+		end
+		function f.FadeOut(self)
+			self.faded, self.fadeOuts = true, self.fadeOuts + 1
+		end
+		for k, v in pairs(p[4] or {}) do
+			if k ~= "fadeIcons" then
+				f[k] = v
+			end
+		end
+		by[p[1]], placed[f] = f, true
+	end
+	local hbd = { EnumerateWorldMapIcons = function()
+		if opts.broken then
+			error("gone")
+		end
+		return pairs(placed)
+	end }
+	local old = QuestieLoader.ImportModule
+	QuestieLoader.ImportModule = function(self, m)
+		if m == "HBDPins" then
+			return not opts.noModule and hbd or nil
+		end
+		return old(self, m)
+	end
+	return { by = by, placed = placed }
+end
+
+-- The window open with Questie's icons (dimIcons) made before the add-on loads: ns, by, placed, the map.
+local function dimOpen(list, opts)
+	local ns, w, d = dockOpen(nil, nil, nil, function()
+		return dimIcons(list, opts)
+	end)
+	return ns, d.by, d.placed, w
+end
+
+-- The docked map's next walk: MapDim walks every 6 docked ticks.
+local function walks(n)
+	for _ = 1, 6 * (n or 1) do
+		WOW.NextFrame()
+	end
+end
+
+-- Every icon's frame alpha, by name, rounded.
+local function alphas(by)
+	local out = {}
+	for name, f in pairs(by) do
+		out[name] = math.floor(f:GetAlpha() * 1000 + 0.5) / 1000
+	end
+	return out
+end
+
+local DIM_ICONS = {
+	{ "QF1", 92069, "monster" }, { "QF2", 92069, "complete" },
+	{ "QF3", 6805, "monster" }, { "QF4", 6805, "available" }, { "QF5", 3509, "complete" },
+	{ "QF6", 6805, "monster", { miniMapIcon = true } }, { "QF7", 6805, "manual", { isManualIcon = true } },
+}
+
+T.test("dim others: while a quest's page is open, other quests' Questie icons at 35%, the open quest's full", function()
+	local ns, by = dimOpen(DIM_ICONS)
+	by.QF5:SetAlpha(0.5) -- Questie's own: a party member's objective (set before our first walk by Questie's draw)
+	ns.MapDim.Restore()
+	walks()
+	T.same(alphas(by), { QF1 = 1, QF2 = 1, QF3 = 0.35, QF4 = 0.35, QF5 = 0.175, QF6 = 1, QF7 = 1 },
+		"the open quest's full; another quest's objective, giver, turn-in at 35% (of Questie's own alpha); its minimap twin and the town icon untouched")
+	T.eq(ns.C.mapDim, 0.35)
+	-- another quest opened: the two swap
+	ns.SelectQuest(6805)
+	WOW.NextFrame()
+	T.same(alphas(by), { QF1 = 0.35, QF2 = 0.35, QF3 = 1, QF4 = 1, QF5 = 0.175, QF6 = 1, QF7 = 1 }, "the open quest changed: at once")
+	-- Back: as Questie left them
+	ns.SwapBack()
+	WOW.NextFrame()
+	T.same(alphas(by), { QF1 = 1, QF2 = 1, QF3 = 1, QF4 = 1, QF5 = 0.5, QF6 = 1, QF7 = 1 }, "Back: restored")
+	ns.OpenSwap()
+	walks()
+	T.same(alphas(by).QF1, 0.35, "the page again: dimmed again")
+	ns.Hide()
+	T.same(alphas(by), { QF1 = 1, QF2 = 1, QF3 = 1, QF4 = 1, QF5 = 0.5, QF6 = 1, QF7 = 1 }, "the window shut: restored")
+end)
+
+T.test("dim others: Questie's redraws and reused icons are set again on the next walk; a lifted icon back on the map keeps its own alpha", function()
+	local ns, by, placed, w = dimOpen(DIM_ICONS)
+	walks()
+	T.same(alphas(by).QF3, 0.35)
+	-- Questie redraws QF3 (progress): a new draw, its alpha set to 1 by Questie; QF1's frame reused for another quest
+	by.QF3.data = { Id = 6805, Type = "monster", QuestData = {} }
+	by.QF3:SetAlpha(1)
+	by.QF1.data = { Id = 3509, Type = "monster", QuestData = {} }
+	by.QF1:SetAlpha(1)
+	WOW.NextFrame()
+	T.same(alphas(by).QF3, 1, "not walked every frame")
+	walks()
+	T.same(alphas(by).QF3, 0.35, "Questie's redraw: dimmed again")
+	T.same(alphas(by).QF1, 0.35, "a reused icon now another quest's: dimmed")
+	-- a new icon placed by Questie's draw queue
+	local f = CreateFrame("Button", "QF8", WorldMapFrame.ScrollContainer.Child)
+	f.data, f.fadeIns = { Id = 92069, Type = "item", QuestData = {} }, 0
+	f:SetAlpha(1)
+	placed[f], by.QF8 = true, f
+	walks()
+	T.same(alphas(by).QF8, 1, "the open quest's new icon: full")
+	-- QF4 off the map (another zone browsed) and back: its own alpha stays Questie's, not ours twice over
+	placed[by.QF4] = nil
+	walks()
+	placed[by.QF4] = true
+	walks()
+	T.same(alphas(by).QF4, 0.35, "back on the map: 35%, not 35% of 35%")
+	-- another map shown: its icons dimmed at once, not a walk later
+	local f = CreateFrame("Button", "QF9", WorldMapFrame.ScrollContainer.Child)
+	f.data = { Id = 3509, Type = "monster", QuestData = {} }
+	f:SetAlpha(1)
+	placed[f], by.QF9 = true, f
+	w.mapID = 947
+	WOW.NextFrame()
+	T.same(alphas(by).QF9, 0.35, "another map: its icons dimmed at once")
+	w.mapID = AZ_UI
+	WOW.NextFrame()
+	-- QF4 off the shown map at Back: restored all the same
+	placed[by.QF4] = nil
+	ns.SwapBack()
+	WOW.NextFrame()
+	T.same(alphas(by).QF4, 1, "restored to Questie's own, off the shown map too")
+	-- Questie redrew QF3 while dimmed and we restore after: its new alpha stands
+	ns.OpenSwap()
+	walks()
+	by.QF3.data = { Id = 6805, Type = "monster", QuestData = {} }
+	by.QF3:SetAlpha(0.5)
+	ns.SwapBack()
+	WOW.NextFrame()
+	T.same(alphas(by).QF3, 0.5, "Questie's own redraw left as it is")
+end)
+
+T.test("dim others: the open quest out of Questie's focus fade (its FadeIn), faded back on restore; others it faded stay at 30%", function()
+	-- Questie's focus on another quest (its "follow super tracking"): every log quest but that one faded
+	local ns, by = dimOpen({ { "QF1", 92069, "monster", { faded = true, fadeIcons = true } },
+		{ "QF2", 92069, "complete", { fadeIcons = true } },
+		{ "QF3", 6805, "monster", { faded = true, fadeIcons = true } }, { "QF4", 3509, "monster" } })
+	walks()
+	T.eq(by.QF1.fadeIns, 1, "the open quest's faded icon: Questie's own FadeIn")
+	T.eq(by.QF1.faded, nil)
+	T.same(alphas(by), { QF1 = 1, QF2 = 1, QF3 = 1, QF4 = 0.35 },
+		"another quest Questie faded to 30% left there (never fainter); one it didn't: 35%")
+	walks()
+	T.eq(by.QF1.fadeIns, 1, "once")
+	ns.SwapBack()
+	WOW.NextFrame()
+	T.eq(by.QF1.fadeOuts, 1, "restored: Questie's fade back, as Questie wants it (FadeIcons)")
+	T.eq(by.QF2.fadeOuts, 0, "a turn-in, never faded by Questie: left")
+	T.eq(by.QF3.fadeOuts, 0, "not ours to fade")
+	-- Questie's focus cleared while the page is open (its UnFocus: FadeIcons off): Back fades nothing back
+	ns.OpenSwap()
+	walks()
+	T.eq(by.QF1.fadeIns, 2, "the page again: lit again")
+	by.QF1.data.QuestData.FadeIcons = nil
+	ns.SwapBack()
+	WOW.NextFrame()
+	T.eq(by.QF1.fadeOuts, 1, "no FadeOut of ours: Questie no longer fades it")
+end)
+
+T.test("dim others' setting: on by default, its tick box under Map; off restores every icon at once, on dims again; greyed when Questie can't be dimmed", function()
+	local ns, by = dimOpen(DIM_ICONS)
+	walks()
+	T.eq(ns.DimOthers(), true, "on by default")
+	T.same(alphas(by).QF3, 0.35)
+	ns.F.cog:Click()
+	WOW.Advance(0.1)
+	local r = T.SettingRow(ns, "Dim other quests' icons")
+	T.ok(r and not r.blocker:IsShown(), "Questie 12: the tick box usable")
+	r:Click()
+	T.eq(ns.DimOthers(), false, "off")
+	T.eq(ns.db.dimOthers, false, "saved (account-wide)")
+	T.same(alphas(by), { QF1 = 1, QF2 = 1, QF3 = 1, QF4 = 1, QF5 = 1, QF6 = 1, QF7 = 1 }, "off: every icon restored at once")
+	walks(2)
+	T.same(alphas(by).QF3, 1, "off: none dimmed later")
+	r:Click()
+	T.eq(ns.DimOthers(), true, "on again")
+	T.same(alphas(by).QF3, 0.35, "on: dimmed at once")
+	ns.Hide()
+	-- a saved off loads off
+	local ns2, _, d2 = dockOpen({ dimOthers = false }, nil, nil, function()
+		return dimIcons(DIM_ICONS)
+	end)
+	walks()
+	T.eq(ns2.DimOthers(), false)
+	T.same(alphas(d2.by).QF3, 1, "saved off: nothing dimmed")
+	ns2.Hide()
+	-- another Questie major: greyed, with what it needs on hover
+	ns, by = dimOpen(DIM_ICONS, { version = "13.0.0" })
+	ns.F.cog:Click()
+	WOW.Advance(0.1)
+	r = T.SettingRow(ns, "Dim other quests' icons")
+	T.ok(r.blocker:IsShown() and math.abs(r:GetAlpha() - 0.4) < 1e-6, "Questie 13: greyed")
+	r.blocker:GetScript("OnEnter")(r.blocker)
+	T.ok(GameTooltip:IsShown(), "the tooltip says what it needs")
+	r.blocker:GetScript("OnLeave")(r.blocker)
+end)
+
+T.test("dim others fails safe: another Questie major, its pieces gone or an error: nothing dimmed, all restored", function()
+	local ns, by = dimOpen(DIM_ICONS, { version = "13.0.0" })
+	walks()
+	T.same(alphas(by).QF3, 1, "Questie 13: not dimmed")
+	ns.Hide()
+	ns, by = dimOpen(DIM_ICONS, { noModule = true })
+	walks()
+	T.same(alphas(by).QF3, 1, "no HereBeDragons pins module: not dimmed")
+	ns.Hide()
+	ns, by = dimOpen(DIM_ICONS, { broken = true })
+	walks()
+	T.same(alphas(by).QF3, 1, "its list errors: not dimmed")
+	ns.Hide()
+	ns, by = dimOpen(DIM_ICONS)
+	walks()
+	T.same(alphas(by).QF3, 0.35)
+	-- an icon that errors mid-walk (a new draw whose frame is broken): off for the session, everything restored
+	T.errorsExpected = true
+	by.QF4.data = { Id = 6805, Type = "available", QuestData = {} }
+	by.QF4.GetAlpha = function()
+		error("broken")
+	end
+	walks()
+	T.eq(ns.MapDim.off, true, "off after an error")
+	T.same(alphas({ QF3 = by.QF3, QF5 = by.QF5 }), { QF3 = 1, QF5 = 1 }, "the others restored")
+	T.eq(ns.errors[1] and ns.errors[1].area, "map dim", "the error kept")
+	walks()
+	T.same(alphas({ QF3 = by.QF3 }).QF3, 1, "stays off")
 end)

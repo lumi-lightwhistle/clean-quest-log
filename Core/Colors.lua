@@ -188,6 +188,9 @@ ns.C = {
 	-- the glows' alphas: the pick's at rest, full (`pulse`) while a tracker click's pulse plays (the user's picks, 16 Dec
 	-- 2026: "stays, faint", 70%); a hovered row's
 	markGlowAlpha = { pick = 0.7, pulse = 1, hover = 0.7 },
+	-- Other quests' Questie icons on the docked map while a quest is open (UI/Frame/MapDim.lua; the user's pick, 17 Dec
+	-- 2026: "Dim others, other quests at 35%")
+	mapDim = 0.35,
 	-- The map-icons question (UI/Frame/MapAsk.lua; its prototype, 17 Dec 2026): the dim over the map, the help line,
 	-- a card's rim (rest, hover; picked: the game's gold), its lines and the warning that a pick reaches every
 	-- character, the Recommended tag's words (on gold) and "Not now"

@@ -366,6 +366,7 @@ T.test("without Questie: quest areas, the reputation medallion and the chain gre
 	T.ok(greyed(row(ns, "Show quest areas with")), "quest areas greyed")
 	T.eq(seg(row(ns, "Show quest areas with"), "Blizzard").fill:IsShown(), true, "Blizzard lit")
 	T.ok(greyed(row(ns, "Reputation medallion")), "the reputation medallion greyed: Questie its only source")
+	T.ok(greyed(row(ns, "Dim other quests' icons")), "dimming other quests' icons greyed: they are Questie's")
 	for _, label in ipairs({ "Where it opens", "Step detail", "Show it on", "Markers", "XP on each step" }) do
 		T.ok(greyed(row(ns, label)), label .. " greyed")
 	end

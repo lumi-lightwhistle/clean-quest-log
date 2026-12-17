@@ -192,6 +192,19 @@ function Logic.PulseLooks(list, cw, ch, k, soft, A)
 	return out
 end
 
+-- One Questie map icon's frame alpha while a quest is open (UI/Frame/MapDim.lua): base, Questie's own (1, or 0.5 for a
+-- party member's objective); mine: the open quest's (full); else k of it, counting a fade Questie already gave the icon
+-- (its focus fade, `faded` at level lvl) so another quest ends at k overall, never fainter.
+function Logic.DimAlpha(base, mine, faded, lvl, k)
+	if mine then
+		return base
+	end
+	if faded and type(lvl) == "number" and lvl > 0 then
+		return base * min(1, k / lvl)
+	end
+	return base * k
+end
+
 function Logic.NoPlaces(pl)
 	if pl["end"] then
 		return false

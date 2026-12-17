@@ -1,6 +1,7 @@
 -- Clean Quest Log: the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table
--- (ZoneDB), and whether Questie is loaded and glows a quest on the map itself (the settings window's Questie rows,
--- the map's hover glow; here because Data/Questie.lua is at its size limit). Extends ns.Questie. Every read is
+-- (ZoneDB), whether Questie is loaded and glows a quest on the map itself (the settings window's Questie rows, the
+-- map's hover glow), and its placed map icons (UI/Frame/MapDim.lua); here because Data/Questie.lua is at its size
+-- limit. Extends ns.Questie. Every read is
 -- pcall'd or rawget'd; nothing is cached until Questie is ready.
 local _, ns = ...
 local Q = ns.Questie
@@ -284,20 +285,84 @@ function Q.ResetPlaces()
 end
 
 ----------------------------------------
--- Questie itself: loaded, and glowing a quest's map icons on its own
+-- Questie itself: loaded, glowing a quest's map icons on its own, its fade level and its placed map icons
 ----------------------------------------
 -- True when Questie (the add-on, not its database alone) is loaded: the settings window's Questie rows work.
 function Q.Loaded()
 	return type(rawget(_G, "Questie")) == "table"
 end
 
--- True when Questie keeps quest id's map icons glowing itself: its "Map Icons Glow" option (Questie.db.profile
--- .alwaysGlowMap, on by default) glows every quest's objective icons (QuestieFrame.lua's _ApplyBaseGlow), not only its
--- tracker's focused one (the tracker ping round, 16 Dec 2026: ours sat on Questie's for nearly every pick). Read only,
--- through rawget (indexing an AceDB database can make a section): nothing written.
-function Q.GlowsQuest(id)
+-- Questie's profile (Questie.db.profile), read through rawget (indexing an AceDB database can make a section): nothing
+-- written. nil when there is none.
+local function profile()
 	local qt = rawget(_G, "Questie")
 	local db = type(qt) == "table" and rawget(qt, "db")
 	local prof = type(db) == "table" and rawget(db, "profile")
-	return id ~= nil and type(prof) == "table" and rawget(prof, "alwaysGlowMap") and true or false
+	return type(prof) == "table" and prof or nil
+end
+
+-- True when Questie keeps quest id's map icons glowing itself: its "Map Icons Glow" option (Questie.db.profile
+-- .alwaysGlowMap, on by default) glows every quest's objective icons (QuestieFrame.lua's _ApplyBaseGlow), not only its
+-- tracker's focused one (the tracker ping round, 16 Dec 2026: ours sat on Questie's for nearly every pick). Read only.
+function Q.GlowsQuest(id)
+	local prof = profile()
+	return id ~= nil and prof ~= nil and rawget(prof, "alwaysGlowMap") and true or false
+end
+
+-- Questie's "Icon fade level" (profile.iconFadeLevel, 0.3 by default): how faint its focus fade leaves another quest's
+-- icons. Read only; nil when unknown.
+function Q.FadeLevel()
+	local prof = profile()
+	local v = prof and rawget(prof, "iconFadeLevel")
+	return type(v) == "number" and v or nil
+end
+
+-- The Questie version UI/Frame/MapDim.lua was made against (12.21.0, 17 Dec 2026): its major only. Another major, or a
+-- module or function it reads gone, and nothing is dimmed (docs/decisions/map-dim.md).
+Q.DIM_MAJOR = "12"
+local mapIcons -- Questie's HereBeDragons pins module (HBDPins) once found; false: not this Questie
+
+-- Questie's pins module when this Questie's icons can be dimmed, else nil. The version and the module are looked up
+-- until found, or once Questie is ready (Questie.API.isReady): then kept.
+local function pins()
+	if mapIcons == nil then
+		local qt = rawget(_G, "Questie")
+		local api = type(qt) == "table" and rawget(qt, "API")
+		if type(api) == "table" and rawget(api, "isReady") then
+			mapIcons = false
+		end
+		local loader = rawget(_G, "QuestieLoader")
+		local meta = C_AddOns and C_AddOns.GetAddOnMetadata
+		local okv, v = false, nil
+		if meta then
+			okv, v = ns.CallOut("Questie", meta, "Questie", "Version")
+		end
+		if okv and type(v) == "string" and v:match("^(%d+)%.") == Q.DIM_MAJOR and type(loader) == "table"
+			and type(loader.ImportModule) == "function" then
+			local ok, hbd = ns.CallOut("Questie", loader.ImportModule, loader, "HBDPins")
+			if ok and type(hbd) == "table" and type(hbd.EnumerateWorldMapIcons) == "function" then
+				mapIcons = hbd
+			end
+		end
+	end
+	return mapIcons or nil
+end
+
+-- Questie loaded and its icons dimmable (the setting's row greyed without: UI/Options/OptionsPages.lua).
+function Q.CanDim()
+	return pins() ~= nil
+end
+
+-- The world-map icons Questie has placed on the shown map: pairs over its HereBeDragons layer's live index
+-- (HBDPins.EnumerateWorldMapIcons; read only, never kept), else nil.
+function Q.MapIcons()
+	local hbd = pins()
+	if not hbd then
+		return nil
+	end
+	local ok, each, t, k = ns.CallOut("Questie", hbd.EnumerateWorldMapIcons)
+	if ok and type(each) == "function" then
+		return each, t, k
+	end
+	return nil
 end
