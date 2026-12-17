@@ -48,15 +48,14 @@ local MAKE = {
 	end,
 }
 
-local function regions(o)
+local function hideAll(o) -- a region, or a table of them
 	if o.Hide then
-		return { o }
+		o:Hide()
+		return
 	end
-	local out = {}
 	for _, t in pairs(o) do
-		out[#out + 1] = t
+		t:Hide()
 	end
-	return out
 end
 
 -- A pool on `parent`: K.Get(p, kind) hands out the next of that kind, K.Done(p) hides the rest.
@@ -77,15 +76,15 @@ function K.Get(p, kind)
 end
 
 function K.Begin(p)
-	p.n = {}
+	for kind in pairs(p.n) do
+		p.n[kind] = nil
+	end
 end
 
 function K.Done(p)
 	for kind, list in pairs(p.list) do
 		for i = (p.n[kind] or 0) + 1, #list do
-			for _, r in ipairs(regions(list[i])) do
-				r:Hide()
-			end
+			hideAll(list[i])
 			list[i].item, list[i].tip = nil, nil
 		end
 	end
@@ -140,17 +139,19 @@ function K.Swirl(p, k, x, y, s, dim)
 	return t
 end
 
+local function hitEnter(self)
+	if self.tip then
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		self.tip(self)
+		GameTooltip:Show()
+	end
+end
+
 function K.Hit(p, x, y, w, h, tip)
 	local f = K.Get(p, "hit")
 	ns.Place(f, p.parent, x, y, w, h)
 	f.tip = tip
-	f:SetScript("OnEnter", function(self)
-		if self.tip then
-			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-			self.tip(self)
-			GameTooltip:Show()
-		end
-	end)
+	f:SetScript("OnEnter", hitEnter) -- set each time: a pooled hit may have had another
 	return f
 end
 
@@ -179,6 +180,16 @@ local function item(p, it, x, y, s, dim, back, mute)
 end
 K.Item = item
 
+-- A reward icon (the Overview's, the Rewards tab's): an item button with the game's modified clicks (ns.ItemClick).
+function K.Reward(p, it, x, y, s, dim)
+	local b = item(p, it, x, y, s, dim)
+	if not b.clicks then
+		b.clicks = true
+		b:SetScript("OnClick", ns.ItemClick)
+	end
+	return b
+end
+
 function K.ItemName(it)
 	if it.name then
 		return it.name
@@ -191,3 +202,63 @@ function K.ItemName(it)
 	return ok and name or "?"
 end
 
+
+-- A "+N" hover's list: `head` in gold, then each item in its quality colour, with its step on the right when `steps`.
+function K.ItemsTip(head, entries, steps)
+	local gc = C.gold
+	GameTooltip:AddLine(head, gc[1], gc[2], gc[3])
+	for _, e in ipairs(entries) do
+		local it, c = e.it or e, K.ItemColour(e.it or e)
+		if steps then
+			GameTooltip:AddDoubleLine(K.ItemName(it), "Step " .. e.g.n, c[1], c[2], c[3], 0.67, 0.67, 0.67)
+		else
+			GameTooltip:AddLine(K.ItemName(it), c[1], c[2], c[3])
+		end
+	end
+end
+
+-- The places box's hover: each zone, dungeon or raid with its steps.
+function K.PlacesTip(box)
+	return function()
+		local g = C.gold
+		GameTooltip:AddLine(box.key == "zones" and (#box.list == 1 and "Zone" or "Zones") or box.label, g[1], g[2], g[3])
+		for _, pl in ipairs(box.list) do
+			local kind = pl.k == 2 and "Raid" or (pl.k == 1 and "Dungeon" or nil)
+			GameTooltip:AddDoubleLine(pl.name .. (kind and (" " .. K.Code(C.gold) .. kind .. "|r") or ""),
+				ns.Logic.StepRange(pl.steps), 1, 1, 1, 0.67, 0.67, 0.67)
+		end
+	end
+end
+
+----------------------------------------
+-- The tabs' height
+----------------------------------------
+-- The chain tabs' height for chain (Logic.TabsH), kept in F.tabsH for the draw, with the reward groups it read
+-- (F.tabsGroups, `unnamed` when an item had no name yet); K.BodyH the list tabs' body under it.
+function K.TabsHeight(chain)
+	local groups, count = ns.Logic.RewardGroups(chain, ns.Questie.PanelItems, chain.current)
+	local unnamed = false
+	for _, g in ipairs(groups) do
+		for _, it in ipairs(g.items) do
+			unnamed = unnamed or (not it.name and it.itemID ~= nil)
+		end
+	end
+	ns.F.tabsGroups = { chain = chain, groups = groups, count = count, unnamed = unnamed }
+	local lead, before = ns.Logic.LeadReward(groups, chain.total)
+	ns.F.tabsH = ns.Logic.TabsH(lead, ns.Logic.AlongCount(before), L.tray, L.mm.chain.edge)
+	return ns.F.tabsH
+end
+
+-- The Overview's number strip, raised L.mm.chain.edge over a drawer that stops short of the map's foot (its foot
+-- line inside the panel): centred over the foot you see. A moved box re-places it without a draw (ns.ShiftTray).
+function K.PlaceStrip()
+	if ns.F.tabStrip then
+		local short = ns.MapChainShort()
+		ns.Place(ns.F.tabStrip, ns.F.tabOver, 0, short and -L.mm.chain.edge or 0, L.tray.w, L.tray.tabs.bodyH)
+	end
+end
+
+function K.BodyH()
+	local T = L.tray
+	return T.tabs.bodyH - (T.h - (ns.F.tabsH or T.h))
+end

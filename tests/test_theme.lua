@@ -23,94 +23,117 @@ local function shown(r)
 	return r:IsShown() and (r:GetParent() == nil or r:GetParent():IsVisible())
 end
 
--- The knots are a list of textures: all shown / none shown.
-local function knots(ns, on)
-	for _, t in ipairs(ns.F.knots) do
-		if t:IsShown() ~= on then
-			return false
-		end
-	end
-	return #ns.F.knots > 0
-end
-
 ----------------------------------------
-T.test("an old save's painted theme is dropped: Classic's frame, the NineSlice and the knots, the inlaid bar", function()
+T.test("an old save's painted theme is dropped: Classic's frame, the NineSlice, the inlaid bar", function()
 	for _, db in ipairs({ {}, { theme = "default", themeDetail = "trimmed" }, { theme = "nope", themeDetail = 3 } }) do
 		local ns = open(db)
 		T.eq(CleanQuestLogDB.theme, nil, "no theme field")
 		T.eq(CleanQuestLogDB.themeDetail, nil, "no detail field")
 		T.ok(ns.frame.NineSlice:IsShown(), "the template's frame")
-		T.ok(knots(ns, true), "knots")
 		T.ok(ns.F.headTopLine:IsShown(), "Classic's top line over the headers")
 		T.ok(shown(ns.F.xpf.root), "the inlaid bar")
-		T.ok(ns.F.xpf.top:GetFrameLevel() > ns.F.seams:GetFrameLevel(), "the crest over the footer seam")
+		T.ok(ns.F.xpf.top:GetFrameLevel() > ns.F.seams:GetFrameLevel(), "the bar's frame lines over the footer seam")
 	end
 end)
 
-T.test("the bar fills the footer's section: the channel, the fill flush in it, the crest on C2, the marks", function()
+T.test("the bar in the game's XP bar's look: its height, centred, to C2, twenty dividers, the whole footer", function()
 	local ns = open({}, { drawerWant = false })
 	local F, f, L = ns.F, ns.frame, ns.Layout
 	local S, X, P, Wl = L.sec, L.xpf, L.xpf.fill, L.xpf.well
 	local Y = F.xpf
-	-- the section: under the footer seam down to the lip, from the frame's left edge
-	T.near(Wl.y, S.foot, 1e-6, "the well under the footer seam")
-	T.near(Wl.y + Wl.h, S.b0, 1e-6, "down to the lip")
+	T.near(Wl.y, S.foot, 1e-6, "the section under the footer seam")
 	T.near(P.x, S.xl, 1e-6, "from the frame's left edge")
-	-- flush to the border (the intervals round 3, the user's pick, 13 Dec): no dark band above or below
-	T.near(P.y, Wl.y, 1e-6, "the fill from the seam")
-	T.near(P.y + P.f, Wl.y + Wl.h, 1e-6, "down to the lip")
-	T.near(X.crest.x, S.c2, 1e-6, "the crest's centre on C2's")
-	-- one screen pixel under the section's middle, so its points' lit rim lines up with the bar's centre
-	T.near(X.crest.y, Wl.y + Wl.h / 2 + 1 / 1.8, 0.01, "a pixel under the section's middle")
-	T.near(P.x + P.bw, X.crest.x - X.crest.size / 2, 1e-6, "the fill to the crest's left point")
+	T.near(P.f, 10, 1e-6, "the game's height: its 18 px fill (14 Dec 2026)")
+	T.near(P.y, Wl.y, 1e-6, "the whole section")
+	T.near(P.x + P.bw, X.crest.x, 1e-6, "to its end")
+	T.near(X.crest.x, S.c2, 1e-6, "its end on C2")
 	local x, y, w, h = rel(Y.channel, f)
-	T.near(x, P.x, 0.01, "channel u")
-	T.near(y, Wl.y, 0.01, "channel v")
-	T.near(w, X.crest.x - P.x, 0.01, "channel to the crest's centre")
-	T.near(h, Wl.h, 0.01, "channel h: the whole section")
-	local cx, cy, cw = rel(Y.crest, f)
-	T.near(cx + cw / 2, S.c2, 0.01, "the crest drawn on C2's centre")
-	T.near(cy + cw / 2, X.crest.y, 0.01)
-	local open0 = { rel(Y.crest, f) }
+	local k = L.xpf.tuck
+	T.ok(k > 0, "the bar runs under the window's border")
+	T.near(x, P.x - k, 0.01, "channel u: tucked under the border")
+	T.near(y, P.y, 0.01, "channel v")
+	T.near(w, P.bw + 2 * k, 0.01, "channel the bar's length, tucked both ends")
+	local sx, _, sw = rel(F.seamParts[2], f)
+	T.near(sx, L.sec.xl - k, 0.01, "the footer seam runs under the border on the left")
+	T.near(sx + sw, L.sec.c2 + k, 0.01, "and on the right, past the bar's end")
+	T.near(h, P.f, 0.01, "channel the bar's height")
+	T.eq(Y.crest, nil, "no crest (the user, 14 Dec 2026)")
+	T.eq(Y.dia, nil, "no diamond")
 	ns.SetDrawer(true)
-	T.same({ rel(Y.crest, f) }, open0, "open: the crest where it was, on C2's seam")
+	T.same({ rel(Y.channel, f) }, { x, y, w, h }, "open: the bar where it was")
 	ns.SetDrawer(false)
-	-- the marks (the intervals round 3, the user's "Smooth wedge"): tenths, a tooth grown out of the seam above and
-	-- one out of the frame's rail below, their art's size in whole screen pixels, over every part; spaced to where the
-	-- crest's side crosses the middle of a top tooth's part in the fill, so the last segment is as long as the others
-	-- (it was the crest's point: the last one looked a mark short)
-	T.eq(X.segs, 10, "tenths of a level")
-	T.eq(#Y.posts, X.segs - 1, "segs - 1 marks")
-	local _, ph = GetPhysicalScreenSize()
-	local px = ph / (UIParent:GetHeight() * UIParent:GetEffectiveScale()) * Y.root:GetEffectiveScale() -- per unit
-	local T0 = X.post
-	local reach = P.bw + math.abs(X.crest.y - (Wl.y + (T0.reach - T0.top) / px / 2))
-	T.near(Y.bw, reach, 1e-6, "the bar's length: to the crest's side at the teeth's middle")
-	T.ok(Y.bw > P.bw and Y.bw < P.bw + X.crest.size / 2, "past the point, still under the crest")
+	-- the dividers (N1's twenty, D4's bronze): 5 px wide, from the seam's bronze over the bar to the lip's under it
+	T.eq(X.segs, 20, "the game's twenty")
+	T.eq(#Y.posts, X.segs - 1, "segs - 1 dividers")
+	local px = ns.XPPixel()
 	for i, post in ipairs(Y.posts) do
-		local tx, ty, tw, th = rel(post.top, f)
-		local bx, by, bw2, bh = rel(post.bot, f)
-		T.near(tx + tw / 2, P.x + reach * i / X.segs, 1e-6, "mark " .. i .. " on its segment's end")
-		T.near(bx, tx, 1e-6, "its two teeth in line")
-		T.near(tw * px, T0.px, 1e-6, "mark " .. i .. ": its art's size in whole pixels")
-		T.near(th, tw, 1e-6)
-		T.near(bw2, tw, 1e-6)
-		T.near(bh, tw, 1e-6)
-		T.near(ty, Wl.y - T0.top / px, 1e-6, "the top tooth from the seam's dark line")
-		T.near(by + bh, Wl.y + Wl.h + T0.bot / px, 1e-6, "the bottom one from the rail's top")
-		T.ok(T0.reach / px < Wl.h / 2, "a hint at each edge, not across the bar")
-		T.ok(post.top:IsShown() and post.bot:IsShown())
-		T.ok(post.top._texture:find("xp_tooth_seam$"), "the seam's tooth")
-		T.ok(post.bot._texture:find("xp_tooth_rail$"), "the rail's tooth")
-		T.eq(post.top:GetParent(), Y.top, "over the fill, the dashes and the frame's border")
+		local dx, dy, dw, dh = rel(post, f)
+		T.near(dx + dw / 2, P.x + P.bw * i / X.segs, 1e-6, "divider " .. i .. " on its segment's end")
+		T.near(dw, 5 * px, 1e-6, "five pixels")
+		T.near(dy, P.y - 2 * px, 1e-6, "from the seam's bronze, 2 px over the bar")
+		T.near(dy + dh, P.y + P.f + 3 * px, 1e-6, "to the lip's, 3 px under it")
+		T.ok(post._texture:find("xp_divider$"), "our bronze divider")
+		T.eq(post:GetParent(), Y.top, "over the fill and the seam")
+		T.ok(post:IsShown(), "posts by default")
+		T.eq(Y.lines[i][1]:IsShown() or Y.lines[i][2]:IsShown(), false, "no hairlines with the posts")
 	end
+	-- hairlines (db.xpDividers "lines", the user's other pick): a dark screen pixel on the segment's end and a light one
+	-- after it, over the fill's rows only; no posts
+	ns.SetXPDividers("lines")
+	for i, post in ipairs(Y.posts) do
+		local dark, lit = Y.lines[i][1], Y.lines[i][2]
+		T.eq(post:IsShown(), false, "no post " .. i)
+		T.ok(dark:IsShown() and lit:IsShown(), "hairline " .. i)
+		local dx, dy, dw, dh = rel(dark, f)
+		local lx, ly, lw, lh = rel(lit, f)
+		T.near(dx + dw / 2, P.x + P.bw * i / X.segs, 1e-6, "the dark pixel on segment " .. i .. "'s end")
+		T.near(lx, dx + dw, 1e-6, "the light one right after it")
+		T.near(dw, px, 1e-6, "a screen pixel")
+		T.near(lw, px, 1e-6)
+		T.near(dy, P.y, 1e-6, "over the fill's rows only")
+		T.near(dh, P.f, 1e-6)
+		T.near(ly, P.y, 1e-6)
+		T.near(lh, P.f, 1e-6)
+		T.eq(dark:GetParent(), Y.top, "over the fill")
+	end
+	ns.SetXPDividers("posts")
+	T.ok(Y.posts[1]:IsShown() and not Y.lines[1][1]:IsShown(), "posts again")
+	-- the bar fills the footer section: the seam on its top, its foot on the lip, no gap (the user, 14 Dec 2026)
+	T.near(P.y, S.foot, 1e-6, "under the footer seam")
+	T.near(P.y + P.f, S.b0, 1e-6, "on the lip")
+	T.near(Wl.h, P.f, 1e-6, "the section the bar's height")
+end)
+
+-- The footer has no plate of its own (CO6, A12): the bar's opaque channel, over it, covers it whole at any width,
+-- height and scale; the bar off, the footer hides.
+T.test("the footer: no plate; the bar's channel covers it whole, at any size; the bar off, no footer", function()
+	local ns = open()
+	local F = ns.F
+	local function covered(what)
+		local fl, ft, fr, fb = WOW.AbsRect(F.footer)
+		local cl, ct, cr, cb = WOW.AbsRect(F.xpf.channel)
+		T.ok(cl <= fl + 1e-6 and cr >= fr - 1e-6 and ct >= ft - 1e-6 and cb <= fb + 1e-6, what .. ": covered whole")
+		T.eq(F.xpf.channel._colorTex[4], 1, what .. ": opaque")
+		T.ok(F.xpf.root:GetFrameLevel() > F.footer:GetFrameLevel(), what .. ": over it")
+	end
+	for _, r in ipairs({ F.footer:GetRegions() }) do
+		T.ok(false, "a region of the footer's own: " .. tostring(r:GetObjectType()))
+	end
+	covered("at first")
+	ns.SetScale(120)
+	covered("at 120 %")
+	ns.SetMapSide("left")
+	covered("the log on the left")
+	ns.SetXPShow(false)
+	T.eq(F.footer:IsShown(), false, "the bar off: no footer")
+	ns.SetXPShow(true)
+	T.ok(F.footer:IsShown() and shown(F.xpf.root), "on again: the footer and its bar")
+	covered("on again")
 end)
 
 T.test("the TGAs the bar names exist and are powers of two", function()
 	local names = {}
-	for _, n in ipairs({ "xp_crest_off", "xp_crest_on", "xp_crest_s60", "xp_fill_p", "xp_fill_g", "xp_fill_i",
-		"xp_stone60", "xp_halo", "xp_core", "xp_pulse", "xp_diamond_fill", "xp_dash", "xp_glint",
-		"xp_tooth_seam", "xp_tooth_rail" }) do
+	for _, n in ipairs({ "xp_stone60", "xp_bar", "xp_divider" }) do
 		names[n] = true
 	end
 	local function pow2(n)
@@ -137,44 +160,79 @@ local function rect(r)
 	return l, t, rr - l, t - b
 end
 
-T.test("the bar: fills from the model, the hit areas and their tooltips", function()
+T.test("the bar: fills from the model, the feather join, the glass light, the hit areas and their tooltips", function()
 	local ns = open()
 	local Y, P = ns.F.xpf, ns.Layout.xpf.fill
 	local o = Y.d
+	local BAR = ns.MEDIA .. "Themes\\default\\xp_bar"
 	T.ok(o and not o.capped, "drawn from the model")
+	T.ok(o.r > o.c and o.c > 0, "the mock log: earned and ready XP")
 	local fl, ft = rect(ns.frame)
-	local pl, pt, pw, ph = rect(Y.purple)
-	T.near(pl - fl, P.x, 0.01, "purple from the frame's left edge: no rounded end")
-	T.near(ft - pt, P.y, 0.01, "purple at the fill's top")
-	T.near(pw, o.c, 0.01, "purple = current")
-	T.eq(Y.purple:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_fill_p")
-	T.eq(Y.capFill, nil, "no rounded end")
-	T.near(ph, P.f, 0.01, "fill height")
-	T.ok(Y.blue:IsShown() and o.r > o.c, "ready XP shown")
-	local bl, bt, bw, bh = rect(Y.blue)
+	local u = ns.U(1)
+	local k = ns.Layout.xpf.tuck
+	local j = o.join
+	T.ok(j, "a feather join")
+	-- earned: the rested blue on our own tube texture, from under the window's border, on under the join to its end
+	local el, et, ew, eh = rect(Y.earned)
+	T.near(el - fl, (P.x - k) * u, 0.01, "earned from under the window's border: no end of its own")
+	T.near(ft - et, P.y * u, 0.01, "at the fill's top")
+	T.near(ew, (j.x1 + k) * u, 0.01, "earned runs on under the join to its end")
+	T.near(eh, P.f * u, 0.01, "fill height")
+	T.eq(Y.earned:GetTexture(), BAR, "CQL's own tube texture")
+	T.same({ Y.earned:GetVertexColor() }, { ns.C.xpfEarned[1], ns.C.xpfEarned[2], ns.C.xpfEarned[3], 1 }, "rested blue")
+	-- the join: the ready part's texture and colour fading in from nothing, 24 screen px centred on the earned end
+	local px = ns.XPPixel()
+	T.near(j.x1 - j.x0, ns.Layout.xpf.feather * px, 1e-6, "24 screen pixels")
+	T.near((j.x0 + j.x1) / 2, o.c, 1e-6, "centred on the earned part's end")
+	local jl, _, jw, jh = rect(Y.join)
+	T.near(jl - fl, (P.x + j.x0) * u, 0.01, "join x")
+	T.near(jw, (j.x1 - j.x0) * u, 0.01, "join w")
+	T.near(jh, P.f * u, 0.01, "join h")
+	T.eq(Y.join:GetTexture(), BAR)
+	local gr = Y.join._calls.SetGradient
+	T.eq(gr[1], "HORIZONTAL", "a left-to-right fade")
+	T.same({ gr[2].r, gr[2].g, gr[2].b, gr[2].a }, { ns.C.xpfIce[1], ns.C.xpfIce[2], ns.C.xpfIce[3], 0 }, "from clear")
+	T.same({ gr[3].r, gr[3].g, gr[3].b, gr[3].a }, { ns.C.xpfIce[1], ns.C.xpfIce[2], ns.C.xpfIce[3], 1 }, "to ice")
+	-- ready: ice, from where the join is whole to its end
+	T.ok(Y.ready:IsShown(), "ready XP shown")
+	local rl, rt, rw, rh = rect(Y.ready)
+	T.near(rl - fl, (P.x + j.x1) * u, 0.01, "ready from the join's end")
+	T.near(rw, (o.r - j.x1) * u, 0.01, "to r")
+	T.eq(Y.ready:GetTexture(), BAR)
+	T.same({ Y.ready:GetVertexColor() }, { ns.C.xpfIce[1], ns.C.xpfIce[2], ns.C.xpfIce[3], 1 }, "ice")
+	-- the glass top light: still, white, ADD, a pixel under the fill's top, 4 pixels, fading down, over the whole fill
+	local G = ns.Layout.xpf.glass
+	local gl, gt, gw, gh = rect(Y.glass)
+	T.near(gl - fl, (P.x - k) * u, 0.01, "glass from under the border")
+	T.near(gw, (o.r + k) * u, 0.01, "to the fill's end")
+	T.near(ft - gt, (P.y + G.y * px) * u, 0.01, "a pixel under the fill's top")
+	T.near(gh, G.h * px * u, 0.01, "four pixels")
+	T.eq(Y.glass._calls.SetBlendMode[1], "ADD")
+	local vg = Y.glass._calls.SetGradient
+	T.eq(vg[1], "VERTICAL")
+	T.eq(vg[2].a, 0, "clear at its foot")
+	T.eq(vg[3].a, ns.C.xpfGlass[4], "lit at its top")
+	-- nothing moves: no OnUpdate on the bar, no selected quest's part
+	T.eq(Y.fx, nil, "no motion frame")
+	for _, gone in ipairs({ "ghost", "dash", "selHit", "glint", "sparkL", "sparkR", "purple", "blue" }) do
+		T.eq(Y[gone], nil, "no " .. gone)
+	end
+	-- the hit areas
 	local hl, ht, hw, hh = rect(Y.readyHit)
 	T.ok(Y.readyHit:IsShown(), "the ready hit frame shows")
-	T.near(hl, bl, 0.01, "hit x")
-	T.near(ht, bt, 0.01, "hit y")
-	T.near(hw, o.r - o.c, 0.01, "hit w")
-	T.near(hh, bh, 0.01, "hit h")
-	T.ok(Y.hit:GetFrameLevel() > Y.top:GetFrameLevel(), "the hit frame over the crest")
-	T.eq(Y.top:GetFrameLevel(), ns.frame:GetFrameLevel() + 22, "the crest over the seams and the frame (F6)")
+	T.near(hl - fl, (P.x + o.c) * u, 0.01, "hit x: the ready part's start")
+	T.near(ht, rt, 0.01, "hit y")
+	T.near(hw, (o.r - o.c) * u, 0.01, "hit w")
+	T.near(hh, rh, 0.01, "hit h")
+	T.ok(Y.hit:GetFrameLevel() > Y.top:GetFrameLevel(), "the hit frame over the frame lines")
+	T.eq(Y.top:GetFrameLevel(), ns.frame:GetFrameLevel() + 22, "the frame lines over the seams and the frame (F6)")
 	T.ok(Y.top:GetFrameLevel() > ns.F.seams:GetFrameLevel())
 	T.eq(Y.readyHit:IsMouseEnabled(), false, "one owner: the ready segment is a box, the bar's hit frame takes the mouse")
-	-- T1: one tooltip, lit by the part under the pointer. The hysteresis walk (classic's) with no quest selected, so
-	-- the ready part has earned and the empty channel either side; every part keeps EDGE past its ends, so with a
-	-- selected quest its dashes would hold the pointer 1.5 into the ready part.
-	local keep = ns.S.sel
-	ns.S.sel = nil
-	ns.RenderXPF()
-	T.eq(Y.selHit:IsShown(), false, "no selected quest: no dashed part")
+	-- T1: one tooltip, lit by the part under the pointer, the same whatever is selected
 	local function kind()
 		for _, l in ipairs(WOW.tooltip.lines) do
 			if (l.text or ""):find("of level", 1, true) then
 				return "cur"
-			elseif (l.text or ""):find("Selected \194\183", 1, true) then
-				return "sel"
 			end
 		end
 		return "ready"
@@ -183,21 +241,18 @@ T.test("the bar: fills from the model, the hit areas and their tooltips", functi
 		return kind() == "ready" and "ready" or "bar"
 	end)
 	T.eq(WOW.tooltip.lines[1].text, "Level " .. ns.M.player.level, "one tooltip: it starts with the level")
-	ns.S.sel = keep
-	ns.RenderXPF()
-	-- the selected quest's part (6184, ready: the dashed part after the ice) and earned
-	T.ok(Y.selHit:IsShown() and Y.selHit:IsMouseEnabled() == false, "the selected quest's box, no mouse of its own")
+	for _, l in ipairs(WOW.tooltip.lines) do
+		T.ok(not (l.text or ""):find("Selected", 1, true), "no selected quest's row")
+	end
 	local function at(x)
 		WOW.cursorX = x * Y.hit:GetEffectiveScale()
 		WOW.RunScript(Y.hit, "OnUpdate", 0.01)
 	end
 	WOW.RunScript(Y.hit, "OnEnter")
-	at((Y.selHit:GetLeft() + Y.selHit:GetRight()) / 2)
-	T.eq(kind(), "sel", "over the dashes: the selected quest's row opened")
 	at(Y.readyHit:GetLeft() - ns.U(5))
-	T.eq(kind(), "cur", "over the purple: earned")
-	-- R4: the centre text only while the pointer is on the bar, with no plate (the user, 12 Dec)
-	T.ok(Y.text:GetText():find("7,802 / 187,900", 1, true), "centre text")
+	T.eq(kind(), "cur", "over the earned part: earned")
+	-- R4: the centre text only while the pointer is on the bar, with no plate (the user, 12 Dec); just the numbers
+	T.eq(Y.text:GetText(), "|cffffffff7,802 / 187,900|r", "centre text: the numbers alone")
 	T.ok(Y.text:IsShown(), "on the bar: the text")
 	T.eq(Y.plate, nil, "no plate under it")
 	WOW.RunScript(Y.hit, "OnLeave")
@@ -205,62 +260,15 @@ T.test("the bar: fills from the model, the hit areas and their tooltips", functi
 	T.eq(Y.text:IsShown(), false, "off the bar: no text")
 	ns.RenderXPF()
 	T.eq(Y.text:IsShown(), false, "a render keeps it hidden")
-	-- the selected quest (6184) is ready: its dashes lie on the ice, over its own share at the end, with no ghost fill
-	-- (the blue never moves with the selection: the user, 12 Dec)
-	T.eq(o.ol.over, true, "a ready selected quest: dashed over the blue")
-	T.near(o.ol.s1, o.r, 1e-6, "its share ends where the blue does")
-	T.eq(Y.ghost:IsShown(), false, "no ghost fill over the blue")
-	-- a quest not yet done: its dashes after the blue, the ghost fill under them
+	-- selecting another quest changes nothing on the bar (it no longer redraws on a selection)
+	local before = { rect(Y.ready) }
 	for _, q in ipairs(ns.M.quests) do
-		if not q.ready and (q.xp or 0) > 0 then
-			ns.S.sel = q.id
+		if q.id ~= ns.S.sel then
+			ns.SelectQuest(q.id)
 			break
 		end
 	end
-	ns.RenderXPF()
-	T.eq(Y.d.r, o.r, "selecting another quest leaves the blue where it was")
-	o = Y.d
-	T.near(o.ol.s0, o.r, 1e-6, "after the blue")
-	-- X3: the ice ready part; the dashes 1.9 wide on the theme's tile, along the top, down the square right end and
-	-- back along the bottom, none at the left; flowing in an OnUpdate (the user's in-game look, 12 Dec; square 13 Dec)
-	T.eq(Y.blue:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_fill_i", "X3 Ice")
-	local X = ns.Layout.xpf
-	T.eq(Y.dashN, 5, "top, the right end (and half a stroke past each corner), bottom")
-	local first, last = Y.dash[1], Y.dash[Y.dashN]
-	T.eq(first:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_dash")
-	local fl, ft, fw, fh = rect(first)
-	local sl, st, _, sh = rect(Y.ghost)
-	T.near(fl, sl, 1e-6, "the top starts where the part does: no dashes at the left")
-	local _, ph = GetPhysicalScreenSize()
-	local px = ph / (UIParent:GetHeight() * UIParent:GetEffectiveScale()) * Y.root:GetEffectiveScale() -- per unit
-	T.near(fh * px, math.floor(X.dash * ns.U(1) * px + 0.5), 1e-6, "the dash's stroke: whole pixels, about 1.9")
-	local ll, lt, lw, lh = rect(last)
-	T.near(ll, sl, 1e-6, "the bottom ends at the left too")
-	T.near(lh, fh, 1e-6, "top and bottom the same stroke")
-	local gap = (ft - lt) * px
-	T.near(gap, math.floor(gap + 0.5), 1e-6, "a whole number of pixels apart: both meet the grid alike")
-	T.near(st - ft, (lt - lh) - (st - sh), 1e-6, "inset alike at the top and the bottom")
-	T.ok(st - ft >= 0 and st - ft < 0.5 / px + 1e-6, "under half a pixel")
-	local slanted = 0
-	for i = 1, Y.dashN do
-		local _, _, w, hh = rect(Y.dash[i])
-		if math.abs(w - fh) > 1e-3 and math.abs(hh - fh) > 1e-3 then
-			slanted = slanted + 1
-		end
-	end
-	T.eq(slanted, 0, "square corners: every piece level or upright")
-	-- the right end's stroke covers each corner's outer square: it reaches the top dash's outer edge
-	local rl, rt, rw, rh = rect(Y.dash[3])
-	T.near(rt, ft, 1e-6, "the right end from the top stroke's outer edge")
-	T.near(rt - rh, lt - lh, 1e-6, "to the bottom stroke's outer edge")
-	T.near(rl + rw, sl + (o.ol.s1 - o.ol.s0) * ns.U(1) - (st - ft), 1e-6, "flush with the part's right end, inset alike")
-	local u0 = first._calls.SetTexCoord[1]
-	WOW.Advance(0.575)
-	T.near((u0 - first._calls.SetTexCoord[1]) % 1, 0.25, 1e-6, "a quarter of a period in 0.575 s, along the path")
-	T.ok(Y.fx:GetScript("OnUpdate") ~= nil, "the motion runs while the bar shows")
-	-- square ends (the intervals round, 13 Dec): the ghost fill a plain box to the part's end, no cap art
-	local _, _, gw = rect(Y.ghost)
-	T.near(gw / ns.U(1), o.ol.s1 - o.ol.s0, 1e-6, "the ghost fill the whole part")
+	T.same({ rect(Y.ready) }, before, "the ready part where it was")
 	T.ok(Y.hit:IsVisible() and Y.readyHit:IsVisible(), "the bar's hit areas take the mouse")
 end)
 
@@ -273,10 +281,13 @@ T.test("square ends: a little XP shows at once, flush with the left edge, and gr
 		WOW.Fire("PLAYER_XP_UPDATE", "player")
 		WOW.Advance(2)
 		T.eq(ns.M.player.xp, xp, "the model took it")
-		T.ok(Y.purple:IsShown(), xp .. " XP: the purple shows")
-		T.near(rel(Y.purple, ns.frame), P.x, 1e-6, "from the frame's left edge")
-		local _, _, w = rel(Y.purple, ns.frame)
-		return w
+		T.ok(Y.earned:IsShown(), xp .. " XP: the earned part shows")
+		local k = ns.Layout.xpf.tuck
+		T.near(rel(Y.earned, ns.frame), P.x - k, 1e-6, "from under the window's border")
+		local _, _, w = rel(Y.earned, ns.frame)
+		-- the earned part runs on under the feather join (if any) to its end
+		T.near(w - k, Y.d.join and Y.d.join.x1 or Y.d.c, 1e-6, xp .. " XP: to the join's end")
+		return Y.d.c
 	end
 	T.near(width(1), px, 1e-6, "1 XP: one screen pixel (it was half the fill's height)")
 	T.near(width(2), px, 1e-6, "2 XP: still the one pixel")
@@ -286,7 +297,7 @@ T.test("square ends: a little XP shows at once, flush with the left edge, and gr
 	T.ok(width(math.floor(max / 50)) > w, "and more XP draws more")
 end)
 
-T.test("the bar live: ready to level lights the crest; the hand-in and level-up clear it", function()
+T.test("the bar live: ready to level turns it green; the hand-in and level-up clear it", function()
 	local ns = open()
 	local Y = ns.F.xpf
 	local ready = {}
@@ -296,57 +307,25 @@ T.test("the bar live: ready to level lights the crest; the hand-in and level-up 
 		end
 	end
 	T.ok(#ready > 0, "the mock log has ready quests")
-	-- the selected quest (6184) is ready too: its XP stays in the blue (its dashes lie on it), so selecting it or
-	-- another quest changes nothing but the dashes (the user, 12 Dec)
-	local sel = ns.M.byId[ns.S.sel]
-	T.eq(sel.ready, true)
 	local r0 = Y.d.r
-	T.eq(Y.d.R, ns.M.readyXP, "every ready quest in the blue")
-	-- select a quest not yet done: first only it would level you: the crest stays unlit; its diamond's dashes go round with the
-	-- bar's (green) and its fill breathes on their beat (the user's pick, 12 Dec)
-	for _, q in ipairs(ns.M.quests) do
-		if not q.ready and (q.xp or 0) > 0 then
-			sel = q
-			break
-		end
-	end
-	ns.S.sel = sel.id
-	ns.RenderXPF()
-	T.eq(Y.d.r, r0, "the blue where it was")
-	T.eq(Y.dia.n, 0, "no diamond while the quest would not level you")
-	WOW.player.xp = WOW.player.max - ns.M.readyXP - math.floor(sel.xp * 0.7)
+	T.eq(Y.d.R, ns.M.readyXP, "every ready quest in the ready part")
+	-- short of the level: the ready part and its join ice
+	WOW.player.xp = WOW.player.max - ns.M.readyXP - 500
 	WOW.Fire("PLAYER_XP_UPDATE", "player")
 	WOW.Advance(2)
-	T.eq(Y.d.levelUp, false, "ready XP alone does not")
-	T.eq(Y.d.ghostLevel, true, "the selected quest would")
-	T.eq(Y.crest:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_crest_off")
-	T.ok(Y.diamondFill:IsShown(), "the diamond's fill")
-	T.ok(Y.dia.n >= 4, "its dashes: four sides and their rounded corners")
-	local X = ns.Layout.xpf
-	local g = ns.C.xpfDashGreen
-	local r, gg, b = Y.dia[1]:GetVertexColor()
-	T.same({ r, gg, b }, { g[1], g[2], g[3] }, "green, as the bar's dashes")
-	T.eq(Y.dia[1]:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_dash")
-	local u0 = Y.dia[1]._calls.SetTexCoord[1]
-	local function alpha()
-		return select(4, Y.diamondFill:GetVertexColor()) / ns.C.xpfDiamond[4]
-	end
-	local t0 = GetTime() % 2.3
-	WOW.Advance(2.3 - t0) -- the start of a beat: faintest
-	T.near(alpha(), X.breath[1], 1e-6, "the fill at its faintest")
-	T.near((u0 - Y.dia[1]._calls.SetTexCoord[1]) % 1, (2.3 - t0) / 2.3, 1e-6, "the dashes flow on the same beat")
-	WOW.Advance(1.15)
-	T.near(alpha(), X.breath[2], 1e-6, "mid-beat: at its fullest")
+	T.eq(Y.d.levelUp, false, "ready XP alone does not level you")
+	T.eq(Y.ready:GetVertexColor(), ns.C.xpfIce[1], "the ready part ice")
+	T.ok(r0 ~= Y.d.r, "the bar follows the XP")
 	WOW.player.xp = WOW.player.max - ns.M.readyXP + 100
 	WOW.Fire("PLAYER_XP_UPDATE", "player")
 	WOW.Advance(2)
 	local o = Y.d
 	T.eq(o.levelUp, true, "ready XP levels you")
-	T.eq(Y.crest:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_crest_on")
-	T.ok(Y.halo:IsShown() and Y.core:IsShown(), "halo and core")
-	T.eq(Y.dia.n, 0, "the lit crest: no diamond")
-	T.eq(Y.diamondFill:IsShown() or Y.dia[1]:IsShown(), false)
-	T.eq(Y.blue:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_fill_g", "the ready fill turns green")
+	local gr, gn, gb = Y.ready:GetVertexColor()
+	T.same({ gr, gn, gb }, { ns.C.xpfGreen[1], ns.C.xpfGreen[2], ns.C.xpfGreen[3] }, "the ready fill turns lime")
+	local jg = Y.join._calls.SetGradient
+	T.same({ jg[3].r, jg[3].g, jg[3].b }, { ns.C.xpfGreen[1], ns.C.xpfGreen[2], ns.C.xpfGreen[3] }, "the join fades to lime")
+	T.ok(Y.join:IsShown(), "the join still there")
 	-- turn them all in: level 57, 100 XP in
 	for _, id in ipairs(ready) do
 		WOW.RemoveQuest(id, true)
@@ -361,11 +340,13 @@ T.test("the bar live: ready to level lights the crest; the hand-in and level-up 
 	o = Y.d
 	T.eq(ns.M.readyXP, 0, "nothing ready")
 	T.eq(o.levelUp, false)
-	T.eq(Y.crest:GetTexture(), ns.MEDIA .. "Themes\\default\\xp_crest_off", "crest unlit")
-	T.eq(Y.halo:IsShown(), false, "halo cleared")
-	T.eq(Y.core:IsShown(), false, "core cleared")
-	T.eq(Y.blue:IsShown(), false, "no ready fill")
+	T.eq(Y.ready:IsShown(), false, "no ready fill")
+	T.eq(Y.join:IsShown(), false, "no join with nothing ready")
 	T.eq(Y.readyHit:IsShown(), false, "no ready hit area")
+	local _, _, ew = rel(Y.earned, ns.frame)
+	T.near(ew, o.c + ns.Layout.xpf.tuck, 1e-6, "earned ends at its own end")
+	local _, _, gw = rel(Y.glass, ns.frame)
+	T.near(gw, o.c + ns.Layout.xpf.tuck, 1e-6, "the glass over the earned part only")
 	T.ok(Y.text:GetText():find("100 / ", 1, true), "the new level's numbers")
 end)
 
@@ -398,10 +379,12 @@ T.test("the ring over the list's header: the book cut to the hole, Classic's cor
 	T.eq(select(1, corner:GetDrawLayer()), "OVERLAY", "its layer kept")
 	T.eq(F.book:GetParent(), F.ring, "the book over the header")
 	local L0 = f:GetFrameLevel()
-	T.eq(F.ring:GetFrameLevel(), L0 + 13)
-	T.eq(F.ringMetal:GetFrameLevel(), L0 + 14, "the corner over the book")
+	T.eq(F.ring:GetFrameLevel(), L0 + 26, "over the window's border")
+	T.eq(F.ringMetal:GetFrameLevel(), L0 + 27, "the corner over the book")
 	T.ok(F.listHead:GetFrameLevel() < F.ring:GetFrameLevel(), "the header under them")
-	T.ok(F.seams:GetFrameLevel() > F.ringMetal:GetFrameLevel(), "the seams still over everything but the art")
+	T.ok(F.seams:GetFrameLevel() < f.NineSlice:GetFrameLevel(), "the seams under the window's border")
+	T.ok(f.NineSlice:GetFrameLevel() < F.ring:GetFrameLevel(), "the ring over the border")
+	T.ok(F.xpf.top:GetFrameLevel() < f.NineSlice:GetFrameLevel(), "the bar's dividers and text under the border")
 	local function maskAt(b, what)
 		local x, y, w, h = rel(F.bookMask, f)
 		T.near(x, b.x, 0.01, what .. " x")
@@ -414,7 +397,7 @@ T.test("the ring over the list's header: the book cut to the hole, Classic's cor
 	T.ok(F.ring:IsShown(), "the book shows")
 end)
 
-T.test("the headers: one centre line for every item, tabs from the top, 6.67 in from each end", function()
+T.test("the list's header: one centre line for every item, tabs from the top, the fold button under the close box", function()
 	local ns = open({}, { drawerWant = true })
 	local F, L = ns.F, ns.Layout
 	local H = L.head
@@ -430,22 +413,18 @@ T.test("the headers: one centre line for every item, tabs from the top, 6.67 in 
 	end
 	local function check(want, what)
 		local items = {
-			{ F.all.label, F.listHead }, { F.all.count, F.listHead }, { F.ready.icon, F.listHead },
+			{ F.all.label, F.listHead }, { F.all.count, F.listHead },
 			{ F.ready.label, F.listHead }, { F.search, F.listHead }, { F.searchBtn, F.listHead }, { F.fold, F.listHead },
-			{ F.pageHead.zone, F.pageHead }, { F.pageHead.level, F.pageHead }, { F.mapBtn.label, F.pageHead },
-			{ F.mapBtn.icon, F.pageHead }, { F.wingHead.zone, F.wingHead },
-			{ F.wingHead.world.label, F.wingHead },
 		}
 		for i, it in ipairs(items) do
 			T.near(mid(it[1], it[2]), want, 0.01, what .. ": item " .. i .. " on the line")
 		end
-		for _, b in ipairs({ { F.all, F.listHead }, { F.ready, F.listHead }, { F.mapBtn, F.pageHead } }) do
+		for _, b in ipairs({ { F.all, F.listHead }, { F.ready, F.listHead } }) do
 			local _, bt = WOW.AbsRect(b[1])
 			local _, ht = WOW.AbsRect(b[2])
 			T.near(bt, ht, 0.001, what .. ": a tab hangs from the header's top (its underline on the foot line)")
 		end
 	end
-	T.ok(ns.DrawerIsOpen(), "the pane open")
 	check(H.mid, "Classic")
 	-- the same inset at both ends of every header
 	local function inset(region, head, side)
@@ -453,10 +432,7 @@ T.test("the headers: one centre line for every item, tabs from the top, 6.67 in 
 		local l, _, r = WOW.AbsRect(region)
 		return (side == "left" and (l - hl) or (hr - r)) / L.k
 	end
-	T.near(inset(F.pageHead.zone, F.pageHead, "left"), 6.67, 0.01, "the zone")
-	T.near(inset(F.mapBtn, F.pageHead, "right"), 0, 0.01, "the Map tab flush to C2 (the user, 12 Dec: as the mock's B1)")
-	T.near(inset(F.fold, F.listHead, "right"), 6.67, 0.01, "the fold button")
-	T.near(inset(F.wingHead.zone, F.wingHead, "left"), 6.67, 0.01, "the pane's zone (no icon before it: build C)")
-	T.eq(F.wingHead.icon, nil, "no map icon in the pane's header")
-	T.near(inset(F.wingHead.world.label, F.wingHead, "right"), 6.67, 0.01, "World map")
+	-- the fold button under the close box: its right edge the close box's face's (the user, 14 Dec 2026)
+	local X = L.close
+	T.near(inset(F.fold, F.listHead, "right"), L.listHead.x + L.listHead.w - (X.x + X.w - X.rim), 0.01, "the fold button")
 end)

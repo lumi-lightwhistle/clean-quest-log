@@ -22,7 +22,7 @@ function Q.Module(name)
 	if type(loader) ~= "table" or type(loader.ImportModule) ~= "function" then
 		return nil
 	end
-	local ok, mod = pcall(loader.ImportModule, loader, name)
+	local ok, mod = ns.CallOut("Questie", loader.ImportModule, loader, name)
 	if ok and type(mod) == "table" then
 		return mod
 	end
@@ -42,7 +42,7 @@ local function public()
 	if type(lib) ~= "table" or type(lib.RequireContract) ~= "function" then
 		return nil
 	end
-	local ok, yes = pcall(lib.RequireContract, Q.CONTRACT)
+	local ok, yes = ns.CallOut("Questie", lib.RequireContract, Q.CONTRACT)
 	if not (ok and yes == true) then
 		return nil
 	end
@@ -97,7 +97,7 @@ function Q.Get(entity, id, name)
 	if type(entity) ~= "table" or type(entity.Get) ~= "function" then
 		return nil
 	end
-	local ok, v = pcall(entity.Get, id, name)
+	local ok, v = ns.CallOut("Questie", entity.Get, id, name)
 	if ok then
 		return v
 	end
@@ -115,7 +115,7 @@ function Q.Field(kind, id, name)
 	local db = module("QuestieDB")
 	local fn = db and db[QUERY[kind]]
 	if type(fn) == "function" then
-		local ok, v = pcall(fn, id, name)
+		local ok, v = ns.CallOut("Questie", fn, id, name)
 		if ok then
 			return v
 		end
@@ -148,7 +148,7 @@ function Q.Entity(id, kind)
 	if type(fn) ~= "function" then
 		return nil
 	end
-	local ok, t = pcall(fn, db, id)
+	local ok, t = ns.CallOut("Questie", fn, db, id)
 	if ok and type(t) == "table" then
 		return t
 	end
@@ -178,7 +178,7 @@ end
 -- ZoneDB's uiMapID for area zid (pcall'd; not checked), or nil.
 local function areaUiMap(zdb, zid)
 	if zdb and zdb.GetUiMapIdByAreaId then
-		local ok, ui = pcall(zdb.GetUiMapIdByAreaId, zdb, zid)
+		local ok, ui = ns.CallOut("Questie", zdb.GetUiMapIdByAreaId, zdb, zid)
 		if ok then
 			return ui
 		end
@@ -189,7 +189,7 @@ end
 -- ZoneDB's dungeon name for zid (a string, maybe ""), or nil.
 function Q.DungeonName(zdb, zid)
 	if zdb and type(zdb.GetLocalizedDungeonName) == "function" then
-		local ok, name = pcall(zdb.GetLocalizedDungeonName, zdb, zid)
+		local ok, name = ns.CallOut("Questie", zdb.GetLocalizedDungeonName, zdb, zid)
 		if ok and type(name) == "string" then
 			return name
 		end
@@ -294,7 +294,7 @@ end
 function Q.QuestXP(id)
 	local mod = module("QuestXP") or rawget(_G, "QuestXP")
 	if type(mod) == "table" and type(mod.GetQuestLogRewardXP) == "function" then
-		local ok, xp = pcall(mod.GetQuestLogRewardXP, mod, id, true)
+		local ok, xp = ns.CallOut("Questie", mod.GetQuestLogRewardXP, mod, id, true)
 		xp = ok and ns.Public(xp)
 		if type(xp) == "number" and xp > 0 then
 			return xp
@@ -336,23 +336,22 @@ function Q.FactionMask()
 	return Logic.FACTION_MASK[faction or ""]
 end
 
-local chainCache = {}
+-- A read that failed stays FAILED till the next Q.Reset (each rebuild), flagged on every read: Q.HasChain keeps none.
+local chainCache, FAILED = {}, {}
 function Q.Chain(id)
-	if not id then
+	local c = id and chainCache[id]
+	if c == FAILED then
+		Q.chainFailed = id
 		return nil
-	end
-	local c = chainCache[id]
-	if c ~= nil then
+	elseif c ~= nil or not (id and Q.Ready()) then
 		return c or nil
 	end
-	if not Q.Ready() then
-		return nil
+	local ok, res = ns.Try("chain", Logic.Chain, id, accessor, Q.FactionMask()) -- our chain rules or Questie's data: kept, not only "no chain"
+	if not ok then
+		res, Q.chainFailed = FAILED, id -- Q.HasChain doesn't keep a failed read
 	end
-	local ok, res = pcall(Logic.Chain, id, accessor, Q.FactionMask())
-	c = ok and res or false
-	chainCache[id] = c
-	Q.chainFailed = not ok and id or Q.chainFailed -- Q.HasChain doesn't keep a failed read
-	return c or nil
+	chainCache[id] = res or false
+	return res ~= FAILED and res or nil
 end
 
 -- Whether quest id is on a chain (the list's mark): kept until Questie becomes ready, never filled before.

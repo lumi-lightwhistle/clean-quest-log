@@ -1,11 +1,30 @@
 -- Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the
 -- assertions. tools/runtests.py runs every test in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test.
 -- Globals set by the runner: CQL_ROOT (the add-on folder, forward slashes).
-T = { order = {}, tests = {} }
+T = { order = {}, tests = {}, loaded = {} }
 
 function T.test(name, fn)
 	T.order[#T.order + 1] = name
 	T.tests[name] = fn
+end
+
+-- Run by tools/runtests.py after each test that passed: an error a guard caught and kept (ns.errors, Core/Core.lua's
+-- ns.Record) fails it, as an error out of the test would, unless the test said it expects errors.
+function T.AfterTest()
+	if T.errorsExpected then
+		return
+	end
+	for _, ns in ipairs(T.loaded) do
+		local e = ns.errors and ns.errors[1]
+		if e then
+			error(("%d error(s) kept, the newest %s: %s"):format(#ns.errors, e.area, e.msg), 0)
+		end
+	end
+end
+
+-- A test that makes errors on purpose: they don't fail it (it checks them itself).
+function T.ExpectErrors()
+	T.errorsExpected = true
 end
 
 -- The .toc's Lua files in load order.
@@ -26,6 +45,13 @@ end
 -- one that records ns.On's registrations).
 function T.Load(opts)
 	opts = opts or {}
+	-- The map-icons question (App/MapChoice.lua) waits for its own suite (opts.ask): elsewhere the account has answered
+	if not opts.ask then
+		opts.db = opts.db or {}
+		if opts.db.mapChoice == nil and opts.db.mapAsked == nil then
+			opts.db.mapAsked = true
+		end
+	end
 	CleanQuestLogDB = opts.db
 	CleanQuestLogCharDB = opts.cdb
 	local ns = opts.ns or {}
@@ -34,6 +60,7 @@ function T.Load(opts)
 		chunk("CleanQuestLog", ns)
 	end
 	T.ns = ns
+	T.loaded[#T.loaded + 1] = ns
 	-- ns.Place skips a repeat of its last arguments: check the region really is still where that put it (a region
 	-- moved by other code would be left stale by the skip).
 	ns.Checks.Place = function(r, parent, x, y, w, h)
@@ -64,18 +91,13 @@ function T.Load(opts)
 			error("K.PlaceText skipped a font string that other code changed", 2)
 		end
 	end
-	-- The suites check the mock's geometry: the window at the mock's pane widths, unless opts.widths asks for the
-	-- add-on's own default (the pane-size round, 13 Dec 2026: tests/test_widths.lua).
-	if not opts.widths and ns.Layout then
+	-- The suites check the mock's geometry: the window at the mock's pane widths.
+	if ns.Layout then
 		ns.Layout.DEFAULT_WIDTHS = ns.Layout.MOCK_WIDTHS
-	end
-	-- The window's height (M4, the corner grip): the mock's 558, unless opts.height asks for another default
-	-- (tests/test_height.lua).
-	if ns.Layout and ns.Layout.MOCK_HEIGHT then
-		ns.Layout.DEFAULT_HEIGHT = opts.height or ns.Layout.MOCK_HEIGHT
 	end
 	WOW.Fire("ADDON_LOADED", "CleanQuestLog")
 	if not opts.noLogin then
+		WOW.Fire("VARIABLES_LOADED") -- the character's CVars in (App/MapChoice.lua waits for both)
 		WOW.Fire("PLAYER_LOGIN")
 	end
 	return ns
@@ -177,10 +199,75 @@ function T.same(a, b, msg)
 	end
 end
 
-function T.raises(fn, msg)
-	if pcall(fn) then
-		error((msg or "expected an error") .. " (none raised)", 2)
+-- Helpers the suites share: a region's box in UIParent units from the window's top-left (or `of`'s), y down; the
+-- shown list row drawing a quest; a file's bytes (nil if it is missing).
+function T.box(ns, region, of)
+	local wl, wt = WOW.AbsRect(of or ns.frame)
+	local l, t, r, b = WOW.AbsRect(region)
+	return { x = l - wl, y = wt - t, w = r - l, h = t - b }
+end
+
+function T.rowFor(ns, id)
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data and row.data.kind == "quest" and row.data.q.id == id then
+			return row
+		end
 	end
+end
+
+function T.readFile(path)
+	local f = io.open(path, "rb")
+	if not f then
+		return nil
+	end
+	local s = f:read("*a")
+	f:close()
+	return s
+end
+
+-- The settings window (UI/Options/) as the user drives it: T.Setting(ns, label) opens it with the cog when it is
+-- shut and gives the row with that label (a toggle's r:Click() flips it); T.Choice(r, text), a choice row's
+-- segment with those words (s:Click() picks it, s.fill shows while it is the one picked).
+function T.Setting(ns, label)
+	if not (ns.F.options and ns.F.options:IsShown()) then
+		ns.F.cog:Click()
+	end
+	return T.SettingRow(ns, label) or T.fail("no setting " .. label)
+end
+
+-- The built row with that label; a page is built on its first visit, so a row on a page not yet shown is reached as
+-- the user does: its page button clicked (the window must be open). nil when no page has it.
+function T.SettingRow(ns, label)
+	local function built()
+		for _, r in ipairs(ns.Opt.controls) do
+			if r.spec and r.spec.label == label then
+				return r
+			end
+		end
+	end
+	if built() then
+		return built()
+	end
+	for i, P in ipairs(ns.OPTION_PAGES) do
+		for _, g in ipairs(P.groups) do
+			for _, spec in ipairs(g.rows) do
+				if spec.label == label then
+					T.ok(ns.F.options and ns.F.options:IsShown(), "the settings window open to reach " .. label)
+					ns.F.options.nav[i]:Click()
+					return built()
+				end
+			end
+		end
+	end
+end
+
+function T.Choice(r, text)
+	for _, s in ipairs(r.segs or {}) do
+		if s.label:GetText() == text then
+			return s
+		end
+	end
+	T.fail("no choice " .. text)
 end
 
 -- The XP bar's one tooltip owner (ns.XPHover): the pointer walked across the ready segment's box on the bar's hit
@@ -227,6 +314,263 @@ function T.HoverXP(ns, hit, ready, which)
 	T.eq(GameTooltip:IsShown(), false, "leaving the bar hides it")
 	T.eq(hit:GetScript("OnUpdate"), nil, "and stops following")
 	WOW.cursorX = nil
+end
+
+----------------------------------------
+-- A MenuUtil stand-in that records the menus a generator builds (Blizzard_Menu's root description), and
+-- MenuResponse. m.items: { kind ("title", "button", "checkbox", "radio", "divider"), text, isSel, setSel, data,
+-- enabled (SetEnabled's argument: a boolean or a function the menu polls), items (a button's submenu) }, rebuilt on
+-- each open (m.opened, m.owner). m.Find(list, text, ...): the item by text, walking submenus; m.Block(list, title):
+-- the items after that title up to the next title or divider; m.Shape(list): "t:Title | b:Button | c:Box | r:Radio |
+-- --", one level.
+----------------------------------------
+function T.FakeMenu()
+	local m = { items = {}, opened = 0 }
+	local function root(list)
+		local r = {}
+		local function add(it)
+			list[#list + 1] = it
+			return { SetEnabled = function(_, e)
+				it.enabled = e
+			end }
+		end
+		function r:CreateTitle(t)
+			add({ kind = "title", text = t })
+		end
+		function r:CreateDivider()
+			add({ kind = "divider" })
+		end
+		function r:CreateCheckbox(t, isSel, setSel, data)
+			return add({ kind = "checkbox", text = t, isSel = isSel, setSel = setSel, data = data })
+		end
+		function r:CreateRadio(t, isSel, setSel, data)
+			return add({ kind = "radio", text = t, isSel = isSel, setSel = setSel, data = data })
+		end
+		function r:CreateButton(t, fn)
+			local it = { kind = "button", text = t, fn = fn, items = {} }
+			list[#list + 1] = it
+			local sub = root(it.items)
+			function sub.SetEnabled(_, e)
+				it.enabled = e
+			end
+			return sub
+		end
+		return r
+	end
+	MenuResponse = { Open = 1, Refresh = 2, Close = 3, CloseAll = 4 }
+	MenuUtil = { CreateContextMenu = function(owner, gen)
+		m.opened = m.opened + 1
+		m.owner = owner
+		m.items = {}
+		gen(owner, root(m.items))
+		return {}
+	end }
+	function m.Find(list, text, ...)
+		for _, it in ipairs(list) do
+			if it.text == text then
+				if select("#", ...) == 0 then
+					return it
+				end
+				return it.items and m.Find(it.items, ...)
+			end
+		end
+		return nil
+	end
+	function m.Block(list, title)
+		local out, on = {}, false
+		for _, it in ipairs(list) do
+			if on and (it.kind == "title" or it.kind == "divider") then
+				break
+			end
+			if on then
+				out[#out + 1] = it
+			end
+			on = on or (it.kind == "title" and it.text == title)
+		end
+		return out
+	end
+	function m.Shape(list)
+		local out = {}
+		for _, it in ipairs(list) do
+			out[#out + 1] = it.kind == "divider" and "--" or (it.kind:sub(1, 1) .. ":" .. it.text)
+		end
+		return table.concat(out, " | ")
+	end
+	return m
+end
+
+----------------------------------------
+-- A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua). C_Map.OpenWorldMap queues the game's
+-- WORLD_MAP_OPEN; w.deliver() runs it as the game does on the next frame (shows the map windowed or maximised by
+-- miniWorldMap, its quest panel by questLogOpen, sets the map and resets the zoom). test_mapmode.lua and
+-- tests/profile.lua (the docked-map session) use it.
+----------------------------------------
+function T.FakeMap()
+	local w = CreateFrame("Frame", "WorldMapFrame", UIParent)
+	w:Hide()
+	w:SetSize(702, 534)
+	w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0)
+	w.mapID, w.maxed, w.opens, w.zooms, w.queue = 1453, false, {}, {}, {}
+	w.minimizedWidth, w.minimizedHeight = 702, 534 -- WorldMapMixin's windowed size (Blizzard_WorldMap.lua)
+	function w.GetMapID(self)
+		return self.mapID
+	end
+	function w.IsMaximized(self)
+		return self.maxed
+	end
+	function w.GetHitRectInsets()
+		return 0, 0, 0, 0
+	end
+	-- The game's view (Blizzard_MapCanvas's scroll container, forever branch). The canvas: the frame less its insets
+	-- (2, 67, 3, 2) and the quest panel's width while it shows (the spacer). Zoom levels are made at the canvas's size
+	-- when the map or its art changes (CreateZoomLevels); the view is reset on every show and after a rebuild
+	-- (ResetZoom: the lerp from the last scroll by the scale ratio, clamped to the scroll extents at the size then);
+	-- a size change alone makes nothing. The scroll is kept as the game keeps it: an offset for the width it was set at.
+	local sc = CreateFrame("Frame", nil, w)
+	w.ScrollContainer, w.expandedMapInsetsByMapID = sc, {}
+	w:SetScript("OnHide", function() -- the scroll container's OnHide (it hides with the map)
+		sc.currentScale, sc.currentScrollX, sc.currentScrollY = nil, nil, nil
+	end)
+	local gameSize = w.SetSize -- the game's own sizing, past any test's guard
+	function sc.GetWidth()
+		return w:GetWidth() - 2 - 3 - (QuestMapFrame:IsShown() and (w.questLogWidth or 0) or 0)
+	end
+	function sc.GetHeight()
+		return w:GetHeight() - 67 - 2
+	end
+	local function clamp(v, lo, hi)
+		return math.max(lo, math.min(hi, v))
+	end
+	local function place(s, x, y) -- InstantPanAndZoom's end: the scale, the target scroll and its offsets
+		local W, H = sc:GetWidth(), sc:GetHeight()
+		local ex, ey = math.min(W * .5 / s / sc.lw, .5), math.min(H * .5 / s / sc.lh, .5)
+		sc.currentScale, sc.targetScale = s, s
+		sc.targetScrollX, sc.targetScrollY = clamp(x, ex, 1 - ex), clamp(y, ey, 1 - ey)
+		sc.currentScrollX, sc.currentScrollY = sc.targetScrollX, sc.targetScrollY
+		sc.hs, sc.vs = sc.targetScrollX * sc.lw - W / (2 * s), sc.targetScrollY * sc.lh - H / (2 * s)
+	end
+	function sc.reset() -- ResetZoom
+		local s = sc.zoomLevels[1].scale
+		local r = sc:GetCanvasScale() / s
+		place(s, .5 + ((sc.currentScrollX or sc.targetScrollX or .5) - .5) * r, .5 + ((sc.currentScrollY or sc.targetScrollY or .5) - .5) * r)
+	end
+	function sc.make(ui) -- the scroll container's SetMapID: CreateZoomLevels at the canvas's size now, then ResetZoom
+		local a = C_Map.GetMapArtLayers(ui)[1] or { layerWidth = 1000, layerHeight = 667 }
+		sc.lw, sc.lh, sc.art = a.layerWidth, a.layerHeight, C_Map.GetMapArtID and C_Map.GetMapArtID(ui)
+		sc.baseScale = math.min(sc:GetWidth() / sc.lw, sc:GetHeight() / sc.lh)
+		local lo, hi = a.minScale or 1, a.maxScale or 1 -- one layer's levels, as CreateZoomLevels makes them
+		local n = hi > lo and 2 + (a.additionalZoomSteps or 0) or 1
+		sc.zoomLevels = {}
+		local cur = 0
+		for i = 0, n - 1 do
+			cur = math.max(lo + (n > 1 and (hi - lo) / (n - 1) or 1) * i, cur + 0.01)
+			sc.zoomLevels[#sc.zoomLevels + 1] = { scale = cur * sc.baseScale }
+		end
+		sc.reset()
+	end
+	function sc.GetCanvasScale()
+		return sc.currentScale or sc.targetScale or 1
+	end
+	function sc.GetScaleForMinZoom()
+		return sc.zoomLevels[1].scale
+	end
+	function sc.GetScaleForMaxZoom()
+		return sc.zoomLevels[#sc.zoomLevels].scale
+	end
+	function sc.IsAtMinZoom()
+		return sc:GetCanvasScale() == sc:GetScaleForMinZoom()
+	end
+	function sc.GetNormalizedHorizontalScroll()
+		local s = sc:GetCanvasScale()
+		return (2 * sc.hs * s + sc:GetWidth()) / (2 * sc.lw * s)
+	end
+	function sc.GetNormalizedVerticalScroll()
+		local s = sc:GetCanvasScale()
+		return (2 * sc.vs * s + sc:GetHeight()) / (2 * sc.lh * s)
+	end
+	-- the map set by the game (MapCanvasMixin:SetMapID): rebuilt only when the map or its art changes
+	local function setMap(ui)
+		local art = C_Map.GetMapArtID and C_Map.GetMapArtID(ui)
+		if ui ~= w.mapID or art ~= sc.art or not sc.zoomLevels then
+			w.mapID, w.mapArtID, w.expandedMapInsetsByMapID = ui, art, {}
+			sc.make(ui)
+		end
+	end
+	w.setMap = setMap
+	-- the user's own zoom and pan (the game's doing: not ours, not counted)
+	function w.userView(s, x, y)
+		place(s, x, y)
+	end
+	function w.InstantPanAndZoom(self, s, x, y)
+		self.zooms[#self.zooms + 1] = { s = s, x = x, y = y, combat = WOW.lockdown }
+	end
+	function w.HandleUserActionMaximizeSelf(self)
+		self.maxed = true
+	end
+	w.NavBar = CreateFrame("Frame", nil, w)
+	w.NavBar:SetPoint("TOPLEFT", w, "TOPLEFT", 66, -25)
+	for _, key in ipairs({ "InsetBorderBottomLeft", "InsetBorderBottomRight", "InsetBorderBottom", "InsetBorderLeft",
+		"InsetBorderRight" }) do
+		w.NavBar[key] = w.NavBar:CreateTexture(nil, "BORDER")
+	end
+	w.NavBar.bg = w.NavBar:CreateTexture(nil, "BACKGROUND") -- NavBarTemplate's tiled background (no key in the game)
+	w.NavBar.overlay = CreateFrame("Frame", nil, w.NavBar)
+	w.BorderFrame = CreateFrame("Frame", nil, w)
+	w.BorderFrame.Bg = w:CreateTexture(nil, "BACKGROUND")
+	w.SidePanelToggle = CreateFrame("Button", nil, w)
+	w.BlackoutFrame = CreateFrame("Frame", nil, w)
+	QuestMapFrame = CreateFrame("Frame", "QuestMapFrame", w)
+	QuestMapFrame:Hide()
+	SetCVar = function(k, v)
+		WOW.cvars[k] = v ~= nil and tostring(v) or nil
+	end
+	WOW.cvars.miniWorldMap, WOW.cvars.questLogOpen = "0", "1"
+	C_Map.OpenWorldMap = function(ui)
+		w.opens[#w.opens + 1] = { ui = ui, mini = GetCVar("miniWorldMap"), log = GetCVar("questLogOpen") }
+		w.queue[#w.queue + 1] = ui or false
+	end
+	function w.deliver()
+		local q = w.queue
+		w.queue = {}
+		for _, ui in ipairs(q) do
+			if not w:IsShown() then
+				-- this client (in game 16 Dec 2026): the requested map is set first, then the map's deferred OnShow sets the
+				-- player's map and resets the view; w.showFirst: the other order (OnShow, then the requested map)
+				if ui and not w.showFirst then
+					setMap(ui)
+				end
+				local first = not w.shownOnce
+				if first then -- the first show after a login reads the CVars; later ones keep the last state
+					w.shownOnce = true
+					w.maxed = GetCVar("miniWorldMap") ~= "1"
+					QuestMapFrame:SetShown(GetCVar("questLogOpen") == "1")
+					if not w.maxed then
+						gameSize(w, 702, 534) -- the game's Minimize: its windowed size (its own call: never refused)
+					end
+				end
+				w.BlackoutFrame:SetShown(w.maxed)
+				w:Show()
+				if first then
+					sc.make(w.mapID) -- Minimize's OnFrameSizeChanged
+				end
+				if WOW.playerMap then -- OnShow: the player's map, then ResetZoom
+					setMap(WOW.playerMap)
+				end
+				sc.reset()
+				if ui and w.showFirst then
+					setMap(ui)
+				end
+			elseif ui then
+				setMap(ui)
+			end
+			WOW.Fire("WORLD_MAP_OPEN", ui or nil)
+		end
+		if w.afterShow then -- the same frame as the game's show, before our take (a test's hook)
+			w.afterShow()
+		end
+		WOW.NextFrame()
+	end
+	return w
 end
 
 ----------------------------------------

@@ -6,8 +6,6 @@ local Logic = ns.Logic
 local K = ns.DrawerKit
 
 local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
--- The list's selected band for an orange quest (UI/List/ListRows.lua's SEL_BAND).
-local BAND = { 1, 0.5, 0.25 }
 
 local U = ns.U
 
@@ -31,13 +29,7 @@ end
 
 -- A click picks the row's step (the map goes to its place); a second click lets it go. A picked place lets go.
 local function rowClick(row)
-	local S = ns.S
-	if S.pick == row.index then
-		S.pick = nil
-	else
-		S.pick = row.index
-	end
-	S.obj, S.mapZ = nil, nil
+	ns.SetPick(ns.S.pick ~= row.index and row.index or nil, nil, nil)
 	ns.RenderDrawer()
 end
 
@@ -85,7 +77,7 @@ local function makeRow(parent)
 	row.xpIcon:SetTexture(K.XP_ICON)
 	row.xpIcon:SetSize(U(R.xp.icon), U(R.xp.icon))
 	row.xpIcon:SetPoint("RIGHT", row.xp, "LEFT", -U(R.xp.iconGap), 0)
-	row.sub = ns.Text(row, R.sub.font, C.paneSec)
+	row.sub = ns.Text(row, R.sub.font, C.rowSub)
 	row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", U(R.sub.x), -U(R.sub.y))
 	local P = R.party
 	row.party = ns.Text(row, P.font, C.party)
@@ -110,7 +102,7 @@ local function fillParty(row, n, size, r, y)
 	if not on then
 		return 0
 	end
-	local c = n >= size and C.partyFull or C.party
+	local c = C.party -- one colour whatever the count (decisions/party.md)
 	row.party:SetText(tostring(n))
 	row.party:SetTextColor(c[1], c[2], c[3])
 	row.partyIcon:SetVertexColor(c[1], c[2], c[3], 1)
@@ -119,7 +111,7 @@ local function fillParty(row, n, size, r, y)
 	return r + row.party:GetStringWidth() / L.k + P.gap + P.icon + P.clear
 end
 
--- True when row r has the step line (the cog menu, ns.ChainRows).
+-- True when row r has the step line (a setting, ns.ChainRows).
 local function twoLines(r, picked)
 	local m = ns.ChainRows()
 	return r.state == "current" or picked or m == "all" or (m == "open" and r.state ~= "done")
@@ -135,13 +127,9 @@ local function fillRow(row, r, i, w, picked, n, size)
 	row.index, row.data = i, r
 	local state = r.state
 	local done = state == "done"
-	-- the band only on the picked step
-	if ns.Idea("light") then
-		local cr, cg, cb = ns.QuestRGB(r.level)
-		row.band:SetVertexColor(cr, cg, cb, 1)
-	else
-		row.band:SetVertexColor(BAND[1], BAND[2], BAND[3], 1)
-	end
+	-- the band only on the picked step, in its quest's colour (as the list's)
+	local cr, cg, cb = ns.QuestRGB(r.level)
+	row.band:SetVertexColor(cr, cg, cb, 1)
 	row.band:SetShown(picked and true or false)
 	row.pickA:SetWidth(U(w * 0.7))
 	showPick(row, picked)
@@ -163,7 +151,7 @@ local function fillRow(row, r, i, w, picked, n, size)
 	row:SetHeight(U(rowH(r, picked)))
 	row.sub:SetShown(two)
 	if two then
-		local sc = done and C.rowSubDone or C.paneSec
+		local sc = done and C.rowSubDone or C.rowSub
 		row.sub:SetTextColor(sc[1], sc[2], sc[3])
 		local pw = fillParty(row, n or 0, size or 0, R.party.r, R.sub.y)
 		K.Fit(row.sub, Logic.StepLine(r, ns.ChainLine()), w - R.sub.x - math.max(R.title.rest, pw))

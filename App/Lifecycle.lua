@@ -6,30 +6,48 @@ local Snap = ns.Snapshot
 
 local I = {}
 ns.Input = I
+local try = ns.Try
 
 ----------------------------------------
 -- Rendering everything from the model
 ----------------------------------------
-function ns.ApplyIdeas()
-	ns.ApplyFrameIdeas()
-	ns.ApplyListIdeas()
-	ns.ApplyPageIdeas()
-end
-
+-- Each step guarded (ns.Try, ST1): a step's error leaves that part undrawn, kept for /cql check; the rest still draw.
 function ns.RenderAll()
 	if not ns.frame then
 		return
 	end
-	ns.Questie.BecameReady()
-	ns.EnsureSelection()
-	ns.ApplyIdeas()
-	ns.RenderList()
+	try("questie", ns.Questie.BecameReady)
+	try("selection", ns.EnsureSelection)
+	local reveal = ns.listReveal -- OpenQuest's quest picked while shut: its row scrolled into view
+	ns.listReveal = nil
+	try("list", ns.RenderList, reveal)
 	local opening = ns.pageOpening
 	ns.pageOpening = nil
-	ns.RenderPage(opening)
-	ns.RenderXP()
-	ns.RenderDrawer()
-	ns.RenderButtons()
+	try("page", ns.RenderPage, opening)
+	try("xp bar", ns.RenderXP)
+	try("chain pane", ns.RenderDrawer)
+	try("buttons", ns.RenderButtons)
+end
+
+-- Every setting at once (the settings window's Reset to defaults, Settings/Settings.lua): the rows' pitch, the scale,
+-- the lay-out, then every draw a setting reaches, as each setter would.
+function ns.ApplyAllSettings()
+	ns.Layout.SetRowGap(ns.ListGap())
+	if not ns.frame then
+		return
+	end
+	ns.StopSwapMotion()
+	ns.ApplyScale()
+	ns.ApplyMode()
+	ns.RenderTray()
+	if ns.frame:IsShown() then
+		ns.RenderAll()
+		ns.RenderToolbar()
+		ns.RenderMarks()
+	end
+	if ns.RefreshOptions then
+		ns.RefreshOptions()
+	end
 end
 
 function ns.OnModel()
@@ -38,9 +56,52 @@ function ns.OnModel()
 	end
 end
 
+-- Data changed under the window (CO5): how data code asks the UI for a redraw (a new model still goes through
+-- ns.OnModel), each kind drawn here as it was. "details" (id): a quest's text or rewards read (Data/Details.lua);
+-- "items": the item index built or an item named (Data/QuestieRewards.lua); "xp": the player's XP alone moved,
+-- "standing": a reputation, "screen": the screen's size or scale (Data/SnapshotLive.lua); "watch": a quest tracked or
+-- untracked (Data/QuestActions.lua).
+local CHANGED = {
+	details = function(id)
+		if ns.S.sel == id and Snap.Shown() then
+			ns.RenderPage(false)
+		end
+		ns.RenderTray()
+	end,
+	items = function()
+		if Snap.Shown() then
+			ns.RenderTray()
+		end
+	end,
+	xp = function()
+		ns.RenderXP()
+		if ns.DrawerIsOpen() then
+			ns.RenderTray()
+		end
+	end,
+	standing = function()
+		if Snap.Shown() and ns.DrawerIsOpen() then
+			ns.RenderTray()
+		end
+	end,
+	screen = function()
+		if Snap.Shown() then
+			ns.RenderXP()
+		end
+	end,
+	watch = function()
+		ns.RenderButtons()
+	end,
+}
+
+function ns.DataChanged(what, id)
+	CHANGED[what](id)
+end
+
 ----------------------------------------
--- Show / hide / toggle; the 0.1 s ticker (levels, arrows, buttons) and the 1 s watchdog
+-- Show / hide / toggle; the 0.1 s ticker (levels, arrows, the game's abandon popup), the party check, the watchdog
 ----------------------------------------
+I.WATCH_EVERY = 5 -- seconds between the watchdog's signature checks (the user's pick, 15 Dec 2026; was 1)
 local ticks = 0
 
 local function tick()
@@ -52,7 +113,7 @@ local function tick()
 		ns.ApplyLevels()
 	end
 	I.ArrowCheck()
-	ns.RenderButtons()
+	ns.ButtonsTick()
 	if ns.Questie.BecameReady() then
 		ns.RenderAll()
 	end
@@ -60,43 +121,57 @@ local function tick()
 	local ready = ns.Questie.QuestieReady()
 	if ready ~= I.questieReady then
 		I.questieReady = ready
-		ns.RenderPageHead()
 		ns.RenderDrawer()
 	end
 	ticks = ticks + 1
 	if ticks % 10 == 0 then
-		Snap.Watchdog()
 		ns.CheckChainParty()
+		ns.CheckListParty()
+	end
+	if ticks % (I.WATCH_EVERY * 10) == 0 then
+		Snap.Watchdog()
 	end
 end
 
 local function play(kit)
+	if not ns.SoundWindow() then -- the settings window's "Opening and closing the log"
+		return
+	end
 	local id = SOUNDKIT and SOUNDKIT[kit]
 	if id and PlaySound then
 		pcall(PlaySound, id)
 	end
 end
 
+-- The tick's body guarded: an error is kept and the next tick runs again (the ticker isn't lost).
+local function guardedTick()
+	try("tick", tick)
+end
+
+-- Each step guarded (ST1): an error in one still shows the Esc catcher and starts the ticker, in the same order.
 local function onShow()
-	ns.ApplyLevels()
+	try("levels", ns.ApplyLevels)
 	ns.pageOpening = true
-	ns.JumpChain()
+	try("chain jump", ns.JumpChain)
+	F.showing = true -- the chain pane may keep its rows (UI/Drawer/Chain/ChainRender.lua)
 	if Snap.dirty or not ns.M then
-		Snap.Rebuild()
+		try("refresh", Snap.Refresh)
 	else
 		ns.RenderAll()
 	end
-	ns.SyncDrawer()
+	F.showing = false
+	try("drawer sync", ns.SyncDrawer)
 	I.questieReady = ns.Questie.QuestieReady()
 	I.esc.quiet = false
 	I.esc:Show()
 	if not I.ticker then
-		I.ticker = C_Timer.NewTicker(0.1, tick)
+		I.ticker = C_Timer.NewTicker(0.1, guardedTick)
 	end
 	play("IG_QUEST_LOG_OPEN")
 end
 
 local function onHide()
+	F.showing = false
 	if I.ticker then
 		I.ticker:Cancel()
 		I.ticker = nil
@@ -111,6 +186,7 @@ local function onHide()
 	if F.search and F.search:HasFocus() then
 		F.search:ClearFocus()
 	end
+	ns.MapDock.Close() -- Map mode's docked map: back in its place, shut (UI/Frame/MapDock.lua)
 	play("IG_QUEST_LOG_CLOSE")
 end
 I.OnShow, I.OnHide = onShow, onHide
@@ -142,6 +218,7 @@ end
 -- The warm-up: the first open's work done ahead, so the chain pane doesn't draw a beat after the window
 ----------------------------------------
 -- With the window closed, once Questie is ready (or WARM_GIVEUP s on) everything is drawn once; polled each WARM_POLL.
+-- Without Questie (no global at the first poll) there is nothing to wait for: the first poll draws.
 ----------------------------------------
 local WARM_POLL, WARM_GIVEUP = 1, 60
 
@@ -168,7 +245,7 @@ function I.StartWarmUp()
 		if ns.frame and ns.frame:IsShown() then
 			return
 		end
-		if I.warmed or ns.Questie.QuestieReady() or waited >= WARM_GIVEUP then
+		if I.warmed or ns.Questie.QuestieReady() or rawget(_G, "Questie") == nil or waited >= WARM_GIVEUP then
 			I.warmTicker:Cancel()
 			I.warmTicker = nil
 			ns.Prewarm()
@@ -180,6 +257,8 @@ end
 -- OpenQuest
 ----------------------------------------
 -- True only when the quest is in the log and is now selected and shown (the window opens, a hiding search is cleared).
+-- The quest is picked before the window shows, so a shut window's first draw is the quest's: one draw, and the docked
+-- map opened at its zone, not the last quest's first (a tracker's click: about 50 ms less in game, 16 Dec 2026).
 function ns.OpenQuest(questID)
 	questID = tonumber(questID)
 	if not (questID and ns.frame) then
@@ -194,15 +273,17 @@ function ns.OpenQuest(questID)
 	if not (ns.M and ns.M.byId[questID]) then
 		return false
 	end
-	ns.Show()
-	local q = ns.M and ns.M.byId[questID]
-	if not q then
-		return false
-	end
-	local S = ns.S
+	local q, S = ns.M.byId[questID], ns.S
 	if (S.q or "") ~= "" and not ns.Logic.SearchHit(q, S.q) then
 		ns.ClearSearch()
 	end
 	ns.RevealZone(q.zone)
-	return ns.SelectQuest(questID, true) and S.sel == questID and ns.frame:IsShown() and true or false
+	local ok = ns.PickQuest(questID, true) -- shut: the selection and Swap's view only (no draw while hidden)
+	ns.listReveal = ok and not ns.frame:IsShown() or nil
+	ns.Show()
+	ok = ok and S.sel == questID and ns.frame:IsShown() and true or false
+	if ok then
+		ns.PulseQuest(questID) -- a tracker's click: its place found on the docked map (UI/Frame/MapPing.lua)
+	end
+	return ok
 end

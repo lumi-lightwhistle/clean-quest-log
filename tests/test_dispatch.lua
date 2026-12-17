@@ -14,15 +14,17 @@ DISPATCH = {}
 -- moves of the selection, drawer and page, the Snapshot and Details entry points, Abandon.*, Input.*. Left out: queries
 -- (SelectedChain, HasChain, DrawerIsOpen, Signature, ReadXP ...) and the widget helpers SetActive, SetLabel,
 -- SetTreeLevel and SetFontSize, which every render calls many times. RenderBadge and BuildBadge went with the ready
--- badge (build 1, 11 Dec 2026: tools/names-removed.txt); ApplyDrawerStone with the drawer's stone (build 2, 12 Dec 2026).
+-- badge (build 1, 11 Dec 2026: tools/names-removed.txt); ApplyDrawerStone with the drawer's stone (build 2, 12 Dec 2026);
+-- BuildIdeaMenu, OpenIdeaMenu, SetAllIdeas and ShowOnMap with the old cog menu and the dead names (16 Dec 2026);
+-- ApplyIdeas, ApplyFrameIdeas, ApplyListIdeas and ApplyPageIdeas with 11 of the ideas (17 Dec 2026).
 ----------------------------------------
 local ACTIONS = {
-	ns = [[RenderAll RenderList RenderPage RenderXP RenderDrawer RenderButtons RenderToolbar ApplyIdeas
-		ApplyLevels ApplyFrameIdeas ApplyListIdeas ApplyPageIdeas BuildFrame
-		BuildToast BuildToolbar BuildIdeaMenu BuildList BuildPage BuildDrawer BuildButtons SelectQuest
+	ns = [[RenderAll RenderList RenderPage RenderXP RenderDrawer RenderButtons RenderToolbar
+		ApplyLevels BuildFrame
+		BuildToast BuildToolbar BuildList BuildPage BuildDrawer BuildButtons SelectQuest
 		MoveSelection SetSearch ClearSearch ToggleAll AfterAbandon EnsureSelection Reveal DrawRows ScrollPage
-		SetIdea SetAllIdeas SetDrawer SyncDrawer SlideDrawer ScrollDrawer ShowOnMap Show Hide Toggle OpenQuest
-		OpenIdeaMenu OnModel Toast]],
+		SetIdea SetDrawer SyncDrawer SlideDrawer ScrollDrawer Show Hide Toggle OpenQuest
+		OnModel Toast]],
 	Snapshot = "Build Rebuild Request Watchdog Drop WithSelected",
 	["Snapshot.Details"] = "Open Get Reread",
 	Abandon = "Open Close Accept Refresh",
@@ -32,6 +34,9 @@ local TABLE_ORDER = { "ns", "Snapshot", "Snapshot.Details", "Abandon", "Input" }
 
 -- Each multi-handler event's steps: a title and what fires it; prep runs first, unrecorded.
 local STEPS = {
+	PLAYER_LOGIN = { { title = "PLAYER_LOGIN (the build, then the map-icons choice for this character)", fire = function()
+		WOW.Fire("PLAYER_LOGIN")
+	end } },
 	PLAYER_LEVEL_UP = { { title = "PLAYER_LEVEL_UP 57", fire = function()
 		WOW.Fire("PLAYER_LEVEL_UP", 57)
 	end } },
@@ -204,15 +209,7 @@ end
 ----------------------------------------
 -- The test
 ----------------------------------------
-local function readFile(path)
-	local f = io.open(path, "rb")
-	if not f then
-		return nil
-	end
-	local s = f:read("*a")
-	f:close()
-	return s
-end
+local readFile = T.readFile
 
 local function lines(s)
 	local out = {}

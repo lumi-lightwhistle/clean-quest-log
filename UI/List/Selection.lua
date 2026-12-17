@@ -7,8 +7,8 @@ local Logic = ns.Logic
 ----------------------------------------
 -- Selection and the moves that change it
 ----------------------------------------
--- Select a quest: the page re-opens (top, fade with `light`), the chain pane follows (picked step let go), the row is
--- revealed. Returns true when it is the selection afterwards.
+-- Select a quest: the page re-opens (top, faded in), the chain pane follows (picked step let go; with Auto-open chains
+-- on, opened: UI/Frame/MapChain.lua), the row is revealed. Returns true when it is the selection afterwards.
 function ns.SelectQuest(id, force)
 	local M, S = ns.M, ns.S
 	if not (M and id and M.byId[id]) then
@@ -24,10 +24,10 @@ function ns.SelectQuest(id, force)
 	S.sel = id
 	ns.ResetStep()
 	ns.SaveSelected(id)
+	ns.AutoOpenChain()
 	if ns.frame and ns.frame:IsShown() then
 		ns.RenderList(true)
 		ns.RenderPage(true, changed)
-		ns.RenderXP()
 		ns.RenderDrawer()
 		ns.RenderButtons()
 	end

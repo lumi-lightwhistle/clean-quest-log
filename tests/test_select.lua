@@ -20,13 +20,7 @@ local function drawn(ns)
 	return out
 end
 
-local function rowFor(ns, id)
-	for _, row in ipairs(ns.F.rows) do
-		if row:IsShown() and row.data.kind == "quest" and row.data.q.id == id then
-			return row
-		end
-	end
-end
+local rowFor = T.rowFor
 
 local function zoneRow(ns, zone)
 	for _, row in ipairs(ns.F.rows) do
@@ -169,17 +163,18 @@ T.test("the page and the chain pane glide as the list does: 0.2 s, eased out (th
 	T.near(S.pageOff, notch * (1 - 0.5 ^ 3), 0.01, "the page: half the time, 7/8 of the way")
 	WOW.Advance(0.1)
 	T.near(S.pageOff, notch, 1e-9, "the page: at rest after 0.2 s")
-	ns.SelectQuest(4726) -- ten rows under the open map overflow
+	ns.SelectQuest(3509) -- the long chain overflows the drawer, opened scrolled to your step
 	WOW.Advance(0.3)
-	T.eq(S.drawerOff, 0)
 	local hi = math.max(0, ns.F.drawerTotal - ns.DrawerKit.ChainAreaH())
 	T.ok(hi > 0, "the chain scrolls")
-	local step = math.min(62, hi)
-	WOW.RunScript(ns.F.drawerBody, "OnMouseWheel", -1)
+	local off0 = S.drawerOff
+	T.ok(off0 > 0, "scrolled down to your step")
+	local step = math.min(62, off0)
+	WOW.RunScript(ns.F.drawerBody, "OnMouseWheel", 1)
 	WOW.Advance(0.1)
-	T.near(S.drawerOff, step * (1 - 0.5 ^ 3), 0.01, "the chain: half the time, 7/8 of the way")
+	T.near(S.drawerOff, off0 - step * (1 - 0.5 ^ 3), 0.01, "the chain: half the time, 7/8 of the way")
 	WOW.Advance(0.1)
-	T.near(S.drawerOff, step, 1e-6, "the chain: at rest after 0.2 s")
+	T.near(S.drawerOff, off0 - step, 1e-6, "the chain: at rest after 0.2 s")
 end)
 
 T.test("the thumb drags: the list follows the pointer directly, clamped; the drag ends a glide", function()
@@ -222,6 +217,36 @@ T.test("the thumb drags: the list follows the pointer directly, clamped; the dra
 	T.eq(S.sel, 7261, "the drag never changes the selection")
 end)
 
+T.test("the list's thumb: slim, and shown only while the pointer is on the list or the thumb is dragged (as the page's)", function()
+	local ns = open(7261)
+	local F = ns.F
+	T.ok(F.listThumb:IsShown(), "a thumb: the list overflows")
+	local L = ns.Layout
+	local tl, _, tr = WOW.AbsRect(F.listThumb)
+	local _, _, ar = WOW.AbsRect(F.listArea)
+	T.near((tr - tl) / L.k, L.lbar.w, 0.01, "slim: as wide as the page's bar")
+	T.near(ar, tr, 0.01, "on the area's right edge")
+	T.near(L.thumb.w, L.lbar.w + L.lbar.gap, 0.01, "the lane: the bar and its gap")
+	local rowR = select(3, WOW.AbsRect(F.rows[1]))
+	T.near((tl - rowR) / L.k, L.lbar.gap, 0.01, "the rows stop lbar.gap before it")
+	-- the grip's wider hit rect (SetHitRectInsets: -lbar.gap toward the rows, -lbar.hit outside) is in the golden trees
+	WOW.Advance(0.1)
+	T.eq(F.listThumb:GetAlpha(), 0, "hidden at rest")
+	T.ok(F.listGrip:IsShown() and F.listGrip:IsMouseEnabled(), "its grip still takes a drag")
+	WOW.mouseOver[F.list] = true
+	WOW.Advance(1)
+	T.eq(F.listThumb:GetAlpha(), 1, "shown with the pointer on the list")
+	WOW.mouseOver[F.list] = nil
+	WOW.Advance(1)
+	T.eq(F.listThumb:GetAlpha(), 0, "gone when it leaves")
+	WOW.RunScript(F.listGrip, "OnMouseDown", "LeftButton")
+	WOW.Advance(1)
+	T.eq(F.listThumb:GetAlpha(), 1, "kept while dragged")
+	WOW.RunScript(F.listGrip, "OnMouseUp", "LeftButton")
+	WOW.Advance(1)
+	T.eq(F.listThumb:GetAlpha(), 0, "gone when the drag ends off the list")
+end)
+
 T.test("a quest row click selects it; a header click shuts and opens its zone for this character", function()
 	local ns = open(6184)
 	rowFor(ns, 6804):Click()
@@ -253,6 +278,20 @@ T.test("OpenQuest: false for a quest not in the log (or no number), true and sho
 	T.eq(ns.S.sel, 4729)
 	T.eq(_G.CleanQuestLog.OpenQuest(6184), true, "the public entry point")
 	T.eq(ns.S.sel, 6184)
+end)
+
+T.test("OpenQuest from a shut window: the quest picked first, so the window's first draw is its (one page draw)", function()
+	local ns = open(6184)
+	ns.Hide()
+	local pages, render = {}, ns.RenderPage
+	ns.RenderPage = function(...)
+		pages[#pages + 1] = ns.S.sel
+		return render(...)
+	end
+	T.eq(ns.OpenQuest(4866), true)
+	ns.RenderPage = render
+	T.eq(table.concat(pages, " "), "4866", "one draw, of the quest asked for")
+	T.ok(visible(ns, 4866), "its row revealed")
 end)
 
 T.test("OpenQuest on a quest the game has but the list leaves out (hidden): false, the window stays shut", function()
@@ -357,7 +396,11 @@ T.test("the list header's tabs: Ready selects the first ready quest when the sel
 		F.all:Click()
 		T.eq(ns.S.flt, "all")
 		T.eq(ns.S.sel, first)
-		T.ok(#drawn(ns) > M.readyN or #drawn(ns) >= 20, "all rows back")
+		local notReady = false
+		for _, r in ipairs(ns.rows) do
+			notReady = notReady or (r.kind == "quest" and not r.q.ready)
+		end
+		T.ok(notReady, "all rows back")
 		-- the selected quest already ready: Ready keeps it
 		F.ready:Click()
 		T.eq(ns.S.sel, first)
@@ -380,14 +423,22 @@ T.test("the list header's row: the search glass, then All, a rule, Ready and the
 	T.ok(a0 > s1, "All right of the glass")
 	T.near(r0, a1 + L.head.divider.w, 1e-6, "Ready after the rule")
 	T.near(r1, f0 - L.listHead.foldGap, 1e-6, "Ready 3.3 before the fold button")
-	T.near(f1, L.listHead.x + L.listHead.w - L.listHead.endGap, 1e-6, "the fold button at the right end")
-	T.near(f1 - f0, 20, 1e-6)
-	-- the fold button: minus while every zone is open, plus once one is shut
+	-- under the close box (Map mode, map left): its face's size, sharing its right edge
+	local X = L.close
+	T.near(f1, X.x + X.w - X.rim, 1e-6, "the fold button's right edge is the close box's")
+	T.near(f1 - f0, X.w - 2 * X.rim, 1e-6, "as big as the close box's face")
+	-- the fold button: minus while every zone is open, plus once one is shut; its tip follows, under the mouse too
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphMinus")
+	F.fold:GetScript("OnEnter")(F.fold)
+	T.eq(WOW.tooltip.lines[1].text, "Collapse all")
 	F.fold:Click()
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphPlus", "all shut: it opens them")
+	T.ok(GameTooltip:IsOwned(F.fold), "the tip stays")
+	T.eq(WOW.tooltip.lines[1].text, "Expand all", "and says what a click does now")
 	F.fold:Click()
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphMinus")
+	T.eq(WOW.tooltip.lines[1].text, "Collapse all")
+	F.fold:GetScript("OnLeave")(F.fold)
 end)
 
 ----------------------------------------
@@ -448,7 +499,7 @@ T.test("right-click on a quest row: the game's menu for that quest; Track flips;
 	T.eq(log.owner, row)
 	T.eq(ns.S.sel, 6184, "a right-click doesn't select")
 	local track = ns.IsTracked(q.id) and "Untrack" or "Track"
-	T.eq(shape(log), q.title .. " | " .. track .. " | Share quest (off) | Abandon | Link in chat | -- | Show on map (off)"
+	T.eq(shape(log), q.title .. " | " .. track .. " | Focus | Share quest (off) | Abandon | Link in chat | -- | Show on map (off)"
 		.. " | -- | Collapse this zone", "solo: Share greyed; no Questie: no map")
 	pick(log, track)
 	T.eq(ns.IsTracked(q.id), track == "Track")
@@ -494,6 +545,7 @@ end)
 T.test("right-click on a zone header: this zone, then Collapse all / Expand all (greyed when nothing to do)", function()
 	local log = fakeMenu()
 	local ns = open(6184)
+	ns.SelectQuest(ns.M.quests[1].id) -- the list's top in view (Map mode's list is short)
 	local z = ns.M.quests[1].zone
 	WOW.RunScript(zoneRow(ns, z), "OnClick", "RightButton")
 	T.eq(shape(log), z .. " | Collapse | -- | Collapse all | Expand all (off)")
@@ -514,29 +566,36 @@ T.test("right-click on a zone header: this zone, then Collapse all / Expand all 
 	MenuUtil = nil
 end)
 
-T.test("Show on map and Show quest chain open the pane on that quest, the map open or folded", function()
+T.test("Show on map selects the quest; Show quest chain also opens its chain", function()
 	local log = fakeMenu()
 	T.MockLog()
 	T.FakeQuestie()
-	local ns = T.Load({ cdb = { selected = 6184 } })
+	local ns = T.Load({ cdb = { selected = 6184, drawerWant = false } })
 	ns.Show()
 	ns.SelectQuest(6184)
-	local row = rowFor(ns, 4726)
-	T.ok(row, "the chained quest's row")
-	WOW.RunScript(row, "OnClick", "RightButton")
+	ns.S.offset, ns.S.frac = 0, 0 -- the list's top (Map mode's list is short)
+	ns.RenderList()
+	local id
+	for _, row in ipairs(ns.F.rows) do
+		local q = row:IsShown() and row.data.kind == "quest" and row.data.q
+		if not id and q and q.id ~= 6184 and ns.Questie.HasChain(q.id) then
+			id = q.id
+		end
+	end
+	T.ok(id, "a chained quest's row in view")
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
 	T.ok(shape(log):find("| Show on map | Show quest chain |", 1, true), "Questie ready, a chain: both")
-	pick(log, "Show quest chain")
-	T.eq(ns.S.sel, 4726)
-	T.eq(ns.S.want, true, "the pane wished open")
-	T.eq(ns.S.mapShut, true, "the map folded: the chain has the room")
-	WOW.RunScript(rowFor(ns, 4726), "OnClick", "RightButton")
 	pick(log, "Show on map")
-	T.eq(ns.S.mapShut, false, "the map open")
-	T.eq(ns.S.want, true)
+	T.eq(ns.S.sel, id)
+	T.eq(ns.S.want, false, "the chain's wish untouched")
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
+	pick(log, "Show quest chain")
+	T.eq(ns.S.want, true, "the chain wished open")
+	T.ok(ns.DrawerIsOpen(), "the drawer over the map")
 	MenuUtil = nil
 end)
 
-T.test("Link in chat; the chat-link click links with the chat box open; a shift-click tracks and selects", function()
+T.test("Link in chat; the chat-link click links with the chat box open; a shift-click only tracks", function()
 	local log = fakeMenu()
 	local ns = open(6184)
 	local id = ns.M.quests[2].id
@@ -578,7 +637,7 @@ T.test("Link in chat; the chat-link click links with the chat box open; a shift-
 	WOW.watches = {}
 	WOW.RunScript(rowFor(ns, id), "OnClick", "LeftButton")
 	T.eq(ns.IsTracked(id), true, "shift-click tracks")
-	T.eq(ns.S.sel, id, "and selects, as the game's log")
+	T.eq(ns.S.sel, 6184, "and doesn't select (Forever's Blizzard log)")
 	IsShiftKeyDown = shift
 	IsModifiedClick = function(k)
 		return k == "QUESTWATCHTOGGLE"
@@ -587,4 +646,34 @@ T.test("Link in chat; the chat-link click links with the chat box open; a shift-
 	T.eq(ns.IsTracked(id), false, "the game's quest-watch click (rebindable) untracks")
 	IsModifiedClick = nil
 	GetQuestLink, ChatFrameUtil, MenuUtil = nil, nil, nil
+end)
+
+T.test("Share quest in a quest row's menu shares that row's quest, not the selected one; greyed in combat", function()
+	local log = fakeMenu()
+	local ns = open(6184)
+	local id = ns.M.quests[2].id
+	WOW.quests[id].pushable = true
+	WOW.inGroup = true
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
+	T.ok(shape(log):find("| Share quest |", 1, true), "in a group, a quest that can be shared: Share on")
+	pick(log, "Share quest")
+	T.eq(WOW.shared, id, "the row's quest shared")
+	T.eq(ns.S.sel, 6184, "the selection kept")
+	local push = QuestUtil.ShareQuest
+	QuestUtil.ShareQuest = nil -- a client without QuestUtil's: the game's push, with the quest selected meanwhile
+	WOW.selected = 6184
+	local seen
+	QuestLogPushQuest = function()
+		seen = C_QuestLog.GetSelectedQuest()
+	end
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
+	pick(log, "Share quest")
+	T.eq(seen, id, "pushed with the row's quest selected")
+	T.eq(WOW.selected, 6184, "and the game's selection put back")
+	QuestUtil.ShareQuest = push
+	WOW.lockdown = true
+	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
+	T.ok(shape(log):find("| Share quest (off) |", 1, true), "in combat: greyed")
+	WOW.lockdown = false
+	MenuUtil = nil
 end)

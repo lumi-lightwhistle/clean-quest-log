@@ -23,6 +23,6 @@ function ns.SpokenShows(id)
 	if not (ui and id) then
 		return false
 	end
-	local ok, shows = pcall(ui.ShowsTrackerButton, ui, id)
+	local ok, shows = ns.CallOut("Spoken", ui.ShowsTrackerButton, ui, id)
 	return ok and shows and true or false
 end

@@ -3,7 +3,7 @@ local _, ns = ...
 local Logic = ns.Logic
 
 ----------------------------------------
--- The row menu (right-click) and the chat link: the game's own context menu (MenuUtil, as the cog's)
+-- The row menu (right-click) and the chat link: the game's own context menu (MenuUtil)
 ----------------------------------------
 local function chatBox()
 	local CF = rawget(_G, "ChatFrameUtil")
@@ -59,13 +59,20 @@ local function enable(item, on)
 	end
 end
 
--- Track, Share (greyed when it can't), Abandon (its popup), the link; the pane on the map or on the chain; the zone.
+-- Track, Focus, Share (greyed when it can't), Abandon (its popup), the link; the pane on the map or on the chain; the zone.
 local function questMenu(root, q)
 	local id, A = q.id, ns.Abandon
 	local combat = ns.InCombat()
 	root:CreateTitle(q.title)
-	root:CreateButton(ns.IsTracked(id) and "Untrack" or "Track", function()
+	local tr = ns.IsTracked(id)
+	enable(root:CreateButton(tr and "Untrack" or "Track", function()
 		ns.ToggleTrack(id)
+	end), not tr or ns.CanUntrack()) -- the game holds a new player's watches
+	-- the game's focus (super-track), as Blizzard's row menu has it: after Track, tracking nothing (UI/List/RowFocus.lua)
+	local isF = ns.FocusedQuest() == id
+	root:CreateButton(isF and (rawget(_G, "STOP_SUPER_TRACK_QUEST") or "Stop focusing")
+		or (rawget(_G, "SUPER_TRACK_QUEST") or "Focus"), function()
+		ns.SetFocus(not isF and id or nil)
 	end)
 	enable(root:CreateButton("Share quest", function()
 		ns.ShareQuest(id)
@@ -80,15 +87,12 @@ local function questMenu(root, q)
 	root:CreateDivider()
 	local pane = ns.Questie.QuestieReady()
 	enable(root:CreateButton("Show on map", function()
-		ns.SelectQuest(id)
-		ns.FoldMap(false)
-		ns.SetDrawer(true)
+		ns.PickQuest(id) -- the map turns to the quest's zone (Swap: its page opens)
 	end), pane)
 	if pane and ns.Questie.HasChain(id) then
 		root:CreateButton("Show quest chain", function()
-			ns.SelectQuest(id)
-			ns.FoldMap(true)
-			ns.SetDrawer(true)
+			ns.PickQuest(id)
+			ns.ShowChain() -- the drawer or the Chain tab (UI/Frame/MapChain.lua)
 		end)
 	end
 	root:CreateDivider()

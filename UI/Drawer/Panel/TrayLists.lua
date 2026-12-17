@@ -137,7 +137,7 @@ local function drawRewards(p, d)
 				K.Solid(p, C.mapLine, D.a, prev + (W.split - D.w) / 2, y + W.iconY + (W.icon - W.divH) / 2, D.w, W.divH)
 				x = prev + W.split
 			end
-			K.Item(p, it, x, y + W.iconY, W.icon, dim)
+			K.Reward(p, it, x, y + W.iconY, W.icon, dim)
 			x = x + W.icon + W.gap
 		end
 		local nx = x - W.gap + W.nameGap
@@ -254,6 +254,6 @@ function K.DrawList(tab, d)
 	K.Begin(p)
 	local total, jump = DRAW[tab](p, d)
 	K.Done(p)
-	F.tabContent:SetHeight(ns.U(math.max(total, L.tray.tabs.bodyH)))
+	F.tabContent:SetHeight(ns.U(math.max(total, K.BodyH())))
 	return total, jump
 end

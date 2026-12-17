@@ -1,5 +1,5 @@
--- Clean Quest Log: re-places everything a pane width or the height moves (ns.Relayout); ns.ApplyWidths /
--- ns.ApplyHeight set new sizes and re-place at once. The tests check it against a fresh build.
+-- Clean Quest Log: re-places everything Map mode's lay-out moves (ns.Relayout, after L.SetMapLayout). The tests check it
+-- against a fresh build.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -7,7 +7,7 @@ local F = ns.F
 local U = ns.U
 
 ----------------------------------------
--- Re-placing at new widths (the build's own placements, in Boot's order)
+-- Re-placing (the build's own placements, in Boot's order)
 ----------------------------------------
 local function fitPlate(plate, w, h)
 	if plate then
@@ -25,20 +25,21 @@ local function listArt()
 	F.listArt:SetSize(U(L.list.w), U(h))
 end
 
-local function placeDrawer(f)
-	local W, H, T = L.wing, L.head, L.tray
-	local top = H.cap + H.line
+-- The chain pane and its panel at Layout wing / tray (Map mode's chain box, Core/Layout/MapMode.lua).
+function ns.PlaceDrawer(f)
+	f = f or ns.frame
+	local W, T = L.wing, L.tray
 	ns.Place(F.drawer, f, W.x, W.y, W.w, W.h)
-	ns.Place(F.drawerBody, F.drawer, 0, top, W.w, W.h - top)
-	fitPlate(F.drawerPlate, W.w, W.h - top)
+	ns.Place(F.drawerBody, F.drawer, 0, 0, W.w, W.h)
+	fitPlate(F.drawerPlate, W.w, W.h)
 	F.drawerContent:SetWidth(U(W.w))
 	local box = F.trayBox
-	if box then -- placed by ns.PlaceTray's last draw: its foot on the lip (sec.b0)
+	if box then -- placed by ns.PlaceTray's last draw: its foot on the chain box's (L.TrayFoot)
 		box.x, box.w = T.x, T.w
 		if F.traySeamY then -- on a chain: its own height, its top from the lip
-			box.y = L.sec.b0 - box.h
+			box.y = L.TrayFoot() - box.h
 		else -- no chain: from under the map down to the lip
-			box.h = L.sec.b0 - box.y
+			box.h = L.TrayFoot() - box.y
 		end
 		ns.Place(F.tray, f, T.x, box.y, T.w, box.h)
 		fitPlate(F.trayPlate, T.w, box.h)
@@ -55,25 +56,17 @@ local function placeDrawer(f)
 		ns.Place(F.tabArea, F.tray, 0, TB.body, T.w, TB.bodyH)
 		F.tabContent:SetWidth(U(T.w))
 	end
-	local slab = F.mapStripLabel
-	if slab then
-		local w = W.w * L.map.slab.w
-		slab:SetWidth(U(w))
-		if slab.band then
-			slab.band:SetWidth(U(w * 0.68))
-		end
-	end
 end
 
--- Every placement a width or the height moves, then the draws that read them.
-function ns.Relayout()
+-- Every placement Map mode's lay-out moves, then the draws that read them (noDraw: the caller draws, ns.PickQuest).
+function ns.Relayout(noDraw)
 	local f = ns.frame
 	if not f then
 		return
 	end
-	local H, LH, PH, W = L.head, L.listHead, L.pageHead, L.wing
-	f:SetSize(U(ns.IsWide() and L.wide.w or L.win.w), U(L.win.h))
-	ns.PlaceWide()
+	local H, LH = L.head, L.listHead
+	f:SetSize(U(L.win.w), U(L.win.h))
+	ns.PlaceTitleRow()
 	ns.PlaceBox(F.list, f, L.list)
 	listArt()
 	ns.Place(F.listArea, f, L.ls.x, L.ls.y, L.ls.w, L.ls.h)
@@ -81,10 +74,8 @@ function ns.Relayout()
 	ns.Place(F.pageArea, f, L.ps.x, L.ps.y, L.ps.w, L.ps.h)
 	F.pageContent:SetSize(U(L.ps.w), U(L.ps.h))
 	ns.Place(F.listHead, f, LH.x, H.y, LH.w, H.cap + H.line)
-	ns.Place(F.pageHead, f, PH.x, H.y, PH.w, H.cap + H.line)
-	ns.Place(F.wingHead, f, W.x, H.y, W.w, H.cap + H.line)
 	ns.PlaceBox(F.footer, f, L.foot)
-	fitPlate(F.footerPlate, L.foot.w, L.foot.h)
+	F.footer:SetShown(ns.XPShow()) -- the XP bar off: no footer (its seam: ns.PlaceSeams)
 	ns.PlaceBox(F.pageStrip, f, L.strip)
 	local B = L.buttons
 	for key, b in pairs({ abandon = F.abandon, track = F.track, share = F.share }) do
@@ -93,22 +84,14 @@ function ns.Relayout()
 	if F.toast then
 		F.toast:SetSize(U(L.toast.w), U(L.toast.h))
 	end
-	placeDrawer(f)
-	if ns.M then
+	ns.PlaceDrawer(f)
+	ns.PlaceMapMode() -- Map mode's band and map host (UI/Frame/Mode.lua)
+	ns.PlaceSwap() -- what Swap's view shows (UI/Frame/Swap.lua)
+	if ns.M and not noDraw then
 		ns.RenderList()
 		ns.RenderPage()
 		ns.RenderXP()
 		ns.RenderDrawer()
 		ns.RenderButtons()
 	end
-end
-
-function ns.ApplyWidths(w)
-	L.SetWidths(w.list, w.page, w.chain)
-	ns.Relayout()
-end
-
-function ns.ApplyHeight(h)
-	L.SetHeight(h)
-	ns.Relayout()
 end

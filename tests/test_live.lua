@@ -1,6 +1,6 @@
 -- live: the window follows the log while shown: the 0.5 s follow-up after events that come before the log settles,
--- the 1 s watchdog for changes with no event, and a quest turning ready updating its row, page, XP bar and badge
--- while its page stays open.
+-- the watchdog (ns.Input.WATCH_EVERY) for changes with no event, and a quest turning ready updating its row, page,
+-- XP bar and badge while its page stays open.
 local function open(sel)
 	T.MockLog()
 	local ns = T.Load({ cdb = { selected = sel or 6184 } })
@@ -9,13 +9,7 @@ local function open(sel)
 	return ns
 end
 
-local function rowFor(ns, id)
-	for _, row in ipairs(ns.F.rows) do
-		if row:IsShown() and row.data.kind == "quest" and row.data.q.id == id then
-			return row
-		end
-	end
-end
+local rowFor = T.rowFor
 
 -- A quest with exactly one goal needing more than one (its right column is "n/m").
 local function oneGoal(ns)
@@ -59,7 +53,7 @@ T.test("QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up s
 	T.eq(count(ns, id), before .. "/" .. g[3], "nothing more before the follow-up")
 	WOW.Advance(0.25)
 	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the follow-up shows the new count")
-	T.eq(ns.F.pageBlocks.goals[1]:GetText(), (before + 1) .. "/" .. g[3] .. " " .. g[1], "and the page's goal")
+	T.eq(ns.F.pageBlocks.goals[1]:GetText(), g[1] .. ": " .. (before + 1) .. "/" .. g[3], "and the page's goal")
 end)
 
 T.test("the watchdog catches a change that came with no event", function()
@@ -70,12 +64,13 @@ T.test("the watchdog catches a change that came with no event", function()
 	g[2] = before + 1
 	WOW.Advance(0.5)
 	T.eq(count(ns, id), before .. "/" .. g[3], "nothing yet")
-	WOW.Advance(0.6)
-	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the 1 s signature check rebuilt")
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1 - 0.5)
+	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the watchdog's signature check rebuilt")
 end)
 
 T.test("hidden: events only mark the model dirty; showing rebuilds", function()
 	local ns = open()
+	ns.Input.warmed = true -- the warm-up done: without Questie its first poll would rebuild while shut
 	local id = oneGoal(ns)
 	ns.Hide()
 	local g = WOW.quests[id].objectives[1]
@@ -88,7 +83,7 @@ T.test("hidden: events only mark the model dirty; showing rebuilds", function()
 	T.eq(ns.M.byId[id].goals[1].have, g[2], "rebuilt on show")
 end)
 
-T.test("a quest turning ready: title green, XP only with the setting, page chips, XP blue and badge, the page open",
+T.test("a quest turning ready: title green, no XP on its row, page chips, XP blue and badge, the page open",
 	function()
 	local ns = open()
 	local id = oneGoal(ns)
@@ -110,40 +105,42 @@ T.test("a quest turning ready: title green, XP only with the setting, page chips
 	WOW.NextFrame()
 	row = rowFor(ns, id)
 	T.ok(not row.chain:IsShown() or ns.Questie.Chain(id) ~= nil, "no ready icon: the left slot is the chain's")
-	ns.SetIdea("light", false) -- the selected title in its own colour (white with Row light)
 	row = rowFor(ns, id)
-	local r, g, b = row.title:GetTextColor()
+	-- the quest's colour now CQT's finished green; the selected row draws its title white (drawn green: below)
+	local r, g, b = ns.QuestTitleRGB(row.data.q)
 	T.ok(not row.title:GetText():find("Complete"), "the name alone in the title")
 	T.ok(row.tag:IsShown() and row.tag:GetText() == " (Complete)", "(Complete) after it, as CQT")
 	T.near(r, done[1], 0.01, "the title in CQT's finished green")
 	T.near(g, done[2], 0.01)
 	T.near(b, done[3], 0.01)
-	T.eq(table.concat({ row.tag:GetTextColor() }, ",", 1, 3), table.concat({ r, g, b }, ",", 1, 3), "the tag too")
-	T.eq(row.right:GetText(), "", "list XP off by default: no XP")
-	T.ok(not row.xpIcon:IsShown(), "and no XP icon")
-	ns.SetListXP(true)
-	row = rowFor(ns, id)
-	T.eq(row.right:GetText(), ns.Logic.Fmt(q.xp), "with the setting: the XP, no '+'")
-	r, g, b = row.right:GetTextColor()
-	T.near(r, 1, 0.01, "in white")
-	T.near(g, 1, 0.01)
-	T.near(b, 1, 0.01)
-	T.ok(row.xpIcon:IsShown(), "after the game's XP icon")
-	ns.SetListXP(false)
-	T.ok(not rowFor(ns, id).xpIcon:IsShown(), "off again at once")
-	ns.SetIdea("light", true)
+	T.eq(("%.3f,%.3f,%.3f"):format(row.title:GetTextColor()), "1.000,1.000,1.000", "selected: white")
+	T.eq(table.concat({ row.tag:GetTextColor() }, ",", 1, 3), table.concat({ row.title:GetTextColor() }, ",", 1, 3),
+		"the tag too")
+	T.ok((row.data.q.xp or 0) > 0, "a quest with XP")
+	T.eq(row.right:GetText(), "", "the list never shows a quest's XP (17 Dec 2026)")
+	T.eq(row.xpIcon, nil, "and has no XP icon")
 	T.eq(chips(ns), "Ready to turn in", "the page's chip")
 	T.eq(tonumber(ns.F.ready.count:GetText()), readyN + 1, "the Ready tab's count")
 	T.eq(ns.M.readyXP, readyXP + q.xp)
-	-- the XP bar FINAL (every theme since F6): the quest now ready joins the ready part, which grows by it; being
-	-- selected, its dashes move onto its share at the ready part's end (the blue never moves with the selection alone)
+	-- the XP bar: the quest now ready joins the ready part, which grows by it (the selected quest is not on the bar,
+	-- the user 14 Dec 2026: nothing of it is drawn)
 	T.ok(ns.F.xpf.readyW > blue, "the ready part grows by the quest")
-	local ol = ns.F.xpf.d.ol
-	T.ok(ol and ol.over, "the selected quest: dashed over the ready part")
-	T.near(ol.s1, ns.F.xpf.d.r, 0.01, "at its end")
+	T.eq(ns.F.xpf.d.ol, nil, "no selected part")
 	T.eq(ns.S.sel, id, "the selection stays")
 	T.eq(ns.F.pageFor, id, "the same page")
 	T.eq(#WOW.selectCalls, selects, "a rebuild never re-reads the page")
+	-- not selected: the title and its tag drawn in the finished green
+	local other
+	for oid in pairs(ns.M.byId) do
+		if oid ~= id and rowFor(ns, oid) then other = oid break end
+	end
+	ns.SelectQuest(other)
+	WOW.NextFrame()
+	row = rowFor(ns, id)
+	T.eq(("%.3f,%.3f,%.3f"):format(row.title:GetTextColor()), ("%.3f,%.3f,%.3f"):format(done[1], done[2], done[3]),
+		"unselected: the title drawn green")
+	T.eq(table.concat({ row.tag:GetTextColor() }, ",", 1, 3), table.concat({ row.title:GetTextColor() }, ",", 1, 3),
+		"the tag too")
 end)
 
 T.test("the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild", function()
@@ -162,13 +159,13 @@ T.test("the watchdog's reused signature: a shorter log leaves no stale parts, an
 	local shorter = S.Signature()
 	T.ok(shorter ~= full, "three quests fewer: a new signature")
 	T.ok(not shorter:find("^" .. ids[1] .. ":") and not shorter:find("," .. ids[3] .. ":"), "no removed quest's part")
-	WOW.Advance(1.1)
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.ok(not ns.M.byId[ids[1]], "the watchdog rebuilt without the removed quests (no event)")
 	T.eq(S.lastSig, shorter, "the rebuild kept the shorter signature")
 	local id = oneGoal(ns)
 	WOW.quests[id].objectives[1][2] = WOW.quests[id].objectives[1][2] + 1
 	T.ok(S.Signature() ~= shorter, "a count change after the shrink still changes it")
-	WOW.Advance(1.1)
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.eq(count(ns, id), WOW.quests[id].objectives[1][2] .. "/" .. WOW.quests[id].objectives[1][3],
 		"and the watchdog rebuilt it")
 	local now = S.Signature()
@@ -206,12 +203,120 @@ T.test("a long title: the name is cut, (Complete) stays whole, the full name on 
 	local rowW = row:GetWidth() / L.k
 	local Q = L.quest
 	local tagR = Q.padL + Q.ready.w + Q.ready.gap + row.title:GetWidth() / L.k + row.tag:GetStringWidth() / L.k
-		+ (row.check:IsShown() and Q.check.gap + Q.check.w or 0)
-	T.ok(tagR <= rowW - Q.padR + 1e-6, "the tag and the check inside the row's padding")
+	T.ok(tagR <= rowW - Q.padR - Q.box.w - Q.box.gap + 1e-6, "the tag before the tick box")
 	row:GetScript("OnEnter")(row)
 	T.ok(GameTooltip:IsOwned(row), "hover: the tooltip")
 	T.eq(WOW.tooltip.lines[1].text, full .. " (Complete)", "the whole name and its (Complete)")
 	T.near(WOW.tooltip.lines[1].r, ns.C.done[1], 0.01, "in the title's colour")
 	row:GetScript("OnLeave")(row)
 	T.ok(not GameTooltip:IsOwned(row) or not GameTooltip:IsShown(), "gone on leave")
+end)
+
+T.test("the party pill (43-party-count): none solo; one colour and one column in a group; live; names on hover",
+	function()
+	local ns = open()
+	local L, C, Q = ns.Layout, ns.C, ns.Layout.quest
+	local reads, who = 0, ns.Party.Who
+	ns.Party.Who = function(...)
+		reads = reads + 1
+		return who(...)
+	end
+	ns.RenderList()
+	ns.CheckListParty()
+	T.eq(reads, 0, "solo: nothing read")
+	local rows = {}
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data and row.data.kind == "quest" then
+			rows[#rows + 1] = row
+			T.ok(not (row.pill and row.pill:IsShown()), "solo: no pill")
+		end
+	end
+	T.ok(#rows > 2, "quest rows shown")
+	ns.Party.fake = 2
+	ns.CheckListParty() -- the once-a-second check: who shares a quest changed, the rows drawn again
+	local right, chains = nil, 0
+	for _, row in ipairs(rows) do
+		local p = row.pill
+		T.ok(p and p:IsShown(), "a pill on every shared quest")
+		T.eq(p.label:GetText(), "2")
+		local b = T.box(ns, p, row)
+		if row.right:GetText() == "" and not row.types[1]:IsShown() then -- a tag word or PvP icon moves the chain too
+			right = right or b.x + b.w
+			T.near(b.x + b.w, right, 0.01, "lined up, with or without a chain")
+		end
+		T.near(b.h, Q.party.h * L.k, 0.01)
+		if row.chain:IsShown() then
+			chains = chains + 1
+			T.near(b.x + b.w, T.box(ns, row.chain, row).x - Q.box.gap * L.k, 0.01, "just left of the chain")
+		end
+		local tr = T.box(ns, row.title, row)
+		local tagW = row.tag:IsShown() and row.tag:GetStringWidth() or 0
+		T.ok(tr.x + tr.w + tagW <= b.x - Q.box.gap * L.k + 0.01, "the title ends before the pill")
+		local ir, ig, ib = p.icon:GetVertexColor()
+		T.near(ir, C.party[1], 0.01, "the icon in the badge colour")
+		T.near(ig, C.party[2], 0.01)
+		T.near(ib, C.party[3], 0.01)
+	end
+	local rowW = rows[1]:GetWidth() / L.k
+	T.near(right, (rowW - Q.padR - Q.box.w - 2 * Q.box.gap - Q.chain) * L.k, 0.01, "the chain's slot kept empty")
+	local plain -- a row with nothing else at its right
+	for _, row in ipairs(rows) do
+		plain = plain or (row.right:GetText() == "" and not row.types[1]:IsShown() and row) or nil
+	end
+	if chains == 0 then -- the mock log has no chain: one row given one
+		local has, id = ns.Questie.HasChain, plain.data.q.id
+		ns.Questie.HasChain = function(qid)
+			return qid == id
+		end
+		ns.DrawRows()
+		local b, cb = T.box(ns, plain.pill, plain), T.box(ns, plain.chain, plain)
+		T.ok(plain.chain:IsShown(), "a chain")
+		T.near(b.x + b.w, cb.x - Q.box.gap * L.k, 0.01, "just left of the chain")
+		T.near(b.x + b.w, right, 0.01, "in the same column")
+		ns.Questie.HasChain = has
+		ns.DrawRows()
+	end
+	local w2 = rows[1].pill:GetWidth()
+	ns.Party.fake = 4
+	ns.CheckListParty()
+	local p = rows[1].pill
+	T.eq(p.label:GetText(), "4", "the new count")
+	T.near(p:GetWidth(), w2, 0.01, "one width whatever the count")
+	local ir, ig, ib = p.icon:GetVertexColor()
+	T.near(ir, C.party[1], 0.01, "the whole party: the same colour")
+	T.near(ig, C.party[2], 0.01)
+	T.near(ib, C.party[3], 0.01)
+	local lr, lg, lb = p.label:GetTextColor()
+	T.near(lr, C.partyText[1], 0.01, "the number in the light text")
+	T.near(lg, C.partyText[2], 0.01)
+	T.near(lb, C.partyText[3], 0.01)
+	p:GetScript("OnEnter")(p)
+	T.ok(GameTooltip:IsOwned(p), "hover: its tooltip")
+	local lines = WOW.tooltip.lines
+	T.eq(lines[1].text, "On this quest")
+	T.eq(lines[2].text, "Party member 1")
+	T.eq(lines[#lines].text, "The whole party")
+	T.ok(rows[1].hover:IsShown() or rows[1].data.q.id == ns.S.sel, "the row keeps its hover")
+	ns.Party.fake = 3
+	ns.CheckListParty()
+	T.eq(WOW.tooltip.lines[#WOW.tooltip.lines].text, "3 of 4 in your party", "a new count under the pointer: told")
+	p:GetScript("OnLeave")(p)
+	T.ok(not GameTooltip:IsOwned(p) or not GameTooltip:IsShown(), "gone on leave")
+	ns.Party.fake = nil
+	ns.CheckListParty()
+	for _, row in ipairs(rows) do
+		T.ok(not row.pill:IsShown(), "out of the group again: gone")
+	end
+	ns.Party.fake = 1
+	ns.CheckListParty()
+	local target
+	for _, row in ipairs(rows) do
+		target = target or (row.data.q.id ~= ns.S.sel and row) or nil
+	end
+	local id = target.data.q.id
+	target.pill:Click("LeftButton")
+	T.eq(ns.S.sel, id, "a click on the pill is the row's: its quest selected")
+	ns.Party.fake = nil
+	ns.CheckListParty()
+	ns.Party.Who = who
 end)

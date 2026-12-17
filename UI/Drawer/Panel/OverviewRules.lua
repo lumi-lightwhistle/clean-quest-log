@@ -205,13 +205,90 @@ function Logic.LeadReward(groups, total)
 	return lead, before
 end
 
-function Logic.LeadLine(lead, total, cur)
-	local on = "you're on " .. tostring(cur or "?")
-	if lead and lead.n ~= total then
-		return "Step " .. lead.n .. " of " .. total .. DOT .. on
+-- How many items the steps before the lead give (the Overview's "Earlier rewards" row).
+function Logic.AlongCount(before)
+	local n = 0
+	for _, g in ipairs(before) do
+		n = n + #g.items
 	end
-	local prog = tostring(total) .. " steps" .. DOT .. on
-	return lead and ("At the end" .. DOT .. prog) or prog
+	return n
+end
+
+-- Where the Overview's content ends (tab body units): the steps line, the lead's block, or the Earlier rewards row
+-- under it.
+function Logic.OverviewLow(lead, along, TB)
+	local O = TB.over
+	if not lead then
+		return TB.top + TB.adv
+	end
+	local low = TB.top + O.rowY + O.icon + O.foot
+	if along > 0 then
+		return low + O.after + O.before.icon
+	end
+	return low
+end
+
+-- The chain tabs' height: fitted to the Overview (the strip `lead` under it, its rule, the numbers `gap` from the rule
+-- and the foot, room for a foot line `edge`); with Earlier rewards taller than T.h (round 42, 17 Dec 2026: the
+-- playground's Showcase grew the panel, the steps list above it giving the room).
+function Logic.TabsH(lead, along, T, edge)
+	local TB = T.tabs
+	local S = TB.over.strip
+	return TB.body + Logic.OverviewLow(lead, along, TB) + S.lead + T.rule.h + 2 * S.gap + S.inkH + (edge or 0)
+end
+
+-- The lead's heading: "Final reward" when the end gives it, else "Step N reward" (round 42, 17 Dec 2026); no lead: the
+-- steps line.
+function Logic.LeadLine(lead, total, cur)
+	if lead then
+		return lead.n == total and "Final reward" or ("Step " .. tostring(lead.n) .. " reward")
+	end
+	return tostring(total) .. " steps" .. DOT .. "you're on " .. tostring(cur or "?")
+end
+
+-- The words beside a reward's icons (round 42, "Just the choice"): "Choose 1 of 3", "Choose 1 of 2, plus 1", "One or
+-- more of 3" (the database can't tell), "All 2"; nil for one item.
+function Logic.ChoiceWords(g)
+	local n = #(g.items or {})
+	if n < 2 then
+		return nil
+	elseif g.kind == "one" then
+		return "Choose 1 of " .. n
+	elseif g.kind == "split" then
+		return "Choose 1 of " .. g.nChoice .. ", plus " .. (n - g.nChoice)
+	elseif g.kind == "some" then
+		return "One or more of " .. n
+	end
+	return "All " .. n
+end
+
+local SLOT = { INVTYPE_HEAD = "head", INVTYPE_SHOULDER = "shoulders", INVTYPE_CHEST = "chest", INVTYPE_ROBE = "chest",
+	INVTYPE_WAIST = "waist", INVTYPE_LEGS = "legs", INVTYPE_FEET = "feet", INVTYPE_WRIST = "wrists",
+	INVTYPE_HAND = "hands" }
+local ALONE = { INVTYPE_NECK = "Neck", INVTYPE_FINGER = "Ring", INVTYPE_TRINKET = "Trinket", INVTYPE_CLOAK = "Cloak",
+	INVTYPE_HOLDABLE = "Off-hand", INVTYPE_SHIELD = "Shield", INVTYPE_BODY = "Shirt", INVTYPE_TABARD = "Tabard",
+	INVTYPE_RELIC = "Relic" }
+local ONE = { Staves = "Staff", ["Fist Weapons"] = "Fist weapon", Miscellaneous = "Weapon" }
+
+-- One item's type line under its name, from the game's item info (type, subtype, equip slot): "Leather legs",
+-- "Ring", "One-handed sword", "Bag", "Ammo pouch"; nil when unknown.
+function Logic.ItemKind(itype, sub, loc)
+	local s
+	if ALONE[loc or ""] then
+		s = ALONE[loc]
+	elseif itype == "Armor" and SLOT[loc or ""] then
+		s = (sub and sub ~= "Miscellaneous") and (sub .. " " .. SLOT[loc]) or SLOT[loc]
+	elseif itype == "Weapon" and sub then
+		s = ONE[sub] or sub:gsub("([^s])s$", "%1")
+	elseif itype == "Quest" or itype == "Recipe" then
+		s = itype == "Quest" and "Quest item" or "Recipe"
+	else
+		s = (sub and sub ~= "" and sub ~= "Miscellaneous" and sub ~= "Junk" and sub ~= "Other") and sub or itype
+	end
+	if not s or s == "" then
+		return nil
+	end
+	return s:sub(1, 1):upper() .. s:sub(2):lower()
 end
 
 ----------------------------------------

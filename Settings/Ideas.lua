@@ -1,25 +1,16 @@
--- Clean Quest Log: the 14 ideas: the registry, what each re-applies, switching them live, and the cog's menu. The
--- switch writes db.ideas (Settings/ owns the saved variables).
+-- Clean Quest Log: the ideas (switches kept from the mock): the registry, what each re-applies and switching them live
+-- (the settings window's switches, UI/Options/OptionsPages.lua). The switch writes db.ideas (Settings/ owns the saved
+-- variables).
 local _, ns = ...
 
 ----------------------------------------
--- The 14 ideas (every one defaults on; old saved switches for removed ideas are ignored)
+-- The ideas (each defaults on; old saved switches for removed ideas are dropped at load: Title knots went 16 Dec 2026;
+-- the settings review, 17 Dec 2026, took 11 more: Warm stone, Top light and Dark edges changed nothing on screen, and
+-- Row light, Type icons, Ink rules, Edge burn, Chain path, Panel trim's corners, Search box and the gild are always
+-- on: docs/decisions/settings.md)
 ----------------------------------------
 ns.IDEAS = {
-	{ key = "spark", label = "Spark", group = "in" },
-	{ key = "light", label = "Row light", group = "in" },
-	{ key = "icons", label = "Type icons", group = "in" },
-	{ key = "rules", label = "Ink rules", group = "in" },
 	{ key = "dropcap", label = "Drop cap", group = "in" },
-	{ key = "burn", label = "Edge burn", group = "in" },
-	{ key = "path", label = "Chain path", group = "in" },
-	{ key = "trim", label = "Panel trim", group = "in" },
-	{ key = "search", label = "Search box", group = "fr" },
-	{ key = "warm", label = "Warm stone", group = "fr" },
-	{ key = "shade", label = "Top light", group = "fr" },
-	{ key = "edges", label = "Dark edges", group = "fr" },
-	{ key = "gild", label = "Polished frame", group = "fr" },
-	{ key = "knots", label = "Title knots", group = "fr" },
 }
 
 function ns.Idea(key)
@@ -27,18 +18,10 @@ function ns.Idea(key)
 end
 
 ----------------------------------------
+-- What each idea redraws when it is switched
 ----------------------------------------
 ns.IDEA_APPLY = {
-	spark = { "RenderXP" },
-	light = { "RenderList" }, -- selected row band and title; hovers and the page fade read it when they happen
-	icons = { "RenderList", "RenderPage" },
-	rules = { "RenderPage" }, dropcap = { "RenderPage" },
-	burn = { "ApplyPageIdeas" },
-	path = { "RenderDrawer" },
-	trim = { "ApplyListIdeas", "ApplyPageIdeas" },
-	search = { "RenderToolbar" },
-	warm = { "ApplyFrameIdeas" }, shade = { "ApplyFrameIdeas" }, edges = { "ApplyFrameIdeas" },
-	gild = { "ApplyFrameIdeas" }, knots = { "ApplyFrameIdeas" },
+	dropcap = { "RenderPage" },
 }
 
 -- Runs each applier once for the ideas in `keys`. The page keeps its quest and scroll; a hidden window is left alone.
@@ -71,89 +54,4 @@ function ns.SetIdea(key, on)
 	end
 	ns.db.ideas[key] = on
 	reapply({ key })
-end
-
-function ns.SetAllIdeas(on)
-	if not ns.db then
-		return
-	end
-	on = on and true or false
-	local changed = {}
-	for _, idea in ipairs(ns.IDEAS) do
-		if ns.db.ideas[idea.key] ~= on then
-			ns.db.ideas[idea.key] = on
-			changed[#changed + 1] = idea.key
-		end
-	end
-	reapply(changed)
-end
-
-----------------------------------------
--- The cog's menu: "Quest list" (db.listXP) and "Quest chain" (db.chainXP, chainBeads, chainLine, chainRows), live.
--- The cog's menu: "Quest list" and "Quest chain" ticks, live. Ideas have no entries (ns.SetIdea works).
-local LINES = { { key = "todo", label = "Step line: what to do" }, { key = "where", label = "Step line: where" } }
-local BEADS = { { key = "num", label = "Step beads: numbered" }, { key = "flat", label = "Step beads: plain" } }
-local ROWS = { { key = "mine", label = "On your step and the picked one" },
-	{ key = "open", label = "On steps not completed" }, { key = "all", label = "On every step" } }
-
-local function keepOpen()
-	local R = rawget(_G, "MenuResponse")
-	return R and R.Refresh
-end
-
-function ns.BuildIdeaMenu(root)
-	root:CreateTitle("Clean Quest Log")
-	root:CreateTitle("Quest list")
-	root:CreateCheckbox("Show quest XP in the list", function()
-		return ns.ListXP()
-	end, function()
-		ns.SetListXP(not ns.ListXP())
-		return keepOpen()
-	end)
-	root:CreateDivider()
-	root:CreateTitle("Quest chain")
-	root:CreateCheckbox("Show quest XP on each step", function()
-		return ns.ChainXP()
-	end, function()
-		ns.SetChainXP(not ns.ChainXP())
-		return keepOpen()
-	end)
-	root:CreateDivider()
-	for _, l in ipairs(BEADS) do
-		root:CreateRadio(l.label, function()
-			return ns.ChainBeads() == l.key
-		end, function()
-			ns.SetChainBeads(l.key)
-			return keepOpen()
-		end, l.key)
-	end
-	root:CreateDivider()
-	for _, l in ipairs(LINES) do
-		root:CreateRadio(l.label, function()
-			return ns.ChainLine() == l.key
-		end, function()
-			ns.SetChainLine(l.key)
-			return keepOpen()
-		end, l.key)
-	end
-	root:CreateDivider()
-	for _, l in ipairs(ROWS) do
-		root:CreateRadio(l.label, function()
-			return ns.ChainRows() == l.key
-		end, function()
-			ns.SetChainRows(l.key)
-			return keepOpen()
-		end, l.key)
-	end
-end
-
-function ns.OpenIdeaMenu(owner)
-	local MU = rawget(_G, "MenuUtil")
-	if not (MU and MU.CreateContextMenu) then
-		return false
-	end
-	MU.CreateContextMenu(owner, function(_, root)
-		ns.BuildIdeaMenu(root)
-	end)
-	return true
 end

@@ -8,11 +8,6 @@ local Logic = ns.Logic
 
 local W8 = "Interface\\Buttons\\WHITE8X8"
 
-local function selected()
-	local M, S = ns.M, ns.S
-	return M and S.sel and M.byId[S.sel] or nil
-end
-
 ----------------------------------------
 -- The bar's tooltip
 ----------------------------------------
@@ -27,12 +22,6 @@ end
 
 local function swatch(key)
 	local n = L.xpf.tip.swatch
-	if key == "sel" then
-		return ("|T%sSwatchDash:%d:%d|t"):format(ns.MEDIA, n, n)
-	elseif key == "selGreen" then
-		local r, g, b = rgb(C.xpfDashGreen)
-		return ("|T%sSwatchDash:%d:%d:0:0:8:8:0:8:0:8:%d:%d:%d|t"):format(ns.MEDIA, n, n, r, g, b)
-	end
 	return strip(n, n, C.xpfTip[key])
 end
 
@@ -97,10 +86,10 @@ function ns.XPTooltip5(owner, kind)
 	if not (M and Y and Y.d) then
 		return
 	end
-	local lines = Logic.XPTip5(M.player, Y.d, selected(), M.quests, kind)
+	local lines = Logic.XPTip5(M.player, Y.d, M.quests, kind)
 	GameTooltip:SetOwner(owner, "ANCHOR_CURSOR_RIGHT", 16, -18)
 	GameTooltip:ClearLines()
-	local green, dim, note, ice, tag = C.tipGreen, C.tipDim, C.tipNote, C.ice, C.xpfTag
+	local green, dim, note, ice = C.tipGreen, C.tipDim, C.tipNote, C.ice
 	local pad = (" "):rep(L.xpf.tip.indent)
 	local lit
 	for i, line in ipairs(lines) do
@@ -123,7 +112,7 @@ function ns.XPTooltip5(owner, kind)
 		elseif line.dim then
 			GameTooltip:AddDoubleLine(line.key, line.value, dim[1], dim[2], dim[3], dim[1], dim[2], dim[3])
 		else
-			local v = line.vcol == "ice" and ice or (line.vcol == "tag" and tag or C.white)
+			local v = line.vcol == "ice" and ice or C.white
 			GameTooltip:AddDoubleLine(swatch(line.swatch) .. " " .. line.key, line.value, 1, 1, 1, v[1], v[2], v[3])
 			if line.hi then
 				lit = i
@@ -140,17 +129,22 @@ end
 -- The bar's hit frame owns its tooltips; the pointer's x picks the part. opt.spans() lists { key, left, right } (screen
 -- x; nil when not shown), opt.show(hit, key) draws a key's tooltip ("bar": no part), opt.enter / opt.leave run as the
 -- pointer comes and goes. Leaving a part takes EDGE units of slack, so edges don't flicker. Parts nest: narrowest wins.
+-- A still pointer over a bar not redrawn since (hit.spansMoved, set by the redraw) picks nothing new: skipped.
 local EDGE = 1.5
+local list = {} -- reused by pick
+local function byLeft(a, b)
+	return a[2] < b[2]
+end
 
-local function pick(hit, spans, was)
-	local x = GetCursorPosition() / hit:GetEffectiveScale()
-	local list = {}
+local function pick(hit, spans, was, cx)
+	local x = cx / hit:GetEffectiveScale()
+	for i = #list, 1, -1 do
+		list[i] = nil
+	end
 	for _, s in pairs(spans()) do -- a part not shown is nil: pairs, not ipairs, keeps the ones after it
 		list[#list + 1] = s
 	end
-	table.sort(list, function(a, b)
-		return a[2] < b[2]
-	end)
+	table.sort(list, byLeft)
 	for _, s in ipairs(list) do
 		if s[1] == was and x >= s[2] - ns.U(EDGE) and x <= s[3] + ns.U(EDGE) then
 			return was
@@ -174,21 +168,27 @@ function ns.XPSpan(key, box)
 end
 
 function ns.XPHover(hit, opt)
-	local on
+	local on, lastX
 	local function follow(self)
-		local now = pick(self, opt.spans, on)
+		local cx = GetCursorPosition()
+		if cx == lastX and not self.spansMoved then
+			return
+		end
+		lastX, self.spansMoved = cx, nil
+		local now = pick(self, opt.spans, on, cx)
 		if now ~= on then
 			on = now
 			opt.show(self, now)
 		end
 	end
+	local guarded = ns.Guard("xp tooltip", follow) -- an error stops the follow; the leave still hides (ST1)
 	hit:SetScript("OnEnter", function(self)
-		on = nil
+		on, lastX = nil, nil
 		if opt.enter then
 			opt.enter(self)
 		end
-		follow(self)
-		self:SetScript("OnUpdate", follow)
+		guarded(self, 0)
+		self:SetScript("OnUpdate", guarded)
 	end)
 	hit:SetScript("OnLeave", function(self)
 		self:SetScript("OnUpdate", nil)

@@ -7,6 +7,34 @@ local L = ns.Layout
 local F = ns.F
 
 local U = ns.U
+local K = ns.DrawerKit
+
+----------------------------------------
+-- The seam and the shelf (the chain panel round 2, 14 Dec 2026)
+----------------------------------------
+-- On a chain the panel is a shelf under the steps: the window's gold seam (GoldSeam, turned as the footer's) fills the
+-- `seam` gap above it, and its plate takes the darker `shelf` shade; with no chain, the window's own shade, no seam.
+local function shelf(on)
+	local T, P = L.tray, L.plate
+	local s = F.traySeam
+	if not s then
+		s = F.drawerBody:CreateTexture(nil, "OVERLAY")
+		ns.Media(s, "GoldSeam")
+		s:SetTexCoord(0, 0, 1, 0, 0, 1, 1, 1)
+		s:SetPoint("TOPLEFT", F.tray, "TOPLEFT", 0, U(T.seam))
+		s:SetPoint("BOTTOMRIGHT", F.tray, "TOPRIGHT", 0, 0)
+		F.traySeam = s
+	end
+	s:SetShown(on)
+	local top, foot = P.shadeTop, P.shadeBottom
+	if on then
+		top, foot = T.shelf[1], T.shelf[2]
+	end
+	if F.trayShade and F.trayShadeOn ~= on then
+		F.trayShadeOn = on
+		K.Gradient(F.trayShade, "VERTICAL", { 0, 0, 0, foot }, { 0, 0, 0, top })
+	end
+end
 
 ----------------------------------------
 -- Placing
@@ -19,10 +47,25 @@ function ns.PlaceTray(top, h, cardY, seamY)
 	F.trayCard:SetSize(U(T.w), U(math.max(h - cardY, 1)))
 	F.trayBox = { x = T.x, y = top, w = T.w, h = h }
 	F.traySeamY = seamY
+	shelf(seamY ~= nil)
 	ns.PlaceSeams()
 	if seamY and F.drawerArea then
 		F.drawerArea:SetPoint("BOTTOMRIGHT", F.drawerBody, "BOTTOMRIGHT", 0, U(L.wing.y + L.wing.h - seamY))
 	end
+end
+
+-- A chain's panel when its box moved (Map mode's drawer, sized to the panel and rows): placed on the new foot at
+-- the height it has (the Overview's strip over its foot line, if it has one now), nothing drawn; false for the
+-- places panel (it runs from the map down: drawn again).
+function ns.ShiftTray()
+	local b = F.trayBox
+	if not (b and F.traySeamY) then
+		return false
+	end
+	local top = L.TrayFoot() - b.h
+	ns.PlaceTray(top, b.h, 0, top - L.tray.seam)
+	ns.DrawerKit.PlaceStrip()
+	return true
 end
 
 ----------------------------------------
@@ -51,7 +94,7 @@ local function tick(self, el)
 	mo.t = mo.t + el
 	if was < M.dur then
 		mo.h = mo.from + (mo.to - mo.from) * ease(math.min(1, mo.t / M.dur))
-		local top = L.sec.b0 - mo.h
+		local top = L.TrayFoot() - mo.h
 		ns.PlaceTray(top, mo.h, 0, top - L.tray.seam)
 	end
 	if mo.draw and mo.t >= M.fadeOut then -- the old words are out: draw the new ones
@@ -70,6 +113,24 @@ local function tick(self, el)
 	end
 end
 
+-- After an error in the run (ST1): the panel at its new height, its new words drawn and whole; each part tried on its
+-- own, so the part that failed can't stop the others.
+local function placeEnd()
+	local top = L.TrayFoot() - mo.h
+	ns.PlaceTray(top, mo.h, 0, top - L.tray.seam)
+end
+
+local function tickEnd()
+	local draw = mo.draw
+	mo.draw, mo.t, mo.h = nil, L.tray.motion.dur, mo.to
+	ns.Try("chain panel motion", placeEnd)
+	if draw then
+		ns.Try("chain panel motion", draw)
+	end
+	setCard(1)
+end
+local guardedTick = ns.Guard("chain panel motion", tick, tickEnd)
+
 -- What the panel shows now (key; nil: no chain), the height it needs (h) and how to draw it (draw). Draws now, or
 -- at the run's turn when it changed; returns the height to place the panel at now.
 function ns.TrayMotion(key, h, draw)
@@ -87,7 +148,7 @@ function ns.TrayMotion(key, h, draw)
 		mo.a0 = F.trayCard:GetAlpha()
 		mo.draw = draw -- a draw still waiting from the run before is dropped: its words never showed
 		mover = mover or CreateFrame("Frame")
-		mover:SetScript("OnUpdate", tick)
+		mover:SetScript("OnUpdate", guardedTick)
 		return mo.h
 	end
 	mo.key = key

@@ -1,8 +1,11 @@
 name: CI
 
-# Runs once per pull request event. Both Lua jobs need Python with lupa (Lua 5.1, the game's version), numpy and
-# Pillow, pinned to the versions the textures were made with: make_art.py --check compares bytes.
+# Runs on every push and pull request: the repo map check, then every offline check (tools/prereview.py --full: Lua,
+# .toc, textures, tests, perf budget, lints, and each suite shown failing once). The map check comes first because
+# prereview rewrites a stale map. Python with lupa (Lua 5.1, the game's version), numpy and Pillow, pinned to the
+# versions the textures were made with: make_art.py --check compares bytes.
 on:
+  push:
   pull_request:
     types: [opened, edited, synchronize, reopened]
 
@@ -11,7 +14,7 @@ permissions:
   pull-requests: read
 
 jobs:
-  lua-syntax:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -20,32 +23,14 @@ jobs:
           python-version: "3.13"
       - name: Install lupa, numpy and Pillow
         run: pip install lupa==2.8 numpy==2.5.5 pillow==13.0.0
-      - name: Lua structure and globals
-        run: python tools/check_lua.py
-      - name: The .toc lists every add-on Lua file, and each exists
-        run: python tools/check_toc.py
-      - name: Every texture regenerates byte for byte
-        run: python tools/make_art.py --check
-
-  # The offline tests: the add-on's own Lua, loaded in .toc order on a stand-in WoW API (tests/wow.lua).
-  lua-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-      - name: Install lupa, numpy and Pillow
-        run: pip install lupa==2.8 numpy==2.5.5 pillow==13.0.0
-      - name: Offline tests
-        run: python tools/runtests.py --quiet
-      - name: Perf budget (widget and API calls per action)
-        run: python tools/profile.py --check
       - name: docs/REPOMAP.md is current
         run: python tools/repomap.py --check
+      - name: Every offline check
+        run: python tools/prereview.py --full
 
   # Squash-merged PR titles become the commit message, which drives the changelog.
   conventional-title:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: amannn/action-semantic-pull-request@v6

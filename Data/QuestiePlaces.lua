@@ -1,5 +1,8 @@
--- Clean Quest Log: the Questie bridge's places: a quest's objectives and their spawns, and Questie's dungeon table
--- (ZoneDB). Extends ns.Questie. Every read is pcall'd; nothing is cached until Questie is ready.
+-- Clean Quest Log: the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table
+-- (ZoneDB), whether Questie is loaded and glows a quest on the map itself (the settings window's Questie rows, the
+-- map's hover glow), and its placed map icons (UI/Frame/MapDim.lua); here because Data/Questie.lua is at its size
+-- limit. Extends ns.Questie. Every read is
+-- pcall'd or rawget'd; nothing is cached until Questie is ready.
 local _, ns = ...
 local Q = ns.Questie
 local L = ns.Layout
@@ -75,7 +78,29 @@ local function first(name, qid)
 	return type(t) == "table" and t[qid] and true or false
 end
 
--- The quest's objectives: { name, kind ("slay", "loot", "object"), spawns }, cached once Questie is ready.
+-- Spot lists ({ [zoneID] = { { x, y }, ... } }) or a db ref's ({ { "monster" | "object" | "item", id }, ... }) spawns;
+-- an item's from the creatures that drop it, else the objects (as the items objectives below).
+local REF = { monster = "npc", killcredit = "npc", object = "object" }
+local function spotsOf(spawns, refs)
+	local out = {}
+	addSpawns(out, spawns)
+	for _, ref in ipairs(list(refs)) do
+		local kind = type(ref) == "table" and type(ref[2]) == "number" and (ref[1] == "item" and "item" or REF[ref[1]])
+		if kind == "item" then
+			local from = spawnsOf(list(itemField(ref[2], "npcDrops")), "npc")
+			addSpawns(out, next(from) and from or spawnsOf(list(itemField(ref[2], "objectDrops")), "object"))
+		elseif kind then
+			local e = spawner(ref[2], kind)
+			addSpawns(out, e and e.spawns)
+		end
+	end
+	return out
+end
+
+-- The quest's objectives: { name, kind ("slay", "loot", "object", "event"), spawns[, spot] }, cached once Questie is
+-- ready. After QuestieDB's objectives, as Questie lists them (QuestieDB.GetQuest): its event (triggerEnd: an escort's
+-- or an area's end), then its extra objectives (those describing a log row as rows; the rest after, `extra`). Events
+-- and extras are `spot`: they choose the map (Fix 3, 17 Dec 2026), not a chain step's place.
 local cache = {}
 function Q.Objectives(qid)
 	local c = qid and cache[qid]
@@ -130,6 +155,21 @@ function Q.Objectives(qid)
 			end
 		end
 	end
+	local te = Q.Field("Quest", qid, "triggerEnd") -- { text, spots }
+	if type(te) == "table" and type(te[2]) == "table" then
+		put({ name = te[1], kind = "event", spawns = spotsOf(te[2]), spot = true }, first("eventObjectiveFirst", qid))
+	end
+	local rows = #out + (type(o) == "table" and type(o[4]) == "table" and 1 or 0) + #list(type(o) == "table" and o[6])
+	-- Questie's rows, with reputation's (one pair, one row) and spells' (a list): they have no places
+	for _, e in ipairs(list(Q.Field("Quest", qid, "extraObjectives"))) do -- { spots?, icon, text, row, refs? }
+		if type(e) == "table" then
+			local ref = type(e[5]) == "table" and type(e[5][1]) == "table" and e[5][1][1]
+			local row = e[4] == rows + 1
+			rows = row and rows + 1 or rows
+			local kind = ref == "object" and "object" or ref == "item" and "loot" or ref and "slay" or "event"
+			out[#out + 1] = { name = e[3], kind = kind, spawns = spotsOf(e[1], e[5]), spot = true, extra = not row or nil }
+		end
+	end
 	cache[qid] = out
 	return out
 end
@@ -142,7 +182,7 @@ function Q.IsDungeon(zid)
 	if not (zdb and type(zdb.IsDungeonZone) == "function" and type(zid) == "number") then
 		return false
 	end
-	local ok, yes = pcall(zdb.IsDungeonZone, zid)
+	local ok, yes = ns.CallOut("Questie", zdb.IsDungeonZone, zid)
 	return ok and yes == true
 end
 
@@ -157,35 +197,13 @@ function Q.Dungeon(zid)
 		out.name = out.name or n
 	end
 	if type(zdb.GetDungeonLocation) == "function" then
-		local ok, locs = pcall(zdb.GetDungeonLocation, zdb, zid)
+		local ok, locs = ns.CallOut("Questie", zdb.GetDungeonLocation, zdb, zid)
 		local e = ok and type(locs) == "table" and locs[1]
 		if type(e) == "table" and type(e[1]) == "number" then
 			out.zoneID, out.x, out.y = e[1], e[2], e[3]
 		end
 	end
 	return out
-end
-
--- The uiMapID this client has for zone zid: its own, else a dungeon's entrance zone's (instance maps are missing).
-function Q.MapFor(zid)
-	local ui = Q.UiMap(zid)
-	local get = C_Map and C_Map.GetMapInfo
-	local function exists(m)
-		if not (m and get) then
-			return false
-		end
-		local ok, info = pcall(get, m)
-		return ok and type(info) == "table"
-	end
-	if exists(ui) then
-		return ui, zid
-	end
-	local d = Q.Dungeon(zid)
-	local door = d and d.zoneID and Q.UiMap(d.zoneID)
-	if exists(door) then
-		return door, d.zoneID
-	end
-	return nil
 end
 
 ----------------------------------------
@@ -221,7 +239,7 @@ local function objZone(qid)
 		counts[z] = counts[z] + w
 	end
 	for _, o in ipairs(Q.Objectives(qid) or {}) do
-		for _, z in ipairs(zoneKeys(o.spawns)) do
+		for _, z in ipairs(o.spot and {} or zoneKeys(o.spawns)) do
 			add(z, 1)
 		end
 	end
@@ -264,4 +282,87 @@ end
 function Q.ResetPlaces()
 	wipe(cache)
 	wipe(stepCache)
+end
+
+----------------------------------------
+-- Questie itself: loaded, glowing a quest's map icons on its own, its fade level and its placed map icons
+----------------------------------------
+-- True when Questie (the add-on, not its database alone) is loaded: the settings window's Questie rows work.
+function Q.Loaded()
+	return type(rawget(_G, "Questie")) == "table"
+end
+
+-- Questie's profile (Questie.db.profile), read through rawget (indexing an AceDB database can make a section): nothing
+-- written. nil when there is none.
+local function profile()
+	local qt = rawget(_G, "Questie")
+	local db = type(qt) == "table" and rawget(qt, "db")
+	local prof = type(db) == "table" and rawget(db, "profile")
+	return type(prof) == "table" and prof or nil
+end
+
+-- True when Questie keeps quest id's map icons glowing itself: its "Map Icons Glow" option (Questie.db.profile
+-- .alwaysGlowMap, on by default) glows every quest's objective icons (QuestieFrame.lua's _ApplyBaseGlow), not only its
+-- tracker's focused one (the tracker ping round, 16 Dec 2026: ours sat on Questie's for nearly every pick). Read only.
+function Q.GlowsQuest(id)
+	local prof = profile()
+	return id ~= nil and prof ~= nil and rawget(prof, "alwaysGlowMap") and true or false
+end
+
+-- Questie's "Icon fade level" (profile.iconFadeLevel, 0.3 by default): how faint its focus fade leaves another quest's
+-- icons. Read only; nil when unknown.
+function Q.FadeLevel()
+	local prof = profile()
+	local v = prof and rawget(prof, "iconFadeLevel")
+	return type(v) == "number" and v or nil
+end
+
+-- The Questie version UI/Frame/MapDim.lua was made against (12.21.0, 17 Dec 2026): its major only. Another major, or a
+-- module or function it reads gone, and nothing is dimmed (docs/decisions/map-dim.md).
+Q.DIM_MAJOR = "12"
+local mapIcons -- Questie's HereBeDragons pins module (HBDPins) once found; false: not this Questie
+
+-- Questie's pins module when this Questie's icons can be dimmed, else nil. The version and the module are looked up
+-- until found, or once Questie is ready (Questie.API.isReady): then kept.
+local function pins()
+	if mapIcons == nil then
+		local qt = rawget(_G, "Questie")
+		local api = type(qt) == "table" and rawget(qt, "API")
+		if type(api) == "table" and rawget(api, "isReady") then
+			mapIcons = false
+		end
+		local loader = rawget(_G, "QuestieLoader")
+		local meta = C_AddOns and C_AddOns.GetAddOnMetadata
+		local okv, v = false, nil
+		if meta then
+			okv, v = ns.CallOut("Questie", meta, "Questie", "Version")
+		end
+		if okv and type(v) == "string" and v:match("^(%d+)%.") == Q.DIM_MAJOR and type(loader) == "table"
+			and type(loader.ImportModule) == "function" then
+			local ok, hbd = ns.CallOut("Questie", loader.ImportModule, loader, "HBDPins")
+			if ok and type(hbd) == "table" and type(hbd.EnumerateWorldMapIcons) == "function" then
+				mapIcons = hbd
+			end
+		end
+	end
+	return mapIcons or nil
+end
+
+-- Questie loaded and its icons dimmable (the setting's row greyed without: UI/Options/OptionsPages.lua).
+function Q.CanDim()
+	return pins() ~= nil
+end
+
+-- The world-map icons Questie has placed on the shown map: pairs over its HereBeDragons layer's live index
+-- (HBDPins.EnumerateWorldMapIcons; read only, never kept), else nil.
+function Q.MapIcons()
+	local hbd = pins()
+	if not hbd then
+		return nil
+	end
+	local ok, each, t, k = ns.CallOut("Questie", hbd.EnumerateWorldMapIcons)
+	if ok and type(each) == "function" then
+		return each, t, k
+	end
+	return nil
 end

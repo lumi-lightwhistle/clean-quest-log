@@ -13,7 +13,6 @@ ns.C = {
 	gold = { 1, 209 / 255, 0 },
 	ice = hex("62d3ef"),
 	-- Edit Mode's blue: the unlocked borders, their grab pills and the widths readout (UI/Frame/Resize.lua)
-	editBlue = hex("3fb0ff"),
 	white = { 1, 1, 1 },
 	grey = hex("808080"),
 	code = { gold = "|cffffd100", ice = "|cff62d3ef", pass = "|cff40ff40",
@@ -22,9 +21,7 @@ ns.C = {
 ----------------------------------------
 -- Frame
 ----------------------------------------
-	warm = hex("ffd4a0"),
 	gild = hex("ffc56e"),
-	trim = hex("9a7a44"),
 	stripTop = hex("1c150e"),
 	stripBottom = hex("0f0b08"),
 
@@ -50,6 +47,8 @@ ns.C = {
 ----------------------------------------
 -- List
 ----------------------------------------
+	-- The zone row: its name off-white in Friz (the user undid Z3's Morpheus and gold, 14 Dec 2026); Z3's rule to the
+	-- count stays.
 	zone = hex("e4dfd2"),
 	count = hex("8c8677"),
 	right = hex("9b9586"),
@@ -58,6 +57,8 @@ ns.C = {
 	done = hex("1aff1a"),
 	listFill = hex("0d0b09"),
 	lightBright = 1.25,
+	-- A quest row's hover tint: the quest's hue at this one brightness (luma), so no colour's hover outshines another's
+	hoverLuma = 0.6,
 
 ----------------------------------------
 -- Page
@@ -67,11 +68,37 @@ ns.C = {
 	ink = hex("1e1206"),
 	title = hex("140b03"),
 	chip = hex("3b2810"),
-	goalDone = hex("6e5d43"),
+	goalDone = hex("5b4a30"), -- 4.2:1 on the parchment (the page review, 14 Dec 2026; was 6e5d43, 3.05:1)
 	meta = hex("2e1d0a"),
 	metaKey = hex("6e5434"),
 	link = hex("7c1d04"),
+	linkHot = hex("b02a06"), -- the chain line under the pointer (as turninHot; round 41, 17 Dec 2026)
+	-- the turn-in line, blue as the chain link is red (the user, 14 Dec 2026); turninHot under the pointer
+	turnin = hex("1d4378"),
+	turninHot = hex("2c5fa8"),
 	rule = hex("6b4a22"),
+	-- The page review's pick (14 Dec 2026): the ink drop cap (the headings are C.ink since round 2).
+	capInk = hex("2a1606"),
+	-- The rewards round (14 Dec 2026): item names in quality ink on the parchment (the playground's QI), the small-caps
+	-- labels (cap) and their "1 of N" (capSoft), the reputation badge's figure.
+	qualityInk = { [0] = hex("6b6258"), [1] = hex("2b1d0e"), [2] = hex("1d6b12"), [3] = hex("0a4f9c"), [4] = hex("6a1fa0"),
+		[5] = hex("8a4a00") },
+	rwCap = hex("57391a"),
+	rwCapSoft = hex("5b4a30"),
+	headGroove = { 0, 0, 0, 0.75 }, headLip = { 0.62, 0.6, 0.56, 0.4 }, -- the headers' join over C1 (grey)
+	pagePress = { 0, 0, 0, 0.20 }, -- the wash over Swap's page while the right button holds it (SwapPress.lua)
+	-- The pinned rewards on the frame plate (the dividers round, 15 Dec 2026: the user picked "Plate"; the mock's
+	-- dv.js): its gold edge (the ends' gold, the middle's lighter), the shadow it casts up on the page and the one under
+	-- its edge; on it the writing light (the small caps gold, their "1 of N" softer, the rule old gold, the strip's
+	-- divider the caps' gold), item names in the game's bright quality colours, the choices in a gold-edged well.
+	rwPlateEdge = hex("e8c070"), rwPlateEdgeMid = hex("f6d890"), rwPlateCast = { 30 / 255, 15 / 255, 3 / 255, 0.375 },
+	rwPlateInner = { 0, 0, 0, 0.27 }, rwPlateText = hex("f4e4be"), rwPlateCap = hex("e6bf6c"),
+	rwPlateSoft = hex("b9a27c"), rwPlateRule = { 168 / 255, 120 / 255, 42 / 255, 0.7 },
+	rwPlateDiv = { 230 / 255, 191 / 255, 108 / 255, 0.5 },
+	qualityLite = { [0] = hex("b0b0b0"), [1] = hex("f4ead6"), [2] = hex("3cff2a"), [3] = hex("3a98ff"),
+		[4] = hex("c06cff"), [5] = hex("ff8000") },
+	rwBadge = { 1, 1, 1 }, -- the count on its dark disc, outlined in black (the pinned-rewards round, 14 Dec 2026)
+	rwCantUse = { 0.9, 0, 0 }, -- an item the character can't use: its icon red, as Blizzard tints it
 
 ----------------------------------------
 -- Footer: the XP bar
@@ -81,35 +108,37 @@ ns.C = {
 	tipDim = hex("bdb5a5"),
 	tipGreen = hex("4cbc4c"),
 	tipRule = hex("46423c"),
-	-- The XP bar: channel, dashes and their fills (ice; green when the selected quest would level you), spark, text, glint
-	-- and sweep.
+	-- The XP bar (14 Dec 2026, the user's picks "Rested & ice" with a lime level-up): channel; earned (the rested blue)
+	-- and ready (ice) on xp_bar, the ready part lime when turning it in would level you; the glass top light (white, ADD;
+	-- fading to nothing); the hairline dividers (dark, then light, a screen pixel each); the cap's text.
 	xpfChannel = hex("0b0806"),
-	xpfDash = hex("dff8ff"),
-	xpfDashGreen = hex("b6ff9e"),
-	xpfGhost = { 98 / 255, 211 / 255, 239 / 255, 0.24 },
-	xpfGhostGreen = { 125 / 255, 245 / 255, 105 / 255, 0.42 },
-	xpfDiamond = { 120 / 255, 240 / 255, 100 / 255, 0.30 },
-	xpfSpark = { 246 / 255, 220 / 255, 1, 0.75 },
-	xpfTag = hex("c2cfff"),
+	xpfEarned = hex("1f4fbf"),
+	xpfIce = hex("3fc0e8"),
+	xpfGreen = hex("a8f07a"),
+	xpfGlass = { 1, 1, 1, 0.2 },
+	xpfLineDark = { 8 / 255, 5 / 255, 3 / 255, 0.55 },
+	xpfLineLight = { 1, 236 / 255, 190 / 255, 0.07 },
 	xpfMax = hex("e4ded2"),
-	xpfGlint = { 220 / 255, 235 / 255, 1, 0.42 },
-	xpfSweep = { 230 / 255, 255 / 255, 210 / 255, 0.55 },
-	-- Tooltip swatches and mini bar parts, RGB bytes; "sel" / "selGreen" are the dashed icon.
-	xpfTip = { cur = { 163, 53, 238 }, ready = { 63, 182, 220 }, green = { 79, 210, 79 }, sel = { 36, 47, 95 },
-		selGreen = { 56, 107, 56 }, track = { 20, 17, 14 } },
+	-- Tooltip swatches and mini bar parts, RGB bytes (the bar's colours).
+	xpfTip = { cur = { 31, 79, 191 }, ready = { 63, 192, 232 }, green = { 168, 240, 122 }, track = { 20, 17, 14 } },
 	xpfTipHi = { 1, 1, 1, 0.07 },
 
 ----------------------------------------
 -- Drawer: the chain pane and the selection panel
 ----------------------------------------
 	paneLabel = hex("c9bfa6"),
-	paneSec = hex("a9a191"), -- "Step N of M", "World map", a row's "NPC · Zone"
+	paneSec = hex("a9a191"), -- "Step N of M", "World map"
+	rowSub = hex("968e7e"), -- a chain row's second line, dimmer than its title at the same size
+	-- Map mode's chain (UI/Frame/MapChain.lua): the drawer's bronze edge; the page tabs' rule; "Chain · none"
+	mmEdge = { 186 / 255, 148 / 255, 84 / 255, 0.95 },
+	mmTabLine = { 107 / 255, 74 / 255, 34 / 255, 0.35 },
+	mmTabNone = { 110 / 255, 84 / 255, 52 / 255, 0.7 },
 	-- A row's "[lvl] Title" per step state; the tray's picked step uses `trayTitle` for later steps
 	rowTitle = { done = hex("4cbc4c"), current = { 1, 1, 1 }, next = hex("efe9dc"), future = hex("857f74") },
 	rowSubDone = hex("6f695e"),
-	-- A row's party count: Clean Quest Tracker's badge colour; the lighter shade once the whole party is on the step.
+	-- The party count (chain rows, a picked step, the list's pill): Clean Quest Tracker's badge colour, whatever the count.
 	party = hex("d9b86e"),
-	partyFull = hex("e6d1a1"),
+	partyText = hex("f0e6cf"), -- the list's party pill: its number (Clean Quest Tracker's light text); the pill is `party`
 	-- The chain's rail: dim green behind you, grey ahead (plain beads) or dim grey (numbered); a numbered bead's digit per
 	-- state.
 	rail = { done = hex("2e6a2e"), ahead = hex("7d766a"), dim = hex("4d463c") },
@@ -119,16 +148,11 @@ ns.C = {
 	trayRep = hex("ebe5d6"),
 	trayLabel = hex("8d8779"),
 	trayTitle = { done = hex("4cbc4c"), current = { 1, 1, 1 }, next = hex("efe9dc"), future = hex("b9b2a4") },
-	-- The selection panel: a chip's text, fill (black 42 %) and rim (mapLine 55 %); a bar's track, rim and fill; the XP
-	-- number.
+	-- The selection panel: a chip's text, fill (black 42 %) and rim (mapLine 55 %); the XP number.
 	chipWord = hex("d8cfbb"),
-	barTrack = hex("0b0806"),
-	barRim = hex("5d4724"),
-	barFill = hex("c9940f"),
 	xpWhite = { 1, 1, 1 },
-	-- The chain's tabs: unpicked tab counts; reputation loss red; item names by quality; your XP bar and the chain's part
-	-- of it; a standing bar's back and ghost; the standings (FACTION_BAR_COLORS, Hated to Exalted).
-	tabCountDim = hex("6f6a5e"),
+	-- The chain's tabs: reputation loss red; item names by quality; your XP bar and the chain's part of it; a standing
+	-- bar's back and ghost; the standings (FACTION_BAR_COLORS, Hated to Exalted).
 	repLoss = hex("ff4d33"),
 	itemName = { [0] = hex("9d9d9d"), [1] = { 1, 1, 1 }, [2] = hex("1eff00"), [3] = hex("3c9cf0"), [4] = hex("b45cf5"),
 		[5] = hex("ff8000") },
@@ -140,19 +164,62 @@ ns.C = {
 		hex("00991a") },
 
 ----------------------------------------
--- Drawer: the zone map
+-- Drawer: the map's ground and the panel's lines
 ----------------------------------------
 	mapBg = hex("0b0907"), -- under the map art, and all of a map with no art
-	mapShade = hex("080604"),
-	mapBox = hex("0d0b09"),
-	mapLine = hex("9a7a44"), -- their rim, the "+N" bead's (35 %)
-	chipText = hex("c9bfa6"),
-	beadText = hex("d8cfb8"),
-	beadFill = hex("15110c"),
-	pageLinkHot = hex("7a1d08"),
+	mapLine = hex("9a7a44"), -- the panel's rules, chip rims and dividers
+
+----------------------------------------
+-- Map mode's look (MM3): Blizzard's list, as the mock (mm.css .zb, .bq)
+----------------------------------------
+	bzZone = hex("a29d95"), -- a zone bar's name (bzZoneHover under the pointer)
+	bzZoneHover = hex("d6d1c7"),
+	bzGoal = hex("d7d2c6"), -- an objective under its quest
+	bzReady = hex("1aff1a"), -- "Ready for turn-in"
+	bzSel = { 1, 209 / 255, 0, 0.09 }, -- the selected quest's band, and its edge
+	bzSelEdge = { 1, 209 / 255, 0, 0.35 },
+
+----------------------------------------
+-- Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)
+----------------------------------------
+	-- the blob's fill and border alphas (0-255, as QuestPOIFrame takes them); the pick's are Blizzard's own
+	markBlob = { pick = { 128, 192 }, hover = { 80, 140 } },
+	markGlow = { 1, 0.886, 0.47 }, -- the soft glow on each spawn point (the mock's .glow, rgba(255, 226, 120))
+	-- the glows' alphas: the pick's at rest, full (`pulse`) while a tracker click's pulse plays (the user's picks, 16 Dec
+	-- 2026: "stays, faint", 70%); a hovered row's
+	markGlowAlpha = { pick = 0.7, pulse = 1, hover = 0.7 },
+	-- Other quests' Questie icons on the docked map while a quest is open (UI/Frame/MapDim.lua; the user's pick, 17 Dec
+	-- 2026: "Dim others, other quests at 35%")
+	mapDim = 0.35,
+	-- The map-icons question (UI/Frame/MapAsk.lua; its prototype, 17 Dec 2026): the dim over the map, the help line,
+	-- a card's rim (rest, hover; picked: the game's gold), its lines and the warning that a pick reaches every
+	-- character, the Recommended tag's words (on gold) and "Not now"
+	askDim = { 0, 0, 0, 0.74 }, askHelp = hex("e6e6e6"), askRim = hex("6b5a3c"), askRimHot = hex("c9a54a"),
+	askDesc = hex("cfcfcf"), askWarn = hex("ff9a5a"), askTag = hex("1a1000"), askLater = hex("cfcfcf"),
 
 ----------------------------------------
 -- Popups
 ----------------------------------------
 	popupText = { 1, 1, 1 },
+
+----------------------------------------
+-- The settings window (UI/Options/): Clean Quest Tracker's own (its UI/Options.lua), warm charcoal and bronze
+----------------------------------------
+	-- the panel, the side column, the bronze accent, the teal rim light; the switch's solid tracks (bronze at 75 %, grey
+	-- at 65 %, already over the panel) and its dimmed knob; the value box, the buttons' fill; white alphas for the
+	-- words (`text`, `note`, `label`), the light over the log (`litEdge`, `litFill`) and the tooltip's
+	opt = { window = { 0.069, 0.058, 0.047 }, side = { 0.055, 0.043, 0.035 }, accent = { 0.863, 0.655, 0.498 },
+		teal = { 0.247, 0.663, 0.788 }, trackOn = { 0.665, 0.506, 0.385 }, trackOff = { 0.198, 0.194, 0.190 },
+		knobOff = { 0.6, 0.59, 0.585 }, valBox = { 0.03, 0.023, 0.018 }, btn = { 0.089, 0.08, 0.072 },
+		text = 0.9, note = 0.53, label = 0.41, navText = 0.7, litEdge = 0.95, litFill = 0.09 },
+	-- every alpha the window draws with, by part (Clean Quest Tracker's): the panel and its edges, the close box, the
+	-- side column, the foot and its buttons, the rows (shades, hover tint and edge), choices, sliders, insets, the
+	-- notice, a greyed row (`off`), the light's chip
+	optA = { win = 0.98, outline = 0.32, glow = 0.12, sideEdge = 0.18, rule = 0.28, rim = 0.75, closeFill = 0.25,
+		closeEdge = 0.18, stroke = 0.7, hot = 0.6, thumb = 0.7, navFill = 0.16, navHover = 0.05, linkHover = 0.04,
+		guide = 0.18, pinRule = 0.14, footFill = 0.9, footRule = 0.22, btnFill = 0.6, btnFillHot = 0.65, btnEdge = 0.3,
+		btnEdgeHot = 0.45, doneHot = 0.8, btnText = 0.55, row1 = 0.1, row2 = 0.2, tint = 0.05, rowEdge = 0.55,
+		list = 0.05, seg = 0.18, segFill = 0.18, segDiv = 0.12, segHover = 0.05, stepFill = 0.2, stepEdge = 0.08,
+		stepHot = 0.4, track = 0.16, filled = 0.75, ring = 0.9, valFill = 0.5, valEdge = 0.12, insetFill = 0.18,
+		insetText = 0.7, noticeEdge = 0.55, noticeLine = 0.06, noticeText = 0.8, off = 0.4, chip = 0.97, chipEdge = 0.6 },
 }

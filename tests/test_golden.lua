@@ -1,9 +1,11 @@
--- golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Eight states (the mock's four quests, the abandon
--- popup, every idea off, a search with no match, the drawer closed) are each built at a fixed clock (1000, then 2 s
--- on), one-shot animations finished, and every object the stub holds is written one line each in creation order
--- (tests/golden/<state>.txt). A restructure step must leave every file identical; `python tools/golden.py` shows the
--- differences and `--update` rewrites the files (only for a deliberate new baseline). Also here: the frozen names keep
--- their R2 Lua types (tools/names-frozen.txt), and the in-game /run probes in docs/probes.md run on the stub.
+-- golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Ten states (the mock's four quests, the
+-- abandon popup, every idea off, a search with no match, the drawer closed, the panel on a chain and on a picked step)
+-- are each built at a fixed clock (1000, then 2 s on), the quest's page opened as a pick opens it (a quest always
+-- opens in the list's place since 17 Dec 2026; the search and every idea off stay on the list), one-shot animations
+-- finished, and every object the stub holds is written one line each in creation order (tests/golden/<state>.txt). A
+-- restructure step must leave every file identical; `python tools/golden.py` shows the differences and `--update` rewrites the files (only for a deliberate
+-- new baseline). Also here: the frozen names keep their R2 Lua types (tools/names-frozen.txt), and the in-game /run
+-- probes in docs/probes.md run on the stub.
 GOLDEN = { order = {}, build = {} }
 
 ----------------------------------------
@@ -239,7 +241,8 @@ local function item(id, name)
 	WOW.items[id] = { name = name, cached = true, icon = 134400, quality = 3 }
 end
 
--- The window as the player opens it: the mock's log, Questie's chains, the saved quest and drawer wish.
+-- The window as the player opens it: the mock's log, Questie's chains, the saved quest and drawer wish; then its page
+-- opened, as a pick does (opts.list: the list left showing).
 local function open(sel, opts)
 	opts = opts or {}
 	WOW.now = 1000
@@ -251,6 +254,9 @@ local function open(sel, opts)
 	WOW.mapInfo = { [28] = { name = "Western Plaguelands" }, [16] = { name = "Azshara" } }
 	local ns = T.Load({ db = opts.db, cdb = { selected = sel, drawerWant = opts.drawer ~= false } })
 	ns.Show()
+	if not opts.list then
+		ns.OpenSwap()
+	end
 	return ns
 end
 
@@ -296,10 +302,10 @@ state("ideas-off", function()
 		gild knots]]):gmatch("%S+") do
 		ideas[key] = false
 	end
-	return open(6184, { db = { ideas = ideas } })
+	return open(6184, { db = { ideas = ideas }, list = true })
 end)
 state("search-no-match", function()
-	local ns = open(6184)
+	local ns = open(6184, { list = true })
 	ns.F.search:SetText("Zzz")
 	return ns
 end)
@@ -331,15 +337,7 @@ function GOLDEN.Build(name)
 	return GOLDEN.Dump(name), ns
 end
 
-local function readFile(path)
-	local f = io.open(path, "rb")
-	if not f then
-		return nil
-	end
-	local s = f:read("*a")
-	f:close()
-	return s
-end
+local readFile = T.readFile
 
 local function lines(s)
 	local out = {}
@@ -465,6 +463,7 @@ T.test("frozen names keep their R2 Lua types: load, show, opening, toast, error"
 	ns.Toast("probe")
 	checkMoment(names, "toast", now, wrong)
 
+	T.ExpectErrors() -- the forced failure below is kept
 	T.eq(ns.Snapshot.WithSelected(6184, function()
 		error("forced failure")
 	end), false, "WithSelected returns false when its callback fails")
@@ -534,8 +533,6 @@ T.test("the in-game /run probes in docs/probes.md run on the stub", function()
 		end
 		if not ok then
 			failed = failed or ("probe %d fails on the stub: %s\n  %s"):format(i, tostring(err), cut(p))
-		elseif p:find("SetScript(\"OnUpdate\",nil)", 1, true) and ns.F.xpf.fx:GetScript("OnUpdate") then
-			failed = failed or ("probe %d leaves the XP bar moving"):format(i)
 		end
 	end
 	print, Screenshot = realPrint, realShot

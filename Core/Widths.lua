@@ -1,49 +1,15 @@
 -- Clean Quest Log: pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that
--- follows them; defaults, limits, the saved-set check; L.PlateCoords.
+-- follows them (Map mode's lay-out, Core/Layout/MapMode.lua, uses both); L.PlateCoords.
 local _, ns = ...
 local L = ns.Layout
 
 ----------------------------------------
 -- Pane widths: L.SetWidths re-derives every box that follows the list's, the page's or the chain pane's width
 ----------------------------------------
--- Core/Layout.lua's boxes are the mock's, at its widths (MOCK, the tests' geometry). DEFAULT: list 287.6, page 327.8
--- (text 283.7), chain 290.2; 632.7 wide shut, 926.3 open.
+-- Core/Layout.lua's boxes are the mock's, at its widths (MOCK, the tests' geometry). DEFAULT: the chain pane's in game
+-- (L.SetMapLayout, Core/Layout/MapMode.lua).
 L.MOCK_WIDTHS = { list = 394.035, page = 424.665, chain = 254.6 }
-L.DEFAULT_WIDTHS = { list = 287.6, page = 327.8, chain = 290.2 }
--- The widths as the user knows them (290 / 330 / 290 at DEFAULT): the drag readout and its whole-number steps.
-L.SHOWN_WIDTHS = { list = 290, page = 330, chain = 290 }
-
-function L.Shown(key, w)
-	return math.floor(w + L.SHOWN_WIDTHS[key] - L.DEFAULT_WIDTHS[key] + 0.5)
-end
-
-function L.FromShown(key, n)
-	return n - L.SHOWN_WIDTHS[key] + L.DEFAULT_WIDTHS[key]
-end
-
--- Each pane's narrowest and widest; the window is never wider than the mock's 1094.
-L.WIDTH_LIMITS = { list = { 250, 470 }, page = { 300, 620 }, chain = { 230, 360 } }
-
--- A saved { list, page, chain }: kept when each is inside its limits and the open window fits the mock's 1094, else
--- nil.
-function L.ValidWidths(w)
-	if type(w) ~= "table" then
-		return nil
-	end
-	local sum = 0
-	for key, lim in pairs(L.WIDTH_LIMITS) do
-		local v = w[key]
-		if type(v) ~= "number" or v < lim[1] or v > lim[2] then
-			return nil
-		end
-		sum = sum + v
-	end
-	if sum > L.MOCK_WIDTHS.list + L.MOCK_WIDTHS.page + L.MOCK_WIDTHS.chain + 1e-6 then
-		return nil
-	end
-	return { list = w.list, page = w.page, chain = w.chain }
-end
-
+L.DEFAULT_WIDTHS = { chain = 290.2 }
 -- add = { [box key] = { [field] = delta } }: each field's current value, { [box key] = { [field] = value } }.
 local function takeBase(add)
 	local b = {}
@@ -69,7 +35,7 @@ end
 local base
 
 -- The page's buttons: 124 wide, 6 apart, centred; narrower when the page has no room (2.6 in each side, 16 spare).
-local function placeButtons()
+function L.PlaceButtons()
 	local gap, P = 6, L.page
 	local bw = math.min(124, (P.w - 2 * 2.6 - 2 * gap - 16) / 3)
 	local x0 = P.x + P.w / 2 - (3 * bw + 2 * gap) / 2
@@ -80,47 +46,40 @@ local function placeButtons()
 end
 
 -- Sets the three pane widths (units). The list's change moves everything right of C1; the list's and page's also move
--- the page's edge, C2, the chain pane, close box and cog and widen the window, stone, footer, XP bar and toast (title
--- knots and popup by half: centred); the chain's widens the pane and window. Nothing is placed here.
-function L.SetWidths(list, page, chain)
+-- the page's edge, C2, the chain pane, close box and cog and widen the window, stone, footer, XP bar and toast (the
+-- popup by half: centred); the chain's widens the pane and window. trim (units, default 0): the window, C2
+-- and all that follows the window's right edge come that much further in than the page's edge does (Map mode: the
+-- mock's 1.7 kept for C2's seam, which Map mode has none of). Nothing is placed here.
+function L.SetWidths(list, page, chain, trim)
 	local M = L.MOCK_WIDTHS
 	local dl, dp, dc = list - M.list, page - M.page, chain - M.chain
 	local ds = dl + dp
+	local dw = ds - (trim or 0)
 	local add = {
-		win = { w = ds }, fbg = { w = ds }, foot = { w = ds }, toast = { w = ds }, pop = { x = ds / 2 },
-		knots = { x1 = ds / 2, x2 = ds / 2 }, close = { x = ds }, cog = { x = ds }, lock = { x = ds }, top = { w = ds }, bot = { w = ds },
-		sec = { c1 = dl, xr = ds, c2 = ds }, list = { w = dl }, ls = { w = dl }, row = { wScroll = dl },
+		win = { w = dw }, fbg = { w = dw }, foot = { w = dw }, toast = { w = dw }, pop = { x = dw / 2 },
+		close = { x = dw }, cog = { x = dw }, lock = { x = dw }, top = { w = dw }, bot = { w = dw },
+		sec = { c1 = dl, xr = ds, c2 = dw }, list = { w = dl }, ls = { w = dl }, row = { wScroll = dl },
 		listHead = { w = dl }, pageHead = { x = dl, w = dp }, page = { x = dl, w = dp },
-		ps = { x = dl, w = dp, contentW = dp }, strip = { x = dl, w = dp }, wide = { dx = dc, w = ds + dc },
-		wing = { x = ds, w = dc }, tray = { x = ds, w = dc },
+		ps = { x = dl, w = dp, contentW = dp }, strip = { x = dl, w = dp },
+		wing = { x = dw, w = dc }, tray = { x = dw, w = dc },
 	}
 	if not base then
 		base = takeBase(add)
 		base.xpf = { bw = L.xpf.fill.bw, crest = L.xpf.crest.x }
 	end
 	applyDeltas(base, add)
-	L.xpf.fill.bw = base.xpf.bw + ds
-	L.xpf.crest.x = base.xpf.crest + ds
-	placeButtons()
+	L.xpf.fill.bw = base.xpf.bw + dw
+	L.xpf.crest.x = base.xpf.crest + dw
+	L.PlaceButtons()
 	L.widths = { list = list, page = page, chain = chain }
 end
 
 ----------------------------------------
 -- The window's height: L.SetHeight grows the panes and moves everything under them
 ----------------------------------------
--- The corner grip sizes the height (default 558, limits 480 to 760); text keeps its size. Height fields (y / h) never
+-- Text keeps its size. Height fields (y / h) never
 -- meet width fields (x / w), so the two calls stack in either order.
-L.MOCK_HEIGHT = 558
-L.DEFAULT_HEIGHT = 558
-L.HEIGHT_LIMITS = { 480, 760 }
-
--- A saved height: a number inside the limits, else nil.
-function L.ValidHeight(h)
-	if type(h) ~= "number" or h ~= h or h < L.HEIGHT_LIMITS[1] or h > L.HEIGHT_LIMITS[2] then
-		return nil
-	end
-	return h
-end
+L.MOCK_HEIGHT = 554.4
 
 -- Each box's mock value, kept the first time L.SetHeight runs.
 local baseH
@@ -142,6 +101,21 @@ function L.SetHeight(h)
 	applyDeltas(baseH, add)
 	X.well.y, X.fill.y, X.crest.y = baseH.xpf.well + dh, baseH.xpf.fill + dh, baseH.xpf.crest + dh
 	L.height = h
+end
+
+-- Sets both headers' height (units: fill and foot line), the list's header and Map mode's band over the map alike
+-- (L.mm.head, level across C1): the fill under the line, items on its middle, the chosen tab's underline as far under
+-- the fill as before; the crumbs (L.mm.crumb) no larger than the fill; and Map mode's window (L.mm.height) as high as
+-- the lifted headers, the map and the footer under the panes. Core/Layout/MapMode.lua calls it once, as it loads.
+function L.SetHeadHeight(h)
+	local H, M = L.head, L.mm
+	local under = H.under.y - H.cap
+	H.cap = h - H.line
+	H.mid = H.cap / 2
+	H.under.y = H.cap + under
+	local R = M.crumb
+	R.scale = math.min(R.scale, H.cap / R.bar)
+	M.height = (L.sec.top - M.lift) + h + M.map.h + (L.MOCK_HEIGHT - L.sec.bot)
 end
 
 -- The frame plate cropped at its own scale from its top-left for a w x h section; a larger section scales the whole

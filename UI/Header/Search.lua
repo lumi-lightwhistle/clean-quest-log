@@ -21,7 +21,7 @@ local open = false
 local mover = CreateFrame("Frame")
 local function tween(from, to, set, done)
 	local dur, t = L.search.dur, 0
-	mover:SetScript("OnUpdate", function(_, e)
+	mover:SetScript("OnUpdate", ns.Guard("search motion", function(_, e)
 		t = t + e
 		local p = math.min(1, t / dur)
 		set(from + (to - from) * (1 - (1 - p) ^ 3))
@@ -31,8 +31,13 @@ local function tween(from, to, set, done)
 				done()
 			end
 		end
-	end)
-	set(from)
+	end, function() -- after an error (ST1): the well at its end (tried: one that fails again can't stop the done)
+		ns.Try("search motion", set, to)
+		if done then
+			done()
+		end
+	end))
+	ns.Try("search motion", set, from) -- the first frame guarded as the rest
 end
 
 ----------------------------------------
@@ -40,14 +45,7 @@ end
 ----------------------------------------
 local function hfade(tex, rgb, a, b)
 	tex:SetTexture("Interface\\Buttons\\WHITE8X8")
-	local ok = false
-	if CreateColor then
-		ok = pcall(tex.SetGradient, tex, "HORIZONTAL", CreateColor(rgb[1], rgb[2], rgb[3], a),
-			CreateColor(rgb[1], rgb[2], rgb[3], b))
-	end
-	if not ok and tex.SetGradientAlpha then
-		pcall(tex.SetGradientAlpha, tex, "HORIZONTAL", rgb[1], rgb[2], rgb[3], a, rgb[1], rgb[2], rgb[3], b)
-	end
+	ns.Gradient(tex, "HORIZONTAL", rgb[1], rgb[2], rgb[3], a, rgb[1], rgb[2], rgb[3], b)
 end
 
 -- The lit line's pieces, chained edge to edge (L.search.stops: share of the width, alpha).
@@ -143,7 +141,7 @@ function ns.CloseSearch()
 	tween(box:GetWidth() / L.k, L.head.ctl, setW, function()
 		if not open then
 			box:Hide()
-			btn:SetShown(ns.Idea("search") and true or false)
+			btn:Show()
 		end
 	end)
 end
@@ -242,9 +240,7 @@ local function wellFrame(h)
 	box.fill:SetHeight(U(H.cap))
 	box.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
 	local k = C.searchWell
-	local ok = CreateColor and pcall(box.fill.SetGradient, box.fill, "VERTICAL",
-		CreateColor(k[1], k[2], k[3], S.well.bottom), CreateColor(k[1], k[2], k[3], S.well.top))
-	if not ok then
+	if not ns.Gradient(box.fill, "VERTICAL", k[1], k[2], k[3], S.well.bottom, k[1], k[2], k[3], S.well.top) then
 		box.fill:SetColorTexture(k[1], k[2], k[3], S.well.top)
 	end
 	box.edges = {}

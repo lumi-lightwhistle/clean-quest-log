@@ -1,20 +1,13 @@
--- Clean Quest Log: the zone map's pure rules, no frames: places, zones, spawn areas, the view, edge and close pins.
+-- Clean Quest Log: the quest's places, pure rules, no frames: goals matched to objectives, places and zones.
+-- The drawn map's rules (and Logic.Stripe's lines: textures with 8-argument texcoords) went 16 Dec 2026: git history.
 local _, ns = ...
 local Logic = ns.Logic
-local L = ns.Layout
 
-local min, max, sqrt, atan2 = math.min, math.max, math.sqrt, math.atan2
-
--- The map art's canvas in pixels (only its aspect matters).
-local MW, MH = 1024, 683
+local min = math.min
 
 ----------------------------------------
 -- A quest's places
 ----------------------------------------
-local function lower(s)
-	return (tostring(s or ""):lower():gsub("^%s+", ""):gsub("%s+$", ""))
-end
-
 -- Which log goal each objective is: exact names first; then, longest name first, a goal containing or contained in it;
 -- else the goal at the same index when the lists match. Returns { [obj i] = goal j } and the goals used.
 function Logic.MatchGoals(objs, goals)
@@ -22,10 +15,10 @@ function Logic.MatchGoals(objs, goals)
 	local out, used = {}, {}
 	local gn = {}
 	for j, g in ipairs(goals) do
-		gn[j] = lower(g.name or g.text)
+		gn[j] = Logic.Lower(g.name or g.text)
 	end
 	for i, o in ipairs(objs) do
-		local n = lower(o.name)
+		local n = Logic.Lower(o.name)
 		for j = 1, #goals do
 			if not used[j] and n ~= "" and gn[j] == n then
 				out[i], used[j] = j, true
@@ -38,14 +31,14 @@ function Logic.MatchGoals(objs, goals)
 		order[#order + 1] = i
 	end
 	table.sort(order, function(a, b)
-		local la, lb = #lower(objs[a].name), #lower(objs[b].name)
+		local la, lb = #Logic.Lower(objs[a].name), #Logic.Lower(objs[b].name)
 		if la ~= lb then
 			return la > lb
 		end
 		return a < b
 	end)
 	for _, i in ipairs(order) do
-		local n = lower(objs[i].name)
+		local n = Logic.Lower(objs[i].name)
 		if not out[i] and n ~= "" then
 			for j = 1, #goals do
 				local g = gn[j]
@@ -100,7 +93,7 @@ local function pickZone(spawns, questZone, isDungeon)
 end
 
 local function goalKind(g)
-	local t = lower(g.text or g.name)
+	local t = Logic.Lower(g.text or g.name)
 	if t:find("slain", 1, true) or t:find("kill", 1, true) then
 		return "slay"
 	end
@@ -108,23 +101,31 @@ local function goalKind(g)
 end
 
 -- The quest's places: { objs = { { i, name, kind, z, pts, why, goal, gi, done } }, end = { name, z, x, y, ready } }.
--- raw: Questie's objectives; ctx: { questZone, turnin, isDungeon(z) }. Log goals with no objective are kept, no places.
+-- raw: Questie's objectives; ctx: { questZone, turnin, isDungeon(z) }. Log goals with no objective are kept, no places;
+-- Questie's extra objectives that describe no log row (`extra`) come last, matched to no goal.
 function Logic.MapPlaces(q, raw, ctx)
 	ctx = ctx or {}
 	local isDungeon = ctx.isDungeon or function()
 		return false
 	end
 	local goals = q and q.goals or {}
-	raw = raw or {}
-	local match, used = Logic.MatchGoals(raw, goals)
+	local rows, extras = {}, {}
+	for _, o in ipairs(raw or {}) do
+		local into = o.extra and extras or rows
+		into[#into + 1] = o
+	end
+	local match, used = Logic.MatchGoals(rows, goals)
 	local list = {}
-	for i, o in ipairs(raw) do
+	for i, o in ipairs(rows) do
 		list[#list + 1] = { name = o.name, kind = o.kind, spawns = o.spawns, goal = match[i] and goals[match[i]], gi = match[i] }
 	end
 	for j, g in ipairs(goals) do
 		if not used[j] then
 			list[#list + 1] = { name = g.name or g.text, kind = goalKind(g), goal = g, gi = j }
 		end
+	end
+	for _, o in ipairs(extras) do
+		list[#list + 1] = { name = o.name, kind = o.kind, spawns = o.spawns }
 	end
 	local home = ctx.questZone or (ctx.turnin and ctx.turnin.zoneID)
 	local ready = q and q.ready and true or false
@@ -139,6 +140,69 @@ function Logic.MapPlaces(q, raw, ctx)
 	local t = ctx.turnin
 	local e = t and t.zoneID and { name = t.name or "?", z = t.zoneID, x = t.x, y = t.y, ready = ready } or nil
 	return { objs = objs, ["end"] = e }
+end
+
+-- Spots ({ x, y }, 0..100) closer than `near` on a cw x ch canvas kept once (the first): a ping's twin spawns, an
+-- item and its dropper (Fix 2 of the noticeable-ping round, 17 Dec 2026).
+function Logic.MergeSpots(list, cw, ch, near)
+	local out = {}
+	for _, p in ipairs(list) do
+		local dup = false
+		for _, o in ipairs(out) do
+			dup = dup or ((o[1] - p[1]) * cw / 100) ^ 2 + ((o[2] - p[2]) * ch / 100) ^ 2 < near ^ 2
+		end
+		if not dup then
+			out[#out + 1] = p
+		end
+	end
+	return out
+end
+
+-- A pulse's rings on spots ({ x, y }, 0..100; cw x ch canvas units): per spot { bold, size (x its full), str }. Bold
+-- where no other spot is within `room`; else the crowd's (c: L.mm.ping.crowd): its gap to the nearest over `fit`
+-- (`small` at least), at c.str x the root of c.many / the crowd's count, at most 1 (the crowded-quests round, 17 Dec).
+function Logic.RingLooks(list, cw, ch, room, fit, c)
+	local gaps, n, out = {}, 0, {}
+	for i, p in ipairs(list) do
+		local d = math.huge
+		for j, o in ipairs(list) do
+			d = j ~= i and math.min(d, ((o[1] - p[1]) * cw / 100) ^ 2 + ((o[2] - p[2]) * ch / 100) ^ 2) or d
+		end
+		gaps[i] = math.sqrt(d)
+		n = n + (gaps[i] < room and 1 or 0)
+	end
+	local str = c.str * math.min(1, math.sqrt(c.many / math.max(1, n)))
+	for i, g in ipairs(gaps) do
+		out[i] = g >= room and { bold = true, size = 1, str = 1 }
+			or { size = math.max(c.small, math.min(1, g / fit)), str = str }
+	end
+	return out
+end
+
+-- Each spot's rings for a ping ({ size, str }; A: L.mm.ping): `soft` (a pulse on Questie's objective icons) bold alone,
+-- soft in crowds (RingLooks; k: the rings' scale on the cw x ch canvas), else all bold at full strength. The docked
+-- map's (UI/Frame/MapPing.lua) and the map-icons question's cards' (UI/Frame/MapAskArt.lua): they ping alike.
+function Logic.PulseLooks(list, cw, ch, k, soft, A)
+	local out = {}
+	local looks = soft and Logic.RingLooks(list, cw, ch, A.ring * A.to * k, A.crowd.ring * A.to * k, A.crowd) or {}
+	for i in ipairs(list) do
+		local o = looks[i] or { bold = true }
+		out[i] = { size = o.bold and A.ring or A.crowd.ring * o.size, str = not soft and 1 or o.bold and A.soft.str or o.str }
+	end
+	return out
+end
+
+-- One Questie map icon's frame alpha while a quest is open (UI/Frame/MapDim.lua): base, Questie's own (1, or 0.5 for a
+-- party member's objective); mine: the open quest's (full); else k of it, counting a fade Questie already gave the icon
+-- (its focus fade, `faded` at level lvl) so another quest ends at k overall, never fainter.
+function Logic.DimAlpha(base, mine, faded, lvl, k)
+	if mine then
+		return base
+	end
+	if faded and type(lvl) == "number" and lvl > 0 then
+		return base * min(1, k / lvl)
+	end
+	return base * k
 end
 
 function Logic.NoPlaces(pl)
@@ -194,139 +258,4 @@ function Logic.MapZone(pl, mapZ, pickZ, fallback)
 	end
 	local zs = Logic.MapZones(pl)
 	return zs[1] and zs[1].z or fallback
-end
-
-----------------------------------------
--- Areas, the view, the edge and close pins
-----------------------------------------
--- Spawn points (percent) grouped into areas: a point joins the first area within L.map.cluster map pixels.
-function Logic.MapClusters(pts)
-	local R = L.map.cluster
-	local cs = {}
-	for _, p in ipairs(pts or {}) do
-		local px, py = p[1] / 100 * MW, p[2] / 100 * MH
-		local c
-		for _, a in ipairs(cs) do
-			local dx, dy = a.cx - px, a.cy - py
-			if sqrt(dx * dx + dy * dy) < R then
-				c = a
-				break
-			end
-		end
-		if not c then
-			c = { ps = {}, sx = 0, sy = 0, k = #cs + 1 }
-			cs[#cs + 1] = c
-		end
-		c.ps[#c.ps + 1] = { px, py }
-		c.sx, c.sy = c.sx + px, c.sy + py
-		c.cx, c.cy = c.sx / #c.ps, c.sy / #c.ps
-	end
-	local out = {}
-	for _, c in ipairs(cs) do
-		local x0, x1, y0, y1 = math.huge, -math.huge, math.huge, -math.huge
-		for _, p in ipairs(c.ps) do
-			x0, x1, y0, y1 = min(x0, p[1]), max(x1, p[1]), min(y0, p[2]), max(y1, p[2])
-		end
-		out[#out + 1] = { x0 = x0, x1 = x1, y0 = y0, y1 = y1, cx = c.cx / MW * 100, cy = c.cy / MH * 100, n = #c.ps,
-			k = c.k }
-	end
-	table.sort(out, function(a, b)
-		if a.n ~= b.n then
-			return a.n > b.n
-		end
-		return a.k < b.k
-	end)
-	return out
-end
-
--- The view: a w x h box at `zoom` (1 = whole map across w) centred on cx, cy (percent). Returns { iw, ih, ox, oy, k }.
-function Logic.MapView(w, h, zoom, cx, cy)
-	local aspect = MH / MW
-	local iw = w * (zoom or 1)
-	local ih = iw * aspect
-	if ih < h then
-		ih = h
-		iw = h / aspect
-	end
-	local ox = max(0, min(iw - w, (cx or 50) / 100 * iw - w / 2))
-	local oy = max(0, min(ih - h, (cy or 50) / 100 * ih - h / 2))
-	return { iw = iw, ih = ih, ox = ox, oy = oy, k = iw / MW }
-end
-
-function Logic.MapPoint(v, x, y)
-	return x / 100 * v.iw - v.ox, y / 100 * v.ih - v.oy
-end
-
--- A pin outside the view is held on its edge: returns x, y and, when held, its angle (radians); top / bot: room kept.
-function Logic.MapEdge(px, py, w, h, top, bot)
-	local E = L.map.edge
-	top, bot = top or E.m, h - (bot or E.m)
-	if px >= E.m and px <= w - E.m and py >= top and py <= bot then
-		return px, py, nil
-	end
-	local x = min(w - E.e, max(E.e, px))
-	local y = min(bot - E.e + E.m, max(top + E.e - E.m, py))
-	return x, y, atan2(py - y, px - x)
-end
-
--- Pins within L.map.group units are one place: the first stays, the rest hide behind a "+N" bead L.map.groupX right
--- of it. Sets pin.hidden; returns the beads { x, y, n, names }.
-function Logic.MapGroups(pins)
-	local G = L.map.group
-	local keep, beads = {}, {}
-	for _, p in ipairs(pins) do
-		local host
-		for _, k in ipairs(keep) do
-			local dx, dy = k.x - p.x, k.y - p.y
-			if sqrt(dx * dx + dy * dy) < G then
-				host = k
-				break
-			end
-		end
-		if host then
-			p.hidden = true
-			host.more = host.more or {}
-			host.more[#host.more + 1] = p.name
-		else
-			p.hidden = false
-			keep[#keep + 1] = p
-		end
-	end
-	for _, k in ipairs(keep) do
-		if k.more then
-			beads[#beads + 1] = { x = k.x + L.map.groupX, y = k.y, n = #k.more, names = k.more }
-		end
-	end
-	return beads
-end
-
--- Where a zoomed map is centred: the picked step, the chosen objective, the turn-in once ready, else the first
--- objective area; a dungeon's middle; the turn-in; the map's middle.
-function Logic.MapFocus(pl, z, step, obj)
-	if step and step.zoneID == z and step.x then
-		return step.x, step.y
-	end
-	local pick, first
-	for _, o in ipairs(pl.objs) do
-		if o.z == z and o.pts and not o.done then
-			first = first or o
-			if obj == o.i then
-				pick = o
-			end
-		end
-	end
-	local ready = pl["end"] and pl["end"].ready
-	local main = pick
-	if not main and obj ~= "end" and not ready then
-		main = first
-	end
-	if main then
-		local c = Logic.MapClusters(main.pts)[1]
-		return c.cx, c.cy
-	end
-	local e = pl["end"]
-	if e and e.z == z and e.x then
-		return e.x, e.y
-	end
-	return 50, 50
 end

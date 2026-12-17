@@ -1,5 +1,5 @@
 -- Clean Quest Log: the selection panel, a card at the foot of the chain pane. Its content comes from Logic.Tray and its
--- layout from Logic.TrayLayout (DrawerRules.lua); with no chain it runs up to the map (Places.lua).
+-- layout from Logic.TrayLayout (DrawerRules.lua).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -32,8 +32,7 @@ function ns.BuildTray()
 	ns.PlaceBox(tray, ns.frame, T)
 	tray:EnableMouse(true)
 	tray:SetClipsChildren(true)
-	F.trayPlate = ns.PlateSection(tray, T.w, T.h)
-	ns.BuildPlaces(tray)
+	F.trayPlate, F.trayShade = ns.PlateSection(tray, T.w, T.h)
 	local card = CreateFrame("Frame", nil, tray)
 	F.trayCard = card
 	card:SetPoint("TOPLEFT", tray, "TOPLEFT", 0, 0)
@@ -323,45 +322,17 @@ end
 
 -- On a chain the card glides to its new height on the footer's foot (TrayMotion.lua): top, h, cardY, lift, seamY.
 local function chainCard(t, q, chain, info)
-	local T, Sec, W, S = L.tray, L.sec, L.wing, ns.S
-	ns.HidePlaces()
-	local want = math.max(T.h, cardHeight(t))
+	local T, W, S, foot = L.tray, L.wing, ns.S, L.TrayFoot() -- foot: the lip, or Map mode's chain box's foot
+	local want = t.state == "chain" and chain and K.TabsHeight(chain) or math.max(T.h, cardHeight(t))
 	local h = ns.TrayMotion(S.sel .. ":" .. tostring(S.pick) .. ":" .. tostring(S.obj), want, function()
 		renderCard(t, q, chain, info.rewards)
 	end)
-	local top = Sec.b0 - h
-	return top, h, 0, (W.y + W.h) - (Sec.b0 - want - T.seam), top - T.seam
+	local top = foot - h
+	return top, h, 0, (W.y + W.h) - (foot - want - T.seam), top - T.seam
 end
 
--- With no chain: the panel runs from the map down, the objectives (Places.lua) over the card. Returns top, h, cardY,
--- lift (0).
-local function placesCard(t, q, ctx)
-	local Sec, W, H = L.sec, L.wing, L.head
-	ns.TrayMotion(nil)
-	local e = ns.Snapshot.Details.Get(q.id)
-	local top = W.y + H.cap + H.line + (F.mapH or 0)
-	local g = Logic.TrayGoals(q.goals, e and e.obj)
-	for _, o in ipairs(ctx and ctx.pl and ctx.pl.objs or {}) do
-		local r = o.gi and g.rows[o.gi]
-		if r then
-			r.key, r.z = o.i, o.z
-		end
-	end
-	local cardY = 0
-	if g.total == 0 and (g.text or "") == "" then
-		ns.HidePlaces()
-	else
-		cardY = ns.RenderPlaces(g)
-	end
-	renderCard(t, q)
-	F.trayCard:ClearAllPoints()
-	F.trayCard:SetPoint("TOPLEFT", F.tray, "TOPLEFT", 0, -U(cardY))
-	return top, Sec.b0 - top, cardY, 0
-end
-
--- Draws the panel for the selected quest while the pane is open: on a chain it sits on the footer's foot, at least
--- Layout tray.h high; with no chain it runs from the map down. ChainRender.lua reads F.trayLift; a change outside a
--- pane render redraws the pane.
+-- Draws the panel for the selected quest while the pane is open (only on a chain, ns.MapChainOpen): on the footer's
+-- foot, at least Layout tray.h high. ChainRender.lua reads F.trayLift; a change outside a pane render redraws the pane.
 function ns.RenderTray()
 	if not (F.tray and ns.DrawerIsOpen()) then
 		return
@@ -372,6 +343,9 @@ function ns.RenderTray()
 		return
 	end
 	local chain = ns.SelectedChain()
+	if not chain then
+		return
+	end
 	local ctx = F.mapCtx
 	ctx = ctx and ctx.sel == S.sel and ctx or nil
 	local obj = ctx and ctx.tray or nil
@@ -379,12 +353,7 @@ function ns.RenderTray()
 	local t = Logic.Tray(q, chain, S.pick, info, obj)
 	F.trayState = t.state
 	F.trayModel = t
-	local top, h, cardY, lift, seamY
-	if chain then
-		top, h, cardY, lift, seamY = chainCard(t, q, chain, info)
-	else
-		top, h, cardY, lift = placesCard(t, q, ctx)
-	end
+	local top, h, cardY, lift, seamY = chainCard(t, q, chain, info)
 	ns.PlaceTray(top, h, cardY, seamY)
 	for _, b in ipairs(F.trayIcons) do -- a hovered icon whose item changed shows the new item's tooltip
 		if b:IsShown() and GameTooltip.IsOwned and GameTooltip:IsOwned(b) then

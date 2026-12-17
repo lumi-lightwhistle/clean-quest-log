@@ -98,23 +98,16 @@ end)
 T.test("right column and icons", function()
 	local ns = T.Load()
 	local L = ns.Logic
-	local rt, ready, isXP = L.RightText({ ready = true, xp = 4950 }, true, true)
-	T.eq(rt, "4,950", "a ready quest's XP with the list XP setting: the number, no '+'")
-	T.ok(ready and isXP, "ready, and the text is XP")
-	rt, ready, isXP = L.RightText({ ready = true, xp = 4950 }, true)
-	T.eq(rt, "", "setting off (the default): no XP")
-	T.ok(ready and not isXP)
-	T.eq(L.RightText({ goals = { { have = 3, need = 8 } } }, true), "", "no objective count")
-	T.eq(L.RightText({ goals = { { have = 3, need = 8 } } }, false), "")
-	T.eq(L.RightText({ tag = "Dungeon" }, true), "", "dungeon: the letter says it")
-	T.eq(L.RightText({ tag = "Dungeon" }, false), "", "with icons off too")
-	T.eq(L.RightText({ tag = "Raid", elite = true }, false), "", "raid: the letter says it")
-	T.eq(L.RightText({ tag = "PvP" }, true), "", "PvP iconed")
-	T.eq(L.RightText({ tag = "PvP" }, false), "PvP")
-	T.eq(L.RightText({ tag = "Escort" }, true), "Escort", "a tag without an icon stays a word")
-	T.eq(L.RightText({ elite = true }, true), "")
-	T.eq(L.RightText({ elite = true }, false), "", "no Elite word: the + says it")
-	T.eq(L.RightText({ tag = "PvP", elite = true }, false), "PvP")
+	local rt, ready = L.RightText({ ready = true, xp = 4950 })
+	T.eq(rt, "", "a ready quest's XP never shows (17 Dec 2026)")
+	T.ok(ready, "ready")
+	T.eq(L.RightText({ goals = { { have = 3, need = 8 } } }), "", "no objective count")
+	T.eq(L.RightText({ tag = "Dungeon" }), "", "dungeon: the letter says it")
+	T.eq(L.RightText({ tag = "Raid", elite = true }), "", "raid: the letter says it")
+	T.eq(L.RightText({ tag = "PvP" }), "", "PvP iconed")
+	T.eq(L.RightText({ tag = "Escort" }), "Escort", "a tag without an icon stays a word")
+	T.eq(L.RightText({ elite = true }), "", "no Elite word: the + says it")
+	T.eq(L.RightText({ tag = "PvP", elite = true }), "", "PvP iconed, elite or not")
 	T.same(L.RowIcons({ tag = "PvP", elite = true }), { "pvp" }, "PvP's icon only: no group icon, no chain")
 	T.same(L.RowIcons({ tag = "Dungeon", elite = true }), {}, "no instance icon")
 	T.same(L.RowIcons({ elite = true }), {}, "no group icon")
@@ -226,3 +219,490 @@ T.test("the Ready tab: only quests ready to turn in, zones without one drop out,
 	T.eq(rows[1].text, "Nothing is ready to turn in")
 	T.eq(allOn, false)
 end)
+
+-- The bug of 15 Dec 2026: the hover drew the quest's own colour at one alpha, so a yellow quest's hover added about
+-- twice the light of a red one's (in game: +42 red +34 green over the row on "The Totem of Infliction", +41 red alone
+-- on "Worgen in the Woods"). The tint is the quest's hue levelled to one brightness, so every hover is as strong.
+T.test("hover: every quest row's tint is equally bright, whatever the quest's colour", function()
+	T.MockLog()
+	WOW.player.level = 54 -- the top rows: complete (green), 56 yellow, 57 and 58 orange, and one at 60 (red)
+	for _, q in pairs(WOW.quests) do
+		if q.title == "The Name of the Beast" then
+			q.level = 60
+		end
+	end
+	local ns = T.Load()
+	ns.Show()
+	WOW.RunTimers()
+	local function luma(c)
+		return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+	end
+	local seen, lit, first = {}, 0, nil
+	for _, row in ipairs(ns.F.rows) do
+		local r = row:IsShown() and row.data
+		if r and r.kind == "quest" and r.q.id ~= ns.S.sel then
+			WOW.RunScript(row, "OnEnter")
+			local g = row.hover._calls and row.hover._calls.SetGradient
+			T.ok(g and g[1] == "HORIZONTAL", "a gradient on " .. r.q.title)
+			local strength = luma(g[2]) * g[2].a
+			first = first or strength
+			T.near(strength, first, 0.002, "as bright as the first: " .. r.q.title)
+			T.near(g[3].a / g[2].a, 0.02 / 0.19, 0.002, "the fade")
+			T.same({ g[3].r, g[3].g, g[3].b }, { g[2].r, g[2].g, g[2].b }, "one colour")
+			seen[("%.2f,%.2f,%.2f"):format(ns.QuestTitleRGB(r.q))] = true
+			lit = lit + 1
+			WOW.RunScript(row, "OnLeave")
+		end
+	end
+	local colours = 0
+	for _ in pairs(seen) do
+		colours = colours + 1
+	end
+	T.ok(lit >= 5 and colours >= 4, ("%d rows, %d title colours"):format(lit, colours))
+end)
+
+T.test("ns.Gradient: colour objects; else SetGradientAlpha; else false, and a row's hover goes flat", function()
+	T.MockLog()
+	local ns = T.Load()
+	ns.Show()
+	WOW.RunTimers()
+	local got
+	local t = {
+		SetGradient = function(_, o, a, b)
+			got = { o, a.r, a.g, a.b, a.a, b.r, b.g, b.b, b.a }
+		end,
+	}
+	T.eq(ns.Gradient(t, "VERTICAL", 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8), true, "colour objects: drawn")
+	T.same(got, { "VERTICAL", 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8 }, "colour objects, foot (left) first")
+	t.SetGradient = function()
+		error("numbers only") -- an older client
+	end
+	t.SetGradientAlpha = function(_, ...)
+		got = { ... }
+	end
+	T.eq(ns.Gradient(t, "HORIZONTAL", 1, 2, 3, 4, 5, 6, 7, 8), true, "an older client's SetGradientAlpha: drawn")
+	T.same(got, { "HORIZONTAL", 1, 2, 3, 4, 5, 6, 7, 8 }, "SetGradientAlpha: the same numbers")
+	t.SetGradientAlpha = nil
+	T.eq(ns.Gradient(t, "VERTICAL", 1, 2, 3, 4, 5, 6, 7, 8), false, "neither: false")
+	-- a caller's flat fallback: a row's hover tint without gradients
+	local row
+	for _, r in ipairs(ns.F.rows) do
+		if r:IsShown() and r.data and r.data.kind == "quest" and r.data.q.id ~= ns.S.sel then
+			row = r
+			break
+		end
+	end
+	row.hover.SetGradient = function()
+		error("no gradients")
+	end
+	WOW.RunScript(row, "OnEnter")
+	local c = row.hover._colorTex
+	T.near(c[4], ns.Layout.mm.swapMotion.tint.hover[3], 1e-6, "the hover flat, at its own alpha")
+	T.same({ c[1], c[2], c[3] }, { ns.QuestHoverRGB(row.data.q) }, "in the quest's hue")
+	WOW.RunScript(row, "OnLeave")
+end)
+
+-- A row's memo (K.MemoSame): every input of each kind of row, changed on its own, fills the row again; none changed,
+-- nothing; the row keeps one memo table.
+local function memoRows(db)
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ db = db })
+	ns.Show()
+	WOW.RunTimers()
+	local quest, zone
+	for _, row in ipairs(ns.F.rows) do
+		local r = row:IsShown() and row.data
+		if r and r.kind == "quest" and r.q.id ~= ns.S.sel and not quest then
+			quest = row
+		elseif r and r.kind == "zone" and not zone then
+			zone = row
+		end
+	end
+	return ns, quest, zone
+end
+
+local function copy(t, k, v)
+	local c = {}
+	for key, val in pairs(t) do
+		c[key] = val
+	end
+	if k then
+		c[k] = v
+	end
+	return c
+end
+
+T.test("a quest row's memo: each input on its own fills it again; the same inputs, nothing", function()
+	local ns, row = memoRows()
+	local K, L, q, rowW = ns.ListKit, ns.Layout, row.data.q, row.memo.rowW
+	local fills, focus = 0, K.FillFocus
+	K.FillFocus = function(...)
+		fills = fills + 1
+		return focus(...)
+	end
+	local memo = row.memo
+	local function fill(qq, w)
+		local n = fills
+		K.FillQuest(row, qq or q, w or rowW)
+		return fills - n
+	end
+	local function each(what, change, undo)
+		T.eq(fill(), 0, what .. ": kept before")
+		change()
+		T.eq(fill(), 1, what .. ": filled again")
+		T.eq(fill(), 0, what .. ": then kept")
+		undo()
+		T.eq(fill(), 1, what .. ": filled back")
+	end
+	T.eq(fill(copy(q)), 1, "q: a new record")
+	T.eq(fill(), 1, "q: back")
+	T.eq(fill(q, rowW + 1), 1, "rowW")
+	T.eq(fill(), 1, "rowW: back")
+	local sel = ns.S.sel
+	each("isSel", function()
+		ns.S.sel = q.id
+	end, function()
+		ns.S.sel = sel
+	end)
+	local has = ns.Questie.HasChain
+	each("chain", function()
+		ns.Questie.HasChain = function(id)
+			if id == q.id then
+				return not has(id)
+			end
+			return has(id)
+		end
+	end, function()
+		ns.Questie.HasChain = has
+	end)
+	local k = L.k
+	each("k", function()
+		L.k = k * 1.25
+	end, function()
+		L.k = k
+	end)
+	local focused = ns.FocusedQuest
+	each("isF", function()
+		ns.FocusedQuest = function()
+			return q.id
+		end
+	end, function()
+		ns.FocusedQuest = focused
+	end)
+	T.ok(row.memo == memo, "one memo table, reused")
+end)
+
+T.test("a zone row's and a Blizzard bar's memo: each input on its own fills it again", function()
+	local ns, _, row = memoRows()
+	local K, r = ns.ListKit, row.data
+	local names, set = 0, row.name.SetText
+	row.name.SetText = function(...)
+		names = names + 1
+		return set(...)
+	end
+	local memo = row.memo
+	local function fill(rr)
+		local n = names
+		K.FillZone(row, rr)
+		return names - n
+	end
+	T.eq(fill(copy(r)), 0, "the same values: kept")
+	for _, change in ipairs({ { "zone", "Elsewhere" }, { "open", not r.open }, { "count", (r.count or 0) + 1 } }) do
+		T.eq(fill(copy(r, change[1], change[2])), 1, change[1] .. ": filled again")
+		T.eq(fill(r), 1, change[1] .. ": back")
+	end
+	local w = row.w
+	row.w = (w or 0) + 1
+	T.eq(fill(r), 1, "w: filled again")
+	row.w = w
+	T.eq(fill(r), 1, "w: back")
+	T.ok(row.memo == memo, "one memo table, reused (a new one each refill before)")
+	-- Blizzard's bars: a quest bar, each input on its own (row.cut is set afresh by every fill)
+	local ns2, bar = memoRows({ mapList = "bz" })
+	local rb, rowW, L = bar.data, bar.memo.rowW, ns2.Layout
+	local function bz(rr, w2)
+		bar.cut = "kept"
+		ns2.ListKit.FillBz(bar, rr or rb, w2 or rowW)
+		return bar.cut == "kept" and 0 or 1
+	end
+	T.eq(bz(copy(rb)), 0, "bz: the same values: kept")
+	for _, change in ipairs({ { "kind", "goal" }, { "q", copy(rb.q) }, { "zone", "Elsewhere" }, { "open", not rb.open },
+		{ "text", "words" }, { "last", not rb.last }, { "goals", (rb.goals or 0) + 1 } }) do
+		T.eq(bz(copy(rb, change[1], change[2])), 1, "bz " .. change[1] .. ": filled again")
+		T.eq(bz(), 1, "bz " .. change[1] .. ": back")
+	end
+	T.eq(bz(rb, rowW + 1), 1, "bz rowW")
+	T.eq(bz(), 1, "bz rowW: back")
+	local sel = ns2.S.sel
+	ns2.S.sel = rb.q.id
+	T.eq(bz(), 1, "bz isSel")
+	ns2.S.sel = sel
+	T.eq(bz(), 1, "bz isSel: back")
+	local has = ns2.Questie.HasChain
+	ns2.Questie.HasChain = function(id)
+		return not has(id)
+	end
+	T.eq(bz(), 1, "bz chain")
+	ns2.Questie.HasChain = has
+	T.eq(bz(), 1, "bz chain: back")
+	local k = L.k
+	L.k = k * 1.25
+	T.eq(bz(), 1, "bz k")
+	L.k = k
+	T.eq(bz(), 1, "bz k: back")
+end)
+
+-- The list structure review (15 Dec 2026): the hover has one owner (UI/List/RowInput.lua), so a redraw under a still
+-- pointer keeps it, a quest that moves into the hovered row takes over its tooltip and map glow, and a row no longer
+-- under the pointer is let go.
+local function hoverSetup()
+	T.MockLog()
+	local ns = T.Load()
+	ns.Show()
+	WOW.RunTimers()
+	local marks = {}
+	local mark = ns.MarkHover
+	ns.MarkHover = function(id)
+		marks[#marks + 1] = id or false
+		return mark(id)
+	end
+	local rows = {}
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data.kind == "quest" and row.data.q.id ~= ns.S.sel then
+			rows[#rows + 1] = row
+		end
+	end
+	return ns, marks, rows
+end
+
+T.test("hover: a redraw under a still pointer keeps the hover, its title and its map glow", function()
+	local ns, marks, rows = hoverSetup()
+	local row = rows[1]
+	local id = row.data.q.id
+	WOW.mouseOver[row] = true
+	WOW.RunScript(row, "OnEnter")
+	local r1, g1, b1 = row.title:GetTextColor()
+	ns.RenderList()
+	T.ok(row.hover:IsShown(), "the tint stays")
+	T.same({ row.title:GetTextColor() }, { r1, g1, b1 }, "the title stays lit")
+	T.eq(marks[#marks], id, "the map glow is still this quest's")
+	-- the hovered quest leaves the log: the quest now in that row takes the hover
+	WOW.RemoveQuest(id)
+	WOW.RunTimers()
+	T.ok(row.data and row.data.kind == "quest" and row.data.q.id ~= id, "another quest in the row")
+	T.ok(row.hover:IsShown(), "still lit")
+	T.eq(marks[#marks], row.data.q.id, "the map glow follows the quest under the pointer")
+	-- the pointer has gone (the wheel moved the row): let go at the next redraw
+	WOW.mouseOver[row] = nil
+	ns.RenderList()
+	T.eq(row.hover:IsShown(), false, "let go")
+	T.eq(marks[#marks], false, "no map glow")
+end)
+
+T.test("hover: onto the row's own focus icon or tick box it stays as it is; off the row it goes; one row at a time",
+	function()
+		local ns, marks, rows = hoverSetup()
+		local row = rows[1]
+		WOW.mouseOver[row] = true
+		WOW.RunScript(row, "OnEnter")
+		local n, fills, focus = #marks, 0, ns.ListKit.FillFocus
+		ns.ListKit.FillFocus = function(...)
+			fills = fills + 1
+			return focus(...)
+		end
+		for _, part in ipairs({ "poi", "box" }) do
+			WOW.mouseOver[row[part]] = true -- the client: the row's leave, then the button's enter
+			WOW.RunScript(row, "OnLeave")
+			T.ok(row.hover:IsShown(), part .. ": the tint stays")
+			WOW.RunScript(row[part], "OnEnter")
+			T.ok(row.hover:IsShown(), part .. ": still lit")
+			for i = n + 1, #marks do
+				T.eq(marks[i], row.data.q.id, part .. ": the map glow never went out")
+			end
+			T.eq(fills, 0, part .. ": no refill")
+			WOW.mouseOver[row[part]] = nil -- back onto the row's body
+			WOW.RunScript(row[part], "OnLeave")
+			T.ok(row.hover:IsShown(), part .. ": back on the row, still lit")
+		end
+		WOW.mouseOver[row.poi], WOW.mouseOver[row] = true, true
+		WOW.RunScript(row, "OnLeave")
+		WOW.RunScript(row.poi, "OnEnter")
+		WOW.mouseOver[row.poi], WOW.mouseOver[row] = nil, nil -- off the row from its icon
+		WOW.RunScript(row.poi, "OnLeave")
+		T.eq(row.hover:IsShown(), false, "off the row: let go")
+		T.eq(marks[#marks], false, "no map glow")
+		-- a leave the client never sent: entering the next row still lets the first go
+		local other = rows[2]
+		WOW.mouseOver[row] = true
+		WOW.RunScript(row, "OnEnter")
+		WOW.mouseOver[row], WOW.mouseOver[other] = nil, true
+		WOW.RunScript(other, "OnEnter")
+		T.eq(row.hover:IsShown(), false, "the first row let go")
+		T.ok(other.hover:IsShown(), "the second lit")
+	end)
+
+T.test("parts: a row changing kind hides every part of the others, whatever it was before", function()
+	local ns = hoverSetup()
+	local zone
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data.kind == "zone" then
+			zone = row
+			break
+		end
+	end
+	T.ok(zone, "a zone row")
+	-- a quest part shown out of turn on the zone row (none does now: this keeps it so)
+	for _, k in ipairs({ "tag", "chain", "sel" }) do
+		zone[k]:Show()
+	end
+	ns.SetSearch("no quest is called this")
+	WOW.RunTimers()
+	T.eq(zone.kind, "none", "the zone row is the no-match line now") -- the first row
+	for _, k in ipairs({ "tag", "chain", "sel", "icon", "name", "count", "title", "right" }) do
+		T.eq(zone[k]:IsShown(), false, k .. " hidden")
+	end
+end)
+
+-- The list structure review (15 Dec 2026): a row walked through everything the list does to it (hover, redraws, the
+-- wheel, a fold, the other list style, Swap's press, the window hiding mid-press) draws as a fresh one when it is over:
+-- nothing an earlier state set stays behind. A row's look: every shown part, by its name on the row, with its place,
+-- text, colours, alpha and texture.
+local function fmt(v)
+	return type(v) == "number" and string.format("%.3f", v) or tostring(v)
+end
+
+local function lookOf(row)
+	local names = {}
+	local function name(t, prefix)
+		for k, v in pairs(t) do
+			if type(k) == "string" and k:sub(1, 1) ~= "_" and type(v) == "table" and v.IsShown and not names[v] then
+				names[v] = prefix .. k
+			end
+		end
+	end
+	name(row, "")
+	if row.bz then
+		name(row.bz, "bz.")
+	end
+	local out = {}
+	local function walk(o, path)
+		if not o:IsShown() then
+			return
+		end
+		local bits = { names[o] or path }
+		for i = 1, o:GetNumPoints() do
+			local p, rel, rp, x, y = o:GetPoint(i)
+			bits[#bits + 1] = table.concat({ p, names[rel] or (rel == row and "row") or "?", rp, fmt(x), fmt(y) }, ",")
+		end
+		for _, m in ipairs({ "GetText", "GetTextColor", "GetVertexColor", "GetAlpha", "GetTexture", "GetAtlas" }) do
+			if o[m] then
+				local vals = { o[m](o) }
+				for i, v in ipairs(vals) do
+					vals[i] = fmt(v)
+				end
+				bits[#bits + 1] = m .. "=" .. table.concat(vals, ",")
+			end
+		end
+		out[#out + 1] = table.concat(bits, " ")
+		for i, r in ipairs({ o:GetRegions() }) do
+			walk(r, path .. ".r" .. i)
+		end
+		for i, c in ipairs({ o:GetChildren() }) do
+			walk(c, path .. ".c" .. i)
+		end
+	end
+	walk(row, "row")
+	table.sort(out)
+	return out
+end
+
+-- Every drawn row's look, by its place in the list.
+local function listLook(ns)
+	local by = {}
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data then
+			by[row.idx] = lookOf(row)
+		end
+	end
+	return by
+end
+
+local function swapList()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ cdb = { selected = 6184 } })
+	ns.Show()
+	WOW.Advance(0.2)
+	return ns
+end
+
+local function firstRow(ns, kind, skip)
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data and row.data.kind == kind and row ~= skip
+			and (kind ~= "quest" or row.data.q.id ~= ns.S.sel) then
+			return row
+		end
+	end
+end
+
+T.test("rows: walked through hover, redraws, the wheel, a fold, the other style and a press, they draw as fresh ones",
+	function()
+		local ns = swapList()
+		local F = ns.F
+		-- hover, then a redraw under it, then the wheel moves the list under the still pointer
+		local a = firstRow(ns, "quest")
+		WOW.mouseOver[a] = true
+		WOW.RunScript(a, "OnEnter")
+		ns.RenderList()
+		WOW.RunScript(F.list, "OnMouseWheel", -1)
+		WOW.Advance(0.5)
+		WOW.mouseOver[a] = nil
+		WOW.RunScript(a, "OnLeave")
+		WOW.RunScript(F.list, "OnMouseWheel", 1)
+		WOW.Advance(0.5)
+		T.eq(ns.S.offset, 0, "back at the top")
+		-- fold a zone and open it again, with the pointer on it
+		local z = firstRow(ns, "zone")
+		WOW.mouseOver[z] = true
+		WOW.RunScript(z, "OnEnter")
+		WOW.RunScript(z, "OnClick", "LeftButton")
+		WOW.RunScript(z, "OnClick", "LeftButton")
+		WOW.mouseOver[z] = nil
+		WOW.RunScript(z, "OnLeave")
+		-- the other list style and back
+		ns.SetMapList("bz")
+		WOW.RunTimers()
+		ns.SetMapList("cql")
+		WOW.RunTimers()
+		-- a press slid off, and a press the window hid
+		local b = firstRow(ns, "quest")
+		WOW.mouseOver[b] = true
+		WOW.RunScript(b, "OnEnter")
+		WOW.RunScript(b, "OnMouseDown", "LeftButton")
+		WOW.mouseOver[b] = nil
+		WOW.RunScript(b, "OnLeave")
+		WOW.RunScript(b, "OnMouseUp", "LeftButton")
+		local c = firstRow(ns, "quest", b)
+		WOW.mouseOver[c] = true
+		WOW.RunScript(c, "OnEnter")
+		WOW.RunScript(c, "OnMouseDown", "LeftButton")
+		ns.RenderList()
+		ns.Hide()
+		WOW.mouseOver[c] = nil
+		ns.Show()
+		WOW.Advance(0.5)
+		T.eq(ns.SwapView(), "list", "still the list")
+		local walked = listLook(ns)
+
+		local fresh = listLook(swapList())
+		local n = 0
+		for idx, want in pairs(fresh) do
+			n = n + 1
+			T.same(walked[idx], want, "row " .. idx .. " as fresh")
+		end
+		T.ok(n >= 10, "rows compared: " .. n)
+		for idx in pairs(walked) do
+			T.ok(fresh[idx], "row " .. idx .. " drawn in both")
+		end
+	end)

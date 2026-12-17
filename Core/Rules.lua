@@ -1,12 +1,12 @@
--- Clean Quest Log: the shared pure helpers every area uses: numbers and text (Fmt, Pct, Band, GoalName, DifficultyRGB)
--- and geometry (RoundPath, Stripe).
+-- Clean Quest Log: the shared pure helpers every area uses: numbers and text (Fmt, Band, GoalName, DifficultyRGB)
+-- and the saved window position's check (ValidPoint).
 -- This file creates ns.Logic, the one rules table; each area's rules file adds its section to it.
 local _, ns = ...
 local Logic = {}
 ns.Logic = Logic
 
 local floor, abs = math.floor, math.abs
-local format, tostring = string.format, tostring
+local tostring = tostring
 
 ----------------------------------------
 -- Numbers and text
@@ -21,11 +21,6 @@ function Logic.Fmt(n)
 		s, k = s:gsub("^(%d+)(%d%d%d)", "%1,%2")
 	until k == 0
 	return neg and ("-" .. s) or s
-end
-
--- "4.2%" (one decimal).
-function Logic.Pct(v)
-	return format("%.1f%%", (tonumber(v) or 0) * 100)
 end
 
 -- Bitwise AND of two non-negative whole numbers, taken mod 2^32 as the game's bit.band does (pure Lua, so it also
@@ -51,6 +46,12 @@ function Logic.GoalName(text)
 	return name
 end
 
+-- A name or goal text to compare by: lower case, no spaces at either end ("" for nil). The places' rules match
+-- Questie's objectives to the log's goals with it (UI/Drawer/Map/MapRules.lua, PlaceRules.lua).
+function Logic.Lower(s)
+	return (tostring(s or ""):lower():gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
 -- The game's quest difficulty colour when GetQuestDifficultyColor is missing: stand-in thresholds.
 function Logic.DifficultyRGB(level, playerLevel)
 	local d = (level or 0) - (playerLevel or 0)
@@ -66,63 +67,29 @@ function Logic.DifficultyRGB(level, playerLevel)
 	return 0.502, 0.502, 0.502
 end
 
+----------------------------------------
+-- The saved window position
+----------------------------------------
+-- ns.SavePoint's { point, relative point, x, y }: anchor names (upper-cased) and finite numbers, the missing parts
+-- filled as the window always did; anything else nil (the window centred). Read at load (Settings/Settings.lua).
+local ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true,
+	BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
 
-----------------------------------------
--- Geometry
-----------------------------------------
--- A polygon with rounded corners as a polyline: pts = { { x, y, r }, ... }, each corner an arc of radius r (0 or nil:
--- sharp) taking at most half of either edge; arcs in chords of at most `step` radians. Closed unless `open`. Returns {
--- { x, y, s }, ... } (s: distance along the path) and the path's length. Any units, convex or not.
-function Logic.RoundPath(pts, step, open)
-	local n, out = #pts, {}
-	local sqrt, atan2, tan, cos, sin = math.sqrt, math.atan2, math.tan, math.cos, math.sin
-	local function add(x, y)
-		local last = out[#out]
-		out[#out + 1] = { x = x, y = y, s = last and last.s + sqrt((x - last.x) ^ 2 + (y - last.y) ^ 2) or 0 }
-	end
-	for i = 1, n do
-		local p, a, b = pts[i], pts[(i - 2) % n + 1], pts[i % n + 1]
-		local ax, ay, bx, by = p[1] - a[1], p[2] - a[2], b[1] - p[1], b[2] - p[2]
-		local la, lb = sqrt(ax * ax + ay * ay), sqrt(bx * bx + by * by)
-		local turn = (la > 0 and lb > 0) and atan2(ax * by - ay * bx, ax * bx + ay * by) or 0 -- signed, radians
-		local half = tan(abs(turn) / 2)
-		if (p[3] or 0) <= 0 or abs(turn) < 1e-6 or (open and (i == 1 or i == n)) then
-			add(p[1], p[2])
-		else
-			ax, ay = ax / la, ay / la
-			local t = math.min(p[3] * half, la / 2, lb / 2) -- from the corner to where the arc meets each edge
-			local r, side = t / half, turn > 0 and 1 or -1
-			local sx, sy = p[1] - ax * t, p[2] - ay * t
-			local cx, cy = sx - ay * r * side, sy + ax * r * side -- the centre, on the side it turns to
-			local a0, k = atan2(sy - cy, sx - cx), math.max(1, math.ceil(abs(turn) / step))
-			for j = 0, k do
-				local ang = a0 + turn * j / k
-				add(cx + r * cos(ang), cy + r * sin(ang))
-			end
-		end
-	end
-	if not open then
-		add(out[1].x, out[1].y)
-	end
-	return out, out[#out].s
+local function anchor(v)
+	return type(v) == "string" and ANCHORS[v:upper()] and v:upper() or nil
 end
 
--- A stroke from A to B, `half` either side, drawn by an ordinary texture: returns the box round it (x, y down, w, h)
--- and SetTexCoord's eight coordinates that lay a tile along it (u: one per `per` units from s0 at A; v: 0.5 on the
--- line, the tile `T` tall). The tile is clamped across, so only the stroke shows; any angle or length (the client's
--- lines drop short slanted ones).
-function Logic.Stripe(ax, ay, bx, by, half, T, per, s0)
-	local dx, dy = bx - ax, by - ay
-	local len = math.sqrt(dx * dx + dy * dy)
-	dx, dy = dx / len, dy / len
-	local nx, ny = -dy * half, dx * half
-	local x0, x1 = math.min(ax + nx, ax - nx, bx + nx, bx - nx), math.max(ax + nx, ax - nx, bx + nx, bx - nx)
-	local y0, y1 = math.min(ay + ny, ay - ny, by + ny, by - ny), math.max(ay + ny, ay - ny, by + ny, by - ny)
-	local c = {}
-	for _, p in ipairs({ { x0, y0 }, { x0, y1 }, { x1, y0 }, { x1, y1 } }) do
-		local rx, ry = p[1] - ax, p[2] - ay
-		c[#c + 1] = (s0 + rx * dx + ry * dy) / per
-		c[#c + 1] = 0.5 + (rx * -dy + ry * dx) / T
+local function finite(v)
+	return type(v) == "number" and v == v and v > -math.huge and v < math.huge
+end
+
+function Logic.ValidPoint(p)
+	local point = type(p) == "table" and anchor(p[1])
+	if not point then
+		return nil
 	end
-	return { x = x0, y = y0, w = x1 - x0, h = y1 - y0 }, c
+	local rel, x, y = anchor(p[2] or p[1]), p[3] or 0, p[4] or 0
+	if rel and finite(x) and finite(y) then
+		return { point, rel, x, y }
+	end
 end

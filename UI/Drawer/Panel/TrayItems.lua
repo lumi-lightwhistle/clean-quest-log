@@ -83,7 +83,7 @@ local function makeTrayClose(card)
 		end
 	end
 	b:SetScript("OnClick", function()
-		ns.S.pick, ns.S.obj = nil, nil
+		ns.SetPick(nil, nil, ns.S.mapZ)
 		ns.RenderDrawer()
 	end)
 	b:Hide()
@@ -154,7 +154,7 @@ function K.TrayParty(pt, top, rowFont, right)
 		F.trayPartyHit:Hide()
 		return 0
 	end
-	local c = #pt.who >= pt.size and C.partyFull or C.party
+	local c = C.party -- one colour whatever the count (decisions/party.md)
 	local w = K.TrayPut(fs, tostring(#pt.who), B.status, c, top, rowFont, nil, right)
 	F.trayPartyIcon:ClearAllPoints()
 	F.trayPartyIcon:SetPoint("RIGHT", fs, "LEFT", -U(Pa.gap), 0)

@@ -44,6 +44,7 @@ local function clearPage(ctx, S, D)
 	end
 	F.pageFor = nil
 	K.EndPools(ctx)
+	K.PlaceArea(0)
 	F.pageHeight = L.ps.h
 	F.pageStack = {}
 	S.pageOff = 0
@@ -65,9 +66,8 @@ local function openEntry(q, D, reset)
 	return e or {}, reset
 end
 
--- The blocks in page order.
+-- The blocks in page order; the rewards may pin themselves under the scroll area (ctx.pinH, PageRewardsPin.lua).
 local function addBlocks(ctx)
-	ctx.rulesOn = ns.Idea("rules")
 	ctx.capFree = ns.Idea("dropcap")
 	K.AddTitle(ctx)
 	K.AddChips(ctx)
@@ -85,7 +85,7 @@ local function placeBlock(ctx, b, top)
 end
 
 -- The page for the selected quest. reset: a page opening (new selection or window shown) re-reads details and goes to
--- the top; fade: the `light` fade-in. Rebuilds pass neither and never re-read.
+-- the top; fade: the fade-in. Rebuilds pass neither and never re-read.
 function ns.RenderPage(reset, fade)
 	if not F.pageContent then
 		return
@@ -96,6 +96,7 @@ function ns.RenderPage(reset, fade)
 	local B = F.pageBlocks
 	local ctx = { B = B, content = F.pageContent, W = L.ps.contentW, x0 = L.ps.padL, q = q, used = {}, blocks = {} }
 	hideFixed(B)
+	K.HidePin()
 	if not q then
 		clearPage(ctx, S, D)
 		return
@@ -105,6 +106,7 @@ function ns.RenderPage(reset, fade)
 	F.pageEntry = e
 	ctx.e = e
 	addBlocks(ctx)
+	K.PlaceArea(ctx.pinH or 0)
 	local _, h = Logic.Stack(ctx.blocks, L.ps.padT, L.ps.padB, placeBlock, ctx)
 	F.pageHeight = h
 	F.pageStack = ctx.blocks
@@ -113,7 +115,7 @@ function ns.RenderPage(reset, fade)
 		S.pageOff = 0
 	end
 	K.DrawScroll()
-	if fade and ns.Idea("light") then
+	if fade then
 		F.pageFade:Stop()
 		F.pageFade:Play()
 	end

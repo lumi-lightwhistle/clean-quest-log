@@ -1,5 +1,5 @@
--- Clean Quest Log: quest log -> plain tables (zones, quests, ready, XP, tags, goals), keeping it current, and the
--- membership report. Details cache: Data/Details.lua.
+-- Clean Quest Log: quest log -> plain tables (zones, quests, ready, XP, tags, goals), the watchdog's signature and the
+-- membership report. Keeping it current: Data/SnapshotLive.lua; details cache: Data/Details.lua.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -20,14 +20,11 @@ function S.WithSelected(id, fn)
 	if prev ~= id then
 		C_QuestLog.SetSelectedQuest(id)
 	end
-	local ok, err = pcall(fn)
+	local ok = ns.Try("snapshot", fn) -- an error kept with its stack
 	if prev ~= id then
 		C_QuestLog.SetSelectedQuest(prev or 0)
 	end
 	S.selecting = false
-	if not ok then
-		ns.lastError = err
-	end
 	return ok
 end
 
@@ -93,6 +90,24 @@ local function player()
 	local cap = GetMaxPlayerLevel and GetMaxPlayerLevel()
 	return { level = level, xp = xp, max = max, atMax = (cap and level >= cap) or max == 0 }
 end
+S.Player = player -- an XP tick's one read (Data/SnapshotLive.lua)
+
+-- A quest's level: the one the game's own log prints (difficultyLevel, Blizzard's Camelot QuestUtilsOverrides), else
+-- level. Every quest here scales with the player, and now and then a read gives another level (95924: one 58 among
+-- 60s, docs/agents/quirks.md), so while the player's level stays a quest keeps the level the model has (held): a flip
+-- neither redraws the window nor changes its label. Every read counts for SETTLE s after the player's level changes
+-- (login too: the server rescales then), and on a show's rebuild (S.Refresh: it draws everything anyway).
+S.SETTLE = 5
+local function readLevel(info, held)
+	if held and held > 0 then
+		return held
+	end
+	local shown = public(info.difficultyLevel)
+	if shown and shown > 0 then
+		return shown
+	end
+	return public(info.level) or 0
+end
 
 -- Whether log entry info is a quest the model holds (seen: the ids already taken this walk).
 local function counts(info, seen)
@@ -101,9 +116,14 @@ local function counts(info, seen)
 		and not seen[id]
 end
 
--- The model: { quests (log order), byId, zones, byZone, count, gameCount, max, readyN, readyXP, player }.
-function S.Build()
-	local M = { quests = {}, byId = {}, zones = {}, byZone = {}, readyN = 0, readyXP = 0 }
+-- The model: { quests (log order), byId, zones, byZone, count, gameCount, max, readyN, readyXP, player }; fresh:
+-- every quest's level read anew (readLevel).
+function S.Build(fresh)
+	local M = { quests = {}, byId = {}, zones = {}, byZone = {}, readyN = 0, readyXP = 0, player = player() }
+	local old, now = ns.M, GetTime()
+	local kept = old and old.player.level == M.player.level
+	M.player.since = kept and old.player.since or now -- when the player's level was first seen
+	local held = not fresh and kept and now - M.player.since >= S.SETTLE and old.byId or {} -- levels kept
 	local n, gameCount = C_QuestLog.GetNumQuestLogEntries()
 	M.gameCount = gameCount
 	local zone = "Miscellaneous"
@@ -117,7 +137,7 @@ function S.Build()
 				local tag, elite, tagID = readTag(id)
 				local q = {
 					id = id, title = info.title or C_QuestLog.GetTitleForQuestID(id) or ("Quest " .. id),
-					level = public(info.level) or 0, zone = zone, logIndex = info.questLogIndex or i,
+					level = readLevel(info, held[id] and held[id].level), zone = zone, logIndex = info.questLogIndex or i,
 					ready = isReady(id), xp = readXP(id), tag = tag, elite = elite, tagID = tagID,
 					goals = readGoals(id),
 					tracked = C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id) ~= nil or false,
@@ -139,12 +159,13 @@ function S.Build()
 	end
 	M.count = #M.quests
 	M.max = (C_QuestLog.GetMaxNumQuestsCanAccept and C_QuestLog.GetMaxNumQuestsCanAccept()) or rawget(_G, "MAX_QUESTS") or 25
-	M.player = player()
 	return M
 end
 
--- What the once-a-second watchdog compares: quest IDs, completion, every objective's count. One parts table is reused;
--- entries past this call's count are cleared.
+-- What the watchdog (every 5 s, App/Lifecycle.lua) compares: quest IDs, completion, every objective's count, then the
+-- player's level, XP and max. S.Signature reads it from the game; S.SignatureOf(M) (Data/SnapshotLive.lua) makes the
+-- same string from a model (a count the game hides reads 0 in both, as in the model). One parts table is reused; entries past this call's count
+-- are cleared.
 local sigParts, sigCount, sigSeen = {}, 0, {}
 function S.Signature()
 	local parts, k = sigParts, 0
@@ -158,7 +179,7 @@ function S.Signature()
 			local p = { id, isReady(id) and 1 or 0 }
 			local list = C_QuestLog.GetQuestObjectives and C_QuestLog.GetQuestObjectives(id)
 			for _, o in ipairs(type(list) == "table" and list or {}) do
-				p[#p + 1] = tostring(public(o.numFulfilled) or "?")
+				p[#p + 1] = tostring(public(o.numFulfilled) or 0)
 			end
 			k = k + 1
 			parts[k] = table.concat(p, ":")
@@ -180,161 +201,6 @@ function S.Signature()
 	return table.concat(parts, ",")
 end
 
-----------------------------------------
--- Keeping it current: coalesced once per frame; a rebuild 0.5 s after events that precede the log settling; a 1 s
--- signature check while shown. Hidden: only marked dirty.
-----------------------------------------
-S.dirty = true
-local queued, followUp = false, false
-
--- A full rebuild (show, OpenQuest, the warm-up); new: a model already built.
-function S.Rebuild(new)
-	S.dirty = false
-	local old = ns.M
-	ns.M = new or S.Build()
-	S.lastSig = S.Signature()
-	if old then
-		for id in pairs(old.byId) do
-			if not ns.M.byId[id] then
-				S.Drop(id)
-			end
-		end
-	end
-	if ns.Questie then
-		ns.Questie.Reset()
-	end
-	if ns.OnModel then
-		ns.OnModel()
-	end
-end
-
-function S.Shown()
-	return ns.frame and ns.frame:IsShown()
-end
-local shown = S.Shown
-
--- Model a equals b, every field (byId and byZone repeat quests and zones); player is compared by the caller.
-local function same(a, b, top)
-	if a == b then
-		return true
-	end
-	if type(a) ~= "table" or type(b) ~= "table" then
-		return false
-	end
-	for k, v in pairs(a) do
-		if not (top and (k == "byId" or k == "byZone" or k == "player")) and not same(v, b[k]) then
-			return false
-		end
-	end
-	for k in pairs(b) do
-		if a[k] == nil then
-			return false
-		end
-	end
-	return true
-end
-
--- XP alone moved: the bar, the tray (it reads UnitXP live) and the watchdog's stored signature follow.
-local function xpOnly(pl)
-	local P = ns.M.player
-	P.xp, P.max, P.atMax = pl.xp, pl.max, pl.atMax
-	S.lastSig = S.Signature()
-	ns.RenderXP()
-	if ns.DrawerIsOpen() then
-		ns.RenderTray()
-	end
-end
-
--- The gate (B1): keep ns.M and draw nothing when the log is unchanged; XP alone takes the short path, a level never.
-local function rebuildIfChanged()
-	local new, old = S.Build(), ns.M
-	if not (old and same(old, new, true)) then
-		return S.Rebuild(new)
-	end
-	S.dirty = false
-	local a, b = old.player, new.player
-	if a.level ~= b.level then
-		return S.Rebuild(new)
-	end
-	if a.xp ~= b.xp or a.max ~= b.max or a.atMax ~= b.atMax then
-		xpOnly(b)
-	else
-		S.lastSig = S.Signature()
-	end
-end
-
-function S.Request(second)
-	S.dirty = true
-	if not shown() then
-		return
-	end
-	if not queued then
-		queued = true
-		C_Timer.After(0, function()
-			queued = false
-			if shown() and S.dirty then
-				rebuildIfChanged()
-			end
-		end)
-	end
-	if second and not followUp then
-		followUp = true
-		C_Timer.After(0.5, function()
-			followUp = false
-			if shown() then
-				rebuildIfChanged()
-			else
-				S.dirty = true
-			end
-		end)
-	end
-end
-
--- What each event does: "rebuild" (S.Request), "rebuild+followup" (and again 0.5 s later), "tray" (standing shows in
--- the drawer's Overview and Gains tabs), "xp" (the XP posts snap to whole pixels). unit: only for that unit.
-local ROUTES = {
-	{ "QUEST_LOG_UPDATE", "rebuild+followup" }, { "QUEST_WATCH_UPDATE", "rebuild+followup" },
-	{ "QUEST_WATCH_LIST_CHANGED", "rebuild" }, { "QUEST_ACCEPTED", "rebuild" }, { "QUEST_REMOVED", "rebuild" },
-	{ "QUEST_TURNED_IN", "rebuild" }, { "UNIT_QUEST_LOG_CHANGED", "rebuild+followup", unit = "player" },
-	{ "PLAYER_XP_UPDATE", "rebuild" }, { "PLAYER_LEVEL_UP", "rebuild" },
-	{ "UPDATE_FACTION", "tray" },
-	{ "UI_SCALE_CHANGED", "xp" }, { "DISPLAY_SIZE_CHANGED", "xp" },
-}
-
-local EFFECTS = {
-	rebuild = function()
-		S.Request(false)
-	end,
-	["rebuild+followup"] = function()
-		S.Request(true)
-	end,
-	tray = function()
-		if shown() and ns.DrawerIsOpen() then
-			ns.RenderTray()
-		end
-	end,
-	xp = function()
-		if shown() then
-			ns.RenderXP()
-		end
-	end,
-}
-
-for _, route in ipairs(ROUTES) do
-	local effect, only = EFFECTS[route[2]], route.unit
-	ns.On(route[1], function(_, unit)
-		if only and unit ~= only then
-			return
-		end
-		effect()
-	end)
-end
-
-function S.Watchdog()
-	if S.Signature() ~= S.lastSig then
-		rebuildIfChanged()
-	end
-end
 
 ----------------------------------------
 -- The membership report for /cql check <questID>

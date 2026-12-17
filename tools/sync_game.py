@@ -7,7 +7,7 @@ Usage: python tools/sync_game.py            dry run: files changed, missing in t
        python tools/sync_game.py --remove PATH ...   delete these extras from the game folder (only after the user's yes)
 The shipped set is the working tree's CleanQuestLog.toc, every file it lists, and Media/ (not git: a milestone may be
 uncommitted). The installed folder is read from CLAUDE.local.md ("Installed add-on"), or --dest.
-After a sync: /reload is enough for changed Lua; a new or removed .toc file or a new or changed TGA needs a restart.
+After a sync, AGENTS.md step 4 says whether /reload is enough or the game needs a restart.
 """
 import argparse
 import filecmp

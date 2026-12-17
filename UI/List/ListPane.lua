@@ -1,5 +1,5 @@
 -- Clean Quest Log: the list pane: its art, a virtual list of pooled 18-unit rows over Logic.Rows (scrolled by whole
--- rows plus the wheel's glide), a draggable thumb, and the list ideas. Creates ns.ListKit for the UI/List files.
+-- rows plus the wheel's glide), and a draggable thumb. Creates ns.ListKit for the UI/List files.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -7,9 +7,9 @@ local F = ns.F
 local Logic = ns.Logic
 local max, min = math.max, math.min
 
--- The pooled rows: enough for the scroll area at the tallest window (the height moves ls.h and win.h alike), plus
--- one for the row a glide lifts in at the foot. 39 at 760.
-local POOL = math.ceil((L.ls.h - L.win.h + L.HEIGHT_LIMITS[2]) / L.row.h) + 1
+-- The pooled rows: enough for the list at its tallest (Core/Layout's own list box, taller than Map mode's), plus one
+-- for the row a glide lifts in at the foot.
+local POOL = math.ceil(L.ls.h / L.row.h) + 1
 local WHEEL = 3 -- rows per wheel notch
 local WHEEL_TIME = 0.2 -- seconds a notch's glide takes, eased out
 
@@ -51,7 +51,6 @@ function ns.BuildList()
 	art:SetPoint("TOP", pane, "TOP", 0, 0)
 	art:SetSize(U(L.list.w), U(h))
 	F.listLine = ns.InnerLine(pane, 0, 0, 0, 0.8, "OVERLAY", 7)
-	F.listTrim = ns.TrimRings(pane, "left")
 	-- The scroll area: inset 4 / 2 / 4 / 0, clips its rows. A child of the art's holder, so rows sit a level above the
 	-- art (siblings would tie, and the opaque art could draw over the rows).
 	local area = CreateFrame("Frame", nil, holder)
@@ -62,13 +61,16 @@ function ns.BuildList()
 	for i = 1, POOL do
 		F.rows[i] = K.MakeRow(area)
 	end
-	-- The slim thumb at the area's right edge; its grip drags the list (ns.ThumbDrag: directly, no glide).
+	-- The slim bar (L.lbar) on the area's right edge, in the lane the rows leave (L.thumb.w); its grip, wider than the
+	-- bar, drags the list (ns.ThumbDrag: directly, no glide).
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.listThumb = thumb
 	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
-	thumb:SetWidth(U(L.thumb.w))
+	thumb:SetWidth(U(L.lbar.w))
 	thumb:Hide()
 	F.listGrip = ns.ThumbDrag(area, thumb, "list", K.ListPos, K.SetListPos, K.ListRange)
+	F.listGrip:SetHitRectInsets(-U(L.lbar.gap), -U(L.lbar.hit), 0, 0) -- not over the rows
+	ns.HoverThumb(pane, thumb) -- shown only while the pointer is on the list, as the page's
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
 		K.Wheel(-delta * WHEEL * L.row.h)
@@ -121,10 +123,10 @@ function ns.DrawRows()
 		S.frac = 0
 	end
 	S.offset = o
-	local overflow = #rows * L.row.h > H
-	local rowW = overflow and L.row.wScroll or L.ls.w
+	local rowW = L.row.wScroll -- the bar's lane kept whether the list scrolls or not: the tick boxes never move
 	local need = math.ceil(H / L.row.h) + 1
 	local pool = #F.rows
+	local bz = ns.MapList() == "bz" -- Blizzard's bars (UI/List/ListBz.lua)
 	for k, row in ipairs(F.rows) do
 		local idx = S.offset + ((k - 1 - S.offset) % pool) + 1
 		local r = idx - S.offset <= need and rows[idx] or nil
@@ -135,15 +137,26 @@ function ns.DrawRows()
 				row.w = rowW
 				row:SetWidth(U(rowW))
 			end
-			K.ShowParts(row, r.kind)
-			if r.kind == "zone" then
+			if row.pitch ~= L.row.h then -- the quest spacing changed (ns.ApplyListGap): the row, its parts, a fresh fill
+				row.pitch, row.memo = L.row.h, nil
+				row:SetHeight(U(L.row.h))
+				for _, part in ipairs({ row.poi, row.box }) do
+					part:SetHeight(U(L.row.h))
+				end
+			end
+			K.ShowParts(row, (bz and r.kind ~= "none") and "bz" or r.kind)
+			if bz and r.kind ~= "none" then
+				K.FillBz(row, r, rowW)
+			elseif r.kind == "zone" then
 				K.FillZone(row, r)
 			elseif r.kind == "quest" then
 				K.FillQuest(row, r.q, rowW)
 			else
 				row.none:SetText(r.text)
 			end
-			row.hover:Hide()
+			if row ~= K.Hovered() then -- the hovered row's tint stays (RowInput.lua)
+				row.hover:Hide()
+			end
 			if not row.on then
 				row.on = true
 				row:Show()
@@ -153,6 +166,7 @@ function ns.DrawRows()
 			row:Hide()
 		end
 	end
+	K.Rehover()
 	placeRows()
 end
 
@@ -163,8 +177,12 @@ function ns.RenderList(reveal)
 	if not M then
 		return
 	end
-	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed)
+	local bz = ns.MapList() == "bz"
+	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed, bz)
 	ns.rows = rows
+	if not bz then
+		ns.Party.ReadList(M) -- the rows' party pills (RowParty.lua); nothing read out of a group
+	end
 	if reveal then
 		local S = ns.S
 		local last = Logic.MaxOffset(#rows, visibleH(), L.row.h)
@@ -215,8 +233,10 @@ function ns.Reveal()
 	ns.DrawRows()
 end
 
-function ns.ApplyListIdeas()
-	for _, t in ipairs(F.listTrim) do
-		t:SetShown(ns.Idea("trim"))
+-- The settings window's Quest spacing (db.listGap): the rows' pitch, then the list again with the pick in view.
+function ns.ApplyListGap()
+	L.SetRowGap(ns.ListGap())
+	if ns.frame and ns.frame:IsShown() and ns.M then
+		ns.RenderList(true)
 	end
 end

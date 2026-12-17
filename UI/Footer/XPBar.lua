@@ -1,6 +1,10 @@
--- Clean Quest Log: the XP bar, the window's only one, inlaid in the footer: the fill runs from the frame's left edge
--- to the crest (centred on the C2 border), with the game's XP bar's posts between segments. Tooltip: XPTips.lua;
--- numbers: XPRules.lua; boxes: Layout.xpf; art: Media/Themes/default/.
+----------------------------------------
+-- Clean Quest Log: the XP bar, the window's only one, in the footer: the game's own XP bar's height and twenty dividers
+-- (14 Dec 2026, the user's pick H1 + N1), from the frame's left edge to C2. Two parts on CQL's own soft tube texture
+-- (xp_bar): your XP (the rested blue) and the XP your completed quests will give you (ice, lime when turning them in
+-- would level you), feathered into each other, under a still glass top light. Dividers: bronze posts or hairlines
+-- (db.xpDividers). Nothing moves; the selected quest is not on the bar (the user, 14 Dec 2026). Tooltip: XPTips.lua;
+-- numbers: XPRules.lua; boxes: Layout.xpf.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -9,6 +13,7 @@ local Logic = ns.Logic
 
 local W8 = "Interface\\Buttons\\WHITE8X8"
 local DIR = ns.MEDIA .. "Themes\\default\\"
+local BAR = DIR .. "xp_bar" -- CQL's own soft tube (tools/make_art.py), tinted per part
 
 local U = ns.U
 
@@ -19,13 +24,20 @@ local function tex(parent, layer, sub)
 	return parent:CreateTexture(nil, layer, nil, sub)
 end
 
-local function hgrad(t, a, b)
-	t:SetTexture(W8)
-	local ok = CreateColor and pcall(t.SetGradient, t, "HORIZONTAL", CreateColor(a[1], a[2], a[3], a[4]),
-		CreateColor(b[1], b[2], b[3], b[4]))
-	if not ok and t.SetGradientAlpha then
-		pcall(t.SetGradientAlpha, t, "HORIZONTAL", a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
+-- A gradient of vertex colours a to b (r, g, b, a) over t's own texture: "HORIZONTAL" left to right, "VERTICAL" bottom
+-- to top (the client's order).
+local function grad(t, dir, a, b)
+	ns.Gradient(t, dir, a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
+end
+
+-- One screen pixel in layout units at the bar; L.xpf.post.unit without the screen's size.
+function ns.XPPixel()
+	local ok, _, ph = pcall(GetPhysicalScreenSize)
+	local uh = UIParent:GetHeight() * UIParent:GetEffectiveScale()
+	if ok and ph and ph > 0 and uh > 0 then
+		return uh / (L.k * ns.frame:GetEffectiveScale() * ph)
 	end
+	return L.xpf.post.unit
 end
 
 -- Places a region by fill-box units (x from the channel's left end, y down from its top).
@@ -39,76 +51,77 @@ local function showText(Y)
 	Y.text:SetShown(Y.hover and true or false)
 end
 
--- Places what follows the length: channel, marks (two teeth, from the seam above and the frame's rail below), crest,
--- glows, text, hit frame. Y.bw runs to where the crest's diamond crosses the middle of a top tooth's part in the
--- fill, so the last segment looks as long as the others; the fill past it stays under the crest's side.
-local function place(Y)
-	local f, P, X, Wl = ns.frame, L.xpf.fill, L.xpf, L.xpf.well
-	local cx = X.crest.x
-	local px = ns.XPPixel()
+-- Places the channel, the dividers (posts or hairlines), the text and the hit frame. The bar fills the footer section:
+-- the window's seam above and lip below are its frame (the user, 14 Dec 2026). The dividers are whole screen pixels
+-- (ns.XPPixel), as the game draws them.
+local function place(Y, px)
+	local f, P, X = ns.frame, L.xpf.fill, L.xpf
 	local T = X.post
-	local pw = T.px * px
-	local mid = Wl.y + (T.reach - T.top) * px / 2
-	local bw = P.bw + math.abs(X.crest.y - mid)
-	Y.bw, Y.cx = bw, cx
-	ns.Place(Y.channel, f, P.x, Wl.y, cx - P.x, Wl.h)
+	local bw = P.bw
+	Y.bw, Y.px = bw, px
+	-- The window's border draws over the footer (ns.ApplyLevels), so the channel runs `tuck` under it each side
+	local k = X.tuck
+	ns.Place(Y.channel, f, P.x - k, P.y, bw + 2 * k, P.f)
+	local lines = ns.XPDividers() == "lines"
+	local d = T.div * px
 	for i, post in ipairs(Y.posts) do
-		local x = P.x + bw * i / X.segs - pw / 2
-		ns.Place(post.top, f, x, Wl.y - T.top * px, pw, pw)
-		ns.Place(post.bot, f, x, Wl.y + Wl.h + T.bot * px - pw, pw, pw)
-	end
-	for _, c in ipairs({ { Y.halo, X.halo }, { Y.crest, X.crest.size }, { Y.diamondFill, X.diamond }, { Y.core, X.core },
-		{ Y.pulse, X.pulse } }) do
-		local shown = c[1]:IsShown()
-		ns.Place(c[1], f, cx - c[2] / 2, X.crest.y - c[2] / 2, c[2], c[2])
-		c[1]:SetShown(shown)
+		local x = P.x + bw * i / X.segs
+		local dark, lit = Y.lines[i][1], Y.lines[i][2]
+		if lines then
+			post:Hide()
+			ns.Place(dark, f, x - px / 2, P.y, px, P.f)
+			ns.Place(lit, f, x + px / 2, P.y, px, P.f)
+			dark:Show()
+			lit:Show()
+		else
+			dark:Hide()
+			lit:Hide()
+			ns.Place(post, f, x - d / 2, P.y - T.up * px, d, P.f + (T.up + T.down) * px)
+			post:Show()
+		end
 	end
 	Y.text:ClearAllPoints()
 	Y.text:SetPoint("CENTER", f, "TOPLEFT", U(P.x + bw / 2), -U(P.y + P.f / 2))
-	ns.Place(Y.hit, f, P.x, P.y - 3, cx + X.crest.size / 2 - P.x, P.f + 6)
+	ns.Place(Y.hit, f, P.x, P.y - 3, bw, P.f + 6)
 end
 
--- The fill's layers on root, bottom up: channel, the purple and blue parts, ghost, glint and sweep, dashes, sparks,
--- stone.
+-- The fill's layers on root, bottom up: channel, earned, ready, the join (the ready part fading in over the earned),
+-- the glass top light (ADD), the level 60 stone.
 local function buildFill(Y, root)
 	Y.channel = tex(root, "BACKGROUND", 0)
 	Y.channel:SetColorTexture(C.xpfChannel[1], C.xpfChannel[2], C.xpfChannel[3], 1)
-	Y.purple = tex(root, "BORDER", 0)
-	Y.blue = tex(root, "BORDER", 1)
-	Y.ghost = tex(root, "ARTWORK", 0)
-	-- Glint and level sweep (xp_glint band, tinted), clipped to the part; over the fill, under the dashes
-	Y.glint = tex(root, "BORDER", 2)
-	Y.glint:SetBlendMode("ADD")
-	Y.sweep = tex(root, "BORDER", 2)
-	Y.sweep:SetBlendMode("ADD")
-	Y.dash = {}
-	Y.sparkL = tex(root, "ARTWORK", 2)
-	Y.sparkR = tex(root, "ARTWORK", 2)
-	local sp, clear = C.xpfSpark, { C.xpfSpark[1], C.xpfSpark[2], C.xpfSpark[3], 0 }
-	hgrad(Y.sparkL, clear, sp)
-	hgrad(Y.sparkR, sp, clear)
+	Y.earned = tex(root, "BORDER", 0)
+	Y.earned:SetTexture(BAR)
+	Y.earned:SetVertexColor(C.xpfEarned[1], C.xpfEarned[2], C.xpfEarned[3], 1)
+	Y.ready = tex(root, "BORDER", 1)
+	Y.ready:SetTexture(BAR)
+	Y.join = tex(root, "BORDER", 2)
+	Y.join:SetTexture(BAR)
+	Y.glass = tex(root, "ARTWORK", 0)
+	Y.glass:SetTexture(W8)
+	Y.glass:SetBlendMode("ADD")
+	local g = C.xpfGlass
+	grad(Y.glass, "VERTICAL", { g[1], g[2], g[3], 0 }, g)
 	Y.stone = tex(root, "ARTWORK", 3)
 end
 
--- Over the fill on top: the posts, the crest's layers and the centre text (outlined).
-local function buildCrest(Y, top)
+-- Over the fill on top: the dividers (bronze posts, bridging the seam to the lip, or hairlines: a dark and a light
+-- screen pixel over the fill) and the centre text (outlined).
+local function buildFrame(Y, top)
 	local X = L.xpf
-	Y.posts = {}
-	for i = 1, L.xpf.segs - 1 do
-		local post = { top = tex(top, "BACKGROUND", 1), bot = tex(top, "BACKGROUND", 1) }
-		post.top:SetTexture(DIR .. "xp_tooth_seam")
-		post.bot:SetTexture(DIR .. "xp_tooth_rail")
+	Y.posts, Y.lines = {}, {}
+	local dk, lt = C.xpfLineDark, C.xpfLineLight
+	for i = 1, X.segs - 1 do
+		-- D4: bronze from the footer seam to the lip, drawn 1:1 (xp_divider's 5 x 23 corner)
+		local post = tex(top, "BACKGROUND", 1)
+		post:SetTexture(DIR .. "xp_divider")
+		post:SetTexCoord(0, 5 / 8, 0, 23 / 32)
 		Y.posts[i] = post
+		local dark, lit = tex(top, "BACKGROUND", 1), tex(top, "BACKGROUND", 1)
+		dark:SetColorTexture(dk[1], dk[2], dk[3], dk[4])
+		lit:SetColorTexture(lt[1], lt[2], lt[3], lt[4])
+		Y.lines[i] = { dark, lit }
 	end
-	Y.halo = tex(top, "BORDER", 0)
-	Y.halo:SetBlendMode("ADD")
-	Y.crest = tex(top, "ARTWORK", 0)
-	Y.diamondFill = tex(top, "OVERLAY", 0)
-	Y.dia = {}
-	Y.core = tex(top, "OVERLAY", 2)
-	Y.core:SetBlendMode("ADD")
-	Y.pulse = tex(top, "OVERLAY", 3)
-	Y.pulse:SetBlendMode("ADD")
 	Y.text = ns.Text(top, X.font, C.white, nil, "OVERLAY")
 	Y.text:SetJustifyH("CENTER")
 	if Y.text.SetFont and Y.text.GetFont then
@@ -119,8 +132,7 @@ local function buildCrest(Y, top)
 	end
 end
 
--- Hover: the hit frame owns one tooltip, lit by the part under the pointer (readyHit, selHit; ns.XPHover).
--- Returns hit, ready, sel.
+-- Hover: the hit frame owns one tooltip, lit by the part under the pointer (readyHit; ns.XPHover). Returns hit, ready.
 local function buildHit(Y, top)
 	local hit = CreateFrame("Frame", nil, top)
 	Y.hit = hit
@@ -129,13 +141,9 @@ local function buildHit(Y, top)
 	Y.readyHit = ready
 	ready:Hide()
 	ready:EnableMouse(false)
-	local sel = CreateFrame("Frame", nil, hit)
-	Y.selHit = sel
-	sel:Hide()
-	sel:EnableMouse(false)
 	ns.XPHover(hit, {
 		spans = function()
-			return { ns.XPSpan("sel", sel), ns.XPSpan("ready", ready) }
+			return { ns.XPSpan("ready", ready) }
 		end,
 		show = function(self, key)
 			ns.XPTooltip5(self, key == "bar" and "cur" or key)
@@ -150,7 +158,7 @@ local function buildHit(Y, top)
 			ns.XPTipHiHide()
 		end,
 	})
-	return hit, ready, sel
+	return hit, ready
 end
 
 function ns.BuildXPF()
@@ -166,205 +174,108 @@ function ns.BuildXPF()
 	Y.top = top
 	top:SetAllPoints(root)
 	top:EnableMouse(false)
-	buildCrest(Y, top)
-	local hit, ready, sel = buildHit(Y, top)
-	Y.fx = CreateFrame("Frame", nil, root)
+	buildFrame(Y, top)
+	local hit, ready = buildHit(Y, top)
 	ns.LevelNew(top)
 	ns.LevelNew(hit)
 	ns.LevelNew(ready)
-	ns.LevelNew(sel)
-	place(Y)
-	-- The crest sits astride the footer seam and the frame's lip: top layer over both (L+22, as ns.ApplyLevels).
+	place(Y, ns.XPPixel())
+	-- The dividers and text over the footer seam and the frame's lip (L+22, as ns.ApplyLevels).
 	ns.SetTreeLevel(top, f:GetFrameLevel() + 22)
 end
 
 ----------------------------------------
--- Rendering: every part set or hidden each call
+-- Rendering: every part set or hidden when an input changed (lean-down SP3, L4), else nothing
 ----------------------------------------
-local function selected()
-	local M, S = ns.M, ns.S
-	return M and S.sel and M.byId[S.sel] or nil
-end
-
 local function code(c)
 	return ("|cff%02x%02x%02x"):format(math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5),
 		math.floor(c[3] * 255 + 0.5))
 end
 
-local CENTRE = { white = C.white, tag = C.xpfTag, green = C.xpfDashGreen, max = C.xpfMax }
+local CENTRE = { white = C.white, max = C.xpfMax }
 
--- t.off: hidden here last frame (motion runs every frame; an idle bar's bands stay hidden without a call).
-local function band(t, b, c)
-	if not b then
-		if not t.off then
-			t:Hide()
-			t.off = true
-		end
-		return
-	end
-	t.off = false
-	inFill(t, b.x0, 0, b.x1 - b.x0, L.xpf.fill.f)
-	t:SetTexCoord(b.u0, b.u1, 0, 1)
-	t:SetVertexColor(c[1], c[2], c[3], c[4] * b.a)
-end
-
-local function motion(Y, now)
-	local m = Logic.XPMotion(now, Y.d, Y.readyW or 0, L.xpf.glint, L.xpf.sweep)
-	if m.march then
-		ns.XPDashMarch(Y.dash, m.march)
-		ns.XPDashMarch(Y.dia, m.march)
-		if (Y.dia.n or 0) > 0 then
-			local c, br = C.xpfDiamond, L.xpf.breath
-			local b = 0.5 - 0.5 * math.cos(2 * math.pi * m.march)
-			Y.diamondFill:SetVertexColor(c[1], c[2], c[3], c[4] * (br[1] + (br[2] - br[1]) * b))
-		end
-	end
-	band(Y.glint, m.glint, C.xpfGlint)
-	band(Y.sweep, m.sweep, C.xpfSweep)
-	if Y.pulseOn ~= (m.pulse ~= nil) then
-		Y.pulseOn = m.pulse ~= nil
-		Y.pulse:SetShown(Y.pulseOn)
-	end
-	if m.pulse then
-		Y.pulse:SetAlpha(m.pulse)
-	end
-end
-
--- The selected quest's part q5 (Logic.XPBar's ol): its fill and its dashes along an open path half a stroke in (the
--- end's stroke runs half a stroke past top and bottom so corners are square; the notch's V rounds its point).
-local function loop(Y, q5, toCrest)
-	local P, X = L.xpf.fill, L.xpf
-	local s, e = ns.XPStroke(P.f)
-	local h = s / 2
-	local dc = q5.green and C.xpfDashGreen or C.xpfDash
-	local gf = q5.green and C.xpfGhostGreen or C.xpfGhost
-	local bw = Y.bw
-	local x0, xe = q5.s0, toCrest and (bw + P.notch) or q5.s1
-	if xe - x0 > 0.01 and not q5.over then -- over the blue: the dashes only, no ghost fill
-		Y.ghost:SetColorTexture(gf[1], gf[2], gf[3], gf[4])
-		inFill(Y.ghost, x0, 0, xe - x0, P.f)
-	end
-	local pts
-	if toCrest then
-		local endX = bw + P.notch - 1.4 * h
-		pts = { { x0, e + h }, { endX, e + h, 1 }, { bw + 1.4 * h, P.f / 2, 1 }, { endX, P.f - e - h, 1 },
-			{ x0, P.f - e - h } }
-	else
-		local xr = math.max(x0 + 0.01, xe - e - h)
-		pts = { { x0, e + h }, { xr, e + h }, { xr, e }, { xr, P.f - e }, { xr, P.f - e - h }, { x0, P.f - e - h } }
-	end
-	ns.XPDashPath(Y.dash, Y.root, "ARTWORK", 1, Logic.RoundPath(pts, X.arc, true), P.x, P.y, s, X.period, dc)
-	Y.dashN = Y.dash.n
-end
-
--- When the selected quest would level you (crest not lit yet): the crest's diamond, green fill and dashes going round
--- it clockwise, the period a whole number of dashes so the loop has no seam.
-local function diamond(Y, on)
-	local X = L.xpf
-	Y.diamondFill:SetShown(on)
-	if not on then
-		ns.XPDashPath(Y.dia, Y.top, "OVERLAY", 1, {}, 0, 0)
-		return
-	end
-	Y.diamondFill:SetTexture(DIR .. "xp_diamond_fill")
-	local d, s = X.diamond / 2 - 1, ns.XPStroke(L.xpf.fill.f)
-	local path, len = Logic.RoundPath({ { 0, -d, 1 }, { d, 0, 1 }, { 0, d, 1 }, { -d, 0, 1 } }, X.arc)
-	local per = len / math.max(1, math.floor(len / X.period + 0.5))
-	ns.XPDashPath(Y.dia, Y.top, "OVERLAY", 1, path, Y.cx, X.crest.y, s, per, C.xpfDashGreen)
-end
-
-local function tick()
-	local Y = F.xpf
-	if Y and Y.d then
-		motion(Y, GetTime())
-	end
+-- Everything a draw reads that can change: the player, the ready quests, the fill box, the pixel, the scale, the
+-- dividers, the hover (the rest of L.xpf, the colours and textures are fixed at load).
+local function drawKey(M, P, px)
+	local p = M.player
+	return table.concat({ p.level, p.xp, p.max, tostring(p.atMax), M.readyXP, M.readyN, P.x, P.y, P.f, P.bw, px, L.k,
+		tostring(ns.XPDividers()), tostring(F.xpf.hover) }, ":")
 end
 
 function ns.RenderXPF()
 	local M = ns.M
 	local Y = F.xpf
 	local P, X = L.xpf.fill, L.xpf
-	local q = selected()
-	place(Y)
-	local bw = Y.bw
-	local o = Logic.XPBar(M.player, M.readyXP, M.readyN, q, bw, ns.XPPixel(), X.minSeg)
-	Y.d = o
-	local function ext(a, b) -- a segment that reaches the crest fills the notch (the crest covers its point)
-		return b >= bw - 0.01 and (b - a + P.notch) or (b - a)
+	Y.hit.spansMoved = true -- the hover picks its part again (ns.XPHover), drawn or not
+	local px = ns.XPPixel()
+	local key = drawKey(M, P, px)
+	if key == Y.drawn then
+		return
 	end
-	local cap = o.capped
-	local on = o.levelUp and not cap
+	Y.drawn = key
+	place(Y, px)
+	local bw = Y.bw
+	local o = Logic.XPBar(M.player, M.readyXP, M.readyN, bw, px, X.feather * px)
+	Y.d = o
 
-	Y.purple:Hide()
-	Y.blue:Hide()
-	Y.ghost:Hide()
-	Y.sparkL:Hide()
-	Y.sparkR:Hide()
+	Y.earned:Hide()
+	Y.ready:Hide()
+	Y.join:Hide()
+	Y.glass:Hide()
 	Y.stone:Hide()
 	Y.readyHit:Hide()
-	Y.selHit:Hide()
 	Y.readyW = 0
-	for _, t in ipairs(Y.dash) do
-		t:Hide()
+	-- The parts at either end of the bar run `tuck` on under the window's border (the bar's own ends are the border's)
+	local k = X.tuck
+	local function out(x, w)
+		local x1 = x + w >= bw - 0.01 and w + k or w
+		return x <= 0.01 and -k or x, x <= 0.01 and x1 + k or x1
 	end
-	Y.dash.n, Y.dashN = 0, 0
-	if not cap then
-		if o.c > 0 then
-			Y.purple:SetTexture(DIR .. "xp_fill_p")
-			inFill(Y.purple, 0, 0, ext(0, o.c), P.f)
+	if not o.capped then
+		local j = o.join
+		local c = o.levelUp and C.xpfGreen or C.xpfIce -- lime only when turning them in would level you
+		-- The earned part runs on under the join; the ready part starts where the join is whole
+		local ce = j and j.x1 or o.c
+		if ce > 0 then
+			local x, w = out(0, ce)
+			inFill(Y.earned, x, 0, w, P.f)
 		end
 		if o.r - o.c > 0 then
-			local img = DIR .. (o.levelUp and "xp_fill_g" or "xp_fill_i")
-			Y.blue:SetTexture(img)
-			Y.readyW = ext(o.c, o.r)
-			inFill(Y.blue, o.c, 0, Y.readyW, P.f)
+			local r0 = j and j.x1 or o.c
+			Y.readyW = o.r - o.c
+			Y.ready:SetVertexColor(c[1], c[2], c[3], 1)
+			local x, w = out(r0, o.r - r0)
+			inFill(Y.ready, x, 0, w, P.f)
 			inFill(Y.readyHit, o.c, 0, o.r - o.c, P.f)
 		end
-		local q5 = o.ol
-		if q5 then
-			-- The dashes: 1.7 wide, 3.6 on, 2.4 off (xp_dash tile), round one loop the motion turns clockwise
-			local toCrest = q5.s1 >= bw - 0.01
-			loop(Y, q5, toCrest)
-			inFill(Y.selHit, q5.s0, 0, (toCrest and (bw + P.notch) or q5.s1) - q5.s0, P.f)
+		if j then
+			grad(Y.join, "HORIZONTAL", { c[1], c[2], c[3], 0 }, { c[1], c[2], c[3], 1 })
+			inFill(Y.join, j.x0, 0, j.x1 - j.x0, P.f)
 		end
-		if ns.Idea("spark") and o.c > P.f / 2 then
-			local h = X.spark / 2
-			Y.sparkL:SetTexture(W8)
-			hgrad(Y.sparkL, { C.xpfSpark[1], C.xpfSpark[2], C.xpfSpark[3], 0 }, C.xpfSpark)
-			inFill(Y.sparkL, o.c - h, 0, h, P.f)
-			hgrad(Y.sparkR, C.xpfSpark, { C.xpfSpark[1], C.xpfSpark[2], C.xpfSpark[3], 0 })
-			inFill(Y.sparkR, o.c, 0, h, P.f)
+		local e = math.max(o.c, o.r)
+		if e > 0 then
+			local G = X.glass
+			local x, w = out(0, e)
+			inFill(Y.glass, x, G.y * px, w, G.h * px)
 		end
 	else
 		Y.stone:SetTexture(DIR .. "xp_stone60", "REPEAT", "CLAMP")
-		Y.stone:SetTexCoord(0, (bw + P.notch) / X.stone, 0, 1)
-		inFill(Y.stone, 0, 0, bw + P.notch, P.f)
+		Y.stone:SetTexCoord(0, (bw + 2 * k) / X.stone, 0, 1)
+		inFill(Y.stone, -k, 0, bw + 2 * k, P.f)
 	end
-	Y.crest:SetTexture(DIR .. (cap and "xp_crest_s60" or (on and "xp_crest_on" or "xp_crest_off")))
-	Y.halo:SetTexture(DIR .. "xp_halo")
-	Y.core:SetTexture(DIR .. "xp_core")
-	Y.pulse:SetTexture(DIR .. "xp_pulse")
-	Y.glint:SetTexture(DIR .. "xp_glint")
-	Y.sweep:SetTexture(DIR .. "xp_glint")
-	Y.halo:SetShown(on)
-	Y.core:SetShown(on)
-	diamond(Y, o.ghostLevel and not on and not cap and true or false)
 	local s = {}
 	for i, part in ipairs(Logic.XPCentre(M.player, o)) do
 		s[i] = code(CENTRE[part[2]]) .. part[1] .. "|r"
 	end
 	Y.text:SetText(table.concat(s))
 	showText(Y)
-	local moves = not cap and (o.ol ~= nil or Y.readyW > 0)
-	motion(Y, GetTime())
-	Y.fx:SetScript("OnUpdate", moves and tick or nil)
 end
 
 ----------------------------------------
 -- The entry point
 ----------------------------------------
 function ns.RenderXP()
-	if not ns.M then
+	if not ns.M or not ns.XPShow() then -- the XP bar off: its footer is hidden (UI/Frame/Relayout.lua)
 		return
 	end
 	if not F.xpf then

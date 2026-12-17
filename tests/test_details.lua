@@ -16,7 +16,11 @@ local function setup(opts)
 	if opts.noLoad then
 		C_QuestLog.RequestLoadQuestByID = nil
 	end
-	local ns = T.Load({ cdb = { selected = opts.sel or ID } })
+	-- the rewards in the page's flow, where a block goes that fits no pinned step (no room for the pin here): these
+	-- tests read the details (the pinned block: tests/test_looks.lua)
+	-- opts.rep: the reputation medallion turned on (off by default since 17 Dec 2026)
+	local ns = T.Load({ db = opts.rep and { repMedal = true } or nil, cdb = { selected = opts.sel or ID } })
+	ns.Layout.rw.pin.share = 0
 	return ns, q
 end
 
@@ -32,7 +36,7 @@ end
 
 local function cells(ns)
 	local out = {}
-	for _, b in ipairs(ns.F.pageBlocks.cells) do
+	for _, b in ipairs(ns.F.pageBlocks.inks) do
 		if b:IsShown() then
 			out[#out + 1] = b.name:GetText()
 		end
@@ -339,6 +343,7 @@ T.test("the page: title, chips, objective, goals, description, rewards, XP plate
 	item(3003, "Hide Scrap", true)
 	WOW.rewardData[92069] = true
 	ns.Show()
+	ns.OpenSwap() -- the quest's page, in the list's place
 	local B = ns.F.pageBlocks
 	T.eq(B.title:GetText(), "Claws That Rend, Tusks that Gore")
 	-- the objective, drawn as the drop cap (an idea on by default), then as a plain paragraph
@@ -349,50 +354,58 @@ T.test("the page: title, chips, objective, goals, description, rewards, XP plate
 	T.ok(B.objective:IsShown() and not B.cap:IsShown(), "plain objective")
 	T.eq(paras(ns), "One. | Two. | Three.")
 	T.eq(cells(ns), "Claw Gloves, Tusk Belt, Hide Scrap")
-	local labels = {}
-	for _, l in ipairs(B.labels) do
+	-- the rewards round's block (14 Dec 2026): small-caps labels, "1 of N" on the choices'
+	local caps = {}
+	for _, l in ipairs(B.caps) do
 		if l:IsShown() then
-			labels[#labels + 1] = l:GetText()
+			caps[#caps + 1] = l:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
 		end
 	end
-	T.eq(table.concat(labels, " | "), "You will be able to choose one of these rewards: | You will also receive:")
-	local plates = {}
-	for _, p in ipairs(B.plates) do
-		if p:IsShown() then
-			plates[#plates + 1] = p.text:GetText()
+	T.eq(table.concat(caps, " | "), "CHOOSE ONE \194\183 1 of 2 | ALSO")
+	-- XP and money as medallions in a row under the heading, no plates
+	local medals = {}
+	for _, m in ipairs(B.medals) do
+		if m:IsShown() then
+			medals[#medals + 1] = m.text:GetText()
 		end
 	end
-	T.eq(table.concat(plates, " | "), ns.Logic.Fmt(12400) .. " | 1g 23s 45c", "XP then money")
-	-- the plates drawn as a cell is: the name frame joined under the icon's right edge, a cell's plate high and
-	-- centred on the icon, the text 8 right of the icon, centred; the money plate a cell row gap under the XP's
-	local k = ns.Layout.k
-	for _, p in ipairs(B.plates) do
-		if p:IsShown() then
-			local il, it, ir, ib = WOW.AbsRect(p.icon)
-			local ll, lt, _, lb = WOW.AbsRect(p.left)
-			local _, _, rr = WOW.AbsRect(p.right)
-			T.near((ll - ir) / k, -0.512, 0.01, "joined: the plate starts half a unit under the icon")
-			T.near((lt - lb) / k, 43 * 38.9 / 41, 0.01, "as high as a cell's plate (40.8)")
-			T.near((lt + lb) / 2, (it + ib) / 2, 0.001, "centred on the icon")
-			T.near((rr - il) / k, 39.4 - 0.512 + 107 * 38.9 / 41, 0.01, "a short amount: a cell's width")
-			local _, rel, _, x, y = p.text:GetPoint(1)
-			T.eq(rel, p.icon)
-			T.near(x / k, 8, 1e-6, "the text where a cell's name starts")
-			T.eq(y, 0, "centred")
-		end
-	end
-	local _, xpTop, _, xpBottom = WOW.AbsRect(B.plates[1])
-	local _, moneyTop = WOW.AbsRect(B.plates[2])
-	T.near((xpBottom - moneyTop) / k, 5, 0.01, "a cell row's gap between the plates")
-	T.ok(xpTop > moneyTop, "XP above money")
-	-- the second reward column at 148.3 + 6
-	local c1, c2 = B.cells[1], B.cells[2]
-	local l1 = WOW.AbsRect(c1)
-	local l2 = WOW.AbsRect(c2)
-	T.near((l2 - l1) / ns.Layout.k, 154.3, 0.01)
-	-- goals: "have/need name", finished ones dimmed
-	T.ok(B.goals[1]:IsShown() and B.goals[1]:GetText():match("^%d+/%d+ "), "goal text")
-	-- scroll: the page overflows; a new selection goes back to the top
+	T.eq(table.concat(medals, " | "), ns.Logic.Fmt(12400) .. " | 1g 23s 45c", "XP then money")
+	local k, RW = ns.Layout.k, ns.Layout.rw
+	local hl, ht = WOW.AbsRect(B.heads[2])
+	local m1l, m1t, m1r, m1b = WOW.AbsRect(B.medals[1])
+	local m2l = WOW.AbsRect(B.medals[2])
+	T.near((m1l - hl) / k, 0, 0.01, "the medallions start under the heading")
+	T.near((m1t - m1b) / k, RW.medal.d, 0.01, "a medallion's size")
+	T.ok(m2l > m1r + RW.medal.gx * k, "money right of XP, past its figure")
+	T.eq(B.medals[1]:IsMouseEnabled(), false, "XP has no tooltip")
+	-- the choices in the soft hollow: its edge flush with the heading, two columns of ink rows inside it
+	local hol = B.hollows[1]
+	T.ok(hol:IsShown(), "the hollow")
+	local ol, ot, or_ = WOW.AbsRect(hol)
+	local s = RW.hollow.spill
+	T.near((ol - hl) / k, -s, 0.01, "the hollow's edge flush with the heading (its blur spills past)")
+	T.near((or_ - ol) / k, ns.Layout.ps.contentW + 2 * s, 0.01, "the page's width")
+	T.near((m1b - ot) / k, RW.medal.mb - s, 0.01, "under the medallions (the blur reaches up past its edge)")
+	local c1, c2, c3 = B.inks[1], B.inks[2], B.inks[3]
+	local l1, t1, r1 = WOW.AbsRect(c1)
+	local l2, t2 = WOW.AbsRect(c2)
+	T.near((l1 - ol) / k, s + RW.hollow.side, 0.01, "room at the hollow's side")
+	T.near(t1, t2, 0.01, "two columns")
+	T.near((l2 - l1) / k, (ns.Layout.ps.contentW - 2 * RW.hollow.side + RW.gx) / 2, 0.01, "a column and its gap across")
+	T.near((r1 - l1) / k, (ns.Layout.ps.contentW - 2 * RW.hollow.side - RW.gx) / 2, 0.01, "a column's width")
+	local qi = ns.C.qualityInk[3]
+	T.same({ c1.name:GetTextColor() }, { qi[1], qi[2], qi[3] }, "the name in quality ink")
+	-- the fixed item under the hollow, alone, so the page's full width
+	local l3, _, r3 = WOW.AbsRect(c3)
+	T.near((l3 - hl) / k, 0, 0.01, "fixed items at the heading's edge")
+	T.near((r3 - l3) / k, ns.Layout.ps.contentW, 0.01, "a lone fixed item the full width")
+	-- goals in the game's wording: "name: have/need", finished ones dimmed and "(Complete)"
+	T.ok(B.goals[1]:IsShown() and B.goals[1]:GetText():match(": %d+/%d+"), "goal text")
+	-- scroll: a longer text overflows the page (it has the whole panel since 17 Dec 2026, so the three short
+	-- paragraphs fit); a new selection goes back to the top
+	Q.desc = Q.desc .. "\n\n" .. string.rep("Four, and a good deal more. ", 40)
+	ns.Snapshot.Details.cache[92069] = nil -- read again
+	ns.RenderPage(true)
 	T.ok(ns.F.pageHeight > ns.Layout.ps.h, "overflows")
 	ns.ScrollPage(100)
 	T.ok(ns.S.pageOff > 0)
@@ -419,6 +432,185 @@ T.test("the page: title, chips, objective, goals, description, rewards, XP plate
 	T.near(ns.S.pageOff, total - H, 0.001, "released")
 	ns.SelectQuest(6804)
 	T.eq(ns.S.pageOff, 0, "page scroll resets on a new selection")
+end)
+
+T.test("reputation: one medallion however many factions; the biggest gain, a count, every faction in its tooltip", function()
+	local ns = setup({ money = 21000, rep = true })
+	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 21, 500 }, { 577, 125 }, { 369, 125 }, { 470, 125 },
+		{ 87, -250 } } }, [7261] = { reputationReward = { { 21, -75 } } } } })
+	WOW.rewardData[ID] = true
+	ns.Show()
+	local shown = {}
+	for _, m in ipairs(ns.F.pageBlocks.medals) do
+		if m:IsShown() then
+			shown[#shown + 1] = m
+		end
+	end
+	T.eq(#shown, 3, "XP, money and ONE for reputation")
+	local rep = shown[3]
+	T.eq(rep.text:GetText(), "+500", "the biggest gain")
+	T.ok(rep.badge:IsShown() and rep.count:GetText() == "5", "the count on its badge")
+	T.eq(rep.icon:GetTexture(), "Interface\\Icons\\Achievement_Reputation_01", "the handshake, as the chain panel's REP")
+	-- the count's disc: 16 across, centred 1 in and 2 up from the ring's lower right, the count white and outlined
+	local k, M = ns.Layout.k, ns.Layout.rw.medal
+	local bl, bt, br, bb = WOW.AbsRect(rep.badge)
+	local _, _, rr, rb = WOW.AbsRect(rep.ring)
+	T.near((br - bl) / k, M.badge, 0.01, "the disc's size")
+	T.near(((bl + br) / 2 - rr) / k, -M.bx, 0.01, "1 in from the ring's right")
+	T.near(((bt + bb) / 2 - rb) / k, M.by, 0.01, "2 up from its foot")
+	local cr, cg, cb = rep.count:GetTextColor()
+	T.same({ cr, cg, cb }, { 1, 1, 1 }, "white")
+	T.eq(select(3, rep.count:GetFont()), "OUTLINE", "the game's black outline")
+	local cl, ct, cr2, cb2 = WOW.AbsRect(rep.count)
+	T.near(((cl + cr2) / 2 - (bl + br) / 2) / k, M.nx[5], 0.01, "the 5 nudged to the disc's centre (measured in game)")
+	T.near(((ct + cb2) / 2 - (bt + bb) / 2) / k, M.ny, 0.01, "and down, as every digit")
+	T.ok(rep:IsMouseEnabled(), "a tooltip")
+	WOW.RunScript(rep, "OnEnter")
+	local lines = WOW.tooltip.lines
+	T.eq(#lines, 6, "a title and a line a faction")
+	T.eq(lines[2].right, "+500")
+	T.eq(lines[6].right, "-250", "a loss")
+	WOW.RunScript(rep, "OnLeave")
+	-- one faction: its own figure, no badge
+	WOW.rewardData[7261] = true
+	ns.SelectQuest(7261)
+	shown = {}
+	for _, m in ipairs(ns.F.pageBlocks.medals) do
+		if m:IsShown() then
+			shown[#shown + 1] = m
+		end
+	end
+	T.eq(shown[#shown].text:GetText(), "-75")
+	T.ok(not shown[#shown].badge:IsShown(), "no count for one faction")
+	restore()
+end)
+
+T.test("the reputation medallion: off by default (the user, 17 Dec 2026), turned on and off, saved, in the flow and the pin",
+	function()
+	local ns = setup({ money = 21000 })
+	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 21, 500 }, { 577, 125 } } } } })
+	WOW.rewardData[ID] = true
+	ns.Show()
+	local function medals(list)
+		local out = {}
+		for _, m in ipairs(list) do
+			if m:IsShown() then
+				out[#out + 1] = m.rep and "rep" or "other"
+			end
+		end
+		return table.concat(out, " ")
+	end
+	T.eq(ns.RepMedal(), false, "off by default")
+	T.eq(medals(ns.F.pageBlocks.medals), "other other", "XP and money only")
+	ns.SetRepMedal(true)
+	T.eq(CleanQuestLogDB.repMedal, true, "on saved")
+	T.eq(medals(ns.F.pageBlocks.medals), "other other rep", "XP, money, reputation")
+	ns.SetRepMedal(false)
+	T.eq(CleanQuestLogDB.repMedal, false, "saved")
+	T.eq(medals(ns.F.pageBlocks.medals), "other other", "gone from the flow")
+	ns.Layout.rw.pin.share = 0.5 -- room for the pin again
+	ns.RenderPage()
+	T.eq(medals(ns.F.rwPin.B.medals), "other other", "and from the pinned block")
+	ns.SetRepMedal(true)
+	T.eq(medals(ns.F.rwPin.B.medals), "other other rep", "back")
+	-- only true is kept: unset is off, anything else is dropped at load (an old save's false, or none: off)
+	T.Load({ db = { repMedal = "no" } })
+	T.eq(CleanQuestLogDB.repMedal, nil, "a stray value dropped")
+	T.Load({ db = { repMedal = false } })
+	T.eq(CleanQuestLogDB.repMedal, nil, "an old off: unset, still off")
+	T.Load({ db = { repMedal = true } })
+	T.eq(CleanQuestLogDB.repMedal, true, "on kept")
+	restore()
+end)
+
+T.test("reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it",
+	function()
+	local ns = setup({ money = 21000, rep = true })
+	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 72, 250 }, { 469, 250 } } },
+		[7261] = { reputationReward = { { 72, 100 }, { 47, 50 } } } } })
+	WOW.rewardData[ID], WOW.rewardData[7261] = true, true
+	C_Reputation = { GetFactionDataByID = function(id)
+		return { isHeader = id == 469, reaction = 5 }
+	end }
+	ns.Show()
+	ns.OpenSwap() -- the quest's page, in the list's place
+	local rep
+	for _, m in ipairs(ns.F.pageBlocks.medals) do
+		if m:IsShown() and m.rep then
+			rep = m
+		end
+	end
+	T.eq(#rep.rep, 1, "the Alliance header left out")
+	T.ok(not rep.badge:IsShown(), "one faction: no count")
+	WOW.RunScript(rep, "OnEnter")
+	T.eq(#WOW.tooltip.lines, 2, "the title and one faction")
+	-- the page re-drawn for another quest under the mouse: a pooled medallion's open tooltip is redrawn with it
+	ns.SelectQuest(7261)
+	local owner = GameTooltip._owner
+	if owner and owner:IsShown() and owner.rep then
+		T.eq(#WOW.tooltip.lines, 1 + #owner.rep, "the tooltip follows what the medallion shows now")
+	else
+		T.ok(not GameTooltip:IsShown(), "or it is shut")
+	end
+	C_Reputation = nil
+	restore()
+end)
+
+T.test("an item tooltip the quest log leaves empty falls back to the item's name in its quality colour", function()
+	local ns = setup({ choices = { 3001 }, rewards = { 3002 }, sel = ID })
+	item(3001, "Claw Gloves", true)
+	item(3002, "Tusk Belt", true)
+	WOW.rewardData[ID] = true
+	local realSet, realNum = GameTooltip.SetQuestLogItem, GameTooltip.NumLines
+	GameTooltip.SetQuestLogItem = function()
+		WOW.tooltip.lines = {}
+	end
+	GameTooltip.NumLines = function()
+		return #WOW.tooltip.lines
+	end
+	ns.Show()
+	local ink = ns.F.pageBlocks.inks[1]
+	WOW.RunScript(ink, "OnEnter")
+	T.eq(WOW.tooltip.lines[1] and WOW.tooltip.lines[1].text, ink.item.name, "the name, not an empty tooltip")
+	T.ok(GameTooltip:IsShown())
+	WOW.RunScript(ink, "OnLeave")
+	GameTooltip.SetQuestLogItem, GameTooltip.NumLines = realSet, realNum
+	restore()
+end)
+
+T.test("the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back", function()
+	local got = {}
+	HandleModifiedItemClick = function(link)
+		got[#got + 1] = link
+		return false
+	end
+	local ok, err = pcall(function()
+		local ns = setup({ choices = { 3001 }, rewards = { 3002 }, sel = ID })
+		item(3001, "Claw Gloves", true)
+		item(3002, "Tusk Belt", true)
+		WOW.rewardData[ID] = true
+		ns.Show()
+		ns.PickQuest(ID)
+		T.eq(ns.SwapView(), "page")
+		local ink = ns.F.pageBlocks.inks[1]
+		T.ok(ink:IsShown() and ink.item, "a reward row")
+		WOW.RunScript(ink, "OnClick", "LeftButton")
+		T.same(got, { "item:" .. ink.item.itemID }, "the game's own handler with the item's link (it does nothing unmodified)")
+		T.eq(ns.SwapView(), "page", "a left click stays on the page")
+		local pin = ns.PageKit.MAKE.rwIcons(ns.F.pageContent) -- the pinned block's icon (its placing: test_looks)
+		pin.item = { itemID = 3002 }
+		WOW.RunScript(pin, "OnClick", "LeftButton")
+		T.eq(got[2], "item:3002", "the pinned strip's icons too")
+		WOW.mouseOver[ink] = true
+		WOW.RunScript(ink, "OnMouseDown", "RightButton")
+		WOW.RunScript(ink, "OnMouseUp", "RightButton")
+		WOW.mouseOver[ink] = nil
+		T.eq(ns.SwapView(), "list", "a right-click on it goes Back")
+		T.eq(#got, 2, "and links nothing")
+	end)
+	HandleModifiedItemClick = nil
+	restore()
+	assert(ok, err)
 end)
 
 T.test("combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards", function()
@@ -482,6 +674,6 @@ T.test("a goal that only repeats the objective sentence is left out; counted goa
 	Q.objectives = { { "Stormer Heart", 2, 6 } }
 	WOW.Fire("QUEST_LOG_UPDATE")
 	WOW.NextFrame()
-	T.eq(B.goals[1]:GetText(), "2/6 Stormer Heart")
+	T.eq(B.goals[1]:GetText(), "Stormer Heart: 2/6")
 	T.ok(B.goals[1]:IsShown())
 end)

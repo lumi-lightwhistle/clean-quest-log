@@ -37,12 +37,19 @@ function ns.SetFontSize(fs, size, family)
 	end
 end
 
+-- Whether the client has an atlas; asked once per name (lean-down SP5, L13: the client's atlases don't change).
+local atlasKnown = {}
 function ns.HasAtlas(name)
-	if not (C_Texture and C_Texture.GetAtlasInfo) then
+	if name == nil or not (C_Texture and C_Texture.GetAtlasInfo) then
 		return false
 	end
-	local ok, info = pcall(C_Texture.GetAtlasInfo, name)
-	return ok and info ~= nil
+	local has = atlasKnown[name]
+	if has == nil then
+		local ok, info = pcall(C_Texture.GetAtlasInfo, name)
+		has = ok and info ~= nil
+		atlasKnown[name] = has
+	end
+	return has
 end
 
 -- Set an atlas, or a fallback file when the client lacks it. Returns true when the atlas was used.
@@ -61,11 +68,17 @@ function ns.Media(tex, name)
 end
 
 -- An icon by name: "Dungeon" or "Raid" is the game's swirl (Interface\Minimap\<name> where the client lacks the atlas),
--- any other name a texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
+-- "EliteIcon" the game's group icon (none where the client lacks its atlas: no file of our own), any other name a
+-- texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
 function ns.SetIcon(tex, name)
 	if name == "Dungeon" or name == "Raid" then
 		ns.Atlas(tex, name, "Interface\\Minimap\\" .. name)
 		return true
+	elseif name == "EliteIcon" then
+		if not ns.Atlas(tex, "questlog-questtypeicon-group") then
+			tex:SetTexture(nil)
+		end
+		return false
 	end
 	ns.Media(tex, name)
 	return false
@@ -92,16 +105,28 @@ function ns.ReadyIcon(tex)
 	end
 end
 
--- A vertical gradient on a texture (the badge's centre, the window's warm / shade).
-function ns.SetGradient(tex, top, bottom)
-	-- top / bottom: { r, g, b } multipliers. Newer clients take colour objects, older ones numbers.
-	local ok = false
-	if CreateColor then
-		ok = pcall(tex.SetGradient, tex, "VERTICAL", CreateColor(bottom[1], bottom[2], bottom[3], 1),
-			CreateColor(top[1], top[2], top[3], 1))
+-- The one gradient (CO4): vertex colours over tex's own texture from (r1, g1, b1, a1) to (r2, g2, b2, a2), "HORIZONTAL"
+-- left to right, "VERTICAL" bottom to top (the client's order). Newer clients take colour objects, older ones
+-- SetGradientAlpha. True when either took it: a caller with a flat fallback paints that when not.
+function ns.Gradient(tex, orient, r1, g1, b1, a1, r2, g2, b2, a2)
+	if CreateColor and pcall(tex.SetGradient, tex, orient, CreateColor(r1, g1, b1, a1), CreateColor(r2, g2, b2, a2)) then
+		return true
 	end
-	if not ok then
-		pcall(tex.SetGradient, tex, "VERTICAL", bottom[1], bottom[2], bottom[3], top[1], top[2], top[3])
+	return tex.SetGradientAlpha and pcall(tex.SetGradientAlpha, tex, orient, r1, g1, b1, a1, r2, g2, b2, a2) or false
+end
+
+-- A vertical gradient on a texture (the badge's centre, the window's warm / shade); top / bottom: { r, g, b }.
+function ns.SetGradient(tex, top, bottom)
+	ns.Gradient(tex, "VERTICAL", bottom[1], bottom[2], bottom[3], 1, top[1], top[2], top[3], 1)
+end
+
+-- One of a button's textures (setter "SetNormal", "SetPushed", "SetHighlight" or "SetDisabled") from the atlas when the
+-- client has it, else from the file: the title bar's close (UI/Header/TitleBar.lua), Map mode's maximise (Mode.lua).
+function ns.ButtonArt(b, setter, atlas, file)
+	if ns.HasAtlas(atlas) then
+		b[setter .. "Atlas"](b, atlas)
+	elseif b[setter .. "Texture"] then
+		b[setter .. "Texture"](b, file)
 	end
 end
 
@@ -207,7 +232,10 @@ function ns.RedButton(parent, w, h, text, fontSize)
 			GameTooltip:Hide()
 		end
 	end)
-	b:SetScript("OnMouseDown", function(self)
+	b:SetScript("OnMouseDown", function(self, button) -- pressed only by a button it clicks with (b.right: both)
+		if button == "RightButton" and not self.right then
+			return
+		end
 		self.pressed = true
 		redLook(self)
 	end)
@@ -306,35 +334,48 @@ function ns.SetTreeLevel(frame, level)
 end
 
 ----------------------------------------
--- Panel lines (the list's and the page's panes)
+-- Items: the game's modified click (the page's rewards, the chain panel's)
 ----------------------------------------
--- Three 1-unit rings outside a pane: black, #9a7a44, black .65 (box-shadow spreads 1, 2, 3). skip: "left" or "right",
--- the side left out: a pane flush with the window's frame would draw them over its border.
-function ns.TrimRings(pane, skip)
-	local rings = {}
-	local colours = { { 0, 0, 0, 1 }, { C.trim[1], C.trim[2], C.trim[3], 1 }, { 0, 0, 0, 0.65 } }
-	for d, c in ipairs(colours) do
-		local o, i = U(d), U(d - 1)
-		local function band(p1, x1, y1, p2, x2, y2)
-			local t = pane:CreateTexture(nil, "BACKGROUND", nil, -8)
-			t:SetColorTexture(c[1], c[2], c[3], c[4])
-			t:SetPoint("TOPLEFT", pane, p1, x1, y1)
-			t:SetPoint("BOTTOMRIGHT", pane, p2, x2, y2)
-			rings[#rings + 1] = t
-		end
-		local l, r = skip == "left" and 0 or o, skip == "right" and 0 or o -- the top and bottom stop at a skipped side
-		band("TOPLEFT", -l, o, "TOPRIGHT", r, i) -- top
-		band("BOTTOMLEFT", -l, -i, "BOTTOMRIGHT", r, -o) -- bottom
-		if skip ~= "left" then
-			band("TOPLEFT", -o, i, "BOTTOMLEFT", -i, -i) -- left
-		end
-		if skip ~= "right" then
-			band("TOPRIGHT", i, i, "BOTTOMRIGHT", o, -i) -- right
-		end
-	end
-	return rings
+local function itemLink(id)
+	local get = rawget(_G, "GetItemInfo") or (C_Item and C_Item.GetItemInfo)
+	local ok, _, link = pcall(get, id)
+	return ok and link or nil
 end
 
+-- An item button clicked (self.item): HandleModifiedItemClick, as every item in the game (Shift links it in an open
+-- chat box, Ctrl tries it on; a plain click does nothing). An item not loaded yet has no link: with a modifier held it
+-- is asked for once and the click finished if it arrives within WAIT seconds.
+local asked, WAIT = {}, 2
+function ns.ItemClick(self)
+	local id, handle = self.item and self.item.itemID, rawget(_G, "HandleModifiedItemClick")
+	local link = id and type(handle) == "function" and itemLink(id)
+	if link then
+		return handle(link)
+	end
+	local held, now = rawget(_G, "IsModifierKeyDown"), rawget(_G, "GetTime")
+	if not (id and type(handle) == "function" and held and held() and now and Item and Item.CreateFromItemID) then
+		return
+	end
+	local first = asked[id] == nil
+	asked[id] = now()
+	if not first then
+		return
+	end
+	local ok, obj = pcall(Item.CreateFromItemID, Item, id)
+	if ok and obj and obj.ContinueOnItemLoad then
+		pcall(obj.ContinueOnItemLoad, obj, function()
+			local at, l = asked[id], itemLink(id)
+			asked[id] = nil
+			if l and at and now() - at <= WAIT then
+				handle(l)
+			end
+		end)
+	end
+end
+
+----------------------------------------
+-- Panel lines (the list's and the page's panes)
+----------------------------------------
 -- A 1-unit line just inside a pane's edges.
 function ns.InnerLine(pane, r, g, b, a, layer, sub)
 	local out = {}

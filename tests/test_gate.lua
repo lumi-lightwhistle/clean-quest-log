@@ -1,9 +1,12 @@
 -- gate: the model is rebuilt only when it changes (an event that changes nothing keeps it and draws nothing); XP
 -- alone moves the bar and the tray, a level change takes the full path; the refreshes that used to ride along on
 -- every rebuild have their own triggers; nothing redraws for an item while the window is hidden.
-local function open(sel)
+local function open(sel, pane)
 	T.MockLog()
-	local ns = T.Load({ cdb = { selected = sel or 6184 } })
+	if pane then -- the chain pane shown (it needs Questie)
+		T.FakeQuestie()
+	end
+	local ns = T.Load({ cdb = { selected = sel or 6184, drawerWant = pane or nil } })
 	ns.Show()
 	WOW.RunTimers()
 	WOW.Advance(1)
@@ -20,13 +23,7 @@ local function counter(ns, name)
 	return n
 end
 
-local function rowFor(ns, id)
-	for _, row in ipairs(ns.F.rows) do
-		if row:IsShown() and row.data.kind == "quest" and row.data.q.id == id then
-			return row
-		end
-	end
-end
+local rowFor = T.rowFor
 
 T.test("an event that changes nothing keeps the model and draws nothing", function()
 	local ns = open()
@@ -40,7 +37,7 @@ T.test("an event that changes nothing keeps the model and draws nothing", functi
 	WOW.Advance(0.6)
 	T.eq(ns.M, M, "the same model")
 	T.eq(drawn[1], 0, "nothing redrawn")
-	WOW.Advance(2.1)
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.eq(drawn[1], 0, "the watchdog stays still too")
 end)
 
@@ -74,7 +71,18 @@ T.test("a real change still rebuilds: a title, the tracked flag, a goal's text",
 end)
 
 T.test("XP alone moves the bar and the tray; a level change takes the full path", function()
-	local ns = open()
+	do -- the pane shut: the bar alone
+		local ns = open()
+		T.eq(ns.DrawerIsOpen(), false, "the chain pane is shut")
+		local bar, tray = counter(ns, "RenderXP"), counter(ns, "RenderTray")
+		WOW.player.xp = WOW.player.xp + 500
+		WOW.Fire("PLAYER_XP_UPDATE", "player")
+		WOW.NextFrame()
+		T.eq(bar[1], 1, "the bar once, the pane shut")
+		T.eq(tray[1], 0, "no tray: the pane is shut")
+	end
+	local ns = open(nil, true)
+	T.ok(ns.DrawerIsOpen(), "the chain pane shows")
 	local M, drawn = ns.M, counter(ns, "OnModel")
 	local bar, tray = counter(ns, "RenderXP"), counter(ns, "RenderTray")
 	WOW.player.xp = WOW.player.xp + 500
@@ -84,8 +92,8 @@ T.test("XP alone moves the bar and the tray; a level change takes the full path"
 	T.eq(ns.M.player.xp, WOW.player.xp, "its XP follows")
 	T.eq(drawn[1], 0, "no full redraw")
 	T.eq(bar[1], 1, "the bar once")
-	T.eq(tray[1], ns.DrawerIsOpen() and 1 or 0, "the tray when the pane shows")
-	WOW.Advance(2.1)
+	T.eq(tray[1], 1, "the tray (the pane shows)")
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.eq(drawn[1], 0, "the watchdog agrees")
 	-- crossing a level: the list's colours depend on it
 	WOW.player.level, WOW.player.xp = WOW.player.level + 1, 10
@@ -96,6 +104,52 @@ T.test("XP alone moves the bar and the tray; a level change takes the full path"
 	WOW.Fire("PLAYER_LEVEL_UP", WOW.player.level)
 	WOW.NextFrame()
 	T.eq(drawn[1], 1, "the level-up event finds nothing more")
+end)
+
+-- In game (17 Dec), 95924 read 58 once among 60s, and each flip redrew the whole window (docs/agents/quirks.md).
+T.test("a quest's level holds while the player's level stays; a new player level or a show reads the game's shown one",
+	function()
+	local ns = open()
+	local SETTLE = ns.Snapshot.SETTLE
+	WOW.Advance(SETTLE) -- past login's settling
+	local M, drawn = ns.M, counter(ns, "OnModel")
+	local id = ns.F.rows[2].data.q.id -- the first quest row (row 1 is its zone)
+	local was = WOW.quests[id].level
+	local function update()
+		WOW.Fire("QUEST_LOG_UPDATE")
+		WOW.NextFrame()
+	end
+	WOW.quests[id].level = was - 2
+	update()
+	WOW.Advance(0.6)
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
+	T.eq(drawn[1], 0, "a level flip redraws nothing")
+	T.eq(ns.M, M, "the same model")
+	T.eq(ns.M.byId[id].level, was, "the level held")
+	T.ok(rowFor(ns, id).title:GetText():find("[" .. was, 1, true), "the row keeps its label")
+	WOW.quests[id].difficulty = was + 2 -- GetInfo's difficultyLevel, what the game's own log prints
+	WOW.player.level = WOW.player.level + 1
+	WOW.Fire("PLAYER_LEVEL_UP", WOW.player.level)
+	WOW.NextFrame()
+	T.eq(drawn[1], 1, "a new player level redraws")
+	T.eq(ns.M.byId[id].level, was + 2, "the level the game's log prints")
+	T.ok(rowFor(ns, id).title:GetText():find("[" .. (was + 2), 1, true), "the row shows it")
+	WOW.quests[id].difficulty = was + 3 -- the server's rescale, a moment after the level-up
+	update()
+	T.eq(ns.M.byId[id].level, was + 3, "a read just after a level-up counts")
+	WOW.Advance(SETTLE)
+	drawn[1] = 0
+	WOW.quests[id].difficulty = was + 1
+	update()
+	T.eq(drawn[1], 0, "settled: a flip redraws nothing")
+	T.eq(ns.M.byId[id].level, was + 3, "settled: held")
+	ns.Hide()
+	WOW.quests[id].difficulty = 0 -- not given: GetInfo's level
+	update() -- shut: marks the model dirty
+	ns.Show()
+	WOW.NextFrame()
+	T.eq(ns.M.byId[id].level, was - 2, "a show after a log event reads afresh; no difficultyLevel: the level")
+	T.ok(rowFor(ns, id).title:GetText():find("[" .. (was - 2), 1, true), "the row shows it after a show")
 end)
 
 T.test("hidden, task, bounty and repeated entries never make the watchdog rebuild", function()
@@ -110,28 +164,37 @@ T.test("hidden, task, bounty and repeated entries never make the watchdog rebuil
 	ns.Show()
 	WOW.RunTimers()
 	local drawn = counter(ns, "OnModel")
-	WOW.Advance(2.1)
+	local watch = ns.Input.WATCH_EVERY
+	WOW.Advance(2 * watch + 0.1)
 	T.eq(drawn[1], 0, "two idle watchdog ticks: no rebuild")
 	WOW.quests[2].objectives[1][2] = 1 -- a hidden quest's count moves
-	WOW.Advance(2.1)
+	WOW.Advance(watch + 0.1)
 	T.eq(drawn[1], 0, "a hidden quest's change draws nothing")
 	WOW.quests[1].objectives[1][2] = 2
-	WOW.Advance(1.1)
+	WOW.Advance(watch + 0.1)
 	T.eq(drawn[1], 1, "a shown quest's change rebuilds")
 end)
 
 T.test("standing and UI scale have their own triggers", function()
-	local ns = open()
+	do -- the pane shut: standing draws nothing
+		local ns = open()
+		T.eq(ns.DrawerIsOpen(), false, "the chain pane is shut")
+		local tray = counter(ns, "RenderTray")
+		WOW.Fire("UPDATE_FACTION")
+		T.eq(tray[1], 0, "standing: no tray while the pane is shut")
+	end
+	local ns = open(nil, true)
+	T.ok(ns.DrawerIsOpen(), "the chain pane shows")
 	local tray, bar = counter(ns, "RenderTray"), counter(ns, "RenderXP")
 	WOW.Fire("UPDATE_FACTION")
-	T.eq(tray[1], ns.DrawerIsOpen() and 1 or 0, "standing redraws the tray while the pane shows")
+	T.eq(tray[1], 1, "standing redraws the tray while the pane shows")
 	WOW.Fire("UI_SCALE_CHANGED")
 	WOW.Fire("DISPLAY_SIZE_CHANGED")
 	T.eq(bar[1], 2, "a scale change re-snaps the bar")
 	ns.Hide()
 	WOW.Fire("UPDATE_FACTION")
 	WOW.Fire("UI_SCALE_CHANGED")
-	T.eq(tray[1] + bar[1], (ns.DrawerIsOpen() and 1 or 0) + 2, "hidden: nothing")
+	T.eq(tray[1] + bar[1], 1 + 2, "hidden: nothing")
 end)
 
 T.test("an item arriving while the window is hidden redraws nothing; showing draws it", function()

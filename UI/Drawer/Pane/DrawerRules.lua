@@ -12,8 +12,27 @@ function Logic.StepTitle(r)
 	return "[" .. tostring(r.level or "?") .. "] " .. (r.title or "?")
 end
 
--- "What to do": the step's objective cut to its first sentence, before "and bring ..." or ", then ...", without an
--- ending place ("in Dolanaar"). nil for no text.
+-- "What to do": the step's objective cut to its first sentence, before "and bring ..." or ", then ...", without the
+-- giver's lead-in ("Commander Althea Ebonlocke of Darkshire wants you to kill ..." is "Kill ...") and without an ending
+-- place ("in Dolanaar", "in the eastern ..."): the chain panel round, 14 Dec 2026. nil for no text.
+-- A lead-in counts after a name: capitalised, no pronoun ("Tell her she wants you to stay" is kept). On QuestieDB's
+-- 5,338 objectives: 224 of the 225 with a lead-in go (the other one's is past its first sentence).
+local LEAD_IN = { " wants you to ", " needs you to ", " would like you to ", " wishes you to " }
+local PRONOUN = { he = true, she = true, it = true, they = true, i = true, we = true, who = true, that = true,
+	which = true, you = true, someone = true, everyone = true, nobody = true }
+
+local function giverLead(pre)
+	if not pre:find("^%u") then
+		return false
+	end
+	for w in pre:lower():gmatch("[%a']+") do
+		if PRONOUN[w] then
+			return false
+		end
+	end
+	return true
+end
+
 function Logic.ShortObjective(s)
 	if type(s) ~= "string" then
 		return nil
@@ -27,8 +46,17 @@ function Logic.ShortObjective(s)
 		end
 	end
 	s = s:sub(1, cut - 1)
+	low = s:lower()
+	for _, w in ipairs(LEAD_IN) do
+		local i = low:find(w, 1, true)
+		if i and i <= 80 and giverLead(s:sub(1, i - 1)) then
+			s = s:sub(i + #w)
+			s = s:sub(1, 1):upper() .. s:sub(2)
+			break
+		end
+	end
 	cut = #s + 1
-	for _, p in ipairs({ "%s+in%s+the%s+%u", "%s+in%s+%u", "%s+at%s+the%s+%u", "%s+at%s+%u", "%s+atop%s+%u" }) do
+	for _, p in ipairs({ "%s+in%s+the%s+", "%s+in%s+%u", "%s+at%s+the%s+%u", "%s+at%s+%u", "%s+atop%s+%u" }) do
 		local i = s:find(p)
 		if i and i > 1 and i < cut then
 			cut = i
@@ -270,23 +298,4 @@ function Logic.TrayLayout(t, T)
 	end
 	p.h = math.max(T.min, y + T.foot)
 	return p
-end
-
--- The objectives that lead a chainless quest's panel (panel()): { done, total, rows = { { name, count, done, frac } },
--- text }, text only with no rows.
-function Logic.TrayGoals(goals, text)
-	local out = { done = 0, total = 0, rows = {} }
-	for _, g in ipairs(goals or {}) do
-		local need, have = g.need or 0, g.have or 0
-		local done = g.finished or (need > 0 and have >= need) or false
-		out.total = out.total + 1
-		out.done = out.done + (done and 1 or 0)
-		out.rows[#out.rows + 1] = { name = g.name ~= "" and g.name or g.text or "?", done = done,
-			count = need > 0 and (have .. "/" .. need) or (done and "done" or ""),
-			frac = need > 0 and math.min(1, have / need) or (done and 1 or 0) }
-	end
-	if out.total == 0 then
-		out.text = text or ""
-	end
-	return out
 end

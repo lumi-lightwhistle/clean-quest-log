@@ -58,6 +58,25 @@ local function read(id)
 	return e
 end
 
+-- Whether item itemID can change read e: an incomplete read retries on any item; a read waiting only on reward data
+-- (QUEST_DATA_LOAD_RESULT brings that) on none; otherwise only one of its unnamed items (or one with no ID).
+local function waitsFor(e, itemID)
+	if not (e and e.selected and e.desc ~= nil) then
+		return true
+	end
+	if e.named then
+		return false
+	end
+	for _, list in ipairs({ e.choices, e.rewards }) do
+		for _, it in ipairs(list) do
+			if (not it.name or it.name == "" or not it.texture) and (not it.itemID or it.itemID == itemID) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function request(id, entry)
 	if C_QuestLog.RequestLoadQuestByID then
 		D.requested[id] = true
@@ -70,8 +89,9 @@ local function request(id, entry)
 				if it.itemID and (not it.name or not it.texture) then
 					local ok, item = pcall(Item.CreateFromItemID, Item, it.itemID)
 					if ok and item and item.ContinueOnItemLoad then
+						local itemID = it.itemID
 						item:ContinueOnItemLoad(function()
-							if D.opening == token then
+							if D.opening == token and waitsFor(D.last[id], itemID) then -- the event may have read it
 								D.Reread(id)
 							end
 						end)
@@ -118,12 +138,7 @@ function D.Reread(id)
 	else
 		D.last[id] = e
 	end
-	if ns.RenderPage and ns.S and ns.S.sel == id and Snap.Shown() then
-		ns.RenderPage(false)
-	end
-	if ns.RenderTray then
-		ns.RenderTray()
-	end
+	ns.DataChanged("details", id)
 end
 
 function Snap.Drop(id)
@@ -138,25 +153,6 @@ ns.On("QUEST_DATA_LOAD_RESULT", function(_, id, success)
 		D.Reread(id)
 	end
 end)
--- Whether item itemID can change read e: an incomplete read retries on any item; a read waiting only on reward data
--- (QUEST_DATA_LOAD_RESULT brings that) on none; otherwise only one of its unnamed items (or one with no ID).
-local function waitsFor(e, itemID)
-	if not (e and e.selected and e.desc ~= nil) then
-		return true
-	end
-	if e.named then
-		return false
-	end
-	for _, list in ipairs({ e.choices, e.rewards }) do
-		for _, it in ipairs(list) do
-			if (not it.name or it.name == "" or not it.texture) and (not it.itemID or it.itemID == itemID) then
-				return true
-			end
-		end
-	end
-	return false
-end
-
 ns.On("GET_ITEM_INFO_RECEIVED", function(_, itemID)
 	local id = D.current
 	if id and not D.cache[id] and waitsFor(D.last[id], itemID) then

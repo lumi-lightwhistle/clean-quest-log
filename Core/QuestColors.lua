@@ -40,3 +40,18 @@ function ns.QuestTitleRGB(q)
 	end
 	return ns.QuestRGB(q.level)
 end
+
+-- A quest row's hover tint: its title colour's hue at one brightness (C.hoverLuma, Rec. 709 luma), darkened if brighter,
+-- else mixed with white. The title colour at one alpha made a yellow quest's hover twice as strong as a red one's (the
+-- bug of 15 Dec 2026: yellow adds light in two channels, red in one).
+function ns.QuestHoverRGB(q)
+	local r, g, b = ns.QuestTitleRGB(q)
+	local L = C.hoverLuma
+	local y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+	if y > L then
+		local k = L / y
+		return r * k, g * k, b * k
+	end
+	local t = (L - y) / (1 - y)
+	return r + (1 - r) * t, g + (1 - g) * t, b + (1 - b) * t
+end

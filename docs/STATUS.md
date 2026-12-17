@@ -1,34 +1,37 @@
 # Status
 
-The hand-over between sessions: 3 KB at most, lines of 160 characters at most. Updated 14 Dec 2026.
+Hand-over: 3 KB, lines of 160 characters at most. Updated 17 Dec.
 
-## Now: the cleanup (`docs/CLEANUP-PLAN.md`; branch `cleanup/c1-c9` merged into `main` 14 Dec, not pushed)
-- The user said yes to every B and D item and asked for C1-C9 in one go. C1-C8 are committed; offline every check
-  passes (`prereview --full`: tests 307/307, break 29/29, lints 13/13, perf budget).
-- Done: tools (C1); 15.8 MB of unused media and the theme pipeline (C2); the hidden classic XP bar and other dead code
-  (C3); comments 37.6% -> 23% of bytes, `docs/map/` per area, `docs/probes.md` (C4); drawer folders Pane/Chain/Map/
-  Panel, `Core/Layout/Drawer.lua`, `Core/Scroll.lua`, `Core/QuestColors.lua`, `UI/List/RowMenu.lua`, `XPFinal.lua` ->
-  `XPBar.lua`, a 16 KB file cap (C5); no function over 80 lines, shared kits and Questie reader, the event routes
-  table, the page stacks with `Logic.Stack` (C6); the model rebuilt only on change, the XP-only path, B1 triggers (C7);
-  list memo, ring pool and visible rows only, map art keyed by overlays (C8).
-- Not done: B4 (the dash march as an animation) waits on the in-game `TextureCoordTranslation` probe; the header
-  component stays in `Toolbar.lua`; the drawer's per-id memos and one-pass chain layout (C8.4); C8.5 (optional).
-- Codex's final inspection hit the account's usage limit; an independent Claude review ran instead. Rerun Codex later.
+## Now: Map mode (branch `feat/map-mode-mm1`, pushed). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
+- MM1 (77e210c): boxes (map 697 x 465, panel 330), cog. Option B (37732ea): Blizzard's own `WorldMapFrame`
+  docked (`UI/Frame/MapDock*.lua`), opened only via `C_Map.OpenWorldMap`; no zoom or minimise calls; the quest panel
+  only parked off-screen (taint: `docs/decisions/map.md`). MM2 (e19934e): the chain over the map (`MapChain.lua`).
+  LR (7e8822b): Lumi's mode removed. MM3 (eecf463): Blizzard's list bars, details, rewards block. MM4 (ecc6e6a,
+  ec0a9cb): `MapMarks.lua` at the quest-blob level, the game's own area only. Swap (b28d91a, 17 Dec): the quest replaces the list.
+- In game: Swap's motion and presses; quest areas; the XP bar (the game's look, earned + ready only); edges and level
+  (crumbs only, headers 28.47); page picks; turn-in/chain lines, one Esc (`ns.Stack`); focus and hover (`RowFocus.lua`, `RowInput.lua`); the
+  settings window (`UI/Options/`, CQT's style; not: map overlap at 120%); all roads (`R.Route`, `MapDockPanel.lua`).
+- Rewards (17 Dec, page-rewards.md): one style, pinned, gaps 9, well rounded 4; in game but a well (no choice quest).
+- Gutters (17 Dec, decisions/list.md): bars 2 in, rows 1.5 clear, tick box 12 from the frame; in game.
+- 17 Dec, in game: Back shuts the chain, right-click Back (frame.md); the chain line pressed (page.md); Auto-open
+  chains, the map's chain button gone, Back bar's tip (chain.md; perf: +55 widget calls, once). Settings: 12 gone.
+- 17 Dec: the list's XP gone; rows' party pill (party.md), in game (test members, solo).
+- 17 Dec: map-icons question (app.md); in game: picks, at once; Choose again.
+- 17 Dec: Overview Showcase (chain-overview.md): Final reward, Earlier rewards; item clicks there, on the page
+  and in the Rewards tab; in game.
+- 17 Dec: others' Questie icons 35% with a quest open, Map tick box (map-dim.md); in game.
 
-## Where things stand
-- C9 checked in game (14 Dec, after a full restart, level 57 character, Questie ready, 33 quests): `/cql check` all pass
-  shut and open, `lastError` nil throughout; every pane drew; list scroll, search and clear, selecting a dungeon quest
-  and a chain quest, the four tabs, a step pick and unpick, unlock, a seam drag and back (304/414/304 restored).
-- Client profiler (C_AddOnProfiler): 0.039 ms a frame with the window open and idle; peak 15 ms (login / first open).
-- Perf follow-up (14 Dec): item events re-read the page only for an item it waits on; `ns.Place`, `ns.Anchor`,
-  `K.PlaceText` skip repeats (checked by `ns.Checks` in tests); row parts and XP bands trimmed. Session 37,329 ->
-  29,987 widget calls; budget rewritten; checked in game after /reload (check, search, tabs, step, seam drag, reopen).
-  Still over target: idle (the dash march), open, search, relayout.
-- B4 can't be built: this client has no `TextureCoordTranslation` (it makes a plain Animation); the march stays as is.
-  B5 not needed: `C_AddOnProfiler` exists.
-- Not checked in game: an XP gain or level-up with the pane open, level 60, combat during a chain glide.
-- The game folder matches the branch exactly (0 extra; the old copies removed on the user's yes, 14 Dec).
+## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
+- Built: SP1-4, SP6, SP7, ST2-ST4, CO1-CO5, AR1, AR3 (not the plate), DO1-DO5, TT1-TT4, TT6; idle: 192 to 6 API calls/s.
+- In game (16 Dec): all pass; ST1's probe, CO4-CO6, AR3's TGAs seen. Not yet: ST3 in a fight.
+- SP5: the model signs itself (no XP gain seen); quest levels held (quirks.md). ST1: `/cql check` lists the last 8 errors.
+
+## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`
+
+## Tracker click: ping, glow (decisions/map.md; round closed 17 Dec)
+- Ring 90, 80%; one set of rings (the game's pin, else Questie's); near icons once; escort/extra spots pick the map.
+- 3 smooth pulses from near the spot (2.6 s), every ping; crowds soft (65%, shrunk, fainter when many). In game.
+- Blizzard's tracker opens ours, pings, 1 draw; Game Menu: reopen docks (in game).
 
 ## Next
-- Codex's final inspection (it hit the account's usage limit on 14 Dec; a Claude review said Go and its two nits are
-  fixed). Pushing `main` (ahead of origin): only when the user asks.
+- The user's review of all of Map mode. Push only when asked.

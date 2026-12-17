@@ -39,13 +39,12 @@ shots with and without it don't compare.
 /run CQLB=CQLB or CreateFrame("Frame",nil,UIParent)CQLB:SetAllPoints()CQLB:SetFrameStrata("BACKGROUND")local t=CQLB.t or CQLB:CreateTexture()CQLB.t=t t:SetAllPoints()t:SetColorTexture(.5,.5,.5)CQLB:Show()
 /run CQLB:Hide()
 ```
-P10 stops the XP bar's motion and takes the shot in the same frame (no saved variable changes; any XP render restarts
-the motion, so stop it in the same line as the shot); P11 restarts it.
+P10 takes the shot (the XP bar is still since 14 Dec 2026: nothing to stop first); P11 redraws the bar.
 ```
-/run CleanQuestLog._internal.F.xpf.fx:SetScript("OnUpdate",nil)Screenshot()
+/run Screenshot()
 /run CleanQuestLog._internal.RenderXP()
 ```
-P12 prints the last error caught by `WithSelected`: nil.
+P12 prints the newest error kept (any area; `/cql check` lists them): nil.
 ```
 /run print(CleanQuestLog._internal.lastError)
 ```

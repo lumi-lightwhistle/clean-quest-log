@@ -9,9 +9,6 @@ function I.Build()
 	if ns.frame then
 		return
 	end
-	local w = ns.Widths()
-	ns.Layout.SetWidths(w.list, w.page, w.chain)
-	ns.Layout.SetHeight(ns.Height())
 	local f = ns.BuildFrame()
 	ns.BuildToolbar()
 	ns.BuildList()
@@ -19,12 +16,12 @@ function I.Build()
 	ns.BuildSections()
 	ns.BuildButtons()
 	ns.BuildDrawer()
-	ns.BuildResize()
-	ns.ApplyLevels()
+	ns.BuildLock()
 	f:HookScript("OnShow", I.OnShow)
 	f:HookScript("OnHide", I.OnHide)
 	ns.RestoreDrawerWant()
 	ns.RestoreSelection()
+	ns.ApplyMode() -- Map mode's lay-out and, building its parts, the one layering walk (UI/Frame/Mode.lua)
 
 	I.BuildKeys()
 	ns.Redirect.Install()
@@ -35,9 +32,28 @@ function I.Build()
 	end
 end
 
+-- A build step failing at login: the error is kept as "build" (ns.Try: it goes on to the game's error handler too),
+-- one chat line says so, and the half-built window stands down (ns.frame unset), so L, the redirect, Toggle and
+-- OpenQuest leave the game's own quest log in charge (the user's pick, 15 Dec 2026). Before, the add-on stayed
+-- half-built and silent.
+local function standDown()
+	if ns.frame then
+		ns.frame:Hide()
+		ns.frame = nil
+	end
+	if I.keyOwner and not InCombatLockdown() then
+		ClearOverrideBindings(I.keyOwner)
+	end
+	I.keyOwner, I.pendingKeys = nil, nil
+	ns.Print("couldn't start, so the game's own quest log is in use. /reload tries again.")
+end
+
 ns.On("PLAYER_LOGIN", function()
-	I.Build()
-	I.StartWarmUp()
+	if ns.Try("build", I.Build) then
+		I.StartWarmUp()
+	else
+		standDown()
+	end
 end)
 ns.On("UPDATE_BINDINGS", function()
 	if I.keyOwner then

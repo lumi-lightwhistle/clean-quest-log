@@ -1,5 +1,7 @@
--- Clean Quest Log: the party on the chain's steps: how many other members of your party (your raid subgroup in a raid)
--- are on each step, read as Clean Quest Tracker's Tracker/Party.lua reads it. Read only: nothing is sent or hooked.
+-- Clean Quest Log: the party on the chain's steps and the list's quests: how many other members of your party (your
+-- raid subgroup in a raid) are on each, read as Clean Quest Tracker's Tracker/Party.lua reads it. Read only: nothing
+-- is sent or hooked.
+-- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 
 local P = {}
@@ -30,7 +32,7 @@ local function questieComms()
 	if not (C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie")) then
 		return nil
 	end
-	local ok, mod = pcall(loader.ImportModule, loader, "QuestieComms")
+	local ok, mod = ns.CallOut("Questie", loader.ImportModule, loader, "QuestieComms")
 	if ok and type(mod) == "table" and type(mod.GetQuest) == "function" then
 		comms = mod
 	end
@@ -46,7 +48,7 @@ local function questieNames(id)
 	if not c then
 		return false
 	end
-	local ok, players = pcall(c.GetQuest, c, id)
+	local ok, players = ns.CallOut("Questie", c.GetQuest, c, id)
 	if not ok or type(players) ~= "table" then
 		return false
 	end
@@ -163,7 +165,39 @@ function P.Who(r)
 	return out, size
 end
 
-function P.OnStep(r)
-	local who, size = P.Who(r)
-	return #who, size
+----------------------------------------
+-- The list's counts (UI/List/RowParty.lua): read for every quest in the log on a list render and once a second
+----------------------------------------
+local list, listSig = {}, ""
+
+-- Reads who shares each quest of model M. P.ListEntry(id) then gives { who, size, key } for a quest another member is
+-- on (key: what the row shows, for its memo), nil for the rest. Out of a group (and no P.fake) nothing is read.
+-- Returns true when the counts changed.
+function P.ReadList(M)
+	if not (P.fake or (IsInGroup and IsInGroup())) or not M then
+		local was = listSig
+		list, listSig = {}, ""
+		return was ~= ""
+	end
+	local new, parts = {}, {}
+	for _, q in ipairs(M.quests) do
+		local who, size = P.Who(q)
+		if #who > 0 then
+			local names = {}
+			for k, m in ipairs(who) do
+				names[k] = m.name
+			end
+			local key = #who .. "/" .. size .. ":" .. table.concat(names, ",")
+			new[q.id] = { who = who, size = size, key = key }
+			parts[#parts + 1] = q.id .. "=" .. key
+		end
+	end
+	local sig = table.concat(parts, "|")
+	local changed = sig ~= listSig
+	list, listSig = new, sig
+	return changed
+end
+
+function P.ListEntry(id)
+	return list[id]
 end

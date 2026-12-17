@@ -1,5 +1,5 @@
--- Clean Quest Log: the chain pane's frame in the widened window (ns.SetWide), right of the C2 seam: header, map slot,
--- sub-header and the rows' scroll area. Creates ns.DrawerKit, the helpers the Drawer files share.
+-- Clean Quest Log: the chain pane's frame (over Map mode's map, UI/Frame/MapChain.lua): the sub-header and the rows'
+-- scroll area, the selection panel at its foot (UI/Drawer/Panel/Tray.lua). Creates ns.DrawerKit, the helpers the Drawer files share.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -22,12 +22,8 @@ K.PARTY_ICON = "PartyIcon" -- copied from Clean Quest Tracker
 ----------------------------------------
 -- Helpers the UI/Drawer files share
 ----------------------------------------
-local function gradient(t, orient, a, b)
-	local ok = CreateColor and pcall(t.SetGradient, t, orient, CreateColor(a[1], a[2], a[3], a[4]),
-		CreateColor(b[1], b[2], b[3], b[4]))
-	if not ok then
-		pcall(t.SetGradientAlpha, t, orient, a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
-	end
+local function gradient(t, orient, a, b) -- a, b: { r, g, b, a }
+	ns.Gradient(t, orient, a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
 end
 K.Gradient = gradient
 
@@ -97,41 +93,6 @@ function K.PlaceText(fs, anchor, text, size, c, top, rowFont, left, right, room,
 	return w
 end
 
--- A bar: a black edge and rim outside the track, UI-StatusBar fill tinted. K.SetBar places it (units) and fills it.
-function K.MakeBar(parent)
-	local b = {}
-	b.edge = ns.Solid(parent, "BORDER", 0, 0, 0, 1, 1)
-	b.rim = ns.Solid(parent, "BORDER", C.barRim[1], C.barRim[2], C.barRim[3], 1, 2)
-	b.track = ns.Solid(parent, "BORDER", C.barTrack[1], C.barTrack[2], C.barTrack[3], 1, 3)
-	b.fill = parent:CreateTexture(nil, "ARTWORK")
-	b.fill:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
-	b.fill:SetVertexColor(C.barFill[1], C.barFill[2], C.barFill[3], 1)
-	return b
-end
-
-function K.SetBar(b, parent, x, y, w, h, frac)
-	local B = L.tray.bar
-	local e, r = B.rim + B.edge, B.rim
-	ns.Place(b.edge, parent, x - e, y - e, w + 2 * e, h + 2 * e)
-	ns.Place(b.rim, parent, x - r, y - r, w + 2 * r, h + 2 * r)
-	ns.Place(b.track, parent, x, y, w, h)
-	frac = math.max(0, math.min(1, frac or 0))
-	ns.Place(b.fill, parent, x, y, math.max(w * frac, 0.01), h)
-	b.fill:SetTexCoord(0, frac > 0 and frac or 0.01, 0, 1)
-	b.fill:SetShown(frac > 0)
-	for _, t in pairs(b) do
-		if t ~= b.fill then
-			t:Show()
-		end
-	end
-end
-
-function K.HideBar(b)
-	for _, t in pairs(b) do
-		t:Hide()
-	end
-end
-
 -- A rule: mapLine 75 %, faded over its ends, a black line (80 %) under it. K.SetRule places it (units).
 function K.MakeRule(parent)
 	local r = {}
@@ -147,9 +108,10 @@ function K.MakeRule(parent)
 	return r
 end
 
-function K.SetRule(r, parent, x, y, w, h)
+-- fade: the share of w each end fades over (rule.fade unless given; 0 for square ends).
+function K.SetRule(r, parent, x, y, w, h, fade)
 	local R = L.tray.rule
-	local f = w * R.fade
+	local f = w * (fade or R.fade)
 	ns.Place(r.l, parent, x, y, f, h)
 	ns.Place(r.m, parent, x + f, y, w - 2 * f, h)
 	ns.Place(r.r, parent, x + w - f, y, f, h)
@@ -157,6 +119,8 @@ function K.SetRule(r, parent, x, y, w, h)
 	for _, t in pairs(r) do
 		t:Show()
 	end
+	r.l:SetShown(f > 0) -- a size of 0 is no size to the client: hide the ends instead
+	r.r:SetShown(f > 0)
 end
 
 local function iconEnter(self)
@@ -242,79 +206,31 @@ function K.MakePanelChip(card)
 	return c
 end
 
--- The quest's place for the header's World map: its zone, else the turn-in's.
-local function questPlace(q)
-	local Q = ns.Questie
-	local rec = Q.Quest(q.id)
-	local zid = rec and type(rec.zoneOrSort) == "number" and rec.zoneOrSort > 0 and rec.zoneOrSort or nil
-	if zid then
-		return { name = q.zone, zoneID = zid }
-	end
-	local t = Q.Turnin(q.id)
-	return { name = q.zone, zoneID = t and t.zoneID }
-end
-
 ----------------------------------------
--- Building: the pane, header, map slot, sub-header, scroll area
+-- Building: the pane, sub-header, scroll area
 ----------------------------------------
-local function buildHead(pane)
-	local W, H = L.wing, L.head
-	local h = ns.Header(W.x, W.w, pane)
-	F.wingHead = h
-	h.zone = ns.Text(h, W.font, C.paneLabel)
-	h.zone:SetPoint("LEFT", h, "TOPLEFT", U(W.zoneL), -U(H.cap / 2))
-	local world = CreateFrame("Button", nil, h)
-	h.world = world
-	world:SetHeight(U(H.cap))
-	world:SetPoint("RIGHT", h, "TOPRIGHT", -U(W.worldR), -U(H.cap / 2))
-	world.label = ns.Text(world, W.world, C.paneSec)
-	world.label:SetText("World map")
-	world.label:SetPoint("RIGHT", world, "RIGHT", 0, 0)
-	world:SetWidth(U(K.Width(world.label)))
-	world:SetScript("OnEnter", function(self)
-		self.label:SetTextColor(C.gold[1], C.gold[2], C.gold[3])
-	end)
-	world:SetScript("OnLeave", function(self)
-		self.label:SetTextColor(C.paneSec[1], C.paneSec[2], C.paneSec[3])
-	end)
-	world:SetScript("OnClick", function()
-		local M, S = ns.M, ns.S
-		local q = M and S.sel and M.byId[S.sel]
-		if q then
-			ns.ShowOnMap(questPlace(q))
-		end
-	end)
-end
-
--- The map slot: across the pane under the header, the zone map's height plus a gold rule at its foot (ns.RenderMap sets
--- both; L.wing.map.h, 0, until the pane first draws). Everything below anchors to its bottom.
-local function buildMapSlot(body)
-	local slot = CreateFrame("Frame", nil, body)
-	F.mapSlot = slot
-	slot:SetPoint("TOPLEFT", body, "TOPLEFT", 0, 0)
-	slot:SetPoint("TOPRIGHT", body, "TOPRIGHT", 0, 0)
-	slot:SetHeight(U(0))
-	local rule = slot:CreateTexture(nil, "ARTWORK")
-	slot.rule = rule
-	ns.Media(rule, "CapLine")
-	rule:SetPoint("BOTTOMLEFT", slot, "BOTTOMLEFT", 0, 0)
-	rule:SetPoint("BOTTOMRIGHT", slot, "BOTTOMRIGHT", 0, 0)
-	rule:SetHeight(U(L.wing.map.rule))
-	rule:Hide()
-	F.mapH = L.wing.map.h
-end
-
 local function buildSub(body)
 	local B = L.wing.sub
 	local sub = CreateFrame("Frame", nil, body)
 	F.chainSub = sub
-	sub:SetPoint("TOPLEFT", F.mapSlot, "BOTTOMLEFT", 0, 0)
-	sub:SetPoint("TOPRIGHT", F.mapSlot, "BOTTOMRIGHT", 0, 0)
+	sub:SetPoint("TOPLEFT", body, "TOPLEFT", 0, 0)
+	sub:SetPoint("TOPRIGHT", body, "TOPRIGHT", 0, 0)
 	sub:SetHeight(U(B.h))
 	local bg = sub:CreateTexture(nil, "BACKGROUND")
 	bg:SetTexture(WHITE)
 	bg:SetVertexColor(0, 0, 0, B.shade)
 	bg:SetAllPoints(sub)
+	-- the hairline under it: grey, full in the middle, fading out to both ends (two halves)
+	local c, a = C.paneSec, B.rule.a
+	for i, from in ipairs({ "LEFT", "RIGHT" }) do
+		local t = sub:CreateTexture(nil, "BORDER")
+		t:SetTexture(WHITE)
+		t:SetHeight(U(B.rule.h))
+		t:SetPoint("BOTTOM" .. from, sub, "BOTTOM" .. from, 0, 0)
+		t:SetPoint("BOTTOM" .. (i == 1 and "RIGHT" or "LEFT"), sub, "BOTTOM", 0, 0)
+		gradient(t, "HORIZONTAL", { c[1], c[2], c[3], i == 1 and 0 or a }, { c[1], c[2], c[3], i == 1 and a or 0 })
+		sub[i == 1 and "ruleL" or "ruleR"] = t
+	end
 	sub.label = ns.Text(sub, B.font, C.paneLabel)
 	sub.label:SetText("Quest chain")
 	sub.label:SetPoint("LEFT", sub, "LEFT", U(B.padL), 0)
@@ -334,10 +250,12 @@ local function buildArea(body)
 	F.drawerContent = content
 	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, 0)
 	content:SetSize(U(W.w), U(W.h))
+	-- The chain's scroll bar: slim as the list's (L.lbar, lbar.r in from the pane's edge, the rows stopping before it),
+	-- its grip wider than the bar, shown only while the pointer is on the pane (the page review, 14 Dec 2026).
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.drawerThumb = thumb
 	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
-	thumb:SetWidth(U(L.thumb.w))
+	thumb:SetWidth(U(L.lbar.w))
 	thumb:Hide()
 	F.drawerGrip = ns.ThumbDrag(area, thumb, "chain", function()
 		return K.ChainOff()
@@ -346,6 +264,8 @@ local function buildArea(body)
 	end, function()
 		return F.drawerTotal or 0, K.ChainAreaH()
 	end)
+	F.drawerGrip:SetHitRectInsets(-U(L.lbar.gap), -U(L.lbar.hit), 0, 0) -- not over the rows
+	ns.HoverThumb(body, thumb)
 	F.chainRows = {}
 	body:EnableMouseWheel(true)
 	body:SetScript("OnMouseWheel", function(_, delta)
@@ -355,7 +275,7 @@ end
 
 function ns.BuildDrawer()
 	local f = ns.frame
-	local W, H = L.wing, L.head
+	local W = L.wing
 	F.drawerState = { open = false }
 
 	local pane = CreateFrame("Frame", nil, f)
@@ -363,23 +283,14 @@ function ns.BuildDrawer()
 	ns.Place(pane, f, W.x, W.y, W.w, W.h)
 	pane:EnableMouse(true)
 	pane:Hide()
-	buildHead(pane)
 
-	local top = H.cap + H.line
 	local body = CreateFrame("Frame", nil, pane)
 	F.drawerBody = body
-	ns.Place(body, pane, 0, top, W.w, W.h - top)
-	F.drawerPlate = ns.PlateSection(body, W.w, W.h - top)
-	buildMapSlot(body)
+	ns.Place(body, pane, 0, 0, W.w, W.h)
+	local dark
+	F.drawerPlate, dark = ns.PlateSection(body, W.w, W.h)
+	gradient(dark, "VERTICAL", { 0, 0, 0, W.shade[2] }, { 0, 0, 0, W.shade[1] }) -- lighter than the window's
 	buildSub(body)
 	buildArea(body)
-	ns.BuildMap()
 	ns.BuildTray()
-end
-
--- Sizes the map slot (units, rule included) without drawing; MapDraw.lua uses it.
-function K.SizeMapSlot(h)
-	F.mapH = h or 0
-	F.mapSlot:SetHeight(U(F.mapH))
-	F.mapSlot.rule:SetShown(F.mapH > 0)
 end

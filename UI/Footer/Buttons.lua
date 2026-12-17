@@ -1,9 +1,8 @@
 -- Clean Quest Log: the quest's buttons (Abandon / Track / Share) on the page's strip, and their states. Track and Share
--- are shared with the list's row menu (ns.ToggleTrack, ns.ShareQuest); the popup is UI/Popups/Abandon.lua.
+-- are the quest actions the list's rows share (Data/QuestActions.lua); the popup is UI/Popups/Abandon.lua.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
-local Snap = ns.Snapshot
 
 local function selectedId()
 	local S, M = ns.S, ns.M
@@ -13,62 +12,6 @@ end
 ----------------------------------------
 -- Building
 ----------------------------------------
-local function shareable(id)
-	return id and IsInGroup() and C_QuestLog.IsPushableQuest and C_QuestLog.IsPushableQuest(id) and true or false
-end
-
-local function share(id)
-	if ns.InCombat() or not shareable(id) then
-		return
-	end
-	if QuestUtil and QuestUtil.ShareQuest then
-		pcall(QuestUtil.ShareQuest, id)
-	else
-		Snap.WithSelected(id, function()
-			QuestLogPushQuest()
-		end)
-	end
-end
-
-local function tracked(id)
-	return id and C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id) ~= nil or false
-end
-
--- The game's watch limit (Constants.QuestWatchConsts here, MAX_WATCHABLE_QUESTS later).
-local function watchLimit()
-	local K = rawget(_G, "Constants")
-	local W = K and K.QuestWatchConsts
-	return W and W.MAX_QUEST_WATCHES or rawget(_G, "MAX_WATCHABLE_QUESTS")
-end
-
--- Track or untrack; at the watch limit nothing is added and the game's red line says so. True when it changed.
-local function toggleTrack(id)
-	if not id then
-		return false
-	end
-	if tracked(id) then
-		C_QuestLog.RemoveQuestWatch(id)
-	else
-		local most = watchLimit()
-		local n = C_QuestLog.GetNumQuestWatches and C_QuestLog.GetNumQuestWatches() or 0
-		if most and n >= most then
-			local errors, say = rawget(_G, "UIErrorsFrame"), rawget(_G, "QUEST_WATCH_TOO_MANY")
-			if errors and say then
-				errors:AddMessage(say:format(most), 1.0, 0.1, 0.1, 1.0)
-			end
-			return false
-		end
-		C_QuestLog.AddQuestWatch(id)
-	end
-	Snap.Request(false)
-	ns.RenderButtons()
-	return true
-end
-ns.ToggleTrack = toggleTrack
-ns.IsTracked = tracked
-ns.CanShare = shareable
-ns.ShareQuest = share
-
 function ns.BuildButtons()
 	local f = ns.frame
 	local B = L.buttons
@@ -84,16 +27,16 @@ function ns.BuildButtons()
 		ns.Abandon.Open(selectedId())
 	end)
 	F.track:SetScript("OnClick", function()
-		toggleTrack(selectedId())
+		ns.ToggleTrack(selectedId())
 	end)
 	F.share:SetScript("OnClick", function()
-		share(selectedId())
+		ns.ShareQuest(selectedId())
 	end)
 
 	ns.BuildPopup(f)
 end
 
--- Enabled states and the Track label; also run by the window's 0.1 s ticker.
+-- Enabled states and the Track label: on show, a new selection, the events below and ns.ButtonsTick.
 function ns.RenderButtons()
 	local A = ns.Abandon
 	if not F.abandon then
@@ -103,15 +46,26 @@ function ns.RenderButtons()
 	local combat = ns.InCombat()
 	local stock = ns.StockAbandonShown()
 	ns.SetActive(F.abandon, id and not combat and not stock and not A.id)
-	ns.SetActive(F.track, id ~= nil)
-	ns.SetLabel(F.track, tracked(id) and "Untrack" or "Track")
-	ns.SetActive(F.share, id and not combat and shareable(id))
+	ns.SetActive(F.track, id ~= nil and (ns.CanUntrack() or not ns.IsTracked(id)))
+	ns.SetLabel(F.track, ns.IsTracked(id) and "Untrack" or "Track")
+	ns.SetActive(F.share, id and not combat and ns.CanShare(id))
 	if A.id and F.popup:IsShown() then
 		if stock then
 			A.Close()
 			return
 		end
 		ns.SetActive(F.popup.accept, A.named and not combat)
+	end
+end
+
+-- The ticker's check (App/Lifecycle.lua, while the window shows): the game's own abandon popup comes and goes with no
+-- event, so the buttons redraw when it does; all else they show has its event below, or the selection's redraw.
+local stockWas
+function ns.ButtonsTick()
+	local stock = ns.StockAbandonShown()
+	if stock ~= stockWas then
+		stockWas = stock
+		ns.RenderButtons()
 	end
 end
 

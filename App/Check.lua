@@ -1,10 +1,9 @@
 -- Clean Quest Log: /cql check [questID], the in-game self-check: APIs, atlases, strings, the window's boxes in pixels
--- against the mock, and the snapshot's report for a quest.
+-- against the mock, the snapshot's report for a quest and the errors kept (ns.errors, Core/Core.lua).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
 local Snap = ns.Snapshot
-local I = ns.Input
 
 ----------------------------------------
 -- /cql check [questID]: the in-game self-check
@@ -91,6 +90,50 @@ local function present(name)
 	return lookup(name) ~= nil
 end
 
+-- The calls into other add-ons that failed (ns.CallOut), by add-on: "none" or "Questie 3, Spoken 1".
+local function outsideFails()
+	local list = {}
+	for dep, n in pairs(ns.outsideFails) do
+		list[#list + 1] = dep .. " " .. n
+	end
+	table.sort(list)
+	return #list > 0 and table.concat(list, ", ") or "none"
+end
+
+-- Where an error happened: the first 3 lines of its stack that name a file, as file:line, innermost first; past the
+-- first, Core.lua's (ns.Try and its kin, the call into the code that failed) left out.
+local function where(stack)
+	local at = {}
+	for l in stack:gmatch("[^\n]+") do
+		local file, n = l:match('([%w_]+%.lua)"?%]?:(%d+)')
+		if file and not (#at > 0 and file == "Core.lua") then
+			at[#at + 1] = file .. ":" .. n
+			if #at == 3 then
+				break
+			end
+		end
+	end
+	return table.concat(at, " < ")
+end
+
+-- The errors kept (ns.Record), newest first: area, how many times, the message, where.
+local function checkErrors(line)
+	local list = ns.errors
+	if #list == 0 then
+		line(nil, "errors: none")
+		return
+	end
+	line(nil, ("errors: %d kept, newest first"):format(#list))
+	for _, e in ipairs(list) do
+		local msg = e.msg:gsub("|", "||") -- shown as written: a | in it starts no colour or link in chat
+		line(nil, ("  %s%s: %s"):format(e.area, e.count > 1 and (" x" .. e.count) or "", msg))
+		local at = e.stack and where(e.stack) or ""
+		if at ~= "" then
+			line(nil, "    at " .. at)
+		end
+	end
+end
+
 -- Atlases, APIs, global strings, fonts and the add-ons we read.
 local function checkClient(line, f)
 	local names = {}
@@ -125,10 +168,10 @@ local function checkClient(line, f)
 	probe:Hide()
 
 	local Q = ns.Questie
-	line(nil, ("Questie %s (ready %s, data from %s, contract %d), Spoken %s"):format(
+	line(nil, ("Questie %s (ready %s, data from %s, contract %d), Spoken %s; failed calls %s"):format(
 		tostring(Q.Source() ~= nil), tostring(Q.Ready()),
 		Q.Source() == "public" and "QuestieDB's API" or tostring(Q.Source() or "nothing"), Q.CONTRACT,
-		tostring(rawget(_G, "Spoken") ~= nil or rawget(_G, "VoiceOver") ~= nil)))
+		tostring(rawget(_G, "Spoken") ~= nil or rawget(_G, "VoiceOver") ~= nil), outsideFails()))
 end
 
 local NINE_TOP = { "TopLeftCorner", "TopEdge", "TopRightCorner" }
@@ -169,20 +212,20 @@ local function checkFrameArt(line, nine)
 	end
 end
 
--- The window's size, the close box and the title, against the mock (units).
-local function checkChrome(line, f, dx, winW)
+-- The window's size, the close box and the title, against Layout (units).
+local function checkChrome(line, f, winW)
 	local _, _, w, h = box(f)
 	line(math.abs(w - winW) < 0.6 and math.abs(h - L.win.h) < 0.6,
-		("window %s x %s units (mock %s x %s%s), k %s, scale %s"):format(fmt(w), fmt(h), fmt(winW), tostring(L.win.h),
-			dx > 0 and ", pane open" or "", tostring(L.k), fmt(f:GetScale())))
+		("window %s x %s units (layout %s x %s), k %s, scale %s"):format(fmt(w), fmt(h), fmt(winW), tostring(L.win.h),
+			tostring(L.k), fmt(f:GetScale())))
 	if f.NineSlice then
 		checkFrameArt(line, f.NineSlice)
 	end
 	if F.close then
 		local cx, cy, cw, ch = box(F.close)
-		line(math.abs(cx - L.close.x - dx) < 0.6 and math.abs(cy - L.close.y) < 0.6 and math.abs(cw - L.close.w) < 0.6,
-			("close box (%s, %s) %s x %s (mock %s, 4.5, 21 x 21)"):format(fmt(cx), fmt(cy), fmt(cw), fmt(ch),
-				fmt(L.close.x + dx)))
+		line(math.abs(cx - L.close.x) < 0.6 and math.abs(cy - L.close.y) < 0.6 and math.abs(cw - L.close.w) < 0.6,
+			("close box (%s, %s) %s x %s (layout %s, 4.5, 21 x 21)"):format(fmt(cx), fmt(cy), fmt(cw), fmt(ch),
+				fmt(L.close.x)))
 		local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("RedButton-Exit")
 		if info then
 			line(nil, ("close atlas native %d x %d"):format(info.width or 0, info.height or 0))
@@ -194,13 +237,14 @@ local function checkChrome(line, f, dx, winW)
 		if tx then
 			local mid = tx + tw / 2
 			line(math.abs(mid - winW / 2) < 1 and math.abs(ty - L.title.y) < 1,
-				("title centre %s, top %s (mock %s, %s)"):format(fmt(mid), fmt(ty), fmt(winW / 2), fmt(L.title.y)))
+				("title centre %s, top %s (layout %s, %s)"):format(fmt(mid), fmt(ty), fmt(winW / 2), fmt(L.title.y)))
 		end
 	end
 end
 
--- Each section's box against its Layout box (units, 0.6 tolerance; w/h only when the box has them).
-local function checkSections(line, dx)
+-- Each section's box against its Layout box (units, 0.6 tolerance; w/h only when the box has them). A pane Swap hides
+-- (the list or the page, UI/Frame/Swap.lua) is named, not measured.
+local function checkSections(line)
 	local function check(name, region, b)
 		local rx, ry, rw, rh = box(region)
 		if not rx then
@@ -210,24 +254,28 @@ local function checkSections(line, dx)
 			and (not b.h or math.abs(rh - b.h) < 0.6)
 		line(ok, ("%s (%s, %s) %s x %s"):format(name, fmt(rx), fmt(ry), fmt(rw), fmt(rh)))
 	end
-	check("list", F.list, L.list)
-	check("page", F.page, L.page)
+	for _, p in ipairs({ { "list", F.list, L.list }, { "page", F.page, L.page } }) do
+		if p[2]:IsShown() then
+			check(p[1], p[2], p[3])
+		else
+			line(nil, p[1] .. " hidden (Swap)")
+		end
+	end
 	local H = L.head
 	check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
-	check("page header", F.pageHead, { x = L.pageHead.x, y = H.y, w = L.pageHead.w, h = H.cap + H.line })
-	check("cog", F.cog, { x = L.cog.x + dx, y = L.cog.y, w = L.cog.w, h = L.cog.h })
+	check("cog", F.cog, { x = L.cog.x, y = L.cog.y, w = L.cog.w, h = L.cog.h })
 	if F.xpf then
-		local P, Wl = L.xpf.fill, L.xpf.well
-		check("xp channel", F.xpf.channel, { x = P.x, y = Wl.y, w = L.xpf.crest.x - P.x, h = Wl.h })
+		local P = L.xpf.fill
+		check("xp channel", F.xpf.channel, { x = P.x - L.xpf.tuck, y = P.y, w = P.bw + 2 * L.xpf.tuck, h = P.f })
 	end
 	check("abandon", F.abandon, { x = L.buttons.abandon.x, y = L.buttons.y, w = L.buttons.abandon.w, h = L.buttons.h })
 	check("button strip", F.pageStrip, L.strip)
 	check("footer", F.footer, L.foot)
-	if dx > 0 then
+	if ns.DrawerIsOpen() then
 		check("chain pane", F.drawer, L.wing)
 		check("selection panel", F.tray, F.trayBox or L.tray)
 	else
-		line(nil, "chain pane shut (open it with Map for its boxes)")
+		line(nil, "chain shut (open it for its boxes)")
 	end
 end
 
@@ -244,11 +292,13 @@ local function checkPixels(line, f, winW)
 	local wpx, hpx = f:GetWidth() * es * px1, f:GetHeight() * es * px1
 	line(nil, ("screen %d x %d px, UIParent %s x %s units, p = %.4f px per unit"):format(pw, ph,
 		fmt(UIParent:GetWidth()), fmt(uh), p))
-	line(math.abs(wpx - winW * p) < p and math.abs(hpx - L.win.h * p) < p,
+	local q = p * ns.Scale() / 100 -- pixels per layout unit at the Scale setting (p at 100 %): a window drawn at
+	-- another scale than its setting fails
+	line(math.abs(wpx - winW * q) < p and math.abs(hpx - L.win.h * q) < p,
 		("window in pixels: origin (%.1f, %.1f), size %.1f x %.1f (expected %.1f x %.1f)"):format(x0, y0, wpx, hpx,
-			winW * p, L.win.h * p))
+			winW * q, L.win.h * q))
 	line(nil, ("anchors in pixels: list left %.1f, list top %.1f, page right %.1f, buttons %.1f-%.1f"):format(
-		x0 + L.sec.xl * p, y0 + 66 * p, x0 + L.sec.xr * p, y0 + (L.sec.bot - 2) * p, y0 + (L.sec.b0 + 0.4) * p))
+		x0 + L.sec.xl * q, y0 + 66 * q, x0 + L.sec.xr * q, y0 + (L.sec.bot - 2) * q, y0 + (L.sec.b0 + 0.4) * q))
 	line(nil, "now take the screenshot without moving the window")
 end
 
@@ -268,6 +318,7 @@ function ns.CheckLines(questID)
 	local f = ns.frame
 	if not f then
 		line(false, "window not built (PLAYER_LOGIN not seen)")
+		checkErrors(line) -- a build that failed: its error
 		return out, fails
 	end
 	checkClient(line, f)
@@ -275,16 +326,16 @@ function ns.CheckLines(questID)
 	if not f:IsShown() then
 		line(nil, "open the window (/cql) and run /cql check again for the measurements")
 	else
-		local dx = ns.IsWide() and L.wide.dx or 0
-		local winW = L.win.w + dx
-		checkChrome(line, f, dx, winW)
-		checkSections(line, dx)
+		local winW = L.win.w
+		checkChrome(line, f, winW)
+		checkSections(line)
 		checkPixels(line, f, winW)
 	end
 	-- The snapshot's membership report
 	for _, l in ipairs(Snap.Report(questID)) do
 		line(nil, l)
 	end
+	checkErrors(line)
 	return out, fails
 end
 

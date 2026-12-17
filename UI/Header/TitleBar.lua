@@ -35,17 +35,11 @@ function ns.BuildTitleBar(f, face)
 	local close = f.CloseButton
 	if close then
 		F.close = close
-		local function art(setter, atlas, file)
-			if ns.HasAtlas(atlas) then
-				close[setter .. "Atlas"](close, atlas)
-			elseif close[setter .. "Texture"] then
-				close[setter .. "Texture"](close, file)
-			end
-		end
-		art("SetNormal", "RedButton-Exit", "Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
-		art("SetPushed", "RedButton-exit-pressed", "Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
-		art("SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
-		art("SetDisabled", "RedButton-Exit-Disabled", "Interface\\Buttons\\UI-Panel-MinimizeButton-Disabled")
+		ns.ButtonArt(close, "SetNormal", "RedButton-Exit", "Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
+		ns.ButtonArt(close, "SetPushed", "RedButton-exit-pressed", "Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
+		ns.ButtonArt(close, "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
+		ns.ButtonArt(close, "SetDisabled", "RedButton-Exit-Disabled",
+			"Interface\\Buttons\\UI-Panel-MinimizeButton-Disabled")
 		ns.PlaceBox(close, f, L.close)
 		close:SetScript("OnClick", function()
 			ns.Hide()
@@ -56,8 +50,8 @@ end
 ----------------------------------------
 -- The ring over the list's header
 ----------------------------------------
--- The list's header runs under the ring, so the book gets its own frame over the panes (ns.ApplyLevels: L+13), cut to
--- the ring's hole (Layout `ring`); in Classic the NineSlice's portrait corner and its gild go with it.
+-- The list's header runs under the ring, so the book gets its own frame over the panes and the border (ns.ApplyLevels:
+-- L+26), cut to the ring's hole (Layout `ring`); the NineSlice's portrait corner and its gild go with it.
 function ns.BuildRing(f)
 	local ring = CreateFrame("Frame", nil, f)
 	F.ring = ring
@@ -105,9 +99,7 @@ function ns.BuildCog()
 		ns.Tip(self, "Options")
 	end)
 	cog:SetScript("OnLeave", GameTooltip_Hide)
-	cog:SetScript("OnClick", function(self)
-		if ns.OpenIdeaMenu then
-			ns.OpenIdeaMenu(self)
-		end
+	cog:SetScript("OnClick", function()
+		ns.ToggleOptions() -- the settings window beside the log (UI/Options/; the user's pick, 15 Dec 2026)
 	end)
 end
