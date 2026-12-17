@@ -70,7 +70,7 @@ T.test("the ideas: Drop cap alone, on by default; a bad saved value falls back t
 		T.eq(ns.IDEA_APPLY.spark, nil, "a saved switch for the dropped spark is ignored")
 		T.eq(CleanQuestLogDB.ideas.dropcap, true, "a saved non-boolean falls back to on")
 		T.eq(CleanQuestLogDB.ideas.search, nil, "a retired idea's saved switch dropped")
-		T.eq(CleanQuestLogDB.schema, 1)
+		T.eq(CleanQuestLogDB.schema, 2)
 		ns = open(6184, { ideas = { dropcap = false } })
 		T.eq(ns.Idea("dropcap"), false, "a saved false stays")
 	end)

@@ -85,8 +85,8 @@ The first four are taint traps: each breaks the map or Esc.
 - Forever's log is the map's side panel `QuestMapFrame`. Only the game's secure code may shut it (no C API does;
   `C_Map.OpenWorldMap` only shows the map); our `HideUIPanel` doesn't taint but is refused in combat (13-15 Dec;
   `MapDockPanel.lua`).
-- Zooming, minimising or maximising the map from add-on code taints its canvas for the session; pins shown in combat
-  then call the protected `SetPassThroughButtons` tainted (14 Dec; `MapDock.lua`).
+- Zooming, minimising or maximising the map from add-on code taints its canvas all session (so does a `SetCVar`
+  it hears while shown); pins shown in combat call `SetPassThroughButtons` tainted (14, 17 Dec).
 - `PingQuestID` and a data provider's `PingPin` acquire pins from the calling code (14 Dec; `MapPing.lua`).
 - `RegisterGameMenuEscHandler` runs its `table.sort` in our code, so the game's Esc handlers run tainted
   (`SpellStopCasting` refused); Esc is a catcher in `UISpecialFrames` (14 Dec; `App/Keys.lua`).

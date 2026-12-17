@@ -23,6 +23,7 @@ Core\Scroll.lua
 Core\Rules.lua
 Core\QuestColors.lua
 Settings\Settings.lua
+Settings\MapChoice.lua
 Settings\Ideas.lua
 Data\Snapshot.lua
 Data\SnapshotLive.lua
@@ -52,6 +53,8 @@ UI\Frame\MapDockWatch.lua
 UI\Frame\MapDockOnce.lua
 UI\Frame\MapMarks.lua
 UI\Frame\MapPing.lua
+UI\Frame\MapAskArt.lua
+UI\Frame\MapAsk.lua
 UI\Header\TitleBar.lua
 UI\Header\Search.lua
 UI\Header\Toolbar.lua
@@ -98,6 +101,7 @@ UI\Popups\Abandon.lua
 UI\Popups\Toast.lua
 UI\Options\OptionsKit.lua
 UI\Options\OptionsControls.lua
+UI\Options\OptionsMapIcons.lua
 UI\Options\OptionsPages.lua
 UI\Options\OptionsDock.lua
 UI\Options\OptionsBars.lua
@@ -106,4 +110,5 @@ App\Lifecycle.lua
 App\Keys.lua
 App\Redirect.lua
 App\Boot.lua
+App\MapChoice.lua
 App\Check.lua

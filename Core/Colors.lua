@@ -188,6 +188,11 @@ ns.C = {
 	-- the glows' alphas: the pick's at rest, full (`pulse`) while a tracker click's pulse plays (the user's picks, 16 Dec
 	-- 2026: "stays, faint", 70%); a hovered row's
 	markGlowAlpha = { pick = 0.7, pulse = 1, hover = 0.7 },
+	-- The map-icons question (UI/Frame/MapAsk.lua; its prototype, 17 Dec 2026): the dim over the map, the help line,
+	-- a card's rim (rest, hover; picked: the game's gold), its lines and the warning that a pick reaches every
+	-- character, the Recommended tag's words (on gold) and "Not now"
+	askDim = { 0, 0, 0, 0.74 }, askHelp = hex("e6e6e6"), askRim = hex("6b5a3c"), askRimHot = hex("c9a54a"),
+	askDesc = hex("cfcfcf"), askWarn = hex("ff9a5a"), askTag = hex("1a1000"), askLater = hex("cfcfcf"),
 
 ----------------------------------------
 -- Popups

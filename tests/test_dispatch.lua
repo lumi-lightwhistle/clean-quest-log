@@ -34,6 +34,9 @@ local TABLE_ORDER = { "ns", "Snapshot", "Snapshot.Details", "Abandon", "Input" }
 
 -- Each multi-handler event's steps: a title and what fires it; prep runs first, unrecorded.
 local STEPS = {
+	PLAYER_LOGIN = { { title = "PLAYER_LOGIN (the build, then the map-icons choice for this character)", fire = function()
+		WOW.Fire("PLAYER_LOGIN")
+	end } },
 	PLAYER_LEVEL_UP = { { title = "PLAYER_LEVEL_UP 57", fire = function()
 		WOW.Fire("PLAYER_LEVEL_UP", 57)
 	end } },

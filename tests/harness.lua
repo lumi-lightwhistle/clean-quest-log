@@ -45,6 +45,13 @@ end
 -- one that records ns.On's registrations).
 function T.Load(opts)
 	opts = opts or {}
+	-- The map-icons question (App/MapChoice.lua) waits for its own suite (opts.ask): elsewhere the account has answered
+	if not opts.ask then
+		opts.db = opts.db or {}
+		if opts.db.mapChoice == nil and opts.db.mapAsked == nil then
+			opts.db.mapAsked = true
+		end
+	end
 	CleanQuestLogDB = opts.db
 	CleanQuestLogCharDB = opts.cdb
 	local ns = opts.ns or {}
@@ -90,6 +97,7 @@ function T.Load(opts)
 	end
 	WOW.Fire("ADDON_LOADED", "CleanQuestLog")
 	if not opts.noLogin then
+		WOW.Fire("VARIABLES_LOADED") -- the character's CVars in (App/MapChoice.lua waits for both)
 		WOW.Fire("PLAYER_LOGIN")
 	end
 	return ns

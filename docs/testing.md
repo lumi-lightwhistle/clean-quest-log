@@ -65,6 +65,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, a locked map in combat |
 | marks | the docked map: Questie / Blizzard / Both, no doubling, zone |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
+| mapchoice | the map-icons question: who is asked, a pick's three writes, other characters, Choose again |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
 | maprules | the quest's places, pure: goals to objectives, zones |
 | overview | the chain panel's tabs (Overview, Route, Rewards, XP & rep), their rules |

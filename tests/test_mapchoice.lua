@@ -1,0 +1,384 @@
+-- mapchoice: the map-icons question (App/MapChoice.lua, Settings/MapChoice.lua, UI/Frame/MapAsk.lua, MapAskArt.lua,
+-- UI/Options/OptionsMapIcons.lua; the user's plan, 17 Dec 2026, docs/decisions/app.md). Who is asked: the first
+-- player with Questie, at the first open (two cards, Questie only recommended); Not now asks again at the next open;
+-- not a player saved before the question (schema 1), not without Questie (asked once Questie is there). What a pick
+-- does: the account's choice, CQL's areas, Questie's map icons (its shared switch), this character's Quest Objectives
+-- (questPOI) written once, after combat and with the world map shut. Every other character applies the newest pick
+-- once at login; one whose player changed Quest Objectives is never written again, and Options > Map says so; Choose
+-- again shows three cards and applies here. The saved keys held to their kinds; the cards' pictures.
+
+local writes, toggles
+
+-- The game's CVars as a log of writes; questPOI starts at `poi`.
+local function cvars(poi)
+	writes = {}
+	SetCVar = function(k, v)
+		writes[#writes + 1] = k .. "=" .. tostring(v)
+		WOW.cvars[k] = tostring(v)
+	end
+	WOW.cvars.questPOI = poi or "1"
+end
+
+-- Questie with its profile (map icons `icons`) and QuestieQuest:ToggleNotes recorded.
+local function questie(icons)
+	local F = T.FakeQuestie()
+	Questie.db = { profile = { enabled = true, enableMapIcons = icons ~= false } }
+	toggles = {}
+	local old = QuestieLoader.ImportModule
+	QuestieLoader.ImportModule = function(self, name)
+		if name == "QuestieQuest" then
+			return { ToggleNotes = function(_, on)
+				toggles[#toggles + 1] = on
+			end }
+		end
+		return old(self, name)
+	end
+	return F
+end
+
+local function load(db, cdb, opts)
+	opts = opts or {}
+	T.MockLog()
+	cvars(opts.poi)
+	if not opts.noQuestie then
+		questie(opts.icons)
+	end
+	return T.Load({ db = db, cdb = cdb or { selected = 6184 }, ask = true, noLogin = opts.noLogin })
+end
+
+local function open(ns)
+	ns.Show()
+	WOW.Advance(0.3)
+	return ns.F.mapAsk
+end
+
+local function shut(ns)
+	ns.Hide()
+	WOW.Advance(0.1)
+end
+
+local function asking(ns)
+	return ns.F.mapAsk ~= nil and ns.F.mapAsk:IsShown()
+end
+
+local function kinds(ask)
+	local out = {}
+	for _, c in ipairs(ask.cards) do
+		if c:IsShown() then
+			out[#out + 1] = c.kind
+		end
+	end
+	return table.concat(out, ",")
+end
+
+local function cardOf(ask, kind)
+	for _, c in ipairs(ask.cards) do
+		if c:IsShown() and c.kind == kind then
+			return c
+		end
+	end
+	T.fail("no card " .. kind)
+end
+
+----------------------------------------
+-- Who is asked
+----------------------------------------
+T.test("a first player with Questie: asked at the first open; two cards, Questie only recommended and picked", function()
+	local ns = load(nil, nil, { icons = false })
+	T.eq(ns.db.schema, 2, "the new schema saved")
+	T.eq(ns.db.mapAsked, nil, "a new save: not asked yet")
+	local ask = open(ns)
+	T.ok(asking(ns), "the question shows over the map")
+	T.eq(kinds(ask), "questie,bz", "two cards: Questie only, then Blizzard only")
+	T.ok(ask.cards[1].tag and ask.cards[1].tag.text:GetText() == "Recommended", "Questie only is recommended")
+	T.eq(ask.sel, "questie", "and picked")
+	T.eq(ask.use.label:GetText(), "Use Questie only")
+	T.eq(ask.later.label:GetText(), "Not now")
+	T.eq(ask:GetParent(), UIParent, "not the window's child (one never draws above the window's strata)")
+	T.eq(ask:GetFrameStrata(), "HIGH", "a strata over the window's, so over the docked map and the chain drawer")
+	T.eq(ns.frame:GetFrameStrata(), "MEDIUM")
+	T.ok(cardOf(ask, "bz").warn:GetText():find("off: all characters"), "Blizzard only warns: every character")
+	T.eq(#writes, 0, "nothing written before a pick")
+	T.eq(Questie.db.profile.enableMapIcons, false, "Questie's switch untouched")
+	T.eq(ns.MapChoice(), nil)
+end)
+
+T.test("Not now: nothing changes; asked again at the next open, not twice in one", function()
+	local ns = load(nil, nil)
+	local ask = open(ns)
+	ask.later:Click()
+	T.ok(not asking(ns), "gone")
+	T.eq(ns.MapChoice(), nil, "no pick")
+	T.eq(ns.db.mapAsked, nil, "still to ask")
+	T.eq(#writes, 0)
+	ns.MapIcons.OnShow() -- a second open hook while it shows: one question
+	WOW.Advance(0.3)
+	shut(ns)
+	open(ns)
+	T.ok(asking(ns), "asked again at the next open")
+end)
+
+T.test("a player saved before the question (schema 1): never asked, nothing changes; Choose again still there", function()
+	local ns = load({ schema = 1, mapAreas = "both" }, nil, { poi = "0" })
+	T.eq(ns.db.mapAsked, true, "marked as asked")
+	T.eq(ns.db.schema, 2)
+	open(ns)
+	T.ok(not asking(ns), "no question")
+	T.eq(ns.MapAreas(), "both", "their areas kept")
+	T.eq(#writes, 0, "Quest Objectives untouched")
+	T.eq(ns.MapIcons.CharDiffers(), false, "no pick: nothing to differ from")
+	T.ok(ns.ShowMapAsk("again"), "Choose again shows the question")
+	T.eq(kinds(ns.F.mapAsk), "questie,bz,both", "three cards")
+	T.eq(ns.F.mapAsk.later.label:GetText(), "Cancel")
+	ns.F.mapAsk.later:Click()
+	T.eq(ns.MapChoice(), nil, "Cancel changes nothing")
+end)
+
+T.test("no Questie: no question; Questie installed later: asked at the next open", function()
+	local ns = load(nil, nil, { noQuestie = true })
+	open(ns)
+	T.ok(not asking(ns), "no question without Questie")
+	T.eq(ns.db.mapAsked, nil, "and none recorded")
+	shut(ns)
+	questie()
+	open(ns)
+	T.ok(asking(ns), "Questie there: asked")
+end)
+
+T.test("the window shut with the question up: it goes too, and the next open asks afresh", function()
+	local ns = load(nil, nil)
+	open(ns)
+	shut(ns)
+	T.ok(not ns.F.mapAsk:IsShown(), "shut with the window")
+	open(ns)
+	T.ok(asking(ns), "asked again, laid out afresh")
+	shut(ns)
+	ns.Show()
+	ns.ShowMapAsk("again")
+	shut(ns)
+	open(ns)
+	T.eq(kinds(ns.F.mapAsk), "questie,bz", "a Choose again left open doesn't come back: the first question does")
+end)
+
+----------------------------------------
+-- A pick
+----------------------------------------
+T.test("Questie only: CQL's areas, Questie's icons on, this character's Quest Objectives off; asked no more", function()
+	local ns = load({ mapAreas = "bz" }, nil, { icons = false, poi = "1" })
+	local ask = open(ns)
+	ask.use:Click()
+	T.ok(not asking(ns), "gone")
+	T.eq(ns.MapChoice(), "questie")
+	T.eq(ns.db.mapChoiceN, 1, "the first pick")
+	T.eq(ns.MapAreas(), "questie", "CQL's areas")
+	T.eq(Questie.db.profile.enableMapIcons, true, "Questie's map icons on")
+	T.same(toggles, { true }, "through Questie's own ToggleNotes")
+	T.same(writes, { "questPOI=0" }, "Quest Objectives off, once")
+	T.eq(ns.cdb.poiN, 1)
+	T.eq(ns.cdb.poiSet, "0")
+	shut(ns)
+	open(ns)
+	T.ok(not asking(ns), "not asked again")
+end)
+
+T.test("Blizzard only: Questie's icons off (all characters), the game's areas, Quest Objectives on", function()
+	local ns = load(nil, nil, { poi = "0" })
+	local ask = open(ns)
+	cardOf(ask, "bz"):Click()
+	T.eq(ask.use.label:GetText(), "Use Blizzard only", "the button names the card")
+	ask.use:Click()
+	T.eq(ns.MapAreas(), "bz")
+	T.eq(Questie.db.profile.enableMapIcons, false)
+	T.same(toggles, { false })
+	T.same(writes, { "questPOI=1" })
+	-- the same pick again from Options writes nothing new (already so)
+	ns.MapIcons.Pick("bz")
+	T.same(toggles, { false }, "Questie's switch already off: left")
+	T.same(writes, { "questPOI=1" }, "Quest Objectives already on: left")
+	T.eq(ns.db.mapChoiceN, 2, "a second pick")
+end)
+
+T.test("the write waits for combat's end and the world map to shut; then once", function()
+	local ns = load(nil, nil, { poi = "1" })
+	local map = CreateFrame("Frame", "WorldMapFrame", UIParent)
+	map:Show()
+	WOW.lockdown = true
+	ns.MapIcons.Pick("questie")
+	T.eq(#writes, 0, "not in combat")
+	T.eq(ns.MapIcons.CharDiffers(), false, "Options: no note while it waits")
+	WOW.lockdown = false
+	WOW.Advance(1)
+	T.eq(#writes, 0, "not while the map shows (its pins would refresh tainted)")
+	map:Hide()
+	WOW.Advance(1)
+	T.same(writes, { "questPOI=0" }, "written once both are clear")
+	WOW.Advance(2)
+	T.eq(#writes, 1, "and no more")
+	rawset(_G, "WorldMapFrame", nil)
+end)
+
+----------------------------------------
+-- Other characters
+----------------------------------------
+T.test("another character: no question; the account's pick applied once at its login; a newer pick once more", function()
+	local db = { mapChoice = "questie", mapChoiceN = 1 }
+	local ns = load(db, { selected = 6184 }, { poi = "1" })
+	T.same(writes, { "questPOI=0" }, "applied at login")
+	T.eq(ns.cdb.poiN, 1)
+	open(ns)
+	T.ok(not asking(ns), "no question")
+	local cdb = ns.cdb
+	ns = load(db, cdb, { poi = "0" })
+	T.eq(#writes, 0, "the next login: already applied")
+	db.mapChoice, db.mapChoiceN = "bz", 2 -- picked on another character
+	ns = load(db, cdb, { poi = "0" })
+	T.same(writes, { "questPOI=1" }, "the newer pick, once")
+	T.eq(ns.cdb.poiN, 2)
+end)
+
+T.test("a character whose player changed Quest Objectives: never written; Options notes it; Choose again sets it",
+	function()
+		local db = { mapChoice = "questie", mapChoiceN = 2 }
+		local ns = load(db, { selected = 6184, poiN = 1, poiSet = "0" }, { poi = "1" })
+		T.eq(#writes, 0, "theirs: not written, even for a newer pick")
+		T.eq(ns.cdb.poiOwn, true, "kept as theirs")
+		T.eq(ns.MapIcons.CharDiffers(), true)
+		ns = load(db, ns.cdb, { poi = "1" })
+		T.eq(#writes, 0, "and not at the next login")
+		open(ns)
+		ns.F.cog:Click()
+		WOW.Advance(0.1)
+		for _, b in ipairs(ns.F.options.nav) do
+			if b.label:GetText() == "Map" then
+				b:Click()
+			end
+		end
+		local r = T.SettingRow(ns, "Quest icons on the map") or T.fail("no row")
+		T.eq(r.now:GetText(), "Questie only", "the account's pick")
+		T.ok(r.note:IsShown(), "the quiet note: not on this character")
+		r.btn:Click()
+		local ask = ns.F.mapAsk
+		T.ok(asking(ns), "Choose again: the question")
+		T.eq(kinds(ask), "questie,bz,both")
+		T.eq(ask.sel, "questie", "the account's pick picked")
+		ask.use:Click()
+		T.same(writes, { "questPOI=0" }, "picked here: written here")
+		T.eq(ns.cdb.poiOwn, nil, "no longer theirs")
+		T.eq(ns.db.mapChoiceN, 3)
+		T.ok(not r.note:IsShown(), "the note gone")
+	end)
+
+T.test("Both, from Choose again: Questie's icons and Quest Objectives on", function()
+	local ns = load({ mapChoice = "questie", mapChoiceN = 1 }, { selected = 6184, poiN = 1, poiSet = "0" },
+		{ icons = true, poi = "0" })
+	open(ns)
+	ns.ShowMapAsk("again")
+	cardOf(ns.F.mapAsk, "both"):Click()
+	ns.F.mapAsk.use:Click()
+	T.eq(ns.MapAreas(), "both")
+	T.eq(Questie.db.profile.enableMapIcons, true)
+	T.same(toggles, {}, "already on")
+	T.same(writes, { "questPOI=1" })
+end)
+
+T.test("a character without Questie: the account's pick waits (not applied, not counted); applied once it's there",
+	function()
+		local db = { mapChoice = "questie", mapChoiceN = 1 }
+		local ns = load(db, { selected = 6184 }, { poi = "1", noQuestie = true })
+		T.eq(#writes, 0, "Questie only without Questie would leave no quest icons at all")
+		T.eq(ns.cdb.poiN, nil, "not counted as applied")
+		ns = load(db, ns.cdb, { poi = "1" })
+		T.same(writes, { "questPOI=0" }, "Questie loaded: applied")
+	end)
+
+T.test("login: the character's CVars read once both PLAYER_LOGIN and VARIABLES_LOADED have come, in either order",
+	function()
+		local db = { mapChoice = "bz", mapChoiceN = 1 }
+		load(db, { selected = 6184 }, { poi = "0", noLogin = true })
+		WOW.Fire("PLAYER_LOGIN")
+		T.eq(#writes, 0, "not before the CVars are in")
+		WOW.Fire("VARIABLES_LOADED")
+		T.same(writes, { "questPOI=1" }, "then once")
+		WOW.Fire("VARIABLES_LOADED")
+		T.eq(#writes, 1, "and only once")
+	end)
+
+T.test("a pick made on a character that was the player's survives a /reload before its write", function()
+	local db = { mapChoice = "questie", mapChoiceN = 1 }
+	local ns = load(db, { selected = 6184, poiN = 1, poiSet = "0" }, { poi = "1" })
+	T.eq(ns.cdb.poiOwn, true)
+	local map = CreateFrame("Frame", "WorldMapFrame", UIParent)
+	map:Show()
+	ns.MapIcons.Pick("questie")
+	T.eq(#writes, 0, "waits for the map")
+	T.eq(ns.cdb.poiOwn, nil, "picked here: ours again at once")
+	rawset(_G, "WorldMapFrame", nil)
+	ns = load(db, ns.cdb, { poi = "1" }) -- a /reload with the log open
+	T.same(writes, { "questPOI=0" }, "the pick applied at the next login")
+end)
+
+----------------------------------------
+-- Saved values
+----------------------------------------
+T.test("the saved keys held to their kinds", function()
+	local ns = load({ mapChoice = "odd", mapChoiceN = "x", mapAsked = "yes" },
+		{ selected = 6184, poiN = "a", poiSet = "2", poiOwn = 1 })
+	T.eq(ns.db.mapChoice, nil)
+	T.eq(ns.db.mapChoiceN, nil)
+	T.eq(ns.db.mapAsked, nil)
+	T.eq(ns.cdb.poiN, nil)
+	T.eq(ns.cdb.poiSet, nil)
+	T.eq(ns.cdb.poiOwn, nil)
+	ns = load({ mapChoice = "bz" })
+	T.eq(ns.db.mapChoiceN, 1, "a pick with no count: the first")
+end)
+
+----------------------------------------
+-- The cards' pictures
+----------------------------------------
+T.test("the cards: the zone's own art cut round the quest; Questie's icons, the game's pins, or both; one ping", function()
+	local ns = load(nil, nil)
+	local ui = 1447
+	WOW.mapArt[ui] = { layer = { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 },
+		tiles = { 11, 12, 13, 14, 21, 22, 23, 24, 31, 32, 33, 34 } }
+	WOW.questsOnMap[ui] = { 6184, 2741 }
+	local frames = {}
+	for i, p in ipairs({ { 6184, 50, 50 }, { 6184, 52, 48 }, { 9999, 10, 10 }, { 6184, 60, 60, mini = true } }) do
+		local f = CreateFrame("Frame", "QuestieFrameMC" .. i, UIParent)
+		f.data, f.UiMapID, f.x, f.y, f.miniMapIcon = { Id = p[1] }, ui, p[2], p[3], p.mini
+		f.texture = f:CreateTexture()
+		f.texture:SetTexture("Interface\\AddOns\\Questie\\Icons\\slay.blp")
+		frames[p[1]] = frames[p[1]] or {}
+		table.insert(frames[p[1]], "QuestieFrameMC" .. i)
+	end
+	local old = QuestieLoader.ImportModule
+	QuestieLoader.ImportModule = function(self, name)
+		if name == "QuestieMap" then
+			return { questIdFrames = frames }
+		end
+		return old(self, name)
+	end
+	ns.Show()
+	ns.MapContext = function()
+		return { ui = ui }
+	end
+	ns.ShowMapAsk("again")
+	local ask = ns.F.mapAsk
+	local function shown(list)
+		local n = 0
+		for _, t in ipairs(list or {}) do
+			n = n + (t:IsShown() and 1 or 0)
+		end
+		return n
+	end
+	local q, b, both = cardOf(ask, "questie"), cardOf(ask, "bz"), cardOf(ask, "both")
+	T.eq(shown(q.icons), 3, "Questie only: Questie's three world-map icons (not its minimap one)")
+	T.eq(shown(b.icons), 2, "Blizzard only: the game's two pins")
+	T.eq(shown(both.icons), 5, "Both: all five")
+	-- the crop: 205 x 135 of the 697 x 465 map box, round the picked quest's first spot (0.5, 0.5)
+	local tiles = shown(q.tiles)
+	T.ok(tiles >= 1 and tiles <= 4, "only the tiles that meet the crop (" .. tiles .. ")")
+	T.ok(q.ringAt and q.ringAt.x == 0.5, "Questie only rings the picked quest's spot")
+	T.ok(b.ringAt ~= nil, "Blizzard only rings the game's pin for it")
+	T.ok(q.blink:IsPlaying(), "the ping plays")
+end)

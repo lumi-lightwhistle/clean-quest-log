@@ -1,8 +1,8 @@
--- Clean Quest Log: saved settings and their schema. This file is the only writer of ns.db / ns.cdb:
--- the other areas save through the small setters below.
+-- Clean Quest Log: saved settings and their schema. This file (with Settings/MapChoice.lua, the map-icons choice) is
+-- the only writer of ns.db / ns.cdb: the other areas save through the small setters below.
 local _, ns = ...
 
-ns.SCHEMA = 1
+ns.SCHEMA = 2 -- 2: the map-icons question (17 Dec 2026); a save at 1 is a player from before it
 
 -- What shows the picked and the hovered quests' areas on the docked map (UI/Frame/MapMarks.lua): "questie" (our glow on
 -- Questie's spawn points; the default with Questie), "bz" (the game's own area, where it has one) or "both".
@@ -116,6 +116,7 @@ local function loadChar()
 		end
 	end
 	cdb.heldCVars = nil
+	ns.ValidateMapChoiceChar(cdb)
 	CleanQuestLogCharDB = cdb
 	ns.cdb = cdb
 end
@@ -127,6 +128,7 @@ function ns.LoadSettings()
 	end
 	migrate(db)
 	validate(db)
+	ns.ValidateMapChoice(db) -- Settings/MapChoice.lua; reads the schema saved before this one
 	db.schema = ns.SCHEMA
 	CleanQuestLogDB = db
 	ns.db = db

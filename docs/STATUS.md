@@ -8,7 +8,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   only parked off-screen (taint: `docs/decisions/map.md`). MM2 (e19934e): the chain over the map (`MapChain.lua`).
   LR (7e8822b): Lumi's mode removed. MM3 (eecf463): Blizzard's list bars, details, rewards block. MM4 (ecc6e6a,
   ec0a9cb): `MapMarks.lua` at the quest-blob level, the game's own area only. Swap (b28d91a): the quest replaces the list
-  (the only way since 17 Dec).
+  (17 Dec).
 - In game: Swap's motion and presses; quest areas; the XP bar (the
   game's look, earned + ready only); edges and level (crumbs only, headers 28.47);
   page picks; turn-in/chain lines, one Esc (`ns.Stack`); focus and hover (`RowFocus.lua`, `RowInput.lua`); the
@@ -18,6 +18,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - 17 Dec, in game: Back shuts the chain, right-click Back (frame.md); the chain line pressed (page.md); Auto-open
   chains, the map's chain button gone, Back bar's tip (chain.md; perf: +55 widget calls, once). Settings: 12 gone.
 - 17 Dec: the list's XP gone; rows' party pill (party.md), in game with test members (solo; no real group).
+- 17 Dec: the map-icons question (decisions/app.md); in game: picks, Choose again.
 
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
 - Built: SP1-4, SP6 (1d8ddae), SP7, ST2-ST4, CO1-CO3, CO4 (0bd3f0f), CO5 (f8ea912), AR1, AR3 (not the plate), DO1-DO5, TT1-TT4, TT6; idle: 192 to 6 API calls/s.

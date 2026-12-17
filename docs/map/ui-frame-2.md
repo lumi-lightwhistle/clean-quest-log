@@ -21,3 +21,18 @@ the turn-in on Map mode's docked map (the turn-in click round, 14 Dec 2026). The
 - **Drawing** L216: hideFrom L218, draw L229, hide L270
 - **The watch** L279: stop L281, P.Tick L295, ns.PingTurnin L320
 - **A tracker click's pulse (the tracker ping round, 16 Dec 2026)** L338: P.Pulse L343, ns.PulseQuest L379, P.Stop (= stop) L394
+
+## UI/Frame/MapAskArt.lua (218 lines)
+the map-icons question's card pictures (UI/Frame/MapAsk.lua; the user's plan and its prototype, 17 Dec 2026, docs/decisions/app.md): each card a 1:1 crop of the
+  zone's own map art round the picked quest, with the icons that pick would show there: Questie's (read from its map frames, as...
+- **(top)** L1: ns.MapAskArt (= A) L11
+- **What each pick shows** L17: A.QuestieIcons L21, A.GamePins L52
+- **A card's picture** L72: pooled L74, hideFrom L85, crop L93, drawArt L102, place L126, A.Draw L134
+- **The ping** L168: A.MakeRing L170, A.Ping L209
+
+## UI/Frame/MapAsk.lua (235 lines)
+the map-icons question over the docked map (the user's plan and its prototype, 17 Dec 2026, docs/decisions/app.md "Map icons: the first-open question"; the
+  logic, App/MapChoice.lua). The map box dimmed, "How should quests show on your map?" and picture cards (UI/Frame/MapAskArt.lua): at the...
+F: mapAsk
+- **Building (once, on first use)** L25: rim L27, pick L38, makeCard L46, build L95
+- **Showing** L143: layout L145, mapNow L185, ns.ShowMapAsk L196, ns.HideMapAsk L226, ns.MapAskShown L233

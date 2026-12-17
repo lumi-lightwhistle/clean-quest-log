@@ -23,6 +23,7 @@ local function artLayer(ui)
 	end
 	return info, tex
 end
+ns.MapArtLayer = artLayer -- the map-icons question's card pictures (UI/Frame/MapAskArt.lua)
 
 local function hasArt(ui)
 	return artLayer(ui) ~= nil

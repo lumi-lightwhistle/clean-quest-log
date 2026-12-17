@@ -466,9 +466,7 @@ def lint_testnames(addon, tests):
 # that no longer applies fails too, so the lists hold only live exceptions. "Found 16 Dec 2026" entries were in the
 # repo when the lints arrived: listed for the user, who decides whether they go.
 ART_ALLOW = {}  # a Media/ texture's stem: why no add-on Lua names it (a name built at runtime)
-SAVED_ALLOW = {  # a saved key (ideas.<key> for an idea): why no add-on code reads it
-    "schema": "the saved variables' version (AGENTS.md: the schema keeps its name): read when a migration needs it",
-}
+SAVED_ALLOW = {}  # a saved key (ideas.<key> for an idea): why no add-on code reads it
 UNUSED_ALLOW = {  # an ns function: why nothing in the add-on calls it
     "ScrollDrawer": "a test hook: the chainrows suite scrolls the chain with it",
     "ScrollPage": "a test hook: the details, ideas and pagefx suites scroll the page with it",

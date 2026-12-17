@@ -68,6 +68,12 @@ ns.OPTION_PAGES = {
 		} },
 	} },
 	{ name = "Map", note = "The game's world map, beside your quests", group = "parts", groups = {
+		{ t = "Quest icons", rows = {
+			-- UI/Options/OptionsMapIcons.lua: the account's pick and "Choose again" (the first-open question's cards)
+			{ kind = "icons", label = "Quest icons on the map",
+				note = "Questie's, the game's or both", light = "map",
+				questie = true, needs = QUESTIE .. ". Without it, the game's own icons show" },
+		} },
 		{ t = "Quest areas", rows = {
 			with({ kind = "choice", label = "Show quest areas with",
 				note = "Questie glows on its spawn points; Blizzard shades the area, where the game has one", light = "map",

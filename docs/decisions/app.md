@@ -110,3 +110,22 @@ window covered our frame while the map, its pins, the chain button, the breadcru
   run tainted; in game every Esc was refused (`SpellStopCasting`, `SpellStopTargeting`, "CleanQuestLog has been blocked").
 - The game shutting the docked map in any way (M on a windowed map, Esc, another panel) closes our window too
   (`MapDockWatch.lua`); no note. M on a maximisable map still maximises it and our window steps aside (as before).
+
+## Map icons: the first-open question (17 Dec 2026; the user, via the top session)
+Prototype: https://claude.ai/artifact/WaxmMeLCue3u3ndtURenkn (the user found a silent first-load pick confusing and
+asked for a question over the map). Built: `App/MapChoice.lua`, `Settings/MapChoice.lua`, `UI/Frame/MapAsk*.lua`,
+`UI/Options/OptionsMapIcons.lua`; suite mapchoice.
+- Asked once, at the first log open with Questie loaded: "Questie only" (Recommended) or "Blizzard only", each card a
+  1:1 crop of the zone's art with that pick's icons and the map's ping; "Not now" changes nothing and asks again at the
+  next open. Options > Map's "Choose again" shows three cards (with Both). No Questie: no question (asked once it's there).
+- A pick is the account's: CQL's quest areas, Questie's map icons (one switch for every character; the cards say so)
+  and this character's Quest Objectives (`questPOI`, saved per character). Questie only = Questie's on, Quest
+  Objectives off; Blizzard only = the reverse; Both = both on.
+- Every other character applies the newest pick to its own Quest Objectives once, at its next login. A character whose
+  player changed Quest Objectives is never written again (Options > Map: "Not on this character"); a pick made on it
+  applies there. A character without Questie waits until it has it.
+- Players saved before the question (schema 1, the user too): never asked, nothing changes; Choose again is there.
+- CQL writes `questPOI` (the user overrode the "point at the map's filter" recommendation): only out of combat, only
+  with the world map shut (its data providers hear `CVAR_UPDATE` inside our call and would re-acquire their pins
+  tainted: the `SetPassThroughButtons` trap, quirks.md), once per pick per character, waiting (0.5 s checks) until both
+  hold.
