@@ -16,8 +16,10 @@ local function setup(opts)
 	if opts.noLoad then
 		C_QuestLog.RequestLoadQuestByID = nil
 	end
-	-- the rewards in the page's flow (these tests read the details; the pinned block: tests/test_looks.lua)
-	local ns = T.Load({ db = { mapRwPin = opts.pin or "flow" }, cdb = { selected = opts.sel or ID } })
+	-- the rewards in the page's flow, where a block goes that fits no pinned step (no room for the pin here): these
+	-- tests read the details (the pinned block: tests/test_looks.lua)
+	local ns = T.Load({ cdb = { selected = opts.sel or ID } })
+	ns.Layout.rw.pin.share = 0
 	return ns, q
 end
 
@@ -502,7 +504,8 @@ T.test("the reputation medallion can be turned off (the user, 15 Dec 2026): save
 	ns.SetRepMedal(false)
 	T.eq(CleanQuestLogDB.repMedal, false, "saved")
 	T.eq(medals(ns.F.pageBlocks.medals), "other other", "gone from the flow")
-	ns.SetMapRwPin("pin")
+	ns.Layout.rw.pin.share = 0.5 -- room for the pin again
+	ns.RenderPage()
 	T.eq(medals(ns.F.rwPin.B.medals), "other other", "and from the pinned block")
 	ns.SetRepMedal(true)
 	T.eq(medals(ns.F.rwPin.B.medals), "other other rep", "back")

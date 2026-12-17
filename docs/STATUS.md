@@ -13,7 +13,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   game's look, earned + ready only); edges and level (crumbs only, headers 28.47);
   page picks; turn-in/chain lines, one Esc (`ns.Stack`); focus and hover (`RowFocus.lua`, `RowInput.lua`); the
   settings window (`UI/Options/`, CQT's style; not: map overlap at 120%); all roads (`R.Route`, `MapDockPanel.lua`).
-- Not in game: rewards (medallions 24, pinned on a plate, soft rules, rep switch; 15 Dec); combat.
+- Rewards (17 Dec, page-rewards.md): one style, pinned, gaps 9, well rounded 4; in game but a well (no choice quest).
 - Gutters (17 Dec, decisions/list.md): bars 2 in, rows 1.5 clear, tick box 12 from the frame; in game.
 - 17 Dec, in game: Back shuts the chain; right-click Back on the quest's side (frame.md); the chain line pressed
   while open (page.md). Settings review (settings.md): 12 settings gone (11 ideas, Page style).

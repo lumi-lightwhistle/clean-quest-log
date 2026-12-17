@@ -15,8 +15,10 @@ local function open(sel, prep)
 		prep()
 	end
 	T.FakeQuestie()
-	-- the rewards in the page's flow, as these tests measure the page's stack (the pinned block: tests/test_looks.lua)
-	local ns = T.Load({ db = { mapRwPin = "flow" }, cdb = { selected = sel } })
+	-- the rewards in the page's flow, where a block goes that fits no pinned step (no room for the pin here), as these
+	-- tests measure the page's stack (the pinned block: tests/test_looks.lua)
+	local ns = T.Load({ cdb = { selected = sel } })
+	ns.Layout.rw.pin.share = 0
 	ns.Show()
 	ns.OpenSwap() -- the quest's page, in the list's place
 	return ns

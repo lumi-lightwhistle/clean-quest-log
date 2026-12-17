@@ -360,16 +360,12 @@ T.test("greyed rows: Page turn with Opening and going back None (itself never gr
 	turn.blocker:GetScript("OnLeave")(turn.blocker)
 end)
 
-T.test("without Questie: quest areas and the chain greyed, With chain unpickable, the chain page's notice", function()
+T.test("without Questie: quest areas, the reputation medallion and the chain greyed, the chain page's notice", function()
 	local ns = open(nil, true)
 	cog(ns)
 	T.ok(greyed(row(ns, "Show quest areas with")), "quest areas greyed")
 	T.eq(seg(row(ns, "Show quest areas with"), "Blizzard").fill:IsShown(), true, "Blizzard lit")
-	local rw = row(ns, "Rewards style")
-	local chain = seg(rw, "With chain")
-	T.ok(chain.na, "With chain needs Questie")
-	chain:Click()
-	T.eq(ns.MapRewards(), "cql", "not picked")
+	T.ok(greyed(row(ns, "Reputation medallion")), "the reputation medallion greyed: Questie its only source")
 	for _, label in ipairs({ "Where it opens", "Step detail", "Show it on", "Markers", "XP on each step" }) do
 		T.ok(greyed(row(ns, label)), label .. " greyed")
 	end
@@ -530,7 +526,7 @@ T.test("the light at 100% and 120% on the map, list, panel, page, rewards and ch
 			check("list", "Focusing and tracking", list, "Quest list (Back shows it)")
 			check("panel", "Opening and going back", list, "The quest, in the list's place")
 			check("page", "Drop cap", page, "Quest page")
-			check("rewards", "Rewards style", rect(F.rwPin), "Rewards")
+			check("rewards", "Reputation medallion", rect(F.rwPin), "Rewards")
 			local body = rect(F.drawerBody)
 			check("chain", "Where it opens", { l = body.l, r = body.r, t = body.t, b = map.b },
 				"Quest chain (opens here)")

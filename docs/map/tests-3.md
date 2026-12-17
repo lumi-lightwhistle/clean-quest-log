@@ -36,20 +36,20 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L479 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L501 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_ideas.lua (400 lines, 11 tests)
+### tests/test_ideas.lua (390 lines, 11 tests)
 ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the toolbar
   and the badge in build 1, Wax seal, gone with the drawer's tab in build 2, End caps and Shimmer, gone with the old XP bar in the cleanup,...
 - L61 the ideas: Drop cap alone, on by default; a bad saved value falls back to on; retired ones dropped
 - L81 the settings window's rows: saved, their part redrawn at once; the ideas keep their switches
-- L141 the settings rows keep the saved values: Keep in view, quest areas, the hover mark; the choices too
-- L186 the settings window without Questie: quest areas greyed, Blizzard's lit, none pickable; no error
-- L217 each switch re-applies only what it touches; no change, no work; a hidden window waits for its show
-- L266 Row light: the picked band in the quest's colour, a white title; the quest's hue on hover; the page fades
-- L289 Type icons: a dungeon row has its letter, no icon or word; the chip's icon and the link's
-- L307 always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines
-- L314 Chain path: the threads between the beads (Wax seal went with the tab, build 2)
-- L328 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
-- L380 all off, then Reset to defaults: every idea back, the page redrawn in one pass
+- L141 the settings rows keep the saved values: quest areas, the hover mark; the choices too
+- L176 the settings window without Questie: quest areas greyed, Blizzard's lit, none pickable; no error
+- L207 each switch re-applies only what it touches; no change, no work; a hidden window waits for its show
+- L256 Row light: the picked band in the quest's colour, a white title; the quest's hue on hover; the page fades
+- L279 Type icons: a dungeon row has its letter, no icon or word; the chip's icon and the link's
+- L297 always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines
+- L304 Chain path: the threads between the beads (Wax seal went with the tab, build 2)
+- L318 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
+- L370 all off, then Reset to defaults: every idea back, the page redrawn in one pass
 
 ### tests/test_keys.lua (173 lines, 8 tests)
 keys: the L key toggles on the right half; its override bindings wait out combat and survive it; the Esc catcher closes the popup, then the whole window (in and
@@ -122,17 +122,14 @@ live: the window follows the log while shown: the 0.5 s follow-up after events t
 - L146 the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild
 - L175 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
 
-### tests/test_looks.lua (529 lines, 11 tests)
-looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageInner, rewardsBlock, pageBlock): Map mode's looks (the settings window): the list as
-  Blizzard's bars (zone bars, POI buttons, the tick, goal rows under each quest that Up / Down skip and a click selects through), the rewards as...
-- L75 the three looks: saved, validated at load, unknown values dropped to the default
-- L98 the settings window: List style, Rewards style, Keep in view; the list redrawn at once
-- L124 Blizzard's bars: zone bars, POI buttons, the ready bang, the tick, goal rows under each quest
-- L184 Blizzard's bars: Up / Down skip the goal rows; a click on a goal row selects its quest
-- L206 an old save's Blizzard details (Page style gone, 17 Dec 2026): no drop cap, the ink rules drawn
-- L221 Blizzard's block: the band, You will receive (XP, money, items), Choose one of these
-- L256 Blizzard's, with the chain's end: the last step's items, else its XP; on the last step, the whole chain
-- L298 pinned: the block at the page's foot, the scroll area shorter by it; too short a page falls back to the flow
-- L341 ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down
-- L479 ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)
-- L516 the pin's rules: at most half, four lines kept; the step-down; rows of boxes
+### tests/test_looks.lua (422 lines, 8 tests)
+looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageBlock): Map mode's look (the settings window): the list as Blizzard's bars (zone bars, POI
+  buttons, the tick, goal rows under each quest that Up / Down skip and a click selects through), saved, validated and switched live; and...
+- L63 the list look: saved, validated at load, unknown values dropped; the rewards' old style and pin dropped
+- L85 the settings window: List style, the list redrawn at once; no reward style or pin rows
+- L108 Blizzard's bars: zone bars, POI buttons, the ready bang, the tick, goal rows under each quest
+- L168 Blizzard's bars: Up / Down skip the goal rows; a click on a goal row selects its quest
+- L190 an old save's Blizzard details (Page style gone, 17 Dec 2026): no drop cap, the ink rules drawn
+- L223 ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down
+- L372 ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)
+- L409 the pin's rules: at most half, four lines kept; the step-down; rows of boxes

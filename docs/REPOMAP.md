@@ -18,7 +18,7 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
 - **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, RowInput.lua, RowFocus.lua, ListBz.lua, Selection.lua, RowMenu.lua
 - **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageLinks.lua, PageRewards.lua, PageRewardsPin.lua,
-  PagePlate.lua, PageRewardsBz.lua, PageInk.lua, ReadAloud.lua
+  PagePlate.lua, PageInk.lua, ReadAloud.lua
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua
 - **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerSlide.lua, DrawerRules.lua
 - **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, TrayItems.lua, TabKit.lua, TrayTabs.lua, TrayLists.lua, Tray.lua,

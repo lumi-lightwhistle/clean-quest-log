@@ -41,7 +41,7 @@ pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/La
 - **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L38, L.SetWidths L53
 - **The window's height** L78: L.SetHeight L89, L.SetHeadHeight L110, L.PlateCoords L123
 
-## Core/Colors.lua (228 lines)
+## Core/Colors.lua (221 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas.
 - **(top)** L1: hex L5
@@ -50,13 +50,13 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Header** L29
 - **List** L48
 - **Page** L64
-- **Footer** L106
-- **Drawer** L129
-- **Drawer** L173
-- **Map mode's looks (MM3)** L179
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L194
-- **Popups** L204
-- **The settings window (UI/Options/)** L209
+- **Footer** L104
+- **Drawer** L127
+- **Drawer** L171
+- **Map mode's look (MM3)** L177
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L187
+- **Popups** L197
+- **The settings window (UI/Options/)** L202
 
 ## Core/Widgets.lua (360 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).

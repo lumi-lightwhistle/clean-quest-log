@@ -21,7 +21,7 @@ and also the reward below ... a wee bit of padding for the inside".
 - Fixed items: ink rows under the hollow ("ALSO" when there are choices); a lone one takes the full width.
 - No chosen-reward glow or picking: the log is read-only ("we're never going to be accepting in here").
 - The old plates and cells (`K.MakeReward`, `K.MakePlate`, pools labels / cells / plates) are gone; Blizzard's block
-  (`PageRewardsBz.lua`) keeps its own slots.
+  (`PageRewardsBz.lua`) kept its own slots until it went (One style, always pinned, 17 Dec 2026).
 
 ## The rewards pinned, bigger medallions (14 Dec 2026)
 From the playground `CQL-session-prompts/35-rewards-pin` (artifact "CQL rewards pinned"). The user: "go with recommended,
@@ -29,7 +29,7 @@ but for the medallion size, start with 24. The figure beside it, go with 12. For
 handshake. ... For the count badge, go with the big dark disk, but ensure that ... the number fits with inside of it
 comfortably."
 - Pinned is the default (db.mapRwPin "pin"; "Pin rewards to the bottom" in the cog, now for ours and Blizzard's block
-  alike; "flow" puts them back at the text's end). `UI/Page/PageRewardsPin.lua`: its own
+  alike; "flow" puts them back at the text's end). Superseded: always pinned (One style, always pinned, 17 Dec 2026). `UI/Page/PageRewardsPin.lua`: its own
   frame over the page's foot under a hairline; the scroll area (and its fade, its bar) ends above it.
 - The step-down ("Recommended"): the whole block if it fits in half the page (and the text keeps 66 above it); else the
   compact strip (medallions beside "Rewards", "CHOOSE ONE · 1 of N · ALSO k", 24 icons in rows); else the medallions
@@ -84,3 +84,27 @@ Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigge
   strip (10 + 2); the split's least page pins the medallions alone, its most the strip; the badge reads 4 (Alliance
   out); the figure's hover opens the rep tooltip. Found there: after SetItemByID on an item the client lacks, the
   tooltip ignores SetText until SetOwner again, so each fallback starts afresh.
+
+## One style, always pinned; the well's corners rounded (17 Dec 2026)
+From the playground `CQL-session-prompts/41-rewards-one-style` (artifact "CQL rewards: one style",
+https://claude.ai/artifact/7ohaXAXUVCq9akTXqMDy1X). The asks, relayed: remove Blizzard's reward style and the pin
+option, and "also remove the "With chain" option for the reward style. Our clean style is the only one: no
+reward-style setting of any kind should remain". The user's picks: "Choose-one box corners: rounded 4 / Rewards style
+setting (Blizzard, With chain): remove, ours only / Keep in view: remove, always pinned".
+- Gone: Quest page > Rewards > "Rewards style" (Clean / Blizzard / With chain, `db.mapRewards`) and "Keep in view"
+  (`db.mapRwPin`), with `UI/Page/PageRewardsBz.lua`, `Logic.BzChainEnd` (With chain's "At the chain's end" line; the
+  chain panel's Rewards tab still shows the chain's rewards), `L.bz.rw`, `L.reward`, `C.bz*` of the block and their
+  tests. Old saves load clean: both keys dropped (`Settings/Settings.lua` migrate); a Blizzard or flow save shows ours,
+  pinned. The step-down still puts a block that fits no pinned step into the text.
+- The Reputation medallion switch is greyed only without Questie (its source) now.
+- The choose-one well on the plate: its corners rounded 4 units (7.2 px at 4K; the mock rounded 3). Its fill, shades
+  and gold edge are baked into `Media/RewardWell` (`tools/make_art.py` `reward_well`), drawn nine-sliced (12 px
+  corners) in `PagePlate.lua`, as the soft hollow is; a stretched mask would bend the curve.
+- The spacing (asked: "equal spacing top and bottom" in every case, then every vertical gap shown with options; picked
+  from the playground's "Spacing", Balanced with the divider-to-loot gap 8.5). Seen: room above and below 9 (was 8.5
+  and 19.6), the heading's line (or a count's badge) to the divider 5 (was 3), the divider to the loot 8.5 (was 6),
+  "Rewards" to medallions under it 5 (was 6), the well's room above CHOOSE ONE and under its last row 9 (was 10.56),
+  the strip's label to its icons 4 (was 3); label to items 4, between rows 4, the well to ALSO 8 unchanged. Layout
+  `rw.pin` top 9.7, foot 9.4 (the gold edge's 0.7 and the bottom line's 0.4 over the seen 9), rule, loot, drop,
+  `well.top`/`bottom`, capGap; the text's own hollow keeps `rw.hollow` and the headings' gaps. The 1g 5s 90c case
+  (XP, coins, rep with a count) fits beside "Rewards"; a 1-of-6 block with coins and rep pins whole (185 of 226).

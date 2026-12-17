@@ -77,3 +77,8 @@ https://claude.ai/artifact/KZbnquCcfWhtYTyZL71b7j. The user's pick: "Use your ca
   list and page appliers went with them (`tools/names-removed.txt`).
 - Seen in the review, not changed: Mark the quest you point at showed nothing for three quests with Questie's areas
   (Questie already marks them) and with Both; Both looked the same as Blizzard on the quest tried.
+
+## Rewards style and Keep in view removed (17 Dec 2026)
+The user, relayed: remove Blizzard's reward style, "With chain" and the pin option; "no reward-style setting of any kind
+should remain". Quest page > Rewards keeps only Reputation medallion. Details and the picks: `page-rewards.md`, "One
+style, always pinned".

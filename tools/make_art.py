@@ -444,6 +444,31 @@ def reward_hollow(n=128, margin=4):
     return down(img)
 
 
+def reward_well(n=32, r=4.0):
+    """The choose-one well on the pinned rewards' plate (the dividers round's "Plate", 15 Dec 2026; its corners rounded
+    4, the user's pick, docs/decisions/page-rewards.md, 17 Dec 2026): what PagePlate.lua drew in colour
+    textures, its corners now rounded r units. A faint light fill rgba(255,226,160,.07); a shade 5.6 units under its top
+    (black .28 to clear) and 3 along each side (black .175 to clear); a 0.6 gold edge rgba(230,191,108,.45) inside its
+    border, all inside the rounded box, at the screen's 1.8 px a unit. Drawn nine-sliced: 12 px corners (6.67 units:
+    the radius and the top shade inside them), the edges and middle stretched."""
+    m, k = n * SS, 1.8
+    y, x = (np.mgrid[0:m, 0:m] + 0.5) / SS / k  # units from the texture's top-left
+    size = n / k
+    d = rrect_sdf(x, y, 0.0, 0.0, size, size, r)
+    inside = cover(d)
+    top = np.clip(1 - y / 5.6, 0, 1) * 0.28
+    side = (np.clip(1 - x / 3.0, 0, 1) + np.clip(1 - (size - x) / 3.0, 0, 1)) * 0.175
+    layers = [(hexrgb("ffe2a0"), inside * 0.07), ((0, 0, 0), inside * top), ((0, 0, 0), inside * np.minimum(side, 1)),
+              (hexrgb("e6bf6c"), inside * (d > -0.6) * 0.45)]
+    pre = np.zeros((m, m, 4))
+    for rgb, a in layers:  # "over", premultiplied
+        pre[..., :3] = pre[..., :3] * (1 - a[..., None]) + np.array(rgb, dtype=float)[None, None, :] * a[..., None]
+        pre[..., 3] = pre[..., 3] * (1 - a) + a
+    a = pre[..., 3:4]
+    img = np.concatenate([np.where(a > 1e-6, pre[..., :3] / np.maximum(a, 1e-6), 0.0), a], axis=2)
+    return down(img)
+
+
 def medal_ring(n=64):
     """Codex's bronze medallion ring (tools/art-src/medal_ring.png), averaged down to n px; the icon shows through its
     clear centre."""
@@ -595,6 +620,7 @@ TEXTURES = {
     "GlyphUnlock": (lambda: lock_glyph(True), 64, 64),
     "SoftShadow": (soft_shadow, 32, 32),
     "RewardHollow": (reward_hollow, 128, 128),
+    "RewardWell": (reward_well, 32, 32),
     "MedalRing": (medal_ring, 64, 64),
     "CountBadge": (count_badge, 64, 64),
     "PartyIcon": (None, 64, 64),

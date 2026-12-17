@@ -70,7 +70,6 @@ UI\Page\PageLinks.lua
 UI\Page\PageRewards.lua
 UI\Page\PageRewardsPin.lua
 UI\Page\PagePlate.lua
-UI\Page\PageRewardsBz.lua
 UI\Page\PageInk.lua
 UI\Page\ReadAloud.lua
 UI\Footer\XPRules.lua

@@ -19,7 +19,7 @@ local OPTIONS = {
 	{ "SetSwapMotion", { "instant", "fade", "slide" } },
 	{ "SetMapChain", { "near", "far", "tab" } }, { "SetMapSide", { "left", "right" } }, { "SetXPShow", { true, false } },
 	{ "SetScale", { 80, 100, 120 } }, { "SetMapList", { "cql", "bz" } },
-	{ "SetMapRewards", { "cql", "bz", "bzc" } }, { "SetMapRwPin", { "pin", "flow" } }, { "SetListGap", { 0, 6 } },
+	{ "SetListGap", { 0, 6 } },
 	{ "SetMapAreas", { "questie", "bz", "both" } }, { "SetChainRows", { "mine", "open", "all" } },
 	{ "SetChainTab", { "over", "route", "rw", "gain" } },
 }

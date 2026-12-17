@@ -97,8 +97,6 @@ ns.C = {
 	rwPlateDiv = { 230 / 255, 191 / 255, 108 / 255, 0.5 },
 	qualityLite = { [0] = hex("b0b0b0"), [1] = hex("f4ead6"), [2] = hex("3cff2a"), [3] = hex("3a98ff"),
 		[4] = hex("c06cff"), [5] = hex("ff8000") },
-	rwWellFill = { 1, 226 / 255, 160 / 255, 0.07 }, rwWellEdge = { 230 / 255, 191 / 255, 108 / 255, 0.45 },
-	rwWellShade = { 0, 0, 0, 0.28 }, rwWellSide = { 0, 0, 0, 0.175 },
 	rwBadge = { 1, 1, 1 }, -- the count on its dark disc, outlined in black (the pinned-rewards round, 14 Dec 2026)
 	rwCantUse = { 0.9, 0, 0 }, -- an item the character can't use: its icon red, as Blizzard tints it
 
@@ -176,7 +174,7 @@ ns.C = {
 	mapLine = hex("9a7a44"), -- the panel's rules, chip rims and dividers
 
 ----------------------------------------
--- Map mode's looks (MM3): Blizzard's list and rewards block, as the mock (mm.css .zb, .bq, .rwb, .slot)
+-- Map mode's look (MM3): Blizzard's list, as the mock (mm.css .zb, .bq)
 ----------------------------------------
 	bzZone = hex("a29d95"), -- a zone bar's name (bzZoneHover under the pointer)
 	bzZoneHover = hex("d6d1c7"),
@@ -184,11 +182,6 @@ ns.C = {
 	bzReady = hex("1aff1a"), -- "Ready for turn-in"
 	bzSel = { 1, 209 / 255, 0, 0.09 }, -- the selected quest's band, and its edge
 	bzSelEdge = { 1, 209 / 255, 0, 0.35 },
-	bzGround = hex("2a1a10"), -- the rewards block under its tile
-	bzBand = hex("e6cfa8"), -- its "Rewards" title
-	bzLabel = hex("cfc3ad"), -- "You will receive:", "Choose one of these:"
-	bzEndLine = { 201 / 255, 154 / 255, 46 / 255, 0.3 },
-	bzFade = { 190 / 255, 140 / 255, 80 / 255, 0.85 }, -- the page's fade over a pinned block, at the seam (clear above)
 
 ----------------------------------------
 -- Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)

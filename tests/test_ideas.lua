@@ -138,18 +138,8 @@ T.test("the settings window's rows: saved, their part redrawn at once; the ideas
 	T.eq(CleanQuestLogDB.chainRows, "all")
 end)
 
-T.test("the settings rows keep the saved values: Keep in view, quest areas, the hover mark; the choices too", function()
+T.test("the settings rows keep the saved values: quest areas, the hover mark; the choices too", function()
 	local ns = open()
-	-- Quest page > Keep in view: db.mapRwPin "pin" (unset, the default since 14 Dec 2026) / "flow"; ours and
-	-- Blizzard's block alike
-	local pin = T.Setting(ns, "Keep in view")
-	T.eq(pin.spec.get(), true, "pinned by default")
-	T.eq(pin.blocker, nil, "never greyed")
-	pin:Click()
-	T.eq(CleanQuestLogDB.mapRwPin, "flow", "off = flow")
-	T.eq(pin.spec.get(), false)
-	pin:Click()
-	T.eq(CleanQuestLogDB.mapRwPin, "pin", "on = pin")
 	-- Map > Show quest areas with: db.mapAreas "questie" (the default with Questie, unset) / "bz" / "both"
 	local areas = T.Setting(ns, "Show quest areas with")
 	T.eq(#areas.segs, 3)

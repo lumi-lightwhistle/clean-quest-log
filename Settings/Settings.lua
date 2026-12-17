@@ -35,6 +35,9 @@ local function migrate(db)
 		db.ideas.dropcap = false
 	end
 	db.mapPage = nil
+	-- Rewards style (Blizzard's block, With chain) and Keep in view went 17 Dec 2026 (the user): our rewards, always
+	-- pinned, are the only ones
+	db.mapRewards, db.mapRwPin = nil, nil
 	-- XP on quests ready to hand in (the list's XP) went 17 Dec 2026 (the user): the list never shows a quest's XP
 	db.listXP = nil
 end
@@ -65,10 +68,8 @@ local function validate(db)
 	-- the right, the chain by the list).
 	db.mapSide = db.mapSide == "left" and "left" or nil
 	db.mapChain = (db.mapChain == "far" or db.mapChain == "tab") and db.mapChain or nil
-	-- Map mode's looks (MM3): Blizzard's list, rewards block and its place; unset = ours (and the page's flow).
+	-- Map mode's look (MM3): Blizzard's list; unset = ours.
 	db.mapList = db.mapList == "bz" and "bz" or nil
-	db.mapRewards = (db.mapRewards == "bz" or db.mapRewards == "bzc") and db.mapRewards or nil
-	db.mapRwPin = (db.mapRwPin == "pin" or db.mapRwPin == "flow") and db.mapRwPin or nil
 	-- Map mode's marks (MM4): what draws the quest areas on the docked map (unset: Questie's glow with Questie, else the
 	-- game's), and the list's hover (unset: on).
 	db.mapAreas = MAP_AREAS[db.mapAreas] and db.mapAreas or nil
@@ -198,13 +199,8 @@ local PICKS = {
 		redraw = "StopSwapMotion", always = true },
 	-- The book's sound as the page opens and goes back with that motion (on by default; the user, 15 Dec 2026).
 	swapSound = { bool = true, redraw = "StopSwapMotion" },
-	-- Map mode's looks (MM3): the list "cql" (ours) or "bz" (Blizzard's bars, UI/List/ListBz.lua); the rewards "cql",
-	-- "bz" (Blizzard's block, UI/Page/PageRewardsBz.lua) or "bzc"
-	-- (with the chain's end); the rewards "pin" (fixed at the page's foot, the default since the pinned-rewards round,
-	-- 14 Dec 2026) or "flow" (at the page's end), ours and Blizzard's block alike.
+	-- Map mode's look (MM3): the list "cql" (ours) or "bz" (Blizzard's bars, UI/List/ListBz.lua).
 	mapList = { choices = { cql = true, bz = true }, default = "cql", redraw = "RenderList" },
-	mapRewards = { choices = { cql = true, bz = true, bzc = true }, default = "cql", redraw = "RenderPage" },
-	mapRwPin = { choices = { flow = true, pin = true }, default = "pin", redraw = "RenderPage" },
 	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest areas (MAP_AREAS; ns.MapAreas says "bz" without
 	-- Questie); hovering a list row "on" (the hovered quest shown too) or "off".
 	mapAreas = { choices = MAP_AREAS, default = "questie", redraw = "RenderMarks" },
@@ -320,10 +316,6 @@ ns.SwapSound = getter("swapSound")
 ns.SetSwapSound = setter("swapSound")
 ns.MapList = getter("mapList")
 ns.SetMapList = setter("mapList")
-ns.MapRewards = getter("mapRewards")
-ns.SetMapRewards = setter("mapRewards")
-ns.MapRwPin = getter("mapRwPin")
-ns.SetMapRwPin = setter("mapRwPin")
 -- The quest areas: the saved choice, but always the game's ("bz") without Questie (the saved one kept for its return).
 local mapAreas = getter("mapAreas")
 function ns.MapAreas()

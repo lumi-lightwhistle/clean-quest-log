@@ -331,10 +331,11 @@ end
 -- The choices: the hollow flush with the heading, the label and two columns of ink rows inside.
 local function hollowBlock(ctx, top, items)
 	local H, place = RW.hollow, ctx.lite and K.PlaceWell or placeHollow -- on the plate, a gold-edged well (PagePlate.lua)
+	local pad = ctx.lite and RW.pin.well or H -- its own room above and below inside it
 	local x, w = ctx.x0 + H.side, ctx.W - 2 * H.side
 	local hol = K.Next(ctx, ctx.lite and "wells" or "hollows")
-	local h = H.top + capLabel(ctx, x, top + H.top, "Choose one", #items, nil, hol) + RW.capMb
-	h = h + inkRows(ctx, x, top + h, w, items, 2) + H.bottom
+	local h = pad.top + capLabel(ctx, x, top + pad.top, "Choose one", #items, nil, hol) + RW.capMb
+	h = h + inkRows(ctx, x, top + h, w, items, 2) + pad.bottom
 	place(ctx, hol, ctx.x0, top, ctx.W, h)
 	return h
 end
@@ -361,8 +362,8 @@ end
 K.RwHollow, K.RwAlso, K.RwFixed, K.RwCap, K.ItemTip, K.HideTip, K.Retip, K.ShutTip = hollowBlock, alsoLabel, fixedRows,
 	capLabel, itemTip, hideTip, retip, shutTip
 
--- The block: pinned at the page's foot (db.mapRwPin "pin", the default: K.PinRewards says what it pinned), else (or the
--- items the pin left out) in the page's flow under a Rewards heading.
+-- The block: pinned at the page's foot (always since 17 Dec 2026; K.PinRewards says what it pinned), else (a block that
+-- fits no step, or the items the pin left out) in the page's flow under a Rewards heading.
 function K.AddRewards(ctx)
 	local q, e = ctx.q, ctx.e
 	local choices, rewards = e.choices or {}, e.rewards or {}
@@ -379,7 +380,7 @@ function K.AddRewards(ctx)
 		return
 	end
 	local s = { xp = xp, money = money, rep = rep }
-	local pinned = ns.MapRwPin() == "pin" and K.PinRewards(ctx, s, choices, rewards)
+	local pinned = K.PinRewards(ctx, s, choices, rewards)
 	if pinned == "full" or pinned == "compact" or (pinned == "medals" and #choices + #rewards == 0) then
 		return
 	end

@@ -1,7 +1,7 @@
 -- Clean Quest Log: the rewards block pinned at the page's foot (the pinned-rewards round, 14 Dec 2026,
--- ../CQL-session-prompts/35-rewards-pin; db.mapRwPin "pin", the default): the text above scrolls, the rewards stay in
+-- ../CQL-session-prompts/35-rewards-pin; always pinned since 17 Dec 2026): the text above scrolls, the rewards stay in
 -- view. The block is PageRewards.lua's own parts, laid out in a frame of their own under the scroll area, which
--- shortens by it (ctx.pinH, as Blizzard's pinned block). It stands on the frame plate (PagePlate.lua: the dividers
+-- shortens by it (ctx.pinH). It stands on the frame plate (PagePlate.lua: the dividers
 -- round, 15 Dec 2026, "Plate"), its writing light; the join: the scroll area's fade, the plate's gold edge. At most
 -- L.rw.pin.share of the room, never leaving the text less than `keep`; too tall, it steps down (Logic.RwPinPick): the
 -- full block, a compact strip (icons, names in their tooltips), the medallions alone (the items at the text's end),
@@ -91,7 +91,7 @@ end
 local function itemsH(choices, rewards)
 	local h = 0
 	if #choices > 0 then
-		local H = RW.hollow
+		local H = PN.well
 		h = H.top + RW.cap + RW.capMb + H.bottom
 		h = h + math.ceil(#choices / 2) * RW.icon + (math.ceil(#choices / 2) - 1) * RW.gy
 		if #rewards > 0 then
@@ -151,7 +151,7 @@ local function placeHead(p, f, list, inline, rule)
 	f.head:Show()
 	local h = rowH
 	if rule then
-		h = lineDepth(list, inline) + R.head.gap
+		h = lineDepth(list, inline) + PN.rule
 		f.rule:Place(f, p.x0, p.y + h, p.W, R.line)
 		h = h + R.line
 	else
@@ -164,7 +164,7 @@ local function placeHead(p, f, list, inline, rule)
 		end
 		K.LayMedals(p, list, p.x0 + p.W - w, p.y + (rowH - d) / 2, w + 1)
 	elseif #list > 0 then
-		h = h + L.block.heading.mb
+		h = h + PN.drop
 		h = h + K.LayMedals(p, list, p.x0, p.y + h, p.W)
 	end
 	return h
@@ -276,15 +276,15 @@ function K.PinRewards(ctx, s, choices, rewards)
 	local function headH(rule)
 		local h = inline and max(ns.PageText.head.lh, RW.medal.d) or ns.PageText.head.lh
 		if rule then
-			h = lineDepth(list, inline) + R.head.gap + R.line
+			h = lineDepth(list, inline) + PN.rule + R.line
 		end
 		if not inline and #list > 0 then
-			h = h + L.block.heading.mb + Logic.RwWrapH(widths, p.W, RW.medal.gx, RW.medal.d, RW.medal.gy)
+			h = h + PN.drop + Logic.RwWrapH(widths, p.W, RW.medal.gx, RW.medal.d, RW.medal.gy)
 		end
 		return h
 	end
 	local edges = PN.top + PN.foot
-	local gap = L.block.heading.mb
+	local gap = PN.loot
 	local heights = { full = edges + headH(hasItems) + (hasItems and gap + itemsH(choices, rewards) or 0) }
 	if hasItems then
 		local stripH = RW.cap + PN.capGap + Logic.RwWrapH(stripWidths(choices, rewards), p.W, PN.gap, PN.icon, PN.gap)

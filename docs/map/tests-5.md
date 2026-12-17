@@ -23,18 +23,18 @@ overview: the chain panel's tabs, pure rules (the chain overview round, picked 1
 - L769 no tabs in any other state: a picked step, the turn-in, a quest with no chain; the tabs fade with the card
 - L796 the dungeon swirl everywhere: the panel's chip and the page's tag draw the game's atlas, 1.4 x their box
 
-### tests/test_pagefx.lua (346 lines, 9 tests)
+### tests/test_pagefx.lua (348 lines, 9 tests)
 pagefx: the page's ink against the mock (index.html 263-268; tests/fixtures/boxes.lua, measured with both on): ink rules (the title 9 taller with the knot and
   its lines in a band at its bottom; a rule after each heading to an end diamond; always drawn since 17 Dec 2026) and the drop cap idea...
-- L86 ink rules under the title: a hairline the full width, 4 under it; the block grows by 4.7
-- L106 ink rules after headings: as written in ink, a hairline the full width 3 under the line
-- L143 drop cap: the objective's first letter across two lines, the words beside it, the rest full width
-- L201 drop cap off: the plain paragraph; on again: the letter
-- L214 drop cap: the first description paragraph when there's no objective; short, quoted and odd starts
-- L257 the rules and drop cap draw in the page's scrolling content, over the parchment
-- L280 the foot fades while there is more below: the pane's art cut to the strip, clear at the top
-- L303 the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page
-- L323 the scroll bars fade in softly and are gone at once when the pointer leaves
+- L88 ink rules under the title: a hairline the full width, 4 under it; the block grows by 4.7
+- L108 ink rules after headings: as written in ink, a hairline the full width 3 under the line
+- L145 drop cap: the objective's first letter across two lines, the words beside it, the rest full width
+- L203 drop cap off: the plain paragraph; on again: the letter
+- L216 drop cap: the first description paragraph when there's no objective; short, quoted and odd starts
+- L259 the rules and drop cap draw in the page's scrolling content, over the parchment
+- L282 the foot fades while there is more below: the pane's art cut to the strip, clear at the top
+- L305 the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page
+- L325 the scroll bars fade in softly and are gone at once when the pointer leaves
 
 ### tests/test_places.lua (178 lines, 6 tests)
 places: the selected quest's place for Map mode's map (UI/Frame/MapPlace.lua's ns.MapContext): Questie's places through either data path and in Questie's own

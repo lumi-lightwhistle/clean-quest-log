@@ -28,8 +28,8 @@ Decisions: `docs/decisions/list.md`.
 
 **Page**: title, chips, goals, turn-in, chain link, text, rewards, ink rules, drop cap, Read aloud.
 `UI/Page/PageRules.lua` (pure), `PagePane.lua`, `PageRender.lua`, `PageBlocks.lua`, `PageRewards[Pin].lua`, `PageInk.lua`,
-`ReadAloud.lua`, `PageLinks.lua` (turn-in, chain links), `PagePlate.lua` (pinned rewards' plate), `PageRewardsBz.lua`
-(Blizzard's block); `Data/Spoken.lua`. `ns.RenderPage`, `ns.ScrollPage`, `ns.MoneyText`; kit `ns.PageKit`. Owns
+`ReadAloud.lua`, `PageLinks.lua` (turn-in, chain links), `PagePlate.lua` (pinned rewards' plate and well);
+`Data/Spoken.lua`. `ns.RenderPage`, `ns.ScrollPage`, `ns.MoneyText`; kit `ns.PageKit`. Owns
 `S.pageOff`. Map `ui-page.md`. Suites pagefx, stack, turnin, spoken, details, looks. In game: goals and rewards; a long page.
 Decisions: `docs/decisions/page.md`, `docs/decisions/page-rewards.md`.
 
@@ -96,7 +96,7 @@ Decisions: `docs/decisions/settings.md`.
 - A new page block: a place function and a `K.Add*` in `PageBlocks.lua`, called from `ns.RenderPage` in page order;
   a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, Layout `rw`. Drop cap: `PageInk.lua`, Layout
   `dropcap`, pagefx.
-- Map mode's looks (`db.mapList`, `mapRewards`, `mapRwPin`): Layout `bz`, looks.
+- The list's look (`db.mapList`): Layout `bz`, looks. The well's art: make_art `reward_well`, Layout `rw.pin.well`.
 - Map marks (`db.mapAreas`, `mapHover`): `MapMarks.lua`, `Q.GlowsQuest`, marks.
 - Swap, the one way a quest opens (`S.swapOpen`, `db.swapMotion`): `Swap*.lua`, `L.SetSwap`, Layout `mm.swap*`, swap*.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.

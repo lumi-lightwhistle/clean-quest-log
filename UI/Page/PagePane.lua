@@ -257,7 +257,7 @@ end
 ----------------------------------------
 -- Scrolling
 ----------------------------------------
--- The scroll area's height: L.ps.h, less what a pinned rewards block (UI/Page/PageRewardsBz.lua) takes: then the area
+-- The scroll area's height: L.ps.h, less what the pinned rewards block (UI/Page/PageRewardsPin.lua) takes: then the area
 -- ends at the block's top, which sits on the strip's seam.
 function K.ViewH()
 	local pin = F.pagePin or 0

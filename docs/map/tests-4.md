@@ -80,7 +80,7 @@ marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest
 - L780 a tracker click with the window shut: Esc before the map shows drops it; a late map plays none
 - L812 ready to hand in: the full ping on Questie's finisher pins only; no pins: none later; a pick or shut: gone
 
-### tests/test_options.lua (678 lines, 22 tests)
+### tests/test_options.lua (674 lines, 22 tests)
 options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the mock in CQL-session-prompts/37-settings-window): made on first use; the cog opens
   it beside the log, as tall as it; every page; switches, sliders and choices save and redraw; greyed rows say what they need; the XP bar...
 - L66 made on first use; the cog opens it 6 right of the log, 790 wide, as tall as it; the cog again shuts it
@@ -93,15 +93,15 @@ options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the moc
 - L302 no Glides: the Animation page holds only Opening and going back; an old saved glide dropped
 - L323 sounds: Opening and closing the log off silences the log's own sounds
 - L341 greyed rows: Page turn with Opening and going back None (itself never greyed); a click does nothing
-- L363 without Questie: quest areas and the chain greyed, With chain unpickable, the chain page's notice
-- L394 Reset to defaults asks once; a click elsewhere cancels; the second click resets every setting
-- L415 one Esc shuts the log and the settings; the log opens again without them
-- L427 the light: pointing at a row lights its part of the log with its name; leaving puts it out
-- L445 saved switches and sliders survive a reload: off stays off, an off-step scale snaps, junk dropped
-- L460 a slider drag within one step saves and redraws nothing
-- L476 over the docked map: a toplevel at the log's scale and strata, raised after the map by the window's stack
-- L499 the light at 100% and 120% on the map, list, panel, page, rewards and chain; none overlap
-- L554 a slider's drag: the press sets the value under the pointer, it follows to the release, then stops
-- L586 the Scale slider's drag follows the pointer, not the window it rescales under it; a still pointer holds
-- L616 a value that hides the slider during the press stops the drag cleanly: no handler left running
-- L635 the settings window's X and Done shut it; pointing at them lights them, leaving puts them back
+- L363 without Questie: quest areas, the reputation medallion and the chain greyed, the chain page's notice
+- L390 Reset to defaults asks once; a click elsewhere cancels; the second click resets every setting
+- L411 one Esc shuts the log and the settings; the log opens again without them
+- L423 the light: pointing at a row lights its part of the log with its name; leaving puts it out
+- L441 saved switches and sliders survive a reload: off stays off, an off-step scale snaps, junk dropped
+- L456 a slider drag within one step saves and redraws nothing
+- L472 over the docked map: a toplevel at the log's scale and strata, raised after the map by the window's stack
+- L495 the light at 100% and 120% on the map, list, panel, page, rewards and chain; none overlap
+- L550 a slider's drag: the press sets the value under the pointer, it follows to the release, then stops
+- L582 the Scale slider's drag follows the pointer, not the window it rescales under it; a still pointer holds
+- L612 a value that hides the slider during the press stops the drag cleanly: no handler left running
+- L631 the settings window's X and Done shut it; pointing at them lights them, leaving puts them back

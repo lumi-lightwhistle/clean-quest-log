@@ -66,8 +66,7 @@ local function openEntry(q, D, reset)
 	return e or {}, reset
 end
 
--- The blocks in page order. Blizzard's rewards (db.mapRewards not "cql"): the block of PageRewardsBz.lua, which may
--- pin itself under the scroll area (ctx.pinH).
+-- The blocks in page order; the rewards may pin themselves under the scroll area (ctx.pinH, PageRewardsPin.lua).
 local function addBlocks(ctx)
 	ctx.capFree = ns.Idea("dropcap")
 	K.AddTitle(ctx)
@@ -76,11 +75,7 @@ local function addBlocks(ctx)
 	K.AddTurnin(ctx)
 	K.AddChain(ctx)
 	K.AddDescription(ctx)
-	if ns.MapRewards() == "cql" then
-		K.AddRewards(ctx)
-	else
-		K.AddRewardsBz(ctx)
-	end
+	K.AddRewards(ctx)
 end
 
 -- Logic.Stack's place: a block is placed (and measured) at its top.
@@ -101,7 +96,6 @@ function ns.RenderPage(reset, fade)
 	local B = F.pageBlocks
 	local ctx = { B = B, content = F.pageContent, W = L.ps.contentW, x0 = L.ps.padL, q = q, used = {}, blocks = {} }
 	hideFixed(B)
-	K.HideBz()
 	K.HidePin()
 	if not q then
 		clearPage(ctx, S, D)
@@ -114,7 +108,6 @@ function ns.RenderPage(reset, fade)
 	addBlocks(ctx)
 	K.PlaceArea(ctx.pinH or 0)
 	local _, h = Logic.Stack(ctx.blocks, L.ps.padT, L.ps.padB, placeBlock, ctx)
-	K.FitBz(h > K.ViewH())
 	F.pageHeight = h
 	F.pageStack = ctx.blocks
 	K.EndPools(ctx)

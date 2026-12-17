@@ -126,17 +126,17 @@ local L = {
 	-- its top shade alpha, fading over `shadeH`.
 	strip = { x = 403.535, y = 508.6, w = 424.665, h = 26.6, shade = 0.18, shadeH = 0.4, btnB = 3.6 },
 	corner = { size = 20, out = 1 },
-	-- A reward plate: the name `nameL` right of the icon, the count `countIn` in from its corner. slice:
-	-- UI-QuestItemNameFrame (128 x 64 texels) columns l..r, rows t..b, ends l..cl and cr..r; the XP and money plates
-	-- stretch the middle.
-	reward = { nameL = 8, countIn = 3, slice = { l = 10, cl = 15, cr = 106, r = 117, t = 10, b = 53 } },
 	-- Rewards (35-rewards-pin): badge `bx`/`by` off the ring's corner, digit n nudged `nx[n]`/`ny` (measured) to its centre
 	rw = { medal = { d = 24, inset = 4.08, gap = 4.8, gx = 12, gy = 4, mb = 6, fig = TY.body, badge = 16, bx = 1, by = 2,
 		ny = -0.3, nx = { -0.58, 0.73, 0, 0.88, 0, 0.77, 0.56, 0.71, 0.7 } },
 		hollow = { corner = 32 / 1.8, spill = 4 / 1.8, side = 9.56, top = 10.56, bottom = 10.56 },
 		cap = 11, capMb = 4, icon = 28, nameL = 6, gx = 6, gy = 4, two = 10.5, one = 12, also = 8, countR = 2.5, countB = 1,
-		pin = { share = 0.5, keep = 66, top = 9.2, foot = 20, icon = 24, gap = 4, capGap = 3,
-			plate = { edge = 1.2, up = 0.5, cast = 3.6, inner = 7 }, well = { edge = 0.6, shade = 5.6, side = 3 } } },
+		-- the pinned block's gaps (the user's picks, 17 Dec 2026, docs/decisions/page-rewards.md): 9 seen above and below
+		-- (`top` and `foot` less the plate's gold edge 0.7 and the page's bottom line 0.4), the heading's line `rule` over
+		-- its divider, the divider `loot` over the items, the heading `drop` over medallions under it, the well's `top`
+		-- and `bottom` inside it, the strip's label `capGap` over its icons
+		pin = { share = 0.5, keep = 66, top = 9.7, foot = 9.4, rule = 5, loot = 8.5, drop = 5, icon = 24, gap = 4, capGap = 4,
+			plate = { edge = 1.2, up = 0.5, cast = 3.6, inner = 7 }, well = { corner = 12 / 1.8, top = 9, bottom = 9 } } },
 	-- The chain link line: icon (`iconY` down), `gap` to the text; margins `mt`, `mb` (it collapses: a heading's 14
 	-- after it, not 20); `pocket`: PageLinks.
 	link = { icon = 13, gap = 4, iconY = 1, mt = 0, mb = 6,

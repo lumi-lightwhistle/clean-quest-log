@@ -98,16 +98,9 @@ ns.OPTION_PAGES = {
 				idea("dropcap")),
 		} },
 		{ t = "Rewards", rows = {
-			with({ kind = "choice", label = "Rewards style",
-				note = "Medallions or Blizzard's slots. With chain: Blizzard's, plus what the chain ends with",
-				light = "rewards", o = { { "cql", "Clean" }, { "bz", "Blizzard" }, { "bzc", "With chain" } }, qo = { "bzc" },
-				needs = QUESTIE }, ns.MapRewards, ns.SetMapRewards),
-			with({ kind = "toggle", label = "Keep in view", note = "Pinned to the foot of the page while the text scrolls",
-				light = "rewards" }, pair(ns.MapRwPin, ns.SetMapRwPin, "pin", "flow")),
 			with({ kind = "toggle", label = "Reputation medallion",
-				note = "The reputation a quest gives, each faction in its tooltip", light = "rewards", questie = true, gate = function()
-					return ns.MapRewards() == "cql"
-				end, needs = "Load Questie and set Rewards style to Clean to use this" }, ns.RepMedal, ns.SetRepMedal),
+				note = "The reputation a quest gives, each faction in its tooltip", light = "rewards", questie = true,
+				needs = QUESTIE }, ns.RepMedal, ns.SetRepMedal),
 		} },
 	} },
 	{ name = "XP bar", note = "Your level, along the window's foot", group = "parts", groups = {

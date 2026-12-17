@@ -88,48 +88,37 @@ end
 ----------------------------------------
 -- The well: the choices' box on the plate (the soft hollow doesn't read on it)
 ----------------------------------------
-local function solid(parent, layer, c)
-	local t = parent:CreateTexture(nil, layer)
-	t:SetColorTexture(c[1], c[2], c[3], c[4])
-	return t
-end
-
--- A faint light fill, a shade under its top and along its sides, a thin gold edge inside its border.
+-- Nine pieces of Media/RewardWell (tools/make_art.py's reward_well: a faint light fill, a shade under its top and along
+-- its sides, a thin gold edge inside its border, its corners rounded 4: the user's pick, 17 Dec 2026), 12 px corners of 32.
 function K.MAKE.wells(content)
 	local w = CreateFrame("Frame", nil, content)
-	w.fill = solid(w, "BACKGROUND", C.rwWellFill)
-	w.fill:SetAllPoints(w)
-	local S, D = C.rwWellShade, C.rwWellSide
-	w.shade, w.left, w.right = tex(w, "BORDER"), tex(w, "BORDER"), tex(w, "BORDER")
-	K.Grad(w.shade, "VERTICAL", S, 0, S, S[4])
-	K.Grad(w.left, "HORIZONTAL", D, D[4], D, 0)
-	K.Grad(w.right, "HORIZONTAL", D, 0, D, D[4])
-	w.shade:SetPoint("TOPLEFT", w, "TOPLEFT", 0, 0)
-	w.left:SetPoint("TOPLEFT", w, "TOPLEFT", 0, 0)
-	w.right:SetPoint("TOPRIGHT", w, "TOPRIGHT", 0, 0)
-	w.edges = {}
-	for i, at in ipairs({ "TOPLEFT", "BOTTOMLEFT", "TOPLEFT", "TOPRIGHT" }) do -- top, bottom, then the sides between
-		local t = solid(w, "ARTWORK", C.rwWellEdge)
-		t:SetPoint(at, w, at, 0, i > 2 and -U(WL.edge) or 0)
-		w.edges[i] = t
+	w.parts = {}
+	local cut = { 0, 12 / 32, 20 / 32, 1 }
+	for row = 1, 3 do
+		for col = 1, 3 do
+			local t = w:CreateTexture(nil, "BACKGROUND")
+			ns.Media(t, "RewardWell")
+			t:SetTexCoord(cut[col], cut[col + 1], cut[row], cut[row + 1])
+			w.parts[#w.parts + 1] = t
+		end
 	end
 	return w
 end
 
--- Lays the well over x, top, w, h (units, its own edge: nothing spills past it).
+-- Lays the well's nine pieces over x, top, w, h (units, its own edge: nothing spills past it).
 function K.PlaceWell(ctx, well, x, top, w, h)
-	local e = WL.edge
+	local c = WL.corner
+	local xs, ws = { 0, c, w - c }, { c, w - 2 * c, c }
+	local ys, hs = { 0, c, h - c }, { c, h - 2 * c, c }
 	well:ClearAllPoints()
 	well:SetPoint("TOPLEFT", ctx.content, "TOPLEFT", U(x), -U(top))
 	well:SetSize(U(w), U(h))
-	well.shade:SetSize(U(w), U(WL.shade))
-	well.left:SetSize(U(WL.side), U(h))
-	well.right:SetSize(U(WL.side), U(h))
-	for i, t in ipairs(well.edges) do
-		if i > 2 then
-			t:SetSize(U(e), U(h - 2 * e))
-		else
-			t:SetSize(U(w), U(e))
+	for row = 1, 3 do
+		for col = 1, 3 do
+			local t = well.parts[(row - 1) * 3 + col]
+			t:ClearAllPoints()
+			t:SetPoint("TOPLEFT", well, "TOPLEFT", U(xs[col]), -U(ys[row]))
+			t:SetSize(U(ws[col]), U(hs[row]))
 		end
 	end
 	well:Show()

@@ -1,5 +1,5 @@
--- Clean Quest Log: the page's pure rules, no frames: CSS margin collapsing (Collapse, Stack), the rewards block's
--- chain's end row (BzChainEnd) and the pinned rewards' heights and step-down (RwPinMax, RwWrapH, RwPinPick). ns.RenderPage stacks the page with Logic.Stack, so tests/test_stack.lua checks what runs.
+-- Clean Quest Log: the page's pure rules, no frames: CSS margin collapsing (Collapse, Stack) and the pinned rewards'
+-- heights and step-down (RwPinMax, RwWrapH, RwPinPick). ns.RenderPage stacks the page with Logic.Stack, so tests/test_stack.lua checks what runs.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -38,40 +38,6 @@ function Logic.Stack(blocks, padTop, padBottom, place, ctx)
 		prevMB = b.mb or 0
 	end
 	return tops, y + (prevMB or 0) + (padBottom or 0)
-end
-
-----------------------------------------
--- Blizzard's rewards block, with the chain's end (MM3, db.mapRewards "bzc"; the mock's rewardsBlock)
-----------------------------------------
--- The chain's end row for chain ({ rows, total, current }): on the last step, "Last step of the chain · N XP in all";
--- else, when the last step's items are known (itemsOf(id) -> { items } or nil while unknown), "At the chain's end ·
--- step N · you're on M" with them; else "At the chain's end · N XP · +rep Faction" (the chain's XP and its first
--- reputation; repOf as Logic.ChainRewards'). gold: the colour code for the lit part. Returns { text, items } or nil.
-function Logic.BzChainEnd(chain, itemsOf, repOf, gold)
-	if not (chain and chain.rows and #chain.rows > 0) then
-		return nil
-	end
-	local function lit(s)
-		return (gold or "") .. s .. (gold and "|r" or "")
-	end
-	local xp = Logic.Fmt(Logic.ChainXP(chain))
-	if chain.current and chain.current >= chain.total then
-		return { text = "Last step of the chain " .. lit("\194\183 " .. xp .. " XP") .. " in all", items = {} }
-	end
-	local last
-	for _, r in ipairs(chain.rows) do
-		if r.step == chain.total then
-			last = r
-		end
-	end
-	local it = last and itemsOf(last.id)
-	if it and #(it.items or {}) > 0 then
-		return { text = "At the chain's end " .. lit("\194\183 step " .. chain.total) .. " \194\183 you're on "
-			.. tostring(chain.current or "?"), items = it.items }
-	end
-	local rep = Logic.ChainRewards(chain, repOf).rep[1]
-	local tail = rep and (" \194\183 " .. Logic.Signed(rep.amount) .. " " .. (rep.name or "")) or ""
-	return { text = "At the chain's end " .. lit("\194\183 " .. xp .. " XP") .. tail, items = {} }
 end
 
 ----------------------------------------
