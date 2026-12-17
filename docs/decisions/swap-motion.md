@@ -70,13 +70,6 @@ Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigge
   sunk through Back and comes up at 157 ms with the page gone; its writing fades out over ~40 ms.
   Checked in game at a test squeeze of 0.9 (then 0.985 again), both rewards looks: only the parchment shrinks; the
   text, the medallions and Blizzard's pinned block keep size and place. Nothing scales the page's text.
-- A row's click in two changes (17 Dec 2026). The user: on a release "it goes to then a different shade", then "just
-  transition immediately to the end state whenever we click ... as little steps as possible". The steps were a press
-  tint in one frame, the pick redrawing the leaving list (the band onto the row) and the page under the pointer
-  sending the row its leave (the tint dropped). Now:
-  - the press, whole in the button's frame: the press tint and the title a unit in (no easing, no squeeze);
-  - the list leaves with the row as pressed (`release` keeps it; `ns.listLater`: drawn with the pick once gone).
-  In game, a quick click per frame: the press tint every frame until the list had gone, never the band.
 
 ## Swap's open and back (15 Dec 2026)
 The brief: make opening a quest and going back in Swap feel tactile and high quality, subtle, in the game's idiom,

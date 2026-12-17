@@ -2,7 +2,7 @@
 -- is on, painted by `look` alike on entering and after every redraw (K.Rehover from ns.DrawRows), so a redraw under a
 -- still pointer keeps the hover and moves its tooltip and map glow to the quest now there (the list structure review,
 -- 15 Dec 2026). Swap's press on a row is the list's too (`pressed`): the same paint draws it, a redraw keeps it and the
--- window hiding drops it (UI/Frame/SwapPress.lua says when a press is on). ListRows.lua makes and fills
+-- window hiding drops it (UI/Frame/SwapPress.lua says when a press is on, and squeezes). ListRows.lua makes and fills
 -- the rows.
 local _, ns = ...
 local L = ns.Layout
@@ -58,7 +58,8 @@ end
 
 -- The hovered look of a row as it is filled now: Blizzard's bars' own (ListBz.lua); a zone's white wash and name; an
 -- unselected quest's tint (deeper while pressed) and brighter title (brightness 1.25). The selected quest and the
--- empty-list line have none. A band already shown is only repainted (shown again, it restarts nothing).
+-- empty-list line have none. A band already shown is only repainted: shown again mid-squeeze it would draw as a small
+-- square (in game).
 local function look(row)
 	local r = row.data
 	if row.kind == "bz" then
@@ -85,7 +86,7 @@ local function onOwnButton(row)
 end
 
 ----------------------------------------
--- Swap's press: the title a unit in and the tint deeper while the left button holds a quest row
+-- Swap's press: the title a unit in and the tint deeper and squeezed while the left button holds a quest row
 ----------------------------------------
 -- The title 1 unit right and down (Blizzard's pushed title), or back where it was.
 local function sinkTitle(row, down)
@@ -101,24 +102,28 @@ local function sinkTitle(row, down)
 	end
 end
 
--- The press shown or given back: the title and the tint's depth (on the hovered row), both at once, in the frame of the
--- press. Nothing else moves: the press goes straight to its end and stays so until the list has gone (the user,
--- 17 Dec 2026: "just transition immediately to the end state whenever we click ... as little steps as possible").
+-- The press shown or given back: the title, the tint's depth (on the hovered row) and its squeeze.
 local function pressLook(row, down)
 	sinkTitle(row, down)
 	if hovered == row and row.data then
 		look(row)
 	end
+	if down then
+		ns.SwapSqueeze(row.hover, L.mm.swapMotion.row)
+	else
+		ns.SwapLetGo(row.hover)
+	end
 end
 
 -- Lets the press go at once (the window hid; `carriedOnly`: the list it rode out with has gone, from Swap's motion):
--- its title and, off the pointer, its tint. Nothing else holds a press, so none outlasts the list.
+-- its squeeze, its title and, off the pointer, its tint. Nothing else holds a press, so none outlasts the list.
 function ns.DropRowPress(carriedOnly)
 	local row = pressed
 	if not row or carriedOnly and not carried then
 		return
 	end
 	pressed, pressKey, lifted, carried = nil, nil, nil, nil
+	ns.SwapLetGo(row.hover, true)
 	sinkTitle(row, false)
 	if hovered == row and row.data and row:IsVisible() and row:IsMouseOver() then
 		look(row)
@@ -182,6 +187,7 @@ local function rowEnter(row, viaButton)
 	look(row)
 	if repress then
 		sinkTitle(row, true)
+		ns.SwapSqueeze(row.hover, L.mm.swapMotion.row)
 	end
 	if row.kind ~= "bz" and r.kind == "quest" then
 		fullName(row, r.q)
@@ -194,15 +200,10 @@ function release(row)
 		hovered, hoverKey = nil, nil
 	end
 	ns.MarkHover(nil)
+	row.hover:Hide()
 	if GameTooltip:IsOwned(row) then
 		GameTooltip:Hide()
 	end
-	if row == pressed and carried then
-		-- riding out with the leaving list (the page shows under the pointer, so the row is left the frame after the
-		-- click): it keeps its pressed look until the list has gone (ns.DropRowPress), never a step as it leaves
-		return
-	end
-	row.hover:Hide()
 	if row.kind == "bz" then
 		K.BzHover(row, false)
 		return
@@ -221,6 +222,7 @@ local function rowLeave(row)
 	if pressed == row and not lifted and not carried then -- slid off while held: given back
 		lifted = true
 		sinkTitle(row, false)
+		ns.SwapLetGo(row.hover)
 	end
 	if not onOwnButton(row) then
 		release(row)

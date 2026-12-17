@@ -1,8 +1,9 @@
 -- Clean Quest Log: the presses that go with Swap's motion (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back:
 -- "press both; squeeze row subtle; right-click btn + page squeeze subtle"). With the motion on (db.swapMotion "fade" or
 -- "slide"), a quest row in Swap's list shows its press: the title 1 unit in (Blizzard's pushed title), the hover tint
--- eased deeper (no squeeze since 17 Dec: the user wanted one smooth change of shade); let go over it and the press
--- rides out with the leaving list, slide off and it is given back (the list holds the row's press: UI/List/RowInput.lua). Holding the right button on the quest's side squeezes the page's
+-- deeper and drawn in to 97% (the tint only: scaling the row redrew its text at each step, which the user found
+-- jittery, 15 Dec); let go over it and the press rides out with the leaving list, slide off and it is given back (the
+-- list holds the row's press: UI/List/RowInput.lua). Holding the right button on the quest's side squeezes the page's
 -- parchment to 98.5%, sinks what it holds a unit under a dark wash, with Back pressed: let go over it and the page
 -- leaves still pressed in (Swap.lua's right-click goes Back), anywhere else both are given back. The motion itself:
 -- SwapMotion.lua.

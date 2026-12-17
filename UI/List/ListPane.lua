@@ -179,10 +179,6 @@ function ns.RenderList(reveal)
 	end
 	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed, ns.MapList() == "bz")
 	ns.rows = rows
-	if ns.listLater then -- a pick's draw held while the list left (Selection.lua): its reveal with it
-		ns.listLater = nil
-		reveal = true
-	end
 	if reveal then
 		local S = ns.S
 		local last = Logic.MaxOffset(#rows, visibleH(), L.row.h)
