@@ -28,7 +28,8 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
 3. Settings > Rules > Rulesets > New ruleset > Import a ruleset: `.github/ruleset-main.json` (main only through a
    PR, squash, checks `checks`, `zip`, `title` from GitHub Actions, no force push or delete; nobody bypasses it).
 4. Delete the old branch `release-please--branches--main--components--CleanQuestLog` on GitHub.
-5. CurseForge: create the project, put its number in the `.toc` (`## X-Curse-Project-ID`), add the secret.
+5. CurseForge: create the project (its avatar: `docs/icon-400.png`, uploaded by hand; the API doesn't set it), put
+   its number in the `.toc` (`## X-Curse-Project-ID`), add the secret.
 
 ## Versions and the changelog (`tools/release.py`)
 - From the first-parent commits on main since the last `vX.Y.Z` tag (before the first: commit `fcedfc6`, main on
