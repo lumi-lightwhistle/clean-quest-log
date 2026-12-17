@@ -125,13 +125,13 @@ the game's quest panel (QuestMapFrame, Forever's quest log: the world map's side
 - **Parking** L15: D.Locked L22, parkable L27, isParked L33, D.Parked L38, D.PanelShown L43, park L48, D.Park L60, D.Unpark L68
 - **The map's own parts while docked** L88: D.RightGap L92, D.HideChrome L107, D.Sync L116
 
-## UI/Frame/MapDockWatch.lua (379 lines)
+## UI/Frame/MapDockWatch.lua (380 lines)
 Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole), opening through the game, the watch while docked (the game's
   panel layout moving or resizing it, the game shutting or maximising it, a request opening its quest panel: parked, MapDockPanel.lua), and...
 - **Focus** L10: D.ViewFor L13, D.Focus L18
 - **Opening and the watch (a driver frame's OnUpdate while opening or docked)** L26: watching L30, take L42, D.KeepView L57, D.Open L62, D.Close L89,
-  shutAfterCombat L129, lockWait L148, follow L178, opening L198, shutByGame L223, resized L236, docked L254, tick L265, D.Tick L296
-- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L301: D.Render L305, D.Note L339, D.Redock L357, D.Reopen L374
+  shutAfterCombat L130, lockWait L149, follow L179, opening L199, shutByGame L224, resized L237, docked L255, tick L266, D.Tick L297
+- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L302: D.Render L306, D.Note L340, D.Redock L358, D.Reopen L375
 
 ## UI/Frame/MapDockOnce.lua (53 lines)
 whether the docked map's view is already what a fresh set would make (lean-down SP1, the user's "skip when unchanged", 16 Dec 2026). D.Refresh

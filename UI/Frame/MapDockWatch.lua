@@ -89,6 +89,7 @@ end
 function D.Close()
 	local w, keep = D.Map(), D.keep
 	D.keep, D.keepView = nil, nil
+	D.broken = nil -- a past open that timed out (the Game Menu up, say): the next open tries again
 	if D.opening then
 		D.opening.cancel = true -- the game's open is already on its way: shut it when it shows (D.Tick)
 		ns.MapMarks.Clear(true) -- a tracker click's pulse waiting on it: none when the window opens again
@@ -194,7 +195,7 @@ local function follow(w)
 end
 
 -- The game opening its map: shown, it is taken (or shut again: the open was cancelled; in combat, once it ends); past
--- D.WAIT, the slot's note from now on.
+-- D.WAIT, the slot's note until the window closes (D.Close) or a request redocks (D.Redock).
 local function opening(w, o)
 	if w:IsShown() then
 		D.opening = nil
@@ -214,7 +215,7 @@ local function opening(w, o)
 		D.opening = nil
 		D.FreeCVars()
 		watching(false)
-		D.broken = not o.cancel -- the game didn't open its map: the slot's note from now on
+		D.broken = not o.cancel -- the game didn't open its map: the slot's note until the window closes
 		ns.RenderDrawer()
 	end
 end

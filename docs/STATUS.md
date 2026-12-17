@@ -7,8 +7,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   docked (`UI/Frame/MapDock*.lua`), opened only via `C_Map.OpenWorldMap`; no zoom or minimise calls; the quest panel
   only parked off-screen (taint: `docs/decisions/map.md`). MM2 (e19934e): the chain over the map (`MapChain.lua`).
   LR (7e8822b): Lumi's mode removed. MM3 (eecf463): Blizzard's list bars, details, rewards block. MM4 (ecc6e6a,
-  ec0a9cb): `MapMarks.lua` at the quest-blob level, the game's own area only. Swap (b28d91a): the quest replaces the list
-  (17 Dec).
+  ec0a9cb): `MapMarks.lua` at the quest-blob level, the game's own area only. Swap (b28d91a, 17 Dec): the quest replaces the list.
 - In game: Swap's motion and presses; quest areas; the XP bar (the
   game's look, earned + ready only); edges and level (crumbs only, headers 28.47);
   page picks; turn-in/chain lines, one Esc (`ns.Stack`); focus and hover (`RowFocus.lua`, `RowInput.lua`); the
@@ -32,7 +31,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 ## Tracker click: ping, glow (decisions/map.md; round closed 17 Dec)
 - Ring 90, 80%; one set of rings (the game's pin, else Questie's); near icons once; escort/extra spots pick the map.
 - 3 smooth pulses from near the spot (2.6 s), every ping; crowds soft (65%, shrunk, fainter when many). In game.
-- Blizzard's tracker: all clicks open ours, ping, draw once (17 Dec, in game).
+- Blizzard's tracker opens ours, pings, 1 draw; Game Menu: reopen docks (in game).
 
 ## Next
 - The user's review of all of Map mode. Push only when asked.

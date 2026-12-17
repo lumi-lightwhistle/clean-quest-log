@@ -682,8 +682,9 @@ T.test("the dock: a request's quest panel parked while docked, closing in combat
 	T.eq(w:IsShown(), false, "shut once combat ends")
 	T.eq(D.Parked(), false, "the panel back")
 	T.eq(select(2, QuestMapFrame:GetPoint(1)), w)
-	-- the game never opens its map: the slot says so from then on
+	-- the game never opens its map: the slot says so while the window stays open
 	w:Hide()
+	local openMap = C_Map.OpenWorldMap
 	C_Map.OpenWorldMap = function() end
 	ns.Show()
 	WOW.Advance(2)
@@ -691,6 +692,15 @@ T.test("the dock: a request's quest panel parked while docked, closing in combat
 	T.ok(D.broken)
 	T.ok(ns.F.mmMap.note:IsShown(), "the note")
 	T.eq(ns.F.mmMap.note:GetText(), "The game's map can't open here.")
+	-- closed and opened again (the Game Menu that refused it gone): the map docks after all
+	C_Map.OpenWorldMap = openMap
+	ns.Hide()
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	T.eq(D.broken, nil, "tried again")
+	T.ok(D.Docked(), "docked")
+	T.eq(ns.F.mmMap.note:IsShown(), false, "no note")
 end)
 
 ----------------------------------------
