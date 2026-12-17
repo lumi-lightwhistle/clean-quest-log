@@ -50,9 +50,6 @@ local function makeCard(i)
 	card.art = CreateFrame("Frame", nil, card)
 	card.art:SetPoint("TOP")
 	card.art:SetClipsChildren(true)
-	local back = card.art:CreateTexture(nil, "BACKGROUND", nil, -8)
-	back:SetAllPoints()
-	back:SetColorTexture(0, 0, 0, 1)
 	ns.MapAskArt.MakeRing(card)
 	card.name = ns.Text(card, P.name, C.gold)
 	card.name:SetPoint("TOP", card.art, "BOTTOM", 0, -U(P.line + P.rimOn))
@@ -181,17 +178,6 @@ local function layout(list)
 	ask.later:SetWidth(ask.later.label:GetStringWidth() + U(2 * P.btnGap))
 end
 
--- The map the docked map shows (else the picked quest's), and the picked quest.
-local function mapNow()
-	local map = rawget(_G, "WorldMapFrame")
-	local ui = map and map:IsShown() and map.GetMapID and map:GetMapID()
-	if not ui then
-		local ctx = ns.MapContext and ns.MapContext()
-		ui = ctx and ctx.ui
-	end
-	return ui, ns.S.sel
-end
-
 -- Shows the question: "first" (two cards, Not now) or "again" (three, Cancel; the account's pick picked).
 function ns.ShowMapAsk(mode)
 	if not (ns.frame and ns.frame:IsShown()) then
@@ -205,13 +191,8 @@ function ns.ShowMapAsk(mode)
 	ask:SetScale(ns.frame:GetScale())
 	ns.PlaceBox(ask, ns.frame, L.mmBox.map)
 	layout(list)
-	local ui, sel = mapNow()
-	local q, g = {}, {}
-	q.list, q.mine = ns.MapAskArt.QuestieIcons(ui, sel)
-	g.list, g.mine = ns.MapAskArt.GamePins(ui, sel)
-	local S = #list == 2 and L.mm.ask.card2 or L.mm.ask.card3
 	for i, kind in ipairs(list) do
-		ns.MapAskArt.Draw(ask.cards[i], kind, ui, S.w, S.h, q, g)
+		ns.MapAskArt.Draw(ask.cards[i], kind, mode == "again" and "again" or "first")
 	end
 	local cur = mode == "again" and ns.MapChoice()
 	pick(cur or "questie")

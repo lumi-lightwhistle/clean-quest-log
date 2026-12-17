@@ -20,6 +20,9 @@ Sources:
   and squared into tools/art-src/count_disc.png; the pinned-rewards round, 14 Dec 2026).
 - SectionPlate.tga is the panes build's frame plate (../CQL-session-prompts/17-build-handoff/art/sections/, cut
   from the window's own background art), copied to tools/art-src/SectionPlate.tga and written here as 32-bit.
+- MapAskQuestie, MapAskBlizzard and MapAskBoth.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
+  in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
+  Blizzard only, both), cut 1:1 at 1.8 px a unit into tools/art-src/ask_*.png (the prototype round's crops).
 Every outside input is kept in tools/art-src/ (copied byte for byte in R1), so --check needs no sibling project.
 TGAs: 32-bit, uncompressed, stored bottom-up (descriptor 8), straight alpha. Single-colour art the game tints is white.
 """
@@ -288,6 +291,12 @@ def copied_png(name, size):
     a = np.asarray(im, dtype=np.float64) / 255.0
     out[: a.shape[0], : a.shape[1]] = a
     return bleed(out)
+
+
+def shot(name):
+    # A game shot kept in tools/art-src, as it is: opaque.
+    a = np.asarray(Image.open(os.path.join(SRC, name + ".png")).convert("RGBA"), dtype=np.float64) / 255.0
+    return a
 
 
 def lock_glyph(unlocked, size=64):
@@ -625,6 +634,9 @@ TEXTURES = {
     "RewardWell": (reward_well, 32, 32),
     "MedalRing": (medal_ring, 64, 64),
     "CountBadge": (count_badge, 64, 64),
+    "MapAskQuestie": (lambda: shot("ask_questie"), 540, 342),
+    "MapAskBlizzard": (lambda: shot("ask_blizzard"), 540, 342),
+    "MapAskBoth": (lambda: shot("ask_both"), 369, 243),
     "PartyIcon": (None, 64, 64),
     "Search": (None, 64, 64),
     "BadgePill": (None, 32, 32),

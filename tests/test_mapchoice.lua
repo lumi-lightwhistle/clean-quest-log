@@ -336,49 +336,42 @@ end)
 ----------------------------------------
 -- The cards' pictures
 ----------------------------------------
-T.test("the cards: the zone's own art cut round the quest; Questie's icons, the game's pins, or both; one ping", function()
+T.test("the cards: baked shots of one explored spot (whatever the map, Quest Objectives or Questie's switch); one ping",
+	function()
+		local function near(a, b)
+			return math.abs(a - b) < 1e-6
+		end
+		for _, mode in ipairs({ "first", "again" }) do
+			local ns = load(nil, nil, { poi = "0", icons = false }) -- the user's case: the game's pins hidden
+			local L = ns.Layout.mm.ask
+			ns.Show()
+			ns.ShowMapAsk(mode)
+			local ask = ns.F.mapAsk
+			local S = mode == "again" and L.card3 or L.card2
+			local v = L.view[mode]
+			for _, kind in ipairs(mode == "again" and { "questie", "bz", "both" } or { "questie", "bz" }) do
+				local c = cardOf(ask, kind)
+				T.eq(c.pic:GetTexture(), ns.MEDIA .. ns.MapAskArt.FILE[kind], mode .. " " .. kind .. ": its baked shot")
+				local tc, sh = c.pic._calls.SetTexCoord, L.shot[kind]
+				T.ok(tc[1] >= 0 and tc[2] <= 1 + 1e-9 and tc[3] >= 0 and tc[4] <= 1 + 1e-9, "the view inside the shot")
+				T.ok(near((tc[2] - tc[1]) * sh.w, S.w) and near((tc[4] - tc[3]) * sh.h, S.h), "shown 1:1 (" .. kind .. ")")
+				local _, _, _, x, y = c.ringF:GetPoint(1)
+				T.ok(near(x, ns.U(L.spot[kind][1] - v.x)) and near(y, -ns.U(L.spot[kind][2] - v.y)), "the ring on the spot")
+				T.ok(c.blink:IsPlaying(), "the ping plays")
+			end
+		end
+	end)
+
+T.test("the shots are in the add-on at the size the layout says (1.8 px a unit)", function()
 	local ns = load(nil, nil)
-	local ui = 1447
-	WOW.mapArt[ui] = { layer = { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 },
-		tiles = { 11, 12, 13, 14, 21, 22, 23, 24, 31, 32, 33, 34 } }
-	WOW.questsOnMap[ui] = { 6184, 2741 }
-	local frames = {}
-	for i, p in ipairs({ { 6184, 50, 50 }, { 6184, 52, 48 }, { 9999, 10, 10 }, { 6184, 60, 60, mini = true } }) do
-		local f = CreateFrame("Frame", "QuestieFrameMC" .. i, UIParent)
-		f.data, f.UiMapID, f.x, f.y, f.miniMapIcon = { Id = p[1] }, ui, p[2], p[3], p.mini
-		f.texture = f:CreateTexture()
-		f.texture:SetTexture("Interface\\AddOns\\Questie\\Icons\\slay.blp")
-		frames[p[1]] = frames[p[1]] or {}
-		table.insert(frames[p[1]], "QuestieFrameMC" .. i)
+	local L = ns.Layout.mm.ask
+	for kind, file in pairs(ns.MapAskArt.FILE) do
+		local fh = assert(io.open(CQL_ROOT .. "/Media/" .. file .. ".tga", "rb"), file)
+		local head = fh:read(18)
+		fh:close()
+		local w = head:byte(13) + 256 * head:byte(14)
+		local h = head:byte(15) + 256 * head:byte(16)
+		T.eq(w, math.floor(L.shot[kind].w * 1.8 + 0.5), file .. " wide")
+		T.eq(h, math.floor(L.shot[kind].h * 1.8 + 0.5), file .. " high")
 	end
-	local old = QuestieLoader.ImportModule
-	QuestieLoader.ImportModule = function(self, name)
-		if name == "QuestieMap" then
-			return { questIdFrames = frames }
-		end
-		return old(self, name)
-	end
-	ns.Show()
-	ns.MapContext = function()
-		return { ui = ui }
-	end
-	ns.ShowMapAsk("again")
-	local ask = ns.F.mapAsk
-	local function shown(list)
-		local n = 0
-		for _, t in ipairs(list or {}) do
-			n = n + (t:IsShown() and 1 or 0)
-		end
-		return n
-	end
-	local q, b, both = cardOf(ask, "questie"), cardOf(ask, "bz"), cardOf(ask, "both")
-	T.eq(shown(q.icons), 3, "Questie only: Questie's three world-map icons (not its minimap one)")
-	T.eq(shown(b.icons), 2, "Blizzard only: the game's two pins")
-	T.eq(shown(both.icons), 5, "Both: all five")
-	-- the crop: 205 x 135 of the 697 x 465 map box, round the picked quest's first spot (0.5, 0.5)
-	local tiles = shown(q.tiles)
-	T.ok(tiles >= 1 and tiles <= 4, "only the tiles that meet the crop (" .. tiles .. ")")
-	T.ok(q.ringAt and q.ringAt.x == 0.5, "Questie only rings the picked quest's spot")
-	T.ok(b.ringAt ~= nil, "Blizzard only rings the game's pin for it")
-	T.ok(q.blink:IsPlaying(), "the ping plays")
 end)

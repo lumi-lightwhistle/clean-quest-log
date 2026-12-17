@@ -102,12 +102,12 @@ F: mmOver, mmEdge, mmShadow, mmTabs
   ns.PlaceMapChain L236
 - **The page's tabs (tab)** L248: tabButton L250, buildTabs L278, ns.BuildMapChain L291, renderTabs L299, ns.RenderMapChainBits L326, ns.MapChainShort L340
 
-## UI/Frame/MapPlace.lua (164 lines)
+## UI/Frame/MapPlace.lua (163 lines)
 the selected quest's place for Map mode's map (moved from the drawn zone map, removed with Lumi's mode 14 Dec 2026): ns.MapContext (the zone the docked map
   shows, UI/Frame/MapDockWatch.lua; the picked place the selection panel shows), and the breadcrumbs (ns.MapCrumbs, UI/Frame/Mode.lua). Places...
-- **A map's art (a dungeon with none shows on its entrance zone's map)** L9: artLayer L11, ns.MapArtLayer (= artLayer) L26, hasArt L28
-- **The quest's place** L33: questZone L35, ns.MapContext L43, ns.MapZoneKnown L91
-- **The breadcrumbs** L110: continent L113, ns.MapCrumbs L135
+- **A map's art (a dungeon with none shows on its entrance zone's map)** L9: artLayer L11, hasArt L27
+- **The quest's place** L32: questZone L34, ns.MapContext L42, ns.MapZoneKnown L90
+- **The breadcrumbs** L109: continent L112, ns.MapCrumbs L134
 
 ## UI/Frame/MapDock.lua (336 lines)
 Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the user's Option B, docs/decisions.md "Map mode: the map is Blizzard's own").

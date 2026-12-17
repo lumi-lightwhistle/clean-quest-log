@@ -115,9 +115,10 @@ window covered our frame while the map, its pins, the chain button, the breadcru
 Prototype: https://claude.ai/artifact/WaxmMeLCue3u3ndtURenkn (the user found a silent first-load pick confusing and
 asked for a question over the map). Built: `App/MapChoice.lua`, `Settings/MapChoice.lua`, `UI/Frame/MapAsk*.lua`,
 `UI/Options/OptionsMapIcons.lua`; suite mapchoice.
-- Asked once, at the first log open with Questie loaded: "Questie only" (Recommended) or "Blizzard only", each card a
-  1:1 crop of the zone's art with that pick's icons and the map's ping; "Not now" changes nothing and asks again at the
-  next open. Options > Map's "Choose again" shows three cards (with Both). No Questie: no question (asked once it's there).
+- Asked at the first log open with Questie: "Questie only" (Recommended) or "Blizzard only", each card a baked shot
+  (Un'Goro, Marshal's Refuge; 17 Dec: live crops showed fog, and no game pins with Objectives off) with the map's
+  ping; "Not now" asks again next open. Choose again (Options > Map): three, with Both. No Questie: no question
+  (asked once it's there).
 - A pick is the account's: CQL's quest areas, Questie's map icons (one switch for every character; the cards say so)
   and this character's Quest Objectives (`questPOI`, saved per character). Questie only = Questie's on, Quest
   Objectives off; Blizzard only = the reverse; Both = both on.

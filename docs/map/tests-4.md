@@ -17,7 +17,7 @@ mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest 
 - L353 the page's turn-in line shuts the chain's drawer (the whole map shows; the user, 14 Dec); the tab place untouched
 - L368 a new Scale: the layer over the map scaled before the chain's text is fitted (it stayed cut at the old one)
 
-### tests/test_mapchoice.lua (384 lines, 16 tests)
+### tests/test_mapchoice.lua (377 lines, 17 tests)
 mapchoice: the map-icons question (App/MapChoice.lua, Settings/MapChoice.lua, UI/Frame/MapAsk.lua, MapAskArt.lua, UI/Options/OptionsMapIcons.lua; the user's
   plan, 17 Dec 2026, docs/decisions/app.md). Who is asked: the first player with Questie, at the first open (two cards, Questie only...
 - L86 a first player with Questie: asked at the first open; two cards, Questie only recommended and picked
@@ -35,7 +35,8 @@ mapchoice: the map-icons question (App/MapChoice.lua, Settings/MapChoice.lua, UI
 - L294 login: the character's CVars read once both PLAYER_LOGIN and VARIABLES_LOADED have come, in either order
 - L306 a pick made on a character that was the player's survives a /reload before its write
 - L323 the saved keys held to their kinds
-- L339 the cards: the zone's own art cut round the quest; Questie's icons, the game's pins, or both; one ping
+- L339 the cards: baked shots of one explored spot (whatever the map, Quest Objectives or Questie's switch); one ping
+- L365 the shots are in the add-on at the size the layout says (1.8 px a unit)
 
 ### tests/test_mapmode.lua (1006 lines, 26 tests)
 mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one layout (Lumi's mode went 14 Dec 2026). The boxes (the map 697 x 465, Blizzard's

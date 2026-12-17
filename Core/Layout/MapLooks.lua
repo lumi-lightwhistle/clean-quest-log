@@ -49,13 +49,19 @@ L.mm.ping = { pin = 0.65, ring = 90, from = 0.5, to = 1.5, grow = 0.575, loops =
 -- The map-icons question over the docked map (UI/Frame/MapAsk.lua, MapAskArt.lua; the user's plan and its prototype,
 -- 17 Dec 2026, docs/decisions/app.md): a dim over the map box; the title and help line (`title`, `help` fonts) `gap`
 -- apart; cards `card2` (the first question's two) or `card3` (Choose again's three), `cardGap` apart, each a 1:1 crop
--- of the zone's map art round the picked quest, rimmed `rim` (picked: `rimOn`), its name and two lines (`name`,
+-- of one explored spot's map (baked shots: UI/Frame/MapAskArt.lua), rimmed `rim` (picked: `rimOn`), its name and two lines (`name`,
 -- `desc`) `line` under it; the Recommended tag (`tag` font, `tagH` high, `tagPad` in, `tagUp` over the card's top);
--- the buttons (`btnW` x `btnH`, `btnFont`) `btnGap` apart. On the crops: Questie's icons `qIcon`, the game's pins
--- `bzPin`, the ping's ring `ring` (the map's ping: L.mm.ping's timing); at most `max` icons a card.
+-- the buttons (`btnW` x `btnH`, `btnFont`) `btnGap` apart. The shots: each one's part of Un'Goro's map box (`shot`,
+-- units from its top left, 1.8 px a unit in Media/MapAsk*.tga), the part each mode's cards show (`view`: their top
+-- left; card2 or card3 big) and the quest's spot there (`spot`), rung by the map's ping (`ring` wide; L.mm.ping's
+-- timing).
 L.mm.ask = { title = 17, help = 12, gap = 10, card2 = { w = 300, h = 190 }, card3 = { w = 205, h = 135 }, cardGap = 12,
 	rim = 1, rimOn = 2, name = 13, desc = 11, line = 4, tag = 10, tagH = 14, tagPad = 5, tagUp = 8,
-	btnW = 130, btnH = 22, btnFont = 12, btnGap = 12, qIcon = 16, bzPin = 22, ring = 100, max = 150 }
+	btnW = 130, btnH = 22, btnFont = 12, btnGap = 12, ring = 100,
+	shot = { questie = { x = 230, y = 0, w = 300, h = 190 }, bz = { x = 230, y = 0, w = 300, h = 190 },
+		both = { x = 300, y = 5, w = 205, h = 135 } },
+	view = { first = { x = 230, y = 0 }, again = { x = 300, y = 5 } },
+	spot = { questie = { 452, 75 }, bz = { 469, 74 }, both = { 469, 74 } } }
 
 -- Swap's open and back (UI/Frame/SwapMotion.lua, SwapPress.lua; the user's picks, 15 Dec 2026): seconds, units, shares
 -- of the time (`seam`: of progress); tint = gradient left, right, plain, and for hover a white alpha
