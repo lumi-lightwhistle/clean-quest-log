@@ -19,14 +19,13 @@ local BM = L.block -- each block's CSS margins (mt, mb)
 -- icon's square and gap, so both lines' words start in one column) and coloured as it, in blue (C.turnin; the user,
 -- 14 Dec 2026). The coordinates are in the tooltip. The whole line is a link: a click shows the turn-in NPC on the
 -- docked map (ns.PickTurnin: its zone, then a glow and a ping, UI/Frame/MapPing.lua). Under the pointer (the turn-in
--- click round, 14 Dec 2026) it reads as one: C.turninHot, underlined (one-line form), the icon lit
--- (its copy added on top, a button's highlight) and a tooltip saying what a click does.
+-- click round, 14 Dec 2026) it reads as one: C.turninHot, the icon lit (its copy added on top, a button's highlight)
+-- and a tooltip saying what a click does; never underlined (the user, 17 Dec 2026, as the chain line).
 local KEY = "Turn in to"
 local function tint(B, c, hot)
 	for _, fs in ipairs({ B.metaKey, B.metaVal, B.metaWrap }) do
 		fs:SetTextColor(c[1], c[2], c[3])
 	end
-	B.metaUnder:SetShown(hot and B.metaKey:IsShown())
 	B.metaIconHi:SetShown(hot and B.metaIcon:IsShown())
 end
 
@@ -66,12 +65,6 @@ function K.BuildTurnin(B, content)
 	B.metaIconHi:SetAlpha(L.meta.lit)
 	B.metaIconHi:SetAllPoints(B.metaIcon)
 	B.metaIconHi:Hide()
-	B.metaUnder = content:CreateTexture(nil, "OVERLAY")
-	B.metaUnder:SetColorTexture(C.turninHot[1], C.turninHot[2], C.turninHot[3], 1)
-	B.metaUnder:SetHeight(U(L.link.under))
-	B.metaUnder:SetPoint("TOPLEFT", B.metaKey, "BOTTOMLEFT", 0, -U(L.link.under))
-	B.metaUnder:SetPoint("TOPRIGHT", B.metaVal, "BOTTOMRIGHT", 0, -U(L.link.under))
-	B.metaUnder:Hide()
 	B.metaBtn = CreateFrame("Button", nil, content)
 	B.metaBtn:SetScript("OnEnter", function(self)
 		tint(B, C.turninHot, true)

@@ -150,15 +150,14 @@ T.test("the page's turn-in line: the map icon on its left; a click picks the tur
 	T.eq(P.metaIcon:IsShown(), true, "the icon always shown (Type icons' switch went 17 Dec 2026)")
 end)
 
-T.test("the turn-in line under the pointer: hot blue, underlined, the icon lit; a tooltip says what a click does", function()
+T.test("the turn-in line under the pointer: hot blue, the icon lit, never underlined; a tooltip says what a click does", function()
 	local ns = open(92069, opts(WOLVES))
 	local P, C = ns.F.pageBlocks, ns.C
-	T.eq(P.metaUnder:IsShown(), false)
+	T.eq(P.metaUnder, nil, "no underline at all (the user, 17 Dec 2026)")
 	T.eq(P.metaIconHi:IsShown(), false)
 	P.metaBtn:GetScript("OnEnter")(P.metaBtn)
 	local r, g, b = P.metaKey:GetTextColor()
 	T.near(r + g + b, C.turninHot[1] + C.turninHot[2] + C.turninHot[3], 0.001, "hot blue")
-	T.ok(P.metaUnder:IsShown(), "underlined")
 	T.ok(P.metaIconHi:IsShown(), "the icon lit")
 	T.eq(P.metaIconHi._calls.SetBlendMode[1], "ADD")
 	local lines = WOW.tooltip.lines
@@ -166,7 +165,6 @@ T.test("the turn-in line under the pointer: hot blue, underlined, the icon lit; 
 	T.ok(lines[2].text:find(P.metaBtn.at, 1, true), "where")
 	T.ok(lines[#lines].text:find("^Click to show .+ on the map$"), "what a click does")
 	P.metaBtn:GetScript("OnLeave")(P.metaBtn)
-	T.eq(P.metaUnder:IsShown(), false)
 	T.eq(P.metaIconHi:IsShown(), false)
 	r = P.metaKey:GetTextColor()
 	T.near(r, C.turnin[1], 0.001, "back to blue")

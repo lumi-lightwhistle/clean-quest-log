@@ -137,9 +137,9 @@ local L = {
 		cap = 11, capMb = 4, icon = 28, nameL = 6, gx = 6, gy = 4, two = 10.5, one = 12, also = 8, countR = 2.5, countB = 1,
 		pin = { share = 0.5, keep = 66, top = 9.2, foot = 20, icon = 24, gap = 4, capGap = 3,
 			plate = { edge = 1.2, up = 0.5, cast = 3.6, inner = 7 }, well = { edge = 0.6, shade = 5.6, side = 3 } } },
-	-- The chain link line: icon (`iconY` down), `gap` to the text, `under` (turn-in); margins `mt`, `mb` (it
-	-- collapses: a heading's 14 after it, not 20); `pocket`: PageLinks.
-	link = { icon = 13, gap = 4, iconY = 1, under = 1, mt = 0, mb = 6,
+	-- The chain link line: icon (`iconY` down), `gap` to the text; margins `mt`, `mb` (it collapses: a heading's 14
+	-- after it, not 20); `pocket`: PageLinks.
+	link = { icon = 13, gap = 4, iconY = 1, mt = 0, mb = 6,
 		pocket = { l = 3.05, r = 2.93, t = 0.82, b = 2, corner = 8, a = 0.9, down = 1.1, shut = 0.6 } },
 	-- Read aloud button beside the title; the turn-in line
 	play = { size = 14.4, top = 3, gap = 8 },

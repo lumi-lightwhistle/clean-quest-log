@@ -91,6 +91,8 @@ we need the underline really."
   in game); corners about 2.5 units round (were about 1.6).
 - The click presses it: the pocket deeper while held open, a shallow one while held shut. Replaces "the underline
   kept" in the clicks entry above. Not taken: the lit bar, the gold rail, an arrow pointing down. Game-checked.
+- Then the user: "drop the underline on the turn-in line too": under the pointer it only turns C.turninHot with its
+  icon lit. Replaces "underlined as the chain link" in the clicks entry above.
 
 ## The rewards pinned, bigger medallions (14 Dec 2026)
 - Softer dividers on the quest page (15 Dec 2026, relayed). The user: "is there any way for all of the dividers that we
