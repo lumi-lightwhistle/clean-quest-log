@@ -1,40 +1,35 @@
-# Clean Quest Log
+![Clean Quest Log. Your quests and the world map in one window: what to do, where to go, and what it pays. For WoW Forever. Works best with Questie. Top: pick a quest, and its page opens beside the map. Bottom: click its quest chain to see every step, over the map.](docs/readme/hero.jpg)
 
-A quest log for WoW Forever. It opens in place of the game's own log, with the game's world map docked beside it:
-your quests in a panel at the map's side, the quest you pick on a parchment page, its chain over the map, and an XP
-bar along the window's foot.
+## Before and after
+The game's own map and quest log, then Clean Quest Log: the same quest, in the same spot.
 
-## What it shows
-- **The map:** the game's own world map, docked in the window. The quest you pick shows its area there (the game's
-  own, Questie's spawn glows, or both: a setting).
-- **The list:** your quests by zone, in their level colours, with a mark on those ready to turn in, the track tick
-  and the game's focus. Its header has All / Ready, a search box and a button that folds or opens every zone. Up and
-  Down move through the list while the pointer is over it.
-- **The page:** the picked quest's title, goals, where to turn it in, its description and its rewards, with Abandon,
-  Track and Share. It takes the list's place; then Back or a right-click brings the list back.
-- **The quest chain:** for a quest in a Questie chain, every step over the map with your place in it, how many of
-  your party are on each step, and tabs for the chain's overview, route, rewards, and XP and reputation.
-- **The XP bar:** your XP and what your quests ready to turn in will add. Hover it for the numbers.
+**Your quest list**
 
-## Keys and commands
-- **L**, **M**, the quest tracker, "View in quest log" and Questie's links open this window. `/cql` opens or closes
-  it.
-- **Esc** closes the whole window at once.
-- The cog, or `/cql options`, opens the settings: General, Animation, Sounds, Map, Quest list, Quest page, XP bar
-  and Quest chain.
-- `/cql check` and `/cql check <questID>`: a self-check that prints to chat, for bug reports.
+![The game's map and quest list, then Clean Quest Log's: a gold line sweeps from one to the other.](docs/readme/wipe-list.webp)
 
-## Works with (all optional)
-- **Questie** (with QuestieDB): quest chains, turn-in places and its quest areas on the map. Without it there are no
-  chains, and the map shows only the game's own areas.
-- **Spoken** (with Spoken_Quests): a Read aloud button beside the quest's title when Spoken has audio for it.
-- **Clean Quest Tracker:** clicking a quest there opens it here.
-- **Kerzo Classic Quest Log:** it replaces the same window, so turn it off. If both are loaded, Clean Quest Log says
-  so once in chat.
+**A quest's page**
 
-## Install
-Put the add-on in `World of Warcraft\_forever_\Interface\AddOns\CleanQuestLog\` (the folder must be named
-`CleanQuestLog`) and restart the game. Interface 16001.
+![The game's quest details, then Clean Quest Log's quest page: a gold line sweeps from one to the other.](docs/readme/wipe-page.webp)
 
-Settings are saved in `CleanQuestLogDB` (the settings and the window's place, for the account) and
-`CleanQuestLogCharDB` (folded zones, the selected quest and whether its chain is open, per character).
+![All your quests, next to the map. A filter for quests ready to hand in, and your party on each quest. Labels: show only quests ready to hand in; party members on this quest; part of a quest chain; track this quest.](docs/readme/list.jpg)
+
+![Everything about a quest, on one page. It opens where the list was. Click who to hand it to, or the chain it belongs to. Labels: back to the list, or right-click anywhere; tick to always show the quest's chain; who to hand it to, click to see them on the map; part of a chain, click to see every step over the map.](docs/readme/page.jpg)
+
+![See where a quest chain leads. Every step of the chain, the one you're on, and what finishing it pays. Needs Questie. Labels: done; you're here; still to come; reward for finishing the chain; how far along you are; party members on this step; where each step is, every reward, XP and reputation; totals for the whole chain.](docs/readme/chain.jpg)
+
+![Find it on the map. Click a quest: the places it needs stay bright and other quests' icons fade. Left: no quest open, every quest's icons. Right: one quest open, the rest fade.](docs/readme/map.jpg)
+
+![See what your finished quests are worth. The bar shows the XP waiting in quests you haven't handed in. Hover it for the numbers. Labels: XP you've earned; XP waiting in finished quests; where you'll be once you hand them in; dark blue, earned; light blue, ready to hand in.](docs/readme/xp.jpg)
+
+## Works with
+- **Questie**: quest chains, who to hand in to, and quest areas on the map. Recommended.
+- **Clean Quest Tracker**: click a quest there and it opens here.
+
+## Install and get started
+- **CurseForge app:** search for Clean Quest Log.
+- **By hand:** put the `CleanQuestLog` folder in `Interface\AddOns` and restart the game.
+- **First time:** press **L**. With Questie on, it asks whose map icons to show. The cog opens settings; `/cql` opens
+  or closes the window.
+
+## Found a problem?
+Type `/cql check` and paste what it prints into a comment on the CurseForge page.

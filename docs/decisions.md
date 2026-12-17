@@ -19,6 +19,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `page.md`: the quest page: title, type, goals, turn-in and chain lines, dividers, the button strip.
 - `page-rewards.md`: the page's rewards: medallions, ink rows, the pinned block, its plate.
 - `xp-bar.md`: the XP bar and its tooltip.
+- `readme.md`: the add-on's page (README and CurseForge): pictures, words, the wipes.
 - `map-dim.md`: other quests' Questie icons dimmed while a quest is open; Questie's alpha, the one exception to
   read-only.
 - `chain.md`: the chain pane: rows, XP, beads and rail, the step line, the party, the chain over the map.
