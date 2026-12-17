@@ -59,11 +59,11 @@ Map mode's "Blizzard's bars" list (MM3, db.mapList "bz"; the mock's listHTML, mm
 - **Filling a row** L67: hideAll L69, fillZone L79, fillBand L100, titleColour L130, fillQuest L138, fillGoal L173, K.FillBz L188
 - **Hover** L214: K.BzHover L217
 
-## UI/List/Selection.lua (157 lines)
+## UI/List/Selection.lua (158 lines)
 the selection and the moves that change it: click, Up / Down, search, All, OpenQuest's reveal, the saved selection, and the next quest after an abandon. The row
   menu: RowMenu.lua.
-- **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L36, ns.RestoreSelection L53, ns.RevealZone L57, ns.MoveSelection L66,
-  ns.SetSearch L75, ns.ClearSearch L87, ns.SetFilter L98, ns.ToggleAll L124, ns.AfterAbandon L134
+- **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L37, ns.RestoreSelection L54, ns.RevealZone L58, ns.MoveSelection L67,
+  ns.SetSearch L76, ns.ClearSearch L88, ns.SetFilter L99, ns.ToggleAll L125, ns.AfterAbandon L135
 
 ## UI/List/RowMenu.lua (139 lines)
 the list's row menu (right-click) and the quest chat link.

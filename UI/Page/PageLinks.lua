@@ -131,7 +131,7 @@ end
 -- The chain link
 ----------------------------------------
 -- The chain link (B.link): icon and text. A click shows the chain or, showing, hides it (the turn-in click round, 14 Dec
--- 2026: a toggle, as the map's chain button). Open reads pressed (round 41, the user's pick "Pressed", 17 Dec 2026:
+-- 2026: a toggle). Open reads pressed (round 41, the user's pick "Pressed", 17 Dec 2026:
 -- docs/decisions/page.md): the line in a pocket (the rewards' hollow, Media/RewardHollow, drawn small), its arrow
 -- pointing left (at the chain over the map) and the icon lit (its copy added on top). Under the pointer it brightens as
 -- the turn-in line does (C.linkHot, the icon lit), never underlined (the user, 17 Dec 2026). The press is one smooth

@@ -774,6 +774,11 @@ end
 function TEMPLATES.SecureHandlerStateTemplate(f)
 	f._secure = true
 end
+-- Blizzard_HelpPlate's help-tip arrow: its two textures (the help tip's look, UI/Frame/SwapBar.lua).
+function TEMPLATES.GlowBoxArrowTemplate(f)
+	f.Arrow = f:CreateTexture(nil, "BORDER")
+	f.Glow = f:CreateTexture(nil, "BACKGROUND")
+end
 
 -- The game's quest blob frame (CreateFrame("QuestPOIFrame")): its calls recorded for the tests.
 local function questPOI(f)

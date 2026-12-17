@@ -15,8 +15,8 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   settings window (`UI/Options/`, CQT's style; not: map overlap at 120%); all roads (`R.Route`, `MapDockPanel.lua`).
 - Rewards (17 Dec, page-rewards.md): one style, pinned, gaps 9, well rounded 4; in game but a well (no choice quest).
 - Gutters (17 Dec, decisions/list.md): bars 2 in, rows 1.5 clear, tick box 12 from the frame; in game.
-- 17 Dec, in game: Back shuts the chain; right-click Back on the quest's side (frame.md); the chain line pressed
-  while open (page.md). Settings review (settings.md): 12 settings gone (11 ideas, Page style).
+- 17 Dec, in game: Back shuts the chain, right-click Back (frame.md); the chain line pressed (page.md); Auto-open
+  chains, the map's chain button gone, Back bar's tip (chain.md; perf: +55 widget calls, once). Settings: 12 gone.
 - 17 Dec: the list's XP gone; rows' party pill (party.md), in game with test members (solo; no real group).
 
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0

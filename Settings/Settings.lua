@@ -84,6 +84,9 @@ local function validate(db)
 	if db.repMedal ~= false then -- the reputation medallion: unset = shown
 		db.repMedal = nil
 	end
+	-- Auto-open chains (off unless true) and the first-time help tip seen (account-wide; the user, 17 Dec 2026)
+	db.autoChain = db.autoChain == true or nil
+	db.tipRightBack = db.tipRightBack == true or nil
 	for key, n in pairs(ns.NUMS) do
 		local v = ns.SnapNumber(key, db[key])
 		db[key] = (v and v ~= n.default) and v or nil
@@ -217,6 +220,9 @@ local PICKS = {
 	showSections = { bool = true },
 	-- The rewards' reputation medallion (UI/Page/PageRewards.lua; the user, 15 Dec 2026): shown by default.
 	repMedal = { bool = true, redraw = "RenderPage" },
+	-- Auto-open chains (UI/Frame/MapChain.lua, the tick box UI/Frame/SwapBar.lua; the user, 17 Dec 2026): off by
+	-- default; on, every quest opened shows its chain. ns.SetAutoChain draws.
+	autoChain = { bool = false },
 }
 
 -- The settings window's sliders: min, max, step, default; redraw always. The window's scale in % (ns.ApplyScale) and
@@ -339,6 +345,22 @@ ns.ShowSections = getter("showSections")
 ns.SetShowSections = setter("showSections")
 ns.RepMedal = getter("repMedal")
 ns.SetRepMedal = setter("repMedal")
+ns.AutoChain = getter("autoChain")
+local setAutoChain = setter("autoChain")
+-- Saves the switch, then the chain opens for the quest shown (on) and the tick box and Options agree.
+function ns.SetAutoChain(on)
+	setAutoChain(on)
+	ns.AutoChainChanged()
+end
+
+-- The first-time help tip at Back's right-click hint (UI/Frame/SwapBar.lua): seen once, never again (account-wide).
+function ns.TipRightBackSeen()
+	return ns.db ~= nil and ns.db.tipRightBack == true
+end
+
+function ns.SaveTipRightBack()
+	ns.db.tipRightBack = true
+end
 
 ----------------------------------------
 -- Reset to defaults (the settings window's foot): every pick, slider and idea back to its default, then one redraw.

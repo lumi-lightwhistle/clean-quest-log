@@ -3,9 +3,10 @@
 -- "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page. The drawer is the chain pane and
 -- its selection panel in Layout's chain box (L.MapChainBox): the sub-header ("Quest chain", "Step N of M"), the rows,
 -- the panel's tabs; 236 wide and as tall as its content (never past the map), in DIALOG strata over Blizzard's docked
--- map (HIGH). Open with the pane's wish (S.want, saved) or the Chain tab (S.mmTab); the map's chain
--- button, the page's "Quest chain" line and the row menu's "Show quest chain" open it in every place. A quest with no
--- chain shows a "No chain" button or a "Chain · none" tab.
+-- map (HIGH). Open with the pane's wish (S.want, saved) or the Chain tab (S.mmTab); the page's "Quest chain" line and
+-- the row menu's "Show quest chain" open it in every place, and with Auto-open chains on, every quest opened (below).
+-- The map's chain button went 17 Dec 2026 (the user: the page's line and the menu do its job). A quest with no chain
+-- shows a "Chain · none" tab.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -62,6 +63,37 @@ end
 function ns.ShutChainWithPage()
 	ns.S.mmTab = "quest"
 	ns.DropDrawerWant()
+end
+
+----------------------------------------
+-- Auto-open chains (the user, 17 Dec 2026, docs/decisions/chain.md): with the switch on, every quest picked or stepped
+-- to (ns.SelectQuest: a click, Up / Down, the menu, OpenQuest) shows its chain; a quest with none shows none. Shutting
+-- it (the chain line, the turn-in line, Back) holds for that quest only: the next one opens it again.
+----------------------------------------
+-- The chain's wish on and saved, or the Chain tab, for the selected quest; not drawn (the caller draws).
+function ns.AutoOpenChain()
+	if not (ns.AutoChain() and ns.InMapMode() and ns.HasChain()) then
+		return
+	end
+	if ns.MapChainPlace() == "tab" then
+		ns.S.mmTab = "chain"
+	else
+		ns.WantDrawer()
+	end
+end
+
+-- The switch flipped (the Back bar's tick box, Options): on, the chain opens for the quest shown; both agree.
+function ns.AutoChainChanged()
+	if ns.frame and ns.frame:IsShown() and ns.AutoChain() then
+		ns.AutoOpenChain()
+		ns.RenderDrawer()
+	elseif not ns.AutoChain() and ns.SwapView() == "list" then
+		ns.S.mmTab = "quest" -- the next page opens on Quest, as with the switch off
+	end
+	ns.RenderSwapBar()
+	if ns.RefreshOptions then
+		ns.RefreshOptions()
+	end
 end
 
 ----------------------------------------
@@ -176,7 +208,7 @@ local function renderEdge(show, right, foot)
 	t:SetTexCoord(right and 1 or 0, right and 0 or 1, 0, 1)
 end
 
--- The pane and its panel live in F.mmOver (built once): the panel over the whole pane, the map's button over both.
+-- The pane and its panel live in F.mmOver (built once): the panel over the whole pane.
 local function intoOver()
 	local h = F.mmOver
 	for _, frame in ipairs({ F.drawer, F.tray }) do
@@ -213,65 +245,8 @@ function ns.PlaceMapChain(need)
 end
 
 ----------------------------------------
--- The map's chain button (drawers) and the page's tabs (tab)
+-- The page's tabs (tab)
 ----------------------------------------
--- The rim: gold while the chain shows or under the mouse, else bronze (the chain panel round's "Full thin rim").
-local function rim(b, lit)
-	local c = lit and C.gold or C.mmBtnRim
-	for _, t in ipairs(b.rim) do
-		t:SetColorTexture(c[1], c[2], c[3], 1)
-	end
-end
-
-local function buildButton()
-	local Bt = L.mm.chain.btn
-	local b = CreateFrame("Button", nil, F.mmOver)
-	F.mmChainBtn = b
-	b.bg = b:CreateTexture(nil, "BACKGROUND")
-	b.bg:SetAllPoints(b)
-	local top, foot = C.mmBtnTop, C.mmBtnFoot
-	vgrad(b.bg, { foot[1], foot[2], foot[3], 1 }, { top[1], top[2], top[3], 1 })
-	b.rim = {}
-	local r = U(Bt.rim)
-	for i, p in ipairs({ { "TOPLEFT", "TOPRIGHT", "h" }, { "BOTTOMLEFT", "BOTTOMRIGHT", "h" }, { "TOPLEFT", "BOTTOMLEFT", "w" },
-		{ "TOPRIGHT", "BOTTOMRIGHT", "w" } }) do
-		local t = b:CreateTexture(nil, "BORDER")
-		t:SetPoint(p[1], b, p[1], 0, 0)
-		t:SetPoint(p[2], b, p[2], 0, 0)
-		if p[3] == "h" then
-			t:SetHeight(r)
-		else
-			t:SetWidth(r)
-		end
-		b.rim[i] = t
-	end
-	rim(b, false)
-	b.icon = b:CreateTexture(nil, "ARTWORK")
-	ns.Media(b.icon, "ChainLink")
-	b.icon:SetSize(U(Bt.glyph), U(Bt.glyph))
-	b.label = ns.Text(b, ns.Type.small, C.paneSec)
-	b.label:SetText("No chain")
-	b:SetScript("OnClick", function(self)
-		if not self.none then
-			ns.SetDrawer(not ns.S.want)
-		end
-	end)
-	b:SetScript("OnEnter", function(self)
-		rim(self, not self.none)
-		local q = ns.M and ns.S.sel and ns.M.byId[ns.S.sel]
-		if self.none then
-			ns.Tip(self, "No quest chain", { { key = (q and q.title or "This quest") .. " is a single quest", dim = true },
-				{ key = "Quests in a chain have the chain link in the list", dim = true } })
-		else
-			ns.Tip(self, "Quest chain", { { key = (ns.S.want and "Hide" or "Show") .. " the chain", dim = true } })
-		end
-	end)
-	b:SetScript("OnLeave", function(self)
-		rim(self, self.on)
-		GameTooltip_Hide()
-	end)
-end
-
 local function tabButton(strip, key)
 	local b = CreateFrame("Button", nil, strip)
 	b.key = key
@@ -315,40 +290,9 @@ end
 
 function ns.BuildMapChain(f)
 	buildOver(f)
-	buildButton()
 	buildEdge()
 	intoOver()
 	buildTabs(f)
-end
-
--- The button at the map's top corner by the list (past a drawer open there): the chain link, lit while it shows; on
--- a quest with no chain, "No chain", greyed.
-local function renderButton(place, chain, open)
-	local b, B, Bt = F.mmChainBtn, L.mmBox, L.mm.chain.btn
-	local q = ns.S.sel
-	if place == "tab" or not (q and ns.PaneCan()) then
-		b:Hide()
-		return
-	end
-	b.none, b.on = chain == nil, open
-	local w = b.none and Bt.noW or Bt.size
-	local edge = Bt["in"] + ((place == "near" and open) and L.mm.chain.w or 0)
-	local m = B.map
-	local nearRight = B.side == "right" -- the list on the right: the map's near edge is its right one
-	local x = nearRight and (m.x + m.w - edge - w) or (m.x + edge)
-	ns.Place(b, ns.frame, x, m.y + Bt["in"], w, Bt.size)
-	b.icon:ClearAllPoints()
-	if b.none then
-		b.icon:SetPoint("LEFT", b, "LEFT", U(Bt.iconX), 0)
-		b.label:SetPoint("LEFT", b.icon, "RIGHT", U(Bt.gap), 0)
-	else
-		b.icon:SetPoint("CENTER", b, "CENTER", 0, 0)
-	end
-	b.label:SetShown(b.none)
-	b.icon:SetDesaturated(b.none)
-	b.icon:SetAlpha(b.none and 0.55 or 1)
-	rim(b, open)
-	b:Show()
 end
 
 -- The page's strip: "Quest" | "Chain · step N of M" ("Chain · none", greyed, with no chain); the shown one underlined.
@@ -378,15 +322,14 @@ local function renderTabs(place, chain, open)
 	strip:Show()
 end
 
--- Draws the button and the tabs for the selected quest (ChainRender.lua, every Map mode render).
+-- Draws the tabs and the drawer's edge for the selected quest (ChainRender.lua, every Map mode render).
 function ns.RenderMapChainBits(chain)
-	if not F.mmChainBtn then
+	if not F.mmTabs then
 		return
 	end
 	syncOver()
 	local place = ns.MapChainPlace()
 	local open = ns.DrawerIsOpen()
-	renderButton(place, chain, open)
 	renderTabs(place, chain, open)
 	local B = L.mmBox
 	local right = (B and B.side == "right") == (place ~= "far")

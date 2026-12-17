@@ -119,6 +119,10 @@ ns.OPTION_PAGES = {
 				note = "On the map by the list or on its far side, or as a tab on the quest page", light = "chain",
 				o = { { "near", "By the list" }, { "far", "Far side" }, { "tab", "Tab" } }, questie = true, needs = QUESTIE },
 				ns.MapChain, ns.SetMapChain),
+			-- also the tick box on the quest page's Back bar (UI/Frame/SwapBar.lua; the user, 17 Dec 2026)
+			with({ kind = "toggle", label = "Auto-open chains",
+				note = "Every quest you open that has a chain shows it, until you turn this off", light = "chain",
+				questie = true, needs = QUESTIE }, ns.AutoChain, ns.SetAutoChain),
 		} },
 		{ t = "Steps", rows = {
 			with({ kind = "choice", label = "Step detail", note = "Under a step: what to do, or where to go and who takes it in",

@@ -54,11 +54,11 @@ check: /cql check and /cql check <questID> run without errors offline, print the
 - L87 the slash command prints it
 - L105 a missing atlas and a missing global string fail
 
-### tests/test_cover.lua (228 lines, 2 tests)
+### tests/test_cover.lua (231 lines, 2 tests)
 cover: every pair of values of every setting (the picks and sliders of Settings/Settings.lua, each idea on or off, Questie there or not) in a few rows that
   tools/make_cover.py writes below; each row goes through one session as a user would: open, another quest, the game's events, the wheel, a...
-- L181 [built] ("settings cover
-- L193 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
+- L184 [built] ("settings cover
+- L196 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
 
 ### tests/test_details.lua (638 lines, 20 tests)
 details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the

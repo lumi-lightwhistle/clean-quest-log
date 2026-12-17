@@ -1,7 +1,7 @@
 -- mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest chain. The drawer by the list and
 -- from the far edge (236 wide over the map's edge, as tall as its content, the panel's foot on its foot, over
--- Blizzard's map, the window never widened), both sides; the map's chain button and its "No chain" state; the Quest |
--- Chain tabs; the page's chain line opening it in every place; the setting's radios; the one gate (Questie).
+-- Blizzard's map, the window never widened), both sides; no map button (gone 17 Dec 2026); the Quest | Chain tabs; the
+-- page's chain line opening it in every place; Auto-open chains; the setting's radios; the one gate (Questie).
 local TOL = 0.01
 
 local function open(sel, db, want)
@@ -55,7 +55,6 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 	T.eq(F.drawer:GetParent(), F.mmOver, "in the overlay on UIParent: a window's child never draws over its strata")
 	T.eq(F.mmOver:GetParent(), UIParent)
 	T.ok(F.mmOver:IsShown())
-	T.eq(F.mmChainBtn:GetParent(), F.mmOver)
 	ns.Hide()
 	T.eq(F.mmOver:IsShown(), false, "shut with the window")
 	ns.Show()
@@ -71,7 +70,6 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 		return n
 	end
 	T.ok(F.tray:GetFrameLevel() > deepest(F.drawer), "the panel over the whole pane")
-	T.ok(F.mmChainBtn:GetFrameLevel() > deepest(F.tray), "the button over both")
 	-- the chain panel round (14 Dec 2026): a bronze line on the drawer's three open sides, over the panel; a shadow
 	T.ok(F.mmEdge:IsShown() and F.mmEdge:GetFrameLevel() > deepest(F.tray), "the drawer's edge, over the panel")
 	-- round 2: flush under the header (no top line, a tuck shade); a foot line short of the footer, else the tuck
@@ -80,53 +78,36 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 	T.eq(F.mmEdge.foot:IsShown(), not F.mmEdge.tuckFoot:IsShown())
 	T.ok(F.traySeam and F.traySeam:IsShown(), "the window's gold seam between the steps and the tabs")
 	T.ok(F.mmShadow.side:IsShown(), "its shadow on the map side")
-	T.eq(#F.mmChainBtn.rim, 4, "the button's rim: all four sides")
-	T.near(F.mmChainBtn.icon:GetWidth(), 15, TOL, "the two gold links, 15 square")
-	-- the map's chain button: left of the drawer, lit; a click shuts it and saves the wish
-	local btn = F.mmChainBtn
-	T.ok(btn:IsShown() and not btn.none and btn.on)
-	local r = rel(ns, btn)
-	T.near(r.x + r.w, m.x + m.w - 236 - L.mm.chain.btn["in"], TOL, "beside the open drawer")
-	btn:Click()
+	-- shut (the page's line, the menu: ns.HideChain): the drawer and its edge go, the wish saved
+	ns.HideChain()
 	T.eq(ns.DrawerIsOpen(), false)
 	T.eq(F.mmEdge:IsShown(), false, "the edge goes with the drawer")
 	T.eq(CleanQuestLogCharDB.drawerWant, false, "the wish saved, as Lumi's")
-	r = rel(ns, btn)
-	T.near(r.x + r.w, m.x + m.w - L.mm.chain.btn["in"], TOL, "back in the corner")
-	btn:Click()
+	ns.ShowChain()
 	T.ok(ns.DrawerIsOpen())
 end)
 
-T.test("the far edge and the mirrored side: the drawer and the button at the right edges", function()
+T.test("the far edge and the mirrored side: the drawer at the right edges", function()
 	local ns = open()
 	local L = ns.Layout
 	ns.SetMapChain("far")
 	local m = L.mmBox.map
 	T.near(body(ns).x, m.x, TOL, "far: the map's left edge")
-	local r = rel(ns, ns.F.mmChainBtn)
-	T.near(r.x + r.w, m.x + m.w - L.mm.chain.btn["in"], TOL, "the button stays by the list")
 	ns.SetMapSide("left")
 	m = L.mmBox.map
 	T.near(body(ns).x, m.x + m.w - 236, TOL, "mirrored, far: the map's right edge")
 	ns.SetMapChain("near")
 	T.near(body(ns).x, m.x, TOL, "mirrored, by the list: the map's left edge")
-	r = rel(ns, ns.F.mmChainBtn)
-	T.near(r.x, m.x + 236 + L.mm.chain.btn["in"], TOL, "the button past it")
 	T.eq(CleanQuestLogDB.mapChain, "near")
 end)
 
-T.test("no chain: the button says so and the drawer stays shut; the wish is kept for the next chain", function()
+T.test("no chain: the drawer stays shut; the wish is kept for the next chain", function()
 	local ns = open()
-	local F = ns.F
 	local id = single(ns)
 	T.ok(id, "a single quest in the log")
 	ns.SelectQuest(id)
 	T.eq(ns.DrawerIsOpen(), false)
-	T.ok(F.mmChainBtn:IsShown() and F.mmChainBtn.none, "No chain")
-	T.ok(F.mmChainBtn.label:IsShown() and F.mmChainBtn.label:GetText() == "No chain")
-	T.near(F.mmChainBtn:GetWidth(), ns.U(ns.Layout.mm.chain.btn.noW), TOL)
-	F.mmChainBtn:Click()
-	T.eq(ns.S.want, true, "a click does nothing")
+	T.eq(ns.S.want, true, "the wish kept")
 	ns.SelectQuest(6184)
 	T.ok(ns.DrawerIsOpen(), "the next chain opens it")
 end)
@@ -136,7 +117,6 @@ T.test("tab in the quest: Quest | Chain over the page; the chain line and the ta
 	local F, L = ns.F, ns.Layout
 	ns.OpenSwap() -- the quest's page, where the tabs are
 	T.eq(ns.DrawerIsOpen(), false, "the page shows the quest first, whatever the wish")
-	T.eq(F.mmChainBtn:IsShown(), false, "no map button")
 	local strip = F.mmTabs
 	T.ok(strip:IsShown())
 	local tb = L.mmBox.tabs
@@ -205,6 +185,56 @@ T.test("the one gate: Questie absent, its database alone, loading; ready later o
 	T.ok(ns.PaneCan(), "a quest with no chain passes the gate too")
 end)
 
+-- Auto-open chains (the user, 17 Dec 2026, docs/decisions/chain.md): on, every quest opened or stepped to shows its
+-- chain (a single quest none); the chain line, the turn-in line and Back shut it for that quest only; off, as before.
+T.test("Auto-open chains: every quest opened shows its chain; shut by hand for that quest only; off as before", function()
+	local ns = open(6184, nil, false)
+	local other = single(ns)
+	T.eq(ns.DrawerIsOpen(), false, "the wish off")
+	ns.SetAutoChain(true)
+	T.ok(ns.DrawerIsOpen(), "turned on: the quest shown opens its chain")
+	T.eq(CleanQuestLogCharDB.drawerWant, true, "the wish saved")
+	ns.HideChain() -- the page's chain line
+	T.eq(ns.DrawerIsOpen(), false, "shut by hand")
+	ns.SelectQuest(other)
+	T.eq(ns.DrawerIsOpen(), false, "a single quest: none")
+	ns.SelectQuest(6184) -- Up / Down, a click: the next quest
+	T.ok(ns.DrawerIsOpen(), "the next quest opens it again")
+	ns.PickTurnin()
+	T.eq(ns.DrawerIsOpen(), false, "the turn-in line still shuts it, to show the whole map")
+	ns.SelectQuest(other)
+	ns.PickQuest(6184)
+	T.ok(ns.DrawerIsOpen(), "and the next quest opens it")
+	ns.SwapBack()
+	T.eq(ns.DrawerIsOpen(), false, "Back still shuts it (17 Dec)")
+	ns.PickQuest(6184)
+	T.ok(ns.DrawerIsOpen(), "the next page opens it again, the same quest too")
+	ns.SetAutoChain(false)
+	T.ok(ns.DrawerIsOpen(), "turned off: nothing shuts")
+	ns.HideChain()
+	ns.SelectQuest(other)
+	ns.SelectQuest(6184)
+	T.eq(ns.DrawerIsOpen(), false, "off: as before")
+	-- the tab place: the Chain tab instead
+	ns = open(6184, { mapChain = "tab", autoChain = true }, false)
+	ns.PickQuest(6184)
+	T.eq(ns.S.mmTab, "chain", "the tab place: its Chain tab")
+	T.ok(ns.DrawerIsOpen())
+	-- stepped to from the list (Up / Down), then the switch turned off there: the next page opens on Quest
+	ns.SwapBack()
+	T.eq(ns.SwapView(), "list")
+	ns.SelectQuest(other)
+	ns.SelectQuest(6184)
+	T.eq(ns.S.mmTab, "chain", "set for the next page")
+	ns.SetAutoChain(false)
+	ns.PickQuest(6184)
+	T.eq(ns.S.mmTab, "quest", "off from the list: the page opens on Quest")
+	T.eq(ns.DrawerIsOpen(), false)
+	-- saved: on after a reload
+	ns = open(6184, { autoChain = true }, false)
+	T.eq(ns.AutoChain(), true, "kept after a reload")
+end)
+
 T.test("saved: unknown chain places dropped at login; the default unset", function()
 	local ns = open(6184, { mapChain = "ribbon" })
 	T.eq(CleanQuestLogDB.mapChain, nil)
@@ -215,11 +245,11 @@ end)
 
 -- Open reads pressed (round 41, the user's "Pressed", 17 Dec 2026): the pocket behind, the arrow pointing left, the icon
 -- lit; under the pointer it brightens (never underlined); the press eases to the click's end, the release changes nothing.
-T.test("the page's chain line is a toggle: shows the chain, then hides it; open reads pressed and lit, as the button", function()
+T.test("the page's chain line is a toggle: shows the chain, then hides it; open reads pressed and lit", function()
 	local ns = open(6184, nil, false)
 	ns.OpenSwap() -- the quest's page, where the line is: seen, so its press eases
 	WOW.Advance(1)
-	local link, btn = ns.F.pageBlocks.link, ns.F.mmChainBtn
+	local link = ns.F.pageBlocks.link
 	local PK, C = ns.Layout.link.pocket, ns.C
 	local pk = link.pocket
 	T.ok(link:IsVisible(), "the line on show")
@@ -305,11 +335,11 @@ T.test("the page's chain line is a toggle: shows the chain, then hides it; open 
 	T.eq(ns.DrawerIsOpen(), false, "a second click hides it")
 	T.eq(link.lit:IsShown(), false)
 	T.eq(CleanQuestLogCharDB.drawerWant, false, "the wish saved")
-	-- the map's button: the page's line follows
-	btn:Click()
+	-- opened and shut elsewhere (the row menu): the page's line follows
+	ns.ShowChain()
 	T.ok(ns.DrawerIsOpen())
-	T.ok(link.lit:IsShown(), "lit with the button")
-	btn:Click()
+	T.ok(link.lit:IsShown(), "lit with it")
+	ns.HideChain()
 	T.eq(link.lit:IsShown(), false)
 	-- the tab place: back to the Quest tab
 	ns.SetMapChain("tab")
@@ -329,7 +359,6 @@ T.test("the page's turn-in line shuts the chain's drawer (the whole map shows; t
 	T.eq(ns.DrawerIsOpen(), false, "shut")
 	T.eq(CleanQuestLogCharDB.drawerWant, false, "saved")
 	T.eq(link.lit:IsShown(), false, "the chain line shows it shut")
-	T.eq(ns.F.mmChainBtn.on, false, "and the map's button")
 	ns.SetMapChain("tab")
 	ns.ShowChain()
 	ns.PickTurnin()

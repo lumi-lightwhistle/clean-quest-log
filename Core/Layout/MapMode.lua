@@ -26,11 +26,14 @@ local TY = ns.Type
 -- cog, lock, maximise, close, `gap` apart (14 Dec 2026), all `shift` left: the fold button under the close box clears
 -- the frame's rail (15 Dec). `chain`: the quest chain over the map (UI/Frame/MapChain.lua): its drawer `w` wide; `tabs`: the page's
 -- Quest | Chain strip, `h` high, labels from `x`, `gap` apart, the picked one's rule `rule` thick, `pad` past each
--- label; the map's chain button `btn` square, `in` from the map's corner (`noW`: the "No chain" one's width, its icon
--- `iconX` in, the words `gap` after). `swap`: Swap (Blizzard's way, UI/Frame/Swap.lua): the quest's page in place of the
+-- label. `swap`: Swap (Blizzard's way, UI/Frame/Swap.lua): the quest's page in place of the
 -- list, the header's row giving way to a red `back` button (the mock's 84 x 17) where the search glass starts; then
 -- the hint (the user, 14 Dec 2026): "or" `gap` after it, Blizzard's right-button mouse `glyph` square `word` after
--- that, then "the quest page" `word` after the mouse, all on the button's centre line.
+-- that, on the button's centre line ("the quest page" after it went 17 Dec 2026); `auto`: the Auto-open chains tick box
+-- (UI/Frame/SwapBar.lua), the row's tick box art (`box` square, its tick `tick`), its label `gap` after, the pair's right
+-- edge on the fold button's; `tip`: the first-time help tip under the mouse, Blizzard's HelpTip sizes (`w` wide, text
+-- `text` wide from `textX`, `pad` added to the text's height; its arrow `arrowW` x `arrowH`, `overlap` into the box,
+-- `drop` below the mouse; `inset` from the panel's sides at least; its yellow x `close` square, `closeIn` in).
 L.mm = {
 	map = { w = 697, h = 465 },
 	panel = 330,
@@ -42,11 +45,12 @@ L.mm = {
 	max = { w = 21, h = 21, gap = 2.67, shift = 5.2 },
 	-- the drawer over the map: `edge` a bronze line on the map side and, short of the map's foot, below; `shadow`
 	-- (SoftShadow) on the map side and below; flush under the header and on the footer, a `tuck` shade `h` high fading
-	-- from `a` (round 2); the button: a `rim` all round, the `glyph` square (the chain panel round, 14 Dec 2026)
+	-- from `a` (round 2) (the chain panel round, 14 Dec 2026)
 	chain = { w = 236, tabs = { h = 20, x = 12, gap = 12, rule = 1.25, pad = 0 }, edge = 0.8, shadow = { size = 12, a = 0.6 },
-		tuck = { h = 6, a = 0.55 },
-		btn = { size = 22, ["in"] = 6, noW = 78, iconX = 5, gap = 4, rim = 0.8, glyph = 15 } },
-	swap = { back = { w = 84, h = 17 }, hint = { gap = 6, word = 3, glyph = 16 } },
+		tuck = { h = 6, a = 0.55 } },
+	swap = { back = { w = 84, h = 17 }, hint = { gap = 6, word = 3, glyph = 16 }, auto = { box = 14, tick = 17, gap = 4 },
+		tip = { w = 226, text = 190, textX = 15, pad = 31, arrowW = 53, arrowH = 21, overlap = 3, drop = 1, inset = 3,
+		close = 18, closeIn = 2 } },
 }
 
 L.SetHeadHeight(L.mm.head) -- both headers, the crumbs' fit and the window's height (Core/Widths.lua)

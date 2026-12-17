@@ -46,10 +46,10 @@ places: the selected quest's place for Map mode's map (UI/Frame/MapPlace.lua's n
 - L153 the turn-in line under the pointer: hot blue, the icon lit, never underlined; a tooltip says what a click does
 - L173 Questie still loading: the turn-in link says the map needs Questie and opens nothing
 
-### tests/test_random.lua (160 lines, 1 tests)
+### tests/test_random.lua (161 lines, 1 tests)
 random: a few short sessions of random steps, weighted toward what users do most and seeded, so every run (on any machine) takes the same steps: clicking list
   rows, selecting and opening quests, Up and Down, the game's events, a setting changed, combat, Swap's Back, the chain's button and a step...
-- L156 [built] ("random session %d: %d steps of clicks
+- L157 [built] ("random session %d: %d steps of clicks
 
 ### tests/test_redirect.lua (491 lines, 19 tests)
 redirect: all roads lead here (App/Redirect.lua, 15 Dec 2026). Every way the game opens its quest log (the world map's quest panel, the quest popup) opens this

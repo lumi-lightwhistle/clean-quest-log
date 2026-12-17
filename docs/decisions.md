@@ -94,4 +94,5 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - The chain line reads pressed while the chain shows (17 Dec 2026): `page.md`.
 - The list's XP gone (17 Dec 2026): `list.md`.
 - The party pill on quest rows (17 Dec 2026): `party.md`.
+- Auto-open chains, the map's chain button gone, the Back bar's first-time tip (17 Dec 2026): `chain.md`.
 - Design rounds rejected or still open (12-15 Dec 2026): `process.md`.

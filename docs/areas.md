@@ -12,7 +12,7 @@ Swap, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.l
 `Mode.lua`, `Swap*.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`, `MapPlace.lua` (the quest's place), `MapMarks.lua`, `MapPing.lua`;
 `Core/Widths.lua`, `Core/Layout/MapMode.lua`, `MapLooks.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
 `ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`, `ns.PickQuest`. Maps `ui-frame-1.md`, `ui-frame-2.md`, `core.md`. Suites layout, theme, mapmode,
-mapchain, places, marks, swap*. In game: the docked map, chain button, marks, Swap.
+mapchain, places, marks, swap*. In game: the docked map, marks, Swap.
 Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/swap-motion.md`.
 
 **Header**: title, book and ring, close box, cog, lock; the list header (search, All / Ready, fold).

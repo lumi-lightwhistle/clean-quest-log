@@ -109,16 +109,15 @@ local function deepest(frame)
 end
 
 -- The levels in the layer over the map (UI/Frame/MapChain.lua) from its own: the chain pane, its panel over it, the
--- drawer's edge over both, the map's chain button on top.
+-- drawer's edge over both.
 function ns.LevelMapOver()
 	local h = F.mmOver
-	if not (h and F.tray and F.mmEdge and F.mmChainBtn) then
+	if not (h and F.tray and F.mmEdge) then
 		return
 	end
 	ns.SetTreeLevel(h, h:GetFrameLevel())
 	ns.SetTreeLevel(F.tray, deepest(F.drawer) + 1)
 	F.mmEdge:SetFrameLevel(deepest(F.tray) + 1)
-	F.mmChainBtn:SetFrameLevel(F.mmEdge:GetFrameLevel() + 1)
 end
 
 local function raised(frame)

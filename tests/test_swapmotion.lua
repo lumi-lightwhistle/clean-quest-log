@@ -316,6 +316,28 @@ T.test("the press: a row's title 1 unit in and its tint squeezed, given back off
 	WOW.mouseOver[row] = nil
 end)
 
+-- The first-time help tip over the page (UI/Frame/SwapBar.lua): a right-click on it goes Back pressed like the page's,
+-- then puts it away (hiding it first would drop the press it holds: the review, 17 Dec 2026).
+T.test("the press on the first-time help tip: the page leaves pressed in, then the tip goes for good", function()
+	local ns = open(nil)
+	local F = ns.F
+	otherRow(ns):Click()
+	WOW.Advance(0.3)
+	local tip = F.swapTip
+	T.ok(tip and tip:IsVisible(), "the tip shows")
+	WOW.RunScript(tip, "OnMouseDown", "RightButton")
+	T.ok(F.page.squeeze.hold:IsPlaying(), "pressed")
+	WOW.mouseOver[tip] = true
+	WOW.RunScript(tip, "OnMouseUp", "RightButton")
+	WOW.mouseOver[tip] = nil
+	T.eq(ns.SwapMoving(), "list", "Back")
+	T.ok(F.pagePress:IsShown() and F.page.squeeze.hold:IsPlaying(), "the page leaves pressed in")
+	T.eq(tip:IsShown(), false, "the tip put away")
+	T.eq(CleanQuestLogDB.tipRightBack, true, "for good")
+	WOW.Advance(0.2)
+	settled(ns, "list", "back")
+end)
+
 T.test("the sound: the book opens and closes with the motion; the setting turns it off (on by default)", function()
 	local played, play = {}, PlaySound
 	SOUNDKIT.IG_SPELLBOOK_OPEN, SOUNDKIT.IG_SPELLBOOK_CLOSE = 829, 830

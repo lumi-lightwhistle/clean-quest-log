@@ -1,8 +1,9 @@
 -- Clean Quest Log: Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and
 -- swapOpen, CQL-session-prompts/29-map-mode/site/mm.js; the one way since 17 Dec 2026, when "Under the list" went):
 -- the panel shows the list alone; picking a quest puts its page in the list's place (the whole box) and the header's
--- row gives way to a red Back button, which (or a right-click on the quest's side) brings the list back. How the two
--- cross over: UI/Frame/SwapMotion.lua. Owns S.swapOpen (not saved); the boxes are Core/Layout/MapMode.lua's
+-- row gives way to a red Back button, which (or a right-click on the quest's side) brings the list back; the rest of
+-- that row (the Auto-open chains tick box, the first-time help tip): UI/Frame/SwapBar.lua. How the two cross over:
+-- UI/Frame/SwapMotion.lua. Owns S.swapOpen (not saved); the boxes are Core/Layout/MapMode.lua's
 -- (L.SetSwap).
 local _, ns = ...
 local L = ns.Layout
@@ -100,9 +101,14 @@ end
 
 -- Back on a right-button release still on the quest's side, while Swap's page shows; with the motion on, the page's
 -- press goes Back itself (SwapPress.lua: the press shown in full, kept while the page leaves), else it is given back.
+-- The right-click learnt: the first-time help tip goes for good (SwapBar.lua), after the press went Back (hiding the
+-- tip first would drop a press held on it).
 local function onRightUp(self, button)
-	if button == "RightButton" and ns.SwapOpen() and ns.SwapSideOver(self) and not ns.SwapPressTakesBack(self) then
-		ns.SwapBack()
+	if button == "RightButton" and ns.SwapOpen() and ns.SwapSideOver(self) then
+		if not ns.SwapPressTakesBack(self) then
+			ns.SwapBack()
+		end
+		ns.LearnRightBack()
 	end
 	ns.SwapPressUp(self, button)
 end
@@ -140,8 +146,8 @@ local function backTip(self)
 	ns.Tip(self, "Back to the list", { { key = "Or right-click the quest page", dim = true } })
 end
 
--- The hint after the button (the user's pick, 14 Dec 2026, CQL-session-prompts/34-swap-back): "Back  or  [mouse]  the
--- quest page".
+-- The hint after the button (the user's pick, 14 Dec 2026, CQL-session-prompts/34-swap-back): "Back  or  [mouse]"
+-- ("the quest page" after the mouse went 17 Dec 2026, the user: the Auto-open chains tick box shares the row).
 -- Regions of the button, so they show and hide with it and take no clicks; "or" is the label's font and size (the same
 -- baseline as "Back"), the mouse on the button's centre line. No atlas: no hint (the tooltip still says it).
 local function buildHint(b)
@@ -156,12 +162,8 @@ local function buildHint(b)
 	word:SetPoint("LEFT", b, "RIGHT", ns.U(W.gap), 0)
 	mouse:SetSize(ns.U(W.glyph), ns.U(W.glyph))
 	mouse:SetPoint("LEFT", word, "RIGHT", ns.U(W.word), 0) -- the word sits on the button's centre line, so the mouse does
-	local where = ns.Text(b, L.buttons.font, ns.C.headLabel)
-	where:SetText("the quest page")
-	where:SetPoint("LEFT", mouse, "RIGHT", ns.U(W.word), 0)
 	F.swapOr = word
 	F.swapMouse = mouse
-	F.swapWhere = where
 end
 
 ----------------------------------------
@@ -176,16 +178,28 @@ local function buildBack()
 	b:SetScript("OnClick", ns.SwapBack)
 	b.tip = backTip
 	buildHint(b)
+	ns.BuildSwapBar(b)
 	ns.LevelNew(b)
 	armRightClick()
 	return b
 end
 
--- The list and the page for the laid-out view (L.mmBox.swap); the Back button in the header's row where the
--- search glass starts. Nothing changes while the view stays.
+-- The Back button in the header's row where the search glass starts, and its bar (SwapBar.lua).
+local function placeBack(b)
+	local W, H = L.mm.swap.back, L.head
+	ns.Place(b, ns.frame, L.listHead.tabX, H.y + (H.cap - W.h) / 2, W.w, W.h)
+	ns.PlaceSwapBar()
+end
+
+-- The list and the page for the laid-out view (L.mmBox.swap). Nothing else changes while the view stays; Back and its
+-- bar follow the list's side (Options: List side) while the page shows.
 function ns.PlaceSwap()
 	local view = L.mmBox and L.mmBox.swap
+	ns.RenderSwapBar() -- the tick box's look (a reset of the settings)
 	if view == shown then
+		if view == "page" and F.swapBack then
+			placeBack(F.swapBack)
+		end
 		return
 	end
 	local was = shown
@@ -193,8 +207,7 @@ function ns.PlaceSwap()
 	local b = F.swapBack or (view == "page" and buildBack())
 	if b then
 		if view == "page" then
-			local W, H = L.mm.swap.back, L.head
-			ns.Place(b, ns.frame, L.listHead.tabX, H.y + (H.cap - W.h) / 2, W.w, W.h)
+			placeBack(b)
 		end
 		b:SetShown(view == "page")
 	end

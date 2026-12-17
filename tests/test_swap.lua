@@ -309,13 +309,6 @@ T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Ba
 	local mid = b.y + b.h / 2
 	T.near(w.y + w.h / 2, mid, TOL, "'or' on Back's centre line")
 	T.near(m.y + m.h / 2, mid, TOL, "the mouse on Back's centre line")
-	local where = F.swapWhere
-	T.eq(where:GetText(), "the quest page")
-	T.eq(where:GetParent(), back)
-	local p = rel(ns, where)
-	T.near(p.x, m.x + m.w + Wh.word, TOL, "'the quest page' after the mouse")
-	T.near(p.y + p.h / 2, mid, TOL, "on Back's centre line")
-	T.ok(p.x + p.w < L.mmBox.panelX + L.mm.panel, "inside the panel's width")
 	back:Click()
 	T.eq(back:IsShown(), false, "gone with Back on the list")
 	-- no atlas: no hint, Back as before
@@ -325,8 +318,101 @@ T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Ba
 	T.ok(ns.F.swapBack:IsShown())
 	T.eq(ns.F.swapOr, nil, "no 'or' without the mouse")
 	T.eq(ns.F.swapMouse, nil)
-	T.eq(ns.F.swapWhere, nil)
+	T.eq(ns.F.swapTip, nil, "no help tip without the mouse it points at")
 	WOW.missingAtlas["newplayertutorial-icon-mouse-rightbutton"] = nil
+end)
+
+-- The Back bar's tick box (the user's picks, 17 Dec 2026, docs/decisions/chain.md): "Auto-open chains", right-aligned
+-- on the fold button's right edge; the list rows' tick box art; it flips the saved switch, which Options shares.
+T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved", function()
+	local ns = open(nil)
+	local F, L = ns.F, ns.Layout
+	otherRow(ns):Click()
+	local a, back = F.swapAuto, F.swapBack
+	T.ok(a and a:IsVisible(), "on the page's Back bar")
+	T.eq(a:GetParent(), back, "shown and hidden with Back")
+	T.eq(a.label:GetText(), "Auto-open chains")
+	T.eq(a.box:GetAtlas(), "questlog-icon-ticksquare", "the list rows' tick box")
+	local r, b = rel(ns, a), rel(ns, back)
+	local size, left = ns.ListHeadFold()
+	T.near(r.x + r.w, L.listHead.x + left + size, TOL, "its right edge on the fold button's")
+	T.near(r.y + r.h / 2, b.y + b.h / 2, TOL, "on Back's centre line")
+	local word = rel(ns, a.label)
+	T.near(word.x + word.w, r.x + r.w, TOL, "the label ends the row")
+	T.ok(r.x > rel(ns, F.swapMouse).x + 20, "clear of the hint")
+	T.eq(ns.AutoChain(), false, "off by default")
+	T.eq(a.check:IsShown(), false)
+	a:Click()
+	T.eq(ns.AutoChain(), true)
+	T.eq(CleanQuestLogDB.autoChain, true, "saved")
+	T.ok(a.check:IsShown(), "ticked")
+	local cr, cg = a.label:GetTextColor()
+	T.near(cr + cg, ns.C.gold[1] + ns.C.gold[2], 0.001, "gold while on")
+	WOW.RunScript(a, "OnEnter")
+	T.eq(WOW.tooltip.lines[1].text, "Auto-open chains")
+	WOW.RunScript(a, "OnLeave")
+	a:Click()
+	T.eq(ns.AutoChain(), false)
+	T.eq(a.check:IsShown(), false)
+	ns.SetAutoChain(true) -- Options: the box follows
+	T.ok(a.check:IsShown(), "Options' switch ticks it too")
+	-- the list's side changed with the page open: Back and its bar go with the panel
+	local fromX = r.x
+	ns.SetMapSide(ns.MapSide() == "left" and "right" or "left")
+	r, b = rel(ns, a), rel(ns, back)
+	size, left = ns.ListHeadFold()
+	T.ok(math.abs(r.x - fromX) > 100, "moved with the panel")
+	T.near(r.x + r.w, L.listHead.x + left + size, TOL, "still on the fold button's right edge")
+	T.near(b.x, L.listHead.tabX, TOL, "Back where the search glass starts")
+	T.ok(a:IsVisible() and F.swapTip:IsVisible(), "still shown, the tip too")
+	local t = rel(ns, F.swapTip)
+	T.ok(t.x >= L.listHead.x and t.x + t.w <= L.listHead.x + L.listHead.w + TOL, "the tip inside the panel")
+	back:Click()
+	T.eq(a:IsVisible(), false, "gone with Back")
+	ns = open({ autoChain = "yes" })
+	T.eq(CleanQuestLogDB.autoChain, nil, "an odd saved value dropped")
+	T.eq(ns.AutoChain(), false)
+end)
+
+-- The first-time help tip (the user, 17 Dec 2026): Blizzard's HelpTip look under the hint's mouse, "Right-click the
+-- quest page to close it."; shown on every page until its x or a right-click puts it away, then never (account-wide).
+T.test("swap: the first-time help tip at the mouse; Back alone keeps it; its x or a right-click puts it away for good", function()
+	local ns = open(nil)
+	local F, L = ns.F, ns.Layout
+	otherRow(ns):Click()
+	local tip = F.swapTip
+	T.ok(tip and tip:IsVisible(), "on the first page")
+	T.eq(tip.text:GetText(), "Right-click the quest page to close it.")
+	T.eq(tip:GetParent(), F.swapBack, "with the Back button")
+	local t, m = rel(ns, tip), rel(ns, F.swapMouse)
+	T.near(t.w, L.mm.swap.tip.w, TOL)
+	T.ok(t.y > m.y + m.h, "below the mouse")
+	T.ok(t.x >= L.listHead.x and t.x + t.w <= L.listHead.x + L.listHead.w + TOL, "inside the panel")
+	T.ok(tip:GetFrameLevel() > F.page:GetFrameLevel() + 10, "over the page")
+	F.swapBack:Click()
+	otherRow(ns):Click()
+	T.ok(tip:IsVisible(), "Back alone: it comes back on the next page")
+	tip.close:Click()
+	T.eq(tip:IsShown(), false, "its x puts it away")
+	T.eq(CleanQuestLogDB.tipRightBack, true, "seen, saved for the account")
+	F.swapBack:Click()
+	otherRow(ns):Click()
+	T.eq(tip:IsVisible(), false, "never again")
+	ns = open({ tipRightBack = true })
+	otherRow(ns):Click()
+	T.eq(ns.F.swapTip, nil, "seen before: not made")
+	-- a right-click on the quest's side puts it away too
+	ns = open(nil)
+	F = ns.F
+	otherRow(ns):Click()
+	T.ok(F.swapTip:IsVisible())
+	WOW.mouseOver[F.page] = true
+	WOW.RunScript(F.page, "OnMouseUp", "RightButton")
+	WOW.mouseOver[F.page] = nil
+	T.eq(ns.SwapView(), "list", "Back")
+	T.eq(CleanQuestLogDB.tipRightBack, true, "learnt")
+	otherRow(ns):Click()
+	T.eq(F.swapTip:IsVisible(), false)
 end)
 
 ----------------------------------------

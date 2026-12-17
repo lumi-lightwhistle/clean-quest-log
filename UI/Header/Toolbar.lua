@@ -246,20 +246,24 @@ end
 -- The list's header for the current model and filter; allOn (from Logic.Rows): every zone shown is open, so the
 -- fold button shows minus, else plus. The glass leads at L.listHead.tabX; the tabs end foldGap before the fold button,
 -- which sits under the close box when the header reaches it (Layout listHead).
+-- The fold button's size and left from the header's left: under the close box, its face's size and right edge; else
+-- head.ctl, endGap from the end. Its right edge is the header's end (the page's Back bar ends there too, SwapBar.lua).
+function ns.ListHeadFold()
+	local LH, H = L.listHead, L.head
+	if LH.x + LH.w >= L.sec.xr - 0.01 then
+		local X = L.close
+		local size = X.w - 2 * X.rim
+		return size, X.x + X.w - X.rim - LH.x - size
+	end
+	return H.ctl, LH.w - LH.endGap - H.ctl
+end
+
 function ns.RenderToolbar(allOn)
 	local M = ns.M
 	local LH, H = L.listHead, L.head
 	local h = F.listHead
 	local ready = ns.S.flt == "ready"
-	-- the fold button: under the close box, its face's size and right edge; else head.ctl, endGap from the end
-	local size, right = H.ctl, nil
-	if LH.x + LH.w >= L.sec.xr - 0.01 then
-		local X = L.close
-		size = X.w - 2 * X.rim
-		right = X.x + X.w - X.rim - LH.x - size
-	else
-		right = LH.w - LH.endGap - size
-	end
+	local size, right = ns.ListHeadFold()
 	F.fold:SetSize(U(size), U(size))
 	at(F.fold, h, right)
 	if allOn ~= nil and allOn ~= F.fold.allOn then

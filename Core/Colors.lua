@@ -129,11 +129,7 @@ ns.C = {
 	paneLabel = hex("c9bfa6"),
 	paneSec = hex("a9a191"), -- "Step N of M", "World map"
 	rowSub = hex("968e7e"), -- a chain row's second line, dimmer than its title at the same size
-	-- Map mode's chain (UI/Frame/MapChain.lua): the map's chain button's fill (top to foot) and rim (gold while the
-	-- chain shows or on hover); the drawer's bronze edge; the page tabs' rule; "Chain · none"
-	mmBtnTop = hex("2a2118"),
-	mmBtnFoot = hex("120d08"),
-	mmBtnRim = hex("8a6d3b"),
+	-- Map mode's chain (UI/Frame/MapChain.lua): the drawer's bronze edge; the page tabs' rule; "Chain · none"
 	mmEdge = { 186 / 255, 148 / 255, 84 / 255, 0.95 },
 	mmTabLine = { 107 / 255, 74 / 255, 34 / 255, 0.35 },
 	mmTabNone = { 110 / 255, 84 / 255, 52 / 255, 0.7 },

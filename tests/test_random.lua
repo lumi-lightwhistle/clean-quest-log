@@ -96,7 +96,8 @@ local function session(seed)
 			end
 		end },
 		{ 4, function() if ns.SwapOpen() then say("Back") ns.SwapBack() end end },
-		{ 1, function() if F.mmChainBtn and F.mmChainBtn:IsVisible() then say("chain button") F.mmChainBtn:Click() end end },
+		{ 1, function() if ns.HasChain() then say("chain toggle") ns.SetDrawer(not ns.S.want) end end },
+		{ 1, function() say("Auto-open chains") ns.SetAutoChain(not ns.AutoChain()) end },
 		{ 1, function()
 			local row = F.chainRows[r(4)]
 			if row and row:IsVisible() then

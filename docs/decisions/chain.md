@@ -99,3 +99,22 @@ Superseded parts: `docs/history/decisions-archive.md`, The chain pane: the whole
   the page; the chain shows in the page's place. The page's "Quest chain" line and the row menu's "Show quest chain"
   open it in every place; "Show on map" in Map mode selects only (the map is in view). The drawer's wish is Lumi's
   (saved); the tab opens on Quest. The panel's tabs close their gaps on the narrower panel.
+
+## Auto-open chains; the map's chain button gone; the Back bar's tip (17 Dec 2026)
+- The question: can a player browse a quest's chain without digging into its page? Research round and playground:
+  https://claude.ai/artifact/NDoiefWAarUMiAymBAQGss (the user's picks below; every other idea there not taken).
+- The user's picks, word for word: "Main idea: Today (no change)", "Card on: No card", "Step count by the link: Off",
+  "Right-click > Show quest chain: Opens the page (today)", "After Back: Shuts the chain (today)", "Auto-open switch: A
+  tick box on the page's Back bar, named "Auto-open chains"", "With it on, Back: Shuts it; the next quest opens it
+  again", "Map chain button: Remove", "Back-bar hint: Back or [mouse]", "First-time help tip: On: "Right-click the
+  quest page to close it."", and: "make the "Auto-open chains" checkbox and its label right-aligned on the Back bar".
+- Why the switch (the user, earlier that day): not a new default, but an option a player turns on "so it'll be
+  automatically open up quest chain ... for each quest page" and "it persists for whenever they change to any other
+  quest". Its name: the user's own words, "auto-open chains".
+- Built: `Settings/Settings.lua` (db.autoChain, off; db.tipRightBack, account-wide), `UI/Frame/MapChain.lua`
+  (ns.AutoOpenChain from ns.SelectQuest: a click, Up / Down, the menu, OpenQuest; the drawer's wish or the Chain tab;
+  the chain line, the turn-in line and Back shut it for that quest only), `UI/Frame/SwapBar.lua` (the tick box, the
+  list rows' art, its right edge on the fold button's; the tip: Blizzard's GlowBoxTemplate, its arrow turned up, the
+  yellow x; its x or a right-click on the quest's side puts it away for good, Back alone doesn't), Options › Quest
+  chain › Auto-open chains. The map's chain button and its "No chain" state went (the page's chain line and the row
+  menu open and shut the chain); "the quest page" went from the hint.

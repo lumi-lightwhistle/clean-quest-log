@@ -1,10 +1,10 @@
 {
  "Login: load files + build every frame": {
-  "widget": 4589,
+  "widget": 4428,
   "api": 147
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 3963,
+  "widget": 3931,
   "api": 471,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
@@ -54,12 +54,12 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 1017,
+  "widget": 983,
   "api": 152,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 966,
+  "widget": 956,
   "api": 57
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
@@ -91,7 +91,7 @@
   "api": 272
  },
  "Wheel one notch on the list (+0.25 s glide)": {
-  "widget": 289,
+  "widget": 287,
   "api": 5
  },
  "Wheel one notch on the page (+0.25 s glide)": {
@@ -99,27 +99,26 @@
   "api": 0
  },
  "Search: type 'the' (3 keystrokes)": {
-  "widget": 1791,
+  "widget": 1733,
   "api": 33,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Search: clear": {
-  "widget": 561,
+  "widget": 543,
   "api": 6,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 821,
+  "widget": 817,
   "api": 37
  },
- "Chain button: shut the chain": {
-  "widget": 67,
-  "api": 4,
-  "raised": "17 Dec 2026: the chain line's open look (round 41, Pressed): its arrow, sink and 3-piece pocket follow the chain"
+ "Chain: shut it (the page's line, the menu)": {
+  "widget": 55,
+  "api": 4
  },
- "Chain button: open the chain": {
-  "widget": 355,
-  "api": 24
+ "Chain: open it (the page's line, the menu)": {
+  "widget": 348,
+  "api": 25
  },
  "Hover the XP bar 1 s": {
   "widget": 0,
@@ -154,15 +153,15 @@
   "api": 1
  },
  "Settings: the Quest page, first visit": {
-  "widget": 655,
-  "api": 20
+  "widget": 390,
+  "api": 13
  },
  "Settings: the Quest page again": {
   "widget": 66,
   "api": 1
  },
  "Close the settings window again": {
-  "widget": 15,
+  "widget": 11,
   "api": 0
  },
  "Close the window (end)": {
@@ -170,20 +169,20 @@
   "api": 1
  },
  "OpenQuest from the closed window (another quest)": {
-  "widget": 770,
-  "api": 29,
-  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
+  "widget": 825,
+  "api": 38,
+  "raised": "17 Dec 2026: 17 Dec 2026: the Back bar's first build also makes the Auto-open chains tick box and the first-time help tip (once; their atlases read once)"
  },
  "Close the window (after OpenQuest)": {
   "widget": 14,
   "api": 1
  },
  "Map: login": {
-  "widget": 4591,
+  "widget": 4430,
   "api": 151
  },
  "Map: warm-up after login": {
-  "widget": 3964,
+  "widget": 3932,
   "api": 469,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
@@ -196,12 +195,12 @@
   "api": 46
  },
  "Map: select another quest (the map follows)": {
-  "widget": 1040,
+  "widget": 1006,
   "api": 153,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 232,
+  "widget": 221,
   "api": 7
  },
  "Map: close the window": {
@@ -209,12 +208,13 @@
   "api": 3
  },
  "Map: open again (the map docks again)": {
-  "widget": 604,
+  "widget": 593,
   "api": 33,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1536,
-  "api": 82
+  "widget": 1598,
+  "api": 91,
+  "raised": "17 Dec 2026: 17 Dec 2026: the Back bar's first build also makes the Auto-open chains tick box and the first-time help tip (once; their atlases read once)"
  }
 }

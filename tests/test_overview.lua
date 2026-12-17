@@ -789,7 +789,7 @@ T.test("no tabs in any other state: a picked step, the turn-in, a quest with no 
 	T.eq(F.trayState, "chain")
 	T.ok(F.tabArea:IsShown(), "back on the chain: the tab it was on")
 	ns = open({ sel = 2741 })
-	T.eq(ns.DrawerIsOpen(), false, "no chain: the drawer shut (the map's No chain button)")
+	T.eq(ns.DrawerIsOpen(), false, "no chain: the drawer shut")
 	T.eq(ns.F.trayTabs:IsShown(), false)
 end)
 

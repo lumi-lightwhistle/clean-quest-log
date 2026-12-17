@@ -443,16 +443,12 @@ function P.session()
 		end
 		WOW.Advance(1)
 	end, { group = "use" })
-	P.measure("Chain button: shut the chain", function()
-		if F.mmChainBtn then
-			F.mmChainBtn:Click()
-		end
+	P.measure("Chain: shut it (the page's line, the menu)", function()
+		ns.SetDrawer(false)
 		WOW.Advance(0.5)
 	end, { group = "use" })
-	P.measure("Chain button: open the chain", function()
-		if F.mmChainBtn then
-			F.mmChainBtn:Click()
-		end
+	P.measure("Chain: open it (the page's line, the menu)", function()
+		ns.SetDrawer(true)
 		WOW.Advance(0.5)
 	end, { group = "use" })
 	P.measure("Hover the XP bar 1 s", function()

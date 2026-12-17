@@ -44,6 +44,15 @@ function ns.DropDrawerWant()
 	end
 end
 
+-- The drawer's wish on and saved, not drawn (Auto-open chains, UI/Frame/MapChain.lua).
+function ns.WantDrawer()
+	local S = ns.S
+	if not S.want then
+		S.want = true
+		ns.SaveDrawerWant(true)
+	end
+end
+
 -- The one setter for the pick and its place (CO5): pick, the picked chain row's index; obj, the picked place ("end":
 -- the turn-in, else an objective's index); mapZ, its zone (the docked map's). A caller changing one passes the others'
 -- current values. Nothing is redrawn here.
