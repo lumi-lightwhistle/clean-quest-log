@@ -54,7 +54,9 @@ Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigge
   they want to be able to see the reputation medallion in the quest rewards area." `db.repMedal` (unset = shown, false
   = hidden; `ns.RepMedal`): the settings window's Quest page, Rewards, "Reputation medallion" ("The reputation a quest
   gives, each faction in its tooltip"), greyed without Questie (its only source) or with Blizzard's rewards block. Off,
-  the medallion goes from the page's flow and the pinned block alike.
+  the medallion goes from the page's flow and the pinned block alike. Off by default since 17 Dec 2026 (the user,
+  relayed: "Make the reputation medallion off by default."): `db.repMedal` true = shown, unset = hidden. Old saves held
+  only false or nothing (on was never kept), so every one reads off; an "on" set in the last session stays on.
 - The pinned rewards on a plate (15 Dec 2026, relayed from the dividers side chat; the mock
   `CQL-session-prompts/38-dividers`, Background "Plate"). The user: "Okay, I think plate looks very good. Can we go with
   that? Making sure, though, by the way, that it fills up the left and right ... there's also a gap at the bottom as

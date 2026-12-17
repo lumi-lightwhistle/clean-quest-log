@@ -18,7 +18,8 @@ local function setup(opts)
 	end
 	-- the rewards in the page's flow, where a block goes that fits no pinned step (no room for the pin here): these
 	-- tests read the details (the pinned block: tests/test_looks.lua)
-	local ns = T.Load({ cdb = { selected = opts.sel or ID } })
+	-- opts.rep: the reputation medallion turned on (off by default since 17 Dec 2026)
+	local ns = T.Load({ db = opts.rep and { repMedal = true } or nil, cdb = { selected = opts.sel or ID } })
 	ns.Layout.rw.pin.share = 0
 	return ns, q
 end
@@ -434,7 +435,7 @@ T.test("the page: title, chips, objective, goals, description, rewards, XP plate
 end)
 
 T.test("reputation: one medallion however many factions; the biggest gain, a count, every faction in its tooltip", function()
-	local ns = setup({ money = 21000 })
+	local ns = setup({ money = 21000, rep = true })
 	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 21, 500 }, { 577, 125 }, { 369, 125 }, { 470, 125 },
 		{ 87, -250 } } }, [7261] = { reputationReward = { { 21, -75 } } } } })
 	WOW.rewardData[ID] = true
@@ -484,7 +485,7 @@ T.test("reputation: one medallion however many factions; the biggest gain, a cou
 	restore()
 end)
 
-T.test("the reputation medallion can be turned off (the user, 15 Dec 2026): saved, gone from the flow and the pin",
+T.test("the reputation medallion: off by default (the user, 17 Dec 2026), turned on and off, saved, in the flow and the pin",
 	function()
 	local ns = setup({ money = 21000 })
 	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 21, 500 }, { 577, 125 } } } } })
@@ -499,7 +500,10 @@ T.test("the reputation medallion can be turned off (the user, 15 Dec 2026): save
 		end
 		return table.concat(out, " ")
 	end
-	T.eq(ns.RepMedal(), true, "on by default")
+	T.eq(ns.RepMedal(), false, "off by default")
+	T.eq(medals(ns.F.pageBlocks.medals), "other other", "XP and money only")
+	ns.SetRepMedal(true)
+	T.eq(CleanQuestLogDB.repMedal, true, "on saved")
 	T.eq(medals(ns.F.pageBlocks.medals), "other other rep", "XP, money, reputation")
 	ns.SetRepMedal(false)
 	T.eq(CleanQuestLogDB.repMedal, false, "saved")
@@ -509,17 +513,19 @@ T.test("the reputation medallion can be turned off (the user, 15 Dec 2026): save
 	T.eq(medals(ns.F.rwPin.B.medals), "other other", "and from the pinned block")
 	ns.SetRepMedal(true)
 	T.eq(medals(ns.F.rwPin.B.medals), "other other rep", "back")
-	-- only false is kept: unset is on, anything else is dropped at load
+	-- only true is kept: unset is off, anything else is dropped at load (an old save's false, or none: off)
 	T.Load({ db = { repMedal = "no" } })
 	T.eq(CleanQuestLogDB.repMedal, nil, "a stray value dropped")
 	T.Load({ db = { repMedal = false } })
-	T.eq(CleanQuestLogDB.repMedal, false, "off kept")
+	T.eq(CleanQuestLogDB.repMedal, nil, "an old off: unset, still off")
+	T.Load({ db = { repMedal = true } })
+	T.eq(CleanQuestLogDB.repMedal, true, "on kept")
 	restore()
 end)
 
 T.test("reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it",
 	function()
-	local ns = setup({ money = 21000 })
+	local ns = setup({ money = 21000, rep = true })
 	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 72, 250 }, { 469, 250 } } },
 		[7261] = { reputationReward = { { 72, 100 }, { 47, 50 } } } } })
 	WOW.rewardData[ID], WOW.rewardData[7261] = true, true

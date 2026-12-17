@@ -82,3 +82,8 @@ https://claude.ai/artifact/KZbnquCcfWhtYTyZL71b7j. The user's pick: "Use your ca
 The user, relayed: remove Blizzard's reward style, "With chain" and the pin option; "no reward-style setting of any kind
 should remain". Quest page > Rewards keeps only Reputation medallion. Details and the picks: `page-rewards.md`, "One
 style, always pinned".
+
+## Reputation medallion off by default (17 Dec 2026)
+The user, relayed: "Make the reputation medallion off by default." `db.repMedal`: true = on, unset = off (was unset =
+on, false = off). Saves made before load as off (they could hold only false or nothing); Quest page > Rewards >
+Reputation medallion turns it back on. `page-rewards.md`, the reputation medallion setting.

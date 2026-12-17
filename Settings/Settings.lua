@@ -81,9 +81,9 @@ local function validate(db)
 			db[key] = nil
 		end
 	end
-	if db.repMedal ~= false then -- the reputation medallion: unset = shown
-		db.repMedal = nil
-	end
+	-- The reputation medallion: off unless true (the user, 17 Dec 2026: off by default; before, unset = shown and only
+	-- false was kept, so every save but an "on" set in the last session reads off)
+	db.repMedal = db.repMedal == true or nil
 	-- Auto-open chains (off unless true) and the first-time help tip seen (account-wide; the user, 17 Dec 2026)
 	db.autoChain = db.autoChain == true or nil
 	db.tipRightBack = db.tipRightBack == true or nil
@@ -220,8 +220,8 @@ local PICKS = {
 	soundWindow = { bool = true },
 	soundFocus = { bool = true },
 	showSections = { bool = true },
-	-- The rewards' reputation medallion (UI/Page/PageRewards.lua; the user, 15 Dec 2026): shown by default.
-	repMedal = { bool = true, redraw = "RenderPage" },
+	-- The rewards' reputation medallion (UI/Page/PageRewards.lua; the user, 15 Dec 2026): off by default (17 Dec 2026).
+	repMedal = { bool = false, redraw = "RenderPage" },
 	-- Auto-open chains (UI/Frame/MapChain.lua, the tick box UI/Frame/SwapBar.lua; the user, 17 Dec 2026): off by
 	-- default; on, every quest opened shows its chain. ns.SetAutoChain draws.
 	autoChain = { bool = false },

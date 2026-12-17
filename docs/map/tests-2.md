@@ -60,30 +60,30 @@ cover: every pair of values of every setting (the picks and sliders of Settings/
 - L184 [built] ("settings cover
 - L196 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
 
-### tests/test_details.lua (673 lines, 21 tests)
+### tests/test_details.lua (679 lines, 21 tests)
 details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the
   data events; reads happen when a page opens, never from rebuilds; combat shows what the log gives and reads the rest afterwards.
-- L67 [built] name .. " (HaveQuestRewardData present)"
-- L72 [built] name .. " (HaveQuestRewardData removed)"
-- L139 with neither API an empty read stays provisional, re-read once per opening, never from rebuilds
-- L161 an item without a name keeps the read provisional until GET_ITEM_INFO_RECEIVED
-- L174 an item event re-reads only for an item the page waits on
-- L201 entries dropped on QUEST_REMOVED, QUEST_TURNED_IN and leaving the log; all on PLAYER_LEVEL_UP
-- L228 a level up with the page open keeps its text and rewards on screen and re-reads them
-- L242 a level up forgets load confirmations: a reward missing just after it stays provisional, then fills in
-- L263 a level up in combat, the window shut and reopened in combat: the page keeps its text and rewards
-- L279 the last quest leaving the log: no current page, no reads for it on later item events
-- L300 data events with the window shut don't re-read (no SetSelectedQuest); the next opening does
-- L324 select-read-restore leaves the game's selection as it was
-- L332 the page: title, chips, objective, goals, description, rewards, XP plate, scroll reset
-- L436 reputation: one medallion however many factions; the biggest gain, a count, every faction in its tooltip
-- L487 the reputation medallion can be turned off (the user, 15 Dec 2026): saved, gone from the flow and the pin
-- L520 reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it
-- L553 an item tooltip the quest log leaves empty falls back to the item's name in its quality colour
-- L575 the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back
-- L610 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
-- L647 money text: the client's coin string, else the plain fallback
-- L660 a goal that only repeats the objective sentence is left out; counted goals stay
+- L68 [built] name .. " (HaveQuestRewardData present)"
+- L73 [built] name .. " (HaveQuestRewardData removed)"
+- L140 with neither API an empty read stays provisional, re-read once per opening, never from rebuilds
+- L162 an item without a name keeps the read provisional until GET_ITEM_INFO_RECEIVED
+- L175 an item event re-reads only for an item the page waits on
+- L202 entries dropped on QUEST_REMOVED, QUEST_TURNED_IN and leaving the log; all on PLAYER_LEVEL_UP
+- L229 a level up with the page open keeps its text and rewards on screen and re-reads them
+- L243 a level up forgets load confirmations: a reward missing just after it stays provisional, then fills in
+- L264 a level up in combat, the window shut and reopened in combat: the page keeps its text and rewards
+- L280 the last quest leaving the log: no current page, no reads for it on later item events
+- L301 data events with the window shut don't re-read (no SetSelectedQuest); the next opening does
+- L325 select-read-restore leaves the game's selection as it was
+- L333 the page: title, chips, objective, goals, description, rewards, XP plate, scroll reset
+- L437 reputation: one medallion however many factions; the biggest gain, a count, every faction in its tooltip
+- L488 the reputation medallion: off by default (the user, 17 Dec 2026), turned on and off, saved, in the flow and the pin
+- L526 reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it
+- L559 an item tooltip the quest log leaves empty falls back to the item's name in its quality colour
+- L581 the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back
+- L616 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
+- L653 money text: the client's coin string, else the plain fallback
+- L666 a goal that only repeats the objective sentence is left out; counted goals stay
 
 ### tests/test_dispatch.lua (247 lines, 1 tests)
 dispatch: what each event with more than one handler does, in order (docs/history/RESTRUCTURE-PLAN.md 5.1). The add-on loads with every ns.On registration

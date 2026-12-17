@@ -379,7 +379,7 @@ T.test("ours pinned: the Rewards rule clears a reputation count's badge (the use
 	end
 	WOW.rewardData[6184] = true
 	T.FakeQuestie({ extra = { [6184] = { reputationReward = { { 72, 250 }, { 47, 100 } } } } })
-	local ns = T.Load({ db = {}, cdb = { selected = 6184 } })
+	local ns = T.Load({ db = { repMedal = true }, cdb = { selected = 6184 } })
 	ns.Show()
 	local F, L = ns.F, ns.Layout
 	local f = F.rwPin
