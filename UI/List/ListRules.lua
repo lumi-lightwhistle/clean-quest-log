@@ -9,7 +9,7 @@ local format, ipairs, pairs = string.format, ipairs, pairs
 ----------------------------------------
 -- List
 ----------------------------------------
-Logic.TYPE_ICON = { Dungeon = "dungeon", PvP = "pvp" } -- TAGI: tags drawn as an icon when the icons idea is on
+Logic.TYPE_ICON = { Dungeon = "dungeon", PvP = "pvp" } -- TAGI: tags drawn as an icon
 -- The list's rows draw only PvP's (and elite's): the level's type letter says dungeon or raid.
 local INSTANCE = { Dungeon = true, Raid = true }
 
@@ -183,18 +183,15 @@ function Logic.RowTitleParts(q, complete)
 end
 
 -- The right column of a quest row: with the list XP setting on (db.listXP, off by default), the XP number when ready
--- with XP (no "+"; the row draws the XP icon); else the tag word, hidden when the icons idea draws it as an icon.
+-- with XP (no "+"; the row draws the XP icon); else the tag word, hidden where an icon draws it.
 -- Dungeon, raid and "Elite" words and the objective count are gone. Returns text, ready, isXP.
-function Logic.RightText(q, iconsOn, showXP)
+function Logic.RightText(q, showXP)
 	local ready = q.ready and true or false
 	if showXP and ready and (q.xp or 0) > 0 then
 		return Logic.Fmt(q.xp), ready, true
 	end
 	local tag = q.tag
-	if not tag or INSTANCE[tag] then
-		return "", ready
-	end
-	if Logic.TYPE_ICON[tag] and iconsOn then
+	if not tag or INSTANCE[tag] or Logic.TYPE_ICON[tag] then
 		return "", ready
 	end
 	return tag, ready

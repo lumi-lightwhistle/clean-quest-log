@@ -96,7 +96,7 @@ end)
 
 T.test("saved keys nothing reads and retired ideas are cleared; the ideas in use keep their values", function()
 	local dead = { "chars", "rewardStyle", "markOnMapClick", "useQuestLogKey", "showLevels", "mapInPage", "width" }
-	local db = { ideas = { goneIdea = false, path = false } }
+	local db = { ideas = { goneIdea = false, dropcap = false } }
 	for _, k in ipairs(dead) do
 		db[k] = true
 	end
@@ -105,5 +105,19 @@ T.test("saved keys nothing reads and retired ideas are cleared; the ideas in use
 		T.eq(CleanQuestLogDB[k], nil, k)
 	end
 	T.eq(CleanQuestLogDB.ideas.goneIdea, nil, "a retired idea")
-	T.eq(CleanQuestLogDB.ideas.path, false, "an idea in use keeps its value")
+	T.eq(CleanQuestLogDB.ideas.dropcap, false, "an idea in use keeps its value")
+end)
+
+T.test("Page style gone (17 Dec 2026): a Blizzard page loads with the drop cap off, a Clean one keeps its own", function()
+	T.Load({ db = { mapPage = "bz", ideas = { rules = false, warm = false, dropcap = true } } })
+	local db = CleanQuestLogDB
+	T.eq(db.mapPage, nil, "the key dropped")
+	T.eq(db.ideas.dropcap, false, "Blizzard's page: no drop cap")
+	T.eq(db.ideas.rules, nil, "a retired idea dropped")
+	T.eq(db.ideas.warm, nil, "a retired idea dropped (warm)")
+	T.Load({ db = { mapPage = "cql", ideas = { dropcap = false } } })
+	T.eq(CleanQuestLogDB.mapPage, nil, "cql: the key dropped")
+	T.eq(CleanQuestLogDB.ideas.dropcap, false, "cql: the drop cap keeps its value (off)")
+	T.Load({ db = { mapPage = "cql", ideas = { dropcap = true } } })
+	T.eq(CleanQuestLogDB.ideas.dropcap, true, "cql: the drop cap keeps its value (on)")
 end)

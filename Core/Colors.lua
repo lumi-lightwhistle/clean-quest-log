@@ -21,9 +21,7 @@ ns.C = {
 ----------------------------------------
 -- Frame
 ----------------------------------------
-	warm = hex("ffd4a0"),
 	gild = hex("ffc56e"),
-	trim = hex("9a7a44"),
 	stripTop = hex("1c150e"),
 	stripBottom = hex("0f0b08"),
 

@@ -96,7 +96,7 @@ Decisions: `docs/decisions/settings.md`.
 - A new page block: a place function and a `K.Add*` in `PageBlocks.lua`, called from `ns.RenderPage` in page order;
   a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, Layout `rw`. Drop cap: `PageInk.lua`, Layout
   `dropcap`, pagefx.
-- Map mode's looks (`db.mapList`, `mapPage`, `mapRewards`, `mapRwPin`): Layout `bz`, looks.
+- Map mode's looks (`db.mapList`, `mapRewards`, `mapRwPin`): Layout `bz`, looks.
 - Map marks (`db.mapAreas`, `mapHover`): `MapMarks.lua`, `Q.GlowsQuest`, marks.
 - Swap, the one way a quest opens (`S.swapOpen`, `db.swapMotion`): `Swap*.lua`, `L.SetSwap`, Layout `mm.swap*`, swap*.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.

@@ -23,29 +23,28 @@ overview: the chain panel's tabs, pure rules (the chain overview round, picked 1
 - L769 no tabs in any other state: a picked step, the turn-in, a quest with no chain; the tabs fade with the card
 - L796 the dungeon swirl everywhere: the panel's chip and the page's tag draw the game's atlas, 1.4 x their box
 
-### tests/test_pagefx.lua (366 lines, 10 tests)
-pagefx: the page's two ideas against the mock (index.html 263-268; tests/fixtures/boxes.lua, measured with both on): ink rules (the title 9 taller with the knot
-  and its lines in a band at its bottom; a rule after each heading to an end diamond) and the drop cap (the first paragraph's first...
-- L85 ink rules under the title: a hairline the full width, 4 under it; the block grows by 4.7
-- L105 ink rules after headings: as written in ink, a hairline the full width 3 under the line
-- L141 ink rules off: no hairlines, the title 4.7 shorter, the headings as written
-- L163 drop cap: the objective's first letter across two lines, the words beside it, the rest full width
-- L221 drop cap off: the plain paragraph; on again: the letter
-- L234 drop cap: the first description paragraph when there's no objective; short, quoted and odd starts
-- L277 the rules and drop cap draw in the page's scrolling content, over the parchment
-- L300 the foot fades while there is more below: the pane's art cut to the strip, clear at the top
-- L323 the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page
-- L343 the scroll bars fade in softly and are gone at once when the pointer leaves
+### tests/test_pagefx.lua (346 lines, 9 tests)
+pagefx: the page's ink against the mock (index.html 263-268; tests/fixtures/boxes.lua, measured with both on): ink rules (the title 9 taller with the knot and
+  its lines in a band at its bottom; a rule after each heading to an end diamond; always drawn since 17 Dec 2026) and the drop cap idea...
+- L86 ink rules under the title: a hairline the full width, 4 under it; the block grows by 4.7
+- L106 ink rules after headings: as written in ink, a hairline the full width 3 under the line
+- L143 drop cap: the objective's first letter across two lines, the words beside it, the rest full width
+- L201 drop cap off: the plain paragraph; on again: the letter
+- L214 drop cap: the first description paragraph when there's no objective; short, quoted and odd starts
+- L257 the rules and drop cap draw in the page's scrolling content, over the parchment
+- L280 the foot fades while there is more below: the pane's art cut to the strip, clear at the top
+- L303 the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page
+- L323 the scroll bars fade in softly and are gone at once when the pointer leaves
 
-### tests/test_places.lua (184 lines, 6 tests)
+### tests/test_places.lua (180 lines, 6 tests)
 places: the selected quest's place for Map mode's map (UI/Frame/MapPlace.lua's ns.MapContext): Questie's places through either data path and in Questie's own
   order, a dungeon's entrance, the picked place and zone dropped when they go, and the page's turn-in line picking the turn-in (the map on...
 - L53 Questie's own reordering: an objects-first quest lists its object first
 - L64 Questie's places through either data path: creatures, items from their droppers or objects, dungeons
 - L92 a new quest drops the picked place and zone; a zone the quest no longer touches is dropped
 - L132 the page's turn-in line: the map icon on its left; a click picks the turn-in, the map on its zone
-- L157 the turn-in line under the pointer: hot blue, underlined, the icon lit; a tooltip says what a click does
-- L179 Questie still loading: the turn-in link says the map needs Questie and opens nothing
+- L153 the turn-in line under the pointer: hot blue, underlined, the icon lit; a tooltip says what a click does
+- L175 Questie still loading: the turn-in link says the map needs Questie and opens nothing
 
 ### tests/test_random.lua (160 lines, 1 tests)
 random: a few short sessions of random steps, weighted toward what users do most and seeded, so every run (on any machine) takes the same steps: clicking list

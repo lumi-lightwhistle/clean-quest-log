@@ -87,6 +87,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Quest focus from the list (15 Dec 2026): `list.md`.
 - The settings window (15 Dec 2026): `settings.md`; `swap-motion.md` (a quick right-click).
 - Under the list removed (17 Dec 2026): `settings.md`; `frame.md` (the grip, gone).
+- The settings review: 12 settings removed (17 Dec 2026): `settings.md`.
 - The scroll bars' gutters (17 Dec 2026): `list.md`.
 - Swap's Back shuts the chain; right-click Back anywhere (17 Dec 2026): `frame.md`.
 - The chain line reads pressed while the chain shows (17 Dec 2026): `page.md`.

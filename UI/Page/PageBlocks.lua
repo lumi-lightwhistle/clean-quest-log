@@ -50,7 +50,7 @@ local function chipList(q)
 	end
 	if q.tag then
 		local ti = Logic.TYPE_ICON[q.tag]
-		local media = ti and ns.Idea("icons") and (ti == "dungeon" and "Dungeon" or "PvPIcon") or nil
+		local media = ti and (ti == "dungeon" and "Dungeon" or "PvPIcon") or nil
 		out[#out + 1] = { text = q.tag, icon = media, w = CH.tag.w, h = CH.tag.h }
 	end
 	return out
@@ -114,9 +114,6 @@ local function title(ctx, top)
 		play:Show()
 	end
 	local th = max(K.PlacePara(B.title, P.title, x0, top, tw, q.title or ""), play and (L.play.top + L.play.size) or 0)
-	if not ctx.rulesOn then
-		return th
-	end
 	return K.PlaceTitleRules(ctx, top, th)
 end
 
@@ -217,14 +214,11 @@ function K.AddGoals(ctx)
 end
 
 -- A heading as written ("Description", "Rewards": the user dropped the capitals, 14 Dec 2026; the reading size in
--- ink), with ink rules a hairline under it.
+-- ink), an ink rule a hairline under it.
 local function heading(ctx, top, text)
 	local fs = K.Next(ctx, "heads")
 	local h = K.PlacePara(fs, P.head, ctx.x0, top, ctx.W, text)
-	if ctx.rulesOn then
-		h = h + K.PlaceHeadingRule(ctx, fs, top)
-	end
-	return h
+	return h + K.PlaceHeadingRule(ctx, fs, top)
 end
 
 function K.AddHeading(ctx, text)

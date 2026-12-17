@@ -23,17 +23,17 @@ the type scale, the one set of font sizes every text takes (the user's pick, doc
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (251 lines)
+## Core/Layout.lua (250 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against the mock's measured boxes to 0.5 units.
 - **Frame** L10
-- **Header** L26
-- **Sections** L68
-- **List** L81
-- **Page** L108
-- **Footer** L157
-- **Popups** L181: ns.Layout (= L) L190
-- **Placing** L193: ns.U L196, ns.Place L205, ns.Anchor L231, ns.PlaceBox L249
+- **Header** L25
+- **Sections** L67
+- **List** L80
+- **Page** L107
+- **Footer** L156
+- **Popups** L180: ns.Layout (= L) L189
+- **Placing** L192: ns.U L195, ns.Place L204, ns.Anchor L230, ns.PlaceBox L248
 
 ## Core/Widths.lua (127 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them (Map mode's lay-out, Core/Layout/MapMode.lua,
@@ -41,31 +41,31 @@ pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/La
 - **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L38, L.SetWidths L53
 - **The window's height** L78: L.SetHeight L89, L.SetHeadHeight L110, L.PlateCoords L123
 
-## Core/Colors.lua (230 lines)
+## Core/Colors.lua (228 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas.
 - **(top)** L1: hex L5
 - **Shared** L11
 - **Frame** L22
-- **Header** L31
-- **List** L50
-- **Page** L66
-- **Footer** L108
-- **Drawer** L131
-- **Drawer** L175
-- **Map mode's looks (MM3)** L181
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L196
-- **Popups** L206
-- **The settings window (UI/Options/)** L211
+- **Header** L29
+- **List** L48
+- **Page** L64
+- **Footer** L106
+- **Drawer** L129
+- **Drawer** L173
+- **Map mode's looks (MM3)** L179
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L194
+- **Popups** L204
+- **The settings window (UI/Options/)** L209
 
-## Core/Widgets.lua (387 lines)
+## Core/Widgets.lua (360 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).
 - **Fonts and art** L13: ns.Text L16, ns.SetFontSize L34, ns.HasAtlas L42, ns.Atlas L56, ns.Media L66, ns.SetIcon L73, ns.PlaceSwirl L88, ns.Solid L94,
   ns.ReadyIcon L101, ns.Gradient L111, ns.SetGradient L119, ns.ButtonArt L125
 - **Blizzard's red button** L134: ns.RedButtonAtlases L140, haveRed L150, capWidth L159, redLook L167, ns.RedButton L184, ns.SetActive L250, ns.SetLabel L260
 - **The square red button** L268: ns.RedSquare L274
 - **GameTooltip helpers (gold keys, white values, grey lines)** L302: ns.Tip L304, ns.SetTreeLevel L326
-- **Panel lines (the list's and the page's panes)** L337: ns.TrimRings L341, ns.InnerLine L367 (inner: line L370)
+- **Panel lines (the list's and the page's panes)** L337: ns.InnerLine L340 (inner: line L343)
 
 ## Core/Scroll.lua (211 lines)
 scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's glide and the thumbs' drag (the list, the page, the chain

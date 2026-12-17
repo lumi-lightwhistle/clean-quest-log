@@ -1,5 +1,5 @@
--- Clean Quest Log: the parchment page's pane: backgrounds, edge burn, corner guards, trim rings, the scroll area, text
--- specs (ns.PageText), block strings and the page ideas. Creates ns.PageKit, the helpers the UI/Page files share.
+-- Clean Quest Log: the parchment page's pane: backgrounds, edge burn, corner guards, the scroll area, text specs
+-- (ns.PageText) and block strings. Creates ns.PageKit, the helpers the UI/Page files share.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -94,7 +94,7 @@ local function buildCorners(pane)
 	end
 end
 
--- The pane: parchment, edge burn, inner line, trim rings and corner guards.
+-- The pane: parchment, edge burn, inner line and corner guards.
 local function buildPane(f)
 	local pane = CreateFrame("Frame", nil, f)
 	F.page = pane
@@ -112,7 +112,6 @@ local function buildPane(f)
 	burn:SetBlendMode("MOD")
 	burn:SetAllPoints(pane)
 	F.pageLine = ns.InnerLine(pane, 0, 0, 0, 0.6, "OVERLAY", 6)
-	F.pageTrim = ns.TrimRings(pane, "right") -- none over the frame's right border (or C2's seam)
 	buildCorners(pane)
 	return pane
 end
@@ -303,18 +302,4 @@ function K.SetPageOff(v)
 	ns.S.pageOff = v
 	drawScroll()
 	return ns.S.pageOff
-end
-
-----------------------------------------
--- Page ideas: burn, trim
-----------------------------------------
-function ns.ApplyPageIdeas()
-	F.pageBurn:SetShown(ns.Idea("burn"))
-	local trim = ns.Idea("trim")
-	for _, t in ipairs(F.pageTrim) do
-		t:SetShown(trim)
-	end
-	for _, t in ipairs(F.corners) do
-		t:SetShown(trim)
-	end
 end

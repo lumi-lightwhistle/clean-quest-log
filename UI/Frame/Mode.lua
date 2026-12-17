@@ -203,7 +203,6 @@ function ns.ApplyMode()
 		ns.SaveWindowPoint()
 	end
 	F.mmCrumbKey = nil
-	ns.ApplyFrameIdeas()
 	ns.Relayout()
 end
 

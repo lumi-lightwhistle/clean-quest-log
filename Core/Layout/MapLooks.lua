@@ -52,8 +52,8 @@ L.mm.ping = { pin = 0.65, ring = 64, from = 0.5, to = 1.5, grow = 0.575, loops =
 	every = 0.25, max = 4, soft = { str = 0.4, size = 0.55, max = 40, hold = 2.1, settle = 0.8 } }
 
 -- Swap's open and back (UI/Frame/SwapMotion.lua, SwapPress.lua; the user's picks, 15 Dec 2026): seconds, units, shares
--- of the time (`seam`: of progress); tint = gradient left, right, plain, white alphas (hover: ListRows'
--- rowEnter); squeezes `row`, `page`.
+-- of the time (`seam`: of progress); tint = gradient left, right, plain, white alpha (read for hover
+-- only: RowInput's zone wash); squeezes `row`, `page`.
 L.mm.swapMotion = { open = 0.2, back = 0.8, dist = 30, turnMin = 0.35, seam = 0.35, sink = 1,
 	tint = { press = { 0.30, 0.06, 0.18, 0.12 }, hover = { 0.19, 0.02, 0.12, 0.07 } }, row = 0.97, page = 0.985,
 	press = 0.09, holdFor = 600, give = 0.15, settle = 0.1 }

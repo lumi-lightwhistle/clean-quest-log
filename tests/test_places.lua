@@ -147,11 +147,7 @@ T.test("the page's turn-in line: the map icon on its left; a click picks the tur
 	T.eq(ns.S.obj, "end")
 	T.eq(ns.S.mapZ, 16)
 	T.eq(ns.F.mapCtx.ui, AZ_UI, "the map on the turn-in's zone")
-	-- the icons idea off: no icon, the words from the line's start
-	ns.SetIdea("icons", false)
-	T.eq(P.metaIcon:IsShown(), false, "no icon")
-	T.near(box(ns, P.metaKey).x, ib.x, TOL, "the key where the icon was")
-	ns.SetIdea("icons", true)
+	T.eq(P.metaIcon:IsShown(), true, "the icon always shown (Type icons' switch went 17 Dec 2026)")
 end)
 
 T.test("the turn-in line under the pointer: hot blue, underlined, the icon lit; a tooltip says what a click does", function()

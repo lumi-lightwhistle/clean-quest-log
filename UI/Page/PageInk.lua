@@ -1,4 +1,4 @@
--- Clean Quest Log: the page's ink: rules under the title and headings (rules idea), the drop cap (dropcap idea).
+-- Clean Quest Log: the page's ink: rules under the title and headings, the drop cap (dropcap idea).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -76,7 +76,7 @@ function K.Ink(fs, lite, c)
 end
 
 ----------------------------------------
--- Ink rules (rules idea): the page review's "Ledger caps" (14 Dec 2026), soft since 15 Dec
+-- Ink rules: the page review's "Ledger caps" (14 Dec 2026), soft since 15 Dec
 ----------------------------------------
 local function hairline(content)
 	return K.SoftRule(content, C.rule, L.rules.alpha)

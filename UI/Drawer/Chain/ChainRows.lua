@@ -6,8 +6,6 @@ local Logic = ns.Logic
 local K = ns.DrawerKit
 
 local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
--- The list's selected band for an orange quest (UI/List/ListRows.lua's SEL_BAND).
-local BAND = { 1, 0.5, 0.25 }
 
 local U = ns.U
 
@@ -129,13 +127,9 @@ local function fillRow(row, r, i, w, picked, n, size)
 	row.index, row.data = i, r
 	local state = r.state
 	local done = state == "done"
-	-- the band only on the picked step
-	if ns.Idea("light") then
-		local cr, cg, cb = ns.QuestRGB(r.level)
-		row.band:SetVertexColor(cr, cg, cb, 1)
-	else
-		row.band:SetVertexColor(BAND[1], BAND[2], BAND[3], 1)
-	end
+	-- the band only on the picked step, in its quest's colour (as the list's)
+	local cr, cg, cb = ns.QuestRGB(r.level)
+	row.band:SetVertexColor(cr, cg, cb, 1)
 	row.band:SetShown(picked and true or false)
 	row.pickA:SetWidth(U(w * 0.7))
 	showPick(row, picked)

@@ -82,7 +82,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |
 | window | the title's X, the lock, a drag and its saved place, the toast, the warm-up |
 | boot, errors | login with odd saves (position, held map CVars, dead keys), a failing build; errors contained |
-| cover | every pair of 37 settings' values in 22 sessions (`tools/make_cover.py`), `/cql check` in each |
+| cover | every pair of 25 settings' values in 21 sessions (`tools/make_cover.py`), `/cql check` in each |
 | random | 5 seeded runs of 60 steps: the shown quest is in the log; the map docked only while shown |
 
 **The golden files.** `golden` builds 10 states (`tests/test_golden.lua`) at a fixed clock and writes every object

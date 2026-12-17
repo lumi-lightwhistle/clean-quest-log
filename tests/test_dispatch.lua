@@ -15,11 +15,12 @@ DISPATCH = {}
 -- (SelectedChain, HasChain, DrawerIsOpen, Signature, ReadXP ...) and the widget helpers SetActive, SetLabel,
 -- SetTreeLevel and SetFontSize, which every render calls many times. RenderBadge and BuildBadge went with the ready
 -- badge (build 1, 11 Dec 2026: tools/names-removed.txt); ApplyDrawerStone with the drawer's stone (build 2, 12 Dec 2026);
--- BuildIdeaMenu, OpenIdeaMenu, SetAllIdeas and ShowOnMap with the old cog menu and the dead names (16 Dec 2026).
+-- BuildIdeaMenu, OpenIdeaMenu, SetAllIdeas and ShowOnMap with the old cog menu and the dead names (16 Dec 2026);
+-- ApplyIdeas, ApplyFrameIdeas, ApplyListIdeas and ApplyPageIdeas with 11 of the ideas (17 Dec 2026).
 ----------------------------------------
 local ACTIONS = {
-	ns = [[RenderAll RenderList RenderPage RenderXP RenderDrawer RenderButtons RenderToolbar ApplyIdeas
-		ApplyLevels ApplyFrameIdeas ApplyListIdeas ApplyPageIdeas BuildFrame
+	ns = [[RenderAll RenderList RenderPage RenderXP RenderDrawer RenderButtons RenderToolbar
+		ApplyLevels BuildFrame
 		BuildToast BuildToolbar BuildList BuildPage BuildDrawer BuildButtons SelectQuest
 		MoveSelection SetSearch ClearSearch ToggleAll AfterAbandon EnsureSelection Reveal DrawRows ScrollPage
 		SetIdea SetDrawer SyncDrawer SlideDrawer ScrollDrawer Show Hide Toggle OpenQuest

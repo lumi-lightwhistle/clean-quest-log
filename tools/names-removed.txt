@@ -33,3 +33,8 @@ Logic.Pct          2026-12-16  the user had the dead name removed (lean-down aud
 Logic.DrawerOpen   2026-12-16  the user had the dead name removed (lean-down audit CO3)
 ns.PlaceText       2026-12-16  the user had the dead name removed (lean-down audit CO3)
 ns.ShowOnMap       2026-12-16  the user had the dead name removed (lean-down audit CO3)
+ns.ApplyIdeas      2026-12-17  the settings review: the user had 11 ideas removed (docs/decisions/settings.md); no idea is applied apart now
+ns.ApplyFrameIdeas 2026-12-17  as above (Warm stone, Top light, Dark edges gone; the gild always on)
+ns.ApplyListIdeas  2026-12-17  as above (Panel trim's hidden rings gone)
+ns.ApplyPageIdeas  2026-12-17  as above (Edge burn and the page's corners always on)
+ns.TrimRings       2026-12-17  as above (Panel trim's hidden rings gone)

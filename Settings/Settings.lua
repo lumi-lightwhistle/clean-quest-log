@@ -27,6 +27,14 @@ local function migrate(db)
 	-- "Under the list" went 17 Dec 2026 (the user): a quest always opens in the list's place (UI/Frame/Swap.lua), so
 	-- the choice and the list's share of the panel (the grip between the list and the page) are dropped
 	db.mapSel, db.mapSplit = nil, nil
+	-- Page style went 17 Dec 2026 (the settings review): its "Blizzard" only turned the drop cap and the ink rules off.
+	-- The rules always draw now; a "Blizzard" page keeps its plain first letter (the drop cap off). The 11 other ideas
+	-- that went the same day are dropped by validate's retired-idea pass.
+	if db.mapPage == "bz" then
+		db.ideas = type(db.ideas) == "table" and db.ideas or {}
+		db.ideas.dropcap = false
+	end
+	db.mapPage = nil
 end
 
 -- Every kept key held to its values; unset (nil) where the default is meant.
@@ -56,9 +64,8 @@ local function validate(db)
 	-- the right, the chain by the list).
 	db.mapSide = db.mapSide == "left" and "left" or nil
 	db.mapChain = (db.mapChain == "far" or db.mapChain == "tab") and db.mapChain or nil
-	-- Map mode's looks (MM3): Blizzard's list, page, rewards block and its place; unset = ours (and the page's flow).
+	-- Map mode's looks (MM3): Blizzard's list, rewards block and its place; unset = ours (and the page's flow).
 	db.mapList = db.mapList == "bz" and "bz" or nil
-	db.mapPage = db.mapPage == "bz" and "bz" or nil
 	db.mapRewards = (db.mapRewards == "bz" or db.mapRewards == "bzc") and db.mapRewards or nil
 	db.mapRwPin = (db.mapRwPin == "pin" or db.mapRwPin == "flow") and db.mapRwPin or nil
 	-- Map mode's marks (MM4): what draws the quest areas on the docked map (unset: Questie's glow with Questie, else the
@@ -192,12 +199,11 @@ local PICKS = {
 		redraw = "StopSwapMotion", always = true },
 	-- The book's sound as the page opens and goes back with that motion (on by default; the user, 15 Dec 2026).
 	swapSound = { bool = true, redraw = "StopSwapMotion" },
-	-- Map mode's looks (MM3): the list "cql" (ours) or "bz" (Blizzard's bars, UI/List/ListBz.lua); the page "cql" or
-	-- "bz" (no drop cap, no ink rules); the rewards "cql", "bz" (Blizzard's block, UI/Page/PageRewardsBz.lua) or "bzc"
+	-- Map mode's looks (MM3): the list "cql" (ours) or "bz" (Blizzard's bars, UI/List/ListBz.lua); the rewards "cql",
+	-- "bz" (Blizzard's block, UI/Page/PageRewardsBz.lua) or "bzc"
 	-- (with the chain's end); the rewards "pin" (fixed at the page's foot, the default since the pinned-rewards round,
 	-- 14 Dec 2026) or "flow" (at the page's end), ours and Blizzard's block alike.
 	mapList = { choices = { cql = true, bz = true }, default = "cql", redraw = "RenderList" },
-	mapPage = { choices = { cql = true, bz = true }, default = "cql", redraw = "RenderPage" },
 	mapRewards = { choices = { cql = true, bz = true, bzc = true }, default = "cql", redraw = "RenderPage" },
 	mapRwPin = { choices = { flow = true, pin = true }, default = "pin", redraw = "RenderPage" },
 	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest areas (MAP_AREAS; ns.MapAreas says "bz" without
@@ -317,8 +323,6 @@ ns.SwapSound = getter("swapSound")
 ns.SetSwapSound = setter("swapSound")
 ns.MapList = getter("mapList")
 ns.SetMapList = setter("mapList")
-ns.MapPage = getter("mapPage")
-ns.SetMapPage = setter("mapPage")
 ns.MapRewards = getter("mapRewards")
 ns.SetMapRewards = setter("mapRewards")
 ns.MapRwPin = getter("mapRwPin")

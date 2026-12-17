@@ -20,11 +20,10 @@ F: level, stackDriver, window, face, chrome, faceRegions, moving
 - **Building** L218: savePoint L220, cursorInTitle L227, ns.SaveWindowPoint L238
 - **The window's scale** L246: ns.WindowScale L248, ns.ApplyScale L254, ns.BuildFrame L288, ns.PlaceTitleRow L355
 
-## UI/Frame/FrameArt.lua (109 lines)
-the window's art: the stone and its edges, the gild over the metal, the frame ideas.
-F: rock, edges, gild, gildCorner
-- **Building (ns.BuildFrame calls these in order)** L13: ns.BuildFrameStone L15, ns.BuildFrameGild L41
-- **Frame ideas** L87: shaded L90, ns.ApplyFrameIdeas L97
+## UI/Frame/FrameArt.lua (79 lines)
+the window's art: the stone and the gild over the metal.
+F: gild, gildCorner
+- **Building (ns.BuildFrame calls these in order)** L13: ns.BuildFrameStone L15, ns.BuildFrameGild L35
 
 ## UI/Frame/Sections.lua (163 lines)
 the window's sections: the gold seams between the list, the page, the page's button strip and the XP footer; over C1 in the headers' row, their join (a grey
@@ -44,7 +43,7 @@ the lock beside the cog (shut whenever the window opens). While it is open the t
 F: unlocked, lock
 - **The lock** L8: ns.Unlocked L10, lockTip L14, ns.SetUnlocked L22, ns.BuildLock L34
 
-## UI/Frame/Mode.lua (231 lines)
+## UI/Frame/Mode.lua (230 lines)
 Map mode, the window's one layout (CQL-session-prompts/29-map-mode/BUILD-PLAN.md; Lumi's mode was removed 14 Dec 2026): the breadcrumb band over the map, the
   map's host (Blizzard's map docks into it, UI/Frame/MapDock.lua) and Blizzard's maximise button. The boxes are Core/Layout/MapMode.lua's.
 F: maxBtn, mmBand, mmNav, mmCrumbSlot, mmFilterSlot, mmCrumbKey, mmMap, mode
@@ -53,7 +52,7 @@ F: maxBtn, mmBand, mmNav, mmCrumbSlot, mmFilterSlot, mmCrumbKey, mmMap, mode
 - **The breadcrumbs** L78: buildBand L80, renderCrumbs L103
 - **Building (the first time Map mode shows) and placing** L126: buildMapMode L128, ns.PlaceMapMode L152
 - **Switching** L178: ns.ApplyMode L184
-- **Rendering** L211: ns.RenderMapBand L214
+- **Rendering** L210: ns.RenderMapBand L213
 
 ## UI/Frame/Swap.lua (209 lines)
 Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and swapOpen, CQL-session-prompts/29-map-mode/site/mm.js; the one

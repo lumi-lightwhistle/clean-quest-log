@@ -16,35 +16,34 @@ the page's pure rules, no frames: CSS margin collapsing (Collapse, Stack), the r
 - **Blizzard's rewards block, with the chain's end (MM3, db.mapRewards "bzc"; the mock's rewardsBlock)** L44: Logic.BzChainEnd L50 (inner: lit L54)
 - **The pinned rewards (UI/Page/PageRewardsPin.lua; the pinned-rewards round, 14 Dec 2026)** L78: Logic.RwPinMax L82, Logic.RwWrapH L87, Logic.RwPinPick L105
 
-## UI/Page/PagePane.lua (320 lines)
-the parchment page's pane: backgrounds, edge burn, corner guards, trim rings, the scroll area, text specs (ns.PageText), block strings and the page ideas.
-  Creates ns.PageKit, the helpers the UI/Page files share.
-F: corners, page, pageArt, pageBurn, pageLine, pageTrim, pageArea, pageContent, pageFade, pageThumb, pageGrip, pageFadeFrame, pageBlocks, pagePin
+## UI/Page/PagePane.lua (305 lines)
+the parchment page's pane: backgrounds, edge burn, corner guards, the scroll area, text specs (ns.PageText) and block strings. Creates ns.PageKit, the helpers
+  the UI/Page files share.
+F: corners, page, pageArt, pageBurn, pageLine, pageArea, pageContent, pageFade, pageThumb, pageGrip, pageFadeFrame, pageBlocks, pagePin
 - **(top)** L1: ns.PageText (= P) L18, ns.PageKit (= K) L23
 - **Building** L27: para L29, K.Para (= para) L36, placePara L39, K.PlacePara (= placePara) L51, K.Next L58, K.EndPools L68, buildCorners L78, buildPane L98,
-  buildArea L121, buildScroll L142, buildFade L168, placeFade L204, buildBlocks L235, ns.BuildPage L248
-- **Scrolling** L259: K.ViewH L263, K.PlaceArea L272, drawScroll L279, ns.ScrollPage L292, K.DrawScroll (= drawScroll) L296, K.PageOff L298, K.SetPageOff L302
-- **Page ideas** L309: ns.ApplyPageIdeas L311
+  buildArea L120, buildScroll L141, buildFade L167, placeFade L203, buildBlocks L234, ns.BuildPage L247
+- **Scrolling** L258: K.ViewH L262, K.PlaceArea L271, drawScroll L278, ns.ScrollPage L291, K.DrawScroll (= drawScroll) L295, K.PageOff L297, K.SetPageOff L301
 
-## UI/Page/PageRender.lua (131 lines)
+## UI/Page/PageRender.lua (129 lines)
 rendering the page: the selected quest's blocks stacked with CSS margin collapsing at a fixed content width, then scrolled and faded in. Blocks are functions
   over the render's context, so no closures.
 F: pageFor, pageHeight, pageStack, pageEntry
-- **Rendering** L10: K.Add L13, hideFixed L19, clearPage L41, openEntry L55, addBlocks L71, placeBlock L89, ns.RenderPage L96
+- **Rendering** L10: K.Add L13, hideFixed L19, clearPage L41, openEntry L55, addBlocks L71, placeBlock L87, ns.RenderPage L94
 
-## UI/Page/PageBlocks.lua (247 lines)
+## UI/Page/PageBlocks.lua (241 lines)
 the page's blocks: title, chips, objective and goals, headings and the description, each a place function over the render's context (PageRender.lua adds them in
   order). The turn-in line and the chain link are in PageLinks.lua, rewards in PageRewards.lua.
 - **The blocks' pools (UI/Page/PagePane.lua's K.Next)** L16: K.MAKE.chips L18 (inner: c:Hide L21), K.MAKE.goals L28, K.MAKE.heads L32, K.MAKE.paras L36
 - **What the blocks show** L41: chipList L43, ns.PageChips (= chipList) L58, goalText L62, paragraphs L75
-- **The blocks, in the page's order** L88: K.FirstPara L91, title L107, K.AddTitle L123, chipRow L128, spacer L167, K.AddChips L171, objective L180, trim L185,
-  goalLines L189, K.AddGoals L202, heading L221, K.AddHeading L230, para L235, K.AddDescription L239
+- **The blocks, in the page's order** L88: K.FirstPara L91, title L107, K.AddTitle L120, chipRow L125, spacer L164, K.AddChips L168, objective L177, trim L182,
+  goalLines L186, K.AddGoals L199, heading L218, K.AddHeading L224, para L229, K.AddDescription L233
 
-## UI/Page/PageLinks.lua (325 lines)
+## UI/Page/PageLinks.lua (323 lines)
 the page's two links under the objective (moved from PageBlocks.lua in the turn-in click round, 14 Dec 2026): the turn-in line (a click shows the NPC on the
   docked map) and the quest chain link (a click shows or hides the chain), each a place function over the render's context (PageRender.lua...
-- **The turn-in line** L15: tint L25, turninTip L34, K.BuildTurnin L51, meta L94, K.AddTurnin L131
-- **The chain link** L139: buildPocket L153, linkLook L195, linkTip L233, K.BuildLink L237, ns.SyncChainLink L297, chainLink L306, K.AddChain L320
+- **The turn-in line** L15: tint L25, turninTip L34, K.BuildTurnin L51, meta L94, K.AddTurnin L130
+- **The chain link** L138: buildPocket L152, linkLook L194, linkTip L232, K.BuildLink L236, ns.SyncChainLink L296, chainLink L305, K.AddChain L318
 
 ## UI/Page/PageRewards.lua (399 lines)
 the page's rewards. The rewards round's block (14 Dec 2026, ../CQL-session-prompts/33-rewards round 3b): XP, money and one reputation medallion in a row under
@@ -79,10 +78,10 @@ F: rwBz
 - **In the page** L261: placeFlow L264, K.AddRewardsBz L278, K.HideBz L303, K.FitBz L310
 
 ## UI/Page/PageInk.lua (208 lines)
-the page's ink: rules under the title and headings (rules idea), the drop cap (dropcap idea).
+the page's ink: rules under the title and headings, the drop cap (dropcap idea).
 - **Soft rules (15 Dec 2026; the user: "stronger in the middle and ... fades out towards the edges...** L12: K.Grad L19, K.SoftRule L24, Soft:Place L39,
   Soft:Hide L49, Soft:IsShown L54, K.Hex L59 (inner: d L60), K.Ink L68
-- **Ink rules (rules idea)** L79: hairline L81, K.BuildRules L86, K.PlaceTitleRules L91, K.MAKE.headRules L97, K.PlaceHeadingRule L104
+- **Ink rules** L79: hairline L81, K.BuildRules L86, K.PlaceTitleRules L91, K.MAKE.headRules L97, K.PlaceHeadingRule L104
 - **Drop cap (dropcap idea)** L111: K.BuildDropCap L115, splitFirst L134, ns.SplitFirstLetter (= splitFirst) L149, measure L151, fillLine L158, placeDropCap
   L171, K.PlaceDropCap (= placeDropCap) L208
 

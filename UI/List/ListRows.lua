@@ -9,8 +9,6 @@ local K = ns.ListKit
 
 local PLUS, MINUS = "Interface\\Buttons\\UI-PlusButton-UP", "Interface\\Buttons\\UI-MinusButton-UP"
 local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
--- The highlight as the log draws it for an orange quest (as the drawer's current row).
-local SEL_BAND = { 1, 0.5, 0.25 }
 local ICON_MEDIA = { pvp = "PvPIcon", chain = "ChainLink" }
 local XP_ICON = "Interface\\Icons\\XP_Icon" -- a ready quest's XP
 
@@ -136,13 +134,13 @@ local function showParts(row, kind)
 	end
 end
 
--- The title and its tag in the quest's colour (white when selected under `light`); returns name, tag.
+-- The title and its tag in the quest's colour (white when selected); returns name, tag.
 local function fillTitle(row, q, isSel, cr, cg, cb)
 	local name, tag = Logic.RowTitleParts(q, rawget(_G, "COMPLETE"))
 	row.title:SetText(name)
 	row.tag:SetText(tag)
 	row.tag:SetShown(tag ~= "")
-	if isSel and ns.Idea("light") then
+	if isSel then
 		titleRGB(row, 1, 1, 1)
 	else
 		titleRGB(row, cr, cg, cb)
@@ -151,9 +149,9 @@ local function fillTitle(row, q, isSel, cr, cg, cb)
 end
 
 -- The right text (white XP with its icon, ice when ready, else the right colour); returns its width in units.
-local function fillRight(row, q, iconsOn)
+local function fillRight(row, q)
 	local Q = L.quest
-	local rt, ready, isXP = Logic.RightText(q, iconsOn, ns.ListXP())
+	local rt, ready, isXP = Logic.RightText(q, ns.ListXP())
 	row.right:SetText(rt)
 	if isXP then
 		row.right:SetTextColor(C.xpWhite[1], C.xpWhite[2], C.xpWhite[3])
@@ -214,15 +212,11 @@ local function placeRight(row, icons, chainOn, rowW, rightW)
 	return x
 end
 
--- The selected row's band: the title highlight as the log draws an orange quest; with `light` the quest's colour.
+-- The selected row's band: the log's title highlight in the quest's colour.
 local function fillBand(row, isSel, cr, cg, cb)
 	row.sel:SetShown(isSel)
 	if isSel then
-		if ns.Idea("light") then
-			row.sel:SetVertexColor(cr, cg, cb, 1)
-		else
-			row.sel:SetVertexColor(SEL_BAND[1], SEL_BAND[2], SEL_BAND[3], 1)
-		end
+		row.sel:SetVertexColor(cr, cg, cb, 1)
 		row.sel:Show()
 	end
 end
@@ -254,27 +248,26 @@ end
 K.MemoSame = memoSame
 
 -- The record, the selection, the focus, the settings, the width and the scale.
-local QUEST_MEMO = { "q", "isSel", "chain", "iconsOn", "light", "listXP", "rowW", "k", "isF" }
+local QUEST_MEMO = { "q", "isSel", "chain", "listXP", "rowW", "k", "isF" }
 
 -- One quest row: the quest icon's slot under the zone's fold button, title ("[59D] Name", cut with "..."; a ready
 -- quest's " (Complete)" after it, always whole), then from the right: the tick box (pad 12), the right text, the type
 -- icons and the chain, 4 apart (placeRight). With the list XP setting on, a ready quest's right text is its XP: the
 -- game's XP icon, 2.5, a white number.
 local function fillQuest(row, q, rowW)
-	local iconsOn = ns.Idea("icons")
 	local chainOn = ns.Questie and ns.Questie.HasChain(q.id) or false
 	local isSel = q.id == ns.S.sel
-	local light, listXP = ns.Idea("light"), ns.ListXP()
+	local listXP = ns.ListXP()
 	local isF = ns.FocusedQuest() == q.id
-	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, iconsOn, light, listXP, rowW, L.k, isF) then
+	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, listXP, rowW, L.k, isF) then
 		return
 	end
 	K.FillFocus(row, q, isF)
 	row.chain:SetShown(chainOn)
 	local cr, cg, cb = ns.QuestTitleRGB(q)
 	local name, tag = fillTitle(row, q, isSel, cr, cg, cb)
-	local rightW = fillRight(row, q, iconsOn)
-	local icons = iconsOn and Logic.RowIcons(q) or {}
+	local rightW = fillRight(row, q)
+	local icons = Logic.RowIcons(q)
 	fitTitle(row, name, tag, placeRight(row, icons, chainOn, rowW, rightW))
 	fillBand(row, isSel, cr, cg, cb)
 end

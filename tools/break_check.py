@@ -175,7 +175,7 @@ BREAKS = {
              {"old": "\treturn tex.SetGradientAlpha and pcall(tex.SetGradientAlpha, tex, orient, r1, g1, b1, a1, r2, g2, b2, a2) or false",
               "new": "\treturn false", "rule": "no gradient on an older client (SetGradientAlpha dropped)",
               "expect": "an older client's SetGradientAlpha: drawn"},
-             {"old": "\t\t\th:SetColorTexture(cr, cg, cb, T[3])\n", "new": "",
+             {"old": "\t\th:SetColorTexture(cr, cg, cb, T[3])\n", "new": "",
               "rule": "a row's hover blank where gradients fail", "expect": "the hover flat, at its own alpha"},
              {"old": "listXP, rowW, L.k, isF) then", "new": "listXP, rowW, L.k, false) then",
               "rule": "a quest row's memo ignores the focus (a stale focus icon)", "expect": "isF: filled again"},

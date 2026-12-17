@@ -350,7 +350,7 @@ function ns.BuildFrame()
 end
 
 -- The title row and what follows the window's width: the close box, the cog, the lock, the maximise button, the
--- seams and the line over the headers. The title, the toast, the NineSlice, the stone and its edges
+-- seams and the line over the headers. The title, the toast, the NineSlice and the stone
 -- follow by themselves.
 function ns.PlaceTitleRow()
 	local f = ns.frame

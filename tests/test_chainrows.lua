@@ -119,15 +119,9 @@ T.test("6184: the header, the sub-header and six rows; only your step's has the 
 	T.eq(cur.band:GetTexture(), SELBAND)
 	local r, g, b = ns.QuestRGB(60)
 	local vr, vg, vb = cur.band:GetVertexColor()
-	T.near(vr, r, 1e-6, "with light: the quest's colour")
+	T.near(vr, r, 1e-6, "the quest's colour")
 	T.near(vg, g, 1e-6)
 	T.near(vb, b, 1e-6)
-	ns.SetIdea("light", false)
-	vr, vg, vb = cur.band:GetVertexColor()
-	T.near(vr, 1, 1e-6, "without light: the orange band")
-	T.near(vg, 0.5, 1e-6)
-	T.near(vb, 0.25, 1e-6)
-	ns.SetIdea("light", true)
 	cur:Click()
 	T.ok(rows(ns)[3].band:IsShown(), "picked: the band")
 	T.eq(rows(ns)[2].band:IsShown(), false, "only there")
@@ -275,7 +269,7 @@ T.test("the step XP setting: on by default; off, no icon or number, the title ru
 	T.eq(ns.db.chainXP, true, "an old save without it: on")
 end)
 
-T.test("threads (the beads round): dim green behind you, whole dashes from yours on; numbered and plain; path off: none", function()
+T.test("threads (the beads round): dim green behind you, whole dashes from yours on; numbered and plain", function()
 	local ns = open(6184)
 	local C = ns.C
 	-- look: rail width, x, how far each state's bead stops it (yours: the halo), the colour ahead
@@ -308,10 +302,6 @@ T.test("threads (the beads round): dim green behind you, whole dashes from yours
 				end
 			end
 		end
-	end
-	ns.SetIdea("path", false)
-	for k, row in ipairs(rows(ns)) do
-		T.eq(row.thread:IsShown(), false, "row " .. k .. " no thread")
 	end
 end)
 

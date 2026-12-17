@@ -114,9 +114,10 @@ T.test("every page: its button lit, its name on top; the section links under the
 			end
 		end
 	end
-	local b = page(ns, "General")
-	T.ok(b.links and b.links[1]:IsShown() and b.links[2]:IsShown(), "General's Layout and Frame links")
-	row(ns, "Warm stone") -- built
+	T.eq(page(ns, "General").links, nil, "General: one section, no links")
+	local b = page(ns, "Quest list")
+	T.ok(b.links and b.links[1]:IsShown() and b.links[2]:IsShown(), "the Quest list's Look and Rows links")
+	row(ns, "List style") -- built
 	ns.SetShowSections(false)
 	ns.RefreshOptions()
 	T.ok(not b.links[1]:IsShown(), "Show sections off: no links")
@@ -147,7 +148,7 @@ T.test("pages built on first visit: the cog builds the open page only; a page sh
 		return n
 	end
 	local p = cog(ns)
-	T.same(built(), { 7 }, "the first click: General's 7 rows only")
+	T.same(built(), { 2 }, "the first click: General's 2 rows only")
 	local xpPage, quest = 7, 6
 	T.eq(ns.OPTION_PAGES[xpPage].name, "XP bar")
 	T.eq(p.nav[quest].links, nil, "no links before the Quest page's visit")
@@ -206,12 +207,12 @@ end)
 T.test("a switch: the row's click flips the idea and saves it; the switch itself too", function()
 	local ns = open()
 	cog(ns)
-	local r = row(ns, "Warm stone")
-	T.ok(ns.Idea("warm"), "on by default")
+	local r = row(ns, "Drop cap")
+	T.ok(ns.Idea("dropcap"), "on by default")
 	r:Click()
-	T.eq(ns.db.ideas.warm, false, "off, saved")
+	T.eq(ns.db.ideas.dropcap, false, "off, saved")
 	r.sw:Click()
-	T.eq(ns.db.ideas.warm, true, "on again")
+	T.eq(ns.db.ideas.dropcap, true, "on again")
 	local hover = row(ns, "Mark the quest you point at")
 	hover:Click()
 	T.eq(ns.MapHover(), "off", "Mark the quest you point at: off")
@@ -337,17 +338,15 @@ T.test("sounds: Opening and closing the log off silences the log's own sounds", 
 	PlaySound = was
 end)
 
-T.test("greyed rows: Drop cap and Ink rules with Blizzard's page, XP on ready quests with Blizzard's list, Page turn "
-	.. "with Opening and going back None (itself never greyed); a click does nothing", function()
+T.test("greyed rows: XP on ready quests with Blizzard's list, Page turn with Opening and going back None (itself "
+	.. "never greyed); a click does nothing", function()
 	local ns = open()
 	cog(ns)
 	local cap, xp = row(ns, "Drop cap"), row(ns, "XP on quests ready to hand in")
 	T.ok(not greyed(cap) and not greyed(xp), "usable at first")
-	seg(row(ns, "Page style"), "Blizzard"):Click()
-	T.eq(ns.MapPage(), "bz", "Blizzard's page")
-	T.ok(greyed(cap) and greyed(row(ns, "Ink rules")), "drop cap and ink rules greyed")
 	seg(row(ns, "List style"), "Blizzard"):Click()
 	T.ok(greyed(xp), "XP greyed")
+	T.ok(not greyed(cap), "the drop cap never greyed")
 	T.ok(not greyed(row(ns, "Page turn")), "Slide (the default): Page turn usable")
 	T.ok(not greyed(row(ns, "Opening and going back")), "Opening and going back usable")
 	seg(row(ns, "Opening and going back"), "None"):Click()
@@ -356,9 +355,9 @@ T.test("greyed rows: Drop cap and Ink rules with Blizzard's page, XP on ready qu
 	T.ok(not greyed(row(ns, "Opening and going back")), "Opening and going back never greyed")
 	seg(row(ns, "Opening and going back"), "Fade"):Click()
 	T.ok(not greyed(row(ns, "Page turn")), "Fade: Page turn usable again")
-	cap.blocker:GetScript("OnEnter")(cap.blocker)
+	xp.blocker:GetScript("OnEnter")(xp.blocker)
 	T.ok(GameTooltip:IsShown(), "the tooltip says what it needs")
-	cap.blocker:GetScript("OnLeave")(cap.blocker)
+	xp.blocker:GetScript("OnLeave")(xp.blocker)
 end)
 
 T.test("without Questie: quest areas and the chain greyed, With chain unpickable, the chain page's notice", function()
@@ -371,7 +370,7 @@ T.test("without Questie: quest areas and the chain greyed, With chain unpickable
 	T.ok(chain.na, "With chain needs Questie")
 	chain:Click()
 	T.eq(ns.MapRewards(), "cql", "not picked")
-	for _, label in ipairs({ "Where it opens", "Step detail", "Show it on", "Markers", "XP on each step", "Path line" }) do
+	for _, label in ipairs({ "Where it opens", "Step detail", "Show it on", "Markers", "XP on each step" }) do
 		T.ok(greyed(row(ns, label)), label .. " greyed")
 	end
 	page(ns, "Quest chain")
@@ -394,7 +393,7 @@ end)
 
 T.test("Reset to defaults asks once; a click elsewhere cancels; the second click resets every setting", function()
 	local ns = open({ listGap = 3, xpShow = false, showSections = false, mapSide = "left",
-		ideas = { warm = false } })
+		ideas = { dropcap = false } })
 	local p = cog(ns)
 	T.eq(ns.Layout.row.h, 21, "spacing 3 at load")
 	p.reset:Click()
@@ -409,7 +408,7 @@ T.test("Reset to defaults asks once; a click elsewhere cancels; the second click
 	T.ok(ns.XPShow() and ns.F.footer:IsShown(), "the XP bar")
 	T.ok(ns.ShowSections(), "show sections")
 	T.eq(ns.MapSide(), "right", "list side")
-	T.ok(ns.Idea("warm"), "the ideas")
+	T.ok(ns.Idea("dropcap"), "the drop cap")
 	T.eq(p.reset.text:GetText(), "Reset to defaults", "the button back")
 end)
 
@@ -497,7 +496,7 @@ local function meet(a, b)
 	return w > 1e-3 and h > 1e-3
 end
 
-T.test("the light at 100% and 120% on the map, list, header, panel, page, rewards and chain; none overlap", function()
+T.test("the light at 100% and 120% on the map, list, panel, page, rewards and chain; none overlap", function()
 	wide(function()
 		local ns = open()
 		local F = ns.F
@@ -519,7 +518,7 @@ T.test("the light at 100% and 120% on the map, list, header, panel, page, reward
 			if scale ~= 100 then
 				ns.SetScale(scale) -- the light was made at 100%: it follows
 			end
-			local map, list, page, head = rect(F.mmMap), rect(F.list), rect(F.page), rect(F.listHead)
+			local map, list, page = rect(F.mmMap), rect(F.list), rect(F.page)
 			local boxes = {}
 			local function check(key, label, want, tag)
 				local b, said = lit(label)
@@ -529,15 +528,13 @@ T.test("the light at 100% and 120% on the map, list, header, panel, page, reward
 			end
 			check("map", "Show quest areas with", map, "Map")
 			check("list", "Focusing and tracking", list, "Quest list (Back shows it)")
-			check("head", "Search", head, "The list's header (Back shows it)")
 			check("panel", "Opening and going back", list, "The quest, in the list's place")
-			check("page", "Page style", page, "Quest page")
+			check("page", "Drop cap", page, "Quest page")
 			check("rewards", "Rewards style", rect(F.rwPin), "Rewards")
 			local body = rect(F.drawerBody)
 			check("chain", "Where it opens", { l = body.l, r = body.r, t = body.t, b = map.b },
 				"Quest chain (opens here)")
-			for _, pair in ipairs({ { "map", "list" }, { "map", "head" }, { "map", "panel" }, { "head", "list" },
-				{ "head", "panel" }, { "chain", "panel" } }) do
+			for _, pair in ipairs({ { "map", "list" }, { "map", "panel" }, { "chain", "panel" } }) do
 				T.eq(meet(boxes[pair[1]], boxes[pair[2]]), false, pair[1] .. " and " .. pair[2] .. " apart" .. at)
 			end
 			T.near(F.optLight:GetScale(), ns.frame:GetScale(), 1e-9, "the light at the log's scale" .. at)

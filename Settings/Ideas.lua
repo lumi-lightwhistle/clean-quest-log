@@ -1,24 +1,16 @@
--- Clean Quest Log: the 12 ideas: the registry, what each re-applies and switching them live (the settings window's
--- switches, UI/Options/OptionsPages.lua). The switch writes db.ideas (Settings/ owns the saved variables).
+-- Clean Quest Log: the ideas (switches kept from the mock): the registry, what each re-applies and switching them live
+-- (the settings window's switches, UI/Options/OptionsPages.lua). The switch writes db.ideas (Settings/ owns the saved
+-- variables).
 local _, ns = ...
 
 ----------------------------------------
--- The 12 ideas (every one defaults on; old saved switches for removed ideas are ignored: Title knots went
--- 16 Dec 2026, Map mode's title is Blizzard's plain one)
+-- The ideas (each defaults on; old saved switches for removed ideas are dropped at load: Title knots went 16 Dec 2026;
+-- the settings review, 17 Dec 2026, took 11 more: Warm stone, Top light and Dark edges changed nothing on screen, and
+-- Row light, Type icons, Ink rules, Edge burn, Chain path, Panel trim's corners, Search box and the gild are always
+-- on: docs/decisions/settings.md)
 ----------------------------------------
 ns.IDEAS = {
-	{ key = "light", label = "Row light", group = "in" },
-	{ key = "icons", label = "Type icons", group = "in" },
-	{ key = "rules", label = "Ink rules", group = "in" },
 	{ key = "dropcap", label = "Drop cap", group = "in" },
-	{ key = "burn", label = "Edge burn", group = "in" },
-	{ key = "path", label = "Chain path", group = "in" },
-	{ key = "trim", label = "Panel trim", group = "in" },
-	{ key = "search", label = "Search box", group = "fr" },
-	{ key = "warm", label = "Warm stone", group = "fr" },
-	{ key = "shade", label = "Top light", group = "fr" },
-	{ key = "edges", label = "Dark edges", group = "fr" },
-	{ key = "gild", label = "Polished frame", group = "fr" },
 }
 
 function ns.Idea(key)
@@ -29,15 +21,7 @@ end
 -- What each idea redraws when it is switched
 ----------------------------------------
 ns.IDEA_APPLY = {
-	light = { "RenderList" }, -- selected row band and title; hovers and the page fade read it when they happen
-	icons = { "RenderList", "RenderPage" },
-	rules = { "RenderPage" }, dropcap = { "RenderPage" },
-	burn = { "ApplyPageIdeas" },
-	path = { "RenderDrawer" },
-	trim = { "ApplyListIdeas", "ApplyPageIdeas" },
-	search = { "RenderToolbar" },
-	warm = { "ApplyFrameIdeas" }, shade = { "ApplyFrameIdeas" }, edges = { "ApplyFrameIdeas" },
-	gild = { "ApplyFrameIdeas" },
+	dropcap = { "RenderPage" },
 }
 
 -- Runs each applier once for the ideas in `keys`. The page keeps its quest and scroll; a hidden window is left alone.

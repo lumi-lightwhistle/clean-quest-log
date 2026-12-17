@@ -1,7 +1,8 @@
--- pagefx: the page's two ideas against the mock (index.html 263-268; tests/fixtures/boxes.lua, measured with both on):
+-- pagefx: the page's ink against the mock (index.html 263-268; tests/fixtures/boxes.lua, measured with both on):
 -- ink rules (the title 9 taller with the knot and its lines in a band at its bottom; a rule after each heading to an
--- end diamond) and the drop cap (the first paragraph's first letter across two lines, the words beside it measured,
--- the rest full width), each with its off state; all of it drawn inside the page's scrolling content.
+-- end diamond; always drawn since 17 Dec 2026) and the drop cap idea (the first paragraph's first letter across two
+-- lines, the words beside it measured, the rest full width) with its off state; all of it drawn inside the page's
+-- scrolling content.
 local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
 local TOL = 0.05
 -- The mock's boxes were measured at its own sizes (the title 19 on 21.85, text 14 on 17.5); the page now takes the
@@ -136,27 +137,6 @@ T.test("ink rules after headings: as written in ink, a hairline the full width 3
 	for _, l in ipairs(P.labels or {}) do
 		T.eq(l:IsShown(), false, "no label")
 	end
-end)
-
-T.test("ink rules off: no hairlines, the title 4.7 shorter, the headings as written", function()
-	local ns = open(6184)
-	local L = ns.Layout
-	local before = blocks(ns)
-	local chipsTop, titleH = before.chips.top, before.title.h
-	ns.SetIdea("rules", false)
-	local P = ns.F.pageBlocks
-	local bl = blocks(ns)
-	T.ok(not P.rule.line:IsShown(), "no title rule")
-	for _, r in ipairs(P.headRules) do
-		T.ok(not r.line:IsShown(), "no heading rule")
-	end
-	local grow = L.rules.gap + L.rules.line
-	near(bl.title.h, titleH - grow, "title block")
-	near(bl.chips.top, chipsTop - grow, "chips higher")
-	near(bl.heading.h, L.rules.head.lh, "a heading one line")
-	T.eq(P.heads[1]:GetText(), "Description")
-	ns.SetIdea("rules", true)
-	near(blocks(ns).chips.top, chipsTop, "back")
 end)
 
 ----------------------------------------

@@ -58,3 +58,22 @@ the grip (`UI/Frame/MapGrip.lua`, `F.mmGrip`, `L.mm.grip`, `L.SplitHeight` / `Sp
 `SetSplit` / `ValidSplit`, `Media/GripRod.tga` and its source art) and their tests. Opening and going back (Animation)
 is never greyed now; Page turn (Sounds) is greyed only while that is None. The window opens on the list; the saved
 quest stays picked and opens with a click.
+
+## The settings review: 12 settings removed (17 Dec 2026)
+The user asked for every setting to be proved in game (on and off, zoomed) and judged: keep, remove (fixing the
+default) or merge. The review, one card per setting with its in-game crops:
+https://claude.ai/artifact/KZbnquCcfWhtYTyZL71b7j. The user's pick: "Use your calls", my 12 removals; the other 22 stay.
+- **Changed nothing on screen** (not one pixel in game: the panes and the border cover the stone): Warm stone, Light
+  from above (idea "Top light"), Dark edges. Gone with their code: the stone's tint and gradient, `Media/StoneEdges.tga`
+  and its source in `tools/make_art.py`, `C.warm`.
+- **Always on, the switch gone**: Gilded frame (the user: Gilded "should simply be the default and only frame"), Search,
+  Light the picked quest (Row light), Quest type icons, Ink rules, Burnt edges, Path line (Chain path).
+- **Pane edges** (Panel trim): only the page's four corner guards showed; they always show. Its gold rings round the
+  list and the page, hidden under the seams and the border, are gone (`ns.TrimRings`, `C.trim`).
+- **Page style** (`db.mapPage`): its "Blizzard" only turned the drop cap and the ink rules off. Gone; a save with
+  "Blizzard" keeps its plain first letter (Drop cap off) at load (`Settings/Settings.lua` migrate). Drop cap is never
+  greyed now.
+- `ns.IDEAS` keeps only Drop cap; old saved switches of the others are dropped at load. `ns.ApplyIdeas` and the frame,
+  list and page appliers went with them (`tools/names-removed.txt`).
+- Seen in the review, not changed: Mark the quest you point at showed nothing for three quests with Questie's areas
+  (Questie already marks them) and with Both; Both looked the same as Blizzard on the quest tried.

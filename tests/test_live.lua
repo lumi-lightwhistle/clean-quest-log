@@ -105,15 +105,17 @@ T.test("a quest turning ready: title green, XP only with the setting, page chips
 	WOW.NextFrame()
 	row = rowFor(ns, id)
 	T.ok(not row.chain:IsShown() or ns.Questie.Chain(id) ~= nil, "no ready icon: the left slot is the chain's")
-	ns.SetIdea("light", false) -- the selected title in its own colour (white with Row light)
 	row = rowFor(ns, id)
-	local r, g, b = row.title:GetTextColor()
+	-- the quest's colour now CQT's finished green; the selected row draws its title white (drawn green: below)
+	local r, g, b = ns.QuestTitleRGB(row.data.q)
 	T.ok(not row.title:GetText():find("Complete"), "the name alone in the title")
 	T.ok(row.tag:IsShown() and row.tag:GetText() == " (Complete)", "(Complete) after it, as CQT")
 	T.near(r, done[1], 0.01, "the title in CQT's finished green")
 	T.near(g, done[2], 0.01)
 	T.near(b, done[3], 0.01)
-	T.eq(table.concat({ row.tag:GetTextColor() }, ",", 1, 3), table.concat({ r, g, b }, ",", 1, 3), "the tag too")
+	T.eq(("%.3f,%.3f,%.3f"):format(row.title:GetTextColor()), "1.000,1.000,1.000", "selected: white")
+	T.eq(table.concat({ row.tag:GetTextColor() }, ",", 1, 3), table.concat({ row.title:GetTextColor() }, ",", 1, 3),
+		"the tag too")
 	T.eq(row.right:GetText(), "", "list XP off by default: no XP")
 	T.ok(not row.xpIcon:IsShown(), "and no XP icon")
 	ns.SetListXP(true)
@@ -126,7 +128,6 @@ T.test("a quest turning ready: title green, XP only with the setting, page chips
 	T.ok(row.xpIcon:IsShown(), "after the game's XP icon")
 	ns.SetListXP(false)
 	T.ok(not rowFor(ns, id).xpIcon:IsShown(), "off again at once")
-	ns.SetIdea("light", true)
 	T.eq(chips(ns), "Ready to turn in", "the page's chip")
 	T.eq(tonumber(ns.F.ready.count:GetText()), readyN + 1, "the Ready tab's count")
 	T.eq(ns.M.readyXP, readyXP + q.xp)
@@ -137,6 +138,18 @@ T.test("a quest turning ready: title green, XP only with the setting, page chips
 	T.eq(ns.S.sel, id, "the selection stays")
 	T.eq(ns.F.pageFor, id, "the same page")
 	T.eq(#WOW.selectCalls, selects, "a rebuild never re-reads the page")
+	-- not selected: the title and its tag drawn in the finished green
+	local other
+	for oid in pairs(ns.M.byId) do
+		if oid ~= id and rowFor(ns, oid) then other = oid break end
+	end
+	ns.SelectQuest(other)
+	WOW.NextFrame()
+	row = rowFor(ns, id)
+	T.eq(("%.3f,%.3f,%.3f"):format(row.title:GetTextColor()), ("%.3f,%.3f,%.3f"):format(done[1], done[2], done[3]),
+		"unselected: the title drawn green")
+	T.eq(table.concat({ row.tag:GetTextColor() }, ",", 1, 3), table.concat({ row.title:GetTextColor() }, ",", 1, 3),
+		"the tag too")
 end)
 
 T.test("the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild", function()

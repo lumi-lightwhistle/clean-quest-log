@@ -89,7 +89,7 @@ function K.BuildTurnin(B, content)
 	B.metaBtn:Hide()
 end
 
--- Turn in: the quest's turn-in NPC and place from Questie; the icon (with the icons idea), key and place are one link
+-- Turn in: the quest's turn-in NPC and place from Questie; the icon, key and place are one link
 -- (B.metaBtn) that opens the map with the turn-in picked.
 local function meta(ctx, top, turnin)
 	local B, content, W, x0 = ctx.B, ctx.content, ctx.W, ctx.x0
@@ -97,13 +97,12 @@ local function meta(ctx, top, turnin)
 	local value = (turnin.name or "?") .. (turnin.zone and turnin.zone ~= "" and (", " .. turnin.zone) or "")
 	B.metaBtn.at = turnin.x and turnin.y and (tostring(turnin.x) .. ", " .. tostring(turnin.y)) or nil
 	B.metaBtn.turnin = turnin
-	local iconsOn = ns.Idea("icons")
-	local iw = iconsOn and (LK.icon + LK.gap) or 0
+	local iw = LK.icon + LK.gap
 	local tx, tw = x0 + iw, W - iw
 	local icon, btn = B.metaIcon, B.metaBtn
 	icon:ClearAllPoints()
 	icon:SetPoint("LEFT", content, "TOPLEFT", U(x0), -U(top + P.small.lh / 2 + LK.iconY))
-	icon:SetShown(iconsOn)
+	icon:Show()
 	btn:ClearAllPoints()
 	btn:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0), -U(top))
 	local ty = top + (P.small.lh - P.small.size) / 2
@@ -306,10 +305,9 @@ end
 local function chainLink(ctx, top, chain)
 	local B, content, x0, LK = ctx.B, ctx.content, ctx.x0, L.link
 	local link = B.link
-	local iconsOn = ns.Idea("icons")
 	link.step = ("Quest chain \194\183 step %d of %d"):format(chain.current, chain.total)
-	link.iw = iconsOn and (LK.icon + LK.gap) or 0
-	link.icon:SetShown(iconsOn)
+	link.iw = LK.icon + LK.gap
+	link.icon:Show()
 	link:ClearAllPoints()
 	link:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0), -U(top + LK.mt))
 	link:Show()

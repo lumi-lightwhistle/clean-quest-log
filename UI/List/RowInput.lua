@@ -12,7 +12,7 @@ local Logic = ns.Logic
 local min = math.min
 local K = ns.ListKit
 
--- A quest row's hover and Swap's press: gradient from / to, flat (no gradient), white (no `light`)
+-- A quest row's hover and Swap's press: gradient from / to, flat (no gradient), white (the zone wash)
 local TINT = L.mm.swapMotion.tint -- { hover, press }
 
 ----------------------------------------
@@ -44,18 +44,14 @@ local function fullName(row, q)
 end
 
 -- The one painter of a quest row's hover tint (here and Swap's press, UI/Frame/SwapPress.lua), so every row's hover is
--- alike: with `light`, the quest's hue at one brightness (ns.QuestHoverRGB) fading left to right, T[1] to T[2] (T[3]
--- flat where the client has no gradient); else white at T[4]. Every value is set each time, so nothing earlier stays.
+-- alike: the quest's hue at one brightness (ns.QuestHoverRGB) fading left to right, T[1] to T[2] (T[3] flat where the
+-- client has no gradient). Every value is set each time, so nothing earlier stays.
 function ns.PaintRowHover(row, q, T)
 	local h = row.hover
-	if ns.Idea("light") then
-		local cr, cg, cb = ns.QuestHoverRGB(q)
-		h:SetColorTexture(1, 1, 1, 1)
-		if not ns.Gradient(h, "HORIZONTAL", cr, cg, cb, T[1], cr, cg, cb, T[2]) then
-			h:SetColorTexture(cr, cg, cb, T[3])
-		end
-	else
-		h:SetColorTexture(1, 1, 1, T[4])
+	local cr, cg, cb = ns.QuestHoverRGB(q)
+	h:SetColorTexture(1, 1, 1, 1)
+	if not ns.Gradient(h, "HORIZONTAL", cr, cg, cb, T[1], cr, cg, cb, T[2]) then
+		h:SetColorTexture(cr, cg, cb, T[3])
 	end
 	h:Show()
 end
@@ -70,18 +66,13 @@ local function look(row)
 		K.BzHover(row, true)
 		return
 	end
-	local light = ns.Idea("light")
 	if r.kind == "zone" then
 		row.hover:SetColorTexture(1, 1, 1, TINT.hover[4])
 		row.hover:Show()
-		if light then
-			row.name:SetTextColor(1, 1, 1)
-		end
+		row.name:SetTextColor(1, 1, 1)
 	elseif r.kind == "quest" and r.q.id ~= ns.S.sel then
-		if light then
-			local cr, cg, cb = ns.QuestTitleRGB(r.q)
-			K.TitleRGB(row, min(1, cr * C.lightBright), min(1, cg * C.lightBright), min(1, cb * C.lightBright))
-		end
+		local cr, cg, cb = ns.QuestTitleRGB(r.q)
+		K.TitleRGB(row, min(1, cr * C.lightBright), min(1, cg * C.lightBright), min(1, cb * C.lightBright))
 		ns.PaintRowHover(row, r.q, (row == pressed and not lifted) and TINT.press or TINT.hover)
 	else
 		row.hover:Hide()

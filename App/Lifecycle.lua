@@ -11,12 +11,6 @@ local try = ns.Try
 ----------------------------------------
 -- Rendering everything from the model
 ----------------------------------------
-function ns.ApplyIdeas()
-	ns.ApplyFrameIdeas()
-	ns.ApplyListIdeas()
-	ns.ApplyPageIdeas()
-end
-
 -- Each step guarded (ns.Try, ST1): a step's error leaves that part undrawn, kept for /cql check; the rest still draw.
 function ns.RenderAll()
 	if not ns.frame then
@@ -24,7 +18,6 @@ function ns.RenderAll()
 	end
 	try("questie", ns.Questie.BecameReady)
 	try("selection", ns.EnsureSelection)
-	try("ideas", ns.ApplyIdeas)
 	local reveal = ns.listReveal -- OpenQuest's quest picked while shut: its row scrolled into view
 	ns.listReveal = nil
 	try("list", ns.RenderList, reveal)

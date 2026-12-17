@@ -1,8 +1,8 @@
 -- looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageInner, rewardsBlock, pageBlock): Map mode's
--- four looks (the settings window): the list as Blizzard's bars (zone bars, POI buttons, the tick, goal rows
--- under each quest that Up / Down skip and a click selects through), the page as Blizzard's details (no drop cap, no
--- ink rules), the rewards as Blizzard's block (and with the chain's end), and the block pinned at the page's foot or
--- in its flow (the fallback when the page would be too short). Each saved, validated and switched live.
+-- looks (the settings window): the list as Blizzard's bars (zone bars, POI buttons, the tick, goal rows under each
+-- quest that Up / Down skip and a click selects through), the rewards as Blizzard's block (and with the chain's end),
+-- and the block pinned at the page's foot or in its flow (the fallback when the page would be too short). Each saved,
+-- validated and switched live. The page as Blizzard's details went 17 Dec 2026 (an old save: the drop cap off).
 local TOL = 0.01
 
 local function open(db, sel, prep)
@@ -72,15 +72,14 @@ end
 ----------------------------------------
 -- The settings
 ----------------------------------------
-T.test("the four looks: saved, validated at load, unknown values dropped to the default", function()
+T.test("the three looks: saved, validated at load, unknown values dropped to the default", function()
 	local ns = open({ mapList = "bz", mapPage = "fancy", mapRewards = "bzc", mapRwPin = "pin" })
 	local db = CleanQuestLogDB
 	T.eq(db.mapList, "bz")
-	T.eq(db.mapPage, nil, "an unknown value dropped")
+	T.eq(db.mapPage, nil, "Page style gone: dropped")
 	T.eq(db.mapRewards, "bzc")
 	T.eq(db.mapRwPin, "pin")
 	T.eq(ns.MapList(), "bz")
-	T.eq(ns.MapPage(), "cql", "the default")
 	T.eq(ns.MapRewards(), "bzc")
 	T.eq(ns.MapRwPin(), "pin")
 	ns.SetMapList("nonsense")
@@ -96,7 +95,7 @@ T.test("the four looks: saved, validated at load, unknown values dropped to the 
 	T.eq(CleanQuestLogDB.mapRwPin, "flow", "a chosen flow kept")
 end)
 
-T.test("the settings window: List style, Page style, Rewards style, Keep in view; the list redrawn at once", function()
+T.test("the settings window: List style, Rewards style, Keep in view; the list redrawn at once", function()
 	local ns = open()
 	local function texts(label)
 		local out = {}
@@ -106,7 +105,6 @@ T.test("the settings window: List style, Page style, Rewards style, Keep in view
 		return table.concat(out, " | ")
 	end
 	T.eq(texts("List style"), "Clean | Blizzard")
-	T.eq(texts("Page style"), "Clean | Blizzard")
 	T.eq(texts("Rewards style"), "Clean | Blizzard | With chain")
 	local list = T.Setting(ns, "List style")
 	T.ok(T.Choice(list, "Clean").fill:IsShown(), "ours by default")
@@ -205,21 +203,16 @@ end)
 ----------------------------------------
 -- Blizzard's details
 ----------------------------------------
-T.test("Blizzard's details: no drop cap, no ink rules; the rest as ours", function()
+T.test("an old save's Blizzard details (Page style gone, 17 Dec 2026): no drop cap, the ink rules drawn", function()
 	local ns = open({ mapPage = "bz" }, 92069, rewards)
 	local B = ns.F.pageBlocks
 	T.eq(B.cap:IsShown(), false, "no drop cap")
 	T.ok(B.objective:IsShown(), "the objective a plain paragraph")
 	T.eq(B.objective:GetText(), "Gather claws and tusks.")
-	for k, t in pairs(B.rule) do
-		T.eq(t:IsShown(), false, "no title rule: " .. k)
-	end
-	T.eq(shown(B.headRules, function()
-		return "rule"
-	end), "", "no heading rules")
-	ns.SetMapPage("cql")
-	T.ok(B.cap:IsShown(), "ours: the drop cap back")
-	T.ok(B.rule.line:IsShown(), "and the rule")
+	T.ok(B.rule.line:IsShown(), "the title rule")
+	T.ok(B.headRules[1] and B.headRules[1].line:IsShown(), "a heading's rule")
+	ns.SetIdea("dropcap", true)
+	T.ok(B.cap:IsShown(), "the drop cap back with its switch")
 end)
 
 ----------------------------------------

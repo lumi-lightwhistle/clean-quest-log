@@ -69,10 +69,6 @@ next frame
     OnModel combat=false sel=6184 popup=- pending=-
     RenderAll combat=false sel=6184 popup=- pending=-
     EnsureSelection combat=false sel=6184 popup=- pending=-
-    ApplyIdeas combat=false sel=6184 popup=- pending=-
-    ApplyFrameIdeas combat=false sel=6184 popup=- pending=-
-    ApplyListIdeas combat=false sel=6184 popup=- pending=-
-    ApplyPageIdeas combat=false sel=6184 popup=- pending=-
     RenderList combat=false sel=6184 popup=- pending=-
     DrawRows combat=false sel=6184 popup=- pending=-
     RenderToolbar combat=false sel=6184 popup=- pending=-
@@ -104,10 +100,6 @@ dispatch
     OnModel combat=false sel=6184 popup=- pending=-
     RenderAll combat=false sel=6184 popup=- pending=-
     EnsureSelection combat=false sel=6184 popup=- pending=-
-    ApplyIdeas combat=false sel=7261 popup=- pending=-
-    ApplyFrameIdeas combat=false sel=7261 popup=- pending=-
-    ApplyListIdeas combat=false sel=7261 popup=- pending=-
-    ApplyPageIdeas combat=false sel=7261 popup=- pending=-
     RenderList combat=false sel=7261 popup=- pending=-
     DrawRows combat=false sel=7261 popup=- pending=-
     RenderToolbar combat=false sel=7261 popup=- pending=-
@@ -154,10 +146,6 @@ next frame
     OnModel combat=false sel=4842 popup=- pending=-
     RenderAll combat=false sel=4842 popup=- pending=-
     EnsureSelection combat=false sel=4842 popup=- pending=-
-    ApplyIdeas combat=false sel=4842 popup=- pending=-
-    ApplyFrameIdeas combat=false sel=4842 popup=- pending=-
-    ApplyListIdeas combat=false sel=4842 popup=- pending=-
-    ApplyPageIdeas combat=false sel=4842 popup=- pending=-
     RenderList combat=false sel=4842 popup=- pending=-
     DrawRows combat=false sel=4842 popup=- pending=-
     RenderToolbar combat=false sel=4842 popup=- pending=-
@@ -183,10 +171,6 @@ next frame
     OnModel combat=false sel=4842 popup=- pending=-
     RenderAll combat=false sel=4842 popup=- pending=-
     EnsureSelection combat=false sel=4842 popup=- pending=-
-    ApplyIdeas combat=false sel=4842 popup=- pending=-
-    ApplyFrameIdeas combat=false sel=4842 popup=- pending=-
-    ApplyListIdeas combat=false sel=4842 popup=- pending=-
-    ApplyPageIdeas combat=false sel=4842 popup=- pending=-
     RenderList combat=false sel=4842 popup=- pending=-
     DrawRows combat=false sel=4842 popup=- pending=-
     RenderToolbar combat=false sel=4842 popup=- pending=-

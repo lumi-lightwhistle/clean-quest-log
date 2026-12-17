@@ -17,7 +17,6 @@ local L = {
 
 	win = { w = 836, h = 554.4 }, -- 558 until the footer took the XP bar's height (14 Dec 2026)
 	fbg = { x = 1, y = 16, w = 834, h = 535.4 }, -- the stone area
-	edges = { x = 1, y = 16, r = 1, b = 3 }, -- StoneEdges over the stone (1, 16) to (-1, -3)
 	-- Reference boxes of the template's art for k; not drawn.
 	top = { x = -8.9, y = -8.3, w = 850.6, h = 65.6 },
 	bot = { x = -2.2, y = 548.6, w = 841.1, h = 9.4 },

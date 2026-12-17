@@ -66,12 +66,10 @@ local function openEntry(q, D, reset)
 	return e or {}, reset
 end
 
--- The blocks in page order. Blizzard's details (db.mapPage "bz", MM3): no ink rules, no drop cap; Blizzard's rewards
--- (db.mapRewards not "cql"): the block of PageRewardsBz.lua, which may pin itself under the scroll area (ctx.pinH).
+-- The blocks in page order. Blizzard's rewards (db.mapRewards not "cql"): the block of PageRewardsBz.lua, which may
+-- pin itself under the scroll area (ctx.pinH).
 local function addBlocks(ctx)
-	local bzPage = ns.MapPage() == "bz"
-	ctx.rulesOn = ns.Idea("rules") and not bzPage
-	ctx.capFree = ns.Idea("dropcap") and not bzPage
+	ctx.capFree = ns.Idea("dropcap")
 	K.AddTitle(ctx)
 	K.AddChips(ctx)
 	K.AddGoals(ctx)
@@ -92,7 +90,7 @@ local function placeBlock(ctx, b, top)
 end
 
 -- The page for the selected quest. reset: a page opening (new selection or window shown) re-reads details and goes to
--- the top; fade: the `light` fade-in. Rebuilds pass neither and never re-read.
+-- the top; fade: the fade-in. Rebuilds pass neither and never re-read.
 function ns.RenderPage(reset, fade)
 	if not F.pageContent then
 		return
@@ -124,7 +122,7 @@ function ns.RenderPage(reset, fade)
 		S.pageOff = 0
 	end
 	K.DrawScroll()
-	if fade and ns.Idea("light") then
+	if fade then
 		F.pageFade:Stop()
 		F.pageFade:Play()
 	end

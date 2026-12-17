@@ -141,7 +141,7 @@ function ns.CloseSearch()
 	tween(box:GetWidth() / L.k, L.head.ctl, setW, function()
 		if not open then
 			box:Hide()
-			btn:SetShown(ns.Idea("search"))
+			btn:Show()
 		end
 	end)
 end

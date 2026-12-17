@@ -85,11 +85,6 @@ local TARGET = {
 		end
 		return boxOf(L.list, "Quest list")
 	end,
-	head = function(page)
-		local H, LH = L.head, L.listHead
-		return rect(LH.x, H.y, LH.w, H.cap + H.line,
-			page and "The list's header (Back shows it)" or "The list's header")
-	end,
 	page = function(page)
 		if not page then
 			return boxOf(panelBox(), "Quest page (opens here)")

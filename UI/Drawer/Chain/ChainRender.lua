@@ -43,7 +43,6 @@ local function layoutChain(chain, w)
 	local R = L.chainRow
 	local content = F.drawerContent
 	local list = chain.rows
-	local pathOn = ns.Idea("path")
 	local pick = ns.S.pick
 	local counts, sizes, sig = partyOn(chain)
 	F.chainPartySig = sig
@@ -60,7 +59,7 @@ local function layoutChain(chain, w)
 		local rw = w - 2 * R.inset
 		row:SetWidth(U(rw))
 		K.FillRow(row, r, k, rw, pick == k, counts[k], sizes[k])
-		setThread(row, r.state, list[k + 1] and list[k + 1].state, pathOn and k < #list, h)
+		setThread(row, r.state, list[k + 1] and list[k + 1].state, k < #list, h)
 		y = y + h
 	end
 	for k = #list + 1, #F.chainRows do

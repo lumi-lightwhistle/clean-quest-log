@@ -1,5 +1,5 @@
 -- Clean Quest Log: the list pane: its art, a virtual list of pooled 18-unit rows over Logic.Rows (scrolled by whole
--- rows plus the wheel's glide), a draggable thumb, and the list ideas. Creates ns.ListKit for the UI/List files.
+-- rows plus the wheel's glide), and a draggable thumb. Creates ns.ListKit for the UI/List files.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -51,7 +51,6 @@ function ns.BuildList()
 	art:SetPoint("TOP", pane, "TOP", 0, 0)
 	art:SetSize(U(L.list.w), U(h))
 	F.listLine = ns.InnerLine(pane, 0, 0, 0, 0.8, "OVERLAY", 7)
-	F.listTrim = ns.TrimRings(pane, "left")
 	-- The scroll area: inset 4 / 2 / 4 / 0, clips its rows. A child of the art's holder, so rows sit a level above the
 	-- art (siblings would tie, and the opaque art could draw over the rows).
 	local area = CreateFrame("Frame", nil, holder)
@@ -235,11 +234,5 @@ function ns.ApplyListGap()
 	L.SetRowGap(ns.ListGap())
 	if ns.frame and ns.frame:IsShown() and ns.M then
 		ns.RenderList(true)
-	end
-end
-
-function ns.ApplyListIdeas()
-	for _, t in ipairs(F.listTrim) do
-		t:SetShown(ns.Idea("trim"))
 	end
 end

@@ -39,24 +39,12 @@ local QUESTIE = "Load Questie to use this"
 -- The pages
 ----------------------------------------
 ns.OPTION_PAGES = {
-	{ name = "General", note = "The window and its frame", group = "window", groups = {
+	{ name = "General", note = "The window's side and size", group = "window", groups = {
 		{ t = "Layout", rows = {
 			with({ kind = "choice", label = "List side", note = "Which side of the map your quests sit on", light = "frame",
 				o = { { "left", "Left" }, { "right", "Right" } } }, ns.MapSide, ns.SetMapSide),
 			with({ kind = "slider", label = "Scale", note = "The whole window, text and all", light = "frame",
 				min = 80, max = 120, step = 5, unit = "%" }, ns.Scale, ns.SetScale),
-		} },
-		{ t = "Frame", side = "The stone and gold around the panes", rows = {
-			with({ kind = "toggle", label = "Warm stone", note = "A warm tint on the frame's stone", light = "frame" },
-				idea("warm")),
-			with({ kind = "toggle", label = "Light from above", note = "The stone darkens toward the foot of the window",
-				light = "frame" }, idea("shade")),
-			with({ kind = "toggle", label = "Dark edges", note = "A soft shadow along the stone's edges", light = "frame" },
-				idea("edges")),
-			with({ kind = "toggle", label = "Gilded frame", note = "Gold over the frame's metal border", light = "frame" },
-				idea("gild")),
-			with({ kind = "toggle", label = "Pane edges", note = "A fine gold line around the list and the page",
-				light = "panel" }, idea("trim")),
 		} },
 	} },
 	{ name = "Animation", note = "Motion in the window", group = "window", groups = {
@@ -98,16 +86,10 @@ ns.OPTION_PAGES = {
 		{ t = "Look", rows = {
 			with({ kind = "choice", label = "List style", note = "Clean rows, or Blizzard's zone bars", light = "list",
 				o = { { "cql", "Clean" }, { "bz", "Blizzard" } } }, ns.MapList, ns.SetMapList),
-			with({ kind = "toggle", label = "Search", note = "The magnifying glass at the top of the list", light = "head" },
-				idea("search")),
 		} },
 		{ t = "Rows", rows = {
 			with({ kind = "slider", label = "Quest spacing", note = "Room between one row and the next", light = "list",
 				min = 0, max = 6, step = 1 }, ns.ListGap, ns.SetListGap),
-			with({ kind = "toggle", label = "Light the picked quest",
-				note = "The picked quest's band in its own colour, and a white title", light = "list" }, idea("light")),
-			with({ kind = "toggle", label = "Quest type icons",
-				note = "PvP marks in the list; dungeon and PvP marks on the page", light = "list" }, idea("icons")),
 			with({ kind = "toggle", label = "XP on quests ready to hand in", note = "Each shows the XP it gives",
 				light = "list", gate = function()
 					return ns.MapList() == "cql"
@@ -116,18 +98,8 @@ ns.OPTION_PAGES = {
 	} },
 	{ name = "Quest page", note = "The quest you picked", group = "parts", groups = {
 		{ t = "Look", rows = {
-			with({ kind = "choice", label = "Page style", note = "Parchment and ink, or Blizzard's plain text", light = "page",
-				o = { { "cql", "Clean" }, { "bz", "Blizzard" } } }, ns.MapPage, ns.SetMapPage),
-			with({ kind = "toggle", label = "Drop cap", note = "A large first letter on the description", light = "page",
-				gate = function()
-					return ns.MapPage() == "cql"
-				end, needs = "Set Page style to Clean to use this" }, idea("dropcap")),
-			with({ kind = "toggle", label = "Ink rules", note = "Fine lines under the title and each heading", light = "page",
-				gate = function()
-					return ns.MapPage() == "cql"
-				end, needs = "Set Page style to Clean to use this" }, idea("rules")),
-			with({ kind = "toggle", label = "Burnt edges", note = "The parchment darkens toward its edges, in both styles",
-				light = "page" }, idea("burn")),
+			with({ kind = "toggle", label = "Drop cap", note = "A large first letter on the description", light = "page" },
+				idea("dropcap")),
 		} },
 		{ t = "Rewards", rows = {
 			with({ kind = "choice", label = "Rewards style",
@@ -172,8 +144,6 @@ ns.OPTION_PAGES = {
 				ns.ChainBeads, ns.SetChainBeads),
 			with({ kind = "toggle", label = "XP on each step", note = "Off gives the titles more room", light = "chain",
 				questie = true, needs = QUESTIE }, ns.ChainXP, ns.SetChainXP),
-			with({ kind = "toggle", label = "Path line", note = "The line that joins the steps", light = "chain",
-				questie = true, needs = QUESTIE }, idea("path")),
 		} },
 	} },
 }

@@ -180,12 +180,6 @@ def page_burn():
                       inset=(2.0, 4.0, (110, 55, 15), 0.5))
 
 
-def stone_edges():
-    return radial_mod(834.0, 539.0, 128, 128, 1.18, 0.96, 0.5, 0.42,  # a smooth vignette: 128 is plenty
-                      [(0.0, (255, 255, 255), 0.0), (0.58, (255, 255, 255), 0.0), (0.88, (70, 46, 24), 0.5),
-                       (1.0, (40, 24, 10), 0.78)])
-
-
 def gold_seam():
     # The sections' gold seam (BUILD-BRIEF section 1): 3.4 units across, black 15 % / #6b4f22 20 % / #c9a35a 25 % /
     # #6b4f22 25 % / black 15 %, area-averaged into 8 texels so a 6-pixel seam samples every band. Light runs across x;
@@ -579,7 +573,6 @@ def xp_stone60():
 
 TEXTURES = {
     "PageBurn": (page_burn, 256, 256),
-    "StoneEdges": (stone_edges, 128, 128),
     "CornerGuard": (from_svg("corner"), 32, 32),
     "ChainLink": (chain_pair, 64, 64),
     "TrackedCheck": (from_svg("check"), 16, 16),
