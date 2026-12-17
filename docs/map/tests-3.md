@@ -112,7 +112,7 @@ list (rules): search, qShut, All in both modes, counts, empty and no-match rows,
 - L545 parts: a row changing kind hides every part of the others, whatever it was before
 - L649 rows: walked through hover, redraws, the wheel, a fold, the other style and a press, they draw as fresh ones
 
-### tests/test_live.lua (213 lines, 6 tests)
+### tests/test_live.lua (322 lines, 7 tests)
 live: the window follows the log while shown: the 0.5 s follow-up after events that come before the log settles, the watchdog (ns.Input.WATCH_EVERY) for changes
   with no event, and a quest turning ready updating its row, page, XP bar and badge while its page stays open.
 - L39 QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up shows the new count
@@ -121,6 +121,7 @@ live: the window follows the log while shown: the 0.5 s follow-up after events t
 - L86 a quest turning ready: title green, no XP on its row, page chips, XP blue and badge, the page open
 - L146 the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild
 - L175 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
+- L215 the party pill (43-party-count): none solo; one colour and one column in a group; live; names on hover
 
 ### tests/test_looks.lua (422 lines, 8 tests)
 looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageBlock): Map mode's look (the settings window): the list as Blizzard's bars (zone bars, POI

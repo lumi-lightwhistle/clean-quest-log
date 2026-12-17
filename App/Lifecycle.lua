@@ -126,6 +126,7 @@ local function tick()
 	ticks = ticks + 1
 	if ticks % 10 == 0 then
 		ns.CheckChainParty()
+		ns.CheckListParty()
 	end
 	if ticks % (I.WATCH_EVERY * 10) == 0 then
 		Snap.Watchdog()

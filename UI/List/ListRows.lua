@@ -120,6 +120,7 @@ local function showParts(row, kind)
 	if not quest then -- every quest part, whatever the row was: nothing of an earlier kind can stay shown
 		row.chain:Hide()
 		row.tag:Hide()
+		K.FillParty(row, nil)
 		K.FillFocus(row, nil)
 		for _, t in ipairs(row.types) do
 			t:Hide()
@@ -233,17 +234,19 @@ local function memoSame(row, keys, ...)
 end
 K.MemoSame = memoSame
 
--- The record, the selection, the focus, the settings, the width and the scale.
-local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "k", "isF" }
+-- The record, the selection, the focus, the settings, the width, the scale and the party pill's count and names.
+local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "k", "isF", "party" }
 
 -- One quest row: the quest icon's slot under the zone's fold button, title ("[59D] Name", cut with "..."; a ready
 -- quest's " (Complete)" after it, always whole), then from the right: the tick box (pad 12), the right text, the type
--- icons and the chain, 4 apart (placeRight). The list never shows a quest's XP (decisions/list.md, 17 Dec 2026).
+-- icons, the chain and the party pill, 4 apart (placeRight, RowParty.lua). The list never shows a quest's XP
+-- (decisions/list.md, 17 Dec 2026).
 local function fillQuest(row, q, rowW)
 	local chainOn = ns.Questie and ns.Questie.HasChain(q.id) or false
 	local isSel = q.id == ns.S.sel
 	local isF = ns.FocusedQuest() == q.id
-	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, L.k, isF) then
+	local pt = ns.Party.ListEntry(q.id)
+	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, L.k, isF, pt and pt.key or false) then
 		return
 	end
 	K.FillFocus(row, q, isF)
@@ -252,7 +255,7 @@ local function fillQuest(row, q, rowW)
 	local name, tag = fillTitle(row, q, isSel, cr, cg, cb)
 	local rightW = fillRight(row, q)
 	local icons = Logic.RowIcons(q)
-	fitTitle(row, name, tag, placeRight(row, icons, chainOn, rowW, rightW))
+	fitTitle(row, name, tag, K.FillParty(row, pt, placeRight(row, icons, chainOn, rowW, rightW), chainOn))
 	fillBand(row, isSel, cr, cg, cb)
 end
 

@@ -52,6 +52,7 @@ step gives'".
    change instead). Shown as CQT's own icon (`Media/PartyIcon.tga`, copied byte for byte via `tools/art-src/`) and
    the count in CQT's badge colour at the sub line's right, the lighter shade when the whole party is on the step;
    no setting (it only shows in a group). This supersedes the non-goal "no party progress" for the chain rows only.
+   The lighter shade went 17 Dec 2026 (the user: "One colour there too"): one colour for every count, `party.md`.
 6. The step line (the user, from the playground https://claude.ai/artifact/Y8GGXQ4xS8XQiL6NSxFvS7: "Offer What to do
    and Where as options in game"; rows: "Only yours and the picked one"). "NPC · Zone" left the rows: with eight
    steps of Crown of the Earth called the same, five in a row said "Corithras Moonrage · Teldrassil", and the panel

@@ -17,7 +17,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - Gutters (17 Dec, decisions/list.md): bars 2 in, rows 1.5 clear, tick box 12 from the frame; in game.
 - 17 Dec, in game: Back shuts the chain; right-click Back on the quest's side (frame.md); the chain line pressed
   while open (page.md). Settings review (settings.md): 12 settings gone (11 ideas, Page style).
-- 17 Dec: the list's XP setting gone (list.md). Rows' party count: round `43-party-count`, mock out, no pick.
+- 17 Dec: the list's XP gone; rows' party pill (party.md), in game with test members (solo; no real group).
 
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
 - Built: SP1-4, SP6 (1d8ddae), SP7, ST2-ST4, CO1-CO3, CO4 (0bd3f0f), CO5 (f8ea912), AR1, AR3 (not the plate), DO1-DO5, TT1-TT4, TT6; idle: 192 to 6 API calls/s.
@@ -26,7 +26,7 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
 - ST1 (5d4caf2): `/cql check` lists the last 8 errors; every step and driver guarded.
 - CO6: the hidden places header and the footer's plate gone. A17: the elite icon the game's atlas.
 
-## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `40-tracker-ping`, `43-party-count`
+## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `40-tracker-ping`
 
 ## Tracker click (16 Dec): map ping, glow (`40-tracker-ping`)
 - No game pin: soft pulse on Questie's icons (ready: full), rings sized by gap to the quest's nearest icon;

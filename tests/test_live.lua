@@ -211,3 +211,112 @@ T.test("a long title: the name is cut, (Complete) stays whole, the full name on 
 	row:GetScript("OnLeave")(row)
 	T.ok(not GameTooltip:IsOwned(row) or not GameTooltip:IsShown(), "gone on leave")
 end)
+
+T.test("the party pill (43-party-count): none solo; one colour and one column in a group; live; names on hover",
+	function()
+	local ns = open()
+	local L, C, Q = ns.Layout, ns.C, ns.Layout.quest
+	local reads, who = 0, ns.Party.Who
+	ns.Party.Who = function(...)
+		reads = reads + 1
+		return who(...)
+	end
+	ns.RenderList()
+	ns.CheckListParty()
+	T.eq(reads, 0, "solo: nothing read")
+	local rows = {}
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data and row.data.kind == "quest" then
+			rows[#rows + 1] = row
+			T.ok(not (row.pill and row.pill:IsShown()), "solo: no pill")
+		end
+	end
+	T.ok(#rows > 2, "quest rows shown")
+	ns.Party.fake = 2
+	ns.CheckListParty() -- the once-a-second check: who shares a quest changed, the rows drawn again
+	local right, chains = nil, 0
+	for _, row in ipairs(rows) do
+		local p = row.pill
+		T.ok(p and p:IsShown(), "a pill on every shared quest")
+		T.eq(p.label:GetText(), "2")
+		local b = T.box(ns, p, row)
+		if row.right:GetText() == "" and not row.types[1]:IsShown() then -- a tag word or PvP icon moves the chain too
+			right = right or b.x + b.w
+			T.near(b.x + b.w, right, 0.01, "lined up, with or without a chain")
+		end
+		T.near(b.h, Q.party.h * L.k, 0.01)
+		if row.chain:IsShown() then
+			chains = chains + 1
+			T.near(b.x + b.w, T.box(ns, row.chain, row).x - Q.box.gap * L.k, 0.01, "just left of the chain")
+		end
+		local tr = T.box(ns, row.title, row)
+		local tagW = row.tag:IsShown() and row.tag:GetStringWidth() or 0
+		T.ok(tr.x + tr.w + tagW <= b.x - Q.box.gap * L.k + 0.01, "the title ends before the pill")
+		local ir, ig, ib = p.icon:GetVertexColor()
+		T.near(ir, C.party[1], 0.01, "the icon in the badge colour")
+		T.near(ig, C.party[2], 0.01)
+		T.near(ib, C.party[3], 0.01)
+	end
+	local rowW = rows[1]:GetWidth() / L.k
+	T.near(right, (rowW - Q.padR - Q.box.w - 2 * Q.box.gap - Q.chain) * L.k, 0.01, "the chain's slot kept empty")
+	local plain -- a row with nothing else at its right
+	for _, row in ipairs(rows) do
+		plain = plain or (row.right:GetText() == "" and not row.types[1]:IsShown() and row) or nil
+	end
+	if chains == 0 then -- the mock log has no chain: one row given one
+		local has, id = ns.Questie.HasChain, plain.data.q.id
+		ns.Questie.HasChain = function(qid)
+			return qid == id
+		end
+		ns.DrawRows()
+		local b, cb = T.box(ns, plain.pill, plain), T.box(ns, plain.chain, plain)
+		T.ok(plain.chain:IsShown(), "a chain")
+		T.near(b.x + b.w, cb.x - Q.box.gap * L.k, 0.01, "just left of the chain")
+		T.near(b.x + b.w, right, 0.01, "in the same column")
+		ns.Questie.HasChain = has
+		ns.DrawRows()
+	end
+	local w2 = rows[1].pill:GetWidth()
+	ns.Party.fake = 4
+	ns.CheckListParty()
+	local p = rows[1].pill
+	T.eq(p.label:GetText(), "4", "the new count")
+	T.near(p:GetWidth(), w2, 0.01, "one width whatever the count")
+	local ir, ig, ib = p.icon:GetVertexColor()
+	T.near(ir, C.party[1], 0.01, "the whole party: the same colour")
+	T.near(ig, C.party[2], 0.01)
+	T.near(ib, C.party[3], 0.01)
+	local lr, lg, lb = p.label:GetTextColor()
+	T.near(lr, C.partyText[1], 0.01, "the number in the light text")
+	T.near(lg, C.partyText[2], 0.01)
+	T.near(lb, C.partyText[3], 0.01)
+	p:GetScript("OnEnter")(p)
+	T.ok(GameTooltip:IsOwned(p), "hover: its tooltip")
+	local lines = WOW.tooltip.lines
+	T.eq(lines[1].text, "On this quest")
+	T.eq(lines[2].text, "Party member 1")
+	T.eq(lines[#lines].text, "The whole party")
+	T.ok(rows[1].hover:IsShown() or rows[1].data.q.id == ns.S.sel, "the row keeps its hover")
+	ns.Party.fake = 3
+	ns.CheckListParty()
+	T.eq(WOW.tooltip.lines[#WOW.tooltip.lines].text, "3 of 4 in your party", "a new count under the pointer: told")
+	p:GetScript("OnLeave")(p)
+	T.ok(not GameTooltip:IsOwned(p) or not GameTooltip:IsShown(), "gone on leave")
+	ns.Party.fake = nil
+	ns.CheckListParty()
+	for _, row in ipairs(rows) do
+		T.ok(not row.pill:IsShown(), "out of the group again: gone")
+	end
+	ns.Party.fake = 1
+	ns.CheckListParty()
+	local target
+	for _, row in ipairs(rows) do
+		target = target or (row.data.q.id ~= ns.S.sel and row) or nil
+	end
+	local id = target.data.q.id
+	target.pill:Click("LeftButton")
+	T.eq(ns.S.sel, id, "a click on the pill is the row's: its quest selected")
+	ns.Party.fake = nil
+	ns.CheckListParty()
+	ns.Party.Who = who
+end)

@@ -51,7 +51,8 @@ dungeon tag as a chip. Built 1:1 from `site/dr.js` `model()`, `P3()` and `panel(
    colour, the lighter shade for the whole party) left of "Level N", nothing when no one else is on the step. Its
    hover box (`F.trayPartyHit`) shows "On this step", each member in their class colour with their class, then
    "N of M in your party" or "The whole party". `ns.Party.Who` (Data/Party.lua) gives the names; `OnStep` counts
-   them. Drawn by `K.TrayParty` (UI/Drawer/Panel/TrayItems.lua).
+   them. Drawn by `K.TrayParty` (UI/Drawer/Panel/TrayItems.lua). The lighter shade went 17 Dec 2026 (the user: "One
+   colour there too"): one colour for every count, `party.md`.
 12. The selection panel's polish and motion: the user's picks "All + glide-fade" (13 Dec 2026) from the review
    https://claude.ai/artifact/Jc84eBXRjEGDKCDWn6Enr5 (every state the panel has, today beside the proposal). Spacing:
    10 in from both sides (was 9 and 12), a 6 foot (was 9: the last line carries about 4 of its own), 6 between

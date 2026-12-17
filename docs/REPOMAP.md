@@ -16,7 +16,8 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 - **UI/Frame**: `docs/map/ui-frame-1.md`, `docs/map/ui-frame-2.md` - Window.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, Mode.lua, Swap.lua,
   SwapPress.lua, SwapMotion.lua, MapChain.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua, MapMarks.lua, MapPing.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
-- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, RowInput.lua, RowFocus.lua, ListBz.lua, Selection.lua, RowMenu.lua
+- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, RowInput.lua, RowFocus.lua, RowParty.lua, ListBz.lua, Selection.lua,
+  RowMenu.lua
 - **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageLinks.lua, PageRewards.lua, PageRewardsPin.lua,
   PagePlate.lua, PageInk.lua, ReadAloud.lua
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua

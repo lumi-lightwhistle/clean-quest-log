@@ -66,13 +66,14 @@ the Spoken lookups: its overlay UI when loaded, and whether it would read a ques
 - **Spoken's overlay (VoiceOver.QuestOverlayUI) and Spoken itself, when both have what the page needs** L6: spokenUI L8, ns.SpokenUI (= spokenUI) L18,
   ns.SpokenShows L21
 
-## Data/Party.lua (165 lines)
-the party on the chain's steps: how many other members of your party (your raid subgroup in a raid) are on each step, read as Clean Quest Tracker's
-  Tracker/Party.lua reads it. Read only: nothing is sent or hooked. Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
-- **(top)** L1: ns.Party (= P) L7
-- **Who is on a quest (CQT's sources and order; a member counts when any says yes)** L10: readable L15, questieComms L23, shortName L41, questieNames L45,
-  answer L65, progressGUIDs L75, onQuest L102
-- **A chain row's count** L134: P.Who L138
+## Data/Party.lua (203 lines)
+the party on the chain's steps and the list's quests: how many other members of your party (your raid subgroup in a raid) are on each, read as Clean Quest
+  Tracker's Tracker/Party.lua reads it. Read only: nothing is sent or hooked. Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py...
+- **(top)** L1: ns.Party (= P) L8
+- **Who is on a quest (CQT's sources and order; a member counts when any says yes)** L11: readable L16, questieComms L24, shortName L42, questieNames L46,
+  answer L66, progressGUIDs L76, onQuest L103
+- **A chain row's count** L135: P.Who L139
+- **The list's counts (UI/List/RowParty.lua)** L169: P.ReadList L176, P.ListEntry L201
 
 ## Data/QuestActions.lua (79 lines)
 the quest actions the page's buttons (UI/Footer/Buttons.lua) and the list's rows (UI/List/RowFocus.lua, RowMenu.lua) share: tracked or not, track or untrack

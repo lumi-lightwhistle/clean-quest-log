@@ -20,6 +20,7 @@ local TINT = L.mm.swapMotion.tint -- { hover, press }
 ----------------------------------------
 local hovered, hoverKey -- the row under the pointer; what it showed when entered (a redraw may put another quest there)
 local pressed, pressKey, lifted, carried -- Swap's pressed row; its quest; slid off it while held; riding out with the list
+local onPillPress -- the press began on the row's party pill (its click comes only if let go there, and the body's there)
 
 -- What a row stands for, as a key: its kind and quest or zone.
 local function key(r)
@@ -79,10 +80,16 @@ local function look(row)
 	end
 end
 
--- True while the pointer is on one of the row's own buttons (its focus icon or tick box, RowFocus.lua).
+-- True while the pointer is on the row's party pill (RowParty.lua), whose clicks are the row's.
+local function onPill(row)
+	local pill = row.pill
+	return pill and pill:IsVisible() and pill:IsMouseOver() or false
+end
+
+-- True while the pointer is on one of the row's own buttons (its focus icon or tick box, RowFocus.lua) or its pill.
 local function onOwnButton(row)
 	local p, b = row.poi, row.box
-	return p and p:IsVisible() and (p:IsMouseOver() or b:IsMouseOver()) or false
+	return onPill(row) or p and p:IsVisible() and (p:IsMouseOver() or b:IsMouseOver()) or false
 end
 
 ----------------------------------------
@@ -138,13 +145,21 @@ local function rowDown(row, button)
 	if button == "LeftButton" and row.kind ~= "bz" and r and r.kind == "quest" and ns.SwapRowPress() then
 		ns.SwapPressDone() -- a press still riding out with the last list goes now
 		pressed, pressKey, lifted, carried = row, key(r), nil, nil
+		onPillPress = onPill(row)
 		pressLook(row, true)
 	end
 end
 
--- Let go off the row (or over its own icon or tick box): given back. Over the row, its click follows (rowClick).
+-- Let go anywhere but where it began (the row's body, or its party pill): given back, as the game sends the click only
+-- there. Where it began, the click follows (rowClick).
 local function rowUp(row)
-	if pressed == row and not carried and (not row:IsMouseOver() or onOwnButton(row)) then
+	local there
+	if onPillPress then
+		there = onPill(row)
+	else
+		there = row:IsMouseOver() and not onOwnButton(row)
+	end
+	if pressed == row and not carried and not there then
 		pressed, pressKey, lifted = nil, nil, nil
 		pressLook(row, false)
 	end

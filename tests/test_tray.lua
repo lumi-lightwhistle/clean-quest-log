@@ -408,7 +408,7 @@ T.test("a picked step's party (pick A): the rows' icon and count left of the lev
 	WOW.RunScript(F.trayPartyHit, "OnLeave")
 	ns.Party.fake = 4
 	ns.RenderTray()
-	sameRGB(F.trayText.party, C.partyFull, "the whole party: the lighter shade")
+	sameRGB(F.trayText.party, C.party, "the whole party: the same colour")
 	F.chainRows[4]:Click() -- let go: the chain's rewards, no count
 	WOW.Advance(1)
 	T.eq(text(ns, "party"), nil)

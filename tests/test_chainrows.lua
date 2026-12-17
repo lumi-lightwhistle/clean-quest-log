@@ -233,7 +233,7 @@ T.test("the party on each step: CQT's icon and a count (step line's right, else 
 	WOW.party[2].quests[6184] = true
 	ns.CheckChainParty()
 	T.eq(cur.party:GetText(), "2")
-	sameRGB(rgb(cur.party), C.partyFull, "the whole party on it: the lighter shade")
+	sameRGB(rgb(cur.party), C.party, "the whole party on it: the same colour")
 	WOW.inGroup = false
 	ns.CheckChainParty()
 	T.eq(cur.party:IsShown(), false, "left the group: gone")

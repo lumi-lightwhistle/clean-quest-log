@@ -386,3 +386,40 @@ T.test("the press from a child of the page (the chain line): shown; the child hi
 	WOW.mouseOver[link] = nil
 	T.eq(ns.SwapView(), "list", "let go over it after all: Back")
 end)
+
+T.test("the press and the party pill: let go where it began, the click follows; anywhere else, given back", function()
+	local ns = open()
+	ns.Party.fake = 2
+	ns.CheckListParty()
+	local row = otherRow(ns)
+	local pill = row.pill
+	T.ok(pill and pill:IsShown(), "a pill")
+	local _, _, _, x0 = row.title:GetPoint(1)
+	local function titleX()
+		return (select(4, row.title:GetPoint(1)))
+	end
+	-- pressed on the pill, let go on the row's body: no click comes (the game's), so given back
+	WOW.mouseOver[row], WOW.mouseOver[pill] = true, true
+	WOW.RunScript(pill, "OnMouseDown", "LeftButton")
+	T.ok(titleX() ~= x0, "a press on the pill presses the row")
+	WOW.mouseOver[pill] = nil
+	WOW.RunScript(pill, "OnMouseUp", "LeftButton")
+	T.near(titleX(), x0, TOL, "pill to body: given back")
+	-- pressed on the body, let go on the pill
+	WOW.RunScript(row, "OnMouseDown", "LeftButton")
+	WOW.mouseOver[pill] = true
+	WOW.RunScript(row, "OnLeave")
+	WOW.RunScript(row, "OnMouseUp", "LeftButton")
+	T.near(titleX(), x0, TOL, "body to pill: given back")
+	WOW.RunScript(row, "OnEnter")
+	T.near(titleX(), x0, TOL, "and not pressed again on coming back")
+	-- pressed and let go on the pill: its click is the row's, the press rides out with the list
+	WOW.RunScript(pill, "OnMouseDown", "LeftButton")
+	WOW.RunScript(pill, "OnMouseUp", "LeftButton")
+	pill:Click("LeftButton")
+	T.eq(ns.SwapMoving(), "page", "the quest opens")
+	T.ok(row.hover.squeeze.hold:IsPlaying(), "the press leaves with the list")
+	WOW.mouseOver[row], WOW.mouseOver[pill] = nil, nil
+	WOW.Advance(0.3)
+	ns.Party.fake = nil
+end)

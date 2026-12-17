@@ -59,6 +59,7 @@ UI\List\ListPane.lua
 UI\List\ListRows.lua
 UI\List\RowInput.lua
 UI\List\RowFocus.lua
+UI\List\RowParty.lua
 UI\List\ListBz.lua
 UI\List\Selection.lua
 UI\List\RowMenu.lua

@@ -15,6 +15,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `header.md`: the title bar and the header bands: search, All / Ready, the fold button, breadcrumbs, filter button.
 - `map.md`: Map mode and Blizzard's docked map: the dock, looks, marks, quest areas, places, Show on map.
 - `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; scrolling in every pane.
+- `party.md`: the party pill on the list's quest rows (how many others in your group are on each quest).
 - `page.md`: the quest page: title, type, goals, turn-in and chain lines, dividers, the button strip.
 - `page-rewards.md`: the page's rewards: medallions, ink rows, the pinned block, its plate.
 - `xp-bar.md`: the XP bar and its tooltip.
@@ -92,4 +93,5 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Swap's Back shuts the chain; right-click Back anywhere (17 Dec 2026): `frame.md`.
 - The chain line reads pressed while the chain shows (17 Dec 2026): `page.md`.
 - The list's XP gone (17 Dec 2026): `list.md`.
+- The party pill on quest rows (17 Dec 2026): `party.md`.
 - Design rounds rejected or still open (12-15 Dec 2026): `process.md`.

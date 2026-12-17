@@ -177,8 +177,12 @@ function ns.RenderList(reveal)
 	if not M then
 		return
 	end
-	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed, ns.MapList() == "bz")
+	local bz = ns.MapList() == "bz"
+	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed, bz)
 	ns.rows = rows
+	if not bz then
+		ns.Party.ReadList(M) -- the rows' party pills (RowParty.lua); nothing read out of a group
+	end
 	if reveal then
 		local S = ns.S
 		local last = Logic.MaxOffset(#rows, visibleH(), L.row.h)

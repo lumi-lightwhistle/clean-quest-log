@@ -140,9 +140,9 @@ ns.C = {
 	-- A row's "[lvl] Title" per step state; the tray's picked step uses `trayTitle` for later steps
 	rowTitle = { done = hex("4cbc4c"), current = { 1, 1, 1 }, next = hex("efe9dc"), future = hex("857f74") },
 	rowSubDone = hex("6f695e"),
-	-- A row's party count: Clean Quest Tracker's badge colour; the lighter shade once the whole party is on the step.
+	-- The party count (chain rows, a picked step, the list's pill): Clean Quest Tracker's badge colour, whatever the count.
 	party = hex("d9b86e"),
-	partyFull = hex("e6d1a1"),
+	partyText = hex("f0e6cf"), -- the list's party pill: its number (Clean Quest Tracker's light text); the pill is `party`
 	-- The chain's rail: dim green behind you, grey ahead (plain beads) or dim grey (numbered); a numbered bead's digit per
 	-- state.
 	rail = { done = hex("2e6a2e"), ahead = hex("7d766a"), dim = hex("4d463c") },

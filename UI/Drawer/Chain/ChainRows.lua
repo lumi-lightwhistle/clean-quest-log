@@ -102,7 +102,7 @@ local function fillParty(row, n, size, r, y)
 	if not on then
 		return 0
 	end
-	local c = n >= size and C.partyFull or C.party
+	local c = C.party -- one colour whatever the count (decisions/party.md)
 	row.party:SetText(tostring(n))
 	row.party:SetTextColor(c[1], c[2], c[3])
 	row.partyIcon:SetVertexColor(c[1], c[2], c[3], 1)

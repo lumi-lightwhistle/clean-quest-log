@@ -51,6 +51,12 @@ L.mm = {
 
 L.SetHeadHeight(L.mm.head) -- both headers, the crumbs' fit and the window's height (Core/Widths.lua)
 
+-- A quest row's party pill (round 43-party-count, 17 Dec 2026; UI/List/RowParty.lua): Clean Quest Tracker's pill (its
+-- pads, icon 13 drawn 12, gap, number), `h` high, its round ends `cap` of its height (the texture's 9 of 32), its fill
+-- and edge at `fill` / `edge` strength.
+L.quest.party = { h = 16, padL = 5, padR = 6, icon = 12, slot = 13, gap = 3, font = TY.body, cap = 9 / 32, fill = 0.18,
+	edge = 0.6 }
+
 ----------------------------------------
 -- Where Map mode puts things
 ----------------------------------------

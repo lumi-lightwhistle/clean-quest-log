@@ -34,7 +34,9 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 MEDIA = os.path.join(ROOT, "Media")
 SRC = os.path.join(TOOLS, "art-src")
-COPIES = {"PartyIcon": os.path.join(SRC, "PartyIcon.tga"), "Search": os.path.join(SRC, "Search.tga")}  # byte-for-byte copies
+# byte-for-byte copies; PartyIcon and the party pill (BadgePill, BadgePillEdge) from Clean Quest Tracker 0.10.1
+COPIES = {"PartyIcon": os.path.join(SRC, "PartyIcon.tga"), "Search": os.path.join(SRC, "Search.tga"),
+          "BadgePill": os.path.join(SRC, "BadgePill.tga"), "BadgePillEdge": os.path.join(SRC, "BadgePillEdge.tga")}
 SS = 4
 
 
@@ -504,7 +506,7 @@ def count_badge(n=64):
     return down(np.concatenate([rgb, out_a[..., None]], axis=2))
 
 
-# name -> (maker, width, height); a maker of None means a byte-for-byte copy (COPIES: PartyIcon, Search).
+# name -> (maker, width, height); a maker of None means a byte-for-byte copy (COPIES).
 # ---------------------------------------------------------------------------------------------------- the XP bar
 # Its tube, divider and level 60 stone (Media/Themes/default/: the frame goldens and tests/test_theme.lua record those
 # paths), moved from tools/themes/xp_final.py unchanged: they keep that tool's 0..255 pipeline (its own bleed, resize
@@ -625,6 +627,8 @@ TEXTURES = {
     "CountBadge": (count_badge, 64, 64),
     "PartyIcon": (None, 64, 64),
     "Search": (None, 64, 64),
+    "BadgePill": (None, 32, 32),
+    "BadgePillEdge": (None, 32, 32),
     "Themes/default/xp_bar": (lambda: xp_tga(xp_bleed(xp_tube())), TUBE_W, TUBE_H),
     "Themes/default/xp_divider": (lambda: xp_tga(xp_bleed(xp_divider())), 8, 32),
     "Themes/default/xp_stone60": (lambda: xp_tga(xp_bleed(xp_stone60())), 2048, 32),

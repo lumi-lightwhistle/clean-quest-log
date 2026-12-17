@@ -21,10 +21,11 @@ Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/s
 Decisions: `docs/decisions/header.md`.
 
 **List**: rows, selection, search, the Ready filter, the row menu. `UI/List/ListRules.lua` (pure), `ListPane.lua`,
-`ListRows.lua`, `RowInput.lua` (hover), `RowFocus.lua` (focus), `ListBz.lua`, `Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.MoveSelection`, `ns.SetSearch`,
+`ListRows.lua`, `RowInput.lua` (hover), `RowFocus.lua` (focus), `RowParty.lua` (party pill), `ListBz.lua`,
+`Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.MoveSelection`, `ns.SetSearch`,
 `ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.offset`, `S.frac`, `S.flt`,
-`cdb.closed`. Map `ui-list.md`. Suites list, select, looks, focus. In game: Up / Down; fold; row menu; focus.
-Decisions: `docs/decisions/list.md`.
+`cdb.closed`. Map `ui-list.md`. Suites list, select, looks, focus, live. In game: Up / Down; fold; row menu; focus;
+party pill (`Party.fake`). Decisions: `docs/decisions/list.md`, `docs/decisions/party.md`.
 
 **Page**: title, chips, goals, turn-in, chain link, text, rewards, ink rules, drop cap, Read aloud.
 `UI/Page/PageRules.lua` (pure), `PagePane.lua`, `PageRender.lua`, `PageBlocks.lua`, `PageRewards[Pin].lua`, `PageInk.lua`,
