@@ -194,8 +194,11 @@ local function renderChain(chain)
 		end
 		F.chainEnd = 0
 	end
-	-- one layout, narrower when the rows overflow (a drawer sized to its rows matches them only to float rounding)
-	local total = layoutAll(chain, heightOf(chain) > areaH() + 0.01 and W.w - L.thumb.w or W.w)
+	-- one layout, narrower when the rows overflow (a drawer sized to its rows matches them only to float rounding): the
+	-- rows' bands then stop lbar.gap before the bar, lbar.r in from the seam
+	local B = L.lbar
+	local lane = math.max(0, B.r + B.w + B.gap - L.chainRow.inset)
+	local total = layoutAll(chain, heightOf(chain) > areaH() + 0.01 and W.w - lane or W.w)
 	F.drawerTotal = total
 	F.drawerContent:SetHeight(U(math.max(total, 1)))
 	if F.chainJump then
@@ -252,7 +255,7 @@ local function rowsKey(chain, party)
 		to = clamp(chain and jumpOff(chain) or 0)
 	end
 	return table.concat({ tostring(S.sel), tostring(chain), tostring(S.pick), tostring(S.obj), off, to, H, W.w,
-		L.thumb.w, L.k, party or "-", ns.M and ns.M.player.level or 0, settingsPrint() }, "|")
+		L.lbar.r, L.lbar.gap, L.k, party or "-", ns.M and ns.M.player.level or 0, settingsPrint() }, "|")
 end
 
 ----------------------------------------

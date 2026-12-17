@@ -112,3 +112,18 @@ right now and where it would be if it was to be aligned directly with the zone h
 centre from the fold button's 15.2 to 24.3, half way to a ring left-aligned with the zone's name; the title follows to
 35.5). And "get rid of that divider completely ... have the number of quests ... just sit beside the zone name
 comfortably on the right": the Z3 rule (line + diamond) is gone, the count 6 after the name.
+
+## The scroll bars' gutters (17 Dec 2026; the user, via the top session: "fight me back on this")
+The slim bars (3 wide, hover only) still had the old 8.67 bar's room beside them. Asked: move the chain icon and tick
+box right so the spacing to the frame is even with the bar shown or hidden, the same for the chain pane's rows and
+hover band, and audit every scroll area. Built (`L.lbar`, `L.thumb.w`, `L.quest.padR`; before/after in game):
+- Each slim bar's right edge 2 in from its pane's edge (the list's on its area's edge, 2 short of the frame); rows and
+  their bands stop 1.5 before it; its grip reaches 1.5 toward the rows (never over them), 3 outward.
+- The list: the rows one width whether the list scrolls or not (the tick boxes no longer jump when it starts to);
+  the tick box 12 from the frame (was 22.7, the zone's fold button is 8.7 from the seam); the bar 7 clear of the box.
+- The chain pane: scrolling rows 2.5 narrower (was 8.67), the band ending 1.5 before the bar; the tray's lists' bar
+  in line with the chain's. Blizzard's rewards block on a scrolling page now stops 1.5 short of the page's bar (it
+  overlapped it by 0.83).
+- My calls: the tick box not at 8.7 (mirroring the fold button): the tick drawn 17 wide would meet the bar. The page
+  ("Even 16", the bar in its margin) and the settings window (Clean Quest Tracker's numbers, its bar always shown)
+  kept as they are.

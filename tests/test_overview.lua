@@ -696,11 +696,12 @@ T.test("Rewards: a row per step that gives items; opens at your step; the wheel 
 	WOW.Advance(1)
 	T.near(ns.S.tabOff, 0, 0.01, "the wheel glides it")
 	T.ok(F.tabThumb:IsShown(), "a thumb")
-	do -- slim as the chain's, in the middle of the thumb's slot, shown only with the pointer on the lists
+	do -- slim as the chain's and in line with it (lbar.r in), shown only with the pointer on the lists
 		local L = ns.Layout
 		local tb, ab = box(F.tabThumb, F.tabArea), box(F.tabArea, F.tabArea)
 		T.near(tb.w, L.lbar.w, 0.01, "slim")
-		T.near(ab.w - (tb.x + tb.w), (L.thumb.w - L.lbar.w) / 2, 0.01, "in the slot's middle")
+		T.near(ab.w - (tb.x + tb.w), L.lbar.r, 0.01, "lbar.r in from the edge")
+		T.ok(tb.x - (L.tray.w - L.tray.padR) >= L.lbar.gap, "the lists' words clear of it")
 		WOW.Advance(0.1)
 		T.eq(F.tabThumb:GetAlpha(), 0, "hidden at rest")
 		WOW.mouseOver[F.tabArea] = true

@@ -62,15 +62,15 @@ function ns.BuildList()
 	for i = 1, POOL do
 		F.rows[i] = K.MakeRow(area)
 	end
-	-- The slim bar (L.lbar) in the middle of the thumb's slot at the area's right edge; its grip, wider than the bar,
-	-- drags the list (ns.ThumbDrag: directly, no glide).
+	-- The slim bar (L.lbar) on the area's right edge, in the lane the rows leave (L.thumb.w); its grip, wider than the
+	-- bar, drags the list (ns.ThumbDrag: directly, no glide).
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.listThumb = thumb
 	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
 	thumb:SetWidth(U(L.lbar.w))
 	thumb:Hide()
 	F.listGrip = ns.ThumbDrag(area, thumb, "list", K.ListPos, K.SetListPos, K.ListRange)
-	F.listGrip:SetHitRectInsets(-U(L.lbar.hit), -U(L.lbar.hit), 0, 0)
+	F.listGrip:SetHitRectInsets(-U(L.lbar.gap), -U(L.lbar.hit), 0, 0) -- not over the rows
 	ns.HoverThumb(pane, thumb) -- shown only while the pointer is on the list, as the page's
 	pane:EnableMouseWheel(true)
 	pane:SetScript("OnMouseWheel", function(_, delta)
@@ -102,7 +102,7 @@ local function placeRows()
 		local th = max(L.thumb.minH, H * H / total)
 		local top = (S.offset * L.row.h + frac) / (total - H) * (H - th)
 		thumb:ClearAllPoints()
-		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", -U((L.thumb.w - L.lbar.w) / 2), -U(min(top, H - th)))
+		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", 0, -U(min(top, H - th)))
 		thumb:SetHeight(U(th))
 		thumb:Show()
 	else
@@ -124,8 +124,7 @@ function ns.DrawRows()
 		S.frac = 0
 	end
 	S.offset = o
-	local overflow = #rows * L.row.h > H
-	local rowW = overflow and L.row.wScroll or L.ls.w
+	local rowW = L.row.wScroll -- the bar's lane kept whether the list scrolls or not: the tick boxes never move
 	local need = math.ceil(H / L.row.h) + 1
 	local pool = #F.rows
 	local bz = ns.MapList() == "bz" -- Blizzard's bars (UI/List/ListBz.lua)

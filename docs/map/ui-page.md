@@ -70,7 +70,7 @@ the pinned rewards' ground (the dividers round, 15 Dec 2026: the user picked "Pl
 - **The plate** L27: build L30, K.ShowPlate L51, K.HidePlate L80
 - **The well** L89: solid L91, K.MAKE.wells L98, K.PlaceWell L120
 
-## UI/Page/PageRewardsBz.lua (314 lines)
+## UI/Page/PageRewardsBz.lua (315 lines)
 Map mode's "Blizzard's block" rewards (MM3, db.mapRewards "bz" / "bzc"; the mock's rewardsBlock, mm.css .rwb / .slot): a dark tile under a "Rewards" band, "You
   will receive:" with the XP, money and items in two columns of slots, "Choose one of these:" with the choices, and with "bzc" the chain's...
 F: rwBz

@@ -192,12 +192,12 @@ function ns.HoverThumb(pane, thumb)
 	return watch
 end
 
--- A slim bar (L.lbar) drawn by ns.SlimScroll at its area's right edge, moved into the middle of the thumb.w slot the
--- rows leave (the chain pane, the tray's lists).
+-- A slim bar (L.lbar) drawn by ns.SlimScroll at its area's right edge, moved lbar.r in from that edge (the chain pane,
+-- the tray's lists: their areas reach the seam).
 function ns.CentreSlimThumb(thumb)
 	if thumb:IsShown() then
 		local p, rel, rp, _, y = thumb:GetPoint(1)
-		thumb:SetPoint(p, rel, rp, -U((L.thumb.w - L.lbar.w) / 2), y)
+		thumb:SetPoint(p, rel, rp, -U(L.lbar.r), y)
 	end
 end
 

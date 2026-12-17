@@ -250,8 +250,8 @@ local function buildArea(body)
 	F.drawerContent = content
 	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, 0)
 	content:SetSize(U(W.w), U(W.h))
-	-- The chain's scroll bar: slim as the list's (L.lbar, in the middle of the thumb.w slot the rows leave), its grip
-	-- wider than the bar, shown only while the pointer is on the pane (the page review, 14 Dec 2026).
+	-- The chain's scroll bar: slim as the list's (L.lbar, lbar.r in from the pane's edge, the rows stopping before it),
+	-- its grip wider than the bar, shown only while the pointer is on the pane (the page review, 14 Dec 2026).
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.drawerThumb = thumb
 	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
@@ -264,7 +264,7 @@ local function buildArea(body)
 	end, function()
 		return F.drawerTotal or 0, K.ChainAreaH()
 	end)
-	F.drawerGrip:SetHitRectInsets(-U(L.lbar.hit), -U(L.lbar.hit), 0, 0)
+	F.drawerGrip:SetHitRectInsets(-U(L.lbar.gap), -U(L.lbar.hit), 0, 0) -- not over the rows
 	ns.HoverThumb(body, thumb)
 	F.chainRows = {}
 	body:EnableMouseWheel(true)

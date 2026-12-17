@@ -83,11 +83,12 @@ local L = {
 	-- The list's body: sec.xl to C1 - seam / 2, under its header to sec.bot.
 	list = { x = 6.1, y = 55.14, w = 394.035, h = 480.06 },
 	ls = { x = 6.1, y = 59.14, w = 392.035, h = 472.06 }, -- inset 4 / 2 / 4 / 0
-	row = { h = 18, wScroll = 383.365, font = TY.body }, -- wScroll: ls.w - thumb.w
-	thumb = { w = 8.67, minH = 18 },
-	-- The list's scroll bar (the page review, 14 Dec 2026: slim as the page's): `w` wide, centred in the thumb's
-	-- thumb.w slot (the rows keep row.wScroll), its grip `hit` wider each side; shown only under the pointer.
-	lbar = { w = 3, hit = 3 },
+	row = { h = 18, wScroll = 387.535, font = TY.body }, -- wScroll: ls.w - thumb.w (scrolling or not)
+	thumb = { w = 4.5, minH = 18 }, -- w: the list bar's lane (lbar.w + lbar.gap)
+	-- The list's, chain's and tray's slim bars (14 Dec 2026; gutters 17 Dec): `w` wide, `r` in from the pane's edge (the
+	-- list's on its area's edge, 2 short of the frame), rows stopping `gap` before it; its grip `gap` wider toward them,
+	-- `hit` on the other side.
+	lbar = { w = 3, hit = 3, r = 2, gap = 1.5 },
 	-- Every scroll bar's fade (ns.HoverThumb): in softly over `inT` s; gone at once when the pointer leaves (the user,
 	-- 14 Dec 2026: appear softly, disappear immediately).
 	barFade = { inT = 0.4 },
@@ -97,8 +98,9 @@ local L = {
 	zone = { padL = 8, icon = { w = 14.4, h = 13.9 }, gap = 4, padR = 12, countFont = TY.small, countGap = 6 },
 	-- Quest rows `padL` in: their icon's centre half way from the fold button's to a ring left-aligned with the zone's
 	-- name (15 Dec 2026). ready: the slot: the quest icon (UI/List/RowFocus.lua); `box`: the tick box ending the row,
-	-- the right text, type icons and chain before it, `box.gap` apart.
-	quest = { padL = 17.1, ready = { w = 14.4, gap = 4 }, chain = 13, padR = 12, icons = { size = 13, gap = 3 },
+	-- `padR` before its end (12 from the frame, 17 Dec 2026), the right text, type icons and chain before it, `box.gap`
+	-- apart.
+	quest = { padL = 17.1, ready = { w = 14.4, gap = 4 }, chain = 13, padR = 5.5, icons = { size = 13, gap = 3 },
 		right = { font = TY.body, icon = 12, iconGap = 2.5 },
 		poi = { ring = 14, art = 1.6, glow = 3.2, glowA = 0.5 }, box = { w = 14, tick = 17, gap = 4, hit = 4 } },
 

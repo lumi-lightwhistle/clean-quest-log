@@ -297,8 +297,8 @@ function K.AddRewardsBz(ctx)
 	K.Add(ctx, L.bz.rw.mt, -L.ps.padB, placeFlow, "bzRewards", s)
 end
 
--- Before a render: the block hidden (an add shows it again). After the stack: a flowed block narrows to clear the
--- thumb when the page scrolls (overflow).
+-- Before a render: the block hidden (an add shows it again). After the stack: a flowed block narrows to stop
+-- L.lbar.gap before the page's bar (in the right margin's middle, PagePane.lua) when the page scrolls (overflow).
 function K.HideBz()
 	if F.rwBz then
 		F.rwBz:Hide()
@@ -309,6 +309,7 @@ end
 function K.FitBz(overflow)
 	local f = F.rwBz
 	if overflow and f and f.spec and f:IsShown() then
-		fill(f, L.ps.w - L.thumb.w, f.spec)
+		local P = L.ps
+		fill(f, P.w - (P.padR / 2 + P.bar.w / 2) - L.lbar.gap, f.spec)
 	end
 end

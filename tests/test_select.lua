@@ -225,8 +225,11 @@ T.test("the list's thumb: slim, and shown only while the pointer is on the list 
 	local tl, _, tr = WOW.AbsRect(F.listThumb)
 	local _, _, ar = WOW.AbsRect(F.listArea)
 	T.near((tr - tl) / L.k, L.lbar.w, 0.01, "slim: as wide as the page's bar")
-	T.near((ar - tr) / L.k, (L.thumb.w - L.lbar.w) / 2, 0.01, "in the middle of the thumb's slot")
-	-- the grip's wider hit rect (SetHitRectInsets -lbar.hit each side) is in the golden frame trees
+	T.near(ar, tr, 0.01, "on the area's right edge")
+	T.near(L.thumb.w, L.lbar.w + L.lbar.gap, 0.01, "the lane: the bar and its gap")
+	local rowR = select(3, WOW.AbsRect(F.rows[1]))
+	T.near((tl - rowR) / L.k, L.lbar.gap, 0.01, "the rows stop lbar.gap before it")
+	-- the grip's wider hit rect (SetHitRectInsets: -lbar.gap toward the rows, -lbar.hit outside) is in the golden trees
 	WOW.Advance(0.1)
 	T.eq(F.listThumb:GetAlpha(), 0, "hidden at rest")
 	T.ok(F.listGrip:IsShown() and F.listGrip:IsMouseEnabled(), "its grip still takes a drag")

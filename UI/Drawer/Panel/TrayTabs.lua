@@ -88,7 +88,7 @@ function K.BuildTabs(card)
 	F.tabGrip = ns.ThumbDrag(area, thumb, "tabs", tabOff, setTabOff, function()
 		return F.tabTotal or 0, K.BodyH()
 	end)
-	F.tabGrip:SetHitRectInsets(-U(L.lbar.hit), -U(L.lbar.hit), 0, 0)
+	F.tabGrip:SetHitRectInsets(-U(L.lbar.gap), -U(L.lbar.hit), 0, 0) -- not over the rows
 	ns.HoverThumb(area, thumb)
 	area:EnableMouseWheel(true)
 	area:SetScript("OnMouseWheel", function(_, delta)

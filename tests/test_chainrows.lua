@@ -514,12 +514,13 @@ T.test("scrolling on overflow: the drawer at the map's height, the slim hover th
 		T.eq(ns.S.drawerOff, 0, "back to the top")
 		WOW.RunScript(grip, "OnMouseUp", "LeftButton")
 	end
-	local rb = box(ns, rows(ns)[1], F.drawerContent)
-	T.near(rb.w, L.wing.w - L.thumb.w - 8, 0.01, "rows narrower by the thumb")
-	do -- the bar: slim as the list's, in the middle of the thumb's slot, shown only with the pointer on the pane
+	do -- the bar: slim as the list's, lbar.r in from the pane's edge, the rows stopping lbar.gap before it; shown only
+		-- with the pointer on the pane
 		local tb, ab = box(ns, F.drawerThumb), box(ns, F.drawerArea)
 		T.near(tb.w, L.lbar.w, 0.01, "slim")
-		T.near(ab.x + ab.w - (tb.x + tb.w), (L.thumb.w - L.lbar.w) / 2, 0.01, "in the slot's middle")
+		T.near(ab.x + ab.w - (tb.x + tb.w), L.lbar.r, 0.01, "lbar.r in from the edge")
+		local rr = box(ns, rows(ns)[1])
+		T.near(tb.x - (rr.x + rr.w), L.lbar.gap, 0.01, "the rows stop lbar.gap before the bar")
 		WOW.Advance(0.1)
 		T.eq(F.drawerThumb:GetAlpha(), 0, "hidden at rest")
 		WOW.mouseOver[F.drawerBody] = true

@@ -14,13 +14,13 @@ the list's pure rules, no frames (Logic's list section), so the offline tests ca
   Logic.ToggleZone L147, Logic.TypeLetter L161, Logic.RowTitle L173, Logic.RowTitleParts L180, Logic.RightText L188, Logic.RowIcons L205, Logic.Order L212,
   Logic.Move L222, Logic.MaxOffset L239, Logic.Reveal L244, Logic.AfterAbandon L265
 
-## UI/List/ListPane.lua (246 lines)
+## UI/List/ListPane.lua (245 lines)
 the list pane: its art, a virtual list of pooled 18-unit rows over Logic.Rows (scrolled by whole rows plus the wheel's glide), a draggable thumb, and the list
   ideas. Creates ns.ListKit for the UI/List files.
 F: list, listClip, listHolder, listArt, listLine, listTrim, listArea, rows, listThumb, listGrip
 - **(top)** L1: ns.ListKit (= K) L19
-- **Building and drawing** L22: ns.BuildList L24, visibleH L81, placeRows L86, ns.DrawRows L117, ns.RenderList L177, listPos L196, setListPos L200, maxPos L213,
-  K.Wheel L217, K.ListPos (= listPos) L222, K.SetListPos (= setListPos) L222, K.ListRange L223, ns.Reveal L228, ns.ApplyListGap L235, ns.ApplyListIdeas L242
+- **Building and drawing** L22: ns.BuildList L24, visibleH L81, placeRows L86, ns.DrawRows L117, ns.RenderList L176, listPos L195, setListPos L199, maxPos L212,
+  K.Wheel L216, K.ListPos (= listPos) L221, K.SetListPos (= setListPos) L221, K.ListRange L222, ns.Reveal L227, ns.ApplyListGap L234, ns.ApplyListIdeas L241
 
 ## UI/List/ListRows.lua (294 lines)
 the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws

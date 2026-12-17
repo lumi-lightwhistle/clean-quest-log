@@ -86,4 +86,5 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Swap's open and back (15 Dec 2026): `swap-motion.md`; parts in the archive.
 - Quest focus from the list (15 Dec 2026): `list.md`.
 - The settings window (15 Dec 2026): `settings.md`; `swap-motion.md` (a quick right-click).
+- The scroll bars' gutters (17 Dec 2026): `list.md`.
 - Design rounds rejected or still open (12-15 Dec 2026): `process.md`.

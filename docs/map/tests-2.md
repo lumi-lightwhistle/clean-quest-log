@@ -15,7 +15,7 @@ chain: our Lua builds a row per quest; merged here the way the mock merged same-
 - L258 a chain Questie can't read at first is read again: the list's chain mark comes back at the next rebuild
 - L284 a failed chain read met again in the cache is still a failure: the list's mark comes back after a rebuild
 
-### tests/test_chainrows.lua (791 lines, 22 tests)
+### tests/test_chainrows.lua (792 lines, 22 tests)
 chainrows (build 2, quest-chain option C round 4, the mock's chainHTML): the drawer's sub-header, the rows (bead, "[lvl] Title", "+XP", the step line on your
   step's row and the picked one, one-line rows for the rest, colours, the current row's band), the whole chain (a row per quest, scrolled to...
 - L41 6184: the header, the sub-header and six rows; only your step's has the step line
@@ -32,14 +32,14 @@ chainrows (build 2, quest-chain option C round 4, the mock's chainHTML): the dra
 - L450 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
 - L484 hover: a white light over the row
 - L493 scrolling on overflow: the drawer at the map's height, the slim hover thumb, its drag, the wheel
-- L539 draw order: rows above the plate, under the seams and the face's chrome, after a raise too
-- L560 the selected quest leaving the log while a step is picked lets the pick go
-- L570 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
-- L600 a pick near the bottom is kept in view as the panel grows (the user, 13 Dec 2026); other draws keep the scroll
-- L629 Logic.DashFit: a whole number of 3 / 2 dashes, a full dash at each end; one dash when only one fits
-- L639 the beads (the beads round, 13 Dec 2026): plain by default: 8, a tick when done, yours haloed; numbered
-- L677 the same number in the party on a step, another member: the panel's names follow within a second
-- L757 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
+- L540 draw order: rows above the plate, under the seams and the face's chrome, after a raise too
+- L561 the selected quest leaving the log while a step is picked lets the pick go
+- L571 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
+- L601 a pick near the bottom is kept in view as the panel grows (the user, 13 Dec 2026); other draws keep the scroll
+- L630 Logic.DashFit: a whole number of 3 / 2 dashes, a full dash at each end; one dash when only one fits
+- L640 the beads (the beads round, 13 Dec 2026): plain by default: 8, a tick when done, yours haloed; numbered
+- L678 the same number in the party on a step, another member: the panel's names follow within a second
+- L758 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
 
 ### tests/test_check.lua (111 lines, 9 tests)
 check: /cql check and /cql check <questID> run without errors offline, print their sections, and report the window and the anchors in pixels from the stand-in's

@@ -28,7 +28,7 @@ options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the moc
 - L615 a value that hides the slider during the press stops the drag cleanly: no handler left running
 - L634 the settings window's X and Done shut it; pointing at them lights them, leaving puts them back
 
-### tests/test_overview.lua (817 lines, 17 tests)
+### tests/test_overview.lua (818 lines, 17 tests)
 overview: the chain panel's tabs, pure rules (the chain overview round, picked 13 Dec 2026: Overview O8, Route R2, Rewards W1, XP & rep G1;
   ..\CQL-session-prompts\24-chain-overview\BUILD-PLAN.md): where a step takes you, the route's legs (the mock's three chains: The Haunted Isle, The Missing...
 - L47 Logic.Legs: a leg each time the chain moves you; a step that moves you joins both (the mock's three chains)
@@ -45,9 +45,9 @@ overview: the chain panel's tabs, pure rules (the chain overview round, picked 1
 - L465 Overview with a reward: the end's item and name, the line under it; Along the way (no row for none, then an icon per item, four, then +N)
 - L580 Route: a leg each time the chain moves you, beads on a rail; a dungeon's leg is the swirl; hovers
 - L654 Rewards: a row per step that gives items; opens at your step; the wheel and the tab keep or reset the scroll
-- L718 XP & rep: your level and XP bar with the chain's XP to come; your standings, a new one first
-- L768 no tabs in any other state: a picked step, the turn-in, a quest with no chain; the tabs fade with the card
-- L795 the dungeon swirl everywhere: the panel's chip and the page's tag draw the game's atlas, 1.4 x their box
+- L719 XP & rep: your level and XP bar with the chain's XP to come; your standings, a new one first
+- L769 no tabs in any other state: a picked step, the turn-in, a quest with no chain; the tabs fade with the card
+- L796 the dungeon swirl everywhere: the panel's chip and the page's tag draw the game's atlas, 1.4 x their box
 
 ### tests/test_pagefx.lua (358 lines, 10 tests)
 pagefx: the page's two ideas against the mock (index.html 263-268; tests/fixtures/boxes.lua, measured with both on): ink rules (the title 9 taller with the knot

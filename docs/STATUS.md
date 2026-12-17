@@ -1,6 +1,6 @@
 # Status
 
-The hand-over between sessions: 3 KB at most, lines of 160 characters at most. Updated 16 Dec 2026.
+The hand-over between sessions: 3 KB at most, lines of 160 characters at most. Updated 17 Dec 2026.
 
 ## Now: Map mode (branch `feat/map-mode-mm1`, not pushed). The plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - MM1 (77e210c): boxes (map 697 x 465 since 16 Dec, panel 330), grip, cog. Option B (37732ea): Blizzard's own `WorldMapFrame`
@@ -13,16 +13,17 @@ The hand-over between sessions: 3 KB at most, lines of 160 characters at most. U
   page picks; turn-in/chain lines, one Esc (`ns.Stack`); focus and hover (`RowFocus.lua`, `RowInput.lua`); the
   settings window (`UI/Options/`, CQT's style; not: map overlap at 120%); all roads (`R.Route`, `MapDockPanel.lua`).
 - Not in game: the rewards (medallions 24, pinned on a plate, soft rules, rep switch; 15 Dec); combat.
+- Gutters (17 Dec, decisions/list.md): bars 2 in, rows 1.5 clear, tick box 12 from the frame; in game.
 
 ## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
 - Built: SP1-4, SP6 (1d8ddae), SP7, ST2-ST4, CO1-CO3, CO4 (0bd3f0f), CO5 (f8ea912), AR1, AR3 (not the plate), DO1-DO5, TT1-TT4, TT6; idle: 192 to 6 API calls/s.
-- In game (16 Dec, after a restart): `/cql check` all pass, no error; ST1's probe, CO4-CO6, AR3's TGAs seen. Not yet: ST3 in a fight.
+- In game (16 Dec): all pass, no error; ST1's probe, CO4-CO6, AR3's TGAs seen. Not yet: ST3 in a fight.
 - SP5 (uncommitted): the model signs itself; XP ticks read the player only; one login layering walk; no Questie:
   warm at once; atlases cached; `Data/SnapshotLive.lua` split off. Stub: all reads 6299 to 4363. Reviewed. In game:
-  `/cql check` all pass shut and open, signatures equal (0.22 to 0.02 ms). Not seen: an XP gain (AFK).
+  all pass shut and open, signatures equal. Not seen: an XP gain.
 - ST1 (5d4caf2): errors kept (last 8) and listed by `/cql check`; every step and per-frame driver guarded.
 - CO6: gone, the hidden places header and the footer's plate (the XP bar covers it); 10 goldens new. A17: the
-  elite icon the game's atlas (no tex-coord carry-over in game); 7 goldens; `EliteIcon.tga` deleted.
+  elite icon the game's atlas; 7 goldens; `EliteIcon.tga` deleted.
 
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `40-tracker-ping`
 

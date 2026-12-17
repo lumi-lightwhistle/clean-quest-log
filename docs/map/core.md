@@ -23,17 +23,17 @@ the type scale, the one set of font sizes every text takes (the user's pick, doc
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (248 lines)
+## Core/Layout.lua (250 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against the mock's measured boxes to 0.5 units.
 - **Frame** L10
 - **Header** L26
 - **Sections** L68
 - **List** L81
-- **Page** L106
-- **Footer** L154
-- **Popups** L178: ns.Layout (= L) L187
-- **Placing** L190: ns.U L193, ns.Place L202, ns.Anchor L228, ns.PlaceBox L246
+- **Page** L108
+- **Footer** L156
+- **Popups** L180: ns.Layout (= L) L189
+- **Placing** L192: ns.U L195, ns.Place L204, ns.Anchor L230, ns.PlaceBox L248
 
 ## Core/Widths.lua (127 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them (Map mode's lay-out, Core/Layout/MapMode.lua,
