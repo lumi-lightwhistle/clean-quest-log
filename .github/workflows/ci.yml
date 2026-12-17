@@ -1,17 +1,31 @@
 name: CI
 
-# Runs on every push and pull request: the repo map check, then every offline check (tools/prereview.py --full: Lua,
-# .toc, textures, tests, perf budget, lints, and each suite shown failing once). The map check comes first because
-# prereview rewrites a stale map. Python with lupa (Lua 5.1, the game's version), numpy and Pillow, pinned to the
-# versions the textures were made with: make_art.py --check compares bytes.
+# Every pull request and every push to main (docs/RELEASING.md). Two jobs, both required on main:
+# - checks: the repo map, then every offline check (tools/prereview.py --full: Lua, .toc, textures, tests, perf
+#   budget, lints, and each suite shown failing once). The map check comes first because prereview rewrites a stale
+#   map. Python with lupa (Lua 5.1, the game's version), numpy and Pillow, pinned to the versions the textures were
+#   made with: make_art.py --check compares bytes.
+# - zip: the add-on zip players would get, built by the packager (uploads nothing) and checked by tools/zipcheck.py.
+#   The run's page shows what's in it and the changelog if you released after this; the add-on folder is kept for
+#   14 days as the artifact "CleanQuestLog": download it and Extract All into Interface\AddOns (Windows makes the
+#   CleanQuestLog folder) to try it in game.
+# The PR title has its own workflow (title.yml), so a title edit doesn't re-run these.
 on:
-  push:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
-  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash  # -e and pipefail
 
 jobs:
   checks:
@@ -28,21 +42,53 @@ jobs:
       - name: Every offline check
         run: python tools/prereview.py --full
 
-  # Squash-merged PR titles become the commit message, which drives the changelog.
-  conventional-title:
-    if: github.event_name == 'pull_request'
+  zip:
     runs-on: ubuntu-latest
     steps:
-      - uses: amannn/action-semantic-pull-request@v6
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v7
         with:
-          types: |
-            feat
-            fix
-            perf
-            refactor
-            docs
-            chore
-            ci
-            test
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: The next release's changelog, if released after this
+        id: next
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          short=${HEAD_SHA:0:7}
+          if python tools/release.py --pr-title "$PR_TITLE" --pr-body "$PR_BODY" --changelog CHANGELOG.md \
+              > "$RUNNER_TEMP/next.txt" 2> "$RUNNER_TEMP/why.txt"; then
+            next=$(sed -n 's/^version=//p' "$RUNNER_TEMP/next.txt")
+            { echo "### If you release after this"; echo; sed '1,3d' "$RUNNER_TEMP/next.txt"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            next=0.0.0
+            { echo "### If you release after this"; echo; tail -n 1 "$RUNNER_TEMP/why.txt"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "version=$next-test.$short" >> "$GITHUB_OUTPUT"
+      - name: Put the test version in the .toc
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+        run: |
+          sed -i "s/^## Version: .*/## Version: $VERSION/" CleanQuestLog.toc
+      - name: Build the zip (uploads nothing)
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d -m .github/pkgmeta.yml -n "{package-name}-${{ steps.next.outputs.version }}:{package-name}-${{ steps.next.outputs.version }}"
+      - name: Check the zip
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+        run: |
+          zip=".release/CleanQuestLog-$VERSION.zip"
+          if [ ! -f "$zip" ] && [ -n "$(git tag --points-at HEAD)" ]; then
+            echo "A release tag is on this commit, so the packager skipped it (a re-run after a release)."; exit 0
+          fi
+          python tools/zipcheck.py "$zip" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Keep the add-on folder to try in game
+        uses: actions/upload-artifact@v7
+        with:
+          name: CleanQuestLog
+          path: .release/CleanQuestLog/
+          retention-days: 14

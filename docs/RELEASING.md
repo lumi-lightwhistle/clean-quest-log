@@ -1,0 +1,61 @@
+# Releasing
+
+How a change reaches players. The user's pick: `docs/decisions/process.md`, "Releasing".
+
+## The flow
+1. **Branch and PR.** Claude opens the PR from the user's account. The title is the changelog line players read:
+   `feat: ...` (New), `fix: ...` (Fixed), `perf: ...` (Faster); `refactor`, `docs`, `chore`, `ci`, `test` stay out.
+   A PR with more for players lists them in its description, one per line: `- feat: ...`.
+2. **Checks** (`.github/workflows/ci.yml`, `title.yml`), required on main:
+   - `checks`: `tools/repomap.py --check`, then `tools/prereview.py --full`.
+   - `zip`: the packager builds the zip (uploads nothing) and `tools/zipcheck.py` checks it. The run's page shows the
+     zip's contents and the changelog if you released after this PR. The artifact "CleanQuestLog" is the add-on folder,
+     for 14 days: download it and Extract All into `Interface\AddOns` (Windows makes the `CleanQuestLog` folder)
+     to try the PR in game.
+   - `title`: the PR title has a type.
+3. **Merge.** Squash only, so the PR title is the commit. Auto-merge: `gh pr merge --auto --squash` merges once
+   green. Dependabot's monthly PR turns it on for itself (`dependabot-merge.yml`).
+4. **Release.** Actions > Release > Run workflow (or `gh workflow run release.yml`, optionally with
+   `-f kind=beta`, `-f version=1.0.0` or `-f dry_run=true`). `release.yml` runs `tools/prereview.py`,
+   `tools/release.py` (the version and changelog), puts the version in the `.toc`, builds and checks the zip,
+   uploads to CurseForge, pushes the tag `vX.Y.Z` and makes the GitHub release with the zip. Nothing is committed:
+   the repo's `.toc` says `Version: dev`, so a copy from the repo shows "dev" in the settings window.
+
+## Set-up, once (the user's steps; Claude does the ones marked, with the user's OK)
+1. Settings > General > Danger zone > Change visibility > Public. Email settings: "Keep my email addresses private".
+2. Settings > General > Pull requests: squash only, default message "Pull request title and description", "Allow
+   auto-merge", "Automatically delete head branches" (Claude: `gh api -X PATCH repos/...`).
+3. Settings > Rules > Rulesets > New ruleset > Import a ruleset: `.github/ruleset-main.json` (main only through a
+   PR, squash, checks `checks`, `zip`, `title` from GitHub Actions, no force push or delete; nobody bypasses it).
+4. Delete the old branch `release-please--branches--main--components--CleanQuestLog` on GitHub.
+5. CurseForge: create the project (its avatar: `docs/icon-400.png`, uploaded by hand; the API doesn't set it), put
+   its number in the `.toc` (`## X-Curse-Project-ID`), add the secret.
+
+## Versions and the changelog (`tools/release.py`)
+- From the first-parent commits on main since the last `vX.Y.Z` tag (before the first: commit `fcedfc6`, main on
+  17 Dec 2026). Before 1.0: a feat raises the minor number, a fix or perf the patch; from 1.0: `!` the major.
+- Nothing for players since the last release: it stops ("Nothing for players"). `version` overrides the number.
+- The whole changelog (every tagged release, then `CHANGELOG.md`'s own text, the versions before the pipeline) is
+  written into the zip's `CHANGELOG.md`; CurseForge shows it. The repo's `CHANGELOG.md` is not changed.
+- `python tools/release.py` previews the next release here; `--self-test` checks it on a made-up repo.
+
+## Packaging
+- `BigWigsMods/packager@v2`, config `.github/pkgmeta.yml`. Interface 16001 is WoW Forever, game version 1.60.1.
+- `tools/zipcheck.py ZIP`: one `CleanQuestLog/` folder; a real version; every file the `.toc` names, every Lua file
+  named; nothing but the `.toc`, `CHANGELOG.md`, `Core`, `Data`, `UI`, `App`, `Settings`, `Media`.
+- Locally: the packager is a bash script, and Git Bash has no `zip` (the 17 Dec dry run used a stand-in that calls
+  Python's zipfile). CI's `zip` job is the real check.
+
+## Uploads
+- CurseForge: once the `.toc` has `## X-Curse-Project-ID: <number>` and the repo has the secret `CF_API_TOKEN`
+  (authors.curseforge.com > API tokens). Until then the upload step skips itself.
+- Wago or WoWInterface later: add `## X-Wago-ID` / `## X-WoWI-ID` to the `.toc`, the secret `WAGO_API_TOKEN` /
+  `WOWI_API_TOKEN`, and that variable to the "Upload to CurseForge" step's `env` in `release.yml`.
+
+## When something fails
+- Checks red: fix on the branch; the PR merges once green.
+- Release failed before "Push the tag": nothing shipped; run it again.
+- The upload worked but the tag push failed: don't rerun (CurseForge would get the file twice); push the tag by hand
+  on the run's commit, then make the release as below.
+- The tag is pushed but the GitHub release failed: a rerun stops ("already released"); make it by hand:
+  `gh release create vX.Y.Z <zip> --title X.Y.Z --notes-file <notes>` (the zip and notes are on the run's page).

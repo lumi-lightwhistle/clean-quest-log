@@ -1,8 +1,7 @@
 # Decisions and open deviations
 
 The user's decisions and the deviations reported to them, word for word from the build plan and the build notes
-(both now in `docs/history/`). Don't undo a decision or "fix" a deviation unless the user asks. Add new decisions
-here with their date.
+(both now in `docs/history/`). Don't undo a decision or "fix" a deviation unless the user asks.
 
 Since 16 Dec 2026 the decisions live in `docs/decisions/`, one file per area, and the text a later decision replaced
 in `docs/history/decisions-archive.md`; this file is their index. A new decision goes in its area's file, with its
@@ -13,13 +12,14 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `frame.md`: the window: frame, seams, layering, drop shadow, the lock, the list / page grip (gone), Swap's
   right-click Back.
 - `header.md`: the title bar and the header bands: search, All / Ready, the fold button, breadcrumbs, filter button.
-- `map.md`: Map mode and Blizzard's docked map: the dock, looks, marks, quest areas, places, Show on map.
+- `map.md`: Map mode and Blizzard's docked map: the dock, looks, marks, quest areas, places, Show on map;
+  `map-view.md`: no fade, its zone.
 - `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; scrolling in every pane.
 - `party.md`: the party pill on the list's quest rows (how many others in your group are on each quest).
 - `page.md`: the quest page: title, type, goals, turn-in and chain lines, dividers, the button strip.
 - `page-rewards.md`: the page's rewards: medallions, ink rows, the pinned block, its plate.
 - `xp-bar.md`: the XP bar and its tooltip.
-- `readme.md`: the add-on's page (README and CurseForge): pictures, words, the wipes.
+- `readme.md`: the add-on's page (README and CurseForge): pictures, words, the wipes; the add-on's icon.
 - `map-dim.md`: other quests' Questie icons dimmed while a quest is open; Questie's alpha, the one exception to
   read-only.
 - `chain.md`: the chain pane: rows, XP, beads and rail, the step line, the party, the chain over the map.
@@ -42,6 +42,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Open deviations (BUILD-NOTES): `header.md` (From M1); `page.md` (From M4); `app.md` (M5); `settings.md` (the
   untested risk).
 - Themes (10 Dec 2026): `process.md` (GitHub); parts in the archive.
+- Releasing (17 Dec 2026): `process.md`.
 - Panes: "P · C0 on frame plate" (11 Dec 2026): `frame.md`; parts in the archive.
 - Build 1: headers (11 Dec 2026): `header.md`; `list.md` (item 6); parts in the archive.
 - Build 2: chain and tray (12 Dec 2026): `chain.md`; parts in the archive.
@@ -102,4 +103,5 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Auto-open chains, the map's chain button gone, the Back bar's first-time tip (17 Dec 2026): `chain.md`.
 - Map icons: the first-open question (17 Dec 2026): `app.md`.
 - Other quests dimmed (17 Dec 2026): `map-dim.md`.
+- No fade; the zone (17 Dec 2026): `map-view.md`.
 - Design rounds rejected or still open (12-15 Dec 2026): `process.md`.

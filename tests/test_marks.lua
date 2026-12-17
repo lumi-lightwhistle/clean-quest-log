@@ -732,8 +732,9 @@ T.test("a tracker click, no pin of the game's: a soft pulse on each of Questie's
 end)
 
 T.test("Swap's Back: the pick's glow and the turn-in mark leave the map; the list's hover still glows; the page: back", function()
-	local ns = dockOpen(nil, {}, true)
+	local ns, w = dockOpen(nil, {}, true)
 	T.eq(CleanQuestLog.OpenQuest(92069), true)
+	w.deliver() -- the quest's map: the window opened on the list, at the player's
 	WOW.Advance(3)
 	T.eq(ns.SwapView(), "page")
 	T.eq(shown(ns), "pick glow 4")
@@ -806,14 +807,14 @@ T.test("crowd rings: bold where no other spot is within a bold ring; shrunk to t
 end)
 
 T.test("Swap: a list click that opens the page pulses as a tracker click does", function()
-	local ns = dockOpen(nil, { 92069 }, true)
+	local ns, w = dockOpen(nil, { 92069 }, true)
 	questiePins({ { "QuestieFrame921", 92069, "monster", 30, 60 } })
 	T.eq(ns.SwapView(), "list")
 	T.rowFor(ns, 92069):Click()
 	T.eq(ns.SwapView(), "page", "the page opened")
 	T.eq(ns.MapPing.mode, "pulse", "the tracker click's pulse (the user, 16 Dec 2026)")
+	w.deliver() -- the quest's map: the window opened on the list, at the player's
 	T.eq(pickAlpha(ns), 1, "the glow full")
-	WOW.NextFrame()
 	local s = spotsShown(ns)
 	T.eq(#s, 1)
 	T.ok(s[1].ping, "pulsing on Questie's icon")

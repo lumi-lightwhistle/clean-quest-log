@@ -408,6 +408,7 @@ local function dockOpen()
 	Q.quests[92069] = { name = "Claws That Rend, Tusks that Gore", questLevel = 56, zoneOrSort = AZ,
 		preQuestSingle = {}, preQuestGroup = {}, childQuests = {}, startedBy = { {}, {}, {} },
 		finishedBy = { { 99001 }, {}, {} } }
+	ns.OpenSwap(true) -- its page left open: the map opens at the quest's (on the list, at the player's)
 	ns.Show()
 	w.deliver()
 	w.deliver()

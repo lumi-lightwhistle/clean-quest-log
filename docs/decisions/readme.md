@@ -1,6 +1,6 @@
 # Decisions: the README and the CurseForge page
 
-The add-on's page (`README.md`, which doubles as the CurseForge description), word for word.
+The add-on's page (`README.md`, which doubles as the CurseForge description) and its icon, word for word.
 
 ## The page (17 Dec 2026; round 44-readme, the user's picks)
 Playground: https://claude.ai/artifact/C682UFb7hWZ15oE3TsmkuW (its source, the drawing of every panel and the copy
@@ -43,3 +43,17 @@ medallion, pill, tick); short and concrete.
   `python tools/hero.py --gif` add 1024-wide GIFs: the wipes about 1 MB each, the hero about 4 MB); don't switch
   quietly. Bug reports go to the CurseForge comments for now (the GitHub repo is
   private).
+
+## The add-on's icon (17 Dec 2026; round 45-addon-icon, the user's picks)
+Playground: https://claude.ai/artifact/DXiccvFgcfRHHc2AjgpbrF. Asked for: Clean Quest Tracker's icon with CQL's blue in
+place of its green, so the two read as a family. The user's picks: **Earned blue** (`#1f4fbf`, `C.xpfEarned`, the XP
+bar's earned part; offered beside the ready part's ice `#3fc0e8`), **depth 100%** (the leather averages `#1e4dbd`),
+mark **List** (CQT's bookmark and two lines; a painted open-book mark was offered and not taken).
+- Made from CQT's 1254 px painting: only the green leather was rebuilt (OKLab: each pixel's shading kept as a share of
+  the light, the leather's average set on the blue); the gold rim, stitching, ribbon and cream bars are CQT's pixels.
+  The result is `tools/art-src/addon_icon.png`; `tools/make_art.py` makes the rest.
+- In game: `## IconTexture` -> `Media/AddonIcon.tga`, 64 x 64 32-bit, cropped flush like CQT's; the add-on list draws
+  it at 20 x 20 units (`Blizzard_AddOnList/AddonList.lua`), 36 px on the 4K screen. Without it the list showed the
+  game's red question mark.
+- Outside: `docs/icon-400.png` is the CurseForge avatar (CurseForge's moderation policy: "All avatars need to be
+  400x400 pixels"; WebP avoided); `docs/icon.png` (512) and `docs/icon-128.png` match CQT's README files.

@@ -3,7 +3,8 @@ prints only what fails, and one summary line.
 
 Usage: python tools/prereview.py          check_lua, check_toc, make_art --check, runtests, the perf budget
                                           (tools/profile.py --check), the repo map (rewritten when stale), the tools'
-                                          self-tests (check_lua, check_toc, shotdiff, locals, profile) and the lints
+                                          self-tests (check_lua, check_toc, shotdiff, locals, profile,
+                                          release, zipcheck) and the lints
        python tools/prereview.py --full   the same, then tools/break_check.py (every suite shown failing once; it
                                           rewrites tests/break-log.txt)
 
@@ -465,7 +466,9 @@ def lint_testnames(addon, tests):
 # (docs/agents/workflow.md, "Done includes the leftovers"). An exception goes on its allowlist with its reason; an entry
 # that no longer applies fails too, so the lists hold only live exceptions. "Found 16 Dec 2026" entries were in the
 # repo when the lints arrived: listed for the user, who decides whether they go.
-ART_ALLOW = {}  # a Media/ texture's stem: why no add-on Lua names it (a name built at runtime)
+ART_ALLOW = {  # a Media/ texture's stem: why no add-on Lua names it (a name built at runtime)
+    "AddonIcon": "the .toc's IconTexture names it, for the game's add-on list",
+}
 SAVED_ALLOW = {}  # a saved key (ideas.<key> for an idea): why no add-on code reads it
 UNUSED_ALLOW = {  # an ns function: why nothing in the add-on calls it
     "ScrollDrawer": "a test hook: the chainrows suite scrolls the chain with it",
@@ -647,6 +650,7 @@ COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.
             ("self check_lua", "tools/check_lua.py", "--self-test"), ("self check_toc", "tools/check_toc.py", "--self-test"),
             ("self shotdiff", "tools/shotdiff.py", "--self-test"), ("self locals", "tools/locals.py", "--self-test"),
             ("self profile", "tools/profile.py", "--self-test"),
+            ("self release", "tools/release.py", "--self-test"), ("self zipcheck", "tools/zipcheck.py", "--self-test"),
             ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check"),
             ("map", "tools/repomap.py", "--check")]
 

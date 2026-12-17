@@ -1,6 +1,7 @@
 """Makes every shipped texture in Media/ (PLAN.md 4.14). Not installed with the add-on.
 
-    python tools/make_art.py           write Media/*.tga and the XP bar's Media/Themes/default/xp_*.tga
+    python tools/make_art.py           write Media/*.tga, the XP bar's Media/Themes/default/xp_*.tga and the icon's
+                                       PNGs in docs/
     python tools/make_art.py --check   every TGA present, 32-bit, descriptor 8, expected size, and regenerating it
                                        gives the same bytes (exit 1 otherwise)
 
@@ -23,6 +24,9 @@ Sources:
 - MapAskQuestie, MapAskBlizzard and MapAskBoth.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
   Blizzard only, both), cut 1:1 at 1.8 px a unit into tools/art-src/ask_*.png (the prototype round's crops).
+- AddonIcon.tga, the add-on list's icon (the .toc's IconTexture), is Clean Quest Tracker's icon with its leather in
+  the XP bar's earned blue (tools/art-src/addon_icon.png; docs/decisions/readme.md, "The add-on's icon"). This script
+  also writes its PNGs for CurseForge and the README (docs/icon-400.png, docs/icon.png at 512, docs/icon-128.png).
 Every outside input is kept in tools/art-src/ (copied byte for byte in R1), so --check needs no sibling project.
 TGAs: 32-bit, uncompressed, stored bottom-up (descriptor 8), straight alpha. Single-colour art the game tints is white.
 """
@@ -607,6 +611,28 @@ def xp_stone60():
     return r
 
 
+def addon_icon(size=64):
+    """The add-on list's icon (docs/decisions/readme.md, "The add-on's icon"): tools/art-src/addon_icon.png cropped flush
+    to the painting, padded square, averaged down in premultiplied space (as Clean Quest Tracker's make_icon.py), its
+    clear pixels bled. The list draws it at 20 x 20 units."""
+    im = Image.open(os.path.join(SRC, "addon_icon.png")).convert("RGBA")
+    l, t, r, b = im.getchannel("A").getbbox()
+    side = max(r - l, b - t)
+    sq = Image.new("RGBA", (side, side))
+    sq.paste(im.crop((l, t, r, b)), ((side - (r - l)) // 2, (side - (b - t)) // 2))
+    small = sq.convert("RGBa").resize((size, size), Image.BOX).convert("RGBA")
+    return bleed(np.asarray(small, dtype=np.float64) / 255.0)
+
+
+def addon_icon_pngs():
+    """The icon's PNGs outside the game, from the whole painting (its thin clear margin kept, as Clean Quest Tracker's):
+    the CurseForge avatar (400 x 400; CurseForge asks for that size and warns off WebP) and the README's 512 and 128."""
+    im = Image.open(os.path.join(SRC, "addon_icon.png")).convert("RGBa")
+    for n, name in ((400, "icon-400.png"), (512, "icon.png"), (128, "icon-128.png")):
+        im.resize((n, n), Image.LANCZOS).convert("RGBA").save(os.path.join(ROOT, "docs", name), optimize=True)
+        print("wrote docs/" + name)
+
+
 TEXTURES = {
     "PageBurn": (page_burn, 256, 256),
     "CornerGuard": (from_svg("corner"), 32, 32),
@@ -637,6 +663,7 @@ TEXTURES = {
     "MapAskQuestie": (lambda: shot("ask_questie"), 540, 342),
     "MapAskBlizzard": (lambda: shot("ask_blizzard"), 540, 342),
     "MapAskBoth": (lambda: shot("ask_both"), 369, 243),
+    "AddonIcon": (addon_icon, 64, 64),
     "PartyIcon": (None, 64, 64),
     "Search": (None, 64, 64),
     "BadgePill": (None, 32, 32),
@@ -693,6 +720,7 @@ def main():
         with open(os.path.join(MEDIA, name + ".tga"), "wb") as fh:
             fh.write(data)
         print("wrote", name, len(data))
+    addon_icon_pngs()
     return 0
 
 

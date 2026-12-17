@@ -90,7 +90,7 @@ dispatch: what each event with more than one handler does, in order (docs/histor
   recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and...
 - L222 each event with more than one handler: the calls, in order, as recorded at R2
 
-### tests/test_errors.lua (725 lines, 33 tests)
+### tests/test_errors.lua (726 lines, 33 tests)
 errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.CallOut): an error costs only the step it happens in. It is kept (the last 8, the
   latest seen first, one per area and message, a repeat counted), sent to the game's error handler (an area's at most once in 10 s) and...
 - L65 a pane's error during an open: Esc and the tick armed, the rest drawn, the error kept, sent once, listed
@@ -109,20 +109,20 @@ errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.Cal
 - L346 Swap's motion failing in its own end: the end drawn still, the presses let go
 - L366 the chain panel's motion failing: one record, the panel at its new height, its new words drawn and whole
 - L387 the chain panel's motion failing at each placing: its new words still drawn and whole
-- L418 the map's watch: a placing error still raises the stack and syncs the marks; a watch error, the watch goes on
-- L447 the turn-in's ping failing: one record, the mark let go, its watch stopped
-- L461 the turn-in's ping failing at its first look: kept as the ping's, the click unharmed
-- L479 a tracker click's pulse failing: kept as the ping's, the pulse let go, the marks still synced
-- L499 a tracker click's pulse whose glow fails: the pulse let go, once
-- L530 a scroll bar's hover watch failing: one record, the watch stopped, the bar left showing
-- L545 a scroll bar's drag failing: one record, the drag let go
-- L558 the XP bar's tooltip failing as the pointer enters: kept, the enter unharmed, the follow goes on
-- L569 the toast's fade failing: one record, that toast gone, the next one fades in
-- L583 a guarded driver whose stop fails too: both kept, its OnUpdate gone, nothing thrown
-- L603 a settings slider's drag failing at the press: kept, the press unharmed, the drag let go
-- L631 the item index failing: one record, no index (as with no item API), its driver hidden and stopped
-- L644 the chain panel's draw failing as the index ends: the index kept, the error kept
-- L658 a chain read that fails: kept under chain, not only no chain; a read in the snapshot: kept under snapshot
-- L669 calls into other add-ons that fail: counted by add-on on the check's Questie line, the results as pcall's
-- L688 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
-- L716 a build that failed at login: the check lists its error under the window's line
+- L419 the map's watch: a placing error still raises the stack and syncs the marks; a watch error, the watch goes on
+- L448 the turn-in's ping failing: one record, the mark let go, its watch stopped
+- L462 the turn-in's ping failing at its first look: kept as the ping's, the click unharmed
+- L480 a tracker click's pulse failing: kept as the ping's, the pulse let go, the marks still synced
+- L500 a tracker click's pulse whose glow fails: the pulse let go, once
+- L531 a scroll bar's hover watch failing: one record, the watch stopped, the bar left showing
+- L546 a scroll bar's drag failing: one record, the drag let go
+- L559 the XP bar's tooltip failing as the pointer enters: kept, the enter unharmed, the follow goes on
+- L570 the toast's fade failing: one record, that toast gone, the next one fades in
+- L584 a guarded driver whose stop fails too: both kept, its OnUpdate gone, nothing thrown
+- L604 a settings slider's drag failing at the press: kept, the press unharmed, the drag let go
+- L632 the item index failing: one record, no index (as with no item API), its driver hidden and stopped
+- L645 the chain panel's draw failing as the index ends: the index kept, the error kept
+- L659 a chain read that fails: kept under chain, not only no chain; a read in the snapshot: kept under snapshot
+- L670 calls into other add-ons that fail: counted by add-on on the check's Questie line, the results as pcall's
+- L689 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
+- L717 a build that failed at login: the check lists its error under the window's line

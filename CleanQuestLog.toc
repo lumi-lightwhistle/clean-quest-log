@@ -2,8 +2,9 @@
 ## Title: Clean Quest Log
 ## Notes: A clean, classic quest log: list, parchment page, XP bar and quest chain drawer.
 ## Author: Jack
-## Version: 0.1.0
+## Version: dev
 ## Category: Quests
+## IconTexture: Interface\AddOns\CleanQuestLog\Media\AddonIcon
 ## SavedVariables: CleanQuestLogDB
 ## SavedVariablesPerCharacter: CleanQuestLogCharDB
 ## OptionalDeps: Questie, QuestieDB, Spoken, Spoken_Quests, TomTom, CleanQuestTracker
@@ -51,6 +52,7 @@ UI\Frame\MapDock.lua
 UI\Frame\MapDockPanel.lua
 UI\Frame\MapDockWatch.lua
 UI\Frame\MapDockOnce.lua
+UI\Frame\MapDockSolid.lua
 UI\Frame\MapMarks.lua
 UI\Frame\MapPing.lua
 UI\Frame\MapDim.lua
