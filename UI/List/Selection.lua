@@ -25,7 +25,14 @@ function ns.SelectQuest(id, force)
 	ns.ResetStep()
 	ns.SaveSelected(id)
 	if ns.frame and ns.frame:IsShown() then
-		ns.RenderList(true)
+		if ns.SwapMoving() == "page" then
+			-- the list on its way out as Swap opens the page keeps its look while it goes (no band jumping to the new
+			-- row, the pressed row's tint kept: the user, 17 Dec 2026, "like butter"); drawn, revealing, once it has
+			-- gone (SwapMotion.lua's finish) or at the next draw before that (ListPane.lua)
+			ns.listLater = true
+		else
+			ns.RenderList(true)
+		end
 		ns.RenderPage(true, changed)
 		ns.RenderDrawer()
 		ns.RenderButtons()

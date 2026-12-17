@@ -70,6 +70,17 @@ Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigge
   sunk through Back and comes up at 157 ms with the page gone; its writing fades out over ~40 ms.
   Checked in game at a test squeeze of 0.9 (then 0.985 again), both rewards looks: only the parchment shrinks; the
   text, the medallions and Blizzard's pinned block keep size and place. Nothing scales the page's text.
+- A row's click without a change of shade (17 Dec 2026). The user: "whenever you click, it presses down, and then
+  whenever you release, it goes to then a different shade ... It would be like butter." Two steps showed:
+  - the press tint went deeper in one frame;
+  - on the release the pick redrew the leaving list, so the band jumped to the clicked row and its title turned
+    white as the list faded.
+  Now:
+  - the tint eases between the hover's and the press's depth over the press's 90 ms, both ways (`RowInput.lua`);
+  - the leaving list keeps its look while it goes and is drawn with the pick once it has gone (`ns.listLater`,
+    Selection.lua, SwapMotion.lua's finish).
+  In game, probed 40 ms after the release: the clicked row has no band and its full press tint. After Back the band
+  is on the pick alone.
 
 ## Swap's open and back (15 Dec 2026)
 The brief: make opening a quest and going back in Swap feel tactile and high quality, subtle, in the game's idiom,

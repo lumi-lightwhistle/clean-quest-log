@@ -14,7 +14,7 @@ swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/m
 - L293 swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas
 - L335 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
 
-### tests/test_swapmotion.lua (388 lines, 10 tests)
+### tests/test_swapmotion.lua (452 lines, 11 tests)
 swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back): how Swap's page opens and goes back. "instant" swaps at once (as before);
   "fade" goes through (the outgoing writing first, then the incoming, never both, while the grounds cross over); "slide" (the default) also...
 - L50 the setting: slide by default; instant swaps at once as before; the curve: fast out, slow in, from rest
@@ -26,7 +26,8 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
 - L224 the press: a row's title 1 unit in and its tint squeezed, given back off the row; the right button squeezes the page
 - L319 the sound: the book opens and closes with the motion; the setting turns it off (on by default)
 - L343 the press: a redraw keeps it as it is; the window hiding mid-press drops it
-- L371 the press from a child of the page (the chain line): shown; the child hidden mid-hold gives it back
+- L372 the press from a child of the page (the chain line): shown; the child hidden mid-hold gives it back
+- L394 the press eases in and out; the leaving list keeps its look until it has gone, then shows the pick
 
 ### tests/test_theme.lua (438 lines, 9 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are

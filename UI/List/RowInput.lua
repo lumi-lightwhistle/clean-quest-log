@@ -56,6 +56,54 @@ function ns.PaintRowHover(row, q, T)
 	h:Show()
 end
 
+-- The press's depth on a row's tint (row.pressD: 0 the hover's, 1 the press's) eases to its goal over the press's
+-- time (L.mm.swapMotion.press, as the squeeze), down and up alike: a deeper tint in one frame read as a jolt (the user,
+-- 17 Dec 2026: "like butter"). Only the tint is painted as it eases; a row that hides or loses its tint takes its goal.
+local easing, easer = {}, nil -- row -> the depth it eases to; the frame that steps them
+local MIX = {}
+
+local function mix(d)
+	local H, P = TINT.hover, TINT.press
+	for i = 1, 3 do
+		MIX[i] = H[i] + (P[i] - H[i]) * d
+	end
+	return MIX
+end
+
+local function ease(_, elapsed)
+	local step, any = elapsed / L.mm.swapMotion.press, false
+	for row, goal in pairs(easing) do
+		local d, r = row.pressD or 0, row.data
+		if r and r.kind == "quest" and row.hover:IsShown() and row:IsVisible() then
+			d = goal > d and min(goal, d + step) or math.max(goal, d - step)
+			ns.PaintRowHover(row, r.q, mix(d))
+		else
+			d = goal
+		end
+		row.pressD = d
+		if d == goal then
+			easing[row] = nil
+		else
+			any = true
+		end
+	end
+	if not any then
+		easer:SetScript("OnUpdate", nil)
+	end
+end
+
+-- The tint for a quest row whose press goes to `goal` (1 held, 0 not): where it stands, easing there if it isn't.
+local function pressTint(row, goal)
+	if (row.pressD or 0) ~= goal then
+		easing[row] = goal
+		easer = easer or CreateFrame("Frame")
+		easer:SetScript("OnUpdate", ease)
+	else
+		easing[row] = nil
+	end
+	return mix(row.pressD or 0)
+end
+
 -- The hovered look of a row as it is filled now: Blizzard's bars' own (ListBz.lua); a zone's white wash and name; an
 -- unselected quest's tint (deeper while pressed) and brighter title (brightness 1.25). The selected quest and the
 -- empty-list line have none. A band already shown is only repainted: shown again mid-squeeze it would draw as a small
@@ -73,7 +121,7 @@ local function look(row)
 	elseif r.kind == "quest" and r.q.id ~= ns.S.sel then
 		local cr, cg, cb = ns.QuestTitleRGB(r.q)
 		K.TitleRGB(row, min(1, cr * C.lightBright), min(1, cg * C.lightBright), min(1, cb * C.lightBright))
-		ns.PaintRowHover(row, r.q, (row == pressed and not lifted) and TINT.press or TINT.hover)
+		ns.PaintRowHover(row, r.q, pressTint(row, (row == pressed and not lifted) and 1 or 0))
 	else
 		row.hover:Hide()
 	end
@@ -123,6 +171,7 @@ function ns.DropRowPress(carriedOnly)
 		return
 	end
 	pressed, pressKey, lifted, carried = nil, nil, nil, nil
+	row.pressD, easing[row] = nil, nil -- at once, with the squeeze
 	ns.SwapLetGo(row.hover, true)
 	sinkTitle(row, false)
 	if hovered == row and row.data and row:IsVisible() and row:IsMouseOver() then

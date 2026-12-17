@@ -348,6 +348,7 @@ T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops
 	WOW.mouseOver[row] = true
 	WOW.RunScript(row, "OnEnter")
 	WOW.RunScript(row, "OnMouseDown", "LeftButton")
+	WOW.Advance(0.1) -- the press's depth eased in
 	ns.RenderList()
 	local g = row.hover._calls.SetGradient
 	T.ok(row.hover:IsShown() and g and math.abs(g[2].a - P[1]) < 1e-6, "still the press's deeper tint")
@@ -385,4 +386,67 @@ T.test("the press from a child of the page (the chain line): shown; the child hi
 	WOW.RunScript(link, "OnMouseUp", "RightButton")
 	WOW.mouseOver[link] = nil
 	T.eq(ns.SwapView(), "list", "let go over it after all: Back")
+end)
+
+-- The user, 17 Dec 2026 ("like butter"): the tint deepens over the press's time and lightens the same way, never in
+-- one frame; let go over the row, the leaving list keeps its look (the pressed row's tint, the old band) as it goes,
+-- and is drawn with the new selection once it has gone.
+T.test("the press eases in and out; the leaving list keeps its look until it has gone, then shows the pick", function()
+	local ns = open()
+	local F, M = ns.F, ns.Layout.mm.swapMotion
+	local H, P = M.tint.hover, M.tint.press
+	local row = otherRow(ns)
+	local id, was = row.data.q.id, ns.S.sel
+	local function left()
+		return row.hover._calls.SetGradient[2].a
+	end
+	WOW.mouseOver[row] = true
+	WOW.RunScript(row, "OnEnter")
+	T.near(left(), H[1], 1e-6, "hover: its tint")
+	WOW.RunScript(row, "OnMouseDown", "LeftButton")
+	T.near(left(), H[1], 1e-6, "pressed: not deeper in the same frame")
+	WOW.Advance(M.press / 2)
+	T.ok(left() > H[1] + 0.01 and left() < P[1] - 0.01, "half way: between")
+	WOW.Advance(M.press)
+	T.near(left(), P[1], 1e-6, "the press's depth")
+	-- slid off and back: it lightens, then deepens again, each over the press's time
+	WOW.mouseOver[row] = nil
+	WOW.RunScript(row, "OnLeave")
+	WOW.mouseOver[row] = true
+	WOW.RunScript(row, "OnEnter")
+	WOW.Advance(M.press)
+	T.near(left(), P[1], 1e-6, "back on: pressed again")
+	-- let go over it: the page opens; the leaving list keeps its look
+	local selRow
+	for _, r in ipairs(F.rows) do
+		if r:IsShown() and r.data and r.data.kind == "quest" and r.data.q.id == was then
+			selRow = r
+		end
+	end
+	WOW.RunScript(row, "OnMouseUp", "LeftButton")
+	row:Click()
+	T.eq(ns.S.sel, id, "picked")
+	T.eq(ns.SwapMoving(), "page", "the list on its way out")
+	T.ok(row.hover:IsShown() and math.abs(left() - P[1]) < 1e-6, "the pressed row keeps its tint")
+	T.eq(row.sel:IsShown(), false, "no band jumps onto it")
+	T.ok(row.title:GetTextColor() < 1, "its title keeps its colour")
+	if selRow then
+		T.eq(selRow.sel:IsShown(), true, "the old band stays as it goes")
+	end
+	WOW.mouseOver[row] = nil
+	WOW.Advance(M.open + 0.1)
+	T.eq(ns.SwapMoving(), nil, "gone")
+	T.eq(F.list:IsShown(), false)
+	T.eq(row.sel:IsShown(), row.data.q.id == id, "drawn with the pick once gone")
+	T.eq(ns.listLater, nil, "nothing held")
+	ns.SwapBack()
+	WOW.Advance(1)
+	local found
+	for _, r in ipairs(F.rows) do
+		if r:IsShown() and r.data and r.data.kind == "quest" then
+			T.eq(r.sel:IsShown(), r.data.q.id == id, "back: the band on the pick only")
+			found = found or r.data.q.id == id
+		end
+	end
+	T.ok(found, "the pick's row in view")
 end)

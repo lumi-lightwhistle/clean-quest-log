@@ -179,6 +179,9 @@ local function finish()
 	shiftList(0)
 	shiftPage(0)
 	ns.SwapPressDone()
+	if ns.listLater and ns.frame and ns.frame:IsShown() then
+		ns.RenderList() -- the pick's draw, held while the list left (Selection.lua): now, unseen
+	end
 end
 
 -- One frame: pos, the grounds and the slide all of the way on the curve; the outgoing writing in [0, seam] of its
