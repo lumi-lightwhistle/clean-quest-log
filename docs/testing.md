@@ -59,7 +59,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | list, here | search, All, counts, empty and no-match rows, closed zones, Ready; zone first |
 | looks | Map mode's Blizzard bars, old saves' details; our rewards pinned (flow only when no step fits), the well |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |
-| mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, a locked map in combat, no map open in combat, the placeholder map |
+| mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, a locked map in combat |
 | marks | the docked map: Questie / Blizzard / Both, no doubling, zone |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
 | mapchoice | the map-icons question: who is asked, a pick's three writes, other characters, Choose again |
