@@ -14,17 +14,22 @@ local code = K.Code
 ----------------------------------------
 -- Overview
 ----------------------------------------
--- The strip's hovers: XP, factions, dungeons or zones with their steps.
+-- The strip's hovers: XP (at the maximum level only the chain's total: none of it is to come), every faction with its
+-- amount, dungeons or zones with their steps.
 local function xpTip(d)
 	return function()
 		local g, w = C.gold, C.white
 		GameTooltip:AddLine("Experience", g[1], g[2], g[3])
 		GameTooltip:AddDoubleLine("The whole chain", Logic.Fmt(d.xp), 1, 1, 1, w[1], w[2], w[3])
+		local x = d.xpLine
+		if x and x.capped then
+			GameTooltip:AddDoubleLine("Your level " .. tostring(x.level), "Maximum level", 0.67, 0.67, 0.67, 0.67, 0.67, 0.67)
+			return
+		end
 		if d.xpLeft < d.xp then
 			GameTooltip:AddDoubleLine("Earned so far", Logic.Fmt(d.xp - d.xpLeft), 0.25, 0.75, 0.25, 0.25, 0.75, 0.25)
 		end
 		GameTooltip:AddDoubleLine("Still to come", Logic.Fmt(d.xpLeft), g[1], g[2], g[3], g[1], g[2], g[3])
-		local x = d.xpLine
 		if x then
 			GameTooltip:AddDoubleLine("Your level " .. tostring(x.level), x.from .. "%", 0.67, 0.67, 0.67, 0.67, 0.67, 0.67)
 			GameTooltip:AddDoubleLine("After the chain", x.up and ("level " .. (x.level + 1)) or (x.to .. "% of " .. x.level),
@@ -56,7 +61,8 @@ end
 K.XPTip, K.RepTip = xpTip, repTip
 
 -- The number strip on the foot: boxes as wide as their words, a rule between; the words centred between the rule and
--- the foot (strip `gap` each side of their ink).
+-- the foot (strip `gap` each side of their ink). A row too full for `least` between its boxes drops the icons: the
+-- labels say the same (21 Dec 2026).
 local function drawNumbers(d)
 	local T, O, p = L.tray, L.tray.tabs.over.strip, F.tabStripPool
 	K.Begin(p)
@@ -70,36 +76,32 @@ local function drawNumbers(d)
 	local ink = (F.tabsH or T.h) - L.tray.tabs.body - O.gap - O.inkH -- over the panel's foot (K.PlaceStrip: a line)
 	local sy = ink - O.inkTop
 	K.SetRule(K.Get(p, "rule"), p.parent, T.padL, ink - O.gap - T.rule.h, room, T.rule.h)
-	local made, widths = {}, {}
+	local made, widths, bare = {}, {}, {}
 	for i, b in ipairs(boxes) do
 		local a, aw = K.Caps(p, b.label, sy, 0)
 		local num = b.red and C.repLoss or C.white
 		local v, vw = K.Put(p, b.text, L.tray.tabs.font, num, sy + O.keyAdv, nil, 0)
-		local mo, mw
-		if b.more then
-			mo, mw = K.Put(p, "+" .. b.more, L.tray.tabs.font, C.trayLabel, sy + O.keyAdv, nil, 0)
-		end
 		local iw = b.icon and (O.inl + O.inlGap) or 0
-		local w = iw + vw + (mo and (O.moreGap + mw) or 0)
-		made[i] = { a = a, v = v, mo = mo, iw = iw, vw = vw, w = w }
-		widths[i] = math.max(aw, w)
+		made[i] = { a = a, v = v, iw = iw }
+		widths[i], bare[i] = math.max(aw, iw + vw), math.max(aw, vw)
 	end
-	local xs = Logic.StripX(widths, room, O.gutter, T.padL)
+	local icons = not Logic.StripTight(widths, room, O.least)
+	widths = icons and widths or bare
+	local xs, gutter = Logic.StripX(widths, room, O.gutter, T.padL)
 	local ny = sy + O.keyAdv
 	for i, b in ipairs(boxes) do
 		local m, x = made[i], xs[i]
 		K.Move(p, m.a, x, sy)
-		if b.icon == "Dungeon" then
+		if not icons then
+			m.iw = 0
+		elseif b.icon == "Dungeon" then
 			K.Swirl(p, d.raid and 2 or 1, x, ny, O.inl)
 		elseif b.icon then
 			K.Icon(p, b.icon == "xp" and K.XP_ICON or REP_ICON, x, ny, O.inl)
 		end
 		K.Move(p, m.v, x + m.iw, ny)
-		if m.mo then
-			K.Move(p, m.mo, x + m.iw + m.vw + O.moreGap, ny)
-		end
 		if i > 1 then
-			K.Solid(p, C.mapLine, 0.45, x - O.gutter / 2 - O.vrule / 2, sy + O.vruleY, O.vrule, O.vruleH) -- alpha: rules
+			K.Solid(p, C.mapLine, 0.45, x - gutter / 2 - O.vrule / 2, sy + O.vruleY, O.vrule, O.vruleH) -- alpha: rules
 		end
 		local tip = (b.key == "xp" and xpTip(d)) or ((b.key == "rep" or b.key == "loss") and repTip(d))
 			or (b.list and K.PlacesTip(b)) or nil

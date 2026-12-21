@@ -91,7 +91,7 @@ local function same(a, b, top)
 	return true
 end
 
--- XP alone moved: the bar, the tray (it reads UnitXP live) and the watchdog's stored signature follow.
+-- XP alone moved: the bar, the tray (it reads ns.M.player) and the watchdog's stored signature follow.
 local function xpOnly(pl)
 	local P = ns.M.player
 	P.xp, P.max, P.atMax = pl.xp, pl.max, pl.atMax

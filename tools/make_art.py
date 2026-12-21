@@ -484,6 +484,58 @@ def reward_well(n=32, r=4.0):
     return down(img)
 
 
+def link_plate(pressed, w=64, h=48):
+    """The page's chain line (round 42, 21 Dec 2026, docs/decisions/page-links.md): the playground's "Raised, then pressed"
+    (https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU, "Round 7"), the raised one toned down at the user's ask ("not
+    quite as shiny ... especially whenever it's hovered"). A box round the line (15.5) with 3 units above and below,
+    corners 5 units round, centred in the texture (the rest is its shadows' spill), at the screen's 1.8 px a unit.
+    Raised (drawn at 0.8, 1 under the pointer): a fill from rgba(255,245,215,.40) at its top to rgba(200,160,100,.12),
+    an inset light 0 1 px rgba(255,250,230,.6), an inset shade 0 -1 px rgba(90,55,20,.25), a shadow 0 2 px 3 px
+    rgba(60,30,5,.32) and a 1 px ring rgba(110,70,30,.24). Pressed (while the chain shows): a floor rgba(90,55,20,.27),
+    an inset shadow 0 3 px 6 px rgba(40,18,3,.62), an inset 1 px ring rgba(70,35,10,.36) and a light 0 1 px under it
+    rgba(255,240,205,.6). Drawn three-sliced across (16 px ends), at its own height."""
+    k = 1.8
+    y, x = (np.mgrid[0:h * SS, 0:w * SS] + 0.5) / SS  # px from the texture's top-left
+    m = (h - (15.5 + 6) * k) / 2
+    r = 5 * k
+
+    def box(dx=0.0, dy=0.0, grow=0.0):
+        return cover(rrect_sdf(x - dx, y - dy, m - grow, m - grow, w - m + grow, h - m + grow, r + grow))
+
+    inside = box()
+
+    def inset(dx, dy, blur_px, rgb, alpha, spread=0.0):
+        a = 1.0 - box(dx, dy, -spread)
+        if blur_px:
+            a = blur(a, blur_px / 2 * SS, blur_px / 2 * SS)
+        return hexrgb(rgb), a * inside * alpha
+
+    def outer(dx, dy, blur_px, rgb, alpha, spread=0.0):
+        a = box(dx, dy, spread)
+        if blur_px:
+            a = blur(a, blur_px / 2 * SS, blur_px / 2 * SS)
+        return hexrgb(rgb), a * (1 - inside) * alpha
+
+    if pressed:
+        layers = [outer(0, 1, 0, "fff0cd", 0.6), (hexrgb("5a3714"), inside * 0.27),
+                  inset(0, 3, 6, "281203", 0.62), inset(0, 0, 0, "46230a", 0.36, spread=1)]
+    else:
+        t = np.clip((y - m) / (h - 2 * m), 0, 1)[..., None]
+        fill = hexrgb("fff5d7") * (1 - t) + hexrgb("c8a064") * t
+        layers = [outer(0, 0, 0, "6e461e", 0.24, spread=1), outer(0, 2, 3, "3c1e05", 0.32),
+                  (fill, inside * (0.40 * (1 - t[..., 0]) + 0.12 * t[..., 0])),
+                  inset(0, 1, 0, "fffae6", 0.6), inset(0, -1, 0, "5a3714", 0.25)]
+    pre = np.zeros((h * SS, w * SS, 4))
+    for rgb, a in layers:  # "over", premultiplied
+        rgb = np.asarray(rgb, dtype=float)
+        rgb = rgb if rgb.ndim == 3 else rgb[None, None, :]
+        pre[..., :3] = pre[..., :3] * (1 - a[..., None]) + rgb * a[..., None]
+        pre[..., 3] = pre[..., 3] * (1 - a) + a
+    a = pre[..., 3:4]
+    img = np.concatenate([np.where(a > 1e-6, pre[..., :3] / np.maximum(a, 1e-6), 0.0), a], axis=2)
+    return down(img)
+
+
 def medal_ring(n=64):
     """Codex's bronze medallion ring (tools/art-src/medal_ring.png), averaged down to n px; the icon shows through its
     clear centre."""
@@ -657,6 +709,8 @@ TEXTURES = {
     "SoftShadow": (soft_shadow, 32, 32),
     "RewardHollow": (reward_hollow, 128, 128),
     "RewardWell": (reward_well, 32, 32),
+    "LinkRaised": (lambda: link_plate(False), 64, 48),
+    "LinkPressed": (lambda: link_plate(True), 64, 48),
     "MedalRing": (medal_ring, 64, 64),
     "CountBadge": (count_badge, 64, 64),
     "MapAskQuestie": (lambda: shot("ask_questie"), 540, 342),

@@ -11,21 +11,25 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 21 Dec.
 ## Check fixes (21 Dec): cf960e0, 640ceba
 - Parallel sessions in one checkout: `sync_game.py --apply PATH ...` / `--verify PATH ...`; `prereview.py --read-only`.
 
-## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `42-page-links`
+## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`
 
-## 21 Dec, the user's asks: all built, in game, committed (not pushed)
+## 21 Dec, the user's asks: all built, in game, committed
 - fd3d945 page footer (round 39): one red button bar flush under the page, only with a page; item icons 32.
   Not in game: a choose-one quest.
 - f812a9d quick fixes: reopens on the list; tick column at the rows' end; XP tooltip bar full width, darker; list fades
-  at both ends; Blizzard's list look gone (`ListBz.lua`, `TrackedCheck.tga` stay in the game folder, unloaded).
+  at both ends; Blizzard's list look gone.
 - 40a13ab zone first (round 41, `decisions/zone-first.md`): a gold panel, held at the top; both settings off by default.
   Not in game: the settings rows (stub only).
-- This commit: map clicks (`UI/Frame/MapClick.lua`; `decisions/map-view.md` "Map clicks"): Questie's turn-in and
+- a27ba60: map clicks (`UI/Frame/MapClick.lua`; `decisions/map-view.md` "Map clicks"): Questie's turn-in and
   objective icons open the quest; not in game: Blizzard's pins (none drawn there). Hide the list (round 40,
   `decisions/frame.md`): the map-corner arrow, kept; not in game: the list on the left. Opened in combat
   (`decisions/map-view.md`): no refused action, a dimmed placeholder map till the fight ends; checked in the user's fight.
   Login and map budgets raised for these three.
+- The hide arrow under the chain's drawer (the user's bug, 21 Dec; `ns.LevelMapOver`): in game with a 17-step chain.
+- Chain tabs: whole tab clickable, Rep one total, level 60 stone bar (`chain-overview.md`); in game; not there: a Loss box.
+
+- Page links (round 42, closed; `decisions/page-links.md`): the turn-in in the words, the chain line a raised plate.
 
 ## Next
-- Round 42 (the page's turn-in and chain links): playground, then the user's picks.
+- A second look at the page links: a reimagined playground is being designed; no code until the user picks.
 - The user's review of all of Map mode. Push only when asked.

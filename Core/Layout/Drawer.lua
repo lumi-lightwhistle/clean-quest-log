@@ -84,12 +84,12 @@ L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR 
 		-- full-width rule above and from the foot you see (the footer's seam, or a short drawer's foot line inside it:
 		-- L.mm.chain.edge up; centred, measured in game: the user, 14 Dec 2026), the rule `lead` under the content
 		-- (Logic.TabsH); a `gutter` between boxes with a `vrule` line (`vruleY`, `vruleH`); inline icon `inl`, `inlGap` before its
-		-- digits.
+		-- digits, none when they would leave less than `least` between boxes.
 		over = { rowY = 12, icon = 26, gap = 4, split = 12, divH = 17, max = 6, textGap = 5, wordsY = 7.75, nameY = 1,
 			subY = 14.5, foot = 1, after = 7,
 			before = { labelY = 5.5, label = 92, labelGap = 8, icon = 20, gap = 4, max = 4 },
 			strip = { keyAdv = 11, inkTop = 1.6, inkH = 19.3, gap = 9.5, lead = 13.5, gutter = 12, vrule = 0.9, vruleY = 0.5, vruleH = 22,
-				inl = 10.5, inlGap = 3, moreGap = 3 } },
+				inl = 10.5, inlGap = 3, least = 7 } },
 		-- Route: a leg per `adv`; bead at `railX`, `railY` down (chainBeads at `route` size); a dungeon's swirl `swirl`
 		-- square (the rail stops `swirlStop` short); place at `x`, "You're here" / "Done" at the right (`rightY`,
 		-- `rightRoom`), "Steps a-b" `subY` down; content ends `tail` under the last leg's top.

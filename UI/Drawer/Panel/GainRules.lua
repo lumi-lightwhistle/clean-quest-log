@@ -16,12 +16,16 @@ function Logic.XPLeft(chain)
 end
 
 -- Your XP bar with the chain's XP to come: { level, frac (fill 0-1), ghost (chain's part), up (level-up),
--- from, to (whole percents; up: to is into the next level, whose bar is 1.1 x this one's) }, or nil with no bar or XP.
-function Logic.XPLine(level, cur, max, gain)
-	if not (max and max > 0 and gain and gain > 0) then
+-- from, to (whole percents; up: to is into the next level, whose bar is 1.1 x this one's) }, or nil with no XP.
+-- p: ns.M.player. At the maximum level (p.atMax, the window's bar's own test) { level, capped } alone.
+function Logic.XPLine(p, gain)
+	if not (gain and gain > 0) then
 		return nil
 	end
-	cur = cur or 0
+	local level, cur, max = p.level, p.xp or 0, p.max or 0
+	if p.atMax or max <= 0 then
+		return { level = level, capped = true }
+	end
 	local e = cur + gain
 	local out = { level = level, frac = math.min(1, cur / max), ghost = gain / max, from = math.floor(100 * cur / max + 0.5) }
 	if e >= max then

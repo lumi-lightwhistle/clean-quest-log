@@ -47,6 +47,12 @@ local function inFill(region, x, y, w, h)
 	region:Show()
 end
 
+-- The level 60 stone on t, `w` units wide (the chain panel's XP bar wears it too).
+function ns.XPStone(t, w)
+	t:SetTexture(DIR .. "xp_stone60", "REPEAT", "CLAMP")
+	t:SetTexCoord(0, w / L.xpf.stone, 0, 1)
+end
+
 local function showText(Y)
 	Y.text:SetShown(Y.hover and true or false)
 end
@@ -266,8 +272,7 @@ function ns.RenderXPF()
 			inFill(Y.glass, x, G.y * px, w, G.h * px)
 		end
 	else
-		Y.stone:SetTexture(DIR .. "xp_stone60", "REPEAT", "CLAMP")
-		Y.stone:SetTexCoord(0, (bw + 2 * k) / X.stone, 0, 1)
+		ns.XPStone(Y.stone, bw + 2 * k)
 		inFill(Y.stone, -k, 0, bw + 2 * k, P.f)
 	end
 	local s = {}

@@ -1,5 +1,5 @@
--- Clean Quest Log: the page's pure rules, no frames: CSS margin collapsing (Collapse, Stack) and the pinned rewards'
--- heights and step-down (RwPinMax, RwWrapH, RwPinPick). ns.RenderPage stacks the page with Logic.Stack, so tests/test_stack.lua checks what runs.
+-- Clean Quest Log: the page's pure rules, no frames: CSS margin collapsing (Collapse, Stack), the pinned rewards'
+-- heights and step-down (RwPinMax, RwWrapH, RwPinPick) and where the turn-in sits in the objective (TurninWords). ns.RenderPage stacks the page with Logic.Stack, so tests/test_stack.lua checks what runs.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -38,6 +38,31 @@ function Logic.Stack(blocks, padTop, padBottom, place, ctx)
 		prevMB = b.mb or 0
 	end
 	return tops, y + (prevMB or 0) + (padBottom or 0)
+end
+
+----------------------------------------
+-- The turn-in in the objective's words (round 42, the user's pick "In the words", 21 Dec 2026)
+----------------------------------------
+-- Where the objective names the turn-in (the whole name, as words, in any case) that name is the link; else
+-- "Turn in to <name>." follows the objective (with a full stop of its own when it has none), or is the objective when
+-- the quest has none. Returns the text before the link, the link (as written), the text after.
+function Logic.TurninWords(obj, name)
+	obj = ((obj or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+	if obj ~= "" then
+		local lo, ln, i = obj:lower(), name:lower(), 1
+		while ln ~= "" do
+			local s, e = lo:find(ln, i, true)
+			if not s then
+				break
+			end
+			if not lo:sub(s - 1, s - 1):match("%w") and not lo:sub(e + 1, e + 1):match("%w") then
+				return obj:sub(1, s - 1), obj:sub(s, e), obj:sub(e + 1)
+			end
+			i = s + 1
+		end
+		return obj .. (obj:match("[%.!?]$") and "" or ".") .. " Turn in to ", name, "."
+	end
+	return "Turn in to ", name, "."
 end
 
 ----------------------------------------

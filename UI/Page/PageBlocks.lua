@@ -174,7 +174,11 @@ function K.AddChips(ctx)
 	end
 end
 
+-- The objective; with the turn-in known it holds it in its words (PageLinks.lua), even with no objective of its own.
 local function objective(ctx, top)
+	if ctx.turnin then
+		return K.PlaceTurninPara(ctx, ctx.B.objective, top)
+	end
 	return K.FirstPara(ctx, ctx.B.objective, top, ctx.e.obj)
 end
 
@@ -198,7 +202,7 @@ end
 
 function K.AddGoals(ctx)
 	local q, e = ctx.q, ctx.e
-	if e.obj and e.obj ~= "" then
+	if (e.obj and e.obj ~= "") or ctx.turnin then
 		K.Add(ctx, BM.objective.mt, BM.objective.mb, objective, "objective")
 	end
 	local goals = {}

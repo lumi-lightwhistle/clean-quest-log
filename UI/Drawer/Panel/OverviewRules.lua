@@ -294,35 +294,24 @@ end
 ----------------------------------------
 -- The Overview's number strip
 ----------------------------------------
--- The boxes, at most 4: XP, Rep (biggest gain; more: other gains), Loss (red), the dungeons (or zones), Levels.
+-- The boxes, at most 4: XP, Rep (every gain summed; the user, 21 Dec 2026: "a complete total"), Loss (every loss
+-- summed, red; never netted off the gains), the dungeons (or zones), Levels. The factions are in the box's hover.
 -- o: { xp, rep = { { name, amount } }, places = Logic.ChainPlaces, levels = { lo, hi } }. A box: { key, label, text,
--- icon ("xp", "rep", "Dungeon" or "Raid"), more (+N), red }.
+-- icon ("xp", "rep", "Dungeon" or "Raid"), red }.
 function Logic.OverviewStrip(o)
 	local out = {}
 	if o.xp and o.xp > 0 then
 		out[#out + 1] = { key = "xp", label = "XP", text = Logic.Fmt(o.xp), icon = "xp" }
 	end
-	local gain, loss = {}, {}
+	local gain, loss = 0, 0
 	for _, e in ipairs(o.rep or {}) do
-		if e.amount > 0 then
-			gain[#gain + 1] = e
-		elseif e.amount < 0 then
-			loss[#loss + 1] = e
-		end
+		gain, loss = gain + math.max(e.amount, 0), loss + math.min(e.amount, 0)
 	end
-	table.sort(gain, function(a, b)
-		return a.amount > b.amount
-	end)
-	table.sort(loss, function(a, b)
-		return a.amount < b.amount
-	end)
-	if #gain > 0 then
-		out[#out + 1] = { key = "rep", label = "Rep", text = Logic.Signed(gain[1].amount), icon = "rep",
-			more = #gain > 1 and #gain - 1 or nil }
+	if gain > 0 then
+		out[#out + 1] = { key = "rep", label = "Rep", text = Logic.Signed(gain), icon = "rep" }
 	end
-	if #loss > 0 then
-		out[#out + 1] = { key = "loss", label = "Loss", text = Logic.Signed(loss[1].amount), icon = "rep",
-			more = #loss > 1 and #loss - 1 or nil, red = true }
+	if loss < 0 then
+		out[#out + 1] = { key = "loss", label = "Loss", text = Logic.Signed(loss), icon = "rep", red = true }
 	end
 	local dungeons, zones, raid = {}, {}, false
 	for _, p in ipairs(o.places or {}) do
@@ -361,11 +350,25 @@ function Logic.ChainLevels(chain)
 	return lo and { lo, hi } or nil
 end
 
--- Where each box starts: widths[i] wide, `gutter` between, spare room shared by the boxes. Returns the left edges.
-function Logic.StripX(widths, room, gutter, x0)
-	local n, tot = #widths, 0
+local function sum(widths)
+	local tot = 0
 	for _, w in ipairs(widths) do
 		tot = tot + w
+	end
+	return tot
+end
+
+-- Whether boxes this wide leave less than `least` between them in `room`.
+function Logic.StripTight(widths, room, least)
+	return sum(widths) + least * (#widths - 1) > room
+end
+
+-- Where each box starts: widths[i] wide, `gutter` between, spare room shared by the boxes; too little room: the
+-- gutters share what is left. Returns the left edges and the gutter.
+function Logic.StripX(widths, room, gutter, x0)
+	local n, tot = #widths, sum(widths)
+	if n > 1 then
+		gutter = math.max(0, math.min(gutter, (room - tot) / (n - 1)))
 	end
 	local extra = n > 0 and (room - tot - gutter * (n - 1)) / n or 0
 	local xs, x = {}, x0 or 0
@@ -373,5 +376,5 @@ function Logic.StripX(widths, room, gutter, x0)
 		xs[i] = x
 		x = x + w + extra + gutter
 	end
-	return xs
+	return xs, gutter
 end

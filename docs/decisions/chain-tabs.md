@@ -118,3 +118,5 @@ superseded page).
   "a slither bigger" with the second line kept: on the scale that is body (12), the user's pick over an off-scale 11.25.
 
 ## The Overview's middle (17 Dec 2026): `chain-overview.md` (round 42, Showcase; supersedes O8's lead and "Along the way")
+
+## The whole tab clickable, Rep as one total, the maximum level's XP bar (21 Dec 2026): `chain-overview.md`

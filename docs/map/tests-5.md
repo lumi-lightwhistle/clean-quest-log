@@ -70,7 +70,7 @@ options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the moc
 - L614 a value that hides the slider during the press stops the drag cleanly: no handler left running
 - L633 the settings window's X and Done shut it; pointing at them lights them, leaving puts them back
 
-### tests/test_overview.lua (1020 lines, 21 tests)
+### tests/test_overview.lua (1168 lines, 23 tests)
 overview: the chain panel's tabs, pure rules (the chain overview round, picked 13 Dec 2026: Overview O8, Route R2, Rewards W1, XP & rep G1;
   ..\CQL-session-prompts\24-chain-overview\BUILD-PLAN.md): where a step takes you, the route's legs (the mock's three chains: The Haunted Isle, The Missing...
 - L47 Logic.Legs: a leg each time the chain moves you; a step that moves you joins both (the mock's three chains)
@@ -80,30 +80,32 @@ overview: the chain panel's tabs, pure rules (the chain overview round, picked 1
 - L128 Logic.ChoiceWords / ItemKind: the words beside a reward (Just the choice), one item's type line
 - L149 Logic.RewardGroups / LeadReward / LeadLine: the end's reward leads, else the last; the others before it
 - L185 Logic.OverviewStrip: XP, Rep, Loss, the dungeons (Instances with a raid) else zones, Levels; at most 4
-- L214 Logic.StripX: boxes as wide as their words, a 12 gutter, the room left over shared to the boxes
-- L224 Logic.XPLine / XPLeft: P% -> Q%, or up a level and how far in; the XP from your step on
-- L241 Logic.StandAfter / RepLeft / StandRows: a new standing first, then the biggest; the rest on one line
-- L362 the tabs: a chain with nothing picked is Overview · Route · Rewards · XP & Rep, no counts; the pick saved
-- L417 Overview, no reward known: the line alone; the strip on the foot (icons, gutters, the room shared, hovers)
-- L486 Overview (Showcase, round 42): Final reward over its icons; one item's name and type; a choice's words alone; Earlier rewards (none, four, then +N)
-- L673 Overview reward icons: the game's modified click (Shift links, Ctrl tries on); an item not loaded yet is asked for
-- L727 Rewards tab icons take the game's modified click too
-- L746 Overview: the database can't tell (One or more, its hover); a lead before the end; the game's instant type
-- L782 Route: a leg each time the chain moves you, beads on a rail; a dungeon's leg is the swirl; hovers
-- L856 Rewards: a row per step that gives items; opens at your step; the wheel and the tab keep or reset the scroll
-- L921 XP & rep: your level and XP bar with the chain's XP to come; your standings, a new one first
-- L971 no tabs in any other state: a picked step, the turn-in, a quest with no chain; the tabs fade with the card
-- L998 the dungeon swirl everywhere: the panel's chip and the page's tag draw the game's atlas, 1.4 x their box
+- L215 Logic.StripX: boxes as wide as their words, a 12 gutter, the room left over shared to the boxes
+- L230 Logic.XPLine / XPLeft: P% -> Q%, or up a level and how far in; the XP from your step on
+- L253 Logic.StandAfter / RepLeft / StandRows: a new standing first, then the biggest; the rest on one line
+- L374 the tabs: a chain with nothing picked is Overview · Route · Rewards · XP & Rep, no counts; the pick saved
+- L441 Overview, no reward known: the line alone; the strip on the foot (icons, gutters, the room shared, hovers)
+- L529 Overview's strip fits: clear room each side of every rule in the widest rows (the user, 21 Dec 2026)
+- L589 Overview (Showcase, round 42): Final reward over its icons; one item's name and type; a choice's words alone; Earlier rewards (none, four, then +N)
+- L776 Overview reward icons: the game's modified click (Shift links, Ctrl tries on); an item not loaded yet is asked for
+- L830 Rewards tab icons take the game's modified click too
+- L849 Overview: the database can't tell (One or more, its hover); a lead before the end; the game's instant type
+- L885 Route: a leg each time the chain moves you, beads on a rail; a dungeon's leg is the swirl; hovers
+- L959 Rewards: a row per step that gives items; opens at your step; the wheel and the tab keep or reset the scroll
+- L1024 XP & rep: your level and XP bar with the chain's XP to come; your standings, a new one first
+- L1072 XP & rep at the maximum level: the window's bar's grey stone, full; Maximum level; no percentage, no XP to come
+- L1119 no tabs in any other state: a picked step, the turn-in, a quest with no chain; the tabs fade with the card
+- L1146 the dungeon swirl everywhere: the panel's chip and the page's tag draw the game's atlas, 1.4 x their box
 
-### tests/test_pagefx.lua (348 lines, 9 tests)
+### tests/test_pagefx.lua (352 lines, 9 tests)
 pagefx: the page's ink against the mock (index.html 263-268; tests/fixtures/boxes.lua, measured with both on): ink rules (the title 9 taller with the knot and
   its lines in a band at its bottom; a rule after each heading to an end diamond; always drawn since 17 Dec 2026) and the drop cap idea...
 - L88 ink rules under the title: a hairline the full width, 4 under it; the block grows by 4.7
 - L108 ink rules after headings: as written in ink, a hairline the full width 3 under the line
 - L145 drop cap: the objective's first letter across two lines, the words beside it, the rest full width
-- L203 drop cap off: the plain paragraph; on again: the letter
-- L216 drop cap: the first description paragraph when there's no objective; short, quoted and odd starts
-- L259 the rules and drop cap draw in the page's scrolling content, over the parchment
-- L282 the foot fades while there is more below: the pane's art cut to the strip, clear at the top
-- L305 the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page
-- L325 the scroll bars fade in softly and are gone at once when the pointer leaves
+- L206 drop cap off: the plain paragraph; on again: the letter
+- L220 drop cap: the first description paragraph when there's no objective; short, quoted and odd starts
+- L263 the rules and drop cap draw in the page's scrolling content, over the parchment
+- L286 the foot fades while there is more below: the pane's art cut to the strip, clear at the top
+- L309 the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page
+- L329 the scroll bars fade in softly and are gone at once when the pointer leaves

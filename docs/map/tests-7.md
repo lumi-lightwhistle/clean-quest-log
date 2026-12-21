@@ -39,17 +39,19 @@ tray: the selection panel (the design round's P3 "Card", dr.js P3() and panel();
 - L663 a pick's X lets the step or the place go; none on the chain's tabs or a quest with nothing picked
 - L685 the turn-in picked: every reputation the quest gives, a line each, named by the game's C_Reputation
 
-### tests/test_turnin.lua (193 lines, 8 tests)
-turnin: the page's "Turn in" line (.meta, renderPage 604) from Questie: its text, its key and value placed as the mock's, the gaps around it and around the
-  chain link (an inline-block in its own line box), and Questie missing or not ready (no line, no chain, the drawer's gate shut) until it...
-- L56 turn-in line (6184): text, key and value placed as the mock's, gaps around it and the chain link
-- L101 turn-in after goals, no chain (92069): gaps 6 above, 14 below to the heading
-- L113 a turn-in too long for one line wraps as one string, the icon on its left
-- L128 a quest turned in at an object: the object's name and place, through either data path
-- L143 an NPC turn-in wins over an object; an NPC the database doesn't know falls back to the object
-- L159 Questie's module without GetObject: an object turn-in has no place, never the NPC with that ID
-- L173 no Questie: no turn-in line, no chain link, the drawer's gate shut
-- L182 Questie not ready: nothing from it, then one re-render when it becomes ready
+### tests/test_turnin.lua (237 lines, 10 tests)
+turnin: the turn-in in the objective's words (round 42, the user's "In the words", 21 Dec 2026) from Questie: the NPC's name in the objective is the link, else
+  "Turn in to <name>." follows it (or is the objective); the link laid where the words put it (button, underline), never broken; Questie...
+- L103 the turn-in in the objective's words (6184): the NPC's name the link, blue, the map icon after it
+- L121 the turn-in in the words after goals, no chain (92069): Ogtinc the link
+- L131 where the words name the turn-in: the whole name, any case; else it follows, or is, the objective
+- L146 a turn-in the words don't name follows them, its name never broken across lines
+- L162 no objective: "Turn in to <name>." is the paragraph
+- L171 a quest turned in at an object: the object's name and place, through either data path
+- L186 an NPC turn-in wins over an object; an NPC the database doesn't know falls back to the object
+- L202 Questie's module without GetObject: an object turn-in has no place, never the NPC with that ID
+- L216 no Questie: no turn-in link, no chain link, the drawer's gate shut
+- L226 Questie not ready: nothing from it, then one re-render when it becomes ready
 
 ### tests/test_window.lua (173 lines, 7 tests)
 window: the window's own chrome, clicked: the title's X shuts it all, the lock, dragging the window by its title (unlocked only; the place kept), the toast's

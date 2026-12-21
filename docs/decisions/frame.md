@@ -105,6 +105,9 @@ arrow should be pointing right".
 - Hidden: the panel and C1's seam go, the window is the map's width (709.2), the map stays put on screen; saved
   (`db.listHidden`, `Settings/MapChoice.lua`), kept by Reset to defaults. A tracker click, OpenQuest or a chain's page
   brings the list back with the page, saved. The XP bar: `xp-bar.md`.
+- Under the chain (the user, 21 Dec 2026: "It should be underneath the quest chain frame"): the arrow sits just over
+  the layer over the map (`ns.LevelMapOver`), the drawer, its panel and edge over it, so a drawer as tall as the map hides
+  it and takes its clicks; the corner shadow is on the layer's own frame, under all of them.
 
 ## Map mode's window as one piece: Esc and layering (14 Dec 2026)
 - Layering: the window, the docked map and the layer over it (`F.mmOver`) share the window's strata (MEDIUM); the

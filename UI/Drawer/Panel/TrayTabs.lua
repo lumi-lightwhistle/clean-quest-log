@@ -122,7 +122,9 @@ end
 ----------------------------------------
 -- Spread across the rule: the first label `out` in from its left end, the last `out` in from its right, the gaps
 -- even, the rule's ends square as the gold's (the user, 14 Dec 2026: the same room each side); a panel too narrow
--- for `gapMin` starts at `padL`. Labels only, no counts (the user, 14 Dec 2026).
+-- for `gapMin` starts at `padL`. Labels only, no counts (the user, 14 Dec 2026). A tab's button is its whole cell (the
+-- user, 21 Dec 2026): from the panel's top to the rule's foot, meeting the next tab in the middle of the gap, the
+-- first and last out to the panel's edges.
 local function drawStrip(cur)
 	local T, TB = L.tray, L.tray.tabs
 	local ws, sum = {}, 0
@@ -139,14 +141,17 @@ local function drawStrip(cur)
 	if gap < TB.gapMin then
 		gap, x = TB.gapMin, T.padL
 	end
-	for i, t in ipairs(TABS) do
+	local x0 = 0 -- where the tab's cell starts
+	for i in ipairs(TABS) do
 		local b = F.tabButtons[i]
 		local on, w = b.on, ws[i]
 		local c = on and C.gold or C.trayLabel
 		b.fs:SetTextColor(c[1], c[2], c[3])
 		b.fs:ClearAllPoints()
 		b.fs:SetPoint("TOPLEFT", F.trayTabs, "TOPLEFT", U(x), -U(TB.y))
-		ns.Place(b, F.trayTabs, x - 2, TB.y - 3, w + 4, TB.font + 6)
+		local x1 = i < #TABS and x + w + gap / 2 or T.w
+		ns.Place(b, F.trayTabs, x0, 0, x1 - x0, TB.ruleY + T.rule.h)
+		x0 = x1
 		if on then
 			ns.Place(F.tabLine, F.trayTabs, x - TB.out, TB.ruleY, w + 2 * TB.out, T.rule.h)
 		end
@@ -182,7 +187,8 @@ local function tabData(chain, rw)
 	for _, pl in ipairs(places) do
 		raid = raid or pl.k == 2
 	end
-	local xpLeft = Logic.XPLeft(chain)
+	local xp, xpLeft = rw.xp or Logic.ChainXP(chain), Logic.XPLeft(chain)
+	local you = ns.M.player -- as the window's bar reads it, its maximum level too
 	local rep = {}
 	for _, e in ipairs(rw.rep or {}) do
 		if K.RealFaction(e.id) then
@@ -190,10 +196,8 @@ local function tabData(chain, rw)
 		end
 	end
 	return { chain = chain, steps = steps, places = places, groups = groups, count = count, total = chain.total,
-		cur = chain.current, xp = rw.xp or Logic.ChainXP(chain), xpLeft = xpLeft, rep = rep, raid = raid,
-		levels = Logic.ChainLevels(chain),
-		xpLine = Logic.XPLine(UnitLevel("player"), UnitXP and UnitXP("player"), UnitXPMax and UnitXPMax("player"),
-			xpLeft) }
+		cur = chain.current, xp = xp, xpLeft = xpLeft, rep = rep, raid = raid, levels = Logic.ChainLevels(chain),
+		xpLine = Logic.XPLine(you, you.atMax and xp or xpLeft) }
 end
 
 -- An item drawn without its name has loaded (Forever's cache answers late): redraw.

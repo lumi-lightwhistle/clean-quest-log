@@ -194,8 +194,11 @@ T.test("drop cap: the objective's first letter across two lines, the words besid
 	near(rest.x, p0.x, "rest x")
 	near(rest.y, top + ob.top + 2 * lh + (lh - size) / 2, "rest y")
 	near(P.capRest:GetWidth(), L.ps.contentW, "rest width")
-	T.eq(P.cap:GetText() .. P.capLines[1]:GetText() .. " " .. P.capLines[2]:GetText() .. " " .. P.capRest:GetText(), text)
-	near(ob.h, 3 * lh, "two lines beside the letter + the rest")
+	-- the turn-in's name in the words is its link (tests/test_turnin.lua): read without its colour and icon
+	local read = P.cap:GetText() .. P.capLines[1]:GetText() .. " " .. P.capLines[2]:GetText() .. " " .. P.capRest:GetText()
+	T.eq((read:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\n", " "):gsub("  +", " "):gsub(" %.", ".")), text)
+	local restLines = select(2, P.capRest:GetText():gsub("\n", "")) + 1 -- laid here, the stub's 7 a character
+	near(ob.h, (2 + restLines) * lh, "two lines beside the letter + the rest")
 	-- only the first paragraph: the description's are plain
 	T.ok(P.paras[1]:IsShown() and P.paras[1]:GetText():find("^The only information"), "description plain")
 end)
@@ -208,7 +211,8 @@ T.test("drop cap off: the plain paragraph; on again: the letter", function()
 	T.eq(P.objective:GetText():sub(1, 6), "Travel")
 	T.ok(not P.cap:IsShown() and not P.capLines[1]:IsShown() and not P.capLines[2]:IsShown()
 		and not P.capRest:IsShown(), "no drop-cap parts")
-	near(blocks(ns).objective.h, ns.Type.adv.reading, "one stub line")
+	local lines = select(2, P.objective:GetText():gsub("\n", "")) + 1 -- laid line by line, with the turn-in in its words
+	near(blocks(ns).objective.h, lines * ns.Type.adv.reading, "its lines")
 	ns.SetIdea("dropcap", true)
 	T.ok(P.cap:IsShown() and not P.objective:IsShown(), "the letter back")
 end)

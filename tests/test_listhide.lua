@@ -80,7 +80,7 @@ T.test("the arrow hides the list: the window the map's width, the panel and C1's
 	checkPasses(ns)
 end)
 
-T.test("its place: the map's foot corner by the panel, over Blizzard's corner shadow; over the chain's drawer", function()
+T.test("its place: the map's foot corner by the panel, over Blizzard's corner shadow; under the chain's drawer", function()
 	local ns = open()
 	local L, F = ns.Layout, ns.F
 	local m, H = L.mmBox.map, L.mm.hide
@@ -93,11 +93,60 @@ T.test("its place: the map's foot corner by the panel, over Blizzard's corner sh
 	T.near((s.x + s.w) / u, m.x + m.w, TOL, "the shadow's corner on the map's")
 	T.near((s.y + s.h) / u, m.y + m.h, TOL)
 	T.eq(F.listToggle:GetParent(), F.mmOver, "over the docked map")
-	T.ok(F.listToggle:GetFrameLevel() > F.mmEdge:GetFrameLevel(), "over the drawer and its edge")
+	T.ok(F.listToggle:GetFrameLevel() < F.drawer:GetFrameLevel(), "under the drawer")
 	T.eq(F.listToggle._pushed:GetTexture(), "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Down", "Blizzard's pressed art")
 	F.listToggle:Click()
 	b = T.box(ns, F.listToggle)
 	T.near(b.x / u + b.w / u / 2, m.x + m.w - H.x, TOL, "hidden: the same place")
+end)
+
+-- The chain's drawer over the arrow and its shadow (the user, 21 Dec 2026: "It should be underneath the quest chain
+-- frame"): every frame of the drawer, its panel and edge above the arrow; the shadow on the layer's own frame, under
+-- them; the arrow still over the layer (so over the map) and the drawer taking the mouse where it covers it.
+local function lowest(frame)
+	local n = frame:GetFrameLevel()
+	for _, child in ipairs({ frame:GetChildren() }) do
+		n = math.min(n, lowest(child))
+	end
+	return n
+end
+
+local function drawerOver(ns, how)
+	local F = ns.F
+	T.ok(ns.DrawerIsOpen() and F.drawer:IsVisible(), how .. ": the drawer open")
+	local b = F.listToggle:GetFrameLevel()
+	for _, k in ipairs({ "drawer", "tray", "mmEdge" }) do
+		T.ok(lowest(F[k]) > b, how .. ": the drawer's " .. k .. " over the arrow")
+	end
+	T.eq(F.listShadow:GetParent(), F.mmOver, how .. ": the shadow on the layer's own frame")
+	T.ok(b > F.mmOver:GetFrameLevel(), how .. ": the arrow over the layer, so over the map")
+	T.ok(F.drawer:IsMouseEnabled(), how .. ": the drawer takes the clicks over it")
+end
+
+T.test("the chain's drawer lies over the arrow and its shadow, however it opens; the arrow back when it shuts", function()
+	local ns = open(nil, 6184)
+	local F = ns.F
+	ns.HideChain()
+	T.eq(ns.DrawerIsOpen(), false)
+	T.ok(F.listToggle:IsVisible(), "shut: the arrow shows")
+	ns.ShowChain()
+	drawerOver(ns, "the page's chain line, the row menu")
+	ns.ApplyLevels()
+	ns.Stack(true)
+	drawerOver(ns, "new levels and a raise")
+	F.listToggle:Click()
+	drawerOver(ns, "hidden while open")
+	F.listToggle:Click()
+	drawerOver(ns, "shown again while open")
+	ns.HideChain()
+	ns.SetAutoChain(true)
+	ns.PickQuest(6184)
+	drawerOver(ns, "Auto-open chains")
+	ns = open({ mapSide = "left" }, 6184)
+	ns.ShowChain()
+	drawerOver(ns, "the list on the left")
+	ns.HideChain()
+	T.ok(ns.F.listToggle:IsVisible(), "shut again: the arrow shows")
 end)
 
 T.test("its tooltip says what a click does, and changes under the pointer", function()

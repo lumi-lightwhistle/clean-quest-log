@@ -32,7 +32,7 @@ party pill (`Party.fake`). Decisions: `docs/decisions/list.md`, `docs/decisions/
 `ReadAloud.lua`, `PageLinks.lua` (turn-in, chain links), `PagePlate.lua` (pinned rewards' plate and well);
 `Data/Spoken.lua`. `ns.RenderPage`, `ns.ScrollPage`, `ns.MoneyText`; kit `ns.PageKit`. Owns
 `S.pageOff`. Suites pagefx, stack, turnin, spoken, details, looks. In game: goals and rewards; a long page.
-Decisions: `docs/decisions/page.md`, `docs/decisions/page-rewards.md`.
+Decisions: `docs/decisions/page.md`, `docs/decisions/page-rewards.md`, `docs/decisions/page-links.md`.
 
 **Footer / XP bar**: the XP bar in the window's foot, its tooltip; Abandon / Track / Share on the page's strip.
 `UI/Footer/XPRules.lua` (pure), `XPBar.lua`, `XPTips.lua`, `Buttons.lua`; `Data/QuestActions.lua`. `ns.RenderXP`,

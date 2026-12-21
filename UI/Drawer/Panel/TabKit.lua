@@ -17,6 +17,9 @@ local MAKE = {
 	solid = function(parent)
 		return parent:CreateTexture(nil, "ARTWORK")
 	end,
+	stone = function(parent)
+		return parent:CreateTexture(nil, "ARTWORK", nil, 0)
+	end,
 	icon = function(parent)
 		return parent:CreateTexture(nil, "ARTWORK", nil, 1)
 	end,

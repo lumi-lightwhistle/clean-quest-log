@@ -187,7 +187,7 @@ T.test("Logic.OverviewStrip: XP, Rep, Loss, the dungeons (Instances with a raid)
 	local function labels(boxes)
 		local out = {}
 		for _, b in ipairs(boxes) do
-			out[#out + 1] = b.label .. "=" .. b.text .. (b.more and ("+" .. b.more) or "")
+			out[#out + 1] = b.label .. "=" .. b.text
 		end
 		return table.concat(out, " ")
 	end
@@ -197,7 +197,8 @@ T.test("Logic.OverviewStrip: XP, Rep, Loss, the dungeons (Instances with a raid)
 	local rep = { { name = "A", amount = 150 }, { name = "B", amount = 350 }, { name = "C", amount = -25 },
 		{ name = "D", amount = -100 } }
 	T.eq(labels(Logic.OverviewStrip({ xp = 87250, rep = rep, places = { zone("X"), { name = "BRD", k = 1 } },
-		levels = { 54, 60 } })), "XP=87,250 Rep=+350+1 Loss=-100+1 Dungeon=1", "a loss shows; four boxes, levels cut")
+		levels = { 54, 60 } })), "XP=87,250 Rep=+500 Loss=-125 Dungeon=1",
+		"every gain summed, every loss summed, never netted off (the user, 21 Dec 2026); four boxes, levels cut")
 	local b = Logic.OverviewStrip({ xp = 10, rep = rep })
 	T.eq(b[3].red, true, "the loss in red")
 	T.eq(b[3].icon, "rep")
@@ -219,21 +220,32 @@ T.test("Logic.StripX: boxes as wide as their words, a 12 gutter, the room left o
 	T.near(xs[2], 10 + 30 + extra + 12, 1e-9)
 	T.near(xs[3], xs[2] + 20 + extra + 12, 1e-9)
 	T.near(xs[3] + 40 + extra, 244.6, 1e-9, "the last box ends at the right edge")
+	local tight, g = Logic.StripX({ 60, 60, 60 }, 200, 12, 10)
+	T.near(g, 10, 1e-9, "too little room for 12: the gutters share what is left")
+	T.same(tight, { 10, 80, 150 }, "no box over the next one's rule")
+	T.eq(Logic.StripTight({ 60, 60, 60 }, 200, 8), false)
+	T.eq(Logic.StripTight({ 60, 60, 65 }, 200, 8), true, "under 8 between boxes")
 end)
 
 T.test("Logic.XPLine / XPLeft: P% -> Q%, or up a level and how far in; the XP from your step on", function()
 	local Logic = T.Load().Logic
-	local x = Logic.XPLine(33, 20100, 55800, 10950)
+	local function me(level, xp, max, atMax)
+		return { level = level, xp = xp, max = max, atMax = atMax }
+	end
+	local x = Logic.XPLine(me(33, 20100, 55800), 10950)
 	T.eq(x.up, nil)
 	T.eq(x.from, 36)
 	T.eq(x.to, 56)
 	T.near(x.frac, 20100 / 55800, 1e-9)
 	T.near(x.ghost, 10950 / 55800, 1e-9)
-	x = Logic.XPLine(20, 20000, 25200, 8000)
+	x = Logic.XPLine(me(20, 20000, 25200), 8000)
 	T.eq(x.up, true)
 	T.eq(x.to, math.floor(100 * 2800 / (25200 * 1.1) + 0.5))
-	T.eq(Logic.XPLine(60, 0, 0, 500), nil, "no bar (level 60)")
-	T.eq(Logic.XPLine(20, 10, 100, 0), nil, "no XP to come")
+	T.same(Logic.XPLine(me(60, 5000, 197800, true), 500), { level = 60, capped = true },
+		"the maximum level: no percentages, nothing to come (the user, 21 Dec 2026)")
+	T.same(Logic.XPLine(me(60, 0, 0), 500), { level = 60, capped = true }, "no bar: the same")
+	T.eq(Logic.XPLine(me(20, 10, 100), 0), nil, "no XP to come")
+	T.eq(Logic.XPLine(me(60, 0, 0, true), 0), nil, "a chain with no XP: no row")
 	T.eq(Logic.XPLeft({ current = 2, rows = { { step = 1, xp = 100 }, { step = 2, xp = 50 }, { step = 3 },
 		{ step = 4, xp = 7 } } }), 57)
 end)
@@ -397,6 +409,18 @@ T.test("the tabs: a chain with nothing picked is Overview · Route · Rewards ·
 	T.near(box(F.tabArea, F.trayCard).h, 100, 0.01, "100 high")
 	T.ok(F.tabOver:IsShown())
 	T.eq(F.tabArea:IsShown(), false)
+	local edge = 0
+	for i = 1, 4 do -- the whole tab is its button (the user, 21 Dec 2026: "not just the text")
+		local c, w = box(b[i], F.trayCard), box(b[i].fs, F.trayCard)
+		T.near(c.x, edge, 0.01, "tab " .. i .. " starts where the last one ends: no dead gap")
+		T.near(c.y, 0, 0.01, "from the panel's top")
+		T.near(c.h, 21 + 1.111, 0.01, "to the rule's foot")
+		T.ok(c.x < w.x and c.x + c.w > w.x + w.w, "room both sides of its words")
+		edge = c.x + c.w
+	end
+	T.near(edge, T0.w, 0.01, "the last tab out to the panel's right edge")
+	T.near(box(b[2], F.trayCard).x, (t1.x + t1.w + t2.x) / 2, 0.01, "neighbours meet in the middle of the gap")
+	T.ok(box(F.tabArea, F.trayCard).y >= 22.111, "the lists' body, its thumb and hovers are under the tabs")
 	WOW.RunScript(b[2], "OnEnter")
 	rgb(b[2].fs, { 1, 1, 1 }, "hover: white")
 	WOW.RunScript(b[2], "OnLeave")
@@ -420,8 +444,8 @@ T.test("Overview, no reward known: the line alone; the strip on the foot (icons,
 	T.same(texts(F.tabOverPool), { "6 steps" .. DOT .. "you're on 3" }, "the line")
 	local first = textFs(F.tabOverPool, "6 steps" .. DOT .. "you're on 3")
 	local p = F.tabStripPool -- the strip: its own frame over the foot you see
-	T.same(texts(p), { "XP", "31,120", "REP", "+110", "+1", "ZONES", "2", "LEVELS", "60" },
-		"XP, the biggest faction (+1 more), the zones (no dungeon), levels")
+	T.same(texts(p), { "XP", "31,120", "REP", "+185", "ZONES", "2", "LEVELS", "60" },
+		"XP, every faction's gain in one total (the user, 21 Dec 2026), the zones (no dungeon), levels")
 	T.near(box(first, F.tabOver).y, 2, 0.01)
 	T.near(box(first, F.tabOver).x, 10, 0.01)
 	rgb(first, C.trayText)
@@ -429,7 +453,7 @@ T.test("Overview, no reward known: the line alone; the strip on the foot (icons,
 	for _, s in ipairs({ "XP", "REP", "ZONES", "LEVELS" }) do
 		labels[#labels + 1] = box(textFs(p, s), F.tabOver)
 	end
-	for _, s in ipairs({ "31,120", "+110", "2", "60" }) do
+	for _, s in ipairs({ "31,120", "+185", "2", "60" }) do
 		nums[#nums + 1] = box(textFs(p, s), F.tabOver)
 	end
 	for i = 1, 4 do
@@ -440,7 +464,6 @@ T.test("Overview, no reward known: the line alone; the strip on the foot (icons,
 	end
 	rgb(textFs(p, "XP"), C.trayLabel, "labels in the label colour")
 	rgb(textFs(p, "31,120"), { 1, 1, 1 }, "numbers white")
-	rgb(textFs(p, "+1"), C.trayLabel, "+N more factions in the label colour")
 	local icons = used(p, "icon")
 	T.eq(#icons, 2)
 	T.eq(icons[1]:GetTexture(), "Interface\\Icons\\XP_Icon")
@@ -452,7 +475,7 @@ T.test("Overview, no reward known: the line alone; the strip on the foot (icons,
 	T.near(nums[1].x, 10 + 10.5 + 3, 0.01, "3 between the icon and the digits")
 	local widths = {}
 	widths[1] = math.max(labels[1].w, 13.5 + nums[1].w)
-	widths[2] = math.max(labels[2].w, 13.5 + nums[2].w + 3 + box(textFs(p, "+1"), F.tabOver).w)
+	widths[2] = math.max(labels[2].w, 13.5 + nums[2].w)
 	widths[3] = math.max(labels[3].w, nums[3].w)
 	widths[4] = math.max(labels[4].w, nums[4].w)
 	local xs = Logic.StripX(widths, (ns.Layout.wing.w - 20), 12, 10)
@@ -477,10 +500,90 @@ T.test("Overview, no reward known: the line alone; the strip on the foot (icons,
 	T.ok(GameTooltip:IsOwned(hits[1]))
 	T.eq(WOW.tooltip.lines[1].text, "Experience")
 	WOW.RunScript(hits[1], "OnLeave")
+	WOW.RunScript(hits[2], "OnEnter")
+	T.eq(WOW.tooltip.lines[1].text, "Reputation from the whole chain")
+	T.eq(#WOW.tooltip.lines, 3, "the total's breakdown: every faction (Alliance, a header, in neither)")
+	T.ok(WOW.tooltip.lines[2].text:find("^Ironforge"))
+	T.eq(WOW.tooltip.lines[2].right, "+110")
+	T.ok(WOW.tooltip.lines[3].text:find("^Stormwind"))
+	T.eq(WOW.tooltip.lines[3].right, "+75")
+	WOW.RunScript(hits[2], "OnLeave")
 	WOW.RunScript(hits[3], "OnEnter")
 	T.eq(WOW.tooltip.lines[1].text, "Zones")
 	T.eq(WOW.tooltip.lines[2].text, "Stormwind City")
 	T.eq(WOW.tooltip.lines[2].right, "Steps 1, 2, 3, 5, 6", "every step that touches it")
+end)
+
+-- The game's own letter widths (em), measured on the user's screenshot of the strip (21 Dec 2026): the stub's flat half
+-- an em is too narrow to show a row that doesn't fit.
+local EM = { ["1"] = 0.5, [","] = 0.28, ["+"] = 0.75, ["-"] = 0.5, E = 0.58, I = 0.35, L = 0.52, S = 0.58, X = 0.7,
+	R = 0.7, P = 0.65 }
+local function gameWidth(fs)
+	local w = 0
+	for ch in (fs:GetText() or ""):gsub(NDASH, "="):gmatch(".") do
+		w = w + (EM[ch] or (ch:find("%u") and 0.79) or 0.69)
+	end
+	return w * select(2, fs:GetFont())
+end
+
+T.test("Overview's strip fits: clear room each side of every rule in the widest rows (the user, 21 Dec 2026)", function()
+	local ns = open()
+	local F, L = ns.F, ns.Layout
+	local p = F.tabStripPool
+	local function rows(d)
+		d.groups, d.total, d.cur, d.xpLeft = {}, 5, 3, d.xp
+		-- a first draw makes the strings, then they measure as the game does
+		ns.DrawerKit.DrawOverview(d)
+		for _, fs in ipairs(p.list.text) do
+			fs.GetStringWidth, fs.textMemo = gameWidth, nil
+		end
+		ns.DrawerKit.DrawOverview(d)
+		local t, r = used(p, "text"), used(p, "solid")
+		local n = #t / 2
+		T.eq(#r, n - 1, "a rule between boxes")
+		local least = 99
+		for i = 1, n do
+			local a, v = box(t[2 * i - 1], F.tabOver), box(t[2 * i], F.tabOver)
+			local right = math.max(a.x + a.w, v.x + v.w)
+			if i > 1 then
+				local rb = box(r[i - 1], F.tabOver)
+				least = math.min(least, a.x - (rb.x + rb.w))
+			end
+			if i < n then
+				least = math.min(least, box(r[i], F.tabOver).x - right)
+			else
+				T.ok(right <= L.tray.w - L.tray.padR + 0.01, "the last box inside the row: " .. right)
+			end
+		end
+		return least, #used(p, "icon") + #used(p, "swirl")
+	end
+	local function rep(...)
+		local out = {}
+		for i, n in ipairs({ ... }) do
+			out[i] = { id = 1000 + i, name = "F" .. i, amount = n }
+		end
+		return out
+	end
+	local dun = { { name = "BRD", k = 1, steps = { 1 } }, { name = "BRS", k = 1, steps = { 2 } } }
+	local zones = { { name = "Desolace", k = 0, steps = { 1 } }, { name = "Feralas", k = 0, steps = { 2 } } }
+	-- the user's chain, The Drakefire Amulet: four boxes, 80,890 beside DUNGEONS and 54-60
+	local room, icons = rows({ xp = 80890, rep = rep(1169, 200, 200, 200), places = dun, levels = { 54, 60 } })
+	T.eq(texts(p)[4], "+1,769")
+	T.ok(room >= 3, "the user's chain: " .. room)
+	T.eq(icons, 3, "it keeps its icons")
+	-- a six-figure total, a loss, a level range (QuestieDB, 21 Dec 2026: at most +13,375 and -33,750; 323,310 XP)
+	room, icons = rows({ xp = 323310, rep = rep(13375, -33750), places = {}, levels = { 54, 60 } })
+	T.eq(table.concat(texts(p), " "), "XP 323,310 REP +13,375 LOSS -33,750 LEVELS 54" .. NDASH .. "60")
+	T.ok(room >= 3, "a loss, six figures and a level range: " .. room)
+	T.eq(icons, 0, "too full for the icons: the labels say the same")
+	room, icons = rows({ xp = 323310, rep = rep(13375, -33750), places = dun, levels = { 54, 60 } })
+	T.ok(room >= 3, "with DUNGEONS, the widest label: " .. room)
+	room, icons = rows({ xp = 80890, rep = rep(12375, -19375), places = zones, levels = { 32, 43 } })
+	T.ok(room >= 3, "the centaur chains (Desolace), the widest there are: " .. room)
+	room, icons = rows({ xp = 323310, rep = rep(400), places = dun, levels = { 54, 60 } })
+	T.ok(room >= 3, "six figures and a level range: " .. room)
+	room, icons = rows({ xp = 500, rep = rep(50), places = zones, levels = { 5, 5 } })
+	T.eq(icons, 2, "a short row keeps its icons")
 end)
 
 T.test("Overview (Showcase, round 42): Final reward over its icons; one item's name and type; a choice's words alone; Earlier rewards (none, four, then +N)", function()
@@ -921,6 +1024,7 @@ end)
 T.test("XP & rep: your level and XP bar with the chain's XP to come; your standings, a new one first", function()
 	local ns = open({ db = { chainTab = "gain" } })
 	WOW.player.level, WOW.player.xp, WOW.player.max = 58, 100000, 197800
+	ns.Snapshot.Refresh()
 	STAND[47] = { reaction = 5, currentReactionThreshold = 3000, nextReactionThreshold = 9000, currentStanding = 8950 }
 	ns.RenderTray()
 	local F, C = ns.F, ns.C
@@ -962,10 +1066,54 @@ T.test("XP & rep: your level and XP bar with the chain's XP to come; your standi
 	T.eq(WOW.tooltip.lines[3].text, "Earned so far")
 	T.eq(WOW.tooltip.lines[3].right, "+50")
 	WOW.RunScript(hits[3], "OnLeave")
-	WOW.player.level, WOW.player.xp, WOW.player.max = 60, 0, 0
-	ns.RenderTray()
-	T.eq(texts(p)[1], "Ironforge |cff00991aFriendly|r", "level 60: no XP row")
 	STAND[47] = nil
+end)
+
+T.test("XP & rep at the maximum level: the window's bar's grey stone, full; Maximum level; no percentage, no XP to come", function()
+	local ns = open({ db = { chainTab = "gain" } })
+	local F, C, L = ns.F, ns.C, ns.Layout
+	local p = F.tabListPool
+	for _, max in ipairs({ 197800, 0 }) do -- the game may still give a bar at the maximum level
+		WOW.player.level, WOW.player.xp, WOW.player.max = 60, max / 2, max
+		ns.Snapshot.Refresh()
+		ns.RenderTray()
+		T.eq(ns.M.player.atMax, true)
+		local t = texts(p)
+		T.eq(t[1], "|cffe4ded2Maximum level|r", "the window's bar's words and colour")
+		T.eq(t[2], "31,120", "the chain's total, as the Overview's")
+		rgb(textFs(p, "31,120"), C.traySub, "dim: none of it is to come")
+		for _, s in ipairs(t) do
+			T.eq(s:find("%%"), nil, "no percentage")
+		end
+		local stone = used(p, "stone")
+		T.eq(#stone, 1)
+		T.eq(stone[1]:GetTexture(), F.xpf.stone:GetTexture(), "the window's stone")
+		local sb, back = box(stone[1], F.tabContent), box(used(p, "solid")[2], F.tabContent)
+		for _, k in ipairs({ "x", "y", "w", "h" }) do
+			T.near(sb[k], back[k], 0.01, "full: over the whole bar")
+		end
+		T.near(sb.w, L.tray.w - 20, 0.01)
+		for i = 3, 16 do
+			T.near(box(used(p, "solid")[i], F.tabContent).w, 0.6, 0.01, "nothing on the stone but the dividers")
+		end
+		WOW.RunScript(used(p, "hit")[1], "OnEnter")
+		local tip = WOW.tooltip.lines
+		T.eq(#tip, 3, "the total and the level alone")
+		T.eq(tip[2].right, "31,120")
+		T.eq(tip[3].text, "Your level 60")
+		T.eq(tip[3].right, "Maximum level")
+		WOW.RunScript(used(p, "hit")[1], "OnLeave")
+	end
+	ns.SetChainTab("over")
+	WOW.RunScript(used(F.tabStripPool, "hit")[1], "OnEnter")
+	T.eq(WOW.tooltip.lines[3].right, "Maximum level", "the Overview's XP hover says the same")
+	WOW.RunScript(used(F.tabStripPool, "hit")[1], "OnLeave")
+	ns.SetChainTab("gain")
+	WOW.player.level, WOW.player.xp, WOW.player.max = 59, 100000, 197800
+	ns.Snapshot.Refresh()
+	ns.RenderTray()
+	T.eq(#used(p, "stone"), 0, "a level under it: no stone")
+	T.eq(p.list.stone[1]:IsShown(), false)
 end)
 
 T.test("no tabs in any other state: a picked step, the turn-in, a quest with no chain; the tabs fade with the card", function()

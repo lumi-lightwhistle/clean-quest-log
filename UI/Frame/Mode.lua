@@ -88,7 +88,7 @@ end
 -- Blizzard's spellbook page arrow in the map's foot corner by the panel (L.mmBox.hide), over Blizzard's map corner
 -- shadow, as their side-panel toggle sits (theirs stays hidden: UI/Frame/MapDock.lua). It points the way the window's
 -- edge goes: left to hide a list on the right, right to bring it back (mirrored with the list on the left). It lives
--- in the layer over the docked map (F.mmOver, UI/Frame/MapChain.lua), over the chain's drawer (ns.LevelMapOver).
+-- in the layer over the docked map (F.mmOver, UI/Frame/MapChain.lua), under the chain's drawer (ns.LevelMapOver).
 local ARROW = "Interface\\Buttons\\UI-SpellbookIcon-%sPage-%s"
 local HILIGHT = "Interface\\Buttons\\UI-Common-MouseHilight"
 

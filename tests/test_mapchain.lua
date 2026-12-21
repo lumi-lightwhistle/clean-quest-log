@@ -245,7 +245,9 @@ end)
 
 -- Open reads pressed (round 41, the user's "Pressed", 17 Dec 2026): the pocket behind, the arrow pointing left, the icon
 -- lit; under the pointer it brightens (never underlined); the press eases to the click's end, the release changes nothing.
-T.test("the page's chain line is a toggle: shows the chain, then hides it; open reads pressed and lit", function()
+-- Shut, it stands on a raised plate (round 42, "Raised, then pressed", 21 Dec 2026), brighter under the pointer; the
+-- pocket eases in over it.
+T.test("the page's chain line is a toggle: shows the chain, then hides it; raised shut, pressed and lit open", function()
 	local ns = open(6184, nil, false)
 	ns.OpenSwap() -- the quest's page, where the line is: seen, so its press eases
 	WOW.Advance(1)
@@ -259,10 +261,15 @@ T.test("the page's chain line is a toggle: shows the chain, then hides it; open 
 	T.eq(link.lit:IsShown(), false, "shut: plain")
 	T.eq(link.under, nil, "no underline at all")
 	T.eq(pk:IsShown(), false, "no pocket")
+	local pl = link.plate
+	T.ok(pl:IsShown(), "the raised plate")
+	T.near(pl:GetAlpha(), PK.rest, 1e-6, "at rest")
+	T.ok(link:GetFrameLevel() > pl:GetFrameLevel(), "the line over its plate")
 	T.ok(link.text:GetText():find("\226\128\186$"), "the arrow points on")
 	T.ok(link:GetFrameLevel() > pk:GetFrameLevel(), "the line over its pocket")
 	link:GetScript("OnEnter")(link)
 	T.near(col(), C.linkHot[1], 1e-6, "brighter under the pointer")
+	T.near(pl:GetAlpha(), PK.hot, 1e-6, "the plate too")
 	T.ok(link.lit:IsShown(), "and the icon lit, as the turn-in line")
 	T.eq(WOW.tooltip.lines[2].text, "Show the chain over the map")
 	link:GetScript("OnMouseDown")(link, "LeftButton")
@@ -271,6 +278,7 @@ T.test("the page's chain line is a toggle: shows the chain, then hides it; open 
 	T.ok(link.text:GetText():find("\226\128\185$"), "the arrow as the click leaves it")
 	WOW.Advance(PK.ease + 0.05)
 	T.near(pk:GetAlpha(), PK.a, 1e-6, "held: the click's end, no shallower step")
+	T.eq(pl:IsShown(), false, "the plate pressed away")
 	link:GetScript("OnHide")(link) -- the page hidden mid-hold, shown again by its parent: no pocket left over
 	link:GetScript("OnShow")(link)
 	T.eq(pk:IsShown(), false, "a press cut short leaves no pocket")
@@ -301,20 +309,22 @@ T.test("the page's chain line is a toggle: shows the chain, then hides it; open 
 	local x1, y1 = WOW.AbsRect(link.text)
 	T.near(x1, x0, 0.01, "the line stays put")
 	T.near(y1, y0, 0.01)
-	-- the pocket even round the ink (measured in game): the icon's 0.55 in, the arrow's 0.67 short, 2.78 to 13.9 down
-	T.near(PK.l + 0.55, PK.r + 0.67, 0.05, "as much clear left as right")
-	T.near(PK.t + 2.78, PK.b + 15.5 - 13.9, 0.05, "and over as under")
-	local s = PK.corner / 8
+	-- the plate and the pocket round the line: its room, x at the sides and y over and under, the art's spill past it
+	local spill = (PK.h - (15.5 + 2 * PK.y)) / 2
 	local ll, lt, lr, lb = WOW.AbsRect(link)
-	local pl, pt, pr, pb = WOW.AbsRect(pk)
-	T.near(ll - pl, PK.l + s, 0.01, "the pocket round the line")
-	T.near(pr - lr, PK.r + s, 0.01)
-	T.near(math.abs(pt - lt), PK.t + s, 0.01)
-	T.near(math.abs(lb - pb), PK.b + s, 0.01)
+	for _, f in ipairs({ pl, pk }) do
+		local fl, ft, fr, fb = WOW.AbsRect(f)
+		T.near(ll - fl, PK.x + spill, 0.01, "round the line")
+		T.near(fr - lr, PK.x + spill, 0.01)
+		T.near(ft - lt, PK.y + spill, 0.01)
+		T.near(ft - fb, PK.h, 0.01, "the art's own height")
+	end
+	T.near(lt - lb, 15.5, 0.01, "the line a line high")
 	link:GetScript("OnMouseDown")(link, "LeftButton")
 	WOW.Advance(PK.ease / 2)
 	local mid = pk:GetAlpha()
 	T.ok(mid < PK.a and mid > 0, "the press eases the pocket out (to the shut look)")
+	T.near(pl:GetAlpha(), (1 - mid / PK.a) * PK.hot, 1e-6, "the plate coming back as the pocket goes")
 	link:GetScript("OnMouseUp")(link, "LeftButton") -- let go off the line: no click, so back again from where it stood
 	WOW.Advance(1 / 60)
 	T.ok(pk:GetAlpha() >= mid - 1e-9, "turned back without a jump")
@@ -332,6 +342,7 @@ T.test("the page's chain line is a toggle: shows the chain, then hides it; open 
 	link:Click()
 	WOW.Advance(PK.ease + 0.05)
 	T.eq(pk:IsShown(), false, "shut: the pocket gone")
+	T.ok(pl:IsShown(), "raised again")
 	T.eq(ns.DrawerIsOpen(), false, "a second click hides it")
 	T.eq(link.lit:IsShown(), false)
 	T.eq(CleanQuestLogCharDB.drawerWant, false, "the wish saved")

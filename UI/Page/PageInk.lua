@@ -1,4 +1,5 @@
--- Clean Quest Log: the page's ink: rules under the title and headings, the drop cap (dropcap idea).
+-- Clean Quest Log: the page's ink: rules under the title and headings, the drop cap (dropcap idea), a paragraph with a
+-- link in its words.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -153,6 +154,7 @@ local function measure(text)
 	m:SetText(text)
 	return m:GetStringWidth() / L.k
 end
+K.Measure = measure
 
 -- The words from words[i] that fit `width` on one line (at least one), after `lead`; returns the line, next index.
 local function fillLine(words, i, width, lead)
@@ -167,11 +169,89 @@ local function fillLine(words, i, width, lead)
 	return line, i
 end
 
--- Places `text` as a drop-cap paragraph at `top`; returns its height, or nil when it has no first letter.
-local function placeDropCap(spec, x0, top, W, text)
+----------------------------------------
+-- A paragraph with a link in its words (the turn-in in the words, round 42, 21 Dec 2026)
+----------------------------------------
+-- The game wraps a string where it likes and tells nowhere where a word landed, so a paragraph holding a link is laid
+-- here line by line, measured as the drop cap's lines are. K.LinkWords makes its words: `words` measured, `show` drawn
+-- (the link's colour a "\1" in it, K.LinkText), the link the words[at] token, never broken: `pre` and `post` the
+-- letters stuck to it (a quote, "'s", a full stop).
+function K.LinkWords(before, name, after, tail)
+	local words = {}
+	for w in before:gmatch("%S+") do
+		words[#words + 1] = w
+	end
+	local pre = (before ~= "" and not before:match("%s$") and table.remove(words)) or ""
+	local post = after:match("^%S+") or ""
+	local show = {}
+	for i, w in ipairs(words) do
+		show[i] = w
+	end
+	local at = #words + 1
+	words[at] = pre .. name .. tail .. post
+	show[at] = pre .. "\1" .. name .. tail .. "|r" .. post
+	for w in after:sub(#post + 1):gmatch("%S+") do
+		words[#words + 1] = w
+		show[#show + 1] = w
+	end
+	return { words = words, show = show, at = at, pre = pre, name = name }
+end
+
+-- A wrapping string's lines are laid this much short of its width, so the game's own measure never wraps one again.
+local SLACK = 1
+
+-- The lines of `link`'s words: the first `n1` of width `w1` (the first after `lead`), the rest of `w2`. Returns the
+-- lines (drawn) and where the link's name starts: its line and x.
+local function layLines(link, n1, w1, w2, lead)
+	local words, show, at = link.words, link.show, link.at
+	local lines, i, hit = {}, 1, nil
+	while i <= #words do
+		local n = #lines + 1
+		local ld = n == 1 and lead or ""
+		local _, j = fillLine(words, i, n <= n1 and w1 or w2, ld)
+		if at >= i and at < j then
+			local head = ld .. table.concat(words, " ", i, at - 1) .. (at > i and " " or "")
+			hit = { line = n, x = measure(head .. link.pre) }
+		end
+		lines[n] = ld .. table.concat(show, " ", i, j - 1)
+		i = j
+	end
+	return lines, hit
+end
+
+-- A link paragraph without the drop cap in `fs` at `top`; returns its height and the link's place { fs, raw, x, y }
+-- (the string holding it, undyed; the name's left; its line's top).
+function K.PlaceLinkPara(fs, spec, x0, top, W, link)
+	local lines, hit = layLines(link, 0, W - SLACK, W - SLACK, "")
+	local raw = table.concat(lines, "\n")
+	K.PlacePara(fs, spec, x0, top, W, K.LinkText(raw))
+	return #lines * spec.lh, { fs = fs, raw = raw, x = x0 + hit.x, y = top + (hit.line - 1) * spec.lh }
+end
+
+-- Places `text` (or `link`'s words) as a drop-cap paragraph at `top`; returns its height (and with a link its place,
+-- as K.PlaceLinkPara), or nil when it has no first letter or the link comes first.
+local function placeDropCap(spec, x0, top, W, text, link)
 	local B = F.pageBlocks
 	local D = L.dropcap
-	local letter, rest = splitFirst(text)
+	local letter, rest
+	if link then
+		if link.at == 1 then
+			return nil
+		end
+		letter, rest = splitFirst(link.words[1])
+		if letter then
+			link.lead = rest == "" and " " or ""
+			if rest == "" then
+				table.remove(link.words, 1)
+				table.remove(link.show, 1)
+				link.at = link.at - 1
+			else
+				link.words[1], link.show[1] = rest, rest
+			end
+		end
+	else
+		letter, rest = splitFirst(text)
+	end
 	if not letter then
 		return nil
 	end
@@ -185,6 +265,9 @@ local function placeDropCap(spec, x0, top, W, text)
 	B.cap:SetPoint("TOPLEFT", F.pageContent, "TOPLEFT", U(x0), -U(inkTop - D.morpheus.top * capSize))
 	B.cap:Show()
 	local indent = B.cap:GetStringWidth() / L.k + D.gap
+	if link then
+		return K.PlaceCapLines(B, spec, x0, top, W, indent, link)
+	end
 	local words = {}
 	for w in rest:gmatch("%S+") do
 		words[#words + 1] = w
@@ -206,3 +289,27 @@ local function placeDropCap(spec, x0, top, W, text)
 	return h
 end
 K.PlaceDropCap = placeDropCap
+
+-- The drop cap's lines for a link paragraph: D.lines beside the letter, the rest under it in one string.
+function K.PlaceCapLines(B, spec, x0, top, W, indent, link)
+	local n1, lh, size = L.dropcap.lines, spec.lh, spec.size
+	local lines, hit = layLines(link, n1, W - indent, W - SLACK, link.lead)
+	for n = 1, n1 do
+		local fs, line = B.capLines[n], lines[n] or ""
+		fs:SetText(K.LinkText(line))
+		fs:ClearAllPoints()
+		fs:SetPoint("TOPLEFT", F.pageContent, "TOPLEFT", U(x0 + indent), -U(top + (n - 1) * lh + (lh - size) / 2))
+		fs:SetShown(line:find("%S") ~= nil)
+	end
+	local rest = {}
+	for n = n1 + 1, #lines do
+		rest[#rest + 1] = lines[n]
+	end
+	local under = table.concat(rest, "\n")
+	if #rest > 0 then
+		K.PlacePara(B.capRest, spec, x0, top + n1 * lh, W, K.LinkText(under))
+	end
+	local beside = hit.line <= n1
+	return (n1 + #rest) * lh, { fs = beside and B.capLines[hit.line] or B.capRest,
+		raw = beside and lines[hit.line] or under, x = (beside and (x0 + indent) or x0) + hit.x, y = top + (hit.line - 1) * lh }
+end

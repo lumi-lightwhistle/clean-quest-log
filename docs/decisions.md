@@ -17,7 +17,8 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; scrolling in every pane.
 - `zone-first.md`: your zone first in the list (round 41): the order, its panel, the header's switch, its settings.
 - `party.md`: the party pill on the list's quest rows (how many others in your group are on each quest).
-- `page.md`: the quest page: title, type, goals, turn-in and chain lines, dividers, the button strip.
+- `page.md`: the quest page: title, type, goals, dividers, the button strip.
+- `page-links.md`: the page's turn-in (in the objective's words) and its chain line.
 - `page-rewards.md`: the page's rewards: medallions, ink rows, the pinned block, its plate.
 - `xp-bar.md`: the XP bar and its tooltip.
 - `readme.md`: the add-on's page (README and CurseForge): pictures, words, the wipes; the add-on's icon.
@@ -63,6 +64,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - The chain panel's tabs (13 Dec 2026): `chain-tabs.md`.
 - The chain panel, rounds 1 to 2e (14 Dec 2026): `chain-tabs.md`.
 - The Overview's middle, Showcase (round 42, 17 Dec 2026): `chain-overview.md`.
+- The whole tab clickable, Rep as one total, the maximum level's XP (21 Dec 2026): `chain-overview.md`.
 - The chain's beads and rail (13 Dec 2026): `chain.md`.
 - Pane sizes and long titles (13 Dec 2026): `frame.md` (the ask, the pick, M3); `list.md` (M1); `header.md` (the
   search); parts in the archive.
@@ -90,7 +92,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Swap's right-click Back and the page's type (14 Dec 2026): `frame.md` (right-click Back); `page.md` (the page's
   type, the turn-in line); `chain-tabs.md` (the chain panel).
 - The rewards block (14 Dec 2026): `page-rewards.md`.
-- The page's turn-in line and chain line clicks (14 Dec 2026): `page.md`.
+- The page's turn-in line and chain line clicks (14 Dec 2026): `page-links.md`.
 - The rewards pinned, bigger medallions (14 Dec 2026): `page-rewards.md`; `page.md` (softer dividers);
   `swap-motion.md` (the presses and the motion); parts in the archive.
 - Map mode's window as one piece: Esc and layering (14 Dec 2026): `app.md` (Esc); `frame.md` (layering).
@@ -101,7 +103,8 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - The settings review: 12 settings removed (17 Dec 2026): `settings.md`.
 - The scroll bars' gutters (17 Dec 2026): `list.md`.
 - Swap's Back shuts the chain; right-click Back anywhere (17 Dec 2026): `frame.md`.
-- The chain line reads pressed while the chain shows (17 Dec 2026): `page.md`.
+- The chain line reads pressed while the chain shows (17 Dec 2026): `page-links.md`.
+- The turn-in in the words, the chain line raised (round 42, 21 Dec 2026): `page-links.md`.
 - The list's XP gone (17 Dec 2026): `list.md`.
 - The party pill on quest rows (17 Dec 2026): `party.md`.
 - Auto-open chains, the map's chain button gone, the Back bar's first-time tip (17 Dec 2026): `chain.md`.

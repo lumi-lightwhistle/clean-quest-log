@@ -1,6 +1,6 @@
 {
  "Login: load files + build every frame": {
-  "widget": 4785,
+  "widget": 4777,
   "api": 159,
   "raised": "21 Dec 2026: 21 Dec 2026, the user's asks: the hide-the-list arrow and its state (round 40), map icon clicks (MapClick.lua), the combat open's placeholder map"
  },
@@ -30,8 +30,9 @@
   "api": 0
  },
  "Open the window (L), first time": {
-  "widget": 1211,
-  "api": 311
+  "widget": 1279,
+  "api": 315,
+  "raised": "21 Dec 2026: round 42 (21 Dec 2026): the chain line's raised plate fades as its pocket presses in, and the turn-in is laid word by word in the objective"
  },
  "Idle 1 s, window open (ticker, watchdog, OnUpdates)": {
   "widget": 59,
@@ -55,7 +56,7 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 949,
+  "widget": 947,
   "api": 152,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
@@ -114,8 +115,9 @@
   "api": 37
  },
  "Chain: shut it (the page's line, the menu)": {
-  "widget": 55,
-  "api": 4
+  "widget": 62,
+  "api": 4,
+  "raised": "21 Dec 2026: round 42 (21 Dec 2026): the chain line's raised plate fades as its pocket presses in, and the turn-in is laid word by word in the objective"
  },
  "Chain: open it (the page's line, the menu)": {
   "widget": 348,
@@ -181,7 +183,7 @@
   "raised": "21 Dec 2026: shut from a page, the list is put back so the next open shows it"
  },
  "Map: login": {
-  "widget": 4787,
+  "widget": 4779,
   "api": 163,
   "raised": "21 Dec 2026: 21 Dec 2026, the user's asks: the hide-the-list arrow and its state (round 40), map icon clicks (MapClick.lua), the combat open's placeholder map"
  },
@@ -200,7 +202,7 @@
   "api": 46
  },
  "Map: select another quest (the map follows)": {
-  "widget": 970,
+  "widget": 968,
   "api": 153,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },

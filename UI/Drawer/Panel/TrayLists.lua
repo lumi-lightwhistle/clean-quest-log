@@ -154,10 +154,16 @@ end
 ----------------------------------------
 -- XP & rep
 ----------------------------------------
+-- fill nil: the maximum level's bar, full in the window's bar's grey stone.
 local function bar(p, x, y, w, h, fill, ghost, col, gcol, ticks)
 	local G = L.tray.tabs.gain
 	K.Solid(p, BLACK, 0.85, x - G.edge, y - G.edge, w + 2 * G.edge, h + 2 * G.edge, -2) -- alpha: the bar's edge
 	K.Solid(p, C.gainBack, 1, x, y, w, h, -1)
+	if not fill then
+		local t = K.Get(p, "stone")
+		ns.XPStone(t, w)
+		ns.Place(t, p.parent, x, y, w, h)
+	end
 	local f = math.max(0, math.min(1, fill or 0))
 	if f > 0 then
 		K.Solid(p, col, 1, x, y, w * f, h, 0)
@@ -199,10 +205,12 @@ local function drawGain(p, d)
 	local y = TB.top
 	local x = d.xpLine
 	if x then
-		local s = x.up and ("Level " .. x.level .. lab .. TO .. "|r" .. wh .. (x.level + 1) .. "|r" .. lab .. ", " .. x.to
+		local s = x.capped and (K.Code(C.xpfMax) .. "Maximum level|r") or x.up and ("Level " .. x.level .. lab .. TO .. "|r" .. wh .. (x.level + 1) .. "|r" .. lab .. ", " .. x.to
 			.. "% in|r") or ("Level " .. x.level .. lab .. ", " .. x.from .. "%" .. TO .. "|r" .. wh .. x.to .. "%|r")
 		K.Put(p, s, TB.font, C.traySub, y, G.xp, T.padL, nil, room - G.xpRoom)
-		local _, nw = K.Put(p, Logic.Fmt(d.xpLeft), G.xp, C.white, y, G.xp, nil, right)
+		-- at the maximum level the chain's total, dim: none of it is to come
+		local _, nw = K.Put(p, Logic.Fmt(x.capped and d.xp or d.xpLeft), G.xp, x.capped and C.traySub or C.white, y,
+			G.xp, nil, right)
 		K.Icon(p, K.XP_ICON, right - nw - G.iconGap - G.icon, y, G.icon)
 		bar(p, T.padL, y + G.barY, room, G.barH, x.frac, x.ghost, C.gainXP, C.gainXPGhost, G.ticks)
 		K.Hit(p, T.padL, y, room, G.barY + G.barH, K.XPTip(d))

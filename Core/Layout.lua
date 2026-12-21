@@ -117,7 +117,7 @@ local L = {
 	-- headings "Even 14" and the top 13 (round 2, "Clear").
 	-- `spacerH`: the height of the spacer block that stands in for no chips.
 	block = { title = { mt = 0, mb = 0 }, chips = { mt = 3, mb = 6 }, spacer = { mt = 0, mb = 0 },
-		objective = { mt = 0, mb = 6 }, goals = { mt = 0, mb = 6 }, meta = { mt = 0, mb = 5 }, chain = { mt = 0, mb = 0 },
+		objective = { mt = 0, mb = 6 }, goals = { mt = 0, mb = 6 }, chain = { mt = 0, mb = 0 },
 		heading = { mt = 14, mb = 6 }, para = { mt = 0, mb = 6 }, label = { mt = 0, mb = 4 }, grid = { mt = 0, mb = 6 },
 		plate = { mt = 0, mb = 0 }, spacerH = 6 },
 	-- The chips' icons (w x h): Ready to turn in, Elite, the quest's type.
@@ -137,12 +137,12 @@ local L = {
 		pin = { share = 0.5, keep = 66, top = 9.7, foot = 9.4, rule = 5, loot = 8.5, drop = 5, icon = 27.4, gap = 4, capGap = 4,
 			plate = { edge = 1.2, up = 0.5, cast = 3.6, inner = 7 }, well = { corner = 12 / 1.8, top = 9, bottom = 9 } } },
 	-- The chain link line: icon (`iconY` down), `gap` to the text; margins `mt`, `mb` (it collapses: a heading's 14
-	-- after it, not 20); `pocket`: PageLinks.
+	-- after it, not 20); `pocket`, its plate and pocket: PageLinks.
 	link = { icon = 13, gap = 4, iconY = 1, mt = 0, mb = 6,
-		pocket = { l = 3.05, r = 2.93, t = 0.82, b = 2, corner = 8, a = 0.9, ease = 0.15 } },
-	-- Read aloud button beside the title; the turn-in line
+		pocket = { x = 6, y = 3, h = 48 / 1.8, cap = 16 / 1.8, rest = 0.8, hot = 1, a = 1, ease = 0.15 } },
+	-- Read aloud button beside the title; the turn-in in the words (PageLinks)
 	play = { size = 14.4, top = 3, gap = 8 },
-	meta = { gap = 5, lit = 0.6 }, -- the turn-in line: `gap` after "Turn in to"; `lit`, the lit icon's added copy
+	meta = { icon = 11, gap = 2, lit = 0.6, line = 0.8, under = 1.5, a = 0.45 },
 	-- Ink rules, the page review's "Ledger caps" (14 Dec 2026): a hairline `line` high at `alpha`, the full width, `gap`
 	-- under the title; a heading as written (round 2's "Caps 13, ink" less the capitals, the user's 14 Dec:
 	-- L.type.reading in C.ink on a `head.lh` line) with the hairline `head.gap` under it.
