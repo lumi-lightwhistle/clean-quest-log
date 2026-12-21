@@ -46,9 +46,11 @@ local function buildFade(holder, top)
 	return fr
 end
 
--- A strip of the list's background, from y0 to y1 under the pane's top, the rows' width from the area's left.
-local function cut(tex, y0, y1)
-	local P, x, w = L.list, L.ls.x - L.list.x, L.row.wScroll
+-- A strip of the list's background, from y0 to y1 under the pane's top, w units wide (the rows' width unless given)
+-- from the area's left: the fades', and the held panel's (ListHere.lua).
+local function cut(tex, y0, y1, w)
+	local P, x = L.list, L.ls.x - L.list.x
+	w = w or L.row.wScroll
 	tex:SetSize(U(w), U(y1 - y0))
 	local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("QuestLogBackground")
 	local file = info and (info.file or info.filename)
@@ -67,6 +69,7 @@ end
 -- Placed and cut again when the list's size or spacing changes (Map mode, the widths). `left` is the units of scroll
 -- still to go that way: full while a row or more, thinning over the last row's, gone on arrival (so nothing pops as the
 -- glide ends; the user, 21 Dec 2026). On a whole row it is full or gone; a dragged thumb can rest it part-thinned.
+-- Under the held panel (K.heldH, ListHere.lua) the top fade starts at the panel's foot, not over it.
 local function placeFade(fr, left)
 	if left <= 0.5 then
 		fr:Hide()
@@ -78,21 +81,24 @@ local function placeFade(fr, left)
 		fr:SetAlpha(a)
 	end
 	local fade, A, w, top = fadeH(), L.ls, L.row.wScroll, fr.top
-	local edge = A.y - L.list.y + (top and 0 or A.h) -- the area's end it covers
+	local held = top and K.heldH or 0
+	local edge = A.y - L.list.y + (top and held or A.h) -- the area's end it covers
+	local s = held > 0 and 0 or 1 -- how far past that end its solid end reaches: none into the panel
 	local key = edge .. "/" .. w .. "/" .. fade
 	if fr.key ~= key then
 		fr.key = key
 		local at = top and "TOPLEFT" or "BOTTOMLEFT"
 		fr:ClearAllPoints()
-		fr:SetPoint(at, F.listArea, at, 0, U(top and 1 or -1))
+		fr:SetPoint(at, F.listArea, at, 0, U(top and s - held or -1))
 		fr:SetSize(U(w), U(fade))
 		if top then
-			cut(fr.tex, edge + 1, edge - 1 + fade)
+			cut(fr.tex, edge - s + 2, edge - s + fade)
+			cut(fr.foot, edge - s, edge - s + 2)
 		else
 			cut(fr.tex, edge + 1 - fade, edge - 1)
+			cut(fr.foot, edge - 1, edge + 1)
 		end
 		ns.Gradient(fr.tex, "VERTICAL", 1, 1, 1, top and 0 or 1, 1, 1, 1, top and 1 or 0)
-		cut(fr.foot, edge - 1, edge + 1)
 	end
 	fr:Show()
 end
@@ -158,18 +164,28 @@ function ns.BuildList()
 	end)
 end
 
+-- The scrolled part: under the held panel (your zone's block, ListHere.lua: K.heldH units, K.scroll the rows after it),
+-- else the whole list; a scrolling block's line takes K.flowGap after its K.hereN rows (as if the list were that much
+-- shorter: the rows after it sit that much lower).
+K.heldH, K.flowGap, K.hereN = 0, 0, 0
 local function visibleH()
-	return L.ls.h
+	return L.ls.h - K.heldH - K.flowGap
+end
+
+local function scrollRows()
+	return K.scroll or ns.rows or {}
 end
 
 -- The pooled rows lifted by S.frac units (the wheel's glide; 0 at rest), the thumb and the fades.
 local function placeRows()
-	local rows = ns.rows or {}
+	local rows = scrollRows()
 	local S = ns.S
 	local H = visibleH()
 	local frac = S.frac or 0
+	local gap, n = K.flowGap, K.hereN
 	for _, row in ipairs(F.rows) do
-		local y = -U(((row.idx or 1) - 1 - (S.offset or 0)) * L.row.h - frac)
+		local i = row.idx or 1
+		local y = -U(K.heldH + (i - 1 - (S.offset or 0)) * L.row.h - frac + (i > n and gap or 0))
 		if row.y ~= y then
 			row.y = y
 			row:SetPoint("TOPLEFT", F.listArea, "TOPLEFT", 0, y)
@@ -182,7 +198,7 @@ local function placeRows()
 		local th = max(L.thumb.minH, H * H / total)
 		local top = (S.offset * L.row.h + frac) / (total - H) * (H - th)
 		thumb:ClearAllPoints()
-		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", 0, -U(min(top, H - th)))
+		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", 0, -U(K.heldH + min(top, H - th)))
 		thumb:SetHeight(U(th))
 		thumb:Show()
 	else
@@ -190,15 +206,51 @@ local function placeRows()
 	end
 	ns.ShowGrip(thumb, on)
 	local pos = (S.offset or 0) * L.row.h + frac
+	K.PlaceFlow(pos) -- a scrolling block's wash and line (ListHere.lua)
 	placeFade(F.listFadeTop, pos)
 	placeFade(F.listFade, Logic.MaxOffset(#rows, H, L.row.h) * L.row.h - pos)
 end
+K.CutArt = cut
 
--- Draws the pooled rows from ns.rows at the whole-row offset S.offset (and S.frac). The pool is a ring: each row keeps
--- its list index while the offset moves, so a wheel step refills only the rows that wrap; rows past the visible
--- height stay hidden; a row whose content is unchanged skips its fill (K.FillQuest's memo).
+-- Fills one row from its data r at width rowW (the pool's and the held panel's).
+local function fillRow(row, r, rowW)
+	if row.w ~= rowW then
+		row.w = rowW
+		row:SetWidth(U(rowW))
+	end
+	if row.pitch ~= L.row.h then -- the quest spacing changed (ns.ApplyListGap): the row, its parts, a fresh fill
+		row.pitch, row.memo = L.row.h, nil
+		row:SetHeight(U(L.row.h))
+		for _, part in ipairs({ row.poi, row.box }) do
+			part:SetHeight(U(L.row.h))
+		end
+	end
+	K.ShowParts(row, r.kind)
+	if r.kind == "zone" then
+		K.FillZone(row, r)
+	elseif r.kind == "quest" then
+		K.FillQuest(row, r.q, rowW)
+	else
+		row.none:SetText(r.text)
+	end
+	K.FillHere(row, r)
+	if row ~= K.Hovered() then -- the hovered row's tint stays (RowInput.lua)
+		row.hover:Hide()
+	end
+	if not row.on then
+		row.on = true
+		row:Show()
+	end
+end
+K.FillRow = fillRow
+
+-- Draws the held panel (ListHere.lua), then the pooled rows from the scrolled part at the whole-row offset S.offset
+-- (and S.frac). The pool is a ring: each row keeps its list index while the offset moves, so a wheel step refills only
+-- the rows that wrap; rows past the visible height stay hidden; a row whose content is unchanged skips its fill
+-- (K.FillQuest's memo).
 function ns.DrawRows()
-	local rows = ns.rows or {}
+	K.DrawHeld()
+	local rows = scrollRows()
 	local S = ns.S
 	local H = visibleH()
 	local last = Logic.MaxOffset(#rows, H, L.row.h)
@@ -216,32 +268,7 @@ function ns.DrawRows()
 		row.idx = idx
 		row.data = r
 		if r then
-			if row.w ~= rowW then
-				row.w = rowW
-				row:SetWidth(U(rowW))
-			end
-			if row.pitch ~= L.row.h then -- the quest spacing changed (ns.ApplyListGap): the row, its parts, a fresh fill
-				row.pitch, row.memo = L.row.h, nil
-				row:SetHeight(U(L.row.h))
-				for _, part in ipairs({ row.poi, row.box }) do
-					part:SetHeight(U(L.row.h))
-				end
-			end
-			K.ShowParts(row, r.kind)
-			if r.kind == "zone" then
-				K.FillZone(row, r)
-			elseif r.kind == "quest" then
-				K.FillQuest(row, r.q, rowW)
-			else
-				row.none:SetText(r.text)
-			end
-			if row ~= K.Hovered() then -- the hovered row's tint stays (RowInput.lua)
-				row.hover:Hide()
-			end
-			if not row.on then
-				row.on = true
-				row:Show()
-			end
+			fillRow(row, r, rowW)
 		elseif row.on ~= false then
 			row.on = false
 			row:Hide()
@@ -252,20 +279,21 @@ function ns.DrawRows()
 end
 
 -- Rebuilds the visible rows from the model and draws them once (reveal: scrolled so the selected row shows, as
--- ns.Reveal); the headers follow.
+-- ns.Reveal); your zone's block held at the top (ns.Here, ListHere.lua); the headers follow.
 function ns.RenderList(reveal)
 	local M = ns.M
 	if not M then
 		return
 	end
-	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed)
+	local rows, allOn, held = Logic.Rows(M, ns.S, ns.cdb.closed, ns.Here())
 	ns.rows = rows
+	K.Hold(rows, held)
 	ns.Party.ReadList(M) -- the rows' party pills (RowParty.lua); nothing read out of a group
 	if reveal then
 		local S = ns.S
-		local last = Logic.MaxOffset(#rows, visibleH(), L.row.h)
+		local last = Logic.MaxOffset(#K.scroll, visibleH(), L.row.h)
 		local o = max(0, min(S.offset or 0, last))
-		S.offset = Logic.Reveal(rows, S.sel, o, visibleH(), L.row.h, fadeH())
+		S.offset = Logic.Reveal(K.scroll, S.sel, o, visibleH(), L.row.h, fadeH())
 		S.frac = 0
 	end
 	ns.DrawRows()
@@ -291,7 +319,7 @@ local function setListPos(v)
 end
 
 local function maxPos()
-	return Logic.MaxOffset(#(ns.rows or {}), visibleH(), L.row.h) * L.row.h
+	return Logic.MaxOffset(#scrollRows(), visibleH(), L.row.h) * L.row.h
 end
 
 function K.Wheel(d)
@@ -301,12 +329,12 @@ end
 -- The thumb's drag (ns.ThumbDrag) sets the same position, clamped to the wheel's range.
 K.ListPos, K.SetListPos = listPos, setListPos
 function K.ListRange()
-	return #(ns.rows or {}) * L.row.h, visibleH(), maxPos()
+	return #scrollRows() * L.row.h, visibleH(), maxPos()
 end
 
 -- reveal(): scroll by whole rows so the selected row shows.
 function ns.Reveal()
-	ns.S.offset = Logic.Reveal(ns.rows or {}, ns.S.sel, ns.S.offset or 0, visibleH(), L.row.h, fadeH())
+	ns.S.offset = Logic.Reveal(scrollRows(), ns.S.sel, ns.S.offset or 0, visibleH(), L.row.h, fadeH())
 	ns.S.frac = 0
 	ns.DrawRows()
 end

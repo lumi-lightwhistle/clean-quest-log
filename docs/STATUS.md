@@ -32,5 +32,11 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 21 Dec.
   gone, with `ListBz.lua`, `TrackedCheck.tga`, `art-src/check.png` (the game's copies stay, unloaded). list.md.
 - All checked in game.
 
+## Your zone first (round 41, 21 Dec; closed): committed, in game. decisions/zone-first.md
+- `UI/List/ListHere.lua` (new, in the .toc): your zone's block first, held as a gold panel (or scrolling: "Stickied
+  at top"); flush, padded line; the header's arrow switch (after Ready); the glass 15.
+- In game: check all pass, panel, switch, scroll. Not: the settings rows (stub only). Both off by default (21 Dec). Map-open budget raised (+2);
+  login over from others' work (mine ~50 calls).
+
 ## Next
 - The user's review of all of Map mode. Push only when asked.

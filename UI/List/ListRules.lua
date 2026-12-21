@@ -21,16 +21,54 @@ local function hit(q, search)
 end
 Logic.SearchHit = hit
 
+-- Your zone first (round 41, the user's picks of 21 Dec 2026; decisions/zone-first.md): the zones in the log's order with
+-- the headings among `names` (the player's place, town before zone: ns.HereNames) moved to the front, in that order.
+-- Returns the order and the set of those headings.
+function Logic.HereOrder(zones, names)
+	local isZone, pins, order = {}, {}, {}
+	for _, z in ipairs(zones) do
+		isZone[z] = true
+	end
+	for _, n in ipairs(names or {}) do
+		if isZone[n] and not pins[n] then
+			pins[n] = true
+			order[#order + 1] = n
+		end
+	end
+	for _, z in ipairs(zones) do
+		if not pins[z] then
+			order[#order + 1] = z
+		end
+	end
+	return order, pins
+end
+
 -- The visible rows. M: { zones = { name, ... } in log order, byZone = { [name] = { quest, ... } } }.
 -- S: { q = lower-cased trimmed search, qRaw = as typed, qShut = { [zone] = true }, flt = "ready" to show only quests
 -- ready to turn in (zones with none drop out) }. closed: { [zone] = true } for zones the player closed (per character).
--- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text }) and allOn
--- (every zone shown is open: the fold button shows minus).
-function Logic.Rows(M, S, closed)
+-- here (nil: the log's order, as before round 41): { names = the player's place, town first (Logic.HereOrder),
+-- empty = the zone to name when none of them is a heading }.
+-- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text }; a row of your
+-- zone's block has here = true, and its heading with no quests empty = true and no count), allOn (every zone shown is
+-- open: the fold button shows minus) and held (how many rows at the top are your zone's block: the panel, ListHere.lua).
+function Logic.Rows(M, S, closed, here)
 	local rows, shown, everyOpen = {}, 0, true
 	local search = S.q or ""
 	local ready = S.flt == "ready"
-	for _, z in ipairs(M.zones) do
+	local order, pins = M.zones, {}
+	if here then
+		order, pins = Logic.HereOrder(M.zones, here.names)
+		-- nothing of yours in the log: its heading says so (not while searching or on Ready, nor in an empty log)
+		local name = here.empty or ""
+		if next(pins) == nil and name ~= "" and search == "" and not ready and #M.zones > 0 then
+			local on = not closed[name]
+			rows[1] = { kind = "zone", zone = name, open = on, here = true, empty = true }
+			if on then
+				rows[2] = { kind = "none", text = "No quests here", here = true }
+			end
+		end
+	end
+	for _, z in ipairs(order) do
 		local qs = {}
 		for _, q in ipairs(M.byZone[z] or {}) do
 			if hit(q, search) and (q.ready or not ready) then
@@ -48,10 +86,11 @@ function Logic.Rows(M, S, closed)
 			if not on then
 				everyOpen = false
 			end
-			rows[#rows + 1] = { kind = "zone", zone = z, open = on, count = #qs }
+			local mine = pins[z] or nil
+			rows[#rows + 1] = { kind = "zone", zone = z, open = on, count = #qs, here = mine }
 			if on then
 				for _, q in ipairs(qs) do
-					rows[#rows + 1] = { kind = "quest", q = q }
+					rows[#rows + 1] = { kind = "quest", q = q, here = mine }
 				end
 			end
 		end
@@ -70,7 +109,11 @@ function Logic.Rows(M, S, closed)
 			rows = { { kind = "none", text = "Nothing is ready to turn in" } }
 		end
 	end
-	return rows, allOn
+	local held = 0
+	while rows[held + 1] and rows[held + 1].here do
+		held = held + 1
+	end
+	return rows, allOn, held
 end
 
 -- The All tab: during a search it opens or shuts every zone for this search; otherwise it opens every zone unless all

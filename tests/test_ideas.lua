@@ -318,7 +318,8 @@ T.test("Search: a glass at the header's left that grows into a well over the tab
 	local fold, g, rd = box(ns, F.fold), box(ns, F.searchBtn), box(ns, F.ready)
 	T.near(g.x, L.listHead.tabX, 0.01, "the glass at the header's left")
 	T.near(g.w, L.head.ctl, 0.01)
-	T.near(rd.x + rd.w, fold.x - L.listHead.foldGap, 0.01, "the tabs end before the fold button")
+	T.near(rd.x + rd.w, fold.x - L.listHead.foldGap - L.head.ctl - L.here.switchGap, 0.01,
+		"the tabs end before your zone's switch and the fold button")
 	T.ok(not F.searchWell:IsShown() and F.all:IsShown() and F.ready:IsShown(), "shut: the tabs, no well")
 	T.ok(not F.searchBand:IsShown(), "no band")
 	-- the glass clicked: the well grows from it over the tabs, which fade and slip right; focus in the box
@@ -332,7 +333,7 @@ T.test("Search: a glass at the header's left that grows into a well over the tab
 	WOW.Advance(L.search.dur + 0.05)
 	local w = box(ns, F.searchWell)
 	T.near(w.x, g.x, 0.01, "the well from the glass")
-	T.near(w.x + w.w, rd.x + rd.w, 0.01, "to the tabs' end")
+	T.near(w.x + w.w, fold.x - L.listHead.foldGap, 0.01, "to the fold button's gap, over the tabs and your zone's switch")
 	T.ok(not F.all:IsShown() and not F.ready:IsShown(), "the tabs faded away under it")
 	T.ok(F.searchBand:IsShown() and F.searchBand:GetAlpha() == 1, "the header dark behind it")
 	-- typing filters and counts; Enter keeps the filter, the well resting

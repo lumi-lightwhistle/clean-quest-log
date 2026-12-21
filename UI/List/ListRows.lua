@@ -256,16 +256,18 @@ local function fillQuest(row, q, rowW)
 	fillBand(row, isSel, cr, cg, cb)
 end
 
-local ZONE_MEMO = { "zone", "open", "count", "w" }
+local ZONE_MEMO = { "zone", "open", "count", "w", "here" }
 
+-- Your zone's heading (r.here, round 41: UI/List/ListHere.lua) has its name gold; with no quests (r.empty) no count.
 local function fillZone(row, r)
-	if memoSame(row, ZONE_MEMO, r.zone, r.open, r.count, row.w or 0) then -- row.w: its width in units (ns.DrawRows)
+	if memoSame(row, ZONE_MEMO, r.zone, r.open, r.count or -1, row.w or 0, r.here or false) then -- row.w: its width in units (ns.DrawRows)
 		return
 	end
 	row.icon:SetTexture(r.open and MINUS or PLUS)
 	row.name:SetText(r.zone)
-	row.name:SetTextColor(C.zone[1], C.zone[2], C.zone[3])
-	row.count:SetText(tostring(r.count))
+	local col = r.here and C.hereName or C.zone
+	row.name:SetTextColor(col[1], col[2], col[3])
+	row.count:SetText(r.count and tostring(r.count) or "")
 end
 
 K.MakeRow, K.ShowParts, K.FillQuest, K.FillZone, K.TitleRGB = makeRow, showParts, fillQuest, fillZone, titleRGB

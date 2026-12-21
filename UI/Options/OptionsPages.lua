@@ -98,6 +98,14 @@ ns.OPTION_PAGES = {
 			with({ kind = "slider", label = "Quest spacing", note = "Room between one row and the next", light = "list",
 				min = 0, max = 6, step = 1 }, ns.ListGap, ns.SetListGap),
 		} },
+		{ t = "Order", rows = {
+			with({ kind = "toggle", label = "Show my current zone first",
+				note = "Where you are, not the map's zone. Moves as you travel", light = "list" }, ns.ZoneFirst, ns.SetZoneFirst),
+			with({ kind = "toggle", label = "Stickied at top", note = "Off: it scrolls away with the rest of the list",
+				light = "list", gate = function()
+					return ns.ZoneFirst()
+				end, needs = "Turn on Show my current zone first to use this" }, ns.ZoneHold, ns.SetZoneHold),
+		} },
 	} },
 	{ name = "Quest page", note = "The quest you picked", group = "parts", groups = {
 		{ t = "Look", rows = {

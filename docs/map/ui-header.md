@@ -26,11 +26,11 @@ F: listTabsDX, searchBtn, searchWell, search, searchBand
 - **Building (from ns.BuildToolbar's list header)** L192: buildButton L195, wellFrame L228, wellLine L258, wellText L274, wellClear L297, buildBand L319,
   buildWell L333, ns.BuildSearch L345
 
-## UI/Header/Toolbar.lua (286 lines)
+## UI/Header/Toolbar.lua (289 lines)
 the list's header and the header component (ns.Header; Map mode's band over the map uses it too). The list's: the search glass, the All | Ready tabs (Ready:
   quests ready to turn in), the fold button. The cog (ns.BuildCog, UI/Header/TitleBar.lua) is built here too, after the header.
 F: listHead, listCtl, all, ready, fold, headTopLine, listTabsX, searchX
 - **The header component** L14: fade L16, width L21, header L26, ns.Header (= header) L46, divider L48, at L58, ns.HeadAt (= at) L73, tabAt L76, tabLook L82,
   tab L104, setTab L144
-- **Building** L168: foldTip L171, buildListHead L175 (inner: F.all.tip L188, F.ready.tip L195), buildTopLine L216, ns.BuildToolbar L225
-- **Rendering** L232: ns.PlaceListTabs L235, ns.ListHeadFold L251, ns.RenderToolbar L261
+- **Building** L168: foldTip L171, buildListHead L175 (inner: F.all.tip L188, F.ready.tip L195), buildTopLine L217, ns.BuildToolbar L226
+- **Rendering** L233: ns.PlaceListTabs L236, ns.ListHeadFold L253, ns.RenderToolbar L263

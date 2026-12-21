@@ -406,7 +406,7 @@ T.test("the list header's tabs: Ready selects the first ready quest when the sel
 		T.eq(ns.S.sel, first)
 	end)
 
-T.test("the list header's row: the search glass, then All, a rule, Ready and the fold button at the right end", function()
+T.test("the list header's row: the search glass, then All, a rule, Ready, the zone switch, the fold button at the right end", function()
 	local ns = open(6184)
 	local F, L = ns.F, ns.Layout
 	local function x0(r)
@@ -422,7 +422,9 @@ T.test("the list header's row: the search glass, then All, a rule, Ready and the
 	T.near(s1 - s0, L.head.ctl, 1e-6)
 	T.ok(a0 > s1, "All right of the glass")
 	T.near(r0, a1 + L.head.divider.w, 1e-6, "Ready after the rule")
-	T.near(r1, f0 - L.listHead.foldGap, 1e-6, "Ready 3.3 before the fold button")
+	local w0, w1 = x0(F.hereSwitch)
+	T.near(w0, r1 + L.here.switchGap, 1e-6, "your zone first's switch after Ready (round 41)")
+	T.near(w1, f0 - L.listHead.foldGap, 1e-6, "and 3.3 before the fold button")
 	-- under the close box (Map mode, map left): its face's size, sharing its right edge
 	local X = L.close
 	T.near(f1, X.x + X.w - X.rim, 1e-6, "the fold button's right edge is the close box's")

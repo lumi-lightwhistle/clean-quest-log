@@ -115,6 +115,8 @@ T.test("every page: its button lit, its name on top; the section links under the
 		end
 	end
 	T.eq(page(ns, "General").links, nil, "General: one section, no links")
+	local ql = page(ns, "Quest list") -- Rows, and Order since round 41 (your zone first)
+	T.ok(ql.links and ql.links[1]:IsShown() and ql.links[2]:IsShown(), "the Quest list's Rows and Order links")
 	local b = page(ns, "Quest page")
 	T.ok(b.links and b.links[1]:IsShown() and b.links[2]:IsShown(), "the Quest page's Look and Rewards links")
 	row(ns, "Drop cap") -- built

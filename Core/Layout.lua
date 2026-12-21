@@ -57,7 +57,7 @@ local L = {
 	-- `well`: black alphas (`rest` while a filter rests); `edge`: gold sides; `stops`: the lit line's alpha by share of
 	-- width. Text `textL` in, `textR` kept free at the right; count at `count.r`, X at `clear.r` from the right
 	-- (`clear.rest`: alpha at rest).
-	search = { h = 20, font = TY.body, glass = 18, textL = 22, textR = 50, hint = { 0.49, 0.467, 0.424 }, dur = 0.25,
+	search = { h = 20, font = TY.body, glass = 15, textL = 22, textR = 50, hint = { 0.49, 0.467, 0.424 }, dur = 0.25,
 		tabsGone = 0.875, slip = 14, band = 0.93,
 		well = { top = 0.58, bottom = 0.3, rest = 0.42 }, edge = 0.16,
 		stops = { { 0, 0 }, { 0.14, 0.38 }, { 0.32, 0.9 }, { 0.68, 0.9 }, { 0.86, 0.38 }, { 1, 0 } },

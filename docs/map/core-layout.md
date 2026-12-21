@@ -18,9 +18,10 @@ Map mode's marks in layout units: the marks, the ping and Swap's motion (MM4). P
   layout file under the size lint (CO4).
 - **Map mode's marks (MM4)** L8
 
-## Core/Layout/Settings.lua (68 lines)
+## Core/Layout/Settings.lua (77 lines)
 the settings window's boxes in layout units (Clean Quest Tracker's own numbers, its UI/Options.lua, with a tighter side column so eight pages fit the log's
   height), and the two settings that move the log's own boxes: the quest spacing (L.row.h) and the XP bar shown or not (the footer cut away)....
 - **The settings window** L10
 - **Quest spacing (db.listGap)** L45: L.SetRowGap L49
 - **The XP bar off (db.xpShow false)** L54: L.CutFooter L59
+- **Your zone first's held panel (round 41, UI/List/ListHere.lua)** L71

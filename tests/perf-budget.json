@@ -189,8 +189,9 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
-  "widget": 1305,
-  "api": 56
+  "widget": 1373,
+  "api": 60,
+  "raised": "21 Dec 2026: your zone first's header switch (round 41), one more frame the level pass walks; HEAD was 1365"
  },
  "Map: idle 1 s, map docked": {
   "widget": 279,

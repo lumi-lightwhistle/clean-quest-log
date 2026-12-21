@@ -34,31 +34,31 @@ marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest
 - L1105 dim others' setting: on by default, its tick box under Map; off restores every icon at once, on dims again; greyed when Questie can't be dimmed
 - L1143 dim others fails safe: another Questie major, its pieces gone or an error: nothing dimmed, all restored
 
-### tests/test_options.lua (674 lines, 22 tests)
+### tests/test_options.lua (676 lines, 22 tests)
 options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the mock in CQL-session-prompts/37-settings-window): made on first use; the cog opens
   it beside the log, as tall as it; every page; switches, sliders and choices save and redraw; greyed rows say what they need; the XP bar...
 - L66 made on first use; the cog opens it 6 right of the log, 790 wide, as tall as it; the cog again shuts it
 - L87 no room on the right: it docks on the log's left; no room either side: pulled back onto the screen
 - L103 every page: its button lit, its name on top; the section links under the open page
-- L207 a switch: the row's click flips the idea and saves it; the switch itself too
-- L221 the XP bar off: saved, the footer and its seam gone, the window 13.4 shorter, the panes and map kept; on again
-- L249 quest spacing: the steppers go 0 to 6; the rows' pitch 18 + gap; the list draws at it
-- L281 scale: 80 to 120 in fives; the window's scale follows and its top-left stays on screen
-- L302 no Glides: the Animation page holds only Opening and going back; an old saved glide dropped
-- L323 sounds: Opening and closing the log off silences the log's own sounds
-- L341 greyed rows: Page turn with Opening and going back None (itself never greyed); a click does nothing
-- L362 without Questie: quest areas, the reputation medallion and the chain greyed, the chain page's notice
-- L390 Reset to defaults asks once; a click elsewhere cancels; the second click resets every setting
-- L411 one Esc shuts the log and the settings; the log opens again without them
-- L423 the light: pointing at a row lights its part of the log with its name; leaving puts it out
-- L441 saved switches and sliders survive a reload: off stays off, an off-step scale snaps, junk dropped
-- L456 a slider drag within one step saves and redraws nothing
-- L472 over the docked map: a toplevel at the log's scale and strata, raised after the map by the window's stack
-- L495 the light at 100% and 120% on the map, list, panel, page, rewards and chain; none overlap
-- L550 a slider's drag: the press sets the value under the pointer, it follows to the release, then stops
-- L582 the Scale slider's drag follows the pointer, not the window it rescales under it; a still pointer holds
-- L612 a value that hides the slider during the press stops the drag cleanly: no handler left running
-- L631 the settings window's X and Done shut it; pointing at them lights them, leaving puts them back
+- L209 a switch: the row's click flips the idea and saves it; the switch itself too
+- L223 the XP bar off: saved, the footer and its seam gone, the window 13.4 shorter, the panes and map kept; on again
+- L251 quest spacing: the steppers go 0 to 6; the rows' pitch 18 + gap; the list draws at it
+- L283 scale: 80 to 120 in fives; the window's scale follows and its top-left stays on screen
+- L304 no Glides: the Animation page holds only Opening and going back; an old saved glide dropped
+- L325 sounds: Opening and closing the log off silences the log's own sounds
+- L343 greyed rows: Page turn with Opening and going back None (itself never greyed); a click does nothing
+- L364 without Questie: quest areas, the reputation medallion and the chain greyed, the chain page's notice
+- L392 Reset to defaults asks once; a click elsewhere cancels; the second click resets every setting
+- L413 one Esc shuts the log and the settings; the log opens again without them
+- L425 the light: pointing at a row lights its part of the log with its name; leaving puts it out
+- L443 saved switches and sliders survive a reload: off stays off, an off-step scale snaps, junk dropped
+- L458 a slider drag within one step saves and redraws nothing
+- L474 over the docked map: a toplevel at the log's scale and strata, raised after the map by the window's stack
+- L497 the light at 100% and 120% on the map, list, panel, page, rewards and chain; none overlap
+- L552 a slider's drag: the press sets the value under the pointer, it follows to the release, then stops
+- L584 the Scale slider's drag follows the pointer, not the window it rescales under it; a still pointer holds
+- L614 a value that hides the slider during the press stops the drag cleanly: no handler left running
+- L633 the settings window's X and Done shut it; pointing at them lights them, leaving puts them back
 
 ### tests/test_overview.lua (1020 lines, 21 tests)
 overview: the chain panel's tabs, pure rules (the chain overview round, picked 13 Dec 2026: Overview O8, Route R2, Rewards W1, XP & rep G1;

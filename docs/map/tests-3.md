@@ -37,7 +37,19 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L479 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L501 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_ideas.lua (385 lines, 11 tests)
+### tests/test_here.lua (218 lines, 8 tests)
+here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the zone the player stands in, as the game names it (never the docked map's), goes
+  first, town before zone, held as a panel at the list's top while the rest scrolls under it; a place with no quests says so; search and...
+- L33 the order: the headings where you stand first, town before zone, the rest in the log's order
+- L63 no quests where you stand: its heading says so, not while searching or on Ready
+- L86 in the window: your zone held at the top, its name gold, 'You are here'; the rest scrolls under it
+- L118 crossing into another zone with the window open: the list moves at once; shut, at the next opening
+- L131 too tall to hold: your zone goes first and scrolls with the rest
+- L146 the settings: both off by default (the log's order, nothing held); on, your zone first; off again, at once
+- L164 stickied at top, off: no panel; your zone is the list's first block, its wash and line scroll with it
+- L201 the header's switch: the map's arrow between Ready and the fold button; a click turns your zone first off and on
+
+### tests/test_ideas.lua (386 lines, 11 tests)
 ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the toolbar
   and the badge in build 1, Wax seal, gone with the drawer's tab in build 2, End caps and Shimmer, gone with the old XP bar in the cleanup,...
 - L61 the ideas: Drop cap alone, on by default; a bad saved value falls back to on; retired ones dropped
@@ -50,7 +62,7 @@ ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the use
 - L291 always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines
 - L299 Chain path: the threads between the beads (Wax seal went with the tab, build 2)
 - L313 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
-- L365 all off, then Reset to defaults: every idea back, the page redrawn in one pass
+- L366 all off, then Reset to defaults: every idea back, the page redrawn in one pass
 
 ### tests/test_keys.lua (173 lines, 8 tests)
 keys: the L key toggles on the right half; its override bindings wait out combat and survive it; the Esc catcher closes the popup, then the whole window (in and
@@ -114,24 +126,3 @@ list (rules): search, qShut, All in both modes, counts, empty and no-match rows,
 - L614 rows: walked through hover, redraws, the wheel, a fold and a press, they draw as fresh ones
 - L673 the list's foot fades while more rows lie below; none at its end or when the list fits
 - L744 a revealed pick sits clear of both fades, not in them
-
-### tests/test_live.lua (322 lines, 7 tests)
-live: the window follows the log while shown: the 0.5 s follow-up after events that come before the log settles, the watchdog (ns.Input.WATCH_EVERY) for changes
-  with no event, and a quest turning ready updating its row, page, XP bar and badge while its page stays open.
-- L39 QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up shows the new count
-- L59 the watchdog catches a change that came with no event
-- L71 hidden: events only mark the model dirty; showing rebuilds
-- L86 a quest turning ready: title green, no XP on its row, page chips, XP blue and badge, the page open
-- L146 the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild
-- L175 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
-- L215 the party pill (43-party-count): none solo; one colour and one column in a group; live; names on hover
-
-### tests/test_looks.lua (306 lines, 6 tests)
-looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js pageBlock): the rewards, always pinned at the page's foot (in its flow only when no step fits), and what
-  old saves' dropped looks become: the list as Blizzard's bars went 21 Dec 2026; the page as Blizzard's details (an old save: the drop cap...
-- L44 an old save's Blizzard list loads as ours (the style choice gone, 21 Dec 2026); old reward keys dropped
-- L62 the settings window: no List style row, no reward style or pin rows
-- L74 an old save's Blizzard details (Page style gone, 17 Dec 2026): no drop cap, the ink rules drawn
-- L107 ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down
-- L256 ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)
-- L293 the pin's rules: at most half, four lines kept; the step-down; rows of boxes

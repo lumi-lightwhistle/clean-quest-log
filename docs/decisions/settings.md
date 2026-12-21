@@ -93,3 +93,8 @@ The user, relayed: "Kindly remove from the quest list part of the settings in th
 style, it says clean or blizzard. Can you remove blizzards option here? I don't want blizzards at all. It should be just
 ours as default." Replaces MM3's choice (`list.md`, "Map mode: the map is Blizzard's own"): the row and its "Look"
 group are gone; `db.mapList` is cleared at load (`Settings/Settings.lua` migrate).
+
+## Your zone first (21 Dec 2026, round 41)
+Quest list page, a new Order group: "Show my current zone first" and "Stickied at top" (off, the panel scrolls away
+with the list; greyed while the first is off); both off by default (the user, 21 Dec: `zone-first.md`). The list header's arrow switch flips the first. The
+user's words and the rest: `zone-first.md`.

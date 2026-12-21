@@ -112,3 +112,7 @@ whichever looks best", the contents centred in each.
 - Same day (the user): "the core button to be vertically centered aligned ... If we have the red X on that button ...
   Just allow that to overlay our the top": the map's filter button is centred in the band's fill (`crumb.filter.y`
   gone); its red reset badge falls where it falls.
+
+## The search glass smaller; your zone's switch (21 Dec 2026, round 41)
+The user: "can you make the search icon in that header a bit smaller?" The glass 15 (was 18). Between Ready and the fold
+button, the arrow switch for your zone first: `zone-first.md`.

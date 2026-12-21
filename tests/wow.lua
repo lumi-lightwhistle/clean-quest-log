@@ -37,6 +37,7 @@ function WOW.Reset()
 	WOW.bindings, WOW.bindKeys = {}, { TOGGLEQUESTLOG = { "L" } }
 	WOW.cvars = { ActionButtonUseKeyDown = "1" }
 	WOW.selected = 0
+	WOW.place = nil
 	WOW.staged = 0
 	WOW.abandoned, WOW.setAbandon, WOW.selectCalls = {}, {}, {}
 	WOW.items, WOW.itemCallbacks = {}, {}
@@ -1631,6 +1632,17 @@ function C_Map.GetMapArtLayerTextures(id, layer)
 end
 function C_Map.GetBestMapForUnit()
 	return WOW.playerMap
+end
+-- The player's place (UI/List/ListHere.lua): WOW.place = { sub, real, zone } (GetSubZoneText, GetRealZoneText,
+-- GetZoneText); empty strings when unset, as the client between zones.
+function GetSubZoneText()
+	return WOW.place and WOW.place.sub or ""
+end
+function GetRealZoneText()
+	return WOW.place and WOW.place.real or ""
+end
+function GetZoneText()
+	return WOW.place and (WOW.place.zone or WOW.place.real) or ""
 end
 -- The world map: OpenWorldMap(uiMapID) shows it at that map (WOW.worldMap records the last one). App/Redirect.lua
 -- hooks it by name.

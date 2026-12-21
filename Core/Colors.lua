@@ -59,6 +59,18 @@ ns.C = {
 	-- A complete quest's title: Clean Quest Tracker's "Finished quests" colour (the game's green)
 	done = hex("1aff1a"),
 	listFill = hex("0d0b09"),
+	-- Your zone's panel (round 41, UI/List/ListHere.lua; the user's picks, 21 Dec 2026): its name and line gold (the
+	-- line fading out from the middle), "You are here" soft; the gold wash 12 % at the top, 0.3 of that at the foot;
+	-- held, a soft shadow below. The header's switch: lit, a gold wash (bottom, top) and a bronze edge; off, the arrow
+	-- grey at `hereOff`.
+	hereName = hex("ffd100"),
+	hereNote = hex("b9ad8f"),
+	hereWash = { 0.12, 0.3 }, -- 16 % was "a tad" much (the user, 21 Dec 2026)
+	hereShadow = 0.6,
+	hereSwitch = { 0.06, 0.22 },
+	hereEdge = hex("b08a4e"),
+	hereEdgeA = 0.8,
+	hereOff = 0.55,
 	lightBright = 1.25,
 	-- A quest row's hover tint: the quest's hue at this one brightness (luma), so no colour's hover outshines another's
 	hoverLuma = 0.6,

@@ -225,6 +225,8 @@ local PICKS = {
 	autoChain = { bool = false },
 	-- Other quests dimmed (UI/Frame/MapDim.lua, 17 Dec 2026).
 	dimOthers = { bool = true, redraw = "RenderMarks" },
+	zoneFirst = { bool = false, redraw = "RenderList" },
+	zoneHold = { bool = false, redraw = "RenderList" },
 }
 
 -- The settings window's sliders: min, max, step, default; redraw always. The window's scale in % (ns.ApplyScale) and
@@ -303,6 +305,10 @@ ns.Scale = number("scale")
 ns.SetScale = setNumber("scale")
 ns.ListGap = number("listGap")
 ns.SetListGap = setNumber("listGap")
+ns.ZoneFirst = getter("zoneFirst")
+ns.SetZoneFirst = setter("zoneFirst")
+ns.ZoneHold = getter("zoneHold")
+ns.SetZoneHold = setter("zoneHold")
 
 ns.ChainLine = getter("chainLine")
 ns.SetChainLine = setter("chainLine")
