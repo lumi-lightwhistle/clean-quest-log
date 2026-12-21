@@ -34,15 +34,15 @@ end
 -- Each box's mock value, kept the first time L.SetWidths runs, so every call starts from the mock's.
 local base
 
--- The page's buttons: 124 wide, 6 apart, centred; narrower when the page has no room (2.6 in each side, 16 spare).
+-- The page's buttons: one bar, the strip's thirds edge to edge (round 39, "One bar", 21 Dec 2026), on its top.
 function L.PlaceButtons()
-	local gap, P = 6, L.page
-	local bw = math.min(124, (P.w - 2 * 2.6 - 2 * gap - 16) / 3)
-	local x0 = P.x + P.w / 2 - (3 * bw + 2 * gap) / 2
+	local P = L.strip
+	local bw = P.w / 3
 	for i, key in ipairs({ "abandon", "track", "share" }) do
 		local b = L.buttons[key]
-		b.x, b.w = x0 + (i - 1) * (bw + gap), bw
+		b.x, b.w = P.x + (i - 1) * bw, bw
 	end
+	L.buttons.y, L.buttons.h = P.y, P.h
 end
 
 -- Sets the three pane widths (units). The list's change moves everything right of C1; the list's and page's also move

@@ -113,7 +113,8 @@ function ns.BuildSections()
 	ns.PlaceBox(foot, f, L.foot)
 	foot:EnableMouse(true)
 
-	-- The page's button strip: #1c150e to #0f0b08, a black shade over its top 40 %.
+	-- The page's button bar (UI/Footer/Buttons.lua: its three red thirds cover it): #1c150e to #0f0b08 under the red
+	-- art's rounded ends. Shown with the page only (Swap.lua); no seam over it, the page's foot meets it.
 	local B = L.strip
 	local strip = CreateFrame("Frame", nil, f)
 	F.pageStrip = strip
@@ -123,14 +124,9 @@ function ns.BuildSections()
 	fill:SetTexture(W8)
 	fill:SetAllPoints(strip)
 	ns.SetGradient(fill, C.stripTop, C.stripBottom)
-	local top = strip:CreateTexture(nil, "BORDER")
-	top:SetPoint("TOPLEFT", strip, "TOPLEFT", 0, 0)
-	top:SetPoint("TOPRIGHT", strip, "TOPRIGHT", 0, 0)
-	top:SetHeight(U(B.h * B.shadeH))
-	shade(top, B.shade, 0)
 
-	-- The seams, on their own frame above the panes (ns.ApplyLevels): C1 (under the headers' row, its join over it),
-	-- the footer's top, the strip's top.
+	-- The seams, on their own frame above the panes (ns.ApplyLevels): C1 (under the headers' row, its join over it)
+	-- and the footer's top.
 	local seams = CreateFrame("Frame", nil, f)
 	F.seams = seams
 	seams:SetAllPoints(f)
@@ -138,7 +134,6 @@ function ns.BuildSections()
 	F.seamParts = {
 		seam(seams, S.c1 - w / 2, S.top, S.c1 + w / 2, S.bot),
 		seam(seams, S.xl, S.bot, S.xr, S.foot, true),
-		seam(seams, B.x, B.y - w, B.x + B.w, B.y, true),
 	}
 	F.headJoin = buildJoin(seams)
 	ns.PlaceSeams()
@@ -150,11 +145,10 @@ function ns.PlaceSeams()
 	if not parts then
 		return
 	end
-	local w, B, H = S.seam, L.strip, L.head
+	local w, H = S.seam, L.head
 	local top = H.y + H.cap + H.line
 	ns.Place(parts[1], ns.frame, S.c1 - w / 2, top, w, S.bot - top)
 	placeJoin(F.headJoin)
-	ns.Place(parts[3], ns.frame, B.x, B.y - w, B.w, w)
 	-- The footer's seam spans the bar (sec.xl to c2) and runs `tuck` under the window's border each side, which
 	-- draws over it (ns.ApplyLevels)
 	local k = L.xpf.tuck

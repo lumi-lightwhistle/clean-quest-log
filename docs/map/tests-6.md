@@ -85,19 +85,19 @@ stack: CSS margin collapsing (Logic.Stack) reproduces the mock's page block tops
 - L60 long chain, spacer for no chips (3509)
 - L64 collapse rules
 
-### tests/test_swap.lua (451 lines, 10 tests)
+### tests/test_swap.lua (456 lines, 10 tests)
 swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/mm.js panelHTML, swapOpen): the one way a quest opens since 17 Dec 2026 ("Under
   the list" went): the list alone; a pick (a list click, OpenQuest, the row menu, the chain's "show") puts the quest's page in its place...
-- L68 Under the list gone: its saved choice and split dropped at load, no row for it; the list alone at open
-- L83 swap: the list takes the whole box; a click puts the quest's page there with Back in the header's row
-- L129 swap: OpenQuest and the row menu open the page; Esc shuts the whole window from the page
-- L164 swap: a right-click on the quest's side goes Back; the map keeps Blizzard's; the Back tip says so
-- L197 swap: a right-click anywhere on the quest's side goes Back, its children too; each keeps its left click
-- L255 swap: Back shuts the chain's drawer (saved), by the button or a right-click; Esc keeps it; the tab goes back to Quest
-- L293 swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas
-- L327 swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved
-- L379 swap: the first-time help tip at the mouse; Back alone keeps it; its x or a right-click puts it away for good
-- L421 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
+- L69 Under the list gone: its saved choice and split dropped at load, no row for it; the list alone at open
+- L84 swap: the list takes the whole box; a click puts the quest's page there with Back in the header's row
+- L134 swap: OpenQuest and the row menu open the page; Esc shuts the whole window from the page
+- L169 swap: a right-click on the quest's side goes Back; the map keeps Blizzard's; the Back tip says so
+- L202 swap: a right-click anywhere on the quest's side goes Back, its children too; each keeps its left click
+- L260 swap: Back shuts the chain's drawer (saved), by the button or a right-click; Esc keeps it; the tab goes back to Quest
+- L298 swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas
+- L332 swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved
+- L384 swap: the first-time help tip at the mouse; Back alone keeps it; its x or a right-click puts it away for good
+- L426 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
 
 ### tests/test_swapmotion.lua (447 lines, 12 tests)
 swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back): how Swap's page opens and goes back. "instant" swaps at once (as before);

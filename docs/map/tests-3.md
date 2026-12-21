@@ -37,7 +37,7 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L479 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L501 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_ideas.lua (390 lines, 11 tests)
+### tests/test_ideas.lua (391 lines, 11 tests)
 ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the toolbar
   and the badge in build 1, Wax seal, gone with the drawer's tab in build 2, End caps and Shimmer, gone with the old XP bar in the cleanup,...
 - L61 the ideas: Drop cap alone, on by default; a bad saved value falls back to on; retired ones dropped
@@ -48,9 +48,9 @@ ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the use
 - L256 Row light: the picked band in the quest's colour, a white title; the quest's hue on hover; the page fades
 - L279 Type icons: a dungeon row has its letter, no icon or word; the chip's icon and the link's
 - L297 always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines
-- L304 Chain path: the threads between the beads (Wax seal went with the tab, build 2)
-- L318 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
-- L370 all off, then Reset to defaults: every idea back, the page redrawn in one pass
+- L305 Chain path: the threads between the beads (Wax seal went with the tab, build 2)
+- L319 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
+- L371 all off, then Reset to defaults: every idea back, the page redrawn in one pass
 
 ### tests/test_keys.lua (173 lines, 8 tests)
 keys: the L key toggles on the right half; its override bindings wait out combat and survive it; the Esc catcher closes the popup, then the whole window (in and
@@ -64,15 +64,15 @@ keys: the L key toggles on the right half; its override bindings wait out combat
 - L130 arrow presse
 - L153 typing in the search box never reaches the L key or the arrows
 
-### tests/test_layout.lua (210 lines, 6 tests)
+### tests/test_layout.lua (216 lines, 6 tests)
 layout: Core/Layout.lua's boxes as the player sees them (after PLAYER_LOGIN, where Map mode has moved 70 of them: the window's size, the panes' column, the
   headers' row; tests/test_mapmode.lua checks those) against the mock's measured boxes (tests/fixtures/boxes.lua, kept; its tools retired 16...
 - L30 Layout values match the mock's boxes
 - L61 sections: the page, strip and footer meet with one seam between each pair
-- L111 the mock's zone state is its start rule: zones holding a non-sample quest open
-- L180 the window places its frames at the Layout boxes (k = 1)
-- L184 any k keeps the window its size in units and every box where it was
-- L190 pane headers: one component over each section's top, the panes under its foot, the cog beside the x
+- L117 the mock's zone state is its start rule: zones holding a non-sample quest open
+- L186 the window places its frames at the Layout boxes (k = 1)
+- L190 any k keeps the window its size in units and every box where it was
+- L196 pane headers: one component over each section's top, the panes under its foot, the cog beside the x
 
 ### tests/test_lean.lua (465 lines, 15 tests)
 lean: what a show and a render skip when nothing they draw changed (lean-down SP3): the model kept over an unchanged log (L3), the XP bar drawn only when an

@@ -77,15 +77,17 @@ local function copy(t)
 end
 
 -- Map mode's own places on the boxes SetWidths and SetHeight have made: the map, its band, the panel's list and page.
--- swap (the quest's place, UI/Frame/Swap.lua): "list" or "page", the one shown; both boxes are the same, the whole
--- panel under the header (since 17 Dec 2026 a quest always opens in the list's place: "Under the list" went).
+-- swap (the quest's place, UI/Frame/Swap.lua): "list" or "page", the one shown; both in the panel under the header
+-- (since 17 Dec 2026 a quest always opens in the list's place: "Under the list" went), the list down to the footer and
+-- the page down to its button bar, which shows with it only (round 39, 21 Dec 2026: no buttons with no quest open).
 local function placePanel(side, chainTab, swap)
 	local S, H, M = L.sec, L.head, L.mm
 	local left = side == "left"
 	local panelX = left and S.xl or (S.c1 + S.seam / 2)
 	local mapX = left and (S.c1 + S.seam / 2) or S.xl
 	local top = H.y + H.cap + H.line
-	local lh = (L.strip.y - S.seam) - top
+	local lh = S.bot - top -- the list's height; the page's ends at the bar
+	local ph = L.strip.y - top
 	local pw = M.panel
 	local tabsH = chainTab and M.chain.tabs.h or 0
 	L.list.x, L.list.y, L.list.w, L.list.h = panelX, top, pw, lh
@@ -94,8 +96,8 @@ local function placePanel(side, chainTab, swap)
 	L.listHead.x, L.listHead.w = panelX, pw
 	-- the glass: after the ring when the panel is under it, else a pad in (the mock: tabX - x = 56)
 	L.listHead.tabX = panelX + (left and (base.listHead.tabX - base.listHead.x) or H.pad)
-	L.page.x, L.page.y, L.page.w, L.page.h = panelX, top, pw, lh
-	L.ps.x, L.ps.y, L.ps.w, L.ps.h = panelX, top + tabsH, pw - 2, lh - 8 - tabsH
+	L.page.x, L.page.y, L.page.w, L.page.h = panelX, top, pw, ph
+	L.ps.x, L.ps.y, L.ps.w, L.ps.h = panelX, top + tabsH, pw - 2, ph - 8 - tabsH
 	L.ps.contentW = L.ps.w - L.ps.padL - L.ps.padR
 	L.pageHead.x, L.pageHead.w = panelX, pw
 	L.strip.x, L.strip.w = panelX, pw

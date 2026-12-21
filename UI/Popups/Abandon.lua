@@ -120,12 +120,12 @@ local function layoutPopup()
 		th = 16.2
 	end
 	local border = 2
-	local h = border + P.padT + th + P.btnTop + L.buttons.h + P.padB + border
+	local h = border + P.padT + th + P.btnTop + P.btnH + P.padB + border
 	p:SetHeight(U(h))
 	local bx = (P.w - 2 * P.btnW - P.gap) / 2
 	local by = border + P.padT + th + P.btnTop
-	ns.Place(p.accept, p, bx, by, P.btnW, L.buttons.h)
-	ns.Place(p.cancel, p, bx + P.btnW + P.gap, by, P.btnW, L.buttons.h)
+	ns.Place(p.accept, p, bx, by, P.btnW, P.btnH)
+	ns.Place(p.cancel, p, bx + P.btnW + P.gap, by, P.btnW, P.btnH)
 end
 
 function A.Refresh()
@@ -309,8 +309,8 @@ function ns.BuildPopup(f)
 	p.text:SetJustifyH("CENTER")
 	p.text:SetWidth(U(L.pop.w - 2 * (L.pop.padX + 2)))
 	p.text:SetPoint("TOP", p, "TOP", 0, -U(2 + L.pop.padT))
-	p.accept = ns.RedButton(p, L.pop.btnW, L.buttons.h, ACCEPT or "Accept", L.buttons.font)
-	p.cancel = ns.RedButton(p, L.pop.btnW, L.buttons.h, CANCEL or "Cancel", L.buttons.font)
+	p.accept = ns.RedButton(p, L.pop.btnW, L.pop.btnH, ACCEPT or "Accept", L.buttons.font)
+	p.cancel = ns.RedButton(p, L.pop.btnW, L.pop.btnH, CANCEL or "Cancel", L.buttons.font)
 	p.accept:SetScript("OnClick", A.Accept)
 	p.cancel:SetScript("OnClick", A.Close)
 	A.items = {}

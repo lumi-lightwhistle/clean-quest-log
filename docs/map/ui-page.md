@@ -14,14 +14,14 @@ the page's pure rules, no frames: CSS margin collapsing (Collapse, Stack) and th
 - **Page blocks** L10: collapse L12, Logic.Collapse (= collapse) L20, Logic.Stack L25
 - **The pinned rewards (UI/Page/PageRewardsPin.lua; the pinned-rewards round, 14 Dec 2026)** L44: Logic.RwPinMax L48, Logic.RwWrapH L53, Logic.RwPinPick L71
 
-## UI/Page/PagePane.lua (305 lines)
+## UI/Page/PagePane.lua (306 lines)
 the parchment page's pane: backgrounds, edge burn, corner guards, the scroll area, text specs (ns.PageText) and block strings. Creates ns.PageKit, the helpers
   the UI/Page files share.
 F: corners, page, pageArt, pageBurn, pageLine, pageArea, pageContent, pageFade, pageThumb, pageGrip, pageFadeFrame, pageBlocks, pagePin
 - **(top)** L1: ns.PageText (= P) L18, ns.PageKit (= K) L23
 - **Building** L27: para L29, K.Para (= para) L36, placePara L39, K.PlacePara (= placePara) L51, K.Next L58, K.EndPools L68, buildCorners L78, buildPane L98,
-  buildArea L120, buildScroll L141, buildFade L167, placeFade L203, buildBlocks L234, ns.BuildPage L247
-- **Scrolling** L258: K.ViewH L262, K.PlaceArea L271, drawScroll L278, ns.ScrollPage L291, K.DrawScroll (= drawScroll) L295, K.PageOff L297, K.SetPageOff L301
+  buildArea L121, buildScroll L142, buildFade L168, placeFade L204, buildBlocks L235, ns.BuildPage L248
+- **Scrolling** L259: K.ViewH L263, K.PlaceArea L272, drawScroll L279, ns.ScrollPage L292, K.DrawScroll (= drawScroll) L296, K.PageOff L298, K.SetPageOff L302
 
 ## UI/Page/PageRender.lua (122 lines)
 rendering the page: the selected quest's blocks stacked with CSS margin collapsing at a fixed content width, then scrolled and faded in. Blocks are functions

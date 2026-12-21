@@ -161,7 +161,7 @@ local function capWidth(h)
 	if info and info.width and info.height and info.height > 0 and info.width > 0 and info.width < info.height then
 		return h * info.width / info.height
 	end
-	return L.redCap * h / L.buttons.h
+	return L.redCap * h / 19.4 -- L.redCap: the cap at height 19.4
 end
 
 local function redLook(b)

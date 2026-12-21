@@ -110,3 +110,8 @@ setting (Blizzard, With chain): remove, ours only / Keep in view: remove, always
   `rw.pin` top 9.7, foot 9.4 (the gold edge's 0.7 and the bottom line's 0.4 over the seen 9), rule, loot, drop,
   `well.top`/`bottom`, capGap; the text's own hollow keeps `rw.hollow` and the headings' gaps. The 1g 5s 90c case
   (XP, coins, rep with a count) fits beside "Rewards"; a 1-of-6 block with coins and rep pins whole (185 of 226).
+
+## Bigger item icons (round 39, 21 Dec 2026)
+The user: "The icons are a bit small ... increase them somewhat?" From 28 / 32 / 35 / 42 shown on a choose-one and a
+plain quest (https://claude.ai/artifact/3BRb6eugJ2MUNLURCgvvei), picked 32: `rw.icon` 32 (was 28), the compact
+strip's `rw.pin.icon` 27.4 (was 24), both 15 % up.

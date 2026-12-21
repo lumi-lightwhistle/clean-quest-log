@@ -74,6 +74,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Non-goals (v1) (PLAN.md §7): `process.md`; parts in the archive.
 - Map mode MM1: the user's words (14 Dec 2026): `map.md`.
 - Map mode: the map is Blizzard's own (14 Dec 2026): `map.md`; `chain.md` (MM2); `list.md` (MM3).
+- The page's footer as one button bar, bigger item icons (round 39, 21 Dec 2026): `page.md`; `page-rewards.md`.
 - The XP bar in the game's look (14 Dec 2026): `xp-bar.md`; `frame.md` (the window's border on top); `map.md` (quest
   areas).
 - The XP bar: earned + ready only (14 Dec 2026): `xp-bar.md`.

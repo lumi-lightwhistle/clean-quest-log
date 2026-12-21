@@ -24,6 +24,9 @@ ns.C = {
 	gild = hex("ffc56e"),
 	stripTop = hex("1c150e"),
 	stripBottom = hex("0f0b08"),
+	-- the page's button bar: the line at each join of its thirds, dark then light (UI/Footer/Buttons.lua)
+	barJoinDark = { 0.05, 0, 0, 1 },
+	barJoinLight = { 1, 0.75, 0.55, 0.28 },
 
 ----------------------------------------
 -- Header: the title and the pane headers

@@ -23,5 +23,9 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 21 Dec.
 
 ## Tracker click: ping, glow (decisions/map.md): built, in game.
 
+## Page footer (round 39, 21 Dec; closed): one button bar, item icons 32; in game
+- Buttons one red bar in thirds, flush under the page, shown with the page only; the list down to the footer; greyed
+  thirds keep the gold rims. Decisions: `decisions/page.md`, `page-rewards.md`. Not in game: a choose-one quest.
+
 ## Next
 - The user's review of all of Map mode. Push only when asked.

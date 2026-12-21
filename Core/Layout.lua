@@ -64,10 +64,10 @@ local L = {
 		count = { font = TY.small, r = 22 }, clear = { w = 14, r = 4, rest = 0.6 } },
 
 ----------------------------------------
--- Sections: the panes, the page's button strip and the XP footer cut flush, one gold seam between each pair
+-- Sections: the panes, the page's button bar (flush under the page) and the XP footer, cut flush, seamed
 ----------------------------------------
 	-- Sections start at 30.7 under the frame's header line; xl / xr are the outer edges. Seams are centred on their lines:
-	-- C1 `top` to `bot`, the footer seam `bot` to `foot` across, the strip seam `strip.y` - 3.4 to `strip.y`; C2 (`c2`,
+	-- C1 `top` to `bot`, the footer seam `bot` to `foot` across, none over the bar (round 39); C2 (`c2`,
 	-- open only) sec.xr + seam / 2 down to b0. The panes end at `bot`; `foot` is the bar channel's top edge and the
 	-- channel rests on the lip (`b0`).
 	sec = { xl = 6.1, xr = 828.2, top = 30.7, bot = 535.2, foot = 538.6, b0 = 548.6, c1 = 401.835, seam = 3.4,
@@ -106,12 +106,12 @@ local L = {
 ----------------------------------------
 -- Page: the panes, a reward plate, the chain link, Read aloud, the turn-in line, ink rules, drop cap
 ----------------------------------------
-	-- The parchment: C1 + seam / 2 to sec.xr, under its header to the strip's seam; contentW = ps.w - padL - padR (the
+	-- The parchment: C1 + seam / 2 to sec.xr, under its header down to the button bar; contentW = ps.w - padL - padR (the
 	-- page review's "Even 16", 14 Dec 2026: the same margin each side, the scroll bar inside the right one).
 	-- `bar`: that scroll bar, `w` wide, centred in the right margin, shown only while the pointer is on the page; `fade`:
 	-- the last units of the scroll area fade into the parchment while there is more below.
-	page = { x = 403.535, y = 55.14, w = 424.665, h = 450.06 },
-	ps = { x = 403.535, y = 55.14, w = 422.665, h = 442.06, padT = 13, padR = 16, padB = 12, padL = 16,
+	page = { x = 403.535, y = 55.14, w = 424.665, h = 461.06 },
+	ps = { x = 403.535, y = 55.14, w = 422.665, h = 453.06, padT = 13, padR = 16, padB = 12, padL = 16,
 		contentW = 390.665, wheel = 49.5, bar = { w = 3, hit = 3 }, fade = 22 }, -- wheel: three reading lines (16.5)
 	-- The page's blocks: CSS margins (mt, mb; they collapse between siblings); the page review's "Compact" (14 Dec 2026),
 	-- headings "Even 14" and the top 13 (round 2, "Clear").
@@ -122,20 +122,19 @@ local L = {
 		plate = { mt = 0, mb = 0 }, spacerH = 6 },
 	-- The chips' icons (w x h): Ready to turn in, Elite, the quest's type.
 	chip = { ready = { w = 12, h = 13.9 }, elite = { w = 16, h = 14.5 }, tag = { w = 13, h = 13 } },
-	-- The page's button strip: Abandon / Track / Share 124 wide, 6 apart, centred, `btnB` above the strip's foot; `shade`:
-	-- its top shade alpha, fading over `shadeH`.
-	strip = { x = 403.535, y = 508.6, w = 424.665, h = 26.6, shade = 0.18, shadeH = 0.4, btnB = 3.6 },
+	-- The page's button bar (round 39 "One bar", docs/decisions/page.md): flush under the page, on the footer's seam.
+	strip = { x = 403.535, y = 516.2, w = 424.665, h = 19 },
 	corner = { size = 20, out = 1 },
 	-- Rewards (35-rewards-pin): badge `bx`/`by` off the ring's corner, digit n nudged `nx[n]`/`ny` (measured) to its centre
 	rw = { medal = { d = 24, inset = 4.08, gap = 4.8, gx = 12, gy = 4, mb = 6, fig = TY.body, badge = 16, bx = 1, by = 2,
 		ny = -0.3, nx = { -0.58, 0.73, 0, 0.88, 0, 0.77, 0.56, 0.71, 0.7 } },
 		hollow = { corner = 32 / 1.8, spill = 4 / 1.8, side = 9.56, top = 10.56, bottom = 10.56 },
-		cap = 11, capMb = 4, icon = 28, nameL = 6, gx = 6, gy = 4, two = 10.5, one = 12, also = 8, countR = 2.5, countB = 1,
+		cap = 11, capMb = 4, icon = 32, nameL = 6, gx = 6, gy = 4, two = 10.5, one = 12, also = 8, countR = 2.5, countB = 1,
 		-- the pinned block's gaps (the user's picks, 17 Dec 2026, docs/decisions/page-rewards.md): 9 seen above and below
 		-- (`top` and `foot` less the plate's gold edge 0.7 and the page's bottom line 0.4), the heading's line `rule` over
 		-- its divider, the divider `loot` over the items, the heading `drop` over medallions under it, the well's `top`
 		-- and `bottom` inside it, the strip's label `capGap` over its icons
-		pin = { share = 0.5, keep = 66, top = 9.7, foot = 9.4, rule = 5, loot = 8.5, drop = 5, icon = 24, gap = 4, capGap = 4,
+		pin = { share = 0.5, keep = 66, top = 9.7, foot = 9.4, rule = 5, loot = 8.5, drop = 5, icon = 27.4, gap = 4, capGap = 4,
 			plate = { edge = 1.2, up = 0.5, cast = 3.6, inner = 7 }, well = { corner = 12 / 1.8, top = 9, bottom = 9 } } },
 	-- The chain link line: icon (`iconY` down), `gap` to the text; margins `mt`, `mb` (it collapses: a heading's 14
 	-- after it, not 20); `pocket`: PageLinks.
@@ -171,17 +170,18 @@ local L = {
 		feather = 24, glass = { y = 1, h = 4 }, stone = 640, font = TY.small,
 		tip = { bar = 180, barH = 6, swatch = 9, indent = 4 } },
 
-	-- Buttons, on the page's strip (strip.y + strip.h - strip.btnB - h); Close is dropped, the header's x closes.
-	buttons = { y = 512.2, h = 19.4, font = TY.body,
-		abandon = { x = 423.8675, w = 124 }, track = { x = 553.8675, w = 124 }, share = { x = 683.8675, w = 124 } },
+	-- Buttons: the bar's thirds (L.PlaceButtons; clear, join: UI/Footer/Buttons.lua); the header's x closes.
+	buttons = { y = 516.2, h = 19, font = TY.body, clear = { t = 0.045, b = 0.095, s = 0.32 }, join = 0.6,
+		rim = { t = 0.15, b = 0.12 },
+		abandon = { x = 403.535, w = 141.555 }, track = { x = 545.09, w = 141.555 }, share = { x = 686.645, w = 141.555 } },
 	redCap = 6.35, -- cap width at height 19.4 (height x the atlas aspect)
 
 ----------------------------------------
 -- Popups: the abandon popup and the toast
 ----------------------------------------
 	-- Abandon popup; placed at the top centre of the screen (top: units below UIParent's top, as StaticPopup1)
-	pop = { x = 258, y = 118, w = 320, padT = 16, padX = 16, padB = 14, font = TY.body, btnW = 110, gap = 10, btnTop = 14,
-		top = 135, h = 83.6 }, -- h: the frame's size until its text is laid out
+	pop = { x = 258, y = 118, w = 320, padT = 16, padX = 16, padB = 14, font = TY.body, btnW = 110, btnH = 19.4, gap = 10,
+		btnTop = 14, top = 135, h = 83.6 }, -- h: the frame's size until its text is laid out
 
 	-- Toast: centred over the window, 27 above its top
 	toast = { y = -27, w = 836, h = 20, font = TY.reading },

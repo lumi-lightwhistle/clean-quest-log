@@ -36,7 +36,7 @@ T.test("Layout values match the mock's boxes", function()
 	same(L.close, "i#xhit", nil, { "y", "w", "h" })
 	same(L.top, "div#win>div.top:3", nil, { "x", "y", "h" })
 	same(L.bot, "div#win>div.bot:4", nil, { "x", "h" })
-	near(L.buttons.h, D["div#bAb"].h, "button height")
+	near(L.pop.btnH, D["div#bAb"].h, "the popup's button height (the mock's)")
 	local pop = B.states.default.popup
 	near(L.pop.y, pop["div#pop"].y, "popup y")
 	near(L.pop.w, pop["div#pop"].w, "popup w")
@@ -67,16 +67,17 @@ T.test("sections: the page, strip and footer meet with one seam between each pai
 	-- the list's scroll area inside the list
 	T.near(L.ls.w, L.list.w - 2, E, "list scroll area: inset 2 on the right")
 	T.near(L.ls.h, L.list.h - 8, E, "list scroll area: 4 top and bottom")
-	-- the page: C1 to the right edge, down to the strip's seam; the strip under it, down to the panes' foot
+	-- the page: C1 to the right edge, down to its button bar, flush (round 39 "One bar": no seam between); the bar
+	-- down to the panes' foot
 	T.near(L.page.x, S.c1 + w / 2, E, "page x at the seam")
 	T.near(L.page.x + L.page.w, S.xr, E, "page right edge")
-	T.near(L.page.y + L.page.h + w, L.strip.y, E, "the strip's seam between page and strip")
+	T.near(L.page.y + L.page.h, L.strip.y, E, "the bar flush under the page")
 	T.near(L.strip.y + L.strip.h, S.bot, E, "strip foot")
-	T.near(L.strip.h, 26.6, E, "strip height")
+	T.near(L.strip.h, 19, E, "the bar's height (round 39)")
 	T.near(L.strip.x, L.page.x, E, "strip x")
 	T.near(L.strip.w, L.page.w, E, "strip width")
 	T.near(L.ps.x, L.page.x, E, "page scroll area x")
-	T.near(L.ps.h, L.page.h - 8, E, "page scroll area ends 8 above the strip's seam")
+	T.near(L.ps.h, L.page.h - 8, E, "page scroll area ends 8 above the bar")
 	T.near(L.ps.w, L.page.w - 2, E, "page scroll area: inset 2 on the right")
 	T.near(L.ps.contentW, L.ps.w - L.ps.padL - L.ps.padR, E, "page content width (the bar in the right margin)")
 	-- the footer (F6 "Inlaid in the lip"): the footer seam, then 13.6 to the bottom lip; the bar's channel under the
@@ -101,11 +102,16 @@ T.test("sections: the page, strip and footer meet with one seam between each pai
 	T.eq(L.xpf.segs, 20, "the game's twenty segments")
 	T.eq(L.xpf.open, nil, "one place, open or shut")
 	T.near(K.x, S.c2, E, "the bar's end on C2")
-	-- the buttons: centred on the page, 3.6 above the strip's foot; no Close
+	-- the buttons: one bar, the strip's thirds edge to edge, its whole height; no Close
 	local Bt = L.buttons
 	T.eq(Bt.close, nil, "Close is dropped")
-	T.near(Bt.y + Bt.h, L.strip.y + L.strip.h - L.strip.btnB, E, "button foot")
-	T.near((Bt.abandon.x + Bt.share.x + Bt.share.w) / 2, L.page.x + L.page.w / 2, 1e-3, "centred on the page")
+	T.near(Bt.y, L.strip.y, E, "the bar's top")
+	T.near(Bt.h, L.strip.h, E, "its height")
+	T.near(Bt.abandon.x, L.strip.x, E, "Abandon from the bar's left end")
+	T.near(Bt.track.x, Bt.abandon.x + Bt.abandon.w, E, "Track joined to it")
+	T.near(Bt.share.x, Bt.track.x + Bt.track.w, E, "Share joined to Track")
+	T.near(Bt.share.x + Bt.share.w, L.strip.x + L.strip.w, E, "Share to the right end")
+	T.near(Bt.track.w, L.strip.w / 3, E, "thirds")
 end)
 
 T.test("the mock's zone state is its start rule: zones holding a non-sample quest open", function()
@@ -172,7 +178,7 @@ local function placed(ns, k)
 	at(F.seamParts[1], { x = S.c1 - w / 2, y = foot, w = w, h = S.bot - foot }, "C1 seam, under the headers' row")
 	at(F.headJoin, { x = S.c1 - w / 2, y = L.head.y, w = w, h = foot - L.head.y }, "the headers' join over C1")
 	at(F.seamParts[2], { x = S.xl - L.xpf.tuck, y = S.bot, w = S.c2 - S.xl + 2 * L.xpf.tuck, h = w }, "footer seam, under the border each side")
-	at(F.seamParts[3], { x = L.strip.x, y = L.strip.y - w, w = L.strip.w, h = w }, "strip seam")
+	T.eq(F.seamParts[3], nil, "no seam over the button bar (round 39)")
 	T.eq(F.drawer:IsShown(), false, "the chain pane shut")
 	return ns
 end

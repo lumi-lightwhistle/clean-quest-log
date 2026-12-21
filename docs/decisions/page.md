@@ -111,3 +111,21 @@ we need the underline really."
   middle half, "long ends"). Colours and peaks as before (rule 0.55, groove 0.6). The pinned Rewards rule sits a
   heading's gap (3) under a reputation count's badge when the medallions share Rewards' line (the badge hangs 6 under
   them; only then is the block 6 taller).
+
+## The page's footer: one button bar (round 39, 21 Dec 2026)
+Playground https://claude.ai/artifact/3BRb6eugJ2MUNLURCgvvei. The user: Abandon / Untrack / Share "makes no sense"
+on the list, where no quest is open; "I don't think we need the height top and bottom ... increase the button widths
+... so those buttons look like they're actually part of the UI". Picked "One bar": the three buttons one red bar in
+thirds, the page's whole width (110 each), 19 high (art 16.7), no room around them, page 7 taller. Then: "I want the
+buttons to be flush with the corner grips ... of the quest page": the strip's gold seam went too, so the bar's top
+meets the page's foot (the page 446, was 435) and its foot the footer's seam.
+- Built: `L.strip` h 19, `L.PlaceButtons` (thirds), `UI/Footer/Buttons.lua` (caps only at the bar's ends, the art
+  drawn past its clear margins so the red fills the box, a dark / light line at each join).
+- The bar shows with the page only (Swap.lua, SwapMotion.lua: it fades with the page); the list runs down to the
+  footer (465, was 435: 26 rows, not 24).
+- The popup's buttons keep 19.4 (`L.pop.btnH`).
+- Then (the user's screenshots): gaps at the bar's ends and over it. The end caps now reach past their clear sides
+  (`clear.s`), the top and foot margins measured on today's buttons, and the page has no foot line: the rewards' plate
+  meets the bar.
+- A greyed third keeps the lit art's gold top and bottom rims (the user: grey ones made Share look "lost a pixel in
+  height"): strips of the enabled atlas's own edge rows over it (`L.buttons.rim`).

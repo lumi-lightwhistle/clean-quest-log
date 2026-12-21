@@ -25,13 +25,13 @@ the window's art: the stone and the gild over the metal.
 F: gild, gildCorner
 - **Building (ns.BuildFrame calls these in order)** L13: ns.BuildFrameStone L15, ns.BuildFrameGild L35
 
-## UI/Frame/Sections.lua (163 lines)
+## UI/Frame/Sections.lua (157 lines)
 the window's sections: the gold seams between the list, the page, the page's button strip and the XP footer; over C1 in the headers' row, their join (a grey
   groove); the frame plate under its shade (ns.PlateSection: the chain pane's and the selection panel's); the strip's dark fill. The boxes...
 F: footer, pageStrip, seams, seamParts, headJoin
 - **Helpers** L14: shade L16, seam L22, ns.PlateSection L34
 - **The headers' join over C1** L47: grooveLine L50, buildJoin L62, placeLine L74, placeJoin L86
-- **Building (after the panes, before the bar and the buttons)** L103: ns.BuildSections L105, ns.PlaceSeams L147
+- **Building (after the panes, before the bar and the buttons)** L103: ns.BuildSections L105, ns.PlaceSeams L142
 
 ## UI/Frame/Relayout.lua (97 lines)
 re-places everything Map mode's lay-out moves (ns.Relayout, after L.SetMapLayout). The tests check it against a fresh build.
@@ -54,7 +54,7 @@ F: maxBtn, mmBand, mmNav, mmCrumbSlot, mmFilterSlot, mmCrumbKey, mmMap, mode
 - **Switching** L186: ns.ApplyMode L192
 - **Rendering** L218: ns.RenderMapBand L221
 
-## UI/Frame/Swap.lua (222 lines)
+## UI/Frame/Swap.lua (224 lines)
 Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and swapOpen, CQL-session-prompts/29-map-mode/site/mm.js; the one
   way since 17 Dec 2026, when "Under the list" went): the panel shows the list alone; picking a quest puts its page in the list's place...
 F: swapOr, swapMouse, swapBack
@@ -83,14 +83,14 @@ F: pagePress
 - **Holding the right button on the quest's side** L180: backLook L185, goBack L196, backOnRelease L219, ns.SwapPressTakesBack L227, ns.SwapPressDown L233,
   giveBack L244, ns.SwapPressUp L253, ns.SwapPressLost L261, ns.SwapPressReset L273
 
-## UI/Frame/SwapMotion.lua (317 lines)
+## UI/Frame/SwapMotion.lua (321 lines)
 how Swap's page opens and goes back (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "motion fade | axis 30u; open 200 ms, back 160 ms; ease
   decel; mid-click turn; sound book", and "instant, the way it is today": the three choices of db.swapMotion). With "fade" or "slide" the...
 - **The curve** L21: bez L25, curve L30, ns.SwapCurve (= EASE) L60, share L63
-- **Where the panes stand** L73: pose L79, snap L95, shiftList L106, shiftPage L111, paint L124, finish L150, step L186, stopped L205
-- **Starting, turning and stopping (from ns.PlaceSwap)** L213: style L216, seen L223, sound L228, ns.StopSwapMotion L240, ns.SwapAfterDraw L246, ns.SwapMoving
-  L254, ns.SwapMove L260
-- **Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)** L297: ns.ArmSwapMotion L301
+- **Where the panes stand** L73: pose L79, snap L95, shiftList L106, shiftPage L111, paint L124, finish L151, step L189, stopped L208
+- **Starting, turning and stopping (from ns.PlaceSwap)** L216: style L219, seen L226, sound L231, ns.StopSwapMotion L243, ns.SwapAfterDraw L249, ns.SwapMoving
+  L257, ns.SwapMove L263
+- **Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)** L301: ns.ArmSwapMotion L305
 
 ## UI/Frame/MapChain.lua (343 lines)
 Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML, mapOverlays and pageInner tabs). The setting (ns.MapChain):

@@ -31,7 +31,7 @@ every box of the window in layout units (1 unit = 1 mock px). x and y run from t
 - **Sections** L67
 - **List** L80
 - **Page** L107
-- **Footer** L156
+- **Footer** L155
 - **Popups** L180: ns.Layout (= L) L189
 - **Placing** L192: ns.U L195, ns.Place L204, ns.Anchor L230, ns.PlaceBox L248
 
@@ -41,22 +41,22 @@ pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/La
 - **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L38, L.SetWidths L53
 - **The window's height** L78: L.SetHeight L89, L.SetHeadHeight L110, L.PlateCoords L123
 
-## Core/Colors.lua (225 lines)
+## Core/Colors.lua (228 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas.
 - **(top)** L1: hex L5
 - **Shared** L11
 - **Frame** L22
-- **Header** L29
-- **List** L48
-- **Page** L64
-- **Footer** L104
-- **Drawer** L127
-- **Drawer** L167
-- **Map mode's look (MM3)** L173
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L183
-- **Popups** L201
-- **The settings window (UI/Options/)** L206
+- **Header** L32
+- **List** L51
+- **Page** L67
+- **Footer** L107
+- **Drawer** L130
+- **Drawer** L170
+- **Map mode's look (MM3)** L176
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L186
+- **Popups** L204
+- **The settings window (UI/Options/)** L209
 
 ## Core/Widgets.lua (400 lines)
 shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).

@@ -28,11 +28,12 @@ local function otherRow(ns)
 	end
 end
 
--- The panel's content box: under the header to the strip's seam.
-local function box(ns)
+-- The panel's content box: under the header down to the footer (the list); `page`: down to its button bar, which
+-- shows with the page only (round 39, 21 Dec 2026).
+local function box(ns, page)
 	local L = ns.Layout
 	local top = L.head.y + L.head.cap + L.head.line
-	return { x = L.mmBox.panelX, y = top, w = L.mm.panel, h = L.strip.y - L.sec.seam - top }
+	return { x = L.mmBox.panelX, y = top, w = L.mm.panel, h = (page and L.strip.y or L.sec.bot) - top }
 end
 
 local function near(a, b, what)
@@ -87,7 +88,8 @@ T.test("swap: the list takes the whole box; a click puts the quest's page there 
 	T.eq(ns.SwapView(), "list")
 	T.ok(F.list:IsShown())
 	T.eq(F.page:IsShown(), false)
-	near(rel(ns, F.list), B, "the list")
+	T.eq(F.pageStrip:IsShown(), false, "no buttons with no quest open")
+	near(rel(ns, F.list), B, "the list, down to the footer")
 	T.near(L.ls.h, B.h - 8, TOL, "its rows' area")
 	T.eq(controls(ns), SHOWN)
 	checkPasses(ns, "page")
@@ -100,8 +102,10 @@ T.test("swap: the list takes the whole box; a click puts the quest's page there 
 	T.eq(ns.SwapView(), "page")
 	T.ok(F.page:IsShown())
 	T.eq(F.list:IsShown(), false)
-	near(rel(ns, F.page), B, "the page")
+	near(rel(ns, F.page), box(ns, true), "the page")
 	T.near(L.ps.y, B.y, TOL, "its text from the top")
+	T.ok(F.pageStrip:IsShown(), "its button bar under it")
+	T.near(rel(ns, F.pageStrip).y, B.y + B.h - L.strip.h, TOL, "the bar on the footer, flush under the page")
 	T.ok(ns.F.pageBlocks.title:GetText():find(ns.M.byId[id].title, 1, true), "the picked quest drawn")
 	local back = F.swapBack
 	T.ok(back and back:IsShown(), "Back")
@@ -120,6 +124,7 @@ T.test("swap: the list takes the whole box; a click puts the quest's page there 
 	T.ok(F.list:IsShown())
 	T.eq(F.page:IsShown(), false)
 	T.eq(back:IsShown(), false)
+	T.eq(F.pageStrip:IsShown(), false, "the bar gone with the page")
 	near(rel(ns, F.list), B, "the list, full height")
 	T.eq(controls(ns), SHOWN)
 	T.eq(ns.S.sel, id, "the selection kept")
@@ -433,7 +438,7 @@ T.test("the chain: its tab over the full-height page (none while the list shows)
 	T.near(body.y, B.y + L.mm.chain.tabs.h, TOL, "the chain under them")
 	T.near(body.x, B.x, TOL)
 	local t = rel(ns, F.tray)
-	T.near(t.y + t.h, B.y + B.h, TOL, "to the page's foot")
+	T.near(t.y + t.h, B.y + box(ns, true).h, TOL, "to the page's foot")
 	F.swapBack:Click()
 	T.eq(ns.DrawerIsOpen(), false, "Back: the list, the chain with the page")
 	T.eq(F.mmTabs:IsShown(), false)

@@ -99,14 +99,14 @@
   "api": 0
  },
  "Search: type 'the' (3 keystrokes)": {
-  "widget": 1733,
-  "api": 33,
-  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
+  "widget": 1916,
+  "api": 39,
+  "raised": "21 Dec 2026: the list down to the footer with no quest open (round 39): 26 rows drawn, not 24"
  },
  "Search: clear": {
-  "widget": 543,
+  "widget": 600,
   "api": 6,
-  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
+  "raised": "21 Dec 2026: the list down to the footer with no quest open (round 39): 26 rows drawn, not 24"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
   "widget": 817,

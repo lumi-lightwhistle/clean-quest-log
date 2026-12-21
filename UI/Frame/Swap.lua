@@ -212,11 +212,13 @@ function ns.PlaceSwap()
 		b:SetShown(view == "page")
 	end
 	-- list <-> page with the motion on: both, and the header's two sets of controls, show until it ends
-	-- (UI/Frame/SwapMotion.lua); else at once. The list's controls (F.listCtl) give the page's view their row.
+	-- (UI/Frame/SwapMotion.lua); else at once. The list's controls (F.listCtl) give the page's view their row; the
+	-- button bar shows with the page only (round 39, 21 Dec 2026), the list down to the footer in its place.
 	ns.ArmSwapMotion()
 	if not ns.SwapMove(was, view) then
 		F.list:SetShown(view ~= "page")
 		F.page:SetShown(view ~= "list")
+		F.pageStrip:SetShown(view == "page")
 		F.listCtl:SetShown(view ~= "page")
 	end
 end

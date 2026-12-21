@@ -112,6 +112,7 @@ local function buildPane(f)
 	burn:SetBlendMode("MOD")
 	burn:SetAllPoints(pane)
 	F.pageLine = ns.InnerLine(pane, 0, 0, 0, 0.6, "OVERLAY", 6)
+	F.pageLine[2]:Hide() -- the foot: the button bar's edge meets the rewards' plate there (round 39, the user, 21 Dec)
 	buildCorners(pane)
 	return pane
 end
@@ -258,7 +259,7 @@ end
 -- Scrolling
 ----------------------------------------
 -- The scroll area's height: L.ps.h, less what the pinned rewards block (UI/Page/PageRewardsPin.lua) takes: then the area
--- ends at the block's top, which sits on the strip's seam.
+-- ends at the block's top, which sits on the button bar.
 function K.ViewH()
 	local pin = F.pagePin or 0
 	if pin > 0 then

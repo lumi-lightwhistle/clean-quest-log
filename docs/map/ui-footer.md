@@ -28,9 +28,9 @@ F: xpTipHi
 - **The bar's tooltip** L12: rgb L14, strip L19, swatch L23, miniBar L28, hiFrame L45, ns.XPTipHiHide L61, light L67, ns.XPTooltip5 L83
 - **One owner for the bar's tooltips** L127: byLeft L135, pick L139, ns.XPSpan L163, ns.XPHover L170 (inner: follow L172)
 
-## UI/Footer/Buttons.lua (79 lines)
+## UI/Footer/Buttons.lua (173 lines)
 the quest's buttons (Abandon / Track / Share) on the page's strip, and their states. Track and Share are the quest actions the list's rows share
   (Data/QuestActions.lua); the popup is UI/Popups/Abandon.lua.
 F: abandon, track, share
 - **(top)** L1: selectedId L7
-- **Building** L13: ns.BuildButtons L15 (inner: make L18), ns.RenderButtons L40, ns.ButtonsTick L64
+- **Building** L13: shape L21, rims L54, setActive L82, joinLine L93, ns.BuildButtons L106 (inner: make L109), ns.RenderButtons L134, ns.ButtonsTick L158

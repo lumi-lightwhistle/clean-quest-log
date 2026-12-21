@@ -12,17 +12,111 @@ end
 ----------------------------------------
 -- Building
 ----------------------------------------
+-- One bar (round 39, the user's pick, 21 Dec 2026, docs/decisions/page.md): three red thirds edge to edge, caps only at
+-- the bar's two ends (noL / noR: none that side, the middle runs to the edge), the art drawn past the box by its clear
+-- margins (L.buttons.clear: top and foot, shares of its height, measured on today's buttons; `s`, the caps' outer side,
+-- a share of their width: the user, 21 Dec, saw gaps at both ends) so the red fills it, flush with the page above, the
+-- footer below and the window's edges; at each join a line, dark on the left third's edge and light on the right's
+-- (`join` wide each, 1 in from the top and foot).
+local function shape(b, noL, noR)
+	local s = b.slices
+	if not s then -- the UIPanelButtonTemplate fallback: as it comes
+		return
+	end
+	local B, U = L.buttons, ns.U
+	local th = B.h / (1 - B.clear.t - B.clear.b) -- the art's height
+	local up, down = U(B.clear.t * th), U(B.clear.b * th)
+	local l, c, r = s[1], s[2], s[3]
+	local cw = l:GetWidth() * th / B.h -- the caps keep the art's aspect
+	local side = B.clear.s * cw
+	for _, t in ipairs({ l, c, r, b.hl }) do
+		t:ClearAllPoints()
+	end
+	l:SetPoint("TOPLEFT", b, "TOPLEFT", -side, up)
+	l:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", -side, -down)
+	r:SetPoint("TOPRIGHT", b, "TOPRIGHT", side, up)
+	r:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", side, -down)
+	l:SetWidth(cw)
+	r:SetWidth(cw)
+	c:SetPoint("TOPLEFT", noL and b or l, noL and "TOPLEFT" or "TOPRIGHT", 0, noL and up or 0)
+	c:SetPoint("BOTTOMRIGHT", noR and b or r, noR and "BOTTOMRIGHT" or "BOTTOMLEFT", 0, noR and -down or 0)
+	l:SetShown(not noL)
+	r:SetShown(not noR)
+	b.hl:SetPoint("TOPLEFT", b, "TOPLEFT", noL and 0 or -side, up)
+	b.hl:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", noR and 0 or side, -down)
+end
+
+-- A greyed third keeps the lit art's gold rims (the user, 21 Dec 2026: the grey ones made Share look "lost a pixel in
+-- height"): strips of the enabled art's own top and bottom rows (L.buttons.rim, shares of its height), over each shown
+-- slice's grey ones while the button is off. No atlas info (a fallback button): none.
+local RIM_ART = { "128-RedButton-Left", "_128-RedButton-Center", "128-RedButton-Right" }
+
+local function rims(b)
+	local info = C_Texture and C_Texture.GetAtlasInfo
+	if not (b.slices and info) then
+		return
+	end
+	local B = L.buttons
+	local R, th = B.rim, B.h / (1 - B.clear.t - B.clear.b) -- the art's height (shape)
+	b.rims = {}
+	for i, slice in ipairs(b.slices) do
+		local a = slice:IsShown() and info(RIM_ART[i])
+		if a and (a.file or a.filename) then
+			local l, r = a.leftTexCoord or 0, a.rightTexCoord or 1
+			local t, btm = a.topTexCoord or 0, a.bottomTexCoord or 1
+			for _, edge in ipairs({ { "TOP", t, t + R.t * (btm - t), R.t }, { "BOTTOM", btm - R.b * (btm - t), btm, R.b } }) do
+				local x = b:CreateTexture(nil, "BACKGROUND", nil, 1)
+				x:SetTexture(a.file or a.filename)
+				x:SetTexCoord(l, r, edge[2], edge[3])
+				x:SetPoint(edge[1] .. "LEFT", slice, edge[1] .. "LEFT", 0, 0)
+				x:SetPoint(edge[1] .. "RIGHT", slice, edge[1] .. "RIGHT", 0, 0)
+				x:SetHeight(ns.U(th * edge[4]))
+				x:Hide()
+				b.rims[#b.rims + 1] = x
+			end
+		end
+	end
+end
+
+-- ns.SetActive, and the rims shown while the button is off (set only when that changes: the 0.1 s poll).
+local function setActive(b, on)
+	ns.SetActive(b, on)
+	local off = not b.active
+	if b.rims and b.rimsOff ~= off then
+		b.rimsOff = off
+		for _, x in ipairs(b.rims) do
+			x:SetShown(off)
+		end
+	end
+end
+
+local function joinLine(b, right)
+	local B = L.buttons
+	local t = b:CreateTexture(nil, "ARTWORK", nil, 1)
+	t:SetTexture("Interface\\Buttons\\WHITE8X8")
+	local c = right and ns.C.barJoinDark or ns.C.barJoinLight
+	t:SetVertexColor(c[1], c[2], c[3], c[4] or 1)
+	local x = right and -ns.U(B.join) or 0
+	t:SetPoint("TOPLEFT", b, right and "TOPRIGHT" or "TOPLEFT", x, -ns.U(1))
+	t:SetPoint("BOTTOMLEFT", b, right and "BOTTOMRIGHT" or "BOTTOMLEFT", x, ns.U(1))
+	t:SetWidth(ns.U(B.join))
+	return t
+end
+
 function ns.BuildButtons()
 	local f = ns.frame
 	local B = L.buttons
-	local function make(box, text)
+	local function make(box, text, i)
 		local b = ns.RedButton(F.pageStrip, box.w, B.h, text, B.font)
+		shape(b, i > 1, i < 3)
+		rims(b)
 		ns.Place(b, f, box.x, B.y, box.w, B.h)
+		b.joins = { left = i > 1 and joinLine(b, false) or nil, right = i < 3 and joinLine(b, true) or nil }
 		return b
 	end
-	F.abandon = make(B.abandon, "Abandon")
-	F.track = make(B.track, "Track")
-	F.share = make(B.share, "Share")
+	F.abandon = make(B.abandon, "Abandon", 1)
+	F.track = make(B.track, "Track", 2)
+	F.share = make(B.share, "Share", 3)
 	F.abandon:SetScript("OnClick", function()
 		ns.Abandon.Open(selectedId())
 	end)
@@ -45,10 +139,10 @@ function ns.RenderButtons()
 	local id = selectedId()
 	local combat = ns.InCombat()
 	local stock = ns.StockAbandonShown()
-	ns.SetActive(F.abandon, id and not combat and not stock and not A.id)
-	ns.SetActive(F.track, id ~= nil and (ns.CanUntrack() or not ns.IsTracked(id)))
+	setActive(F.abandon, id and not combat and not stock and not A.id)
+	setActive(F.track, id ~= nil and (ns.CanUntrack() or not ns.IsTracked(id)))
 	ns.SetLabel(F.track, ns.IsTracked(id) and "Untrack" or "Track")
-	ns.SetActive(F.share, id and not combat and ns.CanShare(id))
+	setActive(F.share, id and not combat and ns.CanShare(id))
 	if A.id and F.popup:IsShown() then
 		if stock then
 			A.Close()
