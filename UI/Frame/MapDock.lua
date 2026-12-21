@@ -185,6 +185,16 @@ local function setPoints(f, t)
 	end
 end
 
+-- True while any of f's points still hangs on `slot` (the game re-anchors only one point of its own).
+local function onSlot(f, slot)
+	for i = 1, f:GetNumPoints() do
+		if select(2, f:GetPoint(i)) == slot then
+			return true
+		end
+	end
+	return false
+end
+
 -- The parts of the map's own window hidden while docked: its border (title, portrait, buttons), its backdrop, the
 -- side-panel toggle and the maximised map's full-screen blackout.
 local function chrome(w)
@@ -300,6 +310,7 @@ function D.Dock(w)
 	D.saved.solid = D.Solid(w) -- no fade while the player moves (UI/Frame/MapDockSolid.lua)
 	D.Park() -- the game's quest panel, if a request left it open: out of sight while docked (MapDockPanel.lua)
 	D.Place(w)
+	D.LendArrow(w)
 	ns.Stack(true)
 end
 
@@ -313,6 +324,8 @@ function D.Release(asIs)
 	if not (s and w) then
 		return
 	end
+	D.ReturnArrow(s.arrow)
+	-- the game sizes its maximised map for its own scale, never ours
 	w:SetScale(s.scale or 1)
 	if not asIs then
 		setPoints(w, s.points)
@@ -320,15 +333,24 @@ function D.Release(asIs)
 	end
 	w:SetFrameStrata(s.strata)
 	w:SetHitRectInsets(unpack(s.hit))
-	if s.nav and w.NavBar then
-		w.NavBar:SetScale(s.navScale or 1)
-		setPoints(w.NavBar, s.nav)
-		bezel(w.NavBar, s.bezel)
+	local nav, spacer = w.NavBar, w.TitleCanvasSpacerFrame
+	if s.nav and nav then
+		nav:SetScale(s.navScale or 1)
+		if not asIs or onSlot(nav, F.mmCrumbSlot) then
+			setPoints(nav, s.nav)
+			-- Maximize and Minimize move only its TOPLEFT (Blizzard_WorldMap.lua): the one for the state it is in now
+			if asIs and spacer then
+				nav:SetPoint("TOPLEFT", spacer, "TOPLEFT", D.Maxed(w) and 8 or 64, -25)
+			end
+		end
+		bezel(nav, s.bezel)
 	end
 	if s.filter and w.WorldMapTrackingOptionsButton then
 		w.WorldMapTrackingOptionsButton:SetFrameStrata(s.filterStrata or "HIGH")
 		w.WorldMapTrackingOptionsButton:SetScale(s.filterScale or 1)
-		setPoints(w.WorldMapTrackingOptionsButton, s.filter)
+		if not asIs or onSlot(w.WorldMapTrackingOptionsButton, F.mmFilterSlot) then
+			setPoints(w.WorldMapTrackingOptionsButton, s.filter)
+		end
 	end
 	local b, bg, toggle, black = chrome(w)
 	if black and s.black and D.Maxed(w) then
@@ -340,8 +362,8 @@ function D.Release(asIs)
 	if bg and s.bg then
 		bg:Show()
 	end
-	if toggle and (s.toggle or not D.Maxed(w)) then -- the windowed map keeps its side-panel button
-		toggle:Show()
+	if toggle then
+		toggle:SetShown(not D.Maxed(w))
 	end
 	D.Unsolid(w, s.solid) -- the game's fade again
 end
@@ -355,35 +377,4 @@ function D.GameSize(w, s)
 	end
 	local p = D.QuestPanel()
 	return mw + (p and p:IsShown() and (w.questLogWidth or 0) or 0), mh
-end
-
-----------------------------------------
--- Put away and back: fn run while the map is shut (a pick's Quest Objectives, App/MapChoice.lua)
-----------------------------------------
--- The docked map let go and shut as D.Close does, fn run, then opened again the game's way (D.Open: C_Map.OpenWorldMap,
--- the game's WORLD_MAP_OPEN shows it) at the map it showed, and docked again; the window stays open. Blizzard's quest
--- providers hear CVAR_UPDATE only while the map shows (QuestDataProviderMixin:OnShow / OnHide, forever branch), so a
--- write in fn reaches none of them; the show then rebuilds their pins in the game's own call (MapCanvasMixin:OnShow).
--- Out of combat only, docked and settled (not opening, not waiting on combat); true when fn ran (false: nothing done,
--- or the game kept its map shown and it stays docked).
-function D.Cycle(fn)
-	local w = D.Map()
-	if not (D.saved and w and w:IsShown() and ns.frame and ns.frame:IsShown()) or D.opening or D.lockWait
-		or ns.InCombat() then
-		return false
-	end
-	local view = { ui = w:GetMapID() }
-	D.keepView = nil -- the retake at view.ui
-	D.Release()
-	HideUIPanel(w)
-	D.Unpark()
-	local shut = not w:IsShown()
-	if shut then
-		fn()
-	end
-	D.Open(view) -- shut: the game's open, taken when it shows (MapDockWatch.lua); still shown (refused): taken again now
-	if D.opening and w:IsShown() then
-		D.Tick() -- the game showed it within our call: docked before it draws
-	end
-	return shut
 end

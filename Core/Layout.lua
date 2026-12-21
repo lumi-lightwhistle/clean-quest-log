@@ -26,9 +26,9 @@ local L = {
 ----------------------------------------
 	-- `rim`: how far in from its box the close box's red face starts, each side (its rim at screen column 1563).
 	close = { x = 812, y = 4.5, w = 21, h = 21, rim = 0.67 },
-	-- The cog: the close box's red face, 20, 6 px left of its rim; `glyph`: the gold cog's size.
-	cog = { x = 789.33, y = 4.67, w = 20, h = 20, glyph = 12.2 },
-	lock = { x = 766.66, y = 4.67, w = 20, h = 20, glyph = 12.2 }, -- left of the cog, as far again
+	-- The cog: 21, as the maximise arrow (the user, 18 Dec 2026); `glyph`: the gold cog.
+	cog = { x = 788.33, y = 4.5, w = 21, h = 21, glyph = 12.8 },
+	lock = { x = 764.66, y = 4.5, w = 21, h = 21, glyph = 12.8 }, -- left of the cog, as far again
 	-- The book, centred in the portrait ring, under the ring.
 	book = { x = -2.2, y = -3.1, w = 57.8, h = 57.8 },
 	-- The ring's hole: the book is masked to this box and drawn over the list's header.

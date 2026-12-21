@@ -43,7 +43,7 @@ mapchoice: the map-icons question (App/MapChoice.lua, Settings/MapChoice.lua, UI
 - L492 the cards ping as the docked map would on that map: Questie's icons soft in their crowd, the game's pin bold
 - L532 the shots are in the add-on at the size the layout says (1.8 px a unit)
 
-### tests/test_mapmode.lua (1263 lines, 34 tests)
+### tests/test_mapmode.lua (1293 lines, 36 tests)
 mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one layout (Lumi's mode went 14 Dec 2026). The boxes (the map 697 x 465, Blizzard's
   windowed canvas, flush with the frame, the panel 330 holding the list or the quest's page, mirrored), the window as built (title, the...
 - L45 the boxes: the map, its band, the panel stacked; mirrored
@@ -71,15 +71,17 @@ mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one l
 - L920 set once: the game's view unreadable (a field gone): the full refresh, no error; a maximised map as before
 - L955 the map at the window's scale while docked (110%), its own again when put back; in combat once combat ends
 - L982 docked from the full-screen map, the game shrinking it (for its quest panel) is noted, and it stays docked
-- L1000 the window shut while the game opens its map: shut again as it shows, not docked, no watch left
-- L1044 opened on the list: the player's map, one set (ours); a page's quest turns it; Back turns it back
-- L1076 closed on the list: reopened on the player's map, wherever the map was left or the player went
-- L1100 closed on the list, a tracker's click opens a quest: its map alone, as from its page
-- L1116 the player's map: up to a parent with art; none (an instance here), the game's own pick; already shown, taken
-- L1160 walking while docked: the map drawn solid, the fader's alpha and mapFade untouched; standing, the same
-- L1180 released, the game's fade at once: the window shut then M, Blizzard's maximise, a close in combat
-- L1230 a map shown faded when the window takes it: solid at once; frames ignoring its alpha already stay so
-- L1248 put away and back (D.Cycle, a pick's Quest Objectives): the game's own while shut, solid again once docked
+- L1000 an early maximise or quick reopen cannot cancel the next map
+- L1012 a full map already docked keeps the browsed zone and rebuilds its zoom for the big canvas
+- L1030 the window shut while the game opens its map: shut again as it shows, not docked, no watch left
+- L1074 opened on the list: the player's map, one set (ours); a page's quest turns it; Back turns it back
+- L1106 closed on the list: reopened on the player's map, wherever the map was left or the player went
+- L1130 closed on the list, a tracker's click opens a quest: its map alone, as from its page
+- L1146 the player's map: up to a parent with art; none (an instance here), the game's own pick; already shown, taken
+- L1190 walking while docked: the map drawn solid, the fader's alpha and mapFade untouched; standing, the same
+- L1210 released, the game's fade at once: the window shut then M, Blizzard's maximise, a close in combat
+- L1260 a map shown faded when the window takes it: solid at once; frames ignoring its alpha already stay so
+- L1278 put away and back (D.Cycle, a pick's Quest Objectives): the game's own while shut, solid again once docked
 
 ### tests/test_maprules.lua (99 lines, 4 tests)
 maprules: the quest's places, pure rules (build 3; UI/Drawer/Map/MapRules.lua): Questie's objectives matched to the log's goals, each objective's zone and

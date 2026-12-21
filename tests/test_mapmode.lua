@@ -62,7 +62,7 @@ T.test("the boxes: the map, its band, the panel stacked; mirrored", function()
 	T.near(L.ps.contentW, 328 - L.ps.padL - L.ps.padR, TOL, "the page's text width")
 	T.near(L.listHead.tabX - L.listHead.x, L.head.pad, TOL, "the glass a pad in: no ring over the panel")
 	T.near(L.close.x, 1042.6 - 24 - L.mm.max.shift, TOL, "the close box follows the right edge, shifted in")
-	T.near(L.lock.x, 1042.6 - 70.34 - L.mm.max.shift, TOL, "the lock too, left of the maximise button")
+	T.near(L.lock.x, 1042.6 - 71.34 - L.mm.max.shift, TOL, "the lock too, left of the maximise button")
 	L.SetMapLayout({ side = "left" })
 	B = L.mmBox
 	near(L.list, { x = 6.1, w = 330 }, "mirrored: the panel at the left")
@@ -486,8 +486,12 @@ T.test("the dock follows: the game's panel layout moving it, a pick, combat, shu
 	w:ClearAllPoints()
 	w:SetPoint("TOP", UIParent, "TOP", 0, 0)
 	w:SetSize(1703, 1200)
+	w.NavBar:SetPoint("TOPLEFT", w, "TOPLEFT", 8, -25) -- Maximize moves its TOPLEFT only
 	WOW.NextFrame()
 	T.eq(select(2, w:GetPoint(1)), UIParent, "the game's place")
+	for i = 1, w.NavBar:GetNumPoints() do
+		T.ok(select(2, w.NavBar:GetPoint(i)) ~= F.mmCrumbSlot, "no crumb point left on our band: " .. i)
+	end
 	T.near(w:GetWidth(), 1703, TOL, "the game's size")
 	T.eq(w.NavBar:GetScale(), 1, "its crumbs at their own scale")
 	T.ok(w.NavBar.InsetBorderBottom:IsShown() and w.NavBar.InsetBorderRight:IsShown(), "its bezel back")
@@ -495,8 +499,7 @@ T.test("the dock follows: the game's panel layout moving it, a pick, combat, shu
 	T.eq(ns.frame:IsShown(), false)
 	T.ok(w:IsShown(), "the game's big map")
 	T.eq(w:GetFrameStrata(), "MEDIUM")
-	-- reopened, then our maximise button: the docked map shut with the window, the game opens it again as it was last
-	-- shown (windowed here) in its own place, its own maximise button back
+	-- A client without a native maximise control: keep the map available for the map key.
 	w.maxed = false
 	w:Hide()
 	w:SetSize(702, 534) -- the game's windowed size
@@ -505,11 +508,8 @@ T.test("the dock follows: the game's panel layout moving it, a pick, combat, shu
 	w.deliver()
 	T.ok(D.Docked())
 	ns.F.maxBtn:GetScript("OnClick")(ns.F.maxBtn)
-	T.eq(ns.frame:IsShown(), false)
-	T.eq(w:IsShown(), false, "shut from here")
-	w.deliver()
-	T.ok(w:IsShown() and not w.maxed, "opened by the game as last shown")
-	T.ok(w.BorderFrame:IsShown(), "its own maximise button")
+	T.ok(ns.frame:IsShown() and w:IsShown() and D.Docked())
+	ns.Hide()
 	T.eq(D.Docked(), false)
 	T.eq(select(2, w:GetPoint(1)), UIParent)
 	-- reopened, then shut from here: the map back in its place and shut
@@ -996,6 +996,36 @@ T.test("docked from the full-screen map, the game shrinking it (for its quest pa
 		T.ok(D.Docked() and ns.frame:IsShown(), "still docked, the window open")
 		T.eq(D.driver:GetScript("OnUpdate"), D.Tick, "still watched")
 	end)
+
+T.test("an early maximise or quick reopen cannot cancel the next map", function()
+	local w = fakeMap()
+	local ns = open(92069)
+	ns.F.maxBtn:Click()
+	T.ok(ns.frame:IsShown() and not ns.MapDock.opening.cancel, "loading stays visible")
+	ns.Hide()
+	ns.Show()
+	w.deliver()
+	w.deliver()
+	T.ok(w:IsShown() and ns.MapDock.Docked() and ns.frame:IsShown(), "reopened")
+end)
+
+T.test("a full map already docked keeps the browsed zone and rebuilds its zoom for the big canvas", function()
+	local w = fakeMap()
+	w.shownOnce, w.maxed = true, true
+	w:SetSize(1703, 1200)
+	WOW.playerMap = 1453
+	WOW.mapArt[AZ_UI] = { layer = LAYER }
+	local ns = open(92069, nil, true)
+	w.deliver()
+	w.deliver()
+	T.eq(w:GetMapID(), AZ_UI)
+	ns.F.maxBtn:Click()
+	w.deliver()
+	w.deliver()
+	T.ok(w:IsShown() and w.maxed and not ns.frame:IsShown())
+	T.eq(w:GetMapID(), AZ_UI)
+	T.ok(ns.MapDock.Fits(w, AZ_UI), "full canvas")
+end)
 
 T.test("the window shut while the game opens its map: shut again as it shows, not docked, no watch left", function()
 	local w = fakeMap()

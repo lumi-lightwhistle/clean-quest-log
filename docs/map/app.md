@@ -27,15 +27,15 @@ the keys: the L key, the Esc catcher and its order, the arrow keys over the list
 - **Arrow keys** L53: I.ClearArrows L58, I.ArrowCheck L65
 - **Building the keys** L78: I.BuildKeys L80
 
-## App/Redirect.lua (216 lines)
+## App/Redirect.lua (221 lines)
 all roads lead here (the user, 15 Dec 2026). Whatever opens the game's quest log (Forever's is the world map's quest panel, QuestMapFrame, or the quest popup,
   QuestLogPopupDetailFrame) opens this window instead: at the quest, with the map docked (UI/Frame/MapDock*.lua). One router, R.Route; each...
 - **(top)** L1: ns.Redirect (= R) L21
 - **The game's frames, read when needed (absent ones are skipped)** L25: map L27, panel L31, popup L35, gamepad L39, panelQuest L45
 - **The router** L52: R.CanTake L55, shutPopup L63, take L70, R.Route L96
 - **The choke point** L115: R.Check L117, pend L134
-- **The ways in** L139: onDetails L141, onToggle L145, onMapKey L151, onSelect L161, onWorldMap L173
-- **Installing, once at login (App/Boot.lua); each hook only when the client has it** L182: hookGlobal L184, watchShow L190, R.Install L196
+- **The ways in** L139: onDetails L141, onToggle L145, onMapKey L151, onSelect L161, R.MapReleased L174, onWorldMap L178
+- **Installing, once at login (App/Boot.lua); each hook only when the client has it** L187: hookGlobal L189, watchShow L195, R.Install L201
 
 ## App/Boot.lua (78 lines)
 building at PLAYER_LOGIN, the key and combat handlers, and the Kerzo notice.

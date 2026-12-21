@@ -78,7 +78,21 @@ local function game()
 		SetCVar("miniWorldMap", 0)
 		self.wasShowing = p:IsShown()
 		self:SetDisplayState("max")
+		self:ClearAllPoints()
+		self:SetPoint("TOP", UIParent, "TOP", 0, 0)
+		self:SetSize(1703, 1200)
+		if self.NavBar then
+			self.NavBar:SetPoint("TOPLEFT", self, "TOPLEFT", 8, -25) -- the game moves its TOPLEFT only
+		end
 	end
+	local mm = CreateFrame("Frame", nil, w.BorderFrame)
+	w.BorderFrame.MaximizeMinimizeFrame = mm
+	mm:SetPoint("RIGHT", w.BorderFrame, "RIGHT", -20, 0)
+	mm.MaximizeButton = CreateFrame("Button", nil, mm)
+	mm.MaximizeButton:SetSize(24, 24)
+	mm.MaximizeButton:SetScript("OnClick", function()
+		w:Maximize()
+	end)
 	function w.ToggleSidePanel(self) -- HandleUserActionToggleSidePanel (the side-panel button)
 		SetCVar("questLogOpen", p:IsShown() and 0 or 1)
 		self:SetDisplayState(p:IsShown() and "nolog" or "log")
@@ -88,14 +102,7 @@ local function game()
 			self.needUpdate = nil
 			self:SetDisplayState(openState())
 		end
-		local mini = GetCVar("miniWorldMap") == "1"
-		if mini == self.maxed then
-			if mini then
-				self:Minimize()
-			else
-				self:Maximize()
-			end
-		end
+		-- Later shows keep the last mode even after a CVar change (Forever, 18 Dec).
 	end)
 	function ToggleWorldMap()
 		local state
@@ -430,6 +437,37 @@ T.test("the map's shrink and side-panel buttons open this window instead of the 
 	w:ToggleSidePanel()
 	settle()
 	ours(ns, nil, "the side-panel button")
+end)
+
+T.test("shrink, maximise, shrink again: a real title click leaves only the full map, including a recent selection", function()
+	local ns, w = load()
+	local mm = w.BorderFrame.MaximizeMinimizeFrame
+	WOW.cvars.miniWorldMap = "0"
+	ToggleWorldMap()
+	settle()
+	for i = 1, 3 do
+		w:Minimize()
+		settle()
+		ours(ns, nil, "shrink")
+		T.ok(mm.MaximizeButton:IsVisible(), "the native arrow is clickable")
+		ns.ApplyLevels() -- a relayout keeps it over the title bar's border, like our own button
+		T.ok(mm:GetFrameLevel() > ns.frame.NineSlice:GetFrameLevel(), "the arrow drawn over the border")
+		T.eq(mm:GetFrameStrata(), ns.F.maxBtn:GetFrameStrata())
+		C_QuestLog.SetSelectedQuest(4866)
+		mm.MaximizeButton:Click()
+		ns.MapDock.Sync() -- another request in the same frame must not put it back in the slot
+		settle()
+		T.ok(w:IsShown() and w.maxed and not ns.frame:IsShown() and not ns.MapDock.Docked())
+		T.eq(mm:GetParent(), w.BorderFrame)
+		T.eq(select(2, mm:GetPoint(1)), w.BorderFrame)
+		T.eq(w:GetWidth(), 1703)
+		T.eq(select(2, w:GetPoint(1)), UIParent)
+		T.eq(w.SidePanelToggle:IsShown(), false)
+		for i = 1, w.NavBar and w.NavBar:GetNumPoints() or 0 do -- the crumbs whole on the big map, none left on our band
+			T.ok(select(2, w.NavBar:GetPoint(i)) ~= ns.F.mmCrumbSlot, "nav point " .. i)
+		end
+		T.eq(w:GetScale(), 1, "the game's own scale")
+	end
 end)
 
 T.test("OpenQuestLog from anyone (no hook of its own) is caught on the next frame", function()

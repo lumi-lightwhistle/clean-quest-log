@@ -115,10 +115,99 @@ end
 -- The docked map as the game left it after a request of its own: the panel parked, the chrome hidden, the map placed.
 function D.Sync()
 	local w = D.Map()
-	if not (D.saved and w and w:IsShown()) then
+	if not (D.saved and w and w:IsShown()) or D.Locked(w) or D.saved.max ~= D.Maxed(w) then
 		return
 	end
 	D.Park()
 	D.HideChrome(w)
 	D.Place(w)
+end
+
+----------------------------------------
+-- The title bar arrow
+----------------------------------------
+-- Windowed: the user clicks Blizzard's actual button. Moving its holder keeps both buttons and their scripts together.
+-- Calling Maximize from Lua taints the canvas. Closing and reopening with miniWorldMap 0 can just reopen the log.
+local F = ns.F
+
+-- The lent arrow at our own button's size (the cog's, lock's and close box's): both hang on the window, so their
+-- widths compare directly. The game lays its arrow out late (0 wide when first lent): sized then, from the docked tick.
+function D.SizeArrow()
+	local a = D.saved and D.saved.arrow
+	local b = a and a.frame.MaximizeButton
+	local have = b and b:GetWidth() * b:GetScale() or 0
+	if have > 0 then
+		local want = F.maxBtn:GetWidth() / have
+		if math.abs(a.frame:GetScale() - want) > 1e-3 then
+			a.frame:SetScale(want)
+		end
+	end
+end
+
+function D.LendArrow(w)
+	local border = w.BorderFrame
+	local mm = border and border.MaximizeMinimizeFrame
+	local b = mm and mm.MaximizeButton
+	if not b or D.Maxed(w) or D.saved.arrow or D.Locked(mm) then
+		return
+	end
+	D.saved.arrow = { frame = mm, parent = mm:GetParent(), points = D.Points(mm), scale = mm:GetScale(),
+		strata = mm:GetFrameStrata(), level = mm:GetFrameLevel() }
+	mm:ClearAllPoints()
+	mm:SetParent(ns.frame)
+	mm:SetPoint("CENTER", F.maxBtn, "CENTER")
+	D.SizeArrow()
+	-- over the title bar's border, where our own button sits (Window.lua's OVER_F lifts F.arrow on each relayout)
+	F.arrow = mm
+	mm:SetFrameStrata(F.maxBtn:GetFrameStrata())
+	ns.SetTreeLevel(mm, F.maxBtn:GetFrameLevel())
+	mm:Show()
+	F.maxBtn:Hide()
+end
+
+function D.ReturnArrow(a)
+	if a then
+		local mm = a.frame
+		mm:ClearAllPoints()
+		mm:SetParent(a.parent)
+		mm:SetScale(a.scale)
+		for _, point in ipairs(a.points) do
+			mm:SetPoint(unpack(point))
+		end
+		mm:SetFrameStrata(a.strata)
+		ns.SetTreeLevel(mm, a.level)
+		F.arrow = nil
+		F.maxBtn:Show()
+	end
+end
+
+----------------------------------------
+-- Put away and back: fn run while the map is shut (a pick's Quest Objectives, App/MapChoice.lua)
+----------------------------------------
+-- The docked map let go and shut as D.Close does, fn run, then opened again the game's way (D.Open: C_Map.OpenWorldMap,
+-- the game's WORLD_MAP_OPEN shows it) at the map it showed, and docked again; the window stays open. Blizzard's quest
+-- providers hear CVAR_UPDATE only while the map shows (QuestDataProviderMixin:OnShow / OnHide, forever branch), so a
+-- write in fn reaches none of them; the show then rebuilds their pins in the game's own call (MapCanvasMixin:OnShow).
+-- Out of combat only, docked and settled (not opening, not waiting on combat); true when fn ran (false: nothing done,
+-- or the game kept its map shown and it stays docked).
+function D.Cycle(fn)
+	local w = D.Map()
+	if not (D.saved and w and w:IsShown() and ns.frame and ns.frame:IsShown()) or D.opening or D.lockWait
+		or ns.InCombat() then
+		return false
+	end
+	local view = { ui = w:GetMapID() }
+	D.keepView = nil -- the retake at view.ui
+	D.Release()
+	HideUIPanel(w)
+	D.Unpark()
+	local shut = not w:IsShown()
+	if shut then
+		fn()
+	end
+	D.Open(view) -- shut: the game's open, taken when it shows (MapDockWatch.lua); still shown (refused): taken again now
+	if D.opening and w:IsShown() then
+		D.Tick() -- the game showed it within our call: docked before it draws
+	end
+	return shut
 end

@@ -204,7 +204,7 @@ T.test("pane headers: one component over each section's top, the panes under its
 	T.ok(L.ring.y + L.ring.h < H.y + H.cap + H.line, "the ring's hole ends above the list's body")
 	-- the controls: 20 high (36 px), centred on the fill
 	T.near(H.ctl, 20, E)
-	-- the cog: 36 px, on the close box's rows
-	T.near(L.cog.w, 20, E)
-	T.near(L.cog.y, (64 - 55.6) / 1.8, 0.01, "on the x's rows")
+	-- the cog: the maximise arrow's 21 (the user, 18 Dec 2026), on the close box's rows
+	T.near(L.cog.w, 21, E)
+	T.near(L.cog.y, L.close.y, 0.01, "on the x's rows")
 end)

@@ -170,6 +170,11 @@ local function onSelect(questID)
 	end
 end
 
+-- A manual maximise ends any pending tracker request before the dock refreshes the map.
+function R.MapReleased()
+	R.sel = nil
+end
+
 local function onWorldMap()
 	local id, at = R.sel, R.selAt
 	R.sel = nil

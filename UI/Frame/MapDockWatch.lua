@@ -76,7 +76,7 @@ function D.Open(view)
 		return
 	end
 	if D.opening then
-		D.opening.view = view
+		D.opening.cancel, D.opening.view = nil, view
 		return
 	end
 	D.HoldCVars()
@@ -88,6 +88,9 @@ end
 -- Our window closed or left Map mode: the map put back and (out of combat) shut, unless D.keep (maximise).
 function D.Close()
 	local w, keep = D.Map(), D.keep
+	if keep then
+		ns.Redirect.MapReleased()
+	end
 	D.keep, D.keepView, D.atPlayer = nil, nil, nil
 	D.broken = nil -- a past open that timed out (the Game Menu up, say): the next open tries again
 	if D.opening then
@@ -236,6 +239,10 @@ end
 -- here). Shrunk for its quest panel (a request): it stays docked, the panel parked.
 local function resized(w)
 	if not D.Maxed(w) then
+		if not D.Locked(w) and select(2, w:GetPoint(1)) ~= F.mmMap and w:GetNumPoints() > 0 then
+			D.saved.points = D.Points(w)
+		end
+		D.LendArrow(w)
 		D.saved.max = false
 		return false
 	end
@@ -258,6 +265,7 @@ local function docked(w)
 		return
 	end
 	ns.Try("map place", follow, w) -- an error there still raises the stack and syncs the marks (ST1)
+	D.SizeArrow() -- once the game has laid out its arrow (MapDockPanel.lua)
 	ns.Stack() -- the game raises its map when it sets it: the window's one stack again (UI/Frame/Window.lua)
 	ns.MapMarks.Sync(F.mapCtx) -- our marks: hidden while the user browses another map, back with the quest's
 end
@@ -334,6 +342,7 @@ function D.Render(ctx)
 			D.Focus(view)
 		end
 	elseif D.opening then
+		D.opening.cancel = nil -- the window reopened before the game's show arrived
 		if view then
 			D.opening.view = view
 		end

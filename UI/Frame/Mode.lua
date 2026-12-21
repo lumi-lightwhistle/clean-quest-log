@@ -25,21 +25,29 @@ end
 ----------------------------------------
 -- The title bar's maximise button (Blizzard's own)
 ----------------------------------------
--- What Blizzard's own maximise button does (Blizzard_WorldMap QuestLogOwnerMixin:HandleUserActionMaximizeSelf): the
--- world map, full screen. This window shuts (a docked map with it) and the game opens its map on the zone shown here, its
--- own way (C_Map.OpenWorldMap; miniWorldMap 0 saved as the button does, so M opens it maximised from then on). No call
--- of ours writes the map's state, so the game shows it as it was last shown: maximised, or windowed with its own
--- maximise button (UI/Frame/MapDock.lua's header says why).
+-- Already maximised underneath the dock: release in place. Never schedule a second open over a pending one.
 local function bigMap()
-	local wm = rawget(_G, "WorldMapFrame")
-	local ui = F.mapCtx and F.mapCtx.ui
-	local Dock = ns.MapDock
-	if Dock.Docked() then
-		if ns.InCombat() then -- the docked map can't be shut then (HideUIPanel is refused)
+	local D = ns.MapDock
+	if ns.InCombat() then
+		ns.Print("The world map can be expanded after combat.")
+		return
+	elseif D.opening then
+		ns.Print("The map is still opening. Click again when it appears.")
+		return
+	end
+	local w = D.Map()
+	if D.Docked() and w and w:IsShown() then
+		if not D.Maxed(w) then
+			ns.Print("Use the world map key to expand the map.")
 			return
 		end
-		ui = wm:GetMapID() or ui
+		local ui = w:GetMapID()
+		D.keep = true
+		ns.Hide()
+		D.Refresh(ui)
+		return
 	end
+	local ui = F.mapCtx and F.mapCtx.ui
 	ns.Hide()
 	if C_Map and C_Map.OpenWorldMap and SetCVar then
 		SetCVar("miniWorldMap", "0")

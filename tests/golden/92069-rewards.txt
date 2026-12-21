@@ -82,11 +82,11 @@
 81 Texture parent=#78 alpha=0.2 layer=HIGHLIGHT:0 points=BOTTOMRIGHT@#78.BOTTOMRIGHT(0,0);TOPLEFT@#78.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedSquare" SetBlendMode("ADD") SetTexCoord(0,0.563,0,0.563)
 82 Texture parent=#78 layer=ARTWORK:0 size=12.2x12.2 points=CENTER@#78.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphMinus"
 83 Texture parent=#40 layer=BORDER:0 size=1030.4x2.22 points=TOPLEFT@#16.TOPLEFT(6.1,-25.88) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CapLine"
-84 Button parent=#16 level=27 size=20x20 points=TOPLEFT@#16.TOPLEFT(944.39,-4.67) fontstring=#85 scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
+84 Button parent=#16 level=27 size=21x21 points=TOPLEFT@#16.TOPLEFT(942.39,-4.5) fontstring=#85 scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
 85 FontString parent=#84 layer=OVERLAY:0
 86 Texture parent=#84 layer=BACKGROUND:0 points=BOTTOMRIGHT@#84.BOTTOMRIGHT(0,0);TOPLEFT@#84.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedSquare" SetTexCoord(0,0.563,0,0.563)
 87 Texture parent=#84 alpha=0.2 layer=HIGHLIGHT:0 points=BOTTOMRIGHT@#84.BOTTOMRIGHT(0,0);TOPLEFT@#84.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedSquare" SetBlendMode("ADD") SetTexCoord(0,0.563,0,0.563)
-88 Texture parent=#84 layer=ARTWORK:0 size=12.2x12.2 points=CENTER@#84.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphCog"
+88 Texture parent=#84 layer=ARTWORK:0 size=12.8x12.8 points=CENTER@#84.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphCog"
 89 Frame parent=#16 hidden level=13 mouse size=330x435 points=TOPLEFT@#16.TOPLEFT(706.5,-56.57) EnableMouseWheel(true) scripts=OnMouseWheel
 90 Texture parent=#89 layer=BACKGROUND:-7 points=BOTTOMRIGHT@#89.BOTTOMRIGHT(0,0);TOPLEFT@#89.TOPLEFT(0,0) colortex=0.051,0.043,0.035,1 texture="color"
 91 Frame parent=#89 level=14 points=BOTTOMRIGHT@#89.BOTTOMRIGHT(0,0);TOPLEFT@#89.TOPLEFT(0,0) SetClipsChildren(true)
@@ -711,11 +711,11 @@
 710 Texture parent=#708 hidden alpha=0 layer=OVERLAY:0 size=3x- colortex=0.427,0.353,0.22,1 texture="color"
 711 Frame parent=#708 hidden level=14 strata=MEDIUM mouse points=BOTTOMRIGHT@#710.BOTTOMRIGHT(0,0);TOPLEFT@#710.TOPLEFT(0,0) SetHitRectInsets(-1.5,-3,0,0) scripts=OnHide,OnMouseDown,OnMouseUp
 712 Frame parent=#708 level=11 strata=MEDIUM scripts=OnUpdate
-713 Button parent=#16 level=27 size=20x20 points=TOPLEFT@#16.TOPLEFT(967.06,-4.67) fontstring=#714 scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
+713 Button parent=#16 level=27 size=21x21 points=TOPLEFT@#16.TOPLEFT(966.06,-4.5) fontstring=#714 scripts=OnClick,OnEnter,OnLeave,OnMouseDown,OnMouseUp
 714 FontString parent=#713 layer=OVERLAY:0
 715 Texture parent=#713 layer=BACKGROUND:0 points=BOTTOMRIGHT@#713.BOTTOMRIGHT(0,0);TOPLEFT@#713.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedSquare" SetTexCoord(0,0.563,0,0.563)
 716 Texture parent=#713 alpha=0.2 layer=HIGHLIGHT:0 points=BOTTOMRIGHT@#713.BOTTOMRIGHT(0,0);TOPLEFT@#713.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\RedSquare" SetBlendMode("ADD") SetTexCoord(0,0.563,0,0.563)
-717 Texture parent=#713 layer=ARTWORK:0 size=12.2x12.2 points=CENTER@#713.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphLock"
+717 Texture parent=#713 layer=ARTWORK:0 size=12.8x12.8 points=CENTER@#713.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GlyphLock"
 718 Frame parent=#16 level=13 mouse size=697x465 points=TOPLEFT@#16.TOPLEFT(6.1,-56.57) scripts=OnMouseUp
 719 Texture parent=#718 layer=BACKGROUND:0 points=BOTTOMRIGHT@#718.BOTTOMRIGHT(0,0);TOPLEFT@#718.TOPLEFT(0,0) colortex=0.043,0.035,0.027,1 texture="color"
 720 FontString parent=#718 layer=OVERLAY:0 points=CENTER@#718.CENTER(0,0) text="The game's map can't open here." font="Fonts\\FRIZQT__.TTF",12,"" color=0.788,0.749,0.651,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
