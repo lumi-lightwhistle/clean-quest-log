@@ -26,23 +26,21 @@ Read this whole file. Detail lives in `docs/`: open it when a task needs it.
 - Change behaviour or pixels unasked. Every `ns.*` name and `F.*` key (the tests use them), `CleanQuestLog.OpenQuest`
   / `.Toggle`, the saved-variable names and schema, `/cql`, named frames and the `.toc` tags keep their names.
 - Undo a user decision or "fix" an open deviation (`docs/decisions.md`) unasked.
-- Touch Kerzo, Questie, QuestieDB, Clean Quest Tracker (or its worktrees), saved variables or other add-ons: they are
-  read-only references. Except (17 Dec 2026, `docs/decisions/map-dim.md`): `MapDim.lua` may set only the alpha of
-  Questie's own map icon frames, restored on close or off, fail-safe; never its settings, focus or data. Ship none
-  of Kerzo's art or code.
+- Edit Kerzo, Questie, QuestieDB, Clean Quest Tracker (or its worktrees), saved-variable files or other add-ons: they
+  are read-only references; ship none of Kerzo's art or code. At run time CQL changes Questie only twice (the user,
+  17 Dec 2026): `MapDim.lua` fades its map icons, restored, fail-safe (`docs/decisions/map-dim.md`); the map-icons
+  pick sets Questie's icon switch for every character (`docs/decisions/app.md`). Never its other settings, focus or
+  data; in game, make no pick that changes the account's settings unasked.
 - Commit, push or create a GitHub repo unless the user asks. Ask before deleting anything.
-- Start WoW or call `open_application` on it: it is always open. Drive it as the `wow-ingame-check` skill says
-  (grants in order; a refused key; focus lost: stop and ask); `/run` probes stay under 255 characters.
+- Start WoW or call `open_application` on it: it is always open. The `wow-ingame-check` skill drives it.
 - Hook or replace Blizzard frames' methods; in combat, change Blizzard's selected quest or make protected calls.
 - Hand-edit `docs/REPOMAP.md` or `docs/map/` (generated). Open fixtures, PNG or TGA files or
   `tests/break-log.txt`. Read `docs/history/` (only a section a comment cites) and the mock's `index.html` by line
   ranges only.
 
 ## Shape of the add-on
-- The root is the add-on: `CleanQuestLog.toc` is the load order. Lua in `Core/` (namespace, events, public API,
-  `State`, `Layout`, `Colors`, `Widgets`, shared `Rules`), `Settings/` (saved variables, setters, ideas),
-  `Data/` (`Snapshot` model, details cache, Questie bridge, chain rules, Spoken), `UI/` (a folder per screen
-  area, its pure rules in its `*Rules.lua`) and `App/` (lifecycle, ticker, keys, boot, `/cql check`);
+- The root is the add-on: `CleanQuestLog.toc` is the load order. Lua in `Core/`, `Settings/`, `Data/`, `UI/` (a
+  folder per screen area, its pure rules in its `*Rules.lua`) and `App/`: each area's card in `docs/areas.md`;
   textures in `Media/`, made by `tools/make_art.py`. `tests/`, `tools/` and `docs/` are not installed.
 - Files share one table, `ns`: `ns.S` view state, `ns.F` frame registry, `ns.M` the model, `ns.db` / `ns.cdb` saved
   variables, `ns.Layout`, `ns.C` colours, `ns.Logic`. Cross-file calls go through `ns.X()` at call time. Tests and
@@ -53,9 +51,6 @@ Read this whole file. Detail lives in `docs/`: open it when a task needs it.
   `docs/history/PLAN.md` ("PLAN.md 4.x" in comments), then the mock's `BUILD-SPEC.md`.
 
 ## Open when needed
-- `docs/areas.md`: area cards (edit there) and "to change X, edit Y".
-- `docs/agents/workflow.md`: tools, keeping it lean, driving the game, the Claudex loop, token habits.
-- `docs/agents/quirks.md`: what this client and the test stub do unexpectedly.
-- `docs/testing.md`: offline suites, static and break checks, perf budget, `/cql check`.
-- `docs/probes.md`: in-game `/run` probes, the pixel check.
-- `docs/decisions.md`: index of the user's decisions and open deviations (by area, word for word).
+- `docs/areas.md` (area cards, "to change X, edit Y"); `docs/agents/workflow.md` (tools, keeping it lean, the game,
+  reviews); `docs/agents/quirks.md` (what the client and the stub do unexpectedly); `docs/testing.md`; `docs/probes.md`
+  (`/run` probes, the pixel check); `docs/decisions.md` (the user's decisions, word for word, by area).

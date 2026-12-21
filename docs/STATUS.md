@@ -2,38 +2,24 @@
 
 Hand-over: 3 KB, lines of 160 characters at most. Updated 21 Dec.
 
-## Now: Map mode (branch `feat/map-mode-mm1`, pushed). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
-- MM1 (77e210c): boxes (map 697 x 465, panel 330), cog. Option B (37732ea): Blizzard's own `WorldMapFrame`
-  docked (`UI/Frame/MapDock*.lua`), opened only via `C_Map.OpenWorldMap`; no zoom or minimise calls; the quest panel
-  only parked off-screen (taint: `docs/decisions/map.md`). MM2 (e19934e): the chain over the map (`MapChain.lua`).
-  LR (7e8822b): Lumi's mode removed. MM3 (eecf463): Blizzard's list bars, details, rewards block. MM4 (ecc6e6a,
-  ec0a9cb): `MapMarks.lua` at the quest-blob level, the game's own area only. Swap (b28d91a, 17 Dec): the quest replaces the list.
-- In game: Swap's motion and presses; quest areas; the XP bar (the game's look, earned + ready only); edges and level
-  (crumbs only, headers 28.47); page picks; turn-in/chain lines, one Esc (`ns.Stack`); focus and hover (`RowFocus.lua`, `RowInput.lua`); the
-  settings window (`UI/Options/`, CQT's style; not: map overlap at 120%); all roads (`R.Route`, `MapDockPanel.lua`).
-- Rewards (17 Dec, page-rewards.md): one style, pinned, gaps 9, well rounded 4; in game but a well (no choice quest).
-- Gutters (17 Dec, decisions/list.md): bars 2 in, rows 1.5 clear, tick box 12 from the frame; in game.
-- 17 Dec, in game: Back shuts the chain, right-click Back (frame.md); the chain line pressed (page.md); Auto-open
-  chains, the map's chain button gone, Back bar's tip (chain.md; perf +55 widget calls once). Settings: 12 gone.
-- 17 Dec: the list's XP gone; rows' party pill (party.md), in game (test members, solo).
-- 17 Dec: map-icons question (app.md); in game: picks, at once; Choose again.
-- 17 Dec: Overview Showcase (chain-overview.md): Final reward, Earlier rewards; item clicks there, on the page
-  and in the Rewards tab; in game.
-- 17 Dec: others' Questie icons 35% with a quest open, Map tick box (map-dim.md); in game.
-- 17 Dec: icon (readme.md); docked map solid; list, Back: player's zone (map-view.md).
+## Map mode: on `main` (#2 5d40adc; 71e0242 the maximise arrow). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
+- Built and checked in game (12-17 Dec): Blizzard's docked map (taint: `docs/decisions/map.md`), the chain over it,
+  marks, Swap, the XP bar, edges and level, page picks, one Esc, focus and hover, the settings window, all roads,
+  rewards, gutters, Back, auto-open chains, the party pill, the map-icons question, Overview Showcase, dimmed icons,
+  the icon, the player's zone. Each in its `docs/decisions/` file.
+- Not yet in game: the settings window's map overlap at 120%; a rewards well (no choice quest).
 
 ## Lean-down audit (16 Dec; https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): 3547ac0, in game; not yet: ST3 in a fight
 
-## Check fixes (21 Dec; 19 Dec review 1-4)
+## Check fixes (21 Dec; 19 Dec review 1-4, and room): cf960e0
 - prereview fails on any nonzero exit, named; rechecks a rewritten map; runs make_cover; warns of CR. Cover:
   FAILs at every Scale. `golden.py --stored`; where.py: aliases, strings; map: made names.
+- AGENTS.md has Questie's two run-time cases; guides trimmed for room (workflow.md: Codex loop out);
+  decisions.md's cap 9500 (was 8000; the user).
 
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`
 
-## Tracker click: ping, glow (decisions/map.md)
-- Ring 90, 80%; one set of rings (the game's pin, else Questie's); near icons once; escort/extra spots pick the map.
-- 3 smooth pulses from near the spot (2.6 s), every ping; crowds soft (65%, shrunk, fainter when many). In game.
-- Blizzard's tracker opens ours, pings, 1 draw; Game Menu: reopen docks (in game).
+## Tracker click: ping, glow (decisions/map.md): built, in game.
 
 ## Next
 - The user's review of all of Map mode. Push only when asked.

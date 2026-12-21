@@ -1,4 +1,4 @@
-# Workflow: tools, copying, the game, Codex, token habits
+# Workflow: tools, copying, the game, reviews, token habits
 
 How work on Clean Quest Log is done. The rules are in `AGENTS.md`; this file is the detail. Machine paths, the
 screen and click spots are in `CLAUDE.local.md` (not in git).
@@ -60,24 +60,15 @@ re-copy, `/reload`, recheck.
   (the grants in order, a blank screenshot, a refused key, focus lost: stop and ask).
 - Probes can reach the add-on's namespace as `CleanQuestLog._internal` (e.g. `.F.chainRows`, `.Questie.Quest(id)`).
   `/run print(CleanQuestLog._internal.lastError)` should print nil (the newest error kept; `/cql check` lists them).
-- `/run` probes must stay under 255 characters (longer ones fail silently). `/cql check` prints the box checks and
-  ends with "check: all pass"; `/cql check <questID>` prints the membership report.
+- `/run` probes must stay under 255 characters (longer ones fail silently). `/cql check`: `docs/testing.md`, In game.
 - Reload: Enter, `/reload`, Enter, ~20 s (grey while loading). `L` opens the window.
 - Pixel checks: the screen, the window's place (don't move it) and the zooms are in `CLAUDE.local.md`.
 - Don't press Enter while a game popup is up (`docs/agents/quirks.md`).
 
-## The Claudex loop (Codex reviews, read only)
-- Ask the user, for each piece of work, whether Codex reviews it (their rule since 12 Dec). If yes: Codex reviews
-  the written plan read-only; revise and send it again until Codex answers "Verdict: Go" (at most 5 rounds). Build
-  only after that and the user's go-ahead. Then Codex inspects the code, read-only, at most 2 rounds. Codex never
-  edits.
-- From `WoW Forever Add-ons`: `python .claude/hooks/codex_plan_review.py --plan-file <plan.md>` prints the review
-  (about 45 s; set `PYTHONIOENCODING=utf-8`, or a non-cp1252 character crashes the print; the review is saved). The
-  same script runs as a PreToolUse hook on ExitPlanMode: the first submission comes back
-  with Codex's review, the next goes through. Reviews are kept in `.claude/codex-reviews/`.
-- Each run starts fresh, so a later round's plan file must carry the earlier findings and what was done about them.
-- Settings: `CODEX_EXE` (default: the Codex app's own `codex.exe`), `CODEX_REVIEW_EFFORT` (default high),
-  `CODEX_REVIEW_OFF=1`.
+## Reviews
+Codex is not used for reviews (the user, 16 Dec 2026: "forget codex, it will always hit its limit"); a review is an
+independent Claude subagent given the code, not the conclusion. The ExitPlanMode hook in `WoW Forever Add-ons`
+(`.claude/hooks/codex_plan_review.py`) still fires in plan mode: set `CODEX_REVIEW_OFF=1`, or say it was skipped.
 
 ## Token habits
 The reading order and what never to open: `AGENTS.md`. Never open `tools/mock-boxes.json` either. Pixel checks by

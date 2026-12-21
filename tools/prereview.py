@@ -592,7 +592,7 @@ def lint_unused(addon, tests):
 # docs/areas.md is read through its cards, which tools/repomap.py copies to the top of each map.
 DOC_LIMITS = {"AGENTS.md": 5000, "docs/STATUS.md": 3000, "docs/areas.md": 9500, "docs/testing.md": 10000,
               "docs/agents/workflow.md": 10000, "docs/agents/quirks.md": 12000, "docs/probes.md": 8000,
-              "docs/decisions.md": 8000}
+              "docs/decisions.md": 9500}  # 21 Dec 2026, the user: room for new decisions
 
 
 def cr_files():

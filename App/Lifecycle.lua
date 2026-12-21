@@ -1,4 +1,4 @@
--- Clean Quest Log: the window's life: rendering from the model, show / hide / toggle, the 0.1 s ticker and 1 s
+-- Clean Quest Log: the window's life: rendering from the model, show / hide / toggle, the 0.1 s ticker and 5 s
 -- watchdog, the warm-up, OpenQuest (the wheel's glide: Core/Scroll.lua). Creates ns.Input, shared by the App files.
 local _, ns = ...
 local F = ns.F

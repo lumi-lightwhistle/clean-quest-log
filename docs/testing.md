@@ -29,10 +29,8 @@ Combat (bindings, protected calls, the selected quest) is the user's to check: i
 `tests/harness.lua`, the suite, the test. `-v` lists the passes; `-j N` runs N suites at once.
 
 Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files (at the mock's sizes),
-then fires ADDON_LOADED and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`);
-`T.MockLog(filter)` the mock's quests; `T.FakeQuestie(opts)` a Questie over the chain fixture; `T.FakeMap()`
-Blizzard's map; `T.FakeMenu()`; `T.Setting`, `T.Choice` the settings window's rows; `T.ok`, `T.eq`, `T.near`, `T.same`,
-`T.fail`; `T.box`, `T.rowFor`, `T.readFile`. A kept error fails a test (unless `T.ExpectErrors()`).
+then fires ADDON_LOADED and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`); the fakes (`T.MockLog`,
+`T.FakeQuestie`, `T.FakeMap`, ...) and asserts: its block in the tests map. A kept error fails a test (unless `T.ExpectErrors()`).
 
 The stub (`tests/wow.lua`): frames keep what the tests read; other methods remember
 their last arguments (`f._calls`). It models the clock and timers (`WOW.Advance`, `RunTimers`, `NextFrame`,

@@ -44,7 +44,6 @@ instance).
 - The micro menu's "!" button opens the world map with the game's quest list; right-click a quest -> Abandon Quest
   shows the game's own confirmation (StaticPopup, Yes / No); closing the map closes it too. Don't press Enter while
   a game popup is up (focus the chat box with a click first, then Enter goes to the chat box).
-- Spoken (9 Dec): no audio for Nim's 18 quests (SpokenQuestsAudioAlliance not loaded): `SpokenShows` false.
 - `StaticPopup1:GetPoint()` is TOP, UIParent, TOP, 0, -135 at scale 1, the same as our abandon popup, so
   `L.pop.top` = 135 stands (BUILD-NOTES, "After M5").
 - `taintLog 1` logs blocked actions only (BUILD-NOTES, M5 in-game check).
