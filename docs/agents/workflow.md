@@ -9,7 +9,7 @@ numpy 2.5.5, Pillow 13.0.0): `make_art.py --check` compares bytes.
 
 | Command | What it does |
 |---|---|
-| `python tools/prereview.py` | Every offline check below plus the lints; prints failures and one summary line. `--full` adds the break check. Exit 0 / 1. |
+| `python tools/prereview.py` | Every offline check below plus the lints; prints failures and one summary line. `--full` adds the break check; `--read-only` writes nothing (a stale map fails, no break log). Exit 0 / 1. |
 | `python tools/runtests.py [suite ...] [-v]` | The offline suites. Quiet by default (one line per suite, the total, each failure with its error); `-v` lists every passing test. |
 | `python tools/check_lua.py [--self-test]` | Structure (balanced blocks and brackets) of every Lua file, and the scope-aware globals check of the `.toc`'s files (Lua 5.1 bytecode). A new game global goes in `tools/globals.txt`, or is read with `rawget(_G, name)` when it may be missing. |
 | `python tools/check_toc.py [--self-test]` | The `.toc` lists every add-on Lua file (every `*.lua` outside `tools`, `tests`, `docs` and hidden folders) and each exists; Interface 16001; saved-variable names; OptionalDeps. |
@@ -18,12 +18,12 @@ numpy 2.5.5, Pillow 13.0.0): `make_art.py --check` compares bytes.
 | `python tools/locals.py FILE FIRST-LAST` | The file-locals those lines use from the rest of their file: run it before moving them. |
 | `python tools/shotdiff.py ...` | The in-game pixel check: region rects, noise floor, before / after diff, the motion burst (`docs/probes.md`); `--self-test` runs offline. |
 | `python tools/make_art.py [--check]` | Writes `Media/*.tga` from `tools/art-src/` and the mock's CSS; `--check` regenerates every texture and compares bytes. |
-| `python tools/break_check.py [suite ...] [--show]` | Shows each suite failing on a named assertion with its rule broken (a text found once across the add-on, changed in memory; the add-on must still load); updates its suites' lines in `tests/break-log.txt`. |
+| `python tools/break_check.py [suite ...] [--show] [--no-log]` | Shows each suite failing on a named assertion with its rule broken (a text found once across the add-on, changed in memory; the add-on must still load); updates its suites' lines in `tests/break-log.txt`. |
 | `python tools/repomap.py [--check]` | Writes `docs/REPOMAP.md` (index) and `docs/map/*.md` (one per area); `--check` fails when any is out of date. prereview rewrites them. |
 | `python tools/profile.py [--check]` | Widget and API calls per user action on the stub; `--check` against `tests/perf-budget.json` (prereview and CI run it). `--write-budget` only lowers it; a rise takes `--raise "ACTION" --reason "TEXT"` (kept in the budget). |
 | `python tools/media_usage.py` | Which `Media/` textures the code loads, names or never uses. |
 | `python tools/space.py [--top N]` | Read only: the add-ons folder's sizes, each round folder (flagged over 20 MB or closed), the git worktrees and whether merged. |
-| `python tools/sync_game.py [--apply]` | Compares the shipped files with the installed add-on; `--apply` copies the changed ones; `--remove PATH` deletes an installed leftover. |
+| `python tools/sync_game.py [--apply [PATH ...]]` | Compares the shipped files with the installed add-on; `--apply PATH ...` copies those (others' are listed, not copied), bare `--apply` every changed one; `--verify [PATH ...]`; `--remove PATH` deletes an installed leftover. |
 | `python tools/cqt_drift.py [CQT folder]` | Read only, by hand: how far CQL's copies of Clean Quest Tracker code have drifted from CQT (its version, how alike each pair is, API names one side lacks). |
 | `python tools/make_chain_fixtures.py [QuestieDB folder]` | Rewrites `tests/fixtures/chains.lua` from the installed QuestieDB (read only), with the mock's `tools/reference/questdb.py`. |
 | `tools/rasterise_svgs.js` | Runs in the Browser pane on the mock served by `tools/devserver.py`; posts `tools/art-src/<name>.png`. |
@@ -34,7 +34,7 @@ numpy 2.5.5, Pillow 13.0.0): `make_art.py --check` compares bytes.
 ## The method (from BUILD-NOTES §3)
 Read the plan's section and the mock's code for the piece (by line ranges), write the Lua, then `AGENTS.md` steps 3-5:
 prereview (the stand-in API is `tests/wow.lua`, helpers `tests/harness.lua`; a new suite's break entry is one textual
-change that breaks its rule and the assertion it trips), copy (`sync_game.py`; `--verify` after), check in game, fix,
+change that breaks its rule and the assertion it trips), copy (`sync_game.py --apply` your files; `--verify` them after), check in game, fix,
 re-copy, `/reload`, recheck.
 
 ## Keeping it lean (the bloat guards, 16 Dec 2026)

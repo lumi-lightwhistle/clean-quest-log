@@ -7,6 +7,8 @@ Usage: python tools/prereview.py          check_lua, check_toc, make_art --check
                                           release, zipcheck) and the lints
        python tools/prereview.py --full   the same, then tools/break_check.py (every suite shown failing once; it
                                           rewrites tests/break-log.txt)
+       python tools/prereview.py --read-only [--full]   writes nothing: a stale map fails instead of being rewritten
+                                          and the break check keeps no log (when other sessions share the checkout)
 
 Exit 0 when nothing fails, 1 otherwise. Needs lupa, numpy and pillow (pip install lupa numpy pillow).
 
@@ -669,6 +671,7 @@ COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.
             ("self profile", "tools/profile.py", "--self-test"),
             ("self release", "tools/release.py", "--self-test"), ("self zipcheck", "tools/zipcheck.py", "--self-test"),
             ("self prereview", "tools/prereview.py", "--self-test"), ("self where", "tools/where.py", "--self-test"),
+            ("self sync_game", "tools/sync_game.py", "--self-test"),
             ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check"),
             ("cover", "tools/make_cover.py", "--check"), ("map", "tools/repomap.py", "--check")]
 BREAK = ("break", "tools/break_check.py")
@@ -680,9 +683,9 @@ def tool(label):
     return " ".join([Path(c[1]).stem, *c[2:]])
 
 
-def start(full):
+def start(full, read_only=False):
     """Starts every check at once (they are separate processes); checks() gathers every one of them."""
-    cmds = COMMANDS + ([BREAK] if full else [])
+    cmds = COMMANDS + ([BREAK + (("--no-log",) if read_only else ())] if full else [])
     return {c[0]: subprocess.Popen([sys.executable, *c[1:]], cwd=ROOT, env=ENV, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT) for c in cmds}
 
@@ -705,7 +708,7 @@ def failed(label, code, out, picked=()):
     return ["%s: %s" % (tool(label), line.strip()) for line in (picked or out or ["exit %s, no output" % code])]
 
 
-def checks(procs, rerun=run):
+def checks(procs, rerun=run, read_only=False):
     """Gathers every started check (procs: label -> process, in COMMANDS' order): (failure lines, summary parts, notes).
     Any nonzero exit fails and names its tool. rerun(*args) runs a tool: the self-test's stand-in replaces it."""
     res = {label: result(procs, label) for label in procs}
@@ -745,8 +748,10 @@ def checks(procs, rerun=run):
     if code:
         fails += failed("cover", code, out)
     parts.append("cover rows")
-    code, _ = res.pop("map")
-    if code:  # rewritten, then checked again: a rewrite that fails or leaves it stale fails
+    code, out = res.pop("map")
+    if code and read_only:
+        fails += failed("map", code, out + ["not rewritten (--read-only): python tools/repomap.py"])
+    elif code:  # rewritten, then checked again: a rewrite that fails or leaves it stale fails
         code, out = rerun("tools/repomap.py")
         if not code:
             code, out = rerun("tools/repomap.py", "--check")
@@ -780,9 +785,9 @@ def self_test():
     clean = {"art": "art check: 37/37 textures OK", "tests": "TOTAL 5 tests, 0 failed", "break": "ok   x: caught"}
     labels = [c[0] for c in COMMANDS + [BREAK]]
 
-    def gather(bad=None, text="", rerun=lambda *a: (0, [])):
+    def gather(bad=None, text="", rerun=lambda *a: (0, []), read_only=False):
         procs = {k: Done(1, text) if k == bad else Done(0, clean.get(k, "")) for k in labels}
-        return checks(procs, rerun)
+        return checks(procs, rerun, read_only)
 
     problems = []
     fails, _, notes = gather()
@@ -796,6 +801,10 @@ def self_test():
     for why, rerun in (("the rewrite fails", lambda *a: (1, [])), ("it stays stale", lambda *a: (len(a) - 1, []))):
         if not gather("map", "", rerun)[0]:
             problems.append("a stale map passes when " + why)
+    ran = []
+    fails, _, notes = gather("map", "", lambda *a: ran.append(a) or (0, []), read_only=True)
+    if not fails or ran or notes:
+        problems.append("--read-only, a stale map: %s" % ("rewritten" if ran else fails or "passes"))
     fails, _, notes = gather("map", "")
     if fails or not notes:
         problems.append("a stale map that rewrites cleanly: %s" % (fails or "no note"))
@@ -809,6 +818,7 @@ def main():
     ap = argparse.ArgumentParser(description="Offline checks and lints, failures only.")
     ap.add_argument("--full", action="store_true", help="also run tools/break_check.py")
     ap.add_argument("--self-test", action="store_true", help="check the gathering of results on stand-in processes")
+    ap.add_argument("--read-only", action="store_true", help="write nothing: no map rewrite, no break log")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
@@ -816,7 +826,7 @@ def main():
     import lowprio
     lowprio.lower()  # the game first: every check started below inherits it (tools/lowprio.py)
 
-    procs = start(a.full)
+    procs = start(a.full, a.read_only)
     addon, tests = addon_sources(), test_sources()
     names_hits, names_note = lint_names(addon)
     lint_notes = []
@@ -831,7 +841,7 @@ def main():
         del lints["names"]
         lint_notes.append(names_note)
     lint_fails = ["lint %s: %s:%s: %s" % (name, f, line, msg) for name, hits in lints.items() for f, line, msg in hits]
-    fails, parts, notes = checks(procs)
+    fails, parts, notes = checks(procs, read_only=a.read_only)
     notes += lint_notes
     cr = cr_files()
     if cr:

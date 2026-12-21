@@ -16,6 +16,8 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 21 Dec.
   FAILs at every Scale. `golden.py --stored`; where.py: aliases, strings; map: made names.
 - AGENTS.md has Questie's two run-time cases; guides trimmed for room (workflow.md: Codex loop out);
   decisions.md's cap 9500 (was 8000; the user).
+- Parallel sessions (review 5): `sync_game.py --apply PATH ...` / `--verify PATH ...` copy and check only
+  those; `prereview.py --read-only` writes nothing (a stale map fails; `break_check.py --no-log`). Self-tests for both.
 
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`
 

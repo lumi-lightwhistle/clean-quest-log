@@ -14,10 +14,11 @@ Read this whole file. Detail lives in `docs/`: open it when a task needs it.
 2. **Keep the change small**, in the file's style (a header comment, `-----` banners: the map is built from them;
    sizes in `Core/Layout*`, colours in `ns.C`), and **remove what it replaces** (workflow.md, "Keeping it lean").
 3. **Check.** `python tools/prereview.py` runs every offline check (Lua, `.toc`, textures, tests, perf budget, repo
-   map) and the lints, failures only; `--full` adds the break check. A new test suite needs a break entry in
+   map) and the lints, failures only; `--full` adds the break check; `--read-only` writes nothing (for a checkout
+   other sessions share: no map rewrite, no break log). A new test suite needs a break entry in
    `tools/break_check.py` and must be shown failing once. Which change needs which kind of test: `docs/testing.md`.
 4. **Copy** only your changed files to the installed add-on (path in `CLAUDE.local.md`); `python tools/sync_game.py`
-   lists what differs (other sessions' work too). Tell the user: **`/reload`** loads changed Lua and new `.toc` files;
+   lists what differs (other sessions' work too); `--apply PATH ...` copies only those. Tell the user: **`/reload`** loads changed Lua and new `.toc` files;
    new or changed TGAs need **a full game restart** until a check shows `/reload` loads them.
 5. **Check in game** (`docs/agents/workflow.md`) and say what was and wasn't checked there.
 6. **Hand over** in `docs/STATUS.md` (3 KB at most). One milestone per session.

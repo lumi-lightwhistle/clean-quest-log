@@ -11,6 +11,7 @@ once, or a broken add-on doesn't load.
 
 Usage: python tools/break_check.py [suite ...]
        python tools/break_check.py --show [suite ...]   also print every failing test's error (to name an assertion)
+       python tools/break_check.py --no-log [suite ...] write nothing (prereview --read-only)
 """
 import datetime
 import io
@@ -743,7 +744,8 @@ def main():
         lines.append("FAIL %s: no such suite in BREAKS" % s)
         print(lines[-1])
         ok_all = False
-    write_log(lines, suites)
+    if "--no-log" not in sys.argv:
+        write_log(lines, suites)
     return 0 if ok_all else 1
 
 
