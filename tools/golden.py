@@ -10,11 +10,17 @@ Usage: python tools/golden.py [name ...]            compare today's code with th
                                                     then only objects removed, added or changed are listed. For a
                                                     named rebaseline: its list may hold nothing but the named objects
        python tools/golden.py --list                the names: the 10 states, then "dispatch"
-No names = all of them. Exit 0 when everything matches (or was written), 1 otherwise, 77 when lupa is missing.
+       python tools/golden.py --stored [REV [REV2]] the stored frame trees by object, as --remap lists them, against
+                                                    REV (default HEAD), or REV against REV2: to review a baseline
+                                                    after --update (or a past commit's); git only, no Lua. A file
+                                                    whose bytes differ with no object changed says so
+No names = all of them. Exit 0 when everything matches (or was written), 1 otherwise, 77 when lupa is missing; --stored
+exits 0 once it has listed them (the golden suite still compares every byte).
 """
 import argparse
 import difflib
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -113,13 +119,39 @@ def show_remap(name, old, new):
     return bool(removed or added or changed)
 
 
+def git(*args):
+    return subprocess.run(["git", "--no-pager", *args], cwd=ROOT, capture_output=True, check=True).stdout
+
+
+def stored(revs):
+    """--stored: each stored frame tree that differs between REV and the working tree (or REV2), by object."""
+    base, tip = (revs + ["HEAD"])[0], (revs[1:] or [None])[0]
+    scope = "tests/golden/*.txt"
+    out = git("diff", "--no-renames", "--name-status", "-z", base, *([tip] if tip else []), "--", scope).split(b"\0")
+    files = [(st.decode(), path.decode("utf-8")) for st, path in zip(out[::2], out[1::2]) if path]
+    if not tip:  # a new state not yet added to git
+        files += [("A", p) for p in git("ls-files", "-z", "--others", "--exclude-standard", "--", scope).decode(
+            "utf-8").split("\0") if p]
+    for status, path in files:
+        old = b"" if status == "A" else git("show", "%s:%s" % (base, path))
+        new = b"" if status == "D" else git("show", "%s:%s" % (tip, path)) if tip else (ROOT / path).read_bytes()
+        if not show_remap(Path(path).stem, old, new) and old != new:
+            print("  its bytes differ with no object changed: python tools/golden.py %s shows the lines" % Path(path).stem)
+    print("golden --stored: %d of the stored frame trees differ from %s" % (len(files), base) + (" in %s" % tip if tip
+                                                                                                 else ""))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="Compare or rewrite the golden frame trees and the dispatch trace.")
     ap.add_argument("names", nargs="*")
     ap.add_argument("--update", action="store_true", help="rewrite the files from today's code")
     ap.add_argument("--list", action="store_true", help="list the names")
     ap.add_argument("--remap", action="store_true", help="compare by matched object instead of by line")
+    ap.add_argument("--stored", nargs="*", metavar="REV", help="the stored files by object against REV (git, no Lua)")
     a = ap.parse_args()
+    if a.stored is not None:
+        return stored(a.stored[:2])
     try:
         import lupa.lua51  # noqa: F401
     except ImportError:

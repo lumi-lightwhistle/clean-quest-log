@@ -1,0 +1,6 @@
+# Every text file is LF (.gitattributes; TT6, 16 Dec 2026): editors that read this write LF. tools/prereview.py
+# warns of a CR it finds.
+root = true
+
+[*]
+end_of_line = lf

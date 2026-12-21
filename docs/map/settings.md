@@ -12,8 +12,17 @@ saved settings and their schema. This file (with Settings/MapChoice.lua, the map
   through the small setters below.
 - **Loading (at ADDON_LOADED, Core/Core.lua)** L12: migrate L15, validate L46, loadChar L97, ns.LoadSettings L124
 - **Setters** L140: ns.SavePoint L143, ns.SaveHeldCVars L149, ns.SaveSelected L154, ns.SaveDrawerWant L159, ns.SaveChecks L163
-- **The settings' picks** L174: ns.SnapNumber L240, getter L250, setter L265, number L283, setNumber L292, ns.MapAreas L331, ns.SetAutoChain L357,
-  ns.TipRightBackSeen L363, ns.SaveTipRightBack L367
+- **The settings' picks** L174: ns.SnapNumber L240, getter L250, setter L265, number L283, setNumber L292, ns.Scale (= number()) L304, ns.SetScale (=
+  setNumber()) L305, ns.ListGap (= number()) L306, ns.SetListGap (= setNumber()) L307, ns.ChainLine (= getter()) L309, ns.SetChainLine (= setter()) L310,
+  ns.ChainRows (= getter()) L311, ns.SetChainRows (= setter()) L312, ns.ChainBeads (= getter()) L313, ns.SetChainBeads (= setter()) L314, ns.ChainXP (=
+  getter()) L315, ns.SetChainXP (= setter()) L316, ns.ChainTab (= getter()) L317, ns.SetChainTab (= setter()) L318, ns.MapSide (= getter()) L319, ns.SetMapSide
+  (= setter()) L320, ns.MapChain (= getter()) L321, ns.SetMapChain (= setter()) L322, ns.SwapMotion (= getter()) L323, ns.SetSwapMotion (= setter()) L324,
+  ns.SwapSound (= getter()) L325, ns.SetSwapSound (= setter()) L326, ns.MapList (= getter()) L327, ns.SetMapList (= setter()) L328, ns.MapAreas L331,
+  ns.SetMapAreas (= setter()) L337, ns.MapHover (= getter()) L338, ns.SetMapHover (= setter()) L339, ns.XPDividers (= getter()) L340, ns.SetXPDividers (=
+  setter()) L341, ns.XPShow (= getter()) L342, ns.SetXPShow (= setter()) L343, ns.SoundWindow (= getter()) L344, ns.SetSoundWindow (= setter()) L345,
+  ns.SoundFocus (= getter()) L346, ns.SetSoundFocus (= setter()) L347, ns.ShowSections (= getter()) L348, ns.SetShowSections (= setter()) L349, ns.RepMedal (=
+  getter()) L350, ns.SetRepMedal (= setter()) L351, ns.DimOthers (= getter()) L352, ns.SetDimOthers (= setter()) L353, ns.AutoChain (= getter()) L354,
+  ns.SetAutoChain L357, ns.TipRightBackSeen L363, ns.SaveTipRightBack L367
 - **Reset to defaults (the settings window's foot)** L372: ns.ResetSettings L375
 
 ## Settings/MapChoice.lua (66 lines)

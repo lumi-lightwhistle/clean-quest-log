@@ -26,8 +26,7 @@ Combat (bindings, protected calls, the selected quest) is the user's to check: i
 
 ## Offline suites (`tests/`)
 `python tools/runtests.py [suite ...]` runs each test in a fresh Lua 5.1 state (lupa): `tests/wow.lua`,
-`tests/harness.lua`, the suite, the test. `-v` lists the passes; `-j N` runs N suites at once. Tests:
-`docs/map/tests-*.md`.
+`tests/harness.lua`, the suite, the test. `-v` lists the passes; `-j N` runs N suites at once.
 
 Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files (at the mock's sizes),
 then fires ADDON_LOADED and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`);
@@ -83,19 +82,19 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |
 | window | the title's X, the lock, a drag and its saved place, the toast, the warm-up |
 | boot, errors | login with odd saves (position, held map CVars, dead keys), a failing build; errors contained |
-| cover | every pair of 25 settings' values in 21 sessions (`tools/make_cover.py`), `/cql check` in each |
+| cover | every pair of settings' values in a few sessions (`tools/make_cover.py`), `/cql check` in each |
 | random | 5 seeded runs of 60 steps: the shown quest is in the log; the map docked only while shown |
 
 **The golden files.** `golden` builds 10 states (`tests/test_golden.lua`) at a fixed clock and writes every object
 the stub holds, one line each (`tests/golden/*.txt`). `python tools/golden.py [name ...]` prints every difference;
-`--update` rewrites the files, only for a deliberate new baseline (say so in `docs/STATUS.md`), never to make a step
-pass.
+`--remap` by object, read before `--update` (only a deliberate new baseline, said in `docs/STATUS.md`; never to make
+a step pass); `--stored [REV]`: the stored files, by object.
 Names: `tools/names-frozen.txt` (never edited); a frozen name removed with its feature, with the user's yes, goes in
 `tools/names-removed.txt`.
 
 ## Static checks
-- `check_lua.py`, `check_toc.py`, `make_art.py --check`, `repomap.py --check` (prereview rewrites the map), and
-  the self-tests of the first two, `shotdiff`, `locals` and `profile`: each in `docs/agents/workflow.md`'s tools.
+- `check_lua.py`, `check_toc.py`, `make_art.py --check`, `make_cover.py --check`, `repomap.py --check` (prereview
+  rewrites a stale map and checks it again), each tool's `--self-test` (`docs/agents/workflow.md`).
 - prereview's lints (all errors; `tools/prereview.py`): headers and banners; 400 lines a file; shared fields written
   by their owner (`Core/State.lua`); one definition per `F` key and `ns.X`; frozen names; kits in their folder; sizes
   and colours only in Layout / Colors; break texts found once; test names defined; doc sizes and line lengths; a row per suite;

@@ -13,8 +13,8 @@ numpy 2.5.5, Pillow 13.0.0): `make_art.py --check` compares bytes.
 | `python tools/runtests.py [suite ...] [-v]` | The offline suites. Quiet by default (one line per suite, the total, each failure with its error); `-v` lists every passing test. |
 | `python tools/check_lua.py [--self-test]` | Structure (balanced blocks and brackets) of every Lua file, and the scope-aware globals check of the `.toc`'s files (Lua 5.1 bytecode). A new game global goes in `tools/globals.txt`, or is read with `rawget(_G, name)` when it may be missing. |
 | `python tools/check_toc.py [--self-test]` | The `.toc` lists every add-on Lua file (every `*.lua` outside `tools`, `tests`, `docs` and hidden folders) and each exists; Interface 16001; saved-variable names; OptionalDeps. |
-| `python tools/golden.py [name ...] [--update]` | The golden frame trees and the dispatch trace in `tests/golden/`: prints every difference from today's code. `--update` only for a deliberate new baseline. |
-| `python tools/where.py NAME ...` | Where a name is defined (aliases too), the lines that use it, the suites that mention it and its map. |
+| `python tools/golden.py [name ...]` | The golden frame trees and the dispatch trace: every difference from today's code; `--remap`, `--stored`: `docs/testing.md`. |
+| `python tools/where.py NAME ...` | Where a name is defined (aliases too), the lines that use it (strings "by name"), the suites that mention it and its map. |
 | `python tools/locals.py FILE FIRST-LAST` | The file-locals those lines use from the rest of their file: run it before moving them. |
 | `python tools/shotdiff.py ...` | The in-game pixel check: region rects, noise floor, before / after diff, the motion burst (`docs/probes.md`); `--self-test` runs offline. |
 | `python tools/make_art.py [--check]` | Writes `Media/*.tga` from `tools/art-src/` and the mock's CSS; `--check` regenerates every texture and compares bytes. |

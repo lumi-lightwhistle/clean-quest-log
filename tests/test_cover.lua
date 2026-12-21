@@ -163,18 +163,17 @@ local function session(row)
 	WOW.Advance(0.4)
 	T.eq(ns.S.sel, 6184, "open again on the quest selected in combat")
 	T.eq(ns.lastError, nil, "no error inside the game's selection")
-	local out = ns.CheckLines(6184)
+	local out, count = ns.CheckLines(6184)
 	local fails = {}
 	for _, l in ipairs(out) do
 		l = l:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-		-- S6 (the audit's): the pixel line leaves the Scale out, so it fails at any scale but 100 (not ours to fix here)
-		if l:find("FAIL", 1, true) and not (row.scale and l:find("window in pixels", 1, true)) then
+		if l:find("FAIL", 1, true) then -- every FAIL, at every Scale: the pixel line allows for it (App/Check.lua)
 			fails[#fails + 1] = l
 		end
 	end
 	WOW.PressEscape()
 	WOW.Advance(0.2)
-	return table.concat(fails, " / ")
+	return table.concat(fails, " / "), count
 end
 
 for i, row in ipairs(ROWS) do
@@ -185,11 +184,13 @@ for i, row in ipairs(ROWS) do
 	table.sort(set)
 	T.test(("settings cover, row %d of %d: a whole session with no error, /cql check passing"):format(i, #ROWS),
 		function()
-		local ok, err = pcall(session, row)
+		local ok, err, count = pcall(session, row)
 		if not ok then
 			error(tostring(err) .. " (the row: " .. (i == 1 and "the defaults" or table.concat(set, ", ")) .. ")", 0)
 		end
-		T.eq(err, "", "/cql check, with " .. (i == 1 and "the defaults" or table.concat(set, ", ")))
+		local with = i == 1 and "the defaults" or table.concat(set, ", ")
+		T.eq(count, 0, "/cql check's fail count, with " .. with .. " (" .. err .. ")")
+		T.eq(err, "", "/cql check, with " .. with)
 	end)
 end
 

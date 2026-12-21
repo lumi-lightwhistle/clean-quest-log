@@ -1,6 +1,6 @@
 # Status
 
-Hand-over: 3 KB, lines of 160 characters at most. Updated 17 Dec.
+Hand-over: 3 KB, lines of 160 characters at most. Updated 21 Dec.
 
 ## Now: Map mode (branch `feat/map-mode-mm1`, pushed). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - MM1 (77e210c): boxes (map 697 x 465, panel 330), cog. Option B (37732ea): Blizzard's own `WorldMapFrame`
@@ -22,10 +22,11 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 17 Dec.
 - 17 Dec: others' Questie icons 35% with a quest open, Map tick box (map-dim.md); in game.
 - 17 Dec: icon (readme.md); docked map solid; list, Back: player's zone (map-view.md).
 
-## Lean-down audit (16 Dec; report https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): committed 3547ac0
-- Built: SP1-4, SP6, SP7, ST2-ST4, CO1-CO5, AR1, AR3 (not the plate), DO1-DO5, TT1-TT4, TT6; idle: 192 to 6 API calls/s.
-- In game (16 Dec): all pass. Not yet: ST3 in a fight.
-- SP5: the model signs itself; levels held (quirks.md). ST1: `/cql check` lists the last 8 errors.
+## Lean-down audit (16 Dec; https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): 3547ac0, in game; not yet: ST3 in a fight
+
+## Check fixes (21 Dec; 19 Dec review 1-4)
+- prereview fails on any nonzero exit, named; rechecks a rewritten map; runs make_cover; warns of CR. Cover:
+  FAILs at every Scale. `golden.py --stored`; where.py: aliases, strings; map: made names.
 
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`
 

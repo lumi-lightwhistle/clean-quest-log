@@ -15,7 +15,8 @@ It reads the add-on's own conventions and nothing else in a file:
 - the test files: tests/wow.lua and tests/harness.lua as above, then each suite's header line and its test names
   (`T.test("name", ...)`, or the expression when the name is built) with their lines;
 - names exported by alias at the top level (`ns.X = x`, `K.A, K.B = a, b`), listed as `ns.X (= x)` where they are
-  assigned, so a search of the map finds them;
+  assigned, so a search of the map finds them; and names a local function of the file makes (`ns.Scale =
+  number("scale")`), listed as `ns.Scale (= number())`;
 - docs/areas.md's area cards (each paragraph of "The areas" that starts with a bold name): a card goes on top of the
   map of the folder its first path names, so one read gives the area's files, entry points, suites and checks.
 """
@@ -41,6 +42,7 @@ ONE_LINER = re.compile(r"\bend\s*[,;)]*\s*(--.*)?$")
 _ID = r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*"
 ALIAS = re.compile(r"^(%s\.[A-Za-z_]\w*(?:\s*,\s*%s)*)\s*=\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*(?:--.*)?$"
                    % (_ID, _ID))
+MADE = re.compile(r"^(%s\.[A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\(" % _ID)  # ns.Scale = number("scale")
 AREAS = ROOT / "docs" / "areas.md"
 F_KEY = re.compile(r"(?<![\w.])(?:ns\.)?F\.([A-Za-z_]\w*)\s*=(?!=)")
 TEST = re.compile(r"^\s*T\.test\(\s*(\"(?:[^\"\\]|\\.)*\"|[^,]+),")
@@ -110,6 +112,7 @@ def scan(lines):
     """[(section name, start line, [entries])]; an entry is 'Name L12' or 'Name L12 (inner: a L14, b L20)'.
     Declarations before the first banner go in a section called '(top)'."""
     sections = [["(top)", 1, []]]
+    makers = {m.group(2) for m in map(FUNC[1].match, lines) if m and not m.group(1)}  # the file's local functions
     current = None  # [name, line, inner names] of the open top-level function
     i = 0
     while i < len(lines):
@@ -135,6 +138,11 @@ def scan(lines):
                 for name, value in zip(names, values):
                     if not name.endswith("__index"):
                         sections[-1][2].append([f"{name} (= {value})", i + 1, []])
+            i += 1
+            continue
+        made = MADE.match(line)
+        if made and made.group(2) in makers:
+            sections[-1][2].append([f"{made.group(1)} (= {made.group(2)}())", i + 1, []])
             i += 1
             continue
         for pattern in FUNC:

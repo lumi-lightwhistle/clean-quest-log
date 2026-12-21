@@ -595,6 +595,23 @@ DOC_LIMITS = {"AGENTS.md": 5000, "docs/STATUS.md": 3000, "docs/areas.md": 9500, 
               "docs/decisions.md": 8000}
 
 
+def cr_files():
+    """The text files, in git or new, that hold a CR byte (every file is LF: .gitattributes, .editorconfig); a
+    warning, not a failure, so another session's work isn't blocked. [] outside a git checkout."""
+    try:
+        names = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT,
+                               capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    out = []
+    for name in filter(None, names):
+        path = os.path.join(ROOT, name)
+        data = open(path, "rb").read() if os.path.isfile(path) else b""
+        if b"\r" in data and b"\0" not in data:
+            out.append(name)
+    return out
+
+
 def lint_docs():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     files = dict(DOC_LIMITS)
@@ -651,13 +668,21 @@ COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.
             ("self shotdiff", "tools/shotdiff.py", "--self-test"), ("self locals", "tools/locals.py", "--self-test"),
             ("self profile", "tools/profile.py", "--self-test"),
             ("self release", "tools/release.py", "--self-test"), ("self zipcheck", "tools/zipcheck.py", "--self-test"),
+            ("self prereview", "tools/prereview.py", "--self-test"), ("self where", "tools/where.py", "--self-test"),
             ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check"),
-            ("map", "tools/repomap.py", "--check")]
+            ("cover", "tools/make_cover.py", "--check"), ("map", "tools/repomap.py", "--check")]
+BREAK = ("break", "tools/break_check.py")
+
+
+def tool(label):
+    """A check's name in its failure lines: its tool and flags, e.g. "release --self-test"."""
+    c = next(c for c in COMMANDS + [BREAK] if c[0] == label)
+    return " ".join([Path(c[1]).stem, *c[2:]])
 
 
 def start(full):
-    """Starts every check at once (they are separate processes); checks() gathers them in a fixed order."""
-    cmds = COMMANDS + ([("break", "tools/break_check.py")] if full else [])
+    """Starts every check at once (they are separate processes); checks() gathers every one of them."""
+    cmds = COMMANDS + ([BREAK] if full else [])
     return {c[0]: subprocess.Popen([sys.executable, *c[1:]], cwd=ROOT, env=ENV, stdout=subprocess.PIPE,
                                    stderr=subprocess.STDOUT) for c in cmds}
 
@@ -674,59 +699,119 @@ def result(procs, key):
     return p.returncode, [line.rstrip() for line in text.splitlines() if line.strip()]
 
 
-def checks(procs, full):
-    """Gathers the started checks: (failure lines, summary parts, notes)."""
+def failed(label, code, out, picked=()):
+    """A failed check's lines, each starting with its tool: the lines picked from its output, else all of it, else its
+    exit code (a check that dies without a word fails too)."""
+    return ["%s: %s" % (tool(label), line.strip()) for line in (picked or out or ["exit %s, no output" % code])]
+
+
+def checks(procs, rerun=run):
+    """Gathers every started check (procs: label -> process, in COMMANDS' order): (failure lines, summary parts, notes).
+    Any nonzero exit fails and names its tool. rerun(*args) runs a tool: the self-test's stand-in replaces it."""
+    res = {label: result(procs, label) for label in procs}
     fails, parts, notes = [], [], []
     for label in ("check_lua", "check_toc"):
-        code, out = result(procs, label)
+        code, out = res.pop(label)
         if code:
-            fails += ["%s: %s" % (label, line.strip()) for line in out if line.strip()]
+            fails += failed(label, code, out)
         parts.append(label + (" FAILED" if code else ""))
-    failed = []
-    for tool in ("check_lua", "check_toc", "shotdiff", "locals", "profile"):
-        code, out = result(procs, "self " + tool)
+    bad = []
+    for label in [k for k in res if k.startswith("self ")]:
+        code, out = res.pop(label)
         if code:
-            failed.append(tool)
-            fails += ["%s --self-test: %s" % (tool, line.strip()) for line in out if line.strip()]
-    parts.append("self-tests" + (" FAILED (%s)" % ", ".join(failed) if failed else ""))
-    code, out = result(procs, "art")
+            bad.append(label[5:])
+            fails += failed(label, code, out)
+    parts.append("self-tests" + (" FAILED (%s)" % ", ".join(bad) if bad else ""))
+    code, out = res.pop("art")
     total = next((line.split(":", 1)[1].split()[0] for line in out if line.startswith("art check:")), "?")
     if code:
-        fails += ["make_art: " + line for line in out if line.startswith("FAIL")] or ["make_art: " + "; ".join(out)]
+        fails += failed("art", code, out, [line for line in out if line.startswith("FAIL")])
     parts.append("art " + total)
-    code, out = result(procs, "tests")
+    code, out = res.pop("tests")
     if code == 77:
-        fails.append("runtests: " + " ".join(out))
+        fails += failed("tests", code, [" ".join(out)] if out else [])
         parts.append("tests not run")
     else:
         tally = next((line for line in out if line.startswith("TOTAL")), "")
         m = re.match(r"TOTAL (\d+) tests, (\d+) failed", tally)
         if code or not m:
-            fails += ["runtests: " + line.strip() for line in out
-                      if line.startswith("  FAIL") or line.startswith("       ")] or ["runtests: " + "; ".join(out)]
+            fails += failed("tests", code, out, [line for line in out if line.startswith(("  FAIL", "       "))])
         parts.append("tests %d/%s" % (int(m.group(1)) - int(m.group(2)), m.group(1)) if m else "tests ?")
-    code, out = result(procs, "perf")
+    code, out = res.pop("perf")
     if code:
-        fails += ["perf: " + line[5:] for line in out if line.startswith("FAIL ")] or ["perf: " + "; ".join(out)]
+        fails += failed("perf", code, out, [line[5:] for line in out if line.startswith("FAIL ")])
     parts.append("perf budget")
-    code, _ = result(procs, "map")
+    code, out = res.pop("cover")
     if code:
-        run("tools/repomap.py")
-        notes.append("docs/REPOMAP.md was stale and is rewritten")
+        fails += failed("cover", code, out)
+    parts.append("cover rows")
+    code, _ = res.pop("map")
+    if code:  # rewritten, then checked again: a rewrite that fails or leaves it stale fails
+        code, out = rerun("tools/repomap.py")
+        if not code:
+            code, out = rerun("tools/repomap.py", "--check")
+        if code:
+            fails += failed("map", code, out)
+        else:
+            notes.append("docs/REPOMAP.md was stale and is rewritten")
     parts.append("map")
-    if full:
-        code, out = result(procs, "break")
+    if "break" in res:
+        code, out = res.pop("break")
         ok = sum(1 for line in out if line.startswith("ok "))
         if code:
-            fails += ["break_check: " + line for line in out if line.startswith("FAIL")] or ["break_check failed"]
+            fails += failed("break", code, out, [line for line in out if line.startswith("FAIL")])
         parts.append("break %d/%d" % (ok, sum(1 for line in out if line.startswith(("ok ", "FAIL ")))))
+    for label, (code, out) in res.items():  # a check added to COMMANDS without a step above still counts
+        if code:
+            fails += failed(label, code, out)
     return fails, parts, notes
+
+
+def self_test():
+    """The gathering on stand-in processes: a clean run passes; every check that exits nonzero, with output or none,
+    fails and names its tool; a stale map whose rewrite fails, or stays stale, fails."""
+    class Done:
+        def __init__(self, code=0, text=""):
+            self.returncode, self.text = code, text
+
+        def communicate(self):
+            return self.text.encode("utf-8"), None
+
+    clean = {"art": "art check: 37/37 textures OK", "tests": "TOTAL 5 tests, 0 failed", "break": "ok   x: caught"}
+    labels = [c[0] for c in COMMANDS + [BREAK]]
+
+    def gather(bad=None, text="", rerun=lambda *a: (0, [])):
+        procs = {k: Done(1, text) if k == bad else Done(0, clean.get(k, "")) for k in labels}
+        return checks(procs, rerun)
+
+    problems = []
+    fails, _, notes = gather()
+    if fails or notes:
+        problems.append("a clean run fails: %s" % "; ".join(fails + notes))
+    for label in [k for k in labels if k != "map"]:  # a stale map is rewritten: its cases follow
+        for text in ("", "FAIL something"):
+            fails = gather(label, text)[0]
+            if not any(f.startswith(tool(label) + ": ") for f in fails):
+                problems.append("%s exiting 1 (%s) isn't named: %s" % (label, repr(text), fails))
+    for why, rerun in (("the rewrite fails", lambda *a: (1, [])), ("it stays stale", lambda *a: (len(a) - 1, []))):
+        if not gather("map", "", rerun)[0]:
+            problems.append("a stale map passes when " + why)
+    fails, _, notes = gather("map", "")
+    if fails or not notes:
+        problems.append("a stale map that rewrites cleanly: %s" % (fails or "no note"))
+    for line in problems:
+        print("FAIL " + line)
+    print("prereview self-test: %s" % ("%d problem(s)" % len(problems) if problems else "ok"))
+    return 1 if problems else 0
 
 
 def main():
     ap = argparse.ArgumentParser(description="Offline checks and lints, failures only.")
     ap.add_argument("--full", action="store_true", help="also run tools/break_check.py")
+    ap.add_argument("--self-test", action="store_true", help="check the gathering of results on stand-in processes")
     a = ap.parse_args()
+    if a.self_test:
+        return self_test()
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import lowprio
     lowprio.lower()  # the game first: every check started below inherits it (tools/lowprio.py)
@@ -746,8 +831,11 @@ def main():
         del lints["names"]
         lint_notes.append(names_note)
     lint_fails = ["lint %s: %s:%s: %s" % (name, f, line, msg) for name, hits in lints.items() for f, line, msg in hits]
-    fails, parts, notes = checks(procs, a.full)
+    fails, parts, notes = checks(procs)
     notes += lint_notes
+    cr = cr_files()
+    if cr:
+        notes.append("CR line ends (LF only: .gitattributes) in %s" % ", ".join(cr))
     fails = fails + lint_fails
     clean = sum(1 for h in lints.values() if not h)
     parts.append("lints %d/%d clean" % (clean, len(lints)))
