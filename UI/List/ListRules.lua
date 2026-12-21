@@ -3,7 +3,7 @@
 local _, ns = ...
 local Logic = ns.Logic -- created in Core/Rules.lua
 
-local ceil, max, min = math.ceil, math.max, math.min
+local ceil, floor, max, min = math.ceil, math.floor, math.max, math.min
 local format, ipairs, pairs = string.format, ipairs, pairs
 
 ----------------------------------------
@@ -25,9 +25,8 @@ Logic.SearchHit = hit
 -- S: { q = lower-cased trimmed search, qRaw = as typed, qShut = { [zone] = true }, flt = "ready" to show only quests
 -- ready to turn in (zones with none drop out) }. closed: { [zone] = true } for zones the player closed (per character).
 -- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text }) and allOn
--- (every zone shown is open: the fold button shows minus). bz (Map mode's Blizzard's bars, MM3): each quest row is
--- followed by its goal rows (Logic.GoalRows).
-function Logic.Rows(M, S, closed, bz)
+-- (every zone shown is open: the fold button shows minus).
+function Logic.Rows(M, S, closed)
 	local rows, shown, everyOpen = {}, 0, true
 	local search = S.q or ""
 	local ready = S.flt == "ready"
@@ -52,11 +51,7 @@ function Logic.Rows(M, S, closed, bz)
 			rows[#rows + 1] = { kind = "zone", zone = z, open = on, count = #qs }
 			if on then
 				for _, q in ipairs(qs) do
-					local row = { kind = "quest", q = q }
-					rows[#rows + 1] = row
-					if bz then
-						Logic.GoalRows(row, rows)
-					end
+					rows[#rows + 1] = { kind = "quest", q = q }
 				end
 			end
 		end
@@ -76,44 +71,6 @@ function Logic.Rows(M, S, closed, bz)
 		end
 	end
 	return rows, allOn
-end
-
--- Blizzard's bars (MM3): under a quest row, a row per objective ("- 0/6 Gooey Spider Leg", or the objective's words),
--- or one "Ready for turn-in" row when ready. Goal rows are { kind = "goal", q, quest = its quest row, text, ready,
--- last }: never selected (Logic.Order skips them); the quest row's `goals` counts them.
-function Logic.GoalRows(row, rows)
-	local q, n = row.q, 0
-	local function add(text, ready)
-		n = n + 1
-		rows[#rows + 1] = { kind = "goal", q = q, quest = row, text = text, ready = ready }
-	end
-	if q.ready then
-		add("Ready for turn-in", true)
-	else
-		for _, g in ipairs(q.goals or {}) do
-			if (g.need or 0) > 0 then
-				add("- " .. (g.have or 0) .. "/" .. g.need .. " " .. (g.name or ""))
-			elseif (g.text or g.name or "") ~= "" then
-				add("- " .. (g.text or g.name))
-			end
-		end
-	end
-	row.goals = n
-	if n > 0 then
-		rows[#rows].last = true
-	end
-end
-
--- The word Blizzard's list puts after a quest's title: "(Dungeon)", "(Raid)", "(PvP)", "(Group)" (an Elite or Group
--- quest), else "".
-function Logic.BzTag(q)
-	local tag = q.tag
-	if tag == "Dungeon" or tag == "Raid" or tag == "PvP" then
-		return "(" .. tag .. ")"
-	elseif tag == "Group" or tag == "Elite" or q.elite then
-		return "(Group)"
-	end
-	return ""
 end
 
 -- The All tab: during a search it opens or shuts every zone for this search; otherwise it opens every zone unless all
@@ -227,27 +184,27 @@ function Logic.Move(rows, sel, dir)
 	return order[i + 1]
 end
 
--- reveal(): the whole-row offset that shows the selected row (and its goal rows, while they fit). H is the list's
--- visible height in units.
+-- reveal(): the whole-row offset that shows the selected row, `clear` units in from either end (the fades). H is the
+-- list's visible height in units.
 function Logic.MaxOffset(nRows, H, rowH)
 	rowH = rowH or 18
 	return max(0, ceil((nRows * rowH - H) / rowH - 1e-9))
 end
 
-function Logic.Reveal(rows, sel, offset, H, rowH)
-	rowH = rowH or 18
-	local idx, under
+function Logic.Reveal(rows, sel, offset, H, rowH, clear)
+	rowH, clear = rowH or 18, clear or 0
+	local idx
 	for n, r in ipairs(rows) do
 		if r.kind == "quest" and r.q.id == sel then
-			idx, under = n - 1, r.goals or 0 -- Blizzard's bars: its goal rows show with it
+			idx = n - 1
 		end
 	end
 	if idx then
-		local t, b = idx * rowH, (idx + 1 + under) * rowH
-		if t < offset * rowH then
-			offset = idx
-		elseif b > offset * rowH + H then
-			offset = min(idx, ceil((b - H) / rowH - 1e-9))
+		local t, b = idx * rowH, (idx + 1) * rowH
+		if t < offset * rowH + clear then
+			offset = floor((t - clear) / rowH + 1e-9)
+		elseif b > offset * rowH + H - clear then
+			offset = min(idx, ceil((b - H + clear) / rowH - 1e-9))
 		end
 	end
 	return max(0, min(offset, Logic.MaxOffset(#rows, H, rowH)))

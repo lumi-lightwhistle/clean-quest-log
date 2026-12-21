@@ -637,7 +637,6 @@ TEXTURES = {
     "PageBurn": (page_burn, 256, 256),
     "CornerGuard": (from_svg("corner"), 32, 32),
     "ChainLink": (chain_pair, 64, 64),
-    "TrackedCheck": (from_svg("check"), 16, 16),
     "PvPIcon": (from_svg("pvp"), 32, 32),
     "GoldSeam": (gold_seam, 8, 8),
     "BeadLater": (lambda: bead("15110c", ring="7d766a", ring_w=1.2), 32, 32),

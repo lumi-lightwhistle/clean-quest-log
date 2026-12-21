@@ -206,7 +206,7 @@ T.test("a second click turns the motion from where it stands, in the time still 
 	settled(ns, "list", "turned late and done")
 end)
 
-T.test("unseen: no motion as the window opens straight to a page; a hide mid-motion snaps it to its end", function()
+T.test("unseen: no motion as the window opens straight to a page; a hide mid-motion snaps it, on the list", function()
 	local ns = open()
 	local id = otherRow(ns).data.q.id
 	ns.Hide()
@@ -218,7 +218,7 @@ T.test("unseen: no motion as the window opens straight to a page; a hide mid-mot
 	otherRow(ns):Click()
 	T.eq(ns.SwapMoving(), "page")
 	ns.Hide()
-	settled(ns, "page", "hidden mid-motion")
+	settled(ns, "list", "hidden mid-motion: snapped, then back to the list")
 end)
 
 T.test("the press: a row's title 1 unit in and its tint squeezed, given back off the row; the right button squeezes the page", function()

@@ -66,7 +66,7 @@ T.test("sections: the page, strip and footer meet with one seam between each pai
 	T.near(S.b0, L.bot.y, E, "the footer ends on the bottom lip")
 	-- the list's scroll area inside the list
 	T.near(L.ls.w, L.list.w - 2, E, "list scroll area: inset 2 on the right")
-	T.near(L.ls.h, L.list.h - 8, E, "list scroll area: 4 top and bottom")
+	T.near(L.ls.h, L.list.h - 6, E, "list scroll area: 4 on top, 2 at the foot")
 	-- the page: C1 to the right edge, down to its button bar, flush (round 39 "One bar": no seam between); the bar
 	-- down to the panes' foot
 	T.near(L.page.x, S.c1 + w / 2, E, "page x at the seam")

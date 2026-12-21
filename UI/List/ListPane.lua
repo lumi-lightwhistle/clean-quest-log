@@ -19,6 +19,85 @@ local K = {}
 ns.ListKit = K
 
 ----------------------------------------
+-- The fades
+----------------------------------------
+-- The page's soft fade, for the list's two ends (the user, 21 Dec 2026: the foot, then "add the top fade too"): two
+-- rows' height fades into the list's own background while more rows lie that way, and ends flush. A copy of its art
+-- (its plain fill where the art ends short), over the rows and short of the bar's lane: a gradient, clear toward the
+-- rows, on a solid end that reaches 1 unit past the area. Outside the area, or its clip would leave a pixel row of
+-- the cut row bright beside it.
+local function fadeH()
+	return 2 * L.row.h
+end
+
+local function buildFade(holder, top)
+	local fr = CreateFrame("Frame", nil, holder)
+	fr.top = top
+	fr.raise = 7 -- over the rows and their buttons (the area is the holder's + 1); kept by ns.SetTreeLevel
+	fr:SetFrameLevel(holder:GetFrameLevel() + fr.raise)
+	fr.tex, fr.foot = fr:CreateTexture(nil, "BACKGROUND"), fr:CreateTexture(nil, "BACKGROUND")
+	local inner, outer = "TOPLEFT", "BOTTOMLEFT"
+	if top then
+		inner, outer = outer, inner
+	end
+	fr.tex:SetPoint(inner, fr, inner, 0, 0)
+	fr.foot:SetPoint(outer, fr, outer, 0, 0)
+	fr:Hide()
+	return fr
+end
+
+-- A strip of the list's background, from y0 to y1 under the pane's top, the rows' width from the area's left.
+local function cut(tex, y0, y1)
+	local P, x, w = L.list, L.ls.x - L.list.x, L.row.wScroll
+	tex:SetSize(U(w), U(y1 - y0))
+	local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("QuestLogBackground")
+	local file = info and (info.file or info.filename)
+	local artH = file and info.leftTexCoord and info.topTexCoord and P.w * info.height / info.width
+	if artH and artH >= y1 then
+		local u, v = info.leftTexCoord, info.topTexCoord
+		local du, dv = info.rightTexCoord - u, info.bottomTexCoord - v
+		tex:SetTexture(file)
+		tex:SetTexCoord(u + du * x / P.w, u + du * (x + w) / P.w, v + dv * y0 / artH, v + dv * y1 / artH)
+	else
+		tex:SetTexCoord(0, 1, 0, 1)
+		tex:SetColorTexture(C.listFill[1], C.listFill[2], C.listFill[3], 1)
+	end
+end
+
+-- Placed and cut again when the list's size or spacing changes (Map mode, the widths). `left` is the units of scroll
+-- still to go that way: full while a row or more, thinning over the last row's, gone on arrival (so nothing pops as the
+-- glide ends; the user, 21 Dec 2026). On a whole row it is full or gone; a dragged thumb can rest it part-thinned.
+local function placeFade(fr, left)
+	if left <= 0.5 then
+		fr:Hide()
+		return
+	end
+	local a = min(1, left / L.row.h)
+	if fr.a ~= a then
+		fr.a = a
+		fr:SetAlpha(a)
+	end
+	local fade, A, w, top = fadeH(), L.ls, L.row.wScroll, fr.top
+	local edge = A.y - L.list.y + (top and 0 or A.h) -- the area's end it covers
+	local key = edge .. "/" .. w .. "/" .. fade
+	if fr.key ~= key then
+		fr.key = key
+		local at = top and "TOPLEFT" or "BOTTOMLEFT"
+		fr:ClearAllPoints()
+		fr:SetPoint(at, F.listArea, at, 0, U(top and 1 or -1))
+		fr:SetSize(U(w), U(fade))
+		if top then
+			cut(fr.tex, edge + 1, edge - 1 + fade)
+		else
+			cut(fr.tex, edge + 1 - fade, edge - 1)
+		end
+		ns.Gradient(fr.tex, "VERTICAL", 1, 1, 1, top and 0 or 1, 1, 1, 1, top and 1 or 0)
+		cut(fr.foot, edge - 1, edge + 1)
+	end
+	fr:Show()
+end
+
+----------------------------------------
 -- Building and drawing
 ----------------------------------------
 function ns.BuildList()
@@ -61,6 +140,8 @@ function ns.BuildList()
 	for i = 1, POOL do
 		F.rows[i] = K.MakeRow(area)
 	end
+	F.listFade = buildFade(holder)
+	F.listFadeTop = buildFade(holder, true)
 	-- The slim bar (L.lbar) on the area's right edge, in the lane the rows leave (L.thumb.w); its grip, wider than the
 	-- bar, drags the list (ns.ThumbDrag: directly, no glide).
 	local thumb = area:CreateTexture(nil, "OVERLAY")
@@ -81,7 +162,7 @@ local function visibleH()
 	return L.ls.h
 end
 
--- The pooled rows lifted by S.frac units (the wheel's glide; 0 at rest) and the thumb.
+-- The pooled rows lifted by S.frac units (the wheel's glide; 0 at rest), the thumb and the fades.
 local function placeRows()
 	local rows = ns.rows or {}
 	local S = ns.S
@@ -108,6 +189,9 @@ local function placeRows()
 		thumb:Hide()
 	end
 	ns.ShowGrip(thumb, on)
+	local pos = (S.offset or 0) * L.row.h + frac
+	placeFade(F.listFadeTop, pos)
+	placeFade(F.listFade, Logic.MaxOffset(#rows, H, L.row.h) * L.row.h - pos)
 end
 
 -- Draws the pooled rows from ns.rows at the whole-row offset S.offset (and S.frac). The pool is a ring: each row keeps
@@ -126,7 +210,6 @@ function ns.DrawRows()
 	local rowW = L.row.wScroll -- the bar's lane kept whether the list scrolls or not: the tick boxes never move
 	local need = math.ceil(H / L.row.h) + 1
 	local pool = #F.rows
-	local bz = ns.MapList() == "bz" -- Blizzard's bars (UI/List/ListBz.lua)
 	for k, row in ipairs(F.rows) do
 		local idx = S.offset + ((k - 1 - S.offset) % pool) + 1
 		local r = idx - S.offset <= need and rows[idx] or nil
@@ -144,10 +227,8 @@ function ns.DrawRows()
 					part:SetHeight(U(L.row.h))
 				end
 			end
-			K.ShowParts(row, (bz and r.kind ~= "none") and "bz" or r.kind)
-			if bz and r.kind ~= "none" then
-				K.FillBz(row, r, rowW)
-			elseif r.kind == "zone" then
+			K.ShowParts(row, r.kind)
+			if r.kind == "zone" then
 				K.FillZone(row, r)
 			elseif r.kind == "quest" then
 				K.FillQuest(row, r.q, rowW)
@@ -177,17 +258,14 @@ function ns.RenderList(reveal)
 	if not M then
 		return
 	end
-	local bz = ns.MapList() == "bz"
-	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed, bz)
+	local rows, allOn = Logic.Rows(M, ns.S, ns.cdb.closed)
 	ns.rows = rows
-	if not bz then
-		ns.Party.ReadList(M) -- the rows' party pills (RowParty.lua); nothing read out of a group
-	end
+	ns.Party.ReadList(M) -- the rows' party pills (RowParty.lua); nothing read out of a group
 	if reveal then
 		local S = ns.S
 		local last = Logic.MaxOffset(#rows, visibleH(), L.row.h)
 		local o = max(0, min(S.offset or 0, last))
-		S.offset = Logic.Reveal(rows, S.sel, o, visibleH(), L.row.h)
+		S.offset = Logic.Reveal(rows, S.sel, o, visibleH(), L.row.h, fadeH())
 		S.frac = 0
 	end
 	ns.DrawRows()
@@ -228,7 +306,7 @@ end
 
 -- reveal(): scroll by whole rows so the selected row shows.
 function ns.Reveal()
-	ns.S.offset = Logic.Reveal(ns.rows or {}, ns.S.sel, ns.S.offset or 0, visibleH(), L.row.h)
+	ns.S.offset = Logic.Reveal(ns.rows or {}, ns.S.sel, ns.S.offset or 0, visibleH(), L.row.h, fadeH())
 	ns.S.frac = 0
 	ns.DrawRows()
 end

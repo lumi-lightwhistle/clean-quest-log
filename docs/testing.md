@@ -59,7 +59,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | list | search, All, counts, empty and no-match rows, closed zones, Ready |
 | looks | Map mode's Blizzard bars, old saves' details; our rewards pinned (flow only when no step fits), the well |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |
-| mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, a locked map in combat |
+| mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, a locked map in combat, no map open in combat, the placeholder map |
 | marks | the docked map: Questie / Blizzard / Both, no doubling, zone |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
 | mapchoice | the map-icons question: who is asked, a pick's three writes, other characters, Choose again |
@@ -74,7 +74,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | spoken | Read aloud: the button, binding, tooltip, toast, failures |
 | stack | `Logic.Stack` (margin collapsing) in the four measured states |
 | swap, swapmotion | Swap: setting, views, Back, Esc, right-click + hint, picks, chain; motion, press |
-| theme | the frame, the XP bar (parts, join, glass, dividers, hit areas, level-up), the ring, the headers |
+| theme | the frame, the XP bar (parts, join, glass, dividers, hit areas, level-up, tooltip), the ring, the headers |
 | tray | the selection panel: states, rewards, items, "or", growth |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |

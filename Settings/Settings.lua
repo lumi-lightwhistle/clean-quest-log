@@ -40,6 +40,8 @@ local function migrate(db)
 	db.mapRewards, db.mapRwPin = nil, nil
 	-- XP on quests ready to hand in (the list's XP) went 17 Dec 2026 (the user): the list never shows a quest's XP
 	db.listXP = nil
+	-- The list style choice (Clean, Blizzard's zone bars) went 21 Dec 2026 (the user): ours only
+	db.mapList = nil
 end
 
 -- Every kept key held to its values; unset (nil) where the default is meant.
@@ -68,8 +70,6 @@ local function validate(db)
 	-- the right, the chain by the list).
 	db.mapSide = db.mapSide == "left" and "left" or nil
 	db.mapChain = (db.mapChain == "far" or db.mapChain == "tab") and db.mapChain or nil
-	-- Map mode's look (MM3): Blizzard's list; unset = ours.
-	db.mapList = db.mapList == "bz" and "bz" or nil
 	-- Map mode's marks (MM4): what draws the quest areas on the docked map (unset: Questie's glow with Questie, else the
 	-- game's), and the list's hover (unset: on).
 	db.mapAreas = MAP_AREAS[db.mapAreas] and db.mapAreas or nil
@@ -204,8 +204,6 @@ local PICKS = {
 		redraw = "StopSwapMotion", always = true },
 	-- The book's sound as the page opens and goes back with that motion (on by default; the user, 15 Dec 2026).
 	swapSound = { bool = true, redraw = "StopSwapMotion" },
-	-- Map mode's look (MM3): the list "cql" (ours) or "bz" (Blizzard's bars, UI/List/ListBz.lua).
-	mapList = { choices = { cql = true, bz = true }, default = "cql", redraw = "RenderList" },
 	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest areas (MAP_AREAS; ns.MapAreas says "bz" without
 	-- Questie); hovering a list row "on" (the hovered quest shown too) or "off".
 	mapAreas = { choices = MAP_AREAS, default = "questie", redraw = "RenderMarks" },
@@ -324,8 +322,6 @@ ns.SwapMotion = getter("swapMotion")
 ns.SetSwapMotion = setter("swapMotion")
 ns.SwapSound = getter("swapSound")
 ns.SetSwapSound = setter("swapSound")
-ns.MapList = getter("mapList")
-ns.SetMapList = setter("mapList")
 -- The quest areas: the saved choice, but always the game's ("bz") without Questie (the saved one kept for its return).
 local mapAreas = getter("mapAreas")
 function ns.MapAreas()

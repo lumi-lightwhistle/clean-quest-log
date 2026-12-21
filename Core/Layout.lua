@@ -81,7 +81,7 @@ local L = {
 ----------------------------------------
 	-- The list's body: sec.xl to C1 - seam / 2, under its header to sec.bot.
 	list = { x = 6.1, y = 55.14, w = 394.035, h = 480.06 },
-	ls = { x = 6.1, y = 59.14, w = 392.035, h = 472.06 }, -- inset 4 / 2 / 4 / 0
+	ls = { x = 6.1, y = 59.14, w = 392.035, h = 474.06 }, -- inset 4 / 2 / 2 / 0
 	row = { h = 18, wScroll = 387.535, font = TY.body }, -- wScroll: ls.w - thumb.w (scrolling or not)
 	thumb = { w = 4.5, minH = 18 }, -- w: the list bar's lane (lbar.w + lbar.gap)
 	-- The list's, chain's and tray's slim bars (14 Dec 2026; gutters 17 Dec): `w` wide, `r` in from the pane's edge (the
@@ -97,9 +97,9 @@ local L = {
 	zone = { padL = 8, icon = { w = 14.4, h = 13.9 }, gap = 4, padR = 12, countFont = TY.small, countGap = 6 },
 	-- Quest rows `padL` in: their icon's centre half way from the fold button's to a ring left-aligned with the zone's
 	-- name (15 Dec 2026). ready: the slot: the quest icon (UI/List/RowFocus.lua); `box`: the tick box ending the row,
-	-- `padR` before its end (12 from the frame, 17 Dec 2026), the right text, type icons and chain before it, `box.gap`
-	-- apart.
-	quest = { padL = 17.1, ready = { w = 14.4, gap = 4 }, chain = 13, padR = 5.5, icons = { size = 13, gap = 3 },
+	-- `padR` before its end (the tick just clear of the hover bar), the right text, type icons and chain before it,
+	-- `box.gap` apart.
+	quest = { padL = 17.1, ready = { w = 14.4, gap = 4 }, chain = 13, padR = 0.5, icons = { size = 13, gap = 3 },
 		right = { font = TY.body },
 		poi = { ring = 14, art = 1.6, glow = 3.2, glowA = 0.5 }, box = { w = 14, tick = 17, gap = 4, hit = 4 } },
 
@@ -164,11 +164,11 @@ local L = {
 	-- the dividers (D4, 14 Dec): `div` wide, from `up` over the bar (the seam's bronze) to `down` under it (the lip's).
 	-- feather: the join between earned and ready, screen pixels (the user's pick, 14 Dec); glass: the top light, `y`
 	-- screen pixels under the fill's top, `h` high; stone: the level 60 tile; font: the centre text (hover only); tip:
-	-- tooltip mini bar and rule (px), swatch, indent.
+	-- tooltip mini bar (`bar` px at least) and rule, swatch, indent, `back`'s inset.
 	xpf = { well = { y = 538.6, h = 10 }, fill = { x = 6.1, y = 538.6, f = 10, bw = 823.8 },
 		crest = { x = 829.9, y = 543.6 }, segs = 20, tuck = 3, post = { div = 5, up = 2, down = 3, unit = 1 / 1.8 },
 		feather = 24, glass = { y = 1, h = 4 }, stone = 640, font = TY.small,
-		tip = { bar = 180, barH = 6, swatch = 9, indent = 4 } },
+		tip = { bar = 180, barH = 6, swatch = 9, indent = 4, back = 3 } },
 
 	-- Buttons: the bar's thirds (L.PlaceButtons; clear, join: UI/Footer/Buttons.lua); the header's x closes.
 	buttons = { y = 516.2, h = 19, font = TY.body, clear = { t = 0.045, b = 0.095, s = 0.32 }, join = 0.6,

@@ -27,9 +27,9 @@ local function key(r)
 	return r and (r.kind .. ":" .. tostring(r.q and r.q.id or r.zone or r.text)) or nil
 end
 
--- The quest a row stands for (a quest row or one of its goal rows), else nil.
+-- The quest a row stands for, else nil.
 local function rowQuest(r)
-	return r and (r.kind == "quest" or r.kind == "goal") and r.q and r.q.id or nil
+	return r and r.kind == "quest" and r.q.id or nil
 end
 
 -- A cut title's whole name, in the game's tooltip, in the title's colour; a title that fits gets none.
@@ -57,16 +57,11 @@ function ns.PaintRowHover(row, q, T)
 	h:Show()
 end
 
--- The hovered look of a row as it is filled now: Blizzard's bars' own (ListBz.lua); a zone's white wash and name; an
--- unselected quest's tint (deeper while pressed) and brighter title (brightness 1.25). The selected quest and the
+-- The hovered look of a row as it is filled now: a zone's white wash and name; an unselected quest's tint (deeper while pressed) and brighter title (brightness 1.25). The selected quest and the
 -- empty-list line have none. A band already shown is only repainted: shown again mid-squeeze it would draw as a small
 -- square (in game).
 local function look(row)
 	local r = row.data
-	if row.kind == "bz" then
-		K.BzHover(row, true)
-		return
-	end
 	if r.kind == "zone" then
 		row.hover:SetColorTexture(1, 1, 1, TINT.hover[4])
 		row.hover:Show()
@@ -142,7 +137,7 @@ end
 -- The left button down on a quest row while Swap's list shows with its motion on (ns.SwapRowPress).
 local function rowDown(row, button)
 	local r = row.data
-	if button == "LeftButton" and row.kind ~= "bz" and r and r.kind == "quest" and ns.SwapRowPress() then
+	if button == "LeftButton" and r and r.kind == "quest" and ns.SwapRowPress() then
 		ns.SwapPressDone() -- a press still riding out with the last list goes now
 		pressed, pressKey, lifted, carried = row, key(r), nil, nil
 		onPillPress = onPill(row)
@@ -204,7 +199,7 @@ local function rowEnter(row, viaButton)
 		sinkTitle(row, true)
 		ns.SwapSqueeze(row.hover, L.mm.swapMotion.row)
 	end
-	if row.kind ~= "bz" and r.kind == "quest" then
+	if r.kind == "quest" then
 		fullName(row, r.q)
 	end
 end
@@ -218,10 +213,6 @@ function release(row)
 	row.hover:Hide()
 	if GameTooltip:IsOwned(row) then
 		GameTooltip:Hide()
-	end
-	if row.kind == "bz" then
-		K.BzHover(row, false)
-		return
 	end
 	local r = row.data
 	if r and r.kind == "zone" then
@@ -274,12 +265,9 @@ end
 ----------------------------------------
 -- A click as the game's quest log takes it: right opens the row menu (UI/List/RowMenu.lua); on a quest, a chat-link
 -- click links it into the open chat box, a shift-click only tracks or untracks it (as Forever's Blizzard log: no
--- select, no page; the user, 15 Dec 2026). A goal row (Blizzard's bars) clicks as its quest's row.
+-- select, no page; the user, 15 Dec 2026).
 local function clickAction(row, button)
 	local r = row.data
-	if r and r.kind == "goal" then
-		r = r.quest
-	end
 	if not r then
 		return
 	end

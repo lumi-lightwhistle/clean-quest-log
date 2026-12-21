@@ -153,10 +153,10 @@ function K.FillParty(row, pt, x, chainOn)
 end
 
 -- The once-a-second party check (App/Lifecycle.lua's ticker): the rows drawn again when who shares a quest changed.
--- Nothing read while the list is out of sight (Swap's page in its place) or Blizzard's bars draw it (no pill).
+-- Nothing read while the list is out of sight (Swap's page in its place).
 function ns.CheckListParty()
 	local list = ns.F.list
-	if not (list and list:IsVisible()) or ns.MapList() == "bz" then
+	if not (list and list:IsVisible()) then
 		return
 	end
 	if ns.Party.ReadList(ns.M) then

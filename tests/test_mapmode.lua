@@ -730,12 +730,17 @@ local function artOpen(layer, others)
 	return ns, w
 end
 
--- Close and open the window again: the map's sets for that open.
+-- The window opened again straight onto the selected quest's page, as a tracker's click (L alone opens the list).
+local function showPage(ns)
+	T.eq(ns.OpenQuest(ns.S.sel), true)
+end
+
+-- Close and open the window again on the page: the map's sets for that open.
 local function reopen(ns, w)
 	ns.Hide()
 	WOW.NextFrame()
 	local n = #w.opens
-	ns.Show()
+	showPage(ns)
 	w.deliver()
 	w.deliver()
 	return #w.opens - n
@@ -803,7 +808,7 @@ T.test("set once: every open sets the map once (ours) when the game's view fits;
 		w.setMap(AZ_UI)
 		T.ok(math.abs(sc.baseScale - math.min(697 / 1002, 465 / 668)) < 1e-9, "made for the game's size")
 		local n = #w.opens
-		ns.Show()
+		showPage(ns)
 		w.deliver()
 		w.deliver()
 		T.eq(#w.opens - n, 1, "made for the game's size, the slot's: once")
@@ -842,7 +847,7 @@ local function zoomedReopen(ns, w, old)
 	v.pt = { w:GetPoint(1) }
 	v.rw, v.rh, v.shown = w:GetWidth(), w:GetHeight(), w:IsShown()
 	D.Fits = fits
-	ns.Show() -- docked again for the next run, the same map and slot
+	showPage(ns) -- docked again for the next run, the same map and slot
 	w.deliver()
 	w.deliver()
 	return v, opens
@@ -1115,16 +1120,17 @@ T.test("closed on the list: reopened on the player's map, wherever the map was l
 	w.deliver()
 	T.eq(w:GetMapID(), 1429, "the player's map now")
 	T.eq(w.opens[#w.opens].ui, 1429, "set once, ours")
-	-- the page left open at the close: reopened there, at its quest's map
+	-- a page left open at the close: reopened on the list too, at the player's map (the user, 21 Dec 2026)
 	T.eq(ns.PickQuest(92069), true)
 	w.deliver()
+	T.eq(w:GetMapID(), AZ_UI, "the page: its quest's map")
 	ns.Hide()
 	WOW.NextFrame()
 	ns.Show()
 	w.deliver()
 	w.deliver()
-	T.eq(ns.SwapView(), "page", "the page as left")
-	T.eq(w:GetMapID(), AZ_UI, "its quest's map")
+	T.eq(ns.SwapView(), "list", "not the page")
+	T.eq(w:GetMapID(), 1429, "the player's map")
 	WOW.playerMap = nil
 end)
 

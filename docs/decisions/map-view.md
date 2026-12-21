@@ -16,12 +16,12 @@ How Blizzard's docked map shows in the window (`UI/Frame/MapDockSolid.lua`, `UI/
   frame buffer, so children set to ignore its alpha still fade inside it; with `SetIsFrameBuffer(false)` too they
   don't, and the map looks the same. Checked: solid while walking docked (the map's own alpha 52%), the game's map
   (M) faded after the window shut, mapFade unchanged.
-- The user (relayed): which zone the docked map shows when the window opens. Closed on a quest's page: reopened on
-  that page, at its quest's map (as before). Closed on the list: reopened at the player's current zone, not the zone
+- The user (relayed): which zone the docked map shows when the window opens: the player's current zone, not the zone
   the map was last left on (the game's own pick where the player has no map). A quest opened straight into (a tracker
-  click, a link): its map, as before. A page turns it to its quest. Checked in game 17 Dec: list, Kalimdor browsed,
-  closed, reopened on Felwood (the player's zone); a Winterspring quest's page closed and reopened on it, at
-  Winterspring.
+  click, a link): its map. A page turns it to its quest. Checked in game 17 Dec: list, Kalimdor browsed, closed,
+  reopened on Felwood (the player's zone).
+- 21 Dec 2026: a window closed on a quest's page now reopens on the list, so at the player's zone too (it reopened on
+  the page, at its quest's map; `frame.md`, "Reopening the log goes back to the list").
 - Then the user: "your zone should go back to where you are whenever you go back out of a quest too". Back (the
   button or a right-click) turns the map to the player's zone, set once; on the list it is the user's to browse after
   that (a redraw doesn't turn it back). In game 17 Dec: a Winterspring quest's page, Back, Felwood (the player's).

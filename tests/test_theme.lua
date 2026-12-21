@@ -272,6 +272,50 @@ T.test("the bar: fills from the model, the feather join, the glass light, the hi
 	T.ok(Y.hit:IsVisible() and Y.readyHit:IsVisible(), "the bar's hit areas take the mouse")
 end)
 
+T.test("the XP tooltip: the bar and rule as wide as the text column, a darker backing under it, gone with it", function()
+	local ns = open()
+	local Y = ns.F.xpf
+	local set, col = {}, 250
+	local lines = {}
+	for i = 1, 12 do
+		local fs = CreateFrame("Frame")
+		fs.GetLeft = function() return 20 end
+		fs.SetText = function(_, s) set[i] = s end
+		_G["GameTooltipTextLeft" .. i], lines[i] = fs, "GameTooltipTextLeft" .. i
+	end
+	GameTooltipTextRight1 = { GetRight = function() return 20 + col end }
+	local function widths(s)
+		local w = 0
+		for n in s:gmatch("|T[^:]+:%d+:(%d+):") do
+			w = w + tonumber(n)
+		end
+		return w
+	end
+	WOW.RunScript(Y.hit, "OnEnter")
+	local drawn = 0
+	for i, s in pairs(set) do
+		T.eq(widths(s), col, "line " .. i .. ": the column's width")
+		drawn = drawn + 1
+	end
+	T.eq(drawn, 2, "the mini bar and the rule")
+	local b = ns.F.xpTipBack
+	T.ok(b and b:IsShown(), "the darker backing")
+	T.eq(b:GetFrameLevel(), math.max(0, GameTooltip:GetFrameLevel() - 1), "under the tooltip")
+	WOW.RunScript(Y.hit, "OnLeave")
+	T.eq(b:IsShown(), false, "gone with the pointer")
+	-- the window shut under the pointer: the bar hides with no leave
+	set, col = {}, 100
+	WOW.RunScript(Y.hit, "OnEnter")
+	T.eq(next(set), nil, "a column no wider than the bar's least: left as added")
+	T.ok(b:IsShown())
+	WOW.RunScript(Y.hit, "OnHide")
+	T.eq(b:IsShown(), false, "gone with the bar")
+	for _, name in ipairs(lines) do
+		_G[name] = nil
+	end
+	GameTooltipTextRight1 = nil
+end)
+
 T.test("square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)", function()
 	local ns = open()
 	local Y, P = ns.F.xpf, ns.Layout.xpf.fill

@@ -107,9 +107,6 @@ local function showParts(row, kind)
 		return
 	end
 	row.kind, row.memo = kind, nil
-	if row.bz then -- Blizzard's bars' own parts (UI/List/ListBz.lua), made on the first bz row
-		row.bz:SetShown(kind == "bz")
-	end
 	local zone, quest = kind == "zone", kind == "quest"
 	row.icon:SetShown(zone)
 	row.name:SetShown(zone)
@@ -208,7 +205,7 @@ local function fillBand(row, isSel, cr, cg, cb)
 	end
 end
 
--- A row's memo (C11): each kind of row names its fill's inputs once (QUEST_MEMO, ZONE_MEMO here, BZ_MEMO in ListBz.lua),
+-- A row's memo (C11): each kind of row names its fill's inputs once (QUEST_MEMO, ZONE_MEMO),
 -- and both the compare and the keep walk that list, so no input is compared but not kept, or kept but not compared. A
 -- model record is never changed once built (a real change builds new ones), so the inputs say everything the fill
 -- reads. True when the row already shows these values (in the list's order); else they are kept, in the row's one

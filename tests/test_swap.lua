@@ -90,7 +90,7 @@ T.test("swap: the list takes the whole box; a click puts the quest's page there 
 	T.eq(F.page:IsShown(), false)
 	T.eq(F.pageStrip:IsShown(), false, "no buttons with no quest open")
 	near(rel(ns, F.list), B, "the list, down to the footer")
-	T.near(L.ls.h, B.h - 8, TOL, "its rows' area")
+	T.near(L.ls.h, B.h - 6, TOL, "its rows' area")
 	T.eq(controls(ns), SHOWN)
 	checkPasses(ns, "page")
 	ns.MoveSelection(1)
@@ -145,8 +145,7 @@ T.test("swap: OpenQuest and the row menu open the page; Esc shuts the whole wind
 	T.eq(ns.frame:IsShown(), false, "one Esc: the whole window, from the page")
 	-- the row menu's Show on map opens the page too
 	ns.Show()
-	T.eq(ns.SwapView(), "page", "reopened where it was, as after the X")
-	ns.SwapBack()
+	T.eq(ns.SwapView(), "list", "reopened on the list, never the page left open")
 	local items = {}
 	MenuUtil = { CreateContextMenu = function(owner, gen)
 		local root = {}
@@ -257,7 +256,7 @@ T.test("swap: a right-click anywhere on the quest's side goes Back, its children
 	T.eq(ns.SwapView(), "page", "a left click on the turn-in line stays on the page")
 end)
 
-T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-click; Esc keeps it; the tab goes back to Quest", function()
+T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-click, and so does shutting the window; the tab goes back to Quest", function()
 	local ns = open(nil, 6184, { drawerWant = true })
 	local F = ns.F
 	ns.PickQuest(6184)
@@ -276,15 +275,29 @@ T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-cl
 	WOW.mouseOver[F.page] = nil
 	T.eq(ns.SwapView(), "list")
 	T.eq(ns.DrawerIsOpen(), false, "a right-click Back shuts it too")
-	-- Esc: the whole window; reopened, the page and its drawer as left
+	-- the window shut from a page (Esc, the key): reopened on the list, the drawer shut, as after Back
+	for _, how in ipairs({ "Esc", "the key" }) do
+		ns.PickQuest(6184)
+		F.pageBlocks.link:Click()
+		if how == "Esc" then
+			WOW.PressEscape()
+			WOW.NextFrame()
+		else
+			ns.Toggle()
+		end
+		T.eq(ns.frame:IsShown(), false, how)
+		ns.Show()
+		T.eq(ns.SwapView(), "list", how .. ": the list")
+		T.ok(F.list:IsShown() and not F.page:IsShown(), how .. ": the list showing")
+		T.eq(F.swapBack:IsShown(), false, how .. ": no Back")
+		T.eq(ns.DrawerIsOpen(), false, how .. ": the drawer shut")
+		T.eq(ns.cdb.drawerWant, false, how .. ": saved")
+		T.eq(ns.S.sel, 6184, how .. ": the selection kept")
+	end
+	-- the whole UI hidden (Alt+Z, a cinematic): the window never shut, so the page stays
 	ns.PickQuest(6184)
-	F.pageBlocks.link:Click()
-	WOW.PressEscape()
-	WOW.NextFrame()
-	T.eq(ns.frame:IsShown(), false)
-	ns.Show()
-	T.eq(ns.SwapView(), "page", "Esc isn't Back")
-	T.ok(ns.DrawerIsOpen(), "the drawer as left")
+	WOW.RunScript(ns.frame, "OnHide")
+	T.eq(ns.SwapView(), "page", "a hidden UI keeps the page")
 	-- the Chain tab: Back puts the page back on Quest
 	ns = open({ mapChain = "tab" })
 	ns.ShowChain()

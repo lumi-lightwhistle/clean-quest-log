@@ -28,7 +28,7 @@ the settings window's map-icons row (Options > Map; the user's plan, 17 Dec 2026
   pick, a quiet note when this character's Quest Objectives differ from it, and "Choose again", which shows the question's three cards over...
 - **The row** L12: icons L20 (inner: r:Refresh L49), K.BUILD.icons (= icons) L65
 
-## UI/Options/OptionsPages.lua (153 lines)
+## UI/Options/OptionsPages.lua (149 lines)
 what each page of the settings window holds, word for word from the approved mock (15 Dec 2026, CQL-session-prompts/37-settings-window/site/data.js). A page:
   name, note (beside its title), group (the side column's "Window" or "Parts"), groups of { t = section label, side = its right-hand note,...
 - **Getting and setting** L10: idea L13, pair L22, with L31

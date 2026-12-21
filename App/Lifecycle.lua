@@ -187,6 +187,7 @@ local function onHide()
 		F.search:ClearFocus()
 	end
 	ns.MapDock.Close() -- Map mode's docked map: back in its place, shut (UI/Frame/MapDock.lua)
+	try("list again", ns.ShutSwapWithWindow) -- reopened on the list, never a page left open
 	play("IG_QUEST_LOG_CLOSE")
 end
 I.OnShow, I.OnHide = onShow, onHide

@@ -25,20 +25,64 @@ local function swatch(key)
 	return strip(n, n, C.xpfTip[key])
 end
 
-local function miniBar(parts)
-	local T = L.xpf.tip
+-- The mini bar (kind "bar") or the rule under the rows, `w` tooltip pixels wide.
+local function wide(line, w)
+	if line.kind == "rule" then
+		return strip(w, 1, { rgb(C.tipRule) })
+	end
+	local h = L.xpf.tip.barH
 	local s, used = {}, 0
-	for _, part in ipairs(parts) do
-		local w = math.min(T.bar - used, math.floor(part[1] * T.bar + 0.5))
-		if w > 0 then
-			s[#s + 1] = strip(w, T.barH, C.xpfTip[part[2]])
-			used = used + w
+	for _, part in ipairs(line.parts) do
+		local n = math.min(w - used, math.floor(part[1] * w + 0.5))
+		if n > 0 then
+			s[#s + 1] = strip(n, h, C.xpfTip[part[2]])
+			used = used + n
 		end
 	end
-	if T.bar - used > 0 then
-		s[#s + 1] = strip(T.bar - used, T.barH, C.xpfTip.track)
+	if w - used > 0 then
+		s[#s + 1] = strip(w - used, h, C.xpfTip.track)
 	end
 	return table.concat(s)
+end
+
+-- The bar and the rule drawn again as wide as the text column, known once the tooltip is laid out: from the first
+-- line's left to its value's right. Their first width (L.xpf.tip.bar) is the least the column can be.
+local function stretch(rows)
+	local l, r = rawget(_G, "GameTooltipTextLeft1"), rawget(_G, "GameTooltipTextRight1")
+	local x0, x1 = l and l:GetLeft(), r and r:GetRight()
+	local w = x0 and x1 and math.floor(x1 - x0) or 0
+	if w <= L.xpf.tip.bar then
+		return
+	end
+	for i, line in pairs(rows) do
+		local fs = rawget(_G, "GameTooltipTextLeft" .. i)
+		if fs then
+			fs:SetText(wide(line, w))
+		end
+	end
+end
+
+-- The darker backing: our own frame under the tooltip (nothing of Blizzard's tooltip is changed), hidden with the lit
+-- row (ns.XPTipHiHide: the pointer gone, or the bar hidden under it).
+local function back()
+	local b = F.xpTipBack
+	if not b then
+		b = CreateFrame("Frame", nil, UIParent)
+		b:SetFrameStrata("TOOLTIP")
+		b:EnableMouse(false)
+		local t = b:CreateTexture(nil, "BACKGROUND")
+		t:SetAllPoints(b)
+		local c, n = C.xpfTipBack, L.xpf.tip.back
+		t:SetColorTexture(c[1], c[2], c[3], c[4])
+		b:SetPoint("TOPLEFT", GameTooltip, "TOPLEFT", n, -n)
+		b:SetPoint("BOTTOMRIGHT", GameTooltip, "BOTTOMRIGHT", -n, n)
+		F.xpTipBack = b
+	end
+	if not b.up then -- once a hover: the tooltip's redraws under the pointer keep it
+		b.up = true
+		b:SetFrameLevel(math.max(0, GameTooltip:GetFrameLevel() - 1))
+		b:Show()
+	end
 end
 
 -- The lit row's light: our own frame over the tooltip, on the row's line.
@@ -61,6 +105,11 @@ end
 function ns.XPTipHiHide()
 	if F.xpTipHi then
 		F.xpTipHi:Hide()
+	end
+	local b = F.xpTipBack
+	if b then
+		b.up = false
+		b:Hide()
 	end
 end
 
@@ -92,6 +141,7 @@ function ns.XPTooltip5(owner, kind)
 	local green, dim, note, ice = C.tipGreen, C.tipDim, C.tipNote, C.ice
 	local pad = (" "):rep(L.xpf.tip.indent)
 	local lit
+	local rows = {} -- the bar's and the rule's lines, by number: stretched once laid out
 	for i, line in ipairs(lines) do
 		if line.kind == "head" then
 			if line.value then
@@ -99,10 +149,9 @@ function ns.XPTooltip5(owner, kind)
 			else
 				GameTooltip:AddLine(line.key, 1, 1, 1)
 			end
-		elseif line.kind == "bar" then
-			GameTooltip:AddLine(miniBar(line.parts))
-		elseif line.kind == "rule" then
-			GameTooltip:AddLine(strip(L.xpf.tip.bar, 1, { rgb(C.tipRule) }))
+		elseif line.kind == "bar" or line.kind == "rule" then
+			rows[i] = line
+			GameTooltip:AddLine(wide(line, L.xpf.tip.bar))
 		elseif line.kind == "green" then
 			GameTooltip:AddLine(line.key, green[1], green[2], green[3])
 		elseif line.kind == "note" then
@@ -120,6 +169,8 @@ function ns.XPTooltip5(owner, kind)
 		end
 	end
 	GameTooltip:Show()
+	stretch(rows)
+	back()
 	light(lit)
 end
 

@@ -85,3 +85,10 @@ its ghost fill, the green dashes, the "(+N XP)" in the centre text, the tooltip'
 - Centre text on hover: just the numbers ("13,354 / 21,300"). The cap's "Maximum level" and the level 60 stone stay.
 - The Spark idea is dropped (its switch, textures, colours, layout key; a saved `spark` is ignored): 13 ideas now.
   `UI/Footer/XPDash.lua`, `xp_dash.tga` and `xp_glint.tga` are deleted (`ns.XPPixel` moved to `XPBar.lua`).
+
+## The tooltip's full-width bar and darker back (21 Dec 2026)
+The user asked: the mini bar stopped well short of the tooltip's right edge, and the map and quest list showed through.
+- The mini bar and the rule span the text column (first line's left to its value's right), stretched once the tooltip
+  is laid out; `L.xpf.tip.bar` (180) is now the least. Replaces the fixed 180 of item 6.
+- A darker sheet of the tooltip's own tint (`C.xpfTipBack`, .85) under this tooltip only: our frame on UIParent, nothing
+  set on Blizzard's tooltip; hidden with the pointer, or with the bar when the window shuts under it.

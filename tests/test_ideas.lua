@@ -158,12 +158,6 @@ T.test("the settings rows keep the saved values: quest areas, the hover mark; th
 	T.eq(CleanQuestLogDB.mapHover, "off")
 	hov:Click()
 	T.eq(CleanQuestLogDB.mapHover, "on")
-	-- the styles: "Clean" = "cql", "Blizzard" = "bz"
-	local list = T.Setting(ns, "List style")
-	T.Choice(list, "Blizzard"):Click()
-	T.eq(CleanQuestLogDB.mapList, "bz")
-	T.Choice(list, "Clean"):Click()
-	T.eq(CleanQuestLogDB.mapList, "cql")
 	-- the list's side and the chain's place re-lay the window out
 	local side = T.Setting(ns, "List side")
 	T.ok(T.Choice(side, "Right").fill:IsShown(), "the log on the right by default")

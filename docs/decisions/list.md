@@ -78,12 +78,10 @@ so the list and the page agree. CQT's colours are user settings; CQL uses their 
    bottom stop at that side.
 
 ## Map mode: the map is Blizzard's own (14 Dec 2026)
-- MM3 built 14 Dec (`UI/List/ListBz.lua`, `UI/Page/PageRewardsBz.lua`): four looks under Map mode options, each
-  default "Ours". Blizzard's parts are the client's own atlases (Options_ListExpand_*, UI-QuestPoi-*,
-  questlog-reward-*, questlog-icon-checkmark-yellow; probed in game), no art shipped. The list keeps its 18-unit rows:
-  objectives are rows of their own (Up / Down skip them; a click picks their quest), titles one line. Not built from the
-  mock: marking a choice reward, Blizzard's smaller page fonts and button order. "At the chain's end" with no known
-  items shows the whole chain's XP and first reputation (the mock's reading).
+- Reversed 21 Dec 2026: MM3's list style choice (14 Dec: ours or Blizzard's zone bars). The user: "Can you remove
+  blizzards option here? I don't want blizzards at all. It should be just ours as default." Gone with its code, art and
+  setting; a saved "bz" is cleared at load. (At the chain's end with no known items, rewards show the whole chain's XP
+  and first reputation: the mock's reading.)
 
 ## The list's rows, the breadcrumbs and the header's edges (14 Dec 2026)
 Superseded parts: `docs/history/decisions-archive.md`, The list's rows, the breadcrumbs and the header's edges (the quest title and the chain icon: see Quest focus from the list).
@@ -119,11 +117,18 @@ box right so the spacing to the frame is even with the bar shown or hidden, the 
 hover band, and audit every scroll area. Built (`L.lbar`, `L.thumb.w`, `L.quest.padR`; before/after in game):
 - Each slim bar's right edge 2 in from its pane's edge (the list's on its area's edge, 2 short of the frame); rows and
   their bands stop 1.5 before it; its grip reaches 1.5 toward the rows (never over them), 3 outward.
-- The list: the rows one width whether the list scrolls or not (the tick boxes no longer jump when it starts to);
-  the tick box 12 from the frame (was 22.7, the zone's fold button is 8.7 from the seam); the bar 7 clear of the box.
+- The list: the rows one width whether the list scrolls or not (the tick boxes no longer jump when it starts to).
+  21 Dec 2026 (the user: "maximising on screen real estate"): the tick box column (`L.quest.padR` 5.5 to 0.5) moved to
+  the rows' end, 7 from the frame (was 12), the tick just clear of the hover bar. Blizzard's list look unchanged.
 - The chain pane: scrolling rows 2.5 narrower (was 8.67), the band ending 1.5 before the bar; the tray's lists' bar
   in line with the chain's. Blizzard's rewards block on a scrolling page now stops 1.5 short of the page's bar (it
   overlapped it by 0.83).
-- My calls: the tick box not at 8.7 (mirroring the fold button): the tick drawn 17 wide would meet the bar. The page
-  ("Even 16", the bar in its margin) and the settings window (Clean Quest Tracker's numbers, its bar always shown)
+- My calls: the page ("Even 16", the bar in its margin) and the settings window (Clean Quest Tracker's numbers, its bar always shown)
   kept as they are.
+
+## The foot's fade (21 Dec 2026)
+The user: "a subtle fade at the bottom whenever there's an overflow"; then "I don't think the fade is going up enough ...
+That needs to be flush with the bottom." Built: two rows high into the list's own background while rows lie below, the
+rows running to 2 above the pane's foot. Top too (the user: "Yes add the top fade too"): the same, mirrored, while
+rows are scrolled out above; a reveal keeps the pick clear of both. Each thins out over the last row's scroll to its
+end (the user: "Thin them out").

@@ -133,8 +133,9 @@
   "api": 230
  },
  "Hover the XP bar 1 s (XPTips owner)": {
-  "widget": 76,
-  "api": 28
+  "widget": 88,
+  "api": 30,
+  "raised": "21 Dec 2026: the tooltip's darker backing, made on the first hover and shown once a hover"
  },
  "GET_ITEM_INFO_RECEIVED, an item no quest shows, window open": {
   "widget": 1,
@@ -174,8 +175,9 @@
   "raised": "17 Dec 2026: 17 Dec 2026: the Back bar's first build also makes the Auto-open chains tick box and the first-time help tip (once; their atlases read once)"
  },
  "Close the window (after OpenQuest)": {
-  "widget": 14,
-  "api": 1
+  "widget": 20,
+  "api": 1,
+  "raised": "21 Dec 2026: shut from a page, the list is put back so the next open shows it"
  },
  "Map: login": {
   "widget": 4430,

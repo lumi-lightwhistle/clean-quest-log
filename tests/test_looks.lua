@@ -1,8 +1,7 @@
--- looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageBlock): Map mode's look (the settings window):
--- the list as Blizzard's bars (zone bars, POI buttons, the tick, goal rows under each quest that Up / Down skip and a
--- click selects through), saved, validated and switched live; and our rewards, always pinned at the page's foot (in its
--- flow only when no step fits). The page as Blizzard's details went 17 Dec 2026 (an old save: the drop cap off), and
--- so did Blizzard's rewards block, With chain and Keep in view (old saves: dropped).
+-- looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js pageBlock): the rewards, always pinned at the page's foot (in
+-- its flow only when no step fits), and what old saves' dropped looks become: the list as Blizzard's bars went 21 Dec
+-- 2026; the page as Blizzard's details (an old save: the drop cap off), Blizzard's rewards block, With chain and Keep in
+-- view went 17 Dec 2026.
 local TOL = 0.01
 
 local function open(db, sel, prep)
@@ -17,24 +16,6 @@ local function open(db, sel, prep)
 end
 
 local rel = T.box
-
--- The pooled row frame drawing list row n (nil while it is scrolled out).
-local function rowFrame(ns, n)
-	for _, row in ipairs(ns.F.rows) do
-		if row.data == ns.rows[n] and row:IsShown() then
-			return row
-		end
-	end
-end
-
--- The list rows' index of quest id (its quest row).
-local function questRow(ns, id)
-	for n, r in ipairs(ns.rows) do
-		if r.kind == "quest" and r.q.id == id then
-			return n
-		end
-	end
-end
 
 -- 92069's rewards: two choices, an item, money (as test_details).
 local function rewards()
@@ -60,128 +41,31 @@ end
 ----------------------------------------
 -- The settings
 ----------------------------------------
-T.test("the list look: saved, validated at load, unknown values dropped; the rewards' old style and pin dropped", function()
+T.test("an old save's Blizzard list loads as ours (the style choice gone, 21 Dec 2026); old reward keys dropped", function()
 	local ns = open({ mapList = "bz", mapPage = "fancy", mapRewards = "bzc", mapRwPin = "flow" }, 92069, rewards)
 	local db = CleanQuestLogDB
-	T.eq(db.mapList, "bz")
-	T.eq(ns.MapList(), "bz")
+	T.eq(db.mapList, nil, "the old style cleared")
 	T.eq(db.mapPage, nil, "Page style gone: dropped")
 	-- Rewards style (Blizzard, With chain) and Keep in view went 17 Dec 2026 (the user): ours, always pinned
 	T.eq(db.mapRewards, nil, "Rewards style gone: dropped")
 	T.eq(db.mapRwPin, nil, "Keep in view gone: dropped")
-	for _, k in ipairs({ "MapRewards", "SetMapRewards", "MapRwPin", "SetMapRwPin" }) do
+	for _, k in ipairs({ "MapList", "SetMapList", "MapRewards", "SetMapRewards", "MapRwPin", "SetMapRwPin" }) do
 		T.eq(ns[k], nil, k .. " gone")
+	end
+	for _, r in ipairs(ns.rows) do
+		T.ok(r.kind == "zone" or r.kind == "quest", "zone and quest rows only")
 	end
 	ns.OpenSwap() -- the quest's page
 	T.ok(ns.F.rwPin:IsShown(), "an old Blizzard and flow save: ours, pinned")
-	ns.SetMapList("nonsense")
-	T.eq(db.mapList, "cql", "a setter saves the default for an unknown value")
-	open({ mapList = 3, mapRewards = "bz", mapRwPin = "pin" })
-	T.eq(CleanQuestLogDB.mapList, nil)
-	T.eq(CleanQuestLogDB.mapRewards, nil)
-	T.eq(CleanQuestLogDB.mapRwPin, nil)
 end)
 
-T.test("the settings window: List style, the list redrawn at once; no reward style or pin rows", function()
+T.test("the settings window: no List style row, no reward style or pin rows", function()
 	local ns = open()
-	local function texts(label)
-		local out = {}
-		for _, s in ipairs(T.Setting(ns, label).segs) do
-			out[#out + 1] = s.label:GetText()
-		end
-		return table.concat(out, " | ")
-	end
-	T.eq(texts("List style"), "Clean | Blizzard")
-	local list = T.Setting(ns, "List style")
-	T.ok(T.Choice(list, "Clean").fill:IsShown(), "ours by default")
-	T.Choice(list, "Blizzard"):Click()
-	T.eq(CleanQuestLogDB.mapList, "bz")
-	T.eq(ns.rows[3].kind, "goal", "the list redrawn at once")
+	T.ok(T.Setting(ns, "Quest spacing"), "the list's rows keep their spacing") -- opens the window
+	T.eq(T.SettingRow(ns, "List style"), nil, "List style gone (21 Dec 2026)")
 	T.eq(T.SettingRow(ns, "Rewards style"), nil, "Rewards style gone (17 Dec 2026)")
 	T.eq(T.SettingRow(ns, "Keep in view"), nil, "Keep in view gone")
 	T.ok(T.SettingRow(ns, "Reputation medallion"), "the Rewards group keeps its medallion switch")
-end)
-
-----------------------------------------
--- Blizzard's bars
-----------------------------------------
-T.test("Blizzard's bars: zone bars, POI buttons, the ready bang, the tick, goal rows under each quest", function()
-	local ns = open({ mapList = "bz" }, 6805)
-	ns.ToggleTrack(6805)
-	WOW.RunTimers()
-	ns.RenderList(true)
-	local rows = ns.rows
-	-- the rows: zone, quest, its goal rows; ours has none
-	T.eq(rows[1].kind, "zone")
-	T.eq(rows[2].kind .. ":" .. rows[2].q.id, "quest:7261")
-	T.eq(rows[3].kind, "goal", "goal rows under each quest")
-	T.eq(rows[3].text, "Ready for turn-in")
-	local n = questRow(ns, 6805)
-	T.eq(rows[n + 1].kind, "goal")
-	T.eq(rows[n + 1].text, "- 3/8 Thundering Charge")
-	T.eq(rows[n + 1].last, true)
-	T.eq(rows[n].goals, 1)
-	-- the zone bar: Options_ListExpand's three pieces, the open cap, the name
-	local z = rowFrame(ns, 4) -- Azshara
-	T.ok(z and z.bz and z.bz:IsShown(), "a bz row")
-	T.eq(z.bz.barL:GetAtlas(), "Options_ListExpand_Left")
-	T.eq(z.bz.barM:GetAtlas(), "_Options_ListExpand_Middle")
-	T.eq(z.bz.barR:GetAtlas(), "Options_ListExpand_Right_Expanded", "open")
-	T.eq(z.bz.name:GetText(), "Azshara")
-	T.eq(z.name:IsShown(), false, "our zone row's parts hidden")
-	T.near(rel(ns, z.bz.barL).h, ns.Layout.bz.list.bar.h, TOL)
-	-- quests: the POI button, the bang when ready, gold title (white when selected), the chain link, the tick
-	local ready = rowFrame(ns, questRow(ns, 6804))
-	T.eq(ready.bz.poi:GetAtlas(), "UI-QuestPoi-QuestBangTurnIn", "ready: the bang")
-	T.eq(ready.bz.title:GetText(), "[" .. ns.M.byId[6804].level .. "] Poisoned Water")
-	T.eq(ready.bz.check:IsShown(), false, "not tracked")
-	local q = rowFrame(ns, n)
-	T.eq(q.bz.poi:GetAtlas(), "UI-QuestPoi-QuestNumber")
-	T.eq(q.bz.check:GetAtlas(), "questlog-icon-checkmark-yellow")
-	T.ok(q.bz.check:IsShown(), "tracked: the tick")
-	T.same({ q.bz.title:GetTextColor() }, { 1, 1, 1 }, "selected: white")
-	T.same({ ready.bz.title:GetTextColor() }, { ns.C.gold[1], ns.C.gold[2], ns.C.gold[3] }, "gold")
-	T.ok(rowFrame(ns, 2).bz.chain:IsShown(), "a chained quest's link")
-	T.eq(rowFrame(ns, 2).bz.tag:GetText(), "(PvP)")
-	-- the selected quest's band: the top edge on its row, the bottom on its last goal row
-	T.ok(q.bz.band.fill:IsShown() and q.bz.band.top:IsShown())
-	T.eq(q.bz.band.bottom:IsShown(), false)
-	local g = rowFrame(ns, n + 1)
-	T.ok(g.bz.band.fill:IsShown() and g.bz.band.bottom:IsShown(), "the band closes under the last goal")
-	T.eq(g.bz.goal:GetText(), "- 3/8 Thundering Charge")
-	T.eq(ready.bz.band.fill:IsShown(), false)
-	-- the uniform pitch
-	T.near(rel(ns, g).y - rel(ns, q).y, ns.Layout.row.h, TOL)
-	-- a zone folds as ours does: the cap shows +
-	z:GetScript("OnClick")(z, "LeftButton")
-	T.eq(ns.cdb.closed.Azshara, true)
-	T.eq(rowFrame(ns, 4).bz.barR:GetAtlas(), "Options_ListExpand_Right", "shut")
-	-- back to ours: no goal rows, our parts
-	ns.SetMapList("cql")
-	for _, r in ipairs(ns.rows) do
-		T.ok(r.kind ~= "goal", "ours has no goal rows")
-	end
-	T.eq(rowFrame(ns, 4).bz:IsShown(), false, "the bz parts hidden")
-	T.ok(rowFrame(ns, 4).name:IsShown())
-end)
-
-T.test("Blizzard's bars: Up / Down skip the goal rows; a click on a goal row selects its quest", function()
-	local ns = open({ mapList = "bz" }, 6804)
-	ns.MoveSelection(1)
-	T.eq(ns.S.sel, 6805, "past 6804's goal row")
-	ns.MoveSelection(1)
-	T.eq(ns.S.sel, 3509, "past 6805's")
-	ns.MoveSelection(-1)
-	T.eq(ns.S.sel, 6805)
-	local n = questRow(ns, 6804)
-	local g = rowFrame(ns, n + 1)
-	T.eq(g.data.kind, "goal")
-	g:GetScript("OnClick")(g, "LeftButton")
-	T.eq(ns.S.sel, 6804, "the goal row's quest")
-	-- reveal keeps the goal rows in view with their quest
-	local last = questRow(ns, 4842)
-	ns.SelectQuest(4842)
-	T.ok(rowFrame(ns, last) and rowFrame(ns, last + 1), "the quest and its goal row both shown")
 end)
 
 ----------------------------------------

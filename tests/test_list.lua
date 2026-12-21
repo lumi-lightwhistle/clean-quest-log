@@ -175,6 +175,7 @@ T.test("moves and reveal in whole rows", function()
 	T.eq(L.MaxOffset(56, 426), 33)
 	T.eq(L.Reveal(rows, order[#order], 0, 426), 33)
 	T.eq(L.Reveal(rows, order[1], 20, 426), 1)
+	T.eq(L.Reveal(rows, order[1], 20, 426, 18, 36), 0, "two rows kept clear above, as the fades want")
 	T.eq(L.AfterAbandon({ 1, 2, 3 }, 2), 3)
 	T.eq(L.AfterAbandon({ 1, 2, 3 }, 3), 2)
 	T.eq(L.AfterAbandon({ 2 }, 2, { { id = 9 } }), 9)
@@ -393,7 +394,7 @@ T.test("a quest row's memo: each input on its own fills it again; the same input
 	T.ok(row.memo == memo, "one memo table, reused")
 end)
 
-T.test("a zone row's and a Blizzard bar's memo: each input on its own fills it again", function()
+T.test("a zone row's memo: each input on its own fills it again", function()
 	local ns, _, row = memoRows()
 	local K, r = ns.ListKit, row.data
 	local names, set = 0, row.name.SetText
@@ -418,39 +419,6 @@ T.test("a zone row's and a Blizzard bar's memo: each input on its own fills it a
 	row.w = w
 	T.eq(fill(r), 1, "w: back")
 	T.ok(row.memo == memo, "one memo table, reused (a new one each refill before)")
-	-- Blizzard's bars: a quest bar, each input on its own (row.cut is set afresh by every fill)
-	local ns2, bar = memoRows({ mapList = "bz" })
-	local rb, rowW, L = bar.data, bar.memo.rowW, ns2.Layout
-	local function bz(rr, w2)
-		bar.cut = "kept"
-		ns2.ListKit.FillBz(bar, rr or rb, w2 or rowW)
-		return bar.cut == "kept" and 0 or 1
-	end
-	T.eq(bz(copy(rb)), 0, "bz: the same values: kept")
-	for _, change in ipairs({ { "kind", "goal" }, { "q", copy(rb.q) }, { "zone", "Elsewhere" }, { "open", not rb.open },
-		{ "text", "words" }, { "last", not rb.last }, { "goals", (rb.goals or 0) + 1 } }) do
-		T.eq(bz(copy(rb, change[1], change[2])), 1, "bz " .. change[1] .. ": filled again")
-		T.eq(bz(), 1, "bz " .. change[1] .. ": back")
-	end
-	T.eq(bz(rb, rowW + 1), 1, "bz rowW")
-	T.eq(bz(), 1, "bz rowW: back")
-	local sel = ns2.S.sel
-	ns2.S.sel = rb.q.id
-	T.eq(bz(), 1, "bz isSel")
-	ns2.S.sel = sel
-	T.eq(bz(), 1, "bz isSel: back")
-	local has = ns2.Questie.HasChain
-	ns2.Questie.HasChain = function(id)
-		return not has(id)
-	end
-	T.eq(bz(), 1, "bz chain")
-	ns2.Questie.HasChain = has
-	T.eq(bz(), 1, "bz chain: back")
-	local k = L.k
-	L.k = k * 1.25
-	T.eq(bz(), 1, "bz k")
-	L.k = k
-	T.eq(bz(), 1, "bz k: back")
 end)
 
 -- The list structure review (15 Dec 2026): the hover has one owner (UI/List/RowInput.lua), so a redraw under a still
@@ -565,7 +533,7 @@ T.test("parts: a row changing kind hides every part of the others, whatever it w
 end)
 
 -- The list structure review (15 Dec 2026): a row walked through everything the list does to it (hover, redraws, the
--- wheel, a fold, the other list style, Swap's press, the window hiding mid-press) draws as a fresh one when it is over:
+-- wheel, a fold, Swap's press, the window hiding mid-press) draws as a fresh one when it is over:
 -- nothing an earlier state set stays behind. A row's look: every shown part, by its name on the row, with its place,
 -- text, colours, alpha and texture.
 local function fmt(v)
@@ -582,9 +550,6 @@ local function lookOf(row)
 		end
 	end
 	name(row, "")
-	if row.bz then
-		name(row.bz, "bz.")
-	end
 	local out = {}
 	local function walk(o, path)
 		if not o:IsShown() then
@@ -646,7 +611,7 @@ local function firstRow(ns, kind, skip)
 	end
 end
 
-T.test("rows: walked through hover, redraws, the wheel, a fold, the other style and a press, they draw as fresh ones",
+T.test("rows: walked through hover, redraws, the wheel, a fold and a press, they draw as fresh ones",
 	function()
 		local ns = swapList()
 		local F = ns.F
@@ -670,11 +635,6 @@ T.test("rows: walked through hover, redraws, the wheel, a fold, the other style 
 		WOW.RunScript(z, "OnClick", "LeftButton")
 		WOW.mouseOver[z] = nil
 		WOW.RunScript(z, "OnLeave")
-		-- the other list style and back
-		ns.SetMapList("bz")
-		WOW.RunTimers()
-		ns.SetMapList("cql")
-		WOW.RunTimers()
 		-- a press slid off, and a press the window hid
 		local b = firstRow(ns, "quest")
 		WOW.mouseOver[b] = true
@@ -706,3 +666,97 @@ T.test("rows: walked through hover, redraws, the wheel, a fold, the other style 
 			T.ok(fresh[idx], "row " .. idx .. " drawn in both")
 		end
 	end)
+
+----------------------------------------
+-- The foot's fade (21 Dec 2026)
+----------------------------------------
+T.test("the list's foot fades while more rows lie below; none at its end or when the list fits", function()
+	local ns = swapList()
+	local F, L, K = ns.F, ns.Layout, ns.ListKit
+	local fr = F.listFade
+	local function sized(h)
+		L.ls.h = h
+		ns.Place(F.listArea, ns.frame, L.ls.x, L.ls.y, L.ls.w, L.ls.h)
+		ns.DrawRows()
+	end
+	local up = F.listFadeTop
+	sized(#ns.rows * L.row.h + 10)
+	T.eq(fr:IsShown(), false, "the list fits")
+	T.eq(up:IsShown(), false)
+	sized(5 * L.row.h + 4)
+	T.ok(fr:IsShown(), "more rows below")
+	T.eq(up:IsShown(), false, "at the top: nothing above, no top fade")
+	local l, _, r, b = WOW.AbsRect(fr)
+	local al, _, _, ab = WOW.AbsRect(F.listArea)
+	T.near(b, ab - ns.U(1), 0.01, "a unit past the area's clip: no bright pixel row left under it")
+	local _, _, _, pb = WOW.AbsRect(F.list)
+	T.ok(b >= pb, "inside the list's pane")
+	T.near(fr.foot:GetHeight(), ns.U(2), 0.01, "solid at the area's edge")
+	T.near(l, al, 0.01, "from its left")
+	T.near(r - l, ns.U(L.row.wScroll), 0.01, "as wide as the rows: short of the bar's lane")
+	T.near(fr:GetHeight(), ns.U(2 * L.row.h), 0.01, "two rows high")
+	for _, row in ipairs(F.rows) do
+		T.ok(fr:GetFrameLevel() > (row.box or row):GetFrameLevel() and fr:GetFrameLevel() > (row.poi or row):GetFrameLevel(),
+			"over the rows and their buttons")
+	end
+	T.ok(not fr:IsMouseEnabled(), "clicks go through")
+	local _, _, last = K.ListRange()
+	K.SetListPos(last)
+	T.eq(fr:IsShown(), false, "at the end: nothing more, no fade")
+	T.ok(up:IsShown(), "rows above")
+	T.eq(up:GetAlpha(), 1)
+	K.SetListPos(last - L.row.h / 2)
+	T.near(fr:GetAlpha(), 0.5, 0.001, "half a row from the end: half gone, nothing to pop")
+	K.SetListPos(L.row.h / 4)
+	T.near(up:GetAlpha(), 0.25, 0.001, "the top one too")
+	T.eq(fr:GetAlpha(), 1, "the foot's still whole")
+	K.SetListPos(last - L.row.h)
+	T.ok(fr:IsShown() and up:IsShown(), "in the middle: both ends fade")
+	T.eq(fr:GetAlpha(), 1, "a whole row from the end: full, the cut row hidden")
+	local _, ut = WOW.AbsRect(up)
+	local _, at = WOW.AbsRect(F.listArea)
+	T.near(ut, at + ns.U(1), 0.01, "the top fade a unit past the area's clip")
+	local _, pt = WOW.AbsRect(F.list)
+	T.ok(ut <= pt, "inside the list's pane")
+	T.near(up:GetHeight(), ns.U(2 * L.row.h), 0.01, "as high as the foot's")
+	T.near(up.foot:GetHeight(), ns.U(2), 0.01)
+	T.ok(not up:IsMouseEnabled(), "clicks go through")
+	local g = up.tex._calls.SetGradient
+	T.eq(g[2].a, 0, "clear toward the rows")
+	T.eq(g[3].a, 1, "whole at the top")
+	-- the list's art cut to the strip where it reaches that far (the stub's atlas has no cut: the plain fill)
+	local info = C_Texture.GetAtlasInfo
+	C_Texture.GetAtlasInfo = function()
+		return { width = 100, height = 200, file = 7, leftTexCoord = 0, rightTexCoord = 1, topTexCoord = 0,
+			bottomTexCoord = 1 }
+	end
+	fr.key = nil
+	ns.DrawRows()
+	C_Texture.GetAtlasInfo = info
+	local cut = fr.tex._calls.SetTexCoord
+	local y1, artH = L.ls.y - L.list.y + L.ls.h, L.list.w * 2
+	T.near(cut[3], (y1 + 1 - 2 * L.row.h) / artH, 0.0001, "cut from the art's own strip: its top")
+	T.near(cut[4], (y1 - 1) / artH, 0.0001, "its foot, on the solid one")
+	T.near(fr.foot._calls.SetTexCoord[4], (y1 + 1) / artH, 0.0001, "the solid foot, a unit past the area")
+	T.near(cut[2], L.row.wScroll / L.list.w, 0.0001, "its width")
+end)
+
+T.test("a revealed pick sits clear of both fades, not in them", function()
+	local ns = swapList()
+	local F, L = ns.F, ns.Layout
+	L.ls.h = 8 * L.row.h
+	ns.Place(F.listArea, ns.frame, L.ls.x, L.ls.y, L.ls.w, L.ls.h)
+	local at, id
+	for n, r in ipairs(ns.rows) do
+		if r.kind == "quest" and n >= 9 and n < #ns.rows - 3 then
+			at, id = n, r.q.id
+			break
+		end
+	end
+	ns.S.sel, ns.S.offset = id, 0
+	ns.Reveal()
+	T.ok((at - ns.S.offset) * L.row.h <= L.ls.h - 2 * L.row.h, "the pick's foot is above the fade")
+	ns.S.offset = at - 1 -- the pick the first row shown
+	ns.Reveal()
+	T.ok((at - 1 - ns.S.offset) * L.row.h >= 2 * L.row.h, "the pick's top is below the top fade")
+end)

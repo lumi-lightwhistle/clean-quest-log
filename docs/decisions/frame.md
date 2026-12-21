@@ -76,12 +76,22 @@ The user: with the chain panel open, a right-click Back should close it "instead
 "anywhere in that pane" should go Back (the turn-in and "Quest chain" lines swallowed it). Asked whether a right-click
 on the chain panel itself should go Back: "Leave it as today". Round `41-chain-open`.
 - Back (the button or a right-click) shuts the chain: the drawer's wish off and saved, as the turn-in click does; the
-  Chain tab back to Quest. Esc isn't Back: it closes the window and, reopened, the page and drawer are as left.
+  Chain tab back to Quest. (Esc and reopening: see "Reopening the log goes back to the list", 21 Dec, which replaced
+  "reopened, the page and drawer are as left".)
 - Widens the bullet above: every child of ours on the quest's side that takes the mouse passes a right-click to Back
   (the turn-in and chain lines, rewards, Abandon / Track / Share, the page's scroll grip, the Quest | Chain tabs);
   none has a right-click of its own. Let go anywhere on the quest's side counts. Not: the docked map (Blizzard's zoom
   out), Spoken's play button (another add-on's), the chain panel (nothing, as before). A red button shows no press
   for the right button unless it clicks with it (Back).
+
+## Reopening the log goes back to the list (21 Dec 2026)
+The user: "if we click into a quest and we close the quest log and we reopen it, our log should just reset back to what
+it was in the first open ... Blizzard ... clears whatever quest that you're in."
+- However the window shuts (L, the book, Esc, X, the game taking its map), a page left open is put back as Back would:
+  the list, the chain's drawer shut and saved, the Chain tab on Quest (`ns.ShutSwapWithWindow`, `UI/Frame/Swap.lua`);
+  the docked map then opens at the player's zone (`map-view.md`). Kept: the selected quest, the list's scroll and folds.
+- `CleanQuestLog.OpenQuest` and a tracker click still open straight onto the quest's page.
+- A hidden UI (Alt+Z, a cinematic) doesn't shut the window: the page stays.
 
 ## Map mode's window as one piece: Esc and layering (14 Dec 2026)
 - Layering: the window, the docked map and the layer over it (`F.mmOver`) share the window's strata (MEDIUM); the

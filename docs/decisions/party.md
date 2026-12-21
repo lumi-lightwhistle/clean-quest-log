@@ -18,7 +18,6 @@ Built (`UI/List/RowParty.lua`, sizes `L.quest.party`, reads `Data/Party.lua`):
   a distance.
 - Hover: "On this quest", each name in its class colour with its class, then "The whole party" or "N of M in your
   party" ("group" in a raid). Its clicks are the row's.
-- My calls: the "not synced yet" line from the mock left out (the sources can't tell it from "not on it"); Blizzard's
-  bars list style (`ListBz.lua`) gets no pill.
+- My calls: the "not synced yet" line from the mock left out (the sources can't tell it from "not on it").
 - The chain pane too (the user, asked whether its lighter full-party shade stays: "One colour there too"): its rows'
   and a picked step's icon and count in `C.party` for every count; `C.partyFull` gone.

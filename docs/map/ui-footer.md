@@ -14,19 +14,19 @@ the XP bar's pure rules, no frames: the bar's parts and feather join (Logic.XPBa
 - **Shared** L10: byXP L12
 - **The bar's parts** L20: Logic.XPBar L26 (inner: u L34, cl L37), Logic.XPJoin L55, pct0 L70, Logic.XPTip5 L74 (inner: add L82), Logic.XPCentre L118
 
-## UI/Footer/XPBar.lua (286 lines)
+## UI/Footer/XPBar.lua (287 lines)
 the XP bar, the window's only one, in the footer: the game's own XP bar's height and twenty dividers (14 Dec 2026, the user's pick H1 + N1), from the frame's
   left edge to C2. Two parts on CQL's own soft tube texture (xp_bar): your XP (the rested blue) and the XP your completed quests will give...
 F: xpf
-- **Building** L21: tex L23, grad L29, ns.XPPixel L34, inFill L44, showText L50, place L57, buildFill L90, buildFrame L110, buildHit L136, ns.BuildXPF L164
-- **Rendering** L188: code L190, drawKey L199, ns.RenderXPF L205 (inner: out L230)
-- **The entry point** L275: ns.RenderXP L277
+- **Building** L21: tex L23, grad L29, ns.XPPixel L34, inFill L44, showText L50, place L57, buildFill L90, buildFrame L110, buildHit L136, ns.BuildXPF L165
+- **Rendering** L189: code L191, drawKey L200, ns.RenderXPF L206 (inner: out L231)
+- **The entry point** L276: ns.RenderXP L278
 
-## UI/Footer/XPTips.lua (201 lines)
+## UI/Footer/XPTips.lua (252 lines)
 the XP bar's tooltip (lines from Logic.XPTip5) and the one owner that picks the part under the pointer.
-F: xpTipHi
-- **The bar's tooltip** L12: rgb L14, strip L19, swatch L23, miniBar L28, hiFrame L45, ns.XPTipHiHide L61, light L67, ns.XPTooltip5 L83
-- **One owner for the bar's tooltips** L127: byLeft L135, pick L139, ns.XPSpan L163, ns.XPHover L170 (inner: follow L172)
+F: xpTipBack, xpTipHi
+- **The bar's tooltip** L12: rgb L14, strip L19, swatch L23, wide L29, stretch L50, back L67, hiFrame L89, ns.XPTipHiHide L105, light L116, ns.XPTooltip5 L132
+- **One owner for the bar's tooltips** L178: byLeft L186, pick L190, ns.XPSpan L214, ns.XPHover L221 (inner: follow L223)
 
 ## UI/Footer/Buttons.lua (173 lines)
 the quest's buttons (Abandon / Track / Share) on the page's strip, and their states. Track and Share are the quest actions the list's rows share

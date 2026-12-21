@@ -37,20 +37,20 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L479 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L501 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_ideas.lua (391 lines, 11 tests)
+### tests/test_ideas.lua (385 lines, 11 tests)
 ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the toolbar
   and the badge in build 1, Wax seal, gone with the drawer's tab in build 2, End caps and Shimmer, gone with the old XP bar in the cleanup,...
 - L61 the ideas: Drop cap alone, on by default; a bad saved value falls back to on; retired ones dropped
 - L81 the settings window's rows: saved, their part redrawn at once; the ideas keep their switches
 - L141 the settings rows keep the saved values: quest areas, the hover mark; the choices too
-- L176 the settings window without Questie: quest areas greyed, Blizzard's lit, none pickable; no error
-- L207 each switch re-applies only what it touches; no change, no work; a hidden window waits for its show
-- L256 Row light: the picked band in the quest's colour, a white title; the quest's hue on hover; the page fades
-- L279 Type icons: a dungeon row has its letter, no icon or word; the chip's icon and the link's
-- L297 always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines
-- L305 Chain path: the threads between the beads (Wax seal went with the tab, build 2)
-- L319 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
-- L371 all off, then Reset to defaults: every idea back, the page redrawn in one pass
+- L170 the settings window without Questie: quest areas greyed, Blizzard's lit, none pickable; no error
+- L201 each switch re-applies only what it touches; no change, no work; a hidden window waits for its show
+- L250 Row light: the picked band in the quest's colour, a white title; the quest's hue on hover; the page fades
+- L273 Type icons: a dungeon row has its letter, no icon or word; the chip's icon and the link's
+- L291 always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines
+- L299 Chain path: the threads between the beads (Wax seal went with the tab, build 2)
+- L313 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
+- L365 all off, then Reset to defaults: every idea back, the page redrawn in one pass
 
 ### tests/test_keys.lua (173 lines, 8 tests)
 keys: the L key toggles on the right half; its override bindings wait out combat and survive it; the Esc catcher closes the popup, then the whole window (in and
@@ -93,7 +93,7 @@ lean: what a show and a render skip when nothing they draw changed (lean-down SP
 - L437 login walks the window's layers once, and a second walk would change nothing
 - L450 an atlas is asked of the client once per name, with the same answers
 
-### tests/test_list.lua (708 lines, 17 tests)
+### tests/test_list.lua (762 lines, 19 tests)
 list (rules): search, qShut, All in both modes, counts, empty and no-match rows, closed zones per character.
 - L23 every zone with its count; closed zones per character
 - L44 search: title or zone, case-insensitive; zones with a match open; qShut lasts for the search
@@ -103,15 +103,17 @@ list (rules): search, qShut, All in both modes, counts, empty and no-match rows,
 - L116 type letters, as Clean Quest Tracker's T.TypeLetter (tag IDs, then Elite with no tag)
 - L141 title colours, as CQT's: complete green, else the game's difficulty for the quest, else the level's
 - L167 moves and reveal in whole rows
-- L184 the Ready tab: only quests ready to turn in, zones without one drop out, the player's closed zones kept
-- L226 hover: every quest row's tint is equally bright, whatever the quest's colour
-- L264 ns.Gradient: colour objects; else SetGradientAlpha; else false, and a row's hover goes flat
-- L336 a quest row's memo: each input on its own fills it again; the same inputs, nothing
-- L396 a zone row's and a Blizzard bar's memo: each input on its own fills it again
-- L479 hover: a redraw under a still pointer keeps the hover, its title and its map glow
-- L503 hover: onto the row's own focus icon or tick box it stays as it is; off the row it goes; one row at a time
-- L545 parts: a row changing kind hides every part of the others, whatever it was before
-- L649 rows: walked through hover, redraws, the wheel, a fold, the other style and a press, they draw as fresh ones
+- L185 the Ready tab: only quests ready to turn in, zones without one drop out, the player's closed zones kept
+- L227 hover: every quest row's tint is equally bright, whatever the quest's colour
+- L265 ns.Gradient: colour objects; else SetGradientAlpha; else false, and a row's hover goes flat
+- L337 a quest row's memo: each input on its own fills it again; the same inputs, nothing
+- L397 a zone row's memo: each input on its own fills it again
+- L447 hover: a redraw under a still pointer keeps the hover, its title and its map glow
+- L471 hover: onto the row's own focus icon or tick box it stays as it is; off the row it goes; one row at a time
+- L513 parts: a row changing kind hides every part of the others, whatever it was before
+- L614 rows: walked through hover, redraws, the wheel, a fold and a press, they draw as fresh ones
+- L673 the list's foot fades while more rows lie below; none at its end or when the list fits
+- L744 a revealed pick sits clear of both fades, not in them
 
 ### tests/test_live.lua (322 lines, 7 tests)
 live: the window follows the log while shown: the 0.5 s follow-up after events that come before the log settles, the watchdog (ns.Input.WATCH_EVERY) for changes
@@ -124,14 +126,12 @@ live: the window follows the log while shown: the 0.5 s follow-up after events t
 - L175 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
 - L215 the party pill (43-party-count): none solo; one colour and one column in a group; live; names on hover
 
-### tests/test_looks.lua (422 lines, 8 tests)
-looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js listHTML, pageBlock): Map mode's look (the settings window): the list as Blizzard's bars (zone bars, POI
-  buttons, the tick, goal rows under each quest that Up / Down skip and a click selects through), saved, validated and switched live; and...
-- L63 the list look: saved, validated at load, unknown values dropped; the rewards' old style and pin dropped
-- L85 the settings window: List style, the list redrawn at once; no reward style or pin rows
-- L108 Blizzard's bars: zone bars, POI buttons, the ready bang, the tick, goal rows under each quest
-- L168 Blizzard's bars: Up / Down skip the goal rows; a click on a goal row selects its quest
-- L190 an old save's Blizzard details (Page style gone, 17 Dec 2026): no drop cap, the ink rules drawn
-- L223 ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down
-- L372 ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)
-- L409 the pin's rules: at most half, four lines kept; the step-down; rows of boxes
+### tests/test_looks.lua (306 lines, 6 tests)
+looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js pageBlock): the rewards, always pinned at the page's foot (in its flow only when no step fits), and what
+  old saves' dropped looks become: the list as Blizzard's bars went 21 Dec 2026; the page as Blizzard's details (an old save: the drop cap...
+- L44 an old save's Blizzard list loads as ours (the style choice gone, 21 Dec 2026); old reward keys dropped
+- L62 the settings window: no List style row, no reward style or pin rows
+- L74 an old save's Blizzard details (Page style gone, 17 Dec 2026): no drop cap, the ink rules drawn
+- L107 ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down
+- L256 ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)
+- L293 the pin's rules: at most half, four lines kept; the step-down; rows of boxes

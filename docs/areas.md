@@ -21,7 +21,7 @@ Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/s
 Decisions: `docs/decisions/header.md`.
 
 **List**: rows, selection, search, the Ready filter, the row menu. `UI/List/ListRules.lua` (pure), `ListPane.lua`,
-`ListRows.lua`, `RowInput.lua` (hover), `RowFocus.lua` (focus), `RowParty.lua` (party pill), `ListBz.lua`,
+`ListRows.lua`, `RowInput.lua` (hover), `RowFocus.lua` (focus), `RowParty.lua` (party pill),
 `Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.MoveSelection`, `ns.SetSearch`,
 `ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.offset`, `S.frac`, `S.flt`,
 `cdb.closed`. Suites list, select, looks, focus, live. In game: Up / Down; fold; row menu; focus;
@@ -96,7 +96,7 @@ Decisions: `docs/decisions/settings.md`.
 - A new page block: a place function and a `K.Add*` in `PageBlocks.lua`, called from `ns.RenderPage` in page order;
   a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, Layout `rw`. Drop cap: `PageInk.lua`, Layout
   `dropcap`, pagefx.
-- The list's look (`db.mapList`): Layout `bz`, looks. The well's art: make_art `reward_well`, Layout `rw.pin.well`.
+- The rewards well's art: make_art `reward_well`, Layout `rw.pin.well`.
 - Map marks (`db.mapAreas`, `mapHover`): `MapMarks.lua`, `Q.GlowsQuest`, marks.
 - Swap, the one way a quest opens (`S.swapOpen`, `db.swapMotion`): `Swap*.lua`, `L.SetSwap`, Layout `mm.swap*`, swap*.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.

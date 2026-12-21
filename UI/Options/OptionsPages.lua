@@ -94,10 +94,6 @@ ns.OPTION_PAGES = {
 		} },
 	} },
 	{ name = "Quest list", note = "Your quests, by zone", group = "parts", groups = {
-		{ t = "Look", rows = {
-			with({ kind = "choice", label = "List style", note = "Clean rows, or Blizzard's zone bars", light = "list",
-				o = { { "cql", "Clean" }, { "bz", "Blizzard" } } }, ns.MapList, ns.SetMapList),
-		} },
 		{ t = "Rows", rows = {
 			with({ kind = "slider", label = "Quest spacing", note = "Room between one row and the next", light = "list",
 				min = 0, max = 6, step = 1 }, ns.ListGap, ns.SetListGap),

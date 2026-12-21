@@ -27,5 +27,10 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 21 Dec.
 - Buttons one red bar in thirds, flush under the page, shown with the page only; the list down to the footer; greyed
   thirds keep the gold rims. Decisions: `decisions/page.md`, `page-rewards.md`. Not in game: a choose-one quest.
 
+## Three small fixes, list fade, List style removed (21 Dec): committed, in game
+- Reopens on the list; tick column at the rows' end; XP tooltip bar; list fades, both ends; Blizzard's list look
+  gone, with `ListBz.lua`, `TrackedCheck.tga`, `art-src/check.png` (the game's copies stay, unloaded). list.md.
+- All checked in game.
+
 ## Next
 - The user's review of all of Map mode. Push only when asked.

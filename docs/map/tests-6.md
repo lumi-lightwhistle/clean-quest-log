@@ -85,19 +85,19 @@ stack: CSS margin collapsing (Logic.Stack) reproduces the mock's page block tops
 - L60 long chain, spacer for no chips (3509)
 - L64 collapse rules
 
-### tests/test_swap.lua (456 lines, 10 tests)
+### tests/test_swap.lua (469 lines, 10 tests)
 swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/mm.js panelHTML, swapOpen): the one way a quest opens since 17 Dec 2026 ("Under
   the list" went): the list alone; a pick (a list click, OpenQuest, the row menu, the chain's "show") puts the quest's page in its place...
 - L69 Under the list gone: its saved choice and split dropped at load, no row for it; the list alone at open
 - L84 swap: the list takes the whole box; a click puts the quest's page there with Back in the header's row
 - L134 swap: OpenQuest and the row menu open the page; Esc shuts the whole window from the page
-- L169 swap: a right-click on the quest's side goes Back; the map keeps Blizzard's; the Back tip says so
-- L202 swap: a right-click anywhere on the quest's side goes Back, its children too; each keeps its left click
-- L260 swap: Back shuts the chain's drawer (saved), by the button or a right-click; Esc keeps it; the tab goes back to Quest
-- L298 swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas
-- L332 swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved
-- L384 swap: the first-time help tip at the mouse; Back alone keeps it; its x or a right-click puts it away for good
-- L426 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
+- L168 swap: a right-click on the quest's side goes Back; the map keeps Blizzard's; the Back tip says so
+- L201 swap: a right-click anywhere on the quest's side goes Back, its children too; each keeps its left click
+- L259 swap: Back shuts the chain's drawer (saved), by the button or a right-click, and so does shutting the window; the tab goes back to Quest
+- L311 swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas
+- L345 swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved
+- L397 swap: the first-time help tip at the mouse; Back alone keeps it; its x or a right-click puts it away for good
+- L439 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
 
 ### tests/test_swapmotion.lua (447 lines, 12 tests)
 swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back): how Swap's page opens and goes back. "instant" swaps at once (as before);
@@ -107,7 +107,7 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
   Back mirrors it
 - L152 fade: the same way through, nothing slides, nothing re-anchored
 - L182 a second click turns the motion from where it stands, in the time still to go
-- L209 unseen: no motion as the window opens straight to a page; a hide mid-motion snaps it to its end
+- L209 unseen: no motion as the window opens straight to a page; a hide mid-motion snaps it, on the list
 - L224 the press: a row's title 1 unit in and its tint squeezed, given back off the row; the right button squeezes the page
 - L321 the press on the first-time help tip: the page leaves pressed in, then the tip goes for good
 - L341 the sound: the book opens and closes with the motion; the setting turns it off (on by default)
@@ -115,7 +115,7 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
 - L393 the press from a child of the page (the chain line): shown; the child hidden mid-hold gives it back
 - L412 the press and the party pill: let go where it began, the click follows; anywhere else, given back
 
-### tests/test_theme.lua (438 lines, 9 tests)
+### tests/test_theme.lua (482 lines, 10 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are
   dropped and Classic is drawn; the XP bar FINAL rebuilt to fill the footer's section (the channel the whole section, the fill flush to its...
 - L27 an old save's painted theme is dropped: Classic's frame, the NineSlice, the inlaid bar
@@ -123,7 +123,8 @@ theme: the window's frame and its XP bar. The painted Default theme (Full / Trim
 - L109 the footer: no plate; the bar's channel covers it whole, at any size; the bar off, no footer
 - L134 the TGAs the bar names exist and are powers of two
 - L163 the bar: fills from the model, the feather join, the glass light, the hit areas and their tooltips
-- L275 square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)
-- L300 the bar live: ready to level turns it green; the hand-in and level-up clear it
-- L357 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
-- L400 the list's header: one centre line for every item, tabs from the top, the fold button under the close box
+- L275 the XP tooltip: the bar and rule as wide as the text column, a darker backing under it, gone with it
+- L319 square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)
+- L344 the bar live: ready to level turns it green; the hand-in and level-up clear it
+- L401 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
+- L444 the list's header: one centre line for every item, tabs from the top, the fold button under the close box

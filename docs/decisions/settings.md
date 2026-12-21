@@ -87,3 +87,9 @@ style, always pinned".
 The user, relayed: "Make the reputation medallion off by default." `db.repMedal`: true = on, unset = off (was unset =
 on, false = off). Saves made before load as off (they could hold only false or nothing); Quest page > Rewards >
 Reputation medallion turns it back on. `page-rewards.md`, the reputation medallion setting.
+
+## List style removed (21 Dec 2026)
+The user, relayed: "Kindly remove from the quest list part of the settings in the look part where it says the list
+style, it says clean or blizzard. Can you remove blizzards option here? I don't want blizzards at all. It should be just
+ours as default." Replaces MM3's choice (`list.md`, "Map mode: the map is Blizzard's own"): the row and its "Look"
+group are gone; `db.mapList` is cleared at load (`Settings/Settings.lua` migrate).

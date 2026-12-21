@@ -76,7 +76,7 @@ T.test("moves keep the selected row in view, scrolling by whole rows", function(
 		T.ok(visible(ns, ns.S.sel))
 	end
 	T.eq(ns.S.sel, 7261)
-	T.eq(ns.S.offset, 1, "the first quest's row at the top; its header stays above, as the mock's reveal()")
+	T.eq(ns.S.offset, 0, "the first quest clear of the top fade: the list at its top, its header with it")
 end)
 
 -- The pool is a ring (C8): the row drawing list index offset + 1 is the top one, wherever it sits in F.rows.

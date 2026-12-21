@@ -115,9 +115,9 @@ T.test("every page: its button lit, its name on top; the section links under the
 		end
 	end
 	T.eq(page(ns, "General").links, nil, "General: one section, no links")
-	local b = page(ns, "Quest list")
-	T.ok(b.links and b.links[1]:IsShown() and b.links[2]:IsShown(), "the Quest list's Look and Rows links")
-	row(ns, "List style") -- built
+	local b = page(ns, "Quest page")
+	T.ok(b.links and b.links[1]:IsShown() and b.links[2]:IsShown(), "the Quest page's Look and Rewards links")
+	row(ns, "Drop cap") -- built
 	ns.SetShowSections(false)
 	ns.RefreshOptions()
 	T.ok(not b.links[1]:IsShown(), "Show sections off: no links")
@@ -343,7 +343,6 @@ T.test("greyed rows: Page turn with Opening and going back None (itself never gr
 	cog(ns)
 	local cap = row(ns, "Drop cap")
 	T.ok(not greyed(cap), "usable at first")
-	seg(row(ns, "List style"), "Blizzard"):Click()
 	T.ok(not greyed(cap), "the drop cap never greyed")
 	T.ok(not greyed(row(ns, "Page turn")), "Slide (the default): Page turn usable")
 	T.ok(not greyed(row(ns, "Opening and going back")), "Opening and going back usable")

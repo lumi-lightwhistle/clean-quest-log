@@ -50,7 +50,7 @@ end
 
 -- Back: the list again, the whole box, and the chain shut with the page (the user, 17 Dec 2026: the chain's drawer
 -- no longer stays open over the map once the page is left): the drawer's wish off and saved, as the turn-in click
--- does; the Chain tab back to Quest. Esc keeps both (the whole window closes; reopened, it shows them as left).
+-- does; the Chain tab back to Quest.
 function ns.SwapBack()
 	if not ns.S.swapOpen then
 		return
@@ -59,6 +59,19 @@ function ns.SwapBack()
 	ns.ShutChainWithPage()
 	relayout()
 	ns.SwapAfterDraw()
+end
+
+-- The window shut on a page: it reopens on the list, as Back leaves it (the user, 21 Dec 2026, as Blizzard's log
+-- does); not drawn, the next show draws. A hidden UI (Alt+Z, a cinematic) leaves the window shown: the page stays.
+function ns.ShutSwapWithWindow()
+	if not ns.S.swapOpen or ns.frame:IsShown() then
+		return
+	end
+	ns.S.swapOpen = false
+	ns.ShutChainWithPage()
+	if L.SetSwap("list") then -- the two views share their boxes: only what shows changes
+		ns.PlaceSwap()
+	end
 end
 
 -- A pick (a list click, OpenQuest, the row menu): selects the quest and opens its page, in one draw; the

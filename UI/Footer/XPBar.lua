@@ -158,6 +158,7 @@ local function buildHit(Y, top)
 			ns.XPTipHiHide()
 		end,
 	})
+	hit:SetScript("OnHide", ns.XPTipHiHide) -- the window shut under the pointer: no leave to hide our parts
 	return hit, ready
 end
 

@@ -125,6 +125,7 @@ ns.C = {
 	-- Tooltip swatches and mini bar parts, RGB bytes (the bar's colours).
 	xpfTip = { cur = { 31, 79, 191 }, ready = { 63, 192, 232 }, green = { 168, 240, 122 }, track = { 20, 17, 14 } },
 	xpfTipHi = { 1, 1, 1, 0.07 },
+	xpfTipBack = { 0.063, 0.059, 0.098, 0.85 }, -- the darker backing under that tooltip: its own tint
 
 ----------------------------------------
 -- Drawer: the chain pane and the selection panel
@@ -171,16 +172,6 @@ ns.C = {
 ----------------------------------------
 	mapBg = hex("0b0907"), -- under the map art, and all of a map with no art
 	mapLine = hex("9a7a44"), -- the panel's rules, chip rims and dividers
-
-----------------------------------------
--- Map mode's look (MM3): Blizzard's list, as the mock (mm.css .zb, .bq)
-----------------------------------------
-	bzZone = hex("a29d95"), -- a zone bar's name (bzZoneHover under the pointer)
-	bzZoneHover = hex("d6d1c7"),
-	bzGoal = hex("d7d2c6"), -- an objective under its quest
-	bzReady = hex("1aff1a"), -- "Ready for turn-in"
-	bzSel = { 1, 209 / 255, 0, 0.09 }, -- the selected quest's band, and its edge
-	bzSelEdge = { 1, 209 / 255, 0, 0.35 },
 
 ----------------------------------------
 -- Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)

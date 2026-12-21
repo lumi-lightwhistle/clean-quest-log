@@ -54,15 +54,15 @@ F: maxBtn, mmBand, mmNav, mmCrumbSlot, mmFilterSlot, mmCrumbKey, mmMap, mode
 - **Switching** L186: ns.ApplyMode L192
 - **Rendering** L218: ns.RenderMapBand L221
 
-## UI/Frame/Swap.lua (224 lines)
+## UI/Frame/Swap.lua (237 lines)
 Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and swapOpen, CQL-session-prompts/29-map-mode/site/mm.js; the one
   way since 17 Dec 2026, when "Under the list" went): the panel shows the list alone; picking a quest puts its page in the list's place...
 F: swapOr, swapMouse, swapBack
 - **The view** L15: ns.SwapView L18, ns.SwapOpen L23, relayout L28
-- **Opening and going back** L37: ns.OpenSwap L40, ns.SwapBack L54, ns.PickQuest L66
-- **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack), anywhere on the quest's...** L79: onRightDown L92, ns.SwapSideOver L98, onRightUp
-  L106, onHide L117, ns.ArmRightBack L122, armRightClick L134, backTip L145, buildHint L153
-- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L170: buildBack L172, placeBack L188, ns.PlaceSwap L196
+- **Opening and going back** L37: ns.OpenSwap L40, ns.SwapBack L54, ns.ShutSwapWithWindow L66, ns.PickQuest L79
+- **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack), anywhere on the quest's...** L92: onRightDown L105, ns.SwapSideOver L111, onRightUp
+  L119, onHide L130, ns.ArmRightBack L135, armRightClick L147, backTip L158, buildHint L166
+- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L183: buildBack L185, placeBack L201, ns.PlaceSwap L209
 
 ## UI/Frame/SwapBar.lua (209 lines)
 the rest of the quest page's Back bar (UI/Frame/Swap.lua makes the button and its "or [mouse]" hint; the user's picks, 17 Dec 2026, docs/decisions/chain.md):
