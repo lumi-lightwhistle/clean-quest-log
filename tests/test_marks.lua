@@ -1169,3 +1169,68 @@ T.test("dim others fails safe: another Questie major, its pieces gone or an erro
 	walks()
 	T.same(alphas({ QF3 = by.QF3 }).QF3, 1, "stays off")
 end)
+
+T.test("a map click on a quest's icon opens its page: Questie's icons and Blizzard's pins, a click not a drag; the map stays", function()
+	-- the user, 21 Dec 2026 (UI/Frame/MapClick.lua): the list shows, 92069 picked; the docked map on Azshara
+	local ns, w = dockOpen(nil, { 92069 }, true)
+	w.mapID = AZ_UI
+	questiePins({ { "QuestieFrame921", 6805, "monster", 20, 80 }, { "QuestieFrame922", 92069, "available", 10, 10 },
+		{ "QuestieFrame923", 4242, "monster", 30, 30 }, { "QuestieFrame924", 3509, "monster", 50, 50, { isManualIcon = true } } })
+	local under, mod = nil, false
+	GetMouseFoci = function()
+		return { under }
+	end
+	IsModifierKeyDown = function()
+		return mod
+	end
+	local function click(down, up)
+		under = down
+		WOW.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+		under = up == nil and down or up or nil
+		WOW.Fire("GLOBAL_MOUSE_UP", "LeftButton")
+		WOW.NextFrame()
+	end
+	local opens = #w.queue
+	click(_G.QuestieFrame923)
+	T.eq(ns.S.sel, 92069, "a quest not in the log: nothing")
+	T.eq(ns.SwapView(), "list")
+	click(_G.QuestieFrame922)
+	T.eq(ns.SwapView(), "list", "a quest Questie offers: nothing")
+	click(_G.QuestieFrame924)
+	T.eq(ns.S.sel, 92069, "Questie's town icon: nothing")
+	mod = true
+	click(_G.QuestieFrame921)
+	T.eq(ns.S.sel, 92069, "with a modifier the click is Questie's own")
+	mod = false
+	click(_G.QuestieFrame921, false)
+	T.eq(ns.S.sel, 92069, "pressed on the icon, let go elsewhere (a drag of the map): nothing")
+	click(_G.QuestieFrame921)
+	T.eq(ns.S.sel, 6805, "Questie's objective icon: its quest picked")
+	T.eq(ns.SwapView(), "page", "and its page open, as a tracker's click")
+	T.eq(w:GetMapID(), AZ_UI, "the map stays where it was clicked")
+	T.eq(#w.queue, opens, "no map set")
+	T.eq(ns.MapPing.mode, "pulse", "the pulse, as a list click")
+	T.eq(ns.MapPing.here, true, "on the map shown")
+	-- Blizzard's quest pin for 92069 (QuestPinMixin's questID), and the map on another zone the quest isn't in
+	w.mapID = DESO_UI
+	local pin = CreateFrame("Button", nil, WorldMapFrame.ScrollContainer.Child)
+	pin.questID = 92069
+	click(pin)
+	T.eq(ns.S.sel, 92069, "Blizzard's pin: its quest")
+	T.eq(ns.SwapView(), "page")
+	T.eq(w:GetMapID(), DESO_UI, "still the map that was clicked")
+	T.eq(#w.queue, opens)
+	-- the open quest's own icon: the pulse alone, the page kept as it is
+	local renders = ns.S.sel
+	click(pin)
+	T.eq(ns.S.sel, renders)
+	T.eq(ns.MapPing.mode, "pulse")
+	-- a frame off the map, or the map not docked: nothing
+	local off = CreateFrame("Button", nil, UIParent)
+	off.questID = 6805
+	click(off)
+	T.eq(ns.S.sel, 92069, "not on the docked map")
+	ns.Hide()
+	click(_G.QuestieFrame921)
+	T.eq(ns.S.sel, 92069, "the window shut: nothing")
+end)

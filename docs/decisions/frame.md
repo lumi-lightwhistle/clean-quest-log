@@ -93,6 +93,19 @@ it was in the first open ... Blizzard ... clears whatever quest that you're in."
 - `CleanQuestLog.OpenQuest` and a tracker click still open straight onto the quest's page.
 - A hidden UI (Alt+Z, a cinematic) doesn't shut the window: the page stays.
 
+## Hiding the quest list (21 Dec 2026; round 40, https://claude.ai/artifact/3TJF1CgKAfFvvEVMM8Xw58)
+The user, of Blizzard's map corner button: "I don't like the design of theirs at all ... make it so the user can hide
+the quest list right panel ... which is preserved whenever they open and close the quest log." The picks, word for
+word: "Button: Map corner, dark arrow (Blizzard's page arrow) · Hidden list: Window shrinks · A quest opens while
+hidden: shows the list again · Motion: instant · XP bar dividers: Same spacing · Remembered across close, reopen and
+/reload", and "whenever the quest list is open, the arrow should be pointing left, and then whenever it's closed, the
+arrow should be pointing right".
+- Blizzard's spellbook page arrow (its own pressed art, MouseHilight on hover) over their map corner shadow, in the
+  map's foot corner by the panel (`L.mm.hide`); with the list on the left it sits in the map's left corner, mirrored.
+- Hidden: the panel and C1's seam go, the window is the map's width (709.2), the map stays put on screen; saved
+  (`db.listHidden`, `Settings/MapChoice.lua`), kept by Reset to defaults. A tracker click, OpenQuest or a chain's page
+  brings the list back with the page, saved. The XP bar: `xp-bar.md`.
+
 ## Map mode's window as one piece: Esc and layering (14 Dec 2026)
 - Layering: the window, the docked map and the layer over it (`F.mmOver`) share the window's strata (MEDIUM); the
   map's filter button (HIGH by its template) goes to that strata while docked and back on release. In game, toplevel

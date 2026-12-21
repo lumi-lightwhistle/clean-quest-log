@@ -97,3 +97,28 @@ T.test("NoPlaces, MapZones and MapZone: what the map shows when nothing is chose
 	T.eq(Logic.NoPlaces(none), true)
 	T.eq(Logic.MapZone(none, nil, nil, 7), 7, "nothing: the quest's zone")
 end)
+
+T.test("MapClickQuest: a click on Questie's quest icon or Blizzard's quest pin opens that quest, only one in the log", function()
+	local Logic = logic()
+	local log = { [26] = true, [79008] = true }
+	local function onQuest(id)
+		return log[id] == true
+	end
+	T.eq(Logic.MapClickQuest({ questie = true, id = 26, type = "monster" }, onQuest), 26, "Questie's objective icon")
+	T.eq(Logic.MapClickQuest({ questie = true, id = 79008, type = "complete" }, onQuest), 79008, "Questie's turn-in")
+	T.eq(Logic.MapClickQuest({ pin = true, id = "26" }, onQuest), 26, "Blizzard's quest pin, its id as given")
+	T.eq(Logic.MapClickQuest({ questie = true, id = 27, type = "item" }, onQuest), nil, "a quest not in the log: nothing")
+	T.eq(Logic.MapClickQuest({ pin = true, id = 27 }, onQuest), nil, "a pin for a quest not taken: nothing")
+	T.eq(Logic.MapClickQuest({ questie = true, id = 26, type = "available" }, onQuest), nil, "a quest Questie offers")
+	T.eq(Logic.MapClickQuest({ questie = true, id = 26, type = "manual" }, onQuest), nil, "Questie's town icons")
+	T.eq(Logic.MapClickQuest({ questie = true, id = 26, type = "monster", manual = true }, onQuest), nil, "a manual icon")
+	T.eq(Logic.MapClickQuest({ questie = true, id = 26, type = "monster", mini = true }, onQuest), nil, "the minimap's")
+	T.eq(Logic.MapClickQuest({ questie = true, id = 26, type = "monster", mod = true }, onQuest), nil,
+		"a modifier or the chat box: Questie's own click")
+	T.eq(Logic.MapClickQuest({ pin = true, id = 26, mod = true }, onQuest), nil, "the game's own shift-click")
+	T.eq(Logic.MapClickQuest({ id = 26 }, onQuest), nil, "neither an icon nor a pin")
+	T.eq(Logic.MapClickQuest({ pin = true, id = 0 }, onQuest), nil, "no quest")
+	T.eq(Logic.MapClickQuest({ pin = true, id = 2.5 }, onQuest), nil, "not an id")
+	T.eq(Logic.MapClickQuest({ pin = true, id = 26 }, nil), nil, "no log to check: nothing")
+	T.eq(Logic.MapClickQuest(nil, onQuest), nil)
+end)

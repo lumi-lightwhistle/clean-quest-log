@@ -65,9 +65,11 @@ function D.Open(view)
 		return
 	end
 	D.closed = nil
-	if D.lockWait or D.Locked(w) then -- a locked map is neither opened nor taken in combat: it joins once combat ends
-		D.lockWait = D.lockWait or {}
+	local refused = ns.InCombat() and not w:IsShown() -- the game refuses our open in combat (D.SecureMap)
+	if D.lockWait or D.Locked(w) or refused then -- a locked map is neither opened nor taken in combat, nor a shut one
+		D.lockWait = D.lockWait or {} -- opened: it joins once combat ends
 		D.lockWait.take = true
+		D.lockWait.combat = D.lockWait.combat or refused or nil
 		watching(true)
 		return
 	end
@@ -150,7 +152,7 @@ end
 -- window went while it was docked: put back, as D.Close does, asIs and shut as there), or both (the window back after
 -- the game shut or maximised it). Out of combat the map isn't locked (in game, 15 Dec 2026).
 local function lockWait(w, t)
-	if D.Locked(w) then
+	if D.Locked(w) or (t.combat and ns.InCombat()) then -- t.combat: a shut map our open can't open till then
 		return
 	end
 	D.lockWait = nil
@@ -265,6 +267,7 @@ local function docked(w)
 		return
 	end
 	ns.Try("map place", follow, w) -- an error there still raises the stack and syncs the marks (ST1)
+	D.PayOwed() -- a map set in combat (refused then, D.SecureMap): set once it ends
 	D.SizeArrow() -- once the game has laid out its arrow (MapDockPanel.lua)
 	ns.Stack() -- the game raises its map when it sets it: the window's one stack again (UI/Frame/Window.lua)
 	ns.MapMarks.Sync(F.mapCtx) -- our marks: hidden while the user browses another map, back with the quest's
@@ -329,7 +332,7 @@ function D.Render(ctx)
 		view = turned and D.PlayerView() or nil
 	elseif turned or key ~= D.key then
 		D.key = key
-		view = D.ViewFor(ctx)
+		view = not ns.MapClick.Held(ctx) and D.ViewFor(ctx) or nil -- a map click: the map as it shows
 	end
 	local t, w = D.lockWait, D.Map()
 	if t and t.release and D.saved and w and w:IsShown() and D.Maxed(w) == D.saved.max then

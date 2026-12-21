@@ -205,6 +205,28 @@ function Logic.DimAlpha(base, mine, faded, lvl, k)
 	return base * k
 end
 
+-- The quest a left click on the docked map opens (UI/Frame/MapClick.lua; the user, 21 Dec 2026), from what took the
+-- click: hit { questie = true, id, type, manual, mini } (Questie's icon: its quest's objectives and turn-in, not a quest
+-- it offers, nor its town icons, nor the minimap's) or { pin = true, id } (Blizzard's quest pin); hit.mod: a modifier
+-- held or the chat box open (the click is Questie's or the game's own then: a link, untrack, TomTom). Only a quest in
+-- the log (onQuest(id)); else nil.
+function Logic.MapClickQuest(hit, onQuest)
+	if type(hit) ~= "table" or hit.mod or not (hit.questie or hit.pin) then
+		return nil
+	end
+	local id = tonumber(hit.id)
+	if not id or id <= 0 or id % 1 ~= 0 then
+		return nil
+	end
+	if hit.questie and (hit.manual or hit.mini or hit.type == "available" or hit.type == "manual") then
+		return nil
+	end
+	if not (onQuest and onQuest(id)) then
+		return nil
+	end
+	return id
+end
+
 function Logic.NoPlaces(pl)
 	if pl["end"] then
 		return false

@@ -14,7 +14,7 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 | Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot, errors | L, Esc order, arrows |
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel |
-| Map mode: dock, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, mapchain, marks, swap* | the docked map, Back's bar |
+| Map mode: dock, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, mapchain, marks, swap*, listhide | the docked map, Back's bar |
 | The chain pane, the selection panel, its tabs (`UI/Drawer/`) | chainrows, tray, overview, mapchain | a chain: rows, a pick, the tabs |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | A setting or an idea | options, ideas, cover (a new one: `tools/make_cover.py`), the area's suite | the settings window: that switch off and on |
@@ -59,12 +59,12 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | list, here | search, All, counts, empty and no-match rows, closed zones, Ready; zone first |
 | looks | Map mode's Blizzard bars, old saves' details; our rewards pinned (flow only when no step fits), the well |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |
-| mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, a locked map in combat |
-| marks | the docked map: Questie / Blizzard / Both, no doubling, zone |
+| mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, combat, locked or not |
+| marks | the docked map: Questie / Blizzard / Both, no doubling, zone; a map click opens its quest |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
 | mapchoice | the map-icons question: who is asked, a pick's three writes, other characters, Choose again |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
-| maprules | the quest's places, pure: goals to objectives, zones |
+| maprules | the quest's places, pure: goals to objectives, zones; which quest a map click opens |
 | overview | the chain panel's tabs (Overview, Route, Rewards, XP & rep), their rules |
 | options | the settings window: pages, rows save and redraw, greyed rows, Reset, Esc, the light |
 | pagefx | ink rules and the drop cap against the mock |
@@ -74,6 +74,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | spoken | Read aloud: the button, binding, tooltip, toast, failures |
 | stack | `Logic.Stack` (margin collapsing) in the four measured states |
 | swap, swapmotion | Swap: setting, views, Back, Esc, right-click + hint, picks, chain; motion, press |
+| listhide | the list hidden: arrow, width, kept, a quest's return, XP dividers |
 | theme | the frame, the XP bar (parts, join, glass, dividers, hit areas, level-up, tooltip), the ring, the headers |
 | tray | the selection panel: states, rewards, items, "or", growth |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |

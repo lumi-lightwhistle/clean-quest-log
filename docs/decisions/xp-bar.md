@@ -92,3 +92,9 @@ The user asked: the mini bar stopped well short of the tooltip's right edge, and
   is laid out; `L.xpf.tip.bar` (180) is now the least. Replaces the fixed 180 of item 6.
 - A darker sheet of the tooltip's own tint (`C.xpfTipBack`, .85) under this tooltip only: our frame on UIParent, nothing
   set on Blizzard's tooltip; hidden with the pointer, or with the bar when the window shuts under it.
+
+## The XP bar with the quest list hidden (21 Dec 2026; round 40, `frame.md` "Hiding the quest list")
+The user: "make sure that the quest XP bar at the bottom reflects that width and doesn't break in terms of its
+relativity"; the pick "XP bar dividers: Same spacing".
+- The bar follows the window (`L.SetWidths`): its parts, numbers, join and hover are the level's share of the narrow
+  bar. Its dividers keep the full bar's step (`L.xpf.step`, a twentieth of it), so 13 show on the narrow bar.

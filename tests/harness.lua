@@ -545,6 +545,10 @@ function T.FakeMap()
 	end
 	WOW.cvars.miniWorldMap, WOW.cvars.questLogOpen = "0", "1"
 	C_Map.OpenWorldMap = function(ui)
+		if WOW.lockdown then -- refused from add-on code in combat, as the game does (taint.log, 21 Dec 2026)
+			w.refused = (w.refused or 0) + 1
+			return
+		end
 		w.opens[#w.opens + 1] = { ui = ui, mini = GetCVar("miniWorldMap"), log = GetCVar("questLogOpen") }
 		w.queue[#w.queue + 1] = ui or false
 	end

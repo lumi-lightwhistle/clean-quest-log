@@ -25,3 +25,26 @@ How Blizzard's docked map shows in the window (`UI/Frame/MapDockSolid.lua`, `UI/
 - Then the user: "your zone should go back to where you are whenever you go back out of a quest too". Back (the
   button or a right-click) turns the map to the player's zone, set once; on the list it is the user's to browse after
   that (a redraw doesn't turn it back). In game 17 Dec: a Winterspring quest's page, Back, Felwood (the player's).
+
+## Map clicks (21 Dec 2026; `UI/Frame/MapClick.lua`)
+- The user: "whenever I'm on the map, if I click on a questy icon on the map, that it opens up the relevant quest that I
+  have in my log." Asked, the user picked: the map **stays put** (not turned to the quest's zone), the click **pulses**
+  as a list click does (on the map shown), and **icons only** (not a click inside the game's quest area).
+- Counts: Questie's objective and turn-in icons and Blizzard's quest pins, for a quest in the log (`Logic.MapClickQuest`).
+  Not: a quest not taken (Questie's "!"), its town icons, a click with a modifier or the chat box open (Questie's and
+  the game's own: links, untrack, TomTom), a drag that ends on an icon. The icon's own click still runs (Blizzard's pin
+  super-tracks; Questie's turns a parent map to the icon's zone). An open page of the quest: the pulse alone.
+- How, with no taint: the game's `GLOBAL_MOUSE_DOWN` / `UP` events on our own frame and `GetMouseFoci`, the icon read
+  only (Questie's `data.Id` / `Type`, the pin's `questID`); nothing hooked, Questie unchanged. In game 21 Dec: Questie's
+  turn-in and objective icons open the quest, "!" and a drag don't, no taint-log lines, the canvas's scale secure.
+  Blizzard's pins: tested in the stub only (this character's map draws none).
+
+## Opened in combat (21 Dec 2026; `UI/Frame/MapDock.lua`, `MapDockWatch.lua`, `MapPlace.lua`)
+- The user saw "Interface action failed because of an AddOn" opening the log in a fight. `taint.log` (21 Dec): the game
+  refuses `C_Map.OpenWorldMap` from add-on code in combat (our open and each map set). Now none is made in combat: a
+  shut map joins once combat ends (as a locked one does), a docked map's set waits (`D.owed`).
+- The user, on the slot meanwhile: "some sort of like empty state ... a placeholder map with like the text on it ...
+  with the map dimmed or disabled almost", so it never looks like a breakage or a blank screen. Built: the zone the map
+  would show (the page's quest's, else the player's), greyed and dimmed, the note on a dark plate; the same for every
+  note (shut, can't open). In game 21 Dec, the user's fight: no blocked action in taint.log, the map docked after;
+  the user: "it looked great".

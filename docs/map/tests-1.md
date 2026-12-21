@@ -54,7 +54,7 @@ A stand-in for the WoW client API, enough to load Clean Quest Log outside the ga
   GameTooltip:SetText L1669, GameTooltip:IsOwned L1672, GameTooltip:SetQuestLogItem L1675, GameTooltip_Hide L1678, DEFAULT_CHAT_FRAME:AddMessage L1683,
   CreateFont L1688
 
-## tests/harness.lua (719 lines)
+## tests/harness.lua (723 lines)
 Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the assertions. tools/runtests.py runs every test
   in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test. Globals set by the runner: CQL_ROOT (the add-on folder, forward...
 - **(top)** L1: T.test L6, T.AfterTest L13, T.ExpectErrors L26, T.TocFiles L31, T.Load L46 (inner: ns.Checks.Place L66, ns.Checks.Anchor L75, ns.Checks.Text
@@ -66,9 +66,9 @@ Test harness: registers tests, loads the add-on in TOC order on the stand-in API
 - **A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua)** L403: T.FakeMap L408 (inner: w.GetMapID L415, w.IsMaximized L418,
   w.GetHitRectInsets L421, never L435, w.walk L443, sc.GetWidth L454, sc.GetHeight L457, clamp L460, place L463, sc.reset L471, sc.make L476, sc.GetCanvasScale
   L490, sc.GetScaleForMinZoom L493, sc.GetScaleForMaxZoom L496, sc.IsAtMinZoom L499, sc.GetNormalizedHorizontalScroll L502, sc.GetNormalizedVerticalScroll L506,
-  setMap L511, w.userView L520, w.InstantPanAndZoom L523, w.HandleUserActionMaximizeSelf L526, SetCVar L543, C_Map.OpenWorldMap L547, w.deliver L551)
-- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L596: T.FakeQuestie L605 (inner: row L629,
-  db.QueryQuestSingle L637, db:GetNPC L645, db:GetObject L649, entity L653, xp:GetQuestLogRewardXP L708)
+  setMap L511, w.userView L520, w.InstantPanAndZoom L523, w.HandleUserActionMaximizeSelf L526, SetCVar L543, C_Map.OpenWorldMap L547, w.deliver L555)
+- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L600: T.FakeQuestie L609 (inner: row L633,
+  db.QueryQuestSingle L641, db:GetNPC L649, db:GetObject L653, entity L657, xp:GetQuestLogRewardXP L712)
 
 ### tests/test_abandon.lua (370 lines, 19 tests)
 abandon: our confirmation keeps its own quest, Accept rechecks everything, the toast and the move wait for the game to confirm the removal, item warnings,

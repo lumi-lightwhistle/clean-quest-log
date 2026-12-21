@@ -79,10 +79,11 @@ instance).
   `GetInfo(i).difficultyLevel`; the model holds it till the player's level changes (17 Dec; `Snapshot.lua`).
 
 ## Blizzard's world map, docked (12-15 Dec 2026)
-The first four are taint traps: each breaks the map or Esc.
+The first five are taint traps: each breaks the map or Esc.
 - Forever's log is the map's side panel `QuestMapFrame`. Only the game's secure code may shut it (no C API does;
   `C_Map.OpenWorldMap` only shows the map); our `HideUIPanel` doesn't taint but is refused in combat (13-15 Dec;
   `MapDockPanel.lua`).
+- `C_Map.OpenWorldMap` from add-on code is refused in combat (21 Dec; `D.SecureMap`).
 - Zooming, minimising or maximising the map from add-on code taints its canvas all session (so does a `SetCVar`
   it hears while shown); pins shown in combat call `SetPassThroughButtons` tainted (14, 17 Dec).
 - `PingQuestID` and a data provider's `PingPin` acquire pins from the calling code (14 Dec; `MapPing.lua`).

@@ -10,6 +10,7 @@ local L = ns.Layout
 local F = ns.F
 
 local shown -- the view PlaceSwap last showed (nil: none yet, as built)
+local headHidden = false -- the header's row hidden with the quest list (PlaceSwap)
 
 ----------------------------------------
 -- The view
@@ -36,16 +37,17 @@ end
 ----------------------------------------
 -- Opening and going back
 ----------------------------------------
--- Swap: the page takes the list's place (a no-op when it already shows). True when the panel moved.
+-- Swap: the page takes the list's place (a no-op when it already shows). True when the panel moved. The quest list
+-- hidden: it comes back with the page (UI/Frame/Mode.lua, round 40).
 function ns.OpenSwap(noDraw)
 	if ns.S.swapOpen then
-		return false
+		return ns.ShowListForQuest(noDraw)
 	end
 	ns.S.swapOpen = true
 	if F.search then
 		F.search:ClearFocus() -- the search box goes under the Back button's row
 	end
-	return relayout(noDraw)
+	return ns.ShowListForQuest(noDraw) or relayout(noDraw)
 end
 
 -- Back: the list again, the whole box, and the chain shut with the page (the user, 17 Dec 2026: the chain's drawer
@@ -205,10 +207,24 @@ local function placeBack(b)
 end
 
 -- The list and the page for the laid-out view (L.mmBox.swap). Nothing else changes while the view stays; Back and its
--- bar follow the list's side (Options: List side) while the page shows.
+-- bar follow the list's side (Options: List side) while the page shows. The quest list hidden (L.mmBox.hidden, round
+-- 40): the panel's list, page, bar and header row hide; shown again, the laid-out view shows as if built.
 function ns.PlaceSwap()
 	local view = L.mmBox and L.mmBox.swap
 	ns.RenderSwapBar() -- the tick box's look (a reset of the settings)
+	local hidden = L.mmBox and L.mmBox.hidden or false
+	if hidden ~= headHidden then
+		headHidden = hidden
+		F.listHead:SetShown(not hidden)
+	end
+	if hidden then
+		ns.StopSwapMotion()
+		F.list:Hide()
+		F.page:Hide()
+		F.pageStrip:Hide()
+		shown = nil
+		return
+	end
 	if view == shown then
 		if view == "page" and F.swapBack then
 			placeBack(F.swapBack)

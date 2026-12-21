@@ -447,6 +447,81 @@ T.test("a map locked in combat: the window back after the game shut it opens wit
 		T.eq(#refused, 0, table.concat(refused, ", "))
 	end)
 
+-- The game refuses C_Map.OpenWorldMap from add-on code in combat ("Interface action failed", taint.log 21 Dec 2026):
+-- the stub's map counts it in w.refused.
+T.test("opened in combat, the map not locked: no open of ours till combat ends, nothing refused; the map joins then",
+	function()
+		local ns, w = dockOpen()
+		local D, F = ns.MapDock, ns.F
+		ns.Hide()
+		WOW.NextFrame()
+		T.eq(w:IsShown(), false, "shut with the window")
+		-- the user's case: L in a fight, the map shut
+		WOW.playerMap = AZ_UI
+		local tiles = {}
+		for i = 1, 12 do
+			tiles[i] = 1000 + i
+		end
+		WOW.mapArt[AZ_UI] = { layer = { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 },
+			tiles = tiles }
+		local n = #w.opens
+		WOW.EnterCombat()
+		ns.Show()
+		WOW.NextFrame()
+		ns.RenderDrawer() -- any redraw in combat
+		WOW.NextFrame()
+		T.ok(ns.frame:IsShown(), "the window opens")
+		T.eq(w.refused or 0, 0, "none refused")
+		T.eq(#w.opens, n, "no open in combat")
+		T.eq(GetCVar("miniWorldMap"), "0", "the player's settings untouched")
+		T.eq(F.mmMap.note:GetText(), "The map joins once combat ends.")
+		-- a placeholder, not a blank slot: the player's zone, greyed, under the note on its plate (the user, 21 Dec)
+		local host = F.mmMap
+		local function art()
+			local on = 0
+			for _, t in ipairs(host.tiles or {}) do
+				on = on + (t:IsShown() and 1 or 0)
+			end
+			return on
+		end
+		T.eq(art(), 12, "the zone's art under it")
+		T.ok(host.plate and host.plate:IsShown(), "the note on its plate")
+		T.near(host.tiles[4]:GetWidth(), host:GetWidth() * (1002 - 768) / 1002, TOL, "the art's edge tiles cut to the slot")
+		T.near(host.tiles[1]:GetHeight() * 668 / 256, host:GetHeight(), TOL, "the art fills the slot")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.eq(#w.opens, n + 1, "opened once combat ends")
+		w.deliver()
+		w.deliver()
+		T.ok(D.Docked() and w:IsShown(), "docked")
+		T.eq(art(), 0, "the placeholder gone with the map in")
+		T.eq(host.plate:IsShown(), false)
+		-- the game's own map shown in combat (M), then L: docked at once, its map set once combat ends
+		ns.Hide()
+		WOW.NextFrame()
+		WOW.playerMap = nil -- the game shows the map it was asked for, not the player's
+		WOW.EnterCombat()
+		w.queue = { 947 }
+		w.deliver()
+		ns.Show()
+		WOW.NextFrame()
+		T.ok(D.Docked(), "docked in combat (moving it is allowed)")
+		T.eq(w.refused or 0, 0, "none refused")
+		n = #w.opens
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.ok(#w.opens > n, "its map set once combat ends")
+		T.eq(D.owed, nil)
+		-- closed with a map still owed: nothing set after
+		w.deliver()
+		WOW.EnterCombat()
+		D.Refresh(947)
+		T.ok(D.owed, "owed")
+		ns.Hide()
+		T.eq(D.owed, nil, "dropped with the dock")
+		WOW.LeaveCombat()
+	end)
+
 T.test("the dock follows: the game's panel layout moving it, a pick, combat, shut by the game, M, Esc", function()
 	local ns, w = dockOpen()
 	local F, D = ns.F, ns.MapDock
@@ -454,17 +529,22 @@ T.test("the dock follows: the game's panel layout moving it, a pick, combat, shu
 	w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0) -- UpdateUIPanelPositions
 	WOW.NextFrame()
 	T.eq(select(2, w:GetPoint(1)), F.mmMap, "put back in the slot next frame")
-	-- the user browsed to another map; the quest asked again (in combat too): its zone's map, the game's way
+	-- the user browsed to another map; the quest asked again in combat: its zone's map, the game's way, once combat
+	-- ends (the game refuses our open in combat)
 	local n = #w.opens
 	WOW.EnterCombat()
 	T.eq(#w.opens, n, "nothing at combat's start")
 	w.mapID = 947
 	D.key = nil
 	ns.RenderDrawer()
-	T.eq(#w.opens, n + 1)
+	WOW.NextFrame()
+	T.eq(#w.opens, n, "no open in combat")
+	T.eq(w.refused or 0, 0, "none refused")
+	WOW.LeaveCombat()
+	WOW.NextFrame()
+	T.eq(#w.opens, n + 1, "once combat ends")
 	T.eq(w.opens[n + 1].ui, AZ_UI)
 	w.deliver()
-	WOW.LeaveCombat()
 	-- the game sizes it (its own windowed size): back to the slot's size, the same slot so no fresh map
 	n = #w.opens
 	w:SetSize(702, 534)

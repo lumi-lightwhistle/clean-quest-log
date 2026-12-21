@@ -34,6 +34,13 @@ local TY = ns.Type
 -- edge on the fold button's; `tip`: the first-time help tip under the mouse, Blizzard's HelpTip sizes (`w` wide, text
 -- `text` wide from `textX`, `pad` added to the text's height; its arrow `arrowW` x `arrowH`, `overlap` into the box,
 -- `drop` below the mouse; `inset` from the panel's sides at least; its yellow x `close` square, `closeIn` in).
+-- `hide`: the quest list's hide arrow (round 40, the user's picks 21 Dec 2026; UI/Frame/Mode.lua) in the map's foot
+-- corner by the panel: Blizzard's spellbook page arrow `size` square (drawn so the arrow itself is 21, the red buttons'
+-- size: in game the art fills 70 % of its square), its centre `x` in from the map's side edge and `y` up from its foot; under it Blizzard's map corner
+-- shadow (MapCornerShadow-Right, `shadow` its size when the client gives none) in the corner, as Blizzard's own
+-- side-panel toggle has it.
+-- `rest`: the slot while the game's map isn't in it (combat, shut; UI/Frame/MapPlace.lua, the user 21 Dec 2026): the
+-- zone's art greyed to `dim`, the note on a plate of the map's ground at `a`, `padX` / `padY` round its text.
 L.mm = {
 	map = { w = 697, h = 465 },
 	panel = 330,
@@ -51,6 +58,8 @@ L.mm = {
 	swap = { back = { w = 84, h = 17 }, hint = { gap = 6, word = 3, glyph = 16 }, auto = { box = 14, tick = 17, gap = 4 },
 		tip = { w = 226, text = 190, textX = 15, pad = 31, arrowW = 53, arrowH = 21, overlap = 3, drop = 1, inset = 3,
 		close = 18, closeIn = 2 } },
+	hide = { size = 30, x = 12.5, y = 12.06, shadow = { w = 43.9, h = 40.6 } },
+	rest = { dim = 0.4, a = 0.8, padX = 16, padY = 9 },
 }
 
 L.SetHeadHeight(L.mm.head) -- both headers, the crumbs' fit and the window's height (Core/Widths.lua)
@@ -140,7 +149,10 @@ end
 -- ending as far past the panes as it starts before them), Map mode's height, the headers' row lifted (L.mm.lift), the
 -- title bar's cog and lock moved left of the maximise button (L.mm.max), then
 -- the panel (side "right": the map on the left, Blizzard's; "left": mirrored; opts.swap: "list" or "page", alone in
--- the panel) and the chain's box (opts.chain: "near", "far" or "tab").
+-- the panel) and the chain's box (opts.chain: "near", "far" or "tab"). opts.hidden: the quest list hidden (round 40,
+-- 21 Dec 2026): the panel and C1's seam go and the window is the map's own width, the frame flush with it both sides;
+-- the panel's boxes stay laid out (past the window's edge, not shown) for its return. The XP bar follows the width, its
+-- dividers a twentieth of the full bar apart either way (L.xpf.step: the user's "Same spacing", fewer when narrow).
 function L.SetMapLayout(opts)
 	opts = opts or {}
 	if not base then
@@ -152,8 +164,14 @@ function L.SetMapLayout(opts)
 		base.top = { sec = L.sec.top, y = L.head.y, line = L.head.topLine, trim = L.sec.c2 - L.sec.xr }
 	end
 	local left = opts.side == "left"
-	L.SetWidths(left and L.mm.panel or L.mm.map.w, left and L.mm.map.w or L.mm.panel, L.DEFAULT_WIDTHS.chain,
-		base.top.trim)
+	local function widths(panel)
+		L.SetWidths(left and panel or L.mm.map.w, left and L.mm.map.w or panel, L.DEFAULT_WIDTHS.chain, base.top.trim)
+	end
+	widths(L.mm.panel)
+	L.xpf.step = L.xpf.fill.bw / L.xpf.segs
+	if opts.hidden then
+		widths(-L.sec.seam) -- the panel and its seam's share gone: the map's edge on the window's
+	end
 	L.SetHeight(L.mm.height)
 	local T, lift = base.top, L.mm.lift
 	L.sec.top, L.head.y, L.head.topLine = T.sec - lift, T.y - lift, T.line - lift
@@ -163,6 +181,8 @@ function L.SetMapLayout(opts)
 	L.lock.x = X.x - X.gap - L.lock.w
 	L.cog.x = L.lock.x - X.gap - L.cog.w
 	placePanel(opts.side, opts.chain == "tab", opts.swap or "list")
+	L.mmBox.hidden = opts.hidden and true or false
+	L.mmBox.hide = L.MapHideBox()
 	L.mmChain = opts.chain or "near"
 	L.PlaceMapChain(L.MapChainBox(L.mmChain))
 end
@@ -175,5 +195,16 @@ function L.SetSwap(view)
 		return false
 	end
 	placePanel(B.side, B.chainTab, view)
+	L.mmBox.hidden, L.mmBox.hide = B.hidden, B.hide
 	return true
+end
+
+-- The hide arrow's box (L.mm.hide) in the map's foot corner on the panel's side, and the corner's shadow's.
+function L.MapHideBox()
+	local B, H = L.mmBox, L.mm.hide
+	local m, right = B.map, B.side == "right"
+	local cx = right and (m.x + m.w - H.x) or (m.x + H.x)
+	local cy = m.y + m.h - H.y
+	return { x = cx - H.size / 2, y = cy - H.size / 2, w = H.size, h = H.size, right = right,
+		corner = { x = right and (m.x + m.w) or m.x, y = m.y + m.h } }
 end

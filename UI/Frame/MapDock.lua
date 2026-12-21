@@ -20,8 +20,9 @@
 --              parked out of sight while docked (UI/Frame/MapDockPanel.lua), never shut from here.
 -- Kept from the game: Esc shuts the map and this window together, in one press (App/Keys.lua); M maximises it (this window steps aside), or with a windowed map shuts it;
 -- a map the game shuts (M, a panel) takes the window with it, as one piece. In combat the window never shows or hides the
--- map itself (HideUIPanel is refused then): closing the window leaves Blizzard's map open in its own place, its quest
--- panel still parked, and shuts it once combat ends.
+-- map itself (C_Map.OpenWorldMap and HideUIPanel are refused then): opened with the map shut, the window waits for
+-- combat's end to open it; closing the window leaves Blizzard's map open in its own place, its quest panel still
+-- parked, and shuts it once combat ends.
 -- This file: whether the map can dock, the CVars, the game's way to set the map, docking and putting it back (and
 -- away and back again for a pick, D.Cycle); the
 -- focus, the opening, the watch and the render are UI/Frame/MapDockWatch.lua's.
@@ -104,12 +105,27 @@ end
 ----------------------------------------
 -- Setting the map: always the game's own way in
 ----------------------------------------
--- The map the game shows for uiMapID (nil: the player's), set by the game's WORLD_MAP_OPEN on its way.
+-- The map the game shows for uiMapID (nil: the player's), set by the game's WORLD_MAP_OPEN on its way. Never in combat:
+-- the game refuses C_Map.OpenWorldMap from add-on code then ("Interface action failed", taint.log 21 Dec 2026); the
+-- last map asked for is owed (D.owed), set by the docked watch once combat ends (MapDockWatch.lua).
 function D.SecureMap(ui)
+	if ns.InCombat() then
+		D.owed = { ui = ui }
+		return
+	end
 	if ui then
 		C_Map.OpenWorldMap(ui)
 	else
 		C_Map.OpenWorldMap()
+	end
+end
+
+-- The docked watch, each frame: the map owed from combat, set once it ends (afresh, as D.Refresh does).
+function D.PayOwed()
+	local owed = D.owed
+	if owed and not ns.InCombat() then
+		D.owed = nil
+		D.Refresh(owed.ui)
 	end
 end
 
@@ -319,7 +335,7 @@ end
 -- panel): that place and size stay.
 function D.Release(asIs)
 	local s, w = D.saved, D.Map()
-	D.saved, D.size, D.canvas = nil, nil, nil
+	D.saved, D.size, D.canvas, D.owed = nil, nil, nil, nil
 	ns.MapMarks.Clear(true) -- our marks on the map go with it (UI/Frame/MapMarks.lua)
 	if not (s and w) then
 		return

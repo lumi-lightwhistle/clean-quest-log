@@ -1,7 +1,8 @@
 {
  "Login: load files + build every frame": {
-  "widget": 4428,
-  "api": 147
+  "widget": 4785,
+  "api": 159,
+  "raised": "21 Dec 2026: 21 Dec 2026, the user's asks: the hide-the-list arrow and its state (round 40), map icon clicks (MapClick.lua), the combat open's placeholder map"
  },
  "Warm-up after login (pre-draws the closed window)": {
   "widget": 3931,
@@ -54,12 +55,12 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 983,
+  "widget": 949,
   "api": 152,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 949,
+  "widget": 935,
   "api": 57
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
@@ -91,8 +92,8 @@
   "api": 272
  },
  "Wheel one notch on the list (+0.25 s glide)": {
-  "widget": 287,
-  "api": 5
+  "widget": 275,
+  "api": 3
  },
  "Wheel one notch on the page (+0.25 s glide)": {
   "widget": 24,
@@ -104,7 +105,7 @@
   "raised": "21 Dec 2026: the list down to the footer with no quest open (round 39): 26 rows drawn, not 24"
  },
  "Search: clear": {
-  "widget": 600,
+  "widget": 571,
   "api": 6,
   "raised": "21 Dec 2026: the list down to the footer with no quest open (round 39): 26 rows drawn, not 24"
  },
@@ -180,8 +181,9 @@
   "raised": "21 Dec 2026: shut from a page, the list is put back so the next open shows it"
  },
  "Map: login": {
-  "widget": 4430,
-  "api": 151
+  "widget": 4787,
+  "api": 163,
+  "raised": "21 Dec 2026: 21 Dec 2026, the user's asks: the hide-the-list arrow and its state (round 40), map icon clicks (MapClick.lua), the combat open's placeholder map"
  },
  "Map: warm-up after login": {
   "widget": 3932,
@@ -198,7 +200,7 @@
   "api": 46
  },
  "Map: select another quest (the map follows)": {
-  "widget": 1005,
+  "widget": 970,
   "api": 153,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
@@ -212,9 +214,9 @@
   "raised": "17 Dec 2026: no fade while docked (UI/Frame/MapDockSolid.lua): the release puts back each of the map's frames' ignore-parent-alpha and its frame buffer, once per close (25 frames in game), nothing per frame"
  },
  "Map: open again (the map docks again)": {
-  "widget": 593,
-  "api": 33,
-  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
+  "widget": 620,
+  "api": 39,
+  "raised": "21 Dec 2026: 21 Dec 2026, the user's asks: the hide-the-list arrow and its state (round 40), map icon clicks (MapClick.lua), the combat open's placeholder map"
  },
  "Map: a tracker's click on another quest, the window shut": {
   "widget": 1598,

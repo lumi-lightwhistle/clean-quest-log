@@ -7,6 +7,9 @@
 -- Per character (CleanQuestLogCharDB): `poiN` (the pick's count last applied to this character's Quest Objectives),
 -- `poiSet` (the value written then, "0" or "1") and `poiOwn` (true once the player changed Quest Objectives
 -- themselves: never written again, unless they pick here).
+-- Also the quest list hidden by the map corner's arrow (UI/Frame/Mode.lua; round 40, the user's picks 21 Dec 2026):
+-- `listHidden` (account-wide, true or unset), kept across a close, a reopen and a /reload as the window's place is; not
+-- a pick, so Reset to defaults keeps it.
 local _, ns = ...
 
 ns.MAP_CHOICES = { questie = true, bz = true, both = true }
@@ -22,6 +25,7 @@ function ns.ValidateMapChoice(db)
 	local n = db.mapChoiceN
 	db.mapChoiceN = db.mapChoice and type(n) == "number" and n >= 1 and math.floor(n) or (db.mapChoice and 1 or nil)
 	db.mapAsked = db.mapAsked == true or nil
+	db.listHidden = db.listHidden == true or nil -- shown unless true
 end
 
 function ns.ValidateMapChoiceChar(cdb)
@@ -63,4 +67,13 @@ end
 function ns.SaveCharPOI(n, set, own)
 	local cdb = ns.cdb
 	cdb.poiN, cdb.poiSet, cdb.poiOwn = n, set, own or nil
+end
+
+-- The quest list hidden (true) or shown.
+function ns.ListHidden()
+	return ns.db ~= nil and ns.db.listHidden == true
+end
+
+function ns.SaveListHidden(on)
+	ns.db.listHidden = on and true or nil
 end

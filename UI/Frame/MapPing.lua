@@ -356,8 +356,8 @@ function P.Pulse()
 			stop() -- the map, its zone or Questie's pins not in time (a lock in combat, a redock): no ping later
 			return
 		end
-		local ctx = ns.F.mapCtx
-		local ui = ctx and ctx.sel == P.sel and ctx.ui or nil
+		local ctx, map = ns.F.mapCtx, ns.MapDock.Map() -- P.here: a map click's pulse, on the map shown (MapClick.lua)
+		local ui = P.here and map and map:GetMapID() or ctx and ctx.sel == P.sel and ctx.ui or nil
 		local child, w = canvas(ui)
 		if child and now - (P.looked or 0) >= A.every then
 			local pin = ns.MapMarks.GamePin(w, P.sel) -- read only: its place (MapCanvasPinMixin:SetPosition's fields)
@@ -390,7 +390,7 @@ function ns.PulseQuest(id)
 	if P.mode then
 		stop()
 	end
-	P.mode, P.sel, P.ui, P.ready = "pulse", id, nil, q.ready or false
+	P.mode, P.sel, P.ui, P.ready, P.here = "pulse", id, nil, q.ready or false, nil
 	P.at, P.play, P.shown, P.looked = GetTime(), true, nil, nil -- its wait from the click: no pulse out of the blue
 	ns.MapMarks.Lift(1)
 	return true

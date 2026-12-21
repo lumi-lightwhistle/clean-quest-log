@@ -25,11 +25,12 @@ saved settings and their schema. This file (with Settings/MapChoice.lua, the map
   setter()) L355, ns.AutoChain (= getter()) L356, ns.SetAutoChain L359, ns.TipRightBackSeen L365, ns.SaveTipRightBack L369
 - **Reset to defaults (the settings window's foot)** L374: ns.ResetSettings L377
 
-## Settings/MapChoice.lua (66 lines)
+## Settings/MapChoice.lua (79 lines)
 the saved map-icons choice (the first-open question, App/MapChoice.lua; the user, 17 Dec 2026, docs/decisions/app.md "Map icons: the first-open question").
   Settings/ owns the saved variables: Settings.lua's load calls the two checks below, and the logic saves through the setters. Account-wide...
-- **Loading (from ns.LoadSettings, before db.schema is written)** L15: ns.ValidateMapChoice L17, ns.ValidateMapChoiceChar L27
-- **Getters and setters** L38: ns.MapChoice L41, ns.MapChoiceN L46, ns.MapAsked L51, ns.SaveMapChoice L56, ns.SaveCharPOI L63
+- **Loading (from ns.LoadSettings, before db.schema is written)** L18: ns.ValidateMapChoice L20, ns.ValidateMapChoiceChar L31
+- **Getters and setters** L42: ns.MapChoice L45, ns.MapChoiceN L50, ns.MapAsked L55, ns.SaveMapChoice L60, ns.SaveCharPOI L67, ns.ListHidden L73,
+  ns.SaveListHidden L77
 
 ## Settings/Ideas.lua (57 lines)
 the ideas (switches kept from the mock): the registry, what each re-applies and switching them live (the settings window's switches,

@@ -56,6 +56,7 @@ UI\Frame\MapDockSolid.lua
 UI\Frame\MapMarks.lua
 UI\Frame\MapPing.lua
 UI\Frame\MapDim.lua
+UI\Frame\MapClick.lua
 UI\Frame\MapAskArt.lua
 UI\Frame\MapAsk.lua
 UI\Header\TitleBar.lua

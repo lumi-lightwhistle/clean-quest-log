@@ -1,9 +1,10 @@
 -- Clean Quest Log: the selected quest's place for Map mode's map (moved from the drawn zone map, removed with Lumi's
 -- mode 14 Dec 2026): ns.MapContext (the zone the docked map shows, UI/Frame/MapDockWatch.lua; the picked place the
--- selection panel shows), and the breadcrumbs (ns.MapCrumbs, UI/Frame/Mode.lua). Places come from Logic.MapPlaces
--- (UI/Drawer/Map/MapRules.lua).
+-- selection panel shows), the breadcrumbs (ns.MapCrumbs, UI/Frame/Mode.lua) and the slot's placeholder map while the
+-- game's isn't in it (ns.RenderMapRest). Places come from Logic.MapPlaces (UI/Drawer/Map/MapRules.lua).
 local _, ns = ...
 local Logic = ns.Logic
+local L, C, U = ns.Layout, ns.C, ns.U
 
 ----------------------------------------
 -- A map's art (a dungeon with none shows on its entrance zone's map)
@@ -26,6 +27,63 @@ end
 
 local function hasArt(ui)
 	return artLayer(ui) ~= nil
+end
+
+----------------------------------------
+-- The map's slot at rest (UI/Frame/Mode.lua's band draw)
+----------------------------------------
+-- The slot at rest, while the game's map isn't in it (combat, shut, it can't open): the map it would show (the quest's
+-- on its page, else the player's), its art greyed and dimmed, under the note on a plate (the user, 21 Dec 2026: "a
+-- placeholder map ... dimmed or disabled", so it never reads as a blank or broken map). ui nil: none drawn.
+local function restTiles(host, ui, w, h)
+	local R = L.mm.rest
+	host.tiles = host.tiles or {}
+	for _, t in ipairs(host.tiles) do
+		t:Hide()
+	end
+	local info, tex = artLayer(ui)
+	if not info then
+		return
+	end
+	local tw, th = info.tileWidth, info.tileHeight or info.tileWidth
+	local cols = math.ceil(info.layerWidth / tw)
+	local kx, ky = w / info.layerWidth, h / info.layerHeight
+	for i, file in ipairs(tex) do
+		local x, y = ((i - 1) % cols) * tw, math.floor((i - 1) / cols) * th
+		local cw, ch = math.min(tw, info.layerWidth - x), math.min(th, info.layerHeight - y) -- the art's edge tiles cut
+		if cw > 0 and ch > 0 then
+			local t = host.tiles[i] or host:CreateTexture(nil, "BORDER")
+			host.tiles[i] = t
+			t:SetTexture(file)
+			t:SetTexCoord(0, cw / tw, 0, ch / th)
+			t:SetDesaturated(true)
+			t:SetVertexColor(R.dim, R.dim, R.dim)
+			t:ClearAllPoints()
+			t:SetPoint("TOPLEFT", host, "TOPLEFT", x * kx, -y * ky)
+			t:SetSize(cw * kx, ch * ky)
+			t:Show()
+		end
+	end
+end
+
+function ns.RenderMapRest(host, note, ctx)
+	local w, h = host:GetWidth(), host:GetHeight()
+	local page = ns.SwapOpen() and ctx and ctx.ui or nil
+	local want = note and table.concat({ note, tostring(page), w, h }, ":") or nil
+	if want ~= host.restFor then -- drawn again only when the note, the page's map or the slot's size changes
+		host.restFor = want
+		restTiles(host, note and (page or ns.MapDock.PlayerView().ui) or nil, w, h)
+	end
+	if note and not host.plate then -- made at the first note
+		local R = L.mm.rest
+		host.plate = host:CreateTexture(nil, "ARTWORK")
+		host.plate:SetColorTexture(C.mapBg[1], C.mapBg[2], C.mapBg[3], R.a)
+		host.plate:SetPoint("TOPLEFT", host.note, "TOPLEFT", -U(R.padX), U(R.padY))
+		host.plate:SetPoint("BOTTOMRIGHT", host.note, "BOTTOMRIGHT", U(R.padX), -U(R.padY))
+	end
+	if host.plate then
+		host.plate:SetShown(note ~= nil)
+	end
 end
 
 ----------------------------------------

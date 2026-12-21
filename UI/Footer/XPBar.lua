@@ -53,7 +53,8 @@ end
 
 -- Places the channel, the dividers (posts or hairlines), the text and the hit frame. The bar fills the footer section:
 -- the window's seam above and lip below are its frame (the user, 14 Dec 2026). The dividers are whole screen pixels
--- (ns.XPPixel), as the game draws them.
+-- (ns.XPPixel), as the game draws them, L.xpf.step apart (a twentieth of the bar with the quest list shown; narrower
+-- with it hidden, the same step: fewer, none within a pixel of the end; round 40, 21 Dec 2026).
 local function place(Y, px)
 	local f, P, X = ns.frame, L.xpf.fill, L.xpf
 	local T = X.post
@@ -64,10 +65,15 @@ local function place(Y, px)
 	ns.Place(Y.channel, f, P.x - k, P.y, bw + 2 * k, P.f)
 	local lines = ns.XPDividers() == "lines"
 	local d = T.div * px
+	local step = X.step or bw / X.segs
 	for i, post in ipairs(Y.posts) do
-		local x = P.x + bw * i / X.segs
+		local x = P.x + step * i
 		local dark, lit = Y.lines[i][1], Y.lines[i][2]
-		if lines then
+		if step * i > bw - px then
+			post:Hide()
+			dark:Hide()
+			lit:Hide()
+		elseif lines then
 			post:Hide()
 			ns.Place(dark, f, x - px / 2, P.y, px, P.f)
 			ns.Place(lit, f, x + px / 2, P.y, px, P.f)
