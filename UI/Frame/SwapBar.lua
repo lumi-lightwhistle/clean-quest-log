@@ -77,7 +77,10 @@ local function buildAuto(b)
 		GameTooltip_Hide()
 	end)
 	ns.ArmRightBack(a) -- on the quest's side: a right-click goes Back, as anywhere there
-	look(a)
+	ns.Paint(function()
+		a.key = nil
+		look(a)
+	end)
 end
 
 ----------------------------------------

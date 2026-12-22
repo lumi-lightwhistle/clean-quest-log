@@ -29,6 +29,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `chain-tabs.md`: the chain's tabs (Overview, Route, Rewards, XP & Rep) and the drawer's rounds.
 - `chain-overview.md`: the Overview tab's middle (the lead reward, Earlier rewards).
 - `settings.md`: the settings window and the cog menu.
+- `colours.md`: the looks, Settings > Colours, the smooth panels, how a new region takes a look's colours.
 - `app.md`: keys, Esc, the abandon popup, the first open, tracker redirects (all roads lead here).
 - `swap-motion.md`: Swap's open and back: the motion, the presses, the sounds.
 - `process.md`: process and everywhere: build plan, Questie bridge, working rules, cleanup, type scale, non-goals,
@@ -115,3 +116,4 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Reopening the log goes back to the list (21 Dec 2026): `frame.md`; `map-view.md`.
 - The tooltip's full-width bar and darker back (21 Dec 2026): `xp-bar.md`.
 - Hiding the quest list (21 Dec 2026): `frame.md`; `xp-bar.md` (the bar with the list hidden).
+- The colours and the smooth panels (round 44, part 1, 22 Dec 2026): `colours.md`; `page-rewards.md` (the plate's art).

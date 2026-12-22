@@ -39,14 +39,14 @@ F: tabsGroups, tabsH
   L153, K.ItemColour L161, item L172, K.Item (= item) L184, K.Reward L187, K.ItemName L196, K.ItemsTip L210, K.PlacesTip L224
 - **The tabs' height** L237: K.TabsHeight L241, K.PlaceStrip L257, K.BodyH L264
 
-## UI/Drawer/Panel/TrayTabs.lua (238 lines)
+## UI/Drawer/Panel/TrayTabs.lua (244 lines)
 the chain's tabbed panel. With a chain shown and nothing picked, the selection panel (Tray.lua) is four tabs: Overview, Route, Rewards and XP & rep
   (TrayLists.lua draws the last three in a scrolling body). The picked tab is db.chainTab; TrayOverview.lua draws the Overview, its content from...
 F: trayTabs, tabButtons, tabRule, tabLine, tabOver, tabOverPool, tabStrip, tabStripPool, tabArea, tabContent, tabListPool, tabThumb, tabGrip, tabWant, tabState,
   tabFor, tabTotal
 - **Building** L16: tabClick L18, tabEnter L22, tabLeave L26, tabOff L32, setTabOff L36, K.BuildTabs L42, K.HideCard L96, K.HideTabs L113
 - **The strip** L121: drawStrip L128
-- **Rendering** L164: tabData L167, K.RenderTabs L213
+- **Rendering** L164: tabData L167, ns.PlaceTabArea L212, K.RenderTabs L219
 
 ## UI/Drawer/Panel/TrayOverview.lua (251 lines)
 the chain panel's Overview tab (TrayTabs.lua shows it): the lead reward (round 42, Showcase), Earlier rewards and the number strip on the foot. Content from
@@ -63,19 +63,19 @@ the chain panel's list tabs: Route (a leg per move, beads on a rail), Rewards (a
 - **XP & rep** L155: bar L158, factionTip L180, drawGain L201
 - **Drawing a list tab** L255: K.DrawList L260
 
-## UI/Drawer/Panel/Tray.lua (369 lines)
+## UI/Drawer/Panel/Tray.lua (367 lines)
 the selection panel, a card at the foot of the chain pane. Its content comes from Logic.Tray and its layout from Logic.TrayLayout (DrawerRules.lua).
-F: tray, trayShade, trayCard, trayText, trayMeasure, trayRepLines, trayXPIcon, trayRule, trayChips, trayIcons, trayItemDiv, trayState, trayModel, trayLift
+F: tray, trayCard, trayText, trayMeasure, trayRepLines, trayXPIcon, trayRule, trayChips, trayIcons, trayItemDiv, trayState, trayModel, trayLift
 - **The quest's place** L13: insideOf L16
 - **Building** L26: ns.BuildTray L28
-- **Rendering** L67: colour L70, diffColour L76, put L88, K.TrayPut (= put) L96, newRepLine L99, renderCols L104, renderGoal L122, measureObj L139, cardHeight
-  L155, renderBadge L165, renderTitle L181, renderGives L197, rewardsBeside L216, rewardsInline L242, renderCard L268, trayInfo L303, chainCard L324,
-  ns.RenderTray L336
+- **Rendering** L66: colour L69, diffColour L75, put L86, K.TrayPut (= put) L94, newRepLine L97, renderCols L102, renderGoal L120, measureObj L137, cardHeight
+  L153, renderBadge L163, renderTitle L179, renderGives L195, rewardsBeside L214, rewardsInline L240, renderCard L266, trayInfo L301, chainCard L322,
+  ns.RenderTray L334
 
-## UI/Drawer/Panel/TrayMotion.lua (168 lines)
+## UI/Drawer/Panel/TrayMotion.lua (159 lines)
 the selection panel's motion (glide + fade). When what the panel shows changes, its top eases to the new height (1 - (1 - t)^3 over Layout tray.motion.dur s)
   while the scroll area ends at its seam; its words fade out over `fadeOut` s, the new ones are drawn and fade in over `fadeIn` (3p^2 -...
-F: traySeam, trayShadeOn, trayBox, traySeamY
-- **The seam and the shelf (the chain panel round 2, 14 Dec 2026)** L13: shelf L17
-- **Placing** L40: ns.PlaceTray L43, ns.ShiftTray L60
-- **The motion** L72: ease L78, setCard L82, tick L91, placeEnd L118, tickEnd L123, ns.TrayMotion L136
+F: traySeam, trayBox, traySeamY
+- **The seam (the chain panel round 2, 14 Dec 2026)** L13: seam L17
+- **Placing** L32: ns.PlaceTray L35, ns.ShiftTray L51
+- **The motion** L63: ease L69, setCard L73, tick L82, placeEnd L109, tickEnd L114, ns.TrayMotion L127

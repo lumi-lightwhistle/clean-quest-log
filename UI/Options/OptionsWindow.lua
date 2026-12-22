@@ -372,7 +372,7 @@ local function create()
 	buildScroll()
 	buildSide()
 	title, note = K.BuildBars(panel)
-	panel.nav, panel.title = nav, title
+	panel.nav, panel.title, panel.scroll = nav, title, scroll
 	hookShowHide(f)
 	ns.SetTreeLevel(panel, f:GetFrameLevel() + 12)
 end

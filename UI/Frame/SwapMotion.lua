@@ -182,6 +182,9 @@ local function finish()
 	shiftList(0)
 	shiftPage(0)
 	ns.SwapPressDone()
+	if view == "page" then
+		ns.Try("search dropped", ns.DropSearch) -- the list it filtered is out of sight (ns.PickQuest)
+	end
 end
 
 -- One frame: pos, the grounds and the slide all of the way on the curve; the outgoing writing in [0, seam] of its

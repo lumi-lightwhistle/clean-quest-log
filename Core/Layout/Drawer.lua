@@ -9,11 +9,10 @@ local L = ns.Layout
 -- Drawer: the chain pane, its rows, the selection panel
 ----------------------------------------
 -- The pane (over Map mode's map; L.PlaceMapChain moves it): the sub-header `sub` (labels `padL` / `padR` in), then
--- the scroll area, on the frame plate under a lighter shade than the window's (`shade`, top and foot; the chain panel
--- round 2, 14 Dec 2026: lighter steps over a darker shelf). The sub-header: "Quest chain" at `font`, "Step N of M" a
+-- the scroll area, on the smooth surface (UI/Frame/Surface.lua, round 44). The sub-header: "Quest chain" at `font`, "Step N of M" a
 -- size down at `sec`, on a darker band with a grey `rule` hairline under it, full in the middle and fading to both
 -- ends (the user, 14 Dec 2026). Boxes sit 2.5 left of the brief's (docs/decisions.md).
-L.wing = { x = 831.6, y = 30.7, w = 254.6, h = 504.5, shade = { 0.22, 0.32 },
+L.wing = { x = 831.6, y = 30.7, w = 254.6, h = 504.5,
 	sub = { h = 22, padL = 10, padR = 10, font = TY.body, sec = TY.small, shade = 0.5,
 		rule = { h = 0.556, a = 0.55 } }, wheel = 62 }
 -- A chain row: `h` high, `inset` in from each side, `y0` below the sub-header, `foot` after the last. Bead at `bead`;
@@ -34,7 +33,7 @@ L.chainBeads = { num = { size = 12, halo = 2.5, rail = 1.5, gap = 0, on = 3, off
 	off = 2, ahead = "ahead", route = 0.75, art = { done = "BeadDoneTick", cur = "BeadCurrentHalo",
 	ahead = "BeadLater" }, box = { done = 9.6, cur = 14.4, ahead = 9.6 } } }
 -- The selection panel: on a chain `h` high (`min` at least), its foot on sec.b0, a `seam` above it (the window's gold
--- seam, turned) and the plate under the `shelf` shade (top, foot: darker than the steps'). Rows `padL` / `padR` in;
+-- seam, turned), on the pane's own surface. Rows `padL` / `padR` in;
 -- `base`: per-unit drop of a smaller font to share a baseline. Each line: top `y`, advance `adv`, sizes from the type
 -- scale: `badge` (status at the right), `title` (Morpheus; `long` is cut), `sub` "who · where", `chip`s (`between`
 -- apart), `rule` (`fade` of its width, a black line `under`), `gives` (XP icon `iconGap`), `item`s (`gap` apart; money
@@ -47,7 +46,7 @@ function L.TrayFoot()
 	return L.trayFoot or L.sec.b0
 end
 
-L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR = 10, foot = 6, seam = 3.4, shelf = { 0.32, 0.58 },
+L.tray = { x = 831.6, y = 419.2, w = 254.6, h = 133, min = 120, padL = 10, padR = 10, foot = 6, seam = 3.4,
 	base = 0.8, motion = { dur = 0.2, fadeOut = 0.07, fadeIn = 0.25 },
 	badge = { y = 8, adv = 13, font = TY.tag, status = TY.small },
 	-- A pick's close X: `size` square at the badge line's right, `gap` before the level.

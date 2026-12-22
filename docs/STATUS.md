@@ -1,6 +1,6 @@
 # Status
 
-Hand-over: 3 KB, lines of 160 characters at most. Updated 21 Dec.
+Hand-over: 3 KB, lines of 160 characters at most. Updated 22 Dec.
 
 ## Map mode: on `main` (#2 5d40adc; 71e0242 the maximise arrow). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - Built and checked in game (12-17 Dec): every part, each in its `docs/decisions/` file.
@@ -11,7 +11,7 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 21 Dec.
 ## Check fixes (21 Dec): cf960e0, 640ceba
 - Parallel sessions in one checkout: `sync_game.py --apply PATH ...` / `--verify PATH ...`; `prereview.py --read-only`.
 
-## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`
+## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `43-links-reimagined`, `44-ui-polish`
 
 ## 21 Dec, the user's asks: all built, in game, committed
 - fd3d945 page footer (round 39): one red button bar flush under the page, only with a page; item icons 32.
@@ -29,7 +29,12 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 21 Dec.
 - Chain tabs: whole tab clickable, Rep one total, level 60 stone bar (`chain-overview.md`); in game; not there: a Loss box.
 
 - Page links (round 42, closed; `decisions/page-links.md`): the turn-in in the words, the chain line a raised plate.
+- Search clears on close, on opening a quest and on Back (22 Dec; `decisions/header.md`): in game; not there: in combat, a map icon, the row menu.
 
 ## Next
-- A second look at the page links: a reimagined playground is being designed; no code until the user picks.
+- Page links reimagined (round 43): a calmer star chart (five layouts) awaits the user's pick; no code until then.
+  https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU, tab "Round 9".
+- Whole-window polish (round 44, Iteration 8 OK'd 22 Dec): `44-ui-polish/BUILD-PLAN.md`, one part a session.
+  Part 1, colours (`decisions/colours.md`): in game, committed; not there: clicks on looks, swatches, sliders and the
+  colour picker (its last fix is offline only). Next: part 2, the quest chain.
 - The user's review of all of Map mode. Push only when asked.

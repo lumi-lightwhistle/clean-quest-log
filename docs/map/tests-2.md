@@ -54,11 +54,29 @@ check: /cql check and /cql check <questID> run without errors offline, print the
 - L87 the slash command prints it
 - L105 a missing atlas and a missing global string fail
 
-### tests/test_cover.lua (233 lines, 2 tests)
+### tests/test_colours.lua (542 lines, 14 tests)
+colours (round 44, docs/decisions/colours.md): the looks' rules (Core/LookRules.lua, Core/LookColors.lua), what is saved (Settings/Looks.lua), the painters
+  (Core/Paint.lua) and Settings > Colours (UI/Options/OptionsColours.lua). The heart of it: a look put on while the window is open leaves...
+- L113 a look put on while " .. state .. " shows: every object as a fresh session in it has it
+- L120 the same on each chain tab, with the chain as a tab, the log on the left, your zone first and thin dividers
+- L136 Copper changes nothing: every colour as Core/Colors.lua writes it, the game's art as it is
+- L164 the game's art tinted keeps the look's hue: a bright gold isn't cut off to green (in game, 22 Dec 2026)
+- L188 the grey lines (CapLine, GoldSeam) are tinted wherever they are drawn: none is left white
+- L206 every look: light words stand out on its panels, its gold and greens too; the page's inks on the parchment
+- L232 your own colour is eased to where words read: a dark gold lighter, a bright panel darker; a good one kept
+- L243 quest names: the game's colours, or softer ones that say the same
+- L253 level only and one gold: the name cream or gold, its [level] coloured inside it; ready ones green, selected white
+- L298 a look saved, the default unsaved; a change makes My mix, which remembers the look and goes when it is that again
+- L351 any colour of your own is worn and survives a login, however dark or bright; an error in one never stops it
+- L378 odd saved looks are held to what there is
+- L442 the Colours page: a tile wears its look, a swatch makes My mix with a dot on what the look had, back again
+- L473 your own colour: the game's picker, worn as you move; Okay keeps it, Cancel puts back what was; a look closes it
+
+### tests/test_cover.lua (239 lines, 2 tests)
 cover: every pair of values of every setting (the picks and sliders of Settings/Settings.lua, each idea on or off, Questie there or not) in a few rows that
   tools/make_cover.py writes below; each row goes through one session as a user would: open, another quest, the game's events, the wheel, a...
 - L184 [built] ("settings cover
-- L198 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
+- L199 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
 
 ### tests/test_details.lua (679 lines, 21 tests)
 details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the
@@ -89,40 +107,3 @@ details: the page's text and rewards are final (cached) only when confirmed, nam
 dispatch: what each event with more than one handler does, in order (docs/history/RESTRUCTURE-PLAN.md 5.1). The add-on loads with every ns.On registration
   recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and...
 - L222 each event with more than one handler: the calls, in order, as recorded at R2
-
-### tests/test_errors.lua (726 lines, 33 tests)
-errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.CallOut): an error costs only the step it happens in. It is kept (the last 8, the
-  latest seen first, one per area and message, a repeat counted), sent to the game's error handler (an area's at most once in 10 s) and...
-- L65 a pane's error during an open: Esc and the tick armed, the rest drawn, the error kept, sent once, listed
-- L101 the levels failing at the open's start: Esc's catcher shown, the tick started, the rest drawn
-- L114 the tick's error: kept and counted, and the tick goes on
-- L131 one handler's error on an event: the next handler still runs, the error kept under the event
-- L147 the hub: each handler gets the event's arguments, nils kept, through an event fired from a handler
-- L175 a repeat moves to the front; an area's new messages reach the error handler at most once in 10 s
-- L202 the window's raise failing once: kept, and the next raise works
-- L211 the chain panel's draw failing: kept, and its flag cleared
-- L224 the wheel's glide failing: one record, the pane at its target, the glider stopped
-- L249 a glide's end after an error: a pane that fails again passed by, one record; a pane drawn meanwhile kept
-- L283 the search well's motion failing: one record, the well at its full width
-- L307 the search well's close failing at every frame: the well hidden, the button back, the error kept
-- L330 Swap's motion failing: one record, the page open and whole
-- L346 Swap's motion failing in its own end: the end drawn still, the presses let go
-- L366 the chain panel's motion failing: one record, the panel at its new height, its new words drawn and whole
-- L387 the chain panel's motion failing at each placing: its new words still drawn and whole
-- L419 the map's watch: a placing error still raises the stack and syncs the marks; a watch error, the watch goes on
-- L448 the turn-in's ping failing: one record, the mark let go, its watch stopped
-- L462 the turn-in's ping failing at its first look: kept as the ping's, the click unharmed
-- L480 a tracker click's pulse failing: kept as the ping's, the pulse let go, the marks still synced
-- L500 a tracker click's pulse whose glow fails: the pulse let go, once
-- L531 a scroll bar's hover watch failing: one record, the watch stopped, the bar left showing
-- L546 a scroll bar's drag failing: one record, the drag let go
-- L559 the XP bar's tooltip failing as the pointer enters: kept, the enter unharmed, the follow goes on
-- L570 the toast's fade failing: one record, that toast gone, the next one fades in
-- L584 a guarded driver whose stop fails too: both kept, its OnUpdate gone, nothing thrown
-- L604 a settings slider's drag failing at the press: kept, the press unharmed, the drag let go
-- L632 the item index failing: one record, no index (as with no item API), its driver hidden and stopped
-- L645 the chain panel's draw failing as the index ends: the index kept, the error kept
-- L659 a chain read that fails: kept under chain, not only no chain; a read in the snapshot: kept under snapshot
-- L670 calls into other add-ons that fail: counted by add-on on the check's Questie line, the results as pcall's
-- L689 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
-- L717 a build that failed at login: the check lists its error under the window's line

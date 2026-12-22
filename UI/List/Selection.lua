@@ -56,18 +56,15 @@ function ns.RestoreSelection()
 end
 
 function ns.RevealZone(zone)
-	local S = ns.S
-	if (S.q or "") ~= "" then
-		S.qShut[zone] = nil
-	else
-		ns.cdb.closed[zone] = nil
-	end
+	ns.cdb.closed[zone] = nil
 end
 
+-- Up / Down: the next quest among the rows shown; then a search goes, as when a quest is opened (the user, 22 Dec 2026).
 function ns.MoveSelection(dir)
 	local id = Logic.Move(ns.rows or {}, ns.S.sel, dir)
 	if id and id ~= ns.S.sel then
 		ns.SelectQuest(id)
+		ns.CloseSearch()
 	end
 end
 
@@ -76,6 +73,9 @@ end
 function ns.SetSearch(text)
 	local S = ns.S
 	local raw = (text or ""):match("^%s*(.-)%s*$")
+	if raw == "" and S.q == "" then
+		return -- no search before or after: the list stays where it is scrolled
+	end
 	S.qRaw = raw
 	S.q = raw:lower()
 	wipe(S.qShut)

@@ -14,7 +14,7 @@ local U = ns.U
 ----------------------------------------
 -- On the border, over the NineSlice: the template's frames and ours (F keys), those that exist.
 local OVER_TEMPLATE = { "TitleContainer", "PortraitContainer", "CloseButton" }
-local OVER_F = { "ring", "chrome", "toast", "cog", "lock", "maxBtn", "arrow" }
+local OVER_F = { "ring", "chrome", "toast", "cog", "lock", "maxBtn", "arrow", "maxCover" }
 
 local function overBorder(f)
 	local out = {}

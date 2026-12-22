@@ -46,8 +46,14 @@ function K.SetBead(t, fs, B, s, n, parent, cx, cy, scale)
 	scale = scale or 1
 	local box = B.box[s] * scale
 	ns.Media(t, B.art[s])
-	t:SetDesaturated(false)
-	t:SetVertexColor(1, 1, 1, 1)
+	if s == "done" then
+		ns.TintDone(t)
+	elseif s == "cur" then
+		ns.TintGold(t)
+	else
+		t:SetDesaturated(false)
+		t:SetVertexColor(1, 1, 1, 1)
+	end
 	ns.Place(t, parent, cx - box / 2, cy - box / 2, box, box)
 	t:Show()
 	if not fs then

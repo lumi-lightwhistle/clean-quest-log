@@ -113,11 +113,12 @@ end
 local function fadeLine(parent, layer)
 	local g = C.hereName
 	local halves = {}
-	for i, side in ipairs({ "LEFT", "RIGHT" }) do
+	for i = 1, 2 do
 		local t = parent:CreateTexture(nil, layer)
 		t:SetColorTexture(1, 1, 1, 1)
-		ns.Gradient(t, "HORIZONTAL", g[1], g[2], g[3], i == 1 and 0 or 1, g[1], g[2], g[3],
-			i == 1 and 1 or 0)
+		ns.Paint(function()
+			ns.Gradient(t, "HORIZONTAL", g[1], g[2], g[3], i == 1 and 0 or 1, g[1], g[2], g[3], i == 1 and 1 or 0)
+		end)
 		halves[i] = t
 	end
 	return halves
@@ -126,9 +127,11 @@ end
 -- The wash (the block's rows and the room above its line) and the line `padA` above `foot`, both list-wide, on `on`.
 local function look(on)
 	local W, g = C.hereWash, C.hereName
-	local wash = on:CreateTexture(nil, "BACKGROUND", nil, -5) -- over the list's art (-6), under the rows
+	local wash = on:CreateTexture(nil, "BACKGROUND", nil, -5) -- over the list's surface (-8 to -6), under the rows
 	wash:SetColorTexture(1, 1, 1, 1)
-	ns.Gradient(wash, "VERTICAL", g[1], g[2], g[3], W[1] * W[2], g[1], g[2], g[3], W[1])
+	ns.Paint(function()
+		ns.Gradient(wash, "VERTICAL", g[1], g[2], g[3], W[1] * W[2], g[1], g[2], g[3], W[1])
+	end)
 	return { wash = wash, line = fadeLine(on, "BACKGROUND") }
 end
 
@@ -164,8 +167,7 @@ local function build()
 	p:SetFrameLevel(holder:GetFrameLevel() + p.raise)
 	p:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
 	p:EnableMouse(true) -- the rows under it take no hover or click
-	p.bg = p:CreateTexture(nil, "BACKGROUND", nil, -6) -- the list's own art at this place
-	p.bg:SetPoint("TOPLEFT", p, "TOPLEFT", 0, 0)
+	p.bg = ns.Surface(p, "BACKGROUND", -8, true) -- the list's own surface at this place
 	p.look = look(p)
 	p.shadow = p:CreateTexture(nil, "ARTWORK")
 	p.shadow:SetColorTexture(1, 1, 1, 1)
@@ -173,6 +175,11 @@ local function build()
 	p.shadow:SetPoint("TOPLEFT", p, "BOTTOMLEFT", 0, 0)
 	p.shadow:SetPoint("TOPRIGHT", p, "BOTTOMRIGHT", 0, 0)
 	p.rows = {}
+	ns.Paint(function()
+		for _, row in ipairs(p.rows) do
+			row.memo = nil
+		end
+	end)
 	p:Hide()
 	F.listHeld = p
 	return p
@@ -241,11 +248,11 @@ function K.DrawHeld()
 		return
 	end
 	local H, top = L.here, inset()
-	local key = K.heldH .. "/" .. L.list.w .. "/" .. top .. "/" .. L.row.h
+	local key = table.concat({ K.heldH, L.list.w, L.list.h, top, L.row.h }, "/")
 	if p.key ~= key then
 		p.key = key
 		p:SetSize(U(L.list.w), U(top + K.heldH))
-		K.CutArt(p.bg, 0, top + K.heldH, L.list.w)
+		K.CutArt(p.bg, 0, top + K.heldH, L.list.w, 0)
 		placeLook(p.look, p, 0, n)
 		p.shadow:SetHeight(U(H.shadow))
 	end
@@ -341,13 +348,17 @@ function ns.BuildHereSwitch()
 	b.fill = b:CreateTexture(nil, "BACKGROUND")
 	b.fill:SetAllPoints(b)
 	b.fill:SetColorTexture(1, 1, 1, 1)
-	ns.Gradient(b.fill, "VERTICAL", g[1], g[2], g[3], C.hereSwitch[1], g[1], g[2], g[3], C.hereSwitch[2])
+	ns.Paint(function()
+		ns.Gradient(b.fill, "VERTICAL", g[1], g[2], g[3], C.hereSwitch[1], g[1], g[2], g[3], C.hereSwitch[2])
+	end)
 	b.lit = b:CreateTexture(nil, "BACKGROUND", nil, 1)
 	b.lit:SetAllPoints(b)
-	local hc = C.searchHover
-	b.lit:SetColorTexture(hc[1], hc[2], hc[3], L.pageHead.map.hover[2])
+	ns.PaintSolid(b.lit, C.searchHover, L.pageHead.map.hover[2])
 	b.lit:Hide()
 	b.edge = ns.InnerLine(b, E[1], E[2], E[3], C.hereEdgeA, "BORDER")
+	for _, e in ipairs(b.edge) do
+		ns.PaintSolid(e, E, C.hereEdgeA)
+	end
 	b.arrow = b:CreateTexture(nil, "ARTWORK")
 	b.arrow:SetTexture(ARROW)
 	b.arrow:SetRotation(-math.pi / 2)

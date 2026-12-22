@@ -186,6 +186,9 @@ local function onHide()
 	if F.search and F.search:HasFocus() then
 		F.search:ClearFocus()
 	end
+	if not ns.frame:IsShown() then -- shut, not a hidden UI (Alt+Z): reopened with no search (the user, 22 Dec 2026)
+		try("search dropped", ns.DropSearch)
+	end
 	ns.MapDock.Close() -- Map mode's docked map: back in its place, shut (UI/Frame/MapDock.lua)
 	try("list again", ns.ShutSwapWithWindow) -- reopened on the list, never a page left open
 	play("IG_QUEST_LOG_CLOSE")
@@ -257,7 +260,7 @@ end
 ----------------------------------------
 -- OpenQuest
 ----------------------------------------
--- True only when the quest is in the log and is now selected and shown (the window opens, a hiding search is cleared).
+-- True only when the quest is in the log and is now selected and shown (the window opens, a search goes: ns.PickQuest).
 -- The quest is picked before the window shows, so a shut window's first draw is the quest's: one draw, and the docked
 -- map opened at its zone, not the last quest's first (a tracker's click: about 50 ms less in game, 16 Dec 2026).
 function ns.OpenQuest(questID)
@@ -274,15 +277,11 @@ function ns.OpenQuest(questID)
 	if not (ns.M and ns.M.byId[questID]) then
 		return false
 	end
-	local q, S = ns.M.byId[questID], ns.S
-	if (S.q or "") ~= "" and not ns.Logic.SearchHit(q, S.q) then
-		ns.ClearSearch()
-	end
-	ns.RevealZone(q.zone)
+	ns.RevealZone(ns.M.byId[questID].zone)
 	local ok = ns.PickQuest(questID, true) -- shut: the selection and Swap's view only (no draw while hidden)
 	ns.listReveal = ok and not ns.frame:IsShown() or nil
 	ns.Show()
-	ok = ok and S.sel == questID and ns.frame:IsShown() and true or false
+	ok = ok and ns.S.sel == questID and ns.frame:IsShown() and true or false
 	if ok then
 		ns.PulseQuest(questID) -- a tracker's click: its place found on the docked map (UI/Frame/MapPing.lua)
 	end

@@ -70,11 +70,11 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 		return n
 	end
 	T.ok(F.tray:GetFrameLevel() > deepest(F.drawer), "the panel over the whole pane")
-	-- the chain panel round (14 Dec 2026): a bronze line on the drawer's three open sides, over the panel; a shadow
+	-- the chain panel round (14 Dec 2026): a metal line on the drawer's open sides, over the panel; a shadow
 	T.ok(F.mmEdge:IsShown() and F.mmEdge:GetFrameLevel() > deepest(F.tray), "the drawer's edge, over the panel")
 	-- round 2: flush under the header (no top line, a tuck shade); a foot line short of the footer, else the tuck
 	T.eq(F.mmEdge.top, nil, "no line under the header")
-	T.ok(F.mmEdge.tuckTop:IsShown() and F.mmEdge.side:IsShown())
+	T.ok(F.mmEdge.tuckTop:IsShown() and F.mmEdge.side[1]:IsShown() and F.mmEdge.side[2]:IsShown())
 	T.eq(F.mmEdge.foot:IsShown(), not F.mmEdge.tuckFoot:IsShown())
 	T.ok(F.traySeam and F.traySeam:IsShown(), "the window's gold seam between the steps and the tabs")
 	T.ok(F.mmShadow.side:IsShown(), "its shadow on the map side")

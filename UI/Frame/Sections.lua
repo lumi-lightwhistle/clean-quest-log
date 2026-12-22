@@ -1,6 +1,5 @@
 -- Clean Quest Log: the window's sections: the gold seams between the list, the page, the page's button strip and the
--- XP footer; over C1 in the headers' row, their join (a grey groove); the frame plate under its shade (ns.PlateSection: the
--- chain pane's and the selection panel's); the strip's dark fill. The boxes are Layout §Sections.
+-- XP footer; over C1 in the headers' row, their join (a grey groove); the strip's dark fill. The boxes are Layout §Sections.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -11,36 +10,18 @@ local W8 = "Interface\\Buttons\\WHITE8X8"
 local U = ns.U
 
 ----------------------------------------
--- Helpers: a black shade fading between two alphas; a seam
+-- A seam
 ----------------------------------------
-local function shade(tex, topA, bottomA)
-	tex:SetTexture(W8)
-	ns.Gradient(tex, "VERTICAL", 0, 0, 0, bottomA, 0, 0, 0, topA)
-end
-
 -- One gold seam over the box (x0, y0)-(x1, y1) in window units; the GoldSeam profile is turned for a horizontal one.
 local function seam(parent, x0, y0, x1, y1, horizontal)
 	local t = parent:CreateTexture(nil, "OVERLAY")
-	ns.Media(t, "GoldSeam")
+	ns.Media(t, "GoldSeam") -- grey, the gold white
+	ns.PaintVertex(t, C.seam)
 	ns.Place(t, ns.frame, x0, y0, x1 - x0, y1 - y0)
 	if horizontal then
 		t:SetTexCoord(0, 0, 1, 0, 0, 1, 1, 1)
 	end
 	return t
-end
-
--- The frame plate on a section w x h units, cropped at its own scale from its top-left, under a black shade (30 % at
--- the top to 42 % at the foot). Returns the plate and the shade.
-function ns.PlateSection(frame, w, h)
-	local P = L.plate
-	local plate = frame:CreateTexture(nil, "BACKGROUND")
-	ns.Media(plate, "SectionPlate")
-	plate:SetAllPoints(frame)
-	plate:SetTexCoord(L.PlateCoords(w, h))
-	local dark = frame:CreateTexture(nil, "BORDER")
-	dark:SetAllPoints(frame)
-	shade(dark, P.shadeTop, P.shadeBottom)
-	return plate, dark
 end
 
 ----------------------------------------
@@ -63,9 +44,10 @@ local function buildJoin(parent)
 	local j = CreateFrame("Frame", nil, parent)
 	j.fill = j:CreateTexture(nil, "BACKGROUND")
 	j.fill:SetTexture(W8)
-	ns.SetGradient(j.fill, C.headTop, C.headBottom)
+	ns.PaintGradient(j.fill, C.headTop, C.headBottom)
 	j.line = j:CreateTexture(nil, "BORDER")
 	ns.Media(j.line, "CapLine")
+	ns.PaintVertex(j.line, C.capLine)
 	j.groove, j.lip = grooveLine(j, C.headGroove), grooveLine(j, C.headLip)
 	return j
 end
@@ -123,7 +105,7 @@ function ns.BuildSections()
 	local fill = strip:CreateTexture(nil, "BACKGROUND")
 	fill:SetTexture(W8)
 	fill:SetAllPoints(strip)
-	ns.SetGradient(fill, C.stripTop, C.stripBottom)
+	ns.PaintGradient(fill, C.stripTop, C.stripBottom)
 
 	-- The seams, on their own frame above the panes (ns.ApplyLevels): C1 (under the headers' row, its join over it)
 	-- and the footer's top.

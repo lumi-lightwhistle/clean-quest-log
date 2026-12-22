@@ -194,7 +194,8 @@ for i, row in ipairs(ROWS) do
 end
 
 -- A setting added after the rows were written is in none of them: the rows need writing again. The settings: the
--- fields Reset to defaults clears (ns.ResetSettings), and each idea.
+-- fields Reset to defaults clears (ns.ResetSettings), and each idea; the look and the mix are colours alone, drawn in every
+-- look by tests/test_colours.lua.
 T.test("the cover's rows hold every setting and every idea (else run python tools/make_cover.py)", function()
 	local ns = T.Load()
 	local db, fields = ns.db, {}
@@ -206,6 +207,11 @@ T.test("the cover's rows hold every setting and every idea (else run python tool
 	end })
 	ns.ResetSettings()
 	ns.db = db
+	for i = #fields, 1, -1 do
+		if fields[i] == "look" or fields[i] == "lookMix" then
+			table.remove(fields, i)
+		end
+	end
 	table.sort(fields)
 	T.ok(#fields > 15, "fixture: the settings found")
 	local missing = {}

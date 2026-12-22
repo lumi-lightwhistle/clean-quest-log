@@ -20,6 +20,7 @@ function ns.BuildTitleBar(f, face)
 	local title = f.TitleContainer and f.TitleContainer.TitleText
 	if title then
 		title:SetTextColor(C.titleText[1], C.titleText[2], C.titleText[3])
+		ns.PaintText(title, C.titleText)
 		title:ClearAllPoints()
 		title:SetPoint("TOP", f, "TOP", 0, -U(L.title.y))
 	end
@@ -40,6 +41,7 @@ function ns.BuildTitleBar(f, face)
 		ns.ButtonArt(close, "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
 		ns.ButtonArt(close, "SetDisabled", "RedButton-Exit-Disabled",
 			"Interface\\Buttons\\UI-Panel-MinimizeButton-Disabled")
+		ns.TitleButton(close, "GlyphClose", L.cog.glyph)
 		ns.PlaceBox(close, f, L.close)
 		close:SetScript("OnClick", function()
 			ns.Hide()

@@ -72,6 +72,33 @@ local function buildMax(f)
 	end)
 	b:SetScript("OnLeave", GameTooltip_Hide)
 	b:SetScript("OnClick", bigMap)
+	ns.TitleButton(b, "GlyphMax", L.cog.glyph)
+end
+
+-- While the map is docked Blizzard's own button stands there (F.arrow, lent: UI/Frame/MapDockPanel.lua). In a look whose
+-- buttons aren't the game's, ours is drawn over it and its art is clear; its clicks stay its own.
+function ns.CoverArrow()
+	local on = F.arrow ~= nil and C.art.btn ~= nil
+	if F.arrow then
+		F.arrow:SetAlpha(on and 0 or 1)
+	end
+	F.maxCover:SetShown(on)
+end
+
+local function buildCover(f)
+	local c = CreateFrame("Frame", nil, f)
+	F.maxCover = c
+	c.raise = 4 -- over the lent frame's buttons
+	c:SetAllPoints(F.maxBtn)
+	c:EnableMouse(false)
+	local set = ns.TitleArt(c, "GlyphMax", L.cog.glyph)
+	c:SetScript("OnUpdate", function() -- shown only over a lent one, in such a look
+		local b = F.arrow and F.arrow.MaximizeButton
+		if b then
+			set(b:GetButtonState() == "PUSHED", b:IsMouseOver())
+		end
+	end)
+	ns.Paint(ns.CoverArrow)
 end
 
 -- The maximise button right beside the close box (Layout mm.max: L.SetMapLayout puts the lock and cog left of it).
@@ -273,7 +300,7 @@ local function buildMapMode()
 	host:EnableMouse(true)
 	local bg = host:CreateTexture(nil, "BACKGROUND")
 	bg:SetAllPoints(host)
-	bg:SetColorTexture(C.mapBg[1], C.mapBg[2], C.mapBg[3], 1)
+	ns.PaintSolid(bg, C.mapBg)
 	host.note = ns.Text(host, L.head.font, C.headLabel)
 	host.note:SetPoint("CENTER", host, "CENTER", 0, 0)
 	host.note:Hide()
@@ -283,6 +310,7 @@ local function buildMapMode()
 	buildBand(f)
 	ns.BuildMapChain(f) -- UI/Frame/MapChain.lua
 	buildMax(f)
+	buildCover(f)
 	buildHide()
 	ns.ApplyLevels()
 	ns.LevelMapOver()

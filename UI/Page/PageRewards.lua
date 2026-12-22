@@ -131,6 +131,7 @@ function K.MAKE.medals(content)
 	end
 	m.ring = m:CreateTexture(nil, "OVERLAY")
 	m.ring:SetTexture(MEDIA .. "MedalRing")
+	ns.PaintLine(m.ring)
 	m.ring:SetPoint("TOPLEFT", m, "TOPLEFT", 0, 0)
 	m.ring:SetSize(U(RW.medal.d), U(RW.medal.d))
 	m.text = ns.Text(m, RW.medal.fig, C.ink, nil, "OVERLAY", false)

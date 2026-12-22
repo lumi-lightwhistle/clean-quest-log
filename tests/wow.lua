@@ -284,6 +284,9 @@ end
 function methods:IsMouseEnabled()
 	return self._mouse
 end
+function methods:GetButtonState()
+	return self._state or "NORMAL"
+end
 function methods:IsMouseOver()
 	return WOW.mouseOver[self] and true or false
 end

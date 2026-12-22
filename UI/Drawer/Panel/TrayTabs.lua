@@ -57,7 +57,7 @@ function K.BuildTabs(card)
 		F.tabButtons[i] = b
 	end
 	F.tabRule = K.MakeRule(tabs)
-	F.tabLine = ns.Solid(tabs, "ARTWORK", C.gold[1], C.gold[2], C.gold[3], 1, 2)
+	F.tabLine = ns.PaintSolid(tabs:CreateTexture(nil, "ARTWORK", nil, 2), C.gold)
 	local over = CreateFrame("Frame", nil, tabs)
 	F.tabOver = over
 	ns.Place(over, tabs, 0, TB.body, T.w, TB.bodyH)
@@ -78,7 +78,7 @@ function K.BuildTabs(card)
 	-- the lists' scroll bar: slim as the chain's (L.lbar), its grip wider, shown only under the pointer
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.tabThumb = thumb
-	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
+	ns.PaintSolid(thumb, C.thumb)
 	thumb:SetWidth(U(L.lbar.w))
 	thumb:Hide()
 	F.tabGrip = ns.ThumbDrag(area, thumb, "tabs", tabOff, setTabOff, function()
@@ -208,6 +208,12 @@ ns.On("GET_ITEM_INFO_RECEIVED", function(_, id)
 	end
 end)
 
+-- The list tabs' area; while one shows, the body the tabs fitted to the Overview leave it (shorter than the Overview's).
+function ns.PlaceTabArea()
+	local TB = L.tray.tabs
+	ns.Place(F.tabArea, F.tray, 0, TB.body, L.tray.w, F.tabArea:IsShown() and K.BodyH() or TB.bodyH)
+end
+
 -- Draws the tabs for chain (q: the selected quest; rw: Logic.ChainRewards). Lists open scrolled to your step when the
 -- quest or tab changes.
 function K.RenderTabs(chain, q, rw)
@@ -227,7 +233,7 @@ function K.RenderTabs(chain, q, rw)
 		K.DrawOverview(d)
 		return
 	end
-	ns.Place(F.tabArea, F.tray, 0, TB.body, L.tray.w, K.BodyH()) -- the tabs fitted to the Overview: a shorter body
+	ns.PlaceTabArea()
 	local total, jump = K.DrawList(cur, d)
 	F.tabTotal = total
 	if new then

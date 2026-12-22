@@ -1,5 +1,5 @@
--- select: Up / Down, reveal offsets in whole rows, row and header clicks, the wheel, OpenQuest true / false, and a
--- search cleared (or a zone opened) when it hides the quest OpenQuest asks for.
+-- select: Up / Down, reveal offsets in whole rows, row and header clicks, the wheel, OpenQuest true / false (its zone
+-- opened), and the search dropped as the log shuts, a quest opens or Back is taken (22 Dec 2026).
 local function open(sel, cdb)
 	T.MockLog()
 	cdb = cdb or {}
@@ -314,24 +314,144 @@ T.test("OpenQuest opens a zone the player shut and reveals the row", function()
 	T.ok(rowFor(ns, 4866).sel:IsShown())
 end)
 
-T.test("OpenQuest clears a search that hides the quest and keeps one that shows it", function()
-	local ns = open(7261)
-	ns.F.search:SetText("azshara")
-	T.eq(ns.S.q, "azshara")
-	T.eq(ns.OpenQuest(6184), true)
-	T.eq(ns.S.q, "", "the search is cleared")
-	T.eq(ns.F.search:GetText(), "", "and the box is empty")
-	T.ok(rowFor(ns, 6184) ~= nil and visible(ns, 6184))
+-- A search as the user makes one: the glass clicked, typed, Enter (resting) unless `typing`; the well full open.
+local function search(ns, text, typing)
+	local F = ns.F
+	F.searchBtn:Click()
+	F.search:SetText(text)
+	if not typing then
+		WOW.RunScript(F.search, "OnEnterPressed")
+	end
+	WOW.Advance(ns.Layout.search.dur + 0.05)
+	T.eq(ns.S.q, text:lower(), "searching")
+	T.ok(ns.SearchOpen() and F.searchWell:IsShown(), "in the well")
+end
 
-	ns.F.search:SetText("Flint")
-	T.eq(ns.S.q, "flint")
-	ns.ToggleAll() -- shut every zone for this search
-	T.eq(rowFor(ns, 6184), nil)
-	T.eq(ns.OpenQuest(6184), true)
-	T.eq(ns.S.q, "flint", "a search that shows the quest stays")
-	T.eq(ns.S.qShut["Western Plaguelands"], nil, "its zone opens for the search")
-	T.ok(rowFor(ns, 6184) ~= nil)
-	T.eq(ns.cdb.closed["Western Plaguelands"], nil, "the per-character zones are untouched")
+-- No search left, in the list or the header: every quest listed, the plain header with its glass, nothing moving.
+local function noSearch(ns, what)
+	local S, F = ns.S, ns.F
+	T.eq(S.q .. S.qRaw, "", what .. ": no filter")
+	T.eq(next(S.qShut), nil, what .. ": no zone shut for it")
+	T.eq(F.search:GetText(), "", what .. ": the box empty")
+	T.ok(not F.search:HasFocus(), what .. ": not typing")
+	T.ok(not ns.SearchOpen() and not F.searchWell:IsShown(), what .. ": the well gone")
+	T.eq(F.searchBtn._shown, true, what .. ": the glass back")
+	T.eq(F.listTabsDX, 0, what .. ": the tabs in place")
+	T.ok(not F.searchBand:IsShown(), what .. ": the header light")
+	T.ok(not F.search.clearButton._shown and not F.searchWell.count._shown, what .. ": no X, no count")
+	local n, all = 0, 0
+	for _, r in ipairs(ns.rows) do
+		n = n + (r.kind == "quest" and 1 or 0)
+	end
+	for _, q in ipairs(ns.M.quests) do
+		all = all + (ns.cdb.closed[q.zone] and 0 or 1)
+	end
+	T.eq(n, all, what .. ": every quest listed, but a folded zone's")
+end
+
+T.test("shutting the log drops the search, by every route; a hidden UI (Alt+Z) keeps it", function()
+	local ns = open(6184)
+	local routes = {
+		{ "L", function() WOW.PressKey("L") end },
+		{ "Esc", function() WOW.PressEscape() end },
+		{ "the X", function() ns.F.close:Click() end },
+		{ "/cql", function() SlashCmdList.CLEANQUESTLOG("") end },
+	}
+	for _, r in ipairs(routes) do
+		for _, typing in ipairs({ false, true }) do
+			ns.Show()
+			ns.SetFilter("ready")
+			ns.SetFilter("all")
+			search(ns, "azshara", typing)
+			ns.ToggleAll() -- a zone shut for the search
+			r[2]()
+			T.ok(not ns.frame:IsShown(), r[1] .. ": shut")
+			noSearch(ns, r[1])
+			ns.Show()
+			noSearch(ns, r[1] .. ", open again")
+			T.ok(visible(ns, 6184), "the selected quest in view")
+		end
+	end
+	search(ns, "azshara")
+	UIParent:Hide()
+	T.eq(ns.S.q, "azshara", "the UI hidden: the log never shut, the search kept")
+	UIParent:Show()
+	T.ok(ns.SearchOpen(), "and its well")
+end)
+
+T.test("a well still closing as the log shuts is put at its end: nothing moves on the next open", function()
+	local ns = open(6184)
+	search(ns, "azshara")
+	ns.F.search.clearButton:Click()
+	WOW.Advance(ns.Layout.search.dur / 4)
+	T.ok(ns.F.searchWell:IsShown(), "still closing")
+	ns.Hide()
+	noSearch(ns, "shut mid-close")
+end)
+
+T.test("a quest opened from a search: the row clicked opens, the search goes with the list out of sight", function()
+	for _, motion in ipairs({ "slide", "fade", "instant" }) do
+		local ns = open(7261, { closed = { Azshara = true } })
+		ns.SetSwapMotion(motion)
+		WOW.Advance(0.2)
+		search(ns, "azshara")
+		local row = rowFor(ns, 6804)
+		row:Click()
+		T.eq(ns.S.sel, 6804, "the clicked row's quest, not the one the full list has there")
+		T.ok(ns.SwapOpen(), "its page")
+		if motion ~= "instant" then
+			T.eq(row.data.q.id, 6804, "the rows stay as clicked while the list leaves")
+			T.ok(ns.F.searchWell:IsShown(), "and the header as it stood")
+			WOW.Advance(1)
+		end
+		T.eq(ns.SwapMoving(), nil)
+		noSearch(ns, motion .. ": opened")
+		T.eq(ns.S.sel, 6804, "still its page")
+		T.eq(ns.cdb.closed.Azshara, true, "a folded zone stays folded")
+		ns.SwapBack()
+		WOW.Advance(1)
+		noSearch(ns, motion .. ": back")
+	end
+end)
+
+T.test("Back as the page still comes: the whole list, the opened quest in view", function()
+	local ns = open(7261)
+	WOW.Advance(0.2)
+	search(ns, "flint")
+	rowFor(ns, 6184):Click()
+	WOW.Advance(0.05)
+	T.eq(ns.SwapMoving(), "page")
+	ns.SwapBack()
+	noSearch(ns, "back mid-motion")
+	WOW.Advance(1)
+	noSearch(ns, "settled")
+	T.ok(visible(ns, 6184), "the quest just left in view")
+end)
+
+T.test("Up and Down in a search: the next match, then the search goes", function()
+	local ns = open(7261)
+	search(ns, "azshara")
+	ns.SetFilter("all")
+	ns.MoveSelection(1)
+	T.eq(ns.S.sel, 6804, "the search's first quest")
+	WOW.Advance(1)
+	noSearch(ns, "Down")
+	T.ok(visible(ns, 6804), "the quest in view")
+end)
+
+T.test("OpenQuest drops a search, whether it hides the quest or shows it", function()
+	local ns = open(7261, { closed = { ["Western Plaguelands"] = true } })
+	for _, text in ipairs({ "azshara", "Flint" }) do
+		ns.SwapBack()
+		WOW.Advance(1)
+		search(ns, text)
+		T.eq(ns.OpenQuest(6184), true)
+		T.eq(ns.S.sel, 6184)
+		WOW.Advance(1)
+		noSearch(ns, text)
+		T.eq(ns.cdb.closed["Western Plaguelands"], nil, "its zone open, as without a search")
+		T.ok(rowFor(ns, 6184) ~= nil and visible(ns, 6184), "its row in view")
+	end
 end)
 
 T.test("OpenQuest on a quest under a header the game has collapsed", function()

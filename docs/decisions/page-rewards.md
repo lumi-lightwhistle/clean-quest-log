@@ -64,7 +64,7 @@ Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigge
   that we already have ... So I want it to kind of be on top of the parchment ... If possible as well, I want this to
   not break the current animations that we have right now as well, especially whenever we do the right-click
   animations and to go back to the quest list." Built in `UI/Page/PagePlate.lua`: Media/SectionPlate at its own scale
-  (unshaded, as in the mock) across the page's whole width from the block's top to its foot, drawn on F.page itself
+  (unshaded, as in the mock; since 22 Dec the smooth surface, `colours.md`) across the page's whole width from the block's top to its foot, drawn on F.page itself
   (BORDER: over the parchment and its burn, under the inner line and the corner guards), so it keeps still while the
   block slides, sinks or fades; a gold edge (1.2 high, 0.5 over the top; e8c070, f6d890 at the middle, clear at the
   ends) and the shadow it casts up (3.6) in a strip over the text's fade, faded with the page under Swap's list as the

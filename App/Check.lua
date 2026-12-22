@@ -9,8 +9,7 @@ local Snap = ns.Snapshot
 -- /cql check [questID]: the in-game self-check
 ----------------------------------------
 local ATLASES = {
-	"QuestLogBackground", "QuestDetailsBackgrounds", "RedButton-Exit", "RedButton-exit-pressed", "RedButton-Highlight",
-	"RedButton-Exit-Disabled",
+	"QuestDetailsBackgrounds", "RedButton-Exit", "RedButton-exit-pressed", "RedButton-Highlight", "RedButton-Exit-Disabled",
 }
 
 local APIS = {

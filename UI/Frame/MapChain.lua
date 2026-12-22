@@ -128,7 +128,7 @@ local function buildOver(f)
 end
 
 -- The drawer's depth over the map (the chain panel rounds, 14 Dec 2026: "Shadow + thin line", then "Flush, tucked
--- under"): a bronze line on the map side, and on the foot when the drawer stops short of the map's foot, in F.mmEdge (a
+-- under"; the line a metal edge, lit at its top, since round 44): a line on the map side, and on the foot when the drawer stops short of the map's foot, in F.mmEdge (a
 -- frame in F.mmOver over the panel, shown with the pane); no line under the header or on the footer, a tuck shade
 -- instead. SoftShadow on the map side and below, on the pane. renderEdge picks the sides.
 -- A vertical gradient on WHITE8X8 from `a` at the foot to `b` at the top ({ r, g, b, a }; newer clients take colours).
@@ -142,10 +142,8 @@ local function buildEdge()
 	local e = CreateFrame("Frame", nil, F.mmOver)
 	F.mmEdge = e
 	e:SetAllPoints(pane)
-	local c = C.mmEdge
-	e.foot, e.side = ns.Solid(e, "OVERLAY", c[1], c[2], c[3], c[4]), ns.Solid(e, "OVERLAY", c[1], c[2], c[3], c[4])
+	e.foot, e.side = ns.PaintSolid(e:CreateTexture(nil, "OVERLAY"), C.edgeFoot), ns.MetalEdge(e, "OVERLAY")
 	e.foot:SetHeight(U(E.edge))
-	e.side:SetWidth(U(E.edge))
 	for i, key in ipairs({ "tuckTop", "tuckFoot" }) do -- black, fading away from the header / the footer
 		local t, clear, dark = e:CreateTexture(nil, "ARTWORK"), { 0, 0, 0, 0 }, { 0, 0, 0, E.tuck.a }
 		t:SetHeight(U(E.tuck.h))
@@ -172,7 +170,8 @@ local function renderEdge(show, right, foot)
 	sh.corner:SetShown(show and foot)
 	e.foot:SetShown(foot)
 	e.tuckFoot:SetShown(not foot)
-	local s = U(L.mm.chain.shadow.size)
+	local E = L.mm.chain
+	local s = U(E.shadow.size)
 	local key = (right and "right " or "left ") .. s
 	if not show or e.key == key then
 		return
@@ -185,9 +184,12 @@ local function renderEdge(show, right, foot)
 	end
 	e.tuckTop:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
 	e.tuckTop:SetPoint("TOPRIGHT", pane, "TOPRIGHT", 0, 0)
-	e.side:ClearAllPoints()
-	e.side:SetPoint("TOP" .. near, pane, "TOP" .. near, 0, 0)
-	e.side:SetPoint("BOTTOM" .. near, pane, "BOTTOM" .. near, 0, 0)
+	for i, t in ipairs(e.side) do -- the lit half, the darker one under it
+		t:ClearAllPoints()
+		t:SetWidth(U(E.edge))
+		t:SetPoint(i == 1 and "TOP" .. near or "BOTTOM" .. near, pane, i == 1 and "TOP" .. near or "BOTTOM" .. near, 0, 0)
+		t:SetPoint(i == 1 and "BOTTOM" .. near or "TOP" .. near, pane, near, 0, 0)
+	end
 	-- the texture's top-left is the panel's corner; its first row runs out along an edge, its first column down
 	local px = 1 / 32
 	local t = sh.side

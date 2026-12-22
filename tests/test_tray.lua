@@ -83,18 +83,17 @@ local function top(ns, key)
 	return box(ns, ns.F.trayText[key], ns.F.trayCard).y
 end
 
-T.test("the panel's box: fitted to the Overview on the drawer's foot, on the plate; the chain scrolls above it", function()
+T.test("the panel's box: fitted to the Overview on the drawer's foot; the chain scrolls above it", function()
 	local ns = open()
 	local F, L = ns.F, ns.Layout
 	T.ok(F.tray:IsShown())
 	local b = box(ns, F.tray)
 	local H = F.tabsH -- no reward known: the lead line and the strip (Logic.TabsH; the user, 14 Dec 2026)
-	T.near(H, 27 + 2 + 13.5 + 13.5 + 1.111 + 2 * 9.5 + 19.3 + 0.8, 0.01, "the tab strip, the line, the strip's lead, rule, gaps and a foot line")
+	T.near(H, 27 + 2 + 13.5 + 13.5 + 1.111 + 2 * 9.5 + 19.3 + 1.33, 0.01, "the tab strip, the line, the strip's lead, rule, gaps and a foot line")
 	T.near(b.x, L.wing.x, 0.01)
 	T.near(b.y, foot(ns) - H, 0.01)
 	T.near(b.w, L.wing.w, 0.01)
 	T.near(b.h, H, 0.01)
-	T.eq(F.trayPlate:GetTexture(), ns.MEDIA .. "SectionPlate")
 	local a = box(ns, F.drawerArea)
 	T.near(a.y + a.h, foot(ns) - H - SEAM, 0.01, "the chain's scroll area ends a seam above it")
 	T.near(F.trayLift, H + SEAM, 0.01, "the panel and its seam")

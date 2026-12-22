@@ -72,9 +72,10 @@ local L = {
 	-- channel rests on the lip (`b0`).
 	sec = { xl = 6.1, xr = 828.2, top = 30.7, bot = 535.2, foot = 538.6, b0 = 548.6, c1 = 401.835, seam = 3.4,
 		c2 = 829.9 },
-	-- The frame plate behind the chain pane, the selection panel and the pinned rewards: cropped at the texture's own
-	-- scale (1024 x 512 px = 1000 x 500 units) under a black shade, `shadeTop` to `shadeBottom`.
-	plate = { w = 1000, h = 500, shadeTop = 0.30, shadeBottom = 0.42 },
+	-- The dark panels (UI/Frame/Surface.lua): the middle colour at `mid`; the top's light, `light` strong over `glowH`;
+	-- its side shade, `edge`, gone `edgeW` in
+	btnPress = 0.556, -- a pressed glyph's drop
+	surf = { mid = 0.42, light = 0.138, glowH = 323.2 / 1.8, edge = 0.21, edgeW = 46 / 1.8 },
 
 ----------------------------------------
 -- List: the pane, its rows and the scroll thumb
@@ -135,7 +136,7 @@ local L = {
 		-- its divider, the divider `loot` over the items, the heading `drop` over medallions under it, the well's `top`
 		-- and `bottom` inside it, the strip's label `capGap` over its icons
 		pin = { share = 0.5, keep = 66, top = 9.7, foot = 9.4, rule = 5, loot = 8.5, drop = 5, icon = 27.4, gap = 4, capGap = 4,
-			plate = { edge = 1.2, up = 0.5, cast = 3.6, inner = 7 }, well = { corner = 12 / 1.8, top = 9, bottom = 9 } } },
+			plate = { edge = 1.45, up = 1.1, cast = 8, inner = 8 }, well = { corner = 12 / 1.8, top = 9, bottom = 9 } } },
 	-- The chain link line: icon (`iconY` down), `gap` to the text; margins `mt`, `mb` (it collapses: a heading's 14
 	-- after it, not 20); `pocket`, its plate and pocket: PageLinks.
 	link = { icon = 13, gap = 4, iconY = 1, mt = 0, mb = 6,

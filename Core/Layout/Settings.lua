@@ -1,6 +1,7 @@
 -- Clean Quest Log: the settings window's boxes in layout units (Clean Quest Tracker's own numbers, its UI/Options.lua,
--- with a tighter side column so eight pages fit the log's height), and the two settings that move the log's own boxes:
--- the quest spacing (L.row.h) and the XP bar shown or not (the footer cut away). Part of ns.Layout (Core/Layout.lua).
+-- with a tighter side column so nine pages and a page's section links fit the log's height), and the two settings that
+-- move the log's own boxes: the quest spacing (L.row.h) and the XP bar shown or not (the footer cut away). Part of
+-- ns.Layout (Core/Layout.lua).
 -- The approved mock: CQL-session-prompts/37-settings-window/site (set.css, data.js).
 local _, ns = ...
 
@@ -19,7 +20,7 @@ local L = ns.Layout
 L.opt = {
 	w = 790, side = 180, top = 56, foot = 52, pad = 20, bar = 10, gap = 18, footGap = 8, dock = 6,
 	brand = { y = 14, gap = 3 },
-	nav = { y = 10, group = 22, groupB = 4, groupX = 18, gapG = 8, h = 30, step = 32, x = 18, accent = 2, accentIn = 5,
+	nav = { y = 8, group = 22, groupB = 4, groupX = 18, gapG = 6, h = 27, step = 28, x = 18, accent = 2, accentIn = 5,
 		link = 20, linkX = 34, linkEnd = 8, tickX = 23, tick = 3, tickIn = 5, guideX = 24, guideIn = 2, after = 6,
 		pin = 40, pinX = 18, pinR = 12 },
 	row = { h = 44, note = 52, padX = 14, labelT = 15, noteT = 9, noteGap = 3, label = 266, toggle = 470, edge = 2 },
@@ -37,8 +38,15 @@ L.opt = {
 	wheel = 44, glide = 0.2,
 	-- the light over the log: its edge, the name chip (`chip` high, `chipX` padded, `chipGap` over the box)
 	lit = { edge = 2, chip = 18, chipX = 7, chipGap = 2 },
+	-- the Colours page (round 44, 22 Dec 2026): `cols` look tiles a row, `gapX` / `gapY` apart, each a picture (172 x 104 of
+	-- its own parts, OptionsLooks.lua) `pad` in from the edge over a name line `name` high; the worn one's edge `on` wide;
+	-- the empty mix's "+" `plus`. chip: a part's choices, `size` boxes `gap` apart, the colour `pad` in with an edge
+	-- outside it, your own `own` further on; the dot `dot` wide under the look's; the last one `r` from the row's end
+	look = { cols = 6, gapX = 7, gapY = 8, pad = 3, name = 21, on = 1.5, plus = 22, dash = 5 },
+	chip = { size = 24, gap = 5, pad = 3, own = 6, on = 1.5, dot = 4, dotY = 1, r = 12 },
 	font = { brand = 15, version = 11, group = 10.5, nav = 14, link = 12, pin = 12, title = 19, note = 11, label = 14,
-		small = 11, seg = 13, val = 12, btn = 13, inset = 12, tip = 12, chip = 11 },
+		small = 11, seg = 13, val = 12, btn = 13, inset = 12, tip = 12, chip = 11,
+		look = 12 },
 }
 
 ----------------------------------------

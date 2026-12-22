@@ -103,7 +103,8 @@ end)
 T.test("every page: its button lit, its name on top; the section links under the open page", function()
 	local ns = open()
 	local p = cog(ns)
-	T.eq(#ns.OPTION_PAGES, 8, "eight pages")
+	T.eq(#ns.OPTION_PAGES, 9, "nine pages, Colours second")
+	T.eq(ns.OPTION_PAGES[2].name, "Colours")
 	for i, P in ipairs(ns.OPTION_PAGES) do
 		local b = page(ns, P.name)
 		T.eq(p.title:GetText(), P.name, "title " .. P.name)
@@ -114,6 +115,16 @@ T.test("every page: its button lit, its name on top; the section links under the
 			end
 		end
 	end
+	-- in game nine pages ran into the switch at the foot (22 Dec 2026): each page open, the XP bar shown and cut away
+	for _, xp in ipairs({ true, false }) do
+		ns.SetXPShow(xp)
+		for _, P in ipairs(ns.OPTION_PAGES) do
+			page(ns, P.name)
+			local O = ns.Layout.opt
+			T.ok(rect(p.nav[#p.nav]).b >= rect(p).b + ns.U(O.foot + O.nav.pin), P.name .. ": the last page over Show sections")
+		end
+	end
+	ns.SetXPShow(true)
 	T.eq(page(ns, "General").links, nil, "General: one section, no links")
 	local ql = page(ns, "Quest list") -- Rows, and Order since round 41 (your zone first)
 	T.ok(ql.links and ql.links[1]:IsShown() and ql.links[2]:IsShown(), "the Quest list's Rows and Order links")
@@ -151,7 +162,7 @@ T.test("pages built on first visit: the cog builds the open page only; a page sh
 	end
 	local p = cog(ns)
 	T.same(built(), { 2 }, "the first click: General's 2 rows only")
-	local xpPage, quest = 7, 6
+	local xpPage, quest = 8, 7
 	T.eq(ns.OPTION_PAGES[xpPage].name, "XP bar")
 	T.eq(p.nav[quest].links, nil, "no links before the Quest page's visit")
 	ns.SetXPShow(false) -- changed while the XP bar page is not built yet
@@ -187,8 +198,8 @@ T.test("pages built on first visit: the cog builds the open page only; a page sh
 	local want = {}
 	for i, P in ipairs(ns.OPTION_PAGES) do
 		for _, g in ipairs(P.groups) do
-			for _, spec in ipairs(g.rows) do
-				want[i] = (want[i] or 0) + (spec.kind ~= "inset" and 1 or 0)
+			for _, spec in ipairs(g.rows) do -- the looks' grid is no row (tests/test_colours.lua)
+				want[i] = (want[i] or 0) + (spec.kind ~= "inset" and spec.kind ~= "looks" and 1 or 0)
 			end
 		end
 	end
@@ -246,6 +257,26 @@ T.test("the XP bar off: saved, the footer and its seam gone, the window 13.4 sho
 	T.ok(F.footer:IsShown() and F.seamParts[2]:IsShown(), "on: the footer and its seam back")
 	T.ok(ns.db.xpShow ~= false, "on saved")
 	T.eq(L.win.h, h0 / L.k, "L.win.h back")
+end)
+
+T.test("the wheel glides the page a notch, though a scroll frame gives its offset back a hair off (in game, 22 Dec 2026)", function()
+	local ns = open()
+	local p = cog(ns)
+	page(ns, "Colours")
+	local scroll = p.scroll
+	scroll._vrange = ns.U(400)
+	local real = scroll.GetVerticalScroll
+	function scroll:GetVerticalScroll()
+		return real(self) * (1 + 3e-8)
+	end
+	WOW.RunScript(scroll, "OnMouseWheel", -1)
+	WOW.Advance(1)
+	T.near(real(scroll), ns.U(ns.Layout.opt.wheel), 0.01, "one notch")
+	WOW.RunScript(scroll, "OnMouseWheel", -1)
+	WOW.Advance(0.05)
+	WOW.RunScript(scroll, "OnMouseWheel", -1)
+	WOW.Advance(1)
+	T.near(real(scroll), ns.U(3 * ns.Layout.opt.wheel), 0.01, "two more, the second mid-run")
 end)
 
 T.test("quest spacing: the steppers go 0 to 6; the rows' pitch 18 + gap; the list draws at it", function()

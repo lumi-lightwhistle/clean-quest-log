@@ -1,5 +1,7 @@
 -- Clean Quest Log: every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and
--- writes no colour of its own except black, white and documented alphas.
+-- writes no colour of its own except black, white and documented alphas. These are the "Copper" look's; the look you
+-- pick (Settings > Colours) changes the values inside these tables, never the tables (Core/Paint.lua): a use that
+-- keeps a colour on a region at build time goes through ns.Paint or ns.Text, so it follows.
 local _, ns = ...
 
 local function hex(h)
@@ -22,6 +24,13 @@ ns.C = {
 -- Frame
 ----------------------------------------
 	gild = hex("ffc56e"),
+	-- The smooth surface of the list, the chain pane and the rewards' plate (round 44, 22 Dec 2026): top, `L.surf.mid`
+	-- down and foot; the light at its top (its strength: L.surf.light)
+	surfTop = hex("2c1d13"), surfMid = hex("22160f"), surfFoot = hex("170f0a"), surfGlow = hex("e88030"),
+	-- a panel's metal edge: the chain pane's down its map side, the rewards' plate's across its top (the middle the
+	-- lightest)
+	edgeTop = hex("e3bd70"), edgeMid = hex("a57d3e"), edgeFoot = hex("7c5b2b"),
+	seam = hex("c9a35a"), capLine = hex("9a7a44"), -- the seams and the headers' foot lines (GoldSeam, CapLine: grey art)
 	stripTop = hex("1c150e"),
 	stripBottom = hex("0f0b08"),
 	-- the page's button bar: the line at each join of its thirds, dark then light (UI/Footer/Buttons.lua)
@@ -58,7 +67,6 @@ ns.C = {
 	thumb = hex("6d5a38"),
 	-- A complete quest's title: Clean Quest Tracker's "Finished quests" colour (the game's green)
 	done = hex("1aff1a"),
-	listFill = hex("0d0b09"),
 	-- Your zone's panel (round 41, UI/List/ListHere.lua; the user's picks, 21 Dec 2026): its name and line gold (the
 	-- line fading out from the middle), "You are here" soft; the gold wash 12 % at the top, 0.3 of that at the foot;
 	-- held, a soft shadow below. The header's switch: lit, a gold wash (bottom, top) and a bronze edge; off, the arrow
@@ -82,6 +90,7 @@ ns.C = {
 	pageThumb = { 64 / 255, 36 / 255, 8 / 255 },
 	ink = hex("1e1206"),
 	title = hex("140b03"),
+	head = hex("1e1206"), -- the page's headings: the ink, unless the look colours them
 	chip = hex("3b2810"),
 	goalDone = hex("5b4a30"), -- 4.2:1 on the parchment (the page review, 14 Dec 2026; was 6e5d43, 3.05:1)
 	meta = hex("2e1d0a"),
@@ -102,12 +111,11 @@ ns.C = {
 	rwCapSoft = hex("5b4a30"),
 	headGroove = { 0, 0, 0, 0.75 }, headLip = { 0.62, 0.6, 0.56, 0.4 }, -- the headers' join over C1 (grey)
 	pagePress = { 0, 0, 0, 0.20 }, -- the wash over Swap's page while the right button holds it (SwapPress.lua)
-	-- The pinned rewards on the frame plate (the dividers round, 15 Dec 2026: the user picked "Plate"; the mock's
-	-- dv.js): its gold edge (the ends' gold, the middle's lighter), the shadow it casts up on the page and the one under
-	-- its edge; on it the writing light (the small caps gold, their "1 of N" softer, the rule old gold, the strip's
+	-- The pinned rewards on their plate (the dividers round, 15 Dec 2026: the user picked "Plate"; smooth since round 44):
+	-- the shadow it casts up on the page and the light under its edge (C.edgeTop's gold); on it the writing light (the small caps gold, their "1 of N" softer, the rule old gold, the strip's
 	-- divider the caps' gold), item names in the game's bright quality colours, the choices in a gold-edged well.
-	rwPlateEdge = hex("e8c070"), rwPlateEdgeMid = hex("f6d890"), rwPlateCast = { 30 / 255, 15 / 255, 3 / 255, 0.375 },
-	rwPlateInner = { 0, 0, 0, 0.27 }, rwPlateText = hex("f4e4be"), rwPlateCap = hex("e6bf6c"),
+	rwPlateCast = { 52 / 255, 24 / 255, 4 / 255, 0.34 }, rwPlateInner = { 1, 205 / 255, 130 / 255, 0.055 },
+	rwPlateText = hex("f4e4be"), rwPlateCap = hex("e6bf6c"),
 	rwPlateSoft = hex("b9a27c"), rwPlateRule = { 168 / 255, 120 / 255, 42 / 255, 0.7 },
 	rwPlateDiv = { 230 / 255, 191 / 255, 108 / 255, 0.5 },
 	qualityLite = { [0] = hex("b0b0b0"), [1] = hex("f4ead6"), [2] = hex("3cff2a"), [3] = hex("3a98ff"),
@@ -145,8 +153,7 @@ ns.C = {
 	paneLabel = hex("c9bfa6"),
 	paneSec = hex("a9a191"), -- "Step N of M", "World map"
 	rowSub = hex("968e7e"), -- a chain row's second line, dimmer than its title at the same size
-	-- Map mode's chain (UI/Frame/MapChain.lua): the drawer's bronze edge; the page tabs' rule; "Chain · none"
-	mmEdge = { 186 / 255, 148 / 255, 84 / 255, 0.95 },
+	-- Map mode's chain (UI/Frame/MapChain.lua): the page tabs' rule; "Chain · none"
 	mmTabLine = { 107 / 255, 74 / 255, 34 / 255, 0.35 },
 	mmTabNone = { 110 / 255, 84 / 255, 52 / 255, 0.7 },
 	-- A row's "[lvl] Title" per step state; the tray's picked step uses `trayTitle` for later steps
@@ -217,7 +224,8 @@ ns.C = {
 	opt = { window = { 0.069, 0.058, 0.047 }, side = { 0.055, 0.043, 0.035 }, accent = { 0.863, 0.655, 0.498 },
 		teal = { 0.247, 0.663, 0.788 }, trackOn = { 0.665, 0.506, 0.385 }, trackOff = { 0.198, 0.194, 0.190 },
 		knobOff = { 0.6, 0.59, 0.585 }, valBox = { 0.03, 0.023, 0.018 }, btn = { 0.089, 0.08, 0.072 },
-		text = 0.9, note = 0.53, label = 0.41, navText = 0.7, litEdge = 0.95, litFill = 0.09 },
+		text = 0.9, note = 0.53, label = 0.41, navText = 0.7, litEdge = 0.95, litFill = 0.09,
+		tip = { 0.62, 0.62, 0.62 } },
 	-- every alpha the window draws with, by part (Clean Quest Tracker's): the panel and its edges, the close box, the
 	-- side column, the foot and its buttons, the rows (shades, hover tint and edge), choices, sliders, insets, the
 	-- notice, a greyed row (`off`), the light's chip
@@ -227,5 +235,8 @@ ns.C = {
 		btnEdgeHot = 0.45, doneHot = 0.8, btnText = 0.55, row1 = 0.1, row2 = 0.2, tint = 0.05, rowEdge = 0.55,
 		list = 0.05, seg = 0.18, segFill = 0.18, segDiv = 0.12, segHover = 0.05, stepFill = 0.2, stepEdge = 0.08,
 		stepHot = 0.4, track = 0.16, filled = 0.75, ring = 0.9, valFill = 0.5, valEdge = 0.12, insetFill = 0.18,
-		insetText = 0.7, noticeEdge = 0.55, noticeLine = 0.06, noticeText = 0.8, off = 0.4, chip = 0.97, chipEdge = 0.6 },
+		insetText = 0.7, noticeEdge = 0.55, noticeLine = 0.06, noticeText = 0.8, off = 0.4, chip = 0.97, chipEdge = 0.6,
+		-- the Colours page: a look's tile and its edges, its name, the empty mix's; a chip's edge; "Began as"
+		look = 0.2, lookEdge = 0.09, lookOn = 0.16, lookHot = 0.45, lookName = 0.6, lookNone = 0.13, lookPlus = 0.25,
+		swatch = 0.2, swatchHot = 0.65, swatchOn = 0.5, sideNote = 0.85 },
 }

@@ -152,7 +152,7 @@ function D.LendArrow(w)
 		return
 	end
 	D.saved.arrow = { frame = mm, parent = mm:GetParent(), points = D.Points(mm), scale = mm:GetScale(),
-		strata = mm:GetFrameStrata(), level = mm:GetFrameLevel() }
+		strata = mm:GetFrameStrata(), level = mm:GetFrameLevel(), alpha = mm:GetAlpha() }
 	mm:ClearAllPoints()
 	mm:SetParent(ns.frame)
 	mm:SetPoint("CENTER", F.maxBtn, "CENTER")
@@ -163,6 +163,7 @@ function D.LendArrow(w)
 	ns.SetTreeLevel(mm, F.maxBtn:GetFrameLevel())
 	mm:Show()
 	F.maxBtn:Hide()
+	ns.CoverArrow() -- in the look's colours (UI/Frame/Mode.lua)
 end
 
 function D.ReturnArrow(a)
@@ -177,7 +178,9 @@ function D.ReturnArrow(a)
 		mm:SetFrameStrata(a.strata)
 		ns.SetTreeLevel(mm, a.level)
 		F.arrow = nil
+		mm:SetAlpha(a.alpha)
 		F.maxBtn:Show()
+		ns.CoverArrow()
 	end
 end
 

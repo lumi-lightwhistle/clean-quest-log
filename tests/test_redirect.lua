@@ -439,6 +439,38 @@ T.test("the map's shrink and side-panel buttons open this window instead of the 
 	ours(ns, nil, "the side-panel button")
 end)
 
+T.test("the game's lent arrow in a look with other buttons: ours over it, its art clear, its clicks its own; back as it was", function()
+	local ns, w = load()
+	local mm = w.BorderFrame.MaximizeMinimizeFrame
+	local b = mm.MaximizeButton
+	local function wear(key)
+		ns.WearLook(ns.Logic.LookPicks(key))
+		ns.Repaint()
+	end
+	WOW.cvars.miniWorldMap = "0"
+	ToggleWorldMap()
+	settle()
+	w:Minimize()
+	settle()
+	local cover = ns.F.maxCover
+	T.ok(ns.F.arrow == mm and not cover:IsShown() and mm:GetAlpha() == 1, "Game classic: the game's own")
+	wear("midnight")
+	T.ok(cover:IsShown() and cover.glyph:IsShown() and mm:GetAlpha() == 0, "Midnight: ours")
+	T.ok(not cover:IsMouseEnabled() and b:IsVisible(), "the click goes to the game's button")
+	T.ok(cover:GetFrameLevel() > b:GetFrameLevel(), "over it")
+	ns.ApplyLevels()
+	T.ok(cover:GetFrameLevel() > b:GetFrameLevel(), "after a relayout too")
+	b:Click()
+	settle()
+	T.ok(w.maxed and mm:GetParent() == w.BorderFrame)
+	T.ok(mm:GetAlpha() == 1 and not cover:IsShown(), "given back with its art")
+	w:Minimize()
+	settle()
+	T.ok(cover:IsShown() and mm:GetAlpha() == 0, "lent again: ours again")
+	wear("classic")
+	T.ok(not cover:IsShown() and mm:GetAlpha() == 1, "back in Game classic")
+end)
+
 T.test("shrink, maximise, shrink again: a real title click leaves only the full map, including a recent selection", function()
 	local ns, w = load()
 	local mm = w.BorderFrame.MaximizeMinimizeFrame

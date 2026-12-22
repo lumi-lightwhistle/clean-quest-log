@@ -2,7 +2,7 @@
 -- clicking it (or anything that focuses the box) grows a well over the All | Ready tabs, which fade and slip right,
 -- while the header goes dark. Typing filters the list (ns.SetSearch); a count and an X sit at the right. Enter or a
 -- click elsewhere keeps the filter (resting); Esc clears, a second Esc leaves; an empty box or the X shuts it back to
--- the glass. The edit box is F.search (CleanQuestLogSearchBox).
+-- the glass (ns.DropSearch: at once). The edit box is F.search (CleanQuestLogSearchBox).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -14,6 +14,7 @@ local CLEAR = "Interface\\FriendsFrame\\ClearBroadcastIcon"
 
 local box, edit, btn, hint, count, clear, glass, band
 local open = false
+local out = false -- the well out in the glass's place, opening and closing too
 
 ----------------------------------------
 -- Motion: the well's width, eased out over L.search.dur (one at a time)
@@ -121,12 +122,18 @@ function ns.OpenSearch()
 		edit:SetFocus()
 		return
 	end
-	open = true
+	open, out = true, true
 	btn:Hide()
 	box:Show()
 	tween(L.head.ctl, fullW(), setW)
 	edit:SetFocus()
 	paint()
+end
+
+local function toGlass()
+	out = false
+	box:Hide()
+	btn:Show()
 end
 
 function ns.CloseSearch()
@@ -140,10 +147,23 @@ function ns.CloseSearch()
 	edit:ClearFocus()
 	tween(box:GetWidth() / L.k, L.head.ctl, setW, function()
 		if not open then
-			box:Hide()
-			btn:Show()
+			toGlass()
 		end
 	end)
+end
+
+-- Clears and shuts it at once, unseen (the user, 22 Dec 2026): the log shut, a quest's page in the list's place, Back.
+-- A well still closing (the client takes the focus from a hidden box) is put at its end too.
+function ns.DropSearch()
+	if not out and ns.S.q == "" then
+		return
+	end
+	open = false
+	ns.ClearSearch()
+	edit:ClearFocus()
+	mover:SetScript("OnUpdate", nil)
+	setW(L.head.ctl)
+	toGlass()
 end
 
 -- A click anywhere else ends typing (the client keeps the cursor in a box until Esc otherwise); the filter stays.
@@ -200,15 +220,14 @@ local function buildButton(h)
 	local lit = btn:CreateTexture(nil, "BACKGROUND")
 	lit:SetAllPoints(btn)
 	local hv = L.pageHead.map.hover
-	local hc = C.searchHover
-	lit:SetColorTexture(hc[1], hc[2], hc[3], hv[2])
+	ns.PaintSolid(lit, C.searchHover, hv[2])
 	lit:Hide()
 	btn.glass = btn:CreateTexture(nil, "ARTWORK")
 	ns.Media(btn.glass, GLASS)
 	btn.glass:SetSize(U(S.glass), U(S.glass))
 	btn.glass:SetPoint("CENTER", btn, "CENTER", 0, 0)
 	local c = C.headLabel
-	btn.glass:SetVertexColor(c[1], c[2], c[3])
+	ns.PaintVertex(btn.glass, c)
 	btn:SetScript("OnEnter", function(self)
 		lit:Show()
 		local o = C.headHover
@@ -246,8 +265,7 @@ local function wellFrame(h)
 	box.edges = {}
 	for _, side in ipairs({ "LEFT", "RIGHT" }) do
 		local e = box:CreateTexture(nil, "BACKGROUND", nil, 1)
-		local g = C.headDivider
-		e:SetColorTexture(g[1], g[2], g[3], S.edge)
+		ns.PaintSolid(e, C.headDivider, S.edge)
 		e:SetPoint("TOP" .. side, box, "TOP" .. side, 0, 0)
 		e:SetSize(U(H.divider.w), U(H.cap))
 		box.edges[#box.edges + 1] = e
@@ -323,8 +341,7 @@ local function buildBand(h)
 	band:SetPoint("TOPLEFT", h, "TOPLEFT", 0, 0)
 	band:SetPoint("TOPRIGHT", h, "TOPRIGHT", 0, 0)
 	band:SetHeight(U(H.cap))
-	local b = C.searchBand
-	band:SetColorTexture(b[1], b[2], b[3], S.band)
+	ns.PaintSolid(band, C.searchBand, S.band)
 	band:Hide()
 end
 
@@ -346,15 +363,10 @@ function ns.BuildSearch(h)
 	buildButton(h)
 	buildWell(h)
 	edit:SetScript("OnTextChanged", function(self)
-		local text = self:GetText() or ""
 		if ns.SetSearch then
-			ns.SetSearch(text)
+			ns.SetSearch(self:GetText())
 		end
-		if open and text == "" and not self:HasFocus() then
-			ns.CloseSearch() -- emptied from outside (a quest opened from elsewhere): back to the glass
-		else
-			paint()
-		end
+		paint()
 	end)
 	edit:SetScript("OnEscapePressed", function(self)
 		if (self:GetText() or "") ~= "" then
@@ -381,5 +393,8 @@ function ns.BuildSearch(h)
 			paint()
 		end
 	end)
-	paint()
+	ns.Paint(function()
+		box.typing = nil
+		paint()
+	end)
 end

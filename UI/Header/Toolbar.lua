@@ -34,9 +34,10 @@ local function header(x, w, parent)
 	fill:SetPoint("TOPLEFT", h, "TOPLEFT", 0, 0)
 	fill:SetPoint("TOPRIGHT", h, "TOPRIGHT", 0, 0)
 	fill:SetHeight(U(H.cap))
-	ns.SetGradient(fill, C.headTop, C.headBottom)
+	ns.PaintGradient(fill, C.headTop, C.headBottom)
 	local line = h:CreateTexture(nil, "BORDER")
 	ns.Media(line, "CapLine")
+	ns.PaintVertex(line, C.capLine)
 	line:SetPoint("BOTTOMLEFT", h, "BOTTOMLEFT", 0, 0)
 	line:SetPoint("BOTTOMRIGHT", h, "BOTTOMRIGHT", 0, 0)
 	line:SetHeight(U(H.line))
@@ -47,8 +48,7 @@ ns.Header = header
 
 local function divider(h)
 	local d = h:CreateTexture(nil, "ARTWORK")
-	local c = C.headDivider
-	d:SetColorTexture(c[1], c[2], c[3], c[4])
+	ns.PaintSolid(d, C.headDivider)
 	d:SetSize(U(L.head.divider.w), U(L.head.divider.h))
 	return d
 end
@@ -109,9 +109,7 @@ local function tab(h, text, iconW, iconH, onClick)
 	lit:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
 	lit:SetPoint("TOPRIGHT", b, "TOPRIGHT", 0, 0)
 	lit:SetHeight(U(H.cap))
-	fade(lit, C.gold, H.tabOn[1], H.tabOn[2])
-	local under = b:CreateTexture(nil, "ARTWORK")
-	under:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 1)
+	local under = ns.PaintSolid(b:CreateTexture(nil, "ARTWORK"), C.gold)
 	under:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -U(H.under.y))
 	under:SetPoint("TOPRIGHT", b, "TOPRIGHT", 0, -U(H.under.y))
 	under:SetHeight(U(H.under.h))
@@ -124,6 +122,11 @@ local function tab(h, text, iconW, iconH, onClick)
 	b.label = ns.Text(b, H.font, C.headLabel)
 	b.label:SetText(text)
 	b.count = ns.Text(b, H.sec, C.headSec)
+	ns.Paint(function()
+		fade(lit, C.gold, H.tabOn[1], H.tabOn[2])
+		b.fillKey = nil
+		tabLook(b)
+	end)
 	b:SetScript("OnEnter", function(self)
 		self.hover = true
 		tabLook(self)
@@ -219,6 +222,7 @@ local function buildTopLine()
 	local t = F.listHead:CreateTexture(nil, "BORDER")
 	F.headTopLine = t
 	ns.Media(t, "CapLine")
+	ns.PaintVertex(t, C.capLine)
 	local S = L.sec
 	ns.Place(t, f, S.xl, L.head.topLine, S.xr - S.xl, L.head.line)
 end

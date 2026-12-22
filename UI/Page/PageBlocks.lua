@@ -30,7 +30,7 @@ function K.MAKE.goals(content)
 end
 
 function K.MAKE.heads(content)
-	return K.Para(content, P.head, C.ink)
+	return K.Para(content, P.head, C.head)
 end
 
 function K.MAKE.paras(content)

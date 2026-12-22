@@ -23,56 +23,54 @@ the type scale, the one set of font sizes every text takes (the user's pick, doc
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (250 lines)
+## Core/Layout.lua (251 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against the mock's measured boxes to 0.5 units.
 - **Frame** L10
 - **Header** L25
 - **Sections** L67
-- **List** L80
-- **Page** L107
-- **Footer** L155
-- **Popups** L180: ns.Layout (= L) L189
-- **Placing** L192: ns.U L195, ns.Place L204, ns.Anchor L230, ns.PlaceBox L248
+- **List** L81
+- **Page** L108
+- **Footer** L156
+- **Popups** L181: ns.Layout (= L) L190
+- **Placing** L193: ns.U L196, ns.Place L205, ns.Anchor L231, ns.PlaceBox L249
 
-## Core/Widths.lua (127 lines)
+## Core/Widths.lua (119 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them (Map mode's lay-out, Core/Layout/MapMode.lua,
-  uses both); L.PlateCoords.
+  uses both).
 - **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L38, L.SetWidths L53
-- **The window's height** L78: L.SetHeight L89, L.SetHeadHeight L110, L.PlateCoords L123
+- **The window's height** L78: L.SetHeight L89, L.SetHeadHeight L110
 
-## Core/Colors.lua (231 lines)
+## Core/Colors.lua (242 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
-  alphas.
-- **(top)** L1: hex L5
-- **Shared** L11
-- **Frame** L22
-- **Header** L32
-- **List** L51
-- **Page** L79
-- **Footer** L119
-- **Drawer** L143
-- **Drawer** L183
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L189
-- **Popups** L207
-- **The settings window (UI/Options/)** L212
+  alphas. These are the "Copper" look's; the look you pick (Settings > Colours) changes the values inside these tables, never the tables...
+- **(top)** L1: hex L7
+- **Shared** L13
+- **Frame** L24
+- **Header** L41
+- **List** L60
+- **Page** L87
+- **Footer** L127
+- **Drawer** L151
+- **Drawer** L190
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L196
+- **Popups** L214
+- **The settings window (UI/Options/)** L219
 
-## Core/Widgets.lua (400 lines)
-shared widgets: fonts and art names with fallbacks, the red 3-slice button, tooltips, frame-level helpers and the panel lines (trim rings, inner line).
-- **Fonts and art** L13: ns.Text L16, ns.SetFontSize L34, ns.HasAtlas L42, ns.Atlas L56, ns.Media L66, ns.SetIcon L73, ns.PlaceSwirl L88, ns.Solid L94,
-  ns.ReadyIcon L101, ns.Gradient L111, ns.SetGradient L119, ns.ButtonArt L125
-- **Blizzard's red button** L134: ns.RedButtonAtlases L140, haveRed L150, capWidth L159, redLook L167, ns.RedButton L184, ns.SetActive L250, ns.SetLabel L260
-- **The square red button** L268: ns.RedSquare L274
-- **GameTooltip helpers (gold keys, white values, grey lines)** L302: ns.Tip L304, ns.SetTreeLevel L326
-- **Items** L337: itemLink L339, ns.ItemClick L349
-- **Panel lines (the list's and the page's panes)** L377: ns.InnerLine L380 (inner: line L383)
+## Core/Widgets.lua (223 lines)
+shared widgets: fonts and art names with fallbacks, tooltips, frame-level helpers and the panel lines (trim rings, inner line). The buttons: Core/ButtonArt.lua.
+- **Fonts and art** L13: ns.Text L16, ns.SetFontSize L35, ns.HasAtlas L43, ns.Atlas L57, ns.Media L67, ns.SetIcon L74, ns.PlaceSwirl L89, ns.Solid L95,
+  ns.ReadyIcon L102, ns.Gradient L112, ns.SetGradient L120
+- **GameTooltip helpers (gold keys, white values, grey lines)** L125: ns.Tip L127, ns.SetTreeLevel L149
+- **Items** L160: itemLink L162, ns.ItemClick L172
+- **Panel lines (the list's and the page's panes)** L200: ns.InnerLine L203 (inner: line L206)
 
-## Core/Scroll.lua (211 lines)
+## Core/Scroll.lua (216 lines)
 scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's glide and the thumbs' drag (the list, the page, the chain
   pane).
 - **The slim pixel scroll (the page's and the drawer's)** L9: ns.SlimScroll L14
-- **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L40: glide L47, glideEnd L75, ns.Glide L87, ns.StopGlide L101, ns.ThumbDrag
-  L109 (inner: pointer L118, stop L122, step L127), smooth L165, ns.HoverThumb L168, ns.CentreSlimThumb L197, ns.ShowGrip L204
+- **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L40: moved L48, glide L52, glideEnd L80, ns.Glide L92, ns.StopGlide L106,
+  ns.ThumbDrag L114 (inner: pointer L123, stop L127, step L132), smooth L170, ns.HoverThumb L173, ns.CentreSlimThumb L202, ns.ShowGrip L209
 
 ## Core/Rules.lua (95 lines)
 the shared pure helpers every area uses: numbers and text (Fmt, Band, GoalName, DifficultyRGB) and the saved window position's check (ValidPoint). This file
@@ -81,6 +79,47 @@ the shared pure helpers every area uses: numbers and text (Fmt, Band, GoalName, 
 - **Numbers and text** L12: Logic.Fmt L15, Logic.Band L28, Logic.GoalName L42, Logic.Lower L51, Logic.DifficultyRGB L56
 - **The saved window position** L71: anchor L78, finite L82, Logic.ValidPoint L86
 
-## Core/QuestColors.lua (57 lines)
+## Core/Oklab.lua (79 lines)
+colour maths for the looks (Core/LookRules.lua), pure: a colour as lightness (0 to 1), strength and hue (degrees) in Oklab, where equal steps look equal, and
+  back. A colour the screen can't show keeps its lightness and hue and loses strength until it fits. Results are rounded to the screen's 256...
+- **Screen values and light** L8: linear L10, gamma L14, Logic.ToLCH L19, linearRGB L30, fits L40, step L44, Logic.FromLCH L50, Logic.HexRGB L62, Logic.RGBHex
+  L69 (inner: byte L70), Logic.Grey L77
+
+## Core/LookRules.lua (157 lines)
+the window's looks, pure (the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md): the seven parts and their colours, the ten looks made of them,
+  the three sliders, and what a player's picks make of every colour is Core/LookColors.lua's. Saving and wearing them: Settings/Looks.lua,...
+- **(top)** L1: hex L9
+- **The parts and their choices, in the settings page's order** L14: Logic.LookChoice L85, Logic.LookName L89, Logic.LookPicks L94, Logic.SameLook L110,
+  Logic.LookPick L126, Logic.ValidPicks L142
+
+## Core/LookColors.lua (317 lines)
+what a player's picks (Core/LookRules.lua) make of every colour in ns.C (Logic.LookColors), of the game's own art (Logic.LookArt) and of the quests' difficulty
+  colours (Logic.QuestTone); pure. The numbers are the round's prototype's (docs/decisions/colours.md).
+- **What each job's colour is now** L9: Logic.SafeColor L15, Logic.LookJobs L25 (inner: tune L27, base L35)
+- **Every colour of the window by its job (ns.C keys, "rowTitle.done" a table's inside); the ones...** L63: near L84, FOLLOW.panel L93, FOLLOW.glow L101,
+  FOLLOW.rail L110, FOLLOW.cream L118, FOLLOW.mute L122, FOLLOW.gold L129, FOLLOW.line L142, FOLLOW.metal L151, FOLLOW.btn L159, FOLLOW.ready L167, FOLLOW.done
+  L171, FOLLOW.link L182, FOLLOW.heads L193, walk L201, Logic.LOOK_JOBS (= JOBS) L212, Logic.LookColors L216
+- **The game's own art in the picked colours** L232: times L234, upTo L239, rest L245, Logic.LookArt L253
+- **Quest names (the "names" part)** L290: Logic.DifficultyTone L297, Logic.QuestTone L311
+
+## Core/Paint.lua (136 lines)
+wearing a look (Settings > Colours; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md). ns.WearLook puts the picks' colours into ns.C's own
+  tables, so every file that kept one reads the new value, then runs the painters: ns.Paint(fn) runs fn now and again after each change...
+- **The painters** L11: ns.Paint L16, ns.PaintSolid L23, ns.PaintVertex L31, ns.PaintGradient L37, ns.PaintText L44
+- **The look worn** L49: copy L53, set L61, ns.WearLook L66, ns.PaintAll L78, ns.Repaint L90
+- **The game's art in the picked colours** L101: tint L104, ns.TintGold L111, ns.TintLine L115, ns.TintDone L119, ns.PaintGold L124, ns.PaintLine L130
+
+## Core/QuestColors.lua (83 lines)
 a quest's colours: the game's difficulty colour for a level and a quest title's colour (the list's rows, the chain pane's).
-- **Difficulty and title colours** L8: ns.QuestRGB L11, ns.QuestTitleRGB L25, ns.QuestHoverRGB L47
+- **Difficulty and title colours** L8: tone L11, ns.QuestTone (= tone) L14, ns.QuestRGB L17, ns.QuestLevelRGB L31, ns.QuestTitleRGB L53, ns.QuestLevelCode L62,
+  ns.QuestHoverRGB L73
+
+## Core/ButtonArt.lua (357 lines)
+the red buttons: Blizzard's three-slice one (ns.RedButton), the square one with a glyph (ns.RedSquare) and the title bar's own (ns.TitleButton). While the look
+  (Core/Paint.lua) leaves the buttons and the gold alone they are the game's art untouched; in any other colour the same shape is drawn...
+- **(top)** L1: lit L14
+- **Our own art** L19: tintOwn L22, showOwn L39, layer L47, ownSquare L54, ownSlices L63, wearOwn L97
+- **The title bar's buttons (the close box, UI/Header/TitleBar.lua; the maximise button,...** L115: ns.ButtonArt L119, ns.TitleArt L128 (inner: look L130),
+  ns.TitleButton L162
+- **Blizzard's red button** L179: ns.RedButtonAtlases L185, haveRed L195, capWidth L204, redLook L212, ns.RedButton L232, ns.SetActive L300, ns.SetLabel L310
+- **The square red button** L318: ns.RedSquare L324

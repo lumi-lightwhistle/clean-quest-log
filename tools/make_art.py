@@ -19,8 +19,9 @@ Sources:
   and squared into tools/art-src/medal_ring.png; the rewards round, 14 Dec 2026).
 - CountBadge.tga is Codex's painted count disc (../CQL-session-prompts/35-rewards-pin/gen/out/badge_disc.png, trimmed
   and squared into tools/art-src/count_disc.png; the pinned-rewards round, 14 Dec 2026).
-- SectionPlate.tga is the panes build's frame plate (../CQL-session-prompts/17-build-handoff/art/sections/, cut
-  from the window's own background art), copied to tools/art-src/SectionPlate.tga and written here as 32-bit.
+- SurfGlow and SurfEdge.tga (the smooth panels' light and side shade), ButtonFace, ButtonRim, GlyphClose and GlyphMax.tga
+  (the buttons in a look's own colours), ChipHalf and ChipAny (the settings' swatches) are computed here (round 44,
+  docs/decisions/colours.md).
 - MapAskQuestie, MapAskBlizzard and MapAskBoth.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
   Blizzard only, both), cut 1:1 at 1.8 px a unit into tools/art-src/ask_*.png (the prototype round's crops).
@@ -190,11 +191,11 @@ def page_burn():
 
 
 def gold_seam():
-    # The sections' gold seam (BUILD-BRIEF section 1): 3.4 units across, black 15 % / #6b4f22 20 % / #c9a35a 25 % /
-    # #6b4f22 25 % / black 15 %, area-averaged into 8 texels so a 6-pixel seam samples every band. Light runs across x;
+    # The sections' gold seam (BUILD-BRIEF section 1): 3.4 units across, black 15 % / dim 20 % / gold 25 % / dim 25 % /
+    # black 15 %; grey (the gold white, the dim #6b4f22's share of #c9a35a), tinted C.seam; area-averaged into 8 texels so a 6-pixel seam samples every band. Light runs across x;
     # horizontal seams turn it with texture coordinates.
     x, _ = grid(1.0, 1.0, 8, 8)
-    bands = [(0.15, "000000"), (0.35, "6b4f22"), (0.60, "c9a35a"), (0.85, "6b4f22"), (1.01, "000000")]
+    bands = [(0.15, "000000"), (0.35, "7c7c7c"), (0.60, "ffffff"), (0.85, "7c7c7c"), (1.01, "000000")]
     img = np.zeros(x.shape + (4,))
     lo = 0.0
     for hi, col in bands:
@@ -269,19 +270,106 @@ def path_dash():
     return down(solid(np.ones(3), a))
 
 
+def surf_glow(n=128):
+    # The smooth panels' light (round 44, the prototype's --sf): an ellipse 118 % of the panel wide and 480 px high about
+    # a point 80 px over its top edge, full at its middle, 0.14 / 0.46 of that 56 % out, gone at 84 %. White; the texture
+    # spans the panel's width and 323 px (L.surf.glowH) down from its top.
+    x, y = grid(1.0, 323.2, n, n)
+    r = np.sqrt(((x - 0.5) / 1.18) ** 2 + ((y + 80.0) / 480.0) ** 2)
+    a = np.interp(r, [0.0, 0.56, 0.84, 9.0], [1.0, 0.14 / 0.46, 0.0, 0.0])
+    return down(solid(np.ones(3), a))
 
-def section_plate():
-    im = Image.open(os.path.join(SRC, "SectionPlate.tga")).convert("RGBA")
-    return np.asarray(im, dtype=np.float64) / 255.0
+
+def surf_edge(n=64):
+    # The shade inside a smooth panel's side (the prototype's inset 0 0 46px): the blurred half-plane, its edge at the
+    # left, full there and gone by 46 px (L.surf.edgeW). Black by its tint.
+    from math import erf
+    x, _ = grid(46.0, 1.0, n, 4)
+    a = 1.0 - np.vectorize(erf)(x / 23.0 / np.sqrt(2.0))
+    return down(solid(np.ones(3), a))
+
+
+def button_part(rim, n=64):
+    # Our own button for the looks that don't keep Blizzard's red (Core/ButtonArt.lua), drawn to the red button's
+    # own profile (28 px high in game): a metal edge 2 px wide, lit from the top left, a dark line, a bright line under
+    # the top, a body that darkens to the foot; its corners cut. The face is stored at half brightness (the bright line is
+    # 1.7 of the body) and both are grey: tinted. Whole for a square, 20 / 64 ends for a wide one.
+    H = 28.0
+    x, y = grid(H, H, n, n)
+    cut = 3.2
+    sides = {"t": y, "l": x, "b": H - y, "r": H - x}
+    corners = {"tl": (x + y - cut) / 2 ** 0.5, "tr": (H - x + y - cut) / 2 ** 0.5,
+               "bl": (x + H - y - cut) / 2 ** 0.5, "br": (2 * H - x - y - cut) / 2 ** 0.5}
+    every = {**sides, **corners}
+    d = np.min(np.stack(list(every.values())), axis=0)
+    if rim:
+        light = {"t": 0.8, "l": 0.52, "b": 0.27, "r": 0.4, "tl": 0.86, "tr": 0.7, "bl": 0.4, "br": 0.32}
+        near = np.argmin(np.stack(list(every.values())), axis=0)
+        g = np.array([light[k] for k in every])[near]
+        g = g * np.interp(d, [0.0, 0.5, 1.3, 2.3, 2.6], [0.25, 0.6, 1.0, 0.8, 0.3])
+        a = ((d >= 0.0) & (d < 2.6)).astype(np.float64)
+        return down(np.dstack([g, g, g, a]))
+    body = np.interp(y / H, [0.0, 0.13, 0.155, 0.19, 0.215, 0.25, 0.32, 0.5, 0.62, 0.72, 0.82, 0.88, 1.0],
+                     [1.0, 1.1, 1.4, 1.65, 1.5, 1.08, 0.93, 1.0, 1.04, 0.95, 0.72, 0.45, 0.4])
+    side = np.interp(np.minimum(x, H - x), [2.6, 3.6, 7.0], [0.45, 0.75, 1.0])
+    g = 0.5 * body * side * np.interp(d, [2.4, 3.0, 3.8], [0.05, 0.12, 1.0])
+    return down(np.dstack([g, g, g, (d >= 1.8).astype(np.float64)]))
+
+
+def chip_half(n=64):
+    # A swatch's second colour (the settings' Colours page, UI/Options/OptionsColours.lua): the half under the diagonal
+    # from the lower left to the upper right. White, tinted.
+    x, y = grid(1.0, 1.0, n, n)
+    return down(solid(np.ones(3), (x + y > 1.0).astype(np.float64)))
+
+
+def chip_any(n=64):
+    # "Your own" before a colour is picked: the hues round a middle (the prototype's conic gradient), clockwise from the top.
+    x, y = grid(2.0, 2.0, n, n)
+    turn = (np.arctan2(x - 1.0, 1.0 - y) / (2 * np.pi)) % 1.0
+    stops = [hexrgb(c) for c in ("#e05a4a", "#e0b84a", "#6cc05a", "#4ab8c8", "#5a6ee0", "#b85ad0", "#e05a4a")]
+    at = np.linspace(0.0, 1.0, len(stops))
+    rgb = np.stack([np.interp(turn, at, [s[i] for s in stops]) for i in range(3)], axis=-1)
+    a = (np.hypot(x - 1.0, y - 1.0) < 1.0).astype(np.float64)
+    return down(np.dstack([rgb, a]))
+
+
+def sign_glyph(kind, size=64):
+    # The close box's cross and the maximise button's arrow (UI/Header/TitleBar.lua, UI/Frame/Mode.lua) for the looks
+    # with our own buttons, in the cog glyph's style: gold lit from the top, a black copy 3 px down and right.
+    from PIL import ImageDraw
+    k, S = 4, size * 4
+    m = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(m)
+
+    def bar(x0, y0, x1, y1, w):
+        d.line((x0 * k, y0 * k, x1 * k, y1 * k), fill=255, width=w * k)
+        for x, y in ((x0, y0), (x1, y1)):
+            d.ellipse(((x - w / 2) * k, (y - w / 2) * k, (x + w / 2) * k, (y + w / 2) * k), fill=255)
+
+    if kind == "close":
+        bar(15, 15, 49, 49, 11)
+        bar(49, 15, 15, 49, 11)
+    else:
+        bar(14, 50, 42, 22, 10)
+        d.polygon([(26 * k, 8 * k), (56 * k, 8 * k), (56 * k, 38 * k)], fill=255)
+    a = np.asarray(m, dtype=np.float64) / 255.0
+    sh = np.zeros_like(a)
+    sh[3 * k:, 3 * k:] = a[:-3 * k, :-3 * k]
+    ys = np.linspace(0, 1, S)[:, None, None] * np.ones((1, S, 1))
+    top, foot = np.array([246, 212, 48]) / 255.0, np.array([234, 181, 20]) / 255.0
+    alpha = np.maximum(a, sh)
+    col = (top * (1 - ys) + foot * ys) * a[..., None] / np.maximum(alpha[..., None], 1e-6)
+    return down(np.dstack([col, alpha]))
 
 
 def cap_line():
-    # The pane headers' foot line (header-ux round 2, the mock's .capline): 2.22 units down, black 25 % / #9a7a44 50 %
-    # / black 25 % (1 / 2 / 1 px at 1.8 px per unit), drawn as one texture like the seam so it keeps its gold when it
-    # lands between pixels. Light runs down y; it is stretched across the header.
+    # The pane headers' foot line (header-ux round 2, the mock's .capline): 2.22 units down, black 25 % / white 50 % /
+    # black 25 % (1 / 2 / 1 px at 1.8 px per unit), tinted C.capLine; drawn as one texture like the seam so it keeps its
+    # gold when it lands between pixels. Light runs down y; it is stretched across the header.
     _, y = grid(1.0, 1.0, 8, 8)
     img = np.zeros(y.shape + (4,))
-    img[(y >= 0.25) & (y < 0.75), :3] = hexrgb("9a7a44")
+    img[(y >= 0.25) & (y < 0.75), :3] = 1.0
     img[..., 3] = 1.0
     return down(img)
 
@@ -698,7 +786,14 @@ TEXTURES = {
     "BeadNumCurrent": (lambda: bead2(19.2, 64, 6, "ffd100", rim="2a1a00", rim_w=0.8, halo="ffd100"), 64, 64),
     "BeadNumLater": (lambda: bead2(14.4, 48, 6, "15110c", ring="7d766a", ring_w=1.1), 48, 48),
     "PathDash": (path_dash, 4, 16),
-    "SectionPlate": (section_plate, 1024, 512),
+    "SurfGlow": (surf_glow, 128, 128),
+    "SurfEdge": (surf_edge, 64, 4),
+    "ButtonFace": (lambda: button_part(False), 64, 64),
+    "ButtonRim": (lambda: button_part(True), 64, 64),
+    "ChipHalf": (chip_half, 64, 64),
+    "ChipAny": (chip_any, 64, 64),
+    "GlyphClose": (lambda: sign_glyph("close"), 64, 64),
+    "GlyphMax": (lambda: sign_glyph("max"), 64, 64),
     "CapLine": (cap_line, 8, 8),
     "RedSquare": (lambda: copied_png("rbtn", 64), 64, 64),
     "GlyphCog": (lambda: copied_png("g_cog", 64), 64, 64),

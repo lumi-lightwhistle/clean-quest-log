@@ -76,8 +76,7 @@ function ns.RenderMapRest(host, note, ctx)
 	end
 	if note and not host.plate then -- made at the first note
 		local R = L.mm.rest
-		host.plate = host:CreateTexture(nil, "ARTWORK")
-		host.plate:SetColorTexture(C.mapBg[1], C.mapBg[2], C.mapBg[3], R.a)
+		host.plate = ns.PaintSolid(host:CreateTexture(nil, "ARTWORK"), C.mapBg, R.a)
 		host.plate:SetPoint("TOPLEFT", host.note, "TOPLEFT", -U(R.padX), U(R.padY))
 		host.plate:SetPoint("BOTTOMRIGHT", host.note, "BOTTOMRIGHT", U(R.padX), -U(R.padY))
 	end

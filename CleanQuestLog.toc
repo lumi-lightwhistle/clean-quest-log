@@ -22,9 +22,15 @@ Core\Colors.lua
 Core\Widgets.lua
 Core\Scroll.lua
 Core\Rules.lua
+Core\Oklab.lua
+Core\LookRules.lua
+Core\LookColors.lua
+Core\Paint.lua
 Core\QuestColors.lua
+Core\ButtonArt.lua
 Settings\Settings.lua
 Settings\MapChoice.lua
+Settings\Looks.lua
 Settings\Ideas.lua
 Data\Snapshot.lua
 Data\SnapshotLive.lua
@@ -37,6 +43,7 @@ Data\Spoken.lua
 Data\Party.lua
 Data\QuestActions.lua
 UI\Frame\Window.lua
+UI\Frame\Surface.lua
 UI\Frame\FrameArt.lua
 UI\Frame\Sections.lua
 UI\Frame\Relayout.lua
@@ -107,6 +114,8 @@ UI\Popups\Toast.lua
 UI\Options\OptionsKit.lua
 UI\Options\OptionsControls.lua
 UI\Options\OptionsMapIcons.lua
+UI\Options\OptionsLooks.lua
+UI\Options\OptionsColours.lua
 UI\Options\OptionsPages.lua
 UI\Options\OptionsDock.lua
 UI\Options\OptionsBars.lua

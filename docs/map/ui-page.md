@@ -39,20 +39,20 @@ the page's blocks: title, chips, objective and goals, headings and the descripti
 - **The blocks, in the page's order** L88: K.FirstPara L91, title L107, K.AddTitle L120, chipRow L125, spacer L164, K.AddChips L168, objective L178, trim L186,
   goalLines L190, K.AddGoals L203, heading L222, K.AddHeading L228, para L233, K.AddDescription L237
 
-## UI/Page/PageLinks.lua (386 lines)
+## UI/Page/PageLinks.lua (388 lines)
 the page's two links (moved from PageBlocks.lua in the turn-in click round, 14 Dec 2026): the turn-in in the objective's words (a click shows the NPC on the
   docked map) and the quest chain line under it (a click shows or hides the chain), placed over the render's context (PageRender.lua adds...
 - **The turn-in, in the objective's words** L15: dye L28, K.LinkText L34, tint L38, turninTip L47, K.BuildTurnin L61, K.PlaceTurninPara L93
 - **The chain link** L135: slab L149, buildPocket L174, plateLook L189, easePocket L199, pocketTo L219, linkLook L246, linkTip L279, K.BuildLink L283,
-  ns.SyncChainLink L357, chainLink L367, K.AddChain L381
+  ns.SyncChainLink L359, chainLink L369, K.AddChain L383
 
-## UI/Page/PageRewards.lua (399 lines)
+## UI/Page/PageRewards.lua (400 lines)
 the page's rewards. The rewards round's block (14 Dec 2026, ../CQL-session-prompts/33-rewards round 3b): XP, money and one reputation medallion in a row under
   the heading, the choices as ink rows in a soft hollow, the fixed items as ink rows under it (before it, Blizzard's plates in one column)....
 - **(top)** L1: moneyText L17, ns.MoneyText (= moneyText) L42
 - **The rewards round's block** L45: signed L52, filled L57, itemTip L60, repTip L84, hideTip L98, shutTip L101, retip L108, K.MAKE.medals L120, K.MAKE.inks
-  L155, K.MAKE.caps L180, K.MAKE.hollows L185, placeHollow L201, inkRows L221, capLabel L261, medalList L274 (inner: add L276), K.MedalList (= medalList) L307,
-  layMedals L310, K.LayMedals (= layMedals) L323, medalRow L326, hollowBlock L331, alsoLabel L342, fixedRows L346, realFaction L351, K.AddRewards L366
+  L156, K.MAKE.caps L181, K.MAKE.hollows L186, placeHollow L202, inkRows L222, capLabel L262, medalList L275 (inner: add L277), K.MedalList (= medalList) L308,
+  layMedals L311, K.LayMedals (= layMedals) L324, medalRow L327, hollowBlock L332, alsoLabel L343, fixedRows L347, realFaction L352, K.AddRewards L367
 
 ## UI/Page/PageRewardsPin.lua (329 lines)
 the rewards block pinned at the page's foot (the pinned-rewards round, 14 Dec 2026, ../CQL-session-prompts/35-rewards-pin; always pinned since 17 Dec 2026): the
@@ -67,18 +67,18 @@ F: rwPin
 the pinned rewards' ground (the dividers round, 15 Dec 2026: the user picked "Plate", the mock at ../CQL-session-prompts/38-dividers, dv.js's bed() "plate";
   their words: it "fills up the left and right" and the bottom, "on top of the parchment", under "our corner glyphs", and the animations as...
 - **(top)** L1: tex L20
-- **The plate** L27: build L30, K.ShowPlate L51, K.HidePlate L80
+- **The plate** L27: build L30, K.ShowPlate L52, K.HidePlate L80
 - **The well** L89: K.MAKE.wells L93, K.PlaceWell L109
 
-## UI/Page/PageInk.lua (315 lines)
+## UI/Page/PageInk.lua (317 lines)
 the page's ink: rules under the title and headings, the drop cap (dropcap idea), a paragraph with a link in its words.
-- **Soft rules (15 Dec 2026; the user: "stronger in the middle and ... fades out towards the edges...** L13: K.Grad L20, K.SoftRule L25, Soft:Place L40,
-  Soft:Hide L50, Soft:IsShown L55, K.Hex L60 (inner: d L61), K.Ink L69
-- **Ink rules** L80: hairline L82, K.BuildRules L87, K.PlaceTitleRules L92, K.MAKE.headRules L98, K.PlaceHeadingRule L105
-- **Drop cap (dropcap idea)** L112: K.BuildDropCap L116, splitFirst L135, ns.SplitFirstLetter (= splitFirst) L150, measure L152, K.Measure (= measure) L157,
-  fillLine L160
-- **A paragraph with a link in its words (the turn-in in the words, round 42, 21 Dec 2026)** L173: K.LinkWords L179, layLines L205, K.PlaceLinkPara L224,
-  placeDropCap L233, K.PlaceDropCap (= placeDropCap) L291, K.PlaceCapLines L294
+- **Soft rules (15 Dec 2026; the user: "stronger in the middle and ... fades out towards the edges...** L13: K.Grad L20, K.SoftRule L25, Soft:Place L42,
+  Soft:Hide L52, Soft:IsShown L57, K.Hex L62 (inner: d L63), K.Ink L71
+- **Ink rules** L82: hairline L84, K.BuildRules L89, K.PlaceTitleRules L94, K.MAKE.headRules L100, K.PlaceHeadingRule L107
+- **Drop cap (dropcap idea)** L114: K.BuildDropCap L118, splitFirst L137, ns.SplitFirstLetter (= splitFirst) L152, measure L154, K.Measure (= measure) L159,
+  fillLine L162
+- **A paragraph with a link in its words (the turn-in in the words, round 42, 21 Dec 2026)** L175: K.LinkWords L181, layLines L207, K.PlaceLinkPara L226,
+  placeDropCap L235, K.PlaceDropCap (= placeDropCap) L293, K.PlaceCapLines L296
 
 ## UI/Page/ReadAloud.lua (73 lines)
 the page's Read aloud button: Spoken's own round Play button beside the title, bound to the quest, with a toast and tooltip.

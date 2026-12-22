@@ -83,6 +83,9 @@ Decisions: `docs/decisions/process.md`.
 `Core/State.lua` (`ns.S`, `ns.F`). `ns.LoadSettings`, `ns.Save*` / `ns.Set*`, `ns.IDEAS`, `ns.SetIdea`. Suites ideas, select, mapmode. In game: the settings window: one switch off and on.
 Decisions: `docs/decisions/settings.md`.
 
+**Colours**: looks, panels. `Core/Look*.lua` (pure), `Paint.lua`, `ButtonArt.lua`; `Settings/Looks.lua`;
+`UI/Frame/Surface.lua`; `OptionsColours.lua`. `ns.Paint`, `ns.WearLook`. Suite colours. Decisions: `docs/decisions/colours.md`.
+
 **Settings window**: the cog or `/cql options`: Clean Quest Tracker's window, docked beside the log; its pages, rows
 and the light over the log. `UI/Options/OptionsWindow.lua`, `OptionsPages.lua` (every row), `OptionsKit.lua`,
 `OptionsControls.lua`, `OptionsBars.lua`, `OptionsDock.lua`; sizes `Core/Layout/Settings.lua`. `ns.ToggleOptions`,

@@ -9,29 +9,13 @@ local U = ns.U
 ----------------------------------------
 -- Re-placing (the build's own placements, in Boot's order)
 ----------------------------------------
-local function fitPlate(plate, w, h)
-	if plate then
-		plate:SetTexCoord(L.PlateCoords(w, h))
-	end
-end
-
--- The list's art: QuestLogBackground across the list at its own aspect.
-local function listArt()
-	local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("QuestLogBackground")
-	local h = L.list.h
-	if info and info.width and info.width > 0 then
-		h = L.list.w * info.height / info.width
-	end
-	F.listArt:SetSize(U(L.list.w), U(h))
-end
-
 -- The chain pane and its panel at Layout wing / tray (Map mode's chain box, Core/Layout/MapMode.lua).
 function ns.PlaceDrawer(f)
 	f = f or ns.frame
 	local W, T = L.wing, L.tray
 	ns.Place(F.drawer, f, W.x, W.y, W.w, W.h)
 	ns.Place(F.drawerBody, F.drawer, 0, 0, W.w, W.h)
-	fitPlate(F.drawerPlate, W.w, W.h)
+	ns.PlaceSurface(F.drawerSurf, W.w, W.h)
 	F.drawerContent:SetWidth(U(W.w))
 	local box = F.trayBox
 	if box then -- placed by ns.PlaceTray's last draw: its foot on the chain box's (L.TrayFoot)
@@ -42,18 +26,16 @@ function ns.PlaceDrawer(f)
 			box.h = L.TrayFoot() - box.y
 		end
 		ns.Place(F.tray, f, T.x, box.y, T.w, box.h)
-		fitPlate(F.trayPlate, T.w, box.h)
 		F.trayCard:SetWidth(U(T.w))
 	else
 		ns.PlaceBox(F.tray, f, T)
-		fitPlate(F.trayPlate, T.w, T.h)
 		F.trayCard:SetSize(U(T.w), U(T.h))
 	end
 	if F.trayTabs then
 		local TB = T.tabs
 		F.trayTabs:SetSize(U(T.w), U(T.h))
 		ns.Place(F.tabOver, F.trayTabs, 0, TB.body, T.w, TB.bodyH)
-		ns.Place(F.tabArea, F.tray, 0, TB.body, T.w, TB.bodyH)
+		ns.PlaceTabArea() -- UI/Drawer/Panel/TrayTabs.lua
 		F.tabContent:SetWidth(U(T.w))
 	end
 end
@@ -68,7 +50,7 @@ function ns.Relayout(noDraw)
 	f:SetSize(U(L.win.w), U(L.win.h))
 	ns.PlaceTitleRow()
 	ns.PlaceBox(F.list, f, L.list)
-	listArt()
+	ns.PlaceSurface(F.listSurf, L.list.w, L.list.h)
 	ns.Place(F.listArea, f, L.ls.x, L.ls.y, L.ls.w, L.ls.h)
 	ns.PlaceBox(F.page, f, L.page)
 	ns.Place(F.pageArea, f, L.ps.x, L.ps.y, L.ps.w, L.ps.h)

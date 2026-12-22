@@ -115,7 +115,14 @@ function K.Group(page, title, side)
 			local note = K.Text(page, O.font.small, OC.label)
 			note:SetPoint("TOPRIGHT", page, "TOPLEFT", U(K.pageW - O.groupLabel.x), -U(page.y))
 			note:SetJustifyH("RIGHT")
-			note:SetText(side)
+			if type(side) == "function" then -- one that changes (the Colours page's "Began as ...")
+				note:SetTextColor(OC.accent[1], OC.accent[2], OC.accent[3], A.sideNote)
+				K.controls[#K.controls + 1] = { Refresh = function()
+					note:SetText(side())
+				end }
+			else
+				note:SetText(side)
+			end
 		end
 		page.y = page.y + O.groupLabel.h
 	end
@@ -186,16 +193,17 @@ function K.PassHover(r, part)
 end
 
 -- The label and its note on the left, `w` wide at most; a row whose words wrap past its height grows (and the rows
--- after it move down).
+-- after it move down). Returns the note's font string.
 function K.Labels(page, r, spec, w)
 	local R = O.row
+	local note
 	local title = K.Text(r, O.font.label, OC.text, nil, true)
 	title:SetPoint("TOPLEFT", U(R.padX), -U(spec.note and R.noteT or R.labelT))
 	title:SetWidth(U(w))
 	title:SetText(spec.label)
 	local need = R.noteT + K.UnitsH(title) + R.noteT
 	if spec.note then
-		local note = K.Text(r, O.font.note, OC.note, nil, true)
+		note = K.Text(r, O.font.note, OC.note, nil, true)
 		note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -U(R.noteGap))
 		note:SetWidth(U(w))
 		note:SetText(spec.note)
@@ -207,6 +215,7 @@ function K.Labels(page, r, spec, w)
 		page.y = page.y + extra
 		K.CloseList(page)
 	end
+	return note
 end
 
 function K.RowH(spec)

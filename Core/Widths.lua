@@ -1,5 +1,5 @@
 -- Clean Quest Log: pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that
--- follows them (Map mode's lay-out, Core/Layout/MapMode.lua, uses both); L.PlateCoords.
+-- follows them (Map mode's lay-out, Core/Layout/MapMode.lua, uses both).
 local _, ns = ...
 local L = ns.Layout
 
@@ -116,12 +116,4 @@ function L.SetHeadHeight(h)
 	local R = M.crumb
 	R.scale = math.min(R.scale, H.cap / R.bar)
 	M.height = (L.sec.top - M.lift) + h + M.map.h + (L.MOCK_HEIGHT - L.sec.bot)
-end
-
--- The frame plate cropped at its own scale from its top-left for a w x h section; a larger section scales the whole
--- texture up evenly.
-function L.PlateCoords(w, h)
-	local P = L.plate
-	local s = math.min(1, P.w / w, P.h / h)
-	return 0, w * s / P.w, 0, h * s / P.h
 end

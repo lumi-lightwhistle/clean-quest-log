@@ -28,7 +28,9 @@ function K.SoftRule(parent, c, a, vert)
 		local t = parent:CreateTexture(nil, "ARTWORK")
 		t:SetColorTexture(1, 1, 1, 1)
 		local rise = (i == 1) ~= (vert == true) -- the left half, or the lower one: clear, then full
-		K.Grad(t, vert and "VERTICAL" or "HORIZONTAL", c, rise and 0 or a, c, rise and a or 0)
+		ns.Paint(function()
+			K.Grad(t, vert and "VERTICAL" or "HORIZONTAL", c, rise and 0 or a, c, rise and a or 0)
+		end)
 		t:Hide()
 		r[i] = t
 	end

@@ -691,7 +691,7 @@ T.test("the list's foot fades while more rows lie below; none at its end or when
 	T.near(b, ab - ns.U(1), 0.01, "a unit past the area's clip: no bright pixel row left under it")
 	local _, _, _, pb = WOW.AbsRect(F.list)
 	T.ok(b >= pb, "inside the list's pane")
-	T.near(fr.foot:GetHeight(), ns.U(2), 0.01, "solid at the area's edge")
+	T.near(fr.foot.top:GetHeight(), ns.U(2), 0.01, "solid at the area's edge")
 	T.near(l, al, 0.01, "from its left")
 	T.near(r - l, ns.U(L.row.wScroll), 0.01, "as wide as the rows: short of the bar's lane")
 	T.near(fr:GetHeight(), ns.U(2 * L.row.h), 0.01, "two rows high")
@@ -719,26 +719,26 @@ T.test("the list's foot fades while more rows lie below; none at its end or when
 	local _, pt = WOW.AbsRect(F.list)
 	T.ok(ut <= pt, "inside the list's pane")
 	T.near(up:GetHeight(), ns.U(2 * L.row.h), 0.01, "as high as the foot's")
-	T.near(up.foot:GetHeight(), ns.U(2), 0.01)
+	T.near(up.foot.top:GetHeight(), ns.U(2), 0.01)
 	T.ok(not up:IsMouseEnabled(), "clicks go through")
-	local g = up.tex._calls.SetGradient
+	-- each a slice of the list's own surface (UI/Frame/Surface.lua; round 44): the same colour at the same height, clear
+	-- toward the rows. SetGradient keeps (orientation, foot, top).
+	local g = up.tex.top._calls.SetGradient
 	T.eq(g[2].a, 0, "clear toward the rows")
 	T.eq(g[3].a, 1, "whole at the top")
-	-- the list's art cut to the strip where it reaches that far (the stub's atlas has no cut: the plain fill)
-	local info = C_Texture.GetAtlasInfo
-	C_Texture.GetAtlasInfo = function()
-		return { width = 100, height = 200, file = 7, leftTexCoord = 0, rightTexCoord = 1, topTexCoord = 0,
-			bottomTexCoord = 1 }
+	local surf = F.listSurf
+	local function at2(y) -- the list's red at y units down
+		local m = L.surf.mid * L.list.h
+		local t = y <= m and surf.top or surf.foot
+		local h, c = (y <= m and y / m) or (y - m) / (L.list.h - m), t._calls.SetGradient
+		return c[3].r + (c[2].r - c[3].r) * h
 	end
-	fr.key = nil
-	ns.DrawRows()
-	C_Texture.GetAtlasInfo = info
-	local cut = fr.tex._calls.SetTexCoord
-	local y1, artH = L.ls.y - L.list.y + L.ls.h, L.list.w * 2
-	T.near(cut[3], (y1 + 1 - 2 * L.row.h) / artH, 0.0001, "cut from the art's own strip: its top")
-	T.near(cut[4], (y1 - 1) / artH, 0.0001, "its foot, on the solid one")
-	T.near(fr.foot._calls.SetTexCoord[4], (y1 + 1) / artH, 0.0001, "the solid foot, a unit past the area")
-	T.near(cut[2], L.row.wScroll / L.list.w, 0.0001, "its width")
+	local y1 = L.ls.y - L.list.y + L.ls.h -- the area's foot
+	g = fr.tex.top._calls.SetGradient
+	T.near(g[3].r, at2(y1 + 1 - 2 * L.row.h), 1e-6, "the foot's fade: the list's colour at its top")
+	T.near(g[2].r, at2(y1 - 1), 1e-6, "and at its foot, on the solid end")
+	T.near(fr.foot.top._calls.SetGradient[2].r, at2(y1 + 1), 1e-6, "the solid end, a unit past the area")
+	T.near(fr.tex.left._calls.SetTexCoord[1], (L.ls.x - L.list.x) / L.surf.edgeW, 1e-6, "the side's shade as deep there")
 end)
 
 T.test("a revealed pick sits clear of both fades, not in them", function()

@@ -457,7 +457,7 @@ T.test("Overview, no reward known: the line alone; the strip on the foot (icons,
 		nums[#nums + 1] = box(textFs(p, s), F.tabOver)
 	end
 	for i = 1, 4 do
-		local seen = F.tabsH - 27 - (ns.MapChainShort() and 0.8 or 0) -- the foot you see: a short drawer's foot line
+		local seen = F.tabsH - 27 - (ns.MapChainShort() and 1.33 or 0) -- the foot you see: a short drawer's foot line
 		local ink = seen - 9.5 - 19.3 -- the words' ink 9.5 over it (the user, 14 Dec 2026: centred)
 		T.near(labels[i].y, ink - 1.6, 0.01, "labels: their ink 9.5 under the rule, 9.5 over the foot")
 		T.near(nums[i].y, ink - 1.6 + 11, 0.01, "numbers 11 under")
@@ -493,7 +493,7 @@ T.test("Overview, no reward known: the line alone; the strip on the foot (icons,
 	local rb = box(top.m, F.tabOver)
 	T.near(labels[1].y + 1.6 - (rb.y + rb.h), 9.5, 0.01, "the full-width rule 9.5 over the labels' ink")
 	T.ok(ns.MapChainShort(), "a short drawer: its foot line inside it")
-	T.near(F.tabsH - 27 - 0.8 - (labels[1].y + 1.6 + 19.3), 9.5, 0.01, "as the numbers' ink is over that line: centred")
+	T.near(F.tabsH - 27 - 1.33 - (labels[1].y + 1.6 + 19.3), 9.5, 0.01, "as the numbers' ink is over that line: centred")
 	local hits = used(p, "hit")
 	T.eq(#hits, 3, "XP, Rep, Zones hover; Levels doesn't")
 	WOW.RunScript(hits[1], "OnEnter")
@@ -617,7 +617,7 @@ T.test("Overview (Showcase, round 42): Final reward over its icons; one item's n
 	rgb(kind, C.traySub)
 	T.eq(textFs(p, "EARLIER REWARDS"), nil, "the reward is the only one: no row (the chain panel round, 14 Dec 2026)")
 	WOW.Advance(1)
-	T.near(box(F.tray, ns.frame).h, 27 + 2 + 12 + 26 + 1 + 13.5 + 1.111 + 2 * 9.5 + 19.3 + 0.8, 0.01,
+	T.near(box(F.tray, ns.frame).h, 27 + 2 + 12 + 26 + 1 + 13.5 + 1.111 + 2 * 9.5 + 19.3 + 1.33, 0.01,
 		"the panel fitted to the reward's block and the strip")
 	T.near(ns.DrawerKit.BodyH(), 100 - (133 - F.tabsH), 0.01, "the list tabs' body as much shorter")
 	final(ns, 6182, { it(9101, "Old Boots") })
@@ -627,7 +627,7 @@ T.test("Overview (Showcase, round 42): Final reward over its icons; one item's n
 	T.ok(lab, "earlier items: the row (the user, 17 Dec 2026: Earlier rewards)")
 	T.near(box(lab, F.tabOver).y, 48 + 5.5, 0.01, "7 under the reward's block, centred on the 20 icons")
 	WOW.Advance(1)
-	T.near(box(F.tray, ns.frame).h, 27 + 68 + 13.5 + 1.111 + 2 * 9.5 + 19.3 + 0.8, 0.01,
+	T.near(box(F.tray, ns.frame).h, 27 + 68 + 13.5 + 1.111 + 2 * 9.5 + 19.3 + 1.33, 0.01,
 		"with Earlier rewards: taller than 133, the steps list above giving the room (the playground's Showcase)")
 	T.near(ns.DrawerKit.BodyH(), 100 + (F.tabsH - 133), 0.01, "the list tabs' body as much taller")
 	T.eq(F.tabButtons[3].fs:GetText(), "Rewards", "no count, even with items")
@@ -1030,10 +1030,10 @@ T.test("XP & rep: your level and XP bar with the chain's XP to come; your standi
 	local F, C = ns.F, ns.C
 	local p = F.tabListPool
 	local t = texts(p)
-	T.eq(t[1], "Level 58|cff8d8779, 51% to |r|cffffffff66%|r", "P% to Q% (the game's fonts have no arrow)")
+	T.eq(t[1], "Level 58|cff8b877f, 51% to |r|cffffffff66%|r", "P% to Q% (the game's fonts have no arrow)")
 	T.eq(t[2], "29,800", "the XP from your step on")
 	T.eq(t[3], "Ironforge |cff00991aFriendly|r", "a faction this takes up a standing first")
-	T.eq(t[4], "+110|cff8d8779 to |r|cff00991aHonored|r")
+	T.eq(t[4], "+110|cff8b877f to |r|cff00991aHonored|r")
 	T.eq(t[5], "Stormwind |cffe6b300Neutral|r", "every faction the chain gives reputation (Alliance, a header, left out)")
 	T.eq(t[6], "+75", "the whole chain's, as the Overview's strip; 25 of it still to come")
 	T.eq(#t, 6)

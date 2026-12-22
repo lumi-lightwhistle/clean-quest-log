@@ -1,5 +1,5 @@
--- Clean Quest Log: saved settings and their schema. This file (with Settings/MapChoice.lua, the map-icons choice) is
--- the only writer of ns.db / ns.cdb: the other areas save through the small setters below.
+-- Clean Quest Log: saved settings and their schema. This file (with MapChoice.lua, Looks.lua) alone writes ns.db / ns.cdb;
+-- the others save by its setters.
 local _, ns = ...
 
 ns.SCHEMA = 2 -- 2: the map-icons question (17 Dec 2026); a save at 1 is a player from before it
@@ -133,6 +133,7 @@ function ns.LoadSettings()
 	CleanQuestLogDB = db
 	ns.db = db
 	ns.Layout.SetRowGap(ns.ListGap())
+	ns.LoadLook(db) -- Settings/Looks.lua
 	loadChar()
 end
 
@@ -388,5 +389,6 @@ function ns.ResetSettings()
 	for _, idea in ipairs(ns.IDEAS) do
 		db.ideas[idea.key] = true
 	end
+	ns.ResetLook()
 	ns.ApplyAllSettings()
 end

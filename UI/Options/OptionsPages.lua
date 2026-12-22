@@ -5,6 +5,7 @@
 -- own, Settings/), and when it only matters in some state, gate (a function) or questie, with needs (the tooltip).
 -- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
+local K = ns.Opt
 
 ----------------------------------------
 -- Getting and setting
@@ -47,6 +48,7 @@ ns.OPTION_PAGES = {
 				min = 80, max = 120, step = 5, unit = "%" }, ns.Scale, ns.SetScale),
 		} },
 	} },
+	K.ColoursPage(), -- UI/Options/OptionsColours.lua
 	{ name = "Animation", note = "Motion in the window", group = "window", groups = {
 		{ t = "Opening a quest", rows = {
 			with({ kind = "choice", label = "Opening and going back",

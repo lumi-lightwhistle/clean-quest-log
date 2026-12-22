@@ -318,6 +318,10 @@ local function mapChain(chain)
 	F.chainRowsKey = ns.frame:IsShown() and rowsKey(chain, chain and F.chainPartySig) or nil
 end
 
+ns.Paint(function()
+	F.chainRowsKey = nil -- another look: the rows are drawn again
+end)
+
 -- What ns.MapContext reads that can change: the quest, the pick, the place and the zone (the model and the chain are
 -- compared by reference: F.mapCtxM, ctx.chain).
 local function ctxKey()

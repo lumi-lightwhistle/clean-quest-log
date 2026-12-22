@@ -26,7 +26,7 @@ Combat (bindings, protected calls, the selected quest) is the user's to check: i
 
 ## Offline suites (`tests/`)
 `python tools/runtests.py [suite ...]` runs each test in a fresh Lua 5.1 state (lupa): `tests/wow.lua`,
-`tests/harness.lua`, the suite, the test. `-v` lists the passes; `-j N` runs N suites at once.
+`tests/harness.lua`, the suite, the test. `-v` lists the passes.
 
 Harness (`tests/harness.lua`): `T.test(name, fn)`; `T.Load(opts)` loads the `.toc`'s files (at the mock's sizes),
 then fires ADDON_LOADED and PLAYER_LOGIN (`opts.noLogin`, `opts.db` / `opts.cdb`, `opts.ns`); the fakes (`T.MockLog`,
@@ -38,8 +38,8 @@ their last arguments (`f._calls`). It models the clock and timers (`WOW.Advance`
 log (`WOW.SetLog`, `Collapse`, `RemoveQuest`), item loads (`WOW.LoadItem`), the game's abandon popup and the map
 (`WOW.mapArt`, `playerMap`). It doesn't render (`docs/agents/quirks.md`).
 
-Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's boxes), `chains.lua`
-(`tools/make_chain_fixtures.py`), `mockdata.lua` (the mock's quests).
+Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
+(`tools/make_chain_fixtures.py`), `mockdata.lua`.
 
 | Suite | Covers |
 |---|---|
@@ -57,6 +57,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua` (the mock's box
 | keys | the L key, bindings across combat, Esc order, arrows |
 | layout | `Core/Layout.lua`'s boxes after login against the mock's (Map mode's moves: mapmode) |
 | list, here | search, All, counts, empty and no-match rows, closed zones, Ready; zone first |
+| colours | the looks: rules, saving, a live change; the Colours page |
 | looks | Map mode's Blizzard bars, old saves' details; our rewards pinned (flow only when no step fits), the well |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |
 | mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, combat, locked or not |

@@ -20,22 +20,29 @@ F: level, stackDriver, window, face, chrome, faceRegions, moving
 - **Building** L223: savePoint L225, cursorInTitle L232, ns.SaveWindowPoint L243
 - **The window's scale** L251: ns.WindowScale L253, ns.ApplyScale L260, ns.BuildFrame L297, ns.PlaceTitleRow L364
 
-## UI/Frame/FrameArt.lua (79 lines)
+## UI/Frame/Surface.lua (171 lines)
+the smooth surface of the dark panels (the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md): one soft vertical gradient (C.surfTop, surfMid at
+  L.surf.mid of the height, surfFoot) with a low light at the top (C.surfGlow, Media/SurfGlow) and, on the list, a soft shade inside its...
+- **The colour and the light at a height** L15: mix L17, at L21, part L30, hide L44, put L51
+- **Drawing** L61: band L64, light L72, side L87 (inner: u L97), draw L104
+- **The surface** L125: ns.Surface L129, ns.PlaceSurface L139, ns.ShowSurface L150, ns.MetalEdge L162
+
+## UI/Frame/FrameArt.lua (110 lines)
 the window's art: the stone and the gild over the metal.
 F: gild, gildCorner
-- **Building (ns.BuildFrame calls these in order)** L13: ns.BuildFrameStone L15, ns.BuildFrameGild L35
+- **Building (ns.BuildFrame calls these in order)** L13: ns.BuildFrameStone L15, paintMetal L55, ns.BuildFrameGild L66
 
-## UI/Frame/Sections.lua (157 lines)
+## UI/Frame/Sections.lua (139 lines)
 the window's sections: the gold seams between the list, the page, the page's button strip and the XP footer; over C1 in the headers' row, their join (a grey
-  groove); the frame plate under its shade (ns.PlateSection: the chain pane's and the selection panel's); the strip's dark fill. The boxes...
+  groove); the strip's dark fill. The boxes are Layout §Sections.
 F: footer, pageStrip, seams, seamParts, headJoin
-- **Helpers** L14: shade L16, seam L22, ns.PlateSection L34
-- **The headers' join over C1** L47: grooveLine L50, buildJoin L62, placeLine L74, placeJoin L86
-- **Building (after the panes, before the bar and the buttons)** L103: ns.BuildSections L105, ns.PlaceSeams L142
+- **A seam** L13: seam L16
+- **The headers' join over C1** L28: grooveLine L31, buildJoin L43, placeLine L56, placeJoin L68
+- **Building (after the panes, before the bar and the buttons)** L85: ns.BuildSections L87, ns.PlaceSeams L124
 
-## UI/Frame/Relayout.lua (97 lines)
+## UI/Frame/Relayout.lua (79 lines)
 re-places everything Map mode's lay-out moves (ns.Relayout, after L.SetMapLayout). The tests check it against a fresh build.
-- **Re-placing (the build's own placements, in Boot's order)** L10: fitPlate L12, listArt L19, ns.PlaceDrawer L29, ns.Relayout L62
+- **Re-placing (the build's own placements, in Boot's order)** L10: ns.PlaceDrawer L13, ns.Relayout L44
 
 ## UI/Frame/Lock.lua (48 lines)
 the lock beside the cog (shut whenever the window opens). While it is open the title strip moves the window (UI/Frame/Window.lua). The window's size is Map
@@ -43,36 +50,36 @@ the lock beside the cog (shut whenever the window opens). While it is open the t
 F: unlocked, lock
 - **The lock** L8: ns.Unlocked L10, lockTip L14, ns.SetUnlocked L22, ns.BuildLock L34
 
-## UI/Frame/Mode.lua (372 lines)
+## UI/Frame/Mode.lua (400 lines)
 Map mode, the window's one layout (CQL-session-prompts/29-map-mode/BUILD-PLAN.md; Lumi's mode was removed 14 Dec 2026): the breadcrumb band over the map, the
   map's host (Blizzard's map docks into it, UI/Frame/MapDock.lua) and Blizzard's maximise button. The boxes are Core/Layout/MapMode.lua's.
-F: maxBtn, listToggle, listShadow, mmBand, mmNav, mmCrumbSlot, mmFilterSlot, mmCrumbKey, mmMap, mode
+F: maxBtn, maxCover, listToggle, listShadow, mmBand, mmNav, mmCrumbSlot, mmFilterSlot, mmCrumbKey, mmMap, mode
 - **The mode** L14: ns.InMapMode L17, title L21
-- **The title bar's maximise button (Blizzard's own)** L26: bigMap L29, buildMax L64, ns.PlaceTitleButtons L78
-- **The quest list's hide arrow (round 40, the user's picks 21 Dec 2026: docs/decisions/frame.md...** L86: ns.ListArrow L96, hideTip L100, buildShadow L107,
-  buildHide L119, placeHide L137, ns.SetListHidden L180, ns.ShowListForQuest L205
-- **The breadcrumbs** L216: buildBand L218, renderCrumbs L241
-- **Building (the first time Map mode shows) and placing** L264: buildMapMode L266, ns.PlaceMapMode L292
-- **Switching** L319: ns.ApplyMode L325
-- **Rendering** L351: ns.RenderMapBand L354
+- **The title bar's maximise button (Blizzard's own)** L26: bigMap L29, buildMax L64, ns.CoverArrow L80, buildCover L88, ns.PlaceTitleButtons L105
+- **The quest list's hide arrow (round 40, the user's picks 21 Dec 2026: docs/decisions/frame.md...** L113: ns.ListArrow L123, hideTip L127, buildShadow L134,
+  buildHide L146, placeHide L164, ns.SetListHidden L207, ns.ShowListForQuest L232
+- **The breadcrumbs** L243: buildBand L245, renderCrumbs L268
+- **Building (the first time Map mode shows) and placing** L291: buildMapMode L293, ns.PlaceMapMode L320
+- **Switching** L347: ns.ApplyMode L353
+- **Rendering** L379: ns.RenderMapBand L382
 
-## UI/Frame/Swap.lua (253 lines)
+## UI/Frame/Swap.lua (259 lines)
 Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and swapOpen, CQL-session-prompts/29-map-mode/site/mm.js; the one
   way since 17 Dec 2026, when "Under the list" went): the panel shows the list alone; picking a quest puts its page in the list's place...
 F: swapOr, swapMouse, swapBack
 - **The view** L16: ns.SwapView L19, ns.SwapOpen L24, relayout L29
-- **Opening and going back** L38: ns.OpenSwap L42, ns.SwapBack L56, ns.ShutSwapWithWindow L68, ns.PickQuest L81
-- **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack), anywhere on the quest's...** L94: onRightDown L107, ns.SwapSideOver L113, onRightUp
-  L121, onHide L132, ns.ArmRightBack L137, armRightClick L149, backTip L160, buildHint L168
-- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L185: buildBack L187, placeBack L203, ns.PlaceSwap L212
+- **Opening and going back** L38: ns.OpenSwap L42, ns.SwapBack L56, ns.ShutSwapWithWindow L69, ns.PickQuest L84
+- **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack), anywhere on the quest's...** L100: onRightDown L113, ns.SwapSideOver L119, onRightUp
+  L127, onHide L138, ns.ArmRightBack L143, armRightClick L155, backTip L166, buildHint L174
+- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L191: buildBack L193, placeBack L209, ns.PlaceSwap L218
 
-## UI/Frame/SwapBar.lua (209 lines)
+## UI/Frame/SwapBar.lua (212 lines)
 the rest of the quest page's Back bar (UI/Frame/Swap.lua makes the button and its "or [mouse]" hint; the user's picks, 17 Dec 2026, docs/decisions/chain.md):
   the Auto-open chains tick box at the row's right end, and the first-time help tip under the hint's mouse ("Right-click the quest page to...
 F: swapAuto, swapTip
 - **The Auto-open chains tick box** L19: art L21, look L29, autoTip L41, buildAuto L46
-- **The first-time help tip** L84: turnArrow L90, buildClose L103, buildTip L125, ns.LearnRightBack L160
-- **Building, placing, drawing** L170: ns.BuildSwapBar L173, ns.RenderSwapBar L179, ns.PlaceSwapBar L187
+- **The first-time help tip** L87: turnArrow L93, buildClose L106, buildTip L128, ns.LearnRightBack L163
+- **Building, placing, drawing** L173: ns.BuildSwapBar L176, ns.RenderSwapBar L182, ns.PlaceSwapBar L190
 
 ## UI/Frame/SwapPress.lua (278 lines)
 the presses that go with Swap's motion (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "press both; squeeze row subtle; right-click btn + page
@@ -85,32 +92,32 @@ F: pagePress
 - **Holding the right button on the quest's side** L180: backLook L185, goBack L196, backOnRelease L219, ns.SwapPressTakesBack L227, ns.SwapPressDown L233,
   giveBack L244, ns.SwapPressUp L253, ns.SwapPressLost L261, ns.SwapPressReset L273
 
-## UI/Frame/SwapMotion.lua (321 lines)
+## UI/Frame/SwapMotion.lua (324 lines)
 how Swap's page opens and goes back (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "motion fade | axis 30u; open 200 ms, back 160 ms; ease
   decel; mid-click turn; sound book", and "instant, the way it is today": the three choices of db.swapMotion). With "fade" or "slide" the...
 - **The curve** L21: bez L25, curve L30, ns.SwapCurve (= EASE) L60, share L63
-- **Where the panes stand** L73: pose L79, snap L95, shiftList L106, shiftPage L111, paint L124, finish L151, step L189, stopped L208
-- **Starting, turning and stopping (from ns.PlaceSwap)** L216: style L219, seen L226, sound L231, ns.StopSwapMotion L243, ns.SwapAfterDraw L249, ns.SwapMoving
-  L257, ns.SwapMove L263
-- **Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)** L301: ns.ArmSwapMotion L305
+- **Where the panes stand** L73: pose L79, snap L95, shiftList L106, shiftPage L111, paint L124, finish L151, step L192, stopped L211
+- **Starting, turning and stopping (from ns.PlaceSwap)** L219: style L222, seen L229, sound L234, ns.StopSwapMotion L246, ns.SwapAfterDraw L252, ns.SwapMoving
+  L260, ns.SwapMove L266
+- **Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)** L304: ns.ArmSwapMotion L308
 
-## UI/Frame/MapChain.lua (343 lines)
+## UI/Frame/MapChain.lua (345 lines)
 Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML, mapOverlays and pageInner tabs). The setting (ns.MapChain):
   "near", a drawer over the map by the list (the default); "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page....
 F: mmOver, mmEdge, mmShadow, mmTabs
 - **The place and whether the chain shows** L18: ns.MapChainPlace L20, ns.MapChainOpen L26, ns.ShowChain L37, ns.HideChain L53, ns.ShutChainWithPage L63
 - **Auto-open chains (the user, 17 Dec 2026, docs/decisions/chain.md)** L69: ns.AutoOpenChain L74, ns.AutoChainChanged L86
-- **Over the map** L100: treeStrata L106, syncOver L113, buildOver L119, vgrad L135, buildEdge L140, renderEdge L167, intoOver L212, ns.SlideMapChain L222,
-  ns.PlaceMapChain L236
-- **The page's tabs (tab)** L248: tabButton L250, buildTabs L278, ns.BuildMapChain L291, renderTabs L299, ns.RenderMapChainBits L326, ns.MapChainShort L340
+- **Over the map** L100: treeStrata L106, syncOver L113, buildOver L119, vgrad L135, buildEdge L140, renderEdge L165, intoOver L214, ns.SlideMapChain L224,
+  ns.PlaceMapChain L238
+- **The page's tabs (tab)** L250: tabButton L252, buildTabs L280, ns.BuildMapChain L293, renderTabs L301, ns.RenderMapChainBits L328, ns.MapChainShort L342
 
-## UI/Frame/MapPlace.lua (221 lines)
+## UI/Frame/MapPlace.lua (220 lines)
 the selected quest's place for Map mode's map (moved from the drawn zone map, removed with Lumi's mode 14 Dec 2026): ns.MapContext (the zone the docked map
   shows, UI/Frame/MapDockWatch.lua; the picked place the selection panel shows), the breadcrumbs (ns.MapCrumbs, UI/Frame/Mode.lua) and the...
 - **A map's art (a dungeon with none shows on its entrance zone's map)** L10: artLayer L12, hasArt L28
 - **The map's slot at rest (UI/Frame/Mode.lua's band draw)** L33: restTiles L38, ns.RenderMapRest L69
-- **The quest's place** L90: questZone L92, ns.MapContext L100, ns.MapZoneKnown L148
-- **The breadcrumbs** L167: continent L170, ns.MapCrumbs L192
+- **The quest's place** L89: questZone L91, ns.MapContext L99, ns.MapZoneKnown L147
+- **The breadcrumbs** L166: continent L169, ns.MapCrumbs L191
 
 ## UI/Frame/MapDock.lua (396 lines)
 Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the user's Option B, docs/decisions.md "Map mode: the map is Blizzard's own").
@@ -122,19 +129,11 @@ Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the
 - **Docking** L185: D.Points L189, setPoints L197, onSlot L205, chrome L216, bezel L228, D.Maxed L249, scaleFor L255, geometry L262, D.Place L267, D.Dock L297,
   D.Release L336, D.GameSize L389
 
-## UI/Frame/MapDockPanel.lua (213 lines)
+## UI/Frame/MapDockPanel.lua (216 lines)
 the game's quest panel (QuestMapFrame, Forever's quest log: the world map's side panel) and its quest giver's portrait while the map is docked. A request to
   show the game's log (a tracker's click, the "!" button, M with the panel's setting on) leaves the panel open on WorldMapFrame, and only the...
 F: arrow
 - **Parking** L15: D.Locked L22, parkable L27, isParked L33, D.Parked L38, D.PanelShown L43, park L48, D.Park L60, D.Unpark L68
 - **The map's own parts while docked** L88: D.RightGap L92, D.HideChrome L107, D.Sync L116
-- **The title bar arrow** L127: D.SizeArrow L135, D.LendArrow L147, D.ReturnArrow L168
-- **Put away and back** L185: D.Cycle L193
-
-## UI/Frame/MapDockWatch.lua (400 lines)
-Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole), opening through the game, the watch while docked (the game's
-  panel layout moving or resizing it, the game shutting or maximising it, a request opening its quest panel: parked, MapDockPanel.lua), and...
-- **Focus** L10: D.ViewFor L13, D.Focus L18
-- **Opening and the watch (a driver frame's OnUpdate while opening or docked)** L26: watching L30, take L42, D.KeepView L57, D.Open L62, D.Close L91,
-  shutAfterCombat L135, lockWait L154, follow L184, opening L204, shutByGame L229, resized L242, docked L264, tick L277, D.Tick L308
-- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L313: D.Render L317, D.Note L360, D.Redock L378, D.Reopen L395
+- **The title bar arrow** L127: D.SizeArrow L135, D.LendArrow L147, D.ReturnArrow L169
+- **Put away and back** L188: D.Cycle L196

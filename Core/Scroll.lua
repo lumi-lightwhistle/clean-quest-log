@@ -44,6 +44,11 @@ end
 local WHEEL_TIME = 0.2
 local glides, glider = {}, nil
 
+-- A pane someone else moved since its glide's last step; a scroll frame gives its offset back a hair off (32 bits).
+local function moved(g, now)
+	return math.abs(now - g.at) > 1e-3
+end
+
 local function glide(self, el)
 	local busy = false
 	for key, g in pairs(glides) do
@@ -54,7 +59,7 @@ local function glide(self, el)
 		if math.abs(g.to - v) < 0.25 then
 			v = g.to
 		end
-		if now ~= g.at then
+		if moved(g, now) then
 			glides[key] = nil
 		else
 			g.at = g.set(v)
@@ -77,7 +82,7 @@ local function glideEnd()
 	glides = {}
 	for _, g in pairs(list) do
 		local ok, now = pcall(g.get)
-		if ok and now == g.at then
+		if ok and not moved(g, now) then
 			pcall(g.set, g.to)
 		end
 	end
@@ -87,7 +92,7 @@ local guardedGlide = ns.Guard("scroll glide", glide, glideEnd)
 function ns.Glide(key, get, set, d, hi, dur)
 	local now = get()
 	local g = glides[key]
-	if not g or g.at ~= now then
+	if not g or moved(g, now) then
 		g = { to = now }
 		glides[key] = g
 	end

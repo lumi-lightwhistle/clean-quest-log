@@ -32,7 +32,6 @@ function ns.BuildTray()
 	ns.PlaceBox(tray, ns.frame, T)
 	tray:EnableMouse(true)
 	tray:SetClipsChildren(true)
-	F.trayPlate, F.trayShade = ns.PlateSection(tray, T.w, T.h)
 	local card = CreateFrame("Frame", nil, tray)
 	F.trayCard = card
 	card:SetPoint("TOPLEFT", tray, "TOPLEFT", 0, 0)
@@ -59,7 +58,7 @@ function ns.BuildTray()
 	F.trayRule = K.MakeRule(card)
 	F.trayChips = {}
 	F.trayIcons = {}
-	F.trayItemDiv = ns.Solid(card, "ARTWORK", C.mapLine[1], C.mapLine[2], C.mapLine[3], L.tray.item.div.a)
+	F.trayItemDiv = ns.PaintSolid(card:CreateTexture(nil, "ARTWORK"), C.mapLine, L.tray.item.div.a)
 	K.BuildTabs(card) -- the chain's tabs, on the card so the motion fades them
 end
 
@@ -77,11 +76,10 @@ local function diffColour(level)
 	if GetQuestDifficultyColor then
 		local c = GetQuestDifficultyColor(level or 0)
 		if c then
-			return { c.r, c.g, c.b }
+			return { ns.QuestTone(c.r, c.g, c.b) }
 		end
 	end
-	local r, g, b = Logic.DifficultyRGB(level or 0, UnitLevel("player"))
-	return { r, g, b }
+	return { ns.QuestTone(Logic.DifficultyRGB(level or 0, UnitLevel("player"))) }
 end
 
 -- One font string on the card (K.PlaceText); no text hides it. Returns its width (units).
@@ -360,7 +358,7 @@ function ns.RenderTray()
 			b:GetScript("OnEnter")(b)
 		end
 	end
-	if lift ~= F.trayLift then
+	if math.abs(lift - (F.trayLift or -1)) > 1e-6 then -- the same lift worked out from a moved box differs in its last digits
 		F.trayLift = lift
 		if not F.inDrawerRender then
 			ns.RenderDrawer()

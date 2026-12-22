@@ -116,3 +116,13 @@ whichever looks best", the contents centred in each.
 ## The search glass smaller; your zone's switch (21 Dec 2026, round 41)
 The user: "can you make the search icon in that header a bit smaller?" The glass 15 (was 18). Between Ready and the fold
 button, the arrow switch for your zone first: `zone-first.md`.
+
+## The search clears itself (22 Dec 2026)
+The user: "clear the search bar whenever we close the quest log. Or whenever a user clicks into a quest or comes out of a
+quest, etc." Before, a quest's page or a shut log kept it.
+- `ns.DropSearch` (`UI/Header/Search.lua`) clears it and shuts the box at once, unseen: the log shut by any route, a
+  quest's page in the list's place, Back. The quest is picked first and, with the motion on, the search goes as the
+  motion ends: rows and header fade as they stood, no row changes under the click.
+- Up / Down picks the next match, then the search shuts as by its X.
+- Kept: All / Ready, folded zones, zone first, the two-step Esc; the search under a hidden UI (Alt+Z) and through a row
+  menu's Track, Share and Abandon (no quest opened). OpenQuest always unfolds its quest's zone.

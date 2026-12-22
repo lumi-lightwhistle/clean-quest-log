@@ -23,13 +23,13 @@ end
 -- Cuts a name to the longest start (whole letters, trailing spaces dropped) that fits `room` units with "..." after it,
 -- and sizes the font string to it, so " (Complete)" sits right after the dots. The client's own cut leaves its "..."
 -- up to 11 units short of the width and still measures the whole name.
-local function cutName(fs, name, room)
+local function cutName(fs, name, room, dye)
 	local ends = {}
 	for pos, ch in name:gmatch("()([%z\1-\127\194-\244][\128-\191]*)") do
 		ends[#ends + 1] = pos + #ch - 1
 	end
 	local function try(n)
-		fs:SetText((name:sub(1, ends[n] or 0):gsub("%s+$", "")) .. "...")
+		fs:SetText(dye((name:sub(1, ends[n] or 0):gsub("%s+$", "")) .. "..."))
 		return textW(fs)
 	end
 	local lo, hi = 0, #ends -- the most letters that fit: lo fits (or is none), hi + 1 doesn't
@@ -74,6 +74,7 @@ local function makeRow(area)
 	local Q = L.quest
 	row.chain = row:CreateTexture(nil, "ARTWORK")
 	ns.Media(row.chain, ICON_MEDIA.chain)
+	ns.PaintGold(row.chain)
 	row.chain:SetSize(U(Q.chain), U(Q.chain))
 	row.title = ns.Text(row, L.row.font)
 	row.title:SetPoint("LEFT", row, "LEFT", U(Q.padL + Q.ready.w + Q.ready.gap), 0)
@@ -126,10 +127,19 @@ local function showParts(row, kind)
 	end
 end
 
+-- A title as it is written: its "[level]" in the difficulty's colour when the look keeps names out of it (the "Quest
+-- names" part: ns.QuestLevelCode).
+local function dyeLevel(q, isSel)
+	local code = not isSel and ns.QuestLevelCode(q)
+	return function(s)
+		return code and (s:gsub("^%[.-%]", code .. "%0|r")) or s
+	end
+end
+
 -- The title and its tag in the quest's colour (white when selected); returns name, tag.
-local function fillTitle(row, q, isSel, cr, cg, cb)
+local function fillTitle(row, q, isSel, cr, cg, cb, dye)
 	local name, tag = Logic.RowTitleParts(q, rawget(_G, "COMPLETE"))
-	row.title:SetText(name)
+	row.title:SetText(dye(name))
 	row.tag:SetText(tag)
 	row.tag:SetShown(tag ~= "")
 	if isSel then
@@ -153,13 +163,13 @@ local function fillRight(row, q)
 end
 
 -- The title's width: whole, or cut with "..." to the `room` (units) the row's right parts leave.
-local function fitTitle(row, name, tag, room)
+local function fitTitle(row, name, tag, room, dye)
 	local tagW = tag ~= "" and row.tag:GetStringWidth() / L.k or 0
 	local avail = max(0, room - L.quest.padL - L.quest.ready.w - L.quest.ready.gap - tagW)
 	local natural = textW(row.title)
 	row.cut = natural > avail + 0.5 -- cut: the full name shows on hover
 	if row.cut then
-		cutName(row.title, name, avail)
+		cutName(row.title, name, avail, dye)
 	else
 		row.title:SetWidth(U(natural))
 	end
@@ -196,13 +206,10 @@ local function placeRight(row, icons, chainOn, rowW, rightW)
 	return x
 end
 
--- The selected row's band: the log's title highlight in the quest's colour.
-local function fillBand(row, isSel, cr, cg, cb)
-	row.sel:SetShown(isSel)
-	if isSel then
-		row.sel:SetVertexColor(cr, cg, cb, 1)
-		row.sel:Show()
-	end
+-- The selected row's band: the log's title highlight in the quest's difficulty colour (green when ready).
+local function fillBand(row, cr, cg, cb)
+	row.sel:SetVertexColor(cr, cg, cb, 1)
+	row.sel:Show()
 end
 
 -- A row's memo (C11): each kind of row names its fill's inputs once (QUEST_MEMO, ZONE_MEMO),
@@ -249,11 +256,16 @@ local function fillQuest(row, q, rowW)
 	K.FillFocus(row, q, isF)
 	row.chain:SetShown(chainOn)
 	local cr, cg, cb = ns.QuestTitleRGB(q)
-	local name, tag = fillTitle(row, q, isSel, cr, cg, cb)
+	local dye = dyeLevel(q, isSel)
+	local name, tag = fillTitle(row, q, isSel, cr, cg, cb, dye)
 	local rightW = fillRight(row, q)
 	local icons = Logic.RowIcons(q)
-	fitTitle(row, name, tag, K.FillParty(row, pt, placeRight(row, icons, chainOn, rowW, rightW), chainOn))
-	fillBand(row, isSel, cr, cg, cb)
+	fitTitle(row, name, tag, K.FillParty(row, pt, placeRight(row, icons, chainOn, rowW, rightW), chainOn), dye)
+	if isSel then
+		fillBand(row, ns.QuestLevelRGB(q))
+	else
+		row.sel:Hide()
+	end
 end
 
 local ZONE_MEMO = { "zone", "open", "count", "w", "here" }

@@ -94,8 +94,7 @@ local function joinLine(b, right)
 	local B = L.buttons
 	local t = b:CreateTexture(nil, "ARTWORK", nil, 1)
 	t:SetTexture("Interface\\Buttons\\WHITE8X8")
-	local c = right and ns.C.barJoinDark or ns.C.barJoinLight
-	t:SetVertexColor(c[1], c[2], c[3], c[4] or 1)
+	ns.PaintVertex(t, right and ns.C.barJoinDark or ns.C.barJoinLight)
 	local x = right and -ns.U(B.join) or 0
 	t:SetPoint("TOPLEFT", b, right and "TOPRIGHT" or "TOPLEFT", x, -ns.U(1))
 	t:SetPoint("BOTTOMLEFT", b, right and "BOTTOMRIGHT" or "BOTTOMLEFT", x, ns.U(1))
@@ -107,9 +106,15 @@ function ns.BuildButtons()
 	local f = ns.frame
 	local B = L.buttons
 	local function make(box, text, i)
-		local b = ns.RedButton(F.pageStrip, box.w, B.h, text, B.font)
-		shape(b, i > 1, i < 3)
+		local b = ns.RedButton(F.pageStrip, box.w, B.h, text, B.font, i > 1, i < 3)
+		b.keepRim = true -- greyed in a look's own colours: its rim stays lit too (Core/ButtonArt.lua)
+		shape(b, b.noL, b.noR)
 		rims(b)
+		ns.Paint(function() -- the game's art's rims, only over the game's art
+			for _, x in ipairs(b.rims or {}) do
+				x:SetAlpha(ns.C.art.btn and 0 or 1)
+			end
+		end)
 		ns.Place(b, f, box.x, B.y, box.w, B.h)
 		b.joins = { left = i > 1 and joinLine(b, false) or nil, right = i < 3 and joinLine(b, true) or nil }
 		return b

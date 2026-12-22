@@ -30,6 +30,37 @@ function ns.BuildFrameStone(f, face)
 		f.TopTileStreaks:SetTexture(STREAKS, "REPEAT", false)
 		f.TopTileStreaks:SetHorizTile(true)
 	end
+	-- the look's panels: the rock grey, tinted, and what the tint can't reach added flat over it
+	local over
+	ns.Paint(function()
+		local s = C.art.stone
+		bg:SetDesaturated(s ~= nil)
+		local c = s and s[1] or C.white
+		bg:SetVertexColor(c[1], c[2], c[3])
+		if s and not over then
+			over = f:CreateTexture(nil, "BACKGROUND", nil, -7) -- just over the rock (the template's Bg, -8)
+			over:SetAllPoints(bg)
+			over:SetBlendMode("ADD")
+		end
+		if over then
+			over:SetShown(s ~= nil)
+			c = s and s[2] or C.white
+			over:SetColorTexture(c[1], c[2], c[3], 1)
+		end
+	end)
+end
+
+-- The metal and its gild in the look's frame colour: the game's bronze under a gold gild while that is Copper; else both
+-- grey, the metal tinted and the gild adding what the tint can't reach.
+local function paintMetal(piece, gild)
+	ns.Paint(function()
+		local m = C.art.metal
+		piece:SetDesaturated(m ~= nil)
+		gild:SetDesaturated(m ~= nil)
+		local c, g = m and m[1] or C.white, m and m[2] or C.gild
+		piece:SetVertexColor(c[1], c[2], c[3])
+		gild:SetVertexColor(g[1], g[2], g[3], m and 1 or 0.42) -- alpha
+	end)
 end
 
 function ns.BuildFrameGild(f)
@@ -68,7 +99,7 @@ function ns.BuildFrameGild(f)
 				end
 				g:SetAllPoints(piece)
 				g:SetBlendMode("ADD")
-				g:SetVertexColor(C.gild[1], C.gild[2], C.gild[3], 0.42) -- alpha
+				paintMetal(piece, g)
 				F.gild[#F.gild + 1] = g
 				if piece == nine.TopLeftCorner then
 					F.gildCorner = g -- lifted with the corner over the list's header (ns.BuildRing)

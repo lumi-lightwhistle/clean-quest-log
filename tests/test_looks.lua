@@ -17,6 +17,13 @@ end
 
 local rel = T.box
 
+-- The rewards' plate, a smooth surface: its upper band's box, as tall as both bands (UI/Frame/Surface.lua).
+local function plate(ns, f)
+	local b = rel(ns, f.plate.top)
+	b.h = b.h + (f.plate.foot:IsShown() and rel(ns, f.plate.foot).h or 0)
+	return b
+end
+
 -- 92069's rewards: two choices, an item, money (as test_details).
 local function rewards()
 	local Q = WOW.quests[92069]
@@ -119,8 +126,8 @@ T.test("ours pinned (the default): at the page's foot on the plate, the text abo
 		local room = foot - L.ps.y
 		T.ok(b.h <= math.min(room * PN.share, room - PN.keep) + TOL, what .. ": at most half, four lines kept")
 		-- on the plate (the user, 15 Dec 2026: "Plate", filling the page left, right and to its foot)
-		local pl, pg = rel(ns, f.plate), rel(ns, F.page)
-		T.ok(f.plate:IsShown() and f.plate:GetParent() == F.page, what .. ": on the plate, drawn on the page")
+		local pl, pg = plate(ns, f), rel(ns, F.page)
+		T.ok(f.plate.top:IsShown() and f.plate.top:GetParent() == F.page, what .. ": on the plate, drawn on the page")
 		T.near(pl.x, pg.x, TOL, what .. ": no gap left")
 		T.near(pl.w, pg.w, TOL, what .. ": nor right")
 		T.near(pl.y, b.y, TOL, what .. ": from the block's top")
@@ -134,21 +141,19 @@ T.test("ours pinned (the default): at the page's foot on the plate, the text abo
 	-- the plate over the parchment and its burn (BACKGROUND), under the inner line and the corner guards (OVERLAY); its
 	-- gold edge and the shadow it casts up in a strip over the text's fade
 	local C, PL = ns.C, PN.plate
-	T.eq(f.plate:GetDrawLayer(), "BORDER", "over the parchment")
+	T.eq(f.plate.top:GetDrawLayer(), "BORDER", "over the parchment")
 	T.eq(F.corners[3]:GetDrawLayer(), "OVERLAY", "under the corner guards")
-	local e, pl = f.edge, rel(ns, f.plate)
+	local e, pl = f.edge, plate(ns, f)
 	T.ok(e:IsShown() and e:GetFrameLevel() > F.pageFadeFrame:GetFrameLevel(), "the edge over the text's fade")
-	local g1, g4 = rel(ns, e.gold[1]), rel(ns, e.gold[4])
-	T.near(g1.x, pl.x, TOL, "the gold edge from the plate's left")
+	local g1, g4 = rel(ns, e.gold[1]), rel(ns, e.gold[3])
+	T.near(g1.x, pl.x, TOL, "the metal edge from the plate's left")
 	T.near(g4.x + g4.w, pl.x + pl.w, TOL, "to its right")
-	T.near(g1.y, pl.y - PL.up, TOL, "half a unit over the plate's top")
+	T.near(g1.y, pl.y - PL.up, TOL, "over the plate's top")
 	T.near(g1.h, PL.edge, TOL)
-	local function ends(t)
-		local g = t._calls.SetGradient
-		return g[2].a .. " " .. g[3].a
-	end
-	T.eq(ends(e.gold[1]) .. " | " .. ends(e.gold[2]) .. " | " .. ends(e.gold[4]), "0 1 | 1 1 | 1 0", "clear at its ends")
-	T.near(e.gold[2]._calls.SetGradient[3].g, C.rwPlateEdgeMid[2], TOL, "lighter at the middle")
+	local mid, last = e.gold[2]._calls.SetGradient, e.gold[3]._calls.SetGradient -- lit in the middle, darker at the ends
+	T.near(mid[2].g, C.edgeTop[2], TOL, "lit in its middle")
+	T.near(mid[3].g, C.edgeTop[2], TOL)
+	T.near(last[3].g, C.edgeFoot[2], TOL, "darker at its ends")
 	local cast = rel(ns, e.cast)
 	T.near(cast.y + cast.h, pl.y, TOL, "its shadow cast up on the page, down to the plate")
 	T.near(cast.h, PL.cast, TOL)
@@ -245,7 +250,7 @@ T.test("ours pinned (the default): at the page's foot on the plate, the text abo
 	-- a page too short for any step: the whole block in the page's flow, the whole scroll area
 	shortPage(ns, 100)
 	T.eq(f:IsShown(), false)
-	T.ok(not f.plate:IsShown() and not f.inner:IsShown() and not f.edge:IsShown(), "no plate in the flow")
+	T.ok(not f.plate.top:IsShown() and not f.plate.foot:IsShown() and not f.plate.glow:IsShown() and not f.inner:IsShown() and not f.edge:IsShown(), "no plate in the flow")
 	T.near(rel(ns, F.pageArea).h, L.ps.h, TOL, "the whole scroll area")
 	T.eq(figures(F.pageBlocks.medals), ns.Logic.Fmt(12400) .. " | 1g 23s 45c", "the medallions in the flow")
 	T.eq(ink(F.pageBlocks.inks[1].name), hue(C.qualityInk[3]), "on the parchment: the names in quality ink")

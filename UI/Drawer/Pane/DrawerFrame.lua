@@ -69,9 +69,9 @@ end
 -- A shown fs asked for the same again keeps what it has (fs.textMemo; K.Move, the one other mover, clears it).
 function K.PlaceText(fs, anchor, text, size, c, top, rowFont, left, right, room, family)
 	local m = fs.textMemo
-	if m and m.anchor == anchor and m.text == text and m.size == size and m.c == c and m.top == top
-		and m.rowFont == rowFont and m.left == left and m.right == right and m.room == room and m.family == family
-		and m.k == L.k and fs:IsShown() then
+	if m and m.anchor == anchor and m.text == text and m.size == size and m.c == c and m.r == c[1] and m.g == c[2]
+		and m.b == c[3] and m.top == top and m.rowFont == rowFont and m.left == left and m.right == right
+		and m.room == room and m.family == family and m.k == L.k and fs:IsShown() then
 		if ns.Checks.Text then
 			ns.Checks.Text(fs, m)
 		end
@@ -90,6 +90,7 @@ function K.PlaceText(fs, anchor, text, size, c, top, rowFont, left, right, room,
 	fs.textMemo = m
 	m.anchor, m.text, m.size, m.c, m.top, m.rowFont, m.left, m.right = anchor, text, size, c, top, rowFont, left, right
 	m.room, m.family, m.k, m.w, m.point, m.x, m.y = room, family, L.k, w, point, x, -U(y)
+	m.r, m.g, m.b = c[1], c[2], c[3] -- a look changes the values inside c (Core/Paint.lua)
 	return w
 end
 
@@ -101,9 +102,11 @@ function K.MakeRule(parent)
 		r[key] = parent:CreateTexture(nil, "ARTWORK")
 		r[key]:SetTexture(WHITE)
 	end
-	gradient(r.l, "HORIZONTAL", { c[1], c[2], c[3], 0 }, { c[1], c[2], c[3], 0.75 })
-	r.m:SetVertexColor(c[1], c[2], c[3], 0.75) -- alpha
-	gradient(r.r, "HORIZONTAL", { c[1], c[2], c[3], 0.75 }, { c[1], c[2], c[3], 0 })
+	ns.Paint(function()
+		gradient(r.l, "HORIZONTAL", { c[1], c[2], c[3], 0 }, { c[1], c[2], c[3], 0.75 })
+		r.m:SetVertexColor(c[1], c[2], c[3], 0.75) -- alpha
+		gradient(r.r, "HORIZONTAL", { c[1], c[2], c[3], 0.75 }, { c[1], c[2], c[3], 0 })
+	end)
 	r.under = ns.Solid(parent, "ARTWORK", 0, 0, 0, 0.8, -1)
 	return r
 end
@@ -182,7 +185,7 @@ function K.MakePanelChip(card)
 	c.fill:SetAllPoints(c)
 	c.edges = {}
 	for i = 1, 4 do
-		c.edges[i] = ns.Solid(c, "BORDER", C.mapLine[1], C.mapLine[2], C.mapLine[3], 0.55)
+		c.edges[i] = ns.PaintSolid(c:CreateTexture(nil, "BORDER"), C.mapLine, 0.55)
 	end
 	local e, line = c.edges, U(H.line)
 	e[1]:SetPoint("TOPLEFT")
@@ -228,7 +231,9 @@ local function buildSub(body)
 		t:SetHeight(U(B.rule.h))
 		t:SetPoint("BOTTOM" .. from, sub, "BOTTOM" .. from, 0, 0)
 		t:SetPoint("BOTTOM" .. (i == 1 and "RIGHT" or "LEFT"), sub, "BOTTOM", 0, 0)
-		gradient(t, "HORIZONTAL", { c[1], c[2], c[3], i == 1 and 0 or a }, { c[1], c[2], c[3], i == 1 and a or 0 })
+		ns.Paint(function()
+			gradient(t, "HORIZONTAL", { c[1], c[2], c[3], i == 1 and 0 or a }, { c[1], c[2], c[3], i == 1 and a or 0 })
+		end)
 		sub[i == 1 and "ruleL" or "ruleR"] = t
 	end
 	sub.label = ns.Text(sub, B.font, C.paneLabel)
@@ -254,7 +259,7 @@ local function buildArea(body)
 	-- its grip wider than the bar, shown only while the pointer is on the pane (the page review, 14 Dec 2026).
 	local thumb = area:CreateTexture(nil, "OVERLAY")
 	F.drawerThumb = thumb
-	thumb:SetColorTexture(C.thumb[1], C.thumb[2], C.thumb[3], 1)
+	ns.PaintSolid(thumb, C.thumb)
 	thumb:SetWidth(U(L.lbar.w))
 	thumb:Hide()
 	F.drawerGrip = ns.ThumbDrag(area, thumb, "chain", function()
@@ -287,9 +292,8 @@ function ns.BuildDrawer()
 	local body = CreateFrame("Frame", nil, pane)
 	F.drawerBody = body
 	ns.Place(body, pane, 0, 0, W.w, W.h)
-	local dark
-	F.drawerPlate, dark = ns.PlateSection(body, W.w, W.h)
-	gradient(dark, "VERTICAL", { 0, 0, 0, W.shade[2] }, { 0, 0, 0, W.shade[1] }) -- lighter than the window's
+	F.drawerSurf = ns.Surface(body, "BACKGROUND", -6)
+	ns.PlaceSurface(F.drawerSurf, W.w, W.h)
 	buildSub(body)
 	buildArea(body)
 	ns.BuildTray()

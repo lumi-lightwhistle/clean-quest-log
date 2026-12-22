@@ -53,7 +53,7 @@ L.mm = {
 	-- the drawer over the map: `edge` a bronze line on the map side and, short of the map's foot, below; `shadow`
 	-- (SoftShadow) on the map side and below; flush under the header and on the footer, a `tuck` shade `h` high fading
 	-- from `a` (round 2) (the chain panel round, 14 Dec 2026)
-	chain = { w = 236, tabs = { h = 20, x = 12, gap = 12, rule = 1.25, pad = 0 }, edge = 0.8, shadow = { size = 12, a = 0.6 },
+	chain = { w = 236, tabs = { h = 20, x = 12, gap = 12, rule = 1.25, pad = 0 }, edge = 1.33, shadow = { size = 12, a = 0.6 },
 		tuck = { h = 6, a = 0.55 } },
 	swap = { back = { w = 84, h = 17 }, hint = { gap = 6, word = 3, glyph = 16 }, auto = { box = 14, tick = 17, gap = 4 },
 		tip = { w = 226, text = 190, textX = 15, pad = 31, arrowW = 53, arrowH = 21, overlap = 3, drop = 1, inset = 3,

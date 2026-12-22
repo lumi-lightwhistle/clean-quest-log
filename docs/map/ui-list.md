@@ -14,31 +14,31 @@ the list's pure rules, no frames (Logic's list section), so the offline tests ca
   Logic.RowTitle L173, Logic.RowTitleParts L180, Logic.RightText L187, Logic.RowIcons L198, Logic.Order L205, Logic.Move L215, Logic.MaxOffset L232,
   Logic.Reveal L237, Logic.AfterAbandon L258
 
-## UI/List/ListPane.lua (348 lines)
-the list pane: its art, a virtual list of pooled 18-unit rows over Logic.Rows (scrolled by whole rows plus the wheel's glide), and a draggable thumb. Creates
-  ns.ListKit for the UI/List files.
-F: list, listClip, listHolder, listArt, listLine, listArea, rows, listFade, listFadeTop, listThumb, listGrip
+## UI/List/ListPane.lua (325 lines)
+the list pane: its surface, a virtual list of pooled 18-unit rows over Logic.Rows (scrolled by whole rows plus the wheel's glide), and a draggable thumb.
+  Creates ns.ListKit for the UI/List files.
+F: list, listClip, listHolder, listSurf, listLine, listArea, rows, listFade, listFadeTop, listThumb, listGrip
 - **(top)** L1: ns.ListKit (= K) L19
-- **The fades** L22: fadeH L29, buildFade L33, cut L51, placeFade L73
-- **Building and drawing** L107: ns.BuildList L109, visibleH L171, scrollRows L175, placeRows L180, K.CutArt (= cut) L213, fillRow L216, K.FillRow (= fillRow)
-  L245, ns.DrawRows L251, ns.RenderList L283, listPos L304, setListPos L308, maxPos L321, K.Wheel L325, K.ListPos (= listPos) L330, K.SetListPos (= setListPos)
-  L330, K.ListRange L331, ns.Reveal L336, ns.ApplyListGap L343
+- **The fades** L22: fadeH L28, buildFade L32, cut L47, placeFade L56
+- **Building and drawing** L90: ns.BuildList L92, visibleH L148, scrollRows L152, placeRows L157, K.CutArt (= cut) L190, fillRow L193, K.FillRow (= fillRow)
+  L222, ns.DrawRows L228, ns.RenderList L260, listPos L281, setListPos L285, maxPos L298, K.Wheel L302, K.ListPos (= listPos) L307, K.SetListPos (= setListPos)
+  L307, K.ListRange L308, ns.Reveal L313, ns.ApplyListGap L320
 
-## UI/List/ListRows.lua (273 lines)
+## UI/List/ListRows.lua (285 lines)
 the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws
   them through ns.ListKit.
-- **Rows** L17: textW L19, cutName L26 (inner: try L31), titleRGB L48, makeRow L53, showParts L105, fillTitle L130, fillRight L144, fitTitle L156, placeRight
-  L170, fillBand L200, memoSame L213, K.MemoSame (= memoSame) L232, fillQuest L241, fillZone L262, K.MakeRow (= makeRow) L273, K.ShowParts (= showParts) L273,
-  K.FillQuest (= fillQuest) L273, K.FillZone (= fillZone) L273, K.TitleRGB (= titleRGB) L273
+- **Rows** L17: textW L19, cutName L26 (inner: try L31), titleRGB L48, makeRow L53, showParts L106, dyeLevel L132, fillTitle L140, fillRight L154, fitTitle
+  L166, placeRight L180, fillBand L210, memoSame L220, K.MemoSame (= memoSame) L239, fillQuest L248, fillZone L274, K.MakeRow (= makeRow) L285, K.ShowParts (=
+  showParts) L285, K.FillQuest (= fillQuest) L285, K.FillZone (= fillZone) L285, K.TitleRGB (= titleRGB) L285
 
-## UI/List/ListHere.lua (382 lines)
+## UI/List/ListHere.lua (393 lines)
 your zone first (round 41; the user's picks of 21 Dec 2026, decisions/zone-first.md): the player's place as the game names it (never the docked map's), your
   zone's block held as a panel at the list's top while the rest scrolls under it, and the list drawn again at once as you cross into another...
 F: listHeld, hereFlow, hereSwitch
 - **The player's place** L16: read L20, mapZone L27, ns.HereNames L47, ns.Here L53, placeKey L63, moved L82
-- **The panel's look** L99: inset L103, gapH L107, fadeLine L113, look L127, placeLook L136, lookShown L149
-- **The held panel** L157: build L160, K.Hold L185, K.PlaceFlow L204, K.DrawHeld L229, parts L274, K.FillHere L289
-- **The list header's switch** L308: paintSwitch L312, switchTip L327, ns.BuildHereSwitch L335, ns.PaintHereSwitch L378
+- **The panel's look** L99: inset L103, gapH L107, fadeLine L113, look L128, placeLook L139, lookShown L152
+- **The held panel** L160: build L163, K.Hold L192, K.PlaceFlow L211, K.DrawHeld L236, parts L281, K.FillHere L296
+- **The list header's switch** L315: paintSwitch L319, switchTip L334, ns.BuildHereSwitch L342, ns.PaintHereSwitch L389
 
 ## UI/List/RowInput.lua (301 lines)
 a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `look` alike on entering and after every
@@ -65,8 +65,8 @@ a quest row's party pill (round 43-party-count, 17 Dec 2026; decisions/party.md)
 ## UI/List/Selection.lua (158 lines)
 the selection and the moves that change it: click, Up / Down, search, All, OpenQuest's reveal, the saved selection, and the next quest after an abandon. The row
   menu: RowMenu.lua.
-- **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L37, ns.RestoreSelection L54, ns.RevealZone L58, ns.MoveSelection L67,
-  ns.SetSearch L76, ns.ClearSearch L88, ns.SetFilter L99, ns.ToggleAll L125, ns.AfterAbandon L135
+- **Selection and the moves that change it** L8: ns.SelectQuest L12, ns.EnsureSelection L37, ns.RestoreSelection L54, ns.RevealZone L58, ns.MoveSelection L63,
+  ns.SetSearch L73, ns.ClearSearch L88, ns.SetFilter L99, ns.ToggleAll L125, ns.AfterAbandon L135
 
 ## UI/List/RowMenu.lua (139 lines)
 the list's row menu (right-click) and the quest chat link.

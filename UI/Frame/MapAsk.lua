@@ -68,7 +68,7 @@ local function makeCard(i)
 		tag:SetHeight(U(P.tagH))
 		local fill = tag:CreateTexture(nil, "BACKGROUND")
 		fill:SetAllPoints()
-		fill:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 1)
+		ns.PaintSolid(fill, C.gold)
 		tag.text = ns.Text(tag, P.tag, C.askTag, nil, nil, false)
 		tag.text:SetPoint("CENTER")
 		tag.text:SetText("Recommended")
@@ -133,6 +133,11 @@ local function build()
 		self.label:SetTextColor(c[1], c[2], c[3], 1)
 	end)
 	ask.later = later
+	ns.Paint(function()
+		for _, card in ipairs(ask.cards) do
+			rim(card)
+		end
+	end)
 	ask:Hide()
 end
 
