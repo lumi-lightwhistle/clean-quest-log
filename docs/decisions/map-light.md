@@ -13,7 +13,8 @@ From Iteration 8, still so:
 Then, on trying the pins: "I don't think there's much point or even a use case really for a user to want to pin the
 turn-in"; "whenever you click on it that it transfers you to that map. With the ping and fade ... to relinquish the map back
 to the user"; the grey "?" "would stay there until I close ... the quest page". Their picks on the click's page:
-- Timing: dark 1.0 s, gone over 2.0 s, the map 50% darker (was 40%), 2 pings. Nothing pins; a goal can be clicked too.
+- Timing: dark 1.0 s, gone over 1.0 s, the map 50% darker (was 40%), 1 ping (after trying it in game, the same evening; first
+  2.0 s and 2 pings). Nothing pins; a goal can be clicked too.
 - Pointing at a goal or the turn-in lights it if it is on the map shown. After going to another zone: a Back button. The map
   moved meanwhile: let go at once. The turn-in's "?" stays until the quest page closes.
 - On a goal's click: "should it not just use the one that we already built rather than your new one ... where you're circling
@@ -28,7 +29,7 @@ to the user"; the grey "?" "would stay there until I close ... the quest page". 
   ring closes on them once in 0.5 s, then rests; clicked, the ping instead of it.
 - **The label**: the name, where, the note (`Logic.TurninNote`; a chain step's: "Step 2: done", "Step 7 of 10: later"). Under
   the mark, over it at the map's foot, clear of the chain panel.
-- **The click** (`MapGo.lua`): the map to its zone, the ping, the light whole for 1 s from the ping on, then away over 2 s, slowly
+- **The click** (`MapGo.lua`): the map to its zone, the ping, the light whole for 1 s from the ping on, then away over 1 s, slowly
   at both ends. The same line again starts it anew. Let go early (0.22 s) by a move, zoom or turn of the map, the list hidden,
   another quest or step, a tracker click. The clicked line on the page has a warm light behind it that fades with the map's
   (`PageLamp.lua`).
@@ -50,7 +51,7 @@ to the user"; the grey "?" "would stay there until I close ... the quest page". 
 ## My calls (not in the picture, or against it)
 - A turn-in click still shuts the chain's drawer always (the user, 14 Dec 2026); a goal's or a step's person's only when it covers
   them, and the step stays on the page.
-- Two pulses for a click, a tracker click's stay three (17 Dec). Where Questie draws no icon for a goal within 0.5 s (its icons
+- One pulse for a click on the page; a tracker click's stay three (17 Dec). Where Questie draws no icon for a goal within 0.5 s (its icons
   off, a type hidden), its known points ring, those near each other once.
 - After a click the pointer resting on the line lights nothing until it has left it: else the map would never be let go.
 - In combat the game refuses to turn its map: a click that needs it does nothing, then or after, and the small map says so.

@@ -41,7 +41,7 @@ L.mm.marks = { level = 2007, glow = 60, max = 400 }
 -- early, over `cut`; its ping waits `seek` for Questie's icons; the map moved more than `stir` units lets go, but for the
 -- game's own settling in the first `settle`. `low`: the turn-in's mark while another place is lit. `away`: the map on
 -- another zone for so long is the user's own turning.
-L.mm.light = { wide = 1002, fade = 0.14, show = 0.13, dark = 1, back = 2, cut = 0.22, seek = 0.5, stir = 1, settle = 0.25,
+L.mm.light = { wide = 1002, fade = 0.14, show = 0.13, dark = 1, back = 1, cut = 0.22, seek = 0.5, stir = 1, settle = 0.25,
 	low = 0.55, away = 0.25,
 	person = { cell = 16, inner = 32, outer = 86 }, goal = { cell = 16, inner = 17, outer = 71 },
 	mark = px(46), shadow = px(3), shadowA = 0.75, glow = px(84),
@@ -81,7 +81,7 @@ L.meta.lamp = { side = px(6), h = px(30), round = px(8) }
 -- round, 17 Dec 2026): the 16 Dec look, `ring` wide shrunk to the gap to the nearest (`small` at least), at `str`,
 -- fainter the more of them (x the root of `many` / their count, at most 1).
 L.mm.ping = { pin = 0.65, ring = 90, from = 0.15, to = 1.5, pulses = 3, each = 1.1, next = -0.35, fadeIn = 0.1,
-	fadeAt = 0.3, level = 2019, wait = 4, every = 0.25, max = 4, merge = 12, clicked = 2, apart = 40,
+	fadeAt = 0.3, level = 2019, wait = 4, every = 0.25, max = 4, merge = 12, clicked = 1, apart = 40,
 	soft = { str = 0.8, max = 40, settle = 0.8 }, crowd = { ring = 64, str = 0.65, small = 0.55, many = 6 } }
 
 -- The map-icons question over the docked map (UI/Frame/MapAsk.lua, MapAskArt.lua; the user's plan and its prototype,

@@ -73,16 +73,16 @@ T.test("the label: under what it names, over it at the map's foot, whole on the 
 	T.same({ at(450, 100, 130, 80, 40, { x0 = 0, x1 = 461, h = 465 }, 4, 5) }, { 376, 134 }, "clear of the chain panel")
 end)
 
-T.test("a clicked place's light: whole for 1 s, then gone over 2, slowly at both ends", function()
+T.test("a clicked place's light: whole for 1 s, then gone over another, slowly at both ends", function()
 	T.MockLog()
 	local left = T.Load().Logic.LightLeft
-	local A = { dark = 1, back = 2 }
+	local A = { dark = 1, back = 1 }
 	T.eq(left(0, A), 1)
 	T.eq(left(1, A), 1)
-	T.near(left(1.2, A), 0.976, 0.001, "slowly at first")
-	T.near(left(2, A), 0.5, 1e-9, "half way")
-	T.near(left(2.8, A), 0.024, 0.001)
-	T.eq(left(3, A), 0)
+	T.near(left(1.1, A), 0.976, 0.001, "slowly at first")
+	T.near(left(1.5, A), 0.5, 1e-9, "half way")
+	T.near(left(1.9, A), 0.024, 0.001)
+	T.eq(left(2, A), 0)
 	T.eq(left(60, A), 0)
 end)
 
@@ -334,7 +334,7 @@ local function run(secs)
 	end
 end
 
-T.test("a click on the turn-in: the quest's own ping, twice; dark for 1 s, gone over 2; their mark stays till the page closes",
+T.test("a click on the turn-in: the quest's own ping, once; dark for 1 s, gone over another; their mark stays till the page closes",
 	function()
 		local ns, w, Li = open()
 		local b, A = ns.F.pageBlocks.metaBtn, ns.Layout.mm.light
@@ -345,8 +345,8 @@ T.test("a click on the turn-in: the quest's own ping, twice; dark for 1 s, gone 
 		T.ok(Li.mark.ring:IsShown(), "ringed while pointed at")
 		b:Click()
 		T.eq(#w.queue, 0, "their map shows already: not turned")
-		-- the ping the map has: its rings, full, on them; two pulses (the picks); no ring of ours round them
-		T.eq(rung(ns), "42.4,42.6 2 90 1.00")
+		-- the ping the map has: its rings, full, on them; one pulse (the user's pick); no ring of ours round them
+		T.eq(rung(ns), "42.4,42.6 1 90 1.00")
 		T.eq(ns.MapPing.pool[1].rings.tex[1]:GetTexture(), "Interface\\Minimap\\UI-Minimap-Ping-Expand", "Blizzard's rings")
 		T.eq(greys(ns), true, "its rings grey: it can't be handed in")
 		T.eq(Li.mark.ring:IsShown() or Li.mark.anim:IsPlaying(), false)
@@ -357,11 +357,11 @@ T.test("a click on the turn-in: the quest's own ping, twice; dark for 1 s, gone 
 		run(0.96)
 		T.eq(Li.dark:GetAlpha(), 1, "whole for a second")
 		T.eq(Li.top:GetAlpha(), 1)
-		run(1.04)
-		T.near(Li.dark:GetAlpha(), 0.5, 0.04, "half way at 2 s")
+		run(0.54)
+		T.near(Li.dark:GetAlpha(), 0.5, 0.04, "half way at 1.5 s")
 		T.near(Li.top:GetAlpha(), 0.5, 0.04, "the label with it")
 		T.eq(Li.stay:GetAlpha(), 1, "their mark whole")
-		run(1.04)
+		run(0.54)
 		T.eq(Li.dark:IsShown() or Li.top:IsShown(), false, "the map the user's again")
 		T.eq(Li.go or Li.lit, nil)
 		T.eq(rung(ns), "", "the ping over")
@@ -427,11 +427,11 @@ T.test("a click on a goal: its own icons of Questie's ping, as a tracker click's
 	enter(b)
 	b:Click()
 	local got = rung(ns)
-	T.ok(got == "40.4,50.4 2 90 0.80 70.0,20.0 2 90 0.80" or got == "70.0,20.0 2 90 0.80 40.4,50.4 2 90 0.80", got)
+	T.ok(got == "40.4,50.4 1 90 0.80 70.0,20.0 1 90 0.80" or got == "70.0,20.0 1 90 0.80 40.4,50.4 1 90 0.80", got)
 	T.eq(Li.lit.key, "goal:92069:1")
 	T.ok(Li.dark:IsShown() and #Li.lit.pts == 3, "the rest dark round every place")
 	T.eq(ns.S.obj, nil, "no mark of the turn-in's")
-	run(3.04)
+	run(2.04)
 	T.eq(Li.lit, nil)
 	T.eq(Li.dark:IsShown() or Li.top:IsShown() or Li.stay:IsShown(), false, "nothing of it stays")
 	-- the same again: again, from the start; never off
@@ -453,7 +453,7 @@ T.test("a goal Questie draws no icons for yet: half a second's wait, dark meanwh
 	T.ok(Li.dark:IsShown())
 	run(0.12)
 	T.eq(#ns.MapPing.pool, 2, "the two near ones ring once")
-	T.ok(rung(ns):find("40.0,50.0 2", 1, true), rung(ns))
+	T.ok(rung(ns):find("40.0,50.0 1", 1, true), rung(ns))
 	run(0.96)
 	T.eq(Li.dark:GetAlpha(), 1, "its second from the ping on")
 end)
@@ -478,7 +478,7 @@ T.test("the clicked line keeps a light behind it, fading with the map's; the pag
 	T.near(on.x, B.metaBtn.box.x, 1e-6, "behind the name")
 	T.near(on.w, B.metaBtn.box.w, 1e-6)
 	T.eq(strength(), 1)
-	run(2)
+	run(1.5)
 	T.near(strength(), 0.5, 0.04, "fading with it")
 	-- another line: it goes there
 	local g = goalRow(ns)
@@ -488,7 +488,7 @@ T.test("the clicked line keeps a light behind it, fading with the map's; the pag
 	on.rel = nil
 	ns.RenderPage()
 	T.ok(on.rel and on.rel:IsShown() and on.b.shown, "the page drawn again: still there")
-	run(3.6)
+	run(2.6)
 	T.eq(on.b.shown, nil, "gone with the light")
 	B.metaBtn:Click()
 	T.ok(on.b.shown)
@@ -524,7 +524,7 @@ T.test("a goal or the turn-in in another zone: the small map; a click turns the 
 	w.deliver()
 	WOW.NextFrame()
 	T.eq(Li.lit.key, "end:92069", "lit there")
-	T.eq(rung(ns), "42.4,42.6 2 90 1.00", "and pinged there")
+	T.eq(rung(ns), "42.4,42.6 1 90 1.00", "and pinged there")
 	leave(b)
 	local back = ns.F.mapBack
 	T.ok(back:IsShown())
@@ -690,7 +690,7 @@ T.test("zoomed out of their view: a click shows the map whole again, them on it"
 	view(ns, w)
 	WOW.NextFrame()
 	T.eq(label(Li), "Ogtinc|Azshara \194\183 42.4, 42.6|Not finished: 0 of 2 goals")
-	T.eq(rung(ns), "42.4,42.6 2 90 1.00")
+	T.eq(rung(ns), "42.4,42.6 1 90 1.00")
 	T.eq(ns.F.mapSmall:IsShown(), false)
 	T.eq(ns.F.mapBack, nil, "the same zone: no button")
 	-- in view at the user's zoom: left as it is
@@ -707,7 +707,7 @@ T.test("in combat: a place on the map shown works; one the map must turn to does
 	WOW.EnterCombat()
 	b:Click()
 	T.eq(Li.lit.key, "end:92069")
-	T.eq(rung(ns), "42.4,42.6 2 90 1.00")
+	T.eq(rung(ns), "42.4,42.6 1 90 1.00")
 	WOW.LeaveCombat()
 	ns.SelectQuest(6804)
 	run(1)
@@ -825,7 +825,7 @@ T.test("a tracker click's pulse and a clicked place: the last one alone", functi
 	T.eq(rung(ns), "40.0,50.0 3 90 0.80", "the tracker's three pulses play on")
 	ns.F.pageBlocks.metaBtn:Click()
 	T.eq(ns.MapPing.mode, nil)
-	T.eq(rung(ns), "42.4,42.6 2 90 1.00")
+	T.eq(rung(ns), "42.4,42.6 1 90 1.00")
 end)
 
 ----------------------------------------

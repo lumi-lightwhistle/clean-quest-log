@@ -1,7 +1,7 @@
 -- Clean Quest Log: a place of the page, clicked (ns.PickTurnin, ns.PickStepPlace, ns.PickGoal: UI/Drawer/Pane/DrawerSlide.lua
 -- turns the map to it): lit as under the pointer (MapLight.lua), the quest's ping on it (MapPing.lua's P.Ring), then the
 -- light goes by itself and the map is the user's again (the user, 22 Dec 2026, docs/decisions/map-light.md: dark 1 s,
--- gone over 2 s, two pings, no pins). It lets go at once when the user moves, zooms or turns the map, hides the list,
+-- gone over 1 s, one ping, no pins). It lets go at once when the user moves, zooms or turns the map, hides the list,
 -- picks another quest or step; another click takes it over. Pointing at another line shows that one; the time runs on.
 -- Its time runs in Li.Sync, each docked frame.
 local _, ns = ...

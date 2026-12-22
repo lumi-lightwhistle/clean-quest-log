@@ -84,12 +84,12 @@ light (round 44 part 5, the user's picks, 22 Dec 2026, docs/decisions/map-light.
   MapSmall.lua, MapBack.lua, UI/Drawer/Map/LightRules.lua, UI/Page/PageLamp.lua). The darkness's grid (pure): dark but for the places, no gap and...
 - L30 the darkness: clear round a place, whole from the outer ring on, once everywhere, few pieces
 - L65 the label: under what it names, over it at the map's foot, whole on the map and clear of the chain panel
-- L76 a clicked place's light: whole for 1 s, then gone over 2, slowly at both ends
+- L76 a clicked place's light: whole for 1 s, then gone over another, slowly at both ends
 - L191 the turn-in pointed at: the map darker but round them, a grey mark ringed, the game's box of words; left: gone
 - L236 a quest that can be handed in: the gold mark and ring, its note green
 - L250 a goal pointed at: all its places lit under one label; its row's light at 45 %
 - L267 zoomed: the label by what is in view; out of view, the small map; the map can't show it at all: today's tooltip
-- L337 a click on the turn-in: the quest's own ping, twice; dark for 1 s, gone over 2; their mark stays till the page closes
+- L337 a click on the turn-in: the quest's own ping, once; dark for 1 s, gone over another; their mark stays till the page closes
 - L422 a click on a goal: its own icons of Questie's ping, as a tracker click's; not another goal's or quest's
 - L446 a goal Questie draws no icons for yet: half a second's wait, dark meanwhile, then on its points
 - L461 the clicked line keeps a light behind it, fading with the map's; the page drawn again: in its new place; gone: none
