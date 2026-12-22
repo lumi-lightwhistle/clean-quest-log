@@ -24,6 +24,7 @@ Sources:
   docs/decisions/colours.md).
 - SoftBox*, SoftTick, FoldArrow (the list's box and arrow) and PathArrow, PathLine, PathShade (the path over the map) are
   computed here (round 44 part 4, docs/decisions/list.md, header.md).
+- ShadeRamp and MapRing (the map highlight) are computed here (round 44 part 5, docs/decisions/map-light.md).
 - MapAskQuestie, MapAskBlizzard and MapAskBoth.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
   Blizzard only, both), cut 1:1 at 1.8 px a unit into tools/art-src/ask_*.png (the prototype round's crops).
@@ -622,6 +623,28 @@ def path_shade(n=64):
     return down(np.dstack([np.zeros_like(a)] * 3 + [a]))
 
 
+# The map highlight's parts (round 44 part 5, 22 Dec 2026, docs/decisions/map-light.md), in the approved picture's pixels.
+def shade_ramp(w=64, h=4):
+    """The darkness by distance from what is lit: clear for the first quarter, full for the last, eased between (white,
+    tinted; UI/Frame/MapShade.lua cuts each piece of it by texture coordinates)."""
+    x, _ = ss_grid(2.0, 1.0, w, h)
+    return white(ease(x - 0.5))
+
+
+def map_ring(n=128):
+    """The ring round a person on the map: a 132 px circle, its line 2.5 px, a glow 22 px soft outside and inside, in a 176
+    px square; tinted (the glow is a little warmer than the line)."""
+    x, y = ss_grid(176.0, 176.0, n, n)
+    x, y = x - 88.0, y - 88.0
+    r = np.sqrt(x * x + y * y)
+    line = ((r <= 66.0) & (r >= 63.5)) * 0.95
+    glow = np.where(r > 66.0, 0.75 * (1 - ease((r - 66.0 + 22.0) / 44.0)),
+                    np.where(r < 63.5, 0.45 * (1 - ease((63.5 - r + 22.0) / 44.0)), 0.0))
+    a = line + glow
+    warm = np.where(line > 0, 1.0, 0.0)
+    return down(np.dstack([np.ones_like(a), 0.911 + 0.089 * warm, 0.643 + 0.357 * warm, a]))
+
+
 def medal_ring(n=64):
     """Codex's bronze medallion ring (tools/art-src/medal_ring.png), averaged down to n px; the icon shows through its
     clear centre."""
@@ -809,6 +832,8 @@ TEXTURES = {
     "PathArrow": (path_arrow, 64, 64),
     "PathLine": (path_line, 32, 64),
     "PathShade": (path_shade, 64, 64),
+    "ShadeRamp": (shade_ramp, 64, 4),
+    "MapRing": (map_ring, 128, 128),
     "MedalRing": (medal_ring, 64, 64),
     "CountBadge": (count_badge, 64, 64),
     "MapAskQuestie": (lambda: shot("ask_questie"), 540, 342),

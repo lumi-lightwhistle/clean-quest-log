@@ -22,6 +22,9 @@ Questie's own map icons faded while a quest is open (`UI/Frame/MapDim.lua`, the 
   Map, Quest icons, "Dim other quests' icons" ("While a quest is open, other quests' Questie icons show faint"); greyed:
   "Needs Questie 12: other versions' icons can't be dimmed" (`dimOthers`, `ns.DimOthers`).
 
+- Beside the map highlight (22 Dec 2026, `map-light.md`): its darkness lies under every icon, so this alone decides an
+  icon's strength; both hold at once.
+
 ## What it rests on: Questie's icons (12.21, 17 Dec 2026)
 - Buttons `QuestieFrame<n>` from a pool, each with `.data` (`Id`, `Type`: available, complete, monster, object, item,
   event, manual), `.miniMapIcon`, `.isManualIcon`, `.faded`. The world ones sit under one HereBeDragons pin;

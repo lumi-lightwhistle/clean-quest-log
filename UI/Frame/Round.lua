@@ -10,9 +10,10 @@ local max, min = math.max, math.min
 ----------------------------------------
 local CUT = { 0, 0.25, 0.75, 1 } -- the art's corners: a quarter of it, 8 px of 32
 
--- A box on `on` (layer, sublevel); art "BadgePillEdge": its outline.
-function ns.Round(on, layer, sub, art)
-	local b = { on = on }
+-- A box on `on` (layer, sublevel); art "BadgePillEdge": its outline; "SoftBoxGlow": a glow round it (its corners `cut`
+-- of that art's side).
+function ns.Round(on, layer, sub, art, cut)
+	local b = { on = on, cut = cut and { 0, cut, 1 - cut, 1 } or CUT }
 	for i = 1, 9 do
 		local t = on:CreateTexture(nil, layer, nil, sub)
 		ns.Media(t, art or "BadgePill")
@@ -51,7 +52,7 @@ function ns.PlaceRound(b, rel, x, y, w, h, r, flatL, flatR)
 			local on = pw > 0.001 and ph > 0.001 -- a size of 0 is no size to the client: hidden instead
 			t:SetShown(on)
 			if on then
-				t:SetTexCoord(CUT[col], CUT[col + 1], CUT[row], CUT[row + 1])
+				t:SetTexCoord(b.cut[col], b.cut[col + 1], b.cut[row], b.cut[row + 1])
 				ns.Place(t, rel, xs[col], ys[row], pw, ph)
 			end
 		end

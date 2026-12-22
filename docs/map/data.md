@@ -46,7 +46,7 @@ the Questie bridge's rewards: reputation (reputationReward) and items (LibQuesti
 - **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L154: itemInfo L156, Q.ItemInfo (= itemInfo) L173, want L176, copyItems L189, Q.PanelItems L201,
   Q.RepOf L225
 
-## Data/QuestiePlaces.lua (385 lines)
+## Data/QuestiePlaces.lua (386 lines)
 the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table (ZoneDB), whether Questie is loaded and glows a quest on the map
   itself (the settings window's Questie rows, the map's hover glow), and its placed map icons (UI/Frame/MapDim.lua); here because...
 - **NPCs, objects and items** L14: spawner L17, itemField L25, addSpawns L29, spawnsOf L52, list L64
@@ -55,7 +55,7 @@ the Questie bridge's places: a quest's objectives and their spawns, Questie's du
 - **Dungeons (Questie's ZoneDB)** L180: Q.IsDungeon L182, Q.Dungeon L191
 - **Where a chain step takes you (the chain panel's places; Logic.StepAt)** L212: Q.ZoneKind L215, zoneKeys L222, objZone L234 (inner: add L236), Q.StepPlaces
   L254 (inner: place L266), Q.ResetPlaces L285
-- **Questie itself** L291: Q.Loaded L294, Q.KindIcon L301, profile L314, Q.GlowsQuest L324, Q.FadeLevel L331, pins L344, Q.CanDim L369, Q.MapIcons L375
+- **Questie itself** L291: Q.Loaded L294, Q.KindIcon L302, profile L315, Q.GlowsQuest L325, Q.FadeLevel L332, pins L345, Q.CanDim L370, Q.MapIcons L376
 
 ## Data/ChainRules.lua (257 lines)
 the quest chain rules, pure (Logic's chain section): the chain generator and the drawer's open rule.

@@ -511,9 +511,9 @@ T.test("another zone browsed: ours hidden; back on the quest's zone: redrawn; re
 end)
 
 ----------------------------------------
--- The turn-in on the map (UI/Frame/MapPing.lua; the turn-in click round, 14 Dec 2026)
+-- A tracker click's pulse (UI/Frame/MapPing.lua; the tracker ping round, 16 Dec 2026)
 ----------------------------------------
--- The shown spots: x, y on the canvas, whether our turn-in POI shows (no Questie pin) and whether the ping plays.
+-- The shown spots: x, y on the canvas, whether the ping plays, its rings' size and strength.
 local function spotsShown(ns)
 	local out = {}
 	local P = ns.MapPing
@@ -523,8 +523,8 @@ local function spotsShown(ns)
 			T.eq(rel, P.root, "on our frame")
 			T.eq(rp, "TOPLEFT")
 			local k = s.f:GetScale()
-			out[#out + 1] = { x = x * k, y = -y * k, mark = s.markF:IsShown(), ping = s.rings:IsPlaying(),
-				ring = s.rings.tex[1]:GetWidth(), str = s.ringF:GetAlpha(), k = k }
+			out[#out + 1] = { x = x * k, y = -y * k, ping = s.rings:IsPlaying(), ring = s.rings.tex[1]:GetWidth(),
+				str = s.f:GetAlpha(), k = k }
 		end
 	end
 	return out
@@ -559,121 +559,6 @@ local function smoothPulses(rings, size)
 	T.near(rings.anims[3]._anims[1]._calls.SetStartDelay[1] + 1.1, 2.6, 1e-9, "the ping 2.6 s long")
 end
 
-T.test("the turn-in line: the NPC pinged the game's way, its glow kept; browsed away and clicked: the map back, pinged", function()
-	local ns, w = dockOpen(nil, { 92069 })
-	local P, A = ns.F.pageBlocks, ns.Layout.mm.ping
-	P.metaBtn:Click()
-	local s = spotsShown(ns)
-	T.eq(#s, 1, "one spot")
-	T.near(s[1].x, 42.4 / 100 * CW, 0.01, "at the NPC's place")
-	T.near(s[1].y, 42.6 / 100 * CH, 0.01)
-	T.ok(s[1].mark, "the game's turn-in POI: Questie draws no finisher pin")
-	T.ok(s[1].ping, "pinging")
-	local sp = ns.MapPing.pool[1]
-	T.eq(sp.glow:GetAtlas(), "UI-QuestPoi-OuterGlow", "the game's POI glow")
-	T.eq(sp.glow._calls.SetBlendMode[1], "ADD")
-	T.eq(sp.disc:GetAtlas(), "UI-QuestPoi-QuestNumber")
-	T.eq(sp.mark:GetAtlas(), "UI-QuestIcon-TurnIn-Normal")
-	T.eq(sp.disc._calls.SetDesaturated[1], true, "greyed: the quest isn't ready")
-	T.eq((sp.rings.tex[1]._calls.SetDesaturated or {})[1], true, "its rings grey too")
-	T.eq(sp.glowF:IsShown(), false, "and no light under it")
-	T.ok(sp.note:IsShown() and sp.plate.shown, "a note under it")
-	T.eq(sp.note:GetText(), (ns.Logic.TurninNote(ns.M.byId[92069])), "how far the quest is")
-	T.ok(sp.note:GetText():find("^Not finished"), sp.note:GetText())
-	local function noteAt(x) -- its middle from the mark's, the mark x from the left of a map 600 wide
-		ns.MapPing.PlaceNote(sp, x, 40, 600)
-		return select(4, sp.note:GetPoint(1)) - A.ring / 2
-	end
-	local half = sp.note:GetStringWidth() / 2 + A.note.padX
-	T.near(noteAt(300), 0, 0.01, "under the mark")
-	T.near(noteAt(10), half + A.note.side - 10, 0.01, "in from the map's left side, whole")
-	T.near(noteAt(590), 10 - half - A.note.side, 0.01, "and from its right")
-	noteAt(300)
-	T.near(sp.f:GetScale(), A.pin / 0.7, 0.0001, "the ping pin's scale: its size kept at any zoom")
-	T.eq(sp.markF:GetFrameLevel(), sp.ringF:GetFrameLevel() + 1, "the POI over the ping")
-	T.ok(sp.glowF:GetFrameLevel() < sp.ringF:GetFrameLevel(), "the glow under")
-	smoothPulses(sp.rings, A.ring) -- the turn-in line's ping moves as the tracker click's (the user, 17 Dec 2026)
-	T.near(s[1].str, 1, 1e-9, "at full strength")
-	WOW.FinishAnimations()
-	T.eq(sp.rings:IsPlaying(), false, "three pulses, then still")
-	WOW.NextFrame()
-	T.ok(sp.f:IsShown(), "the glow stays while the turn-in is picked")
-	-- the user browses to Azeroth: hidden; a click turns the map back and pings once it shows
-	w.mapID = 947
-	WOW.NextFrame()
-	T.eq(#spotsShown(ns), 0, "hidden on another map")
-	P.metaBtn:Click()
-	T.eq(w.queue[#w.queue], AZ_UI, "the map turned back through the game")
-	w.deliver()
-	s = spotsShown(ns)
-	T.eq(#s, 1)
-	T.ok(s[1].ping, "pinged when the map shows")
-	-- the map never comes: no ping later, out of the blue
-	w.mapID = 947
-	WOW.NextFrame()
-	P.metaBtn:Click()
-	w.queue = {}
-	WOW.Advance(A.wait + 0.5)
-	w.mapID = AZ_UI
-	WOW.NextFrame()
-	T.eq(spotsShown(ns)[1].ping, false, "the glow, no late ping")
-	-- another quest: gone, the watch stopped
-	ns.SelectQuest(6805)
-	WOW.NextFrame()
-	T.eq(#spotsShown(ns), 0, "cleared")
-	T.eq(ns.MapPing.driver:GetScript("OnUpdate"), nil, "no OnUpdate left")
-end)
-
-T.test("Questie's finisher pins: the ping on each (read only), no POI of ours; its minimap twin, hidden and others' not", function()
-	local ns = dockOpen({ mapAreas = "bz" }, { 92069 })
-	local child = WorldMapFrame.ScrollContainer.Child
-	local function pin(name, id, x, y, ui, extra)
-		local f = CreateFrame("Button", name, child)
-		f.data, f.x, f.y, f.UiMapID = { Id = id, Type = "complete" }, x, y, ui
-		for k, v in pairs(extra or {}) do
-			f[k] = v
-		end
-		return name
-	end
-	local names = {}
-	for _, n in ipairs({ pin("QuestieFrame901", 92069, 50, 60, AZ_UI), pin("QuestieFrame902", 92069, 50, 60, AZ_UI,
-		{ miniMapIcon = true }), pin("QuestieFrame903", 92069, 10, 10, AZ_UI, { hidden = true }),
-		pin("QuestieFrame904", 92069, 20, 20, DESO_UI), pin("QuestieFrame905", 92069, 70, 30, AZ_UI) }) do
-		names[n] = n
-	end
-	_G.QuestieFrame903:Hide()
-	local read, old = 0, QuestieLoader.ImportModule
-	QuestieLoader.ImportModule = function(self, m)
-		if m == "QuestieMap" then
-			read = read + 1
-			return { questIdFrames = { [92069] = names } }
-		end
-		return old(self, m)
-	end
-	ns.F.pageBlocks.metaBtn:Click()
-	local s = spotsShown(ns)
-	table.sort(s, function(a, b)
-		return a.x < b.x
-	end)
-	T.eq(#s, 2, "the two shown finisher pins on this map")
-	T.near(s[1].x, 50 / 100 * CW, 0.01, "at Questie's pin")
-	T.near(s[2].y, 30 / 100 * CH, 0.01)
-	T.eq(s[1].mark or s[2].mark, false, "Questie's own pins mark them: no POI of ours")
-	T.ok(s[1].ping and s[2].ping, "both pinged")
-	T.eq(ns.MapPing.pool[1].glowF:IsShown(), false, "the log says unfinished: no glow, whatever Questie shows")
-	T.ok(ns.MapPing.pool[1].note:IsVisible(), "and the note says why under Questie's own mark")
-	WOW.quests[92069].complete = true
-	WOW.Fire("QUEST_LOG_UPDATE")
-	WOW.Advance(1)
-	T.ok(ns.MapPing.pool[1].glowF:IsShown(), "finished: the glow")
-	T.ok(read > 0, "Questie's frames read")
-	T.eq(_G.QuestieFrame901:GetScale(), 1, "Questie's pin untouched")
-	QuestieLoader.ImportModule = old
-end)
-
-----------------------------------------
--- A tracker click's pulse (UI/Frame/MapPing.lua; the tracker ping round, 16 Dec 2026)
-----------------------------------------
 -- Questie's pins on the docked map (read only): { name, id, Type, x, y[, extra] }, read through QuestieMap.questIdFrames.
 local function questiePins(list)
 	local child, frames = WorldMapFrame.ScrollContainer.Child, {}
@@ -721,15 +606,13 @@ T.test("a tracker click, no pin of the game's: a soft pulse on each of Questie's
 	T.near(s[1].x, 40 / 100 * CW, 0.01, "at Questie's icon")
 	T.near(s[2].y, 20 / 100 * CH, 0.01)
 	T.ok(s[1].ping and s[2].ping, "both pulsing")
-	T.eq(s[1].mark or s[2].mark, false, "no icon of ours")
 	local sp = ns.MapPing.pool[1]
 	-- the user's picks (the noticeable-ping round, 17 Dec 2026): 140% size, twice as bright; alone, so bold
-	T.near(sp.ringF:GetAlpha(), 0.8, 0.0001, "twice today's 40%")
+	T.near(sp.f:GetAlpha(), 0.8, 0.0001, "twice today's 40%")
 	T.near(sp.rings.tex[1]:GetWidth(), 64 * 1.4, 0.5, "140% of today's ring")
 	smoothPulses(sp.rings, A.ring)
 	WOW.FinishAnimations()
 	T.eq(sp.rings:IsPlaying(), false, "three pulses, then still")
-	T.eq(sp.glowF:IsShown(), false, "the ping only: no NPC glow")
 	WOW.Advance(2.6 - 0.1) -- the pick's glow full for the ping's length
 	T.eq(pickAlpha(ns), 1, "full while the pulse plays")
 	WOW.Advance(0.1 + A.soft.settle / 2)
@@ -739,32 +622,23 @@ T.test("a tracker click, no pin of the game's: a soft pulse on each of Questie's
 	T.eq(pickAlpha(ns), 0.7, "settled at 70%, and stays")
 	T.eq(ns.MapPing.mode, nil, "the pulse let go")
 	T.eq(#spotsShown(ns), 0)
-	-- the turn-in line's click after a pulse: its full ping; not ready, our turn-in POI solid grey with no glow behind
+	T.ok(CleanQuestLog.OpenQuest(92069), "again")
 	ns.F.pageBlocks.metaBtn:Click()
-	sp = ns.MapPing.pool[1]
-	T.near(sp.ringF:GetAlpha(), 1, 0.0001, "the turn-in's ping at full strength")
-	T.near(sp.rings.tex[1]:GetWidth(), A.ring, 0.0001, "and full size")
-	T.ok(sp.markF:IsShown(), "our turn-in POI: Questie draws no finisher yet")
-	T.eq(sp.markF:GetAlpha(), 1, "solid, not faded (the user, 16 Dec 2026)")
-	T.eq(sp.disc._calls.SetDesaturated[1], true, "grey")
-	T.eq(sp.glowF:IsShown(), false, "not ready: no glow behind it")
+	T.eq(ns.MapPing.mode, nil, "a clicked place: the pulse gives way")
+	T.eq(pickAlpha(ns), 0.7)
 end)
 
-T.test("Swap's Back: the pick's glow and the turn-in mark leave the map; the list's hover still glows; the page: back", function()
+T.test("Swap's Back: the pick's glow leaves the map; the list's hover still glows; the page: back", function()
 	local ns, w = dockOpen(nil, {}, true)
 	T.eq(CleanQuestLog.OpenQuest(92069), true)
 	w.deliver() -- the quest's map: the window opened on the list, at the player's
 	WOW.Advance(3)
 	T.eq(ns.SwapView(), "page")
 	T.eq(shown(ns), "pick glow 4")
-	ns.F.pageBlocks.metaBtn:Click()
-	T.eq(#spotsShown(ns), 1, "the turn-in marked")
 	ns.SwapBack()
 	WOW.NextFrame()
 	T.eq(ns.SwapView(), "list")
 	T.eq(shown(ns), "", "Back: no glow of the pick's")
-	T.eq(#spotsShown(ns), 0, "nor the turn-in's mark")
-	T.eq(ns.MapPing.driver:GetScript("OnUpdate"), nil, "its watch stopped")
 	hover(ns, 6805)
 	T.eq(shown(ns), "hover glow 1", "a hovered row still glows")
 	hover(ns, nil)
@@ -860,7 +734,6 @@ T.test("a tracker click where the game shows its own pin: one full ring on Blizz
 	T.near(s[1].x, 63.1 / 100 * CW, 0.01, "on the game's pin")
 	T.near(s[1].y, 25.5 / 100 * CH, 0.01)
 	T.ok(s[1].ping, "pulsing")
-	T.eq(s[1].mark, false, "the game's pin marks it: no icon of ours")
 	T.near(s[1].ring, A.ring, 0.0001, "a full ring")
 	T.eq(pin:GetScale(), 1, "the game's pin untouched")
 	-- the game's pin gone (Quest Objectives unticked): Questie's icons again
@@ -913,9 +786,8 @@ T.test("ready to hand in: the full ping on Questie's finisher pins only; no pins
 	T.near(s[1].x, 50 / 100 * CW, 0.01)
 	T.ok(s[1].ping, "pinged")
 	local sp = ns.MapPing.pool[1]
-	T.near(sp.ringF:GetAlpha(), 1, 0.0001, "the full ping")
+	T.near(sp.f:GetAlpha(), 1, 0.0001, "the full ping")
 	T.near(sp.rings.tex[1]:GetWidth(), A.ring, 0.0001)
-	T.eq(s[1].mark, false, "Questie's pin marks it: no POI of ours")
 	-- Questie draws no pin for it on this map: nothing, and no ping later
 	CleanQuestLog.OpenQuest(3509)
 	w.mapID = AZ_UI -- (the stub's map stays; ctx.ui is Desolace's: not shown)

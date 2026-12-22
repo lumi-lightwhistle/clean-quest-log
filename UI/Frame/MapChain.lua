@@ -70,6 +70,7 @@ end
 function ns.ShutChainWithPage()
 	ns.S.mmTab = "quest"
 	ns.DropDrawerWant()
+	ns.ResetStep() -- a clicked place and your turn-in's mark go with the page too
 end
 
 ----------------------------------------

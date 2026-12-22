@@ -1,6 +1,6 @@
 -- Clean Quest Log: the chain pane's state: open or shut (over the map, UI/Frame/MapChain.lua), the wish (S.want),
--- S.pick (the step on the page, UI/Page/PageStep.lua), and the picked place (S.obj, S.mapZ: the docked map turns to its
--- zone), all three set by ns.SetPick.
+-- S.pick (the step on the page, UI/Page/PageStep.lua), and the picked place (S.mapZ: the docked map turns to its zone;
+-- S.home: the map it was turned from by a click on the page; S.obj: your turn-in was clicked), all set by ns.SetPick.
 local _, ns = ...
 local F = ns.F
 
@@ -62,11 +62,13 @@ end
 ----------------------------------------
 -- The picked step (S.pick) and place
 ----------------------------------------
--- The one setter for the pick and its place (CO5): pick, the picked chain row's index; obj, who is marked on the map
--- ("end": your turn-in; "from", "to": who gives the picked step, who takes it); mapZ, the zone the docked map shows. A
--- caller changing one passes the others' current values. Nothing is redrawn here.
-function ns.SetPick(pick, obj, mapZ)
+-- The one setter for the pick and its place (CO5): pick, the picked chain row's index; obj, "end" once your turn-in was
+-- clicked (its mark stays on the map, UI/Frame/MapLight.lua); mapZ, the zone the docked map shows; home, the map ID a click
+-- on the page turned it from (kept while mapZ is the same). A caller changing one passes the others' current values.
+-- Nothing is redrawn here.
+function ns.SetPick(pick, obj, mapZ, home)
 	local S = ns.S
+	S.home = home or mapZ and mapZ == S.mapZ and S.home or nil
 	S.pick, S.obj, S.mapZ = pick, obj, mapZ
 end
 
@@ -74,32 +76,29 @@ function ns.ResetStep()
 	ns.SetPick(nil, nil, nil)
 end
 
--- The picked step let go, and the place the chain turned the map to (your turn-in's mark stays); not drawn.
+-- The picked step let go, and the place the chain turned the map to; one your quest's own page turned it to stays, and your
+-- turn-in's mark. Not drawn.
 function ns.DropStep()
 	local S = ns.S
-	local own = S.obj == "end"
-	ns.SetPick(nil, own and S.obj or nil, own and S.mapZ or nil)
+	ns.SetPick(nil, S.obj, S.home and not S.pick and S.mapZ or nil)
 end
 
--- The chain row standing on the page in your quest's place: the picked one, while the chain shows (its drawer; the Chain
--- tab gives the page back) and it isn't your own step; else nil.
+-- The chain row standing on the page in your quest's place: the picked one, unless it is your own step; else nil. The
+-- chain's drawer shut takes it along (ns.SetDrawer), but for a click on a person of the step under it (goTo, below).
 function ns.StepOnPage()
 	local S = ns.S
 	local chain = S.pick and ns.SelectedChain()
 	local r = chain and chain.rows[S.pick]
-	if not r or r.state == "current" or ns.SwapView() ~= "page" then
-		return nil
-	end
-	return (ns.MapChainPlace() == "tab" or ns.MapChainOpen()) and r or nil
+	return r and r.state ~= "current" and ns.SwapView() == "page" and r or nil
 end
 
 -- A click on row i of the chain: its step on the page, the map at its place; your own step, or the same one again: your
--- quest's page. From the list the page opens; from the Chain tab the Quest tab does.
+-- quest's page. Your turn-in's mark stays. From the list the page opens; from the Chain tab the Quest tab does.
 function ns.PickStep(i)
 	local chain = ns.SelectedChain()
 	local r = chain and chain.rows[i]
 	local on = r and r.state ~= "current" and ns.S.pick ~= i
-	ns.SetPick(on and i or nil, nil, nil)
+	ns.SetPick(on and i or nil, ns.S.obj, nil)
 	ns.TurnToQuestTab()
 	if not (ns.SwapView() == "list" and ns.OpenSwap()) then
 		ns.RenderDrawer()
@@ -147,13 +146,24 @@ function ns.SettlePick()
 end
 
 ----------------------------------------
--- The picked place: S.obj (who is marked), S.mapZ (its zone, the docked map's)
+-- The picked place: S.mapZ (its zone, the docked map's), S.home (the map it was turned from)
 ----------------------------------------
+-- The docked map turned to view's map; it shows it already: one an older place is still owed from combat is off.
+local function focus(view)
+	local D = ns.MapDock
+	local w = D.saved and D.Map()
+	if w and view.ui and w:GetMapID() == view.ui then
+		D.owed = nil
+	else
+		D.Focus(view)
+	end
+end
+
 -- The docked map back at the zone the pane's last draw asked for, when the user browsed away or the game shut it.
 local function turnMap()
 	local ctx, D = F.mapCtx, ns.MapDock
 	if D.saved then
-		D.Focus(D.ViewFor(ctx))
+		focus(D.ViewFor(ctx))
 	elseif D.closed then
 		D.Reopen()
 	end
@@ -177,52 +187,106 @@ function ns.PickPlace(z)
 	if shown and S.mapZ ~= z then
 		return -- already the quest's own place
 	end
-	ns.SetPick(S.pick, nil, not shown and z or nil)
+	ns.SetPick(S.pick, S.obj, not shown and z or nil)
 	ns.RenderDrawer()
 	if F.mapCtx and F.mapCtx.ui then
 		turnMap()
 	end
 end
 
--- A person the page's chain step names (t: the row's start or end): their zone's map, and them marked and pinged there;
--- the chain and the step stay.
-function ns.PickStepPlace(t)
-	local r = ns.StepOnPage()
-	if not (r and t) then
+-- The place no longer picked, the map left as it shows (the key it was drawn for is as if it had turned).
+local function leave()
+	ns.SetPick(ns.S.pick, ns.S.obj, nil)
+	ns.MapClick.Hold(ns.S.sel)
+	ns.RenderDrawer()
+	ns.MapClick.Hold(nil)
+end
+
+-- The user turned the map away from a clicked place's zone: it stays where they turned it (UI/Frame/MapBack.lua).
+function ns.LeavePlace()
+	if ns.S.home then
+		leave()
+	end
+end
+
+-- "Back to <zone>": the map a click on the page turned away from, as it was (UI/Frame/MapBack.lua).
+function ns.GoHome()
+	local home = ns.S.home
+	if not home then
+		return
+	end
+	if ns.InCombat() then
+		ns.Toast("The map can't turn in combat")
+		return
+	end
+	ns.MapLight.Drop()
+	leave()
+	focus({ ui = home })
+end
+
+-- A place on the page clicked (owner: its line; who, o: ns.MapLight.Place's): the docked map turned to its zone (again when
+-- the user browsed away; whole again when their zoom or drag hid it), the place lit and pinged there, then let go
+-- (UI/Frame/MapGo.lua). The chain's drawer shuts when it covers the place, and at your turn-in always (the user, 14 Dec
+-- 2026: "whenever they click that one ... it just makes it close the quest chain box"; the wish saved, as the button
+-- does); a step stays on the page. A place with no known map turns nothing; one the map must turn to in combat does nothing
+-- at all (the game refuses it then, and nothing waits for its end).
+local function goTo(owner, who, o)
+	local D, S, Li = ns.MapDock, ns.S, ns.MapLight
+	if ns.SwapView() == "list" and ns.SwapMoving() then
+		return -- the page is sliding away
+	end
+	local p, mine = Li.Place(who, o), who == "end"
+	local known = p and p.ui and (#p.pts > 0 or who ~= "goal")
+	local w = D.saved and D.Map()
+	local shown, off, under = w and w:GetMapID() or nil, nil, nil
+	if known then
+		off, under = Li.Hidden(p, shown == p.ui)
+		if ns.InCombat() and (off or shown ~= p.ui) then
+			return
+		end
+	end
+	if S.want and ns.MapChainPlace() ~= "tab" and (under or mine) then
+		S.want = false
+		ns.SaveDrawerWant(false)
+	end
+	if known then
+		ns.SetPick(not mine and S.pick or nil, mine and who or S.obj, p.z, S.home or shown or p.ui)
+	end
+	ns.RenderDrawer()
+	if not known then
+		return
+	end
+	if F.mapCtx and F.mapCtx.ui == p.ui then
+		turnMap()
+		if off then
+			D.Refresh(p.ui)
+		end
+	end
+	Li.Go(owner, p)
+end
+
+-- A person the page's chain step names (who: "from", its giver, or "to", its taker), clicked on `owner`.
+function ns.PickStepPlace(who, owner)
+	if not ns.StepOnPage() then
 		return false
 	end
-	local obj = t == r.start and "from" or "to"
-	ns.SetPick(ns.S.pick, obj, t.zoneID)
-	ns.RenderDrawer()
-	local ctx = F.mapCtx
-	if ctx and ctx.obj == obj and ctx.ui then
-		turnMap()
-		ns.PingTurnin(ctx.artZ and ctx.door or t, ctx.ui)
-	end
+	goTo(owner, who)
 	return true
 end
 
--- The page's turn-in line: the turn-in picked, the chain's drawer shut so the whole map shows (the user, 14 Dec 2026:
--- "whenever they click that one ... it just makes it close the quest chain box"; the wish saved, as the button does),
--- the docked map turned to its zone (again when the user browsed away; opened again when the game shut it) and the NPC
--- marked and pinged there (UI/Frame/MapPing.lua; a dungeon's turn-in at its door on the entrance's map); true when it
--- could.
-function ns.PickTurnin()
-	local S = ns.S
+-- The page's turn-in, clicked on `owner`. True when it could.
+function ns.PickTurnin(owner)
 	if not ns.PaneCan() then
 		ns.Toast("The map needs Questie")
 		return false
 	end
-	local t = S.sel and ns.Questie.Turnin(S.sel)
-	ns.SetPick(nil, t and "end" or nil, t and t.zoneID or nil)
-	ns.DropDrawerWant()
-	ns.RenderDrawer()
-	local ctx = F.mapCtx
-	if t and ctx and ctx.obj == "end" and ctx.ui then
-		turnMap()
-		ns.PingTurnin(ctx.artZ and ctx.door or t, ctx.ui)
-	end
+	goTo(owner, "end")
 	return true
+end
+
+-- A goal of the page (o: its place, ns.QuestPlaces), clicked on `owner`.
+function ns.PickGoal(o, owner)
+	goTo(owner, "goal", o)
 end
 
 function ns.RestoreDrawerWant()

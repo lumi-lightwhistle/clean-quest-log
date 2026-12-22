@@ -76,7 +76,7 @@ chainrows (round 44 part 2, the approved picture, docs/decisions/chain-panel.md)
 - L460 the text the lines are measured in is never seen, a live colour change after it too
 - L470 a long line: yours and the picked one's wrap to two, the others stay on one; the rows under move down
 - L484 a pick is kept in view, clear of the soft ends; the same pick drawn again keeps the scroll
-- L521 each pick through ns.SetPick: a click lets the place go; new rows, the step only
+- L521 each pick through ns.SetPick: a click lets the zone go; new rows, the step only
 - L544 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
 - L565 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
 - L599 the selected quest leaving the log while a step is picked lets the pick go

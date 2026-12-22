@@ -11,7 +11,7 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 22 Dec.
 ## Check fixes (21 Dec): cf960e0, 640ceba
 - Parallel sessions in one checkout: `sync_game.py --apply PATH ...` / `--verify PATH ...`; `prereview.py --read-only`.
 
-## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `43-links-reimagined`, `44-ui-polish`
+## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `43-links-reimagined`
 
 ## 21 Dec, the user's asks: all built, in game, committed
 - fd3d945 page footer (round 39); f812a9d quick fixes.
@@ -32,13 +32,7 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 22 Dec.
 ## Next
 - Page links reimagined (round 43): a calmer star chart (five layouts) awaits the user's pick; no code until then.
   https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU, tab "Round 9".
-- Whole-window polish (round 44, Iteration 8 OK'd 22 Dec): `44-ui-polish/BUILD-PLAN.md`, one part a session.
-  Part 1, colours (`decisions/colours.md`): c9d6586, in game; not there: clicks on looks, swatches, sliders and the
-  colour picker (its last fix is offline only).
-  Part 2, the quest chain (`decisions/chain-panel.md`): committed, in game; the user's picks all in. Not in
-  game: the panel as a tab, the log on the left, in combat, the party's count.
-  Part 3, quest page (`decisions/page.md`, `page-rewards.md`): in game; not there:
-  six real goals, combat, a failed quest, slots on parchment.
-  Part 4, list, path (`decisions/list.md`, `header.md`): in game; not there:
-  combat, a long path, other scales. Next: 5, map highlight.
+- Whole-window polish (round 44, https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR): all five parts committed, in game; closed.
+  Decisions: `colours.md`, `chain-panel.md`, `page.md`, `list.md`, `header.md`, `map-light.md`. Not in game: clicks in
+  Settings > Colours, the chain as a tab, the log on the left, combat, a failed quest, a long path.
 - The user's review of all of Map mode. Push only when asked.

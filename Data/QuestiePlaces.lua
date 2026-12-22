@@ -297,7 +297,8 @@ end
 
 -- The icon Questie marks an objective with on the map (Q.Objectives): its own `icon`, else its `kind`'s; the player's own
 -- choice of it (Questie's usedIcons: read only); nil without the add-on, or before it has set them.
-local KIND = { slay = "ICON_TYPE_SLAY", loot = "ICON_TYPE_LOOT", event = "ICON_TYPE_EVENT", object = "ICON_TYPE_OBJECT" }
+local KIND = { slay = "ICON_TYPE_SLAY", loot = "ICON_TYPE_LOOT", event = "ICON_TYPE_EVENT", object = "ICON_TYPE_OBJECT",
+	complete = "ICON_TYPE_COMPLETE", incomplete = "ICON_TYPE_INCOMPLETE", giver = "ICON_TYPE_AVAILABLE_GRAY" }
 function Q.KindIcon(kind, icon)
 	local qt = rawget(_G, "Questie")
 	local icons = type(qt) == "table" and rawget(qt, "usedIcons")

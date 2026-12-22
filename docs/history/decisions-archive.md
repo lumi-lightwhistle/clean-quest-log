@@ -757,3 +757,22 @@ From header.md, Build 1: headers (11 Dec), done long ago:
 2. **Removed with the toolbar:** the count pill, the "4" ready badge on the book, the toolbar's All button and its
    link button, and the ideas "Tidy toolbar" and "Ready badge" (17 switches now; old saved switches are ignored).
    `ns.BuildBadge` / `ns.RenderBadge` are in `tools/names-removed.txt`.
+
+## The turn-in's ping (14 to 22 Dec 2026; replaced by the map highlight, `docs/decisions/map-light.md`)
+From `page-links.md`, "The page's turn-in line and chain line clicks" and "A turn-in that isn't ready says why":
+- A click on the turn-in line turns the docked map to the NPC's zone (`D.Focus`: `C_Map.OpenWorldMap`, also after the
+  user browsed away; a map the game shut opens again) and marks the NPC (`UI/Frame/MapPing.lua`): Blizzard's own map
+  ping rebuilt in our frame on the canvas (its `MapPinPingTemplate`: `UI-Minimap-Ping-Expand` grown 0.5 to 1.2 over
+  0.575 s while it blinks twice, two loops, at the ping pin's scale and level; what `PingQuestID` shows), and the game's
+  POI glow (`UI-QuestPoi-OuterGlow`, added, warm) under it while the turn-in stays picked. The game's ping itself is
+  not called (`PingQuestID` / `PingPin` acquire pins from our code: taint, as above). No sound.
+- Where: Questie's finisher pins for the quest on that map (read only: `QuestieMap.questIdFrames`, a frame's data /
+  x / y / UiMapID; one per spawn, at most 4), else the NPC's place from Questie's data with the game's turn-in POI
+  drawn there (disc + "?", greyed while the quest isn't ready: Questie draws no finisher before then). The same with
+  every "Show quest areas with" choice. Not built: calling Questie's own `MapIconFlash` (it hides every other Questie
+  icon and sets its waypoints' solo mode). Look chosen without a mock: it is the game's own ping.
+- The ring at Blizzard's size was too faint on the 4K screen: it is added (ADD), 64 grown 0.5 to 1.5, over two added
+  warm glows (64, alpha 1). Then the user: "make it do the ping twice at max ... And then slow it down by about 1/5":
+  one loop (two flashes) and `L.mm.ping.pace` 1.2 on the grow and the blinks (about 1.4 s in all). Game-checked.
+- The map's mark (`MapPing.lua`, `MapPingParts.lua`): the "?" grey, its rings grey, no glow, and under it a dark pill with
+  `Logic.TurninNote`'s words ("Not finished: 7/12"); the link's tooltip has the same line. Ready: as before, no note.

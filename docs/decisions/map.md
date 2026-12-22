@@ -113,10 +113,10 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   33-51 ms in its frame (was 92-140), none of it a map set.
 
 - 16 Dec, the user's picks (`..\CQL-session-prompts\40-tracker-ping`): a tracker click (`ns.OpenQuest`) pulses the
-  quest's spots (17 Dec below; the 16 Dec rings archived); ready, the full ping on its finisher pins. No new icons.
+  quest's spots (17 Dec below); ready, the full ping on its finisher pins. No new icons.
   The pick's glow: full during the pulse, then 70%, kept. Voice "Yes": no glow of ours while Questie's alwaysGlowMap
-  is on (it glows every quest, not only its focus). Then ("Yes"): Back clears our glow, turn-in mark; a not-ready
-  turn-in POI is solid grey, unglowed, 32. A Swap list click opening a page pings too.
+  is on (it glows every quest, not only its focus). Then ("Yes"): Back clears our glow and what is lit
+  (since 22 Dec `map-light.md`). A Swap list click opening a page pings too.
 
 - 17 Dec, the user's picks (https://claude.ai/artifact/FvtudHKgA3cx3f2ytnFzui): ring 64 to 90, a pulse 0.4 to 0.8.
   Fixes 1-3: where the game shows its pin, one ring on it alone (never two sets), else Questie's icons; icons within

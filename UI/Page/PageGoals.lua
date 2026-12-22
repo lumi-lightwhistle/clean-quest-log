@@ -1,8 +1,9 @@
 -- Clean Quest Log: the quest's goals on the page (the approved "Quest log polish" picture, round 44 part 3, 22 Dec 2026,
 -- docs/decisions/page.md): their own heading with how many are done, then a row each: the icon Questie marks it with on
 -- the map, a brown dot when no place is known, a green tick once done. Under the pointer a goal with a known place lights
--- up and says where (never clicked or pinned). From L.goals.fold.from goals on the finished ones fold away under one row
--- ("5 finished"), which a click opens. The rules: PageRules.lua.
+-- up, and its places on the map (UI/Frame/MapLight.lua; a tooltip says where when no map can); a click goes there.
+-- From L.goals.fold.from goals on the finished ones fold away under one row ("5 finished"), which a click opens. The
+-- rules: PageRules.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -21,6 +22,7 @@ local function leave(b)
 	if hot.row == b then
 		hot.row = nil
 		ns.HideRound(hot)
+		ns.MapLight.Unpeek(b)
 		if GameTooltip:IsOwned(b) then
 			GameTooltip:Hide()
 		end
@@ -35,7 +37,7 @@ local function enter(b)
 	end
 	hot.row = b
 	ns.PlaceRound(hot, b, 0, 0, b.w, b.h, G.round)
-	if b.where then
+	if b.where and not ns.MapLight.Peek(b, "goal", b.o) then
 		ns.Tip(b, b.goal, { { key = b.where, dim = true } }, true)
 	elseif GameTooltip:IsOwned(b) then
 		GameTooltip:Hide()
@@ -47,6 +49,8 @@ local function click(b)
 		local S = ns.S
 		S.goalsOpen = not S.goalsOpen
 		ns.RenderPage()
+	elseif b.where then
+		ns.PickGoal(b.o, b) -- UI/Drawer/Pane/DrawerSlide.lua
 	end
 end
 
@@ -150,7 +154,7 @@ local function goalRow(ctx, top, g, places)
 	local mark = done and "tick" or where and ns.Questie.KindIcon(o.kind, o.icon) or "dot"
 	local b, h = row(ctx, top, goalText(g, name, done, failed), done and C.goalDone or failed and C.goalFailed or C.ink, mark,
 		where)
-	b.goal = name
+	b.goal, b.o = name, o
 	return h
 end
 

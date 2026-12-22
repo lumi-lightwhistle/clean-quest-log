@@ -42,7 +42,7 @@ pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/La
 - **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L39, L.SetWidths L55
 - **The window's height** L80: L.SetHeight L91, L.SetHeadHeight L112
 
-## Core/Colors.lua (240 lines)
+## Core/Colors.lua (257 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas. These are the "Copper" look's; the look you pick (Settings > Colours) changes the values inside these tables, never the tables...
 - **(top)** L1: hex L7
@@ -51,12 +51,12 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Header** L41
 - **List** L60
 - **Page** L82
-- **Footer** L112
-- **The quest chain** L136
-- **Drawer** L189
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L194
-- **Popups** L212
-- **The settings window (UI/Options/)** L217
+- **Footer** L114
+- **The quest chain** L138
+- **Drawer** L191
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L196
+- **Popups** L229
+- **The settings window (UI/Options/)** L234
 
 ## Core/ColorsRewards.lua (43 lines)
 the page's rewards in colour (part of ns.C, after Core/Colors.lua; split off to keep each file under the size lint): on the parchment, on the plate they stand

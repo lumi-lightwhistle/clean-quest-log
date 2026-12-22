@@ -518,14 +518,14 @@ local function picks(ns)
 	return got
 end
 
-T.test("each pick through ns.SetPick: a click lets the place go; new rows, the step only", function()
+T.test("each pick through ns.SetPick: a click lets the zone go; new rows, the step only", function()
 	local ns = open(6184)
 	local F = ns.F
 	local list = rows(ns)
 	local got = picks(ns)
 	ns.S.obj, ns.S.mapZ = "end", 28 -- a picked place and its zone
 	list[4]:Click()
-	T.same(got[1], { 4 }, "a row's click: its step; the place and zone let go")
+	T.same(got[1], { 4, "end" }, "a row's click: its step; the zone let go, the turn-in's mark kept")
 	list[4]:Click()
 	T.eq(ns.S.pick, nil, "the same step again: let go")
 	list[3]:Click()

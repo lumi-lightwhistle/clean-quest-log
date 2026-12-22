@@ -336,7 +336,7 @@ T.test("a step's people: who gives it and who takes it are links to them on the 
 	local F, B = ns.F, ns.F.pageBlocks
 	local at
 	for i, r in ipairs(ns.SelectedChain().rows) do
-		if r.state ~= "current" and r.start and r.start.name and r.start.zoneID then
+		if r.state ~= "current" and r.start and r.start.name and ns.ZoneMap(r.start.zoneID) then
 			at = at or i
 		end
 	end
@@ -345,14 +345,14 @@ T.test("a step's people: who gives it and who takes it are links to them on the 
 	local r = ns.SelectedChain().rows[at]
 	T.ok(B.giverBtn:IsShown(), "Given by")
 	B.giverBtn:Click()
-	T.eq(ns.S.obj, "from")
+	T.eq(ns.MapLight.go and ns.MapLight.go.p.who, "from")
 	T.eq(ns.S.mapZ, r.start.zoneID)
 	T.eq(ns.S.pick, at, "the step stays")
 	T.ok(ns.DrawerIsOpen(), "the chain too")
 	T.eq(F.pageStep, r.id)
-	if B.metaBtn:IsShown() then
+	if B.metaBtn:IsShown() and ns.ZoneMap(r["end"].zoneID) then
 		B.metaBtn:Click()
-		T.eq(ns.S.obj, "to")
+		T.eq(ns.MapLight.go and ns.MapLight.go.p.who, "to")
 		T.eq(ns.S.mapZ, r["end"].zoneID)
 	end
 	F.chainRows[3]:Click()

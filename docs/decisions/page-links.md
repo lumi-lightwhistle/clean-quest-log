@@ -9,24 +9,14 @@ The user: "Turn in to Calor, Duskwood" (Worgen in the Woods) and "Sven Yorgen" (
 highlight and no ping" when clicked; the "Quest chain" line should close the chain on a second click, a toggle that
 shows open and shut as the map's chain button does.
 - A click on the turn-in line turns the docked map to the NPC's zone (`D.Focus`: `C_Map.OpenWorldMap`, also after the
-  user browsed away; a map the game shut opens again) and marks the NPC (`UI/Frame/MapPing.lua`): Blizzard's own map
-  ping rebuilt in our frame on the canvas (its `MapPinPingTemplate`: `UI-Minimap-Ping-Expand` grown 0.5 to 1.2 over
-  0.575 s while it blinks twice, two loops, at the ping pin's scale and level; what `PingQuestID` shows), and the game's
-  POI glow (`UI-QuestPoi-OuterGlow`, added, warm) under it while the turn-in stays picked. The game's ping itself is
-  not called (`PingQuestID` / `PingPin` acquire pins from our code: taint, as above). No sound.
-- Where: Questie's finisher pins for the quest on that map (read only: `QuestieMap.questIdFrames`, a frame's data /
-  x / y / UiMapID; one per spawn, at most 4), else the NPC's place from Questie's data with the game's turn-in POI
-  drawn there (disc + "?", greyed while the quest isn't ready: Questie draws no finisher before then). The same with
-  every "Show quest areas with" choice. Not built: calling Questie's own `MapIconFlash` (it hides every other Questie
-  icon and sets its waypoints' solo mode). Look chosen without a mock: it is the game's own ping.
+  user browsed away; a map the game shut opens again) and marks the NPC. Since 22 Dec pointing shows them too, and
+  the click's light and ping are `map-light.md`'s; the ping, its glow and disc: `docs/history/decisions-archive.md`, "The turn-in's ping".
 - Hover (never underlined since 17 Dec; the line in the words, below, is): C.turninHot, the icon lit (its copy added at 0.6), a tooltip:
-  "Turn in to NPC", the zone and coordinates, "Click to show NPC on the map".
+  "Turn in to NPC", the zone and coordinates, "Click to show NPC on the map" (since 22 Dec only where no map can show
+  them; else the map's own label says it).
 - The two lines moved to `UI/Page/PageLinks.lua` (PageBlocks.lua was over 400 lines).
 - Then the user: "whenever they click that one, that it just makes it close the quest chain box" (the drawer hid the
   ping): a turn-in click shuts the chain's drawer (`want` off and saved); the tab place has no drawer to shut.
-- The ring at Blizzard's size was too faint on the 4K screen: it is added (ADD), 64 grown 0.5 to 1.5, over two added
-  warm glows (64, alpha 1). Then the user: "make it do the ping twice at max ... And then slow it down by about 1/5":
-  one loop (two flashes) and `L.mm.ping.pace` 1.2 on the grow and the blinks (about 1.4 s in all). Game-checked.
 
 ## The turn-in in the words, the chain line raised (round 42, 21 Dec 2026)
 Playground: https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU (v7; "Rounds 1-3" has the turn-in, "Round 7" the line).
@@ -46,7 +36,7 @@ notch". Replaces the turn-in line ("Turn in to NPC, zone", 14 Dec) and the chain
 
 ## A turn-in that isn't ready says why (round 44 part 3, 22 Dec 2026)
 The approved page's pick: an unfinished quest's mark is grey, with a note saying why; it must never look ready to hand in.
-- The map's mark (`MapPing.lua`, `MapPingParts.lua`): the "?" grey, its rings grey, no glow, and under it a dark pill with
-  `Logic.TurninNote`'s words ("Not finished: 7/12"); the link's tooltip has the same line. Ready: as before, no note.
-- What counts as ready is the quest log's word only, never Questie's pin: where Questie shows its own "?" early, the note
-  stands under that. It moves in from the map's sides, and counts only the goals the page lists.
+- The map's mark (`map-light.md`): the "?" and its ring grey, no gold light, and `Logic.TurninNote`'s words ("Not
+  finished: 7/12") in its label. Ready: gold, "Ready to turn in".
+- What counts as ready is the quest log's word only, never Questie's pin: where Questie shows its own "?" early, ours
+  is grey over it. The note counts only the goals the page lists.

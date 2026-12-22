@@ -379,7 +379,7 @@ T.test("the chain header's arrow failing as it turns: one record, the arrow at i
 end)
 
 ----------------------------------------
--- The map: the dock's watch and the turn-in's ping (UI/Frame/MapDockWatch.lua, MapPing.lua)
+-- The map: the dock's watch, what is lit on it, the ping (UI/Frame/MapDockWatch.lua, MapLight.lua, MapPing.lua)
 ----------------------------------------
 local function dockOpen()
 	local w = T.FakeMap()
@@ -427,37 +427,38 @@ T.test("the map's watch: a placing error still raises the stack and syncs the ma
 		T.eq(#ns.errors, 2)
 	end)
 
-T.test("the turn-in's ping failing: one record, the mark let go, its watch stopped", function()
-	local ns = dockOpen()
-	local P = ns.MapPing
-	ns.OpenSwap() -- the quest's page, where the turn-in line is
-	ns.F.pageBlocks.metaBtn:Click()
-	local run = P.driver and P.driver:GetScript("OnUpdate")
-	T.ok(run, "the ping watched")
-	once(ns, "SwapView", "ping probe")
-	run(P.driver, 0.02)
-	T.eq(P.driver:GetScript("OnUpdate"), nil, "its watch stopped")
-	T.eq(P.mode, nil, "the mark let go")
-	T.eq(kept(ns, "map ping", "ping probe", "the ping").count, 1)
-end)
-
-T.test("the turn-in's ping failing at its first look: kept as the ping's, the click unharmed", function()
-	local ns = dockOpen()
-	local P, swap, fired = ns.MapPing, ns.SwapView, false
-	ns.SwapView = function(...)
-		if P.mode == "end" and not fired then -- the ping's own first look (P.Tick)
-			fired = true
-			error("first look probe", 0)
+T.test("the map highlight failing: kept, put out, the marks still synced; its fade's error: all where it was going",
+	function()
+		local ns, w = dockOpen()
+		local sc = w.ScrollContainer
+		sc.Child = CreateFrame("Frame", nil, sc)
+		sc.Child:SetSize(1002, 668)
+		ns.OpenSwap() -- the quest's page, where the turn-in line is
+		ns.F.pageBlocks.metaBtn:Click()
+		local Li = ns.MapLight
+		T.ok(Li.lit, "lit")
+		local dims, dim = 0, ns.MapDim.Sync
+		ns.MapDim.Sync = function(...)
+			dims = dims + 1
+			return dim(...)
 		end
-		return swap(...)
-	end
-	ns.OpenSwap()
-	ns.F.pageBlocks.metaBtn:Click()
-	T.eq(P.driver:GetScript("OnUpdate"), nil, "its watch stopped")
-	T.eq(P.mode, nil, "the mark let go")
-	kept(ns, "map ping", "first look probe", "the first look")
-	T.eq(#ns.errors, 1, "no other error kept")
-end)
+		once(Li, "SyncBack", "light probe")
+		WOW.NextFrame()
+		kept(ns, "map light", "light probe", "the light")
+		T.eq(Li.top:IsShown(), false, "put out")
+		T.eq(Li.dark:IsShown(), false)
+		T.ok(dims > 0, "the marks still synced")
+		WOW.NextFrame()
+		T.eq(Li.go, nil, "the click's light let go")
+		T.ok(Li.stay:IsShown(), "the turn-in's mark back at the next frame")
+		ns.F.pageBlocks.metaBtn:Click()
+		T.ok(Li.top:IsShown(), "a click lights it again")
+		once(Li.dark, "SetAlpha", "fade probe")
+		WOW.NextFrame()
+		kept(ns, "map light", "fade probe", "the fade")
+		T.eq(Li.dark:IsShown(), true, "shown, whole")
+		T.eq(Li.dark:GetAlpha(), 1)
+	end)
 
 T.test("a tracker click's pulse failing: kept as the ping's, the pulse let go, the marks still synced", function()
 	local ns, w = dockOpen()

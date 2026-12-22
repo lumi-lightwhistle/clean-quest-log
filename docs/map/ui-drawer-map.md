@@ -12,6 +12,13 @@ the quest's places, pure rules, no frames: goals matched to objectives, places a
 - **A quest's places** L9: Logic.MatchGoals L13, pickZone L64, Logic.MapPlaces L98, Logic.MergeSpots L141, Logic.RingLooks L158, Logic.PulseLooks L179,
   Logic.DimAlpha L192, Logic.MapClickQuest L207, Logic.NoPlaces L224, Logic.MapZones L237 (inner: add L239), Logic.MapZone L268
 
+## UI/Drawer/Map/LightRules.lua (113 lines)
+the map highlight's rules, pure, no frames (round 44 part 5, 22 Dec 2026, docs/decisions/map-light.md): the darkness round what is lit (UI/Frame/MapShade.lua
+  draws it), where its label stands, what it says.
+- **The darkness** L9: piece L14, Logic.ShadeGrid L26
+- **A clicked place's light** L82: Logic.LightLeft L85
+- **The label** L93: Logic.LabelAt L97, Logic.StepNote L107
+
 ## UI/Drawer/Map/PlaceRules.lua (17 lines)
 a goal's place in words, pure rule: what the page says of a goal under the pointer (UI/Page/PageGoals.lua). Places come from Logic.MapPlaces (MapRules.lua).
 - **A goal's place** L7: Logic.GoalWhere L10

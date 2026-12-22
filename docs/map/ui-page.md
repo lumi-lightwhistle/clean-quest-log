@@ -29,11 +29,11 @@ F: corners, page, pageArt, pageBurn, pageLine, pageArea, pageContent, pageFade, 
 - **Scrolling** L263: K.ViewY L266, K.ViewH L272, K.PlaceArea L281, K.FadeIn L287, drawScroll L295, ns.ScrollPage L308, K.DrawScroll (= drawScroll) L312,
   K.PageOff L314, K.SetPageOff L318
 
-## UI/Page/PageRender.lua (141 lines)
+## UI/Page/PageRender.lua (143 lines)
 rendering the page: the selected quest's blocks stacked with CSS margin collapsing at a fixed content width, then scrolled and faded in. Blocks are functions
   over the render's context, so no closures.
 F: pageStep, pageHeight, pageStack, pageFor, pageEntry
-- **Rendering** L10: K.Add L13, hideFixed L19, clearPage L37, openEntry L53, addBlocks L69, placeBlock L88, ns.RenderPage L96
+- **Rendering** L10: K.Add L13, hideFixed L19, clearPage L37, openEntry L54, addBlocks L70, placeBlock L89, ns.RenderPage L97
 
 ## UI/Page/PageBlocks.lua (203 lines)
 the page's blocks: the title and the line under it, the objective, headings and the description, each a place function over the render's context (PageRender.lua
@@ -43,18 +43,25 @@ the page's blocks: the title and the line under it, the objective, headings and 
 - **The blocks, in the page's order** L42: K.FirstPara L45, title L61, K.AddTitle L74, levelLine L82 (inner: say L110), K.BuildLevel L132, K.AddLevelLine L139,
   K.AddLevel L144, objective L158, K.AddObjective L165, heading L173, K.AddHeading L185, para L191, K.AddDescription L195
 
-## UI/Page/PageGoals.lua (213 lines)
+## UI/Page/PageGoals.lua (217 lines)
 the quest's goals on the page (the approved "Quest log polish" picture, round 44 part 3, 22 Dec 2026, docs/decisions/page.md): their own heading with how many
   are done, then a row each: the icon Questie marks it with on the map, a brown dot when no place is known, a green tick once done. Under...
-- **The light under the pointer** L17: leave L19, enter L30, click L45
-- **A row** L54: flat L56, K.BuildGoals L62, K.MAKE.goals L68, setMark L81 (inner: at L83), row L113, goalText L132, goalRow L143, foldRow L158
-- **The block** L173: goalRows L176 (inner: add L178), K.AddGoals L197
+- **The light under the pointer** L18: leave L20, enter L32, click L47
+- **A row** L58: flat L60, K.BuildGoals L66, K.MAKE.goals L72, setMark L85 (inner: at L87), row L117, goalText L136, goalRow L147, foldRow L162
+- **The block** L177: goalRows L180 (inner: add L182), K.AddGoals L201
 
-## UI/Page/PageLinks.lua (184 lines)
+## UI/Page/PageLinks.lua (224 lines)
 the page's links to a person on the docked map (moved from PageBlocks.lua in the turn-in click round, 14 Dec 2026): the turn-in in the objective's words, and
-  who gives a chain step shown on the page (PageStep.lua). A click shows them on the map. Placed over the render's context (PageRender.lua...
-- **A link** L13: dye L27, K.LinkText L33, tint L37, ns.TurninNote L45, linkTip L51, makeLink L70, hideLink L101, K.HideLinks L108, K.BuildTurnin L113
-- **Placing** L124: iconRoom L127, placeLink L134, K.PlaceTurninPara L157, K.PlaceGiver L178
+  who gives a chain step shown on the page (PageStep.lua). The pointer lights them up on the map, a click goes there (round 44 part 5,...
+- **A link** L14: dye L29, K.LinkText L35, tint L39, ns.TurninNote L50, linkTip L56, enter L77, leave L87, makeLink L94, hideLink L124, K.HideLinks L132,
+  K.EndLinks L139, K.BuildTurnin L150
+- **Placing** L161: iconRoom L164, placeLink L171, K.PlaceTurninPara L197, K.PlaceGiver L218
+
+## UI/Page/PageLamp.lua (68 lines)
+the clicked line's light on the page (the user's picks, 22 Dec 2026, docs/decisions/map-light.md): behind a link's name (PageLinks.lua) or a goal's row
+  (PageGoals.lua), for as long as its place is lit on the map, and fading with it (UI/Frame/MapGo.lua).
+- **(top)** L1: shade L13
+- **Its line on the page** L19: line L22, K.PlaceLamp L37, ns.LightLine L53
 
 ## UI/Page/PageChain.lua (224 lines)
 the quest chain's header at the top of the page (round 44 part 2, the approved picture, 22 Dec 2026, docs/decisions/chain-panel.md): the link icon, "Step 3 of

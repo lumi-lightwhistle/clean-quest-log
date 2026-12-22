@@ -65,6 +65,11 @@ end
 ----------------------------------------
 -- The map held: the clicked quest's first render leaves the map as it shows (D.Render)
 ----------------------------------------
+-- Quest id's next render leaves the map as it shows (also a place left: UI/Drawer/Pane/DrawerSlide.lua); nil: no more.
+function K.Hold(id)
+	K.hold = id and { id = id, at = GetTime() } or nil
+end
+
 -- True once, for the held quest's render (ctx.sel); a hold past K.HOLD goes.
 function K.Held(ctx)
 	local h = K.hold
@@ -101,7 +106,7 @@ function K.Open(id)
 	if S.sel == id and ns.SwapView() ~= "list" and ns.frame:IsShown() then
 		ok = ns.PulseQuest(id) -- its page shows already: no redraw, the pulse alone
 	else
-		K.hold = { id = id, at = GetTime() }
+		K.Hold(id)
 		ok = ns.OpenQuest(id)
 	end
 	local P = ns.MapPing

@@ -1,7 +1,6 @@
 # Testing
 
-Four layers: the offline suites (rules and frames on a stand-in API), the static checks, the break check, and the
-game. `python tools/prereview.py` runs the first two; `--full` adds the third.
+Four layers: the offline suites (on a stand-in API), the static checks, the break check, the game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 
 ## Which change needs which check
 | Change | Offline | In game |
@@ -15,7 +14,7 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 | Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot, errors | L, Esc order, arrows |
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel |
-| Map mode: dock, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, path, mapchain, marks, swap*, listhide | the docked map, Back's bar |
+| Map mode: dock, lock, chain, marks, light, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, path, mapchain, marks, light, swap*, listhide | the docked map, Back's bar |
 | The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chainrows, chainpanel, chainpage, mapchain | a chain: a step, Rewards |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | A setting or an idea | options, ideas, cover (a new one: `tools/make_cover.py`), the area's suite | the settings window: that switch off and on |
@@ -67,6 +66,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | mapmode | boxes, the window, the note, side, max, saved, dock, combat, locked or not |
 | path | the path over the map |
 | marks | the docked map: whose marks, no doubling, zone; a map click opens its quest |
+| light | the map highlight: peek, click, Back |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
 | mapchoice | the map-icons question: who is asked, a pick's three writes, other characters, Choose again |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
@@ -79,14 +79,14 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | spoken | Read aloud: the button, binding, tooltip, toast, failures |
 | stack | `Logic.Stack` (margin collapsing) in the four measured states |
 | swap, swapmotion | Swap: setting, views, Back, Esc, right-click + hint, picks, chain; motion, press |
-| listhide | the list hidden: arrow, width, kept, a quest's return, XP dividers |
+| listhide | the list hidden: arrow, width, kept, a quest's return |
 | theme | the frame, the XP bar (parts, hit areas, level-up, tooltip), the ring, the headers |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |
 | window | the title's X, the lock, a drag and its saved place, the toast, the warm-up |
 | boot, errors | login with odd saves (position, held map CVars, dead keys), a failing build; errors contained |
 | cover | every pair of settings' values in a few sessions (`tools/make_cover.py`), `/cql check` in each |
-| random | 5 seeded runs of 60 steps: the shown quest is in the log; the map docked only while shown |
+| random | 5 seeded runs of 60 steps: the shown quest logged, the map docked only then |
 
 **The golden files.** `golden` builds 10 states (`tests/test_golden.lua`) at a fixed clock and writes every object
 the stub holds, one line each (`tests/golden/*.txt`). `python tools/golden.py [name ...]` prints every difference;
@@ -114,8 +114,8 @@ it; a rise takes `--raise "ACTION" --reason "TEXT"` (and a STATUS line). `--mode
 ## Break check
 `python tools/break_check.py [suite ...]` makes each suite's text change (`BREAKS`) in memory, runs the
 suites in parallel, expecting a failure on the named assertion; one line per suite goes to
-`tests/break-log.txt` (don't open it). A break's text must occur exactly once in the add-on's Lua, and the broken
-add-on must still load. A new suite needs an entry (`old`, `new`, `rule`, `expect`, or a list of them) and must be
+`tests/break-log.txt` (don't open it). A break's text occurs once in the add-on's Lua; the broken add-on must
+still load. A new suite needs an entry (`old`, `new`, `rule`, `expect`, or a list of them) and must be
 shown failing once; `--show` prints each failing test's error.
 
 ## In game

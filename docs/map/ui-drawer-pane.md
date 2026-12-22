@@ -27,16 +27,16 @@ F: drawerArea, drawerContent, drawerThumb, drawerGrip, tabArea, tabContent, tabT
 - **A view** L31: makeFade L34, placeFade L44, makeView L57 (inner: v.off L59, v.set L76), K.BuildViews L94, K.PlaceViews L114, K.SetTotal L129
 - **Scrolling the view shown** L136: ns.ScrollDrawer L138, ns.WheelDrawer L143
 
-## UI/Drawer/Pane/DrawerSlide.lua (235 lines)
+## UI/Drawer/Pane/DrawerSlide.lua (299 lines)
 the chain pane's state: open or shut (over the map, UI/Frame/MapChain.lua), the wish (S.want), S.pick (the step on the page, UI/Page/PageStep.lua), and the
-  picked place (S.obj, S.mapZ: the docked map turns to its zone), all three set by ns.SetPick.
+  picked place (S.mapZ: the docked map turns to its zone; S.home: the map it was turned from by a click on the page; S.obj: your turn-in was...
 F: drawerFor, drawerChainSig
 - **Open or shut** L8: ns.DrawerIsOpen L10, ns.SelectedChain L14, ns.HasChain L19, ns.PaneCan L24, ns.SlideDrawer L29, ns.SetDrawer L34, ns.DropDrawerWant L44,
   ns.WantDrawer L54
-- **The picked step (S.pick) and place** L63: ns.SetPick L68, ns.ResetStep L73, ns.DropStep L78, ns.StepOnPage L86, ns.PickStep L98, ns.LeaveStep L110, chainSig
-  L121, ns.SettlePick L129
-- **The picked place** L150: turnMap L153, ns.MapShowsZone L163, ns.PickPlace L171, ns.PickStepPlace L189, ns.PickTurnin L210, ns.RestoreDrawerWant L228,
-  ns.SyncDrawer L232
+- **The picked step (S.pick) and place** L63: ns.SetPick L69, ns.ResetStep L75, ns.DropStep L81, ns.StepOnPage L88, ns.PickStep L97, ns.LeaveStep L109, chainSig
+  L120, ns.SettlePick L128
+- **The picked place** L149: focus L152, turnMap L163, ns.MapShowsZone L173, ns.PickPlace L181, leave L198, ns.LeavePlace L206, ns.GoHome L213, goTo L233,
+  ns.PickStepPlace L269, ns.PickTurnin L278, ns.PickGoal L288, ns.RestoreDrawerWant L292, ns.SyncDrawer L296
 
 ## UI/Drawer/Pane/DrawerRules.lua (136 lines)
 the chain pane's pure rules (no frames): a step's text lines, the steps by place, and what a step gives.

@@ -7,13 +7,14 @@ colours: `ns.C` (`Core/Colors*.lua`); fonts: `ns.Type` (`Core/Type.lua`); widget
 `Lower`): `Core/Rules.lua`.
 
 ## The areas
-**Frame (Map mode, the one layout)**: the window, stone and gild, seams, the lock, the docked map and its band,
+**Frame (Map mode)**: the window, stone and gild, seams, the lock, the docked map and its band,
 Swap, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
-`Mode.lua`, `Swap*.lua`, `MapDock*.lua` (Blizzard's map), `MapPath.lua`, `MapChain.lua`, `MapPlace.lua`, `MapMarks.lua`, `MapPing*.lua`;
+`Mode.lua`, `Swap*.lua`, `Map*.lua` (`MapDock*`: Blizzard's map; `MapLight*`, `MapShade`, `MapSmall`, `MapGo`: the light);
 `Core/Widths.lua`, `Core/Layout/MapMode.lua`, `MapLooks.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
 `ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`, `ns.PickQuest`. Also map `core.md`. Suites layout, theme, mapmode,
-mapchain, places, marks, swap*. In game: the docked map, marks, Swap.
-Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/swap-motion.md`.
+mapchain, places, marks, light, swap*. In game: the map, Swap.
+Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/map-light.md`,
+`docs/decisions/swap-motion.md`.
 
 **Header**: title, book and ring, close box, cog, lock; the list header (search, All / Ready, fold).
 `UI/Header/TitleBar.lua`, `Search.lua`, `Toolbar.lua`. `ns.BuildToolbar`, `ns.RenderToolbar`, `ns.PlaceRing`,

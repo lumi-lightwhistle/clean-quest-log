@@ -65,20 +65,20 @@ end
 ----------------------------------------
 local JOBS = {
 	panel = [[stripTop stripBottom headTop headBottom searchBand gainBack mapBg surfTop surfMid surfFoot chainTop chainFoot
-		chainOpenTop chainOpenFoot chainNotch prizeTop prizeFoot pathStep]],
+		chainOpenTop chainOpenFoot chainNotch prizeTop prizeFoot pathStep mapBack.top mapBack.foot]],
 	glow = "surfGlow",
 	rail = "rail.ahead",
 	cream = [[headHover searchInk zone rwPlateText rwPlateCap rwSlot.light trayText chainInk chainEmpty chainPick
-		chainTitle pickTitle rowHot.ahead rowSubMine rwStep boxLip]],
+		chainTitle pickTitle rowHot.ahead rowSubMine rwStep boxLip mapBack.ink]],
 	mute = [[headLabel headSec headOff count right hereNote rowSub rowSubDone rowSubPick rowTitle.ahead traySub
 		trayLabel beadDigit.ahead chainWord chainTab prizeSub pathName]],
 	gold = [[gold titleText hereName headOnHover searchRest rwPlateDiv rwGroup.top rwGroup.foot rwGroup.edge chainYou
 		chainTabOn placeName.done placeName.ahead placeName.hot placeHot bandTop bandFoot bandEdge bandHot pickBand
 		pickEdge rowBand foldArrow rowTop rowFoot boxHot boxGlow boxTick
-		pathWorldName pathHere pathHereName pathArrow pathArrowHot]],
+		pathWorldName pathHere pathHereName pathArrow pathArrowHot mapBack.btnHot]],
 	lit = "chainLit",
 	line = [[headDivider thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine
-		chainRule zoneRule boxEdge pathLine]],
+		chainRule zoneRule boxEdge pathLine mapBack.line]],
 	metal = "seam capLine",
 	btn = "barJoinDark barJoinLight pathWorld",
 	ready = "done",

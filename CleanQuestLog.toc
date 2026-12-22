@@ -61,6 +61,7 @@ UI\Frame\SwapBar.lua
 UI\Frame\SwapPress.lua
 UI\Frame\SwapMotion.lua
 UI\Frame\MapChain.lua
+UI\Frame\MapArt.lua
 UI\Frame\MapPlace.lua
 UI\Frame\MapDock.lua
 UI\Frame\MapDockPanel.lua
@@ -72,6 +73,13 @@ UI\Frame\MapPing.lua
 UI\Frame\MapPingParts.lua
 UI\Frame\MapDim.lua
 UI\Frame\MapClick.lua
+UI\Frame\MapShade.lua
+UI\Frame\MapLightParts.lua
+UI\Frame\MapSight.lua
+UI\Frame\MapLight.lua
+UI\Frame\MapGo.lua
+UI\Frame\MapSmall.lua
+UI\Frame\MapBack.lua
 UI\Frame\MapAskArt.lua
 UI\Frame\MapAsk.lua
 UI\Header\TitleBar.lua
@@ -93,6 +101,7 @@ UI\Page\PageRender.lua
 UI\Page\PageBlocks.lua
 UI\Page\PageGoals.lua
 UI\Page\PageLinks.lua
+UI\Page\PageLamp.lua
 UI\Page\PageChain.lua
 UI\Page\PageStep.lua
 UI\Page\PageRewards.lua
@@ -113,6 +122,7 @@ UI\Drawer\Pane\DrawerRules.lua
 UI\Drawer\Panel\OverviewRules.lua
 UI\Drawer\Panel\GainRules.lua
 UI\Drawer\Map\MapRules.lua
+UI\Drawer\Map\LightRules.lua
 UI\Drawer\Map\PlaceRules.lua
 UI\Drawer\Chain\ChainBeads.lua
 UI\Drawer\Chain\ChainHeads.lua

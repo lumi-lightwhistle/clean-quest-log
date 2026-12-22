@@ -57,6 +57,43 @@ lean: what a show and a render skip when nothing they draw changed (lean-down SP
 - L441 login walks the window's layers once, and a second walk would change nothing
 - L454 an atlas is asked of the client once per name, with the same answers
 
+### tests/test_light.lua (1166 lines, 33 tests)
+light (round 44 part 5, the user's picks, 22 Dec 2026, docs/decisions/map-light.md): the map highlight (UI/Frame/MapLight.lua, MapShade.lua, MapGo.lua,
+  MapSmall.lua, MapBack.lua, UI/Drawer/Map/LightRules.lua, UI/Page/PageLamp.lua). The darkness's grid (pure): dark but for the places, no gap and...
+- L30 the darkness: clear round a place, whole from the outer ring on, once everywhere, few pieces
+- L65 the label: under what it names, over it at the map's foot, whole on the map and clear of the chain panel
+- L76 a clicked place's light: whole for 1 s, then gone over 2, slowly at both ends
+- L191 the turn-in pointed at: the map darker but round them, a grey mark ringed, the game's box of words; left: gone
+- L236 a quest that can be handed in: the gold mark and ring, its note green
+- L250 a goal pointed at: all its places lit under one label; its row's light at 45 %
+- L267 zoomed: the label by what is in view; out of view, the small map; the map can't show it at all: today's tooltip
+- L337 a click on the turn-in: the quest's own ping, twice; dark for 1 s, gone over 2; their mark stays till the page closes
+- L422 a click on a goal: its own icons of Questie's ping, as a tracker click's; not another goal's or quest's
+- L446 a goal Questie draws no icons for yet: half a second's wait, dark meanwhile, then on its points
+- L461 the clicked line keeps a light behind it, fading with the map's; the page drawn again: in its new place; gone: none
+- L500 a goal or the turn-in in another zone: the small map; a click turns the map there; Back to the zone it was
+- L570 the map turned away by the user: the light goes at once, the map stays theirs; a moment of the game's own is none
+- L604 a turn-in in another zone than the quest's, the map turned on by the user: not turned back to the quest's either
+- L625 the map not there in time: the click let go; no light out of the blue when it comes
+- L640 the map moved or zoomed meanwhile: let go at once, quickly out; the game settling its view first doesn't count
+- L675 zoomed out of their view: a click shows the map whole again, them on it
+- L704 in combat: a place on the map shown works; one the map must turn to does nothing, then or after, and says so
+- L745 a person in a zone with no known map: the tooltip says where; a click goes nowhere
+- L760 the page drawn again under the pointer: the light stays, no ring twice; its name gone or moved away: left, no ghost
+- L797 the turn-in's mark pointed at says who; not where Questie's own icon already does
+- L817 a tracker click's pulse and a clicked place: the last one alone
+- L834 under the open chain panel: the small map; a click on a step's person shuts it, the step stays on the page
+- L875 the chain beside them stays open, zoomed away from them too; the turn-in's click always shuts it
+- L916 a page sliding in or out: nothing of the list's row, nothing of the page's line; nor does a click on it
+- L961 the same quest asked for again (a tracker click), or ready meanwhile: its mark stays, gold once it can be handed in
+- L977 in combat, more: zoomed away from them, nothing; a map owed from opening the quest is off once they are lit
+- L1002 the button back to the whole world: named as the path over the map names it
+- L1015 the button back: clear of the open chain panel; used early, the light goes at once; gone with the window
+- L1058 the small map's explored areas over its art, each on its own layer; other zones' tiles used again: on theirs
+- L1092 a step's note
+- L1103 a row of the list: its quest's goal, or its turn-in, where the shown map has it; the setting off: none
+- L1142 the button back wears the look's colours, live
+
 ### tests/test_list.lua (817 lines, 20 tests)
 list (rules): search, qShut, All in both modes, counts, empty and no-match rows, closed zones per character.
 - L23 every zone with its count; closed zones per character
@@ -92,38 +129,3 @@ listhide (round 40, the user's picks 21 Dec 2026; docs/decisions/frame.md "Hidin
 - L185 a quest opened while hidden (a tracker's click, a list pick): the list back with its page, saved
 - L205 mirrored (the list on the left): the arrow points right to hide; the window's right edge stays
 - L225 the XP bar: dividers a twentieth of the full bar apart, fewer when narrow; its parts on the narrow bar
-
-### tests/test_live.lua (319 lines, 7 tests)
-live: the window follows the log while shown: the 0.5 s follow-up after events that come before the log settles, the watchdog (ns.Input.WATCH_EVERY) for changes
-  with no event, and a quest turning ready updating its row, page, XP bar and badge while its page stays open.
-- L35 QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up shows the new count
-- L55 the watchdog catches a change that came with no event
-- L67 hidden: events only mark the model dirty; showing rebuilds
-- L82 a quest turning ready: title green, no XP on its row, the page's line, XP blue and badge, the page open
-- L143 the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild
-- L172 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
-- L212 the party pill (43-party-count): none solo; one colour and one column in a group; live; names on hover
-
-### tests/test_looks.lua (317 lines, 6 tests)
-looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js pageBlock): the rewards, always pinned at the page's foot (in its flow only when no step fits), and what
-  old saves' dropped looks become: the list as Blizzard's bars went 21 Dec 2026; the page as Blizzard's details (an old save: the drop cap...
-- L51 an old save's Blizzard list loads as ours (the style choice gone, 21 Dec 2026); old reward keys dropped
-- L69 the settings window: no List style row, no reward style or pin rows
-- L81 an old save's Blizzard details (Page style gone, 17 Dec 2026): no drop cap, the ink rules drawn
-- L114 ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down
-- L267 ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)
-- L304 the pin's rules: at most half, four lines kept; the step-down; rows of boxes
-
-### tests/test_mapchain.lua (272 lines, 10 tests)
-mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest chain. The drawer by the list and from the far edge (236 wide over the map's
-  edge, as tall as its content, over Blizzard's map, the window never widened), both sides; no map button (gone 17 Dec 2026); the Quest |...
-- L36 the drawer by the list: over the map's near edge, 236 wide, as tall as its content, over Blizzard's map
-- L85 the far edge and the mirrored side: the drawer at the right edges
-- L99 no chain: the drawer stays shut; the wish is kept for the next chain
-- L110 tab in the quest: Quest | Chain over the page; the chain line and the tab open it; Chain · none
-- L144 the cog: Quest chain > Show it (its setter); the tabs and back
-- L158 the one gate: Questie absent, its database alone, loading; ready later opens the chain unasked
-- L185 Auto-open chains: every quest opened shows its chain; shut by hand for that quest only; off as before
-- L233 saved: unknown chain places dropped at login; the default unset
-- L241 the page's turn-in line shuts the chain's drawer (the whole map shows; the user, 14 Dec); the tab place untouched
-- L253 a new Scale: the layer over the map scaled before the chain's text is fitted (it stayed cut at the old one)

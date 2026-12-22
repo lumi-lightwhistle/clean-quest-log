@@ -1,8 +1,6 @@
--- Clean Quest Log: the parts of the map's ping (UI/Frame/MapPing.lua): its rings, and the note under a turn-in's mark
--- (round 44 part 3, 22 Dec 2026, docs/decisions/page-links.md). Adds to ns.MapPing.
+-- Clean Quest Log: the rings of the map's ping (UI/Frame/MapPing.lua). Adds to ns.MapPing.
 local _, ns = ...
 local L = ns.Layout
-local C = ns.C
 local P = ns.MapPing
 
 local EXPAND = "Interface\\Minimap\\UI-Minimap-Ping-Expand"
@@ -37,10 +35,12 @@ function P.MakeRings(parent, size, layer)
 		end
 		r.tex[i], r.anims[i] = ring, g
 	end
-	function r:Play() -- from the start
-		for _, g in ipairs(self.anims) do
+	function r:Play(n) -- from the start, the first n pulses (nil: all)
+		for i, g in ipairs(self.anims) do
 			g:Stop()
-			g:Play()
+			if i <= (n or A.pulses) then
+				g:Play()
+			end
 		end
 	end
 	function r:Stop()
@@ -49,7 +49,12 @@ function P.MakeRings(parent, size, layer)
 		end
 	end
 	function r:IsPlaying()
-		return self.anims[#self.anims]:IsPlaying() -- the last pulse ends last
+		for _, g in ipairs(self.anims) do
+			if g:IsPlaying() then
+				return true
+			end
+		end
+		return false
 	end
 	function r:SetSize(w)
 		for _, t in ipairs(self.tex) do
@@ -57,41 +62,13 @@ function P.MakeRings(parent, size, layer)
 		end
 	end
 	function r:SetGrey(on)
-		for _, t in ipairs(self.tex) do
-			t:SetDesaturated(on)
+		if (self.grey or false) ~= on then
+			self.grey = on
+			for _, t in ipairs(self.tex) do
+				t:SetDesaturated(on)
+			end
 		end
 	end
 	r:SetSize(size)
 	return r
-end
-
-----------------------------------------
--- The note
-----------------------------------------
--- A spot's note and its plate, hidden till placed; a frame of their own, as Questie's "?" may stand for our mark.
-function P.MakeNote(s)
-	s.plate = ns.Round(s.noteF, "ARTWORK", -1)
-	ns.ShadeRound(s.plate, function()
-		return C.notePlate[1], C.notePlate[2], C.notePlate[3], C.notePlate[4]
-	end)
-	s.note = ns.Text(s.noteF, L.mm.ping.note.font, C.note["not"])
-end
-
--- The note under the mark (over it near the map's foot, y in %; moved in from the map's sides: the mark is x from the
--- left one of a map wide) on its plate; none once the quest is ready, nor for a pulse.
-function P.PlaceNote(s, x, y, wide)
-	local N, show = L.mm.ping.note, P.mode == "end" and not P.ready and P.note
-	s.note:SetShown(show and true or false)
-	if not show then
-		ns.HideRound(s.plate)
-		return
-	end
-	local c, mid = C.note[P.noteKind], L.mm.ping.ring / 2
-	s.note:SetText(show)
-	s.note:SetTextColor(c[1], c[2], c[3])
-	local w, h = s.note:GetStringWidth() + 2 * N.padX, N.h
-	local top = y > N.flip and mid - L.mm.ping.disc / 2 - N.gap - h or mid + L.mm.ping.disc / 2 + N.gap
-	local left = math.max(N.side - x, math.min(-w / 2, wide - x - N.side - w))
-	ns.PlaceRound(s.plate, s.f, mid + left, top, w, h, N.round)
-	s.note:SetPoint("CENTER", s.f, "TOPLEFT", mid + left + w / 2, -(top + h / 2))
 end

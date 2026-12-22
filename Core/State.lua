@@ -10,9 +10,9 @@ local _, ns = ...
 --   want                      UI/Drawer (the pane wish)
 --   chainView                 UI/Drawer (the chain panel's view: "steps", nil too, or "rewards"; not saved)
 --   drawerOff, tabOff         UI/Drawer (the scroll of its steps, and of its rewards)
---   pick, obj, mapZ           ns.SetPick only (UI/Drawer/Pane/DrawerSlide.lua): the picked chain step, on the page; who
---                             is marked on the map ("end": your turn-in; "from", "to": the picked step's giver, taker);
---                             the zone the map was turned to
+--   pick, obj, mapZ, home     ns.SetPick only (UI/Drawer/Pane/DrawerSlide.lua): the picked chain step, on the page; "end"
+--                             once your turn-in was clicked (its mark stays on the map); the zone the map was turned to;
+--                             the map (its ID) a click on the page turned it from
 --   pageOff, goalsOpen        UI/Page (the page's scroll; the finished goals unfolded, PageGoals.lua)
 --   mmTab                     UI/Frame/MapChain.lua (Map mode's page tab: "quest" or "chain")
 --   swapOpen                  UI/Frame/Swap.lua (Swap: true while the picked quest's page stands in the list's place)

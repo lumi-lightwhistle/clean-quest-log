@@ -24,6 +24,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `readme.md`: the add-on's page (README and CurseForge): pictures, words, the wipes; the add-on's icon.
 - `map-dim.md`: other quests' Questie icons dimmed while a quest is open; Questie's alpha, the one exception to
   read-only.
+- `map-light.md`: the map highlight: a place pointed at or clicked.
 - `chain.md`: the chain pane: rows, XP, beads and rail, the step line, the party, the chain over the map.
 - `chain-panel.md`: the chain's header on the page, its panel (steps by place, Steps | Rewards) and a step on the page.
 - `chain-tabs.md`: how the chain's panel sits over the map, its places.
@@ -116,6 +117,6 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Reopening the log goes back to the list (21 Dec 2026): `frame.md`; `map-view.md`.
 - The tooltip's full-width bar and darker back (21 Dec 2026): `xp-bar.md`.
 - Hiding the quest list (21 Dec 2026): `frame.md`; `xp-bar.md` (the bar with the list hidden).
-- The colours and the smooth panels (round 44, part 1, 22 Dec 2026): `colours.md`; `page-rewards.md` (the plate's art).
-- The quest chain's header, its panel and a step on the page (round 44, part 2, 22 Dec 2026): `chain-panel.md`.
-- The page's level line, goals, slots (round 44, part 3): `page.md`; `page-rewards.md`; `page-links.md`.
+- Round 44, the polish (22 Dec 2026): 1, colours: `colours.md`, `page-rewards.md`; 2, the chain:
+  `chain-panel.md`; 3, the page: `page.md`, `page-rewards.md`, `page-links.md`; 4, list and path: `list.md`, `header.md`;
+  5, the map highlight: `map-light.md`, the archive.

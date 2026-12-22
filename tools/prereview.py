@@ -73,7 +73,7 @@ UI_CALLS = re.compile(r"(?<![\w.])ns\.(Render\w*|DrawerIsOpen)\b")  # the UI's d
 S_OWNERS = {"sel": ("UI/List",), "q": ("UI/List",), "qRaw": ("UI/List",), "qShut": ("UI/List",),
             "listPos": ("UI/List",), "pick": (PICK,), "want": ("UI/Drawer",),
             "drawerOff": ("UI/Drawer",), "pageOff": ("UI/Page",), "goalsOpen": ("UI/Page",), "flt": ("UI/List",),
-            "obj": (PICK,), "mapZ": (PICK,), "mapShut": ("UI/Drawer",),
+            "obj": (PICK,), "mapZ": (PICK,), "home": (PICK,), "mapShut": ("UI/Drawer",),
             "tabOff": ("UI/Drawer",), "chainView": ("UI/Drawer",), "mmTab": ("UI/Frame/MapChain",),
             "swapOpen": ("UI/Frame/Swap",)}
 CDB_OWNERS = {"closed": ("UI/List", "Settings/")}

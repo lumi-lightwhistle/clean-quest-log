@@ -39,7 +39,7 @@ dispatch: what each event with more than one handler does, in order (docs/histor
   recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and...
 - L222 each event with more than one handler: the calls, in order, as recorded at R2
 
-### tests/test_errors.lua (708 lines, 32 tests)
+### tests/test_errors.lua (709 lines, 31 tests)
 errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.CallOut): an error costs only the step it happens in. It is kept (the last 8, the
   latest seen first, one per area and message, a repeat counted), sent to the game's error handler (an area's at most once in 10 s) and...
 - L65 a pane's error during an open: Esc and the tick armed, the rest drawn, the error kept, sent once, listed
@@ -58,22 +58,21 @@ errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.Cal
 - L347 Swap's motion failing in its own end: the end drawn still, the presses let go
 - L367 the chain header's arrow failing as it turns: one record, the arrow at its end
 - L401 the map's watch: a placing error still raises the stack and syncs the marks; a watch error, the watch goes on
-- L430 the turn-in's ping failing: one record, the mark let go, its watch stopped
-- L444 the turn-in's ping failing at its first look: kept as the ping's, the click unharmed
-- L462 a tracker click's pulse failing: kept as the ping's, the pulse let go, the marks still synced
-- L482 a tracker click's pulse whose glow fails: the pulse let go, once
-- L513 a scroll bar's hover watch failing: one record, the watch stopped, the bar left showing
-- L528 a scroll bar's drag failing: one record, the drag let go
-- L541 the XP bar's tooltip failing as the pointer enters: kept, the enter unharmed, the follow goes on
-- L552 the toast's fade failing: one record, that toast gone, the next one fades in
-- L566 a guarded driver whose stop fails too: both kept, its OnUpdate gone, nothing thrown
-- L586 a settings slider's drag failing at the press: kept, the press unharmed, the drag let go
-- L614 the item index failing: one record, no index (as with no item API), its driver hidden and stopped
-- L627 the chain panel's draw failing as the index ends: the index kept, the error kept
-- L641 a chain read that fails: kept under chain, not only no chain; a read in the snapshot: kept under snapshot
-- L652 calls into other add-ons that fail: counted by add-on on the check's Questie line, the results as pcall's
-- L671 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
-- L699 a build that failed at login: the check lists its error under the window's line
+- L430 the map highlight failing: kept, put out, the marks still synced; its fade's error: all where it was going
+- L463 a tracker click's pulse failing: kept as the ping's, the pulse let go, the marks still synced
+- L483 a tracker click's pulse whose glow fails: the pulse let go, once
+- L514 a scroll bar's hover watch failing: one record, the watch stopped, the bar left showing
+- L529 a scroll bar's drag failing: one record, the drag let go
+- L542 the XP bar's tooltip failing as the pointer enters: kept, the enter unharmed, the follow goes on
+- L553 the toast's fade failing: one record, that toast gone, the next one fades in
+- L567 a guarded driver whose stop fails too: both kept, its OnUpdate gone, nothing thrown
+- L587 a settings slider's drag failing at the press: kept, the press unharmed, the drag let go
+- L615 the item index failing: one record, no index (as with no item API), its driver hidden and stopped
+- L628 the chain panel's draw failing as the index ends: the index kept, the error kept
+- L642 a chain read that fails: kept under chain, not only no chain; a read in the snapshot: kept under snapshot
+- L653 calls into other add-ons that fail: counted by add-on on the check's Questie line, the results as pcall's
+- L672 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
+- L700 a build that failed at login: the check lists its error under the window's line
 
 ### tests/test_focus.lua (419 lines, 12 tests)
 focus: the list's quest icon and tick box (UI/List/RowFocus.lua), as Blizzard's own log row: the icon on every quest, the same tracked or not, lit for the

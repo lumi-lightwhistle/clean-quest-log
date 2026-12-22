@@ -92,10 +92,10 @@ sizes, "(Complete)", the drop cap, the parchment.
 - **The goals** (`PageGoals.lua`): the icon Questie marks each with (its own, as a speech bubble for someone to talk to,
   else its kind's: `Q.KindIcon`, the player's choice of it), a dot when no place is known, a tick when done. Under the
   pointer a goal with a known place lights edge to edge and a tooltip beside the page says where (at the pointer it hid
-  the goal's count); nothing to click or pin (the map's own highlight is part 5).
+  the goal's count), or the map's own label where the map shows it; a click goes there (`map-light.md`).
 - **The fold**: "5 finished" and an arrow under the goals still to do; a click opens it, a new page opens folded.
 - **The note** (`Logic.TurninNote`): "Not finished: 7/12", "Not finished: 1 of 3 goals", "Failed. Abandon it and
-  start again"; under the map's grey mark and in the turn-in link's tooltip.
+  start again"; by the map's grey mark and in the turn-in link's tooltip.
 
 My calls (not in the picture, or against it): where the line is too long for the zone, the kind's word goes first (its
 icon stays): "Level 54 · Blackrock Depths"; a lone finished goal doesn't fold (a row for a row saves nothing); one

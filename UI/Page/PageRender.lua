@@ -40,6 +40,7 @@ local function clearPage(ctx, S, D)
 	end
 	F.pageFor, F.pageStep = nil, nil
 	K.EndPools(ctx)
+	K.EndLinks(ctx.B)
 	K.PaperFor(nil)
 	K.PlaceBar()
 	K.PlaceArea(0)
@@ -131,6 +132,7 @@ function ns.RenderPage(reset, fade)
 	F.pageHeight = h
 	F.pageStack = ctx.blocks
 	K.EndPools(ctx)
+	K.EndLinks(B)
 	if reset then
 		S.pageOff = 0
 	end

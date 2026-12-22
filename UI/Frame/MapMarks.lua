@@ -38,6 +38,16 @@ local last = {} -- what the shown marks were drawn from (id nil: nothing shown)
 ----------------------------------------
 -- Making: our frame and the blob frames
 ----------------------------------------
+-- Our level on the canvas: the game's quest blob's.
+function M.Level(child)
+	for _, k in ipairs({ child:GetChildren() }) do
+		if k.pinTemplate == BLOB_PIN then
+			return k:GetFrameLevel()
+		end
+	end
+	return L.mm.marks.level
+end
+
 local function build(child)
 	if not host then
 		host = CreateFrame("Frame", nil, child)
@@ -48,14 +58,7 @@ local function build(child)
 	end
 	host:ClearAllPoints()
 	host:SetAllPoints(child)
-	local lv = L.mm.marks.level
-	for _, k in ipairs({ child:GetChildren() }) do
-		if k.pinTemplate == BLOB_PIN then
-			lv = k:GetFrameLevel()
-			break
-		end
-	end
-	host:SetFrameLevel(lv)
+	host:SetFrameLevel(M.Level(child))
 end
 
 local function blob(kind)
@@ -230,6 +233,7 @@ end
 function M.Clear(drop)
 	if drop then
 		ns.MapDim.Restore() -- the map released or the window shut: Questie's icons as it left them (MapDim.lua)
+		ns.MapLight.Clear() -- and what is lit (MapLight.lua)
 		M.hover = nil
 		if ns.MapPing.mode == "pulse" then
 			ns.MapPing.Stop() -- a pulse still waiting: none when the window opens again
@@ -253,6 +257,10 @@ function M.Sync(ctx, force)
 	-- a tracker click's pulse, ticked while docked (UI/Frame/MapPing.lua); an error lets it go (ST1)
 	if child and ns.MapPing.mode == "pulse" and not ns.Try("map ping", ns.MapPing.Pulse) then
 		ns.Try("map ping", ns.MapPing.Stop)
+	end
+	-- what is lit, on whatever map shows (UI/Frame/MapLight.lua); an error puts it out (ST1)
+	if not ns.Try("map light", ns.MapLight.Sync, child, w, child and w:GetMapID()) then
+		ns.Try("map light", ns.MapLight.Clear)
 	end
 	local sel = ns.SwapView() ~= "list" and ctx and ctx.sel or nil -- Swap's Back: no pick marks (the user, 16 Dec 2026)
 	local map = child and (sel or ctx and ctx.ui) and w:GetMapID() or nil

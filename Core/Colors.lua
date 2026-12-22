@@ -91,16 +91,18 @@ ns.C = {
 	goalDone = hex("5b4a30"), -- 4.2:1 on the parchment (the page review, 14 Dec 2026; was 6e5d43, 3.05:1)
 	goalFailed = hex("9b1c0a"),
 	-- a goal's dot, a done one's tick, the light under the pointer, the arrow of the finished ones' row
-	goalDot = { 122 / 255, 74 / 255, 28 / 255, 0.75 }, goalTick = hex("5d8a2c"), goalHot = { 1, 240 / 255, 190 / 255, 0.66 },
+	goalDot = { 122 / 255, 74 / 255, 28 / 255, 0.75 }, goalTick = hex("5d8a2c"), goalHot = { 1, 240 / 255, 190 / 255, 0.495 },
 	goalArrow = hex("8a5a20"),
-	-- what the turn-in's mark says (Logic.TurninNote): on the map under it, in its link's tooltip; the map's plate behind it
-	note = { ready = hex("1aff1a"), failed = hex("ff6a55"), ["not"] = hex("b9b6ae") }, notePlate = { 0, 0, 0, 0.72 },
+	-- what a person's mark on the map says (Logic.TurninNote, StepNote); also in its link's tooltip
+	note = { ready = hex("1aff1a"), failed = hex("ff6a55"), ["not"] = hex("b9b6ae"), past = hex("8fce6c") },
 	meta = hex("2e1d0a"),
 	metaKey = hex("6e5434"),
 	link = hex("7c1d04"), -- the Quest | Chain tabs' rule
 	-- the turn-in line, blue (the user, 14 Dec 2026); turninHot under the pointer
 	turnin = hex("1d4378"),
 	turninHot = hex("2c5fa8"),
+	-- the light behind a clicked link or goal while its place is lit on the map (UI/Page/PageLamp.lua): top, foot
+	lineLamp = { top = { 1, 240 / 255, 190 / 255, 0.92 }, foot = { 1, 214 / 255, 128 / 255, 0.72 } },
 	rule = hex("6b4a22"),
 	-- The page review's pick (14 Dec 2026): the ink drop cap (the headings are C.ink since round 2).
 	capInk = hex("2a1606"),
@@ -202,6 +204,21 @@ ns.C = {
 	-- Other quests' Questie icons on the docked map while a quest is open (UI/Frame/MapDim.lua; the user's pick, 17 Dec
 	-- 2026: "Dim others, other quests at 35%")
 	mapDim = 0.35,
+	-- The map highlight (UI/Frame/MapLight.lua; round 44 part 5, 22 Dec 2026, docs/decisions/map-light.md): the rest of the
+	-- map darker (50%: the user's pick, 22 Dec 2026); a person's ring and the glow behind their mark, grey while it can't
+	-- be handed in; the label's words; what a click does (`no`: nothing, in combat), at the small map's foot; its ground, its rim
+	-- and the light on a goal's places
+	mapShade = { 13 / 255, 6 / 255, 3 / 255, 0.50 },
+	mapRing = { 1, 224 / 255, 140 / 255, 0.95 }, mapRingNot = { 226 / 255, 226 / 255, 232 / 255, 0.85 },
+	mapMarkGlow = { 1, 214 / 255, 70 / 255, 0.85 },
+	mapLabel = { title = hex("ffd100"), titleNot = hex("ece7da"), line = { 1, 1, 1 }, act = hex("ffd970"),
+		no = hex("ff9a86") },
+	mapSmallGround = hex("0b0a10"),
+	mapSmallRim = { 228 / 255, 184 / 255, 104 / 255, 0.6 }, mapGoalLight = { 1, 207 / 255, 96 / 255, 0.34 },
+	-- the button back to a zone, over the map: the ground (top, foot), its line and top light; the button's words, ground, line
+	mapBack = { top = hex("4a3018"), foot = hex("2a1a0f"), line = hex("c79445"), lip = { 1, 240 / 255, 200 / 255, 0.2 },
+		ink = hex("e4dcc6"), btn = { 0, 0, 0, 0.30 },
+		btnLine = { 1, 214 / 255, 150 / 255, 0.22 }, btnHot = { 1, 214 / 255, 120 / 255, 0.9 } },
 	-- The map-icons question (UI/Frame/MapAsk.lua; its prototype, 17 Dec 2026): the dim over the map, the help line,
 	-- a card's rim (rest, hover; picked: the game's gold), its lines and the warning that a pick reaches every
 	-- character, the Recommended tag's words (on gold) and "Not now"

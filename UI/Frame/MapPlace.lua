@@ -1,78 +1,24 @@
 -- Clean Quest Log: the selected quest's place for Map mode's map (moved from the drawn zone map, removed with Lumi's
 -- mode 14 Dec 2026): ns.MapContext (the zone the docked map shows, UI/Frame/MapDockWatch.lua: the quest's, a picked chain
 -- step's or place's), the breadcrumbs (ns.MapCrumbs, UI/Frame/Mode.lua) and the slot's placeholder map while the
--- game's isn't in it (ns.RenderMapRest). Places come from Logic.MapPlaces (UI/Drawer/Map/MapRules.lua).
+-- game's isn't in it (ns.RenderMapRest; its art: MapArt.lua). Places come from Logic.MapPlaces (UI/Drawer/Map/MapRules.lua).
 local _, ns = ...
 local Logic = ns.Logic
 local L, C, U = ns.Layout, ns.C, ns.U
-
-----------------------------------------
--- A map's art (a dungeon with none shows on its entrance zone's map)
-----------------------------------------
-local function artLayer(ui)
-	if not (ui and C_Map and C_Map.GetMapArtLayers and C_Map.GetMapArtLayerTextures) then
-		return nil
-	end
-	local ok, layers = pcall(C_Map.GetMapArtLayers, ui)
-	local info = ok and type(layers) == "table" and layers[1]
-	if type(info) ~= "table" or not (info.layerWidth and info.layerWidth > 0 and info.tileWidth) then
-		return nil
-	end
-	local ok2, tex = pcall(C_Map.GetMapArtLayerTextures, ui, 1)
-	if not (ok2 and type(tex) == "table" and #tex > 0) then
-		return nil
-	end
-	return info, tex
-end
-
-local function hasArt(ui)
-	return artLayer(ui) ~= nil
-end
 
 ----------------------------------------
 -- The map's slot at rest (UI/Frame/Mode.lua's band draw)
 ----------------------------------------
 -- The slot at rest, while the game's map isn't in it (combat, shut, it can't open): the map it would show (the quest's
 -- on its page, else the player's), its art greyed and dimmed, under the note on a plate (the user, 21 Dec 2026: "a
--- placeholder map ... dimmed or disabled", so it never reads as a blank or broken map). ui nil: none drawn.
-local function restTiles(host, ui, w, h)
-	local R = L.mm.rest
-	host.tiles = host.tiles or {}
-	for _, t in ipairs(host.tiles) do
-		t:Hide()
-	end
-	local info, tex = artLayer(ui)
-	if not info then
-		return
-	end
-	local tw, th = info.tileWidth, info.tileHeight or info.tileWidth
-	local cols = math.ceil(info.layerWidth / tw)
-	local kx, ky = w / info.layerWidth, h / info.layerHeight
-	for i, file in ipairs(tex) do
-		local x, y = ((i - 1) % cols) * tw, math.floor((i - 1) / cols) * th
-		local cw, ch = math.min(tw, info.layerWidth - x), math.min(th, info.layerHeight - y) -- the art's edge tiles cut
-		if cw > 0 and ch > 0 then
-			local t = host.tiles[i] or host:CreateTexture(nil, "BORDER")
-			host.tiles[i] = t
-			t:SetTexture(file)
-			t:SetTexCoord(0, cw / tw, 0, ch / th)
-			t:SetDesaturated(true)
-			t:SetVertexColor(R.dim, R.dim, R.dim)
-			t:ClearAllPoints()
-			t:SetPoint("TOPLEFT", host, "TOPLEFT", x * kx, -y * ky)
-			t:SetSize(cw * kx, ch * ky)
-			t:Show()
-		end
-	end
-end
-
+-- placeholder map ... dimmed or disabled", so it never reads as a blank or broken map).
 function ns.RenderMapRest(host, note, ctx)
 	local w, h = host:GetWidth(), host:GetHeight()
 	local page = ns.SwapOpen() and ctx and ctx.ui or nil
 	local want = note and table.concat({ note, tostring(page), w, h }, ":") or nil
 	if want ~= host.restFor then -- drawn again only when the note, the page's map or the slot's size changes
 		host.restFor = want
-		restTiles(host, note and (page or ns.MapDock.PlayerView().ui) or nil, w, h)
+		ns.DrawMapArt(host, note and (page or ns.MapDock.PlayerView().ui) or nil, w, h, L.mm.rest.dim) -- MapArt.lua
 	end
 	if note and not host.plate then -- made at the first note
 		local R = L.mm.rest
@@ -114,6 +60,20 @@ local function stepZone(r)
 	return p and p.at and p.at.z or r.start and r.start.zoneID or r["end"] and r["end"].zoneID or nil
 end
 
+-- The map zone z shows on, its ID. A dungeon with no art of its own (instances have no maps): its entrance zone's, then
+-- that zone and the door ({ x, y, name }, when known).
+function ns.ZoneMap(z)
+	local Q = ns.Questie
+	local ui, d = z and Q.UiMap(z), z and Q.Dungeon(z)
+	if d and d.zoneID and not ns.MapArt(ui) then
+		local door = Q.UiMap(d.zoneID)
+		if ns.MapArt(door) then
+			return door, d.zoneID, d.x and d.y and { x = d.x, y = d.y, name = d.name } or nil
+		end
+	end
+	return ui
+end
+
 -- The selected quest's map context: { sel, q, chain, pl, z (zone shown), zName, ui, stepZ (the picked step's), none,
 -- dungeon, obj, chips }; also drops a picked place or chosen zone the quest no longer has.
 function ns.MapContext()
@@ -133,19 +93,8 @@ function ns.MapContext()
 	ctx.z = Logic.MapZone(pl, S.mapZ, ctx.stepZ, home or (turnin and turnin.zoneID))
 	ctx.zName = ctx.z and Q.ZoneName(ctx.z) or q.zone
 	ctx.dungeon = ctx.z and Q.Dungeon(ctx.z)
-	ctx.ui = ctx.z and Q.UiMap(ctx.z)
-	-- A dungeon with no art of its own (instances have no maps): its entrance zone's map, the door marked (artZ)
-	local d = ctx.dungeon
-	if d and d.zoneID and not hasArt(ctx.ui) then
-		local door = Q.UiMap(d.zoneID)
-		if hasArt(door) then
-			ctx.ui, ctx.artZ = door, d.zoneID
-			ctx.door = d.x and d.y and { x = d.x, y = d.y, name = d.name } or nil
-		end
-	end
-	if S.obj == "end" and pl["end"] or r and (S.obj == "from" and r.start or S.obj == "to" and r["end"]) then
-		ctx.obj = S.obj
-	end
+	ctx.ui, ctx.artZ, ctx.door = ns.ZoneMap(ctx.z) -- artZ: a dungeon on its entrance's map, its door marked
+	ctx.obj = S.obj == "end" and pl["end"] and S.obj or nil
 	ctx.chips = Logic.MapZones(pl)
 	return ctx
 end

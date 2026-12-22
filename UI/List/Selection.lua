@@ -22,7 +22,7 @@ function ns.SelectQuest(id, force)
 		ns.Questie.Reset() -- the chain is read afresh (its XP follows Questie's buffs, B1)
 	end
 	S.sel = id
-	ns.ResetStep()
+	ns.SetPick(nil, not changed and S.obj or nil, nil) -- the same quest asked for again: its turn-in's mark stays
 	ns.SaveSelected(id)
 	ns.AutoOpenChain()
 	if ns.frame and ns.frame:IsShown() then
