@@ -12,13 +12,10 @@ over the docked map (breadcrumbs, filter button) and how the two line up.
 1. **The picked header** (header-ux round 2): one header strip on each pane, 22.22 fill + 2.22 gold foot line, the
    panes' tops at v 30.7. List: "All N/M" | "Ready N" tabs, search, the red − / + fold button. Page: "Zone  Level N",
    a "Map" tab at the right end. The cog moves beside the x (red square, gold cog, "Options").
-2. **Removed with the toolbar:** the count pill, the "4" ready badge on the book, the toolbar's All button and its
-   link button, and the ideas "Tidy toolbar" and "Ready badge" (17 switches now; old saved switches are ignored).
-   `ns.BuildBadge` / `ns.RenderBadge` are in `tools/names-removed.txt`.
 3. **The three open questions** (answered in the brief): Esc closes the drawer first, then the window (as before);
    the − / + button stays; the page's red "Quest chain · step N of M" line stays a link.
 
-Superseded parts: `docs/history/decisions-archive.md`, Build 1: headers (item 4, until build 3).
+Superseded parts: `docs/history/decisions-archive.md`, Build 1: headers (item 2, the toolbar's removal; item 4, until build 3).
 
 5. **The book's ring over the header:** the book is lifted above the panes (level +13) and cut to each frame's ring
    hole; in Classic the portrait corner and its gild go with it (+14). Classic also gets a thin gold line above the
@@ -33,7 +30,7 @@ Superseded parts: `docs/history/decisions-archive.md`, Build 1: headers (item 4,
 Superseded parts: `docs/history/decisions-archive.md`, The test-and-fix pass (item 8, the Map tab's tooltip: the Map tab went 14 Dec).
 
 ## Design round build C: the Map tab B1 and the pane's header (12 Dec 2026; `BUILD-PICKS.md` build C)
-Superseded parts: `docs/history/decisions-archive.md`, Design round build C: the Map tab B1 and the pane's header (all of it: the Map tab and the pane's header went 14 Dec).
+All superseded (both went 14 Dec): `docs/history/decisions-archive.md`, under the same heading.
 
 ## Pane sizes and long titles (13 Dec 2026; the user's picks in the pane-size round, `..\CQL-session-prompts\23-pane-sizes\BUILD-PLAN.md`)
 - The search box at the narrow list (seen in game 13 Dec: "..." for a hint): the user's pick "Icon, opens on click",
@@ -126,5 +123,9 @@ The approved playground (Iteration 8; link in `list.md`). `UI/Frame/MapPath.lua`
   while our path shows (a map the fight holds after the window shut keeps its own), and World's button, which reaches 15
   over the next, takes clicks only to its red point (`ns.HoldNav`; `ns.FreeNav` gives both back).
 - No map in the slot: the same path as a label.
-My calls: names keep the bar's own places and the small size (10.5); the place shown doesn't light, as a click on it does
-nothing (its menu does); the band behind keeps the header's own fill, so both headers match. Fold all stays red.
+- The user, same day: "the clickable area for the dropdown is extremely small. My intuition is that you're able to click on the
+  entire box and it would open up that dropdown." So the place shown opens its list from all of its arrow, and lights with
+  its name. On a step before it the name still goes to its map, the rest opens the list. The game's own button
+  reaches further (`fitMenu`; given back by `ns.FreeNav`); its list hangs where it did.
+My calls: names keep the bar's own places and the small size (10.5); the band behind keeps the header's own fill, so both
+headers match. Fold all stays red.

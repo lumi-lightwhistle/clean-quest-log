@@ -80,15 +80,15 @@ F: maxBtn, maxCover, listToggle, listShadow, mmBand, mmCrumbSlot, mmFilterSlot, 
 - **Switching** L308: ns.ApplyMode L314
 - **Rendering** L339: ns.RenderMapBand L342
 
-## UI/Frame/MapPath.lua (309 lines)
+## UI/Frame/MapPath.lua (340 lines)
 the world path over the map (World, the continent, the zone), drawn as smooth arrows (the "Quest log polish" round, 44 part 4, 22 Dec 2026,
   docs/decisions/header.md): World red, from the frame's edge and under the book; the steps between in the panel's colour; the place the map shows gold.
   While...
 F: mmPath
-- **A step** L20: make L22 (inner: art L24), colour L43, place L61, show L85, draw L97, finish L124
-- **Blizzard's docked nav bar (each frame: UI/Frame/MapDockWatch.lua)** L133: navClear L140, fitEnds L147, pointed L156, menuOpen L163, button L169, ns.SyncPath
-  L184, ns.HoldNav L217, ns.FreeNav L230
-- **The path with no map docked, and its box** L241: ns.RenderPath L244 (inner: width L249), ns.HidePath L264, ns.BuildPath L269, ns.PlacePath L295
+- **A step** L21: make L23 (inner: art L25), colour L44, place L62, show L86, draw L98, finish L125
+- **Blizzard's docked nav bar (each frame: UI/Frame/MapDockWatch.lua)** L134: navClear L143, fitEnds L150, fitMenu L161, pointed L179, menuOpen L186, button
+  L192, ns.SyncPath L212, ns.HoldNav L245, ns.FreeNav L258
+- **The path with no map docked, and its box** L272: ns.RenderPath L275 (inner: width L280), ns.HidePath L295, ns.BuildPath L300, ns.PlacePath L326
 
 ## UI/Frame/Swap.lua (261 lines)
 Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and swapOpen, CQL-session-prompts/29-map-mode/site/mm.js; the one

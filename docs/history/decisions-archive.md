@@ -751,3 +751,9 @@ From header.md, Level headers across the seam, round 3:
   frame's rail. "make sure that's center aligned properly": All | Ready measured centred in the band already (ink rows
   214-228 in a 199-244 fill, 14 px either side in its tab); a take with the pair centred between the glass and the
   fold button was shown. The user's pick: "Keep A + T1" (crumbs on the header fill, the pair by the fold button).
+
+From header.md, Build 1: headers (11 Dec), done long ago:
+
+2. **Removed with the toolbar:** the count pill, the "4" ready badge on the book, the toolbar's All button and its
+   link button, and the ideas "Tidy toolbar" and "Ready badge" (17 switches now; old saved switches are ignored).
+   `ns.BuildBadge` / `ns.RenderBadge` are in `tools/names-removed.txt`.

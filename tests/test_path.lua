@@ -108,7 +108,8 @@ T.test("docked: an arrow where each of the game's buttons is; World red from the
 	T.ok(ns.F.mmPath.book:IsShown(), "the map on the left: the book's shade on the red")
 end)
 
-T.test("docked: the step under the pointer lights, its name white; its menu's arrow alone on the menu; the last not", function()
+T.test("docked: the step under the pointer lights, its name white, or its menu's arrow; the place shown both, on its menu",
+	function()
 	local ns, nav = docked()
 	local C, lit = ns.C, ns.Layout.mm.path.lit
 	local function bright(c)
@@ -126,12 +127,12 @@ T.test("docked: the step under the pointer lights, its name white; its menu's ar
 	got = steps(ns)
 	T.eq(fill(got[2]), rgb(unpack(C.pathStep)), "off it: as it was")
 	T.eq(rgb(got[2].name:GetTextColor()), rgb(unpack(C.pathName)))
-	T.eq(fill(got[3]), rgb(unpack(C.pathHere)), "where you are: a click does nothing, so no light")
+	T.eq(fill(got[3]), rgb(unpack(C.pathHere)), "where you are, off its menu: a click does nothing, so no light")
 	WOW.mouseOver[last.MenuArrowButton] = true
 	WOW.NextFrame()
 	got = steps(ns)
 	T.eq(fill(got[3]), bright(C.pathHere), "its menu, though: lit")
-	T.eq(rgb(got[3].name:GetTextColor()), rgb(unpack(C.pathHereName)), "its name not")
+	T.eq(rgb(got[3].name:GetTextColor()), rgb(unpack(C.white)), "its name too: it opens the menu")
 	T.eq(rgb(got[3].arrows[2].tex:GetVertexColor()), rgb(unpack(C.pathArrowHot)))
 	T.eq(got[3].arrows[2].tex:GetRotation(), 0)
 	WOW.mouseOver[last.MenuArrowButton], WOW.mouseOver[last], last.MenuArrowButton.open = nil, nil, true
@@ -146,6 +147,15 @@ T.test("docked: the step under the pointer lights, its name white; its menu's ar
 	got = steps(ns)
 	T.eq(got[3].arrows[2].tex:GetRotation(), 0, "shut: down again")
 	T.eq(fill(got[3]), rgb(unpack(C.pathHere)))
+	T.eq(rgb(got[3].name:GetTextColor()), rgb(unpack(C.pathHereName)))
+	nav.fill({ { "World" }, { "Kalimdor", true }, { "Azshara", true } })
+	mid = nav.navList[2]
+	WOW.mouseOver[mid.MenuArrowButton], WOW.mouseOver[ns.F.mmPath] = true, true
+	WOW.NextFrame()
+	got = steps(ns)
+	T.eq(fill(got[2]), bright(C.pathStep), "a step before, on its menu: lit")
+	T.eq(rgb(got[2].arrows[2].tex:GetVertexColor()), rgb(unpack(C.pathArrowHot)))
+	T.eq(rgb(got[2].name:GetTextColor()), rgb(unpack(C.pathName)), "its name not: that goes to the map")
 end)
 
 T.test("docked: another map's path at once; one too long for the bar starts with the button that lists the rest", function()
@@ -249,6 +259,83 @@ T.test("a click on World's arrow, or on the one that lists the rest, ends where 
 	ns.Hide()
 	T.eq(select(2, nav.homeButton:GetHitRectInsets()), 0)
 	T.eq(select(2, nav.overflowButton:GetHitRectInsets()), 0)
+end)
+
+-- Where button i's menu takes the mouse, in the path's units: { l, r, h, off = how far off its middle }.
+local function menuArea(ns, nav, i)
+	local k, s, m = ns.Layout.mm.crumb.scale, steps(ns)[i], nav.navList[i].MenuArrowButton
+	local l, r, t, b = m:GetHitRectInsets()
+	local _, _, _, x = m:GetPoint(1)
+	local w, h = m:GetSize()
+	return { l = s.right + (x - w + l) * k, r = s.right + (x - r) * k, h = (h - t - b) * k, off = t - b }
+end
+
+T.test("a menu opens from all of the arrow of the place shown, from the end of the name on a step before it", function()
+	local ns, nav, w = docked()
+	local P, k = ns.Layout.mm.path, ns.Layout.mm.crumb.scale
+	local function whole(i, why) -- from the step before's point to its own
+		local s, a = steps(ns)[i], menuArea(ns, nav, i)
+		T.near(a.l, s.fills[1].x + P.past, TOL, why .. ": from the point of the step before")
+		T.near(a.r, s.right + P.past, TOL, why .. ": to its own point")
+		T.near(a.h, ns.F.mmPath.h, TOL, why .. ": the band's height")
+		T.near(a.off, 0, TOL, why .. ": in its middle")
+	end
+	local function after(i, why) -- from its name's end to its point
+		local s, a = steps(ns)[i], menuArea(ns, nav, i)
+		local text = nav.navList[i].text:GetStringWidth() * k
+		T.near(a.l, T.box(ns, s.name, ns.F.mmPath).x + text, TOL, why .. ": from its name's end, the name left to its map")
+		T.near(a.r, s.right + P.past, TOL, why .. ": to its point")
+		T.near(a.h, ns.F.mmPath.h, TOL, why .. ": the band's height")
+	end
+	whole(3, "Azshara")
+	local was = nav.navList[3].MenuArrowButton
+	nav.fill({ { "World" }, { "Eastern Kingdoms", true }, { "Stranglethorn Vale", true }, { "Booty Bay" } })
+	w.mapID = 1434
+	WOW.NextFrame()
+	T.ok(nav.navList[2].MenuArrowButton == was, "fixture: the button used again, now a step before")
+	after(2, "Eastern Kingdoms")
+	after(3, "Stranglethorn Vale")
+	nav.fill({ { "World" }, { "Eastern Kingdoms" }, { "Stranglethorn Vale", true } })
+	w.mapID = 1435
+	WOW.NextFrame()
+	whole(3, "Stranglethorn Vale")
+	nav.fill({ { "World" }, { "Eastern Kingdoms" }, { "Ashenvale", true } })
+	w.mapID = 1440
+	WOW.NextFrame()
+	whole(3, "Ashenvale, narrower")
+end)
+
+T.test("the menus' own click areas back when the map is let go, those of the places left too", function()
+	local ns, nav, w = docked()
+	local all = {}
+	local function keep()
+		for i = 2, #nav.navList do
+			all[nav.navList[i].MenuArrowButton] = true
+		end
+	end
+	keep()
+	nav.fill({ { "World" }, { "Eastern Kingdoms", true }, { "Stranglethorn Vale", true }, { "Booty Bay", true } })
+	w.mapID = 1434
+	WOW.NextFrame()
+	keep()
+	nav.fill({ { "World" }, { "Kalimdor" } })
+	w.mapID = 1414
+	WOW.NextFrame()
+	local function out()
+		local n = 0
+		for m in pairs(all) do
+			for _, v in ipairs({ m:GetHitRectInsets() }) do
+				if v ~= 0 then
+					n = n + 1
+					break
+				end
+			end
+		end
+		return n
+	end
+	T.eq(out(), 3, "fixture: three reach out")
+	ns.Hide()
+	T.eq(out(), 0, "none now")
 end)
 
 T.test("docked: '...' lit while its list is open; a menu's arrow comes and goes with it; no light under another window",

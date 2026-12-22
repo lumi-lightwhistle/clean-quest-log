@@ -1,6 +1,6 @@
 {
  "Login: load files + build every frame": {
-  "widget": 5756,
+  "widget": 5730,
   "api": 164,
   "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
@@ -194,7 +194,7 @@
   "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Map: login": {
-  "widget": 5758,
+  "widget": 5732,
   "api": 168,
   "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
@@ -224,9 +224,9 @@
   "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: close the window": {
-  "widget": 36,
+  "widget": 40,
   "api": 4,
-  "raised": "17 Dec 2026: no fade while docked (UI/Frame/MapDockSolid.lua): the release puts back each of the map's frames' ignore-parent-alpha and its frame buffer, once per close (25 frames in game), nothing per frame"
+  "raised": "22 Dec 2026: round 44 part 4: each menu's click area on the docked map's path given back, once per close (docs/decisions/header.md)"
  },
  "Map: open again (the map docks again)": {
   "widget": 713,

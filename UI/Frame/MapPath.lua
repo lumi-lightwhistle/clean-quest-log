@@ -1,9 +1,10 @@
 -- Clean Quest Log: the world path over the map (World, the continent, the zone), drawn as smooth arrows (the "Quest log
 -- polish" round, 44 part 4, 22 Dec 2026, docs/decisions/header.md): World red, from the frame's edge and under the book;
 -- the steps between in the panel's colour; the place the map shows gold. While Blizzard's map is docked its own nav bar
--- lies clear over these for as long as they show (ns.HoldNav), step on step: every click, menu
--- and tooltip stays the game's, nothing of it hooked, and ns.SyncPath follows its buttons. While the map isn't here the path is a label of where it would
--- be (ns.RenderPath). The box: ns.PlacePath (UI/Frame/Mode.lua); sizes: L.mm.path; art: tools/make_art.py.
+-- lies clear over these for as long as they show (ns.HoldNav), step on step: every click and menu stays the game's,
+-- nothing of it hooked, a menu's button only made to reach as far as its arrow is drawn (fitMenu), and ns.SyncPath
+-- follows its buttons. While the map isn't here the path is a label of where it would be (ns.RenderPath).
+-- The box: ns.PlacePath (UI/Frame/Mode.lua); sizes: L.mm.path; art: tools/make_art.py.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -132,7 +133,9 @@ end
 ----------------------------------------
 -- Blizzard's docked nav bar (each frame: UI/Frame/MapDockWatch.lua)
 ----------------------------------------
-local held -- the docked bar and what it had: { nav, alpha, ends = its first buttons' own hit insets }
+-- the docked bar and what it had: { nav, alpha, ends = its first buttons' own hit insets, menus = by menu button:
+-- { own = its own, left, key = what they are fitted to } }
+local held
 local FIRST = { "homeButton", "overflowButton" } -- World's, or the one that lists the hidden steps
 
 -- The bar clear over our path, or seen again: as the path comes and goes, so it is never clear with nothing drawn for
@@ -152,6 +155,26 @@ local function fitEnds()
 	end
 end
 
+-- A menu's button is small (B.hit), our arrow isn't (the user, 22 Dec 2026): on the place shown, whose name does
+-- nothing in the game, all of the arrow opens the list; on a step before it, all from the name's end on, as its name
+-- goes to that map. As high as the band, to the arrow's point. Its clicks alone reach out: its list hangs where it did.
+local function fitMenu(m, kind, width)
+	local path, P = F.mmPath, L.mm.path
+	local B, s = P.bar, path.s
+	local reach = kind == "here" and width - P.past / s or B.step - B.text -- back from the step's end
+	local left = B.menu + B.hit.w / 2 - reach
+	local fit = held.menus[m]
+	if not fit then
+		fit = { own = { m:GetHitRectInsets() } }
+		held.menus[m] = fit
+	end
+	if fit.left ~= left or fit.key ~= path.key then -- the bar's buttons are reused, for another place or kind
+		fit.left, fit.key = left, path.key
+		local tall = (B.hit.h - path.h / s) / 2
+		m:SetHitRectInsets(left, B.hit.w / 2 - B.menu - P.past / s, tall, tall)
+	end
+end
+
 -- True while the pointer is on the button itself: not on another window over it, where the client can say.
 local function pointed(b)
 	if b.IsMouseMotionFocus then
@@ -168,12 +191,17 @@ end
 -- arrow; the button that lists the hidden steps is its own.
 local function button(n, b, kind, text, left)
 	local path, m = F.mmPath, b.MenuArrowButton
-	local right = left + (b:GetWidth() + (b.xoffset or 0)) * path.s
+	local width = b:GetWidth()
+	local right = left + (width + (b.xoffset or 0)) * path.s
 	local menu = m ~= nil and m:IsShown()
+	if menu and held then
+		fitMenu(m, kind, width)
+	end
 	local over = menu and pointed(m) or false
 	local open = menu and menuOpen(m) or menuOpen(b)
 	path.live = path.live or open
-	draw(n, kind, text, left, right, menu, b:IsEnabled() and pointed(b) or false, over, open)
+	local hot = over and kind == "here" or b:IsEnabled() and pointed(b) -- the place shown: its name is its menu's too
+	draw(n, kind, text, left, right, menu, hot, over, open)
 	return right
 end
 
@@ -219,7 +247,7 @@ function ns.HoldNav(nav)
 	if not nav then
 		return
 	end
-	held = { nav = nav, alpha = nav:GetAlpha(), ends = {} }
+	held = { nav = nav, alpha = nav:GetAlpha(), ends = {}, menus = {} }
 	for _, key in ipairs(FIRST) do
 		held.ends[key] = nav[key] and { nav[key]:GetHitRectInsets() }
 	end
@@ -232,6 +260,9 @@ function ns.FreeNav()
 		navClear(false)
 		for key, e in pairs(held.ends) do
 			held.nav[key]:SetHitRectInsets(unpack(e))
+		end
+		for m, fit in pairs(held.menus) do
+			m:SetHitRectInsets(unpack(fit.own))
 		end
 		held = nil
 	end

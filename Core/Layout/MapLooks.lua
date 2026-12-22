@@ -13,12 +13,12 @@ local px = ns.Px
 -- A step as high as the band's fill: a `notch` in its left side and as long a point (each `cut` of the art's width), which
 -- runs `past` its end; `line` on the point; `menu` its menu's arrow (`size` the art's square, `drop` under the middle,
 -- its `shade`); `lit` times as bright under the pointer. `bar`: Blizzard's nav bar in its own units (times L.mm.crumb.scale
--- here): where a button's name starts, its menu's arrow from its end; the widths past the names: World's (at most
--- `homeMax`, the next one `homeX` over it), a step's. `book`: the ring's middle in the band, how far the red is hidden
+-- here): where a button's name starts, its menu's arrow from its end (its button: `hit`); the widths past the names:
+-- World's (at most `homeMax`, the next one `homeX` over it), a step's. `book`: the ring's middle in the band, how far the red is hidden
 -- (`r`), how far its shade reaches.
 L.mm.path = { notch = px(13), cut = 13 / 48, past = px(8), line = { x = -px(7), w = px(16) }, font = TY.small, lit = 1.22,
 	menu = { size = px(15), drop = px(1.5), a = 0.85, shade = px(1), shadeA = 0.6 },
-	bar = { text = 20, menu = 15.5, home = 50, homeMax = 128, homeX = -15, step = 53 },
+	bar = { text = 20, menu = 15.5, hit = { w = 27, h = 31 }, home = 50, homeMax = 128, homeX = -15, step = 53 },
 	book = { x = 19.2, y = -2.3, r = 29.55, shade = 35 } }
 
 ----------------------------------------

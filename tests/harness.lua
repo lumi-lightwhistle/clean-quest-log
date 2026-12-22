@@ -535,7 +535,7 @@ function T.FakeMap()
 	w.NavBar.bg = w.NavBar:CreateTexture(nil, "BACKGROUND") -- NavBarTemplate's tiled background (no key in the game)
 	w.NavBar.overlay = CreateFrame("Frame", nil, w.NavBar)
 	-- its buttons as the game's NavBar_AddButton lays them: { name, menu }, World's first (127 wide, the next 15 over
-	-- it), a step's its name + 30, + 53 with a menu; the last is the place shown, Disabled. `hidden`: how many of the
+	-- it), a step's its name + 30, + 53 with a menu (whose button is 27 x 31), reused last one first; the last is the place shown, Disabled. `hidden`: how many of the
 	-- first the bar has no room for, behind the button that lists them: 44 wide, the next 18 over it, its own menu
 	function w.NavBar.fill(list, hidden)
 		local bar = w.NavBar
@@ -559,14 +559,20 @@ function T.FakeMap()
 		bar.overflowButton = bar.overflowButton or menu(button(-18))
 		bar.overflowButton:SetWidth(44)
 		bar.overflowButton:SetShown((hidden or 0) > 0)
-		for _, b in ipairs(bar.navList or {}) do
+		bar.freeButtons = bar.freeButtons or {}
+		for i, b in ipairs(bar.navList or {}) do
 			b:Hide()
+			if i > 1 then
+				table.insert(bar.freeButtons, b)
+			end
 		end
 		bar.navList = {}
 		for i, t in ipairs(list) do
-			local b = i == 1 and bar.homeButton or button()
+			local b = i == 1 and bar.homeButton or table.remove(bar.freeButtons) or button()
 			b.text:SetText(t[1])
 			b.MenuArrowButton = b.MenuArrowButton or menu(CreateFrame("Button", nil, b))
+			b.MenuArrowButton:SetSize(27, 31)
+			b.MenuArrowButton:SetPoint("RIGHT", b, "TOPRIGHT", -2, -15)
 			b.MenuArrowButton:SetShown(t[2] or false)
 			b:SetWidth(i == 1 and 127 or b.text:GetStringWidth() + (t[2] and 53 or 30))
 			b.on = i < #list

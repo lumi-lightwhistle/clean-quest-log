@@ -55,7 +55,7 @@ A stand-in for the WoW client API, enough to load Clean Quest Log outside the ga
   GameTooltip:SetText L1692, GameTooltip:IsOwned L1695, GameTooltip:SetQuestLogItem L1698, GameTooltip_Hide L1701, DEFAULT_CHAT_FRAME:AddMessage L1706,
   CreateFont L1711
 
-## tests/harness.lua (767 lines)
+## tests/harness.lua (773 lines)
 Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the assertions. tools/runtests.py runs every test
   in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test. Globals set by the runner: CQL_ROOT (the add-on folder, forward...
 - **(top)** L1: T.test L6, T.AfterTest L13, T.ExpectErrors L26, T.TocFiles L31, T.Load L46 (inner: ns.Checks.Place L66, ns.Checks.Anchor L75, ns.Checks.Text
@@ -67,10 +67,10 @@ Test harness: registers tests, loads the add-on in TOC order on the stand-in API
 - **A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua)** L403: T.FakeMap L408 (inner: w.GetMapID L415, w.IsMaximized L418,
   w.GetHitRectInsets L421, never L435, w.walk L443, sc.GetWidth L454, sc.GetHeight L457, clamp L460, place L463, sc.reset L471, sc.make L476, sc.GetCanvasScale
   L490, sc.GetScaleForMinZoom L493, sc.GetScaleForMaxZoom L496, sc.IsAtMinZoom L499, sc.GetNormalizedHorizontalScroll L502, sc.GetNormalizedVerticalScroll L506,
-  setMap L511, w.userView L520, w.InstantPanAndZoom L523, w.HandleUserActionMaximizeSelf L526, w.NavBar.fill L540, SetCVar L587, C_Map.OpenWorldMap L591,
-  w.deliver L599)
-- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L644: T.FakeQuestie L653 (inner: row L677,
-  db.QueryQuestSingle L685, db:GetNPC L693, db:GetObject L697, entity L701, xp:GetQuestLogRewardXP L756)
+  setMap L511, w.userView L520, w.InstantPanAndZoom L523, w.HandleUserActionMaximizeSelf L526, w.NavBar.fill L540, SetCVar L593, C_Map.OpenWorldMap L597,
+  w.deliver L605)
+- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L650: T.FakeQuestie L659 (inner: row L683,
+  db.QueryQuestSingle L691, db:GetNPC L699, db:GetObject L703, entity L707, xp:GetQuestLogRewardXP L762)
 
 ### tests/test_abandon.lua (372 lines, 19 tests)
 abandon: our confirmation keeps its own quest, Accept rechecks everything, the toast and the move wait for the game to confirm the removal, item warnings,
