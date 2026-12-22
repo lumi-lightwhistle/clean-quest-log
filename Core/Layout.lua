@@ -4,6 +4,13 @@
 local _, ns = ...
 
 local TY = ns.Type -- the type scale (Core/Type.lua): every font size below is one of its roles
+
+-- A size of the approved "Quest log polish" picture (its screen pixels, 1.8 a unit), in units.
+local function px(n)
+	return n / 1.8
+end
+ns.Px = px
+
 local L = {
 	type = TY,
 ----------------------------------------
@@ -115,28 +122,24 @@ local L = {
 	ps = { x = 403.535, y = 55.14, w = 422.665, h = 453.06, padT = 13, padR = 16, padB = 12, padL = 16,
 		contentW = 390.665, wheel = 49.5, bar = { w = 3, hit = 3 }, fade = 22 }, -- wheel: three reading lines (16.5)
 	-- The page's blocks: CSS margins (mt, mb; they collapse between siblings); the page review's "Compact" (14 Dec 2026),
-	-- headings "Even 14" and the top 13 (round 2, "Clear").
-	-- `spacerH`: the height of the spacer block that stands in for no chips.
-	block = { title = { mt = 0, mb = 0 }, chips = { mt = 3, mb = 6 }, spacer = { mt = 0, mb = 0 },
-		objective = { mt = 0, mb = 6 }, goals = { mt = 0, mb = 6 },
-		heading = { mt = 14, mb = 6 }, para = { mt = 0, mb = 6 }, label = { mt = 0, mb = 4 }, grid = { mt = 0, mb = 6 },
-		plate = { mt = 0, mb = 0 }, spacerH = 6 },
-	-- The chips' icons (w x h): Ready to turn in, Elite, the quest's type.
-	chip = { ready = { w = 12, h = 13.9 }, elite = { w = 16, h = 14.5 }, tag = { w = 13, h = 13 } },
+	-- the gaps round the title's line and the goals the approved picture's (round 44 part 3, docs/decisions/page.md):
+	-- 22 over "Objectives" (`goalHead`), 24 over the next heading.
+	block = { title = { mt = 0, mb = 0 }, level = { mt = px(7), mb = px(12) }, objective = { mt = 0, mb = 6 },
+		goalHead = { mt = px(22), mb = px(11) }, goals = { mt = 0, mb = px(24) },
+		heading = { mt = px(24), mb = 6 }, para = { mt = 0, mb = 6 }, grid = { mt = 0, mb = 6 } },
+	-- The line under the title ("Level 59 · Dungeon · Blackrock Depths"), `h` high: its icons (w x h: the kind's, the
+	-- game's ready "?"), `iconGap` to their words, the state at the right kept `gap` clear.
+	level = { h = px(30), icon = { ready = { w = 12, h = 13.9 }, elite = { w = 16, h = 14.5 }, kind = { w = 13, h = 13 } },
+		iconGap = 4, gap = 14 },
+	-- The goals: a one-line row `row` high, `gap` apart; the mark before it in a box `box` square from `boxX` (the map's
+	-- icon that big, a done goal's tick `tick`, a goal with no known place's dot `dot`), its words from `text`; the light
+	-- under the pointer `side` past the words, its corners `round`. `fold`: from `from` goals on, `least` or more done ones
+	-- fold away under one row; its arrow `arrow` square, `gap` after its words.
+	goals = { row = px(32), gap = px(4), box = px(28), boxX = -px(2), tick = px(20), dot = px(8), text = px(35), side = px(12),
+		round = px(9), fold = { from = 6, least = 2, arrow = px(20.8), gap = px(5.8) } },
 	-- The page's button bar (round 39 "One bar", docs/decisions/page.md): flush under the page, on the footer's seam.
 	strip = { x = 403.535, y = 516.2, w = 424.665, h = 19 },
 	corner = { size = 20, out = 1 },
-	-- Rewards (35-rewards-pin): badge `bx`/`by` off the ring's corner, digit n nudged `nx[n]`/`ny` (measured) to its centre
-	rw = { medal = { d = 24, inset = 4.08, gap = 4.8, gx = 12, gy = 4, mb = 6, fig = TY.body, badge = 16, bx = 1, by = 2,
-		ny = -0.3, nx = { -0.58, 0.73, 0, 0.88, 0, 0.77, 0.56, 0.71, 0.7 } },
-		hollow = { corner = 32 / 1.8, spill = 4 / 1.8, side = 9.56, top = 10.56, bottom = 10.56 },
-		cap = 11, capMb = 4, icon = 32, nameL = 6, gx = 6, gy = 4, two = 10.5, one = 12, also = 8, countR = 2.5, countB = 1,
-		-- the pinned block's gaps (the user's picks, 17 Dec 2026, docs/decisions/page-rewards.md): 9 seen above and below
-		-- (`top` and `foot` less the plate's gold edge 0.7 and the page's bottom line 0.4), the heading's line `rule` over
-		-- its divider, the divider `loot` over the items, the heading `drop` over medallions under it, the well's `top`
-		-- and `bottom` inside it, the strip's label `capGap` over its icons
-		pin = { share = 0.5, keep = 66, top = 9.7, foot = 9.4, rule = 5, loot = 8.5, drop = 5, icon = 27.4, gap = 4, capGap = 4,
-			plate = { edge = 1.45, up = 1.1, cast = 8, inner = 8 }, well = { corner = 12 / 1.8, top = 9, bottom = 9 } } },
 	-- Read aloud button beside the title; the turn-in in the words (PageLinks)
 	play = { size = 14.4, top = 3, gap = 8 },
 	meta = { icon = 11, gap = 2, lit = 0.6, line = 0.8, under = 1.5, a = 0.45 },

@@ -2,14 +2,14 @@
 
 `tools/repomap.py` copies each card below to the top of its folder's map (`docs/map/`): read it there, edit it
 here. A moved or new entry point updates its card; a card sits atop its own map. Sizes: `Layout` (`Core/Layout.lua`, `Layout/*.lua`);
-colours: `ns.C` (`Core/Colors.lua`); fonts: `ns.Type` (`Core/Type.lua`); widgets: `Core/Widgets.lua`
+colours: `ns.C` (`Core/Colors*.lua`); fonts: `ns.Type` (`Core/Type.lua`); widgets: `Core/Widgets.lua`
 (`ns.Gradient`, `ButtonArt`), `Scroll.lua`; quest colours: `Core/QuestColors.lua`; helpers (`Logic.Fmt`, `GoalName`,
 `Lower`): `Core/Rules.lua`.
 
 ## The areas
 **Frame (Map mode, the one layout)**: the window, stone and gild, seams, the lock, the docked map and its band,
 Swap, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
-`Mode.lua`, `Swap*.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`, `MapPlace.lua` (the quest's place), `MapMarks.lua`, `MapPing.lua`;
+`Mode.lua`, `Swap*.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`, `MapPlace.lua` (the quest's place), `MapMarks.lua`, `MapPing[Parts].lua`;
 `Core/Widths.lua`, `Core/Layout/MapMode.lua`, `MapLooks.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
 `ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`, `ns.PickQuest`. Also map `core.md`. Suites layout, theme, mapmode,
 mapchain, places, marks, swap*. In game: the docked map, marks, Swap.
@@ -27,11 +27,12 @@ Decisions: `docs/decisions/header.md`.
 `cdb.closed`. Suites list, select, looks, focus, live. In game: Up / Down; fold; row menu; focus;
 party pill (`Party.fake`). Decisions: `docs/decisions/list.md`, `docs/decisions/party.md`.
 
-**Page**: the chain's header, title, chips, goals, turn-in, text, rewards, ink rules, drop cap, Read aloud; a chain step.
-`UI/Page/PageRules.lua` (pure), `PagePane.lua`, `PageRender.lua`, `PageBlocks.lua`, `PageRewards[Pin].lua`, `PageInk.lua`,
+**Page**: the chain's header, title, level line, goals, turn-in, text, rewards, ink rules, drop cap, Read aloud; a chain step.
+`UI/Page/PageRules.lua` (pure), `PagePane.lua`, `PageRender.lua`, `PageBlocks.lua`, `PageGoals.lua`, `PageRewards[Pin].lua`,
+`PageSlots.lua`, `PageInk.lua`,
 `ReadAloud.lua`, `PageLinks.lua` (turn-in), `PageChain.lua` (the header), `PageStep.lua` (a step), `PagePlate.lua`;
 `Data/Spoken.lua`. `ns.RenderPage`, `ns.ScrollPage`, `ns.MoneyText`; kit `ns.PageKit`. Owns
-`S.pageOff`. Suites pagefx, chainpage, stack, turnin, spoken, details, looks. In game: goals and rewards; a long page.
+`S.pageOff`, `S.goalsOpen`. Suites questpage, pagefx, chainpage, stack, turnin, spoken, details, looks. In game: goals and rewards; a long page.
 Decisions: `docs/decisions/page.md`, `docs/decisions/page-rewards.md`, `docs/decisions/page-links.md`.
 
 **Footer / XP bar**: the XP bar in the window's foot, its tooltip; Abandon / Track / Share on the page's strip.
@@ -48,7 +49,7 @@ Decisions: `docs/decisions/xp-bar.md`.
 Decisions: `docs/decisions/chain-panel.md`, `docs/decisions/chain.md`, `docs/decisions/chain-tabs.md`.
 
 **Places**: Questie's places for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
-(pure), `UI/Frame/MapPlace.lua`, `Data/QuestiePlaces.lua`. `ns.MapContext`, `ns.PickTurnin` (its pick: `ns.SetPick`). Suites
+(pure), `UI/Frame/MapPlace.lua`, `Data/QuestiePlaces.lua`. `ns.QuestPlaces`, `ns.MapContext`, `ns.PickTurnin` (its pick: `ns.SetPick`). Suites
 maprules, places.
 Decisions: `docs/decisions/map.md`.
 
@@ -94,9 +95,9 @@ Decisions: `docs/decisions/settings.md`.
   (`PageRules.lua`), which test_stack guards.
 - The list thumb's drag: `ns.ThumbDrag` (`Core/Scroll.lua`); the wheel: `K.Wheel` (`ListPane.lua`), `ns.Glide`.
 - A new page block: a place function and a `K.Add*` in `PageBlocks.lua`, called from `ns.RenderPage` in page order;
-  a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, Layout `rw`. Drop cap: `PageInk.lua`, Layout
+  a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, `PageSlots.lua`, `Core/Layout/Rewards.lua`. Drop cap: `PageInk.lua`, Layout
   `dropcap`, pagefx.
-- The rewards well's art: make_art `reward_well`, Layout `rw.pin.well`.
+- A goal's row and fold: `PageGoals.lua`; a turn-in's note: `Logic.TurninNote`.
 - Map marks (`db.mapAreas`, `mapHover`): `MapMarks.lua`, `Q.GlowsQuest`, marks.
 - Swap, the one way a quest opens (`S.swapOpen`, `db.swapMotion`): `Swap*.lua`, `L.SetSwap`, Layout `mm.swap*`, swap*.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.

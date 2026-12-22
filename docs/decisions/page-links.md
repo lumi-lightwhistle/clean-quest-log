@@ -43,3 +43,10 @@ notch". Replaces the turn-in line ("Turn in to NPC, zone", 14 Dec) and the chain
 - Its look and clicks as the line's (14 and 17 Dec): hover C.turninHot and the icon lit, the tooltip, a click shows the
   NPC on the map and shuts the chain's drawer. A faint underline (0.45, full under the pointer) marks the name in the
   sentence, as the playground showed: in the text the blue alone read as a word, not a link (`L.meta`).
+
+## A turn-in that isn't ready says why (round 44 part 3, 22 Dec 2026)
+The approved page's pick: an unfinished quest's mark is grey, with a note saying why; it must never look ready to hand in.
+- The map's mark (`MapPing.lua`, `MapPingParts.lua`): the "?" grey, its rings grey, no glow, and under it a dark pill with
+  `Logic.TurninNote`'s words ("Not finished: 7/12"); the link's tooltip has the same line. Ready: as before, no note.
+- What counts as ready is the quest log's word only, never Questie's pin: where Questie shows its own "?" early, the note
+  stands under that. It moves in from the map's sides, and counts only the goals the page lists.

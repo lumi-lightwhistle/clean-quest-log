@@ -145,6 +145,7 @@ T.test("Copper changes nothing: every colour as Core/Colors.lua writes it, the g
 	-- the colours as the file writes them, loaded on their own
 	local alone = { Layout = ns.Layout, Logic = Logic }
 	assert(loadfile(CQL_ROOT .. "/Core/Colors.lua"))("CleanQuestLog", alone)
+	assert(loadfile(CQL_ROOT .. "/Core/ColorsRewards.lua"))("CleanQuestLog", alone)
 	base = alone.C
 	local out, J = Logic.LookColors(base, o)
 	local n = 0

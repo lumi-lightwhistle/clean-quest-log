@@ -270,19 +270,15 @@ T.test("Row light: the picked band in the quest's colour, a white title; the que
 		T.ok(ns.F.pageFade:IsPlaying(), "the page fades on a new quest")
 	end)
 
-T.test("Type icons: a dungeon row has its letter, no icon or word; the chip's icon", function()
+T.test("Type icons: a dungeon row has its letter, no icon or word; the page's line has both", function()
 	local ns = open(92069)
 	local row = rowFor(ns, 92069)
 	T.ok(row.title:GetText():find("^%[%d+D%] "), "the level's D (the instance icon's place)")
 	T.eq(row.right:GetText(), "", "no word")
 	T.ok(hidden(row.types), "no dungeon icon (the letter replaces it)")
-	local chip
-	for _, c in ipairs(ns.F.pageBlocks.chips) do
-		if c.text:IsShown() and c.text:GetText() == "Dungeon" then
-			chip = c
-		end
-	end
-	T.ok(chip and chip.icon:IsShown(), "the chip's icon")
+	local B = ns.F.pageBlocks
+	T.ok(B.level:GetText():find("Dungeon", 1, true), "the page's line says it")
+	T.ok(B.levelIcon:IsShown() and B.levelIcon:GetAtlas() == "Dungeon", "with the game's swirl")
 end)
 
 T.test("always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines", function()

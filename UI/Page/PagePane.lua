@@ -11,9 +11,8 @@ local F = ns.F
 local TY = L.type
 local P = {
 	title = { size = TY.title, lh = TY.adv.title }, body = { size = TY.reading, lh = TY.adv.reading },
-	chip = { size = TY.body, lh = TY.adv.body }, goal = { size = TY.reading, lh = TY.adv.reading },
+	goal = { size = TY.reading, lh = TY.adv.reading },
 	small = { size = TY.body, lh = TY.adv.body }, head = { size = TY.reading, lh = L.rules.head.lh },
-	chipGap = { x = 14, y = 3, icon = 4 },
 }
 ns.PageText = P
 
@@ -52,7 +51,7 @@ K.PlacePara = placePara
 
 -- The page's pools (lists in F.pageBlocks), in the order a render hides their unused members: K.MAKE[name](content)
 -- makes a member on demand; a render counts its use in ctx.used, so it makes no closures.
-local POOLS = { "chips", "goals", "heads", "paras", "headRules", "caps", "inks", "medals", "hollows", "rwIcons", "wells" }
+local POOLS = { "goals", "heads", "paras", "headRules", "caps", "slots", "medals", "groups", "rwIcons" }
 K.MAKE = {}
 
 function K.Next(ctx, name)
@@ -232,19 +231,21 @@ local function placeFade(H, more)
 	fr:Show()
 end
 
--- The fixed blocks (F.pageBlocks), each built beside its place function: the turn-in and giver links in PageLinks.lua, a
--- chain step's line in PageStep.lua, ink rules and drop cap in PageInk.lua; then the pools' empty lists.
+-- The fixed blocks (F.pageBlocks), each built beside its place function: the line under the title in PageBlocks.lua, the
+-- goals' in PageGoals.lua, the turn-in and giver links in PageLinks.lua, ink rules and drop cap in PageInk.lua; then the
+-- pools' empty lists.
 local function buildBlocks(content)
 	local B = {}
 	F.pageBlocks = B
 	B.title = para(content, P.title, C.title, ns.MORPHEUS) -- Blizzard's QuestTitleFont (the user, 14 Dec 2026)
 	B.objective = para(content, P.body, C.ink)
+	K.BuildLevel(B, content)
+	K.BuildGoals(B, content)
 	K.BuildTurnin(B, content)
-	K.BuildStep(B, content)
 	K.BuildRules(B, content)
 	K.BuildDropCap(B, content)
-	B.chips, B.goals, B.heads, B.paras, B.headRules = {}, {}, {}, {}, {}
-	B.caps, B.inks, B.medals, B.hollows, B.rwIcons = {}, {}, {}, {}, {} -- the rewards block (UI/Page/PageRewards.lua)
+	B.goals, B.heads, B.paras, B.headRules = {}, {}, {}, {}
+	B.caps, B.slots, B.medals, B.groups, B.rwIcons = {}, {}, {}, {}, {} -- the rewards (PageRewards.lua, PageSlots.lua)
 end
 
 function ns.BuildPage()

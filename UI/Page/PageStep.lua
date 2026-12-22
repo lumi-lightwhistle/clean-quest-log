@@ -7,12 +7,9 @@ local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
-local P = ns.PageText
 local K = ns.PageKit
 
-local U = ns.U
 local BM = L.block -- each block's CSS margins (mt, mb)
-local DOT = " \194\183 "
 
 ----------------------------------------
 -- What it reads: a quest and its details in the shape the page's blocks read (PageRender.lua's ctx.q, ctx.e)
@@ -61,35 +58,14 @@ end)
 ----------------------------------------
 -- Its own blocks
 ----------------------------------------
--- "Level 60 · Dungeon · Blackrock Spire" and, at the right, "Done" or "Not yet".
-local function stateLine(ctx, top, r)
-	local B, x0, W = ctx.B, ctx.x0, ctx.W
+-- The line under its title, as your own quest's (PageBlocks.lua): the kind by where it takes you; "Done" or "Not yet".
+function K.AddStepLevel(ctx)
+	local r = ctx.step
 	local at = (ns.Questie.StepPlaces(r) or {}).at
-	local parts = {}
-	if r.level then
-		parts[#parts + 1] = "Level " .. r.level
-	end
-	if at and at.k > 0 then
-		parts[#parts + 1] = at.k == 2 and "Raid" or "Dungeon"
-	end
-	parts[#parts + 1] = at and at.name or r.zone
+	local kind = at and at.k > 0 and (at.k == 2 and "Raid" or "Dungeon") or nil
 	local done = r.state == "done"
-	local c = done and C.stepDone or C.stepNotYet
-	B.stepState:SetText(done and "Done" or "Not yet")
-	B.stepState:SetTextColor(c[1], c[2], c[3])
-	local w = B.stepState:GetStringWidth() / L.k
-	local mid = -U(top + P.chip.lh / 2)
-	B.stepState:SetPoint("LEFT", ctx.content, "TOPLEFT", U(x0 + W - w), mid)
-	B.stepLine:SetWidth(U(W - w - P.chipGap.x))
-	B.stepLine:SetText(table.concat(parts, DOT))
-	B.stepLine:SetPoint("LEFT", ctx.content, "TOPLEFT", U(x0), mid)
-	B.stepLine:Show()
-	B.stepState:Show()
-	return P.chip.lh
-end
-
-function K.AddStepLine(ctx)
-	K.Add(ctx, BM.chips.mt, BM.chips.mb, stateLine, "stepline", ctx.step)
+	K.AddLevelLine(ctx, { icon = kind, level = r.level, kinds = { kind }, zone = at and at.name or r.zone,
+		state = done and "Done" or "Not yet", color = done and C.stepDone or C.stepNotYet })
 end
 
 -- "Given by", and who, a link to them on the map; an item's or an unknown start has no one to name.
@@ -99,11 +75,6 @@ function K.AddGiver(ctx)
 		K.AddHeading(ctx, "Given by")
 		K.Add(ctx, BM.para.mt, BM.para.mb, K.PlaceGiver, "giver", s)
 	end
-end
-
-function K.BuildStep(B, content)
-	B.stepLine = ns.Text(content, P.chip.size, C.chip, nil, "OVERLAY", false)
-	B.stepState = ns.Text(content, P.chip.size, C.stepNotYet, nil, "OVERLAY", false)
 end
 
 ----------------------------------------

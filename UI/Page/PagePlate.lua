@@ -3,7 +3,7 @@
 -- bottom, "on top of the parchment", under "our corner glyphs", and the animations as they are). The dark
 -- panels' smooth surface (round 44, UI/Frame/Surface.lua; the frame's plate before) across the page's whole width from
 -- the block's top to the page's foot, a metal edge along its top, the shadow it casts up on the page and a soft light
--- under that edge; the choices on it in a gold-edged well. The plate is drawn on the page itself (over the parchment and its
+-- under that edge. The plate is drawn on the page itself (over the parchment and its
 -- burn, under the inner line and the corner guards), so it keeps still with the parchment while Swap's list goes over
 -- it, the press sinks the writing and the block slides (SwapMotion.lua, SwapPress.lua, ns.ShiftPin); its edge and cast
 -- shadow lie in a strip over the text's fade (F.pageFadeFrame), faded with the page under Swap's list as the press's
@@ -15,7 +15,7 @@ local F = ns.F
 local K = ns.PageKit
 local U = ns.U
 
-local PL, WL = L.rw.pin.plate, L.rw.pin.well
+local PL = L.rw.pin.plate
 
 local function tex(parent, layer, sub)
 	local t = parent:CreateTexture(nil, layer, nil, sub)
@@ -83,43 +83,4 @@ function K.HidePlate(f)
 		f.inner:Hide()
 		f.edge:Hide()
 	end
-end
-
-----------------------------------------
--- The well: the choices' box on the plate (the soft hollow doesn't read on it)
-----------------------------------------
--- Nine pieces of Media/RewardWell (tools/make_art.py's reward_well: a faint light fill, a shade under its top and along
--- its sides, a thin gold edge inside its border, its corners rounded 4: the user's pick, 17 Dec 2026), 12 px corners of 32.
-function K.MAKE.wells(content)
-	local w = CreateFrame("Frame", nil, content)
-	w.parts = {}
-	local cut = { 0, 12 / 32, 20 / 32, 1 }
-	for row = 1, 3 do
-		for col = 1, 3 do
-			local t = w:CreateTexture(nil, "BACKGROUND")
-			ns.Media(t, "RewardWell")
-			t:SetTexCoord(cut[col], cut[col + 1], cut[row], cut[row + 1])
-			w.parts[#w.parts + 1] = t
-		end
-	end
-	return w
-end
-
--- Lays the well's nine pieces over x, top, w, h (units, its own edge: nothing spills past it).
-function K.PlaceWell(ctx, well, x, top, w, h)
-	local c = WL.corner
-	local xs, ws = { 0, c, w - c }, { c, w - 2 * c, c }
-	local ys, hs = { 0, c, h - c }, { c, h - 2 * c, c }
-	well:ClearAllPoints()
-	well:SetPoint("TOPLEFT", ctx.content, "TOPLEFT", U(x), -U(top))
-	well:SetSize(U(w), U(h))
-	for row = 1, 3 do
-		for col = 1, 3 do
-			local t = well.parts[(row - 1) * 3 + col]
-			t:ClearAllPoints()
-			t:SetPoint("TOPLEFT", well, "TOPLEFT", U(xs[col]), -U(ys[row]))
-			t:SetSize(U(ws[col]), U(hs[row]))
-		end
-	end
-	well:Show()
 end

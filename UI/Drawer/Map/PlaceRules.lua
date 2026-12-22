@@ -1,32 +1,17 @@
--- Clean Quest Log: the quest's places in words, pure rules: an objective's verb and what the panel says for a picked
--- objective. Places come from Logic.MapPlaces (MapRules.lua).
+-- Clean Quest Log: a goal's place in words, pure rule: what the page says of a goal under the pointer
+-- (UI/Page/PageGoals.lua). Places come from Logic.MapPlaces (MapRules.lua).
 local _, ns = ...
 local Logic = ns.Logic
 
 ----------------------------------------
--- Words: an objective's verb, the panel's objective
+-- A goal's place
 ----------------------------------------
-function Logic.ObjVerb(o)
-	local t = Logic.Lower(o.goal and o.goal.text or "")
-	if t:find("destroy", 1, true) then
-		return "Destroy"
-	elseif t:find("slain", 1, true) or t:find("kill", 1, true) then
-		return "Kill"
+-- Where an objective of Logic.MapPlaces is: its zone, or "Inside <dungeon>"; nil when no place is known.
+function Logic.GoalWhere(o, zoneName)
+	if not zoneName or zoneName == "" then
+		return nil
+	elseif o.pts then
+		return zoneName
 	end
-	return ({ slay = "Kill", loot = "Collect", object = "Use" })[o.kind] or "Use"
-end
-
--- What the panel shows for a picked objective: { name, count, have, need, line ("Kill · Zone"), noPlace }.
-function Logic.ObjTray(o, zoneName)
-	local where
-	if o.pts then
-		where = zoneName or ""
-	elseif o.why == "inside" then
-		where = "Inside " .. (zoneName or "")
-	else
-		where = "Questie knows no places"
-	end
-	local g = o.goal
-	return { name = o.name, count = g and (g.have .. "/" .. g.need) or nil, have = g and g.have, need = g and g.need,
-		line = Logic.ObjVerb(o) .. " \194\183 " .. where, noPlace = not o.pts and o.why ~= "inside" }
+	return o.why == "inside" and "Inside " .. zoneName or nil
 end

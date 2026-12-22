@@ -1,9 +1,10 @@
 -- Clean Quest Log: the turn-in on Map mode's docked map (the turn-in click round, 14 Dec 2026). The page's turn-in
 -- line (ns.PickTurnin, UI/Drawer/Pane/DrawerSlide.lua) turns the map to the NPC's zone and marks the NPC there:
 --   the ping   Blizzard's map ping (MapPinPingTemplate rebuilt: L.mm.ping), on every click;
---   the glow   the game's POI glow under the NPC (added, warm), held while the turn-in stays picked, once it's ready.
+--   the glow   the game's POI glow under the NPC (added, warm), held while the turn-in stays picked, once it's ready;
+--   the note   before that, under the grey mark: how far the quest is ("Not finished: 7/12", Logic.TurninNote).
 -- Where: Questie's finisher pins for the quest on that map (read only: QuestieMap.questIdFrames), else the NPC's place
--- with the game's turn-in POI (solid grey, unglowed, till ready: the user, 16 Dec 2026). The game's PingQuestID /
+-- with the game's turn-in POI (solid grey, unglowed, its rings grey, till ready: the user, 16 and 22 Dec 2026). The game's PingQuestID /
 -- PingPin would taint the map (docs/decisions.md): never called; of WorldMapFrame only getters are read.
 -- A tracker click (ns.OpenQuest, or Swap's list opening a page; 16 Dec 2026): a pulse on each of Questie's icons for
 -- the quest (L.mm.ping.soft), or the full ping on its finishers once ready; where the game shows its own pin for it
@@ -18,11 +19,10 @@ local C = ns.C
 local P = { spots = {} } -- mode ("end" turn-in | "pulse"), sel, ui, x, y, ready, at, play (waits), shown, til
 ns.MapPing = P
 
-local EXPAND = "Interface\\Minimap\\UI-Minimap-Ping-Expand"
 local GLOW, DISC, MARK = "UI-QuestPoi-OuterGlow", "UI-QuestPoi-QuestNumber", "UI-QuestIcon-TurnIn-Normal"
 
 local root, driver -- our frame on the canvas; the OnUpdate's
-local pool = {} -- the spots' frames: { f, glowF, glow, glow2, ringF, rings, markF, disc, mark }
+local pool = {} -- the spots' frames: { f, glowF, glow, glow2, ringF, rings, markF, disc, mark, note, plate }
 
 ----------------------------------------
 -- The map's numbers (read only)
@@ -133,56 +133,6 @@ local function sub(parent)
 	return f
 end
 
--- The ping's rings (Blizzard's Expand ring; the smooth-pulse round, 17 Dec 2026): L.mm.ping.pulses textures `size`
--- wide on parent (each its own: they overlap), each one pulse: grown from near the spot, eased out, faded in, then
--- out evenly; each later one waits its turn. Also the map-icons question's cards (UI/Frame/MapAskArt.lua).
-function P.MakeRings(parent, size, layer)
-	local A, r = L.mm.ping, { tex = {}, anims = {} }
-	for i = 1, A.pulses do
-		local ring = parent:CreateTexture(nil, layer or "BACKGROUND")
-		ring:SetTexture(EXPAND)
-		ring:SetBlendMode("ADD")
-		ring:SetPoint("CENTER", parent, "CENTER", 0, 0)
-		ring:SetAlpha(0) -- seen only while its fades play
-		local g, at = ring:CreateAnimationGroup(), (i - 1) * (A.each + A.next)
-		local sc = g:CreateAnimation("Scale")
-		sc:SetScaleFrom(A.from, A.from)
-		sc:SetScaleTo(A.to, A.to)
-		sc:SetSmoothing("OUT")
-		sc:SetStartDelay(at)
-		sc:SetDuration(A.each)
-		for _, f in ipairs({ { 0, 1, 0, A.fadeIn }, { 1, 0, A.each * A.fadeAt, A.each * (1 - A.fadeAt) } }) do
-			local a = g:CreateAnimation("Alpha")
-			a:SetFromAlpha(f[1])
-			a:SetToAlpha(f[2])
-			a:SetStartDelay(at + f[3])
-			a:SetDuration(f[4])
-		end
-		r.tex[i], r.anims[i] = ring, g
-	end
-	function r:Play() -- from the start
-		for _, g in ipairs(self.anims) do
-			g:Stop()
-			g:Play()
-		end
-	end
-	function r:Stop()
-		for _, g in ipairs(self.anims) do
-			g:Stop()
-		end
-	end
-	function r:IsPlaying()
-		return self.anims[#self.anims]:IsPlaying() -- the last pulse ends last
-	end
-	function r:SetSize(w)
-		for _, t in ipairs(self.tex) do
-			t:SetSize(w, w)
-		end
-	end
-	r:SetSize(size)
-	return r
-end
-
 local function spot(i)
 	local s = pool[i]
 	if s then
@@ -190,8 +140,8 @@ local function spot(i)
 	end
 	local A = L.mm.ping
 	s = { f = sub(root) }
-	s.glowF, s.ringF, s.markF = sub(s.f), sub(s.f), sub(s.f)
-	for _, k in ipairs({ s.glowF, s.ringF, s.markF }) do
+	s.glowF, s.ringF, s.markF, s.noteF = sub(s.f), sub(s.f), sub(s.f), sub(s.f)
+	for _, k in ipairs({ s.glowF, s.ringF, s.markF, s.noteF }) do
 		k:SetAllPoints(s.f)
 	end
 	s.glow = s.glowF:CreateTexture(nil, "BACKGROUND")
@@ -216,6 +166,7 @@ local function spot(i)
 	s.mark:SetSize(A.mark, A.mark)
 	s.mark:SetPoint("CENTER", s.f, "CENTER", 0, 0)
 	s.rings = P.MakeRings(s.ringF, A.ring)
+	P.MakeNote(s)
 	pool[i] = s
 	P.pool = pool
 	return s
@@ -224,6 +175,17 @@ end
 ----------------------------------------
 -- Drawing
 ----------------------------------------
+-- What the selected quest is now, for its own turn-in's mark: it may be done, or failed, while marked.
+local function readQuest()
+	local q = P.quest and P.mode == "end" and ns.M and ns.M.byId[P.quest]
+	if q then
+		P.ready = q.ready or false
+		P.note, P.noteKind = ns.TurninNote(q)
+	elseif P.mode == "end" then
+		P.ready, P.note = false, nil -- who a chain step's page names
+	end
+end
+
 local function hideFrom(i)
 	for k = i, #pool do
 		local s = pool[k]
@@ -235,6 +197,7 @@ end
 -- Places the spots on child (w: the map) and plays the ping when one waits.
 local function draw(child, w)
 	local A = L.mm.ping
+	readQuest()
 	build(child)
 	root:Show()
 	local cw, ch = child:GetWidth(), child:GetHeight()
@@ -255,9 +218,12 @@ local function draw(child, w)
 		s.ringF:SetFrameLevel(pingLv)
 		s.markF:SetFrameLevel(pingLv + 1)
 		s.markF:SetShown(not p.pin) -- Questie's own pin marks it
-		s.glowF:SetShown(P.mode == "end" and (P.ready or p.pin)) -- not ready, or a pulse: none (the pick's is MapMarks')
+		s.glowF:SetShown(P.mode == "end" and P.ready) -- not ready, or a pulse: none (the pick's is MapMarks')
 		s.ringF:SetAlpha(o.str)
 		s.rings:SetSize(o.size)
+		s.rings:SetGrey(P.mode == "end" and not P.ready)
+		s.noteF:SetFrameLevel(pingLv + 1)
+		P.PlaceNote(s, p[1] / 100 * cw / k, p[2], cw / k)
 		s.disc:SetDesaturated(not P.ready)
 		s.mark:SetDesaturated(not P.ready)
 		s.f:Show()
@@ -324,15 +290,13 @@ local guardedTick = ns.Guard("map ping", P.Tick, stop) -- an error lets the mark
 -- Marks turn-in t ({ name, x, y, zoneID }) of the selected quest on map ui, and pings it once the map shows ui; who a
 -- chain step's page names (S.obj "from" or "to", DrawerSlide.lua) the same, at their place: Questie pins no such quest.
 function ns.PingTurnin(t, ui)
-	local S, Mo = ns.S, ns.M
+	local S = ns.S
 	if not (t and ui and S.sel) then
 		return false
 	end
-	local q = Mo and Mo.byId and Mo.byId[S.sel]
 	stop() -- a tracker click's pulse gives way
 	P.mode, P.sel, P.ui, P.x, P.y = "end", S.sel, ui, t.x, t.y
 	P.obj, P.quest = S.obj, S.obj == "end" and S.sel or nil
-	P.ready = q and q.ready and S.obj == "end" or false
 	P.at, P.play, P.shown = GetTime(), true, nil
 	driver = driver or CreateFrame("Frame")
 	P.driver = driver

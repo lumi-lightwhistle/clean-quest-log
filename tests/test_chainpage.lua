@@ -239,11 +239,11 @@ T.test("a clicked step stands on the page: its title, level and place, whether i
 	F.chainRows[4]:Click()
 	T.eq(ns.StepOnPage(), r)
 	T.eq(B.title:GetText(), r.title)
-	T.ok(B.stepLine:IsShown())
-	T.ok(B.stepLine:GetText():find("^Level " .. r.level), B.stepLine:GetText())
-	T.eq(B.stepState:GetText(), "Not yet")
-	rgb(B.stepState, C.stepNotYet)
-	local s, page = px(ns, B.stepState, F.pageContent), ns.Layout.ps
+	T.ok(B.level:IsShown())
+	T.ok(B.level:GetText():find("^Level " .. r.level), B.level:GetText())
+	T.eq(B.levelState:GetText(), "Not yet")
+	rgb(B.levelState, C.stepNotYet)
+	local s, page = px(ns, B.levelState, F.pageContent), ns.Layout.ps
 	T.near(s.x + s.w, (page.padL + page.contentW) * X, TOL, "at the text's right end")
 	T.eq(plain(F.chainBar.word), "Step 4 of 6", "the header says that step")
 	T.ok(F.chainBar.pick[1]:IsShown(), "and outlines it")
@@ -259,13 +259,13 @@ T.test("a clicked step stands on the page: its title, level and place, whether i
 	end
 	-- a done one
 	F.chainRows[1]:Click()
-	T.eq(B.stepState:GetText(), "Done")
-	rgb(B.stepState, C.stepDone)
+	T.eq(B.levelState:GetText(), "Done")
+	rgb(B.levelState, C.stepDone)
 	-- your own step: your quest's page back
 	F.chainRows[3]:Click()
 	T.eq(ns.StepOnPage(), nil)
 	T.eq(B.title:GetText(), "Flint Shadowmore")
-	T.eq(B.stepLine:IsShown(), false)
+	T.eq(B.levelState:GetText(), "Ready", "and its own word: this one can be handed in")
 	T.eq(F.pageArt._calls.SetDesaturation[1], 0, "the paper its own")
 	T.near((F.pageArt:GetVertexColor()), 1, 1e-6)
 	T.eq(F.stepBack:IsShown(), false)
@@ -380,8 +380,7 @@ T.test("a step's rewards: its XP and items; a choice, or \"One or more\" when th
 	WOW.items[5002] = { name = "Late Blade", quality = 2, icon = 133346, cached = true }
 	WOW.Fire("GET_ITEM_INFO_RECEIVED", 5002, true)
 	T.eq(F.pageEntry.choices[2].name, "Late Blade", "the page again on the event")
-	local cap = F.rwPin.B.caps[1]:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-	T.eq(cap, "ONE OR MORE OF 2", "no \"1 of 2\" when it may be more")
+	T.eq(F.rwPin.B.caps[1]:GetText(), "One or more of 2", "no \"1 of 2\" when it may be more")
 	ns.Snapshot.Details.cache[6187] = { id = 6187, final = true, rewards = { { itemID = 1, name = "A" } },
 		choices = { { itemID = 2, name = "B" }, { itemID = 3, name = "C" } } }
 	ns.RenderPage()

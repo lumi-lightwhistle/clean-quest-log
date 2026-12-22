@@ -516,7 +516,7 @@ T.test("reward icons take the game's modified click (Shift links, Ctrl tries on)
 	assert(ok, err)
 end)
 
-T.test("the game's swirl by a dungeon's place and a raid's, 1.4 x its box; the page's tag; the group icon for an elite", function()
+T.test("the game's swirl by a dungeon's place and a raid's, 1.4 x its box; the group icon for an elite", function()
 	local ns = open()
 	local K, L = ns.DrawerKit, ns.Layout
 	local b = K.MakeHead(ns.F.drawerContent)
@@ -533,7 +533,6 @@ T.test("the game's swirl by a dungeon's place and a raid's, 1.4 x its box; the p
 	K.FillHead(b, part(0), ns.F.drawerContent, 0, 0, 200, L.chainPlace.h)
 	T.eq(b.swirl:IsShown(), false, "a place outdoors: none")
 	T.near(px(ns, b.name).x, L.chainPlace.x * X, 0.01, "its name over the steps' titles")
-	T.eq(ns.PageChips({ tag = "Dungeon" })[1].icon, "Dungeon")
 	local tex = ns.frame:CreateTexture()
 	T.eq(ns.SetIcon(tex, "EliteIcon"), false, "the group icon: no swirl")
 	T.eq(tex:GetAtlas(), "questlog-questtypeicon-group", "the game's group icon")

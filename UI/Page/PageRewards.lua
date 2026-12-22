@@ -1,6 +1,5 @@
--- Clean Quest Log: the page's rewards. The rewards round's block (14 Dec 2026, ../CQL-session-prompts/33-rewards round
--- 3b): XP, money and one reputation medallion in a row under the heading, the choices as ink rows in a soft hollow, the
--- fixed items as ink rows under it (before it, Blizzard's plates in one column). Also the money text.
+-- Clean Quest Log: the page's rewards: XP, money and one reputation medallion in a row under the heading (the rewards
+-- round, 14 Dec 2026), the items in soft slots under them (PageSlots.lua). Also the money text.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -42,7 +41,7 @@ end
 ns.MoneyText = moneyText
 
 ----------------------------------------
--- The rewards round's block: one reputation medallion, its count and tooltip; ink rows; the soft hollow
+-- The medallions: XP, money and one for reputation, its count and tooltip
 ----------------------------------------
 local RW = L.rw
 local MEDIA = "Interface\\AddOns\\CleanQuestLog\\Media\\"
@@ -51,33 +50,6 @@ local REP_ICON = "Interface\\Icons\\Achievement_Reputation_01" -- the handshake
 
 local function signed(n)
 	return (n > 0 and "+" or "-") .. Logic.Fmt(math.abs(n))
-end
-
--- True when the tooltip has lines (a call can return without error and fill nothing while the item loads).
-local function filled() return not GameTooltip.NumLines or GameTooltip:NumLines() > 0 end
-
--- The game's tooltip on an item (as the reward cells show it): the quest log's, else the item's, else its name.
-local function itemTip(self)
-	local it = self.item
-	if not it then
-		return
-	end
-	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-	local ok = false
-	if GameTooltip.SetQuestLogItem and it.kind and it.index then
-		ok = pcall(GameTooltip.SetQuestLogItem, GameTooltip, it.kind, it.index, ns.S.sel) and filled()
-	end
-	if not ok and it.itemID and GameTooltip.SetItemByID then
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT") -- afresh: after an empty fill this client ignores what follows
-		ok = pcall(GameTooltip.SetItemByID, GameTooltip, it.itemID) and filled()
-	end
-	if not ok and it.name then
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		local qc = it.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[it.quality]
-		GameTooltip:SetText(it.name, qc and qc.r or 1, qc and qc.g or 1, qc and qc.b or 1)
-		ok = true
-	end
-	GameTooltip:SetShown(ok)
 end
 
 -- The reputation medallion's tooltip: every faction the quest moves, gains green, losses red.
@@ -152,124 +124,6 @@ function K.MAKE.medals(content)
 	return m
 end
 
--- An ink row: the icon with its quality ring (and red when the character can't use it) and the name in quality ink.
-function K.MAKE.inks(content)
-	local b = CreateFrame("Button", nil, content)
-	b.icon = b:CreateTexture(nil, "ARTWORK")
-	b.icon:SetSize(U(RW.icon), U(RW.icon))
-	b.icon:SetPoint("LEFT", b, "LEFT", 0, 0)
-	b.border = b:CreateTexture(nil, "OVERLAY")
-	b.border:SetTexture("Interface\\Common\\WhiteIconFrame")
-	b.border:SetAllPoints(b.icon)
-	b.name = ns.Text(b, RW.two, C.ink, nil, "OVERLAY", false)
-	b.name:SetWordWrap(true)
-	if b.name.SetMaxLines then
-		b.name:SetMaxLines(2)
-	end
-	b.name:SetPoint("LEFT", b.icon, "RIGHT", U(RW.nameL), 0)
-	b.count = ns.Text(b, L.type.small, { 1, 1, 1 })
-	b.count:SetJustifyH("RIGHT")
-	b.count:SetPoint("BOTTOMRIGHT", b.icon, "BOTTOMRIGHT", -U(RW.countR), U(RW.countB))
-	b:SetScript("OnEnter", itemTip)
-	b:SetScript("OnLeave", hideTip)
-	b:SetScript("OnHide", shutTip)
-	b:SetScript("OnClick", ns.ItemClick) -- Shift links, Ctrl tries on; a plain click does nothing
-	ns.ArmRightBack(b)
-	return b
-end
-
-function K.MAKE.caps(content)
-	return ns.Text(content, L.type.tag, C.rwCap, nil, "OVERLAY", false)
-end
-
--- The soft hollow: nine pieces of Media/RewardHollow (32 px corners of 128).
-function K.MAKE.hollows(content)
-	local h = CreateFrame("Frame", nil, content)
-	h.parts = {}
-	local cut = { 0, 32 / 128, 96 / 128, 1 }
-	for row = 1, 3 do
-		for col = 1, 3 do
-			local t = h:CreateTexture(nil, "BACKGROUND", nil, 1)
-			t:SetTexture(MEDIA .. "RewardHollow")
-			t:SetTexCoord(cut[col], cut[col + 1], cut[row], cut[row + 1])
-			h.parts[#h.parts + 1] = t
-		end
-	end
-	return h
-end
-
--- Lays the hollow's nine pieces over x, top, w, h (units, the hollow's own edge), its blur spilling past it.
-local function placeHollow(ctx, hol, x, top, w, h)
-	local s, c = RW.hollow.spill, RW.hollow.corner
-	local W, H = w + 2 * s, h + 2 * s
-	local xs, ws = { 0, c, W - c }, { c, W - 2 * c, c }
-	local ys, hs = { 0, c, H - c }, { c, H - 2 * c, c }
-	hol:ClearAllPoints()
-	hol:SetPoint("TOPLEFT", ctx.content, "TOPLEFT", U(x - s), -U(top - s))
-	hol:SetSize(U(W), U(H))
-	for row = 1, 3 do
-		for col = 1, 3 do
-			local t = hol.parts[(row - 1) * 3 + col]
-			t:ClearAllPoints()
-			t:SetPoint("TOPLEFT", hol, "TOPLEFT", U(xs[col]), -U(ys[row]))
-			t:SetSize(U(ws[col]), U(hs[row]))
-		end
-	end
-	hol:Show()
-end
-
--- Ink rows from x, top: `cols` columns across w. Returns the height.
-local function inkRows(ctx, x, top, w, items, cols)
-	local cw = cols == 1 and w or (w - RW.gx) / cols
-	local size = cols == 1 and RW.one or RW.two
-	local rowH = RW.icon
-	for n, it in ipairs(items) do
-		local b = K.Next(ctx, "inks")
-		local col, row = (n - 1) % cols, floor((n - 1) / cols)
-		b:SetSize(U(cw), U(rowH))
-		b:ClearAllPoints()
-		b:SetPoint("TOPLEFT", ctx.content, "TOPLEFT", U(x + col * (cw + RW.gx)), -U(top + row * (rowH + RW.gy)))
-		b.item = it
-		b.icon:SetTexture(it.texture or "Interface\\Icons\\INV_Misc_QuestionMark")
-		if it.usable == false then
-			b.icon:SetVertexColor(C.rwCantUse[1], C.rwCantUse[2], C.rwCantUse[3])
-		else
-			b.icon:SetVertexColor(1, 1, 1)
-		end
-		local q = it.quality
-		local qc = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
-		if qc and q >= 2 then
-			b.border:SetVertexColor(qc.r, qc.g, qc.b)
-			b.border:Show()
-		else
-			b.border:Hide()
-		end
-		ns.SetFontSize(b.name, size)
-		local qi = ctx.lite and C.qualityLite or C.qualityInk -- on the plate (PagePlate.lua), the game's bright colours
-		K.Ink(b.name, ctx.lite, qi[q or 1] or qi[1])
-		b.name:SetWidth(U(cw - RW.icon - RW.nameL))
-		b.name:SetText(it.name or "")
-		b.count:SetText((it.count or 1) > 1 and tostring(it.count) or "")
-		b:Show()
-		retip(b)
-	end
-	local rows = math.ceil(#items / cols)
-	return rows * rowH + (rows - 1) * RW.gy
-end
-
--- The small-caps label, "CHOOSE ONE · 1 of N" (the 1 of N softer; no n: the words alone), then " · " and `more` (the
--- compact strip's "ALSO 2"); returns its height.
-local function capLabel(ctx, x, top, text, n, more, on)
-	local fs = K.Ink(K.Next(ctx, "caps"), ctx.lite, ctx.lite and C.rwPlateCap or C.rwCap) -- on the plate, gold
-	fs:SetParent(on or ctx.content) -- on the hollow inside it, above its shading
-	local tail = n and (" |cff" .. K.Hex(ctx.lite and C.rwPlateSoft or C.rwCapSoft) .. "\194\183 1 of " .. n .. "|r") or ""
-	fs:SetText(string.upper(text) .. tail .. (more and ("  \194\183  " .. string.upper(more)) or ""))
-	fs:ClearAllPoints()
-	fs:SetPoint("TOPLEFT", ctx.content, "TOPLEFT", U(x), -U(top + (RW.cap - L.type.tag) / 2))
-	fs:Show()
-	return RW.cap
-end
-
 -- The medallions: XP, money, then one for reputation however many factions (the biggest gain shown, the count on its
 -- badge, every faction in its tooltip). Each from the pool, filled, not yet placed: { m, w } with w its width (units).
 local function medalList(ctx, s)
@@ -328,26 +182,6 @@ local function medalRow(ctx, top, s)
 	return layMedals(ctx, medalList(ctx, s), ctx.x0, top, ctx.W)
 end
 
--- The choices: the hollow flush with the heading, the label and two columns of ink rows inside.
-local function hollowBlock(ctx, top, items)
-	local H, place = RW.hollow, ctx.lite and K.PlaceWell or placeHollow -- on the plate, a gold-edged well (PagePlate.lua)
-	local pad = ctx.lite and RW.pin.well or H -- its own room above and below inside it
-	local x, w = ctx.x0 + H.side, ctx.W - 2 * H.side
-	local hol, some = K.Next(ctx, ctx.lite and "wells" or "hollows"), ctx.e.some
-	local h = pad.top + capLabel(ctx, x, top + pad.top, some or "Choose one", not some and #items, nil, hol) + RW.capMb
-	h = h + inkRows(ctx, x, top + h, w, items, 2) + pad.bottom
-	place(ctx, hol, ctx.x0, top, ctx.W, h)
-	return h
-end
-
-local function alsoLabel(ctx, top)
-	return capLabel(ctx, ctx.x0, top, "Also")
-end
-
-local function fixedRows(ctx, top, items)
-	return inkRows(ctx, ctx.x0, top, ctx.W, items, #items == 1 and 1 or 2)
-end
-
 -- False for a header-only faction ("Alliance" shares every capital): TrayLists.lua's K.RealFaction (kits stay apart).
 local function realFaction(id)
 	local R = rawget(_G, "C_Reputation")
@@ -358,15 +192,17 @@ local function realFaction(id)
 	return not (ok and d and d.isHeader and not d.isHeaderWithRep)
 end
 
--- Shared with the pinned block (UI/Page/PageRewardsPin.lua), which lays the same parts out in its own frame.
-K.RwHollow, K.RwAlso, K.RwFixed, K.RwCap, K.ItemTip, K.HideTip, K.Retip, K.ShutTip = hollowBlock, alsoLabel, fixedRows,
-	capLabel, itemTip, hideTip, retip, shutTip
+-- Shared with the items' own buttons (PageSlots.lua).
+K.HideTip, K.Retip, K.ShutTip = hideTip, retip, shutTip
 
 -- The block: pinned at the page's foot (always since 17 Dec 2026; K.PinRewards says what it pinned), else (a block that
 -- fits no step, or the items the pin left out) in the page's flow under a Rewards heading.
 function K.AddRewards(ctx)
 	local q, e = ctx.q, ctx.e
 	local choices, rewards = e.choices or {}, e.rewards or {}
+	if #choices == 1 and not e.some then -- one to "choose" is no choice: you get it, as the game's own log says
+		choices, rewards = {}, { choices[1], unpack(rewards) }
+	end
 	local xp, money = q.xp or 0, e.money or 0
 	local Q = ns.Questie
 	local rep = {}
@@ -389,12 +225,12 @@ function K.AddRewards(ctx)
 		K.Add(ctx, 0, RW.medal.mb, medalRow, "medals", s)
 	end
 	if #choices > 0 then
-		K.Add(ctx, 0, RW.also, hollowBlock, "hollow", choices)
+		K.Add(ctx, 0, RW.also, K.RwGroup, "group", choices)
 		if #rewards > 0 then
-			K.Add(ctx, 0, RW.capMb, alsoLabel, "label")
+			K.Add(ctx, 0, RW.label.mb, K.RwAlso, "label")
 		end
 	end
 	if #rewards > 0 then
-		K.Add(ctx, 0, L.block.grid.mb, fixedRows, "grid", rewards)
+		K.Add(ctx, 0, L.block.grid.mb, K.RwFixed, "grid", rewards)
 	end
 end

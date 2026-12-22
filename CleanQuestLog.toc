@@ -13,12 +13,14 @@ Core\Core.lua
 Core\State.lua
 Core\Type.lua
 Core\Layout.lua
+Core\Layout\Rewards.lua
 Core\Layout\Drawer.lua
 Core\Widths.lua
 Core\Layout\MapMode.lua
 Core\Layout\MapLooks.lua
 Core\Layout\Settings.lua
 Core\Colors.lua
+Core\ColorsRewards.lua
 Core\Widgets.lua
 Core\Scroll.lua
 Core\Rules.lua
@@ -64,6 +66,7 @@ UI\Frame\MapDockOnce.lua
 UI\Frame\MapDockSolid.lua
 UI\Frame\MapMarks.lua
 UI\Frame\MapPing.lua
+UI\Frame\MapPingParts.lua
 UI\Frame\MapDim.lua
 UI\Frame\MapClick.lua
 UI\Frame\MapAskArt.lua
@@ -84,10 +87,12 @@ UI\Page\PageRules.lua
 UI\Page\PagePane.lua
 UI\Page\PageRender.lua
 UI\Page\PageBlocks.lua
+UI\Page\PageGoals.lua
 UI\Page\PageLinks.lua
 UI\Page\PageChain.lua
 UI\Page\PageStep.lua
 UI\Page\PageRewards.lua
+UI\Page\PageSlots.lua
 UI\Page\PageRewardsPin.lua
 UI\Page\PagePlate.lua
 UI\Page\PageInk.lua

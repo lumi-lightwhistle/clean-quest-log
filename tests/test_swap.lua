@@ -211,7 +211,7 @@ T.test("swap: a right-click anywhere on the quest's side goes Back, its children
 	T.eq(ns.SwapView(), "page")
 	local B = F.pageBlocks
 	local kids = { turnin = B.metaBtn, chain = F.chainBar, abandon = F.abandon, track = F.track, share = F.share }
-	for _, key in ipairs({ "inks", "rwIcons", "medals" }) do -- the rewards' makers (the stub's quest has none)
+	for _, key in ipairs({ "slots", "rwIcons", "medals" }) do -- the rewards' makers (the stub's quest has none)
 		local b = ns.PageKit.MAKE[key](F.pageContent)
 		b:EnableMouse(true) -- a medallion takes the mouse with a tooltip (reputation)
 		kids[key] = b

@@ -5,11 +5,7 @@ local _, ns = ...
 
 local TY = ns.Type
 local L = ns.Layout
-
--- A size of the approved picture (its screen pixels, 1.8 a unit), in units.
-local function px(n)
-	return n / 1.8
-end
+local px = ns.Px
 
 ----------------------------------------
 -- The quest chain's header on the page (UI/Page/PageChain.lua) and the panel's title: one band

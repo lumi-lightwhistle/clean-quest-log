@@ -1,7 +1,7 @@
 # Decisions: the quest page's rewards
 
-The rewards on the quest page, word for word: the medallions, the ink rows and the hollow, the pinned block and its
-step-down, its plate, and the reputation medallion.
+The rewards on the quest page, word for word: the medallions, the items' slots (the last section: they replaced the ink
+rows, the hollow and the well of the sections before it), the pinned block and its step-down, its plate, the reputation.
 
 ## The test-and-fix pass (12 Dec 2026; `..\CQL-session-prompts\18-test-and-polish\ingame-test-and-fixes.md`)
 Superseded parts: `docs/history/decisions-archive.md`, The test-and-fix pass (item 5, the reward plates: replaced by The rewards block).
@@ -15,13 +15,8 @@ and also the reward below ... a wee bit of padding for the inside".
   beside it) in a row under the heading's rule, wrapping when the row is full. Reputation is ONE medallion however many
   factions ("can be 5 or even 6 ... long names"): the biggest gain (or the smallest loss) as its figure, the count on a
   badge (`Media/CountBadge`) when more than one, every faction in its tooltip (gains green, losses red).
-- Choices: two columns of ink rows (a 28 icon with its quality ring, red when unusable; the name in quality ink, two
-  lines at most) under "CHOOSE ONE · 1 of N" in small caps, in the soft hollow (`Media/RewardHollow`, nine-sliced, the
-  playground's "hollow2" made in `tools/make_art.py`): its edge on the page's edges, 9.6 / 10.6 of room inside.
-- Fixed items: ink rows under the hollow ("ALSO" when there are choices); a lone one takes the full width.
 - No chosen-reward glow or picking: the log is read-only ("we're never going to be accepting in here").
-- The old plates and cells (`K.MakeReward`, `K.MakePlate`, pools labels / cells / plates) are gone; Blizzard's block
-  (`PageRewardsBz.lua`) kept its own slots until it went (One style, always pinned, 17 Dec 2026).
+Superseded parts: `docs/history/decisions-archive.md`, The rewards before the soft slots.
 
 ## The rewards pinned, bigger medallions (14 Dec 2026)
 From the playground `CQL-session-prompts/35-rewards-pin` (artifact "CQL rewards pinned"). The user: "go with recommended,
@@ -78,10 +73,8 @@ Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigge
   block slid 30 units past the page's right edge, over the window's border, where the text stays inside its scroll
   area's clip. Now F.rwPin sits in its own clip frame (child of F.page, SetClipsChildren, placed where the block rests),
   so it is cut at the page's edge like the text. Checked in game at 10x slow: both cut at the edge; tooltips still open.
-- Codex's reviews (the rewards round's six, this build's two): with the medallions alone pinned, "Rewards" stays with
-  the items in the flow (one heading); header-only factions left out of the rep medallion; an empty item tooltip falls
-  back to the item, then its name; a pooled part's open tooltip follows a re-render or shuts when it hides; the rep
-  medallion's hit area takes in its figure and badge; "CHOOSE ONE" drawn on the hollow, above its shading.
+- From the reviews: with the medallions alone pinned, "Rewards" stays with the items in the flow (one heading);
+  header-only factions left out of the rep medallion; an empty item tooltip falls back to the item, then its name.
 - Checked in game 15 Dec (Worgen in the Woods, faked items): Swap pins the full block (2 choices + 1) or the compact
   strip (10 + 2); the split's least page pins the medallions alone, its most the strip; the badge reads 4 (Alliance
   out); the figure's hover opens the rep tooltip. Found there: after SetItemByID on an item the client lacks, the
@@ -99,19 +92,29 @@ setting (Blizzard, With chain): remove, ours only / Keep in view: remove, always
   tests. Old saves load clean: both keys dropped (`Settings/Settings.lua` migrate); a Blizzard or flow save shows ours,
   pinned. The step-down still puts a block that fits no pinned step into the text.
 - The Reputation medallion switch is greyed only without Questie (its source) now.
-- The choose-one well on the plate: its corners rounded 4 units (7.2 px at 4K; the mock rounded 3). Its fill, shades
-  and gold edge are baked into `Media/RewardWell` (`tools/make_art.py` `reward_well`), drawn nine-sliced (12 px
-  corners) in `PagePlate.lua`, as the soft hollow is; a stretched mask would bend the curve.
 - The spacing (asked: "equal spacing top and bottom" in every case, then every vertical gap shown with options; picked
   from the playground's "Spacing", Balanced with the divider-to-loot gap 8.5). Seen: room above and below 9 (was 8.5
   and 19.6), the heading's line (or a count's badge) to the divider 5 (was 3), the divider to the loot 8.5 (was 6),
-  "Rewards" to medallions under it 5 (was 6), the well's room above CHOOSE ONE and under its last row 9 (was 10.56),
-  the strip's label to its icons 4 (was 3); label to items 4, between rows 4, the well to ALSO 8 unchanged. Layout
-  `rw.pin` top 9.7, foot 9.4 (the gold edge's 0.7 and the bottom line's 0.4 over the seen 9), rule, loot, drop,
-  `well.top`/`bottom`, capGap; the text's own hollow keeps `rw.hollow` and the headings' gaps. The 1g 5s 90c case
+  "Rewards" to medallions under it 5 (was 6). Layout `rw.pin` top 9.7, foot 9.4 (the gold edge's 0.7 and the bottom
+  line's 0.4 over the seen 9), rule, loot, drop; the items' own gaps: the last section. The 1g 5s 90c case
   (XP, coins, rep with a count) fits beside "Rewards"; a 1-of-6 block with coins and rep pins whole (185 of 226).
 
-## Bigger item icons (round 39, 21 Dec 2026)
-The user: "The icons are a bit small ... increase them somewhat?" From 28 / 32 / 35 / 42 shown on a choose-one and a
-plain quest (https://claude.ai/artifact/3BRb6eugJ2MUNLURCgvvei), picked 32: `rw.icon` 32 (was 28), the compact
-strip's `rw.pin.icon` 27.4 (was 24), both 15 % up.
+## Soft slots, the choices grouped (round 44 part 3, 22 Dec 2026)
+From the approved picture (`page.md`, "The approved page"): "Rewards in soft slots, with the choose-one items grouped."
+- Each item in a soft slot (`PageSlots.lua`; 66 px high, corners 11), its icon rounded by the game's own mask
+  (`Interface\Common\common-iconmask`) in a ring of its quality's colour, a faint glow from green up; one the character
+  can't use red: ring, icon and name. The choices together in one soft box under "Choose 1 of 2", what you always get
+  under "Also"; labels as written at the body size, no small capitals.
+- The compact strip: two labelled sides with a line between them, each in the columns that keep it lowest
+  (`Logic.RwStrip`).
+- Gone: the ink rows, the soft hollow, the gold-edged well (their art and recipes too), "CHOOSE ONE · 1 of N · ALSO k".
+
+My calls: icons 30 (54 px) in a slot and 27.8 in the strip, as the picture (round 39's pick: 32 and 27.4, without the
+ring); names keep their sizes (10.5, a lone one 12), smaller than the picture's; the room above and below the block
+stays the 9 seen (17 Dec), the divider to the items is the picture's 6.7 (was 8.5); one single "choice" is shown as an item you get, as the game's log says it; on the
+parchment (a block too tall to pin) the slots are brown and have no glow. Not built: the picture's "You learn" spell row
+(not in the picks).
+
+In game 22 Dec 2026 (Game classic, Midnight): no item, one, 3 and 4 choices (some unusable);
+the box with "Also" and the strip with test items. Seen there, not this change's: the game sometimes says a quest has no
+choices when it has (`GetNumQuestLogChoices` 0, `HaveQuestRewardData` true; it varies by /reload).

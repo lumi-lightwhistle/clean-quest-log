@@ -684,3 +684,29 @@ From `docs/decisions/chain.md` (the rows):
 
 3. **The title's room** stays the mock's 52 (`L.chainRow.title.room`) and grows only when a long number and its icon
    would come within 4 (`L.chainRow.xp.clear`) of the title: the mock's room was set for "+N", not the icon.
+
+## The rewards before the soft slots (moved 22 Dec 2026)
+From `docs/decisions/page-rewards.md`: the ink rows, the hollow, the well and round 39's icon size, replaced by round 44
+part 3's slots.
+
+- Choices: two columns of ink rows (a 28 icon with its quality ring, red when unusable; the name in quality ink, two
+  lines at most) under "CHOOSE ONE · 1 of N" in small caps, in the soft hollow (`Media/RewardHollow`, nine-sliced, the
+  playground's "hollow2" made in `tools/make_art.py`): its edge on the page's edges, 9.6 / 10.6 of room inside.
+- Fixed items: ink rows under the hollow ("ALSO" when there are choices); a lone one takes the full width.
+
+- The old plates and cells (`K.MakeReward`, `K.MakePlate`, pools labels / cells / plates) are gone; Blizzard's block
+  (`PageRewardsBz.lua`) kept its own slots until it went (One style, always pinned, 17 Dec 2026).
+
+- Codex's reviews (the rewards round's six, this build's two): with the medallions alone pinned, "Rewards" stays with
+  the items in the flow (one heading); header-only factions left out of the rep medallion; an empty item tooltip falls
+  back to the item, then its name; a pooled part's open tooltip follows a re-render or shuts when it hides; the rep
+  medallion's hit area takes in its figure and badge; "CHOOSE ONE" drawn on the hollow, above its shading.
+
+- The choose-one well on the plate: its corners rounded 4 units (7.2 px at 4K; the mock rounded 3). Its fill, shades
+  and gold edge are baked into `Media/RewardWell` (`tools/make_art.py` `reward_well`), drawn nine-sliced (12 px
+  corners) in `PagePlate.lua`, as the soft hollow is; a stretched mask would bend the curve.
+
+## Bigger item icons (round 39, 21 Dec 2026)
+The user: "The icons are a bit small ... increase them somewhat?" From 28 / 32 / 35 / 42 shown on a choose-one and a
+plain quest (https://claude.ai/artifact/3BRb6eugJ2MUNLURCgvvei), picked 32: `rw.icon` 32 (was 28), the compact
+strip's `rw.pin.icon` 27.4 (was 24), both 15 % up.

@@ -575,6 +575,20 @@ T.test("the turn-in line: the NPC pinged the game's way, its glow kept; browsed 
 	T.eq(sp.disc:GetAtlas(), "UI-QuestPoi-QuestNumber")
 	T.eq(sp.mark:GetAtlas(), "UI-QuestIcon-TurnIn-Normal")
 	T.eq(sp.disc._calls.SetDesaturated[1], true, "greyed: the quest isn't ready")
+	T.eq((sp.rings.tex[1]._calls.SetDesaturated or {})[1], true, "its rings grey too")
+	T.eq(sp.glowF:IsShown(), false, "and no light under it")
+	T.ok(sp.note:IsShown() and sp.plate.shown, "a note under it")
+	T.eq(sp.note:GetText(), (ns.Logic.TurninNote(ns.M.byId[92069])), "how far the quest is")
+	T.ok(sp.note:GetText():find("^Not finished"), sp.note:GetText())
+	local function noteAt(x) -- its middle from the mark's, the mark x from the left of a map 600 wide
+		ns.MapPing.PlaceNote(sp, x, 40, 600)
+		return select(4, sp.note:GetPoint(1)) - A.ring / 2
+	end
+	local half = sp.note:GetStringWidth() / 2 + A.note.padX
+	T.near(noteAt(300), 0, 0.01, "under the mark")
+	T.near(noteAt(10), half + A.note.side - 10, 0.01, "in from the map's left side, whole")
+	T.near(noteAt(590), 10 - half - A.note.side, 0.01, "and from its right")
+	noteAt(300)
 	T.near(sp.f:GetScale(), A.pin / 0.7, 0.0001, "the ping pin's scale: its size kept at any zoom")
 	T.eq(sp.markF:GetFrameLevel(), sp.ringF:GetFrameLevel() + 1, "the POI over the ping")
 	T.ok(sp.glowF:GetFrameLevel() < sp.ringF:GetFrameLevel(), "the glow under")
@@ -646,7 +660,12 @@ T.test("Questie's finisher pins: the ping on each (read only), no POI of ours; i
 	T.near(s[2].y, 30 / 100 * CH, 0.01)
 	T.eq(s[1].mark or s[2].mark, false, "Questie's own pins mark them: no POI of ours")
 	T.ok(s[1].ping and s[2].ping, "both pinged")
-	T.ok(ns.MapPing.pool[1].glowF:IsShown(), "on Questie's finisher pin (ready): the glow")
+	T.eq(ns.MapPing.pool[1].glowF:IsShown(), false, "the log says unfinished: no glow, whatever Questie shows")
+	T.ok(ns.MapPing.pool[1].note:IsVisible(), "and the note says why under Questie's own mark")
+	WOW.quests[92069].complete = true
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.Advance(1)
+	T.ok(ns.MapPing.pool[1].glowF:IsShown(), "finished: the glow")
 	T.ok(read > 0, "Questie's frames read")
 	T.eq(_G.QuestieFrame901:GetScale(), 1, "Questie's pin untouched")
 	QuestieLoader.ImportModule = old

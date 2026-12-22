@@ -513,65 +513,6 @@ def soft_shadow(n=32):
     return down(img)
 
 
-def reward_hollow(n=128, margin=4):
-    """The rewards round's "soft hollow, deeper" (14 Dec 2026, ../CQL-session-prompts/33-rewards, the playground's
-    .tray.tg-hollow2): the paper pressed into a shallow hollow behind the choices. A rounded box (r 10 px) filling the
-    texture less `margin` px of blur spill: a floor rgba(96,56,18,.25), an inset shadow 6 px 8 px 13 px
-    rgba(62,34,8,.42) and an inset light -2 px -3 px 7 px rgba(255,236,192,.38), all blurred 1.6 px, at the screen's
-    1.8 px a unit. Drawn nine-sliced: 32 px corners (margin included), the edges and middle stretched."""
-    m = n * SS
-    y, x = (np.mgrid[0:m, 0:m] + 0.5) / SS
-    b0, b1 = margin, n - margin
-
-    def box(dx=0.0, dy=0.0):
-        return cover(rrect_sdf(x - dx, y - dy, b0, b0, b1, b1, 10.0) * SS)
-
-    inside = box()
-
-    def inset(dx, dy, blur_px, rgb, alpha):
-        # CSS inset shadow: the colour everywhere outside the box moved by (dx, dy), blurred (sigma = blur / 2), kept inside
-        outside = 1.0 - box(dx, dy)
-        a = blur(outside, blur_px / 2 * SS, blur_px / 2 * SS) * inside * alpha
-        return rgb, a
-
-    layers = [(hexrgb("603812"), inside * 0.25), inset(6, 8, 13, hexrgb("3e2208"), 0.42),
-              inset(-2, -3, 7, hexrgb("ffecc0"), 0.38)]
-    pre = np.zeros((m, m, 4))
-    for rgb, a in layers:  # "over", premultiplied
-        pre[..., :3] = pre[..., :3] * (1 - a[..., None]) + np.array(rgb)[None, None, :] * a[..., None]
-        pre[..., 3] = pre[..., 3] * (1 - a) + a
-    for c in range(4):
-        pre[..., c] = blur(pre[..., c], 1.6 * SS, 1.6 * SS)
-    a = pre[..., 3:4]
-    img = np.concatenate([np.where(a > 1e-6, pre[..., :3] / np.maximum(a, 1e-6), 0.0), a], axis=2)
-    return down(img)
-
-
-def reward_well(n=32, r=4.0):
-    """The choose-one well on the pinned rewards' plate (the dividers round's "Plate", 15 Dec 2026; its corners rounded
-    4, the user's pick, docs/decisions/page-rewards.md, 17 Dec 2026): what PagePlate.lua drew in colour
-    textures, its corners now rounded r units. A faint light fill rgba(255,226,160,.07); a shade 5.6 units under its top
-    (black .28 to clear) and 3 along each side (black .175 to clear); a 0.6 gold edge rgba(230,191,108,.45) inside its
-    border, all inside the rounded box, at the screen's 1.8 px a unit. Drawn nine-sliced: 12 px corners (6.67 units:
-    the radius and the top shade inside them), the edges and middle stretched."""
-    m, k = n * SS, 1.8
-    y, x = (np.mgrid[0:m, 0:m] + 0.5) / SS / k  # units from the texture's top-left
-    size = n / k
-    d = rrect_sdf(x, y, 0.0, 0.0, size, size, r)
-    inside = cover(d)
-    top = np.clip(1 - y / 5.6, 0, 1) * 0.28
-    side = (np.clip(1 - x / 3.0, 0, 1) + np.clip(1 - (size - x) / 3.0, 0, 1)) * 0.175
-    layers = [(hexrgb("ffe2a0"), inside * 0.07), ((0, 0, 0), inside * top), ((0, 0, 0), inside * np.minimum(side, 1)),
-              (hexrgb("e6bf6c"), inside * (d > -0.6) * 0.45)]
-    pre = np.zeros((m, m, 4))
-    for rgb, a in layers:  # "over", premultiplied
-        pre[..., :3] = pre[..., :3] * (1 - a[..., None]) + np.array(rgb, dtype=float)[None, None, :] * a[..., None]
-        pre[..., 3] = pre[..., 3] * (1 - a) + a
-    a = pre[..., 3:4]
-    img = np.concatenate([np.where(a > 1e-6, pre[..., :3] / np.maximum(a, 1e-6), 0.0), a], axis=2)
-    return down(img)
-
-
 def chevron(size=32):
     """The chain header's arrow (round 44 part 2, 22 Dec 2026, docs/decisions/chain-panel.md): a plain ">" 8 x 14 px,
     2.2 px strokes with round ends, in the middle of its texture (UI/Page/PageChain.lua turns it), white."""
@@ -764,8 +705,6 @@ TEXTURES = {
     "GlyphLock": (lambda: lock_glyph(False), 64, 64),
     "GlyphUnlock": (lambda: lock_glyph(True), 64, 64),
     "SoftShadow": (soft_shadow, 32, 32),
-    "RewardHollow": (reward_hollow, 128, 128),
-    "RewardWell": (reward_well, 32, 32),
     "Chevron": (chevron, 32, 32),
     "MedalRing": (medal_ring, 64, 64),
     "CountBadge": (count_badge, 64, 64),

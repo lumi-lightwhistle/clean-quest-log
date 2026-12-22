@@ -104,7 +104,7 @@ T.test("ink rules under the title: a hairline the full width, 4 under it; the bl
 		near(b.w, L.ps.contentW, id .. " the full width")
 		near(b.y, top + bl.title.top + th + L.rules.gap, id .. " 4 under the title")
 		local nxt = bl[2]
-		local gap = nxt.kind == "chips" and L.block.chips.mt or 0
+		local gap = nxt.kind == "level" and L.block.level.mt or 0
 		near(nxt.top, bl.title.top + bl.title.h + gap, id .. " the " .. nxt.kind .. " under it")
 	end
 end)
@@ -162,7 +162,7 @@ T.test("drop cap: the objective's first letter across two lines, the words besid
 	local top = pageTop(ns)
 	local p0 = D["div#ps>p:0"]
 	local stt = D["div#ps>div.stt:1"]
-	near(ob.top - (bl.chips.top + bl.chips.h), L.block.chips.mb, "the paragraph the chips' gap under them")
+	near(ob.top - (bl.level.top + bl.level.h), L.block.level.mb, "the paragraph its gap under the level line")
 	local lh, size = ns.Type.adv.reading, ns.Type.reading
 	T.eq(P.cap:GetText(), "T")
 	T.eq(P.objective:IsShown(), false, "the plain paragraph hidden")

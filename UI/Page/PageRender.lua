@@ -17,7 +17,7 @@ end
 
 -- The fixed blocks (not pooled) start hidden; a place shows what it uses.
 local function hideFixed(B)
-	for _, key in ipairs({ "title", "objective", "giver", "stepLine", "stepState" }) do
+	for _, key in ipairs({ "title", "level", "levelState", "levelIcon", "levelReady", "objective", "headCount", "giver" }) do
 		B[key]:Hide()
 	end
 	K.HideLinks(B)
@@ -70,14 +70,15 @@ local function addBlocks(ctx)
 	ctx.capFree = ns.Idea("dropcap")
 	K.AddTitle(ctx)
 	if ctx.step then
-		K.AddStepLine(ctx)
-		K.AddGoals(ctx)
+		K.AddStepLevel(ctx)
+		K.AddObjective(ctx)
 		K.AddGiver(ctx)
 		K.AddRewards(ctx)
 		return
 	end
-	K.AddChips(ctx)
+	K.AddLevel(ctx)
 	ctx.turnin = ns.Questie.Turnin(ctx.q.id) -- in the objective's words (PageLinks.lua)
+	K.AddObjective(ctx)
 	K.AddGoals(ctx)
 	K.AddDescription(ctx)
 	K.AddRewards(ctx)
@@ -115,6 +116,9 @@ function ns.RenderPage(reset, fade)
 		F.pageFor = "step " .. step.id
 	else
 		ctx.e, reset = openEntry(q, D, reset)
+	end
+	if reset then
+		S.goalsOpen = nil -- a page opens with its finished goals folded (PageGoals.lua)
 	end
 	F.pageStep = step and step.id or nil
 	F.pageEntry = ctx.e

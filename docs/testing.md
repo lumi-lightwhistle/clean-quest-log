@@ -7,6 +7,7 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 | Change | Offline | In game |
 |---|---|---|
 | A pure rule (an area's `*Rules.lua`) | its suite (list, xp, chainpanel, maprules, chain), a test that fails first | a look |
+| `PageGoals`, `PageSlots`, `PageRewards*` | questpage, looks | goals; a choice |
 | Page stacking (`ns.RenderPage`'s loop, the `K.Add` margins) | pagefx, turnin, golden (stack covers only `Logic.Stack`) | a page with goals and rewards |
 | A box or size (`Core/Layout.lua`, `Layout/`, `Widths.lua`, `Type.lua`) | layout, mapmode, the area's suite | a zoom; `/cql check` |
 | A colour, a texture or art | `make_art.py --check`; `media_usage.py` | a look; new TGAs: `AGENTS.md` step 4 |
@@ -51,6 +52,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | chainpanel | the chain's Rewards view and foot, their rules |
 | chainpage | the page's chain header, a chain step on the page |
 | check | `/cql check` and `/cql check <questID>` offline, in pixels |
+| questpage | level line, goals, a turn-in's note, slots |
 | details | text and rewards cached only when confirmed and named; combat |
 | ideas | each idea's switch, live switching, every off state |
 | focus | quest icon, tick box: clicks, watch limit (else 25), a held watch, menu |
@@ -60,16 +62,16 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | layout | `Core/Layout.lua`'s boxes after login against the mock's (Map mode's moves: mapmode) |
 | list, here | search, All, counts, empty and no-match rows, closed zones, Ready; zone first |
 | colours | the looks: rules, saving, a live change; the Colours page |
-| looks | Map mode's Blizzard bars, old saves' details; our rewards pinned (flow only when no step fits), the well |
+| looks | old saves; rewards pinned or not |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |
 | mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, combat, locked or not |
-| marks | the docked map: Questie / Blizzard / Both, no doubling, zone; a map click opens its quest |
+| marks | the docked map: whose marks, no doubling, zone; a map click opens its quest |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
 | mapchoice | the map-icons question: who is asked, a pick's three writes, other characters, Choose again |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
 | maprules | the quest's places, pure: goals to objectives, zones; which quest a map click opens |
 | options | the settings window: pages, rows save and redraw, greyed rows, Reset, Esc, the light |
-| pagefx | ink rules and the drop cap against the mock |
+| pagefx | ink rules, drop cap |
 | redirect | each way into the game's log opens this window, map docked, panel parked |
 | select | Up / Down, reveal, clicks, the wheel, OpenQuest, the tabs, the fold button |
 | snapshot | grouping, ready, counts, ready XP, tags, goals, the membership report |

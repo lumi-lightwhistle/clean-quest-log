@@ -80,3 +80,28 @@ meets the page's foot (the page 446, was 435) and its foot the footer's seam.
   meets the bar.
 - A greyed third keeps the lit art's gold top and bottom rims (the user: grey ones made Share look "lost a pixel in
   height"): strips of the enabled atlas's own edge rows over it (`L.buttons.rim`).
+
+## The approved page: level line, goals, folds (round 44 part 3, 22 Dec 2026)
+From Iteration 8 of https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR ("Quest log polish"), approved 22 Dec 2026. The
+picks: a level and zone line under the title; "Objectives" as its own heading with its count; the map's icons in front
+of the goals as the hint; 22 above them, 4 between, 24 below (picture pixels, 1.8 a unit); from six goals on the
+finished ones fold away; an unfinished quest's mark grey with a note saying why, never as if ready. Kept: the font
+sizes, "(Complete)", the drop cap, the parchment.
+- **The line** (`K.AddLevelLine`, `PageBlocks.lua`): "Level 59 · Dungeon · Blackrock Depths", its kind's icon before
+  it, "Ready" with the game's "?" or "Failed" at its right. It replaces the chips and the step page's own line.
+- **The goals** (`PageGoals.lua`): the icon Questie marks each with (its own, as a speech bubble for someone to talk to,
+  else its kind's: `Q.KindIcon`, the player's choice of it), a dot when no place is known, a tick when done. Under the
+  pointer a goal with a known place lights edge to edge and a tooltip beside the page says where (at the pointer it hid
+  the goal's count); nothing to click or pin (the map's own highlight is part 5).
+- **The fold**: "5 finished" and an arrow under the goals still to do; a click opens it, a new page opens folded.
+- **The note** (`Logic.TurninNote`): "Not finished: 7/12", "Not finished: 1 of 3 goals", "Failed. Abandon it and
+  start again"; under the map's grey mark and in the turn-in link's tooltip.
+
+My calls (not in the picture, or against it): where the line is too long for the zone, the kind's word goes first (its
+icon stays): "Level 54 · Blackrock Depths"; a lone finished goal doesn't fold (a row for a row saves nothing); one
+goal reads "Objective" with no count; goals wrap instead of being cut, so a count never hides; a goal without a known
+place takes no pointer; the mark's rings are grey too, and it has no glow even where Questie already shows its "?";
+the map's full label under the mark waits for part 5; the heading's gap is 24 px (13.3) everywhere, was 14.
+
+In game 22 Dec 2026 (Game classic, Midnight, Slate): no goals, one, two, three done, the fold opened (test goals: no
+quest in the log had six), the hover, the grey mark and its note.

@@ -14,7 +14,7 @@ local _, ns = ...
 --   pick, obj, mapZ           ns.SetPick only (UI/Drawer/Pane/DrawerSlide.lua): the picked chain step, on the page; who
 --                             is marked on the map ("end": your turn-in; "from", "to": the picked step's giver, taker);
 --                             the zone the map was turned to
---   pageOff                   UI/Page (the page's scroll)
+--   pageOff, goalsOpen        UI/Page (the page's scroll; the finished goals unfolded, PageGoals.lua)
 --   mmTab                     UI/Frame/MapChain.lua (Map mode's page tab: "quest" or "chain")
 --   swapOpen                  UI/Frame/Swap.lua (Swap: true while the picked quest's page stands in the list's place)
 -- Saved variables (ns.db, ns.cdb) are Settings/'s; the model ns.M is Data/Snapshot's.

@@ -16,11 +16,11 @@ local K = ns.PageKit
 local U = ns.U
 
 local RW, PN = L.rw, L.rw.pin
-local max = math.max
+local max, floor = math.max, math.floor
 
 ----------------------------------------
 -- The pinned frame: the heading and its rule, the compact strip's divider, its own pools (on the plate: the writing
--- light, the rule old gold, the divider the small caps' gold; soft rules, PageInk.lua)
+-- light, the rule old gold, the divider gold; soft rules, PageInk.lua)
 ----------------------------------------
 local function pinFrame()
 	local f = F.rwPin
@@ -41,90 +41,28 @@ local function pinFrame()
 	f.rule, f.div = K.SoftRule(f, C.rwPlateRule, C.rwPlateRule[4]), K.SoftRule(f, C.rwPlateDiv, C.rwPlateDiv[4], true)
 	f.head = ns.Text(f, ns.PageText.head.size, C.rwPlateText, nil, "OVERLAY") -- with the game's dark shadow
 	f.head:SetText("Rewards")
-	f.B = { caps = {}, inks = {}, medals = {}, hollows = {}, rwIcons = {}, wells = {} }
+	f.B = { caps = {}, slots = {}, medals = {}, groups = {}, rwIcons = {} }
 	f:Hide()
 	return f
-end
-
--- The compact strip's icon: the item's icon with its quality ring (red when it can't be used), its count, its tooltip.
-function K.MAKE.rwIcons(content)
-	local b = CreateFrame("Button", nil, content)
-	b:SetSize(U(PN.icon), U(PN.icon))
-	b.icon = b:CreateTexture(nil, "ARTWORK")
-	b.icon:SetAllPoints(b)
-	b.border = b:CreateTexture(nil, "OVERLAY")
-	b.border:SetTexture("Interface\\Common\\WhiteIconFrame")
-	b.border:SetAllPoints(b)
-	b.count = ns.Text(b, L.type.small, { 1, 1, 1 })
-	b.count:SetJustifyH("RIGHT")
-	b.count:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -U(RW.countR), U(RW.countB))
-	b:SetScript("OnEnter", K.ItemTip)
-	b:SetScript("OnLeave", K.HideTip)
-	b:SetScript("OnHide", K.ShutTip)
-	b:SetScript("OnClick", ns.ItemClick) -- Shift links, Ctrl tries on; a plain click does nothing
-	ns.ArmRightBack(b) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
-	return b
-end
-
-local function fillIcon(b, it)
-	b.item = it
-	b.icon:SetTexture(it.texture or "Interface\\Icons\\INV_Misc_QuestionMark")
-	if it.usable == false then
-		b.icon:SetVertexColor(C.rwCantUse[1], C.rwCantUse[2], C.rwCantUse[3])
-	else
-		b.icon:SetVertexColor(1, 1, 1)
-	end
-	local q = it.quality
-	local qc = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
-	if qc and q >= 2 then
-		b.border:SetVertexColor(qc.r, qc.g, qc.b)
-		b.border:Show()
-	else
-		b.border:Hide()
-	end
-	b.count:SetText((it.count or 1) > 1 and tostring(it.count) or "")
-	K.Retip(b)
-end
-
-----------------------------------------
--- Heights (units), before anything is placed
-----------------------------------------
-local function itemsH(choices, rewards)
-	local h = 0
-	if #choices > 0 then
-		local H = PN.well
-		h = H.top + RW.cap + RW.capMb + H.bottom
-		h = h + math.ceil(#choices / 2) * RW.icon + (math.ceil(#choices / 2) - 1) * RW.gy
-		if #rewards > 0 then
-			h = h + RW.also + RW.cap + RW.capMb
-		end
-	end
-	if #rewards > 0 then
-		local cols = #rewards == 1 and 1 or 2
-		local rows = math.ceil(#rewards / cols)
-		h = h + rows * RW.icon + (rows - 1) * RW.gy
-	end
-	return h
-end
-
--- The compact strip's boxes: the choices' icons, a divider, the fixed items' icons (widths, units).
-local function stripWidths(choices, rewards)
-	local w = {}
-	for _ = 1, #choices do
-		w[#w + 1] = PN.icon
-	end
-	if #choices > 0 and #rewards > 0 then
-		w[#w + 1] = L.rules.line
-	end
-	for _ = 1, #rewards do
-		w[#w + 1] = PN.icon
-	end
-	return w
 end
 
 ----------------------------------------
 -- Placing
 ----------------------------------------
+-- The compact strip's columns (Logic.RwStrip): its labels measured, as each side is at least as wide as its own.
+local function stripPlan(p, choices, rewards)
+	local function wide(items, text)
+		if #items == 0 then
+			return 0
+		end
+		local fs = K.Next(p, "caps")
+		p.used.caps = p.used.caps - 1 -- only measured: whatever is placed takes it again
+		fs:SetText(text)
+		return fs:GetStringWidth() / L.k
+	end
+	return Logic.RwStrip(#choices, #rewards, wide(choices, K.RwChoose(p, choices)), wide(rewards, "Also"), p.W, RW)
+end
+
 -- How far the heading's line reaches down (units): with the medallions on it, also a reputation count's badge hanging
 -- under them, so the rule clears it (the user, 15 Dec 2026: the rule ran through the badge).
 local function lineDepth(list, inline)
@@ -171,51 +109,41 @@ local function placeHead(p, f, list, inline, rule)
 	return h
 end
 
-local function placeStrip(p, f, choices, rewards)
-	local tail = #choices > 0 and #rewards > 0 and ("Also " .. #rewards) or nil
-	local some = p.e.some
-	local h = K.RwCap(p, p.x0, p.y, #choices > 0 and (some or "Choose one") or "Also", #choices > 0 and not some and
-		#choices, tail)
-	h = h + PN.capGap
-	local x, row = 0, 0
-	local function put(w)
-		if x > 0 and x + w > p.W then
-			x, row = 0, row + 1
-		end
-		local left, top = p.x0 + x, p.y + h + row * (PN.icon + PN.gap)
-		x = x + w + PN.gap
-		return left, top
-	end
-	f.div:Hide()
-	for i, it in ipairs(choices) do
-		local b = K.Next(p, "rwIcons")
-		fillIcon(b, it)
-		local left, top = put(PN.icon)
-		b:ClearAllPoints()
-		b:SetPoint("TOPLEFT", f, "TOPLEFT", U(left), -U(top))
-		b:Show()
-		if i == #choices and #rewards > 0 then
-			left, top = put(L.rules.line)
-			f.div:Place(f, left, top, PN.icon, L.rules.line)
+-- The compact strip: the choices' icons under their label, a line, the ones you always get under "Also", each side in as
+-- many columns as Logic.RwStrip gave it.
+local function placeStrip(p, f, choices, rewards, plan)
+	local SP = RW.strip
+	local step, y = SP.icon + SP.gap, p.y + RW.label.h + SP.label
+	local function side(x, items, cols, text)
+		K.RwLabel(p, x, p.y, text)
+		for i, it in ipairs(items) do
+			local b = K.Next(p, "rwIcons")
+			K.RwFill(b, it, true)
+			b:ClearAllPoints()
+			b:SetPoint("TOPLEFT", f, "TOPLEFT", U(x + (i - 1) % cols * step), -U(y + floor((i - 1) / cols) * step))
+			b:Show()
 		end
 	end
-	for _, it in ipairs(rewards) do
-		local b = K.Next(p, "rwIcons")
-		fillIcon(b, it)
-		local left, top = put(PN.icon)
-		b:ClearAllPoints()
-		b:SetPoint("TOPLEFT", f, "TOPLEFT", U(left), -U(top))
-		b:Show()
+	local x = p.x0
+	if #choices > 0 then
+		side(x, choices, plan.a, K.RwChoose(p, choices))
+		x = x + plan.x
+	end
+	if #rewards > 0 then
+		side(x, rewards, plan.b, "Also")
+	end
+	if #choices > 0 and #rewards > 0 then
+		f.div:Place(f, x - SP.side - SP.line, p.y, plan.h, SP.line)
 	end
 end
 
 local function placeItems(p, choices, rewards)
 	local y = p.y
 	if #choices > 0 then
-		y = y + K.RwHollow(p, y, choices)
+		y = y + K.RwGroup(p, y, choices)
 		if #rewards > 0 then
 			y = y + RW.also
-			y = y + K.RwAlso(p, y) + RW.capMb
+			y = y + K.RwAlso(p, y) + RW.label.mb
 		end
 	end
 	if #rewards > 0 then
@@ -288,10 +216,11 @@ function K.PinRewards(ctx, s, choices, rewards)
 	end
 	local edges = PN.top + PN.foot
 	local gap = PN.loot
-	local heights = { full = edges + headH(hasItems) + (hasItems and gap + itemsH(choices, rewards) or 0) }
+	local heights = { full = edges + headH(hasItems) + (hasItems and gap + K.RwItemsH(choices, rewards) or 0) }
+	local plan
 	if hasItems then
-		local stripH = RW.cap + PN.capGap + Logic.RwWrapH(stripWidths(choices, rewards), p.W, PN.gap, PN.icon, PN.gap)
-		heights.compact = edges + headH(true) + gap + stripH
+		plan = stripPlan(p, choices, rewards)
+		heights.compact = plan and edges + headH(true) + gap + plan.h
 		heights.medals = #list > 0 and (edges + Logic.RwWrapH(widths, p.W, RW.medal.gx, RW.medal.d, RW.medal.gy)) or nil
 	end
 	local room = L.page.y + L.page.h - K.ViewY()
@@ -318,7 +247,7 @@ function K.PinRewards(ctx, s, choices, rewards)
 	if items then
 		p.y = p.y + gap
 		if kind == "compact" then
-			placeStrip(p, f, choices, rewards)
+			placeStrip(p, f, choices, rewards, plan)
 		else
 			placeItems(p, choices, rewards)
 		end

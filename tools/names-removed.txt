@@ -38,3 +38,4 @@ ns.ApplyFrameIdeas 2026-12-17  as above (Warm stone, Top light, Dark edges gone;
 ns.ApplyListIdeas  2026-12-17  as above (Panel trim's hidden rings gone)
 ns.ApplyPageIdeas  2026-12-17  as above (Edge burn and the page's corners always on)
 ns.TrimRings       2026-12-17  as above (Panel trim's hidden rings gone)
+ns.PageChips       2026-12-22  round 44 part 3: the approved page's line under the title replaces the chips (docs/decisions/page.md)

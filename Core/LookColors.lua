@@ -68,12 +68,13 @@ local JOBS = {
 		chainOpenTop chainOpenFoot chainNotch prizeTop prizeFoot]],
 	glow = "surfGlow",
 	rail = "rail.ahead",
-	cream = [[headHover searchInk zone rwPlateText trayText chainInk chainEmpty chainPick chainTitle
-		pickTitle rowHot.ahead rowSubMine rwStep]],
-	mute = [[headLabel headSec headOff count right hereNote rwPlateSoft rowSub rowSubDone rowSubPick rowTitle.ahead traySub
+	cream = [[headHover searchInk zone rwPlateText rwPlateCap rwSlot.light trayText chainInk chainEmpty chainPick
+		chainTitle pickTitle rowHot.ahead rowSubMine rwStep]],
+	mute = [[headLabel headSec headOff count right hereNote rowSub rowSubDone rowSubPick rowTitle.ahead traySub
 		trayLabel beadDigit.ahead chainWord chainTab prizeSub]],
-	gold = [[gold titleText hereName headOnHover searchRest rwPlateCap rwPlateDiv chainYou chainTabOn placeName.done
-		placeName.ahead placeName.hot placeHot bandTop bandFoot bandEdge bandHot pickBand pickEdge rowBand]],
+	gold = [[gold titleText hereName headOnHover searchRest rwPlateDiv rwGroup.top rwGroup.foot rwGroup.edge chainYou
+		chainTabOn placeName.done placeName.ahead placeName.hot placeHot bandTop bandFoot bandEdge bandHot pickBand
+		pickEdge rowBand]],
 	lit = "chainLit",
 	line = [[headDivider thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine
 		chainRule]],

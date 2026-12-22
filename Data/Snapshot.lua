@@ -138,7 +138,8 @@ function S.Build(fresh)
 				local q = {
 					id = id, title = info.title or C_QuestLog.GetTitleForQuestID(id) or ("Quest " .. id),
 					level = readLevel(info, held[id] and held[id].level), zone = zone, logIndex = info.questLogIndex or i,
-					ready = isReady(id), xp = readXP(id), tag = tag, elite = elite, tagID = tagID,
+					ready = isReady(id), failed = C_QuestLog.IsFailed and C_QuestLog.IsFailed(id) and true or nil,
+					xp = readXP(id), tag = tag, elite = elite, tagID = tagID,
 					goals = readGoals(id),
 					tracked = C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id) ~= nil or false,
 				}

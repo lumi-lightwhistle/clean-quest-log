@@ -91,8 +91,15 @@ ns.C = {
 	ink = hex("1e1206"),
 	title = hex("140b03"),
 	head = hex("1e1206"), -- the page's headings: the ink, unless the look colours them
-	chip = hex("3b2810"),
+	-- the line under the title and its dots (round 44 part 3, 22 Dec 2026); "Ready", "Done": stepDone, "Failed": goalFailed
+	level = hex("57391a"), levelDot = hex("a5793f"),
 	goalDone = hex("5b4a30"), -- 4.2:1 on the parchment (the page review, 14 Dec 2026; was 6e5d43, 3.05:1)
+	goalFailed = hex("9b1c0a"),
+	-- a goal's dot, a done one's tick, the light under the pointer, the arrow of the finished ones' row
+	goalDot = { 122 / 255, 74 / 255, 28 / 255, 0.75 }, goalTick = hex("5d8a2c"), goalHot = { 1, 240 / 255, 190 / 255, 0.66 },
+	goalArrow = hex("8a5a20"),
+	-- what the turn-in's mark says (Logic.TurninNote): on the map under it, in its link's tooltip; the map's plate behind it
+	note = { ready = hex("1aff1a"), failed = hex("ff6a55"), ["not"] = hex("b9b6ae") }, notePlate = { 0, 0, 0, 0.72 },
 	meta = hex("2e1d0a"),
 	metaKey = hex("6e5434"),
 	link = hex("7c1d04"), -- the Quest | Chain tabs' rule
@@ -102,26 +109,9 @@ ns.C = {
 	rule = hex("6b4a22"),
 	-- The page review's pick (14 Dec 2026): the ink drop cap (the headings are C.ink since round 2).
 	capInk = hex("2a1606"),
-	-- The rewards round (14 Dec 2026): item names in quality ink on the parchment (the playground's QI), the small-caps
-	-- labels (cap) and their "1 of N" (capSoft), the reputation badge's figure.
-	qualityInk = { [0] = hex("6b6258"), [1] = hex("2b1d0e"), [2] = hex("1d6b12"), [3] = hex("0a4f9c"), [4] = hex("6a1fa0"),
-		[5] = hex("8a4a00") },
-	rwCap = hex("57391a"),
-	rwCapSoft = hex("5b4a30"),
 	headGroove = { 0, 0, 0, 0.75 }, headLip = { 0.62, 0.6, 0.56, 0.4 }, -- the headers' join over C1 (grey)
 	stepNotYet = hex("7a4a1a"), stepDone = hex("2d6410"), -- another step on the page: "Not yet", "Done"
 	pagePress = { 0, 0, 0, 0.20 }, -- the wash over Swap's page while the right button holds it (SwapPress.lua)
-	-- The pinned rewards on their plate (the dividers round, 15 Dec 2026: the user picked "Plate"; smooth since round 44):
-	-- the shadow it casts up on the page and the light under its edge (C.edgeTop's gold); on it the writing light (the small caps gold, their "1 of N" softer, the rule old gold, the strip's
-	-- divider the caps' gold), item names in the game's bright quality colours, the choices in a gold-edged well.
-	rwPlateCast = { 52 / 255, 24 / 255, 4 / 255, 0.34 }, rwPlateInner = { 1, 205 / 255, 130 / 255, 0.055 },
-	rwPlateText = hex("f4e4be"), rwPlateCap = hex("e6bf6c"),
-	rwPlateSoft = hex("b9a27c"), rwPlateRule = { 168 / 255, 120 / 255, 42 / 255, 0.7 },
-	rwPlateDiv = { 230 / 255, 191 / 255, 108 / 255, 0.5 },
-	qualityLite = { [0] = hex("b0b0b0"), [1] = hex("f4ead6"), [2] = hex("3cff2a"), [3] = hex("3a98ff"),
-		[4] = hex("c06cff"), [5] = hex("ff8000") },
-	rwBadge = { 1, 1, 1 }, -- the count on its dark disc, outlined in black (the pinned-rewards round, 14 Dec 2026)
-	rwCantUse = { 0.9, 0, 0 }, -- an item the character can't use: its icon red, as Blizzard tints it
 
 ----------------------------------------
 -- Footer: the XP bar

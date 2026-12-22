@@ -81,6 +81,7 @@ function ns.SetIcon(tex, name)
 		end
 		return false
 	end
+	tex:SetTexCoord(0, 1, 0, 1) -- an atlas's cut, when it was one before
 	ns.Media(tex, name)
 	return false
 end
@@ -122,10 +123,15 @@ function ns.SetGradient(tex, top, bottom)
 end
 
 ----------------------------------------
--- GameTooltip helpers (gold keys, white values, grey lines)
+-- GameTooltip helpers (gold keys, white values, grey lines, a line's own colour: `color`)
 ----------------------------------------
-function ns.Tip(owner, title, lines)
-	GameTooltip:SetOwner(owner, "ANCHOR_CURSOR_RIGHT", 16, -18)
+-- At the pointer, or `beside` its owner (to the right of it: what the owner says stays readable).
+function ns.Tip(owner, title, lines, beside)
+	if beside then
+		GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+	else
+		GameTooltip:SetOwner(owner, "ANCHOR_CURSOR_RIGHT", 16, -18)
+	end
 	GameTooltip:ClearLines()
 	GameTooltip:AddLine(title, 1, 1, 1)
 	for _, line in ipairs(lines or {}) do
@@ -134,6 +140,8 @@ function ns.Tip(owner, title, lines)
 		local vr, vg, vb = 1, 1, 1
 		if dim then
 			kr, kg, kb, vr, vg, vb = 0.616, 0.616, 0.616, 0.616, 0.616, 0.616
+		elseif line.color then
+			kr, kg, kb = line.color[1], line.color[2], line.color[3]
 		end
 		if line.value then
 			GameTooltip:AddDoubleLine(line.key, line.value, kr, kg, kb, vr, vg, vb)

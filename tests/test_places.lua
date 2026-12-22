@@ -63,7 +63,7 @@ end)
 
 T.test("Questie's places through either data path: creatures, items from their droppers or objects, dungeons", function()
 	for _, api in ipairs({ "public", "internal" }) do
-		local o = opts({ { { 90001, "Plague Wolf" } }, {}, { { 90003, "Wolf Pelt" }, { 90006 } } })
+		local o = opts({ { { 90001, "Plague Wolf", 5 } }, {}, { { 90003, "Wolf Pelt" }, { 90006 } } })
 		o.api = api
 		o.items[90006] = { name = "Lost Crate", objectDrops = { 90007 } }
 		local ns = open(92069, o, function(F)
@@ -73,6 +73,7 @@ T.test("Questie's places through either data path: creatures, items from their d
 		local objs = Q.Objectives(92069)
 		T.eq(#objs, 3, api)
 		T.eq(objs[1].kind, "slay")
+		T.eq(objs[1].icon, 5, "its own icon's number")
 		T.eq(#objs[1].spawns[AZ], 3)
 		T.eq(objs[2].kind, "loot", "dropped by the wolves")
 		T.eq(#objs[2].spawns[AZ], 3)
@@ -106,8 +107,8 @@ T.test("a new quest drops the picked place and zone; a zone the quest no longer 
 		end
 	end
 	T.ok(gemObj, "the gem's objective")
-	local keep = ns.Logic.MapPlaces
-	ns.Logic.MapPlaces = function(...)
+	local keep = ns.QuestPlaces
+	ns.QuestPlaces = function(...)
 		local pl = keep(...)
 		for _, o in ipairs(pl.objs) do
 			if o.name == "Deadmines Gem" then
@@ -117,7 +118,7 @@ T.test("a new quest drops the picked place and zone; a zone the quest no longer 
 		return pl
 	end
 	ns.RenderDrawer()
-	ns.Logic.MapPlaces = keep
+	ns.QuestPlaces = keep
 	T.eq(ns.S.mapZ, nil, "the chosen zone dropped")
 	T.eq(F.mapCtx.ui, AZ_UI, "back on the quest's zone")
 	T.eq(ns.S.obj, "end", "the picked turn-in kept")
@@ -200,6 +201,7 @@ T.test("escort, event and extra-objective spots choose the map (Fix 3, 17 Dec 20
 	T.eq(objs[1].name, "Use the Totem")
 	T.eq(objs[1].spawns[WPL][1][1], 30)
 	T.eq(objs[2].kind, "slay", "a creature's spot")
+	T.eq(objs[2].icon, "Interface\\Icons\\y", "marked as Questie marks it")
 	T.eq(#objs[2].spawns[AZ], 1)
 	T.eq(ns.F.mapCtx.ui, WPL_UI, "the first open objective's zone, as for any objective")
 	-- a reputation objective is one row (a pair, not a list); an item ref: its droppers' spots, a loot row; an extra

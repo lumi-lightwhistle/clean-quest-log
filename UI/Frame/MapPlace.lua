@@ -94,6 +94,20 @@ local function questZone(q)
 	return type(z) == "number" and z > 0 and z or nil
 end
 
+-- Where quest q's goals and its turn-in are (Logic.MapPlaces), for the map, its glows (MapMarks.lua) and the page's
+-- goals (UI/Page/PageGoals.lua); worked out once for the same quest and data (Q.Objectives' table: a new one once
+-- Questie's data is read anew, none before it is ready).
+local held = {}
+function ns.QuestPlaces(q)
+	local Q = ns.Questie
+	local raw = Q.Objectives(q.id)
+	if not raw or held.q ~= q or held.raw ~= raw then
+		held.q, held.raw = q, raw
+		held.pl = Logic.MapPlaces(q, raw, { questZone = questZone(q), turnin = Q.Turnin(q.id), isDungeon = Q.IsDungeon })
+	end
+	return held.pl
+end
+
 -- The zone chain row r is done in (the place its panel lists it under), else where it starts or ends.
 local function stepZone(r)
 	local p = ns.Questie.StepPlaces(r)
@@ -112,7 +126,7 @@ function ns.MapContext()
 	local chain = ns.SelectedChain()
 	local turnin = Q.Turnin(q.id)
 	local home = questZone(q)
-	local pl = Logic.MapPlaces(q, Q.Objectives(q.id), { questZone = home, turnin = turnin, isDungeon = Q.IsDungeon })
+	local pl = ns.QuestPlaces(q)
 	local ctx = { sel = S.sel, q = q, chain = chain, pl = pl, none = Logic.NoPlaces(pl) }
 	local r = chain and S.pick and chain.rows[S.pick]
 	ctx.stepZ = r and stepZone(r) or nil

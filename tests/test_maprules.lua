@@ -16,8 +16,6 @@ T.test("Logic.Lower: names compared in lower case with no spaces at either end; 
 	T.eq(Logic.Lower(12), "12")
 	local m = Logic.MatchGoals({ { name = " plague WOLF " } }, { { name = "Rat" }, { name = "Plague Wolf" } })
 	T.eq(m[1], 2, "matched despite case and spaces")
-	T.eq(Logic.ObjVerb({ goal = { text = "  DESTROY the cart" } }), Logic.ObjVerb({ goal = { text = "destroy the cart" } }),
-		"the verb read the same way")
 end)
 
 T.test("MatchGoals: by name (equal, contained either way), else by index when the lists match", function()
@@ -74,8 +72,8 @@ T.test("MapPlaces: the quest's zone first, else the zone with most points; a dun
 	T.eq(pl.objs[1].z, 12, "not in its zone: the one with most points")
 	T.eq(pl["end"], nil, "no turn-in")
 	T.eq(Logic.MapPlaces({ ready = true, goals = {} }, { raw[1] }, {}).objs[1].done, true, "ready: all done")
-	local slay = Logic.MapPlaces({ goals = { { text = "Kobold Miner slain: 0/10", have = 0, need = 10 } } }, {}, {})
-	T.eq(slay.objs[1].kind, "slay", "an unknown goal that says slain is drawn as a kill")
+	raw[1].icon = 5
+	T.eq(Logic.MapPlaces(q, { raw[1] }, {}).objs[1].icon, 5, "Questie's own icon for it kept")
 end)
 
 T.test("NoPlaces, MapZones and MapZone: what the map shows when nothing is chosen", function()

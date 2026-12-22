@@ -40,24 +40,30 @@ the docked map solid while the player moves (the user, 17 Dec 2026: "solid alway
   mapFade setting, which is never written here). The fade is the game's: the map's OnShow joins PlayerMovementFrameFader...
 - **Solid while docked, then as it was** L17: D.Solid L20, D.Unsolid L36
 
-## UI/Frame/MapMarks.lua (300 lines)
+## UI/Frame/MapMarks.lua (295 lines)
 Map mode's marks (MM4), on Blizzard's docked map: the selected quest's and a hovered list row's quest areas, both the same way, by one choice (db.mapAreas,
   ns.MapAreas; the user, 14 Dec: the simplest to understand): "questie", a soft glow on each spawn point of the quest's open objectives in the...
-- **(top)** L1: ns.MapMarks (= M) L24
-- **Making** L40: build L42, blob L62, alpha L87, glowTex L93, hideGlows L115
-- **Drawing** L122: onMap L125, M.GamePin L142, drawQuest L156, drawGlow L170, draw L204 (inner: marks L215)
-- **When** L232: M.Clear L235, M.Sync L253, M.Lift L284, ns.RenderMarks L292, ns.MarkHover L298
+- **(top)** L1: ns.MapMarks (= M) L23
+- **Making** L39: build L41, blob L61, alpha L86, glowTex L92, hideGlows L114
+- **Drawing** L121: onMap L124, M.GamePin L141, drawQuest L155, drawGlow L169, draw L199 (inner: marks L210)
+- **When** L227: M.Clear L230, M.Sync L248, M.Lift L279, ns.RenderMarks L287, ns.MarkHover L293
 
-## UI/Frame/MapPing.lua (399 lines)
+## UI/Frame/MapPing.lua (363 lines)
 the turn-in on Map mode's docked map (the turn-in click round, 14 Dec 2026). The page's turn-in line (ns.PickTurnin, UI/Drawer/Pane/DrawerSlide.lua) turns the
   map to the NPC's zone and marks the NPC there: the ping   Blizzard's map ping (MapPinPingTemplate rebuilt: L.mm.ping), on every click;...
-- **(top)** L1: ns.MapPing (= P) L19
+- **(top)** L1: ns.MapPing (= P) L20
 - **The map's numbers (read only)** L28: canvas L31, level L42, pinScale L58
 - **Where** L69: pins L73 (inner: kind L75), spots L103
-- **Making** L116: build L118, sub L130, P.MakeRings L139 (inner: r:Play L163, r:Stop L169, r:IsPlaying L174, r:SetSize L177), spot L186
-- **Drawing** L225: hideFrom L227, draw L236, hide L275
-- **The watch** L284: stop L286, P.Tick L300, ns.PingTurnin L326
-- **A tracker click's pulse (the tracker ping round, 16 Dec 2026)** L345: P.Pulse L350, ns.PulseQuest L386, P.Stop (= stop) L399
+- **Making** L116: build L118, sub L130, spot L136
+- **Drawing** L176: readQuest L179, hideFrom L189, draw L198, hide L241
+- **The watch** L250: stop L252, P.Tick L266, ns.PingTurnin L292
+- **A tracker click's pulse (the tracker ping round, 16 Dec 2026)** L309: P.Pulse L314, ns.PulseQuest L350, P.Stop (= stop) L363
+
+## UI/Frame/MapPingParts.lua (97 lines)
+the parts of the map's ping (UI/Frame/MapPing.lua): its rings, and the note under a turn-in's mark (round 44 part 3, 22 Dec 2026, docs/decisions/page-links.md).
+  Adds to ns.MapPing.
+- **The rings** L11: P.MakeRings L16 (inner: r:Play L40, r:Stop L46, r:IsPlaying L51, r:SetSize L54, r:SetGrey L59)
+- **The note** L69: P.MakeNote L72, P.PlaceNote L82
 
 ## UI/Frame/MapDim.lua (133 lines)
 other quests dimmed on Map mode's docked map (the user's picks, 17 Dec 2026: "Dim others, other quests at 35%, while a quest is open";

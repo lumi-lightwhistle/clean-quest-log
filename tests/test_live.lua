@@ -20,14 +20,10 @@ local function oneGoal(ns)
 	end
 end
 
-local function chips(ns)
-	local out = {}
-	for _, c in ipairs(ns.F.pageBlocks.chips) do
-		if c.text:IsShown() then
-			out[#out + 1] = c.text:GetText()
-		end
-	end
-	return table.concat(out, ", ")
+-- What the line under the page's title says of the quest at its right ("" when nothing).
+local function state(ns)
+	local fs = ns.F.pageBlocks.levelState
+	return fs:IsShown() and fs:GetText() or ""
 end
 
 -- The model's count for a quest's one goal, "have/need" (the list rows no longer show it, 12 Dec 2026).
@@ -53,7 +49,7 @@ T.test("QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up s
 	T.eq(count(ns, id), before .. "/" .. g[3], "nothing more before the follow-up")
 	WOW.Advance(0.25)
 	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the follow-up shows the new count")
-	T.eq(ns.F.pageBlocks.goals[1]:GetText(), g[1] .. ": " .. (before + 1) .. "/" .. g[3], "and the page's goal")
+	T.eq(ns.F.pageBlocks.goals[1].text:GetText(), g[1] .. ": " .. (before + 1) .. "/" .. g[3], "and the page's goal")
 end)
 
 T.test("the watchdog catches a change that came with no event", function()
@@ -83,7 +79,7 @@ T.test("hidden: events only mark the model dirty; showing rebuilds", function()
 	T.eq(ns.M.byId[id].goals[1].have, g[2], "rebuilt on show")
 end)
 
-T.test("a quest turning ready: title green, no XP on its row, page chips, XP blue and badge, the page open",
+T.test("a quest turning ready: title green, no XP on its row, the page's line, XP blue and badge, the page open",
 	function()
 	local ns = open()
 	local id = oneGoal(ns)
@@ -93,7 +89,7 @@ T.test("a quest turning ready: title green, no XP on its row, page chips, XP blu
 	local done = ns.C.done
 	T.ok(ns.QuestTitleRGB(row.data.q) ~= done[1] or select(2, ns.QuestTitleRGB(row.data.q)) ~= done[2],
 		"not green yet")
-	T.eq(chips(ns), "", "no chips")
+	T.eq(state(ns), "", "nothing beside its level")
 	local readyN = tonumber(ns.F.ready.count:GetText())
 	local blue = ns.F.xpf.readyW
 	local readyXP = ns.M.readyXP
@@ -119,7 +115,8 @@ T.test("a quest turning ready: title green, no XP on its row, page chips, XP blu
 	T.ok((row.data.q.xp or 0) > 0, "a quest with XP")
 	T.eq(row.right:GetText(), "", "the list never shows a quest's XP (17 Dec 2026)")
 	T.eq(row.xpIcon, nil, "and has no XP icon")
-	T.eq(chips(ns), "Ready to turn in", "the page's chip")
+	T.eq(state(ns), "Ready", "the page says so")
+	T.ok(ns.F.pageBlocks.levelReady:IsShown(), "with the game's ?")
 	T.eq(tonumber(ns.F.ready.count:GetText()), readyN + 1, "the Ready tab's count")
 	T.eq(ns.M.readyXP, readyXP + q.xp)
 	-- the XP bar: the quest now ready joins the ready part, which grows by it (the selected quest is not on the bar,

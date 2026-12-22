@@ -97,7 +97,8 @@ local function spotsOf(spawns, refs)
 	return out
 end
 
--- The quest's objectives: { name, kind ("slay", "loot", "object", "event"), spawns[, spot] }, cached once Questie is
+-- The quest's objectives: { name, kind ("slay", "loot", "object", "event"), icon (Questie's own number for it, where its
+-- data gives one: a creature to talk to, not kill), spawns[, spot] }, cached once Questie is
 -- ready. After QuestieDB's objectives, as Questie lists them (QuestieDB.GetQuest): its event (triggerEnd: an escort's
 -- or an area's end), then its extra objectives (those describing a log row as rows; the rest after, `extra`). Events
 -- and extras are `spot`: they choose the map (Fix 3, 17 Dec 2026), not a chain step's place.
@@ -123,19 +124,19 @@ function Q.Objectives(qid)
 	if type(o) == "table" then
 		local objFirst, itemFirst = first("objectObjectiveFirst", qid), first("itemObjectiveFirst", qid)
 		local creditFirst = first("killCreditObjectiveFirst", qid)
-		for _, t in ipairs(list(o[1])) do -- creatures: { npcID, text }
+		for _, t in ipairs(list(o[1])) do -- creatures: { npcID, text, icon }
 			if type(t) == "table" and type(t[1]) == "number" then
 				local spawns, name = spawnsOf({ t[1] }, "npc")
-				out[#out + 1] = { name = t[2] or name, kind = "slay", spawns = spawns }
+				out[#out + 1] = { name = t[2] or name, kind = "slay", icon = t[3], spawns = spawns }
 			end
 		end
-		for _, t in ipairs(list(o[2])) do -- objects: { objectID, text }
+		for _, t in ipairs(list(o[2])) do -- objects: { objectID, text, icon }
 			if type(t) == "table" and type(t[1]) == "number" then
 				local spawns, name = spawnsOf({ t[1] }, "object")
-				put({ name = t[2] or name, kind = "object", spawns = spawns }, objFirst)
+				put({ name = t[2] or name, kind = "object", icon = t[3], spawns = spawns }, objFirst)
 			end
 		end
-		for _, t in ipairs(list(o[3])) do -- items: { itemID, text }, from the creatures that drop them, else objects
+		for _, t in ipairs(list(o[3])) do -- items: { itemID, text, icon }, from the creatures that drop them, else objects
 			if type(t) == "table" and type(t[1]) == "number" then
 				local npcs, objs = list(itemField(t[1], "npcDrops")), list(itemField(t[1], "objectDrops"))
 				local spawns = spawnsOf(npcs, "npc")
@@ -144,14 +145,14 @@ function Q.Objectives(qid)
 					spawns = spawnsOf(objs, "object")
 					kind = "object"
 				end
-				put({ name = t[2] or itemField(t[1], "name"), kind = kind, spawns = spawns }, itemFirst)
+				put({ name = t[2] or itemField(t[1], "name"), kind = kind, icon = t[3], spawns = spawns }, itemFirst)
 			end
 		end
-		for _, t in ipairs(list(o[5])) do -- kill credits: { { npcIDs }, baseID, baseText }
+		for _, t in ipairs(list(o[5])) do -- kill credits: { { npcIDs }, baseID, baseText, icon }
 			if type(t) == "table" and type(t[1]) == "table" then
 				local spawns, name = spawnsOf(t[1], "npc")
 				local base = type(t[2]) == "number" and spawner(t[2], "npc")
-				put({ name = t[3] or (base and base.name) or name, kind = "slay", spawns = spawns }, creditFirst)
+				put({ name = t[3] or (base and base.name) or name, kind = "slay", icon = t[4], spawns = spawns }, creditFirst)
 			end
 		end
 	end
@@ -167,7 +168,8 @@ function Q.Objectives(qid)
 			local row = e[4] == rows + 1
 			rows = row and rows + 1 or rows
 			local kind = ref == "object" and "object" or ref == "item" and "loot" or ref and "slay" or "event"
-			out[#out + 1] = { name = e[3], kind = kind, spawns = spotsOf(e[1], e[5]), spot = true, extra = not row or nil }
+			out[#out + 1] = { name = e[3], kind = kind, icon = e[2], spawns = spotsOf(e[1], e[5]), spot = true,
+				extra = not row or nil }
 		end
 	end
 	cache[qid] = out
@@ -291,6 +293,20 @@ end
 -- True when Questie (the add-on, not its database alone) is loaded: the settings window's Questie rows work.
 function Q.Loaded()
 	return type(rawget(_G, "Questie")) == "table"
+end
+
+-- The icon Questie marks an objective with on the map (Q.Objectives): its own `icon`, else its `kind`'s; the player's own
+-- choice of it (Questie's usedIcons: read only); nil without the add-on, or before it has set them.
+local KIND = { slay = "ICON_TYPE_SLAY", loot = "ICON_TYPE_LOOT", event = "ICON_TYPE_EVENT", object = "ICON_TYPE_OBJECT" }
+function Q.KindIcon(kind, icon)
+	local qt = rawget(_G, "Questie")
+	local icons = type(qt) == "table" and rawget(qt, "usedIcons")
+	if type(icons) ~= "table" then
+		return nil
+	end
+	local n = KIND[kind] and rawget(qt, KIND[kind])
+	local file = icon and rawget(icons, icon) or n and rawget(icons, n)
+	return type(file) == "string" and file or nil
 end
 
 -- Questie's profile (Questie.db.profile), read through rawget (indexing an AceDB database can make a section): nothing

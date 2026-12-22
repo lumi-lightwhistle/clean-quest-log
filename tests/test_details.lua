@@ -36,7 +36,7 @@ end
 
 local function cells(ns)
 	local out = {}
-	for _, b in ipairs(ns.F.pageBlocks.inks) do
+	for _, b in ipairs(ns.F.pageBlocks.slots) do
 		if b:IsShown() then
 			out[#out + 1] = b.name:GetText()
 		end
@@ -330,7 +330,7 @@ T.test("select-read-restore leaves the game's selection as it was", function()
 	T.eq(WOW.selected, 4263)
 end)
 
-T.test("the page: title, chips, objective, goals, description, rewards, XP plate, scroll reset", function()
+T.test("the page: title, level line, objective, goals, description, rewards, XP plate, scroll reset", function()
 	local ns, q = setup({ sel = 92069 })
 	local Q = WOW.quests[92069]
 	Q.desc = "One.\n\nTwo.\n\nThree."
@@ -354,14 +354,14 @@ T.test("the page: title, chips, objective, goals, description, rewards, XP plate
 	T.ok(B.objective:IsShown() and not B.cap:IsShown(), "plain objective")
 	T.eq(paras(ns), "One. | Two. | Three.")
 	T.eq(cells(ns), "Claw Gloves, Tusk Belt, Hide Scrap")
-	-- the rewards round's block (14 Dec 2026): small-caps labels, "1 of N" on the choices'
+	-- the labels as written (round 44 part 3): how many to choose from, then what you always get
 	local caps = {}
 	for _, l in ipairs(B.caps) do
 		if l:IsShown() then
-			caps[#caps + 1] = l:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+			caps[#caps + 1] = l:GetText()
 		end
 	end
-	T.eq(table.concat(caps, " | "), "CHOOSE ONE \194\183 1 of 2 | ALSO")
+	T.eq(table.concat(caps, " | "), "Choose 1 of 2 | Also")
 	-- XP and money as medallions in a row under the heading, no plates
 	local medals = {}
 	for _, m in ipairs(B.medals) do
@@ -378,29 +378,31 @@ T.test("the page: title, chips, objective, goals, description, rewards, XP plate
 	T.near((m1t - m1b) / k, RW.medal.d, 0.01, "a medallion's size")
 	T.ok(m2l > m1r + RW.medal.gx * k, "money right of XP, past its figure")
 	T.eq(B.medals[1]:IsMouseEnabled(), false, "XP has no tooltip")
-	-- the choices in the soft hollow: its edge flush with the heading, two columns of ink rows inside it
-	local hol = B.hollows[1]
-	T.ok(hol:IsShown(), "the hollow")
-	local ol, ot, or_ = WOW.AbsRect(hol)
-	local s = RW.hollow.spill
-	T.near((ol - hl) / k, -s, 0.01, "the hollow's edge flush with the heading (its blur spills past)")
-	T.near((or_ - ol) / k, ns.Layout.ps.contentW + 2 * s, 0.01, "the page's width")
-	T.near((m1b - ot) / k, RW.medal.mb - s, 0.01, "under the medallions (the blur reaches up past its edge)")
-	local c1, c2, c3 = B.inks[1], B.inks[2], B.inks[3]
-	local l1, t1, r1 = WOW.AbsRect(c1)
+	-- the choices in one box, its edge flush with the heading, two columns of slots inside it
+	local g = B.groups[1].back
+	local ol, ot = WOW.AbsRect(g[1])
+	local _, _, or_ = WOW.AbsRect(g[3])
+	T.near((ol - hl) / k, 0, 0.01, "the box's edge flush with the heading")
+	T.near((or_ - ol) / k, ns.Layout.ps.contentW, 0.01, "the page's width")
+	T.near((m1b - ot) / k, RW.medal.mb, 0.01, "under the medallions")
+	local G, c1, c2, c3 = RW.group, B.slots[1], B.slots[2], B.slots[3]
+	local inside = ns.Layout.ps.contentW - 2 * G.side
+	local l1, t1, r1, b1 = WOW.AbsRect(c1)
 	local l2, t2 = WOW.AbsRect(c2)
-	T.near((l1 - ol) / k, s + RW.hollow.side, 0.01, "room at the hollow's side")
+	T.near((l1 - ol) / k, G.side, 0.01, "room at the box's side")
 	T.near(t1, t2, 0.01, "two columns")
-	T.near((l2 - l1) / k, (ns.Layout.ps.contentW - 2 * RW.hollow.side + RW.gx) / 2, 0.01, "a column and its gap across")
-	T.near((r1 - l1) / k, (ns.Layout.ps.contentW - 2 * RW.hollow.side - RW.gx) / 2, 0.01, "a column's width")
+	T.near((l2 - l1) / k, (inside + G.gx) / 2, 0.01, "a column and its gap across")
+	T.near((r1 - l1) / k, (inside - G.gx) / 2, 0.01, "a column's width")
+	T.near((t1 - b1) / k, RW.slot.h, 0.01, "a slot's height")
 	local qi = ns.C.qualityInk[3]
 	T.same({ c1.name:GetTextColor() }, { qi[1], qi[2], qi[3] }, "the name in quality ink")
-	-- the fixed item under the hollow, alone, so the page's full width
+	T.eq(c1.glow:IsShown(), false, "no glow on the parchment")
+	-- the fixed item under the box, alone, so the page's full width
 	local l3, _, r3 = WOW.AbsRect(c3)
 	T.near((l3 - hl) / k, 0, 0.01, "fixed items at the heading's edge")
 	T.near((r3 - l3) / k, ns.Layout.ps.contentW, 0.01, "a lone fixed item the full width")
 	-- goals in the game's wording: "name: have/need", finished ones dimmed and "(Complete)"
-	T.ok(B.goals[1]:IsShown() and B.goals[1]:GetText():match(": %d+/%d+"), "goal text")
+	T.ok(B.goals[1]:IsShown() and B.goals[1].text:GetText():match(": %d+/%d+"), "goal text")
 	-- scroll: a longer text overflows the page (it has the whole panel since 17 Dec 2026, so the three short
 	-- paragraphs fit); a new selection goes back to the top
 	Q.desc = Q.desc .. "\n\n" .. string.rep("Four, and a good deal more. ", 40)
@@ -569,7 +571,7 @@ T.test("an item tooltip the quest log leaves empty falls back to the item's name
 		return #WOW.tooltip.lines
 	end
 	ns.Show()
-	local ink = ns.F.pageBlocks.inks[1]
+	local ink = ns.F.pageBlocks.slots[1]
 	WOW.RunScript(ink, "OnEnter")
 	T.eq(WOW.tooltip.lines[1] and WOW.tooltip.lines[1].text, ink.item.name, "the name, not an empty tooltip")
 	T.ok(GameTooltip:IsShown())
@@ -592,7 +594,7 @@ T.test("the page's reward items take the game's modified click (Shift links, Ctr
 		ns.Show()
 		ns.PickQuest(ID)
 		T.eq(ns.SwapView(), "page")
-		local ink = ns.F.pageBlocks.inks[1]
+		local ink = ns.F.pageBlocks.slots[1]
 		T.ok(ink:IsShown() and ink.item, "a reward row")
 		WOW.RunScript(ink, "OnClick", "LeftButton")
 		T.same(got, { "item:" .. ink.item.itemID }, "the game's own handler with the item's link (it does nothing unmodified)")
@@ -628,13 +630,8 @@ T.test("combat: a quest first opened shows what the log gives, caches nothing, r
 	ns.SelectQuest(ID) -- would error in the stub if it selected in lockdown
 	local B = ns.F.pageBlocks
 	T.eq(B.title:GetText(), "Flint Shadowmore")
-	local chipText = {}
-	for _, c in ipairs(B.chips) do
-		if c.text:IsShown() then
-			chipText[#chipText + 1] = c.text:GetText()
-		end
-	end
-	T.eq(table.concat(chipText, ", "), "Ready to turn in, Elite", "chips from the log")
+	T.eq(B.levelState:GetText(), "Ready", "the line under the title from the log")
+	T.ok(B.levelIcon:IsShown(), "its kind's icon too")
 	T.eq(cells(ns), "", "no rewards yet")
 	T.eq(paras(ns), "", "no text yet")
 	T.eq(ns.Snapshot.Details.cache[ID], nil, "nothing cached")
@@ -674,6 +671,6 @@ T.test("a goal that only repeats the objective sentence is left out; counted goa
 	Q.objectives = { { "Stormer Heart", 2, 6 } }
 	WOW.Fire("QUEST_LOG_UPDATE")
 	WOW.NextFrame()
-	T.eq(B.goals[1]:GetText(), "Stormer Heart: 2/6")
+	T.eq(B.goals[1].text:GetText(), "Stormer Heart: 2/6")
 	T.ok(B.goals[1]:IsShown())
 end)

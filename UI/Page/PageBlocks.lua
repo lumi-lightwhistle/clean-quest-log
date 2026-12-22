@@ -1,6 +1,6 @@
--- Clean Quest Log: the page's blocks: title, chips, objective and goals, headings and the description, each a place
--- function over the render's context (PageRender.lua adds them in order). The turn-in and giver links are in
--- PageLinks.lua, rewards in PageRewards.lua.
+-- Clean Quest Log: the page's blocks: the title and the line under it, the objective, headings and the description, each
+-- a place function over the render's context (PageRender.lua adds them in order). The goals are in PageGoals.lua, the
+-- turn-in and giver links in PageLinks.lua, rewards in PageRewards.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -15,20 +15,6 @@ local BM = L.block -- each block's CSS margins (mt, mb)
 ----------------------------------------
 -- The blocks' pools (UI/Page/PagePane.lua's K.Next)
 ----------------------------------------
-function K.MAKE.chips(content)
-	local c = { icon = content:CreateTexture(nil, "ARTWORK"),
-		text = ns.Text(content, P.chip.size, C.chip, nil, "OVERLAY", false) }
-	function c:Hide()
-		self.icon:Hide()
-		self.text:Hide()
-	end
-	return c
-end
-
-function K.MAKE.goals(content)
-	return K.Para(content, P.goal, C.ink)
-end
-
 function K.MAKE.heads(content)
 	return K.Para(content, P.head, C.head)
 end
@@ -40,38 +26,6 @@ end
 ----------------------------------------
 -- What the blocks show
 ----------------------------------------
-local function chipList(q)
-	local out, CH = {}, L.chip
-	if q.ready then
-		out[#out + 1] = { text = "Ready to turn in", icon = "ready", w = CH.ready.w, h = CH.ready.h }
-	end
-	if q.elite then
-		out[#out + 1] = { text = "Elite", icon = "EliteIcon", w = CH.elite.w, h = CH.elite.h }
-	end
-	if q.tag then
-		local ti = Logic.TYPE_ICON[q.tag]
-		local media = ti and (ti == "dungeon" and "Dungeon" or "PvPIcon") or nil
-		out[#out + 1] = { text = q.tag, icon = media, w = CH.tag.w, h = CH.tag.h }
-	end
-	return out
-end
-ns.PageChips = chipList
-
--- A goal in the game's own wording (the page review's "Game's wording", 14 Dec 2026): "Name: 1/12", and a done goal
--- says so, as Blizzard's quest log: "Name: 6/6 (Complete)".
-local function goalText(g, done)
-	local s
-	if (g.need or 0) > 0 then
-		s = (g.name or "") .. ": " .. g.have .. "/" .. g.need
-	else
-		s = g.text or g.name or ""
-	end
-	if done then
-		s = s .. " (" .. (rawget(_G, "COMPLETE") or "Complete") .. ")"
-	end
-	return s
-end
-
 local function paragraphs(text)
 	local out = {}
 	text = (text or ""):gsub("\r", "")
@@ -122,56 +76,82 @@ function K.AddTitle(ctx)
 	K.Add(ctx, BM.title.mt, BM.title.mb, title, "title")
 end
 
-local function chipRow(ctx, top, chips)
-	local content, W, x0 = ctx.content, ctx.W, ctx.x0
-	local x, y = 0, 0
-	for _, ch in ipairs(chips) do
-		local c = K.Next(ctx, "chips")
-		c.text:SetText(ch.text)
-		local tw = c.text:GetStringWidth() / L.k
-		local iw = ch.icon and (ch.w + P.chipGap.icon) or 0
-		if x > 0 and x + iw + tw > W then
-			x, y = 0, y + P.chip.lh + P.chipGap.y
+-- The line under the title (round 44 part 3, docs/decisions/page.md): "Level 59 · Dungeon · Blackrock Depths", the kind's
+-- icon before it, and at the right the one thing to know of the quest (l.state, in l.color; l.ready: the game's "?" before
+-- it). l: { icon, level, kinds, zone, state, color, ready }. Another step's page has the same line (PageStep.lua).
+local function levelLine(ctx, top, l)
+	local B, content, V = ctx.B, ctx.content, L.level
+	local x, right, mid = ctx.x0, ctx.x0 + ctx.W, top + V.h / 2
+	if l.state then
+		local fs = B.levelState
+		fs:SetText(l.state)
+		fs:SetTextColor(l.color[1], l.color[2], l.color[3])
+		right = right - fs:GetStringWidth() / L.k
+		fs:SetPoint("LEFT", content, "TOPLEFT", U(right), -U(mid))
+		fs:Show()
+		if l.ready then
+			local I = V.icon.ready
+			right = right - V.iconGap - I.w
+			ns.Place(B.levelReady, content, right, mid - I.h / 2, I.w, I.h)
+			B.levelReady:Show()
 		end
-		local cy = top + y + P.chip.lh / 2
-		if ch.icon then
-			local swirl = false
-			if ch.icon == "ready" then
-				ns.ReadyIcon(c.icon)
-			else
-				swirl = ns.SetIcon(c.icon, ch.icon)
-			end
-			c.icon:ClearAllPoints()
-			if swirl then
-				c.icon:SetSize(U(ch.w * L.swirl), U(ch.h * L.swirl))
-				c.icon:SetPoint("CENTER", content, "TOPLEFT", U(x0 + x + ch.w / 2), -U(cy))
-			else
-				c.icon:SetSize(U(ch.w), U(ch.h))
-				c.icon:SetPoint("LEFT", content, "TOPLEFT", U(x0 + x), -U(cy))
-			end
-			c.icon:Show()
+		right = right - V.gap
+	end
+	if l.icon then
+		local I = l.icon == "EliteIcon" and V.icon.elite or V.icon.kind
+		if ns.SetIcon(B.levelIcon, l.icon) then
+			ns.PlaceSwirl(B.levelIcon, content, x, mid - I.h / 2, I.h)
 		else
-			c.icon:Hide()
+			ns.Place(B.levelIcon, content, x, mid - I.h / 2, I.w, I.h)
 		end
-		c.text:ClearAllPoints()
-		c.text:SetPoint("LEFT", content, "TOPLEFT", U(x0 + x + iw), -U(cy))
-		c.text:Show()
-		x = x + iw + tw + P.chipGap.x
+		B.levelIcon:Show()
+		x = x + I.w + V.iconGap
 	end
-	return y + P.chip.lh
+	local function say(n) -- with the first n kinds; returns its width
+		local parts = {}
+		if (l.level or 0) > 0 then
+			parts[1] = "Level " .. l.level
+		end
+		for i = 1, n do
+			parts[#parts + 1] = l.kinds[i]
+		end
+		parts[#parts + 1] = l.zone
+		B.level:SetText(table.concat(parts, " |cff" .. K.Hex(C.levelDot) .. "\194\183|r "))
+		B.level:SetWidth(0)
+		return B.level:GetStringWidth()
+	end
+	if say(#l.kinds) > U(right - x) and l.icon and #l.kinds > 0 then
+		say(#l.kinds - 1) -- no room: the zone whole before the kind its icon says already
+	end
+	B.level:SetWidth(U(right - x))
+	B.level:SetPoint("LEFT", content, "TOPLEFT", U(x), -U(mid))
+	B.level:Show()
+	return V.h
 end
 
-local function spacer()
-	return L.block.spacerH
+function K.BuildLevel(B, content)
+	B.level = ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false)
+	B.levelState = ns.Text(content, L.type.body, C.stepDone, nil, "OVERLAY", false)
+	B.levelIcon, B.levelReady = content:CreateTexture(nil, "ARTWORK"), content:CreateTexture(nil, "ARTWORK")
+	ns.ReadyIcon(B.levelReady)
 end
 
-function K.AddChips(ctx)
-	local chips = chipList(ctx.q)
-	if #chips > 0 then
-		K.Add(ctx, BM.chips.mt, BM.chips.mb, chipRow, "chips", chips)
-	else
-		K.Add(ctx, BM.spacer.mt, BM.spacer.mb, spacer, "spacer")
+function K.AddLevelLine(ctx, l)
+	K.Add(ctx, BM.level.mt, BM.level.mb, levelLine, "level", l)
+end
+
+-- Your quest's: its kinds as the game tags it; "Ready" once it can be handed in, "Failed" when it can't any more.
+function K.AddLevel(ctx)
+	local q, kinds = ctx.q, {}
+	if q.elite then
+		kinds[1] = "Elite"
 	end
+	kinds[#kinds + 1] = q.tag
+	local icon = (q.tag == "Dungeon" or q.tag == "Raid") and q.tag or Logic.TYPE_ICON[q.tag or ""] == "pvp" and "PvPIcon"
+		or q.elite and "EliteIcon" or nil
+	local state = q.ready and "Ready" or q.failed and "Failed" or nil
+	K.AddLevelLine(ctx, { icon = icon, level = q.level, kinds = kinds, zone = q.zone, state = state,
+		color = q.ready and C.stepDone or C.goalFailed, ready = q.ready })
 end
 
 -- The objective; with the turn-in known it holds it in its words (PageLinks.lua), even with no objective of its own.
@@ -182,51 +162,29 @@ local function objective(ctx, top)
 	return K.FirstPara(ctx, ctx.B.objective, top, ctx.e.obj)
 end
 
--- A goal that only repeats the objective sentence (the game's one-step "log" objectives) is left out.
-local function trim(t)
-	return ((t or ""):gsub("^%s+", ""):gsub("[%s%.]+$", ""))
-end
-
-local function goalLines(ctx, top, goals)
-	local W, x0 = ctx.W, ctx.x0
-	local y = 0
-	for _, g in ipairs(goals) do
-		local fs = K.Next(ctx, "goals")
-		local done = ((g.need or 0) > 0 and (g.have or 0) >= g.need) or g.finished
-		local col = done and C.goalDone or C.ink
-		fs:SetTextColor(col[1], col[2], col[3])
-		y = y + K.PlacePara(fs, P.goal, x0, top + y, W, goalText(g, done))
-	end
-	return y
-end
-
-function K.AddGoals(ctx)
-	local q, e = ctx.q, ctx.e
-	if (e.obj and e.obj ~= "") or ctx.turnin then
+function K.AddObjective(ctx)
+	if (ctx.e.obj and ctx.e.obj ~= "") or ctx.turnin then
 		K.Add(ctx, BM.objective.mt, BM.objective.mb, objective, "objective")
-	end
-	local goals = {}
-	for _, g in ipairs(q.goals or {}) do
-		local said = trim(g.name or g.text)
-		if not (e.obj and said ~= "" and said == trim(e.obj)) then
-			goals[#goals + 1] = g
-		end
-	end
-	if #goals > 0 then
-		K.Add(ctx, BM.goals.mt, BM.goals.mb, goalLines, "goals", goals)
 	end
 end
 
 -- A heading as written ("Description", "Rewards": the user dropped the capitals, 14 Dec 2026; the reading size in
--- ink), an ink rule a hairline under it.
-local function heading(ctx, top, text)
+-- ink), an ink rule a hairline under it. `count`: the goals' "5 of 9 done" at its right.
+local function heading(ctx, top, text, count)
 	local fs = K.Next(ctx, "heads")
 	local h = K.PlacePara(fs, P.head, ctx.x0, top, ctx.W, text)
+	if count then
+		local c = ctx.B.headCount
+		c:SetText(count)
+		c:SetPoint("RIGHT", ctx.content, "TOPLEFT", U(ctx.x0 + ctx.W), -U(top + P.head.lh / 2))
+		c:Show()
+	end
 	return h + K.PlaceHeadingRule(ctx, fs, top)
 end
 
-function K.AddHeading(ctx, text)
-	K.Add(ctx, BM.heading.mt, BM.heading.mb, heading, "heading", text)
+function K.AddHeading(ctx, text, margins, count)
+	margins = margins or BM.heading
+	K.Add(ctx, margins.mt, margins.mb, heading, "heading", text, count)
 end
 
 -- Description

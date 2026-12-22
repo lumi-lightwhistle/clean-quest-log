@@ -17,7 +17,6 @@
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
-local Logic = ns.Logic
 
 local M = { hover = nil, lift = 0, picked = 0 } -- hover: the list's hovered quest (ns.MarkHover); lift: the pick's glow
 -- from its rest (0) to full (1); picked: how many of the shown glows are the pick's (drawn first)
@@ -173,12 +172,8 @@ local function drawGlow(ui, id, w, h, n, kind)
 	if not q or q.ready then
 		return n
 	end
-	local rec = Q.Quest(id)
-	local z = rec and rec.zoneOrSort
-	local pl = Logic.MapPlaces(q, Q.Objectives(id), { questZone = type(z) == "number" and z > 0 and z or nil,
-		isDungeon = Q.IsDungeon })
 	local A, maps = L.mm.marks, {}
-	for _, o in ipairs(pl and pl.objs or {}) do
+	for _, o in ipairs(ns.QuestPlaces(q).objs) do
 		local zu = o.z and maps[o.z]
 		if o.z and zu == nil then
 			zu = Q.UiMap(o.z) or false

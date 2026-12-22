@@ -26,11 +26,14 @@ L.mm.marks = { level = 2007, glow = 60, max = 400 }
 -- the noticeable-ping round's twice as bright), `max` icons; the pick's glow full while the rings play, then eased to
 -- its rest over `settle` s. `crowd`, those icons' rings where another is within a bold ring's width (the crowded-quests
 -- round, 17 Dec 2026): the 16 Dec look, `ring` wide shrunk to the gap to the nearest (`small` at least), at `str`,
--- fainter the more of them (x the root of `many` / their count, at most 1).
+-- fainter the more of them (x the root of `many` / their count, at most 1). `note`, how far the quest is, under its
+-- turn-in's grey mark: a plate `h` high, `padX` past its words, `gap` from the mark; over it from `flip` % down the map,
+-- `side` clear of the map's sides.
 L.mm.ping = { pin = 0.65, ring = 90, from = 0.15, to = 1.5, pulses = 3, each = 1.1, next = -0.35, fadeIn = 0.1,
 	fadeAt = 0.3, glow = 64, glowA = 1, disc = 32, mark = 32, levels = { ping = 2019, glow = 2010 }, wait = 4,
 	every = 0.25, max = 4, merge = 12, soft = { str = 0.8, max = 40, settle = 0.8 },
-	crowd = { ring = 64, str = 0.65, small = 0.55, many = 6 } }
+	crowd = { ring = 64, str = 0.65, small = 0.55, many = 6 },
+	note = { font = 15, h = 22, padX = 8, gap = 2, round = 5, flip = 90, side = 3 } }
 
 -- The map-icons question over the docked map (UI/Frame/MapAsk.lua, MapAskArt.lua; the user's plan and its prototype,
 -- 17 Dec 2026, docs/decisions/app.md): a dim over the map box; the title and help line (`title`, `help` fonts) `gap`

@@ -92,15 +92,7 @@ local function pickZone(spawns, questZone, isDungeon)
 	return nil, nil, nil
 end
 
-local function goalKind(g)
-	local t = Logic.Lower(g.text or g.name)
-	if t:find("slain", 1, true) or t:find("kill", 1, true) then
-		return "slay"
-	end
-	return "interact"
-end
-
--- The quest's places: { objs = { { i, name, kind, z, pts, why, goal, gi, done } }, end = { name, z, x, y, ready } }.
+-- The quest's places: { objs = { { i, name, kind, icon, z, pts, why, goal, gi, done } }, end = { name, z, x, y, ready } }.
 -- raw: Questie's objectives; ctx: { questZone, turnin, isDungeon(z) }. Log goals with no objective are kept, no places;
 -- Questie's extra objectives that describe no log row (`extra`) come last, matched to no goal.
 function Logic.MapPlaces(q, raw, ctx)
@@ -117,15 +109,16 @@ function Logic.MapPlaces(q, raw, ctx)
 	local match, used = Logic.MatchGoals(rows, goals)
 	local list = {}
 	for i, o in ipairs(rows) do
-		list[#list + 1] = { name = o.name, kind = o.kind, spawns = o.spawns, goal = match[i] and goals[match[i]], gi = match[i] }
+		list[#list + 1] = { name = o.name, kind = o.kind, icon = o.icon, spawns = o.spawns, goal = match[i] and goals[match[i]],
+			gi = match[i] }
 	end
 	for j, g in ipairs(goals) do
 		if not used[j] then
-			list[#list + 1] = { name = g.name or g.text, kind = goalKind(g), goal = g, gi = j }
+			list[#list + 1] = { name = g.name or g.text, goal = g, gi = j }
 		end
 	end
 	for _, o in ipairs(extras) do
-		list[#list + 1] = { name = o.name, kind = o.kind, spawns = o.spawns }
+		list[#list + 1] = { name = o.name, kind = o.kind, icon = o.icon, spawns = o.spawns }
 	end
 	local home = ctx.questZone or (ctx.turnin and ctx.turnin.zoneID)
 	local ready = q and q.ready and true or false
@@ -133,8 +126,9 @@ function Logic.MapPlaces(q, raw, ctx)
 	for i, o in ipairs(list) do
 		local z, pts, why = pickZone(o.spawns, ctx.questZone, isDungeon)
 		local g = o.goal
-		local goal = g and (g.need or 0) > 0 and { have = g.have or 0, need = g.need, text = g.text } or nil
-		objs[i] = { i = i, name = o.name or "?", kind = o.kind or "interact", z = z or home, pts = pts, why = why,
+		local goal = g and (g.need or 0) > 0 and { have = g.have or 0, need = g.need } or nil
+		objs[i] = { i = i, name = o.name or "?", kind = o.kind or "interact", icon = o.icon, z = z or home, pts = pts,
+			why = why,
 			goal = goal, gi = o.gi, done = ready or (goal ~= nil and goal.have >= goal.need) or (g ~= nil and g.finished == true) }
 	end
 	local t = ctx.turnin

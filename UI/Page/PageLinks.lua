@@ -41,7 +41,13 @@ local function tint(btn, hot)
 	btn.lit:SetShown(hot)
 end
 
--- The tooltip: what they do for the quest (btn.verb), where (zone and coordinates), what a click does.
+-- Whether your quest q can be handed in, in words, and their kind (Logic.TurninNote); also the map's (MapPing.lua).
+function ns.TurninNote(q)
+	return ns.Logic.TurninNote(q, (ns.Snapshot.Details.Get(q.id) or {}).obj)
+end
+
+-- The tooltip: what they do for the quest (btn.verb), where (zone and coordinates), for your quest whether it can be
+-- handed in, what a click does.
 local function linkTip(btn)
 	local t = btn.turnin
 	local at = t.zone and t.zone ~= "" and t.zone or nil
@@ -51,6 +57,11 @@ local function linkTip(btn)
 	local lines = {}
 	if at then
 		lines[1] = { key = at, dim = true }
+	end
+	local q = not btn.step and ns.M and ns.M.byId[ns.S.sel]
+	if q then
+		local note, kind = ns.TurninNote(q)
+		lines[#lines + 1] = { key = note, color = C.note[kind] }
 	end
 	lines[#lines + 1] = { key = "Click to show " .. (t.name or "them") .. " on the map" }
 	ns.Tip(btn, btn.verb .. " " .. (t.name or "?"), lines)
