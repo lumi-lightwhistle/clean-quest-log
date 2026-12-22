@@ -326,7 +326,8 @@ def chip_half(n=64):
 def chip_any(n=64):
     # "Your own" before a colour is picked: the hues round a middle (the prototype's conic gradient), clockwise from the top.
     x, y = grid(2.0, 2.0, n, n)
-    turn = (np.arctan2(x - 1.0, 1.0 - y) / (2 * np.pi)) % 1.0
+    # Rounded: arctan2's last digit differs between processors, and many of these pixels sit on a rounding tie.
+    turn = np.round(np.arctan2(x - 1.0, 1.0 - y) / (2 * np.pi), 9) % 1.0
     stops = [hexrgb(c) for c in ("#e05a4a", "#e0b84a", "#6cc05a", "#4ab8c8", "#5a6ee0", "#b85ad0", "#e05a4a")]
     at = np.linspace(0.0, 1.0, len(stops))
     rgb = np.stack([np.interp(turn, at, [s[i] for s in stops]) for i in range(3)], axis=-1)
