@@ -95,9 +95,8 @@ ns.C = {
 	goalDone = hex("5b4a30"), -- 4.2:1 on the parchment (the page review, 14 Dec 2026; was 6e5d43, 3.05:1)
 	meta = hex("2e1d0a"),
 	metaKey = hex("6e5434"),
-	link = hex("7c1d04"),
-	linkHot = hex("b02a06"), -- the chain line under the pointer (as turninHot; round 41, 17 Dec 2026)
-	-- the turn-in line, blue as the chain link is red (the user, 14 Dec 2026); turninHot under the pointer
+	link = hex("7c1d04"), -- the Quest | Chain tabs' rule
+	-- the turn-in line, blue (the user, 14 Dec 2026); turninHot under the pointer
 	turnin = hex("1d4378"),
 	turninHot = hex("2c5fa8"),
 	rule = hex("6b4a22"),
@@ -110,6 +109,7 @@ ns.C = {
 	rwCap = hex("57391a"),
 	rwCapSoft = hex("5b4a30"),
 	headGroove = { 0, 0, 0, 0.75 }, headLip = { 0.62, 0.6, 0.56, 0.4 }, -- the headers' join over C1 (grey)
+	stepNotYet = hex("7a4a1a"), stepDone = hex("2d6410"), -- another step on the page: "Not yet", "Done"
 	pagePress = { 0, 0, 0, 0.20 }, -- the wash over Swap's page while the right button holds it (SwapPress.lua)
 	-- The pinned rewards on their plate (the dividers round, 15 Dec 2026: the user picked "Plate"; smooth since round 44):
 	-- the shadow it casts up on the page and the light under its edge (C.edgeTop's gold); on it the writing light (the small caps gold, their "1 of N" softer, the rule old gold, the strip's
@@ -148,35 +148,49 @@ ns.C = {
 	xpfTipBack = { 0.063, 0.059, 0.098, 0.85 }, -- the darker backing under that tooltip: its own tint
 
 ----------------------------------------
--- Drawer: the chain pane and the selection panel
+-- The quest chain: its header on the page (UI/Page/PageChain.lua) and its panel over the map (UI/Drawer/); round 44
+-- part 2, docs/decisions/chain-panel.md. Alphas: Layout chainBar, chainRow, chainPlace, tray.
 ----------------------------------------
-	paneLabel = hex("c9bfa6"),
-	paneSec = hex("a9a191"), -- "Step N of M", "World map"
-	rowSub = hex("968e7e"), -- a chain row's second line, dimmer than its title at the same size
+	-- the header and the panel's title: the ground shut (top, foot), open, the foot line; words, figures; the light
+	-- under the pointer (Core/LookColors.lua works it out of the gold)
+	chainTop = hex("1a120c"), chainFoot = hex("1c130d"), chainOpenTop = hex("33241a"), chainOpenFoot = hex("22170f"),
+	chainLine = hex("8f7c57"), chainWord = hex("b3a78e"), chainInk = hex("eee5d0"), chainLit = hex("ffd598"),
+	-- the header's progress: what is to come, the steps behind you, yours; the notch at a step's end; the step picked
+	chainEmpty = hex("ffe8be"), chainDone = hex("388f3c"), chainYou = hex("ffcf56"), chainNotch = hex("1e0e02"),
+	chainPick = hex("fff1c4"),
+	-- the panel's title, its tabs (at rest, picked), its thin gold lines
+	chainTitle = hex("f1e7cf"), chainTab = hex("bdb299"), chainTabOn = hex("ffd970"), chainRule = hex("e4b868"),
+	-- a place's name over its steps, and under the pointer
+	placeName = { done = hex("9d8a63"), ahead = hex("cdb07a"), hot = hex("ffe7b0") }, placeHot = hex("ffd282"),
+	-- your step's band (top, foot), its edge, the light inside its top; the picked step's; a row's under the pointer
+	bandTop = hex("ffa43a"), bandFoot = hex("f08628"), bandEdge = hex("ffcc70"), bandHot = hex("ffd682"),
+	pickBand = hex("ffc46e"), pickEdge = hex("ffd68c"), rowBand = hex("ffaa48"),
+	rowHot = { done = hex("74e06e"), ahead = hex("fff3d2") }, pickTitle = hex("fff0c8"),
+	-- a row's second line: a later step's, yours, the picked one's
+	rowSub = hex("968c78"), rowSubMine = hex("e2d6ba"), rowSubPick = hex("d9ccae"),
+	-- the final reward's ground; its "Final reward", the Rewards view's quest names; its later steps' numbers
+	prizeTop = hex("130d09"), prizeFoot = hex("18100b"), prizeSub = hex("a99d84"), rwStep = hex("efe4c8"),
+	rwYours = hex("8d9a74"),
 	-- Map mode's chain (UI/Frame/MapChain.lua): the page tabs' rule; "Chain · none"
 	mmTabLine = { 107 / 255, 74 / 255, 34 / 255, 0.35 },
 	mmTabNone = { 110 / 255, 84 / 255, 52 / 255, 0.7 },
-	-- A row's "[lvl] Title" per step state; the tray's picked step uses `trayTitle` for later steps
-	rowTitle = { done = hex("4cbc4c"), current = { 1, 1, 1 }, next = hex("efe9dc"), future = hex("857f74") },
+	-- A row's "[lvl] Title" per step state
+	rowTitle = { done = hex("3f9a44"), current = { 1, 1, 1 }, ahead = hex("a99f8c") },
 	rowSubDone = hex("6f695e"),
 	-- The party count (chain rows, a picked step, the list's pill): Clean Quest Tracker's badge colour, whatever the count.
 	party = hex("d9b86e"),
 	partyText = hex("f0e6cf"), -- the list's party pill: its number (Clean Quest Tracker's light text); the pill is `party`
-	-- The chain's rail: dim green behind you, grey ahead (plain beads) or dim grey (numbered); a numbered bead's digit per
-	-- state.
-	rail = { done = hex("2e6a2e"), ahead = hex("7d766a"), dim = hex("4d463c") },
+	-- The chain's rail: green behind you, a dim brown ahead; a numbered bead's digit per state.
+	rail = { done = hex("2f8a35"), ahead = hex("4d4537") },
 	beadDigit = { done = hex("0b2a0b"), cur = hex("2a1a00"), ahead = hex("a39b8c") },
 	trayText = hex("efe9dc"),
 	traySub = hex("a9a191"),
-	trayRep = hex("ebe5d6"),
 	trayLabel = hex("8d8779"),
-	trayTitle = { done = hex("4cbc4c"), current = { 1, 1, 1 }, next = hex("efe9dc"), future = hex("b9b2a4") },
-	-- The selection panel: a chip's text, fill (black 42 %) and rim (mapLine 55 %); the XP number.
-	chipWord = hex("d8cfbb"),
-	xpWhite = { 1, 1, 1 },
-	-- The chain's tabs: reputation loss red; item names by quality; your XP bar and the chain's part of it; a standing
-	-- bar's back and ghost; the standings (FACTION_BAR_COLORS, Hated to Exalted).
+	xpWhite = { 1, 1, 1 }, -- an XP number
+	-- The Rewards view: reputation lost, and still to come; item names by quality; your XP bar and the chain's part of
+	-- it; a standing bar's back and ghost; the standings (FACTION_BAR_COLORS, Hated to Exalted).
 	repLoss = hex("ff4d33"),
+	repGain = hex("7fd67f"),
 	itemName = { [0] = hex("9d9d9d"), [1] = { 1, 1, 1 }, [2] = hex("1eff00"), [3] = hex("3c9cf0"), [4] = hex("b45cf5"),
 		[5] = hex("ff8000") },
 	gainXP = hex("94008c"),
@@ -187,10 +201,9 @@ ns.C = {
 		hex("00991a") },
 
 ----------------------------------------
--- Drawer: the map's ground and the panel's lines
+-- Drawer: the map's ground
 ----------------------------------------
 	mapBg = hex("0b0907"), -- under the map art, and all of a map with no art
-	mapLine = hex("9a7a44"), -- the panel's rules, chip rims and dividers
 
 ----------------------------------------
 -- Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)

@@ -15,31 +15,63 @@ chain: our Lua builds a row per quest; merged here the way the mock merged same-
 - L258 a chain Questie can't read at first is read again: the list's chain mark comes back at the next rebuild
 - L284 a failed chain read met again in the cache is still a failure: the list's mark comes back after a rebuild
 
-### tests/test_chainrows.lua (783 lines, 22 tests)
-chainrows (build 2, quest-chain option C round 4, the mock's chainHTML): the drawer's sub-header, the rows (bead, "[lvl] Title", "+XP", the step line on your
-  step's row and the picked one, one-line rows for the rest, colours, the current row's band), the whole chain (a row per quest, scrolled to...
-- L41 6184: the header, the sub-header and six rows; only your step's has the step line
-- L135 titles are cut to leave 52 for the XP (6 on done rows); the sub line to 6 from the right
-- L145 the whole chain, a row per quest, scrolled to the quest you are on whenever it comes into view
-- L205 the party on each step: CQT's icon and a count (step line's right, else left of the XP), as CQT reads it
-- L242 the step XP setting: on by default; off, no icon or number, the title runs to the edge; saved
-- L272 threads (the beads round): dim green behind you, whole dashes from yours on; numbered and plain
-- L308 a click picks a step, a second lets it go; a new quest clears the pick; the tray follows
-- L341 each pick through ns.SetPick: a click lets the place and zone go; new rows, the step only; the X, step and place
-- L362 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
-- L383 the step line: your step's row and the picked one; what to do or where (Step detail); the panel's From
-- L409 which rows have the step line (Show it on): yours and the picked one, steps not completed, every step
-- L440 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
-- L474 hover: a white light over the row
-- L483 scrolling on overflow: the drawer at the map's height, the slim hover thumb, its drag, the wheel
-- L530 draw order: rows above the plate, under the seams and the face's chrome, after a raise too
-- L551 the selected quest leaving the log while a step is picked lets the pick go
-- L561 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
-- L591 a pick near the bottom is kept in view as the panel grows (the user, 13 Dec 2026); other draws keep the scroll
-- L620 Logic.DashFit: a whole number of 3 / 2 dashes, a full dash at each end; one dash when only one fits
-- L630 the beads (the beads round, 13 Dec 2026): plain by default: 8, a tick when done, yours haloed; numbered
-- L668 the same number in the party on a step, another member: the panel's names follow within a second
-- L748 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
+### tests/test_chainpage.lua (405 lines, 10 tests)
+chainpage (round 44 part 2, the approved picture, docs/decisions/chain-panel.md): the quest page's chain header (the notched bar, "Step 3 of 6", the arrow, one
+  band with the panel's title) and a chain step on the page in your quest's place, on the chain 6184 (Flint Shadowmore, 6 steps, you on...
+- L58 the chain header: 46 high across the page under the Back strip's line; the words; the text starts under it
+- L107 the header's bar: green behind you, gold yours until handed in, a notch at each step's end; long chains none
+- L136 the header and the panel's title: one band; pointing at either lights both edge to edge; dimmer while pressed
+- L172 a click anywhere on the header shows the chain, then hides it: the arrow turns, the tooltip says which
+- L208 the header redraws only what changed; in a new look its fills are made again
+- L234 a clicked step stands on the page: its title, level and place, whether it's done, what to do, who gives it
+- L276 what lets a step go: the button, Back, a right-click, itself again, the panel shut, the Rewards view, another quest
+- L332 a step's people: who gives it and who takes it are links to them on the map; the step and the chain stay
+- L362 a step's rewards: its XP and items; a choice, or "One or more" when the database can't tell; names that come late
+- L392 a step's words fade in fast, a new quest's slower; opening at the page's top; a redraw keeps its scroll
+
+### tests/test_chainpanel.lua (549 lines, 16 tests)
+chainpanel (round 44 part 2, the approved picture, docs/decisions/chain-panel.md): the chain panel's Rewards view and its foot, the final reward: their pure
+  rules (where a step takes you, the rewards a step at a time, your XP line, the standings), then both drawn on the chain 6184 (Flint...
+- L9 Logic.StepAt / TopZone: objectives' zone, then the dungeon it's filed under, the hand-in, the pick-up, the filed zone
+- L26 Logic.GiveSplit / RewardGroups / ChoiceWords: one of, one of 2 plus the rest, one or more (the index can't tell)
+- L58 Logic.XPLine / XPLeft: P% to Q%, or up a level and how far in; the XP from your step on
+- L79 Logic.StandAfter / RepLeft / StandRows: a better standing first, then the biggest gain; every faction
+- L186 the final reward: on the panel's foot under the steps, only when the last step gives an item; one, or a choice
+- L231 Steps | Rewards: the tabs' look, a click, their hover; another quest starts on Steps; a picked step let go
+- L262 Rewards: the items a step at a time, with their choice; what you have had is dimmed; headings; the scroll
+- L296 Experience: your level and bar with what the chain still brings; its hover; up a level
+- L328 Experience at the maximum level: the window's bar's grey stone, full; no percentage, nothing to come
+- L353 Reputation: every faction with your standing, a better one first, a loss in red, what is earned dim; hovers
+- L379 a chain with none of it: no Experience, no Reputation, no foot, no levels; nothing left over from the last quest
+- L417 the item index built, or an item's name come, while the window is shut: no redraw; shown: the panel
+- L444 an item not named yet: its icon at once, its name and quality when the game has them, on both views
+- L465 the index works through its IDs a few milliseconds per frame
+- L485 reward icons take the game's modified click (Shift links, Ctrl tries on); an item not loaded yet is asked for
+- L519 the game's swirl by a dungeon's place and a raid's, 1.4 x its box; the page's tag; the group icon for an elite
+
+### tests/test_chainrows.lua (734 lines, 20 tests)
+chainrows (round 44 part 2, the approved picture, docs/decisions/chain-panel.md): the chain panel's steps by place: where the title, tabs, places, rows, beads
+  and rail go, their colours and hovers, the second line, the party and XP, the settings for them, picking a step or a place, and...
+- L54 the panel as drawn in the approved picture: title band, Steps | Rewards, places, rows, beads
+- L109 your step's band; the picked step's outline; one light under the pointer, gone with it
+- L138 the rail: from edge to edge of the beads, into neither, through the places, green behind you, dim from yours on; both markers
+- L164 the beads: plain by default, a tick when done; numbered, the step's own number
+- L190 a place: lit under the pointer when a click would turn the map, which it does, and back again
+- L225 Logic.ChainParts: a stretch each time the place changes; an unknown place joins the steps before, else after
+- L253 the whole chain, scrolled to your step whenever it comes into view; an ordinary redraw leaves the scroll
+- L287 scrolling: the panel at the map's height, the slim hover bar, its drag, the wheel, the soft ends
+- L359 the party on each step: CQT's icon and a count by the title, the names under the pointer
+- L407 the step XP setting: on by default; off, no icon or number, the title runs to the edge; saved
+- L429 which rows have the second line, and what it says (the settings Show it on and Step detail)
+- L460 the text the lines are measured in is never seen, a live colour change after it too
+- L470 a long line: yours and the picked one's wrap to two, the others stay on one; the rows under move down
+- L484 a pick is kept in view, clear of the soft ends; the same pick drawn again keeps the scroll
+- L521 each pick through ns.SetPick: a click lets the place go; new rows, the step only
+- L544 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
+- L565 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
+- L599 the selected quest leaving the log while a step is picked lets the pick go
+- L609 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
+- L699 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
 
 ### tests/test_check.lua (111 lines, 9 tests)
 check: /cql check and /cql check <questID> run without errors offline, print their sections, and report the window and the anchors in pixels from the stand-in's
@@ -49,61 +81,31 @@ check: /cql check and /cql check <questID> run without errors offline, print the
 - L31 at another Scale the window's pixels are checked at that scale: 120% is 1.2 times the size, and passes
 - L45 a window drawn at another scale than its Scale setting fails the pixel line (100% set, 120% drawn)
 - L58 the bar's channel fills the footer's section; no theme line; the chain's line while shut
-- L67 chain open: the window, close box, title, cog, the drawer and its panel over the map
+- L67 chain open: the window, close box, title, cog, the drawer over the map, its final reward
 - L82 with a quest ID: the membership report
 - L87 the slash command prints it
 - L105 a missing atlas and a missing global string fail
 
-### tests/test_colours.lua (542 lines, 14 tests)
+### tests/test_colours.lua (551 lines, 14 tests)
 colours (round 44, docs/decisions/colours.md): the looks' rules (Core/LookRules.lua, Core/LookColors.lua), what is saved (Settings/Looks.lua), the painters
   (Core/Paint.lua) and Settings > Colours (UI/Options/OptionsColours.lua). The heart of it: a look put on while the window is open leaves...
-- L113 a look put on while " .. state .. " shows: every object as a fresh session in it has it
-- L120 the same on each chain tab, with the chain as a tab, the log on the left, your zone first and thin dividers
-- L136 Copper changes nothing: every colour as Core/Colors.lua writes it, the game's art as it is
-- L164 the game's art tinted keeps the look's hue: a bright gold isn't cut off to green (in game, 22 Dec 2026)
-- L188 the grey lines (CapLine, GoldSeam) are tinted wherever they are drawn: none is left white
-- L206 every look: light words stand out on its panels, its gold and greens too; the page's inks on the parchment
-- L232 your own colour is eased to where words read: a dark gold lighter, a bright panel darker; a good one kept
-- L243 quest names: the game's colours, or softer ones that say the same
-- L253 level only and one gold: the name cream or gold, its [level] coloured inside it; ready ones green, selected white
-- L298 a look saved, the default unsaved; a change makes My mix, which remembers the look and goes when it is that again
-- L351 any colour of your own is worn and survives a login, however dark or bright; an error in one never stops it
-- L378 odd saved looks are held to what there is
-- L442 the Colours page: a tile wears its look, a swatch makes My mix with a dot on what the look had, back again
-- L473 your own colour: the game's picker, worn as you move; Okay keeps it, Cancel puts back what was; a look closes it
+- L114 a look put on while " .. state .. " shows: every object as a fresh session in it has it
+- L121 the same on both chain views, with the chain as a tab, the log on the left, your zone first and thin dividers
+- L139 Copper changes nothing: every colour as Core/Colors.lua writes it, the game's art as it is
+- L167 the game's art tinted keeps the look's hue: a bright gold isn't cut off to green (in game, 22 Dec 2026)
+- L191 the grey lines (CapLine, GoldSeam) are tinted wherever they are drawn: none is left white
+- L209 every look: light words stand out on its panels, its gold and greens too; the page's inks on the parchment
+- L241 your own colour is eased to where words read: a dark gold lighter, a bright panel darker; a good one kept
+- L252 quest names: the game's colours, or softer ones that say the same
+- L262 level only and one gold: the name cream or gold, its [level] coloured inside it; ready ones green, selected white
+- L307 a look saved, the default unsaved; a change makes My mix, which remembers the look and goes when it is that again
+- L360 any colour of your own is worn and survives a login, however dark or bright; an error in one never stops it
+- L387 odd saved looks are held to what there is
+- L451 the Colours page: a tile wears its look, a swatch makes My mix with a dot on what the look had, back again
+- L482 your own colour: the game's picker, worn as you move; Okay keeps it, Cancel puts back what was; a look closes it
 
 ### tests/test_cover.lua (239 lines, 2 tests)
 cover: every pair of values of every setting (the picks and sliders of Settings/Settings.lua, each idea on or off, Questie there or not) in a few rows that
   tools/make_cover.py writes below; each row goes through one session as a user would: open, another quest, the game's events, the wheel, a...
 - L184 [built] ("settings cover
 - L199 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
-
-### tests/test_details.lua (679 lines, 21 tests)
-details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the
-  data events; reads happen when a page opens, never from rebuilds; combat shows what the log gives and reads the rest afterwards.
-- L68 [built] name .. " (HaveQuestRewardData present)"
-- L73 [built] name .. " (HaveQuestRewardData removed)"
-- L140 with neither API an empty read stays provisional, re-read once per opening, never from rebuilds
-- L162 an item without a name keeps the read provisional until GET_ITEM_INFO_RECEIVED
-- L175 an item event re-reads only for an item the page waits on
-- L202 entries dropped on QUEST_REMOVED, QUEST_TURNED_IN and leaving the log; all on PLAYER_LEVEL_UP
-- L229 a level up with the page open keeps its text and rewards on screen and re-reads them
-- L243 a level up forgets load confirmations: a reward missing just after it stays provisional, then fills in
-- L264 a level up in combat, the window shut and reopened in combat: the page keeps its text and rewards
-- L280 the last quest leaving the log: no current page, no reads for it on later item events
-- L301 data events with the window shut don't re-read (no SetSelectedQuest); the next opening does
-- L325 select-read-restore leaves the game's selection as it was
-- L333 the page: title, chips, objective, goals, description, rewards, XP plate, scroll reset
-- L437 reputation: one medallion however many factions; the biggest gain, a count, every faction in its tooltip
-- L488 the reputation medallion: off by default (the user, 17 Dec 2026), turned on and off, saved, in the flow and the pin
-- L526 reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it
-- L559 an item tooltip the quest log leaves empty falls back to the item's name in its quality colour
-- L581 the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back
-- L616 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
-- L653 money text: the client's coin string, else the plain fallback
-- L666 a goal that only repeats the objective sentence is left out; counted goals stay
-
-### tests/test_dispatch.lua (247 lines, 1 tests)
-dispatch: what each event with more than one handler does, in order (docs/history/RESTRUCTURE-PLAN.md 5.1). The add-on loads with every ns.On registration
-  recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and...
-- L222 each event with more than one handler: the calls, in order, as recorded at R2

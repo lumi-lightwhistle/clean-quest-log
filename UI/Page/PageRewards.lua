@@ -47,7 +47,7 @@ ns.MoneyText = moneyText
 local RW = L.rw
 local MEDIA = "Interface\\AddOns\\CleanQuestLog\\Media\\"
 local COIN = { "Interface\\Icons\\INV_Misc_Coin_01", "Interface\\Icons\\INV_Misc_Coin_03", "Interface\\Icons\\INV_Misc_Coin_05" }
-local REP_ICON = "Interface\\Icons\\Achievement_Reputation_01" -- the handshake, as the chain panel's REP (TrayTabs.lua)
+local REP_ICON = "Interface\\Icons\\Achievement_Reputation_01" -- the handshake
 
 local function signed(n)
 	return (n > 0 and "+" or "-") .. Logic.Fmt(math.abs(n))
@@ -257,8 +257,8 @@ local function inkRows(ctx, x, top, w, items, cols)
 	return rows * rowH + (rows - 1) * RW.gy
 end
 
--- The small-caps label, "CHOOSE ONE · 1 of N" (the 1 of N softer), then " · " and `more` (the compact strip's
--- "ALSO 2"); returns its height.
+-- The small-caps label, "CHOOSE ONE · 1 of N" (the 1 of N softer; no n: the words alone), then " · " and `more` (the
+-- compact strip's "ALSO 2"); returns its height.
 local function capLabel(ctx, x, top, text, n, more, on)
 	local fs = K.Ink(K.Next(ctx, "caps"), ctx.lite, ctx.lite and C.rwPlateCap or C.rwCap) -- on the plate, gold
 	fs:SetParent(on or ctx.content) -- on the hollow inside it, above its shading
@@ -333,8 +333,8 @@ local function hollowBlock(ctx, top, items)
 	local H, place = RW.hollow, ctx.lite and K.PlaceWell or placeHollow -- on the plate, a gold-edged well (PagePlate.lua)
 	local pad = ctx.lite and RW.pin.well or H -- its own room above and below inside it
 	local x, w = ctx.x0 + H.side, ctx.W - 2 * H.side
-	local hol = K.Next(ctx, ctx.lite and "wells" or "hollows")
-	local h = pad.top + capLabel(ctx, x, top + pad.top, "Choose one", #items, nil, hol) + RW.capMb
+	local hol, some = K.Next(ctx, ctx.lite and "wells" or "hollows"), ctx.e.some
+	local h = pad.top + capLabel(ctx, x, top + pad.top, some or "Choose one", not some and #items, nil, hol) + RW.capMb
 	h = h + inkRows(ctx, x, top + h, w, items, 2) + pad.bottom
 	place(ctx, hol, ctx.x0, top, ctx.W, h)
 	return h

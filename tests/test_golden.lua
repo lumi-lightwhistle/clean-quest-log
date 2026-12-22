@@ -235,7 +235,7 @@ function GOLDEN.Dump(title)
 end
 
 ----------------------------------------
--- The twelve states (eight from R2, two painted from T1, two of the rewards tray from build 2)
+-- The twelve states (eight from R2, two painted from T1, two of the chain's rewards)
 ----------------------------------------
 local function item(id, name)
 	WOW.items[id] = { name = name, cached = true, icon = 134400, quality = 3 }
@@ -313,8 +313,8 @@ state("drawer-closed", function()
 	return open(6184, { drawer = false })
 end)
 -- The painted Default theme's two states (default-full, default-trimmed) went with it, 13 Dec 2026.
--- Build 2's rewards tray: the chain's rewards with reputation and the last step's items (the index built, one item
--- loaded), and a picked step.
+-- The chain's rewards: reputation and the last step's items (the index built, one item loaded) on the Rewards view, and
+-- a step on the page with the final reward on the panel's foot (round 44 part 2; the names from build 2's tray).
 local TRAY = { extra = { [6182] = { reputationReward = { { 72, 50 } } }, [6187] = { reputationReward = { { 72, 25 },
 	{ 47, 100 } } } }, items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } } }
 state("tray-rewards", function()
@@ -322,12 +322,14 @@ state("tray-rewards", function()
 		item(5001, "Shadowmore's Ring")
 	end })
 	WOW.NextFrame()
+	ns.SetChainView("rewards")
 	return ns
 end)
 state("tray-step", function()
 	local ns = open(6184, { questie = TRAY })
+	WOW.NextFrame()
+	ns.ShowChain() -- (the Chain tab: test_colours opens this state so too)
 	ns.F.chainRows[4]:Click()
-	WOW.Advance(1) -- the panel's glide and fade end (UI/Drawer/Panel/TrayMotion.lua)
 	return ns
 end)
 
@@ -550,7 +552,7 @@ T.test("the in-game /run probes in docs/probes.md run on the stub", function()
 			seen[name] = seen[name] or vis ~= "hidden"
 		end
 	end
-	for _, name in ipairs({ "window", "pane", "tray", "xp", "popup" }) do -- the chain pane and its tray: build 2
+	for _, name in ipairs({ "window", "pane", "steps", "xp", "popup" }) do
 		T.ok(seen[name], name .. " measured, shown, at least once")
 	end
 	T.eq(out[#out], "nil", "the last probe prints lastError: nil")

@@ -27,11 +27,11 @@ Decisions: `docs/decisions/header.md`.
 `cdb.closed`. Suites list, select, looks, focus, live. In game: Up / Down; fold; row menu; focus;
 party pill (`Party.fake`). Decisions: `docs/decisions/list.md`, `docs/decisions/party.md`.
 
-**Page**: title, chips, goals, turn-in, chain link, text, rewards, ink rules, drop cap, Read aloud.
+**Page**: the chain's header, title, chips, goals, turn-in, text, rewards, ink rules, drop cap, Read aloud; a chain step.
 `UI/Page/PageRules.lua` (pure), `PagePane.lua`, `PageRender.lua`, `PageBlocks.lua`, `PageRewards[Pin].lua`, `PageInk.lua`,
-`ReadAloud.lua`, `PageLinks.lua` (turn-in, chain links), `PagePlate.lua` (pinned rewards' plate and well);
+`ReadAloud.lua`, `PageLinks.lua` (turn-in), `PageChain.lua` (the header), `PageStep.lua` (a step), `PagePlate.lua`;
 `Data/Spoken.lua`. `ns.RenderPage`, `ns.ScrollPage`, `ns.MoneyText`; kit `ns.PageKit`. Owns
-`S.pageOff`. Suites pagefx, stack, turnin, spoken, details, looks. In game: goals and rewards; a long page.
+`S.pageOff`. Suites pagefx, chainpage, stack, turnin, spoken, details, looks. In game: goals and rewards; a long page.
 Decisions: `docs/decisions/page.md`, `docs/decisions/page-rewards.md`, `docs/decisions/page-links.md`.
 
 **Footer / XP bar**: the XP bar in the window's foot, its tooltip; Abandon / Track / Share on the page's strip.
@@ -40,24 +40,21 @@ Decisions: `docs/decisions/page.md`, `docs/decisions/page-rewards.md`, `docs/dec
 abandon. In game: hover the bar and its ready part; the feather join; ready XP that levels you turns lime; both dividers.
 Decisions: `docs/decisions/xp-bar.md`.
 
-**Chain pane**: the drawer over the map (or the page's Chain tab): sub-header, the chain's rows, beads and rail.
-`UI/Drawer/Pane/` (`DrawerFrame.lua`, `DrawerSlide.lua`, `DrawerRules.lua` pure), `UI/Drawer/Chain/`
-(`ChainBeads.lua`, `ChainRows.lua`, `ChainRender.lua`); `Data/ChainRules.lua`, `Party.lua`. `ns.SetDrawer`, `ns.PaneCan`, `ns.ResetStep`,
-`ns.RenderDrawer`; kit `ns.DrawerKit`. Owns `S.want`, `S.drawerOff`; `S.pick`, `S.obj`, `S.mapZ` by
-`ns.SetPick` only. Also map `ui-drawer-chain.md`. Suites chain, chainrows, mapchain. In game: a chained quest; rows, a pick, Esc.
-Decisions: `docs/decisions/chain.md`.
+**Chain pane**: the drawer over the map (or the page's Chain tab): title, Steps | Rewards, the steps by place.
+`UI/Drawer/Pane/Drawer*.lua` (`DrawerRules.lua` pure), `UI/Drawer/Chain/Chain*.lua`; its band, the page's header's too:
+`UI/Frame/ChainBand.lua`; `Data/ChainRules.lua`, `Party.lua`. `ns.SetDrawer`, `ns.PaneCan`, `ns.PickStep`,
+`ns.RenderDrawer`; kit `ns.DrawerKit`. Owns `S.want`, `S.drawerOff`, `S.chainView`; `S.pick`, `S.obj`, `S.mapZ` by
+`ns.SetPick` only. Suites chain, chainrows, chainpage, mapchain. In game: a chain; a place, a step, Esc.
+Decisions: `docs/decisions/chain-panel.md`, `docs/decisions/chain.md`, `docs/decisions/chain-tabs.md`.
 
 **Places**: Questie's places for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
 (pure), `UI/Frame/MapPlace.lua`, `Data/QuestiePlaces.lua`. `ns.MapContext`, `ns.PickTurnin` (its pick: `ns.SetPick`). Suites
 maprules, places.
 Decisions: `docs/decisions/map.md`.
 
-**Selection panel, tabs**: the card at the pane's foot (a step's From | To, turn-in) and the chain
-tabs (Overview, Route, Rewards, XP & rep). `UI/Drawer/Panel/Tray.lua`, `TrayItems.lua`, `TrayMotion.lua`, `TabKit.lua`,
-`TrayTabs.lua`, `TrayOverview.lua`, `TrayLists.lua`, `OverviewRules.lua`, `GainRules.lua`; `Data/QuestieRewards.lua`. `ns.RenderTray`,
-`ns.TrayMotion`, `K.RenderTabs`. Owns `S.tabOff`. Suites tray, overview.
-In game: a chain with nothing picked: four tabs; a pick and its X.
-Decisions: `docs/decisions/chain-panel.md`, `docs/decisions/chain-tabs.md`.
+**Chain rewards**: the pane's Rewards view and its foot. `UI/Drawer/Panel/Tray.lua` (foot), `TrayLists.lua` (view),
+`TabKit.lua`, `OverviewRules.lua`, `GainRules.lua` (pure); `Data/QuestieRewards.lua`. `ns.RenderTray`. Owns `S.tabOff`. Suite
+chainpanel. In game: a chain's Rewards. Decisions: `docs/decisions/chain-overview.md`.
 
 **Popups**: the abandon popup, the toast. `UI/Popups/Abandon.lua`, `Toast.lua`. `ns.Abandon` (`A.Open`,
 `A.Accept`), `ns.Toast`. Suite abandon. In game: open the popup, Cancel; Esc order.
@@ -107,7 +104,7 @@ Decisions: `docs/decisions/settings.md`.
 - Button greying: `ns.RenderButtons`, abandon. Popup place: Layout `pop.top`; its rules: `A.Accept`, abandon.
 - Chain rules: `Data/ChainRules.lua`, chain. Rows: `ChainRows.lua` (`fillRow`, `rowH`), `ChainRender.lua`
   (`layoutChain`), Layout `chainRow`, chainrows; beads: `ChainBeads.lua`; the step line: `Logic.StepLine`.
-- The panel's words: `Logic.Tray`, tray. The tabs: `OverviewRules.lua`, `GainRules.lua`, overview.
+- A place's name and order: `Logic.ChainParts`, chainrows. The Rewards view: `OverviewRules.lua`, `GainRules.lua`, chainpanel.
 - The map: Blizzard's, docked (`MapDock*.lua`); the quest's place: `MapRules.lua` / `PlaceRules.lua`, maprules.
 - Scrolling: `ns.SlimScroll` (`Core/Scroll.lua`), from each `drawScroll`. Map mode's boxes: `L.SetMapLayout`.
 - Frame levels: `ns.ApplyLevels`; map draw order: `ns.Stack` (`Window.lua`).

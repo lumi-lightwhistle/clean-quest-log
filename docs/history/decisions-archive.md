@@ -401,3 +401,286 @@ Moved from `docs/decisions/list.md` 17 Dec 2026: the list's XP went (list.md, "T
   the quest, one full ring on it alone (never two sets), else Questie's icons; icons within 12 canvas units ring once;
   Questie's escort end and extra objectives choose the map (not a chain step's place). Pings work whatever Blizzard's
   filter.
+
+## The quest chain before round 44 (moved 22 Dec 2026)
+Replaced by the chain header, the panel by place and the step on the page (`docs/decisions/chain-panel.md`), word for word.
+
+From `docs/decisions/chain-panel.md` (the selection panel):
+
+### Design round build A: the selection panel P3 (12 Dec 2026; `..\CQL-session-prompts\18-test-and-polish\design-round\BUILD-PICKS.md`)
+The user's picks: **P3 Card**, the XP as the game's XP icon with a white number, **no** level/difficulty chip, the
+dungeon tag as a chip. Built 1:1 from `site/dr.js` `model()`, `P3()` and `panel()`; Codex review owed after 16 Dec.
+1. It **replaces build 2's rewards tray and build 3's "Where to go"**, at the foot of the chain pane: 150 high on the
+   footer's foot (sec.b0), a gold seam above it across the pane; the chain's scroll area ends at that seam
+   (`F.trayLift`, 104). The footer's seam stops at C2 while the pane is open (the panel runs down beside it).
+2. **Grows only when its lines need it**, as the mock's `Math.max(H0, r.H)`: a dungeon chain with items and "Leads
+   to" is 152, a dungeon objective with items 164; everything else stays 150, so the chain doesn't jump.
+3. **States**, in this order (Logic.Tray): a picked step, a picked objective (map pin), the turn-in ("end"), the quest
+   with no chain, the chain's rewards. Picking a place stays on the map's pins; the "Where to go" rows are gone.
+4. **No chain**: the panel runs up to the map's foot; "Objectives" (N of M done), each goal with its count and a
+   4-high bar, then the card. A quest with no goals and no objective text gets the card alone.
+5. **Items**: 30-unit buttons, the game's `WhiteIconFrame` tinted by quality, `ButtonHilight-Square` on hover, the
+   stack count, the game's tooltip (`SetQuestLogItem` for a logged quest's items, else `SetItemByID`). "or" only
+   between choose-one items (the mock put it between every item; it never had fixed items beside choices).
+6. **Chips**: "Dungeon · <instance>" (also "Raid · <instance>") with `DungeonIcon`; "Group" with `EliteIcon` for an
+   elite quest with no type tag (as the list's icons).
+7. **Money and reputation**: money as the game writes it (`ns.MoneyText`, coin icons); reputation from Questie, on
+   the chain and on the quest's own states (the mock showed it on the chain only; the brief asks for both).
+8. **Not as the mock** (the client can't): the badge's letter spacing (no tracking in FontStrings) and the italic
+   "or" (no italic Friz). Bars: `UI-StatusBar` tinted `C.barFill` (Blizzard art first) for the mock's gold texture.
+9. **After the in-game check** (the user's "Yes, fix both", 12 Dec): with no chain, a goal's row picks its place as
+   the old "Where to go" rows did (`ns.PickPlace`; again lets go; the picked row keeps the hover light), so a dungeon
+   quest's objectives can be picked without a pin. Each reputation gets its own line (right of the items under the
+   money, or after money and the first one), never cut off; past two lines right of the items the card grows 14.5 a line.
+
+### The chain pane: the whole chain, the party, the step's objective, Esc (12 Dec 2026)
+3. A picked step's objective: "Objective" (label colour) and Questie's words (`objectivesText[1]`, Logic.Chain's
+   `r.obj`) under "who · where", wrapped to at most 3 lines (cut with "..." past that), the rule moving down.
+4. "Leads to" went everywhere (the chain's rewards, a step, the turn-in, "Last step of the chain"); an objective's
+   "Then turn in to ..." stays (it isn't in the rows), now `t.after`. Its 17 went back to the rows: the panel's
+   floor is 133 (was 150); a step's objective of up to 3 lines still fits in it.
+8. The panel for a picked step: From | To (the user, from the playground
+   https://claude.ai/artifact/2cykt7AtxDkBREZqk8de1q, 12 Dec 2026). The badge "Step N of M" with no status word
+   (the old "Done" / "In your log" / "Next" / "Later" went with it); the title without "[lvl]"; "Level N" at the
+   badge line's right in the difficulty colour (nothing else: "just say level 54"; first its own line, then the
+   user: "the level actually appears on the right hand side of ... step 2 of 7"); two columns, "From" and "Hand in to",
+   each a caps label, the NPC and the zone (no coordinates; a hand-in to the giver is "The same person"); "Do" and
+   the objective cut short (`Logic.ShortObjective`, the whole text when that cuts to nothing); on a step in your log
+   your progress, the first goal not met and its count with its bar, or "Ready to turn in" in green; then "This
+   step gives", XP and the last step's items. No party line: the user asked for compact options first (a mock). The
+   panel is about 145 high for a step (was 133), so the chain's list is shorter while a step is picked.
+   `Logic.StepWho` went; the chips and item buttons moved to `UI/Drawer/Panel/TrayItems.lua` (Tray.lua passed 400 lines).
+10. The party on a picked step: the user's pick A, "Count on the badge line", from the mock
+   https://claude.ai/artifact/QK1bykdPxdcArz3LFPZVwh (13 Dec 2026): the chain rows' party icon and count (CQT's badge
+   colour, the lighter shade for the whole party) left of "Level N", nothing when no one else is on the step. Its
+   hover box (`F.trayPartyHit`) shows "On this step", each member in their class colour with their class, then
+   "N of M in your party" or "The whole party". `ns.Party.Who` (Data/Party.lua) gives the names; `OnStep` counts
+   them. Drawn by `K.TrayParty` (UI/Drawer/Panel/TrayItems.lua). The lighter shade went 17 Dec 2026 (the user: "One
+   colour there too"): one colour for every count, `party.md`.
+12. The selection panel's polish and motion: the user's picks "All + glide-fade" (13 Dec 2026) from the review
+   https://claude.ai/artifact/Jc84eBXRjEGDKCDWn6Enr5 (every state the panel has, today beside the proposal). Spacing:
+   10 in from both sides (was 9 and 12), a 6 foot (was 9: the last line carries about 4 of its own), 6 between
+   blocks (title, columns, objective, goal: was 3.5 to 7.5), the no-chain objectives 23 apart. Sizes: four, not
+   eight: 9 capital labels, 10.5 everything read (the level, the party count, "... gives", the dungeon/group chip
+   on a 14-high chip: the user's "yes" to 10.5 there), 11.5 numbers and heads (the XP, a count), 13.5 the title.
+   Motion (UI/Drawer/Panel/TrayMotion.lua): on a chain, when what the panel shows changes (a pick, a place, another
+   quest), its top eases to the new height over 0.2 s (1 - (1 - t)^3) with the chain's scroll area ending at its
+   seam all the way; the old words fade out over 0.07 s, then the new ones are drawn (measured first on
+   `F.trayMeasure`) and fade in over 0.25 s (3p^2 - 2p^3), in place, running on past the box (the user, later on
+   13 Dec: "lengthen the fade in", "remove any of the layout shift off the text"; was a 0.13 s fade rising 2). A
+   second click mid-way runs on from where the panel is. The pane opening, a first draw and a quest with no chain
+   draw at once. Layout tray.motion. A new pick is kept in view (the user, 13 Dec: a step near the bottom went under
+   the growing panel): its row glides up with the seam, 10 clear of it, over the same 0.2 s (ChainRender keepPick);
+   other draws leave the scroll alone. Later the same day (the user, from in-game screenshots): no progress bar
+   under a picked step's goal or an objective's count (the count says it; the panel 12 shorter there); a step
+   Questie knows no NPC or object giver for shows From "An item" (dim, the quest's zone) when it starts from an
+   item, and with no giver at all "Hand in to" takes the left column (an empty From read as a glitch).
+
+From `docs/decisions/chain-tabs.md` (the four tabs and the drawer's rounds):
+
+### The chain panel's tabs (13 Dec 2026; the user's picks in the chain overview round, `..\CQL-session-prompts\24-chain-overview\BUILD-PLAN.md`)
+- Picked: with a chain shown and no step or map place picked, the selection panel shows no chain name and is four
+  tabs: **Overview O8** (the lead reward big with its line, a "Before it" row always shown, "None" when empty, and
+  the number strip pinned at the foot: XP and Rep with their icons, 9 caps labels, 10.5 white numbers, 12 gutters),
+  **Route R2** (legs on a rail, a new leg where the place changes, built from where each step really sends you:
+  objectives' spawn zones and trigger areas, then the giver's and ender's zones; the filed zone only as a fallback),
+  **Rewards W1** (a row per step with items) and **XP & rep G1** (your XP bar with the chain's XP to come, your
+  standing rows). The picked tab is saved (`db.chainTab`, `ns.ChainTab` / `ns.SetChainTab`).
+  **Superseded in part (14 Dec 2026; "The chain panel, rounds 1 to 2e", below):** the "Before it" row is hidden when
+  empty (no "None") and is captioned "Along the way"; the tab counts ("Numbers" and deviation 2 below) are gone too.
+- The rep icon is `Interface\Icons\Achievement_Reputation_01`. The game's "Dungeon" atlas (green "Raid" for raids)
+  replaces `Media/DungeonIcon.tga` wherever a dungeon is marked (panel chips, the page's tag, the Route's beads);
+  its art fills 75% of the tile, so it is drawn 1.4x its box, centred (Layout `swirl`). The TGA stays in the repo.
+- Numbers: Layout `tray.tabs` (strip at y 6, 10.5 labels, gold line 1.11 under the label and its count, rule at
+  21, body 27 down and 100 high, 25 per wheel notch); its `over`, `route`, `rewards` and `gain` blocks.
+- Open deviations (built as the mock's code, not its plan text, or where the game differs):
+  1. Route opens with the leg before yours at the top (the mock's code); the plan text says yours first in view.
+  2. The gold tab line spans the label and its count (the mock).
+  3. No -0.5 letter spacing on the caps labels: the game has none.
+  4. The XP box's tooltip uses the mock's lines, not `ns.XPTooltip`.
+  5. A step that gives more than one item counts as a choice (the mock's rule; the database can't tell choose
+     from get).
+  6. Route beads reuse the chain rows' Bead textures (no new TGAs).
+  7. XP & rep shows "Nothing more to gain from this chain." when there is neither; a faction the client doesn't
+     know yet shows as Neutral.
+  8. Levels shows one number when the chain's steps are all one level.
+  9. Raids are a fixed list of area IDs (`Logic.RAIDS`).
+  10. The page's Raid tag still has no icon (unchanged; only Dungeon had one).
+- Later the same day, from the user's in-game screenshots (the Drakefire Amulet chain, 16 steps), checked in game:
+  - Before it: "show each ... quest reward as one item ... up to 4, and then just do a plus and then how many other
+    rewards there are, because we have a rewards tab". An icon per item, side by side, nothing overlapping (Layout
+    over.before, 16 square, 4 apart, `max` 4), then "+N" in the label colour; its hover lists the rest by step. A
+    choice no longer fans anywhere: the lead shows its first item, its hover lists the choice.
+  - "The reputation isn't being shown": Forever has no `GetFactionInfoByID` (it errored, so every standing read
+    Neutral) and the tab showed only reputation still to come (none on the last step). Standings now come from
+    `C_Reputation.GetFactionDataByID`; the tab lists every faction the chain gives reputation, its whole-chain amount
+    on the right (as the Overview's strip; dim when all of it is earned), the part still to come as the bar's ghost;
+    the hover gives the whole chain, earned so far, you now, and still to come / after the chain when any is left.
+    Header factions with no standing of their own (the database gives "Alliance" a share of every capital's) are
+    left out of the strip and the tab.
+  - The box before the percentage was the arrow, which the game's fonts lack: "55% to 59%", "+110 to Honored".
+  - The tabs: "we have the divider, but whenever we click on one of the tabs, it highlights that particular section
+    of the divider". One rule; the picked tab's part of it gold, as thick as the rule.
+  - Found in the review: Route showed the descenders of the leg above under the strip (legs now 26 apart, the line
+    12 down, opening 2 above the leg before yours); Rewards' "Pick 1 of 3" was cut off ("Pick one"); XP & rep ran 0.5
+    over its body and showed a thumb (4 after the XP bar, was 5); item names that load after the draw stayed "?" in
+    the hovers (the tabs draw again when such an item loads, and hovers read the name the client has then).
+  - "Show each step's own items when clicked" (the user, after asking whether Abandoned Hope's three pieces belong
+    to the chain: they do, step 9's choice, Wowhead agrees): a picked step's panel lists that step's items (it
+    listed only the last step's). One rule for a choice everywhere (`Q.PanelItems`): a quest in your log, the
+    game's choices; otherwise more than one item from the database is a choice. Still wrong for a quest with a
+    choice and a fixed item (Jail Break!: one of two blades, plus Ward of the Elements): the database can't tell.
+  - No "or" between a reward's items (the user, same day: "not even aligned correctly ... take away the or"); the
+    words say it, the user's labels: "... gives" (all given, or one), "... gives one of" (a choice), "... gives one
+    of 2, plus 1" (a choice and more besides: the choices, then a faint line centred in a wider gap, then the rest;
+    take B, "make sure it's even on each side") and "... gives one or more of" (several from the database, which
+    can't tell). The tabs say the same: Rewards "One of" / "One of 2, plus 1" / "One or more" right of the icons
+    (the label column cut "One or more"; it keeps "The end" / "Yours"), the Overview's lead
+    "One of N" ..., the hovers "Choose one:" ("And:" before the rest) or "One or more of:". A logged quest's panel
+    now shows what it gives besides its choices (it showed the choices only).
+  - The picked tab's gold part of the rule runs 4 past its label each side (the user: "a wee bit extra ..."); the
+    tabs start 4 in, so the first tab's gold starts with the rule.
+  - The Overview's lead (the user, same day: the group's list in its hover "makes it look like it's a broken
+    tooltip"): the first item's icon with its own game tooltip and its name, then "+N more" in the label colour
+    (the Rewards tab has them all, and keeps "One of" / "One or more"). Before it was already an icon per item.
+  - A type and size review of the four tabs against the chain work (chain rows 12 / 10.5, the panel 9 caps / 10.5 /
+    11.5 / 13.5, item buttons 30): Rewards icons 26 (the Overview's lead), 4 apart, rows 32, "Yours" / "The end"
+    10.5 (were 18, 1.2, 22 and 9: "looks very small ... the icons are small"); Route's steps line and "Done" /
+    "You're here" 10.5 (were 9, the only plain 9 text in the chain work), legs 28.5 apart; Before it icons 20
+    (were 16). XP & rep and the Overview's strip already matched the panel (10.5 values, 9 caps keys, 11.5 XP).
+  - Later still (the user, after the in-game look): the tab reads "XP & Rep" (a capital R). The chain list's band
+    shows only on the step you picked, not on your step by default ("difficult ... to discern that we've actually
+    selected that quest"); your step keeps its bead and title colour. A picked step or place has a close X at the
+    badge line's right (the window's red exit art, 15 square, centred on the line, 6 after "Level N"): "another
+    avenue ... to indicate to the user that this is a view that they can kind of back out from"; a click on the
+    row still lets it go too. The beads and rail went to their own round (https://claude.ai/artifact/7jWy5m4FSfR4WtwyndU4g1).
+
+### The chain panel, rounds 1 to 2e (14 Dec 2026; memory `cql-chain-panel-round`, notes `chain-panel-picks.md`)
+Built and checked in game the same day, without Codex (the user's choice). Playground "Chain panel round 2"
+(https://claude.ai/artifact/4peNnfijUd2htMyZVkwQ4o, source `..\CQL-session-prompts\31-chain-panel\`; round 1 on its
+superseded page).
+- The ask (from notes): fix the map's chain button (square, gold lines top and bottom only, a soft fused-link glyph),
+  make the chain panel over the map less flat, drop the tab counts (done first: Overview · Route · Rewards ·
+  XP & Rep), and rethink "BEFORE IT · None" and the panel's text.
+- Round 1, picked (from notes): the button a full thin rim (b2: bronze `#8a6d3b`, gold when open or hovered, 0.8
+  thick, on a dark gradient); the glyph an interlocking gold pair at 15 (`chain_pair` in `tools/make_art.py` makes
+  `Media/ChainLink.tga`, which the list's and the page's chain icons share); depth d4, `SoftShadow.tga` (12, alpha
+  0.6) on the map side and below and a 0.8 bronze line on the drawer's open sides (`F.mmEdge`); "Before it" hidden
+  when empty, else "Along the way" with its icons from x 92; the step line drops "<Giver> wants / needs / would like
+  / wishes you to" (capitalised, no pronoun) and cuts "in the ..."; the reward line "Reward for step N"; "+N", its
+  hover listing them all ("One or more of these"); the strip and the tabs otherwise unchanged.
+- Round 2, asked (relayed by the parent session, from notes): split the tabs or the step view from the steps (the
+  user suggested the window's gold border); the top always flush under the header (no double line), the foot flush on
+  the footer when the panel reaches it, the foot line kept when a short chain stops above it; a strict type review
+  ("Quest chain / Step 2 of 3" and the step titles felt big).
+- Round 2, picked: "B, B and A", then the shelf "half as harsh" (the notes read "A" as h1 + r1): a gold seam between
+  the steps and the tabs (`GoldSeam`) over a darker shelf, "Fade down + lighter steps" (k7: steps 22-32 %, shelf
+  32-58 %); flush, tucked under (e2: no top line, tuck shades under the header and on the footer, the foot line only
+  on a short chain); the header "Small, one size" (h1: 16 high, 10.5); "All small" titles (r1: rows 27 / 17).
+- Round 2c (20:03; the user, from notes: the header's text one size, at or above the rows' 10.5): the tabs spread
+  evenly along a square-ended rule, the first and last 4 in from its ends; the header 22 high, shade 0.5, "Quest
+  chain" and "Step N of M" both body (12).
+- Round 2d (20:16) is in "Swap's right-click Back and the page's type" (the chain panel, same day): the header's
+  hairline, "Step N of M" small, the step titles body (12) again (rows 31 / 19, from notes), replacing round 2's
+  titles.
+- Round 2e (20:32; from notes, which don't say who asked): the chain tabs fit the Overview when there is no "Along
+  the way" (`Logic.TabsH`; with it, still 133), and the number strip is centred between its rule and the foot you see
+  (a short drawer's foot line, else the footer's seam).
+
+### Swap's right-click Back and the page's type (14 Dec 2026)
+- The chain panel (same day): the sub-header gets a grey hairline under it, "stronger in the middle and then kind of fades
+  out as it kind of goes towards the edges"; "Step N of M" a size down (small) under "Quest chain" (body); the step titles
+  "a slither bigger" with the second line kept: on the scale that is body (12), the user's pick over an off-scale 11.25.
+
+### The Overview's middle (17 Dec 2026): `chain-overview.md` (round 42, Showcase; supersedes O8's lead and "Along the way")
+
+### The whole tab clickable, Rep as one total, the maximum level's XP bar (21 Dec 2026): `chain-overview.md`
+
+From `docs/decisions/chain-overview.md` (the Overview tab):
+
+### The Overview's middle: Showcase (round 42, 17 Dec 2026)
+Playground "Overview middle" (https://claude.ai/artifact/HPZmn8TRhDeSpwKTh8Q6z7, v3), built and checked in game the
+same day. Supersedes O8's lead (the first item, "+N", "Reward for step N") and the name "Along the way".
+- The ask: rethink the Overview between the tabs and the strip (which stays) from what the data really gives: the
+  inventory found choose-one known only for a quest in your log (Questie can't tell, and has no money or story).
+- Picked: **Showcase** (the user: "I like Showcase"): the reward shown whole. Caps "Final reward" (the user: "final
+  reward and earlier rewards are better"; a lead before the end reads "Step N reward"), every item's icon under it
+  (26, 4 apart; at most 6, then "+N"; a choice and what comes besides split by the faint line), beside them
+  **"Just the choice"**: "Choose 1 of 3", "Choose 1 of 2, plus 1", "One or more of 3" (label colour; its hover says
+  why), "All 2"; no item's name, as naming the first felt presumptuous. One item: its name and type ("Leather
+  legs", `Logic.ItemKind`). Then **"Earlier rewards"**, 7 under, as Along the way was. No items: "N steps · you're on
+  X" as before. Layout `tray.tabs.over`; `UI/Drawer/Panel/TrayOverview.lua`.
+- The panel fits its content always (`Logic.TabsH`): with Earlier rewards about 149 high, not 133; the steps list
+  above gives the room (the playground showed it).
+- The reward icons behave as items do in the game: the game's tooltip; `HandleModifiedItemClick` on click (Shift
+  links in an open chat box, Ctrl tries it on); an item not loaded yet is asked for and the click finished when it
+  arrives, a modifier still held (`K.ItemClick`).
+- Defaults for the playground's other controls (the user didn't speak to them): choose-one stays "In your log only"
+  (a built-in list from the open classic database needs its licence and Forever's quests checked: its own round);
+  no "Best for you" ring; no Progress, Up next, Who & what or Travel blocks.
+- 17 Dec, the user ("Add them"): the quest page's reward items (rows and pinned icons) and the Rewards tab's icons take
+  the same clicks (`ns.ItemClick`, Core/Widgets.lua); a plain click does nothing, right-click still goes Back; money,
+  XP and reputation medallions have no item and no click.
+
+### The tabs' click areas, the strip's totals and the maximum level's XP (21 Dec 2026)
+Built and checked in game the same day (Drakefire Amulet at level 60), no design round; the user's three asks. Not in
+game: a chain with a Loss box, or one full enough to drop the icons (tests only).
+- **The whole tab** (the user: "it's not just the text that I have to click on ... the clickable area is kind of like
+  the entire box of that tab ... overview, but plus the spacing that it has to the left, which is part of its
+  padding"): a tab's button and hover are its whole cell, from the panel's top to the rule's foot; neighbours meet in
+  the middle of their gap, the first and last reach the panel's edges. Words, underline and spacing unmoved.
+- **Rep is one total** (the user: "get rid of the +3 bit here on the rep and just do that rep as a complete total of how
+  much you would get from everything in one go. And then whenever they hover over it, it gives the breakdown"): the sum
+  of every faction's gain, no "+N"; the hover lists every faction with its amount, as it did. The red Loss box the
+  same: the sum of the losses, never netted off the gains (ours, following the ask).
+- **The strip fits**: too little room for the 12 gutters and they share what is left, each rule in the middle; under 7
+  between boxes (`strip.least`) the row drops its small icons, as its labels say the same (ours). Sized against the
+  widest chains in QuestieDB: 323,310 XP, +13,375, -33,750. With four boxes a loss still cuts Levels (as before).
+- **The maximum level** (the user: "whenever you're level 60, it's showing like what your percentage to the next level
+  would be ... make it like it's completely filled up, or grayed out ... to kind of help indicate that you're not going
+  to get anything for that regardless of the XP"): the XP & Rep tab's bar is the window's bar's grey stone, full, with
+  "Maximum level", no percentage and no part to come; the chain's XP total stays at the right, dim (ours). The
+  XP hover (that tab's and the Overview's) gives the chain's total and "Maximum level", no "Still to come". One test for
+  both bars: `ns.M.player.atMax`; one stone: `ns.XPStone`.
+
+From `docs/decisions/page-links.md` (the chain line under the turn-in):
+
+- The chain line: a toggle (`ns.HideChain`, the Quest tab in the tab place). Open reads as the map's button lit: the
+  chain icon lit (added copy) and the underline kept; it follows the button, the row menu and Esc (`ns.SyncChainLink`
+  on every drawer render); its tooltip says Show / Hide.
+
+### The chain line reads pressed while the chain shows (17 Dec 2026)
+The user asked that the "Quest chain" line show the chain panel is open; of the playground (round `41-chain-open`,
+https://claude.ai/artifact/EeGJEiUisPG5NLD8AdoUbR): "go with pressed, but you can remove the underline. I don't think
+we need the underline really."
+- Open: the line sits in a pocket (the rewards' hollow, `Media/RewardHollow` nine-sliced on its own frame under the
+  line, `L.link.pocket`), its arrow pointing left (at the chain over the map), the icon lit as before.
+- Then the user (17 Dec, a screenshot): "remove the underline, especially whenever we hover ... similar to ... the
+  turn in line, where we ... lighten things"; the pressed spacing "on all sides is not equal"; "round the corners just
+  a tad". So: never underlined; under the pointer the text brightens (`C.linkHot`) and the icon lights, as the turn-in
+  line; the line no longer sinks (that made the gaps uneven), the pocket 3.6 clear of the ink on every side (measured
+  in game); corners about 2.5 units round (were about 1.6).
+- The click presses it: the pocket deeper while held open, a shallow one while held shut. Replaces "the underline
+  kept" in the clicks entry above. Not taken: the lit bar, the gold rail, an arrow pointing down. Game-checked.
+- Then the user: "drop the underline on the turn-in line too": under the pointer it only turns C.turninHot with its
+  icon lit. Replaces "underlined as the chain link" in the clicks entry above.
+- The click is one smooth change (17 Dec 2026). The user: on a click it "presses down, and then whenever you release, it
+  goes to then a different shade"; "it smoothly presses that background bit, which is the end result"; no middle step.
+  From the button's down the line takes the look the click leaves (arrow and lit icon), the pocket easing in or out
+  over 0.15 s (smoothstep, `L.link.pocket.ease`); the release changes nothing; let go off the line, it eases back.
+  Replaces "the click presses it" above. In game, recorded at 60 fps: each click one rise or fall over 9 frames, no
+  step.
+
+- The chain line on a raised plate (Media/LinkRaised), corners 5 round, 6 clear at the sides and 3 over and under
+  (the whole plate is the click's target); the playground's raised look toned down (fill .40 to .12, highlight .6,
+  shadow .32), drawn at 0.8 and 1 under the pointer. Open, a pocket (Media/LinkPressed, the playground's "deep") eases
+  in over it as the 17 Dec press did (`L.link.pocket`).
+
+From `docs/decisions/chain.md` (the rows):
+
+5. **Chain rows (option C round 4):** beads, "[lvl] Title", "+XP" (not on done steps), "NPC · Zone"; a click picks a
+   step (`S.pick`), a second click lets it go; a new quest resets the pick and the scroll. More than 3 done steps
+   fold the done ones (the mock's rule).
+
+3. **The title's room** stays the mock's 52 (`L.chainRow.title.room`) and grows only when a long number and its icon
+   would come within 4 (`L.chainRow.xp.clear`) of the title: the mock's room was set for "+N", not the icon.

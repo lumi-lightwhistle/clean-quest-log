@@ -40,6 +40,8 @@ local function migrate(db)
 	db.mapRewards, db.mapRwPin = nil, nil
 	-- XP on quests ready to hand in (the list's XP) went 17 Dec 2026 (the user): the list never shows a quest's XP
 	db.listXP = nil
+	-- The chain panel's old tabs (Overview, Route, Rewards, XP & rep) went 22 Dec 2026 (round 44 part 2: Steps, Rewards)
+	db.chainTab = nil
 	-- The list style choice (Clean, Blizzard's zone bars) went 21 Dec 2026 (the user): ours only
 	db.mapList = nil
 end
@@ -65,7 +67,6 @@ local function validate(db)
 	db.chainLine = db.chainLine == "where" and "where" or "todo"
 	db.chainRows = ns.CHAIN_ROWS[db.chainRows] and db.chainRows or "mine"
 	db.chainXP = db.chainXP ~= false
-	db.chainTab = ns.CHAIN_TABS[db.chainTab] and db.chainTab or "over"
 	-- Map mode (Core/Layout/MapMode.lua): the quest log's side and the chain's place; unset = the defaults (the log on
 	-- the right, the chain by the list).
 	db.mapSide = db.mapSide == "left" and "left" or nil
@@ -183,8 +184,6 @@ ns.MAP_SIDES = { right = true, left = true }
 -- Map mode's quest chain (UI/Frame/MapChain.lua): "near" (a drawer over the map by the list; the default), "far" (the
 -- same from the map's far edge) or "tab" (Quest | Chain tabs on the page).
 ns.MAP_CHAINS = { near = true, far = true, tab = true }
--- The chain panel's tab: "over" (Overview, the default), "route", "rw" (Rewards) or "gain" (XP & rep).
-ns.CHAIN_TABS = { over = true, route = true, rw = true, gain = true }
 
 -- db field -> { choices (a set) + default, or bool = the default; redraw = the ns.Render* to call while the window
 -- shows (always: even when it doesn't) }.
@@ -195,7 +194,6 @@ local PICKS = {
 	chainBeads = { choices = ns.CHAIN_BEADS, default = "flat", redraw = "RenderDrawer" },
 	-- Each chain step's XP on its row: on by default; off, the title takes the room.
 	chainXP = { bool = true, redraw = "RenderDrawer" },
-	chainTab = { choices = ns.CHAIN_TABS, default = "over", redraw = "RenderTray", always = true },
 	-- Map mode (UI/Frame/Mode.lua): the window re-lays itself out at once, shown or not.
 	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
 	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
@@ -319,8 +317,6 @@ ns.ChainBeads = getter("chainBeads")
 ns.SetChainBeads = setter("chainBeads")
 ns.ChainXP = getter("chainXP")
 ns.SetChainXP = setter("chainXP")
-ns.ChainTab = getter("chainTab")
-ns.SetChainTab = setter("chainTab")
 ns.MapSide = getter("mapSide")
 ns.SetMapSide = setter("mapSide")
 ns.MapChain = getter("mapChain")

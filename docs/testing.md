@@ -6,7 +6,7 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 ## Which change needs which check
 | Change | Offline | In game |
 |---|---|---|
-| A pure rule (an area's `*Rules.lua`) | its suite (list, xp, tray, overview, maprules, chain), a test that fails first | a look |
+| A pure rule (an area's `*Rules.lua`) | its suite (list, xp, chainpanel, maprules, chain), a test that fails first | a look |
 | Page stacking (`ns.RenderPage`'s loop, the `K.Add` margins) | pagefx, turnin, golden (stack covers only `Logic.Stack`) | a page with goals and rewards |
 | A box or size (`Core/Layout.lua`, `Layout/`, `Widths.lua`, `Type.lua`) | layout, mapmode, the area's suite | a zoom; `/cql check` |
 | A colour, a texture or art | `make_art.py --check`; `media_usage.py` | a look; new TGAs: `AGENTS.md` step 4 |
@@ -15,7 +15,7 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel |
 | Map mode: dock, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, mapchain, marks, swap*, listhide | the docked map, Back's bar |
-| The chain pane, the selection panel, its tabs (`UI/Drawer/`) | chainrows, tray, overview, mapchain | a chain: rows, a pick, the tabs |
+| The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chainrows, chainpanel, chainpage, mapchain | a chain: a step, Rewards |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | A setting or an idea | options, ideas, cover (a new one: `tools/make_cover.py`), the area's suite | the settings window: that switch off and on |
 | More work per frame or per event | `profile.py --check` | no stutter with the window open |
@@ -47,7 +47,9 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | dispatch | each event with several handlers: its action calls in order (`tests/golden/dispatch.trace`) |
 | abandon | the popup: its own quest, Accept rechecks, toast, items, combat, the game's popup |
 | chain | the mock's chain rows, default step, total XP, factions, both Questie paths |
-| chainrows | the chain pane's rows, beads and rail, the pick and its reset, scroll |
+| chainrows | the chain's places, rows, beads and rail, the pick, scroll |
+| chainpanel | the chain's Rewards view and foot, their rules |
+| chainpage | the page's chain header, a chain step on the page |
 | check | `/cql check` and `/cql check <questID>` offline, in pixels |
 | details | text and rewards cached only when confirmed and named; combat |
 | ideas | each idea's switch, live switching, every off state |
@@ -66,7 +68,6 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | mapchoice | the map-icons question: who is asked, a pick's three writes, other characters, Choose again |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
 | maprules | the quest's places, pure: goals to objectives, zones; which quest a map click opens |
-| overview | the chain panel's tabs (Overview, Route, Rewards, XP & rep), their rules |
 | options | the settings window: pages, rows save and redraw, greyed rows, Reset, Esc, the light |
 | pagefx | ink rules and the drop cap against the mock |
 | redirect | each way into the game's log opens this window, map docked, panel parked |
@@ -77,7 +78,6 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | swap, swapmotion | Swap: setting, views, Back, Esc, right-click + hint, picks, chain; motion, press |
 | listhide | the list hidden: arrow, width, kept, a quest's return, XP dividers |
 | theme | the frame, the XP bar (parts, join, glass, dividers, hit areas, level-up, tooltip), the ring, the headers |
-| tray | the selection panel: states, rewards, items, "or", growth |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |
 | window | the title's X, the lock, a drag and its saved place, the toast, the warm-up |
@@ -119,7 +119,7 @@ shown failing once; `--show` prints each failing test's error.
 - `/cql check` prints the box checks (the window and its anchors in pixels) and ends "check: all pass";
   `/cql check <questID>` prints the membership report.
 - A smoke pass (after `python tools/sync_game.py --verify`): `/cql check` all pass, "errors: none"; a zoom of the
-  window; L, select by click and Up / Down, a zone fold, the chain pane and its tabs, search, the settings window, the
+  window; L, select by click and Up / Down, a zone fold, the chain, a step, search, the settings window, the
   abandon popup (Cancel), Esc.
 - The `/run` probes and the pixel check: `docs/probes.md`. Each area's check: `docs/areas.md`. Past
   checklists: `docs/history/ingame-checklists.md`.

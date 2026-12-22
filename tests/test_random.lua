@@ -21,7 +21,7 @@ local OPTIONS = {
 	{ "SetScale", { 80, 100, 120 } },
 	{ "SetListGap", { 0, 6 } },
 	{ "SetMapAreas", { "questie", "bz", "both" } }, { "SetChainRows", { "mine", "open", "all" } },
-	{ "SetChainTab", { "over", "route", "rw", "gain" } },
+	{ "SetChainView", { "steps", "rewards" } }, { "SetChainBeads", { "num", "flat" } },
 }
 local EVENTS = { "QUEST_LOG_UPDATE", "QUEST_WATCH_LIST_CHANGED", "QUEST_ACCEPTED", "PLAYER_XP_UPDATE",
 	"PLAYER_LEVEL_UP", "UPDATE_FACTION", "UI_SCALE_CHANGED", "GET_ITEM_INFO_RECEIVED", "QUEST_DATA_LOAD_RESULT" }
@@ -105,6 +105,14 @@ local function session(seed)
 				row:Click()
 			end
 		end },
+		{ 1, function()
+			local head = F.chainHeads[r(3)]
+			if head and head:IsVisible() then
+				say("place picked")
+				head:Click()
+			end
+		end },
+		{ 1, function() if F.stepBack:IsVisible() then say("Back to your step") F.stepBack:Click() end end },
 		{ 1, function() if w:IsShown() and not WOW.lockdown then say("the game shuts its map") HideUIPanel(w) end end },
 		{ 1, function() say("the game gives the map") w.deliver() end },
 		{ 1, function() say("settings") ns.ToggleOptions() end },

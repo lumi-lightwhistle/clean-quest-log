@@ -14,20 +14,19 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 - **Settings**: `docs/map/settings.md` - Settings.lua, MapChoice.lua, Looks.lua, Ideas.lua
 - **Data**: `docs/map/data.md` - Snapshot.lua, SnapshotLive.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua,
   Party.lua, QuestActions.lua
-- **UI/Frame**: `docs/map/ui-frame-1.md`, `docs/map/ui-frame-2.md` - Window.lua, Surface.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, Mode.lua,
-  Swap.lua, SwapBar.lua, SwapPress.lua, SwapMotion.lua, MapChain.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua,
-  MapDockSolid.lua, MapMarks.lua, MapPing.lua, MapDim.lua, MapClick.lua, MapAskArt.lua, MapAsk.lua
+- **UI/Frame**: `docs/map/ui-frame-1.md`, `docs/map/ui-frame-2.md` - Window.lua, Surface.lua, Round.lua, ChainBand.lua, FrameArt.lua, Sections.lua,
+  Relayout.lua, Lock.lua, Mode.lua, Swap.lua, SwapBar.lua, SwapPress.lua, SwapMotion.lua, MapChain.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua,
+  MapDockWatch.lua, MapDockOnce.lua, MapDockSolid.lua, MapMarks.lua, MapPing.lua, MapDim.lua, MapClick.lua, MapAskArt.lua, MapAsk.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
 - **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, ListHere.lua, RowInput.lua, RowFocus.lua, RowParty.lua, Selection.lua,
   RowMenu.lua
-- **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageLinks.lua, PageRewards.lua, PageRewardsPin.lua,
-  PagePlate.lua, PageInk.lua, ReadAloud.lua
+- **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageLinks.lua, PageChain.lua, PageStep.lua, PageRewards.lua,
+  PageRewardsPin.lua, PagePlate.lua, PageInk.lua, ReadAloud.lua
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua
-- **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerSlide.lua, DrawerRules.lua
-- **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, TrayItems.lua, TabKit.lua, TrayTabs.lua, TrayOverview.lua,
-  TrayLists.lua, Tray.lua, TrayMotion.lua
+- **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerHead.lua, DrawerScroll.lua, DrawerSlide.lua, DrawerRules.lua
+- **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, TabKit.lua, TrayLists.lua, Tray.lua
 - **UI/Drawer/Map**: `docs/map/ui-drawer-map.md` - MapRules.lua, PlaceRules.lua
-- **UI/Drawer/Chain**: `docs/map/ui-drawer-chain.md` - ChainBeads.lua, ChainRows.lua, ChainRender.lua
+- **UI/Drawer/Chain**: `docs/map/ui-drawer-chain.md` - ChainBeads.lua, ChainHeads.lua, ChainRows.lua, ChainRender.lua
 - **UI/Popups**: `docs/map/ui-popups.md` - Abandon.lua, Toast.lua
 - **UI/Options**: `docs/map/ui-options.md` - OptionsKit.lua, OptionsControls.lua, OptionsMapIcons.lua, OptionsLooks.lua, OptionsColours.lua, OptionsPages.lua,
   OptionsDock.lua, OptionsBars.lua, OptionsWindow.lua

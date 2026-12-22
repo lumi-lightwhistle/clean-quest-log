@@ -1,5 +1,7 @@
--- Clean Quest Log: the chain pane's frame (over Map mode's map, UI/Frame/MapChain.lua): the sub-header and the rows'
--- scroll area, the selection panel at its foot (UI/Drawer/Panel/Tray.lua). Creates ns.DrawerKit, the helpers the Drawer files share.
+-- Clean Quest Log: the quest chain's panel (over Map mode's map, UI/Frame/MapChain.lua; round 44 part 2, the approved
+-- picture, 22 Dec 2026: docs/decisions/chain-panel.md): its title and Steps | Rewards (DrawerHead.lua), the steps by place
+-- (UI/Drawer/Chain/) or what they give (UI/Drawer/Panel/TrayLists.lua), each scrolling (DrawerScroll.lua), and the final
+-- reward at its foot (UI/Drawer/Panel/Tray.lua). Creates ns.DrawerKit, the helpers the Drawer files share.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -94,36 +96,40 @@ function K.PlaceText(fs, anchor, text, size, c, top, rowFont, left, right, room,
 	return w
 end
 
--- A rule: mapLine 75 %, faded over its ends, a black line (80 %) under it. K.SetRule places it (units).
-function K.MakeRule(parent)
-	local r = {}
-	local c = C.mapLine
-	for _, key in ipairs({ "l", "m", "r" }) do
-		r[key] = parent:CreateTexture(nil, "ARTWORK")
-		r[key]:SetTexture(WHITE)
+-- A thin line fading to both ends, in one of ns.C's colours: K.SetLine places it (units), `mid` strong between its
+-- ends, `ends` strong at them, each end's fade the share `fade` of its width (`last`: the right end's strength when it
+-- isn't the left's).
+function K.MakeLine(parent, c, layer, sub)
+	local l = { c = c }
+	for i = 1, 3 do
+		l[i] = parent:CreateTexture(nil, layer or "ARTWORK", nil, sub)
+		l[i]:SetTexture(WHITE)
 	end
 	ns.Paint(function()
-		gradient(r.l, "HORIZONTAL", { c[1], c[2], c[3], 0 }, { c[1], c[2], c[3], 0.75 })
-		r.m:SetVertexColor(c[1], c[2], c[3], 0.75) -- alpha
-		gradient(r.r, "HORIZONTAL", { c[1], c[2], c[3], 0.75 }, { c[1], c[2], c[3], 0 })
+		if l.a then
+			K.ShadeLine(l, l.a[1], l.a[2], l.a[3])
+		end
 	end)
-	r.under = ns.Solid(parent, "ARTWORK", 0, 0, 0, 0.8, -1)
-	return r
+	return l
 end
 
--- fade: the share of w each end fades over (rule.fade unless given; 0 for square ends).
-function K.SetRule(r, parent, x, y, w, h, fade)
-	local R = L.tray.rule
-	local f = w * (fade or R.fade)
-	ns.Place(r.l, parent, x, y, f, h)
-	ns.Place(r.m, parent, x + f, y, w - 2 * f, h)
-	ns.Place(r.r, parent, x + w - f, y, f, h)
-	ns.Place(r.under, parent, x, y + R.under, w, h)
-	for _, t in pairs(r) do
-		t:Show()
+function K.ShadeLine(l, ends, mid, last, c)
+	c = c or l.c
+	l.a = { ends, mid, last }
+	for i, a in ipairs({ { ends, mid }, { mid, mid }, { mid, last or ends } }) do
+		ns.Gradient(l[i], "HORIZONTAL", c[1], c[2], c[3], a[1], c[1], c[2], c[3], a[2])
 	end
-	r.l:SetShown(f > 0) -- a size of 0 is no size to the client: hide the ends instead
-	r.r:SetShown(f > 0)
+end
+
+function K.SetLine(l, parent, x, y, w, h, ends, mid, fade, last)
+	local f = w * fade
+	for i, at in ipairs({ { x, f }, { x + f, w - 2 * f }, { x + w - f, f } }) do
+		l[i]:SetShown(at[2] > 0.001) -- a size of 0 is no size to the client: hidden instead
+		if at[2] > 0.001 then
+			ns.Place(l[i], parent, at[1], y, at[2], h)
+		end
+	end
+	K.ShadeLine(l, ends, mid, last)
 end
 
 local function iconEnter(self)
@@ -146,13 +152,12 @@ local function iconEnter(self)
 	end
 end
 
--- The selection panel's item button: ring, icon, quality border (WhiteIconFrame tinted), count, hover light.
+-- A reward's item button: ring, icon, quality border (WhiteIconFrame tinted), count, hover light.
 function K.MakeItemButton(card)
 	local I = L.tray.item
 	local b = CreateFrame("Button", nil, card)
 	b:SetSize(U(I.size), U(I.size))
-	b.ring = b:CreateTexture(nil, "BACKGROUND")
-	b.ring:SetColorTexture(0, 0, 0, 1)
+	b.ring = ns.Solid(b, "BACKGROUND", 0, 0, 0, 1)
 	b.ring:SetPoint("TOPLEFT", b, "TOPLEFT", -U(I.ring), U(I.ring))
 	b.ring:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", U(I.ring), -U(I.ring))
 	b.icon = b:CreateTexture(nil, "ARTWORK")
@@ -178,123 +183,32 @@ function K.FillItem(b, it)
 	b.border:SetVertexColor(c[1], c[2], c[3], 1)
 end
 
-function K.MakePanelChip(card)
-	local H = L.tray.chip
-	local c = CreateFrame("Frame", nil, card)
-	c.fill = ns.Solid(c, "BACKGROUND", 0, 0, 0, 0.42)
-	c.fill:SetAllPoints(c)
-	c.edges = {}
-	for i = 1, 4 do
-		c.edges[i] = ns.PaintSolid(c:CreateTexture(nil, "BORDER"), C.mapLine, 0.55)
-	end
-	local e, line = c.edges, U(H.line)
-	e[1]:SetPoint("TOPLEFT")
-	e[1]:SetPoint("TOPRIGHT")
-	e[1]:SetHeight(line)
-	e[2]:SetPoint("BOTTOMLEFT")
-	e[2]:SetPoint("BOTTOMRIGHT")
-	e[2]:SetHeight(line)
-	e[3]:SetPoint("TOPLEFT", 0, -line)
-	e[3]:SetPoint("BOTTOMLEFT", 0, line)
-	e[3]:SetWidth(line)
-	e[4]:SetPoint("TOPRIGHT", 0, -line)
-	e[4]:SetPoint("BOTTOMRIGHT", 0, line)
-	e[4]:SetWidth(line)
-	c.icon = c:CreateTexture(nil, "ARTWORK")
-	c.icon:SetSize(U(H.icon), U(H.icon))
-	c.icon:SetPoint("LEFT", c, "LEFT", U(H.padX), 0)
-	c.text = ns.Text(c, H.font, C.chipWord)
-	c.text:SetPoint("LEFT", c, "LEFT", U(H.padX + H.icon + H.gap), 0)
-	ns.LevelNew(c)
-	return c
-end
-
 ----------------------------------------
--- Building: the pane, sub-header, scroll area
+-- Building: the pane: the surface, the title and tabs (DrawerHead.lua), the two views (DrawerScroll.lua), the foot
 ----------------------------------------
-local function buildSub(body)
-	local B = L.wing.sub
-	local sub = CreateFrame("Frame", nil, body)
-	F.chainSub = sub
-	sub:SetPoint("TOPLEFT", body, "TOPLEFT", 0, 0)
-	sub:SetPoint("TOPRIGHT", body, "TOPRIGHT", 0, 0)
-	sub:SetHeight(U(B.h))
-	local bg = sub:CreateTexture(nil, "BACKGROUND")
-	bg:SetTexture(WHITE)
-	bg:SetVertexColor(0, 0, 0, B.shade)
-	bg:SetAllPoints(sub)
-	-- the hairline under it: grey, full in the middle, fading out to both ends (two halves)
-	local c, a = C.paneSec, B.rule.a
-	for i, from in ipairs({ "LEFT", "RIGHT" }) do
-		local t = sub:CreateTexture(nil, "BORDER")
-		t:SetTexture(WHITE)
-		t:SetHeight(U(B.rule.h))
-		t:SetPoint("BOTTOM" .. from, sub, "BOTTOM" .. from, 0, 0)
-		t:SetPoint("BOTTOM" .. (i == 1 and "RIGHT" or "LEFT"), sub, "BOTTOM", 0, 0)
-		ns.Paint(function()
-			gradient(t, "HORIZONTAL", { c[1], c[2], c[3], i == 1 and 0 or a }, { c[1], c[2], c[3], i == 1 and a or 0 })
-		end)
-		sub[i == 1 and "ruleL" or "ruleR"] = t
-	end
-	sub.label = ns.Text(sub, B.font, C.paneLabel)
-	sub.label:SetText("Quest chain")
-	sub.label:SetPoint("LEFT", sub, "LEFT", U(B.padL), 0)
-	sub.step = ns.Text(sub, B.sec, C.paneSec)
-	sub.step:SetJustifyH("RIGHT")
-	sub.step:SetPoint("RIGHT", sub, "RIGHT", -U(B.padR), 0)
-end
-
-local function buildArea(body)
-	local W = L.wing
-	local area = CreateFrame("Frame", nil, body)
-	F.drawerArea = area
-	area:SetPoint("TOPLEFT", F.chainSub, "BOTTOMLEFT", 0, 0)
-	area:SetPoint("BOTTOMRIGHT", body, "BOTTOMRIGHT", 0, 0)
-	area:SetClipsChildren(true)
-	local content = CreateFrame("Frame", nil, area)
-	F.drawerContent = content
-	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, 0)
-	content:SetSize(U(W.w), U(W.h))
-	-- The chain's scroll bar: slim as the list's (L.lbar, lbar.r in from the pane's edge, the rows stopping before it),
-	-- its grip wider than the bar, shown only while the pointer is on the pane (the page review, 14 Dec 2026).
-	local thumb = area:CreateTexture(nil, "OVERLAY")
-	F.drawerThumb = thumb
-	ns.PaintSolid(thumb, C.thumb)
-	thumb:SetWidth(U(L.lbar.w))
-	thumb:Hide()
-	F.drawerGrip = ns.ThumbDrag(area, thumb, "chain", function()
-		return K.ChainOff()
-	end, function(v)
-		return K.SetChainOff(v)
-	end, function()
-		return F.drawerTotal or 0, K.ChainAreaH()
-	end)
-	F.drawerGrip:SetHitRectInsets(-U(L.lbar.gap), -U(L.lbar.hit), 0, 0) -- not over the rows
-	ns.HoverThumb(body, thumb)
-	F.chainRows = {}
-	body:EnableMouseWheel(true)
-	body:SetScript("OnMouseWheel", function(_, delta)
-		ns.WheelDrawer(-delta * W.wheel)
-	end)
-end
-
 function ns.BuildDrawer()
-	local f = ns.frame
 	local W = L.wing
 	F.drawerState = { open = false }
-
-	local pane = CreateFrame("Frame", nil, f)
+	local pane = CreateFrame("Frame", nil, ns.frame)
 	F.drawer = pane
-	ns.Place(pane, f, W.x, W.y, W.w, W.h)
 	pane:EnableMouse(true)
 	pane:Hide()
-
 	local body = CreateFrame("Frame", nil, pane)
 	F.drawerBody = body
-	ns.Place(body, pane, 0, 0, W.w, W.h)
+	body:SetAllPoints(pane)
 	F.drawerSurf = ns.Surface(body, "BACKGROUND", -6)
-	ns.PlaceSurface(F.drawerSurf, W.w, W.h)
-	buildSub(body)
-	buildArea(body)
+	K.BuildHead(body)
+	K.BuildViews(body)
+	K.BuildSteps()
 	ns.BuildTray()
+	ns.Place(pane, ns.frame, W.x, W.y, W.w, W.h)
+	ns.PlacePane()
+end
+
+-- What follows the pane's size (L.wing), after it moved or its foot came or went.
+function ns.PlacePane()
+	ns.PlaceSurface(F.drawerSurf, L.wing.w, L.wing.h)
+	K.PlaceTabs()
+	K.PlaceViews()
+	K.PlaceTray()
 end

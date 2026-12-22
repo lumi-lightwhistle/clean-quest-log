@@ -18,16 +18,16 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `zone-first.md`: your zone first in the list (round 41): the order, its panel, the header's switch, its settings.
 - `party.md`: the party pill on the list's quest rows (how many others in your group are on each quest).
 - `page.md`: the quest page: title, type, goals, dividers, the button strip.
-- `page-links.md`: the page's turn-in (in the objective's words) and its chain line.
+- `page-links.md`: the page's turn-in, in the objective's words.
 - `page-rewards.md`: the page's rewards: medallions, ink rows, the pinned block, its plate.
 - `xp-bar.md`: the XP bar and its tooltip.
 - `readme.md`: the add-on's page (README and CurseForge): pictures, words, the wipes; the add-on's icon.
 - `map-dim.md`: other quests' Questie icons dimmed while a quest is open; Questie's alpha, the one exception to
   read-only.
 - `chain.md`: the chain pane: rows, XP, beads and rail, the step line, the party, the chain over the map.
-- `chain-panel.md`: the selection panel: a picked step, items, chips, the party on a step, its motion.
-- `chain-tabs.md`: the chain's tabs (Overview, Route, Rewards, XP & Rep) and the drawer's rounds.
-- `chain-overview.md`: the Overview tab's middle (the lead reward, Earlier rewards).
+- `chain-panel.md`: the chain's header on the page, its panel (steps by place, Steps | Rewards) and a step on the page.
+- `chain-tabs.md`: how the chain's panel sits over the map, its places.
+- `chain-overview.md`: the chain's rewards: their words, clicks, reputation, the maximum level.
 - `settings.md`: the settings window and the cog menu.
 - `colours.md`: the looks, Settings > Colours, the smooth panels, how a new region takes a look's colours.
 - `app.md`: keys, Esc, the abandon popup, the first open, tracker redirects (all roads lead here).
@@ -52,20 +52,20 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Build 3: map (12 Dec 2026): `map.md`; parts in the archive.
 - The test-and-fix pass (12 Dec 2026): `list.md` (items 2-4); `map.md` (item 1); `xp-bar.md` (item 6); `header.md`
   (item 7); parts in the archive.
-- Design round build A: the selection panel P3 (12 Dec 2026): `chain-panel.md`.
+- Design round build A: the selection panel P3 (12 Dec 2026): the archive.
 - Design round build B: XP in the chain rows and the quest list (12 Dec 2026): `chain.md`; `list.md` (item 2).
 - Design round build C: the Map tab B1 and the pane's header (12 Dec 2026): the archive.
 - Design round build D: the XP bar (12 Dec 2026): `xp-bar.md`; parts in the archive.
 - The quest list matches Clean Quest Tracker (12 Dec 2026): `list.md`; parts in the archive.
 - Footer round F6: the XP bar inlaid in the lip (12 Dec 2026): `xp-bar.md`; parts in the archive.
 - The chain pane: the whole chain, the party, the step's objective, Esc (12 Dec 2026): `chain.md` (items 1, 2, 6, 7);
-  `chain-panel.md` (items 3, 4, 8, 10, 12); `app.md` (item 5, Esc); parts in the archive.
+  `app.md` (item 5, Esc); parts in the archive (items 3, 4, 8, 10, 12: the panel).
 - The cog menu: step XP switch, idea groups gone (13 Dec 2026): `settings.md`.
 - Scrolling and the first open (13 Dec 2026): `list.md` (scrolling); `app.md` (the first open).
-- The chain panel's tabs (13 Dec 2026): `chain-tabs.md`.
-- The chain panel, rounds 1 to 2e (14 Dec 2026): `chain-tabs.md`.
-- The Overview's middle, Showcase (round 42, 17 Dec 2026): `chain-overview.md`.
-- The whole tab clickable, Rep as one total, the maximum level's XP (21 Dec 2026): `chain-overview.md`.
+- The chain panel's tabs (13 Dec 2026): the archive; what still holds: `chain-tabs.md`, `chain-overview.md`.
+- The chain panel, rounds 1 to 2e (14 Dec 2026): the archive; the drawer's depth: `chain-tabs.md`.
+- The Overview's middle, Showcase (round 42, 17 Dec 2026): the archive; its words: `chain-overview.md`.
+- The whole tab clickable, Rep as one total, the maximum level's XP (21 Dec 2026): the archive; `chain-overview.md`.
 - The chain's beads and rail (13 Dec 2026): `chain.md`.
 - Pane sizes and long titles (13 Dec 2026): `frame.md` (the ask, the pick, M3); `list.md` (M1); `header.md` (the
   search); parts in the archive.
@@ -91,7 +91,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - Level headers across the seam (15 Dec 2026): `header.md`.
 - The quest page review (14 Dec 2026): `page.md`; `list.md` (the scroll bars).
 - Swap's right-click Back and the page's type (14 Dec 2026): `frame.md` (right-click Back); `page.md` (the page's
-  type, the turn-in line); `chain-tabs.md` (the chain panel).
+  type, the turn-in line); the archive (the chain panel).
 - The rewards block (14 Dec 2026): `page-rewards.md`.
 - The page's turn-in line and chain line clicks (14 Dec 2026): `page-links.md`.
 - The rewards pinned, bigger medallions (14 Dec 2026): `page-rewards.md`; `page.md` (softer dividers);
@@ -104,8 +104,8 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - The settings review: 12 settings removed (17 Dec 2026): `settings.md`.
 - The scroll bars' gutters (17 Dec 2026): `list.md`.
 - Swap's Back shuts the chain; right-click Back anywhere (17 Dec 2026): `frame.md`.
-- The chain line reads pressed while the chain shows (17 Dec 2026): `page-links.md`.
-- The turn-in in the words, the chain line raised (round 42, 21 Dec 2026): `page-links.md`.
+- The chain line reads pressed while the chain shows (17 Dec 2026): the archive.
+- The turn-in in the words, the chain line raised (round 42, 21 Dec 2026): `page-links.md`; the line in the archive.
 - The list's XP gone (17 Dec 2026): `list.md`.
 - The party pill on quest rows (17 Dec 2026): `party.md`.
 - Auto-open chains, the map's chain button gone, the Back bar's first-time tip (17 Dec 2026): `chain.md`.
@@ -117,3 +117,4 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - The tooltip's full-width bar and darker back (21 Dec 2026): `xp-bar.md`.
 - Hiding the quest list (21 Dec 2026): `frame.md`; `xp-bar.md` (the bar with the list hidden).
 - The colours and the smooth panels (round 44, part 1, 22 Dec 2026): `colours.md`; `page-rewards.md` (the plate's art).
+- The quest chain's header, its panel and a step on the page (round 44, part 2, 22 Dec 2026): `chain-panel.md`.

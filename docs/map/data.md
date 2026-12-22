@@ -38,29 +38,28 @@ the Questie bridge: NPC and object places, the XP fallback and the chain walk. E
 - **The chain and the caches** L316: quest L319, place L322, zoneName L325, xp L328, Q.accessor (= accessor) L332, Q.FactionMask L334, Q.Chain L341, Q.HasChain
   L359, Q.Reset L372, Q.BecameReady L391
 
-## Data/QuestieRewards.lua (227 lines)
+## Data/QuestieRewards.lua (221 lines)
 the Questie bridge's rewards: reputation (reputationReward) and items (LibQuestieDB.Item questRewards, turned round into quest -> items by an index built a
   slice per frame). Extends ns.Questie.
 - **(top)** L1: itemEntity L9
 - **Rewards** L19: factionName L21, Q.Rewards L39, indexStep L58, Q.ItemsFor L106, Q.ResetItems L138, Q.ItemsState L144
-- **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L149: itemInfo L151, want L170, copyItems L183, Q.PanelItems L195, Q.RepOf L219, Q.QuestRewards
-  L223
+- **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L149: itemInfo L151, want L170, copyItems L183, Q.PanelItems L195, Q.RepOf L219
 
-## Data/QuestiePlaces.lua (368 lines)
+## Data/QuestiePlaces.lua (369 lines)
 the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table (ZoneDB), whether Questie is loaded and glows a quest on the map
   itself (the settings window's Questie rows, the map's hover glow), and its placed map icons (UI/Frame/MapDim.lua); here because...
 - **NPCs, objects and items** L14: spawner L17, itemField L25, addSpawns L29, spawnsOf L52, list L64
 - **A quest's objectives (QuestieDB's objectives: { creatures, objects, items, reputation, kill...** L69: first L71, spotsOf L84, Q.Objectives L105 (inner: put
   L116)
 - **Dungeons (Questie's ZoneDB)** L178: Q.IsDungeon L180, Q.Dungeon L189
-- **Where a chain step takes you (the chain panel's Route and Overview; Logic.StepAt)** L210: Q.ZoneKind L213, zoneKeys L220, objZone L232 (inner: add L234),
-  Q.StepPlaces L251 (inner: place L263), Q.ResetPlaces L282
-- **Questie itself** L288: Q.Loaded L291, profile L297, Q.GlowsQuest L307, Q.FadeLevel L314, pins L327, Q.CanDim L352, Q.MapIcons L358
+- **Where a chain step takes you (the chain panel's places; Logic.StepAt)** L210: Q.ZoneKind L213, zoneKeys L220, objZone L232 (inner: add L234), Q.StepPlaces
+  L252 (inner: place L264), Q.ResetPlaces L283
+- **Questie itself** L289: Q.Loaded L292, profile L298, Q.GlowsQuest L308, Q.FadeLevel L315, pins L328, Q.CanDim L353, Q.MapIcons L359
 
-## Data/ChainRules.lua (288 lines)
+## Data/ChainRules.lua (257 lines)
 the quest chain rules, pure (Logic's chain section): the chain generator and the drawer's open rule.
 - **Quest chain** L9: ids L14, Logic.Ids (= ids) L29, Logic.FirstPlace L33, recReader L47, walkLinks L61 (inner: edge L64, visit L72), longestSteps L98, byStep
-  L136, Logic.ChainWalk L146, Logic.FactionOK L158, Logic.Chain L172, Logic.DefaultStep L234, Logic.ChainXP L251, Logic.ChainRewards L261
+  L136, Logic.ChainWalk L146, Logic.FactionOK L158, Logic.Chain L172, Logic.DefaultStep L234, Logic.ChainXP L251
 
 ## Data/Spoken.lua (28 lines)
 the Spoken lookups: its overlay UI when loaded, and whether it would read a quest aloud (asked by UI/Page/ReadAloud.lua).

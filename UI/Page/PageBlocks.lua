@@ -1,5 +1,5 @@
 -- Clean Quest Log: the page's blocks: title, chips, objective and goals, headings and the description, each a place
--- function over the render's context (PageRender.lua adds them in order). The turn-in line and the chain link are in
+-- function over the render's context (PageRender.lua adds them in order). The turn-in and giver links are in
 -- PageLinks.lua, rewards in PageRewards.lua.
 local _, ns = ...
 local L = ns.Layout

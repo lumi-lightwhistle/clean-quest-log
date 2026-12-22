@@ -173,7 +173,9 @@ end
 
 local function placeStrip(p, f, choices, rewards)
 	local tail = #choices > 0 and #rewards > 0 and ("Also " .. #rewards) or nil
-	local h = K.RwCap(p, p.x0, p.y, #choices > 0 and "Choose one" or "Also", #choices > 0 and #choices or nil, tail)
+	local some = p.e.some
+	local h = K.RwCap(p, p.x0, p.y, #choices > 0 and (some or "Choose one") or "Also", #choices > 0 and not some and
+		#choices, tail)
 	h = h + PN.capGap
 	local x, row = 0, 0
 	local function put(w)
@@ -292,7 +294,7 @@ function K.PinRewards(ctx, s, choices, rewards)
 		heights.compact = edges + headH(true) + gap + stripH
 		heights.medals = #list > 0 and (edges + Logic.RwWrapH(widths, p.W, RW.medal.gx, RW.medal.d, RW.medal.gy)) or nil
 	end
-	local room = L.page.y + L.page.h - L.ps.y
+	local room = L.page.y + L.page.h - K.ViewY()
 	local kind = Logic.RwPinPick(heights, Logic.RwPinMax(room, PN.share, PN.keep))
 	if not kind then
 		f:Hide()

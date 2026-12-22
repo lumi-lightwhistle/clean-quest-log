@@ -212,9 +212,13 @@ T.test("the chain's rows are drawn again on a show when anything they read chang
 		T.ok(fill[1] > 0, what .. ": rows drawn")
 		sameAsFull(ns, what)
 	end
-	redraws("the scroll moved away from the current step", function()
-		ns.ScrollDrawer(-1000)
-	end)
+	-- the scroll alone draws no row: a show puts your step back in view, the rows as they were
+	local show = reopen(ns)
+	ns.ScrollDrawer(-1000)
+	fill[1] = 0
+	show()
+	T.eq(fill[1], 0, "the scroll moved: no row drawn")
+	sameAsFull(ns, "the scroll moved")
 	redraws("a pick", function()
 		S.pick = 2
 	end)

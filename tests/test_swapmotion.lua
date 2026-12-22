@@ -258,7 +258,7 @@ T.test("the press: a row's title 1 unit in and its tint squeezed, given back off
 	-- pushed: the text area (and the pinned block) a unit right and down, the wash over the page
 	local sink, m = ns.Layout.mm.swapMotion.sink, F.pageArea.placeMemo
 	T.near(m.x, ns.Layout.ps.x + sink, TOL, "the text sunk right")
-	T.near(m.y, ns.Layout.ps.y + sink, TOL, "and down")
+	T.near(m.y, ns.Layout.ps.y + F.pageBar + sink, TOL, "and down")
 	T.ok(F.pagePress:IsShown(), "the wash over the page")
 	T.ok(F.pagePress.fadeIn:IsPlaying(), "the wash comes on with the squeeze, not at once")
 	T.ok(F.pagePress:GetFrameLevel() > F.pageContent:GetFrameLevel(), "over the text")
@@ -267,7 +267,7 @@ T.test("the press: a row's title 1 unit in and its tint squeezed, given back off
 	end
 	WOW.RunScript(F.page, "OnMouseUp", "RightButton")
 	T.near(F.pageArea.placeMemo.x, ns.Layout.ps.x, TOL, "up again on let go")
-	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y, TOL)
+	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y + F.pageBar, TOL)
 	T.ok(not F.pagePress:IsShown(), "the wash gone")
 	T.ok(not F.rwPin or (F.rwPin.sink or 0) == 0)
 	T.ok(not F.page.squeeze.hold:IsPlaying() and not F.swapBack.pressed, "given back")
@@ -281,13 +281,13 @@ T.test("the press: a row's title 1 unit in and its tint squeezed, given back off
 	WOW.mouseOver[F.page] = nil
 	T.eq(ns.SwapMoving(), "list")
 	T.ok(F.pagePress:IsShown(), "let go: the pushed look leaves with the page (no flicker)")
-	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y + M.sink, TOL, "still sunk after Back's relayout")
+	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y + F.pageBar + M.sink, TOL, "still sunk after Back's relayout")
 	T.ok(F.page.squeeze.hold:IsPlaying(), "the page leaves pressed in")
 	WOW.Advance(0.2)
 	settled(ns, "list", "back")
 	T.ok(not F.page.squeeze.hold:IsPlaying())
 	T.ok(not F.pagePress:IsShown(), "the pushed look gone once the page has")
-	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y, TOL, "and up again")
+	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y + F.pageBar, TOL, "and up again")
 	-- a quick click: Back on the release, the press going on to its end as the page leaves
 	otherRow(ns):Click()
 	WOW.Advance(0.3)
@@ -390,17 +390,17 @@ T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops
 	T.near(x3, x0, TOL, "shown again: the title where it belongs")
 end)
 
-T.test("the press from a child of the page (the chain line): shown; the child hidden mid-hold gives it back", function()
+T.test("the press from a child of the page (the chain header): shown; the child hidden mid-hold gives it back", function()
 	local ns = open({ swapMotion = "fade" })
 	local F = ns.F
 	ns.PickQuest(6184)
 	WOW.Advance(0.3)
-	local link = F.pageBlocks.link
+	local link = F.chainBar
 	WOW.RunScript(link, "OnMouseDown", "RightButton")
 	T.ok(F.pagePress:IsShown() and F.swapBack.pressed, "pressed from the line")
 	link:Hide() -- a page redraw hides it before the release: no OnMouseUp comes
 	T.ok(not F.pagePress:IsShown() and not F.swapBack.pressed, "given back, not stuck down")
-	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y, TOL, "the text up again")
+	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y + F.pageBar, TOL, "the text up again")
 	T.eq(ns.SwapView(), "page")
 	link:Show()
 	WOW.mouseOver[link] = true

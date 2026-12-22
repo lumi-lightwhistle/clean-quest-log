@@ -137,7 +137,8 @@ local function paint()
 	if F.pagePress then
 		F.pagePress:SetAlpha(1 - s.a)
 	end
-	F.pageStrip:SetAlpha(1 - s.a) -- the page's button bar: ground, with the page under the list
+	F.pageStrip:SetAlpha(1 - s.a) -- the page's button bar and the chain's header: ground, with the page under the list
+	F.chainBar:SetAlpha(1 - s.a)
 	F.listCtl:SetAlpha(s.a * s.cl) -- the list's controls with its writing as it shows
 	if F.swapBack then
 		F.swapBack:SetAlpha(page)
@@ -171,6 +172,7 @@ local function finish()
 	if F.pagePress then
 		F.pagePress:SetAlpha(1)
 	end
+	F.chainBar:SetAlpha(1)
 	F.pageStrip:SetAlpha(1)
 	F.pageStrip:SetShown(view == "page")
 	F.listCtl:SetAlpha(1)

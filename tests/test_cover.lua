@@ -7,49 +7,43 @@
 local TRAY = { extra = { [6182] = { reputationReward = { { 72, 50 } } }, [6187] = { reputationReward = { { 72, 25 },
 	{ 47, 100 } } } }, items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } } }
 
--- rows: written by tools/make_cover.py (20 rows: every pair of values of 25 settings); don't edit by hand
+-- rows: written by tools/make_cover.py (17 rows: every pair of values of 24 settings); don't edit by hand
 local ROWS = {
 	{},
-	{ chainRows = "all", chainBeads = "num", chainXP = false, chainTab = "gain", mapSide = "left", mapChain = "far",
+	{ chainRows = "all", chainBeads = "num", chainXP = false, mapSide = "left", mapChain = "far",
 		swapMotion = "fade", swapSound = false, mapAreas = "both", mapHover = "off", xpDividers = "lines",
 		xpShow = false, soundWindow = false, soundFocus = false, showSections = false, repMedal = true,
 		autoChain = true, dimOthers = false, zoneFirst = true, zoneHold = true, scale = 80, listGap = 6,
 		noQuestie = true, ideasOff = { "dropcap" } },
-	{ chainLine = "where", chainRows = "open", chainBeads = "num", chainXP = false, chainTab = "route",
-		mapChain = "tab", swapMotion = "instant", swapSound = false, mapAreas = "bz", xpDividers = "lines",
-		xpShow = false, soundWindow = false, soundFocus = false, zoneFirst = true, scale = 120, listGap = 6 },
-	{ chainLine = "where", chainTab = "rw", mapSide = "left", mapChain = "tab", swapMotion = "instant",
-		mapAreas = "bz", mapHover = "off", showSections = false, repMedal = true, autoChain = true,
-		dimOthers = false, zoneHold = true, scale = 120, noQuestie = true, ideasOff = { "dropcap" } },
-	{ chainLine = "where", chainRows = "all", chainBeads = "num", chainTab = "gain", mapChain = "far",
-		swapMotion = "fade", mapAreas = "both", soundWindow = false, showSections = false, autoChain = true,
-		scale = 80 },
-	{ chainLine = "where", chainRows = "open", chainXP = false, mapSide = "left", swapSound = false,
-		mapHover = "off", xpDividers = "lines", soundFocus = false, repMedal = true, autoChain = true,
-		dimOthers = false, zoneFirst = true, zoneHold = true, listGap = 6, noQuestie = true,
+	{ chainLine = "where", chainRows = "open", chainXP = false, mapSide = "left", mapChain = "tab",
+		swapMotion = "instant", mapAreas = "bz", mapHover = "off", xpDividers = "lines", xpShow = false,
+		autoChain = true, dimOthers = false, scale = 120, noQuestie = true, ideasOff = { "dropcap" } },
+	{ chainLine = "where", chainRows = "open", chainBeads = "num", mapChain = "tab", swapMotion = "instant",
+		swapSound = false, mapAreas = "bz", soundWindow = false, soundFocus = false, showSections = false,
+		repMedal = true, zoneFirst = true, zoneHold = true, scale = 120, listGap = 6 },
+	{ chainLine = "where", chainRows = "all", mapChain = "far", swapMotion = "fade", mapAreas = "both",
+		mapHover = "off", xpDividers = "lines", soundFocus = false, showSections = false, scale = 80 },
+	{ chainLine = "where", chainBeads = "num", chainXP = false, swapSound = false, xpDividers = "lines",
+		xpShow = false, soundWindow = false, repMedal = true, autoChain = true, dimOthers = false, zoneFirst = true,
+		zoneHold = true, noQuestie = true, ideasOff = { "dropcap" } },
+	{ chainBeads = "num", chainXP = false, mapSide = "left", mapHover = "off", soundWindow = false,
+		soundFocus = false, showSections = false, autoChain = true, zoneHold = true, scale = 120, listGap = 6,
 		ideasOff = { "dropcap" } },
-	{ chainRows = "open", chainTab = "route", mapSide = "left", mapChain = "far", swapMotion = "fade",
-		mapAreas = "both", mapHover = "off", xpDividers = "lines", xpShow = false, showSections = false,
-		dimOthers = false, zoneFirst = true, ideasOff = { "dropcap" } },
-	{ chainBeads = "num", chainXP = false, chainTab = "rw", xpShow = false, soundWindow = false, soundFocus = false,
-		showSections = false, repMedal = true, zoneHold = true, scale = 80, listGap = 6, noQuestie = true },
-	{ chainRows = "all", chainXP = false, chainTab = "route", mapSide = "left", mapChain = "tab",
-		swapMotion = "fade", swapSound = false, mapHover = "off", repMedal = true, zoneHold = true, scale = 80 },
-	{ chainTab = "rw", mapChain = "far", swapMotion = "instant", swapSound = false, mapAreas = "both",
-		xpDividers = "lines", soundWindow = false, dimOthers = false, zoneFirst = true, listGap = 6,
-		noQuestie = true, ideasOff = { "dropcap" } },
-	{ chainRows = "all", chainTab = "gain", mapAreas = "bz", mapHover = "off", xpDividers = "lines",
-		soundFocus = false, zoneHold = true, scale = 120, ideasOff = { "dropcap" } },
-	{ chainRows = "all", chainBeads = "num", mapSide = "left", mapChain = "far", swapMotion = "fade",
-		mapAreas = "bz", xpShow = false, showSections = false, dimOthers = false, zoneFirst = true },
-	{ chainRows = "open", mapChain = "tab", mapAreas = "both", soundWindow = false, repMedal = true, scale = 80 },
-	{ chainTab = "route", swapMotion = "fade", mapAreas = "both", autoChain = true, scale = 120, noQuestie = true },
-	{ chainTab = "gain", mapChain = "tab", swapMotion = "instant" },
-	{ chainRows = "all", mapChain = "far", swapMotion = "instant", scale = 120 },
-	{ chainRows = "all", chainTab = "rw", swapMotion = "instant", mapAreas = "bz", scale = 80 },
-	{ chainRows = "open", chainTab = "gain", mapChain = "far" },
-	{ chainRows = "open", chainTab = "rw", swapMotion = "fade" },
-	{ chainTab = "route" },
+	{ chainRows = "all", mapSide = "left", mapChain = "far", swapMotion = "instant", swapSound = false,
+		mapAreas = "both", xpShow = false, repMedal = true, dimOthers = false, zoneFirst = true, listGap = 6,
+		noQuestie = true },
+	{ chainRows = "open", chainBeads = "num", mapChain = "tab", swapMotion = "fade", swapSound = false,
+		xpShow = false, autoChain = true, scale = 80 },
+	{ chainRows = "open", swapMotion = "fade", mapAreas = "bz", mapHover = "off", showSections = false,
+		zoneFirst = true, zoneHold = true, noQuestie = true, ideasOff = { "dropcap" } },
+	{ chainXP = false, mapChain = "far", mapAreas = "bz", soundWindow = false, soundFocus = false, repMedal = true,
+		dimOthers = false, scale = 80 },
+	{ mapChain = "tab", mapAreas = "both", soundFocus = false },
+	{ chainRows = "all", swapMotion = "instant", scale = 80 },
+	{ chainRows = "open", mapChain = "far", mapAreas = "both", scale = 120 },
+	{ chainRows = "all", mapChain = "tab", mapAreas = "bz", scale = 120 },
+	{ swapMotion = "fade", mapAreas = "both", scale = 120 },
+	{ mapChain = "far", swapMotion = "instant" },
 }
 -- end of rows
 
@@ -134,6 +128,12 @@ local function session(row)
 	if F.chainRows[4] and F.chainRows[4]:IsVisible() then
 		F.chainRows[4]:Click()
 		WOW.Advance(0.4)
+		if F.chainHeads[2] and F.chainHeads[2]:IsVisible() then
+			F.chainHeads[2]:Click()
+		end
+		ns.SetChainView("rewards")
+		WOW.Advance(0.4)
+		ns.SetChainView("steps")
 	end
 	if ns.HasChain() then
 		ns.HideChain()

@@ -8,10 +8,12 @@ local _, ns = ...
 --   q, qRaw, qShut, offset    UI/List (the search, the zones shut for it, the list's first row; frac, the part of a
 --                             row the wheel's glide is through)
 --   flt                       UI/List (the list header's tab: "all" or "ready", quests ready to turn in)
---   want, drawerOff           UI/Drawer (the pane wish, the chain's scroll)
---   pick, obj, mapZ           ns.SetPick only (UI/Drawer/Pane/DrawerSlide.lua): the picked chain step; the picked
---                             place, "end" or an objective's index; its zone, the map's
---   tabOff                    UI/Drawer (the chain panel's Route / Rewards / XP & rep scroll)
+--   want                      UI/Drawer (the pane wish)
+--   chainView                 UI/Drawer (the chain panel's view: "steps", nil too, or "rewards"; not saved)
+--   drawerOff, tabOff         UI/Drawer (the scroll of its steps, and of its rewards)
+--   pick, obj, mapZ           ns.SetPick only (UI/Drawer/Pane/DrawerSlide.lua): the picked chain step, on the page; who
+--                             is marked on the map ("end": your turn-in; "from", "to": the picked step's giver, taker);
+--                             the zone the map was turned to
 --   pageOff                   UI/Page (the page's scroll)
 --   mmTab                     UI/Frame/MapChain.lua (Map mode's page tab: "quest" or "chain")
 --   swapOpen                  UI/Frame/Swap.lua (Swap: true while the picked quest's page stands in the list's place)

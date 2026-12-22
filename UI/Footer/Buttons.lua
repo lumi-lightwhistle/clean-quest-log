@@ -1,5 +1,6 @@
--- Clean Quest Log: the quest's buttons (Abandon / Track / Share) on the page's strip, and their states. Track and Share
--- are the quest actions the list's rows share (Data/QuestActions.lua); the popup is UI/Popups/Abandon.lua.
+-- Clean Quest Log: the quest's buttons (Abandon / Track / Share) on the page's strip, and their states; with another step
+-- of the chain on the page (UI/Page/PageStep.lua) one in their place, "Back to your step". Track and Share are the quest
+-- actions the list's rows share (Data/QuestActions.lua); the popup is UI/Popups/Abandon.lua.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -105,8 +106,8 @@ end
 function ns.BuildButtons()
 	local f = ns.frame
 	local B = L.buttons
-	local function make(box, text, i)
-		local b = ns.RedButton(F.pageStrip, box.w, B.h, text, B.font, i > 1, i < 3)
+	local function make(box, text, left, right) -- left, right: another third on that side
+		local b = ns.RedButton(F.pageStrip, box.w, B.h, text, B.font, left, right)
 		b.keepRim = true -- greyed in a look's own colours: its rim stays lit too (Core/ButtonArt.lua)
 		shape(b, b.noL, b.noR)
 		rims(b)
@@ -116,12 +117,15 @@ function ns.BuildButtons()
 			end
 		end)
 		ns.Place(b, f, box.x, B.y, box.w, B.h)
-		b.joins = { left = i > 1 and joinLine(b, false) or nil, right = i < 3 and joinLine(b, true) or nil }
+		b.joins = { left = left and joinLine(b, false) or nil, right = right and joinLine(b, true) or nil }
 		return b
 	end
-	F.abandon = make(B.abandon, "Abandon", 1)
-	F.track = make(B.track, "Track", 2)
-	F.share = make(B.share, "Share", 3)
+	F.abandon = make(B.abandon, "Abandon", false, true)
+	F.track = make(B.track, "Track", true, true)
+	F.share = make(B.share, "Share", true, false)
+	F.stepBack = make(B.stepBack, "Back to your step", false, false)
+	F.stepBack:Hide()
+	F.stepBack:SetScript("OnClick", ns.LeaveStep)
 	F.abandon:SetScript("OnClick", function()
 		ns.Abandon.Open(selectedId())
 	end)
@@ -142,6 +146,11 @@ function ns.RenderButtons()
 		return
 	end
 	local id = selectedId()
+	local step = ns.StepOnPage() ~= nil
+	F.stepBack:SetShown(step)
+	for _, b in ipairs({ F.abandon, F.track, F.share }) do
+		b:SetShown(not step)
+	end
 	local combat = ns.InCombat()
 	local stock = ns.StockAbandonShown()
 	setActive(F.abandon, id and not combat and not stock and not A.id)

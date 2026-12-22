@@ -270,7 +270,7 @@ T.test("Row light: the picked band in the quest's colour, a white title; the que
 		T.ok(ns.F.pageFade:IsPlaying(), "the page fades on a new quest")
 	end)
 
-T.test("Type icons: a dungeon row has its letter, no icon or word; the chip's icon and the link's", function()
+T.test("Type icons: a dungeon row has its letter, no icon or word; the chip's icon", function()
 	local ns = open(92069)
 	local row = rowFor(ns, 92069)
 	T.ok(row.title:GetText():find("^%[%d+D%] "), "the level's D (the instance icon's place)")
@@ -283,9 +283,6 @@ T.test("Type icons: a dungeon row has its letter, no icon or word; the chip's ic
 		end
 	end
 	T.ok(chip and chip.icon:IsShown(), "the chip's icon")
-	ns.SelectQuest(6184)
-	T.ok(ns.F.pageBlocks.link:IsShown(), "a chain link")
-	T.ok(ns.F.pageBlocks.link.icon:IsShown(), "the link icon")
 end)
 
 T.test("always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines", function()
@@ -294,20 +291,6 @@ T.test("always shown: the frame's gild, the page's burn and corner guards, the p
 	T.ok(shown(F.gild) and F.pageBurn:IsShown() and shown(F.corners), "always shown")
 	T.ok(shown({ F.pageLine[1], F.pageLine[3], F.pageLine[4] }) and shown(F.listLine), "inner lines")
 	T.eq(F.pageLine[2]:IsShown(), false, "none at the page's foot: the button bar meets the rewards' plate (round 39)")
-end)
-
-T.test("Chain path: the threads between the beads (Wax seal went with the tab, build 2)", function()
-	local ns = open(6184)
-	local F = ns.F
-	local n = 0
-	for _, row in ipairs(F.chainRows) do
-		if row:IsShown() and row.thread and row.thread:IsShown() then
-			n = n + 1
-		end
-	end
-	T.eq(n, 5, "a thread under every bead but the last")
-	T.eq(ns.IDEA_APPLY.seal, nil, "no Wax seal idea")
-	T.eq(ns.IDEA_APPLY.path, nil, "no Chain path idea")
 end)
 
 T.test("Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears",

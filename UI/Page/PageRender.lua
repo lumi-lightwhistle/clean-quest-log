@@ -17,13 +17,10 @@ end
 
 -- The fixed blocks (not pooled) start hidden; a place shows what it uses.
 local function hideFixed(B)
-	B.title:Hide()
-	B.objective:Hide()
-	B.link:Hide()
-	B.metaLine:Hide()
-	B.metaIcon:Hide()
-	B.metaLit:Hide()
-	B.metaBtn:Hide()
+	for _, key in ipairs({ "title", "objective", "giver", "stepLine", "stepState" }) do
+		B[key]:Hide()
+	end
+	K.HideLinks(B)
 	if B.play then
 		B.play:Hide()
 	end
@@ -41,10 +38,12 @@ local function clearPage(ctx, S, D)
 	if D.current ~= nil then
 		D.Open(nil) -- no current page: data events and pending item loads stop reading the quest that left
 	end
-	F.pageFor = nil
+	F.pageFor, F.pageStep = nil, nil
 	K.EndPools(ctx)
+	K.PaperFor(nil)
+	K.PlaceBar()
 	K.PlaceArea(0)
-	F.pageHeight = L.ps.h
+	F.pageHeight = K.ViewH()
 	F.pageStack = {}
 	S.pageOff = 0
 	K.DrawScroll()
@@ -66,13 +65,20 @@ local function openEntry(q, D, reset)
 end
 
 -- The blocks in page order; the rewards may pin themselves under the scroll area (ctx.pinH, PageRewardsPin.lua).
+-- Another step of the chain has blocks of its own (PageStep.lua).
 local function addBlocks(ctx)
 	ctx.capFree = ns.Idea("dropcap")
 	K.AddTitle(ctx)
+	if ctx.step then
+		K.AddStepLine(ctx)
+		K.AddGoals(ctx)
+		K.AddGiver(ctx)
+		K.AddRewards(ctx)
+		return
+	end
 	K.AddChips(ctx)
 	ctx.turnin = ns.Questie.Turnin(ctx.q.id) -- in the objective's words (PageLinks.lua)
 	K.AddGoals(ctx)
-	K.AddChain(ctx)
 	K.AddDescription(ctx)
 	K.AddRewards(ctx)
 end
@@ -83,14 +89,16 @@ local function placeBlock(ctx, b, top)
 	return b.place(ctx, top, b.arg, b.arg2)
 end
 
--- The page for the selected quest. reset: a page opening (new selection or window shown) re-reads details and goes to
--- the top; fade: the fade-in. Rebuilds pass neither and never re-read.
+-- The page for the selected quest, or the chain step picked in its place (ns.StepOnPage). reset: a page opening (new
+-- selection or window shown) re-reads details and goes to the top; fade: the fade-in ("step": a chain step's, quicker).
+-- Rebuilds pass neither and never re-read.
 function ns.RenderPage(reset, fade)
 	if not F.pageContent then
 		return
 	end
 	local S, M = ns.S, ns.M
 	local D = ns.Snapshot.Details
+	ns.SettlePick()
 	local q = M and S.sel and M.byId[S.sel]
 	local B = F.pageBlocks
 	local ctx = { B = B, content = F.pageContent, W = L.ps.contentW, x0 = L.ps.padL, q = q, used = {}, blocks = {} }
@@ -100,13 +108,22 @@ function ns.RenderPage(reset, fade)
 		clearPage(ctx, S, D)
 		return
 	end
-	local e
-	e, reset = openEntry(q, D, reset)
-	F.pageEntry = e
-	ctx.e = e
+	local step = ns.StepOnPage()
+	if step then
+		K.StepCtx(ctx, step)
+		reset = reset or F.pageFor ~= "step " .. step.id
+		F.pageFor = "step " .. step.id
+	else
+		ctx.e, reset = openEntry(q, D, reset)
+	end
+	F.pageStep = step and step.id or nil
+	F.pageEntry = ctx.e
+	K.PaperFor(step)
+	K.PlaceBar()
 	addBlocks(ctx)
 	K.PlaceArea(ctx.pinH or 0)
-	local _, h = Logic.Stack(ctx.blocks, L.ps.padT, L.ps.padB, placeBlock, ctx)
+	local top = F.pageBar > 0 and L.chainBar.padT or L.ps.padT
+	local _, h = Logic.Stack(ctx.blocks, top, L.ps.padB, placeBlock, ctx)
 	F.pageHeight = h
 	F.pageStack = ctx.blocks
 	K.EndPools(ctx)
@@ -115,7 +132,6 @@ function ns.RenderPage(reset, fade)
 	end
 	K.DrawScroll()
 	if fade then
-		F.pageFade:Stop()
-		F.pageFade:Play()
+		K.FadeIn(fade == "step" and L.chainStep.fade or nil)
 	end
 end

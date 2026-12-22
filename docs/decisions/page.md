@@ -1,7 +1,7 @@
 # Decisions: the quest page
 
 The quest page, word for word: its title and type, goals, the dividers and the button strip (the rewards are in
-`page-rewards.md`, the turn-in and the chain line in `page-links.md`).
+`page-rewards.md`, the turn-in in `page-links.md`, the chain's header in `chain-panel.md`).
 
 ## The user's decisions in the build plan (PLAN.md §2, 9 Dec 2026)
 4. Share uses the real share call, enabled only in a group when the quest can be shared; grey otherwise.

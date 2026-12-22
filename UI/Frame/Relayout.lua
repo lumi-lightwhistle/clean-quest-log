@@ -9,35 +9,11 @@ local U = ns.U
 ----------------------------------------
 -- Re-placing (the build's own placements, in Boot's order)
 ----------------------------------------
--- The chain pane and its panel at Layout wing / tray (Map mode's chain box, Core/Layout/MapMode.lua).
+-- The chain pane at Layout wing (Map mode's chain box, Core/Layout/MapMode.lua); what is in it: UI/Drawer/.
 function ns.PlaceDrawer(f)
-	f = f or ns.frame
-	local W, T = L.wing, L.tray
-	ns.Place(F.drawer, f, W.x, W.y, W.w, W.h)
-	ns.Place(F.drawerBody, F.drawer, 0, 0, W.w, W.h)
-	ns.PlaceSurface(F.drawerSurf, W.w, W.h)
-	F.drawerContent:SetWidth(U(W.w))
-	local box = F.trayBox
-	if box then -- placed by ns.PlaceTray's last draw: its foot on the chain box's (L.TrayFoot)
-		box.x, box.w = T.x, T.w
-		if F.traySeamY then -- on a chain: its own height, its top from the lip
-			box.y = L.TrayFoot() - box.h
-		else -- no chain: from under the map down to the lip
-			box.h = L.TrayFoot() - box.y
-		end
-		ns.Place(F.tray, f, T.x, box.y, T.w, box.h)
-		F.trayCard:SetWidth(U(T.w))
-	else
-		ns.PlaceBox(F.tray, f, T)
-		F.trayCard:SetSize(U(T.w), U(T.h))
-	end
-	if F.trayTabs then
-		local TB = T.tabs
-		F.trayTabs:SetSize(U(T.w), U(T.h))
-		ns.Place(F.tabOver, F.trayTabs, 0, TB.body, T.w, TB.bodyH)
-		ns.PlaceTabArea() -- UI/Drawer/Panel/TrayTabs.lua
-		F.tabContent:SetWidth(U(T.w))
-	end
+	local W = L.wing
+	ns.Place(F.drawer, f or ns.frame, W.x, W.y, W.w, W.h)
+	ns.PlacePane()
 end
 
 -- Every placement Map mode's lay-out moves, then the draws that read them (noDraw: the caller draws, ns.PickQuest).
@@ -60,7 +36,8 @@ function ns.Relayout(noDraw)
 	F.footer:SetShown(ns.XPShow()) -- the XP bar off: no footer (its seam: ns.PlaceSeams)
 	ns.PlaceBox(F.pageStrip, f, L.strip)
 	local B = L.buttons
-	for key, b in pairs({ abandon = F.abandon, track = F.track, share = F.share }) do
+	for key, b in pairs({ abandon = F.abandon, track = F.track, share = F.share,
+		stepBack = F.stepBack }) do
 		ns.Place(b, f, B[key].x, B.y, B[key].w, B.h)
 	end
 	if F.toast then

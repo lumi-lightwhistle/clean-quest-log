@@ -14,9 +14,9 @@ window's; prints `name true|hidden left top right bottom`.
 ```
 /run CQLR=function(n,o)local U,h=UIParent,select(2,GetPhysicalScreenSize())local s,l,b,w,t=o:GetEffectiveScale()*h/U:GetHeight()/U:GetEffectiveScale(),o:GetRect()print(n,o:IsVisible()or"hidden",(" %.1f"):rep(4):format(l*s,h-(b+t)*s,(l+w)*s,h-b*s))end
 ```
-P2 measures the window, the chain pane, its selection panel and the XP bar's channel (P1 first):
+P2 measures the window, the chain pane, its steps' view and the XP bar's channel (P1 first):
 ```
-/run local N=CleanQuestLog._internal local F=N.F CQLR("window",N.frame)CQLR("pane",F.drawer)CQLR("tray",F.tray)CQLR("xp",F.xpf.channel)
+/run local N=CleanQuestLog._internal local F=N.F CQLR("window",N.frame)CQLR("pane",F.drawer)CQLR("steps",F.drawerArea)CQLR("xp",F.xpf.channel)
 ```
 P3, the state: the pane open, the saved pane wish, the selected quest.
 ```

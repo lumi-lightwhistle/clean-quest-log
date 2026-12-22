@@ -64,18 +64,23 @@ end
 -- (the XP bar, party counts, item and standing colours, the parchment and its text, the settings window)
 ----------------------------------------
 local JOBS = {
-	panel = "stripTop stripBottom headTop headBottom searchBand gainBack mapBg surfTop surfMid surfFoot",
+	panel = [[stripTop stripBottom headTop headBottom searchBand gainBack mapBg surfTop surfMid surfFoot chainTop chainFoot
+		chainOpenTop chainOpenFoot chainNotch prizeTop prizeFoot]],
 	glow = "surfGlow",
-	rail = "rail.ahead rail.dim",
-	cream = "headHover searchInk zone rwPlateText rowTitle.next trayText trayRep trayTitle.next",
-	mute = [[headLabel headSec headOff count right hereNote rwPlateSoft paneLabel paneSec rowSub rowSubDone rowTitle.future
-		traySub trayLabel trayTitle.future chipWord beadDigit.ahead]],
-	gold = "gold titleText hereName headOnHover searchRest rwPlateCap rwPlateDiv",
-	line = "headDivider thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule mapLine askRim askRimHot",
+	rail = "rail.ahead",
+	cream = [[headHover searchInk zone rwPlateText trayText chainInk chainEmpty chainPick chainTitle
+		pickTitle rowHot.ahead rowSubMine rwStep]],
+	mute = [[headLabel headSec headOff count right hereNote rwPlateSoft rowSub rowSubDone rowSubPick rowTitle.ahead traySub
+		trayLabel beadDigit.ahead chainWord chainTab prizeSub]],
+	gold = [[gold titleText hereName headOnHover searchRest rwPlateCap rwPlateDiv chainYou chainTabOn placeName.done
+		placeName.ahead placeName.hot placeHot bandTop bandFoot bandEdge bandHot pickBand pickEdge rowBand]],
+	lit = "chainLit",
+	line = [[headDivider thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine
+		chainRule]],
 	metal = "seam capLine",
 	btn = "barJoinDark barJoinLight",
 	ready = "done",
-	done = "rowTitle.done trayTitle.done rail.done beadDigit.done",
+	done = "rowTitle.done rowHot.done rail.done chainDone beadDigit.done rwYours",
 	link = "turnin turninHot",
 	heads = "title head capInk",
 }
@@ -139,6 +144,12 @@ function FOLLOW.gold(L, C, H, J, now)
 	return Logic.FromLCH(L * (gL / 0.9) ^ 0.7, C * gC / 0.131, near(gH, gH + H - 90, 0.5))
 end
 
+-- The light under the pointer over the chain header: the gold, light, paler and a little warmer, never a brown.
+function FOLLOW.lit(_, _, _, J)
+	local gL, gC, gH = Logic.ToLCH(J.gold)
+	return Logic.FromLCH(math.max(gL, 0.86), gC * 0.7, gC > 0.06 and gH - 14 or gH)
+end
+
 function FOLLOW.line(L, C, H, J, now)
 	if now then
 		return Logic.FromLCH(L * J.ed, C * J.st, H)
@@ -173,7 +184,7 @@ function FOLLOW.done(L, C, H, J, now)
 		return Logic.FromLCH(L, C * J.st, H)
 	end
 	local dL, dC, dH = Logic.ToLCH(J.done)
-	if L > 0.65 then -- a done step's own green
+	if L > 0.6 then -- a done step's name: the look's own green, soft as it is
 		return J.done
 	end
 	return Logic.FromLCH(math.min(0.93, L * dL / 0.73), C * dC / 0.193, near(dH, dH + H - 143, 0.4))
@@ -195,7 +206,7 @@ function FOLLOW.heads(_, _, _, J)
 end
 
 -- Which part a job's colours follow, and whether its sliders are all at rest (then "now" changes nothing at all).
-local PART_OF = { panel = "panel", glow = "panel", rail = "panel", cream = "panel", mute = "panel", gold = "gold",
+local PART_OF = { panel = "panel", glow = "panel", rail = "panel", cream = "panel", mute = "panel", gold = "gold", lit = "gold",
 	line = "line", metal = "line", btn = "btn", ready = "green", done = "green", link = "ink", heads = "ink" }
 
 local function walk(base, fn)

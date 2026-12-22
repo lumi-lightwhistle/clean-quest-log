@@ -361,10 +361,12 @@ T.test("Track and Untrack; Share only when shareable", function()
 	T.ok(ns.F.share:IsEnabled())
 	ns.F.share:Click()
 	T.eq(WOW.shared, 6804)
-	-- Close is dropped (the panes build): the strip holds Abandon, Track and Share only; the header's x closes.
+	-- Close is dropped (the panes build): the strip holds Abandon, Track and Share, and the one button of a chain step on
+	-- the page (test_chainpage); the header's x closes.
 	local labels = {}
 	for _, b in ipairs({ ns.F.pageStrip:GetChildren() }) do
 		labels[#labels + 1] = b.label and b.label:GetText()
 	end
-	T.same(labels, { "Abandon", "Track", "Share" })
+	T.same(labels, { "Abandon", "Track", "Share", "Back to your step" })
+	T.eq(ns.F.stepBack:IsShown(), false, "not with your own quest on the page")
 end)

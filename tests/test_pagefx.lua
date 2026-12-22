@@ -24,11 +24,11 @@ local function open(sel, prep)
 	return ns
 end
 
--- 6184's text three times over: a page taller than the panel (the page has the whole panel since 17 Dec 2026, and
+-- 6184's text four times over: a page taller than the panel (the page has the whole panel since 17 Dec 2026, and
 -- every mock quest fits it).
 local function long()
 	local q = WOW.quests[6184]
-	q.desc = q.desc .. "\n\n" .. q.desc .. "\n\n" .. q.desc
+	q.desc = q.desc .. "\n\n" .. q.desc .. "\n\n" .. q.desc .. "\n\n" .. q.desc
 end
 
 -- A page region's box in the mock's window units: the page moved up under its header (build 1: its scroll area's
@@ -42,7 +42,10 @@ local function box(ns, region)
 	local wl, wt = WOW.AbsRect(ns.frame)
 	local l, t, r, b = WOW.AbsRect(region)
 	local P = ns.Layout.ps
-	return { x = l - wl - (P.x + P.padL - MOCK_TEXT_X), y = wt - t - (P.y - MOCK_PS.y), w = r - l, h = t - b }
+	-- a chain's header stands over the page's text (round 44 part 2): measured back to where the page starts without it
+	local bar = ns.F.pageBar or 0
+	local up = bar > 0 and bar + ns.Layout.chainBar.padT - P.padT or 0
+	return { x = l - wl - (P.x + P.padL - MOCK_TEXT_X), y = wt - t - (P.y - MOCK_PS.y) - up, w = r - l, h = t - b }
 end
 
 local function near(a, b, what)
@@ -91,7 +94,8 @@ T.test("ink rules under the title: a hairline the full width, 4 under it; the bl
 		local L = ns.Layout
 		local bl = blocks(ns)
 		local top = pageTop(ns)
-		near(bl.title.top, L.ps.padT, id .. " title at the page's top pad")
+		local pad = ns.F.pageBar > 0 and L.chainBar.padT or L.ps.padT -- under the chain header, or the page's top
+		near(bl.title.top, pad, id .. " title at its top pad")
 		local th = bl.title.h - L.rules.gap - L.rules.line
 		local lines = th / ns.PageText.title.lh
 		near(lines, math.floor(lines + 0.5), id .. " whole title lines above the rule")

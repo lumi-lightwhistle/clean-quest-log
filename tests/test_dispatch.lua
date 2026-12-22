@@ -70,7 +70,7 @@ local STEPS = {
 		WOW.RemoveQuest(2741, true)
 		WOW.Fire("QUEST_TURNED_IN", 2741, 1200, 0)
 	end } },
-	GET_ITEM_INFO_RECEIVED = { { title = "GET_ITEM_INFO_RECEIVED 9999 (an item's name loaded; the chain tabs' second handler, 13 Dec 2026)",
+	GET_ITEM_INFO_RECEIVED = { { title = "GET_ITEM_INFO_RECEIVED 9999 (an item's name loaded; the chain's Rewards second, a step's page third)",
 		fire = function()
 			WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
 		end } },

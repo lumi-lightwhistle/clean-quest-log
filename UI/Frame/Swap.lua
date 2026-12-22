@@ -52,9 +52,9 @@ end
 
 -- Back: the list again, the whole box, and the chain shut with the page (the user, 17 Dec 2026: the chain's drawer
 -- no longer stays open over the map once the page is left): the drawer's wish off and saved, as the turn-in click
--- does; the Chain tab back to Quest.
+-- does; the Chain tab back to Quest. With another step of the chain on the page (UI/Page/PageStep.lua), first your own.
 function ns.SwapBack()
-	if not ns.S.swapOpen then
+	if not ns.S.swapOpen or ns.LeaveStep() then
 		return
 	end
 	ns.S.swapOpen = false
@@ -157,14 +157,16 @@ local function armRightClick()
 		return
 	end
 	armed = true
-	for _, key in ipairs({ "page", "pageStrip", "listHead", "abandon", "track", "share", "pageGrip" }) do
+	for _, key in ipairs({ "page", "pageStrip", "listHead", "abandon", "track", "share", "stepBack",
+		"pageGrip" }) do
 		ns.ArmRightBack(F[key])
 	end
 end
 
 -- The Back button's tooltip: the hint that right-click does the same.
 local function backTip(self)
-	ns.Tip(self, "Back to the list", { { key = "Or right-click the quest page", dim = true } })
+	ns.Tip(self, ns.StepOnPage() and "Back to your step" or "Back to the list",
+		{ { key = "Or right-click the quest page", dim = true } })
 end
 
 -- The hint after the button (the user's pick, 14 Dec 2026, CQL-session-prompts/34-swap-back): "Back  or  [mouse]"

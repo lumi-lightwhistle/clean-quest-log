@@ -1,4 +1,4 @@
--- Clean Quest Log: the chain panel's XP & rep tab, pure rules: the chain's XP still to come, and your standing rows.
+-- Clean Quest Log: the chain panel's Rewards view, pure rules: the chain's XP still to come, and your standing rows.
 local _, ns = ...
 local Logic = ns.Logic -- created in Core/Rules.lua
 
@@ -79,55 +79,24 @@ function Logic.RepLeft(chain, repOf, from)
 	return out
 end
 
--- The standing rows: facs { { id, name, i, v, gain, whole } }. Standing-ups first, then biggest gain,
--- then biggest whole; `top` get a row, the rest one line ("+250 each with 4 more factions"); returns rows, rest.
-function Logic.StandRows(facs, top)
-	local ups, rest = {}, {}
-	local sorted = {}
-	for _, f in ipairs(facs) do
-		sorted[#sorted + 1] = f
+-- The standing rows in order: facs { { id, name, i, v, gain, whole } }, each given `after` (the standing it ends at) and
+-- `up` (a better one than today's). Those first, then the biggest gain, then the biggest of the whole chain.
+function Logic.StandRows(facs)
+	local out = {}
+	for n, f in ipairs(facs) do
+		f.after = Logic.StandAfter(f.i, f.v, f.gain)
+		f.up = f.after > f.i
+		out[n] = f
 	end
-	table.sort(sorted, function(a, b)
-		if a.gain ~= b.gain then
+	table.sort(out, function(a, b)
+		if a.up ~= b.up then
+			return a.up
+		elseif a.gain ~= b.gain then
 			return a.gain > b.gain
-		end
-		if (a.whole or 0) ~= (b.whole or 0) then
+		elseif (a.whole or 0) ~= (b.whole or 0) then
 			return (a.whole or 0) > (b.whole or 0)
 		end
 		return (a.id or 0) < (b.id or 0)
 	end)
-	for _, f in ipairs(sorted) do
-		local i = Logic.StandAfter(f.i, f.v, f.gain)
-		f.after, f.up = i, i > f.i
-		if f.up then
-			ups[#ups + 1] = f
-		else
-			rest[#rest + 1] = f
-		end
-	end
-	local order = ups
-	for _, f in ipairs(rest) do
-		order[#order + 1] = f
-	end
-	local rows, left = {}, {}
-	for k, f in ipairs(order) do
-		if k <= top then
-			rows[#rows + 1] = f
-		else
-			left[#left + 1] = f
-		end
-	end
-	if #left == 0 then
-		return rows, nil
-	end
-	local function amt(f)
-		return f.whole or f.gain
-	end
-	local same, low = true, amt(left[1])
-	for _, f in ipairs(left) do
-		same = same and amt(f) == amt(left[1])
-		low = math.min(low, amt(f))
-	end
-	local n = #left .. " more " .. (#left == 1 and "faction" or "factions")
-	return rows, same and (Logic.Signed(amt(left[1])) .. " each with " .. n) or (n .. ", from " .. Logic.Signed(low))
+	return out
 end

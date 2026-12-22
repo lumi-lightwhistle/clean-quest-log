@@ -34,7 +34,8 @@ end
 -- Each box's mock value, kept the first time L.SetWidths runs, so every call starts from the mock's.
 local base
 
--- The page's buttons: one bar, the strip's thirds edge to edge (round 39, "One bar", 21 Dec 2026), on its top.
+-- The page's buttons: one bar, the strip's thirds edge to edge (round 39, "One bar", 21 Dec 2026), on its top; with a
+-- step of the chain on the page one button as wide as all three.
 function L.PlaceButtons()
 	local P = L.strip
 	local bw = P.w / 3
@@ -42,6 +43,7 @@ function L.PlaceButtons()
 		local b = L.buttons[key]
 		b.x, b.w = P.x + (i - 1) * bw, bw
 	end
+	L.buttons.stepBack.x, L.buttons.stepBack.w = P.x, P.w
 	L.buttons.y, L.buttons.h = P.y, P.h
 end
 
@@ -61,7 +63,7 @@ function L.SetWidths(list, page, chain, trim)
 		sec = { c1 = dl, xr = ds, c2 = dw }, list = { w = dl }, ls = { w = dl }, row = { wScroll = dl },
 		listHead = { w = dl }, pageHead = { x = dl, w = dp }, page = { x = dl, w = dp },
 		ps = { x = dl, w = dp, contentW = dp }, strip = { x = dl, w = dp },
-		wing = { x = dw, w = dc }, tray = { x = dw, w = dc },
+		wing = { x = dw, w = dc },
 	}
 	if not base then
 		base = takeBase(add)
@@ -85,13 +87,13 @@ L.MOCK_HEIGHT = 554.4
 local baseH
 
 -- Sets the window's height (units): the window, stone, panes, scroll areas and chain pane grow; the panes' foot,
--- footer, strip, buttons, XP bar and the panel's resting top move down; what hangs from the top stays.
+-- footer, strip, buttons and XP bar move down; what hangs from the top stays.
 function L.SetHeight(h)
 	local dh = h - L.MOCK_HEIGHT
 	local add = {
 		win = { h = dh }, fbg = { h = dh }, list = { h = dh }, ls = { h = dh }, page = { h = dh }, ps = { h = dh },
 		wing = { h = dh }, sec = { bot = dh, foot = dh, b0 = dh }, bot = { y = dh }, strip = { y = dh },
-		buttons = { y = dh }, foot = { y = dh }, tray = { y = dh },
+		buttons = { y = dh }, foot = { y = dh },
 	}
 	local X = L.xpf
 	if not baseH then

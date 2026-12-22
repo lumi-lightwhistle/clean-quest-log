@@ -29,9 +29,9 @@ F: xpTipBack, xpTipHi
 - **The bar's tooltip** L12: rgb L14, strip L19, swatch L23, wide L29, stretch L50, back L67, hiFrame L89, ns.XPTipHiHide L105, light L116, ns.XPTooltip5 L132
 - **One owner for the bar's tooltips** L178: byLeft L186, pick L190, ns.XPSpan L214, ns.XPHover L221 (inner: follow L223)
 
-## UI/Footer/Buttons.lua (178 lines)
-the quest's buttons (Abandon / Track / Share) on the page's strip, and their states. Track and Share are the quest actions the list's rows share
-  (Data/QuestActions.lua); the popup is UI/Popups/Abandon.lua.
-F: abandon, track, share
-- **(top)** L1: selectedId L7
-- **Building** L13: shape L21, rims L54, setActive L82, joinLine L93, ns.BuildButtons L105 (inner: make L108), ns.RenderButtons L139, ns.ButtonsTick L163
+## UI/Footer/Buttons.lua (187 lines)
+the quest's buttons (Abandon / Track / Share) on the page's strip, and their states; with another step of the chain on the page (UI/Page/PageStep.lua) one in
+  their place, "Back to your step". Track and Share are the quest actions the list's rows share (Data/QuestActions.lua); the popup is...
+F: abandon, track, share, stepBack
+- **(top)** L1: selectedId L8
+- **Building** L14: shape L22, rims L55, setActive L83, joinLine L94, ns.BuildButtons L106 (inner: make L109), ns.RenderButtons L143, ns.ButtonsTick L172

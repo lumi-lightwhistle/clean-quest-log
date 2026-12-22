@@ -219,9 +219,3 @@ end
 function Q.RepOf(id)
 	return Q.Rewards(id).rep
 end
-
-function Q.QuestRewards(id)
-	local e = ns.Snapshot.Details.Get(id)
-	return { money = e and e.money or 0, choose = copyItems(e and e.choices, id),
-		fixed = copyItems(e and e.rewards, id), rep = Q.RepOf(id) }
-end

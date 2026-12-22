@@ -1,9 +1,7 @@
--- Clean Quest Log: the chain pane's pure rules (no frames): a step's text lines, and what the selection panel says and
--- where its lines go.
+-- Clean Quest Log: the chain pane's pure rules (no frames): a step's text lines, the steps by place, and what a step
+-- gives.
 local _, ns = ...
 local Logic = ns.Logic
-
-local format = string.format
 
 ----------------------------------------
 -- A step's lines
@@ -82,80 +80,42 @@ function Logic.StepLine(r, mode)
 end
 
 ----------------------------------------
--- The selection panel
+-- The steps by place
 ----------------------------------------
-local DOT = " \194\183 "
-
--- Reputation as the panel writes it: "+75 Stormwind, +25 Ironforge".
-local function repLines(rep)
-	local parts = {}
-	for _, e in ipairs(rep or {}) do
-		parts[#parts + 1] = (e.amount > 0 and "+" or "") .. Logic.Fmt(e.amount) .. " " .. (e.name or "?")
-	end
-	return parts
-end
-
-function Logic.RepText(rep)
-	return table.concat(repLines(rep), ", ")
-end
-
-local function nonEmpty(s)
-	return s ~= "" and s or nil
-end
-
--- A picked step's "From" and "Hand in to": { name, zone } each (the quest's zone when Questie has no place); the same
--- NPC and zone is "The same person", an item start is "An item". nil when Questie knows neither.
-local function stepCols(r)
-	local s, e = r.start, r["end"]
-	local by = r.rec and r.rec.startedBy
-	local item = not s and type(by) == "table" and Logic.Ids(by[3])[1] ~= nil
-	if not (s or e or item) then
-		return nil
-	end
-	local out = {}
-	if s then
-		out.from = { s.name or "?", s.zone or r.zone }
-	elseif item then
-		out.from = { "An item", r.zone, dim = true }
-	end
-	if e and s and e.name == s.name and (e.zone or "") == (s.zone or "") then
-		out.to = { "The same person", nil, dim = true }
-	elseif e then
-		out.to = { e.name or "?", e.zone }
-	end
-	return out
-end
-
--- Your progress on a logged step (sq) the first unmet goal { text, have, need }, { ready = true } or nil.
-local function stepGoal(sq)
-	if not sq then
-		return nil
-	end
-	if sq.ready then
-		return { ready = true }
-	end
-	for _, g in ipairs(sq.goals or {}) do
-		local need, have = g.need or 0, g.have or 0
-		if need > 0 and have < need then
-			return { text = (g.name ~= "" and g.name) or g.text or "?", have = have, need = need }
+-- The chain's rows in parts, one each time the next step is done somewhere else: { name, k (0 a zone, 1 a dungeon, 2 a
+-- raid), z (its zone's id), first, last (row indexes), steps (the step numbers, for Logic.StepRange), state ("done", all
+-- of it behind you; "cur", your step in it; "ahead") }. placesOf(row) -> { at = { name, k, z } }; a step no one knows the
+-- place of goes by its quest's zone, else with the steps before it (the first ones: with the next).
+function Logic.ChainParts(rows, placesOf)
+	local out, part = {}, nil
+	for i, r in ipairs(rows) do
+		local p = placesOf(r)
+		p = p and p.at or { name = r.zone, k = 0 }
+		local name = p.name ~= "" and p.name or nil
+		if not part or (part.name and name and part.name ~= name) then
+			part = { first = i, steps = {}, k = 0 }
+			out[#out + 1] = part
+		end
+		if name and not part.name then
+			part.name, part.k, part.z = name, p.k or 0, p.z
+		end
+		part.last = i
+		local n = r.step < 999 and r.step or i
+		if part.steps[#part.steps] ~= n then
+			part.steps[#part.steps + 1] = n
+		end
+		if r.state == "current" then
+			part.state = "cur"
+		elseif part.state ~= "cur" then
+			part.state = r.state == "done" and "done" or "ahead"
 		end
 	end
-	return nil
-end
-
--- The quest's chips: its dungeon or raid (with the game's swirl), the instance it is inside, or a group quest (an elite
--- with a type tag shows the tag only).
-local function chips(q, inside)
-	local out = {}
-	if q.tag == "Dungeon" or q.tag == "Raid" then
-		local where = inside or q.zone
-		out[#out + 1] = { icon = q.tag, text = q.tag .. (where and where ~= "" and DOT .. where or "") }
-	elseif not q.tag and q.elite then
-		out[#out + 1] = { icon = "EliteIcon", text = "Group" }
-	end
 	return out
 end
 
+----------------------------------------
+-- What a step gives
+----------------------------------------
 -- What a quest gives (it: Q.PanelItems) -> choose, fixed and the words after "... gives": "" (all, or one), " one of",
 -- " one of 2, plus 1" or " one or more of" (database items can't tell a choice from a reward). A lone choice is given.
 function Logic.GiveSplit(it)
@@ -172,130 +132,5 @@ function Logic.GiveSplit(it)
 			fixed[#fixed + 1] = x
 		end
 	end
-	local also = ""
-	if it and it.guess and #items > 1 and nc == 0 then
-		also = " one or more of"
-	elseif nc > 0 and #fixed > 0 then
-		also = " one of " .. nc .. ", plus " .. #fixed
-	elseif nc > 0 then
-		also = " one of"
-	end
-	return choose, fixed, also
-end
-
--- What the panel shows. q: the selected quest; chain; pick: the picked row; obj: the map's picked place ("end" or
--- Logic.ObjTray's); info: { turnin, quest (own rewards: money in copper, choose, fixed, rep), inside (the instance a
--- dungeon quest is in), step (the picked step's logged quest), stepItems (Q.PanelItems), party (Data/Party.lua) }.
--- Returns { state, badge, status, title, small, count, sub, level, cols, objText, objLabel, goal, chips, label, xp,
--- money, rep, choose, fixed, after, party }; status, title and sub are { text, colour key } ("diff" is the difficulty
--- colour). A picked step has no status or sub but level { "Level N", N }, cols, objText (the whole objectivesText when
--- cut to nothing) and goal. state: "step", "objective", "turnin", "quest" or "chain" ({ state } only, tabs draw it).
-function Logic.Tray(q, chain, pick, info, obj)
-	info = info or {}
-	q = q or {}
-	local t = info.turnin
-	local zone = (t and t.zone) or q.zone or ""
-	local who = t and t.name and (t.name .. DOT .. zone) or zone
-	local qr = info.quest or {}
-	local out
-	local r = chain and pick and chain.rows[pick]
-	if r then
-		local st = r.state or "future"
-		local choose, fixed, also = Logic.GiveSplit(info.stepItems)
-		out = {
-			state = "step", badge = "Step " .. tostring(r.range or pick) .. " of " .. tostring(chain.total),
-			title = { r.title or "?", "trayTitle." .. st }, level = r.level and { "Level " .. tostring(r.level), r.level },
-			cols = stepCols(r), objText = nonEmpty(Logic.ShortObjective(r.obj) or r.obj or ""), objLabel = "Do",
-			goal = stepGoal(info.step), party = info.party, chips = {}, label = "This step gives" .. also, xp = r.xp,
-			choose = choose, fixed = fixed,
-		}
-	elseif type(obj) == "table" or not chain or obj == "end" then
-		local both = {}
-		for _, list in ipairs({ qr.choose or {}, qr.fixed or {} }) do
-			for _, it in ipairs(list) do
-				both[#both + 1] = it
-			end
-		end
-		local choose, fixed, also = Logic.GiveSplit({ items = both, choose = #(qr.choose or {}) > 0,
-			nChoice = #(qr.choose or {}) })
-		out = {
-			chips = chips(q, info.inside), label = "Turning it in gives" .. also, xp = q.xp, money = qr.money,
-			rep = nonEmpty(Logic.RepText(qr.rep)), reps = repLines(qr.rep), choose = choose, fixed = fixed,
-		}
-		if type(obj) == "table" then
-			out.state, out.badge, out.title = "objective", "Objective", { obj.name or "?", "trayText" }
-			out.count = obj.count
-			out.sub = { obj.line or "", obj.noPlace and "trayLabel" or "traySub" }
-			out.after = t and t.name and { text = "Then turn in to " .. t.name, colour = "traySub" } or nil
-		elseif obj == "end" then
-			local at = t and t.x and t.y and format("%.1f, %.1f", t.x, t.y)
-			out.state, out.badge, out.title = "turnin", "Turn in", { t and t.name or "?", "trayText" }
-			out.sub = { at and (zone .. DOT .. at) or zone, "traySub" }
-			out.status = q.ready and { "Ready", "trayTitle.done" } or { "Not done yet", "trayLabel" }
-		else
-			out.state, out.badge = "quest", "This quest"
-			out.title = { "[" .. tostring(q.level or "?") .. "] " .. (q.title or "?"), "diff" }
-			out.sub = { who, "traySub" }
-			out.status = q.ready and { "Ready", "trayTitle.done" } or nil
-		end
-	else
-		out = { state = "chain" } -- drawn as the tabs
-	end
-	if out.xp and out.xp <= 0 then
-		out.xp = nil
-	end
-	if out.money and out.money <= 0 then
-		out.money = nil
-	end
-	return out
-end
-
--- Where each line goes: t from Logic.Tray, T = Layout tray; t.objLines is the objective's wrapped line count (default
--- 1). Returns the tops (units from the card's top; nil for absent lines) and h, the height needed.
-function Logic.TrayLayout(t, T)
-	local p = {}
-	local y = T.badge.y
-	p.badge = y
-	y = y + T.badge.adv
-	p.title = y
-	y = y + T.title.adv
-	if t.sub then
-		p.sub = y
-		y = y + T.sub.adv
-	end
-	if t.cols then
-		p.cols = y + T.cols.y
-		y = p.cols + T.cols.adv
-	end
-	if t.objText then
-		p.obj = y + T.obj.y
-		y = p.obj + math.max(1, math.min(T.obj.lines, t.objLines or 1)) * T.obj.line + T.obj.foot
-	end
-	if t.goal then -- no bar
-		p.goal = y + T.goal.y
-		y = p.goal + T.goal.adv
-	end
-	if #t.chips > 0 then
-		p.chips = y + T.chip.y
-		y = y + T.chip.adv
-	end
-	p.rule = y + T.rule.y
-	y = y + T.rule.adv
-	p.gives = y
-	y = y + T.gives.adv
-	local reps = t.reps and #t.reps or 0
-	if #t.choose + #t.fixed > 0 then -- money and reputations right of the items: past two lines it grows
-		p.items = y
-		local lines = (t.money and 1 or 0) + reps
-		y = y + T.item.adv + math.max(0, lines - 2) * (T.item.font + T.item.lineGap)
-	elseif t.money or t.rep then -- money and reputations
-		p.plain = y
-		y = y + T.plain.adv * math.max(1, reps)
-	end
-	if t.after then
-		p.after = y + T.after.y
-		y = y + T.after.adv
-	end
-	p.h = math.max(T.min, y + T.foot)
-	return p
+	return choose, fixed
 end

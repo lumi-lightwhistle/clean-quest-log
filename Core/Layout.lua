@@ -105,7 +105,7 @@ local L = {
 		poi = { ring = 14, art = 1.6, glow = 3.2, glowA = 0.5 }, box = { w = 14, tick = 17, gap = 4, hit = 4 } },
 
 ----------------------------------------
--- Page: the panes, a reward plate, the chain link, Read aloud, the turn-in line, ink rules, drop cap
+-- Page: the panes, a reward plate, Read aloud, the turn-in line, ink rules, drop cap
 ----------------------------------------
 	-- The parchment: C1 + seam / 2 to sec.xr, under its header down to the button bar; contentW = ps.w - padL - padR (the
 	-- page review's "Even 16", 14 Dec 2026: the same margin each side, the scroll bar inside the right one).
@@ -118,7 +118,7 @@ local L = {
 	-- headings "Even 14" and the top 13 (round 2, "Clear").
 	-- `spacerH`: the height of the spacer block that stands in for no chips.
 	block = { title = { mt = 0, mb = 0 }, chips = { mt = 3, mb = 6 }, spacer = { mt = 0, mb = 0 },
-		objective = { mt = 0, mb = 6 }, goals = { mt = 0, mb = 6 }, chain = { mt = 0, mb = 0 },
+		objective = { mt = 0, mb = 6 }, goals = { mt = 0, mb = 6 },
 		heading = { mt = 14, mb = 6 }, para = { mt = 0, mb = 6 }, label = { mt = 0, mb = 4 }, grid = { mt = 0, mb = 6 },
 		plate = { mt = 0, mb = 0 }, spacerH = 6 },
 	-- The chips' icons (w x h): Ready to turn in, Elite, the quest's type.
@@ -137,10 +137,6 @@ local L = {
 		-- and `bottom` inside it, the strip's label `capGap` over its icons
 		pin = { share = 0.5, keep = 66, top = 9.7, foot = 9.4, rule = 5, loot = 8.5, drop = 5, icon = 27.4, gap = 4, capGap = 4,
 			plate = { edge = 1.45, up = 1.1, cast = 8, inner = 8 }, well = { corner = 12 / 1.8, top = 9, bottom = 9 } } },
-	-- The chain link line: icon (`iconY` down), `gap` to the text; margins `mt`, `mb` (it collapses: a heading's 14
-	-- after it, not 20); `pocket`, its plate and pocket: PageLinks.
-	link = { icon = 13, gap = 4, iconY = 1, mt = 0, mb = 6,
-		pocket = { x = 6, y = 3, h = 48 / 1.8, cap = 16 / 1.8, rest = 0.8, hot = 1, a = 1, ease = 0.15 } },
 	-- Read aloud button beside the title; the turn-in in the words (PageLinks)
 	play = { size = 14.4, top = 3, gap = 8 },
 	meta = { icon = 11, gap = 2, lit = 0.6, line = 0.8, under = 1.5, a = 0.45 },
@@ -174,7 +170,8 @@ local L = {
 	-- Buttons: the bar's thirds (L.PlaceButtons; clear, join: UI/Footer/Buttons.lua); the header's x closes.
 	buttons = { y = 516.2, h = 19, font = TY.body, clear = { t = 0.045, b = 0.095, s = 0.32 }, join = 0.6,
 		rim = { t = 0.15, b = 0.12 },
-		abandon = { x = 403.535, w = 141.555 }, track = { x = 545.09, w = 141.555 }, share = { x = 686.645, w = 141.555 } },
+		abandon = { x = 403.535, w = 141.555 }, track = { x = 545.09, w = 141.555 }, share = { x = 686.645, w = 141.555 },
+		stepBack = { x = 403.535, w = 424.665 } },
 	redCap = 6.35, -- cap width at height 19.4 (height x the atlas aspect)
 
 ----------------------------------------

@@ -44,6 +44,8 @@ Data\Party.lua
 Data\QuestActions.lua
 UI\Frame\Window.lua
 UI\Frame\Surface.lua
+UI\Frame\Round.lua
+UI\Frame\ChainBand.lua
 UI\Frame\FrameArt.lua
 UI\Frame\Sections.lua
 UI\Frame\Relayout.lua
@@ -83,6 +85,8 @@ UI\Page\PagePane.lua
 UI\Page\PageRender.lua
 UI\Page\PageBlocks.lua
 UI\Page\PageLinks.lua
+UI\Page\PageChain.lua
+UI\Page\PageStep.lua
 UI\Page\PageRewards.lua
 UI\Page\PageRewardsPin.lua
 UI\Page\PagePlate.lua
@@ -93,6 +97,8 @@ UI\Footer\XPBar.lua
 UI\Footer\XPTips.lua
 UI\Footer\Buttons.lua
 UI\Drawer\Pane\DrawerFrame.lua
+UI\Drawer\Pane\DrawerHead.lua
+UI\Drawer\Pane\DrawerScroll.lua
 UI\Drawer\Pane\DrawerSlide.lua
 UI\Drawer\Pane\DrawerRules.lua
 UI\Drawer\Panel\OverviewRules.lua
@@ -100,15 +106,12 @@ UI\Drawer\Panel\GainRules.lua
 UI\Drawer\Map\MapRules.lua
 UI\Drawer\Map\PlaceRules.lua
 UI\Drawer\Chain\ChainBeads.lua
+UI\Drawer\Chain\ChainHeads.lua
 UI\Drawer\Chain\ChainRows.lua
 UI\Drawer\Chain\ChainRender.lua
-UI\Drawer\Panel\TrayItems.lua
 UI\Drawer\Panel\TabKit.lua
-UI\Drawer\Panel\TrayTabs.lua
-UI\Drawer\Panel\TrayOverview.lua
 UI\Drawer\Panel\TrayLists.lua
 UI\Drawer\Panel\Tray.lua
-UI\Drawer\Panel\TrayMotion.lua
 UI\Popups\Abandon.lua
 UI\Popups\Toast.lua
 UI\Options\OptionsKit.lua

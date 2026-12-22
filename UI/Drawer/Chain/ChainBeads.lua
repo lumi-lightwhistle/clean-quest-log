@@ -1,50 +1,29 @@
--- Clean Quest Log: the chain's beads and the rail between them (ns.ChainBeads; Core/Layout.lua chainBeads).
+-- Clean Quest Log: the chain's beads and the rail between them (ns.ChainBeads; Core/Layout/Drawer.lua chainBeads).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
-local Logic = ns.Logic
 local K = ns.DrawerKit
 
 local U = ns.U
 
-local STATE = { done = "done", current = "cur", cur = "cur" } -- anything else is ahead
-
-----------------------------------------
--- The look and where the rail stops
-----------------------------------------
-function K.BeadLook()
-	return L.chainBeads[ns.ChainBeads()]
-end
+local STATE = { done = "done", current = "cur" } -- anything else is ahead
 
 local function beadState(s)
 	return STATE[s] or "ahead"
 end
 
--- How far from a bead's centre the rail stops (units; scale: the Route tab's).
-function K.BeadStop(B, s, scale)
-	return (B.size / 2 + (beadState(s) == "cur" and B.halo or 0)) * (scale or 1) + B.gap
-end
-
--- The texture coordinate's end for a gap `len` long: whole dashes (`on` / `off`), a full dash at each end.
-function Logic.DashFit(len, on, off)
-	local p = on + off
-	local n = math.max(1, math.floor((len + off) / p + 0.5))
-	while n > 1 and (len - n * on) / (n - 1) < 0.6 do
-		n = n - 1
-	end
-	if n == 1 then
-		return on / p
-	end
-	return n - off / p
+function K.BeadLook()
+	return L.chainBeads[ns.ChainBeads()]
 end
 
 ----------------------------------------
--- Drawing a bead and a gap's rail
+-- Drawing a bead and the rail to the next one
 ----------------------------------------
-function K.SetBead(t, fs, B, s, n, parent, cx, cy, scale)
+-- The bead of a step in state s at cx, cy (its centre) in `parent`: texture t, its number n in fs (the numbered look).
+function K.SetBead(t, fs, s, n, parent, cx, cy)
+	local B = K.BeadLook()
 	s = beadState(s)
-	scale = scale or 1
-	local box = B.box[s] * scale
+	local box = B.box[s]
 	ns.Media(t, B.art[s])
 	if s == "done" then
 		ns.TintDone(t)
@@ -56,13 +35,10 @@ function K.SetBead(t, fs, B, s, n, parent, cx, cy, scale)
 	end
 	ns.Place(t, parent, cx - box / 2, cy - box / 2, box, box)
 	t:Show()
-	if not fs then
-		return
-	end
 	local on = B.font ~= nil and n ~= nil
 	fs:SetShown(on)
 	if on then
-		ns.SetFontSize(fs, (n > 9 and B.small or B.font) * scale)
+		ns.SetFontSize(fs, n > 9 and B.small or B.font)
 		local c = C.beadDigit[s]
 		fs:SetTextColor(c[1], c[2], c[3])
 		fs:SetText(tostring(n))
@@ -71,24 +47,15 @@ function K.SetBead(t, fs, B, s, n, parent, cx, cy, scale)
 	end
 end
 
--- Rail texture t from y1 to y2 at x after a bead in state s: solid behind you, whole dashes from yours on.
-function K.SetRail(t, B, s, parent, x, y1, y2)
-	local len = y2 - y1
-	if len <= 0.2 then
-		t:Hide()
-		return
+-- The rail t from the bead at y1 (its step in state s) down to the one at y2 (state `to`), from edge to edge and into
+-- neither, past a place's name when one stands between: green behind you, dim from yours on.
+function K.SetRail(t, s, to, parent, x, y1, y2)
+	local r, w = K.BeadLook().r, L.chainRow.rail
+	y1, y2 = y1 + r[beadState(s)], y2 - r[beadState(to)]
+	t:SetShown(y2 - y1 > 0.2)
+	if y2 - y1 > 0.2 then
+		local c = beadState(s) == "done" and C.rail.done or C.rail.ahead
+		t:SetColorTexture(c[1], c[2], c[3], 1)
+		ns.Place(t, parent, x - w / 2, y1, w, y2 - y1)
 	end
-	ns.Place(t, parent, x - B.rail / 2, y1, B.rail, len)
-	local c
-	if beadState(s) == "done" then
-		t:SetTexture(K.WHITE)
-		t:SetTexCoord(0, 1, 0, 1)
-		c = C.rail.done
-	else
-		t:SetTexture(ns.MEDIA .. "PathDash", "REPEAT", "REPEAT")
-		t:SetTexCoord(0, 1, 0, Logic.DashFit(len, B.on, B.off))
-		c = C.rail[B.ahead]
-	end
-	t:SetVertexColor(c[1], c[2], c[3], 1)
-	t:Show()
 end

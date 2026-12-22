@@ -19,7 +19,7 @@ instance).
 - k = 1 (the mock's art fits the game's at scale 1.00); `topDrop = 3.9` (NineSlice top corners moved down).
 - `FontString:SetRotation` turns text about its **top-left corner**; rotation animations on font strings don't draw.
 - Close button: `RedButton-Exit`, `-exit-pressed`, `-Highlight`, `-Exit-Disabled` atlases exist; the
-  `UI-Panel-MinimizeButton-*` atlases don't.
+  `UI-Panel-MinimizeButton-*` don't.
 - `C_QuestLog.GetAbandonQuestItems` is absent; collapsed headers do **not** hide quests from `C_QuestLog.GetInfo`;
   `GetQuestLogRewardXP(id)` works without selecting the quest.
 - **No global `GetCoinTextureString`.** Use `C_CurrencyInfo.GetCoinTextureString` (present), or `GetMoneyString`.
@@ -58,12 +58,13 @@ instance).
 - No `TextureCoordTranslation` animation; `C_AddOnProfiler` exists (14 Dec; decisions.md "The cleanup").
 - `MAX_WATCHABLE_QUESTS` is nil: use `Constants.QuestWatchConsts.MAX_QUEST_WATCHES` (12 Dec; decisions.md "The
   test-and-fix pass" 4).
-- No letter spacing in FontStrings, no italic Friz, no "→" in the fonts (a box) (12-13 Dec; decisions.md "Design
-  round build A" 8, "The chain panel's tabs").
+- No letter spacing in FontStrings, no italic Friz, no "→" in the fonts (a box) (12-13 Dec).
 - Short slanted `CreateLine` lines draw as specks or not at all: use Textures with 8-argument texcoords
-  (`Logic.Stripe`, in git history; probed 12 Dec).
+  (`Logic.Stripe`, in git history).
 - No `GetFactionInfoByID`: use `C_Reputation.GetFactionDataByID` (13 Dec; `TrayLists.lua`).
-- Item names come late: redraw on `GET_ITEM_INFO_RECEIVED`; read the name at hover time (13 Dec; `TrayTabs.lua`).
+- Item names come late, even after `Item:ContinueOnItemLoad`: redraw on `GET_ITEM_INFO_RECEIVED`, read the name at hover
+  time (22 Dec; `TrayLists.lua`, `PageStep.lua`).
+- `FontString:SetTextColor` undoes `SetAlpha` (22 Dec).
 - A clear `SetCursor` texture shows as a black box; `UI_RESIZE_CURSOR` has no left-right twin; Edit Mode never
   changes the cursor (13 Dec; decisions.md "Pane sizes and long titles", "Non-goals").
 - Text snaps to whole screen pixels, textures don't: move text and its icons by whole pixels (`ns.XPPixel`) (15 Dec;

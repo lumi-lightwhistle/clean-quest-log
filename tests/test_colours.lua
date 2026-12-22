@@ -79,13 +79,14 @@ local function same(state, what, live, want)
 end
 
 -- What a state's look leaves undrawn until it shows again, shown in both sessions before they are compared: the
--- searched list's other rows, the chain's tabs behind a picked step.
+-- searched list's other rows, your quest's page behind a picked step.
 local AFTER = {
 	["search-no-match"] = function(ns)
 		ns.F.search:SetText("")
 	end,
 	["tray-step"] = function(ns)
-		ns.F.chainRows[4]:Click()
+		ns.F.stepBack:Click()
+		ns.ShowChain() -- (the Chain tab, left for the step's page)
 		WOW.Advance(1)
 	end,
 }
@@ -117,11 +118,13 @@ for _, state in ipairs(GOLDEN.order) do
 	end)
 end
 
-T.test("the same on each chain tab, with the chain as a tab, the log on the left, your zone first and thin dividers", function()
-	for _, db in ipairs({ { chainTab = "route" }, { chainTab = "rw", chainBeads = "num" }, { chainTab = "gain", mapChain = "far" },
-		{ mapChain = "tab", mapSide = "left" }, { zoneFirst = true, zoneHold = true, xpDividers = "lines" } }) do
-		check("tray-rewards", "pine", db)
-		check("tray-rewards", "mix", db)
+T.test("the same on both chain views, with the chain as a tab, the log on the left, your zone first and thin dividers", function()
+	for _, db in ipairs({ { chainBeads = "num" }, { mapChain = "far" }, { mapChain = "tab", mapSide = "left" },
+		{ zoneFirst = true, zoneHold = true, xpDividers = "lines" } }) do
+		for _, state in ipairs({ "tray-rewards", "tray-step" }) do
+			check(state, "pine", db)
+			check(state, "mix", db)
+		end
 	end
 	check("search-no-match", "wine", { zoneFirst = true, zoneHold = true })
 end)
@@ -224,6 +227,12 @@ T.test("every look: light words stand out on its panels, its gold and greens too
 				.. ("%.2f"):format(contrast(C[name], C.surfTop)))
 		end
 		T.ok(contrast(C.rowTitle.done, C.surfTop) >= 4, l[2] .. ": a done step")
+		local d, y = C.chainDone, C.chainYou -- the chain header's bar: finished green, yours gold
+		local _, _, h = Logic.ToLCH(d)
+		local _, _, listH = Logic.ToLCH(C.rowTitle.done)
+		T.near(h, listH, 12, l[2] .. ": a finished step on the bar in the list's own green")
+		T.ok(contrast(y, d) >= 1.8, l[2] .. ": yours stands out from it, " .. ("%.2f"):format(contrast(y, d)))
+		T.ok(contrast(d, C.chainFoot) >= 2.5, l[2] .. ": and it from the bar, " .. ("%.2f"):format(contrast(d, C.chainFoot)))
 		T.ok(contrast(C.turnin, sand) >= 3.5, l[2] .. ": the name you can click, " .. ("%.2f"):format(contrast(C.turnin, sand)))
 		T.ok(contrast(C.head, sand) >= 4, l[2] .. ": the headings, " .. ("%.2f"):format(contrast(C.head, sand)))
 	end

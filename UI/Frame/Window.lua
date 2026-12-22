@@ -110,10 +110,10 @@ end
 
 -- The levels in the layer over the map (UI/Frame/MapChain.lua) from its own: the quest list's hide arrow (UI/Frame/
 -- Mode.lua) just over it, so over the map; the chain pane over the arrow (the user, 21 Dec 2026: the arrow "should be
--- underneath the quest chain frame"), its panel over it, the drawer's edge over both.
+-- underneath the quest chain frame"), the drawer's edge over the pane.
 function ns.LevelMapOver()
 	local h = F.mmOver
-	if not (h and F.tray and F.mmEdge) then
+	if not (h and F.drawer and F.mmEdge) then
 		return
 	end
 	local base = h:GetFrameLevel()
@@ -122,8 +122,7 @@ function ns.LevelMapOver()
 		F.listToggle:SetFrameLevel(base + 1)
 	end
 	ns.SetTreeLevel(F.drawer, base + 2)
-	ns.SetTreeLevel(F.tray, deepest(F.drawer) + 1)
-	F.mmEdge:SetFrameLevel(deepest(F.tray) + 1)
+	F.mmEdge:SetFrameLevel(deepest(F.drawer) + 1)
 end
 
 local function raised(frame)

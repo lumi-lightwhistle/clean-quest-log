@@ -130,9 +130,10 @@ local function buildArea(f, pane)
 	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, 0)
 	F.pageFade = content:CreateAnimationGroup()
 	local fade = F.pageFade:CreateAnimation("Alpha")
+	F.pageFade.alpha = fade -- its time: K.FadeIn
 	fade:SetFromAlpha(0.35)
 	fade:SetToAlpha(1)
-	fade:SetDuration(0.24)
+	fade:SetDuration(L.chainStep.quest)
 	fade:SetSmoothing("OUT")
 	return area, content
 end
@@ -212,10 +213,11 @@ local function placeFade(H, more)
 	end
 	local ps, pg, fade = L.ps, L.page, L.ps.fade
 	local x0, x1 = ps.x - pg.x + 2, ps.x - pg.x + ps.w - ps.padR / 2 - ps.bar.w / 2 - ps.bar.hit
-	local y1 = ps.y - pg.y + H
+	local y1 = K.ViewY() - pg.y + H
 	local y0 = y1 - fade
-	if fr.key ~= H .. "/" .. x1 then
-		fr.key = H .. "/" .. x1
+	local key = y1 .. "/" .. x1
+	if fr.key ~= key then
+		fr.key = key
 		fr:ClearAllPoints()
 		fr:SetPoint("BOTTOMLEFT", F.pageArea, "BOTTOMLEFT", U(x0 - (ps.x - pg.x)), 0)
 		fr:SetSize(U(x1 - x0), U(fade))
@@ -230,15 +232,15 @@ local function placeFade(H, more)
 	fr:Show()
 end
 
--- The fixed blocks (F.pageBlocks), each built beside its place function: chain link and turn-in line in
--- PageBlocks.lua, ink rules and drop cap in PageInk.lua; then the pools' empty lists.
+-- The fixed blocks (F.pageBlocks), each built beside its place function: the turn-in and giver links in PageLinks.lua, a
+-- chain step's line in PageStep.lua, ink rules and drop cap in PageInk.lua; then the pools' empty lists.
 local function buildBlocks(content)
 	local B = {}
 	F.pageBlocks = B
 	B.title = para(content, P.title, C.title, ns.MORPHEUS) -- Blizzard's QuestTitleFont (the user, 14 Dec 2026)
 	B.objective = para(content, P.body, C.ink)
-	K.BuildLink(B, content)
 	K.BuildTurnin(B, content)
+	K.BuildStep(B, content)
 	K.BuildRules(B, content)
 	K.BuildDropCap(B, content)
 	B.chips, B.goals, B.heads, B.paras, B.headRules = {}, {}, {}, {}, {}
@@ -252,26 +254,39 @@ function ns.BuildPage()
 	buildScroll(pane, area)
 	buildFade(pane, area)
 	buildBlocks(content)
+	K.BuildBar(pane) -- the quest chain's header (UI/Page/PageChain.lua)
 	return pane
 end
 
 ----------------------------------------
 -- Scrolling
 ----------------------------------------
--- The scroll area's height: L.ps.h, less what the pinned rewards block (UI/Page/PageRewardsPin.lua) takes: then the area
--- ends at the block's top, which sits on the button bar.
+-- Where the scroll area starts: L.ps.y, under the quest chain's header when there is one (F.pageBar, PageChain.lua).
+function K.ViewY()
+	return L.ps.y + (F.pageBar or 0)
+end
+
+-- The scroll area's height: down to L.ps's foot, less what the pinned rewards block (UI/Page/PageRewardsPin.lua) takes:
+-- then the area ends at the block's top, which sits on the button bar.
 function K.ViewH()
 	local pin = F.pagePin or 0
 	if pin > 0 then
-		return L.page.y + L.page.h - pin - L.ps.y
+		return L.page.y + L.page.h - pin - K.ViewY()
 	end
-	return L.ps.h
+	return L.ps.y + L.ps.h - K.ViewY()
 end
 
 -- Re-places the scroll area for a pinned block `pin` units high (0: none); ns.Place skips it when unchanged.
 function K.PlaceArea(pin)
 	F.pagePin = pin
-	ns.Place(F.pageArea, ns.frame, L.ps.x, L.ps.y, L.ps.w, K.ViewH())
+	ns.Place(F.pageArea, ns.frame, L.ps.x, K.ViewY(), L.ps.w, K.ViewH())
+end
+
+-- The page's words fade in: a new quest's (dur nil) or, quicker, a chain step's.
+function K.FadeIn(dur)
+	F.pageFade:Stop()
+	F.pageFade.alpha:SetDuration(dur or L.chainStep.quest)
+	F.pageFade:Play()
 end
 
 -- The page's slim scroll (ns.SlimScroll): area height, page height and the bar, moved into the right margin's middle;

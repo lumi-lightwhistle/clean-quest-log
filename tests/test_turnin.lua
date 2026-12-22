@@ -111,11 +111,7 @@ T.test("the turn-in in the objective's words (6184): the NPC's name the link, bl
 	T.ok(P.metaBtn.at:match("^%d+%.?%d*, %d+%.?%d*$"), "the coordinates in the tooltip")
 	placed(ns)
 	T.eq(P.metaLit:IsShown(), false, "the icon unlit")
-	-- gaps: objective -> chain line 6, the line 3 into its plate
-	local ob, ch = bl.objective, bl.chain
-	T.near(ch.top - (ob.top + ob.h), 6, TOL, "objective -> chain line")
-	local pageTop = box(ns, ns.F.pageContent).y
-	T.near(box(ns, P.link).y - pageTop, ch.top + ns.Layout.link.pocket.y, TOL, "the line in its plate")
+	T.eq(bl.chain, nil, "no chain line in the text: its header is over the page (test_chainpage)")
 end)
 
 T.test("the turn-in in the words after goals, no chain (92069): Ogtinc the link", function()
@@ -124,7 +120,7 @@ T.test("the turn-in in the words after goals, no chain (92069): Ogtinc the link"
 	T.eq(read(ns), WOW.quests[92069].obj)
 	T.ok(P.metaBtn.fs:GetText():find("Ogtinc  ", 1, true))
 	T.eq(P.metaBtn.at, "42.4, 42.6")
-	T.eq(P.link:IsShown(), false, "no chain link")
+	T.eq(ns.F.chainBar:IsShown(), false, "no chain header")
 	placed(ns)
 end)
 
@@ -213,12 +209,12 @@ T.test("Questie's module without GetObject: an object turn-in has no place, neve
 	T.eq(Q.Place(141980).name, "Not The Lockbox", "the NPC lookup still works")
 end)
 
-T.test("no Questie: no turn-in link, no chain link, the drawer's gate shut", function()
+T.test("no Questie: no turn-in link, no chain header, the drawer's gate shut", function()
 	local ns = open(6184, { noQuestie = true })
 	T.eq(read(ns), WOW.quests[6184].obj, "the objective alone")
 	T.eq(ns.F.pageBlocks.metaBtn:IsShown(), false)
 	T.eq(ns.F.pageBlocks.metaLine:IsShown(), false)
-	T.eq(ns.F.pageBlocks.link:IsShown(), false)
+	T.eq(ns.F.chainBar:IsShown(), false)
 	T.eq(ns.PaneCan(), false, "the gate shut")
 	T.eq(ns.DrawerIsOpen(), false)
 end)
@@ -231,7 +227,7 @@ T.test("Questie not ready: nothing from it, then one re-render when it becomes r
 	Questie.API.isReady = true
 	WOW.Advance(0.1) -- the ticker sees it ready and re-renders
 	T.ok(ns.F.pageBlocks.metaBtn:IsShown(), "turn-in after ready")
-	T.ok(ns.F.pageBlocks.link:IsShown(), "chain link after ready")
+	T.ok(ns.F.chainBar:IsShown(), "the chain header after ready")
 	T.ok(ns.PaneCan(), "the gate open once ready")
 	T.eq(ns.Questie.BecameReady(), false, "only once")
 end)

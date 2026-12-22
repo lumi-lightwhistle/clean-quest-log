@@ -255,34 +255,3 @@ function Logic.ChainXP(chain)
 	end
 	return total
 end
-
--- The chain's rewards for the tabs: xp = every row's, steps = the chain's length, rep = reputation summed per faction
--- (largest first, then faction ID; zero sums left out); repOf(id) -> { { id, amount, name } }.
-function Logic.ChainRewards(chain, repOf)
-	local out = { xp = Logic.ChainXP(chain), steps = chain.total, rep = {} }
-	local by, list = {}, {}
-	for _, r in ipairs(chain.rows) do
-		for _, e in ipairs(repOf(r.id) or {}) do
-			local t = by[e.id]
-			if not t then
-				t = { id = e.id, name = e.name, amount = 0 }
-				by[e.id] = t
-				list[#list + 1] = t
-			end
-			t.amount = t.amount + e.amount
-		end
-	end
-	for _, t in ipairs(list) do
-		if t.amount ~= 0 then
-			out.rep[#out.rep + 1] = t
-		end
-	end
-	table.sort(out.rep, function(a, b)
-		if a.amount ~= b.amount then
-			return a.amount > b.amount
-		end
-		return a.id < b.id
-	end)
-	return out
-end
-

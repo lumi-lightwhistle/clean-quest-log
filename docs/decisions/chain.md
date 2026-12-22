@@ -1,10 +1,12 @@
 # Decisions: the chain pane
 
 The quest chain pane, word for word: the whole chain, its rows, XP, beads and rail, the step line, the party count,
-and the chain over the map.
+and the chain over the map. Since round 44 (22 Dec 2026, `chain-panel.md`) the rows are grouped by place, a clicked step
+opens on the page, the rail is one unbroken line 2 px wide, and the "Quest chain" line is the page's header; the rest holds.
 
 ## Build 2: chain and tray (12 Dec 2026; mock P open, builds 1 to 3)
-Superseded parts: `docs/history/decisions-archive.md`, Build 2: chain and tray (item 1, the wider window: Lumi's layout, gone 14 Dec; item 6, the tray: replaced by build A).
+Superseded parts: `docs/history/decisions-archive.md`, Build 2: chain and tray (item 1, the wider window; item 6, the tray)
+and "The quest chain before round 44" (item 5, the rows; build B's item 3).
 
 2. **The user's answers:** Esc shuts the pane first, then the window; the page's red "Quest chain · step N of M"
    line opens the pane; only Default matters beyond Classic (Alliance, Horde, Elune and the leather band parked).
@@ -13,9 +15,6 @@ Superseded parts: `docs/history/decisions-archive.md`, Build 2: chain and tray (
 4. **The boxes sit 2.5 left of the brief's**, as P1's outer edges do (the pane x 831.6, w 254.6; the tray under it on
    the frame plate). The map slot (`F.mapSlot`) is 0 high until build 3; its gold foot rule shows only when it has
    height.
-5. **Chain rows (option C round 4):** beads, "[lvl] Title", "+XP" (not on done steps), "NPC · Zone"; a click picks a
-   step (`S.pick`), a second click lets it go; a new quest resets the pick and the scroll. More than 3 done steps
-   fold the done ones (the mock's rule).
 7. **The "Wax seal" idea is removed** with the tab (16 switches). Unused now and kept until the user says: `Seal`,
    `Chevron`, `PathRing` TGAs and the drawer skin's `chain_*` TGAs.
 
@@ -24,8 +23,6 @@ The user's pick: **the game's XP icon and a white number** in both, as the panel
 `cxp=icon`, `lxp=icon`; mock `dr.js` `xpAs()` / `xpMark()`, `dr.css` `.xpw`). Codex review owed after 16 Dec.
 1. **Chain rows**: `Interface\Icons\XP_Icon` 12 square, 2.5 before the number (11, `C.xpWhite`, no "+"), the
    number still 6 from the row's right and 3.8 down; the icon is centred on the number. Done rows show neither.
-3. **The title's room** stays the mock's 52 (`L.chainRow.title.room`) and grows only when a long number and its icon
-   would come within 4 (`L.chainRow.xp.clear`) of the title: the mock's room was set for "+N", not the icon.
 4. Not touched: the XP bar's "+N" texts (build D), the Map button (build C), the map beads' "+N" (a count of places, not XP).
 
 ## The chain pane: the whole chain, the party, the step's objective, Esc (12 Dec 2026)

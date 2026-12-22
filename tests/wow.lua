@@ -81,7 +81,7 @@ end
 local NOOP = {}
 for name in ([[SetClampedToScreen SetMovable RegisterForDrag SetUserPlaced SetDontSavePosition
 	SetHitRectInsets SetJustifyH SetJustifyV SetShadowOffset SetShadowColor SetSpacing SetMaxLines SetNonSpaceWrap
-	SetTexCoord SetBlendMode SetDesaturated SetHorizTile SetVertTile SetSnapToPixelGrid
+	SetTexCoord SetBlendMode SetDesaturated SetDesaturation SetHorizTile SetVertTile SetSnapToPixelGrid
 	SetTexelSnappingBias SetRotation SetGradient SetClipsChildren StartMoving
 	StopMovingOrSizing SetResizable SetPropagateMouseClicks SetPropagateMouseMotion RegisterForClicks
 	SetMotionScriptsWhileDisabled SetAutoFocus SetMaxLetters SetTextInsets SetFontObject SetNormalFontObject
@@ -585,8 +585,10 @@ end
 function methods:SetFontString(fs)
 	self._fontString = fs
 end
+-- A colour brings its alpha (1 when not given) in place of SetAlpha's (seen in game, 22 Dec 2026).
 function methods:SetTextColor(r, g, b, a)
 	self._color = { r, g, b, a }
+	self._alpha = a or 1
 end
 function methods:GetTextColor()
 	local c = self._color or { 1, 1, 1, 1 }

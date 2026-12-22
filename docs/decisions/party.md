@@ -1,7 +1,6 @@
 # Decisions: the party on the list
 
-How many others in your group are on each quest of the list, word for word. The chain pane's party: `chain.md`,
-`chain-panel.md`.
+How many others in your group are on each quest of the list, word for word. The chain pane's party: `chain.md`.
 
 ## The party pill on quest rows (17 Dec 2026; round 43-party-count, the user's picks)
 Playground: https://claude.ai/artifact/R7mFAoQC3DouoAfvggozu3. Asked for: how many others in your group are on each

@@ -1,6 +1,6 @@
 -- Clean Quest Log: the selected quest's place for Map mode's map (moved from the drawn zone map, removed with Lumi's
--- mode 14 Dec 2026): ns.MapContext (the zone the docked map shows, UI/Frame/MapDockWatch.lua; the picked place the
--- selection panel shows), the breadcrumbs (ns.MapCrumbs, UI/Frame/Mode.lua) and the slot's placeholder map while the
+-- mode 14 Dec 2026): ns.MapContext (the zone the docked map shows, UI/Frame/MapDockWatch.lua: the quest's, a picked chain
+-- step's or place's), the breadcrumbs (ns.MapCrumbs, UI/Frame/Mode.lua) and the slot's placeholder map while the
 -- game's isn't in it (ns.RenderMapRest). Places come from Logic.MapPlaces (UI/Drawer/Map/MapRules.lua).
 local _, ns = ...
 local Logic = ns.Logic
@@ -94,8 +94,14 @@ local function questZone(q)
 	return type(z) == "number" and z > 0 and z or nil
 end
 
--- The selected quest's map context: { sel, q, chain, pl, z (zone shown), zName, ui, step, stepN, none, dungeon, obj,
--- tray, chips }; also drops a picked place or chosen zone the quest no longer has.
+-- The zone chain row r is done in (the place its panel lists it under), else where it starts or ends.
+local function stepZone(r)
+	local p = ns.Questie.StepPlaces(r)
+	return p and p.at and p.at.z or r.start and r.start.zoneID or r["end"] and r["end"].zoneID or nil
+end
+
+-- The selected quest's map context: { sel, q, chain, pl, z (zone shown), zName, ui, stepZ (the picked step's), none,
+-- dungeon, obj, chips }; also drops a picked place or chosen zone the quest no longer has.
 function ns.MapContext()
 	local M, S = ns.M, ns.S
 	local q = M and S.sel and M.byId[S.sel]
@@ -109,11 +115,8 @@ function ns.MapContext()
 	local pl = Logic.MapPlaces(q, Q.Objectives(q.id), { questZone = home, turnin = turnin, isDungeon = Q.IsDungeon })
 	local ctx = { sel = S.sel, q = q, chain = chain, pl = pl, none = Logic.NoPlaces(pl) }
 	local r = chain and S.pick and chain.rows[S.pick]
-	local step = r and (r.start or r["end"])
-	if step and step.zoneID then
-		ctx.step, ctx.stepN, ctx.stepRow = step, S.pick, r
-	end
-	ctx.z = Logic.MapZone(pl, S.mapZ, ctx.step and ctx.step.zoneID, home or (turnin and turnin.zoneID))
+	ctx.stepZ = r and stepZone(r) or nil
+	ctx.z = Logic.MapZone(pl, S.mapZ, ctx.stepZ, home or (turnin and turnin.zoneID))
 	ctx.zName = ctx.z and Q.ZoneName(ctx.z) or q.zone
 	ctx.dungeon = ctx.z and Q.Dungeon(ctx.z)
 	ctx.ui = ctx.z and Q.UiMap(ctx.z)
@@ -126,27 +129,23 @@ function ns.MapContext()
 			ctx.door = d.x and d.y and { x = d.x, y = d.y, name = d.name } or nil
 		end
 	end
-	if S.obj == "end" and pl["end"] then
-		ctx.obj, ctx.tray = "end", "end"
+	if S.obj == "end" and pl["end"] or r and (S.obj == "from" and r.start or S.obj == "to" and r["end"]) then
+		ctx.obj = S.obj
 	end
-	local chips = Logic.MapZones(pl)
-	if ctx.step then
-		local seen = false
-		for _, c in ipairs(chips) do
-			seen = seen or c.z == ctx.step.zoneID
-		end
-		if not seen then
-			chips[#chips + 1] = { z = ctx.step.zoneID, what = { "step " .. S.pick } }
-		end
-	end
-	ctx.chips = chips
+	ctx.chips = Logic.MapZones(pl)
 	return ctx
 end
 
--- True when zone z is still one the quest's map can show.
+-- True when zone z is still one the quest's map can show: the quest's own, or a step's of its chain (a place in the
+-- chain's panel, who a step's page names).
 function ns.MapZoneKnown(ctx, z)
-	if ctx.step and ctx.step.zoneID == z then
+	if ctx.stepZ == z then
 		return true
+	end
+	for _, r in ipairs(ctx.chain and ctx.chain.rows or {}) do
+		if stepZone(r) == z or r.start and r.start.zoneID == z or r["end"] and r["end"].zoneID == z then
+			return true
+		end
 	end
 	for _, c in ipairs(ctx.chips) do
 		if c.z == z then

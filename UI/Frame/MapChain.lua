@@ -1,12 +1,11 @@
 -- Clean Quest Log: Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML,
 -- mapOverlays and pageInner tabs). The setting (ns.MapChain): "near", a drawer over the map by the list (the default);
--- "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page. The drawer is the chain pane and
--- its selection panel in Layout's chain box (L.MapChainBox): the sub-header ("Quest chain", "Step N of M"), the rows,
--- the panel's tabs; 236 wide and as tall as its content (never past the map), in DIALOG strata over Blizzard's docked
--- map (HIGH). Open with the pane's wish (S.want, saved) or the Chain tab (S.mmTab); the page's "Quest chain" line and
--- the row menu's "Show quest chain" open it in every place, and with Auto-open chains on, every quest opened (below).
--- The map's chain button went 17 Dec 2026 (the user: the page's line and the menu do its job). A quest with no chain
--- shows a "Chain · none" tab.
+-- "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page. The drawer is the chain pane
+-- (UI/Drawer/) in Layout's chain box (L.MapChainBox), 236 wide and as tall as its content (never past the map), in the
+-- layer over Blizzard's docked map. Open with the pane's wish (S.want, saved) or the Chain tab (S.mmTab); the page's
+-- chain header (UI/Page/PageChain.lua) and the row menu's "Show quest chain" open it in every place, and with
+-- Auto-open chains on, every quest opened (below). The map's chain button went 17 Dec 2026 (the user: the page's line and
+-- the menu do its job). A quest with no chain shows a "Chain · none" tab.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -49,7 +48,15 @@ function ns.ShowChain()
 	ns.SetDrawer(true)
 end
 
--- Every "hide the chain" (the page's chain link, a toggle): back to the Quest tab, or the drawer shut (the wish, saved).
+-- The Quest tab in the Chain tab's place, not drawn (a step clicked in the chain shows on the page, DrawerSlide.lua).
+function ns.TurnToQuestTab()
+	if ns.MapChainPlace() == "tab" then
+		ns.S.mmTab = "quest"
+	end
+end
+
+-- Every "hide the chain" (the page's chain header, the panel's title): back to the Quest tab, or the drawer shut (the
+-- wish, saved).
 function ns.HideChain()
 	if ns.MapChainPlace() == "tab" then
 		ns.S.mmTab = "quest"
@@ -68,7 +75,7 @@ end
 ----------------------------------------
 -- Auto-open chains (the user, 17 Dec 2026, docs/decisions/chain.md): with the switch on, every quest picked or stepped
 -- to (ns.SelectQuest: a click, Up / Down, the menu, OpenQuest) shows its chain; a quest with none shows none. Shutting
--- it (the chain line, the turn-in line, Back) holds for that quest only: the next one opens it again.
+-- it (the chain header, the turn-in line, Back) holds for that quest only: the next one opens it again.
 ----------------------------------------
 -- The chain's wish on and saved, or the Chain tab, for the selected quest; not drawn (the caller draws).
 function ns.AutoOpenChain()
@@ -128,9 +135,10 @@ local function buildOver(f)
 end
 
 -- The drawer's depth over the map (the chain panel rounds, 14 Dec 2026: "Shadow + thin line", then "Flush, tucked
--- under"; the line a metal edge, lit at its top, since round 44): a line on the map side, and on the foot when the drawer stops short of the map's foot, in F.mmEdge (a
--- frame in F.mmOver over the panel, shown with the pane); no line under the header or on the footer, a tuck shade
--- instead. SoftShadow on the map side and below, on the pane. renderEdge picks the sides.
+-- under"; the line a metal edge, lit at its top, since round 44): a line on the map side, and on the foot when the
+-- drawer stops short of the map's foot, in F.mmEdge (a frame in F.mmOver over the pane, shown with it); no line on the
+-- footer, a tuck shade instead (under the frame's top line none since round 44: the panel's title is one band with the
+-- page's chain header). SoftShadow on the map side and below, on the pane. renderEdge picks the sides.
 -- A vertical gradient on WHITE8X8 from `a` at the foot to `b` at the top ({ r, g, b, a }; newer clients take colours).
 local function vgrad(t, a, b)
 	t:SetTexture("Interface\\Buttons\\WHITE8X8")
@@ -144,12 +152,9 @@ local function buildEdge()
 	e:SetAllPoints(pane)
 	e.foot, e.side = ns.PaintSolid(e:CreateTexture(nil, "OVERLAY"), C.edgeFoot), ns.MetalEdge(e, "OVERLAY")
 	e.foot:SetHeight(U(E.edge))
-	for i, key in ipairs({ "tuckTop", "tuckFoot" }) do -- black, fading away from the header / the footer
-		local t, clear, dark = e:CreateTexture(nil, "ARTWORK"), { 0, 0, 0, 0 }, { 0, 0, 0, E.tuck.a }
-		t:SetHeight(U(E.tuck.h))
-		vgrad(t, i == 1 and clear or dark, i == 1 and dark or clear)
-		e[key] = t
-	end
+	e.tuckFoot = e:CreateTexture(nil, "ARTWORK") -- black, fading away from the footer
+	e.tuckFoot:SetHeight(U(E.tuck.h))
+	vgrad(e.tuckFoot, { 0, 0, 0, E.tuck.a }, { 0, 0, 0, 0 })
 	local sh = {}
 	for _, key in ipairs({ "side", "foot", "corner" }) do
 		local t = pane:CreateTexture(nil, "BACKGROUND", nil, -8)
@@ -182,8 +187,6 @@ local function renderEdge(show, right, foot)
 		e[k]:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 0, 0)
 		e[k]:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", 0, 0)
 	end
-	e.tuckTop:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
-	e.tuckTop:SetPoint("TOPRIGHT", pane, "TOPRIGHT", 0, 0)
 	for i, t in ipairs(e.side) do -- the lit half, the darker one under it
 		t:ClearAllPoints()
 		t:SetWidth(U(E.edge))
@@ -210,13 +213,11 @@ local function renderEdge(show, right, foot)
 	t:SetTexCoord(right and 1 or 0, right and 0 or 1, 0, 1)
 end
 
--- The pane and its panel live in F.mmOver (built once): the panel over the whole pane.
+-- The pane lives in F.mmOver (built once).
 local function intoOver()
 	local h = F.mmOver
-	for _, frame in ipairs({ F.drawer, F.tray }) do
-		frame:SetParent(h)
-		treeStrata(frame, h:GetFrameStrata())
-	end
+	F.drawer:SetParent(h)
+	treeStrata(F.drawer, h:GetFrameStrata())
 	ns.LevelMapOver() -- (UI/Frame/Window.lua)
 end
 
@@ -228,7 +229,6 @@ function ns.SlideMapChain(open)
 	end
 	D.open = open and true or false
 	F.drawer:SetShown(D.open)
-	F.tray:SetShown(D.open)
 	if F.mmEdge then
 		F.mmEdge:SetShown(D.open and ns.MapChainPlace() ~= "tab")
 	end

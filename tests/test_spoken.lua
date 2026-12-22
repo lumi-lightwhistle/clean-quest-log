@@ -17,7 +17,10 @@ local function box(ns, region)
 	local P = ns.Layout.ps
 	local dx = (P.x + P.padL + P.contentW) - (MOCK_X + MOCK_W)
 	-- the page's top pad was the mock's 13 (the page review's "Compact" made it L.ps.padT)
-	return { x = l - wl - dx, y = wt - t - (P.y - D["div#ps"].y) - (P.padT - 13), w = r - l, h = t - b }
+	-- and a chain's header stands over it (round 44 part 2)
+	local bar = ns.F.pageBar or 0
+	local up = P.padT - 13 + (bar > 0 and bar + ns.Layout.chainBar.padT - P.padT or 0)
+	return { x = l - wl - dx, y = wt - t - (P.y - D["div#ps"].y) - up, w = r - l, h = t - b }
 end
 
 -- The page text's full width (Map mode's).

@@ -104,8 +104,8 @@ local function spots(cw, ch)
 	if P.mode == "pulse" and P.game then
 		return { P.game }
 	end
-	local out = ns.Logic.MergeSpots(pins(P.sel, P.ui, P.mode == "pulse" and not P.ready), cw or 100, ch or 100,
-		L.mm.ping.merge)
+	local list = P.quest and pins(P.quest, P.ui, P.mode == "pulse" and not P.ready) or {}
+	local out = ns.Logic.MergeSpots(list, cw or 100, ch or 100, L.mm.ping.merge)
 	if #out == 0 and P.mode == "end" and P.x and P.y then
 		out[1] = { P.x, P.y }
 	end
@@ -299,7 +299,7 @@ end
 -- canvas's size or zoom changed, or every L.mm.ping.every s (Questie draws its pins a little after a map change).
 function P.Tick()
 	local S = ns.S
-	if S.sel ~= P.sel or S.obj ~= "end" or ns.SwapView() == "list" then -- picked away, or Swap's Back
+	if S.sel ~= P.sel or S.obj ~= P.obj or ns.SwapView() == "list" then -- picked away, or Swap's Back
 		stop()
 		return
 	end
@@ -321,7 +321,8 @@ function P.Tick()
 end
 local guardedTick = ns.Guard("map ping", P.Tick, stop) -- an error lets the mark go (ST1)
 
--- Marks turn-in t ({ name, x, y, zoneID }) of the selected quest on map ui, and pings it once the map shows ui.
+-- Marks turn-in t ({ name, x, y, zoneID }) of the selected quest on map ui, and pings it once the map shows ui; who a
+-- chain step's page names (S.obj "from" or "to", DrawerSlide.lua) the same, at their place: Questie pins no such quest.
 function ns.PingTurnin(t, ui)
 	local S, Mo = ns.S, ns.M
 	if not (t and ui and S.sel) then
@@ -330,7 +331,8 @@ function ns.PingTurnin(t, ui)
 	local q = Mo and Mo.byId and Mo.byId[S.sel]
 	stop() -- a tracker click's pulse gives way
 	P.mode, P.sel, P.ui, P.x, P.y = "end", S.sel, ui, t.x, t.y
-	P.ready = q and q.ready or false
+	P.obj, P.quest = S.obj, S.obj == "end" and S.sel or nil
+	P.ready = q and q.ready and S.obj == "end" or false
 	P.at, P.play, P.shown = GetTime(), true, nil
 	driver = driver or CreateFrame("Frame")
 	P.driver = driver
@@ -387,10 +389,8 @@ function ns.PulseQuest(id)
 	if not (q and ns.InMapMode()) then
 		return false
 	end
-	if P.mode then
-		stop()
-	end
-	P.mode, P.sel, P.ui, P.ready, P.here = "pulse", id, nil, q.ready or false, nil
+	stop()
+	P.mode, P.sel, P.quest, P.ui, P.ready, P.here = "pulse", id, id, nil, q.ready or false, nil
 	P.at, P.play, P.shown, P.looked = GetTime(), true, nil, nil -- its wait from the click: no pulse out of the blue
 	ns.MapMarks.Lift(1)
 	return true

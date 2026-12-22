@@ -2,7 +2,7 @@
 -- happens in. It is kept (the last 8, the latest seen first, one per area and message, a repeat counted), sent to the
 -- game's error handler (an area's at most once in 10 s) and listed by /cql check with where it happened; the calls into
 -- other add-ons that failed are counted on the check's Questie line. An open with a failing pane still arms Esc and the
--- tick and draws the rest; the tick, the event hub, the window's raise, the chain panel's draw flag, the map's watch
+-- tick and draws the rest; the tick, the event hub, the window's raise, the chain panel's draw, the map's watch
 -- and every per-frame driver get past an error; a motion that fails ends where it was going, its end guarded too.
 local TOL = 0.01
 local AZ, AZ_UI = 16, 1447
@@ -208,13 +208,14 @@ T.test("the window's raise failing once: kept, and the next raise works", functi
 	T.eq(#ns.errors, 1, "no other error kept")
 end)
 
-T.test("the chain panel's draw failing: kept, and its flag cleared", function()
+T.test("the chain panel's draw failing: kept, the map and the rest drawn, and drawn whole the next time", function()
 	local ns = open(nil, { selected = 6184, drawerWant = true })
-	ns.RenderTray = thrower("tray probe")
-	ns.F.drawerTotal = nil -- the rows drawn afresh, the panel with them
+	once(ns.DrawerKit, "RenderPrize", "panel probe")
+	ns.SelectQuest(3509)
+	kept(ns, "chain panel", "panel probe", "the draw")
+	T.eq(ns.F.drawerChain, ns.SelectedChain(), "the render went on past it")
 	ns.RenderDrawer()
-	kept(ns, "chain panel", "tray probe", "the draw")
-	T.eq(ns.F.inDrawerRender, false, "the flag cleared")
+	T.eq(#ns.F.chainPlan.rows, #ns.SelectedChain().rows, "the next draw: the whole chain")
 	T.eq(#ns.errors, 1, "no other error kept")
 end)
 
@@ -363,37 +364,18 @@ T.test("Swap's motion failing in its own end: the end drawn still, the presses l
 	T.eq(#ns.errors, 1, "no other error kept")
 end)
 
-T.test("the chain panel's motion failing: one record, the panel at its new height, its new words drawn and whole",
-	function()
-		local function picked(fail)
-			local ns = open(nil, { selected = 6184, drawerWant = true })
-			ns.F.chainRows[4]:Click()
-			if fail then
-				once(ns, "PlaceTray", "panel probe")
-			end
-			WOW.Advance(1)
-			return ns
-		end
-		local want = picked(false)
-		local h, badge = T.box(want, want.F.tray).h, want.F.trayText.badge:GetText()
-		local ns = picked(true)
-		local F = ns.F
-		T.near(T.box(ns, F.tray).h, h, TOL, "the panel at its new height")
-		T.eq(F.trayText.badge:GetText(), badge, "its new words")
-		T.near(F.trayCard:GetAlpha(), 1, 1e-6, "whole")
-		T.eq(kept(ns, "chain panel motion", "panel probe", "the panel").count, 1)
-	end)
-
-T.test("the chain panel's motion failing at each placing: its new words still drawn and whole", function()
-	local ns = open(nil, { selected = 6184, drawerWant = true })
-	ns.F.chainRows[4]:Click()
-	local place = ns.PlaceTray
-	ns.PlaceTray = thrower("panel probe")
+T.test("the chain header's arrow failing as it turns: one record, the arrow at its end", function()
+	local ns = open(nil, { selected = 6184, drawerWant = false })
+	ns.OpenSwap()
 	WOW.Advance(1)
-	ns.PlaceTray = place
-	T.eq(ns.F.trayText.badge:GetText(), "STEP 4 OF 6", "the new words drawn")
-	T.near(ns.F.trayCard:GetAlpha(), 1, 1e-6, "whole")
-	T.eq(kept(ns, "chain panel motion", "panel probe", "the panel").count, 2, "the placing tried once more at the end")
+	local b = ns.F.chainBar
+	b:Click()
+	T.ok(b:GetScript("OnUpdate"), "turning")
+	once(b.arrow, "SetRotation", "arrow probe")
+	WOW.Advance(1)
+	T.eq(b:GetScript("OnUpdate"), nil, "its tick gone")
+	T.eq(b.turn, 1, "open: turned")
+	T.eq(kept(ns, "chain arrow", "arrow probe", "the arrow").count, 1)
 end)
 
 ----------------------------------------

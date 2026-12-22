@@ -272,7 +272,9 @@ local function checkSections(line)
 	check("footer", F.footer, L.foot)
 	if ns.DrawerIsOpen() then
 		check("chain pane", F.drawer, L.wing)
-		check("selection panel", F.tray, F.trayBox or L.tray)
+		if F.trayLift > 0 then
+			check("final reward", F.tray, { x = L.wing.x, y = L.wing.y + L.wing.h - F.trayLift, w = L.wing.w, h = F.trayLift })
+		end
 	else
 		line(nil, "chain shut (open it for its boxes)")
 	end

@@ -1,5 +1,5 @@
 -- mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest chain. The drawer by the list and
--- from the far edge (236 wide over the map's edge, as tall as its content, the panel's foot on its foot, over
+-- from the far edge (236 wide over the map's edge, as tall as its content, over
 -- Blizzard's map, the window never widened), both sides; no map button (gone 17 Dec 2026); the Quest | Chain tabs; the
 -- page's chain line opening it in every place; Auto-open chains; the setting's radios; the one gate (Questie).
 local TOL = 0.01
@@ -28,11 +28,9 @@ local function single(ns)
 	end
 end
 
--- The drawer's body: x, y, w, h against the window, and the panel's foot.
+-- The drawer's body: x, y, w, h against the window.
 local function body(ns)
-	local b = rel(ns, ns.F.drawerBody)
-	local t = rel(ns, ns.F.tray)
-	return b, t.y + t.h
+	return rel(ns, ns.F.drawerBody)
 end
 
 T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as its content, over Blizzard's map", function()
@@ -41,17 +39,15 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 	local m = L.mmBox.map
 	T.ok(ns.DrawerIsOpen(), "the wish opens it")
 	T.near(ns.frame:GetWidth(), L.win.w, TOL)
-	T.ok(F.drawer:IsShown() and F.tray:IsShown())
-	local b, foot = body(ns)
+	T.ok(F.drawer:IsShown())
+	local b = body(ns)
 	T.near(b.x, m.x + m.w - 236, TOL, "at the map's right edge (the list's side)")
 	T.near(b.y, m.y, TOL, "from the map's top")
 	T.near(b.w, 236, TOL)
 	T.ok(b.h <= m.h + TOL, "never past the map")
-	local need = L.wing.sub.h + F.drawerTotal + F.trayLift
+	local need = L.wing.sub.h + L.chainTabs.h + ns.DrawerKit.StepsView.total + F.trayLift
 	T.near(b.h, math.min(m.h, need), TOL, "as tall as its content")
 	T.eq(F.drawerThumb and F.drawerThumb:IsShown() or false, false, "no scroll thumb when the rows fit")
-	T.near(foot, b.y + b.h, TOL, "the panel's foot on the drawer's")
-	T.near(rel(ns, F.tray).w, 236, TOL)
 	T.eq(F.drawer:GetParent(), F.mmOver, "in the overlay on UIParent: a window's child never draws over its strata")
 	T.eq(F.mmOver:GetParent(), UIParent)
 	T.ok(F.mmOver:IsShown())
@@ -60,8 +56,7 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 	ns.Show()
 	T.ok(F.mmOver:IsShown() and F.drawer:IsVisible())
 	T.eq(F.drawer:GetFrameStrata(), ns.frame:GetFrameStrata(), "the window's strata (its one stack, ns.Stack)")
-	T.eq(F.tray:GetFrameStrata(), ns.frame:GetFrameStrata())
-	T.ok(F.chainSub:IsShown() and F.chainSub.step:GetText():find("Step", 1, true))
+	T.ok(F.chainSub:IsShown())
 	local function deepest(fr)
 		local n = fr:GetFrameLevel()
 		for _, c in ipairs({ fr:GetChildren() }) do
@@ -69,14 +64,14 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 		end
 		return n
 	end
-	T.ok(F.tray:GetFrameLevel() > deepest(F.drawer), "the panel over the whole pane")
-	-- the chain panel round (14 Dec 2026): a metal line on the drawer's open sides, over the panel; a shadow
-	T.ok(F.mmEdge:IsShown() and F.mmEdge:GetFrameLevel() > deepest(F.tray), "the drawer's edge, over the panel")
-	-- round 2: flush under the header (no top line, a tuck shade); a foot line short of the footer, else the tuck
+	-- the chain panel round (14 Dec 2026): a metal line on the drawer's open sides, over all of it; a shadow
+	T.ok(F.mmEdge:IsShown() and F.mmEdge:GetFrameLevel() > deepest(F.drawer), "the drawer's edge, over the pane")
+	-- round 2: flush under the header (no top line; nor a shade since round 44: its title is one band with the page's
+	-- chain header); a foot line short of the footer, else the tuck
 	T.eq(F.mmEdge.top, nil, "no line under the header")
-	T.ok(F.mmEdge.tuckTop:IsShown() and F.mmEdge.side[1]:IsShown() and F.mmEdge.side[2]:IsShown())
+	T.eq(F.mmEdge.tuckTop, nil, "no shade over the title")
+	T.ok(F.mmEdge.side[1]:IsShown() and F.mmEdge.side[2]:IsShown())
 	T.eq(F.mmEdge.foot:IsShown(), not F.mmEdge.tuckFoot:IsShown())
-	T.ok(F.traySeam and F.traySeam:IsShown(), "the window's gold seam between the steps and the tabs")
 	T.ok(F.mmShadow.side:IsShown(), "its shadow on the map side")
 	-- shut (the page's line, the menu: ns.HideChain): the drawer and its edge go, the wish saved
 	ns.HideChain()
@@ -128,11 +123,11 @@ T.test("tab in the quest: Quest | Chain over the page; the chain line and the ta
 	ns.ShowChain()
 	T.ok(ns.DrawerIsOpen())
 	T.ok(strip.chain.rule:IsShown())
-	local b, foot = body(ns)
+	local b = body(ns)
 	T.near(b.x, tb.x, TOL)
 	T.near(b.y, tb.y + tb.h, TOL, "under the tabs")
 	T.near(b.w, L.mm.panel, TOL, "the panel's width")
-	T.near(foot, L.page.y + L.page.h, TOL, "to the page's foot")
+	T.near(b.y + b.h, L.page.y + L.page.h, TOL, "to the page's foot")
 	strip.quest:Click()
 	T.eq(ns.DrawerIsOpen(), false)
 	strip.chain:Click()
@@ -243,133 +238,12 @@ T.test("saved: unknown chain places dropped at login; the default unset", functi
 	T.eq(ns.MapChain(), "far")
 end)
 
--- Open reads pressed (round 41, the user's "Pressed", 17 Dec 2026): the pocket behind, the arrow pointing left, the icon
--- lit; under the pointer it brightens (never underlined); the press eases to the click's end, the release changes nothing.
--- Shut, it stands on a raised plate (round 42, "Raised, then pressed", 21 Dec 2026), brighter under the pointer; the
--- pocket eases in over it.
-T.test("the page's chain line is a toggle: shows the chain, then hides it; raised shut, pressed and lit open", function()
-	local ns = open(6184, nil, false)
-	ns.OpenSwap() -- the quest's page, where the line is: seen, so its press eases
-	WOW.Advance(1)
-	local link = ns.F.pageBlocks.link
-	local PK, C = ns.Layout.link.pocket, ns.C
-	local pk = link.pocket
-	T.ok(link:IsVisible(), "the line on show")
-	local function col() return (link.text:GetTextColor()) end
-	local x0, y0 = WOW.AbsRect(link.text)
-	T.eq(ns.DrawerIsOpen(), false)
-	T.eq(link.lit:IsShown(), false, "shut: plain")
-	T.eq(link.under, nil, "no underline at all")
-	T.eq(pk:IsShown(), false, "no pocket")
-	local pl = link.plate
-	T.ok(pl:IsShown(), "the raised plate")
-	T.near(pl:GetAlpha(), PK.rest, 1e-6, "at rest")
-	T.ok(link:GetFrameLevel() > pl:GetFrameLevel(), "the line over its plate")
-	T.ok(link.text:GetText():find("\226\128\186$"), "the arrow points on")
-	T.ok(link:GetFrameLevel() > pk:GetFrameLevel(), "the line over its pocket")
-	link:GetScript("OnEnter")(link)
-	T.near(col(), C.linkHot[1], 1e-6, "brighter under the pointer")
-	T.near(pl:GetAlpha(), PK.hot, 1e-6, "the plate too")
-	T.ok(link.lit:IsShown(), "and the icon lit, as the turn-in line")
-	T.eq(WOW.tooltip.lines[2].text, "Show the chain over the map")
-	link:GetScript("OnMouseDown")(link, "LeftButton")
-	T.ok(pk:IsShown(), "pressed: the pocket coming")
-	T.near(pk:GetAlpha(), 0, 1e-6, "from nothing")
-	T.ok(link.text:GetText():find("\226\128\185$"), "the arrow as the click leaves it")
-	WOW.Advance(PK.ease + 0.05)
-	T.near(pk:GetAlpha(), PK.a, 1e-6, "held: the click's end, no shallower step")
-	T.eq(pl:IsShown(), false, "the plate pressed away")
-	link:GetScript("OnHide")(link) -- the page hidden mid-hold, shown again by its parent: no pocket left over
-	link:GetScript("OnShow")(link)
-	T.eq(pk:IsShown(), false, "a press cut short leaves no pocket")
-	-- a quick click: one ease from nothing to the open pocket, rising every frame, never back
-	link:GetScript("OnMouseDown")(link, "LeftButton")
-	local was, seen = 0, {}
-	for i = 1, 30 do
-		if i == 3 then
-			link:GetScript("OnMouseUp")(link, "LeftButton")
-			link:Click()
-		end
-		WOW.Advance(1 / 60)
-		local a = pk:IsShown() and pk:GetAlpha() or 0
-		T.ok(a >= was - 1e-9, "frame " .. i .. ": the pocket never goes back (" .. a .. " after " .. was .. ")")
-		T.ok(a - was <= PK.a * 0.2, "frame " .. i .. ": no jump")
-		seen[#seen + 1] = a
-		was = a
-	end
-	T.near(was, PK.a, 1e-6, "the open pocket")
-	T.ok(#seen > 5 and seen[5] < PK.a, "eased over frames, not at once")
-	T.ok(ns.DrawerIsOpen(), "shown")
-	T.ok(link.lit:IsShown(), "the icon lit")
-	T.eq(link.lit._calls.SetBlendMode[1], "ADD")
-	T.eq(WOW.tooltip.lines[2].text, "Hide the chain over the map", "the tooltip follows")
-	T.ok(pk:IsShown(), "open: the pocket")
-	T.near(pk:GetAlpha(), PK.a, 1e-6)
-	T.ok(link.text:GetText():find("\226\128\185$"), "the arrow points left, at the chain")
-	local x1, y1 = WOW.AbsRect(link.text)
-	T.near(x1, x0, 0.01, "the line stays put")
-	T.near(y1, y0, 0.01)
-	-- the plate and the pocket round the line: its room, x at the sides and y over and under, the art's spill past it
-	local spill = (PK.h - (15.5 + 2 * PK.y)) / 2
-	local ll, lt, lr, lb = WOW.AbsRect(link)
-	for _, f in ipairs({ pl, pk }) do
-		local fl, ft, fr, fb = WOW.AbsRect(f)
-		T.near(ll - fl, PK.x + spill, 0.01, "round the line")
-		T.near(fr - lr, PK.x + spill, 0.01)
-		T.near(ft - lt, PK.y + spill, 0.01)
-		T.near(ft - fb, PK.h, 0.01, "the art's own height")
-	end
-	T.near(lt - lb, 15.5, 0.01, "the line a line high")
-	link:GetScript("OnMouseDown")(link, "LeftButton")
-	WOW.Advance(PK.ease / 2)
-	local mid = pk:GetAlpha()
-	T.ok(mid < PK.a and mid > 0, "the press eases the pocket out (to the shut look)")
-	T.near(pl:GetAlpha(), (1 - mid / PK.a) * PK.hot, 1e-6, "the plate coming back as the pocket goes")
-	link:GetScript("OnMouseUp")(link, "LeftButton") -- let go off the line: no click, so back again from where it stood
-	WOW.Advance(1 / 60)
-	T.ok(pk:GetAlpha() >= mid - 1e-9, "turned back without a jump")
-	WOW.Advance(PK.ease)
-	T.near(pk:GetAlpha(), PK.a, 1e-6)
-	link:GetScript("OnMouseDown")(link, "RightButton")
-	T.near(pk:GetAlpha(), PK.a, 1e-6, "not by the right button (Back)")
-	link:GetScript("OnLeave")(link)
-	T.near(col(), C.link[1], 1e-6, "its own red again")
-	T.ok(link.lit:IsShown(), "lit while open")
-	link:GetScript("OnHide")(link) -- the line hidden (no chain on the next page): its pocket, a sibling, with it
-	T.eq(pk:IsShown(), false, "hidden with the line")
-	link:GetScript("OnShow")(link)
-	T.ok(pk:IsShown(), "and back with it")
-	link:Click()
-	WOW.Advance(PK.ease + 0.05)
-	T.eq(pk:IsShown(), false, "shut: the pocket gone")
-	T.ok(pl:IsShown(), "raised again")
-	T.eq(ns.DrawerIsOpen(), false, "a second click hides it")
-	T.eq(link.lit:IsShown(), false)
-	T.eq(CleanQuestLogCharDB.drawerWant, false, "the wish saved")
-	-- opened and shut elsewhere (the row menu): the page's line follows
-	ns.ShowChain()
-	T.ok(ns.DrawerIsOpen())
-	T.ok(link.lit:IsShown(), "lit with it")
-	ns.HideChain()
-	T.eq(link.lit:IsShown(), false)
-	-- the tab place: back to the Quest tab
-	ns.SetMapChain("tab")
-	ns.ShowChain()
-	T.eq(ns.S.mmTab, "chain")
-	ns.HideChain()
-	T.eq(ns.S.mmTab, "quest")
-	T.eq(ns.DrawerIsOpen(), false)
-end)
-
 T.test("the page's turn-in line shuts the chain's drawer (the whole map shows; the user, 14 Dec); the tab place untouched", function()
 	local ns = open(6184)
-	local link = ns.F.pageBlocks.link
 	T.ok(ns.DrawerIsOpen(), "open by the wish")
-	T.ok(link.lit:IsShown())
 	ns.PickTurnin()
 	T.eq(ns.DrawerIsOpen(), false, "shut")
 	T.eq(CleanQuestLogCharDB.drawerWant, false, "saved")
-	T.eq(link.lit:IsShown(), false, "the chain line shows it shut")
 	ns.SetMapChain("tab")
 	ns.ShowChain()
 	ns.PickTurnin()

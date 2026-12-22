@@ -210,7 +210,7 @@ T.test("swap: a right-click anywhere on the quest's side goes Back, its children
 	ns.PickQuest(6184)
 	T.eq(ns.SwapView(), "page")
 	local B = F.pageBlocks
-	local kids = { turnin = B.metaBtn, chain = B.link, abandon = F.abandon, track = F.track, share = F.share }
+	local kids = { turnin = B.metaBtn, chain = F.chainBar, abandon = F.abandon, track = F.track, share = F.share }
 	for _, key in ipairs({ "inks", "rwIcons", "medals" }) do -- the rewards' makers (the stub's quest has none)
 		local b = ns.PageKit.MAKE[key](F.pageContent)
 		b:EnableMouse(true) -- a medallion takes the mouse with a tooltip (reputation)
@@ -228,9 +228,9 @@ T.test("swap: a right-click anywhere on the quest's side goes Back, its children
 	T.eq(n, 8, "the links, the strip's buttons and the rewards")
 	-- let go a little off a small child, still on the page: Back all the same
 	ns.PickQuest(6184)
-	WOW.RunScript(B.link, "OnMouseDown", "RightButton")
+	WOW.RunScript(F.chainBar, "OnMouseDown", "RightButton")
 	WOW.mouseOver[F.page] = true
-	WOW.RunScript(B.link, "OnMouseUp", "RightButton")
+	WOW.RunScript(F.chainBar, "OnMouseUp", "RightButton")
 	WOW.mouseOver[F.page] = nil
 	T.eq(ns.SwapView(), "list", "released on the page beside the line: Back")
 	-- the page's scroll grip and the Quest | Chain tabs (the chain on the page's tabs)
@@ -261,15 +261,15 @@ T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-cl
 	local F = ns.F
 	ns.PickQuest(6184)
 	T.ok(ns.DrawerIsOpen(), "the drawer with the page")
-	T.ok(F.pageBlocks.link.open, "the chain line reads open")
+	T.ok(F.chainBar.open, "the chain header reads open")
 	F.swapBack:Click()
 	T.eq(ns.SwapView(), "list")
 	T.eq(ns.DrawerIsOpen(), false, "Back: the drawer shut with the page")
 	T.eq(ns.cdb.drawerWant, false, "and saved, as the turn-in click")
 	ns.PickQuest(6184)
 	T.eq(ns.DrawerIsOpen(), false, "the next page opens without it")
-	F.pageBlocks.link:Click()
-	T.ok(ns.DrawerIsOpen(), "the chain line opens it")
+	F.chainBar:Click()
+	T.ok(ns.DrawerIsOpen(), "the chain header opens it")
 	WOW.mouseOver[F.page] = true
 	WOW.RunScript(F.page, "OnMouseUp", "RightButton")
 	WOW.mouseOver[F.page] = nil
@@ -278,7 +278,7 @@ T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-cl
 	-- the window shut from a page (Esc, the key): reopened on the list, the drawer shut, as after Back
 	for _, how in ipairs({ "Esc", "the key" }) do
 		ns.PickQuest(6184)
-		F.pageBlocks.link:Click()
+		F.chainBar:Click()
 		if how == "Esc" then
 			WOW.PressEscape()
 			WOW.NextFrame()
@@ -450,8 +450,7 @@ T.test("the chain: its tab over the full-height page (none while the list shows)
 	local body = rel(ns, F.drawerBody)
 	T.near(body.y, B.y + L.mm.chain.tabs.h, TOL, "the chain under them")
 	T.near(body.x, B.x, TOL)
-	local t = rel(ns, F.tray)
-	T.near(t.y + t.h, B.y + box(ns, true).h, TOL, "to the page's foot")
+	T.near(body.y + body.h, B.y + box(ns, true).h, TOL, "to the page's foot")
 	F.swapBack:Click()
 	T.eq(ns.DrawerIsOpen(), false, "Back: the list, the chain with the page")
 	T.eq(F.mmTabs:IsShown(), false)

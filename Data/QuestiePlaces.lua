@@ -207,7 +207,7 @@ function Q.Dungeon(zid)
 end
 
 ----------------------------------------
--- Where a chain step takes you (the chain panel's Route and Overview; Logic.StepAt)
+-- Where a chain step takes you (the chain panel's places; Logic.StepAt)
 ----------------------------------------
 -- Area zid's kind: 0 a zone, 1 a dungeon, 2 a raid (Logic.RAIDS).
 function Q.ZoneKind(zid)
@@ -246,7 +246,8 @@ local function objZone(qid)
 	return Logic.TopZone(counts, order)
 end
 
--- A chain row's places { from, at, to }, each { name, k } (Q.ZoneKind) or nil; cached once Questie is ready.
+-- A chain row's places { from, at, to }, each { name, k (Q.ZoneKind), z (its zone's id) } or nil; cached once Questie
+-- is ready.
 local stepCache = {}
 function Q.StepPlaces(r)
 	if not (r and r.id) then
@@ -265,7 +266,7 @@ function Q.StepPlaces(r)
 		if not name or name == "" then
 			return nil
 		end
-		return { name = name, k = zid and Q.ZoneKind(zid) or 0 }
+		return { name = name, k = zid and Q.ZoneKind(zid) or 0, z = zid }
 	end
 	local s, e = r.start, r["end"]
 	local from = s and place(s.zoneID, s.zone)

@@ -12,18 +12,18 @@ namespace, Public, errors kept and contained, event hub, combat flag, Print, pub
 - **Public API** L179: API.OpenQuest L181, API.Toggle L188
 - **Slash** L195: SlashCmdList.CLEANQUESTLOG L199
 
-## Core/State.lua (25 lines)
+## Core/State.lua (27 lines)
 the shared view state ns.S and the frame registry ns.F, created here before any file captures them. Each field has one owner, an area folder; the other files
   only read it, or ask the owner through ns.
 - **View state (ns.S)** L6
-- **Frame registry (ns.F)** L23
+- **Frame registry (ns.F)** L25
 
 ## Core/Type.lua (17 lines)
 the type scale, the one set of font sizes every text takes (the user's pick, docs/decisions.md). Core/Layout.lua and the page's text specs name a role here
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (251 lines)
+## Core/Layout.lua (248 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against the mock's measured boxes to 0.5 units.
 - **Frame** L10
@@ -31,17 +31,17 @@ every box of the window in layout units (1 unit = 1 mock px). x and y run from t
 - **Sections** L67
 - **List** L81
 - **Page** L108
-- **Footer** L156
-- **Popups** L181: ns.Layout (= L) L190
-- **Placing** L193: ns.U L196, ns.Place L205, ns.Anchor L231, ns.PlaceBox L249
+- **Footer** L152
+- **Popups** L178: ns.Layout (= L) L187
+- **Placing** L190: ns.U L193, ns.Place L202, ns.Anchor L228, ns.PlaceBox L246
 
-## Core/Widths.lua (119 lines)
+## Core/Widths.lua (121 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them (Map mode's lay-out, Core/Layout/MapMode.lua,
   uses both).
-- **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L38, L.SetWidths L53
-- **The window's height** L78: L.SetHeight L89, L.SetHeadHeight L110
+- **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L39, L.SetWidths L55
+- **The window's height** L80: L.SetHeight L91, L.SetHeadHeight L112
 
-## Core/Colors.lua (242 lines)
+## Core/Colors.lua (255 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas. These are the "Copper" look's; the look you pick (Settings > Colours) changes the values inside these tables, never the tables...
 - **(top)** L1: hex L7
@@ -51,11 +51,11 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **List** L60
 - **Page** L87
 - **Footer** L127
-- **Drawer** L151
-- **Drawer** L190
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L196
-- **Popups** L214
-- **The settings window (UI/Options/)** L219
+- **The quest chain** L151
+- **Drawer** L204
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L209
+- **Popups** L227
+- **The settings window (UI/Options/)** L232
 
 ## Core/Widgets.lua (223 lines)
 shared widgets: fonts and art names with fallbacks, tooltips, frame-level helpers and the panel lines (trim rings, inner line). The buttons: Core/ButtonArt.lua.
@@ -92,15 +92,15 @@ the window's looks, pure (the "Quest log polish" round, 22 Dec 2026, docs/decisi
 - **The parts and their choices, in the settings page's order** L14: Logic.LookChoice L85, Logic.LookName L89, Logic.LookPicks L94, Logic.SameLook L110,
   Logic.LookPick L126, Logic.ValidPicks L142
 
-## Core/LookColors.lua (317 lines)
+## Core/LookColors.lua (328 lines)
 what a player's picks (Core/LookRules.lua) make of every colour in ns.C (Logic.LookColors), of the game's own art (Logic.LookArt) and of the quests' difficulty
   colours (Logic.QuestTone); pure. The numbers are the round's prototype's (docs/decisions/colours.md).
 - **What each job's colour is now** L9: Logic.SafeColor L15, Logic.LookJobs L25 (inner: tune L27, base L35)
-- **Every colour of the window by its job (ns.C keys, "rowTitle.done" a table's inside); the ones...** L63: near L84, FOLLOW.panel L93, FOLLOW.glow L101,
-  FOLLOW.rail L110, FOLLOW.cream L118, FOLLOW.mute L122, FOLLOW.gold L129, FOLLOW.line L142, FOLLOW.metal L151, FOLLOW.btn L159, FOLLOW.ready L167, FOLLOW.done
-  L171, FOLLOW.link L182, FOLLOW.heads L193, walk L201, Logic.LOOK_JOBS (= JOBS) L212, Logic.LookColors L216
-- **The game's own art in the picked colours** L232: times L234, upTo L239, rest L245, Logic.LookArt L253
-- **Quest names (the "names" part)** L290: Logic.DifficultyTone L297, Logic.QuestTone L311
+- **Every colour of the window by its job (ns.C keys, "rowTitle.done" a table's inside); the ones...** L63: near L89, FOLLOW.panel L98, FOLLOW.glow L106,
+  FOLLOW.rail L115, FOLLOW.cream L123, FOLLOW.mute L127, FOLLOW.gold L134, FOLLOW.lit L148, FOLLOW.line L153, FOLLOW.metal L162, FOLLOW.btn L170, FOLLOW.ready
+  L178, FOLLOW.done L182, FOLLOW.link L193, FOLLOW.heads L204, walk L212, Logic.LOOK_JOBS (= JOBS) L223, Logic.LookColors L227
+- **The game's own art in the picked colours** L243: times L245, upTo L250, rest L256, Logic.LookArt L264
+- **Quest names (the "names" part)** L301: Logic.DifficultyTone L308, Logic.QuestTone L322
 
 ## Core/Paint.lua (136 lines)
 wearing a look (Settings > Colours; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md). ns.WearLook puts the picks' colours into ns.C's own

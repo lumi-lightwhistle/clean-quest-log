@@ -39,7 +39,6 @@ function ns.ApplyAllSettings()
 	ns.StopSwapMotion()
 	ns.ApplyScale()
 	ns.ApplyMode()
-	ns.RenderTray()
 	if ns.frame:IsShown() then
 		ns.RenderAll()
 		ns.RenderToolbar()
@@ -57,7 +56,8 @@ function ns.OnModel()
 end
 
 -- Data changed under the window (CO5): how data code asks the UI for a redraw (a new model still goes through
--- ns.OnModel), each kind drawn here as it was. "details" (id): a quest's text or rewards read (Data/Details.lua);
+-- ns.OnModel), each kind drawn here as it was (a step of the chain on the page: F.pageStep, its items too). "details"
+-- (id): a quest's text or rewards read (Data/Details.lua);
 -- "items": the item index built or an item named (Data/QuestieRewards.lua); "xp": the player's XP alone moved,
 -- "standing": a reputation, "screen": the screen's size or scale (Data/SnapshotLive.lua); "watch": a quest tracked or
 -- untracked (Data/QuestActions.lua).
@@ -70,6 +70,9 @@ local CHANGED = {
 	end,
 	items = function()
 		if Snap.Shown() then
+			if F.pageStep then
+				ns.RenderPage(false)
+			end
 			ns.RenderTray()
 		end
 	end,

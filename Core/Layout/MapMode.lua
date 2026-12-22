@@ -138,11 +138,9 @@ function L.MapChainBox(place, h)
 	return { x = right and (m.x + m.w - w) or m.x, y = m.y, w = w, h = math.min(m.h, h or m.h) }
 end
 
--- Puts the chain pane (Layout wing) and the selection panel (tray) in a box, the panel's foot on its foot (L.TrayFoot).
+-- Puts the chain pane (Layout wing) in a box.
 function L.PlaceMapChain(box)
 	L.wing.x, L.wing.y, L.wing.w, L.wing.h = box.x, box.y, box.w, box.h
-	L.tray.x, L.tray.w = box.x, box.w
-	L.trayFoot = box.y + box.h
 end
 
 -- Lays the boxes out as Map mode: the map in the list's slot and the panel in the page's (L.SetWidths, the window

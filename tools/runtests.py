@@ -91,7 +91,7 @@ def _worker(args):
 
 
 # The slowest suites start first, so the run ends with short ones (measured 15 Dec 2026).
-SLOW = ("cover", "details", "tray", "abandon", "chainrows", "options", "select", "golden", "random", "overview")
+SLOW = ("cover", "details", "chainpanel", "abandon", "chainrows", "options", "select", "golden", "random", "chainpage")
 
 
 def main():
