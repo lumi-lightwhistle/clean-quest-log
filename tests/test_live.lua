@@ -102,14 +102,14 @@ T.test("a quest turning ready: title green, no XP on its row, the page's line, X
 	row = rowFor(ns, id)
 	T.ok(not row.chain:IsShown() or ns.Questie.Chain(id) ~= nil, "no ready icon: the left slot is the chain's")
 	row = rowFor(ns, id)
-	-- the quest's colour now CQT's finished green; the selected row draws its title white (drawn green: below)
+	-- the quest's colour now CQT's finished green
 	local r, g, b = ns.QuestTitleRGB(row.data.q)
 	T.ok(not row.title:GetText():find("Complete"), "the name alone in the title")
 	T.ok(row.tag:IsShown() and row.tag:GetText() == " (Complete)", "(Complete) after it, as CQT")
 	T.near(r, done[1], 0.01, "the title in CQT's finished green")
 	T.near(g, done[2], 0.01)
 	T.near(b, done[3], 0.01)
-	T.eq(("%.3f,%.3f,%.3f"):format(row.title:GetTextColor()), "1.000,1.000,1.000", "selected: white")
+	T.eq(("%.3f,%.3f,%.3f"):format(row.title:GetTextColor()), ("%.3f,%.3f,%.3f"):format(r, g, b), "drawn so, though picked")
 	T.eq(table.concat({ row.tag:GetTextColor() }, ",", 1, 3), table.concat({ row.title:GetTextColor() }, ",", 1, 3),
 		"the tag too")
 	T.ok((row.data.q.xp or 0) > 0, "a quest with XP")
@@ -190,7 +190,7 @@ T.test("a long title: the name is cut, (Complete) stays whole, the full name on 
 	local m = ns.M.byId[id]
 	local full = "[" .. m.level .. ns.Logic.TypeLetter(m) .. "] " .. q.title
 	local probe = ns.Text(row, L.row.font)
-	probe:SetText(full)
+	probe:SetText(q.title)
 	local natural = probe:GetStringWidth() / L.k
 	T.ok(row.cut, "cut")
 	T.ok(row.title:GetWidth() / L.k < natural, "the name is shortened")
@@ -199,7 +199,7 @@ T.test("a long title: the name is cut, (Complete) stays whole, the full name on 
 	T.ok(row.tag:IsShown() and row.tag:GetText() == " (Complete)", "(Complete) kept")
 	local rowW = row:GetWidth() / L.k
 	local Q = L.quest
-	local tagR = Q.padL + Q.ready.w + Q.ready.gap + row.title:GetWidth() / L.k + row.tag:GetStringWidth() / L.k
+	local tagR = Q.x + row.title:GetWidth() / L.k + row.tag:GetStringWidth() / L.k
 	T.ok(tagR <= rowW - Q.padR - Q.box.w - Q.box.gap + 1e-6, "the tag before the tick box")
 	row:GetScript("OnEnter")(row)
 	T.ok(GameTooltip:IsOwned(row), "hover: the tooltip")

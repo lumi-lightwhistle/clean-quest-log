@@ -59,10 +59,7 @@ ns.C = {
 ----------------------------------------
 -- List
 ----------------------------------------
-	-- The zone row: its name off-white in Friz (the user undid Z3's Morpheus and gold, 14 Dec 2026); Z3's rule to the
-	-- count stays.
-	zone = hex("e4dfd2"),
-	count = hex("8c8677"),
+	-- the rows, their boxes and arrows: Core/ColorsList.lua
 	right = hex("9b9586"),
 	thumb = hex("6d5a38"),
 	-- A complete quest's title: Clean Quest Tracker's "Finished quests" colour (the game's green)
@@ -80,8 +77,6 @@ ns.C = {
 	hereEdgeA = 0.8,
 	hereOff = 0.55,
 	lightBright = 1.25,
-	-- A quest row's hover tint: the quest's hue at this one brightness (luma), so no colour's hover outshines another's
-	hoverLuma = 0.6,
 
 ----------------------------------------
 -- Page

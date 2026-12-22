@@ -58,26 +58,7 @@ function ns.QuestTitleRGB(q)
 	return ns.QuestLevelRGB(q)
 end
 
--- The colour code its "[level]" takes then (nil: the title is all one colour).
-function ns.QuestLevelCode(q)
-	if q.ready or not NAME[C.names] then
-		return nil
-	end
-	local r, g, b = ns.QuestLevelRGB(q)
-	return ("|cff%02x%02x%02x"):format(r * 255, g * 255, b * 255)
-end
-
--- A quest row's hover tint: its level colour's hue at one brightness (C.hoverLuma, Rec. 709 luma), darkened if brighter,
--- else mixed with white. The title colour at one alpha made a yellow quest's hover twice as strong as a red one's (the
--- bug of 15 Dec 2026: yellow adds light in two channels, red in one).
-function ns.QuestHoverRGB(q)
-	local r, g, b = ns.QuestLevelRGB(q)
-	local L = C.hoverLuma
-	local y = 0.2126 * r + 0.7152 * g + 0.0722 * b
-	if y > L then
-		local k = L / y
-		return r * k, g * k, b * k
-	end
-	local t = (L - y) / (1 - y)
-	return r + (1 - r) * t, g + (1 - g) * t, b + (1 - b) * t
+-- True then: only its level says its colour.
+function ns.QuestLevelAlone(q)
+	return not q.ready and NAME[C.names] ~= nil
 end

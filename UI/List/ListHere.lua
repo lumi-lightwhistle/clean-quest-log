@@ -10,8 +10,6 @@ local Logic = ns.Logic
 local K = ns.ListKit
 local U = ns.U
 
-local ARROW = "Interface\\WorldMap\\WorldMapArrow" -- the map's player arrow, turned to point at the name
-
 ----------------------------------------
 -- The player's place
 ----------------------------------------
@@ -135,10 +133,11 @@ local function look(on)
 	return { wash = wash, line = fadeLine(on, "BACKGROUND") }
 end
 
--- Places a look's wash from `top` (units under `rel`'s top) down over n rows and padB, and its line under that.
-local function placeLook(lk, rel, top, n)
+-- Places a look's wash from `top` (units under `rel`'s top) down over the block (`blockH` of the scroll area) and padB,
+-- and its line under that.
+local function placeLook(lk, rel, top, blockH)
 	local H, w = L.here, L.list.w
-	local washH = inset() + n * L.row.h + H.padB
+	local washH = inset() + blockH + H.padB
 	lk.wash:ClearAllPoints()
 	lk.wash:SetPoint("TOPLEFT", rel, "TOPLEFT", 0, -U(top))
 	lk.wash:SetSize(U(w), U(washH))
@@ -185,32 +184,35 @@ local function build()
 	return p
 end
 
--- Your zone's block (`held`: its rows at the list's top): held when the setting says so (ns.ZoneHold) and it takes at
--- most L.here.share of the list's height; else it is the list's first block and scrolls away with it. Sets K.hereN
--- (the block's rows), K.held / K.heldH (rows and area units the panel takes), K.flowGap (the line's room after a
--- scrolling block: the rows after it sit that much lower) and K.scroll (the rows the pane scrolls).
+-- Where every row lies, and your zone's block (`held`: its rows at the list's top): held when the setting says so
+-- (ns.ZoneHold) and it takes at most L.here.share of the list's height; else it is the list's first block and scrolls
+-- away with it, its line in the room under it. Sets K.held / K.heldH (rows and area units the panel takes), K.heldTops
+-- (where its rows start), K.blockH (where the block's last row ends), K.flow (it scrolls), K.scroll (the rows the pane
+-- scrolls) and their K.tops and K.foot (Logic.RowTops).
 function K.Hold(rows, held)
-	K.hereN = held
-	local h = held * L.row.h + gapH()
+	local rowH = L.row.h
+	local tops, foot = Logic.RowTops(rows, L.zone, rowH, L.listPad.top, held, gapH())
+	K.blockH = held > 0 and tops[held] + K.RowH(rows[held]) or 0
+	local h = K.blockH + gapH()
 	local hold = held > 0 and ns.ZoneHold() and h <= L.ls.h * L.here.share
-	K.flowGap = (held > 0 and not hold) and gapH() or 0
-	if not hold then
-		held, h = 0, 0
-	end
-	local scroll = rows
-	if held > 0 then
-		scroll = {}
+	K.flow = held > 0 and not hold
+	K.held, K.heldH, K.heldTops, K.scroll, K.tops, K.foot = 0, 0, tops, rows, tops, foot
+	if K.flow and held == #rows then
+		K.foot = foot + gapH() -- nothing after it: its line shows all the same
+	elseif hold then
+		local scroll = {}
 		for i = held + 1, #rows do
 			scroll[#scroll + 1] = rows[i]
 		end
+		K.held, K.heldH, K.scroll = held, h, scroll
+		K.tops, K.foot = Logic.RowTops(scroll, L.zone, rowH, 0, 0, 0)
 	end
-	K.held, K.heldH, K.scroll = held, h, scroll
 end
 
 -- A scrolling block's look, on the list's clip under the rows, `pos` units scrolled (ListPane's placeRows).
 function K.PlaceFlow(pos)
 	local lk = F.hereFlow
-	if K.flowGap == 0 then
+	if not K.flow then
 		if lk and lk.on then
 			lk.on = false
 			lookShown(lk, false)
@@ -221,10 +223,10 @@ function K.PlaceFlow(pos)
 		lk = look(F.listHolder)
 		F.hereFlow = lk
 	end
-	local key = pos .. "/" .. K.hereN
+	local key = pos .. "/" .. K.blockH
 	if lk.key ~= key then
 		lk.key = key
-		placeLook(lk, F.listHolder, -pos, K.hereN)
+		placeLook(lk, F.listHolder, -pos, K.blockH)
 	end
 	if not lk.on then
 		lk.on = true
@@ -248,12 +250,12 @@ function K.DrawHeld()
 		return
 	end
 	local H, top = L.here, inset()
-	local key = table.concat({ K.heldH, L.list.w, L.list.h, top, L.row.h }, "/")
+	local key = table.concat({ K.heldH, L.list.w, L.list.h, top }, "/")
 	if p.key ~= key then
 		p.key = key
 		p:SetSize(U(L.list.w), U(top + K.heldH))
 		K.CutArt(p.bg, 0, top + K.heldH, L.list.w, 0)
-		placeLook(p.look, p, 0, n)
+		placeLook(p.look, p, 0, K.blockH)
 		p.shadow:SetHeight(U(H.shadow))
 	end
 	local rows, rowW = ns.rows or {}, L.row.wScroll
@@ -265,7 +267,7 @@ function K.DrawHeld()
 				p.rows[i] = row
 			end
 			row.idx, row.data = i, rows[i]
-			row:SetPoint("TOPLEFT", p, "TOPLEFT", U(L.ls.x - L.list.x), -U(top + (i - 1) * L.row.h))
+			row:SetPoint("TOPLEFT", p, "TOPLEFT", U(L.ls.x - L.list.x), -U(top + K.heldTops[i]))
 			K.FillRow(row, rows[i], rowW)
 		elseif row.on ~= false then
 			row.on, row.data = false, nil
@@ -273,42 +275,6 @@ function K.DrawHeld()
 		end
 	end
 	p:Show()
-end
-
--- A row's marks of your zone (its name's colour and count: K.FillZone): "You are here" with the map's arrow at its
--- heading's end; "No quests here" under it at the quests' titles. Every row, every fill (a row reused, or the setting
--- turned off, drops them); a change only when the row's state changed.
-local function parts(row)
-	if row.hereNote then
-		return
-	end
-	local H = L.here
-	row.hereNote = ns.Text(row, L.zone.countFont, C.hereNote)
-	row.hereNote:SetPoint("RIGHT", row, "RIGHT", -U(H.padR), 0)
-	row.hereNote:SetText("You are here")
-	row.hereArrow = row:CreateTexture(nil, "ARTWORK")
-	row.hereArrow:SetTexture(ARROW)
-	row.hereArrow:SetRotation(-math.pi / 2)
-	row.hereArrow:SetSize(U(H.arrow.w), U(H.arrow.h))
-	row.hereArrow:SetPoint("RIGHT", row.hereNote, "LEFT", -U(H.gap), 0)
-end
-
-function K.FillHere(row, r)
-	local zone, mine = r.kind == "zone", r.here and true or false
-	if zone and mine then
-		parts(row)
-	end
-	if row.hereNote and row.hereOn ~= (mine and zone) then
-		row.hereOn = mine and zone
-		row.hereNote:SetShown(row.hereOn)
-		row.hereArrow:SetShown(row.hereOn)
-	end
-	if r.kind == "none" and row.hereNone ~= mine then
-		row.hereNone = mine
-		local Q = L.quest
-		row.none:ClearAllPoints()
-		row.none:SetPoint("LEFT", row, "LEFT", U(mine and Q.padL + Q.ready.w + Q.ready.gap or L.zone.padL), 0)
-	end
 end
 
 ----------------------------------------
@@ -359,10 +325,7 @@ function ns.BuildHereSwitch()
 	for _, e in ipairs(b.edge) do
 		ns.PaintSolid(e, E, C.hereEdgeA)
 	end
-	b.arrow = b:CreateTexture(nil, "ARTWORK")
-	b.arrow:SetTexture(ARROW)
-	b.arrow:SetRotation(-math.pi / 2)
-	b.arrow:SetSize(U(L.here.arrow.w), U(L.here.arrow.h))
+	b.arrow = K.HereArrow(b)
 	b.arrow:SetPoint("CENTER", b, "CENTER", 0, 0)
 	b:SetScript("OnEnter", function(self)
 		self.lit:Show()

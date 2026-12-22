@@ -279,7 +279,7 @@ T.test("the wheel glides the page a notch, though a scroll frame gives its offse
 	T.near(real(scroll), ns.U(3 * ns.Layout.opt.wheel), 0.01, "two more, the second mid-run")
 end)
 
-T.test("quest spacing: the steppers go 0 to 6; the rows' pitch 18 + gap; the list draws at it", function()
+T.test("quest spacing: the steppers go 0 to 6; the quests' rows 18 + gap high; the list draws at it", function()
 	local ns = open()
 	cog(ns)
 	local r, L, U = row(ns, "Quest spacing"), ns.Layout, ns.U
@@ -292,11 +292,12 @@ T.test("quest spacing: the steppers go 0 to 6; the rows' pitch 18 + gap; the lis
 	local drawn = 0
 	for _, fr in ipairs(ns.F.rows) do
 		if fr:IsShown() then
-			drawn = drawn + 1
-			T.near(fr:GetHeight(), U(19), 1e-6, "a drawn row 19 high")
+			local zone = fr.data.kind == "zone"
+			drawn = drawn + (zone and 0 or 1)
+			T.near(fr:GetHeight(), U(zone and L.zone.h or 19), 1e-6, "a quest's row 19 high, a heading as it was")
 		end
 	end
-	T.ok(drawn > 5, "rows drawn")
+	T.ok(drawn > 5, "quests drawn")
 	for _ = 1, 10 do
 		r.more:Click()
 	end

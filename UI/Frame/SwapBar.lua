@@ -9,7 +9,7 @@ local C = ns.C
 local F = ns.F
 local U = ns.U
 
--- The list rows' tick box (UI/List/RowFocus.lua, QuestLogTrackCheckboxTemplate's art); Blizzard's help tip close.
+-- The game's tick box (QuestLogTrackCheckboxTemplate's art); Blizzard's help tip close.
 local ART = { box = "questlog-icon-ticksquare", tick = "questlog-icon-checkmark-yellow", close = "common-icon-yellowx",
 	closeDown = "common-icon-yellowx-down" }
 local TIP = "Right-click the quest page to close it."

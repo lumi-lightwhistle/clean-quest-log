@@ -5,8 +5,9 @@
 --              the CVars miniWorldMap 1 and questLogOpen 0 held until it shows (the windowed map, no quest panel);
 --              then set again only when the game's view doesn't fit the slot already (UI/Frame/MapDockOnce.lua);
 --   placing    anchors, scale (the window's), size, strata and hit insets: the canvas fills L.mmBox.map,
---              Blizzard's nav bar and filter button sit in the crumbs' band, the map's own border, title and
---              side-panel toggle hidden (all put back on release);
+--              Blizzard's nav bar and filter button sit in the band over the map (the nav bar clear, our arrows
+--              under it: UI/Frame/MapPath.lua), the map's own border, title and side-panel toggle hidden (all put
+--              back on release);
 --   layering   the map and its filter button (HIGH by its template) in this window's strata, raised after the
 --              window and before the layer over the map: one stack with the window (ns.Stack, UI/Frame/Window.lua),
 --              so another window covers all of it or none (the user, 14 Dec 2026);
@@ -218,34 +219,6 @@ local function chrome(w)
 	return b, b and b.Bg, w.SidePanelToggle, w.BlackoutFrame
 end
 
--- The nav bar's dressing: its inset border (WorldMapNavBarTemplate's, 3 out at its sides and foot), its tiled
--- background and its bevelled overlay (NavBarTemplate's): hidden while docked, so only the crumbs themselves sit in
--- the band, on the header's own fill (the user, 15 Dec 2026: "just the inner bit", "without the extra stuff around
--- it"); each shown again on release if it was.
-local BEZEL = { "InsetBorderBottomLeft", "InsetBorderBottomRight", "InsetBorderBottom", "InsetBorderLeft",
-	"InsetBorderRight", "overlay" }
-
-local function bezel(nav, shown)
-	local was = {}
-	if not nav then
-		return was
-	end
-	local parts = {}
-	for _, key in ipairs(BEZEL) do
-		parts[key] = nav[key]
-	end
-	for _, r in ipairs({ nav:GetRegions() }) do
-		if r:GetDrawLayer() == "BACKGROUND" then
-			parts.bg = r
-		end
-	end
-	for key, t in pairs(parts) do
-		was[key] = t:IsShown()
-		t:SetShown(shown and shown[key] or false)
-	end
-	return was
-end
-
 function D.Maxed(w)
 	return w.IsMaximized and w:IsMaximized() and true or false
 end
@@ -305,7 +278,6 @@ function D.Dock(w)
 		filterStrata = w.WorldMapTrackingOptionsButton and w.WorldMapTrackingOptionsButton:GetFrameStrata(),
 		border = b and b:IsShown(), bg = bg and bg:IsShown(), toggle = toggle and toggle:IsShown(),
 		black = black and black:IsShown(),
-		bezel = bezel(w.NavBar, nil),
 	}
 	w:SetFrameStrata(ns.frame:GetFrameStrata()) -- the window's one stack: raised in order by ns.Stack, below
 	if w.WorldMapTrackingOptionsButton then
@@ -326,6 +298,7 @@ function D.Dock(w)
 	D.saved.solid = D.Solid(w) -- no fade while the player moves (UI/Frame/MapDockSolid.lua)
 	D.Park() -- the game's quest panel, if a request left it open: out of sight while docked (MapDockPanel.lua)
 	D.Place(w)
+	ns.HoldNav(w.NavBar) -- clear over our path, its clicks kept (UI/Frame/MapPath.lua)
 	D.LendArrow(w)
 	ns.Stack(true)
 end
@@ -349,6 +322,7 @@ function D.Release(asIs)
 	end
 	w:SetFrameStrata(s.strata)
 	w:SetHitRectInsets(unpack(s.hit))
+	ns.FreeNav()
 	local nav, spacer = w.NavBar, w.TitleCanvasSpacerFrame
 	if s.nav and nav then
 		nav:SetScale(s.navScale or 1)
@@ -359,7 +333,6 @@ function D.Release(asIs)
 				nav:SetPoint("TOPLEFT", spacer, "TOPLEFT", D.Maxed(w) and 8 or 64, -25)
 			end
 		end
-		bezel(nav, s.bezel)
 	end
 	if s.filter and w.WorldMapTrackingOptionsButton then
 		w.WorldMapTrackingOptionsButton:SetFrameStrata(s.filterStrata or "HIGH")

@@ -710,3 +710,44 @@ part 3's slots.
 The user: "The icons are a bit small ... increase them somewhat?" From 28 / 32 / 35 / 42 shown on a choose-one and a
 plain quest (https://claude.ai/artifact/3BRb6eugJ2MUNLURCgvvei), picked 32: `rw.icon` 32 (was 28), the compact
 strip's `rw.pin.icon` 27.4 (was 24), both 15 % up.
+
+## The list and the breadcrumbs before round 44 part 4 (moved 22 Dec 2026)
+From the test-and-fix pass; every pane now glides by units, `S.listPos` in the list:
+
+2. **Smooth wheel** in the list, page and chain: a pixel offset (`S.frac` in the list, whose rows stay pooled and
+   are moved, not refilled, until a whole row passes) and an exponential ease of about 0.1 s (`ns.Glide` in
+   `App/Lifecycle.lua`). Any other move (search, filter, reveal, the scroll buttons) ends the glide at once.
+
+From Quest focus from the list; the indent and the count's place:
+
+Then (with a drawing): indent the quest rows so the icon's centre sits "exactly halfway between aligned where it is
+right now and where it would be if it was to be aligned directly with the zone header": `L.quest.padL` 8 to 17.1 (the
+centre from the fold button's 15.2 to 24.3, half way to a ring left-aligned with the zone's name; the title follows to
+35.5). And "get rid of that divider completely ... have the number of quests ... just sit beside the zone name
+comfortably on the right": the Z3 rule (line + diamond) is gone, the count 6 after the name.
+
+From The painted theme removed; the rings went 17 Dec with Panel trim:
+
+5. "The bar on the left-hand side of the quest list overlaps the outer window border": the Panel trim idea's three
+   1-unit rings (black, #9a7a44, black) drawn outside the list; on its left they lay on the frame's rail. The list's
+   rings leave out their left side, the page's their right (the frame's right edge, C2's seam when open); the top and
+   bottom stop at that side.
+
+From header.md, the breadcrumbs of 14 Dec; the bar is clear since round 44:
+
+- The breadcrumbs' Blizzard texture "doesn't fit inside of our area. It's kind of breaking out". Now Blizzard's nav
+  bar is its buttons' 30 high with its inset border (3 below and at the sides) centred in the band, and the map's
+  filter button with its red reset badge sits whole at the band's end, the badge level with the bar's top
+  (`L.mm.crumb`; the filter button is moved and put back like the nav bar, `UI/Frame/MapDock.lua`).
+
+From header.md, Level headers across the seam, round 3:
+
+- Round 3 (the user, same day): "Is it possible to remove that and just have the inner accordions as flush as possible
+  without the extra stuff around it?" Built: the nav bar's tiled background and bevelled overlay are hidden too while
+  docked (back on release), so the crumbs sit on the header's own fill (take A of three shown in game; B also trims
+  each crumb's soft top/bottom bevel, C keeps Blizzard's dark bar with its edge strips cut). "the icon there for ready
+  is gone": the Ready tab has no icon. "shift them all to the left a wee bit ... so as our button can fully show": the
+  title bar's four buttons sit `L.mm.max.shift` (5.2) further left, so the fold button under the close box clears the
+  frame's rail. "make sure that's center aligned properly": All | Ready measured centred in the band already (ink rows
+  214-228 in a 199-244 fill, 14 px either side in its tab); a take with the pair centred between the glass and the
+  fold button was shown. The user's pick: "Keep A + T1" (crumbs on the header fill, the pair by the fold button).

@@ -37,6 +37,8 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 22 Dec.
   colour picker (its last fix is offline only).
   Part 2, the quest chain (`decisions/chain-panel.md`): committed, in game; the user's picks all in. Not in
   game: the panel as a tab, the log on the left, in combat, the party's count.
-  Part 3, the quest page (`decisions/page.md`, `page-rewards.md`): in game; goldens rewritten. Not in
-  game: six real goals, combat, a failed quest, slots on parchment. Next: part 4.
+  Part 3, quest page (`decisions/page.md`, `page-rewards.md`): in game; not there:
+  six real goals, combat, a failed quest, slots on parchment.
+  Part 4, list, path (`decisions/list.md`, `header.md`): in game; not there:
+  combat, a long path, other scales. Next: 5, map highlight.
 - The user's review of all of Map mode. Push only when asked.

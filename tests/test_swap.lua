@@ -341,7 +341,7 @@ T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Ba
 end)
 
 -- The Back bar's tick box (the user's picks, 17 Dec 2026, docs/decisions/chain.md): "Auto-open chains", right-aligned
--- on the fold button's right edge; the list rows' tick box art; it flips the saved switch, which Options shares.
+-- on the fold button's right edge; the game's tick box; it flips the saved switch, which Options shares.
 T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved", function()
 	local ns = open(nil)
 	local F, L = ns.F, ns.Layout
@@ -350,7 +350,7 @@ T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a clic
 	T.ok(a and a:IsVisible(), "on the page's Back bar")
 	T.eq(a:GetParent(), back, "shown and hidden with Back")
 	T.eq(a.label:GetText(), "Auto-open chains")
-	T.eq(a.box:GetAtlas(), "questlog-icon-ticksquare", "the list rows' tick box")
+	T.eq(a.box:GetAtlas(), "questlog-icon-ticksquare", "the game's tick box")
 	local r, b = rel(ns, a), rel(ns, back)
 	local size, left = ns.ListHeadFold()
 	T.near(r.x + r.w, L.listHead.x + left + size, TOL, "its right edge on the fold button's")

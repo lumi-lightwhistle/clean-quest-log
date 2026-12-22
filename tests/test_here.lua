@@ -91,11 +91,18 @@ T.test("in the window: your zone held at the top, its name gold, 'You are here';
 	T.eq(head.data.zone, "The Shaper's Terrace")
 	T.ok(head.hereNote:IsShown(), "You are here")
 	T.eq(head.hereNote:GetText(), "You are here")
+	local note, arrow, count, rule = T.box(ns, head.hereNote, head), T.box(ns, head.hereArrow, head),
+		T.box(ns, head.count, head), T.box(ns, head.rule, head)
+	T.near(count.x - (note.x + note.w), ns.Layout.here.count, 0.01, "just before the count")
+	T.ok(arrow.x + arrow.w < note.x, "its arrow before it")
+	T.near(arrow.x - (rule.x + rule.w), ns.Layout.zone.line.gap, 0.01, "and the line ends before that")
 	local r, g, b = head.name:GetTextColor()
 	T.near(r, C.hereName[1], 0.01)
 	T.near(b, C.hereName[3], 0.01)
 	local L, H = ns.Layout, ns.Layout.here
-	T.eq(K.heldH, K.held * L.row.h + H.padB + H.line + H.padA, "its rows, then room above and below its line")
+	-- its two headings, the second with room over it, and its quests
+	local h = L.listPad.top + 2 * L.zone.h + L.zone.above + (K.held - 2) * L.row.h
+	T.near(K.heldH, h + H.padB + H.line + H.padA, 1e-9, "its rows, then room above and below its line")
 	local p = T.box(ns, F.listHeld, F.list)
 	T.near(p.y, 0, 0.01, "flush with the list's top (the user: \"It should be flush\")")
 	T.near(p.w, L.list.w, 0.01, "and its right")
@@ -130,17 +137,54 @@ end)
 
 T.test("too tall to hold: your zone goes first and scrolls with the rest", function()
 	local ns = open({ real = "Burning Steppes" })
-	local K = ns.ListKit
-	local M = ns.M
-	local rows = ns.rows
-	T.eq(rows[1].zone, "Burning Steppes")
-	if (#M.byZone["Burning Steppes"] + 1) * ns.Layout.row.h + ns.Layout.here.padB > ns.Layout.ls.h * ns.Layout.here.share then
-		T.eq(K.held, 0, "not held")
-		T.ok(not ns.F.listHeld or not ns.F.listHeld:IsShown(), "no panel")
-		T.eq(ns.F.rows[1].data.zone, "Burning Steppes", "first in the scrolled list")
-	else
-		T.ok(K.held > 0, "held")
+	local K, L = ns.ListKit, ns.Layout
+	local n = 1 + #ns.M.byZone["Burning Steppes"]
+	T.eq(K.held, n, "held")
+	local share = L.here.share
+	L.here.share = K.heldH / L.ls.h -- just fits
+	ns.RenderList()
+	T.eq(K.held, n, "still")
+	L.here.share = share * 0.999 * (K.heldH / L.ls.h) / share -- a hair too tall
+	ns.RenderList()
+	T.eq(K.held, 0, "not held")
+	T.ok(not ns.F.listHeld:IsShown(), "no panel")
+	T.eq(ns.F.rows[1].data.zone, "Burning Steppes", "first in the scrolled list")
+	T.ok(ns.F.hereFlow.wash:IsShown(), "its wash with it")
+	-- alone in the list, the block still has the room its line needs
+	local rows = {}
+	for i = 1, n do
+		rows[i] = ns.rows[i]
 	end
+	K.Hold(rows, n)
+	T.near(K.foot, K.blockH + L.here.padB + L.here.line + L.here.padA, 1e-9, "the list ends after its line")
+end)
+
+T.test("a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it", function()
+	local ns = open({ real = "Moonglade" })
+	local L = ns.Layout
+	local head, under = ns.F.listHeld.rows[1], ns.F.listHeld.rows[2]
+	T.eq(head.data.zone, "Moonglade")
+	local function at(t)
+		return T.box(ns, t, head)
+	end
+	T.eq(head.count:IsShown() and head.count:GetText() or "", "", "no quests, no count")
+	T.near(at(head.hereNote).x + at(head.hereNote).w, L.row.wScroll - L.zone.padR, 0.01, "at the row's end")
+	T.eq(under.data.text, "No quests here")
+	T.near(T.box(ns, under.none, under).x, L.zone.x, 0.01, "from where the names start")
+	WOW.place = UNGORO
+	WOW.Fire("ZONE_CHANGED_NEW_AREA")
+	T.eq(head.data.zone, "The Shaper's Terrace", "the same row")
+	T.near(at(head.count).x - (at(head.hereNote).x + at(head.hereNote).w), L.here.count, 0.01, "before the count")
+	T.near(at(head.hereArrow).x - (at(head.rule).x + at(head.rule).w), L.zone.line.gap, 0.01, "the line up to it")
+	-- the same row with a heading that isn't yours
+	local r = {}
+	for k, v in pairs(head.data) do
+		r[k] = v
+	end
+	r.here = nil
+	ns.ListKit.FillHere(head, r)
+	T.eq(head.hereNote:IsShown(), false)
+	T.near(at(head.count).x - (at(head.rule).x + at(head.rule).w), L.zone.line.gap, 0.01, "the line back to the count")
 end)
 
 T.test("the settings: both off by default (the log's order, nothing held); on, your zone first; off again, at once", function()
@@ -170,7 +214,11 @@ T.test("stickied at top, off: no panel; your zone is the list's first block, its
 	T.eq(K.held, 0, "nothing held")
 	T.ok(not F.listHeld:IsShown(), "no panel")
 	T.eq(F.rows[1].data.zone, "The Shaper's Terrace", "first in the scrolled list")
-	local L, H, n = ns.Layout, ns.Layout.here, K.hereN
+	local L, H = ns.Layout, ns.Layout.here
+	local n = 0 -- your zone's rows
+	while ns.rows[n + 1].here do
+		n = n + 1
+	end
 	local lk = F.hereFlow
 	T.ok(lk and lk.wash:IsShown() and lk.line[1]:IsShown(), "its gold wash and line")
 	local wash = T.box(ns, lk.wash, F.list)
@@ -180,9 +228,9 @@ T.test("stickied at top, off: no panel; your zone is the list's first block, its
 	local last, after = T.box(ns, F.rows[n], F.list), T.box(ns, F.rows[n + 1], F.list)
 	T.near(line.y - (last.y + last.h), H.padB, 0.01, "padded above the line")
 	T.near(after.y - (line.y + line.h), H.padA, 0.01, "and below it: the next zone that much lower")
-	ns.S.offset, ns.S.frac = n, 0 -- scrolled one block down: it goes like any zone
+	ns.S.listPos = K.tops[n + 1] -- scrolled one block down: it goes like any zone
 	ns.DrawRows()
-	T.near(T.box(ns, lk.wash, F.list).y, -n * L.row.h, 0.01, "the wash scrolls with it")
+	T.near(T.box(ns, lk.wash, F.list).y, -K.tops[n + 1], 0.01, "the wash scrolls with it")
 	for _, row in ipairs(F.rows) do
 		if row:IsShown() and T.box(ns, row, F.listArea).y >= 0 then
 			T.ok(not row.data.here, "scrolled out of sight: " .. tostring(row.data.zone or row.data.q and row.data.q.title))

@@ -71,7 +71,7 @@ T.test("every quest row: the game's quest icon in the slot, the same tracked or 
 		T.eq(row.poiGlyph:GetAtlas(), q.ready and "UI-QuestIcon-TurnIn-Normal" or "Quest-In-Progress-Icon-yellow")
 		T.eq((row.poiDisc:GetVertexColor()), 1, "no tint: untracked looks the same")
 		T.eq(row.check:IsShown(), ns.IsTracked(q.id), "the tick follows tracking")
-		T.eq(row.boxArt:GetAtlas(), "questlog-icon-ticksquare")
+		T.eq(row.checkShade:IsShown(), row.check:IsShown(), "its shade with it")
 		T.ok(not row.poiGlow:IsShown(), "no glow")
 		sawTracked = sawTracked or ns.IsTracked(q.id)
 		sawUntracked = sawUntracked or not ns.IsTracked(q.id)
@@ -262,8 +262,11 @@ T.test("geometry: the box ends the row at padR, the chain 4 before it, the title
 	ns.RenderList()
 	local row = rowFor(ns, id)
 	local rowR = row:GetRight() / k
-	T.near(row.boxArt:GetRight() / k, rowR - Q.padR, 0.01, "the box at padR")
-	T.near(row.boxArt:GetWidth() / k, Q.box.w, 0.01)
+	-- the soft box (RowArt.lua): 3 / 4 of its art, at its button's middle
+	local art = row.box.fill
+	local mid, half = (art:GetLeft() + art:GetRight()) / 2 / k, art:GetWidth() / k * 3 / 8
+	T.near(half * 2, Q.box.w, 0.01, "as wide as pictured")
+	T.near(mid + half, rowR - Q.padR, 0.01, "the box at padR")
 	T.ok(row.chain:IsShown(), "chained")
 	T.near(row.chain:GetRight() / k, rowR - Q.padR - Q.box.w - Q.box.gap, 0.01, "the chain 4 before the box")
 	local titleR = row.title:GetLeft() / k + row.title:GetWidth() / k
@@ -287,22 +290,100 @@ T.test("our own focus change is read at once, before the game's event (the icon'
 	T.eq(ns.FocusedQuest(), nil, "stopped at once")
 end)
 
-T.test("zone headers: the count beside the name, no rule; quest rows half a fold button further in", function()
+T.test("zone headers: the arrow, the name, a thin line, the count at the row's end; quest icons under the arrow", function()
 	local ns = open()
-	local L, k = ns.Layout, ns.Layout.k
+	local L = ns.Layout
+	local Z = L.zone
 	local zone
 	for _, row in ipairs(ns.F.rows) do
 		if not zone and row:IsShown() and row.data.kind == "zone" then
 			zone = row
 		end
 	end
-	T.near(zone.count:GetLeft() / k, zone.name:GetRight() / k + L.zone.countGap, 0.01, "the count after the name")
-	T.ok(not zone.zline, "no rule")
+	local function at(o)
+		return T.box(ns, o, zone)
+	end
+	local fold, name, line, count = at(zone.fold), at(zone.name), at(zone.rule), at(zone.count)
+	T.near(fold.x, Z.padL, 0.01)
+	T.near(name.x, Z.x, 0.01, "the name after its arrow")
+	T.near(count.x + count.w, zone:GetWidth() / L.k - Z.padR, 0.01, "the count at the row's end")
+	T.near(line.x, name.x + name.w + Z.line.gap, 0.01, "the line clear of the name")
+	T.near(line.x + line.w, count.x - Z.line.gap, 0.01, "and of the count")
+	for _, scale in ipairs({ 100, 90, 115 }) do -- the window's sizes
+		ns.SetScale(scale)
+		local pixels = zone.rule:GetHeight() / L.k / ns.XPPixel()
+		T.near(pixels, math.floor(pixels + 0.5), 1e-6, scale .. "%: whole screen pixels, so no line is thinner than the next")
+		T.near(pixels, Z.line.h / ns.XPPixel(), 0.5 + 1e-6, "as near its size as they come")
+	end
+	ns.SetScale(100)
+	T.ok(line.w > 50, "between the two")
+	local g = zone.rule._calls.SetGradient
+	T.ok(g[1] == "HORIZONTAL" and g[2].a > g[3].a, "fading toward the count")
 	local q = quests(ns)[1]
-	local iconC = q.poiDisc:GetLeft() / k + q.poiDisc:GetWidth() / k / 2 - q:GetLeft() / k
-	local foldC = L.zone.padL + L.zone.icon.w / 2
-	local alignedC = L.zone.padL + L.zone.icon.w + L.zone.gap + L.quest.poi.ring / 2
-	T.near(iconC, (foldC + alignedC) / 2, 0.01, "the icon half way")
+	local disc = T.box(ns, q.poiDisc, q)
+	T.near(disc.x + disc.w / 2, L.quest.padL + L.quest.ready.w / 2, 0.01)
+	T.ok(disc.x + disc.w / 2 > fold.x + fold.w / 2 and disc.x + disc.w / 2 < name.x, "a quest's icon further in than its zone's arrow")
+	local level = T.box(ns, q.level, q)
+	T.near(level.x + level.w, L.quest.level.r, 0.01, "its level's column")
+	T.near(T.box(ns, q.title, q).x, L.quest.x, 0.01, "its title's")
+end)
+
+-- The arrow: down while its zone is open, right while shut; it turns only on the heading you click.
+T.test("a zone's arrow turns as its heading is clicked, and only then", function()
+	local ns = open()
+	local function heads()
+		local out = {}
+		for _, row in ipairs(ns.F.rows) do
+			if row:IsShown() and row.data.kind == "zone" then
+				out[#out + 1] = row
+			end
+		end
+		table.sort(out, function(a, b)
+			return a.idx < b.idx
+		end)
+		return out
+	end
+	local SHUT = math.pi / 2
+	local row = heads()[1]
+	local zone = row.data.zone
+	T.eq(row.fold:GetRotation(), 0, "open: down")
+	row:Click()
+	T.eq(ns.cdb.closed[zone], true)
+	T.eq(row.fold:GetRotation(), 0, "on its way")
+	WOW.Advance(0.05)
+	local part = row.fold:GetRotation()
+	T.ok(part > 0 and part < SHUT, "turning")
+	T.eq(row.foldShade:GetRotation(), part, "its shade with it")
+	ns.RenderList() -- a redraw meanwhile
+	WOW.Advance(0.3)
+	T.near(row.fold:GetRotation(), SHUT, 1e-9, "shut: right")
+	for _, other in ipairs(heads()) do
+		T.eq(other.fold:GetRotation(), other.data.open and 0 or SHUT, other.data.zone .. ": as its zone is")
+	end
+	row:Click()
+	ns.Hide() -- mid-turn
+	ns.Show()
+	WOW.Advance(0.3)
+	T.eq(heads()[1].fold:GetRotation(), 0, "open again")
+	ns.F.fold:Click() -- every zone at once: no turning
+	for _, other in ipairs(heads()) do
+		T.near(other.fold:GetRotation(), SHUT, 1e-9, other.data.zone .. ": shut at once")
+	end
+	local first, second = heads()[1], heads()[3]
+	second:Click()
+	WOW.Advance(0.3)
+	first:Click()
+	WOW.Advance(0.05)
+	T.ok(first.fold:GetRotation() > 0, "fixture: still turning")
+	for _, other in ipairs(heads()) do -- one further down, before the first has finished
+		if other.idx > first.idx and not other.data.open then
+			second = other
+		end
+	end
+	second:Click()
+	T.eq(first.fold:GetRotation(), 0, "the last one's done at once")
+	WOW.Advance(0.3)
+	T.eq(second.fold:GetRotation(), 0, "and this one turns")
 end)
 
 T.test("one read of the game's focus (ns.SuperTracked): the list keeps it until SUPER_TRACKING_CHANGED", function()

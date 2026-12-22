@@ -3,7 +3,7 @@
 local _, ns = ...
 local Logic = ns.Logic -- created in Core/Rules.lua
 
-local ceil, floor, max, min = math.ceil, math.floor, math.max, math.min
+local floor, max, min = math.floor, math.max, math.min
 local format, ipairs, pairs = string.format, ipairs, pairs
 
 ----------------------------------------
@@ -168,18 +168,18 @@ function Logic.TypeLetter(q)
 	return q.elite and "+" or ""
 end
 
--- A quest row's title: "[59] Name", with the type letter inside the brackets ("[59D] Name"), and a complete quest's
--- " (Complete)" after the name, as CQT's T.QuestName (`complete` is the game's COMPLETE string).
+-- A quest row's title whole, for its tooltips: "[59] Name", with the type letter inside the brackets ("[59D] Name"), and
+-- a complete quest's " (Complete)" after the name, as CQT's T.QuestName (`complete` is the game's COMPLETE string).
 function Logic.RowTitle(q, complete)
-	local name, tag = Logic.RowTitleParts(q, complete)
-	return name .. tag
+	local level, name, tag = Logic.RowTitleParts(q, complete)
+	return level .. " " .. name .. tag
 end
 
--- The same title in two parts, as Blizzard's quest log draws it (QuestLogFrame.lua: the tag is always shown, the name
--- is cut to make room): "[lvl] Name" and " (Complete)" ("" until ready).
+-- The same in the row's three parts: "[lvl]" (its own column), "Name" and " (Complete)" ("" until ready); as in
+-- Blizzard's quest log (QuestLogFrame.lua) the tag is always shown and the name cut to make room.
 function Logic.RowTitleParts(q, complete)
-	local name = "[" .. (q.level or 0) .. Logic.TypeLetter(q) .. "] " .. (q.title or "")
-	return name, q.ready and (" (" .. (complete or "Complete") .. ")") or ""
+	local level = "[" .. (q.level or 0) .. Logic.TypeLetter(q) .. "]"
+	return level, q.title or "", q.ready and (" (" .. (complete or "Complete") .. ")") or ""
 end
 
 -- The right column of a quest row: the tag word, hidden where an icon draws it. Dungeon, raid and "Elite" words, the
@@ -227,30 +227,50 @@ function Logic.Move(rows, sel, dir)
 	return order[i + 1]
 end
 
--- reveal(): the whole-row offset that shows the selected row, `clear` units in from either end (the fades). H is the
--- list's visible height in units.
-function Logic.MaxOffset(nRows, H, rowH)
-	rowH = rowH or 18
-	return max(0, ceil((nRows * rowH - H) / rowH - 1e-9))
+-- A row's height: a zone's heading G.h, any other `rowH`.
+function Logic.RowH(r, G, rowH)
+	return r.kind == "zone" and G.h or rowH
 end
 
-function Logic.Reveal(rows, sel, offset, H, rowH, clear)
-	rowH, clear = rowH or 18, clear or 0
-	local idx
-	for n, r in ipairs(rows) do
-		if r.kind == "quest" and r.q.id == sel then
-			idx = n - 1
+-- Where each row starts, in units down the list, and where the last one ends: `lead` over the first; `G.above` over
+-- every later heading, but `gap` over the one after the first `n` rows (your zone's block: its line has that room).
+function Logic.RowTops(rows, G, rowH, lead, n, gap)
+	local tops, y = {}, lead
+	for i, r in ipairs(rows) do
+		if i > 1 and i == n + 1 then
+			y = y + gap
+		elseif i > 1 and r.kind == "zone" then
+			y = y + G.above
+		end
+		tops[i] = y
+		y = y + Logic.RowH(r, G, rowH)
+	end
+	return tops, y
+end
+
+-- The first row in view at `pos`: the last one that starts at or over it (its foot, or the room under it, shows).
+function Logic.FirstRow(tops, pos)
+	local lo, hi = 1, max(1, #tops)
+	while lo < hi do
+		local mid = floor((lo + hi + 1) / 2)
+		if tops[mid] <= pos then
+			lo = mid
+		else
+			hi = mid - 1
 		end
 	end
-	if idx then
-		local t, b = idx * rowH, (idx + 1) * rowH
-		if t < offset * rowH + clear then
-			offset = floor((t - clear) / rowH + 1e-9)
-		elseif b > offset * rowH + H - clear then
-			offset = min(idx, ceil((b - H + clear) / rowH - 1e-9))
-		end
+	return lo
+end
+
+-- reveal(): the scroll `pos` moved as little as shows the row from top to foot, `clear` units in from either end (the
+-- fades); `H` the list's visible height, `last` the furthest it goes.
+function Logic.Reveal(pos, top, foot, H, clear, last)
+	if top < pos + clear then
+		pos = top - clear
+	elseif foot > pos + H - clear then
+		pos = foot - H + clear
 	end
-	return max(0, min(offset, Logic.MaxOffset(#rows, H, rowH)))
+	return max(0, min(pos, last))
 end
 
 -- After an abandon: the next visible quest, else the previous, else the first visible, else the first left.

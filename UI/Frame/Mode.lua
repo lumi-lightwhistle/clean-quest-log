@@ -240,51 +240,15 @@ function ns.ShowListForQuest(noDraw)
 end
 
 ----------------------------------------
--- The breadcrumbs: World, the continent, the zone (Blizzard's nav bar when the client has it, else a line of text)
+-- The band over the map: the world path (UI/Frame/MapPath.lua), the docked map's nav bar and filter button on our slots
+-- (UI/Frame/MapDock.lua)
 ----------------------------------------
 local function buildBand(f)
 	local band = ns.Header(0, 1, f)
 	F.mmBand = band
-	local nav
-	local init = rawget(_G, "NavBar_Initialize")
-	if type(init) == "function" then
-		local ok, bar = pcall(CreateFrame, "Frame", nil, band, "NavBarTemplate")
-		if ok and bar and bar.home and bar.overflow then
-			if pcall(init, bar, "NavButtonTemplate", { name = rawget(_G, "WORLD") or "World" }, bar.home, bar.overflow) then
-				nav = bar
-			else
-				bar:Hide()
-			end
-		end
-	end
-	F.mmNav = nav
-	-- where the crumbs go: ours, or the docked map's own nav bar; and the docked map's filter button (UI/Frame/MapDock.lua)
 	F.mmCrumbSlot = CreateFrame("Frame", nil, band)
 	F.mmFilterSlot = CreateFrame("Frame", nil, band)
-	band.text = ns.Text(band, L.mm.crumb.font, C.gold)
-	band.text:SetShown(nav == nil)
-end
-
-local function renderCrumbs(ctx)
-	local names = ns.MapCrumbs(ctx)
-	local key = table.concat(names, "\n")
-	if F.mmCrumbKey == key then
-		return
-	end
-	F.mmCrumbKey = key
-	local nav = F.mmNav
-	if nav then
-		NavBar_Reset(nav)
-		for i, n in ipairs(names) do
-			NavBar_AddButton(nav, { name = n, id = i })
-		end
-		for _, b in ipairs(nav.navList or {}) do
-			b:EnableMouse(false) -- a label of where the map is, not a way round it (yet)
-		end
-		return
-	end
-	local world = rawget(_G, "WORLD") or "World"
-	F.mmBand.text:SetText(world .. (names[1] and ("  \194\183  " .. table.concat(names, "  \194\183  ")) or ""))
+	ns.BuildPath(band)
 end
 
 ----------------------------------------
@@ -328,18 +292,15 @@ function ns.PlaceMapMode()
 	local cap = B.band.h - H.line
 	band.fill:SetHeight(U(cap))
 	-- the bar centred in the band (flush with its fill); the filter button at the band's end, centred in the fill
-	-- (both at R.scale: their sizes are Blizzard's, times it here; our own nav bar's place is in its own units)
-	local x, Fl, s = (B.side == "right") and R.ring or R.pad, R.filter, R.scale
+	-- (both at R.scale: their sizes are Blizzard's, times it here)
+	local ring = B.side == "right" -- the map on the left, its band under the book's ring
+	local x, Fl, s = ring and R.ring or R.pad, R.filter, R.scale
 	local size = Fl.size * s
 	local w = math.min(B.band.w - x - Fl.r - size - Fl.gap * s, 600)
 	local y = (cap - R.bar * s) / 2
 	ns.Place(F.mmCrumbSlot, band, x, y, w, R.bar * s)
-	if F.mmNav then
-		F.mmNav:SetScale(s)
-		ns.Place(F.mmNav, band, x / s, y / s, w / s, R.bar)
-	end
+	ns.PlacePath(B.band.w, cap, x, ring)
 	ns.Place(F.mmFilterSlot, band, B.band.w - Fl.r - size, (cap - size) / 2, size, size)
-	ns.Anchor(band.text, "LEFT", band, "TOPLEFT", U(x), -U(cap / 2))
 	placeHide(B)
 end
 
@@ -371,7 +332,6 @@ function ns.ApplyMode(noDraw)
 		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
 		ns.SaveWindowPoint()
 	end
-	F.mmCrumbKey = nil
 	ns.Relayout(noDraw)
 end
 
@@ -388,13 +348,10 @@ function ns.RenderMapBand(ctx)
 	F.mmMap.note:SetText(note or "")
 	F.mmMap.note:SetShown(note ~= nil)
 	ns.RenderMapRest(F.mmMap, note, ctx) -- a placeholder map under the note (UI/Frame/MapPlace.lua)
-	-- the game's map brings its own crumbs (its nav bar, in the same place): ours only while it isn't here
-	local ours = not Dock.Busy()
-	if F.mmNav then
-		F.mmNav:SetShown(ours)
-	end
-	F.mmBand.text:SetShown(ours and F.mmNav == nil)
-	if ours then
-		renderCrumbs(ctx)
+	-- docked, the path follows the game's own (ns.SyncPath); while it opens there is none
+	if not Dock.Busy() then
+		ns.RenderPath(ns.MapCrumbs(ctx))
+	elseif not Dock.Docked() then
+		ns.HidePath()
 	end
 end

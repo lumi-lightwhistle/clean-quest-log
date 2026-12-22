@@ -4,11 +4,9 @@ local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local Logic = ns.Logic
-local max = math.max
+local max, min = math.max, math.min
 local K = ns.ListKit
 
-local PLUS, MINUS = "Interface\\Buttons\\UI-PlusButton-UP", "Interface\\Buttons\\UI-MinusButton-UP"
-local SELBAND = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight"
 local ICON_MEDIA = { pvp = "PvPIcon", chain = "ChainLink" }
 
 local U = ns.U
@@ -23,13 +21,13 @@ end
 -- Cuts a name to the longest start (whole letters, trailing spaces dropped) that fits `room` units with "..." after it,
 -- and sizes the font string to it, so " (Complete)" sits right after the dots. The client's own cut leaves its "..."
 -- up to 11 units short of the width and still measures the whole name.
-local function cutName(fs, name, room, dye)
+local function cutName(fs, name, room)
 	local ends = {}
 	for pos, ch in name:gmatch("()([%z\1-\127\194-\244][\128-\191]*)") do
 		ends[#ends + 1] = pos + #ch - 1
 	end
 	local function try(n)
-		fs:SetText(dye((name:sub(1, ends[n] or 0):gsub("%s+$", "")) .. "..."))
+		fs:SetText((name:sub(1, ends[n] or 0):gsub("%s+$", "")) .. "...")
 		return textW(fs)
 	end
 	local lo, hi = 0, #ends -- the most letters that fit: lo fits (or is none), hi + 1 doesn't
@@ -45,39 +43,51 @@ local function cutName(fs, name, room, dye)
 	fs:SetWidth(U(w + 0.1))
 end
 
-local function titleRGB(row, r, g, b)
-	row.title:SetTextColor(r, g, b)
-	row.tag:SetTextColor(r, g, b)
+-- A quest row's words in its colours, `k` times as bright (under the pointer): the title and its tag, and the level, a
+-- little fainter unless it alone says the quest's colour (the look's "Quest names" part: ns.QuestLevelAlone).
+local function titleRGB(row, q, k)
+	local function lit(v)
+		return min(1, v * (k or 1))
+	end
+	local r, g, b = ns.QuestTitleRGB(q)
+	row.title:SetTextColor(lit(r), lit(g), lit(b))
+	row.tag:SetTextColor(lit(r), lit(g), lit(b))
+	local a = L.quest.level.a
+	if ns.QuestLevelAlone(q) then
+		a, r, g, b = 1, ns.QuestLevelRGB(q)
+	end
+	row.level:SetTextColor(lit(r), lit(g), lit(b), a)
+end
+
+-- A zone's name: gold for yours (UI/List/ListHere.lua), white under the pointer.
+local function zoneRGB(row, r, hot)
+	local c = hot and C.white or r.here and C.hereName or C.zone
+	row.name:SetTextColor(c[1], c[2], c[3])
 end
 
 local function makeRow(area)
 	local row = CreateFrame("Button", nil, area)
 	row:SetHeight(U(L.row.h))
 	row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	row.hover = row:CreateTexture(nil, "BACKGROUND", nil, 1)
-	row.hover:SetAllPoints(row)
-	row.hover:Hide()
-	row.sel = row:CreateTexture(nil, "BACKGROUND", nil, 2)
-	row.sel:SetAllPoints(row)
-	row.sel:SetTexture(SELBAND)
-	row.sel:SetBlendMode("ADD")
-	row.sel:Hide()
-	row.icon = row:CreateTexture(nil, "ARTWORK")
-	row.icon:SetSize(U(L.zone.icon.w), U(L.zone.icon.h))
-	row.icon:SetPoint("LEFT", row, "LEFT", U(L.zone.padL), 0)
+	K.MakeLights(row) -- RowArt.lua
 	row.name = ns.Text(row, L.row.font, C.zone)
-	row.name:SetPoint("LEFT", row.icon, "RIGHT", U(L.zone.gap), 0)
+	row.name:SetPoint("LEFT", row, "LEFT", U(L.zone.x), 0)
 	row.count = ns.Text(row, L.zone.countFont, C.count)
-	row.count:SetPoint("LEFT", row.name, "RIGHT", U(L.zone.countGap), 0) -- beside the name (no rule since 15 Dec 2026)
-	-- quest row parts: the left slot holds the game's quest icon, the row's end its tick box (UI/List/RowFocus.lua); the
-	-- chain icon sits before the box; a complete quest shows by its title's colour
+	row.count:SetPoint("RIGHT", row, "RIGHT", -U(L.zone.padR), 0)
+	K.MakeHeading(row) -- its arrow, and the line from the name to the count
+	-- quest row parts: the left slot holds the game's quest icon, the row's end its tick box (UI/List/RowFocus.lua), the
+	-- level its own column between the icon and the title; the chain icon sits before the box; a complete quest shows by
+	-- its title's colour
 	local Q = L.quest
 	row.chain = row:CreateTexture(nil, "ARTWORK")
 	ns.Media(row.chain, ICON_MEDIA.chain)
 	ns.PaintGold(row.chain)
 	row.chain:SetSize(U(Q.chain), U(Q.chain))
 	row.title = ns.Text(row, L.row.font)
-	row.title:SetPoint("LEFT", row, "LEFT", U(Q.padL + Q.ready.w + Q.ready.gap), 0)
+	row.title:SetPoint("LEFT", row, "LEFT", U(Q.x), 0)
+	row.level = ns.Text(row, L.row.font)
+	row.level:SetJustifyH("RIGHT")
+	row.level:SetPoint("RIGHT", row.title, "LEFT", U(Q.level.r - Q.x), 0) -- the title's: a press sinks both
 	row.tag = ns.Text(row, L.row.font)
 	row.tag:SetPoint("LEFT", row.title, "RIGHT", 0, 0)
 	row.types = {}
@@ -103,16 +113,19 @@ end
 -- A quest row's own parts (chain, tag, quest icon and tick box, type icons, band) are set by K.FillQuest,
 -- which always follows for a quest row; they are hidden here whenever a row changes to another kind (not only from a
 -- quest: so no part shown out of turn outlasts the change; the list structure review, 15 Dec 2026).
+local ZONE_PARTS = { "fold", "foldShade", "name", "rule", "count" }
+
 local function showParts(row, kind)
 	if row.kind == kind then
 		return
 	end
 	row.kind, row.memo = kind, nil
 	local zone, quest = kind == "zone", kind == "quest"
-	row.icon:SetShown(zone)
-	row.name:SetShown(zone)
-	row.count:SetShown(zone)
+	for _, key in ipairs(ZONE_PARTS) do
+		row[key]:SetShown(zone)
+	end
 	row.title:SetShown(quest)
+	row.level:SetShown(quest)
 	row.right:SetShown(quest)
 	row.none:SetShown(kind == "none")
 	if not quest then -- every quest part, whatever the row was: nothing of an earlier kind can stay shown
@@ -127,26 +140,14 @@ local function showParts(row, kind)
 	end
 end
 
--- A title as it is written: its "[level]" in the difficulty's colour when the look keeps names out of it (the "Quest
--- names" part: ns.QuestLevelCode).
-local function dyeLevel(q, isSel)
-	local code = not isSel and ns.QuestLevelCode(q)
-	return function(s)
-		return code and (s:gsub("^%[.-%]", code .. "%0|r")) or s
-	end
-end
-
--- The title and its tag in the quest's colour (white when selected); returns name, tag.
-local function fillTitle(row, q, isSel, cr, cg, cb, dye)
-	local name, tag = Logic.RowTitleParts(q, rawget(_G, "COMPLETE"))
-	row.title:SetText(dye(name))
+-- The level, the title and its tag, in the quest's colours; returns name, tag.
+local function fillTitle(row, q)
+	local level, name, tag = Logic.RowTitleParts(q, rawget(_G, "COMPLETE"))
+	row.level:SetText(level)
+	row.title:SetText(name)
 	row.tag:SetText(tag)
 	row.tag:SetShown(tag ~= "")
-	if isSel then
-		titleRGB(row, 1, 1, 1)
-	else
-		titleRGB(row, cr, cg, cb)
-	end
+	titleRGB(row, q)
 	return name, tag
 end
 
@@ -163,13 +164,13 @@ local function fillRight(row, q)
 end
 
 -- The title's width: whole, or cut with "..." to the `room` (units) the row's right parts leave.
-local function fitTitle(row, name, tag, room, dye)
+local function fitTitle(row, name, tag, room)
 	local tagW = tag ~= "" and row.tag:GetStringWidth() / L.k or 0
-	local avail = max(0, room - L.quest.padL - L.quest.ready.w - L.quest.ready.gap - tagW)
+	local avail = max(0, room - L.quest.x - tagW)
 	local natural = textW(row.title)
 	row.cut = natural > avail + 0.5 -- cut: the full name shows on hover
 	if row.cut then
-		cutName(row.title, name, avail, dye)
+		cutName(row.title, name, avail)
 	else
 		row.title:SetWidth(U(natural))
 	end
@@ -206,12 +207,6 @@ local function placeRight(row, icons, chainOn, rowW, rightW)
 	return x
 end
 
--- The selected row's band: the log's title highlight in the quest's difficulty colour (green when ready).
-local function fillBand(row, cr, cg, cb)
-	row.sel:SetVertexColor(cr, cg, cb, 1)
-	row.sel:Show()
-end
-
 -- A row's memo (C11): each kind of row names its fill's inputs once (QUEST_MEMO, ZONE_MEMO),
 -- and both the compare and the keep walk that list, so no input is compared but not kept, or kept but not compared. A
 -- model record is never changed once built (a real change builds new ones), so the inputs say everything the fill
@@ -241,9 +236,9 @@ K.MemoSame = memoSame
 -- The record, the selection, the focus, the settings, the width, the scale and the party pill's count and names.
 local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "k", "isF", "party" }
 
--- One quest row: the quest icon's slot under the zone's fold button, title ("[59D] Name", cut with "..."; a ready
--- quest's " (Complete)" after it, always whole), then from the right: the tick box (pad 12), the right text, the type
--- icons, the chain and the party pill, 4 apart (placeRight, RowParty.lua). The list never shows a quest's XP
+-- One quest row: the quest icon, the level ("[59D]", its column's end), the title (cut with "..."; a ready quest's
+-- " (Complete)" after it, always whole), then from the right: the tick box, the right text, the type icons, the chain and
+-- the party pill, 4 apart (placeRight, RowParty.lua); the picked quest's row softly lit. The list never shows a quest's XP
 -- (decisions/list.md, 17 Dec 2026).
 local function fillQuest(row, q, rowW)
 	local chainOn = ns.Questie and ns.Questie.HasChain(q.id) or false
@@ -255,17 +250,11 @@ local function fillQuest(row, q, rowW)
 	end
 	K.FillFocus(row, q, isF)
 	row.chain:SetShown(chainOn)
-	local cr, cg, cb = ns.QuestTitleRGB(q)
-	local dye = dyeLevel(q, isSel)
-	local name, tag = fillTitle(row, q, isSel, cr, cg, cb, dye)
+	local name, tag = fillTitle(row, q)
 	local rightW = fillRight(row, q)
 	local icons = Logic.RowIcons(q)
-	fitTitle(row, name, tag, K.FillParty(row, pt, placeRight(row, icons, chainOn, rowW, rightW), chainOn), dye)
-	if isSel then
-		fillBand(row, ns.QuestLevelRGB(q))
-	else
-		row.sel:Hide()
-	end
+	fitTitle(row, name, tag, K.FillParty(row, pt, placeRight(row, icons, chainOn, rowW, rightW), chainOn))
+	row.sel:SetShown(isSel)
 end
 
 local ZONE_MEMO = { "zone", "open", "count", "w", "here" }
@@ -275,11 +264,11 @@ local function fillZone(row, r)
 	if memoSame(row, ZONE_MEMO, r.zone, r.open, r.count or -1, row.w or 0, r.here or false) then -- row.w: its width in units (ns.DrawRows)
 		return
 	end
-	row.icon:SetTexture(r.open and MINUS or PLUS)
+	K.FillFold(row, r)
 	row.name:SetText(r.zone)
-	local col = r.here and C.hereName or C.zone
-	row.name:SetTextColor(col[1], col[2], col[3])
+	zoneRGB(row, r)
 	row.count:SetText(r.count and tostring(r.count) or "")
 end
 
-K.MakeRow, K.ShowParts, K.FillQuest, K.FillZone, K.TitleRGB = makeRow, showParts, fillQuest, fillZone, titleRGB
+K.MakeRow, K.ShowParts, K.FillQuest, K.FillZone = makeRow, showParts, fillQuest, fillZone
+K.TitleRGB, K.ZoneRGB = titleRGB, zoneRGB

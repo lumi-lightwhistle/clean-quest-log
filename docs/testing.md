@@ -15,7 +15,7 @@ game. `python tools/prereview.py` runs the first two; `--full` adds the third.
 | Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot, errors | L, Esc order, arrows |
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel |
-| Map mode: dock, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, mapchain, marks, swap*, listhide | the docked map, Back's bar |
+| Map mode: dock, lock, chain, marks, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, path, mapchain, marks, swap*, listhide | the docked map, Back's bar |
 | The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chainrows, chainpanel, chainpage, mapchain | a chain: a step, Rewards |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | A setting or an idea | options, ideas, cover (a new one: `tools/make_cover.py`), the area's suite | the settings window: that switch off and on |
@@ -64,7 +64,8 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | colours | the looks: rules, saving, a live change; the Colours page |
 | looks | old saves; rewards pinned or not |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |
-| mapmode | Map mode: boxes, the window, the note, side, max, saved, dock, combat, locked or not |
+| mapmode | boxes, the window, the note, side, max, saved, dock, combat, locked or not |
+| path | the path over the map |
 | marks | the docked map: whose marks, no doubling, zone; a map click opens its quest |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
 | mapchoice | the map-icons question: who is asked, a pick's three writes, other characters, Choose again |
@@ -79,7 +80,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | stack | `Logic.Stack` (margin collapsing) in the four measured states |
 | swap, swapmotion | Swap: setting, views, Back, Esc, right-click + hint, picks, chain; motion, press |
 | listhide | the list hidden: arrow, width, kept, a quest's return, XP dividers |
-| theme | the frame, the XP bar (parts, join, glass, dividers, hit areas, level-up, tooltip), the ring, the headers |
+| theme | the frame, the XP bar (parts, hit areas, level-up, tooltip), the ring, the headers |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |
 | window | the title's X, the lock, a drag and its saved place, the toast, the warm-up |

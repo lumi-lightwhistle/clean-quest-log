@@ -15,11 +15,10 @@ local TY = ns.Type
 -- holds the breadcrumbs (World, continent, zone). `head`: both headers' height (15 Dec 2026); over C1 between them a
 -- `join`: a groove `gw` wide, a pale `lip` beside it, both fading over `gf` of its height at each end (as the rewards'
 -- join). `lift`: the headers' row (sec.top, head.y, its top line) rises this far, to meet the frame's top bar (in game,
--- 14 Dec). `crumb`: the crumbs' left inset (`ring`: past the book's ring when the map is on the left), Blizzard's nav
--- bar `bar` high (its buttons'), flush with the band's fill (its dressing hidden while docked: UI/Frame/MapDock.lua);
--- the bar and the filter button drawn at
--- `scale` (their 12-point text at our small, 10.5: the user's "more compact"), so every size of theirs below is
--- Blizzard's own, times `scale` in the band; `filter`: the map's filter button (`size` square), `gap` after the bar,
+-- 14 Dec). `crumb`: the left inset of Blizzard's nav bar (`ring`: past the book's ring when the map is on the left), `bar`
+-- high (its buttons'), clear over our path (L.mm.path); the bar and the filter button at `scale` (their 12-point text at
+-- our small, 10.5: the user's "more compact"), so every size of theirs below is Blizzard's own, times `scale` in the
+-- band; `filter`: the map's filter button (`size` square), `gap` after the bar,
 -- its right `r` in from the band's end, its box centred in the band's fill; its red reset badge (23 square, centred 5
 -- in and 7 down from its corner) overlays the top wherever it falls (the user, 15 Dec 2026).
 -- `max`: the maximise button (Blizzard's 21-unit red button), by the close box:
@@ -30,7 +29,7 @@ local TY = ns.Type
 -- list, the header's row giving way to a red `back` button (the mock's 84 x 17) where the search glass starts; then
 -- the hint (the user, 14 Dec 2026): "or" `gap` after it, Blizzard's right-button mouse `glyph` square `word` after
 -- that, on the button's centre line ("the quest page" after it went 17 Dec 2026); `auto`: the Auto-open chains tick box
--- (UI/Frame/SwapBar.lua), the row's tick box art (`box` square, its tick `tick`), its label `gap` after, the pair's right
+-- (UI/Frame/SwapBar.lua), the game's tick box art (`box` square, its tick `tick`), its label `gap` after, the pair's right
 -- edge on the fold button's; `tip`: the first-time help tip under the mouse, Blizzard's HelpTip sizes (`w` wide, text
 -- `text` wide from `textX`, `pad` added to the text's height; its arrow `arrowW` x `arrowH`, `overlap` into the box,
 -- `drop` below the mouse; `inset` from the panel's sides at least; its yellow x `close` square, `closeIn` in).
@@ -47,7 +46,7 @@ L.mm = {
 	head = 28.47,
 	join = { gw = 1.11, lip = 0.56, gf = 0.25 },
 	lift = 2.6,
-	crumb = { ring = 56, pad = 6.67, bar = 30, font = 12, scale = TY.small / TY.body,
+	crumb = { ring = 56, pad = 6.67, bar = 30, scale = TY.small / TY.body,
 		filter = { size = 32, gap = 10, r = 5.5 } },
 	max = { w = 21, h = 21, gap = 2.67, shift = 5.2 },
 	-- the drawer over the map: `edge` a bronze line on the map side and, short of the map's foot, below; `shadow`

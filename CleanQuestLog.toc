@@ -14,6 +14,7 @@ Core\State.lua
 Core\Type.lua
 Core\Layout.lua
 Core\Layout\Rewards.lua
+Core\Layout\List.lua
 Core\Layout\Drawer.lua
 Core\Widths.lua
 Core\Layout\MapMode.lua
@@ -21,6 +22,7 @@ Core\Layout\MapLooks.lua
 Core\Layout\Settings.lua
 Core\Colors.lua
 Core\ColorsRewards.lua
+Core\ColorsList.lua
 Core\Widgets.lua
 Core\Scroll.lua
 Core\Rules.lua
@@ -53,6 +55,7 @@ UI\Frame\Sections.lua
 UI\Frame\Relayout.lua
 UI\Frame\Lock.lua
 UI\Frame\Mode.lua
+UI\Frame\MapPath.lua
 UI\Frame\Swap.lua
 UI\Frame\SwapBar.lua
 UI\Frame\SwapPress.lua
@@ -77,6 +80,7 @@ UI\Header\Toolbar.lua
 UI\List\ListRules.lua
 UI\List\ListPane.lua
 UI\List\ListRows.lua
+UI\List\RowArt.lua
 UI\List\ListHere.lua
 UI\List\RowInput.lua
 UI\List\RowFocus.lua

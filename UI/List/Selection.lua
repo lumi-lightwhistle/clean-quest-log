@@ -80,7 +80,7 @@ function ns.SetSearch(text)
 	S.q = raw:lower()
 	wipe(S.qShut)
 	if S.q ~= "" then
-		S.offset, S.frac = 0, 0
+		S.listPos = 0
 	end
 	ns.RenderList(S.q == "")
 end
@@ -103,7 +103,7 @@ function ns.SetFilter(flt)
 		return
 	end
 	S.flt = flt
-	S.offset, S.frac = 0, 0
+	S.listPos = 0
 	if flt == "ready" and M then
 		local q = S.sel and M.byId[S.sel]
 		local first

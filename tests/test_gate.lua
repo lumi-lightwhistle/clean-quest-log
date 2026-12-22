@@ -126,14 +126,14 @@ T.test("a quest's level holds while the player's level stays; a new player level
 	T.eq(drawn[1], 0, "a level flip redraws nothing")
 	T.eq(ns.M, M, "the same model")
 	T.eq(ns.M.byId[id].level, was, "the level held")
-	T.ok(rowFor(ns, id).title:GetText():find("[" .. was, 1, true), "the row keeps its label")
+	T.ok(rowFor(ns, id).level:GetText():find("[" .. was, 1, true), "the row keeps its label")
 	WOW.quests[id].difficulty = was + 2 -- GetInfo's difficultyLevel, what the game's own log prints
 	WOW.player.level = WOW.player.level + 1
 	WOW.Fire("PLAYER_LEVEL_UP", WOW.player.level)
 	WOW.NextFrame()
 	T.eq(drawn[1], 1, "a new player level redraws")
 	T.eq(ns.M.byId[id].level, was + 2, "the level the game's log prints")
-	T.ok(rowFor(ns, id).title:GetText():find("[" .. (was + 2), 1, true), "the row shows it")
+	T.ok(rowFor(ns, id).level:GetText():find("[" .. (was + 2), 1, true), "the row shows it")
 	WOW.quests[id].difficulty = was + 3 -- the server's rescale, a moment after the level-up
 	update()
 	T.eq(ns.M.byId[id].level, was + 3, "a read just after a level-up counts")
@@ -149,7 +149,7 @@ T.test("a quest's level holds while the player's level stays; a new player level
 	ns.Show()
 	WOW.NextFrame()
 	T.eq(ns.M.byId[id].level, was - 2, "a show after a log event reads afresh; no difficultyLevel: the level")
-	T.ok(rowFor(ns, id).title:GetText():find("[" .. (was - 2), 1, true), "the row shows it after a show")
+	T.ok(rowFor(ns, id).level:GetText():find("[" .. (was - 2), 1, true), "the row shows it after a show")
 end)
 
 T.test("hidden, task, bounty and repeated entries never make the watchdog rebuild", function()

@@ -1,5 +1,6 @@
--- Clean Quest Log: the list pane: its surface, a virtual list of pooled 18-unit rows over Logic.Rows (scrolled by whole
--- rows plus the wheel's glide), and a draggable thumb. Creates ns.ListKit for the UI/List files.
+-- Clean Quest Log: the list pane: its surface, a virtual list of pooled rows over Logic.Rows (a zone's heading with
+-- room over it, a quest's row as high as Quest spacing has it: L.zone, L.row; Logic.RowTops says where each lies),
+-- scrolled by S.listPos units, and a draggable thumb. Creates ns.ListKit for the UI/List files.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -7,10 +8,10 @@ local F = ns.F
 local Logic = ns.Logic
 local max, min = math.max, math.min
 
--- The pooled rows: enough for the list at its tallest (Core/Layout's own list box, taller than Map mode's), plus one
--- for the row a glide lifts in at the foot.
+-- The pooled rows: enough for the list at its tallest (Core/Layout's own list box, taller than Map mode's) all of quests
+-- at no spacing, the lowest a row gets, plus one for the row a glide lifts in at the foot.
 local POOL = math.ceil(L.ls.h / L.row.h) + 1
-local WHEEL = 3 -- rows per wheel notch
+local WHEEL = 3 -- quest rows per wheel notch
 local WHEEL_TIME = 0.2 -- seconds a notch's glide takes, eased out
 
 local U = ns.U
@@ -51,7 +52,7 @@ end
 
 -- Placed and cut again when the list's size or spacing changes (Map mode, the widths). `left` is the units of scroll
 -- still to go that way: full while a row or more, thinning over the last row's, gone on arrival (so nothing pops as the
--- glide ends; the user, 21 Dec 2026). On a whole row it is full or gone; a dragged thumb can rest it part-thinned.
+-- glide ends; the user, 21 Dec 2026).
 -- Under the held panel (K.heldH, ListHere.lua) the top fade starts at the panel's foot, not over it.
 local function placeFade(fr, left)
 	if left <= 0.5 then
@@ -142,50 +143,60 @@ function ns.BuildList()
 end
 
 -- The scrolled part: under the held panel (your zone's block, ListHere.lua: K.heldH units, K.scroll the rows after it),
--- else the whole list; a scrolling block's line takes K.flowGap after its K.hereN rows (as if the list were that much
--- shorter: the rows after it sit that much lower).
-K.heldH, K.flowGap, K.hereN = 0, 0, 0
+-- else the whole list. K.tops: where its rows start, K.foot: where the last one ends (Logic.RowTops).
+K.heldH = 0
 local function visibleH()
-	return L.ls.h - K.heldH - K.flowGap
+	return L.ls.h - K.heldH
 end
 
 local function scrollRows()
 	return K.scroll or ns.rows or {}
 end
 
--- The pooled rows lifted by S.frac units (the wheel's glide; 0 at rest), the thumb and the fades.
+function K.RowH(r)
+	return Logic.RowH(r, L.zone, L.row.h)
+end
+
+-- How tall the scrolled part is: with room under its last row when it is taller than the pane.
+local function contentH()
+	local foot, H = K.foot or 0, visibleH()
+	return foot > H and foot + L.listPad.foot or foot
+end
+
+local function maxPos()
+	return max(0, contentH() - visibleH())
+end
+
+local function listPos()
+	return ns.S.listPos or 0
+end
+
+-- The pooled rows where S.listPos puts them, the thumb and the fades.
 local function placeRows()
-	local rows = scrollRows()
-	local S = ns.S
-	local H = visibleH()
-	local frac = S.frac or 0
-	local gap, n = K.flowGap, K.hereN
+	local tops, pos, H = K.tops or {}, listPos(), visibleH()
 	for _, row in ipairs(F.rows) do
-		local i = row.idx or 1
-		local y = -U(K.heldH + (i - 1 - (S.offset or 0)) * L.row.h - frac + (i > n and gap or 0))
-		if row.y ~= y then
+		local top = row.on and tops[row.idx]
+		local y = top and -U(K.heldH + top - pos)
+		if y and row.y ~= y then
 			row.y = y
 			row:SetPoint("TOPLEFT", F.listArea, "TOPLEFT", 0, y)
 		end
 	end
-	local thumb = F.listThumb
-	local on = #rows * L.row.h > H
+	local thumb, last = F.listThumb, maxPos()
+	local on = last > 0
 	if on then
-		local total = #rows * L.row.h
-		local th = max(L.thumb.minH, H * H / total)
-		local top = (S.offset * L.row.h + frac) / (total - H) * (H - th)
+		local th = max(L.thumb.minH, H * H / contentH())
 		thumb:ClearAllPoints()
-		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", 0, -U(K.heldH + min(top, H - th)))
+		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", 0, -U(K.heldH + min(pos / last, 1) * (H - th)))
 		thumb:SetHeight(U(th))
 		thumb:Show()
 	else
 		thumb:Hide()
 	end
 	ns.ShowGrip(thumb, on)
-	local pos = (S.offset or 0) * L.row.h + frac
 	K.PlaceFlow(pos) -- a scrolling block's wash and line (ListHere.lua)
 	placeFade(F.listFadeTop, pos)
-	placeFade(F.listFade, Logic.MaxOffset(#rows, H, L.row.h) * L.row.h - pos)
+	placeFade(F.listFade, last - pos)
 end
 K.CutArt = cut
 
@@ -195,15 +206,17 @@ local function fillRow(row, r, rowW)
 		row.w = rowW
 		row:SetWidth(U(rowW))
 	end
-	if row.pitch ~= L.row.h then -- the quest spacing changed (ns.ApplyListGap): the row, its parts, a fresh fill
-		row.pitch, row.memo = L.row.h, nil
-		row:SetHeight(U(L.row.h))
+	local h = K.RowH(r)
+	if row.h ~= h then -- another kind of row, or the quest spacing changed (ns.ApplyListGap): the row, its parts
+		row.h, row.memo = h, nil
+		row:SetHeight(U(h))
 		for _, part in ipairs({ row.poi, row.box }) do
-			part:SetHeight(U(L.row.h))
+			part:SetHeight(U(h))
 		end
 	end
 	K.ShowParts(row, r.kind)
 	if r.kind == "zone" then
+		K.FitRule(row, K.pixel)
 		K.FillZone(row, r)
 	elseif r.kind == "quest" then
 		K.FillQuest(row, r.q, rowW)
@@ -221,27 +234,21 @@ local function fillRow(row, r, rowW)
 end
 K.FillRow = fillRow
 
--- Draws the held panel (ListHere.lua), then the pooled rows from the scrolled part at the whole-row offset S.offset
--- (and S.frac). The pool is a ring: each row keeps its list index while the offset moves, so a wheel step refills only
--- the rows that wrap; rows past the visible height stay hidden; a row whose content is unchanged skips its fill
--- (K.FillQuest's memo).
+-- Draws the held panel (ListHere.lua), then the pooled rows from the first in view (K.first). The pool is a ring: each
+-- row keeps its list index while the first one moves, so a wheel step refills only the rows that wrap; rows that can't
+-- come into view before the next refill stay hidden; a row whose content is unchanged skips its fill (K.FillQuest's memo).
 function ns.DrawRows()
 	K.DrawHeld()
-	local rows = scrollRows()
-	local S = ns.S
-	local H = visibleH()
-	local last = Logic.MaxOffset(#rows, H, L.row.h)
-	local o = max(0, min(S.offset or 0, last))
-	if o ~= S.offset or o == last then
-		S.frac = 0
-	end
-	S.offset = o
+	local rows, tops = scrollRows(), K.tops or {}
+	ns.S.listPos = max(0, min(listPos(), maxPos()))
+	local first = Logic.FirstRow(tops, ns.S.listPos)
+	K.first = first
 	local rowW = L.row.wScroll -- the bar's lane kept whether the list scrolls or not: the tick boxes never move
-	local need = math.ceil(H / L.row.h) + 1
+	local reach = (tops[first + 1] or K.foot or 0) + visibleH() -- the furthest down seen while `first` is the first
 	local pool = #F.rows
 	for k, row in ipairs(F.rows) do
-		local idx = S.offset + ((k - 1 - S.offset) % pool) + 1
-		local r = idx - S.offset <= need and rows[idx] or nil
+		local idx = first + (k - first) % pool
+		local r = (tops[idx] or reach) < reach and rows[idx] or nil
 		row.idx = idx
 		row.data = r
 		if r then
@@ -255,6 +262,18 @@ function ns.DrawRows()
 	placeRows()
 end
 
+-- Scrolled as little as shows the picked quest clear of the fades (not one of the held panel's, always in view).
+function K.RevealPick()
+	local S, last = ns.S, maxPos()
+	local pos = max(0, min(listPos(), last))
+	for i, r in ipairs(scrollRows()) do
+		if r.kind == "quest" and r.q.id == S.sel then
+			pos = Logic.Reveal(pos, K.tops[i], K.tops[i] + K.RowH(r), visibleH(), fadeH(), last)
+		end
+	end
+	S.listPos = pos
+end
+
 -- Rebuilds the visible rows from the model and draws them once (reveal: scrolled so the selected row shows, as
 -- ns.Reveal); your zone's block held at the top (ns.Here, ListHere.lua); the headers follow.
 function ns.RenderList(reveal)
@@ -264,39 +283,25 @@ function ns.RenderList(reveal)
 	end
 	local rows, allOn, held = Logic.Rows(M, ns.S, ns.cdb.closed, ns.Here())
 	ns.rows = rows
+	K.pixel = ns.XPPixel() -- the headings' lines (K.FitRule)
 	K.Hold(rows, held)
 	ns.Party.ReadList(M) -- the rows' party pills (RowParty.lua); nothing read out of a group
 	if reveal then
-		local S = ns.S
-		local last = Logic.MaxOffset(#K.scroll, visibleH(), L.row.h)
-		local o = max(0, min(S.offset or 0, last))
-		S.offset = Logic.Reveal(K.scroll, S.sel, o, visibleH(), L.row.h, fadeH())
-		S.frac = 0
+		K.RevealPick()
 	end
 	ns.DrawRows()
 	ns.RenderToolbar(allOn)
 end
 
--- The wheel: glides the list by d units (ns.Glide), refilling rows only when the whole-row offset changes.
-local function listPos()
-	return (ns.S.offset or 0) * L.row.h + (ns.S.frac or 0)
-end
-
+-- The wheel: glides the list by d units (ns.Glide), refilling rows only when another is the first in view.
 local function setListPos(v)
-	local S = ns.S
-	local o = math.floor(v / L.row.h)
-	S.frac = v - o * L.row.h
-	if o ~= S.offset then
-		S.offset = o
+	ns.S.listPos = v
+	if Logic.FirstRow(K.tops or {}, v) ~= K.first then
 		ns.DrawRows()
 	else
 		placeRows()
 	end
 	return listPos()
-end
-
-local function maxPos()
-	return Logic.MaxOffset(#scrollRows(), visibleH(), L.row.h) * L.row.h
 end
 
 function K.Wheel(d)
@@ -306,17 +311,16 @@ end
 -- The thumb's drag (ns.ThumbDrag) sets the same position, clamped to the wheel's range.
 K.ListPos, K.SetListPos = listPos, setListPos
 function K.ListRange()
-	return #scrollRows() * L.row.h, visibleH(), maxPos()
+	return contentH(), visibleH(), maxPos()
 end
 
--- reveal(): scroll by whole rows so the selected row shows.
+-- reveal(): scrolled so the selected row shows.
 function ns.Reveal()
-	ns.S.offset = Logic.Reveal(scrollRows(), ns.S.sel, ns.S.offset or 0, visibleH(), L.row.h, fadeH())
-	ns.S.frac = 0
+	K.RevealPick()
 	ns.DrawRows()
 end
 
--- The settings window's Quest spacing (db.listGap): the rows' pitch, then the list again with the pick in view.
+-- The settings window's Quest spacing (db.listGap): the quests' rows' height, then the list again with the pick in view.
 function ns.ApplyListGap()
 	L.SetRowGap(ns.ListGap())
 	if ns.frame and ns.frame:IsShown() and ns.M then

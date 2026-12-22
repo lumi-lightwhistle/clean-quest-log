@@ -59,10 +59,6 @@ Superseded parts: `docs/history/decisions-archive.md`, Design round build C: the
   type, the count, Enter, the X, the two-step Esc, the bronze rest. With the search box off, the tabs stay right.
 
 ## The list's rows, the breadcrumbs and the header's edges (14 Dec 2026)
-- The breadcrumbs' Blizzard texture "doesn't fit inside of our area. It's kind of breaking out". Now Blizzard's nav
-  bar is its buttons' 30 high with its inset border (3 below and at the sides) centred in the band, and the map's
-  filter button with its red reset badge sits whole at the band's end, the badge level with the bar's top
-  (`L.mm.crumb`; the filter button is moved and put back like the nav bar, `UI/Frame/MapDock.lua`).
 - The header is not "flush with the top" nor "on the right hand side ... make sure that our inner contents are flush
   with the frame on all sides". Map mode now lifts the headers' row 2.6 (`L.mm.lift`) so it meets the frame's top bar,
   and the window ends 6.1 past the panes as it starts 6.1 before them (`L.SetWidths`' trim: the mock's 1.7 kept for
@@ -100,15 +96,9 @@ whichever looks best", the contents centred in each.
   embeveled, kind of like what we did for the quest rewards section ... the vertical border bit, as a separator
   between the two headers": the gold seam now starts under the headers' row; over it, the header's fill and foot line
   with a grey groove (dark 1.11 + pale lip 0.56, fading at both ends; `L.mm.join`, C.headGroove / headLip).
-- Round 3 (the user, same day): "Is it possible to remove that and just have the inner accordions as flush as possible
-  without the extra stuff around it?" Built: the nav bar's tiled background and bevelled overlay are hidden too while
-  docked (back on release), so the crumbs sit on the header's own fill (take A of three shown in game; B also trims
-  each crumb's soft top/bottom bevel, C keeps Blizzard's dark bar with its edge strips cut). "the icon there for ready
-  is gone": the Ready tab has no icon. "shift them all to the left a wee bit ... so as our button can fully show": the
-  title bar's four buttons sit `L.mm.max.shift` (5.2) further left, so the fold button under the close box clears the
-  frame's rail. "make sure that's center aligned properly": All | Ready measured centred in the band already (ink rows
-  214-228 in a 199-244 fill, 14 px either side in its tab); a take with the pair centred between the glass and the
-  fold button was shown. The user's pick: "Keep A + T1" (crumbs on the header fill, the pair by the fold button).
+- Round 3 (the user, same day; the crumbs' part is in the archive): the Ready tab has no icon; the title bar's four buttons
+  sit `L.mm.max.shift` (5.2) further left, so the fold button under the close box clears the frame's rail; All | Ready by
+  the fold button, centred in the band (the user's pick: "Keep A + T1").
 - Same day (the user): "the core button to be vertically centered aligned ... If we have the red X on that button ...
   Just allow that to overlay our the top": the map's filter button is centred in the band's fill (`crumb.filter.y`
   gone); its red reset badge falls where it falls.
@@ -126,3 +116,15 @@ quest, etc." Before, a quest's page or a shut log kept it.
 - Up / Down picks the next match, then the search shuts as by its X.
 - Kept: All / Ready, folded zones, zone first, the two-step Esc; the search under a hidden UI (Alt+Z) and through a row
   menu's Track, Share and Abandon (no quest opened). OpenQuest always unfolds its quest's zone.
+
+## The world path as smooth arrows (22 Dec 2026, round 44 part 4)
+The approved playground (Iteration 8; link in `list.md`). `UI/Frame/MapPath.lua`, sizes `L.mm.path`, art `make_art.py`:
+- World red from the frame's edge, under the book, whose ring shades it; the steps between in the panel's colour; the
+  place shown gold; a gold line on each point; a soft arrow where a step has a menu, up while it is open.
+- The docked map's nav bar lies clear (alpha 0) over it, so its clicks, menus and tips are the game's own; nothing hooked.
+  Ours follows its buttons (`ns.SyncPath`). A bar too short shows "..." first, in red. From the review: the bar is clear only
+  while our path shows (a map the fight holds after the window shut keeps its own), and World's button, which reaches 15
+  over the next, takes clicks only to its red point (`ns.HoldNav`; `ns.FreeNav` gives both back).
+- No map in the slot: the same path as a label.
+My calls: names keep the bar's own places and the small size (10.5); the place shown doesn't light, as a click on it does
+nothing (its menu does); the band behind keeps the header's own fill, so both headers match. Fold all stays red.

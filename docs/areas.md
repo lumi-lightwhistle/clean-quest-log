@@ -9,7 +9,7 @@ colours: `ns.C` (`Core/Colors*.lua`); fonts: `ns.Type` (`Core/Type.lua`); widget
 ## The areas
 **Frame (Map mode, the one layout)**: the window, stone and gild, seams, the lock, the docked map and its band,
 Swap, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
-`Mode.lua`, `Swap*.lua`, `MapDock*.lua` (Blizzard's map), `MapChain.lua`, `MapPlace.lua` (the quest's place), `MapMarks.lua`, `MapPing[Parts].lua`;
+`Mode.lua`, `Swap*.lua`, `MapDock*.lua` (Blizzard's map), `MapPath.lua`, `MapChain.lua`, `MapPlace.lua`, `MapMarks.lua`, `MapPing*.lua`;
 `Core/Widths.lua`, `Core/Layout/MapMode.lua`, `MapLooks.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
 `ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`, `ns.PickQuest`. Also map `core.md`. Suites layout, theme, mapmode,
 mapchain, places, marks, swap*. In game: the docked map, marks, Swap.
@@ -21,9 +21,9 @@ Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/s
 Decisions: `docs/decisions/header.md`.
 
 **List**: rows, selection, search, the Ready filter, the row menu. `UI/List/ListRules.lua` (pure), `ListPane.lua`,
-`ListRows.lua`, `RowInput.lua` (hover), `RowFocus.lua` (focus), `RowParty.lua` (party pill),
+`ListRows.lua`, `RowArt.lua`, `RowInput.lua` (hover), `RowFocus.lua` (focus), `RowParty.lua` (party pill),
 `Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.MoveSelection`, `ns.SetSearch`,
-`ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.offset`, `S.frac`, `S.flt`,
+`ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.listPos`, `S.flt`,
 `cdb.closed`. Suites list, select, looks, focus, live. In game: Up / Down; fold; row menu; focus;
 party pill (`Party.fake`). Decisions: `docs/decisions/list.md`, `docs/decisions/party.md`.
 

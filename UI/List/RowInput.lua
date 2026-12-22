@@ -9,11 +9,7 @@ local L = ns.Layout
 local C = ns.C
 local U = ns.U
 local Logic = ns.Logic
-local min = math.min
 local K = ns.ListKit
-
--- A quest row's hover and Swap's press: gradient from / to, flat (no gradient); hover's 4th: the zone's white wash
-local TINT = L.mm.swapMotion.tint -- { hover, press }
 
 ----------------------------------------
 -- The hover
@@ -44,34 +40,34 @@ local function fullName(row, q)
 	GameTooltip:Show()
 end
 
--- The one painter of a quest row's hover tint (here and Swap's press, UI/Frame/SwapPress.lua), so every row's hover is
--- alike: the quest's hue at one brightness (ns.QuestHoverRGB) fading left to right, T[1] to T[2] (T[3] flat where the
--- client has no gradient). Every value is set each time, so nothing earlier stays.
-function ns.PaintRowHover(row, q, T)
-	local h = row.hover
-	local cr, cg, cb = ns.QuestHoverRGB(q)
-	h:SetColorTexture(1, 1, 1, 1)
-	if not ns.Gradient(h, "HORIZONTAL", cr, cg, cb, T[1], cr, cg, cb, T[2]) then
-		h:SetColorTexture(cr, cg, cb, T[3])
-	end
-	h:Show()
-end
-
--- The hovered look of a row as it is filled now: a zone's white wash and name; an unselected quest's tint (deeper while pressed) and brighter title (brightness 1.25). The selected quest and the
--- empty-list line have none. A band already shown is only repainted: shown again mid-squeeze it would draw as a small
--- square (in game).
+-- The hovered look of a row as it is filled now (K.LightRow, RowArt.lua: one light for every quest, a heading's white;
+-- deeper while Swap's press holds it): a zone's name white, a quest's words brighter, the picked quest's own light
+-- giving way to it. The empty-list line has none.
 local function look(row)
 	local r = row.data
 	if r.kind == "zone" then
-		row.hover:SetColorTexture(1, 1, 1, TINT.hover[4])
-		row.hover:Show()
-		row.name:SetTextColor(1, 1, 1)
-	elseif r.kind == "quest" and r.q.id ~= ns.S.sel then
-		local cr, cg, cb = ns.QuestTitleRGB(r.q)
-		K.TitleRGB(row, min(1, cr * C.lightBright), min(1, cg * C.lightBright), min(1, cb * C.lightBright))
-		ns.PaintRowHover(row, r.q, (row == pressed and not lifted) and TINT.press or TINT.hover)
+		K.ZoneRGB(row, r, true)
+	elseif r.kind == "quest" then
+		K.TitleRGB(row, r.q, C.lightBright)
+		row.sel:Hide()
 	else
 		row.hover:Hide()
+		return
+	end
+	K.LightRow(row, row == pressed and not lifted)
+end
+
+-- The same row at rest: its words in their own colours, no light but the picked quest's.
+local function rest(row)
+	local r = row.data
+	row.hover:Hide()
+	if r and r.kind == "zone" then
+		K.ZoneRGB(row, r)
+	elseif r and r.kind == "quest" then
+		K.TitleRGB(row, r.q)
+		row.sel:SetShown(r.q.id == ns.S.sel)
+	elseif not r then
+		row.memo = nil -- emptied while lit: filled afresh when its quest or heading comes back
 	end
 end
 
@@ -130,7 +126,7 @@ function ns.DropRowPress(carriedOnly)
 	if hovered == row and row.data and row:IsVisible() and row:IsMouseOver() then
 		look(row)
 	else
-		row.hover:Hide()
+		rest(row)
 	end
 end
 
@@ -210,16 +206,10 @@ function release(row)
 		hovered, hoverKey = nil, nil
 	end
 	ns.MarkHover(nil)
-	row.hover:Hide()
 	if GameTooltip:IsOwned(row) then
 		GameTooltip:Hide()
 	end
-	local r = row.data
-	if r and r.kind == "zone" then
-		row.name:SetTextColor(C.zone[1], C.zone[2], C.zone[3])
-	elseif r and r.kind == "quest" and r.q.id ~= ns.S.sel then
-		K.TitleRGB(row, ns.QuestTitleRGB(r.q))
-	end
+	rest(row)
 end
 
 -- The row's leave. Onto its own icon or tick box the pointer is still on the row: the hover stays as it is (its map
@@ -287,7 +277,9 @@ local function clickAction(row, button)
 	end
 	if r.kind == "zone" then
 		Logic.ToggleZone(ns.S, ns.cdb.closed, r.zone)
+		K.clicked = r.zone -- its arrow turns (RowArt.lua)
 		ns.RenderList()
+		K.clicked = nil
 	elseif r.kind == "quest" then
 		ns.PickQuest(r.q.id) -- with Swap, its page takes the list's place (UI/Frame/Swap.lua)
 	end

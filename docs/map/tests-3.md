@@ -75,7 +75,7 @@ errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.Cal
 - L671 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
 - L699 a build that failed at login: the check lists its error under the window's line
 
-### tests/test_focus.lua (338 lines, 11 tests)
+### tests/test_focus.lua (419 lines, 12 tests)
 focus: the list's quest icon and tick box (UI/List/RowFocus.lua), as Blizzard's own log row: the icon on every quest, the same tracked or not, lit for the
   game's focused (super-tracked) quest; its click as the game's quest icon click (focus, tracking first; shift untracks; again stops), the...
 - L62 every quest row: the game's quest icon in the slot, the same tracked or not; the tick box ticked when tracked
@@ -86,9 +86,10 @@ focus: the list's quest icon and tick box (UI/List/RowFocus.lua), as Blizzard's 
 - L195 focus set elsewhere (the tracker, the map) lights the row; the tick box tracks and untracks
 - L209 the row menu: Focus after Track, which focuses without tracking; then Stop focusing
 - L248 geometry: the box ends the row at padR, the chain 4 before it, the title's room 4 before the chain
-- L275 our own focus change is read at once, before the game's event (the icon's tooltip after a click)
-- L290 zone headers: the count beside the name, no rule; quest rows half a fold button further in
-- L308 one read of the game's focus (ns.SuperTracked): the list keeps it until SUPER_TRACKING_CHANGED
+- L278 our own focus change is read at once, before the game's event (the icon's tooltip after a click)
+- L293 zone headers: the arrow, the name, a thin line, the count at the row's end; quest icons under the arrow
+- L332 a zone's arrow turns as its heading is clicked, and only then
+- L389 one read of the game's focus (ns.SuperTracked): the list keeps it until SUPER_TRACKING_CHANGED
 
 ### tests/test_gate.lua (241 lines, 8 tests)
 gate: the model is rebuilt only when it changes (an event that changes nothing keeps it and draws nothing); XP alone moves the bar and the tray, a level change
@@ -110,14 +111,15 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L481 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L503 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_here.lua (218 lines, 8 tests)
+### tests/test_here.lua (266 lines, 9 tests)
 here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the zone the player stands in, as the game names it (never the docked map's), goes
   first, town before zone, held as a panel at the list's top while the rest scrolls under it; a place with no quests says so; search and...
 - L33 the order: the headings where you stand first, town before zone, the rest in the log's order
 - L63 no quests where you stand: its heading says so, not while searching or on Ready
 - L86 in the window: your zone held at the top, its name gold, 'You are here'; the rest scrolls under it
-- L118 crossing into another zone with the window open: the list moves at once; shut, at the next opening
-- L131 too tall to hold: your zone goes first and scrolls with the rest
-- L146 the settings: both off by default (the log's order, nothing held); on, your zone first; off again, at once
-- L164 stickied at top, off: no panel; your zone is the list's first block, its wash and line scroll with it
-- L201 the header's switch: the map's arrow between Ready and the fold button; a click turns your zone first off and on
+- L125 crossing into another zone with the window open: the list moves at once; shut, at the next opening
+- L138 too tall to hold: your zone goes first and scrolls with the rest
+- L162 a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it
+- L190 the settings: both off by default (the log's order, nothing held); on, your zone first; off again, at once
+- L208 stickied at top, off: no panel; your zone is the list's first block, its wash and line scroll with it
+- L249 the header's switch: the map's arrow between Ready and the fold button; a click turns your zone first off and on

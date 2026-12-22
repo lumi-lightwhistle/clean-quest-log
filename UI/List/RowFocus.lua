@@ -1,14 +1,13 @@
 -- Clean Quest Log: focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus
 -- is the game's super-track (C_SuperTrack), so the tracker, the map and the list agree. Each quest row has the game's
--- quest icon in its left slot, the same whether tracked or not and lit while it is the focused quest, and the game's
--- tick box at its end (checked while tracked). ListRows.lua makes and fills the rows; this file their two buttons.
+-- quest icon in its left slot, the same whether tracked or not and lit while it is the focused quest, and a soft tick
+-- box at its end (RowArt.lua; ticked while tracked). ListRows.lua makes and fills the rows; this file their two buttons.
 local _, ns = ...
 local L = ns.Layout
 local K = ns.ListKit
 local U = ns.U
 
--- The game's art: the quest icon's (POIButton's template; as Clean Quest Tracker's "game" style draws it) and the log
--- row's tick box (QuestLogTrackCheckboxTemplate).
+-- The game's art: the quest icon's (POIButton's template; as Clean Quest Tracker's "game" style draws it).
 local ART = {
 	disc = "UI-QuestPoi-QuestNumber",
 	discLit = "UI-QuestPoi-QuestNumber-SuperTracked",
@@ -17,8 +16,6 @@ local ART = {
 	turnIn = "UI-QuestIcon-TurnIn-Normal", -- the "?" of a ready quest
 	glow = "UI-QuestPoi-OuterGlow",
 	hover = "UI-QuestPoi-InnerGlow",
-	box = "questlog-icon-ticksquare",
-	tick = "questlog-icon-checkmark-yellow",
 }
 
 ----------------------------------------
@@ -220,8 +217,8 @@ local function setAtlas(t, name)
 	end
 end
 
--- The quest icon (disc, glyph, the game's hover light) on a button over the left slot, and the tick box (box, tick,
--- its hover light) on a button at the row's end; the lit glow is the row's own texture, under its title (it spills a
+-- The quest icon (disc, glyph, the game's hover light) on a button over the left slot, and the tick box (RowArt.lua) on
+-- a button at the row's end; the lit glow is the row's own texture, under its title (it spills a
 -- little onto the rows round it). Made on the row's first quest.
 local function makeParts(row)
 	local Q = L.quest
@@ -245,13 +242,7 @@ local function makeParts(row)
 	b:SetSize(U(B.w + 2 * B.hit), U(L.row.h))
 	b:SetPoint("RIGHT", row, "RIGHT", -U(Q.padR - B.hit), 0)
 	row.box = b
-	row.boxArt = art(b, "ARTWORK", 0, ART.box, B.w)
-	row.boxArt:SetPoint("CENTER")
-	row.check = art(b, "ARTWORK", 1, ART.tick, B.tick) -- the tick in the box (the game's +1, +1)
-	row.check:SetPoint("CENTER", U(1), U(1))
-	hover = art(b, "HIGHLIGHT", 0, ART.box, B.w)
-	hover:SetPoint("CENTER")
-	hover:SetBlendMode("ADD")
+	row.check, row.checkShade = K.SoftBox(b, B.w)
 end
 
 -- Shows the parts for quest `q` (made on the first), or (nil) hides them; `isF`: the quest is the focused one.
@@ -267,6 +258,7 @@ function K.FillFocus(row, q, isF)
 	row.poiGlow:SetShown(q and isF and true or false)
 	if q then
 		row.check:SetShown(q.tracked and true or false)
+		row.checkShade:SetShown(q.tracked and true or false)
 		setAtlas(row.poiDisc, isF and ART.discLit or ART.disc)
 		setAtlas(row.poiGlyph, q.ready and ART.turnIn or isF and ART.dotsLit or ART.dots)
 	end

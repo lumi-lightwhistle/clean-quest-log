@@ -8,18 +8,19 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 
 ## The add-on (`CleanQuestLog.toc` order)
 
-- **Core**: `docs/map/core.md` - Core.lua, State.lua, Type.lua, Layout.lua, Widths.lua, Colors.lua, ColorsRewards.lua, Widgets.lua, Scroll.lua, Rules.lua,
-  Oklab.lua, LookRules.lua, LookColors.lua, Paint.lua, QuestColors.lua, ButtonArt.lua
-- **Core/Layout**: `docs/map/core-layout.md` - Rewards.lua, Drawer.lua, MapMode.lua, MapLooks.lua, Settings.lua
+- **Core**: `docs/map/core.md` - Core.lua, State.lua, Type.lua, Layout.lua, Widths.lua, Colors.lua, ColorsRewards.lua, ColorsList.lua, Widgets.lua, Scroll.lua,
+  Rules.lua, Oklab.lua, LookRules.lua, LookColors.lua, Paint.lua, QuestColors.lua, ButtonArt.lua
+- **Core/Layout**: `docs/map/core-layout.md` - Rewards.lua, List.lua, Drawer.lua, MapMode.lua, MapLooks.lua, Settings.lua
 - **Settings**: `docs/map/settings.md` - Settings.lua, MapChoice.lua, Looks.lua, Ideas.lua
 - **Data**: `docs/map/data.md` - Snapshot.lua, SnapshotLive.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua,
   Party.lua, QuestActions.lua
 - **UI/Frame**: `docs/map/ui-frame-1.md`, `docs/map/ui-frame-2.md` - Window.lua, Surface.lua, Round.lua, ChainBand.lua, FrameArt.lua, Sections.lua,
-  Relayout.lua, Lock.lua, Mode.lua, Swap.lua, SwapBar.lua, SwapPress.lua, SwapMotion.lua, MapChain.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua,
-  MapDockWatch.lua, MapDockOnce.lua, MapDockSolid.lua, MapMarks.lua, MapPing.lua, MapPingParts.lua, MapDim.lua, MapClick.lua, MapAskArt.lua, MapAsk.lua
+  Relayout.lua, Lock.lua, Mode.lua, MapPath.lua, Swap.lua, SwapBar.lua, SwapPress.lua, SwapMotion.lua, MapChain.lua, MapPlace.lua, MapDock.lua,
+  MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua, MapDockSolid.lua, MapMarks.lua, MapPing.lua, MapPingParts.lua, MapDim.lua, MapClick.lua, MapAskArt.lua,
+  MapAsk.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
-- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, ListHere.lua, RowInput.lua, RowFocus.lua, RowParty.lua, Selection.lua,
-  RowMenu.lua
+- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, RowArt.lua, ListHere.lua, RowInput.lua, RowFocus.lua, RowParty.lua,
+  Selection.lua, RowMenu.lua
 - **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageGoals.lua, PageLinks.lua, PageChain.lua, PageStep.lua,
   PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua, PageInk.lua, ReadAloud.lua
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua

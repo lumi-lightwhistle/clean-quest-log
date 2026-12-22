@@ -1,13 +1,13 @@
 {
  "Login: load files + build every frame": {
-  "widget": 5073,
-  "api": 162,
-  "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
+  "widget": 5756,
+  "api": 164,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 3611,
-  "api": 461,
-  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
+  "widget": 4070,
+  "api": 452,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Idle 1 s, window closed": {
   "widget": 0,
@@ -30,7 +30,7 @@
   "api": 0
  },
  "Open the window (L), first time": {
-  "widget": 1117,
+  "widget": 1104,
   "api": 306,
   "raised": "21 Dec 2026: round 42 (21 Dec 2026): the chain line's raised plate fades as its pocket presses in, and the turn-in is laid word by word in the objective"
  },
@@ -47,22 +47,24 @@
   "api": 0
  },
  "Close the window": {
-  "widget": 13,
-  "api": 2
+  "widget": 37,
+  "api": 3,
+  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Open the window again": {
-  "widget": 641,
+  "widget": 636,
   "api": 26,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 1005,
-  "api": 150,
-  "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
+  "widget": 1409,
+  "api": 157,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 834,
-  "api": 50
+  "widget": 907,
+  "api": 49,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
   "widget": 34,
@@ -95,7 +97,7 @@
   "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
  },
  "Wheel one notch on the list (+0.25 s glide)": {
-  "widget": 275,
+  "widget": 253,
   "api": 3
  },
  "Wheel one notch on the page (+0.25 s glide)": {
@@ -104,11 +106,11 @@
  },
  "Search: type 'the' (3 keystrokes)": {
   "widget": 1916,
-  "api": 39,
+  "api": 32,
   "raised": "21 Dec 2026: the list down to the footer with no quest open (round 39): 26 rows drawn, not 24"
  },
  "Search: clear": {
-  "widget": 570,
+  "widget": 541,
   "api": 6,
   "raised": "21 Dec 2026: the list down to the footer with no quest open (round 39): 26 rows drawn, not 24"
  },
@@ -118,9 +120,9 @@
   "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
  },
  "Chain: shut it (the page's line, the menu)": {
-  "widget": 384,
+  "widget": 418,
   "api": 22,
-  "raised": "22 Dec 2026: 22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each; the review: a ready quest's own step keeps its gold piece on the bar"
+  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Chain: open it (the page's line, the menu)": {
   "widget": 475,
@@ -155,8 +157,9 @@
   "api": 33
  },
  "Close the settings window": {
-  "widget": 6,
-  "api": 0
+  "widget": 14,
+  "api": 0,
+  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Open the settings window again": {
   "widget": 112,
@@ -171,66 +174,68 @@
   "api": 1
  },
  "Close the settings window again": {
-  "widget": 10,
-  "api": 0
+  "widget": 17,
+  "api": 0,
+  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Close the window (end)": {
-  "widget": 22,
+  "widget": 46,
   "api": 1,
-  "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
+  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "OpenQuest from the closed window (another quest)": {
   "widget": 734,
-  "api": 28,
+  "api": 27,
   "raised": "17 Dec 2026: 17 Dec 2026: the Back bar's first build also makes the Auto-open chains tick box and the first-time help tip (once; their atlases read once)"
  },
  "Close the window (after OpenQuest)": {
-  "widget": 20,
+  "widget": 25,
   "api": 1,
-  "raised": "21 Dec 2026: shut from a page, the list is put back so the next open shows it"
+  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Map: login": {
-  "widget": 5075,
-  "api": 166,
-  "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
+  "widget": 5758,
+  "api": 168,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: warm-up after login": {
-  "widget": 3607,
-  "api": 458,
-  "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
+  "widget": 4066,
+  "api": 449,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
-  "widget": 1225,
-  "api": 55,
-  "raised": "21 Dec 2026: your zone first's header switch (round 41), one more frame the level pass walks; HEAD was 1365"
+  "widget": 1386,
+  "api": 57,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: idle 1 s, map docked": {
-  "widget": 279,
-  "api": 46
+  "widget": 317,
+  "api": 67,
+  "raised": "22 Dec 2026: round 44 part 4: each frame asks whether the pointer is on the path over the docked map (docs/decisions/header.md)"
  },
  "Map: select another quest (the map follows)": {
-  "widget": 1026,
-  "api": 151,
-  "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
+  "widget": 1402,
+  "api": 160,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 257,
-  "api": 7,
-  "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
+  "widget": 276,
+  "api": 8,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: close the window": {
-  "widget": 55,
+  "widget": 36,
   "api": 4,
   "raised": "17 Dec 2026: no fade while docked (UI/Frame/MapDockSolid.lua): the release puts back each of the map's frames' ignore-parent-alpha and its frame buffer, once per close (25 frames in game), nothing per frame"
  },
  "Map: open again (the map docks again)": {
-  "widget": 620,
-  "api": 39,
-  "raised": "21 Dec 2026: 21 Dec 2026, the user's asks: the hide-the-list arrow and its state (round 40), map icon clicks (MapClick.lua), the combat open's placeholder map"
+  "widget": 713,
+  "api": 41,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1530,
-  "api": 83,
-  "raised": "17 Dec 2026: 17 Dec 2026: the Back bar's first build also makes the Auto-open chains tick box and the first-time help tip (once; their atlases read once)"
+  "widget": 1613,
+  "api": 85,
+  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  }
 }

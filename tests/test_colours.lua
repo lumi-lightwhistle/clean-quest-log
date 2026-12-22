@@ -38,12 +38,16 @@ local OWN = { from = "slate", panel = "own", gold = "own", line = "own", btn = "
 -- Every object as the dump writes it, but by where it is on screen, not by its number and its parent's (a button's own
 -- art is made as a look first needs it, so the numbers differ); a colour's missing alpha written out. Returns
 -- { line = how many }.
-local function objects(title)
+local function objects(ns, title)
 	local out, i = {}, 0
+	local off = {} -- a list row not drawn is filled afresh as it next is: its words are of the last one it drew
+	for _, row in ipairs(ns.F.rows) do
+		off[row] = not row:IsShown() or nil
+	end
 	for l in GOLDEN.Dump(title):gmatch("[^\n]+") do
 		local f = WOW.frames[i]
 		i = i + 1
-		if f and f._text ~= "" and (f._shown or f._kind ~= "FontString") then -- words not shown are written as they next are
+		if f and f._text ~= "" and (f._kind ~= "FontString" or f._shown and not off[f:GetParent()]) then -- words not shown are written as they next are
 			l = (l .. " "):gsub("^%d+ ", ""):gsub(" parent=%S+", ""):gsub(" points=%S+", ""):gsub("#%d+", "#")
 			for _, key in ipairs({ "color", "vertex", "colortex" }) do
 				l = l:gsub("( " .. key .. "=[^, ]+,[^, ]+,[^, ]+) ", "%1,1 ")
@@ -102,7 +106,7 @@ local function check(state, key, db)
 		if AFTER[state] then
 			AFTER[state](ns)
 		end
-		return objects(key)
+		return objects(ns, key)
 	end
 	local ns = fresh(state, live)
 	ns.SetLook(key)
@@ -260,7 +264,7 @@ T.test("quest names: the game's colours, or softer ones that say the same", func
 	end
 end)
 
-T.test("level only and one gold: the name cream or gold, its [level] coloured inside it; ready ones green, selected white",
+T.test("level only and one gold: the name cream or gold, its [level] in the quest's colour, whole; ready ones green",
 	function()
 	local ns = fresh("6184-drawer-open", {})
 	local Logic = ns.Logic
@@ -285,21 +289,22 @@ T.test("level only and one gold: the name cream or gold, its [level] coloured in
 		end)
 		T.eq(rgb({ row.title:GetTextColor() }), rgb(t[2]), t[1] .. ": the name")
 		local r, g, b = ns.QuestLevelRGB(q)
-		T.eq(row.title:GetText():match("^|c%x%x(%x+)%["), Logic.RGBHex({ r, g, b }), t[1] .. ": the level's colour")
-		T.ok(row.title:GetText():match("%]|r"), "and no further")
+		T.eq(rgb({ row.level:GetTextColor() }), rgb({ r, g, b }), t[1] .. ": the level's colour")
+		T.eq(select(4, row.level:GetTextColor()), 1, "at full strength: it alone says the quest's colour")
 		local ready = rowOf(function(p)
 			return p.ready and p.id ~= ns.S.sel
 		end)
 		if ready then
 			T.eq(rgb({ ready.title:GetTextColor() }), rgb(ns.C.done), "ready: green")
-			T.ok(not ready.title:GetText():find("|c", 1, true), "whole")
+			T.eq(rgb({ ready.level:GetTextColor() }), rgb(ns.C.done), "its level too")
 		end
 	end
 	ns.SetLook("classic")
 	row = rowOf(function(p)
 		return p.id == q.id
 	end)
-	T.ok(not row.title:GetText():find("|c", 1, true), "the game's colours: the title is all one")
+	T.eq(rgb({ row.level:GetTextColor() }), rgb({ row.title:GetTextColor() }), "the game's colours: the row is all one")
+	T.eq(select(4, row.level:GetTextColor()), ns.Layout.quest.level.a, "its level a little fainter")
 end)
 
 ----------------------------------------

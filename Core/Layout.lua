@@ -101,15 +101,7 @@ local L = {
 	barFade = { inT = 0.4 },
 	-- The game's "Dungeon" / "Raid" swirl is drawn this many times its box, centred (its art fills 75 % of the atlas).
 	swirl = 1.4,
-	-- The zone's name, its count `countGap` after it (15 Dec 2026: no rule between them).
-	zone = { padL = 8, icon = { w = 14.4, h = 13.9 }, gap = 4, padR = 12, countFont = TY.small, countGap = 6 },
-	-- Quest rows `padL` in: their icon's centre half way from the fold button's to a ring left-aligned with the zone's
-	-- name (15 Dec 2026). ready: the slot: the quest icon (UI/List/RowFocus.lua); `box`: the tick box ending the row,
-	-- `padR` before its end (the tick just clear of the hover bar), the right text, type icons and chain before it,
-	-- `box.gap` apart.
-	quest = { padL = 17.1, ready = { w = 14.4, gap = 4 }, chain = 13, padR = 0.5, icons = { size = 13, gap = 3 },
-		right = { font = TY.body },
-		poi = { ring = 14, art = 1.6, glow = 3.2, glowA = 0.5 }, box = { w = 14, tick = 17, gap = 4, hit = 4 } },
+	-- The rows themselves (L.zone, L.quest): Core/Layout/List.lua.
 
 ----------------------------------------
 -- Page: the panes, a reward plate, Read aloud, the turn-in line, ink rules, drop cap

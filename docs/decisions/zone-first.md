@@ -13,7 +13,7 @@ just don't think we should change the font sizes."
 Built: where you stand, not the map's zone (the town's heading, then the zone's). The headings that are yours go
 first, the rest in the game's own order. No quests there: your zone's heading with "No quests here" (not while
 searching or on Ready). The panel's rows at the list's own font and size; its name gold, "You are here" with the map's
-arrow at the heading's end. A zone change redraws an open list at once.
+arrow at the heading's end (before the count since round 44). A zone change redraws an open list at once.
 
 ## The second round (41b)
 The user asked for "an option to easily turn this on and off from the quest view", "a slight gradient of yellow, as a

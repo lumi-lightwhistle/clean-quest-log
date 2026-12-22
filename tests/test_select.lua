@@ -1,4 +1,4 @@
--- select: Up / Down, reveal offsets in whole rows, row and header clicks, the wheel, OpenQuest true / false (its zone
+-- select: Up / Down, the picked row revealed, row and header clicks, the wheel, OpenQuest true / false (its zone
 -- opened), and the search dropped as the log shuts, a quest opens or Back is taken (22 Dec 2026).
 local function open(sel, cdb)
 	T.MockLog()
@@ -34,11 +34,16 @@ local function visible(ns, id)
 	local L = ns.Layout
 	for n, r in ipairs(ns.rows) do
 		if r.kind == "quest" and r.q.id == id then
-			local top = (n - 1 - ns.S.offset) * L.row.h
+			local top = ns.ListKit.tops[n] - ns.S.listPos
 			return top >= 0 and top + L.row.h <= L.ls.h
 		end
 	end
 	return false
+end
+
+-- The furthest the list scrolls: its last row, the room under it, less what shows.
+local function lastPos(ns)
+	return ns.ListKit.foot + ns.Layout.listPad.foot - ns.Layout.ls.h
 end
 
 T.test("Up and Down step through quest rows, skipping headers, and stop at the ends", function()
@@ -59,76 +64,88 @@ T.test("Up and Down step through quest rows, skipping headers, and stop at the e
 	T.eq(ns.S.sel, last, "stays on the last quest")
 end)
 
-T.test("moves keep the selected row in view, scrolling by whole rows", function()
+T.test("moves keep the selected row in view", function()
 	local ns = open(7261)
-	T.eq(ns.S.offset, 0)
+	T.eq(ns.S.listPos, 0)
 	for _ = 1, 40 do
 		ns.MoveSelection(1)
-		T.eq(ns.S.offset % 1, 0, "offset in whole rows")
 		T.ok(visible(ns, ns.S.sel), "the selected row is in view")
 		T.ok(rowFor(ns, ns.S.sel) ~= nil, "and drawn")
 	end
-	local deepest = ns.S.offset
-	T.ok(deepest > 0, "the list scrolled")
-	T.eq(deepest, ns.Logic.MaxOffset(#ns.rows, ns.Layout.ls.h, 18), "the last quest puts the list at its end")
+	T.ok(ns.S.listPos > 0, "the list scrolled")
+	T.near(ns.S.listPos, lastPos(ns), 1e-6, "the last quest puts the list at its end")
 	for _ = 1, 40 do
 		ns.MoveSelection(-1)
 		T.ok(visible(ns, ns.S.sel))
 	end
 	T.eq(ns.S.sel, 7261)
-	T.eq(ns.S.offset, 0, "the first quest clear of the top fade: the list at its top, its header with it")
+	T.near(ns.S.listPos, 0, 1e-6, "the first quest clear of the top fade: the list at its top, its header with it")
 end)
 
--- The pool is a ring (C8): the row drawing list index offset + 1 is the top one, wherever it sits in F.rows.
-local function topRow(ns)
-	for _, row in ipairs(ns.F.rows) do
-		if row.idx == ns.S.offset + 1 then
-			return row
-		end
-	end
-end
-
-T.test("the drawn rows are the rows at the offset; the wheel glides three rows and clamps", function()
+-- A zone's heading is taller than a quest's row and has room over it (round 44 part 4): the rows are placed by
+-- Logic.RowTops, checked here on their own by adding up what is over each. The pool is a ring (C8): a row draws
+-- rows[its index], wherever it sits in F.rows.
+T.test("the drawn rows each at its place, every one in view drawn; the wheel glides three quest rows and clamps", function()
 	local ns = open(7261)
-	local area = ns.F.list
-	local y1 = topRow(ns):GetTop()
+	local L, area, S = ns.Layout, ns.F.list, ns.S
+	local function placed(what)
+		local by = {}
+		for _, row in ipairs(ns.F.rows) do
+			if row:IsShown() then
+				T.ok(row.data == ns.rows[row.idx], what .. ": a shown row draws rows[its index]")
+				by[row.idx] = row
+			end
+		end
+		local _, top = WOW.AbsRect(ns.F.listArea)
+		local y, zones = L.listPad.top, 0
+		for n, r in ipairs(ns.rows) do
+			local zone = r.kind == "zone"
+			if zone then
+				zones = zones + 1
+				y = y + (n > 1 and L.zone.above or 0)
+			end
+			local h = zone and L.zone.h or L.row.h
+			local row = by[n]
+			if y + h > S.listPos and y < S.listPos + L.ls.h then
+				T.ok(row, what .. ": row " .. n .. " in view, drawn")
+			end
+			if row then
+				local _, t, _, b = WOW.AbsRect(row)
+				T.near(t, top - ns.U(y - S.listPos), 0.001, what .. ": row " .. n .. " at its place")
+				T.near(t - b, ns.U(h), 0.001, what .. ": as high as its kind")
+			end
+			y = y + h
+		end
+		T.ok(zones > 3, "fixture: headings among them")
+	end
+	placed("at the top")
 	WOW.RunScript(area, "OnMouseWheel", -1)
 	WOW.NextFrame()
 	WOW.NextFrame()
-	T.eq(ns.S.offset, 0, "a frame into the glide: still on the first row")
-	T.ok(ns.S.frac > 0 and ns.S.frac < 18, "lifted by part of a row")
-	T.near(topRow(ns):GetTop(), y1 + ns.U(ns.S.frac), 0.001, "the rows ride up by that part")
+	T.ok(S.listPos > 0 and S.listPos < 54, "a frame into the glide")
+	placed("gliding")
 	WOW.Advance(1)
-	T.eq(ns.S.offset, 3)
-	T.eq(ns.S.frac, 0, "at rest on a whole row")
-	T.near(topRow(ns):GetTop(), y1, 0.001)
-	local need, shown = math.ceil(ns.Layout.ls.h / 18) + 1, 0
-	for _, row in ipairs(ns.F.rows) do
-		if row:IsShown() then
-			shown = shown + 1
-			local at = row.idx - ns.S.offset
-			T.ok(at >= 1 and at <= need and row.data == ns.rows[row.idx], "a shown row draws rows[its index]")
-			T.near(row:GetTop(), y1 - ns.U((at - 1) * 18), 0.001, "at its place")
-		end
-	end
-	T.eq(shown, math.min(need, #ns.rows - ns.S.offset), "only the rows that can show")
+	T.near(S.listPos, 54, 1e-9, "three quest rows")
+	placed("a notch down")
 	for _ = 1, 50 do
 		WOW.RunScript(area, "OnMouseWheel", -1)
+		WOW.Advance(0.05)
+		placed("on the way")
 	end
 	WOW.Advance(1)
-	T.eq(ns.S.offset, ns.Logic.MaxOffset(#ns.rows, ns.Layout.ls.h, 18))
+	T.near(S.listPos, lastPos(ns), 1e-6, "clamped at the end")
+	placed("at the end")
 	for _ = 1, 50 do
 		WOW.RunScript(area, "OnMouseWheel", 1)
 	end
 	WOW.Advance(1)
-	T.eq(ns.S.offset, 0)
+	T.eq(S.listPos, 0)
 	WOW.RunScript(area, "OnMouseWheel", -1)
 	WOW.NextFrame()
 	ns.Reveal()
 	WOW.Advance(1)
-	T.eq(ns.S.offset, 0, "another move (a reveal) ends the glide")
-	T.eq(ns.S.frac, 0)
-	T.eq(ns.S.sel, 7261, "the wheel never changes the selection")
+	T.eq(S.listPos, 0, "another move (a reveal) ends the glide")
+	T.eq(S.sel, 7261, "the wheel never changes the selection")
 end)
 
 T.test("the wheel's glide takes 0.2 s, eased out, and notches during it add up (CQT's wheel)", function()
@@ -136,14 +153,12 @@ T.test("the wheel's glide takes 0.2 s, eased out, and notches during it add up (
 	local area = ns.F.list
 	WOW.RunScript(area, "OnMouseWheel", -1)
 	WOW.Advance(0.1)
-	local half = ns.S.offset * 18 + ns.S.frac
-	T.near(half, 54 * (1 - 0.5 ^ 3), 0.01, "half the time: 7/8 of the way (1 - (1 - t)^3)")
+	T.near(ns.S.listPos, 54 * (1 - 0.5 ^ 3), 0.01, "half the time: 7/8 of the way (1 - (1 - t)^3)")
 	WOW.RunScript(area, "OnMouseWheel", -1)
 	WOW.Advance(0.1)
-	T.ok(ns.S.offset * 18 + ns.S.frac < 108, "a new run from where it was to the combined target")
+	T.ok(ns.S.listPos < 108, "a new run from where it was to the combined target")
 	WOW.Advance(0.1)
-	T.eq(ns.S.offset, 6, "two notches: six rows")
-	T.eq(ns.S.frac, 0)
+	T.near(ns.S.listPos, 108, 1e-9, "two notches: six rows")
 end)
 
 T.test("the page and the chain pane glide as the list does: 0.2 s, eased out (the user, 13 Dec 2026)", function()
@@ -184,7 +199,8 @@ T.test("the thumb drags: the list follows the pointer directly, clamped; the dra
 	T.ok(grip:IsShown() and grip:IsMouseEnabled(), "a grip that takes the mouse under the thumb")
 	T.ok(F.listThumb.grip == grip, "laid over the thumb")
 	T.eq(grip:GetFrameLevel(), F.listArea:GetFrameLevel() + 4, "above the rows (area + 1)")
-	local H, total = ns.Layout.ls.h, #ns.rows * 18
+	local H = ns.Layout.ls.h
+	local total = lastPos(ns) + H
 	local th = math.max(ns.Layout.thumb.minH, H * H / total)
 	local scale = F.listArea:GetEffectiveScale()
 	local function pointer(units)
@@ -193,27 +209,26 @@ T.test("the thumb drags: the list follows the pointer directly, clamped; the dra
 	-- a glide under way, then the drag
 	WOW.RunScript(ns.F.list, "OnMouseWheel", -1)
 	WOW.NextFrame()
-	local at = S.offset * 18 + S.frac
+	local at = S.listPos
 	pointer(0)
 	WOW.RunScript(grip, "OnMouseDown", "LeftButton")
 	WOW.Advance(0.3)
-	T.near(S.offset * 18 + S.frac, at, 0.001, "the drag holds the list: the glide is over")
+	T.near(S.listPos, at, 0.001, "the drag holds the list: the glide is over")
 	pointer(10)
 	WOW.NextFrame()
-	T.near(S.offset * 18 + S.frac, at + 10 * (total - H) / (H - th), 0.001, "10 down the track")
+	T.near(S.listPos, at + 10 * (total - H) / (H - th), 0.001, "10 down the track")
 	T.near(grip:GetTop(), F.listArea:GetTop() - ns.U(10 + at / (total - H) * (H - th)), 0.001,
 		"the thumb stays under the pointer")
 	pointer(10000)
 	WOW.NextFrame()
-	T.eq(S.offset, ns.Logic.MaxOffset(#ns.rows, H, 18), "clamped at the end")
-	T.eq(S.frac, 0)
+	T.near(S.listPos, total - H, 1e-6, "clamped at the end")
 	pointer(-10000)
 	WOW.NextFrame()
-	T.eq(S.offset, 0, "and at the top")
+	T.eq(S.listPos, 0, "and at the top")
 	WOW.RunScript(grip, "OnMouseUp", "LeftButton")
 	pointer(50)
 	WOW.NextFrame()
-	T.eq(S.offset, 0, "released: the pointer no longer moves it")
+	T.eq(S.listPos, 0, "released: the pointer no longer moves it")
 	T.eq(S.sel, 7261, "the drag never changes the selection")
 end)
 
@@ -467,9 +482,9 @@ end)
 T.test("search: the list goes to the top; clearing it reveals the selection", function()
 	local ns = open(7261)
 	ns.SelectQuest(5082)
-	T.ok(ns.S.offset > 0)
+	T.ok(ns.S.listPos > 0)
 	ns.F.search:SetText("the")
-	T.eq(ns.S.offset, 0, "a search starts at the top")
+	T.eq(ns.S.listPos, 0, "a search starts at the top")
 	ns.F.search:SetText("")
 	T.ok(visible(ns, 5082), "no search: the selected row is revealed")
 	T.eq(#drawn(ns) > 0, true)
@@ -695,7 +710,7 @@ T.test("Show on map selects the quest; Show quest chain also opens its chain", f
 	local ns = T.Load({ cdb = { selected = 6184, drawerWant = false } })
 	ns.Show()
 	ns.SelectQuest(6184)
-	ns.S.offset, ns.S.frac = 0, 0 -- the list's top (Map mode's list is short)
+	ns.S.listPos = 0 -- the list's top (Map mode's list is short)
 	ns.RenderList()
 	local id
 	for _, row in ipairs(ns.F.rows) do

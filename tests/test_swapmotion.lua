@@ -364,7 +364,7 @@ end)
 -- as drawn and the window hiding mid-press leaves nothing behind (the title moved, the tint squeezed).
 T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops it", function()
 	local ns = open()
-	local k, P = ns.Layout.k, ns.Layout.mm.swapMotion.tint.press
+	local k, P = ns.Layout.k, ns.Layout.rowLight.press
 	local row = otherRow(ns)
 	local _, _, _, x0, y0 = row.title:GetPoint(1)
 	WOW.mouseOver[row] = true
@@ -372,7 +372,7 @@ T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops
 	WOW.RunScript(row, "OnMouseDown", "LeftButton")
 	ns.RenderList()
 	local g = row.hover._calls.SetGradient
-	T.ok(row.hover:IsShown() and g and math.abs(g[2].a - P[1]) < 1e-6, "still the press's deeper tint")
+	T.ok(row.hover:IsShown() and g and math.abs(g[3].a - P[1]) < 1e-6, "still the press's deeper tint")
 	T.ok(row.hover.squeeze.hold:IsPlaying(), "still squeezed")
 	local _, _, _, x1 = row.title:GetPoint(1)
 	T.near((x1 - x0) / k, 1, TOL, "the title still in")

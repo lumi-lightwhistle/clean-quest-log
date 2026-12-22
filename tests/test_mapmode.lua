@@ -113,9 +113,7 @@ T.test("no game map: the slot says so, our crumbs; the turn-in line turns the pl
 	local F = ns.F
 	T.ok(F.mmMap.note:IsShown(), "the note")
 	T.eq(F.mmMap.note:GetText(), "The game's map can't open here.")
-	local text = F.mmBand.text:GetText()
-	T.eq(text:sub(1, 5), "World", "the crumbs start at World")
-	T.ok(text:find(F.mapCtx.zName, 1, true), "and end at the zone")
+	T.ok(F.mmPath:IsVisible(), "our path (tests/test_path.lua)")
 	ns.PickTurnin()
 	T.eq(ns.S.obj, "end")
 	T.eq(CleanQuestLogCharDB.drawerWant, false, "the chain's drawer shut (the user, 14 Dec)")
@@ -202,9 +200,9 @@ T.test("Blizzard's map docked: opened by the game windowed with no quest panel, 
 	T.eq(w.BorderFrame:IsShown() or w.BorderFrame.Bg:IsShown() or w.SidePanelToggle:IsShown(), false, "its border hidden")
 	T.eq(select(2, w.NavBar:GetPoint(1)), F.mmCrumbSlot, "Blizzard's crumbs in our band")
 	T.near(w.NavBar:GetScale(), ns.Layout.mm.crumb.scale, 1e-6, "at the band's scale")
-	T.eq(w.NavBar.InsetBorderBottom:IsShown() or w.NavBar.InsetBorderLeft:IsShown(), false, "the bar alone: no bezel")
-	T.eq(w.NavBar.bg:IsShown() or w.NavBar.overlay:IsShown(), false, "the crumbs alone: no background or overlay")
-	T.eq(F.mmNav and F.mmNav:IsShown() or F.mmBand.text:IsShown(), false, "ours hidden")
+	T.eq(w.NavBar:GetAlpha(), 0, "clear: our path is what shows (UI/Frame/MapPath.lua)")
+	T.ok(w.NavBar:IsShown(), "its clicks the game's")
+	T.ok(F.mmPath:IsVisible(), "our path under it")
 	T.eq(F.mmMap.note:IsShown(), false)
 	T.eq(w.opens[2].ui ~= AZ_UI and w.opens[3].ui, AZ_UI, "set afresh from another map")
 	T.eq(#w.zooms, 0, "never zoomed from here (it would taint the canvas)")
@@ -575,8 +573,7 @@ T.test("the dock follows: the game's panel layout moving it, a pick, combat, shu
 	end
 	T.near(w:GetWidth(), 1703, TOL, "the game's size")
 	T.eq(w.NavBar:GetScale(), 1, "its crumbs at their own scale")
-	T.ok(w.NavBar.InsetBorderBottom:IsShown() and w.NavBar.InsetBorderRight:IsShown(), "its bezel back")
-	T.ok(w.NavBar.bg:IsShown() and w.NavBar.overlay:IsShown(), "its background and overlay back")
+	T.eq(w.NavBar:GetAlpha(), 1, "and seen again")
 	T.eq(ns.frame:IsShown(), false)
 	T.ok(w:IsShown(), "the game's big map")
 	T.eq(w:GetFrameStrata(), "MEDIUM")
@@ -1269,9 +1266,9 @@ T.test("the player's map: up to a parent with art; none (an instance here), the 
 -- UI/Frame/MapDockSolid.lua. The fader (T.FakeMap's stand-in) is never called by the add-on and the map's alpha never
 -- written by it: the map's frame buffer off and its frames ignoring its alpha while docked, as they were once released.
 ----------------------------------------
--- The map's drawn alpha, as the player sees it: its canvas, its crumbs, its parked quest panel.
+-- The map's drawn alpha, as the player sees it: its canvas's.
 local function drawn(w)
-	return WOW.DrawnAlpha(w.ScrollContainer), WOW.DrawnAlpha(w.NavBar)
+	return WOW.DrawnAlpha(w.ScrollContainer)
 end
 
 T.test("walking while docked: the map drawn solid, the fader's alpha and mapFade untouched; standing, the same",
@@ -1279,9 +1276,7 @@ T.test("walking while docked: the map drawn solid, the fader's alpha and mapFade
 		local ns, w = dockOpen()
 		w.walk(true)
 		T.eq(w:GetAlpha(), 0.5, "the fader still sets the map's alpha (never written from here)")
-		local canvas, crumbs = drawn(w)
-		T.eq(canvas, 1, "the canvas drawn solid")
-		T.eq(crumbs, 1, "its crumbs too")
+		T.eq(drawn(w), 1, "the canvas drawn solid")
 		T.eq(WOW.DrawnAlpha(QuestMapFrame), 1, "and every frame of the map's")
 		T.eq(w:IsFrameBuffer(), false, "its frame buffer off while docked")
 		w.walk(false)

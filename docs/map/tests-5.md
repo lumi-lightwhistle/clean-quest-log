@@ -28,46 +28,46 @@ mapchoice: the map-icons question (App/MapChoice.lua, Settings/MapChoice.lua, UI
 - L492 the cards ping as the docked map would on that map: Questie's icons soft in their crowd, the game's pin bold
 - L532 the shots are in the add-on at the size the layout says (1.8 px a unit)
 
-### tests/test_mapmode.lua (1380 lines, 37 tests)
+### tests/test_mapmode.lua (1375 lines, 37 tests)
 mapmode (MM1, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): the window's one layout (Lumi's mode went 14 Dec 2026). The boxes (the map 697 x 465, Blizzard's
   windowed canvas, flush with the frame, the panel 330 holding the list or the quest's page, mirrored), the window as built (title, the...
 - L45 the boxes: the map, its band, the panel stacked; mirrored
 - L76 the window as built: the title, the map's place, the panel; the lock only moves; the side live
 - L111 no game map: the slot says so, our crumbs; the turn-in line turns the place and shuts the chain
-- L124 the settings window: List side, right by default; Left mirrors the window at once
-- L137 maximise: the game opens its world map full screen on the zone shown, its own way
-- L156 the side saved across a login; unknown values, an old save's mode and split dropped
-- L184 Blizzard's map docked: opened by the game windowed with no quest panel, the canvas over the slot
-- L213 the refresh's in-between map: never a map the client hasn't (Forever has no cosmic map, 946)
-- L228 D.Points: a frame's anchors, every one, as it has them (kept to put the map and its parked frames back)
-- L245 the settings window's scale in combat: the locked map waits, then fits the new scale once combat ends
-- L299 a map locked in combat: the window opens without it, a note says so; docked once combat ends; none refused
-- L322 a map locked in combat: shut there, it stays put; once combat ends it goes back (and shuts); none refused
-- L376 a map locked in combat, the window waiting: no open of ours in combat, whatever redraws; it joins after
-- L414 a map locked in combat: the window back after the game shut it opens without it; our open's map goes with us
-- L452 opened in combat, the map not locked: no open of ours till combat ends, nothing refused; the map joins then
-- L525 the dock follows: the game's panel layout moving it, a pick, combat, shut by the game, M, Esc
-- L622 one stack: the window, the docked map and the layer over it, in one strata, raised together
-- L685 Esc closes the window and the docked map as one piece, from Swap's page too
-- L719 the dock: a request's quest panel parked while docked, closing in combat, no map in time
-- L839 set once: every open sets the map once (ours) when the game's view fits; a new Scale or art too; stale, afresh
-- L947 [built] ("set once: a zoomed and panned reopen gives the old path's view and release
-- L977 set once: a map whose least zoom overflows the slot (minScale above 1), at 80%: the old path's view
-- L991 set once: a zoom or pan still on its way when the map docks: set afresh
-- L1006 set once: the game's view unreadable (a field gone): the full refresh, no error; a maximised map as before
-- L1041 the map at the window's scale while docked (110%), its own again when put back; in combat once combat ends
-- L1068 docked from the full-screen map, the game shrinking it (for its quest panel) is noted, and it stays docked
-- L1086 an early maximise or quick reopen cannot cancel the next map
-- L1098 a full map already docked keeps the browsed zone and rebuilds its zoom for the big canvas
-- L1116 the window shut while the game opens its map: shut again as it shows, not docked, no watch left
-- L1160 opened on the list: the player's map, one set (ours); a page's quest turns it; Back turns it back
-- L1192 closed on the list: reopened on the player's map, wherever the map was left or the player went
-- L1217 closed on the list, a tracker's click opens a quest: its map alone, as from its page
-- L1233 the player's map: up to a parent with art; none (an instance here), the game's own pick; already shown, taken
-- L1277 walking while docked: the map drawn solid, the fader's alpha and mapFade untouched; standing, the same
-- L1297 released, the game's fade at once: the window shut then M, Blizzard's maximise, a close in combat
-- L1347 a map shown faded when the window takes it: solid at once; frames ignoring its alpha already stay so
-- L1365 put away and back (D.Cycle, a pick's Quest Objectives): the game's own while shut, solid again once docked
+- L122 the settings window: List side, right by default; Left mirrors the window at once
+- L135 maximise: the game opens its world map full screen on the zone shown, its own way
+- L154 the side saved across a login; unknown values, an old save's mode and split dropped
+- L182 Blizzard's map docked: opened by the game windowed with no quest panel, the canvas over the slot
+- L211 the refresh's in-between map: never a map the client hasn't (Forever has no cosmic map, 946)
+- L226 D.Points: a frame's anchors, every one, as it has them (kept to put the map and its parked frames back)
+- L243 the settings window's scale in combat: the locked map waits, then fits the new scale once combat ends
+- L297 a map locked in combat: the window opens without it, a note says so; docked once combat ends; none refused
+- L320 a map locked in combat: shut there, it stays put; once combat ends it goes back (and shuts); none refused
+- L374 a map locked in combat, the window waiting: no open of ours in combat, whatever redraws; it joins after
+- L412 a map locked in combat: the window back after the game shut it opens without it; our open's map goes with us
+- L450 opened in combat, the map not locked: no open of ours till combat ends, nothing refused; the map joins then
+- L523 the dock follows: the game's panel layout moving it, a pick, combat, shut by the game, M, Esc
+- L619 one stack: the window, the docked map and the layer over it, in one strata, raised together
+- L682 Esc closes the window and the docked map as one piece, from Swap's page too
+- L716 the dock: a request's quest panel parked while docked, closing in combat, no map in time
+- L836 set once: every open sets the map once (ours) when the game's view fits; a new Scale or art too; stale, afresh
+- L944 [built] ("set once: a zoomed and panned reopen gives the old path's view and release
+- L974 set once: a map whose least zoom overflows the slot (minScale above 1), at 80%: the old path's view
+- L988 set once: a zoom or pan still on its way when the map docks: set afresh
+- L1003 set once: the game's view unreadable (a field gone): the full refresh, no error; a maximised map as before
+- L1038 the map at the window's scale while docked (110%), its own again when put back; in combat once combat ends
+- L1065 docked from the full-screen map, the game shrinking it (for its quest panel) is noted, and it stays docked
+- L1083 an early maximise or quick reopen cannot cancel the next map
+- L1095 a full map already docked keeps the browsed zone and rebuilds its zoom for the big canvas
+- L1113 the window shut while the game opens its map: shut again as it shows, not docked, no watch left
+- L1157 opened on the list: the player's map, one set (ours); a page's quest turns it; Back turns it back
+- L1189 closed on the list: reopened on the player's map, wherever the map was left or the player went
+- L1214 closed on the list, a tracker's click opens a quest: its map alone, as from its page
+- L1230 the player's map: up to a parent with art; none (an instance here), the game's own pick; already shown, taken
+- L1274 walking while docked: the map drawn solid, the fader's alpha and mapFade untouched; standing, the same
+- L1292 released, the game's fade at once: the window shut then M, Blizzard's maximise, a close in combat
+- L1342 a map shown faded when the window takes it: solid at once; frames ignoring its alpha already stay so
+- L1360 put away and back (D.Cycle, a pick's Quest Objectives): the game's own while shut, solid again once docked
 
 ### tests/test_maprules.lua (122 lines, 5 tests)
 maprules: the quest's places, pure rules (build 3; UI/Drawer/Map/MapRules.lua): Questie's objectives matched to the log's goals, each objective's zone and

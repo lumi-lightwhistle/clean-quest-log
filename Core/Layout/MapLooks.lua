@@ -1,8 +1,25 @@
--- Clean Quest Log: Map mode's marks in layout units: the marks, the ping and Swap's motion (MM4). Part of ns.Layout, after Core/Layout/MapMode.lua (L.mm); split off to keep
+-- Clean Quest Log: the parts over Map mode's map in layout units: the world path's arrows, the marks, the ping and Swap's
+-- motion (MM4). Part of ns.Layout, after Core/Layout/MapMode.lua (L.mm); split off to keep
 -- each layout file under the size lint (CO4).
 local _, ns = ...
 
 local L = ns.Layout
+local TY = ns.Type
+local px = ns.Px
+
+----------------------------------------
+-- The world path's arrows over the map (UI/Frame/MapPath.lua; round 44 part 4, docs/decisions/header.md)
+----------------------------------------
+-- A step as high as the band's fill: a `notch` in its left side and as long a point (each `cut` of the art's width), which
+-- runs `past` its end; `line` on the point; `menu` its menu's arrow (`size` the art's square, `drop` under the middle,
+-- its `shade`); `lit` times as bright under the pointer. `bar`: Blizzard's nav bar in its own units (times L.mm.crumb.scale
+-- here): where a button's name starts, its menu's arrow from its end; the widths past the names: World's (at most
+-- `homeMax`, the next one `homeX` over it), a step's. `book`: the ring's middle in the band, how far the red is hidden
+-- (`r`), how far its shade reaches.
+L.mm.path = { notch = px(13), cut = 13 / 48, past = px(8), line = { x = -px(7), w = px(16) }, font = TY.small, lit = 1.22,
+	menu = { size = px(15), drop = px(1.5), a = 0.85, shade = px(1), shadeA = 0.6 },
+	bar = { text = 20, menu = 15.5, home = 50, homeMax = 128, homeX = -15, step = 53 },
+	book = { x = 19.2, y = -2.3, r = 29.55, shade = 35 } }
 
 ----------------------------------------
 -- Map mode's marks (MM4): the game's quest area and our glow on Blizzard's docked map
@@ -56,8 +73,6 @@ L.mm.ask = { title = 17, help = 12, gap = 10, card2 = { w = 300, h = 190 }, card
 		{ 66.22, 17.32 }, { 67.66, 16.62 }, { 67.74, 13.77 }, { 68.78, 15.15 }, { 69.05, 17.64 } } }
 
 -- Swap's open and back (UI/Frame/SwapMotion.lua, SwapPress.lua; the user's picks, 15 Dec 2026): seconds, units, shares
--- of the time (`seam`: of progress); tint = gradient left, right, plain, and for hover a white alpha
--- (RowInput's zone wash); squeezes `row`, `page`.
+-- of the time (`seam`: of progress); squeezes `row`, `page` (a pressed row's light: L.rowLight, Core/Layout/List.lua).
 L.mm.swapMotion = { open = 0.2, back = 0.8, dist = 30, turnMin = 0.35, seam = 0.35, sink = 1,
-	tint = { press = { 0.30, 0.06, 0.18 }, hover = { 0.19, 0.02, 0.12, 0.07 } }, row = 0.97, page = 0.985,
-	press = 0.09, holdFor = 600, give = 0.15, settle = 0.1 }
+	row = 0.97, page = 0.985, press = 0.09, holdFor = 600, give = 0.15, settle = 0.1 }

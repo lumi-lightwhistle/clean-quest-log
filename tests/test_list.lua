@@ -132,10 +132,11 @@ T.test("type letters, as Clean Quest Tracker's T.TypeLetter (tag IDs, then Elite
 	T.eq(L.RowTitle({ level = 58, tagID = 81, title = "Done", ready = true }, "Complete"), "[58D] Done (Complete)",
 		"a complete quest: the game's COMPLETE after the name, as CQT")
 	T.eq(L.RowTitle({ level = 58, title = "Done", ready = true }), "[58] Done (Complete)", "no string: English")
-	local name, tag = L.RowTitleParts({ level = 58, tagID = 81, title = "Done", ready = true }, "Complete")
-	T.eq(name, "[58D] Done", "in two parts: the name")
+	local level, name, tag = L.RowTitleParts({ level = 58, tagID = 81, title = "Done", ready = true }, "Complete")
+	T.eq(level, "[58D]", "in the row's parts: the level, in its own column (round 44)")
+	T.eq(name, "Done")
 	T.eq(tag, " (Complete)", "and the tag, drawn whole after the cut name (13 Dec 2026)")
-	T.eq(select(2, L.RowTitleParts({ level = 58, title = "Busy" })), "", "no tag until ready")
+	T.eq(select(3, L.RowTitleParts({ level = 58, title = "Busy" })), "", "no tag until ready")
 end)
 
 T.test("title colours, as CQT's: complete green, else the game's difficulty for the quest, else the level's", function()
@@ -164,7 +165,7 @@ T.test("title colours, as CQT's: complete green, else the game's difficulty for 
 	C_PlayerInfo, GetDifficultyColor = nil, nil
 end)
 
-T.test("moves and reveal in whole rows", function()
+T.test("moves, where each row lies, the first in view, and the reveal", function()
 	local ns, M = model()
 	local L = ns.Logic
 	local rows = L.Rows(M, S(), {})
@@ -172,10 +173,24 @@ T.test("moves and reveal in whole rows", function()
 	T.eq(L.Move(rows, order[1], -1), order[1], "clamped at the top")
 	T.eq(L.Move(rows, order[1], 1), order[2])
 	T.eq(L.Move(rows, order[#order], 1), order[#order], "clamped at the end")
-	T.eq(L.MaxOffset(56, 426), 33)
-	T.eq(L.Reveal(rows, order[#order], 0, 426), 33)
-	T.eq(L.Reveal(rows, order[1], 20, 426), 1)
-	T.eq(L.Reveal(rows, order[1], 20, 426, 18, 36), 0, "two rows kept clear above, as the fades want")
+	-- a zone's heading 20 high with 6 over it, a quest's row 18, 8 over the first
+	local G, z, q = { h = 20, above = 6 }, { kind = "zone" }, { kind = "quest" }
+	local tops, foot = L.RowTops({ z, q, q, z, q, { kind = "none" } }, G, 18, 8, 0, 0)
+	T.same(tops, { 8, 28, 46, 70, 90, 108 }, "room over every heading but the first")
+	T.eq(foot, 126, "the last one's end")
+	tops = L.RowTops({ z, q, z, q }, G, 18, 8, 2, 3)
+	T.same(tops, { 8, 28, 49, 69 }, "after your zone's block, its line's own room instead")
+	T.same({ L.RowTops({}, G, 18, 8, 0, 0) }, { {}, 8 }, "no rows")
+	T.eq(L.FirstRow({}, 0), 1, "no rows: the first")
+	T.eq(L.FirstRow({ 8, 28, 46 }, 0), 1, "over the first: the first")
+	T.eq(L.FirstRow({ 8, 28, 46 }, 27.9), 1)
+	T.eq(L.FirstRow({ 8, 28, 46 }, 28), 2)
+	T.eq(L.FirstRow({ 8, 28, 46 }, 900), 3, "past the last: the last")
+	T.eq(L.Reveal(100, 150, 168, 200, 36, 500), 100, "clear of both fades: left alone")
+	T.eq(L.Reveal(100, 120, 138, 200, 36, 500), 84, "in the top fade: down to its foot")
+	T.eq(L.Reveal(100, 280, 298, 200, 36, 500), 134, "in the foot's: up to it")
+	T.eq(L.Reveal(100, 10, 28, 200, 36, 500), 0, "never over the top")
+	T.eq(L.Reveal(100, 690, 708, 200, 36, 500), 500, "nor past the end")
 	T.eq(L.AfterAbandon({ 1, 2, 3 }, 2), 3)
 	T.eq(L.AfterAbandon({ 1, 2, 3 }, 3), 2)
 	T.eq(L.AfterAbandon({ 2 }, 2, { { id = 9 } }), 9)
@@ -221,48 +236,103 @@ T.test("the Ready tab: only quests ready to turn in, zones without one drop out,
 	T.eq(allOn, false)
 end)
 
--- The bug of 15 Dec 2026: the hover drew the quest's own colour at one alpha, so a yellow quest's hover added about
--- twice the light of a red one's (in game: +42 red +34 green over the row on "The Totem of Infliction", +41 red alone
--- on "Worgen in the Woods"). The tint is the quest's hue levelled to one brightness, so every hover is as strong.
-T.test("hover: every quest row's tint is equally bright, whatever the quest's colour", function()
+-- One warm light for every quest's row, its whole band (round 44 part 4; before it each quest's own hue): the picked
+-- quest's is fainter and gives way to it; a heading's is white.
+T.test("the light under a row: the whole band, one light for every quest, a heading's white; the pick's gives way", function()
 	T.MockLog()
-	WOW.player.level = 54 -- the top rows: complete (green), 56 yellow, 57 and 58 orange, and one at 60 (red)
-	for _, q in pairs(WOW.quests) do
-		if q.title == "The Name of the Beast" then
-			q.level = 60
-		end
-	end
 	local ns = T.Load()
 	ns.Show()
 	WOW.RunTimers()
-	local function luma(c)
-		return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+	local C, A = ns.C, ns.Layout.rowLight
+	local function lit(t, a, top, foot, what)
+		local g = t._calls.SetGradient -- (way, foot, top)
+		T.eq(g[1], "VERTICAL", what)
+		T.near(g[3].a, a[1], 1e-6, what .. ": its strength at the top")
+		T.near(g[2].a, a[2], 1e-6, what .. ": and at the foot")
+		T.same({ g[3].r, g[3].g, g[3].b, g[2].r, g[2].g, g[2].b }, { top[1], top[2], top[3], foot[1], foot[2], foot[3] },
+			what .. ": its colours")
+		T.same({ WOW.AbsRect(t) }, { WOW.AbsRect(t:GetParent()) }, what .. ": the whole band, edge to edge")
 	end
-	local seen, lit, first = {}, 0, nil
+	local quests, zones, pick = 0, 0, nil
 	for _, row in ipairs(ns.F.rows) do
 		local r = row:IsShown() and row.data
-		if r and r.kind == "quest" and r.q.id ~= ns.S.sel then
+		if r then
+			local isSel = r.kind == "quest" and r.q.id == ns.S.sel
+			T.eq(row.sel:IsShown(), isSel, "a light at rest under the picked quest alone")
 			WOW.RunScript(row, "OnEnter")
-			local g = row.hover._calls and row.hover._calls.SetGradient
-			T.ok(g and g[1] == "HORIZONTAL", "a gradient on " .. r.q.title)
-			local strength = luma(g[2]) * g[2].a
-			first = first or strength
-			T.near(strength, first, 0.002, "as bright as the first: " .. r.q.title)
-			T.near(g[3].a / g[2].a, 0.02 / 0.19, 0.002, "the fade")
-			T.same({ g[3].r, g[3].g, g[3].b }, { g[2].r, g[2].g, g[2].b }, "one colour")
-			seen[("%.2f,%.2f,%.2f"):format(ns.QuestTitleRGB(r.q))] = true
-			lit = lit + 1
+			T.ok(row.hover:IsShown(), "lit")
+			T.eq(row.sel:IsShown(), false, "one light at a time")
+			if r.kind == "zone" then
+				lit(row.hover, A.zone, C.white, C.white, "a heading")
+				zones = zones + 1
+			else
+				lit(row.hover, A.hot, C.rowTop, C.rowFoot, r.q.title)
+				quests = quests + 1
+			end
 			WOW.RunScript(row, "OnLeave")
+			T.eq(row.hover:IsShown(), false, "off it: out")
+			T.eq(row.sel:IsShown(), isSel, "the picked quest's back")
+			pick = isSel and row or pick
 		end
 	end
-	local colours = 0
-	for _ in pairs(seen) do
-		colours = colours + 1
+	T.ok(quests > 5 and zones > 1 and pick, "fixture: quests, headings and the picked quest")
+	lit(pick.sel, A.pick, C.rowTop, C.rowFoot, "the picked quest")
+	T.ok(A.pick[1] < A.hot[1] and A.hot[1] < A.press[1], "fainter than the pointer's, a press's deeper")
+	pick.hover.SetGradient = function()
+		error("no gradients")
 	end
-	T.ok(lit >= 5 and colours >= 4, ("%d rows, %d title colours"):format(lit, colours))
+	WOW.RunScript(pick, "OnEnter")
+	local a = select(4, pick.hover:GetVertexColor())
+	T.near(a, (A.hot[1] + A.hot[2]) / 2, 1e-9, "a client without gradients: a flat light, never solid")
+	WOW.RunScript(pick, "OnLeave")
 end)
 
-T.test("ns.Gradient: colour objects; else SetGradientAlpha; else false, and a row's hover goes flat", function()
+T.test("a row emptied under the pointer (a search) comes back at rest: its own colours, the picked quest's light", function()
+	T.MockLog()
+	local ns = T.Load({ cdb = { selected = 6804 } })
+	ns.Show()
+	WOW.RunTimers()
+	local function row(is)
+		for _, r in ipairs(ns.F.rows) do
+			if r:IsShown() and is(r.data) then
+				return r
+			end
+		end
+	end
+	local function under(is, check)
+		local r = row(is)
+		WOW.mouseOver[r] = true
+		WOW.RunScript(r, "OnEnter")
+		ns.SetSearch("zzzz")
+		WOW.mouseOver[r] = nil
+		WOW.RunScript(r, "OnLeave")
+		ns.SetSearch("")
+		check(row(is))
+	end
+	local function own(r)
+		local a, b, c = r.title:GetTextColor()
+		local x, y, z = ns.QuestTitleRGB(r.data.q)
+		T.near(a + b * 10 + c * 100, x + y * 10 + z * 100, 1e-6, "its title as at rest")
+	end
+	under(function(d)
+		return d.kind == "quest" and d.q.id == ns.S.sel
+	end, function(r)
+		own(r)
+		T.ok(r.sel:IsShown() and not r.hover:IsShown(), "the picked quest's light, not the pointer's")
+	end)
+	under(function(d)
+		return d.kind == "quest" and d.q.id ~= ns.S.sel
+	end, own)
+	under(function(d)
+		return d.kind == "zone"
+	end, function(r)
+		local white = ns.C.white
+		local a, b, c = r.name:GetTextColor()
+		T.ok(a ~= white[1] or b ~= white[2] or c ~= white[3], "a heading's name not left white")
+	end)
+end)
+
+T.test("ns.Gradient: colour objects; else SetGradientAlpha; else false", function()
 	T.MockLog()
 	local ns = T.Load()
 	ns.Show()
@@ -285,22 +355,6 @@ T.test("ns.Gradient: colour objects; else SetGradientAlpha; else false, and a ro
 	T.same(got, { "HORIZONTAL", 1, 2, 3, 4, 5, 6, 7, 8 }, "SetGradientAlpha: the same numbers")
 	t.SetGradientAlpha = nil
 	T.eq(ns.Gradient(t, "VERTICAL", 1, 2, 3, 4, 5, 6, 7, 8), false, "neither: false")
-	-- a caller's flat fallback: a row's hover tint without gradients
-	local row
-	for _, r in ipairs(ns.F.rows) do
-		if r:IsShown() and r.data and r.data.kind == "quest" and r.data.q.id ~= ns.S.sel then
-			row = r
-			break
-		end
-	end
-	row.hover.SetGradient = function()
-		error("no gradients")
-	end
-	WOW.RunScript(row, "OnEnter")
-	local c = row.hover._colorTex
-	T.near(c[4], ns.Layout.mm.swapMotion.tint.hover[3], 1e-6, "the hover flat, at its own alpha")
-	T.same({ c[1], c[2], c[3] }, { ns.QuestHoverRGB(row.data.q) }, "in the quest's hue")
-	WOW.RunScript(row, "OnLeave")
 end)
 
 -- A row's memo (K.MemoSame): every input of each kind of row, changed on its own, fills the row again; none changed,
@@ -527,7 +581,7 @@ T.test("parts: a row changing kind hides every part of the others, whatever it w
 	ns.SetSearch("no quest is called this")
 	WOW.RunTimers()
 	T.eq(zone.kind, "none", "the zone row is the no-match line now") -- the first row
-	for _, k in ipairs({ "tag", "chain", "sel", "icon", "name", "count", "title", "right" }) do
+	for _, k in ipairs({ "tag", "chain", "sel", "fold", "foldShade", "rule", "name", "count", "title", "level", "right" }) do
 		T.eq(zone[k]:IsShown(), false, k .. " hidden")
 	end
 end)
@@ -626,7 +680,7 @@ T.test("rows: walked through hover, redraws, the wheel, a fold and a press, they
 		WOW.RunScript(a, "OnLeave")
 		WOW.RunScript(F.list, "OnMouseWheel", 1)
 		WOW.Advance(0.5)
-		T.eq(ns.S.offset, 0, "back at the top")
+		T.eq(ns.S.listPos, 0, "back at the top")
 		-- fold a zone and open it again, with the pointer on it
 		local z = firstRow(ns, "zone")
 		WOW.mouseOver[z] = true
@@ -680,7 +734,7 @@ T.test("the list's foot fades while more rows lie below; none at its end or when
 		ns.DrawRows()
 	end
 	local up = F.listFadeTop
-	sized(#ns.rows * L.row.h + 10)
+	sized(ns.ListKit.foot + 1)
 	T.eq(fr:IsShown(), false, "the list fits")
 	T.eq(up:IsShown(), false)
 	sized(5 * L.row.h + 4)
@@ -753,10 +807,11 @@ T.test("a revealed pick sits clear of both fades, not in them", function()
 			break
 		end
 	end
-	ns.S.sel, ns.S.offset = id, 0
+	local top = ns.ListKit.tops[at]
+	ns.S.sel, ns.S.listPos = id, 0
 	ns.Reveal()
-	T.ok((at - ns.S.offset) * L.row.h <= L.ls.h - 2 * L.row.h, "the pick's foot is above the fade")
-	ns.S.offset = at - 1 -- the pick the first row shown
+	T.near(top + L.row.h - ns.S.listPos, L.ls.h - 2 * L.row.h, 1e-6, "the pick's foot at the foot fade's top")
+	ns.S.listPos = top -- the pick the first row shown
 	ns.Reveal()
-	T.ok((at - 1 - ns.S.offset) * L.row.h >= 2 * L.row.h, "the pick's top is below the top fade")
+	T.near(top - ns.S.listPos, 2 * L.row.h, 1e-6, "the pick's top at the top fade's foot")
 end)

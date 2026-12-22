@@ -22,6 +22,8 @@ Sources:
 - SurfGlow and SurfEdge.tga (the smooth panels' light and side shade), ButtonFace, ButtonRim, GlyphClose and GlyphMax.tga
   (the buttons in a look's own colours), ChipHalf and ChipAny (the settings' swatches) are computed here (round 44,
   docs/decisions/colours.md).
+- SoftBox*, SoftTick, FoldArrow (the list's box and arrow) and PathArrow, PathLine, PathShade (the path over the map) are
+  computed here (round 44 part 4, docs/decisions/list.md, header.md).
 - MapAskQuestie, MapAskBlizzard and MapAskBoth.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
   Blizzard only, both), cut 1:1 at 1.8 px a unit into tools/art-src/ask_*.png (the prototype round's crops).
@@ -528,6 +530,98 @@ def chevron(size=32):
     return down(np.dstack([np.ones_like(a)] * 3 + [a]))
 
 
+# The list's soft parts and the world path's arrows (round 44 part 4, 22 Dec 2026, docs/decisions/list.md, header.md), in
+# the approved picture's pixels. Only + - * / and square roots, which every processor rounds alike: no arctan2, cos, exp
+# or hypot (their last digit differs, and --check compares bytes).
+def ss_grid(wpx, hpx, w, h):
+    """x, y in picture pixels at the supersampled points of a w x h texture showing wpx x hpx of them."""
+    y, x = np.mgrid[0:h * SS, 0:w * SS] + 0.5
+    return x * (wpx / (w * SS)), y * (hpx / (h * SS))
+
+
+def round_box(x, y, half, r):
+    """Signed distance to a square of half-side `half` round (0, 0), its corners `r`; negative inside."""
+    qx, qy = np.abs(x) - (half - r), np.abs(y) - (half - r)
+    ox, oy = np.maximum(qx, 0), np.maximum(qy, 0)
+    return np.sqrt(ox * ox + oy * oy) + np.minimum(np.maximum(qx, qy), 0) - r
+
+
+def ease(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def white(a):
+    return down(np.dstack([np.ones_like(a)] * 3 + [a]))
+
+
+def soft_box(part, n=64):
+    """The tick box, 25 px with 7 px corners: "fill" (black: 36 %, a shade 2 px down and 4 px soft inside its top; 3/4 of
+    the texture), "edge" (its 1.4 px line, white, the same size) or "glow" (white, 9 px soft, outside it only; the
+    texture 47 px wide)."""
+    wide = 47.0 if part == "glow" else 25.0 * 4 / 3
+    x, y = ss_grid(wide, wide, n, n)
+    x, y = x - wide / 2, y - wide / 2
+    d = round_box(x, y, 12.5, 7.0)
+    if part == "edge":
+        return white(((d <= 0) & (d > -1.4)).astype(np.float64))
+    if part == "glow":
+        return white((d > 0) * (1 - ease((d + 9.0) / 18.0)))
+    shade = ease((round_box(x, y - 2.0, 12.5, 7.0) + 4.0) / 8.0)
+    a = (d <= 0) * (1 - (1 - 0.36) * (1 - 0.65 * shade))
+    return down(np.dstack([np.zeros_like(a)] * 3 + [a]))
+
+
+def soft_tick(n=32):
+    """The box's tick: two 3.6 strokes of a 20-wide square with round ends, white."""
+    x, y = ss_grid(20.0, 20.0, n, n)
+
+    def stroke(x0, y0, x1, y1):
+        dx, dy = x1 - x0, y1 - y0
+        t = np.clip(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+        px, py = x - x0 - t * dx, y - y0 - t * dy
+        return px * px + py * py <= 1.8 * 1.8
+
+    return white((stroke(3.6, 10.8, 7.9, 15.2) | stroke(7.9, 15.2, 16.6, 5.2)).astype(np.float64))
+
+
+def fold_arrow(n=32):
+    """The soft arrow of a zone's heading and the path's menus: a solid triangle pointing down, 13 x 8 of a 20-wide
+    square, white."""
+    x, y = ss_grid(20.0, 20.0, n, n)
+    half = 6.5 * (14.5 - y) / 8.0  # half its width at this height
+    return white(((y >= 6.5) & (np.abs(x - 10.0) <= half)).astype(np.float64))
+
+
+def path_arrow(n=64):
+    """A step of the world path, 48 px square: a 13 px notch in its left side, a 13 px point at its right (each cut from it
+    by texture coordinates, the middle stretched between), grey: full at the top, 0.745 at 48 %, 0.525 at the foot (the
+    picture's red, brown and gold all darken so); tinted."""
+    x, y = ss_grid(48.0, 48.0, n, n)
+    side = 13.0 * (1 - np.abs(y - 24.0) / 24.0)  # how far in the notch is, and the point out, at this height
+    a = ((x >= side) & (x <= 35.0 + side)).astype(np.float64)
+    g = np.interp(y / 48.0, [0.0, 0.48, 1.0], [1.0, 0.745, 0.525])
+    return down(np.dstack([g, g, g, a]))
+
+
+def path_line(w=32, h=64):
+    """The line on a step's point, 16 x 48 px: 1.5 px at 72 % (white, tinted) on a black 3.4 px one at 45 %."""
+    x, y = ss_grid(16.0, 48.0, w, h)
+    off = np.abs(x - 1.5 - 13.0 * (1 - np.abs(y - 24.0) / 24.0)) * (24.0 / np.sqrt(24.0 * 24.0 + 13.0 * 13.0))
+    line, dark = (off <= 0.75) * 0.72, (off <= 1.7) * 0.45
+    a = line + dark * (1 - line)
+    g = np.where(a > 0, line / np.maximum(a, 1e-6), 0.0)
+    return down(np.dstack([g, g, g, a]))
+
+
+def path_shade(n=64):
+    """The shade the book's ring casts on the path's red, 126 px across: 42 % to 53 px out, gone at 63. Black."""
+    x, y = ss_grid(126.0, 126.0, n, n)
+    x, y = x - 63.0, y - 63.0
+    a = 0.42 * np.clip((63.0 - np.sqrt(x * x + y * y)) / 10.0, 0, 1)
+    return down(np.dstack([np.zeros_like(a)] * 3 + [a]))
+
+
 def medal_ring(n=64):
     """Codex's bronze medallion ring (tools/art-src/medal_ring.png), averaged down to n px; the icon shows through its
     clear centre."""
@@ -707,6 +801,14 @@ TEXTURES = {
     "GlyphUnlock": (lambda: lock_glyph(True), 64, 64),
     "SoftShadow": (soft_shadow, 32, 32),
     "Chevron": (chevron, 32, 32),
+    "SoftBox": (lambda: soft_box("fill"), 64, 64),
+    "SoftBoxEdge": (lambda: soft_box("edge"), 64, 64),
+    "SoftBoxGlow": (lambda: soft_box("glow"), 64, 64),
+    "SoftTick": (soft_tick, 32, 32),
+    "FoldArrow": (fold_arrow, 32, 32),
+    "PathArrow": (path_arrow, 64, 64),
+    "PathLine": (path_line, 32, 64),
+    "PathShade": (path_shade, 64, 64),
     "MedalRing": (medal_ring, 64, 64),
     "CountBadge": (count_badge, 64, 64),
     "MapAskQuestie": (lambda: shot("ask_questie"), 540, 342),

@@ -7,24 +7,34 @@ the page's rewards in layout units (ns.Layout.rw): the medallions, the items' sl
   Core/Layout.lua; split off to keep each layout file under the size lint.
 - **The rewards (UI/Page/PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua)** L10
 
+## Core/Layout/List.lua (50 lines)
+the quest list's rows in layout units: a zone's heading, a quest's row, the soft box and arrow on them, the light under them. Part of ns.Layout, after
+  Core/Layout.lua. The approved picture ("Quest log polish", round 44 part 4, 22 Dec 2026): docs/decisions/list.md.
+- **The room round the rows** L11
+- **A zone's heading** L18
+- **A quest's row** L28
+- **The soft box (UI/List/RowArt.lua)** L38
+- **The light under a row, the whole band edge to edge** L47
+
 ## Core/Layout/Drawer.lua (96 lines)
 the quest chain's boxes in layout units: its header on the page and its panel over the map (the approved "Quest log polish" picture, round 44 part 2, 22 Dec
   2026: docs/decisions/chain-panel.md); part of ns.Layout (Core/Layout.lua).
 - **The quest chain's header on the page (UI/Page/PageChain.lua) and the panel's title** L11
 - **The chain panel** L33
 
-## Core/Layout/MapMode.lua (208 lines)
+## Core/Layout/MapMode.lua (207 lines)
 Map mode's boxes in layout units, and L.SetMapLayout, which lays the window's boxes out as Map mode (Blizzard's map beside a 330 panel: the list, or the picked
   quest's page in its place), the window's one layout. Part of ns.Layout (Core/Layout.lua). The playground:...
 - **Map mode's boxes** L10
-- **Where Map mode puts things** L74: copy L80, placePanel L92
-- **Map mode's quest chain box (UI/Frame/MapChain.lua)** L125: L.MapChainBox L129, L.PlaceMapChain L142, L.SetMapLayout L154 (inner: widths L165), L.SetSwap
-  L190, L.MapHideBox L201
+- **Where Map mode puts things** L73: copy L79, placePanel L91
+- **Map mode's quest chain box (UI/Frame/MapChain.lua)** L124: L.MapChainBox L128, L.PlaceMapChain L141, L.SetMapLayout L153 (inner: widths L164), L.SetSwap
+  L189, L.MapHideBox L200
 
-## Core/Layout/MapLooks.lua (63 lines)
-Map mode's marks in layout units: the marks, the ping and Swap's motion (MM4). Part of ns.Layout, after Core/Layout/MapMode.lua (L.mm); split off to keep each
-  layout file under the size lint (CO4).
-- **Map mode's marks (MM4)** L8
+## Core/Layout/MapLooks.lua (78 lines)
+the parts over Map mode's map in layout units: the world path's arrows, the marks, the ping and Swap's motion (MM4). Part of ns.Layout, after
+  Core/Layout/MapMode.lua (L.mm); split off to keep each layout file under the size lint (CO4).
+- **The world path's arrows over the map (UI/Frame/MapPath.lua; round 44 part 4,...** L11
+- **Map mode's marks (MM4)** L25
 
 ## Core/Layout/Settings.lua (85 lines)
 the settings window's boxes in layout units (Clean Quest Tracker's own numbers, its UI/Options.lua, with a tighter side column so nine pages and a page's

@@ -247,14 +247,15 @@ T.test("each switch re-applies only what it touches; no change, no work; a hidde
 ----------------------------------------
 -- Always on (their switches went 17 Dec 2026)
 ----------------------------------------
-T.test("Row light: the picked band in the quest's colour, a white title; the quest's hue on hover; the page fades",
+T.test("Row light: the picked quest softly lit in its own colour; brighter words on hover; the page fades",
 	function()
 		local ns = open(92069)
 		local row = rowFor(ns, 92069)
 		local qc = ("%.3f,%.3f,%.3f"):format(ns.QuestRGB(row.data.q.level))
-		T.eq(rgb(row.sel), qc, "the band in the quest's colour")
-		T.eq(rgb(row.title, "GetTextColor"), "1.000,1.000,1.000", "white title")
-		-- hover: the quest's colour and a brighter title; zone names turn white
+		T.ok(row.sel:IsShown(), "the picked quest's light")
+		T.eq(rgb(row.title, "GetTextColor"), qc, "its title in its own colour (round 44)")
+		T.eq(rgb(row.level, "GetTextColor"), qc, "its level too")
+		-- hover: a brighter title; zone names turn white
 		local other = rowFor(ns, 3509)
 		local oc = { ns.QuestRGB(other.data.q.level) }
 		other:GetScript("OnEnter")(other)
@@ -273,7 +274,7 @@ T.test("Row light: the picked band in the quest's colour, a white title; the que
 T.test("Type icons: a dungeon row has its letter, no icon or word; the page's line has both", function()
 	local ns = open(92069)
 	local row = rowFor(ns, 92069)
-	T.ok(row.title:GetText():find("^%[%d+D%] "), "the level's D (the instance icon's place)")
+	T.ok(row.level:GetText():find("^%[%d+D%]$"), "the level's D (the instance icon's place)")
 	T.eq(row.right:GetText(), "", "no word")
 	T.ok(hidden(row.types), "no dungeon icon (the letter replaces it)")
 	local B = ns.F.pageBlocks

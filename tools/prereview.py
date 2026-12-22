@@ -71,7 +71,7 @@ SETTINGS = ("Settings/",)
 PICK = "UI/Drawer/Pane/DrawerSlide.lua"  # the pick and its place: ns.SetPick only (CO5)
 UI_CALLS = re.compile(r"(?<![\w.])ns\.(Render\w*|DrawerIsOpen)\b")  # the UI's draws and its drawer's state, called or passed
 S_OWNERS = {"sel": ("UI/List",), "q": ("UI/List",), "qRaw": ("UI/List",), "qShut": ("UI/List",),
-            "offset": ("UI/List",), "frac": ("UI/List",), "pick": (PICK,), "want": ("UI/Drawer",),
+            "listPos": ("UI/List",), "pick": (PICK,), "want": ("UI/Drawer",),
             "drawerOff": ("UI/Drawer",), "pageOff": ("UI/Page",), "goalsOpen": ("UI/Page",), "flt": ("UI/List",),
             "obj": (PICK,), "mapZ": (PICK,), "mapShut": ("UI/Drawer",),
             "tabOff": ("UI/Drawer",), "chainView": ("UI/Drawer",), "mmTab": ("UI/Frame/MapChain",),
@@ -80,7 +80,8 @@ CDB_OWNERS = {"closed": ("UI/List", "Settings/")}
 M_OWNERS = ("Data/Snapshot",)
 KITS = {"PageKit": "UI/Page/", "DrawerKit": "UI/Drawer/", "ListKit": "UI/List/"}
 # Where sizes and colours live (R3 moved ns.C from UI/Art.lua to Core/Colors.lua).
-TOKEN_ALLOW = ("Core/Layout.lua", "Core/Layout/", "Core/Colors.lua", "Core/ColorsRewards.lua")
+TOKEN_ALLOW = ("Core/Layout.lua", "Core/Layout/", "Core/Colors.lua", "Core/ColorsRewards.lua",
+               "Core/ColorsList.lua")
 COLOUR_CALLS = ("SetColorTexture", "SetTextColor", "SetVertexColor", "SetShadowColor", "CreateColor",
                 "SetBackdropColor", "SetBackdropBorderColor", "SetStatusBarColor")
 

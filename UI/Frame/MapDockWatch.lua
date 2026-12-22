@@ -1,7 +1,6 @@
 -- Clean Quest Log: Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole),
 -- opening through the game, the watch while docked (the game's panel layout moving or resizing it, the game shutting
--- or maximising it, a request opening its quest panel: parked, MapDockPanel.lua), and the render's entry. The why of each
--- step: MapDock.lua's header.
+-- or maximising it, a request opening its quest panel: parked, MapDockPanel.lua), the render's entry. Why: MapDock.lua.
 local _, ns = ...
 local F = ns.F
 local D = ns.MapDock
@@ -260,8 +259,9 @@ local function resized(w)
 	return true
 end
 
--- Docked: the window follows the map, raises its stack and syncs our marks.
+-- Docked: the window follows the map, raises its stack and syncs our path and marks.
 local function docked(w)
+	ns.Try("map path", ns.SyncPath, w.NavBar, w:GetMapID()) -- UI/Frame/MapPath.lua
 	if D.Locked(w) then -- a secure frame hung on the map by someone: not moved in combat
 		ns.MapMarks.Sync(F.mapCtx) -- our marks still follow the hover
 		return

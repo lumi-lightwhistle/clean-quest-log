@@ -10,9 +10,6 @@ menu, Blizzard's list look, the zone rows' edges, and scrolling in every pane.
 ## The test-and-fix pass (12 Dec 2026; `..\CQL-session-prompts\18-test-and-polish\ingame-test-and-fixes.md`)
 The user's six bugs, fixed without restyling (the tray, the Map button's look and the XP bar's look belong to the
 design round). Findings: `..\CQL-session-prompts\18-test-and-polish\test-findings.md`.
-2. **Smooth wheel** in the list, page and chain: a pixel offset (`S.frac` in the list, whose rows stay pooled and
-   are moved, not refilled, until a whole row passes) and an exponential ease of about 0.1 s (`ns.Glide` in
-   `App/Lifecycle.lua`). Any other move (search, filter, reveal, the scroll buttons) ends the glide at once.
 3. **Row menu** (right-click), the game's `MenuUtil` context menu. Quests: Track / Untrack, Share (greyed in combat
    or when the game can't share), Abandon (the existing popup), Link in chat, Show on map, Show quest chain (when
    Questie has one), Collapse this zone. Zones: Collapse / Expand, Collapse all, Expand all. Also the game's own
@@ -71,12 +68,6 @@ so the list and the page agree. CQT's colours are user settings; CQL uses their 
 - M1 (built): a ready quest's " (Complete)" is its own string after the name, always whole (as Blizzard's quest log);
   the name is cut to make room; a cut title shows its whole name and (Complete) in the game's tooltip, in its colour.
 
-## The painted theme removed, the XP bar rebuilt (13 Dec 2026; the user, via the build-A session; screenshots of the bar and the list's left edge)
-5. "The bar on the left-hand side of the quest list overlaps the outer window border": the Panel trim idea's three
-   1-unit rings (black, #9a7a44, black) drawn outside the list; on its left they lay on the frame's rail. The list's
-   rings leave out their left side, the page's their right (the frame's right edge, C2's seam when open); the top and
-   bottom stop at that side.
-
 ## Map mode: the map is Blizzard's own (14 Dec 2026)
 - Reversed 21 Dec 2026: MM3's list style choice (14 Dec: ours or Blizzard's zone bars). The user: "Can you remove
   blizzards option here? I don't want blizzards at all. It should be just ours as default." Gone with its code, art and
@@ -104,12 +95,8 @@ untracked, and also shows the game's red "too many" line (Blizzard's icon says n
 on the quest page is not built (Blizzard's page has none).
 Then "Picking on a quest should also still track and untrack toggle, much like Blizzard's original" and, asked,
 "Shift-click only toggles": a shift-click on a row tracks or untracks it and does nothing else (no select, no page),
-as Forever's Blizzard log; it and the tick box play the game's checkbox sound.
-Then (with a drawing): indent the quest rows so the icon's centre sits "exactly halfway between aligned where it is
-right now and where it would be if it was to be aligned directly with the zone header": `L.quest.padL` 8 to 17.1 (the
-centre from the fold button's 15.2 to 24.3, half way to a ring left-aligned with the zone's name; the title follows to
-35.5). And "get rid of that divider completely ... have the number of quests ... just sit beside the zone name
-comfortably on the right": the Z3 rule (line + diamond) is gone, the count 6 after the name.
+as Forever's Blizzard log; it and the tick box play the game's checkbox sound. (The box's art, the rows' indent and
+the count's place: "Polish", below.)
 
 ## The scroll bars' gutters (17 Dec 2026; the user, via the top session: "fight me back on this")
 The slim bars (3 wide, hover only) still had the old 8.67 bar's room beside them. Asked: move the chain icon and tick
@@ -132,3 +119,18 @@ That needs to be flush with the bottom." Built: two rows high into the list's ow
 rows running to 2 above the pane's foot. Top too (the user: "Yes add the top fade too"): the same, mirrored, while
 rows are scrolled out above; a reveal keeps the pick clear of both. Each thins out over the last row's scroll to its
 end (the user: "Thin them out").
+
+## Polish: air, a line, soft marks (22 Dec 2026, round 44 part 4)
+The approved playground (https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR, Iteration 8, "Open" list). Built in its sizes (`L.zone`, `L.quest`,
+`L.softBox`, `L.rowLight`; picture pixels / 1.8), its colours through the look (`Core/ColorsList.lua`):
+- A zone's heading 20 high with 6.7 over it, quests 18 (plus Quest spacing); room over the first row and under the last.
+  The list scrolls by units, not rows (`S.listPos`; `Logic.RowTops`). Heading: soft arrow, name, a thin line, count.
+- This brings back a line and an end count, which the user had removed on 15 Dec: the newer approved picture wins.
+- The level has its own column, right-aligned, at 80 % (whole when it alone has the quest's colour).
+- The soft tick box and arrow are our art (`make_art.py`), tinted by the look; the box's column is 4.9 from the row's end.
+My calls:
+- One warm light under every row, the whole band (the picture's is an inset patch), not the quest's hue; the picked
+  quest keeps its own colour on 45 % of it (was a white title on Blizzard's band). A heading keeps its white one.
+- The arrow turns only on the heading you click: never on Fold all, a redraw or an opening.
+- The line is a whole number of screen pixels (`K.FitRule`): in game it was 1 on some rows, 2 on others.
+- "You are here" sits between the line and the count. The Back strip's Auto-open box stays Blizzard's.

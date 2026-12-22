@@ -1,0 +1,309 @@
+-- Clean Quest Log: the world path over the map (World, the continent, the zone), drawn as smooth arrows (the "Quest log
+-- polish" round, 44 part 4, 22 Dec 2026, docs/decisions/header.md): World red, from the frame's edge and under the book;
+-- the steps between in the panel's colour; the place the map shows gold. While Blizzard's map is docked its own nav bar
+-- lies clear over these for as long as they show (ns.HoldNav), step on step: every click, menu
+-- and tooltip stays the game's, nothing of it hooked, and ns.SyncPath follows its buttons. While the map isn't here the path is a label of where it would
+-- be (ns.RenderPath). The box: ns.PlacePath (UI/Frame/Mode.lua); sizes: L.mm.path; art: tools/make_art.py.
+local _, ns = ...
+local L = ns.Layout
+local C = ns.C
+local F = ns.F
+local U = ns.U
+
+-- A step's colours by its kind: its fill, its name.
+local LOOK = { world = { C.pathWorld, C.pathWorldName }, step = { C.pathStep, C.pathName },
+	here = { C.pathHere, C.pathHereName } }
+
+local steps = {} -- the steps drawn, kept: { kind, left, right, text, menu, hot, over, open, its regions }
+
+----------------------------------------
+-- A step
+----------------------------------------
+local function make(path)
+	local s = {}
+	local function art(key, layer, sub, media, u0, u1)
+		local t = path:CreateTexture(nil, layer, nil, sub)
+		ns.Media(t, media)
+		t:SetTexCoord(u0 or 0, u1 or 1, 0, 1)
+		s[key] = t
+		return t
+	end
+	local cut = L.mm.path.cut -- the art: its notch, a slice of its middle, its point
+	art("notch", "BACKGROUND", 1, "PathArrow", 0, cut)
+	art("body", "BACKGROUND", 1, "PathArrow", 0.45, 0.55)
+	art("point", "BACKGROUND", 1, "PathArrow", 1 - cut, 1)
+	art("line", "ARTWORK", 0, "PathLine")
+	art("shade", "ARTWORK", 1, "FoldArrow")
+	art("arrow", "ARTWORK", 2, "FoldArrow")
+	s.name = ns.Text(path, L.mm.path.font)
+	return s
+end
+
+-- Its colours: lit under the pointer (`hot`: its name white; `over`: the pointer on its menu's arrow).
+local function colour(s)
+	local P, look = L.mm.path, LOOK[s.kind]
+	local lit = (s.hot or s.over or s.open) and P.lit or 1
+	local c = look[1]
+	for _, key in ipairs({ "notch", "body", "point" }) do
+		s[key]:SetVertexColor(math.min(1, c[1] * lit), math.min(1, c[2] * lit), math.min(1, c[3] * lit))
+	end
+	c = s.hot and C.white or look[2]
+	s.name:SetTextColor(c[1], c[2], c[3])
+	s.line:SetVertexColor(C.pathLine[1], C.pathLine[2], C.pathLine[3])
+	local on = s.over or s.open
+	c = on and C.pathArrowHot or C.pathArrow
+	s.arrow:SetVertexColor(c[1], c[2], c[3], on and 1 or P.menu.a)
+	s.shade:SetVertexColor(0, 0, 0, P.menu.shadeA)
+end
+
+-- Its boxes: from `left` to `right` in the band's units (the first from the band's edge), its point past the end, its
+-- name where the nav bar has it (World's in the middle of the red you see), its menu's arrow over the game's.
+local function place(s)
+	local path, P = F.mmPath, L.mm.path
+	local h, n, tip = path.h, P.notch, s.right + P.past - P.notch
+	local first = s.kind == "world"
+	local x = first and 0 or s.left + n
+	s.notch:SetShown(not first)
+	ns.Place(s.notch, path, s.left, 0, n, h)
+	ns.Place(s.body, path, x, 0, tip - x, h)
+	ns.Place(s.point, path, tip, 0, n, h)
+	ns.Place(s.line, path, s.right + P.line.x, 0, P.line.w, h)
+	s.name:ClearAllPoints()
+	if first then
+		s.name:SetPoint("CENTER", path, "TOPLEFT", U((path.from + s.right) / 2), -U(h / 2))
+	else
+		s.name:SetPoint("LEFT", path, "TOPLEFT", U(s.left + P.bar.text * path.s), -U(h / 2))
+	end
+	local M = P.menu
+	local mx, my = s.right - P.bar.menu * path.s - M.size / 2, (h - M.size) / 2 + M.drop
+	ns.Place(s.arrow, path, mx, my, M.size, M.size)
+	ns.Place(s.shade, path, mx, my + M.shade, M.size, M.size)
+	s.arrow:SetShown(s.menu)
+	s.shade:SetShown(s.menu)
+end
+
+local function show(s, on)
+	if s.on == on then
+		return
+	end
+	s.on = on
+	for _, key in ipairs({ "notch", "body", "point", "line", "shade", "arrow", "name" }) do
+		s[key]:SetShown(on)
+	end
+	s.left = nil -- placed afresh when it shows again: some of its parts don't
+end
+
+-- Step n of the path as given, only what changed.
+local function draw(n, kind, text, left, right, menu, hot, over, open)
+	local s = steps[n]
+	if not s then
+		s = make(F.mmPath)
+		steps[n] = s
+	end
+	show(s, true)
+	if s.text ~= text then
+		s.text = text
+		s.name:SetText(text)
+	end
+	local moved = s.left ~= left or s.right ~= right or s.kind ~= kind or s.menu ~= menu or s.key ~= F.mmPath.key
+	local lit = s.hot ~= hot or s.over ~= over or s.open ~= open or s.kind ~= kind
+	if s.open ~= open then
+		s.arrow:SetRotation(open and math.pi or 0)
+		s.shade:SetRotation(open and math.pi or 0)
+	end
+	s.kind, s.left, s.right, s.menu, s.hot, s.over, s.open = kind, left, right, menu, hot, over, open
+	if moved then
+		s.key = F.mmPath.key
+		place(s)
+	end
+	if lit then
+		colour(s)
+	end
+end
+
+local function finish(n, map)
+	F.mmPath.map = map -- the docked map these steps are of; none: read afresh by the next ns.SyncPath
+	for i = n + 1, #steps do
+		show(steps[i], false)
+	end
+	F.mmPath:SetShown(n > 0)
+end
+
+----------------------------------------
+-- Blizzard's docked nav bar (each frame: UI/Frame/MapDockWatch.lua)
+----------------------------------------
+local held -- the docked bar and what it had: { nav, alpha, ends = its first buttons' own hit insets }
+local FIRST = { "homeButton", "overflowButton" } -- World's, or the one that lists the hidden steps
+
+-- The bar clear over our path, or seen again: as the path comes and goes, so it is never clear with nothing drawn for
+-- it, also while a fight holds the docked map after the window has left.
+local function navClear(on)
+	if held then
+		held.nav:SetAlpha(on and 0 or held.alpha)
+	end
+end
+
+-- Its first button reaches over the next one: its clicks end where our arrow's point does.
+local function fitEnds()
+	local past = L.mm.path.past / F.mmPath.s
+	for key in pairs(held.ends) do
+		local b = held.nav[key]
+		b:SetHitRectInsets(0, math.max(0, -(b.xoffset or 0) - past), 0, 0)
+	end
+end
+
+-- True while the pointer is on the button itself: not on another window over it, where the client can say.
+local function pointed(b)
+	if b.IsMouseMotionFocus then
+		return b:IsMouseMotionFocus()
+	end
+	return b:IsMouseOver()
+end
+
+local function menuOpen(b)
+	return b and b.IsMenuOpen and b:IsMenuOpen() or false
+end
+
+-- One of its buttons as step n, starting at `left`; returns where the next one starts. A step's menu hangs from its
+-- arrow; the button that lists the hidden steps is its own.
+local function button(n, b, kind, text, left)
+	local path, m = F.mmPath, b.MenuArrowButton
+	local right = left + (b:GetWidth() + (b.xoffset or 0)) * path.s
+	local menu = m ~= nil and m:IsShown()
+	local over = menu and pointed(m) or false
+	local open = menu and menuOpen(m) or menuOpen(b)
+	path.live = path.live or open
+	draw(n, kind, text, left, right, menu, b:IsEnabled() and pointed(b) or false, over, open)
+	return right
+end
+
+-- The path as the bar has it: a bar too short for all of it hides the first ones behind a button that lists them, here
+-- the red one, "...". The last is the place shown. `map`: the map's ID; its buttons are read when that changes, while
+-- the pointer is on the path (and as it leaves) or a menu is open, and else twice a second.
+local EVERY = 0.5
+function ns.SyncPath(nav, map)
+	local path = F.mmPath
+	local list = nav and nav.navList
+	if not (path and path.h) then
+		return
+	elseif not list then -- nothing to follow: the bar shows itself
+		finish(0)
+		return
+	end
+	local over, now = path:IsMouseOver() and true or false, GetTime()
+	if map and map == path.map and not (over or path.live) and now < path.due then
+		return
+	end
+	path.live, path.due = over, now + EVERY
+	local x, n = path.x, 0
+	local more = nav.overflowButton
+	if more and more:IsShown() then
+		n, x = 1, button(1, more, "world", "...", x)
+	end
+	for i, b in ipairs(list) do
+		if b:IsShown() then
+			n = n + 1
+			x = button(n, b, i == 1 and "world" or i == #list and "here" or "step", b:GetText(), x)
+		end
+	end
+	finish(n, map)
+	if held and held.key ~= path.key then
+		held.key = path.key
+		fitEnds()
+	end
+end
+
+-- The map docked (UI/Frame/MapDock.lua), or let go: its bar as it was.
+function ns.HoldNav(nav)
+	ns.FreeNav()
+	if not nav then
+		return
+	end
+	held = { nav = nav, alpha = nav:GetAlpha(), ends = {} }
+	for _, key in ipairs(FIRST) do
+		held.ends[key] = nav[key] and { nav[key]:GetHitRectInsets() }
+	end
+	ns.SyncPath(nav)
+	navClear(F.mmPath:IsVisible())
+end
+
+function ns.FreeNav()
+	if held then
+		navClear(false)
+		for key, e in pairs(held.ends) do
+			held.nav[key]:SetHitRectInsets(unpack(e))
+		end
+		held = nil
+	end
+end
+
+----------------------------------------
+-- The path with no map docked, and its box
+----------------------------------------
+-- The names after World, each as wide as the bar would have it: a label, so no menus.
+function ns.RenderPath(names)
+	local path, B = F.mmPath, L.mm.path.bar
+	if not (path and path.h) then
+		return
+	end
+	local function width(text)
+		path.ruler:SetText(text)
+		return path.ruler:GetStringWidth() / L.k
+	end
+	local s = path.s
+	local x = path.x + math.min(B.homeMax * s, width(rawget(_G, "HOME") or "Home") + B.home * s) + B.homeX * s
+	draw(1, "world", rawget(_G, "WORLD") or "World", path.x, x, false, false, false, false)
+	for i, name in ipairs(names) do
+		local right = x + width(name) + B.step * s
+		draw(i + 1, i == #names and "here" or "step", name, x, right, false, false, false, false)
+		x = right
+	end
+	finish(#names + 1)
+end
+
+function ns.HidePath()
+	finish(0)
+end
+
+-- The path's frame on the band, under the docked map; the shade the book's ring casts on the red.
+function ns.BuildPath(band)
+	local path = CreateFrame("Frame", nil, band)
+	F.mmPath = path
+	path:SetPoint("TOPLEFT", band, "TOPLEFT", 0, 0)
+	path:Hide()
+	path:SetScript("OnShow", function()
+		navClear(true)
+	end)
+	path:SetScript("OnHide", function()
+		navClear(false)
+	end)
+	path.book = path:CreateTexture(nil, "BACKGROUND", nil, 2)
+	ns.Media(path.book, "PathShade")
+	path.ruler = ns.Text(path, L.mm.path.font) -- measures a name; never shown
+	path.ruler:SetAlpha(0)
+	path.ruler:SetPoint("TOPLEFT")
+	ns.Paint(function()
+		for _, s in ipairs(steps) do
+			if s.kind then
+				colour(s)
+			end
+		end
+	end)
+end
+
+-- Its box: the band's fill, w x h; the nav bar's start at x; ring: the book's ring is over its left end.
+function ns.PlacePath(w, h, x, ring)
+	local path, B = F.mmPath, L.mm.path.book
+	path.h, path.x, path.s = h, x, L.mm.crumb.scale / L.k
+	path.from = ring and B.x + B.r or 0 -- where the red you see starts
+	path.key = table.concat({ h, x, ring and 1 or 0, L.k }, "/")
+	path.map = nil
+	path:SetSize(U(w), U(h))
+	path.book:SetShown(ring)
+	if ring then -- the part of the disc on the band
+		local R = B.shade
+		local left, top = B.x - R, B.y - R
+		ns.Place(path.book, path, 0, 0, B.x + R, h)
+		path.book:SetTexCoord(-left / (2 * R), 1, -top / (2 * R), (h - top) / (2 * R))
+	end
+end

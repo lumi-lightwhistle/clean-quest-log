@@ -50,7 +50,7 @@ L.opt = {
 }
 
 ----------------------------------------
--- Quest spacing (db.listGap): the list's row pitch is Clean Quest Log's 18 plus the gap (0 = today's)
+-- Quest spacing (db.listGap): a quest's row is Clean Quest Log's 18 high plus the gap (0 = today's)
 ----------------------------------------
 L.row.base = L.row.h
 
@@ -79,7 +79,7 @@ end
 -- Your zone first's held panel (round 41, UI/List/ListHere.lua)
 ----------------------------------------
 -- Its rows at the list's own size (the user, 21 Dec 2026: no larger name), `padB` under its last row, its `line`, `padA`
--- under that before the next row ("adequate padding above and below"), its `shadow` (held); "You are here" `padR` from
--- the row's end, the map's arrow `gap` before it. Held only while it takes at most `share` of the list's height. The header's switch: a head.ctl square `switchGap` right of the Ready tab.
-L.here = { padB = 5, line = 1.6, padA = 5, shadow = 5, padR = 4, arrow = { w = 14, h = 11.3 }, gap = 4, share = 0.5,
+-- under that before the next row ("adequate padding above and below"), its `shadow` (held); "You are here" `count` before
+-- its heading's count, the map's arrow `gap` before it. Held only while it takes at most `share` of the list's height. The header's switch: a head.ctl square `switchGap` right of the Ready tab.
+L.here = { padB = 5, line = 1.6, padA = 5, shadow = 5, count = 8, arrow = { w = 14, h = 11.3 }, gap = 4, share = 0.5,
 	switchGap = 4 }

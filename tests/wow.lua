@@ -221,11 +221,20 @@ function methods:IsVisible()
 	end
 	return true
 end
+-- As in the game, a frame's coming and going reaches every shown frame in it: the frame's own script first.
+local function reach(self, handler)
+	run(self, handler)
+	for _, c in ipairs({ unpack(self._children) }) do
+		if c._shown and c._parent == self then
+			reach(c, handler)
+		end
+	end
+end
 function methods:Show()
 	if not self._shown then
 		self._shown = true
 		if self:IsVisible() then
-			run(self, "OnShow")
+			reach(self, "OnShow")
 		end
 	end
 end
@@ -234,7 +243,7 @@ function methods:Hide()
 		local was = self:IsVisible()
 		self._shown = false
 		if was then
-			run(self, "OnHide")
+			reach(self, "OnHide")
 		end
 	end
 end
@@ -286,6 +295,15 @@ function methods:IsMouseEnabled()
 end
 function methods:GetButtonState()
 	return self._state or "NORMAL"
+end
+function methods:GetRotation()
+	local c = rawget(self, "_calls")
+	return c and c.SetRotation and c.SetRotation[1] or 0
+end
+function methods:GetHitRectInsets()
+	local c = rawget(self, "_calls")
+	c = c and c.SetHitRectInsets or { 0, 0, 0, 0 }
+	return c[1], c[2], c[3], c[4]
 end
 function methods:IsMouseOver()
 	return WOW.mouseOver[self] and true or false
