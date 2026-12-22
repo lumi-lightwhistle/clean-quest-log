@@ -126,6 +126,7 @@ local function tick()
 		I.questieReady = ready
 		ns.RenderDrawer()
 	end
+	Snap.Details.Recheck() -- the page's rewards wait on Questie's items
 	ticks = ticks + 1
 	if ticks % 10 == 0 then
 		ns.CheckChainParty()

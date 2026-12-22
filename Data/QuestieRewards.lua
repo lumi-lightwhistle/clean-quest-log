@@ -135,6 +135,11 @@ function Q.ItemsFor(qid)
 	return nil
 end
 
+-- Whether Q.ItemsFor, nil now, may still answer: the index building, or Questie loading.
+function Q.ItemsPending()
+	return index.state == "building" or index.state == nil and Q.Loaded() and not Q.Ready()
+end
+
 function Q.ResetItems()
 	if index.state ~= "building" then
 		index.state, index.ids, index.map = nil, nil, {}
@@ -165,6 +170,7 @@ local function itemInfo(id)
 	end
 	return name, quality, icon
 end
+Q.ItemInfo = itemInfo -- a choice the game left out (Data/Details.lua)
 
 local waiting = {}
 local function want(id)

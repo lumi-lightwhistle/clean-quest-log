@@ -14,9 +14,7 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 22 Dec.
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `43-links-reimagined`, `44-ui-polish`
 
 ## 21 Dec, the user's asks: all built, in game, committed
-- fd3d945 page footer (round 39): one red button bar under the page.
-- f812a9d quick fixes: reopens on the list; tick column at the rows' end; XP tooltip bar full width, darker; list fades
-  at both ends; Blizzard's list look gone.
+- fd3d945 page footer (round 39); f812a9d quick fixes.
 - 40a13ab zone first (round 41, `decisions/zone-first.md`): a gold panel, held at the top; both settings off by default.
   Not in game: the settings rows (stub only).
 - a27ba60: map clicks (`UI/Frame/MapClick.lua`; `decisions/map-view.md` "Map clicks"): Questie's turn-in and
@@ -24,8 +22,12 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 22 Dec.
   `decisions/frame.md`): the map-corner arrow, kept; not in game: the list on the left. Opened in combat
   (`decisions/map-view.md`): no refused action, a dimmed placeholder map till the fight ends; checked in the user's fight.
   Login and map budgets raised for these three.
-- The hide arrow under the chain's drawer (`ns.LevelMapOver`); page links (round 42, closed; `decisions/page-links.md`).
+- The hide arrow under the chain's drawer; page links (`decisions/page-links.md`).
 - Search clears on close, on opening a quest and on Back (22 Dec; `decisions/header.md`): in game; not there: in combat, a map icon, the row menu.
+
+## Missing choose-one items (22 Dec): committed, in game
+- The game leaves some out (`quirks.md`); the page adds Questie's. Goldens tray-*: a hidden frame earlier.
+  Not in game: login, combat. Not covered: what Questie lacks.
 
 ## Next
 - Page links reimagined (round 43): a calmer star chart (five layouts) awaits the user's pick; no code until then.

@@ -647,6 +647,130 @@ T.test("combat: a quest first opened shows what the log gives, caches nothing, r
 	T.ok(ns.Snapshot.Details.cache[ID] ~= nil)
 end)
 
+-- Choices the game leaves out (this client, 22 Dec 2026, docs/agents/quirks.md): q.choices is the game's list; Questie's
+-- items are 3001 up, all for ID. fake: T.FakeQuestie's options besides them.
+local function short(opts, names, fake)
+	local rows = {}
+	for i, name in ipairs(names) do
+		item(3000 + i, name, opts.cached)
+		rows[3000 + i] = { questRewards = { ID } }
+	end
+	fake = fake or {}
+	fake.items = rows
+	T.FakeQuestie(fake)
+	WOW.rewardData[ID] = true
+	local ns = setup(opts)
+	ns.Show()
+	return ns, ns.Snapshot.Details
+end
+
+local function choose(ns)
+	local fs = ns.F.pageBlocks.caps[1]
+	return fs and fs:IsShown() and fs:GetText() or ""
+end
+
+T.test("the game lists no choices, Questie knows four: not kept as none; the page offers all four", function()
+	C_PlayerInfo = { CanUseItem = function(id)
+		return id ~= 3002
+	end }
+	local ns, D = short({}, { "Manacle Cuffs", "Whipping Belt", "Boots of Requite", "Spare Bracers" })
+	T.eq(D.cache[ID], nil, "an unchecked list isn't kept")
+	WOW.Advance(0.3)
+	T.eq(cells(ns), "Manacle Cuffs, Whipping Belt, Boots of Requite, Spare Bracers", "every choice")
+	T.eq(choose(ns), "Choose 1 of 4")
+	T.ok(D.cache[ID] and D.cache[ID].final, "checked: kept")
+	T.eq(D.cache[ID].choices[1].usable, true)
+	T.eq(D.cache[ID].choices[2].usable, false, "one the character can't use")
+	local it = ns.Questie.PanelItems(ID)
+	T.eq(it.choose and it.nChoice, 4, "the chain's panel: a choice of four")
+end)
+
+T.test("the game lists some of the choices: the page offers them all, the game's first, none twice", function()
+	local ns, D = short({ choices = { 3003 } }, { "Manacle Cuffs", "Whipping Belt", "Boots of Requite" })
+	WOW.Advance(0.3)
+	T.eq(cells(ns), "Boots of Requite, Manacle Cuffs, Whipping Belt")
+	T.eq(choose(ns), "Choose 1 of 3", "not one item you always get")
+	T.eq(D.cache[ID].choices[1].index, 1, "the game's own keeps its index")
+	T.eq(D.cache[ID].choices[2].index, nil)
+end)
+
+T.test("a fixed reward the game lists is no choice; one stray item of Questie's isn't shown", function()
+	local ns, D = short({ rewards = { 3001 } }, { "Runed Ring", "Old Ring" })
+	WOW.Advance(0.3)
+	T.eq(cells(ns), "Runed Ring")
+	T.eq(choose(ns), "")
+	T.ok(D.cache[ID] and #D.cache[ID].choices == 0, "kept as the game has it")
+end)
+
+T.test("Questie still loading: the list isn't kept; once it is ready the page fills in by itself", function()
+	local ns, D = short({}, { "Manacle Cuffs", "Whipping Belt" }, { ready = false })
+	WOW.Advance(1)
+	T.eq(cells(ns), "", "nothing to go by yet")
+	T.eq(D.cache[ID], nil, "not kept")
+	Questie.API.isReady = true
+	WOW.Advance(0.5)
+	T.eq(cells(ns), "Manacle Cuffs, Whipping Belt")
+	T.ok(D.cache[ID] and D.cache[ID].final)
+end)
+
+T.test("a choice from Questie the client has no name for yet: asked for, and shown once it comes", function()
+	local ns, D = short({ cached = false }, { "Manacle Cuffs", "Whipping Belt" })
+	WOW.Advance(0.3)
+	T.eq(choose(ns), "Choose 1 of 2")
+	T.eq(D.cache[ID], nil, "unnamed: not kept")
+	WOW.LoadItem(3001)
+	WOW.LoadItem(3002)
+	T.eq(cells(ns), "Manacle Cuffs, Whipping Belt")
+	T.ok(D.cache[ID] and D.cache[ID].final)
+end)
+
+-- No Questie: the game's list is all there is, so each opening must ask it again.
+T.test("each opening reads afresh: choices the game lists later are shown, by another quest or the window", function()
+	local ns, q = setup({})
+	item(3001, "Manacle Cuffs")
+	item(3002, "Whipping Belt")
+	item(3003, "Boots of Requite")
+	WOW.rewardData[ID] = true
+	ns.Show()
+	local D = ns.Snapshot.Details
+	T.eq(cells(ns), "", "the game lists none yet")
+	T.ok(D.cache[ID] and D.cache[ID].final)
+	q.choices = { 3001, 3002 }
+	ns.SelectQuest(6804)
+	ns.SelectQuest(ID)
+	T.eq(cells(ns), "Manacle Cuffs, Whipping Belt", "listed since: another quest and back")
+	q.choices = { 3001, 3002, 3003 }
+	ns.Hide()
+	ns.Show()
+	T.eq(cells(ns), "Manacle Cuffs, Whipping Belt, Boots of Requite", "listed since: the window shut and opened")
+	T.eq(D.cache[ID] and #D.cache[ID].choices, 3)
+end)
+
+T.test("an opening after the client let the items' names go keeps them; a longer list without names is asked for",
+	function()
+	local ns, q = setup({ choices = { 3001 } })
+	item(3001, "Manacle Cuffs")
+	item(3002, "Whipping Belt", false)
+	WOW.rewardData[ID] = true
+	ns.Show()
+	local D = ns.Snapshot.Details
+	local req = WOW.loadRequests[ID]
+	WOW.items[3001].cached = false
+	ns.Hide()
+	ns.Show()
+	T.eq(cells(ns), "Manacle Cuffs", "the name stays")
+	T.ok(D.cache[ID] and D.cache[ID].final, "still kept")
+	T.eq(WOW.loadRequests[ID], req, "no request for nothing new")
+	q.choices = { 3001, 3002 }
+	ns.Hide()
+	ns.Show()
+	T.eq(D.cache[ID], nil, "a longer list, unnamed: provisional")
+	WOW.LoadItem(3001)
+	WOW.LoadItem(3002)
+	T.eq(cells(ns), "Manacle Cuffs, Whipping Belt")
+	T.ok(D.cache[ID] and D.cache[ID].final)
+end)
+
 T.test("money text: the client's coin string, else the plain fallback", function()
 	local ns = setup({})
 	T.eq(ns.MoneyText(12345), "1g 23s 45c")

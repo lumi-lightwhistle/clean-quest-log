@@ -22,10 +22,10 @@ keeping the model current (Data/Snapshot.lua builds it): the rebuild, the gate t
 - **Keeping it current** L41: S.Rebuild L48, S.Shown L68, same L74, xpOnly L95, keeps L103, rebuildIfChanged L108, xpCheck L123, S.Refresh L135, pass L149,
   queue L162, S.Request L169, rebuild L201, xpgain L207, tray L217, xp L220, S.Watchdog L235
 
-## Data/Details.lua (188 lines)
-the selected quest's details as the page shows them, cached by quest, with the re-read events.
-- **A read is final (cached) or provisional (shown, never cached)** L6: Snap.Details (= D) L11, confirmed L13, itemList L22, read L39, waitsFor L63, request
-  L80, D.Open L105, D.Get L127, D.Reread L131, Snap.Drop L144
+## Data/Details.lua (257 lines)
+the selected quest's details as the page shows them, kept by quest, with the re-read events.
+- **A read is final (kept) or provisional (shown, never kept)** L6: Snap.Details (= D) L13, confirmed L15, itemList L24, canUse L42, addMissing L59, read L89,
+  waitsFor L114, askItems L132, request L153, D.Open L161, D.Get L184, D.Reread L188, D.Recheck L205, Snap.Drop L213
 
 ## Data/Questie.lua (398 lines)
 the Questie bridge: NPC and object places, the XP fallback and the chain walk. Every Questie call is pcall'd; without Questie ready there is no turn-in line, no
@@ -38,12 +38,13 @@ the Questie bridge: NPC and object places, the XP fallback and the chain walk. E
 - **The chain and the caches** L316: quest L319, place L322, zoneName L325, xp L328, Q.accessor (= accessor) L332, Q.FactionMask L334, Q.Chain L341, Q.HasChain
   L359, Q.Reset L372, Q.BecameReady L391
 
-## Data/QuestieRewards.lua (221 lines)
+## Data/QuestieRewards.lua (227 lines)
 the Questie bridge's rewards: reputation (reputationReward) and items (LibQuestieDB.Item questRewards, turned round into quest -> items by an index built a
   slice per frame). Extends ns.Questie.
 - **(top)** L1: itemEntity L9
-- **Rewards** L19: factionName L21, Q.Rewards L39, indexStep L58, Q.ItemsFor L106, Q.ResetItems L138, Q.ItemsState L144
-- **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L149: itemInfo L151, want L170, copyItems L183, Q.PanelItems L195, Q.RepOf L219
+- **Rewards** L19: factionName L21, Q.Rewards L39, indexStep L58, Q.ItemsFor L106, Q.ItemsPending L139, Q.ResetItems L143, Q.ItemsState L149
+- **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L154: itemInfo L156, Q.ItemInfo (= itemInfo) L173, want L176, copyItems L189, Q.PanelItems L201,
+  Q.RepOf L225
 
 ## Data/QuestiePlaces.lua (385 lines)
 the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table (ZoneDB), whether Questie is loaded and glows a quest on the map

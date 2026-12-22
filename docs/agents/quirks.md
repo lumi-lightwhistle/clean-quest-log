@@ -1,16 +1,12 @@
 # Quirks: what this client, Questie and the test stub do that you wouldn't guess
 
-Learned in game or in tests while building Clean Quest Log. The oldest notes are BUILD-NOTES' words (now
-`docs/history/BUILD-NOTES.md`; a click spot moved to `CLAUDE.local.md`; Questie's condensed from M3). Add facts here.
+Learned in game or in tests while building Clean Quest Log (the oldest: `docs/history/BUILD-NOTES.md`). Add facts here.
 
 ## Frame levels and draw order (BUILD-NOTES, "The stub can't see draw order")
-`tests\wow.lua` does not render. Two of M2's three bugs only showed in game. Always look at the window in game
-after a milestone. (The drawer rows' draw order is tested in `chainrows`: area = inner + 1, content + 2, rows and
-details + 3, the map button + 4, all under the face.) The frame-level rule that bit us: `ns.ApplyLevels` gives every
-child frame its parent's level + 1 (`ns.SetTreeLevel`), so **sibling frames tie** and an opaque texture on one can
-cover the other. Put content frames *under* the frame that holds the art (as `F.listArea` now sits under
-`F.listHolder`). The select suite has a draw-order test; add one for any new layered pane (the drawer rows, for
-instance).
+`tests\wow.lua` does not render: look at the window in game after a milestone. `ns.ApplyLevels` gives every child
+frame its parent's level + 1 (`ns.SetTreeLevel`), so **sibling frames tie** and an opaque texture on one can cover the
+other. Put content frames *under* the frame that holds the art (as `F.listArea` sits under `F.listHolder`). The select
+suite has a draw-order test, `chainrows` the drawer rows'; add one for any new layered pane.
 
 ## This client (Interface 16001; BUILD-NOTES §5)
 - A child frame never draws (or takes the mouse) above its window's strata, whatever its own strata says: what must go
@@ -29,7 +25,7 @@ instance).
 - `SearchBoxTemplate` art overhangs its frame (3.2 left, ends 2.1 short right); the template title was re-centred.
 - **Font metrics** (fractions of the font size; measured 9 Dec 2026 at p = 1.8): Friz ink top 0.125, cap height
   0.68; Morpheus ink top 0.065, cap height 0.747 (a flat "B" at size 40.15: 54 px high, its top 4.7 px below the
-  string's top). A first guess (Morpheus = Friz) made the drop cap ~15 % too big and ~3 units high.
+  string's top).
 - `MenuUtil.CreateContextMenu(owner, generator)` exists and opens at the cursor; `root:CreateTitle`,
   `CreateCheckbox(text, isSelected, setSelected)`, `CreateDivider`, `CreateButton` work; returning
   `MenuResponse.Refresh` from a handler keeps the menu open and redraws the ticks.
@@ -44,8 +40,7 @@ instance).
 - The micro menu's "!" button opens the world map with the game's quest list; right-click a quest -> Abandon Quest
   shows the game's own confirmation (StaticPopup, Yes / No); closing the map closes it too. Don't press Enter while
   a game popup is up (focus the chat box with a click first, then Enter goes to the chat box).
-- `StaticPopup1:GetPoint()` is TOP, UIParent, TOP, 0, -135 at scale 1, the same as our abandon popup, so
-  `L.pop.top` = 135 stands (BUILD-NOTES, "After M5").
+- `StaticPopup1:GetPoint()` is TOP, UIParent, TOP, 0, -135 at scale 1: `L.pop.top` = 135 (BUILD-NOTES, "After M5").
 - `taintLog 1` logs blocked actions only (BUILD-NOTES, M5 in-game check).
 - `GetPoint` offsets come back as floats near the value set: `SetPoint(..., -4000, 0)` reads back -4000.0002, so
   compare offsets with a tolerance (seen 15 Dec, `MapDockPanel.lua`'s `isParked`).
@@ -76,6 +71,12 @@ instance).
 - No reduce-motion CVar; Blizzard's log swaps list and quest at once and plays sound 856 on a row and on Back
   (15 Dec; decisions.md "Swap's open and back").
 - Non-power-of-two TGAs draw (the 48 x 48 beads, 13 Dec); REPEAT-wrapped ones stay power of two.
+- **A quest's choose-one items can be missing after a /reload** (22 Dec; `Data/Details.lua`), in Blizzard's log too.
+  The client lists them as the interface loads, without the items it holds no data for:
+  `GetNumQuestLogChoices` says 0, or 2 of 4, with `HaveQuestRewardData` true (every item listed is loaded). It drops
+  unused item data in about 8 s, so each /reload differs. Accepting a quest brings them all back at once,
+  not a hand-in, waiting, selecting, a zone, `RequestLoadQuestByID` or loading the items. Fixed rewards are always
+  listed. The page reads afresh at each opening, adding what QuestieDB has.
 - A quest's level can read differently now and then (95924: one 58 among 60s; rare). The game's log prints
   `GetInfo(i).difficultyLevel`; the model holds it till the player's level changes (17 Dec; `Snapshot.lua`).
 
@@ -102,10 +103,8 @@ The first five are taint traps: each breaks the map or Esc.
   `Interface\WorldMap\<Name>\<Name><floor>_<1..12>`; `ns.MapContext` shows the entrance zone's (12 Dec probes).
 
 ## Questie and QuestieDB (BUILD-NOTES, M3 and "After M3")
-- Questie gives some quests object finishers / givers only. 79008 is finished by 2 objects (first 415106), so its
-  page had **no turn-in line**; a chain step whose giver isn't an NPC had no Starts and no Show on map (79008's step
-  2 "Stepping Stones"). Fixed after M3: `Logic.FirstPlace(by, place)` takes the first NPC, else the first object;
-  items have no place.
+- Questie gives some quests object finishers / givers only (79008: 2 objects, first 415106; its step 2 "Stepping
+  Stones"): `Logic.FirstPlace(by, place)` takes the first NPC, else the first object; items have no place.
 - The bridge (`Data/Questie.lua`) uses QuestieDB's public API (`LibQuestieDB.Quest / .Npc / .Object`, each with
   `.Get(id, field)`) once `LibQuestieDB.RequireContract(Q.CONTRACT)` (5) says yes, else Questie's internal module.
   `Q.Source()` says which ("public" / "internal" / nil); `/cql check` prints it with the contract. Questie's own

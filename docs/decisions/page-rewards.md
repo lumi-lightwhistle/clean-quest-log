@@ -116,5 +116,6 @@ parchment (a block too tall to pin) the slots are brown and have no glow. Not bu
 (not in the picks).
 
 In game 22 Dec 2026 (Game classic, Midnight): no item, one, 3 and 4 choices (some unusable);
-the box with "Also" and the strip with test items. Seen there, not this change's: the game sometimes says a quest has no
-choices when it has (`GetNumQuestLogChoices` 0, `HaveQuestRewardData` true; it varies by /reload).
+the box with "Also" and the strip with test items.
+- Choices the game leaves out are added from Questie's items; every page opening asks the game again (the user, 22 Dec;
+  `docs/agents/quirks.md`).
