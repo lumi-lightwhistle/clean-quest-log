@@ -90,8 +90,8 @@ Superseded parts: `docs/history/decisions-archive.md`, Quest requests from track
   `QuestMapFrame` (no Show / Hide, no scripts). No more "away" note.
 - Changed from 13 Dec: "Show quest map" from a menu, a map already open, the micro button and a quest the list leaves
   out now open this window (the last one as it was). Combat: a click opens the window and docks the map unless the map
-  or panel is protected; the popup stays the game's (HideUIPanel is refused). Closing the window in combat leaves the
-  map open with its panel parked and shuts it once combat ends. Left to the game: the gamepad UI.
+  or panel is protected; the popup stays the game's (HideUIPanel is refused). Closed in combat: `map-view.md`,
+  "Closed in combat". Left to the game: the gamepad UI.
 - My calls, for the user to overrule: M opens this window when the game would show its quest log beside the map
   (windowed with "quest log open"); otherwise M is the game's plain or full-screen map. A plain map opened after a
   request (Questie's "Show on map") also comes here while the game's panel is still left open (it keeps the map

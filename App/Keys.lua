@@ -4,23 +4,43 @@ local F = ns.F
 local I = ns.Input
 
 ----------------------------------------
--- The L key: a hidden button clicked by override bindings on the TOGGLEQUESTLOG keys, acting on one half.
+-- The L key: a hidden button clicked by override bindings on the TOGGLEQUESTLOG keys, acting on one half. A secure one:
+-- first it clicks Blizzard's close button on the docked map (F.shut, UI/Frame/MapDockPanel.lua; disabled while no map is
+-- docked), so the game shuts its map in combat too; then our toggle, by what the press found open. Its parent is
+-- UIParent: anything it hung on would be locked in combat with it.
 ----------------------------------------
 local function rightHalf(down)
 	local useDown = GetCVarBool and GetCVarBool("ActionButtonUseKeyDown")
 	return (down and true or false) == (useDown and true or false)
 end
 
-local function pressButton(name, fn)
-	local b = CreateFrame("Button", name, UIParent)
-	b:Hide()
-	b:RegisterForClicks("AnyDown", "AnyUp")
-	b:SetScript("OnClick", function(_, _, down)
+local function pressButton(name, script, fn, template)
+	local b = CreateFrame("Button", name, UIParent, template)
+	if not template then
+		b:Hide()
+		b:RegisterForClicks("AnyDown", "AnyUp")
+	end
+	b:SetScript(script, function(_, _, down)
 		if rightHalf(down) then
 			fn()
 		end
 	end)
 	return b
+end
+
+local function toggleButton()
+	local open
+	local b = pressButton("CleanQuestLogToggleButton", "PostClick", function()
+		if open then
+			ns.Hide()
+		else
+			ns.Show()
+		end
+	end, "SecureActionButtonTemplate")
+	b:SetScript("PreClick", function()
+		open = ns.frame and ns.frame:IsShown()
+	end)
+	I.toggle = b
 end
 
 function I.ApplyToggleKeys()
@@ -34,6 +54,10 @@ function I.ApplyToggleKeys()
 	if sig == I.keySig then
 		return
 	end
+	I.toggle:Hide() -- (these four are refused in combat, on a /reload in a fight too)
+	I.toggle:RegisterForClicks("AnyDown", "AnyUp")
+	I.toggle:SetAttribute("type", "click")
+	I.toggle:SetAttribute("clickbutton", F.shut)
 	ClearOverrideBindings(I.keyOwner)
 	for _, key in ipairs(keys) do
 		SetOverrideBindingClick(I.keyOwner, true, key, "CleanQuestLogToggleButton", "LeftButton")
@@ -79,13 +103,14 @@ end
 ----------------------------------------
 function I.BuildKeys()
 	I.keyOwner = CreateFrame("Frame", "CleanQuestLogKeyOwner", UIParent)
-	pressButton("CleanQuestLogToggleButton", ns.Toggle)
-	pressButton("CleanQuestLogUpButton", function()
+	ns.MapDock.BuildShut()
+	toggleButton()
+	pressButton("CleanQuestLogUpButton", "OnClick", function()
 		if ns.MoveSelection then
 			ns.MoveSelection(-1)
 		end
 	end)
-	pressButton("CleanQuestLogDownButton", function()
+	pressButton("CleanQuestLogDownButton", "OnClick", function()
 		if ns.MoveSelection then
 			ns.MoveSelection(1)
 		end

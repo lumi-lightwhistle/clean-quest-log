@@ -48,3 +48,20 @@ How Blizzard's docked map shows in the window (`UI/Frame/MapDockSolid.lua`, `UI/
   would show (the page's quest's, else the player's), greyed and dimmed, the note on a dark plate; the same for every
   note (shut, can't open). In game 21 Dec, the user's fight: no blocked action in taint.log, the map docked after;
   the user: "it looked great".
+
+## Closed in combat (22 Dec 2026; `UI/Frame/MapDockPanel.lua`, `MapDockWatch.lua`, `App/Keys.lua`)
+- The user, on closing the open log in a fight: "it kind of closes like what we own ... and that all turns blank. But
+  the map doesn't close, so it kind of looks like it's kind of broken". Cause: the game refuses `HideUIPanel` from
+  add-on code in combat, so our window went and Blizzard's map stayed at its own place, with an empty column where its
+  quest list was parked, until the fight ended.
+- Three ways shown (https://claude.ai/artifact/CEXgVXx5dfV87tfUfpPXPu); the user: "go with Closes fully". Not taken:
+  hiding the map and shutting it later for every route, and keeping the window open with a note.
+- Built: the close box and L shut the map through Blizzard's own close button (`D.BuildShut`; a real press runs the
+  game's code, which may), so both go together. What only add-on code can do (`/cql`, "!", an add-on's `Toggle`, a
+  refusal): the map goes off the screen at once and is shut when the fight ends.
+- Reopened in the same fight: after a full close, the placeholder map till it ends (the user was told: before, the live
+  map came back, as it had never shut); after `/cql`, the live map. Known costs of the off-screen map, till the fight
+  ends: the next Esc or M is spent on shutting it unseen, and a game panel opened then stands a map's width further
+  right (the game still counts its map as open). A map link, or an M that leaves it open, gives it back whole.
+- In game 22 Dec: out of combat and with `ns.combat` set by hand, every route, reopened, its end. X and L in the user's
+  own fight: "Yes, it works".

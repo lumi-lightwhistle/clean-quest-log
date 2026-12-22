@@ -63,7 +63,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | colours | the looks: rules, saving, a live change; the Colours page |
 | looks | old saves; rewards pinned or not |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |
-| mapmode | boxes, the window, the note, side, max, saved, dock, combat, locked or not |
+| mapmode, combatclose | boxes, window, note, side, max, saved, dock, combat, lock |
 | path | the path over the map |
 | marks | the docked map: whose marks, no doubling, zone; a map click opens its quest |
 | light | the map highlight: peek, click, Back |

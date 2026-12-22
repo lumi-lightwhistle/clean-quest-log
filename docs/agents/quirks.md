@@ -32,20 +32,20 @@ suite has a draw-order test, `chainrows` the drawer rows'; add one for any new l
 - Dismissing the menu by clicking the list selects a quest: click the page instead (the spot on this screen is in
   `CLAUDE.local.md`).
 - `DialogBorderDarkTemplate` uses its parent's level: `IsUsingParentLevel()` is true and `SetFrameLevel` does
-  nothing on it. Use it only as the art child of a frame that takes the level (the stub models this now).
+  nothing on it. Use it only as the art child of a frame that takes the level.
 - `QuestMapQuestOptions_AbandonQuest` exists at startup (`Blizzard_WorldMap` isn't load-on-demand); the globals
   `AbandonQuest` / `SetAbandonQuest` are nil (only `C_QuestLog.*`). StaticPopup runs a dialog's OnAccept while the
-  dialog is still shown (checked with a throwaway `CQLT` dialog). Spoken_Quests also post-hooks
+  dialog is still shown. Spoken_Quests also post-hooks
   `C_QuestLog.AbandonQuest`.
 - The micro menu's "!" button opens the world map with the game's quest list; right-click a quest -> Abandon Quest
   shows the game's own confirmation (StaticPopup, Yes / No); closing the map closes it too. Don't press Enter while
   a game popup is up (focus the chat box with a click first, then Enter goes to the chat box).
-- `StaticPopup1:GetPoint()` is TOP, UIParent, TOP, 0, -135 at scale 1: `L.pop.top` = 135 (BUILD-NOTES, "After M5").
-- `taintLog 1` logs blocked actions only (BUILD-NOTES, M5 in-game check).
+- `StaticPopup1:GetPoint()` is TOP, UIParent, TOP, 0, -135 at scale 1: `L.pop.top` = 135.
+- `taintLog 1` logs blocked actions only.
 - `GetPoint` offsets come back as floats near the value set: `SetPoint(..., -4000, 0)` reads back -4000.0002, so
-  compare offsets with a tolerance (seen 15 Dec, `MapDockPanel.lua`'s `isParked`).
+  compare with a tolerance (`MapDockPanel.lua`'s `isParked`).
 - GameTooltip: after `SetItemByID` on an item the client doesn't have, the tooltip stays empty and ignores a following
-  `SetText` (`ClearLines` doesn't help) until `SetOwner` is called again (seen 15 Dec, PageRewards.lua's itemTip).
+  `SetText` (`ClearLines` doesn't help) until `SetOwner` is called again (15 Dec).
 - A Scale animation shrinks only the animated frame's own textures, never its child frames, clipped or not (Swap's
   page squeeze at 0.9, 15 Dec: the text, the pinned medallions and Blizzard's pinned rewards block all kept size and
   place). On a frame that clips, it hides the icons inside while it plays. Text scaled any other way steps and wobbles
@@ -83,9 +83,10 @@ suite has a draw-order test, `chainrows` the drawer rows'; add one for any new l
 ## Blizzard's world map, docked (12-15 Dec 2026)
 The first five are taint traps: each breaks the map or Esc.
 - Forever's log is the map's side panel `QuestMapFrame`. Only the game's secure code may shut it (no C API does;
-  `C_Map.OpenWorldMap` only shows the map); our `HideUIPanel` doesn't taint but is refused in combat (13-15 Dec;
-  `MapDockPanel.lua`).
-- `C_Map.OpenWorldMap` from add-on code is refused in combat (21 Dec; `D.SecureMap`).
+  `C_Map.OpenWorldMap` only shows the map); our `HideUIPanel` doesn't taint (13-15 Dec; `MapDockPanel.lua`).
+- In combat the game refuses add-on code `HideUIPanel` and `C_Map.OpenWorldMap` (21-22 Dec), but not a real press of
+  its `UIPanelCloseButton`, its script untouched, on a button we made (`D.BuildShut`; in the user's
+  fight, 22 Dec). `WorldMapFrame:Hide()` from us would run its OnHide tainted.
 - Zooming, minimising or maximising the map from add-on code taints its canvas all session (so does a `SetCVar`
   it hears while shown); pins shown in combat call `SetPassThroughButtons` tainted (14, 17 Dec).
 - `PingQuestID` and a data provider's `PingPin` acquire pins from the calling code (14 Dec; `MapPing.lua`).
@@ -117,7 +118,7 @@ The first five are taint traps: each breaks the map or Esc.
   once; drops every cache) runs at the start of `ns.RenderAll` and in the 0.1 s ticker, which re-renders.
 - "A Dark Threat Looms": all 7 steps share the title, so they merge into one "1-7." row (PLAN 4.11 line 400).
 - Questie knows a dungeon quest's floor (ZoneDB), never its spot: in BRD 0 of 104 NPC spawns have x, y (all -1, -1)
-  (12 Dec probes; build E in decisions.md).
+  (12 Dec).
 - QuestieDB gives the header faction 469 "Alliance" a share of every capital's reputation: leave out header factions
   with no standing (13 Dec; `TrayLists.lua`).
 - A quest's `zoneOrSort` is its log header, not where you go: use the objectives' spawns and trigger areas, then the

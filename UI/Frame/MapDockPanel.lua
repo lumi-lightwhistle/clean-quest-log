@@ -5,8 +5,8 @@
 -- panel's state and parks the panel out of sight: the same size, anchored off the screen; put back where the game had it
 -- once the map is hidden (or it is shut by the game). The map's right gap (the panel's width while it is open) is
 -- measured, not assumed, so the canvas still fills the slot. Never the panel's Show / Hide, never its scripts.
--- Closing the window in combat can't shut the map (HideUIPanel is refused then): the panel stays parked and the map
--- shuts once combat ends (D.Tick).
+-- Closing the window in combat: only the game's own code may shut its map then, so the close box and L click Blizzard's
+-- close button (D.BuildShut); from anything else the map is put away as the panel is and shut once combat ends (D.Tick).
 local _, ns = ...
 
 local D = ns.MapDock
@@ -57,6 +57,24 @@ local function park(f)
 	f:SetPoint("TOPRIGHT", UIParent, "TOPLEFT", -OFF, 0)
 end
 
+-- The map itself off the screen, no blackout: the window went in combat and the game didn't shut it. Again each tick:
+-- the game's panel layout moves its open map back. Its nav bar and filter button hang on our band while docked (D.Place),
+-- where they would stay: back on the map, to go with it.
+function D.PutAway(w)
+	D.HideChrome(w)
+	if not isParked(w) then
+		local s, filter = D.saved, w.WorldMapTrackingOptionsButton
+		w:ClearAllPoints()
+		w:SetPoint("TOPRIGHT", UIParent, "TOPLEFT", -OFF, 0)
+		if s.nav then
+			D.SetPoints(w.NavBar, s.nav)
+		end
+		if s.filter then
+			D.SetPoints(filter, s.filter)
+		end
+	end
+end
+
 function D.Park()
 	local p, portrait = parkable()
 	park(p)
@@ -64,17 +82,14 @@ function D.Park()
 end
 
 -- Back where the game had them. Only while the map is hidden or the frame is shut, so neither shows outside the dock;
--- else it waits (D.Tick).
-function D.Unpark()
+-- else it waits (D.Tick). whole: now, the map left open as the player's.
+function D.Unpark(whole)
 	local w = D.Map()
 	for f, pts in pairs(D.parked or {}) do
-		if not ((w and w:IsShown() and f:IsShown()) or D.Locked(f)) then
+		if not ((w and w:IsShown() and f:IsShown() and not whole) or D.Locked(f)) then
 			D.parked[f] = nil
 			if isParked(f) then
-				f:ClearAllPoints()
-				for _, pt in ipairs(pts) do
-					f:SetPoint(unpack(pt))
-				end
+				D.SetPoints(f, pts)
 			end
 		end
 	end
@@ -181,6 +196,38 @@ function D.ReturnArrow(a)
 		mm:SetAlpha(a.alpha)
 		F.maxBtn:Show()
 		ns.CoverArrow()
+	end
+end
+
+----------------------------------------
+-- The close box and the L key: the game shuts its own map (the user, 22 Dec 2026: "Closes fully")
+----------------------------------------
+-- In combat HideUIPanel is refused to add-on code, not to Blizzard's own on a real press. So while the map is docked a
+-- close button of Blizzard's (UIPanelCloseButton, its click script never set here: it shuts its parent, the map) stands
+-- in our close box's place, looking the same, and the L key's secure button clicks it too (App/Keys.lua). The window
+-- goes with it (PostClick), or alone if the game refused (D.Close puts the map away). Never on a map that isn't docked:
+-- disabled then, so L leaves the game's own map open.
+function D.BuildShut()
+	local w = D.Map()
+	if not (w and F.close) then
+		return
+	end
+	local b = CreateFrame("Button", nil, w, "UIPanelCloseButton")
+	F.shut = b
+	ns.CloseArt(b)
+	b:SetAllPoints(F.close)
+	b:SetScript("PostClick", function()
+		ns.Hide()
+	end)
+	D.HoldShut(false)
+end
+
+-- Ours stays under it on a locked map: a click raises the window over that map (ns.Stack leaves it be).
+function D.HoldShut(on)
+	if F.shut then
+		F.shut:SetEnabled(on)
+		F.shut:SetShown(on)
+		F.close:SetShown(not on or D.Locked(D.Map()))
 	end
 end
 

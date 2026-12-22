@@ -22,8 +22,8 @@
 -- Kept from the game: Esc shuts the map and this window together, in one press (App/Keys.lua); M maximises it (this window steps aside), or with a windowed map shuts it;
 -- a map the game shuts (M, a panel) takes the window with it, as one piece. In combat the window never shows or hides the
 -- map itself (C_Map.OpenWorldMap and HideUIPanel are refused then): opened with the map shut, the window waits for
--- combat's end to open it; closing the window leaves Blizzard's map open in its own place, its quest panel still
--- parked, and shuts it once combat ends.
+-- combat's end to open it; the close box and L have the game shut it (D.BuildShut, UI/Frame/MapDockPanel.lua); closed
+-- any other way, the map goes out of sight and is shut once combat ends.
 -- This file: whether the map can dock, the CVars, the game's way to set the map, docking and putting it back (and
 -- away and back again for a pick, D.Cycle); the
 -- focus, the opening, the watch and the render are UI/Frame/MapDockWatch.lua's.
@@ -195,7 +195,7 @@ function D.Points(f)
 	return t
 end
 
-local function setPoints(f, t)
+function D.SetPoints(f, t)
 	f:ClearAllPoints()
 	for _, p in ipairs(t) do
 		f:SetPoint(unpack(p))
@@ -300,6 +300,7 @@ function D.Dock(w)
 	D.Place(w)
 	ns.HoldNav(w.NavBar) -- clear over our path, its clicks kept (UI/Frame/MapPath.lua)
 	D.LendArrow(w)
+	D.HoldShut(true)
 	ns.Stack(true)
 end
 
@@ -314,10 +315,11 @@ function D.Release(asIs)
 		return
 	end
 	D.ReturnArrow(s.arrow)
+	D.HoldShut(false)
 	-- the game sizes its maximised map for its own scale, never ours
 	w:SetScale(s.scale or 1)
 	if not asIs then
-		setPoints(w, s.points)
+		D.SetPoints(w, s.points)
 		w:SetSize(D.GameSize(w, s))
 	end
 	w:SetFrameStrata(s.strata)
@@ -327,7 +329,7 @@ function D.Release(asIs)
 	if s.nav and nav then
 		nav:SetScale(s.navScale or 1)
 		if not asIs or onSlot(nav, F.mmCrumbSlot) then
-			setPoints(nav, s.nav)
+			D.SetPoints(nav, s.nav)
 			-- Maximize and Minimize move only its TOPLEFT (Blizzard_WorldMap.lua): the one for the state it is in now
 			if asIs and spacer then
 				nav:SetPoint("TOPLEFT", spacer, "TOPLEFT", D.Maxed(w) and 8 or 64, -25)
@@ -338,7 +340,7 @@ function D.Release(asIs)
 		w.WorldMapTrackingOptionsButton:SetFrameStrata(s.filterStrata or "HIGH")
 		w.WorldMapTrackingOptionsButton:SetScale(s.filterScale or 1)
 		if not asIs or onSlot(w.WorldMapTrackingOptionsButton, F.mmFilterSlot) then
-			setPoints(w.WorldMapTrackingOptionsButton, s.filter)
+			D.SetPoints(w.WorldMapTrackingOptionsButton, s.filter)
 		end
 	end
 	local b, bg, toggle, black = chrome(w)

@@ -113,9 +113,3 @@ colours (round 44, docs/decisions/colours.md): the looks' rules (Core/LookRules.
 - L393 odd saved looks are held to what there is
 - L457 the Colours page: a tile wears its look, a swatch makes My mix with a dot on what the look had, back again
 - L488 your own colour: the game's picker, worn as you move; Okay keeps it, Cancel puts back what was; a look closes it
-
-### tests/test_cover.lua (239 lines, 2 tests)
-cover: every pair of values of every setting (the picks and sliders of Settings/Settings.lua, each idea on or off, Questie there or not) in a few rows that
-  tools/make_cover.py writes below; each row goes through one session as a user would: open, another quest, the game's events, the wheel, a...
-- L184 [built] ("settings cover
-- L199 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)

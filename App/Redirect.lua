@@ -5,7 +5,8 @@
 --                                         the quest timer, the popup's map button
 --   QuestUtil.OpenQuestDetails(id)        "View in quest log" (the popup)
 --   ToggleQuestLog()                      the "!" micro button, the game's own L binding, other add-ons: a toggle
---   ToggleWorldMap()                      M with this window open: the window and its map shut together
+--   ToggleWorldMap()                      M with this window open: the window and its map shut together (shut in a fight,
+--                                         its map still out of sight: M gets it back, as a map link does)
 --   C_QuestLog.SetSelectedQuest, then OpenWorldMap within R.WINDOW: Questie's tracker
 -- Those are post-hooks (hooksecurefunc: the game's call runs first, untouched; the hook gives the quest and the intent the
 -- same frame). Behind them, the choke point: OnShow on the panel, the map and the popup (HookScript) marks a check for
@@ -147,11 +148,15 @@ local function onToggle()
 end
 
 -- M with this window open: the game shut the map (the dock's watch closes the window), maximised it (the window steps
--- aside), or left it windowed and docked (shutting its parked panel): then the window and the map shut here.
+-- aside), or left it windowed and docked (shutting its parked panel): then the window and the map shut here. With the
+-- window shut in a fight and the map out of sight till it ends: a map M leaves open is the player's (D.LetGo).
 local function onMapKey()
 	local w = map()
-	if ns.frame and ns.frame:IsShown() and ns.MapDock.Docked() and w and w:IsShown()
-		and not ns.MapDock.Maxed(w) and not ns.MapDock.PanelShown() and R.at ~= GetTime() then
+	if not (w and w:IsShown()) then
+		return
+	elseif not (ns.frame and ns.frame:IsShown()) then
+		ns.MapDock.LetGo()
+	elseif ns.MapDock.Docked() and not ns.MapDock.Maxed(w) and not ns.MapDock.PanelShown() and R.at ~= GetTime() then
 		ns.Hide()
 	end
 end
@@ -180,6 +185,8 @@ local function onWorldMap()
 	R.sel = nil
 	if id and GetTime() - at <= R.WINDOW and C_QuestLog.GetSelectedQuest() == id then
 		R.Route(id)
+	else
+		ns.MapDock.LetGo()
 	end
 end
 

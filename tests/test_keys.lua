@@ -44,6 +44,22 @@ T.test("L bindings: a rebind in combat waits for its end, and the old binding wo
 	noKeyboard()
 end)
 
+T.test("a /reload in a fight: L's button set up once it ends (the game refuses it before), then L works", function()
+	T.MockLog()
+	T.FakeQuestie()
+	WOW.ResetDrivers()
+	WOW.lockdown, WOW.inCombat = true, true
+	local ns = T.Load({ cdb = { selected = 6184 } }) -- the stub errors on a protected button changed in lockdown
+	T.eq(WOW.bindings.L, nil, "not bound yet: the game's own L")
+	WOW.LeaveCombat()
+	T.ok(WOW.bindings.L ~= nil, "bound")
+	T.ok(CleanQuestLogToggleButton._calls.RegisterForClicks, "both halves of a press")
+	WOW.PressKey("L")
+	T.ok(ns.frame:IsShown(), "L opens")
+	WOW.PressKey("L")
+	T.ok(not ns.frame:IsShown(), "and closes")
+end)
+
 local function escOrder(ns)
 	ns.Show()
 	WOW.RunTimers()

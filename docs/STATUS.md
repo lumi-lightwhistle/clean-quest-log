@@ -35,4 +35,6 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 22 Dec.
 - Whole-window polish (round 44, https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR): all five parts committed, in game; closed.
   Decisions: `colours.md`, `chain-panel.md`, `page.md`, `list.md`, `header.md`, `map-light.md`. Not in game: clicks in
   Settings > Colours, the chain as a tab, the log on the left, combat, a failed quest, a long path.
+- Closed in combat (`decisions/map-view.md`): in game 22 Dec, X and L in the user's fight. Not there: `/cql` and "!" in a
+  fight, a locked map.
 - The user's review of all of Map mode. Push only when asked.

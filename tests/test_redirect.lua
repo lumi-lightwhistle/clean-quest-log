@@ -371,10 +371,87 @@ T.test("in combat '!' with the window open shuts the window and doesn't reopen i
 	ToggleQuestLog()
 	settle()
 	T.eq(ns.frame:IsShown(), false, "shut")
-	T.ok(w:IsShown() and not ns.MapDock.PanelShown(), "the map can't be shut in combat; its panel out of sight")
+	T.ok(w:IsShown() and w:GetRight() < 0 and not ns.MapDock.PanelShown(), "the map can't be shut: out of sight")
 	WOW.LeaveCombat()
 	settle()
 	T.eq(w:IsShown(), false, "shut once combat ends")
+	T.eq(WOW.blockedPanels or 0, 0, "no refused call")
+end)
+
+-- Shut in a fight by /cql, the map still open out of sight (docs/decisions/map-view.md "Closed in combat"): what the
+-- player does next. The game's own code runs in WOW.Secure (its panel calls allowed in combat).
+local function hiddenMap(questID)
+	local ns, w, p = load()
+	if questID then
+		QuestMapFrame_OpenToQuestDetails(questID) -- a tracker's click: the game's panel left open, parked
+	else
+		ns.Show()
+	end
+	settle()
+	WOW.EnterCombat()
+	WOW.now = WOW.now + 1
+	SlashCmdList.CLEANQUESTLOG("")
+	settle()
+	T.ok(not ns.frame:IsShown() and w:IsShown() and w:GetRight() < 0, "fixture: the map out of sight")
+	WOW.now = WOW.now + 1
+	return ns, w, p
+end
+
+T.test("shut in a fight, the map out of sight: M shuts it, or gets it back whole; '!' and a click open the window", function()
+	local ns, w, p = hiddenMap()
+	WOW.cvars.questLogOpen = "0"
+	WOW.Secure(ToggleWorldMap) -- the panel as the player's setting has it: the game shuts its map
+	settle()
+	T.eq(w:IsShown(), false, "M: shut")
+	T.eq(ns.MapDock.Docked(), false, "and put back")
+	WOW.Secure(ToggleWorldMap)
+	settle()
+	T.ok(w:IsShown() and w:GetLeft() == 16 and not ns.frame:IsShown(), "M again: the game's map in its own place")
+	WOW.LeaveCombat()
+	settle()
+	T.ok(w:IsShown(), "and left open when the fight ends")
+	-- the panel not as the setting has it: the game leaves its map open, so it is the player's
+	ns, w, p = hiddenMap(4866)
+	WOW.cvars.questLogOpen = "0"
+	WOW.Secure(ToggleWorldMap)
+	T.ok(w:IsShown() and w:GetLeft() == 16 and not p:IsShown(), "M: the map back in view at once, no quest list")
+	T.near(w:GetWidth(), MINI_W, 0.01, "at its own size")
+	T.ok(w.BorderFrame:IsShown() and not ns.MapDock.Docked(), "whole, and let go")
+	WOW.LeaveCombat()
+	settle()
+	T.ok(w:IsShown(), "left open when the fight ends")
+	T.eq(WOW.blockedPanels or 0, 0, "no refused call")
+	-- "!" and a tracker's click: the window with the live map, though the fight goes on
+	for name, press in pairs({ ["!"] = ToggleQuestLog, click = function()
+		QuestMapFrame_OpenToQuestDetails(4866)
+	end }) do
+		for _, quest in ipairs({ false, 4866 }) do
+			ns, w = hiddenMap(quest or nil)
+			WOW.Secure(name == "!" and ToggleQuestLog or press)
+			settle()
+			if not (name == "!" and quest) then
+				ours(ns, nil, name)
+			else -- its panel open already: the game's "!" shuts the map; the window opens without it
+				T.ok(ns.frame:IsShown() and not w:IsShown(), "the window, the placeholder map")
+			end
+			T.eq(WOW.blockedPanels or 0, 0, "no refused call")
+			WOW.LeaveCombat()
+			settle()
+			ours(ns, nil, name .. ", the fight over")
+		end
+	end
+end)
+
+T.test("shut in a fight, the map out of sight: a map link gets the game's map back, whole, its quest list in it", function()
+	local ns, w, p = hiddenMap(4866)
+	WOW.Secure(OpenWorldMap, 1429)
+	T.ok(w:IsShown() and w:GetLeft() == 16 and w.mapID == 1429, "the game's map in its own place")
+	T.near(w:GetWidth(), MINI_W + LOG_W, 0.01, "as wide as with its list")
+	T.ok(p:IsShown() and select(2, p:GetPoint(1)) == w, "and the list in it: no blank column")
+	settle()
+	WOW.LeaveCombat()
+	settle()
+	T.ok(w:IsShown() and not ns.frame:IsShown(), "left open when the fight ends")
 	T.eq(WOW.blockedPanels or 0, 0, "no refused call")
 end)
 

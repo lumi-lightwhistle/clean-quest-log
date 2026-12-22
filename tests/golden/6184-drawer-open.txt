@@ -938,7 +938,7 @@
 937 Texture parent=#933 layer=ARTWORK:0 points=BOTTOMRIGHT@#933.BOTTOMRIGHT(0,0);TOPLEFT@#933.TOPLEFT(0,0) texture="Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up"
 938 Texture parent=#933 layer=ARTWORK:0 points=BOTTOMRIGHT@#933.BOTTOMRIGHT(0,0);TOPLEFT@#933.TOPLEFT(0,0) texture="Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Down"
 939 Frame name=CleanQuestLogKeyOwner parent=#1 level=1
-940 Button name=CleanQuestLogToggleButton parent=#1 hidden level=1 fontstring=#941 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
+940 Button name=CleanQuestLogToggleButton parent=#1 hidden level=1 fontstring=#941 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick,PostClick,PreClick attr.type="click"
 941 FontString parent=#940 layer=OVERLAY:0
 942 Button name=CleanQuestLogUpButton parent=#1 hidden level=1 fontstring=#943 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
 943 FontString parent=#942 layer=OVERLAY:0

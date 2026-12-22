@@ -20,22 +20,22 @@ F: showing
 - **The warm-up** L226: ns.Prewarm L233, I.StartWarmUp L246
 - **OpenQuest** L265: ns.OpenQuest L270
 
-## App/Keys.lua (113 lines)
+## App/Keys.lua (138 lines)
 the keys: the L key, the Esc catcher and its order, the arrow keys over the list, and their frames.
-- **The L key** L7: rightHalf L9, pressButton L14, I.ApplyToggleKeys L26
-- **Esc** L45
-- **Arrow keys** L53: I.ClearArrows L58, I.ArrowCheck L65
-- **Building the keys** L78: I.BuildKeys L80
+- **The L key** L7: rightHalf L12, pressButton L17, toggleButton L31, I.ApplyToggleKeys L46
+- **Esc** L69
+- **Arrow keys** L77: I.ClearArrows L82, I.ArrowCheck L89
+- **Building the keys** L102: I.BuildKeys L104
 
-## App/Redirect.lua (221 lines)
+## App/Redirect.lua (228 lines)
 all roads lead here (the user, 15 Dec 2026). Whatever opens the game's quest log (Forever's is the world map's quest panel, QuestMapFrame, or the quest popup,
   QuestLogPopupDetailFrame) opens this window instead: at the quest, with the map docked (UI/Frame/MapDock*.lua). One router, R.Route; each...
-- **(top)** L1: ns.Redirect (= R) L21
-- **The game's frames, read when needed (absent ones are skipped)** L25: map L27, panel L31, popup L35, gamepad L39, panelQuest L45
-- **The router** L52: R.CanTake L55, shutPopup L63, take L70, R.Route L96
-- **The choke point** L115: R.Check L117, pend L134
-- **The ways in** L139: onDetails L141, onToggle L145, onMapKey L151, onSelect L161, R.MapReleased L174, onWorldMap L178
-- **Installing, once at login (App/Boot.lua); each hook only when the client has it** L187: hookGlobal L189, watchShow L195, R.Install L201
+- **(top)** L1: ns.Redirect (= R) L22
+- **The game's frames, read when needed (absent ones are skipped)** L26: map L28, panel L32, popup L36, gamepad L40, panelQuest L46
+- **The router** L53: R.CanTake L56, shutPopup L64, take L71, R.Route L97
+- **The choke point** L116: R.Check L118, pend L135
+- **The ways in** L140: onDetails L142, onToggle L146, onMapKey L153, onSelect L166, R.MapReleased L179, onWorldMap L183
+- **Installing, once at login (App/Boot.lua); each hook only when the client has it** L194: hookGlobal L196, watchShow L202, R.Install L208
 
 ## App/Boot.lua (78 lines)
 building at PLAYER_LOGIN, the key and combat handlers, and the Kerzo notice.

@@ -34,6 +34,7 @@ function WOW.Reset()
 	WOW.log, WOW.quests, WOW.watches = {}, {}, {}
 	WOW.collapseHides, WOW.xpSelected = false, false
 	WOW.lockdown, WOW.inCombat = false, false
+	WOW.secure, WOW.blockedPanels = false, nil
 	WOW.bindings, WOW.bindKeys = {}, { TOGGLEQUESTLOG = { "L" } }
 	WOW.cvars = { ActionButtonUseKeyDown = "1" }
 	WOW.selected = 0
@@ -354,6 +355,9 @@ function methods:GetEffectiveScale()
 	return s
 end
 function methods:SetAttribute(k, v)
+	if self._protected and WOW.lockdown then
+		error("blocked: SetAttribute on a protected frame in combat lockdown", 2)
+	end
 	self._attrs[k] = v
 end
 
@@ -702,12 +706,36 @@ end
 function methods:IsEnabled()
 	return self._enabled
 end
-function methods:Click(button, down)
-	if self._enabled then
-		run(self, "PreClick", button or "LeftButton", down)
-		run(self, "OnClick", button or "LeftButton", down)
-		run(self, "PostClick", button or "LeftButton", down)
+-- A click's three scripts. secure: a real press (the mouse, a bound key: WOW.MouseClick, WOW.PressKey) or Blizzard's own
+-- code; the template's own OnClick (WOW.blizzard) then runs as the game's (WOW.secure), an add-on's scripts never do.
+WOW.blizzard = setmetatable({}, { __mode = "k" })
+local function click(self, button, down, secure)
+	if not self._enabled then
+		return
 	end
+	local was = WOW.secure
+	WOW.secure = false
+	run(self, "PreClick", button, down)
+	WOW.secure = secure and WOW.blizzard[self._scripts.OnClick] or false
+	run(self, "OnClick", button, down)
+	WOW.secure = false
+	run(self, "PostClick", button, down)
+	WOW.secure = was
+end
+function methods:Click(button, down)
+	click(self, button or "LeftButton", down, WOW.secure)
+end
+-- fn run by the game's own code (its M key, its "!" button): its panel calls aren't refused in combat.
+function WOW.Secure(fn, ...)
+	local was = WOW.secure
+	WOW.secure = true
+	fn(...)
+	WOW.secure = was
+end
+-- The user's own click on the button f: an error when it isn't in view.
+function WOW.MouseClick(f)
+	assert(f:IsVisible(), "a click on a button not in view")
+	click(f, "LeftButton", false, true)
 end
 
 -- Edit boxes
@@ -808,7 +836,7 @@ function TEMPLATES.ButtonFrameTemplate(f)
 	f.TitleContainer.TitleText = f.TitleContainer:CreateFontString(nil, "OVERLAY")
 	f.PortraitContainer = CreateFrame("Frame", nil, f)
 	f.PortraitContainer.portrait = f.PortraitContainer:CreateTexture(nil, "OVERLAY")
-	f.CloseButton = CreateFrame("Button", nil, f)
+	f.CloseButton = CreateFrame("Button", nil, f, "UIPanelCloseButton")
 	f.Inset = CreateFrame("Frame", nil, f)
 	f.SetTitle = function(self, t)
 		self.TitleContainer.TitleText:SetText(t)
@@ -824,6 +852,42 @@ function TEMPLATES.UIPanelButtonTemplate(f)
 end
 function TEMPLATES.SecureHandlerStateTemplate(f)
 	f._secure = true
+end
+-- UIPanelCloseButton_OnClick (Blizzard_SharedXML): its parent shut through the panel manager.
+local function closeParent(self)
+	local parent = self:GetParent()
+	if parent then
+		HideUIPanel(parent)
+	end
+end
+WOW.blizzard[closeParent] = true
+function TEMPLATES.UIPanelCloseButton(f)
+	f:SetScript("OnClick", closeParent)
+end
+-- SecureActionButton_OnClick, its "click" action: on the half ActionButtonUseKeyDown names, the button in its
+-- clickbutton attribute clicked. The frame is protected.
+local function secureAction(self, button, down)
+	if (down and true or false) ~= (WOW.cvars.ActionButtonUseKeyDown == "1") then
+		return
+	end
+	local other = self._attrs.type == "click" and self._attrs.clickbutton
+	if other then
+		other:Click(button)
+	end
+end
+WOW.blizzard[secureAction] = true
+function TEMPLATES.SecureActionButtonTemplate(f)
+	f._protected = true
+	f:SetScript("OnClick", secureAction)
+	for _, name in ipairs({ "RegisterForClicks", "Hide", "Show", "SetPoint", "SetParent" }) do -- protected calls
+		local real = f[name]
+		f[name] = function(self, ...)
+			if WOW.lockdown then
+				error("blocked: " .. name .. " on a protected frame in combat lockdown", 2)
+			end
+			return real(self, ...)
+		end
+	end
 end
 -- Blizzard_HelpPlate's help-tip arrow: its two textures (the help tip's look, UI/Frame/SwapBar.lua).
 function TEMPLATES.GlowBoxArrowTemplate(f)
@@ -1104,8 +1168,8 @@ function WOW.PressKey(key)
 	end
 	local button = _G[b.button]
 	if button then
-		run(button, "OnClick", b.mouse or "LeftButton", true)
-		run(button, "OnClick", b.mouse or "LeftButton", false)
+		click(button, b.mouse or "LeftButton", true, true)
+		click(button, b.mouse or "LeftButton", false, true)
 	end
 	return true
 end
@@ -1545,7 +1609,8 @@ function IsShiftKeyDown()
 end
 -- hooksecurefunc([table,] name, hook): the hook runs after the original with the same arguments; the original's
 -- results are returned. UI panels: ShowUIPanel / HideUIPanel show and hide; an add-on's HideUIPanel in combat is
--- refused, as the game's CheckProtectedFunctionsAllowed does (WOW.blockedPanels counts the refusals).
+-- refused, as the game's CheckProtectedFunctionsAllowed does (WOW.blockedPanels counts the refusals); the game's own
+-- (WOW.secure: a real click on Blizzard's close button) isn't.
 function hooksecurefunc(t, name, hook)
 	count("hooksecurefunc")
 	if type(t) == "string" then
@@ -1554,7 +1619,10 @@ function hooksecurefunc(t, name, hook)
 	local old = t[name]
 	t[name] = function(...)
 		local out = { old(...) }
+		local was = WOW.secure
+		WOW.secure = false -- a hook is the add-on's
 		hook(...)
+		WOW.secure = was
 		return unpack(out)
 	end
 end
@@ -1567,7 +1635,10 @@ function HideUIPanel(frame)
 	if not frame then
 		return
 	end
-	if WOW.lockdown then
+	if not frame:IsShown() then
+		return
+	end
+	if WOW.lockdown and not WOW.secure then
 		WOW.blockedPanels = (WOW.blockedPanels or 0) + 1
 		return
 	end

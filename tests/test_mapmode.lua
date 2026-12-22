@@ -285,7 +285,7 @@ local function lock(w)
 	guard(QuestMapFrame, "panel")
 	local hide = HideUIPanel
 	HideUIPanel = function(f)
-		if f == w and WOW.lockdown then
+		if f == w and WOW.lockdown and not WOW.secure then
 			refused[#refused + 1] = "HideUIPanel"
 			return
 		end
@@ -747,15 +747,15 @@ T.test("the dock: a request's quest panel parked while docked, closing in combat
 	local back = { QuestMapFrame:GetPoint(1) }
 	T.ok(back[1] == home[1] and back[2] == w and back[3] == home[3] and back[4] == -3, "where the game had it")
 	T.near(w:GetWidth(), 697 + D.IN_L + D.IN_R, TOL)
-	-- closing in combat leaves Blizzard's map open in its own place (HideUIPanel is refused then), its panel still
-	-- parked; once combat ends the map shuts and the panel goes back
+	-- closed by add-on code in combat (HideUIPanel is refused then): Blizzard's map out of sight, its panel still parked;
+	-- once combat ends the map shuts and the panel goes back (tests/test_combatclose.lua: every route)
 	QuestMapFrame:Show()
 	WOW.NextFrame()
 	T.ok(D.Parked())
 	WOW.EnterCombat()
 	ns.Hide()
 	T.ok(w:IsShown())
-	T.eq(select(2, w:GetPoint(1)), UIParent)
+	T.ok(w:GetRight() < 0, "off the screen")
 	T.ok(D.Parked(), "the panel kept out of sight")
 	T.eq(WOW.blockedPanels or 0, 0, "no refused call")
 	WOW.NextFrame()
@@ -1323,19 +1323,20 @@ T.test("released, the game's fade at once: the window shut then M, Blizzard's ma
 	w.maxed = false
 	w:Hide()
 	w:SetSize(702, 534)
-	-- docked, the window shut in combat: the map can't be shut till combat ends, its own again meanwhile
+	-- docked, the window shut in combat by add-on code: the map out of sight till combat ends, then as it was
 	ns.Show()
 	w.deliver()
 	w.deliver()
 	T.ok(ns.MapDock.Docked())
 	WOW.EnterCombat()
 	ns.Hide()
-	T.ok(w:IsShown(), "shown till combat ends")
-	w.walk(true)
-	T.eq(drawn(w), 0.5, "released: the game's fade")
+	T.ok(w:IsShown() and w:GetRight() < 0, "out of sight till combat ends")
 	WOW.LeaveCombat()
 	WOW.NextFrame()
 	T.eq(w:IsShown(), false, "shut once combat ends")
+	w:Show()
+	w.walk(true)
+	T.eq(drawn(w), 0.5, "released: the game's fade")
 	T.eq(GetCVar("mapFade"), "1", "mapFade untouched throughout")
 end)
 

@@ -10,6 +10,16 @@ local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
 local U = ns.U
 
+-- A close box's look: the red-button exit atlases (this client has them, 32 x 32; it has no UI-Panel-MinimizeButton
+-- atlases, whose files are the fallback), or our own in a look with its own buttons.
+function ns.CloseArt(b)
+	ns.ButtonArt(b, "SetNormal", "RedButton-Exit", "Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
+	ns.ButtonArt(b, "SetPushed", "RedButton-exit-pressed", "Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
+	ns.ButtonArt(b, "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
+	ns.ButtonArt(b, "SetDisabled", "RedButton-Exit-Disabled", "Interface\\Buttons\\UI-Panel-MinimizeButton-Disabled")
+	ns.TitleButton(b, "GlyphClose", L.cog.glyph)
+end
+
 ----------------------------------------
 -- Title, book and close box (after the window's stone, before its gild)
 ----------------------------------------
@@ -31,17 +41,12 @@ function ns.BuildTitleBar(f, face)
 	book:SetTexture(BOOK)
 	ns.PlaceBox(book, f, L.book)
 
-	-- Close button: the template's, with the red-button exit atlases (this client has them, 32 x 32; it has no
-	-- UI-Panel-MinimizeButton atlases, whose files are the fallback) filling the hit box, 21 x 21.
+	-- Close button: the template's, filling the hit box, 21 x 21. While the map is docked Blizzard's own takes its place
+	-- (ns.MapDock.BuildShut).
 	local close = f.CloseButton
 	if close then
 		F.close = close
-		ns.ButtonArt(close, "SetNormal", "RedButton-Exit", "Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
-		ns.ButtonArt(close, "SetPushed", "RedButton-exit-pressed", "Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
-		ns.ButtonArt(close, "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
-		ns.ButtonArt(close, "SetDisabled", "RedButton-Exit-Disabled",
-			"Interface\\Buttons\\UI-Panel-MinimizeButton-Disabled")
-		ns.TitleButton(close, "GlyphClose", L.cog.glyph)
+		ns.CloseArt(close)
 		ns.PlaceBox(close, f, L.close)
 		close:SetScript("OnClick", function()
 			ns.Hide()

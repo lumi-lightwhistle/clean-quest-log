@@ -86,7 +86,8 @@ function D.Open(view)
 	D.SecureMap(view and view.ui)
 end
 
--- Our window closed or left Map mode: the map put back and (out of combat) shut, unless D.keep (maximise).
+-- Our window closed or left Map mode: the map put back and shut, unless D.keep (maximise). Still open in combat (the
+-- game itself shuts it for the close box, L and Esc): out of sight, put back and shut once combat ends (lockWait).
 function D.Close()
 	local w, keep = D.Map(), D.keep
 	if keep then
@@ -101,79 +102,60 @@ function D.Close()
 	end
 	local docked, waited = D.saved ~= nil, D.lockWait
 	if not docked then
-		D.lockWait = nil -- a take waiting on combat: the window went first
-	elseif D.Locked(w) then -- it can't be moved in combat: put back (and shut) once combat ends, by D.Tick
+		-- a take waiting on combat: the window went first; the map our own open showed is still to be shut
+		D.lockWait = waited and (waited.ours or waited.shut) and w:IsShown() and { shut = true, combat = true } or nil
+	elseif D.Locked(w) or (ns.InCombat() and w:IsShown() and not keep) then -- not ours to move, or to shut, till combat ends
 		D.lockWait = { release = true, asIs = keep, shut = not keep }
+		D.HoldShut(false)
 		ns.MapMarks.Clear(true)
-		D.key, D.closed = nil, nil
+		D.key, D.closed, D.owed = nil, nil, nil
+		if not D.Locked(w) then
+			D.Park() -- a panel the game opened this very frame
+			D.PutAway(w)
+		end
 		watching(true)
 		return
-	end
-	if docked and ns.InCombat() then
-		D.Park() -- a panel the game opened this very frame: out of sight too while the map can't be shut
 	end
 	D.Release()
-	watching(false)
+	watching(D.lockWait ~= nil)
 	D.key, D.closed = nil, nil
 	if docked and not keep and w and w:IsShown() then
-		if ns.InCombat() then
-			D.shutAfterCombat = true -- refused now: shut once combat ends, the panel parked till then (D.Tick)
-			watching(true)
-		else
-			HideUIPanel(w)
-		end
-	end
-	D.Unpark()
-	if waited and waited.ours and not docked and w and w:IsShown() then
-		D.shutAfterCombat = true -- the map our own open showed in combat: shut once combat ends, as a docked one is
-		watching(true)
-	end
-end
-
--- After a close in combat: the map shut once combat ends (unless docked again first), then its panel put back.
-local function shutAfterCombat(w)
-	if D.saved or not w:IsShown() then
-		D.shutAfterCombat = nil
-	elseif not ns.InCombat() then
-		D.shutAfterCombat = nil
 		HideUIPanel(w)
 	end
-	if not D.shutAfterCombat then
-		D.Unpark()
-		if not D.saved then
-			watching(false)
-		end
-	end
+	D.Unpark()
 end
 
--- A locked map in combat (D.Locked: a secure frame hung on it by someone) is never opened, moved or shut by us: what
--- the window wants waits here for combat's end (D.lockWait): take (the window shows: the map joins then), release (the
--- window went while it was docked: put back, as D.Close does, asIs and shut as there), or both (the window back after
--- the game shut or maximised it). Out of combat the map isn't locked (in game, 15 Dec 2026).
+-- What a close or an open in combat left for its end (D.lockWait), each frame: take (the window shows: the map joins
+-- then), release (the window went while the map was docked: put back, as D.Close does, asIs and shut as there), shut, or
+-- several (the window back after the game shut or maximised it). A locked map (D.Locked: a secure frame hung on it by
+-- someone) is never opened, moved or shut by us till then; out of combat it isn't locked (in game, 15 Dec 2026). Any
+-- other is kept out of sight meanwhile, and let go before combat ends once the game shuts it (Esc, M), or in view as
+-- the player's own when they asked for it (M maximised it; D.LetGo).
 local function lockWait(w, t)
-	if D.Locked(w) or (t.combat and ns.InCombat()) then -- t.combat: a shut map our open can't open till then
+	if D.Locked(w) or (t.combat and ns.InCombat()) then -- t.combat: a map our open can't show, or our shut hide, till then
 		return
+	end
+	if t.release and D.saved and w:IsShown() then
+		if D.Maxed(w) ~= D.saved.max then
+			t.asIs, t.shut = true, nil
+		elseif t.shut and ns.InCombat() then
+			D.PutAway(w)
+			return
+		end
 	end
 	D.lockWait = nil
 	if t.release then
-		if ns.InCombat() then
-			D.Park()
-		end
 		D.Release(t.asIs)
-		if t.shut and not t.take and w:IsShown() then
-			if ns.InCombat() then
-				D.shutAfterCombat = true -- refused now (D.Close)
-			else
-				HideUIPanel(w)
-			end
-		end
-		D.Unpark()
 	end
+	if t.shut and not t.take and w:IsShown() then
+		HideUIPanel(w)
+	end
+	D.Unpark(not t.shut) -- left open: whole, its panel in it
 	if t.take and ns.frame and ns.frame:IsShown() then
 		D.key = nil
 		ns.RenderDrawer() -- D.Render opens or takes the map now
 	end
-	if not (D.Busy() or D.shutAfterCombat) then
+	if not (D.Busy() or D.lockWait) then -- waiting again: the window back with no map, the fight still on
 		watching(false)
 	end
 end
@@ -198,18 +180,20 @@ local function follow(w)
 	end
 end
 
--- The game opening its map: shown, it is taken (or shut again: the open was cancelled; in combat, once it ends); past
--- D.WAIT, the slot's note until the window closes (D.Close) or a request redocks (D.Redock).
+-- The game opening its map: shown, it is taken (or shut again: the open was cancelled; in combat, out of sight till it
+-- ends); past D.WAIT, the slot's note until the window closes (D.Close) or a request redocks (D.Redock).
 local function opening(w, o)
 	if w:IsShown() then
 		D.opening = nil
 		D.FreeCVars()
 		if o.cancel then
-			watching(false)
-			if ns.InCombat() then
-				D.shutAfterCombat = true -- refused now: once combat ends
-				watching(true)
+			if D.Locked(w) then
+				D.lockWait = { shut = true, combat = true }
+			elseif ns.InCombat() then
+				D.Dock(w)
+				D.Close()
 			else
+				watching(false)
 				HideUIPanel(w)
 			end
 			return
@@ -262,7 +246,12 @@ end
 -- Docked: the window follows the map, raises its stack and syncs our path and marks.
 local function docked(w)
 	ns.Try("map path", ns.SyncPath, w.NavBar, w:GetMapID()) -- UI/Frame/MapPath.lua
-	if D.Locked(w) then -- a secure frame hung on the map by someone: not moved in combat
+	local locked = D.Locked(w)
+	if locked ~= D.wasLocked then
+		D.wasLocked = locked
+		D.HoldShut(true)
+	end
+	if locked then -- a secure frame hung on the map by someone: not moved in combat
 		ns.MapMarks.Sync(F.mapCtx) -- our marks still follow the hover
 		return
 	end
@@ -273,24 +262,19 @@ local function docked(w)
 	ns.MapMarks.Sync(F.mapCtx) -- our marks: hidden while the user browses another map, back with the quest's
 end
 
--- The watch's steps, in order: a combat wait, a shut owed after combat, the opening, then the docked map's changes.
+-- The watch's steps, in order: what waits for combat's end, the opening, then the docked map's changes.
 local function tick()
 	local w = D.Map()
 	if D.lockWait then
 		lockWait(w, D.lockWait)
 		return
 	end
-	if D.shutAfterCombat then
-		shutAfterCombat(w)
-	end
 	if D.opening then
 		opening(w, D.opening)
 		return
 	end
 	if not D.saved then
-		if not D.shutAfterCombat then
-			watching(false)
-		end
+		watching(false)
 		return
 	end
 	if not w:IsShown() then
@@ -336,7 +320,9 @@ function D.Render(ctx)
 	end
 	local t, w = D.lockWait, D.Map()
 	if t and t.release and D.saved and w and w:IsShown() and D.Maxed(w) == D.saved.max then
-		D.lockWait, t = nil, nil -- the window back before combat ended, the map still in its slot: it stays
+		D.lockWait, t = nil, nil -- the window back before combat ended, the map still ours: it stays
+		D.HoldShut(true)
+		D.Sync() -- back in its slot at once, from out of sight
 	end
 	if t then
 		t.take = true -- waiting for combat's end: the map (put back first if the game shut or maximised it) joins then
@@ -354,6 +340,15 @@ function D.Render(ctx)
 	end
 	ns.MapMarks.Sync(ctx) -- our marks on the docked map (UI/Frame/MapMarks.lua)
 	return true
+end
+
+-- The map out of sight in combat, asked for by the player (App/Redirect.lua): theirs, back in its own place now.
+function D.LetGo()
+	local t = D.lockWait
+	if t and t.release and not t.take then
+		t.shut = nil
+		D.Tick()
+	end
 end
 
 -- The words on the slot while the game's map isn't in it (nil when it is).
