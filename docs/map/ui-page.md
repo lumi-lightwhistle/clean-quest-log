@@ -19,15 +19,16 @@ the page's pure rules, no frames: CSS margin collapsing (Collapse, Stack), the p
 - **The pinned rewards (UI/Page/PageRewardsPin.lua; the pinned-rewards round, 14 Dec 2026)** L132: Logic.RwPinMax L136, Logic.RwWrapH L141, Logic.RwStrip L158
   (inner: wide L161, plan L164), Logic.RwPinPick L189
 
-## UI/Page/PagePane.lua (322 lines)
+## UI/Page/PagePane.lua (399 lines)
 the parchment page's pane: backgrounds, edge burn, corner guards, the scroll area, text specs (ns.PageText) and block strings. Creates ns.PageKit, the helpers
   the UI/Page files share.
-F: corners, page, pageArt, pageBurn, pageLine, pageArea, pageContent, pageFade, pageThumb, pageGrip, pageFadeFrame, pageBlocks, pagePin
+F: corners, page, pagePaper, pageArt, pageBurn, pageLine, pageArea, pageContent, pageFade, pageThumb, pageGrip, pageFadeFrame, pageBlocks, pagePin
 - **(top)** L1: ns.PageText (= P) L17, ns.PageKit (= K) L22
-- **Building** L26: para L28, K.Para (= para) L35, placePara L38, K.PlacePara (= placePara) L50, K.Next L57, K.EndPools L67, buildCorners L77, buildPane L97,
-  buildArea L120, buildScroll L142, buildFade L168, placeFade L204, buildBlocks L237, ns.BuildPage L251
-- **Scrolling** L263: K.ViewY L266, K.ViewH L272, K.PlaceArea L281, K.FadeIn L287, drawScroll L295, ns.ScrollPage L308, K.DrawScroll (= drawScroll) L312,
-  K.PageOff L314, K.SetPageOff L318
+- **Building** L26: para L28, K.Para (= para) L35, placePara L38, K.PlacePara (= placePara) L50, K.Next L57, K.EndPools L67, buildCorners L77
+- **The paper (round 57, docs/decisions/page.md, "The paper")** L97: find L100, buildPaper L113, lift L138, K.TonePaper L144, layPaper L159, buildPane L175,
+  buildArea L201, buildScroll L223, buildFade L250, placeFade L284, buildBlocks L314, ns.BuildPage L328
+- **Scrolling** L340: K.ViewY L343, K.ViewH L349, K.PlaceArea L358, K.FadeIn L364, drawScroll L372, ns.ScrollPage L385, K.DrawScroll (= drawScroll) L389,
+  K.PageOff L391, K.SetPageOff L395
 
 ## UI/Page/PageRender.lua (143 lines)
 rendering the page: the selected quest's blocks stacked with CSS margin collapsing at a fixed content width, then scrolled and faded in. Blocks are functions
@@ -70,7 +71,7 @@ F: chainBar, pageBar
 - **Building** L19: tip L21, K.BuildBar L25
 - **Drawing** L62: drawNext L66, drawBar L99, draw L125, K.PlaceBar L146, ns.SyncChainPage L158
 
-## UI/Page/PageStep.lua (95 lines)
+## UI/Page/PageStep.lua (89 lines)
 another step of the quest chain on the page (round 44 part 2, the user's pick "On the page", 22 Dec 2026, docs/decisions/chain-panel.md): the step picked in the
   chain's panel stands in the quest's place while the chain shows. Only what the add-on knows of a quest you don't have: its title,...
 - **What it reads** L15: gives L20 (inner: plain L23), K.StepCtx L37

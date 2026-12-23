@@ -105,3 +105,24 @@ the map's full label under the mark waits for part 5; the heading's gap is 24 px
 
 In game 22 Dec 2026 (Game classic, Midnight, Slate): no goals, one, two, three done, the fold opened (test goals: no
 quest in the log had six), the hover, the grey mark and its note.
+
+## The paper's edges (23 Dec 2026)
+The user: "On the left hand side of the parchment there's about like a pixel between it and the wall, and then on the right hand side
+there's also a couple pixels between it and the frame. Is that intended, or should that not be the case?" It was not: our own dark line
+down each side (from the first design; now only the one along the top), and two black columns at the right of Blizzard's picture, 4 px as
+stretched. The picture is cut before them (`L.page.old`) and runs 2 px on under the gold lines (`tuck`). What stays is the gold lines' own
+dark rim, 1 px left and 2 right (measured in game, 23 Dec).
+
+## The paper (round 57, 23 Dec 2026)
+The user: "see that parchment paper that we're using? If it's possible to get a higher quality version of it or upscale it". It was
+Blizzard's quest log paper, 287 x 464 px stretched to 598 x 803. Shown as pictures of their own page: that paper enlarged, its torn edge
+redrawn (2.4 MB); the game's Spellbook page; its two pages as one sheet; it golden; it pale. "I really like the spellbook page number 2
+... It does look crisp ... slightly tone down the brightness that is in the middle"; of a little softer (2a) and even (2b): "Build 2b".
+- **Built** (`PagePane.lua`): atlas `spellbook-page-right-c60`, the part `L.page.paper.cut`. The client picks its size: on the user's
+  screen 1620 x 1364 (file 8116704), more pixels than the page needs; else half that. The `-2x` names in its data are not names to ask
+  for (23 Dec: none such in game). In the old paper's colours: 14 % greyer, and added to itself, more to the right (`C.paperLift`); then
+  `Media/PageShade`, a soft brown over its bright middle.
+- The fade at the end of the text wears the same three pieces, cut to its strip, through a mask (`Media/PageFoot`); another step's
+  page makes all of them paler. A client without that atlas keeps the old paper.
+- In game 23 Dec: a quest from top to end of its text, and another step's page; within 3 of 255 of the picture the user picked. The user: "Keep it".
+- 17 KB more in `Media`; about 16 MB of graphics memory while it shows (the atlas's whole file). The text reads as well as before.

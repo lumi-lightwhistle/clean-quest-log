@@ -103,9 +103,9 @@ T.test("the slash command prints it", function()
 end)
 
 T.test("a missing atlas and a missing global string fail", function()
-	WOW.missingAtlas.QuestDetailsBackgrounds = true
+	WOW.missingAtlas["spellbook-page-right-c60"] = true
 	ABANDON_QUEST_CONFIRM_WITH_ITEMS = nil
 	local text, fails = run(nil, false)
 	T.eq(fails, 2, text)
-	T.ok(text:find("missing QuestDetailsBackgrounds", 1, true), text)
+	T.ok(text:find("missing spellbook-page-right-c60", 1, true), text)
 end)

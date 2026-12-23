@@ -110,7 +110,12 @@ local L = {
 	-- page review's "Even 16", 14 Dec 2026: the same margin each side, the scroll bar inside the right one).
 	-- `bar`: that scroll bar, `w` wide, centred in the right margin, shown only while the pointer is on the page; `fade`:
 	-- the last units of the scroll area fade into the parchment while there is more below.
-	page = { x = 403.535, y = 55.14, w = 424.665, h = 461.06 },
+	-- The paper runs `tuck` on under the gold line each side. `paper` (round 57, docs/decisions/page.md): the game's Spellbook
+	-- page (named without "-2x": the client picks the size), the part that shows (left, right, top, foot) and how grey it is
+	-- made; `old`: the quest log's own paper, where a client lacks that page, without its black right edge.
+	page = { x = 403.535, y = 55.14, w = 424.665, h = 461.06, tuck = px(2),
+		paper = { atlas = "spellbook-page-right-c60", cut = { 698 / 1620, 1577 / 1620, 145.8 / 1364, 1326.2 / 1364 }, grey = 0.14 },
+		old = { atlas = "QuestDetailsBackgrounds", cut = { 0, 1 - 2.5 / 287, 0, 1 }, grey = 0 } },
 	ps = { x = 403.535, y = 55.14, w = 422.665, h = 453.06, padT = 13, padR = 16, padB = 12, padL = 16,
 		contentW = 390.665, wheel = 49.5, bar = { w = 3, hit = 3 }, fade = 22 }, -- wheel: three reading lines (16.5)
 	-- The page's blocks: CSS margins (mt, mb; they collapse between siblings); the page review's "Compact" (14 Dec 2026),

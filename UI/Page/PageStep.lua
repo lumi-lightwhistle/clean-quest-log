@@ -83,13 +83,7 @@ end
 -- A little paler while the page is another step's: the pane's art and the text fade's copy of it.
 function K.PaperFor(step)
 	local D = L.chainStep
-	local v = step and D.bright or 1
-	for _, t in ipairs({ F.pageArt, F.pageFadeFrame and F.pageFadeFrame.parch }) do
-		t:SetDesaturation(step and D.pale or 0)
-		if t == F.pageArt then
-			t:SetVertexColor(v, v, v)
-		else -- the fade keeps its own clear top
-			ns.Gradient(t, "VERTICAL", v, v, v, 1, v, v, v, 0)
-		end
-	end
+	local grey, bright = step and D.pale or 0, step and D.bright or 1
+	K.TonePaper(F.pagePaper, grey, bright)
+	K.TonePaper(F.pageFadeFrame.paper, grey, bright)
 end

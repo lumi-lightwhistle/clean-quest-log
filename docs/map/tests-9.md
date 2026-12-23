@@ -51,30 +51,33 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
 - L393 the press from a child of the page (the chain header): shown; the child hidden mid-hold gives it back
 - L412 the press and the party pill: let go where it began, the click follows; anywhere else, given back
 
-### tests/test_textures.lua (768 lines, 21 tests)
+### tests/test_textures.lua (852 lines, 24 tests)
 textures (the textures round, docs/decisions/panel-texture.md): what each part of the window wears: the rules (Core/TextureRules.lua, UI/List/HeadRules.lua),
   the drawing (UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua, UI/List/HeadMap.lua, the choices' box in UI/Page/PageSlots.lua) and...
-- L96 everyone starts with the user's own picks of 23 Dec 2026, an odd save too; round 45's textures are dropped from a save
-- L120 every choice a part offers is one it saves, and only those; every slider keeps to its ends
-- L155 the cobwebs keep a finish and a shade of their own: flat and pale to begin with, and the scrolls' as they were
-- L179 a texture's colours in every look: what is cut in darker than its panel, what stands out lighter
-- L197 the art at a foot: pressed i
-- L224 Collections, Deep book and Smooth: each on its own panel, no other changed; every picture shipped
-- L261 anything picked while the window is open draws as a fresh session in it has it
-- L305 a slice drawn over the rows shows the very art of the panel under it, clear toward the rows
-- L340 the rewards' plate, hidden, stays hidden when another texture is picked, and has it when it is back
-- L358 the list's foot: whole under a short list; under a long one its light parts quieter, its dark ones as they were
-- L375 the chain's foot is its own: nothing to begin wit
-- L425 a slice of a map: where it was picked to lie, else the map's middle; always inside the map
-- L448 a zone's heading wears its own map, one with none the thin line; Thin line gives every one its line back
-- L472 a row that was a heading keeps no map as a quest; more of a map explored is drawn at once
-- L497 the title bar: its own stone over the metal, or Plain: none; the path's row, one stone under every piece of it
-- L534 the reward choice box: 100% is exactly as it was, 0% nothing, more is stronger and never past whole
-- L602 Settings: the headings' pictures are of your own zones, first the one whose map shows best what Old paper does
-- L650 Settings: each part by name or on the picture of the lo
-- L684 Settings: a picture clicked is on that part of the log at once, and named beside it; the others as they were
-- L720 Settings: pointing at a part, its choices or its sliders edges it on the log, with no tint over the shade it shows
-- L749 Settings: every picture's name fits it; the log's picture turns with the list's side
+- L100 everyone starts with the user's own picks of 23 Dec 2026, an odd save too; round 45's textures are dropped from a save
+- L124 every choice a part offers is one it saves, and only those; every slider keeps to its ends
+- L159 the cobwebs keep a finish and a shade of their own: flat and pale to begin with, and the scrolls' as they were
+- L183 a texture's colours in every look: what is cut in darker than its panel, what stands out lighter
+- L201 the art at a foot: pressed i
+- L228 Collections, Deep book and Smooth: each on its own panel, no other changed; every picture shipped
+- L265 anything picked while the window is open draws as a fresh session in it has it
+- L309 a slice drawn over the rows shows the very art of the panel under it, clear toward the rows
+- L344 the rewards' plate, hidden, stays hidden when another texture is picked, and has it when it is back
+- L362 the list's foot: whole under a short list; under a long one its light parts quieter, its dark ones as they were
+- L379 the chain's foot is its own: nothing to begin wit
+- L429 a slice of a map: where it was picked to lie, else the map's middle; always inside the map
+- L452 a zone's heading wears its own map, one with none the thin line; Thin line gives every one its line back
+- L476 a row that was a heading keeps no map as a quest; more of a map explored is drawn at once
+- L501 the title bar: its own stone over the metal, or Plain: none; the path's row, one stone under every piece of it
+- L549 the page's paper: the game's Spellbook page, added to itself, its bright middle toned down; the text's soft foot is the same
+- L596 a client without that page: the quest log's own paper, without its picture's black edge
+- L605 the page's paper goes under the gold line at both sides
+- L618 the reward choice box: 100% is exactly as it was, 0% nothing, more is stronger and never past whole
+- L686 Settings: the headings' pictures are of your own zones, first the one whose map shows best what Old paper does
+- L734 Settings: each part by name or on the picture of the lo
+- L768 Settings: a picture clicked is on that part of the log at once, and named beside it; the others as they were
+- L804 Settings: pointing at a part, its choices or its sliders edges it on the log, with no tint over the shade it shows
+- L833 Settings: every picture's name fits it; the log's picture turns with the list's side
 
 ### tests/test_theme.lua (483 lines, 10 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are

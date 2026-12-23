@@ -273,8 +273,9 @@ T.test("always shown: the frame's gild, the page's burn and corner guards, the p
 	local ns = open()
 	local F = ns.F
 	T.ok(shown(F.gild) and F.pageBurn:IsShown() and shown(F.corners), "always shown")
-	T.ok(shown({ F.pageLine[1], F.pageLine[3], F.pageLine[4] }) and shown(F.listLine), "inner lines")
+	T.ok(F.pageLine[1]:IsShown() and shown(F.listLine), "inner lines")
 	T.eq(F.pageLine[2]:IsShown(), false, "none at the page's foot: the button bar meets the rewards' plate (round 39)")
+	T.ok(not F.pageLine[3]:IsShown() and not F.pageLine[4]:IsShown(), "none at the paper's sides: the gold line meets it")
 end)
 
 T.test("Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears",

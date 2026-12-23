@@ -27,6 +27,8 @@ Sources:
   Interface/Collections/CollectionsBackgroundTile and the shadow in Interface/Collections/Collections,
   Interface/HelpFrame/DarkSandstone-Tile, and the closed book of Interface/QuestFrame/QuestMapLogAtlas (tools/art-src/
   tile_*.png, book_closed.png, collections_corner.png).
+- PageShade.tga (the soft brown over the quest page's paper, docs/decisions/page.md, "The paper") is computed from the game's
+  Spellbook page, atlas spellbook-page-right-c60-2x in file 8116704 (tools/art-src/spell_page.png: the part that shows, small).
 - PlaceArt.tga (the headings of the battlegrounds and of WoW Forever's own dungeons, docs/decisions/panel-texture.md) is
   the game's own art, small: loading screens 7963775, 7963782, 7963781, 7963777, 8423398 and Interface/PVPFrame/PvpBg-*-ToastBG
   (tools/art-src/place_*.png).
@@ -204,6 +206,40 @@ def page_burn():
                       [(0.0, (255, 255, 255), 0.0), (0.56, (255, 255, 255), 0.0), (0.80, (160, 92, 36), 0.32),
                        (1.0, (96, 46, 12), 0.7)],
                       inset=(2.0, 4.0, (110, 55, 15), 0.5))
+
+
+# The quest page's paper (round 57, docs/decisions/page.md, "The paper"): how grey the game's Spellbook page is made and how
+# much of it is added to itself at its left and right edge (Core/Layout.lua, L.page.paper; Core/Colors.lua, C.paperLift).
+PAGE_GREY, PAGE_LIFT = 0.14, ((0.2, 0.111, 0.0), (0.417, 0.575, 0.49))
+PAGE_TOP = (221, 173, 104)  # as light as the paper gets
+
+
+def page_shade(n=64):
+    """The soft brown over the paper's bright middle: laid over the page's own slow light (tools/art-src/spell_page.png, the
+    part of the game's page that shows, small) it leaves no channel lighter than PAGE_TOP."""
+    a = np.asarray(Image.open(os.path.join(SRC, "spell_page.png")).convert("RGB"), float) / 255.0
+    a += ((a @ [0.299, 0.587, 0.114])[..., None] - a) * PAGE_GREY
+    x = ((np.arange(a.shape[1]) + 0.5) / a.shape[1])[None, :, None]
+    a *= 1 + np.array(PAGE_LIFT[0]) * (1 - x) + np.array(PAGE_LIFT[1]) * x
+    r = np.arange(-32, 33)
+    g = np.exp(-0.5 * (r / 10.4) ** 2)
+    for axis in (0, 1):
+        pad = [(32, 32) if i == axis else (0, 0) for i in range(3)]
+        a = np.apply_along_axis(lambda v: np.convolve(v, g / g.sum(), "valid"), axis, np.pad(a, pad, "reflect"))
+    top, soft = np.array(PAGE_TOP) / 255.0, 0.028
+    cut = soft * np.log1p(np.exp((a - top) / soft))  # what goes from each channel, softly
+    alpha = 1.1 * (cut / a).max(-1)
+    rgb = a - cut / np.maximum(alpha, 1e-6)[..., None]
+    img = np.dstack([rgb, alpha])
+    img = np.dstack([np.asarray(Image.fromarray(img[..., i].astype(np.float32)).resize((n, n), Image.BICUBIC)) for i in range(4)])
+    return np.clip(img, 0, 1)
+
+
+def page_foot(h=32):
+    # A mask: the paper over the end of the page's text, clear at its top and whole at its foot (UI/Page/PagePane.lua).
+    a = np.ones((h, 8, 4))
+    a[..., 3] = (np.arange(h) / (h - 1))[:, None]
+    return a
 
 
 def gold_seam():
@@ -913,6 +949,8 @@ def addon_icon_pngs():
 
 TEXTURES = {
     "PageBurn": (page_burn, 256, 256),
+    "PageShade": (page_shade, 64, 64),
+    "PageFoot": (page_foot, 8, 32),
     "CornerGuard": (from_svg("corner"), 32, 32),
     "ChainLink": (chain_pair, 64, 64),
     "PvPIcon": (from_svg("pvp"), 32, 32),

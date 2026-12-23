@@ -23,7 +23,7 @@ the type scale, the one set of font sizes every text takes (the user's pick, doc
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (243 lines)
+## Core/Layout.lua (248 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against the mock's measured boxes to 0.5 units.
 - **(top)** L1: px L9, ns.Px (= px) L12
@@ -32,9 +32,9 @@ every box of the window in layout units (1 unit = 1 mock px). x and y run from t
 - **Sections** L74
 - **List** L88
 - **Page** L107
-- **Footer** L147
-- **Popups** L173: ns.Layout (= L) L182
-- **Placing** L185: ns.U L188, ns.Place L197, ns.Anchor L223, ns.PlaceBox L241
+- **Footer** L152
+- **Popups** L178: ns.Layout (= L) L187
+- **Placing** L190: ns.U L193, ns.Place L202, ns.Anchor L228, ns.PlaceBox L246
 
 ## Core/Widths.lua (121 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them (Map mode's lay-out, Core/Layout/MapMode.lua,
@@ -42,7 +42,7 @@ pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/La
 - **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L39, L.SetWidths L55
 - **The window's height** L80: L.SetHeight L91, L.SetHeadHeight L112
 
-## Core/Colors.lua (248 lines)
+## Core/Colors.lua (251 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas. These are the "Copper" look's; the look you pick (Settings > Colours) changes the values inside these tables, never the tables...
 - **(top)** L1: hex L7
@@ -51,12 +51,12 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Header** L42
 - **List** L61
 - **Page** L82
-- **Footer** L114
-- **The quest chain** L138
-- **Drawer** L180
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L185
-- **Popups** L216
-- **The settings window (UI/Options/)** L221
+- **Footer** L117
+- **The quest chain** L141
+- **Drawer** L183
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L188
+- **Popups** L219
+- **The settings window (UI/Options/)** L224
 
 ## Core/ColorsRewards.lua (43 lines)
 the page's rewards in colour (part of ns.C, after Core/Colors.lua; split off to keep each file under the size lint): on the parchment, on the plate they stand

@@ -95,7 +95,7 @@ heremap (rounds 46 and 53, the user's picks "4" and "5b", 23 Dec 2026, docs/deci
 - L181 a dungeon's big painting is one picture from its heading on down, there in brown; its colour in the heading alone
 - L229 it follows the strength picked and the pointer on its heading
 
-### tests/test_ideas.lua (353 lines, 10 tests)
+### tests/test_ideas.lua (354 lines, 10 tests)
 ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the toolbar
   and the badge in build 1, Wax seal, gone with the drawer's tab in build 2, End caps and Shimmer, gone with the old XP bar in the cleanup,...
 - L61 the ideas: Drop cap alone, on by default; a bad saved value falls back to on; retired ones dropped
@@ -106,8 +106,8 @@ ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the use
 - L234 Row light: the picked quest softly lit in its own colour; brighter words on hover; the page fades
 - L261 Type icons: a dungeon row has its letter, no icon or word; the page's line has both
 - L272 always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines
-- L280 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
-- L333 all off, then Reset to defaults: every idea back, the page redrawn in one pass
+- L281 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
+- L334 all off, then Reset to defaults: every idea back, the page redrawn in one pass
 
 ### tests/test_keys.lua (189 lines, 9 tests)
 keys: the L key toggles on the right half; its override bindings wait out combat and survive it; the Esc catcher closes the popup, then the whole window (in and

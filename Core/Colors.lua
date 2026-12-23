@@ -81,7 +81,10 @@ ns.C = {
 ----------------------------------------
 -- Page
 ----------------------------------------
-	parchment = { 0.79, 0.71, 0.54 }, -- the page's fill when QuestDetailsBackgrounds is missing
+	parchment = { 0.79, 0.71, 0.54 }, -- the page's fill when its paper is missing
+	-- how much of the paper is added to itself at its left and right edge: the Spellbook's page in the quest page's colours
+	-- (round 57; tools/make_art.py, PAGE_LIFT, has the same)
+	paperLift = { left = { 0.2, 0.111, 0 }, right = { 0.417, 0.575, 0.49 } },
 	pageThumb = { 64 / 255, 36 / 255, 8 / 255 },
 	ink = hex("1e1206"),
 	title = hex("140b03"),

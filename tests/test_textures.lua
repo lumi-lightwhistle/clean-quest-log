@@ -26,6 +26,10 @@ local function open(db, opts)
 		end
 		WOW.rewardData[92069] = true
 	end
+	if opts.long then -- a page that scrolls
+		local q = WOW.quests[opts.sel]
+		q.desc = (q.desc .. "\n\n"):rep(12)
+	end
 	local ns = T.Load({ db = db, cdb = { selected = opts.sel or 6184, drawerWant = true } })
 	ns.Show()
 	if opts.page then
@@ -526,6 +530,86 @@ T.test("the title bar: its own stone over the metal, or Plain: none; the path's 
 	end
 	ns.SetTex("path", "look", "coll")
 	T.eq(file(pieces[1].stone), "TileCollections")
+end)
+
+-- The add-on on a quest whose page scrolls, in a client that says where these papers lie in their files.
+local function onPaper(...)
+	local real, at = C_Texture.GetAtlasInfo, {}
+	for i, name in ipairs({ ... }) do
+		at[name] = { file = 904010 + i, leftTexCoord = 0.2, rightTexCoord = 0.4, topTexCoord = 0.1, bottomTexCoord = 0.5 }
+	end
+	C_Texture.GetAtlasInfo = function(name)
+		return at[name] or real(name)
+	end
+	local ns = open({}, { page = true, sel = 6184, long = true })
+	C_Texture.GetAtlasInfo = real
+	return ns, ns.F.pagePaper, ns.F.pageFadeFrame.paper
+end
+
+T.test("the page's paper: the game's Spellbook page, added to itself, its bright middle toned down; the text's soft foot is the same", function()
+	local ns, page, foot = onPaper("spellbook-page-right-c60", "QuestDetailsBackgrounds")
+	local F, lift = ns.F, ns.C.paperLift
+	T.ok(not ns.Layout.page.paper.atlas:find("-2x$"), "by the name the game knows: it picks the big picture itself")
+	T.eq(#page, 3, "three pieces")
+	T.eq(page[1]:GetTexture(), 904011, "the Spellbook's")
+	T.eq(page[2]:GetTexture(), 904011, "and again")
+	T.eq(call(page[2], "SetBlendMode")[1], "ADD", "added to itself")
+	T.ok(page[3]:GetTexture():find("PageShade", 1, true), "its middle toned down")
+	local sub = -9
+	for i, t in ipairs(page) do
+		local _, s = t:GetDrawLayer()
+		T.ok(s > sub, "piece " .. i .. " over the one before")
+		sub = s
+		T.ok(foot[i]:GetTexture() == t:GetTexture(), "the foot's piece " .. i)
+		T.eq(foot[i]._masks[1], F.pageFadeFrame.mask, "clear at its top")
+	end
+	local _, s = F.pageBurn:GetDrawLayer()
+	T.ok(s > sub, "the burn over them")
+	-- the foot shows the part of the picture it lies over, as strong in the added piece
+	local pl, pt, pr, pb = WOW.AbsRect(page[1])
+	local l, top, r, b = WOW.AbsRect(foot[1])
+	T.ok(l and r > l, "a page that scrolls")
+	for i = 1, 3 do
+		local a, c = call(page[i], "SetTexCoord"), call(foot[i], "SetTexCoord")
+		T.near(c[1], a[1] + (a[2] - a[1]) * (l - pl) / (pr - pl), 1e-6, "foot, left " .. i)
+		T.near(c[2], a[1] + (a[2] - a[1]) * (r - pl) / (pr - pl), 1e-6, "foot, right " .. i)
+		T.near(c[3], a[3] + (a[4] - a[3]) * (pt - top) / (pt - pb), 1e-6, "foot, top " .. i)
+		T.near(c[4], a[3] + (a[4] - a[3]) * (pt - b) / (pt - pb), 1e-6, "foot, foot " .. i)
+	end
+	local g, h = call(page[2], "SetGradient"), call(foot[2], "SetGradient")
+	T.near(g[2].g, lift.left[2], 1e-6, "added at the left")
+	T.near(g[3].g, lift.right[2], 1e-6, "more at the right")
+	T.near(h[3].g, g[2].g + (g[3].g - g[2].g) * (r - pl) / (pr - pl), 1e-6, "the foot as much as the page there")
+	-- another step's page: every piece paler, and back
+	local D, own = ns.Layout.chainStep, ns.Layout.page.paper.grey
+	ns.PageKit.PaperFor({})
+	for _, p in ipairs({ page, foot }) do
+		T.near(call(p[1], "SetDesaturation")[1], 1 - (1 - own) * (1 - D.pale), 1e-6, "paler")
+		T.near(call(p[3], "SetDesaturation")[1], D.pale, 1e-6, "the tone over it too")
+		T.near((p[3]:GetVertexColor()), D.bright, 1e-6)
+	end
+	T.near(call(page[2], "SetGradient")[3].g, lift.right[2] * D.bright, 1e-6, "the added piece too")
+	ns.PageKit.PaperFor(nil)
+	T.near(call(page[1], "SetDesaturation")[1], own, 1e-6, "its own again")
+end)
+
+T.test("a client without that page: the quest log's own paper, without its picture's black edge", function()
+	local ns, page, foot = onPaper("QuestDetailsBackgrounds")
+	T.eq(#page, 1, "alone")
+	local c = call(page[1], "SetTexCoord")
+	T.near(c[2], 0.4 - 0.2 * 2.5 / 287, 1e-6, "its black edge left out")
+	T.eq(foot[1]:GetTexture(), ns.F.pageArt:GetTexture(), "the same file")
+	T.eq(call(page[1], "SetDesaturation")[1], 0, "its own colours")
+end)
+
+T.test("the page's paper goes under the gold line at both sides", function()
+	local ns = onPaper("spellbook-page-right-c60")
+	local F, P = ns.F, ns.Layout.page
+	local l, _, r = WOW.AbsRect(F.pageArt)
+	local pl, _, pr = WOW.AbsRect(F.page)
+	T.near(pl - l, ns.U(P.tuck), TOL, "left")
+	T.near(r - pr, ns.U(P.tuck), TOL, "right")
+	T.ok(P.tuck > 0 and P.tuck < ns.Layout.sec.seam, "no further than the line is wide")
 end)
 
 ----------------------------------------

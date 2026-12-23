@@ -13,7 +13,7 @@ Hand-over: 3 KB, lines of 160 at most. 23 Dec.
 
 ## Bloat guards: workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `43-links-reimagined`,
   `45-panel-texture`, `46-textures-explore`, `48-textures-settings`, `49-chain-header`,
-  `50-list-spacing`, `51-heading-slices`, `56-open-zone`, `57-parchment`
+  `50-list-spacing`, `51-heading-slices`, `56-open-zone`
 
 ## 21 Dec, the user's asks: all built, in game, committed
 - fd3d945 page footer; f812a9d fixes.
@@ -35,7 +35,7 @@ Hand-over: 3 KB, lines of 160 at most. 23 Dec.
   Settings > Colours, the chain as a tab, the log on the left, combat, a failed quest, a long path.
 - Textures (round 46, `decisions/panel-texture.md`): for round 45's (zipped in 46's folder). Committed, in game.
 - Rounds 47, 50, 51, the user's defaults (`settings.md`), even gaps (`list-left.md`): committed, in game.
-- The title bar's stone (`panel-texture.md`), the paper's edges and 57's paper (`page.md`), 23 Dec: in game; uncommitted.
+- 57's paper and the page's edges (`page.md`), 23 Dec: committed, in game. The title bar's stone (`panel-texture.md`): in game; uncommitted.
 - Closed in combat (`decisions/map-view.md`): in game 22 Dec, X and L in the user's fight. Not there: `/cql`, "!", a locked map.
 - 52 (`map-light.md`), 53 (`zone-first.md`, `list-left.md`), 54 (`list-sort.md`), 55 (`zone-headings.md`),
   49 (`chain-panel.md`, `party.md`; last polish unchecked), 58 (`list-hover.md`), 56 (`open-zone.md`; new goldens; its padding still open): in game,

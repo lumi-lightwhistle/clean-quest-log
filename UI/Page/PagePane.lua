@@ -93,25 +93,106 @@ local function buildCorners(pane)
 	end
 end
 
--- The pane: parchment, edge burn, inner line and corner guards.
+----------------------------------------
+-- The paper (round 57, docs/decisions/page.md, "The paper")
+----------------------------------------
+-- The file a paper of L.page's is in, and where in it the part that shows lies; nil: not in this client.
+local function find(spec)
+	local i = ns.HasAtlas(spec.atlas) and C_Texture.GetAtlasInfo(spec.atlas) or {}
+	local l, r, t, b, file = i.leftTexCoord, i.rightTexCoord, i.topTexCoord, i.bottomTexCoord, i.file or i.filename
+	if not (l and r and t and b and file) then
+		return nil
+	end
+	local c = spec.cut
+	return file, { l + (r - l) * c[1], l + (r - l) * c[2], t + (b - t) * c[3], t + (b - t) * c[4] }
+end
+
+-- The paper as textures of fr, from sublevel `sub` up: the game's Spellbook page, that page again added to itself (more to
+-- the right, C.paperLift) and a soft brown over its bright middle (Media/PageShade). Without that page in the client, the
+-- quest log's own paper alone, else a plain colour. layPaper says which part of it shows, K.TonePaper how pale it is.
+local function buildPaper(fr, sub)
+	local p = { spec = L.page.paper, grey = 0, bright = 1, u0 = 0, u1 = 1 }
+	local file, at = find(p.spec)
+	p[1] = fr:CreateTexture(nil, "BACKGROUND", nil, sub)
+	if file then
+		p[2] = fr:CreateTexture(nil, "BACKGROUND", nil, sub + 1)
+		p[2]:SetTexture(file)
+		p[2]:SetBlendMode("ADD")
+		p[3] = fr:CreateTexture(nil, "BACKGROUND", nil, sub + 2)
+		ns.Media(p[3], "PageShade")
+	else
+		p.spec = L.page.old
+		file, at = find(p.spec)
+	end
+	p.at = at
+	if file then
+		p[1]:SetTexture(file)
+	else
+		p[1]:SetColorTexture(C.parchment[1], C.parchment[2], C.parchment[3], 1)
+		ns.Atlas(p[1], p.spec.atlas)
+	end
+	return p
+end
+
+-- A colour of the added page, `u` of the way across the paper.
+local function lift(p, i, u)
+	local a, b = C.paperLift.left[i], C.paperLift.right[i]
+	return (a + (b - a) * u) * p.bright
+end
+
+-- How grey (0 to 1) and how bright a paper is, on top of its own.
+function K.TonePaper(p, grey, bright)
+	p.grey, p.bright = grey, bright
+	local own = 1 - (1 - p.spec.grey) * (1 - grey)
+	p[1]:SetDesaturation(own)
+	p[1]:SetVertexColor(bright, bright, bright)
+	if p[2] then
+		local u, v = p.u0, p.u1 -- (its own slope: it takes no vertex colour)
+		p[2]:SetDesaturation(own)
+		ns.Gradient(p[2], "HORIZONTAL", lift(p, 1, u), lift(p, 2, u), lift(p, 3, u), 1, lift(p, 1, v), lift(p, 2, v), lift(p, 3, v), 1)
+		p[3]:SetDesaturation(grey)
+		p[3]:SetVertexColor(bright, bright, bright)
+	end
+end
+
+-- The part of the paper that shows, in shares of its width and height.
+local function layPaper(p, u0, u1, v0, v1)
+	p.u0, p.u1 = u0, u1
+	local a = p.at
+	for i, t in ipairs(a and p or {}) do
+		if i == 3 then -- a picture of the part that shows
+			t:SetTexCoord(u0, u1, v0, v1)
+		else
+			local w, h = a[2] - a[1], a[4] - a[3]
+			t:SetTexCoord(a[1] + u0 * w, a[1] + u1 * w, a[3] + v0 * h, a[3] + v1 * h)
+		end
+	end
+	K.TonePaper(p, p.grey, p.bright)
+end
+
+-- The pane: parchment, edge burn, the line at its top and corner guards. The paper goes right up to the gold line at both
+-- sides (the user, 23 Dec 2026).
 local function buildPane(f)
 	local pane = CreateFrame("Frame", nil, f)
 	F.page = pane
 	ns.PlaceBox(pane, f, L.page)
 	pane:EnableMouse(true)
-	local art = pane:CreateTexture(nil, "BACKGROUND", nil, -6)
-	F.pageArt = art
-	art:SetAllPoints(pane)
-	if not ns.Atlas(art, "QuestDetailsBackgrounds") then
-		art:SetColorTexture(C.parchment[1], C.parchment[2], C.parchment[3], 1)
+	F.pagePaper = buildPaper(pane, -8)
+	F.pageArt = F.pagePaper[1]
+	for _, t in ipairs(F.pagePaper) do
+		t:SetPoint("TOPLEFT", pane, "TOPLEFT", -U(L.page.tuck), 0)
+		t:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", U(L.page.tuck), 0)
 	end
+	layPaper(F.pagePaper, 0, 1, 0, 1)
 	local burn = pane:CreateTexture(nil, "BACKGROUND", nil, -5)
 	F.pageBurn = burn
 	ns.Media(burn, "PageBurn")
 	burn:SetBlendMode("MOD")
 	burn:SetAllPoints(pane)
 	F.pageLine = ns.InnerLine(pane, 0, 0, 0, 0.6, "OVERLAY", 6)
-	F.pageLine[2]:Hide() -- the foot: the button bar's edge meets the rewards' plate there (round 39, the user, 21 Dec)
+	for i = 2, 4 do -- its top alone: at the foot the button bar's edge meets the rewards' plate (round 39, the user, 21 Dec)
+		F.pageLine[i]:Hide()
+	end
 	buildCorners(pane)
 	return pane
 end
@@ -164,22 +245,21 @@ end
 
 -- The page review's "Soft fade" (14 Dec 2026): the scroll area's last L.ps.fade units fade into the parchment while
 -- there is more below. A copy of the pane's own art (parchment, burn, the two lower corner guards) cut to that strip,
--- clear at its top and whole at its foot, in a frame over the text; it stops short of the scroll bar's margin.
+-- clear at its top and whole at its foot (the paper by a mask, Media/PageFoot: its colours slope the other way), in a
+-- frame over the text; it stops short of the scroll bar's margin.
 local function buildFade(pane, area)
 	local fr = CreateFrame("Frame", nil, area)
 	F.pageFadeFrame = fr
 	fr.raise = 3 -- over the text (+1) and its buttons (+2), under the grip (+4); kept by ns.SetTreeLevel
 	fr:SetFrameLevel(area:GetFrameLevel() + fr.raise)
-	fr.parch = fr:CreateTexture(nil, "BACKGROUND")
-	local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("QuestDetailsBackgrounds")
-	if info and (info.file or info.filename) and info.leftTexCoord and info.rightTexCoord and info.topTexCoord
-		and info.bottomTexCoord then
-		fr.parch:SetTexture(info.file or info.filename)
-		fr.atlas = { info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord }
-	else
-		fr.parch:SetColorTexture(C.parchment[1], C.parchment[2], C.parchment[3], 1)
+	fr.paper = buildPaper(fr, 0)
+	fr.mask = fr:CreateMaskTexture()
+	fr.mask:SetTexture(ns.MEDIA .. "PageFoot", "CLAMP", "CLAMP")
+	fr.mask:SetAllPoints(fr)
+	for _, t in ipairs(fr.paper) do
+		t:SetAllPoints(fr)
+		t:AddMaskTexture(fr.mask)
 	end
-	fr.parch:SetAllPoints(fr)
 	fr.burn = fr:CreateTexture(nil, "BORDER")
 	ns.Media(fr.burn, "PageBurn")
 	fr.burn:SetBlendMode("MOD")
@@ -194,7 +274,7 @@ local function buildFade(pane, area)
 		t:SetTexCoord(c[3], c[4], 1, 0)
 		fr.corners[i] = t
 	end
-	for _, t in ipairs({ fr.parch, fr.corners[1], fr.corners[2] }) do
+	for _, t in ipairs(fr.corners) do
 		ns.Gradient(t, "VERTICAL", 1, 1, 1, 1, 1, 1, 1, 0)
 	end
 	fr:Hide()
@@ -222,11 +302,8 @@ local function placeFade(H, more)
 		fr:SetSize(U(x1 - x0), U(fade))
 		local u0, u1, v0, v1 = x0 / pg.w, x1 / pg.w, y0 / pg.h, y1 / pg.h
 		fr.burn:SetTexCoord(u0, u1, v0, v1)
-		local a = fr.atlas
-		if a then
-			fr.parch:SetTexCoord(a[1] + u0 * (a[2] - a[1]), a[1] + u1 * (a[2] - a[1]), a[3] + v0 * (a[4] - a[3]),
-				a[3] + v1 * (a[4] - a[3]))
-		end
+		local w = pg.w + 2 * pg.tuck -- the paper starts `tuck` before the pane
+		layPaper(fr.paper, (x0 + pg.tuck) / w, (x1 + pg.tuck) / w, v0, v1)
 	end
 	fr:Show()
 end
