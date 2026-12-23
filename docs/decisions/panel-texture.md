@@ -53,6 +53,10 @@ follows another (to begin with: the user's own settings, `settings.md`, 23 Dec):
   the picture would lie behind them. With Nothing its height is as before.
 - A heading's map is the zone's own, what you have explored on it over the base (`ns.MapFiles`). A heading with no map (a class, a profession) keeps the thin line.
 - The title bar's stone is a frame of its own over the frame's opaque strip, under the buttons (`F.titleArt`).
+  The user, 23 Dec: it "doesn't actually extend all the way to the left there behind the icon ... it's actually higher than the frame on
+  top of it ... This should actually sit as if it was like underneath the frame". The game's corner picture (the book's ring) has a
+  piece of the bar on it, over ours: a second piece lies on that, cut along the ring by `Media/TitleRing`; both start 3 px lower, under
+  the frame's gold and its dark line. In game 23 Dec: as drawn, on one `/reload`.
 
 ## Settings > Textures (the page's overhaul)
 - At its top a small picture of the two windows, each part in what it wears now; pick a part there or by its name (what it

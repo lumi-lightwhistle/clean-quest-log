@@ -47,13 +47,13 @@ the settings window's boxes in layout units (Clean Quest Tracker's own numbers, 
 - **The XP bar off (db.xpShow false)** L84: L.CutFooter L89
 - **Your zone first** L101
 
-## Core/Layout/Textures.lua (211 lines)
+## Core/Layout/Textures.lua (212 lines)
 sizes of the window's textures (docs/decisions/panel-texture.md), 1.8 px a unit. Part of ns.Layout. Rules: Core/TextureRules.lua; drawing:
   UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua, UI/List/HeadMap.lua.
 - **The panels' textures and the bars'** L9
-- **The art at a panel's foot** L32: shape L37
-- **A heading's slice of its zone's map** L47
-- **A dungeon's, a raid's or a battleground's heading** L135: paint L154, strip L158
+- **The art at a panel's foot** L33: shape L38
+- **A heading's slice of its zone's map** L48
+- **A dungeon's, a raid's or a battleground's heading** L136: paint L155, strip L159
 
 ## Core/Layout/OpenZone.lua (49 lines)
 what lies behind an opened zone's quests in the list, in layout units (round 56, the user's pick "14", 23 Dec 2026, docs/decisions/open-zone.md; drawn by

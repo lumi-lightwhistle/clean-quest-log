@@ -24,8 +24,9 @@ L.tex = { wide = px(597), chain = px(425), narrow = 300,
 	shade = { h = px(200), plateH = px(50) },
 	book = { high = px(1065), from = { list = 0, chain = 40 / 512 }, foot = 407 / 512, lit = { list = 1.05, plate = 1.06 },
 		share = { chain = 0.2 }, dim = { chain = 0.07 } },
-	-- the title bar's strip in the window, the shade inside its top and foot; the path's row: that inside its top
-	title = { x = px(80), y = px(9.5), right = px(11), h = px(33), top = { h = px(6), a = 0.45 }, foot = { h = px(5), a = 0.3 } },
+	-- the title bar, `cap` to `x` over the corner's own art, cut round the book by a mask on `ring`; the path's row: its shade
+	title = { x = px(152), y = px(12.5), right = px(11), h = px(30), top = { h = px(6), a = 0.45 }, foot = { h = px(5), a = 0.3 },
+		cap = px(84), ring = { px(80), px(3.5), px(96), px(48) } },
 	path = { top = { h = px(6), a = 0.42 } } }
 
 ----------------------------------------

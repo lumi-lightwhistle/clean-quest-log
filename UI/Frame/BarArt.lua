@@ -41,15 +41,12 @@ end
 ----------------------------------------
 -- The title bar
 ----------------------------------------
--- Over the metal's own strip (ns.ApplyLevels), under the book's ring, the title and the buttons.
-local function drawTitle()
-	local t, S = F.titleArt, L.tex.title
-	if not t then
-		return
-	end
-	local w = L.win.w - S.x - S.right
-	ns.Place(t, ns.frame, S.x, S.y, w, S.h)
-	local on = stone(t.stone, "title", 0, w, S.h, 1 - Logic.TexDark(ns.Tex("title", "dark")))
+-- In two pieces, one stone running on: over the metal's own strip (ns.ApplyLevels), under the title and the buttons; and its
+-- start, over the bit of bar that is part of the ring's own picture (it hid the stone there; the user, 23 Dec 2026).
+local function drawPiece(t, x, w)
+	local S = L.tex.title
+	ns.Place(t, ns.frame, x, S.y, w, S.h)
+	local on = stone(t.stone, "title", x - S.cap, w, S.h, 1 - Logic.TexDark(ns.Tex("title", "dark")))
 	t:SetShown(on)
 	if on then
 		local k = ns.Tex("title", "strong") / 100
@@ -57,12 +54,21 @@ local function drawTitle()
 		shade(t.foot, S.foot.a * k, true)
 	end
 end
+
+local function drawTitle()
+	local S = L.tex.title
+	if F.titleArt then
+		drawPiece(F.titleArt, S.x, L.win.w - S.x - S.right)
+	end
+	if F.titleCap then
+		drawPiece(F.titleCap, S.cap, S.x - S.cap)
+	end
+end
 ns.PlaceTitleArt = drawTitle
 
-function ns.BuildTitleArt(f)
+local function newPiece(on)
 	local S = L.tex.title
-	local t = CreateFrame("Frame", nil, f)
-	F.titleArt = t
+	local t = CreateFrame("Frame", nil, on)
 	t:EnableMouse(false)
 	t.stone = t:CreateTexture(nil, "BACKGROUND")
 	t.stone:SetAllPoints(t)
@@ -73,7 +79,26 @@ function ns.BuildTitleArt(f)
 	t.foot:SetPoint("BOTTOMLEFT", t, "BOTTOMLEFT", 0, 0)
 	t.foot:SetPoint("BOTTOMRIGHT", t, "BOTTOMRIGHT", 0, 0)
 	t.foot:SetHeight(U(S.foot.h))
+	return t
+end
+
+function ns.BuildTitleArt(f)
+	F.titleArt = newPiece(f)
 	ns.Paint(drawTitle)
+end
+
+-- Its start, on the ring's own frame `metal` (ns.BuildRing), cut along the ring so that it lies under it.
+function ns.BuildTitleCap(metal)
+	local t, R = newPiece(metal), L.tex.title.ring
+	F.titleCap = t
+	local mask = t:CreateMaskTexture()
+	t.mask = mask
+	mask:SetTexture(ns.MEDIA .. "TitleRing", "CLAMP", "CLAMP")
+	ns.Place(mask, ns.frame, R[1], R[2], R[3], R[4])
+	for _, piece in ipairs({ t.stone, t.top, t.foot }) do
+		piece:AddMaskTexture(mask)
+	end
+	drawTitle()
 end
 
 ----------------------------------------

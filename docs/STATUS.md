@@ -35,7 +35,7 @@ Hand-over: 3 KB, lines of 160 at most. 23 Dec.
   Settings > Colours, the chain as a tab, the log on the left, combat, a failed quest, a long path.
 - Textures (round 46, `decisions/panel-texture.md`): for round 45's (zipped in 46's folder). Committed, in game.
 - Rounds 47, 50, 51, the user's defaults (`settings.md`), even gaps (`list-left.md`): committed, in game.
-- 57's paper and the page's edges (`page.md`), 23 Dec: committed, in game. The title bar's stone (`panel-texture.md`): in game; uncommitted.
+- 57's paper, the page's edges (`page.md`) and the title bar's stone (`panel-texture.md`), 23 Dec: committed, in game.
 - Closed in combat (`decisions/map-view.md`): in game 22 Dec, X and L in the user's fight. Not there: `/cql`, "!", a locked map.
 - 52 (`map-light.md`), 53 (`zone-first.md`, `list-left.md`), 54 (`list-sort.md`), 55 (`zone-headings.md`),
   49 (`chain-panel.md`, `party.md`; last polish unchecked), 58 (`list-hover.md`), 56 (`open-zone.md`; new goldens; its padding still open): in game,

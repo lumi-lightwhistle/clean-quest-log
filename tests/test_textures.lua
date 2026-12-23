@@ -532,6 +532,36 @@ T.test("the title bar: its own stone over the metal, or Plain: none; the path's 
 	T.eq(file(pieces[1].stone), "TileCollections")
 end)
 
+-- The user, 23 Dec 2026: "doesn't actually extend all the way to the left there behind the icon ... it's actually higher than the
+-- frame on top of it ... This should actually sit as if it was like underneath the frame."
+T.test("the title bar's stone starts under the book's ring, one stone on, and stays below the frame's edge", function()
+	local ns = open({})
+	local F, S = ns.F, ns.Layout.tex.title
+	local art, cap = F.titleArt, F.titleCap
+	T.ok(shown(cap) and cap:GetParent() == F.ringMetal, "on the ring's own frame, over its picture's bit of bar")
+	T.ok(cap:GetFrameLevel() > F.ringMetal:GetFrameLevel(), "over it")
+	for _, t in ipairs({ cap.stone, cap.top, cap.foot }) do
+		T.eq(t._masks and t._masks[1], cap.mask, "each piece of it cut along the ring")
+	end
+	T.eq(file(cap.mask), "TitleRing")
+	local l, top, r, foot = WOW.AbsRect(cap)
+	local l2, top2, _, foot2 = WOW.AbsRect(art)
+	T.near(r, l2, TOL, "no gap, no overlap")
+	T.ok(top == top2 and foot == foot2, "as high")
+	local ml, mt, mr, mf = WOW.AbsRect(cap.mask)
+	T.ok(ml < l and mt > top and mr > r and mf < foot, "the mask past every side of it")
+	local ring = ns.Layout.ring
+	T.ok(S.cap < ring.x + ring.w and S.x > ring.x + ring.w, "from under the ring to past it")
+	local _, wt = WOW.AbsRect(ns.frame)
+	T.near(wt - top, ns.U(12.5 / 1.8), TOL, "under the gold and its dark line, 12 px down")
+	local a, b = call(cap.stone, "SetTexCoord"), call(art.stone, "SetTexCoord")
+	T.near(a[2], b[1], 1e-6, "one stone running on")
+	ns.SetTex("title", "dark", 60)
+	T.near(cap.stone._vertex[1], art.stone._vertex[1], 1e-6, "as dark")
+	ns.SetTex("title", "look", "now")
+	T.ok(not cap:IsShown(), "Plain: the game's own metal there too")
+end)
+
 -- The add-on on a quest whose page scrolls, in a client that says where these papers lie in their files.
 local function onPaper(...)
 	local real, at = C_Texture.GetAtlasInfo, {}

@@ -83,6 +83,7 @@ function ns.BuildRing(f)
 			t:SetDrawLayer(layer, sub)
 		end
 	end
+	ns.BuildTitleCap(metal) -- UI/Frame/BarArt.lua
 	ns.PlaceRing()
 end
 

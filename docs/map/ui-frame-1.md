@@ -42,14 +42,14 @@ the art at the foot of the quest list and of the quest chain (the textures round
 - **What a panel's foot has on it** L13: ns.SetFoot L19, ns.ChainFootRoom L29, ns.RenderChainFoot L34
 - **Drawing** L40: SA.Foot L52
 
-## UI/Frame/BarArt.lua (162 lines)
+## UI/Frame/BarArt.lua (187 lines)
 the stone on the window's two bars (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md; Settings > Textures): the title bar's, laid inside the
   metal round it, and the path row's, one stone running on under the path, the search and the tabs, over each header's own fill. The...
-F: titleArt
+F: titleArt, titleCap
 - **A stone and the shade inside its edge** L14: stone L18, shade L36
-- **The title bar** L42: drawTitle L45, ns.PlaceTitleArt (= drawTitle) L60, ns.BuildTitleArt L62
-- **The path row's pieces** L80: drawBar L84, ns.BarArt L96, ns.PlaceBarArt L109, ns.BarPicture L119 (inner: art:Draw L124), ns.TitleMetal L147, ns.RenderBars
-  L157
+- **The title bar** L42: drawPiece L46, drawTitle L58, ns.PlaceTitleArt (= drawTitle) L67, newPiece L69, ns.BuildTitleArt L85, ns.BuildTitleCap L91
+- **The path row's pieces** L105: drawBar L109, ns.BarArt L121, ns.PlaceBarArt L134, ns.BarPicture L144 (inner: art:Draw L149), ns.TitleMetal L172,
+  ns.RenderBars L182
 
 ## UI/Frame/Surface.lua (171 lines)
 the smooth surface of the dark panels (the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md): one soft vertical gradient (C.surfTop, surfMid at

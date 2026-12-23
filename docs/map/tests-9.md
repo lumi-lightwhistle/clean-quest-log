@@ -51,7 +51,7 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
 - L393 the press from a child of the page (the chain header): shown; the child hidden mid-hold gives it back
 - L412 the press and the party pill: let go where it began, the click follows; anywhere else, given back
 
-### tests/test_textures.lua (852 lines, 24 tests)
+### tests/test_textures.lua (882 lines, 25 tests)
 textures (the textures round, docs/decisions/panel-texture.md): what each part of the window wears: the rules (Core/TextureRules.lua, UI/List/HeadRules.lua),
   the drawing (UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua, UI/List/HeadMap.lua, the choices' box in UI/Page/PageSlots.lua) and...
 - L100 everyone starts with the user's own picks of 23 Dec 2026, an odd save too; round 45's textures are dropped from a save
@@ -69,15 +69,16 @@ textures (the textures round, docs/decisions/panel-texture.md): what each part o
 - L452 a zone's heading wears its own map, one with none the thin line; Thin line gives every one its line back
 - L476 a row that was a heading keeps no map as a quest; more of a map explored is drawn at once
 - L501 the title bar: its own stone over the metal, or Plain: none; the path's row, one stone under every piece of it
-- L549 the page's paper: the game's Spellbook page, added to itself, its bright middle toned down; the text's soft foot is the same
-- L596 a client without that page: the quest log's own paper, without its picture's black edge
-- L605 the page's paper goes under the gold line at both sides
-- L618 the reward choice box: 100% is exactly as it was, 0% nothing, more is stronger and never past whole
-- L686 Settings: the headings' pictures are of your own zones, first the one whose map shows best what Old paper does
-- L734 Settings: each part by name or on the picture of the lo
-- L768 Settings: a picture clicked is on that part of the log at once, and named beside it; the others as they were
-- L804 Settings: pointing at a part, its choices or its sliders edges it on the log, with no tint over the shade it shows
-- L833 Settings: every picture's name fits it; the log's picture turns with the list's side
+- L537 the title bar's stone starts under the book's ring, one stone on, and stays below the frame's edge
+- L579 the page's paper: the game's Spellbook page, added to itself, its bright middle toned down; the text's soft foot is the same
+- L626 a client without that page: the quest log's own paper, without its picture's black edge
+- L635 the page's paper goes under the gold line at both sides
+- L648 the reward choice box: 100% is exactly as it was, 0% nothing, more is stronger and never past whole
+- L716 Settings: the headings' pictures are of your own zones, first the one whose map shows best what Old paper does
+- L764 Settings: each part by name or on the picture of the lo
+- L798 Settings: a picture clicked is on that part of the log at once, and named beside it; the others as they were
+- L834 Settings: pointing at a part, its choices or its sliders edges it on the log, with no tint over the shade it shows
+- L863 Settings: every picture's name fits it; the log's picture turns with the list's side
 
 ### tests/test_theme.lua (483 lines, 10 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are

@@ -701,6 +701,14 @@ def here_fade(h=128):
     return white(np.repeat(a[:, None], 8 * SS, 1))
 
 
+def title_ring(w=128, h=64):
+    """A mask: the title bar's stone where it meets the book's ring (UI/Frame/BarArt.lua), 96 x 48 px of the window from
+    (80, 3.5): nothing on the ring, 53.5 px round (46.4, 47.5), whole 5 px outside it."""
+    x, y = ss_grid(96.0, 48.0, w, h)
+    dx, dy = x + 80.0 - 46.4, y + 3.5 - 47.5
+    return white(ease((np.sqrt(dx * dx + dy * dy) - 53.5) / 5.0))
+
+
 def groove(part, n=64):
     """The groove the quest chain's progress lies in (round 49, 23 Dec 2026, docs/decisions/chain-panel.md; UI/Frame/Groove.lua),
     10 px thick, cut in three along it, so a disc here, 20 px of it, two dots a pixel at the file's top left (the client has no
@@ -1007,6 +1015,7 @@ TEXTURES = {
     "CardCornerTop": (lambda: card_corner(False), 32, 32),
     "CardCornerFoot": (lambda: card_corner(True), 32, 32),
     "HereFade": (here_fade, 8, 128),
+    "TitleRing": (title_ring, 128, 64),
     "PathArrow": (path_arrow, 64, 64),
     "PathLine": (path_line, 32, 64),
     "PathShade": (path_shade, 64, 64),
