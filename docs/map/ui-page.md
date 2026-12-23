@@ -63,12 +63,12 @@ the clicked line's light on the page (the user's picks, 22 Dec 2026, docs/decisi
 - **(top)** L1: shade L13
 - **Its line on the page** L19: line L22, K.PlaceLamp L37, ns.LightLine L53
 
-## UI/Page/PageChain.lua (224 lines)
-the quest chain's header at the top of the page (round 44 part 2, the approved picture, 22 Dec 2026, docs/decisions/chain-panel.md): the link icon, "Step 3 of
-  10", the progress bar (a notch between two steps, the finished ones green) and an arrow. The whole bar shows or hides the chain over the...
+## UI/Page/PageChain.lua (169 lines)
+the quest chain's header at the top of the page (round 49, the user's picks "32" and "36", 23 Dec 2026, docs/decisions/chain-panel.md): "Step 3 of 6" over the
+  step's own map or painting, and at its right what comes next over one groove holding every step, longer with the chain up to the most the...
 F: chainBar, pageBar
-- **Building** L17: gloss L21, empty L34, turned L43, turnTick L47, turnEnd L58, tip L65, K.BuildBar L69
-- **Drawing** L121: drawSteps L125 (inner: at L129), draw L171, K.PlaceBar L201, ns.SyncChainPage L213
+- **Building** L19: tip L21, K.BuildBar L25
+- **Drawing** L62: drawNext L66, drawBar L99, draw L125, K.PlaceBar L146, ns.SyncChainPage L158
 
 ## UI/Page/PageStep.lua (95 lines)
 another step of the quest chain on the page (round 44 part 2, the user's pick "On the page", 22 Dec 2026, docs/decisions/chain-panel.md): the step picked in the
@@ -85,15 +85,15 @@ the page's rewards: XP, money and one reputation medallion in a row under the he
   medalList) L162, layMedals L165, K.LayMedals (= layMedals) L178, medalRow L181, realFaction L186, K.HideTip (= hideTip) L196, K.Retip (= retip) L196,
   K.ShutTip (= shutTip) L196, K.AddRewards L200
 
-## UI/Page/PageSlots.lua (300 lines)
+## UI/Page/PageSlots.lua (301 lines)
 the rewards' items (the approved "Quest log polish" picture, round 44 part 3, 22 Dec 2026, docs/decisions/page-rewards.md): each in a soft slot, its icon
   rounded with a ring in its quality's colour; the ones you choose from together in one soft box under "Choose 1 of 2", what you always get...
 - **The game's tooltip on an item** L21: filled L24, itemTip L26
-- **An item's button** L50: round L53, itemButton L66 (inner: round1 L71), ringColor L98, fill L107, K.RwFill (= fill) L119, K.MAKE.rwIcons L122
-- **A slot** L129: K.MAKE.slots L131, rowsH L154, slots L160
-- **The labels, and the box round the choices** L182: K.MAKE.caps L184, label L189, K.RwLabel (= label) L197, K.RwChoose L200, K.MAKE.groups L208 (inner: strong
-  L211, g:Hide L228), ns.ChooseBoxPicture L239, ns.ChooseBox L246, ns.RenderChooseBox L256, groupH L263, group L268, also L282, fixed L287, K.RwGroup (= group)
-  L291, K.RwAlso (= also) L291, K.RwFixed (= fixed) L291, K.RwItemsH L294
+- **An item's button** L50: round L53, itemButton L66 (inner: round1 L71), ns.RingColor L98, fill L108, K.RwFill (= fill) L120, K.MAKE.rwIcons L123
+- **A slot** L130: K.MAKE.slots L132, rowsH L155, slots L161
+- **The labels, and the box round the choices** L183: K.MAKE.caps L185, label L190, K.RwLabel (= label) L198, K.RwChoose L201, K.MAKE.groups L209 (inner: strong
+  L212, g:Hide L229), ns.ChooseBoxPicture L240, ns.ChooseBox L247, ns.RenderChooseBox L257, groupH L264, group L269, also L283, fixed L288, K.RwGroup (= group)
+  L292, K.RwAlso (= also) L292, K.RwFixed (= fixed) L292, K.RwItemsH L295
 
 ## UI/Page/PageRewardsPin.lua (260 lines)
 the rewards block pinned at the page's foot (the pinned-rewards round, 14 Dec 2026, ../CQL-session-prompts/35-rewards-pin; always pinned since 17 Dec 2026): the

@@ -75,7 +75,7 @@ local PARTS = {
 				slider(p, "strong", "Strength", "How clearly the stone shows"), slider(p, "dark", "Darker", "Darkens the row") } } }
 		end },
 	{ key = "list", name = "Quest list", note = "Behind your quests", choices = Logic.TEX_LOOKS, rows = panelRows },
-	{ key = "heads", name = "Zone headings", note = "Behind each zone's name in the list", small = true,
+	{ key = "heads", name = "Zone headings", note = "Behind each zone's name in the list and the quest chain", small = true,
 		choices = Logic.TEX_HEADS, rows = function(p)
 			return { { rows = { pictures(p, "look", Logic.TEX_HEADS, "heads"),
 				slider(p, "strong", "Strength", "How clearly the map shows", drawn(p), "Pick Zone map or Old paper to use this") } } }

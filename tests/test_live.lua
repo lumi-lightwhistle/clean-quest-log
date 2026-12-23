@@ -231,32 +231,30 @@ T.test("the party pill (43-party-count): none solo; one colour and one column in
 	T.ok(#rows > 2, "quest rows shown")
 	ns.Party.fake = 2
 	ns.CheckListParty() -- the once-a-second check: who shares a quest changed, the rows drawn again
-	local right, chains = nil, 0
+	local rowW = rows[1]:GetWidth() / L.k
+	local right, chains = (rowW - Q.padR - Q.box.w - Q.box.gap) * L.k, 0
 	for _, row in ipairs(rows) do
 		local p = row.pill
 		T.ok(p and p:IsShown(), "a pill on every shared quest")
 		T.eq(p.label:GetText(), "2")
 		local b = T.box(ns, p, row)
-		if row.right:GetText() == "" and not row.types[1]:IsShown() then -- a tag word or PvP icon moves the chain too
-			right = right or b.x + b.w
-			T.near(b.x + b.w, right, 0.01, "lined up, with or without a chain")
-		end
+		T.near(b.x + b.w, right, 0.01, "one column, right before the tick box, whatever else the row has")
 		T.near(b.h, Q.box.w * L.k, 0.01, "as high as the tick box beside it")
 		T.ok(b.y >= 2 * L.k, "clear of the row's top")
+		local tr = T.box(ns, row.title, row)
+		local e = tr.x + tr.w + (row.tag:IsShown() and row.tag:GetStringWidth() or 0)
 		if row.chain:IsShown() then
 			chains = chains + 1
-			T.near(b.x + b.w, T.box(ns, row.chain, row).x - Q.box.gap * L.k, 0.01, "just left of the chain")
+			local cb = T.box(ns, row.chain, row)
+			T.near(cb.x, e + Q.link * L.k, 0.01, "the chain icon after the words")
+			e = cb.x + cb.w
 		end
-		local tr = T.box(ns, row.title, row)
-		local tagW = row.tag:IsShown() and row.tag:GetStringWidth() or 0
-		T.ok(tr.x + tr.w + tagW <= b.x - Q.box.gap * L.k + 0.01, "the title ends before the pill")
+		T.ok(e <= b.x - Q.box.gap * L.k + 0.01, "the words, and the chain icon, end before the pill")
 		local ir, ig, ib = p.icon:GetVertexColor()
 		T.near(ir, C.party[1], 0.01, "the icon in the badge colour")
 		T.near(ig, C.party[2], 0.01)
 		T.near(ib, C.party[3], 0.01)
 	end
-	local rowW = rows[1]:GetWidth() / L.k
-	T.near(right, (rowW - Q.padR - Q.box.w - 2 * Q.box.gap - Q.chain) * L.k, 0.01, "the chain's slot kept empty")
 	local plain -- a row with nothing else at its right
 	for _, row in ipairs(rows) do
 		plain = plain or (row.right:GetText() == "" and not row.types[1]:IsShown() and row) or nil
@@ -269,8 +267,8 @@ T.test("the party pill (43-party-count): none solo; one colour and one column in
 		ns.DrawRows()
 		local b, cb = T.box(ns, plain.pill, plain), T.box(ns, plain.chain, plain)
 		T.ok(plain.chain:IsShown(), "a chain")
-		T.near(b.x + b.w, cb.x - Q.box.gap * L.k, 0.01, "just left of the chain")
-		T.near(b.x + b.w, right, 0.01, "in the same column")
+		T.ok(cb.x + cb.w <= b.x - Q.box.gap * L.k + 0.01, "after its name, before the pill")
+		T.near(b.x + b.w, right, 0.01, "the pill in the same column")
 		ns.Questie.HasChain = has
 		ns.DrawRows()
 	end
@@ -280,6 +278,14 @@ T.test("the party pill (43-party-count): none solo; one colour and one column in
 	local p = rows[1].pill
 	T.eq(p.label:GetText(), "4", "the new count")
 	T.near(p:GetWidth(), w2, 0.01, "one width whatever the count")
+	T.near(w2 / L.k * 1.8, 44, 0.3, "44 px of the approved picture (round 49, \"68\")")
+	local P = L.party
+	local room = (P.left + P.icon * P.ink + P.gap + P.num * P.font / 2) * L.k -- the middle of the number's room
+	for n = 1, 5 do
+		ns.SetPartyPill(p, n)
+		T.near(p.label:GetLeft() + p.label:GetWidth() / 2 - p:GetLeft(), room + P.off[n] * P.font * L.k, 0.01, n .. ": its ink on that middle")
+	end
+	ns.SetPartyPill(p, 4)
 	local ir, ig, ib = p.icon:GetVertexColor()
 	T.near(ir, C.party[1], 0.01, "the whole party: the same colour")
 	T.near(ig, C.party[2], 0.01)

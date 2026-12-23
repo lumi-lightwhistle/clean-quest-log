@@ -127,6 +127,7 @@ The approved playground (https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR, Iter
   The list scrolls by units, not rows (`S.listPos`; `Logic.RowTops`). Heading: soft arrow, name, a thin line, count.
 - This brings back a line and an end count, which the user had removed on 15 Dec: the newer approved picture wins.
 - The level at 80 % (whole when it alone has the quest's colour), then the title; their room: `list-left.md`.
+- A chain's icon follows its name since round 49 ("72"): `party.md`.
 - The soft tick box and arrow are our art, tinted by the look; the box's column is 4.9 from the row's end.
 My calls:
 - One warm light under every row, the whole band (the picture's is an inset patch), not the quest's hue; the picked

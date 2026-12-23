@@ -56,6 +56,9 @@ UI\Frame\FootArt.lua
 UI\Frame\BarArt.lua
 UI\Frame\Surface.lua
 UI\Frame\Round.lua
+UI\Frame\PartyPill.lua
+UI\Frame\Groove.lua
+UI\Frame\ChainArt.lua
 UI\Frame\ChainBand.lua
 UI\Frame\FrameArt.lua
 UI\Frame\Sections.lua
@@ -140,8 +143,9 @@ UI\Drawer\Map\MapRules.lua
 UI\Drawer\Map\LightRules.lua
 UI\Drawer\Map\RingRules.lua
 UI\Drawer\Map\PlaceRules.lua
-UI\Drawer\Chain\ChainBeads.lua
+UI\Drawer\Chain\ChainBar.lua
 UI\Drawer\Chain\ChainHeads.lua
+UI\Drawer\Chain\ChainFold.lua
 UI\Drawer\Chain\ChainRows.lua
 UI\Drawer\Chain\ChainRender.lua
 UI\Drawer\Panel\TabKit.lua

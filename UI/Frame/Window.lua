@@ -355,6 +355,7 @@ function ns.BuildFrame()
 			F.moving = false
 			f:StopMovingOrSizing()
 			ns.SaveWindowPoint()
+			ns.RenderDrawer() -- its grooves on whole pixels where it stands now (UI/Frame/Groove.lua)
 		end
 	end)
 

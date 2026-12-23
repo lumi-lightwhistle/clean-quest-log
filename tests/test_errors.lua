@@ -364,18 +364,29 @@ T.test("Swap's motion failing in its own end: the end drawn still, the presses l
 	T.eq(#ns.errors, 1, "no other error kept")
 end)
 
-T.test("the chain header's arrow failing as it turns: one record, the arrow at its end", function()
-	local ns = open(nil, { selected = 6184, drawerWant = false })
-	ns.OpenSwap()
+T.test("the chain's finished steps failing as they slide: one record, the slide at its end", function()
+	local ns = open(nil, { selected = 3509, drawerWant = true })
+	local fold = ns.F.chainFold
+	ns.TurnChainFold()
+	T.ok(fold.driver:GetScript("OnUpdate"), "sliding")
+	once(ns.DrawerKit.StepsView, "place", "fold probe")
 	WOW.Advance(1)
-	local b = ns.F.chainBar
-	b:Click()
-	T.ok(b:GetScript("OnUpdate"), "turning")
-	once(b.arrow, "SetRotation", "arrow probe")
+	T.eq(fold.driver:GetScript("OnUpdate"), nil, "its tick gone")
+	T.eq(fold.run, nil)
+	T.eq(fold.open, true, "open: every step there")
+	T.eq(ns.S.drawerOff, 0, "from the first")
+	T.eq(kept(ns, "chain fold", "fold probe", "the slide").count, 1)
+end)
+
+T.test("the light on the chain header and strip failing as it fades: one record, lit as far as it should be", function()
+	local ns = open(nil, { selected = 6184, drawerWant = true })
+	local band = ns.F.chainTabs.tabs[2].band
+	WOW.RunScript(ns.F.chainTabs.tabs[2], "OnEnter")
+	T.eq(band.at, 0, "fading in")
+	once(band.line, "SetColorTexture", "light probe")
 	WOW.Advance(1)
-	T.eq(b:GetScript("OnUpdate"), nil, "its tick gone")
-	T.eq(b.turn, 1, "open: turned")
-	T.eq(kept(ns, "chain arrow", "arrow probe", "the arrow").count, 1)
+	T.eq(band.at, 1, "at its end")
+	T.eq(kept(ns, "chain light", "light probe", "the light").count, 1)
 end)
 
 ----------------------------------------

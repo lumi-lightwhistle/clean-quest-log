@@ -45,7 +45,7 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 	T.near(b.y, m.y, TOL, "from the map's top")
 	T.near(b.w, 236, TOL)
 	T.ok(b.h <= m.h + TOL, "never past the map")
-	local need = L.wing.sub.h + L.chainTabs.h + ns.DrawerKit.StepsView.total + F.trayLift
+	local need = L.chainTabs.h + ns.DrawerKit.StepsView.total + F.trayLift
 	T.near(b.h, math.min(m.h, need), TOL, "as tall as its content")
 	T.eq(F.drawerThumb and F.drawerThumb:IsShown() or false, false, "no scroll thumb when the rows fit")
 	T.eq(F.drawer:GetParent(), F.mmOver, "in the overlay on UIParent: a window's child never draws over its strata")
@@ -56,7 +56,7 @@ T.test("the drawer by the list: over the map's near edge, 236 wide, as tall as i
 	ns.Show()
 	T.ok(F.mmOver:IsShown() and F.drawer:IsVisible())
 	T.eq(F.drawer:GetFrameStrata(), ns.frame:GetFrameStrata(), "the window's strata (its one stack, ns.Stack)")
-	T.ok(F.chainSub:IsShown())
+	T.ok(F.chainTabs.tabs[1]:IsVisible(), "with its strip")
 	local function deepest(fr)
 		local n = fr:GetFrameLevel()
 		for _, c in ipairs({ fr:GetChildren() }) do

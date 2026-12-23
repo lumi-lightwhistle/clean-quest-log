@@ -13,7 +13,7 @@ local max, min = math.max, math.min
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
-local A = K.HeadArt
+local A = ns.HeadArt
 local downs = {} -- one for each heading a card has had
 
 ----------------------------------------

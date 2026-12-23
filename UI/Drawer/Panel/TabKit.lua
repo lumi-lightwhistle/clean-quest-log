@@ -1,4 +1,4 @@
--- Clean Quest Log: the chain panel's drawing kit: pools of font strings, textures, item buttons, lines and hover boxes,
+-- Clean Quest Log: the chain panel's drawing kit: pools of font strings, headings, grooves, item buttons and hover boxes,
 -- and the helpers that place them (units). The Rewards view (TrayLists.lua) and the final reward (Tray.lua) draw with them.
 local _, ns = ...
 local L = ns.Layout
@@ -14,22 +14,20 @@ local MAKE = {
 	text = function(parent)
 		return ns.Text(parent, L.chainGains.font, C.trayText)
 	end,
-	solid = function(parent)
-		return parent:CreateTexture(nil, "ARTWORK")
-	end,
-	stone = function(parent)
-		return parent:CreateTexture(nil, "ARTWORK", nil, 0)
-	end,
-	icon = function(parent)
-		return parent:CreateTexture(nil, "ARTWORK", nil, 1)
-	end,
 	item = function(parent)
 		local b = K.MakeItemButton(parent)
 		b.count:SetText("")
 		return b
 	end,
-	line = function(parent)
-		return K.MakeLine(parent, C.chainRule)
+	head = function(parent)
+		return K.MakePlainHead(parent)
+	end,
+	groove = function(parent) -- a bar along a line: ns.Groove on a frame of its own (f.groove), over all of `parent`
+		local f = CreateFrame("Frame", nil, parent)
+		f:SetAllPoints(parent)
+		f.groove = ns.Groove(f, "ARTWORK", 0, false)
+		ns.LevelNew(f)
+		return f
 	end,
 	hit = function(parent)
 		local h = CreateFrame("Frame", nil, parent)
@@ -39,13 +37,6 @@ local MAKE = {
 		return h
 	end,
 }
-
--- A line's three pieces or one region.
-local function eachOf(o, fn)
-	for _, t in ipairs(o.Hide and { o } or o) do
-		fn(t)
-	end
-end
 
 -- A pool on `parent`: K.Get(p, kind) hands out the next of that kind, K.Done(p) hides the rest.
 function K.Pool(parent)
@@ -58,9 +49,7 @@ function K.Get(p, kind)
 	local list = p.list[kind] or {}
 	p.list[kind] = list
 	local o = K.Pooled(list, n, MAKE[kind], p.parent)
-	if o.Show then
-		o:Show()
-	end
+	o:Show()
 	return o
 end
 
@@ -73,9 +62,7 @@ end
 function K.Done(p)
 	for kind, list in pairs(p.list) do
 		for i = (p.n[kind] or 0) + 1, #list do
-			eachOf(list[i], function(t)
-				t:Hide()
-			end)
+			list[i]:Hide()
 			list[i].item, list[i].tip = nil, nil
 		end
 	end
@@ -93,21 +80,9 @@ function K.Put(p, s, size, c, top, rowFont, left, right, room)
 	return fs, K.PlaceText(fs, p.parent, s, size, c, top, rowFont, left, right, room)
 end
 
-function K.Solid(p, c, a, x, y, w, h, sub)
-	local t = K.Get(p, "solid")
-	t:SetDrawLayer("ARTWORK", sub or 0)
-	t:SetColorTexture(c[1], c[2], c[3], a or c[4] or 1)
-	ns.Place(t, p.parent, x, y, w, h)
-	return t
-end
-
-function K.Icon(p, file, x, y, s)
-	local t = K.Get(p, "icon")
-	t:SetTexture(file)
-	t:SetDesaturated(false)
-	t:SetVertexColor(1, 1, 1, 1)
-	ns.Place(t, p.parent, x, y, s, s)
-	return t
+-- The same, its capitals' middle at y.
+function K.PutMid(p, s, size, c, y, left, right, room)
+	return K.Put(p, s, size, c, y + (L.head.ink - 0.5) * size, nil, left, right, room)
 end
 
 local function hitEnter(self)
@@ -141,7 +116,6 @@ function K.Reward(p, it, x, y, s, dim)
 	local b = K.Get(p, "item")
 	b.item = it
 	K.FillItem(b, it)
-	b.icon:SetDesaturated(dim and true or false)
 	b:SetAlpha(dim and L.chainGains.step.dim or 1)
 	b.count:SetText((it.count or 1) > 1 and tostring(it.count) or "")
 	b:SetScript("OnClick", ns.ItemClick)

@@ -31,12 +31,13 @@ F: list, listClip, listHolder, listSurf, listLine, listArea, rows, listFade, lis
   L190, K.CutArt (= cut) L217, fillRow L220, K.FillRow (= fillRow) L250, ns.DrawRows L255, K.RevealPick L282, ns.RenderList L295, setListPos L314, K.Wheel L324,
   K.Moving L329, K.ListPos (= listPos) L334, K.SetListPos (= setListPos) L334, K.ListRange L335, ns.Reveal L341, ns.ApplyListGap L347
 
-## UI/List/ListRows.lua (285 lines)
+## UI/List/ListRows.lua (290 lines)
 the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws
   them through ns.ListKit.
-- **Rows** L15: textW L17, cutName L24 (inner: try L29), titleRGB L49 (inner: lit L53), zoneRGB L66, makeRow L71, showParts L120, fillTitle L149, fillRight
-  L160, fitTitle L172, placeRight L190, memoSame L224, K.MemoSame (= memoSame) L243, fillQuest L253, fillZone L274, K.MakeRow (= makeRow) L284, K.ShowParts (=
-  showParts) L284, K.FillQuest (= fillQuest) L284, K.FillZone (= fillZone) L284, K.TitleRGB (= titleRGB) L285, K.ZoneRGB (= zoneRGB) L285
+- **Rows** L15: textW L17, cutName L24 (inner: try L29), ns.CutName (= cutName) L45, titleRGB L50 (inner: lit L54), zoneRGB L67, makeRow L72, showParts L120,
+  fillTitle L149, fillRight L160, fitTitle L172, placeRight L190, placeChain L214, memoSame L228, K.MemoSame (= memoSame) L247, fillQuest L257, fillZone L279,
+  K.MakeRow (= makeRow) L289, K.ShowParts (= showParts) L289, K.FillQuest (= fillQuest) L289, K.FillZone (= fillZone) L289, K.TitleRGB (= titleRGB) L290,
+  K.ZoneRGB (= zoneRGB) L290
 
 ## UI/List/RowArt.lua (178 lines)
 the small art of the list's rows ("Quest log polish", round 44 part 4, 22 Dec 2026, docs/decisions/list.md): a zone's heading (its soft arrow, down while open
@@ -46,12 +47,12 @@ the small art of the list's rows ("Quest log polish", round 44 part 4, 22 Dec 20
 - **The light under a row** L107: light L111, K.LightRow L121, K.MakeLights L133
 - **The soft tick box** L147: piece L149, K.SoftBox L159
 
-## UI/List/HeadRules.lua (155 lines)
+## UI/List/HeadRules.lua (167 lines)
 a heading's slice of its zone's map, pure (the textures round, 23 Dec 2026, docs/decisions/zone-headings.md): where on the map it lies, what of the map's files
   it holds, and how a piece fades across the heading; a dungeon's painting under its kind's colour. The files: ns.MapFiles...
 - **The slice** L10: Logic.SliceAt L13, Logic.CutMap L20, strengthAt L35, Logic.FadeParts L47 (inner: part L49)
 - **A dungeon's, a raid's or a battleground's** L68: Logic.FadeUnder L71, Logic.FadeAcross L87, Logic.FadeLow L96, Logic.Explored L111, Logic.FadeOnce L121
-  (inner: stop L123), Logic.FadeSpot L137, Logic.PlaceKind L145
+  (inner: stop L123), Logic.FadeSpot L137, Logic.FadeOut L145, Logic.PlaceKind L157
 
 ## UI/List/HeadPlace.lua (140 lines)
 what a heading's picture is of (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): its zone's map, or a dungeon's or raid's own painting and which of the
@@ -125,10 +126,10 @@ focus from the list, as Blizzard's own log row ("Native", the quest focus round,
 - **The two buttons on a quest row** L123: quest L125, tip L130, untip L139, enter L146, leave L167, click L175, button L194, art L204, setAtlas L213, makeParts
   L223, K.FillFocus L249
 
-## UI/List/RowParty.lua (165 lines)
-a quest row's party pill (round 43-party-count, 17 Dec 2026; decisions/party.md): Clean Quest Tracker's pill, its icon and number in one colour whatever the
-  count, just left of the chain icon, every pill one width and lined up in one column. Its tooltip names who shares the quest. Who:...
-- **The pill** L13: slot L17, tip L31, enter L56, leave L61, forward L71, make L80, K.FillParty L125, ns.CheckListParty L157
+## UI/List/RowParty.lua (92 lines)
+a quest row's party pill (UI/Frame/PartyPill.lua; decisions/party.md): right before the tick box, so the pills stand in one column whatever else a row has
+  (round 49, 23 Dec 2026). Its tooltip names who shares the quest. Who: Data/Party.lua (ns.Party.ListEntry); the row: ListRows.lua; its hover:...
+- **The pill** L10: tip L14, enter L25, leave L30, forward L40, make L47, K.FillParty L62, ns.CheckListParty L84
 
 ## UI/List/Selection.lua (156 lines)
 the selection and the moves that change it: click, Up / Down, search, All, OpenQuest's reveal, the saved selection, and the next quest after an abandon. The row

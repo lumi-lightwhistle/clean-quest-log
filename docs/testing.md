@@ -15,7 +15,7 @@ Four layers: the offline suites (on a stand-in API), the static checks, the brea
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel |
 | Map mode: dock, lock, chain, marks, light, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, path, mapchain, marks, light, rings, swap*, listhide | the docked map, Back's bar |
-| The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chainrows, chainpanel, chainpage, mapchain | a chain: a step, Rewards |
+| The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chain*, mapchain | a chain: a step, Rewards |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | A setting or an idea | options, ideas, cover (a new one: `tools/make_cover.py`), the area's suite | the settings window: that switch off and on |
 | More work per frame or per event | `profile.py --check` | no stutter with the window open |
@@ -47,7 +47,8 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | dispatch | each event with several handlers: its action calls in order (`tests/golden/dispatch.trace`) |
 | abandon | the popup: its own quest, Accept rechecks, toast, items, combat, the game's popup |
 | chain | the mock's chain rows, default step, total XP, factions, both Questie paths |
-| chainrows | the chain's places, rows, beads and rail, the pick, scroll |
+| chainrows | the chain's places, rows, line, pick, scroll |
+| chainfold | its finished steps folded |
 | chainpanel | the chain's Rewards view and foot, their rules |
 | chainpage | the page's chain header, a chain step on the page |
 | check | `/cql check` and `/cql check <questID>` offline, in pixels |

@@ -245,7 +245,7 @@ T.test("the row menu: Focus after Track, which focuses without tracking; then St
 	T.eq(st.id, 0)
 end)
 
-T.test("geometry: the box ends the row at padR, the chain 4 before it, the title's room 4 before the chain", function()
+T.test("geometry: the box ends the row at padR, the chain after the name, both 4 before the box", function()
 	local ns = open()
 	local L, k = ns.Layout, ns.Layout.k
 	local Q = L.quest
@@ -268,9 +268,10 @@ T.test("geometry: the box ends the row at padR, the chain 4 before it, the title
 	T.near(half * 2, Q.box.w, 0.01, "as wide as pictured")
 	T.near(mid + half, rowR - Q.padR, 0.01, "the box at padR")
 	T.ok(row.chain:IsShown(), "chained")
-	T.near(row.chain:GetRight() / k, rowR - Q.padR - Q.box.w - Q.box.gap, 0.01, "the chain 4 before the box")
 	local titleR = row.title:GetLeft() / k + row.title:GetWidth() / k
-	T.ok(titleR <= row.chain:GetLeft() / k - Q.box.gap + 0.01, "the title stops 4 before the chain")
+	titleR = titleR + (row.tag:IsShown() and row.tag:GetStringWidth() / k or 0)
+	T.near(row.chain:GetLeft() / k, titleR + Q.link, 0.01, "the chain right after the name (round 49, \"72\")")
+	T.ok(row.chain:GetRight() / k <= rowR - Q.padR - Q.box.w - Q.box.gap + 0.01, "and 4 before the box at the most")
 	T.near(row.poiDisc:GetLeft() / k + row.poiDisc:GetWidth() / k / 2, row:GetLeft() / k + Q.padL + Q.ready.w / 2,
 		0.01, "the icon centred in the slot")
 end)

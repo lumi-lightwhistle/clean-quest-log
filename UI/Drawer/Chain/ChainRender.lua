@@ -1,5 +1,5 @@
--- Clean Quest Log: rendering the chain's panel: where every place and step goes, the rail through them, the panel's
--- height, and the pane's render (ns.RenderDrawer).
+-- Clean Quest Log: rendering the chain's panel: where every place and step goes, which finished ones fold (ChainFold.lua), the
+-- panel's height, and the pane's render (ns.RenderDrawer).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -35,30 +35,85 @@ local function chainParts(chain)
 	return parts
 end
 
--- The plan of the Steps view: { w, x, total, heads = { { part, y, h } }, rows = { { y, h, n } } } (units in the content; n:
--- the second line's lines). Your step's band keeps R.mine.out clear of its neighbours, the others R.air.
-local function plan(chain)
-	local R, P = L.chainRow, L.chainPlace
-	local w = L.wing.w - 2 * R.inset
-	local out = { x = R.inset, w = w, heads = {}, rows = {} }
-	local y, gap = R.top, 0 -- gap: what the last one keeps clear under it
-	for i, pt in ipairs(chainParts(chain)) do
-		if pt.name then
-			local h = i == 1 and P.first or P.h
-			y = y + (gap == R.mine.out and P.after or gap)
-			out.heads[#out.heads + 1] = { part = pt, y = y, h = h }
-			y, gap = y + h, 0
-		end
-		for k = pt.first, pt.last do
-			local r = chain.rows[k]
-			local h, n = K.RowH(r, ns.S.pick == k, w)
-			local mine = r.state == "current"
-			y = y + (mine and math.max(gap, R.mine.out) or gap)
-			out.rows[k] = { y = y, h = h, n = n }
-			y, gap = y + h, mine and R.mine.out or R.air
+-- The place a step of the chain is done in: r a row of it, or a step's number (its first row's).
+function ns.ChainPart(chain, r)
+	for _, pt in ipairs(chainParts(chain)) do
+		for i = pt.first, pt.last do
+			if chain.rows[i] == r or chain.rows[i].step == r then
+				return pt
+			end
 		end
 	end
+	return nil
+end
+
+-- The part your step is in; nil with none.
+local function mineOf(chain)
+	for i, pt in ipairs(chainParts(chain)) do
+		if pt.state == "cur" then
+			return i, pt
+		end
+	end
+end
+
+-- The plan of the steps from part `from` on: { total, high (how far down your place starts), one (the place it is all done in, or
+-- nil) and foot (how far down that goes), heads = { { part, y } }, rows = { [row index] = { y, h, n } } } (units in the content;
+-- n: the second line's lines); pick: the row with its second line shown beside yours; flush: under the finished steps' line.
+local function plan(chain, from, pick, flush)
+	local R, P, w = L.chainRow, L.chainPlace, L.wing.w
+	local out, all = { heads = {}, rows = {} }, chainParts(chain)
+	local one = #all == 1 and all[1].name and all[1] or nil
+	local y = (one or flush) and 0 or P.top
+	for i = from, #all do
+		local pt = all[i]
+		if i == mineOf(chain) then
+			out.high = y
+		end
+		if pt.name then
+			out.heads[#out.heads + 1] = { part = pt, y = y }
+			y = y + P.h + (one and P.one.under or P.under)
+		end
+		for k = pt.first, pt.last do
+			local h, n = K.RowH(chain.rows[k], pick == k, w)
+			h = h + (one and P.one.row or 0)
+			out.rows[k] = { y = y, h = h, n = n }
+			y = y + h
+		end
+		if one then
+			y = y + P.one.foot
+			out.one, out.foot = one, y + R.foot
+		end
+		y = y + P.after
+	end
 	out.total = y + R.foot
+	return out
+end
+
+-- The finished steps to fold ({ part (the first one shown), n, names, party }): the places before yours, when the whole chain
+-- is higher than the panel can be; else nil. on: who is on each row (partyOn).
+local function foldOf(chain, on)
+	local i = mineOf(chain)
+	if not i or i < 2 or L.chainTabs.h + (F.trayLift or 0) + plan(chain, 1).total <= L.MapChainBox(ns.MapChainPlace()).h then
+		return nil
+	end
+	local out, seen, met = { part = i, n = 0, names = {} }, {}, {}
+	for p = 1, i - 1 do
+		local pt = chainParts(chain)[p]
+		out.n = out.n + #pt.steps
+		if pt.name and not seen[pt.name] then
+			seen[pt.name] = true
+			out.names[#out.names + 1] = pt.name
+		end
+		for k = pt.first, pt.last do
+			for _, m in ipairs(on[k] and on[k].who or {}) do
+				out.party = out.party or { who = {}, size = on[k].size }
+				if not met[m.name] then
+					met[m.name] = true
+					out.party.who[#out.party.who + 1] = m
+				end
+			end
+		end
+	end
 	return out
 end
 
@@ -69,48 +124,40 @@ local function pooled(pool, n, make)
 	return K.Pooled(pool, n, make, F.drawerContent)
 end
 
-local function rail()
-	return F.chainRail:CreateTexture(nil, "ARTWORK")
-end
-
--- The rows, places and rail of plan p.
-local function drawSteps(chain, p)
-	local R = L.chainRow
-	local on, sig = partyOn(chain)
-	F.chainPartySig = sig
-	for _, key in ipairs({ "mine", "pick", "hot" }) do
-		K.HideBand(key)
-	end
+-- The rows, places and line of plan p; on: who is on each row.
+local function drawSteps(chain, p, on)
+	local w = L.wing.w
+	K.DrawOne(p.one, p.foot)
+	K.DrawFoldGround(p.folded and K.FoldOpen() and p.high or 0)
 	for i, h in ipairs(p.heads) do
-		K.FillHead(pooled(F.chainHeads, i, K.MakeHead), h.part, F.drawerContent, p.x, h.y, p.w, h.h)
+		K.FillHead(pooled(F.chainHeads, i, K.MakeHead), h.part, F.drawerContent, h.y, w)
 	end
 	K.HideFrom(F.chainHeads, #p.heads + 1)
-	local lastY
+	local marks = {}
 	for k, r in ipairs(chain.rows) do
-		local at = p.rows[k]
-		K.FillRow(pooled(F.chainRows, k, K.MakeRow), r, k, p.x, at.y, p.w, at.h, at.n, ns.S.pick == k, on[k])
-		local y = at.y + K.RowMid(r)
-		if lastY then
-			local t = K.Pooled(F.chainRails, k - 1, rail)
-			K.SetRail(t, chain.rows[k - 1].state, r.state, F.drawerContent, p.x + R.cx, lastY, y)
+		local at, row = p.rows[k], F.chainRows[k]
+		if at then
+			K.FillRow(pooled(F.chainRows, k, K.MakeRow), r, k, at.y, w, at.h, at.n, ns.S.pick == k, on[k])
+			marks[#marks + 1] = { at.y + L.chainRow.mid, r.state }
+		else -- folded away
+			row = pooled(F.chainRows, k, K.MakeRow)
+			row:Hide()
+			row.data = nil
 		end
-		lastY = y
 	end
 	K.HideFrom(F.chainRows, #chain.rows + 1, "data")
-	K.HideFrom(F.chainRails, #chain.rows)
+	K.DrawBar(F.chainLine, marks, p.folded)
 end
 
 function K.BuildSteps()
 	local content = F.drawerContent
 	F.chainRows = {}
 	F.chainHeads = {}
-	F.chainRails = {}
-	local over = CreateFrame("Frame", nil, content) -- the rail, over the rows' bands
-	F.chainRail = over
+	local over = CreateFrame("Frame", nil, content) -- the line, over the rows' lights
 	over:SetAllPoints(content)
 	over.raise = 4
 	ns.LevelNew(over)
-	K.BuildBands(content)
+	F.chainLine = K.MakeBar(over)
 	K.BuildMeasure(content)
 end
 
@@ -118,14 +165,15 @@ end
 -- Scrolling to a step
 ----------------------------------------
 -- When the chain comes into view it scrolls to the quest you are on (L.wing.jump under the view's top; the scroll holds it
--- back at the chain's end); on Rewards, once the steps are shown again.
+-- back at the chain's end), its finished steps folded again; on Rewards, once the steps are shown again.
 function ns.JumpChain()
 	F.chainJump = true
+	K.ShutFold()
 end
 
 local function jumpOff(chain, p)
 	for k, r in ipairs(chain.rows) do
-		if r.state == "current" then
+		if r.state == "current" and p.rows[k] then
 			return math.max(0, p.rows[k].y - L.wing.jump)
 		end
 	end
@@ -138,10 +186,10 @@ local function keepPick(chain, p)
 	local key = S.pick and chain.rows[S.pick] and tostring(S.sel) .. ":" .. S.pick
 	local was = F.chainKept
 	F.chainKept = key
-	if not key or key == was then
+	local at, H, off = key and p.rows[S.pick], K.ChainAreaH(), v.off()
+	if not at or key == was then -- (none: folded away)
 		return
 	end
-	local at, H, off = p.rows[S.pick], K.ChainAreaH(), v.off()
 	local to = off
 	if at.y + at.h + E.foot > off + H then
 		to = at.y + at.h + E.foot - H
@@ -204,8 +252,8 @@ end
 -- Everything the panel's draw reads besides its scroll (kept in range by every draw); party: the party signature.
 local function drawKey(chain, party)
 	local S, W = ns.S, L.wing
-	return table.concat({ tostring(S.sel), tostring(chain), tostring(S.pick), tostring(S.mapZ), tostring(S.chainView),
-		W.w, L.k, party, ns.M and ns.M.player.level or 0, settingsPrint() }, "|")
+	return table.concat({ tostring(S.sel), tostring(chain), tostring(S.pick), tostring(S.chainView),
+		tostring(K.FoldOpen()), W.w, L.k, party, ns.M and ns.M.player.level or 0, settingsPrint() }, "|")
 end
 
 ----------------------------------------
@@ -219,29 +267,36 @@ local function drawPanel(chain)
 	if L.MapChainBox(ns.MapChainPlace()).w ~= L.wing.w then
 		ns.PlaceMapChain() -- another place, another width: the words are measured at it
 	end
+	K.EndFold() -- drawn mid-slide: where it was going
+	local on, sig = partyOn(chain)
+	F.chainPartySig = sig
 	F.trayLift = K.PrizeH(chain)
-	local p = plan(chain)
-	local need = K.HeadH() + p.total
+	local fold = foldOf(chain, on)
+	K.SetFold(fold)
+	local p = plan(chain, fold and not K.FoldOpen() and fold.part or 1, ns.S.pick, fold ~= nil)
+	p.folded = fold ~= nil
+	local need = L.chainTabs.h + (fold and L.chainFold.h or 0) + F.trayLift + p.total
 	if K.OnRewards() then
 		local steps = need
 		F.trayLift = 0
 		need = math.max(steps, K.HeadH() + K.DrawGains(chain))
 	end
-	if not ns.PlaceMapChain(need + ns.ChainFootRoom()) then
+	F.chainNeed = need + ns.ChainFootRoom()
+	if not ns.PlaceMapChain(F.chainNeed) then
 		ns.PlacePane() -- the box stays: what is in it may still have moved (its foot, its view)
 	end
-	K.RenderTitle(chain)
 	K.RenderTabs()
+	K.RenderFold(fold)
 	K.RenderPrize()
 	F.chainPlan = p
-	drawSteps(chain, p)
+	drawSteps(chain, p, on)
 	-- only the view shown: Rewards has no foot under it, and its taller area would cut the steps' scroll short
 	if K.OnRewards() then
-		K.SetTotal(K.GainsView, K.GainsView.need, L.chainGains.foot + L.chainGains.rep.next)
+		K.SetTotal(K.GainsView, K.GainsView.need, L.chainGains.foot)
 		F.chainKept = nil
 		return
 	end
-	K.SetTotal(K.StepsView, p.total, L.chainRow.foot)
+	K.SetTotal(K.StepsView, p.total, L.chainPlace.after + L.chainRow.foot)
 	if F.chainJump then
 		ns.StopGlide("chain")
 		K.StepsView.set(jumpOff(chain, p))
@@ -279,6 +334,17 @@ function ns.RenderTray()
 		F.chainRowsKey = nil
 		ns.Try("chain panel", drawPanel, chain)
 	end
+end
+
+-- The zone headings' look or strength changed (Settings/Textures.lua): the quest list's and the chain's, which are the same.
+function ns.RenderHeads()
+	ns.RenderList()
+	ns.RenderDrawer()
+end
+
+function ns.RenderHeadsStrong()
+	ns.RenderHeadMaps()
+	ns.RenderTray()
 end
 
 -- What ns.MapContext reads that can change: the quest, the pick, the place and the zone (the model and the chain are

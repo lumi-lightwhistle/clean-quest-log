@@ -135,55 +135,44 @@ ns.C = {
 	xpfTipBack = { 0.063, 0.059, 0.098, 0.85 }, -- the darker backing under that tooltip: its own tint
 
 ----------------------------------------
--- The quest chain: its header on the page (UI/Page/PageChain.lua) and its panel over the map (UI/Drawer/); round 44
--- part 2, docs/decisions/chain-panel.md. Alphas: Layout chainBar, chainRow, chainPlace, tray.
+-- The quest chain: its header on the page (UI/Page/PageChain.lua) and its panel over the map (UI/Drawer/); round 49,
+-- docs/decisions/chain-panel.md. Alphas: Layout chainBand, chainPlace, chainRow, tray.
 ----------------------------------------
-	-- the header and the panel's title: the ground shut (top, foot), open, the foot line; words, figures; the light
-	-- under the pointer (Core/LookColors.lua works it out of the gold)
-	chainTop = hex("1a120c"), chainFoot = hex("1c130d"), chainOpenTop = hex("33241a"), chainOpenFoot = hex("22170f"),
-	chainLine = hex("8f7c57"), chainWord = hex("b3a78e"), chainInk = hex("eee5d0"), chainLit = hex("ffd598"),
-	-- the header's progress: what is to come, the steps behind you, yours; the notch at a step's end; the step picked
-	chainEmpty = hex("ffe8be"), chainDone = hex("388f3c"), chainYou = hex("ffcf56"), chainNotch = hex("1e0e02"),
-	chainPick = hex("fff1c4"),
-	-- the panel's title, its tabs (at rest, picked), its thin gold lines
-	chainTitle = hex("f1e7cf"), chainTab = hex("bdb299"), chainTabOn = hex("ffd970"), chainRule = hex("e4b868"),
-	-- a place's name over its steps, and under the pointer
-	placeName = { done = hex("9d8a63"), ahead = hex("cdb07a"), hot = hex("ffe7b0") }, placeHot = hex("ffd282"),
-	-- your step's band (top, foot), its edge, the light inside its top; the picked step's; a row's under the pointer
-	bandTop = hex("ffa43a"), bandFoot = hex("f08628"), bandEdge = hex("ffcc70"), bandHot = hex("ffd682"),
-	pickBand = hex("ffc46e"), pickEdge = hex("ffd68c"), rowBand = hex("ffaa48"),
-	rowHot = { done = hex("74e06e"), ahead = hex("fff3d2") }, pickTitle = hex("fff0c8"),
-	-- a row's second line: a later step's, yours, the picked one's
-	rowSub = hex("968c78"), rowSubMine = hex("e2d6ba"), rowSubPick = hex("d9ccae"),
-	-- the final reward's ground; its "Final reward", the Rewards view's quest names; its later steps' numbers
-	prizeTop = hex("130d09"), prizeFoot = hex("18100b"), prizeSub = hex("a99d84"), rwStep = hex("efe4c8"),
-	rwYours = hex("8d9a74"),
+	-- the header and the panel's strip: the shade under the words, the foot line; the words, "Next" before a name, the name;
+	-- the strip's other half
+	chainShade = hex("201d18"), chainLine = hex("8d7953"), chainInk = hex("eee9de"), chainNext = hex("e0c070"),
+	chainName = hex("cec7b8"), chainTabOn = hex("f7f0e2"), chainTab = hex("9e9789"),
+	-- the groove (UI/Frame/Groove.lua): its edge; what is to come, the steps behind you, yours and the soft light round it
+	chainRim = hex("b08e56"), chainEmpty = hex("c4a87c"), chainDone = hex("45a84a"), chainYou = hex("ffd128"),
+	chainGlow = hex("ffbe4e"),
+	-- a place's name over its steps: yours, behind you, to come
+	placeName = { cur = hex("ffd100"), done = hex("969082"), ahead = hex("eee9de") },
+	-- the light on a row under the pointer and on the step shown on the page, and that one's two lines;
+	-- the fold's arrow
+	rowLight = hex("ffe2aa"), pickLine = hex("d6b068"), foldChain = hex("f5c828"),
+	-- a step's level by its state, and what to do under it
+	rowLevel = { done = hex("3a7a3e"), current = hex("b2aea6"), ahead = hex("847d6f") }, rowSub = hex("c4bcaa"),
+	-- the final reward's and the Rewards view's second words, and how many of its items you can have
+	prizeSub = hex("aca69a"), chainPick = hex("bea06a"),
 	-- Map mode's chain (UI/Frame/MapChain.lua): the page tabs' rule; "Chain · none"
 	mmTabLine = { 107 / 255, 74 / 255, 34 / 255, 0.35 },
 	mmTabNone = { 110 / 255, 84 / 255, 52 / 255, 0.7 },
 	-- A row's "[lvl] Title" per step state
-	rowTitle = { done = hex("3f9a44"), current = { 1, 1, 1 }, ahead = hex("a99f8c") },
-	rowSubDone = hex("6f695e"),
+	rowTitle = { done = hex("4aa04e"), current = { 1, 1, 1 }, ahead = hex("b0a795") },
 	-- The party count (chain rows, a picked step, the list's pill): Clean Quest Tracker's badge colour, whatever the count.
 	party = hex("d9b86e"),
 	partyText = hex("f0e6cf"), -- the list's party pill: its number (Clean Quest Tracker's light text); the pill is `party`
-	-- The chain's rail: green behind you, a dim brown ahead; a numbered bead's digit per state.
-	rail = { done = hex("2f8a35"), ahead = hex("4d4537") },
-	beadDigit = { done = hex("0b2a0b"), cur = hex("2a1a00"), ahead = hex("a39b8c") },
 	trayText = hex("efe9dc"),
 	traySub = hex("a9a191"),
 	trayLabel = hex("8d8779"),
 	xpWhite = { 1, 1, 1 }, -- an XP number
-	-- The Rewards view: reputation lost, and still to come; item names by quality; your XP bar and the chain's part of
-	-- it; a standing bar's back and ghost; the standings (FACTION_BAR_COLORS, Hated to Exalted).
+	-- The Rewards view: reputation lost, and still to come; item names by quality; your XP in its bar; the standings
+	-- (FACTION_BAR_COLORS, Hated to Exalted).
 	repLoss = hex("ff4d33"),
-	repGain = hex("7fd67f"),
+	repGain = hex("60d260"),
 	itemName = { [0] = hex("9d9d9d"), [1] = { 1, 1, 1 }, [2] = hex("1eff00"), [3] = hex("3c9cf0"), [4] = hex("b45cf5"),
 		[5] = hex("ff8000") },
-	gainXP = hex("94008c"),
-	gainXPGhost = { 176 / 255, 60 / 255, 170 / 255, 0.55 },
-	gainBack = hex("0d0a07"),
-	gainRepGhost = { 140 / 255, 220 / 255, 150 / 255, 0.55 },
+	gainXP = hex("b040ce"),
 	standing = { hex("cc4d38"), hex("cc4d38"), hex("bf4500"), hex("e6b300"), hex("00991a"), hex("00991a"), hex("00991a"),
 		hex("00991a") },
 

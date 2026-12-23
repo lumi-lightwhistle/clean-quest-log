@@ -42,7 +42,7 @@ pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/La
 - **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L39, L.SetWidths L55
 - **The window's height** L80: L.SetHeight L91, L.SetHeadHeight L112
 
-## Core/Colors.lua (259 lines)
+## Core/Colors.lua (248 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas. These are the "Copper" look's; the look you pick (Settings > Colours) changes the values inside these tables, never the tables...
 - **(top)** L1: hex L7
@@ -53,10 +53,10 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Page** L82
 - **Footer** L114
 - **The quest chain** L138
-- **Drawer** L191
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L196
-- **Popups** L227
-- **The settings window (UI/Options/)** L232
+- **Drawer** L180
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L185
+- **Popups** L216
+- **The settings window (UI/Options/)** L221
 
 ## Core/ColorsRewards.lua (43 lines)
 the page's rewards in colour (part of ns.C, after Core/Colors.lua; split off to keep each file under the size lint): on the parchment, on the plate they stand
@@ -108,15 +108,15 @@ the window's looks, pure (the "Quest log polish" round, 22 Dec 2026, docs/decisi
 - **The parts and their choices, in the settings page's order** L14: Logic.LookChoice L85, Logic.LookName L89, Logic.LookPicks L94, Logic.SameLook L110,
   Logic.LookPick L126, Logic.ValidPicks L142
 
-## Core/LookColors.lua (330 lines)
+## Core/LookColors.lua (326 lines)
 what a player's picks (Core/LookRules.lua) make of every colour in ns.C (Logic.LookColors), of the game's own art (Logic.LookArt) and of the quests' difficulty
   colours (Logic.QuestTone); pure. The numbers are the round's prototype's (docs/decisions/colours.md).
 - **What each job's colour is now** L9: Logic.SafeColor L15, Logic.LookJobs L25 (inner: tune L27, base L35)
-- **Every colour of the window by its job (ns.C keys, "rowTitle.done" a table's inside); the ones...** L63: near L91, FOLLOW.panel L100, FOLLOW.glow L108,
-  FOLLOW.rail L117, FOLLOW.cream L125, FOLLOW.mute L129, FOLLOW.gold L136, FOLLOW.lit L150, FOLLOW.line L155, FOLLOW.metal L164, FOLLOW.btn L172, FOLLOW.ready
-  L180, FOLLOW.done L184, FOLLOW.link L195, FOLLOW.heads L206, walk L214, Logic.LOOK_JOBS (= JOBS) L225, Logic.LookColors L229
-- **The game's own art in the picked colours** L245: times L247, upTo L252, rest L258, Logic.LookArt L266
-- **Quest names (the "names" part)** L303: Logic.DifficultyTone L310, Logic.QuestTone L324
+- **Every colour of the window by its job (ns.C keys, "rowTitle.done" a table's inside); the ones...** L63: near L89, FOLLOW.panel L98, FOLLOW.glow L106,
+  FOLLOW.cream L115, FOLLOW.mute L119, FOLLOW.gold L126, FOLLOW.lit L140, FOLLOW.line L145, FOLLOW.metal L154, FOLLOW.btn L162, FOLLOW.ready L170, FOLLOW.done
+  L174, FOLLOW.link L185, FOLLOW.heads L196, walk L204, Logic.LOOK_JOBS (= JOBS) L215, apart L219, Logic.LookColors L227
+- **The game's own art in the picked colours** L244: times L246, upTo L251, rest L257, Logic.LookArt L265
+- **Quest names (the "names" part)** L299: Logic.DifficultyTone L306, Logic.QuestTone L320
 
 ## Core/TextureRules.lua (150 lines)
 the window's textures, pure (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): what each part of the window can wear, the saved fields each
@@ -126,12 +126,12 @@ the window's textures, pure (the textures round, 23 Dec 2026, docs/decisions/pan
 - **The colours** L60: blend L62, Logic.TexTones L69, Logic.TileTint L87, Logic.CardTint L101, Logic.CardInk L109
 - **The art at a panel's foot** L119: Logic.FootTones L132
 
-## Core/Paint.lua (136 lines)
+## Core/Paint.lua (132 lines)
 wearing a look (Settings > Colours; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md). ns.WearLook puts the picks' colours into ns.C's own
   tables, so every file that kept one reads the new value, then runs the painters: ns.Paint(fn) runs fn now and again after each change...
 - **The painters** L11: ns.Paint L16, ns.PaintSolid L23, ns.PaintVertex L31, ns.PaintGradient L37, ns.PaintText L44
 - **The look worn** L49: copy L53, set L61, ns.WearLook L66, ns.PaintAll L78, ns.Repaint L90
-- **The game's art in the picked colours** L101: tint L104, ns.TintGold L111, ns.TintLine L115, ns.TintDone L119, ns.PaintGold L124, ns.PaintLine L130
+- **The game's art in the picked colours** L101: tint L104, ns.TintGold L111, ns.TintLine L115, ns.PaintGold L120, ns.PaintLine L126
 
 ## Core/QuestColors.lua (64 lines)
 a quest's colours: the game's difficulty colour for a level and a quest title's colour (the list's rows, the chain pane's).

@@ -1,7 +1,7 @@
--- Clean Quest Log: the chain's rows (round 44 part 2, the approved picture, docs/decisions/chain-panel.md): a bead, the
--- step's "[lvl] Title" and, under a step not done yet, what to do. Your step stands on a warm band, up to two lines of it
--- shown; the step on the page (S.pick) is outlined; a row under the pointer lights up. A click shows the step on the page
--- (ns.PickStep). Settings: which rows have the second line and what it says, the XP number, the beads' look.
+-- Clean Quest Log: the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): a step's
+-- "[60] Name", edge to edge, yours in white with what to do under its name, up to two lines, and a soft light behind both; the
+-- step on the page (S.pick) is lit between two thin lines; a row under the pointer lights up. A click shows the step on the page (ns.PickStep). Settings:
+-- which rows have the second line and what it says, the XP number. The line down them: ChainBar.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -13,94 +13,29 @@ local U = ns.U
 local min, max = math.min, math.max
 
 ----------------------------------------
--- The bands behind the rows: your step's, the picked one's, the one under the pointer (one of each, on the content)
+-- A row's light and its words
 ----------------------------------------
--- A band's shade: from colour c at a0 to d at a1.
-local function shade(c, a0, d, a1)
-	return function(s)
-		return c[1] + (d[1] - c[1]) * s, c[2] + (d[2] - c[2]) * s, c[3] + (d[3] - c[3]) * s, a0 + (a1 - a0) * s
-	end
+local STATE = { done = "done", current = "current" } -- anything else is ahead
+local function stateOf(r)
+	return STATE[r.state] or "ahead"
 end
 
-function K.BuildBands(content)
-	F.chainBands = {}
-	for i, key in ipairs({ "mine", "pick", "hot" }) do
-		local b = { fill = ns.Round(content, "BACKGROUND", 2 * i - 1) }
-		if key ~= "hot" then
-			b.edge = ns.Round(content, "BACKGROUND", 2 * i, "BadgePillEdge")
-		end
-		F.chainBands[key] = b
-	end
-end
-
-function K.HideBand(key)
-	local b = F.chainBands[key]
-	ns.HideRound(b.fill)
-	ns.HideRound(b.edge)
-	b.row = nil
-end
-
--- The band's edge as the pointer is on its row or not.
-local function edgeBand(key, hot)
-	local b, a = F.chainBands[key], L.chainRow.a
-	if key == "mine" then
-		local c = hot and C.bandHot or C.bandEdge
-		local v = hot and a.mine[4] or a.mine[3]
-		ns.ShadeRound(b.edge, shade(c, v, c, v))
-	elseif key == "pick" then
-		local v = hot and a.mine[4] or a.pick[2]
-		ns.ShadeRound(b.edge, shade(C.pickEdge, v, C.pickEdge, v))
-	end
-end
-
--- Lays band `key` behind a row at x, y (the content's units), w x h.
-function K.PlaceBand(key, row, x, y, w, h)
-	local b, R = F.chainBands[key], L.chainRow
-	local a = R.a
-	b.row = row
-	ns.PlaceRound(b.fill, nil, x, y, w, h, R.round)
-	if key == "mine" then
-		ns.ShadeRound(b.fill, shade(C.bandTop, a.mine[1], C.bandFoot, a.mine[2]))
-	else
-		local c, v = key == "pick" and C.pickBand or C.rowBand, key == "pick" and a.pick[1] or a.hot
-		ns.ShadeRound(b.fill, shade(c, v, c, v))
-	end
-	if b.edge then
-		ns.PlaceRound(b.edge, nil, x, y, w, h, R.round)
-		edgeBand(key, row.over)
-	end
-end
-
-----------------------------------------
--- A row under the pointer
-----------------------------------------
-local function titleColour(row)
-	local r = row.data
-	if r.state == "done" then
-		return row.over and C.rowHot.done or C.rowTitle.done
-	elseif r.state == "current" then
-		return C.rowTitle.current
-	elseif row.over then
-		return C.rowHot.ahead
-	end
-	return row.picked and C.pickTitle or C.rowTitle.ahead
+-- "[60] Name", the level quieter; both brighter under the pointer and on the step shown on the page.
+local function words(row)
+	local r, k = row.data, (row.over or row.picked) and L.chainRow.lit or 1
+	local s = stateOf(r)
+	local c = K.Lit(C.rowTitle[s], k)
+	row.title:SetTextColor(c[1], c[2], c[3])
+	return Logic.StepTitle(r, K.Code(K.Lit(C.rowLevel[s], k)))
 end
 
 local function lookRow(row)
-	local c = titleColour(row)
-	row.title:SetTextColor(c[1], c[2], c[3])
-	if row.data.state == "current" then
-		edgeBand("mine", row.over)
-		return
-	end
-	local at = row.at
-	if row.over then
-		K.PlaceBand("hot", row, at[1], at[2], at[3], at[4])
-	elseif F.chainBands.hot.row == row then
-		K.HideBand("hot")
-	end
-	if row.picked then
-		edgeBand("pick", row.over)
+	local R, c = L.chainRow, C.rowLight
+	row.title:SetText(words(row))
+	row.light:SetShown(row.over or row.picked or false)
+	row.light:SetColorTexture(c[1], c[2], c[3], row.picked and R.pick or R.hot)
+	for _, t in ipairs(row.edges) do
+		t:SetShown(row.picked)
 	end
 end
 
@@ -109,9 +44,13 @@ local function rowEnter(row)
 	lookRow(row)
 end
 
-local function rowLeave(row)
-	row.over = nil
-	lookRow(row)
+local function rowLeave(row) -- (or the row hidden: nothing to undo unless the pointer was on it)
+	if row.over then
+		row.over = nil
+		if row.data then -- (none: folded away)
+			lookRow(row)
+		end
+	end
 end
 
 local function rowClick(row)
@@ -119,70 +58,42 @@ local function rowClick(row)
 end
 
 ----------------------------------------
--- The party on a step: Clean Quest Tracker's icon and count, the names under the pointer
+-- The party on a step: the quest list's pill, the names under the pointer (UI/Frame/PartyPill.lua)
 ----------------------------------------
-local function partyTip(hit)
-	local pt, d = hit.party, C.trayLabel
-	GameTooltip:SetOwner(hit, "ANCHOR_RIGHT")
-	GameTooltip:AddLine("On this step", C.gold[1], C.gold[2], C.gold[3])
-	for _, m in ipairs(pt.who) do
-		local cc = m.file and RAID_CLASS_COLORS and RAID_CLASS_COLORS[m.file]
-		GameTooltip:AddDoubleLine(m.name, m.class or "", cc and cc.r or 1, cc and cc.g or 1, cc and cc.b or 1, d[1], d[2],
-			d[3])
-	end
-	GameTooltip:AddLine(#pt.who >= pt.size and "The whole party" or (#pt.who .. " of " .. pt.size .. " in your party"),
-		d[1], d[2], d[3])
-	GameTooltip:Show()
-end
-
 -- Made the first time a row has someone on it: most never do. It lies over the row, whose light and click it keeps.
 local function makeParty(row)
-	local P = L.chainRow.party
-	row.party = ns.Text(row, P.font, C.party)
-	row.party:SetJustifyH("RIGHT")
-	row.partyIcon = row:CreateTexture(nil, "ARTWORK")
-	ns.Media(row.partyIcon, K.PARTY_ICON)
-	ns.PaintVertex(row.partyIcon, C.party) -- one colour whatever the count (decisions/party.md)
-	local hit = CreateFrame("Button", nil, row)
-	row.partyHit = hit
-	hit:SetScript("OnEnter", function(self)
+	local p = ns.PartyPill(row)
+	row.party = p
+	p:SetScript("OnEnter", function(self)
 		rowEnter(row)
-		partyTip(self)
+		ns.PartyTip(self, "On this step", self.party)
 	end)
-	hit:SetScript("OnLeave", function()
+	p:SetScript("OnLeave", function()
 		rowLeave(row)
 		GameTooltip_Hide()
 	end)
-	hit:SetScript("OnClick", function()
+	p:SetScript("OnClick", function()
 		rowClick(row)
 	end)
-	ns.LevelNew(hit)
+	ns.LevelNew(p)
 end
 
--- The count on the title's line (its middle at `mid`), ending at `right` in the row; returns the room it takes.
+-- The pill on the name's line (its middle at `mid`), ending at `right` in the row; returns the room it takes.
 local function fillParty(row, pt, right, mid)
-	if not pt and not row.party then
-		return 0
-	end
-	if not row.party then
+	if pt and not row.party then
 		makeParty(row)
 	end
-	row.party:SetShown(pt ~= nil)
-	row.partyIcon:SetShown(pt ~= nil)
-	row.partyHit:SetShown(pt ~= nil)
+	if row.party then
+		row.party:SetShown(pt ~= nil)
+		row.party.party = pt
+	end
 	if not pt then
 		return 0
 	end
-	local P = L.chainRow.party
-	row.party:SetText(tostring(#pt.who))
-	row.party:ClearAllPoints()
-	row.party:SetPoint("RIGHT", row, "TOPLEFT", U(right), -U(mid + L.head.ink * P.font))
-	local w = row.party:GetStringWidth() / L.k
-	ns.Place(row.partyIcon, row, right - w - P.gap - P.icon, mid - P.icon / 2, P.icon, P.icon)
-	local room = w + P.gap + P.icon
-	row.partyHit.party = pt
-	ns.Place(row.partyHit, row, right - room - P.pad, mid - P.icon / 2 - P.pad, room + 2 * P.pad, P.icon + 2 * P.pad)
-	return room
+	local w = ns.PartyPillW()
+	ns.SetPartyPill(row.party, #pt.who)
+	row.party:SetPoint("LEFT", row, "TOPLEFT", U(right - w), -U(mid))
+	return w
 end
 
 ----------------------------------------
@@ -203,7 +114,26 @@ local function subText(r)
 	return Logic.StepLine(r, ns.ChainLine())
 end
 
--- How many lines `text` takes in w (at most R.sub.lines): laid out in a string nobody sees; kept, as every draw asks.
+-- How far in row r's second line stands: under its name, past the "[60] ". Laid out as the names are, in a string nobody sees;
+-- kept, as every draw asks.
+local levels, levelsFor = {}, nil
+local function subIn(r)
+	if levelsFor ~= L.k then
+		levels, levelsFor = {}, L.k
+	end
+	local n = levels[r.level or 0]
+	if not n then
+		local fs = F.chainMeasureLevel
+		fs:SetText(Logic.StepTitle({ level = r.level, title = "A" }))
+		n = fs:GetStringWidth()
+		fs:SetText("A") -- (a space at a string's end has no width)
+		n = (n - fs:GetStringWidth()) / L.k
+		levels[r.level or 0] = n
+	end
+	return L.chainRow.x + n
+end
+
+-- How many lines `text` takes in w (at most R.sub.lines): laid out and kept the same way.
 local measured, measuredFor = {}, nil
 local function lines(text, w)
 	local S = L.chainRow.sub
@@ -233,30 +163,19 @@ function K.BuildMeasure(content)
 	fs:SetMaxLines(S.lines)
 	fs:SetPoint("TOPLEFT")
 	fs:SetAlpha(0)
-end
-
--- Row r's title: its font and line, by its kind (every step still to come is one kind: the user, 22 Dec 2026).
-local function kind(r)
-	local E = L.chainRow.each
-	return E[r.state] or E.ahead
-end
-
--- How far down a row its title's middle is, and its bead's.
-function K.RowMid(r)
-	local R = L.chainRow
-	return (r.state == "current" and R.mine or R.pad).top + kind(r).lh / 2
+	local level = ns.Text(content, L.chainRow.font)
+	F.chainMeasureLevel = level
+	level:SetPoint("TOPLEFT")
+	level:SetAlpha(0)
 end
 
 -- Row r's height at width w, and its second line's lines (0: none).
 function K.RowH(r, picked, w)
-	local R = L.chainRow
-	local mine = r.state == "current"
-	local pad = mine and R.mine or R.pad
-	local n = 0
+	local R, n = L.chainRow, 0
 	if twoLines(r, picked) then
-		n = (mine or picked) and lines(subText(r), w - R.x - R.r) or 1
+		n = (r.state == "current" or picked) and lines(subText(r), w - subIn(r) - R.r) or 1
 	end
-	return pad.top + kind(r).lh + n * R.sub.lh + (n > 0 and pad.sub or pad.foot), n
+	return R.h + (n > 0 and R.sub.more + n * R.sub.lh or 0), n
 end
 
 ----------------------------------------
@@ -266,10 +185,17 @@ function K.MakeRow(parent)
 	local R = L.chainRow
 	local row = CreateFrame("Button", nil, parent)
 	row:RegisterForClicks("LeftButtonUp")
-	row.bead = row:CreateTexture(nil, "ARTWORK")
-	row.num = ns.Text(row, L.chainBeads.num.font, C.beadDigit.ahead, nil, "OVERLAY", false)
-	row.num:SetJustifyH("CENTER")
-	row.title = ns.Text(row, R.each.ahead.font, C.rowTitle.ahead)
+	row.light = row:CreateTexture(nil, "BACKGROUND")
+	row.light:SetAllPoints(row)
+	row.edges = {}
+	for i, at in ipairs({ "TOP", "BOTTOM" }) do
+		local t = ns.PaintSolid(row:CreateTexture(nil, "BACKGROUND", nil, 1), C.pickLine, R.pickA)
+		t:SetPoint(at .. "LEFT", row, at .. "LEFT", 0, 0)
+		t:SetPoint(at .. "RIGHT", row, at .. "RIGHT", 0, 0)
+		t:SetHeight(U(R.pickLine))
+		row.edges[i] = t
+	end
+	row.title = ns.Text(row, R.font, C.rowTitle.ahead)
 	row.xp = ns.Text(row, R.xp.font, C.xpWhite)
 	row.xp:SetJustifyH("RIGHT")
 	row.xpIcon = row:CreateTexture(nil, "ARTWORK")
@@ -286,7 +212,7 @@ function K.MakeRow(parent)
 	return row
 end
 
--- What stands at the right of the title, from its edge in: the XP (its setting; none on a done step), the party before
+-- What stands at the right of the name, from its edge in: the XP (its setting; none on a done step), the party before
 -- it. Returns the room both take.
 local function fillRight(row, r, w, mid, pt)
 	local R = L.chainRow
@@ -305,38 +231,49 @@ local function fillRight(row, r, w, mid, pt)
 	return room + (p > 0 and p + R.clear or 0)
 end
 
--- Fills row r (index i of the chain) and places it at x, y in the content, w x h; n: its second line's lines; picked: it
--- stands on the page; pt: the party on it ({ who, size }) or nil.
-function K.FillRow(row, r, i, x, y, w, h, n, picked, pt)
+-- The soft light behind your step, made the first time a row is yours: from its left edge to nothing at its right.
+local function fillHere(row, on, w, h)
+	local H, c = L.chainRow.here, C.rowLight
+	if on and not row.here then
+		row.here = {}
+		for i = 1, 2 do
+			row.here[i] = row:CreateTexture(nil, "BACKGROUND", nil, -1)
+			row.here[i]:SetTexture(K.WHITE)
+		end
+	end
+	for i, t in ipairs(row.here or {}) do
+		t:SetShown(on)
+		if on then
+			local x = i == 1 and 0 or w * H.at
+			ns.Place(t, row, x, 0, i == 1 and w * H.at or w - x, h)
+			ns.Gradient(t, "HORIZONTAL", c[1], c[2], c[3], H.a[i], c[1], c[2], c[3], H.a[i + 1] or 0)
+		end
+	end
+end
+
+-- Fills row r (index i of the chain) and places it at y in the content, w x h; n: its second line's lines; picked: it stands
+-- on the page; pt: the party on it ({ who, size }) or nil.
+function K.FillRow(row, r, i, y, w, h, n, picked, pt)
 	local R = L.chainRow
-	local E = kind(r)
-	local mine = r.state == "current"
-	row.index, row.data, row.picked, row.at = i, r, picked, { x, y, w, h }
-	ns.Place(row, F.drawerContent, x, y, w, h)
-	local top = (mine and R.mine or R.pad).top
-	local mid = K.RowMid(r)
-	-- a numbered bead shows the step's number ("Step 3 of 10"; quests on one step share it), else the row's
-	K.SetBead(row.bead, row.num, r.state, r.step and r.step < 999 and r.step or i, row, R.cx, mid)
+	local mid = R.mid
+	row.index, row.data, row.picked = i, r, picked
+	ns.Place(row, F.drawerContent, 0, y, w, h)
 	local room = fillRight(row, r, w, mid, pt)
-	ns.SetFontSize(row.title, E.font)
-	row.title:SetPoint("LEFT", row, "TOPLEFT", U(R.x), -U(mid + L.head.ink * E.font))
-	K.Fit(row.title, Logic.StepTitle(r), w - R.x - R.r - room)
+	row.title:SetPoint("LEFT", row, "TOPLEFT", U(R.x), -U(mid + L.head.ink * R.font))
+	K.Fit(row.title, words(row), w - R.x - R.r - room)
 	row.sub:SetShown(n > 0)
 	if n > 0 then
+		local S = R.sub
 		local text, ready = subText(r)
-		local c = ready and C.done or mine and C.rowSubMine or picked and C.rowSubPick
-			or r.state == "done" and C.rowSubDone or C.rowSub
+		local c = ready and C.done or r.state == "current" and C.rowSub or r.state == "done" and C.placeName.done or C.rowTitle.ahead
 		row.sub:SetTextColor(c[1], c[2], c[3])
 		row.sub:SetMaxLines(n)
-		row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", U(R.x), -U(top + E.lh + (R.sub.lh - R.sub.font) / 2))
-		row.sub:SetWidth(U(w - R.x - R.r))
+		local x = subIn(r)
+		row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", U(x), -U(mid + S.y + (L.head.ink - 0.5) * S.font))
+		row.sub:SetWidth(U(w - x - R.r))
 		row.sub:SetText(text)
 	end
-	if mine then
-		K.PlaceBand("mine", row, x, y, w, h)
-	elseif picked then
-		K.PlaceBand("pick", row, x, y, w, h)
-	end
+	fillHere(row, r.state == "current", w, h)
 	lookRow(row)
 	row:Show()
 end

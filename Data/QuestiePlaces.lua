@@ -219,6 +219,16 @@ function Q.ZoneKind(zid)
 	return Logic.RAIDS[zid] and 2 or 1
 end
 
+-- The dungeon an area is only a part of, as Questie files it ("Blackrock Depths Shadowforge City" in Blackrock Depths), or nil.
+local function wholeOf(zid)
+	local zdb = Q.IsDungeon(zid) and module("ZoneDB")
+	if not zdb or type(zdb.GetParentZoneId) ~= "function" then
+		return nil
+	end
+	local ok, up = ns.CallOut("Questie", zdb.GetParentZoneId, zdb, zid)
+	return ok and up ~= zid and Q.IsDungeon(up) and up or nil
+end
+
 local function zoneKeys(t)
 	local out = {}
 	for z, v in pairs(type(t) == "table" and t or {}) do
@@ -278,6 +288,10 @@ function Q.StepPlaces(r)
 	local oz = objZone(r.id)
 	c = { from = from, to = to, at = Logic.StepAt({ obj = oz and place(oz), inst = filed and filed.k > 0 and filed or nil,
 		to = to, from = from, filed = filed }) }
+	local up = c.at and c.at.k > 0 and wholeOf(c.at.z)
+	if up then -- one dungeon by one name: its map stays the part's own
+		c.at = { name = Q.ZoneName(up) or c.at.name, k = c.at.k, z = c.at.z }
+	end
 	stepCache[r.id] = c
 	return c
 end

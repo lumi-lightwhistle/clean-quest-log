@@ -18,6 +18,7 @@ local function migrate(db)
 	db.showLevels, db.mapInPage, db.width = nil, nil, nil
 	db.theme, db.themeDetail = nil, nil
 	db.fullChain = nil -- the old whole-chain switch
+	db.chainBeads = nil -- Quest chain > Markers: the steps' line has no beads now (round 49, 23 Dec 2026)
 	-- Lumi's mode, its pane widths and the window's height went 14 Dec 2026: Map mode is the one layout
 	db.widths, db.height, db.mode = nil, nil, nil
 	-- the pick's area, the hover's glow and its skip went 14 Dec for one choice (mapAreas), as Other quests went before
@@ -179,8 +180,6 @@ end
 ----------------------------------------
 -- Which chain rows have the step line: "mine" (yours and the picked one; the default), "open" (not completed) or "all".
 ns.CHAIN_ROWS = { mine = true, open = true, all = true }
--- The chain's beads: "flat" (plain, a tick when done; the default) or "num" (numbered).
-ns.CHAIN_BEADS = { num = true, flat = true }
 -- Map mode's quest log: "right" (the map on the left, Blizzard's; the default) or "left" (mirrored).
 ns.MAP_SIDES = { right = true, left = true }
 -- Map mode's quest chain (UI/Frame/MapChain.lua): "near" (a drawer over the map by the list; the default), "far" (the
@@ -193,7 +192,6 @@ local PICKS = {
 	-- The chain step's line: "todo" (the objective cut short; the default) or "where" (zone and hand-in).
 	chainLine = { choices = { todo = true, where = true }, default = "todo", redraw = "RenderDrawer" },
 	chainRows = { choices = ns.CHAIN_ROWS, default = "mine", redraw = "RenderDrawer" },
-	chainBeads = { choices = ns.CHAIN_BEADS, default = "flat", redraw = "RenderDrawer" },
 	-- Each chain step's XP on its row: off by default (23 Dec 2026, docs/decisions/settings.md), the title takes the room.
 	chainXP = { bool = false, redraw = "RenderDrawer" },
 	-- Map mode (UI/Frame/Mode.lua): laid out at once, shown or not.
@@ -323,8 +321,6 @@ ns.ChainLine = getter("chainLine")
 ns.SetChainLine = setter("chainLine")
 ns.ChainRows = getter("chainRows")
 ns.SetChainRows = setter("chainRows")
-ns.ChainBeads = getter("chainBeads")
-ns.SetChainBeads = setter("chainBeads")
 ns.ChainXP = getter("chainXP")
 ns.SetChainXP = setter("chainXP")
 ns.MapSide = getter("mapSide")

@@ -98,7 +98,7 @@ L.headSpots = {
 -- after it, however long it is (the user, 23 Dec 2026): `x` after the widest, "[59D]". `box`: the tick box ending the row,
 -- `padR` before its end, the right text, type icons and chain before it, `box.gap` apart; `box.hit`: how far past the box
 -- its clicks reach.
-L.quest = { padL = px(33) - 7.2, ready = { w = 14.4 }, level = { x = L.zone.x, gap = px(9), a = 0.8 }, x = px(131), chain = 13, padR = 4.9,
+L.quest = { padL = px(33) - 7.2, ready = { w = 14.4 }, level = { x = L.zone.x, gap = px(9), a = 0.8 }, x = px(131), chain = 13, link = 5, padR = 4.9,
 	icons = { size = 13, gap = 3 }, right = { font = TY.body },
 	poi = { ring = 14, art = 1.6, glow = 3.2, glowA = 0.5 }, box = { w = px(25), gap = 4, hit = 4 } }
 

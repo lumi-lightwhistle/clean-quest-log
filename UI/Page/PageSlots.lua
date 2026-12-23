@@ -95,7 +95,8 @@ local function itemButton(content, size, x)
 end
 
 -- An item's quality as a colour: its ring's (red when the character can't use it).
-local function ringColor(it, q)
+function ns.RingColor(it)
+	local q = it.quality or 1
 	if it.usable == false then
 		return C.rwNo.ring
 	end
@@ -108,7 +109,7 @@ local function fill(b, it, lite)
 	b.item = it
 	b.icon:SetTexture(it.texture or "Interface\\Icons\\INV_Misc_QuestionMark")
 	local q, no = it.quality or 1, it.usable == false
-	local tint, c = no and C.rwCantUse or C.white, ringColor(it, q)
+	local tint, c = no and C.rwCantUse or C.white, ns.RingColor(it)
 	b.icon:SetVertexColor(tint[1], tint[2], tint[3])
 	b.ring:SetVertexColor(c[1], c[2], c[3])
 	b.glow:SetVertexColor(c[1], c[2], c[3], S.glowA)

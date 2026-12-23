@@ -749,6 +749,9 @@ function T.FakeQuestie(opts)
 		function zdb:GetUiMapIdByAreaId(zid)
 			return (Z.ui or {})[zid]
 		end
+		function zdb:GetParentZoneId(zid)
+			return (Z.parents or {})[zid]
+		end
 		function zdb:GetDungeonLocation(zid)
 			local d = (Z.dungeons or {})[zid]
 			return d and d[2]

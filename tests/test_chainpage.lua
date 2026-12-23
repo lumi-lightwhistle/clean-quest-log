@@ -1,6 +1,6 @@
--- chainpage (round 44 part 2, the approved picture, docs/decisions/chain-panel.md): the quest page's chain header (the
--- notched bar, "Step 3 of 6", the arrow, one band with the panel's title) and a chain step on the page in your quest's
--- place, on the chain 6184 (Flint Shadowmore, 6 steps, you on 3). Sizes in the picture's pixels (1.8 a unit).
+-- chainpage (round 49, the approved pictures, docs/decisions/chain-panel.md): the quest page's chain header ("Step 3 of 6",
+-- what comes next, every step in one groove, the band it shares with the panel's strip) and a chain step on the page in your
+-- quest's place, on the chain 6184 (Flint Shadowmore, 6 steps, you on 3). Sizes in the picture's pixels (1.8 a unit).
 local X = 1.8
 local TOL = 0.01
 
@@ -14,6 +14,15 @@ local function open(opts)
 	ns.OpenSwap()
 	WOW.Advance(1)
 	return ns
+end
+
+-- A screen pixel `of` as big as the picture's (1: as on the user's screen).
+local function screen(ns, of)
+	function GetPhysicalScreenSize()
+		return 2560, 768 * X / (of * ns.Layout.k * ns.frame:GetEffectiveScale())
+	end
+	ns.F.chainBar.key = nil
+	ns.PageKit.PlaceBar()
 end
 
 local function px(ns, r, of)
@@ -40,22 +49,36 @@ local function off(f)
 	WOW.RunScript(f, "OnLeave")
 end
 
--- The shape a rounded fill covers.
-local function span(ns, s)
+-- What piece i of the header's bar covers: its left and right ends (its art has 1 clear round it).
+local function piece(ns, i)
 	local x0, x1
-	for _, t in ipairs(s.parts or s) do
+	for _, t in ipairs(ns.F.chainBar.bar.steps[i] or {}) do
 		if t:IsShown() then
 			local b = px(ns, t)
 			x0, x1 = math.min(x0 or b.x, b.x), math.max(x1 or 0, b.x + b.w)
 		end
 	end
-	return x0, x1
+	return x0 and x0 + 1, x1 and x1 - 1
+end
+
+-- The colour piece i is drawn in, and how strong: the middle of its light.
+local function colour(ns, i)
+	local g = ns.F.chainBar.bar.steps[i][2]._calls.SetGradient
+	return { (g[2].r + g[3].r) / 2, (g[2].g + g[3].g) / 2, (g[2].b + g[3].b) / 2 }, g[2].a
+end
+
+local function same(a, c)
+	local off = 0
+	for k = 1, 3 do
+		off = off + math.abs(a[k] - (math.min(1, c[k] * 1.24) + c[k] * 0.76) / 2)
+	end
+	return off < 0.12
 end
 
 ----------------------------------------
 -- The header
 ----------------------------------------
-T.test("the chain header: 46 high across the page under the Back strip's line; the words; the text starts under it", function()
+T.test("the chain header: 52 high across the page under the Back strip's line; the words; the text starts under it", function()
 	local ns = open()
 	local F = ns.F
 	local b = F.chainBar
@@ -64,10 +87,18 @@ T.test("the chain header: 46 high across the page under the Back strip's line; t
 	T.near(at.x, page.x, TOL, "from the page's edge")
 	T.near(at.w, page.w, TOL, "to the other")
 	T.near(at.y, page.y, TOL, "right under the header")
-	T.near(at.h, 46, TOL)
+	T.near(at.h, 52, TOL, "as the row over it")
 	T.eq(plain(b.word), "Step 3 of 6")
-	T.near(px(ns, F.pageArea, ns.frame).y, page.y + 46, TOL, "the text scrolls under it")
+	T.near(px(ns, F.pageArea, ns.frame).y, page.y + 52, TOL, "the text scrolls under it")
 	T.near(F.pageStack[1].top * X, 17, TOL, "17 under it")
+	T.near(px(ns, b.word).x, ns.Layout.ps.padL * X, TOL, "the words from where the page's start")
+	screen(ns, 1)
+	local N, slot = ns.Layout.chainBar.next, px(ns, b.bar.rim[1])
+	local mid = slot.y + slot.h / 2
+	T.near(mid, 36, 0.5, "the bar's middle, on a whole pixel of the screen")
+	T.near((N.y - 0.3 * N.font) * X, 8.8, 0.1, "the air over the words' capitals (0.6 of the size), then as much:")
+	T.near(mid - 6 - (N.y + 0.3 * N.font) * X, 10, 1, "from them to the slot, 12 high")
+	T.near(52 - 2 - mid - 6, 8, 0.5, "under it, as over the words")
 	-- the frame's line between the header row and the page stays, over the bar
 	local line = F.pageLine and F.pageLine[1]
 	T.ok(line and line:IsShown(), "the frame line above it")
@@ -84,128 +115,223 @@ T.test("the chain header: 46 high across the page under the Back strip's line; t
 	T.ok(b:IsShown())
 end)
 
--- The bar for the quest on the page: its left end, its width, how many notches show; each is checked at its step's end,
--- two screen pixels wide.
-local function bar(ns, total)
+-- The bar's `total` pieces, yours at `cur`: from one to the next `gap` apart, yours 54 / 34 of another, all in whole screen pixels;
+-- ends where the page's words do. Returns how wide it is with its slot's ends, and one piece.
+local function bar(ns, total, cur, gap)
 	local b = ns.F.chainBar
-	local x0, x1 = span(ns, b.track)
-	T.near(x1, px(ns, b).w - 61, TOL, "to 61 from the right")
-	T.near(x0, px(ns, b.word).x + px(ns, b.word).w + 11, 0.02, "11 after the words")
-	T.near(px(ns, b.icon).x - px(ns, b).x, ns.Layout.wing.sub.padR * X, TOL,
-		"the icon as far from the border as the panel's levels on its other side")
-	local n, w, p = 0, x1 - x0, X * ns.XPPixel()
-	for i, t in ipairs(b.notches) do
-		if t:IsShown() then
-			n = n + 1
-			T.near(px(ns, t).x + px(ns, t).w, x0 + w * i / total, p, "notch " .. i)
-			T.near(px(ns, t).w, 2 * p, TOL, "two screen pixels wide")
+	T.eq(b.bar.n, total, "a piece for each step")
+	local w = px(ns, b).w
+	local first, one = piece(ns, cur == 1 and 2 or 1)
+	one = one - first
+	local at
+	for i = 1, total do
+		local x0, x1 = piece(ns, i)
+		T.near(x1 - x0, i == cur and math.floor(one * 54 / 34 + 0.5) or one, 0.02, "step " .. i .. "'s length")
+		if at then
+			T.near(x0 - at, gap, 0.02, "the gap before step " .. i)
 		end
+		at = x1
 	end
-	return x0, w, n, p
+	T.near(at, w - 28.8 - 3, 0.5, "to 28.8 from the right, the slot's end past it")
+	T.near(one, math.floor(one + 0.5), 0.02, "a whole number of pixels")
+	return at - piece(ns, 1) + 6, one
 end
 
-T.test("the header's bar: green behind you, gold yours until handed in, a notch at each step's end; long chains none", function()
-	local ns = open({ sel = 3509 }) -- step 11 of 19, in hand
+T.test("the header's bar: a piece a step, yours longer; it grows with the chain, never past the most the name takes", function()
+	local ns = open() -- step 3 of 6, ready to turn in: yours still, as in the list
+	local C = ns.C
+	screen(ns, 1)
+	local w, one = bar(ns, 6, 3, 3)
+	T.near(one, 34, 0.02)
+	T.near(w, 5 * 37 + 54 + 6, 0.05)
+	for i = 1, 6 do
+		local c, a = colour(ns, i)
+		T.ok(same(c, i < 3 and C.chainDone or i == 3 and C.chainYou or C.chainEmpty), "step " .. i .. "'s colour")
+		T.near(a, i > 3 and 0.32 or 1, 1e-6, "step " .. i .. ": to come, faint")
+	end
 	local b = ns.F.chainBar
+	T.ok(b.bar.light:IsShown(), "yours softly lit")
+	local l, x0, x1 = px(ns, b.bar.light), piece(ns, 3)
+	T.near(l.x + l.w / 2, (x0 + x1) / 2, TOL, "round its middle")
+	ns.SelectQuest(3509) -- step 11 of 19
 	T.eq(plain(b.word), "Step 11 of 19")
-	local x0, w, n, p = bar(ns, 19)
-	T.eq(n, 18, "none at the ends")
-	local g0, g1 = span(ns, b.past)
-	T.near(g0, x0, TOL)
-	T.near(g1, x0 + w * 10 / 19, p, "ten done")
-	local y0, y1 = span(ns, b.now)
-	T.near(y0, g1, TOL, "yours from there")
-	T.near(y1, x0 + w * 11 / 19, p)
-	T.eq(b.pick[1]:IsShown(), false, "nothing outlined")
-	ns.SelectQuest(6184) -- step 3 of 6, ready to turn in: yours still, as in the list
-	x0, w, n, p = bar(ns, 6)
-	T.eq(n, 5)
-	local r0, r1 = span(ns, b.past)
-	T.near(r0, x0, TOL)
-	T.near(r1, x0 + w * 2 / 6, p, "two done")
-	T.near(select(2, span(ns, b.now)), x0 + w * 3 / 6, p, "yours stays gold until it is handed in")
-	local G = ns.Layout.chainBar.bar
-	G.wide = w / 6 / X + 1 -- as a long chain's steps
-	ns.SetLook("slate")
-	T.near(px(ns, b.notches[1]).w, p, TOL, "narrow steps: a thin notch")
-	G.least = w / 6 / X + 1 -- as a chain of too many steps
-	ns.SetLook("copper")
-	T.eq(b.notches[1]:IsShown(), false, "too narrow a step: no notches")
+	w, one = bar(ns, 19, 11, 2)
+	T.ok(w <= 262 and w > 262 - 19, "no longer than the name's most: " .. w)
+	T.ok(one < 34, "its steps shorter")
+	T.ok(same(colour(ns, 10), C.chainDone) and same(colour(ns, 11), C.chainYou), "ten done, then yours")
+	ns.SelectQuest(6184)
+	T.eq(b.bar.n, 6)
+	T.eq(piece(ns, 7), nil, "the long chain's other pieces gone")
 end)
 
-T.test("the header and the panel's title: one band; pointing at either lights both edge to edge; dimmer while pressed", function()
+T.test("the header's steps on another screen: every one and every gap as long as the next, in whole pixels", function()
+	local ns = open({ sel = 3509 })
+	local left, top = ns.F.chainBar:GetLeft() * X, ns.F.chainBar:GetTop() * X
+	for _, of in ipairs({ 0.7, 0.96, 1.4 }) do
+		screen(ns, of)
+		local one, gap, at
+		for i = 1, 19 do
+			local x0, x1 = 1e9, 0
+			for _, t in ipairs(ns.F.chainBar.bar.steps[i]) do
+				local b = px(ns, t)
+				x0, x1 = math.min(x0, b.x), math.max(x1, b.x + b.w)
+				for what, v in pairs({ across = (left + b.x) / of, down = (top - b.y) / of, foot = (top - b.y - b.h) / of }) do
+					T.near(v - math.floor(v + 0.5), 0, 1e-3, what .. ": on a whole pixel of the screen, step " .. i .. " at " .. of)
+				end
+			end
+			if i ~= 11 then
+				one = one or x1 - x0
+				T.near(x1 - x0, one, 1e-3, "step " .. i .. " at " .. of)
+			end
+			if at then
+				gap = gap or x0 - at
+				T.near(x0 - at, gap, 1e-3, "the gap before step " .. i .. " at " .. of)
+			end
+			at = x1
+		end
+	end
+end)
+
+T.test("what comes next: its name at the bar's right end, cut to its room; two at once; after the last step, that", function()
 	local ns = open()
-	local F, C, B = ns.F, ns.C, ns.Layout.chainBar
-	local b, t = F.chainBar, F.chainSub
+	local b, Logic = ns.F.chainBar, ns.Logic
+	T.eq(plain(b.next) .. ": " .. plain(b.name), "Next: The Eastern Plagues")
+	local n, x, w = px(ns, b.name), px(ns, b.next), px(ns, b).w
+	T.near(n.x + n.w, w - 28.8, 0.2, "ends with the bar")
+	T.near(n.x - x.x - x.w, 9, 0.2, "9 after the word")
+	rgb(b.next, ns.C.chainNext)
+	-- another step on the page: what follows that one, its piece of the bar brighter
+	ns.F.chainRows[5]:Click()
+	T.eq(plain(b.word) .. ": " .. plain(b.name), "Step 5 of 6: Order Must Be Restored")
+	T.near(select(2, colour(ns, 5)), 0.6, 1e-6, "the step shown")
+	T.near(select(2, colour(ns, 6)), 0.32, 1e-6)
+	ns.F.chainRows[6]:Click()
+	T.eq(plain(b.name), "The last step")
+	T.eq(b.next:IsShown(), false)
+	-- too long a name: cut, the two together no wider than the bar can be
+	local chain = ns.SelectedChain()
+	local was = chain.rows[4].title
+	chain.rows[4].title = "The Very Long Name of a Quest Nobody Could Fit in This"
+	ns.F.chainRows[3]:Click()
+	b.key = nil
+	ns.PageKit.PlaceBar()
+	T.ok(plain(b.name):find("^The Very Long.*%.%.%.$"), plain(b.name))
+	n, x = px(ns, b.name), px(ns, b.next)
+	T.ok(n.x + n.w - x.x <= 262.3, "in 262 together, not " .. (n.x + n.w - x.x))
+	chain.rows[4].title = was
+	-- pure: the first of the step, and how many more come with it
+	local function row(step, title)
+		return { step = step, title = title }
+	end
+	local fork = { rows = { row(1, "A"), row(2, "B"), row(2, "C"), row(2, "D"), row(3, "E") } }
+	T.same({ Logic.StepAfter(fork, 1) }, { "B", 2 })
+	T.same({ Logic.StepAfter(fork, 2) }, { "E", 0 })
+	T.eq(Logic.StepAfter(fork, 3), nil, "nothing after the last")
+	local rows = ns.SelectedChain().rows
+	local extra = { step = 4, title = "Another of Step Four", state = "ahead", id = 1 }
+	rows[#rows + 1] = extra
+	b.key = nil
+	ns.PageKit.PlaceBar()
+	T.eq(plain(b.name), "The Eastern Plagues +1", "two at once")
+	rows[#rows] = nil
+end)
+
+T.test("the header over the step's own map, unless the headings have none; a map with no pictures: the stone alone", function()
+	local w = T.FakeMap()
+	local ns = open()
+	w.deliver()
+	local b = ns.F.chainBar
+	local function maps() -- the pieces of a map in it, and how far right they come from
+		local n, from = 0, 1e9
+		for i = 1, b.band.s.n do
+			local t = b.band.s.pool[i]
+			if t._texture == "MAP:28" then
+				n, from = n + 1, math.min(from, px(ns, t).x)
+			end
+		end
+		return n, from
+	end
+	local function grey() -- how much of the map's colour is gone
+		for _, p in ipairs(b.band.s.lights) do
+			if p.t._texture == "MAP:28" then
+				return p.t.grey
+			end
+		end
+	end
+	T.eq(ns.ChainPlace(ns.ChainPart(ns.SelectedChain(), 3)).ui, 28, "the Western Plaguelands")
+	T.eq(maps(), 0, "the client has no pictures of it")
+	WOW.mapArt[28] = { layer = { layerWidth = 1004, layerHeight = 669, tileWidth = 1004, tileHeight = 669 }, tiles = { "MAP:28" } }
+	WOW.Fire("MAP_EXPLORATION_UPDATED")
+	ns.RenderPage()
+	local n, from = maps()
+	T.ok(n > 0, "it has now")
+	T.near(from, 0.2 * px(ns, b).w, TOL, "from behind the words on")
+	ns.SetTex("heads", "look", "line")
+	T.eq(maps(), 0, "Zone headings with no pictures: none here either")
+	ns.SetTex("heads", "look", "paper")
+	T.ok(maps() > 0, "Old paper: its map")
+	T.near(grey(), ns.Layout.headMap.paper.grey, 1e-6, "with little of its colour, as the list's")
+	ns.SetTex("heads", "look", "map")
+	T.ok(maps() > 0)
+	T.eq(grey(), 0, "all of it")
+end)
+
+T.test("the header and the panel's strip: one band; the pointer lights the one it is on edge to edge, dimmer while pressed", function()
+	local ns = open()
+	local F, L = ns.F, ns.Layout
+	local b, tabs = F.chainBar, F.chainTabs.tabs
 	T.ok(ns.MapChainOpen())
-	T.near(px(ns, t, ns.frame).y, px(ns, b, ns.frame).y, TOL, "on one line")
-	T.near(px(ns, t, ns.frame).h, px(ns, b, ns.frame).h, TOL)
-	T.eq(b.band.open, true)
-	T.eq(t.band.open, true, "one ground")
-	for _, on in ipairs({ b, t }) do
+	for i, t in ipairs(tabs) do
+		T.near(px(ns, t, ns.frame).y, px(ns, b, ns.frame).y, TOL, "on one line " .. i)
+		T.near(px(ns, t, ns.frame).h, px(ns, b, ns.frame).h, TOL)
+	end
+	T.near(px(ns, tabs[1]).w, px(ns, tabs[2]).w, TOL, "two even halves")
+	for what, on in pairs({ header = b, steps = tabs[1], rewards = tabs[2] }) do
 		over(on)
 		WOW.Advance(1)
-		for what, x in pairs({ header = b, title = t }) do
-			T.ok(x.band.light:IsShown(), what .. " lit")
-			T.near(x.band.light:GetAlpha(), 1, 1e-6)
-			local l, whole = px(ns, x.band.light, x), px(ns, x, x)
-			T.near(l.x, 0, TOL, what .. ": from its edge")
-			T.near(l.w, whole.w, TOL, what .. ": to the other")
-			T.near(l.y, 0, TOL)
-			T.near(l.h, whole.h - 2, TOL, what .. ": down to its foot line")
+		for other, x in pairs({ header = b, steps = tabs[1], rewards = tabs[2] }) do
+			T.near(x.band.at, other == what and 1 or 0, 1e-6, other .. " with the pointer on " .. what)
 		end
+		local x0, x1 = 1e9, 0
+		for i = 1, on.band.s.n do
+			local q = px(ns, on.band.s.pool[i], on)
+			x0, x1 = math.min(x0, q.x), math.max(x1, q.x + q.w)
+		end
+		T.near(x0, 0, TOL, what .. ": from its edge")
+		T.near(x1, px(ns, on, on).w, TOL, what .. ": to the other")
 		WOW.RunScript(on, "OnMouseDown", "LeftButton")
 		WOW.Advance(1)
-		T.near(b.band.light:GetAlpha(), B.press, 1e-6, "pressed")
+		T.near(on.band.at, L.chainBand.press, 1e-6, "pressed")
 		WOW.RunScript(on, "OnMouseUp", "LeftButton")
 		off(on)
 		WOW.Advance(1)
-		T.eq(b.band.light:IsShown(), false, "off again")
+		T.near(on.band.at, 0, 1e-6, "off again")
 	end
-	local r = b.arrow:GetVertexColor()
-	T.near(r, C.chainWord[1], 1e-6, "the arrow at rest")
-	over(b)
-	T.near((b.arrow:GetVertexColor()), C.chainInk[1], 1e-6, "lit with the bar")
-	off(b)
 end)
 
-T.test("a click anywhere on the header shows the chain, then hides it: the arrow turns, the tooltip says which", function()
+T.test("a click anywhere on the header shows the chain, then hides it: a little brighter while open, the tooltip says which", function()
 	local ns = open({ shut = true })
-	local b = ns.F.chainBar
+	local b, B = ns.F.chainBar, ns.Layout.chainBar
 	T.eq(ns.DrawerIsOpen(), false)
-	T.eq(b.turn, 0, "pointing at the map")
-	T.eq(b.band.open, false)
+	T.eq(b.band.lit, 1)
 	over(b)
 	T.eq(WOW.tooltip.lines[2].text, "Show the chain over the map")
 	b:Click()
 	T.ok(ns.DrawerIsOpen())
 	T.eq(CleanQuestLogCharDB.drawerWant, true, "the wish saved")
 	T.eq(WOW.tooltip.lines[2].text, "Hide the chain over the map", "the tooltip follows")
-	T.eq(b.band.open, true)
-	T.eq(b.turn, 0, "it turns from where it stood")
-	WOW.Advance(0.05)
-	T.ok(b.turn > 0 and b.turn < 1, "turning")
-	WOW.Advance(1)
-	T.eq(b.turn, 1)
-	T.eq(b:GetScript("OnUpdate"), nil)
+	T.eq(b.band.lit, B.open)
 	b:Click()
 	T.eq(ns.DrawerIsOpen(), false)
 	T.eq(CleanQuestLogCharDB.drawerWant, false)
+	T.eq(b.band.lit, 1)
 	off(b)
-	WOW.Advance(1)
-	-- opened elsewhere (the row menu): it follows; another quest: at once, nothing turns
+	-- opened elsewhere (the row menu): it follows
 	ns.ShowChain()
-	WOW.Advance(1)
-	T.eq(b.turn, 1)
-	ns.SelectQuest(3509)
-	T.eq(b:GetScript("OnUpdate"), nil, "a new quest: as it is, no turn")
-	ns.Hide()
-	ns.HideChain()
-	ns.Show()
-	T.eq(b:GetScript("OnUpdate"), nil, "changed while shut: no motion")
+	T.eq(b.band.lit, B.open)
 end)
 
-T.test("the header redraws only what changed; in a new look its fills are made again", function()
+T.test("the header redraws only what changed; in a new look all of it is made again", function()
 	local ns = open()
 	local b = ns.F.chainBar
 	local n, real = 0, b.word.SetText
@@ -246,9 +372,7 @@ T.test("a clicked step stands on the page: its title, level and place, whether i
 	local s, page = px(ns, B.levelState, F.pageContent), ns.Layout.ps
 	T.near(s.x + s.w, (page.padL + page.contentW) * X, TOL, "at the text's right end")
 	T.eq(plain(F.chainBar.word), "Step 4 of 6", "the header says that step")
-	T.ok(F.chainBar.pick[1]:IsShown(), "and outlines it")
-	local x0, x1 = span(ns, F.chainBar.track)
-	T.near(px(ns, F.chainBar.pick[3]).x, x0 + (x1 - x0) * 3 / 6, X * ns.XPPixel())
+	T.near(select(2, colour(ns, 4)), ns.Layout.chainBar.bar.shown, 1e-6, "its piece of the bar brighter")
 	-- a paler page
 	T.near(F.pageArt._calls.SetDesaturation[1], ns.Layout.chainStep.pale, 1e-9)
 	T.near((F.pageArt:GetVertexColor()), ns.Layout.chainStep.bright, 1e-6)

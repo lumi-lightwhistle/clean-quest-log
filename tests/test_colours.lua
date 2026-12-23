@@ -123,7 +123,7 @@ for _, state in ipairs(GOLDEN.order) do
 end
 
 T.test("the same on both chain views, with the chain as a tab, the log on the left, your zone first and thin dividers", function()
-	for _, db in ipairs({ { chainBeads = "num" }, { mapChain = "far" }, { mapChain = "tab", mapSide = "left" },
+	for _, db in ipairs({ { mapChain = "far" }, { mapChain = "tab", mapSide = "left" },
 		{ zoneFirst = true, zoneHold = true, xpDividers = "lines" } }) do
 		for _, state in ipairs({ "tray-rewards", "tray-step" }) do
 			check(state, "pine", db)
@@ -177,7 +177,7 @@ T.test("the game's art tinted keeps the look's hue: a bright gold isn't cut off 
 		local o = Logic.LookPicks(l[1])
 		local J = Logic.LookJobs(o)
 		local art = Logic.LookArt(o, J)
-		for key, job in pairs({ gold = J.gold, line = J.line, done = J.done }) do
+		for key, job in pairs({ gold = J.gold, line = J.line }) do
 			local t = art[key]
 			if t then
 				local top = math.max(t[1], t[2], t[3])
@@ -237,7 +237,7 @@ T.test("every look: light words stand out on its panels, its gold and greens too
 		local _, _, listH = Logic.ToLCH(C.rowTitle.done)
 		T.near(h, listH, 12, l[2] .. ": a finished step on the bar in the list's own green")
 		T.ok(contrast(y, d) >= 1.8, l[2] .. ": yours stands out from it, " .. ("%.2f"):format(contrast(y, d)))
-		T.ok(contrast(d, C.chainFoot) >= 2.5, l[2] .. ": and it from the bar, " .. ("%.2f"):format(contrast(d, C.chainFoot)))
+		T.ok(contrast(d, C.surfTop) >= 2.5, l[2] .. ": and it from the chain's ground")
 		T.ok(contrast(C.turnin, sand) >= 3.5, l[2] .. ": the name you can click, " .. ("%.2f"):format(contrast(C.turnin, sand)))
 		T.ok(contrast(C.head, sand) >= 4, l[2] .. ": the headings, " .. ("%.2f"):format(contrast(C.head, sand)))
 	end

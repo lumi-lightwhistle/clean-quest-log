@@ -2,7 +2,7 @@
 -- docs/decisions/colours.md). ns.WearLook puts the picks' colours into ns.C's own tables, so every file that kept one
 -- reads the new value, then runs the painters: ns.Paint(fn) runs fn now and again after each change (for a colour a
 -- region keeps from its building), and ns.Text's font strings take their own colour again. ns.Repaint draws the rest.
--- The game's art in the picked colours: ns.TintGold, TintLine, TintDone. The rules: Core/LookRules.lua.
+-- The game's art in the picked colours: ns.TintGold, TintLine. The rules: Core/LookRules.lua.
 local _, ns = ...
 local C = ns.C
 local Logic = ns.Logic
@@ -114,10 +114,6 @@ end
 
 function ns.TintLine(tex, k)
 	tint(tex, C.art.line, k)
-end
-
-function ns.TintDone(tex, k)
-	tint(tex, C.art.done, k)
 end
 
 -- A texture of gold art, or with a metal rim, kept so from its building.

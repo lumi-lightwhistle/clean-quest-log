@@ -383,5 +383,5 @@ function ns.RenderHeadMaps()
 end
 ns.Paint(ns.RenderHeadMaps)
 
--- For your card's (HereMap.lua).
-K.HeadArt = { slice = slice, map = drawMap, big = drawBig, tint = tint, up = up }
+-- For your card's (HereMap.lua) and the quest chain's pictures (UI/Frame/ChainArt.lua).
+ns.HeadArt = { slice = slice, map = drawMap, big = drawBig, tint = tint, up = up, piece = piece, across = across }

@@ -56,7 +56,7 @@ A stand-in for the WoW client API, enough to load Clean Quest Log outside the ga
   GameTooltip:AddDoubleLine L1777, GameTooltip:SetText L1780, GameTooltip:IsOwned L1783, GameTooltip:SetQuestLogItem L1786, GameTooltip_Hide L1789,
   DEFAULT_CHAT_FRAME:AddMessage L1794, CreateFont L1799
 
-## tests/harness.lua (773 lines)
+## tests/harness.lua (776 lines)
 Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the assertions. tools/runtests.py runs every test
   in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test. Globals set by the runner: CQL_ROOT (the add-on folder, forward...
 - **(top)** L1: T.test L6, T.AfterTest L13, T.ExpectErrors L26, T.TocFiles L31, T.Load L46 (inner: ns.Checks.Place L66, ns.Checks.Anchor L75, ns.Checks.Text
@@ -71,7 +71,7 @@ Test harness: registers tests, loads the add-on in TOC order on the stand-in API
   setMap L511, w.userView L520, w.InstantPanAndZoom L523, w.HandleUserActionMaximizeSelf L526, w.NavBar.fill L540, SetCVar L593, C_Map.OpenWorldMap L597,
   w.deliver L605)
 - **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L650: T.FakeQuestie L659 (inner: row L683,
-  db.QueryQuestSingle L691, db:GetNPC L699, db:GetObject L703, entity L707, xp:GetQuestLogRewardXP L762)
+  db.QueryQuestSingle L691, db:GetNPC L699, db:GetObject L703, entity L707, xp:GetQuestLogRewardXP L765)
 
 ### tests/test_abandon.lua (372 lines, 19 tests)
 abandon: our confirmation keeps its own quest, Accept rechecks everything, the toast and the move wait for the game to confirm the removal, item warnings,

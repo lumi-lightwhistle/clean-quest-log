@@ -1,5 +1,5 @@
--- Clean Quest Log: the quest chain's panel (over Map mode's map, UI/Frame/MapChain.lua; round 44 part 2, the approved
--- picture, 22 Dec 2026: docs/decisions/chain-panel.md): its title and Steps | Rewards (DrawerHead.lua), the steps by place
+-- Clean Quest Log: the quest chain's panel (over Map mode's map, UI/Frame/MapChain.lua; round 49, the approved
+-- pictures, 23 Dec 2026: docs/decisions/chain-panel.md): its strip, Quest chain | Rewards (DrawerHead.lua), the steps by place
 -- (UI/Drawer/Chain/) or what they give (UI/Drawer/Panel/TrayLists.lua), each scrolling (DrawerScroll.lua), and the final
 -- reward at its foot (UI/Drawer/Panel/Tray.lua). Creates ns.DrawerKit, the helpers the Drawer files share.
 local _, ns = ...
@@ -8,10 +8,8 @@ local C = ns.C
 local F = ns.F
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local ICON_FRAME = "Interface\\Common\\WhiteIconFrame"
 local HILIGHT = "Interface\\Buttons\\ButtonHilight-Square"
 local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
-local POOR = { 0x9d / 255, 0x9d / 255, 0x9d / 255 }
 
 local U = ns.U
 
@@ -19,16 +17,10 @@ local K = {}
 ns.DrawerKit = K
 K.WHITE = WHITE
 K.XP_ICON = "Interface\\Icons\\XP_Icon"
-K.PARTY_ICON = "PartyIcon" -- copied from Clean Quest Tracker
 
 ----------------------------------------
 -- Helpers the UI/Drawer files share
 ----------------------------------------
-local function gradient(t, orient, a, b) -- a, b: { r, g, b, a }
-	ns.Gradient(t, orient, a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
-end
-K.Gradient = gradient
-
 -- The colour code that starts c in a string ("|cffrrggbb"); end it with "|r".
 function K.Code(c)
 	return ("|cff%02x%02x%02x"):format(c[1] * 255, c[2] * 255, c[3] * 255)
@@ -152,19 +144,18 @@ local function iconEnter(self)
 	end
 end
 
--- A reward's item button: ring, icon, quality border (WhiteIconFrame tinted), count, hover light.
+-- A reward's item button: its icon without the art's own edge, one in its quality's colour round it, count, hover light.
 function K.MakeItemButton(card)
 	local I = L.tray.item
 	local b = CreateFrame("Button", nil, card)
 	b:SetSize(U(I.size), U(I.size))
-	b.ring = ns.Solid(b, "BACKGROUND", 0, 0, 0, 1)
-	b.ring:SetPoint("TOPLEFT", b, "TOPLEFT", -U(I.ring), U(I.ring))
-	b.ring:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", U(I.ring), -U(I.ring))
 	b.icon = b:CreateTexture(nil, "ARTWORK")
 	b.icon:SetAllPoints(b)
+	b.icon:SetTexCoord(I.crop, 1 - I.crop, I.crop, 1 - I.crop)
 	b.border = b:CreateTexture(nil, "OVERLAY")
-	b.border:SetTexture(ICON_FRAME)
-	b.border:SetAllPoints(b)
+	b.border:SetTexture(ns.MEDIA .. "IconRim")
+	b.border:SetPoint("TOPLEFT", b, "TOPLEFT", -U(I.rim), U(I.rim))
+	b.border:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", U(I.rim), -U(I.rim))
 	b.count = ns.Text(b, I.count, { 1, 1, 1 })
 	b.count:SetJustifyH("RIGHT")
 	b.count:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -U(I.countIn), U(I.countIn))
@@ -175,16 +166,15 @@ function K.MakeItemButton(card)
 	return b
 end
 
--- An item button's icon and its quality border (poor grey with no quality).
+-- An item button's icon and edge: the edge as the ring on the quest's page (UI/Page/PageSlots.lua).
 function K.FillItem(b, it)
+	local c = ns.RingColor(it)
 	b.icon:SetTexture(it.texture or QUESTION)
-	local qc = it.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[it.quality]
-	local c = qc and { qc.r, qc.g, qc.b } or POOR
-	b.border:SetVertexColor(c[1], c[2], c[3], 1)
+	b.border:SetVertexColor(c[1], c[2], c[3])
 end
 
 ----------------------------------------
--- Building: the pane: the surface, the title and tabs (DrawerHead.lua), the two views (DrawerScroll.lua), the foot
+-- Building: the pane: the surface, the strip (DrawerHead.lua), the two views (DrawerScroll.lua), the foot
 ----------------------------------------
 function ns.BuildDrawer()
 	local W = L.wing
@@ -199,6 +189,7 @@ function ns.BuildDrawer()
 	F.drawerSurf = ns.Surface(body, "BACKGROUND", -8, "chain")
 	K.BuildHead(body)
 	K.BuildViews(body)
+	K.BuildFold(body)
 	K.BuildSteps()
 	ns.BuildTray()
 	ns.Place(pane, ns.frame, W.x, W.y, W.w, W.h)

@@ -100,8 +100,8 @@ function ns.MapContext()
 	return ctx
 end
 
--- True when zone z is still one the quest's map can show: the quest's own, or a step's of its chain (a place in the
--- chain's panel, who a step's page names).
+-- True when zone z is still one the quest's map can show: the quest's own, or a step's of its chain (who a step's page
+-- names).
 function ns.MapZoneKnown(ctx, z)
 	if ctx.stepZ == z then
 		return true

@@ -1,5 +1,5 @@
 -- Clean Quest Log: the chain panel's two views and their scrolling: the steps (F.drawerArea) and what they give
--- (F.tabArea), in one box under the tabs and over the final reward. Each has a slim bar shown while the pointer is on the
+-- (F.tabArea), in one box under the strip and over the final reward. Each has a slim bar shown while the pointer is on the
 -- panel, dragged by its grip, the wheel's glide (Core/Scroll.lua), and at both ends the panel's surface again over what
 -- scrolls, softly, while more lies that way. Offsets: S.drawerOff, S.tabOff.
 local _, ns = ...
@@ -15,10 +15,11 @@ local min, max = math.min, math.max
 -- Where: the views' box
 ----------------------------------------
 local function topY()
-	return L.wing.sub.h + L.chainTabs.h
+	return L.chainTabs.h + K.FoldH()
 end
 
--- What the panel holds besides a view: its title and tabs, and the final reward (F.trayLift, 0 with none).
+-- What the panel holds besides a view: its strip, the finished steps' line (K.FoldH) and the final reward (F.trayLift, 0
+-- with none).
 function K.HeadH()
 	return topY() + (F.trayLift or 0)
 end
@@ -80,6 +81,15 @@ local function makeView(body, key, field, wheel)
 		placeFade(v.top, off)
 		placeFade(v.foot, v.total - v.air - K.ChainAreaH() - off)
 		return off
+	end
+	-- the content slid `off` up, past either end too, with no bar and no soft ends (ChainFold.lua's slide)
+	function v.place(off)
+		ns.S[field] = off
+		content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, U(off))
+		thumb:Hide()
+		ns.ShowGrip(thumb, false)
+		v.top:Hide()
+		v.foot:Hide()
 	end
 	v.grip = ns.ThumbDrag(area, thumb, key, v.off, v.set, function()
 		return v.total, K.ChainAreaH()

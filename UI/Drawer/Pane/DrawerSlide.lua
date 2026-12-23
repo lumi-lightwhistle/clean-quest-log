@@ -76,7 +76,7 @@ function ns.ResetStep()
 	ns.SetPick(nil, nil, nil)
 end
 
--- The picked step let go, and the place the chain turned the map to; one your quest's own page turned it to stays, and your
+-- The picked step let go, and the place its page turned the map to; one your quest's own page turned it to stays, and your
 -- turn-in's mark. Not drawn.
 function ns.DropStep()
 	local S = ns.S
@@ -183,31 +183,6 @@ local function turnMap()
 		focus(D.ViewFor(ctx))
 	elseif D.closed then
 		D.Reopen()
-	end
-end
-
--- True while the docked map shows zone z because the quest, a step or a place asked for it.
-function ns.MapShowsZone(z)
-	local ctx, D = F.mapCtx, ns.MapDock
-	local w = D.saved and D.Map()
-	return ctx ~= nil and z ~= nil and ctx.z == z and not (w and w:GetMapID() ~= ctx.ui)
-end
-
--- A click on a place in the chain's panel: the map turned to it; the same one again: back to the quest's (or the picked
--- step's) own.
-function ns.PickPlace(z)
-	local S = ns.S
-	if not z then
-		return
-	end
-	local shown = ns.MapShowsZone(z)
-	if shown and S.mapZ ~= z then
-		return -- already the quest's own place
-	end
-	ns.SetPick(S.pick, S.obj, not shown and z or nil)
-	ns.RenderDrawer()
-	if F.mapCtx and F.mapCtx.ui then
-		turnMap()
 	end
 end
 

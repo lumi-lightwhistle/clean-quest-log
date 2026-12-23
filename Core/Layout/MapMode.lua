@@ -5,6 +5,7 @@ local _, ns = ...
 
 local L = ns.Layout
 local TY = ns.Type
+local px = ns.Px
 
 ----------------------------------------
 -- Map mode's boxes
@@ -63,11 +64,14 @@ L.mm = {
 
 L.SetHeadHeight(L.mm.head) -- both headers, the crumbs' fit and the window's height (Core/Widths.lua)
 
--- A quest row's party pill (round 43-party-count, 17 Dec 2026; UI/List/RowParty.lua): Clean Quest Tracker's pill (its
--- pads, icon 11.5 drawn 10.5, gap, number), as high as the tick box beside it (the user, 23 Dec 2026: "smaller ... to fit
--- the row"), its round ends `cap` of its height (the texture's 9 of 32), its fill and edge at `fill` / `edge` strength.
-L.quest.party = { h = L.quest.box.w, padL = 4.5, padR = 5, icon = 10.5, slot = 11.5, gap = 3, font = TY.small, cap = 9 / 32, fill = 0.18,
-	edge = 0.6 }
+-- The party pill (round 43-party-count, 17 Dec 2026; UI/Frame/PartyPill.lua): Clean Quest Tracker's, as high as the tick box
+-- beside it (the user, 23 Dec 2026: "smaller ... to fit the row") and as narrow as it reads (round 49, the user's pick "68"): the
+-- air at its `left`, the person (`icon` its art's square, `ink` of it drawn), `gap`, the number's room (`num` of its size, the
+-- widest digit's ink), the air at its `right`. off: how far each digit's ink lies off its letter box's middle, of its size (Friz
+-- Quadrata): put right, so 1 to 5 stand on one middle. Its round ends `cap` of its height (the texture's 9 of 32), its fill and
+-- edge at `fill` / `edge` strength.
+L.party = { h = L.quest.box.w, left = px(7), gap = px(5), right = px(6.4), icon = 10.5, ink = 0.75, font = TY.small, num = 0.6025,
+	off = { 0.022, -0.005, 0.008, 0.006, 0 }, cap = 9 / 32, fill = 0.18, edge = 0.6 }
 
 ----------------------------------------
 -- Where Map mode puts things

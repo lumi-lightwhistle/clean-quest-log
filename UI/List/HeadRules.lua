@@ -141,6 +141,18 @@ function Logic.FadeSpot(shares, w, cut, M, k)
 	return cut.once and Logic.FadeOnce(stops, k) or stops
 end
 
+-- The same stops, all of it gone again from `from` to `to`.
+function Logic.FadeOut(stops, from, to)
+	local out = {}
+	for _, s in ipairs(stops) do
+		if s[1] < from then
+			out[#out + 1] = s
+		end
+	end
+	out[#out + 1], out[#out + 2] = { from, strengthAt(stops, from) }, { to, 0 }
+	return out
+end
+
 -- 1 a dungeon, 2 a raid, 3 a battleground: k as listed, else by its quests' own tags (one tagged Raid says so).
 function Logic.PlaceKind(k, quests)
 	if k then

@@ -21,7 +21,7 @@ local OPTIONS = {
 	{ "SetScale", { 80, 100, 120 } },
 	{ "SetListGap", { 0, 6 } },
 	{ "SetMapAreas", { "questie", "bz", "both" } }, { "SetChainRows", { "mine", "open", "all" } },
-	{ "SetChainView", { "steps", "rewards" } }, { "SetChainBeads", { "num", "flat" } },
+	{ "SetChainView", { "steps", "rewards" } },
 }
 local EVENTS = { "QUEST_LOG_UPDATE", "QUEST_WATCH_LIST_CHANGED", "QUEST_ACCEPTED", "PLAYER_XP_UPDATE",
 	"PLAYER_LEVEL_UP", "UPDATE_FACTION", "UI_SCALE_CHANGED", "GET_ITEM_INFO_RECEIVED", "QUEST_DATA_LOAD_RESULT" }
@@ -103,13 +103,6 @@ local function session(seed)
 			if row and row:IsVisible() then
 				say("step picked")
 				row:Click()
-			end
-		end },
-		{ 1, function()
-			local head = F.chainHeads[r(3)]
-			if head and head:IsVisible() then
-				say("place picked")
-				head:Click()
 			end
 		end },
 		{ 1, function() if F.stepBack:IsVisible() then say("Back to your step") F.stepBack:Click() end end },

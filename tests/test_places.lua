@@ -226,3 +226,20 @@ T.test("escort, event and extra-objective spots choose the map (Fix 3, 17 Dec 20
 	end
 	T.eq(at(true), at(false), "the chain's place: the event's zone not counted")
 end)
+
+T.test("a part of a dungeon that Questie names on its own is that dungeon to the chain: one heading, its map its own", function()
+	local WHOLE, PART = 1584, 9584
+	local function places(parents)
+		local o = opts({ { { 90001, "Plague Wolf" } }, {}, {} })
+		o.zones = { ui = { [WPL] = WPL_UI }, parents = parents,
+			dungeons = { [WHOLE] = { "Blackrock Depths" }, [PART] = { "Blackrock Depths Shadowforge City" } } }
+		return open(92069, o, function(F)
+			F.npcs[90001] = { name = "Plague Wolf", zoneID = PART, spawns = { [PART] = { { 50, 50 } } } }
+		end).Questie.StepPlaces({ id = 92069 }).at
+	end
+	T.eq(places({}).name, "Blackrock Depths Shadowforge City", "fixture")
+	local at = places({ [PART] = WHOLE })
+	T.eq(at.name, "Blackrock Depths")
+	T.eq(at.z .. " " .. at.k, PART .. " 1")
+	T.eq(places({ [PART] = WPL }).name, "Blackrock Depths Shadowforge City", "a zone round it is not its dungeon")
+end)

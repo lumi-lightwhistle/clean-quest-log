@@ -66,7 +66,7 @@ step gives'".
 
 Superseded parts: `docs/history/decisions-archive.md`, The chain pane: the whole chain, the party, the step's objective, Esc (items 9 and 11, the selected quest on the XP bar and its 15 segments).
 
-## The chain's beads and rail (13 Dec 2026; the user's picks in the beads round, https://claude.ai/artifact/7jWy5m4FSfR4WtwyndU4g1)
+## The chain's beads and rail (gone 23 Dec 2026, round 49: `chain-panel.md`) (13 Dec 2026; the user's picks in the beads round, https://claude.ai/artifact/7jWy5m4FSfR4WtwyndU4g1)
 - The ask: "polish them up ... the sizes, the states ... whether we even need all of the certain states ... the dashed
   line". The user liked takes A and C: "I would like them to be user available options in the game", C the default.
 - Two looks, the cog menu's "Step beads: numbered" / "Step beads: plain" (db.chainBeads, "num" by default):

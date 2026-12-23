@@ -1,5 +1,62 @@
 # Decisions: the quest chain's header, its panel and a step on the page
 
+## Round 49: the header and the whole open chain (built 23 Dec 2026)
+Asked for: the header "made much nicer", then "a clean slate" for its steps and arrow, then the open chain "in line with everything
+else we've done". Drawn over the game's own render, some seventy ideas; every size is a pixel of those pictures (1.8 a unit).
+What the user likes, in their words: "I like subtlety … I like things that belong … simple more than all"; not "flat … like from 1990".
+
+**The picks**
+- **The header** (`UI/Page/PageChain.lua`): 32 "just shade" over the map or dungeon painting of the step you are on; 36, one groove
+  with a fine bronze edge, the steps in it, those to come lighter; "Step 3 of 6" left, "Next" and the next quest's name over the bar
+  right, both within 262 px: the name cut short, the bar as wide as its steps need "up to a maximum". No link icon, no arrow
+  ("We don't even really need the arrow").
+- **The strip** over the open chain (`DrawerHead.lua`): 58, two even halves, "Quest chain | Rewards", on D, the list's dark. No level:
+  "I think we can just have like an equal split".
+- **Places** (`ChainHeads.lua`): the quest list's headings; a dungeon's, raid's or battleground's as the list's, "blue outline and the
+  blue gradient there coming from the right". No card round your place ("what is that card denoting to me?").
+- **The line down the steps** (`ChainBar.lua`): 48 "Filling up", the header's groove stood on its end: green to yours, yours gold, a small
+  mark at each step.
+- **One place only** ("handle the design better for whenever it's a chain of only 2 steps"): the place is the whole panel, its map going
+  on down behind the steps.
+- **Finished steps folded** when the chain is higher than the map (`ChainFold.lua`): 64 "From above": "9 steps done", "in 4 places"; the
+  places before yours. The whole line is the button; they slide out in a quarter second; it stays put while the steps scroll. It starts
+  shut each time the chain opens.
+- **The foot** (`Tray.lua`), 60 px: the last step's item; with none, the chain's experience and its biggest reputation.
+- **Rewards** (`TrayLists.lua`): the same headings, bars in the header's groove.
+- **The party**: 65, the quest list's pill, and 68, tighter: `party.md`.
+
+**Seen in the game (the user, 23 Dec 2026: "overall, loving it"), then**
+- **Places are headings only**: "I don't think we need that interaction". No light, no click, no tooltip.
+- **All steps one size**: "I don't know if I actually like the fact that the one that you're currently on has bigger text. It's a bit
+  off-putting". Yours stands out by its white name and the gold on the line.
+- **Rewards has no piece of the line beside each step**: "why does it look weird and broken looking?" Too short for its slot;
+  the step's colour and "Done" / "This step" say the same ("Yours" before: "what does the word yours mean?").
+- **Rewards goes from edge to edge**: "uneven spacing on the left compared to the right". Headings, steps and bars 20 px in on both
+  sides, the items where they were, 45, "as like an indentation".
+- **"9 steps done"** stands half way between its two lines ("nicely vertically centered"): as much air over its capitals as under
+  them in the game (text goes on whole pixels: `mid` a whole one); its arrow level with the small letters.
+- **Reward icons' edges in the item's colour**, in Rewards and at the foot, as the quest page's (`ns.RingColor`).
+- **Two text sizes** where there were five: 12 for the header's "Step 3 of 6" and the strip, 10.5 for all else.
+  Then, on the user's "a size up", 12 for steps, places, "9 steps done" and Rewards' headings and steps ("A").
+- **What to do stands under the step's name**, past its level, a soft light behind yours (picked: "Go for number 3"). Not your
+  count ("we already can see our progress based on the quest page"). 8 px over the name and under the last line.
+- **The header 52 px high, not 46** (`L.chainBand`): the bar had 3 px under it and 10 over the words. As high as the Back row over it;
+  the strip on the left goes with it. Its words start and end where the page's do.
+  Then ("correctly spaced top and bottom?") the words 1 px and the bar 1 px down: 8 over, 9 between, 8 under.
+- **Smooth steps** (`Groove.lua`): "a wee bit pixelated". The art was five times too big (the client skips dots, it has no smaller
+  copies) and the steps ended between screen pixels. Now two dots a pixel, all in whole pixels of the screen: the window's
+  parts stand between them (0.43 for the user), which smeared it.
+
+**My calls**
+- Settings > Quest chain > Markers (numbered or plain beads) is gone with the beads.
+- "Zone headings" in Settings > Textures (its picture and strength) works on the list, the header and the open chain together:
+  as bright as the list's by its own table (round 55, `zone-headings.md`), `bright` and `paint` in `L.chainPlace` times that; with
+  Old paper little of a map's colour.
+- A dungeon Questie files in parts ("Blackrock Depths Shadowforge City") is one place by the dungeon's name.
+- The finished green goes deeper in the looks whose gold is near it (Wine, Ember, Pine).
+- At the maximum level the foot says the reputation alone: none of the experience is yours.
+
+# Before it: round 44
 Round 44, "Quest log polish", part 2 (built 22 Dec 2026). Playground: https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR
 (Iteration 8, the approved one). What it replaced (the raised chain line, the selection panel's From | To card, the
 tabs Overview, Route, Rewards, XP & Rep): `docs/history/decisions-archive.md`, "The quest chain before round 44".
@@ -32,29 +89,23 @@ tabs Overview, Route, Rewards, XP & Rep): `docs/history/decisions-archive.md`, "
 - **The header's icon**: "the same amount of spacing that's on the left-hand side … where it says level 52 to 60": the
   link icon and its words 12 px left; 23 px from the border on both sides now (it was 23 and 35).
 - **Font sizes and spacing.** The first try was roomier: "I don't think it needs to be that comfortable and spacious".
-  The second, "It's looking well, yes": the tabs, place names, Rewards headings, item names and "Step 3 of 10" at the
-  scale's small (10.5); a place 36 px, your step's band 9 px less, the
-  foot 68; a bead on its title's middle (it stood 3 px high). The foot's fade went with it: 66 px.
+  The second, "It's looking well, yes": all but the steps at the scale's small, 10.5 (round 49 has other sizes).
 - **Only your step stands out.** "The completed quests … are, I feel, a bit big, but I'd like to see maybe some ideas":
   every piece reviewed on real shots (https://claude.ai/artifact/13bUGEBy6awiXXg735sVxe). It kept the next step as big as
   yours: "Why is egg collection then having its objective and same font size even though we're currently on egg
-  freezing?" So the simpler rule (picked: "yes, build the simpler rule"): yours at 12 with its objective; finished steps
-  10.5, 30 px apart, a softer green (`3f9a44`; the tinted looks keep their own, already soft: darker didn't read); every
-  step still to come 10.5, grey, the next one too, name only; a click shows its objective. `L.chainRow.each` holds the sizes.
+  freezing?" So the simpler rule (picked: "yes, build the simpler rule"): yours with its objective; finished steps 30 px apart, a
+  softer green (the tinted looks keep their own); every step still to come grey, name only; a click shows its objective.
 - Name only is Settings > Quest chain > "Show it on: Your step", the default; the user's was "Unfinished" and was set to it
   for them. "Unfinished" still gives the objectives back.
 - Found on the way: a look at Rewards cut the steps' scroll short (its area is taller); each view keeps its own now.
 
 ## Built
-- **The header** (`UI/Page/PageChain.lua`): the page's first 46 px, over its scroll area: the link icon, "Step 3 of 10",
-  a bar with a notch at each step's end (green behind you, gold for yours), an arrow that turns over when the chain
-  opens. The whole bar shows and hides the chain; a right-click goes Back. No chain: no header, the page starts where it
-  did.
-- **One band** (`UI/Frame/ChainBand.lua`): the header and the panel's title are the same bar with one light. Open, both
-  warm together and one light runs over both, edge to edge. The bronze foot line of the bands above stays over it.
-- **The panel** (`UI/Drawer/`): "Quest chain" and the steps' levels; Steps | Rewards; the steps under the place they are
-  done in (`Logic.ChainParts`), a dungeon's or raid's with the game's swirl; your step on a warm band, the one on the page
-  outlined. At the foot the last step's reward: icon, name, "Final reward".
+- **The header**: the page's first 46 px, over its scroll area. The whole bar shows and hides the chain; a right-click goes
+  Back. No chain: no header, the page starts where it did.
+- **One band** (`UI/Frame/ChainBand.lua`): the header and the panel's strip are the same bar; the one under the pointer lights, edge
+  to edge. The bronze foot line of the bands above stays over it.
+- **The panel** (`UI/Drawer/`): the steps under the place they are done in (`Logic.ChainParts`); the one on the page lit between two
+  lines.
 - **A step on the page** (`UI/Page/PageStep.lua`): its title, level, kind and place, "Done" or "Not yet", what to do and
   who takes it, "Given by", its rewards; the paper a little paler; one button, "Back to your step". No story text: the
   game gives none for a quest you don't have.
@@ -64,15 +115,14 @@ tabs Overview, Route, Rewards, XP & Rep): `docs/history/decisions-archive.md`, "
 
 ## My calls
 - A step clicked turns the docked map to its place. Your own step, the same step again, the Rewards view, Back, a
-  right-click or shutting the chain lets it go. A place's name turns the map to it; the same click again turns it back.
+  right-click or shutting the chain lets it go.
 - The view isn't saved: another quest starts on Steps. The Rewards view never makes the panel shorter.
 - With "Where it opens" on Tab the Quest | Chain tabs stay and there is no header; a step clicked goes to the Quest tab.
-- Kept as they were: the settings (Step detail, Step text on, Markers, XP on each step), the party's count on a row, a
+- Kept as they were: the settings (Step detail, Step text on, XP on each step), a
   row for every quest in the chain, yours scrolled into view.
 - A second line runs to two lines on your step and the picked one, one line on the others.
-- Too many steps for notches (under 3 units each): the bar has none.
 - Spoken's read-aloud button shows on a step's page too, when it has that quest's audio.
-- A chain that gives no item has no foot; the Rewards view then says "No items from this chain".
+- A chain Questie knows nothing of has no foot; the Rewards view then says "Nothing from this chain".
 
 ## Found in the game (22 Dec 2026), fixed
 - A step's rewards had icons but no names until it was clicked again: the page redraws when a name arrives.

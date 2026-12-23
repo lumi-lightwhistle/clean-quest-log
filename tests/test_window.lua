@@ -79,6 +79,11 @@ T.test("unlocked, the title drags the window and the place is kept, after a relo
 	T.ok(f._calls.StopMovingOrSizing, "the mouse up ends the move")
 	local p = ns.db.point or {}
 	T.same({ p[1], p[2], p[3], p[4] }, { "TOPLEFT", "BOTTOMLEFT", 200, 1150 }, "the place is saved")
+	for i, t in ipairs({ F.chainBar.bar.rim[2], F.chainBar.bar.steps[1][2] }) do
+		local _, top = WOW.AbsRect(t)
+		top = top * select(2, GetPhysicalScreenSize()) / 1200
+		T.near(top - math.floor(top + 0.5), 0, 1e-3, "the chain's bar on whole pixels of the screen there too " .. i)
+	end
 	local _, _, r = WOW.AbsRect(f)
 	local ol = WOW.AbsRect(F.options)
 	T.near(ol - r, 6, 1e-3, "the settings window docks again, 6 right of the window's new place")

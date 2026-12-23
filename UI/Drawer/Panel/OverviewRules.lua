@@ -3,22 +3,8 @@
 local _, ns = ...
 local Logic = ns.Logic
 
-local NDASH = "\226\128\147"
-
 function Logic.Signed(n)
 	return (n > 0 and "+" or "") .. Logic.Fmt(n)
-end
-
-function Logic.StepRange(list)
-	local n = #list
-	if n == 0 then
-		return ""
-	elseif n == 1 then
-		return "Step " .. list[1]
-	elseif list[n] - list[1] + 1 == n then
-		return "Steps " .. list[1] .. NDASH .. list[n]
-	end
-	return "Steps " .. table.concat(list, ", ")
 end
 
 ----------------------------------------
@@ -88,16 +74,4 @@ function Logic.ChoiceWords(g)
 		return "One or more of " .. n
 	end
 	return "All " .. n
-end
-
--- The chain's levels, { lowest, highest }, or nil when none is known.
-function Logic.ChainLevels(chain)
-	local lo, hi
-	for _, r in ipairs(chain and chain.rows or {}) do
-		if r.level then
-			lo = math.min(lo or r.level, r.level)
-			hi = math.max(hi or r.level, r.level)
-		end
-	end
-	return lo and { lo, hi } or nil
 end

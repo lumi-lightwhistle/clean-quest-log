@@ -221,66 +221,9 @@ def gold_seam():
     return down(img)
 
 
-def bead(fill, ring=None, ring_w=0.0, rim=None, rim_w=0.0):
-    # The chain rows' beads (quest-chain option C round 4, the mock's .bead): an 8-unit disc, filled or a ring
-    # (border-box: the ring inside the 8) on a dark fill, with an optional rim outside (box-shadow spread). Drawn on
-    # a 9.6-unit square (the disc and a 0.8 rim) in 32 px, centred.
-    x, y = grid(9.6, 9.6, 32, 32)
-    d = np.sqrt((x - 4.8) ** 2 + (y - 4.8) ** 2)
-    img = np.zeros(x.shape + (4,))
-    if rim:
-        on = d <= 4.0 + rim_w
-        img[on, :3] = hexrgb(rim)
-        img[on, 3] = 1.0
-    on = d <= 4.0
-    img[on, :3] = hexrgb(fill)
-    img[on, 3] = 1.0
-    if ring:
-        band = on & (d > 4.0 - ring_w)
-        img[band, :3] = hexrgb(ring)
-    return down(img)
-
-
-def seg_dist(x, y, ax, ay, bx, by):
-    """Distance from each point to the segment a-b."""
-    dx, dy = bx - ax, by - ay
-    t = np.clip(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1)
-    return np.hypot(x - (ax + t * dx), y - (ay + t * dy))
-
-
-def bead2(box, px, r, fill, ring=None, ring_w=0.0, rim=None, rim_w=0.0, halo=None, tick=None):
-    # The chain's beads after the beads round (the user's picks, 13 Dec 2026; the playground's bead()): a disc of
-    # radius r centred on a `box`-unit square in px, a dark rim outside it, or a ring inside it on a dark fill; a gold
-    # halo (radius r + 2.2, 0.9 wide, 85 %) round yours; a done bead's tick (the playground's path, k = r / 4,
-    # 1.1k wide with round ends) in `tick`. A numbered bead's digit is a font string over it.
-    x, y = grid(box, box, px, px)
-    c = box / 2
-    d = np.sqrt((x - c) ** 2 + (y - c) ** 2)
-    img = np.zeros(x.shape + (4,))
-    if halo:
-        on = np.abs(d - (r + 2.2)) <= 0.45
-        img[on, :3] = hexrgb(halo)
-        img[on, 3] = 0.85
-    if rim:
-        on = d <= r + rim_w
-        img[on, :3] = hexrgb(rim)
-        img[on, 3] = 1.0
-    on = d <= r
-    img[on, :3] = hexrgb(fill)
-    img[on, 3] = 1.0
-    if ring:
-        img[on & (d > r - ring_w), :3] = hexrgb(ring)
-    if tick:
-        k = r / 4
-        pts = [(c - 2.1 * k, c + 0.1 * k), (c - 0.6 * k, c + 1.6 * k), (c + 2.2 * k, c - 1.6 * k)]
-        dist = np.minimum(seg_dist(x, y, *pts[0], *pts[1]), seg_dist(x, y, *pts[1], *pts[2]))
-        img[dist <= max(0.9, 1.1 * k) / 2, :3] = hexrgb(tick)
-    return down(img)
-
-
 def path_dash():
-    # The rail ahead of you (the beads round, 13 Dec 2026): dashes 3 on / 2 off, one 5-unit period in 16 px, 2 units
-    # wide. White, tinted; each gap's texture coordinates fit a whole number of dashes (UI/Drawer/Chain/ChainBeads.lua).
+    # A dashed outline (a frame's card in the settings, UI/Options/OptionsLooks.lua): dashes 3 on / 2 off, one 5-unit
+    # period in 16 px, 2 units wide. White, tinted.
     _, y = grid(2.0, 5.0, 4, 16)
     a = (y < 3.0).astype(np.float64)
     return down(solid(np.ones(3), a))
@@ -587,8 +530,8 @@ def soft_shadow(n=32):
 
 
 def chevron(size=32):
-    """The chain header's arrow (round 44 part 2, 22 Dec 2026, docs/decisions/chain-panel.md): a plain ">" 8 x 14 px,
-    2.2 px strokes with round ends, in the middle of its texture (UI/Page/PageChain.lua turns it), white."""
+    """The page's arrows (round 44, 22 Dec 2026: UI/Frame/MapBack.lua, UI/Page/PageGoals.lua): a plain ">" 8 x 14 px,
+    2.2 px strokes with round ends, in the middle of its texture, white."""
     y, x = (np.mgrid[0:size * SS, 0:size * SS] + 0.5) / SS - size / 2  # px from the middle
 
     def stroke(x0, y0, x1, y1):
@@ -623,6 +566,14 @@ def ease(t):
 
 def white(a):
     return down(np.dstack([np.ones_like(a)] * 3 + [a]))
+
+
+def icon_rim(n=64):
+    """The edge of a reward's icon in the quest chain (round 49, 23 Dec 2026, docs/decisions/chain-panel.md), white: 2 px
+    of a 39 px box with 5 px corners, 4 px inside it."""
+    x, y = ss_grid(39.0, 39.0, n, n)
+    x, y = x - 19.5, y - 19.5
+    return white(((round_box(x, y, 19.5, 5.0) <= 0) & (round_box(x, y, 17.5, 4.0) > 0)).astype(np.float64))
 
 
 def soft_box(part, n=64):
@@ -712,6 +663,31 @@ def here_fade(h=128):
     a = a * end * end * (3 - 2 * end)
     a[-SS:] = 0
     return white(np.repeat(a[:, None], 8 * SS, 1))
+
+
+def groove(part, n=64):
+    """The groove the quest chain's progress lies in (round 49, 23 Dec 2026, docs/decisions/chain-panel.md; UI/Frame/Groove.lua),
+    10 px thick, cut in three along it, so a disc here, 20 px of it, two dots a pixel at the file's top left (the client has no
+    smaller copies of an art: more dots than that come out jagged): "bed" (nearly black, a soft black rim of shadow round it),
+    "rim" (its 1 px edge, white); or "light" (the soft light round your step, white, the whole file)."""
+    size = 20.0 if part == "light" else 32.0
+    x, y = ss_grid(size, size, n, n)
+    x, y = x - 10.0, y - 10.0
+    d = np.sqrt(x * x + y * y)
+    if part == "rim":
+        return white(((d > 5.0) & (d <= 6.0)).astype(np.float64))
+    if part == "light":
+        return white(np.clip(1 - d / 10.0, 0, 1) ** 2)
+    under = np.sqrt(x * x + (y - 0.8) * (y - 0.8))
+    a = np.where(d <= 5.5, 0.95, 0.30 * np.clip((8.6 - under) / 2.6, 0, 1))
+    c = [np.where(d <= 5.5, v / 255.0, 0.0) for v in (17, 13, 9)]
+    return down(np.dstack(c + [a]))
+
+
+def groove_step(n=16):
+    """A step in that groove, 6 px thick with 2 px corners, 1 px clear round it, two dots a pixel, cut in three along it: white."""
+    x, y = ss_grid(8.0, 8.0, n, n)
+    return white((round_box(x - 4.0, y - 4.0, 3.0, 2.0) <= 0).astype(np.float64))
 
 
 def soft_tick(n=32):
@@ -941,12 +917,6 @@ TEXTURES = {
     "ChainLink": (chain_pair, 64, 64),
     "PvPIcon": (from_svg("pvp"), 32, 32),
     "GoldSeam": (gold_seam, 8, 8),
-    "BeadLater": (lambda: bead("15110c", ring="7d766a", ring_w=1.2), 32, 32),
-    "BeadDoneTick": (lambda: bead2(9.6, 32, 4, "3f9c3f", rim="0d250d", rim_w=0.8, tick="0b2a0b"), 32, 32),
-    "BeadCurrentHalo": (lambda: bead2(14.4, 48, 4, "ffd100", rim="2a1a00", rim_w=0.8, halo="ffd100"), 48, 48),
-    "BeadNumDone": (lambda: bead2(14.4, 48, 6, "3f9c3f", rim="0d250d", rim_w=0.8), 48, 48),
-    "BeadNumCurrent": (lambda: bead2(19.2, 64, 6, "ffd100", rim="2a1a00", rim_w=0.8, halo="ffd100"), 64, 64),
-    "BeadNumLater": (lambda: bead2(14.4, 48, 6, "15110c", ring="7d766a", ring_w=1.1), 48, 48),
     "PathDash": (path_dash, 4, 16),
     "SurfGlow": (surf_glow, 128, 128),
     "SurfEdge": (surf_edge, 64, 4),
@@ -977,12 +947,17 @@ TEXTURES = {
     "GlyphLock": (lambda: lock_glyph(False), 64, 64),
     "GlyphUnlock": (lambda: lock_glyph(True), 64, 64),
     "SoftShadow": (soft_shadow, 32, 32),
-    "Chevron": (chevron, 32, 32),
     "SoftBox": (lambda: soft_box("fill"), 64, 64),
     "SoftBoxEdge": (lambda: soft_box("edge"), 64, 64),
     "SoftBoxGlow": (lambda: soft_box("glow"), 64, 64),
     "SoftTick": (soft_tick, 32, 32),
     "FoldArrow": (fold_arrow, 32, 32),
+    "Chevron": (chevron, 32, 32),
+    "GrooveBed": (lambda: groove("bed"), 64, 64),
+    "GrooveRim": (lambda: groove("rim"), 64, 64),
+    "GrooveLight": (lambda: groove("light"), 64, 64),
+    "GrooveStep": (groove_step, 16, 16),
+    "IconRim": (icon_rim, 64, 64),
     "HereWell": (lambda: here_well("fill"), 64, 64),
     "HereEdge": (lambda: here_well("edge"), 64, 64),
     "HereLight": (lambda: here_lit("light"), 64, 64),

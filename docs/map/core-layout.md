@@ -18,19 +18,20 @@ the quest list's rows in layout units: a zone's heading, a quest's row, the soft
 - **The light under a row, the whole band edge to edge, from the list's side to its other (K.MakeLights)** L115
 - **The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua,...** L124
 
-## Core/Layout/Drawer.lua (96 lines)
-the quest chain's boxes in layout units: its header on the page and its panel over the map (the approved "Quest log polish" picture, round 44 part 2, 22 Dec
-  2026: docs/decisions/chain-panel.md); part of ns.Layout (Core/Layout.lua).
-- **The quest chain's header on the page (UI/Page/PageChain.lua) and the panel's title** L11
-- **The chain panel** L33
+## Core/Layout/Drawer.lua (130 lines)
+the quest chain's boxes in layout units: its header on the page and its panel over the map (round 49, the user's picks, 23 Dec 2026:
+  docs/decisions/chain-panel.md; the numbers are the approved pictures' pixels); part of ns.Layout (Core/Layout.lua).
+- **The bands and the groove both are made of** L11
+- **The quest chain's header on the page (UI/Page/PageChain.lua)** L35
+- **The chain panel** L53
 
-## Core/Layout/MapMode.lua (207 lines)
+## Core/Layout/MapMode.lua (211 lines)
 Map mode's boxes in layout units, and L.SetMapLayout, which lays the window's boxes out as Map mode (Blizzard's map beside a 330 panel: the list, or the picked
   quest's page in its place), the window's one layout. Part of ns.Layout (Core/Layout.lua). The playground:...
-- **Map mode's boxes** L10
-- **Where Map mode puts things** L73: copy L79, placePanel L91
-- **Map mode's quest chain box (UI/Frame/MapChain.lua)** L124: L.MapChainBox L128, L.PlaceMapChain L141, L.SetMapLayout L153 (inner: widths L164), L.SetSwap
-  L189, L.MapHideBox L200
+- **Map mode's boxes** L11
+- **Where Map mode puts things** L77: copy L83, placePanel L95
+- **Map mode's quest chain box (UI/Frame/MapChain.lua)** L128: L.MapChainBox L132, L.PlaceMapChain L145, L.SetMapLayout L157 (inner: widths L168), L.SetSwap
+  L193, L.MapHideBox L204
 
 ## Core/Layout/MapLooks.lua (103 lines)
 the parts over Map mode's map in layout units: the world path's arrows, the marks, the light and Swap's motion (MM4). Part of ns.Layout, after

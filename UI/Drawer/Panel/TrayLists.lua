@@ -1,14 +1,13 @@
--- Clean Quest Log: the chain panel's Rewards view (round 44 part 2, the approved picture, docs/decisions/chain-panel.md):
--- under a heading each, the items a step at a time, the experience on your own bar, and every faction's reputation, all
--- of the chain with what is still to come. Drawn into the panel's second scroll (UI/Drawer/Pane/DrawerScroll.lua).
+-- Clean Quest Log: the chain panel's Rewards view (round 49, the approved pictures, 23 Dec 2026,
+-- docs/decisions/chain-panel.md): under a heading each, the items a step at a time, the experience on your own bar, and every
+-- faction's reputation, all of the chain with what is still to come; the bars lie in the header's groove (UI/Frame/Groove.lua).
+-- Drawn into the panel's second scroll (UI/Drawer/Pane/DrawerScroll.lua).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 local Logic = ns.Logic
 local K = ns.DrawerKit
-
-local BLACK = { 0, 0, 0 }
 
 ----------------------------------------
 -- The game's factions
@@ -23,8 +22,7 @@ local function factionData(id)
 	return ok and type(d) == "table" and d or nil
 end
 
-function K.Standing(id)
-	local d = factionData(id)
+local function standing(d)
 	if not (d and type(d.reaction) == "number") then
 		return nil
 	end
@@ -33,36 +31,23 @@ function K.Standing(id)
 end
 
 -- False for a header-only faction (the database gives "Alliance" a share of every capital; no bar).
-function K.RealFaction(id)
-	local d = factionData(id)
+local function real(d)
 	return not (d and d.isHeader and not d.isHeaderWithRep)
 end
 
 ----------------------------------------
 -- Lines
 ----------------------------------------
--- A text of the view's font on a line `lh` high at y, its capitals on the line's middle; from `left` or ending at
--- `right`, cut to `room`. Returns the font string and its width.
-local function put(p, s, c, y, lh, left, right, room)
-	local f = L.chainGains.font
-	return K.Put(p, s, f, c, y + (lh - f) / 2 + L.head.ink * f, nil, left, right, room)
+-- Text s in the view's font, its middle y down, from `left` or ending at `right`, cut to `room`.
+-- Returns the font string and its width.
+local function put(p, s, c, y, left, right, room)
+	return K.PutMid(p, s, L.chainGains.font, c, y, left, right, room)
 end
 
--- A heading, its thin line to the panel's right edge (or to `more`, in white there). Returns the y under it.
+-- A heading, `more` at its right. Returns the y under it.
 local function heading(p, s, y, more)
-	local G, T, P = L.chainGains.head, L.tray, L.chainPlace
-	local right = L.wing.w - T.padR
-	local _, w = put(p, s, C.placeName.ahead, y, G.h, T.padL)
-	local mw = 0
-	if more then
-		_, mw = put(p, more, C.white, y, G.h, nil, right)
-		mw = mw + G.gap
-	end
-	local x = T.padL + w + G.gap
-	if right - mw - x > 1 then
-		K.SetLine(K.Get(p, "line"), p.parent, x, y + G.h / 2, right - mw - x, P.line, P.a, (P.a + P.to) / 2, 0.5, P.to)
-	end
-	return y + G.h
+	K.FillPlainHead(K.Get(p, "head"), p.parent, y, s, more)
+	return y + L.chainPlace.h + L.chainGains.under
 end
 
 ----------------------------------------
@@ -90,68 +75,69 @@ ns.On("GET_ITEM_INFO_RECEIVED", function(_, id)
 	end
 end)
 
-local LOOK = { done = { "Yours", "rwYours" }, cur = { "This step", "chainTabOn" } }
+local WORD = { done = { "Done", "done" }, cur = { "This step", "chainYou" } } -- at a step's right, in this colour
 
 local function drawItems(p, y, groups)
-	local G, T = L.chainGains, L.tray
-	local S = G.step
-	local left, right = T.padL, L.wing.w - T.padR
+	local G = L.chainGains
+	local S, x, right = G.step, G.x, L.wing.w - G.r
 	y = heading(p, "Items", y)
 	for _, g in ipairs(groups) do
-		local dim, look = g.state == "done", LOOK[g.state]
+		local dim, word, mid = g.state == "done", WORD[g.state], y + S.mid
+		local own = dim and C.rowTitle.done or word and C[word[2]] or C.placeName.ahead
 		local rw = 0
-		if look then
-			_, rw = put(p, look[1], C[look[2]], y, S.lh, nil, right)
-			rw = rw + S.gap
+		if word then
+			rw = select(2, K.PutMid(p, word[1], S.font, own, mid, nil, right)) + G.gap
 		end
-		local c = dim and C.rowTitle.done or (g.state == "cur" and C.chainTabOn or C.rwStep)
-		local _, w = put(p, "Step " .. g.n, c, y, S.lh, left)
-		local x = left + w + S.gap
-		put(p, g.title or "?", C.prizeSub, y, S.lh, x, nil, right - rw - x)
-		y = y + S.lh + S.after
+		local nx = x + select(2, K.PutMid(p, "Step " .. g.n, S.font, own, mid, x)) + G.gap
+		K.PutMid(p, g.title or "?", S.font, dim and C.rowLevel.done or C.rowTitle.ahead, mid, nx, nil, right - rw - nx)
+		y = y + S.lh
 		local words = g.kind and Logic.ChoiceWords(g)
 		if words then
-			put(p, words, C.placeName.ahead, y, S.lh2, left, nil, right - left)
+			put(p, words, C.chainPick, mid + S.also, x, nil, right - x):SetAlpha(dim and S.dimWord or 1)
 			y = y + S.also
 		end
 		for _, it in ipairs(g.items) do
-			K.Reward(p, it, left, y + (S.row - S.icon) / 2, S.icon, dim)
-			local nx = left + S.icon + S.name
-			local fs = put(p, K.ItemName(it), K.ItemColour(it), y, S.row, nx, nil, right - nx)
-			fs:SetAlpha(dim and S.dim or 1)
+			K.Reward(p, it, S.x, y, S.icon, dim)
+			local ix = S.x + S.icon + S.name
+			put(p, K.ItemName(it), K.ItemColour(it), y + S.icon / 2, ix, nil, right - ix):SetAlpha(dim and S.dim or 1)
 			y = y + S.row
 		end
-		y = y + S.next
+		y = y + S.after
 	end
-	return y
+	return y + G.next
+end
+
+----------------------------------------
+-- A bar
+----------------------------------------
+-- What you have (`fill` of it, 0 to 1) and what is to come (`ghost`) in colour c, its middle y down; fill nil: a full one, quiet.
+local function bar(p, y, fill, ghost, c)
+	local B, G = L.chainGains.bar, L.chainGains
+	local g = K.Get(p, "groove").groove
+	local x, to = G.x + B.inset, L.wing.w - G.r - B.inset
+	local w, n = to - x, 0
+	ns.PlaceGroove(g, x, to, y)
+	local function part(share, a, col)
+		if share > 0 and to - x > 0.3 then
+			local upto = math.min(to, x + math.max(B.least, w * share))
+			n = n + 1
+			ns.GrooveStep(g, n, x, upto, col or c, a)
+			x = upto + B.gap
+		end
+	end
+	if fill then
+		fill = math.max(0, math.min(1, fill))
+		part(fill, 1)
+		part(math.max(0, math.min(1 - fill, ghost or 0)), G.ghost)
+	else
+		part(1, L.chainBar.bar.ahead, C.chainEmpty)
+	end
+	ns.GrooveSteps(g, n)
 end
 
 ----------------------------------------
 -- Experience
 ----------------------------------------
--- fill nil: the maximum level's bar, full in the window's bar's grey stone.
-local function bar(p, x, y, w, h, fill, ghost, col, gcol, ticks)
-	local G = L.chainGains
-	K.Solid(p, BLACK, 0.85, x - G.edge, y - G.edge, w + 2 * G.edge, h + 2 * G.edge, -2) -- alpha: the bar's edge
-	K.Solid(p, C.gainBack, 1, x, y, w, h, -1)
-	if not fill then
-		local t = K.Get(p, "stone")
-		ns.XPStone(t, w)
-		ns.Place(t, p.parent, x, y, w, h)
-	end
-	local f = math.max(0, math.min(1, fill or 0))
-	if f > 0 then
-		K.Solid(p, col, 1, x, y, w * f, h, 0)
-	end
-	local gw = math.max(0, math.min(1, f + (ghost or 0)) - f)
-	if gw > 0 then
-		K.Solid(p, gcol, gcol[4] or 1, x + w * f, y, w * gw, h, 1)
-	end
-	for i = 1, (ticks or 0) - 1 do
-		K.Solid(p, BLACK, 0.55, x + w * i / ticks, y, G.tick, h, 3) -- alpha: the bar's dividers
-	end
-end
-
 -- Under the pointer: the whole chain's, what you have had of it, what is to come (at the maximum level the total alone).
 local function xpTip(x, all, left)
 	return function()
@@ -171,23 +157,20 @@ end
 
 -- Your level and what the chain still brings it to; at the maximum level the chain's XP is none of yours.
 local function drawXP(p, y, x, all, left)
-	local G, T = L.chainGains, L.tray
-	local X, from, right = G.xp, T.padL, L.wing.w - T.padR
+	local G = L.chainGains
+	local B, from, right = G.bar, G.x, L.wing.w - G.r
 	y = heading(p, "Experience", y, Logic.Fmt(all) .. " in all")
-	local lab, wh = K.Code(C.trayLabel), K.Code(C.white)
 	local rw = 0
 	if not x.capped then
-		local _, w = put(p, Logic.Fmt(left) .. " to come", C.white, y, X.lh, nil, right)
-		K.Icon(p, K.XP_ICON, right - w - X.iconGap - X.icon, y + (X.lh - X.icon) / 2, X.icon)
-		rw = w + X.iconGap + X.icon + X.iconGap
+		rw = select(2, put(p, Logic.Fmt(left) .. " to come", C.placeName.ahead, y + B.mid, nil, right)) + G.gap
 	end
 	local s = x.capped and "Maximum level"
-		or x.up and ("Level %d to %s%d|r, %d%% in"):format(x.level, wh, x.level + 1, x.to)
-		or ("Level %d, %d%% to %s%d%%|r"):format(x.level, x.from, wh, x.to)
-	put(p, lab .. s .. "|r", C.trayLabel, y, X.lh, from, nil, right - from - rw)
-	bar(p, from, y + X.lh, right - from, X.barH, x.frac, x.ghost, C.gainXP, C.gainXPGhost, G.ticks)
-	K.Hit(p, from, y, right - from, X.lh + X.barH, xpTip(x, all, left))
-	return y + X.lh + X.barH + X.next
+		or x.up and ("Level %d to %d, %d%% in"):format(x.level, x.level + 1, x.to)
+		or ("Level %d, %d%% to %d%%"):format(x.level, x.from, x.to)
+	put(p, s, C.prizeSub, y + B.mid, from, nil, right - from - rw)
+	bar(p, y + B.y, x.frac, x.ghost, C.gainXP)
+	K.Hit(p, from, y - B.over, right - from, B.hit, xpTip(x, all, left))
+	return y + B.nextX
 end
 
 ----------------------------------------
@@ -216,14 +199,15 @@ end
 
 -- The chain's factions with your standing with each (Neutral when the game knows none): { id, name, i, v, max, whole, gain
 -- (what is still to come) }, in Logic.StandRows' order.
-local function factions(chain)
+function K.Factions(chain)
 	local out, left = {}, {}
 	for _, e in ipairs(Logic.RepLeft(chain, ns.Questie.RepOf)) do
 		left[e.id] = e.amount
 	end
 	for _, e in ipairs(Logic.RepLeft(chain, ns.Questie.RepOf, 0)) do
-		if K.RealFaction(e.id) then
-			local st = K.Standing(e.id) or { i = 4, v = 0, max = Logic.SMAX[4] }
+		local d = factionData(e.id)
+		if real(d) then
+			local st = standing(d) or { i = 4, v = 0, max = Logic.SMAX[4] }
 			out[#out + 1] = { id = e.id, name = e.name or "?", i = st.i, v = st.v, max = st.max > 0 and st.max or
 				Logic.SMAX[st.i], gain = left[e.id] or 0, whole = e.amount }
 		end
@@ -232,20 +216,18 @@ local function factions(chain)
 end
 
 local function drawRep(p, y, rows)
-	local G, T = L.chainGains, L.tray
-	local R, left, right = G.rep, T.padL, L.wing.w - T.padR
+	local G = L.chainGains
+	local B, x, right = G.bar, G.x, L.wing.w - G.r
 	y = heading(p, "Reputation", y)
 	for _, f in ipairs(rows) do
-		local sc = C.standing[f.i]
 		local c = f.whole < 0 and C.repLoss or (f.gain ~= 0 and C.repGain or C.trayLabel) -- all earned: dim
 		local s = Logic.Signed(f.whole) .. (f.up and " to " .. Logic.STANDING[f.after] or "")
-		local _, w = put(p, s, c, y, R.lh, nil, right)
-		put(p, f.name .. " " .. K.Code(sc) .. Logic.STANDING[f.i] .. "|r", C.trayText, y, R.lh, left, nil,
-			right - left - w - G.step.gap)
-		bar(p, left, y + R.lh, right - left, R.barH, f.v / f.max, f.gain / f.max, sc,
-			f.up and C.standing[f.after] or C.gainRepGhost)
-		K.Hit(p, left, y, right - left, R.lh + R.barH, factionTip(f))
-		y = y + R.lh + R.barH + R.next
+		local room = right - x - select(2, put(p, s, c, y + B.mid, nil, right)) - G.gap
+		local w = select(2, put(p, f.name, C.placeName.ahead, y + B.mid, x, nil, room))
+		put(p, Logic.STANDING[f.i], C.prizeSub, y + B.mid, x + w + G.gap, nil, room - w - G.gap)
+		bar(p, y + B.y, f.v / f.max, f.gain / f.max, C.chainDone)
+		K.Hit(p, x, y - B.over, right - x, B.hit, factionTip(f))
+		y = y + B.next
 	end
 	return y
 end
@@ -260,12 +242,9 @@ function K.DrawGains(chain)
 	F.tabPool = p
 	K.Begin(p)
 	local y = G.top
-	local groups, rows = K.RewardGroups(chain), factions(chain)
+	local groups, rows = K.RewardGroups(chain), K.Factions(chain)
 	if #groups > 0 then
 		y = drawItems(p, y, groups)
-	else
-		put(p, "No items from this chain", C.traySub, y, G.head.h, L.tray.padL)
-		y = y + G.head.h
 	end
 	local you, all, left = ns.M.player, Logic.ChainXP(chain), Logic.XPLeft(chain)
 	local x = Logic.XPLine(you, all)
@@ -279,6 +258,10 @@ function K.DrawGains(chain)
 	end
 	if #rows > 0 then
 		y = drawRep(p, y, rows)
+	end
+	if y == G.top then -- nothing known of
+		put(p, "Nothing from this chain", C.traySub, y + G.bar.mid, G.x)
+		y = y + G.bar.next
 	end
 	K.Done(p)
 	K.GainsView.need = y + G.foot

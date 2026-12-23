@@ -1,9 +1,8 @@
--- chainpanel (round 44 part 2, the approved picture, docs/decisions/chain-panel.md): the chain panel's Rewards view and
+-- chainpanel (round 49, the approved pictures, docs/decisions/chain-panel.md): the chain panel's Rewards view and
 -- its foot, the final reward: their pure rules (where a step takes you, the rewards a step at a time, your XP line, the
 -- standings), then both drawn on the chain 6184 (Flint Shadowmore, 6 steps, you on 3): items a step at a time, a choice,
 -- the XP at a level and at the maximum, the factions, the tabs, the item index built a slice a frame, names that come
 -- late, and the game's modified clicks. Sizes in the picture's pixels (1.8 a unit).
-local NDASH = "\226\128\147"
 local X = 1.8
 
 T.test("Logic.StepAt / TopZone: objectives' zone, then the dungeon it's filed under, the hand-in, the pick-up, the filed zone", function()
@@ -16,11 +15,6 @@ T.test("Logic.StepAt / TopZone: objectives' zone, then the dungeon it's filed un
 	T.eq(Logic.TopZone({ [10] = 2, [40] = 3 }, { 10, 40 }), 40, "most weight")
 	T.eq(Logic.TopZone({ [10] = 2, [40] = 2 }, { 40, 10 }), 40, "a tie: the first seen")
 	T.eq(Logic.TopZone({}, {}), nil)
-	T.eq(Logic.StepRange({ 3 }), "Step 3")
-	T.eq(Logic.StepRange({ 3, 4, 5 }), "Steps 3" .. NDASH .. "5")
-	T.eq(Logic.StepRange({ 3, 5, 9 }), "Steps 3, 5, 9")
-	T.same(Logic.ChainLevels({ rows = { { level = 30 }, {}, { level = 28 }, { level = 38 } } }), { 28, 38 })
-	T.eq(Logic.ChainLevels({ rows = { {} } }), nil, "no level known")
 end)
 
 T.test("Logic.GiveSplit / RewardGroups / ChoiceWords: one of, one of 2 plus the rest, one or more (the index can't tell)", function()
@@ -183,34 +177,57 @@ local function rgb(fs, want, what)
 	T.near(b, want[3], 1e-6, what)
 end
 
+-- The headings drawn, top to bottom.
+local function heads(pool)
+	local out = {}
+	for i, h in ipairs(used(pool, "head")) do
+		out[i] = h.name:GetText()
+	end
+	return table.concat(out, " ")
+end
+
+-- The pieces of the pool's n-th bar: { its width, how strong } each (its art has 1 clear at both ends).
+local function bar(ns, pool, n)
+	local g, out = used(pool, "groove")[n].groove, {}
+	for i = 1, g.n do
+		local w = 0
+		for _, t in ipairs(g.steps[i]) do
+			w = w + (t:IsShown() and px(ns, t).w or 0)
+		end
+		out[i] = { w - 2, g.steps[i][2]._calls.SetGradient[2].a }
+	end
+	return out
+end
+
 T.test("the final reward: on the panel's foot under the steps, only when the last step gives an item; one, or a choice", function()
 	local ns = open()
 	local F, C = ns.F, ns.C
-	T.eq(F.tray:IsShown(), false, "nothing known of the end: no foot")
+	local p = F.trayPool
+	T.same(texts(p), { "31,120", "experience", "+110", "Ironforge and 1 more" }, "no item at the end: what the chain gives")
 	local h0 = T.box(ns, F.drawer).h
 	final(ns, 6185, { it(1, "Along the way") })
 	ns.RenderTray()
-	T.eq(F.tray:IsShown(), false, "an item on the way isn't the end's")
+	T.eq(texts(p)[1], "31,120", "an item on the way isn't the end's")
 	final(ns, 6187, { it(2, "Shadowmore's Ring", 3) })
 	ns.RenderTray()
 	T.ok(F.tray:IsShown())
 	local b = px(ns, F.tray, F.drawer)
-	T.near(b.h, 68, 0.01)
+	T.near(b.h, 60, 0.01)
 	T.near(b.y + b.h, px(ns, F.drawer, F.drawer).h, 0.01, "on the panel's foot")
-	T.near(T.box(ns, F.drawer).h, h0 + 68 / X, 0.01, "the panel that much taller")
+	T.near(T.box(ns, F.drawer).h, h0, 0.01, "the panel as tall as with the other")
 	T.near(px(ns, F.drawerArea, F.drawer).y + px(ns, F.drawerArea, F.drawer).h, b.y, 0.01, "the steps scroll over it")
-	local p = F.trayPool
 	T.same(texts(p), { "Shadowmore's Ring", "Final reward" })
 	rgb(textFs(p, "Shadowmore's Ring"), C.itemName[3] or C.trayText, "in its quality's colour")
 	local ib = px(ns, used(p, "item")[1], F.tray)
-	T.near(ib.x, 22, 0.01)
-	T.near(ib.w, 48, 0.01)
-	T.near(px(ns, textFs(p, "Final reward"), F.tray).x, 83, 0.01)
+	T.near(ib.x, 20, 0.01)
+	T.near(ib.w, 40, 0.01)
+	T.near(ib.y, 10, 0.01)
+	T.near(px(ns, textFs(p, "Final reward"), F.tray).x, 74, 0.01)
 	final(ns, 6187, {}, { it(2, "A"), it(3, "B"), it(4, "C") })
 	ns.RenderTray()
 	T.same(texts(p), { "Choose 1 of 3", "Final reward" })
 	T.eq(#used(p, "item"), 3)
-	T.ok(px(ns, used(p, "item")[3], F.tray).x + 48 < px(ns, textFs(p, "Choose 1 of 3"), F.tray).x, "beside the icons")
+	T.ok(px(ns, used(p, "item")[3], F.tray).x + 40 < px(ns, textFs(p, "Choose 1 of 3"), F.tray).x, "beside the icons")
 	final(ns, 6187, { it(9, "Extra") }, { it(2, "A"), it(3, "B") })
 	ns.RenderTray()
 	T.eq(texts(p)[1], "Choose 1 of 2, plus 1")
@@ -226,24 +243,34 @@ T.test("the final reward: on the panel's foot under the steps, only when the las
 	T.eq(F.tray:IsShown(), false, "the Rewards view lists it")
 	ns.SetChainView("steps")
 	T.ok(F.tray:IsShown())
+	-- at the maximum level its experience is none of yours: the reputation alone, in the middle
+	final(ns, 6187)
+	WOW.player.level, WOW.player.xp, WOW.player.max = 60, 0, 0
+	ns.Snapshot.Refresh()
+	ns.RenderTray()
+	T.same(texts(p), { "+110", "Ironforge and 1 more" })
+	local w = px(ns, textFs(p, "+110"), F.tray)
+	T.near(w.y + w.h / 2, 30, 2)
 end)
 
-T.test("Steps | Rewards: the tabs' look, a click, their hover; another quest starts on Steps; a picked step let go", function()
+T.test("Quest chain | Rewards: the two halves' look, a click, their hover; another quest starts on the steps; a picked step let go", function()
 	local ns = open()
 	local F, C = ns.F, ns.C
 	local steps, rewards = F.chainTabs.tabs[1], F.chainTabs.tabs[2]
 	rgb(steps.label, C.chainTabOn)
 	rgb(rewards.label, C.chainTab)
 	WOW.RunScript(rewards, "OnEnter")
-	rgb(rewards.label, C.white, "lit under the pointer")
+	rgb(rewards.label, C.chainTabOn, "lit under the pointer")
 	WOW.RunScript(rewards, "OnLeave")
+	rgb(rewards.label, C.chainTab)
+	T.ok(steps.band.lit > rewards.band.lit, "the view shown stands brighter")
 	local h = T.box(ns, F.drawer).h
 	F.chainRows[4]:Click()
 	T.eq(ns.S.pick, 4)
 	rewards:Click()
 	T.eq(ns.S.pick, nil, "the step on the page goes: your quest is back on it")
 	rgb(rewards.label, C.chainTabOn)
-	T.ok(rewards.line:IsShown() and not steps.line:IsShown())
+	T.ok(rewards.band.lit > steps.band.lit)
 	T.ok(F.tabArea:IsShown() and not F.drawerArea:IsShown())
 	T.ok(T.box(ns, F.drawer).h >= h - 0.01, "the panel doesn't collapse under the pointer")
 	ns.SelectQuest(3509)
@@ -264,27 +291,40 @@ T.test("Rewards: the items a step at a time, with their choice; what you have ha
 	local F, C = ns.F, ns.C
 	ns.SetChainView("rewards")
 	local p = F.tabPool
-	T.eq(texts(p)[1], "No items from this chain")
+	T.eq(heads(p), "Experience Reputation", "no items known of")
 	final(ns, 6182, { it(20, "Old Cloak") })
 	final(ns, 6184, { it(40, "Your Boots") })
 	final(ns, 6187, {}, { it(1, "A"), it(2, "B"), it(3, "C") })
 	ns.RenderTray()
+	T.eq(heads(p), "Items Experience Reputation")
 	local t = table.concat(texts(p), " | ")
-	T.ok(t:find("Items | Yours | Step 1 | The First and the Last | Old Cloak | This step | Step 3 | Flint Shadowmore | "
+	T.ok(t:find("Done | Step 1 | The First and the Last | Old Cloak | This step | Step 3 | Flint Shadowmore | "
 		.. "Your Boots | Step 6 | Order Must Be Restored | Choose 1 of 3 | A | B | C | ", 1, true) == 1, t)
 	rgb(textFs(p, "Step 1"), C.rowTitle.done, "a done step green")
-	rgb(textFs(p, "Step 3"), C.chainTabOn, "yours gold")
-	rgb(textFs(p, "Step 6"), C.rwStep)
-	rgb(textFs(p, "Yours"), C.rwYours)
+	rgb(textFs(p, "Done"), C.rowTitle.done)
+	for _, s in ipairs({ "Step 1", "Step 3", "Step 6", "Choose 1 of 3", "Level 56, 4% to 20%", "Ironforge" }) do
+		T.near(px(ns, textFs(p, s)).x, 20, 0.01, s .. ": from the left edge as far as the words at the right end from theirs")
+	end
+	local more = px(ns, textFs(p, "Done"))
+	T.near(more.x + more.w, ns.Layout.wing.w * X - 20, 0.2)
+	T.near(px(ns, used(p, "head")[1].name).x, 20, 0.01, "the headings too")
+	for s, size in pairs({ ["Step 1"] = ns.Type.body, Done = ns.Type.body, ["Choose 1 of 3"] = ns.Type.small }) do
+		T.eq(select(2, textFs(p, s):GetFont()), size, s .. ": steps and headings a size over the rest, as in the list")
+	end
+	rgb(textFs(p, "Step 3"), C.chainYou, "yours gold")
+	rgb(textFs(p, "Step 6"), C.placeName.ahead)
 	local items = used(p, "item")
 	T.eq(#items, 5)
-	T.near(items[1]:GetAlpha(), 0.62, 1e-6, "earned: dim")
+	T.near(items[1]:GetAlpha(), 0.55, 1e-6, "earned: dim")
+	T.near(textFs(p, "Old Cloak"):GetAlpha(), 0.55, 1e-6)
 	T.eq(items[2]:GetAlpha(), 1)
-	T.near(px(ns, items[1]).x, 22, 0.01)
-	T.near(px(ns, items[1]).w, 36, 0.01)
+	T.near(px(ns, items[1]).x, 45, 0.01, "set in under them")
+	T.near(px(ns, items[1]).w, 31, 0.01)
 	T.near(px(ns, items[4]).y - px(ns, items[3]).y, 41, 0.01, "41 apart")
-	T.near(px(ns, textFs(p, "Your Boots")).x, 69, 0.01, "its name beside it")
-	T.near(px(ns, used(p, "line")[1][1]).y, 6 + 17, 0.01, "the heading's line on its middle")
+	T.near(px(ns, textFs(p, "Your Boots")).x, 91, 0.01, "its name beside it")
+	local head = px(ns, used(p, "head")[1])
+	T.near(head.y, 8, 0.01)
+	T.near(head.h, 34, 0.01, "as the steps' places")
 	local view = ns.DrawerKit.GainsView
 	T.ok(view.total > ns.DrawerKit.ChainAreaH() or not F.tabThumb:IsShown(), "a bar only when it overflows")
 	WOW.RunScript(F.drawerBody, "OnMouseWheel", -1)
@@ -299,18 +339,15 @@ T.test("Experience: your level and bar with what the chain still brings; its hov
 	ns.Snapshot.Refresh()
 	ns.SetChainView("rewards")
 	local F, C, p = ns.F, ns.C, ns.F.tabPool
-	T.ok(textFs(p, "31,120 in all"), "the whole chain")
-	local lab, white = ns.DrawerKit.Code(C.trayLabel), ns.DrawerKit.Code(C.white)
-	T.ok(textFs(p, lab .. "Level 58, 51% to " .. white .. "66%|r|r"))
+	T.eq(used(p, "head")[1].name:GetText() .. ": " .. used(p, "head")[1].more:GetText(), "Experience: 31,120 in all", "the whole chain")
+	T.ok(textFs(p, "Level 58, 51% to 66%"))
 	T.ok(textFs(p, "29,800 to come"), "from your step on")
-	local w = ns.Layout.wing.w * X - 42
-	local found = {}
-	for _, s in ipairs(used(p, "solid")) do
-		found[#found + 1] = ("%.1f"):format(px(ns, s).w)
-	end
-	local list = " " .. table.concat(found, " ") .. " "
-	T.ok(list:find((" %.1f "):format(w * 100000 / 197800), 1, true), "your fill: " .. list)
-	T.ok(list:find((" %.1f "):format(w * 29800 / 197800), 1, true), "the chain's part on it")
+	local w = ns.Layout.wing.w * X - 20 - 20 - 6
+	local b = bar(ns, p, 1)
+	T.eq(#b, 2)
+	T.near(b[1][1], w * 100000 / 197800, 1, "your own")
+	T.near(b[2][1], w * 29800 / 197800, 1, "the chain's part after it")
+	T.ok(b[2][2] < b[1][2], "fainter")
 	local hit = used(p, "hit")[1]
 	WOW.RunScript(hit, "OnEnter")
 	local tip = {}
@@ -322,24 +359,25 @@ T.test("Experience: your level and bar with what the chain still brings; its hov
 	WOW.player.xp = 190000
 	ns.Snapshot.Refresh()
 	ns.RenderTray()
-	T.ok(texts(p)[4]:find("Level 58 to ", 1, true) or table.concat(texts(p), "|"):find("Level 58 to ", 1, true), "up a level")
+	T.ok(table.concat(texts(p), "|"):find("Level 58 to ", 1, true), "up a level")
 end)
 
-T.test("Experience at the maximum level: the window's bar's grey stone, full; no percentage, nothing to come", function()
+T.test("Experience at the maximum level: a full, quiet bar; no percentage, nothing to come", function()
 	local ns = open()
 	ns.SetChainView("rewards")
-	local F, C, p = ns.F, ns.C, ns.F.tabPool
+	local C, p = ns.C, ns.F.tabPool
 	for _, max in ipairs({ 197800, 0 }) do -- the game may still give a bar at the maximum level
 		WOW.player.level, WOW.player.xp, WOW.player.max = 60, max / 2, max
 		ns.Snapshot.Refresh()
 		ns.RenderTray()
-		T.ok(textFs(p, ns.DrawerKit.Code(C.trayLabel) .. "Maximum level|r"))
+		T.ok(textFs(p, "Maximum level"))
 		local all = table.concat(texts(p), " | ")
 		T.eq(all:find("%%") or all:find("to come"), nil, all)
-		local stone = used(p, "stone")
-		T.eq(#stone, 1)
-		T.eq(stone[1]:GetTexture(), F.xpf.stone:GetTexture(), "the window's stone")
-		T.near(px(ns, stone[1]).w, ns.Layout.wing.w * X - 42, 0.01, "the whole bar")
+		local b = bar(ns, p, 1)
+		T.eq(#b, 1)
+		T.near(b[1][1], ns.Layout.wing.w * X - 20 - 20 - 6, 1, "the whole bar")
+		T.ok(b[1][2] < 0.5, "quiet")
+		T.near(used(p, "groove")[1].groove.steps[1][2]._calls.SetGradient[2].b, C.chainEmpty[3] * 0.68, 0.01, "in no colour of its own")
 		WOW.RunScript(used(p, "hit")[1], "OnEnter")
 		T.eq(WOW.tooltip.lines[3].text, "Maximum level: none of it is yours")
 		WOW.RunScript(used(p, "hit")[1], "OnLeave")
@@ -347,7 +385,7 @@ T.test("Experience at the maximum level: the window's bar's grey stone, full; no
 	WOW.player.level, WOW.player.xp, WOW.player.max = 59, 100000, 197800
 	ns.Snapshot.Refresh()
 	ns.RenderTray()
-	T.eq(p.list.stone[1]:IsShown(), false, "a level under it: no stone")
+	T.eq(#bar(ns, p, 1), 2, "a level under it: your own bar")
 end)
 
 T.test("Reputation: every faction with your standing, a better one first, a loss in red, what is earned dim; hovers", function()
@@ -355,9 +393,8 @@ T.test("Reputation: every faction with your standing, a better one first, a loss
 	local ns = open()
 	ns.SetChainView("rewards")
 	local C, p = ns.C, ns.F.tabPool
-	local code = ns.DrawerKit.Code
-	local iron, storm = textFs(p, "Ironforge " .. code(C.standing[5]) .. "Friendly|r"),
-		textFs(p, "Stormwind " .. code(C.standing[4]) .. "Neutral|r")
+	local iron, storm = textFs(p, "Ironforge"), textFs(p, "Stormwind")
+	T.ok(textFs(p, "Friendly") and textFs(p, "Neutral"), "with your standing")
 	T.ok(px(ns, iron).y < px(ns, storm).y, "the one this takes up a standing first")
 	rgb(textFs(p, "+110 to Honored"), C.repGain, "still to come: green")
 	rgb(textFs(p, "+75"), C.repGain, "25 of it still to come")
@@ -376,7 +413,7 @@ T.test("Reputation: every faction with your standing, a better one first, a loss
 	STAND[47] = nil
 end)
 
-T.test("a chain with none of it: no Experience, no Reputation, no foot, no levels; nothing left over from the last quest", function()
+T.test("a chain with none of it: no Experience, no Reputation, no foot; nothing left over from the last quest", function()
 	local ns = open({ extra = { [6182] = { xp = 0 }, [6183] = { xp = 0 } } })
 	final(ns, 6187, { it(2, "Shadowmore's Ring", 3) })
 	ns.SetChainView("rewards")
@@ -388,13 +425,14 @@ T.test("a chain with none of it: no Experience, no Reputation, no foot, no level
 	end
 	ns.Snapshot.Details.cache[6187] = { id = 6187, final = true, rewards = {}, choices = {} }
 	ns.RenderTray()
-	T.same(texts(p), { "No items from this chain" })
+	T.same(texts(p), { "Nothing from this chain" })
 	T.ok(before > 1)
 	for i = 2, #p.list.text do
 		T.eq(p.list.text[i]:IsShown(), false, "text " .. i .. " hidden")
 	end
-	T.eq(p.list.line[1][1]:IsShown(), false, "its lines too")
-	T.eq(ns.F.chainSub.levels:GetText(), "")
+	for _, kind in ipairs({ "head", "groove", "item", "hit" }) do
+		T.eq(p.list[kind][1]:IsShown(), false, "its " .. kind .. " too")
+	end
 	ns.SetChainView("steps")
 	T.eq(ns.F.tray:IsShown(), false)
 end)
@@ -422,7 +460,7 @@ T.test("the item index built, or an item's name come, while the window is shut: 
 	T.ok(ns.F.tray:IsShown(), "with its final reward")
 	ns = open({ items = INDEX })
 	T.eq(ns.Questie.ItemsState(), "building")
-	T.eq(ns.F.tray:IsShown(), false, "the index is building: no reward yet")
+	T.eq(texts(ns.F.trayPool)[1], "31,120", "the index is building: no reward yet")
 	ns.Hide()
 	local tray = counter(ns, "RenderTray")
 	WOW.NextFrame()
@@ -453,8 +491,11 @@ T.test("an item not named yet: its icon at once, its name and quality when the g
 	WOW.LoadItem(5001)
 	T.eq(texts(p)[1], "Shadowmore's Ring")
 	T.eq(b.icon:GetTexture(), 133345)
-	T.eq(b.border:GetTexture(), "Interface\\Common\\WhiteIconFrame")
-	T.near(({ b.border:GetVertexColor() })[1], ITEM_QUALITY_COLORS[3].r, 1e-6, "the quality border")
+	T.eq(b.border:GetTexture(), ns.MEDIA .. "IconRim")
+	for i, v in ipairs(ns.C.rwRing[3]) do
+		T.near(({ b.border:GetVertexColor() })[i], v, 1e-6, "its edge in its quality's colour, as on the quest's page")
+	end
+	rgb(textFs(p, "Shadowmore's Ring"), ns.C.itemName[3], "its name says that")
 	WOW.RunScript(b, "OnEnter")
 	T.ok(GameTooltip:IsOwned(b), "the game's item tooltip on hover")
 	WOW.RunScript(b, "OnLeave")
@@ -516,23 +557,42 @@ T.test("reward icons take the game's modified click (Shift links, Ctrl tries on)
 	assert(ok, err)
 end)
 
-T.test("the game's swirl by a dungeon's place and a raid's, 1.4 x its box; the group icon for an elite", function()
+T.test("a dungeon's place, a raid's and a battleground's: as in the quest list, their colour's lines and their kind's icon", function()
 	local ns = open()
 	local K, L = ns.DrawerKit, ns.Layout
+	local w = L.wing.w
 	local b = K.MakeHead(ns.F.drawerContent)
 	local function part(k)
-		return { name = "Blackrock Spire", k = k, z = 1583, state = "ahead", steps = { 1 }, first = 1, last = 1 }
+		return { name = "Somewhere", k = k, state = "ahead", steps = { 1 }, first = 1, last = 1 }
 	end
-	for k, atlas in ipairs({ "Dungeon", "Raid" }) do
-		K.FillHead(b, part(k), ns.F.drawerContent, 0, 0, 200, L.chainPlace.h)
-		T.ok(b.swirl:IsShown())
-		T.eq(b.swirl:GetAtlas(), atlas)
-		T.near(px(ns, b.swirl).w, L.chainPlace.swirl * L.swirl * X, 0.01, "its art past its box")
-		T.near(px(ns, b.name).x, L.chainPlace.dx * X, 0.01, "the name past it")
+	-- the last drawn thin lines' colour
+	local function lines()
+		local n, c = 0, nil
+		for i = 1, b.sheet.n do
+			local t = b.sheet.pool[i]
+			if px(ns, t, b).h < 2 then
+				n, c = n + 1, t._calls.SetGradient and t._calls.SetGradient[2] or c
+			end
+		end
+		return n > 0 and c
 	end
-	K.FillHead(b, part(0), ns.F.drawerContent, 0, 0, 200, L.chainPlace.h)
-	T.eq(b.swirl:IsShown(), false, "a place outdoors: none")
-	T.near(px(ns, b.name).x, L.chainPlace.x * X, 0.01, "its name over the steps' titles")
+	for k, atlas in ipairs({ "questlog-questtypeicon-dungeon", "questlog-questtypeicon-raid" }) do
+		K.FillHead(b, part(k), ns.F.drawerContent, 0, w)
+		T.ok(b.icon:IsShown())
+		T.ok(tostring(b.icon:GetAtlas()):find(atlas, 1, true), tostring(b.icon:GetAtlas()))
+		local i = px(ns, b.icon, b)
+		T.near(i.x + i.w / 2, w * X - 35, 0.01, "its edge 20 from the right")
+		T.near(i.w, 30, 0.01)
+		T.near(lines().b, L.headPlace.line[k][3], 1e-6, "its lines in the list's colour")
+		T.near(px(ns, b.name, b).x, 45, 0.01, "its name with the others")
+	end
+	K.FillHead(b, part(0), ns.F.drawerContent, 0, w)
+	T.eq(b.icon:IsShown(), false, "a place outdoors: none")
+	T.near(lines().b, ns.C.chainLine[3], 1e-6, "bronze")
+end)
+
+T.test("ns.SetIcon: the group icon for an elite is the game's own, no swirl; no atlas: the minimap's file", function()
+	local ns = open()
 	local tex = ns.frame:CreateTexture()
 	T.eq(ns.SetIcon(tex, "EliteIcon"), false, "the group icon: no swirl")
 	T.eq(tex:GetAtlas(), "questlog-questtypeicon-group", "the game's group icon")

@@ -1,58 +1,63 @@
--- Clean Quest Log: the band the quest chain's header on the page (UI/Page/PageChain.lua) and its panel's title over the
--- map (UI/Drawer/Pane/DrawerHead.lua) share, so an open chain reads as one bar across both (round 44 part 2, 22 Dec 2026,
--- docs/decisions/chain-panel.md): the ground (shut, or open: warmer), the bronze foot line, and one light under the
--- pointer, edge to edge over the foot line: pointing at either lights both, eased (L.chainBar.fade), dimmer while pressed.
+-- Clean Quest Log: the band the quest chain's header on the page (UI/Page/PageChain.lua) and the two halves of its panel's
+-- strip over the map (UI/Drawer/Pane/DrawerHead.lua) are made of, so an open chain reads as one bar across both (round 49,
+-- the user's picks "32", "36" and "58", 23 Dec 2026, docs/decisions/chain-panel.md): the game's Collections stone, on the page
+-- with the step's own map or painting in it and a shade under the words, lit from its top, a bronze line at its foot. Under
+-- the pointer all of it brightens, eased, less while pressed. Sizes: L.chainBand.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
+local A = ns.ChainArt
+local Logic = ns.Logic
 local U = ns.U
 
+local BLACK = { 0, 0, 0 }
+
 ----------------------------------------
--- The one light
+-- The light under the pointer
 ----------------------------------------
 local bands = {}
-local at = 0 -- how lit both are (0 to 1)
 local driver
 
--- How lit they are to be: under the pointer, less while pressed.
-local function want()
-	for _, b in ipairs(bands) do
-		if b.over then
-			return b.down and L.chainBar.press or 1
-		end
-	end
-	return 0
+-- How lit it is to be: under the pointer, less while pressed.
+local function want(b)
+	return b.over and (b.down and L.chainBand.press or 1) or 0
 end
 
-local function show()
-	for _, b in ipairs(bands) do
-		b.light:SetAlpha(at)
-		b.light:SetShown(at > 0)
+local function show(b)
+	local B = L.chainBand
+	if b.w then
+		A.Light(b.s, B.top * b.lit * (1 + (b.bright - 1) * b.at))
+		local c, k = C.chainLine, 1 + B.lineHot * b.at
+		b.line:SetColorTexture(math.min(1, c[1] * k), math.min(1, c[2] * k), math.min(1, c[3] * k), 1)
 	end
 end
 
 local function tick(self, el)
-	local to, d = want(), el / L.chainBar.fade
-	at = at < to and math.min(to, at + d) or math.max(to, at - d)
-	show()
-	if at == to then
+	local d, busy = el / L.chainBand.fade, false
+	for _, b in ipairs(bands) do
+		local to = want(b)
+		if b.at ~= to then
+			b.at = b.at < to and math.min(to, b.at + d) or math.max(to, b.at - d)
+			busy = busy or b.at ~= to
+			show(b)
+		end
+	end
+	if not busy then
 		self:SetScript("OnUpdate", nil)
 	end
 end
 
 local guarded = ns.Guard("chain light", tick, function()
-	at = want()
-	show()
+	for _, b in ipairs(bands) do
+		b.at = want(b)
+	end
 end)
 
-local function relight()
-	local over = want() > 0
-	for _, b in ipairs(bands) do
-		if b.hot ~= over then
-			b.hot = over
-			if b.onHot then
-				b.onHot(over)
-			end
+local function relight(b)
+	if b.hot ~= (b.over or false) then
+		b.hot = b.over or false
+		if b.onHot then
+			b.onHot(b.hot)
 		end
 	end
 	driver = driver or CreateFrame("Frame")
@@ -62,60 +67,79 @@ end
 ----------------------------------------
 -- A band
 ----------------------------------------
-local function ground(b)
-	ns.SetGradient(b.ground, b.open and C.chainOpenTop or C.chainTop, b.open and C.chainOpenFoot or C.chainFoot)
-end
-
--- The band over a button of ours, all of it (the header's shape: L.chainBar); onHot(over): the light came or went.
-function ns.ChainBand(on, onHot)
-	local B = L.chainBar
-	local b = { onHot = onHot }
+-- The band over a button of ours, all of it: `bright` times as bright under the pointer; onHot(over): the light came or went.
+function ns.ChainBand(on, bright, onHot)
+	local b = { on = on, s = A.Sheet(on), bright = bright, onHot = onHot, at = 0, lit = 1, hot = false }
 	bands[#bands + 1] = b
-	b.ground = on:CreateTexture(nil, "BACKGROUND")
-	b.ground:SetTexture("Interface\\Buttons\\WHITE8X8")
-	b.ground:SetAllPoints(on)
-	b.light = on:CreateTexture(nil, "BACKGROUND", nil, 1)
-	b.light:SetTexture("Interface\\Buttons\\WHITE8X8")
-	b.light:SetPoint("TOPLEFT", on, "TOPLEFT", 0, 0)
-	b.light:SetPoint("BOTTOMRIGHT", on, "BOTTOMRIGHT", 0, U(B.line))
-	b.light:Hide()
-	b.line = ns.PaintSolid(on:CreateTexture(nil, "BACKGROUND", nil, 2), C.chainLine)
+	b.line = on:CreateTexture(nil, "BACKGROUND", nil, 7)
 	b.line:SetPoint("BOTTOMLEFT", on, "BOTTOMLEFT", 0, 0)
 	b.line:SetPoint("BOTTOMRIGHT", on, "BOTTOMRIGHT", 0, 0)
-	b.line:SetHeight(U(B.line))
-	ns.Paint(function()
-		local c = C.chainLit
-		ground(b)
-		ns.Gradient(b.light, "VERTICAL", c[1], c[2], c[3], B.lit[2], c[1], c[2], c[3], B.lit[1])
-	end)
+	b.line:SetHeight(U(L.chainBand.line))
 	on:HookScript("OnEnter", function()
 		b.over = true
-		relight()
+		relight(b)
 	end)
 	local function gone()
-		b.over, b.down = nil, nil
-		relight()
+		if b.over or b.down then
+			b.over, b.down = nil, nil
+			relight(b)
+		end
 	end
 	on:HookScript("OnLeave", gone)
 	on:HookScript("OnHide", gone)
 	on:HookScript("OnMouseDown", function(_, button)
 		if button == "LeftButton" then
 			b.down = true
-			relight()
+			relight(b)
 		end
 	end)
 	on:HookScript("OnMouseUp", function()
 		b.down = nil
-		relight()
+		relight(b)
 	end)
 	return b
 end
 
--- The band's ground as the chain is: open (one with the other half) or shut.
-function ns.OpenChainBand(b, open)
-	open = open and true or false
-	if b.open ~= open then
-		b.open = open
-		ground(b)
+-- The step's picture from the left, and the shade under the words from `words` (units) and the bar on: what is under them goes
+-- quiet.
+local function picture(b, w, h, place, words)
+	local P = L.chainBand.pic
+	local come = { { P.come[1] * w, 0 }, { P.come[2] * w, P.half }, { P.come[3] * w, 1 }, { w, 1 } }
+	local shown = false
+	if place and place.pic then
+		local Q = P.paint
+		local x0, x1 = P.at - Q.w / 2, P.at + Q.w / 2
+		local stops = Logic.FadeOut(Logic.FadeUnder(come, x0, x0 + Q.come, x1), x1 - Q.go, x1)
+		A.Painting(b.s, place, { sub = -6, x = x0, w = Q.w, size = Q.w, h = h, dim = Q.dim, stops = stops,
+			grey = Q.grey, over = true })
+		shown = true
+	elseif place then
+		shown = A.Map(b.s, place, { sub = -7, w = w, h = h, size = P.size, at = P.at, dim = P.dim, stops = come, over = true,
+			out = P.out })
 	end
+	if shown then
+		local S = P.shade
+		A.Across(b.s, { sub = -1, h = h, rgb = C.chainShade, stops = { { S.from * w, 0 }, { S.to * w, 1 }, { w, 1 } } })
+		A.Across(b.s, { sub = 0, h = h, rgb = C.chainShade, strong = S.a,
+			stops = { { words - S.before, 0 }, { words + S.after, 1 }, { w, 1 } } })
+	end
+end
+
+-- Draws band b, w wide: stone: where on it its own starts (units); lit: how bright it is beside the stone; place (ns.ChainPlace)
+-- and words (where they start): the header's.
+function ns.DrawChainBand(b, w, stone, lit, place, words)
+	local B, s = L.chainBand, b.s
+	local h = B.h
+	b.w, b.lit = w, lit
+	A.Begin(s)
+	A.Stone(s, -8, 0, w, h, stone, 1)
+	if words then
+		picture(b, w, h, place, words)
+		local E = B.pic.ends
+		A.Across(s, { sub = 1, h = h, rgb = BLACK, still = true, strong = E.a, stops = { { E.from * w, 0 }, { w, 1 } } })
+	end
+	A.Down(s, 2, 0, 0, w, h, BLACK, 0, B.foot) -- lit from its top
+	A.Down(s, 3, 0, 0, w, B.inset.h, BLACK, B.inset.a, 0) -- and dark just inside it
+	A.Done(s)
+	show(b)
 end

@@ -64,25 +64,23 @@ end
 -- (the XP bar, party counts, item and standing colours, the parchment and its text, the settings window)
 ----------------------------------------
 local JOBS = {
-	panel = [[stripTop stripBottom headTop headBottom searchBand gainBack mapBg surfTop surfMid surfFoot chainTop chainFoot
-		chainOpenTop chainOpenFoot chainNotch prizeTop prizeFoot pathStep mapBack.top mapBack.foot]],
+	panel = [[stripTop stripBottom headTop headBottom searchBand mapBg surfTop surfMid surfFoot chainShade pathStep
+		mapBack.top mapBack.foot]],
 	glow = "surfGlow",
-	rail = "rail.ahead",
-	cream = [[headHover searchInk zone rwPlateText rwPlateCap rwSlot.light trayText chainInk chainEmpty chainPick
-		chainTitle pickTitle rowHot.ahead rowSubMine rwStep boxLip hereCard mapBack.ink]],
-	mute = [[headLabel headSec headOff count right hereNote rowSub rowSubDone rowSubPick rowTitle.ahead traySub
-		trayLabel beadDigit.ahead chainWord chainTab prizeSub pathName]],
+	cream = [[headHover searchInk zone rwPlateText rwPlateCap rwSlot.light trayText chainInk chainTabOn placeName.ahead
+		rowLight boxLip hereCard mapBack.ink]],
+	mute = [[headLabel headSec headOff count right hereNote rowSub rowTitle.ahead rowLevel.current rowLevel.ahead traySub
+		trayLabel chainTab chainName placeName.done prizeSub pathName]],
 	gold = [[gold titleText hereName headOnHover searchRest rwPlateDiv rwGroup.top rwGroup.foot rwGroup.edge chainYou
-		chainTabOn placeName.done placeName.ahead placeName.hot placeHot bandTop bandFoot bandEdge bandHot pickBand
-		pickEdge rowBand foldArrow rowTop rowFoot boxHot boxGlow boxTick
+		chainNext placeName.cur foldChain foldArrow rowTop rowFoot boxHot boxGlow boxTick
 		pathWorldName pathHere pathHereName pathArrow pathArrowHot mapBack.btnHot]],
-	lit = "chainLit",
-	line = [[headDivider thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine
-		chainRule zoneRule boxEdge pathLine mapBack.line]],
+	lit = "chainGlow",
+	line = [[headDivider thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine chainRim chainPick
+		chainEmpty pickLine zoneRule boxEdge pathLine mapBack.line]],
 	metal = "seam capLine",
 	btn = "barJoinDark barJoinLight pathWorld",
 	ready = "done",
-	done = "rowTitle.done rowHot.done rail.done chainDone beadDigit.done rwYours",
+	done = "rowTitle.done rowLevel.done chainDone",
 	link = "turnin turninHot",
 	heads = "title head capInk",
 }
@@ -114,14 +112,6 @@ function FOLLOW.glow(L, C, H, J, now)
 		pC < 0.008 and 60 or pH)
 end
 
-function FOLLOW.rail(L, C, H, J, now)
-	if now then
-		return Logic.FromLCH(L, C * J.st, H)
-	end
-	local _, pC, pH = Logic.ToLCH(J.panel)
-	return Logic.FromLCH(L, pC * 0.9, pH)
-end
-
 function FOLLOW.cream(L, C, H, J, now)
 	return Logic.FromLCH(L, C * (now and 1 or J.warm) * math.min(1.1, J.st), H)
 end
@@ -146,7 +136,7 @@ function FOLLOW.gold(L, C, H, J, now)
 	return Logic.FromLCH(L * (gL / 0.9) ^ 0.7, C * gC / 0.131, near(gH, gH + H - 90, 0.5))
 end
 
--- The light under the pointer over the chain header: the gold, light, paler and a little warmer, never a brown.
+-- The soft light round your step in the chain's bar: the gold, light, paler and a little warmer, never a brown.
 function FOLLOW.lit(_, _, _, J)
 	local gL, gC, gH = Logic.ToLCH(J.gold)
 	return Logic.FromLCH(math.max(gL, 0.86), gC * 0.7, gC > 0.06 and gH - 14 or gH)
@@ -208,7 +198,7 @@ function FOLLOW.heads(_, _, _, J)
 end
 
 -- Which part a job's colours follow, and whether its sliders are all at rest (then "now" changes nothing at all).
-local PART_OF = { panel = "panel", glow = "panel", rail = "panel", cream = "panel", mute = "panel", gold = "gold", lit = "gold",
+local PART_OF = { panel = "panel", glow = "panel", cream = "panel", mute = "panel", gold = "gold", lit = "gold",
 	line = "line", metal = "line", btn = "btn", ready = "green", done = "green", link = "ink", heads = "ink" }
 
 local function walk(base, fn)
@@ -224,6 +214,14 @@ end
 -- The names above, for the tests: { job = "...", ... }.
 Logic.LOOK_JOBS = JOBS
 
+-- The chain bar's finished green, deeper where a look's gold is too near it in lightness for your step to stand out from it.
+local APART = 0.2
+local function apart(green, gold)
+	local L, C, H = Logic.ToLCH(green)
+	local most = Logic.ToLCH(gold) - APART
+	return L > most and Logic.FromLCH(most, C, H) or green
+end
+
 -- What the picks make of the window's colours: { ["headTop"] = { r, g, b [, a] }, ["rowTitle.done"] = ..., ... }, from
 -- `base`, the colours as Core/Colors.lua writes them. Alphas stay.
 function Logic.LookColors(base, o)
@@ -238,6 +236,7 @@ function Logic.LookColors(base, o)
 		end
 		out[name] = new and { new[1], new[2], new[3], c[4] } or c
 	end)
+	out.chainDone = apart(out.chainDone, out.chainYou)
 	return out, J
 end
 
@@ -260,8 +259,8 @@ local function rest(c, k)
 		math.min(1, math.max(0, c[3] * k - 1)) }
 end
 
--- gold: the gold glyphs and beads; metal: the frame ({ under, over }: the metal and its gild, both grey art);
--- line: small art with a metal rim; stone: the title bar's rock ({ under, over }: over is flat); done: a done step's bead;
+-- gold: the gold glyphs; metal: the frame ({ under, over }: the metal and its gild, both grey art);
+-- line: small art with a metal rim; stone: the title bar's rock ({ under, over }: over is flat);
 -- btn: { face, rim } for our own buttons (nil: Blizzard's red ones).
 function Logic.LookArt(o, J)
 	local art = {}
@@ -280,9 +279,6 @@ function Logic.LookArt(o, J)
 		local k = 1 / 0.098 -- the rock's own brightness
 		local over = rest(J.panel, k)
 		art.stone = { times(J.panel, k), { over[1] * 0.098, over[2] * 0.098, over[3] * 0.098 } }
-	end
-	if o.green ~= "now" or st ~= 1 then
-		art.done = upTo(J.done, 0.8 / 0.44)
 	end
 	if o.btn ~= "now" or not gold or st ~= 1 then
 		local face, g = J.btn, gold and hex("e4ba23") or J.gold

@@ -182,7 +182,7 @@ local function medalRow(ctx, top, s)
 	return layMedals(ctx, medalList(ctx, s), ctx.x0, top, ctx.W)
 end
 
--- False for a header-only faction ("Alliance" shares every capital): TrayLists.lua's K.RealFaction (kits stay apart).
+-- False for a header-only faction ("Alliance" shares every capital): TrayLists.lua's too (kits stay apart).
 local function realFaction(id)
 	local R = rawget(_G, "C_Reputation")
 	if type(R) ~= "table" or type(R.GetFactionDataByID) ~= "function" then

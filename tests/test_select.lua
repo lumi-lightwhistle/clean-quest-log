@@ -181,12 +181,15 @@ T.test("the page and the chain pane glide as the list does: 0.2 s, eased out (th
 	T.near(S.pageOff, notch * (1 - 0.5 ^ 3), 0.01, "the page: half the time, 7/8 of the way")
 	WOW.Advance(0.1)
 	T.near(S.pageOff, notch, 1e-9, "the page: at rest after 0.2 s")
-	ns.SelectQuest(3509) -- the long chain overflows the drawer, opened scrolled to your step
+	ns.SelectQuest(3509) -- the long chain overflows the drawer with its finished steps slid out, here scrolled to its end
 	WOW.Advance(0.3)
+	ns.TurnChainFold()
+	WOW.Advance(0.3)
+	ns.ScrollDrawer(10000)
 	local hi = math.max(0, ns.DrawerKit.StepsView.total - ns.DrawerKit.ChainAreaH())
 	T.ok(hi > 0, "the chain scrolls")
 	local off0 = S.drawerOff
-	T.ok(off0 > 0, "scrolled down to your step")
+	T.ok(off0 > 0, "scrolled down")
 	local step = math.min(62, off0)
 	WOW.RunScript(ns.F.drawerBody, "OnMouseWheel", 1)
 	WOW.Advance(0.1)

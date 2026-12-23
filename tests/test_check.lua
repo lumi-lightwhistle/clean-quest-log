@@ -74,7 +74,7 @@ T.test("chain open: the window, close box, title, cog, the drawer over the map, 
 		T.ok(text:find("window 1042.6 x 540.8 units (layout 1042.6 x 540.77)", 1, true), text)
 		T.ok(text:find("close box (1013.4, 4.5)", 1, true), text)
 		T.ok(text:find("chain pane (467.1, 56.6) 236.0 x", 1, true), text)
-		T.eq(text:find("final reward", 1, true), nil, "no final reward known: no foot to check")
+		T.ok(text:find("final reward", 1, true), "its foot: " .. text)
 		T.ok(text:find("size 1954.9 x 1013.9", 1, true), text)
 	end
 end)

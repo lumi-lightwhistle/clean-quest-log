@@ -6,8 +6,9 @@ local Logic = ns.Logic
 ----------------------------------------
 -- A step's lines
 ----------------------------------------
-function Logic.StepTitle(r)
-	return "[" .. tostring(r.level or "?") .. "] " .. (r.title or "?")
+-- code: a colour code for the level ("|cffrrggbb").
+function Logic.StepTitle(r, code)
+	return (code or "") .. "[" .. tostring(r.level or "?") .. "]" .. (code and "|r" or "") .. " " .. (r.title or "?")
 end
 
 -- "What to do": the step's objective cut to its first sentence, before "and bring ..." or ", then ...", without the
@@ -83,7 +84,7 @@ end
 -- The steps by place
 ----------------------------------------
 -- The chain's rows in parts, one each time the next step is done somewhere else: { name, k (0 a zone, 1 a dungeon, 2 a
--- raid), z (its zone's id), first, last (row indexes), steps (the step numbers, for Logic.StepRange), state ("done", all
+-- raid), z (its zone's id), first, last (row indexes), steps (the step numbers), state ("done", all
 -- of it behind you; "cur", your step in it; "ahead") }. placesOf(row) -> { at = { name, k, z } }; a step no one knows the
 -- place of goes by its quest's zone, else with the steps before it (the first ones: with the next).
 function Logic.ChainParts(rows, placesOf)
@@ -111,6 +112,17 @@ function Logic.ChainParts(rows, placesOf)
 		end
 	end
 	return out
+end
+
+-- The first quest of the step after step n, and how many more come with it; nil after the last.
+function Logic.StepAfter(chain, n)
+	local name, more = nil, -1
+	for _, r in ipairs(chain.rows) do
+		if r.step == n + 1 then
+			name, more = name or r.title or "?", more + 1
+		end
+	end
+	return name, math.max(more, 0)
 end
 
 ----------------------------------------

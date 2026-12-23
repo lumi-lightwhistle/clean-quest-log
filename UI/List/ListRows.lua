@@ -42,6 +42,7 @@ local function cutName(fs, name, room)
 	local w = try(lo)
 	fs:SetWidth(U(w + 0.1))
 end
+ns.CutName = cutName -- (the chain header's next step: UI/Page/PageChain.lua)
 
 -- A quest row's words in its colours, brighter by `v` of the pointer's light, 0 (or none) to 1 (at rest a dim one on your zone's
 -- card a little, C.hereBright: round 53): the title and its tag, and the level, a little fainter unless it alone says the
@@ -79,8 +80,8 @@ local function makeRow(area)
 	row.count:SetPoint("CENTER", row, "RIGHT", -U(L.quest.padR + L.quest.box.w / 2), 0) -- over the quests' tick boxes
 	K.MakeHeading(row) -- its arrow, and the line from the name to the count
 	-- quest row parts: the left slot holds the game's quest icon, the row's end its tick box (UI/List/RowFocus.lua), the
-	-- level right after the icon and the title right after that; the chain icon sits before the box; a complete quest shows by
-	-- its title's colour
+	-- level right after the icon, the title right after that and the chain icon after its words; a complete quest shows by its
+	-- title's colour
 	local Q = L.quest
 	row.chain = row:CreateTexture(nil, "ARTWORK")
 	ns.Media(row.chain, ICON_MEDIA.chain)
@@ -100,7 +101,6 @@ local function makeRow(area)
 	end
 	row.right = ns.Text(row, Q.right.font, C.right)
 	row.right:SetJustifyH("RIGHT")
-	row.right:SetPoint("RIGHT", row, "RIGHT", -U(Q.padR + Q.box.w + Q.box.gap), 0)
 	row.none = ns.Text(row, L.row.font, C.count)
 	row.none:SetPoint("LEFT", row, "LEFT", U(L.zone.padL), 0)
 	row:SetScript("OnEnter", K.RowEnter) -- RowInput.lua
@@ -185,13 +185,14 @@ local function fitTitle(row, name, tag, room)
 	end
 end
 
--- Right to left before the tick box, `box.gap` apart: the right text (anchored in makeRow), the type icons (`icons.gap`
--- apart), the chain icon; the unused icons hidden. Returns where the title's room ends (units from the row's left).
-local function placeRight(row, icons, chainOn, rowW, rightW)
+-- Right to left before the tick box, `box.gap` apart: the party pill (pt: RowParty.lua), the right text, the type icons
+-- (`icons.gap` apart); the unused icons hidden. Returns where the words' room ends (units from the row's left).
+local function placeRight(row, icons, pt, rowW, rightW)
 	local Q = L.quest
 	local G = Q.box.gap
-	local x = rowW - Q.padR - Q.box.w - G
+	local x = K.FillParty(row, pt, rowW - Q.padR - Q.box.w - G)
 	if rightW > 0 then
+		row.right:SetPoint("RIGHT", row, "LEFT", U(x), 0)
 		x = x - rightW - G
 	end
 	for n = #icons, 1, -1 do
@@ -205,15 +206,18 @@ local function placeRight(row, icons, chainOn, rowW, rightW)
 	for n = #icons + 1, #row.types do
 		row.types[n]:Hide()
 	end
-	if chainOn then
-		if row.chainX ~= x then -- placed only when it moves
-			row.chainX = x
-			row.chain:ClearAllPoints()
-			row.chain:SetPoint("LEFT", row, "LEFT", U(x - Q.chain), 0)
-		end
-		x = x - Q.chain - G
-	end
 	return x
+end
+
+-- The chain icon, `link` after the quest's words (the user's pick "72", 23 Dec 2026: docs/decisions/list.md): its name, or its
+-- " (Complete)" (tag).
+local function placeChain(row, on, tag)
+	local after = tag ~= ""
+	if on and row.chainTag ~= after then -- placed only when it moves
+		row.chainTag = after
+		row.chain:SetPoint("LEFT", after and row.tag or row.title, "RIGHT", U(L.quest.link), 0)
+	end
+	row.chain:SetShown(on)
 end
 
 -- A row's memo (C11): each kind of row names its fill's inputs once (QUEST_MEMO, ZONE_MEMO),
@@ -247,8 +251,8 @@ K.MemoSame = memoSame
 local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "k", "isF", "party", "mine" }
 
 -- One quest row: the quest icon, the level ("[59D]"), the title (cut with "..."; a ready quest's
--- " (Complete)" after it, always whole), then from the right: the tick box, the right text, the type icons, the chain and
--- the party pill, 4 apart (placeRight, RowParty.lua); the picked quest's row softly lit. The list never shows a quest's XP
+-- " (Complete)" after it, always whole) and the chain icon after them, then from the right: the tick box, the party pill, the
+-- right text and the type icons, 4 apart (placeRight); the picked quest's row softly lit. The list never shows a quest's XP
 -- (decisions/list.md, 17 Dec 2026).
 local function fillQuest(row, q, rowW, mine)
 	local chainOn = ns.Questie and ns.Questie.HasChain(q.id) or false
@@ -260,11 +264,12 @@ local function fillQuest(row, q, rowW, mine)
 	end
 	row.mine = mine
 	K.FillFocus(row, q, isF)
-	row.chain:SetShown(chainOn)
 	local name, tag = fillTitle(row, q)
 	local rightW = fillRight(row, q)
 	local icons = Logic.RowIcons(q)
-	fitTitle(row, name, tag, K.FillParty(row, pt, placeRight(row, icons, chainOn, rowW, rightW), chainOn))
+	local room = placeRight(row, icons, pt, rowW, rightW)
+	fitTitle(row, name, tag, chainOn and room - L.quest.chain - L.quest.link or room)
+	placeChain(row, chainOn, tag)
 	row.sel:SetShown(isSel)
 end
 
