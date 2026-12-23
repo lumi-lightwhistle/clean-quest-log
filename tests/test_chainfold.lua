@@ -76,6 +76,12 @@ T.test("a chain that fits has no line of finished steps; a longer one opens with
 	T.eq(row.groove.n, 1, "green")
 	T.ok(px(ns, row.groove.rim[2]).y + px(ns, row.groove.rim[2]).h > 82, "on past its foot")
 	T.ok(px(ns, ns.F.chainLine.groove.rim[1]).y < 82, "and the steps' from over their top")
+	-- your step the first one shown: green down to it all the same
+	ns.DrawerKit.DrawBar(ns.F.chainLine, { { 8, "current" }, { 25, "next" } }, true, 13)
+	local c, g = ns.C.chainDone, ns.F.chainLine.groove.steps[1][2]._calls.SetGradient
+	for i, k in ipairs({ "r", "g", "b" }) do
+		T.near((g[2][k] + g[3][k]) / 2, c[i], 0.04, "green there: finished steps are over it")
+	end
 	ns.SetChainView("rewards")
 	T.eq(row:IsShown(), false, "not on Rewards")
 end)
@@ -183,19 +189,15 @@ T.test("one pill for everyone of your party on the folded steps, each once; gone
 	T.ok(ns.F.chainRows[1].party:IsShown())
 end)
 
-T.test("a chain in one place: its heading straight under the strip, its steps a little apart, the place behind them all", function()
+T.test("a chain in one place: its heading straight under the strip, its steps a little apart", function()
 	local ns = open(7003)
 	local F = ns.F
 	T.eq((rows(ns)), 2, "fixture: two steps")
-	T.ok(F.chainPlan.one, "both in Feralas")
+	T.eq(F.chainHeads[2] and F.chainHeads[2]:IsShown() or false, false, "both in Feralas")
 	T.near(px(ns, F.chainHeads[1]).y, 52, 0.01, "no gap over it")
-	T.near(px(ns, F.chainRows[1]).y, 52 + 34 + 11, 0.05)
+	T.near(px(ns, F.chainRows[1]).y, 52 + 34 + 6, 0.05, "as far under its name as in any other")
 	T.near(px(ns, F.chainRows[2]).h, 33, 0.05, "3 more a step")
-	T.eq(F.chainOne.base.n, 1, "a ground behind all of it")
-	local g = px(ns, F.chainOne.base.pool[1])
-	T.near(g.y, 52, 0.01)
-	T.near(g.y + g.h, px(ns, F.chainRows[2]).y + px(ns, F.chainRows[2]).h + 6 + 2, 0.05, "to under the last step")
 	ns = open(6184)
-	T.eq(ns.F.chainPlan.one, nil)
-	T.eq(ns.F.chainOne.base.n, 0, "three places: none")
+	T.near(px(ns, ns.F.chainRows[1]).y, 52 + 34 + 6, 0.05, "three places")
+	T.near(px(ns, ns.F.chainRows[2]).h, 30, 0.05)
 end)

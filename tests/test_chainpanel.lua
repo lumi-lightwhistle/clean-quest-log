@@ -312,7 +312,7 @@ T.test("Rewards: the items a step at a time, with their choice; what you have ha
 		T.eq(select(2, textFs(p, s):GetFont()), size, s .. ": steps and headings a size over the rest, as in the list")
 	end
 	rgb(textFs(p, "Step 3"), C.chainYou, "yours gold")
-	rgb(textFs(p, "Step 6"), C.placeName.ahead)
+	rgb(textFs(p, "Step 6"), C.chainInk)
 	local items = used(p, "item")
 	T.eq(#items, 5)
 	T.near(items[1]:GetAlpha(), 0.55, 1e-6, "earned: dim")
@@ -568,8 +568,8 @@ T.test("a dungeon's place, a raid's and a battleground's: as in the quest list, 
 	-- the last drawn thin lines' colour
 	local function lines()
 		local n, c = 0, nil
-		for i = 1, b.sheet.n do
-			local t = b.sheet.pool[i]
+		for i = 1, b.rule.n do
+			local t = b.rule.pool[i]
 			if px(ns, t, b).h < 2 then
 				n, c = n + 1, t._calls.SetGradient and t._calls.SetGradient[2] or c
 			end
@@ -577,16 +577,16 @@ T.test("a dungeon's place, a raid's and a battleground's: as in the quest list, 
 		return n > 0 and c
 	end
 	for k, atlas in ipairs({ "questlog-questtypeicon-dungeon", "questlog-questtypeicon-raid" }) do
-		K.FillHead(b, part(k), ns.F.drawerContent, 0, w)
+		K.FillHead(b, part(k), ns.F.drawerContent, 100, w, 100)
 		T.ok(b.icon:IsShown())
 		T.ok(tostring(b.icon:GetAtlas()):find(atlas, 1, true), tostring(b.icon:GetAtlas()))
 		local i = px(ns, b.icon, b)
 		T.near(i.x + i.w / 2, w * X - 35, 0.01, "its edge 20 from the right")
 		T.near(i.w, 30, 0.01)
-		T.near(lines().b, L.headPlace.line[k][3], 1e-6, "its lines in the list's colour")
+		T.near(lines().b, L.headPlace.line[k][3], 1e-6, "its line in the list's colour")
 		T.near(px(ns, b.name, b).x, 45, 0.01, "its name with the others")
 	end
-	K.FillHead(b, part(0), ns.F.drawerContent, 0, w)
+	K.FillHead(b, part(0), ns.F.drawerContent, 100, w, 100)
 	T.eq(b.icon:IsShown(), false, "a place outdoors: none")
 	T.near(lines().b, ns.C.chainLine[3], 1e-6, "bronze")
 end)

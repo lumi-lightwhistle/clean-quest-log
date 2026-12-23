@@ -1,7 +1,8 @@
 -- Clean Quest Log: the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): a step's
--- "[60] Name", edge to edge, yours in white with what to do under its name, up to two lines, and a soft light behind both; the
--- step on the page (S.pick) is lit between two thin lines; a row under the pointer lights up. A click shows the step on the page (ns.PickStep). Settings:
--- which rows have the second line and what it says, the XP number. The line down them: ChainBar.lua.
+-- "[60] Name", edge to edge, yours in the gold of its piece of the line with what to do under its name, on one line, cut short
+-- (round 59: the page has it whole); the step on the page (S.pick) is lit between two thin lines; a row under the pointer
+-- lights up. A click shows the step on the page (ns.PickStep). Settings: which rows have the second line and what it says, the
+-- XP number. The line down them: ChainBar.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -10,7 +11,6 @@ local Logic = ns.Logic
 local K = ns.DrawerKit
 
 local U = ns.U
-local min, max = math.min, math.max
 
 ----------------------------------------
 -- A row's light and its words
@@ -20,11 +20,12 @@ local function stateOf(r)
 	return STATE[r.state] or "ahead"
 end
 
--- "[60] Name", the level quieter; both brighter under the pointer and on the step shown on the page.
+-- "[60] Name", the level quieter; both brighter under the pointer and on the step shown on the page: yours, a gold as bright
+-- as it goes, paler.
 local function words(row)
 	local r, k = row.data, (row.over or row.picked) and L.chainRow.lit or 1
 	local s = stateOf(r)
-	local c = K.Lit(C.rowTitle[s], k)
+	local c = s == "current" and Logic.Between(C.rowTitle[s], C.white, k - 1) or K.Lit(C.rowTitle[s], k)
 	row.title:SetTextColor(c[1], c[2], c[3])
 	return Logic.StepTitle(r, K.Code(K.Lit(C.rowLevel[s], k)))
 end
@@ -97,7 +98,7 @@ local function fillParty(row, pt, right, mid)
 end
 
 ----------------------------------------
--- The second line, and the height it needs
+-- The second line
 ----------------------------------------
 -- True when row r has the second line (a setting, ns.ChainRows).
 local function twoLines(r, picked)
@@ -133,49 +134,17 @@ local function subIn(r)
 	return L.chainRow.x + n
 end
 
--- How many lines `text` takes in w (at most R.sub.lines): laid out and kept the same way.
-local measured, measuredFor = {}, nil
-local function lines(text, w)
-	local S = L.chainRow.sub
-	local key = w .. "/" .. L.k
-	if measuredFor ~= key then
-		measured, measuredFor = {}, key
-	end
-	local n = measured[text]
-	if n then
-		return n
-	end
-	local fs = F.chainMeasure
-	fs:SetWidth(U(w))
-	fs:SetText(text)
-	local lh = fs.GetLineHeight and fs:GetLineHeight() or 0
-	n = max(lh > 0 and math.floor(fs:GetStringHeight() / lh + 0.5) or 1, fs:GetNumLines(), 1)
-	n = min(S.lines, n)
-	measured[text] = n
-	return n
-end
-
 function K.BuildMeasure(content)
-	local S = L.chainRow.sub
-	local fs = ns.Text(content, S.font) -- no colour: another look's would bring its alpha back
-	F.chainMeasure = fs
-	fs:SetWordWrap(true)
-	fs:SetMaxLines(S.lines)
-	fs:SetPoint("TOPLEFT")
-	fs:SetAlpha(0)
-	local level = ns.Text(content, L.chainRow.font)
+	local level = ns.Text(content, L.chainRow.font) -- no colour: another look's would bring its alpha back
 	F.chainMeasureLevel = level
 	level:SetPoint("TOPLEFT")
 	level:SetAlpha(0)
 end
 
--- Row r's height at width w, and its second line's lines (0: none).
-function K.RowH(r, picked, w)
-	local R, n = L.chainRow, 0
-	if twoLines(r, picked) then
-		n = (r.state == "current" or picked) and lines(subText(r), w - subIn(r) - R.r) or 1
-	end
-	return R.h + (n > 0 and R.sub.more + n * R.sub.lh or 0), n
+-- Row r's height, and whether it has the second line.
+function K.RowH(r, picked)
+	local R, two = L.chainRow, twoLines(r, picked)
+	return R.h + (two and R.sub.more + R.sub.lh or 0), two
 end
 
 ----------------------------------------
@@ -201,9 +170,8 @@ function K.MakeRow(parent)
 	row.xpIcon = row:CreateTexture(nil, "ARTWORK")
 	row.xpIcon:SetTexture(K.XP_ICON)
 	row.sub = ns.Text(row, R.sub.font, C.rowSub)
-	row.sub:SetWordWrap(true)
+	row.sub:SetMaxLines(1) -- a line break in the text starts no second one
 	row.sub:SetJustifyV("TOP")
-	row.sub:SetSpacing(U(R.sub.lh - R.sub.font))
 	row:SetScript("OnEnter", rowEnter)
 	row:SetScript("OnLeave", rowLeave)
 	row:SetScript("OnHide", rowLeave)
@@ -231,49 +199,30 @@ local function fillRight(row, r, w, mid, pt)
 	return room + (p > 0 and p + R.clear or 0)
 end
 
--- The soft light behind your step, made the first time a row is yours: from its left edge to nothing at its right.
-local function fillHere(row, on, w, h)
-	local H, c = L.chainRow.here, C.rowLight
-	if on and not row.here then
-		row.here = {}
-		for i = 1, 2 do
-			row.here[i] = row:CreateTexture(nil, "BACKGROUND", nil, -1)
-			row.here[i]:SetTexture(K.WHITE)
-		end
-	end
-	for i, t in ipairs(row.here or {}) do
-		t:SetShown(on)
-		if on then
-			local x = i == 1 and 0 or w * H.at
-			ns.Place(t, row, x, 0, i == 1 and w * H.at or w - x, h)
-			ns.Gradient(t, "HORIZONTAL", c[1], c[2], c[3], H.a[i], c[1], c[2], c[3], H.a[i + 1] or 0)
-		end
-	end
-end
-
--- Fills row r (index i of the chain) and places it at y in the content, w x h; n: its second line's lines; picked: it stands
--- on the page; pt: the party on it ({ who, size }) or nil.
-function K.FillRow(row, r, i, y, w, h, n, picked, pt)
+-- Fills row r (index i of the chain) and places it at y in the content, w x h; two: with its second line; picked: it stands
+-- on the page; pt: the party on it ({ who, size }) or nil. Returns where its words end.
+function K.FillRow(row, r, i, y, w, h, two, picked, pt)
 	local R = L.chainRow
 	local mid = R.mid
 	row.index, row.data, row.picked = i, r, picked
 	ns.Place(row, F.drawerContent, 0, y, w, h)
 	local room = fillRight(row, r, w, mid, pt)
 	row.title:SetPoint("LEFT", row, "TOPLEFT", U(R.x), -U(mid + L.head.ink * R.font))
-	K.Fit(row.title, words(row), w - R.x - R.r - room)
-	row.sub:SetShown(n > 0)
-	if n > 0 then
+	local far = R.x + K.Fit(row.title, words(row), w - R.x - R.r - room)
+	far = room > 0 and w - R.r or far
+	row.sub:SetShown(two)
+	if two then
 		local S = R.sub
 		local text, ready = subText(r)
 		local c = ready and C.done or r.state == "current" and C.rowSub or r.state == "done" and C.placeName.done or C.rowTitle.ahead
 		row.sub:SetTextColor(c[1], c[2], c[3])
-		row.sub:SetMaxLines(n)
 		local x = subIn(r)
 		row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", U(x), -U(mid + S.y + (L.head.ink - 0.5) * S.font))
 		row.sub:SetWidth(U(w - x - R.r))
 		row.sub:SetText(text)
+		far = math.max(far, x + math.min(w - x - R.r, row.sub:GetStringWidth() / L.k))
 	end
-	fillHere(row, r.state == "current", w, h)
 	lookRow(row)
 	row:Show()
+	return far
 end

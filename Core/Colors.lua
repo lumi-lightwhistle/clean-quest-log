@@ -143,20 +143,20 @@ ns.C = {
 	-- the groove (UI/Frame/Groove.lua): its edge; what is to come, the steps behind you, yours and the soft light round it
 	chainRim = hex("b08e56"), chainEmpty = hex("c4a87c"), chainDone = hex("45a84a"), chainYou = hex("ffd128"),
 	chainGlow = hex("ffbe4e"),
-	-- a place's name over its steps: yours, behind you, to come
-	placeName = { cur = hex("ffd100"), done = hex("969082"), ahead = hex("eee9de") },
+	-- a place's name over its steps: yours, behind you, to come (an off-white: the eye goes to yours, round 59)
+	placeName = { cur = hex("ffd128"), done = hex("969082"), ahead = hex("cdc7b7") },
 	-- the light on a row under the pointer (the list's quests too) and on the step shown on the page, and that one's two lines;
 	-- the fold's arrow
 	rowLight = hex("ffe2aa"), pickLine = hex("d6b068"), foldChain = hex("f5c828"),
 	-- a step's level by its state, and what to do under it
-	rowLevel = { done = hex("3a7a3e"), current = hex("b2aea6"), ahead = hex("847d6f") }, rowSub = hex("c4bcaa"),
+	rowLevel = { done = hex("3a7a3e"), current = hex("bd9c21"), ahead = hex("847d6f") }, rowSub = hex("c4bcaa"),
 	-- the final reward's and the Rewards view's second words, and how many of its items you can have
 	prizeSub = hex("aca69a"), chainPick = hex("bea06a"),
 	-- Map mode's chain (UI/Frame/MapChain.lua): the page tabs' rule; "Chain · none"
 	mmTabLine = { 107 / 255, 74 / 255, 34 / 255, 0.35 },
 	mmTabNone = { 110 / 255, 84 / 255, 52 / 255, 0.7 },
 	-- A row's "[lvl] Title" per step state
-	rowTitle = { done = hex("4aa04e"), current = { 1, 1, 1 }, ahead = hex("b0a795") },
+	rowTitle = { done = hex("4aa04e"), current = hex("ffd128"), ahead = hex("b0a795") },
 	-- The party count (chain rows, a picked step, the list's pill): Clean Quest Tracker's badge colour, whatever the count.
 	party = hex("d9b86e"),
 	partyText = hex("f0e6cf"), -- the list's party pill: its number (Clean Quest Tracker's light text); the pill is `party`

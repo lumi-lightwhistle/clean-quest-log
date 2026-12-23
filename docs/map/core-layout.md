@@ -18,7 +18,7 @@ the quest list's rows in layout units: a zone's heading, a quest's row, the soft
 - **The light under a row, the whole band edge to edge, from the list's side to its other (K.MakeLights)** L115
 - **The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua,...** L127
 
-## Core/Layout/Drawer.lua (130 lines)
+## Core/Layout/Drawer.lua (140 lines)
 the quest chain's boxes in layout units: its header on the page and its panel over the map (round 49, the user's picks, 23 Dec 2026:
   docs/decisions/chain-panel.md; the numbers are the approved pictures' pixels); part of ns.Layout (Core/Layout.lua).
 - **The bands and the groove both are made of** L11

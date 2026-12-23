@@ -56,14 +56,14 @@ local function mineOf(chain)
 	end
 end
 
--- The plan of the steps from part `from` on: { total, high (how far down your place starts), one (the place it is all done in, or
--- nil) and foot (how far down that goes), heads = { { part, y } }, rows = { [row index] = { y, h, n } } } (units in the content;
--- n: the second line's lines); pick: the row with its second line shown beside yours; flush: under the finished steps' line.
-local function plan(chain, from, pick, flush)
-	local R, P, w = L.chainRow, L.chainPlace, L.wing.w
+-- The plan of the steps from part `from` on: { total, high (how far down your place starts), heads = { { part, y } },
+-- rows = { [row index] = { y, h, two } } } (units in the content; two: with its second line); pick: the row with its second line
+-- shown beside yours.
+local function plan(chain, from, pick)
+	local R, P = L.chainRow, L.chainPlace
 	local out, all = { heads = {}, rows = {} }, chainParts(chain)
-	local one = #all == 1 and all[1].name and all[1] or nil
-	local y = (one or flush) and 0 or P.top
+	local one = #all == 1 and all[1].name ~= nil -- all done in one place: its steps a little apart
+	local y = 0
 	for i = from, #all do
 		local pt = all[i]
 		if i == mineOf(chain) then
@@ -71,17 +71,16 @@ local function plan(chain, from, pick, flush)
 		end
 		if pt.name then
 			out.heads[#out.heads + 1] = { part = pt, y = y }
-			y = y + P.h + (one and P.one.under or P.under)
+			y = y + P.h + P.under
 		end
 		for k = pt.first, pt.last do
-			local h, n = K.RowH(chain.rows[k], pick == k, w)
+			local h, two = K.RowH(chain.rows[k], pick == k)
 			h = h + (one and P.one.row or 0)
-			out.rows[k] = { y = y, h = h, n = n }
+			out.rows[k] = { y = y, h = h, two = two }
 			y = y + h
 		end
 		if one then
 			y = y + P.one.foot
-			out.one, out.foot = one, y + R.foot
 		end
 		y = y + P.after
 	end
@@ -127,17 +126,17 @@ end
 -- The rows, places and line of plan p; on: who is on each row.
 local function drawSteps(chain, p, on)
 	local w = L.wing.w
-	K.DrawOne(p.one, p.foot)
 	K.DrawFoldGround(p.folded and K.FoldOpen() and p.high or 0)
 	for i, h in ipairs(p.heads) do
-		K.FillHead(pooled(F.chainHeads, i, K.MakeHead), h.part, F.drawerContent, h.y, w)
+		local to = p.heads[i + 1] and p.heads[i + 1].y or p.total
+		K.FillHead(pooled(F.chainHeads, i, K.MakeHead), h.part, F.drawerContent, h.y, w, to - h.y)
 	end
 	K.HideFrom(F.chainHeads, #p.heads + 1)
-	local marks = {}
+	local marks, far = {}, {}
 	for k, r in ipairs(chain.rows) do
 		local at, row = p.rows[k], F.chainRows[k]
 		if at then
-			K.FillRow(pooled(F.chainRows, k, K.MakeRow), r, k, at.y, w, at.h, at.n, ns.S.pick == k, on[k])
+			far[k] = K.FillRow(pooled(F.chainRows, k, K.MakeRow), r, k, at.y, w, at.h, at.two, ns.S.pick == k, on[k])
 			marks[#marks + 1] = { at.y + L.chainRow.mid, r.state }
 		else -- folded away
 			row = pooled(F.chainRows, k, K.MakeRow)
@@ -146,7 +145,11 @@ local function drawSteps(chain, p, on)
 		end
 	end
 	K.HideFrom(F.chainRows, #chain.rows + 1, "data")
-	K.DrawBar(F.chainLine, marks, p.folded)
+	for i, h in ipairs(p.heads) do
+		K.ShadeHead(F.chainHeads[i], math.max(0, unpack(far, h.part.first, h.part.last)))
+	end
+	local top = p.heads[1]
+	K.DrawBar(F.chainLine, marks, p.folded, top and top.y == 0 and L.chainPlace.mid or nil)
 end
 
 function K.BuildSteps()
@@ -273,7 +276,7 @@ local function drawPanel(chain)
 	F.trayLift = K.PrizeH(chain)
 	local fold = foldOf(chain, on)
 	K.SetFold(fold)
-	local p = plan(chain, fold and not K.FoldOpen() and fold.part or 1, ns.S.pick, fold ~= nil)
+	local p = plan(chain, fold and not K.FoldOpen() and fold.part or 1, ns.S.pick)
 	p.folded = fold ~= nil
 	local need = L.chainTabs.h + (fold and L.chainFold.h or 0) + F.trayLift + p.total
 	if K.OnRewards() then

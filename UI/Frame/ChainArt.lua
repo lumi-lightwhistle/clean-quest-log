@@ -7,6 +7,7 @@ local C = ns.C
 local Logic = ns.Logic
 local max, min = math.max, math.min
 
+local BLACK = { 0, 0, 0 }
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
 local A = { seen = 0 } -- seen: counts up as you explore: a map has more to show
@@ -133,36 +134,40 @@ end
 ----------------------------------------
 -- A place's map, and its painting
 ----------------------------------------
-local cuts = {}
+local cuts, art = {}, {} -- art: each map's files and size, asked of the game once: a cut is made again as its steps take more room
 ns.On("MAP_EXPLORATION_UPDATED", function()
-	cuts, A.seen = {}, A.seen + 1
+	cuts, art, A.seen = {}, {}, A.seen + 1
 end)
 
 -- The middle of what a map's slice was picked for, in the page's pixels (of 1004) right of where the list's starts, and a map
 -- with none picked: its middle.
 local SPOT, PLAIN = 447, { 55, 311 }
 
+-- The middle of a named place's name on the map, right of and under where its slice starts (L.headSpots).
+local NAME = { 430, 21 }
+
 -- What of map p.ui shows in a box w x h: `size` units the whole map's width, what it was picked for `at` from the box's left;
 -- out: a map whose right side comes inside the box ends there, or (nil) it is moved along to fill it;
--- under: what lies that far under the box's own (a heading's map going on down), as far as the map's torn edge.
+-- spot: the named place (L.headSpots) whose name's middle lies at `at`, `mid` down, instead (nearer the top when the map starts
+-- there): it may start inside the box, and goes down as far as its torn edge.
 local function cutOf(p, o)
-	local key = table.concat({ p.ui, o.w, o.h, o.size, o.at, o.under or 0 }, ":")
+	local key = table.concat({ p.ui, o.w, o.h, o.size, o.at, o.mid or "-" }, ":")
 	local cut = cuts[key]
 	if cut == nil then
-		local files, mw, mh = ns.MapFiles(p.ui)
+		art[p.ui] = art[p.ui] or { ns.MapFiles(p.ui) }
+		local files, mw, mh = unpack(art[p.ui])
 		cut = false
 		if files then
-			local at, page, k = p.at or PLAIN, mw / L.headMap.px, o.size / mw
-			local h, x, y = o.h, Logic.SliceAt(mw, mh, o.w / k, (o.under or o.h) / k, { (at[1] + SPOT) * page - o.at / k,
-				at[2] * page })
-			if o.out then -- it may end inside the box
-				x = max(0, (at[1] + SPOT) * page - o.at / k)
-			end
-			if o.under then
-				y = y + o.under / k
+			local at, page, k = o.spot or p.at or PLAIN, mw / L.headMap.px, o.size / mw
+			local left = (at[1] + (o.spot and NAME[1] or SPOT)) * page - o.at / k
+			local h, x, y = o.h, Logic.SliceAt(mw, mh, o.w / k, o.h / k, { left, at[2] * page })
+			if o.spot then
+				x, y = min(left, mw - o.w / k), max(0, (at[2] + NAME[2]) * page - o.mid / k)
 				h = max(0, min(h, (mh - L.headMap.torn - y) * k))
+			elseif o.out then -- it may end inside the box
+				x = max(0, left)
 			end
-			cut = { k = k, h = h, ends = (mw - x) * k, pieces = Logic.CutMap(files, x, y, o.w / k, h / k) }
+			cut = { k = k, h = h, from = x < 0 and (L.headMap.torn - x) * k or nil, ends = (mw - x) * k, pieces = Logic.CutMap(files, x, y, o.w / k, h / k) }
 		end
 		cuts[key] = cut
 	end
@@ -174,20 +179,41 @@ local function paper()
 	return ns.Tex("heads", "look") == "paper" and L.headMap.paper or nil
 end
 
+-- The stops for each of the two a map lies in where you explored (over the bare one), as strong together as `stops` say.
+local function eachOfTwo(stops)
+	local out = {}
+	local function stop(x, a)
+		out[#out + 1] = { x, 1 - math.sqrt(1 - min(1, a)) }
+	end
+	for i, s in ipairs(stops) do
+		local b = stops[i - 1]
+		for k = 1, b and 3 or 0 do -- (two half-strong ones aren't as strong as one between two stops: a few more)
+			stop(b[1] + (s[1] - b[1]) * k / 4, b[2] + (s[2] - b[2]) * k / 4)
+		end
+		stop(s[1], s[2])
+	end
+	return out
+end
+
 -- Lays it, `dim` times as bright as in the list (where all are about alike: round 55), strong as the stops say; o.out { clear, go }: where it ends, gone over `go`, `clear` before its edge;
--- o.y: that far down the sheet; o.over: it can be lit past its own light.
+-- o.edge: one that starts inside the box comes in over that, past its torn edge; o.y: that far down the sheet; o.over: it can be lit past its own light; o.all: the stops say how strong it is in all, where it
+-- lies there twice too.
 -- Returns how high it is, or nil with no map to lay.
 function A.Map(s, p, o)
 	local cut = cutOf(p, o)
 	if not cut then
 		return nil
 	end
-	local old, k = paper(), o.dim * (p.at and p.at[4] or L.headMap.dim)
+	local old, k = paper(), o.dim * (o.spot and o.spot[3] or p.at and p.at[4] or L.headMap.dim)
 	local rgb, step = { k, k, k }, o.over and 2 or 1
 	if old then
 		rgb = { old.tone[1] * k, old.tone[2] * k, old.tone[3] * k }
 	end
 	local E, stops = o.out, o.stops
+	if cut.from and o.edge then
+		stops = Logic.FadeUnder(stops, cut.from, cut.from + o.edge, o.w)
+	end
+	stops = o.all and Logic.Explored(cut.pieces) and eachOfTwo(stops) or stops
 	if E and cut.ends < o.w then
 		stops = Logic.FadeOut(stops, cut.ends - E.clear - E.go, cut.ends - E.clear)
 	end
@@ -206,16 +232,31 @@ function A.Map(s, p, o)
 	return cut.h
 end
 
--- Place p's painting (ns.ChainPlace: pic), `size` units its whole width, its middle w of that from x on, `dim` as a map's.
+-- Place p's painting (ns.ChainPlace: pic), `size` units its whole width, its middle w of that from x on, `dim` as a map's;
+-- o.tall: it goes on down that far, to its own foot at most. Returns how high it is.
 function A.Painting(s, p, o)
 	local pic = p.pic
 	local art = L.headPlace.art[pic.art]
 	local a = art[3] / o.size -- the painting's pixels a unit
 	local top = art[2] + max(0, min(art[4] - o.h * a, pic.y * art[4] - o.h * a / 2))
+	local h = o.tall and min(o.tall, (art[2] + art[4] - top) / a) or o.h
 	local k = pic.list * L.headPlace.dim * o.dim
-	A.Across(s, { file = pic.file or ns.MEDIA .. pic.media, sub = o.sub, stops = o.stops, h = o.h, rgb = { k, k, k },
-		u = (art[1] + (art[3] - o.w * a) / 2 - o.x * a) / art[5], du = a / art[5], v0 = top / art[6], v1 = (top + o.h * a) / art[6],
-		grey = o.grey, over = o.over or k > 1 })
+	A.Across(s, { file = pic.file or ns.MEDIA .. pic.media, sub = o.sub, stops = o.stops, h = h, rgb = { k, k, k },
+		u = (art[1] + (art[3] - o.w * a) / 2 - o.x * a) / art[5], du = a / art[5], v0 = top / art[6], v1 = (top + h * a) / art[6],
+		grey = o.grey, strong = o.strong, over = o.over or k > 1 })
+	return h
+end
+
+-- A shade in black, h high and w wide: in over the first o.come, o.a strong there and o.full at `from`, then gone at `to`; its two
+-- ends eased (Media/ShadeRamp).
+local RAMP = { 0.25, 0.5 } -- where its rise starts, how much of the art it takes
+function A.Shade(s, sub, w, h, o, from, to, strong)
+	local across, art = kit().across, ns.MEDIA .. "ShadeRamp"
+	local a, full = o.a * strong, (o.full or o.a) * strong
+	across(kit().piece(s, art, sub, 0, 0, o.come, h, RAMP[1], RAMP[1] + RAMP[2]), BLACK, 1, a, a)
+	across(kit().piece(s, WHITE, sub, o.come, 0, from - o.come, h), BLACK, 1, a, full)
+	local x = min(to, w)
+	across(kit().piece(s, art, sub, from, 0, x - from, h, RAMP[1] + RAMP[2], RAMP[1] + RAMP[2] * (to - x) / (to - from)), BLACK, 1, full, full)
 end
 
 -- Everything on the sheet fades to nothing from y down over h, w wide: a soft mask over it (Media/HereFade).

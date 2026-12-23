@@ -69,10 +69,10 @@ local JOBS = {
 	glow = "surfGlow",
 	cream = [[headHover searchInk zone rwPlateText rwPlateCap rwSlot.light trayText chainInk chainTabOn placeName.ahead
 		rowLight boxLip hereCard mapBack.ink]],
-	mute = [[headLabel headSec count right hereNote rowSub rowTitle.ahead rowLevel.current rowLevel.ahead traySub
+	mute = [[headLabel headSec count right hereNote rowSub rowTitle.ahead rowLevel.ahead traySub
 		trayLabel chainTab chainName placeName.done prizeSub pathName]],
 	gold = [[gold titleText hereName searchRest rwPlateDiv rwGroup.top rwGroup.foot rwGroup.edge chainYou
-		chainNext placeName.cur foldChain foldArrow boxHot boxGlow boxTick
+		chainNext placeName.cur rowTitle.current rowLevel.current foldChain foldArrow boxHot boxGlow boxTick
 		pathWorldName pathHere pathHereName pathArrow pathArrowHot mapBack.btnHot]],
 	lit = "chainGlow",
 	line = [[thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine chainRim chainPick

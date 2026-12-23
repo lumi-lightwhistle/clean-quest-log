@@ -777,6 +777,16 @@ From `page-links.md`, "The page's turn-in line and chain line clicks" and "A tur
 - The map's mark (`MapPing.lua`, `MapPingParts.lua`): the "?" grey, its rings grey, no glow, and under it a dark pill with
   `Logic.TurninNote`'s words ("Not finished: 7/12"); the link's tooltip has the same line. Ready: as before, no note.
 
+## Quest chain, round 44's review: of parts since gone (moved 23 Dec 2026)
+
+- **Font sizes and spacing.** The first try was roomier: "I don't think it needs to be that comfortable and spacious".
+  The second, "It's looking well, yes": all but the steps at the scale's small, 10.5 (round 49 has other sizes).
+- **Yours**: "the green line intersects the yellow bead's outer circle": the rail ends at each bead's edge now. "An extra
+  line … across the top below the border": a light inside the band's top, gone; the border is its one line.
+- **The header's icon**: "the same amount of spacing that's on the left-hand side … where it says level 52 to 60": the
+  link icon and its words 12 px left; 23 px from the border on both sides now (it was 23 and 35).
+- A look changed with the panel open showed the hidden text its lines are measured in: it takes no colour now.
+
 ## Pane sizes and long titles: the search's first looks (13 Dec 2026; replaced by round 60, `docs/decisions/header.md`)
 - The search box at the narrow list (seen in game 13 Dec: "..." for a hint): the user's pick "Icon, opens on click",
   then "Similar to the kind of methodology we've been doing with the clean quest tracker version of the search ... I'm
@@ -799,3 +809,20 @@ From `page-links.md`, "The page's turn-in line and chain line clicks" and "A tur
   (the tracker's band, its panel colour at 0.93); the glass in the well stays put, gold while typing, bronze at rest.
   The fold button stays outside the well (as the tracker's box stops short of its cog). Unchanged: filtering as you
   type, the count, Enter, the X, the two-step Esc, the bronze rest. With the search box off, the tabs stay right.
+
+## Quest chain, round 59: what was passed over (23 Dec 2026)
+- **First pictures** (picked 2, "Full colour"): the old light (1), a dimmer map (3), the list's faint brown (4), a soft name only at
+  other places (5). Your step then had a light 27 levels over what is round it; the user had it taken away the same day.
+- **Zone names against quest names**: steps 16 px further in, alone or with bigger names; every zone name gold ("I'm not really happy
+  with them at the moment").
+- **Your step's colour**: 2, only the step gold, every zone name white; 3, the step gold, its zone orange.
+- **The top of the line**: B, up to the strip; C, one line a zone; D, Blizzard's "!" (`crosshair_quest`); E, from the first step, as before.
+- **Area names**: 2, the map a quarter bigger than the list's. **The groove**: B, A's black with a brighter rim.
+- **The shade**: 3 to 7 (4: "in the center of the darkness, it is quite dark"), 9, darker than 8. **Titles to come**: C, whiter than D; E, greyer.
+
+## Quest chain: found in the game, fixed (22 Dec 2026; moved 23 Dec 2026)
+- A step's rewards had icons but no names until it was clicked again: the page redraws when a name arrives.
+- Its heading said "One or more · 1 of 3": now "One or more of 3", the words the panel uses.
+- Seen as it is now: Game classic, Midnight, Quiet gold; Ember before the last sizes. Not seen: the panel as a tab, the log on the
+  left, opening in combat, the party's count on a row.
+- A look at Rewards cut the steps' scroll short (its area is taller); each view keeps its own now.

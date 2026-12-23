@@ -76,13 +76,13 @@ the groove the quest chain's progress lies in (round 49, the user's picks "36" a
 - **The slot** L80: ns.Groove L82, ns.PlaceGroove L92, ns.HideGroove L107
 - **What lies in it** L118: ns.GrooveStep L121, ns.GrooveSteps L141, ns.GrooveLight L154
 
-## UI/Frame/ChainArt.lua (237 lines)
+## UI/Frame/ChainArt.lua (278 lines)
 the pictures behind the quest chain's header, its panel's strip and its places (round 49, 23 Dec 2026, docs/decisions/chain-panel.md): a place's own map or
   painting, the ones its heading has in the quest list, laid piece by piece as the list lays them (UI/List/HeadMap.lua: ns.HeadArt), and lit...
-- **(top)** L1: ns.ChainArt (= A) L13, kit L15
-- **What a place shows** L20: placeOf L24, ns.ChainPlace L38
-- **A sheet** L52: A.Sheet L55, A.Begin L59, A.Done L63, lit L71, A.Light L76, A.Across L93, A.Line L111, A.Down L118, A.Stone L126
-- **A place's map, and its painting** L134: cutOf L148, paper L173, A.Map L180, A.Painting L210, A.Fade L222
+- **(top)** L1: ns.ChainArt (= A) L14, kit L16
+- **What a place shows** L21: placeOf L25, ns.ChainPlace L39
+- **A sheet** L53: A.Sheet L56, A.Begin L60, A.Done L64, lit L72, A.Light L77, A.Across L94, A.Line L112, A.Down L119, A.Stone L127
+- **A place's map, and its painting** L135: cutOf L153, paper L178, eachOfTwo L183 (inner: stop L185), A.Map L202, A.Painting L237, A.Shade L253, A.Fade L263
 
 ## UI/Frame/ChainBand.lua (145 lines)
 the band the quest chain's header on the page (UI/Page/PageChain.lua) and the two halves of its panel's strip over the map (UI/Drawer/Pane/DrawerHead.lua) are

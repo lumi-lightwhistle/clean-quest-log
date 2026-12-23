@@ -25,14 +25,14 @@ chain: our Lua builds a row per quest; merged here the way the mock merged same-
 - L258 a chain Questie can't read at first is read again: the list's chain mark comes back at the next rebuild
 - L284 a failed chain read met again in the cache is still a failure: the list's mark comes back after a rebuild
 
-### tests/test_chainfold.lua (201 lines, 5 tests)
+### tests/test_chainfold.lua (203 lines, 5 tests)
 chainfold (round 49, the user's pick "64 From above", 23 Dec 2026, docs/decisions/chain-panel.md): the finished steps of a chain longer than the map is high,
   folded into one line under the strip: when, what it says, how it opens and shuts, who of the party is on them; and a chain done all in one...
 - L37 a chain that fits has no line of finished steps; a longer one opens with the places behind you folded in one
-- L83 a click slides the finished steps out from above in a quarter second, the rest down; another back; all of it lights
-- L129 it starts shut each time the chain opens and on another quest; a redraw in mid-slide ends it
-- L158 one pill for everyone of your party on the folded steps, each once; gone while they are out
-- L186 a chain in one place: its heading straight under the strip, its steps a little apart, the place behind them all
+- L89 a click slides the finished steps out from above in a quarter second, the rest down; another back; all of it lights
+- L135 it starts shut each time the chain opens and on another quest; a redraw in mid-slide ends it
+- L164 one pill for everyone of your party on the folded steps, each once; gone while they are out
+- L192 a chain in one place: its heading straight under the strip, its steps a little apart
 
 ### tests/test_chainpage.lua (528 lines, 13 tests)
 chainpage (round 49, the approved pictures, docs/decisions/chain-panel.md): the quest page's chain header ("Step 3 of 6", what comes next, every step in one
@@ -72,29 +72,34 @@ chainpanel (round 49, the approved pictures, docs/decisions/chain-panel.md): the
 - L560 a dungeon's place, a raid's and a battleground's: as in the quest list, their colour's lines and their kind's icon
 - L594 ns.SetIcon: the group icon for an elite is the game's own, no swirl; no atlas: the minimap's file
 
-### tests/test_chainrows.lua (786 lines, 20 tests)
+### tests/test_chainrows.lua (947 lines, 25 tests)
 chainrows (round 49, the approved pictures, docs/decisions/chain-panel.md): the chain panel's steps by place: where the strip, places, rows and the line go,
   their colours and hovers, the second line, the party and XP, the settings for them, picking a step or a place, and scrolling. The folded...
-- L53 the panel as drawn in the approved picture: Quest chain | Rewards, places edge to edge, rows, all names one size
-- L110 what to do stands under its step's name, past the level; a soft light behind yours alone, going out to the right
-- L139 one light under the pointer, edge to edge, gone with it; the step on the page lit between two lines
-- L202 the line down the steps: one groove through the places, green down to yours, yours gold, faint after; a mark a step
-- L248 a place is a heading only: no click, no light, no tooltip (the user, 23 Dec 2026)
-- L262 Logic.ChainParts: a stretch each time the place changes; an unknown place joins the steps before, else after
-- L290 the whole chain, scrolled to your step whenever it comes into view; an ordinary redraw leaves the scroll
-- L329 scrolling: the panel at the map's height, the slim hover bar, its drag, the wheel, the soft ends
-- L403 the party on each step: the quest list's pill on its name's line, the names under the pointer
-- L454 the step XP setting: off by default, no icon or number, the title runs to the edge; on, the next step's; saved
-- L481 which rows have the second line, and what it says (the settings Show it on and Step detail)
-- L512 the text the lines are measured in is never seen, a live colour change after it too
-- L526 a long line: yours and the picked one's wrap to two, the others stay on one; the rows under move down
-- L540 a pick is kept in view, clear of the soft ends; the same pick drawn again keeps the scroll
-- L574 each pick through ns.SetPick: a click lets the zone go; new rows, the step only
-- L597 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
-- L618 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
-- L652 the selected quest leaving the log while a step is picked lets the pick go
-- L662 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
-- L752 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
+- L57 the panel as drawn in the approved picture: Quest chain | Rewards, places edge to edge, rows, all names one size
+- L123 what to do stands under its step's name, past the level; no light behind any step, yours too
+- L142 one light under the pointer, edge to edge, gone with it; the step on the page lit between two lines
+- L209 the line down the steps: one groove through the places, green down to yours, yours gold, black after; a mark a step
+- L298 the name of a zone's place on its map: half way down all its steps, at the right; a long one further in (round 59)
+- L314 a zone's map that starts inside the panel comes in past its torn edge
+- L326 the shade over a map: soft at both ends, past its longest line; under the XP too; none with no picture (round 59)
+- L352 a place's map goes on down behind its steps to the next place, under their light; no black behind a name (round 59)
+- L375 a place's map is as strong where you explored, which lies there twice, as where it lies there once
+- L402 a place is a heading only: no click, no light, no tooltip (the user, 23 Dec 2026)
+- L416 Logic.ChainParts: a stretch each time the place changes; an unknown place joins the steps before, else after
+- L444 the whole chain, scrolled to your step whenever it comes into view; an ordinary redraw leaves the scroll
+- L483 scrolling: the panel at the map's height, the slim hover bar, its drag, the wheel, the soft ends
+- L557 the party on each step: the quest list's pill on its name's line, the names under the pointer
+- L608 the step XP setting: off by default, no icon or number, the title runs to the edge; on, the next step's; saved
+- L635 which rows have the second line, and what it says (the settings Show it on and Step detail)
+- L666 the text the levels are measured in is never seen, a live colour change after it too
+- L676 what to do is one line however long, cut short: yours and the picked one's too (round 59); the page has it whole
+- L702 a pick is kept in view, clear of the soft ends; the same pick drawn again keeps the scroll
+- L736 each pick through ns.SetPick: a click lets the zone go; new rows, the step only
+- L759 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
+- L780 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
+- L814 the selected quest leaving the log while a step is picked lets the pick go
+- L824 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
+- L913 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
 
 ### tests/test_check.lua (111 lines, 9 tests)
 check: /cql check and /cql check <questID> run without errors offline, print their sections, and report the window and the anchors in pixels from the stand-in's

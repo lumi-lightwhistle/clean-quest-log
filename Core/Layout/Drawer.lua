@@ -62,40 +62,50 @@ L.chainTabs = { h = L.chainBand.h, font = L.chainBand.font, div = px(1), ground 
 -- The two views' soft ends: the surface again over what scrolls, `top` and `foot` high: the foot's reaches the last
 -- line shown wherever the view cuts it, so more to come always shows. Full from `full` still to go.
 L.chainFade = { top = px(16), foot = px(66), full = px(20) }
--- A place over its steps (UI/Drawer/Chain/ChainHeads.lua), edge to edge as the list's headings: `h` high, the first `top` under
--- the strip, `after` between a place's last step and the next place, the steps from `under` its foot; the name at `x`, black
--- `base` behind it. Its map `size` wide in all, what it was picked for at the share `at` of the panel, coming in from the name's
--- end (`before` it; not before `least` nor after `most` of the width) over the shares `come`, `foot` darker by its foot; how bright by the
--- place's state, against the list's; its two thin lines, `top` and `foot` strong (yours: `mine`), `from` strong at the left. `more`: a Rewards heading's words at its right. A painting `w` of `size` wide, `right` clear at the
--- panel's edge, coming in over `come` and, from the name's end, over `name`; its kind's colour from `turn` before the painting's end; the kind's icon `icon` square, its
--- middle `iconR` from the edge; by state { picture, lines, icon }, the first two against the list's.
-L.chainPlace = { h = px(34), top = px(8), after = px(8), under = px(6), x = px(45), r = px(14), font = TY.body, base = 0.24,
-	size = px(723), at = 345 / 425, least = 0.3, most = 0.72, before = 0.02, come = { 0.14, 0.27 }, half = 0.7, foot = 0.255,
-	bright = { cur = 1.48, done = 0.61, ahead = 1 },
-	line = { h = px(1), top = 0.28, foot = 0.4, mineTop = 0.42, mineFoot = 0.62, from = 0.12, share = 0.7 },
+-- A place over its steps (UI/Drawer/Chain/ChainHeads.lua), edge to edge as the list's headings: `h` high, the name at `x`, its middle
+-- `mid` down: half way between the line over it and its first step's words (the Rewards view's, in `plain`: half `h`), the steps
+-- from `under` its foot, `after` between its last step and the next place. Its map lies behind it and its steps, to the next
+-- place's (round 59, "Whole stretch"): `size` wide in all, as in the list; the name of its place there (L.headSpots; a zone with
+-- none: `none`) half way down it all, its middle at `at` (`wide`: a long one's, by the map's ID); it comes in over the shares
+-- `come` { of the width, strength } (one starting inside the panel: over `edge`), `strong` in all, how bright by the place's
+-- state, against the list's; going out from `keep` under that name, gone at the map's own foot, or `past` as far as the next
+-- place. shade: over it, so it is no darker nor lighter behind the words than the panel's stone: in over `come`, `a` strong, `full`
+-- `over` before its end, which is `past` the longest line, `least` at the nearest; kind: a painting's, lighter, `from` `to`; all
+-- at the strength 100. A thin line over every place but the first, `over`
+-- strong from `full` of the width on, `from` of that at the left; the Rewards view's plain headings: black `base`, two lines,
+-- `top` and `foot` strong, `more` the words at their right. A painting `w` of `size` wide, `down` high at most, `right` clear at the panel's edge, coming in by
+-- `come` { from its left, strength }, out from `go` before its end to `past` it; its kind's colour under it by `tint` (`left` at the panel's
+-- left, `over` from `turn` before its end, all of it from `whole` before that); the kind's icon `icon` square, its middle `iconR` from
+-- the edge; by state { picture, against the list's; icon }.
+L.chainPlace = { h = px(34), mid = px(23), after = px(8), under = px(6), x = px(45), r = px(14), font = TY.heading, plain = TY.body, base = 0.24,
+	size = px(1004), at = px(356), none = { 72, 313, 0.52 }, wide = { [1437] = px(336), [1443] = px(350), [1447] = px(346), [1453] = px(346),
+		[1454] = px(338), [1455] = px(341), [1456] = px(350), [1457] = px(322) },
+	come = { { 0, 0.04 }, { 0.42, 0.24 }, { 0.6, 0.48 }, { 0.72, 0.78 }, { 0.82, 1 }, { 1, 1 } }, edge = px(30),
+	strong = { cur = 0.92, done = 1.1, ahead = 1.1 }, bright = { cur = 1.96, done = 1.12, ahead = 1.61 }, keep = px(16), past = 1.15,
+	shade = { come = px(55), a = 0.311, full = 0.667, over = px(165), past = px(62), least = px(330),
+		kind = { come = px(50), a = 0.311, from = px(90), to = px(250) } },
+	line = { h = px(1), top = 0.28, foot = 0.4, over = 0.34, full = 0.7, from = 0.12, share = 0.7 },
 	more = { font = TY.small, r = px(20) },
-	paint = { w = px(236), size = px(250), right = px(50), name = { px(-30), px(34), px(130) }, half = 0.257, come = px(50), turn = px(84), past = px(4), grey = 0.25, icon = px(30),
-		iconR = px(35), line = { h = px(1.8), from = 0.24, to = 0.62, foot = 0.8 },
-		cur = { 1.14, 1.24, 1 }, ahead = { 1, 1, 0.92 }, done = { 0.64, 0.56, 0.55 } },
-	-- a chain in one place: the place is the whole panel: `top`, `under` and `row` more for each step, `foot` under the last;
-	-- black `base` behind them all, its map going on down behind the steps, `down` high, `dim` as bright as the list's, over the shares `come`
-	one = { under = px(11), row = px(3), foot = px(6), base = 0.22, down = px(150), dim = 0.96,
-		come = { 0.3, 0.66 }, half = 0.1, near = 0.9 } }
+	paint = { w = px(236), size = px(250), down = px(300), right = px(50), come = { { 0, 0 }, { px(30), 0.5 }, { px(60), 1 } }, go = px(44), past = px(2), grey = 0.25,
+		tint = { left = 0.02, { px(20), 0.34 }, { px(120), 0.1 }, over = 0.12 }, turn = px(84), whole = px(8), icon = px(30), iconR = px(35),
+		cur = { 1.48, 1 }, ahead = { 1.3, 0.92 }, done = { 0.83, 0.55 } },
+	-- a chain in one place: `row` more for each step, `foot` under the last
+	one = { row = px(3), foot = px(6) } }
 -- A step (UI/Drawer/Chain/ChainRows.lua), edge to edge: `h` high, its "[60]" at `x`, the name `gap` after it, their middle `mid`
--- down, `r` kept free at the right; under yours up to `sub.lines` lines of what to do, `sub.lh` each, the first's middle
--- `sub.y` under its name's (`more` under them), as far in as the name; another step's one line, when a setting shows it, the same.
--- `here`: the soft light behind yours, `a` strong at its left and at `at` of its width, gone at its right. end: under the last step. Under the pointer the light
--- `hot`, its words `lit` as bright; the step shown on the page `pick` and a line over and under it, `pickA` strong. `xp`: the XP
+-- down, `r` kept free at the right; under yours one line of what to do, `sub.lh` high, its middle
+-- `sub.y` under its name's (`more` under it), as far in as the name; another step's, when a setting shows it, the same.
+-- `foot` under the last step. Under the pointer the light `hot`, its words `lit` as bright (yours as far to white); the step shown on the page `pick` and a line over and under it, `pickA` strong. `xp`: the XP
 -- number at the right (its setting) with its icon, `gap` before it; `party`: the pill, before the XP; `clear` before both.
 L.chainRow = { h = px(30), x = px(45), gap = px(6), mid = px(15), r = px(20), font = TY.body, foot = px(2),
-	sub = { font = TY.small, lh = px(21), y = px(23), more = px(2), lines = 2 }, here = { a = { 0.06, 0.05 }, at = 0.55 },
+	sub = { font = TY.small, lh = px(21), y = px(23), more = px(2) },
 	hot = 0.1, lit = 1.35, pick = 0.13, pickA = 0.55, pickLine = px(1),
 	xp = { icon = 12, gap = 2.5, font = TY.small }, clear = px(10) }
--- The line down the steps (UI/Drawer/Chain/ChainBar.lua), its middle at `x`: the groove from `past` over the first step's middle
--- to as much under the last's; green down to `clear` from yours, yours `mine` long, `ahead` strong after it; at each step a mark
+-- The line down the steps (UI/Drawer/Chain/ChainBar.lua), its middle at `x`: the groove from `past` over the first place's
+-- name's middle (none: the first step's) to as much under the last step's; green down to `clear` from yours, yours `mine` long, after it black, `ahead`
+-- strong (round 59: a darker groove); at each step a mark
 -- `mark` (w, h), its middle `markX` right of the line's, `markA` strong for the ones to come. With finished steps folded it comes
 -- in over `rise` in their line.
-L.chainLine = { x = px(24), past = px(12), inner = px(2), clear = px(11.5), mine = px(19), ahead = 0.2, gloss = 0.1, mark = { px(5.4), px(2) },
+L.chainLine = { x = px(24), past = px(12), inner = px(2), clear = px(11.5), mine = px(19), ahead = 0.8, mark = { px(5.4), px(2) },
 	markX = px(9.6), markA = 0.55, rise = px(30), from = px(2) }
 -- The finished steps in one line (UI/Drawer/Chain/ChainFold.lua), when the chain is longer than the map is high: `h` high, black
 -- `base`, its foot line `line` strong, its words' middle `mid` down (half way between the two lines: 10 px over the capitals, 10 under), the arrow's (`size` square,

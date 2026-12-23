@@ -37,7 +37,7 @@ Hand-over: 3 KB, lines of 160 at most. 23 Dec.
 - 47, 50, 51, the defaults (`settings.md`), gaps (`list-left.md`), 57 (`page.md`), the bar's stone (`panel-texture.md`): in game.
 - Closed in combat (`decisions/map-view.md`): in game 22 Dec, X and L in the user's fight. Not there: `/cql`, "!", a locked map.
 - 52 (`map-light.md`), 53 (`zone-first.md`, `list-left.md`), 54 (`list-sort.md`), 55 (`zone-headings.md`),
-  49 (`chain-panel.md`, `party.md`; last polish unchecked), 58 (`list-hover.md`), 56 (`open-zone.md`; new goldens; its padding still open): in game,
+  49 and 59 (`chain-panel.md`, `party.md`; 49's last polish unchecked), 58 (`list-hover.md`), 56 (`open-zone.md`; new goldens; its padding still open): in game,
   committed.
 - 60 (`header.md`): the header, its search, Auto-open's box: committed, in game.
 - 62 (`list-hover.md`): a heading's light at once: committed, in game.

@@ -224,6 +224,11 @@ T.test("every look: light words stand out on its panels, its gold and greens too
 		local x, y = lum(a), lum(b)
 		return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05)
 	end
+	local function apart(a, b) -- lightness and hue together
+		local l, c, h = Logic.ToLCH(a)
+		local l2, c2, h2 = Logic.ToLCH(b)
+		return math.sqrt((l - l2) ^ 2 + c ^ 2 + c2 ^ 2 - 2 * c * c2 * math.cos(math.rad(h - h2)))
+	end
 	local sand = Logic.HexRGB("d9a55c")
 	for _, l in ipairs(Logic.LOOKS) do
 		ns.WearLook(Logic.LookPicks(l[1]))
@@ -238,6 +243,18 @@ T.test("every look: light words stand out on its panels, its gold and greens too
 		T.near(h, listH, 12, l[2] .. ": a finished step on the bar in the list's own green")
 		T.ok(contrast(y, d) >= 1.8, l[2] .. ": yours stands out from it, " .. ("%.2f"):format(contrast(y, d)))
 		T.ok(contrast(d, C.surfTop) >= 2.5, l[2] .. ": and it from the chain's ground")
+		local mine = C.rowTitle.current -- your step's name in the open chain, no light behind it (round 59)
+		T.eq(rgb(mine) .. rgb(C.placeName.cur), rgb(y) .. rgb(y), l[2] .. ": your step's name, its place's and its piece of the line in one gold")
+		for state, least in pairs({ done = 0.12, ahead = 0.09 }) do -- (0.02: what an eye can just tell apart)
+			local far = apart(mine, C.rowTitle[state])
+			T.ok(far >= least, l[2] .. ": it stands out from the ones " .. state .. ", " .. ("%.3f"):format(far))
+		end
+		local ink = function(c) -- the names of the places to come: softer than white, over their steps (round 59)
+			return (Logic.ToLCH(c))
+		end
+		T.ok(ink(C.placeName.ahead) < ink(C.chainInk) - 0.08, l[2] .. ": a place to come softer than white")
+		T.ok(ink(C.placeName.ahead) > ink(C.rowTitle.ahead) + 0.05, l[2] .. ": and over its steps' grey")
+		T.ok(ink(C.placeName.ahead) > ink(C.placeName.done) + 0.1, l[2] .. ": and over a finished place")
 		T.ok(contrast(C.turnin, sand) >= 3.5, l[2] .. ": the name you can click, " .. ("%.2f"):format(contrast(C.turnin, sand)))
 		T.ok(contrast(C.head, sand) >= 4, l[2] .. ": the headings, " .. ("%.2f"):format(contrast(C.head, sand)))
 	end

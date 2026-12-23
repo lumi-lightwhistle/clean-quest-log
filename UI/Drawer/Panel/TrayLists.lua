@@ -83,7 +83,7 @@ local function drawItems(p, y, groups)
 	y = heading(p, "Items", y)
 	for _, g in ipairs(groups) do
 		local dim, word, mid = g.state == "done", WORD[g.state], y + S.mid
-		local own = dim and C.rowTitle.done or word and C[word[2]] or C.placeName.ahead
+		local own = dim and C.rowTitle.done or word and C[word[2]] or C.chainInk
 		local rw = 0
 		if word then
 			rw = select(2, K.PutMid(p, word[1], S.font, own, mid, nil, right)) + G.gap
@@ -162,7 +162,7 @@ local function drawXP(p, y, x, all, left)
 	y = heading(p, "Experience", y, Logic.Fmt(all) .. " in all")
 	local rw = 0
 	if not x.capped then
-		rw = select(2, put(p, Logic.Fmt(left) .. " to come", C.placeName.ahead, y + B.mid, nil, right)) + G.gap
+		rw = select(2, put(p, Logic.Fmt(left) .. " to come", C.chainInk, y + B.mid, nil, right)) + G.gap
 	end
 	local s = x.capped and "Maximum level"
 		or x.up and ("Level %d to %d, %d%% in"):format(x.level, x.level + 1, x.to)
@@ -223,7 +223,7 @@ local function drawRep(p, y, rows)
 		local c = f.whole < 0 and C.repLoss or (f.gain ~= 0 and C.repGain or C.trayLabel) -- all earned: dim
 		local s = Logic.Signed(f.whole) .. (f.up and " to " .. Logic.STANDING[f.after] or "")
 		local room = right - x - select(2, put(p, s, c, y + B.mid, nil, right)) - G.gap
-		local w = select(2, put(p, f.name, C.placeName.ahead, y + B.mid, x, nil, room))
+		local w = select(2, put(p, f.name, C.chainInk, y + B.mid, x, nil, room))
 		put(p, Logic.STANDING[f.i], C.prizeSub, y + B.mid, x + w + G.gap, nil, room - w - G.gap)
 		bar(p, y + B.y, f.v / f.max, f.gain / f.max, C.chainDone)
 		K.Hit(p, x, y - B.over, right - x, B.hit, factionTip(f))
