@@ -14,14 +14,15 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `header.md`: the title bar and the header bands: search, All / Ready, the fold button, breadcrumbs, filter button.
 - `map.md`: Map mode and Blizzard's docked map: the dock, looks, marks, quest areas, places, Show on map;
   `map-view.md`: no fade, its zone.
-- `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; scrolling in every pane.
+- `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; every scroll;
+  `list-left.md`: its room.
 - `zone-first.md`: your zone first in the list (rounds 41, 47): order, card, the header's button, settings.
-- `party.md`: the party pill on the list's quest rows (how many others in your group are on each quest).
+- `party.md`: the party pill on the list's quest rows (how many of your group are on each quest).
 - `page.md`: the quest page: title, type, goals, dividers, the button strip.
 - `page-links.md`: the page's turn-in, in the objective's words.
 - `page-rewards.md`: the page's rewards: medallions, slots, the pinned block, its plate.
 - `xp-bar.md`: the XP bar and its tooltip.
-- `readme.md`: the add-on's page (README and CurseForge): pictures, words, the wipes; the add-on's icon.
+- `readme.md`: the add-on's page (README and CurseForge): pictures, words, the wipes; its icon.
 - `map-dim.md`: other quests' Questie icons dimmed while a quest is open; Questie's alpha, the one exception to
   read-only.
 - `map-light.md`: the map highlight: a place pointed at or clicked.
@@ -32,7 +33,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `settings.md`: the settings window and the cog menu.
 - `colours.md`: the looks, Settings > Colours, how a new region takes a look's colours; `panel-texture.md`: textures.
 - `app.md`: keys, Esc, the abandon popup, the first open, tracker redirects (all roads lead here).
-- `swap-motion.md`: Swap's open and back: the motion, the presses, the sounds.
+- `swap-motion.md`: Swap's open and back: motion, presses, sounds.
 - `process.md`: process and everywhere: build plan, Questie bridge, working rules, cleanup, type scale, non-goals,
   open rounds.
 - `docs/history/decisions-archive.md`: what a later decision replaced, and build logs, under the same titles.

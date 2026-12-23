@@ -306,7 +306,7 @@ T.test("zone headers: the arrow, the name, a thin line, the count at the row's e
 	local fold, name, line, count = at(zone.fold), at(zone.name), at(zone.rule), at(zone.count)
 	T.near(fold.x, Z.padL, 0.01)
 	T.near(name.x, Z.x, 0.01, "the name after its arrow")
-	T.near(count.x + count.w, zone:GetWidth() / L.k - Z.padR, 0.01, "the count at the row's end")
+	T.near(count.x + count.w / 2, zone:GetWidth() / L.k - L.quest.padR - L.quest.box.w / 2, 0.01, "the count over the tick boxes")
 	T.near(line.x, name.x + name.w + Z.line.gap, 0.01, "the line clear of the name")
 	T.near(line.x + line.w, count.x - Z.line.gap, 0.01, "and of the count")
 	for _, scale in ipairs({ 100, 90, 115 }) do -- the window's sizes
@@ -322,7 +322,8 @@ T.test("zone headers: the arrow, the name, a thin line, the count at the row's e
 	local q = quests(ns)[1]
 	local disc = T.box(ns, q.poiDisc, q)
 	T.near(disc.x + disc.w / 2, L.quest.padL + L.quest.ready.w / 2, 0.01)
-	T.ok(disc.x + disc.w / 2 > fold.x + fold.w / 2 and disc.x + disc.w / 2 < name.x, "a quest's icon further in than its zone's arrow")
+	T.near(disc.x + disc.w / 2, fold.x + fold.w / 2, 0.01, "a quest's icon in line with its zone's arrow")
+	T.near(T.box(ns, q.level, q).x, name.x, 0.01, "a quest's level in line with its zone's name")
 end)
 
 -- The user, 23 Dec 2026: "dungeons ... and group quests, they're all flush ... That's the way all of them should be."
@@ -338,6 +339,10 @@ T.test("every quest's level starts right after its icon and its title right afte
 		T.near(title.x - (level.x + level.w), V.gap, 0.01, text .. ": the same gap to its title")
 	end
 	T.ok(seen.letter and seen.plain, "dungeon and plain quests both in view")
+	-- round 50, "Lined up, a little air": from the icon's ring to the level's bracket, which starts 2 px into its text
+	local Q = ns.Layout.quest
+	local after = V.x + ns.Px(2) - (Q.padL + Q.ready.w / 2 + Q.poi.ring / 2)
+	T.near(after, ns.Px(16), ns.Px(1), "16 px of room after a quest's icon")
 end)
 
 -- The arrow: down while its zone is open, right while shut; it turns only on the heading you click.

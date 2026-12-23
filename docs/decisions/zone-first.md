@@ -50,7 +50,7 @@ the left of the collapse and expand all button." Built: All | Ready, then the sw
 then the fold button (`foldGap` on); the tabs shift left to make room. The search's well still ends at the fold
 button's gap, so it covers the tabs and the switch, which fade together.
 
-## Both off by default (21 Dec)
+## Both off by default (21 Dec; on since 23 Dec, `settings.md`)
 The user: "Make the default for show my current zone first off." "And make the sticky default off as well." Built:
 `zoneFirst` and `zoneHold` default off (`Settings.lua`): a fresh install lists the log's own order with no panel. The
 switches save true or false, so a player who set either by hand keeps it. Supersedes "starts On" above.
@@ -68,17 +68,17 @@ Map pin; Button: Rounded; "You are here": Tag".
 
 Built (`UI/List/HereArt.lua`; sizes `L.here`; art `Media/Here*`, `Card*`), replacing the wash, the fading gold line and
 the map's arrow of 41 to 41c:
-- **The card**: 9 px corners, a thin gold line, a soft shadow, a little lighter than the list; 10 px clear of the pane's
+- **The card** (its line, shadow and ground: now round 53's, below): 9 px corners; 10 px clear of the pane's
   top and sides (this supersedes 41c's "flush"). The same held or scrolling. A row's light ends at its sides.
 - **The room**, in 4K pixels from letter to edge: 18 over the name and under the last quest (were 32 and 17), the
-  shadow from the card's very edge (was 9 px off it), 32 before the next zone's name (was 19). Folded, 18 under the name
+  shadow from the card's very edge (was 9 px off it), 23 before the next zone's name (`list-left.md`). Folded, 18 under the name
   too: the picture had 15 at both, but there the name would jump as you fold it.
-- Held, a second shadow comes in as rows go up behind it. The list's two fades now cover the pane's whole width, so the
+- The list's two fades now cover the pane's whole width, so the
   scrolling card fades with its rows; the scroll bar lies over them.
 - Checked in game 22 Dec (two zones in one card, held and scrolling, folded, the button on, off and hovered). Found there
   and fixed: the held shadow was drawn at full strength and over the card's gold line (`docs/agents/quirks.md`).
 - **The pin**: the game's `Waypoint-MapPin-Tracked` / `-Untracked`. **The button**: rounded as the tick boxes; lit, a
-  gold line and glow; off, the untracked pin dimmed. **"You are here"**: pin and words in a small dark well.
+  gold line and glow; off, the untracked pin dimmed. **"You are here"**: pin and words.
 
 ## Nothing here: the card stays (23 Dec 2026)
 The user, in Ironforge on the Ready tab with the pin lit: "whenever we have it selected that we show like nothing for
@@ -103,3 +103,36 @@ to the card's own gold line and round its corners (`L.here.padT` is `L.headMap.o
 `UI/List/HeadMap.lua`), with no thin line of its own there. Folded, the map fills the whole card. With "Thin line"
 headings the name sits 13 px under the card's line (was 18). Every zone's first quest lies 8 px lower (`L.zone.below`),
 5 clear of the heading's map. The party pill: `party.md`. The user, in game, 23 Dec: "Looks good".
+
+## Darker, then the map down the card (23 Dec 2026; both replaced the same day by round 53, below)
+- "Should this have the option to have like a darker background, against it to kind of help denote it being sticky": the card
+  20% black in place of its faint light.
+- "now it looks quite dark ... is there any other way that we can kind of like help do this background": of six ideas, "Go with
+  number 4", the heading's map going on down behind the quests. Still so (`L.headMap`; mask `Media/HereFade`), part of Headings >
+  "Zone's map" and its strength: one picture on from the heading's slice, as large, 300 px down at most, never as far as the map's
+  torn edge; two headings in a card, each one's to the next; none under a folded one or with "Thin line".
+- **What the slice shows lies under the tag** (round 51, `panel-texture.md`): "You are here" hid it, so the card's map starts 45 px
+  higher (`L.headMap.mineUp`).
+
+## Smooth brown stone, fewer borders (round 53, 23 Dec 2026)
+The user, of the held card: "The border makes it look a bit busy because then it's, you know, the border then has spacing around
+it with more borders and such ... from a glance that it is like a stickied or a elevated section, you know, pinned to the top."
+Shown as pictures only, seven sets. Turned down: a gold wash, a dark curve behind the names ("disjointed from the header"),
+lighter parchment. Liked: the thin line under the heading, crisp borders, "that wee light shimmer". Picked: "Go with 5B."
+
+Built (`HereArt.lua`, `HereMap.lua`, `HeadMap.lua`; `L.here.card`, `L.headMap`, `L.headPlace`), held or scrolling:
+- **The card** is a surface of its own: the Collections window's smooth stone, warmed a little, lighter to its foot, with a soft
+  shadow under it. Another look's card is its own colour (`Logic.CardTint`).
+- **Borders gone**: the gold line round it, the light in its top, the dark box round "You are here", the line over its heading,
+  the 20% black, the held panel's second shadow. In their place one light round its edge, a screen pixel wide (`CardRim`).
+- **The heading** keeps its map's colours and the thin line under it, now from the card's left side. Folded, the same picture as
+  open. A light zone's map is dimmed to the others' (`calm`; each map's light measured, the third figure in `L.headMap.at`).
+- **Behind the quests** the map is a faint drawing in the card's brown, not its own colours, as on WoW Forever's Professions cards.
+- **A dungeon or raid** with a big painting in the Adventure Guide (26 of them) shows that, one picture from its heading on down,
+  brown behind the quests. Its blue or green stays in the heading, as the user asked. Onyxia's Lair, the battlegrounds and
+  WoW Forever's own have none: the bare card.
+- **Its icon** stays in the quests' column of chain icons, "You are here" on its left (the user's ask).
+- **Dim quest names** are up to 15% brighter on the card (`C.hereBright`).
+- In game 23 Dec: held, folded, scrolled; two dungeons as a preview. Found there: with "Stickied at top" off the card hid its quests
+  (`docs/agents/quirks.md`); the scroll area lies a level higher (`ListPane.lua`): seen right in game.
+- Weakest quest name, drawn from the add-on's code: 6.8:1 (Tanaris) to 8.7:1 over all 50 zones' maps; Tanaris was 2.9:1.

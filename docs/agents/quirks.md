@@ -3,10 +3,10 @@
 Learned in game or in tests while building Clean Quest Log (the oldest: `docs/history/BUILD-NOTES.md`). Add facts here.
 
 ## Frame levels and draw order (BUILD-NOTES, "The stub can't see draw order")
-`tests\wow.lua` does not render: look at the window in game after a milestone. `ns.ApplyLevels` gives every child
+`tests\wow.lua` does not render: look in game. `ns.ApplyLevels` gives every child
 frame its parent's level + 1 (`ns.SetTreeLevel`), so **sibling frames tie** and an opaque texture on one can cover the
-other. Put content frames *under* the frame that holds the art (as `F.listArea` sits under `F.listHolder`). The select
-suite has a draw-order test, `chainrows` the drawer rows'; add one for any new layered pane.
+other; a clipping frame draws whole at its own level. Put content frames *under* the frame that holds the art (as `F.listArea` sits under `F.listHolder`). The select
+suite has a draw-order test, `chainrows` the drawer rows'; add one for a new pane.
 
 ## This client (Interface 16001; BUILD-NOTES §5)
 - A child frame never draws (or takes the mouse) above its window's strata, whatever its own strata says: what must go

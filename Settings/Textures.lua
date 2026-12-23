@@ -7,17 +7,17 @@ local Logic = ns.Logic
 ----------------------------------------
 -- The picks and the sliders
 ----------------------------------------
--- The defaults are the user's (23 Dec 2026): Collections on the panels, Sandstone on the two bars, each zone's map on its
--- heading, the old scroll at the list's foot, nothing at the chain's.
+-- The defaults are the user's own (23 Dec 2026): Deep book behind the list, Collections on the other panels, Sandstone on
+-- the two bars, each zone's map on its heading, soft scrolls at the list's foot, nothing at the chain's.
 local PICKS = {
-	texList = { choices = { smooth = true, coll = true, book = true }, default = "coll", redraw = "RenderPanelArt", always = true },
+	texList = { choices = { smooth = true, coll = true, book = true }, default = "book", redraw = "RenderPanelArt", always = true },
 	texChain = { choices = { smooth = true, coll = true, book = true }, default = "coll", redraw = "RenderPanelArt", always = true },
 	texPlate = { choices = { smooth = true, coll = true, book = true }, default = "coll", redraw = "RenderPanelArt", always = true },
 	texHeads = { choices = { line = true, map = true }, default = "map", redraw = "RenderList" },
 	texTitle = { choices = { now = true, coll = true, sand = true }, default = "sand", redraw = "RenderBars", always = true },
 	texPath = { choices = { coll = true, sand = true }, default = "sand", redraw = "RenderBars", always = true },
 	footList = { choices = { none = true, scroll = true, roll = true, web = true, leaf = true, curl = true, fine = true,
-		carve = true }, default = "scroll", redraw = "RenderPanelArt", always = true },
+		carve = true }, default = "roll", redraw = "RenderPanelArt", always = true },
 	footListFinish = { choices = { sunk = true, raised = true, flat = true }, default = "sunk", redraw = "RenderPanelArt", always = true },
 	footListShade = { choices = { nat = true, dark = true, gold = true, pale = true }, default = "nat", redraw = "RenderPanelArt",
 		always = true },
@@ -37,10 +37,10 @@ local PICKS = {
 		redraw = "RenderPanelArt", always = true },
 }
 
--- In percent. chooseStrong: the box round "Choose 1 of 2" on a quest's rewards; 100 is as it was before it had a slider.
+-- In percent. chooseStrong: the box round "Choose 1 of 2" on a quest's rewards; 100 is as it was before it had a slider, 110 the default.
 local NUMS = {
 	texListStrong = { min = 10, max = 100, step = 5, default = 100, redraw = "RenderPanelArt" },
-	texListDark = { min = 0, max = 60, step = 5, default = 20, redraw = "RenderPanelArt" },
+	texListDark = { min = 0, max = 60, step = 5, default = 15, redraw = "RenderPanelArt" },
 	texChainStrong = { min = 10, max = 100, step = 5, default = 100, redraw = "RenderPanelArt" },
 	texChainDark = { min = 0, max = 60, step = 5, default = 20, redraw = "RenderPanelArt" },
 	texPlateStrong = { min = 10, max = 100, step = 5, default = 100, redraw = "RenderPanelArt" },
@@ -50,9 +50,9 @@ local NUMS = {
 	texTitleDark = { min = 0, max = 60, step = 5, default = 15, redraw = "RenderBars" },
 	texPathStrong = { min = 10, max = 100, step = 5, default = 100, redraw = "RenderBars" },
 	texPathDark = { min = 0, max = 60, step = 5, default = 20, redraw = "RenderBars" },
-	footListStrong = { min = 10, max = 100, step = 5, default = 100, redraw = "RenderPanelArt" },
+	footListStrong = { min = 10, max = 100, step = 5, default = 40, redraw = "RenderPanelArt" },
 	footChainStrong = { min = 10, max = 100, step = 5, default = 100, redraw = "RenderPanelArt" },
-	chooseStrong = { min = 0, max = 300, step = 10, default = 100, redraw = "RenderChooseBox" },
+	chooseStrong = { min = 0, max = 300, step = 10, default = 110, redraw = "RenderChooseBox" },
 }
 
 local getter, setter, number, setNumber = ns.AddSettings(PICKS, NUMS)

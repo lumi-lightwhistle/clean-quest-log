@@ -10,21 +10,51 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L481 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L503 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_here.lua (439 lines, 12 tests)
+### tests/test_headplace.lua (272 lines, 13 tests)
+headplace (round 46, 23 Dec 2026, docs/decisions/panel-texture.md): a dungeon's, a raid's or a battleground's heading: which it is, its own painting and
+  picture, its kind's colour over the right side only, its icon before the count (UI/List/HeadPlace.lua, HeadMap.lua, HeadRules.lua; L.headPlace).
+- L64 which it is: a listed place as listed, any other by its quests' tags
+- L72 the list's raids are the add-on's raids; every picture is there, no brighter than the game can draw
+- L94 every zone's slice lies whole inside its map, as wide as a heading
+- L105 a fade under a fade: neither stronger than the heading's own coming in nor before its picture's left
+- L116 a dungeon, a raid and a battleground each wear their own painting, colour and icon; a zone its map and no icon
+- L138 its two thin lines are in its kind's colour, a zone's in the list's gold; its colour less shaded under the count
+- L171 a battleground's icon is your own side's PvP badge, neither side's before you have one
+- L179 the colour lies over the painting's right side only, clear where it starts, and on to the heading's end
+- L195 the icon stands in the quests' column of chain icons, whatever the count
+- L220 a client without the big portals: the small ones, else the map's
+- L230 your zone's: the icon in its own column on its colour, 'You are here' before it
+- L242 a dungeon not in the list: the game's plain painting, green if its quests say raid; one that is no such place: a map
+- L253 a heading's row as a quest, or with Thin line, keeps neither painting nor icon; a zone's map after it is in colour
+
+### tests/test_here.lua (545 lines, 14 tests)
 here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the zone the player stands in, as the game names it (never the docked map's), goes
   first, town before zone, held as a panel at the list's top while the rest scrolls under it; a place with nothing to list says so, on...
-- L43 the order: the headings where you stand first, town before zone, the rest in the log's order
-- L73 no quests where you stand: its heading says so, on Ready too, not while searching
-- L100 on Ready, none of yours ready: the card stays, with how many are in progress; nothing ready at all says that
-- L140 in the window, on Ready with nothing ready here: the card held or scrolling, its line whole; the pin takes it away
-- L165 in the window: your zone held at the top, its name gold, 'You are here'; the rest scrolls under it
-- L224 your card's first heading and its folded last fill it: their maps cut to its round corners, no lines of their own
-- L277 crossing into another zone with the window open: the list moves at once; shut, at the next opening
-- L290 too tall to hold: your zone goes first and scrolls with the rest
-- L320 a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it
-- L349 the settings: both off by default (the log's order, nothing held); on, your zone first; off again, at once
-- L367 stickied at top, off: no panel; your zone is the list's first block, its card scrolls with it
-- L407 the header's button: the map pin between Ready and the fold button; a click turns your zone first off and on
+- L72 the order: the headings where you stand first, town before zone, the rest in the log's order
+- L102 no quests where you stand: its heading says so, on Ready too, not while searching
+- L129 on Ready, none of yours ready: the card stays, with how many are in progress; nothing ready at all says that
+- L169 in the window, on Ready with nothing ready here: the card held or scrolling, its line whole; the pin takes it away
+- L194 in the window: your zone held at the top, its name gold, 'You are here'; the rest scrolls under it
+- L251 the scroll bar: midway from your card to the frame, its track one gap clear of the card and of the list's foot
+- L276 the card and its drawing take the look's colours; a dim quest's name is a little brighter on it, never past full
+- L320 your card's first heading and its folded last fill it: their maps cut to its round corners, no lines of their own
+- L375 crossing into another zone with the window open: the list moves at once; shut, at the next opening
+- L388 too tall to hold: your zone goes first and scrolls with the rest
+- L418 a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it
+- L447 the settings: both on by default, one turned off by hand kept; off, the log's order; on again, at once
+- L469 stickied at top, off: no panel; your zone is the list's first block, its card scrolls with it
+- L513 the header's button: the map pin between Ready and the fold button; a click turns your zone first off and on
+
+### tests/test_heremap.lua (233 lines, 7 tests)
+heremap (rounds 46 and 53, the user's picks "4" and "5b", 23 Dec 2026, docs/decisions/zone-first.md): your zone's card with its heading's picture carried on
+  down behind its quests, drawn in the card's brown and fading, held or scrolling: a zone's map, a dungeon's big painting; its colours stay...
+- L72 the zone's map goes on where its heading's slice ends: one picture, there in brown, fading
+- L110 no zone's map brighter than another on your card, however light it is
+- L123 no further than the approved picture's reach, nor to the map's torn edge
+- L135 your card's map starts higher, so what it was picked for lies under the tag, folded too; any other zone's, where it was picked
+- L148 each heading's in a card ends at the next one's; folded, or with no picture, none
+- L170 a dungeon's big painting is one picture from its heading on down, there in brown; its colour in the heading alone
+- L218 it follows the strength picked and the pointer on its heading
 
 ### tests/test_ideas.lua (359 lines, 10 tests)
 ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the toolbar
@@ -81,39 +111,3 @@ lean: what a show and a render skip when nothing they draw changed (lean-down SP
 - L419 an XP tick, then the window shut before the frame's pass: the next show has the XP
 - L441 login walks the window's layers once, and a second walk would change nothing
 - L454 an atlas is asked of the client once per name, with the same answers
-
-### tests/test_light.lua (1192 lines, 32 tests)
-light (round 44 part 5, the user's picks, 22 Dec 2026; one look for every ping, 23 Dec 2026: docs/decisions/map-light.md): the map highlight
-  (UI/Frame/MapLight.lua, MapLamp.lua, MapShade.lua, MapGo.lua, MapSmall.lua, MapBack.lua, UI/Drawer/Map/LightRules.lua, UI/Page/PageLamp.lua; its rings:...
-- L31 the darkness: clear round a place, whole from the outer ring on, once everywhere, few pieces
-- L61 the label: under what it names, over it at the map's foot, whole on the map and clear of the chain panel
-- L72 a clicked place's light: whole for 1 s, then gone over another, slowly at both ends
-- L210 the turn-in pointed at: the map darker but round them, a grey mark ringed, the game's box of words; left: gone
-- L266 a quest that can be handed in: the gold mark and ring, its note green
-- L280 a goal pointed at: all its places lit, a ring round each, under one label; its row's light at 45 %
-- L303 zoomed: the label by what is in view; out of view, the small map; the map can't show it at all: today's tooltip
-- L326 from one line to the next: the map stays dark, one clear spot closes as the next opens, the name slides over
-- L381 a click on the turn-in: its ring once more; dark for 1 s, gone over another; their mark stays till the page closes
-- L464 a click on a goal: its rings close in once more, then its light goes; the same again: from the start
-- L489 the clicked line keeps a light behind it, fading with the map's; the page drawn again: in its new place; gone: none
-- L528 a goal or the turn-in in another zone: the small map; a click turns the map there; Back to the zone it was
-- L612 the map turned away by the user: the light goes at once, the map stays theirs; a moment of the game's own is none
-- L645 a turn-in in another zone than the quest's, the map turned on by the user: not turned back to the quest's either
-- L666 the map not there in time: the click let go; no light out of the blue when it comes
-- L680 the map moved or zoomed meanwhile: let go at once, quickly out; the game settling its view first doesn't count
-- L714 zoomed out of their view: a click shows the map whole again, them on it
-- L743 in combat: a place on the map shown works; one the map must turn to does nothing, then or after, and says so
-- L784 a person in a zone with no known map: the tooltip says where; a click goes nowhere
-- L799 the page drawn again under the pointer: the light stays, no ring twice; its name gone or moved away: left, no ghost
-- L836 the turn-in's mark pointed at lights as their name does; not where Questie's own icon already says it
-- L864 under the open chain panel: the small map; a click on a step's person shuts it, the step stays on the page
-- L906 a step of the chain picked: whom it is about lit once, no line of the page; your own step: nothing
-- L943 the chain beside them stays open, zoomed away from them too; the turn-in's click always shuts it
-- L984 a page sliding in or out: nothing of the page's line; nor does a click on it
-- L1026 the same quest asked for again (a tracker click), or ready meanwhile: its mark stays, gold once it can be handed in
-- L1042 in combat, more: zoomed away from them, nothing; a map owed from opening the quest is off once they are lit
-- L1067 the button back to the whole world: named as the path over the map names it
-- L1080 the button back: clear of the open chain panel; used early, the light goes at once; gone with the window
-- L1123 the small map's explored areas over its art, each on its own layer; other zones' tiles used again: on theirs
-- L1157 a step's note
-- L1168 the button back wears the look's colours, live

@@ -17,17 +17,18 @@ It replaces round 45's textures (22 Dec; "What it replaced" below).
 ## The picks (23 Dec 2026)
 "allow all of them to be options", "add it all as like settings and configurability", "a high degree of quality so the user
 knows exactly what it is they're changing there and what things reflect what". Each part has its own settings and none
-follows another:
+follows another (to begin with: the user's own settings, `settings.md`, 23 Dec):
 
 | Part | Choices | To begin with | Sliders |
 |---|---|---|---|
-| Quest list, Quest chain, Rewards | Smooth, Collections, Deep book | Collections | Strength 100, Darker 20 |
+| Quest list | Smooth, Collections, Deep book | Deep book | Strength 100, Darker 15 |
+| Quest chain, Rewards | the same | Collections | Strength 100, Darker 20 |
 | Zone headings | Thin line, Zone map | Zone map | Strength 90 |
-| Foot of the list | Nothing, Old scroll, Scrolls, Cobwebs, Leaves, Hooks, Thin curls, Carved | Old scroll, Pressed in, Natural | Strength 100 |
+| Foot of the list | Nothing, Old scroll, Scrolls, Cobwebs, Leaves, Hooks, Thin curls, Carved | Scrolls, Pressed in, Natural | Strength 40 |
 | Foot of the chain | the same | Nothing | Strength 100 |
 | Title bar | Plain, Collections, Sandstone | Sandstone | Strength 100, Darker 15 |
 | Path and tabs | Collections, Sandstone | Sandstone | Strength 100, Darker 20 |
-| Reward choice box ("Choose 1 of 2") | none: its strength only, 0 to 300% | 100%: exactly as it was | Strength |
+| Reward choice box ("Choose 1 of 2") | none: its strength only, 0 to 300% | 110% (100% is as it was) | Strength |
 
 - A foot's picture sits Pressed in, Raised or Flat, in Natural, Dark, Gold or Pale; the cobwebs keep a pair of their own
   (Flat, Pale to begin with), the others share one.
@@ -50,9 +51,56 @@ follows another:
 - **Under rows the art's light parts quieten and its dark ones stay** (`Logic.FootTones`, `under`): a word is never eaten.
 - **A picked foot picture on the chain makes the panel taller** (`ns.ChainFootRoom`): that panel is as high as its steps, so
   the picture would lie behind them. With Nothing its height is as before.
-- A heading's map is the zone's own, what you have explored on it over the base (`ns.MapFiles`); a dungeon's is its
-  entrance's zone's. A heading with no map (a class, a profession) keeps the thin line.
+- A heading's map is the zone's own, what you have explored on it over the base (`ns.MapFiles`). A heading with no map (a class, a profession) keeps the thin line.
 - The title bar's stone is a frame of its own over the frame's opaque strip, under the buttons (`F.titleArt`).
+
+## Dungeon, raid and battleground headings (23 Dec 2026)
+Part of Zone headings' "Zone map" (Thin line leaves them out too). Picked from pictures drawn over the real list:
+- "I really like the ... instance icon and then the blue tint, and the same thing for the raid ... if the raid one should be
+  green to kind of match its raid icon instead, and whether that should be the legend." So: blue a dungeon, green a raid,
+  red a battleground, each with its icon before the count.
+- "don't have the green and blue gradients be on the left-hand side, but instead just have the remaining bit be the artwork.
+  And the right-hand side is where we have the color gradients fading over it".
+- The widest view of the painting of three: "it's easier to discern the dungeon to people that know the art".
+- A battleground's icon: your own side's PvP badge, as beside your portrait. "I like kind of sticking to some of the things
+  that people know." Not picked: the quest log's swords, both sides' crests, emblems, flags.
+
+Built: which place a heading is `UI/List/HeadPlace.lua` (the area's name in the client's language, else where Questie files
+its quests), the drawing `HeadMap.lua`, the pictures by area `L.headPlace.at`.
+- The paintings are the game's own journal's (`Interface/EncounterJournal/UI-EJ-DUNGEONBUTTON-*`), from the player's disk.
+  Those too dark or not there are small copies in `Media/PlaceArt`: the four battlegrounds, Dalaran, Lordaeron, the Hall of
+  Thanes, the Wetlands excavation. A new dungeon with neither: the journal's plain painting, its colour and icon.
+- Each slice was picked by eye (round 51, below). An unlisted place is green once a quest there is tagged Raid.
+- The icons stand in the quests' column of chain icons, the count over the tick boxes ("in line with the column ... remove
+  the glow from it and increase the size a tad"): the quest log's own double-size portals (`questlog-questtypeicon-*-2x`).
+  The map's ("Dungeon", "Raid"), used first, have a gold glow and centre in the game.
+- On your zone's card: its big painting, the icon in its column (round 53, `zone-first.md`).
+
+## Their colours, more pop (23 Dec 2026)
+The user, of their list: "for the gradient, are you able to make like the blue a bit more, with a slight bit more pop, just to
+help differentiate itself". Measured there: a slate blue, 40 to 45% colour, gone nearly black at the frame, among zone maps of 55 to
+75%. Shown on one list: 1 richer, 2 brighter, 3 coloured lines, 4 both, 5 the painting tinted too (Molten Core's lava went green).
+Picked: "I like number 3, the colored lines, yes, but for the current zone that you're in bit, I don't like how the color
+bleeds into the area below. Is it possible to just maintain that to the header section?"
+- Richer blue, green and red (`L.headPlace.tint`), less shade under the count (`dark`), and the heading's two thin lines in its
+  kind's colour (`line`), so it shows from the name on. A zone's stay the list's gold. The count 5.5:1 or better.
+- In your zone's card the colour stays in the heading; the picture goes on down in brown (`zone-first.md`).
+- In game 23 Dec: dungeons' headings blue with blue lines. Not seen there: a raid, a battleground.
+
+## The most iconic slice of each (round 51, 23 Dec 2026)
+The user: "try and get like the most iconic part of each of those, rather than the random kind of like snippets ... I'm not
+saying to scale up images ... or scale images down ... a different slice, which is a wee bit more representative"; perfect
+already: "the Blackrock Spire. You can see like the orc's face". Shown all 92 places, today's beside a new one, as the
+add-on draws them: "I think a lot of these are great. go with all of these changes."
+- All 50 zones have a picked slice (`L.headMap.at`, each with what it shows), its landmark 60 to 85% across, a place's name
+  whole where it fits. 12 paintings moved up or down; 5 strips cut anew. 17 stay: they were the best already.
+- Darkspear Islands, WoW Forever's battleground, has a strip: the gate and tusks of its loading screen (8423398).
+- Strips are cut 2000 x 500 from a loading screen, 256 x 64 from a battleground's `ToastBG`. Top left: Dalaran 900, 520;
+  Lordaeron 800, 480; Thanes 496, 560; Wetlands 665, 600; Darkspear 380, 650; Warsong 0, 8; Arathi 0, 20; Alterac 0, 0.
+- In your zone's card the map starts 45 px higher (`zone-first.md`).
+- Nothing iconic there: The Stockade, Uldaman, Razorfen Kraul; the seven new places with only the journal's plain painting.
+- Not picked: Warsong Gulch as the orc's face on its own map, which fits only at half size.
+- Where a character hasn't been, the game's map is bare, so the landmark shows once it is found.
 
 ## Settings > Textures (the page's overhaul)
 - At its top a small picture of the two windows, each part in what it wears now; pick a part there or by its name (what it

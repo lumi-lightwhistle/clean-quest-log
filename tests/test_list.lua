@@ -173,11 +173,11 @@ T.test("moves, where each row lies, the first in view, and the reveal", function
 	T.eq(L.Move(rows, order[1], -1), order[1], "clamped at the top")
 	T.eq(L.Move(rows, order[1], 1), order[2])
 	T.eq(L.Move(rows, order[#order], 1), order[#order], "clamped at the end")
-	-- a zone's heading 20 high with 6 over it and 4 under it, a quest's row 18, 8 over the first
-	local G, z, q = { h = 20, above = 6, below = 4 }, { kind = "zone" }, { kind = "quest" }
+	-- a zone's heading 20 high with 6 over it after a folded one, 5 after a quest and 4 under it, a quest's row 18, 8 over the first
+	local G, z, q = { h = 20, above = 6, after = 5, below = 4 }, { kind = "zone" }, { kind = "quest" }
 	local tops, foot = L.RowTops({ z, q, q, z, q, { kind = "none" } }, G, 18, 8, 0, 0)
-	T.same(tops, { 8, 32, 50, 74, 98, 116 }, "room over every heading but the first, and under each")
-	T.eq(foot, 134, "the last one's end")
+	T.same(tops, { 8, 32, 50, 73, 97, 115 }, "room over every heading but the first, and under each")
+	T.eq(foot, 133, "the last one's end")
 	tops = L.RowTops({ z, q, z, q }, G, 18, 8, 2, 3)
 	T.same(tops, { 8, 32, 53, 77 }, "after your zone's block, its line's own room instead")
 	T.same(L.RowTops({ z, z, q }, G, 18, 8, 0, 0), { 8, 34, 58 }, "a folded zone: only the next one's room")
@@ -252,7 +252,12 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 		T.near(g[2].a, a[2], 1e-6, what .. ": and at the foot")
 		T.same({ g[3].r, g[3].g, g[3].b, g[2].r, g[2].g, g[2].b }, { top[1], top[2], top[3], foot[1], foot[2], foot[3] },
 			what .. ": its colours")
-		T.same({ WOW.AbsRect(t) }, { WOW.AbsRect(t:GetParent()) }, what .. ": the whole band, edge to edge")
+		local l, top1, r, foot1 = WOW.AbsRect(t)
+		local _, rowTop, _, rowFoot = WOW.AbsRect(t:GetParent())
+		local listL, _, listR = WOW.AbsRect(ns.F.list)
+		T.same({ top1, foot1 }, { rowTop, rowFoot }, what .. ": as high as its row")
+		T.near(l, listL, 1e-6, what .. ": from the list's side")
+		T.near(r, listR, 1e-6, what .. ": to its other, under the bar's lane too")
 	end
 	local quests, zones, pick = 0, 0, nil
 	for _, row in ipairs(ns.F.rows) do
@@ -286,6 +291,34 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 	local a = select(4, pick.hover:GetVertexColor())
 	T.near(a, (A.hot[1] + A.hot[2]) / 2, 1e-9, "a client without gradients: a flat light, never solid")
 	WOW.RunScript(pick, "OnLeave")
+end)
+
+-- The user, 23 Dec 2026, of the light under a lone quest: "spacing left, right, up, down, spacing between it and its zone
+-- header, and the zone that comes below it"; picked "2, Even": it had 5 px over it, 9 under it, 6 between two folded zones.
+T.test("8 px bare everywhere: between two zones' maps, from a map to a quest's light, from a light to the next map", function()
+	T.MockLog()
+	local ns = T.Load()
+	ns.cdb.closed = { ["Alterac Valley"] = true, ["Azshara"] = true }
+	ns.Show()
+	WOW.RunTimers()
+	local L, seen, last = ns.Layout, {}, nil
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() then
+			seen[row.idx] = row
+		end
+	end
+	local pairs2 = {}
+	for i = 1, #seen do
+		local zone = seen[i].data.kind == "zone"
+		local b, over = T.box(ns, seen[i], ns.F.list), zone and L.headMap.over or 0
+		if last then
+			local what = (last.zone and "map" or "light") .. " to " .. (zone and "map" or "light")
+			pairs2[what] = true
+			T.near(b.y - over - last.foot, what == "light to light" and 0 or ns.Px(8), 0.01, what)
+		end
+		last = { zone = zone, foot = b.y + b.h + over }
+	end
+	T.same(pairs2, { ["map to map"] = true, ["map to light"] = true, ["light to map"] = true, ["light to light"] = true }, "each seen")
 end)
 
 T.test("a row emptied under the pointer (a search) comes back at rest: its own colours, the picked quest's light", function()

@@ -228,6 +228,7 @@ T.test("the XP bar: dividers a twentieth of the full bar apart, fewer when narro
 		local L = ns.Layout
 		local full = L.xpf.fill.bw
 		local step = full / 20
+		ns.SetXPDividers("posts")
 		local p = posts(ns)
 		T.eq(#p, 19, "shown: nineteen, a twentieth apart")
 		for i, x in ipairs(p) do

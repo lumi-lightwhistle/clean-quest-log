@@ -65,13 +65,15 @@ ns.C = {
 	thumb = hex("6d5a38"),
 	-- A complete quest's title: Clean Quest Tracker's "Finished quests" colour (the game's green)
 	done = hex("1aff1a"),
-	-- Your zone (rounds 41 and 47, UI/List/HereArt.lua; the user's picks, 21-22 Dec 2026): its name gold, "You are here"
-	-- soft, the line round its card, tag and button gold; the card's own light; the lit button's dark ground. Alphas: L.here.
+	-- Your zone (rounds 41, 47 and 53, UI/List/HereArt.lua; the user's picks, 21-23 Dec 2026): its name gold, "You are here"
+	-- soft, the line round its button gold; the thin light round its card; the lit button's dark ground (alphas: L.here).
+	-- hereBright: how much brighter a dim quest's name is on the card, never past full.
 	hereName = hex("ffd100"),
 	hereNote = hex("d8c9a2"),
 	hereEdge = hex("e4b868"),
-	hereCard = { 1, 0.98, 0.94 },
+	hereCard = { 1, 0.88, 0.68 },
 	hereLit = hex("15120c"),
+	hereBright = 1.15,
 	lightBright = 1.25,
 
 ----------------------------------------

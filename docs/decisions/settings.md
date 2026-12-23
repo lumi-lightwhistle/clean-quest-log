@@ -97,5 +97,24 @@ group are gone; `db.mapList` is cleared at load (`Settings/Settings.lua` migrate
 
 ## Your zone first (21 Dec 2026, round 41)
 Quest list page, a new Order group: "Show my current zone first" and "Stickied at top" (off, the panel scrolls away
-with the list; greyed while the first is off); both off by default (the user, 21 Dec: `zone-first.md`). The list header's map pin flips the first. The
+with the list; greyed while the first is off); both on by default since 23 Dec (below). The list header's map pin flips the first. The
 user's words and the rest: `zone-first.md`.
+
+## The user's own settings are everyone's first (23 Dec 2026)
+The user: "Can you make my current settings in the game the default for everyone? First time loading this add-on. Such as
+the strength, my quest list. And all that such." Their save was read and each setting that differed became the default:
+
+| Setting | Was | Now |
+|---|---|---|
+| Show my current zone first, Stickied at top | off | on |
+| XP bar, Dividers | Bronze posts | Hairlines |
+| Quest chain, XP on each step | on | off |
+| Quest list's background | Collections, Darker 20 | Deep book, Darker 15 |
+| Foot of the list | Old scroll, Strength 100 | Scrolls, Strength 40 |
+| Reward choice box | 100% | 110% |
+
+- Checked with that save against an empty one: 58 settings, none different. The rest already were as they have them.
+- What a player set by hand stays: a switch and a choice are saved as picked. XP on each step was always written down, so an
+  older save keeps it. A slider left on its old default was never saved, so it moves to the new one.
+- Not carried over, being answers and not settings: the map icons' first question, help tips seen, the window's place.
+- Reset to defaults gives these too.

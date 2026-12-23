@@ -59,7 +59,7 @@ chainpanel (round 44 part 2, the approved picture, docs/decisions/chain-panel.md
 - L485 reward icons take the game's modified click (Shift links, Ctrl tries on); an item not loaded yet is asked for
 - L519 the game's swirl by a dungeon's place and a raid's, 1.4 x its box; the group icon for an elite
 
-### tests/test_chainrows.lua (734 lines, 20 tests)
+### tests/test_chainrows.lua (739 lines, 20 tests)
 chainrows (round 44 part 2, the approved picture, docs/decisions/chain-panel.md): the chain panel's steps by place: where the title, tabs, places, rows, beads
   and rail go, their colours and hovers, the second line, the party and XP, the settings for them, picking a step or a place, and...
 - L54 the panel as drawn in the approved picture: title band, Steps | Rewards, places, rows, beads
@@ -71,17 +71,17 @@ chainrows (round 44 part 2, the approved picture, docs/decisions/chain-panel.md)
 - L253 the whole chain, scrolled to your step whenever it comes into view; an ordinary redraw leaves the scroll
 - L287 scrolling: the panel at the map's height, the slim hover bar, its drag, the wheel, the soft ends
 - L359 the party on each step: CQT's icon and a count by the title, the names under the pointer
-- L407 the step XP setting: on by default; off, no icon or number, the title runs to the edge; saved
-- L429 which rows have the second line, and what it says (the settings Show it on and Step detail)
-- L460 the text the lines are measured in is never seen, a live colour change after it too
-- L470 a long line: yours and the picked one's wrap to two, the others stay on one; the rows under move down
-- L484 a pick is kept in view, clear of the soft ends; the same pick drawn again keeps the scroll
-- L521 each pick through ns.SetPick: a click lets the zone go; new rows, the step only
-- L544 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
-- L565 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
-- L599 the selected quest leaving the log while a step is picked lets the pick go
-- L609 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
-- L699 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
+- L407 the step XP setting: off by default, no icon or number, the title runs to the edge; on, the next step's; saved
+- L434 which rows have the second line, and what it says (the settings Show it on and Step detail)
+- L465 the text the lines are measured in is never seen, a live colour change after it too
+- L475 a long line: yours and the picked one's wrap to two, the others stay on one; the rows under move down
+- L489 a pick is kept in view, clear of the soft ends; the same pick drawn again keeps the scroll
+- L526 each pick through ns.SetPick: a click lets the zone go; new rows, the step only
+- L549 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
+- L570 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
+- L604 the selected quest leaving the log while a step is picked lets the pick go
+- L614 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
+- L704 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
 
 ### tests/test_check.lua (111 lines, 9 tests)
 check: /cql check and /cql check <questID> run without errors offline, print their sections, and report the window and the anchors in pixels from the stand-in's

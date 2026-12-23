@@ -43,13 +43,15 @@ local function cutName(fs, name, room)
 	fs:SetWidth(U(w + 0.1))
 end
 
--- A quest row's words in its colours, `k` times as bright (under the pointer): the title and its tag, and the level, a
--- little fainter unless it alone says the quest's colour (the look's "Quest names" part: ns.QuestLevelAlone).
+-- A quest row's words in its colours, `k` times as bright (under the pointer; at rest a dim one on your zone's card a little,
+-- C.hereBright: round 53): the title and its tag, and the level, a little fainter unless it alone says the quest's colour
+-- (the look's "Quest names" part: ns.QuestLevelAlone).
 local function titleRGB(row, q, k)
-	local function lit(v)
-		return min(1, v * (k or 1))
-	end
 	local r, g, b = ns.QuestTitleRGB(q)
+	k = k or row.mine and max(1, min(C.hereBright, 1 / max(r, g, b, 0.01))) or 1
+	local function lit(v)
+		return min(1, v * k)
+	end
 	row.title:SetTextColor(lit(r), lit(g), lit(b))
 	row.tag:SetTextColor(lit(r), lit(g), lit(b))
 	local a = L.quest.level.a
@@ -73,7 +75,7 @@ local function makeRow(area)
 	row.name = ns.Text(row, L.row.font, C.zone)
 	row.name:SetPoint("LEFT", row, "LEFT", U(L.zone.x), 0)
 	row.count = ns.Text(row, L.zone.countFont, C.count)
-	row.count:SetPoint("RIGHT", row, "RIGHT", -U(L.zone.padR), 0)
+	row.count:SetPoint("CENTER", row, "RIGHT", -U(L.quest.padR + L.quest.box.w / 2), 0) -- over the quests' tick boxes
 	K.MakeHeading(row) -- its arrow, and the line from the name to the count
 	-- quest row parts: the left slot holds the game's quest icon, the row's end its tick box (UI/List/RowFocus.lua), the
 	-- level right after the icon and the title right after that; the chain icon sits before the box; a complete quest shows by
@@ -239,21 +241,23 @@ local function memoSame(row, keys, ...)
 end
 K.MemoSame = memoSame
 
--- The record, the selection, the focus, the settings, the width, the scale and the party pill's count and names.
-local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "k", "isF", "party" }
+-- The record, the selection, the focus, the settings, the width, the scale, the party pill's count and names, and whether it
+-- is on your zone's card.
+local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "k", "isF", "party", "mine" }
 
 -- One quest row: the quest icon, the level ("[59D]"), the title (cut with "..."; a ready quest's
 -- " (Complete)" after it, always whole), then from the right: the tick box, the right text, the type icons, the chain and
 -- the party pill, 4 apart (placeRight, RowParty.lua); the picked quest's row softly lit. The list never shows a quest's XP
 -- (decisions/list.md, 17 Dec 2026).
-local function fillQuest(row, q, rowW)
+local function fillQuest(row, q, rowW, mine)
 	local chainOn = ns.Questie and ns.Questie.HasChain(q.id) or false
 	local isSel = q.id == ns.S.sel
 	local isF = ns.FocusedQuest() == q.id
 	local pt = ns.Party.ListEntry(q.id)
-	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, L.k, isF, pt and pt.key or false) then
+	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, L.k, isF, pt and pt.key or false, mine or false) then
 		return
 	end
+	row.mine = mine
 	K.FillFocus(row, q, isF)
 	row.chain:SetShown(chainOn)
 	local name, tag = fillTitle(row, q)

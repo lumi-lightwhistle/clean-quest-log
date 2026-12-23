@@ -163,7 +163,7 @@ function PICTURE.heads(b, _, key, w, h)
 				end)
 				y = y + L.row.h
 			end
-			y = y + L.zone.above
+			y = y + (#z[2] > 0 and L.zone.after or L.zone.above)
 		end
 	end
 end

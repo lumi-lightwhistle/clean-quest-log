@@ -22,8 +22,8 @@ Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/m
 Decisions: `docs/decisions/header.md`.
 
 **List**: rows, selection, search, Ready, row menu. `UI/List/ListRules.lua` (pure), `ListPane.lua`,
-`ListRows.lua`, `RowArt.lua`, `ListHere.lua`, `HereArt.lua` (your zone), `RowInput.lua`, `RowFocus.lua`, `RowParty.lua`,
-`Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.MoveSelection`, `ns.SetSearch`,
+`ListRows.lua`, `RowArt.lua`, `ListHere.lua`, `HereArt.lua`, `HereMap.lua` (your zone), `RowInput.lua`, `RowFocus.lua`, `RowParty.lua`,
+`Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.SetSearch`,
 `ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.listPos`, `S.flt`,
 `cdb.closed`. Suites list, select, looks, focus, live. In game: Up / Down; fold; row menu; focus;
 party pill (`Party.fake`). Decisions: `docs/decisions/list.md`, `docs/decisions/party.md`.
@@ -83,7 +83,7 @@ Decisions: `docs/decisions/process.md`.
 Decisions: `docs/decisions/settings.md`.
 
 **Colours**: `Core/Look*.lua`, `TextureRules.lua` (pure), `Paint.lua`; `Settings/Looks.lua`, `Textures.lua`;
-`UI/Frame/Surface*.lua`, `BarArt.lua`. `ns.Paint`, `ns.Tex`. Suites colours, textures. Decisions: `docs/decisions/panel-texture.md`.
+`UI/Frame/Surface*.lua`, `BarArt.lua`. `ns.Paint`, `ns.Tex`. Suites colours, textures, headplace. In `docs/decisions/panel-texture.md`.
 
 **Settings window**: the cog or `/cql options`: Clean Quest Tracker's window, docked beside the log; its pages, rows
 and the light over the log. `UI/Options/OptionsWindow.lua`, `OptionsPages.lua` (every row), `OptionsKit.lua`,

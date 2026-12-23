@@ -93,7 +93,7 @@ local function choicesOf(Logic, part)
 		chainFoot = Logic.TEX_FOOTS })[part] or Logic.TEX_LOOKS
 end
 
-T.test("everyone starts with the picks of 23 Dec 2026, an odd save too; round 45's textures are dropped from a save", function()
+T.test("everyone starts with the user's own picks of 23 Dec 2026, an odd save too; round 45's textures are dropped from a save", function()
 	for _, db in ipairs({ {}, { texList = "torn", texTitle = 3, footList = "stone", texListDark = "much", panelArt = "horde",
 		panelArtLevel = "clear", panelArtBlur = "lot", rewardArt = "web" } }) do
 		local ns = open(db)
@@ -107,9 +107,9 @@ T.test("everyone starts with the picks of 23 Dec 2026, an odd save too; round 45
 		end
 		table.sort(got)
 		T.same(got, { "chain dark 20", "chain look coll", "chain strong 100", "chainFoot finish sunk", "chainFoot look none",
-			"chainFoot shade nat", "chainFoot strong 100", "choose strong 100", "heads look map", "heads strong 90",
-			"list dark 20", "list look coll", "list strong 100", "listFoot finish sunk", "listFoot look scroll",
-			"listFoot shade nat", "listFoot strong 100", "path dark 20", "path look sand", "path strong 100",
+			"chainFoot shade nat", "chainFoot strong 100", "choose strong 110", "heads look map", "heads strong 90",
+			"list dark 15", "list look book", "list strong 100", "listFoot finish sunk", "listFoot look roll",
+			"listFoot shade nat", "listFoot strong 40", "path dark 20", "path look sand", "path strong 100",
 			"plate dark 20", "plate look coll", "plate strong 100", "title dark 15", "title look sand", "title strong 100" })
 		for _, key in ipairs({ "panelArt", "panelArtLevel", "panelArtBlur", "rewardArt" }) do
 			T.eq(ns.db[key], nil, key .. " cleared")
@@ -222,7 +222,7 @@ end)
 -- The panels
 ----------------------------------------
 T.test("Collections, Deep book and Smooth: each on its own panel, no other changed; every picture shipped", function()
-	local ns = open({}, { page = true, rewards = true, sel = 92069 })
+	local ns = open({ texList = "coll" }, { page = true, rewards = true, sel = 92069 })
 	local all = surfaces(ns)
 	T.eq(file(all.list.tile), "TileCollections")
 	T.eq(file(all.list.shadeTop), "CornerShade")
@@ -359,7 +359,7 @@ T.test("the list's foot: whole under a short list; under a long one its light pa
 	local function foot(filter)
 		local ns = open({}, { filter = filter })
 		local s = ns.F.listSurf
-		T.eq(file(s.foot_shape1), "FootScroll")
+		T.eq(file(s.foot_shape1), "FootRoll")
 		return call(s.foot_down1, "SetGradient")[2].a, call(s.foot_up1, "SetGradient")[2].a
 	end
 	local n = 0
@@ -416,7 +416,7 @@ local function slices(row)
 	for _, t in ipairs(row.map and row.map.pool or {}) do
 		if t:IsShown() then
 			n = n + 1
-			first = first or t
+			first = first or not tostring(t:GetTexture()):find("WHITE8X8", 1, true) and t or nil -- not its shade or lines
 		end
 	end
 	return n, first
@@ -674,12 +674,12 @@ T.test("Settings: a picture clicked is on that part of the log at once, and name
 	r = pickPart(plan, "choose")
 	local s = row(ns, "Strength")
 	s.more:Click()
-	T.eq(ns.Tex("choose", "strong"), 110)
-	T.eq(r.now:GetText(), "110%")
+	T.eq(ns.Tex("choose", "strong"), 120)
+	T.eq(r.now:GetText(), "120%")
 	ns.ResetSettings()
-	T.eq(r.now:GetText(), "100%")
+	T.eq(r.now:GetText(), "110%")
 	T.eq(ns.Tex("plate", "look"), "coll")
-	T.eq(ns.Tex("listFoot", "look"), "scroll")
+	T.eq(ns.Tex("listFoot", "look"), "roll")
 	T.ok(shown(all.plate.tile), "Reset: drawn again")
 end)
 

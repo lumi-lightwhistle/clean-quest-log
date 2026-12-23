@@ -102,25 +102,17 @@ local function inset()
 	return L.ls.y - L.list.y
 end
 
--- On the list's clip (F.listHolder), not the scroll area, so it reaches the pane's top and sides; over the rows. The
--- shadow under it, below the card's own line: the first column of Media/SoftShadow, there while rows are up behind it.
+-- On the list's clip (F.listHolder), not the scroll area, so it reaches the pane's top and sides; over the rows. The shadow
+-- on the rows that go up behind it is its card's own.
 local function build()
 	local holder = F.listHolder
 	local p = CreateFrame("Frame", nil, holder)
-	p.raise = 5 -- over the area's rows, their buttons and the top fade (ns.SetTreeLevel keeps it)
+	p.raise = 6 -- over the area's rows, their buttons and the top fade (ns.SetTreeLevel keeps it)
 	p:SetFrameLevel(holder:GetFrameLevel() + p.raise)
 	p:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
 	p:EnableMouse(true) -- the rows under it take no hover or click
 	p.bg = ns.Surface(p, "BACKGROUND", -8, "list") -- the list's own surface at this place
 	p.card = K.HereCard(p)
-	local S = L.here.shadow
-	p.shadow = p:CreateTexture(nil, "BACKGROUND")
-	ns.Media(p.shadow, "SoftShadow")
-	p.shadow:SetTexCoord(0, 1 / 32, 0, 1)
-	p.shadow:SetVertexColor(0, 0, 0) -- its strength: K.PlaceCard (SetAlpha replaces a colour's own)
-	p.shadow:SetPoint("TOPLEFT", p, "BOTTOMLEFT", 0, 0)
-	p.shadow:SetPoint("TOPRIGHT", p, "BOTTOMRIGHT", 0, 0)
-	p.shadow:SetHeight(U(S.h))
 	p.rows = {}
 	ns.Paint(function()
 		for _, row in ipairs(p.rows) do
@@ -135,14 +127,14 @@ end
 -- Where every row lies, and your zone's block (`held`: its rows at the list's top): held when the setting says so
 -- (ns.ZoneHold) and its card takes at most L.here.share of the list's height; else it is the list's first block and
 -- scrolls away with it, on the same card. Sets K.held / K.heldH (rows and area units the panel takes), K.heldTops (where
--- its rows start), K.blockH (where its card ends), K.flow (it scrolls), K.scroll (the rows the pane scrolls) and their
+-- its rows start), K.mine and K.blockH (your zone's rows, held or not, and where its card ends), K.flow (it scrolls), K.scroll (the rows the pane scrolls) and their
 -- K.tops and K.foot (Logic.RowTops).
 function K.Hold(rows, held)
 	local rowH, H, mine = L.row.h, L.here, held > 0
 	local lead = mine and H.card.pad + H.padT - inset() or L.listPad.top
 	local pad = mine and (rows[held].kind == "zone" and H.padT or H.padB) or 0
 	local tops, foot = Logic.RowTops(rows, L.zone, rowH, lead, held, pad + H.below)
-	K.blockH = mine and tops[held] + K.RowH(rows[held]) + pad or 0
+	K.mine, K.blockH = held, mine and tops[held] + K.RowH(rows[held]) + pad or 0
 	local hold = mine and ns.ZoneHold() and K.blockH <= L.ls.h * H.share
 	K.flow = mine and not hold
 	K.held, K.heldH, K.heldTops, K.scroll, K.tops, K.foot = 0, 0, tops, rows, tops, foot
@@ -158,13 +150,9 @@ function K.Hold(rows, held)
 	end
 end
 
--- The card `pos` units scrolled (ListPane's placeRows): a scrolling block's, on a frame of its own under the rows; the
--- held one's shadow, in as the first row goes up behind it.
+-- The card `pos` units scrolled (ListPane's placeRows): a scrolling block's, on a frame of its own under the scroll area.
 function K.PlaceCard(pos)
 	local fl = F.hereFlow
-	if K.held > 0 then
-		F.listHeld.shadow:SetAlpha(L.here.shadow.a * math.min(1, pos / L.row.h))
-	end
 	if not K.flow then
 		if fl then
 			fl:Hide()
@@ -180,6 +168,7 @@ function K.PlaceCard(pos)
 	local h = inset() + K.blockH
 	ns.Place(fl, F.listHolder, 0, -pos, L.list.w, h)
 	K.PlaceHereCard(fl.card, h)
+	K.PlaceMaps(fl.card, ns.rows, K.mine, K.heldTops, inset(), K.blockH)
 	fl:Show()
 end
 
@@ -206,6 +195,7 @@ function K.DrawHeld()
 		K.CutArt(p.bg, 0, top + K.heldH)
 		K.PlaceHereCard(p.card, top + K.heldH)
 	end
+	K.PlaceMaps(p.card, ns.rows, n, K.heldTops, top, K.heldH)
 	local rows, rowW = ns.rows or {}, L.row.wScroll
 	for i = 1, math.max(n, #p.rows) do
 		local row = p.rows[i]

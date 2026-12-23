@@ -69,12 +69,25 @@ function ns.Media(tex, name)
 end
 
 -- An icon by name: "Dungeon" or "Raid" is the game's swirl (Interface\Minimap\<name> where the client lacks the atlas),
--- "EliteIcon" the game's group icon (none where the client lacks its atlas: no file of our own), any other name a
--- texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
+-- "DungeonMark" and "RaidMark" the quest log's own, twice as big and with no glow, "PvPBadge" your side's PvP badge, as
+-- beside your portrait (no side yet: the free-for-all one), "EliteIcon" the game's group icon (none where the client lacks
+-- its atlas: no file of our own), any other a texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
+local MARKS = { DungeonMark = "Dungeon", RaidMark = "Raid" }
 function ns.SetIcon(tex, name)
 	if name == "Dungeon" or name == "Raid" then
 		ns.Atlas(tex, name, "Interface\\Minimap\\" .. name)
 		return true
+	elseif MARKS[name] then
+		local atlas = "questlog-questtypeicon-" .. MARKS[name]:lower()
+		if not ns.Atlas(tex, atlas .. "-2x") then
+			ns.Atlas(tex, atlas, "Interface\\Minimap\\" .. MARKS[name])
+		end
+		return false
+	elseif name == "PvPBadge" then
+		local side = UnitFactionGroup and UnitFactionGroup("player")
+		tex:SetTexture("Interface\\TargetingFrame\\UI-PVP-" .. ((side == "Alliance" or side == "Horde") and side or "FFA"))
+		tex:SetTexCoord(0, 0.625, 0.008, 0.633) -- it fills 40 of the file's 64 px
+		return false
 	elseif name == "EliteIcon" then
 		if not ns.Atlas(tex, "questlog-questtypeicon-group") then
 			tex:SetTexture(nil)

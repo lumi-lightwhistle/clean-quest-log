@@ -1,13 +1,13 @@
 {
  "Login: load files + build every frame": {
   "widget": 6165,
-  "api": 166,
+  "api": 165,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 4270,
-  "api": 463,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "widget": 4557,
+  "api": 507,
+  "raised": "23 Dec 2026: a dungeon's heading draws its painting; the stub's log had no heading with art before (round 46)"
  },
  "Idle 1 s, window closed": {
   "widget": 0,
@@ -57,14 +57,14 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 1506,
-  "api": 168,
+  "widget": 1443,
+  "api": 164,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 930,
-  "api": 55,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "widget": 1091,
+  "api": 59,
+  "raised": "23 Dec 2026: the list's even gaps (docs/decisions/list-left.md): one row fewer in view, so two of the pool's rows first show a quest on the second click, not the first (that one 99 cheaper): built once"
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
   "widget": 34,
@@ -87,7 +87,7 @@
   "api": 270
  },
  "GET_ITEM_INFO_RECEIVED, window open": {
-  "widget": 350,
+  "widget": 338,
   "api": 9,
   "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
  },
@@ -106,9 +106,9 @@
   "api": 0
  },
  "Search: type 'the' (3 keystrokes)": {
-  "widget": 1774,
+  "widget": 2224,
   "api": 32,
-  "raised": "21 Dec 2026: the list down to the footer with no quest open (round 39): 26 rows drawn, not 24"
+  "raised": "23 Dec 2026: a dungeon's heading draws its painting; the stub's log had no heading with art before (round 46)"
  },
  "Search: clear": {
   "widget": 514,
@@ -116,7 +116,7 @@
   "raised": "21 Dec 2026: the list down to the footer with no quest open (round 39): 26 rows drawn, not 24"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 1463,
+  "widget": 1453,
   "api": 45,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
@@ -135,12 +135,12 @@
   "api": 0
  },
  "Relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 761,
+  "widget": 751,
   "api": 22,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Relayout 10 times (10 frames)": {
-  "widget": 7610,
+  "widget": 7510,
   "api": 220,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
@@ -199,13 +199,13 @@
  },
  "Map: login": {
   "widget": 6185,
-  "api": 171,
+  "api": 170,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: warm-up after login": {
-  "widget": 4266,
-  "api": 460,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "widget": 4553,
+  "api": 504,
+  "raised": "23 Dec 2026: a dungeon's heading draws its painting; the stub's log had no heading with art before (round 46)"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
   "widget": 1386,
@@ -218,8 +218,8 @@
   "raised": "22 Dec 2026: round 44 part 4: each frame asks whether the pointer is on the path over the docked map (docs/decisions/header.md)"
  },
  "Map: select another quest (the map follows)": {
-  "widget": 1500,
-  "api": 172,
+  "widget": 1437,
+  "api": 168,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
@@ -238,8 +238,8 @@
   "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1712,
-  "api": 99,
-  "raised": "23 Dec 2026: every ping in one look (docs/decisions/map-light.md): the quest's places lit on the map in place of the old pulse"
+  "widget": 1825,
+  "api": 96,
+  "raised": "23 Dec 2026: the list's even gaps (docs/decisions/list-left.md): one row fewer in view, so two of the pool's rows first show a quest on the second click, not the first (that one 99 cheaper): built once"
  }
 }

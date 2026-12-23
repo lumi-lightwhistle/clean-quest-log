@@ -132,10 +132,10 @@ function K.MakeLights(row)
 	for i, key in ipairs({ "sel", "hover" }) do
 		local t = row:CreateTexture(nil, "BACKGROUND", nil, i)
 		t:SetTexture(WHITE)
-		t:SetAllPoints(row)
 		t:Hide()
 		row[key] = t
 	end
+	K.FitLights(row, false) -- HereArt.lua
 	ns.Paint(function()
 		light(row.sel, L.rowLight.pick)
 	end)

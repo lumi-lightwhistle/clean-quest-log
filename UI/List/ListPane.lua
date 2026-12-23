@@ -34,7 +34,7 @@ end
 local function buildFade(holder, top)
 	local fr = CreateFrame("Frame", nil, holder)
 	fr.top = top
-	fr.raise = 4 -- over the rows (the holder's + 2) and their buttons (+ 3), under the held panel; kept by ns.SetTreeLevel
+	fr.raise = 5 -- over the rows (the holder's + 3) and their buttons (+ 4), under the held panel; kept by ns.SetTreeLevel
 	fr:SetFrameLevel(holder:GetFrameLevel() + fr.raise)
 	fr.at = fr:CreateTexture() -- where its solid end and its fading part meet (draws nothing)
 	fr.at:SetSize(1, 1)
@@ -110,9 +110,12 @@ function ns.BuildList()
 	ns.PlaceSurface(F.listSurf, L.list.w, L.list.h)
 	F.listLine = ns.InnerLine(pane, 0, 0, 0, 0.8, "OVERLAY", 7)
 	-- The scroll area: inset 4 / 2 / 4 / 0, clips its rows. A child of the surface's holder, so rows sit a level above
-	-- it (siblings would tie, and the opaque surface could draw over the rows).
+	-- it (siblings would tie, and the opaque surface could draw over the rows); over your zone's scrolling card (ListHere.lua:
+	-- the holder's + 1), as the game draws a clipping frame with all in it at that frame's own level.
 	local area = CreateFrame("Frame", nil, holder)
 	F.listArea = area
+	area.raise = 2
+	area:SetFrameLevel(holder:GetFrameLevel() + area.raise)
 	ns.Place(area, f, L.ls.x, L.ls.y, L.ls.w, L.ls.h)
 	area:SetClipsChildren(true)
 	F.rows = {}
@@ -126,10 +129,10 @@ function ns.BuildList()
 	end)
 	F.listFade = buildFade(holder)
 	F.listFadeTop = buildFade(holder, true)
-	-- The slim bar (L.lbar) on the area's right edge, in the lane the rows leave (L.thumb.w); its grip, wider than the
+	-- The slim bar (L.lbar) in from the area's right edge (L.thumb.r), in the lane the rows leave (L.thumb.w); its grip, wider than the
 	-- bar, drags the list (ns.ThumbDrag: directly, no glide).
 	local rail = CreateFrame("Frame", nil, holder) -- over the fades and your zone's card
-	rail.raise = 7 -- kept by ns.SetTreeLevel
+	rail.raise = 9 -- kept by ns.SetTreeLevel
 	rail:SetFrameLevel(holder:GetFrameLevel() + rail.raise)
 	rail:SetAllPoints(area)
 	local thumb = rail:CreateTexture(nil, "OVERLAY")
@@ -175,6 +178,14 @@ local function listPos()
 	return ns.S.listPos or 0
 end
 
+-- The scroll bar's track, from the scroll area's top: where it starts and how long it is. As clear of your held card (else
+-- of the pane's top) and of the pane's foot as that card is of all round it (the user, 23 Dec 2026): it is the list's alone.
+function K.Track()
+	local P, A, gap = L.list, L.ls, L.here.card.pad
+	local top = (K.heldH > 0 and K.heldH or P.y - A.y) + gap
+	return top, P.y + P.h - A.y - gap - top
+end
+
 -- The pooled rows where S.listPos puts them, the thumb and the fades.
 local function placeRows()
 	local tops, pos, H = K.tops or {}, listPos(), visibleH()
@@ -189,9 +200,10 @@ local function placeRows()
 	local thumb, last = F.listThumb, maxPos()
 	local on = last > 0
 	if on then
-		local th = max(L.thumb.minH, H * H / contentH())
+		local top, run = K.Track()
+		local th = max(L.thumb.minH, run * H / contentH())
 		thumb:ClearAllPoints()
-		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", 0, -U(K.heldH + min(pos / last, 1) * (H - th)))
+		thumb:SetPoint("TOPRIGHT", F.listArea, "TOPRIGHT", -U(L.thumb.r), -U(top + min(pos / last, 1) * (run - th)))
 		thumb:SetHeight(U(th))
 		thumb:Show()
 	else
@@ -224,7 +236,7 @@ local function fillRow(row, r, rowW)
 		K.FillZone(row, r)
 		K.FillMap(row, r) -- HeadMap.lua
 	elseif r.kind == "quest" then
-		K.FillQuest(row, r.q, rowW)
+		K.FillQuest(row, r.q, rowW, r.here)
 	else
 		row.none:SetText(r.text)
 	end
@@ -317,7 +329,8 @@ end
 -- The thumb's drag (ns.ThumbDrag) sets the same position, clamped to the wheel's range.
 K.ListPos, K.SetListPos = listPos, setListPos
 function K.ListRange()
-	return contentH(), visibleH(), maxPos()
+	local _, run = K.Track()
+	return contentH(), visibleH(), maxPos(), run
 end
 
 -- reveal(): scrolled so the selected row shows.

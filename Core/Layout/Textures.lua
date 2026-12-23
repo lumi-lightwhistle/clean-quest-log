@@ -50,12 +50,150 @@ L.foots = { inset = px(5), room = px(200),
 -- The map `w` wide, its slice `over` past the heading's top and foot, `dim` bright (your zone's `mineDim`). It comes in from
 -- clear at shares[1] of the heading's width to whole at shares[3] (`half` strong at shares[2]; your zone's `mine`), so the
 -- name lies on the panel; `dark`: the shade at its right end, under the count: { from the end, how strong }, then to nothing
--- (your zone's under "You are here" too). line: thin lines over and under it, `a` strong, from `from` to `to`.
+-- (your zone's, `mineDark`, under "You are here" too). line: thin lines over and under it, `a` strong, from `from` to `to`
+-- (your zone's, `mineLine`: under it alone, across the card).
 -- corner: a square round a corner of your card (its 9 px, Media/CardCorner*), cut out of the map there.
--- at: where some maps' slices start, by the client's map ID (a dungeon's: its area's), in the page's pixels of a map 1004 wide.
-L.headMap = { w = px(1004), over = px(3), dim = 0.58, mineDim = 0.7, shares = { 0.3, 0.46, 0.66 }, half = 0.257,
-	mine = { 0.28, 0.42, 0.62 }, dark = { { 0, 0.72 }, { px(96), 0 } },
-	mineDark = { { 0, 0.8 }, { px(90), 0.8 }, { px(190), 0.55 }, { px(290), 0 } },
-	line = { h = px(1.8), a = 0.28, from = 0.24, to = 0.62 }, corner = px(10), px = 1004,
-	at = { [1427] = { 240, 184 }, [1448] = { 100, 208 }, [1449] = { 200, 240 }, [1451] = { 20, 262 }, [1452] = { 395, 452 },
-		[2482] = { 370, 474 }, [1583] = { 300, 442 }, [1584] = { 215, 512 } } }
+-- Your zone's (round 53, the user's pick "5b", 23 Dec 2026): a map lighter than `calm` (of 255, where your card shows it) is
+-- dimmed to that; `light`: one not listed below. Down the card, behind its quests, it is `drawn` in the card's own brown, `a`
+-- strong, `lit` bright, fading: to `down` under a heading at most, never the map's `torn` foot, as if to `hold` where the card
+-- ends sooner; none in less than `least`; `lift` the sublevels it lies over a heading's.
+-- at: L.headMap.at, below; `mineUp` higher in your card, so what it was picked for lies just under "You are here".
+L.headMap = { w = px(1004), over = px(3), dim = 0.58, mineDim = 0.72, calm = 69, light = 115, shares = { 0.3, 0.46, 0.66 },
+	half = 0.257, mine = { 0.22, 0.365, 0.66 }, dark = { { 0, 0.72 }, { px(96), 0 } },
+	mineDark = { { 0, 0.32 }, { px(170), 0.32 }, { px(210), 0.176 }, { px(290), 0 } },
+	drawn = { a = 0.42, lit = 0.62 }, down = px(300), hold = px(260), torn = 24, least = px(24), lift = 11,
+	line = { h = px(1.8), a = 0.28, from = 0.24, to = 0.62 }, mineLine = { a = 0.5, from = 0.001, to = 0.35 },
+	corner = px(10), px = 1004, mineUp = 45 }
+-- Where each map's slice starts, by the client's map ID, in the page's pixels of a map 1004 wide: every zone's picked by eye
+-- for what a player knows it by, 60 to 85% across the heading (round 51, the user, 23 Dec 2026). One not here: its middle.
+-- The third: how light the map is where your card shows it (its mean, of 255; measured on the explored maps, round 53).
+L.headMap.at = {
+	-- Eastern Kingdoms
+	[1416] = { 0, 326, 123 }, -- Alterac Mountains: Ruins of Alterac, in snow
+	[1417] = { 340, 215, 116 }, -- Arathi Highlands: Hammerfall in its crater
+	[1418] = { 315, 257, 110 }, -- Badlands: the two great mesas
+	[1419] = { 185, 354, 107 }, -- Blasted Lands: the Dark Portal
+	[1428] = { 0, 213, 86 }, -- Burning Steppes: lava by Blackrock Mountain
+	[1430] = { 60, 454, 101 }, -- Deadwind Pass: Karazhan
+	[1426] = { 158, 174, 133 }, -- Dun Morogh: Ironforge's banner
+	[1431] = { 80, 263, 128 }, -- Duskwood: the Twilight Grove
+	[1423] = { 120, 342, 95 }, -- Eastern Plaguelands: Corin's Crossing, the scar
+	[1429] = { 25, 431, 122 }, -- Elwynn Forest: Goldshire and Crystal Lake
+	[1424] = { 95, 375, 123 }, -- Hillsbrad Foothills: Southshore
+	[1425] = { 230, 468, 110 }, -- The Hinterlands: Jintha'Alor's terraces
+	[1455] = { 90, 280, 122 }, -- Ironforge: the Great Forge
+	[1432] = { 110, 290, 128 }, -- Loch Modan: the Loch
+	[1433] = { 0, 363, 124 }, -- Redridge Mountains: Lake Everstill
+	[1427] = { 60, 546, 108 }, -- Searing Gorge: Blackrock Mountain
+	[1421] = { 255, 140, 129 }, -- Silverpine Forest: Fenris Isle
+	[1453] = { 170, 331, 121 }, -- Stormwind City: Cathedral Square, the canals
+	[1434] = { 48, 498, 111 }, -- Stranglethorn Vale: the isle off Booty Bay
+	[1435] = { 305, 324, 108 }, -- Swamp of Sorrows: the sunken temple
+	[1420] = { 220, 480, 118 }, -- Tirisfal Glades: Undercity's banner
+	[1458] = { 260, 260, 126 }, -- Undercity: the ring at its heart
+	[1422] = { 290, 468, 116 }, -- Western Plaguelands: Caer Darrow in its lake
+	[1436] = { 142, 310, 143 }, -- Westfall: Sentinel Hill
+	[1437] = { 0, 195, 109 }, -- Wetlands: the marsh's many rivers
+	-- Kalimdor
+	[1440] = { 0, 315, 119 }, -- Ashenvale: Astranaar in its lake
+	[1447] = { 185, 372, 115 }, -- Azshara: the Bay of Storms
+	[1413] = { 173, 158, 127 }, -- The Barrens: the Crossroads
+	[1439] = { 0, 282, 125 }, -- Darkshore: Auberdine on the coast
+	[1457] = { 0, 505, 121 }, -- Darnassus: the Temple of the Moon
+	[1443] = { 110, 370, 119 }, -- Desolace: the Kodo Graveyard
+	[1411] = { 65, 18, 106 }, -- Durotar: Orgrimmar's banner
+	[1445] = { 275, 307, 108 }, -- Dustwallow Marsh: Theramore Isle
+	[1448] = { 100, 138, 113 }, -- Felwood: the Irontree Woods
+	[1444] = { 200, 256, 110 }, -- Feralas: Dire Maul
+	[1450] = { 150, 322, 115 }, -- Moonglade: Lake Elune'ara
+	[1412] = { 0, 224, 129 }, -- Mulgore: Thunder Bluff's banner
+	[1454] = { 75, 315, 129 }, -- Orgrimmar: the Cleft of Shadow
+	[1451] = { 50, 148, 151 }, -- Silithus: a silithid hive
+	[1442] = { 310, 288, 107 }, -- Stonetalon Mountains: Windshear Crag
+	[1446] = { 105, 170, 143 }, -- Tanaris: Gadgetzan
+	[1438] = { 150, 70, 108 }, -- Teldrassil: the great tree's boughs
+	[1441] = { 55, 330, 125 }, -- Thousand Needles: Freewind Post
+	[1456] = { 370, 172, 113 }, -- Thunder Bluff: the Elder Rise
+	[1449] = { 110, 315, 109 }, -- Un'Goro Crater: the volcano
+	[1452] = { 215, 226, 133 }, -- Winterspring: Everlook
+	-- WoW Forever's own
+	[2482] = { 340, 224, 118 }, -- Mount Hyjal: the World Tree
+	[2548] = { 65, 352, 111 }, -- Riverglades: Sunnyglade in the river's bend
+	[2652] = { 75, 500, 105 }, -- Shen'dralas: the round city
+	[2521] = { 260, 309, 114 }, -- Zephras Isle: the city and its great ring
+}
+
+----------------------------------------
+-- A dungeon's, a raid's or a battleground's heading
+----------------------------------------
+-- Its own painting, `w` wide, coming in from the panel as a map does (clear over `come` at its left), `grey` of its colour
+-- gone; over its right side, from the painting's `turn` to its end, its kind's colour (tint: 1 a dungeon, 2 a raid, 3 a
+-- battleground) on the bars' stone, on to the heading's end, `right` after the painting's (`mine`: your zone's, whose tag
+-- takes the end); its kind's icon (`size` its box) in the quests' column of chain icons, "You are here" `gap` before it.
+-- dark: its shade under the count, lighter than a map's (`mineDark`: your zone's); line: its two thin lines in its kind's
+-- colour, `a` strong (the user's pick "3", 23 Dec). mineDim: how bright your zone's colour is.
+-- big: on your zone's card the Adventure Guide's big painting instead, where there is one (round 53, 23 Dec 2026): `art` its
+-- part of its file, `k` units a pixel, at the card's right end, clear over `come` at its left, `grey` of its colour gone; one
+-- picture from the heading's top on down behind the quests, there `low` strong in the card's own brown, fading as if to `hold`.
+-- The kind's colour stays in the heading (the user, 23 Dec 2026).
+-- at: by area ID (the quest log's own heading): the kind (nil: as its quests are tagged), the picture's file (or `media`:
+-- a row of Media/PlaceArt), how far down it the slice's middle lies, how bright it is there (at most 1.4: `dim` times it
+-- stays under full); then its big painting's: the pixel down it your heading starts at, how bright it is there and behind the
+-- quests (over 1: lit that much more); `none`: listed with the dungeons (Questie), but no such place: its entrance's map.
+local function paint(k, name, y, lit, bigY, bigLit, bigLow)
+	return { k = k, file = "Interface\\EncounterJournal\\UI-EJ-DUNGEONBUTTON-" .. name, y = y, lit = lit, art = "paint",
+		big = bigY and { file = "Interface\\EncounterJournal\\UI-EJ-LOREBG-" .. name, y = bigY, lit = bigLit, low = bigLow } }
+end
+local function strip(row, k) -- (its light evened as the picture is made)
+	return { k = k, media = "PlaceArt", y = (row - 0.5) / 8, lit = 1, art = "strip" }
+end
+local none = { none = true }
+L.headPlace = { tint = { { 0.27, 0.62, 1.14 }, { 0.3, 1, 0.46 }, { 1.14, 0.29, 0.22 } },
+	line = { { 0.36, 0.68, 1 }, { 0.4, 0.92, 0.5 }, { 1, 0.38, 0.3 }, a = 0.644 }, dark = { { 0, 0.55 }, { px(96), 0 } },
+	mineDark = { { 0, 0.1 }, { px(170), 0.1 }, { px(210), 0.055 }, { px(290), 0 } }, mineDim = 0.66,
+	win = { w = px(250), right = px(94), come = px(60), turn = px(115), grey = 0.25 },
+	mine = { w = px(210), right = px(196), come = px(50), turn = px(85), grey = 0.25 },
+	icon = { size = { px(30), px(30), px(30) }, gap = px(12) },
+	big = { art = { 30, 41, 331, 253, 512, 512 }, k = px(1.05), come = px(90), hold = px(190), grey = 0.2, low = 0.5 },
+	-- a picture's own part of its file: from x, y, w x h, the file's size
+	art = { paint = { 2, 2, 170, 90, 256, 128 }, strip = { 0, 0, 256, 512, 256, 512 } },
+	plain = paint(nil, "Default", 0.75, 1.4) }
+L.headPlace.at = {
+	[2437] = paint(1, "RagefireChasm", 0.84, 1.4, 70, 1.45, 1.43),
+	[718] = paint(1, "WailingCaverns", 0.5, 1.4, 35, 0.99, 1.2),
+	[1581] = paint(1, "Deadmines", 0.47, 0.93, 20, 0.51, 0.67),
+	[209] = paint(1, "ShadowfangKeep", 0.3, 1.4, 30, 1.02, 1.49),
+	[719] = paint(1, "BlackfathomDeeps", 0.45, 1.21, 55, 0.68, 1.02),
+	[717] = paint(1, "TheStockade", 0.45, 1.4, 70, 1.45, 2),
+	[721] = paint(1, "Gnomeregan", 0.4, 1.13, 45, 0.73, 0.98),
+	[491] = paint(1, "RazorfenKraul", 0.6, 1.4, 40, 0.73, 1),
+	[796] = paint(1, "ScarletMonastery", 0.32, 1.4, 40, 0.84, 1.2),
+	[722] = paint(1, "RazorfenDowns", 0.62, 1.4, 60, 1.02, 1.38),
+	[1337] = paint(1, "Uldaman", 0.36, 1.4, 50, 0.84, 1.36),
+	[1176] = paint(1, "ZulFarrak", 0.34, 1.4, 20, 0.96, 1.22),
+	[2100] = paint(1, "Maraudon", 0.17, 0.99, 5, 0.48, 0.7),
+	[1477] = paint(1, "SunkenTemple", 0.48, 1.35, 90, 0.58, 1.04),
+	[1417] = paint(1, "SunkenTemple", 0.48, 1.35, 90, 0.58, 1.04),
+	[1584] = paint(1, "BlackrockDepths", 0.36, 1.4, 30, 0.75, 0.93),
+	[1583] = paint(1, "BlackrockSpire", 0.34, 1.4, 45, 1.09, 1.54),
+	[2017] = paint(1, "Stratholme", 0.45, 1.4, 36, 1.35, 1.68),
+	[2057] = paint(1, "Scholomance", 0.36, 1.4, 78, 1.45, 2),
+	[2557] = paint(1, "DireMaul", 0.52, 1.2, 60, 0.51, 1.08),
+	[16074] = paint(1, "Karazhan", 0.2, 0.99, 50, 1.23, 1.22),
+	[2159] = paint(2, "Onyxia", 0.34, 0.89),
+	[2717] = paint(2, "MoltenCore", 0.66, 1.02, 60, 0.84, 0.89),
+	[2677] = paint(2, "BlackwingLair", 0.4, 1.4, 25, 0.87, 1.34),
+	[1977] = paint(2, "ZulGurub", 0.5, 1.39, 60, 0.73, 0.95),
+	[3429] = paint(2, "RuinsofAhnQiraj", 0.41, 1.4, 70, 0.83, 1.31),
+	[3428] = paint(2, "TempleofAhnQiraj", 0.45, 1.11, 55, 0.95, 0.94),
+	[16076] = paint(2, "TempleofAhnQiraj", 0.45, 1.11, 55, 0.95, 0.94),
+	[3456] = paint(2, "Naxxramas", 0.32, 1.28, 40, 0.98, 1.07),
+	-- WoW Forever's own, their loading screens, and the battlegrounds, small
+	[16544] = strip(1), [16611] = strip(2), [16919] = strip(3), [16732] = strip(4),
+	[3277] = strip(5, 3), [3358] = strip(6, 3), [2597] = strip(7, 3), [16606] = strip(8, 3),
+	-- the battlegrounds' halls and the tram
+	[2917] = none, [2918] = none, [2257] = none }
+-- Its other new places, with no painting of their own yet: the game's plain one.
+for _, area in ipairs({ 16554, 16550, 16597, 16620, 16667, 16842, 16871 }) do
+	L.headPlace.at[area] = L.headPlace.plain
+end

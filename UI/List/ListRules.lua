@@ -250,14 +250,15 @@ function Logic.RowH(r, G, rowH)
 end
 
 -- Where each row starts, in units down the list, and where the last one ends: `lead` over the first; `G.above` over
--- every later heading and `G.below` under each before its first quest, but `gap` over the one after the first `n` rows (your zone's block: its line has that room).
+-- a heading after a folded one, `G.after` over one after a quest and `G.below` under each before its first quest, but `gap` over the one after the first `n` rows (your zone's block: its line has that room).
 function Logic.RowTops(rows, G, rowH, lead, n, gap)
 	local tops, y = {}, lead
 	for i, r in ipairs(rows) do
 		if i > 1 and i == n + 1 then
 			y = y + gap
 		elseif i > 1 then
-			y = y + (r.kind == "zone" and G.above or rows[i - 1].kind == "zone" and G.below or 0)
+			local folded = rows[i - 1].kind == "zone"
+			y = y + (r.kind == "zone" and (folded and G.above or G.after) or folded and G.below or 0)
 		end
 		tops[i] = y
 		y = y + Logic.RowH(r, G, rowH)

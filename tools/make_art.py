@@ -27,6 +27,9 @@ Sources:
   Interface/Collections/CollectionsBackgroundTile and the shadow in Interface/Collections/Collections,
   Interface/HelpFrame/DarkSandstone-Tile, and the closed book of Interface/QuestFrame/QuestMapLogAtlas (tools/art-src/
   tile_*.png, book_closed.png, collections_corner.png).
+- PlaceArt.tga (the headings of the battlegrounds and of WoW Forever's own dungeons, docs/decisions/panel-texture.md) is
+  the game's own art, small: loading screens 7963775, 7963782, 7963781, 7963777, 8423398 and Interface/PVPFrame/PvpBg-*-ToastBG
+  (tools/art-src/place_*.png).
 - Foot*.tga (the art at a panel's foot) are drawn by tools/foot_art.py: strokes traced over the game's own scrolls and corners.
 - SoftBox*, SoftTick, FoldArrow (the list's box and arrow), Here*, Card* (your zone's tag, button and card) and PathArrow, PathLine, PathShade (the path over the map) are
   computed here (round 44 part 4, docs/decisions/list.md, header.md).
@@ -297,6 +300,24 @@ def panel_tile(name):
     v = a @ [0.299, 0.587, 0.114]
     v = v / v.max()
     return np.dstack([v, v, v, np.ones_like(v)])
+
+
+PLACES = ("place_dalaran.png", "place_lordaeron.png", "place_thanes.png", "place_wetlands.png", "place_warsong.png",
+          "place_arathi.png", "place_alterac.png", "place_darkspear.png")
+
+
+def place_art():
+    """The paintings of the places with none bright enough in the game's journal (L.headPlace.at), a row of 256 x 64 each:
+    four of WoW Forever's own dungeons and its own battleground (their loading screens) and the older battlegrounds
+    (PVPFrame/PvpBg-*-ToastBG), each made as bright as the journal's are drawn."""
+    out = np.zeros((512, 256, 4))
+    out[..., 3] = 1
+    for i, name in enumerate(PLACES):
+        im = Image.open(os.path.join(SRC, name)).convert("RGB")
+        a = np.asarray(im.resize((256, 64), Image.BOX) if im.size != (256, 64) else im, float) / 255
+        light = (a @ [0.299, 0.587, 0.114])[11:53].mean()
+        out[i * 64:i * 64 + 64, :, :3] = np.minimum(1, a * min(2.6, 0.3725 / light))
+    return out
 
 
 def fitted(a, w, h):
@@ -646,15 +667,15 @@ def here_lit(part, n=64):
 
 
 def here_card(part, n=64):
-    """The card your zone lies on, 9 px corners: "edge" (a 1.6 px line round its outside, white; the card 28 of 32 px,
-    cut in nine: 11 px corners) or "shade" (its shadow, black: 5 px down, 1 px wider, 12 px soft, none under the card
-    itself; the card 28 of 64 px, 27 px corners)."""
-    wide = 32.0 if part == "edge" else 64.0
-    x, y = ss_grid(wide, wide, n, n)
-    x, y = x - wide / 2, y - wide / 2
+    """The card your zone lies on, 9 px corners: "rim" (the light round its edge, just inside it, white: a line 2 of 64
+    across, its corners 18; cut in nine at 27 and drawn at half its size, a screen pixel) or "shade" (its shadow, black: 5 px
+    down, 1 px wider, 12 px soft, none under the card itself; the card 28 of 64 px, 27 px corners)."""
+    x, y = ss_grid(64.0, 64.0, n, n)
+    x, y = x - 32.0, y - 32.0
+    if part == "rim":
+        d = round_box(x, y, 32.0, 18.0)
+        return white(((d <= 0) & (d > -2.0)).astype(np.float64))
     d = round_box(x, y, 14.0, 9.0)
-    if part == "edge":
-        return white(((d > 0) & (d <= 1.6)).astype(np.float64))
     a = (d > 0) * (1 - ease((round_box(x, y - 5.0, 15.0, 10.0) + 12.0) / 24.0))
     return down(np.dstack([np.zeros_like(a)] * 3 + [a]))
 
@@ -666,6 +687,18 @@ def card_corner(foot, n=32):
     dx, dy = np.maximum(x - 1.0, 0), np.maximum(9.0 - y, 0)
     a = white((dx * dx + dy * dy <= 81.0).astype(np.float64))
     return a[::-1] if foot else a
+
+
+def here_fade(h=128):
+    """A mask: the picture of your zone's heading going down its card behind the quests (UI/List/HeadMap.lua, K.MapDown), whole
+    at its top and gone at its foot, as in the approved picture (23 Dec 2026)."""
+    v = (np.arange(h * SS) + 0.5) / (h * SS)
+    t = np.clip((v * 244 + 4.2) / 208.2, 0, 1)
+    a = 1 - 0.93 * (t * t * (3 - 2 * t)) ** 0.8
+    end = np.clip((1 - v) / 0.2, 0, 1)
+    a = a * end * end * (3 - 2 * end)
+    a[-SS:] = 0
+    return white(np.repeat(a[:, None], 8 * SS, 1))
 
 
 def soft_tick(n=32):
@@ -916,6 +949,7 @@ TEXTURES = {
     "FootCurl": (lambda: foot_art.picture("curl"), 512, 512),
     "FootFine": (lambda: foot_art.picture("fine"), 512, 512),
     "FootCarve": (lambda: foot_art.picture("carve"), 512, 512),
+    "PlaceArt": (place_art, 256, 512),
     "ButtonFace": (lambda: button_part(False), 64, 64),
     "ButtonRim": (lambda: button_part(True), 64, 64),
     "ChipHalf": (chip_half, 64, 64),
@@ -940,10 +974,11 @@ TEXTURES = {
     "HereEdge": (lambda: here_well("edge"), 64, 64),
     "HereLight": (lambda: here_lit("light"), 64, 64),
     "HereGlow": (lambda: here_lit("glow"), 64, 64),
-    "CardEdge": (lambda: here_card("edge"), 64, 64),
+    "CardRim": (lambda: here_card("rim"), 64, 64),
     "CardShade": (lambda: here_card("shade"), 64, 64),
     "CardCornerTop": (lambda: card_corner(False), 32, 32),
     "CardCornerFoot": (lambda: card_corner(True), 32, 32),
+    "HereFade": (here_fade, 8, 128),
     "PathArrow": (path_arrow, 64, 64),
     "PathLine": (path_line, 32, 64),
     "PathShade": (path_shade, 64, 64),

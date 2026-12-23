@@ -102,7 +102,7 @@ T.test("the drawn rows each at its place, every one in view drawn; the wheel gli
 			local zone = r.kind == "zone"
 			if zone then
 				zones = zones + 1
-				y = y + (n > 1 and L.zone.above or 0)
+				y = y + (n == 1 and 0 or ns.rows[n - 1].kind == "zone" and L.zone.above or L.zone.after)
 			end
 			local h = zone and L.zone.h or L.row.h
 			if not zone and n > 1 and ns.rows[n - 1].kind == "zone" then
@@ -204,7 +204,9 @@ T.test("the thumb drags: the list follows the pointer directly, clamped; the dra
 	T.eq(grip:GetFrameLevel(), F.listArea:GetFrameLevel() + 4, "above the rows (area + 1)")
 	local H = ns.Layout.ls.h
 	local total = lastPos(ns) + H
-	local th = math.max(ns.Layout.thumb.minH, H * H / total)
+	local top, run = ns.ListKit.Track() -- the bar's own, shorter than the pane
+	T.ok(run < H, "room over and under it")
+	local th = math.max(ns.Layout.thumb.minH, run * H / total)
 	local scale = F.listArea:GetEffectiveScale()
 	local function pointer(units)
 		WOW.cursorY = 1000 - ns.U(units) * scale
@@ -219,8 +221,8 @@ T.test("the thumb drags: the list follows the pointer directly, clamped; the dra
 	T.near(S.listPos, at, 0.001, "the drag holds the list: the glide is over")
 	pointer(10)
 	WOW.NextFrame()
-	T.near(S.listPos, at + 10 * (total - H) / (H - th), 0.001, "10 down the track")
-	T.near(grip:GetTop(), F.listArea:GetTop() - ns.U(10 + at / (total - H) * (H - th)), 0.001,
+	T.near(S.listPos, at + 10 * (total - H) / (run - th), 0.001, "10 down the track")
+	T.near(grip:GetTop(), F.listArea:GetTop() - ns.U(top + 10 + at / (total - H) * (run - th)), 0.001,
 		"the thumb stays under the pointer")
 	pointer(10000)
 	WOW.NextFrame()
@@ -241,12 +243,11 @@ T.test("the list's thumb: slim, and shown only while the pointer is on the list 
 	T.ok(F.listThumb:IsShown(), "a thumb: the list overflows")
 	local L = ns.Layout
 	local tl, _, tr = WOW.AbsRect(F.listThumb)
-	local _, _, ar = WOW.AbsRect(F.listArea)
 	T.near((tr - tl) / L.k, L.lbar.w, 0.01, "slim: as wide as the page's bar")
-	T.near(ar, tr, 0.01, "on the area's right edge")
-	T.near(L.thumb.w, L.lbar.w + L.lbar.gap, 0.01, "the lane: the bar and its gap")
+	T.near((select(3, WOW.AbsRect(F.list)) - tr) / L.k, L.thumb.r, 0.01, "its own room to the list's side")
 	local rowR = select(3, WOW.AbsRect(F.rows[1]))
-	T.near((tl - rowR) / L.k, L.lbar.gap, 0.01, "the rows stop lbar.gap before it")
+	T.near((tl - rowR) / L.k, L.thumb.w - L.thumb.r - L.lbar.w, 0.01, "in the lane the rows leave")
+	T.ok((tl - rowR) / L.k > L.lbar.gap, "its grip never over them")
 	-- the grip's wider hit rect (SetHitRectInsets: -lbar.gap toward the rows, -lbar.hit outside) is in the golden trees
 	WOW.Advance(0.1)
 	T.eq(F.listThumb:GetAlpha(), 0, "hidden at rest")

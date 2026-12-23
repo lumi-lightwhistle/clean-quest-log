@@ -63,6 +63,7 @@ T.test("the bar in the game's XP bar's look: its height, centred, to C2, twenty 
 	T.same({ rel(Y.channel, f) }, { x, y, w, h }, "open: the bar where it was")
 	ns.SetDrawer(false)
 	-- the dividers (N1's twenty, D4's bronze): 5 px wide, from the seam's bronze over the bar to the lip's under it
+	ns.SetXPDividers("posts")
 	T.eq(X.segs, 20, "the game's twenty")
 	T.eq(#Y.posts, X.segs - 1, "segs - 1 dividers")
 	local px = ns.XPPixel()
@@ -74,10 +75,10 @@ T.test("the bar in the game's XP bar's look: its height, centred, to C2, twenty 
 		T.near(dy + dh, P.y + P.f + 3 * px, 1e-6, "to the lip's, 3 px under it")
 		T.ok(post._texture:find("xp_divider$"), "our bronze divider")
 		T.eq(post:GetParent(), Y.top, "over the fill and the seam")
-		T.ok(post:IsShown(), "posts by default")
+		T.ok(post:IsShown(), "posts picked")
 		T.eq(Y.lines[i][1]:IsShown() or Y.lines[i][2]:IsShown(), false, "no hairlines with the posts")
 	end
-	-- hairlines (db.xpDividers "lines", the user's other pick): a dark screen pixel on the segment's end and a light one
+	-- hairlines (db.xpDividers "lines", the default): a dark screen pixel on the segment's end and a light one
 	-- after it, over the fill's rows only; no posts
 	ns.SetXPDividers("lines")
 	for i, post in ipairs(Y.posts) do

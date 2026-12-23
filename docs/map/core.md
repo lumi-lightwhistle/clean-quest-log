@@ -42,7 +42,7 @@ pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/La
 - **Pane widths** L7: takeBase L14, applyDeltas L26, L.PlaceButtons L39, L.SetWidths L55
 - **The window's height** L80: L.SetHeight L91, L.SetHeadHeight L112
 
-## Core/Colors.lua (255 lines)
+## Core/Colors.lua (257 lines)
 every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and writes no colour of its own except black, white and documented
   alphas. These are the "Copper" look's; the look you pick (Settings > Colours) changes the values inside these tables, never the tables...
 - **(top)** L1: hex L7
@@ -50,13 +50,13 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Frame** L24
 - **Header** L42
 - **List** L61
-- **Page** L78
-- **Footer** L110
-- **The quest chain** L134
-- **Drawer** L187
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L192
-- **Popups** L223
-- **The settings window (UI/Options/)** L228
+- **Page** L80
+- **Footer** L112
+- **The quest chain** L136
+- **Drawer** L189
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L194
+- **Popups** L225
+- **The settings window (UI/Options/)** L230
 
 ## Core/ColorsRewards.lua (43 lines)
 the page's rewards in colour (part of ns.C, after Core/Colors.lua; split off to keep each file under the size lint): on the parchment, on the plate they stand
@@ -73,20 +73,20 @@ the quest list's rows and the world path's arrows in colour (part of ns.C, after
 - **The list's rows (UI/List/)** L12: C.boxTick (= hex()) L20
 - **The world path's arrows (UI/Frame/MapPath.lua)** L23: C.pathLine (= hex()) L29
 
-## Core/Widgets.lua (231 lines)
+## Core/Widgets.lua (244 lines)
 shared widgets: fonts and art names with fallbacks, tooltips, frame-level helpers and the panel lines (trim rings, inner line). The buttons: Core/ButtonArt.lua.
-- **Fonts and art** L13: ns.Text L16, ns.SetFontSize L35, ns.HasAtlas L43, ns.Atlas L57, ns.Media L67, ns.SetIcon L74, ns.PlaceSwirl L90, ns.Solid L96,
-  ns.ReadyIcon L103, ns.Gradient L113, ns.SetGradient L121
-- **GameTooltip helpers (gold keys, white values, grey lines, a line's own colour: `color`)** L126: ns.Tip L129, ns.SetTreeLevel L157
-- **Items** L168: itemLink L170, ns.ItemClick L180
-- **Panel lines (the list's and the page's panes)** L208: ns.InnerLine L211 (inner: line L214)
+- **Fonts and art** L13: ns.Text L16, ns.SetFontSize L35, ns.HasAtlas L43, ns.Atlas L57, ns.Media L67, ns.SetIcon L76, ns.PlaceSwirl L103, ns.Solid L109,
+  ns.ReadyIcon L116, ns.Gradient L126, ns.SetGradient L134
+- **GameTooltip helpers (gold keys, white values, grey lines, a line's own colour: `color`)** L139: ns.Tip L142, ns.SetTreeLevel L170
+- **Items** L181: itemLink L183, ns.ItemClick L193
+- **Panel lines (the list's and the page's panes)** L221: ns.InnerLine L224 (inner: line L227)
 
-## Core/Scroll.lua (216 lines)
+## Core/Scroll.lua (218 lines)
 scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's glide and the thumbs' drag (the list, the page, the chain
   pane).
 - **The slim pixel scroll (the page's and the drawer's)** L9: ns.SlimScroll L14
 - **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L40: moved L48, glide L52, glideEnd L80, ns.Glide L92, ns.StopGlide L106,
-  ns.ThumbDrag L114 (inner: pointer L123, stop L127, step L132), smooth L170, ns.HoverThumb L173, ns.CentreSlimThumb L202, ns.ShowGrip L209
+  ns.ThumbDrag L115 (inner: pointer L124, stop L128, step L133), smooth L172, ns.HoverThumb L175, ns.CentreSlimThumb L204, ns.ShowGrip L211
 
 ## Core/Rules.lua (95 lines)
 the shared pure helpers every area uses: numbers and text (Fmt, Band, GoalName, DifficultyRGB) and the saved window position's check (ValidPoint). This file
@@ -118,13 +118,13 @@ what a player's picks (Core/LookRules.lua) make of every colour in ns.C (Logic.L
 - **The game's own art in the picked colours** L245: times L247, upTo L252, rest L258, Logic.LookArt L266
 - **Quest names (the "names" part)** L303: Logic.DifficultyTone L310, Logic.QuestTone L324
 
-## Core/TextureRules.lua (129 lines)
+## Core/TextureRules.lua (150 lines)
 the window's textures, pure (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): what each part of the window can wear, the saved fields each
   part's picks are kept in, and the colours a texture is drawn in, all made from the look's panel colour and its gold. Sizes:...
 - **What there is to pick, in the settings page's order** L10
 - **Each part's saved fields** L22: Logic.TexField L40, Logic.TexDraws L50, Logic.TexDark L55
-- **The colours** L60: blend L62, Logic.TexTones L69, Logic.TileTint L87
-- **The art at a panel's foot** L98: Logic.FootTones L111
+- **The colours** L60: blend L62, Logic.TexTones L69, Logic.TileTint L87, Logic.CardTint L101, Logic.CardInk L109
+- **The art at a panel's foot** L119: Logic.FootTones L132
 
 ## Core/Paint.lua (136 lines)
 wearing a look (Settings > Colours; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md). ns.WearLook puts the picks' colours into ns.C's own

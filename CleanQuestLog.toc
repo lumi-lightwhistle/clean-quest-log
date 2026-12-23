@@ -96,8 +96,10 @@ UI\List\ListPane.lua
 UI\List\ListRows.lua
 UI\List\RowArt.lua
 UI\List\HeadRules.lua
+UI\List\HeadPlace.lua
 UI\List\HeadMap.lua
 UI\List\HereArt.lua
+UI\List\HereMap.lua
 UI\List\ListHere.lua
 UI\List\RowInput.lua
 UI\List\RowFocus.lua

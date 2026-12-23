@@ -97,17 +97,19 @@ end
 ----------------------------------------
 -- Your zone first: its card, the tag, the header's button (round 47, UI/List/HereArt.lua, ListHere.lua)
 ----------------------------------------
--- The approved picture's pixels ("Your zone, pinned", 22 Dec 2026). The card: `pad` clear of the list's top and sides,
--- `round` its corners, its `line`; `art` how far its shadow's and its line's textures reach past it; alphas. In it `padT`
+-- The approved pictures' pixels ("Your zone, pinned", 22 Dec 2026; round 53's "5b", 23 Dec). The card: `pad` clear of the
+-- list's top and sides (and the next zone's map of it, and the scroll bar's ends: K.Track), `round` its corners; its stone `lit` as bright at its top and its foot (1: the Collections window's);
+-- shade: the shadow it casts, `out` past it all round and `drop` down, `under` strong right under it (as the art's inner side
+-- is); rim: the thin light round its edge, how strong at its top and its foot. In it `padT`
 -- over the first heading and under a folded last one, as far as its map reaches past it (L.headMap.over): the map fills
--- the card to its line there (the user, 23 Dec 2026); `padB` under the last quest, 18 px from its letters; `below` it before the next zone. Held, a `shadow` under it over the rows gone up behind it. Held only while it
--- takes at most `share` of the list's height. "You are here": the `tag`, `count` before its heading's count. The `pin`'s
--- art is `pinArt` its gold. The header's button (`btn`): a head.ctl square `switchGap` right of the Ready tab, lit while on.
-L.here = { card = { pad = px(10), round = px(9), line = px(1.6), art = { shade = px(18), edge = px(2) }, edgeA = 0.62,
-	shadeA = 0.65, light = { 0.06, 0.016 }, lipA = 0.06 }, padT = px(3), padB = px(10), below = px(22),
-	shadow = { h = px(14), a = 0.5 }, share = 0.5, count = px(14), lip = px(1.2), pinArt = 30 / 23,
-	tag = { h = px(28), round = px(8), padL = px(7), pin = px(20), gap = px(6), padR = px(11), edgeA = 0.5,
-		font = TY.small * 19 / 21 },
+-- the card to its edge there (the user, 23 Dec 2026); `padB` under the last quest; `below` it before the next zone: `pad` and
+-- that map's reach (the user, 23 Dec: "equal spacing"; `shade` ends there, so that map's line stays crisp). Held only
+-- while it takes at most `share` of the list's height. "You are here": the `tag`, `count` before its heading's count. The
+-- `pin`'s art is `pinArt` its gold. The header's button (`btn`): a head.ctl square `switchGap` right of the Ready tab, lit while on.
+L.here = { card = { pad = px(10), round = px(9), lit = { 0.62, 0.86 }, rim = { 0.17, 0.12 },
+	shade = { out = px(11), drop = px(2), under = 0.82 } }, padT = px(3), padB = px(9), below = px(10 + 3),
+	share = 0.5, count = px(20), lip = px(1.2), pinArt = 30 / 23,
+	tag = { h = px(28), pin = px(20), gap = px(6), font = TY.small * 19 / 21 },
 	btn = { round = px(9), pin = px(27), edgeA = 0.62, light = 0.3, glow = px(50), glowA = 0.28,
 		off = { grey = 0.45, dim = 0.9 } },
 	switchGap = 4 }

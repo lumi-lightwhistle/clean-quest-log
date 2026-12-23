@@ -70,7 +70,7 @@ local function validate(db)
 	db.point = ns.Logic.ValidPoint(db.point) -- an odd one made SetPoint throw at login
 	db.chainLine = db.chainLine == "where" and "where" or "todo"
 	db.chainRows = ns.CHAIN_ROWS[db.chainRows] and db.chainRows or "mine"
-	db.chainXP = db.chainXP ~= false
+	db.chainXP = db.chainXP == true
 	-- Map mode (Core/Layout/MapMode.lua): the quest log's side and the chain's place; unset = the defaults (the log on
 	-- the right, the chain by the list).
 	db.mapSide = db.mapSide == "left" and "left" or nil
@@ -194,8 +194,8 @@ local PICKS = {
 	chainLine = { choices = { todo = true, where = true }, default = "todo", redraw = "RenderDrawer" },
 	chainRows = { choices = ns.CHAIN_ROWS, default = "mine", redraw = "RenderDrawer" },
 	chainBeads = { choices = ns.CHAIN_BEADS, default = "flat", redraw = "RenderDrawer" },
-	-- Each chain step's XP on its row: on by default; off, the title takes the room.
-	chainXP = { bool = true, redraw = "RenderDrawer" },
+	-- Each chain step's XP on its row: off by default (23 Dec 2026, docs/decisions/settings.md), the title takes the room.
+	chainXP = { bool = false, redraw = "RenderDrawer" },
 	-- Map mode (UI/Frame/Mode.lua): laid out at once, shown or not.
 	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
 	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
@@ -208,8 +208,8 @@ local PICKS = {
 	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest areas (MAP_AREAS; ns.MapAreas says "bz" without
 	-- Questie).
 	mapAreas = { choices = MAP_AREAS, default = "questie", redraw = "RenderMarks" },
-	-- The XP bar's dividers (the user, 14 Dec 2026): "posts" (bronze; the default) or "lines" (hairlines).
-	xpDividers = { choices = { posts = true, lines = true }, default = "posts", redraw = "RenderXP" },
+	-- The XP bar's dividers (the user, 14 Dec 2026): "posts" (bronze) or "lines" (hairlines; the default).
+	xpDividers = { choices = { posts = true, lines = true }, default = "lines", redraw = "RenderXP" },
 	-- The settings window's own (the user, 15 Dec 2026): the XP bar shown (off: the footer cut away, L.opt's file); the
 	-- log's open / close sounds and the focus / track clicks'; the window's section links.
 	xpShow = { bool = true, redraw = "ApplyMode", always = true },
@@ -223,8 +223,8 @@ local PICKS = {
 	autoChain = { bool = false },
 	-- Other quests dimmed (UI/Frame/MapDim.lua, 17 Dec 2026).
 	dimOthers = { bool = true, redraw = "RenderMarks" },
-	zoneFirst = { bool = false, redraw = "RenderList" },
-	zoneHold = { bool = false, redraw = "RenderList" },
+	zoneFirst = { bool = true, redraw = "RenderList" },
+	zoneHold = { bool = true, redraw = "RenderList" },
 }
 
 -- The settings window's sliders: min, max, step, default; redraw always. The window's scale in % (ns.ApplyScale) and
@@ -286,7 +286,7 @@ local function number(field)
 	end
 end
 
--- Saves a number snapped to its step and held in range (the default unsaved), then redraws.
+-- Saves a number snapped to its step, in range (the default unsaved), then redraws.
 local function setNumber(field)
 	local n, get = ns.NUMS[field], number(field)
 	return function(v)

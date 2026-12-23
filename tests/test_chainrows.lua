@@ -404,26 +404,31 @@ T.test("the party on each step: CQT's icon and a count by the title, the names u
 	T.eq(rows(ns)[3].party:IsShown(), false, "left the group: gone")
 end)
 
-T.test("the step XP setting: on by default; off, no icon or number, the title runs to the edge; saved", function()
+T.test("the step XP setting: off by default, no icon or number, the title runs to the edge; on, the next step's; saved", function()
 	local ns = open(6184, {})
 	local R, W = ns.Layout.chainRow, ns.Layout.wing.w
-	T.eq(ns.ChainXP(), true, "on by default")
+	T.eq(ns.ChainXP(), false, "off by default")
+	local function none()
+		for k, row in ipairs(rows(ns)) do
+			T.ok(not row.xp:IsShown() and not row.xpIcon:IsShown(), "row " .. k .. " no XP")
+			T.ok(row.title:GetWidth() <= W - 2 * R.inset - R.x - R.r + 1e-6, "row " .. k .. " title room")
+		end
+	end
+	none()
+	ns.SetChainXP(true)
+	T.eq(ns.db.chainXP, true, "saved")
 	local list = rows(ns)
 	T.ok(list[4].xp:IsShown() and list[4].xpIcon:IsShown(), "the next step shows its XP")
 	T.eq(list[4].xp:GetText(), "8,300")
 	T.eq(list[1].xp:IsShown(), false, "none on a done step")
 	T.ok(box(ns, list[4].title).x + box(ns, list[4].title).w <= box(ns, list[4].xpIcon).x - R.clear + 1e-6)
-	ns.SetChainXP(false)
-	T.eq(ns.db.chainXP, false, "saved")
-	for k, row in ipairs(rows(ns)) do
-		T.ok(not row.xp:IsShown() and not row.xpIcon:IsShown(), "row " .. k .. " no XP")
-		T.ok(row.title:GetWidth() <= W - 2 * R.inset - R.x - R.r + 1e-6, "row " .. k .. " title room")
-	end
 	ns.LoadSettings()
-	T.eq(ns.db.chainXP, false, "kept over a reload")
+	T.eq(ns.db.chainXP, true, "kept over a reload")
+	ns.SetChainXP(false)
+	none()
 	ns.db.chainXP = nil
 	ns.LoadSettings()
-	T.eq(ns.db.chainXP, true, "an old save without it: on")
+	T.eq(ns.db.chainXP, false, "a save without it: off")
 end)
 
 T.test("which rows have the second line, and what it says (the settings Show it on and Step detail)", function()

@@ -3,31 +3,30 @@
 Hand-over: 3 KB, lines of 160 at most. Updated 23 Dec.
 
 ## Map mode: on `main` (#2 5d40adc; 71e0242 the maximise arrow). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
-- Built and checked in game (12-17 Dec): every part, each in its `docs/decisions/` file.
+- Built, checked in game (12-17 Dec): every part (`docs/decisions/`).
 - Not in game: the settings window's map overlap at 120%.
 
 ## Lean-down audit (16 Dec; https://claude.ai/artifact/3vwvPpC8EeuoJo6QiRxaWQ): 3547ac0, in game; not yet: ST3 in a fight
 
 ## Check fixes (21 Dec): cf960e0, 640ceba
-- Parallel sessions in one checkout: `sync_game.py --apply PATH ...` / `--verify PATH ...`; `prereview.py --read-only`.
-- Release tool (22 Dec; `docs/RELEASING.md`): wrapped lines, betas, old runs. Offline only.
+- Release tool (`docs/RELEASING.md`): long lines, betas.
 
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `43-links-reimagined`,
-  `45-panel-texture`, `46-textures-explore`, `47-pinned-zone`
+  `45-panel-texture`, `46-textures-explore`, `47-pinned-zone`, `48-textures-settings`, `49-chain-header`,
+  `50-list-spacing`, `51-heading-slices`, `54-list-sort`
 
 ## 21 Dec, the user's asks: all built, in game, committed
-- fd3d945 page footer (round 39); f812a9d quick fixes.
-- 40a13ab zone first (round 41, `decisions/zone-first.md`): both settings off by default.
-  Not in game: the settings rows (stub only).
+- fd3d945 page footer; f812a9d fixes.
+- 40a13ab zone first (round 41, `decisions/zone-first.md`). Not in game: the settings rows.
 - a27ba60: map clicks (`UI/Frame/MapClick.lua`; `decisions/map-view.md` "Map clicks"): Questie's turn-in and
   objective icons open the quest; not in game: Blizzard's pins (none drawn there). Hide the list (round 40,
   `decisions/frame.md`): not in game: the list on the left. Opened in combat (`decisions/map-view.md`): checked.
 - The hide arrow; page links.
-- Search clears on close, on opening a quest and on Back (22 Dec; `decisions/header.md`): in game; not there: in combat, a map icon, the row menu.
+- Search clears on close, on opening a quest and on Back (22 Dec; `decisions/header.md`): in game; not: combat, a map icon, row menu.
 
 ## Missing choose-one items (22 Dec): committed, in game
 - The game leaves some out (`quirks.md`); the page adds Questie's. Goldens tray-*: a hidden frame earlier.
-  Not in game: login, combat. Not covered: what Questie lacks.
+  Not in game: login.
 
 ## Next
 - Page links reimagined (round 43): a calmer star chart (five layouts) awaits the user's pick; no code yet.
@@ -35,10 +34,12 @@ Hand-over: 3 KB, lines of 160 at most. Updated 23 Dec.
 - Whole-window polish (round 44, https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR): committed, in game; closed.
   Decisions: `colours.md`, `chain-panel.md`, `page.md`, `list.md`, `header.md`, `map-light.md`. Not in game: clicks in
   Settings > Colours, the chain as a tab, the log on the left, combat, a failed quest, a long path.
-- Textures (round 46, `decisions/panel-texture.md`): picked and built 23 Dec in place of round 45's (zipped in 46's folder,
-  `replaced/`). Committed, in game. Next: the user's look at the settings, then close both.
+- Textures (round 46, `decisions/panel-texture.md`): in place of round 45's (zipped in 46's folder, `replaced/`). Committed, in
+  game. Next: round 48.
+- Rounds 50, 51, the user's settings as defaults (`settings.md`), the card's map fading, even gaps (`list-left.md`): in game;
+  dungeon colours: in game. Committed.
 - Your zone's card (round 47, `decisions/zone-first.md`) and flush levels (`list.md`): committed, in game.
 - Closed in combat (`decisions/map-view.md`): in game 22 Dec, X and L in the user's fight. Not there: `/cql` and "!" in a
   fight, a locked map.
-- Round 52 (`map-light.md`): committed, in game.
+- Round 52 (`map-light.md`): in game. 53 (`zone-first.md`): in game, the user: "it's done".
 - The user's review of Map mode. Push when asked.

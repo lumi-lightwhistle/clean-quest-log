@@ -94,6 +94,27 @@ function Logic.TileTint(tile, tones, lit)
 	return { max(0, min(1, r * k)), max(0, min(1, g * k)), max(0, min(1, b * k)) }
 end
 
+-- Your zone's card (round 53, UI/List/HereArt.lua): its stone's tint, warmed towards the parchment's brown where the stone
+-- keeps its own colour; and that brown at its lightest, which the picture behind its quests is drawn in (else the ground's own).
+local WARM, INK = { 1.15, 1.01, 0.86 }, { 1, 0.82, 0.66 }
+
+function Logic.CardTint(tile, tones, lit)
+	local c = Logic.TileTint(tile, tones, lit)
+	if tones.own then
+		c[1], c[2], c[3] = min(1, c[1] * WARM[1]), c[2] * WARM[2], c[3] * WARM[3]
+	end
+	return c
+end
+
+function Logic.CardInk(tones)
+	if tones.own then
+		return INK
+	end
+	local g = tones.ground
+	local top = max(g[1], g[2], g[3], 0.001)
+	return { 0.5 + 0.5 * g[1] / top, 0.5 + 0.5 * g[2] / top, 0.5 + 0.5 * g[3] / top }
+end
+
 ----------------------------------------
 -- The art at a panel's foot: how its four maps are coloured
 ----------------------------------------

@@ -89,11 +89,11 @@ local L = {
 ----------------------------------------
 	-- The list's body: sec.xl to C1 - seam / 2, under its header to sec.bot.
 	list = { x = 6.1, y = 55.14, w = 394.035, h = 480.06 },
-	ls = { x = 6.1, y = 59.14, w = 392.035, h = 474.06 }, -- inset 4 / 2 / 2 / 0
+	ls = { x = 6.1, y = 59.14, w = 394.035, h = 474.06 }, -- inset 4 / 0 / 2 / 0
 	row = { h = 18, wScroll = 387.535, font = TY.body }, -- wScroll: ls.w - thumb.w (scrolling or not)
-	thumb = { w = 4.5, minH = 18 }, -- w: the list bar's lane (lbar.w + lbar.gap)
-	-- The list's, chain's and tray's slim bars (14 Dec 2026; gutters 17 Dec): `w` wide, `r` in from the pane's edge (the
-	-- list's on its area's edge, 2 short of the frame), rows stopping `gap` before it; its grip `gap` wider toward them,
+	thumb = { w = 6.5, minH = 18, r = 0.9 }, -- w: the list bar's lane, a row's light goes under it; r: the bar in from the pane's edge, midway from your zone's card to the frame
+	-- The list's, chain's and tray's slim bars (14 Dec 2026; gutters 17 Dec): `w` wide, `r` in from the pane's
+	-- edge, rows stopping `gap` before it; its grip `gap` wider toward them,
 	-- `hit` on the other side.
 	lbar = { w = 3, hit = 3, r = 2, gap = 1.5 },
 	-- Every scroll bar's fade (ns.HoverThumb): in softly over `inT` s; gone at once when the pointer leaves (the user,

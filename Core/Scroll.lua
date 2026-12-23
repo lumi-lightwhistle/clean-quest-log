@@ -108,7 +108,8 @@ function ns.StopGlide(key)
 end
 
 -- A slim scroll's thumb that drags: a frame (thumb.grip) over the texture, which takes no mouse. While held the offset
--- follows the pointer directly (no glide). info() returns total, H and hi (default total - H), in units.
+-- follows the pointer directly (no glide). info() returns total, H, hi (default total - H) and the bar's track (default H),
+-- in units.
 local GRIP_RAISE = 4 -- above the rows (area + 2) and their buttons (+ 3), under the seams
 
 function ns.ThumbDrag(area, thumb, key, get, set, info)
@@ -135,12 +136,13 @@ function ns.ThumbDrag(area, thumb, key, get, set, info)
 			stop()
 			return
 		end
-		local total, H, hi = info()
-		local th = math.max(ns.Layout.thumb.minH, H * H / total)
-		if total <= H or H <= th then
+		local total, H, hi, run = info()
+		run = run or H
+		local th = math.max(ns.Layout.thumb.minH, run * H / total)
+		if total <= H or run <= th then
 			return
 		end
-		local v = drag.off + (drag.y - pointer()) * (total - H) / (H - th)
+		local v = drag.off + (drag.y - pointer()) * (total - H) / (run - th)
 		v = math.max(0, math.min(hi or (total - H), v))
 		if v ~= get() then
 			set(v)

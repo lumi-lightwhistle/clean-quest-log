@@ -126,9 +126,8 @@ The approved playground (https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR, Iter
 - A zone's heading 20 high, 6.7 over it, 4.4 under, quests 18 (plus Quest spacing); room over the first row and under the last.
   The list scrolls by units, not rows (`S.listPos`; `Logic.RowTops`). Heading: soft arrow, name, a thin line, count.
 - This brings back a line and an end count, which the user had removed on 15 Dec: the newer approved picture wins.
-- The level at 80 % (whole when it alone has the quest's colour), then the title, flush after the icon (the user, 23 Dec;
-  it was a right-aligned column).
-- The soft tick box and arrow are our art (`make_art.py`), tinted by the look; the box's column is 4.9 from the row's end.
+- The level at 80 % (whole when it alone has the quest's colour), then the title; their room: `list-left.md`.
+- The soft tick box and arrow are our art, tinted by the look; the box's column is 4.9 from the row's end.
 My calls:
 - One warm light under every row, the whole band (the picture's is an inset patch), not the quest's hue; the picked
   quest keeps its own colour on 45 % of it (was a white title on Blizzard's band). A heading keeps its white one.
