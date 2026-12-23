@@ -1,7 +1,7 @@
 -- Clean Quest Log: a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer
 -- is on, painted by `paint` alike on entering and after every redraw (K.Rehover from ns.DrawRows), so a redraw under a
 -- still pointer keeps the hover and moves its tooltip to the quest now there (the list structure review, 15 Dec 2026).
--- A heading's light comes and goes softly, a quest's at once; both wait while the wheel moves the list (the user, 23 Dec 2026,
+-- The light is there at once; a heading's goes softly, a quest's at once; both wait while the wheel moves the list (the user, 23 Dec 2026,
 -- docs/decisions/list-hover.md).
 -- It lights nothing on the map (the user, 23 Dec 2026, docs/decisions/map-light.md). Swap's press on a row is the list's
 -- too (`pressed`): the same paint draws it, a redraw keeps it and the window hiding drops it (UI/Frame/SwapPress.lua
@@ -11,7 +11,7 @@ local L = ns.Layout
 local U = ns.U
 local Logic = ns.Logic
 local K = ns.ListKit
-local max, min = math.max, math.min
+local max = math.max
 
 ----------------------------------------
 -- The hover
@@ -41,7 +41,7 @@ end
 ----------------------------------------
 -- Its light
 ----------------------------------------
-local going, driver = {}, nil -- the rows whose light is on its way in or out (row.glow: how far, 0 to 1), and what moves them
+local going, driver = {}, nil -- the rows whose light is on its way out, or waits for the list (row.glow: how much, 0 to 1), and what moves them
 
 -- A row as it is filled now, in as much of the pointer's light as it has (K.LightRow, RowArt.lua: one light for every quest, a
 -- heading's its map's own; deeper while Swap's press holds it): a zone's name whiter and its map brighter, a quest's words brighter,
@@ -49,7 +49,7 @@ local going, driver = {}, nil -- the rows whose light is on its way in or out (r
 local function paint(row)
 	local r, v = row.data, row.glow or 0
 	local kind = r and r.kind
-	v = v * v * (3 - 2 * v) -- soft at both ends: a row only brushed past hardly lights
+	v = v * v * (3 - 2 * v) -- soft at both ends
 	K.LightMap(row, kind == "zone" and v or 0) -- HereMap.lua
 	if kind == "zone" then
 		K.ZoneRGB(row, r, v)
@@ -80,8 +80,8 @@ local function step(self, el)
 			set(row, 0)
 		else
 			local to = on and 1 or 0
-			if row.data and row.data.kind == "zone" then
-				to = on and min(1, v + el / L.rowFade.inT) or max(0, v - el / L.rowFade.outT)
+			if not on and row.data and row.data.kind == "zone" then
+				to = max(0, v - el / L.rowFade.outT)
 			end
 			if to ~= v then
 				row.glow = to
@@ -111,11 +111,13 @@ local guarded = ns.Guard("list light", step, function()
 	going = {}
 end)
 
--- The row's light on its way: in while it is `hovered` and the list lies still, else out. A quest's is there, or gone, at once: faded,
--- the rows left behind trailed after the pointer (the user, 23 Dec 2026).
+-- The row's light as it should be: whole at once while it is `hovered` and the list lies still (coming softly it had no time to on a quick
+-- sweep, and the headings seemed to skip), else on its way out. A quest's is gone at once too: faded, the rows left behind trailed after
+-- the pointer (the user, 23 Dec 2026).
 local function go(row)
-	if row.data and row.data.kind == "quest" and not (row == hovered and K.Moving()) then
-		set(row, row == hovered and 1 or 0)
+	local on = row == hovered
+	if (on or row.data and row.data.kind == "quest") and not (on and K.Moving()) then
+		set(row, on and 1 or 0)
 		return
 	end
 	going[row] = true
@@ -240,12 +242,32 @@ end
 -- Entering and leaving
 ----------------------------------------
 local release
+local left, leftAt -- the row the pointer left last, and when
+
+-- The game looks at the pointer once a frame: the headings a quick one jumped over since the last look, lit as if it had been on
+-- each. By where the scrolled rows lie (`y`: ListPane.lua); your held card's have none.
+local function jumped(row)
+	local a, b = left and left.y, row.y
+	if not (a and b) or leftAt ~= GetTime() or math.abs(a - b) > U(L.rowFade.leap) or K.Moving() then
+		return
+	end
+	for _, r in ipairs(ns.F.rows) do
+		if r.data and r.data.kind == "zone" and (r.y - a) * (r.y - b) < 0 then
+			r.glowKey = key(r.data)
+			set(r, 1)
+			go(r)
+		end
+	end
+end
 
 -- `viaButton`: entered from its own icon or tick box (RowFocus.lua), where a held press stays given back.
 local function rowEnter(row, viaButton)
 	local r = row.data
-	if hovered and hovered ~= row then
-		release(hovered) -- one hovered row, whatever order the client's leave and enter come in
+	if hovered ~= row then
+		jumped(row)
+		if hovered then
+			release(hovered) -- one hovered row, whatever order the client's leave and enter come in
+		end
 	end
 	hovered, hoverKey, row.glowKey, row.waits = row, key(r), key(r), nil
 	if not r then
@@ -295,6 +317,7 @@ local function rowLeave(row)
 		ns.SwapLetGo(row.hover)
 	end
 	if not onOwnButton(row) then
+		left, leftAt = row, GetTime()
 		release(row)
 	end
 end
@@ -310,7 +333,8 @@ function K.Rehover()
 	if not row then
 		return
 	end
-	if not (row.data and row:IsVisible() and row:IsMouseOver()) then
+	local past = row.past or 0 -- (the client's answer leaves out the hit area's: ListRows.lua)
+	if not (row.data and row:IsVisible() and row:IsMouseOver(past, -past, 0, 0)) then
 		release(row)
 	elseif key(row.data) ~= hoverKey then
 		rowEnter(row)

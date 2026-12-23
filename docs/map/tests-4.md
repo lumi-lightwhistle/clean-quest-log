@@ -39,7 +39,7 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L481 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L503 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_headplace.lua (616 lines, 24 tests)
+### tests/test_headplace.lua (690 lines, 25 tests)
 headplace (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): a dungeon's, a raid's or a battleground's heading: which it is, its own painting and
   picture, its kind's colour over the right side only, its icon before the count (UI/List/HeadPlace.lua, HeadMap.lua, HeadRules.lua; L.headPlace).
 - L64 which it is: a listed place as listed, any other by its quests' tags
@@ -65,7 +65,8 @@ headplace (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): a dungeon's,
 - L497 a dungeon of yours whose long name ends at the tag: its pin alone, clear of the name
 - L509 a dungeon not in the list: the game's plain painting, green if its quests say raid; one that is no such place: a map
 - L520 a heading's row as a quest, or with Thin line, keeps neither painting nor icon; a zone's map after it is in colour
-- L548 the light under the pointer comes in and goes softly, from where it is; at rest nothing runs
+- L548 a heading's light is there at once and goes softly, from where it is; at rest nothing runs
+- L618 a quick sweep skips no heading: no strip between two takes no mouse, and those jumped over between two frames light
 
 ### tests/test_here.lua (567 lines, 14 tests)
 here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the zone the player stands in, as the game names it (never the docked map's), goes

@@ -632,11 +632,10 @@ T.test("while the wheel moves the list nothing lights under the pointer; the row
 	end
 	WOW.mouseOver[z] = true
 	WOW.RunScript(z, "OnEnter")
-	WOW.Advance(0.05)
-	T.ok(z.glow > 0 and z.glow < 1, "fixture: on its way in")
 	WOW.mouseOver[z] = nil
 	WOW.RunScript(z, "OnLeave")
-	T.ok(z.glow > 0, "fixture: on its way out")
+	WOW.Advance(E.outT / 2)
+	T.ok(z.glow > 0 and z.glow < 1, "fixture: on its way out")
 	z.data = b.data
 	ns.ListKit.FillRow(z, z.data, c.w)
 	T.eq(z.hover:IsShown() or z.glow > 0, false, "a quest in it: no light of the heading's")

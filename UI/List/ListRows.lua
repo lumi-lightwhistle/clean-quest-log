@@ -126,6 +126,8 @@ local function showParts(row, kind)
 	for _, key in ipairs(ZONE_PARTS) do
 		row[key]:SetShown(zone)
 	end
+	row.past = zone and U(L.headMap.over) or 0 -- a heading takes the mouse as far as its map reaches: no strip between two takes none
+	row:SetHitRectInsets(0, 0, -row.past, -row.past)
 	row.title:SetShown(quest)
 	row.level:SetShown(quest)
 	row.right:SetShown(quest)

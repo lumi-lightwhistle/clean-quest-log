@@ -30,13 +30,13 @@ F: list, listClip, listHolder, listSurf, listLine, listArea, rows, listFade, lis
   L190, K.CutArt (= cut) L218, fillRow L221, K.FillRow (= fillRow) L251, ns.DrawRows L256, K.RevealPick L283, ns.RenderList L296, setListPos L315, K.Wheel L325,
   K.Moving L330, K.ListPos (= listPos) L335, K.SetListPos (= setListPos) L335, K.ListRange L336, ns.Reveal L342, ns.ApplyListGap L348
 
-## UI/List/ListRows.lua (291 lines)
+## UI/List/ListRows.lua (293 lines)
 the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws
   them through ns.ListKit.
 - **Rows** L15: textW L17, cutName L24 (inner: try L29), ns.CutName (= cutName) L45, titleRGB L50 (inner: lit L54), zoneRGB L67, makeRow L72, showParts L120,
-  fillTitle L149, fillRight L160, fitTitle L172, placeRight L190, placeChain L214, memoSame L228, K.MemoSame (= memoSame) L247, fillQuest L257, fillZone L280,
-  K.MakeRow (= makeRow) L290, K.ShowParts (= showParts) L290, K.FillQuest (= fillQuest) L290, K.FillZone (= fillZone) L290, K.TitleRGB (= titleRGB) L291,
-  K.ZoneRGB (= zoneRGB) L291
+  fillTitle L151, fillRight L162, fitTitle L174, placeRight L192, placeChain L216, memoSame L230, K.MemoSame (= memoSame) L249, fillQuest L259, fillZone L282,
+  K.MakeRow (= makeRow) L292, K.ShowParts (= showParts) L292, K.FillQuest (= fillQuest) L292, K.FillZone (= fillZone) L292, K.TitleRGB (= titleRGB) L293,
+  K.ZoneRGB (= zoneRGB) L293
 
 ## UI/List/RowArt.lua (185 lines)
 the small art of the list's rows ("Quest log polish", round 44 part 4, 22 Dec 2026, docs/decisions/list.md): a zone's heading (its soft arrow, down while open
@@ -116,15 +116,15 @@ F: sortPanel
 - **Dragging one** L173: pointer L176, drop L182, pickUp L193, step L205, press L235
 - **The panel** L250: build L253, K.FillSortPanel L306, K.ToggleSortPanel L319
 
-## UI/List/RowInput.lua (362 lines)
+## UI/List/RowInput.lua (386 lines)
 a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `paint` alike on entering and after
   every redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip to the quest now there...
 - **The hover** L17: key L24, fullName L29
-- **Its light** L42: paint L49, set L70, step L75, go L116, K.WaitLight L127, K.KeepLight L134, onPill L145, onOwnButton L151
-- **Swap's press** L157: sinkTitle L160, pressLook L174, ns.DropRowPress L188, rowDown L200, rowUp L212, afterClick L226
-- **Entering and leaving** L240: rowEnter L245, release L274, rowLeave L291, K.Rehover L304
-- **Clicks** L323: clickAction L328, rowClick L357, K.RowEnter (= rowEnter) L362, K.RowLeave (= rowLeave) L362, K.RowClick (= rowClick) L362, K.RowDown (=
-  rowDown) L362, K.RowUp (= rowUp) L362
+- **Its light** L42: paint L49, set L70, step L75, go L117, K.WaitLight L129, K.KeepLight L136, onPill L147, onOwnButton L153
+- **Swap's press** L159: sinkTitle L162, pressLook L176, ns.DropRowPress L190, rowDown L202, rowUp L214, afterClick L228
+- **Entering and leaving** L242: jumped L249, rowEnter L264, release L296, rowLeave L313, K.Rehover L327
+- **Clicks** L347: clickAction L352, rowClick L381, K.RowEnter (= rowEnter) L386, K.RowLeave (= rowLeave) L386, K.RowClick (= rowClick) L386, K.RowDown (=
+  rowDown) L386, K.RowUp (= rowUp) L386
 
 ## UI/List/RowFocus.lua (265 lines)
 focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,

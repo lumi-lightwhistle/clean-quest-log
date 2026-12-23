@@ -544,8 +544,8 @@ T.test("a heading's row as a quest, or with Thin line, keeps neither painting no
 end)
 
 -- The user, 23 Dec 2026: "smoothing we can do animation wise whenever we're going over everything and to make it snappy again
--- ... and not like it's flickering like mad".
-T.test("the light under the pointer comes in and goes softly, from where it is; at rest nothing runs", function()
+-- ... and not like it's flickering like mad"; then, of the soft way in: "whenever I go down kind of quickly, it looks like it skips some".
+T.test("a heading's light is there at once and goes softly, from where it is; at rest nothing runs", function()
 	local ns = open({ "Winterspring", "Blackrock Depths" })
 	local E, a, b = ns.Layout.rowFade, heading(ns, "Winterspring"), heading(ns, "Blackrock Depths")
 	T.ok(a.map.cut and b.map.cut, "fixture: two headings with maps")
@@ -576,19 +576,18 @@ T.test("the light under the pointer comes in and goes softly, from where it is; 
 		end
 	end
 	onto(a)
-	WOW.Advance(E.inT / 3)
-	at(a, soft(1 / 3), "a third of the way in")
-	WOW.Advance(E.inT / 3)
+	at(a, 1, "all of it, no time gone by")
 	onto(b, a)
-	at(a, soft(2 / 3), "left: no jump")
+	at(a, 1, "left: no jump")
+	at(b, 1, "the next lit already")
 	WOW.Advance(E.outT / 3)
-	at(a, soft(1 / 3), "on its way out, slower")
-	T.ok(light(b) > 0, "the next on its way in meanwhile")
+	at(a, soft(2 / 3), "on its way out")
+	WOW.Advance(E.outT / 3)
+	at(a, soft(1 / 3), "nearly gone")
 	onto(a, b)
-	at(a, soft(1 / 3), "back on it: from where it is")
-	WOW.Advance(E.inT * 0.7)
-	at(a, 1, "all of it")
+	at(a, 1, "back on it: whole again")
 	WOW.Advance(0.3)
+	at(a, 1, "and it stays")
 	at(b, 0, "the other at rest")
 	local n, made, color = 0, 0, CreateColor
 	local gradient = ns.Gradient
@@ -613,4 +612,79 @@ T.test("the light under the pointer comes in and goes softly, from where it is; 
 	ns.Hide()
 	WOW.Advance(0.05)
 	at(b, 0, "hidden: out at once")
+end)
+
+-- The user, 23 Dec 2026: "whenever I go down kind of quickly, it looks like it skips some".
+T.test("a quick sweep skips no heading: no strip between two takes no mouse, and those jumped over between two frames light", function()
+	local ns = open({ "Winterspring", "Blackrock Depths", "Molten Core", "Stratholme" })
+	local E, over = ns.Layout.rowFade, ns.U(ns.Layout.headMap.over)
+	local a, b, c, d = heading(ns, "Winterspring"), heading(ns, "Blackrock Depths"), heading(ns, "Molten Core"), heading(ns, "Stratholme")
+	local quest
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data.kind == "quest" then
+			quest = quest or row
+			T.same({ row:GetHitRectInsets() }, { 0, 0, 0, 0 }, "a quest's row: as it is")
+		end
+	end
+	local function onto(row, from, late)
+		WOW.mouseOver[from or a] = nil
+		if from then
+			WOW.RunScript(from, "OnLeave")
+		end
+		WOW.now = WOW.now + (late or 0)
+		WOW.mouseOver[row] = true
+		WOW.RunScript(row, "OnEnter")
+	end
+	local function lit(...)
+		local out = {}
+		for i, row in ipairs({ a, b, c, d }) do
+			out[i] = row.glow or 0
+		end
+		T.same(out, { ... })
+	end
+	onto(a)
+	onto(c, a) -- between two frames, over a quest, b and a quest
+	lit(1, 1, 1, 0)
+	T.eq(quest.hover:IsShown(), false, "a quest jumped over: dark")
+	WOW.Advance(E.outT / 2)
+	T.near(b.glow, 0.5, 1e-6, "let go like one pointed at")
+	WOW.Advance(0.3)
+	lit(0, 0, 1, 0)
+	onto(a, c) -- and up
+	lit(1, 1, 1, 0)
+	WOW.Advance(0.3)
+	onto(c, a, 0.2)
+	T.eq(b.glow, 0, "away for a while in between: not jumped over")
+	WOW.Advance(0.3)
+	onto(d, c)
+	WOW.Advance(0.3)
+	onto(a, d)
+	lit(1, 0, 0, 1) -- further than a hand goes between two frames
+	WOW.Advance(0.3)
+	-- folded, each one's mouse area reaches the next's, but for what room the layout leaves between their maps (none while they lie flush)
+	local bare = math.max(0, ns.U(ns.Layout.zone.above) - 2 * over)
+	for _, zone in ipairs({ "Winterspring", "Blackrock Depths", "Molten Core", "Stratholme" }) do
+		ns.cdb.closed[zone] = true
+	end
+	ns.RenderList()
+	WOW.Advance(0.3)
+	local foot
+	for _, zone in ipairs({ "Winterspring", "Blackrock Depths", "Molten Core", "Stratholme" }) do
+		local row = heading(ns, zone)
+		local _, top, _, low = WOW.AbsRect(row)
+		local _, _, up, down = row:GetHitRectInsets()
+		T.near(up, -over, 1e-6, "as far as its map")
+		T.ok(not foot or foot - (top - up) <= bare + 1e-6, "no strip over " .. zone)
+		foot = low + down
+	end
+	-- pointed at in its map's 3 px past the row, a redraw keeps it lit (the client's IsMouseOver leaves the hit area's out)
+	local row = heading(ns, "Molten Core")
+	WOW.mouseOver = {}
+	WOW.RunScript(row, "OnEnter")
+	function row:IsMouseOver(up, down)
+		return (up or 0) >= over and (down or 0) <= -over
+	end
+	ns.RenderList()
+	WOW.Advance(0.05)
+	T.eq(row.glow, 1, "still lit after a redraw")
 end)

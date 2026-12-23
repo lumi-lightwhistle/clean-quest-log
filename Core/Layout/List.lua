@@ -119,9 +119,9 @@ L.softBox = { art = 4 / 3, glow = 47 / 25, edgeA = 0.38, hotA = 0.95, glowA = 0.
 -- two thin lines are. Round 58, the user's picks "8" and "A" (docs/decisions/list-hover.md).
 L.rowLight = { hot = 0.11, pick = 0.052, press = 0.165, zone = 0.08, card = 0.78,
 	lines = { dim = 1.1, a = 1.9 } }
--- A heading's comes in over `inT` seconds and goes over `outT`, a quest's at once (RowInput.lua); while the wheel moves the list none comes in until
--- it has `near` units left to go.
-L.rowFade = { inT = 0.09, outT = 0.16, near = 4 }
+-- It is there at once; a heading's goes over `outT` seconds, a quest's at once (RowInput.lua). A pointer that jumps up to `leap` units between two frames
+-- lights the headings it jumped over too. While the wheel moves the list none comes in until it has `near` units left to go.
+L.rowFade = { outT = 0.1, leap = px(240), near = 4 }
 
 ----------------------------------------
 -- The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua, SortPanel.lua)
