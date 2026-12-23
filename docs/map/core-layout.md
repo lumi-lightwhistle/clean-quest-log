@@ -37,18 +37,18 @@ the parts over Map mode's map in layout units: the world path's arrows, the mark
 - **The world path's arrows over the map (UI/Frame/MapPath.lua; round 44 part 4,...** L11
 - **Map mode's marks (MM4)** L25
 
-## Core/Layout/Settings.lua (115 lines)
+## Core/Layout/Settings.lua (118 lines)
 the settings window's boxes in layout units (Clean Quest Tracker's own numbers, its UI/Options.lua, with a tighter side column so nine pages and the Colours
   page's four section links fit the log's height), and the two settings that move the log's own boxes: the quest spacing (L.row.h) and the XP...
 - **The settings window** L13
-- **Quest spacing (db.listGap)** L72: L.SetRowGap L76
-- **The XP bar off (db.xpShow false)** L81: L.CutFooter L86
-- **Your zone first** L98
+- **Quest spacing (db.listGap)** L75: L.SetRowGap L79
+- **The XP bar off (db.xpShow false)** L84: L.CutFooter L89
+- **Your zone first** L101
 
-## Core/Layout/Textures.lua (199 lines)
+## Core/Layout/Textures.lua (207 lines)
 sizes of the window's textures (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md), as the approved page has them (its pixels, 1.8 a unit).
   Rules: Core/TextureRules.lua; drawing: UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua and UI/List/HeadMap.lua. Part of ns.Layout.
 - **The panels' textures and the bars'** L10
 - **The art at a panel's foot** L33: shape L38
 - **A heading's slice of its zone's map** L48
-- **A dungeon's, a raid's or a battleground's heading** L127: paint L143, strip L147
+- **A dungeon's, a raid's or a battleground's heading** L132: paint L150, strip L154

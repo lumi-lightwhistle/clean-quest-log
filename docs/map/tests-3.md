@@ -19,11 +19,11 @@ combatclose: the log closed in a fight (the user, 22 Dec 2026: "Closes fully", d
 - L331 our open's map arriving in a fight after the window shut again: never in view, shut when it ends
 - L356 opened in a fight and closed in it, the map never joined: the window alone comes and goes
 
-### tests/test_cover.lua (464 lines, 2 tests)
+### tests/test_cover.lua (473 lines, 2 tests)
 cover: every pair of values of every setting (the picks and sliders of Settings/, each idea on or off, Questie there or not) in a few rows that
   tools/make_cover.py writes below; each row goes through one session as a user would: open, another quest, the game's events, the wheel, a search, a...
-- L409 [built] ("settings cover
-- L424 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
+- L418 [built] ("settings cover
+- L433 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
 
 ### tests/test_details.lua (800 lines, 28 tests)
 details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the

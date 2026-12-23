@@ -147,8 +147,8 @@ local function draw(f)
 
 	-- the two headings, each as a slice of a map or a thin line
 	function f.DrawHeads()
-		local maps, k = ns.Tex("heads", "look") == "map", ns.Tex("heads", "strong") / 100
-		local g, m = C.zoneRule, C.planLand
+		local look, k = ns.Tex("heads", "look"), ns.Tex("heads", "strong") / 100
+		local g, m, maps = C.zoneRule, look == "paper" and C.planMap[1] or C.planLand, look ~= "line"
 		for _, h in ipairs(heads) do
 			h.map:SetShown(maps)
 			ns.Gradient(h.map, "HORIZONTAL", m[1], m[2], m[3], 0, m[1], m[2], m[3], k)

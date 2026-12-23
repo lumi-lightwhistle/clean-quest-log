@@ -20,8 +20,9 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
   MapClick.lua, MapShade.lua, MapRings.lua, MapLightParts.lua, MapSight.lua, MapLamp.lua, MapLight.lua, MapGo.lua, MapSmall.lua, MapBack.lua, MapAskArt.lua,
   MapAsk.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
-- **UI/List**: `docs/map/ui-list.md` - ListRules.lua, SortRules.lua, ListPane.lua, ListRows.lua, RowArt.lua, HeadRules.lua, HeadPlace.lua, HeadMap.lua,
-  HereArt.lua, HereMap.lua, ListHere.lua, ListSort.lua, SortPanel.lua, RowInput.lua, RowFocus.lua, RowParty.lua, Selection.lua, RowMenu.lua
+- **UI/List**: `docs/map/ui-list-1.md`, `docs/map/ui-list-2.md` - ListRules.lua, SortRules.lua, ListPane.lua, ListRows.lua, RowArt.lua, HeadRules.lua,
+  HeadPlace.lua, HeadMap.lua, HereArt.lua, HereMap.lua, ListHere.lua, ListSort.lua, SortPanel.lua, RowInput.lua, RowFocus.lua, RowParty.lua, Selection.lua,
+  RowMenu.lua
 - **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageGoals.lua, PageLinks.lua, PageLamp.lua, PageChain.lua,
   PageStep.lua, PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua, PageInk.lua, ReadAloud.lua
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua

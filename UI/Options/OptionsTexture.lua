@@ -14,7 +14,8 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 local TIPS = { smooth = "No texture", coll = "The stone of the game's own Collections window",
 	book = "Blizzard's closed book, darker than the panel", now = "The window's own metal",
 	sand = "The grey stone of the game's help window", line = "A line from the zone's name to its count",
-	map = "A slice of each zone's own map", none = "No picture", scroll = "From the game's empty quest log",
+	map = "A slice of each zone's own map",
+	paper = "The same map with little colour, until you point at it", none = "No picture", scroll = "From the game's empty quest log",
 	roll = "The old scroll, set into the corners", web = "From the game's empty quest log",
 	leaf = "The corners of the game's shop window", curl = "The corners of the game's calendar",
 	fine = "The corners of the guild achievement banner", carve = "The corners of the garrison window",
@@ -121,15 +122,20 @@ function PICTURE.bar(b, spec, key, w, h)
 	end
 end
 
--- Two of your zones' headings, their quests under them.
+-- Two of your zones' headings, their quests under them: first the one with the most colour to lose, then as in your list.
 local function sampleZones()
 	local M, out = ns.M, {}
 	for _, zone in ipairs(M and M.zones or {}) do
-		if #out < 2 and ns.HasHeadMap(zone) then
-			out[#out + 1] = { zone, M.byZone[zone] }
+		if ns.HasHeadMap(zone) then
+			local z = { zone, M.byZone[zone], T.vivid[ns.HeadPlace(zone).ui] or 0 }
+			local best = z[3] > (out[1] and out[1][3] or 0)
+			table.insert(out, best and 1 or #out + 1, z)
 		end
 	end
-	for _, ui in ipairs({ 1452, 1448 }) do -- Winterspring, Felwood
+	for i = #out, 3, -1 do
+		out[i] = nil
+	end
+	for _, ui in ipairs({ 1450, 1448 }) do -- Moonglade, Felwood
 		local info = #out < 2 and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(ui)
 		if info and info.name and not (out[1] and out[1][1] == info.name) then
 			out[#out + 1] = { info.name, {} }
@@ -139,7 +145,7 @@ local function sampleZones()
 end
 
 function PICTURE.heads(b, _, key, w, h)
-	local W, Q = O.panel.list[1], L.quest
+	local W, Q = T.head, L.quest
 	local on = surface(b, "list", w, h, false, function()
 		return worn("list"), 0, W
 	end)
@@ -149,7 +155,7 @@ function PICTURE.heads(b, _, key, w, h)
 	b.heads = {}
 	for _, z in ipairs(sampleZones()) do
 		if y < ph then
-			local row = ns.HeadingPicture(holder, key, z[1], math.max(1, #z[2]))
+			local row = ns.HeadingPicture(holder, key, z[1], math.max(1, #z[2]), W - O.panel.list[1])
 			row:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -U(y))
 			b.heads[#b.heads + 1] = row
 			y = y + L.zone.h + L.zone.below

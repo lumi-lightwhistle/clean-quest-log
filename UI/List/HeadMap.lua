@@ -2,8 +2,9 @@
 -- textures round, 23 Dec 2026, docs/decisions/panel-texture.md): what you have explored on it, darker, coming in from the
 -- panel after the name, a shade under the count, a thin line over and under it, in the place of the thin line from the name.
 -- A dungeon's, a raid's or a battleground's: its own painting, its kind's colour over its right side and in its lines,
--- and its kind's icon before the count. On your zone's card (round 53) a line under it alone, no map brighter than another, a
--- dungeon's big painting; map and painting carry on down behind the quests, drawn in brown (HereMap.lua). A heading with
+-- and its kind's icon before the count. In the list all are about as bright (round 55); "Old paper": the same, a map with
+-- little of its colour until pointed at. On your zone's card (round 53) a line under it alone, no map brighter than another,
+-- a dungeon's big painting; map and painting carry on down behind the quests, drawn in brown (HereMap.lua). A heading with
 -- neither (a class, a profession): the thin line. Under the row's lights (RowArt.lua). What each
 -- shows: HeadPlace.lua; rules: HeadRules.lua; sizes: L.headMap, L.headPlace.
 local _, ns = ...
@@ -61,6 +62,14 @@ local function up(t, on)
 	end
 end
 
+-- Texture t with `grey` of its colour gone.
+local function greyed(t, grey)
+	if t.grey ~= grey then
+		t.grey = grey
+		t:SetDesaturation(grey)
+	end
+end
+
 -- The row's next texture: `file` at sublevel sub, x from the slice's left, y from its top, w x h, cut to u0 to u1 across
 -- and v0 to v1 down (left out: whole); `wrap`: it repeats; grey: how much of its colour is gone; add: it lights what is
 -- under it. Only what differs from the texture's last use is set: a search draws the headings at every letter. m: a row's, or
@@ -90,10 +99,7 @@ local function piece(m, file, sub, x, y, w, h, u0, u1, v0, v1, wrap, grey, add)
 		t.u0, t.u1, t.v0, t.v1 = u0, u1, v0, v1
 		t:SetTexCoord(u0, u1, v0, v1)
 	end
-	if t.grey ~= (grey or 0) then
-		t.grey = grey or 0
-		t:SetDesaturation(t.grey)
-	end
+	greyed(t, grey or 0)
 	local at = t.at
 	x, y, w, h = U(m.x + x), U((m.top or L.headMap.over) - y), U(w), U(h)
 	if at.w ~= w or at.h ~= h then
@@ -108,8 +114,14 @@ local function piece(m, file, sub, x, y, w, h, u0, u1, v0, v1, wrap, grey, add)
 	return t
 end
 
-local function across(t, c, dim, a0, a1)
-	local r, g, b = min(1, c[1] * dim), min(1, c[2] * dim), min(1, c[3] * dim)
+-- t in colour c, `dim` bright, a0 strong at its left to a1 at its right; past: only what of that light is over whole (the
+-- texture lies on itself, adding it).
+local function across(t, c, dim, a0, a1, past)
+	local less = past and 1 or 0
+	local r, g, b = min(1, c[1] * dim - less), min(1, c[2] * dim - less), min(1, c[3] * dim - less)
+	if past then
+		r, g, b = max(0, r), max(0, g), max(0, b)
+	end
 	local o = t.lit
 	if not o or o[1] ~= r or o[2] ~= g or o[3] ~= b or o[4] ~= a0 or o[5] ~= a1 then
 		t.lit = { r, g, b, a0, a1 }
@@ -127,10 +139,17 @@ local function washed(m, c)
 	return { r + (grey - r) * k, g + (grey - g) * k, b + (grey - b) * k }
 end
 
--- The map's own light: `dim`, brighter under the pointer; a dungeon's stone and painting each in their own.
+-- The map's own light: `dim`, brighter under the pointer (more so in the list than on your card); a dungeon's stone and
+-- painting each in their own. m.paper: little of its colour, until pointed at.
 local function tint(m)
+	local P, card = L.headMap.paper, m.mine or m.low
+	local dim = m.dim * (not m.hot and 1 or card and C.lightBright or L.headMap.hot)
+	local paper = m.paper and not m.hot
 	for _, p in ipairs(m.maps) do
-		across(p[1], washed(m, p[4] or C.white), m.dim * (m.hot and C.lightBright or 1), p[2], p[3])
+		if m.paper then
+			greyed(p[1], paper and P.grey or 0)
+		end
+		across(p[1], washed(m, p[4] or paper and P.tone or C.white), dim, p[2], p[3], p[5])
 	end
 end
 
@@ -198,45 +217,29 @@ local function drawPlace(m, p, w, mine, k)
 	local W, A, tile = mine and P.mine or P.win, P.art[pic.art], L.tex.tile
 	local h, x1 = L.zone.h + 2 * M.over, w - W.right
 	local x0 = x1 - W.w
-	m.maps, m.dim = {}, mine and P.mineDim or M.dim
-	local function strip(file, sub, stops, rgb, u, du, v0, v1, wrap)
+	m.maps, m.dim = {}, mine and P.mineDim or P.dim
+	local function strip(file, sub, stops, rgb, u, du, v0, v1, wrap, past)
 		for _, part in ipairs(Logic.FadeParts(stops, stops[1][1], stops[#stops][1])) do
 			local t = piece(m, file, sub, part[1], 0, part[2] - part[1], h, u + part[1] * du, u + part[2] * du, v0, v1,
-				wrap, not wrap and W.grey or nil)
-			m.maps[#m.maps + 1] = { t, part[3] * k, part[4] * k, rgb }
+				wrap, not wrap and W.grey or nil, past)
+			m.maps[#m.maps + 1] = { t, part[3] * k, part[4] * k, rgb, past }
 		end
 	end
-	strip(ns.MEDIA .. tile.sand.file, BASE + (mine and 2 or 1), { { x1 - W.turn, 0 }, { x1, 1 }, { w, 1 } }, P.tint[p.k], 0, 1 / tile.size,
-		0, h / tile.size, "REPEAT")
+	strip(ns.MEDIA .. tile.sand.file, BASE + 2, { { x1 - W.turn, 0 }, { x1, 1 }, { w, 1 } }, (mine and P.mineTint or P.tint)[p.k], 0,
+		1 / tile.size, 0, h / tile.size, "REPEAT")
 	if mine and pic.big then
 		drawBig(m, pic, w, k, 0, h)
 	else
 		local come = Logic.FadeUnder(stopsOf(mine and M.mine or M.shares, w, M.half), x0, x0 + W.come, x1)
 		local a = A[3] / W.w -- the painting's pixels a unit
 		local top = A[2] + max(0, min(A[4] - h * a, pic.y * A[4] - h * a / 2))
-		strip(pic.file or ns.MEDIA .. pic.media, BASE, come, { pic.lit, pic.lit, pic.lit }, (A[1] - x0 * a) / A[5], a / A[5],
-			top / A[6], (top + h * a) / A[6])
+		local lit = mine and pic.lit or pic.list
+		for pass = 1, not mine and lit * m.dim * M.hot > 1 and 2 or 1 do -- brighter than whole, if only under the pointer: on itself
+			strip(pic.file or ns.MEDIA .. pic.media, BASE + pass - 1, come, { lit, lit, lit }, (A[1] - x0 * a) / A[5], a / A[5],
+				top / A[6], (top + h * a) / A[6], nil, pass == 2 or nil)
+		end
 	end
 	tint(m)
-end
-
--- Its kind's icon in the quests' column of chain icons ("You are here" before it: K.FillHere, HereArt.lua), or none.
-local ICON = { "DungeonMark", "RaidMark", "PvPBadge" }
-local function mark(row, k)
-	local t, I, Q = row.placeIcon, L.headPlace.icon, L.quest
-	if k and not t then
-		t = row:CreateTexture(nil, "ARTWORK")
-		row.placeIcon = t
-	end
-	if t then
-		if k and (t.k ~= k or t.scale ~= L.k) then
-			t.k, t.scale = k, L.k
-			ns.SetIcon(t, ICON[k])
-			t:SetSize(U(I.size[k]), U(I.size[k]))
-			t:SetPoint("CENTER", row, "RIGHT", -U(Q.padR + Q.box.w + Q.box.gap + Q.chain / 2), 0)
-		end
-		up(t, k ~= nil)
-	end
 end
 
 -- The two thin lines in its kind's colour, a map's in the look's, on a row now without them too.
@@ -250,7 +253,8 @@ end
 -- The shade under the count and the two thin lines; your zone's: one under it, none where it ends the card (r.foot).
 local function drawTrim(m, w, mine, k)
 	local h, N = L.zone.h + 2 * L.headMap.over, mine and L.headMap.mineLine or L.headMap.line
-	local a, high = m.kind and L.headPlace.line.a or N.a, L.headMap.line.h
+	local P, high = L.headPlace.line, L.headMap.line.h
+	local a = m.kind and (mine and P.mine or P.a) or N.a
 	shade(m, w, mine, k, h)
 	m.lines = {}
 	local thick = K.pixel and math.max(1, math.floor(high / K.pixel + 0.5)) * K.pixel or high -- whole screen pixels (K.FitRule)
@@ -295,7 +299,8 @@ local mapped = {}
 -- nothing.
 function K.FillMap(row, r)
 	local m, p, cut, w, mine = row.map, nil, nil, nil, r and r.here and true or false
-	if r and (row.heads or ns.Tex("heads", "look")) == "map" then -- row.heads: a settings picture's own
+	local look = row.heads or ns.Tex("heads", "look") -- row.heads: a settings picture's own
+	if r and look ~= "line" then
 		-- to the list's sides; your zone's to its card's
 		w = mine and L.list.w - 2 * L.here.card.pad or r.w or L.ls.w
 		p = r.place or ns.HeadPlace(r.zone) -- r.place, r.w: a group's in the sort panel (SortPanel.lua)
@@ -303,7 +308,7 @@ function K.FillMap(row, r)
 	end
 	local kind = cut and p.k or nil
 	if not cut then
-		mark(row, nil)
+		K.MarkPlace(row, nil)
 		if m and m.cut then
 			m.cut = nil
 			for _, t in ipairs(m.pool) do
@@ -313,9 +318,9 @@ function K.FillMap(row, r)
 		row.rule:SetShown(r ~= nil)
 		return
 	end
-	local strong = ns.Tex("heads", "strong")
+	local strong, paper = ns.Tex("heads", "strong"), look == "paper" and not kind and not mine
 	row.rule:Hide()
-	if m and m.cut == cut and m.kind == kind and m.w == w and m.mine == mine and m.strong == strong and m.k == L.k
+	if m and m.cut == cut and m.kind == kind and m.w == w and m.mine == mine and m.strong == strong and m.k == L.k and m.paper == paper
 		and m.r.cap == r.cap and m.r.foot == r.foot then
 		return
 	end
@@ -324,16 +329,16 @@ function K.FillMap(row, r)
 		row.map = m
 		mapped[#mapped + 1] = m
 	end
-	m.cut, m.kind, m.w, m.mine, m.strong, m.k, m.n, m.r = cut, kind, w, mine, strong, L.k, 0, r
+	m.cut, m.kind, m.w, m.mine, m.strong, m.k, m.n, m.r, m.paper = cut, kind, w, mine, strong, L.k, 0, r, paper
 	m.x = mine and L.here.card.pad - (L.ls.x - L.list.x) or 0
 	drawTrim(m, w, mine, strong / 100) -- first: the same textures on every heading
 	if kind then
 		drawPlace(m, p, w, mine, strong / 100)
 	else
-		local M = L.headMap
-		drawMap(m, cut, w, mine, strong / 100, mine and min(M.mineDim, M.calm / (p.at and p.at[3] or M.light)) or M.dim)
+		local M, at = L.headMap, p.at or {}
+		drawMap(m, cut, w, mine, strong / 100, mine and min(M.mineDim, M.calm / (at[3] or M.light)) or at[4] or M.dim)
 	end
-	mark(row, kind)
+	K.MarkPlace(row, kind)
 	cutCorners(m, w)
 	for i = m.n + 1, #m.pool do
 		up(m.pool[i], false)
@@ -387,12 +392,3 @@ ns.Paint(ns.RenderHeadMaps)
 
 -- For your card's (HereMap.lua).
 K.HeadArt = { slice = slice, map = drawMap, big = drawBig, tint = tint, up = up }
-
--- A heading for a settings picture: `zone`'s with n quests, as with `look` ("map", "line") picked; placed by its owner.
-function ns.HeadingPicture(on, look, zone, n)
-	local row = K.MakeRow(on)
-	row.heads = look
-	row:EnableMouse(false)
-	K.FillRow(row, { kind = "zone", zone = zone, open = true, count = n }, L.row.wScroll)
-	return row
-end

@@ -44,13 +44,13 @@ the settings window's Colours page (the "Quest log polish" round, 22 Dec 2026, d
 - **A part's row** L191: said L193, colour L202 (inner: r:Refresh L248), K.BUILD.colour (= colour) L261
 - **The page (UI/Options/OptionsPages.lua)** L264: K.ColoursPage L266
 
-## UI/Options/OptionsTexture.lua (261 lines)
+## UI/Options/OptionsTexture.lua (267 lines)
 the pictures on Settings > Textures (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): each choice is a tile with a piece of the real thing
   wearing it, in the look's own colours: a panel (UI/Frame/Surface.lua), the art at its foot (FootArt.lua), a bar's stone (BarArt.lua), zone...
-- **A tile's picture** L26: worn L29, surface L37 (inner: b.Draw L44)
-- **Each kind of picture** L67: PICTURE.panel L72, PICTURE.foot L84, PICTURE.bar L100 (inner: b.Draw L119), sampleZones L125, PICTURE.heads L141
-- **The tiles** L172: K.BUILD.textures L175 (inner: g.Enter L200, g.Leave L203)
-- **A sample of the "Choose 1 of 2" box, on the rewards' own panel** L211: K.BUILD.chooseSample L213 (inner: f.Refresh L259)
+- **A tile's picture** L27: worn L30, surface L38 (inner: b.Draw L45)
+- **Each kind of picture** L68: PICTURE.panel L73, PICTURE.foot L85, PICTURE.bar L101 (inner: b.Draw L120), sampleZones L126, PICTURE.heads L147
+- **The tiles** L178: K.BUILD.textures L181 (inner: g.Enter L206, g.Leave L209)
+- **A sample of the "Choose 1 of 2" box, on the rewards' own panel** L217: K.BUILD.chooseSample L219 (inner: f.Refresh L265)
 
 ## UI/Options/OptionsLogPlan.lua (318 lines)
 the picture of the log at the top of Settings > Textures (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): the log and an open quest side by

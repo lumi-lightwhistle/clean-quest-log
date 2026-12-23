@@ -51,7 +51,7 @@ L.softBox = { art = 4 / 3, glow = 47 / 25, edgeA = 0.38, hotA = 0.95, glowA = 0.
 -- The light under a row, the whole band edge to edge, from the list's side to its other (K.MakeLights): from its top to its foot
 ----------------------------------------
 -- Under the pointer (`hot`), the picked quest's (`pick`), while Swap's press holds it (`press`); `zone`: a heading's white.
-L.rowLight = { hot = { 0.225, 0.126 }, pick = { 0.101, 0.057 }, press = { 0.34, 0.2 }, zone = { 0.07, 0.07 } }
+L.rowLight = { hot = { 0.225, 0.126 }, pick = { 0.101, 0.057 }, press = { 0.34, 0.2 }, zone = { 0.1, 0.06 } }
 
 ----------------------------------------
 -- The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua, SortPanel.lua)

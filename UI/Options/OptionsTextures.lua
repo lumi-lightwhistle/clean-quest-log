@@ -78,7 +78,7 @@ local PARTS = {
 	{ key = "heads", name = "Zone headings", note = "Behind each zone's name in the list", small = true,
 		choices = Logic.TEX_HEADS, rows = function(p)
 			return { { rows = { pictures(p, "look", Logic.TEX_HEADS, "heads"),
-				slider(p, "strong", "Strength", "How clearly the map shows", drawn(p), "Pick Zone map to use this") } } }
+				slider(p, "strong", "Strength", "How clearly the map shows", drawn(p), "Pick Zone map or Old paper to use this") } } }
 		end },
 	{ key = "listFoot", name = "Foot of the list", note = "A picture under your last quest", small = true,
 		choices = Logic.TEX_FOOTS, rows = footRows },

@@ -13,7 +13,7 @@ local PICKS = {
 	texList = { choices = { smooth = true, coll = true, book = true }, default = "book", redraw = "RenderPanelArt", always = true },
 	texChain = { choices = { smooth = true, coll = true, book = true }, default = "coll", redraw = "RenderPanelArt", always = true },
 	texPlate = { choices = { smooth = true, coll = true, book = true }, default = "coll", redraw = "RenderPanelArt", always = true },
-	texHeads = { choices = { line = true, map = true }, default = "map", redraw = "RenderList" },
+	texHeads = { choices = { line = true, map = true, paper = true }, default = "map", redraw = "RenderList" },
 	texTitle = { choices = { now = true, coll = true, sand = true }, default = "sand", redraw = "RenderBars", always = true },
 	texPath = { choices = { coll = true, sand = true }, default = "sand", redraw = "RenderBars", always = true },
 	footList = { choices = { none = true, scroll = true, roll = true, web = true, leaf = true, curl = true, fine = true,

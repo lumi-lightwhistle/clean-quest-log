@@ -12,7 +12,7 @@ local min, max = math.min, math.max
 Logic.TEX_LOOKS = { { "smooth", "Smooth" }, { "coll", "Collections" }, { "book", "Deep book" } }
 Logic.TEX_TITLES = { { "now", "Plain" }, { "coll", "Collections" }, { "sand", "Sandstone" } }
 Logic.TEX_PATHS = { { "coll", "Collections" }, { "sand", "Sandstone" } }
-Logic.TEX_HEADS = { { "line", "Thin line" }, { "map", "Zone map" } }
+Logic.TEX_HEADS = { { "line", "Thin line" }, { "map", "Zone map" }, { "paper", "Old paper" } }
 Logic.TEX_FOOTS = { { "none", "Nothing" }, { "scroll", "Old scroll" }, { "roll", "Scrolls" }, { "web", "Cobwebs" },
 	{ "leaf", "Leaves" }, { "curl", "Hooks" }, { "fine", "Thin curls" }, { "carve", "Carved" } }
 Logic.FOOT_FINISHES = { { "sunk", "Pressed in" }, { "raised", "Raised" }, { "flat", "Flat" } }

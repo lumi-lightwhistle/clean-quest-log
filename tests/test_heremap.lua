@@ -114,7 +114,7 @@ T.test("no zone's map brighter than another on your card, however light it is", 
 		return look(shown(heading(ns, zone).map.pool, file)[1]).r
 	end
 	T.near(bright("Winterspring", "1452"), M.calm / M.at[1452][3], TOL, "a light one dimmed to the same")
-	T.near(bright("Silverpine Forest", "1421"), M.dim, TOL, "another's as any")
+	T.near(bright("Silverpine Forest", "1421"), M.at[1421][4], TOL, "another's as any in the list")
 	for ui, at in pairs(M.at) do
 		T.ok(at[3] > 60 and at[3] < 160, "measured: " .. ui)
 	end

@@ -23,7 +23,7 @@ follows another (to begin with: the user's own settings, `settings.md`, 23 Dec):
 |---|---|---|---|
 | Quest list | Smooth, Collections, Deep book | Deep book | Strength 100, Darker 15 |
 | Quest chain, Rewards | the same | Collections | Strength 100, Darker 20 |
-| Zone headings | Thin line, Zone map | Zone map | Strength 90 |
+| Zone headings | Thin line, Zone map, Old paper (below, "One light") | Zone map | Strength 90 |
 | Foot of the list | Nothing, Old scroll, Scrolls, Cobwebs, Leaves, Hooks, Thin curls, Carved | Scrolls, Pressed in, Natural | Strength 40 |
 | Foot of the chain | the same | Nothing | Strength 100 |
 | Title bar | Plain, Collections, Sandstone | Sandstone | Strength 100, Darker 15 |
@@ -101,6 +101,21 @@ add-on draws them: "I think a lot of these are great. go with all of these chang
 - Nothing iconic there: The Stockade, Uldaman, Razorfen Kraul; the seven new places with only the journal's plain painting.
 - Not picked: Warsong Gulch as the orc's face on its own map, which fits only at half size.
 - Where a character hasn't been, the game's map is bare, so the landmark shows once it is found.
+
+## One light, and Old paper (round 55, 23 Dec 2026)
+The user, of the folded list: "I want the dungeons to somewhat stand out, but like not like out of this world ... some sort
+of consistency and brightness between all of the maps"; "go with 8 with the blue B. But I also like 12 ... offer them as an
+option within the settings".
+- **Zone map** (8): each picture brought most of the way to one light: new = T * (was / T) ^ 0.25, `was` its mean light (of 255) at
+  Strength 90, T 60 for a map, 47 for a painting; the quarter keeps snow light. Zones 58 to 67 (were 51 to
+  92), dungeons 42 to 51 (30 to 67). Beside each slice: the fourth in `L.headMap.at`, `list` in `L.headPlace.at`.
+- **A new slice**: L the art's mean light there (0.299, 0.587, 0.114), 303 to 483 px across (a painting: to 383), 36 high. A map:
+  0.58 * (60 / (0.5515 L)) ^ 0.75; a painting: lit * (47 / (0.44 lit L + 6)) ^ 0.75, what is over whole laid on top, adding.
+- **Blue B**, green and red alike: the tint a fifth greyer, 0.85 as bright, the lines 0.42 strong.
+- **Old paper** (12): the same, a zone's map with a fifth of its colour, warm; all of it back under the pointer.
+- Under the pointer the light fills the whole band (was 3 px short).
+- Your zone's card stays as it was: `mineTint`, `line.mine`.
+- Not picked: a "?" on ready zones, fewer lines, shorter maps, blues A, C.
 
 ## Settings > Textures (the page's overhaul)
 - At its top a small picture of the two windows, each part in what it wears now; pick a part there or by its name (what it

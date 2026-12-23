@@ -41,6 +41,6 @@ Hand-over: 3 KB, lines of 160 at most. Updated 23 Dec.
 - Your zone's card (round 47, `decisions/zone-first.md`) and flush levels (`list.md`): committed, in game.
 - Closed in combat (`decisions/map-view.md`): in game 22 Dec, X and L in the user's fight. Not there: `/cql` and "!" in a
   fight, a locked map.
-- Round 52 (`map-light.md`): in game. 53 (`zone-first.md`): in game, the user: "it's done".
-- 54 (`list-sort.md`): in game
+- Rounds 52 (`map-light.md`), 53 (`zone-first.md`, gaps: `list-left.md`), 54 (`list-sort.md`): in game.
+  55 (`panel-texture.md`): in game; not there: raids, battlegrounds.
 - The user's review of Map mode. Push when asked.

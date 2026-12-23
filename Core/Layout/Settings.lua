@@ -51,12 +51,15 @@ L.opt = {
 	-- `gapList` after it, `row` high each; `on` the picked one's edge; its choices `under` it. tile: its pictures
 	-- (OptionsTexture.lua): how many a row and how high; their pieces (`cut` the panels', from their top left; `foots` the
 	-- shapes', `bits` their finishes' and shades': { from x, how wide, how far over the foot }), the shapes' `lift` times as
-	-- light, a texture at least `least` percent strong. choose: the sample box's
+	-- light, a texture at least `least` percent strong; the headings' as on a list `head` wide, first the one of your zones whose
+	-- map loses most as "Old paper" (`vivid`: how much, by map ID; under 16 not listed). choose: the sample box's
 	panel = { list = { 331.7, 412 }, chain = { 236.1, 412 }, plate = { 331.7, 206 } },
 	plan = { h = 181, k = 0.33, gap = 8, bar = 10, edge = 2, words = 16, map = 40, gapList = 14, row = 19.2, on = 1.5, under = 4,
 		nameX = 10, nowR = 4, dim = { frame = 0.8, quest = 0.8, done = 0.35, step = 0.65, word = 0.75, head = 0.95 } },
 	tile = { panel = { cols = 3, h = 64 }, foot = { cols = 4, h = 70 }, bit = { cols = 4, h = 46 }, bar = { cols = 3, h = 40 },
-		heads = { cols = 2, h = 96 }, gap = 8, cut = 222,
+		heads = { cols = 3, h = 78 }, gap = 8, cut = 222, head = 255,
+		vivid = { [1436] = 30, [1418] = 29, [1441] = 29, [1413] = 24, [1419] = 24, [1454] = 22, [1442] = 22, [1417] = 20,
+			[1450] = 20, [1429] = 19, [1411] = 19, [1412] = 17, [1424] = 17, [1440] = 17, [1425] = 17, [1444] = 17, [1455] = 16 },
 		foots = { scroll = { 48, 235.6 }, roll = { 0, 136 }, web = { 0, 136 }, leaf = { 0, 152 }, curl = { 0, 136 },
 			fine = { 0, 136 }, carve = { 0, 136 }, none = { 0, 136 } },
 		bits = { scroll = { 44, 130, 38 }, roll = { 0, 96 }, web = { 0, 110 }, leaf = { 0, 130 }, curl = { 0, 104 }, fine = { 0, 96 },

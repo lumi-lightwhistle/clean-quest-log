@@ -3,7 +3,7 @@
 -- (UI/List/HeadPlace.lua, HeadMap.lua, HeadRules.lua; L.headPlace).
 local TOL = 1e-6
 local AREAS = { [1584] = "Blackrock Depths", [2717] = "Molten Core", [3277] = "Warsong Gulch", [16606] = "Darkspear Islands", [16611] = "Ruins of Lordaeron",
-	[2918] = "Champions' Hall", [40001] = "New Hold", [618] = "Winterspring" }
+	[2918] = "Champions' Hall", [2017] = "Stratholme", [40001] = "New Hold", [618] = "Winterspring" }
 
 -- A log of `names`' headings, a quest in each (tags[name]: its tag), as drawn.
 local function open(names, opts)
@@ -17,7 +17,7 @@ local function open(names, opts)
 	end
 	T.MockLog()
 	WOW.SetLog(spec)
-	T.FakeQuestie({ extra = extra, zones = { ui = { [618] = 1452 }, dungeons = { [1584] = { "Blackrock Depths" }, [2717] = { "Molten Core" },
+	T.FakeQuestie({ extra = extra, zones = { ui = { [618] = 1452 }, dungeons = { [1584] = { "Blackrock Depths" }, [2717] = { "Molten Core" }, [2017] = { "Stratholme" },
 		[2918] = { "Champions' Hall", { { 618, 50, 50 } } }, [40001] = { "New Hold" } } } })
 	WOW.areaNames = AREAS
 	WOW.mapInfo = { [1452] = { name = "Winterspring", mapType = 3 } }
@@ -166,6 +166,96 @@ T.test("its two thin lines are in its kind's colour, a zone's in the list's gold
 	for _, p in ipairs(row.map.lines) do
 		T.near(fades(p[1]).r, gold[1], TOL, "gold again on a row used anew")
 	end
+end)
+
+-- Round 55, the user's pick, 23 Dec 2026: "8 with the blue B" ("some sort of consistency and brightness between all of the maps").
+local function lights(row)
+	local out = {}
+	for _, p in ipairs(row.map.maps) do
+		if not tostring(p[1]:GetTexture()):find("TileSandstone", 1, true) then
+			out[#out + 1] = { t = p[1], c = fades(p[1]), add = p[1].add, grey = p[1].grey or 0 }
+		end
+	end
+	return out
+end
+
+T.test("one light: every map and painting in the list as bright as measured for it; a dark painting lit once more", function()
+	local ns = open({ "Stratholme", "Molten Core", "Winterspring" })
+	local L = ns.Layout
+	for ui, at in pairs(L.headMap.at) do
+		T.ok(at[4] and at[4] >= 0.4 and at[4] <= 0.7, "a map's: " .. ui)
+	end
+	for area, pic in pairs(L.headPlace.at) do
+		T.ok(pic.none or pic.list and pic.list >= 0.7 and pic.list * L.headPlace.dim * L.headMap.hot <= 2, "a painting's: " .. area)
+	end
+	local z = lights(heading(ns, "Winterspring"))
+	T.near(z[1].c.r, L.headMap.at[1452][4], TOL, "Winterspring, light by itself, held down")
+	-- a dark one: what is over whole in a second pass, adding
+	local want, row = L.headPlace.at[2017].list * L.headPlace.dim, heading(ns, "Stratholme")
+	for _, hot in ipairs({ false, true }) do
+		ns.ListKit.LightMap(row, hot)
+		local whole, more = 0, 0
+		for _, p in ipairs(lights(row)) do
+			if p.add then
+				more = math.max(more, p.c.r)
+			else
+				whole = math.max(whole, p.c.r)
+			end
+		end
+		local light = want * (hot and L.headMap.hot or 1)
+		T.near(whole, math.min(1, light), TOL, "whole at most")
+		T.near(more, math.max(0, light - 1), TOL, "the rest on top" .. (hot and ", under the pointer" or ""))
+	end
+	for _, p in ipairs(lights(heading(ns, "Molten Core"))) do
+		T.ok(not p.add or p.c.r == 0, "a light one: once")
+	end
+end)
+
+T.test("\"Old paper\": a map with little colour, all of it back under the pointer; a dungeon's painting and your card's as they were", function()
+	local ns = open({ "Blackrock Depths", "Winterspring" })
+	local L, P = ns.Layout, ns.Layout.headMap.paper
+	local plain, stone = lights(heading(ns, "Winterspring")), lights(heading(ns, "Blackrock Depths"))
+	T.eq(plain[1].grey, 0, "Zone map: in colour")
+	ns.SetTex("heads", "look", "paper")
+	WOW.Advance(1)
+	local row = heading(ns, "Winterspring")
+	T.ok(not row.rule:IsShown() and row.map.cut, "its map still")
+	local dim = L.headMap.at[1452][4]
+	for _, p in ipairs(lights(row)) do
+		T.eq(p.grey, P.grey, "most of its colour gone")
+		T.near(p.c.b / p.c.r, P.tone[3] / P.tone[1], TOL, "warm")
+	end
+	ns.ListKit.LightMap(row, true)
+	for _, p in ipairs(lights(row)) do
+		T.eq(p.grey, 0, "pointed at: in colour")
+		T.near(p.c.r, dim * L.headMap.hot, TOL, "and brighter")
+		T.near(p.c.b, p.c.r, TOL)
+	end
+	ns.ListKit.LightMap(row, false)
+	T.eq(lights(row)[1].grey, P.grey, "and gone again")
+	local after = lights(heading(ns, "Blackrock Depths"))
+	T.eq(#after, #stone)
+	for i, p in ipairs(after) do
+		T.near(p.c.r, stone[i].c.r, TOL, "a dungeon's: the same")
+		T.eq(p.grey, stone[i].grey, "in its own colours")
+	end
+	-- a row that was a map's, then a dungeon's
+	ns.ListKit.FillMap(row, heading(ns, "Blackrock Depths").data)
+	T.eq(lights(row)[1].grey, stone[1].grey, "a row used anew: its own")
+	ns = open({ "Winterspring", "Blackrock Depths" }, { place = { sub = "", real = "Winterspring" }, db = { zoneFirst = true, zoneHold = true, texHeads = "paper" } })
+	row = heading(ns, "Winterspring")
+	T.ok(row.data.here, "fixture: your zone's card")
+	T.eq(lights(row)[1].grey, 0, "your card's map keeps its colours")
+end)
+
+T.test("your card in a dungeon keeps the colour and lines it was picked with", function()
+	local ns = open({ "Blackrock Depths", "Winterspring" }, { place = { sub = "", real = "Blackrock Depths" }, db = { zoneFirst = true, zoneHold = true } })
+	local row, P = heading(ns, "Blackrock Depths"), ns.Layout.headPlace
+	T.ok(row.data.here, "fixture: your zone's card")
+	local _, tint = parts(row)
+	local c = fades(tint[1])
+	T.near(c.b / c.r, math.min(1, P.mineTint[1][3] * P.mineDim) / (P.mineTint[1][1] * P.mineDim), TOL, "its colour")
+	T.near(select(2, fades(row.map.lines[1][1])).a, P.line.mine * ns.Tex("heads", "strong") / 100, TOL, "its line")
 end)
 
 T.test("a battleground's icon is your own side's PvP badge, neither side's before you have one", function()

@@ -10,7 +10,7 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L481 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L503 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_headplace.lua (272 lines, 13 tests)
+### tests/test_headplace.lua (362 lines, 16 tests)
 headplace (round 46, 23 Dec 2026, docs/decisions/panel-texture.md): a dungeon's, a raid's or a battleground's heading: which it is, its own painting and
   picture, its kind's colour over the right side only, its icon before the count (UI/List/HeadPlace.lua, HeadMap.lua, HeadRules.lua; L.headPlace).
 - L64 which it is: a listed place as listed, any other by its quests' tags
@@ -19,13 +19,16 @@ headplace (round 46, 23 Dec 2026, docs/decisions/panel-texture.md): a dungeon's,
 - L105 a fade under a fade: neither stronger than the heading's own coming in nor before its picture's left
 - L116 a dungeon, a raid and a battleground each wear their own painting, colour and icon; a zone its map and no icon
 - L138 its two thin lines are in its kind's colour, a zone's in the list's gold; its colour less shaded under the count
-- L171 a battleground's icon is your own side's PvP badge, neither side's before you have one
-- L179 the colour lies over the painting's right side only, clear where it starts, and on to the heading's end
-- L195 the icon stands in the quests' column of chain icons, whatever the count
-- L220 a client without the big portals: the small ones, else the map's
-- L230 your zone's: the icon in its own column on its colour, 'You are here' before it
-- L242 a dungeon not in the list: the game's plain painting, green if its quests say raid; one that is no such place: a map
-- L253 a heading's row as a quest, or with Thin line, keeps neither painting nor icon; a zone's map after it is in colour
+- L182 one light: every map and painting in the list as bright as measured for it; a dark painting lit once more
+- L214 "Old paper": a map with little colour, all of it back under the pointer; a dungeon's painting and your card's as they were
+- L251 your card in a dungeon keeps the colour and lines it was picked with
+- L261 a battleground's icon is your own side's PvP badge, neither side's before you have one
+- L269 the colour lies over the painting's right side only, clear where it starts, and on to the heading's end
+- L285 the icon stands in the quests' column of chain icons, whatever the count
+- L310 a client without the big portals: the small ones, else the map's
+- L320 your zone's: the icon in its own column on its colour, 'You are here' before it
+- L332 a dungeon not in the list: the game's plain painting, green if its quests say raid; one that is no such place: a map
+- L343 a heading's row as a quest, or with Thin line, keeps neither painting nor icon; a zone's map after it is in colour
 
 ### tests/test_here.lua (545 lines, 14 tests)
 here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the zone the player stands in, as the game names it (never the docked map's), goes

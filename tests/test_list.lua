@@ -245,7 +245,7 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 	ns.Show()
 	WOW.RunTimers()
 	local C, A = ns.C, ns.Layout.rowLight
-	local function lit(t, a, top, foot, what)
+	local function lit(t, a, top, foot, what, over)
 		local g = t._calls.SetGradient -- (way, foot, top)
 		T.eq(g[1], "VERTICAL", what)
 		T.near(g[3].a, a[1], 1e-6, what .. ": its strength at the top")
@@ -255,7 +255,8 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 		local l, top1, r, foot1 = WOW.AbsRect(t)
 		local _, rowTop, _, rowFoot = WOW.AbsRect(t:GetParent())
 		local listL, _, listR = WOW.AbsRect(ns.F.list)
-		T.same({ top1, foot1 }, { rowTop, rowFoot }, what .. ": as high as its row")
+		T.near(top1 - rowTop, over or 0, 1e-6, what .. ": from its row's top, a heading's from its map's")
+		T.near(rowFoot - foot1, over or 0, 1e-6, what .. ": and to its foot")
 		T.near(l, listL, 1e-6, what .. ": from the list's side")
 		T.near(r, listR, 1e-6, what .. ": to its other, under the bar's lane too")
 	end
@@ -269,7 +270,7 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 			T.ok(row.hover:IsShown(), "lit")
 			T.eq(row.sel:IsShown(), false, "one light at a time")
 			if r.kind == "zone" then
-				lit(row.hover, A.zone, C.white, C.white, "a heading")
+				lit(row.hover, A.zone, C.white, C.white, "a heading", ns.U(ns.Layout.headMap.over))
 				zones = zones + 1
 			else
 				lit(row.hover, A.hot, C.rowTop, C.rowFoot, r.q.title)

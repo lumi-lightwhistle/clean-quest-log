@@ -596,6 +596,37 @@ local function row(ns, label)
 	end
 end
 
+T.test("Settings: the headings' pictures are of your own zones, first the one whose map shows best what Old paper does", function()
+	for first, vivid in pairs({ Winterspring = { [1452] = 20 }, ["Alterac Valley"] = {} }) do
+		local ns = open({})
+		ns.Layout.opt.tile.vivid = vivid
+		ns.F.cog:Click()
+		for i, P in ipairs(ns.OPTION_PAGES) do
+			if P.name == "Textures" then
+				ns.F.options.nav[i]:Click()
+			end
+		end
+		WOW.Advance(0.1)
+		for _, c in ipairs(ns.Opt.controls) do
+			if c.spots and c.names then
+				pickPart(c, "heads")
+			end
+		end
+		local n = 0
+		for _, r in ipairs(ns.Opt.controls) do
+			for _, b in ipairs(r.tiles or {}) do
+				if b.heads and b:IsVisible() then
+					n = n + 1
+					T.eq(b.heads[1].name:GetText(), first, b.key .. ": the most colour first, else as in the list")
+					T.eq(#b.heads, 2, "two of them")
+					T.eq(slices(b.heads[1]) > 0, b.key ~= "line", b.key .. ": as picked")
+				end
+			end
+		end
+		T.eq(n, 3, "three choices")
+	end
+end)
+
 -- The pictures in sight, by their choices.
 local function tiles(ns)
 	local out, n = {}, 0
@@ -632,7 +663,7 @@ T.test("Settings: each part by name or on the picture of the log, its own choice
 			T.ok(child:GetHeight() <= ns.F.options.scroll:GetHeight(), part.name .. ": all of it in sight")
 		end
 	end
-	T.same(n, { "title 3", "path 2", "list 3", "heads 2", "listFoot 15", "chain 3", "chainFoot 15", "plate 3", "choose 0" })
+	T.same(n, { "title 3", "path 2", "list 3", "heads 3", "listFoot 15", "chain 3", "chainFoot 15", "plate 3", "choose 0" })
 	-- on the picture: the smaller part over the panel it lies on
 	local level = {}
 	for _, s in ipairs(plan.spots) do

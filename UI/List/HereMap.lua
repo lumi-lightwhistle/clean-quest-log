@@ -47,7 +47,7 @@ end
 -- there or no room: nothing.
 local function draw(s, r, y, deep, last)
 	local M, B, w = L.headMap, L.headPlace.big, L.list.w - 2 * L.here.card.pad
-	local p = r and s.row.CreateMaskTexture and ns.Tex("heads", "look") == "map" and ns.HeadPlace(r.zone)
+	local p = r and s.row.CreateMaskTexture and ns.Tex("heads", "look") ~= "line" and ns.HeadPlace(r.zone)
 	local big, cut = p and p.pic and p.pic.big, p and p.ui and A.slice(p, w, r)
 	local head, room, hold = L.zone.h + 2 * M.over, 0, M.hold
 	s.r, s.y, s.most, s.last, s.hot, s.n = r, y, deep, last, nil, 0

@@ -215,14 +215,26 @@ local function tag(row)
 end
 
 -- A row's lights reach the list's sides, the bar's lane too (the user, 23 Dec 2026), your zone's the card's.
-function K.FitLights(row, mine)
-	row.hereMine, row.lightK = mine, L.k
-	local pad = mine and L.here.card.pad or 0
+local function reach(row, t, over)
+	local pad = row.hereMine and L.here.card.pad or 0
 	local x = pad - (L.ls.x - L.list.x)
-	for _, t in ipairs({ row.sel, row.hover }) do
-		t:ClearAllPoints()
-		t:SetPoint("TOPLEFT", row, "TOPLEFT", U(x), 0)
-		t:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", U(L.list.w - 2 * pad + x - L.row.wScroll), 0)
+	t:ClearAllPoints()
+	t:SetPoint("TOPLEFT", row, "TOPLEFT", U(x), U(over))
+	t:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", U(L.list.w - 2 * pad + x - L.row.wScroll), -U(over))
+end
+
+function K.FitLights(row, mine)
+	row.hereMine, row.lightK, row.lightOver = mine, L.k, 0
+	reach(row, row.sel, 0)
+	reach(row, row.hover, 0)
+end
+
+-- The pointer's: a heading's as far over and under it as its map (round 55), but not on your card, whose corners are round.
+function K.FitHover(row)
+	local over = row.kind == "zone" and not row.hereMine and L.headMap.over or 0
+	if row.lightOver ~= over then
+		row.lightOver = over
+		reach(row, row.hover, over)
 	end
 end
 

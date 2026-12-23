@@ -4,6 +4,8 @@
 local _, ns = ...
 local L = ns.Layout
 local Logic = ns.Logic
+local U = ns.U
+local K = ns.ListKit
 
 local WORLD = 947 -- Azeroth's map: every zone's lies under it (C_Map.GetFallbackWorldMapID says so too, where there is one)
 
@@ -100,4 +102,39 @@ end
 function ns.HasHeadMap(zone)
 	local p = ns.HeadPlace(zone)
 	return p ~= nil and (p.pic ~= nil or ns.MapArt(p.ui) ~= nil)
+end
+
+-- Its kind's icon in the quests' column of chain icons ("You are here" before it: K.FillHere, HereArt.lua), or none.
+local ICON = { "DungeonMark", "RaidMark", "PvPBadge" }
+function K.MarkPlace(row, k)
+	local t, I, Q = row.placeIcon, L.headPlace.icon, L.quest
+	if k and not t then
+		t = row:CreateTexture(nil, "ARTWORK")
+		row.placeIcon = t
+	end
+	if t then
+		if k and (t.k ~= k or t.scale ~= L.k) then
+			t.k, t.scale = k, L.k
+			ns.SetIcon(t, ICON[k])
+			t:SetSize(U(I.size[k]), U(I.size[k]))
+			t:SetPoint("CENTER", row, "RIGHT", -U(Q.padR + Q.box.w + Q.box.gap + Q.chain / 2), 0)
+		end
+		if t.up ~= (k ~= nil) then
+			t.up = k ~= nil
+			t:SetShown(t.up)
+		end
+	end
+end
+
+-- A heading for a settings picture: `zone`'s with n quests, as with `look` ("map", "paper", "line") picked, on a list `less`
+-- (0 or under) narrower; placed by its owner.
+function ns.HeadingPicture(on, look, zone, n, less)
+	local row = K.MakeRow(on)
+	row.heads = look
+	row:EnableMouse(false)
+	local p, M = ns.HeadPlace(zone), L.headMap
+	local at = p and p.at -- the map cut at its left, so what it was picked for is in sight
+	K.FillRow(row, { kind = "zone", zone = zone, open = true, count = n, w = L.ls.w + less,
+		place = at and { ui = p.ui, at = { at[1] - less * M.px / M.w, at[2], at[3], at[4] } } }, L.row.wScroll + less)
+	return row
 end
