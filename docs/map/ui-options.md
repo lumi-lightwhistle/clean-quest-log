@@ -44,27 +44,29 @@ the settings window's Colours page (the "Quest log polish" round, 22 Dec 2026, d
 - **A part's row** L191: said L193, colour L202 (inner: r:Refresh L248), K.BUILD.colour (= colour) L261
 - **The page (UI/Options/OptionsPages.lua)** L264: K.ColoursPage L266
 
-## UI/Options/OptionsTexture.lua (267 lines)
+## UI/Options/OptionsTexture.lua (296 lines)
 the pictures on Settings > Textures (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): each choice is a tile with a piece of the real thing
   wearing it, in the look's own colours: a panel (UI/Frame/Surface.lua), the art at its foot (FootArt.lua), a bar's stone (BarArt.lua), zone...
-- **A tile's picture** L27: worn L30, surface L38 (inner: b.Draw L45)
-- **Each kind of picture** L68: PICTURE.panel L73, PICTURE.foot L85, PICTURE.bar L101 (inner: b.Draw L120), sampleZones L126, PICTURE.heads L147
-- **The tiles** L178: K.BUILD.textures L181 (inner: g.Enter L206, g.Leave L209)
-- **A sample of the "Choose 1 of 2" box, on the rewards' own panel** L217: K.BUILD.chooseSample L219 (inner: f.Refresh L265)
+- **A tile's picture** L28: worn L31, surface L39 (inner: b.Draw L46)
+- **Each kind of picture** L69: PICTURE.panel L74, PICTURE.foot L86, PICTURE.bar L102 (inner: b.Draw L121), sampleZones L127, questNames L149, PICTURE.heads
+  L163, PICTURE.open L184 (inner: b.Draw L200)
+- **The tiles** L207: K.BUILD.textures L210 (inner: g.Enter L235, g.Leave L238)
+- **A sample of the "Choose 1 of 2" box, on the rewards' own panel** L246: K.BUILD.chooseSample L248 (inner: f.Refresh L294)
 
-## UI/Options/OptionsLogPlan.lua (318 lines)
+## UI/Options/OptionsLogPlan.lua (332 lines)
 the picture of the log at the top of Settings > Textures (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): the log and an open quest side by
   side, small, wearing what they wear now, each part to click; the parts' names beside it with what each has picked. The part picked or...
-- **The two windows' boxes, in the picture's units** L15: boxes L18 (inner: size L20)
-- **Drawing the picture** L43: block L45, panel L58 (inner: f.At L66), lines L77, placeLines L85, draw L92 (inner: f.DrawHeads L149, f.Lay L160, f.Draw L190)
-- **The parts** L199: boxesOf L202, spot L210, nameRow L230, K.LogPlan L260 (inner: dress L281, plan.Point L296, plan:Refresh L302)
+- **The two windows' boxes, in the picture's units** L16: boxes L19 (inner: size L21)
+- **Drawing the picture** L44: block L46, panel L59 (inner: f.At L67), lines L78, placeLines L86, draw L93 (inner: f.DrawHeads L151, f.DrawBed L163, f.Lay L170,
+  f.Draw L203)
+- **The parts** L213: boxesOf L216, spot L224, nameRow L244, K.LogPlan L274 (inner: dress L295, plan.Point L310, plan:Refresh L316)
 
-## UI/Options/OptionsTextures.lua (168 lines)
+## UI/Options/OptionsTextures.lua (174 lines)
 Settings > Textures (the textures round, the user's picks of 23 Dec 2026, docs/decisions/panel-texture.md): the background of each part of the log. At the top
   the log in small with its parts to click (OptionsLogPlan.lua); under it the picked part's own choices, as pictures of the real thing...
 - **A part's rows** L12: slider L15, pictures L25, drawn L30, panelRows L36, footRows L42
-- **The parts, from the top of the window down** L51: named L55, K.TEX_PARTS (= PARTS) L101
-- **The page** L104: panelFor L109, build L133 (inner: show L135), K.TexturesPage L165
+- **The parts, from the top of the window down** L51: named L55, K.TEX_PARTS (= PARTS) L107
+- **The page** L110: panelFor L115, build L139 (inner: show L141), K.TexturesPage L171
 
 ## UI/Options/OptionsPages.lua (151 lines)
 what each page of the settings window holds, word for word from the approved mock (15 Dec 2026, CQL-session-prompts/37-settings-window/site/data.js). A page:
@@ -72,13 +74,13 @@ what each page of the settings window holds, word for word from the approved moc
 - **Getting and setting** L11: idea L14, with L23
 - **The pages** L31
 
-## UI/Options/OptionsDock.lua (219 lines)
+## UI/Options/OptionsDock.lua (233 lines)
 where the settings window sits (docked beside the log, ns.PlaceOptions) and the light it puts over the log: pointing at a setting edges the part of the log it
   changes in bronze, with its name on a chip (the mock's light, as Clean Quest Tracker shades the part of its tracker a setting changes)....
 F: optLight
 - **Docking** L13: ns.PlaceOptions L17
-- **The light** L46: rect L48, boxOf L52, panelBox L57, frameBox L62, foot L73, title L78, path L82, heads L85, listFoot L99, choose L105, frame L110, map L113,
-  panel L116, list L120, page L126, rewards L132, chain L139, xp L146, build L157, TARGET.chainFoot L184, ns.OptionsLight L191
+- **The light** L46: rect L48, boxOf L52, panelBox L57, frameBox L62, foot L73, title L78, path L82, heads L85, open L99, listFoot L113, choose L119, frame
+  L124, map L127, panel L130, list L134, page L140, rewards L146, chain L153, xp L160, build L171, TARGET.chainFoot L198, ns.OptionsLight L205
 
 ## UI/Options/OptionsBars.lua (164 lines)
 the settings window's top bar (the page's name and note, the close box, the teal rim light) and its foot (Reset to defaults, which asks once, and Done), as

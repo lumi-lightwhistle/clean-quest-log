@@ -22,11 +22,11 @@ Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/m
 Decisions: `docs/decisions/header.md`.
 
 **List**: rows, search, row menu. `UI/List/ListRules.lua`, `SortRules.lua` (pure), `ListPane.lua`,
-`ListRows.lua`, `Row*.lua`, `ListHere.lua`, `HereArt.lua`, `HereMap.lua` (your zone), `ListSort.lua`, `SortPanel.lua`,
+`ListRows.lua`, `Row*.lua`, `ListHere.lua`, `HereArt.lua`, `HereMap.lua` (your zone), `OpenZone.lua`, `ListSort.lua`, `SortPanel.lua`,
 `Selection.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.SetSearch`,
 `ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.listPos`, `S.flt`,
 `cdb.closed`. Suites list, sort, select, looks, focus, live. In game: Up / Down; fold; sort; row menu; focus;
-party pill (`Party.fake`). Decisions: `docs/decisions/list.md`, `docs/decisions/list-sort.md`, `docs/decisions/party.md`.
+party pill (`Party.fake`). Decisions (`docs/decisions/`): list*, open-zone, party.
 
 **Page**: the chain's header, title, level line, goals, turn-in, text, rewards, ink rules, drop cap, Read aloud; a chain step.
 `UI/Page/PageRules.lua` (pure), `PagePane.lua`, `PageRender.lua`, `PageBlocks.lua`, `PageGoals.lua`, `PageRewards[Pin].lua`,

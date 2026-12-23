@@ -66,7 +66,7 @@ headplace (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): a dungeon's,
 - L505 a heading's row as a quest, or with Thin line, keeps neither painting nor icon; a zone's map after it is in colour
 - L533 the light under the pointer comes in and goes softly, from where it is; at rest nothing runs
 
-### tests/test_here.lua (545 lines, 14 tests)
+### tests/test_here.lua (554 lines, 14 tests)
 here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the zone the player stands in, as the game names it (never the docked map's), goes
   first, town before zone, held as a panel at the list's top while the rest scrolls under it; a place with nothing to list says so, on...
 - L72 the order: the headings where you stand first, town before zone, the rest in the log's order
@@ -74,15 +74,15 @@ here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the
 - L129 on Ready, none of yours ready: the card stays, with how many are in progress; nothing ready at all says that
 - L169 in the window, on Ready with nothing ready here: the card held or scrolling, its line whole; the pin takes it away
 - L194 in the window: your zone held at the top, its name gold, 'You are here'; the rest scrolls under it
-- L251 the scroll bar: midway from your card to the frame, its track one gap clear of the card and of the list's foot
-- L276 the card and its drawing take the look's colours; a dim quest's name is a little brighter on it, never past full
-- L320 your card's first heading and its folded last fill it: their maps cut to its round corners, no lines of their own
-- L375 crossing into another zone with the window open: the list moves at once; shut, at the next opening
-- L388 too tall to hold: your zone goes first and scrolls with the rest
-- L418 a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it
-- L447 the settings: both on by default, one turned off by hand kept; off, the log's order; on again, at once
-- L469 stickied at top, off: no panel; your zone is the list's first block, its card scrolls with it
-- L513 the header's button: the map pin between Ready and the sort button; a click turns your zone first off and on
+- L260 the scroll bar: midway from your card to the frame, its track one gap clear of the card and of the list's foot
+- L285 the card and its drawing take the look's colours; a dim quest's name is a little brighter on it, never past full
+- L329 your card's first heading and its folded last fill it: their maps cut to its round corners, no lines of their own
+- L384 crossing into another zone with the window open: the list moves at once; shut, at the next opening
+- L397 too tall to hold: your zone goes first and scrolls with the rest
+- L427 a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it
+- L456 the settings: both on by default, one turned off by hand kept; off, the log's order; on again, at once
+- L478 stickied at top, off: no panel; your zone is the list's first block, its card scrolls with it
+- L522 the header's button: the map pin between Ready and the sort button; a click turns your zone first off and on
 
 ### tests/test_heremap.lua (244 lines, 7 tests)
 heremap (rounds 46 and 53, the user's picks "4" and "5b", 23 Dec 2026, docs/decisions/zone-first.md): your zone's card with its heading's picture carried on

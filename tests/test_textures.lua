@@ -89,7 +89,7 @@ end
 -- The picks
 ----------------------------------------
 local function choicesOf(Logic, part)
-	return ({ title = Logic.TEX_TITLES, path = Logic.TEX_PATHS, heads = Logic.TEX_HEADS, listFoot = Logic.TEX_FOOTS,
+	return ({ title = Logic.TEX_TITLES, path = Logic.TEX_PATHS, heads = Logic.TEX_HEADS, open = Logic.TEX_OPEN, listFoot = Logic.TEX_FOOTS,
 		chainFoot = Logic.TEX_FOOTS })[part] or Logic.TEX_LOOKS
 end
 
@@ -109,7 +109,7 @@ T.test("everyone starts with the user's own picks of 23 Dec 2026, an odd save to
 		T.same(got, { "chain dark 20", "chain look coll", "chain strong 100", "chainFoot finish sunk", "chainFoot look none",
 			"chainFoot shade nat", "chainFoot strong 100", "choose strong 110", "heads look map", "heads strong 90",
 			"list dark 15", "list look book", "list strong 100", "listFoot finish sunk", "listFoot look roll",
-			"listFoot shade nat", "listFoot strong 40", "path dark 20", "path look sand", "path strong 100",
+			"listFoot shade nat", "listFoot strong 40", "open dark 50", "open look faint", "open strong 100", "path dark 20", "path look sand", "path strong 100",
 			"plate dark 20", "plate look coll", "plate strong 100", "title dark 15", "title look sand", "title strong 100" })
 		for _, key in ipairs({ "panelArt", "panelArtLevel", "panelArtBlur", "rewardArt" }) do
 			T.eq(ns.db[key], nil, key .. " cleared")
@@ -666,7 +666,7 @@ T.test("Settings: each part by name or on the picture of the log, its own choice
 			T.ok(child:GetHeight() <= ns.F.options.scroll:GetHeight(), part.name .. ": all of it in sight")
 		end
 	end
-	T.same(n, { "title 3", "path 2", "list 3", "heads 3", "listFoot 15", "chain 3", "chainFoot 15", "plate 3", "choose 0" })
+	T.same(n, { "title 3", "path 2", "list 3", "heads 3", "open 2", "listFoot 15", "chain 3", "chainFoot 15", "plate 3", "choose 0" })
 	-- on the picture: the smaller part over the panel it lies on
 	local level = {}
 	for _, s in ipairs(plan.spots) do

@@ -8,6 +8,7 @@ local O, OC, A = L.opt, C.opt, C.optA
 local U = ns.U
 local K = ns.Opt
 local P = O.plan
+local Logic = ns.Logic
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
@@ -35,7 +36,7 @@ local function boxes()
 	return { w = X + pw + 2 * e, h = H, map = { mx, top, P.map, lh }, list = { lx, top, lw, lh }, chain = { cx, top, cw, lh },
 		log = { 0, 0, W, H }, page = { X, 0, pw + 2 * e, H }, sheet = { X + e, top, pw, lh - ph }, plate = { X + e, plateY, pw, ph },
 		title = { e, e, inW, b }, path = { e, e + b + 1, inW, b }, title2 = { X + e, e, pw, b }, path2 = { X + e, e + b + 1, pw, b },
-		heads = { { lx, top + 6, lw, 7 }, { lx, top + 52, lw, 7 } }, choose = { X + e + 5, plateY + 22, pw - 10, 32 },
+		heads = { { lx, top + 6, lw, 7 }, { lx, top + 52, lw, 7 } }, open = { lx, top + 13, lw, 37 }, choose = { X + e + 5, plateY + 22, pw - 10, 32 },
 		listFoot = { lx, top + lh - 40, lw, 40 }, chainFoot = { cx, top + lh - 28, cw, 28 } }
 end
 
@@ -110,6 +111,7 @@ local function draw(f)
 	for i = 1, 2 do
 		heads[i] = { name = block(over, "ARTWORK", 0), line = block(over, "BACKGROUND", 1), map = block(over, "BACKGROUND", 0) }
 	end
+	local bed = { block(over, "BACKGROUND", -2, nil, { 0, 0, 0 }), block(over, "BACKGROUND", -1) }
 	local box = ns.ChooseBoxPicture(over)
 	local slots = { block(over, "ARTWORK", 0, nil, C.rwRing[2], 0.7), block(over, "ARTWORK", 0, nil, C.rwRing[3], 0.7) }
 	local caps = { K.Text(f, O.font.small, OC.note), K.Text(f, O.font.small, OC.note), K.Text(over, O.font.small, OC.text) }
@@ -157,6 +159,14 @@ local function draw(f)
 		end
 	end
 
+	-- behind the first one's quests: its darker ground, its map
+	function f.DrawBed()
+		local m = C.planLand
+		bed[1]:SetAlpha(Logic.OpenDark(L.openZone.deep, ns.Tex("open", "dark")))
+		bed[2]:SetShown(Logic.TexDraws(ns.Tex("open", "look")))
+		ns.Gradient(bed[2], "HORIZONTAL", m[1], m[2], m[3], 0, m[1], m[2], m[3], P.dim.bed * ns.Tex("open", "strong") / 100)
+	end
+
 	function f.Lay(B)
 		ns.Place(frames[1], under, B.log[1], B.log[2], B.log[3], B.log[4])
 		ns.Place(frames[2], under, B.page[1], B.page[2], B.page[3], B.page[4])
@@ -178,6 +188,9 @@ local function draw(f)
 			ns.Place(h.name, over, b[1] + 7, b[2] + 2, 34, 3)
 			ns.Place(h.line, over, b[1] + 46, b[2] + 3, b[3] - 54, 1)
 		end
+		for _, t in ipairs(bed) do
+			ns.Place(t, over, B.open[1], B.open[2], B.open[3], B.open[4])
+		end
 		local c = B.choose
 		ns.PlaceRound(box.back, over, c[1], c[2], c[3], c[4], 3)
 		ns.PlaceRound(box.rim, over, c[1], c[2], c[3], c[4], 3)
@@ -192,6 +205,7 @@ local function draw(f)
 			b.art:Draw(B[key][3], B[key][4])
 		end
 		f.DrawHeads()
+		f.DrawBed()
 	end
 end
 

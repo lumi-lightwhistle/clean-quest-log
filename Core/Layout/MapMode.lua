@@ -103,7 +103,7 @@ local function placePanel(side, chainTab, swap)
 	local pw = M.panel
 	local tabsH = chainTab and M.chain.tabs.h or 0
 	L.list.x, L.list.y, L.list.w, L.list.h = panelX, top, pw, lh
-	L.ls.x, L.ls.y, L.ls.w, L.ls.h = panelX, top + 4, pw, lh - 6 -- inset 4 / 0 / 2 / 0: the foot's fade ends flush
+	L.ls.x, L.ls.y, L.ls.w, L.ls.h = panelX, top, pw, lh - 2 -- inset 2 at its foot: the foot's fade ends flush
 	L.row.wScroll = L.ls.w - L.thumb.w
 	L.listHead.x, L.listHead.w = panelX, pw
 	-- the glass: after the ring when the panel is under it, else a pad in (the mock: tabX - x = 56)

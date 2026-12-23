@@ -21,6 +21,7 @@ Core\Layout\MapMode.lua
 Core\Layout\MapLooks.lua
 Core\Layout\Settings.lua
 Core\Layout\Textures.lua
+Core\Layout\OpenZone.lua
 Core\Colors.lua
 Core\ColorsRewards.lua
 Core\ColorsList.lua
@@ -105,6 +106,7 @@ UI\List\HeadPlace.lua
 UI\List\HeadMap.lua
 UI\List\HereArt.lua
 UI\List\HereMap.lua
+UI\List\OpenZone.lua
 UI\List\ListHere.lua
 UI\List\ListSort.lua
 UI\List\SortPanel.lua

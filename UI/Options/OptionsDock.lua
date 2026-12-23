@@ -96,6 +96,20 @@ local TARGET = {
 		end
 		return boxOf(L.list, "Zone headings")
 	end,
+	open = function(page)
+		if page then
+			return boxOf(panelBox(), "Opened zone: in the list (Back shows it)")
+		end
+		local P = L.list
+		for _, bed in ipairs(F.openBeds) do
+			local b = bed:IsVisible() and frameBox(bed)
+			local top, foot = b and math.max(b.y, P.y) or 0, b and math.min(b.y + b.h, P.y + P.h) or 0
+			if foot - top > L.row.h then
+				return rect(b.x, top, b.w, foot - top, "Opened zone")
+			end
+		end
+		return boxOf(P, "Opened zone: open one to see it")
+	end,
 	listFoot = function(page)
 		if page then
 			return boxOf(panelBox(), "Foot of the list (Back shows it)")

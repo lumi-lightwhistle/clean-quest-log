@@ -40,11 +40,11 @@ the saved look (Settings > Colours; the "Quest log polish" round, 22 Dec 2026, d
 - **What is worn** L38: ns.Look L41, ns.LookMix L46, ns.LookWorn L51
 - **Picking** L57: wear L59, ns.SetLook L65, ns.SetLookPick L75, ns.LookState L98, ns.RestoreLook L102, ns.ResetLook L108
 
-## Settings/Textures.lua (83 lines)
+## Settings/Textures.lua (86 lines)
 the saved picks of Settings > Textures (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md), account-wide: what each part of the window wears, how
   strong and how much darker. What the values mean, and which field is which part's: Core/TextureRules.lua. Saved, checked and reset with...
 - **The picks and the sliders** L8
-- **By part** L68: field L72, ns.Tex L77, ns.SetTex L81
+- **By part** L71: field L75, ns.Tex L80, ns.SetTex L84
 
 ## Settings/Sorting.lua (58 lines)
 how the player sorts the quest list (round 54, 23 Dec 2026, docs/decisions/list-sort.md), account-wide: the game's order or your own order of the groups,

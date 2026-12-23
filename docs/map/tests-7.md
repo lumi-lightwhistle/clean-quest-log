@@ -31,6 +31,19 @@ marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest
 - L880 dim others fails safe: another Questie major, its pieces gone or an error: nothing dimmed, all restored
 - L910 a map click on a quest's icon opens its page: Questie's icons and Blizzard's pins, a click not a drag; the map stays
 
+### tests/test_openzone.lua (264 lines, 9 tests)
+openzone (round 56, the user's pick "14", 23 Dec 2026, docs/decisions/open-zone.md): behind an opened zone's quests the list darker, and on it the zone's map,
+  faint and in brown, on from where its heading's slice ends; a dungeon's big painting; its setting (UI/List/OpenZone.lua, L.openZone).
+- L76 behind each opened zone's quests: from under its heading to 8 px past the last one, the list wide; a folded one has none
+- L98 it moves with the rows, and is laid out again only when they are
+- L116 the zone's map goes on where its heading's slice ends: one picture, there faint and in brown
+- L145 only the zones in view have one; one scrolled into view gets its own
+- L165 a long zone's fades out as far down as the approved picture's, or at the map's torn edge
+- L183 every map as light as another, however light it is
+- L198 a dungeon's or raid's big painting, its landmark by the right end; its colour stays in the heading
+- L217 a heading with no picture (a profession): the ground alone; none behind your zone, which has its card
+- L228 the setting: Plain takes the drawing away and leaves the names as they were; its strength and the ground's, at once
+
 ### tests/test_options.lua (704 lines, 23 tests)
 options: the settings window (UI/Options/; the user's pick, 15 Dec 2026, the mock in CQL-session-prompts/37-settings-window): made on first use; the cog opens
   it beside the log, as tall as it; every page; switches, sliders and choices save and redraw; greyed rows say what they need; the XP bar...
@@ -97,26 +110,3 @@ places: the selected quest's place for Map mode's map (UI/Frame/MapPlace.lua's n
 - L175 Questie still loading: the turn-in link says the map needs Questie and opens nothing
 - L182 escort, event and extra-objective spots choose the map (Fix 3, 17 Dec 2026); a chain step's place unchanged
 - L230 a part of a dungeon that Questie names on its own is that dungeon to the chain: one heading, its map its own
-
-### tests/test_questpage.lua (322 lines, 14 tests)
-questpage: the quest page of the approved "Quest log polish" picture (round 44 part 3, 22 Dec 2026, docs/decisions/page.md and page-rewards.md): the line under
-  the title; the goals under their own heading, each with the map's icon, the finished ones folding from six on; what a turn-in's mark...
-- L54 GoalRows: from six goals on two or more done ones fold; fewer, or a lone done one, stay in their place
-- L73 TurninNote: how far an unfinished quest is, so its mark never passes for one to hand in
-- L90 RwStrip: each side in the columns that keep it lowest, never narrower than its label
-- L114 the line under the title: level, kind and zone; Ready with the game's ?, Failed; nothing to say, no word
-- L145 goals: their heading and count; the map's icon, a dot with no place known, a tick once done; the picture's gaps
-- L172 a goal Questie marks with an icon of its own (someone to talk to) has that one
-- L177 the line under the title, too long: the kind its icon says goes before the zone is cut
-- L192 one goal: "Objective", no count
-- L198 a goal under the pointer lights edge to edge and says where; none for a goal with no place; never picked
-- L220 seven goals, three done: the finished fold under "3 finished"; a click opens and shuts them; a new page folded
-- L256 a slot: the icon rounded in its quality's ring, a glow from green on; an item you can't use red, its name too
-- L282 one item to "choose" is one you get: no box, no label
-- L295 an item better than legendary: its name and ring in its own colour, not a common one's
-- L302 a look worn while the page is open: the box and its label follow at once
-
-### tests/test_random.lua (162 lines, 1 tests)
-random: a few short sessions of random steps, weighted toward what users do most and seeded, so every run (on any machine) takes the same steps: clicking list
-  rows, selecting and opening quests, Up and Down, the game's events, a setting changed, combat, Swap's Back, the chain's button and a step...
-- L158 [built] ("random session %d: %d steps of clicks

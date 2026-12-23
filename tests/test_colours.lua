@@ -282,6 +282,7 @@ T.test("level only and one gold: the name cream or gold, its [level] in the ques
 		return q.id ~= ns.S.sel and not q.ready
 	end)
 	T.ok(row, "fixture: a quest neither picked nor ready")
+	ns.SetTex("open", "look", "plain") -- on an opened zone's drawing a dim name is a little brighter (openzone)
 	for _, t in ipairs({ { "level", Logic.NAME_CREAM }, { "gold", ns.C.gold } }) do
 		ns.SetLookPick("names", t[1])
 		row = rowOf(function(p)

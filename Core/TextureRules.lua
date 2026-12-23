@@ -13,6 +13,7 @@ Logic.TEX_LOOKS = { { "smooth", "Smooth" }, { "coll", "Collections" }, { "book",
 Logic.TEX_TITLES = { { "now", "Plain" }, { "coll", "Collections" }, { "sand", "Sandstone" } }
 Logic.TEX_PATHS = { { "coll", "Collections" }, { "sand", "Sandstone" } }
 Logic.TEX_HEADS = { { "line", "Thin line" }, { "map", "Zone map" }, { "paper", "Old paper" } }
+Logic.TEX_OPEN = { { "plain", "Plain" }, { "faint", "Faint map" } }
 Logic.TEX_FOOTS = { { "none", "Nothing" }, { "scroll", "Old scroll" }, { "roll", "Scrolls" }, { "web", "Cobwebs" },
 	{ "leaf", "Leaves" }, { "curl", "Hooks" }, { "fine", "Thin curls" }, { "carve", "Carved" } }
 Logic.FOOT_FINISHES = { { "sunk", "Pressed in" }, { "raised", "Raised" }, { "flat", "Flat" } }
@@ -27,6 +28,7 @@ Logic.TEX_FIELDS = {
 	chain = { look = "texChain", strong = "texChainStrong", dark = "texChainDark" },
 	plate = { look = "texPlate", strong = "texPlateStrong", dark = "texPlateDark" },
 	heads = { look = "texHeads", strong = "texHeadsStrong" },
+	open = { look = "texOpen", strong = "texOpenStrong", dark = "texOpenDark" },
 	title = { look = "texTitle", strong = "texTitleStrong", dark = "texTitleDark" },
 	path = { look = "texPath", strong = "texPathStrong", dark = "texPathDark" },
 	listFoot = { look = "footList", strong = "footListStrong", finish = "footListFinish", shade = "footListShade",
@@ -46,7 +48,7 @@ function Logic.TexField(part, what, look)
 end
 
 -- Whether a look is a texture at all, so its strength has something to change.
-local PLAIN = { smooth = true, now = true, none = true, line = true }
+local PLAIN = { smooth = true, now = true, none = true, line = true, plain = true }
 function Logic.TexDraws(look)
 	return not PLAIN[look]
 end
@@ -54,6 +56,11 @@ end
 -- How strong the black over a texture is at `dark` percent.
 function Logic.TexDark(dark)
 	return dark / 100 * 0.7
+end
+
+-- How strong one of the shades of an opened zone's ground (L.openZone) is at `dark` percent: `a` at 50, as if laid twice at 100.
+function Logic.OpenDark(a, dark)
+	return 1 - (1 - a) ^ (dark / 50)
 end
 
 ----------------------------------------
@@ -95,8 +102,8 @@ function Logic.TileTint(tile, tones, lit)
 end
 
 -- Your zone's card (round 53, UI/List/HereArt.lua): its stone's tint, warmed towards the parchment's brown where the stone
--- keeps its own colour; and that brown at its lightest, which the picture behind its quests is drawn in (else the ground's own).
-local WARM, INK = { 1.15, 1.01, 0.86 }, { 1, 0.82, 0.66 }
+-- keeps its own colour; and that brown at its lightest, which the picture behind its quests is drawn in (else the ground's own); an opened zone's (UI/List/OpenZone.lua) is deeper.
+local WARM, INK, OPEN_INK = { 1.15, 1.01, 0.86 }, { 1, 0.82, 0.66 }, { 1, 0.758, 0.5 }
 
 function Logic.CardTint(tile, tones, lit)
 	local c = Logic.TileTint(tile, tones, lit)
@@ -106,9 +113,9 @@ function Logic.CardTint(tile, tones, lit)
 	return c
 end
 
-function Logic.CardInk(tones)
+function Logic.CardInk(tones, open)
 	if tones.own then
-		return INK
+		return open and OPEN_INK or INK
 	end
 	local g = tones.ground
 	local top = max(g[1], g[2], g[3], 0.001)

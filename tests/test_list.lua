@@ -295,7 +295,7 @@ end)
 
 -- The user, 23 Dec 2026, of the light under a lone quest: "spacing left, right, up, down, spacing between it and its zone
 -- header, and the zone that comes below it"; picked "2, Even": it had 5 px over it, 9 under it, 6 between two folded zones.
-T.test("8 px bare everywhere: between two zones' maps, from a map to a quest's light, from a light to the next map", function()
+T.test("8 px bare everywhere: between two zones' maps, from a map to a quest's light, from a zone's ground to the next map", function()
 	T.MockLog()
 	local ns = T.Load()
 	ns.cdb.closed = { ["Alterac Valley"] = true, ["Azshara"] = true }
@@ -314,7 +314,9 @@ T.test("8 px bare everywhere: between two zones' maps, from a map to a quest's l
 		if last then
 			local what = (last.zone and "map" or "light") .. " to " .. (zone and "map" or "light")
 			pairs2[what] = true
-			T.near(b.y - over - last.foot, what == "light to light" and 0 or ns.Px(8), 0.01, what)
+			-- after its last quest 8 px of an opened zone's own ground first (L.openZone.under)
+			T.near(b.y - over - last.foot, ({ ["light to light"] = 0, ["light to map"] = ns.Px(8) + L.openZone.under })[what] or ns.Px(8),
+				0.01, what)
 		end
 		last = { zone = zone, foot = b.y + b.h + over }
 	end
@@ -897,7 +899,8 @@ T.test("the list's foot fades while more rows lie below; none at its end or when
 	local _, at = WOW.AbsRect(F.listArea)
 	local _, pt = WOW.AbsRect(F.list)
 	T.near(ut, pt, 0.01, "the top fade from the pane's top")
-	T.ok(pt > at, "past the area's clip")
+	T.near(at, pt, 0.01, "where the rows start too: the first heading is flush with the header")
+	T.near(L.listPad.top, L.headMap.over, 1e-6, "its map to the very top")
 	T.near(up.tex.top:GetHeight(), ns.U(2 * L.row.h - 2), 0.01, "as high as the foot's")
 	T.near(up.foot.top:GetHeight(), ns.U(L.ls.y - L.list.y + 1), 0.01, "solid to a unit inside the area's edge")
 	T.ok(not up:IsMouseEnabled(), "clicks go through")

@@ -259,7 +259,8 @@ local function fillQuest(row, q, rowW, mine)
 	local isSel = q.id == ns.S.sel
 	local isF = ns.FocusedQuest() == q.id
 	local pt = ns.Party.ListEntry(q.id)
-	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, L.k, isF, pt and pt.key or false, mine or false) then
+	mine = mine or K.OpenDrawn() -- on an opened zone's drawing (OpenZone.lua) as on your card
+	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, L.k, isF, pt and pt.key or false, mine) then
 		return
 	end
 	row.mine = mine

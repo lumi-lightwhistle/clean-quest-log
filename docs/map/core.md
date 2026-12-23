@@ -118,13 +118,13 @@ what a player's picks (Core/LookRules.lua) make of every colour in ns.C (Logic.L
 - **The game's own art in the picked colours** L244: times L246, upTo L251, rest L257, Logic.LookArt L265
 - **Quest names (the "names" part)** L299: Logic.DifficultyTone L306, Logic.QuestTone L320
 
-## Core/TextureRules.lua (150 lines)
+## Core/TextureRules.lua (157 lines)
 the window's textures, pure (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): what each part of the window can wear, the saved fields each
   part's picks are kept in, and the colours a texture is drawn in, all made from the look's panel colour and its gold. Sizes:...
 - **What there is to pick, in the settings page's order** L10
-- **Each part's saved fields** L22: Logic.TexField L40, Logic.TexDraws L50, Logic.TexDark L55
-- **The colours** L60: blend L62, Logic.TexTones L69, Logic.TileTint L87, Logic.CardTint L101, Logic.CardInk L109
-- **The art at a panel's foot** L119: Logic.FootTones L132
+- **Each part's saved fields** L23: Logic.TexField L42, Logic.TexDraws L52, Logic.TexDark L57, Logic.OpenDark L62
+- **The colours** L67: blend L69, Logic.TexTones L76, Logic.TileTint L94, Logic.CardTint L108, Logic.CardInk L116
+- **The art at a panel's foot** L126: Logic.FootTones L139
 
 ## Core/Paint.lua (132 lines)
 wearing a look (Settings > Colours; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md). ns.WearLook puts the picks' colours into ns.C's own

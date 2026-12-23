@@ -54,10 +54,10 @@ L.opt = {
 	-- light, a texture at least `least` percent strong; the headings' as on a list `head` wide, first the one of your zones whose
 	-- map loses most as "Old paper" (`vivid`: how much, by map ID; under 16 not listed). choose: the sample box's
 	panel = { list = { 331.7, 412 }, chain = { 236.1, 412 }, plate = { 331.7, 206 } },
-	plan = { h = 181, k = 0.33, gap = 8, bar = 10, edge = 2, words = 16, map = 40, gapList = 14, row = 19.2, on = 1.5, under = 4,
-		nameX = 10, nowR = 4, dim = { frame = 0.8, quest = 0.8, done = 0.35, step = 0.65, word = 0.75, head = 0.95 } },
+	plan = { h = 181, k = 0.33, gap = 8, bar = 10, edge = 2, words = 16, map = 40, gapList = 14, row = 18, on = 1.5, under = 4,
+		nameX = 10, nowR = 4, dim = { frame = 0.8, quest = 0.8, done = 0.35, step = 0.65, word = 0.75, head = 0.95, bed = 0.4 } },
 	tile = { panel = { cols = 3, h = 64 }, foot = { cols = 4, h = 70 }, bit = { cols = 4, h = 46 }, bar = { cols = 3, h = 40 },
-		heads = { cols = 3, h = 78 }, gap = 8, cut = 222, head = 255,
+		heads = { cols = 3, h = 78 }, open = { cols = 3, h = 64 }, gap = 8, cut = 222, head = 255,
 		vivid = { [1436] = 30, [1418] = 29, [1441] = 29, [1413] = 24, [1419] = 24, [1454] = 22, [1442] = 22, [1417] = 20,
 			[1450] = 20, [1429] = 19, [1411] = 19, [1412] = 17, [1424] = 17, [1440] = 17, [1425] = 17, [1444] = 17, [1455] = 16 },
 		foots = { scroll = { 48, 235.6 }, roll = { 0, 136 }, web = { 0, 136 }, leaf = { 0, 152 }, curl = { 0, 136 },
@@ -112,7 +112,8 @@ end
 L.here = { card = { pad = px(10), round = px(9), lit = { 0.62, 0.86 }, rim = { 0.17, 0.12 },
 	shade = { out = px(11), drop = px(2), under = 0.82 } }, padT = px(3), padB = px(9), below = px(10 + 3),
 	share = 0.5, count = px(20), lip = px(1.2), pinArt = 30 / 23,
-	tag = { h = px(28), pin = px(20), gap = px(6), font = TY.small * 19 / 21 },
+	tag = { h = px(28), round = px(8), padL = px(7), pin = px(20), gap = px(6), padR = px(11), edgeA = 0.5,
+		font = TY.small * 19 / 21 },
 	btn = { round = px(9), pin = px(27), edgeA = 0.62, light = 0.3, glow = px(50), glowA = 0.28,
 		off = { grey = 0.45, dim = 0.9 } },
 	switchGap = 4 }

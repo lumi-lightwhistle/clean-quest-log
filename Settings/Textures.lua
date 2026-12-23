@@ -14,6 +14,7 @@ local PICKS = {
 	texChain = { choices = { smooth = true, coll = true, book = true }, default = "coll", redraw = "RenderPanelArt", always = true },
 	texPlate = { choices = { smooth = true, coll = true, book = true }, default = "coll", redraw = "RenderPanelArt", always = true },
 	texHeads = { choices = { line = true, map = true, paper = true }, default = "map", redraw = "RenderHeads" },
+	texOpen = { choices = { plain = true, faint = true }, default = "faint", redraw = "RenderOpenZones" },
 	texTitle = { choices = { now = true, coll = true, sand = true }, default = "sand", redraw = "RenderBars", always = true },
 	texPath = { choices = { coll = true, sand = true }, default = "sand", redraw = "RenderBars", always = true },
 	footList = { choices = { none = true, scroll = true, roll = true, web = true, leaf = true, curl = true, fine = true,
@@ -37,7 +38,7 @@ local PICKS = {
 		redraw = "RenderPanelArt", always = true },
 }
 
--- In percent. chooseStrong: the box round "Choose 1 of 2" on a quest's rewards; 100 is as it was before it had a slider, 110 the default.
+-- In percent. texOpenStrong, texOpenDark: 100 and 50 are the approved picture's (round 56). chooseStrong: the box round "Choose 1 of 2" on a quest's rewards; 100 is as it was before it had a slider, 110 the default.
 local NUMS = {
 	texListStrong = { min = 10, max = 100, step = 5, default = 100, redraw = "RenderPanelArt" },
 	texListDark = { min = 0, max = 60, step = 5, default = 15, redraw = "RenderPanelArt" },
@@ -46,6 +47,8 @@ local NUMS = {
 	texPlateStrong = { min = 10, max = 100, step = 5, default = 100, redraw = "RenderPanelArt" },
 	texPlateDark = { min = 0, max = 60, step = 5, default = 20, redraw = "RenderPanelArt" },
 	texHeadsStrong = { min = 10, max = 100, step = 5, default = 90, redraw = "RenderHeadsStrong" },
+	texOpenStrong = { min = 10, max = 200, step = 5, default = 100, redraw = "RenderOpenZones" },
+	texOpenDark = { min = 0, max = 100, step = 5, default = 50, redraw = "RenderOpenZones" },
 	texTitleStrong = { min = 10, max = 100, step = 5, default = 100, redraw = "RenderBars" },
 	texTitleDark = { min = 0, max = 60, step = 5, default = 15, redraw = "RenderBars" },
 	texPathStrong = { min = 10, max = 100, step = 5, default = 100, redraw = "RenderBars" },

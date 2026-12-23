@@ -109,7 +109,7 @@ function ns.BuildList()
 	F.listSurf = ns.Surface(holder, "BACKGROUND", -8, "list")
 	ns.PlaceSurface(F.listSurf, L.list.w, L.list.h)
 	F.listLine = ns.InnerLine(pane, 0, 0, 0, 0.8, "OVERLAY", 7)
-	-- The scroll area: inset 4 / 2 / 4 / 0, clips its rows. A child of the surface's holder, so rows sit a level above
+	-- The scroll area: inset 2 at its foot, clips its rows. A child of the surface's holder, so rows sit a level above
 	-- it (siblings would tie, and the opaque surface could draw over the rows); over your zone's scrolling card (ListHere.lua:
 	-- the holder's + 1), as the game draws a clipping frame with all in it at that frame's own level.
 	local area = CreateFrame("Frame", nil, holder)
@@ -211,6 +211,7 @@ local function placeRows()
 	end
 	ns.ShowGrip(thumb, on)
 	K.PlaceCard(pos) -- your zone's card (ListHere.lua)
+	K.PlaceBeds(pos) -- what lies behind an opened zone's quests (OpenZone.lua)
 	placeFade(F.listFadeTop, pos)
 	placeFade(F.listFade, last - pos)
 end

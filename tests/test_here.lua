@@ -205,7 +205,16 @@ T.test("in the window: your zone held at the top, its name gold, 'You are here';
 		T.box(ns, head.count, head), T.box(ns, head.rule, head)
 	T.near(count.x - (at.x + at.w), ns.Layout.here.count, 0.01, "just before the count")
 	T.ok(at.x < pin.x + pin.w / 2 and pin.x + pin.w / 2 < note.x, "the pin, then the words")
-	T.near(note.x + note.w, at.x + at.w, 0.01, "and nothing round them")
+	local tag0, well = ns.Layout.here.tag, tag.well.fill
+	T.near(pin.x + pin.w / 2 - tag0.pin / 2, at.x + tag0.padL, 0.01, "clear of the well's side")
+	T.near(note.x + note.w, at.x + at.w - tag0.padR, 0.01, "and of its other")
+	local l, t = WOW.AbsRect(tag)
+	local _, _, r, foot = WOW.AbsRect(tag)
+	local wl, wt = WOW.AbsRect(well[1])
+	local _, _, wr, wf = WOW.AbsRect(well[9])
+	local out = ns.U(tag0.round / 4) -- (its art's clear edge)
+	T.ok(math.abs(l - wl - out) + math.abs(wt - t - out) + math.abs(wr - r - out) + math.abs(foot - wf - out) < 0.04, "in a small dark well")
+	T.ok(tag.well.fill[1]:IsVisible() and tag.well.edge[1]:IsVisible() and tag.well.lip:IsVisible(), "pressed in: dark, edged, lit at its foot")
 	T.near(at.x - (rule.x + rule.w), ns.Layout.zone.line.gap, 0.01, "and the line ends before that")
 	local r, g, b = head.name:GetTextColor()
 	T.near(r, C.hereName[1], 0.01)
@@ -310,7 +319,7 @@ T.test("the card and its drawing take the look's colours; a dim quest's name is 
 	for _, other in ipairs(F.rows) do
 		if other:IsShown() and other.data.kind == "quest" then
 			ns.ListKit.TitleRGB(other, other.data.q)
-			T.near(select(2, other.title:GetTextColor()), 0.6, 0.005, "off the card as it is")
+			T.near(select(2, other.title:GetTextColor()), 0.6 * ns.C.hereBright, 0.005, "on an opened zone's drawing too (openzone)")
 		end
 	end
 	ns.QuestTitleRGB = rgb

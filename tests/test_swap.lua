@@ -90,7 +90,7 @@ T.test("swap: the list takes the whole box; a click puts the quest's page there 
 	T.eq(F.page:IsShown(), false)
 	T.eq(F.pageStrip:IsShown(), false, "no buttons with no quest open")
 	near(rel(ns, F.list), B, "the list, down to the footer")
-	T.near(L.ls.h, B.h - 6, TOL, "its rows' area")
+	T.near(L.ls.h, B.h - 2, TOL, "its rows' area")
 	T.eq(controls(ns), SHOWN)
 	checkPasses(ns, "page")
 	ns.MoveSelection(1)

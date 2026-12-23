@@ -39,7 +39,7 @@ the parts over Map mode's map in layout units: the world path's arrows, the mark
 - **The world path's arrows over the map (UI/Frame/MapPath.lua; round 44 part 4,...** L11
 - **Map mode's marks (MM4)** L25
 
-## Core/Layout/Settings.lua (118 lines)
+## Core/Layout/Settings.lua (119 lines)
 the settings window's boxes in layout units (Clean Quest Tracker's own numbers, its UI/Options.lua, with a tighter side column so nine pages and the Colours
   page's four section links fit the log's height), and the two settings that move the log's own boxes: the quest spacing (L.row.h) and the XP...
 - **The settings window** L13
@@ -54,3 +54,8 @@ sizes of the window's textures (docs/decisions/panel-texture.md), 1.8 px a unit.
 - **The art at a panel's foot** L32: shape L37
 - **A heading's slice of its zone's map** L47
 - **A dungeon's, a raid's or a battleground's heading** L135: paint L154, strip L158
+
+## Core/Layout/OpenZone.lua (49 lines)
+what lies behind an opened zone's quests in the list, in layout units (round 56, the user's pick "14", 23 Dec 2026, docs/decisions/open-zone.md; drawn by
+  UI/List/OpenZone.lua). Part of ns.Layout, after Textures.lua.
+- **The ground and the drawing on it** L8

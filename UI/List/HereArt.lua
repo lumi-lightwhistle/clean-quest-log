@@ -200,18 +200,25 @@ end
 ----------------------------------------
 -- A row's marks of your zone
 ----------------------------------------
--- "You are here" on a heading, between its line and its count: the pin and the words.
+-- "You are here" on a heading, between its line and its count: the pin and the words in a small dark well, pressed in (the user's
+-- pick in round 47; gone with round 53's borders, asked back 23 Dec 2026).
 local function tag(row)
 	local T = L.here.tag
 	local f = CreateFrame("Frame", nil, row)
 	row.hereTag = f
 	f.pin = K.HerePin(f, T.pin)
-	f.pin:SetPoint("CENTER", f, "LEFT", U(T.pin / 2), 0)
+	f.pin:SetPoint("CENTER", f, "LEFT", U(T.padL + T.pin / 2), 0)
 	ns.PaintGold(f.pin)
 	f.note = ns.Text(f, T.font, C.hereNote)
 	f.note:SetText("You are here")
-	f.note:SetPoint("LEFT", f, "LEFT", U(T.pin + T.gap), 0)
-	f:SetSize(U(T.pin + T.gap + f.note:GetStringWidth() / L.k), U(T.h))
+	f.note:SetPoint("LEFT", f, "LEFT", U(T.padL + T.pin + T.gap), 0)
+	local w = T.padL + T.pin + T.gap + f.note:GetStringWidth() / L.k + T.padR
+	f:SetSize(U(w), U(T.h))
+	f.well = K.HereWell(f)
+	K.PlaceHereWell(f.well, w, T.h, T.round)
+	ns.Paint(function()
+		ns.ShadeRound(f.well.edge, flat(C.hereEdge, T.edgeA))
+	end)
 end
 
 -- A row's lights reach the list's sides, the bar's lane too (the user, 23 Dec 2026), your zone's the card's.

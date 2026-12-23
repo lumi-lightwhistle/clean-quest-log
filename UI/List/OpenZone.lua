@@ -1,0 +1,291 @@
+-- Clean Quest Log: what lies behind an opened zone's quests in the list, so they read as that zone's own (round 56, the user's
+-- pick "14", 23 Dec 2026, docs/decisions/open-zone.md): the list set in a little, darker, from under the
+-- heading to just below the last quest; on it, faint and in brown, the zone's map on from where its heading's slice of it ends,
+-- or a dungeon's or raid's big painting. Settings > Textures > Opened zone: without the drawing ("Plain"), how strong it is, how
+-- dark the ground. A heading with no picture of its own (a class, a profession): the ground alone. Your zone lies on its own card
+-- (HereMap.lua). Under the rows, moving with them (ListPane.lua). Sizes: L.openZone; how a map is cut and drawn: HeadMap.lua.
+local _, ns = ...
+local L = ns.Layout
+local C = ns.C
+local Logic = ns.Logic
+local U = ns.U
+local F = ns.F
+local K = ns.ListKit
+local max, min = math.max, math.min
+
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+local GROUND, MAP, SHADE, LIP = -8, -7, -3, -2 -- sublevels: a map's explored parts up to 2 over MAP
+
+local A = ns.HeadArt
+local O = L.openZone
+local beds = {} -- one for each opened zone the list has had in view at once
+local pictures = {} -- the settings'
+F.openBeds = beds -- (lit by the settings: OptionsDock.lua)
+
+----------------------------------------
+-- One zone's
+----------------------------------------
+-- On `on`, under its rows. head: a settings picture's heading, `look` its choice.
+local function new(on, head, look)
+	local b = CreateFrame("Frame", nil, on)
+	b.raise, b.head, b.look = 0, head, look -- at the level of what it lies on (kept by ns.SetTreeLevel)
+	b:SetFrameLevel(on:GetFrameLevel())
+	b.m = { row = b, pool = {}, maps = {}, x = 0, top = 0 } -- maps: each piece shown, how bright, how strong at its two ends
+	for name, sub in pairs({ base = GROUND, under = SHADE, left = SHADE, right = SHADE, lip = LIP }) do
+		b[name] = b:CreateTexture(nil, "BACKGROUND", nil, sub)
+		b[name]:SetTexture(WHITE)
+	end
+	b.base:SetVertexColor(0, 0, 0)
+	return b
+end
+
+-- The ground, as large as b: its darkness, its shades, the light at its foot. Hung on b's own sides, so a zone with more or
+-- fewer quests only changes b's height.
+local function ground(b, dark)
+	local top, side = O.top, O.side
+	local a, s = Logic.OpenDark(top[2], dark), Logic.OpenDark(side[2], dark)
+	b.base:SetAllPoints()
+	b.base:SetAlpha(Logic.OpenDark(O.deep, dark))
+	b.under:SetPoint("TOPLEFT")
+	b.under:SetPoint("TOPRIGHT")
+	b.under:SetHeight(U(top[1]))
+	ns.Gradient(b.under, "VERTICAL", 0, 0, 0, 0, 0, 0, 0, a)
+	b.left:SetPoint("TOPLEFT")
+	b.left:SetPoint("BOTTOMLEFT")
+	b.left:SetWidth(U(side[1]))
+	ns.Gradient(b.left, "HORIZONTAL", 0, 0, 0, s, 0, 0, 0, 0)
+	b.right:SetPoint("TOPRIGHT")
+	b.right:SetPoint("BOTTOMRIGHT")
+	b.right:SetWidth(U(side[1]))
+	ns.Gradient(b.right, "HORIZONTAL", 0, 0, 0, 0, 0, 0, 0, s)
+	b.lip:SetPoint("BOTTOMLEFT")
+	b.lip:SetPoint("BOTTOMRIGHT")
+	b.lip:SetHeight(U(O.lip))
+end
+
+-- What the look colours: the drawing's brown, the light at the ground's foot.
+local function colour(b)
+	local ink, lip = Logic.CardInk(ns.SurfaceArt.Tones(), true), C.boxLip
+	for _, p in ipairs(b.m.maps) do
+		A.across(p[1], ink, p[2], p[3], p[4])
+	end
+	b.lip:SetVertexColor(lip[1], lip[2], lip[3], Logic.OpenDark(O.lipA, b.dark))
+end
+
+-- How bright a picture is drawn whose own light there is `light`: all as light as one of O.even.
+local function litFor(light)
+	return O.lit * min(O.most, O.even / light)
+end
+
+-- Zone map p's part under its heading's slice `cut`, `a` strong; how far down it goes, or nil: no room.
+local function map(b, p, cut, w, h, a)
+	local M, m = L.headMap, b.m
+	local top = cut.y + cut.h -- where the slice ends on the map
+	local deep = min(h, O.down, (cut.mh - M.torn - top) * cut.k)
+	if deep < O.least then
+		return nil
+	end
+	local pieces = Logic.CutMap(cut.files, cut.x, top, cut.w, deep / cut.k)
+	local stops, lit = Logic.FadeAcross(O.shares, w, cut.from, O.clear), litFor(O.at[p.ui] or O.plain)
+	if C_MapExplorationInfo and not Logic.Explored(pieces) then
+		stops = Logic.FadeOnce(stops, a) -- what you explored lies over the bare map; where nothing does: as strong as the two
+	end
+	for _, f in ipairs(pieces) do
+		local x, fw = f.x * cut.k, f.w * cut.k
+		local s = (f.u1 - f.u0) / fw
+		for _, part in ipairs(Logic.FadeParts(stops, x, x + fw)) do
+			local t = A.piece(m, f.file, MAP + f.sub, part[1], f.y * cut.k, part[2] - part[1], f.h * cut.k,
+				f.u0 + (part[1] - x) * s, f.u0 + (part[2] - x) * s, f.v0, f.v1, nil, 1)
+			m.maps[#m.maps + 1] = { t, lit, part[3] * a, part[4] * a }
+		end
+	end
+	return deep
+end
+
+-- A dungeon's or raid's big painting (its file), its landmark near the right end, `a` strong, laid as a map's two are; how far down it goes.
+local function painting(b, file, w, h, a)
+	local B, Z, m = L.headPlace.big, O.big, b.m
+	local cut, at = B.art, Z.at[file:match("LOREBG%-(%w+)$")] or Z.plain
+	local x0 = max(w - Z.x - at[1] * B.k, w - cut[3] * B.k)
+	local deep = min(h, (cut[4] - at[2]) * B.k)
+	local v0 = (cut[2] + at[2]) / cut[6]
+	a = 1 - (1 - a) ^ 2
+	for _, part in ipairs(Logic.FadeParts({ { x0, 0 }, { x0 + Z.come, 1 } }, x0, w)) do
+		local t = A.piece(m, file, MAP, part[1], 0, part[2] - part[1], deep, (cut[1] + (part[1] - x0) / B.k) / cut[5],
+			(cut[1] + (part[2] - x0) / B.k) / cut[5], v0, v0 + deep / B.k / cut[6], nil, 1)
+		m.maps[#m.maps + 1] = { t, litFor(at[3]), part[3] * a, part[4] * a }
+	end
+	return deep
+end
+
+-- The drawing's pieces gone softly at its foot, `deep` down, where the picture ends before the quests do (else cut off there with
+-- the ground: the mask cuts nothing).
+local function fade(b, w, deep, short)
+	local m = b.m
+	if not m.fade then
+		m.fade = b:CreateMaskTexture()
+		m.fade:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+	end
+	local art = short and ns.MEDIA .. "HereFade" or WHITE
+	if m.art ~= art then
+		m.art = art
+		m.fade:SetTexture(art, "CLAMP", "CLAMP")
+	end
+	m.fade:SetSize(U(w), U(deep))
+	for i = 1, m.n do
+		local t = m.pool[i]
+		if not t.fades then
+			t.fades = true
+			t:AddMaskTexture(m.fade)
+		end
+	end
+end
+
+-- b under heading r, w x h; nothing where it already is so (a search lays the list out at every letter).
+local function draw(b, r, w, h)
+	local m, strong, dark = b.m, ns.Tex("open", "strong"), ns.Tex("open", "dark")
+	local p = Logic.TexDraws(b.look or ns.Tex("open", "look")) and b.CreateMaskTexture and ns.HeadPlace(r.zone) or nil
+	local cut = p and p.ui and (b.head and b.head.map.cut or A.slice(p, w, r)) or nil
+	local big = p and p.pic and p.pic.big and p.pic.big.file or nil
+	local key = table.concat({ r.zone, h, w, strong, dark, L.k, big or "" }, "/")
+	if b.key == key and b.cut == cut then
+		return
+	end
+	b.key, b.cut, m.n, m.maps = key, cut, 0, {}
+	b:SetSize(U(w), U(h))
+	if b.dark ~= dark or b.k ~= L.k then
+		b.dark, b.k = dark, L.k
+		ground(b, dark)
+	end
+	local a = min(1, O.a * strong / 100)
+	local deep = cut and map(b, p, cut, w, h, a) or big and painting(b, big, w, h, a)
+	if deep then
+		fade(b, w, deep, h - deep > 0.5)
+	end
+	colour(b)
+	for i = m.n + 1, #m.pool do
+		A.up(m.pool[i], false)
+	end
+end
+
+----------------------------------------
+-- The list's
+----------------------------------------
+-- Whether the drawing is picked: then a dim quest's name is a little brighter on it, as on your card (K.FillQuest).
+function K.OpenDrawn()
+	return Logic.TexDraws(ns.Tex("open", "look"))
+end
+
+-- Each zone in the scrolled rows with its quests showing, from the top: its heading, where its ground starts and how high it
+-- is; your zone's block has its card.
+local blocks = {}
+local laid, laidK, first, last
+local function layOut()
+	local rows, tops = K.scroll or {}, K.tops or {}
+	laid, laidK, first, last, blocks = K.tops, L.k, nil, nil, {}
+	local open
+	for i = (K.flow and K.mine or 0) + 1, #rows do
+		if rows[i].kind == "zone" then
+			open = { r = rows[i], y = tops[i] + L.zone.h + L.headMap.over }
+		elseif rows[i].kind == "quest" and open then
+			if not open.h then
+				blocks[#blocks + 1] = open
+			end
+			open.h = tops[i] + K.RowH(rows[i]) + O.under - open.y
+		end
+	end
+end
+
+-- A bed for each of the blocks `first` to `last`: the one its zone had, else one not in use.
+local function fill(on)
+	local free, had = {}, {}
+	for _, b in ipairs(beds) do
+		had[b.zone] = b
+	end
+	for i = first, last do
+		local z = blocks[i]
+		z.bed, had[z.r.zone] = had[z.r.zone], nil
+	end
+	for _, b in ipairs(beds) do
+		if had[b.zone] == b then
+			free[#free + 1] = b
+		end
+	end
+	for i = first, last do
+		local z = blocks[i]
+		local b = z.bed or table.remove(free)
+		if not b then
+			b = new(on)
+			beds[#beds + 1] = b
+		end
+		b.zone = z.r.zone
+		draw(b, z.r, L.ls.w, z.h)
+		ns.Place(b, on, 0, z.y, nil, nil)
+		b:Show()
+	end
+	for _, b in ipairs(free) do
+		b:Hide()
+	end
+end
+
+-- What lies behind the opened zones in view, with the list `pos` units scrolled (ListPane's placeRows): all on one frame, which
+-- alone moves as it scrolls; laid out anew only when the rows were (K.Hold), filled when another zone comes into view.
+local roll
+function K.PlaceBeds(pos)
+	if not roll then
+		roll = CreateFrame("Frame", nil, F.listArea)
+		roll.raise = 0
+		roll:SetFrameLevel(F.listArea:GetFrameLevel())
+		roll:SetSize(1, 1)
+	end
+	if laid ~= K.tops or laidK ~= L.k then
+		layOut()
+	end
+	local from, to = 1, #blocks
+	while from <= to and blocks[from].y + blocks[from].h <= pos do
+		from = from + 1
+	end
+	while to >= from and blocks[to].y >= pos + L.ls.h - K.heldH do
+		to = to - 1
+	end
+	if from ~= first or to ~= last then
+		first, last = from, to
+		fill(roll)
+	end
+	local y = U(pos - K.heldH)
+	if roll.y ~= y then
+		roll.y = y
+		roll:SetPoint("TOPLEFT", F.listArea, "TOPLEFT", 0, y)
+	end
+end
+
+-- Another pick or strength (Settings/Textures.lua): the list drawn again, its names with it.
+function ns.RenderOpenZones()
+	laid = nil
+	if ns.frame and ns.frame:IsShown() and ns.M then
+		ns.DrawRows()
+	end
+end
+
+-- For a settings picture: what lies behind the quests of the heading `row` (ns.HeadingPicture's), as with `look` picked, w wide, y
+-- under `on`'s top and `quests` high down to the last one's foot. Draw(): again, if a strength changed.
+function ns.OpenZonePicture(on, look, row, w, y, quests)
+	local b = new(on, row, look)
+	b:SetPoint("TOPLEFT", on, "TOPLEFT", 0, -U(y))
+	function b.Draw()
+		draw(b, row.map.r, w, quests + O.under - L.headMap.over)
+	end
+	pictures[#pictures + 1] = b
+	return b
+end
+
+-- Another look's colours: on every one, in view or not.
+ns.Paint(function()
+	for _, list in ipairs({ beds, pictures }) do
+		for _, b in ipairs(list) do
+			if b.dark then -- (a picture not drawn yet: as it is)
+				colour(b)
+			end
+		end
+	end
+end)

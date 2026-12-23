@@ -80,6 +80,12 @@ local PARTS = {
 			return { { rows = { pictures(p, "look", Logic.TEX_HEADS, "heads"),
 				slider(p, "strong", "Strength", "How clearly the map shows", drawn(p), "Pick Zone map or Old paper to use this") } } }
 		end },
+	{ key = "open", name = "Opened zone", note = "Behind a zone's quests, so they stand together", small = true,
+		choices = Logic.TEX_OPEN, rows = function(p)
+			return { { rows = { pictures(p, "look", Logic.TEX_OPEN, "open"),
+				slider(p, "strong", "Strength", "How clearly the map shows", drawn(p), "Pick Faint map to use this"),
+				slider(p, "dark", "Darker", "How much darker than the rest of the list") } } }
+		end },
 	{ key = "listFoot", name = "Foot of the list", note = "A picture under your last quest", small = true,
 		choices = Logic.TEX_FOOTS, rows = footRows },
 	{ key = "chain", name = "Quest chain", note = "Behind a quest's steps", choices = Logic.TEX_LOOKS, rows = panelRows },

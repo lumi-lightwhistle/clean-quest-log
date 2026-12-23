@@ -10,19 +10,19 @@ local px = ns.Px
 ----------------------------------------
 -- The room round the rows
 ----------------------------------------
--- Over the first row and under the last one of a list that scrolls: 22 of the picture's pixels to the pane's edges,
--- less what the scroll area is inset (L.ls: 4 and 2).
-L.listPad = { top = px(22) - 4, foot = px(22) - 2 }
+-- Over the first row: its heading's map (L.headMap.over) starts at the pane's very top, flush with the header (the user, 23 Dec
+-- 2026). Under the last one of a list that scrolls: 22 of the picture's pixels to the pane's foot, less the scroll area's 2 (L.ls).
+L.listPad = { top = px(3), foot = px(22) - 2 }
 
 ----------------------------------------
 -- A zone's heading
 ----------------------------------------
 -- `h` high (its map 3 px more over it and under it: L.headMap.over). 8 px bare from map to map, from map to a quest's light and
 -- from a light to the next map (the user's pick "Even", 23 Dec 2026): `above` over it after a folded one, `after` over it
--- after a quest, `below` before its first quest; after your zone's block its line's room (L.here). The arrow `arrow` square
+-- after a quest (8 of an opened zone's own ground under that first: L.openZone), `below` before its first quest; after your zone's block its line's room (L.here). The arrow `arrow` square
 -- from `padL`, its middle over the quest icons' (round 50), the name `gap` after it, the count over the tick boxes, the line between the two `gap` clear of
 -- both, `h` thick (to the whole pixel: K.FitRule) and `drop` under the middle, `a` strong from the name to the count. The arrow turns over `turn` s.
-L.zone = { h = px(36), above = px(8 + 2 * 3), after = px(8 + 3), below = px(8 + 3), padL = px(33 - 19 / 2), arrow = px(19), gap = px(16.5), padR = 8.8, countFont = TY.small,
+L.zone = { h = px(36), above = px(8 + 2 * 3), after = px(8 + 8 + 3), below = px(8 + 3), padL = px(33 - 19 / 2), arrow = px(19), gap = px(16.5), padR = 8.8, countFont = TY.small,
 	line = { h = px(1.8), gap = px(14), drop = px(1), a = { 0.6, 0.1 } }, turn = 0.14 }
 L.zone.x = L.zone.padL + L.zone.arrow + L.zone.gap -- where a name starts
 

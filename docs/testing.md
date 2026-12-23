@@ -59,8 +59,8 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | gate | the model rebuilt only on a change; XP alone moves the bar; no item redraws while hidden |
 | lean | a show's skips (model, XP bar, chain rows), each against a full draw |
 | keys | the L key, bindings across combat, Esc order, arrows |
-| layout | `Core/Layout.lua`'s boxes after login against the mock's (Map mode's moves: mapmode) |
-| list, sort, here, heremap | search, All, counts, empty, no-match, closed zones, Ready; sort; zone first |
+| layout | `Core/Layout.lua`'s boxes after login against the mock's (Map mode's: mapmode) |
+| list, sort, here, heremap, openzone | search, All, counts, empty, no-match, zones, Ready; sort; zone first |
 | colours, textures, headplace | looks, textures; dungeon headings |
 | looks | old saves; rewards pinned or not |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |

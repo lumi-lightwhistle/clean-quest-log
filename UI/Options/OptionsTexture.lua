@@ -15,7 +15,8 @@ local TIPS = { smooth = "No texture", coll = "The stone of the game's own Collec
 	book = "Blizzard's closed book, darker than the panel", now = "The window's own metal",
 	sand = "The grey stone of the game's help window", line = "A line from the zone's name to its count",
 	map = "A slice of each zone's own map",
-	paper = "The same map with little colour, until you point at it", none = "No picture", scroll = "From the game's empty quest log",
+	paper = "The same map with little colour, until you point at it", plain = "Only darker, with no picture",
+	faint = "The zone's own map, faint, behind its quests", none = "No picture", scroll = "From the game's empty quest log",
 	roll = "The old scroll, set into the corners", web = "From the game's empty quest log",
 	leaf = "The corners of the game's shop window", curl = "The corners of the game's calendar",
 	fine = "The corners of the guild achievement banner", carve = "The corners of the garrison window",
@@ -144,12 +145,27 @@ local function sampleZones()
 	return out
 end
 
+-- The names of a zone's quests, `most` at most, the first row's top at y; where the last one ends.
+local function questNames(holder, list, most, y)
+	for i = 1, math.min(most, #list) do
+		local q = list[i]
+		local name = ns.Text(holder, L.row.font)
+		name:SetPoint("LEFT", holder, "TOPLEFT", U(L.quest.x), -U(y + L.row.h / 2))
+		name:SetText(q.title)
+		ns.Paint(function()
+			name:SetTextColor(ns.QuestTitleRGB(q))
+		end)
+		y = y + L.row.h
+	end
+	return y
+end
+
 function PICTURE.heads(b, _, key, w, h)
-	local W, Q = T.head, L.quest
+	local W = T.head
 	local on = surface(b, "list", w, h, false, function()
 		return worn("list"), 0, W
 	end)
-	local y, ph = L.listPad.top + 4, h * W / w
+	local y, ph = L.listPad.top, h * W / w
 	local holder = CreateFrame("Frame", nil, on)
 	holder:SetAllPoints(on)
 	b.heads = {}
@@ -158,19 +174,32 @@ function PICTURE.heads(b, _, key, w, h)
 			local row = ns.HeadingPicture(holder, key, z[1], math.max(1, #z[2]), W - O.panel.list[1])
 			row:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -U(y))
 			b.heads[#b.heads + 1] = row
-			y = y + L.zone.h + L.zone.below
-			for i = 1, math.min(2, #z[2]) do
-				local q = z[2][i]
-				local name = ns.Text(holder, L.row.font)
-				name:SetPoint("LEFT", holder, "TOPLEFT", U(Q.x), -U(y + L.row.h / 2))
-				name:SetText(q.title)
-				ns.Paint(function()
-					name:SetTextColor(ns.QuestTitleRGB(q))
-				end)
-				y = y + L.row.h
-			end
+			y = questNames(holder, z[2], 2, y + L.zone.h + L.zone.below)
 			y = y + (#z[2] > 0 and L.zone.after or L.zone.above)
 		end
+	end
+end
+
+-- One of them opened, on what lies behind its quests.
+function PICTURE.open(b, _, key, w, h)
+	local W, z = T.head, sampleZones()[1]
+	local on = surface(b, "list", w, h, false, function()
+		return worn("list"), 0, W
+	end)
+	if not z then
+		return
+	end
+	local holder = CreateFrame("Frame", nil, on)
+	holder:SetAllPoints(on)
+	local row = ns.HeadingPicture(holder, "map", z[1], math.max(1, #z[2]), W - O.panel.list[1])
+	row:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, -U(L.listPad.top))
+	local y = L.listPad.top + L.zone.h
+	questNames(holder, z[2], 2, y + L.zone.below)
+	b.bed = ns.OpenZonePicture(holder, key, row, W, y + L.headMap.over, L.zone.below + 2 * L.row.h)
+	local back = b.Draw
+	function b.Draw()
+		back()
+		b.bed.Draw()
 	end
 end
 

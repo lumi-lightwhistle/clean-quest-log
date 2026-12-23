@@ -123,7 +123,7 @@ lighter parchment. Liked: the thin line under the heading, crisp borders, "that 
 Built (`HereArt.lua`, `HereMap.lua`, `HeadMap.lua`; `L.here.card`, `L.headMap`, `L.headPlace`), held or scrolling:
 - **The card** is a surface of its own: the Collections window's smooth stone, warmed a little, lighter to its foot, with a soft
   shadow under it. Another look's card is its own colour (`Logic.CardTint`).
-- **Borders gone**: the gold line round it, the light in its top, the dark box round "You are here", the line over its heading,
+- **Borders gone**: the gold line round it, the light in its top, the dark box round "You are here" (back since 23 Dec: `open-zone.md`), the line over its heading,
   the 20% black, the held panel's second shadow. In their place one light round its edge, a screen pixel wide (`CardRim`).
 - **The heading** keeps its map's colours and the thin line under it, now from the card's left side. Folded, the same picture as
   open. A light zone's map is dimmed to the others' (`calm`; each map's light measured, the third figure in `L.headMap.at`).
