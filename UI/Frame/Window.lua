@@ -1,5 +1,5 @@
 -- Clean Quest Log: the window (ButtonFrameTemplate), its opaque face, frame levels, and the drag with its saved
--- position. BuildFrame builds the rest in order (FrameArt, TitleBar, UI/Popups/Toast.lua).
+-- position. BuildFrame builds the rest in order (FrameArt, TitleBar).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -10,11 +10,11 @@ local U = ns.U
 -- Levels: window L; face L+10; every other child L+12 and up; the sections' seams L+20; the XP bar's top layer L+22;
 -- the NineSlice and its gild L+24, over all of that, so the inner art runs under the border (Blizzard's way of setting
 -- a bar into a frame); the title bar's stone, inside its metal, L+25 (BarArt.lua); what sits on the border over it at L+26 (the book's ring, its corner L+27, the title,
--- the title-bar buttons, the chrome, the toast); the popup L+30. Re-run whenever L changes.
+-- the title-bar buttons, the chrome); the popup L+30. Re-run whenever L changes.
 ----------------------------------------
 -- On the border, over the NineSlice: the template's frames and ours (F keys), those that exist.
 local OVER_TEMPLATE = { "TitleContainer", "PortraitContainer", "CloseButton" }
-local OVER_F = { "ring", "chrome", "toast", "cog", "lock", "maxBtn", "arrow", "maxCover" }
+local OVER_F = { "ring", "chrome", "cog", "lock", "maxBtn", "arrow", "maxCover" }
 
 local function overBorder(f)
 	local out = {}
@@ -364,14 +364,12 @@ function ns.BuildFrame()
 	ns.BuildFrameGild(f)
 	ns.BuildTitleArt(f) -- BarArt.lua
 	ns.BuildRing(f)
-	ns.BuildToast(f)
 	watchRaises(f)
 	return f
 end
 
 -- The title row and what follows the window's width: the close box, the cog, the lock, the maximise button, the
--- seams and the line over the headers. The title, the toast, the NineSlice and the stone
--- follow by themselves.
+-- seams and the line over the headers. The title, the NineSlice and the stone follow by themselves.
 function ns.PlaceTitleRow()
 	local f = ns.frame
 	ns.PlaceTitleArt()

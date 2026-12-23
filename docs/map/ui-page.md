@@ -129,6 +129,6 @@ the map behind the quest page's title (round 61, 23 Dec 2026, docs/decisions/pag
 - **The colours spreading** L145: reach L150, settle L155, spread L175
 - **On the page** L183: draw L187, K.PlaceMap L214
 
-## UI/Page/ReadAloud.lua (73 lines)
-the page's Read aloud button: Spoken's own round Play button beside the title, bound to the quest, with a toast and tooltip.
-- **Read aloud (as in CQT's TrackerSpoken.lua)** L11: speaking L13, readTip L21, playButton L26, K.PlayButton (= playButton) L73
+## UI/Page/ReadAloud.lua (61 lines)
+the page's Read aloud button: Spoken's own round Play button beside the title, bound to the quest, with a tooltip.
+- **Read aloud (as in CQT's TrackerSpoken.lua)** L11: readTip L13, playButton L18, K.PlayButton (= playButton) L61

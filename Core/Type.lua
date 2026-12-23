@@ -7,7 +7,7 @@ local _, ns = ...
 ----------------------------------------
 -- Morpheus: `title` the page's quest title (Blizzard's QuestTitleFont 18: the user, 14 Dec 2026, after a day in Friz
 -- at `heading`); `heading` the panel's title.
--- Friz: `reading` parchment text, goals and the toast (QuestFont 13); `body` anything clicked or scanned, the page's
+-- Friz: `reading` parchment text and goals (QuestFont 13); `body` anything clicked or scanned, the page's
 -- second lines, and a block's own figure or head (GameFontNormal 12); `small` second lines, counts, levels, the panel's
 -- text; `tag` caps keys on art (SystemFont_Tiny 9).
 -- Not in the scale: the drop cap, the window title, the settings window and the tooltips.

@@ -56,31 +56,31 @@ A stand-in for the WoW client API, enough to load Clean Quest Log outside the ga
   GameTooltip:AddDoubleLine L1779, GameTooltip:SetText L1782, GameTooltip:IsOwned L1785, GameTooltip:SetQuestLogItem L1788, GameTooltip_Hide L1791,
   DEFAULT_CHAT_FRAME:AddMessage L1796, CreateFont L1801
 
-## tests/harness.lua (781 lines)
+## tests/harness.lua (787 lines)
 Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the assertions. tools/runtests.py runs every test
   in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test. Globals set by the runner: CQL_ROOT (the add-on folder, forward...
 - **(top)** L1: T.test L6, T.AfterTest L13, T.ExpectErrors L26, T.TocFiles L31, T.Load L46 (inner: ns.Checks.Place L66, ns.Checks.Anchor L75, ns.Checks.Text
   L83), T.MockLog L107
-- **Assertions** L138: show L140, T.fail L147, T.ok L151, T.eq L157, T.near L163, same L171, T.same L195, T.StateWord L203, T.box L209, T.rowFor L215,
-  T.readFile L223, T.Setting L236, T.SettingRow L245 (inner: built L246), T.Choice L269, T.HoverXP L282 (inner: at L283, tip L287)
-- **A MenuUtil stand-in that records the menus a generator builds (Blizzard_Menu's root...** L325: T.FakeMenu L332 (inner: root L334, m.Find L373, m.Block L384,
-  m.Shape L397)
-- **A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua)** L408: T.FakeMap L413 (inner: w.GetMapID L420, w.IsMaximized L423,
-  w.GetHitRectInsets L426, never L440, w.walk L448, sc.GetWidth L459, sc.GetHeight L462, clamp L465, place L468, sc.reset L476, sc.make L481, sc.GetCanvasScale
-  L495, sc.GetScaleForMinZoom L498, sc.GetScaleForMaxZoom L501, sc.IsAtMinZoom L504, sc.GetNormalizedHorizontalScroll L507, sc.GetNormalizedVerticalScroll L511,
-  setMap L516, w.userView L525, w.InstantPanAndZoom L528, w.HandleUserActionMaximizeSelf L531, w.NavBar.fill L545, SetCVar L598, C_Map.OpenWorldMap L602,
-  w.deliver L610)
-- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L655: T.FakeQuestie L664 (inner: row L688,
-  db.QueryQuestSingle L696, db:GetNPC L704, db:GetObject L708, entity L712, xp:GetQuestLogRewardXP L770)
+- **Assertions** L138: show L140, T.fail L147, T.ok L151, T.eq L157, T.near L163, same L171, T.same L195, T.StateWord L203, T.box L209, T.rowFor L215, T.Chat
+  L224, T.readFile L229, T.Setting L242, T.SettingRow L251 (inner: built L252), T.Choice L275, T.HoverXP L288 (inner: at L289, tip L293)
+- **A MenuUtil stand-in that records the menus a generator builds (Blizzard_Menu's root...** L331: T.FakeMenu L338 (inner: root L340, m.Find L379, m.Block L390,
+  m.Shape L403)
+- **A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua)** L414: T.FakeMap L419 (inner: w.GetMapID L426, w.IsMaximized L429,
+  w.GetHitRectInsets L432, never L446, w.walk L454, sc.GetWidth L465, sc.GetHeight L468, clamp L471, place L474, sc.reset L482, sc.make L487, sc.GetCanvasScale
+  L501, sc.GetScaleForMinZoom L504, sc.GetScaleForMaxZoom L507, sc.IsAtMinZoom L510, sc.GetNormalizedHorizontalScroll L513, sc.GetNormalizedVerticalScroll L517,
+  setMap L522, w.userView L531, w.InstantPanAndZoom L534, w.HandleUserActionMaximizeSelf L537, w.NavBar.fill L551, SetCVar L604, C_Map.OpenWorldMap L608,
+  w.deliver L616)
+- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L661: T.FakeQuestie L670 (inner: row L694,
+  db.QueryQuestSingle L702, db:GetNPC L710, db:GetObject L714, entity L718, xp:GetQuestLogRewardXP L776)
 
 ### tests/test_abandon.lua (372 lines, 19 tests)
-abandon: our confirmation keeps its own quest, Accept rechecks everything, the toast and the move wait for the game to confirm the removal, item warnings,
+abandon: our confirmation keeps its own quest, Accept rechecks everything, the chat line and the move wait for the game to confirm the removal, item warnings,
   combat, and one confirmation at a time with the game's own popup (PLAN.md 6.2 a to f).
 - L24 the popup keeps its own quest; Accept stages and abandons that quest; selection restored
-- L39 no toast or move until the game confirms; then next visible, previous, first visible, first quest
+- L39 no chat line or move until the game confirms; then next visible, previous, first visible, first quest
 - L81 IsOnQuest turning false on a QUEST_LOG_UPDATE also confirms
-- L92 a snapshot without the quest while IsOnQuest is still true gives no toast and no move
-- L106 no confirmation within 5 s: no toast and no move later
+- L92 a snapshot without the quest while IsOnQuest is still true says nothing and moves nothing
+- L106 no confirmation within 5 s: nothing said and no move later
 - L117 draw order: the popup's art, text and buttons all above the window's face, also after a raise
 - L145 placement: on UIParent at the top centre where the game's dialogs appear, DIALOG strata; closed with the log
 - L165 the popup closes when its quest leaves the log

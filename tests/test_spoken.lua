@@ -1,6 +1,6 @@
 -- spoken: Read aloud (PLAN.md 4.6): Spoken's round Play button beside the title, shown only when Spoken is loaded and
 -- has audio for the quest, at the mock's box with the title 8 + 14.4 narrower; bound through
--- VoiceOver.QuestOverlayUI:BindPlayButton as CQT does; the mock's tooltip and toast; Spoken missing or failing.
+-- VoiceOver.QuestOverlayUI:BindPlayButton as CQT does; the mock's tooltip; Spoken missing or failing.
 local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
 local D = B.states.default.boxes
 local TOL = 0.05
@@ -120,16 +120,14 @@ T.test("no audio for this quest: hidden, the title full width", function()
 	T.near(box(ns, ns.F.pageBlocks.title).w, fullW(ns), TOL)
 end)
 
-T.test("a click plays (toast) and a second stops (no toast); the mock's tooltip", function()
+T.test("a click plays and a second stops, nothing said in chat; the mock's tooltip", function()
 	local ns, log = open(6184)
 	local b = ns.F.pageBlocks.play
 	b:Click()
 	T.eq(log.plays, 1)
-	T.eq(ns.lastToast, "Reading the quest text aloud")
-	ns.lastToast = nil
 	b:Click()
 	T.eq(log.plays, 1)
-	T.eq(ns.lastToast, nil, "stopping toasts nothing")
+	T.eq(T.Chat(), nil, "the voice says it")
 	b:GetScript("OnEnter")(b)
 	T.eq(WOW.tooltip.lines[1].text, "Read aloud")
 	T.eq(WOW.tooltip.lines[2].text, "Plays the quest text")
@@ -163,11 +161,10 @@ T.test("Spoken failing: no button, the page renders", function()
 	T.near(box(ns2, ns2.F.pageBlocks.title).w, fullW(ns2), TOL)
 end)
 
-T.test("Spoken's click failing: no Lua error from our button, no toast", function()
+T.test("Spoken's click failing: no Lua error from our button", function()
 	local ns = open(6184, { clickFails = true })
 	local b = ns.F.pageBlocks.play
 	T.ok(b and b:IsShown(), "the button is there")
 	local ok, err = pcall(b.Click, b)
 	T.ok(ok, "the click raised: " .. tostring(err))
-	T.eq(ns.lastToast, nil)
 end)

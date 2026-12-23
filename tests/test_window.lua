@@ -1,5 +1,5 @@
 -- window: the window's own chrome, clicked: the title's X shuts it all, the lock, dragging the window by its title
--- (unlocked only; the place kept), the toast's fade, and the warm-up (everything drawn once while the window is shut,
+-- (unlocked only; the place kept), and the warm-up (everything drawn once while the window is shut,
 -- so the first open draws nothing new).
 local function open(cdb)
 	T.MockLog()
@@ -93,30 +93,6 @@ T.test("unlocked, the title drags the window and the place is kept, after a relo
 	local again = T.Load({ db = ns.db, cdb = { selected = 6184 } })
 	local point, _, rel, x, y = again.frame:GetPoint(1)
 	T.same({ point, rel, x, y }, { "TOPLEFT", "BOTTOMLEFT", 200, 1150 }, "after a reload: the same place")
-end)
-
-T.test("a toast fades in, holds, fades out and then hides; a second one while it shows comes at full at once", function()
-	local ns = open()
-	local t = ns.F.toast
-	T.eq(t:IsShown(), false, "none at first")
-	ns.Toast("Hello")
-	T.eq(t:IsShown(), true)
-	T.eq(t.text:GetText(), "Hello")
-	T.near(t:GetAlpha(), 0, 1e-9, "from nothing")
-	WOW.Advance(0.175)
-	T.near(t:GetAlpha(), 0.5, 1e-6, "half way in")
-	WOW.Advance(1.5)
-	T.near(t:GetAlpha(), 1, 1e-9, "held")
-	WOW.Advance(1.45)
-	T.near(t:GetAlpha(), 0.5, 1e-6, "half way out")
-	T.eq(t:IsShown(), true)
-	WOW.Advance(0.25)
-	T.eq(t:IsShown(), false, "and then hides")
-	ns.Toast("One")
-	WOW.Advance(1)
-	ns.Toast("Two")
-	T.eq(t.text:GetText(), "Two")
-	T.near(t:GetAlpha(), 1, 1e-9, "the second at full at once, no fade in again")
 end)
 
 -- Counts ns.RenderAll calls (the warm-up's one draw).

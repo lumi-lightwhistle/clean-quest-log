@@ -17,16 +17,16 @@ sort (round 54, the user's picks 23 Dec 2026: button 1 and panel "6B"; docs/deci
 - L319 a drag ends when the button is up, or the panel goes, though the game never says so
 - L342 Settings > Quest list has the same three; the panel, the button and they keep step; Reset to defaults clears them
 
-### tests/test_spoken.lua (173 lines, 7 tests)
+### tests/test_spoken.lua (170 lines, 7 tests)
 spoken: Read aloud (PLAN.md 4.6): Spoken's round Play button beside the title, shown only when Spoken is loaded and has audio for the quest, at the mock's box
-  with the title 8 + 14.4 narrower; bound through VoiceOver.QuestOverlayUI:BindPlayButton as CQT does; the mock's tooltip and toast; Spoken...
+  with the title 8 + 14.4 narrower; bound through VoiceOver.QuestOverlayUI:BindPlayButton as CQT does; the mock's tooltip; Spoken missing...
 - L91 Spoken absent: no button, the title the page's full width
 - L98 Spoken with audio: Play at the mock's box, the title 22.4 narrower, bound to the quest
 - L116 no audio for this quest: hidden, the title full width
-- L123 a click plays (toast) and a second stops (no toast); the mock's tooltip
-- L143 a new quest rebinds the same button and drops the old line
-- L156 Spoken failing: no button, the page renders
-- L166 Spoken's click failing: no Lua error from our button, no toast
+- L123 a click plays and a second stops, nothing said in chat; the mock's tooltip
+- L141 a new quest rebinds the same button and drops the old line
+- L154 Spoken failing: no button, the page renders
+- L164 Spoken's click failing: no Lua error from our button
 
 ### tests/test_stack.lua (73 lines, 5 tests)
 stack: CSS margin collapsing (Logic.Stack) reproduces the mock's page block tops in all four measured states.

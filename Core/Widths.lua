@@ -48,7 +48,7 @@ function L.PlaceButtons()
 end
 
 -- Sets the three pane widths (units). The list's change moves everything right of C1; the list's and page's also move
--- the page's edge, C2, the chain pane, close box and cog and widen the window, stone, footer, XP bar and toast (the
+-- the page's edge, C2, the chain pane, close box and cog and widen the window, stone, footer and XP bar (the
 -- popup by half: centred); the chain's widens the pane and window. trim (units, default 0): the window, C2
 -- and all that follows the window's right edge come that much further in than the page's edge does (Map mode: the
 -- mock's 1.7 kept for C2's seam, which Map mode has none of). Nothing is placed here.
@@ -58,7 +58,7 @@ function L.SetWidths(list, page, chain, trim)
 	local ds = dl + dp
 	local dw = ds - (trim or 0)
 	local add = {
-		win = { w = dw }, fbg = { w = dw }, foot = { w = dw }, toast = { w = dw }, pop = { x = dw / 2 },
+		win = { w = dw }, fbg = { w = dw }, foot = { w = dw }, pop = { x = dw / 2 },
 		close = { x = dw }, cog = { x = dw }, lock = { x = dw }, top = { w = dw }, bot = { w = dw },
 		sec = { c1 = dl, xr = ds, c2 = dw }, list = { w = dl }, ls = { w = dl }, row = { wScroll = dl },
 		listHead = { w = dl }, pageHead = { x = dl, w = dp }, page = { x = dl, w = dp },

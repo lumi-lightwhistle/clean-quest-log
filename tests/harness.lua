@@ -220,6 +220,12 @@ function T.rowFor(ns, id)
 	end
 end
 
+-- The last line in chat, its colours off; nil when nothing was said.
+function T.Chat()
+	local line = WOW.printed[#WOW.printed]
+	return line and (line:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
+
 function T.readFile(path)
 	local f = io.open(path, "rb")
 	if not f then

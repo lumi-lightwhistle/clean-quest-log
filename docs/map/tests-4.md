@@ -31,13 +31,13 @@ gate: the model is rebuilt only when it changes (an event that changes nothing k
 - L200 an item arriving while the window is hidden redraws nothing; showing draws it
 - L216 ns.Place, ns.Anchor and K.PlaceText skip a repeat; a region moved behind their back is caught
 
-### tests/test_golden.lua (559 lines, 4 tests)
+### tests/test_golden.lua (556 lines, 4 tests)
 golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Ten states (the mock's four quests, the abandon popup, every idea off, a search
   with no match, the drawer closed, the panel on a chain and on a picked step) are each built at a fixed clock (1000, then 2 s on), the...
 - L357 frame tree: " .. nam
-- L425 frozen names keep their R2 Lua types: load, show, opening, toast, error
-- L481 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
-- L503 the in-game /run probes in docs/probes.md run on the stub
+- L425 frozen names keep their R2 Lua types: load, show, opening, error
+- L478 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
+- L500 the in-game /run probes in docs/probes.md run on the stub
 
 ### tests/test_headplace.lua (690 lines, 25 tests)
 headplace (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): a dungeon's, a raid's or a battleground's heading: which it is, its own painting and

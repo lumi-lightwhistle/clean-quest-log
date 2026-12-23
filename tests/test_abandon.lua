@@ -1,4 +1,4 @@
--- abandon: our confirmation keeps its own quest, Accept rechecks everything, the toast and the move wait for the
+-- abandon: our confirmation keeps its own quest, Accept rechecks everything, the chat line and the move wait for the
 -- game to confirm the removal, item warnings, combat, and one confirmation at a time with the game's own popup
 -- (PLAN.md 6.2 a to f).
 local function open(sel)
@@ -36,16 +36,16 @@ T.test("the popup keeps its own quest; Accept stages and abandons that quest; se
 	T.ok(not popup(ns):IsShown())
 end)
 
-T.test("no toast or move until the game confirms; then next visible, previous, first visible, first quest", function()
+T.test("no chat line or move until the game confirms; then next visible, previous, first visible, first quest", function()
 	-- next visible
 	local ns = open(6804)
 	ns.F.abandon:Click()
 	accept(ns)
-	T.eq(ns.lastToast, nil, "no toast on Accept")
+	T.eq(T.Chat(), nil, "nothing said on Accept")
 	T.eq(ns.S.sel, 6804, "no move on Accept")
 	WOW.RemoveQuest(6804)
 	WOW.RunTimers()
-	T.eq(ns.lastToast, "Poisoned Water abandoned.")
+	T.eq(T.Chat(), "Clean Quest Log: you've abandoned Poisoned Water.")
 	T.eq(ns.S.sel, 6805, "the next visible quest")
 
 	-- previous: the last visible quest
@@ -85,11 +85,11 @@ T.test("IsOnQuest turning false on a QUEST_LOG_UPDATE also confirms", function()
 	WOW.RemoveQuest(6804, true) -- silently: no QUEST_REMOVED
 	WOW.Fire("QUEST_LOG_UPDATE")
 	WOW.RunTimers()
-	T.eq(ns.lastToast, "Poisoned Water abandoned.")
+	T.eq(T.Chat(), "Clean Quest Log: you've abandoned Poisoned Water.")
 	T.eq(ns.S.sel, 6805)
 end)
 
-T.test("a snapshot without the quest while IsOnQuest is still true gives no toast and no move", function()
+T.test("a snapshot without the quest while IsOnQuest is still true says nothing and moves nothing", function()
 	local ns = open(6804)
 	WOW.collapseHides = true
 	ns.F.abandon:Click()
@@ -99,18 +99,18 @@ T.test("a snapshot without the quest while IsOnQuest is still true gives no toas
 	WOW.RunTimers()
 	T.eq(ns.M.byId[6804], nil, "the snapshot lost it")
 	T.ok(C_QuestLog.IsOnQuest(6804), "but the game still has it")
-	T.eq(ns.lastToast, nil, "no toast")
+	T.eq(T.Chat(), nil, "nothing said")
 	T.ok(ns.S.sel ~= 6805, "no move to the next quest")
 end)
 
-T.test("no confirmation within 5 s: no toast and no move later", function()
+T.test("no confirmation within 5 s: nothing said and no move later", function()
 	local ns = open(6804)
 	ns.F.abandon:Click()
 	accept(ns)
 	WOW.Advance(5.1)
 	WOW.RemoveQuest(6804)
 	WOW.RunTimers()
-	T.eq(ns.lastToast, nil)
+	T.eq(T.Chat(), nil)
 	T.ok(ns.S.sel ~= 6805, "not the abandon move")
 end)
 
@@ -169,7 +169,7 @@ T.test("the popup closes when its quest leaves the log", function()
 	WOW.RemoveQuest(6804)
 	T.ok(not popup(ns):IsShown())
 	T.eq(ns.Abandon.id, nil)
-	T.eq(ns.lastToast, nil, "not ours: no toast")
+	T.eq(T.Chat(), nil, "not ours: nothing said")
 end)
 
 T.test("Accept rechecks: a quest that can't be abandoned, or already gone, closes with no call", function()

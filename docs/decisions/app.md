@@ -26,12 +26,10 @@ word.
   changes" and the round limit (2) is reached.
 - **After M5:** the abandon popup sits at the top centre of the screen, not at the mock's (258, 118) inside the
   window (the user's decision; no Codex round on this change).
-- **Answered (9 Dec 2026):** the abandon popup moved from inside the window to the top centre of the screen (see
-  "After M5: the abandon popup at the top centre").
 
 M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5: proof"):
 4. **Not changed (reported):** accepting a second abandon before the first removal arrives overwrites
-   `A.pending`; both quests are abandoned, but the first one's toast and selection move are lost. Needs two
+   `A.pending`; both quests are abandoned, but the first one's chat line and selection move are lost. Needs two
    Accepts inside the server's round trip; the abandon path is the most guarded code, so left as is.
 5. **Not changed (reported):** `OpenQuest` on a closed window for the already-selected, still-provisional quest
    reads it twice (OnShow, then the forced select): one extra request and select-read-restore, harmless.
@@ -129,3 +127,7 @@ asked for a question over the map). Built: `App/MapChoice.lua`, `Settings/MapCho
 - CQL writes `questPOI` (the user overrode the "point at the map's filter" recommendation): only out of combat, only
   with the world map shut (shown, its quest providers hear `CVAR_UPDATE` in our call: pins tainted, quirks.md), once
   per pick per character. Docked: shut, written, redocked at once (`D.Cycle`, 17 Dec); else 0.5 s checks.
+
+## No toast: chat (23 Dec 2026)
+- The user: "I don't think we need to do our toast. We can just output it to the chat log". `ns.Print`
+  says it once the game confirms; "needs Questie", the map in combat too. Read aloud: nothing.

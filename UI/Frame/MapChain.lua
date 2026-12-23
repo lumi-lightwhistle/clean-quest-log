@@ -35,7 +35,7 @@ end
 -- Every "show the chain" in Map mode: the Chain tab, or the drawer (the pane's wish, saved).
 function ns.ShowChain()
 	if not ns.PaneCan() then
-		ns.Toast("The quest chain needs Questie")
+		ns.Print("The quest chain needs Questie.")
 		return
 	end
 	if ns.MapChainPlace() == "tab" then

@@ -157,7 +157,6 @@ UI\Drawer\Panel\TabKit.lua
 UI\Drawer\Panel\TrayLists.lua
 UI\Drawer\Panel\Tray.lua
 UI\Popups\Abandon.lua
-UI\Popups\Toast.lua
 UI\Options\OptionsKit.lua
 UI\Options\OptionsControls.lua
 UI\Options\OptionsMapIcons.lua

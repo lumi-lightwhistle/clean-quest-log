@@ -58,8 +58,8 @@ Decisions: `docs/decisions/map.md`.
 `TabKit.lua`, `OverviewRules.lua`, `GainRules.lua` (pure); `Data/QuestieRewards.lua`. `ns.RenderTray`. Owns `S.tabOff`. Suite
 chainpanel. In game: a chain's Rewards. Decisions: `docs/decisions/chain-overview.md`.
 
-**Popups**: the abandon popup, the toast. `UI/Popups/Abandon.lua`, `Toast.lua`. `ns.Abandon` (`A.Open`,
-`A.Accept`), `ns.Toast`. Suite abandon. In game: open the popup, Cancel; Esc order.
+**Popups**: the abandon popup. `UI/Popups/Abandon.lua`. `ns.Abandon` (`A.Open`, `A.Accept`). Suite abandon. In game:
+open the popup, Cancel; Esc order; abandon a quest, read chat.
 Decisions: `docs/decisions/app.md`.
 
 **App lifecycle, keys**: rendering, show / hide, the ticker, glide and thumb drags, OpenQuest, keys, tracker

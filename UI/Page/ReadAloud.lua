@@ -1,5 +1,5 @@
 -- Clean Quest Log: the page's Read aloud button: Spoken's own round Play button beside the title, bound to the
--- quest, with a toast and tooltip.
+-- quest, with a tooltip.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -10,14 +10,6 @@ local U = ns.U
 ----------------------------------------
 -- Read aloud (as in CQT's TrackerSpoken.lua): shown only when Spoken is loaded and has audio for the quest
 ----------------------------------------
-local function speaking(ui, b)
-	if type(ui.StateOf) == "function" then
-		local ok, state = ns.CallOut("Spoken", ui.StateOf, ui, b.questID)
-		return ok and state == "stop"
-	end
-	return b.soundData ~= nil
-end
-
 local function readTip(self)
 	ns.Tip(self, "Read aloud", { { key = "Plays the quest text", dim = true } })
 end
@@ -55,12 +47,8 @@ local function playButton(q)
 	end
 	local bound = b:GetScript("OnClick")
 	b:SetScript("OnClick", function(self, ...)
-		local before = speaking(ui, self)
 		if bound then
 			ns.CallOut("Spoken", bound, self, ...) -- Spoken's own click; a failure there stays out of our button
-		end
-		if not before and speaking(ui, self) then
-			ns.Toast("Reading the quest text aloud")
 		end
 	end)
 	b:SetScript("OnEnter", readTip)

@@ -562,20 +562,6 @@ T.test("the XP bar's tooltip failing as the pointer enters: kept, the enter unha
 	T.eq(#ns.errors, 1, "once")
 end)
 
-T.test("the toast's fade failing: one record, that toast gone, the next one fades in", function()
-	local ns = open()
-	local t = ns.F.toast
-	ns.Toast("first")
-	once(t, "SetAlpha", "toast probe")
-	WOW.NextFrame()
-	T.eq(t:IsShown(), false, "the toast gone")
-	kept(ns, "toast", "toast probe", "the toast")
-	ns.Toast("second")
-	WOW.Advance(0.2)
-	T.ok(t:IsShown() and t:GetAlpha() > 0, "the next one fades in")
-	T.eq(#ns.errors, 1, "no other error kept")
-end)
-
 T.test("a guarded driver whose stop fails too: both kept, its OnUpdate gone, nothing thrown", function()
 	local ns = load()
 	local f = CreateFrame("Frame")

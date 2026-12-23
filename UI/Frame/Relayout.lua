@@ -41,9 +41,6 @@ function ns.Relayout(noDraw)
 		stepBack = F.stepBack }) do
 		ns.Place(b, f, B[key].x, B.y, B[key].w, B.h)
 	end
-	if F.toast then
-		F.toast:SetSize(U(L.toast.w), U(L.toast.h))
-	end
 	ns.PlaceDrawer(f)
 	ns.PlaceMapMode() -- Map mode's band and map host (UI/Frame/Mode.lua)
 	ns.PlaceSwap() -- what Swap's view shows (UI/Frame/Swap.lua)

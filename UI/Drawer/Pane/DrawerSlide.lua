@@ -208,7 +208,7 @@ function ns.GoHome()
 		return
 	end
 	if ns.InCombat() then
-		ns.Toast("The map can't turn in combat")
+		ns.Print("The map can't turn in combat.")
 		return
 	end
 	ns.MapLight.Drop()
@@ -269,7 +269,7 @@ end
 -- The page's turn-in, clicked on `owner`. True when it could.
 function ns.PickTurnin(owner)
 	if not ns.PaneCan() then
-		ns.Toast("The map needs Questie")
+		ns.Print("The map needs Questie.")
 		return false
 	end
 	goTo(owner, "end")

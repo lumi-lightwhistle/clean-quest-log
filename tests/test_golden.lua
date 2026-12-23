@@ -378,7 +378,7 @@ end
 ----------------------------------------
 -- Frozen names (tools/names-frozen.txt): each keeps its R2 Lua type, checked at the moment the list names
 ----------------------------------------
-local MOMENTS = { load = true, show = true, opening = true, toast = true, error = true, fallback = true }
+local MOMENTS = { load = true, show = true, opening = true, error = true, fallback = true }
 
 local function frozen()
 	local out, removed = {}, {}
@@ -422,9 +422,9 @@ local function noWrong(wrong)
 	end
 end
 
-T.test("frozen names keep their R2 Lua types: load, show, opening, toast, error", function()
+T.test("frozen names keep their R2 Lua types: load, show, opening, error", function()
 	local names, wrong = frozen(), {}
-	T.ok(#names > 120, "tools/names-frozen.txt lists today's names (" .. #names .. " read)")
+	T.ok(#names > 100, "tools/names-frozen.txt lists today's names (" .. #names .. " read)")
 	for _, n in ipairs(names) do
 		T.ok(MOMENTS[n.moment], n.name .. ": unknown moment " .. n.moment)
 	end
@@ -461,9 +461,6 @@ T.test("frozen names keep their R2 Lua types: load, show, opening, toast, error"
 		T.ok(ns.M.byId[q.id], "ns.M holds the mock's quest " .. q.id)
 	end
 	T.eq(#ns.M.quests, #D.quests, "ns.M holds every quest of the mock's log, no more")
-
-	ns.Toast("probe")
-	checkMoment(names, "toast", now, wrong)
 
 	T.ExpectErrors() -- the forced failure below is kept
 	T.eq(ns.Snapshot.WithSelected(6184, function()

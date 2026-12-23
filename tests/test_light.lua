@@ -774,9 +774,8 @@ T.test("in combat: a place on the map shown works; one the map must turn to does
 	b:Click()
 	w.deliver()
 	WOW.EnterCombat()
-	ns.lastToast = nil
 	ns.F.mapBack.btn:Click()
-	T.eq(ns.lastToast, "The map can't turn in combat")
+	T.eq(T.Chat(), "Clean Quest Log: The map can't turn in combat.")
 	T.eq(ns.S.home, DESO_UI, "still offered")
 	WOW.LeaveCombat()
 end)

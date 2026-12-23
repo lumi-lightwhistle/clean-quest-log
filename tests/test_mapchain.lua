@@ -161,6 +161,8 @@ T.test("the one gate: Questie absent, its database alone, loading; ready later o
 	ns.Show()
 	T.eq(ns.PaneCan(), false, "no Questie")
 	T.eq(ns.DrawerIsOpen(), false)
+	ns.ShowChain()
+	T.eq(T.Chat(), "Clean Quest Log: The quest chain needs Questie.")
 	T.MockLog()
 	T.FakeQuestie()
 	Questie = nil -- QuestieDB alone (LibQuestieDB): data, but not Questie itself

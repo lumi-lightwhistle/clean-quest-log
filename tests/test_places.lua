@@ -174,9 +174,8 @@ end)
 
 T.test("Questie still loading: the turn-in link says the map needs Questie and opens nothing", function()
 	local ns = open(6184, { ready = false })
-	ns.lastToast = nil
 	T.eq(ns.PickTurnin(), false)
-	T.eq(ns.lastToast, "The map needs Questie")
+	T.eq(T.Chat(), "Clean Quest Log: The map needs Questie.")
 end)
 
 T.test("escort, event and extra-objective spots choose the map (Fix 3, 17 Dec 2026); a chain step's place unchanged", function()

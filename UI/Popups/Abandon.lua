@@ -259,7 +259,7 @@ local function confirmed(id)
 		return
 	end
 	A.pending = nil
-	ns.Toast(p.title .. " abandoned.")
+	ns.Print("you've abandoned " .. p.title .. ".")
 	if ns.AfterAbandon then
 		ns.AfterAbandon(p.order, id)
 	end

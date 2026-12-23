@@ -169,14 +169,11 @@ local L = {
 	redCap = 6.35, -- cap width at height 19.4 (height x the atlas aspect)
 
 ----------------------------------------
--- Popups: the abandon popup and the toast
+-- Popups: the abandon popup
 ----------------------------------------
 	-- Abandon popup; placed at the top centre of the screen (top: units below UIParent's top, as StaticPopup1)
 	pop = { x = 258, y = 118, w = 320, padT = 16, padX = 16, padB = 14, font = TY.body, btnW = 110, btnH = 19.4, gap = 10,
 		btnTop = 14, top = 135, h = 83.6 }, -- h: the frame's size until its text is laid out
-
-	-- Toast: centred over the window, 27 above its top
-	toast = { y = -27, w = 836, h = 20, font = TY.reading },
 }
 ns.Layout = L
 

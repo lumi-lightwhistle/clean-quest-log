@@ -45,7 +45,6 @@ T.test("Layout values match the mock's boxes", function()
 	near(L.pop.btnW, pop["span#pyes"].w, "popup button w")
 	near((L.pop.w - 2 * L.pop.btnW - L.pop.gap) / 2, pop["span#pyes"].x - pop["div#pop"].x, "Accept x")
 	near(pop["span#pno"].x - pop["span#pyes"].x - L.pop.btnW, L.pop.gap, "popup gap")
-	near(L.toast.y, D["div#toast"].y, "toast y")
 	near(L.corner.out, D["div#win>div.page:2"].x - D["div#win>div.page:2>i.cg.tl:0"].x, "corner guard 1 outside")
 	near(L.corner.size, D["div#win>div.page:2>i.cg.tl:0"].w, "corner guard size")
 	-- the page's pads: the page review's "Even 16" and "Compact" (14 Dec 2026), not the mock's

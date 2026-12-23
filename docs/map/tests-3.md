@@ -80,7 +80,7 @@ dispatch: what each event with more than one handler does, in order (docs/histor
   recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and...
 - L229 each event with more than one handler: the calls, in order, as recorded at R2
 
-### tests/test_errors.lua (721 lines, 32 tests)
+### tests/test_errors.lua (707 lines, 31 tests)
 errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.CallOut): an error costs only the step it happens in. It is kept (the last 8, the
   latest seen first, one per area and message, a repeat counted), sent to the game's error handler (an area's at most once in 10 s) and...
 - L65 a pane's error during an open: Esc and the tick armed, the rest drawn, the error kept, sent once, listed
@@ -106,12 +106,11 @@ errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.Cal
 - L526 a scroll bar's hover watch failing: one record, the watch stopped, the bar left showing
 - L541 a scroll bar's drag failing: one record, the drag let go
 - L554 the XP bar's tooltip failing as the pointer enters: kept, the enter unharmed, the follow goes on
-- L565 the toast's fade failing: one record, that toast gone, the next one fades in
-- L579 a guarded driver whose stop fails too: both kept, its OnUpdate gone, nothing thrown
-- L599 a settings slider's drag failing at the press: kept, the press unharmed, the drag let go
-- L627 the item index failing: one record, no index (as with no item API), its driver hidden and stopped
-- L640 the chain panel's draw failing as the index ends: the index kept, the error kept
-- L654 a chain read that fails: kept under chain, not only no chain; a read in the snapshot: kept under snapshot
-- L665 calls into other add-ons that fail: counted by add-on on the check's Questie line, the results as pcall's
-- L684 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
-- L712 a build that failed at login: the check lists its error under the window's line
+- L565 a guarded driver whose stop fails too: both kept, its OnUpdate gone, nothing thrown
+- L585 a settings slider's drag failing at the press: kept, the press unharmed, the drag let go
+- L613 the item index failing: one record, no index (as with no item API), its driver hidden and stopped
+- L626 the chain panel's draw failing as the index ends: the index kept, the error kept
+- L640 a chain read that fails: kept under chain, not only no chain; a read in the snapshot: kept under snapshot
+- L651 calls into other add-ons that fail: counted by add-on on the check's Questie line, the results as pcall's
+- L670 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
+- L698 a build that failed at login: the check lists its error under the window's line

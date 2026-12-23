@@ -53,7 +53,7 @@ Superseded parts: `docs/history/decisions-archive.md`, Pane sizes and long title
 ## The XP bar in the game's look (14 Dec 2026)
 - The window's border on top (14 Dec, the user: "the outer border … should be on top of all of the artwork"): the
   NineSlice at L+24, over the panes (+12), seams (+20) and the bar's top (+22); the title, close button, portrait
-  ring, cog / lock / maximise and toast at L+26 (the ring's corner metal +27). The footer seam and the bar run
+  ring, cog / lock / maximise at L+26 (the ring's corner metal +27). The footer seam and the bar run
   `xpf.tuck` (3) under the border each side, as Blizzard sets its bars into frames (border over the fill); the bar's
   maths keeps the visible span. Fixes the seam's 3 px gap on the right (it ended at sec.xr, the bar at c2). Replaces
   F6 point 4 (the bar's top over the frame art), which only served the crest, now gone.

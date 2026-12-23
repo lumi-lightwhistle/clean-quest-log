@@ -13,7 +13,7 @@ Four layers: the offline suites (on a stand-in API), the static checks, the brea
 | Events, live updates, details (`Data/Snapshot*.lua`, `Details.lua`) | live, details, snapshot, dispatch | an objective ticking up |
 | Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot, errors | L, Esc order, arrows |
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
-| Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel |
+| Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel; abandon one: chat |
 | Map mode: dock, lock, chain, marks, light, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, path, mapchain, marks, light, rings, swap*, listhide | the docked map, Back's bar |
 | The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chain*, mapchain | a chain: a step, Rewards |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
@@ -45,7 +45,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 |---|---|
 | golden | 10 states' frame trees byte for byte; names keep types; `docs/probes.md`'s probes run |
 | dispatch | each event with several handlers: its action calls in order (`tests/golden/dispatch.trace`) |
-| abandon | the popup: its own quest, Accept rechecks, toast, items, combat, the game's popup |
+| abandon | the popup: its own quest, Accept rechecks, chat, items, combat, the game's popup |
 | chain | the mock's chain rows, default step, total XP, factions, both Questie paths |
 | chainrows | its places, rows, line, pick, scroll |
 | chainfold | finished steps folded |
@@ -77,14 +77,14 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | redirect | each way into the game's log opens this window, map docked, panel parked |
 | select | Up / Down, reveal, clicks, the wheel, OpenQuest, the tabs, the fold button |
 | snapshot | grouping, ready, counts, ready XP, tags, goals, the membership report |
-| spoken | Read aloud: the button, binding, tooltip, toast, failures |
+| spoken | Read aloud: the button, binding, tooltip, failures |
 | stack | `Logic.Stack` (margin collapsing) in the four measured states |
 | swap, swapmotion | Swap: setting, views, Back, Esc, right-click + hint, picks, chain; motion, press |
 | listhide | the list hidden: arrow, width, kept, a quest's return |
 | theme | the frame, the XP bar (parts, hit areas, level-up, tooltip), the ring, the headers |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |
-| window | the title's X, the lock, a drag and its saved place, the toast, the warm-up |
+| window | the title's X, the lock, a drag and its saved place, the warm-up |
 | boot, errors | login with odd saves (position, held map CVars, dead keys), a failing build; errors contained |
 | cover | every pair of settings' values in a few sessions (`tools/make_cover.py`), `/cql check` in each |
 | random | 5 seeded runs of 60 steps: the shown quest logged, the map docked only then |
