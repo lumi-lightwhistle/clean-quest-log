@@ -225,9 +225,6 @@ T.test("a switch: the row's click flips the idea and saves it; the switch itself
 	T.eq(ns.db.ideas.dropcap, false, "off, saved")
 	r.sw:Click()
 	T.eq(ns.db.ideas.dropcap, true, "on again")
-	local hover = row(ns, "Mark the quest you point at")
-	hover:Click()
-	T.eq(ns.MapHover(), "off", "Mark the quest you point at: off")
 end)
 
 T.test("the XP bar off: saved, the footer and its seam gone, the window 13.4 shorter, the panes and map kept; on again", function()

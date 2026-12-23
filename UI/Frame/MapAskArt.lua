@@ -2,7 +2,7 @@
 -- 17 Dec 2026, docs/decisions/app.md): baked shots of one explored spot, the same for every player whatever their
 -- settings or map (the user, 17 Dec: a live crop showed fog, and no game pins with Quest Objectives off). Un'Goro
 -- Crater round Marshal's Refuge: Questie's icons for a quest there, the game's marker for it, or both (Media/MapAsk*.tga,
--- tools/make_art.py), shown 1:1; the docked map's own ping on them (its rings and their looks: they can't drift).
+-- tools/make_art.py), shown 1:1; the docked map's own ring on them (one drawing: they can't drift).
 local _, ns = ...
 local L = ns.Layout
 local U = ns.U
@@ -15,7 +15,7 @@ A.FILE = { questie = "MapAskQuestie", bz = "MapAskBlizzard", both = "MapAskBoth"
 ----------------------------------------
 -- A card's picture
 ----------------------------------------
--- Draws `card` (MapAsk's: .art, the picture's frame; .ringF, the pings' layer) for pick `kind` in `mode` ("first", two
+-- Draws `card` (MapAsk's: .art, the picture's frame; .rings) for pick `kind` in `mode` ("first", two
 -- big cards; "again", three small): the part of its shot (L.mm.ask.shot) the mode's cards show (L.mm.ask.view).
 function A.Draw(card, kind, mode)
 	local P = L.mm.ask
@@ -31,59 +31,51 @@ function A.Draw(card, kind, mode)
 end
 
 ----------------------------------------
--- The ping: the docked map's own (UI/Frame/MapPing.lua), as it would ring this quest on the shot's map
+-- The ring: the docked map's own (MapRings.lua), as it would ring this quest on the shot's map
 ----------------------------------------
--- The spots as MapPing's spots() picks them: the game's pin where it shows one (Blizzard only, Both), else Questie's
--- icons, twins merged, soft in a crowd (a pulse on objectives). The map's ring scale: L.mm.ping.pin over the canvas's
--- (the box fitting the zone's canvas; the global pin scale 1: only the battlefield map changes it).
+-- What the map would ring (UI/Frame/MapLight.lua's Li.Opened): the game's pin where it shows one (Blizzard only, Both), else
+-- Questie's icons. The box fits the zone's canvas.
 function A.Spots(kind)
-	local P, M = L.mm.ask, L.mm.ping
-	local box = L.mmBox.map
+	local P, R, box = L.mm.ask, L.mm.light.around, L.mmBox.map
 	local s = math.min(box.w / P.zone.w, box.h / P.zone.h)
-	local list, soft = { P.pin }, false
+	local w, h = P.zone.w * s, P.zone.h * s
 	if kind == "questie" then
-		list, soft = ns.Logic.MergeSpots(P.icons, P.zone.w, P.zone.h, M.merge), true
+		return ns.Logic.LitRings(P.icons, w, h, R)
 	end
-	local looks = ns.Logic.PulseLooks(list, P.zone.w, P.zone.h, M.pin / s, soft, M)
-	for i, p in ipairs(list) do
-		looks[i].x, looks[i].y = p[1] / 100 * P.zone.w * s, p[2] / 100 * P.zone.h * s -- in the box
-		looks[i].size = looks[i].size * M.pin -- ring units on the canvas x its scale: in the box
-	end
-	return looks
+	return { { x = P.pin[1] / 100 * w, y = P.pin[2] / 100 * h, r = R.pin } }, false
 end
 
 function A.Rings(card, kind, v)
-	card.pings = card.pings or {}
-	local list = A.Spots(kind)
-	for i, o in ipairs(list) do
-		local p = card.pings[i]
-		if not p then
-			p = { f = CreateFrame("Frame", nil, card.ringF) }
-			p.f:SetSize(1, 1)
-			p.rings = ns.MapPing.MakeRings(p.f, 1, "OVERLAY")
-			card.pings[i] = p
-		end
-		p.f:ClearAllPoints()
-		p.f:SetPoint("CENTER", card.art, "TOPLEFT", U(o.x - v.x), -U(o.y - v.y))
-		p.f:SetAlpha(o.str)
-		p.rings:SetSize(U(o.size))
-		p.f:Show()
+	local list, crowd = A.Spots(kind)
+	for _, o in ipairs(list) do
+		o.x, o.y, o.r = U(o.x - v.x), U(o.y - v.y), U(o.r)
 	end
-	for i = #list + 1, #card.pings do
-		card.pings[i].rings:Stop()
-		card.pings[i].f:Hide()
-	end
-	card.nPings = #list
+	card.rings:Lay(list, crowd, { x0 = 0, y0 = 0, x1 = card.art:GetWidth(), y1 = card.art:GetHeight() })
 end
 
 function A.MakeRing(card)
 	card.ringF = CreateFrame("Frame", nil, card.art)
 	card.ringF:SetAllPoints()
+	card.rings = ns.Rings(card.ringF)
 end
 
--- Plays every ring on a card, from the start (all at once, as the map's do).
-function A.Ping(card)
-	for i = 1, card.nPings or 0 do
-		card.pings[i].rings:Play()
-	end
+local function stop(f)
+	f:SetScript("OnUpdate", nil)
+	f:Hide()
+end
+
+-- The ring closes in on a card, rests a moment and goes.
+function A.Ring(card)
+	local R, at, f = L.mm.ask.ring, GetTime(), card.ringF
+	f:SetAlpha(1)
+	f:Show()
+	card.rings:Play(at)
+	f:SetScript("OnUpdate", ns.Guard("map ask", function()
+		local t = GetTime() - at
+		card.rings:Tick(GetTime())
+		f:SetAlpha(math.max(0, math.min(1, (R.stay - t) / R.gone)))
+		if t >= R.stay then
+			stop(f)
+		end
+	end, stop))
 end

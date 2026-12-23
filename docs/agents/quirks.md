@@ -89,7 +89,7 @@ The first five are taint traps: each breaks the map or Esc.
   fight, 22 Dec). `WorldMapFrame:Hide()` from us would run its OnHide tainted.
 - Zooming, minimising or maximising the map from add-on code taints its canvas all session (so does a `SetCVar`
   it hears while shown); pins shown in combat call `SetPassThroughButtons` tainted (14, 17 Dec).
-- `PingQuestID` and a data provider's `PingPin` acquire pins from the calling code (14 Dec; `MapPing.lua`).
+- `PingQuestID` and a data provider's `PingPin` acquire pins from the calling code (14 Dec; `MapGo.lua`).
 - `RegisterGameMenuEscHandler` runs its `table.sort` in our code, so the game's Esc handlers run tainted
   (`SpellStopCasting` refused); Esc is a catcher in `UISpecialFrames` (14 Dec; `App/Keys.lua`).
 - Toplevel frames of one strata draw in raise order (`GetRaisedFrameLevel`), not by frame level (14 Dec; `ns.Stack`

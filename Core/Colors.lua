@@ -191,26 +191,24 @@ ns.C = {
 ----------------------------------------
 -- Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)
 ----------------------------------------
-	-- the blob's fill and border alphas (0-255, as QuestPOIFrame takes them); the pick's are Blizzard's own
-	markBlob = { pick = { 128, 192 }, hover = { 80, 140 } },
+	-- the area's fill and border alphas (0-255, as QuestPOIFrame takes them): Blizzard's own
+	markBlob = { 128, 192 },
 	markGlow = { 1, 0.886, 0.47 }, -- the soft glow on each spawn point (the mock's .glow, rgba(255, 226, 120))
-	-- the glows' alphas: the pick's at rest, full (`pulse`) while a tracker click's pulse plays (the user's picks, 16 Dec
-	-- 2026: "stays, faint", 70%); a hovered row's
-	markGlowAlpha = { pick = 0.7, pulse = 1, hover = 0.7 },
+	markGlowAlpha = 0.7, -- the glows' (the user's pick, 16 Dec 2026: "stays, faint")
 	-- Other quests' Questie icons on the docked map while a quest is open (UI/Frame/MapDim.lua; the user's pick, 17 Dec
 	-- 2026: "Dim others, other quests at 35%")
 	mapDim = 0.35,
 	-- The map highlight (UI/Frame/MapLight.lua; round 44 part 5, 22 Dec 2026, docs/decisions/map-light.md): the rest of the
 	-- map darker (50%: the user's pick, 22 Dec 2026); a person's ring and the glow behind their mark, grey while it can't
-	-- be handed in; the label's words; what a click does (`no`: nothing, in combat), at the small map's foot; its ground, its rim
-	-- and the light on a goal's places
+	-- be handed in (a goal's rings are the gold ones'); the label's words; what a click does (`no`: nothing, in combat), at the
+	-- small map's foot; its ground, its rim
 	mapShade = { 13 / 255, 6 / 255, 3 / 255, 0.50 },
 	mapRing = { 1, 224 / 255, 140 / 255, 0.95 }, mapRingNot = { 226 / 255, 226 / 255, 232 / 255, 0.85 },
 	mapMarkGlow = { 1, 214 / 255, 70 / 255, 0.85 },
 	mapLabel = { title = hex("ffd100"), titleNot = hex("ece7da"), line = { 1, 1, 1 }, act = hex("ffd970"),
 		no = hex("ff9a86") },
 	mapSmallGround = hex("0b0a10"),
-	mapSmallRim = { 228 / 255, 184 / 255, 104 / 255, 0.6 }, mapGoalLight = { 1, 207 / 255, 96 / 255, 0.34 },
+	mapSmallRim = { 228 / 255, 184 / 255, 104 / 255, 0.6 },
 	-- the button back to a zone, over the map: the ground (top, foot), its line and top light; the button's words, ground, line
 	mapBack = { top = hex("4a3018"), foot = hex("2a1a0f"), line = hex("c79445"), lip = { 1, 240 / 255, 200 / 255, 0.2 },
 		ink = hex("e4dcc6"), btn = { 0, 0, 0, 0.30 },

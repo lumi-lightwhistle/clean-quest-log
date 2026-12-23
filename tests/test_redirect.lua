@@ -287,12 +287,14 @@ T.test("View in quest log opens the window at the quest and shuts the game's pop
 	ours(ns, 4729, "View in quest log with the window open")
 end)
 
-T.test("every way in pings the quest as a tracker's click does, View in quest log with the window open too", function()
+T.test("every way in lights the quest as a tracker's click does, View in quest log with the window open too", function()
 	local ns = load()
 	local function pings(id, what)
-		T.eq(ns.MapPing.mode, "pulse", what .. ": the quest's pulse waits for its map")
-		T.eq(ns.MapPing.sel, id, what .. ": at the quest")
-		ns.MapPing.Stop()
+		local G = ns.MapLight.go
+		T.ok(G, what .. ": the quest's light waits for its map")
+		T.eq(G.sel, id, what .. ": at the quest")
+		T.eq(G.bright, false, what .. ": the map dark round it")
+		ns.MapLight.EndGo()
 		WOW.now = WOW.now + 1
 	end
 	QuestMapFrame_OpenToQuestDetails(4866)
@@ -301,7 +303,7 @@ T.test("every way in pings the quest as a tracker's click does, View in quest lo
 	pings(4866, "the same quest again, open")
 	QuestMapFrame_OpenToQuestDetails(4729)
 	pings(4729, "another quest, open")
-	-- the popup pushes the docked map out: the redock must not let the click's pulse go with the old dock
+	-- the popup pushes the docked map out: the redock must not let the click's light go with the old dock
 	QuestUtil.OpenQuestDetails(4866)
 	pings(4866, "View in quest log, open")
 	settle()

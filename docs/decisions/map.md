@@ -103,7 +103,7 @@ built as a second mode with the shortlisted options in the cog to try in game. T
 - 14 Dec, the user (relayed from a side chat): "I think we do need to have the glow in there": a hovered list row's
   quest glows on its spawn points again (UI-QuestPoi-OuterGlow per Questie spawn, not for the pick, which stays the
   game's area only); never doubling Questie's own glow (skipped when Questie's alwaysGlowMap is on and the quest is
-  its TrackerFocus; read only). The cog tidied to
+  its TrackerFocus; read only). (Since 23 Dec 2026 a row marks nothing: `map-light.md`.) The cog tidied to
   the approved groups (Layout, Look, Quest chain, Map, Questie, Quest list) with plainer words; saved names and
   values kept. "Show XP on" became "Show step text on": that setting (db.chainRows) picks the rows with the step line.
 
@@ -112,17 +112,12 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   docking makes no new zoom levels; "Window shrinks" (4 x 2.33 units) picked over a wider panel. A tracker's click:
   33-51 ms in its frame (was 92-140), none of it a map set.
 
-- 16 Dec, the user's picks (`..\CQL-session-prompts\40-tracker-ping`): a tracker click (`ns.OpenQuest`) pulses the
-  quest's spots (17 Dec below); ready, the full ping on its finisher pins. No new icons.
-  The pick's glow: full during the pulse, then 70%, kept. Voice "Yes": no glow of ours while Questie's alwaysGlowMap
-  is on (it glows every quest, not only its focus). Then ("Yes"): Back clears our glow and what is lit
-  (since 22 Dec `map-light.md`). A Swap list click opening a page pings too.
-
-- 17 Dec, the user's picks (https://claude.ai/artifact/FvtudHKgA3cx3f2ytnFzui): ring 64 to 90, a pulse 0.4 to 0.8.
-  Fixes 1-3: where the game shows its pin, one ring on it alone (never two sets), else Questie's icons; icons within
-  12 canvas units ring once; escort ends and extras choose the map. Then "Smooth 3", nearer the spot: 3 pulses of
-  1.1 s, 0.75 s apart, 0.15 to 1.5 eased out, in 0.1 s, out from 30%: 2.6 s, every ping. Crowds ("As before", 65%,
-  fainter when many): bold with no spot within a bold ring; else 64 shrunk to the gap (55%+), 65% x root(6/n).
+- 16 and 17 Dec, the user's picks (`..\CQL-session-prompts\40-tracker-ping`, https://claude.ai/artifact/FvtudHKgA3cx3f2ytnFzui):
+  a tracker click (`ns.OpenQuest`) pulsed the quest's spots; three soft pulses, the pick's glow lifted meanwhile. **Since 23 Dec
+  its places light once, as every ping does: `map-light.md`, "One look for every ping".** Still so: where the game shows its
+  pin, one ring on it alone (never two sets); escort ends and extras choose the map; the pick's glow at 70%; voice "Yes": no
+  glow of ours while Questie's alwaysGlowMap is on (it glows every quest, not only its focus); then ("Yes"): Back clears our
+  glow and what is lit.
 
 ## The XP bar in the game's look (14 Dec 2026)
 - 14 Dec, the user: the hover showed the game's blue area and our glow together, which was hard to follow. Now one

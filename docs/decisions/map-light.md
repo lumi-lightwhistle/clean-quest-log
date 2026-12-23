@@ -1,8 +1,9 @@
 # Decisions: the map highlight
 
-What lights on the docked map when a place on the page is pointed at or clicked (`UI/Frame/MapLight.lua`, `MapGo.lua`; its
-rules `UI/Drawer/Map/LightRules.lua`). Round 44 part 5. Prototypes: https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR
-(Iteration 8); the click, https://claude.ai/artifact/TQfkLwhkdwqrvu2mSFFZzQ.
+What lights on the docked map when a place on the page is pointed at or clicked, or a quest opened (`UI/Frame/MapLight.lua`,
+`MapGo.lua`, `MapLamp.lua`, `MapRings.lua`; its rules `UI/Drawer/Map/LightRules.lua`, `RingRules.lua`). Rounds 44 (part 5) and 52.
+Prototypes: https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR (Iteration 8); the click,
+https://claude.ai/artifact/TQfkLwhkdwqrvu2mSFFZzQ; every ping in one style, https://claude.ai/artifact/4YFvizJzdqrtiSsd8T84Kf.
 
 ## The user's picks (22 Dec 2026)
 From Iteration 8, still so:
@@ -18,7 +19,31 @@ to the user"; the grey "?" "would stay there until I close ... the quest page". 
 - Pointing at a goal or the turn-in lights it if it is on the map shown. After going to another zone: a Back button. The map
   moved meanwhile: let go at once. The turn-in's "?" stays until the quest page closes.
 - On a goal's click: "should it not just use the one that we already built rather than your new one ... where you're circling
-  around it?" So a tracker click's ping (`map.md`, 17 Dec), no circles round a goal's areas.
+  around it?" So a tracker click's ping (`map.md`, 17 Dec), no circles round a goal's areas. (Until 23 Dec: next.)
+
+## One look for every ping (23 Dec 2026, round 52)
+- The user: "I really like yours that whenever we hover over, you know, like the turn in person, I really like the aesthetic ...
+  maybe like consolidate things into maybe a bit more of like that style." On the page's set, starred Recommended: "Build it",
+  "You're recommended, by the way, the recommended selection."
+- **The look**: the rest of the map dark, a ring closing in once, the name. A goal: a ring round each of its places; more than four
+  places, or a wide one: **one line round the crowd**. ("we click on uncracked chillwind horn. And nothing happens there")
+- **Clicks** (a goal, the turn-in, a step's person): the same look, the ring in once more, then it fades. No ring goes out any more.
+- **A quest opened**: its open goals on the map shown under its title; ready, whom to hand it in to; Blizzard's pin alone where it
+  shows one. From the tracker with the dark; from the list or an icon on the map the ring and name only, **the map stays bright**.
+- **A step of the chain picked**: its person, lit once (done: who took it; later: who gives it). The turn-in's own mark pointed at:
+  the full look. A zone's name in the chain: nothing. The small map: rings too, no yellow light. The map-icons question: one ring.
+- **No blinking** ("the whole page blinks because of the we're going from one to the other ... if they're accidentally moving their
+  cursor like down the page"): the pointer rests 0.15 s before a line lights, 0.1 s before the next; it holds 0.22 s after slipping
+  off; one clear spot closes as the next opens over 0.26 s, the map round both as dark, the label sliding over.
+- It replaces the click's one ping (22 Dec) and the opened quest's three pulses and lifted glow (16 and 17 Dec, `map.md`).
+
+## The list lights nothing (23 Dec 2026, round 52)
+- The user: "whenever you're on the quest list and you hover over a quest that's in your zone, that it starts highlighting
+  things on the map. I want that actually gone. That should only be occurring for whenever you are say inside of a quest page."
+- So a row under the pointer lights only itself: no darkness, no label, no glow and no game's area on the map. Everything a
+  quest's page lights stays, and the open quest's own marks. A click on a row still opens its page, its places ringed.
+- Gone with it: the setting "Mark the quest you point at" (`db.mapHover`, cleared at load), `ns.MarkHover`, `ns.MapHover` /
+  `ns.SetMapHover`, the hover's area and glow in `MapMarks.lua`.
 
 ## As built
 - **The darkness** (`MapShade.lua`): `C.mapShade` over the art, the fog, the game's areas and our glows, under every pin, so
@@ -26,33 +51,33 @@ to the user"; the grey "?" "would stay there until I close ... the quest page". 
 - **Beside "Dim other quests' icons"** (`map-dim.md`): the two are apart and both hold. The darkness never touches an icon;
   that setting alone fades other quests' Questie icons (35%), lit or not.
 - **A person**: Questie's "?" (gold when the quest can be handed in, else grey), a chain step's giver a grey "!". Pointed at, a
-  ring closes on them once in 0.5 s, then rests; clicked, the ping instead of it.
+  ring closes on them once in 0.5 s, then rests; clicked, once more.
 - **The label**: the name, where, the note (`Logic.TurninNote`; a chain step's: "Step 2: done", "Step 7 of 10: later"). Under
   the mark, over it at the map's foot, clear of the chain panel.
-- **The click** (`MapGo.lua`): the map to its zone, the ping, the light whole for 1 s from the ping on, then away over 1 s, slowly
+- **The click** (`MapGo.lua`): the map to its zone, the light whole for 1 s from then on, then away over 1 s, slowly
   at both ends. The same line again starts it anew. Let go early (0.22 s) by a move, zoom or turn of the map, the list hidden,
   another quest or step, a tracker click. The clicked line on the page has a warm light behind it that fades with the map's
   (`PageLamp.lua`).
-- **The ping** (`P.Ring`, `MapPing.lua`): a goal's on Questie's icons for that goal alone, as a tracker click's (64 to 90, at 0.8);
-  a person's on their mark, full, its rings grey while the quest can't be handed in.
+- **The rings** (`MapRings.lua`): the person's own ring art read straight across, on a grid of the distance to the places, so a
+  line of any shape is as thin; moving in, only the pieces it crosses are touched. Working
+  the grid is a crowd's one cost, once when it lights (in game, below). Points within 62 px are one place; a crowd's line runs 46 px out, one shape at any zoom.
+- **Two lights** (`MapLamp.lua`): the place lit and the last one, so one turns to the other. A page that opens under a still pointer
+  lights nothing of that line till the pointer has left it (`Li.Hushed`): else the opened quest's own places would never be seen.
 - **The turn-in's mark** (`Li.stay`, `S.obj`): from the click until Back, another quest or the window shut. Kept
   when the same quest is asked for again from the tracker, and over a look at a chain's step (away while that is on the page:
-  it could pass for the step's). Fainter (55%) while another place is lit. Pointed at, it says who.
+  it could pass for the step's). Fainter (55%) while another place is lit. Pointed at, it lights as their name does.
 - **"Back to <zone>"** (`MapBack.lua`, `S.home`): at the map's top once a click turned it to another zone; the first zone is kept over
   several clicks. Gone when used, when the user turns the map themselves (0.25 s, it stays theirs) and with the page.
 - **The small map** (`MapSmall.lua`): beside the page, level with the line; that zone's own art, darkened, marked and lit the same
   way; "Click to go there". Also for a place the docked map can't show now: under the open chain panel, or outside a
   zoomed-in view ("Click to show it": the panel shuts, or the map shows whole again).
-- **A list row** under the pointer lights its quest's first open goal on the shown map, else its turn-in there; with the hover
-  setting off, nothing. No small map for a row.
 - **Colours**: the button back follows the looks (`Core/LookColors.lua`). The mark, the darkness, the label and the line's light
   don't: they lie on the map's art, the game's tooltip and the parchment, which no look changes.
 
 ## My calls (not in the picture, or against it)
 - A turn-in click still shuts the chain's drawer always (the user, 14 Dec 2026); a goal's or a step's person's only when it covers
   them, and the step stays on the page.
-- One pulse for a click on the page; a tracker click's stay three (17 Dec). Where Questie draws no icon for a goal within 0.5 s (its icons
-  off, a type hidden), its known points ring, those near each other once.
+- The rings go round a goal's known points, not Questie's icons: there with its icons off or a type hidden, and at once.
 - After a click the pointer resting on the line lights nothing until it has left it: else the map would never be let go.
 - In combat the game refuses to turn its map: a click that needs it does nothing, then or after, and the small map says so.
 - Only a move of the map lets the light go, not a click elsewhere (the pick's words: "If you move the map meanwhile").
@@ -64,8 +89,16 @@ to the user"; the grey "?" "would stay there until I close ... the quest page". 
 - The small map's picture has square corners: the client rounds only with a mask on every tile.
 - Not built: pointing at an icon on the map lighting its line on the page (in the prototype as a try-out, not in the build list).
 
+## Seen in game (23 Dec 2026, round 52)
+The list lighting nothing; a quest opened from the list and from its map icon (bright, rings and name) and from the tracker
+(dark); goals with one place, 68, 104 and 305, pointed at and clicked; one light turning to the next; the turn-in named and its
+mark pointed at; a chain's later step; the line smooth zoomed in; the small map with a crowd and a person. No errors. The first
+light of a crowd holds one frame, the second time none: 32 ms at 104 places and 76 ms at 305 (45 of them its line), then, the
+grid's loops made quicker with the same numbers out, 23 ms and 50 ms (22 its line). Not seen: combat, the map-icons
+question's cards, 2 to 4 rings at once, the list on the left or hidden.
+
 ## Seen in game (22 Dec 2026, Game classic and Wine)
-Rows, goals with one place and several, a dungeon's goal at its entrance; turn-ins ready and not; other zones, the button back, a
+Goals with one place and several, a dungeon's goal at its entrance; turn-ins ready and not; other zones, the button back, a
 zoom meanwhile; chain steps' people; the chain panel open. Not seen: combat, the list on the left or hidden, the chain as a tab.
 
 ## What it replaced

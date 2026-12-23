@@ -9,10 +9,10 @@ colours: `ns.C` (`Core/Colors*.lua`); fonts: `ns.Type` (`Core/Type.lua`); widget
 ## The areas
 **Frame (Map mode)**: the window, stone and gild, seams, the lock, the docked map and its band,
 Swap, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
-`Mode.lua`, `Swap*.lua`, `Map*.lua` (`MapDock*`: Blizzard's map; `MapLight*`, `MapShade`, `MapSmall`, `MapGo`: the light);
+`Mode.lua`, `Swap*.lua`, `Map*.lua` (`MapDock*`: Blizzard's map; `MapLight*`, `MapLamp`, `MapRings`, `MapGo`: the light);
 `Core/Widths.lua`, `Core/Layout/MapMode.lua`, `MapLooks.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
 `ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`, `ns.PickQuest`. Also map `core.md`. Suites layout, theme, mapmode,
-mapchain, places, marks, light, swap*. In game: the map, Swap.
+mapchain, places, marks, light, rings, swap*. In game: the map, Swap.
 Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/map-light.md`,
 `docs/decisions/swap-motion.md`.
 
@@ -99,7 +99,7 @@ Decisions: `docs/decisions/settings.md`.
   a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, `PageSlots.lua`, `Core/Layout/Rewards.lua`. Drop cap: `PageInk.lua`, Layout
   `dropcap`, pagefx.
 - A goal's row and fold: `PageGoals.lua`; a turn-in's note: `Logic.TurninNote`.
-- Map marks (`db.mapAreas`, `mapHover`): `MapMarks.lua`, `Q.GlowsQuest`, marks.
+- Map marks (`db.mapAreas`): `MapMarks.lua`, `Q.GlowsQuest`, marks.
 - Swap, the one way a quest opens (`S.swapOpen`, `db.swapMotion`): `Swap*.lua`, `L.SetSwap`, Layout `mm.swap*`, swap*.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.
 - The XP bar's numbers and tooltip: `Logic.XPBar` / `XPTip5`, xp; its boxes: Layout `xpf`.

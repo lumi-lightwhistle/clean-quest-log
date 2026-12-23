@@ -66,11 +66,11 @@ Settings > Textures (the textures round, the user's picks of 23 Dec 2026, docs/d
 - **The parts, from the top of the window down** L51: named L55, K.TEX_PARTS (= PARTS) L101
 - **The page** L104: panelFor L109, build L133 (inner: show L135), K.TexturesPage L165
 
-## UI/Options/OptionsPages.lua (160 lines)
+## UI/Options/OptionsPages.lua (148 lines)
 what each page of the settings window holds, word for word from the approved mock (15 Dec 2026, CQL-session-prompts/37-settings-window/site/data.js). A page:
   name, note (beside its title), group (the side column's "Window" or "Parts"), groups of { t = section label, side = its right-hand note,...
-- **Getting and setting** L11: idea L14, pair L23, with L32
-- **The pages** L40
+- **Getting and setting** L11: idea L14, with L23
+- **The pages** L31
 
 ## UI/Options/OptionsDock.lua (219 lines)
 where the settings window sits (docked beside the log, ns.PlaceOptions) and the light it puts over the log: pointing at a setting edges the part of the log it

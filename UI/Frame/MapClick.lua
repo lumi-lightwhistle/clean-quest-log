@@ -7,9 +7,9 @@
 -- click's own code) and GetMouseFoci, the frame under the mouse read only; a click is a press and release on the same
 -- icon (a drag of the map that ends on one opens nothing). The icon's own click still runs as before (Blizzard's pin
 -- tracks and super-tracks the quest; Questie's turns a parent map to the icon's zone). The page opens as a tracker's
--- click does (ns.OpenQuest: the window's Swap page, the pulse); the map stays where it was clicked (K.Held, read by
--- MapDockWatch's D.Render), the pulse on the map shown (MapPing's P.here; the user's picks, 21 Dec 2026). An open page
--- of that quest: the pulse alone.
+-- click does (ns.OpenQuest); the map stays where it was clicked (K.Held, read by MapDockWatch's D.Render; the user's
+-- picks, 21 Dec 2026), as bright, the quest's places ringed on it (ns.LightQuest, MapGo.lua; 23 Dec 2026). An open page of
+-- that quest: the rings alone.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -99,21 +99,16 @@ local function onQuest(id)
 	return C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(id) and true or false
 end
 
--- Opens quest id's page from a map click: the map kept as it shows, the pulse on it.
+-- Opens quest id's page from a map click: the map kept as it shows, its places ringed on it.
 function K.Open(id)
-	local S = ns.S
-	local ok
-	if S.sel == id and ns.SwapView() ~= "list" and ns.frame:IsShown() then
-		ok = ns.PulseQuest(id) -- its page shows already: no redraw, the pulse alone
-	else
+	if not (ns.S.sel == id and ns.SwapView() ~= "list" and ns.frame:IsShown()) then -- (its page shows: no redraw)
 		K.Hold(id)
-		ok = ns.OpenQuest(id)
+		if not ns.OpenQuest(id) then
+			return false
+		end
 	end
-	local P = ns.MapPing
-	if ok and P.mode == "pulse" and P.sel == id then
-		P.here = true
-	end
-	return ok
+	ns.LightQuest(id, true, true)
+	return true
 end
 
 local down -- the hit the left button went down on

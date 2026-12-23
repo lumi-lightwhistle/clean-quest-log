@@ -4,7 +4,7 @@ local _, ns = ...
 
 ns.SCHEMA = 2 -- 2: the map-icons question (17 Dec 2026); a save at 1 is a player from before it
 
--- What shows the picked and the hovered quests' areas on the docked map (UI/Frame/MapMarks.lua): "questie" (our glow on
+-- What shows the open quest's areas on the docked map (UI/Frame/MapMarks.lua): "questie" (our glow on
 -- Questie's spawn points; the default with Questie), "bz" (the game's own area, where it has one) or "both".
 local MAP_AREAS = { questie = true, bz = true, both = true }
 
@@ -46,6 +46,8 @@ local function migrate(db)
 	db.mapList = nil
 	-- The first panel textures went 23 Dec 2026 for Settings/Textures.lua's
 	db.panelArt, db.panelArtLevel, db.panelArtBlur, db.rewardArt = nil, nil, nil, nil
+	-- Mark the quest you point at went 23 Dec 2026 (the user): pointing at the list lights nothing on the map
+	db.mapHover = nil
 end
 
 -- Every kept key held to its values; unset (nil) where the default is meant.
@@ -74,9 +76,8 @@ local function validate(db)
 	db.mapSide = db.mapSide == "left" and "left" or nil
 	db.mapChain = (db.mapChain == "far" or db.mapChain == "tab") and db.mapChain or nil
 	-- Map mode's marks (MM4): what draws the quest areas on the docked map (unset: Questie's glow with Questie, else the
-	-- game's), and the list's hover (unset: on).
+	-- game's).
 	db.mapAreas = MAP_AREAS[db.mapAreas] and db.mapAreas or nil
-	db.mapHover = db.mapHover == "off" and "off" or nil
 	-- On unless false (the settings window, 15 Dec 2026; dimming, 17 Dec): the XP bar, two sounds, the section links,
 	-- other quests dimmed. Scale and spacing in range.
 	for _, key in ipairs({ "xpShow", "soundWindow", "soundFocus", "showSections", "dimOthers" }) do
@@ -205,9 +206,8 @@ local PICKS = {
 	-- The book's sound as the page opens and goes back with that motion (on by default; the user, 15 Dec 2026).
 	swapSound = { bool = true, redraw = "StopSwapMotion" },
 	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest areas (MAP_AREAS; ns.MapAreas says "bz" without
-	-- Questie); hovering a list row "on" (the hovered quest shown too) or "off".
+	-- Questie).
 	mapAreas = { choices = MAP_AREAS, default = "questie", redraw = "RenderMarks" },
-	mapHover = { choices = { on = true, off = true }, default = "on", redraw = "RenderMarks" },
 	-- The XP bar's dividers (the user, 14 Dec 2026): "posts" (bronze; the default) or "lines" (hairlines).
 	xpDividers = { choices = { posts = true, lines = true }, default = "posts", redraw = "RenderXP" },
 	-- The settings window's own (the user, 15 Dec 2026): the XP bar shown (off: the footer cut away, L.opt's file); the
@@ -344,8 +344,6 @@ function ns.MapAreas()
 	return mapAreas()
 end
 ns.SetMapAreas = setter("mapAreas")
-ns.MapHover = getter("mapHover")
-ns.SetMapHover = setter("mapHover")
 ns.XPDividers = getter("xpDividers")
 ns.SetXPDividers = setter("xpDividers")
 ns.XPShow = getter("xpShow")

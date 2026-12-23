@@ -70,14 +70,14 @@ F: listHeld, hereFlow, hereSwitch
 - **The held panel** L98: inset L101, build L107, K.Hold L140, K.PlaceCard L163, K.DrawHeld L187
 - **The list header's button** L229: paintSwitch L233, switchTip L256, ns.BuildHereSwitch L264 (inner: art L273), ns.PaintHereSwitch L314
 
-## UI/List/RowInput.lua (295 lines)
+## UI/List/RowInput.lua (288 lines)
 a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `look` alike on entering and after every
-  redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip and map glow to the quest...
-- **The hover** L15: key L22, rowQuest L27, fullName L32, look L46, rest L62, onPill L77, onOwnButton L83
-- **Swap's press** L89: sinkTitle L92, pressLook L106, ns.DropRowPress L120, rowDown L136, rowUp L148, afterClick L162
-- **Entering and leaving** L176: rowEnter L181, release L206, rowLeave L219, K.Hovered L231, K.Rehover L237
-- **Clicks** L256: clickAction L261, rowClick L290, K.RowEnter (= rowEnter) L295, K.RowLeave (= rowLeave) L295, K.RowClick (= rowClick) L295, K.RowDown (=
-  rowDown) L295, K.RowUp (= rowUp) L295
+  redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip to the quest now there...
+- **The hover** L15: key L22, fullName L27, look L41, rest L57, onPill L72, onOwnButton L78
+- **Swap's press** L84: sinkTitle L87, pressLook L101, ns.DropRowPress L115, rowDown L131, rowUp L143, afterClick L157
+- **Entering and leaving** L171: rowEnter L176, release L200, rowLeave L212, K.Hovered L224, K.Rehover L230
+- **Clicks** L249: clickAction L254, rowClick L283, K.RowEnter (= rowEnter) L288, K.RowLeave (= rowLeave) L288, K.RowClick (= rowClick) L288, K.RowDown (=
+  rowDown) L288, K.RowUp (= rowUp) L288
 
 ## UI/List/RowFocus.lua (265 lines)
 focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,

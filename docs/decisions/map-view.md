@@ -29,11 +29,11 @@ How Blizzard's docked map shows in the window (`UI/Frame/MapDockSolid.lua`, `UI/
 ## Map clicks (21 Dec 2026; `UI/Frame/MapClick.lua`)
 - The user: "whenever I'm on the map, if I click on a questy icon on the map, that it opens up the relevant quest that I
   have in my log." Asked, the user picked: the map **stays put** (not turned to the quest's zone), the click **pulses**
-  as a list click does (on the map shown), and **icons only** (not a click inside the game's quest area).
+  as a list click does (on the map shown; since 23 Dec rings, the map bright: `map-light.md`), and **icons only** (not a click inside the game's quest area).
 - Counts: Questie's objective and turn-in icons and Blizzard's quest pins, for a quest in the log (`Logic.MapClickQuest`).
   Not: a quest not taken (Questie's "!"), its town icons, a click with a modifier or the chat box open (Questie's and
   the game's own: links, untrack, TomTom), a drag that ends on an icon. The icon's own click still runs (Blizzard's pin
-  super-tracks; Questie's turns a parent map to the icon's zone). An open page of the quest: the pulse alone.
+  super-tracks; Questie's turns a parent map to the icon's zone). An open page of the quest: the rings alone.
 - How, with no taint: the game's `GLOBAL_MOUSE_DOWN` / `UP` events on our own frame and `GetMouseFoci`, the icon read
   only (Questie's `data.Id` / `Type`, the pin's `questID`); nothing hooked, Questie unchanged. In game 21 Dec: Questie's
   turn-in and objective icons open the quest, "!" and a drag don't, no taint-log lines, the canvas's scale secure.

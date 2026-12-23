@@ -1,10 +1,9 @@
 -- marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest areas on Blizzard's docked map
--- (UI/Frame/MapMarks.lua), the picked quest and a hovered list row's quest alike. The setting (db.mapAreas) saved and
--- validated, the old fields cleared, "bz" without Questie; its choice, the hover switch and the Zoom note on the
--- settings window's Map page (greyed without Questie); Questie: a glow per open spawn point in the shown zone (the
--- pick's stronger; capped); Blizzard: the game's area (our QuestPOIFrame), only where the game has a POI; Both; the
--- hover skipped when it is the pick; never doubled: Questie's own glow, the game's super-tracked area; nothing while
--- the map shows another zone or isn't docked, back when it is.
+-- (UI/Frame/MapMarks.lua) of the quest whose page is open; the list marks nothing. The setting (db.mapAreas) saved and
+-- validated, the old fields cleared, "bz" without Questie; its choice and the Zoom note on the settings window's Map
+-- page (greyed without Questie); Questie: a glow per open spawn point in the shown zone (capped); Blizzard: the game's
+-- area (our QuestPOIFrame), only where the game has a POI; Both; never doubled: Questie's own glow, the game's
+-- super-tracked area; nothing while the map shows another zone or isn't docked, back when it is.
 
 local AZ, AZ_UI = 16, 1447
 local DESO, DESO_UI = 405, 1443
@@ -29,7 +28,8 @@ local function extra()
 		[92069] = { objectives = { { { 90001, "Plague Wolf" } }, {}, {} } },
 		[6805] = { name = "Stormers and Rumblers", questLevel = 57, zoneOrSort = AZ, objectives = { { { 90002, "Rumbler" } }, {}, {} } },
 		[3509] = { name = "The Name of the Beast", questLevel = 58, zoneOrSort = DESO, objectives = { { { 90003, "Beast" } }, {}, {} } },
-		[6804] = { name = "Poisoned Water", questLevel = 56, zoneOrSort = AZ, objectives = { { { 90004, "Naga" } }, {}, {} } },
+		[6804] = { name = "Poisoned Water", questLevel = 56, zoneOrSort = AZ, objectives = { { { 90004, "Naga" } }, {}, {} },
+			finishedBy = { { 99001 }, {}, {} } },
 	}
 end
 
@@ -106,8 +106,8 @@ local function dockOpen(db, onMap, list, before)
 	return ns, w, extra
 end
 
-local function blob(ns, kind)
-	local b = ns.MapMarks.blobs and ns.MapMarks.blobs[kind]
+local function blob(ns)
+	local b = ns.MapMarks.area
 	return b and b:IsShown() and b or nil
 end
 
@@ -134,30 +134,14 @@ local function shownGlows(ns)
 	return out
 end
 
--- What shows: "pick" / "hover" blobs as their DrawBlob ids, glows by whose ("pick n, hover n": the pick's drawn first).
--- A row hover reaches the map on the docked map's next tick (ns.MarkHover).
-local function hover(ns, id)
-	ns.MarkHover(id)
-	WOW.NextFrame()
-end
-
+-- What shows: the area as its DrawBlob ids, how many glows.
 local function shown(ns)
-	local parts = {}
-	for _, kind in ipairs({ "pick", "hover" }) do
-		local b = blob(ns, kind)
-		if b then
-			parts[#parts + 1] = kind .. " area " .. table.concat(b.blobs, ",")
-		end
+	local parts, b, n = {}, blob(ns), #shownGlows(ns)
+	if b then
+		parts[1] = "area " .. table.concat(b.blobs, ",")
 	end
-	local n = { pick = 0, hover = 0 }
-	for i in ipairs(shownGlows(ns)) do
-		local kind = i <= ns.MapMarks.picked and "pick" or "hover"
-		n[kind] = n[kind] + 1
-	end
-	for _, kind in ipairs({ "pick", "hover" }) do
-		if n[kind] > 0 then
-			parts[#parts + 1] = kind .. " glow " .. n[kind]
-		end
+	if n > 0 then
+		parts[#parts + 1] = "glow " .. n
 	end
 	return table.concat(parts, "; ")
 end
@@ -171,15 +155,12 @@ T.test("the setting: one choice, validated, unset until picked; the old fields c
 	local ns = T.Load({ db = { mapShows = "pins", mapHover = "off", mapOthers = "dim", mapHoverGlow = false,
 		mapGlowSkip = false, mapAreas = "both" } })
 	T.eq(ns.MapAreas(), "both")
-	T.eq(ns.MapHover(), "off")
-	for _, k in ipairs({ "mapShows", "mapOthers", "mapHoverGlow", "mapGlowSkip" }) do
+	for _, k in ipairs({ "mapShows", "mapOthers", "mapHoverGlow", "mapGlowSkip", "mapHover" }) do
 		T.eq(CleanQuestLogDB[k], nil, k .. " cleared at load")
 	end
-	ns = T.Load({ db = { mapAreas = "blob", mapHover = 1 } })
+	ns = T.Load({ db = { mapAreas = "blob" } })
 	T.eq(CleanQuestLogDB.mapAreas, nil, "an unknown value dropped")
-	T.eq(CleanQuestLogDB.mapHover, nil)
 	T.eq(ns.MapAreas(), "questie", "Questie's glow by default with Questie")
-	T.eq(ns.MapHover(), "on", "hover shows its quest")
 	ns.SetMapAreas("bz")
 	T.eq(CleanQuestLogDB.mapAreas, "bz", "the pick saved")
 	ns.SetMapAreas("questie")
@@ -196,20 +177,18 @@ T.test("the setting: one choice, validated, unset until picked; the old fields c
 	T.eq(ns.MapAreas(), "both", "back with Questie")
 end)
 
-T.test("Map: quest areas with Questie / Blizzard / Both, redrawn at once; the hover mark; the Zoom note", function()
+T.test("Map: quest areas with Questie / Blizzard / Both, redrawn at once; the Zoom note", function()
 	local ns = dockOpen(nil, { 92069 })
 	local areas = T.Setting(ns, "Show quest areas with")
 	T.eq(#areas.segs, 3)
 	T.ok(T.Choice(areas, "Questie").fill:IsShown(), "Questie by default")
-	T.eq(shown(ns), "pick glow 4", "the pick's glow")
+	T.eq(shown(ns), "glow 4", "the pick's glow")
 	T.Choice(areas, "Blizzard"):Click()
 	T.eq(CleanQuestLogDB.mapAreas, "bz")
-	T.eq(shown(ns), "pick area 92069", "redrawn at once: the game's area")
+	T.eq(shown(ns), "area 92069", "redrawn at once: the game's area")
 	T.Choice(areas, "Both"):Click()
 	T.eq(CleanQuestLogDB.mapAreas, "both")
-	T.eq(shown(ns), "pick area 92069; pick glow 4")
-	T.Setting(ns, "Mark the quest you point at"):Click()
-	T.eq(CleanQuestLogDB.mapHover, "off")
+	T.eq(shown(ns), "area 92069; glow 4")
 	-- the Map page's Zoom note: the game's map can't be zoomed by add-ons
 	local zoom
 	for _, P in ipairs(ns.OPTION_PAGES) do
@@ -231,14 +210,14 @@ T.test("the settings window without Questie: quest areas greyed on Blizzard's, t
 	T.Choice(areas, "Questie"):Click()
 	T.eq(CleanQuestLogDB.mapAreas, nil, "Questie can't be picked")
 	ns.RenderMarks()
-	T.eq(shown(ns), "pick area 92069", "the game's area")
+	T.eq(shown(ns), "area 92069", "the game's area")
 	T.eq(ns.lastError, nil)
 end)
 
 ----------------------------------------
 -- The game's area
 ----------------------------------------
-T.test("blob: our QuestPOIFrame at the quest's map draws the pick, Blizzard's textures and alphas", function()
+T.test("blob: our QuestPOIFrame at the quest's map draws the open quest, Blizzard's textures and alphas", function()
 	local ns, w = dockOpen({ mapAreas = "bz" }, { 92069, 6805 })
 	local host, child = ns.MapMarks.host, w.ScrollContainer.Child
 	T.ok(host and host:IsShown(), "our frame")
@@ -246,8 +225,8 @@ T.test("blob: our QuestPOIFrame at the quest's map draws the pick, Blizzard's te
 	T.eq(host._all, child, "all over it")
 	T.eq(host:IsMouseEnabled(), false, "takes no mouse")
 	T.eq(host:GetFrameLevel(), ns.Layout.mm.marks.level, "at the game's quest blob level (over the art and fog)")
-	local b = blob(ns, "pick")
-	T.ok(b, "the pick's blob shown")
+	local b = blob(ns)
+	T.ok(b, "the blob shown")
 	T.eq(b.mapID, AZ_UI, "SetMapID(ui)")
 	T.eq(table.concat(b.blobs, ","), "92069", "DrawBlob(sel, true)")
 	T.eq(b.fill, "Interface\\WorldMap\\UI-QuestBlob-Inside")
@@ -265,97 +244,76 @@ T.test("a quest the game has no POI for on this map: no area at all (never a wro
 	T.eq(shown(ns), "", "nothing")
 end)
 
-T.test("hover with the game's areas: a quest row under the pointer shows its area, dimmer than the pick; off: nothing", function()
-	local ns = dockOpen({ mapAreas = "bz" }, { 92069, 6805 })
-	ns.SetSearch("Stormers") -- 6805's row in view
-	local row
-	for _, r in ipairs(ns.F.rows) do
-		if r:IsShown() and r.data and r.data.kind == "quest" and r.data.q.id == 6805 then
-			row = r
+-- The list's rows light nothing on the map (the user, 23 Dec 2026: "whenever you're on the quest list and you hover over a
+-- quest that's in your zone, that it starts highlighting things on the map. I want that actually gone").
+T.test("the list: no row under the pointer lights anything on the map it shows, whichever areas are picked", function()
+	for _, mode in ipairs({ "questie", "bz", "both" }) do
+		local ns, w = dockOpen({ mapAreas = mode }, { 92069, 6805, 6804 }, true)
+		w.mapID = AZ_UI -- their zone
+		ns.SetSearch("e")
+		WOW.RunTimers()
+		WOW.NextFrame()
+		local Li, seen = ns.MapLight, 0
+		for _, row in ipairs(ns.F.rows) do
+			if row:IsShown() and row.data and row.data.kind == "quest" then
+				seen = seen + 1
+				WOW.mouseOver[row] = true
+				WOW.RunScript(row, "OnEnter")
+				WOW.Advance(0.5)
+				T.ok(row.hover:IsShown(), "the row itself still lights")
+				T.eq(shown(ns), "", mode .. ": no glow, no area of its quest")
+				T.eq(Li.lit or Li.small, nil, "nothing lit on the map or a small one")
+				T.eq(Li.dark and Li.dark:IsShown() or false, false, "the map no darker")
+				WOW.mouseOver[row] = nil
+				WOW.RunScript(row, "OnLeave")
+			end
 		end
+		T.ok(seen > 3, "fixture: quests of that zone in the list")
 	end
-	T.ok(row, "6805's row")
-	row:GetScript("OnEnter")(row)
-	WOW.NextFrame()
-	T.eq(shown(ns), "pick area 92069; hover area 6805", "its area, and the pick's")
-	T.eq(blob(ns, "hover").fillAlpha, ns.C.markBlob.hover[1], "dimmer than the pick")
-	T.ok(ns.C.markBlob.hover[1] < ns.C.markBlob.pick[1])
-	row:GetScript("OnLeave")(row)
-	WOW.NextFrame()
-	T.eq(shown(ns), "pick area 92069", "cleared on leave")
-	hover(ns, 3509)
-	T.eq(shown(ns), "pick area 92069", "a quest the game has no POI for here: nothing")
-	hover(ns, 92069)
-	T.eq(shown(ns), "pick area 92069", "the pick itself: nothing more")
-	hover(ns, nil)
-	ns.SetMapHover("off")
-	row:GetScript("OnEnter")(row)
-	WOW.NextFrame()
-	T.eq(shown(ns), "pick area 92069", "off: nothing for the hover")
 end)
 
-T.test("a row hover reaches the map on its next tick, once however many rows the pointer crossed; locked, too", function()
-	local ns = dockOpen(nil, { 92069, 6805 })
-	ns.MarkHover(6805)
-	T.eq(shown(ns), "pick glow 4", "nothing drawn by the hover itself")
-	ns.MarkHover(92069)
-	ns.MarkHover(3509)
-	ns.MarkHover(6805) -- a sweep over rows within one frame
-	WOW.NextFrame()
-	T.eq(shown(ns), "pick glow 4; hover glow 1", "the last row's, on the next tick")
-	hover(ns, nil)
-	-- the map locked in combat (a secure frame hung on it by someone): the dock moves nothing; the marks still follow
+T.test("the map locked in combat (a secure frame hung on it by someone): the dock moves nothing; the marks still follow", function()
+	local ns, w = dockOpen(nil, { 92069 })
+	T.eq(shown(ns), "glow 4")
 	WorldMapFrame.IsProtected = function()
 		return true
 	end
 	WOW.EnterCombat()
-	hover(ns, 6805)
-	T.eq(shown(ns), "pick glow 4; hover glow 1", "drawn by the locked map's tick")
-	hover(ns, nil)
-	T.eq(shown(ns), "pick glow 4", "and cleared")
+	w.mapID = 947 -- the user turns the map
+	WOW.NextFrame()
+	T.eq(ns.MapMarks.host:IsShown(), false, "hidden by the locked map's tick")
+	w.mapID = AZ_UI
+	WOW.NextFrame()
+	T.ok(ns.MapMarks.host:IsShown(), "and back")
 	WOW.LeaveCombat()
 end)
 
 ----------------------------------------
--- The three choices, the pick and the hover alike
+-- The three choices
 ----------------------------------------
-T.test("each choice draws the pick and the hover the same way: Questie glow, Blizzard area, Both", function()
+T.test("each choice: Questie glow, Blizzard area, Both", function()
 	local ns = dockOpen(nil, { 92069, 6805 })
-	hover(ns, 6805)
-	T.eq(shown(ns), "pick glow 4; hover glow 1", "Questie (the default): glows only, never the blue area")
+	T.eq(shown(ns), "glow 4", "Questie (the default): glows only, never the blue area")
 	local g = shownGlows(ns)
-	T.near(g[1].x, 40 / 100 * CW, 0.01, "the pick first")
+	T.near(g[1].x, 40 / 100 * CW, 0.01)
 	T.near(g[1].y, 50 / 100 * CH, 0.01)
-	T.near(g[5].x, 20 / 100 * CW, 0.01, "then the hover's Rumbler")
-	T.near(g[5].y, 80 / 100 * CH, 0.01)
 	T.eq(g[1].size, ns.Layout.mm.marks.glow)
-	T.eq(g[1].alpha, ns.C.markGlowAlpha.pick)
-	T.eq(g[5].alpha, ns.C.markGlowAlpha.hover)
-	T.eq(ns.C.markGlowAlpha.pick, 0.7, "the pick's glow faint at rest (the user's picks, 16 Dec 2026: 70%)")
+	T.eq(g[1].alpha, 0.7, "faint (the user's pick, 16 Dec 2026: 70%)")
 	ns.SetMapAreas("bz")
-	T.eq(shown(ns), "pick area 92069; hover area 6805", "Blizzard: the areas only")
+	T.eq(shown(ns), "area 92069", "Blizzard: the area only")
 	ns.SetMapAreas("both")
-	T.eq(shown(ns), "pick area 92069; hover area 6805; pick glow 4; hover glow 1", "Both")
+	T.eq(shown(ns), "area 92069; glow 4", "Both")
 	local gf = ns.MapMarks.glows[1]:GetParent()
-	T.ok(gf:GetFrameLevel() > blob(ns, "pick"):GetFrameLevel(), "the glows over both areas")
+	T.ok(gf:GetFrameLevel() > blob(ns):GetFrameLevel(), "the glows over the area")
 	T.eq(gf:IsMouseEnabled(), false, "take no mouse")
-	-- the hover skipped when it is the pick; another zone's quest, a ready one: nothing
-	hover(ns, 92069)
-	T.eq(shown(ns), "pick area 92069; pick glow 4", "the hover is the pick: drawn once")
-	hover(ns, 3509)
-	T.eq(shown(ns), "pick area 92069; pick glow 4", "Desolace's beast: not on this map")
-	hover(ns, 6804)
-	T.eq(shown(ns), "pick area 92069; pick glow 4", "ready: nothing to do")
-	hover(ns, nil)
-	-- a quest the game has no area for still glows (classic quests): 6805 picked
+	-- another quest's page: its own; a ready one's: nothing to do
 	ns.SelectQuest(6805)
-	T.eq(shown(ns), "pick area 6805; pick glow 1")
-	ns.SetMapHover("off")
-	hover(ns, 92069)
-	T.eq(shown(ns), "pick area 6805; pick glow 1", "hover off: nothing for the hover")
+	T.eq(shown(ns), "area 6805; glow 1")
+	ns.SelectQuest(6804)
+	T.eq(shown(ns), "", "ready: no glow, and no area where the game has none")
 end)
 
-T.test("glow: capped at L.mm.marks.max a draw, the pick's and the hover's together", function()
+T.test("glow: capped at L.mm.marks.max a draw", function()
 	T.MockLog()
 	local w = fakeMap()
 	WOW.questsOnMap[AZ_UI] = {}
@@ -366,14 +324,12 @@ T.test("glow: capped at L.mm.marks.max a draw, the pick's and the hover's togeth
 		many[i] = { (i % 90) + 5, math.floor(i / 90) * 10 + 5 }
 	end
 	F.npcs[90002].spawns = { [AZ] = many }
-	local ns = T.Load({ cdb = { selected = 92069, drawerWant = true } })
+	local ns = T.Load({ cdb = { selected = 6805, drawerWant = true } })
 	ns.Show()
-	ns.OpenSwap() -- the page: the pick's marks
+	ns.OpenSwap() -- the page: its quest's marks
 	w.deliver()
 	w.deliver()
-	hover(ns, 6805)
 	T.eq(#shownGlows(ns), ns.Layout.mm.marks.max, "400, no more")
-	T.eq(shown(ns), "pick glow 4; hover glow 396", "the pick's first")
 	T.eq(ns.Layout.mm.marks.max, 400)
 end)
 
@@ -387,12 +343,13 @@ T.test("Questie's own glow: none of ours while its \"Map Icons Glow\" is on (it 
 	T.eq(ns.Questie.GlowsQuest(92069), true, "not only its tracker's focus: every quest (_ApplyBaseGlow)")
 	Questie.db.char = nil
 	T.eq(ns.Questie.GlowsQuest(92069), true, "no focus at all")
-	hover(ns, 6805)
-	T.eq(shown(ns), "pick area 92069; hover area 6805", "Questie glows both: ours skipped, the areas stay")
+	WOW.NextFrame()
+	ns.RenderMarks()
+	T.eq(shown(ns), "area 92069", "Questie glows it: ours skipped, the area stays")
 	Questie.db.profile.alwaysGlowMap = false
 	T.eq(ns.Questie.GlowsQuest(92069), false, "always-glow off: ours")
 	ns.RenderMarks()
-	T.eq(shown(ns), "pick area 92069; hover area 6805; pick glow 4; hover glow 1", "ours shows")
+	T.eq(shown(ns), "area 92069; glow 4", "ours shows")
 	T.eq(ns.Questie.GlowsQuest(nil), false, "no quest")
 	-- half a Questie: no db, no profile: false, no error, nothing written
 	for _, db in ipairs({ {}, { char = { TrackerFocus = 6805 } }, { profile = {} } }) do
@@ -419,34 +376,33 @@ end)
 
 T.test("the game's super-tracked quest: no area of ours for it (either API form, redrawn on change); none present", function()
 	local ns = dockOpen({ mapAreas = "both" }, { 92069, 6805 })
-	hover(ns, 6805)
-	T.eq(shown(ns), "pick area 92069; hover area 6805; pick glow 4; hover glow 1", "no super-tracking API: both drawn")
+	T.eq(shown(ns), "area 92069; glow 4", "no super-tracking API: drawn")
 	C_SuperTrack = { GetSuperTrackedQuestID = function()
 		return 92069
 	end }
 	WOW.NextFrame()
-	T.eq(shown(ns), "hover area 6805; pick glow 4; hover glow 1", "the game draws the pick's area itself: ours skipped")
+	T.eq(shown(ns), "glow 4", "the game draws the pick's area itself: ours skipped")
 	C_SuperTrack.GetSuperTrackedQuestID = function()
 		return 6805
 	end
 	WOW.NextFrame()
-	T.eq(shown(ns), "pick area 92069; pick glow 4; hover glow 1", "the tick saw the change: the hover's skipped")
+	T.eq(shown(ns), "area 92069; glow 4", "the tick saw the change: another quest's")
 	C_SuperTrack = nil
 	GetSuperTrackedQuestID = function()
 		return 92069
 	end
 	WOW.NextFrame()
-	T.eq(shown(ns), "hover area 6805; pick glow 4; hover glow 1", "the old global form")
+	T.eq(shown(ns), "glow 4", "the old global form")
 	GetSuperTrackedQuestID = function()
 		return 0
 	end
 	WOW.NextFrame()
-	T.eq(shown(ns), "pick area 92069; hover area 6805; pick glow 4; hover glow 1", "0: none")
+	T.eq(shown(ns), "area 92069; glow 4", "0: none")
 	GetSuperTrackedQuestID = function()
 		error("not here")
 	end
 	ns.RenderMarks()
-	T.eq(shown(ns), "pick area 92069; hover area 6805; pick glow 4; hover glow 1", "an error: none")
+	T.eq(shown(ns), "area 92069; glow 4", "an error: none")
 	T.eq(ns.lastError, nil)
 end)
 
@@ -465,7 +421,6 @@ T.test("no Questie: the game's areas whatever is saved, never a glow; nothing of
 	w.deliver()
 	T.eq(ns.Questie.Loaded(), false)
 	T.eq(ns.MapAreas(), "bz", "bz whatever is saved")
-	hover(ns, 6805)
 	T.eq(#shownGlows(ns), 0, "no glow")
 	-- nothing of Questie's at all: nothing drawn, no error
 	QuestieLoader, LibQuestieDB = nil, nil
@@ -476,7 +431,6 @@ T.test("no Questie: the game's areas whatever is saved, never a glow; nothing of
 	ns.Show()
 	w.deliver()
 	w.deliver()
-	hover(ns, 6805)
 	T.eq(shown(ns), "", "nothing")
 	T.eq(ns.lastError, nil)
 end)
@@ -494,11 +448,9 @@ T.test("another zone browsed: ours hidden; back on the quest's zone: redrawn; re
 	w.mapID = AZ_UI
 	WOW.NextFrame()
 	T.ok(host:IsShown(), "back")
-	T.ok(blob(ns, "pick"), "drawn again")
-	hover(ns, 6805)
+	T.ok(blob(ns), "drawn again")
 	ns.Hide()
 	T.eq(host:IsShown(), false, "released with the window")
-	T.eq(ns.MapMarks.hover, nil, "the hover forgotten")
 	-- no docked map (the game's map absent): nothing of ours is made
 	WorldMapFrame, QuestMapFrame, C_Map.OpenWorldMap = nil, nil, nil
 	T.MockLog()
@@ -511,54 +463,8 @@ T.test("another zone browsed: ours hidden; back on the quest's zone: redrawn; re
 end)
 
 ----------------------------------------
--- A tracker click's pulse (UI/Frame/MapPing.lua; the tracker ping round, 16 Dec 2026)
+-- A quest opened: its places lit once (ns.LightQuest, UI/Frame/MapGo.lua; one look for every ping, 23 Dec 2026)
 ----------------------------------------
--- The shown spots: x, y on the canvas, whether the ping plays, its rings' size and strength.
-local function spotsShown(ns)
-	local out = {}
-	local P = ns.MapPing
-	for _, s in ipairs(P.pool or {}) do
-		if s.f:IsShown() and P.root:IsShown() then
-			local _, rel, rp, x, y = s.f:GetPoint(1)
-			T.eq(rel, P.root, "on our frame")
-			T.eq(rp, "TOPLEFT")
-			local k = s.f:GetScale()
-			out[#out + 1] = { x = x * k, y = -y * k, ping = s.rings:IsPlaying(), ring = s.rings.tex[1]:GetWidth(),
-				str = s.f:GetAlpha(), k = k }
-		end
-	end
-	return out
-end
-
--- The rings' motion (the smooth-pulse round, 17 Dec 2026; the user's pick, "Smooth 3", each from near the spot):
--- three pulses, each grown 0.15 to 1.5 eased out over 1.1 s, faded in over 0.1 s, out evenly from 30% of the way; one
--- every 0.75 s (overlapping by 0.35 s), each on its own ring.
-local function smoothPulses(rings, size)
-	T.eq(#rings.tex, 3, "three pulses, a ring each")
-	for i, t in ipairs(rings.tex) do
-		local at = (i - 1) * 0.75
-		T.eq(t:GetTexture(), "Interface\\Minimap\\UI-Minimap-Ping-Expand", "Blizzard's ping")
-		T.eq(t._calls.SetBlendMode[1], "ADD")
-		T.near(t:GetWidth(), size, 0.0001, "its size")
-		T.eq(t:GetAlpha(), 0, "seen only while it plays")
-		local sc, up, down = unpack(rings.anims[i]._anims)
-		T.eq(sc._kind, "Scale")
-		T.eq(sc._calls.SetScaleFrom[1], 0.15, "from near the spot: 10% of its full size")
-		T.eq(sc._calls.SetScaleTo[1], 1.5)
-		T.eq((sc._calls.SetSmoothing or {})[1], "OUT", "eased out: fast from the spot, slowing as it grows")
-		T.near(sc._calls.SetDuration[1], 1.1, 1e-9, "each pulse 1.1 s")
-		T.near(sc._calls.SetStartDelay[1], at, 1e-9, "pulse " .. i .. " at " .. at .. " s")
-		T.eq(up._calls.SetFromAlpha[1] .. ">" .. up._calls.SetToAlpha[1], "0>1", "faded in")
-		T.near(up._calls.SetStartDelay[1], at, 1e-9)
-		T.near(up._calls.SetDuration[1], 0.1, 1e-9, "over 0.1 s")
-		T.eq(down._calls.SetFromAlpha[1] .. ">" .. down._calls.SetToAlpha[1], "1>0", "then out")
-		T.near(down._calls.SetStartDelay[1], at + 0.33, 1e-9, "from 30% of the way")
-		T.near(down._calls.SetDuration[1], 0.77, 1e-9, "to its end")
-		T.eq(down._calls.SetSmoothing, nil, "evenly")
-	end
-	T.near(rings.anims[3]._anims[1]._calls.SetStartDelay[1] + 1.1, 2.6, 1e-9, "the ping 2.6 s long")
-end
-
 -- Questie's pins on the docked map (read only): { name, id, Type, x, y[, extra] }, read through QuestieMap.questIdFrames.
 local function questiePins(list)
 	local child, frames = WorldMapFrame.ScrollContainer.Child, {}
@@ -580,143 +486,89 @@ local function questiePins(list)
 	end
 end
 
--- The pick's glows' alpha (all the same), or nil when none shows.
-local function pickAlpha(ns)
-	local g = shownGlows(ns)[1]
-	return g and g.alpha
+local function run(secs)
+	for _ = 1, math.floor(secs / 0.02 + 0.5) do
+		WOW.Advance(0.02)
+	end
 end
 
-T.test("a tracker click, no pin of the game's: a soft pulse on each of Questie's icons; the glow full, then 70%", function()
-	-- 92069 picked; the game lists it on Azshara but draws no pin for it (Forever's quests, in game 16 Dec 2026)
+-- The label's name and place on the map; nil when nothing is lit.
+local function label(ns)
+	local b = ns.MapLight.label
+	return b and b:IsVisible() and b.title:GetText() .. "|" .. b.line:GetText() or nil
+end
+
+T.test("a tracker click: the open goals' places ringed, the map dark, the quest named; gone by itself; the glow as it was", function()
 	local ns = dockOpen(nil, { 92069 })
-	local A = ns.Layout.mm.ping
-	questiePins({ { "QuestieFrame911", 92069, "monster", 40, 50 }, { "QuestieFrame912", 92069, "item", 70, 20 },
-		{ "QuestieFrame913", 92069, "monster", 40, 50, { miniMapIcon = true } },
-		{ "QuestieFrame914", 92069, "available", 10, 10 }, { "QuestieFrame915", 6805, "monster", 20, 80 } })
-	T.eq(pickAlpha(ns), 0.7, "a list pick: the glow faint, no pulse")
-	T.eq(#spotsShown(ns), 0)
+	local Li = ns.MapLight
+	T.eq(Li.lit, nil, "a list pick: nothing")
 	T.eq(CleanQuestLog.OpenQuest(92069), true, "a tracker's click")
-	T.eq(pickAlpha(ns), 1, "the glow full at once")
 	WOW.NextFrame()
-	local s = spotsShown(ns)
-	table.sort(s, function(a, b)
-		return a.x < b.x
-	end)
-	T.eq(#s, 2, "each of the quest's objective icons on this map: not its minimap twin, its start, another quest's")
-	T.near(s[1].x, 40 / 100 * CW, 0.01, "at Questie's icon")
-	T.near(s[2].y, 20 / 100 * CH, 0.01)
-	T.ok(s[1].ping and s[2].ping, "both pulsing")
-	local sp = ns.MapPing.pool[1]
-	-- the user's picks (the noticeable-ping round, 17 Dec 2026): 140% size, twice as bright; alone, so bold
-	T.near(sp.f:GetAlpha(), 0.8, 0.0001, "twice today's 40%")
-	T.near(sp.rings.tex[1]:GetWidth(), 64 * 1.4, 0.5, "140% of today's ring")
-	smoothPulses(sp.rings, A.ring)
-	WOW.FinishAnimations()
-	T.eq(sp.rings:IsPlaying(), false, "three pulses, then still")
-	WOW.Advance(2.6 - 0.1) -- the pick's glow full for the ping's length
-	T.eq(pickAlpha(ns), 1, "full while the pulse plays")
-	WOW.Advance(0.1 + A.soft.settle / 2)
-	local mid = pickAlpha(ns)
-	T.ok(mid > 0.7 and mid < 1, "easing to its rest: " .. tostring(mid))
-	WOW.Advance(A.soft.settle)
-	T.eq(pickAlpha(ns), 0.7, "settled at 70%, and stays")
-	T.eq(ns.MapPing.mode, nil, "the pulse let go")
-	T.eq(#spotsShown(ns), 0)
+	T.eq(Li.lit.key, "open:92069")
+	T.eq(#Li.lit.pts, 4, "every open goal's places on this map")
+	T.ok(Li.rings.at, "their rings closing in")
+	T.eq(label(ns), "Claws That Rend, Tusks that Gore|0 of 2 done \194\183 Azshara")
+	run(0.6)
+	T.eq(Li.dark:GetAlpha(), 1, "the rest of the map dark")
+	T.eq(Li.rings.at, nil, "once")
+	T.eq(shownGlows(ns)[1].alpha, 0.7, "our own glow stays as faint")
+	run(1.6)
+	T.eq(Li.lit or Li.go, nil, "gone by itself")
+	T.eq(Li.dark:IsShown() or Li.top:IsShown(), false)
 	T.ok(CleanQuestLog.OpenQuest(92069), "again")
+	WOW.NextFrame()
 	ns.F.pageBlocks.metaBtn:Click()
-	T.eq(ns.MapPing.mode, nil, "a clicked place: the pulse gives way")
-	T.eq(pickAlpha(ns), 0.7)
+	T.eq(Li.go.p.who, "end", "a clicked place takes over")
 end)
 
-T.test("Swap's Back: the pick's glow leaves the map; the list's hover still glows; the page: back", function()
+T.test("Swap's Back: the glow leaves the map; the page: back", function()
 	local ns, w = dockOpen(nil, {}, true)
 	T.eq(CleanQuestLog.OpenQuest(92069), true)
 	w.deliver() -- the quest's map: the window opened on the list, at the player's
 	WOW.Advance(3)
 	T.eq(ns.SwapView(), "page")
-	T.eq(shown(ns), "pick glow 4")
+	T.eq(shown(ns), "glow 4")
 	ns.SwapBack()
 	WOW.NextFrame()
 	T.eq(ns.SwapView(), "list")
 	T.eq(shown(ns), "", "Back: no glow of the pick's")
-	hover(ns, 6805)
-	T.eq(shown(ns), "hover glow 1", "a hovered row still glows")
-	hover(ns, nil)
 	T.eq(ns.OpenQuest(92069), true)
 	WOW.NextFrame()
 	T.eq(ns.SwapView(), "page")
-	T.eq(shown(ns), "pick glow 4", "the page again: the pick's glow back")
+	T.eq(shown(ns), "glow 4", "the page again: the pick's glow back")
 end)
 
-T.test("a pulse's rings: bold alone, soft in a crowd; icons on or near one spot one ring (the crowded-quests round)", function()
-	local ns = dockOpen(nil, { 92069 })
-	local A = ns.Layout.mm.ping
-	-- two icons on one spot (Doomrigger's Clasp's twin spawns); two 0.4% apart (Pawn Captures Queen's loot and object);
-	-- a pair 30 units apart (a crowd); another quest's icon on the first spot: not the quest's
-	questiePins({ { "QuestieFrame931", 92069, "monster", 34.8, 85.3 }, { "QuestieFrame932", 92069, "item", 34.8, 85.3 },
-		{ "QuestieFrame933", 92069, "item", 80.39, 81.39 }, { "QuestieFrame934", 92069, "object", 80, 81 },
-		{ "QuestieFrame935", 92069, "object", 60, 20 }, { "QuestieFrame936", 92069, "object", 60 + 3000 / CW, 20 },
-		{ "QuestieFrame937", 6805, "monster", 34.8, 85.3 } })
-	T.eq(CleanQuestLog.OpenQuest(92069), true)
-	WOW.NextFrame()
-	local s = spotsShown(ns)
-	table.sort(s, function(a, b)
-		return a.x < b.x
-	end)
-	T.eq(#s, 4, "one ring per spot: the twins merged, the near pair merged, the crowd's two kept")
-	T.near(s[1].x, 34.8 / 100 * CW, 0.01, "on the twins' spot")
-	for _, i in ipairs({ 1, 4 }) do
-		T.near(s[i].ring, A.ring, 1e-9, "alone: bold, full size")
-		T.near(s[i].str, 0.8, 1e-9, "and twice the 16 Dec strength")
-	end
-	for _, i in ipairs({ 2, 3 }) do
-		T.near(s[i].ring, 64 * 0.55, 1e-9, "in a crowd: the 16 Dec ring, shrunk to its gap (55% at least)")
-		T.near(s[i].str, 0.65, 1e-9, "at 65% (the user, 17 Dec 2026)")
-		T.ok(s[i].ping, "pulsing")
-	end
-	smoothPulses(ns.MapPing.pool[1].rings, 64 * 0.55)
-end)
-
-T.test("crowd rings: bold where no other spot is within a bold ring; shrunk to the gap; fainter the more there are", function()
-	local Logic = T.Load({}).Logic
-	local C = { ring = 64, str = 0.65, small = 0.55, many = 6 }
-	-- on a 1000 x 1000 canvas: a bold ring 120 wide, the crowd's 80
-	local out = Logic.RingLooks({ { 10, 10 }, { 22, 10 }, { 50, 50 }, { 56, 50 }, { 90, 90 } }, 1000, 1000, 120, 80, C)
-	T.eq(out[1].bold and out[2].bold, true, "120 apart: still alone, both bold")
-	T.eq(out[1].size .. " " .. out[1].str, "1 1")
-	T.eq(out[3].bold or out[4].bold or false, false, "60 apart: a crowd")
-	T.near(out[3].size, 0.75, 1e-9, "its gap over the crowd's full ring")
-	T.near(out[3].str, 0.65, 1e-9, "two in the crowd: 65%")
-	T.eq(out[5].bold, true, "far from all")
-	local many = {}
-	for i = 1, 24 do
-		many[i] = { i * 1.5, 50 }
-	end
-	out = Logic.RingLooks(many, 1000, 1000, 120, 80, C)
-	T.near(out[1].size, 0.55, 1e-9, "15 apart: shrunk to 55% at most")
-	T.near(out[1].str, 0.65 * 0.5, 1e-9, "24 in the crowd: half as bright (the root of 6 / 24)")
-	T.eq(#Logic.RingLooks({ { 50, 50 } }, 1000, 1000, 120, 80, C), 1)
-	T.eq(Logic.RingLooks({ { 50, 50 } }, 1000, 1000, 120, 80, C)[1].bold, true, "a lone spot: bold")
-end)
-
-T.test("Swap: a list click that opens the page pulses as a tracker click does", function()
+T.test("Swap: a list click that opens the page rings its places on the map as bright as it was; the line under the pointer waits", function()
 	local ns, w = dockOpen(nil, { 92069 }, true)
-	questiePins({ { "QuestieFrame921", 92069, "monster", 30, 60 } })
+	local Li = ns.MapLight
+	WOW.cursorX, WOW.cursorY = 300, 300
 	T.eq(ns.SwapView(), "list")
 	T.rowFor(ns, 92069):Click()
 	T.eq(ns.SwapView(), "page", "the page opened")
-	T.eq(ns.MapPing.mode, "pulse", "the tracker click's pulse (the user, 16 Dec 2026)")
+	-- the page came under the pointer, which never moved: its line lights nothing till the pointer moves
+	local b = ns.F.pageBlocks.metaBtn
+	WOW.mouseOver[b] = true
+	b:GetScript("OnEnter")(b)
 	w.deliver() -- the quest's map: the window opened on the list, at the player's
-	T.eq(pickAlpha(ns), 1, "the glow full")
-	local s = spotsShown(ns)
-	T.eq(#s, 1)
-	T.ok(s[1].ping, "pulsing on Questie's icon")
+	run(0.3)
+	T.eq(Li.lit and Li.lit.key, "open:92069")
+	T.ok(Li.rings.n > 0)
+	T.eq(Li.dark:IsShown(), false, "the map stays bright")
+	T.ok(label(ns), "named")
+	T.eq(GameTooltip:IsShown(), false)
+	WOW.mouseOver[b] = nil
+	b:GetScript("OnLeave")(b)
+	WOW.cursorX = 320
+	b:GetScript("OnEnter")(b)
+	run(0.2)
+	T.eq(Li.lit.key, "end:92069", "moved: the pointer's line")
+	T.eq(Li.dark:IsShown(), true, "and the map dark for it")
+	WOW.cursorX, WOW.cursorY = nil, nil
 end)
 
-T.test("a tracker click where the game shows its own pin: one full ring on Blizzard's pin, none on Questie's (Fix 1)", function()
+T.test("where the game shows its own pin for the quest: one ring round that, not its goals' places as well (Fix 1)", function()
 	local ns, w = dockOpen(nil, { 92069 })
-	local A = ns.Layout.mm.ping
-	questiePins({ { "QuestieFrame921", 92069, "monster", 40, 50 }, { "QuestieFrame922", 92069, "monster", 70, 20 } })
+	local Li = ns.MapLight
 	local pin = CreateFrame("Button", nil, w.ScrollContainer.Child) -- the game's quest pin (QuestDataProvider's)
 	pin.questID, pin.normalizedX, pin.normalizedY = 92069, 0.631, 0.255 -- MapCanvasPinMixin:SetPosition's fields
 	function w.EnumeratePinsByTemplate(_, t)
@@ -729,91 +581,85 @@ T.test("a tracker click where the game shows its own pin: one full ring on Blizz
 	T.eq(ns.MapMarks.GamePin(w, 92069), pin, "the game's pin")
 	CleanQuestLog.OpenQuest(92069)
 	WOW.NextFrame()
-	local s = spotsShown(ns)
-	T.eq(#s, 1, "one set of rings: Blizzard's pin only, never Questie's as well (both sources on)")
-	T.near(s[1].x, 63.1 / 100 * CW, 0.01, "on the game's pin")
-	T.near(s[1].y, 25.5 / 100 * CH, 0.01)
-	T.ok(s[1].ping, "pulsing")
-	T.near(s[1].ring, A.ring, 0.0001, "a full ring")
+	T.eq(#Li.on.list, 1, "one ring")
+	T.eq(#Li.lit.pts, 1, "the pin alone")
+	T.near(Li.on.list[1].x, 0.631 * ns.Layout.mmBox.map.w, 0.01, "on the game's pin")
+	T.near(Li.on.list[1].r, ns.Layout.mm.light.around.pin, 1e-6)
+	T.eq(label(ns), "Claws That Rend, Tusks that Gore|0 of 2 done \194\183 Azshara")
 	T.eq(pin:GetScale(), 1, "the game's pin untouched")
-	-- the game's pin gone (Quest Objectives unticked): Questie's icons again
-	pin:Hide()
+	run(2.2)
+	pin:Hide() -- the game's pin gone (Quest Objectives unticked): its goals' places again
 	CleanQuestLog.OpenQuest(92069)
 	WOW.NextFrame()
-	T.eq(#spotsShown(ns), 2, "Questie's two icons")
+	T.eq(#Li.lit.pts, 4)
+	run(2.2)
+	local places = ns.QuestPlaces
+	ns.QuestPlaces = function(...)
+		local t = places(...)
+		t.objs[1].done = true
+		return t
+	end
+	CleanQuestLog.OpenQuest(92069)
+	run(0.1)
+	T.eq(Li.lit, nil, "a done goal's places left out")
+	ns.QuestPlaces = places
 end)
 
-T.test("a tracker click with the window shut: Esc before the map shows drops it; a late map plays none", function()
+T.test("a tracker click with the window shut: Esc before the map shows drops it; a late map lights nothing", function()
 	local ns, w = dockOpen(nil, {})
-	local A = ns.Layout.mm.ping
-	questiePins({ { "QuestieFrame941", 92069, "monster", 40, 50 } })
+	local Li = ns.MapLight
 	ns.Hide()
 	T.eq(CleanQuestLog.OpenQuest(92069), true, "a tracker's click opens the window")
 	T.ok(ns.MapDock.opening, "the game's map on its way")
-	T.eq(ns.MapPing.mode, "pulse")
+	T.eq(Li.go and Li.go.sel, 92069)
 	ns.Hide() -- Esc before the map shows
-	T.eq(ns.MapPing.mode, nil, "shut while the map opened: dropped")
+	T.eq(Li.go, nil, "shut while the map opened: dropped")
 	w.deliver()
 	ns.Show()
 	w.deliver()
 	w.deliver()
 	WOW.NextFrame()
-	T.eq(#spotsShown(ns), 0, "opened again: no pulse out of the blue")
-	-- the map docked only after the wait (a lock in combat, a redock): the click's pulse dropped, not played late
+	T.eq(Li.lit, nil, "opened again: no light out of the blue")
+	-- the map docked only after the wait (a lock in combat, a redock): the click's light dropped, not late
 	ns.Hide()
 	w.deliver()
 	CleanQuestLog.OpenQuest(92069)
 	w.queue = {} -- the game's open never came
-	WOW.Advance(A.wait + 0.2)
+	WOW.Advance(ns.Layout.mm.light.wait + 0.2)
 	T.ok(ns.MapDock.broken, "the slot's note")
 	ns.MapDock.Redock()
 	w.deliver()
 	w.deliver()
 	WOW.NextFrame()
 	T.ok(ns.MapDock.Docked(), "docked at last")
-	T.eq(ns.MapPing.mode, nil, "too late: no pulse")
-	T.eq(#spotsShown(ns), 0, "none played late")
+	T.eq(Li.go or Li.lit, nil, "too late: nothing")
 end)
 
-T.test("ready to hand in: the full ping on Questie's finisher pins only; no pins: none later; a pick or shut: gone", function()
+T.test("ready to hand in: whom to hand it in to; nothing of it on the map: nothing, then or later; a pick or shut: gone", function()
 	local ns, w = dockOpen(nil, {})
-	local A = ns.Layout.mm.ping
-	questiePins({ { "QuestieFrame931", 6804, "complete", 50, 60 }, { "QuestieFrame932", 6804, "monster", 30, 30 } })
+	local Li, A = ns.MapLight, ns.Layout.mm.light
 	CleanQuestLog.OpenQuest(6804)
 	WOW.NextFrame()
-	local s = spotsShown(ns)
-	T.eq(#s, 1, "the turn-in NPC only")
-	T.near(s[1].x, 50 / 100 * CW, 0.01)
-	T.ok(s[1].ping, "pinged")
-	local sp = ns.MapPing.pool[1]
-	T.near(sp.f:GetAlpha(), 1, 0.0001, "the full ping")
-	T.near(sp.rings.tex[1]:GetWidth(), A.ring, 0.0001)
-	-- Questie draws no pin for it on this map: nothing, and no ping later
+	T.eq(Li.lit and Li.lit.key, "end:6804", "the turn-in NPC only")
+	T.eq(Li.lit.look, "ready", "their gold mark")
+	T.ok(Li.mark.ring:IsShown() and Li.mark.icon:IsShown())
 	CleanQuestLog.OpenQuest(3509)
 	w.mapID = AZ_UI -- (the stub's map stays; ctx.ui is Desolace's: not shown)
 	WOW.Advance(A.wait + 0.2)
-	T.eq(ns.MapPing.mode, nil, "the map never showed its zone: let go")
-	ns.SelectQuest(92069)
-	CleanQuestLog.OpenQuest(92069)
-	WOW.Advance(A.wait + 0.2)
-	T.eq(ns.MapPing.mode, nil, "Questie drew no icon for it in time: let go")
-	T.eq(#spotsShown(ns), 0)
-	-- another pick while it waits or plays: gone, the glow at rest
-	questiePins({ { "QuestieFrame933", 92069, "monster", 40, 50 } })
+	T.eq(Li.go or Li.lit, nil, "the map never showed its zone: let go")
+	-- another pick while it is lit: gone
 	CleanQuestLog.OpenQuest(92069)
 	WOW.NextFrame()
-	T.eq(#spotsShown(ns), 1)
+	T.eq(Li.lit.key, "open:92069")
 	ns.SelectQuest(6805)
-	WOW.NextFrame()
-	T.eq(ns.MapPing.mode, nil, "another pick: gone")
-	T.eq(#spotsShown(ns), 0)
-	T.eq(ns.MapMarks.lift, 0, "the glow at its rest")
-	-- our own list pick: no pulse; the window shut while one waits: none when it opens again
+	run(0.5)
+	T.eq(Li.go or Li.lit, nil, "another pick: gone")
+	-- our own list pick: nothing; the window shut while one waits: none when it opens again
 	ns.SelectQuest(92069)
-	T.eq(ns.MapPing.mode, nil, "a list pick: no pulse")
+	T.eq(Li.go, nil, "a list pick: nothing")
 	CleanQuestLog.OpenQuest(92069)
 	ns.Hide()
-	T.eq(ns.MapPing.mode, nil, "shut: dropped")
+	T.eq(Li.go, nil, "shut: dropped")
 end)
 
 ----------------------------------------
@@ -1100,8 +946,9 @@ T.test("a map click on a quest's icon opens its page: Questie's icons and Blizza
 	T.eq(ns.SwapView(), "page", "and its page open, as a tracker's click")
 	T.eq(w:GetMapID(), AZ_UI, "the map stays where it was clicked")
 	T.eq(#w.queue, opens, "no map set")
-	T.eq(ns.MapPing.mode, "pulse", "the pulse, as a list click")
-	T.eq(ns.MapPing.here, true, "on the map shown")
+	local Li = ns.MapLight
+	T.eq(Li.go and Li.go.sel, 6805, "its places ringed")
+	T.eq(Li.go.here and Li.go.bright, true, "on the map shown, as bright as it was")
 	-- Blizzard's quest pin for 92069 (QuestPinMixin's questID), and the map on another zone the quest isn't in
 	w.mapID = DESO_UI
 	local pin = CreateFrame("Button", nil, WorldMapFrame.ScrollContainer.Child)
@@ -1111,11 +958,11 @@ T.test("a map click on a quest's icon opens its page: Questie's icons and Blizza
 	T.eq(ns.SwapView(), "page")
 	T.eq(w:GetMapID(), DESO_UI, "still the map that was clicked")
 	T.eq(#w.queue, opens)
-	-- the open quest's own icon: the pulse alone, the page kept as it is
-	local renders = ns.S.sel
+	-- the open quest's own icon: the rings alone, the page kept as it is
+	Li.EndGo()
 	click(pin)
-	T.eq(ns.S.sel, renders)
-	T.eq(ns.MapPing.mode, "pulse")
+	T.eq(ns.S.sel, 92069)
+	T.eq(Li.go and Li.go.sel, 92069)
 	-- a frame off the map, or the map not docked: nothing
 	local off = CreateFrame("Button", nil, UIParent)
 	off.questID = 6805

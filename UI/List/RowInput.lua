@@ -1,9 +1,9 @@
 -- Clean Quest Log: a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer
 -- is on, painted by `look` alike on entering and after every redraw (K.Rehover from ns.DrawRows), so a redraw under a
--- still pointer keeps the hover and moves its tooltip and map glow to the quest now there (the list structure review,
--- 15 Dec 2026). Swap's press on a row is the list's too (`pressed`): the same paint draws it, a redraw keeps it and the
--- window hiding drops it (UI/Frame/SwapPress.lua says when a press is on, and squeezes). ListRows.lua makes and fills
--- the rows.
+-- still pointer keeps the hover and moves its tooltip to the quest now there (the list structure review, 15 Dec 2026).
+-- It lights nothing on the map (the user, 23 Dec 2026, docs/decisions/map-light.md). Swap's press on a row is the list's
+-- too (`pressed`): the same paint draws it, a redraw keeps it and the window hiding drops it (UI/Frame/SwapPress.lua
+-- says when a press is on, and squeezes). ListRows.lua makes and fills the rows.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -21,11 +21,6 @@ local onPillPress -- the press began on the row's party pill (its click comes on
 -- What a row stands for, as a key: its kind and quest or zone.
 local function key(r)
 	return r and (r.kind .. ":" .. tostring(r.q and r.q.id or r.zone or r.text)) or nil
-end
-
--- The quest a row stands for, else nil.
-local function rowQuest(r)
-	return r and r.kind == "quest" and r.q.id or nil
 end
 
 -- A cut title's whole name, in the game's tooltip, in the title's colour; a title that fits gets none.
@@ -184,7 +179,6 @@ local function rowEnter(row, viaButton)
 		release(hovered) -- one hovered row, whatever order the client's leave and enter come in
 	end
 	hovered, hoverKey = row, key(r)
-	ns.MarkHover(rowQuest(r)) -- its place on the docked map (UI/Frame/MapMarks.lua)
 	if not r then
 		return
 	end
@@ -202,20 +196,19 @@ local function rowEnter(row, viaButton)
 	end
 end
 
--- The row as at rest: no tint, no tooltip, no map glow, its title or zone name in its own colour.
+-- The row as at rest: no tint, no tooltip, its title or zone name in its own colour.
 function release(row)
 	if hovered == row then
 		hovered, hoverKey = nil, nil
 	end
-	ns.MarkHover(nil)
 	if GameTooltip:IsOwned(row) then
 		GameTooltip:Hide()
 	end
 	rest(row)
 end
 
--- The row's leave. Onto its own icon or tick box the pointer is still on the row: the hover stays as it is (its map
--- glow and tint unchanged, no refill), and the button's leave lets it go only off the row (RowFocus.lua).
+-- The row's leave. Onto its own icon or tick box the pointer is still on the row: the hover stays as it is (its tint
+-- unchanged, no refill), and the button's leave lets it go only off the row (RowFocus.lua).
 local function rowLeave(row)
 	if pressed == row and not lifted and not carried then -- slid off while held: given back
 		lifted = true
@@ -232,8 +225,8 @@ function K.Hovered()
 	return hovered
 end
 
--- After a redraw: the hovered row keeps its look; with another quest (or zone) there now, it is entered afresh (tooltip
--- and map glow follow); gone from under the pointer (hidden, or the wheel moved it), it is let go.
+-- After a redraw: the hovered row keeps its look; with another quest (or zone) there now, it is entered afresh (its
+-- tooltip follows); gone from under the pointer (hidden, or the wheel moved it), it is let go.
 function K.Rehover()
 	local p = pressed
 	if p and not carried and not (p.data and p:IsVisible() and key(p.data) == pressKey) then

@@ -287,7 +287,7 @@ function ns.OpenQuest(questID)
 	ns.Show()
 	ok = ok and ns.S.sel == questID and ns.frame:IsShown() and true or false
 	if ok then
-		ns.PulseQuest(questID) -- a tracker's click: its place found on the docked map (UI/Frame/MapPing.lua)
+		ns.LightQuest(questID) -- a tracker's click: its places lit on the docked map (UI/Frame/MapGo.lua)
 	end
 	return ok
 end

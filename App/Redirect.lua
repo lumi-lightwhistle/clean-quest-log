@@ -85,8 +85,8 @@ local function take(questID, how)
 	shutPopup()
 	ns.MapDock.Redock() -- the popup pushed the docked map out of its slot, or the map is open but not docked
 	ns.MapDock.Sync() -- a map docked already: the game's panel parked now, before it draws
-	if opened and ns.MapPing.mode ~= "pulse" then
-		ns.PulseQuest(id) -- the redock let the click's pulse go with the old dock: it waits for the new one
+	if opened and not ns.MapLight.go then
+		ns.LightQuest(id) -- the redock let the click's light go with the old dock: it waits for the new one
 	end
 	return ns.frame:IsShown()
 end

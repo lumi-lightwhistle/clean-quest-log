@@ -1,6 +1,6 @@
 # Status
 
-Hand-over: 3 KB, lines of 160 characters at most. Updated 23 Dec.
+Hand-over: 3 KB, lines of 160 at most. Updated 23 Dec.
 
 ## Map mode: on `main` (#2 5d40adc; 71e0242 the maximise arrow). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - Built and checked in game (12-17 Dec): every part, each in its `docs/decisions/` file.
@@ -22,7 +22,7 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 23 Dec.
 - a27ba60: map clicks (`UI/Frame/MapClick.lua`; `decisions/map-view.md` "Map clicks"): Questie's turn-in and
   objective icons open the quest; not in game: Blizzard's pins (none drawn there). Hide the list (round 40,
   `decisions/frame.md`): not in game: the list on the left. Opened in combat (`decisions/map-view.md`): checked.
-- The hide arrow under the chain's drawer; page links (`decisions/page-links.md`).
+- The hide arrow; page links.
 - Search clears on close, on opening a quest and on Back (22 Dec; `decisions/header.md`): in game; not there: in combat, a map icon, the row menu.
 
 ## Missing choose-one items (22 Dec): committed, in game
@@ -40,4 +40,5 @@ Hand-over: 3 KB, lines of 160 characters at most. Updated 23 Dec.
 - Your zone's card (round 47, `decisions/zone-first.md`) and flush levels (`list.md`): committed, in game.
 - Closed in combat (`decisions/map-view.md`): in game 22 Dec, X and L in the user's fight. Not there: `/cql` and "!" in a
   fight, a locked map.
-- The user's review of all of Map mode. Push only when asked.
+- Round 52 (`map-light.md`): committed, in game.
+- The user's review of Map mode. Push when asked.

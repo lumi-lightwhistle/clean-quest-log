@@ -379,7 +379,7 @@ T.test("the chain header's arrow failing as it turns: one record, the arrow at i
 end)
 
 ----------------------------------------
--- The map: the dock's watch, what is lit on it, the ping (UI/Frame/MapDockWatch.lua, MapLight.lua, MapPing.lua)
+-- The map: the dock's watch, what is lit on it (UI/Frame/MapDockWatch.lua, MapLight.lua, MapRings.lua)
 ----------------------------------------
 local function dockOpen()
 	local w = T.FakeMap()
@@ -460,40 +460,41 @@ T.test("the map highlight failing: kept, put out, the marks still synced; its fa
 		T.eq(Li.dark:GetAlpha(), 1)
 	end)
 
-T.test("a tracker click's pulse failing: kept as the ping's, the pulse let go, the marks still synced", function()
+T.test("a quest opened, its places failing: kept as the light's, let go once, the marks still synced", function()
 	local ns, w = dockOpen()
 	local sc = w.ScrollContainer
 	sc.Child = CreateFrame("Frame", nil, sc)
 	sc.Child:SetSize(1002, 668)
-	T.ok(ns.PulseQuest(92069), "a pulse")
-	local hovers, hover = 0, ns.MapHover
-	ns.MapHover = function(...)
-		hovers = hovers + 1
-		return hover(...)
+	T.ok(ns.LightQuest(92069), "a tracker's click")
+	local reads, read = 0, ns.SuperTracked
+	ns.SuperTracked = function(...)
+		reads = reads + 1
+		return read(...)
 	end
-	once(ns.MapPing, "Pulse", "pulse probe")
+	once(ns.MapLight, "Opened", "opened probe")
 	WOW.NextFrame()
-	T.eq(ns.MapPing.mode, nil, "the pulse let go")
-	kept(ns, "map ping", "pulse probe", "the pulse")
-	T.ok(hovers > 0, "the marks still synced")
+	T.eq(ns.MapLight.go, nil, "let go")
+	kept(ns, "map light", "opened probe", "the light")
+	T.ok(reads > 0, "the marks still synced")
 	WOW.NextFrame()
 	T.eq(#ns.errors, 1, "once")
 end)
 
-T.test("a tracker click's pulse whose glow fails: the pulse let go, once", function()
+T.test("a goal's rings failing on their way in: kept, put out, all of it", function()
 	local ns, w = dockOpen()
 	local sc = w.ScrollContainer
 	sc.Child = CreateFrame("Frame", nil, sc)
 	sc.Child:SetSize(1002, 668)
-	ns.OpenSwap() -- the quest's page: the pick's glow drawn
-	T.ok(ns.PulseQuest(92069), "a pulse")
-	local P = ns.MapPing
-	P.play, P.til, P.ui = false, GetTime() - 0.1, AZ_UI -- drawn and held (the stub's map has no pins): settling
-	ns.MapMarks.Lift = thrower("lift probe")
-	WOW.Advance(1)
-	T.eq(ns.MapPing.mode, nil, "the pulse let go")
-	T.eq(kept(ns, "map ping", "lift probe", "the glow").count, 2, "the pulse's and its stop's, then no more")
-	T.eq(#ns.errors, 1)
+	T.ok(ns.LightQuest(92069))
+	WOW.NextFrame()
+	local Li = ns.MapLight
+	T.ok(Li.rings.n > 0, "closing in")
+	Li.rings.Tick = thrower("ring probe")
+	WOW.NextFrame()
+	kept(ns, "map light", "ring probe", "the rings")
+	T.eq(Li.lit or Li.go, nil, "put out")
+	T.eq(Li.dark:IsShown() or Li.top:IsShown(), false)
+	T.eq(Li.rings.n, 0, "none of it left")
 end)
 
 ----------------------------------------

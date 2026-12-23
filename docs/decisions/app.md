@@ -117,7 +117,7 @@ asked for a question over the map). Built: `App/MapChoice.lua`, `Settings/MapCho
 `UI/Options/OptionsMapIcons.lua`; suite mapchoice.
 - Asked at the first log open with Questie: "Questie only" (Recommended) or "Blizzard only", each card a baked shot
   (Un'Goro, Marshal's Refuge; 17 Dec: live crops showed fog, and no game pins with Objectives off) with the map's
-  ping; "Not now" asks again next open. Choose again (Options > Map): three, with Both. No Questie: no question
+  ring; "Not now" asks again next open. Choose again (Options > Map): three, with Both. No Questie: no question
   (asked once it's there).
 - A pick is the account's: CQL's quest areas, Questie's map icons (one switch for every character; the cards say so)
   and this character's Quest Objectives (`questPOI`, saved per character). Questie only = Questie's on, Quest

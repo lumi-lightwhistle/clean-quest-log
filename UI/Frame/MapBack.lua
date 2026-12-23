@@ -16,18 +16,6 @@ local function flat(c)
 	end
 end
 
--- The name of map ui, or nil; the world's as the path over the map has it (UI/Frame/MapPath.lua), not "Azeroth".
-local function mapName(ui)
-	local ok, info = false, nil
-	if C_Map and C_Map.GetMapInfo then
-		ok, info = pcall(C_Map.GetMapInfo, ui)
-	end
-	if not (ok and type(info) == "table") then
-		return nil
-	end
-	return info.mapType == 1 and (rawget(_G, "WORLD") or "World") or info.name -- Enum.UIMapType.World
-end
-
 ----------------------------------------
 -- Making
 ----------------------------------------
@@ -150,7 +138,7 @@ function Li.SyncBack(map)
 	end
 	local f = F.mapBack
 	if was.home ~= home then
-		size(f, mapName(home))
+		size(f, Li.MapName(home))
 	end
 	f:ClearAllPoints()
 	f:SetPoint("TOPRIGHT", ns.frame, "TOPLEFT", right, -(m.y + T.top))

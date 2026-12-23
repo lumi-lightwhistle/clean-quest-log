@@ -477,30 +477,24 @@ T.test("a zone row's memo: each input on its own fills it again", function()
 end)
 
 -- The list structure review (15 Dec 2026): the hover has one owner (UI/List/RowInput.lua), so a redraw under a still
--- pointer keeps it, a quest that moves into the hovered row takes over its tooltip and map glow, and a row no longer
+-- pointer keeps it, a quest that moves into the hovered row takes over its tooltip, and a row no longer
 -- under the pointer is let go.
 local function hoverSetup()
 	T.MockLog()
 	local ns = T.Load()
 	ns.Show()
 	WOW.RunTimers()
-	local marks = {}
-	local mark = ns.MarkHover
-	ns.MarkHover = function(id)
-		marks[#marks + 1] = id or false
-		return mark(id)
-	end
 	local rows = {}
 	for _, row in ipairs(ns.F.rows) do
 		if row:IsShown() and row.data.kind == "quest" and row.data.q.id ~= ns.S.sel then
 			rows[#rows + 1] = row
 		end
 	end
-	return ns, marks, rows
+	return ns, rows
 end
 
-T.test("hover: a redraw under a still pointer keeps the hover, its title and its map glow", function()
-	local ns, marks, rows = hoverSetup()
+T.test("hover: a redraw under a still pointer keeps the hover and its title", function()
+	local ns, rows = hoverSetup()
 	local row = rows[1]
 	local id = row.data.q.id
 	WOW.mouseOver[row] = true
@@ -509,27 +503,24 @@ T.test("hover: a redraw under a still pointer keeps the hover, its title and its
 	ns.RenderList()
 	T.ok(row.hover:IsShown(), "the tint stays")
 	T.same({ row.title:GetTextColor() }, { r1, g1, b1 }, "the title stays lit")
-	T.eq(marks[#marks], id, "the map glow is still this quest's")
 	-- the hovered quest leaves the log: the quest now in that row takes the hover
 	WOW.RemoveQuest(id)
 	WOW.RunTimers()
 	T.ok(row.data and row.data.kind == "quest" and row.data.q.id ~= id, "another quest in the row")
 	T.ok(row.hover:IsShown(), "still lit")
-	T.eq(marks[#marks], row.data.q.id, "the map glow follows the quest under the pointer")
 	-- the pointer has gone (the wheel moved the row): let go at the next redraw
 	WOW.mouseOver[row] = nil
 	ns.RenderList()
 	T.eq(row.hover:IsShown(), false, "let go")
-	T.eq(marks[#marks], false, "no map glow")
 end)
 
 T.test("hover: onto the row's own focus icon or tick box it stays as it is; off the row it goes; one row at a time",
 	function()
-		local ns, marks, rows = hoverSetup()
+		local ns, rows = hoverSetup()
 		local row = rows[1]
 		WOW.mouseOver[row] = true
 		WOW.RunScript(row, "OnEnter")
-		local n, fills, focus = #marks, 0, ns.ListKit.FillFocus
+		local fills, focus = 0, ns.ListKit.FillFocus
 		ns.ListKit.FillFocus = function(...)
 			fills = fills + 1
 			return focus(...)
@@ -540,9 +531,6 @@ T.test("hover: onto the row's own focus icon or tick box it stays as it is; off 
 			T.ok(row.hover:IsShown(), part .. ": the tint stays")
 			WOW.RunScript(row[part], "OnEnter")
 			T.ok(row.hover:IsShown(), part .. ": still lit")
-			for i = n + 1, #marks do
-				T.eq(marks[i], row.data.q.id, part .. ": the map glow never went out")
-			end
 			T.eq(fills, 0, part .. ": no refill")
 			WOW.mouseOver[row[part]] = nil -- back onto the row's body
 			WOW.RunScript(row[part], "OnLeave")
@@ -554,7 +542,6 @@ T.test("hover: onto the row's own focus icon or tick box it stays as it is; off 
 		WOW.mouseOver[row.poi], WOW.mouseOver[row] = nil, nil -- off the row from its icon
 		WOW.RunScript(row.poi, "OnLeave")
 		T.eq(row.hover:IsShown(), false, "off the row: let go")
-		T.eq(marks[#marks], false, "no map glow")
 		-- a leave the client never sent: entering the next row still lets the first go
 		local other = rows[2]
 		WOW.mouseOver[row] = true

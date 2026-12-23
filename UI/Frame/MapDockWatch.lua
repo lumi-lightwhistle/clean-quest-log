@@ -97,7 +97,7 @@ function D.Close()
 	D.broken = nil -- a past open that timed out (the Game Menu up, say): the next open tries again
 	if D.opening then
 		D.opening.cancel = true -- the game's open is already on its way: shut it when it shows (D.Tick)
-		ns.MapMarks.Clear(true) -- a tracker click's pulse waiting on it: none when the window opens again
+		ns.MapMarks.Clear(true) -- a tracker click's light waiting on it: none when the window opens again
 		return
 	end
 	local docked, waited = D.saved ~= nil, D.lockWait
@@ -252,7 +252,7 @@ local function docked(w)
 		D.HoldShut(true)
 	end
 	if locked then -- a secure frame hung on the map by someone: not moved in combat
-		ns.MapMarks.Sync(F.mapCtx) -- our marks still follow the hover
+		ns.MapMarks.Sync(F.mapCtx) -- our marks and light still follow the page
 		return
 	end
 	ns.Try("map place", follow, w) -- an error there still raises the stack and syncs the marks (ST1)

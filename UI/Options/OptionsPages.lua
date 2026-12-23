@@ -19,15 +19,6 @@ local function idea(key)
 	end
 end
 
--- A two-choice setting as a switch: on is `on`, off is `off`.
-local function pair(get, set, on, off)
-	return function()
-		return get() == on
-	end, function(v)
-		set(v and on or off)
-	end
-end
-
 -- A row: the spec with its get and set filled in.
 local function with(spec, get, set)
 	spec.get, spec.set = get, set
@@ -87,9 +78,6 @@ ns.OPTION_PAGES = {
 				note = "Questie glows on its spawn points; Blizzard shades the area, where the game has one", light = "map",
 				o = { { "questie", "Questie" }, { "bz", "Blizzard" }, { "both", "Both" } }, qo = { "questie", "both" },
 				questie = true, needs = QUESTIE .. ". Without it, the game's own areas show" }, ns.MapAreas, ns.SetMapAreas),
-			with({ kind = "toggle", label = "Mark the quest you point at",
-				note = "Pointing at a quest in the list shows its area too", light = "map" },
-				pair(ns.MapHover, ns.SetMapHover, "on", "off")),
 		} },
 		{ t = "", rows = {
 			{ kind = "inset", parts = { { "label", "Zoom" }, { "text", "The map is the game's own, so it opens on the "

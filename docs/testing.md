@@ -14,7 +14,7 @@ Four layers: the offline suites (on a stand-in API), the static checks, the brea
 | Keys, Esc, OpenQuest, show / hide, login (`App/Keys.lua`, `Lifecycle.lua`, `Boot.lua`) | keys, select, window, boot, errors | L, Esc order, arrows |
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel |
-| Map mode: dock, lock, chain, marks, light, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, path, mapchain, marks, light, swap*, listhide | the docked map, Back's bar |
+| Map mode: dock, lock, chain, marks, light, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, path, mapchain, marks, light, rings, swap*, listhide | the docked map, Back's bar |
 | The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chainrows, chainpanel, chainpage, mapchain | a chain: a step, Rewards |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | A setting or an idea | options, ideas, cover (a new one: `tools/make_cover.py`), the area's suite | the settings window: that switch off and on |
@@ -66,7 +66,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | mapmode, combatclose | boxes, window, note, side, max, saved, dock, combat, lock |
 | path | the path over the map |
 | marks | the docked map: whose marks, no doubling, zone; a map click opens its quest |
-| light | the map highlight: peek, click, Back |
+| light, rings | the map highlight |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
 | mapchoice | the map-icons question: who is asked, a pick's three writes, other characters, Choose again |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |

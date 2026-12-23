@@ -16,8 +16,8 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
   Party.lua, QuestActions.lua
 - **UI/Frame**: `docs/map/ui-frame-1.md`, `docs/map/ui-frame-2.md`, `docs/map/ui-frame-3.md` - Window.lua, SurfaceArt.lua, FootArt.lua, BarArt.lua, Surface.lua,
   Round.lua, ChainBand.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, Mode.lua, MapPath.lua, Swap.lua, SwapBar.lua, SwapPress.lua, SwapMotion.lua,
-  MapChain.lua, MapArt.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua, MapDockSolid.lua, MapMarks.lua, MapPing.lua,
-  MapPingParts.lua, MapDim.lua, MapClick.lua, MapShade.lua, MapLightParts.lua, MapSight.lua, MapLight.lua, MapGo.lua, MapSmall.lua, MapBack.lua, MapAskArt.lua,
+  MapChain.lua, MapArt.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua, MapDockSolid.lua, MapMarks.lua, MapDim.lua,
+  MapClick.lua, MapShade.lua, MapRings.lua, MapLightParts.lua, MapSight.lua, MapLamp.lua, MapLight.lua, MapGo.lua, MapSmall.lua, MapBack.lua, MapAskArt.lua,
   MapAsk.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, Search.lua, Toolbar.lua
 - **UI/List**: `docs/map/ui-list.md` - ListRules.lua, ListPane.lua, ListRows.lua, RowArt.lua, HeadRules.lua, HeadMap.lua, HereArt.lua, ListHere.lua,
@@ -27,7 +27,7 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua
 - **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerHead.lua, DrawerScroll.lua, DrawerSlide.lua, DrawerRules.lua
 - **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, TabKit.lua, TrayLists.lua, Tray.lua
-- **UI/Drawer/Map**: `docs/map/ui-drawer-map.md` - MapRules.lua, LightRules.lua, PlaceRules.lua
+- **UI/Drawer/Map**: `docs/map/ui-drawer-map.md` - MapRules.lua, LightRules.lua, PlaceRules.lua, RingRules.lua
 - **UI/Drawer/Chain**: `docs/map/ui-drawer-chain.md` - ChainBeads.lua, ChainHeads.lua, ChainRows.lua, ChainRender.lua
 - **UI/Popups**: `docs/map/ui-popups.md` - Abandon.lua, Toast.lua
 - **UI/Options**: `docs/map/ui-options.md` - OptionsKit.lua, OptionsControls.lua, OptionsMapIcons.lua, OptionsLooks.lua, OptionsColours.lua, OptionsTexture.lua,
@@ -37,5 +37,5 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 ## Tests
 
 - `docs/map/tests-1.md`, `docs/map/tests-2.md`, `docs/map/tests-3.md`, `docs/map/tests-4.md`, `docs/map/tests-5.md`, `docs/map/tests-6.md`,
-  `docs/map/tests-7.md`, `docs/map/tests-8.md` - the stub (`wow.lua`), the harness and every suite's tests with their lines. Fixtures in `tests/fixtures/` are
-  generated data: don't open them.
+  `docs/map/tests-7.md`, `docs/map/tests-8.md`, `docs/map/tests-9.md` - the stub (`wow.lua`), the harness and every suite's tests with their lines. Fixtures in
+  `tests/fixtures/` are generated data: don't open them.

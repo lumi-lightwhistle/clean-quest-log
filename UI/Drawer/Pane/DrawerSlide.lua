@@ -92,8 +92,22 @@ function ns.StepOnPage()
 	return r and r.state ~= "current" and ns.SwapView() == "page" and r or nil
 end
 
--- A click on row i of the chain: its step on the page, the map at its place; your own step, or the same one again: your
--- quest's page. Your turn-in's mark stays. From the list the page opens; from the Chain tab the Quest tab does.
+-- The picked step's person lit on the map (the user, 23 Dec 2026): who took a done step, who gives a later one, else the
+-- other, on the map the step turned it to.
+local function lightStep(r)
+	local Li, ctx = ns.MapLight, F.mapCtx
+	for _, who in ipairs(r.state == "done" and { "to", "from" } or { "from", "to" }) do
+		local p = Li.Place(who)
+		if p and p.pts[1] and ctx and p.ui == ctx.ui then
+			Li.Go(nil, p)
+			return
+		end
+	end
+end
+
+-- A click on row i of the chain: its step on the page, the map at its place, its person lit there; your own step, or the
+-- same one again: your quest's page. Your turn-in's mark stays. From the list the page opens; from the Chain tab the
+-- Quest tab does.
 function ns.PickStep(i)
 	local chain = ns.SelectedChain()
 	local r = chain and chain.rows[i]
@@ -102,6 +116,9 @@ function ns.PickStep(i)
 	ns.TurnToQuestTab()
 	if not (ns.SwapView() == "list" and ns.OpenSwap()) then
 		ns.RenderDrawer()
+	end
+	if on and ns.StepOnPage() then
+		lightStep(r)
 	end
 end
 
@@ -225,7 +242,7 @@ function ns.GoHome()
 end
 
 -- A place on the page clicked (owner: its line; who, o: ns.MapLight.Place's): the docked map turned to its zone (again when
--- the user browsed away; whole again when their zoom or drag hid it), the place lit and pinged there, then let go
+-- the user browsed away; whole again when their zoom or drag hid it), the place lit there, then let go
 -- (UI/Frame/MapGo.lua). The chain's drawer shuts when it covers the place, and at your turn-in always (the user, 14 Dec
 -- 2026: "whenever they click that one ... it just makes it close the quest chain box"; the wish saved, as the button
 -- does); a step stays on the page. A place with no known map turns nothing; one the map must turn to in combat does nothing

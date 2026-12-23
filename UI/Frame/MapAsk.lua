@@ -203,7 +203,7 @@ function ns.ShowMapAsk(mode)
 	pick(cur or "questie")
 	ask:Show()
 	for i = 1, #list do
-		ns.MapAskArt.Ping(ask.cards[i])
+		ns.MapAskArt.Ring(ask.cards[i])
 	end
 	return true
 end

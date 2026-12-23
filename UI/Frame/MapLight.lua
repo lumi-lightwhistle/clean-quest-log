@@ -1,28 +1,26 @@
--- Clean Quest Log: the map highlight (round 44 part 5, the user's picks, 22 Dec 2026, docs/decisions/map-light.md). A person
--- or a goal on the page under the pointer lights up on the docked map: the rest of the map darker (a soft clear round
--- it, UI/Frame/MapShade.lua), a person's icon large with a ring round it, a label in the game's own tooltip box. A click on one
--- goes there: the same light, the quest's ping, then the light fades by itself (MapGo.lua). A row of the list lights its
--- quest's place the same way, where the shown map has it. A place the docked map can't show (another zone's, under the
--- open chain panel, outside a zoomed view: MapSight.lua) shows on the small map (MapSmall.lua).
--- One lit place at a time: the pointer's, else the row's, else the clicked one. Your turn-in's own mark stays after its
--- light, till the quest page closes (S.obj, UI/Drawer/Pane/DrawerSlide.lua). Our frames on the map's canvas, no mouse: the
--- darkness over the art, the fog, the areas and our glows but under every pin (icons stay as bright as they are; other
--- quests' Questie icons are MapDim.lua's), the mark and its label over all pins, in the window's units at any zoom. Of
--- WorldMapFrame only getters are read. Synced by MapMarks' M.Sync: each docked frame, drawn when something changed.
+-- Clean Quest Log: the map highlight (round 44 part 5, the user's picks, 22 Dec 2026; one look for every ping, 23 Dec 2026:
+-- docs/decisions/map-light.md). A person or a goal on the page under the pointer lights up on the docked map: the rest of
+-- the map darker (a soft clear round it, UI/Frame/MapShade.lua), a person's icon large in its ring, a ring closing in round
+-- each of a goal's places or one line round its crowd (MapRings.lua), a label in the game's own tooltip box (drawn by
+-- MapLamp.lua). It waits till the pointer rests on a line, holds while it slips off, and turns from one place to the next
+-- (Logic.CalmLight). A click on a line, a step of the chain picked, a quest opened: the same light, then it fades by itself
+-- (MapGo.lua). A row of the list lights nothing (the user, 23 Dec 2026). A place the docked map can't show (another
+-- zone's, under the open chain panel, outside a zoomed view: MapSight.lua) shows on the small map (MapSmall.lua).
+-- One lit place at a time: the pointer's, else the clicked one. Your turn-in's own mark stays after its light, till the
+-- quest page closes (S.obj, UI/Drawer/Pane/DrawerSlide.lua); pointed at, it lights as its name does. Of WorldMapFrame only
+-- getters are read. Synced by MapMarks' M.Sync: each docked frame, drawn when something changed.
 local _, ns = ...
 local L = ns.Layout
-local C = ns.C
-local F = ns.F
 local Logic = ns.Logic
 local Li = ns.MapLight
-local V = Li.view -- where the canvas stands in the slot (MapSight.lua)
 
 local A = L.mm.light
 
 ----------------------------------------
--- A place: { key, who ("end", "from", "to", "goal"; nil: a row's), id (its quest), ui (its map), z, pts ({ x, y }, 0..100;
+-- A place: { key, who ("end", "from", "to", "goal", "open"), id (its quest), ui (its map), z, pts ({ x, y }, 0..100;
 -- none: not known), look (a person's mark: MapLightParts.lua; nil: a goal), title, line (where; a goal's count before
--- it: `count`, `where`), note, kind (C.note's); a goal's place in the page's list `i` and in the game's `gi` }
+-- it: `count`, `where`), note, kind (C.note's); a goal's place in the page's list `i`; pin: the game's own pin; owner: its
+-- line on the page }
 ----------------------------------------
 local function join(a, b)
 	return a and a ~= "" and (b and a .. " \194\183 " .. b or a) or b
@@ -58,15 +56,14 @@ local function whom(kind)
 	return person(kind .. ":" .. S.sel .. ":" .. S.pick, kind, t, kind == "from" and "giver" or "not", note, how)
 end
 
--- Goal o (ns.QuestPlaces' objs) of quest q: its open spawn points, a dungeon's with no map of its own at its door; title,
--- else its own name.
-local function goal(q, o, title)
+-- Goal o (ns.QuestPlaces' objs) of quest q: its open spawn points, a dungeon's with no map of its own at its door.
+local function goal(q, o)
 	local g = o.goal or {}
 	local n = (g.need or 0) > 0 and (g.have or 0) .. "/" .. g.need or nil
 	local where = Logic.GoalWhere(o, o.z and ns.Questie.ZoneName(o.z))
 	local ui, artZ, door = ns.ZoneMap(o.z)
-	return { key = "goal:" .. q.id .. ":" .. o.i, who = "goal", id = q.id, ui = ui, z = o.z, i = o.i, gi = o.gi,
-		pts = not artZ and o.pts or door and { { door.x, door.y } } or {}, title = title or o.name, count = n, where = where,
+	return { key = "goal:" .. q.id .. ":" .. o.i, who = "goal", id = q.id, ui = ui, z = o.z, i = o.i,
+		pts = not artZ and o.pts or door and { { door.x, door.y } } or {}, title = o.name, count = n, where = where,
 		line = join(n, where) }
 end
 
@@ -91,220 +88,121 @@ function Li.Place(kind, o)
 	return q and o and goal(q, o) or nil
 end
 
--- What a row of the list lights on map ui: its quest's first open goal there, titled with the quest; else its turn-in
--- there. Kept while the row, the map and the model are the same.
-local row = {}
-local function rowPlace(id, ui)
-	if row.id == id and row.ui == ui and row.model == ns.M then
-		return row.p
-	end
-	row.id, row.ui, row.model, row.p = id, ui, ns.M, nil
+-- What an opened quest, id, lights on map ui (w: the map): whom it is handed in to once it is ready, else the game's own
+-- pin where it shows one (one or the other, never both: the user, 17 Dec 2026), else its open goals' places there; nil:
+-- none of them.
+function Li.Opened(id, ui, w)
 	local q = ns.M and ns.M.byId[id]
 	if not q then
 		return nil
 	end
-	for _, o in ipairs((q.ready or q.failed) and {} or ns.QuestPlaces(q).objs) do
-		if o.pts and #o.pts > 0 and not o.done and ns.Questie.UiMap(o.z) == ui then
-			row.p = goal(q, o, q.title)
-			return row.p
+	local e = q.ready and id == ns.S.sel and asked("end")
+	if e and e.ui == ui and e.pts[1] then
+		return e
+	end
+	local pin = ns.MapMarks.GamePin(w, id) -- read only: its place (MapCanvasPinMixin:SetPosition's fields)
+	local x, y = pin and tonumber(pin.normalizedX), pin and tonumber(pin.normalizedY)
+	local pts, z = x and y and { { x * 100, y * 100 } } or {}, nil
+	pin = pts[1] ~= nil
+	for _, o in ipairs(ns.QuestPlaces(q).objs) do
+		if o.pts and not o.done and ns.Questie.UiMap(o.z) == ui then
+			z = z or o.z
+			for i = 1, pin and 0 or #o.pts do
+				pts[#pts + 1] = o.pts[i]
+			end
 		end
 	end
-	local t = ns.Questie.Turnin(id)
-	if t and ns.ZoneMap(t.zoneID) == ui then
-		row.p = person("row:" .. id, nil, t, q.ready and "ready" or "not", ns.TurninNote(q))
-	end
-	if not row.p and not ns.Questie.QuestieReady() then
-		row.id = nil -- it still loads: asked again
-	end
-	return row.p
-end
-
-----------------------------------------
--- Drawing on the canvas
-----------------------------------------
-local dark, sheet -- the darkness: our frame on the canvas, its pieces (MapShade.lua)
-local lit, mark, label -- what stands over the pins: our frame, a person's mark, the label
-local stay, kept1 -- your turn-in's mark after its light: its frame and mark, the place it was put at
-
--- The highest pins' level (the level manager's last kind), else over any it gives.
-local TOP, TOP_ELSE = "PIN_FRAME_LEVEL_AREA_POI_BANNER", 6000
-
-local function build(child, w, fresh)
-	local moved = not dark or dark:GetParent() ~= child
-	if not dark then
-		dark = CreateFrame("Frame", nil, child)
-		lit = CreateFrame("Frame", nil, child)
-		dark:EnableMouse(false)
-		lit:EnableMouse(false)
-		dark:Hide()
-		lit:Hide()
-		sheet = ns.Shade(dark, C.mapShade)
-		mark = Li.MakeMark(lit, { mark = A.mark, glow = A.glow, ring = A.ring.size })
-		label = Li.Box(lit)
-		stay = CreateFrame("Frame", nil, child)
-		stay:EnableMouse(false)
-		stay:Hide()
-		stay.mark = Li.MakeMark(stay, { mark = A.mark, glow = A.glow, ring = A.ring.size })
-		Li.dark, Li.top, Li.mark, Li.label, Li.sheet, Li.stay = dark, lit, mark, label, sheet, stay
-	elseif moved then
-		dark:SetParent(child)
-		lit:SetParent(child)
-		stay:SetParent(child)
-	end
-	if not (moved or fresh) then
-		return
-	end
-	dark:SetAllPoints(child)
-	dark:SetFrameLevel(ns.MapMarks.Level(child) + 4) -- over our glows (its + 3)
-	lit:SetSize(1, 1)
-	lit:SetPoint("TOPLEFT", child, "TOPLEFT", 0, 0)
-	stay:SetSize(1, 1)
-	stay:SetPoint("TOPLEFT", child, "TOPLEFT", 0, 0)
-	stay:SetFrameLevel(ns.MapPing.Level(w, TOP, TOP_ELSE) + 1)
-	lit:SetFrameLevel(stay:GetFrameLevel() + 1)
-	ns.SetTreeLevel(label, lit:GetFrameLevel() + 1)
-end
-
--- The label by what is in sight: under a person's mark or a goal's points, else over them; hidden when none is.
-local function placeLabel(p)
-	local x0, x1, y0, y1
-	for _, pt in ipairs(p.pts) do
-		local on, X, Y = Li.Sees(pt)
-		if on then
-			x0, x1 = math.min(x0 or X, X), math.max(x1 or X, X)
-			y0, y1 = math.min(y0 or Y, Y), math.max(y1 or Y, Y)
-		end
-	end
-	label:SetShown(x0 ~= nil)
-	if not x0 then
-		return
-	end
-	local w, h = Li.FillLabel(label, p)
-	local m, off = L.mmBox.map, p.look and A.label.off or A.label.area
-	local l, r = Li.ChainBox()
-	local box = { x0 = l and l <= 0 and r or 0, x1 = l and l > 0 and l or m.w, h = m.h }
-	local x, y = Logic.LabelAt((x0 + x1) / 2, y0 - off, y1 + off, w, h, box, A.label.gap, A.label.side)
-	label:SetPoint("TOPLEFT", lit, "TOPLEFT", x - V.x, V.y - y)
-end
-
-local last = {} -- what is drawn: p, how, the darkness's place and its map's size, the chain panel's box
-
--- Place p on the canvas (child of map w), `how`: "peek" (the pointer on its line, or a row's: a person's ring closes on them
--- once), "go" (clicked: the ping rings instead), "word" (the pointer on the turn-in's own mark: the label alone). fresh:
--- another place than the last. Returns whether the map darkens round it.
-local function draw(child, w, p, how, fresh)
-	build(child, w, fresh)
-	local cw, ch = child:GetWidth(), child:GetHeight()
-	local shade = how ~= "word" and #p.pts > 0
-	if shade and (last.dark ~= p or last.cw ~= cw or last.ch ~= ch) then
-		sheet:Draw(p.pts, A.wide, A.wide * ch / cw, cw / A.wide, p.look and A.person or A.goal)
-		last.dark, last.cw, last.ch = p, cw, ch
-	end
-	lit:SetScale(1 / V.k)
-	mark:Set(shade and p.look or nil, how == "peek", true)
-	if p.look and #p.pts > 0 then
-		mark:Place(p.pts[1][1] / 100 * V.w, p.pts[1][2] / 100 * V.h)
-	end
-	placeLabel(p)
-	if fresh then
-		Li.Show(lit, false)
-		if how == "peek" and p.look then
-			mark:Play()
-		end
-	end
-	return shade
-end
-
--- Nothing lit: the mark goes, the darkness fades (at: at once, the map going too).
-local function clear(at)
-	last.p = nil
-	Li.lit = nil
-	if not dark then
-		return
-	end
-	mark:Stop()
-	Li.Show(lit, false)
-	if at then
-		Li.Show(dark, false)
-	else
-		Li.Fade(dark, 0, A.fade)
-	end
-end
-
--- Your turn-in's own mark, on its map from the click on (S.obj) till the page closes: grey till the quest can be handed
--- in; away while a chain's step is on the page (it could pass for the step's); fainter while another place (p) is lit.
--- Returns the place when nothing is lit and the pointer is on the mark, with no icon of Questie's under it saying the same.
-local function syncStay(child, w, map, view, p)
-	local at = ns.S.obj == "end" and not ns.S.pick and child and asked("end") or nil
-	if not (at and at.ui == map and at.pts[1]) then
-		if kept1 then
-			kept1 = nil
-			Li.Show(stay, false)
-		end
+	if not pts[1] then
 		return nil
 	end
-	if view or kept1 ~= at then
-		build(child, w, not kept1)
-		kept1 = at
-		stay:SetScale(1 / V.k)
-		stay.mark:Set(at.look, false, false)
-		stay.mark:Place(at.pts[1][1] / 100 * V.w, at.pts[1][2] / 100 * V.h)
-	end
-	Li.Fade(stay, p and p.key ~= at.key and A.low or 1, A.fade)
-	return not p and Li.Sees(at.pts[1]) and stay.mark.icon:IsMouseOver() and not GameTooltip:IsShown() and at or nil
+	local g = q.goals or {}
+	local n = select(3, Logic.GoalRows(g, math.huge, 0))
+	local count = #g > 1 and ("%d of %d done"):format(n, #g)
+		or g[1] and (g[1].need or 0) > 0 and (g[1].have or 0) .. "/" .. g[1].need or nil
+	return { key = "open:" .. id, who = "open", id = id, ui = ui, z = z, pts = pts, pin = pin, title = q.title,
+		line = join(count, z and ns.Questie.ZoneName(z) or Li.MapName(ui)) }
 end
 
 ----------------------------------------
--- What shows: the pointer's place, a row's, the clicked one
+-- What shows: the pointer's place, the clicked one
 ----------------------------------------
+local H = {} -- the pointer's light (Logic.CalmLight), for the quest and step it is on: sel, pick
+local last = {} -- what is drawn: p, bright, the chain panel's box
+
 -- Whether p is to be drawn anew.
-local function changed(p, how, view)
+local function changed(p, bright, view)
 	local l, r, foot = Li.ChainBox()
-	local new = view or last.p ~= p or last.how ~= how or last.l ~= l or last.r ~= r or last.foot ~= foot
-	last.how, last.l, last.r, last.foot = how, l, r, foot
+	local new = view or last.p ~= p or last.bright ~= bright or last.l ~= l or last.r ~= r or last.foot ~= foot
+	last.bright, last.l, last.r, last.foot = bright, l, r, foot
 	return new
+end
+
+-- The pointer's light let go at once (a click takes over; another quest, step or view).
+function Li.Forget()
+	H.p, H.want, H.off = nil, nil, nil
+end
+
+-- The place the pointer lights: what it is on on the page, or your turn-in's mark on the map. With no docked map there is
+-- no frame to wait for: at once.
+local function pointed(child, map)
+	local S = ns.S
+	local page = ns.SwapView() == "page" -- (the one sliding away still has the pointer: it lights nothing)
+	if not page or H.sel ~= S.sel or H.pick ~= S.pick then
+		Li.Forget()
+		H.sel, H.pick = S.sel, S.pick
+	end
+	local at = page and (Li.peek and Li.peek.p or map and Li.Stays(true)) or nil
+	if not child then
+		H.p = at
+		return at
+	end
+	return Logic.CalmLight(H, at, GetTime(), last.p ~= nil or Li.small ~= nil, Li.Gliding(), A)
+end
+
+-- Your turn-in's own mark: on its map from the click on (S.obj) till the page closes, grey till the quest can be handed in;
+-- away while a chain's step is on the page (it could pass for the step's); fainter while another place (p) is lit.
+local function stay(child, w, map, view, p)
+	local at = ns.S.obj == "end" and not ns.S.pick and child and asked("end") or nil
+	at = at and at.ui == map and at.pts[1] and at or nil
+	Li.Stay(child, w, at, view, at and p and p.key ~= at.key)
 end
 
 -- Draws what is asked for on the docked map (its canvas child, w, showing map; none: not docked), the small map, the button
 -- back.
 function Li.Sync(child, w, map)
-	local page = ns.SwapView() == "page" -- (the one sliding away still has the pointer: it lights nothing)
-	local peek = page and Li.peek and Li.peek.p or nil
-	local id = child and not page and ns.MapHover() == "on" and ns.MapMarks.hover
-	id = id and F.list:IsVisible() and id
 	if ns.S.home or Li.back then
 		Li.SyncBack(child and map) -- MapBack.lua
 	end
-	if not (peek or id or Li.go or last.p or Li.small or kept1 or ns.S.obj) then
+	if not (Li.peek or H.p or H.want or Li.go or last.p or Li.small or Li.Stays() or ns.S.obj) then
 		return -- nothing lit, nothing to put out: the most frames
 	end
 	local view = child and Li.Look(child)
 	local gone, left = Li.Going(child, w, map) -- MapGo.lua
-	local p, how, v = child and peek and peek.ui == map and Li.InSight(peek, true) and peek or nil, "peek", 1
+	local peek = pointed(child, map)
+	local p, v, bright, G = child and peek and peek.ui == map and Li.InSight(peek, true) and peek or nil, 1, false, nil
 	Li.SyncSmall(peek and not p and peek or nil, map)
-	if id then
-		p = rowPlace(id, map)
-		p = p and Li.InSight(p, true) and p or nil
-	end
 	if not p and gone then
-		p, how, v = gone, "go", left
+		p, v, G = gone, left, Li.go
+		bright = G.bright or false
 	end
-	local on = syncStay(child, w, map, view, p)
-	if on then
-		p, how = on, "word"
-	elseif not p then
+	stay(child, w, map, view, p)
+	if not p then
 		if last.p then
-			clear(not child)
+			last.p, Li.lit = nil, nil
+			Li.Out(not child)
 		end
 		return
 	end
 	local fresh = not last.p or last.p.key ~= p.key
-	if changed(p, how, view) or fresh then
+	local ring = fresh or G and G.ring or false -- clicked: once more
+	if changed(p, bright, view) or ring then
 		last.p, Li.lit = p, p
-		last.shade = draw(child, w, p, how, fresh)
+		Li.Draw(child, w, p, bright, fresh, view, ring)
 	end
-	Li.Fade(dark, last.shade and v or 0, A.fade)
-	Li.Fade(lit, v, A.show)
+	if G then
+		G.ring = nil
+	end
+	Li.Burn(v)
 end
 
 -- The same now, not at the next frame.
@@ -320,12 +218,11 @@ end
 -- The map released or the window shut: all of it at once.
 function Li.Clear()
 	Li.peek = nil
+	Li.Forget()
 	Li.EndGo()
-	clear(true)
-	if kept1 then
-		kept1 = nil
-		Li.Show(stay, false)
-	end
+	last.p, Li.lit = nil, nil
+	Li.Out(true)
+	Li.Stay(nil)
 	Li.SyncSmall(nil)
 	Li.SyncBack(nil)
 end
@@ -333,16 +230,21 @@ end
 ----------------------------------------
 -- The pointer
 ----------------------------------------
--- The pointer on a name or goal of the page (`owner`, its frame): Li.Place's kind and o. True when a map shows it (no
--- tooltip then), or just did: the line it rests on after its click lights nothing till it left it (Li.hush, MapGo.lua).
+-- The pointer on a name or goal of the page (`owner`, its frame): Li.Place's kind and o. True when a map shows it, now or
+-- in a moment (no tooltip then), or just did: the line it rests on after its click, or that a page opened under it, lights
+-- nothing till it left it (Li.hush, MapGo.lua).
 function Li.Peek(owner, kind, o)
-	local p, h = Li.Place(kind, o), Li.hush
-	if p and h and h.owner == owner and h.key == p.key then
+	local p = Li.Place(kind, o)
+	if p and Li.Hushed(owner, p) then
 		return true
 	end
-	Li.peek = p and p.ui and #p.pts > 0 and { owner = owner, p = p } or nil
+	local ok = p and p.ui and #p.pts > 0 or false
+	Li.peek = ok and { owner = owner, p = p } or nil
+	if ok then
+		p.owner = owner
+	end
 	Li.Refresh()
-	return Li.peek ~= nil and (Li.lit ~= nil and Li.lit.key == p.key or Li.small ~= nil and Li.small.key == p.key)
+	return ok and Li.Shows(p)
 end
 
 -- The pointer left it, or it went.

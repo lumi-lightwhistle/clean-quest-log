@@ -138,7 +138,7 @@ T.test("the settings window's rows: saved, their part redrawn at once; the ideas
 	T.eq(CleanQuestLogDB.chainRows, "all")
 end)
 
-T.test("the settings rows keep the saved values: quest areas, the hover mark; the choices too", function()
+T.test("the settings rows keep the saved values: quest areas; the choices too", function()
 	local ns = open()
 	-- Map > Show quest areas with: db.mapAreas "questie" (the default with Questie, unset) / "bz" / "both"
 	local areas = T.Setting(ns, "Show quest areas with")
@@ -151,13 +151,6 @@ T.test("the settings rows keep the saved values: quest areas, the hover mark; th
 		T.eq(CleanQuestLogDB.mapAreas, key)
 		T.ok(s.fill:IsShown(), key .. " lit")
 	end
-	-- Map > Mark the quest you point at: db.mapHover "on" / "off"
-	local hov = T.Setting(ns, "Mark the quest you point at")
-	T.eq(hov.spec.get(), true)
-	hov:Click()
-	T.eq(CleanQuestLogDB.mapHover, "off")
-	hov:Click()
-	T.eq(CleanQuestLogDB.mapHover, "on")
 	-- the list's side and the chain's place re-lay the window out
 	local side = T.Setting(ns, "List side")
 	T.ok(T.Choice(side, "Right").fill:IsShown(), "the log on the right by default")

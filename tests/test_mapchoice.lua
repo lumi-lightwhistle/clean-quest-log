@@ -484,50 +484,53 @@ T.test("the cards: baked shots of one explored spot (whatever the map, Quest Obj
 				local tc, sh = c.pic._calls.SetTexCoord, L.shot[kind]
 				T.ok(tc[1] >= 0 and tc[2] <= 1 + 1e-9 and tc[3] >= 0 and tc[4] <= 1 + 1e-9, "the view inside the shot")
 				T.ok(near((tc[2] - tc[1]) * sh.w, S.w) and near((tc[4] - tc[3]) * sh.h, S.h), "shown 1:1 (" .. kind .. ")")
-				T.ok(c.nPings >= 1 and c.pings[1].rings:IsPlaying(), "the ping plays")
+				T.ok(c.rings.at and c.rings.n > 0 and c.ringF:IsShown(), "its ring closes in")
 			end
 		end
 	end)
 
-T.test("the cards ping as the docked map would on that map: Questie's icons soft in their crowd, the game's pin bold",
-	function()
-		local ns = load(nil, nil)
-		ns.Show()
-		ns.ShowMapAsk("again")
-		local ask, L, M = ns.F.mapAsk, ns.Layout.mm.ask, ns.Layout.mm.ping
-		local v = L.view.again
-		local function near(a, b)
-			return math.abs(a - b) < 1e-4
-		end
-		local function ring(p)
-			return p.rings.tex[1]:GetWidth(), p.f:GetAlpha(), select(4, p.f:GetPoint(1)), select(5, p.f:GetPoint(1))
-		end
-		-- the map's canvas for the zone: the box fits it; its rings at L.mm.ping.pin over that scale
-		local s = math.min(ns.Layout.mmBox.map.w / L.zone.w, ns.Layout.mmBox.map.h / L.zone.h)
-		local q = cardOf(ask, "questie")
-		T.eq(q.nPings, #L.icons, "a ring on each of Questie's icons (none stacked)")
-		local looks = ns.Logic.PulseLooks(L.icons, L.zone.w, L.zone.h, M.pin / s, true, M)
-		local soft = 0
-		for i, o in ipairs(looks) do
-			local w, a, x, y = ring(q.pings[i])
-			T.ok(near(w, ns.U(o.size * M.pin)) and near(a, o.str), "icon " .. i .. ": the map's size and strength")
-			T.ok(near(x, ns.U(L.icons[i][1] / 100 * L.zone.w * s - v.x)), "icon " .. i .. " on its spot")
-			T.ok(near(y, -ns.U(L.icons[i][2] / 100 * L.zone.h * s - v.y)), "icon " .. i .. " on its spot (y)")
-			T.ok(q.pings[i].rings:IsPlaying(), "icon " .. i .. " rings")
-			soft = soft + (o.bold and 0 or 1)
-		end
-		T.eq(soft, #L.icons, "a crowd: every ring soft")
-		T.ok(q.pings[1].f:GetAlpha() < 1, "softer than a lone spot")
-		for _, kind in ipairs({ "bz", "both" }) do
-			local c = cardOf(ask, kind)
-			T.eq(c.nPings, 1, kind .. ": one ring, on the game's pin (the map's one set of rings)")
-			local w, a, x = ring(c.pings[1])
-			T.ok(near(w, ns.U(M.ring * M.pin)) and a == 1, kind .. ": bold, full strength")
-			T.ok(near(x, ns.U(L.pin[1] / 100 * L.zone.w * s - v.x)), kind .. ": on the pin")
-		end
-		ns.ShowMapAsk("first")
-		T.eq(cardOf(ask, "bz").nPings, 1, "drawn afresh: the spare rings let go")
-	end)
+T.test("a card's ring is the docked map's: round Questie's icons, or on the game's pin; it rests a moment, then goes", function()
+	local ns = load(nil, nil)
+	ns.Show()
+	ns.ShowMapAsk("again")
+	local ask, L, R = ns.F.mapAsk, ns.Layout.mm.ask, ns.Layout.mm.light.around
+	local v, box = L.view.again, ns.Layout.mmBox.map
+	-- the map's box on the zone: it fits it
+	local s = math.min(box.w / L.zone.w, box.h / L.zone.h)
+	local function at(p)
+		return p[1] / 100 * L.zone.w * s, p[2] / 100 * L.zone.h * s
+	end
+	local list = ns.MapAskArt.Spots("questie")
+	T.eq(#list, 1, "one crowd of icons: one ring")
+	for i, p in ipairs(L.icons) do
+		local x, y = at(p)
+		T.ok(math.sqrt((x - list[1].x) ^ 2 + (y - list[1].y) ^ 2) + R.pad <= list[1].r + 1e-6, "icon " .. i .. " inside, clear of it")
+	end
+	for _, kind in ipairs({ "bz", "both" }) do
+		list = ns.MapAskArt.Spots(kind)
+		local x, y = at(L.pin)
+		T.eq(#list, 1, kind .. ": on the game's pin (the map's one)")
+		T.near(list[1].x, x, 1e-6)
+		T.near(list[1].y, y, 1e-6)
+		T.eq(list[1].r, R.pin)
+	end
+	local c = cardOf(ask, "bz")
+	local B = c.rings.G.B
+	T.near(B.x1, ns.U(L.card3.w), 0.01, "cut to the card")
+	T.ok(c.rings.G.i0 * c.rings.G.cell >= -c.rings.G.cell)
+	local px = select(1, at(L.pin)) - v.x
+	T.ok(px > 0 and px < L.card3.w, "the pin on it")
+	WOW.Advance(1)
+	T.eq(c.rings.at, nil, "at rest")
+	T.eq(c.ringF:GetAlpha(), 1)
+	WOW.Advance(1.1)
+	T.ok(c.ringF:GetAlpha() > 0.2 and c.ringF:GetAlpha() < 0.8, "going")
+	WOW.Advance(0.5)
+	T.eq(c.ringF:IsShown(), false, "gone, its driver too")
+	T.eq(c.ringF:GetScript("OnUpdate"), nil)
+	ns.ShowMapAsk("first")
+	T.ok(cardOf(ask, "bz").rings.at, "asked again: again")
+end)
 
 T.test("the shots are in the add-on at the size the layout says (1.8 px a unit)", function()
 	local ns = load(nil, nil)

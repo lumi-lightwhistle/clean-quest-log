@@ -75,28 +75,13 @@ the docked map solid while the player moves (the user, 17 Dec 2026: "solid alway
   mapFade setting, which is never written here). The fade is the game's: the map's OnShow joins PlayerMovementFrameFader...
 - **Solid while docked, then as it was** L17: D.Solid L20, D.Unsolid L36
 
-## UI/Frame/MapMarks.lua (303 lines)
-Map mode's marks (MM4), on Blizzard's docked map: the selected quest's and a hovered list row's quest areas, both the same way, by one choice (db.mapAreas,
-  ns.MapAreas; the user, 14 Dec: the simplest to understand): "questie", a soft glow on each spawn point of the quest's open objectives in the...
-- **(top)** L1: ns.MapMarks (= M) L23
-- **Making** L39: M.Level L42, build L51, blob L64, alpha L89, glowTex L95, hideGlows L117
-- **Drawing** L124: onMap L127, M.GamePin L144, drawQuest L158, drawGlow L172, draw L202 (inner: marks L213)
-- **When** L230: M.Clear L233, M.Sync L252, M.Lift L287, ns.RenderMarks L295, ns.MarkHover L301
-
-## UI/Frame/MapPing.lua (261 lines)
-a tracker click's ping on Map mode's docked map (ns.OpenQuest, or Swap's list opening a page; 16 Dec 2026): a pulse on each of Questie's icons for the quest
-  (L.mm.ping.soft), or the full ping on its finishers once ready (read only: QuestieMap.questIdFrames); where the game shows its own pin for...
-- **(top)** L1: ns.MapPing (= P) L14
-- **The map's numbers (read only)** L20: canvas L23, P.Level L34, pinScale L50
-- **Where** L61: pins L66 (inner: kind L68), spots L101
-- **Making** L109: build L111, spot L123
-- **Drawing** L136: hideFrom L138, draw L148, stop L173, P.Stop (= stop) L184
-- **A place clicked on the page (UI/Frame/MapGo.lua)** L187: P.Ring L192
-- **A tracker click's pulse (the tracker ping round, 16 Dec 2026)** L206: P.Pulse L211, ns.PulseQuest L249
-
-## UI/Frame/MapPingParts.lua (74 lines)
-the rings of the map's ping (UI/Frame/MapPing.lua). Adds to ns.MapPing.
-- **The rings** L9: P.MakeRings L14 (inner: r:Play L38, r:Stop L46, r:IsPlaying L51, r:SetSize L59, r:SetGrey L64)
+## UI/Frame/MapMarks.lua (272 lines)
+Map mode's marks (MM4), on Blizzard's docked map: the open quest's areas, by one choice (db.mapAreas, ns.MapAreas; the user, 14 Dec: the simplest to understand;
+  a list row under the pointer marks nothing: the user, 23 Dec 2026, docs/decisions/map-light.md): "questie", a soft glow on each spawn...
+- **(top)** L1: ns.MapMarks (= M) L21
+- **Making** L37: M.Level L40, M.PinLevel L50, build L65, blob L78, glowTex L101, hideGlows L123
+- **Drawing** L130: onMap L133, M.GamePin L150, drawArea L164, drawGlow L178, draw L208
+- **When** L222: M.Clear L225, M.Sync L240, ns.RenderMarks L270
 
 ## UI/Frame/MapDim.lua (133 lines)
 other quests dimmed on Map mode's docked map (the user's picks, 17 Dec 2026: "Dim others, other quests at 35%, while a quest is open";
@@ -107,19 +92,27 @@ other quests dimmed on Map mode's docked map (the user's picks, 17 Dec 2026: "Di
 - **Restoring** L75: restore L79, MD.Restore L97
 - **When** L104: step L106, MD.Sync L121
 
-## UI/Frame/MapClick.lua (152 lines)
+## UI/Frame/MapClick.lua (147 lines)
 a click on a quest's icon on the docked map opens that quest's page (the user, 21 Dec 2026: "if I click on a questy icon on the map, that it opens up the
   relevant quest that I have in my log"; docs/decisions/map.md "Map clicks"). Which icons: Questie's objective and turn-in icons and Blizzard's...
 - **(top)** L1: ns.MapClick (= K) L17
 - **What is under the mouse (read only)** L22: canvas L25, onCanvas L32, K.Hit L46
 - **The map held** L66: K.Hold L69, K.Held L74
-- **The click** L91: chatOpen L93, onQuest L98, K.Open L103, K.OnMouse L121, onMouse L145
+- **The click** L91: chatOpen L93, onQuest L98, K.Open L103, K.OnMouse L116, onMouse L140
 
 ## UI/Frame/MapShade.lua (69 lines)
-a soft shade over a map with clear holes round what is lit (or, flipped, a soft light on it), any number of places, as one smooth sheet (round 44 part 5, 22 Dec
-  2026, docs/decisions/map-light.md). The client has no blur and at most three masks a texture, so the sheet is a grid (Logic.ShadeGrid):...
+a soft shade over a map with clear holes round what is lit, any number of places, as one smooth sheet (round 44 part 5, 22 Dec 2026,
+  docs/decisions/map-light.md). The client has no blur and at most three masks a texture, so the sheet is a grid (Logic.ShadeGrid): each piece a texture whose
+  four...
 - **A sheet** L9: at L17, make L21, ns.Shade L32
 - **Drawing it** L43: Shade:Draw L47, Shade:Clear L64
+
+## UI/Frame/MapRings.lua (124 lines)
+the rings round a goal's places, or one line round the whole crowd, closing in once and then at rest (the pings' review, 23 Dec 2026,
+  docs/decisions/map-light.md): on the docked map (MapLamp.lua), the small one (MapSmall.lua) and the map-icons question's cards (MapAskArt.lua). One line
+  whatever...
+- **One** L17: ns.Rings L24, make L31, across L42, cross L47, Rings:Clear L80, Rings:Lay L88
+- **Closing in** L97: strong L100, Rings:Play L105, Rings:Tick L113
 
 ## UI/Frame/MapLightParts.lua (202 lines)
 the parts of the map highlight (UI/Frame/MapLight.lua, MapSmall.lua, MapBack.lua; round 44 part 5, 22 Dec 2026, docs/decisions/map-light.md): the fade, a
@@ -129,16 +122,25 @@ the parts of the map highlight (UI/Frame/MapLight.lua, MapSmall.lua, MapBack.lua
 - **A person's mark** L59: Li.MakeMark L69, Mark:Place L87, Mark:Set L95, Mark:Play L121, Mark:Stop L144
 - **The game's own tooltip box, and words in it** L151: Li.Box L155, words L169, Li.Line L180, Li.FillLabel L193
 
-## UI/Frame/MapSight.lua (79 lines)
+## UI/Frame/MapSight.lua (99 lines)
 what of the docked map is in sight, for the map highlight (UI/Frame/MapLight.lua): where Blizzard's canvas stands in the map's slot at the user's zoom and drag
   (Li.view, read by Li.Look when something is lit), the open chain panel's box over it, and whether a place shows between them.
-- **The map's view, the chain panel over it** L10: Li.view (= V) L14, Li.Look L17, Li.ChainBox L33
-- **What shows between them** L42: spot L45, Li.Sees L56, Li.InSight L62, Li.Hidden L73
+- **The map's view, the chain panel over it** L10: Li.view (= V) L14, Li.Look L17, Li.ChainBox L33, Li.MapName L42
+- **What shows between them** L54: spot L57, Li.Sees L68, Li.InSight L74, Li.Shows L84, Li.Hidden L93
 
-## UI/Frame/MapLight.lua (357 lines)
-the map highlight (round 44 part 5, the user's picks, 22 Dec 2026, docs/decisions/map-light.md). A person or a goal on the page under the pointer lights up on
-  the docked map: the rest of the map darker (a soft clear round it, UI/Frame/MapShade.lua), a person's icon large with a ring round it, a...
-- **A place** L23: join L27, person L32, whom L41, goal L63, asked L75, Li.Place L86, rowPlace L97
-- **Drawing on the canvas** L123: build L132, placeLabel L169, draw L195, clear L219, syncStay L237
-- **What shows** L258: changed L261, Li.Sync L270, Li.Refresh L311, Li.Clear L321
-- **The pointer** L334: Li.Peek L338, Li.Unpeek L349
+## UI/Frame/MapLamp.lua (312 lines)
+the map highlight's drawing on the docked map (UI/Frame/MapLight.lua says what is lit): the rest of the map darker, a person's mark in its ring or the rings
+  round a goal's places, a label in the game's own tooltip box. One place's light turns to the next's without a blink (the user's pick, 23...
+- **Making** L23: frame L28, mark L34, level L38, light L48, name L57, build L61
+- **A place in one light** L91: layRings L94, lay L118, put L138
+- **The label** L148: clearOf L151, placeLabel L166
+- **From one place to the next** L189: endGlide L191, turn L198, Li.Gliding L217
+- **All of it** L222: Li.Draw L226, Li.Burn L255, Li.Out L267
+- **Your turn-in's own mark** L283: Li.Stay L287, Li.Stays L307
+
+## UI/Frame/MapLight.lua (259 lines)
+the map highlight (round 44 part 5, the user's picks, 22 Dec 2026; one look for every ping, 23 Dec 2026: docs/decisions/map-light.md). A person or a goal on the
+  page under the pointer lights up on the docked map: the rest of the map darker (a soft clear round it, UI/Frame/MapShade.lua), a...
+- **A place** L20: join L25, person L30, whom L39, goal L60, asked L72, Li.Place L83, Li.Opened L94
+- **What shows** L127: changed L133, Li.Forget L141, pointed L147, stay L164, Li.Sync L172, Li.Refresh L209, Li.Clear L219
+- **The pointer** L231: Li.Peek L236, Li.Unpeek L251

@@ -75,13 +75,13 @@ UI\Frame\MapDockWatch.lua
 UI\Frame\MapDockOnce.lua
 UI\Frame\MapDockSolid.lua
 UI\Frame\MapMarks.lua
-UI\Frame\MapPing.lua
-UI\Frame\MapPingParts.lua
 UI\Frame\MapDim.lua
 UI\Frame\MapClick.lua
 UI\Frame\MapShade.lua
+UI\Frame\MapRings.lua
 UI\Frame\MapLightParts.lua
 UI\Frame\MapSight.lua
+UI\Frame\MapLamp.lua
 UI\Frame\MapLight.lua
 UI\Frame\MapGo.lua
 UI\Frame\MapSmall.lua
@@ -134,6 +134,7 @@ UI\Drawer\Map\MapRules.lua
 UI\Drawer\Map\LightRules.lua
 UI\Drawer\Map\PlaceRules.lua
 UI\Drawer\Chain\ChainBeads.lua
+UI\Drawer\Map\RingRules.lua
 UI\Drawer\Chain\ChainHeads.lua
 UI\Drawer\Chain\ChainRows.lua
 UI\Drawer\Chain\ChainRender.lua

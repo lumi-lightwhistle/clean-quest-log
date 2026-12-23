@@ -38,6 +38,18 @@ function Li.ChainBox()
 	return W.x - m.x, W.x - m.x + W.w, W.y - m.y + W.h
 end
 
+-- The name of map ui, or nil; the world's as the path over the map has it (UI/Frame/MapPath.lua), not "Azeroth".
+function Li.MapName(ui)
+	local ok, info = false, nil
+	if C_Map and C_Map.GetMapInfo then
+		ok, info = pcall(C_Map.GetMapInfo, ui)
+	end
+	if not (ok and type(info) == "table") then
+		return nil
+	end
+	return info.mapType == 1 and (rawget(_G, "WORLD") or "World") or info.name -- Enum.UIMapType.World
+end
+
 ----------------------------------------
 -- What shows between them
 ----------------------------------------
@@ -66,6 +78,14 @@ function Li.InSight(p, shown)
 		end
 	end
 	return false
+end
+
+-- Whether a map would show place p: the docked one as it stands, else the small one (MapSmall.lua).
+function Li.Shows(p)
+	local D = ns.MapDock
+	local w = D.saved and D.Map()
+	return w and w:IsShown() and w:GetMapID() == p.ui and Li.InSight(p, true)
+		or L.mmBox.map ~= nil and ns.InMapMode() and ns.MapArt(p.ui) ~= nil
 end
 
 -- What hides place p from a click on it, its map shown or not: the user's own zoom or drag holds all of it out of view

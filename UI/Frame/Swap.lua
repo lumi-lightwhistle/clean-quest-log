@@ -78,7 +78,7 @@ function ns.ShutSwapWithWindow()
 end
 
 -- A pick (a list click, OpenQuest, the row menu): selects the quest and opens its page, in one draw; the
--- page opened: the tracker click's ping on the map (UI/Frame/MapPing.lua; the user, 16 Dec 2026). A search goes once the
+-- page opened: its places ringed on the map, as bright as it was (UI/Frame/MapGo.lua). A search goes once the
 -- page has the list's place (the user, 22 Dec 2026): after the pick, so the rows never change under the click, and with
 -- the motion on as it ends (SwapMotion.lua), so the list and the header fade as they stood.
 function ns.PickQuest(id, force)
@@ -88,7 +88,7 @@ function ns.PickQuest(id, force)
 	if moved and not ok then
 		ns.Relayout()
 	elseif moved then
-		ns.PulseQuest(id)
+		ns.LightQuest(id, true)
 	end
 	if not ns.SwapMoving() then
 		ns.DropSearch()

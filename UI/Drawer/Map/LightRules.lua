@@ -1,5 +1,6 @@
 -- Clean Quest Log: the map highlight's rules, pure, no frames (round 44 part 5, 22 Dec 2026, docs/decisions/map-light.md):
--- the darkness round what is lit (UI/Frame/MapShade.lua draws it), where its label stands, what it says.
+-- the darkness round what is lit (UI/Frame/MapShade.lua draws it), when the pointer lights a place, how long a click
+-- does, where the label stands, what it says. The rings round a goal's places: RingRules.lua.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -21,9 +22,8 @@ end
 -- The pieces that darken a w x h map but for the spots pts ({ x, y }, 0..100), as flat runs of 8 in out (kept by the
 -- caller, so none is made anew): x0, y0, x1, y1 and the share of the way from clear (0) to dark (1) at each corner, from
 -- -0.5 to 1.5: the art eases it (Media/ShadeRamp). S: `cell` its grid, clear within `inner` of a spot, dark from
--- `outer`; flip: the other way round, a light on the spots. What is wholly dark is joined to a few big pieces, what is
--- clear has none. Returns how many.
-function Logic.ShadeGrid(out, pts, w, h, S, flip)
+-- `outer`. What is wholly dark is joined to a few big pieces, what is clear has none. Returns how many.
+function Logic.ShadeGrid(out, pts, w, h, S)
 	local cell, inner, outer = S.cell, S.inner, S.outer
 	local nx, ny = ceil(w / cell), ceil(h / cell)
 	local row = nx + 1
@@ -36,14 +36,16 @@ function Logic.ShadeGrid(out, pts, w, h, S, flip)
 		for j = max(0, ceil((py - reach) / cell)), min(ny, floor((py + reach) / cell) + 1) do
 			local dy = min(j * cell, h) - py
 			for i = max(0, ceil((px - reach) / cell)), min(nx, floor((px + reach) / cell) + 1) do
-				local dx, at = min(i * cell, w) - px, j * row + i + 1
-				far[at] = min(far[at], dx * dx + dy * dy)
+				local dx, at = (i < nx and i * cell or w) - px, j * row + i + 1
+				local d = dx * dx + dy * dy
+				if d < far[at] then
+					far[at] = d
+				end
 			end
 		end
 	end
 	for i = 1, row * (ny + 1) do
-		local t = max(-0.5, min(1.5, (sqrt(far[i]) - inner) / (outer - inner)))
-		far[i] = flip and 1 - t or t
+		far[i] = max(-0.5, min(1.5, (sqrt(far[i]) - inner) / (outer - inner)))
 	end
 	local n, open = 0, nil -- open: the last row's one whole dark run, joined on while the next row has the same
 	for j = 0, ny - 1 do
@@ -76,6 +78,42 @@ function Logic.ShadeGrid(out, pts, w, h, S, flip)
 		open = runs == 1 and last or nil
 	end
 	return n
+end
+
+----------------------------------------
+-- The pointer's light, calm (the user, 23 Dec 2026: "the whole page blinks ... going from one to the other")
+----------------------------------------
+-- The place the pointer lights at `now`, or nil; H keeps it: { p (lit), want, at (what it rests on since, lit at), off (it
+-- goes at) }. at: the place it is on (nil: none). It must rest there T.first s, or T.rest once a place is lit (`lit`: a
+-- click's); the light stays T.hold s after the pointer left, so slipping off or over the gap between two lines changes
+-- nothing. busy: one place's light is still turning to another's; the next waits.
+function Logic.CalmLight(H, at, now, lit, busy, T)
+	if not at then
+		H.want = nil
+		H.off = H.p and (H.off or now + T.hold) or nil
+	elseif H.p and H.p.key == at.key then
+		H.p, H.want, H.off = at, nil, nil
+	else
+		if not (H.want and H.want.key == at.key) then
+			H.at = now + ((H.p or lit) and T.rest or T.first)
+		end
+		H.want, H.off = at, nil -- the last light holds until this one takes over
+		if now >= H.at and not busy then
+			H.p, H.want, H.off = at, nil, nil
+		end
+	end
+	if H.off and now >= H.off then
+		H.p, H.off = nil, nil
+	end
+	return H.p
+end
+
+-- How far a place's light has turned to the next's, u (0..1, slowly at both ends) of the way: how strong the last one's own
+-- marks are (gone half way), the new one's (from a third on), and the last one's darkness (d: how dark, 0..1) over the
+-- new one's at u: the map round both keeps as dark as it was.
+function Logic.Glide(t, d)
+	local u = t * t * (3 - 2 * t)
+	return u, max(0, 1 - 2 * u), max(0, (u - 0.3) / 0.7), (1 - (1 - d) / (1 - d * u)) / d
 end
 
 ----------------------------------------

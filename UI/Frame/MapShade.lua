@@ -1,4 +1,4 @@
--- Clean Quest Log: a soft shade over a map with clear holes round what is lit (or, flipped, a soft light on it), any
+-- Clean Quest Log: a soft shade over a map with clear holes round what is lit, any
 -- number of places, as one smooth sheet (round 44 part 5, 22 Dec 2026, docs/decisions/map-light.md). The client has no
 -- blur and at most three masks a texture, so the sheet is a grid (Logic.ShadeGrid): each piece a texture whose four
 -- corners read Media/ShadeRamp at that corner's darkness, straight between. Its pieces share their edges exactly and
@@ -42,11 +42,11 @@ end
 ----------------------------------------
 -- Drawing it
 ----------------------------------------
--- Laid over a w x h map drawn k times its size from the frame's top left, round pts ({ x, y }, 0..100); S, flip: as
+-- Laid over a w x h map drawn k times its size from the frame's top left, round pts ({ x, y }, 0..100); S: as
 -- Logic.ShadeGrid.
-function Shade:Draw(pts, w, h, k, S, flip)
+function Shade:Draw(pts, w, h, k, S)
 	local g = self.grid
-	local n = ns.Logic.ShadeGrid(g, pts, w, h, S, flip)
+	local n = ns.Logic.ShadeGrid(g, pts, w, h, S)
 	for i = 1, n do
 		local o = (i - 1) * 8
 		local t = self[i] or make(self, i)
