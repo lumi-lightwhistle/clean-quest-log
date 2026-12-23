@@ -68,7 +68,45 @@ local function frameBox(fr)
 	return { x = (l - f:GetLeft()) / L.k, y = (f:GetTop() - t) / L.k, w = (r - l) / L.k, h = (t - b) / L.k }
 end
 
+-- What Settings > Textures lights beyond the parts below: the two bars, the zone headings in view, the foot of the list and
+-- of the chain, the choices' box on the open quest.
+local function foot(b, h, tag)
+	return b and rect(b.x, b.y + b.h - h, b.w, h, tag)
+end
+
 local TARGET = {
+	title = function()
+		local T = L.tex.title
+		return rect(T.x, T.y, L.win.w - T.x - T.right, T.h, "Title bar", true)
+	end,
+	path = function()
+		return rect(L.sec.xl, L.head.y, L.sec.xr - L.sec.xl, L.head.cap, "Path and tabs", true)
+	end,
+	heads = function(page)
+		if page then
+			return boxOf(panelBox(), "Zone headings: in the list (Back shows it)")
+		end
+		for _, rows in ipairs({ F.listHeld and F.listHeld:IsVisible() and F.listHeld.rows or {}, F.rows }) do
+			for _, row in ipairs(rows) do
+				local b = row:IsVisible() and row.kind == "zone" and frameBox(row)
+				if b and b.y >= L.list.y and b.y + b.h <= L.list.y + L.list.h then
+					return boxOf(b, "Zone headings")
+				end
+			end
+		end
+		return boxOf(L.list, "Zone headings")
+	end,
+	listFoot = function(page)
+		if page then
+			return boxOf(panelBox(), "Foot of the list (Back shows it)")
+		end
+		return foot(L.list, L.foots.room, "Foot of the list")
+	end,
+	choose = function(page)
+		local b = page and ns.ChooseBox()
+		return b and boxOf(frameBox(b), "Reward choice box")
+			or boxOf(page and L.page or panelBox(), "On a quest that lets you pick a reward")
+	end,
 	frame = function()
 		return rect(0, 0, L.win.w, L.win.h, "The whole window")
 	end,
@@ -122,7 +160,8 @@ local function build()
 	F.optLight = light
 	light:SetFrameStrata("DIALOG")
 	light:EnableMouse(false)
-	K.Solid(light, "BACKGROUND", OC.accent, OC.litFill):SetAllPoints()
+	light.fill = K.Solid(light, "BACKGROUND", OC.accent, OC.litFill)
+	light.fill:SetAllPoints()
 	local e = O.lit.edge
 	local edges = {}
 	for i = 1, 4 do
@@ -142,8 +181,14 @@ local function build()
 	light:SetScale(f:GetScale())
 end
 
--- Lights the part of the log for key (nil: none). Only while the log shows.
-function ns.OptionsLight(key)
+function TARGET.chainFoot(page)
+	local b = ns.DrawerIsOpen() and L.wing or TARGET.chain(page) -- as high as its steps, when it is open
+	return b and foot(b, L.foots.room * L.tex.chain / L.tex.wide, "Foot of the chain")
+end
+
+-- Lights the part of the log for key (nil: none). Only while the log shows. bare: its edge alone, so the part's own shade
+-- shows as it is (Settings > Textures).
+function ns.OptionsLight(key, bare)
 	local f = ns.frame
 	local get = key and TARGET[key]
 	local b = get and f and f:IsVisible() and get(ns.SwapView and ns.SwapView() == "page")
@@ -156,6 +201,7 @@ function ns.OptionsLight(key)
 	if not light then
 		build()
 	end
+	light.fill:SetShown(not bare)
 	light:SetScale(f:GetScale())
 	light:ClearAllPoints()
 	light:SetPoint("TOPLEFT", f, "TOPLEFT", U(b.x), -U(b.y))

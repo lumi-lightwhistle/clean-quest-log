@@ -49,6 +49,7 @@ ns.OPTION_PAGES = {
 		} },
 	} },
 	K.ColoursPage(), -- UI/Options/OptionsColours.lua
+	K.TexturesPage(), -- UI/Options/OptionsTextures.lua
 	{ name = "Animation", note = "Motion in the window", group = "window", groups = {
 		{ t = "Opening a quest", rows = {
 			with({ kind = "choice", label = "Opening and going back",

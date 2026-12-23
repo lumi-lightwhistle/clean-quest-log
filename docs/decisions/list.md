@@ -123,10 +123,11 @@ end (the user: "Thin them out").
 ## Polish: air, a line, soft marks (22 Dec 2026, round 44 part 4)
 The approved playground (https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR, Iteration 8, "Open" list). Built in its sizes (`L.zone`, `L.quest`,
 `L.softBox`, `L.rowLight`; picture pixels / 1.8), its colours through the look (`Core/ColorsList.lua`):
-- A zone's heading 20 high with 6.7 over it, quests 18 (plus Quest spacing); room over the first row and under the last.
+- A zone's heading 20 high, 6.7 over it, 4.4 under, quests 18 (plus Quest spacing); room over the first row and under the last.
   The list scrolls by units, not rows (`S.listPos`; `Logic.RowTops`). Heading: soft arrow, name, a thin line, count.
 - This brings back a line and an end count, which the user had removed on 15 Dec: the newer approved picture wins.
-- The level has its own column, right-aligned, at 80 % (whole when it alone has the quest's colour).
+- The level at 80 % (whole when it alone has the quest's colour), then the title, flush after the icon (the user, 23 Dec;
+  it was a right-aligned column).
 - The soft tick box and arrow are our art (`make_art.py`), tinted by the look; the box's column is 4.9 from the row's end.
 My calls:
 - One warm light under every row, the whole band (the picture's is an inset patch), not the quest's hue; the picked

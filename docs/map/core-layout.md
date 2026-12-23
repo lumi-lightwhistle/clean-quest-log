@@ -7,14 +7,14 @@ the page's rewards in layout units (ns.Layout.rw): the medallions, the items' sl
   Core/Layout.lua; split off to keep each layout file under the size lint.
 - **The rewards (UI/Page/PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua)** L10
 
-## Core/Layout/List.lua (50 lines)
+## Core/Layout/List.lua (52 lines)
 the quest list's rows in layout units: a zone's heading, a quest's row, the soft box and arrow on them, the light under them. Part of ns.Layout, after
   Core/Layout.lua. The approved picture ("Quest log polish", round 44 part 4, 22 Dec 2026): docs/decisions/list.md.
 - **The room round the rows** L11
 - **A zone's heading** L18
-- **A quest's row** L28
-- **The soft box (UI/List/RowArt.lua)** L38
-- **The light under a row, the whole band edge to edge** L47
+- **A quest's row** L29
+- **The soft box (UI/List/RowArt.lua)** L40
+- **The light under a row, the whole band edge to edge** L49
 
 ## Core/Layout/Drawer.lua (96 lines)
 the quest chain's boxes in layout units: its header on the page and its panel over the map (the approved "Quest log polish" picture, round 44 part 2, 22 Dec
@@ -36,10 +36,17 @@ the parts over Map mode's map in layout units: the world path's arrows, the mark
 - **The world path's arrows over the map (UI/Frame/MapPath.lua; round 44 part 4,...** L11
 - **Map mode's marks (MM4)** L25
 
-## Core/Layout/Settings.lua (85 lines)
-the settings window's boxes in layout units (Clean Quest Tracker's own numbers, its UI/Options.lua, with a tighter side column so nine pages and a page's
-  section links fit the log's height), and the two settings that move the log's own boxes: the quest spacing (L.row.h) and the XP bar shown or...
-- **The settings window** L11
-- **Quest spacing (db.listGap)** L53: L.SetRowGap L57
-- **The XP bar off (db.xpShow false)** L62: L.CutFooter L67
-- **Your zone first's held panel (round 41, UI/List/ListHere.lua)** L79
+## Core/Layout/Settings.lua (113 lines)
+the settings window's boxes in layout units (Clean Quest Tracker's own numbers, its UI/Options.lua, with a tighter side column so nine pages and the Colours
+  page's four section links fit the log's height), and the two settings that move the log's own boxes: the quest spacing (L.row.h) and the XP...
+- **The settings window** L13
+- **Quest spacing (db.listGap)** L72: L.SetRowGap L76
+- **The XP bar off (db.xpShow false)** L81: L.CutFooter L86
+- **Your zone first** L98
+
+## Core/Layout/Textures.lua (61 lines)
+sizes of the window's textures (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md), as the approved page has them (its pixels, 1.8 a unit).
+  Rules: Core/TextureRules.lua; drawing: UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua and UI/List/HeadMap.lua. Part of ns.Layout.
+- **The panels' textures and the bars'** L10
+- **The art at a panel's foot** L33: shape L38
+- **A heading's slice of its zone's map** L48

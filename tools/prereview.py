@@ -510,8 +510,8 @@ def lua_block(code, opener):
 
 def saved_keys():
     """(keys, writes, accessors): the db / cdb fields Settings/Settings.lua stores a value in (a line that only clears
-    one doesn't count), with its PICKS and NUMS fields; the (file, line) of each key's writes; and the getter a PICKS or
-    NUMS field is read through ("ns.Name" or a local's name)."""
+    one doesn't count), with its PICKS and NUMS fields and Settings/Textures.lua's; the (file, line) of each key's
+    writes; and the getter a PICKS or NUMS field is read through ("ns.Name" or a local's name)."""
     src = Source(ROOT / "Settings" / "Settings.lua")
     keys, writes, accessors = {}, {}, {}
     lhs = re.compile(r"^[ \t]*((?:(?:ns\.)?c?db\.\w+\s*,\s*)*(?:ns\.)?c?db\.\w+)\s*=(?!=)(.*)$", re.M)
@@ -522,17 +522,19 @@ def saved_keys():
             writes.setdefault(key, set()).add((src.rel, line))
             if not clears:
                 keys.setdefault(key, (src.rel, line))
-    for opener in ("local PICKS = {", "ns.NUMS = {"):
-        for key in lua_block(src.code, opener):
-            keys.setdefault(key, (src.rel, src.line(src.code.find(opener))))
-    for m in re.finditer(r"(?:(ns\.\w+)|local\s+(\w+))\s*=\s*(?:getter|number)\(\"(\w+)\"\)", src.code):
-        accessors[m.group(3)] = (m.group(1) or m.group(2), src.line(m.start()))
+    for src in (src, Source(ROOT / "Settings" / "Textures.lua")):
+        for opener in ("local PICKS = {", "ns.NUMS = {", "local NUMS = {"):
+            for key in lua_block(src.code, opener):
+                keys.setdefault(key, (src.rel, src.line(src.code.find(opener))))
+        for m in re.finditer(r"(?:(ns\.\w+)|local\s+(\w+))\s*=\s*(?:getter|number)\(\"(\w+)\"\)", src.code):
+            accessors[m.group(3)] = (m.group(1) or m.group(2), src.line(m.start()), src.rel)
     return keys, writes, accessors
 
 
 def lint_savedkeys(addon):
     """Every key Settings/Settings.lua stores is read by some add-on code besides the lines that write it (its
-    defaults and clearing lines), directly or through its getter; every idea is read through ns.Idea("key")."""
+    defaults and clearing lines), directly, through its getter or by its name in a string (Logic.TEX_FIELDS, read by ns.Tex);
+    every idea is read through ns.Idea("key")."""
     keys, writes, accessors = saved_keys()
     settings = next(s for s in addon if s.rel == "Settings/Settings.lua")
     need, hits = set(), []
@@ -543,12 +545,14 @@ def lint_savedkeys(addon):
                 if (s.rel, s.line(m.start())) not in writes.get(key, ()):
                     read = True
         if key in accessors and not read:
-            name, at = accessors[key]
+            name, at, rel = accessors[key]
             if name.startswith("ns."):
-                read = any(s.line(m.start()) != at or s.rel != settings.rel for s in addon
+                read = any(s.line(m.start()) != at or s.rel != rel for s in addon
                            for m in re.finditer(r"(?<![\w.])%s\b|[\"']%s[\"']" % (re.escape(name), name[3:]), s.code))
             else:
                 read = len(re.findall(r"(?<![\w.])%s\b" % name, settings.code)) > 1
+        if not read:
+            read = any(re.search(r"[\"']%s[\"']" % key, s.code) for s in addon if not s.rel.startswith("Settings/"))
         if not read:
             need.add(key)
             if key not in SAVED_ALLOW:

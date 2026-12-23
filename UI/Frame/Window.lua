@@ -9,7 +9,7 @@ local U = ns.U
 ----------------------------------------
 -- Levels: window L; face L+10; every other child L+12 and up; the sections' seams L+20; the XP bar's top layer L+22;
 -- the NineSlice and its gild L+24, over all of that, so the inner art runs under the border (Blizzard's way of setting
--- a bar into a frame); what sits on the border over it at L+26 (the book's ring, its corner L+27, the title,
+-- a bar into a frame); the title bar's stone, inside its metal, L+25 (BarArt.lua); what sits on the border over it at L+26 (the book's ring, its corner L+27, the title,
 -- the title-bar buttons, the chrome, the toast); the popup L+30. Re-run whenever L changes.
 ----------------------------------------
 -- On the border, over the NineSlice: the template's frames and ours (F keys), those that exist.
@@ -46,6 +46,9 @@ function ns.ApplyLevels()
 	if F.seams then
 		special[F.seams] = true
 	end
+	if F.titleArt then
+		special[F.titleArt] = true
+	end
 	local over = overBorder(f)
 	for _, fr in ipairs(over) do
 		special[fr] = true
@@ -63,6 +66,9 @@ function ns.ApplyLevels()
 	end
 	if f.NineSlice then
 		ns.SetTreeLevel(f.NineSlice, base + 24)
+	end
+	if F.titleArt then
+		ns.SetTreeLevel(F.titleArt, base + 25)
 	end
 	for _, fr in ipairs(over) do
 		ns.SetTreeLevel(fr, base + 26)
@@ -355,6 +361,7 @@ function ns.BuildFrame()
 	ns.BuildFrameStone(f, face)
 	ns.BuildTitleBar(f, face)
 	ns.BuildFrameGild(f)
+	ns.BuildTitleArt(f) -- BarArt.lua
 	ns.BuildRing(f)
 	ns.BuildToast(f)
 	watchRaises(f)
@@ -366,6 +373,7 @@ end
 -- follow by themselves.
 function ns.PlaceTitleRow()
 	local f = ns.frame
+	ns.PlaceTitleArt()
 	if F.close then
 		ns.Place(F.close, f, L.close.x, L.close.y, L.close.w, L.close.h)
 	end

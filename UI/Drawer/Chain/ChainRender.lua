@@ -212,7 +212,8 @@ end
 -- The panel's render
 ----------------------------------------
 -- The panel for the chain: the view's content is laid out first, the box sized to it (as tall as its content, never past
--- the map; the Chain tab: the page's own box), then all is placed and drawn. The Rewards view never makes the panel
+-- the map, with room for a picture at its foot when one is picked, ns.ChainFootRoom; the Chain tab: the page's own box),
+-- then all is placed and drawn. The Rewards view never makes the panel
 -- shorter than the steps do.
 local function drawPanel(chain)
 	if L.MapChainBox(ns.MapChainPlace()).w ~= L.wing.w then
@@ -226,7 +227,7 @@ local function drawPanel(chain)
 		F.trayLift = 0
 		need = math.max(steps, K.HeadH() + K.DrawGains(chain))
 	end
-	if not ns.PlaceMapChain(need) then
+	if not ns.PlaceMapChain(need + ns.ChainFootRoom()) then
 		ns.PlacePane() -- the box stays: what is in it may still have moved (its foot, its view)
 	end
 	K.RenderTitle(chain)

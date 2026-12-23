@@ -1,13 +1,13 @@
 {
  "Login: load files + build every frame": {
-  "widget": 5730,
-  "api": 164,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 6165,
+  "api": 166,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 4070,
-  "api": 452,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 4297,
+  "api": 463,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Idle 1 s, window closed": {
   "widget": 0,
@@ -57,14 +57,14 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 1409,
-  "api": 157,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 1509,
+  "api": 168,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 907,
-  "api": 49,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 930,
+  "api": 55,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
   "widget": 34,
@@ -97,8 +97,9 @@
   "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
  },
  "Wheel one notch on the list (+0.25 s glide)": {
-  "widget": 253,
-  "api": 3
+  "widget": 270,
+  "api": 5,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Wheel one notch on the page (+0.25 s glide)": {
   "widget": 24,
@@ -115,9 +116,9 @@
   "raised": "21 Dec 2026: the list down to the footer with no quest open (round 39): 26 rows drawn, not 24"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 1385,
-  "api": 44,
-  "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
+  "widget": 1465,
+  "api": 45,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Chain: shut it (the page's line, the menu)": {
   "widget": 418,
@@ -134,14 +135,14 @@
   "api": 0
  },
  "Relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 715,
-  "api": 21,
-  "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
+  "widget": 763,
+  "api": 22,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Relayout 10 times (10 frames)": {
-  "widget": 7150,
-  "api": 210,
-  "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
+  "widget": 7630,
+  "api": 220,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Hover the XP bar 1 s (XPTips owner)": {
   "widget": 59,
@@ -153,8 +154,9 @@
   "api": 0
  },
  "Open the settings window, first time": {
-  "widget": 1056,
-  "api": 33
+  "widget": 1123,
+  "api": 36,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Close the settings window": {
   "widget": 14,
@@ -162,16 +164,18 @@
   "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Open the settings window again": {
-  "widget": 112,
-  "api": 1
+  "widget": 125,
+  "api": 1,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Settings: the Quest page, first visit": {
   "widget": 390,
   "api": 13
  },
  "Settings: the Quest page again": {
-  "widget": 66,
-  "api": 1
+  "widget": 76,
+  "api": 1,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Close the settings window again": {
   "widget": 17,
@@ -184,9 +188,9 @@
   "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "OpenQuest from the closed window (another quest)": {
-  "widget": 734,
-  "api": 27,
-  "raised": "17 Dec 2026: 17 Dec 2026: the Back bar's first build also makes the Auto-open chains tick box and the first-time help tip (once; their atlases read once)"
+  "widget": 812,
+  "api": 28,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Close the window (after OpenQuest)": {
   "widget": 25,
@@ -194,14 +198,14 @@
   "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Map: login": {
-  "widget": 5732,
-  "api": 168,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 6185,
+  "api": 171,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: warm-up after login": {
-  "widget": 4066,
-  "api": 449,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 4293,
+  "api": 460,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
   "widget": 1386,
@@ -214,18 +218,18 @@
   "raised": "22 Dec 2026: round 44 part 4: each frame asks whether the pointer is on the path over the docked map (docs/decisions/header.md)"
  },
  "Map: select another quest (the map follows)": {
-  "widget": 1402,
-  "api": 160,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 1503,
+  "api": 172,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 276,
-  "api": 8,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 320,
+  "api": 9,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: close the window": {
   "widget": 40,
-  "api": 4,
+  "api": 3,
   "raised": "22 Dec 2026: round 44 part 4: each menu's click area on the docked map's path given back, once per close (docs/decisions/header.md)"
  },
  "Map: open again (the map docks again)": {
@@ -234,8 +238,8 @@
   "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1613,
-  "api": 85,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 1672,
+  "api": 92,
+  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  }
 }

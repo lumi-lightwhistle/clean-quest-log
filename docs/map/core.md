@@ -48,15 +48,15 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **(top)** L1: hex L7
 - **Shared** L13
 - **Frame** L24
-- **Header** L41
-- **List** L60
-- **Page** L82
-- **Footer** L114
-- **The quest chain** L138
-- **Drawer** L191
-- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L196
-- **Popups** L229
-- **The settings window (UI/Options/)** L234
+- **Header** L42
+- **List** L61
+- **Page** L78
+- **Footer** L110
+- **The quest chain** L134
+- **Drawer** L187
+- **Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)** L192
+- **Popups** L225
+- **The settings window (UI/Options/)** L230
 
 ## Core/ColorsRewards.lua (43 lines)
 the page's rewards in colour (part of ns.C, after Core/Colors.lua; split off to keep each file under the size lint): on the parchment, on the plate they stand
@@ -117,6 +117,14 @@ what a player's picks (Core/LookRules.lua) make of every colour in ns.C (Logic.L
   L180, FOLLOW.done L184, FOLLOW.link L195, FOLLOW.heads L206, walk L214, Logic.LOOK_JOBS (= JOBS) L225, Logic.LookColors L229
 - **The game's own art in the picked colours** L245: times L247, upTo L252, rest L258, Logic.LookArt L266
 - **Quest names (the "names" part)** L303: Logic.DifficultyTone L310, Logic.QuestTone L324
+
+## Core/TextureRules.lua (129 lines)
+the window's textures, pure (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): what each part of the window can wear, the saved fields each
+  part's picks are kept in, and the colours a texture is drawn in, all made from the look's panel colour and its gold. Sizes:...
+- **What there is to pick, in the settings page's order** L10
+- **Each part's saved fields** L22: Logic.TexField L40, Logic.TexDraws L50, Logic.TexDark L55
+- **The colours** L60: blend L62, Logic.TexTones L69, Logic.TileTint L87
+- **The art at a panel's foot** L98: Logic.FootTones L111
 
 ## Core/Paint.lua (136 lines)
 wearing a look (Settings > Colours; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md). ns.WearLook puts the picks' colours into ns.C's own

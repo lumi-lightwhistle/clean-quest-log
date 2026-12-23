@@ -323,9 +323,21 @@ T.test("zone headers: the arrow, the name, a thin line, the count at the row's e
 	local disc = T.box(ns, q.poiDisc, q)
 	T.near(disc.x + disc.w / 2, L.quest.padL + L.quest.ready.w / 2, 0.01)
 	T.ok(disc.x + disc.w / 2 > fold.x + fold.w / 2 and disc.x + disc.w / 2 < name.x, "a quest's icon further in than its zone's arrow")
-	local level = T.box(ns, q.level, q)
-	T.near(level.x + level.w, L.quest.level.r, 0.01, "its level's column")
-	T.near(T.box(ns, q.title, q).x, L.quest.x, 0.01, "its title's")
+end)
+
+-- The user, 23 Dec 2026: "dungeons ... and group quests, they're all flush ... That's the way all of them should be."
+T.test("every quest's level starts right after its icon and its title right after that, with a letter or not", function()
+	local ns = open()
+	local V, seen = ns.Layout.quest.level, {}
+	for _, q in ipairs(quests(ns)) do
+		local level, title = T.box(ns, q.level, q), T.box(ns, q.title, q)
+		local text = q.level:GetText()
+		seen[text:find("%a%]$") and "letter" or text:find("%+%]$") and "group" or "plain"] = true
+		T.near(level.x, V.x, 0.01, text .. ": the level at the same place")
+		T.near(level.w, q.level:GetStringWidth() / ns.Layout.k, 0.01, text .. ": as wide as its text")
+		T.near(title.x - (level.x + level.w), V.gap, 0.01, text .. ": the same gap to its title")
+	end
+	T.ok(seen.letter and seen.plain, "dungeon and plain quests both in view")
 end)
 
 -- The arrow: down while its zone is open, right while shut; it turns only on the heading you click.

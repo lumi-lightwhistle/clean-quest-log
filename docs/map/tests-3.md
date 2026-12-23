@@ -19,11 +19,11 @@ combatclose: the log closed in a fight (the user, 22 Dec 2026: "Closes fully", d
 - L331 our open's map arriving in a fight after the window shut again: never in view, shut when it ends
 - L356 opened in a fight and closed in it, the map never joined: the window alone comes and goes
 
-### tests/test_cover.lua (239 lines, 2 tests)
-cover: every pair of values of every setting (the picks and sliders of Settings/Settings.lua, each idea on or off, Questie there or not) in a few rows that
-  tools/make_cover.py writes below; each row goes through one session as a user would: open, another quest, the game's events, the wheel, a...
-- L184 [built] ("settings cover
-- L199 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
+### tests/test_cover.lua (456 lines, 2 tests)
+cover: every pair of values of every setting (the picks and sliders of Settings/, each idea on or off, Questie there or not) in a few rows that
+  tools/make_cover.py writes below; each row goes through one session as a user would: open, another quest, the game's events, the wheel, a search, a...
+- L401 [built] ("settings cover
+- L416 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
 
 ### tests/test_details.lua (800 lines, 28 tests)
 details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the
@@ -97,7 +97,7 @@ errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.Cal
 - L672 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
 - L700 a build that failed at login: the check lists its error under the window's line
 
-### tests/test_focus.lua (419 lines, 12 tests)
+### tests/test_focus.lua (431 lines, 13 tests)
 focus: the list's quest icon and tick box (UI/List/RowFocus.lua), as Blizzard's own log row: the icon on every quest, the same tracked or not, lit for the
   game's focused (super-tracked) quest; its click as the game's quest icon click (focus, tracking first; shift untracks; again stops), the...
 - L62 every quest row: the game's quest icon in the slot, the same tracked or not; the tick box ticked when tracked
@@ -110,8 +110,9 @@ focus: the list's quest icon and tick box (UI/List/RowFocus.lua), as Blizzard's 
 - L248 geometry: the box ends the row at padR, the chain 4 before it, the title's room 4 before the chain
 - L278 our own focus change is read at once, before the game's event (the icon's tooltip after a click)
 - L293 zone headers: the arrow, the name, a thin line, the count at the row's end; quest icons under the arrow
-- L332 a zone's arrow turns as its heading is clicked, and only then
-- L389 one read of the game's focus (ns.SuperTracked): the list keeps it until SUPER_TRACKING_CHANGED
+- L329 every quest's level starts right after its icon and its title right after that, with a letter or not
+- L344 a zone's arrow turns as its heading is clicked, and only then
+- L401 one read of the game's focus (ns.SuperTracked): the list keeps it until SUPER_TRACKING_CHANGED
 
 ### tests/test_gate.lua (241 lines, 8 tests)
 gate: the model is rebuilt only when it changes (an event that changes nothing keeps it and draws nothing); XP alone moves the bar and the tray, a level change

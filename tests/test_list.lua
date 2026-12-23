@@ -173,13 +173,14 @@ T.test("moves, where each row lies, the first in view, and the reveal", function
 	T.eq(L.Move(rows, order[1], -1), order[1], "clamped at the top")
 	T.eq(L.Move(rows, order[1], 1), order[2])
 	T.eq(L.Move(rows, order[#order], 1), order[#order], "clamped at the end")
-	-- a zone's heading 20 high with 6 over it, a quest's row 18, 8 over the first
-	local G, z, q = { h = 20, above = 6 }, { kind = "zone" }, { kind = "quest" }
+	-- a zone's heading 20 high with 6 over it and 4 under it, a quest's row 18, 8 over the first
+	local G, z, q = { h = 20, above = 6, below = 4 }, { kind = "zone" }, { kind = "quest" }
 	local tops, foot = L.RowTops({ z, q, q, z, q, { kind = "none" } }, G, 18, 8, 0, 0)
-	T.same(tops, { 8, 28, 46, 70, 90, 108 }, "room over every heading but the first")
-	T.eq(foot, 126, "the last one's end")
+	T.same(tops, { 8, 32, 50, 74, 98, 116 }, "room over every heading but the first, and under each")
+	T.eq(foot, 134, "the last one's end")
 	tops = L.RowTops({ z, q, z, q }, G, 18, 8, 2, 3)
-	T.same(tops, { 8, 28, 49, 69 }, "after your zone's block, its line's own room instead")
+	T.same(tops, { 8, 32, 53, 77 }, "after your zone's block, its line's own room instead")
+	T.same(L.RowTops({ z, z, q }, G, 18, 8, 0, 0), { 8, 34, 58 }, "a folded zone: only the next one's room")
 	T.same({ L.RowTops({}, G, 18, 8, 0, 0) }, { {}, 8 }, "no rows")
 	T.eq(L.FirstRow({}, 0), 1, "no rows: the first")
 	T.eq(L.FirstRow({ 8, 28, 46 }, 0), 1, "over the first: the first")
@@ -729,7 +730,9 @@ T.test("the list's foot fades while more rows lie below; none at its end or when
 	local F, L, K = ns.F, ns.Layout, ns.ListKit
 	local fr = F.listFade
 	local function sized(h)
-		L.ls.h = h
+		L.list.h, L.ls.h = h + L.list.h - L.ls.h, h
+		ns.PlaceBox(F.list, ns.frame, L.list)
+		ns.PlaceSurface(F.listSurf, L.list.w, L.list.h)
 		ns.Place(F.listArea, ns.frame, L.ls.x, L.ls.y, L.ls.w, L.ls.h)
 		ns.DrawRows()
 	end
@@ -741,14 +744,15 @@ T.test("the list's foot fades while more rows lie below; none at its end or when
 	T.ok(fr:IsShown(), "more rows below")
 	T.eq(up:IsShown(), false, "at the top: nothing above, no top fade")
 	local l, _, r, b = WOW.AbsRect(fr)
-	local al, _, _, ab = WOW.AbsRect(F.listArea)
-	T.near(b, ab - ns.U(1), 0.01, "a unit past the area's clip: no bright pixel row left under it")
-	local _, _, _, pb = WOW.AbsRect(F.list)
-	T.ok(b >= pb, "inside the list's pane")
-	T.near(fr.foot.top:GetHeight(), ns.U(2), 0.01, "solid at the area's edge")
-	T.near(l, al, 0.01, "from its left")
-	T.near(r - l, ns.U(L.row.wScroll), 0.01, "as wide as the rows: short of the bar's lane")
-	T.near(fr:GetHeight(), ns.U(2 * L.row.h), 0.01, "two rows high")
+	local _, _, _, ab = WOW.AbsRect(F.listArea)
+	local pl, _, pr, pb = WOW.AbsRect(F.list)
+	T.near(b, pb, 0.01, "past the area's clip to the pane's foot: no bright pixel row left under it")
+	local _, st = WOW.AbsRect(fr.foot.top)
+	T.near(st, ab + ns.U(1), 0.01, "solid from a unit inside the area's edge")
+	T.near(l, pl, 0.01, "from the pane's left")
+	T.near(r, pr, 0.01, "to its right: over the sides of your zone's card too")
+	T.near(fr.tex.top:GetHeight(), ns.U(2 * L.row.h - 2), 0.01, "two rows high")
+	T.ok(F.listThumb:GetParent():GetFrameLevel() > fr:GetFrameLevel(), "the bar over it")
 	for _, row in ipairs(F.rows) do
 		T.ok(fr:GetFrameLevel() > (row.box or row):GetFrameLevel() and fr:GetFrameLevel() > (row.poi or row):GetFrameLevel(),
 			"over the rows and their buttons")
@@ -769,11 +773,11 @@ T.test("the list's foot fades while more rows lie below; none at its end or when
 	T.eq(fr:GetAlpha(), 1, "a whole row from the end: full, the cut row hidden")
 	local _, ut = WOW.AbsRect(up)
 	local _, at = WOW.AbsRect(F.listArea)
-	T.near(ut, at + ns.U(1), 0.01, "the top fade a unit past the area's clip")
 	local _, pt = WOW.AbsRect(F.list)
-	T.ok(ut <= pt, "inside the list's pane")
-	T.near(up:GetHeight(), ns.U(2 * L.row.h), 0.01, "as high as the foot's")
-	T.near(up.foot.top:GetHeight(), ns.U(2), 0.01)
+	T.near(ut, pt, 0.01, "the top fade from the pane's top")
+	T.ok(pt > at, "past the area's clip")
+	T.near(up.tex.top:GetHeight(), ns.U(2 * L.row.h - 2), 0.01, "as high as the foot's")
+	T.near(up.foot.top:GetHeight(), ns.U(L.ls.y - L.list.y + 1), 0.01, "solid to a unit inside the area's edge")
 	T.ok(not up:IsMouseEnabled(), "clicks go through")
 	-- each a slice of the list's own surface (UI/Frame/Surface.lua; round 44): the same colour at the same height, clear
 	-- toward the rows. SetGradient keeps (orientation, foot, top).
@@ -791,7 +795,7 @@ T.test("the list's foot fades while more rows lie below; none at its end or when
 	g = fr.tex.top._calls.SetGradient
 	T.near(g[3].r, at2(y1 + 1 - 2 * L.row.h), 1e-6, "the foot's fade: the list's colour at its top")
 	T.near(g[2].r, at2(y1 - 1), 1e-6, "and at its foot, on the solid end")
-	T.near(fr.foot.top._calls.SetGradient[2].r, at2(y1 + 1), 1e-6, "the solid end, a unit past the area")
+	T.near(fr.foot.top._calls.SetGradient[2].r, at2(L.list.h), 1e-6, "the solid end, to the pane's foot")
 	T.near(fr.tex.left._calls.SetTexCoord[1], (L.ls.x - L.list.x) / L.surf.edgeW, 1e-6, "the side's shade as deep there")
 end)
 

@@ -102,7 +102,7 @@ whichever looks best", the contents centred in each.
 
 ## The search glass smaller; your zone's switch (21 Dec 2026, round 41)
 The user: "can you make the search icon in that header a bit smaller?" The glass 15 (was 18). Between Ready and the fold
-button, the arrow switch for your zone first: `zone-first.md`.
+button, the map pin button for your zone first: `zone-first.md`.
 
 ## The search clears itself (22 Dec 2026)
 The user: "clear the search bar whenever we close the quest log. Or whenever a user clicks into a quest or comes out of a

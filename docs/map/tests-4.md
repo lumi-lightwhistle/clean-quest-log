@@ -10,18 +10,21 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L481 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L503 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_here.lua (266 lines, 9 tests)
+### tests/test_here.lua (439 lines, 12 tests)
 here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the zone the player stands in, as the game names it (never the docked map's), goes
-  first, town before zone, held as a panel at the list's top while the rest scrolls under it; a place with no quests says so; search and...
-- L33 the order: the headings where you stand first, town before zone, the rest in the log's order
-- L63 no quests where you stand: its heading says so, not while searching or on Ready
-- L86 in the window: your zone held at the top, its name gold, 'You are here'; the rest scrolls under it
-- L125 crossing into another zone with the window open: the list moves at once; shut, at the next opening
-- L138 too tall to hold: your zone goes first and scrolls with the rest
-- L162 a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it
-- L190 the settings: both off by default (the log's order, nothing held); on, your zone first; off again, at once
-- L208 stickied at top, off: no panel; your zone is the list's first block, its wash and line scroll with it
-- L249 the header's switch: the map's arrow between Ready and the fold button; a click turns your zone first off and on
+  first, town before zone, held as a panel at the list's top while the rest scrolls under it; a place with nothing to list says so, on...
+- L43 the order: the headings where you stand first, town before zone, the rest in the log's order
+- L73 no quests where you stand: its heading says so, on Ready too, not while searching
+- L100 on Ready, none of yours ready: the card stays, with how many are in progress; nothing ready at all says that
+- L140 in the window, on Ready with nothing ready here: the card held or scrolling, its line whole; the pin takes it away
+- L165 in the window: your zone held at the top, its name gold, 'You are here'; the rest scrolls under it
+- L224 your card's first heading and its folded last fill it: their maps cut to its round corners, no lines of their own
+- L277 crossing into another zone with the window open: the list moves at once; shut, at the next opening
+- L290 too tall to hold: your zone goes first and scrolls with the rest
+- L320 a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it
+- L349 the settings: both off by default (the log's order, nothing held); on, your zone first; off again, at once
+- L367 stickied at top, off: no panel; your zone is the list's first block, its card scrolls with it
+- L407 the header's button: the map pin between Ready and the fold button; a click turns your zone first off and on
 
 ### tests/test_ideas.lua (366 lines, 10 tests)
 ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the toolbar

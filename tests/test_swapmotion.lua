@@ -225,16 +225,16 @@ T.test("the press: a row's title 1 unit in and its tint squeezed, given back off
 	local ns = open()
 	local F, k = ns.F, ns.Layout.k
 	local row = otherRow(ns)
-	local _, _, _, x0, y0 = row.title:GetPoint(1)
+	local _, _, _, x0, y0 = row.level:GetPoint(1)
 	WOW.mouseOver[row] = true
 	WOW.RunScript(row, "OnMouseDown", "LeftButton")
-	local _, _, _, x1, y1 = row.title:GetPoint(1)
+	local _, _, _, x1, y1 = row.level:GetPoint(1)
 	T.near((x1 - x0) / k, 1, TOL, "title right")
 	T.near((y0 - y1) / k, 1, TOL, "title down")
 	T.ok(row.hover.squeeze and row.hover.squeeze.hold:IsPlaying() and not row.squeeze, "the tint squeezed, not the text")
 	WOW.mouseOver[row] = nil
 	WOW.RunScript(row, "OnLeave")
-	local _, _, _, x2 = row.title:GetPoint(1)
+	local _, _, _, x2 = row.level:GetPoint(1)
 	T.near(x2, x0, TOL, "slid off: the title back")
 	T.ok(not row.hover.squeeze.hold:IsPlaying() and row.hover.squeeze.give:IsPlaying(), "slid off: the squeeze given back")
 	WOW.RunScript(row, "OnMouseUp", "LeftButton")
@@ -248,7 +248,7 @@ T.test("the press: a row's title 1 unit in and its tint squeezed, given back off
 	T.ok(row.hover.squeeze.hold:IsPlaying(), "the press leaves with the list")
 	WOW.Advance(0.3)
 	T.ok(not row.hover.squeeze.hold:IsPlaying(), "let go once the list has gone")
-	local _, _, _, x3 = row.title:GetPoint(1)
+	local _, _, _, x3 = row.level:GetPoint(1)
 	T.near(x3, x0, TOL)
 	-- the right button on the page: squeezed with Back pressed; let go off the page: given back
 	WOW.RunScript(F.page, "OnMouseDown", "RightButton")
@@ -311,7 +311,7 @@ T.test("the press: a row's title 1 unit in and its tint squeezed, given back off
 	ns.SetSwapMotion("instant")
 	WOW.mouseOver[row] = true
 	WOW.RunScript(row, "OnMouseDown", "LeftButton")
-	local _, _, _, x4 = row.title:GetPoint(1)
+	local _, _, _, x4 = row.level:GetPoint(1)
 	T.near(x4, x0, TOL, "instant: no press")
 	WOW.mouseOver[row] = nil
 end)
@@ -366,7 +366,7 @@ T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops
 	local ns = open()
 	local k, P = ns.Layout.k, ns.Layout.rowLight.press
 	local row = otherRow(ns)
-	local _, _, _, x0, y0 = row.title:GetPoint(1)
+	local _, _, _, x0, y0 = row.level:GetPoint(1)
 	WOW.mouseOver[row] = true
 	WOW.RunScript(row, "OnEnter")
 	WOW.RunScript(row, "OnMouseDown", "LeftButton")
@@ -374,10 +374,10 @@ T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops
 	local g = row.hover._calls.SetGradient
 	T.ok(row.hover:IsShown() and g and math.abs(g[3].a - P[1]) < 1e-6, "still the press's deeper tint")
 	T.ok(row.hover.squeeze.hold:IsPlaying(), "still squeezed")
-	local _, _, _, x1 = row.title:GetPoint(1)
+	local _, _, _, x1 = row.level:GetPoint(1)
 	T.near((x1 - x0) / k, 1, TOL, "the title still in")
 	ns.Hide() -- the button still down: the client sends the row no mouse-up
-	local _, _, _, x2, y2 = row.title:GetPoint(1)
+	local _, _, _, x2, y2 = row.level:GetPoint(1)
 	T.near(x2, x0, TOL, "hidden: the title back")
 	T.near(y2, y0, TOL)
 	T.ok(not row.hover.squeeze.hold:IsPlaying(), "hidden: the squeeze let go")
@@ -386,7 +386,7 @@ T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops
 	ns.Show()
 	WOW.RunTimers()
 	T.eq(row.hover:IsShown(), false, "shown again: no tint left")
-	local _, _, _, x3 = row.title:GetPoint(1)
+	local _, _, _, x3 = row.level:GetPoint(1)
 	T.near(x3, x0, TOL, "shown again: the title where it belongs")
 end)
 
@@ -416,9 +416,9 @@ T.test("the press and the party pill: let go where it began, the click follows; 
 	local row = otherRow(ns)
 	local pill = row.pill
 	T.ok(pill and pill:IsShown(), "a pill")
-	local _, _, _, x0 = row.title:GetPoint(1)
+	local _, _, _, x0 = row.level:GetPoint(1)
 	local function titleX()
-		return (select(4, row.title:GetPoint(1)))
+		return (select(4, row.level:GetPoint(1)))
 	end
 	-- pressed on the pill, let go on the row's body: no click comes (the game's), so given back
 	WOW.mouseOver[row], WOW.mouseOver[pill] = true, true

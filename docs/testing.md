@@ -60,7 +60,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | keys | the L key, bindings across combat, Esc order, arrows |
 | layout | `Core/Layout.lua`'s boxes after login against the mock's (Map mode's moves: mapmode) |
 | list, here | search, All, counts, empty and no-match rows, closed zones, Ready; zone first |
-| colours | the looks: rules, saving, a live change; the Colours page |
+| colours, textures | looks, textures: rules, live changes, Settings |
 | looks | old saves; rewards pinned or not |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |
 | mapmode, combatclose | boxes, window, note, side, max, saved, dock, combat, lock |

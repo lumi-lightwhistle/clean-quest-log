@@ -7,7 +7,7 @@ local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local K = ns.PageKit
-local floor, ceil = math.floor, math.ceil
+local floor, ceil, min = math.floor, math.ceil, math.min
 
 local U = ns.U
 local RW = L.rw
@@ -201,9 +201,16 @@ function K.RwChoose(ctx, choices)
 	return ctx.e.some or "Choose 1 of " .. #choices
 end
 
--- The box, drawn on the block itself: under the slots, which are frames of their own.
+-- The box, drawn on the block itself: under the slots, which are frames of their own. As strong as picked (Settings >
+-- Textures > "Choose 1 of 2" box): 100 is its own colours' strength (C.rwGroup).
+local boxes = {}
+
 function K.MAKE.groups(content)
 	local g = { back = ns.Round(content, "BACKGROUND", 1), rim = ns.Round(content, "BACKGROUND", 2, "BadgePillEdge") }
+	boxes[#boxes + 1] = g
+	local function strong(a)
+		return min(1, a * ns.Tex("choose", "strong") / 100)
+	end
 	ns.Paint(function()
 		ns.ShadeRound(g.back, function(at)
 			local on = g.lite and C.rwGroup or C.rwGroupInk
@@ -211,18 +218,46 @@ function K.MAKE.groups(content)
 			local function mix(i)
 				return a[i] + (b[i] - a[i]) * at
 			end
-			return mix(1), mix(2), mix(3), mix(4)
+			return mix(1), mix(2), mix(3), strong(mix(4))
 		end)
 		ns.ShadeRound(g.rim, function(at)
 			local c = (g.lite and C.rwGroup or C.rwGroupInk).edge
-			return c[1], c[2], c[3], at == 0 and c[4] * G.lit or c[4] -- a little light along its top
+			return c[1], c[2], c[3], strong(at == 0 and c[4] * G.lit or c[4]) -- a little light along its top
 		end)
 	end)
 	function g:Hide()
 		ns.HideRound(self.back)
 		ns.HideRound(self.rim)
+		if self.span then
+			self.span:Hide()
+		end
 	end
 	return g
+end
+
+-- The box on `on`, as on the dark plate, for a settings picture: its `back` and `rim` placed by its owner (ns.PlaceRound).
+function ns.ChooseBoxPicture(on)
+	local g = K.MAKE.groups(on)
+	g.lite = true
+	return g
+end
+
+-- The box on the page shown, as a texture that spans it (its light: UI/Options/OptionsDock.lua), or nil.
+function ns.ChooseBox()
+	for _, g in ipairs(boxes) do
+		if g.span and g.span:IsVisible() then
+			return g.span
+		end
+	end
+	return nil
+end
+
+-- Another strength picked (Settings/Textures.lua).
+function ns.RenderChooseBox()
+	for _, g in ipairs(boxes) do
+		ns.ShadeRound(g.back)
+		ns.ShadeRound(g.rim)
+	end
 end
 
 local function groupH(n)
@@ -235,6 +270,9 @@ local function group(ctx, top, choices)
 	g.lite = ctx.lite
 	ns.PlaceRound(g.back, ctx.content, ctx.x0, top, ctx.W, h, G.round)
 	ns.PlaceRound(g.rim, ctx.content, ctx.x0, top, ctx.W, h, G.round)
+	g.span = g.span or CreateFrame("Frame", nil, ctx.content)
+	ns.Place(g.span, ctx.content, ctx.x0, top, ctx.W, h)
+	g.span:Show()
 	local x, y = ctx.x0 + G.side, top + G.top
 	y = y + label(ctx, x, y, K.RwChoose(ctx, choices)) + LB.mb
 	slots(ctx, x, y, ctx.W - 2 * G.side, choices, 2, G.gx)

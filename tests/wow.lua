@@ -1715,6 +1715,16 @@ end
 function C_Map.GetMapInfo(id)
 	return WOW.mapInfo and WOW.mapInfo[id]
 end
+-- The maps under `id` of type `kind`, whatever their depth: every one in WOW.mapInfo that says it is one (mapType).
+function C_Map.GetMapChildrenInfo(id, kind)
+	local out = {}
+	for ui, m in pairs(WOW.mapInfo or {}) do
+		if m.mapType == kind then
+			out[#out + 1] = { mapID = ui, name = m.name, mapType = kind, parentMapID = id }
+		end
+	end
+	return out
+end
 -- The map's art (UI/Frame/MapPlace.lua) and the player's map.
 function C_Map.GetMapArtLayers(id)
 	local a = WOW.mapArt[id]

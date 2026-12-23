@@ -76,7 +76,7 @@ local function makeRow(area)
 	row.count:SetPoint("RIGHT", row, "RIGHT", -U(L.zone.padR), 0)
 	K.MakeHeading(row) -- its arrow, and the line from the name to the count
 	-- quest row parts: the left slot holds the game's quest icon, the row's end its tick box (UI/List/RowFocus.lua), the
-	-- level its own column between the icon and the title; the chain icon sits before the box; a complete quest shows by
+	-- level right after the icon and the title right after that; the chain icon sits before the box; a complete quest shows by
 	-- its title's colour
 	local Q = L.quest
 	row.chain = row:CreateTexture(nil, "ARTWORK")
@@ -84,10 +84,9 @@ local function makeRow(area)
 	ns.PaintGold(row.chain)
 	row.chain:SetSize(U(Q.chain), U(Q.chain))
 	row.title = ns.Text(row, L.row.font)
-	row.title:SetPoint("LEFT", row, "LEFT", U(Q.x), 0)
 	row.level = ns.Text(row, L.row.font)
-	row.level:SetJustifyH("RIGHT")
-	row.level:SetPoint("RIGHT", row.title, "LEFT", U(Q.level.r - Q.x), 0) -- the title's: a press sinks both
+	row.level:SetPoint("LEFT", row, "LEFT", U(Q.level.x), 0) -- a press sinks it, and the title with it (RowInput.lua)
+	row.title:SetPoint("LEFT", row.level, "RIGHT", U(Q.level.gap), 0)
 	row.tag = ns.Text(row, L.row.font)
 	row.tag:SetPoint("LEFT", row.title, "RIGHT", 0, 0)
 	row.types = {}
@@ -128,6 +127,9 @@ local function showParts(row, kind)
 	row.level:SetShown(quest)
 	row.right:SetShown(quest)
 	row.none:SetShown(kind == "none")
+	if not zone then
+		K.FillMap(row, nil) -- a heading's slice of its map (HeadMap.lua)
+	end
 	if not quest then -- every quest part, whatever the row was: nothing of an earlier kind can stay shown
 		row.chain:Hide()
 		row.tag:Hide()
@@ -166,8 +168,12 @@ end
 -- The title's width: whole, or cut with "..." to the `room` (units) the row's right parts leave.
 local function fitTitle(row, name, tag, room)
 	local tagW = tag ~= "" and row.tag:GetStringWidth() / L.k or 0
-	local avail = max(0, room - L.quest.x - tagW)
+	local V, room = L.quest.level, room - tagW
+	local avail = room - L.quest.x
 	local natural = textW(row.title)
+	if natural > avail then -- the level measured only when it matters: one shorter than the widest leaves more
+		avail = max(0, room - V.x - textW(row.level) - V.gap)
+	end
 	row.cut = natural > avail + 0.5 -- cut: the full name shows on hover
 	if row.cut then
 		cutName(row.title, name, avail)
@@ -236,7 +242,7 @@ K.MemoSame = memoSame
 -- The record, the selection, the focus, the settings, the width, the scale and the party pill's count and names.
 local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "k", "isF", "party" }
 
--- One quest row: the quest icon, the level ("[59D]", its column's end), the title (cut with "..."; a ready quest's
+-- One quest row: the quest icon, the level ("[59D]"), the title (cut with "..."; a ready quest's
 -- " (Complete)" after it, always whole), then from the right: the tick box, the right text, the type icons, the chain and
 -- the party pill, 4 apart (placeRight, RowParty.lua); the picked quest's row softly lit. The list never shows a quest's XP
 -- (decisions/list.md, 17 Dec 2026).

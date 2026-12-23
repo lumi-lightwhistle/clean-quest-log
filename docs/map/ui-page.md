@@ -85,14 +85,15 @@ the page's rewards: XP, money and one reputation medallion in a row under the he
   medalList) L162, layMedals L165, K.LayMedals (= layMedals) L178, medalRow L181, realFaction L186, K.HideTip (= hideTip) L196, K.Retip (= retip) L196,
   K.ShutTip (= shutTip) L196, K.AddRewards L200
 
-## UI/Page/PageSlots.lua (262 lines)
+## UI/Page/PageSlots.lua (300 lines)
 the rewards' items (the approved "Quest log polish" picture, round 44 part 3, 22 Dec 2026, docs/decisions/page-rewards.md): each in a soft slot, its icon
   rounded with a ring in its quality's colour; the ones you choose from together in one soft box under "Choose 1 of 2", what you always get...
 - **The game's tooltip on an item** L21: filled L24, itemTip L26
 - **An item's button** L50: round L53, itemButton L66 (inner: round1 L71), ringColor L98, fill L107, K.RwFill (= fill) L119, K.MAKE.rwIcons L122
 - **A slot** L129: K.MAKE.slots L131, rowsH L154, slots L160
-- **The labels, and the box round the choices** L182: K.MAKE.caps L184, label L189, K.RwLabel (= label) L197, K.RwChoose L200, K.MAKE.groups L205 (inner: g:Hide
-  L221), groupH L228, group L233, also L244, fixed L249, K.RwGroup (= group) L253, K.RwAlso (= also) L253, K.RwFixed (= fixed) L253, K.RwItemsH L256
+- **The labels, and the box round the choices** L182: K.MAKE.caps L184, label L189, K.RwLabel (= label) L197, K.RwChoose L200, K.MAKE.groups L208 (inner: strong
+  L211, g:Hide L228), ns.ChooseBoxPicture L239, ns.ChooseBox L246, ns.RenderChooseBox L256, groupH L263, group L268, also L282, fixed L287, K.RwGroup (= group)
+  L291, K.RwAlso (= also) L291, K.RwFixed (= fixed) L291, K.RwItemsH L294
 
 ## UI/Page/PageRewardsPin.lua (260 lines)
 the rewards block pinned at the page's foot (the pinned-rewards round, 14 Dec 2026, ../CQL-session-prompts/35-rewards-pin; always pinned since 17 Dec 2026): the

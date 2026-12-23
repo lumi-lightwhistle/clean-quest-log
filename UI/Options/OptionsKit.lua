@@ -37,15 +37,15 @@ function K.Fade(t, dir, c, a, b)
 end
 
 -- A one-unit line inside a frame's edges; returns the four.
-function K.Outline(frame, c, a, layer)
-	local e = {}
+function K.Outline(frame, c, a, layer, w)
+	local e, W = {}, U(w or 1)
 	for i = 1, 4 do
 		e[i] = solid(frame, layer or "BORDER", c, a)
 	end
-	e[1]:SetPoint("TOPLEFT") e[1]:SetPoint("TOPRIGHT") e[1]:SetHeight(U(1))
-	e[2]:SetPoint("BOTTOMLEFT") e[2]:SetPoint("BOTTOMRIGHT") e[2]:SetHeight(U(1))
-	e[3]:SetPoint("TOPLEFT") e[3]:SetPoint("BOTTOMLEFT") e[3]:SetWidth(U(1))
-	e[4]:SetPoint("TOPRIGHT") e[4]:SetPoint("BOTTOMRIGHT") e[4]:SetWidth(U(1))
+	e[1]:SetPoint("TOPLEFT") e[1]:SetPoint("TOPRIGHT") e[1]:SetHeight(W)
+	e[2]:SetPoint("BOTTOMLEFT") e[2]:SetPoint("BOTTOMRIGHT") e[2]:SetHeight(W)
+	e[3]:SetPoint("TOPLEFT") e[3]:SetPoint("BOTTOMLEFT") e[3]:SetWidth(W)
+	e[4]:SetPoint("TOPRIGHT") e[4]:SetPoint("BOTTOMRIGHT") e[4]:SetWidth(W)
 	return e
 end
 
@@ -81,9 +81,9 @@ function K.Tip(owner, text)
 	GameTooltip:Show()
 end
 
-function K.Light(key)
+function K.Light(key, bare)
 	if ns.OptionsLight then
-		ns.OptionsLight(key)
+		ns.OptionsLight(key, bare)
 	end
 end
 
@@ -101,13 +101,16 @@ end
 ----------------------------------------
 -- Sections and rows: a section label, then its rows in one bordered list, shaded in turn. page.y runs down in units.
 -- Hovering a row, or any part of it, edges it in bronze and lights the part of the log it changes (K.Light).
+-- part: the section belongs to the one before it: no link of its own in the side column.
 ----------------------------------------
-function K.Group(page, title, side)
+function K.Group(page, title, side, part)
 	if page.y > 4 then
 		page.y = page.y + O.groupLabel.gap
 	end
 	if title and title ~= "" then
-		page.sections[#page.sections + 1] = { title = title, offset = page.y }
+		if not part then
+			page.sections[#page.sections + 1] = { title = title, offset = page.y }
+		end
 		local label = K.Text(page, O.font.small, OC.label)
 		label:SetPoint("TOPLEFT", U(O.groupLabel.x), -U(page.y))
 		label:SetText(title:upper())
@@ -169,7 +172,7 @@ function K.Row(page, spec, h)
 	function r.Enter()
 		r.tint:Show()
 		r.edge:Show()
-		K.Light(spec.light)
+		K.Light(spec.light, spec.bare)
 	end
 	function r.Leave()
 		if r:IsMouseOver() then

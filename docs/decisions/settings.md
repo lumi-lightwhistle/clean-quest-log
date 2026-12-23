@@ -96,5 +96,5 @@ group are gone; `db.mapList` is cleared at load (`Settings/Settings.lua` migrate
 
 ## Your zone first (21 Dec 2026, round 41)
 Quest list page, a new Order group: "Show my current zone first" and "Stickied at top" (off, the panel scrolls away
-with the list; greyed while the first is off); both off by default (the user, 21 Dec: `zone-first.md`). The list header's arrow switch flips the first. The
+with the list; greyed while the first is off); both off by default (the user, 21 Dec: `zone-first.md`). The list header's map pin flips the first. The
 user's words and the rest: `zone-first.md`.

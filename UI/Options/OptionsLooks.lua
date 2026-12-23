@@ -1,7 +1,8 @@
 -- Clean Quest Log: the settings window's look tiles (Options > Colours; the "Quest log polish" round, 22 Dec 2026,
 -- docs/decisions/colours.md): the ten looks and "My mix", each a small picture of the window made of plain blocks in the
 -- look's own colours. A click wears it (Settings/Looks.lua). An empty My mix is a dashed box with a "+". A row kind of
--- its own (K.BUILD.looks), drawn with OptionsKit's helpers.
+-- its own (K.BUILD.looks), drawn with OptionsKit's helpers. The tiles themselves (K.Tile, K.DressTile, K.TileGrid) are
+-- the texture tiles' too (OptionsTexture.lua).
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
@@ -121,19 +122,88 @@ function K.ColourTip(owner, title, ...)
 	GameTooltip:Show()
 end
 
-local function tile(parent, key, w, h)
-	local S = O.look
+-- A tile's button, w x h, without its picture (`pad` in from its top left).
+function K.Tile(parent, key, name, w, h)
 	local b = CreateFrame("Button", nil, parent)
 	b.key = key
 	b:SetSize(U(w), U(h))
 	b.fill = K.Solid(b, "BACKGROUND", WHITE, 1)
 	b.fill:SetAllPoints()
 	b.edges = K.Outline(b, WHITE, A.lookEdge)
+	b.name = K.Text(b, O.font.look, A.lookName)
+	b.name:SetPoint("CENTER", b, "BOTTOM", 0, U(O.look.name / 2 + 0.5))
+	b.name:SetText(name)
+	return b
+end
+
+-- As it stands: the one worn (on), under the pointer (hot), or an empty box (none).
+function K.DressTile(b, on, hot, none)
+	local c = (on or hot) and OC.accent or WHITE
+	K.Recolor(b.edges, c, none and 0 or on and 1 or hot and A.lookHot or A.lookEdge)
+	for i, e in ipairs(b.edges) do -- the worn one's edge is thicker
+		if i < 3 then
+			e:SetHeight(U(on and O.look.on or 1))
+		else
+			e:SetWidth(U(on and O.look.on or 1))
+		end
+	end
+	local f = on and OC.accent or { 0, 0, 0 }
+	b.fill:SetColorTexture(f[1], f[2], f[3], none and 0 or on and A.lookOn or A.look)
+	local n = on and OC.accent or WHITE
+	b.name:SetTextColor(n[1], n[2], n[3], on and 1 or none and OC.label or hot and OC.text or A.lookName)
+end
+
+-- A page's grid of tiles, one for each key: make(grid, key, w, h) builds one, look(b) dresses it, click(key) is its
+-- click and tip(b) shows its tooltip, if it has one. size: { cols, h } how many a row and how high their pictures (else the
+-- looks').
+function K.TileGrid(page, keys, make, look, click, tip, size)
+	local S = O.look
+	local cols = size and size.cols or S.cols
+	local w = (K.pageW - (cols - 1) * S.gapX) / cols
+	local h = S.pad + (size and size.h or (w - 2 * S.pad) * PIC.h / PIC.w) + S.name
+	local grid = CreateFrame("Frame", nil, page)
+	grid:SetPoint("TOPLEFT", 0, -U(page.y))
+	grid.tiles = {}
+	for i, key in ipairs(keys) do
+		local b = make(grid, key, w, h)
+		local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
+		b:SetPoint("TOPLEFT", U(col * (w + S.gapX)), -U(row * (h + S.gapY)))
+		b:SetScript("OnClick", function(self)
+			click(self.key)
+		end)
+		b:SetScript("OnEnter", function(self)
+			self.hot = true
+			look(self)
+			tip(self)
+		end)
+		b:SetScript("OnLeave", function(self)
+			self.hot = nil
+			look(self)
+			GameTooltip_Hide()
+		end)
+		grid.tiles[i] = b
+	end
+	local rows = math.ceil(#keys / cols)
+	local H = rows * h + (rows - 1) * S.gapY
+	grid:SetSize(U(K.pageW), U(H))
+	page.y = page.y + H
+	page.list = nil
+	function grid:Refresh()
+		for _, b in ipairs(self.tiles) do
+			look(b)
+		end
+	end
+	return grid
+end
+
+----------------------------------------
+-- The looks' tiles
+----------------------------------------
+local function tile(parent, key, w, h)
+	local S = O.look
+	local b = K.Tile(parent, key, Logic.LookName(key), w, h)
 	b.pic = picture(b, w - 2 * S.pad)
 	b.pic:SetPoint("TOPLEFT", U(S.pad), -U(S.pad))
-	b.name = K.Text(b, O.font.look, A.lookName)
-	b.name:SetPoint("CENTER", b, "BOTTOM", 0, U(S.name / 2 + 0.5))
-	b.name:SetText(Logic.LookName(key))
 	if key == "mix" then
 		b.plus = K.Text(b, S.plus, A.lookPlus)
 		b.plus:SetPoint("CENTER", b.pic)
@@ -148,21 +218,8 @@ end
 
 -- One tile as it stands: worn, under the pointer, or the empty mix.
 local function look(b)
-	local on, none = b.key == ns.Look(), b.key == "mix" and not ns.LookMix()
-	local hot = b.hot and not none
-	local c = (on or hot) and OC.accent or WHITE
-	K.Recolor(b.edges, c, none and 0 or on and 1 or hot and A.lookHot or A.lookEdge)
-	for i, e in ipairs(b.edges) do -- the worn one's edge is thicker
-		if i < 3 then
-			e:SetHeight(U(on and O.look.on or 1))
-		else
-			e:SetWidth(U(on and O.look.on or 1))
-		end
-	end
-	local f = on and OC.accent or { 0, 0, 0 }
-	b.fill:SetColorTexture(f[1], f[2], f[3], none and 0 or on and A.lookOn or A.look)
-	local n = on and OC.accent or WHITE
-	b.name:SetTextColor(n[1], n[2], n[3], on and 1 or none and OC.label or hot and OC.text or A.lookName)
+	local none = b.key == "mix" and not ns.LookMix()
+	K.DressTile(b, b.key == ns.Look(), b.hot and not none, none)
 	if b.plus then
 		b.plus:SetShown(none)
 		for _, t in ipairs(b.dash) do
@@ -179,55 +236,24 @@ end
 
 -- The grid: every look, then My mix.
 local function looks(page)
-	local S = O.look
-	local w = (K.pageW - (S.cols - 1) * S.gapX) / S.cols
-	local h = S.pad + (w - 2 * S.pad) * PIC.h / PIC.w + S.name
-	local grid = CreateFrame("Frame", nil, page)
-	grid:SetPoint("TOPLEFT", 0, -U(page.y))
-	grid.tiles = {}
 	local keys = {}
 	for i, l in ipairs(Logic.LOOKS) do
 		keys[i] = l[1]
 	end
 	keys[#keys + 1] = "mix"
-	for i, key in ipairs(keys) do
-		local b = tile(grid, key, w, h)
-		local col, row = (i - 1) % S.cols, math.floor((i - 1) / S.cols)
-		b:SetPoint("TOPLEFT", U(col * (w + S.gapX)), -U(row * (h + S.gapY)))
-		b:SetScript("OnClick", function(self)
-			if self.key == "mix" and not ns.LookMix() then
-				return
-			end
-			K.CloseColourPicker()
-			ns.SetLook(self.key)
-			K.Refresh()
-		end)
-		b:SetScript("OnEnter", function(self)
-			self.hot = true
-			look(self)
-			local tip = TIPS[key]
-			if tip and not (key == "mix" and ns.LookMix()) then
-				K.ColourTip(self, tip[1], tip[2])
-			end
-		end)
-		b:SetScript("OnLeave", function(self)
-			self.hot = nil
-			look(self)
-			GameTooltip_Hide()
-		end)
-		grid.tiles[i] = b
-	end
-	local rows = math.ceil(#keys / S.cols)
-	local H = rows * h + (rows - 1) * S.gapY
-	grid:SetSize(U(K.pageW), U(H))
-	page.y = page.y + H
-	page.list = nil
-	function grid:Refresh()
-		for _, b in ipairs(self.tiles) do
-			look(b)
+	return K.TileGrid(page, keys, tile, look, function(key)
+		if key == "mix" and not ns.LookMix() then
+			return
 		end
-	end
-	return grid
+		K.CloseColourPicker()
+		ns.SetLook(key)
+		K.Refresh()
+	end, function(b)
+		local tip = TIPS[b.key]
+		if tip and not (b.key == "mix" and ns.LookMix()) then
+			K.ColourTip(b, tip[1], tip[2])
+		end
+	end)
 end
 
 K.BUILD.looks = looks

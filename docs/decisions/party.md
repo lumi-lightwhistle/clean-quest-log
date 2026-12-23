@@ -8,7 +8,8 @@ quest, Clean Quest Tracker's style and icon. The user picked the **Tracker pill*
 "one consistent color", as Clean Quest Tracker 0.10.1 (an older version shaded a full party lighter; not here).
 Built (`UI/List/RowParty.lua`, sizes `L.quest.party`, reads `Data/Party.lua`):
 - The pill: CQT's `BadgePill` / `BadgePillEdge` (copied, `tools/art-src`), fill 0.18 and edge 0.6 in `C.party`
-  (d9b86e), its person icon 12 in that colour, the number at 12 in `C.partyText` (f0e6cf); 16 high (rows are 18);
+  (d9b86e), its person icon 12 in that colour, the number at 12 in `C.partyText` (f0e6cf); 16 high (rows are 18;
+  since 23 Dec as high as the tick box, 13.9, icon 10.5, number 10.5, the user: "smaller ... to fit the row a bit tidier");
   every pill one width (the widest of 1-4), the number centred, as CQT.
 - Just left of the chain icon (4 apart); without a chain its slot stays empty, so the pills line up. A row with a
   PvP icon or tag word moves its chain and pill left together. Titles cut to end before it.

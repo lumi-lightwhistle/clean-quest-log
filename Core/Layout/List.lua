@@ -17,20 +17,22 @@ L.listPad = { top = px(22) - 4, foot = px(22) - 2 }
 ----------------------------------------
 -- A zone's heading
 ----------------------------------------
--- `h` high, `above` over it (not the first; after your zone's block its line's room, L.here): the arrow `arrow` square
+-- `h` high, `above` over it (not the first; after your zone's block its line's room, L.here), `below` before its first
+-- quest (the user, 23 Dec 2026): the arrow `arrow` square
 -- from `padL`, the name `gap` after it, the count `padR` from the row's end, the line between the two `gap` clear of
 -- both, `h` thick (to the whole pixel: K.FitRule) and `drop` under the middle, `a` strong from the name to the count. The arrow turns over `turn` s.
-L.zone = { h = px(36), above = px(12), padL = px(18), arrow = px(19), gap = px(9), padR = 8.8, countFont = TY.small,
+L.zone = { h = px(36), above = px(12), below = px(8), padL = px(18), arrow = px(19), gap = px(9), padR = 8.8, countFont = TY.small,
 	line = { h = px(1.8), gap = px(14), drop = px(1), a = { 0.6, 0.1 } }, turn = 0.14 }
 L.zone.x = L.zone.padL + L.zone.arrow + L.zone.gap -- where a name starts
 
 ----------------------------------------
 -- A quest's row
 ----------------------------------------
--- The quest icon in its slot `ready.w` wide from `padL`; the level in a column ending at `level.r`, `level.a` strong; the
--- title from `x`. `box`: the tick box ending the row, `padR` before its end, the right text, type icons and chain before
--- it, `box.gap` apart; `box.hit`: how far past the box its clicks reach.
-L.quest = { padL = px(33) - 7.2, ready = { w = 14.4 }, level = { r = px(115), a = 0.8 }, x = px(124), chain = 13, padR = 4.9,
+-- The quest icon in its slot `ready.w` wide from `padL`; the level from `level.x`, `level.a` strong; the title `level.gap`
+-- after it, however long it is (the user, 23 Dec 2026): `x` after the widest, "[59D]". `box`: the tick box ending the row,
+-- `padR` before its end, the right text, type icons and chain before it, `box.gap` apart; `box.hit`: how far past the box
+-- its clicks reach.
+L.quest = { padL = px(33) - 7.2, ready = { w = 14.4 }, level = { x = px(52), gap = px(9), a = 0.8 }, x = px(124), chain = 13, padR = 4.9,
 	icons = { size = 13, gap = 3 }, right = { font = TY.body },
 	poi = { ring = 14, art = 1.6, glow = 3.2, glowA = 0.5 }, box = { w = px(25), gap = 4, hit = 4 } }
 

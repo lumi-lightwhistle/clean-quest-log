@@ -176,14 +176,28 @@ function buildPage(P)
 		page.y = page.y + O.groupLabel.gap
 	end
 	for _, g in ipairs(P.groups) do
-		K.Group(page, g.t, g.side)
+		K.Group(page, g.t, g.side, g.part)
 		for _, spec in ipairs(g.rows) do
 			K.Build(page, spec)
 		end
 	end
-	page.height = page.y + O.gap
-	page:SetHeight(U(page.height))
+	if P.build then
+		P.build(page) -- one that changes as it is used (OptionsTextures.lua)
+	end
+	K.FitPage(page)
 	return page
+end
+
+-- A page whose own parts changed: as high as they are now (page.y).
+function K.FitPage(page)
+	page.height = page.y + (page.tail or O.gap)
+	page:SetHeight(U(page.height))
+	if pages[current] == page then
+		child:SetHeight(U(page.height))
+		C_Timer.After(0, function()
+			setOffset(offset()) -- no further down than it goes now
+		end)
+	end
 end
 
 function sectionLinks(side, sections)
@@ -215,37 +229,6 @@ function sectionLinks(side, sections)
 	links.guide:SetPoint("BOTTOMLEFT", links[#links], "BOTTOMLEFT", U(N.guideX), U(N.guideIn))
 	links.guide:Hide()
 	return links
-end
-
--- Show sections: the small switch at the column's foot (db.showSections); Reset puts it back with the rest.
-local function sectionsSwitch(side)
-	local N = O.nav
-	local r = CreateFrame("Button", nil, side)
-	r:SetPoint("BOTTOMLEFT")
-	r:SetPoint("BOTTOMRIGHT", -U(1), 0)
-	r:SetHeight(U(N.pin))
-	local rule = K.Solid(r, "BORDER", OC.accent, A.pinRule)
-	rule:SetPoint("TOPLEFT")
-	rule:SetPoint("TOPRIGHT")
-	rule:SetHeight(U(1))
-	K.Solid(r, "HIGHLIGHT", WHITE, A.linkHover):SetAllPoints()
-	local label = K.Text(r, O.font.pin, OC.note)
-	label:SetPoint("LEFT", U(N.pinX), 0)
-	label:SetText("Show sections")
-	local sw = K.Pill(r, O.pinPill)
-	sw:SetPoint("RIGHT", -U(N.pinR), 0)
-	local function flip()
-		ns.SetShowSections(not ns.ShowSections())
-		r:Refresh()
-	end
-	r:SetScript("OnClick", flip)
-	sw:SetScript("OnClick", flip)
-	function r:Refresh()
-		sw:SetOn(ns.ShowSections() and true or false)
-		layoutNav()
-		litSections()
-	end
-	K.controls[#K.controls + 1] = r
 end
 
 local function buildSide()
@@ -297,7 +280,10 @@ local function buildSide()
 		b.groupLabel = labels[P.group]
 		nav[i] = b
 	end
-	sectionsSwitch(side)
+	K.SectionsSwitch(side, function() -- OptionsBars.lua
+		layoutNav()
+		litSections()
+	end)
 end
 
 ----------------------------------------

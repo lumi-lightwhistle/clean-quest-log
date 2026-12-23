@@ -199,7 +199,7 @@ T.test("a long title: the name is cut, (Complete) stays whole, the full name on 
 	T.ok(row.tag:IsShown() and row.tag:GetText() == " (Complete)", "(Complete) kept")
 	local rowW = row:GetWidth() / L.k
 	local Q = L.quest
-	local tagR = Q.x + row.title:GetWidth() / L.k + row.tag:GetStringWidth() / L.k
+	local tagR = T.box(ns, row.title, row).x + row.title:GetWidth() / L.k + row.tag:GetStringWidth() / L.k
 	T.ok(tagR <= rowW - Q.padR - Q.box.w - Q.box.gap + 1e-6, "the tag before the tick box")
 	row:GetScript("OnEnter")(row)
 	T.ok(GameTooltip:IsOwned(row), "hover: the tooltip")
@@ -241,7 +241,8 @@ T.test("the party pill (43-party-count): none solo; one colour and one column in
 			right = right or b.x + b.w
 			T.near(b.x + b.w, right, 0.01, "lined up, with or without a chain")
 		end
-		T.near(b.h, Q.party.h * L.k, 0.01)
+		T.near(b.h, Q.box.w * L.k, 0.01, "as high as the tick box beside it")
+		T.ok(b.y >= 2 * L.k, "clear of the row's top")
 		if row.chain:IsShown() then
 			chains = chains + 1
 			T.near(b.x + b.w, T.box(ns, row.chain, row).x - Q.box.gap * L.k, 0.01, "just left of the chain")

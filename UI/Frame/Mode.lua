@@ -291,6 +291,7 @@ function ns.PlaceMapMode()
 	ns.PlaceBox(band, f, B.band)
 	local cap = B.band.h - H.line
 	band.fill:SetHeight(U(cap))
+	ns.PlaceBarArt(band, B.band.x, B.band.w, cap)
 	-- the bar centred in the band (flush with its fill); the filter button at the band's end, centred in the fill
 	-- (both at R.scale: their sizes are Blizzard's, times it here)
 	local ring = B.side == "right" -- the map on the left, its band under the book's ring

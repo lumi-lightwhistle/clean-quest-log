@@ -1,8 +1,8 @@
 -- Clean Quest Log: the small art of the list's rows ("Quest log polish", round 44 part 4, 22 Dec 2026,
 -- docs/decisions/list.md): a zone's heading (its soft arrow, down while open and right while shut, turning as you click
--- it; the thin line from its name to its count; "You are here" on yours), the soft tick box ending a quest's row, and
--- the light under a row, all in the look's colours. ListRows.lua makes and fills the rows, RowFocus.lua the box's
--- button, RowInput.lua the hover. Sizes: L.zone, L.softBox, L.rowLight.
+-- it; the thin line from its name to its count), the soft tick box ending a quest's row, and the light under a row, all in
+-- the look's colours. ListRows.lua makes and fills the rows, HereArt.lua your zone's marks on them, RowFocus.lua the
+-- box's button, RowInput.lua the hover. Sizes: L.zone, L.softBox, L.rowLight.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -98,65 +98,9 @@ function K.FitRule(row, pixel)
 	end
 end
 
--- The line ends `gap` before `at`: the count, or "You are here" before it (ListHere.lua).
+-- The line ends `gap` before `at`: the count, or "You are here" before it (HereArt.lua).
 function K.EndRule(row, at)
 	row.rule:SetPoint("RIGHT", at, "LEFT", -U(L.zone.line.gap), -U(L.zone.line.drop))
-end
-
-----------------------------------------
--- Your zone's marks on a row (round 41, docs/decisions/zone-first.md)
-----------------------------------------
--- The map's player arrow, turned to point right: a heading's and the header's switch's (ListHere.lua).
-function K.HereArrow(on)
-	local t = on:CreateTexture(nil, "ARTWORK")
-	t:SetTexture("Interface\\WorldMap\\WorldMapArrow")
-	t:SetRotation(-math.pi / 2)
-	t:SetSize(U(L.here.arrow.w), U(L.here.arrow.h))
-	return t
-end
-
--- A row's marks of your zone (its name's colour and count: K.FillZone): "You are here" with the map's arrow between its
--- heading's line and count; "No quests here" under it from where the name starts. Every row, every fill (a row reused,
--- or the setting turned off, drops them); a change only when the row's state changed.
-local function parts(row)
-	if row.hereNote then
-		return
-	end
-	row.hereNote = ns.Text(row, L.zone.countFont, C.hereNote)
-	row.hereNote:SetText("You are here")
-	row.hereArrow = K.HereArrow(row)
-	row.hereArrow:SetPoint("RIGHT", row.hereNote, "LEFT", -U(L.here.gap), 0)
-end
-
-function K.FillHere(row, r)
-	local zone, mine = r.kind == "zone", r.here and true or false
-	if zone and mine then
-		parts(row)
-	end
-	if row.hereNote and row.hereOn ~= (mine and zone) then
-		row.hereOn = mine and zone
-		row.hereNote:SetShown(row.hereOn)
-		row.hereArrow:SetShown(row.hereOn)
-	end
-	if zone then
-		local at = mine and (r.count and "count" or "end") or "off"
-		if row.hereAt ~= at then
-			row.hereAt = at
-			if mine then -- a heading with no quests has no count
-				row.hereNote:ClearAllPoints()
-				if r.count then
-					row.hereNote:SetPoint("RIGHT", row.count, "LEFT", -U(L.here.count), 0)
-				else
-					row.hereNote:SetPoint("RIGHT", row, "RIGHT", -U(L.zone.padR), 0)
-				end
-			end
-			K.EndRule(row, mine and row.hereArrow or row.count)
-		end
-	elseif r.kind == "none" and row.hereNone ~= mine then
-		row.hereNone = mine
-		row.none:ClearAllPoints()
-		row.none:SetPoint("LEFT", row, "LEFT", U(mine and L.zone.x or L.zone.padL), 0)
-	end
 end
 
 ----------------------------------------

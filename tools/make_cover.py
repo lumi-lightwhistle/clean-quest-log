@@ -1,6 +1,7 @@
 """Writes the option cover's rows into tests/test_cover.lua: a few settings rows that between them hold every pair of
-values of every setting (Settings/Settings.lua's picks and sliders, each idea of Settings/Ideas.lua on or off, and
-Questie there or not). The first row is the defaults. Greedy and seeded, so the same settings give the same rows.
+values of every setting (Settings/Settings.lua's picks and sliders, Settings/Textures.lua's, each idea of
+Settings/Ideas.lua on or off, and Questie there or not). The first row is the defaults. Greedy and seeded, so the same
+settings give the same rows.
 
 Usage: python tools/make_cover.py           rewrite the rows (after a setting or a value is added or removed)
        python tools/make_cover.py --check   exit 1 if the rows in the test are not the ones this would write
@@ -26,7 +27,8 @@ def lua_set(text, name):
 def factors():
     """[(name, [default, other values...])]: the picks, the sliders' default / min / max, the ideas, Questie."""
     s = (ROOT / "Settings" / "Settings.lua").read_text(encoding="utf-8")
-    picks = s[s.index("local PICKS = {"):s.index("ns.NUMS = {")]
+    more = (ROOT / "Settings" / "Textures.lua").read_text(encoding="utf-8")
+    picks = s[s.index("local PICKS = {"):s.index("ns.NUMS = {")] + more[more.index("local PICKS = {"):more.index("local NUMS = {")]
     out = []
     for name, body in re.findall(r"^\t(\w+) = \{(.*?)\},?$", picks, re.M | re.S):
         b = re.search(r"\bbool = (true|false)", body)
@@ -37,7 +39,7 @@ def factors():
         values = lua_set(s, ref.group(1).replace("ns.", "")) if ref else lua_set(body, "choices")
         default = re.search(r'default = "(\w+)"', body).group(1)
         out.append((name, [default] + sorted(v for v in values if v != default)))
-    nums = s[s.index("ns.NUMS = {"):]
+    nums = s[s.index("ns.NUMS = {"):] + more[more.index("local NUMS = {"):]
     for name, lo, hi, default in re.findall(r"\t(\w+) = \{ min = (\d+), max = (\d+), step = \d+, default = (\d+)", nums):
         out.append((name, list(dict.fromkeys(int(v) for v in (default, lo, hi)))))
     ideas = (ROOT / "Settings" / "Ideas.lua").read_text(encoding="utf-8")

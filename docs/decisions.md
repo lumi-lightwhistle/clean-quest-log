@@ -15,7 +15,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `map.md`: Map mode and Blizzard's docked map: the dock, looks, marks, quest areas, places, Show on map;
   `map-view.md`: no fade, its zone.
 - `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; scrolling in every pane.
-- `zone-first.md`: your zone first in the list (round 41): the order, its panel, the header's switch, its settings.
+- `zone-first.md`: your zone first in the list (rounds 41, 47): order, card, the header's button, settings.
 - `party.md`: the party pill on the list's quest rows (how many others in your group are on each quest).
 - `page.md`: the quest page: title, type, goals, dividers, the button strip.
 - `page-links.md`: the page's turn-in, in the objective's words.
@@ -30,7 +30,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `chain-tabs.md`: how the chain's panel sits over the map, its places.
 - `chain-overview.md`: the chain's rewards: their words, clicks, reputation, the maximum level.
 - `settings.md`: the settings window and the cog menu.
-- `colours.md`: the looks, Settings > Colours, the smooth panels, how a new region takes a look's colours.
+- `colours.md`: the looks, Settings > Colours, how a new region takes a look's colours; `panel-texture.md`: textures.
 - `app.md`: keys, Esc, the abandon popup, the first open, tracker redirects (all roads lead here).
 - `swap-motion.md`: Swap's open and back: the motion, the presses, the sounds.
 - `process.md`: process and everywhere: build plan, Questie bridge, working rules, cleanup, type scale, non-goals,

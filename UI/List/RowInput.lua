@@ -47,6 +47,7 @@ local function look(row)
 	local r = row.data
 	if r.kind == "zone" then
 		K.ZoneRGB(row, r, true)
+		K.LightMap(row, true) -- HeadMap.lua
 	elseif r.kind == "quest" then
 		K.TitleRGB(row, r.q, C.lightBright)
 		row.sel:Hide()
@@ -61,6 +62,7 @@ end
 local function rest(row)
 	local r = row.data
 	row.hover:Hide()
+	K.LightMap(row, false)
 	if r and r.kind == "zone" then
 		K.ZoneRGB(row, r)
 	elseif r and r.kind == "quest" then
@@ -86,9 +88,9 @@ end
 ----------------------------------------
 -- Swap's press: the title a unit in and the tint deeper and squeezed while the left button holds a quest row
 ----------------------------------------
--- The title 1 unit right and down (Blizzard's pushed title), or back where it was.
+-- The level, and the title after it, 1 unit right and down (Blizzard's pushed title), or back where they were.
 local function sinkTitle(row, down)
-	local t, d = row.title, L.mm.swapMotion.sink
+	local t, d = row.level, L.mm.swapMotion.sink
 	if down then
 		local p, rel, rp, x, y = t:GetPoint(1)
 		row.titleAt = row.titleAt or { p, rel, rp, x, y }

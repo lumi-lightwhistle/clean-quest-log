@@ -92,35 +92,35 @@ redirect: all roads lead here (App/Redirect.lua, 15 Dec 2026). Every way the gam
 - L654 installed once at login: six hooks, three OnShow watches; a client without the world map hooks nothing
 - L661 without WorldMapFrame (the other suites' stub) nothing is hooked
 
-### tests/test_select.lua (816 lines, 29 tests)
+### tests/test_select.lua (819 lines, 29 tests)
 select: Up / Down, the picked row revealed, row and header clicks, the wheel, OpenQuest true / false (its zone opened), and the search dropped as the log shuts,
   a quest opens or Back is taken (22 Dec 2026).
 - L49 Up and Down step through quest rows, skipping headers, and stop at the ends
 - L67 moves keep the selected row in view
 - L88 the drawn rows each at its place, every one in view drawn; the wheel glides three quest rows and clamps
-- L151 the wheel's glide takes 0.2 s, eased out, and notches during it add up (CQT's wheel)
-- L164 the page and the chain pane glide as the list does: 0.2 s, eased out (the user, 13 Dec 2026)
-- L195 the thumb drags: the list follows the pointer directly, clamped; the drag ends a glide
-- L235 the list's thumb: slim, and shown only while the pointer is on the list or the thumb is dragged (as the page's)
-- L265 a quest row click selects it; a header click shuts and opens its zone for this character
-- L281 OpenQuest: false for a quest not in the log (or no number), true and shown for one in it
-- L298 OpenQuest from a shut window: the quest picked first, so the window's first draw is its (one page draw)
-- L312 OpenQuest on a quest the game has but the list leaves out (hidden): false, the window stays shut
-- L323 OpenQuest opens a zone the player shut and reveals the row
-- L367 shutting the log drops the search, by every route; a hidden UI (Alt+Z) keeps it
-- L397 a well still closing as the log shuts is put at its end: nothing moves on the next open
-- L407 a quest opened from a search: the row clicked opens, the search goes with the list out of sight
-- L432 Back as the page still comes: the whole list, the opened quest in view
-- L446 Up and Down in a search: the next match, then the search goes
-- L457 OpenQuest drops a search, whether it hides the quest or shows it
-- L472 OpenQuest on a quest under a header the game has collapsed
-- L482 search: the list goes to the top; clearing it reveals the selection
-- L493 draw order: every row and the thumb's area sit above the list art after ApplyLevels
-- L504 the list header's tabs: Ready selects the first ready quest when the selected one isn't; All shows all again
-- L544 the list header's row: the search glass, then All, a rule, Ready, the zone switch, the fold button at the right end
-- L629 right-click on a quest row: the game's menu for that quest; Track flips; Abandon opens our popup
-- L658 Track at the game's watch limit: nothing added and the game's own red line
-- L682 right-click on a zone header: this zone, then Collapse all / Expand all (greyed when nothing to do)
-- L706 Show on map selects the quest; Show quest chain also opens its chain
-- L735 Link in chat; the chat-link click links with the chat box open; a shift-click only tracks
-- L788 Share quest in a quest row's menu shares that row's quest, not the selected one; greyed in combat
+- L154 the wheel's glide takes 0.2 s, eased out, and notches during it add up (CQT's wheel)
+- L167 the page and the chain pane glide as the list does: 0.2 s, eased out (the user, 13 Dec 2026)
+- L198 the thumb drags: the list follows the pointer directly, clamped; the drag ends a glide
+- L238 the list's thumb: slim, and shown only while the pointer is on the list or the thumb is dragged (as the page's)
+- L268 a quest row click selects it; a header click shuts and opens its zone for this character
+- L284 OpenQuest: false for a quest not in the log (or no number), true and shown for one in it
+- L301 OpenQuest from a shut window: the quest picked first, so the window's first draw is its (one page draw)
+- L315 OpenQuest on a quest the game has but the list leaves out (hidden): false, the window stays shut
+- L326 OpenQuest opens a zone the player shut and reveals the row
+- L370 shutting the log drops the search, by every route; a hidden UI (Alt+Z) keeps it
+- L400 a well still closing as the log shuts is put at its end: nothing moves on the next open
+- L410 a quest opened from a search: the row clicked opens, the search goes with the list out of sight
+- L435 Back as the page still comes: the whole list, the opened quest in view
+- L449 Up and Down in a search: the next match, then the search goes
+- L460 OpenQuest drops a search, whether it hides the quest or shows it
+- L475 OpenQuest on a quest under a header the game has collapsed
+- L485 search: the list goes to the top; clearing it reveals the selection
+- L496 draw order: every row and the thumb's area sit above the list art after ApplyLevels
+- L507 the list header's tabs: Ready selects the first ready quest when the selected one isn't; All shows all again
+- L547 the list header's row: the search glass, then All, a rule, Ready, the zone switch, the fold button at the right end
+- L632 right-click on a quest row: the game's menu for that quest; Track flips; Abandon opens our popup
+- L661 Track at the game's watch limit: nothing added and the game's own red line
+- L685 right-click on a zone header: this zone, then Collapse all / Expand all (greyed when nothing to do)
+- L709 Show on map selects the quest; Show quest chain also opens its chain
+- L738 Link in chat; the chat-link click links with the chat box open; a shift-click only tracks
+- L791 Share quest in a quest row's menu shares that row's quest, not the selected one; greyed in combat

@@ -103,8 +103,9 @@ end)
 T.test("every page: its button lit, its name on top; the section links under the open page", function()
 	local ns = open()
 	local p = cog(ns)
-	T.eq(#ns.OPTION_PAGES, 9, "nine pages, Colours second")
+	T.eq(#ns.OPTION_PAGES, 10, "ten pages, Colours and Textures after General")
 	T.eq(ns.OPTION_PAGES[2].name, "Colours")
+	T.eq(ns.OPTION_PAGES[3].name, "Textures")
 	for i, P in ipairs(ns.OPTION_PAGES) do
 		local b = page(ns, P.name)
 		T.eq(p.title:GetText(), P.name, "title " .. P.name)
@@ -144,16 +145,14 @@ T.test("pages built on first visit: the cog builds the open page only; a page sh
 	for i, P in ipairs(ns.OPTION_PAGES) do
 		for _, g in ipairs(P.groups) do
 			for _, spec in ipairs(g.rows) do
-				if spec.label then
-					pageOf[spec.label] = i
-				end
+				pageOf[spec] = i
 			end
 		end
 	end
 	local function built()
 		local n = {}
 		for _, r in ipairs(K.controls) do
-			local i = r.spec and pageOf[r.spec.label]
+			local i = r.spec and pageOf[r.spec]
 			if i then
 				n[i] = (n[i] or 0) + 1
 			end
@@ -162,7 +161,7 @@ T.test("pages built on first visit: the cog builds the open page only; a page sh
 	end
 	local p = cog(ns)
 	T.same(built(), { 2 }, "the first click: General's 2 rows only")
-	local xpPage, quest = 8, 7
+	local xpPage, quest = 9, 8
 	T.eq(ns.OPTION_PAGES[xpPage].name, "XP bar")
 	T.eq(p.nav[quest].links, nil, "no links before the Quest page's visit")
 	ns.SetXPShow(false) -- changed while the XP bar page is not built yet
@@ -198,7 +197,7 @@ T.test("pages built on first visit: the cog builds the open page only; a page sh
 	local want = {}
 	for i, P in ipairs(ns.OPTION_PAGES) do
 		for _, g in ipairs(P.groups) do
-			for _, spec in ipairs(g.rows) do -- the looks' grid is no row (tests/test_colours.lua)
+			for _, spec in ipairs(g.rows) do -- the tiles' grids are no rows (tests/test_colours.lua)
 				want[i] = (want[i] or 0) + (spec.kind ~= "inset" and spec.kind ~= "looks" and 1 or 0)
 			end
 		end

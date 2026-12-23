@@ -1,4 +1,4 @@
--- Clean Quest Log: saved settings and their schema. This file (with MapChoice.lua, Looks.lua) alone writes ns.db / ns.cdb;
+-- Clean Quest Log: saved settings and their schema. This file (with MapChoice, Looks, Textures.lua) alone writes ns.db / ns.cdb;
 -- the others save by its setters.
 local _, ns = ...
 
@@ -44,6 +44,8 @@ local function migrate(db)
 	db.chainTab = nil
 	-- The list style choice (Clean, Blizzard's zone bars) went 21 Dec 2026 (the user): ours only
 	db.mapList = nil
+	-- The first panel textures went 23 Dec 2026 for Settings/Textures.lua's
+	db.panelArt, db.panelArtLevel, db.panelArtBlur, db.rewardArt = nil, nil, nil, nil
 end
 
 -- Every kept key held to its values; unset (nil) where the default is meant.
@@ -171,7 +173,6 @@ function ns.SaveChecks(record)
 	ns.db.checks = checks
 end
 
-
 ----------------------------------------
 -- The settings' picks: one getter and setter per saved field, from PICKS
 ----------------------------------------
@@ -194,11 +195,11 @@ local PICKS = {
 	chainBeads = { choices = ns.CHAIN_BEADS, default = "flat", redraw = "RenderDrawer" },
 	-- Each chain step's XP on its row: on by default; off, the title takes the room.
 	chainXP = { bool = true, redraw = "RenderDrawer" },
-	-- Map mode (UI/Frame/Mode.lua): the window re-lays itself out at once, shown or not.
+	-- Map mode (UI/Frame/Mode.lua): laid out at once, shown or not.
 	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
 	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
-	-- How Swap's page opens and goes back (UI/Frame/SwapMotion.lua; the user's picks, 15 Dec 2026): "instant" (as
-	-- before), "fade" (a crossfade) or "slide" (slide and fade; the default); a change snaps any motion under way.
+	-- How Swap's page opens and goes back (UI/Frame/SwapMotion.lua; the user, 15 Dec 2026): "instant", "fade" (a
+	-- crossfade) or "slide" (slide and fade; the default); a change snaps any motion under way.
 	swapMotion = { choices = { instant = true, fade = true, slide = true }, default = "slide",
 		redraw = "StopSwapMotion", always = true },
 	-- The book's sound as the page opens and goes back with that motion (on by default; the user, 15 Dec 2026).
@@ -207,20 +208,18 @@ local PICKS = {
 	-- Questie); hovering a list row "on" (the hovered quest shown too) or "off".
 	mapAreas = { choices = MAP_AREAS, default = "questie", redraw = "RenderMarks" },
 	mapHover = { choices = { on = true, off = true }, default = "on", redraw = "RenderMarks" },
-	-- The XP bar's dividers (the user, 14 Dec 2026: both offered): "posts" (the bronze D4 posts; the default) or "lines"
-	-- (hairlines: a dark and a light screen pixel over the fill).
+	-- The XP bar's dividers (the user, 14 Dec 2026): "posts" (bronze; the default) or "lines" (hairlines).
 	xpDividers = { choices = { posts = true, lines = true }, default = "posts", redraw = "RenderXP" },
-	-- The settings window's own (UI/Options/; the user, 15 Dec 2026): the XP bar shown (off: the footer cut away,
-	-- Core/Layout/Settings.lua); the log's open / close sounds and the focus / track clicks' (App/Lifecycle.lua,
-	-- UI/List/RowFocus.lua); the window's section links.
+	-- The settings window's own (the user, 15 Dec 2026): the XP bar shown (off: the footer cut away, L.opt's file); the
+	-- log's open / close sounds and the focus / track clicks'; the window's section links.
 	xpShow = { bool = true, redraw = "ApplyMode", always = true },
 	soundWindow = { bool = true },
 	soundFocus = { bool = true },
 	showSections = { bool = true },
 	-- The rewards' reputation medallion (UI/Page/PageRewards.lua; the user, 15 Dec 2026): off by default (17 Dec 2026).
 	repMedal = { bool = false, redraw = "RenderPage" },
-	-- Auto-open chains (UI/Frame/MapChain.lua, the tick box UI/Frame/SwapBar.lua; the user, 17 Dec 2026): off by
-	-- default; on, every quest opened shows its chain. ns.SetAutoChain draws.
+	-- Auto-open chains (UI/Frame/MapChain.lua, SwapBar.lua; the user, 17 Dec 2026): off by default; on, every quest
+	-- opened shows its chain. ns.SetAutoChain draws.
 	autoChain = { bool = false },
 	-- Other quests dimmed (UI/Frame/MapDim.lua, 17 Dec 2026).
 	dimOthers = { bool = true, redraw = "RenderMarks" },
@@ -235,7 +234,7 @@ ns.NUMS = {
 	listGap = { min = 0, max = 6, step = 1, default = 0, redraw = "ApplyListGap" },
 }
 
--- A slider's value on its steps and in its range (nil: not a number). Loading and the setters share it.
+-- A slider's value on its steps and in its range (nil: not a number).
 function ns.SnapNumber(field, v)
 	local n = ns.NUMS[field]
 	v = tonumber(v)
@@ -278,7 +277,7 @@ local function setter(field)
 	end
 end
 
--- A slider's number: the saved value, else the default.
+-- A slider's number, else the default.
 local function number(field)
 	local n = ns.NUMS[field]
 	return function()
@@ -298,6 +297,17 @@ local function setNumber(field)
 		ns.db[field] = v ~= n.default and v or nil
 		ns[n.redraw]()
 	end
+end
+
+-- Another file's (Settings/Textures.lua), kept with these; returns what makes their getters and setters.
+function ns.AddSettings(picks, nums)
+	for field, p in pairs(picks) do
+		PICKS[field] = p
+	end
+	for field, n in pairs(nums) do
+		ns.NUMS[field] = n
+	end
+	return getter, setter, number, setNumber
 end
 
 ns.Scale = number("scale")
@@ -325,7 +335,7 @@ ns.SwapMotion = getter("swapMotion")
 ns.SetSwapMotion = setter("swapMotion")
 ns.SwapSound = getter("swapSound")
 ns.SetSwapSound = setter("swapSound")
--- The quest areas: the saved choice, but always the game's ("bz") without Questie (the saved one kept for its return).
+-- The quest areas: the saved choice, but the game's ("bz") without Questie.
 local mapAreas = getter("mapAreas")
 function ns.MapAreas()
 	if not ns.Questie.Loaded() then

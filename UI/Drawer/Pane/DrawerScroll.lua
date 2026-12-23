@@ -34,7 +34,7 @@ end
 local function makeFade(body, top)
 	local fr = CreateFrame("Frame", nil, body)
 	fr.raise, fr.top = 8, top -- over a view's rows, their icons and hovers
-	fr.surf = ns.Surface(fr, "BACKGROUND", 0)
+	fr.surf = ns.Surface(fr, "BACKGROUND", -8, "chain")
 	ns.LevelNew(fr)
 	fr:Hide()
 	return fr
@@ -130,6 +130,13 @@ function K.SetTotal(v, total, air)
 	v.total, v.air = total, air
 	v.content:SetHeight(U(max(total, 1)))
 	v.set(v.off())
+	K.PlaceFoot()
+end
+
+-- The art at the panel's foot: on the final reward's bar, quieter with the view's rows over it (UI/Frame/FootArt.lua).
+function K.PlaceFoot()
+	local v = K.OnRewards() and gains or steps
+	ns.SetFoot("chain", L.wing.w, L.wing.h, topY() + v.total - v.air, F.trayLift or 0)
 end
 
 ----------------------------------------

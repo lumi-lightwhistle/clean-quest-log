@@ -39,6 +39,7 @@ local function questZone(q)
 	local z = rec and rec.zoneOrSort
 	return type(z) == "number" and z > 0 and z or nil
 end
+ns.QuestZone = questZone
 
 -- Where quest q's goals and its turn-in are (Logic.MapPlaces), for the map, its glows (MapMarks.lua) and the page's
 -- goals (UI/Page/PageGoals.lua); worked out once for the same quest and data (Q.Objectives' table: a new one once

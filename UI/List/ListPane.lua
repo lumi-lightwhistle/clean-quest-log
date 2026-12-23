@@ -24,8 +24,9 @@ ns.ListKit = K
 ----------------------------------------
 -- The page's soft fade, for the list's two ends (the user, 21 Dec 2026: the foot, then "add the top fade too"): two
 -- rows' height fades into the list's own background while more rows lie that way, and ends flush. A slice of its
--- surface (UI/Frame/Surface.lua), over the rows and short of the bar's lane: clear toward the rows, on a solid end that reaches 1 unit past the area. Outside the area, or its clip would leave a pixel row of
--- the cut row bright beside it.
+-- surface (UI/Frame/Surface.lua) as wide as the pane, over the rows and your zone's card (HereArt.lua), under the bar:
+-- clear toward the rows, on a solid end that reaches the pane's own. Outside the area, or its clip would leave a pixel
+-- row of the cut row bright beside it.
 local function fadeH()
 	return 2 * L.row.h
 end
@@ -33,21 +34,21 @@ end
 local function buildFade(holder, top)
 	local fr = CreateFrame("Frame", nil, holder)
 	fr.top = top
-	fr.raise = 7 -- over the rows and their buttons (the area is the holder's + 1); kept by ns.SetTreeLevel
+	fr.raise = 4 -- over the rows (the holder's + 2) and their buttons (+ 3), under the held panel; kept by ns.SetTreeLevel
 	fr:SetFrameLevel(holder:GetFrameLevel() + fr.raise)
-	fr.at = CreateFrame("Frame", nil, fr) -- the solid end's top left
+	fr.at = fr:CreateTexture() -- where its solid end and its fading part meet (draws nothing)
 	fr.at:SetSize(1, 1)
 	local first, second = top and fr.at or fr, top and fr or fr.at
-	fr.tex, fr.foot = ns.Surface(fr, "BACKGROUND", 0, true, first), ns.Surface(fr, "BACKGROUND", 0, true, second)
+	fr.tex, fr.foot = ns.Surface(fr, "BACKGROUND", -8, "list", first), ns.Surface(fr, "BACKGROUND", -8, "list", second)
 	fr:Hide()
 	return fr
 end
 
--- A slice of the list's surface, from y0 to y1 under the pane's top, w units wide (the rows' width unless given) from x
--- (the area's left), a0 to a1 strong: the fades', and the held panel's (ListHere.lua).
-local function cut(surf, y0, y1, w, x, a0, a1)
+-- A slice of the list's surface as wide as the pane, from y0 to y1 under its top, a0 to a1 strong: the fades', and the
+-- held panel's (ListHere.lua).
+local function cut(surf, y0, y1, a0, a1)
 	local P = L.list
-	ns.PlaceSurface(surf, P.w, P.h, x or L.ls.x - P.x, w or L.row.wScroll, y0, y1, a0, a1)
+	ns.PlaceSurface(surf, P.w, P.h, 0, P.w, y0, y1, a0, a1)
 end
 
 -- Placed and cut again when the list's size or spacing changes (Map mode, the widths). `left` is the units of scroll
@@ -64,25 +65,24 @@ local function placeFade(fr, left)
 		fr.a = a
 		fr:SetAlpha(a)
 	end
-	local fade, A, w, top = fadeH(), L.ls, L.row.wScroll, fr.top
+	local P, A, top = L.list, L.ls, fr.top
 	local held = top and K.heldH or 0
-	local edge = A.y - L.list.y + (top and held or A.h) -- the area's end it covers
-	local s = held > 0 and 0 or 1 -- how far past that end its solid end reaches: none into the panel
-	local key = edge .. "/" .. w .. "/" .. fade .. "/" .. L.list.w .. "/" .. L.list.h
+	local edge = A.y - P.y + (top and held or A.h) -- the area's end it covers
+	local h = fadeH() - 2 -- the part that fades
+	local y0, mid, y1
+	if top then
+		y0, mid = held > 0 and edge or 0, edge + (held > 0 and 2 or 1) -- solid to `mid`, not over the held panel
+		y1 = mid + h
+	else
+		y0, mid, y1 = edge - 1 - h, edge - 1, P.h
+	end
+	local key = table.concat({ y0, mid, y1, P.w, P.h }, "/")
 	if fr.key ~= key then
 		fr.key = key
-		local at = top and "TOPLEFT" or "BOTTOMLEFT"
-		fr:ClearAllPoints()
-		fr:SetPoint(at, F.listArea, at, 0, U(top and s - held or -1))
-		fr:SetSize(U(w), U(fade))
-		fr.at:SetPoint("TOPLEFT", fr, "TOPLEFT", 0, -U(top and 2 or fade - 2))
-		if top then
-			cut(fr.foot, edge - s, edge - s + 2)
-			cut(fr.tex, edge - s + 2, edge - s + fade, nil, nil, 1, 0)
-		else
-			cut(fr.tex, edge + 1 - fade, edge - 1, nil, nil, 0, 1)
-			cut(fr.foot, edge - 1, edge + 1)
-		end
+		ns.Place(fr, F.listHolder, 0, y0, P.w, y1 - y0)
+		fr.at:SetPoint("TOPLEFT", fr, "TOPLEFT", 0, -U(mid - y0))
+		cut(top and fr.foot or fr.tex, y0, mid, top and 1 or 0, 1)
+		cut(top and fr.tex or fr.foot, mid, y1, 1, top and 0 or 1)
 	end
 	fr:Show()
 end
@@ -96,7 +96,7 @@ function ns.BuildList()
 	F.list = pane
 	ns.PlaceBox(pane, f, L.list)
 	pane:EnableMouse(true)
-	-- What lies on the pane is clipped to it (a scrolling block's wash and line: ListHere.lua).
+	-- What lies on the pane is clipped to it (your zone's card as it scrolls: ListHere.lua).
 	local clip = CreateFrame("Frame", nil, pane)
 	clip:SetAllPoints(pane)
 	clip:SetClipsChildren(true)
@@ -106,7 +106,7 @@ function ns.BuildList()
 	F.listHolder = holder
 	holder:SetAllPoints(clip)
 	holder:EnableMouse(false)
-	F.listSurf = ns.Surface(holder, "BACKGROUND", -8, true)
+	F.listSurf = ns.Surface(holder, "BACKGROUND", -8, "list")
 	ns.PlaceSurface(F.listSurf, L.list.w, L.list.h)
 	F.listLine = ns.InnerLine(pane, 0, 0, 0, 0.8, "OVERLAY", 7)
 	-- The scroll area: inset 4 / 2 / 4 / 0, clips its rows. A child of the surface's holder, so rows sit a level above
@@ -128,7 +128,11 @@ function ns.BuildList()
 	F.listFadeTop = buildFade(holder, true)
 	-- The slim bar (L.lbar) on the area's right edge, in the lane the rows leave (L.thumb.w); its grip, wider than the
 	-- bar, drags the list (ns.ThumbDrag: directly, no glide).
-	local thumb = area:CreateTexture(nil, "OVERLAY")
+	local rail = CreateFrame("Frame", nil, holder) -- over the fades and your zone's card
+	rail.raise = 7 -- kept by ns.SetTreeLevel
+	rail:SetFrameLevel(holder:GetFrameLevel() + rail.raise)
+	rail:SetAllPoints(area)
+	local thumb = rail:CreateTexture(nil, "OVERLAY")
 	F.listThumb = thumb
 	ns.PaintSolid(thumb, C.thumb)
 	thumb:SetWidth(U(L.lbar.w))
@@ -194,7 +198,7 @@ local function placeRows()
 		thumb:Hide()
 	end
 	ns.ShowGrip(thumb, on)
-	K.PlaceFlow(pos) -- a scrolling block's wash and line (ListHere.lua)
+	K.PlaceCard(pos) -- your zone's card (ListHere.lua)
 	placeFade(F.listFadeTop, pos)
 	placeFade(F.listFade, last - pos)
 end
@@ -218,6 +222,7 @@ local function fillRow(row, r, rowW)
 	if r.kind == "zone" then
 		K.FitRule(row, K.pixel)
 		K.FillZone(row, r)
+		K.FillMap(row, r) -- HeadMap.lua
 	elseif r.kind == "quest" then
 		K.FillQuest(row, r.q, rowW)
 	else
@@ -260,6 +265,7 @@ function ns.DrawRows()
 	end
 	K.Rehover()
 	placeRows()
+	ns.SetFoot("list", L.list.w, L.list.h, L.ls.y - L.list.y + K.heldH + contentH(), 0) -- the art at its foot (FootArt.lua)
 end
 
 -- Scrolled as little as shows the picked quest clear of the fades (not one of the held panel's, always in view).

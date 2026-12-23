@@ -64,9 +64,9 @@ L.mm = {
 L.SetHeadHeight(L.mm.head) -- both headers, the crumbs' fit and the window's height (Core/Widths.lua)
 
 -- A quest row's party pill (round 43-party-count, 17 Dec 2026; UI/List/RowParty.lua): Clean Quest Tracker's pill (its
--- pads, icon 13 drawn 12, gap, number), `h` high, its round ends `cap` of its height (the texture's 9 of 32), its fill
--- and edge at `fill` / `edge` strength.
-L.quest.party = { h = 16, padL = 5, padR = 6, icon = 12, slot = 13, gap = 3, font = TY.body, cap = 9 / 32, fill = 0.18,
+-- pads, icon 11.5 drawn 10.5, gap, number), as high as the tick box beside it (the user, 23 Dec 2026: "smaller ... to fit
+-- the row"), its round ends `cap` of its height (the texture's 9 of 32), its fill and edge at `fill` / `edge` strength.
+L.quest.party = { h = L.quest.box.w, padL = 4.5, padR = 5, icon = 10.5, slot = 11.5, gap = 3, font = TY.small, cap = 9 / 32, fill = 0.18,
 	edge = 0.6 }
 
 ----------------------------------------

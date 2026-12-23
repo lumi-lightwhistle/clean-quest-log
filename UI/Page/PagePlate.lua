@@ -29,8 +29,8 @@ end
 -- Its parts, made once on the pinned frame f: f.plate (a surface) and f.inner on the page, f.edge the strip over the text's fade.
 local function build(f)
 	local pg = F.page
-	f.inner = tex(pg, "BORDER", 4) -- lit under the edge, clear `inner` down; the plate hangs from its top left
-	f.plate = ns.Surface(pg, "BORDER", 0, false, f.inner)
+	f.inner = tex(pg, "BORDER", 0) -- lit under the edge, clear `inner` down; the plate hangs from its top left
+	f.plate = ns.Surface(pg, "BORDER", -8, "plate", f.inner)
 	K.Grad(f.inner, "VERTICAL", C.rwPlateInner, 0, C.rwPlateInner, C.rwPlateInner[4])
 	local e = CreateFrame("Frame", nil, pg)
 	e.raise = 5 -- over the text's fade (the page + 4), kept by ns.SetTreeLevel; under the press's wash

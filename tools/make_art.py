@@ -22,7 +22,13 @@ Sources:
 - SurfGlow and SurfEdge.tga (the smooth panels' light and side shade), ButtonFace, ButtonRim, GlyphClose and GlyphMax.tga
   (the buttons in a look's own colours), ChipHalf and ChipAny (the settings' swatches) are computed here (round 44,
   docs/decisions/colours.md).
-- SoftBox*, SoftTick, FoldArrow (the list's box and arrow) and PathArrow, PathLine, PathShade (the path over the map) are
+- TileCollections, TileSandstone, BookMap, CornerShade and CornerShadeChain.tga (the backgrounds of the textures round,
+  23 Dec 2026, docs/decisions/panel-texture.md) are the game's own art as the light of one colour, for each look to tint:
+  Interface/Collections/CollectionsBackgroundTile and the shadow in Interface/Collections/Collections,
+  Interface/HelpFrame/DarkSandstone-Tile, and the closed book of Interface/QuestFrame/QuestMapLogAtlas (tools/art-src/
+  tile_*.png, book_closed.png, collections_corner.png).
+- Foot*.tga (the art at a panel's foot) are drawn by tools/foot_art.py: strokes traced over the game's own scrolls and corners.
+- SoftBox*, SoftTick, FoldArrow (the list's box and arrow), Here*, Card* (your zone's tag, button and card) and PathArrow, PathLine, PathShade (the path over the map) are
   computed here (round 44 part 4, docs/decisions/list.md, header.md).
 - ShadeRamp and MapRing (the map highlight) are computed here (round 44 part 5, docs/decisions/map-light.md).
 - MapAskQuestie, MapAskBlizzard and MapAskBoth.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
@@ -38,6 +44,7 @@ import os
 import struct
 import sys
 
+import foot_art
 import numpy as np
 from PIL import Image
 
@@ -281,6 +288,44 @@ def surf_glow(n=128):
     r = np.sqrt(((x - 0.5) / 1.18) ** 2 + ((y + 80.0) / 480.0) ** 2)
     a = np.interp(r, [0.0, 0.56, 0.84, 9.0], [1.0, 0.14 / 0.46, 0.0, 0.0])
     return down(solid(np.ones(3), a))
+
+
+def panel_tile(name):
+    # A smooth stone of the game's, tinted by the panels' code (Core/TextureRules.lua): its light alone, white at its
+    # brightest. L.tex.tile.mean holds each one's mean (Core/Layout/Textures.lua).
+    a = np.asarray(Image.open(os.path.join(SRC, name + ".png")).convert("RGB"), float)
+    v = a @ [0.299, 0.587, 0.114]
+    v = v / v.max()
+    return np.dstack([v, v, v, np.ones_like(v)])
+
+
+def fitted(a, w, h):
+    return np.asarray(Image.fromarray(a.astype("f4"), "F").resize((w, h), Image.LANCZOS), float)
+
+
+def book_map(w=256, h=512):
+    # How much darker than the panel the game's closed book is, its brightest edge the panel's own colour: the alpha.
+    a = np.asarray(Image.open(os.path.join(SRC, "book_closed.png")).convert("RGBA"), float) / 255.0
+    v = fitted((a[..., :3] @ [0.299, 0.587, 0.114]) * a[..., 3], w, h)
+    return solid(np.ones(3), np.clip(1.0 - np.clip(v / np.percentile(v, 99.2), 0.0, None) ** 0.8, 0.0, 1.0))
+
+
+def corner_shade(wide, n=128):
+    # The Collections window's shadow round its inside: its corner (146 px, drawn 200 of the design page's) on all four
+    # corners of a panel `wide` such pixels across; down, a half of the picture is a corner's height (L.tex.shade).
+    q = np.asarray(Image.open(os.path.join(SRC, "collections_corner.png")).convert("RGBA"), float)[..., 3] / 255.0
+    q = np.clip((q - q[-1, -1]) / (q.max() - q[-1, -1]), 0.0, 1.0) * q.max()
+    x = np.interp((np.arange(n) + 0.5) / n * wide, [0.0, 200.0], [0.0, 145.0])
+    right = np.interp((n - np.arange(n) - 0.5) / n * wide, [0.0, 200.0], [0.0, 145.0])
+    x = np.minimum(x, right)
+    y = np.linspace(0.0, 145.0, n // 2)
+
+    def lerp(v, t, axis):
+        i = np.minimum(np.floor(t).astype(int), 144)
+        f = (t - i).reshape((-1, 1) if axis == 0 else (1, -1))
+        return np.take(v, i, axis) * (1 - f) + np.take(v, i + 1, axis) * f
+    half = lerp(lerp(q, y, 0), x, 1)
+    return solid(np.ones(3), np.vstack([half, half[::-1]]))
 
 
 def surf_edge(n=64):
@@ -573,6 +618,56 @@ def soft_box(part, n=64):
     return down(np.dstack([np.zeros_like(a)] * 3 + [a]))
 
 
+def here_well(part, n=64):
+    """Your zone's tag and header button (round 47, 22 Dec 2026, docs/decisions/zone-first.md): a 28 px box, 8 px corners,
+    in the middle of 32 px (cut in nine: 12 px corners): "fill" (black: 42 %, a shade 2 px down and 4 px soft inside its
+    top) or "edge" (its 1.4 px line, white)."""
+    x, y = ss_grid(32.0, 32.0, n, n)
+    x, y = x - 16.0, y - 16.0
+    d = round_box(x, y, 14.0, 8.0)
+    if part == "edge":
+        return white(((d <= 0) & (d > -1.4)).astype(np.float64))
+    shade = ease((round_box(x, y - 2.0, 14.0, 8.0) + 4.0) / 8.0)
+    a = (d <= 0) * (1 - (1 - 0.42) * (1 - 0.55 * shade))
+    return down(np.dstack([np.zeros_like(a)] * 3 + [a]))
+
+
+def here_lit(part, n=64):
+    """The button lit, a 36 px box with 9 px corners: "light" (white, inside it: full a little over the middle, a sixth
+    from 20 px out) or "glow" (white, 7 px soft, outside it only; the texture 50 px wide)."""
+    wide = 50.0 if part == "glow" else 36.0
+    x, y = ss_grid(wide, wide, n, n)
+    x, y = x - wide / 2, y - wide / 2
+    d = round_box(x, y, 18.0, 9.0)
+    if part == "glow":
+        return white((d > 0) * (1 - ease((d + 7.0) / 14.0)))
+    out = np.clip(np.sqrt(x * x + (y + 1.8) * (y + 1.8)) / 20.0, 0, 1)
+    return white((d <= 0) * (1 - out * 5.0 / 6.0))
+
+
+def here_card(part, n=64):
+    """The card your zone lies on, 9 px corners: "edge" (a 1.6 px line round its outside, white; the card 28 of 32 px,
+    cut in nine: 11 px corners) or "shade" (its shadow, black: 5 px down, 1 px wider, 12 px soft, none under the card
+    itself; the card 28 of 64 px, 27 px corners)."""
+    wide = 32.0 if part == "edge" else 64.0
+    x, y = ss_grid(wide, wide, n, n)
+    x, y = x - wide / 2, y - wide / 2
+    d = round_box(x, y, 14.0, 9.0)
+    if part == "edge":
+        return white(((d > 0) & (d <= 1.6)).astype(np.float64))
+    a = (d > 0) * (1 - ease((round_box(x, y - 5.0, 15.0, 10.0) + 12.0) / 24.0))
+    return down(np.dstack([np.zeros_like(a)] * 3 + [a]))
+
+
+def card_corner(foot, n=32):
+    """A mask: 10 px at your card's top right corner (its foot's, turned over), white where the card is, its 9 px corner
+    round; its left column and the row away from the corner whole, so they carry on over the rest (UI/List/HeadMap.lua)."""
+    x, y = ss_grid(10.0, 10.0, n, n)
+    dx, dy = np.maximum(x - 1.0, 0), np.maximum(9.0 - y, 0)
+    a = white((dx * dx + dy * dy <= 81.0).astype(np.float64))
+    return a[::-1] if foot else a
+
+
 def soft_tick(n=32):
     """The box's tick: two 3.6 strokes of a 20-wide square with round ends, white."""
     x, y = ss_grid(20.0, 20.0, n, n)
@@ -809,6 +904,18 @@ TEXTURES = {
     "PathDash": (path_dash, 4, 16),
     "SurfGlow": (surf_glow, 128, 128),
     "SurfEdge": (surf_edge, 64, 4),
+    "TileCollections": (lambda: panel_tile("tile_collections"), 256, 256),
+    "TileSandstone": (lambda: panel_tile("tile_sandstone"), 256, 256),
+    "BookMap": (book_map, 256, 512),
+    "CornerShade": (lambda: corner_shade(597), 128, 128),
+    "CornerShadeChain": (lambda: corner_shade(425), 128, 128),
+    "FootScroll": (lambda: foot_art.picture("scroll"), 512, 512),
+    "FootRoll": (lambda: foot_art.picture("roll"), 512, 512),
+    "FootWeb": (lambda: foot_art.picture("web"), 512, 512),
+    "FootLeaf": (lambda: foot_art.picture("leaf"), 512, 512),
+    "FootCurl": (lambda: foot_art.picture("curl"), 512, 512),
+    "FootFine": (lambda: foot_art.picture("fine"), 512, 512),
+    "FootCarve": (lambda: foot_art.picture("carve"), 512, 512),
     "ButtonFace": (lambda: button_part(False), 64, 64),
     "ButtonRim": (lambda: button_part(True), 64, 64),
     "ChipHalf": (chip_half, 64, 64),
@@ -829,6 +936,14 @@ TEXTURES = {
     "SoftBoxGlow": (lambda: soft_box("glow"), 64, 64),
     "SoftTick": (soft_tick, 32, 32),
     "FoldArrow": (fold_arrow, 32, 32),
+    "HereWell": (lambda: here_well("fill"), 64, 64),
+    "HereEdge": (lambda: here_well("edge"), 64, 64),
+    "HereLight": (lambda: here_lit("light"), 64, 64),
+    "HereGlow": (lambda: here_lit("glow"), 64, 64),
+    "CardEdge": (lambda: here_card("edge"), 64, 64),
+    "CardShade": (lambda: here_card("shade"), 64, 64),
+    "CardCornerTop": (lambda: card_corner(False), 32, 32),
+    "CardCornerFoot": (lambda: card_corner(True), 32, 32),
     "PathArrow": (path_arrow, 64, 64),
     "PathLine": (path_line, 32, 64),
     "PathShade": (path_shade, 64, 64),
@@ -848,7 +963,6 @@ TEXTURES = {
     "Themes/default/xp_divider": (lambda: xp_tga(xp_bleed(xp_divider())), 8, 32),
     "Themes/default/xp_stone60": (lambda: xp_tga(xp_bleed(xp_stone60())), 2048, 32),
 }
-
 
 def build(name):
     maker, w, h = TEXTURES[name]
@@ -893,7 +1007,9 @@ def main():
     os.makedirs(MEDIA, exist_ok=True)
     for name in TEXTURES:
         data = build(name)
-        with open(os.path.join(MEDIA, name + ".tga"), "wb") as fh:
+        path = os.path.join(MEDIA, name + ".tga")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as fh:
             fh.write(data)
         print("wrote", name, len(data))
     addon_icon_pngs()

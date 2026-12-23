@@ -1,7 +1,8 @@
--- Clean Quest Log: your zone first (round 41; the user's picks of 21 Dec 2026, decisions/zone-first.md): the player's place
--- as the game names it (never the docked map's), your zone's block held as a panel at the list's top while the rest
--- scrolls under it, and the list drawn again at once as you cross into another zone with the window open. The order
--- itself: Logic.HereOrder and Logic.Rows (ListRules.lua); the setting: ns.ZoneFirst (Settings/Settings.lua).
+-- Clean Quest Log: your zone first (rounds 41 and 47; the user's picks of 21-22 Dec 2026, decisions/zone-first.md): the
+-- player's place as the game names it (never the docked map's), your zone's block on its card, held at the list's top
+-- while the rest scrolls under it or scrolling with it, and the list drawn again at once as you cross into another zone
+-- with the window open. The order itself: Logic.HereOrder and Logic.Rows (ListRules.lua); the setting: ns.ZoneFirst
+-- (Settings/Settings.lua); how the card, the tag and the pin look: HereArt.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -94,85 +95,32 @@ for _, ev in ipairs({ "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_IND
 end
 
 ----------------------------------------
--- The panel's look: a gold wash over your zone's block, a gold line under it
+-- The held panel
 ----------------------------------------
--- Flush with the list pane's top and right (the user, 21 Dec 2026: "It should be flush"), past the scroll area's inset
--- (`inset`, L.ls under L.list); padded above and below the line (L.here.padB, padA).
+-- How far the scroll area starts under the pane's top: the card is placed from the pane, the rows from the area.
 local function inset()
 	return L.ls.y - L.list.y
 end
 
-local function gapH()
-	local H = L.here
-	return H.padB + H.line + H.padA
-end
-
--- The line: gold, strongest in the middle, fading to nothing at both ends (two halves, each a horizontal gradient).
-local function fadeLine(parent, layer)
-	local g = C.hereName
-	local halves = {}
-	for i = 1, 2 do
-		local t = parent:CreateTexture(nil, layer)
-		t:SetColorTexture(1, 1, 1, 1)
-		ns.Paint(function()
-			ns.Gradient(t, "HORIZONTAL", g[1], g[2], g[3], i == 1 and 0 or 1, g[1], g[2], g[3], i == 1 and 1 or 0)
-		end)
-		halves[i] = t
-	end
-	return halves
-end
-
--- The wash (the block's rows and the room above its line) and the line `padA` above `foot`, both list-wide, on `on`.
-local function look(on)
-	local W, g = C.hereWash, C.hereName
-	local wash = on:CreateTexture(nil, "BACKGROUND", nil, -5) -- over the list's surface (-8 to -6), under the rows
-	wash:SetColorTexture(1, 1, 1, 1)
-	ns.Paint(function()
-		ns.Gradient(wash, "VERTICAL", g[1], g[2], g[3], W[1] * W[2], g[1], g[2], g[3], W[1])
-	end)
-	return { wash = wash, line = fadeLine(on, "BACKGROUND") }
-end
-
--- Places a look's wash from `top` (units under `rel`'s top) down over the block (`blockH` of the scroll area) and padB,
--- and its line under that.
-local function placeLook(lk, rel, top, blockH)
-	local H, w = L.here, L.list.w
-	local washH = inset() + blockH + H.padB
-	lk.wash:ClearAllPoints()
-	lk.wash:SetPoint("TOPLEFT", rel, "TOPLEFT", 0, -U(top))
-	lk.wash:SetSize(U(w), U(washH))
-	for i, t in ipairs(lk.line) do
-		t:ClearAllPoints()
-		t:SetPoint("TOPLEFT", rel, "TOPLEFT", U((i - 1) * w / 2), -U(top + washH))
-		t:SetSize(U(w / 2), U(H.line))
-	end
-end
-
-local function lookShown(lk, on)
-	lk.wash:SetShown(on)
-	for _, t in ipairs(lk.line) do
-		t:SetShown(on)
-	end
-end
-
-----------------------------------------
--- The held panel
-----------------------------------------
--- On the list's clip (F.listHolder), not the scroll area, so it reaches the pane's top and right; over the rows.
+-- On the list's clip (F.listHolder), not the scroll area, so it reaches the pane's top and sides; over the rows. The
+-- shadow under it, below the card's own line: the first column of Media/SoftShadow, there while rows are up behind it.
 local function build()
 	local holder = F.listHolder
 	local p = CreateFrame("Frame", nil, holder)
-	p.raise = 5 -- over the area's rows (the holder's + 1, + 2) scrolled under it (ns.SetTreeLevel keeps it)
+	p.raise = 5 -- over the area's rows, their buttons and the top fade (ns.SetTreeLevel keeps it)
 	p:SetFrameLevel(holder:GetFrameLevel() + p.raise)
 	p:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
 	p:EnableMouse(true) -- the rows under it take no hover or click
-	p.bg = ns.Surface(p, "BACKGROUND", -8, true) -- the list's own surface at this place
-	p.look = look(p)
-	p.shadow = p:CreateTexture(nil, "ARTWORK")
-	p.shadow:SetColorTexture(1, 1, 1, 1)
-	ns.Gradient(p.shadow, "VERTICAL", 0, 0, 0, 0, 0, 0, 0, C.hereShadow)
+	p.bg = ns.Surface(p, "BACKGROUND", -8, "list") -- the list's own surface at this place
+	p.card = K.HereCard(p)
+	local S = L.here.shadow
+	p.shadow = p:CreateTexture(nil, "BACKGROUND")
+	ns.Media(p.shadow, "SoftShadow")
+	p.shadow:SetTexCoord(0, 1 / 32, 0, 1)
+	p.shadow:SetVertexColor(0, 0, 0) -- its strength: K.PlaceCard (SetAlpha replaces a colour's own)
 	p.shadow:SetPoint("TOPLEFT", p, "BOTTOMLEFT", 0, 0)
 	p.shadow:SetPoint("TOPRIGHT", p, "BOTTOMRIGHT", 0, 0)
+	p.shadow:SetHeight(U(S.h))
 	p.rows = {}
 	ns.Paint(function()
 		for _, row in ipairs(p.rows) do
@@ -185,53 +133,54 @@ local function build()
 end
 
 -- Where every row lies, and your zone's block (`held`: its rows at the list's top): held when the setting says so
--- (ns.ZoneHold) and it takes at most L.here.share of the list's height; else it is the list's first block and scrolls
--- away with it, its line in the room under it. Sets K.held / K.heldH (rows and area units the panel takes), K.heldTops
--- (where its rows start), K.blockH (where the block's last row ends), K.flow (it scrolls), K.scroll (the rows the pane
--- scrolls) and their K.tops and K.foot (Logic.RowTops).
+-- (ns.ZoneHold) and its card takes at most L.here.share of the list's height; else it is the list's first block and
+-- scrolls away with it, on the same card. Sets K.held / K.heldH (rows and area units the panel takes), K.heldTops (where
+-- its rows start), K.blockH (where its card ends), K.flow (it scrolls), K.scroll (the rows the pane scrolls) and their
+-- K.tops and K.foot (Logic.RowTops).
 function K.Hold(rows, held)
-	local rowH = L.row.h
-	local tops, foot = Logic.RowTops(rows, L.zone, rowH, L.listPad.top, held, gapH())
-	K.blockH = held > 0 and tops[held] + K.RowH(rows[held]) or 0
-	local h = K.blockH + gapH()
-	local hold = held > 0 and ns.ZoneHold() and h <= L.ls.h * L.here.share
-	K.flow = held > 0 and not hold
+	local rowH, H, mine = L.row.h, L.here, held > 0
+	local lead = mine and H.card.pad + H.padT - inset() or L.listPad.top
+	local pad = mine and (rows[held].kind == "zone" and H.padT or H.padB) or 0
+	local tops, foot = Logic.RowTops(rows, L.zone, rowH, lead, held, pad + H.below)
+	K.blockH = mine and tops[held] + K.RowH(rows[held]) + pad or 0
+	local hold = mine and ns.ZoneHold() and K.blockH <= L.ls.h * H.share
+	K.flow = mine and not hold
 	K.held, K.heldH, K.heldTops, K.scroll, K.tops, K.foot = 0, 0, tops, rows, tops, foot
 	if K.flow and held == #rows then
-		K.foot = foot + gapH() -- nothing after it: its line shows all the same
+		K.foot = K.blockH -- nothing after it: its card shows whole
 	elseif hold then
 		local scroll = {}
 		for i = held + 1, #rows do
 			scroll[#scroll + 1] = rows[i]
 		end
-		K.held, K.heldH, K.scroll = held, h, scroll
-		K.tops, K.foot = Logic.RowTops(scroll, L.zone, rowH, 0, 0, 0)
+		K.held, K.heldH, K.scroll = held, K.blockH, scroll
+		K.tops, K.foot = Logic.RowTops(scroll, L.zone, rowH, H.below, 0, 0)
 	end
 end
 
--- A scrolling block's look, on the list's clip under the rows, `pos` units scrolled (ListPane's placeRows).
-function K.PlaceFlow(pos)
-	local lk = F.hereFlow
+-- The card `pos` units scrolled (ListPane's placeRows): a scrolling block's, on a frame of its own under the rows; the
+-- held one's shadow, in as the first row goes up behind it.
+function K.PlaceCard(pos)
+	local fl = F.hereFlow
+	if K.held > 0 then
+		F.listHeld.shadow:SetAlpha(L.here.shadow.a * math.min(1, pos / L.row.h))
+	end
 	if not K.flow then
-		if lk and lk.on then
-			lk.on = false
-			lookShown(lk, false)
+		if fl then
+			fl:Hide()
 		end
 		return
 	end
-	if not lk then
-		lk = look(F.listHolder)
-		F.hereFlow = lk
+	if not fl then
+		fl = CreateFrame("Frame", nil, F.listHolder)
+		fl:SetFrameLevel(F.listHolder:GetFrameLevel() + 1)
+		fl.card = K.HereCard(fl)
+		F.hereFlow = fl
 	end
-	local key = pos .. "/" .. K.blockH
-	if lk.key ~= key then
-		lk.key = key
-		placeLook(lk, F.listHolder, -pos, K.blockH)
-	end
-	if not lk.on then
-		lk.on = true
-		lookShown(lk, true)
-	end
+	local h = inset() + K.blockH
+	ns.Place(fl, F.listHolder, 0, -pos, L.list.w, h)
+	K.PlaceHereCard(fl.card, h)
+	fl:Show()
 end
 
 -- The panel's rows, drawn with the pool's (ns.DrawRows calls it first).
@@ -249,14 +198,13 @@ function K.DrawHeld()
 		end
 		return
 	end
-	local H, top = L.here, inset()
+	local top = inset()
 	local key = table.concat({ K.heldH, L.list.w, L.list.h, top }, "/")
 	if p.key ~= key then
 		p.key = key
 		p:SetSize(U(L.list.w), U(top + K.heldH))
-		K.CutArt(p.bg, 0, top + K.heldH, L.list.w, 0)
-		placeLook(p.look, p, 0, K.blockH)
-		p.shadow:SetHeight(U(H.shadow))
+		K.CutArt(p.bg, 0, top + K.heldH)
+		K.PlaceHereCard(p.card, top + K.heldH)
 	end
 	local rows, rowW = ns.rows or {}, L.row.wScroll
 	for i = 1, math.max(n, #p.rows) do
@@ -278,23 +226,31 @@ function K.DrawHeld()
 end
 
 ----------------------------------------
--- The list header's switch: the map's player arrow, lit gold while your zone goes first
+-- The list header's button: the map pin, lit gold while your zone goes first
 ----------------------------------------
--- Lit (on): a gold wash and a bronze edge, the arrow in its own colours. Off: the arrow grey and dim. The hover's light
--- is the search glass's.
-local function paintSwitch(b)
-	local on = ns.ZoneFirst()
-	if b.on == on then
+-- Lit (on): the pin gold on a warm light, a gold line and a soft glow round it. Off: the map's untracked pin, dimmed, in
+-- the tag's dark well; bright again under the pointer. Painted when that changed, or the look did (`fresh`).
+local function paintSwitch(b, fresh)
+	local on, B = ns.ZoneFirst(), L.here.btn
+	if not fresh and b.on == on and b.wasOver == b.over then
 		return
 	end
-	b.on = on
-	b.fill:SetShown(on)
-	for _, e in ipairs(b.edge) do
-		e:SetShown(on)
+	b.on, b.wasOver = on, b.over
+	local off = not (on or b.over) and B.off
+	for _, t in ipairs(b.lights) do
+		t:SetShown(on)
 	end
-	b.arrow:SetDesaturated(not on)
-	local a = on and 1 or C.hereOff
-	b.arrow:SetVertexColor(a, a, a)
+	for _, t in ipairs(b.well.fill) do
+		t:SetShown(not on)
+	end
+	local c = on and C.hereName or C.hereEdge
+	ns.ShadeRound(b.well.edge, function()
+		return c[1], c[2], c[3], on and 1 or B.edgeA
+	end)
+	K.PinArt(b.pin, on)
+	ns.TintGold(b.pin, off and off.dim or 1)
+	b.pin:SetDesaturation(C.art.gold and 1 or off and off.grey or 0)
+	b.lit:SetShown(b.over or false)
 end
 
 local function switchTip(b)
@@ -306,33 +262,37 @@ end
 -- (the user, 21 Dec 2026; ns.RenderToolbar leaves its room): it moves, fades and hides with the tabs (the search's well
 -- slips and fades them: UI/Header/Search.lua) and is placed once.
 function ns.BuildHereSwitch()
-	local H, g, E = L.head, C.hereName, C.hereEdge
+	local H, B = L.head, L.here.btn
 	local b = CreateFrame("Button", nil, F.all)
 	F.hereSwitch = b
 	b:SetSize(U(H.ctl), U(H.ctl))
 	b:SetPoint("TOPLEFT", F.ready, "TOPRIGHT", U(L.here.switchGap), -U(H.mid - H.ctl / 2))
-	b.fill = b:CreateTexture(nil, "BACKGROUND")
-	b.fill:SetAllPoints(b)
-	b.fill:SetColorTexture(1, 1, 1, 1)
-	ns.Paint(function()
-		ns.Gradient(b.fill, "VERTICAL", g[1], g[2], g[3], C.hereSwitch[1], g[1], g[2], g[3], C.hereSwitch[2])
-	end)
-	b.lit = b:CreateTexture(nil, "BACKGROUND", nil, 1)
-	b.lit:SetAllPoints(b)
-	ns.PaintSolid(b.lit, C.searchHover, L.pageHead.map.hover[2])
-	b.lit:Hide()
-	b.edge = ns.InnerLine(b, E[1], E[2], E[3], C.hereEdgeA, "BORDER")
-	for _, e in ipairs(b.edge) do
-		ns.PaintSolid(e, E, C.hereEdgeA)
+	b.well = K.HereWell(b)
+	K.PlaceHereWell(b.well, H.ctl, H.ctl, B.round)
+	-- the button's own shape (BadgePill's corners: a quarter of it), a texture on it `size` wide
+	local function art(name, sub, size, layer)
+		local t = b:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
+		ns.Media(t, name)
+		t:SetSize(U(size), U(size))
+		t:SetPoint("CENTER", b, "CENTER", 0, 0)
+		return t
 	end
-	b.arrow = K.HereArrow(b)
-	b.arrow:SetPoint("CENTER", b, "CENTER", 0, 0)
+	b.lights = { art("HereGlow", 1, B.glow), art("BadgePill", 2, H.ctl), art("HereLight", 3, H.ctl) }
+	ns.PaintVertex(b.lights[1], C.hereName, B.glowA)
+	ns.PaintVertex(b.lights[2], C.hereLit)
+	ns.PaintVertex(b.lights[3], C.hereName, B.light)
+	b.lit = art("BadgePill", 7, H.ctl, "ARTWORK") -- the hover's light, the search glass's
+	ns.PaintVertex(b.lit, C.searchHover, L.pageHead.map.hover[2])
+	b.pin = K.HerePin(b, B.pin)
+	b.pin:SetPoint("CENTER", b, "CENTER", 0, 0)
 	b:SetScript("OnEnter", function(self)
-		self.lit:Show()
+		self.over = true
+		paintSwitch(self)
 		switchTip(self)
 	end)
 	b:SetScript("OnLeave", function(self)
-		self.lit:Hide()
+		self.over = nil
+		paintSwitch(self)
 		GameTooltip:Hide()
 	end)
 	b:SetScript("OnClick", function(self)
@@ -345,7 +305,9 @@ function ns.BuildHereSwitch()
 			ns.RefreshOptions()
 		end
 	end)
-	paintSwitch(b)
+	ns.Paint(function()
+		paintSwitch(b, true)
+	end)
 end
 
 -- Lit or dim as the setting is now (ns.RenderToolbar, after every list draw).

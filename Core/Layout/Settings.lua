@@ -1,11 +1,13 @@
 -- Clean Quest Log: the settings window's boxes in layout units (Clean Quest Tracker's own numbers, its UI/Options.lua,
--- with a tighter side column so nine pages and a page's section links fit the log's height), and the two settings that
--- move the log's own boxes: the quest spacing (L.row.h) and the XP bar shown or not (the footer cut away). Part of
--- ns.Layout (Core/Layout.lua).
+-- with a tighter side column so nine pages and the Colours page's four section links fit the log's height), and the two
+-- settings that move the log's own boxes: the quest spacing (L.row.h) and the XP bar shown or not (the footer cut away).
+-- Part of ns.Layout (Core/Layout.lua).
 -- The approved mock: CQL-session-prompts/37-settings-window/site (set.css, data.js).
 local _, ns = ...
 
 local L = ns.Layout
+local TY = ns.Type
+local px = ns.Px
 
 ----------------------------------------
 -- The settings window: docked `dock` right of the log (left of it when the screen has no room), as tall as the log
@@ -20,8 +22,8 @@ local L = ns.Layout
 L.opt = {
 	w = 790, side = 180, top = 56, foot = 52, pad = 20, bar = 10, gap = 18, footGap = 8, dock = 6,
 	brand = { y = 14, gap = 3 },
-	nav = { y = 8, group = 22, groupB = 4, groupX = 18, gapG = 6, h = 27, step = 28, x = 18, accent = 2, accentIn = 5,
-		link = 20, linkX = 34, linkEnd = 8, tickX = 23, tick = 3, tickIn = 5, guideX = 24, guideIn = 2, after = 6,
+	nav = { y = 8, group = 22, groupB = 4, groupX = 18, gapG = 5, h = 25, step = 26, x = 18, accent = 2, accentIn = 5,
+		link = 18, linkX = 34, linkEnd = 8, tickX = 23, tick = 3, tickIn = 4, guideX = 24, guideIn = 2, after = 4,
 		pin = 40, pinX = 18, pinR = 12 },
 	row = { h = 44, note = 52, padX = 14, labelT = 15, noteT = 9, noteGap = 3, label = 266, toggle = 470, edge = 2 },
 	groupLabel = { h = 20, gap = 18, x = 4 },
@@ -43,6 +45,23 @@ L.opt = {
 	-- the empty mix's "+" `plus`. chip: a part's choices, `size` boxes `gap` apart, the colour `pad` in with an edge
 	-- outside it, your own `own` further on; the dot `dot` wide under the look's; the last one `r` from the row's end
 	look = { cols = 6, gapX = 7, gapY = 8, pad = 3, name = 21, on = 1.5, plus = 22, dash = 5 },
+	-- the Textures page (23 Dec 2026): `panel` sizes, whole, of the panels its pictures are pieces of. plan: the picture of the
+	-- log (OptionsLogPlan.lua), `h` high, the open quest's window `gap` right of the log's, the panels `k` of their size;
+	-- `bar` high the title bar and the path row, `edge` the frame's, `words` the line under them; the parts' names from
+	-- `gapList` after it, `row` high each; `on` the picked one's edge; its choices `under` it. tile: its pictures
+	-- (OptionsTexture.lua): how many a row and how high; their pieces (`cut` the panels', from their top left; `foots` the
+	-- shapes', `bits` their finishes' and shades': { from x, how wide, how far over the foot }), the shapes' `lift` times as
+	-- light, a texture at least `least` percent strong. choose: the sample box's
+	panel = { list = { 331.7, 412 }, chain = { 236.1, 412 }, plate = { 331.7, 206 } },
+	plan = { h = 181, k = 0.33, gap = 8, bar = 10, edge = 2, words = 16, map = 40, gapList = 14, row = 19.2, on = 1.5, under = 4,
+		nameX = 10, nowR = 4, dim = { frame = 0.8, quest = 0.8, done = 0.35, step = 0.65, word = 0.75, head = 0.95 } },
+	tile = { panel = { cols = 3, h = 64 }, foot = { cols = 4, h = 70 }, bit = { cols = 4, h = 46 }, bar = { cols = 3, h = 40 },
+		heads = { cols = 2, h = 96 }, gap = 8, cut = 222,
+		foots = { scroll = { 48, 235.6 }, roll = { 0, 136 }, web = { 0, 136 }, leaf = { 0, 152 }, curl = { 0, 136 },
+			fine = { 0, 136 }, carve = { 0, 136 }, none = { 0, 136 } },
+		bits = { scroll = { 44, 130, 38 }, roll = { 0, 96 }, web = { 0, 110 }, leaf = { 0, 130 }, curl = { 0, 104 }, fine = { 0, 96 },
+			carve = { 0, 96 }, none = { 0, 96 } }, lift = 1.75, least = 60 },
+	choose = { h = 104, w = 300, box = 72, pad = 12, top = 10, label = 14, slot = 30, gap = 10, icon = 26, text = 6 },
 	chip = { size = 24, gap = 5, pad = 3, own = 6, on = 1.5, dot = 4, dotY = 1, r = 12 },
 	font = { brand = 15, version = 11, group = 10.5, nav = 14, link = 12, pin = 12, title = 19, note = 11, label = 14,
 		small = 11, seg = 13, val = 12, btn = 13, inset = 12, tip = 12, chip = 11,
@@ -76,10 +95,19 @@ function L.CutFooter(cut)
 end
 
 ----------------------------------------
--- Your zone first's held panel (round 41, UI/List/ListHere.lua)
+-- Your zone first: its card, the tag, the header's button (round 47, UI/List/HereArt.lua, ListHere.lua)
 ----------------------------------------
--- Its rows at the list's own size (the user, 21 Dec 2026: no larger name), `padB` under its last row, its `line`, `padA`
--- under that before the next row ("adequate padding above and below"), its `shadow` (held); "You are here" `count` before
--- its heading's count, the map's arrow `gap` before it. Held only while it takes at most `share` of the list's height. The header's switch: a head.ctl square `switchGap` right of the Ready tab.
-L.here = { padB = 5, line = 1.6, padA = 5, shadow = 5, count = 8, arrow = { w = 14, h = 11.3 }, gap = 4, share = 0.5,
+-- The approved picture's pixels ("Your zone, pinned", 22 Dec 2026). The card: `pad` clear of the list's top and sides,
+-- `round` its corners, its `line`; `art` how far its shadow's and its line's textures reach past it; alphas. In it `padT`
+-- over the first heading and under a folded last one, as far as its map reaches past it (L.headMap.over): the map fills
+-- the card to its line there (the user, 23 Dec 2026); `padB` under the last quest, 18 px from its letters; `below` it before the next zone. Held, a `shadow` under it over the rows gone up behind it. Held only while it
+-- takes at most `share` of the list's height. "You are here": the `tag`, `count` before its heading's count. The `pin`'s
+-- art is `pinArt` its gold. The header's button (`btn`): a head.ctl square `switchGap` right of the Ready tab, lit while on.
+L.here = { card = { pad = px(10), round = px(9), line = px(1.6), art = { shade = px(18), edge = px(2) }, edgeA = 0.62,
+	shadeA = 0.65, light = { 0.06, 0.016 }, lipA = 0.06 }, padT = px(3), padB = px(10), below = px(22),
+	shadow = { h = px(14), a = 0.5 }, share = 0.5, count = px(14), lip = px(1.2), pinArt = 30 / 23,
+	tag = { h = px(28), round = px(8), padL = px(7), pin = px(20), gap = px(6), padR = px(11), edgeA = 0.5,
+		font = TY.small * 19 / 21 },
+	btn = { round = px(9), pin = px(27), edgeA = 0.62, light = 0.3, glow = px(50), glowA = 0.28,
+		off = { grey = 0.45, dim = 0.9 } },
 	switchGap = 4 }

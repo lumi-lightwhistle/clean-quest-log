@@ -43,13 +43,28 @@ function Logic.HereOrder(zones, names)
 	return order, pins
 end
 
+local NONE_READY = "Nothing is ready to turn in"
+
+-- What your zone's card says with nothing to list under its name: on Ready, that nothing is ready anywhere (`shown`
+-- zones have something) or how many of its quests aren't yet.
+local function nothingHere(M, pins, shown)
+	local n = 0
+	for z in pairs(pins) do
+		n = n + #(M.byZone[z] or {})
+	end
+	if shown == 0 then
+		return NONE_READY
+	end
+	return n > 0 and format("Nothing ready yet, %d in progress", n) or "No quests here right now"
+end
+
 -- The visible rows. M: { zones = { name, ... } in log order, byZone = { [name] = { quest, ... } } }.
 -- S: { q = lower-cased trimmed search, qRaw = as typed, qShut = { [zone] = true }, flt = "ready" to show only quests
 -- ready to turn in (zones with none drop out) }. closed: { [zone] = true } for zones the player closed (per character).
 -- here (nil: the log's order, as before round 41): { names = the player's place, town first (Logic.HereOrder),
--- empty = the zone to name when none of them is a heading }.
+-- empty = the zone to name when none of them shows }: your zone's card always shows, bar in a search or an empty log.
 -- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text }; a row of your
--- zone's block has here = true, and its heading with no quests empty = true and no count), allOn (every zone shown is
+-- zone's block has here = true, and its heading with nothing to list empty = true and no count), allOn (every zone shown is
 -- open: the fold button shows minus) and held (how many rows at the top are your zone's block: the panel, ListHere.lua).
 function Logic.Rows(M, S, closed, here)
 	local rows, shown, everyOpen = {}, 0, true
@@ -58,15 +73,6 @@ function Logic.Rows(M, S, closed, here)
 	local order, pins = M.zones, {}
 	if here then
 		order, pins = Logic.HereOrder(M.zones, here.names)
-		-- nothing of yours in the log: its heading says so (not while searching or on Ready, nor in an empty log)
-		local name = here.empty or ""
-		if next(pins) == nil and name ~= "" and search == "" and not ready and #M.zones > 0 then
-			local on = not closed[name]
-			rows[1] = { kind = "zone", zone = name, open = on, here = true, empty = true }
-			if on then
-				rows[2] = { kind = "none", text = "No quests here", here = true }
-			end
-		end
 	end
 	for _, z in ipairs(order) do
 		local qs = {}
@@ -95,6 +101,14 @@ function Logic.Rows(M, S, closed, here)
 			end
 		end
 	end
+	local name = here and here.empty or ""
+	if name ~= "" and search == "" and #M.zones > 0 and not (rows[1] and rows[1].here) then
+		local on = not closed[name]
+		if on then
+			table.insert(rows, 1, { kind = "none", text = nothingHere(M, pins, shown), here = true })
+		end
+		table.insert(rows, 1, { kind = "zone", zone = name, open = on, here = true, empty = true })
+	end
 	local allOn
 	if search ~= "" then
 		allOn = shown > 0 and next(S.qShut) == nil
@@ -105,13 +119,16 @@ function Logic.Rows(M, S, closed, here)
 		allOn = shown > 0 and everyOpen
 		if #M.zones == 0 then
 			rows = { { kind = "none", text = "Your quest log is empty" } }
-		elseif shown == 0 then -- the Ready tab with nothing ready
-			rows = { { kind = "none", text = "Nothing is ready to turn in" } }
+		elseif #rows == 0 then -- the Ready tab with nothing ready, your zone's card off
+			rows = { { kind = "none", text = NONE_READY } }
 		end
 	end
 	local held = 0
 	while rows[held + 1] and rows[held + 1].here do
 		held = held + 1
+	end
+	if held > 0 then -- the headings your card starts with and, folded, ends with: their maps have its corners
+		rows[1].cap, rows[held].foot = true, rows[held].kind == "zone" or nil
 	end
 	return rows, allOn, held
 end
@@ -233,14 +250,14 @@ function Logic.RowH(r, G, rowH)
 end
 
 -- Where each row starts, in units down the list, and where the last one ends: `lead` over the first; `G.above` over
--- every later heading, but `gap` over the one after the first `n` rows (your zone's block: its line has that room).
+-- every later heading and `G.below` under each before its first quest, but `gap` over the one after the first `n` rows (your zone's block: its line has that room).
 function Logic.RowTops(rows, G, rowH, lead, n, gap)
 	local tops, y = {}, lead
 	for i, r in ipairs(rows) do
 		if i > 1 and i == n + 1 then
 			y = y + gap
-		elseif i > 1 and r.kind == "zone" then
-			y = y + G.above
+		elseif i > 1 then
+			y = y + (r.kind == "zone" and G.above or rows[i - 1].kind == "zone" and G.below or 0)
 		end
 		tops[i] = y
 		y = y + Logic.RowH(r, G, rowH)

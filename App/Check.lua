@@ -10,6 +10,7 @@ local Snap = ns.Snapshot
 ----------------------------------------
 local ATLASES = {
 	"QuestDetailsBackgrounds", "RedButton-Exit", "RedButton-exit-pressed", "RedButton-Highlight", "RedButton-Exit-Disabled",
+	"Waypoint-MapPin-Tracked", "Waypoint-MapPin-Untracked",
 }
 
 local APIS = {

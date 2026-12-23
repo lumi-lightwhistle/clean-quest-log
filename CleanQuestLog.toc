@@ -20,6 +20,7 @@ Core\Widths.lua
 Core\Layout\MapMode.lua
 Core\Layout\MapLooks.lua
 Core\Layout\Settings.lua
+Core\Layout\Textures.lua
 Core\Colors.lua
 Core\ColorsRewards.lua
 Core\ColorsList.lua
@@ -29,12 +30,14 @@ Core\Rules.lua
 Core\Oklab.lua
 Core\LookRules.lua
 Core\LookColors.lua
+Core\TextureRules.lua
 Core\Paint.lua
 Core\QuestColors.lua
 Core\ButtonArt.lua
 Settings\Settings.lua
 Settings\MapChoice.lua
 Settings\Looks.lua
+Settings\Textures.lua
 Settings\Ideas.lua
 Data\Snapshot.lua
 Data\SnapshotLive.lua
@@ -47,6 +50,9 @@ Data\Spoken.lua
 Data\Party.lua
 Data\QuestActions.lua
 UI\Frame\Window.lua
+UI\Frame\SurfaceArt.lua
+UI\Frame\FootArt.lua
+UI\Frame\BarArt.lua
 UI\Frame\Surface.lua
 UI\Frame\Round.lua
 UI\Frame\ChainBand.lua
@@ -89,6 +95,9 @@ UI\List\ListRules.lua
 UI\List\ListPane.lua
 UI\List\ListRows.lua
 UI\List\RowArt.lua
+UI\List\HeadRules.lua
+UI\List\HeadMap.lua
+UI\List\HereArt.lua
 UI\List\ListHere.lua
 UI\List\RowInput.lua
 UI\List\RowFocus.lua
@@ -138,6 +147,9 @@ UI\Options\OptionsControls.lua
 UI\Options\OptionsMapIcons.lua
 UI\Options\OptionsLooks.lua
 UI\Options\OptionsColours.lua
+UI\Options\OptionsTexture.lua
+UI\Options\OptionsLogPlan.lua
+UI\Options\OptionsTextures.lua
 UI\Options\OptionsPages.lua
 UI\Options\OptionsDock.lua
 UI\Options\OptionsBars.lua

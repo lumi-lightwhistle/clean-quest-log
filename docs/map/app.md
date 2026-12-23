@@ -50,9 +50,9 @@ the map-icons choice (the user's plan, 17 Dec 2026; docs/decisions/app.md "Map i
   MC.CharDiffers L197
 - **The question and a pick** L204: MC.ShouldAsk L207, MC.Pick L212
 
-## App/Check.lua (356 lines)
+## App/Check.lua (357 lines)
 /cql check [questID], the in-game self-check: APIs, atlases, strings, the window's boxes in pixels against the mock, the snapshot's report for a quest and the
   errors kept (ns.errors, Core/Core.lua).
-- **/cql check [questID]** L9: lookup L36, fmt L47, box L51, union L62, missingFrom L78, present L88, outsideFails L93, where L104, checkErrors L119,
-  checkClient L137, pieces L181, checkFrameArt L190, checkChrome L215, checkSections L246 (inner: check L247), checkPixels L284, ns.CheckLines L307 (inner: line
-  L309), ns.Check L343
+- **/cql check [questID]** L9: lookup L37, fmt L48, box L52, union L63, missingFrom L79, present L89, outsideFails L94, where L105, checkErrors L120,
+  checkClient L138, pieces L182, checkFrameArt L191, checkChrome L216, checkSections L247 (inner: check L248), checkPixels L285, ns.CheckLines L308 (inner: line
+  L310), ns.Check L344

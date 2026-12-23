@@ -1,6 +1,6 @@
 -- Clean Quest Log: the settings window's top bar (the page's name and note, the close box, the teal rim light) and its
--- foot (Reset to defaults, which asks once, and Done), as Clean Quest Tracker draws them. UI/Options/OptionsWindow.lua
--- builds them once, with the window.
+-- foot (Reset to defaults, which asks once, and Done), as Clean Quest Tracker draws them, and the switch at the side
+-- column's foot. UI/Options/OptionsWindow.lua builds them once, with the window.
 -- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
@@ -130,4 +130,35 @@ function K.BuildBars(panel)
 	end)
 	done:SetPoint("RIGHT", -U(O.btn.x), 0)
 	return title, note
+end
+
+-- Show sections: the small switch at the side column's foot (db.showSections; redraw: the column's links after a flip, and on
+-- each Refresh); Reset puts it back with the rest.
+function K.SectionsSwitch(side, redraw)
+	local N = O.nav
+	local r = CreateFrame("Button", nil, side)
+	r:SetPoint("BOTTOMLEFT")
+	r:SetPoint("BOTTOMRIGHT", -U(1), 0)
+	r:SetHeight(U(N.pin))
+	local rule = K.Solid(r, "BORDER", OC.accent, A.pinRule)
+	rule:SetPoint("TOPLEFT")
+	rule:SetPoint("TOPRIGHT")
+	rule:SetHeight(U(1))
+	K.Solid(r, "HIGHLIGHT", WHITE, A.linkHover):SetAllPoints()
+	local label = K.Text(r, O.font.pin, OC.note)
+	label:SetPoint("LEFT", U(N.pinX), 0)
+	label:SetText("Show sections")
+	local sw = K.Pill(r, O.pinPill)
+	sw:SetPoint("RIGHT", -U(N.pinR), 0)
+	local function flip()
+		ns.SetShowSections(not ns.ShowSections())
+		r:Refresh()
+	end
+	r:SetScript("OnClick", flip)
+	sw:SetScript("OnClick", flip)
+	function r:Refresh()
+		sw:SetOn(ns.ShowSections() and true or false)
+		redraw()
+	end
+	K.controls[#K.controls + 1] = r
 end

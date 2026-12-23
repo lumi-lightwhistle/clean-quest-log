@@ -82,7 +82,7 @@ T.test("moves keep the selected row in view", function()
 	T.near(ns.S.listPos, 0, 1e-6, "the first quest clear of the top fade: the list at its top, its header with it")
 end)
 
--- A zone's heading is taller than a quest's row and has room over it (round 44 part 4): the rows are placed by
+-- A zone's heading is taller than a quest's row and has room over it (round 44 part 4) and under it (23 Dec): the rows are placed by
 -- Logic.RowTops, checked here on their own by adding up what is over each. The pool is a ring (C8): a row draws
 -- rows[its index], wherever it sits in F.rows.
 T.test("the drawn rows each at its place, every one in view drawn; the wheel glides three quest rows and clamps", function()
@@ -105,6 +105,9 @@ T.test("the drawn rows each at its place, every one in view drawn; the wheel gli
 				y = y + (n > 1 and L.zone.above or 0)
 			end
 			local h = zone and L.zone.h or L.row.h
+			if not zone and n > 1 and ns.rows[n - 1].kind == "zone" then
+				y = y + L.zone.below
+			end
 			local row = by[n]
 			if y + h > S.listPos and y < S.listPos + L.ls.h then
 				T.ok(row, what .. ": row " .. n .. " in view, drawn")

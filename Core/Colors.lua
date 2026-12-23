@@ -30,6 +30,7 @@ ns.C = {
 	-- a panel's metal edge: the chain pane's down its map side, the rewards' plate's across its top (the middle the
 	-- lightest)
 	edgeTop = hex("e3bd70"), edgeMid = hex("a57d3e"), edgeFoot = hex("7c5b2b"),
+	titleMetal = hex("311a0d"), -- the frame's own title strip (Settings > Textures' picture of it)
 	seam = hex("c9a35a"), capLine = hex("9a7a44"), -- the seams and the headers' foot lines (GoldSeam, CapLine: grey art)
 	stripTop = hex("1c150e"),
 	stripBottom = hex("0f0b08"),
@@ -64,18 +65,13 @@ ns.C = {
 	thumb = hex("6d5a38"),
 	-- A complete quest's title: Clean Quest Tracker's "Finished quests" colour (the game's green)
 	done = hex("1aff1a"),
-	-- Your zone's panel (round 41, UI/List/ListHere.lua; the user's picks, 21 Dec 2026): its name and line gold (the
-	-- line fading out from the middle), "You are here" soft; the gold wash 12 % at the top, 0.3 of that at the foot;
-	-- held, a soft shadow below. The header's switch: lit, a gold wash (bottom, top) and a bronze edge; off, the arrow
-	-- grey at `hereOff`.
+	-- Your zone (rounds 41 and 47, UI/List/HereArt.lua; the user's picks, 21-22 Dec 2026): its name gold, "You are here"
+	-- soft, the line round its card, tag and button gold; the card's own light; the lit button's dark ground. Alphas: L.here.
 	hereName = hex("ffd100"),
-	hereNote = hex("b9ad8f"),
-	hereWash = { 0.12, 0.3 }, -- 16 % was "a tad" much (the user, 21 Dec 2026)
-	hereShadow = 0.6,
-	hereSwitch = { 0.06, 0.22 },
-	hereEdge = hex("b08a4e"),
-	hereEdgeA = 0.8,
-	hereOff = 0.55,
+	hereNote = hex("d8c9a2"),
+	hereEdge = hex("e4b868"),
+	hereCard = { 1, 0.98, 0.94 },
+	hereLit = hex("15120c"),
 	lightBright = 1.25,
 
 ----------------------------------------
@@ -253,5 +249,9 @@ ns.C = {
 		insetText = 0.7, noticeEdge = 0.55, noticeLine = 0.06, noticeText = 0.8, off = 0.4, chip = 0.97, chipEdge = 0.6,
 		-- the Colours page: a look's tile and its edges, its name, the empty mix's; a chip's edge; "Began as"
 		look = 0.2, lookEdge = 0.09, lookOn = 0.16, lookHot = 0.45, lookName = 0.6, lookNone = 0.13, lookPlus = 0.25,
-		swatch = 0.2, swatchHot = 0.65, swatchOn = 0.5, sideNote = 0.85 },
+		swatch = 0.2, swatchHot = 0.65, swatchOn = 0.5, sideNote = 0.85,
+		-- the Textures page: a part of the log's picture, lit and under the pointer
+		planFill = 0.14, planHot = 0.55 },
+	-- the log's picture on the Textures page: the map, a heading's slice of one, the page and its words
+	planMap = { hex("5b4a33"), hex("3a2c1d") }, planLand = hex("6f7560"), planPage = hex("c69a5c"), planInk = hex("4a3014"),
 }

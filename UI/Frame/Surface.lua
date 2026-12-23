@@ -3,11 +3,13 @@
 -- a low light at the top (C.surfGlow, Media/SurfGlow) and, on the list, a soft shade inside its sides
 -- (Media/SurfEdge). The list (UI/List/ListPane.lua), the chain pane (UI/Drawer/Pane/DrawerFrame.lua) and the rewards'
 -- plate (UI/Page/PagePlate.lua) are each one surface; a part of one can be drawn again over what scrolls on it (the
--- list's fades and its held panel), and joins it without a seam. The look's colours: ns.Paint.
+-- list's fades and its held panel), and joins it without a seam. The look's colours: ns.Paint. The texture over it and the
+-- art at its foot (Settings > Textures): UI/Frame/SurfaceArt.lua and FootArt.lua, under the shade inside its sides.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
-local U = ns.U
+local SA = ns.SurfaceArt
+local put, hide, LEVEL = SA.Put, SA.Hide, SA.LEVEL
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
@@ -26,47 +28,17 @@ local function at(share)
 	return mix(C.surfMid, C.surfFoot, math.min(1, (share - m) / (1 - m)))
 end
 
--- A part's texture, made as it is first needed.
-local function part(s, key, layer, sub, file)
-	local t = s[key]
-	if not t then
-		t = s.on:CreateTexture(nil, layer, nil, sub)
-		if file then
-			ns.Media(t, file)
-		else
-			t:SetTexture(WHITE)
-		end
-		s[key] = t
-	end
-	return t
-end
-
-local function hide(t)
-	if t and not t.off then
-		t.off = true
-		t:Hide()
-	end
-end
-
-local function put(t, s, x, y, w, h)
-	t:SetPoint("TOPLEFT", s.rel, "TOPLEFT", U(x), -U(y))
-	t:SetSize(U(w), U(h))
-	if t.off then
-		t.off = nil
-		t:Show()
-	end
-end
-
 ----------------------------------------
 -- Drawing: the slice (x, w, y0, y1) of a W x H surface
 ----------------------------------------
 -- A band of the gradient from y0 to y1, its alpha a0 at y0 to a1 at y1.
 local function band(s, key, y0, y1, a0, a1)
-	local t = part(s, key, s.layer, s.sub)
+	local t = SA.Get(s, key, LEVEL.colour)
 	put(t, s, 0, y0 - s.y0, s.w, y1 - y0)
+	local k = s.lift or 1
 	local r0, g0, b0 = at(y0 / s.H)
 	local r1, g1, b1 = at(y1 / s.H)
-	ns.Gradient(t, "VERTICAL", r1, g1, b1, a1, r0, g0, b0, a0)
+	ns.Gradient(t, "VERTICAL", r1 * k, g1 * k, b1 * k, a1, r0 * k, g0 * k, b0 * k, a0)
 end
 
 local function light(s, a0, a1)
@@ -76,7 +48,7 @@ local function light(s, a0, a1)
 		hide(s.glow)
 		return
 	end
-	local t = part(s, "glow", s.layer, s.sub + 1, "SurfGlow")
+	local t = SA.Get(s, "glow", LEVEL.glow, "SurfGlow")
 	put(t, s, 0, 0, s.w, foot - s.y0)
 	t:SetTexCoord(s.x / s.W, (s.x + s.w) / s.W, s.y0 / S.glowH, foot / S.glowH)
 	local c, a2 = C.surfGlow, a0 + (a1 - a0) * (foot - s.y0) / (s.y1 - s.y0)
@@ -92,13 +64,26 @@ local function side(s, key, right, a0, a1)
 		hide(s[key])
 		return
 	end
-	local t = part(s, key, s.layer, s.sub + 2, "SurfEdge")
+	local t = SA.Get(s, key, LEVEL.side, "SurfEdge")
 	put(t, s, x0 - s.x, 0, x1 - x0, s.y1 - s.y0)
 	local function u(x)
 		return (right and s.W - x or x) / S.edgeW
 	end
 	t:SetTexCoord(u(x0), u(x1), 0, 1)
 	ns.Gradient(t, "VERTICAL", 0, 0, 0, S.edge * a1, 0, 0, 0, S.edge * a0)
+end
+
+-- What a panel wears, as picked: its texture and the art at its foot (no plate has any).
+local FOOT_OF = { list = "listFoot", chain = "chainFoot" }
+
+local function picks(panel)
+	local Tex, foot = ns.Tex, FOOT_OF[panel]
+	local p = { look = Tex(panel, "look"), strong = Tex(panel, "strong"), dark = Tex(panel, "dark") }
+	if foot then
+		p.foot, p.finish, p.shade = Tex(foot, "look"), Tex(foot, "finish"), Tex(foot, "shade")
+		p.footStrong = Tex(foot, "strong")
+	end
+	return p
 end
 
 local function draw(s)
@@ -115,7 +100,8 @@ local function draw(s)
 		hide(s.foot)
 	end
 	light(s, a0, a1)
-	if s.edged then
+	SA.Draw(s, s.pick or picks(s.panel))
+	if s.panel == "list" then
 		side(s, "left", false, a0, a1)
 		side(s, "right", true, a0, a1)
 	end
@@ -124,14 +110,28 @@ end
 ----------------------------------------
 -- The surface
 ----------------------------------------
--- A surface's textures on `on` (layer, and three sublevels from `sub`), its top left at rel's (default `on`); edged: the
--- shade inside its sides.
-function ns.Surface(on, layer, sub, edged, rel)
-	local s = { on = on, rel = rel or on, layer = layer, sub = sub, edged = edged }
+local all = {}
+
+-- A surface's textures on `on` (layer, and eight sublevels from `sub`: SA.LEVEL), its top left at rel's (default `on`). panel:
+-- whose it is, "list" (shaded inside its sides), "chain" or "plate". s.pick: what it wears whatever is picked, set and drawn
+-- by its owner (the settings' tiles, OptionsTexture.lua); s.still: no rows ever lie over it (its picture of the log).
+function ns.Surface(on, layer, sub, panel, rel)
+	local s = { on = on, rel = rel or on, layer = layer, sub = sub, panel = panel, keys = {} }
+	all[#all + 1] = s
 	ns.Paint(function()
 		draw(s)
 	end)
 	return s
+end
+
+-- Another texture, foot, strength or darkness picked (Settings/Textures.lua), or the art at `panel`'s foot changed
+-- (FootArt.lua): the surfaces shown, again.
+function ns.RenderPanelArt(panel)
+	for _, s in ipairs(all) do
+		if s.k and not s.pick and (not panel or s.panel == panel) then
+			draw(s)
+		end
+	end
 end
 
 -- Draws the surface W x H units; or of such a one the slice y0 to y1 down, w wide from x, a0 to a1 strong.
@@ -153,7 +153,7 @@ function ns.ShowSurface(s, on)
 		return
 	end
 	s.k = nil
-	for _, key in ipairs({ "top", "foot", "glow", "left", "right" }) do
+	for _, key in ipairs(s.keys) do
 		hide(s[key])
 	end
 end

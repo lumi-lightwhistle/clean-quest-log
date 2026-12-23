@@ -23,7 +23,7 @@ F: chainBands, chainMeasure
 - **The second line, and the height it needs** L189: twoLines L192, subText L198, lines L208, K.BuildMeasure L228, kind L239, K.RowMid L245, K.RowH L251
 - **Making and filling a row** L263: K.MakeRow L265, fillRight L291, K.FillRow L310
 
-## UI/Drawer/Chain/ChainRender.lua (327 lines)
+## UI/Drawer/Chain/ChainRender.lua (328 lines)
 rendering the chain's panel: where every place and step goes, the rail through them, the panel's height, and the pane's render (ns.RenderDrawer).
 F: chainPartySig, chainRows, chainHeads, chainRails, chainRail, chainJump, chainKept, trayLift, chainPlan, chainRowsKey, drawerChain, mapCtx, mapCtxM, mapCtxKey
 - **Who of the party is on each step** L9: partyOn L12
@@ -31,4 +31,4 @@ F: chainPartySig, chainRows, chainHeads, chainRails, chainRail, chainJump, chain
 - **Drawing the steps** L66: pooled L68, rail L72, drawSteps L77, K.BuildSteps L103
 - **Scrolling to a step** L118: ns.JumpChain L122, jumpOff L126, keepPick L136, ns.CheckChainParty L158
 - **A show keeps the rows (lean-down SP3, IG5)** L170: settingsPrint L174, partySig L193, drawKey L205
-- **The panel's render** L212: drawPanel L217, mapChain L253, ns.RenderTray L275, ctxKey L285, ns.RenderDrawer L291
+- **The panel's render** L212: drawPanel L218, mapChain L254, ns.RenderTray L276, ctxKey L286, ns.RenderDrawer L292
