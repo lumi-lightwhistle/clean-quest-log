@@ -4,7 +4,7 @@ prints only what fails, and one summary line.
 Usage: python tools/prereview.py          check_lua, check_toc, make_art --check, runtests, the perf budget
                                           (tools/profile.py --check), the repo map (rewritten when stale), the tools'
                                           self-tests (check_lua, check_toc, shotdiff, locals, profile,
-                                          release, zipcheck) and the lints
+                                          release, zipcheck, space) and the lints
        python tools/prereview.py --full   the same, then tools/break_check.py (every suite shown failing once; it
                                           rewrites tests/break-log.txt)
        python tools/prereview.py --read-only [--full]   writes nothing: a stale map fails instead of being rewritten
@@ -676,7 +676,7 @@ COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.
             ("self profile", "tools/profile.py", "--self-test"),
             ("self release", "tools/release.py", "--self-test"), ("self zipcheck", "tools/zipcheck.py", "--self-test"),
             ("self prereview", "tools/prereview.py", "--self-test"), ("self where", "tools/where.py", "--self-test"),
-            ("self sync_game", "tools/sync_game.py", "--self-test"),
+            ("self sync_game", "tools/sync_game.py", "--self-test"), ("self space", "tools/space.py", "--self-test"),
             ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check"),
             ("cover", "tools/make_cover.py", "--check"), ("map", "tools/repomap.py", "--check")]
 BREAK = ("break", "tools/break_check.py")

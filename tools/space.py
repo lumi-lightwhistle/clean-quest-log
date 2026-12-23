@@ -3,10 +3,11 @@ don't build up again (the lean-down audit found 4.4 GB in ..\\CQL-session-prompt
 
 Usage: python tools/space.py            the add-ons folder's top folders by size; each round folder of
                                         CQL-session-prompts and CQT-session-prompts, flagged when over 20 MB or closed
-                                        (not on its repo's "Open rounds" line:
+                                        (not in its repo's "Open rounds" list:
                                         CQL docs/STATUS.md, CQT CLAUDE.local.md); every git worktree of the
                                         add-ons' repos and whether its branch is merged
        python tools/space.py --top N    only the N biggest rounds of each prompts folder (the flagged ones always show)
+       python tools/space.py --self-test   the reading of the Open rounds list, on made-up text
 
 A round folder keeps the brief, the published playground's source, the chosen art, the reference crops the next step
 needs and the scripts; renders, candidates, frames and number arrays go in the session's scratchpad. A closed round's
@@ -82,17 +83,46 @@ def worktrees():
     return out
 
 
+def listed(text):
+    """The names in backticks of the text's "Open rounds" list, however many lines it is wrapped over: to the next blank
+    line, heading or list item. None when it has none. A name too many keeps a folder; one missed would have it deleted
+    (23 Dec 2026: only the first line was read, and ten open rounds said "CLOSED: delete")."""
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if "Open rounds" in line:
+            part = [line.split("Open rounds", 1)[1]]
+            for more in lines[i + 1:]:
+                if not more.strip() or re.match(r"\s*([-*+]|#+|\d+\.)\s", more):
+                    break
+                part.append(more)
+            return set(re.findall(r"`([^`]+)`", " ".join(part)))
+    return None
+
+
 def open_rounds(repo, listing):
-    """The round names on the listing file's "Open rounds" line, or None when it has no such line."""
+    """The open rounds the listing file names (listed), or None when it can't be read or has no such list."""
     status = ADDONS / repo / listing
     try:
-        lines = status.read_text(encoding="utf-8").splitlines()
+        return listed(status.read_text(encoding="utf-8"))
     except OSError:
         return None
-    for line in lines:
-        if "Open rounds" in line:
-            return set(re.findall(r"`([^`]+)`", line))
-    return None
+
+
+def self_test():
+    cases = [
+        ("one line", "- Open rounds: `a`, `b`\n- Next: `c`\n", {"a", "b"}),
+        ("wrapped over three lines", "## Guards. Open rounds: `a`,\n  `b`, `c`,\n  `d`\n\n## Next `e`\n", {"a", "b", "c", "d"}),
+        ("up to the next list item", "- Open rounds: `a` (built),\n  `b`\n- `Releases/`: old\n", {"a", "b"}),
+        ("up to the next heading", "Open rounds: `a`\n## `b`\n", {"a"}),
+        ("not what stands before it", "`x`. Open rounds: `a`\n", {"a"}),
+        ("a list with none open", "Open rounds: none\n\n`a`\n", set()),
+        ("no such list", "Rounds: `a`\n", None),
+    ]
+    fails = ["%s: %r, want %r" % (name, listed(text), want) for name, text, want in cases if listed(text) != want]
+    for f in fails:
+        print("FAIL " + f)
+    print("space self-test: %s" % ("FAILED" if fails else "ok"))
+    return 1 if fails else 0
 
 
 def rel(path):
@@ -106,7 +136,10 @@ def rel(path):
 def main():
     ap = argparse.ArgumentParser(description="Sizes of the add-ons folder, its round folders and worktrees. Reads only.")
     ap.add_argument("--top", type=int, metavar="N")
+    ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
+    if a.self_test:
+        return self_test()
 
     tops = [(size(p), p.name + ("/" if p.is_dir() else "")) for p in ADDONS.iterdir()]
     tops.sort(key=lambda t: -t[0][0])
@@ -124,14 +157,14 @@ def main():
         opened = open_rounds(repo, listing)
         rounds = sorted(((size(p), p.name) for p in base.iterdir()), key=lambda t: -t[0][0])
         print("\n%s: %d rounds, %s%s" % (prompts, len(rounds), human(sum(s for (s, _), _ in rounds)),
-                                         "" if opened is not None else " (%s/%s has no Open rounds line)" % (repo, listing)))
+                                         "" if opened is not None else " (%s/%s has no Open rounds list)" % (repo, listing)))
         for i, ((s, f), name) in enumerate(rounds):
             notes = (["OVER 20 MB"] if s > ROUND_CAP else []) + (
                 ["CLOSED: delete"] if opened is not None and name not in opened else [])
             flagged += bool(notes)
             if a.top is None or i < a.top or notes:
                 print("  %10s %8d files  %s%s" % (human(s), f, name, "  " + ", ".join(notes) if notes else ""))
-    print("\n%d round folder(s) flagged (over 20 MB, or closed: not on the repo's Open rounds line)" % flagged)
+    print("\n%d round folder(s) flagged (over 20 MB, or closed: not in the repo's Open rounds list)" % flagged)
 
     trees = worktrees()
     print("\nGit worktrees: %d" % len(trees))

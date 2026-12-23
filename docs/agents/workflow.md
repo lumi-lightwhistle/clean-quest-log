@@ -22,7 +22,7 @@ numpy 2.5.5, Pillow 13.0.0): `make_art.py --check` compares bytes.
 | `python tools/repomap.py [--check]` | Writes `docs/REPOMAP.md` (index) and `docs/map/*.md` (one per area); `--check` fails when any is out of date. prereview rewrites them. |
 | `python tools/profile.py [--check]` | Widget and API calls per user action on the stub; `--check` against `tests/perf-budget.json` (prereview and CI run it). `--write-budget` only lowers it; a rise takes `--raise "ACTION" --reason "TEXT"` (kept in the budget). |
 | `python tools/media_usage.py` | Which `Media/` textures the code loads, names or never uses. |
-| `python tools/space.py [--top N]` | Read only: the add-ons folder's sizes, each round folder (flagged over 20 MB or closed), the git worktrees and whether merged. |
+| `python tools/space.py [--top N] [--self-test]` | Read only: the add-ons folder's sizes, each round folder (flagged over 20 MB or closed), the git worktrees and whether merged. |
 | `python tools/sync_game.py [--apply [PATH ...]]` | Compares the shipped files with the installed add-on; `--apply PATH ...` copies those (others' are listed, not copied), bare `--apply` every changed one; `--verify [PATH ...]`; `--remove PATH` deletes an installed leftover. |
 | `python tools/cqt_drift.py [CQT folder]` | Read only, by hand: how far CQL's copies of Clean Quest Tracker code have drifted from CQT (its version, how alike each pair is, API names one side lacks). |
 | `python tools/make_chain_fixtures.py [QuestieDB folder]` | Rewrites `tests/fixtures/chains.lua` from the installed QuestieDB (read only), with the mock's `tools/reference/questdb.py`. |
