@@ -371,8 +371,8 @@ T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops
 	WOW.RunScript(row, "OnEnter")
 	WOW.RunScript(row, "OnMouseDown", "LeftButton")
 	ns.RenderList()
-	local g = row.hover._calls.SetGradient
-	T.ok(row.hover:IsShown() and g and math.abs(g[3].a - P[1]) < 1e-6, "still the press's deeper tint")
+	T.ok(row.hover:IsShown(), "still lit")
+	T.near(select(4, row.hover:GetVertexColor()), P, 1e-6, "still the press's deeper tint")
 	T.ok(row.hover.squeeze.hold:IsPlaying(), "still squeezed")
 	local _, _, _, x1 = row.level:GetPoint(1)
 	T.near((x1 - x0) / k, 1, TOL, "the title still in")

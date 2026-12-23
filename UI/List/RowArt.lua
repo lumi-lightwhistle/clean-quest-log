@@ -106,27 +106,33 @@ end
 ----------------------------------------
 -- The light under a row
 ----------------------------------------
--- A vertical gradient the whole band wide, a[1] strong at its top to a[2] at its foot: a quest's warm, a heading's
--- white; flat, half way between the two, where the client has no gradients.
-local function light(t, a, top, foot)
-	top, foot = top or C.rowTop, foot or C.rowFoot
-	if not ns.Gradient(t, "VERTICAL", foot[1], foot[2], foot[3], a[2], top[1], top[2], top[3], a[1]) then
-		local mid = (a[1] + a[2]) / 2
-		t:SetVertexColor(top[1], top[2], top[3], mid)
-	end
+-- An even, pale light added to the ground, the whole band wide (round 58, the user's pick "8"): `a` strong, less on your zone's lighter
+-- card; the quest chain's rows have the same (C.rowLight), a heading's is white. Never SetAlpha on one: it replaces `a`, a white bar
+-- (docs/agents/quirks.md).
+local function light(row, t, a, c)
+	c = c or C.rowLight
+	t:SetVertexColor(c[1], c[2], c[3], a * (row.hereMine and L.rowLight.card or 1))
 end
 
--- The light under the pointer, `v` of it (0 to 1; none: all): a heading's, or a quest's (`down`: while Swap's press holds it). Shown
--- already, it is only painted: shown again mid-squeeze it would draw as a small square (in game).
+-- The light under the pointer, `v` of it (0 to 1; none: all): a quest's (`down`: while Swap's press holds it), or a heading's that has no
+-- map; one with a map lights that itself, nothing laid over it (K.LightMap; the user's pick "A", 23 Dec 2026). Shown already, it is only
+-- painted: shown again mid-squeeze it would draw as a small square (in game).
 function K.LightRow(row, down, v)
+	if row.kind == "zone" and row.map and row.map.cut then
+		row.hover:Hide()
+		return
+	end
 	K.FitHover(row) -- HereArt.lua
 	if row.kind == "zone" then
-		light(row.hover, L.rowLight.zone, C.white, C.white)
+		light(row, row.hover, L.rowLight.zone * (v or 1), C.white)
 	else
-		light(row.hover, down and L.rowLight.press or L.rowLight.hot)
+		light(row, row.hover, down and L.rowLight.press or L.rowLight.hot)
 	end
-	row.hover:SetAlpha(v or 1)
 	row.hover:Show()
+end
+
+function K.LightPick(row)
+	light(row, row.sel, L.rowLight.pick)
 end
 
 -- A row's two lights, made with it: the picked quest's (`sel`), the pointer's over it.
@@ -134,12 +140,13 @@ function K.MakeLights(row)
 	for i, key in ipairs({ "sel", "hover" }) do
 		local t = row:CreateTexture(nil, "BACKGROUND", nil, i)
 		t:SetTexture(WHITE)
+		t:SetBlendMode("ADD")
 		t:Hide()
 		row[key] = t
 	end
 	K.FitLights(row, false) -- HereArt.lua
 	ns.Paint(function()
-		light(row.sel, L.rowLight.pick)
+		K.LightPick(row)
 	end)
 end
 

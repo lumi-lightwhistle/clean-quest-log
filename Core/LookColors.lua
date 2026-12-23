@@ -72,7 +72,7 @@ local JOBS = {
 	mute = [[headLabel headSec headOff count right hereNote rowSub rowTitle.ahead rowLevel.current rowLevel.ahead traySub
 		trayLabel chainTab chainName placeName.done prizeSub pathName]],
 	gold = [[gold titleText hereName headOnHover searchRest rwPlateDiv rwGroup.top rwGroup.foot rwGroup.edge chainYou
-		chainNext placeName.cur foldChain foldArrow rowTop rowFoot boxHot boxGlow boxTick
+		chainNext placeName.cur foldChain foldArrow boxHot boxGlow boxTick
 		pathWorldName pathHere pathHereName pathArrow pathArrowHot mapBack.btnHot]],
 	lit = "chainGlow",
 	line = [[headDivider thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine chainRim chainPick

@@ -130,7 +130,7 @@ The approved playground (https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR, Iter
 - A chain's icon follows its name since round 49 ("72"): `party.md`.
 - The soft tick box and arrow are our art, tinted by the look; the box's column is 4.9 from the row's end.
 My calls:
-- One warm light under every row, the whole band (the picture's is an inset patch), not the quest's hue; the picked
+- One light under every row, the whole band (`list-hover.md`), not the quest's hue; the picked
   quest keeps its own colour on 45 % of it (was a white title on Blizzard's band). A heading keeps its white one.
 - The arrow turns only on the heading you click: never on Fold all, a redraw or an opening.
 - The line is a whole number of screen pixels (`K.FitRule`): in game it was 1 on some rows, 2 on others.

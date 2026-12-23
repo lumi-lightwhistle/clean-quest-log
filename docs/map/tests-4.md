@@ -39,7 +39,7 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L481 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L503 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_headplace.lua (597 lines, 23 tests)
+### tests/test_headplace.lua (601 lines, 23 tests)
 headplace (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): a dungeon's, a raid's or a battleground's heading: which it is, its own painting and
   picture, its kind's colour over the right side only, its icon before the count (UI/List/HeadPlace.lua, HeadMap.lua, HeadRules.lua; L.headPlace).
 - L64 which it is: a listed place as listed, any other by its quests' tags

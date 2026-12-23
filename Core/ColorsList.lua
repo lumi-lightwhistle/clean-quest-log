@@ -13,7 +13,6 @@ end
 ----------------------------------------
 C.zone, C.count = hex("f4e8cb"), hex("b8ab8d") -- a zone's name, its count
 C.zoneRule, C.foldArrow = hex("e4b868"), hex("e8b84a") -- the line after a name; its soft arrow
-C.rowTop, C.rowFoot = hex("ffb048"), hex("ff9632") -- the light under a quest's row, top and foot
 -- the soft box: its edge, the edge under the pointer and the glow round it, the light under its foot, its tick
 C.boxEdge, C.boxHot, C.boxGlow = hex("e4b868"), hex("ffd678"), hex("ffc860")
 C.boxLip = { 1, 232 / 255, 190 / 255, 0.09 }

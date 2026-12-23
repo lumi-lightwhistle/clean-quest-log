@@ -103,16 +103,3 @@ brighter ... maybe even higher percentages as well ... to help be easily discern
   fainter half way in (seen on the user's screenshot). `Logic.FadeOnce` draws one layer as strong as two; in the list only.
 - In game 23 Dec, measured: twelve headings within 7% of the picture, Ironforge and Stormwind within 3; pointed at, a zone, a city, a dungeon;
   `/cql check`. Not seen there: the sort panel's groups, the settings pictures, Old paper, the other cities.
-
-## The light under the pointer comes softly (round 55, 23 Dec 2026)
-The user, with the brighter headings in the game: "Scrolling over a lot of them kind of feels laggy ... make it snappy again or make it
-feel good and not like it's flickering like mad". The light jumped on and off, and 30% brighter made each jump bigger.
-- In over 0.09 s, out over 0.16 (`L.rowFade`), soft at both ends, from wherever it is: a heading only brushed past hardly lights. The same
-  for quests and headings: the light, the map, the words, the picked quest's own light giving way (`paint`, `UI/List/RowInput.lua`).
-- While the wheel moves the list nothing lights under the pointer; the row it ends on does, 4 units before it lies still, and a cut
-  title's name waits with it.
-- A press lights its row whole at once. A hidden window, or a row that shows another quest now: no fade, dark at once.
-- `ns.Gradient` fills one pair of colours over and over: a crossing made about 20 new ones, each a table of functions; now none.
-- The full light and the rest are as they were. The sort panel's groups still light at once.
-- In game 23 Dec: a heading's light on and off 0.21 ms, now 0.045; down four headings, then a wheel notch each way: the row between never lit;
-  `/cql check`. Not seen there: a press, a cut title's name, your card.

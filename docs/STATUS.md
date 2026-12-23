@@ -38,5 +38,6 @@ Hand-over: 3 KB, lines of 160 at most. 23 Dec.
 - The title bar's stone (`panel-texture.md`), the paper's edges and 57's paper (`page.md`), 23 Dec: in game; uncommitted.
 - Closed in combat (`decisions/map-view.md`): in game 22 Dec, X and L in the user's fight. Not there: `/cql`, "!", a locked map.
 - 52 (`map-light.md`), 53 (`zone-first.md`, `list-left.md`), 54 (`list-sort.md`), 55 (`zone-headings.md`),
-  49 (`chain-panel.md`, `party.md`; last polish unchecked): in game, committed; 58, 56 (`open-zone.md`): in game, uncommitted.
+  49 (`chain-panel.md`, `party.md`; last polish unchecked), 58 (`list-hover.md`): in game, committed; 56 (`open-zone.md`): in game,
+  uncommitted.
 - The user's review of Map mode. Push when asked.

@@ -1,7 +1,8 @@
 -- Clean Quest Log: a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer
 -- is on, painted by `paint` alike on entering and after every redraw (K.Rehover from ns.DrawRows), so a redraw under a
 -- still pointer keeps the hover and moves its tooltip to the quest now there (the list structure review, 15 Dec 2026).
--- Its light comes and goes softly, and waits while the wheel moves the list (the user, 23 Dec 2026, docs/decisions/zone-headings.md).
+-- A heading's light comes and goes softly, a quest's at once; both wait while the wheel moves the list (the user, 23 Dec 2026,
+-- docs/decisions/list-hover.md).
 -- It lights nothing on the map (the user, 23 Dec 2026, docs/decisions/map-light.md). Swap's press on a row is the list's
 -- too (`pressed`): the same paint draws it, a redraw keeps it and the window hiding drops it (UI/Frame/SwapPress.lua
 -- says when a press is on, and squeezes). ListRows.lua makes and fills the rows.
@@ -43,7 +44,7 @@ end
 local going, driver = {}, nil -- the rows whose light is on its way in or out (row.glow: how far, 0 to 1), and what moves them
 
 -- A row as it is filled now, in as much of the pointer's light as it has (K.LightRow, RowArt.lua: one light for every quest, a
--- heading's white; deeper while Swap's press holds it): a zone's name whiter and its map brighter, a quest's words brighter,
+-- heading's its map's own; deeper while Swap's press holds it): a zone's name whiter and its map brighter, a quest's words brighter,
 -- the picked quest's own light giving way to it. The empty-list line has none.
 local function paint(row)
 	local r, v = row.data, row.glow or 0
@@ -54,8 +55,7 @@ local function paint(row)
 		K.ZoneRGB(row, r, v)
 	elseif kind == "quest" then
 		K.TitleRGB(row, r.q, v)
-		row.sel:SetShown(v < 1 and r.q.id == ns.S.sel)
-		row.sel:SetAlpha(1 - v)
+		row.sel:SetShown(v == 0 and r.q.id == ns.S.sel)
 	elseif not r then
 		row.memo = nil -- emptied while lit: filled afresh when its quest or heading comes back
 	end
@@ -79,7 +79,10 @@ local function step(self, el)
 		if not row:IsVisible() then
 			set(row, 0)
 		else
-			local to = on and min(1, v + el / L.rowFade.inT) or max(0, v - el / L.rowFade.outT)
+			local to = on and 1 or 0
+			if row.data and row.data.kind == "zone" then
+				to = on and min(1, v + el / L.rowFade.inT) or max(0, v - el / L.rowFade.outT)
+			end
 			if to ~= v then
 				row.glow = to
 				paint(row)
@@ -108,8 +111,13 @@ local guarded = ns.Guard("list light", step, function()
 	going = {}
 end)
 
--- The row's light on its way: in while it is `hovered` and the list lies still, else out.
+-- The row's light on its way: in while it is `hovered` and the list lies still, else out. A quest's is there, or gone, at once: faded,
+-- the rows left behind trailed after the pointer (the user, 23 Dec 2026).
 local function go(row)
+	if row.data and row.data.kind == "quest" and not (row == hovered and K.Moving()) then
+		set(row, row == hovered and 1 or 0)
+		return
+	end
 	going[row] = true
 	driver = driver or CreateFrame("Frame")
 	driver:SetScript("OnUpdate", guarded)

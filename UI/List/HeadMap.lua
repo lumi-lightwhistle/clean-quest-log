@@ -247,11 +247,14 @@ local function drawPlace(m, p, w, mine, k)
 	tint(m)
 end
 
--- The two thin lines in its kind's colour, a map's in the look's, on a row now without them too.
+-- The two thin lines in its kind's colour, a map's in the look's, on a row now without them too; brighter under the pointer (m.hot; not a
+-- group's in the sort panel).
 local function tintLines(m)
-	local c = m.kind and L.headPlace.line[m.kind] or C.zoneRule
+	local c, H = m.kind and L.headPlace.line[m.kind] or C.zoneRule, L.rowLight.lines
+	local v = not (m.r and m.r.place) and m.hot or 0
+	local dim, a = 1 + (H.dim - 1) * v, 1 + (H.a - 1) * v
 	for _, p in ipairs(m.lines) do
-		across(p[1], washed(m, c), 1, p[2], p[3])
+		across(p[1], washed(m, c), dim, min(1, p[2] * a), min(1, p[3] * a))
 	end
 end
 
@@ -384,4 +387,4 @@ end
 ns.Paint(ns.RenderHeadMaps)
 
 -- For your card's (HereMap.lua) and the quest chain's pictures (UI/Frame/ChainArt.lua).
-ns.HeadArt = { slice = slice, map = drawMap, big = drawBig, tint = tint, up = up, piece = piece, across = across }
+ns.HeadArt = { slice = slice, map = drawMap, big = drawBig, tint = tint, lines = tintLines, up = up, piece = piece, across = across }

@@ -227,6 +227,7 @@ function K.FitLights(row, mine)
 	row.hereMine, row.lightK, row.lightOver = mine, L.k, 0
 	reach(row, row.sel, 0)
 	reach(row, row.hover, 0)
+	K.LightPick(row) -- RowArt.lua
 end
 
 -- The pointer's: a heading's as far over and under it as its map (round 55), but not on your card, whose corners are round.

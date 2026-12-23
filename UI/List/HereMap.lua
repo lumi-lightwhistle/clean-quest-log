@@ -108,7 +108,7 @@ function K.PlaceMaps(c, rows, n, tops, y0, foot)
 	end
 end
 
--- A heading's map with `v` of the pointer's light on it, 0 to 1 (true: all; RowInput.lua), down its card too.
+-- A heading's map and its lines with `v` of the pointer's light on them, 0 to 1 (true: all; RowInput.lua), down its card too.
 function K.LightMap(row, v)
 	local m = row.map
 	v = v == true and 1 or v or 0
@@ -118,6 +118,7 @@ function K.LightMap(row, v)
 	m.hot = v
 	if m.cut then
 		A.tint(m)
+		A.lines(m)
 		for _, s in ipairs(downs) do
 			if s.shown and s.r == m.r then
 				s.hot = v

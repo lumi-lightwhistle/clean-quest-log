@@ -39,13 +39,13 @@ the list's row pool: making a row, filling a quest or zone row (the colours: Cor
   K.MakeRow (= makeRow) L289, K.ShowParts (= showParts) L289, K.FillQuest (= fillQuest) L289, K.FillZone (= fillZone) L289, K.TitleRGB (= titleRGB) L290,
   K.ZoneRGB (= zoneRGB) L290
 
-## UI/List/RowArt.lua (178 lines)
+## UI/List/RowArt.lua (185 lines)
 the small art of the list's rows ("Quest log polish", round 44 part 4, 22 Dec 2026, docs/decisions/list.md): a zone's heading (its soft arrow, down while open
   and right while shut, turning as you click it; the thin line from its name to its count), the soft tick box ending a quest's row, and the...
 - **A heading** L15: turn L20, settle L27, step L35, K.FillFold L53
 - **A heading** L69: K.MakeHeading L71, K.FitRule L94, K.EndRule L102
-- **The light under a row** L107: light L111, K.LightRow L121, K.MakeLights L133
-- **The soft tick box** L147: piece L149, K.SoftBox L159
+- **The light under a row** L107: light L112, K.LightRow L120, K.LightPick L134, K.MakeLights L139
+- **The soft tick box** L154: piece L156, K.SoftBox L166
 
 ## UI/List/HeadRules.lua (167 lines)
 a heading's slice of its zone's map, pure (the textures round, 23 Dec 2026, docs/decisions/zone-headings.md): where on the map it lies, what of the map's files
@@ -60,15 +60,15 @@ what a heading's picture is of (round 46, 23 Dec 2026, docs/decisions/zone-headi
 - **By name, in the client's language** L13: zoneMaps L17, placeAreas L38
 - **A heading's picture** L54: filed L57, ns.HeadPlace L71, ns.HeadKind L96, ns.HasHeadMap L102, K.MarkPlace L109, ns.HeadingPicture L131
 
-## UI/List/HeadMap.lua (387 lines)
+## UI/List/HeadMap.lua (390 lines)
 a zone's heading as a slice of that zone's own map (Settings > Textures > Zone headings, "Zone map"; the textures round, 23 Dec 2026,
   docs/decisions/zone-headings.md): what you have explored on it, darker, coming in from the heading's left end (round 55's "13"), a shade under the count, a
   thin...
 - **A slice's pieces** L23: slice L36
 - **Drawing it on a row** L59: up L61, greyed L69, piece L80, across L122, washed L136, tint L147, shade L160, ink L171, drawMap L177, drawBig L195, drawPlace
-  L214 (inner: strip L220), tintLines L251, drawTrim L259, cutCorners L279, K.FillMap L305, K.WashMap L355, ns.RenderHeadMaps L371
+  L214 (inner: strip L220), tintLines L252, drawTrim L262, cutCorners L282, K.FillMap L308, K.WashMap L358, ns.RenderHeadMaps L374
 
-## UI/List/HereArt.lua (278 lines)
+## UI/List/HereArt.lua (279 lines)
 your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.md): the raised card its block lies on (the game's smooth Collections stone, a
   soft shadow, one thin light round its edge), "You are here" on its headings, the game's gold map pin, and the small dark well the header's...
 - **(top)** L1: flat L15
@@ -76,13 +76,13 @@ your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.m
 - **The well** L40: K.HereWell L42, K.PlaceHereWell L51
 - **The header's square buttons** L60: K.HeadSquare L63 (inner: art L69), K.PaintHeadSquare L86, K.PaintHeadIcon L106, K.HoverHeadSquare L112
 - **The card** L126: colour L129 (inner: at L131), K.HereCard L153, K.PlaceHereCard L179
-- **A row's marks of your zone** L201: tag L204, reach L218, K.FitLights L226, K.FitHover L233, K.FillHere L244
+- **A row's marks of your zone** L201: tag L204, reach L218, K.FitLights L226, K.FitHover L234, K.FillHere L245
 
-## UI/List/HereMap.lua (137 lines)
+## UI/List/HereMap.lua (138 lines)
 your zone's card with its heading's picture carried on down behind its quests as a faint drawing in the card's own brown, as on WoW Forever's Professions cards
   (round 53, the user's pick "5b", 23 Dec 2026, docs/decisions/zone-first.md): the zone's map, or a dungeon's or raid's big painting, on...
 - **One heading's** L20: fade L24, draw L48
-- **A card's** L81: new L83, K.PlaceMaps L91, K.LightMap L112, K.RenderDowns L131
+- **A card's** L81: new L83, K.PlaceMaps L91, K.LightMap L112, K.RenderDowns L132
 
 ## UI/List/ListHere.lua (268 lines)
 your zone first (rounds 41 and 47; the user's picks of 21-22 Dec 2026, decisions/zone-first.md): the player's place as the game names it (never the docked
@@ -108,15 +108,15 @@ F: sortPanel
 - **Dragging one** L173: pointer L176, drop L182, pickUp L193, step L205, press L235
 - **The panel** L250: build L253, K.FillSortPanel L306, K.ToggleSortPanel L319
 
-## UI/List/RowInput.lua (354 lines)
+## UI/List/RowInput.lua (362 lines)
 a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `paint` alike on entering and after
   every redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip to the quest now there...
-- **The hover** L16: key L23, fullName L28
-- **Its light** L41: paint L48, set L70, step L75, go L112, K.WaitLight L119, K.KeepLight L126, onPill L137, onOwnButton L143
-- **Swap's press** L149: sinkTitle L152, pressLook L166, ns.DropRowPress L180, rowDown L192, rowUp L204, afterClick L218
-- **Entering and leaving** L232: rowEnter L237, release L266, rowLeave L283, K.Rehover L296
-- **Clicks** L315: clickAction L320, rowClick L349, K.RowEnter (= rowEnter) L354, K.RowLeave (= rowLeave) L354, K.RowClick (= rowClick) L354, K.RowDown (=
-  rowDown) L354, K.RowUp (= rowUp) L354
+- **The hover** L17: key L24, fullName L29
+- **Its light** L42: paint L49, set L70, step L75, go L116, K.WaitLight L127, K.KeepLight L134, onPill L145, onOwnButton L151
+- **Swap's press** L157: sinkTitle L160, pressLook L174, ns.DropRowPress L188, rowDown L200, rowUp L212, afterClick L226
+- **Entering and leaving** L240: rowEnter L245, release L274, rowLeave L291, K.Rehover L304
+- **Clicks** L323: clickAction L328, rowClick L357, K.RowEnter (= rowEnter) L362, K.RowLeave (= rowLeave) L362, K.RowClick (= rowClick) L362, K.RowDown (=
+  rowDown) L362, K.RowUp (= rowUp) L362
 
 ## UI/List/RowFocus.lua (265 lines)
 focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,

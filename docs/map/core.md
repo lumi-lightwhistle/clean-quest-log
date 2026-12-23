@@ -66,12 +66,12 @@ the page's rewards in colour (part of ns.C, after Core/Colors.lua; split off to 
 - **The plate (the dividers round, 15 Dec 2026: the user picked "Plate"; smooth since round 44)** L20
 - **The items' slots and the box round the choices (round 44 part 3, 22 Dec 2026; UI/Page/PageSlots.lua)** L32
 
-## Core/ColorsList.lua (30 lines)
+## Core/ColorsList.lua (29 lines)
 the quest list's rows and the world path's arrows in colour (part of ns.C, after Core/Colors.lua; split off to keep each file under the size lint). Round 44
   part 4 (22 Dec 2026), docs/decisions/list.md, header.md. Alphas: Core/Layout/List.lua, L.mm.path.
 - **(top)** L1: hex L7
-- **The list's rows (UI/List/)** L12: C.boxTick (= hex()) L20
-- **The world path's arrows (UI/Frame/MapPath.lua)** L23: C.pathLine (= hex()) L29
+- **The list's rows (UI/List/)** L12: C.boxTick (= hex()) L19
+- **The world path's arrows (UI/Frame/MapPath.lua)** L22: C.pathLine (= hex()) L28
 
 ## Core/Widgets.lua (250 lines)
 shared widgets: fonts and art names with fallbacks, tooltips, frame-level helpers and the panel lines (trim rings, inner line). The buttons: Core/ButtonArt.lua.

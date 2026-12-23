@@ -534,13 +534,17 @@ T.test("the light under the pointer comes in and goes softly, from where it is; 
 	local ns = open({ "Winterspring", "Blackrock Depths" })
 	local E, a, b = ns.Layout.rowFade, heading(ns, "Winterspring"), heading(ns, "Blackrock Depths")
 	T.ok(a.map.cut and b.map.cut, "fixture: two headings with maps")
+	local H = ns.Layout.rowLight.lines
 	local function light(row)
-		return row.hover:IsShown() and row.hover:GetAlpha() or 0
+		return row.map.hot or 0
 	end
 	local function at(row, v, what)
 		local white, zone = ns.C.white, row.data.here and ns.C.hereName or ns.C.zone
-		T.near(light(row), v, 1e-6, what .. ": its light")
-		T.near(row.map.hot or 0, v, 1e-6, what .. ": its map")
+		T.near(light(row), v, 1e-6, what .. ": its map")
+		T.eq(row.hover:IsShown(), false, what .. ": nothing laid over it")
+		for _, p in ipairs(row.map.lines) do
+			T.near(p[1].lit[5], p[3] * (1 + (H.a - 1) * v), 1e-6, what .. ": its lines")
+		end
 		T.near(select(3, row.name:GetTextColor()), zone[3] + (white[3] - zone[3]) * v, 1e-6, what .. ": its name")
 	end
 	local function soft(v)

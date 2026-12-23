@@ -117,7 +117,7 @@ local function line(i, f)
 	if not f._shown then
 		add("hidden")
 	end
-	if f._alpha ~= 1 then
+	if f._alpha ~= (f._vertex and f._vertex[4] or 1) then -- (its colour's own: said there)
 		add("alpha=" .. num(f._alpha))
 	end
 	if f._scale ~= 1 then

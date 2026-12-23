@@ -112,11 +112,14 @@ L.softBox = { art = 4 / 3, glow = 47 / 25, edgeA = 0.38, hotA = 0.95, glowA = 0.
 	tick = px(22), shade = px(1), shadeA = 0.8 }
 
 ----------------------------------------
--- The light under a row, the whole band edge to edge, from the list's side to its other (K.MakeLights): from its top to its foot
+-- The light under a row, the whole band edge to edge, from the list's side to its other (K.MakeLights): how strong
 ----------------------------------------
--- Under the pointer (`hot`), the picked quest's (`pick`), while Swap's press holds it (`press`); `zone`: a heading's white.
-L.rowLight = { hot = { 0.225, 0.126 }, pick = { 0.101, 0.057 }, press = { 0.34, 0.2 }, zone = { 0.1, 0.06 } }
--- The pointer's comes in over `inT` seconds and goes over `outT` (RowInput.lua); while the wheel moves the list none comes in until
+-- Under the pointer (`hot`), the picked quest's (`pick`), while Swap's press holds it (`press`); `zone`: a heading's
+-- white, with no map. `card`: this much of each on your zone's lighter card. `lines`: how much brighter and stronger a map's
+-- two thin lines are. Round 58, the user's picks "8" and "A" (docs/decisions/list-hover.md).
+L.rowLight = { hot = 0.11, pick = 0.052, press = 0.165, zone = 0.08, card = 0.78,
+	lines = { dim = 1.1, a = 1.9 } }
+-- A heading's comes in over `inT` seconds and goes over `outT`, a quest's at once (RowInput.lua); while the wheel moves the list none comes in until
 -- it has `near` units left to go.
 L.rowFade = { inT = 0.09, outT = 0.16, near = 4 }
 

@@ -147,7 +147,7 @@ ns.C = {
 	chainGlow = hex("ffbe4e"),
 	-- a place's name over its steps: yours, behind you, to come
 	placeName = { cur = hex("ffd100"), done = hex("969082"), ahead = hex("eee9de") },
-	-- the light on a row under the pointer and on the step shown on the page, and that one's two lines;
+	-- the light on a row under the pointer (the list's quests too) and on the step shown on the page, and that one's two lines;
 	-- the fold's arrow
 	rowLight = hex("ffe2aa"), pickLine = hex("d6b068"), foldChain = hex("f5c828"),
 	-- a step's level by its state, and what to do under it

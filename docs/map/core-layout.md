@@ -7,7 +7,7 @@ the page's rewards in layout units (ns.Layout.rw): the medallions, the items' sl
   Core/Layout.lua; split off to keep each layout file under the size lint.
 - **The rewards (UI/Page/PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua)** L10
 
-## Core/Layout/List.lua (137 lines)
+## Core/Layout/List.lua (140 lines)
 the quest list's rows in layout units: a zone's heading, a quest's row, the soft box and arrow on them, the light under them. Part of ns.Layout, after
   Core/Layout.lua. The approved picture ("Quest log polish", round 44 part 4, 22 Dec 2026): docs/decisions/list.md.
 - **The room round the rows** L11
@@ -16,7 +16,7 @@ the quest list's rows in layout units: a zone's heading, a quest's row, the soft
 - **A quest's row** L94
 - **The soft box (UI/List/RowArt.lua)** L106
 - **The light under a row, the whole band edge to edge, from the list's side to its other (K.MakeLights)** L115
-- **The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua,...** L124
+- **The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua,...** L127
 
 ## Core/Layout/Drawer.lua (130 lines)
 the quest chain's boxes in layout units: its header on the page and its panel over the map (round 49, the user's picks, 23 Dec 2026:

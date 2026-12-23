@@ -15,7 +15,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `map.md`: Map mode and Blizzard's docked map: the dock, looks, marks, quest areas, places, Show on map;
   `map-view.md`: no fade, its zone.
 - `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; every scroll;
-  `list-left.md`, `list-sort.md`.
+  `list-left.md`, `list-sort.md`, `list-hover.md`.
 - `zone-first.md`: your zone first (rounds 41, 47, 53): order, card, button, settings.
 - `party.md`: the party pill on the list's quest rows and the chain's steps (who of your group is on each).
 - `page.md`: the quest page: title, type, goals, dividers, the button strip.

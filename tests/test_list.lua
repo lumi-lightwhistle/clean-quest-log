@@ -237,21 +237,19 @@ T.test("the Ready tab: only quests ready to turn in, zones without one drop out,
 	T.eq(allOn, false)
 end)
 
--- One warm light for every quest's row, its whole band (round 44 part 4; before it each quest's own hue): the picked
--- quest's is fainter and gives way to it; a heading's is white.
+-- One pale light for every quest's row, its whole band, added to the ground (round 58, the user's pick "8"; round 44's was amber): the
+-- picked quest's is fainter and gives way to it; a heading's is white.
 T.test("the light under a row: the whole band, one light for every quest, a heading's white; the pick's gives way", function()
 	T.MockLog()
 	local ns = T.Load()
 	ns.Show()
 	WOW.RunTimers()
 	local C, A = ns.C, ns.Layout.rowLight
-	local function lit(t, a, top, foot, what, over)
-		local g = t._calls.SetGradient -- (way, foot, top)
-		T.eq(g[1], "VERTICAL", what)
-		T.near(g[3].a, a[1], 1e-6, what .. ": its strength at the top")
-		T.near(g[2].a, a[2], 1e-6, what .. ": and at the foot")
-		T.same({ g[3].r, g[3].g, g[3].b, g[2].r, g[2].g, g[2].b }, { top[1], top[2], top[3], foot[1], foot[2], foot[3] },
-			what .. ": its colours")
+	local function lit(t, a, c, what, over)
+		local r1, g1, b1, a1 = t:GetVertexColor()
+		T.near(a1, a, 1e-6, what .. ": its strength")
+		T.same({ r1, g1, b1 }, { c[1], c[2], c[3] }, what .. ": its colour")
+		T.eq(t._calls.SetBlendMode[1], "ADD", what .. ": added to the ground, not laid over it")
 		local l, top1, r, foot1 = WOW.AbsRect(t)
 		local _, rowTop, _, rowFoot = WOW.AbsRect(t:GetParent())
 		local listL, _, listR = WOW.AbsRect(ns.F.list)
@@ -268,32 +266,30 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 			T.eq(row.sel:IsShown(), isSel, "a light at rest under the picked quest alone")
 			WOW.RunScript(row, "OnEnter")
 			WOW.Advance(0.3)
-			T.ok(row.hover:IsShown() and row.hover:GetAlpha() == 1, "lit")
+			T.ok(row.hover:IsShown(), "lit")
 			T.eq(row.sel:IsShown(), false, "one light at a time")
 			if r.kind == "zone" then
-				lit(row.hover, A.zone, C.white, C.white, "a heading", ns.U(ns.Layout.headMap.over))
+				lit(row.hover, A.zone, C.white, "a heading", ns.U(ns.Layout.headMap.over))
 				zones = zones + 1
 			else
-				lit(row.hover, A.hot, C.rowTop, C.rowFoot, r.q.title)
+				lit(row.hover, A.hot, C.rowLight, r.q.title)
 				quests = quests + 1
 			end
 			WOW.RunScript(row, "OnLeave")
 			WOW.Advance(0.3)
 			T.eq(row.hover:IsShown(), false, "off it: out")
-			T.eq(row.sel:IsShown() and row.sel:GetAlpha() == 1, isSel, "the picked quest's back")
+			T.eq(row.sel:IsShown(), isSel, "the picked quest's back")
 			pick = isSel and row or pick
 		end
 	end
 	T.ok(quests > 5 and zones > 1 and pick, "fixture: quests, headings and the picked quest")
-	lit(pick.sel, A.pick, C.rowTop, C.rowFoot, "the picked quest")
-	T.ok(A.pick[1] < A.hot[1] and A.hot[1] < A.press[1], "fainter than the pointer's, a press's deeper")
-	pick.hover.SetGradient = function()
-		error("no gradients")
-	end
+	lit(pick.sel, A.pick, C.rowLight, "the picked quest")
+	T.ok(A.pick < A.hot and A.hot < A.press, "fainter than the pointer's, a press's deeper")
+	-- the row on your zone's card, whose ground is lighter: a little less of both
+	ns.ListKit.FitLights(pick, true)
 	WOW.RunScript(pick, "OnEnter")
-	WOW.Advance(0.3)
-	local a = select(4, pick.hover:GetVertexColor())
-	T.near(a, (A.hot[1] + A.hot[2]) / 2, 1e-9, "a client without gradients: a flat light, never solid")
+	T.near(select(4, pick.sel:GetVertexColor()), A.pick * A.card, 1e-6, "on your card: the picked quest's light")
+	T.near(select(4, pick.hover:GetVertexColor()), A.hot * A.card, 1e-6, "on your card: the pointer's")
 	WOW.RunScript(pick, "OnLeave")
 end)
 
@@ -554,6 +550,28 @@ T.test("hover: a redraw under a still pointer keeps the hover and its title", fu
 	T.eq(row.hover:IsShown(), false, "let go")
 end)
 
+-- The user, 23 Dec 2026, of the soft light on quests: "the more I drag it, the more it looks like a snake following me. I don't
+-- want the animation thing to apply to quest titles."
+T.test("a quest's light is there at once and gone at once: none trails behind the pointer", function()
+	local ns = hoverSetup()
+	local A, last = ns.Layout.rowLight, nil
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() and row.data.kind == "quest" then
+			if last then
+				WOW.mouseOver[last] = nil
+				WOW.RunScript(last, "OnLeave")
+				T.eq(last.hover:IsShown(), false, "the one left: dark, no time gone by")
+				T.eq(last.sel:IsShown() and last.sel:GetAlpha(), last.data.q.id == ns.S.sel and A.pick, "the picked one's own light back whole")
+			end
+			WOW.mouseOver[row] = true
+			WOW.RunScript(row, "OnEnter")
+			T.eq(row.hover:IsShown() and row.hover:GetAlpha(), A.hot, "the one pointed at: lit whole")
+			last = row
+		end
+	end
+	T.ok(last, "fixture: quests")
+end)
+
 T.test("while the wheel moves the list nothing lights under the pointer; the row it ends on does, and says its name", function()
 	local ns = hoverSetup()
 	local F, E = ns.F, ns.Layout.rowFade
@@ -573,13 +591,13 @@ T.test("while the wheel moves the list nothing lights under the pointer; the row
 	WOW.mouseOver[a] = true
 	WOW.RunScript(a, "OnEnter")
 	WOW.Advance(0.3)
-	T.eq(a.hover:GetAlpha(), 1, "fixture: lit")
+	T.eq(a.hover:GetAlpha(), ns.Layout.rowLight.hot, "fixture: lit")
 	T.ok(ns.ListKit.ListRange() > 0, "fixture")
 	local pos = ns.S.listPos
 	WOW.RunScript(F.list, "OnMouseWheel", -1)
 	WOW.Advance(0.02)
 	T.ok(ns.S.listPos > pos, "fixture: the list moves")
-	T.ok(a.hover:GetAlpha() < 1, "the light on its way out as the list goes")
+	T.eq(a.hover:IsShown(), false, "the light out as the list goes")
 	b.cut = true
 	onto(b, a)
 	WOW.Advance(0.02)
@@ -592,7 +610,7 @@ T.test("while the wheel moves the list nothing lights under the pointer; the row
 	T.eq(b.hover:IsShown() or c.hover:IsShown(), false, "nor the next")
 	WOW.Advance(0.4)
 	T.near(ns.GlideLeft("list"), 0, 1e-9, "the list still")
-	T.eq(c.hover:IsShown() and c.hover:GetAlpha(), 1, "the one it ends on lit")
+	T.eq(c.hover:IsShown() and c.hover:GetAlpha(), ns.Layout.rowLight.hot, "the one it ends on lit")
 	T.eq(b.hover:IsShown(), false, "alone")
 	T.ok(GameTooltip:IsOwned(c), "and its name told")
 	-- at the end of its way the wheel moves nothing: the light stays
@@ -602,16 +620,25 @@ T.test("while the wheel moves the list nothing lights under the pointer; the row
 	WOW.Advance(0.3)
 	WOW.RunScript(F.list, "OnMouseWheel", 1)
 	WOW.Advance(0.02)
-	T.eq(c.hover:GetAlpha(), 1, "nowhere to go: still lit")
-	-- a row still half lit, brought round by the wheel to another quest: dark at once
+	T.eq(c.hover:GetAlpha(), ns.Layout.rowLight.hot, "nowhere to go: still lit")
+	-- a heading still half lit, brought round by the wheel to a quest: dark at once
 	WOW.mouseOver[c] = nil
 	WOW.RunScript(c, "OnLeave")
-	WOW.Advance(0.02)
-	T.ok(c.hover:IsShown() and c.glow > 0, "fixture: on its way out")
-	c.data = b.data
-	ns.ListKit.FillRow(c, c.data, c.w)
-	T.eq(c.hover:IsShown(), false, "another quest in it: no light of the last one's")
-	T.near(select(2, c.title:GetTextColor()), select(2, ns.QuestTitleRGB(b.data.q)), 1e-6, "its own colour")
+	local z
+	for _, row in ipairs(F.rows) do
+		z = z or row:IsShown() and row.data.kind == "zone" and row
+	end
+	WOW.mouseOver[z] = true
+	WOW.RunScript(z, "OnEnter")
+	WOW.Advance(0.05)
+	T.ok(z.glow > 0 and z.glow < 1, "fixture: on its way in")
+	WOW.mouseOver[z] = nil
+	WOW.RunScript(z, "OnLeave")
+	T.ok(z.glow > 0, "fixture: on its way out")
+	z.data = b.data
+	ns.ListKit.FillRow(z, z.data, c.w)
+	T.eq(z.hover:IsShown() or z.glow > 0, false, "a quest in it: no light of the heading's")
+	T.near(select(2, z.title:GetTextColor()), select(2, ns.QuestTitleRGB(b.data.q)), 1e-6, "its own colour")
 	T.ok(E.near < ns.Layout.row.h, "within a row of where it ends")
 end)
 

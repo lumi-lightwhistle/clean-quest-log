@@ -664,12 +664,14 @@ for _, state in ipairs({ "Normal", "Pushed", "Highlight", "Disabled" }) do
 		region(self):SetTexture(tex)
 	end
 end
+-- A texture's strength is one: its colour's and SetAlpha's, whichever came last (seen in game, 22 and 23 Dec 2026).
 function methods:SetVertexColor(r, g, b, a)
 	self._vertex = { r, g, b, a }
+	self._alpha = a or 1
 end
 function methods:GetVertexColor()
-	local c = self._vertex or { 1, 1, 1, 1 }
-	return c[1], c[2], c[3], c[4]
+	local c = self._vertex or { 1, 1, 1 }
+	return c[1], c[2], c[3], self._alpha
 end
 -- Regions keep their draw layer, the template they name and their sublevel (the drawer orders overlapping textures by
 -- sublevel); SetDrawLayer changes both. Masks: AddMaskTexture keeps the list (_masks).
