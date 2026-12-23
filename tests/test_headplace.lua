@@ -1,4 +1,4 @@
--- headplace (round 46, 23 Dec 2026, docs/decisions/panel-texture.md): a dungeon's, a raid's or a battleground's heading:
+-- headplace (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): a dungeon's, a raid's or a battleground's heading:
 -- which it is, its own painting and picture, its kind's colour over the right side only, its icon before the count
 -- (UI/List/HeadPlace.lua, HeadMap.lua, HeadRules.lua; L.headPlace).
 local TOL = 1e-6
@@ -102,6 +102,39 @@ T.test("every zone's slice lies whole inside its map, as wide as a heading", fun
 	T.eq(n, 50, "every zone of WoW Forever")
 end)
 
+-- The user, 23 Dec 2026: "one of the most iconic places for each of them ... those titles are vertically center aligned".
+T.test("in the list every zone has a named place of its own, on its map and clear of the fades", function()
+	local L, n = T.Load().Layout, 0
+	local M = L.headMap
+	for ui, s in pairs(L.headSpots) do
+		n = n + 1
+		T.ok(M.at[ui], "one your card knows: " .. ui)
+		local name = s[1] + 430 -- its name's middle: 72% across
+		T.ok(name > M.torn and name < M.px - M.torn, "across: " .. ui)
+		T.ok(s[2] >= 0 and s[2] <= 668 - M.px * (L.zone.h + 2 * M.over) / M.w, "down: " .. ui)
+		T.ok(s[3] >= 0.4 and s[3] <= 0.7 and s[3] * M.bright < 1, "how bright: " .. ui)
+		local from = s.from or s[1] < 0 and (M.torn - s[1]) * M.w / M.px / L.ls.w or nil
+		T.ok(not from or from > 0 and from + (from > M.late.from and M.late.clear or M.clear) < 0.74, "in by its name: " .. ui)
+		T.ok(not s.to or s.to - M.past.over >= 0.72 and s.to < 1, "faint only after it: " .. ui)
+	end
+	T.eq(n, 50, "every zone of WoW Forever")
+end)
+
+T.test("a fade gone low: whole before it, `low` of it from there to the end", function()
+	local Logic = T.Load().Logic
+	local got = Logic.FadeLow({ { 0, 0 }, { 50, 0.5 }, { 100, 1 } }, 80, 100, 0.3, 200)
+	local at = {}
+	for _, s in ipairs(got) do
+		at[s[1]] = s[2]
+	end
+	T.near(at[50], 0.5, TOL, "as it was")
+	T.near(at[80], 0.8, TOL, "until there")
+	T.near(at[90], 0.9 * 0.65, TOL, "half way down")
+	T.near(at[100], 0.3, TOL)
+	T.near(at[200], 0.3, TOL, "and on to its end")
+	T.eq(got[#got][1], 200)
+end)
+
 T.test("a fade under a fade: neither stronger than the heading's own coming in nor before its picture's left", function()
 	local Logic = T.Load().Logic
 	local got = Logic.FadeUnder({ { 0, 0 }, { 100, 1 } }, 50, 70, 200)
@@ -183,15 +216,16 @@ T.test("one light: every map and painting in the list as bright as measured for 
 	local ns = open({ "Stratholme", "Molten Core", "Winterspring" })
 	local L = ns.Layout
 	for ui, at in pairs(L.headMap.at) do
-		T.ok(at[4] and at[4] >= 0.4 and at[4] <= 0.7, "a map's: " .. ui)
+		T.ok(at[4] and at[4] >= 0.4 and at[4] <= 0.7, "a map's in the chain: " .. ui)
 	end
 	for area, pic in pairs(L.headPlace.at) do
-		T.ok(pic.none or pic.list and pic.list >= 0.7 and pic.list * L.headPlace.dim * L.headMap.hot <= 2, "a painting's: " .. area)
+		T.ok(pic.none or pic.list and pic.list >= 0.7 and pic.list * L.headPlace.dim * L.headMap.bright * L.headMap.hot <= 2, "a painting's: " .. area)
 	end
 	local z = lights(heading(ns, "Winterspring"))
-	T.near(z[1].c.r, L.headMap.at[1452][4], TOL, "Winterspring, light by itself, held down")
+	T.near(L.headMap.bright, 1.3, 1e-6, "the user's pick, 23 Dec 2026: \"30% brighter\"")
+	T.near(z[1].c.r, L.headSpots[1452][3] * L.headMap.bright, TOL, "Winterspring, light by itself, held down")
 	-- a dark one: what is over whole in a second pass, adding
-	local want, row = L.headPlace.at[2017].list * L.headPlace.dim, heading(ns, "Stratholme")
+	local want, row = L.headPlace.at[2017].list * L.headPlace.dim * L.headMap.bright, heading(ns, "Stratholme")
 	for _, hot in ipairs({ false, true }) do
 		ns.ListKit.LightMap(row, hot)
 		local whole, more = 0, 0
@@ -220,7 +254,7 @@ T.test("\"Old paper\": a map with little colour, all of it back under the pointe
 	WOW.Advance(1)
 	local row = heading(ns, "Winterspring")
 	T.ok(not row.rule:IsShown() and row.map.cut, "its map still")
-	local dim = L.headMap.at[1452][4]
+	local dim = L.headSpots[1452][3] * L.headMap.bright
 	for _, p in ipairs(lights(row)) do
 		T.eq(p.grey, P.grey, "most of its colour gone")
 		T.near(p.c.b / p.c.r, P.tone[3] / P.tone[1], TOL, "warm")
@@ -266,20 +300,148 @@ T.test("a battleground's icon is your own side's PvP badge, neither side's befor
 	end
 end)
 
-T.test("the colour lies over the painting's right side only, clear where it starts, and on to the heading's end", function()
+T.test("the colour lies from the heading's left end until the painting is in, and over its right side to the end", function()
 	local ns = open({ "Blackrock Depths" })
 	local row, U, W, w = heading(ns, "Blackrock Depths"), ns.U, ns.Layout.headPlace.win, ns.Layout.ls.w
 	local art, tint, icon = parts(row)
 	local function x(t)
 		return T.box(ns, t, row).x
 	end
-	T.near(x(tint[1]), U(w - W.right - W.turn), 0.01, "from the painting's turn")
-	T.eq(fades(tint[1]).a, 0, "clear there")
-	T.ok(x(art[1]) < x(tint[1]), "the painting alone before it")
-	T.eq(fades(art[1]).a, 0, "the painting out of the panel")
+	local x0, strong = w - W.right - W.w, ns.Tex("heads", "strong") / 100
+	T.near(x(tint[1]), 0, 0.01, "from the left end")
+	local a, b = fades(tint[1])
+	T.near(a.a, W.left[1] * strong, TOL, "faint there")
+	T.near(b.a, W.left[2] * strong, TOL, "half as strong at the painting")
+	T.near(x(tint[2]), U(x0), 0.01)
+	T.near(x(tint[2]) + tint[2]:GetWidth(), U(x0 + W.come), 0.01, "gone where the painting is in")
+	T.eq(select(2, fades(tint[2])).a, 0, "all of it")
+	T.near(x(tint[3]), U(w - W.right - W.turn), 0.01, "from the painting's turn")
+	T.eq(fades(tint[3]).a, 0, "clear there")
+	T.near(x(art[1]), U(x0), 0.01, "the painting in its place")
+	T.eq(fades(art[1]).a, 0, "coming in from clear")
+	T.near(select(2, fades(art[1])).a, strong, TOL, "to whole")
 	local last = tint[#tint]
 	T.near(x(last) + last:GetWidth(), U(w), 0.01, "to the end")
 	T.ok(x(icon) > x(tint[1]) and x(icon) + icon:GetWidth() < T.box(ns, row.count, row).x, "the icon on it, before the count")
+end)
+
+-- Round 55, the user's pick, 23 Dec 2026: "actual full width sections ... Let's try 13 first".
+T.test("a zone's map comes in from the heading's left end, faint under the name, its lines with it; none from a neighbour's name", function()
+	local ns = open({ "Winterspring" })
+	local L, U = ns.Layout, ns.U
+	local M, w, strong = L.headMap, L.ls.w, ns.Tex("heads", "strong") / 100
+	local row = heading(ns, "Winterspring")
+	local at = L.headSpots[1452]
+	local function ends(t) -- how strong at its left and right, where it lies
+		local a, b = fades(t)
+		local box = T.box(ns, t, row)
+		return a.a / strong, b.a / strong, box.x / U(w), (box.x + box.w) / U(w)
+	end
+	local art = parts(row)
+	local a0, a1, x0, x1 = ends(art[1])
+	T.near(x0, 0, 1e-3, "from the left end")
+	T.near(a0, M.shares[1][2], TOL, "faint there")
+	T.near(x1, M.shares[2][1], 1e-3)
+	T.near(a1, M.shares[2][2], TOL, "coming in evenly")
+	T.eq(select(2, ends(art[#art])), 1, "whole at the count")
+	local l0, l1, from = ends(row.map.lines[1][1])
+	T.near(from, 0, 1e-3, "its lines from there too")
+	T.near(l0, M.line.a * M.line.low, TOL)
+	T.near(l1, M.line.a, TOL)
+	local function again()
+		WOW.Fire("MAP_EXPLORATION_UPDATED")
+		WOW.Advance(1)
+		return parts(row)
+	end
+	at.from = 0.3
+	a0, a1, x0 = ends(again()[1])
+	T.near(x0, 0.3, 1e-3, "started after a neighbour's name")
+	T.eq(a0, 0, "from clear")
+	T.ok(a1 > 0)
+	at.from, at[2] = nil, at[2] + 9
+	T.near(again()[1]._calls.SetTexCoord[3] * 669, at[2], 0.5, "the list's own start down the map")
+	-- a place near its map's left edge: the map starts part-way in, past its torn edge
+	at[1] = -100
+	a0, a1, x0, x1 = ends(again()[1])
+	local from = (100 + M.torn) * M.w / M.px / w
+	T.near(x0, from, 1e-3, "past the map's torn edge")
+	T.eq(a0, 0, "from clear")
+	T.near(again()[1]._calls.SetTexCoord[1] * 1004, M.torn, 0.5, "nothing of that edge")
+	-- so near it that the map would still be coming in under its name: quicker
+	at[1] = -350
+	art = again()
+	from = (350 + M.torn) * M.w / M.px / w
+	local whole
+	for _, t in ipairs(art) do
+		a0, a1, x0, x1 = ends(t)
+		if math.abs(x1 - from - M.late.clear) < 1e-3 then
+			whole = a1
+		end
+	end
+	T.near(whole or 0, M.shares[2][2] + (1 - M.shares[2][2]) * (from + M.late.clear - 0.45) / 0.4, 1e-3, "whole by its name")
+	-- a neighbour's name under the count
+	at[1], at.to = 183, 0.9
+	art = again()
+	T.near(select(2, ends(art[#art])), M.past.low, TOL, "faint under the count")
+end)
+
+-- Seen in game 23 Dec 2026: Ironforge and Stormwind fainter than the zones round them.
+T.test("a city's map, which lies there once, is as strong as a zone's, whose explored parts lie over its base", function()
+	local ns = open({ "Winterspring" })
+	local L, U, seen, real = ns.Layout, ns.U, {}, C_MapExplorationInfo
+	C_MapExplorationInfo = { GetExploredMapTextures = function()
+		return seen
+	end }
+	local function strengths() -- of all that lies over one another, at each tenth of the heading
+		WOW.Fire("MAP_EXPLORATION_UPDATED")
+		WOW.Advance(1)
+		local row, out, n = heading(ns, "Winterspring"), {}, 0
+		for i = 1, 9 do
+			local at, clear = i / 10 * U(L.ls.w), 1
+			for _, t in ipairs(parts(row)) do
+				local box, a, b = T.box(ns, t, row), fades(t)
+				if at >= box.x and at < box.x + box.w then
+					clear, n = clear * (1 - a.a - (b.a - a.a) * (at - box.x) / box.w), n + 1
+				end
+			end
+			out[i] = 1 - clear
+		end
+		return out, n
+	end
+	local city, once = strengths()
+	seen = { { textureWidth = 1004, textureHeight = 669, offsetX = 0, offsetY = 0, isShownByMouseOver = false, fileDataIDs = { 1452 } } }
+	local zone, twice = strengths()
+	C_MapExplorationInfo = real
+	T.eq(once, 9, "one layer")
+	T.eq(twice, 18, "two")
+	for i = 1, 9 do
+		T.near(city[i], zone[i], 0.03, "as strong at " .. i .. " tenths")
+	end
+	T.ok(zone[5] > 0.5, "well in half way across")
+end)
+
+T.test("a settings picture of a heading shows the list's place, in sight on its narrower list", function()
+	local ns = open({ "Winterspring" })
+	local L = ns.Layout
+	local M, s, less = L.headMap, L.headSpots[1452], -100
+	local first = parts(ns.HeadingPicture(ns.frame, "map", "Winterspring", 3, less))[1]
+	T.near(first._calls.SetTexCoord[3] * 669, s[2], 0.5, "the list's place in its settings picture")
+	T.near(first._calls.SetTexCoord[1] * 1004, s[1] - less * M.px / M.w + 0.3 * (L.ls.w + less) * M.px / M.w, 1, "moved along by what it is narrower")
+end)
+
+T.test("a group in the sort panel, too narrow for that, keeps its picture and lines clear of its name", function()
+	local ns = open({ "Winterspring", "Blackrock Depths" })
+	local L, w = ns.Layout, 200
+	for zone, place in pairs({ Winterspring = { ui = 1452, at = L.headMap.at[1452] }, ["Blackrock Depths"] = { pic = L.headPlace.at[1584], k = 1 } }) do
+		local row = heading(ns, zone)
+		ns.ListKit.FillMap(row, { zone = zone, place = place, w = w })
+		local art, tint = parts(row)
+		T.eq(fades(art[1]).a, 0, zone .. ": from clear")
+		T.near(T.box(ns, art[1], row).x, ns.U(L.headMap.short[1][1] * w), 0.01, zone .. ": after its name")
+		T.near(T.box(ns, row.map.lines[1][1], row).x, ns.U(L.headMap.shortLine.from * w), 0.01, zone .. ": its lines too")
+		T.ok(not tint[1] or T.box(ns, tint[1], row).x > ns.U(w / 4), zone .. ": no colour behind it")
+		T.ok(not place.ui or math.abs(art[1]._calls.SetTexCoord[3] * 669 - place.at[2]) < 0.5, zone .. ": its own slice, not the list's")
+	end
 end)
 
 T.test("the icon stands in the quests' column of chain icons, whatever the count", function()
@@ -350,13 +512,86 @@ T.test("a heading's row as a quest, or with Thin line, keeps neither painting no
 	T.ok(#a == 0 and #t == 0 and not icon and row.rule:IsShown(), "Thin line")
 	ns.SetTex("heads", "look", "map")
 	T.ok(select(3, parts(heading(ns, "Blackrock Depths"))), "back")
-	local K = ns.ListKit
+	local K, tiles = ns.ListKit, {}
+	for i = 1, 12 do
+		tiles[i] = 1452
+	end
+	WOW.mapArt[1452] = { layer = { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 }, tiles = tiles } -- as the game's
+	WOW.Fire("MAP_EXPLORATION_UPDATED")
 	K.FillMap(row, { kind = "zone", zone = "Winterspring", open = true, count = 1 })
 	a, t, icon = parts(row)
-	T.ok(#a > 0 and #t == 0 and not icon, "a zone's: no icon")
+	T.ok(#a > 4 and #t == 0 and not icon, "a zone's: no icon")
 	for _, piece in ipairs(row.map.pool) do
 		T.ok(not piece:IsShown() or piece.grey == 0, "in full colour")
 	end
 	K.FillMap(row, nil)
 	T.eq(#parts(row), 0, "a quest's: nothing")
+end)
+
+-- The user, 23 Dec 2026: "smoothing we can do animation wise whenever we're going over everything and to make it snappy again
+-- ... and not like it's flickering like mad".
+T.test("the light under the pointer comes in and goes softly, from where it is; at rest nothing runs", function()
+	local ns = open({ "Winterspring", "Blackrock Depths" })
+	local E, a, b = ns.Layout.rowFade, heading(ns, "Winterspring"), heading(ns, "Blackrock Depths")
+	T.ok(a.map.cut and b.map.cut, "fixture: two headings with maps")
+	local function light(row)
+		return row.hover:IsShown() and row.hover:GetAlpha() or 0
+	end
+	local function at(row, v, what)
+		local white, zone = ns.C.white, row.data.here and ns.C.hereName or ns.C.zone
+		T.near(light(row), v, 1e-6, what .. ": its light")
+		T.near(row.map.hot or 0, v, 1e-6, what .. ": its map")
+		T.near(select(3, row.name:GetTextColor()), zone[3] + (white[3] - zone[3]) * v, 1e-6, what .. ": its name")
+	end
+	local function soft(v)
+		return v * v * (3 - 2 * v)
+	end
+	local function onto(row, from)
+		if from then
+			WOW.mouseOver[from] = nil
+			WOW.RunScript(from, "OnLeave")
+		end
+		if row then
+			WOW.mouseOver[row] = true
+			WOW.RunScript(row, "OnEnter")
+		end
+	end
+	onto(a)
+	WOW.Advance(E.inT / 3)
+	at(a, soft(1 / 3), "a third of the way in")
+	WOW.Advance(E.inT / 3)
+	onto(b, a)
+	at(a, soft(2 / 3), "left: no jump")
+	WOW.Advance(E.outT / 3)
+	at(a, soft(1 / 3), "on its way out, slower")
+	T.ok(light(b) > 0, "the next on its way in meanwhile")
+	onto(a, b)
+	at(a, soft(1 / 3), "back on it: from where it is")
+	WOW.Advance(E.inT * 0.7)
+	at(a, 1, "all of it")
+	WOW.Advance(0.3)
+	at(b, 0, "the other at rest")
+	local n, made, color = 0, 0, CreateColor
+	local gradient = ns.Gradient
+	CreateColor = function(...)
+		made = made + 1
+		return color(...)
+	end
+	ns.Gradient = function(...)
+		n = n + 1
+		return gradient(...)
+	end
+	WOW.Advance(1)
+	T.eq(n, 0, "lit and still: nothing drawn")
+	onto(b, a)
+	WOW.Advance(0.3)
+	T.ok(n > 0, "fixture: drawn as it moves on")
+	T.eq(made, 0, "and not one new colour made for it")
+	ns.Gradient, CreateColor = gradient, color
+	-- the window hidden halfway: at rest when it shows again
+	onto(nil, b)
+	WOW.Advance(E.outT / 3)
+	ns.Hide()
+	WOW.Advance(0.05)
+	at(b, 0, "hidden: out at once")
 end)

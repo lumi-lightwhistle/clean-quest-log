@@ -294,6 +294,7 @@ T.test("the party pill (43-party-count): none solo; one colour and one column in
 	T.eq(lines[1].text, "On this quest")
 	T.eq(lines[2].text, "Party member 1")
 	T.eq(lines[#lines].text, "The whole party")
+	WOW.Advance(0.3)
 	T.ok(rows[1].hover:IsShown() or rows[1].data.q.id == ns.S.sel, "the row keeps its hover")
 	ns.Party.fake = 3
 	ns.CheckListParty()

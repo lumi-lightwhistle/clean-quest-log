@@ -107,6 +107,12 @@ function ns.StopGlide(key)
 	glides[key] = nil
 end
 
+-- How far a pane has still to glide (0: it lies still).
+function ns.GlideLeft(key)
+	local g = glides[key]
+	return g and math.abs(g.to - g.at) or 0
+end
+
 -- A slim scroll's thumb that drags: a frame (thumb.grip) over the texture, which takes no mouse. While held the offset
 -- follows the pointer directly (no glide). info() returns total, H, hi (default total - H) and the bar's track (default H),
 -- in units.

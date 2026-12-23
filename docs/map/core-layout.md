@@ -7,15 +7,16 @@ the page's rewards in layout units (ns.Layout.rw): the medallions, the items' sl
   Core/Layout.lua; split off to keep each layout file under the size lint.
 - **The rewards (UI/Page/PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua)** L10
 
-## Core/Layout/List.lua (70 lines)
+## Core/Layout/List.lua (137 lines)
 the quest list's rows in layout units: a zone's heading, a quest's row, the soft box and arrow on them, the light under them. Part of ns.Layout, after
   Core/Layout.lua. The approved picture ("Quest log polish", round 44 part 4, 22 Dec 2026): docs/decisions/list.md.
 - **The room round the rows** L11
 - **A zone's heading** L18
-- **A quest's row** L30
-- **The soft box (UI/List/RowArt.lua)** L42
-- **The light under a row, the whole band edge to edge, from the list's side to its other (K.MakeLights)** L51
-- **The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua,...** L57
+- **What each zone's folded or open heading shows of its map** L30
+- **A quest's row** L94
+- **The soft box (UI/List/RowArt.lua)** L106
+- **The light under a row, the whole band edge to edge, from the list's side to its other (K.MakeLights)** L115
+- **The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua,...** L124
 
 ## Core/Layout/Drawer.lua (96 lines)
 the quest chain's boxes in layout units: its header on the page and its panel over the map (the approved "Quest log polish" picture, round 44 part 2, 22 Dec
@@ -45,10 +46,10 @@ the settings window's boxes in layout units (Clean Quest Tracker's own numbers, 
 - **The XP bar off (db.xpShow false)** L84: L.CutFooter L89
 - **Your zone first** L101
 
-## Core/Layout/Textures.lua (207 lines)
-sizes of the window's textures (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md), as the approved page has them (its pixels, 1.8 a unit).
-  Rules: Core/TextureRules.lua; drawing: UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua and UI/List/HeadMap.lua. Part of ns.Layout.
-- **The panels' textures and the bars'** L10
-- **The art at a panel's foot** L33: shape L38
-- **A heading's slice of its zone's map** L48
-- **A dungeon's, a raid's or a battleground's heading** L132: paint L150, strip L154
+## Core/Layout/Textures.lua (211 lines)
+sizes of the window's textures (docs/decisions/panel-texture.md), 1.8 px a unit. Part of ns.Layout. Rules: Core/TextureRules.lua; drawing:
+  UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua, UI/List/HeadMap.lua.
+- **The panels' textures and the bars'** L9
+- **The art at a panel's foot** L32: shape L37
+- **A heading's slice of its zone's map** L47
+- **A dungeon's, a raid's or a battleground's heading** L135: paint L154, strip L158

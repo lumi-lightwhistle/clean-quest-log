@@ -1,6 +1,5 @@
--- Clean Quest Log: sizes of the window's textures (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md), as the
--- approved page has them (its pixels, 1.8 a unit). Rules: Core/TextureRules.lua; drawing: UI/Frame/SurfaceArt.lua, FootArt.lua,
--- BarArt.lua and UI/List/HeadMap.lua. Part of ns.Layout.
+-- Clean Quest Log: sizes of the window's textures (docs/decisions/panel-texture.md), 1.8 px a unit. Part of ns.Layout.
+-- Rules: Core/TextureRules.lua; drawing: UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua, UI/List/HeadMap.lua.
 local _, ns = ...
 
 local L = ns.Layout
@@ -47,31 +46,35 @@ L.foots = { inset = px(5), room = px(200),
 ----------------------------------------
 -- A heading's slice of its zone's map
 ----------------------------------------
--- The map `w` wide, its slice `over` past the heading's top and foot, as bright as its row of `at` says (one with none: `dim`;
--- your zone's `mineDim`), `hot` times that under the pointer. paper: with "Old paper" picked, `grey` of its colour gone and the
--- rest in `tone`. It comes in from
--- clear at shares[1] of the heading's width to whole at shares[3] (`half` strong at shares[2]; your zone's `mine`), so the
--- name lies on the panel; `dark`: the shade at its right end, under the count: { from the end, how strong }, then to nothing
--- (your zone's, `mineDark`, under "You are here" too). line: thin lines over and under it, `a` strong, from `from` to `to`
--- (your zone's, `mineLine`: under it alone, across the card).
+-- The map `w` wide, its slice `over` past the heading's top and foot, as bright as its row of `at` says (one with none:
+-- `dim`; your zone's `mineDim`), `hot` times that under the pointer. paper: with "Old paper" picked, `grey` of its colour
+-- gone and the rest in `tone`. It comes in by `shares` { share of the heading's width, strength } (the client lays a map
+-- twice, so it looks 1 - (1 - strength) ^ 2): from the left end, faint under the name (round 55, the user's "13"); your
+-- zone's by `mine`. `dark`: the shade at its right end, under the count: { from the end, how strong }, then to nothing
+-- (your zone's, `mineDark`, under "You are here" too). line: thin lines over and under it, `a` strong, from `from` to
+-- `to` (`low` of that at `from`; your zone's, `mineLine`: under it alone, across the card).
+-- short, shortLine: the sort panel's groups, too narrow for that: from clear, after the name.
 -- corner: a square round a corner of your card (its 9 px, Media/CardCorner*), cut out of the map there.
 -- Your zone's (round 53, the user's pick "5b", 23 Dec 2026): a map lighter than `calm` (of 255, where your card shows it) is
 -- dimmed to that; `light`: one not listed below. Down the card, behind its quests, it is `drawn` in the card's own brown, `a`
 -- strong, `lit` bright, fading: to `down` under a heading at most, never the map's `torn` foot, as if to `hold` where the card
 -- ends sooner; none in less than `least`; `lift` the sublevels it lies over a heading's.
+-- bright: every heading's in the list over its own `dim` (the user, 23 Dec 2026: "30% brighter").
 -- at: L.headMap.at, below; `mineUp` higher in your card, so what it was picked for lies just under "You are here".
-L.headMap = { w = px(1004), over = px(3), dim = 0.52, hot = 1.35, mineDim = 0.72, calm = 69, light = 115, shares = { 0.3, 0.46, 0.66 },
+L.headMap = { w = px(1004), over = px(3), dim = 0.52, bright = 1.3, hot = 1.35, mineDim = 0.72, calm = 69, light = 115,
+	shares = { { 0, 0.041 }, { 0.45, 0.329 }, { 0.85, 1 } }, clear = 0.17, late = { from = 0.59, clear = 0.07 }, past = { over = 0.1, low = 0.3 }, short = { { 0.3, 0 }, { 0.46, 0.257 }, { 0.66, 1 } },
 	paper = { grey = 0.8, tone = { 1.12, 1, 0.76 } },
-	half = 0.257, mine = { 0.22, 0.365, 0.66 }, dark = { { 0, 0.72 }, { px(96), 0 } },
+	mine = { { 0.22, 0 }, { 0.365, 0.257 }, { 0.66, 1 } }, dark = { { 0, 0.72 }, { px(96), 0 } },
 	mineDark = { { 0, 0.32 }, { px(170), 0.32 }, { px(210), 0.176 }, { px(290), 0 } },
 	drawn = { a = 0.42, lit = 0.62 }, down = px(300), hold = px(260), torn = 24, least = px(24), lift = 11,
-	line = { h = px(1.8), a = 0.28, from = 0.24, to = 0.62 }, mineLine = { a = 0.5, from = 0.001, to = 0.35 },
+	line = { h = px(1.8), a = 0.28, from = 0, low = 0.15, to = 0.7 }, shortLine = { a = 0.28, from = 0.24, low = 0, to = 0.62 },
+	mineLine = { a = 0.5, from = 0.001, low = 0, to = 0.35 },
 	corner = px(10), px = 1004, mineUp = 45 }
--- Where each map's slice starts, by the client's map ID, in the page's pixels of a map 1004 wide: every zone's picked by eye
--- for what a player knows it by, 60 to 85% across the heading (round 51, the user, 23 Dec 2026). One not here: its middle.
--- The third: how light the map is where your card shows it (its mean, of 255; measured on the explored maps, round 53). The
--- fourth: how bright it is drawn in the list, so all look alike (round 55, docs/decisions/panel-texture.md, "One light": how to
--- work out a new one).
+-- Where each map's slice starts on your zone's card and in the quest chain (the list's own: L.headSpots, List.lua), by the
+-- client's map ID, in the page's pixels of a map 1004 wide: every zone's picked by eye for what a player knows it by, 60 to 85%
+-- across (round 51, the user, 23 Dec 2026). One not here: its middle. The third: how light the map is where your card shows it
+-- (its mean, of 255; measured on the explored maps, round 53). The fourth: how bright the chain draws it, so all look alike
+-- (round 55, docs/decisions/zone-headings.md, "One light": how to work out a new one).
 L.headMap.at = {
 	-- Eastern Kingdoms
 	[1416] = { 0, 326, 123, 0.46 }, -- Alterac Mountains: Ruins of Alterac, in snow
@@ -131,10 +134,11 @@ L.headMap.at = {
 ----------------------------------------
 -- A dungeon's, a raid's or a battleground's heading
 ----------------------------------------
--- Its own painting, `w` wide, coming in from the panel as a map does (clear over `come` at its left), `grey` of its colour
--- gone; over its right side, from the painting's `turn` to its end, its kind's colour (tint: 1 a dungeon, 2 a raid, 3 a
--- battleground) on the bars' stone, on to the heading's end, `right` after the painting's (`mine`: your zone's, whose tag
--- takes the end); its kind's icon (`size` its box) in the quests' column of chain icons, "You are here" `gap` before it.
+-- Its own painting, `w` wide, coming in from the panel as a map does (clear over `come` at its left), `grey` of its
+-- colour gone; over its right side, from the painting's `turn` to its end, its kind's colour (tint: 1 a dungeon, 2 a
+-- raid, 3 a battleground) on the bars' stone, on to the heading's end, `right` after the painting's (`mine`: your zone's,
+-- whose tag takes the end); `left`: how strong it is at the heading's left end and where the painting starts, gone once
+-- that is in; its kind's icon (`size` its box) in the quests' column of chain icons, "You are here" `gap` before it.
 -- dark: its shade under the count, lighter than a map's (`mineDark`: your zone's); line: its two thin lines in its kind's
 -- colour, `a` strong (the user's pick "3", 23 Dec; softer, with `tint`, since round 55; on your zone's card as they were: `mineTint`,
 -- line.mine). dim, mineDim: how bright the colour is, and the painting times its own light.
@@ -159,7 +163,7 @@ L.headPlace = { tint = { { 0.3, 0.54, 0.89 }, { 0.3, 0.78, 0.41 }, { 0.87, 0.29,
 	mineTint = { { 0.27, 0.62, 1.14 }, { 0.3, 1, 0.46 }, { 1.14, 0.29, 0.22 } }, dim = 0.58,
 	line = { { 0.36, 0.68, 1 }, { 0.4, 0.92, 0.5 }, { 1, 0.38, 0.3 }, a = 0.42, mine = 0.644 }, dark = { { 0, 0.55 }, { px(96), 0 } },
 	mineDark = { { 0, 0.1 }, { px(170), 0.1 }, { px(210), 0.055 }, { px(290), 0 } }, mineDim = 0.66,
-	win = { w = px(250), right = px(94), come = px(60), turn = px(115), grey = 0.25 },
+	win = { w = px(250), right = px(94), come = px(60), turn = px(115), grey = 0.25, left = { 0.08, 0.5 } },
 	mine = { w = px(210), right = px(196), come = px(50), turn = px(85), grey = 0.25 },
 	icon = { size = { px(30), px(30), px(30) }, gap = px(12) },
 	big = { art = { 30, 41, 331, 253, 512, 512 }, k = px(1.05), come = px(90), hold = px(190), grey = 0.2, low = 0.5 },

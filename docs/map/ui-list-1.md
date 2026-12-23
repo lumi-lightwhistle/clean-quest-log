@@ -21,51 +21,51 @@ the quest list sorted the player's way, pure: which order the groups of headings
 - **The groups** L9: Logic.SortOrder L17, Logic.MoveGroup L32, sortBy L39, Logic.SortZones L54
 - **A heading's quests** L65: Logic.SortHeading L69
 
-## UI/List/ListPane.lua (348 lines)
+## UI/List/ListPane.lua (352 lines)
 the list pane: its surface, a virtual list of pooled rows over Logic.Rows (a zone's heading with room over it, a quest's row as high as Quest spacing has it:
   L.zone, L.row; Logic.RowTops says where each lies), scrolled by S.listPos units, and a draggable thumb. Creates ns.ListKit for the UI/List...
 F: list, listClip, listHolder, listSurf, listLine, listArea, rows, listFade, listFadeTop, listThumb, listGrip
 - **(top)** L1: ns.ListKit (= K) L20
 - **The fades** L23: fadeH L30, buildFade L34, cut L49, placeFade L58
 - **Building and drawing** L91: ns.BuildList L93, visibleH L155, scrollRows L159, K.RowH L163, contentH L168, maxPos L173, listPos L177, K.Track L183, placeRows
-  L190, K.CutArt (= cut) L217, fillRow L220, K.FillRow (= fillRow) L252, ns.DrawRows L257, K.RevealPick L284, ns.RenderList L297, setListPos L315, K.Wheel L325,
-  K.ListPos (= listPos) L330, K.SetListPos (= setListPos) L330, K.ListRange L331, ns.Reveal L337, ns.ApplyListGap L343
+  L190, K.CutArt (= cut) L217, fillRow L220, K.FillRow (= fillRow) L250, ns.DrawRows L255, K.RevealPick L282, ns.RenderList L295, setListPos L314, K.Wheel L324,
+  K.Moving L329, K.ListPos (= listPos) L334, K.SetListPos (= setListPos) L334, K.ListRange L335, ns.Reveal L341, ns.ApplyListGap L347
 
-## UI/List/ListRows.lua (284 lines)
+## UI/List/ListRows.lua (285 lines)
 the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws
   them through ns.ListKit.
-- **Rows** L15: textW L17, cutName L24 (inner: try L29), titleRGB L49 (inner: lit L52), zoneRGB L65, makeRow L70, showParts L119, fillTitle L148, fillRight
-  L159, fitTitle L171, placeRight L189, memoSame L223, K.MemoSame (= memoSame) L242, fillQuest L252, fillZone L273, K.MakeRow (= makeRow) L283, K.ShowParts (=
-  showParts) L283, K.FillQuest (= fillQuest) L283, K.FillZone (= fillZone) L283, K.TitleRGB (= titleRGB) L284, K.ZoneRGB (= zoneRGB) L284
+- **Rows** L15: textW L17, cutName L24 (inner: try L29), titleRGB L49 (inner: lit L53), zoneRGB L66, makeRow L71, showParts L120, fillTitle L149, fillRight
+  L160, fitTitle L172, placeRight L190, memoSame L224, K.MemoSame (= memoSame) L243, fillQuest L253, fillZone L274, K.MakeRow (= makeRow) L284, K.ShowParts (=
+  showParts) L284, K.FillQuest (= fillQuest) L284, K.FillZone (= fillZone) L284, K.TitleRGB (= titleRGB) L285, K.ZoneRGB (= zoneRGB) L285
 
-## UI/List/RowArt.lua (177 lines)
+## UI/List/RowArt.lua (178 lines)
 the small art of the list's rows ("Quest log polish", round 44 part 4, 22 Dec 2026, docs/decisions/list.md): a zone's heading (its soft arrow, down while open
   and right while shut, turning as you click it; the thin line from its name to its count), the soft tick box ending a quest's row, and the...
 - **A heading** L15: turn L20, settle L27, step L35, K.FillFold L53
 - **A heading** L69: K.MakeHeading L71, K.FitRule L94, K.EndRule L102
-- **The light under a row** L107: light L111, K.LightRow L121, K.MakeLights L132
-- **The soft tick box** L146: piece L148, K.SoftBox L158
+- **The light under a row** L107: light L111, K.LightRow L121, K.MakeLights L133
+- **The soft tick box** L147: piece L149, K.SoftBox L159
 
-## UI/List/HeadRules.lua (96 lines)
-a heading's slice of its zone's map, pure (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): where on the map it lies, what of the map's files
+## UI/List/HeadRules.lua (155 lines)
+a heading's slice of its zone's map, pure (the textures round, 23 Dec 2026, docs/decisions/zone-headings.md): where on the map it lies, what of the map's files
   it holds, and how a piece fades across the heading; a dungeon's painting under its kind's colour. The files: ns.MapFiles...
 - **The slice** L10: Logic.SliceAt L13, Logic.CutMap L20, strengthAt L35, Logic.FadeParts L47 (inner: part L49)
-- **A dungeon's, a raid's or a battleground's** L68: Logic.FadeUnder L71, Logic.PlaceKind L86
+- **A dungeon's, a raid's or a battleground's** L68: Logic.FadeUnder L71, Logic.FadeAcross L87, Logic.FadeLow L96, Logic.Explored L111, Logic.FadeOnce L121
+  (inner: stop L123), Logic.FadeSpot L137, Logic.PlaceKind L145
 
 ## UI/List/HeadPlace.lua (140 lines)
-what a heading's picture is of (round 46, 23 Dec 2026, docs/decisions/panel-texture.md): its zone's map, or a dungeon's or raid's own painting and which of the
+what a heading's picture is of (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): its zone's map, or a dungeon's or raid's own painting and which of the
   two it is. A heading with neither (a class, a profession): nil. Drawn by HeadMap.lua; the pictures, by area: L.headPlace...
 - **By name, in the client's language** L13: zoneMaps L17, placeAreas L38
 - **A heading's picture** L54: filed L57, ns.HeadPlace L71, ns.HeadKind L96, ns.HasHeadMap L102, K.MarkPlace L109, ns.HeadingPicture L131
 
-## UI/List/HeadMap.lua (394 lines)
+## UI/List/HeadMap.lua (387 lines)
 a zone's heading as a slice of that zone's own map (Settings > Textures > Zone headings, "Zone map"; the textures round, 23 Dec 2026,
-  docs/decisions/panel-texture.md): what you have explored on it, darker, coming in from the panel after the name, a shade under the count, a thin line over
-  and...
-- **A slice's pieces** L23: slice L35
-- **Drawing it on a row** L56: up L58, greyed L66, piece L77, across L119, washed L133, tint L144, shade L157, stopsOf L167, ink L172, drawMap L178, drawBig
-  L196, drawPlace L215 (inner: strip L221), tintLines L246, drawTrim L254, cutCorners L274, K.FillMap L300, K.LightMap L349, K.WashMap L362, ns.RenderHeadMaps
-  L378
+  docs/decisions/zone-headings.md): what you have explored on it, darker, coming in from the heading's left end (round 55's "13"), a shade under the count, a
+  thin...
+- **A slice's pieces** L23: slice L36
+- **Drawing it on a row** L59: up L61, greyed L69, piece L80, across L122, washed L136, tint L147, shade L160, ink L171, drawMap L177, drawBig L195, drawPlace
+  L214 (inner: strip L220), tintLines L251, drawTrim L259, cutCorners L279, K.FillMap L305, K.WashMap L355, ns.RenderHeadMaps L371
 
 ## UI/List/HereArt.lua (278 lines)
 your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.md): the raised card its block lies on (the game's smooth Collections stone, a
@@ -77,11 +77,11 @@ your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.m
 - **The card** L126: colour L129 (inner: at L131), K.HereCard L153, K.PlaceHereCard L179
 - **A row's marks of your zone** L201: tag L204, reach L218, K.FitLights L226, K.FitHover L233, K.FillHere L244
 
-## UI/List/HereMap.lua (128 lines)
+## UI/List/HereMap.lua (137 lines)
 your zone's card with its heading's picture carried on down behind its quests as a faint drawing in the card's own brown, as on WoW Forever's Professions cards
   (round 53, the user's pick "5b", 23 Dec 2026, docs/decisions/zone-first.md): the zone's map, or a dungeon's or raid's big painting, on...
 - **One heading's** L20: fade L24, draw L48
-- **A card's** L81: new L83, K.PlaceMaps L91, K.LightDown L112, K.RenderDowns L122
+- **A card's** L81: new L83, K.PlaceMaps L91, K.LightMap L112, K.RenderDowns L131
 
 ## UI/List/ListHere.lua (268 lines)
 your zone first (rounds 41 and 47; the user's picks of 21-22 Dec 2026, decisions/zone-first.md): the player's place as the game names it (never the docked
@@ -107,14 +107,15 @@ F: sortPanel
 - **Dragging one** L173: pointer L176, drop L182, pickUp L193, step L205, press L235
 - **The panel** L250: build L253, K.FillSortPanel L306, K.ToggleSortPanel L319
 
-## UI/List/RowInput.lua (288 lines)
-a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `look` alike on entering and after every
-  redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip to the quest now there...
-- **The hover** L15: key L22, fullName L27, look L41, rest L57, onPill L72, onOwnButton L78
-- **Swap's press** L84: sinkTitle L87, pressLook L101, ns.DropRowPress L115, rowDown L131, rowUp L143, afterClick L157
-- **Entering and leaving** L171: rowEnter L176, release L200, rowLeave L212, K.Hovered L224, K.Rehover L230
-- **Clicks** L249: clickAction L254, rowClick L283, K.RowEnter (= rowEnter) L288, K.RowLeave (= rowLeave) L288, K.RowClick (= rowClick) L288, K.RowDown (=
-  rowDown) L288, K.RowUp (= rowUp) L288
+## UI/List/RowInput.lua (354 lines)
+a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `paint` alike on entering and after
+  every redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip to the quest now there...
+- **The hover** L16: key L23, fullName L28
+- **Its light** L41: paint L48, set L70, step L75, go L112, K.WaitLight L119, K.KeepLight L126, onPill L137, onOwnButton L143
+- **Swap's press** L149: sinkTitle L152, pressLook L166, ns.DropRowPress L180, rowDown L192, rowUp L204, afterClick L218
+- **Entering and leaving** L232: rowEnter L237, release L266, rowLeave L283, K.Rehover L296
+- **Clicks** L315: clickAction L320, rowClick L349, K.RowEnter (= rowEnter) L354, K.RowLeave (= rowLeave) L354, K.RowClick (= rowClick) L354, K.RowDown (=
+  rowDown) L354, K.RowUp (= rowUp) L354
 
 ## UI/List/RowFocus.lua (265 lines)
 focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,

@@ -252,12 +252,15 @@ T.test("Row light: the picked quest softly lit in its own colour; brighter words
 		local other = rowFor(ns, 3509)
 		local oc = { ns.QuestRGB(other.data.q.level) }
 		other:GetScript("OnEnter")(other)
+		WOW.Advance(0.3) -- the light comes and goes softly (test_list.lua)
 		T.eq(rgb(other.title, "GetTextColor"), ("%.3f,%.3f,%.3f"):format(math.min(1, oc[1] * 1.25),
 			math.min(1, oc[2] * 1.25), math.min(1, oc[3] * 1.25)), "brighter title")
 		other:GetScript("OnLeave")(other)
+		WOW.Advance(0.3)
 		T.eq(rgb(other.title, "GetTextColor"), ("%.3f,%.3f,%.3f"):format(oc[1], oc[2], oc[3]), "colour back")
 		local zone = zoneRow(ns)
 		zone:GetScript("OnEnter")(zone)
+		WOW.Advance(0.3)
 		T.eq(rgb(zone.name, "GetTextColor"), "1.000,1.000,1.000", "zone name white")
 		zone:GetScript("OnLeave")(zone)
 		ns.SelectQuest(3509)

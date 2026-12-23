@@ -73,27 +73,27 @@ the quest list's rows and the world path's arrows in colour (part of ns.C, after
 - **The list's rows (UI/List/)** L12: C.boxTick (= hex()) L20
 - **The world path's arrows (UI/Frame/MapPath.lua)** L23: C.pathLine (= hex()) L29
 
-## Core/Widgets.lua (244 lines)
+## Core/Widgets.lua (250 lines)
 shared widgets: fonts and art names with fallbacks, tooltips, frame-level helpers and the panel lines (trim rings, inner line). The buttons: Core/ButtonArt.lua.
 - **Fonts and art** L13: ns.Text L16, ns.SetFontSize L35, ns.HasAtlas L43, ns.Atlas L57, ns.Media L67, ns.SetIcon L76, ns.PlaceSwirl L103, ns.Solid L109,
-  ns.ReadyIcon L116, ns.Gradient L126, ns.SetGradient L134
-- **GameTooltip helpers (gold keys, white values, grey lines, a line's own colour: `color`)** L139: ns.Tip L142, ns.SetTreeLevel L170
-- **Items** L181: itemLink L183, ns.ItemClick L193
-- **Panel lines (the list's and the page's panes)** L221: ns.InnerLine L224 (inner: line L227)
+  ns.ReadyIcon L116, ns.Gradient L127, ns.SetGradient L140
+- **GameTooltip helpers (gold keys, white values, grey lines, a line's own colour: `color`)** L145: ns.Tip L148, ns.SetTreeLevel L176
+- **Items** L187: itemLink L189, ns.ItemClick L199
+- **Panel lines (the list's and the page's panes)** L227: ns.InnerLine L230 (inner: line L233)
 
-## Core/Scroll.lua (218 lines)
+## Core/Scroll.lua (224 lines)
 scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's glide and the thumbs' drag (the list, the page, the chain
   pane).
 - **The slim pixel scroll (the page's and the drawer's)** L9: ns.SlimScroll L14
 - **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L40: moved L48, glide L52, glideEnd L80, ns.Glide L92, ns.StopGlide L106,
-  ns.ThumbDrag L115 (inner: pointer L124, stop L128, step L133), smooth L172, ns.HoverThumb L175, ns.CentreSlimThumb L204, ns.ShowGrip L211
+  ns.GlideLeft L111, ns.ThumbDrag L121 (inner: pointer L130, stop L134, step L139), smooth L178, ns.HoverThumb L181, ns.CentreSlimThumb L210, ns.ShowGrip L217
 
-## Core/Rules.lua (95 lines)
+## Core/Rules.lua (103 lines)
 the shared pure helpers every area uses: numbers and text (Fmt, Band, GoalName, DifficultyRGB) and the saved window position's check (ValidPoint). This file
   creates ns.Logic, the one rules table; each area's rules file adds its section to it.
 - **(top)** L1: ns.Logic (= Logic) L6
-- **Numbers and text** L12: Logic.Fmt L15, Logic.Band L28, Logic.GoalName L42, Logic.Lower L51, Logic.DifficultyRGB L56
-- **The saved window position** L71: anchor L78, finite L82, Logic.ValidPoint L86
+- **Numbers and text** L12: Logic.Fmt L15, Logic.Band L28, Logic.Between L41, Logic.GoalName L50, Logic.Lower L59, Logic.DifficultyRGB L64
+- **The saved window position** L79: anchor L86, finite L90, Logic.ValidPoint L94
 
 ## Core/Oklab.lua (79 lines)
 colour maths for the looks (Core/LookRules.lua), pure: a colour as lightness (0 to 1), strength and hue (degrees) in Oklab, where equal steps look equal, and

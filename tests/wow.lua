@@ -106,6 +106,11 @@ for name in ([[SetClampedToScreen SetMovable RegisterForDrag SetUserPlaced SetDo
 		calls[name] = { n = select("#", ...), ... }
 	end
 end
+-- The game reads a gradient's two colours at the call: kept as they were then, whatever the add-on fills them with next.
+local keep = NOOP.SetGradient
+NOOP.SetGradient = function(self, way, a, b)
+	return keep(self, way, { r = a.r, g = a.g, b = a.b, a = a.a }, { r = b.r, g = b.g, b = b.b, a = b.a })
+end
 WOW.FORBIDDEN = { EnableKeyboard = true, SetPropagateKeyboardInput = true } -- PLAN.md 4.12: never called
 
 local Frame = {}
@@ -1682,7 +1687,9 @@ function GetCursorPosition()
 	return WOW.cursorX or 0, WOW.cursorY or 0
 end
 function CreateColor(r, g, b, a)
-	return { r = r, g = g, b = b, a = a or 1 }
+	return { r = r, g = g, b = b, a = a or 1, SetRGBA = function(self, r2, g2, b2, a2)
+		self.r, self.g, self.b, self.a = r2, g2, b2, a2
+	end }
 end
 ABANDON_QUEST_CONFIRM = 'Abandon "%s"?'
 ABANDON_QUEST_CONFIRM_WITH_ITEMS = 'Abandon "%s"? The following items will be destroyed: %s'

@@ -38,7 +38,7 @@ light (round 44 part 5, the user's picks, 22 Dec 2026; one look for every ping, 
 - L1157 a step's note
 - L1168 the button back wears the look's colours, live
 
-### tests/test_list.lua (842 lines, 21 tests)
+### tests/test_list.lua (916 lines, 22 tests)
 list (rules): search, qShut, All in both modes, counts, empty and no-match rows, closed zones per character.
 - L23 every zone with its count; closed zones per character
 - L44 search: title or zone, case-insensitive; zones with a match open; qShut lasts for the search
@@ -50,17 +50,18 @@ list (rules): search, qShut, All in both modes, counts, empty and no-match rows,
 - L168 moves, where each row lies, the first in view, and the reveal
 - L201 the Ready tab: only quests ready to turn in, zones without one drop out, the player's closed zones kept
 - L242 the light under a row: the whole band, one light for every quest, a heading's white; the pick's gives way
-- L299 8 px bare everywhere: between two zones' maps, from a map to a quest's light, from a light to the next map
-- L325 a row emptied under the pointer (a search) comes back at rest: its own colours, the picked quest's light
-- L370 ns.Gradient: colour objects; else SetGradientAlpha; else false
-- L426 a quest row's memo: each input on its own fills it again; the same inputs, nothing
-- L486 a zone row's memo: each input on its own fills it again
-- L530 hover: a redraw under a still pointer keeps the hover and its title
-- L551 hover: onto the row's own focus icon or tick box it stays as it is; off the row it goes; one row at a time
-- L589 parts: a row changing kind hides every part of the others, whatever it was before
-- L690 rows: walked through hover, redraws, the wheel, a fold and a press, they draw as fresh ones
-- L749 the list's foot fades while more rows lie below; none at its end or when the list fits
-- L823 a revealed pick sits clear of both fades, not in them
+- L302 8 px bare everywhere: between two zones' maps, from a map to a quest's light, from a light to the next map
+- L328 a row emptied under the pointer (a search) comes back at rest: its own colours, the picked quest's light
+- L374 ns.Gradient: colour objects; else SetGradientAlpha; else false
+- L430 a quest row's memo: each input on its own fills it again; the same inputs, nothing
+- L490 a zone row's memo: each input on its own fills it again
+- L534 hover: a redraw under a still pointer keeps the hover and its title
+- L557 while the wheel moves the list nothing lights under the pointer; the row it ends on does, and says its name
+- L618 hover: onto the row's own focus icon or tick box it stays as it is; off the row it goes; one row at a time
+- L663 parts: a row changing kind hides every part of the others, whatever it was before
+- L764 rows: walked through hover, redraws, the wheel, a fold and a press, they draw as fresh ones
+- L823 the list's foot fades while more rows lie below; none at its end or when the list fits
+- L897 a revealed pick sits clear of both fades, not in them
 
 ### tests/test_listhide.lua (265 lines, 9 tests)
 listhide (round 40, the user's picks 21 Dec 2026; docs/decisions/frame.md "Hiding the quest list"): the arrow in the map's foot corner by the panel hides the
@@ -75,7 +76,7 @@ listhide (round 40, the user's picks 21 Dec 2026; docs/decisions/frame.md "Hidin
 - L205 mirrored (the list on the left): the arrow points right to hide; the window's right edge stays
 - L225 the XP bar: dividers a twentieth of the full bar apart, fewer when narrow; its parts on the narrow bar
 
-### tests/test_live.lua (320 lines, 7 tests)
+### tests/test_live.lua (321 lines, 7 tests)
 live: the window follows the log while shown: the 0.5 s follow-up after events that come before the log settles, the watchdog (ns.Input.WATCH_EVERY) for changes
   with no event, and a quest turning ready updating its row, page, XP bar and badge while its page stays open.
 - L35 QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up shows the new count

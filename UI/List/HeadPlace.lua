@@ -1,4 +1,4 @@
--- Clean Quest Log: what a heading's picture is of (round 46, 23 Dec 2026, docs/decisions/panel-texture.md): its zone's map,
+-- Clean Quest Log: what a heading's picture is of (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): its zone's map,
 -- or a dungeon's or raid's own painting and which of the two it is. A heading with neither (a class, a profession): nil.
 -- Drawn by HeadMap.lua; the pictures, by area: L.headPlace (Core/Layout/Textures.lua).
 local _, ns = ...
@@ -133,8 +133,8 @@ function ns.HeadingPicture(on, look, zone, n, less)
 	row.heads = look
 	row:EnableMouse(false)
 	local p, M = ns.HeadPlace(zone), L.headMap
-	local at = p and p.at -- the map cut at its left, so what it was picked for is in sight
+	local at = p and p.ui and L.headSpots[p.ui] -- the map cut at its left, so its place is in sight
 	K.FillRow(row, { kind = "zone", zone = zone, open = true, count = n, w = L.ls.w + less,
-		place = at and { ui = p.ui, at = { at[1] - less * M.px / M.w, at[2], at[3], at[4] } } }, L.row.wScroll + less)
+		place = at and { ui = p.ui, at = { at[1] - less * M.px / M.w, at[2], nil, at[3] } } }, L.row.wScroll + less)
 	return row
 end

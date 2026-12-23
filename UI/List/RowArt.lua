@@ -116,15 +116,16 @@ local function light(t, a, top, foot)
 	end
 end
 
--- The light under the pointer: a heading's, or a quest's (`down`: while Swap's press holds it). Shown already, it is only
--- painted: shown again mid-squeeze it would draw as a small square (in game).
-function K.LightRow(row, down)
+-- The light under the pointer, `v` of it (0 to 1; none: all): a heading's, or a quest's (`down`: while Swap's press holds it). Shown
+-- already, it is only painted: shown again mid-squeeze it would draw as a small square (in game).
+function K.LightRow(row, down, v)
 	K.FitHover(row) -- HereArt.lua
 	if row.kind == "zone" then
 		light(row.hover, L.rowLight.zone, C.white, C.white)
 	else
 		light(row.hover, down and L.rowLight.press or L.rowLight.hot)
 	end
+	row.hover:SetAlpha(v or 1)
 	row.hover:Show()
 end
 

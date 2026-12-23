@@ -267,7 +267,8 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 			local isSel = r.kind == "quest" and r.q.id == ns.S.sel
 			T.eq(row.sel:IsShown(), isSel, "a light at rest under the picked quest alone")
 			WOW.RunScript(row, "OnEnter")
-			T.ok(row.hover:IsShown(), "lit")
+			WOW.Advance(0.3)
+			T.ok(row.hover:IsShown() and row.hover:GetAlpha() == 1, "lit")
 			T.eq(row.sel:IsShown(), false, "one light at a time")
 			if r.kind == "zone" then
 				lit(row.hover, A.zone, C.white, C.white, "a heading", ns.U(ns.Layout.headMap.over))
@@ -277,8 +278,9 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 				quests = quests + 1
 			end
 			WOW.RunScript(row, "OnLeave")
+			WOW.Advance(0.3)
 			T.eq(row.hover:IsShown(), false, "off it: out")
-			T.eq(row.sel:IsShown(), isSel, "the picked quest's back")
+			T.eq(row.sel:IsShown() and row.sel:GetAlpha() == 1, isSel, "the picked quest's back")
 			pick = isSel and row or pick
 		end
 	end
@@ -289,6 +291,7 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 		error("no gradients")
 	end
 	WOW.RunScript(pick, "OnEnter")
+	WOW.Advance(0.3)
 	local a = select(4, pick.hover:GetVertexColor())
 	T.near(a, (A.hot[1] + A.hot[2]) / 2, 1e-9, "a client without gradients: a flat light, never solid")
 	WOW.RunScript(pick, "OnLeave")
@@ -338,6 +341,7 @@ T.test("a row emptied under the pointer (a search) comes back at rest: its own c
 		local r = row(is)
 		WOW.mouseOver[r] = true
 		WOW.RunScript(r, "OnEnter")
+		WOW.Advance(0.3) -- lit
 		ns.SetSearch("zzzz")
 		WOW.mouseOver[r] = nil
 		WOW.RunScript(r, "OnLeave")
@@ -533,6 +537,7 @@ T.test("hover: a redraw under a still pointer keeps the hover and its title", fu
 	local id = row.data.q.id
 	WOW.mouseOver[row] = true
 	WOW.RunScript(row, "OnEnter")
+	WOW.Advance(0.3)
 	local r1, g1, b1 = row.title:GetTextColor()
 	ns.RenderList()
 	T.ok(row.hover:IsShown(), "the tint stays")
@@ -545,7 +550,69 @@ T.test("hover: a redraw under a still pointer keeps the hover and its title", fu
 	-- the pointer has gone (the wheel moved the row): let go at the next redraw
 	WOW.mouseOver[row] = nil
 	ns.RenderList()
+	WOW.Advance(0.3)
 	T.eq(row.hover:IsShown(), false, "let go")
+end)
+
+T.test("while the wheel moves the list nothing lights under the pointer; the row it ends on does, and says its name", function()
+	local ns = hoverSetup()
+	local F, E = ns.F, ns.Layout.rowFade
+	local rows = {}
+	for _, row in ipairs(F.rows) do
+		if row:IsShown() and row.data.kind == "quest" then
+			rows[#rows + 1] = row
+		end
+	end
+	local a, b, c = rows[1], rows[2], rows[3]
+	local function onto(row, from)
+		WOW.mouseOver[from] = nil
+		WOW.RunScript(from, "OnLeave")
+		WOW.mouseOver[row] = true
+		WOW.RunScript(row, "OnEnter")
+	end
+	WOW.mouseOver[a] = true
+	WOW.RunScript(a, "OnEnter")
+	WOW.Advance(0.3)
+	T.eq(a.hover:GetAlpha(), 1, "fixture: lit")
+	T.ok(ns.ListKit.ListRange() > 0, "fixture")
+	local pos = ns.S.listPos
+	WOW.RunScript(F.list, "OnMouseWheel", -1)
+	WOW.Advance(0.02)
+	T.ok(ns.S.listPos > pos, "fixture: the list moves")
+	T.ok(a.hover:GetAlpha() < 1, "the light on its way out as the list goes")
+	b.cut = true
+	onto(b, a)
+	WOW.Advance(0.02)
+	T.eq(b.hover:IsShown(), false, "sliding by under the pointer: dark")
+	onto(c, b)
+	c.cut = true
+	WOW.RunScript(c, "OnEnter")
+	T.ok(not GameTooltip:IsOwned(c), "no name yet")
+	WOW.Advance(0.02)
+	T.eq(b.hover:IsShown() or c.hover:IsShown(), false, "nor the next")
+	WOW.Advance(0.4)
+	T.near(ns.GlideLeft("list"), 0, 1e-9, "the list still")
+	T.eq(c.hover:IsShown() and c.hover:GetAlpha(), 1, "the one it ends on lit")
+	T.eq(b.hover:IsShown(), false, "alone")
+	T.ok(GameTooltip:IsOwned(c), "and its name told")
+	-- at the end of its way the wheel moves nothing: the light stays
+	ns.S.listPos = 0
+	ns.DrawRows()
+	WOW.mouseOver[c] = true
+	WOW.Advance(0.3)
+	WOW.RunScript(F.list, "OnMouseWheel", 1)
+	WOW.Advance(0.02)
+	T.eq(c.hover:GetAlpha(), 1, "nowhere to go: still lit")
+	-- a row still half lit, brought round by the wheel to another quest: dark at once
+	WOW.mouseOver[c] = nil
+	WOW.RunScript(c, "OnLeave")
+	WOW.Advance(0.02)
+	T.ok(c.hover:IsShown() and c.glow > 0, "fixture: on its way out")
+	c.data = b.data
+	ns.ListKit.FillRow(c, c.data, c.w)
+	T.eq(c.hover:IsShown(), false, "another quest in it: no light of the last one's")
+	T.near(select(2, c.title:GetTextColor()), select(2, ns.QuestTitleRGB(b.data.q)), 1e-6, "its own colour")
+	T.ok(E.near < ns.Layout.row.h, "within a row of where it ends")
 end)
 
 T.test("hover: onto the row's own focus icon or tick box it stays as it is; off the row it goes; one row at a time",
@@ -554,6 +621,7 @@ T.test("hover: onto the row's own focus icon or tick box it stays as it is; off 
 		local row = rows[1]
 		WOW.mouseOver[row] = true
 		WOW.RunScript(row, "OnEnter")
+		WOW.Advance(0.3)
 		local fills, focus = 0, ns.ListKit.FillFocus
 		ns.ListKit.FillFocus = function(...)
 			fills = fills + 1
@@ -562,12 +630,15 @@ T.test("hover: onto the row's own focus icon or tick box it stays as it is; off 
 		for _, part in ipairs({ "poi", "box" }) do
 			WOW.mouseOver[row[part]] = true -- the client: the row's leave, then the button's enter
 			WOW.RunScript(row, "OnLeave")
+			WOW.Advance(0.3)
 			T.ok(row.hover:IsShown(), part .. ": the tint stays")
 			WOW.RunScript(row[part], "OnEnter")
+			WOW.Advance(0.3)
 			T.ok(row.hover:IsShown(), part .. ": still lit")
 			T.eq(fills, 0, part .. ": no refill")
 			WOW.mouseOver[row[part]] = nil -- back onto the row's body
 			WOW.RunScript(row[part], "OnLeave")
+			WOW.Advance(0.3)
 			T.ok(row.hover:IsShown(), part .. ": back on the row, still lit")
 		end
 		WOW.mouseOver[row.poi], WOW.mouseOver[row] = true, true
@@ -575,13 +646,16 @@ T.test("hover: onto the row's own focus icon or tick box it stays as it is; off 
 		WOW.RunScript(row.poi, "OnEnter")
 		WOW.mouseOver[row.poi], WOW.mouseOver[row] = nil, nil -- off the row from its icon
 		WOW.RunScript(row.poi, "OnLeave")
+		WOW.Advance(0.3)
 		T.eq(row.hover:IsShown(), false, "off the row: let go")
 		-- a leave the client never sent: entering the next row still lets the first go
 		local other = rows[2]
 		WOW.mouseOver[row] = true
 		WOW.RunScript(row, "OnEnter")
+		WOW.Advance(0.3)
 		WOW.mouseOver[row], WOW.mouseOver[other] = nil, true
 		WOW.RunScript(other, "OnEnter")
+		WOW.Advance(0.3)
 		T.eq(row.hover:IsShown(), false, "the first row let go")
 		T.ok(other.hover:IsShown(), "the second lit")
 	end)

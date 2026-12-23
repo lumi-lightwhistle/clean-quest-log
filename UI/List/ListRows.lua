@@ -43,12 +43,13 @@ local function cutName(fs, name, room)
 	fs:SetWidth(U(w + 0.1))
 end
 
--- A quest row's words in its colours, `k` times as bright (under the pointer; at rest a dim one on your zone's card a little,
--- C.hereBright: round 53): the title and its tag, and the level, a little fainter unless it alone says the quest's colour
--- (the look's "Quest names" part: ns.QuestLevelAlone).
-local function titleRGB(row, q, k)
+-- A quest row's words in its colours, brighter by `v` of the pointer's light, 0 (or none) to 1 (at rest a dim one on your zone's
+-- card a little, C.hereBright: round 53): the title and its tag, and the level, a little fainter unless it alone says the
+-- quest's colour (the look's "Quest names" part: ns.QuestLevelAlone).
+local function titleRGB(row, q, v)
 	local r, g, b = ns.QuestTitleRGB(q)
-	k = k or row.mine and max(1, min(C.hereBright, 1 / max(r, g, b, 0.01))) or 1
+	local k = row.mine and max(1, min(C.hereBright, 1 / max(r, g, b, 0.01))) or 1
+	k = k + (C.lightBright - k) * (v or 0)
 	local function lit(v)
 		return min(1, v * k)
 	end
@@ -61,9 +62,9 @@ local function titleRGB(row, q, k)
 	row.level:SetTextColor(lit(r), lit(g), lit(b), a)
 end
 
--- A zone's name: gold for yours (UI/List/ListHere.lua), white under the pointer.
-local function zoneRGB(row, r, hot)
-	local c = hot and C.white or r.here and C.hereName or C.zone
+-- A zone's name: gold for yours (UI/List/ListHere.lua), white under the pointer (`v` of its light, 0 to 1; true: all).
+local function zoneRGB(row, r, v)
+	local c = Logic.Between(r.here and C.hereName or C.zone, C.white, v == true and 1 or v or 0)
 	row.name:SetTextColor(c[1], c[2], c[3])
 end
 

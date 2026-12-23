@@ -1,5 +1,5 @@
 -- Clean Quest Log: a heading's slice of its zone's map, pure (the textures round, 23 Dec 2026,
--- docs/decisions/panel-texture.md): where on the map it lies, what of the map's files it holds, and how a piece fades across
+-- docs/decisions/zone-headings.md): where on the map it lies, what of the map's files it holds, and how a piece fades across
 -- the heading; a dungeon's painting under its kind's colour. The files: ns.MapFiles (UI/Frame/MapArt.lua); drawing: HeadMap.lua; sizes: L.headMap.
 local _, ns = ...
 local Logic = ns.Logic
@@ -9,10 +9,10 @@ local max, min = math.max, math.min
 ----------------------------------------
 -- The slice
 ----------------------------------------
--- Where a box w x h starts on a map mapW x mapH: at `at`, else about its middle; always whole on the map.
-function Logic.SliceAt(mapW, mapH, w, h, at)
+-- Where a box w x h starts on a map mapW x mapH: at `at`, else about its middle; always whole on the map (out: it may start left of it).
+function Logic.SliceAt(mapW, mapH, w, h, at, out)
 	local x, y = at and at[1] or (mapW - w) / 2, at and at[2] or (mapH - h) / 2
-	return max(0, min(x, mapW - w)), max(0, min(y, mapH - h))
+	return max(out and -w or 0, min(x, mapW - w)), max(0, min(y, mapH - h))
 end
 
 -- What of the map's files lies in the box w x h at x, y: { file, sub, x, y, w, h (from the box's top left), u0, u1, v0, v1 }
@@ -80,6 +80,65 @@ function Logic.FadeUnder(stops, x0, full, x1)
 		out[#out + 1] = { x, strengthAt(stops, x) * max(0, min(1, (x - x0) / (full - x0))) }
 	end
 	return out
+end
+
+-- A heading w wide comes in by `shares` { share of its width, strength }: its stops. from: that share of it clear at its left
+-- first, then coming in over `over` more.
+function Logic.FadeAcross(shares, w, from, over)
+	local out = {}
+	for i, s in ipairs(shares) do
+		out[i] = { s[1] * w, s[2] }
+	end
+	return from and Logic.FadeUnder(out, from * w, (from + over) * w, w) or out
+end
+
+-- The same stops, from `from` to `to` down to `low` of its strength, and so on to its end at x1.
+function Logic.FadeLow(stops, from, to, low, x1)
+	local out, xs = {}, { from, (from + to) / 2, to, x1 }
+	for _, s in ipairs(stops) do
+		if s[1] < x1 then
+			xs[#xs + 1] = s[1]
+		end
+	end
+	table.sort(xs)
+	for _, x in ipairs(xs) do
+		out[#out + 1] = { x, strengthAt(stops, x) * (1 - (1 - low) * max(0, min(1, (x - from) / (to - from)))) }
+	end
+	return out
+end
+
+-- Whether any of a slice's pieces is of a part you explored, which the client lays over the map's base.
+function Logic.Explored(pieces)
+	for _, p in ipairs(pieces) do
+		if p.sub > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+-- The same stops for a map that lies there once: as strong, drawn at `k`, as one lying there twice, each time at `k`.
+function Logic.FadeOnce(stops, k)
+	local out = {}
+	local function stop(x)
+		out[#out + 1] = { x, (1 - (1 - strengthAt(stops, x) * k) ^ 2) / k }
+	end
+	for i, s in ipairs(stops) do
+		if i > 1 then
+			stop((stops[i - 1][1] + s[1]) / 2)
+		end
+		stop(s[1])
+	end
+	return out
+end
+
+-- A slice's: cut.from, cut.to its place's (L.headSpots), M: L.headMap. One starting late comes in quicker, whole by its name.
+-- cut.once: a city's, all base: as strong as a zone's, whose explored parts lie over its base. k: how strong it is drawn.
+function Logic.FadeSpot(shares, w, cut, M, k)
+	local from, to = cut.from, cut.to
+	local stops = Logic.FadeAcross(shares, w, from, from and from > M.late.from and M.late.clear or M.clear)
+	stops = to and Logic.FadeLow(stops, (to - M.past.over) * w, to * w, M.past.low, w) or stops
+	return cut.once and Logic.FadeOnce(stops, k) or stops
 end
 
 -- 1 a dungeon, 2 a raid, 3 a battleground: k as listed, else by its quests' own tags (one tagged Raid says so).

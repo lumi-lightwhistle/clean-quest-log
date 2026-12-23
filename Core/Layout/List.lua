@@ -27,6 +27,70 @@ L.zone = { h = px(36), above = px(8 + 2 * 3), after = px(8 + 3), below = px(8 + 
 L.zone.x = L.zone.padL + L.zone.arrow + L.zone.gap -- where a name starts
 
 ----------------------------------------
+-- What each zone's folded or open heading shows of its map
+----------------------------------------
+-- One well-known place of each, its name on the map in the middle of the heading's height, all in one column about 72% across (the
+-- user, 23 Dec 2026: docs/decisions/zone-headings.md, "A named place"); never a dungeon or a raid. By the client's map ID: where the
+-- slice starts, in the pixels of a map 1004 wide (under 0: the map starts that far into the heading), 430 left of the name's
+-- middle and 21 over it; how bright it is drawn, so all look alike. from: the heading's share before it starts, over a
+-- neighbour's name; to: the share from which one under the count is faint. Your card's and the chain's: L.headMap.at.
+L.headSpots = {
+	-- Eastern Kingdoms
+	[1416] = { -72, 317, 0.50 }, -- Alterac Mountains: Ruins of Alterac
+	[1417] = { 319, 252, 0.54 }, -- Arathi Highlands: Hammerfall
+	[1418] = { -334, 282, 0.55 }, -- Badlands: Kargath
+	[1419] = { 156, 348, 0.57 }, -- Blasted Lands: The Dark Portal
+	[1428] = { 230, 235, 0.65, to = 0.91 }, -- Burning Steppes: Ruins of Thaurissan
+	[1430] = { 175, 422, 0.61, from = 0.56 }, -- Deadwind Pass: The Vice
+	[1426] = { 27, 313, 0.43 }, -- Dun Morogh: Kharanos
+	[1431] = { 325, 268, 0.48, from = 0.34 }, -- Duskwood: Darkshire
+	[1423] = { 91, 335, 0.57 }, -- Eastern Plaguelands: Corin's Crossing
+	[1429] = { -3, 433, 0.50 }, -- Elwynn Forest: Goldshire
+	[1424] = { 65, 361, 0.52 }, -- Hillsbrad Foothills: Southshore
+	[1425] = { -270, 322, 0.55, to = 0.94 }, -- The Hinterlands: Aerie Peak
+	[1455] = { 60, 276, 0.50 }, -- Ironforge: The Great Forge
+	[1432] = { -76, 321, 0.50, to = 0.925 }, -- Loch Modan: Thelsamar
+	[1433] = { -200, 289, 0.50 }, -- Redridge Mountains: Lakeshire
+	[1427] = { 123, 281, 0.61 }, -- Searing Gorge: The Cauldron
+	[1421] = { -3, 238, 0.53 }, -- Silverpine Forest: The Sepulcher
+	[1453] = { 95, 327, 0.50 }, -- Stormwind City: Cathedral Square
+	[1434] = { -158, 492, 0.57 }, -- Stranglethorn Vale: Booty Bay
+	[1435] = { 27, 334, 0.57 }, -- Swamp of Sorrows: Stonard
+	[1420] = { 173, 341, 0.48 }, -- Tirisfal Glades: Brill
+	[1458] = { 230, 272, 0.52 }, -- Undercity: its heart
+	[1422] = { 12, 444, 0.52 }, -- Western Plaguelands: Ruins of Andorhal
+	[1436] = { 113, 317, 0.46, from = 0.42 }, -- Westfall: Sentinel Hill
+	[1437] = { -348, 376, 0.54 }, -- Wetlands: Menethil Harbor
+	-- Kalimdor
+	[1440] = { -64, 326, 0.52 }, -- Ashenvale: Astranaar
+	[1447] = { 158, 371, 0.51 }, -- Azshara: Bay of Storms
+	[1413] = { 79, 155, 0.48, to = 0.95 }, -- The Barrens: Crossroads
+	[1439] = { -45, 293, 0.51 }, -- Darkshore: Auberdine
+	[1457] = { -38, 501, 0.48 }, -- Darnassus: Temple of the Moon
+	[1443] = { 82, 374, 0.50 }, -- Desolace: Kodo Graveyard
+	[1411] = { 119, 284, 0.57 }, -- Durotar: Razor Hill
+	[1445] = { 242, 302, 0.53 }, -- Dustwallow Marsh: Theramore Isle
+	[1448] = { 3, 297, 0.54 }, -- Felwood: Bloodvenom Falls
+	[1444] = { -114, 303, 0.52 }, -- Feralas: Feathermoon Stronghold
+	[1450] = { 48, 256, 0.53 }, -- Moonglade: Nighthaven
+	[1412] = { 80, 415, 0.50 }, -- Mulgore: Bloodhoof Village
+	[1454] = { 45, 313, 0.48 }, -- Orgrimmar: The Cleft of Shadow
+	[1451] = { 79, 224, 0.43 }, -- Silithus: Cenarion Hold
+	[1442] = { 26, 345, 0.55 }, -- Stonetalon Mountains: Sun Rock Retreat
+	[1446] = { 77, 179, 0.42, from = 0.31 }, -- Tanaris: Gadgetzan
+	[1438] = { 130, 389, 0.52, to = 0.83 }, -- Teldrassil: Dolanaar
+	[1441] = { 24, 339, 0.55 }, -- Thousand Needles: Freewind Post
+	[1456] = { 340, 173, 0.48 }, -- Thunder Bluff: The Elder Rise
+	[1449] = { 91, 80, 0.57 }, -- Un'Goro Crater: Marshal's Refuge
+	[1452] = { 183, 218, 0.43 }, -- Winterspring: Everlook
+	-- WoW Forever's own
+	[2482] = { 95, 370, 0.50 }, -- Mount Hyjal: Shrine of Aviana
+	[2548] = { 37, 368, 0.54 }, -- Riverglades: Sunnyglade
+	[2652] = { 63, 534, 0.54 }, -- Shen'dralas: Shen'dralas
+	[2521] = { 212, 527, 0.63 }, -- Zephras Isle: Valanaar
+}
+
+----------------------------------------
 -- A quest's row
 ----------------------------------------
 -- The quest icon in its slot `ready.w` wide from `padL`; the level from `level.x`, where its zone's name starts, 16 px clear
@@ -52,6 +116,9 @@ L.softBox = { art = 4 / 3, glow = 47 / 25, edgeA = 0.38, hotA = 0.95, glowA = 0.
 ----------------------------------------
 -- Under the pointer (`hot`), the picked quest's (`pick`), while Swap's press holds it (`press`); `zone`: a heading's white.
 L.rowLight = { hot = { 0.225, 0.126 }, pick = { 0.101, 0.057 }, press = { 0.34, 0.2 }, zone = { 0.1, 0.06 } }
+-- The pointer's comes in over `inT` seconds and goes over `outT` (RowInput.lua); while the wheel moves the list none comes in until
+-- it has `near` units left to go.
+L.rowFade = { inT = 0.09, outT = 0.16, near = 4 }
 
 ----------------------------------------
 -- The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua, SortPanel.lua)

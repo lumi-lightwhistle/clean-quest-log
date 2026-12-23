@@ -37,6 +37,14 @@ function Logic.Band(a, b)
 	return out
 end
 
+-- The colour `v` of the way from a to b (0: a itself, 1: b itself).
+function Logic.Between(a, b, v)
+	if v <= 0 or v >= 1 then
+		return v <= 0 and a or b
+	end
+	return { a[1] + (b[1] - a[1]) * v, a[2] + (b[2] - a[2]) * v, a[3] + (b[3] - a[3]) * v }
+end
+
 -- An objective line as the game gives it ("Claws of the Great Bear: 0/1" or "0/1 Claws of the Great Bear") without
 -- its count.
 function Logic.GoalName(text)

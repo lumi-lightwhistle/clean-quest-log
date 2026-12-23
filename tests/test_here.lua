@@ -305,7 +305,7 @@ T.test("the card and its drawing take the look's colours; a dim quest's name is 
 	end
 	ns.ListKit.TitleRGB(row, q)
 	T.near(now(), 0.6 * ns.C.hereBright, 0.005, "a dim one brighter")
-	ns.ListKit.TitleRGB(row, q, ns.C.lightBright)
+	ns.ListKit.TitleRGB(row, q, 1)
 	T.near(now(), 0.6 * ns.C.lightBright, 0.005, "under the pointer as any")
 	for _, other in ipairs(F.rows) do
 		if other:IsShown() and other.data.kind == "quest" then

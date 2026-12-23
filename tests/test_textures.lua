@@ -428,6 +428,9 @@ T.test("a slice of a map: where it was picked to lie, else the map's middle; alw
 	T.same({ x, y }, { 250, 280 })
 	x, y = Logic.SliceAt(1000, 600, 500, 40, { 700, 580 })
 	T.same({ x, y }, { 500, 560 })
+	x = Logic.SliceAt(1000, 600, 500, 40, { -80, 20 })
+	T.eq(x, 0, "from the map's edge at the soonest")
+	T.eq((Logic.SliceAt(1000, 600, 500, 40, { -80, 20 }, true)), -80, "unless it may start part-way in")
 	local files = { { file = "a", sub = 0, x = 0, y = 0, w = 256, h = 256, u = 1, v = 1 },
 		{ file = "b", sub = 0, x = 256, y = 0, w = 244, h = 256, u = 244 / 256, v = 1 },
 		{ file = "far", sub = 0, x = 0, y = 256, w = 256, h = 256, u = 1, v = 1 } }
@@ -454,7 +457,7 @@ T.test("a zone's heading wears its own map, one with none the thin line; Thin li
 	T.ok(n > 0 and not with.rule:IsShown(), "Winterspring: its map in the line's place")
 	T.eq(first:GetTexture(), 1452, "its own")
 	T.ok(without and without.rule:IsShown() and slices(without) == 0, "a zone with no map: the line")
-	local at = ns.Layout.headMap.at[1452]
+	local at = ns.Layout.headSpots[1452]
 	T.near(call(first, "SetTexCoord")[3], at[2] / 669, 1e-3, "from where it was picked")
 	local strong = call(first, "SetGradient")[3].a
 	ns.SetTex("heads", "strong", 45)

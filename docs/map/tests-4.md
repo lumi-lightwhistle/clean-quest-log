@@ -10,25 +10,32 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L481 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L503 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_headplace.lua (362 lines, 16 tests)
-headplace (round 46, 23 Dec 2026, docs/decisions/panel-texture.md): a dungeon's, a raid's or a battleground's heading: which it is, its own painting and
+### tests/test_headplace.lua (597 lines, 23 tests)
+headplace (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): a dungeon's, a raid's or a battleground's heading: which it is, its own painting and
   picture, its kind's colour over the right side only, its icon before the count (UI/List/HeadPlace.lua, HeadMap.lua, HeadRules.lua; L.headPlace).
 - L64 which it is: a listed place as listed, any other by its quests' tags
 - L72 the list's raids are the add-on's raids; every picture is there, no brighter than the game can draw
 - L94 every zone's slice lies whole inside its map, as wide as a heading
-- L105 a fade under a fade: neither stronger than the heading's own coming in nor before its picture's left
-- L116 a dungeon, a raid and a battleground each wear their own painting, colour and icon; a zone its map and no icon
-- L138 its two thin lines are in its kind's colour, a zone's in the list's gold; its colour less shaded under the count
-- L182 one light: every map and painting in the list as bright as measured for it; a dark painting lit once more
-- L214 "Old paper": a map with little colour, all of it back under the pointer; a dungeon's painting and your card's as they were
-- L251 your card in a dungeon keeps the colour and lines it was picked with
-- L261 a battleground's icon is your own side's PvP badge, neither side's before you have one
-- L269 the colour lies over the painting's right side only, clear where it starts, and on to the heading's end
-- L285 the icon stands in the quests' column of chain icons, whatever the count
-- L310 a client without the big portals: the small ones, else the map's
-- L320 your zone's: the icon in its own column on its colour, 'You are here' before it
-- L332 a dungeon not in the list: the game's plain painting, green if its quests say raid; one that is no such place: a map
-- L343 a heading's row as a quest, or with Thin line, keeps neither painting nor icon; a zone's map after it is in colour
+- L106 in the list every zone has a named place of its own, on its map and clear of the fades
+- L123 a fade gone low: whole before it, `low` of it from there to the end
+- L138 a fade under a fade: neither stronger than the heading's own coming in nor before its picture's left
+- L149 a dungeon, a raid and a battleground each wear their own painting, colour and icon; a zone its map and no icon
+- L171 its two thin lines are in its kind's colour, a zone's in the list's gold; its colour less shaded under the count
+- L215 one light: every map and painting in the list as bright as measured for it; a dark painting lit once more
+- L248 "Old paper": a map with little colour, all of it back under the pointer; a dungeon's painting and your card's as they were
+- L285 your card in a dungeon keeps the colour and lines it was picked with
+- L295 a battleground's icon is your own side's PvP badge, neither side's before you have one
+- L303 the colour lies from the heading's left end until the painting is in, and over its right side to the end
+- L329 a zone's map comes in from the heading's left end, faint under the name, its lines with it; none from a neighbour's name
+- L389 a city's map, which lies there once, is as strong as a zone's, whose explored parts lie over its base
+- L423 a settings picture of a heading shows the list's place, in sight on its narrower list
+- L432 a group in the sort panel, too narrow for that, keeps its picture and lines clear of its name
+- L447 the icon stands in the quests' column of chain icons, whatever the count
+- L472 a client without the big portals: the small ones, else the map's
+- L482 your zone's: the icon in its own column on its colour, 'You are here' before it
+- L494 a dungeon not in the list: the game's plain painting, green if its quests say raid; one that is no such place: a map
+- L505 a heading's row as a quest, or with Thin line, keeps neither painting nor icon; a zone's map after it is in colour
+- L533 the light under the pointer comes in and goes softly, from where it is; at rest nothing runs
 
 ### tests/test_here.lua (545 lines, 14 tests)
 here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the zone the player stands in, as the game names it (never the docked map's), goes
@@ -48,18 +55,18 @@ here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the
 - L469 stickied at top, off: no panel; your zone is the list's first block, its card scrolls with it
 - L513 the header's button: the map pin between Ready and the sort button; a click turns your zone first off and on
 
-### tests/test_heremap.lua (233 lines, 7 tests)
+### tests/test_heremap.lua (244 lines, 7 tests)
 heremap (rounds 46 and 53, the user's picks "4" and "5b", 23 Dec 2026, docs/decisions/zone-first.md): your zone's card with its heading's picture carried on
   down behind its quests, drawn in the card's brown and fading, held or scrolling: a zone's map, a dungeon's big painting; its colours stay...
 - L72 the zone's map goes on where its heading's slice ends: one picture, there in brown, fading
 - L110 no zone's map brighter than another on your card, however light it is
 - L123 no further than the approved picture's reach, nor to the map's torn edge
 - L135 your card's map starts higher, so what it was picked for lies under the tag, folded too; any other zone's, where it was picked
-- L148 each heading's in a card ends at the next one's; folded, or with no picture, none
-- L170 a dungeon's big painting is one picture from its heading on down, there in brown; its colour in the heading alone
-- L218 it follows the strength picked and the pointer on its heading
+- L159 each heading's in a card ends at the next one's; folded, or with no picture, none
+- L181 a dungeon's big painting is one picture from its heading on down, there in brown; its colour in the heading alone
+- L229 it follows the strength picked and the pointer on its heading
 
-### tests/test_ideas.lua (359 lines, 10 tests)
+### tests/test_ideas.lua (362 lines, 10 tests)
 ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the user had removed, and without Tidy toolbar and Ready badge, gone with the toolbar
   and the badge in build 1, Wax seal, gone with the drawer's tab in build 2, End caps and Shimmer, gone with the old XP bar in the cleanup,...
 - L61 the ideas: Drop cap alone, on by default; a bad saved value falls back to on; retired ones dropped
@@ -68,10 +75,10 @@ ideas: the switches (PLAN.md 4.10, without the mock's Drop shadow, which the use
 - L163 the settings window without Questie: quest areas greyed, Blizzard's lit, none pickable; no error
 - L194 each switch re-applies only what it touches; no change, no work; a hidden window waits for its show
 - L243 Row light: the picked quest softly lit in its own colour; brighter words on hover; the page fades
-- L267 Type icons: a dungeon row has its letter, no icon or word; the page's line has both
-- L278 always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines
-- L286 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
-- L339 all off, then Reset to defaults: every idea back, the page redrawn in one pass
+- L270 Type icons: a dungeon row has its letter, no icon or word; the page's line has both
+- L281 always shown: the frame's gild, the page's burn and corner guards, the panes' inner lines
+- L289 Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears
+- L342 all off, then Reset to defaults: every idea back, the page redrawn in one pass
 
 ### tests/test_keys.lua (189 lines, 9 tests)
 keys: the L key toggles on the right half; its override bindings wait out combat and survive it; the Esc catcher closes the popup, then the whole window (in and

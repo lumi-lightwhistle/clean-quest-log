@@ -241,9 +241,7 @@ local function fillRow(row, r, rowW)
 		row.none:SetText(r.text)
 	end
 	K.FillHere(row, r)
-	if row ~= K.Hovered() then -- the hovered row's tint stays (RowInput.lua)
-		row.hover:Hide()
-	end
+	K.KeepLight(row) -- RowInput.lua
 	if not row.on then
 		row.on = true
 		row:Show()
@@ -311,7 +309,8 @@ function ns.RenderList(reveal)
 	ns.RenderToolbar(allOn)
 end
 
--- The wheel: glides the list by d units (ns.Glide), refilling rows only when another is the first in view.
+-- The wheel: glides the list by d units (ns.Glide), refilling rows only when another is the first in view; what slides by under
+-- the pointer meanwhile stays unlit (RowInput.lua).
 local function setListPos(v)
 	ns.S.listPos = v
 	if Logic.FirstRow(K.tops or {}, v) ~= K.first then
@@ -324,6 +323,11 @@ end
 
 function K.Wheel(d)
 	ns.Glide("list", listPos, setListPos, d, maxPos(), WHEEL_TIME)
+	K.WaitLight()
+end
+
+function K.Moving()
+	return ns.GlideLeft("list") > L.rowFade.near
 end
 
 -- The thumb's drag (ns.ThumbDrag) sets the same position, clamped to the wheel's range.

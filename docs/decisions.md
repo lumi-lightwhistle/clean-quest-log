@@ -31,7 +31,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `chain-tabs.md`: how the chain's panel sits over the map, its places.
 - `chain-overview.md`: the chain's rewards: their words, clicks, reputation, the maximum level.
 - `settings.md`: the settings window and the cog menu.
-- `colours.md`: the looks, Settings > Colours, how a new region takes a look's colours; `panel-texture.md`: textures.
+- `colours.md`: the looks, Settings > Colours, a region's colours; `panel-texture.md`: textures, `zone-headings.md`.
 - `app.md`: keys, Esc, the abandon popup, the first open, tracker redirects (all roads lead here).
 - `swap-motion.md`: Swap's open and back: motion, presses, sounds.
 - `process.md`: process and everywhere: build plan, Questie bridge, working rules, cleanup, type scale, non-goals,

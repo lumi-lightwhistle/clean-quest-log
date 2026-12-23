@@ -114,7 +114,7 @@ T.test("no zone's map brighter than another on your card, however light it is", 
 		return look(shown(heading(ns, zone).map.pool, file)[1]).r
 	end
 	T.near(bright("Winterspring", "1452"), M.calm / M.at[1452][3], TOL, "a light one dimmed to the same")
-	T.near(bright("Silverpine Forest", "1421"), M.at[1421][4], TOL, "another's as any in the list")
+	T.near(bright("Silverpine Forest", "1421"), ns.Layout.headSpots[1421][3] * M.bright, TOL, "another's as any in the list")
 	for ui, at in pairs(M.at) do
 		T.ok(at[3] > 60 and at[3] < 160, "measured: " .. ui)
 	end
@@ -139,10 +139,21 @@ T.test("your card's map starts higher, so what it was picked for lies under the 
 		return look(shown(heading(ns, zone).map.pool, file)[1]).v0 * 669
 	end
 	T.near(top("Winterspring", "1452"), M.at[1452][2] - M.mineUp, 0.5, "yours: under the tag")
-	T.near(top("Silverpine Forest", "1421"), M.at[1421][2], 0.5, "another's: as picked")
+	T.near(top("Silverpine Forest", "1421"), ns.Layout.headSpots[1421][2], 0.5, "another's: as picked")
 	heading(ns, "Winterspring"):Click()
 	WOW.Advance(1)
 	T.near(top("Winterspring", "1452"), M.at[1452][2] - M.mineUp, 0.5, "folded: the same picture")
+	local real, strong = C_MapExplorationInfo, look(shown(heading(ns, "Winterspring").map.pool, "1452")[2]).a0
+	C_MapExplorationInfo = {} -- a map with nothing explored over it, as a city's
+	ns.Layout.headSpots[1452] = { 20, 400, 0.6, from = 0.5, to = 0.9 } -- the list's alone (round 55)
+	WOW.Fire("MAP_EXPLORATION_UPDATED")
+	WOW.Advance(1)
+	C_MapExplorationInfo = real
+	T.near(top("Winterspring", "1452"), M.at[1452][2] - M.mineUp, 0.5, "the list's own start is not your card's")
+	T.near(look(shown(heading(ns, "Winterspring").map.pool, "1452")[2]).a0, strong, TOL, "nor how strong it is, a city's too")
+	local first = shown(heading(ns, "Winterspring").map.pool, "1452")[1]
+	T.near(T.box(ns, first, heading(ns, "Winterspring")).x, ns.U(M.mine[1][1] * (ns.Layout.list.w - 2 * ns.Layout.here.card.pad)
+		+ ns.Layout.here.card.pad - (ns.Layout.ls.x - ns.Layout.list.x)), 0.02, "nor where it comes in")
 end)
 
 T.test("each heading's in a card ends at the next one's; folded, or with no picture, none", function()

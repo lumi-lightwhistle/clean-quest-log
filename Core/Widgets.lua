@@ -123,9 +123,15 @@ end
 -- The one gradient (CO4): vertex colours over tex's own texture from (r1, g1, b1, a1) to (r2, g2, b2, a2), "HORIZONTAL"
 -- left to right, "VERTICAL" bottom to top (the client's order). Newer clients take colour objects, older ones
 -- SetGradientAlpha. True when either took it: a caller with a flat fallback paints that when not.
+local first, last -- one pair for every gradient (the game reads them there and then): a new colour is a whole table of functions
 function ns.Gradient(tex, orient, r1, g1, b1, a1, r2, g2, b2, a2)
-	if CreateColor and pcall(tex.SetGradient, tex, orient, CreateColor(r1, g1, b1, a1), CreateColor(r2, g2, b2, a2)) then
-		return true
+	if CreateColor then
+		first, last = first or CreateColor(1, 1, 1, 1), last or CreateColor(1, 1, 1, 1)
+		first:SetRGBA(r1, g1, b1, a1)
+		last:SetRGBA(r2, g2, b2, a2)
+		if pcall(tex.SetGradient, tex, orient, first, last) then
+			return true
+		end
 	end
 	return tex.SetGradientAlpha and pcall(tex.SetGradientAlpha, tex, orient, r1, g1, b1, a1, r2, g2, b2, a2) or false
 end

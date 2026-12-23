@@ -1,15 +1,16 @@
 -- Clean Quest Log: a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer
--- is on, painted by `look` alike on entering and after every redraw (K.Rehover from ns.DrawRows), so a redraw under a
+-- is on, painted by `paint` alike on entering and after every redraw (K.Rehover from ns.DrawRows), so a redraw under a
 -- still pointer keeps the hover and moves its tooltip to the quest now there (the list structure review, 15 Dec 2026).
+-- Its light comes and goes softly, and waits while the wheel moves the list (the user, 23 Dec 2026, docs/decisions/zone-headings.md).
 -- It lights nothing on the map (the user, 23 Dec 2026, docs/decisions/map-light.md). Swap's press on a row is the list's
 -- too (`pressed`): the same paint draws it, a redraw keeps it and the window hiding drops it (UI/Frame/SwapPress.lua
 -- says when a press is on, and squeezes). ListRows.lua makes and fills the rows.
 local _, ns = ...
 local L = ns.Layout
-local C = ns.C
 local U = ns.U
 local Logic = ns.Logic
 local K = ns.ListKit
+local max, min = math.max, math.min
 
 ----------------------------------------
 -- The hover
@@ -24,8 +25,9 @@ local function key(r)
 end
 
 -- A cut title's whole name, in the game's tooltip, in the title's colour; a title that fits gets none.
-local function fullName(row, q)
-	if not row.cut then
+local function fullName(row)
+	local q = row.data and row.data.q
+	if not (q and row.cut) then
 		return
 	end
 	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
@@ -35,36 +37,99 @@ local function fullName(row, q)
 	GameTooltip:Show()
 end
 
--- The hovered look of a row as it is filled now (K.LightRow, RowArt.lua: one light for every quest, a heading's white;
--- deeper while Swap's press holds it): a zone's name white, a quest's words brighter, the picked quest's own light
--- giving way to it. The empty-list line has none.
-local function look(row)
-	local r = row.data
-	if r.kind == "zone" then
-		K.ZoneRGB(row, r, true)
-		K.LightMap(row, true) -- HeadMap.lua
-	elseif r.kind == "quest" then
-		K.TitleRGB(row, r.q, C.lightBright)
-		row.sel:Hide()
-	else
-		row.hover:Hide()
-		return
-	end
-	K.LightRow(row, row == pressed and not lifted)
-end
+----------------------------------------
+-- Its light
+----------------------------------------
+local going, driver = {}, nil -- the rows whose light is on its way in or out (row.glow: how far, 0 to 1), and what moves them
 
--- The same row at rest: its words in their own colours, no light but the picked quest's.
-local function rest(row)
-	local r = row.data
-	row.hover:Hide()
-	K.LightMap(row, false)
-	if r and r.kind == "zone" then
-		K.ZoneRGB(row, r)
-	elseif r and r.kind == "quest" then
-		K.TitleRGB(row, r.q)
-		row.sel:SetShown(r.q.id == ns.S.sel)
+-- A row as it is filled now, in as much of the pointer's light as it has (K.LightRow, RowArt.lua: one light for every quest, a
+-- heading's white; deeper while Swap's press holds it): a zone's name whiter and its map brighter, a quest's words brighter,
+-- the picked quest's own light giving way to it. The empty-list line has none.
+local function paint(row)
+	local r, v = row.data, row.glow or 0
+	local kind = r and r.kind
+	v = v * v * (3 - 2 * v) -- soft at both ends: a row only brushed past hardly lights
+	K.LightMap(row, kind == "zone" and v or 0) -- HereMap.lua
+	if kind == "zone" then
+		K.ZoneRGB(row, r, v)
+	elseif kind == "quest" then
+		K.TitleRGB(row, r.q, v)
+		row.sel:SetShown(v < 1 and r.q.id == ns.S.sel)
+		row.sel:SetAlpha(1 - v)
 	elseif not r then
 		row.memo = nil -- emptied while lit: filled afresh when its quest or heading comes back
+	end
+	if v > 0 and (kind == "zone" or kind == "quest") then
+		K.LightRow(row, row == pressed and not lifted, v)
+	else
+		row.hover:Hide()
+	end
+end
+
+-- All of it, or none, at once.
+local function set(row, v)
+	row.glow, going[row] = v, nil
+	paint(row)
+end
+
+local function step(self, el)
+	local wait, busy = hovered and K.Moving(), false -- ListPane.lua
+	for row in pairs(going) do
+		local on, v = row == hovered and not wait, row.glow or 0
+		if not row:IsVisible() then
+			set(row, 0)
+		else
+			local to = on and min(1, v + el / L.rowFade.inT) or max(0, v - el / L.rowFade.outT)
+			if to ~= v then
+				row.glow = to
+				paint(row)
+			end
+			if on and row.waits then
+				row.waits = nil
+				fullName(row)
+			end
+			if to == (on and 1 or 0) and (on or row ~= hovered) then
+				going[row] = nil
+			else
+				busy = true
+			end
+		end
+	end
+	if not busy then
+		self:SetScript("OnUpdate", nil)
+	end
+end
+
+-- After an error in it (ST1): every row at rest.
+local guarded = ns.Guard("list light", step, function()
+	for row in pairs(going) do
+		pcall(set, row, 0)
+	end
+	going = {}
+end)
+
+-- The row's light on its way: in while it is `hovered` and the list lies still, else out.
+local function go(row)
+	going[row] = true
+	driver = driver or CreateFrame("Frame")
+	driver:SetScript("OnUpdate", guarded)
+end
+
+-- The wheel moves the list (K.Wheel): the light goes out and waits for the row the list ends on.
+function K.WaitLight()
+	if hovered then
+		go(hovered)
+	end
+end
+
+-- After a row's refill: in what light it had; if it shows something else now (the wheel brought it round), in none.
+function K.KeepLight(row)
+	if (row.glow or 0) > 0 then
+		if row ~= hovered and key(row.data) ~= row.glowKey then
+			set(row, 0)
+		else
+			paint(row)
+		end
 	end
 end
 
@@ -101,7 +166,7 @@ end
 local function pressLook(row, down)
 	sinkTitle(row, down)
 	if hovered == row and row.data then
-		look(row)
+		set(row, 1) -- a press lights it whole at once
 	end
 	if down then
 		ns.SwapSqueeze(row.hover, L.mm.swapMotion.row)
@@ -120,11 +185,7 @@ function ns.DropRowPress(carriedOnly)
 	pressed, pressKey, lifted, carried = nil, nil, nil, nil
 	ns.SwapLetGo(row.hover, true)
 	sinkTitle(row, false)
-	if hovered == row and row.data and row:IsVisible() and row:IsMouseOver() then
-		look(row)
-	else
-		rest(row)
-	end
+	set(row, hovered == row and row.data and row:IsVisible() and row:IsMouseOver() and 1 or 0)
 end
 
 -- The left button down on a quest row while Swap's list shows with its motion on (ns.SwapRowPress).
@@ -178,7 +239,7 @@ local function rowEnter(row, viaButton)
 	if hovered and hovered ~= row then
 		release(hovered) -- one hovered row, whatever order the client's leave and enter come in
 	end
-	hovered, hoverKey = row, key(r)
+	hovered, hoverKey, row.glowKey, row.waits = row, key(r), key(r), nil
 	if not r then
 		return
 	end
@@ -186,25 +247,35 @@ local function rowEnter(row, viaButton)
 	if repress then -- slid back on before letting go: pressed again
 		lifted = nil
 	end
-	look(row)
 	if repress then
+		set(row, 1)
 		sinkTitle(row, true)
 		ns.SwapSqueeze(row.hover, L.mm.swapMotion.row)
+	else
+		K.KeepLight(row) -- another quest under a still pointer: in the light the last one had
+		go(row)
 	end
-	if r.kind == "quest" then
-		fullName(row, r.q)
+	if K.Moving() then
+		row.waits = true -- its name too, once the list lies still
+	else
+		fullName(row)
 	end
 end
 
--- The row as at rest: no tint, no tooltip, its title or zone name in its own colour.
+-- The row let go: no tooltip, its light on its way out (gone at once if it is hidden or shows something else now).
 function release(row)
 	if hovered == row then
 		hovered, hoverKey = nil, nil
 	end
+	row.waits = nil
 	if GameTooltip:IsOwned(row) then
 		GameTooltip:Hide()
 	end
-	rest(row)
+	if row:IsVisible() and key(row.data) == row.glowKey then
+		go(row)
+	else
+		set(row, 0)
+	end
 end
 
 -- The row's leave. Onto its own icon or tick box the pointer is still on the row: the hover stays as it is (its tint
@@ -218,11 +289,6 @@ local function rowLeave(row)
 	if not onOwnButton(row) then
 		release(row)
 	end
-end
-
--- The hovered row, or nil (ns.DrawRows leaves its tint alone: hiding and showing it again would blink it).
-function K.Hovered()
-	return hovered
 end
 
 -- After a redraw: the hovered row keeps its look; with another quest (or zone) there now, it is entered afresh (its
@@ -241,7 +307,7 @@ function K.Rehover()
 	elseif key(row.data) ~= hoverKey then
 		rowEnter(row)
 	else
-		look(row)
+		paint(row)
 	end
 end
 

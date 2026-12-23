@@ -42,5 +42,5 @@ Hand-over: 3 KB, lines of 160 at most. Updated 23 Dec.
 - Closed in combat (`decisions/map-view.md`): in game 22 Dec, X and L in the user's fight. Not there: `/cql` and "!" in a
   fight, a locked map.
 - Rounds 52 (`map-light.md`), 53 (`zone-first.md`, gaps: `list-left.md`), 54 (`list-sort.md`): in game.
-  55 (`panel-texture.md`): in game; not there: raids, battlegrounds.
+  55 (`zone-headings.md`): in game; not there: raids, battlegrounds.
 - The user's review of Map mode. Push when asked.
