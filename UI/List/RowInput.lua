@@ -358,11 +358,10 @@ local function clickAction(row, button)
 		ns.OpenRowMenu(row, r)
 		return
 	end
-	local modified = rawget(_G, "IsModifiedClick")
-	if r.kind == "quest" and modified and modified("CHATLINK") and ns.ChatBox() then
-		ns.LinkQuest(r.q.id)
+	if r.kind == "quest" and ns.LinkClick(r.q.id) then
 		return
 	end
+	local modified = rawget(_G, "IsModifiedClick")
 	-- the game's quest-watch click (shift unless rebound)
 	if r.kind == "quest" and (modified and modified("QUESTWATCHTOGGLE") or not modified and IsShiftKeyDown()) then
 		ns.TrackClick(r.q.id)

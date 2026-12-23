@@ -940,7 +940,7 @@
 939 Texture parent=#929 hidden layer=BACKGROUND:1 size=-x2.651 points=BOTTOMLEFT@#932.BOTTOMLEFT(0,0);BOTTOMRIGHT@#932.BOTTOMRIGHT(0,0) texture=1 SetTexCoord(0,1,0.88,1)
 940 Texture parent=#929 hidden layer=BACKGROUND:1 size=-x3.314 points=TOPLEFT@#933.TOPLEFT(0,0);TOPRIGHT@#933.TOPRIGHT(0,0) texture=1 SetTexCoord(0,1,0,0.15)
 941 Texture parent=#929 hidden layer=BACKGROUND:1 size=-x2.651 points=BOTTOMLEFT@#933.BOTTOMLEFT(0,0);BOTTOMRIGHT@#933.BOTTOMRIGHT(0,0) texture=1 SetTexCoord(0,1,0.88,1)
-942 Frame parent=#1 level=31 strata=DIALOG mouse size=320x81.2 points=TOP@#1.TOP(0,-135)
+942 Frame parent=#1 level=31 strata=DIALOG mouse size=320x81.2 points=TOP@#1.TOP(0,-135) scripts=OnMouseUp
 943 Frame parent=#942 level=31 parentlevel points=BOTTOMRIGHT@#942.BOTTOMRIGHT(0,0);TOPLEFT@#942.TOPLEFT(0,0)
 944 Texture parent=#943 layer=BACKGROUND:0
 945 Frame parent=#942 level=32 points=BOTTOMRIGHT@#942.BOTTOMRIGHT(0,0);TOPLEFT@#942.TOPLEFT(0,0)

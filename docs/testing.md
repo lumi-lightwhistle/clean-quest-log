@@ -1,6 +1,6 @@
 # Testing
 
-Four layers: the offline suites (on a stand-in API), the static checks, the break check, the game. `python tools/prereview.py` runs the first two; `--full` adds the third.
+Four layers: the offline suites (a stand-in API), the static checks, the break check, the game. `python tools/prereview.py` runs two, `--full` three.
 
 ## Which change needs which check
 | Change | Offline | In game |
@@ -16,13 +16,14 @@ Four layers: the offline suites (on a stand-in API), the static checks, the brea
 | Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel; abandon one: chat |
 | Map mode: dock, lock, chain, marks, light, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, path, mapchain, marks, light, rings, swap*, listhide | the docked map, Back's bar |
 | The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chain*, mapchain | a chain: a step, Rewards |
+| A place that names a quest | chatlink | shift-click it, chat open and shut |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | A setting or an idea | options, ideas, cover (a new one: `tools/make_cover.py`), the area's suite | the settings window: that switch off and on |
-| More work per frame or per event | `profile.py --check` | no stutter with the window open |
+| More work per frame or per event | `profile.py --check` | no stutter |
 | A new file or a `.toc` change | check_toc, check_lua, every suite | `AGENTS.md` step 4 |
 | Tools or docs only | prereview | nothing |
 
-Combat (bindings, protected calls, the selected quest) is the user's to check: it can't be started here.
+Combat (bindings, protected calls, the selected quest) is the user's to check.
 
 ## Offline suites (`tests/`)
 `python tools/runtests.py [suite ...]` runs each test in a fresh Lua 5.1 state (lupa): `tests/wow.lua`,
@@ -51,6 +52,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | chainfold | finished steps folded |
 | chainpanel | its Rewards view and foot, their rules |
 | chainpage | the page's chain header, a chain step |
+| chatlink | the chat-link click, place by place |
 | check | `/cql check` and `/cql check <questID>` offline, in pixels |
 | questpage | level line, goals, turn-in note, slots |
 | details | text and rewards cached only when confirmed and named; combat |
@@ -91,9 +93,9 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 
 **The golden files.** `golden` builds 10 states (`tests/test_golden.lua`) at a fixed clock and writes every object
 the stub holds, one line each (`tests/golden/*.txt`). `python tools/golden.py [name ...]` prints every difference;
-`--remap` by object, read before `--update` (only a deliberate new baseline, said in `docs/STATUS.md`; never to make
+`--remap` by object, read before `--update` (a deliberate new baseline, said in `docs/STATUS.md`; never to make
 a step pass); `--stored [REV]`: the stored files, by object.
-Names: `tools/names-frozen.txt` (never edited); a frozen name removed with its feature, with the user's yes, goes in
+Names: `tools/names-frozen.txt` (never edited); one removed with the user's yes goes in
 `tools/names-removed.txt`.
 
 ## Static checks
@@ -115,7 +117,7 @@ it; a rise takes `--raise "ACTION" --reason "TEXT"` (and a STATUS line). `--mode
 ## Break check
 `python tools/break_check.py [suite ...]` makes each suite's text change (`BREAKS`) in memory, runs the
 suites in parallel, expecting a failure on the named assertion; one line per suite goes to
-`tests/break-log.txt` (don't open it). A break's text occurs once in the add-on's Lua; the broken add-on must
+`tests/break-log.txt`. A break's text occurs once in the add-on's Lua; the broken add-on must
 still load. A new suite needs an entry (`old`, `new`, `rule`, `expect`, or a list of them) and must be
 shown failing once; `--show` prints each failing test's error.
 
@@ -125,5 +127,5 @@ shown failing once; `--show` prints each failing test's error.
 - A smoke pass (after `python tools/sync_game.py --verify`): `/cql check` all pass, "errors: none"; a zoom of the
   window; L, select by click and Up / Down, a zone fold, the chain, a step, search, the settings window, the
   abandon popup (Cancel), Esc.
-- The `/run` probes and the pixel check: `docs/probes.md`. Each area's check: `docs/areas.md`. Past
-  checklists: `docs/history/ingame-checklists.md`.
+- `/run` probes, the pixel check: `docs/probes.md`; each area's check: `docs/areas.md`; past
+  ones: `docs/history/ingame-checklists.md`.

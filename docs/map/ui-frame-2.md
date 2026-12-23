@@ -111,13 +111,13 @@ other quests dimmed on Map mode's docked map (the user's picks, 17 Dec 2026: "Di
 - **Restoring** L75: restore L79, MD.Restore L97
 - **When** L104: step L106, MD.Sync L121
 
-## UI/Frame/MapClick.lua (147 lines)
+## UI/Frame/MapClick.lua (142 lines)
 a click on a quest's icon on the docked map opens that quest's page (the user, 21 Dec 2026: "if I click on a questy icon on the map, that it opens up the
   relevant quest that I have in my log"; docs/decisions/map.md "Map clicks"). Which icons: Questie's objective and turn-in icons and Blizzard's...
 - **(top)** L1: ns.MapClick (= K) L17
 - **What is under the mouse (read only)** L22: canvas L25, onCanvas L32, K.Hit L46
 - **The map held** L66: K.Hold L69, K.Held L74
-- **The click** L91: chatOpen L93, onQuest L98, K.Open L103, K.OnMouse L116, onMouse L140
+- **The click** L91: onQuest L93, K.Open L98, K.OnMouse L111, onMouse L135
 
 ## UI/Frame/MapShade.lua (69 lines)
 a soft shade over a map with clear holes round what is lit, any number of places, as one smooth sheet (round 44 part 5, 22 Dec 2026,

@@ -1,37 +1,10 @@
--- Clean Quest Log: the list's row menu (right-click) and the quest chat link.
+-- Clean Quest Log: the list's row menu (right-click).
 local _, ns = ...
 local Logic = ns.Logic
 
 ----------------------------------------
--- The row menu (right-click) and the chat link: the game's own context menu (MenuUtil)
+-- The row menu (right-click): the game's own context menu (MenuUtil)
 ----------------------------------------
-local function chatBox()
-	local CF = rawget(_G, "ChatFrameUtil")
-	local get = CF and CF.GetActiveWindow or rawget(_G, "ChatEdit_GetActiveWindow")
-	return get and get() or nil
-end
-ns.ChatBox = chatBox
-
--- The quest's link into the open chat box, else a new one opened with it. Returns true when placed.
-function ns.LinkQuest(id)
-	local getLink = rawget(_G, "GetQuestLink")
-	local link = getLink and getLink(id)
-	if not link then
-		return false
-	end
-	local CF = rawget(_G, "ChatFrameUtil")
-	if chatBox() then
-		local insert = CF and CF.InsertLink or rawget(_G, "ChatEdit_InsertLink")
-		return insert and insert(link) and true or false
-	end
-	local open = CF and CF.OpenChat or rawget(_G, "ChatFrame_OpenChat")
-	if open then
-		open(link)
-		return true
-	end
-	return false
-end
-
 -- Opens (or shuts) every zone shown: the fold button's ToggleAll, run again when the first run went the other way.
 local function setAll(open)
 	for _ = 1, 2 do

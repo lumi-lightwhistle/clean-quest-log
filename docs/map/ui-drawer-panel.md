@@ -24,17 +24,17 @@ the chain panel's drawing kit: pools of font strings, headings, grooves, item bu
 - **Pools** L11: text L14, item L17, head L22, groove L25, hit L32, K.Pool L42, K.Get L46, K.Begin L56, K.Done L62
 - **Drawing helpers (units in the pool's parent)** L72: K.Put L76, K.PutMid L84, hitEnter L88, K.Hit L96, K.ItemColour L104, K.Reward L115, K.ItemName L126
 
-## UI/Drawer/Panel/TrayLists.lua (269 lines)
+## UI/Drawer/Panel/TrayLists.lua (284 lines)
 the chain panel's Rewards view (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): under a heading each, the items a step at a time,
   the experience on your own bar, and every faction's reputation, all of the chain with what is still to come; the bars lie in the...
 F: tabWant, tabPool
 - **The game's factions** L13: factionData L16, standing L25, real L34
 - **Lines** L39: put L43, heading L48
-- **Items, a step at a time** L54: K.RewardGroups L57, drawItems L80
-- **A bar** L111: bar L114 (inner: part L120)
-- **Experience** L139: xpTip L142, drawXP L159
-- **Reputation** L177: factionTip L179, K.Factions L202, drawRep L218
-- **The view** L236: K.DrawGains L239
+- **Items, a step at a time** L54: K.RewardGroups L57, named L80, drawItems L90
+- **A bar** L122: bar L125 (inner: part L131)
+- **Experience** L150: xpTip L153, drawXP L170
+- **Reputation** L188: factionTip L190, K.Factions L213, drawRep L229
+- **The view** L247: K.DrawGains L250
 
 ## UI/Drawer/Panel/Tray.lua (118 lines)
 the foot of the chain's panel (round 49, 23 Dec 2026, docs/decisions/chain-panel.md): under the steps, what the chain's last step gives: its icon and name over

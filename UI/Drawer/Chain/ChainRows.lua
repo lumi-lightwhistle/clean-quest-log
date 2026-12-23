@@ -55,7 +55,9 @@ local function rowLeave(row) -- (or the row hidden: nothing to undo unless the p
 end
 
 local function rowClick(row)
-	ns.PickStep(row.index)
+	if not ns.LinkClick(row.data.id, true) then
+		ns.PickStep(row.index)
+	end
 end
 
 ----------------------------------------

@@ -114,15 +114,15 @@ function Logic.ChainParts(rows, placesOf)
 	return out
 end
 
--- The first quest of the step after step n, and how many more come with it; nil after the last.
+-- The first quest of the step after step n, how many more come with it, and its id; nil after the last.
 function Logic.StepAfter(chain, n)
-	local name, more = nil, -1
+	local name, more, id = nil, -1, nil
 	for _, r in ipairs(chain.rows) do
 		if r.step == n + 1 then
-			name, more = name or r.title or "?", more + 1
+			name, more, id = name or r.title or "?", more + 1, id or r.id
 		end
 	end
-	return name, math.max(more, 0)
+	return name, math.max(more, 0), id
 end
 
 ----------------------------------------

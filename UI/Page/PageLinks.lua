@@ -5,6 +5,7 @@
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
+local F = ns.F
 local P = ns.PageText
 local K = ns.PageKit
 
@@ -155,6 +156,9 @@ function K.BuildTurnin(B, content)
 	B.giver = K.Para(content, P.body, C.ink)
 	B.giverBtn = makeLink(content, B.metaIconPath, "Given by")
 	K.HideLinks(B)
+	ns.LinkNames(F.page, function() -- the title, into chat: your quest's, or the chain step's in its place
+		return B.title:IsMouseOver() and (F.pageStep or ns.S.sel) or nil
+	end)
 end
 
 ----------------------------------------

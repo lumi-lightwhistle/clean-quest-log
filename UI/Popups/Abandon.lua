@@ -309,6 +309,9 @@ function ns.BuildPopup(f)
 	p.text:SetJustifyH("CENTER")
 	p.text:SetWidth(U(L.pop.w - 2 * (L.pop.padX + 2)))
 	p.text:SetPoint("TOP", p, "TOP", 0, -U(2 + L.pop.padT))
+	ns.LinkNames(p, function() -- its words name the quest
+		return p.text:IsMouseOver() and A.id or nil
+	end)
 	p.accept = ns.RedButton(p, L.pop.btnW, L.pop.btnH, ACCEPT or "Accept", L.buttons.font)
 	p.cancel = ns.RedButton(p, L.pop.btnW, L.pop.btnH, CANCEL or "Cancel", L.buttons.font)
 	p.accept:SetScript("OnClick", A.Accept)

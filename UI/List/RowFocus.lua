@@ -70,8 +70,8 @@ local function sound(on)
 	end
 end
 
--- The quest icon's click, as the game's (POIButton.lua OnClick): on the focused quest it stops focusing; else a chat
--- link click links it, a shift-click on a tracked quest untracks it, and the quest is tracked if it isn't (at the watch
+-- The quest icon's click, as the game's (POIButton.lua OnClick): on the focused quest it stops focusing; else a
+-- shift-click on a tracked quest untracks it, and the quest is tracked if it isn't (at the watch
 -- limit the game's red line says so and it is focused untracked, as Blizzard's is) and focused.
 function ns.FocusClick(id)
 	local ST = superTrack()
@@ -89,11 +89,6 @@ function ns.FocusClick(id)
 		return
 	end
 	sound(true)
-	local modified = rawget(_G, "IsModifiedClick")
-	if modified and modified("CHATLINK") and ns.ChatBox() then
-		ns.LinkQuest(id)
-		return
-	end
 	if ns.IsTracked(id) then
 		if IsShiftKeyDown() then
 			ns.ToggleTrack(id)
@@ -179,6 +174,9 @@ local function click(btn, button)
 	end
 	if button == "RightButton" then
 		ns.OpenRowMenu(row, row.data)
+		return
+	end
+	if ns.LinkClick(q.id) then -- also on the focused quest's icon, where the game's stops focusing (the user, 23 Dec 2026)
 		return
 	end
 	if btn.isPoi then

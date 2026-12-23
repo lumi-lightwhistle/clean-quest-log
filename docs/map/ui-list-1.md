@@ -114,23 +114,23 @@ F: sortPanel
 - **Dragging one** L173: pointer L176, drop L182, pickUp L193, step L205, press L235
 - **The panel** L250: build L253, K.FillSortPanel L306, K.ToggleSortPanel L319
 
-## UI/List/RowInput.lua (386 lines)
+## UI/List/RowInput.lua (385 lines)
 a list row under the pointer, and its clicks. The hover has one owner: `hovered`, the row the pointer is on, painted by `paint` alike on entering and after
   every redraw (K.Rehover from ns.DrawRows), so a redraw under a still pointer keeps the hover and moves its tooltip to the quest now there...
 - **The hover** L17: key L24, fullName L29
 - **Its light** L42: paint L49, set L70, step L75, go L117, K.WaitLight L129, K.KeepLight L136, onPill L147, onOwnButton L153
 - **Swap's press** L159: sinkTitle L162, pressLook L176, ns.DropRowPress L190, rowDown L202, rowUp L214, afterClick L228
 - **Entering and leaving** L242: jumped L249, rowEnter L264, release L296, rowLeave L313, K.Rehover L327
-- **Clicks** L347: clickAction L352, rowClick L381, K.RowEnter (= rowEnter) L386, K.RowLeave (= rowLeave) L386, K.RowClick (= rowClick) L386, K.RowDown (=
-  rowDown) L386, K.RowUp (= rowUp) L386
+- **Clicks** L347: clickAction L352, rowClick L380, K.RowEnter (= rowEnter) L385, K.RowLeave (= rowLeave) L385, K.RowClick (= rowClick) L385, K.RowDown (=
+  rowDown) L385, K.RowUp (= rowUp) L385
 
-## UI/List/RowFocus.lua (265 lines)
+## UI/List/RowFocus.lua (263 lines)
 focus from the list, as Blizzard's own log row ("Native", the quest focus round, 15 Dec 2026). Focus is the game's super-track (C_SuperTrack), so the tracker,
   the map and the list agree. Each quest row has the game's quest icon in its left slot, the same whether tracked or not and lit while it...
 - **Focus (the game's super-track)** L22: superTrack L24, ns.SuperTracked L31, focused L43, ns.FocusedQuest (= focused) L49, ns.SetFocus L52, sound L62,
-  ns.FocusClick L76, ns.TrackClick L109
-- **The two buttons on a quest row** L123: quest L125, tip L130, untip L139, enter L146, leave L167, click L175, button L194, art L204, setAtlas L213, makeParts
-  L223, K.FillFocus L249
+  ns.FocusClick L76, ns.TrackClick L104
+- **The two buttons on a quest row** L118: quest L120, tip L125, untip L134, enter L141, leave L162, click L170, button L192, art L202, setAtlas L211, makeParts
+  L221, K.FillFocus L247
 
 ## UI/List/RowParty.lua (92 lines)
 a quest row's party pill (UI/Frame/PartyPill.lua; decisions/party.md): right before the tick box, so the pills stand in one column whatever else a row has

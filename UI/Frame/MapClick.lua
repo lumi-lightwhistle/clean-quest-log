@@ -90,11 +90,6 @@ end
 ----------------------------------------
 -- The click
 ----------------------------------------
-local function chatOpen()
-	local get = rawget(_G, "ChatEdit_GetActiveWindow")
-	return type(get) == "function" and get() ~= nil
-end
-
 local function onQuest(id)
 	return C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(id) and true or false
 end
@@ -130,7 +125,7 @@ function K.OnMouse(event, button)
 	if not (hit and hit.frame == was.frame) then
 		return
 	end
-	hit.mod = IsModifierKeyDown() or chatOpen()
+	hit.mod = IsModifierKeyDown() or ns.ChatBox() ~= nil
 	local id = Logic.MapClickQuest(hit, onQuest)
 	if id then
 		K.Open(id)

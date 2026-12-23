@@ -8,7 +8,7 @@ in `docs/history/decisions-archive.md`; this file is their index. A new decision
 date, and its section title goes in the list below.
 
 ## Index by area
-The files in `docs/decisions/`; each holds its sections under their old titles, the text word for word.
+The files in `docs/decisions/`, their sections under their old titles, word for word.
 - `frame.md`: the window: frame, seams, layering, drop shadow, the lock, the list / page grip (gone), Swap's
   right-click Back.
 - `header.md`: the title bar and the header bands: search, All / Ready, the fold button, breadcrumbs, filter button.
@@ -17,7 +17,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; every scroll;
   `list-left.md`, `list-sort.md`, `list-hover.md`, `open-zone.md`.
 - `zone-first.md`: your zone first (rounds 41, 47, 53): order, card, button, settings.
-- `party.md`: the party pill on the list's quest rows and the chain's steps (who of your group is on each).
+- `party.md`: the party pill on the list's quest rows and the chain's steps.
 - `page.md`: the quest page: title, type, goals, dividers, the button strip; `page-head.md`.
 - `page-links.md`: the page's turn-in, in the objective's words.
 - `page-rewards.md`: the page's rewards: medallions, slots, the pinned block, its plate.
@@ -30,6 +30,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `chain-panel.md`: the chain's header on the page, its panel (steps by place, the fold, Rewards) and a step on the page.
 - `chain-tabs.md`: how the chain's panel sits over the map, its places.
 - `chain-overview.md`: the chain's rewards: their words, clicks, reputation, the maximum level.
+- `chat-links.md`: a quest linked in chat.
 - `settings.md`: the settings window and the cog menu.
 - `colours.md`: the looks, Settings > Colours, a region's colours; `panel-texture.md`: textures, `zone-headings.md`.
 - `app.md`: keys, Esc, the abandon popup, the first open, tracker redirects.

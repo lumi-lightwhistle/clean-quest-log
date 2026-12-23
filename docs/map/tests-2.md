@@ -101,15 +101,17 @@ chainrows (round 49, the approved pictures, docs/decisions/chain-panel.md): the 
 - L824 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
 - L913 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
 
-### tests/test_check.lua (111 lines, 9 tests)
-check: /cql check and /cql check <questID> run without errors offline, print their sections, and report the window and the anchors in pixels from the stand-in's
-  numbers.
-- L14 window hidden: asks for it to be opened
-- L20 window shown: boxes, absolute size and snapshot
-- L31 at another Scale the window's pixels are checked at that scale: 120% is 1.2 times the size, and passes
-- L45 a window drawn at another scale than its Scale setting fails the pixel line (100% set, 120% drawn)
-- L58 the bar's channel fills the footer's section; no theme line; the chain's line while shut
-- L67 chain open: the window, close box, title, cog, the drawer over the map, its final reward
-- L82 with a quest ID: the membership report
-- L87 the slash command prints it
-- L105 a missing atlas and a missing global string fail
+### tests/test_chatlink.lua (381 lines, 11 tests)
+chatlink (the user, 23 Dec 2026, docs/decisions/chat-links.md): the game's chat-link click (shift unless rebound) on any quest the window names, with a chat box
+  open, links it there and does nothing else; with none open the quest chain's names open one with the link, and every other click is as...
+- L89 the link: the game's for a quest in the log; else level 0 with the game's name, or Questie's; no name, no link
+- L121 the click: the player's own chat-link key, not Shift; a plain click with a chat box open does what it did
+- L140 the list: a quest's row, its icon (the focused one's too) and its tick box link and do nothing else
+- L184 a search's results link as the list's rows do
+- L196 the chain's steps: finished, yours and to come, each links and none goes to the page; no chat box: one opens with it
+- L222 a folded step links once its line is open; the line names no quest: it opens and shuts as ever
+- L238 the chain's header: on what comes next that quest, else the step it says; the chain stays as it is
+- L277 the Rewards view: a step's name links; the rest of the view, a hidden view and a scrolled-out name do not
+- L320 the page's title: your quest, or the chain's step in its place; the page around it does nothing
+- L346 the abandon popup's words link its quest; it stays open
+- L362 a click on a quest's map icon with the chat box open stays the icon's own (Questie's and the game's link it)

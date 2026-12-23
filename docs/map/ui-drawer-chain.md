@@ -24,14 +24,14 @@ F: chainFold
   K.DrawFoldGround L164
 - **Opening and shutting it** L185: K.ShutFold L188, K.EndFold L193, slide L202, settle L207, step L212, ns.TurnChainFold L230
 
-## UI/Drawer/Chain/ChainRows.lua (228 lines)
+## UI/Drawer/Chain/ChainRows.lua (230 lines)
 the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): a step's "[60] Name", edge to edge, yours in the gold of its
   piece of the line with what to do under its name, on one line, cut short (round 59: the page has it whole); the step on the page (S.pick)...
 F: chainMeasureLevel
 - **A row's light and its words** L16: stateOf L19, words L25, lookRow L33, rowEnter L43, rowLeave L48, rowClick L57
-- **The party on a step** L62: makeParty L65, fillParty L83
-- **The second line** L101: twoLines L104, subText L110, subIn L121, K.BuildMeasure L137, K.RowH L145
-- **Making and filling a row** L151: K.MakeRow L153, fillRight L185, K.FillRow L204
+- **The party on a step** L64: makeParty L67, fillParty L85
+- **The second line** L103: twoLines L106, subText L112, subIn L123, K.BuildMeasure L139, K.RowH L147
+- **Making and filling a row** L153: K.MakeRow L155, fillRight L187, K.FillRow L206
 
 ## UI/Drawer/Chain/ChainRender.lua (397 lines)
 rendering the chain's panel: where every place and step goes, which finished ones fold (ChainFold.lua), the panel's height, and the pane's render

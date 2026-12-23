@@ -940,7 +940,7 @@
 939 Texture parent=#929 hidden layer=BACKGROUND:1 size=-x2.651 points=BOTTOMLEFT@#932.BOTTOMLEFT(0,0);BOTTOMRIGHT@#932.BOTTOMRIGHT(0,0) texture=1 SetTexCoord(0,1,0.88,1)
 940 Texture parent=#929 hidden layer=BACKGROUND:1 size=-x3.314 points=TOPLEFT@#933.TOPLEFT(0,0);TOPRIGHT@#933.TOPRIGHT(0,0) texture=1 SetTexCoord(0,1,0,0.15)
 941 Texture parent=#929 hidden layer=BACKGROUND:1 size=-x2.651 points=BOTTOMLEFT@#933.BOTTOMLEFT(0,0);BOTTOMRIGHT@#933.BOTTOMRIGHT(0,0) texture=1 SetTexCoord(0,1,0.88,1)
-942 Frame parent=#1 hidden level=31 strata=DIALOG mouse size=320x83.6 points=TOP@#1.TOP(0,-135)
+942 Frame parent=#1 hidden level=31 strata=DIALOG mouse size=320x83.6 points=TOP@#1.TOP(0,-135) scripts=OnMouseUp
 943 Frame parent=#942 level=31 parentlevel points=BOTTOMRIGHT@#942.BOTTOMRIGHT(0,0);TOPLEFT@#942.TOPLEFT(0,0)
 944 Texture parent=#943 layer=BACKGROUND:0
 945 Frame parent=#942 level=32 points=BOTTOMRIGHT@#942.BOTTOMRIGHT(0,0);TOPLEFT@#942.TOPLEFT(0,0)
@@ -959,7 +959,7 @@
 958 Texture parent=#954 layer=BACKGROUND:0 size=6.35x- points=BOTTOMRIGHT@#954.BOTTOMRIGHT(0,0);TOPRIGHT@#954.TOPRIGHT(0,0) atlas="128-RedButton-Right"
 959 Texture parent=#954 hidden layer=ARTWORK:0 points=BOTTOMRIGHT@#954.BOTTOMRIGHT(0,0);TOPLEFT@#954.TOPLEFT(0,0) atlas="128-RedButton-Highlight" SetBlendMode("ADD")
 960 FontString parent=#954 layer=OVERLAY:0 points=CENTER@#954.CENTER(0,0) text="Cancel" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-961 Frame parent=#1044 level=3 strata=MEDIUM mouse size=236x260 points=TOPLEFT@#16.TOPLEFT(467.1,-56.57)
+961 Frame parent=#1044 level=3 strata=MEDIUM mouse size=236x260 points=TOPLEFT@#16.TOPLEFT(467.1,-56.57) scripts=OnMouseUp
 962 Frame parent=#961 level=4 strata=MEDIUM points=BOTTOMRIGHT@#961.BOTTOMRIGHT(0,0);TOPLEFT@#961.TOPLEFT(0,0) EnableMouseWheel(true) scripts=OnMouseWheel
 963 Frame parent=#962 level=5 strata=MEDIUM size=236x28.889 points=TOPLEFT@#962.TOPLEFT(0,0)
 964 Button parent=#963 level=6 strata=MEDIUM size=118x28.889 points=TOPLEFT@#963.TOPLEFT(0,0) fontstring=#965 scripts=OnClick,OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp

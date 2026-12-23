@@ -1,5 +1,6 @@
 -- Clean Quest Log: the quest actions the page's buttons (UI/Footer/Buttons.lua) and the list's rows (UI/List/RowFocus.lua,
--- RowMenu.lua) share: tracked or not, track or untrack within the game's watch limit, share with the group (CO5).
+-- RowMenu.lua) share: tracked or not, track or untrack within the game's watch limit, share with the group (CO5); and the
+-- chat link, for every place that names a quest.
 local _, ns = ...
 local Snap = ns.Snapshot
 
@@ -70,6 +71,74 @@ local function share(id)
 			QuestLogPushQuest()
 		end)
 	end
+end
+
+----------------------------------------
+-- The chat link (docs/decisions/chat-links.md)
+----------------------------------------
+-- The chat box being typed in, or nil.
+function ns.ChatBox()
+	local CF = rawget(_G, "ChatFrameUtil")
+	local get = CF and CF.GetActiveWindow or rawget(_G, "ChatEdit_GetActiveWindow")
+	return get and get() or nil
+end
+
+-- Quest id's link: the game's own, given for a quest in the log. For any other (a chain's step done or to come) the one
+-- Questie writes on this client: level 0, as General and Trade strip any other, and a colour, as the client sends none
+-- without (it puts its own over it). Its name is the game's, else Questie's; nil when neither knows it.
+local YELLOW = "ffff00"
+local function questLink(id)
+	local get, title = rawget(_G, "GetQuestLink"), C_QuestLog.GetTitleForQuestID
+	local link = get and get(id)
+	if link and link ~= "" then
+		return link
+	end
+	local name = title and title(id)
+	if not name or name == "" then
+		name = (ns.Questie.Quest(id) or {}).name
+	end
+	return name and name ~= "" and ("|cff%s|Hquest:%d:0|h[%s]|h|r"):format(YELLOW, id, name) or nil
+end
+
+-- The quest's link into the open chat box, else a new one opened with it. Returns true when placed.
+function ns.LinkQuest(id)
+	local link = questLink(id)
+	if not link then
+		return false
+	end
+	local CF = rawget(_G, "ChatFrameUtil")
+	if ns.ChatBox() then
+		local insert = CF and CF.InsertLink or rawget(_G, "ChatEdit_InsertLink")
+		return insert and insert(link) and true or false
+	end
+	local open = CF and CF.OpenChat or rawget(_G, "ChatFrame_OpenChat")
+	if open then
+		open(link)
+		return true
+	end
+	return false
+end
+
+-- A click on quest id's name (nil: on none): the game's chat-link click (shift unless rebound) with a chat box open links
+-- it there. True then: the click does nothing else. opens: with none open, one opens with it (the quest chain's names, the
+-- user, 23 Dec 2026; the list's shift-click tracks then).
+function ns.LinkClick(id, opens)
+	local modified = rawget(_G, "IsModifiedClick")
+	if not (id and modified and modified("CHATLINK") and (opens or ns.ChatBox())) then
+		return false
+	end
+	ns.LinkQuest(id)
+	return true
+end
+
+-- The same for names that are only words on f, a frame that takes the mouse: under() -> the quest whose name the pointer
+-- is on, or nil. opens: as LinkClick's.
+function ns.LinkNames(f, under, opens)
+	f:HookScript("OnMouseUp", function(_, button)
+		if button == "LeftButton" then
+			ns.LinkClick(under(), opens)
+		end
+	end)
 end
 
 ns.ToggleTrack = toggleTrack

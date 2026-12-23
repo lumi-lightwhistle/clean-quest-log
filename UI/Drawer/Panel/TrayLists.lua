@@ -75,6 +75,16 @@ ns.On("GET_ITEM_INFO_RECEIVED", function(_, id)
 	end
 end)
 
+-- The steps' names as drawn, { their words, the quest }: the chat-link click on one links it.
+local names = {}
+local function named()
+	for _, n in ipairs(F.tabArea:IsVisible() and F.tabArea:IsMouseOver() and names or {}) do
+		if n.fs:IsMouseOver() then
+			return n.id
+		end
+	end
+end
+
 local WORD = { done = { "Done", "done" }, cur = { "This step", "chainYou" } } -- at a step's right, in this colour
 
 local function drawItems(p, y, groups)
@@ -89,7 +99,8 @@ local function drawItems(p, y, groups)
 			rw = select(2, K.PutMid(p, word[1], S.font, own, mid, nil, right)) + G.gap
 		end
 		local nx = x + select(2, K.PutMid(p, "Step " .. g.n, S.font, own, mid, x)) + G.gap
-		K.PutMid(p, g.title or "?", S.font, dim and C.rowLevel.done or C.rowTitle.ahead, mid, nx, nil, right - rw - nx)
+		local fs = K.PutMid(p, g.title or "?", S.font, dim and C.rowLevel.done or C.rowTitle.ahead, mid, nx, nil, right - rw - nx)
+		names[#names + 1] = { fs = fs, id = g.id }
 		y = y + S.lh
 		local words = g.kind and Logic.ChoiceWords(g)
 		if words then
@@ -238,9 +249,13 @@ end
 -- Draws the Rewards view for chain; returns its height (kept: K.GainsView.need).
 function K.DrawGains(chain)
 	local G = L.chainGains
-	local p = F.tabPool or K.Pool(F.tabContent)
-	F.tabPool = p
+	if not F.tabPool then
+		F.tabPool = K.Pool(F.tabContent)
+		ns.LinkNames(F.drawer, named, true)
+	end
+	local p = F.tabPool
 	K.Begin(p)
+	names = {}
 	local y = G.top
 	local groups, rows = K.RewardGroups(chain), K.Factions(chain)
 	if #groups > 0 then

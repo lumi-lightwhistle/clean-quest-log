@@ -73,7 +73,7 @@ Decisions: `docs/decisions/app.md`.
 **Data**: the model `ns.M`, details, Questie. `Data/Snapshot.lua` (`ns.Snapshot`: `S.Build`, `S.Report`),
 `SnapshotLive.lua` (keeping it current: `S.Rebuild`, `S.Refresh`, the gate, the routes, the watchdog), `Details.lua`
 (`ns.Snapshot.Details`), `Questie.lua` (`ns.Questie`: `Q.Chain`, `Q.Turnin`, `Q.QuestieReady`),
-`QuestieRewards.lua`, `QuestiePlaces.lua`, `QuestActions.lua` (track, share). Asks for redraws by `ns.DataChanged`.
+`QuestieRewards.lua`, `QuestiePlaces.lua`, `QuestActions.lua` (track, share, link). Asks for redraws by `ns.DataChanged`.
 Suites snapshot, live, details, chain, check.
 In game: `/cql check <id>`; `lastError` nil.
 Decisions: `docs/decisions/process.md`.

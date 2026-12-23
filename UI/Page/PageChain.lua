@@ -22,6 +22,12 @@ local function tip(b)
 	ns.Tip(b, "Quest chain", { { key = (b.open and "Hide" or "Show") .. " the chain over the map", dim = true } })
 end
 
+-- The quest under the pointer: the one that comes next, on its name; else the one whose step the header says.
+local function pointed(b)
+	local after = b.nextId and (b.next:IsMouseOver() or b.name:IsMouseOver())
+	return after and b.nextId or F.pageStep or b.sel
+end
+
 function K.BuildBar(pane)
 	local b = CreateFrame("Button", nil, pane)
 	F.chainBar = b
@@ -43,6 +49,9 @@ function K.BuildBar(pane)
 		b.key = nil -- another look: drawn again
 	end)
 	b:SetScript("OnClick", function(self)
+		if ns.LinkClick(pointed(self), true) then
+			return
+		end
 		if ns.MapChainOpen() then
 			ns.HideChain()
 		else
@@ -66,7 +75,8 @@ end
 local function drawNext(b, chain, at)
 	local N, right = B.next, L.page.w - B.r
 	local y = -U(N.y + L.head.ink * N.font)
-	local name, more = Logic.StepAfter(chain, at)
+	local name, more, id = Logic.StepAfter(chain, at)
+	b.nextId = id
 	b.next:SetShown(name ~= nil)
 	b.name:SetPoint("RIGHT", b, "TOPLEFT", U(right), y)
 	b.name:SetWidth(0)

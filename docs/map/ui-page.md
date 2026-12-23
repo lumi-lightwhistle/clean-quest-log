@@ -51,12 +51,12 @@ the quest's goals on the page (the approved "Quest log polish" picture, round 44
 - **A row** L58: flat L60, K.BuildGoals L66, K.MAKE.goals L72, setMark L86 (inner: at L88), row L123, goalText L142, goalRow L149, foldRow L164
 - **The block** L179: goalRows L182 (inner: add L184), K.AddGoals L203
 
-## UI/Page/PageLinks.lua (224 lines)
+## UI/Page/PageLinks.lua (228 lines)
 the page's links to a person on the docked map (moved from PageBlocks.lua in the turn-in click round, 14 Dec 2026): the turn-in in the objective's words, and
   who gives a chain step shown on the page (PageStep.lua). The pointer lights them up on the map, a click goes there (round 44 part 5,...
-- **A link** L14: dye L29, K.LinkText L35, tint L39, ns.TurninNote L50, linkTip L56, enter L77, leave L87, makeLink L94, hideLink L124, K.HideLinks L132,
-  K.EndLinks L139, K.BuildTurnin L150
-- **Placing** L161: iconRoom L164, placeLink L171, K.PlaceTurninPara L197, K.PlaceGiver L218
+- **A link** L15: dye L30, K.LinkText L36, tint L40, ns.TurninNote L51, linkTip L57, enter L78, leave L88, makeLink L95, hideLink L125, K.HideLinks L133,
+  K.EndLinks L140, K.BuildTurnin L151
+- **Placing** L165: iconRoom L168, placeLink L175, K.PlaceTurninPara L201, K.PlaceGiver L222
 
 ## UI/Page/PageLamp.lua (68 lines)
 the clicked line's light on the page (the user's picks, 22 Dec 2026, docs/decisions/map-light.md): behind a link's name (PageLinks.lua) or a goal's row
@@ -64,12 +64,12 @@ the clicked line's light on the page (the user's picks, 22 Dec 2026, docs/decisi
 - **(top)** L1: shade L13
 - **Its line on the page** L19: line L22, K.PlaceLamp L37, ns.LightLine L53
 
-## UI/Page/PageChain.lua (169 lines)
+## UI/Page/PageChain.lua (179 lines)
 the quest chain's header at the top of the page (round 49, the user's picks "32" and "36", 23 Dec 2026, docs/decisions/chain-panel.md): "Step 3 of 6" over the
   step's own map or painting, and at its right what comes next over one groove holding every step, longer with the chain up to the most the...
 F: chainBar, pageBar
-- **Building** L19: tip L21, K.BuildBar L25
-- **Drawing** L62: drawNext L66, drawBar L99, draw L125, K.PlaceBar L146, ns.SyncChainPage L158
+- **Building** L19: tip L21, pointed L26, K.BuildBar L31
+- **Drawing** L71: drawNext L75, drawBar L109, draw L135, K.PlaceBar L156, ns.SyncChainPage L168
 
 ## UI/Page/PageStep.lua (92 lines)
 another step of the quest chain on the page (round 44 part 2, the user's pick "On the page", 22 Dec 2026, docs/decisions/chain-panel.md): the step picked in the
