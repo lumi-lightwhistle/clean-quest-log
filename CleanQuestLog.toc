@@ -94,6 +94,7 @@ UI\Frame\MapBack.lua
 UI\Frame\MapAskArt.lua
 UI\Frame\MapAsk.lua
 UI\Header\TitleBar.lua
+UI\Header\HeadBox.lua
 UI\Header\Search.lua
 UI\Header\Toolbar.lua
 UI\List\ListRules.lua

@@ -47,15 +47,10 @@ ns.C = {
 	headBottom = { 23.53 / 255, 20.57 / 255, 16.63 / 255 },
 	headLabel = hex("c9bfa6"),
 	headHover = hex("f0e6c8"),
-	headOnHover = hex("ffe46b"),
 	headSec = hex("a9a191"),
-	headOff = hex("6f695e"),
-	headDivider = { 154 / 255, 122 / 255, 68 / 255, 0.6 },
-	searchWell = { 0, 0, 0 }, -- alphas: Layout search.well
-	searchHover = { 1, 1, 1 }, -- alpha: Layout pageHead.map.hover
 	searchInk = { 0.95, 0.93, 0.88 },
-	searchBand = { 0.071, 0.059, 0.047 }, -- the open search's header (Clean Quest Tracker's panel; alpha: search.band)
-	searchRest = hex("d4ad6a"), -- its text and lit line while a filter rests
+	searchRest = hex("d4ad6a"), -- its text while a filter rests
+	searchNone = { 0.88, 0.42, 0.34 }, -- its count when nothing matches
 
 ----------------------------------------
 -- List

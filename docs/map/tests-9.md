@@ -21,7 +21,7 @@ stack: CSS margin collapsing (Logic.Stack) reproduces the mock's page block tops
 - L60 long chain, spacer for no chips (3509)
 - L64 collapse rules
 
-### tests/test_swap.lua (468 lines, 10 tests)
+### tests/test_swap.lua (477 lines, 10 tests)
 swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/mm.js panelHTML, swapOpen): the one way a quest opens since 17 Dec 2026 ("Under
   the list" went): the list alone; a pick (a list click, OpenQuest, the row menu, the chain's "show") puts the quest's page in its place...
 - L69 Under the list gone: its saved choice and split dropped at load, no row for it; the list alone at open
@@ -30,10 +30,10 @@ swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/m
 - L168 swap: a right-click on the quest's side goes Back; the map keeps Blizzard's; the Back tip says so
 - L201 swap: a right-click anywhere on the quest's side goes Back, its children too; each keeps its left click
 - L259 swap: Back shuts the chain's drawer (saved), by the button or a right-click, and so does shutting the window; the tab goes back to Quest
-- L311 swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas
-- L345 swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved
-- L397 swap: the first-time help tip at the mouse; Back alone keeps it; its x or a right-click puts it away for good
-- L439 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
+- L311 swap: the hint after Back, 'or' and Blizzard's right-button mouse, their middles on Back's; none without the atlas
+- L347 swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved
+- L406 swap: the first-time help tip at the mouse; Back alone keeps it; its x or a right-click puts it away for good
+- L448 the chain: its tab over the full-height page (none while the list shows); the drawer over the map
 
 ### tests/test_swapmotion.lua (447 lines, 12 tests)
 swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back): how Swap's page opens and goes back. "instant" swaps at once (as before);
@@ -80,7 +80,7 @@ textures (the textures round, docs/decisions/panel-texture.md): what each part o
 - L834 Settings: pointing at a part, its choices or its sliders edges it on the log, with no tint over the shade it shows
 - L863 Settings: every picture's name fits it; the log's picture turns with the list's side
 
-### tests/test_theme.lua (483 lines, 10 tests)
+### tests/test_theme.lua (480 lines, 10 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are
   dropped and Classic is drawn; the XP bar FINAL rebuilt to fill the footer's section (the channel the whole section, the fill flush to its...
 - L27 an old save's painted theme is dropped: Classic's frame, the NineSlice, the inlaid bar
@@ -92,7 +92,7 @@ theme: the window's frame and its XP bar. The painted Default theme (Full / Trim
 - L320 square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)
 - L345 the bar live: ready to level turns it green; the hand-in and level-up clear it
 - L402 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
-- L445 the list's header: one centre line for every item, tabs from the top, the fold button under the close box
+- L445 the list's header: one centre line for every item, the fold button under the close box
 
 ### tests/test_turnin.lua (233 lines, 10 tests)
 turnin: the turn-in in the objective's words (round 42, the user's "In the words", 21 Dec 2026) from Questie: the NPC's name in the objective is the link, else

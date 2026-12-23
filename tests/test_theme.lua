@@ -442,7 +442,7 @@ T.test("the ring over the list's header: the book cut to the hole, Classic's cor
 	T.ok(F.ring:IsShown(), "the book shows")
 end)
 
-T.test("the list's header: one centre line for every item, tabs from the top, the fold button under the close box", function()
+T.test("the list's header: one centre line for every item, the fold button under the close box", function()
 	local ns = open({}, { drawerWant = true })
 	local F, L = ns.F, ns.Layout
 	local H = L.head
@@ -451,7 +451,7 @@ T.test("the list's header: one centre line for every item, tabs from the top, th
 		local _, t = WOW.AbsRect(head)
 		local _, rt, _, rb = WOW.AbsRect(region)
 		local drop = 0
-		if region:GetObjectType() == "FontString" then
+		if region:GetObjectType() == "FontString" or region:GetObjectType() == "EditBox" then
 			drop = H.ink * select(2, region:GetFont()) / L.k
 		end
 		return (t - (rt + rb) / 2) / L.k - drop
@@ -459,15 +459,12 @@ T.test("the list's header: one centre line for every item, tabs from the top, th
 	local function check(want, what)
 		local items = {
 			{ F.all.label, F.listHead }, { F.all.count, F.listHead },
-			{ F.ready.label, F.listHead }, { F.search, F.listHead }, { F.searchBtn, F.listHead }, { F.fold, F.listHead },
+			{ F.ready.label, F.listHead }, { F.ready.count, F.listHead }, { F.search, F.listHead }, { F.searchBtn, F.listHead },
+			{ F.fold, F.listHead }, { F.listTabs, F.listHead }, { F.hereSwitch, F.listHead }, { F.sortButton, F.listHead },
+			{ F.searchWell, F.listHead }, { F.searchWell.count, F.listHead }, { F.search.clearButton, F.listHead },
 		}
 		for i, it in ipairs(items) do
 			T.near(mid(it[1], it[2]), want, 0.01, what .. ": item " .. i .. " on the line")
-		end
-		for _, b in ipairs({ { F.all, F.listHead }, { F.ready, F.listHead } }) do
-			local _, bt = WOW.AbsRect(b[1])
-			local _, ht = WOW.AbsRect(b[2])
-			T.near(bt, ht, 0.001, what .. ": a tab hangs from the header's top (its underline on the foot line)")
 		end
 	end
 	check(H.mid, "Classic")

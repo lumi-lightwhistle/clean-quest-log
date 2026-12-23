@@ -278,33 +278,41 @@ T.test("always shown: the frame's gild, the page's burn and corner guards, the p
 	T.ok(not F.pageLine[3]:IsShown() and not F.pageLine[4]:IsShown(), "none at the paper's sides: the gold line meets it")
 end)
 
-T.test("Search: a glass at the header's left that grows into a well over the tabs; Enter keeps the filter, X clears",
+T.test("Search: a glass at the header's left that grows into a field up to the pin; Enter keeps the filter, X clears",
 	function()
 	local ns = open()
-	local F, L = ns.F, ns.Layout
-	-- shut: the glass, head.ctl square, past the book's ring; the tabs shown at the right, no well, no band
-	local fold, g, rd = box(ns, F.fold), box(ns, F.searchBtn), box(ns, F.ready)
+	local F, L, C = ns.F, ns.Layout, ns.C
+	local S, gap = L.search, L.listHead.foldGap
+	local function gold() -- how strong the field's gold line and glow are
+		local lit = F.searchWell:GetChildren()
+		return lit:IsShown() and lit:GetAlpha() or 0
+	end
+	-- shut: the glass, head.ctl square, past the book's ring; All and Ready 3.3 before the pin, no field
+	local g, rd, pin = box(ns, F.searchBtn), box(ns, F.ready), box(ns, F.hereSwitch)
 	T.near(g.x, L.listHead.tabX, 0.01, "the glass at the header's left")
 	T.near(g.w, L.head.ctl, 0.01)
-	T.near(rd.x + rd.w, fold.x - 2 * (L.listHead.foldGap + L.head.ctl) - L.here.switchGap, 0.01,
-		"the tabs end before your zone's switch, the sort button and the fold button")
-	T.ok(not F.searchWell:IsShown() and F.all:IsShown() and F.ready:IsShown(), "shut: the tabs, no well")
-	T.ok(not F.searchBand:IsShown(), "no band")
-	-- the glass clicked: the well grows from it over the tabs, which fade and slip right; focus in the box
+	T.near(rd.x + rd.w, pin.x - gap, 0.01, "All and Ready end before the pin")
+	T.ok(not F.searchWell:IsShown() and F.all:IsVisible() and F.ready:IsVisible(), "shut: the tabs, no field")
+	-- the glass clicked: the field grows from it, its right end on whole pixels; All and Ready fade where they stand
 	F.searchBtn:Click()
 	T.ok(ns.SearchOpen() and F.search:HasFocus(), "open, typing")
-	T.ok(not F.searchBtn:IsShown(), "the glass gives way to the well")
-	WOW.Advance(L.search.dur / 4)
-	local mid = box(ns, F.searchWell)
-	T.ok(mid.w > g.w and mid.w < fold.x - L.listHead.foldGap - g.x, "growing")
-	T.ok(box(ns, F.ready).x > rd.x, "the tabs slipping right")
-	WOW.Advance(L.search.dur + 0.05)
+	T.ok(not F.searchBtn:IsShown(), "the glass gives way to the field")
+	T.eq(gold(), 0, "its line bronze yet")
+	WOW.Advance(0.06)
+	local mid, px = box(ns, F.searchWell), ns.XPPixel()
+	T.ok(mid.w > g.w and mid.w < pin.x - gap - g.x, "growing")
+	T.near(mid.w / px, math.floor(mid.w / px + 0.5), 0.01, "a whole number of pixels wide")
+	T.near(mid.x, g.x, 0.01, "only its right end moves")
+	T.near(gold(), 1, 0.01, "gold within 60 ms")
+	T.ok(F.listTabs:GetAlpha() < 0.3 and F.listTabs:GetAlpha() > 0, "All and Ready fading")
+	T.near(box(ns, F.ready).x, rd.x, 0.01, "where they stand")
+	WOW.Advance(S.open.dur + 0.05)
 	local w = box(ns, F.searchWell)
-	T.near(w.x, g.x, 0.01, "the well from the glass")
-	T.near(w.x + w.w, fold.x - L.listHead.foldGap, 0.01, "to the fold button's gap, over the tabs and your zone's switch")
-	T.ok(not F.all:IsShown() and not F.ready:IsShown(), "the tabs faded away under it")
-	T.ok(F.searchBand:IsShown() and F.searchBand:GetAlpha() == 1, "the header dark behind it")
-	-- typing filters and counts; Enter keeps the filter, the well resting
+	T.near(w.x, g.x, 0.01, "the field from the glass")
+	T.near(w.x + w.w, pin.x - gap, 0.01, "to the pin's gap")
+	T.ok(not F.all:IsVisible() and not F.ready:IsVisible(), "All and Ready gone under it")
+	T.ok(F.hereSwitch:IsVisible() and F.sortButton:IsVisible() and F.fold:IsVisible(), "the pin, the sort and the fold button stay")
+	-- typing filters and counts; Enter keeps the filter, the gold quiet
 	F.search:SetText("azshara")
 	T.eq(ns.S.q, "azshara")
 	T.ok(F.search.clearButton:IsShown(), "the X")
@@ -313,22 +321,82 @@ T.test("Search: a glass at the header's left that grows into a well over the tab
 		n = n + (r.kind == "quest" and 1 or 0)
 	end
 	T.eq(F.searchWell.count:GetText(), n .. "/" .. ns.M.count, "the count: shown of the log")
+	T.near((F.searchWell.count:GetTextColor()), C.headSec[1], 0.001)
+	F.search:SetText("zzzz")
+	T.near((F.searchWell.count:GetTextColor()), C.searchNone[1], 0.001, "red when nothing matches")
+	F.search:SetText("azshara")
 	WOW.RunScript(F.search, "OnEnterPressed")
-	T.ok(not F.search:HasFocus() and ns.SearchOpen(), "Enter: the filter kept, the well stays")
+	T.ok(not F.search:HasFocus() and ns.SearchOpen(), "Enter: the filter kept, the field stays")
 	T.eq(ns.S.q, "azshara")
-	-- the X: cleared and shut back to the glass, the tabs back
-	F.search.clearButton:Click()
-	WOW.Advance(L.search.dur + 0.05)
-	T.ok(not ns.SearchOpen() and not F.searchWell:IsShown() and F.searchBtn:IsShown(), "shut to the glass")
-	T.ok(F.all:IsShown() and F.ready:IsShown(), "the tabs back")
-	T.near(box(ns, F.ready).x, rd.x, 0.01, "at their places")
-	T.ok(not F.searchBand:IsShown(), "the band gone")
-	T.eq(ns.S.q, "")
-	-- focused and left empty: shuts by itself
+	T.eq(gold(), 0, "its line bronze")
+	T.near((F.search:GetTextColor()), C.searchRest[1], 0.001, "its words too")
 	F.search:SetFocus()
+	T.eq(gold(), 1, "typing again: gold")
+	-- the X: the filter goes at once, the words fade; shut back to the glass, All and Ready back
+	F.search.clearButton:Click()
+	T.eq(ns.S.q, "", "no filter at once")
+	T.ok(F.searchWell.count:IsVisible(), "the count still fading")
+	T.eq(F.searchWell.count:GetText(), n .. "/" .. ns.M.count, "as it stood")
+	WOW.Advance(0.06)
+	T.ok(not F.searchWell.count:IsVisible(), "gone within 50 ms")
+	WOW.Advance(S.shut.dur + 0.05)
+	T.ok(not ns.SearchOpen() and not F.searchWell:IsShown() and F.searchBtn:IsShown(), "shut to the glass")
+	T.ok(F.all:IsVisible() and F.ready:IsVisible() and F.listTabs:GetAlpha() == 1, "All and Ready back")
+	-- opened again while still shutting: it goes on from there, and ends open
+	F.search:SetFocus()
+	WOW.Advance(1)
 	F.search:ClearFocus()
-	WOW.Advance(L.search.dur + 0.05)
+	WOW.Advance(S.shut.dur / 2)
+	local part = box(ns, F.searchWell).w
+	F.search:SetFocus()
+	T.near(box(ns, F.searchWell).w, part, px + 0.01, "from where it was")
+	WOW.Advance(1)
+	T.near(box(ns, F.searchWell).w, w.w, 0.01, "open")
+	-- focused and left empty: shuts by itself
+	F.search:ClearFocus()
+	WOW.Advance(S.shut.dur + 0.05)
 	T.ok(not ns.SearchOpen() and F.searchBtn:IsShown(), "left empty: shut")
+end)
+
+T.test("the header's buttons: a press goes dark with what is in it a pixel lower; the chosen part of All and Ready lit", function()
+	local ns = open()
+	local F, L = ns.F, ns.Layout
+	local function middle(r)
+		local b = box(ns, r)
+		return b.y + b.h / 2
+	end
+	for _, b in ipairs({ F.searchBtn, F.hereSwitch, F.sortButton }) do
+		local icon = b.glass or b.pin or b.icon
+		local rest = middle(icon)
+		T.near(rest, middle(b), 0.01, "its icon in its middle")
+		WOW.RunScript(b, "OnEnter")
+		T.ok(b.lit:IsShown() and not b.dark:IsShown(), "the pointer's light")
+		WOW.RunScript(b, "OnMouseDown", "LeftButton")
+		T.ok(b.dark:IsShown() and not b.lit:IsShown(), "pressed: dark")
+		T.near(middle(icon), rest + L.btnPress, 0.01, "its icon lower")
+		WOW.RunScript(b, "OnMouseUp", "LeftButton")
+		T.near(middle(icon), rest, 0.01, "back")
+		WOW.RunScript(b, "OnMouseDown", "RightButton")
+		T.eq(b.dark:IsShown(), b == F.sortButton, "the right button presses only the one it clicks")
+		WOW.RunScript(b, "OnLeave")
+		T.ok(not b.dark:IsShown() and not b.lit:IsShown(), "neither once the pointer is away")
+	end
+	local function lit(b, msg)
+		local a, c = box(ns, F.listTabs.lit), box(ns, b)
+		T.near(a.x, c.x, 0.01, msg)
+		T.near(a.w, c.w, 0.01, msg)
+	end
+	lit(F.all, "All lit")
+	local rest = middle(F.ready.label)
+	WOW.RunScript(F.ready, "OnMouseDown", "LeftButton")
+	T.near(middle(F.ready.label), rest + L.btnPress, 0.01, "its words lower")
+	WOW.RunScript(F.ready, "OnMouseUp", "LeftButton")
+	F.ready:Click()
+	lit(F.ready, "Ready lit at once")
+	local a, r, all = box(ns, F.all), box(ns, F.ready), box(ns, F.listTabs)
+	T.near(a.x + a.w, r.x, 0.01, "one control in two parts")
+	T.near(all.x, a.x, 0.01)
+	T.near(all.w, a.w + r.w, 0.01)
 end)
 
 T.test("all off, then Reset to defaults: every idea back, the page redrawn in one pass", function()

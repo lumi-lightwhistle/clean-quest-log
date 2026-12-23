@@ -344,7 +344,7 @@ local function search(ns, text, typing)
 	if not typing then
 		WOW.RunScript(F.search, "OnEnterPressed")
 	end
-	WOW.Advance(ns.Layout.search.dur + 0.05)
+	WOW.Advance(ns.Layout.search.open.dur + 0.05)
 	T.eq(ns.S.q, text:lower(), "searching")
 	T.ok(ns.SearchOpen() and F.searchWell:IsShown(), "in the well")
 end
@@ -358,8 +358,7 @@ local function noSearch(ns, what)
 	T.ok(not F.search:HasFocus(), what .. ": not typing")
 	T.ok(not ns.SearchOpen() and not F.searchWell:IsShown(), what .. ": the well gone")
 	T.eq(F.searchBtn._shown, true, what .. ": the glass back")
-	T.eq(F.listTabsDX, 0, what .. ": the tabs in place")
-	T.ok(not F.searchBand:IsShown(), what .. ": the header light")
+	T.ok(F.listTabs._shown and F.listTabs:GetAlpha() == 1, what .. ": All and Ready back")
 	T.ok(not F.search.clearButton._shown and not F.searchWell.count._shown, what .. ": no X, no count")
 	local n, all = 0, 0
 	for _, r in ipairs(ns.rows) do
@@ -405,7 +404,7 @@ T.test("a well still closing as the log shuts is put at its end: nothing moves o
 	local ns = open(6184)
 	search(ns, "azshara")
 	ns.F.search.clearButton:Click()
-	WOW.Advance(ns.Layout.search.dur / 4)
+	WOW.Advance(ns.Layout.search.shut.dur / 4)
 	T.ok(ns.F.searchWell:IsShown(), "still closing")
 	ns.Hide()
 	noSearch(ns, "shut mid-close")
@@ -548,7 +547,7 @@ T.test("the list header's tabs: Ready selects the first ready quest when the sel
 		T.eq(ns.S.sel, first)
 	end)
 
-T.test("the list header's row: the search glass, then All, a rule, Ready, the zone switch, the sort button, the fold button at the right end", function()
+T.test("the list header's row: the search glass, then All and Ready, the zone switch, the sort button, the fold button at the right end", function()
 	local ns = open(6184)
 	local F, L = ns.F, ns.Layout
 	local function x0(r)
@@ -563,9 +562,9 @@ T.test("the list header's row: the search glass, then All, a rule, Ready, the zo
 	T.near(s0, L.listHead.tabX, 1e-6, "the glass first, past the book's ring")
 	T.near(s1 - s0, L.head.ctl, 1e-6)
 	T.ok(a0 > s1, "All right of the glass")
-	T.near(r0, a1 + L.head.divider.w, 1e-6, "Ready after the rule")
+	T.near(r0, a1, 1e-6, "Ready joined to it")
 	local w0, w1 = x0(F.hereSwitch)
-	T.near(w0, r1 + L.here.switchGap, 1e-6, "your zone first's switch after Ready (round 41)")
+	T.near(w0, r1 + L.listHead.foldGap, 1e-6, "your zone first's switch 3.3 after Ready (rounds 41, 60)")
 	local o0, o1 = x0(F.sortButton)
 	T.near(o0, w1 + L.listHead.foldGap, 1e-6, "the sort button 3.3 after it (round 54)")
 	T.near(o1, f0 - L.listHead.foldGap, 1e-6, "and 3.3 before the fold button")

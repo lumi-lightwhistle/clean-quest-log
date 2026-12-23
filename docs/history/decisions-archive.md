@@ -776,3 +776,26 @@ From `page-links.md`, "The page's turn-in line and chain line clicks" and "A tur
   one loop (two flashes) and `L.mm.ping.pace` 1.2 on the grow and the blinks (about 1.4 s in all). Game-checked.
 - The map's mark (`MapPing.lua`, `MapPingParts.lua`): the "?" grey, its rings grey, no glow, and under it a dark pill with
   `Logic.TurninNote`'s words ("Not finished: 7/12"); the link's tooltip has the same line. Ready: as before, no note.
+
+## Pane sizes and long titles: the search's first looks (13 Dec 2026; replaced by round 60, `docs/decisions/header.md`)
+- The search box at the narrow list (seen in game 13 Dec: "..." for a hint): the user's pick "Icon, opens on click",
+  then "Similar to the kind of methodology we've been doing with the clean quest tracker version of the search ... I'm
+  not saying exactly, but I'm saying to reference it." Built (`UI/Header/Search.lua`): a glass before the fold button;
+  clicking or focusing grows a well over the tabs in 0.2 s (the tabs fade), a lit gold line on the header's foot line
+  (bronze, the text too, while a filter rests after Enter or a click away), "Search quests" hint, "shown/total" and the
+  game's clear X. Leaving it empty or the X shuts it. Kept from before (unlike CQT): the first Esc clears the text, the
+  second leaves. The X now clears and shuts (it kept focus before). The box is still `CleanQuestLogSearchBox`.
+- The search moved to the header's left (13 Dec 2026), the user: "I think we should have the search icon on the
+  left-hand side. It should be bigger. It should be more high-quality search icon, kind of like what we have today in
+  the Clean Quest tracker. It should be vertically center aligned in there, and the tabs should then be on the
+  right-hand side. Whenever we search, then obviously the search then takes precedence, by doing a lovely smooth
+  animation over everything and becomes the de facto there, very much like how we do today in the Clean Quest
+  tracker." Mock https://claude.ai/artifact/45ZQqrwQiZQt4Nazenzqcw (`..\CQL-session-prompts\27-list-search\site`);
+  built from its recommended take without waiting for a pick (the user asked for the change): the glass is Clean
+  Quest Tracker's own `Search.tga` (copied byte for byte via `tools/art-src/`, as the cog), 18 in the 20 button, at the
+  tabs' old start (62.11, past the book's ring), on the header's centre line, the labels' colour; All | Ready end 3.3
+  before the fold button. Open: the well grows rightwards from the glass to the tabs' end over 0.25 s (the tracker's
+  smooth; was 0.2), ease-out; the tabs fade out by 87.5 % of the way and slip 14 right; the header behind goes dark
+  (the tracker's band, its panel colour at 0.93); the glass in the well stays put, gold while typing, bronze at rest.
+  The fold button stays outside the well (as the tracker's box stops short of its cog). Unchanged: filtering as you
+  type, the count, Enter, the X, the two-step Esc, the bronze rest. With the search box off, the tabs stay right.

@@ -57,7 +57,7 @@ end
 -- first frame, and settles softly. The writing's windows are shares of its progress, as Material's are: the outgoing
 -- writing leaves at full speed, the incoming lands gently.
 local EASE = curve(0.4, 0, 0.2, 1)
-ns.SwapCurve = EASE -- for the tests
+ns.SwapCurve = EASE -- the search's field moves on it too (UI/Header/Search.lua); the tests
 
 -- p's share of the way from lo to hi: 0 before it, 1 after.
 local function share(p, lo, hi)

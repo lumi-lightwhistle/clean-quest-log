@@ -134,4 +134,4 @@ My calls:
   quest keeps its own colour on 45 % of it (was a white title on Blizzard's band). A heading keeps its white one.
 - The arrow turns only on the heading you click: never on Fold all, a redraw or an opening.
 - The line is a whole number of screen pixels (`K.FitRule`): in game it was 1 on some rows, 2 on others.
-- "You are here" sits between the line and the count. The Back strip's Auto-open box stays Blizzard's.
+- "You are here" sits between the line and the count. The Back strip's Auto-open box is ours too (round 60).

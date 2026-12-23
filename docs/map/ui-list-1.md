@@ -44,7 +44,7 @@ the small art of the list's rows ("Quest log polish", round 44 part 4, 22 Dec 20
 - **A heading** L15: turn L20, settle L27, step L35, K.FillFold L53
 - **A heading** L69: K.MakeHeading L71, K.FitRule L94, K.EndRule L102
 - **The light under a row** L107: light L112, K.LightRow L120, K.LightPick L134, K.MakeLights L139
-- **The soft tick box** L154: piece L156, K.SoftBox L166
+- **The soft tick box** L154: piece L156, ns.SoftBox L166
 
 ## UI/List/HeadRules.lua (167 lines)
 a heading's slice of its zone's map, pure (the textures round, 23 Dec 2026, docs/decisions/zone-headings.md): where on the map it lies, what of the map's files
@@ -67,15 +67,13 @@ a zone's heading as a slice of that zone's own map (Settings > Textures > Zone h
 - **Drawing it on a row** L59: up L61, greyed L69, piece L80, across L122, washed L136, tint L147, shade L160, ink L171, drawMap L177, drawBig L195, drawPlace
   L214 (inner: strip L220), tintLines L252, drawTrim L262, cutCorners L282, K.FillMap L308, K.WashMap L358, ns.RenderHeadMaps L374
 
-## UI/List/HereArt.lua (316 lines)
+## UI/List/HereArt.lua (230 lines)
 your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.md): the raised card its block lies on (the game's smooth Collections stone, a
-  soft shadow, one thin light round its edge), "You are here" on its headings, the game's gold map pin, and the small dark well the header's...
+  soft shadow, one thin light round its edge), "You are here" on its headings, in the header's small dark well (UI/Header/HeadBox.lua), and...
 - **(top)** L1: flat L15
 - **The pin** L22: K.HerePin L26, K.PinArt L35
-- **The well** L40: K.HereWell L42, K.PlaceHereWell L51
-- **The header's square buttons** L60: K.HeadSquare L63 (inner: art L69), K.PaintHeadSquare L86, K.PaintHeadIcon L106, K.HoverHeadSquare L112
-- **The card** L126: colour L129 (inner: at L131), K.HereCard L153, K.PlaceHereCard L179
-- **A row's marks of your zone** L201: tag L205, fitTag L223, reach L246, K.FitLights L254, K.FitHover L262, K.FillHere L273
+- **The card** L40: colour L43 (inner: at L45), K.HereCard L67, K.PlaceHereCard L93
+- **A row's marks of your zone** L115: tag L119, fitTag L137, reach L160, K.FitLights L168, K.FitHover L176, K.FillHere L187
 
 ## UI/List/HereMap.lua (138 lines)
 your zone's card with its heading's picture carried on down behind its quests as a faint drawing in the card's own brown, as on WoW Forever's Professions cards
@@ -92,19 +90,19 @@ F: openBeds
 - **One zone's** L26: new L29, ground L44, colour L67, litFor L76, map L81, painting L106, fade L123, draw L145
 - **The list's** L172: K.OpenDrawn L175, layOut L183, fill L200, K.PlaceBeds L234, ns.RenderOpenZones L263, ns.OpenZonePicture L272 (inner: b.Draw L275)
 
-## UI/List/ListHere.lua (268 lines)
+## UI/List/ListHere.lua (265 lines)
 your zone first (rounds 41 and 47; the user's picks of 21-22 Dec 2026, decisions/zone-first.md): the player's place as the game names it (never the docked
   map's), your zone's block on its card, held at the list's top while the rest scrolls under it or scrolling with it, and the list drawn again...
 F: listHeld, hereFlow, hereSwitch
-- **The player's place** L15: read L19, mapZone L26, ns.HereNames L46, ns.Here L52, placeKey L62, moved L81
-- **The held panel** L98: inset L101, build L107, K.Hold L132, K.PlaceCard L154, K.DrawHeld L176
-- **The list header's button** L219: paintSwitch L223, switchTip L231, ns.BuildHereSwitch L239, ns.PaintHereSwitch L264
+- **The player's place** L16: read L20, mapZone L27, ns.HereNames L47, ns.Here L53, placeKey L63, moved L82
+- **The held panel** L99: inset L102, build L108, K.Hold L133, K.PlaceCard L155, K.DrawHeld L177
+- **The list header's button** L220: paintSwitch L224, switchTip L232, ns.BuildHereSwitch L238, ns.PaintHereSwitch L261
 
-## UI/List/ListSort.lua (62 lines)
+## UI/List/ListSort.lua (63 lines)
 the list header's sort button (round 54, 23 Dec 2026, docs/decisions/list-sort.md), between your zone's pin and the fold button: a click opens the panel to sort
   the list from (SortPanel.lua), a right-click puts it back in the game's order. Lit gold, as the pin, while the list is sorted. How it...
 F: sortButton
-- **The button** L11: paint L13, tip L20, ns.BuildSortButton L30, ns.PaintSortButton L57
+- **The button** L12: paint L14, tip L21, ns.BuildSortButton L31, ns.PaintSortButton L58
 
 ## UI/List/SortPanel.lua (333 lines)
 the panel the sort button opens (round 54, 23 Dec 2026, docs/decisions/list-sort.md, the user's pick "6B"): the game's order or your own, the groups of headings
@@ -133,3 +131,8 @@ focus from the list, as Blizzard's own log row ("Native", the quest focus round,
   ns.FocusClick L76, ns.TrackClick L109
 - **The two buttons on a quest row** L123: quest L125, tip L130, untip L139, enter L146, leave L167, click L175, button L194, art L204, setAtlas L213, makeParts
   L223, K.FillFocus L249
+
+## UI/List/RowParty.lua (92 lines)
+a quest row's party pill (UI/Frame/PartyPill.lua; decisions/party.md): right before the tick box, so the pills stand in one column whatever else a row has
+  (round 49, 23 Dec 2026). Its tooltip names who shares the quest. Who: Data/Party.lua (ns.Party.ListEntry); the row: ListRows.lua; its hover:...
+- **The pill** L10: tip L14, enter L25, leave L30, forward L40, make L47, K.FillParty L62, ns.CheckListParty L84

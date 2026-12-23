@@ -29,7 +29,6 @@ PAIRS = {
     "type letters: the rule": ("UI/List/ListRules.lua", ["Logic.TypeLetter"], "Tracker/Tracker.lua", ["T.TypeLetter"]),
     "title colour": ("Core/QuestColors.lua", ["ns.QuestLevelRGB"], "Tracker/Tracker.lua", ["T.Title"]),
     "search: clicks outside": ("UI/Header/Search.lua", ["watchClicks"], "UI/FrameSearch.lua", ["WatchClicks"]),
-    "search: the line": ("UI/Header/Search.lua", ["layLine"], "UI/FrameSearch.lua", ["LayoutLine"]),
     "search: open and close": ("UI/Header/Search.lua", ["ns.OpenSearch", "ns.CloseSearch"], "UI/FrameSearch.lua",
                                ["F.OpenSearch", "F.CloseSearch"]),
     "track and untrack": ("Data/QuestActions.lua", ["watchLimit", "toggleTrack"], "Tracker/Tracker.lua",

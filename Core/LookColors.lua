@@ -64,18 +64,18 @@ end
 -- (the XP bar, party counts, item and standing colours, the parchment and its text, the settings window)
 ----------------------------------------
 local JOBS = {
-	panel = [[stripTop stripBottom headTop headBottom searchBand mapBg surfTop surfMid surfFoot chainShade pathStep
+	panel = [[stripTop stripBottom headTop headBottom mapBg surfTop surfMid surfFoot chainShade pathStep
 		mapBack.top mapBack.foot]],
 	glow = "surfGlow",
 	cream = [[headHover searchInk zone rwPlateText rwPlateCap rwSlot.light trayText chainInk chainTabOn placeName.ahead
 		rowLight boxLip hereCard mapBack.ink]],
-	mute = [[headLabel headSec headOff count right hereNote rowSub rowTitle.ahead rowLevel.current rowLevel.ahead traySub
+	mute = [[headLabel headSec count right hereNote rowSub rowTitle.ahead rowLevel.current rowLevel.ahead traySub
 		trayLabel chainTab chainName placeName.done prizeSub pathName]],
-	gold = [[gold titleText hereName headOnHover searchRest rwPlateDiv rwGroup.top rwGroup.foot rwGroup.edge chainYou
+	gold = [[gold titleText hereName searchRest rwPlateDiv rwGroup.top rwGroup.foot rwGroup.edge chainYou
 		chainNext placeName.cur foldChain foldArrow boxHot boxGlow boxTick
 		pathWorldName pathHere pathHereName pathArrow pathArrowHot mapBack.btnHot]],
 	lit = "chainGlow",
-	line = [[headDivider thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine chainRim chainPick
+	line = [[thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine chainRim chainPick
 		chainEmpty pickLine zoneRule boxEdge pathLine mapBack.line]],
 	metal = "seam capLine",
 	btn = "barJoinDark barJoinLight pathWorld",

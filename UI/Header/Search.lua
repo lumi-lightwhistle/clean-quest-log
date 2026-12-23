@@ -1,116 +1,122 @@
--- Clean Quest Log: the list header's search, after Clean Quest Tracker's search box. The glass leads the header;
--- clicking it (or anything that focuses the box) grows a well over the All | Ready tabs, which fade and slip right,
--- while the header goes dark. Typing filters the list (ns.SetSearch); a count and an X sit at the right. Enter or a
--- click elsewhere keeps the filter (resting); Esc clears, a second Esc leaves; an empty box or the X shuts it back to
--- the glass (ns.DropSearch: at once). The edit box is F.search (CleanQuestLogSearchBox).
+-- Clean Quest Log: the list header's search (round 60, 23 Dec 2026, docs/decisions/header.md). The glass leads the header, a
+-- square button as the pin and the sort button; clicking it (or anything that focuses the box) grows a field out of it, up to
+-- the pin, over All and Ready, which fade where they stand. Typing filters the list (ns.SetSearch); a count and an X sit at the
+-- right. Enter or a click elsewhere keeps the filter (the gold line goes quiet); Esc clears, a second Esc leaves; an empty box
+-- or the X shuts it back to the glass (ns.DropSearch: at once). The edit box is F.search (CleanQuestLogSearchBox). How the
+-- button and the field are drawn: HeadBox.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 
+local A = ns.HeadBox
 local U = ns.U
-local GLASS = "Search" -- CQT's Media/Search.tga (tools/make_art.py)
-local CLEAR = "Interface\\FriendsFrame\\ClearBroadcastIcon"
+local GLASS, CLEAR = "GlassIcon", "ClearIcon" -- ours, in the sort icon's hand (tools/make_art.py)
 
-local box, edit, btn, hint, count, clear, glass, band
+local box, edit, btn, hint, ghost, tail, count, clear, glass, gild
 local open = false
-local out = false -- the well out in the glass's place, opening and closing too
+local out = false -- the field out in the glass's place, opening and closing too
 
 ----------------------------------------
--- Motion: the well's width, eased out over L.search.dur (one at a time)
+-- What moves, each from 0 to 1: All and Ready, the field's gold line, its glass (0: as an unlit button's), the hint, the tail
+-- (the words just cleared, the count, the X); and w, the field's width in units
+----------------------------------------
+local KEYS = { "tabs", "gold", "glass", "hint", "tail" }
+local OPEN = { tabs = 0, gold = 1, glass = 1, hint = 1, tail = 1 }
+local SHUT = { tabs = 1, gold = 0, glass = 0, hint = 0, tail = 0 }
+local now = {}
+local move = {}
+
+local function fades(get)
+	return function(v)
+		local r = get()
+		r:SetAlpha(v)
+		r:SetShown(v > 0) -- hidden at 0: it takes no clicks
+	end
+end
+move.tabs = fades(function() return F.listTabs end)
+move.gold = fades(function() return gild end)
+move.tail = fades(function() return tail end)
+function move.glass(v)
+	A.DimIcon(glass, 1 - v)
+end
+function move.hint(v)
+	hint:SetAlpha(v)
+end
+function move.w(v)
+	box:SetWidth(U(v))
+end
+
+local function put(key, v)
+	now[key] = v
+	move[key](v)
+end
+
+-- All as with the search shut.
+local function atRest()
+	for _, k in ipairs(KEYS) do
+		put(k, SHUT[k])
+	end
+	put("w", L.head.ctl)
+end
+
+----------------------------------------
+-- Motion: only the field's right end moves, on the page slide's curve, whole pixels at a time; the rest fades (one at a time)
 ----------------------------------------
 local mover = CreateFrame("Frame")
-local function tween(from, to, set, done)
-	local dur, t = L.search.dur, 0
-	mover:SetScript("OnUpdate", ns.Guard("search motion", function(_, e)
-		t = t + e
-		local p = math.min(1, t / dur)
-		set(from + (to - from) * (1 - (1 - p) ^ 3))
-		if p >= 1 then
-			mover:SetScript("OnUpdate", nil)
-			if done then
-				done()
+
+-- From how things stand now to `to`, the field w wide: each part in its own seconds of T (L.search.open or .shut), then done.
+local function play(T, to, w, done)
+	local from = {}
+	for k, v in pairs(now) do
+		from[k] = v
+	end
+	local function set(t)
+		for _, k in ipairs(KEYS) do
+			local s = T[k]
+			if s then
+				put(k, from[k] + (to[k] - from[k]) * math.min(1, math.max(0, (t - s[1]) / (s[2] - s[1]))))
 			end
 		end
-	end, function() -- after an error (ST1): the well at its end (tried: one that fails again can't stop the done)
-		ns.Try("search motion", set, to)
-		if done then
+		put("w", t < T.dur and A.Whole(from.w + (w - from.w) * ns.SwapCurve(t / T.dur)) or w)
+	end
+	local t = 0
+	mover:SetScript("OnUpdate", ns.Guard("search motion", function(_, e)
+		t = math.min(T.dur, t + e)
+		set(t)
+		if t >= T.dur then
+			mover:SetScript("OnUpdate", nil)
 			done()
 		end
+	end, function() -- after an error (ST1): all at its end (tried: one that fails again can't stop the done)
+		ns.Try("search motion", set, T.dur)
+		done()
 	end))
-	ns.Try("search motion", set, from) -- the first frame guarded as the rest
+	ns.Try("search motion", set, 0) -- the first frame guarded as the rest
 end
 
-----------------------------------------
--- Painting
-----------------------------------------
-local function hfade(tex, rgb, a, b)
-	tex:SetTexture("Interface\\Buttons\\WHITE8X8")
-	ns.Gradient(tex, "HORIZONTAL", rgb[1], rgb[2], rgb[3], a, rgb[1], rgb[2], rgb[3], b)
-end
-
--- The lit line's pieces, chained edge to edge (L.search.stops: share of the width, alpha).
-local function layLine(w)
-	local st = L.search.stops
-	for i, piece in ipairs(box.line) do
-		piece:SetWidth(U(math.max(0.01, (st[i + 1][1] - st[i][1]) * w)))
-	end
-end
-
--- Typing: well deep, line gold, text light. Resting (a filter kept, no focus): well faded, line and text bronze.
+-- Typing: the gold line and its glow, the words light. A filter kept, no focus: the bronze line, the words bronze.
 local function paint()
-	local S = L.search
 	local typing = edit:HasFocus()
-	local text = edit:GetText() or ""
-	local a = typing and 1 or S.well.rest
-	box.fill:SetAlpha(a)
-	for _, e in ipairs(box.edges) do
-		e:SetAlpha(a)
-	end
-	if box.typing ~= typing then
-		box.typing = typing
-		local rgb = typing and C.gold or C.searchRest
-		for i, piece in ipairs(box.line) do
-			hfade(piece, rgb, S.stops[i][2], S.stops[i + 1][2])
-		end
-	end
 	local ink = typing and C.searchInk or C.searchRest
 	edit:SetTextColor(ink[1], ink[2], ink[3])
-	local g = typing and C.gold or C.searchRest
-	glass:SetVertexColor(g[1], g[2], g[3])
-	hint:SetShown(typing and text == "")
-	clear:SetShown(text ~= "")
-	count:SetShown(text ~= "")
-end
-
--- The header under the well, q of the way open (0 shut, 1 open): the tabs faded by L.search.tabsGone (hidden at 0, so
--- they take no clicks) and slipped right; the band dark in step.
-local function underWell(q)
-	local S, h = L.search, F.listHead
-	local a = math.max(0, 1 - q / S.tabsGone)
-	for _, r in ipairs({ F.all, F.ready, h.divider }) do
-		r:SetAlpha(a)
-		r:SetShown(a > 0)
+	local any = (edit:GetText() or "") ~= ""
+	hint:SetShown(not any)
+	if open then -- shutting, they fade as they stood
+		clear:SetShown(any)
+		count:SetShown(any)
+		if not mover:GetScript("OnUpdate") then
+			put("gold", typing and 1 or 0)
+		end
 	end
-	F.listTabsDX = S.slip * q
-	ns.PlaceListTabs()
-	band:SetAlpha(q)
-	band:SetShown(q > 0)
 end
 
 ----------------------------------------
 -- Opening and shutting
 ----------------------------------------
--- The well's full width: from the glass to the tabs' end.
+-- The field's full width: from the glass to the pin's gap.
 local function fullW()
 	return F.searchX[2] - F.searchX[1]
-end
-
-local function setW(w)
-	box:SetWidth(U(w))
-	layLine(w)
-	local shut = L.head.ctl
-	underWell(math.min(1, math.max(0, (w - shut) / math.max(1, fullW() - shut))))
 end
 
 function ns.SearchOpen()
@@ -125,7 +131,10 @@ function ns.OpenSearch()
 	open, out = true, true
 	btn:Hide()
 	box:Show()
-	tween(L.head.ctl, fullW(), setW)
+	ghost:Hide()
+	put("tail", 1)
+	put("glass", 1)
+	play(L.search.open, OPEN, fullW(), paint)
 	edit:SetFocus()
 	paint()
 end
@@ -134,6 +143,9 @@ local function toGlass()
 	out = false
 	box:Hide()
 	btn:Show()
+	for _, r in ipairs({ ghost, clear, count }) do
+		r:Hide()
+	end
 end
 
 function ns.CloseSearch()
@@ -141,11 +153,16 @@ function ns.CloseSearch()
 		return
 	end
 	open = false
-	if (edit:GetText() or "") ~= "" then
+	local text = edit:GetText() or ""
+	if text ~= "" then -- the filter goes at once; its words fade
+		ghost:SetText(text)
+		ghost:SetTextColor(edit:GetTextColor())
+		ghost:Show()
+		put("hint", 0)
 		edit:SetText("")
 	end
 	edit:ClearFocus()
-	tween(box:GetWidth() / L.k, L.head.ctl, setW, function()
+	play(L.search.shut, SHUT, L.head.ctl, function()
 		if not open then
 			toGlass()
 		end
@@ -153,7 +170,7 @@ function ns.CloseSearch()
 end
 
 -- Clears and shuts it at once, unseen (the user, 22 Dec 2026): the log shut, a quest's page in the list's place, Back.
--- A well still closing (the client takes the focus from a hidden box) is put at its end too.
+-- A field still closing (the client takes the focus from a hidden box) is put at its end too.
 function ns.DropSearch()
 	if not out and ns.S.q == "" then
 		return
@@ -162,7 +179,7 @@ function ns.DropSearch()
 	ns.ClearSearch()
 	edit:ClearFocus()
 	mover:SetScript("OnUpdate", nil)
-	setW(L.head.ctl)
+	atRest()
 	toGlass()
 end
 
@@ -182,21 +199,24 @@ local function watchClicks(on)
 end
 
 ----------------------------------------
--- Placing (ns.RenderToolbar sets F.searchX: from the glass's left to the tabs' end)
+-- Placing (ns.RenderToolbar sets F.searchX: from the glass's left to the pin's gap)
 ----------------------------------------
--- Glass and well at the room's left end; the count shown out of the quests the list filters (ready ones on Ready).
+-- Glass and field at the room's left end; the count shown out of the quests the list filters (ready ones on Ready).
 function ns.PlaceSearch()
 	local h, X = F.listHead, F.searchX
 	if not (btn and X) then
 		return
 	end
-	local S = L.search
 	ns.HeadAt(btn, h, X[1])
-	box:ClearAllPoints()
-	box:SetPoint("TOPLEFT", h, "TOPLEFT", U(X[1]), 0)
-	edit:SetWidth(U(math.max(1, fullW() - S.textL - S.textR)))
-	if open and not mover:GetScript("OnUpdate") then
-		setW(fullW())
+	ns.HeadAt(box, h, X[1])
+	local room = U(math.max(1, fullW() - L.search.textL - L.search.textR))
+	edit:SetWidth(room)
+	ghost:SetWidth(room)
+	if not open then
+		return
+	end
+	if not mover:GetScript("OnUpdate") then
+		put("w", fullW())
 	end
 	local M, n = ns.M, 0
 	for _, r in ipairs(ns.rows or {}) do
@@ -204,164 +224,121 @@ function ns.PlaceSearch()
 			n = n + 1
 		end
 	end
-	local total = M and (ns.S.flt == "ready" and M.readyN or M.count) or 0
-	count:SetText(n .. "/" .. total)
+	count:SetText(n .. "/" .. (M and (ns.S.flt == "ready" and M.readyN or M.count) or 0))
+	local c = n > 0 and C.headSec or C.searchNone
+	count:SetTextColor(c[1], c[2], c[3])
 end
 
 ----------------------------------------
 -- Building (from ns.BuildToolbar's list header)
 ----------------------------------------
--- The glass button: the header's tab look, the glass in the labels' colour.
+local function icon(on, name)
+	local t = on:CreateTexture(nil, "ARTWORK")
+	ns.Media(t, name)
+	t:SetSize(U(L.sort.icon), U(L.sort.icon))
+	return t
+end
+
 local function buildButton(h)
-	local H, S = L.head, L.search
 	btn = CreateFrame("Button", nil, h)
 	F.searchBtn = btn
-	btn:SetSize(U(H.ctl), U(H.ctl))
-	local lit = btn:CreateTexture(nil, "BACKGROUND")
-	lit:SetAllPoints(btn)
-	local hv = L.pageHead.map.hover
-	ns.PaintSolid(lit, C.searchHover, hv[2])
-	lit:Hide()
-	btn.glass = btn:CreateTexture(nil, "ARTWORK")
-	ns.Media(btn.glass, GLASS)
-	btn.glass:SetSize(U(S.glass), U(S.glass))
-	btn.glass:SetPoint("CENTER", btn, "CENTER", 0, 0)
-	local c = C.headLabel
-	ns.PaintVertex(btn.glass, c)
-	btn:SetScript("OnEnter", function(self)
-		lit:Show()
-		local o = C.headHover
-		self.glass:SetVertexColor(o[1], o[2], o[3])
+	A.Square(btn)
+	btn.glass = icon(btn, GLASS)
+	local function look(b, fresh)
+		if A.PaintSquare(b, false, fresh) then
+			A.PaintIcon(b, b.glass)
+		end
+	end
+	A.Hover(btn, look, function(self)
 		ns.Tip(self, "Search quests", { { key = "By", value = "title or zone" } })
 	end)
-	btn:SetScript("OnLeave", function(self)
-		lit:Hide()
-		self.glass:SetVertexColor(c[1], c[2], c[3])
-		GameTooltip:Hide()
-	end)
 	btn:SetScript("OnClick", ns.OpenSearch)
+	ns.Paint(function()
+		look(btn, true)
+	end)
 end
 
--- The well's frame: its vertical fill (C.searchWell, S.well.bottom to .top; flat .top where gradients fail) and
--- its two edges.
-local function wellFrame(h)
-	local H, S = L.head, L.search
-	box = CreateFrame("Frame", nil, h)
-	F.searchWell = box
-	box:SetHeight(U(H.cap + H.line))
-	box:SetFrameLevel(h:GetFrameLevel() + 5)
-	box:SetClipsChildren(true)
-	box:EnableMouse(true)
-	box:Hide()
-	box.fill = box:CreateTexture(nil, "BACKGROUND")
-	box.fill:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
-	box.fill:SetPoint("TOPRIGHT", box, "TOPRIGHT", 0, 0)
-	box.fill:SetHeight(U(H.cap))
-	box.fill:SetTexture("Interface\\Buttons\\WHITE8X8")
-	local k = C.searchWell
-	if not ns.Gradient(box.fill, "VERTICAL", k[1], k[2], k[3], S.well.bottom, k[1], k[2], k[3], S.well.top) then
-		box.fill:SetColorTexture(k[1], k[2], k[3], S.well.top)
-	end
-	box.edges = {}
-	for _, side in ipairs({ "LEFT", "RIGHT" }) do
-		local e = box:CreateTexture(nil, "BACKGROUND", nil, 1)
-		ns.PaintSolid(e, C.headDivider, S.edge)
-		e:SetPoint("TOP" .. side, box, "TOP" .. side, 0, 0)
-		e:SetSize(U(H.divider.w), U(H.cap))
-		box.edges[#box.edges + 1] = e
-	end
+-- Words at x on the field's middle, a little lower so their capitals centre on it.
+local function words(on, size, color, x, right)
+	local t = ns.Text(on, size, color)
+	local side = right and "RIGHT" or "LEFT"
+	t:SetPoint(side, box, side, U(x), -U(L.head.ink * size))
+	return t
 end
 
--- The lit line over the foot line's gold: one piece per L.search.stops span, chained left to right.
-local function wellLine()
+-- The glass, the edit box with its hint, and the tail.
+local function fieldText(clip)
 	local H, S = L.head, L.search
-	box.line = {}
-	for i = 1, #S.stops - 1 do
-		local piece = box:CreateTexture(nil, "ARTWORK")
-		piece:SetHeight(U(H.under.h))
-		if i == 1 then
-			piece:SetPoint("TOPLEFT", box, "TOPLEFT", 0, -U(H.under.y))
-		else
-			piece:SetPoint("TOPLEFT", box.line[i - 1], "TOPRIGHT", 0, 0)
-		end
-		box.line[i] = piece
-	end
-end
-
--- The glass, the edit box with its hint and the count, centred on the well's cap (mid: its middle).
-local function wellText(mid)
-	local H, S = L.head, L.search
-	glass = box:CreateTexture(nil, "ARTWORK")
-	ns.Media(glass, GLASS)
-	glass:SetSize(U(S.glass), U(S.glass))
-	glass:SetPoint("CENTER", box, "TOPLEFT", U(H.ctl / 2), -U(mid))
-	edit = CreateFrame("EditBox", "CleanQuestLogSearchBox", box)
+	glass = icon(clip, GLASS)
+	glass:SetPoint("CENTER", box, "LEFT", U(H.ctl / 2), 0)
+	edit = CreateFrame("EditBox", "CleanQuestLogSearchBox", clip)
 	F.search = edit
-	edit:SetPoint("LEFT", box, "TOPLEFT", U(S.textL), -U(mid))
+	edit:SetPoint("LEFT", box, "LEFT", U(S.textL), -U(H.ink * S.font))
 	edit:SetHeight(U(S.h))
 	edit:SetAutoFocus(false)
 	edit:SetMaxLetters(40)
 	edit:SetFont(ns.FRIZ, U(S.font), "")
 	edit:SetTextInsets(0, 0, 0, 0)
-	hint = ns.Text(edit, S.font, S.hint, nil, nil, false)
-	hint:SetPoint("LEFT", edit, "LEFT", 0, 0)
+	hint = words(edit, S.font, nil, S.textL) -- no colour of the look's: a change of look would set its alpha too
+	hint:SetTextColor(S.hint[1], S.hint[2], S.hint[3])
 	hint:SetText("Search quests")
-	count = ns.Text(box, S.count.font, C.headSec)
+	tail = CreateFrame("Frame", nil, clip)
+	tail:SetAllPoints(clip)
+	ghost = words(tail, S.font, C.searchInk, S.textL)
+	count = words(tail, S.count.font, C.headSec, -S.count.r, true)
 	box.count = count
-	count:SetPoint("RIGHT", box, "TOPRIGHT", -U(S.count.r), -U(mid))
 end
 
--- The X that clears and shuts the search, from the well's right.
-local function wellClear(mid)
+-- The X that clears and shuts the search: the field's last square.
+local function fieldClear()
 	local S = L.search
-	clear = CreateFrame("Button", nil, box)
-	clear:SetSize(U(S.clear.w), U(S.clear.w))
-	clear:SetPoint("RIGHT", box, "TOPRIGHT", -U(S.clear.r), -U(mid))
-	clear.tex = clear:CreateTexture(nil, "ARTWORK")
-	clear.tex:SetAllPoints(clear)
-	clear.tex:SetTexture(CLEAR)
-	clear.tex:SetAlpha(S.clear.rest)
+	clear = CreateFrame("Button", nil, tail)
+	clear:SetSize(U(L.head.ctl), U(L.head.ctl))
+	clear:SetPoint("RIGHT", box, "RIGHT", 0, 0)
+	clear.tex = icon(clear, CLEAR)
+	clear.tex:SetPoint("CENTER", clear, "CENTER", 0, 0)
+	local function look(over)
+		A.DimIcon(clear.tex, over and 0 or 1)
+		clear.tex:SetAlpha(over and 1 or S.clear)
+	end
+	ns.Paint(look)
 	clear:SetScript("OnEnter", function(self)
-		self.tex:SetAlpha(1)
+		look(true)
 		ns.Tip(self, "Clear search")
 	end)
-	clear:SetScript("OnLeave", function(self)
-		self.tex:SetAlpha(S.clear.rest)
+	clear:SetScript("OnLeave", function()
+		look()
 		GameTooltip:Hide()
 	end)
 	clear:SetScript("OnClick", ns.CloseSearch)
 	edit.clearButton = clear
 end
 
--- The band: the header's fill gone dark behind an open search (under the tabs and the well).
-local function buildBand(h)
-	local H, S = L.head, L.search
-	band = h:CreateTexture(nil, "BACKGROUND", nil, 2)
-	F.searchBand = band
-	band:SetPoint("TOPLEFT", h, "TOPLEFT", 0, 0)
-	band:SetPoint("TOPRIGHT", h, "TOPRIGHT", 0, 0)
-	band:SetHeight(U(H.cap))
-	ns.PaintSolid(band, C.searchBand, S.band)
-	band:Hide()
-end
-
--- The well: as tall as the header, clipping what it holds while it grows; glass and text from its left, count and X
--- from its right.
-local function buildWell(h)
-	local H = L.head
-	wellFrame(h)
-	wellLine()
-	local mid = H.cap / 2
-	wellText(mid)
-	wellClear(mid)
-	box:SetWidth(U(H.ctl))
-	layLine(H.ctl)
-	buildBand(h)
+-- The field: the header's dark well at any width, the gold that lights it, and what is in it, cut off at its right end.
+local function buildField(h)
+	box = CreateFrame("Frame", nil, h)
+	F.searchWell = box
+	box.raise = 4 -- over All and Ready
+	box:SetHeight(U(L.head.ctl))
+	box:EnableMouse(true)
+	box:Hide()
+	A.Field(box)
+	gild = A.Lit(box)
+	gild:SetAllPoints(box)
+	local clip = CreateFrame("Frame", nil, box)
+	clip.raise = 2 -- over the gold
+	clip:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
+	clip:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -U(L.search.inR), 0)
+	clip:SetClipsChildren(true)
+	fieldText(clip)
+	fieldClear()
+	ns.LevelNew(box)
+	atRest()
 end
 
 function ns.BuildSearch(h)
 	buildButton(h)
-	buildWell(h)
+	buildField(h)
 	edit:SetScript("OnTextChanged", function(self)
 		if ns.SetSearch then
 			ns.SetSearch(self:GetText())
@@ -394,7 +371,7 @@ function ns.BuildSearch(h)
 		end
 	end)
 	ns.Paint(function()
-		box.typing = nil
+		put("glass", now.glass)
 		paint()
 	end)
 end

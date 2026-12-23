@@ -201,7 +201,6 @@ T.test("pane headers: one component over each section's top, the panes under its
 	T.near(H.cap + H.line, L.mm.head, E, "both headers L.mm.head high")
 	T.near(H.mid, H.cap / 2, E, "items on the fill's middle")
 	T.near(H.line, 2.22, E, "foot line 4 px")
-	T.near(H.under.y + H.under.h, H.cap + H.line / 2 + 0.5555, 0.01, "the chosen tab's underline on the line's gold")
 	T.near(H.topLine + H.line, H.y, E, "Classic's top line just above the headers")
 	-- the page's: from C1's seam to the right edge
 	T.near(L.pageHead.x, S.c1 + S.seam / 2, E)

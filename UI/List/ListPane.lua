@@ -307,7 +307,7 @@ function ns.RenderList(reveal)
 		K.RevealPick()
 	end
 	ns.DrawRows()
-	ns.RenderToolbar(allOn)
+	ns.RenderToolbar(allOn, K.pixel)
 end
 
 -- The wheel: glides the list by d units (ns.Glide), refilling rows only when another is the first in view; what slides by under

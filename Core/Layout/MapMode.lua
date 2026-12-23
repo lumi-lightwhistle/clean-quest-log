@@ -55,7 +55,7 @@ L.mm = {
 	-- from `a` (round 2) (the chain panel round, 14 Dec 2026)
 	chain = { w = 236, tabs = { h = 20, x = 12, gap = 12, rule = 1.25, pad = 0 }, edge = 1.33, shadow = { size = 12, a = 0.6 },
 		tuck = { h = 6, a = 0.55 } },
-	swap = { back = { w = 84, h = 17 }, hint = { gap = 6, word = 3, glyph = 16 }, auto = { box = 14, tick = 17, gap = 4 },
+	swap = { back = { w = 84, h = 17 }, hint = { gap = 6, word = 3, glyph = 16 }, auto = { gap = px(7.4) }, drop = px(2),
 		tip = { w = 226, text = 190, textX = 15, pad = 31, arrowW = 53, arrowH = 21, overlap = 3, drop = 1, inset = 3,
 		close = 18, closeIn = 2 } },
 	hide = { size = 30, x = 12.5, y = 12.06, shadow = { w = 43.9, h = 40.6 } },

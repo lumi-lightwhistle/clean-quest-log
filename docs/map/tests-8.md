@@ -64,7 +64,7 @@ rings (one look for every ping: the user's picks, 23 Dec 2026, docs/decisions/ma
 - L187 the pointer's light: it waits, holds, takes the next once it rests; a passing pointer changes nothing
 - L219 one light to the next: as dark all the way where neither is clear; the last one's marks gone before the new one's are whole
 
-### tests/test_select.lua (825 lines, 29 tests)
+### tests/test_select.lua (824 lines, 29 tests)
 select: Up / Down, the picked row revealed, row and header clicks, the wheel, OpenQuest true / false (its zone opened), and the search dropped as the log shuts,
   a quest opens or Back is taken (22 Dec 2026).
 - L49 Up and Down step through quest rows, skipping headers, and stop at the ends
@@ -79,23 +79,23 @@ select: Up / Down, the picked row revealed, row and header clicks, the wheel, Op
 - L305 OpenQuest from a shut window: the quest picked first, so the window's first draw is its (one page draw)
 - L319 OpenQuest on a quest the game has but the list leaves out (hidden): false, the window stays shut
 - L330 OpenQuest opens a zone the player shut and reveals the row
-- L374 shutting the log drops the search, by every route; a hidden UI (Alt+Z) keeps it
-- L404 a well still closing as the log shuts is put at its end: nothing moves on the next open
-- L414 a quest opened from a search: the row clicked opens, the search goes with the list out of sight
-- L439 Back as the page still comes: the whole list, the opened quest in view
-- L453 Up and Down in a search: the next match, then the search goes
-- L464 OpenQuest drops a search, whether it hides the quest or shows it
-- L479 OpenQuest on a quest under a header the game has collapsed
-- L489 search: the list goes to the top; clearing it reveals the selection
-- L500 draw order: every row and the thumb's area sit above the list art after ApplyLevels
-- L511 the list header's tabs: Ready selects the first ready quest when the selected one isn't; All shows all again
-- L551 the list header's row: the search glass, then All, a rule, Ready, the zone switch, the sort button, the fold button at the right end
-- L638 right-click on a quest row: the game's menu for that quest; Track flips; Abandon opens our popup
-- L667 Track at the game's watch limit: nothing added and the game's own red line
-- L691 right-click on a zone header: this zone, then Collapse all / Expand all (greyed when nothing to do)
-- L715 Show on map selects the quest; Show quest chain also opens its chain
-- L744 Link in chat; the chat-link click links with the chat box open; a shift-click only tracks
-- L797 Share quest in a quest row's menu shares that row's quest, not the selected one; greyed in combat
+- L373 shutting the log drops the search, by every route; a hidden UI (Alt+Z) keeps it
+- L403 a well still closing as the log shuts is put at its end: nothing moves on the next open
+- L413 a quest opened from a search: the row clicked opens, the search goes with the list out of sight
+- L438 Back as the page still comes: the whole list, the opened quest in view
+- L452 Up and Down in a search: the next match, then the search goes
+- L463 OpenQuest drops a search, whether it hides the quest or shows it
+- L478 OpenQuest on a quest under a header the game has collapsed
+- L488 search: the list goes to the top; clearing it reveals the selection
+- L499 draw order: every row and the thumb's area sit above the list art after ApplyLevels
+- L510 the list header's tabs: Ready selects the first ready quest when the selected one isn't; All shows all again
+- L550 the list header's row: the search glass, then All and Ready, the zone switch, the sort button, the fold button at the right end
+- L637 right-click on a quest row: the game's menu for that quest; Track flips; Abandon opens our popup
+- L666 Track at the game's watch limit: nothing added and the game's own red line
+- L690 right-click on a zone header: this zone, then Collapse all / Expand all (greyed when nothing to do)
+- L714 Show on map selects the quest; Show quest chain also opens its chain
+- L743 Link in chat; the chat-link click links with the chat box open; a shift-click only tracks
+- L796 Share quest in a quest row's menu shares that row's quest, not the selected one; greyed in combat
 
 ### tests/test_snapshot.lua (119 lines, 7 tests)
 snapshot: grouping, ready, counts, ready XP, tag / elite, goal text; the /cql check <questID> membership report with the stub's header collapsed and expanded,

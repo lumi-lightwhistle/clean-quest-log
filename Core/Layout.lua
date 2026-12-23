@@ -45,30 +45,23 @@ local L = {
 	titleDrag = { h = 24 }, -- the strip that moves the window
 
 	-- The pane headers, one per pane from sec.top: the fill (`cap`), the foot line (`line`: black 1, gold 2, black 1 px),
-	-- then the body. Items centre on `mid` below the header's top (text drops `ink` x its size); end items sit `pad` in. A
-	-- tab is `pad` + its parts `gap` apart + `pad`; the chosen tab is lit `tabOn` (alpha) with a gold underline (`under`);
-	-- `topLine`: a twin foot line drawn on top.
+	-- then the body. Items centre on `mid` below the header's top (text drops `ink` x its size); end items sit `pad` in. All
+	-- and Ready (`tab`): `pad`, the label, `gap`, the count, `pad`; the chosen one's `light`. `topLine`: a twin foot line on top.
 	head = { y = 30.7, cap = 22.22, line = 2.22, font = TY.body, sec = TY.small, pad = 6.67, gap = 3.9, ctl = 20, glyph = 12.2,
-		divider = { w = 0.556, h = 13.3 }, under = { y = 22.78, h = 1.111 }, tabOn = { 0.02, 0.15 }, topLine = 28.48,
-		mid = 11.11, ink = 0.03 },
-	-- The list's header: the search glass starts at `tabX`; the All | Ready tabs end `foldGap` before the fold button,
-	-- `endGap` from the edge; under the close box (the header reaching the window's right: Map mode, map left) the fold
+		tab = { pad = px(12), light = 0.12 }, topLine = 28.48, mid = 11.11, ink = 0.03 },
+	-- The list's header: the search glass starts at `tabX`; the fold button ends `endGap` from the edge, and from it leftwards all
+	-- is `foldGap` apart; under the close box (the header reaching the window's right: Map mode, map left) the fold
 	-- button is the close box's face again, sharing its right edge (the user, 14 Dec 2026).
 	listHead = { x = 6.1, w = 394.035, tabX = 62.11, foldGap = 3.3, endGap = 6.67 },
-	-- The page's header: the Map tab flush right. The Map button: `pad` each side, a fill fades in on hover (white
-	-- `hover` shut, gold `onHover` open).
-	pageHead = { x = 403.535, w = 424.665, endGap = 0, icon = 13,
-		map = { pad = 7.2, hover = { 0, 0.06 }, onHover = { 0.05, 0.22 } } },
-	-- The search (UI/Header/Search.lua): a head.ctl square with Clean Quest Tracker's glass (`glass` wide) growing over
-	-- `dur` s into a well to the tabs' end; the tabs fade out by `tabsGone` and slip `slip`; `band`: C.searchBand's alpha;
-	-- `well`: black alphas (`rest` while a filter rests); `edge`: gold sides; `stops`: the lit line's alpha by share of
-	-- width. Text `textL` in, `textR` kept free at the right; count at `count.r`, X at `clear.r` from the right
-	-- (`clear.rest`: alpha at rest).
-	search = { h = 20, font = TY.body, glass = 15, textL = 22, textR = 50, hint = { 0.49, 0.467, 0.424 }, dur = 0.25,
-		tabsGone = 0.875, slip = 14, band = 0.93,
-		well = { top = 0.58, bottom = 0.3, rest = 0.42 }, edge = 0.16,
-		stops = { { 0, 0 }, { 0.14, 0.38 }, { 0.32, 0.9 }, { 0.68, 0.9 }, { 0.86, 0.38 }, { 1, 0 } },
-		count = { font = TY.small, r = 22 }, clear = { w = 14, r = 4, rest = 0.6 } },
+	pageHead = { x = 403.535, w = 424.665 },
+	-- The search (UI/Header/Search.lua): its field from the glass's square to `foldGap` before the pin. Words `textL` in, `textR`
+	-- kept free at the right, the count ends `count.r` from it, the X its last square (`clear`: alpha at rest); what is in it is
+	-- cut off `inR` short of its end. `open`, `shut`: `dur` seconds, and from when to when each part fades.
+	search = { h = 20, font = TY.body, textL = px(39), textR = 42, inR = px(3), hint = { 0.49, 0.467, 0.424 },
+		count = { font = TY.small, r = px(33) }, clear = 0.85,
+		open = { dur = 0.24, tabs = { 0, 0.08 }, gold = { 0, 0.06 }, hint = { 0.09, 0.18 } },
+		shut = { dur = 0.18, tail = { 0, 0.05 }, hint = { 0, 0.05 }, tabs = { 0.09, 0.18 }, gold = { 0.09, 0.18 },
+			glass = { 0.09, 0.18 } } },
 
 ----------------------------------------
 -- Sections: the panes, the page's button bar (flush under the page) and the XP footer, cut flush, seamed

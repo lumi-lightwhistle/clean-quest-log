@@ -106,15 +106,12 @@ function L.SetHeight(h)
 end
 
 -- Sets both headers' height (units: fill and foot line), the list's header and Map mode's band over the map alike
--- (L.mm.head, level across C1): the fill under the line, items on its middle, the chosen tab's underline as far under
--- the fill as before; the crumbs (L.mm.crumb) no larger than the fill; and Map mode's window (L.mm.height) as high as
--- the lifted headers, the map and the footer under the panes. Core/Layout/MapMode.lua calls it once, as it loads.
+-- (L.mm.head, level across C1): the fill under the line, items on its middle; the crumbs (L.mm.crumb) no larger than the
+-- fill; and Map mode's window (L.mm.height) as high as the lifted headers, the map and the footer under the panes. Core/Layout/MapMode.lua calls it once, as it loads.
 function L.SetHeadHeight(h)
 	local H, M = L.head, L.mm
-	local under = H.under.y - H.cap
 	H.cap = h - H.line
 	H.mid = H.cap / 2
-	H.under.y = H.cap + under
 	local R = M.crumb
 	R.scale = math.min(R.scale, H.cap / R.bar)
 	M.height = (L.sec.top - M.lift) + h + M.map.h + (L.MOCK_HEIGHT - L.sec.bot)

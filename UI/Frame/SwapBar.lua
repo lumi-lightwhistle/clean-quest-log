@@ -9,22 +9,14 @@ local C = ns.C
 local F = ns.F
 local U = ns.U
 
--- The game's tick box (QuestLogTrackCheckboxTemplate's art); Blizzard's help tip close.
-local ART = { box = "questlog-icon-ticksquare", tick = "questlog-icon-checkmark-yellow", close = "common-icon-yellowx",
-	closeDown = "common-icon-yellowx-down" }
+-- Blizzard's help tip close.
+local ART = { close = "common-icon-yellowx", closeDown = "common-icon-yellowx-down" }
 local TIP = "Right-click the quest page to close it."
 local WHITE = { 1, 1, 1 }
 
 ----------------------------------------
 -- The Auto-open chains tick box
 ----------------------------------------
-local function art(parent, layer, sub, name, size)
-	local t = parent:CreateTexture(nil, layer, nil, sub)
-	ns.Atlas(t, name)
-	t:SetSize(U(size), U(size))
-	return t
-end
-
 -- Checked while the switch is on; the label gold while on, white under the pointer, else the header's label colour.
 local function look(a)
 	local on = ns.AutoChain()
@@ -34,6 +26,9 @@ local function look(a)
 	end
 	a.key = key
 	a.check:SetShown(on)
+	a.checkShade:SetShown(on)
+	a.box.glow:SetShown(a.hot or false)
+	a.box.hot:SetShown(a.hot or false)
 	local c = a.hot and WHITE or (on and C.gold or C.headLabel)
 	a.label:SetTextColor(c[1], c[2], c[3])
 end
@@ -44,19 +39,20 @@ local function autoTip(self)
 end
 
 local function buildAuto(b)
-	local A = L.mm.swap.auto
 	local a = CreateFrame("Button", nil, b)
 	F.swapAuto = a
-	a.box = art(a, "ARTWORK", 0, ART.box, A.box)
+	-- the list's own soft tick box (round 60, the user's pick "12"), alight with the pointer anywhere on the row: its hover's
+	-- pieces out of the HIGHLIGHT layer, which would wait for the box itself
+	local w = L.quest.box.w
+	a.box = CreateFrame("Frame", nil, a)
+	a.box:SetSize(U(w), U(w))
 	a.box:SetPoint("LEFT", a, "LEFT", 0, 0)
-	a.check = art(a, "ARTWORK", 1, ART.tick, A.tick) -- the tick in the box (the game's +1, +1)
-	a.check:SetPoint("CENTER", a.box, "CENTER", U(1), U(1))
-	local hover = art(a, "HIGHLIGHT", 0, ART.box, A.box)
-	hover:SetPoint("CENTER", a.box, "CENTER", 0, 0)
-	hover:SetBlendMode("ADD")
+	a.check, a.checkShade = ns.SoftBox(a.box, w)
+	a.box.glow:SetDrawLayer("ARTWORK", -1)
+	a.box.hot:SetDrawLayer("ARTWORK", 4)
 	a.label = ns.Text(a, L.buttons.font, C.headLabel)
 	a.label:SetText("Auto-open chains")
-	a.label:SetPoint("LEFT", a.box, "RIGHT", U(A.gap), 0)
+	a.label:SetPoint("LEFT", a.box, "RIGHT", U(L.mm.swap.auto.gap), -U(L.mm.swap.drop))
 	a:SetScript("OnClick", function()
 		local on = not ns.AutoChain()
 		local S = rawget(_G, "SOUNDKIT")
@@ -194,7 +190,7 @@ function ns.PlaceSwapBar()
 	end
 	local A, W, H, LH = L.mm.swap.auto, L.mm.swap.back, L.head, L.listHead
 	local size, left = ns.ListHeadFold()
-	local w = A.box + A.gap + a.label:GetStringWidth() / L.k
+	local w = L.quest.box.w + A.gap + a.label:GetStringWidth() / L.k
 	ns.Place(a, ns.frame, LH.x + left + size - w, H.y + (H.cap - W.h) / 2, w, W.h)
 	look(a)
 	local tip = F.swapTip

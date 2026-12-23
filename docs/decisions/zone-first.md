@@ -46,9 +46,9 @@ and 5 below (`L.here.padB`, `padA`); a scrolling block's next zone sits that muc
 
 ## The switch after Ready (41d)
 The user: "Can you move the icon where it says show my current zone first? I move it to be to the right of ready and to
-the left of the collapse and expand all button." Built: All | Ready, then the switch (`L.here.switchGap` after Ready),
-then the fold button (`foldGap` on); the tabs shift left to make room. The search's well still ends at the fold
-button's gap, so it covers the tabs and the switch, which fade together.
+the left of the collapse and expand all button." Built: All, Ready, the switch, then the
+sort button (round 54) and the fold button, `L.listHead.foldGap` apart. Since round 60 (`header.md`) the open search ends before
+the switch, which stays in use.
 
 ## Both off by default (21 Dec; on since 23 Dec, `settings.md`)
 The user: "Make the default for show my current zone first off." "And make the sticky default off as well." Built:

@@ -58,10 +58,10 @@ the smooth surface of the dark panels (the "Quest log polish" round, 22 Dec 2026
 - **Drawing** L32: band L35, light L44, side L59 (inner: u L69), picks L79, draw L89
 - **The surface** L111: ns.Surface L118, ns.RenderPanelArt L129, ns.PlaceSurface L139, ns.ShowSurface L150, ns.MetalEdge L162
 
-## UI/Frame/Round.lua (72 lines)
+## UI/Frame/Round.lua (97 lines)
 a rounded box: nine pieces of Media/BadgePill (filled) or BadgePillEdge (its outline), any size, its corners as round as asked, its sides square where asked,
   its colour a shade from top to foot. The chain header's bar (UI/Page/PageChain.lua) and the chain panel's bands...
-- **Making and placing** L9: ns.Round L15, ns.ShadeRound L27, ns.PlaceRound L43, ns.HideRound L65
+- **Making and placing** L9: ns.Round L15, ns.ShadeRound L27, ns.PlaceRound L43, ns.HangRound L72, ns.HideRound L90
 
 ## UI/Frame/PartyPill.lua (83 lines)
 how many of your party are on a quest: Clean Quest Tracker's pill, a person and a number in one colour whatever the count, every pill one width (round
@@ -136,7 +136,7 @@ F: mmPath
   L192, ns.SyncPath L212, ns.HoldNav L245, ns.FreeNav L258
 - **The path with no map docked, and its box** L272: ns.RenderPath L275 (inner: width L280), ns.HidePath L295, ns.BuildPath L300, ns.PlacePath L326
 
-## UI/Frame/Swap.lua (261 lines)
+## UI/Frame/Swap.lua (263 lines)
 Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and swapOpen, CQL-session-prompts/29-map-mode/site/mm.js; the one
   way since 17 Dec 2026, when "Under the list" went): the panel shows the list alone; picking a quest puts its page in the list's place...
 F: swapOr, swapMouse, swapBack
@@ -144,4 +144,4 @@ F: swapOr, swapMouse, swapBack
 - **Opening and going back** L38: ns.OpenSwap L42, ns.SwapBack L56, ns.ShutSwapWithWindow L69, ns.PickQuest L84
 - **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack), anywhere on the quest's...** L100: onRightDown L113, ns.SwapSideOver L119, onRightUp
   L127, onHide L138, ns.ArmRightBack L143, armRightClick L155, backTip L167, buildHint L176
-- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L193: buildBack L195, placeBack L211, ns.PlaceSwap L220
+- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L193: buildBack L195, placeBack L213, ns.PlaceSwap L222

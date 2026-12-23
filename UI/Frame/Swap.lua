@@ -182,9 +182,9 @@ local function buildHint(b)
 	end
 	local word = ns.Text(b, L.buttons.font, ns.C.headLabel)
 	word:SetText("or")
-	word:SetPoint("LEFT", b, "RIGHT", ns.U(W.gap), 0)
+	word:SetPoint("LEFT", b, "RIGHT", ns.U(W.gap), -ns.U(b.drop))
 	mouse:SetSize(ns.U(W.glyph), ns.U(W.glyph))
-	mouse:SetPoint("LEFT", word, "RIGHT", ns.U(W.word), 0) -- the word sits on the button's centre line, so the mouse does
+	mouse:SetPoint("LEFT", word, "RIGHT", ns.U(W.word), ns.U(b.drop)) -- on the button's centre line
 	F.swapOr = word
 	F.swapMouse = mouse
 end
@@ -198,6 +198,8 @@ local function buildBack()
 	F.swapBack = b
 	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	b.right = true -- its press shows for both (Core/Widgets.lua)
+	b.drop = L.mm.swap.drop -- the row's words this much lower: their capitals on its middle (round 60)
+	ns.SetActive(b, true)
 	b:SetScript("OnClick", ns.SwapBack)
 	b.tip = backTip
 	buildHint(b)

@@ -110,12 +110,11 @@ end
 -- while it takes at most `share` of the list's height. "You are here": the `tag`, `count` before its heading's count, its words the
 -- count's size and level with it. `up`: a heading's middle in the card over its row's own, the card's light over it being 1 px
 -- and the line under it 2 (the user, 23 Dec: "center vertically aligned"): the tag is an odd number of pixels high for it. The
--- `pin`'s art is `pinArt` its gold. The header's button (`btn`): a head.ctl square `switchGap` right of the Ready tab, lit while on.
+-- `pin`'s art is `pinArt` its gold. The header's buttons (`btn`): head.ctl squares; `over`, `press`: the pointer's light, a press's dark.
 L.here = { card = { pad = px(10), round = px(9), lit = { 0.62, 0.86 }, rim = { 0.17, 0.12 },
 	shade = { out = px(11), drop = px(2), under = 0.82 } }, padT = px(3), padB = px(9), below = px(10 + 3),
 	share = 0.5, count = px(20), lip = px(1.2), pinArt = 30 / 23,
 	up = px(0.5), tag = { h = px(27), round = px(8), padL = px(7), pin = px(20.7), gap = px(6), padR = px(11), edgeA = 0.5,
 		font = TY.small },
 	btn = { round = px(9), pin = px(27), edgeA = 0.62, light = 0.3, glow = px(50), glowA = 0.28,
-		off = { grey = 0.45, dim = 0.9 } },
-	switchGap = 4 }
+		off = { grey = 0.45, dim = 0.9 }, over = 0.06, press = 0.28 } }

@@ -163,7 +163,7 @@ end
 
 -- The box on button b, `w` wide, at its middle; under the pointer its edge and a glow round it. Returns the tick and
 -- its shade, to show while ticked.
-function K.SoftBox(b, w)
+function ns.SoftBox(b, w)
 	local B = L.softBox
 	b.fill = piece(b, "ARTWORK", 0, "SoftBox", w * B.art)
 	b.rim = piece(b, "ARTWORK", 1, "SoftBoxEdge", w * B.art)

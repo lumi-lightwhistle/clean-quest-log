@@ -539,7 +539,7 @@ T.test("the header's button: the map pin between Ready and the sort button; a cl
 	local b = F.hereSwitch
 	T.ok(b and b:IsShown(), "shown")
 	local sw, rd, sort = T.box(ns, b), T.box(ns, F.ready), T.box(ns, F.sortButton)
-	T.near(sw.x - (rd.x + rd.w), ns.Layout.here.switchGap, 0.01, "right of the Ready tab")
+	T.near(sw.x - (rd.x + rd.w), ns.Layout.listHead.foldGap, 0.01, "right of Ready")
 	T.near(sort.x - (sw.x + sw.w), ns.Layout.listHead.foldGap, 0.01, "left of the sort button (round 54)")
 	local function lit(want, msg)
 		for _, t in ipairs(b.lights) do

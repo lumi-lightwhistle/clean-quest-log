@@ -16,7 +16,7 @@ mapchain, places, marks, light, rings, swap*. In game: the map, Swap.
 Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/map-light.md`,
 `docs/decisions/swap-motion.md`.
 
-**Header**: title, book and ring, close box, cog, lock; the list header (search, All / Ready, fold).
+**Header**: title, book and ring, close box, cog, lock; the list header (`HeadBox.lua`: search, All / Ready, fold).
 `UI/Header/TitleBar.lua`, `Search.lua`, `Toolbar.lua`. `ns.BuildToolbar`, `ns.RenderToolbar`, `ns.PlaceRing`,
 `ns.OpenSearch`. Suites layout, list, select, theme. In game: `/cql check` "list header", "cog".
 Decisions: `docs/decisions/header.md`.

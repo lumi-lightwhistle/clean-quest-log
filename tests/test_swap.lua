@@ -308,7 +308,7 @@ T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-cl
 	T.eq(ns.DrawerIsOpen(), false)
 end)
 
-T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Back's centre line; none without the atlas", function()
+T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, their middles on Back's; none without the atlas", function()
 	local ns = open(nil)
 	local F, L = ns.F, ns.Layout
 	local Wh = L.mm.swap.hint
@@ -325,7 +325,9 @@ T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Ba
 	T.near(m.w, Wh.glyph, TOL)
 	T.near(m.h, Wh.glyph, TOL)
 	local mid = b.y + b.h / 2
-	T.near(w.y + w.h / 2, mid, TOL, "'or' on Back's centre line")
+	local label, drop = rel(ns, back.label), L.mm.swap.drop -- words lower, so that their capitals are on the middle (round 60)
+	T.near(label.y + label.h / 2, mid + drop, TOL, "'Back' on its button's centre line")
+	T.near(w.y + w.h / 2, mid + drop, TOL, "'or' with it")
 	T.near(m.y + m.h / 2, mid, TOL, "the mouse on Back's centre line")
 	back:Click()
 	T.eq(back:IsShown(), false, "gone with Back on the list")
@@ -341,7 +343,7 @@ T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, on Ba
 end)
 
 -- The Back bar's tick box (the user's picks, 17 Dec 2026, docs/decisions/chain.md): "Auto-open chains", right-aligned
--- on the fold button's right edge; the game's tick box; it flips the saved switch, which Options shares.
+-- on the fold button's right edge; the list's tick box (round 60); it flips the saved switch, which Options shares.
 T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved", function()
 	local ns = open(nil)
 	local F, L = ns.F, ns.Layout
@@ -350,13 +352,17 @@ T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a clic
 	T.ok(a and a:IsVisible(), "on the page's Back bar")
 	T.eq(a:GetParent(), back, "shown and hidden with Back")
 	T.eq(a.label:GetText(), "Auto-open chains")
-	T.eq(a.box:GetAtlas(), "questlog-icon-ticksquare", "the game's tick box")
+	T.ok(tostring(a.box.fill:GetTexture()):find("SoftBox", 1, true), "the list's soft tick box")
+	T.near(rel(ns, a.box).w, L.quest.box.w, TOL, "as big as there")
+	T.eq(a.box.glow:IsShown(), false, "no light without the pointer")
 	local r, b = rel(ns, a), rel(ns, back)
 	local size, left = ns.ListHeadFold()
 	T.near(r.x + r.w, L.listHead.x + left + size, TOL, "its right edge on the fold button's")
 	T.near(r.y + r.h / 2, b.y + b.h / 2, TOL, "on Back's centre line")
 	local word = rel(ns, a.label)
 	T.near(word.x + word.w, r.x + r.w, TOL, "the label ends the row")
+	T.near(word.y + word.h / 2, r.y + r.h / 2 + L.mm.swap.drop, TOL, "its capitals on the box's middle")
+	T.near(rel(ns, a.box).y + rel(ns, a.box).h / 2, r.y + r.h / 2, TOL, "the box on the row's")
 	T.ok(r.x > rel(ns, F.swapMouse).x + 20, "clear of the hint")
 	T.eq(ns.AutoChain(), false, "off by default")
 	T.eq(a.check:IsShown(), false)
@@ -368,7 +374,10 @@ T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a clic
 	T.near(cr + cg, ns.C.gold[1] + ns.C.gold[2], 0.001, "gold while on")
 	WOW.RunScript(a, "OnEnter")
 	T.eq(WOW.tooltip.lines[1].text, "Auto-open chains")
+	T.ok(a.box.glow:IsShown() and a.box.hot:IsShown(), "the box alight with the pointer anywhere on the row")
+	T.near((a.label:GetTextColor()), 1, 0.001, "the words white")
 	WOW.RunScript(a, "OnLeave")
+	T.eq(a.box.glow:IsShown(), false)
 	a:Click()
 	T.eq(ns.AutoChain(), false)
 	T.eq(a.check:IsShown(), false)

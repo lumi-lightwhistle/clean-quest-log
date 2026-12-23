@@ -12,8 +12,7 @@ Sources:
   mock's CSS with numpy, supersampled 4x. MOD textures bake 1 - a + a x colour so that a multiply matches CSS
   mix-blend-mode: multiply.
 - PartyIcon.tga is CleanQuestTracker's Media/PartyIcon.tga (its party badge's icon; the
-  chain rows' party count, 12 Dec 2026), likewise from tools/art-src/PartyIcon.tga. Search.tga is CleanQuestTracker's
-  Media/Search.tga (its search glass; the list header's search, 13 Dec 2026), likewise from tools/art-src/Search.tga.
+  chain rows' party count, 12 Dec 2026), likewise from tools/art-src/PartyIcon.tga.
 - The XP bar's tube, divider and level 60 stone: see "the XP bar" below.
 - MedalRing.tga is Codex's painted bronze medallion ring (../CQL-session-prompts/33-rewards/gen/out/medal.png, trimmed
   and squared into tools/art-src/medal_ring.png; the rewards round, 14 Dec 2026).
@@ -38,6 +37,8 @@ Sources:
 - SortIcon.tga (the list header's sort button: an arrow and three lines in the map pin's gold) is drawn by us (tools/art-src/
   sort_arrow.png, 4x its 36 px); GripDots (the six dots its panel's groups are dragged by) is computed here (round 54,
   docs/decisions/list-sort.md).
+- GlassIcon and ClearIcon (the header's search glass and its field's X) are computed here in the sort icon's hand: the same
+  gold, light edge, dark edge and soft dark outline (round 60, docs/decisions/header.md).
 - ShadeRamp and MapRing (the map highlight) are computed here (round 44 part 5, docs/decisions/map-light.md).
 - MapAskQuestie, MapAskBlizzard and MapAskBoth.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
@@ -61,7 +62,7 @@ ROOT = os.path.dirname(TOOLS)
 MEDIA = os.path.join(ROOT, "Media")
 SRC = os.path.join(TOOLS, "art-src")
 # byte-for-byte copies; PartyIcon and the party pill (BadgePill, BadgePillEdge) from Clean Quest Tracker 0.10.1
-COPIES = {"PartyIcon": os.path.join(SRC, "PartyIcon.tga"), "Search": os.path.join(SRC, "Search.tga"),
+COPIES = {"PartyIcon": os.path.join(SRC, "PartyIcon.tga"),
           "BadgePill": os.path.join(SRC, "BadgePill.tga"), "BadgePillEdge": os.path.join(SRC, "BadgePillEdge.tga")}
 SS = 4
 
@@ -600,6 +601,38 @@ def ease(t):
     return t * t * (3 - 2 * t)
 
 
+def head_icon(shape):
+    """A 36 px icon of the list header as the sort icon is drawn: shape(x, y) its signed distance and its top and foot, for the
+    gold's shade; 1 px of light at its upper edges, 1 px of dark at its lower ones, a soft dark outline."""
+    n = 576  # 8 x 72
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / 16
+    d, top, foot = shape(x, y)
+    v = np.clip((y - top) / (foot - top), 0, 1)[..., None]
+    face = np.array([252, 213, 33.0]) * (1 - v) + np.array([249, 192, 23.0]) * v
+    face = np.where((shape(x, y - 1)[0] > 0)[..., None], np.array([253, 224, 81.0]), face)
+    face = np.where((shape(x, y + 1)[0] > 0)[..., None], np.array([202, 142, 19.0]), face)
+    inside = d <= 0
+    rgb = np.where(inside[..., None], face, np.array([24, 14, 4.0])) / 255
+    return down(np.dstack([rgb, np.where(inside, 1, np.clip(1 - d / 1.9, 0, 1) ** 1.3 * 0.85)]), 8)
+
+
+def bar(x, y, ax, ay, bx, by, r):
+    """Signed distance to a round-ended bar, `r` half its width."""
+    t = np.clip(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1)
+    return np.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) - r
+
+
+def glass_shape(x, y):
+    cx, cy = 16.2, 15.8
+    ring = np.abs(np.hypot(x - cx, y - cy) - 6.6) - 1.6
+    return np.minimum(ring, bar(x, y, cx + 6.3, cy + 6.3, cx + 10, cy + 10, 2.1)), cy - 8.2, cy + 12
+
+
+def clear_shape(x, y):
+    a, b = 18 - 4.8, 18 + 4.8
+    return np.minimum(bar(x, y, a, a, b, b, 1.35), bar(x, y, b, a, a, b, 1.35)), 12, 24
+
+
 def white(a):
     return down(np.dstack([np.ones_like(a)] * 3 + [a]))
 
@@ -1009,6 +1042,8 @@ TEXTURES = {
     "HereLight": (lambda: here_lit("light"), 64, 64),
     "HereGlow": (lambda: here_lit("glow"), 64, 64),
     "SortIcon": (lambda: down(shot("sort_arrow"), 2), 72, 72),
+    "GlassIcon": (lambda: head_icon(glass_shape), 72, 72),
+    "ClearIcon": (lambda: head_icon(clear_shape), 72, 72),
     "GripDots": (grip_dots, 28, 48),
     "CardRim": (lambda: here_card("rim"), 64, 64),
     "CardShade": (lambda: here_card("shade"), 64, 64),
@@ -1028,7 +1063,6 @@ TEXTURES = {
     "MapAskBoth": (lambda: shot("ask_both"), 369, 243),
     "AddonIcon": (addon_icon, 64, 64),
     "PartyIcon": (None, 64, 64),
-    "Search": (None, 64, 64),
     "BadgePill": (None, 32, 32),
     "BadgePillEdge": (None, 32, 32),
     "Themes/default/xp_bar": (lambda: xp_tga(xp_bleed(xp_tube())), TUBE_W, TUBE_H),

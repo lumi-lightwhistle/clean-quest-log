@@ -221,7 +221,7 @@ local function redLook(b)
 	local c = not b.active and C.grey or (b.hover and C.white or C.gold)
 	b.label:SetTextColor(c[1], c[2], c[3])
 	b.label:ClearAllPoints()
-	b.label:SetPoint("CENTER", b, "CENTER", 0, (b.pressed and b.active) and -1 * L.k or 0)
+	b.label:SetPoint("CENTER", b, "CENTER", 0, -ns.U((b.drop or 0) + ((b.pressed and b.active) and 1 or 0)))
 	if b.hl then
 		b.hl:SetShown(b.active and b.hover and not own)
 	end

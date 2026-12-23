@@ -242,7 +242,7 @@ local function makeParts(row)
 	b:SetSize(U(B.w + 2 * B.hit), U(L.row.h))
 	b:SetPoint("RIGHT", row, "RIGHT", -U(Q.padR - B.hit), 0)
 	row.box = b
-	row.check, row.checkShade = K.SoftBox(b, B.w)
+	row.check, row.checkShade = ns.SoftBox(b, B.w)
 end
 
 -- Shows the parts for quest `q` (made on the first), or (nil) hides them; `isF`: the quest is the focused one.

@@ -62,6 +62,31 @@ function ns.PlaceRound(b, rel, x, y, w, h, r, flatL, flatR)
 	ns.ShadeRound(b)
 end
 
+-- Hangs the box on the frame it is on instead, `out` units past its edges, its corners' radius r: from then on it follows that
+-- frame's size by itself. For one colour all over (how high it is isn't known here).
+local CORNERS = { [1] = { "TOPLEFT", -1, 1 }, [3] = { "TOPRIGHT", 1, 1 }, [7] = { "BOTTOMLEFT", -1, -1 },
+	[9] = { "BOTTOMRIGHT", 1, -1 } }
+local SPANS = { [2] = { 1, "TOPRIGHT", 3, "BOTTOMLEFT" }, [4] = { 1, "BOTTOMLEFT", 7, "TOPRIGHT" },
+	[5] = { 1, "BOTTOMRIGHT", 9, "TOPLEFT" }, [6] = { 3, "BOTTOMLEFT", 9, "TOPRIGHT" }, [8] = { 7, "TOPRIGHT", 9, "BOTTOMLEFT" } }
+
+function ns.HangRound(b, out, r)
+	out, r = ns.U(out), ns.U(r)
+	for i, t in ipairs(b) do
+		local row, col = math.floor((i - 1) / 3) + 1, (i - 1) % 3 + 1
+		t:SetTexCoord(b.cut[col], b.cut[col + 1], b.cut[row], b.cut[row + 1])
+		local c, s = CORNERS[i], SPANS[i]
+		if c then
+			t:SetSize(r, r)
+			t:SetPoint(c[1], b.on, c[1], c[2] * out, c[3] * out)
+		else
+			t:SetPoint("TOPLEFT", b[s[1]], s[2], 0, 0)
+			t:SetPoint("BOTTOMRIGHT", b[s[3]], s[4], 0, 0)
+		end
+	end
+	b.shown, b.rows = true, { 0, 0, 1, 1 }
+	ns.ShadeRound(b)
+end
+
 function ns.HideRound(b)
 	if b and b.shown then
 		b.shown = nil

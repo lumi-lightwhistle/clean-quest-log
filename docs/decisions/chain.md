@@ -111,7 +111,7 @@ Superseded parts: `docs/history/decisions-archive.md`, The chain pane: the whole
 - Built: `Settings/Settings.lua` (db.autoChain, off; db.tipRightBack, account-wide), `UI/Frame/MapChain.lua`
   (ns.AutoOpenChain from ns.SelectQuest: a click, Up / Down, the menu, OpenQuest; the drawer's wish or the Chain tab;
   the chain line, the turn-in line and Back shut it for that quest only), `UI/Frame/SwapBar.lua` (the tick box, the
-  list rows' art, its right edge on the fold button's; the tip: Blizzard's GlowBoxTemplate, its arrow turned up, the
+  list's soft one since round 60, its right edge on the fold button's; the tip: Blizzard's GlowBoxTemplate, its arrow turned up, the
   yellow x; its x or a right-click on the quest's side puts it away for good, Back alone doesn't), Options › Quest
   chain › Auto-open chains. The map's chain button and its "No chain" state went (the page's chain line and the row
   menu open and shut the chain); "the quest page" went from the hint.

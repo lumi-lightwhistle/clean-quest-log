@@ -9,6 +9,7 @@ local C = ns.C
 local F = ns.F
 local Logic = ns.Logic
 local K = ns.ListKit
+local A = ns.HeadBox
 local U = ns.U
 
 ----------------------------------------
@@ -222,9 +223,9 @@ end
 -- the look did (`fresh`).
 local function paintSwitch(b, fresh)
 	local on = ns.ZoneFirst()
-	if K.PaintHeadSquare(b, on, fresh) then
+	if A.PaintSquare(b, on, fresh) then
 		K.PinArt(b.pin, on)
-		K.PaintHeadIcon(b, b.pin)
+		A.PaintIcon(b, b.pin)
 	end
 end
 
@@ -233,18 +234,14 @@ local function switchTip(b)
 		{ key = "Also", value = "Settings, Quest list" } })
 end
 
--- A child of the All tab, hung L.here.switchGap right of the Ready tab on the header's middle, before the sort button
--- (the user, 21 Dec 2026; ns.RenderToolbar leaves its room): it moves, fades and hides with the tabs (the search's well
--- slips and fades them: UI/Header/Search.lua) and is placed once.
+-- Hung on the sort button's left, once; it stays while the search is open (round 60, the user's pick "8").
 function ns.BuildHereSwitch()
-	local H, B = L.head, L.here.btn
-	local b = CreateFrame("Button", nil, F.all)
+	local b = CreateFrame("Button", nil, F.listCtl)
 	F.hereSwitch = b
-	b:SetPoint("TOPLEFT", F.ready, "TOPRIGHT", U(L.here.switchGap), -U(H.mid - H.ctl / 2))
-	K.HeadSquare(b)
-	b.pin = K.HerePin(b, B.pin)
-	b.pin:SetPoint("CENTER", b, "CENTER", 0, 0)
-	K.HoverHeadSquare(b, paintSwitch, switchTip)
+	b:SetPoint("RIGHT", F.sortButton, "LEFT", -U(L.listHead.foldGap), 0)
+	A.Square(b)
+	b.pin = K.HerePin(b, L.here.btn.pin)
+	A.Hover(b, paintSwitch, switchTip)
 	b:SetScript("OnClick", function(self)
 		ns.SetZoneFirst(not ns.ZoneFirst())
 		paintSwitch(self)

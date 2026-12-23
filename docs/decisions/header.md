@@ -33,27 +33,9 @@ Superseded parts: `docs/history/decisions-archive.md`, The test-and-fix pass (it
 All superseded (both went 14 Dec): `docs/history/decisions-archive.md`, under the same heading.
 
 ## Pane sizes and long titles (13 Dec 2026; the user's picks in the pane-size round, `..\CQL-session-prompts\23-pane-sizes\BUILD-PLAN.md`)
-- The search box at the narrow list (seen in game 13 Dec: "..." for a hint): the user's pick "Icon, opens on click",
-  then "Similar to the kind of methodology we've been doing with the clean quest tracker version of the search ... I'm
-  not saying exactly, but I'm saying to reference it." Built (`UI/Header/Search.lua`): a glass before the fold button;
-  clicking or focusing grows a well over the tabs in 0.2 s (the tabs fade), a lit gold line on the header's foot line
-  (bronze, the text too, while a filter rests after Enter or a click away), "Search quests" hint, "shown/total" and the
-  game's clear X. Leaving it empty or the X shuts it. Kept from before (unlike CQT): the first Esc clears the text, the
-  second leaves. The X now clears and shuts (it kept focus before). The box is still `CleanQuestLogSearchBox`.
-- The search moved to the header's left (13 Dec 2026), the user: "I think we should have the search icon on the
-  left-hand side. It should be bigger. It should be more high-quality search icon, kind of like what we have today in
-  the Clean Quest tracker. It should be vertically center aligned in there, and the tabs should then be on the
-  right-hand side. Whenever we search, then obviously the search then takes precedence, by doing a lovely smooth
-  animation over everything and becomes the de facto there, very much like how we do today in the Clean Quest
-  tracker." Mock https://claude.ai/artifact/45ZQqrwQiZQt4Nazenzqcw (`..\CQL-session-prompts\27-list-search\site`);
-  built from its recommended take without waiting for a pick (the user asked for the change): the glass is Clean
-  Quest Tracker's own `Search.tga` (copied byte for byte via `tools/art-src/`, as the cog), 18 in the 20 button, at the
-  tabs' old start (62.11, past the book's ring), on the header's centre line, the labels' colour; All | Ready end 3.3
-  before the fold button. Open: the well grows rightwards from the glass to the tabs' end over 0.25 s (the tracker's
-  smooth; was 0.2), ease-out; the tabs fade out by 87.5 % of the way and slip 14 right; the header behind goes dark
-  (the tracker's band, its panel colour at 0.93); the glass in the well stays put, gold while typing, bronze at rest.
-  The fold button stays outside the well (as the tracker's box stops short of its cog). Unchanged: filtering as you
-  type, the count, Enter, the X, the two-step Esc, the bronze rest. With the search box off, the tabs stay right.
+The search as a glass at the header's left that grows over the tabs (the user's words), its first looks: the archive, same
+heading. What stands: the glass leads the header on its centre line; the box is `CleanQuestLogSearchBox`; filtering as you type,
+"shown/total", Enter keeps the filter, the X clears and shuts, the first Esc clears and the second leaves, left empty it shuts.
 
 ## The list's rows, the breadcrumbs and the header's edges (14 Dec 2026)
 - The header is not "flush with the top" nor "on the right hand side ... make sure that our inner contents are flush
@@ -113,6 +95,24 @@ quest, etc." Before, a quest's page or a shut log kept it.
 - Up / Down picks the next match, then the search shuts as by its X.
 - Kept: All / Ready, folded zones, zone first, the two-step Esc; the search under a hidden UI (Alt+Z) and through a row
   menu's Track, Share and Abandon (no quest opened). OpenQuest always unfolds its quest's zone.
+
+## The header in the hand of its two newest buttons (round 60, 23 Dec 2026)
+The user: "bring some of this into the new style ... Namely the search bar button. The all tab, the ready tab ... brought in line
+with like how the other icons here are on it ... show my current zone first and sort the list ... how they're on and off ... I want
+the search to be like super smooth as well and be part of it whenever it's active"; "Also include this checkbox as well and bring it in
+line with our other checkboxes"; "Make sure for anything that should be center vertically aligned, make it so." Shown as 13
+pictures; picked: "Build 3, 8 and 12". Built (`UI/Header/HeadBox.lua`, `Toolbar.lua`, `Search.lua`; `L.head.tab`, `L.search`, `L.here.btn`):
+- **All and Ready (3)**: one dark well in two parts, 6 px before the pin; the chosen part lit as the pin and the sort button are, its
+  light weaker (0.12: at 0.3 it read as a gold wash). Two separate buttons looked like two switches. No wash, underline or rule.
+- **The search button**: a square as the two others; its glass and the field's X drawn by us in the sort icon's hand.
+- **Pressed**, new for all: dark, what is in it 1 px lower.
+- **The field (8)** grows from the glass up to the pin; the pin, the sort and the fold button stay in use. Gold while typing;
+  bronze once kept, the glass still gold; the count red when nothing matches. The header goes dark no more.
+- **Motion**: open 0.24 s, shut 0.18 s, the page slide's curve; only the right end moves, on whole pixels. All and Ready fade where
+  they stand, gone as the end reaches them. The words, count and X fade in 50 ms, the filter gone at once.
+- **Auto-open chains (12)**: the list's soft tick box, alight with the pointer anywhere on the row; words gold while on.
+- **Middles**: "Back", "or" and "Auto-open chains" stood 1.5 to 2 px high: 2 px lower (`L.mm.swap.drop`).
+- **Seen in game 23 Dec**: middles within 0.5 px; open 0.23 s, shut 0.18 s, a step every frame. Not seen: other looks, the list on the left.
 
 ## The world path as smooth arrows (22 Dec 2026, round 44 part 4)
 The approved playground (Iteration 8; link in `list.md`). `UI/Frame/MapPath.lua`, sizes `L.mm.path`, art `make_art.py`:
