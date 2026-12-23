@@ -218,29 +218,14 @@ end
 ----------------------------------------
 -- The list header's button: the map pin, lit gold while your zone goes first
 ----------------------------------------
--- Lit (on): the pin gold on a warm light, a gold line and a soft glow round it. Off: the map's untracked pin, dimmed, in
--- the tag's dark well; bright again under the pointer. Painted when that changed, or the look did (`fresh`).
+-- Lit (on): the pin gold; off: the map's untracked pin, dimmed; bright again under the pointer. Painted when that changed, or
+-- the look did (`fresh`).
 local function paintSwitch(b, fresh)
-	local on, B = ns.ZoneFirst(), L.here.btn
-	if not fresh and b.on == on and b.wasOver == b.over then
-		return
+	local on = ns.ZoneFirst()
+	if K.PaintHeadSquare(b, on, fresh) then
+		K.PinArt(b.pin, on)
+		K.PaintHeadIcon(b, b.pin)
 	end
-	b.on, b.wasOver = on, b.over
-	local off = not (on or b.over) and B.off
-	for _, t in ipairs(b.lights) do
-		t:SetShown(on)
-	end
-	for _, t in ipairs(b.well.fill) do
-		t:SetShown(not on)
-	end
-	local c = on and C.hereName or C.hereEdge
-	ns.ShadeRound(b.well.edge, function()
-		return c[1], c[2], c[3], on and 1 or B.edgeA
-	end)
-	K.PinArt(b.pin, on)
-	ns.TintGold(b.pin, off and off.dim or 1)
-	b.pin:SetDesaturation(C.art.gold and 1 or off and off.grey or 0)
-	b.lit:SetShown(b.over or false)
 end
 
 local function switchTip(b)
@@ -248,43 +233,18 @@ local function switchTip(b)
 		{ key = "Also", value = "Settings, Quest list" } })
 end
 
--- A child of the All tab, hung L.here.switchGap right of the Ready tab on the header's middle, before the fold button
+-- A child of the All tab, hung L.here.switchGap right of the Ready tab on the header's middle, before the sort button
 -- (the user, 21 Dec 2026; ns.RenderToolbar leaves its room): it moves, fades and hides with the tabs (the search's well
 -- slips and fades them: UI/Header/Search.lua) and is placed once.
 function ns.BuildHereSwitch()
 	local H, B = L.head, L.here.btn
 	local b = CreateFrame("Button", nil, F.all)
 	F.hereSwitch = b
-	b:SetSize(U(H.ctl), U(H.ctl))
 	b:SetPoint("TOPLEFT", F.ready, "TOPRIGHT", U(L.here.switchGap), -U(H.mid - H.ctl / 2))
-	b.well = K.HereWell(b)
-	K.PlaceHereWell(b.well, H.ctl, H.ctl, B.round)
-	-- the button's own shape (BadgePill's corners: a quarter of it), a texture on it `size` wide
-	local function art(name, sub, size, layer)
-		local t = b:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
-		ns.Media(t, name)
-		t:SetSize(U(size), U(size))
-		t:SetPoint("CENTER", b, "CENTER", 0, 0)
-		return t
-	end
-	b.lights = { art("HereGlow", 1, B.glow), art("BadgePill", 2, H.ctl), art("HereLight", 3, H.ctl) }
-	ns.PaintVertex(b.lights[1], C.hereName, B.glowA)
-	ns.PaintVertex(b.lights[2], C.hereLit)
-	ns.PaintVertex(b.lights[3], C.hereName, B.light)
-	b.lit = art("BadgePill", 7, H.ctl, "ARTWORK") -- the hover's light, the search glass's
-	ns.PaintVertex(b.lit, C.searchHover, L.pageHead.map.hover[2])
+	K.HeadSquare(b)
 	b.pin = K.HerePin(b, B.pin)
 	b.pin:SetPoint("CENTER", b, "CENTER", 0, 0)
-	b:SetScript("OnEnter", function(self)
-		self.over = true
-		paintSwitch(self)
-		switchTip(self)
-	end)
-	b:SetScript("OnLeave", function(self)
-		self.over = nil
-		paintSwitch(self)
-		GameTooltip:Hide()
-	end)
+	K.HoverHeadSquare(b, paintSwitch, switchTip)
 	b:SetScript("OnClick", function(self)
 		ns.SetZoneFirst(not ns.ZoneFirst())
 		paintSwitch(self)

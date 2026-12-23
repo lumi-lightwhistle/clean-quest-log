@@ -74,6 +74,9 @@ local STEPS = {
 		fire = function()
 			WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
 		end } },
+	GLOBAL_MOUSE_DOWN = { { title = "GLOBAL_MOUSE_DOWN (a press: the docked map's click, the sort panel, round 54)", fire = function()
+		WOW.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+	end } },
 	QUEST_WATCH_LIST_CHANGED = { { title = "QUEST_WATCH_LIST_CHANGED 3509 (tracked)", fire = function()
 		C_QuestLog.AddQuestWatch(3509)
 		WOW.Fire("QUEST_WATCH_LIST_CHANGED", 3509, true)

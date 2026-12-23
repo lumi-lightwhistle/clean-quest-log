@@ -13,7 +13,7 @@ rings (one look for every ping: the user's picks, 23 Dec 2026, docs/decisions/ma
 - L187 the pointer's light: it waits, holds, takes the next once it rests; a passing pointer changes nothing
 - L219 one light to the next: as dark all the way where neither is clear; the last one's marks gone before the new one's are whole
 
-### tests/test_select.lua (820 lines, 29 tests)
+### tests/test_select.lua (822 lines, 29 tests)
 select: Up / Down, the picked row revealed, row and header clicks, the wheel, OpenQuest true / false (its zone opened), and the search dropped as the log shuts,
   a quest opens or Back is taken (22 Dec 2026).
 - L49 Up and Down step through quest rows, skipping headers, and stop at the ends
@@ -38,13 +38,13 @@ select: Up / Down, the picked row revealed, row and header clicks, the wheel, Op
 - L486 search: the list goes to the top; clearing it reveals the selection
 - L497 draw order: every row and the thumb's area sit above the list art after ApplyLevels
 - L508 the list header's tabs: Ready selects the first ready quest when the selected one isn't; All shows all again
-- L548 the list header's row: the search glass, then All, a rule, Ready, the zone switch, the fold button at the right end
-- L633 right-click on a quest row: the game's menu for that quest; Track flips; Abandon opens our popup
-- L662 Track at the game's watch limit: nothing added and the game's own red line
-- L686 right-click on a zone header: this zone, then Collapse all / Expand all (greyed when nothing to do)
-- L710 Show on map selects the quest; Show quest chain also opens its chain
-- L739 Link in chat; the chat-link click links with the chat box open; a shift-click only tracks
-- L792 Share quest in a quest row's menu shares that row's quest, not the selected one; greyed in combat
+- L548 the list header's row: the search glass, then All, a rule, Ready, the zone switch, the sort button, the fold button at the right end
+- L635 right-click on a quest row: the game's menu for that quest; Track flips; Abandon opens our popup
+- L664 Track at the game's watch limit: nothing added and the game's own red line
+- L688 right-click on a zone header: this zone, then Collapse all / Expand all (greyed when nothing to do)
+- L712 Show on map selects the quest; Show quest chain also opens its chain
+- L741 Link in chat; the chat-link click links with the chat box open; a shift-click only tracks
+- L794 Share quest in a quest row's menu shares that row's quest, not the selected one; greyed in combat
 
 ### tests/test_snapshot.lua (119 lines, 7 tests)
 snapshot: grouping, ready, counts, ready XP, tag / elite, goal text; the /cql check <questID> membership report with the stub's header collapsed and expanded,
@@ -56,6 +56,21 @@ snapshot: grouping, ready, counts, ready XP, tag / elite, goal text; the /cql ch
 - L89 membership report, header collapsed, quests still listed
 - L99 membership report, header collapsed and hiding its quests
 - L110 membership report, XP read through the selection
+
+### tests/test_sort.lua (358 lines, 11 tests)
+sort (round 54, the user's picks 23 Dec 2026: button 1 and panel "6B"; docs/decisions/list-sort.md): the quest list sorted the player's way. Out of the box it
+  is the game's order, to the row; your order of the groups, hardest first and the ready quests at the top or bottom each work alone and...
+- L87 out of the box: the game's order, to the row; nothing sorted
+- L95 a saved order: every group once, else the one they start in; one moved, the ones between close up
+- L114 my order: zones (a class with them), dungeons, raids, battlegrounds; each group as the game has it; saved
+- L126 the quests in each zone: hardest first, alike ones as they were; the ready ones top or bottom; both together
+- L140 your zone first stays first over your own order; Ready and a search are sorted too
+- L156 the button: between the pin and the fold button, as big; lit while the list is sorted; a right-click puts it back
+- L214 the panel: a click opens it under the button, the round ticks on the picks; picking keeps it open, the list follows
+- L252 the panel shuts on a press elsewhere, on its button, and as the list goes; not on a press on it
+- L275 dragging a group: the list follows as it passes each place; it picks my order; let go, it settles there
+- L319 a drag ends when the button is up, or the panel goes, though the game never says so
+- L342 Settings > Quest list has the same three; the panel, the button and they keep step; Reset to defaults clears them
 
 ### tests/test_spoken.lua (173 lines, 7 tests)
 spoken: Read aloud (PLAN.md 4.6): Spoken's round Play button beside the title, shown only when Spoken is loaded and has audio for the quest, at the mock's box
@@ -105,27 +120,3 @@ swapmotion (the open-back round, 15 Dec 2026; CQL-session-prompts/35-open-back):
 - L365 the press: a redraw keeps it as it is; the window hiding mid-press drops it
 - L393 the press from a child of the page (the chain header): shown; the child hidden mid-hold gives it back
 - L412 the press and the party pill: let go where it began, the click follows; anywhere else, given back
-
-### tests/test_textures.lua (734 lines, 20 tests)
-textures (the textures round, docs/decisions/panel-texture.md): what each part of the window wears: the rules (Core/TextureRules.lua, UI/List/HeadRules.lua),
-  the drawing (UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua, UI/List/HeadMap.lua, the choices' box in UI/Page/PageSlots.lua) and...
-- L96 everyone starts with the user's own picks of 23 Dec 2026, an odd save too; round 45's textures are dropped from a save
-- L120 every choice a part offers is one it saves, and only those; every slider keeps to its ends
-- L155 the cobwebs keep a finish and a shade of their own: flat and pale to begin with, and the scrolls' as they were
-- L179 a texture's colours in every look: what is cut in darker than its panel, what stands out lighter
-- L197 the art at a foot: pressed i
-- L224 Collections, Deep book and Smooth: each on its own panel, no other changed; every picture shipped
-- L261 anything picked while the window is open draws as a fresh session in it has it
-- L305 a slice drawn over the rows shows the very art of the panel under it, clear toward the rows
-- L340 the rewards' plate, hidden, stays hidden when another texture is picked, and has it when it is back
-- L358 the list's foot: whole under a short list; under a long one its light parts quieter, its dark ones as they were
-- L375 the chain's foot is its own: nothing to begin wit
-- L425 a slice of a map: where it was picked to lie, else the map's middle; always inside the map
-- L445 a zone's heading wears its own map, one with none the thin line; Thin line gives every one its line back
-- L469 a row that was a heading keeps no map as a quest; more of a map explored is drawn at once
-- L494 the title bar: its own stone over the metal, or Plain: none; the path's row, one stone under every piece of it
-- L531 the reward choice box: 100% is exactly as it was, 0% nothing, more is stronger and never past whole
-- L616 Settings: each part by name or on the picture of the lo
-- L650 Settings: a picture clicked is on that part of the log at once, and named beside it; the others as they were
-- L686 Settings: pointing at a part, its choices or its sliders edges it on the log, with no tint over the shade it shows
-- L715 Settings: every picture's name fits it; the log's picture turns with the list's side

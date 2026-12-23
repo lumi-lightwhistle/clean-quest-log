@@ -52,3 +52,19 @@ L.softBox = { art = 4 / 3, glow = 47 / 25, edgeA = 0.38, hotA = 0.95, glowA = 0.
 ----------------------------------------
 -- Under the pointer (`hot`), the picked quest's (`pick`), while Swap's press holds it (`press`); `zone`: a heading's white.
 L.rowLight = { hot = { 0.225, 0.126 }, pick = { 0.101, 0.057 }, press = { 0.34, 0.2 }, zone = { 0.07, 0.07 } }
+
+----------------------------------------
+-- The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua, SortPanel.lua)
+----------------------------------------
+-- `icon`: the button's drawing, as big as the button. `raise`: the panel's frame level over the header's. The panel is the game's own menu (its "MenuStyle1"): `inset` round its
+-- rows, `row` and `line` (a divider) high, its ground `ground` past it, a round `tick.w` wide `tick.x` in and the words
+-- `tick.gap` after it; `w` wide, `down` under the button, its right end `out` past the fold button's.
+-- strips: the groups to drag, in `room` high, the first `top` down it, each `h` high and `step` under the last: a heading's own
+-- picture `hang` further left (its arrow's room), its icon `icon` in from its end; the dots `grip.x` in; `off`: how strong and
+-- how grey while the game's order is picked; `lift`: the held one's shift and the shadow round it, `over` levels up;
+-- `slip`: how far the pointer moves before a pressed one is picked up.
+L.sort = { icon = px(36), raise = 30, w = px(352), out = px(2), down = px(9), inset = { x = 8, top = 8, foot = 15 }, row = 20, line = 13,
+	ground = { x = 10, y = 3 }, tick = { w = 18, x = -3, gap = 1 }, font = TY.body,
+	strips = { over = 12, slip = px(4), room = px(196), top = px(8), step = px(47), h = px(42), hang = px(28), icon = 14,
+		grip = { x = px(13), w = px(14), h = px(24), a = 0.55, hot = 0.95 }, off = { a = 0.45, grey = 0.6 },
+		lift = { x = px(14), y = px(7), shade = px(20), a = 0.75 } } }

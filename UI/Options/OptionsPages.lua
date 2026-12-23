@@ -96,6 +96,12 @@ ns.OPTION_PAGES = {
 				light = "list", gate = function()
 					return ns.ZoneFirst()
 				end, needs = "Turn on Show my current zone first to use this" }, ns.ZoneHold, ns.SetZoneHold),
+			with({ kind = "choice", label = "Zones and dungeons", note = "Drag yours from the sort button",
+				light = "list", o = { { "game", "The game's order" }, { "mine", "My order" } } }, ns.SortGroups, ns.SetSortGroups),
+			with({ kind = "choice", label = "Quests in each zone", note = "By level", light = "list",
+				o = { { "easy", "Easiest first" }, { "hard", "Hardest first" } } }, ns.SortQuests, ns.SetSortQuests),
+			with({ kind = "choice", label = "Ready quests", note = "Where they go in each zone", light = "list",
+				o = { { "mixed", "Mixed in" }, { "top", "Top" }, { "bottom", "Bottom" } } }, ns.SortReady, ns.SetSortReady),
 		} },
 	} },
 	{ name = "Quest page", note = "The quest you picked", group = "parts", groups = {

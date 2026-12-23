@@ -1,6 +1,6 @@
 -- Clean Quest Log: your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.md): the raised card its
 -- block lies on (the game's smooth Collections stone, a soft shadow, one thin light round its edge), "You are here" on its
--- headings, the game's gold map pin, and the small dark well the header's button is drawn in, all in the look's colours.
+-- headings, the game's gold map pin, and the small dark well the header's square buttons are drawn in, all in the look's colours.
 -- ListHere.lua places the card and makes the button, ListPane.lua fills the rows. Sizes: L.here. The art: Media/Here* and
 -- Card* (tools/make_art.py).
 local _, ns = ...
@@ -54,6 +54,72 @@ function K.PlaceHereWell(well, w, h, round)
 		ns.PlaceRound(b, nil, -m, -m, w + 2 * m, h + 2 * m, 6 * m)
 	end
 	ns.Place(well.lip, well.fill.on, round, h, w - 2 * round, L.here.lip)
+end
+
+----------------------------------------
+-- The header's square buttons: your zone's pin (ListHere.lua) and the sort button (ListSort.lua)
+----------------------------------------
+-- Button b as a head.ctl square: the well, what lights it, the hover's light (the search glass's) over all.
+function K.HeadSquare(b)
+	local H, B = L.head, L.here.btn
+	b:SetSize(U(H.ctl), U(H.ctl))
+	b.well = K.HereWell(b)
+	K.PlaceHereWell(b.well, H.ctl, H.ctl, B.round)
+	-- the button's own shape (BadgePill's corners: a quarter of it), a texture on it `size` wide
+	local function art(name, sub, size, layer)
+		local t = b:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
+		ns.Media(t, name)
+		t:SetSize(U(size), U(size))
+		t:SetPoint("CENTER", b, "CENTER", 0, 0)
+		return t
+	end
+	b.lights = { art("HereGlow", 1, B.glow), art("BadgePill", 2, H.ctl), art("HereLight", 3, H.ctl) }
+	ns.PaintVertex(b.lights[1], C.hereName, B.glowA)
+	ns.PaintVertex(b.lights[2], C.hereLit)
+	ns.PaintVertex(b.lights[3], C.hereName, B.light)
+	b.lit = art("BadgePill", 7, H.ctl, "ARTWORK")
+	ns.PaintVertex(b.lit, C.searchHover, L.pageHead.map.hover[2])
+end
+
+-- Lit (on): a warm light, a gold line and a soft glow round it; off: the tag's dark well. False when it already is so (its
+-- icon too, then: K.PaintHeadIcon), unless `fresh`.
+function K.PaintHeadSquare(b, on, fresh)
+	if not fresh and b.on == on and b.wasOver == b.over then
+		return false
+	end
+	b.on, b.wasOver = on, b.over
+	for _, t in ipairs(b.lights) do
+		t:SetShown(on)
+	end
+	for _, t in ipairs(b.well.fill) do
+		t:SetShown(not on)
+	end
+	local c = on and C.hereName or C.hereEdge
+	ns.ShadeRound(b.well.edge, function()
+		return c[1], c[2], c[3], on and 1 or L.here.btn.edgeA
+	end)
+	b.lit:SetShown(b.over or false)
+	return true
+end
+
+-- Its gold icon: whole while lit or under the pointer, else greyer and dimmer.
+function K.PaintHeadIcon(b, icon)
+	local off = not (b.on or b.over) and L.here.btn.off
+	ns.TintGold(icon, off and off.dim or 1)
+	icon:SetDesaturation(C.art.gold and 1 or off and off.grey or 0)
+end
+
+function K.HoverHeadSquare(b, paint, tip)
+	b:SetScript("OnEnter", function(self)
+		self.over = true
+		paint(self)
+		tip(self)
+	end)
+	b:SetScript("OnLeave", function(self)
+		self.over = nil
+		paint(self)
+		GameTooltip:Hide()
+	end)
 end
 
 ----------------------------------------

@@ -510,15 +510,15 @@ T.test("stickied at top, off: no panel; your zone is the list's first block, its
 	T.ok(T.SettingRow(ns, "Stickied at top").spec.gate() == false, "greyed while your zone isn't first")
 end)
 
-T.test("the header's button: the map pin between Ready and the fold button; a click turns your zone first off and on",
+T.test("the header's button: the map pin between Ready and the sort button; a click turns your zone first off and on",
 	function()
 	local ns = open(UNGORO)
 	local F = ns.F
 	local b = F.hereSwitch
 	T.ok(b and b:IsShown(), "shown")
-	local sw, rd, fold = T.box(ns, b), T.box(ns, F.ready), T.box(ns, F.fold)
+	local sw, rd, sort = T.box(ns, b), T.box(ns, F.ready), T.box(ns, F.sortButton)
 	T.near(sw.x - (rd.x + rd.w), ns.Layout.here.switchGap, 0.01, "right of the Ready tab")
-	T.near(fold.x - (sw.x + sw.w), ns.Layout.listHead.foldGap, 0.01, "left of the fold button")
+	T.near(sort.x - (sw.x + sw.w), ns.Layout.listHead.foldGap, 0.01, "left of the sort button (round 54)")
 	local function lit(want, msg)
 		for _, t in ipairs(b.lights) do
 			T.eq(t:IsShown(), want, msg)

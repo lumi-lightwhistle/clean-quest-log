@@ -43,7 +43,7 @@ here (round 41, the user's picks 21 Dec 2026; docs/decisions/zone-first.md): the
 - L418 a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it
 - L447 the settings: both on by default, one turned off by hand kept; off, the log's order; on again, at once
 - L469 stickied at top, off: no panel; your zone is the list's first block, its card scrolls with it
-- L513 the header's button: the map pin between Ready and the fold button; a click turns your zone first off and on
+- L513 the header's button: the map pin between Ready and the sort button; a click turns your zone first off and on
 
 ### tests/test_heremap.lua (233 lines, 7 tests)
 heremap (rounds 46 and 53, the user's picks "4" and "5b", 23 Dec 2026, docs/decisions/zone-first.md): your zone's card with its heading's picture carried on

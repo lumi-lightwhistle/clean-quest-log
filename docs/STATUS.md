@@ -13,7 +13,7 @@ Hand-over: 3 KB, lines of 160 at most. Updated 23 Dec.
 
 ## Bloat guards (bb64276): workflow.md "Keeping it lean". Open rounds: `29-map-mode`, `38-dividers`, `43-links-reimagined`,
   `45-panel-texture`, `46-textures-explore`, `47-pinned-zone`, `48-textures-settings`, `49-chain-header`,
-  `50-list-spacing`, `51-heading-slices`, `54-list-sort`
+  `50-list-spacing`, `51-heading-slices`
 
 ## 21 Dec, the user's asks: all built, in game, committed
 - fd3d945 page footer; f812a9d fixes.
@@ -42,4 +42,5 @@ Hand-over: 3 KB, lines of 160 at most. Updated 23 Dec.
 - Closed in combat (`decisions/map-view.md`): in game 22 Dec, X and L in the user's fight. Not there: `/cql` and "!" in a
   fight, a locked map.
 - Round 52 (`map-light.md`): in game. 53 (`zone-first.md`): in game, the user: "it's done".
+- 54 (`list-sort.md`): in game
 - The user's review of Map mode. Push when asked.

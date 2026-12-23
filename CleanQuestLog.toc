@@ -38,6 +38,7 @@ Settings\Settings.lua
 Settings\MapChoice.lua
 Settings\Looks.lua
 Settings\Textures.lua
+Settings\Sorting.lua
 Settings\Ideas.lua
 Data\Snapshot.lua
 Data\SnapshotLive.lua
@@ -92,6 +93,7 @@ UI\Header\TitleBar.lua
 UI\Header\Search.lua
 UI\Header\Toolbar.lua
 UI\List\ListRules.lua
+UI\List\SortRules.lua
 UI\List\ListPane.lua
 UI\List\ListRows.lua
 UI\List\RowArt.lua
@@ -101,6 +103,8 @@ UI\List\HeadMap.lua
 UI\List\HereArt.lua
 UI\List\HereMap.lua
 UI\List\ListHere.lua
+UI\List\ListSort.lua
+UI\List\SortPanel.lua
 UI\List\RowInput.lua
 UI\List\RowFocus.lua
 UI\List\RowParty.lua

@@ -206,6 +206,7 @@ local function buildListHead()
 	end
 	ns.BuildSearch(ctl)
 	ns.BuildHereSwitch() -- your zone first's switch, after the Ready tab (UI/List/ListHere.lua)
+	ns.BuildSortButton() -- then the sort button (UI/List/ListSort.lua)
 	-- The fold button: shuts every zone, or opens them all when any is shut (Logic.ToggleAll).
 	local fold = ns.RedSquare(ctl, { w = L.head.ctl, h = L.head.ctl, glyph = L.head.glyph }, "GlyphMinus")
 	F.fold = fold
@@ -252,7 +253,7 @@ end
 
 -- The list's header for the current model and filter; allOn (from Logic.Rows): every zone shown is open, so the
 -- fold button shows minus, else plus. The glass leads at L.listHead.tabX; the tabs, then your zone first's switch
--- (UI/List/ListHere.lua, L.here.switchGap after Ready), end foldGap before the fold button, which sits under the close
+-- (UI/List/ListHere.lua, L.here.switchGap after Ready) and the sort button, foldGap apart and before the fold button, which sits under the close
 -- box when the header reaches it (Layout listHead).
 -- The fold button's size and left from the header's left: under the close box, its face's size and right edge; else
 -- head.ctl, endGap from the end. Its right edge is the header's end (the page's Back bar ends there too, SwapBar.lua).
@@ -283,7 +284,7 @@ function ns.RenderToolbar(allOn)
 	end
 	local allW = setTab(F.all, not ready, M and (M.count .. "/" .. M.max) or "0/0")
 	local readyW = setTab(F.ready, ready, tostring(M and M.readyN or 0))
-	local x = right - LH.foldGap - H.ctl - L.here.switchGap - readyW - H.divider.w - allW
+	local x = right - 2 * (LH.foldGap + H.ctl) - L.here.switchGap - readyW - H.divider.w - allW
 	F.listTabsX = { all = x, divider = x + allW, ready = x + allW + H.divider.w }
 	ns.PlaceListTabs()
 	-- The search: the glass at the left, its well from there to the tabs' end while open.
@@ -292,4 +293,5 @@ function ns.RenderToolbar(allOn)
 	F.searchBtn:SetShown(not ns.SearchOpen())
 	ns.PlaceSearch()
 	ns.PaintHereSwitch()
+	ns.PaintSortButton()
 end

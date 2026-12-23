@@ -291,8 +291,8 @@ T.test("Search: a glass at the header's left that grows into a well over the tab
 	local fold, g, rd = box(ns, F.fold), box(ns, F.searchBtn), box(ns, F.ready)
 	T.near(g.x, L.listHead.tabX, 0.01, "the glass at the header's left")
 	T.near(g.w, L.head.ctl, 0.01)
-	T.near(rd.x + rd.w, fold.x - L.listHead.foldGap - L.head.ctl - L.here.switchGap, 0.01,
-		"the tabs end before your zone's switch and the fold button")
+	T.near(rd.x + rd.w, fold.x - 2 * (L.listHead.foldGap + L.head.ctl) - L.here.switchGap, 0.01,
+		"the tabs end before your zone's switch, the sort button and the fold button")
 	T.ok(not F.searchWell:IsShown() and F.all:IsShown() and F.ready:IsShown(), "shut: the tabs, no well")
 	T.ok(not F.searchBand:IsShown(), "no band")
 	-- the glass clicked: the well grows from it over the tabs, which fade and slip right; focus in the box

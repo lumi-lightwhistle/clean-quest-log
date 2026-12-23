@@ -74,6 +74,8 @@ ns.C = {
 	hereCard = { 1, 0.88, 0.68 },
 	hereLit = hex("15120c"),
 	hereBright = 1.15,
+	-- The six dots a group in the sort panel is dragged by (UI/List/SortPanel.lua)
+	grip = hex("dbc799"),
 	lightBright = 1.25,
 
 ----------------------------------------

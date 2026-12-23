@@ -299,7 +299,7 @@ function ns.RenderList(reveal)
 	if not M then
 		return
 	end
-	local rows, allOn, held = Logic.Rows(M, ns.S, ns.cdb.closed, ns.Here())
+	local rows, allOn, held = Logic.Rows(M, ns.S, ns.cdb.closed, ns.Here(), ns.Sorting())
 	ns.rows = rows
 	K.pixel = ns.XPPixel() -- the headings' lines (K.FitRule)
 	K.Hold(rows, held)

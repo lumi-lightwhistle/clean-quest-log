@@ -510,7 +510,7 @@ def lua_block(code, opener):
 
 def saved_keys():
     """(keys, writes, accessors): the db / cdb fields Settings/Settings.lua stores a value in (a line that only clears
-    one doesn't count), with its PICKS and NUMS fields and Settings/Textures.lua's; the (file, line) of each key's
+    one doesn't count), with its PICKS and NUMS fields and those of Settings/Textures.lua and Sorting.lua; the (file, line) of each key's
     writes; and the getter a PICKS or NUMS field is read through ("ns.Name" or a local's name)."""
     src = Source(ROOT / "Settings" / "Settings.lua")
     keys, writes, accessors = {}, {}, {}
@@ -522,7 +522,7 @@ def saved_keys():
             writes.setdefault(key, set()).add((src.rel, line))
             if not clears:
                 keys.setdefault(key, (src.rel, line))
-    for src in (src, Source(ROOT / "Settings" / "Textures.lua")):
+    for src in (src, Source(ROOT / "Settings" / "Textures.lua"), Source(ROOT / "Settings" / "Sorting.lua")):
         for opener in ("local PICKS = {", "ns.NUMS = {", "local NUMS = {"):
             for key in lua_block(src.code, opener):
                 keys.setdefault(key, (src.rel, src.line(src.code.find(opener))))

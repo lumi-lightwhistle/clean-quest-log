@@ -117,10 +117,20 @@ local function across(t, c, dim, a0, a1)
 	end
 end
 
+-- A colour with m.washed of it gone to grey (K.WashMap).
+local function washed(m, c)
+	local k, r, g, b = m.washed or 0, c[1], c[2], c[3]
+	if k == 0 then
+		return c
+	end
+	local grey = (r + g + b) / 3
+	return { r + (grey - r) * k, g + (grey - g) * k, b + (grey - b) * k }
+end
+
 -- The map's own light: `dim`, brighter under the pointer; a dungeon's stone and painting each in their own.
 local function tint(m)
 	for _, p in ipairs(m.maps) do
-		across(p[1], p[4] or C.white, m.dim * (m.hot and C.lightBright or 1), p[2], p[3])
+		across(p[1], washed(m, p[4] or C.white), m.dim * (m.hot and C.lightBright or 1), p[2], p[3])
 	end
 end
 
@@ -233,7 +243,7 @@ end
 local function tintLines(m)
 	local c = m.kind and L.headPlace.line[m.kind] or C.zoneRule
 	for _, p in ipairs(m.lines) do
-		across(p[1], c, 1, p[2], p[3])
+		across(p[1], washed(m, c), 1, p[2], p[3])
 	end
 end
 
@@ -287,8 +297,8 @@ function K.FillMap(row, r)
 	local m, p, cut, w, mine = row.map, nil, nil, nil, r and r.here and true or false
 	if r and (row.heads or ns.Tex("heads", "look")) == "map" then -- row.heads: a settings picture's own
 		-- to the list's sides; your zone's to its card's
-		w = mine and L.list.w - 2 * L.here.card.pad or L.ls.w
-		p = ns.HeadPlace(r.zone)
+		w = mine and L.list.w - 2 * L.here.card.pad or r.w or L.ls.w
+		p = r.place or ns.HeadPlace(r.zone) -- r.place, r.w: a group's in the sort panel (SortPanel.lua)
 		cut = p and (p.pic or slice(p, w, r))
 	end
 	local kind = cut and p.k or nil
@@ -338,6 +348,23 @@ function K.LightMap(row, hot)
 		if m.cut then
 			tint(m)
 			K.LightDown(m.r, hot)
+		end
+	end
+end
+
+-- The heading's picture, lines and icon with `share` of their colour gone (0: none): a group in the sort panel not in use
+-- (SortPanel.lua).
+function K.WashMap(row, share)
+	local m = row.map
+	if m and (m.washed or 0) ~= share then
+		m.washed = share
+		tint(m)
+		tintLines(m)
+		for _, t in ipairs(m.pool) do
+			t:SetDesaturation(max(share, t.grey))
+		end
+		if row.placeIcon then
+			row.placeIcon:SetDesaturation(share)
 		end
 	end
 end

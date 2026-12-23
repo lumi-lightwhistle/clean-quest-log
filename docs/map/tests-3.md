@@ -19,11 +19,11 @@ combatclose: the log closed in a fight (the user, 22 Dec 2026: "Closes fully", d
 - L331 our open's map arriving in a fight after the window shut again: never in view, shut when it ends
 - L356 opened in a fight and closed in it, the map never joined: the window alone comes and goes
 
-### tests/test_cover.lua (460 lines, 2 tests)
+### tests/test_cover.lua (464 lines, 2 tests)
 cover: every pair of values of every setting (the picks and sliders of Settings/, each idea on or off, Questie there or not) in a few rows that
   tools/make_cover.py writes below; each row goes through one session as a user would: open, another quest, the game's events, the wheel, a search, a...
-- L405 [built] ("settings cover
-- L420 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
+- L409 [built] ("settings cover
+- L424 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
 
 ### tests/test_details.lua (800 lines, 28 tests)
 details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the
@@ -57,10 +57,10 @@ details: the page's text and rewards are final (cached) only when confirmed, nam
 - L774 money text: the client's coin string, else the plain fallback
 - L787 a goal that only repeats the objective sentence is left out; counted goals stay
 
-### tests/test_dispatch.lua (247 lines, 1 tests)
+### tests/test_dispatch.lua (250 lines, 1 tests)
 dispatch: what each event with more than one handler does, in order (docs/history/RESTRUCTURE-PLAN.md 5.1). The add-on loads with every ns.On registration
   recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and...
-- L222 each event with more than one handler: the calls, in order, as recorded at R2
+- L225 each event with more than one handler: the calls, in order, as recorded at R2
 
 ### tests/test_errors.lua (710 lines, 31 tests)
 errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.CallOut): an error costs only the step it happens in. It is kept (the last 8, the

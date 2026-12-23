@@ -21,12 +21,12 @@ Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/m
 `ns.OpenSearch`. Suites layout, list, select, theme. In game: `/cql check` "list header", "cog".
 Decisions: `docs/decisions/header.md`.
 
-**List**: rows, selection, search, Ready, row menu. `UI/List/ListRules.lua` (pure), `ListPane.lua`,
-`ListRows.lua`, `RowArt.lua`, `ListHere.lua`, `HereArt.lua`, `HereMap.lua` (your zone), `RowInput.lua`, `RowFocus.lua`, `RowParty.lua`,
-`Selection.lua`, `RowMenu.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.SetSearch`,
+**List**: rows, search, row menu. `UI/List/ListRules.lua`, `SortRules.lua` (pure), `ListPane.lua`,
+`ListRows.lua`, `Row*.lua`, `ListHere.lua`, `HereArt.lua`, `HereMap.lua` (your zone), `ListSort.lua`, `SortPanel.lua`,
+`Selection.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.SetSearch`,
 `ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.listPos`, `S.flt`,
-`cdb.closed`. Suites list, select, looks, focus, live. In game: Up / Down; fold; row menu; focus;
-party pill (`Party.fake`). Decisions: `docs/decisions/list.md`, `docs/decisions/party.md`.
+`cdb.closed`. Suites list, sort, select, looks, focus, live. In game: Up / Down; fold; sort; row menu; focus;
+party pill (`Party.fake`). Decisions: `docs/decisions/list.md`, `docs/decisions/list-sort.md`, `docs/decisions/party.md`.
 
 **Page**: the chain's header, title, level line, goals, turn-in, text, rewards, ink rules, drop cap, Read aloud; a chain step.
 `UI/Page/PageRules.lua` (pure), `PagePane.lua`, `PageRender.lua`, `PageBlocks.lua`, `PageGoals.lua`, `PageRewards[Pin].lua`,

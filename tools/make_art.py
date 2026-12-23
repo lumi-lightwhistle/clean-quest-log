@@ -33,6 +33,9 @@ Sources:
 - Foot*.tga (the art at a panel's foot) are drawn by tools/foot_art.py: strokes traced over the game's own scrolls and corners.
 - SoftBox*, SoftTick, FoldArrow (the list's box and arrow), Here*, Card* (your zone's tag, button and card) and PathArrow, PathLine, PathShade (the path over the map) are
   computed here (round 44 part 4, docs/decisions/list.md, header.md).
+- SortIcon.tga (the list header's sort button: an arrow and three lines in the map pin's gold) is drawn by us (tools/art-src/
+  sort_arrow.png, 4x its 36 px); GripDots (the six dots its panel's groups are dragged by) is computed here (round 54,
+  docs/decisions/list-sort.md).
 - ShadeRamp and MapRing (the map highlight) are computed here (round 44 part 5, docs/decisions/map-light.md).
 - MapAskQuestie, MapAskBlizzard and MapAskBoth.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
@@ -666,6 +669,16 @@ def here_lit(part, n=64):
     return white((d <= 0) * (1 - out * 5.0 / 6.0))
 
 
+def grip_dots():
+    """The dots a group in the sort panel is dragged by, two by three (white; 14 x 24 px, twice that here)."""
+    x, y = ss_grid(14.0, 24.0, 28, 48)
+    a = np.zeros_like(x)
+    for cx in (3.5, 10.5):
+        for cy in (4.5, 12.0, 19.5):
+            a = np.maximum(a, ((x - cx) ** 2 + (y - cy) ** 2 <= 2.1 ** 2).astype(np.float64))
+    return white(a)
+
+
 def here_card(part, n=64):
     """The card your zone lies on, 9 px corners: "rim" (the light round its edge, just inside it, white: a line 2 of 64
     across, its corners 18; cut in nine at 27 and drawn at half its size, a screen pixel) or "shade" (its shadow, black: 5 px
@@ -974,6 +987,8 @@ TEXTURES = {
     "HereEdge": (lambda: here_well("edge"), 64, 64),
     "HereLight": (lambda: here_lit("light"), 64, 64),
     "HereGlow": (lambda: here_lit("glow"), 64, 64),
+    "SortIcon": (lambda: down(shot("sort_arrow"), 2), 72, 72),
+    "GripDots": (grip_dots, 28, 48),
     "CardRim": (lambda: here_card("rim"), 64, 64),
     "CardShade": (lambda: here_card("shade"), 64, 64),
     "CardCornerTop": (lambda: card_corner(False), 32, 32),

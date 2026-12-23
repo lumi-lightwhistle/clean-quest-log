@@ -66,13 +66,15 @@ end
 -- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text }; a row of your
 -- zone's block has here = true, and its heading with nothing to list empty = true and no count), allOn (every zone shown is
 -- open: the fold button shows minus) and held (how many rows at the top are your zone's block: the panel, ListHere.lua).
-function Logic.Rows(M, S, closed, here)
+-- sort (nil: the game's order): how the player sorts it, { groups, kind, hard, ready } (SortRules.lua); your zone's block goes
+-- before any of it.
+function Logic.Rows(M, S, closed, here, sort)
 	local rows, shown, everyOpen = {}, 0, true
 	local search = S.q or ""
 	local ready = S.flt == "ready"
-	local order, pins = M.zones, {}
+	local order, pins = sort and sort.groups and Logic.SortZones(M.zones, sort.groups, sort.kind) or M.zones, {}
 	if here then
-		order, pins = Logic.HereOrder(M.zones, here.names)
+		order, pins = Logic.HereOrder(order, here.names)
 	end
 	for _, z in ipairs(order) do
 		local qs = {}
@@ -80,6 +82,9 @@ function Logic.Rows(M, S, closed, here)
 			if hit(q, search) and (q.ready or not ready) then
 				qs[#qs + 1] = q
 			end
+		end
+		if sort then
+			Logic.SortHeading(qs, sort)
 		end
 		if (search == "" and not ready) or #qs > 0 then
 			shown = shown + 1

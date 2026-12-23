@@ -1,4 +1,4 @@
--- Clean Quest Log: saved settings and their schema. This file (with MapChoice, Looks, Textures.lua) alone writes ns.db / ns.cdb;
+-- Clean Quest Log: saved settings and their schema. This file (with MapChoice, Looks, Textures, Sorting) alone writes ns.db / ns.cdb;
 -- the others save by its setters.
 local _, ns = ...
 

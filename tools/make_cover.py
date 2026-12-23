@@ -1,5 +1,5 @@
 """Writes the option cover's rows into tests/test_cover.lua: a few settings rows that between them hold every pair of
-values of every setting (Settings/Settings.lua's picks and sliders, Settings/Textures.lua's, each idea of
+values of every setting (Settings/Settings.lua's picks and sliders, Settings/Textures.lua's, Settings/Sorting.lua's, each idea of
 Settings/Ideas.lua on or off, and Questie there or not). The first row is the defaults. Greedy and seeded, so the same
 settings give the same rows.
 
@@ -29,8 +29,12 @@ def factors():
     s = (ROOT / "Settings" / "Settings.lua").read_text(encoding="utf-8")
     more = (ROOT / "Settings" / "Textures.lua").read_text(encoding="utf-8")
     picks = s[s.index("local PICKS = {"):s.index("ns.NUMS = {")] + more[more.index("local PICKS = {"):more.index("local NUMS = {")]
+    sort = (ROOT / "Settings" / "Sorting.lua").read_text(encoding="utf-8")
+    picks += sort[sort.index("local PICKS = {"):sort.index("local getter")]
     out = []
     for name, body in re.findall(r"^\t(\w+) = \{(.*?)\},?$", picks, re.M | re.S):
+        if "list = true" in body:  # an order: no set of values
+            continue
         b = re.search(r"\bbool = (true|false)", body)
         if b:
             out.append((name, [b.group(1) == "true", b.group(1) != "true"]))

@@ -95,7 +95,7 @@ function ns.ClearSearch()
 end
 
 -- The list header's tabs: "all" or "ready". Choosing Ready when the selected quest isn't ready selects the first ready
--- one in log order (none ready: the selection stays and the list says so). The list goes to the top, then reveals.
+-- one in the order the list is sorted in, the game's or the player's (none ready: the selection stays and the list says so). The list goes to the top, then reveals.
 function ns.SetFilter(flt)
 	local S, M = ns.S, ns.M
 	flt = flt == "ready" and "ready" or "all"
@@ -106,11 +106,9 @@ function ns.SetFilter(flt)
 	S.listPos = 0
 	if flt == "ready" and M then
 		local q = S.sel and M.byId[S.sel]
-		local first
-		for _, z in ipairs(M.zones) do
-			for _, r in ipairs(M.byZone[z] or {}) do
-				first = first or (r.ready and r.id)
-			end
+		local first -- in the order the list has them
+		for _, r in ipairs(Logic.Rows(M, { q = "", qShut = {}, flt = "ready" }, {}, nil, ns.Sorting())) do
+			first = first or r.kind == "quest" and r.q.id
 		end
 		if first and not (q and q.ready) then
 			ns.SelectQuest(first)

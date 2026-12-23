@@ -15,14 +15,14 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
 - `map.md`: Map mode and Blizzard's docked map: the dock, looks, marks, quest areas, places, Show on map;
   `map-view.md`: no fade, its zone.
 - `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; every scroll;
-  `list-left.md`: its room.
+  `list-left.md`: its room; `list-sort.md`: sort.
 - `zone-first.md`: your zone first in the list (rounds 41, 47): order, card, the header's button, settings.
-- `party.md`: the party pill on the list's quest rows (how many of your group are on each quest).
+- `party.md`: the party pill on the list's quest rows (how many of your group are on each).
 - `page.md`: the quest page: title, type, goals, dividers, the button strip.
 - `page-links.md`: the page's turn-in, in the objective's words.
 - `page-rewards.md`: the page's rewards: medallions, slots, the pinned block, its plate.
 - `xp-bar.md`: the XP bar and its tooltip.
-- `readme.md`: the add-on's page (README and CurseForge): pictures, words, the wipes; its icon.
+- `readme.md`: the add-on's page (README, CurseForge): pictures, words, the wipes; its icon.
 - `map-dim.md`: other quests' Questie icons dimmed while a quest is open; Questie's alpha, the one exception to
   read-only.
 - `map-light.md`: the map highlight: a place pointed at or clicked.

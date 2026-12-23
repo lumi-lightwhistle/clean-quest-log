@@ -90,6 +90,12 @@ function ns.HeadPlace(zone)
 	return p or nil
 end
 
+-- A heading's kind: 1 a dungeon, 2 a raid, 3 a battleground, nil any other (the list's sorting: SortRules.lua).
+function ns.HeadKind(zone)
+	local p = ns.HeadPlace(zone)
+	return p and p.k
+end
+
 -- Whether a zone's heading has a map or a painting to show (the settings' picture of them).
 function ns.HasHeadMap(zone)
 	local p = ns.HeadPlace(zone)
