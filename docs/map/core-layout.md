@@ -39,7 +39,7 @@ the parts over Map mode's map in layout units: the world path's arrows, the mark
 - **The world path's arrows over the map (UI/Frame/MapPath.lua; round 44 part 4,...** L11
 - **Map mode's marks (MM4)** L25
 
-## Core/Layout/Settings.lua (119 lines)
+## Core/Layout/Settings.lua (121 lines)
 the settings window's boxes in layout units (Clean Quest Tracker's own numbers, its UI/Options.lua, with a tighter side column so nine pages and the Colours
   page's four section links fit the log's height), and the two settings that move the log's own boxes: the quest spacing (L.row.h) and the XP...
 - **The settings window** L13

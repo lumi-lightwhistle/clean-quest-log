@@ -104,20 +104,21 @@ function ns.HasHeadMap(zone)
 	return p ~= nil and (p.pic ~= nil or ns.MapArt(p.ui) ~= nil)
 end
 
--- Its kind's icon in the quests' column of chain icons ("You are here" before it: K.FillHere, HereArt.lua), or none.
+-- Its kind's icon in the quests' column of chain icons ("You are here" before it: K.FillHere, HereArt.lua), or none. `mine`: in
+-- your zone's card, whose headings' middle is a little higher (L.here.up).
 local ICON = { "DungeonMark", "RaidMark", "PvPBadge" }
-function K.MarkPlace(row, k)
+function K.MarkPlace(row, k, mine)
 	local t, I, Q = row.placeIcon, L.headPlace.icon, L.quest
 	if k and not t then
 		t = row:CreateTexture(nil, "ARTWORK")
 		row.placeIcon = t
 	end
 	if t then
-		if k and (t.k ~= k or t.scale ~= L.k) then
-			t.k, t.scale = k, L.k
+		if k and (t.k ~= k or t.scale ~= L.k or t.mine ~= mine) then
+			t.k, t.scale, t.mine = k, L.k, mine
 			ns.SetIcon(t, ICON[k])
 			t:SetSize(U(I.size[k]), U(I.size[k]))
-			t:SetPoint("CENTER", row, "RIGHT", -U(Q.padR + Q.box.w + Q.box.gap + Q.chain / 2), 0)
+			t:SetPoint("CENTER", row, "RIGHT", -U(Q.padR + Q.box.w + Q.box.gap + Q.chain / 2), mine and U(L.here.up) or 0)
 		end
 		if t.up ~= (k ~= nil) then
 			t.up = k ~= nil

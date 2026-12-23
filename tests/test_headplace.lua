@@ -2,7 +2,7 @@
 -- which it is, its own painting and picture, its kind's colour over the right side only, its icon before the count
 -- (UI/List/HeadPlace.lua, HeadMap.lua, HeadRules.lua; L.headPlace).
 local TOL = 1e-6
-local AREAS = { [1584] = "Blackrock Depths", [2717] = "Molten Core", [3277] = "Warsong Gulch", [16606] = "Darkspear Islands", [16611] = "Ruins of Lordaeron",
+local AREAS = { [1584] = "Blackrock Depths", [1477] = "Tempel von Atal'Hakkar, unten", [2717] = "Molten Core", [3277] = "Warsong Gulch", [16606] = "Darkspear Islands", [16611] = "Ruins of Lordaeron",
 	[2918] = "Champions' Hall", [2017] = "Stratholme", [40001] = "New Hold", [618] = "Winterspring" }
 
 -- A log of `names`' headings, a quest in each (tags[name]: its tag), as drawn.
@@ -488,7 +488,22 @@ T.test("your zone's: the icon in its own column on its colour, 'You are here' be
 	local L, side = ns.Layout, T.box(ns, row, row).w
 	T.near(side - (at.x + at.w / 2), L.quest.padR + L.quest.box.w + L.quest.box.gap + L.quest.chain / 2, 0.02, "in its column")
 	T.near(at.x - (tag.x + tag.w), L.headPlace.icon.gap, 0.02, "the tag just before it")
+	T.near(at.y + at.h / 2, L.zone.h / 2 - L.here.up, 0.01, "in the middle of the heading's room in the card")
+	T.near(tag.y + tag.h / 2, at.y + at.h / 2, 0.01, "the tag as high")
 	T.ok(T.box(ns, tint[1], row).x < tag.x + tag.w, "on its colour")
+	T.ok(row.hereTag.note:IsShown(), "its words")
+end)
+
+T.test("a dungeon of yours whose long name ends at the tag: its pin alone, clear of the name", function()
+	local LONG = "Tempel von Atal'Hakkar, unten" -- another language's
+	local ns = open({ "Winterspring", LONG }, { db = { zoneFirst = true, zoneHold = true }, place = { sub = "", real = LONG } })
+	local row, L = heading(ns, LONG), ns.Layout
+	T.ok(row.data.here and row.placeIcon:IsShown(), "yours, with its icon")
+	local f, name = row.hereTag, T.box(ns, row.name, row)
+	local tag, pin = T.box(ns, f, row), T.box(ns, f.pin, row)
+	T.ok(f:IsShown() and not f.note:IsShown(), "no words")
+	T.near(pin.x + pin.w / 2, tag.x + tag.w / 2, 0.01, "the pin in its middle")
+	T.ok(tag.x - (name.x + row.name:GetStringWidth() / L.k) >= L.zone.line.gap, "clear of the name")
 end)
 
 T.test("a dungeon not in the list: the game's plain painting, green if its quests say raid; one that is no such place: a map", function()

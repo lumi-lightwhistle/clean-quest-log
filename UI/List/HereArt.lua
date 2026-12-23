@@ -211,14 +211,35 @@ local function tag(row)
 	ns.PaintGold(f.pin)
 	f.note = ns.Text(f, T.font, C.hereNote)
 	f.note:SetText("You are here")
-	f.note:SetPoint("LEFT", f, "LEFT", U(T.padL + T.pin + T.gap), 0)
-	local w = T.padL + T.pin + T.gap + f.note:GetStringWidth() / L.k + T.padR
-	f:SetSize(U(w), U(T.h))
+	f.note:SetPoint("LEFT", f, "LEFT", U(T.padL + T.pin + T.gap), -U(L.here.up)) -- its middle the count's
 	f.well = K.HereWell(f)
-	K.PlaceHereWell(f.well, w, T.h, T.round)
 	ns.Paint(function()
 		ns.ShadeRound(f.well.edge, flat(C.hereEdge, T.edgeA))
 	end)
+end
+
+-- As wide as its words, or as its pin alone where the heading's name ends too near them (a dungeon's long name, its icon after
+-- the tag). Asked at every fill: only a change does anything.
+local function fitTag(row, r, icon)
+	local f, T, Q = row.hereTag, L.here.tag, L.quest
+	if f.zone == r.zone and f.n == r.count and f.icon == icon and f.rowW == row.w and f.scale == L.k then
+		return
+	end
+	f.zone, f.n, f.icon, f.rowW, f.scale = r.zone, r.count, icon, row.w, L.k
+	-- from the row's right side to the tag's
+	local right = icon and Q.padR + Q.box.w + Q.box.gap + Q.chain / 2 + icon:GetWidth() / 2 / L.k + L.headPlace.icon.gap
+		or r.count and Q.padR + Q.box.w / 2 + row.count:GetStringWidth() / 2 / L.k + L.here.count or L.zone.padR
+	local w = T.padL + T.pin + T.gap + f.note:GetStringWidth() / L.k + T.padR
+	local words = L.zone.x + row.name:GetStringWidth() / L.k + L.zone.line.gap + w + right <= row.w
+	if not words then
+		w = 2 * T.padL + T.pin
+	end
+	if f.w ~= w or f.k ~= L.k then
+		f.w, f.k = w, L.k
+		f.note:SetShown(words)
+		f:SetSize(U(w), U(T.h))
+		K.PlaceHereWell(f.well, w, T.h, T.round)
+	end
 end
 
 -- A row's lights reach the list's sides, the bar's lane too (the user, 23 Dec 2026), your zone's the card's.
@@ -262,21 +283,30 @@ function K.FillHere(row, r)
 		row.hereTag:SetShown(row.hereOn)
 	end
 	if zone then
-		local icon = mine and row.placeIcon and row.placeIcon:IsShown() -- a dungeon's (HeadMap.lua)
+		local icon = mine and row.placeIcon and row.placeIcon:IsShown() and row.placeIcon or nil -- a dungeon's (HeadMap.lua)
 		local at = mine and (icon and "icon" or r.count and "count" or "end") or "off"
 		if row.hereAt ~= at then
 			row.hereAt = at
+			local up = mine and U(L.here.up) or 0
+			if (row.foldUp or 0) ~= up then
+				row.foldUp = up
+				row.fold:SetPoint("LEFT", row, "LEFT", U(L.zone.padL), up)
+				row.foldShade:SetPoint("LEFT", row, "LEFT", U(L.zone.padL), up - U(L.softBox.shade))
+			end
 			if mine then -- a heading with no quests has no count
 				row.hereTag:ClearAllPoints()
-				if icon then
+				if icon then -- as high as that (K.MarkPlace)
 					row.hereTag:SetPoint("RIGHT", row.placeIcon, "LEFT", -U(L.headPlace.icon.gap), 0)
 				elseif r.count then
-					row.hereTag:SetPoint("RIGHT", row.count, "LEFT", -U(L.here.count), 0)
+					row.hereTag:SetPoint("RIGHT", row.count, "LEFT", -U(L.here.count), up)
 				else
-					row.hereTag:SetPoint("RIGHT", row, "RIGHT", -U(L.zone.padR), 0)
+					row.hereTag:SetPoint("RIGHT", row, "RIGHT", -U(L.zone.padR), up)
 				end
 			end
 			K.EndRule(row, mine and row.hereTag or row.count)
+		end
+		if mine then
+			fitTag(row, r, icon)
 		end
 	elseif r.kind == "none" and row.hereNone ~= mine then
 		row.hereNone = mine

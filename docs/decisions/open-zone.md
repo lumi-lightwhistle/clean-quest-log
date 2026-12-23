@@ -33,3 +33,4 @@ screenshot: the name and the count stood half-way between the card's light and t
 and its words half to one pixel lower. Now all are on it (`L.here.up`), a dungeon's icon too: the box 27 px high (28 before), 6 px clear
 over and under it; its words the count's size (they were a size smaller, which can't sit in the middle of whole pixels).
 A dungeon's name that ends too near the box (The Temple of Atal'Hakkar, its icon after the box): the pin alone, no words.
+In game 23 Dec (Eastern Plaguelands), measured there: 6 px over and under the box, all parts on the middle. Not in game: a dungeon's.

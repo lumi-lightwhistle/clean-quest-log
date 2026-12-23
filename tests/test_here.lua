@@ -216,6 +216,18 @@ T.test("in the window: your zone held at the top, its name gold, 'You are here';
 	T.ok(math.abs(l - wl - out) + math.abs(wt - t - out) + math.abs(wr - r - out) + math.abs(foot - wf - out) < 0.04, "in a small dark well")
 	T.ok(tag.well.fill[1]:IsVisible() and tag.well.edge[1]:IsVisible() and tag.well.lip:IsVisible(), "pressed in: dark, edged, lit at its foot")
 	T.near(at.x - (rule.x + rule.w), ns.Layout.zone.line.gap, 0.01, "and the line ends before that")
+	-- the user, 23 Dec 2026: "ensure that this entire row is correctly vertically aligned"
+	local up, fold = ns.Layout.here.up, T.box(ns, head.fold, head)
+	local function mid(b)
+		return b.y + b.h / 2
+	end
+	local half = ns.Layout.zone.h / 2
+	T.near(mid(at), half - up, 0.01, "the tag half-way between the card's light and the heading's line")
+	T.near(mid(pin), mid(at), 0.01, "its pin")
+	T.near(mid(fold), mid(at), 0.01, "the arrow")
+	T.near(mid(note), mid(count), 0.01, "its words level with the count")
+	T.near(select(2, tag.note:GetFont()), select(2, head.count:GetFont()), 0.01, "and its size")
+	T.near(at.h * 1.8 % 2, 1, 1e-6, "an odd number of pixels high, so its edges are whole ones there")
 	local r, g, b = head.name:GetTextColor()
 	T.near(r, C.hereName[1], 0.01)
 	T.near(b, C.hereName[3], 0.01)
@@ -449,6 +461,7 @@ T.test("a heading's end, as rows are reused: 'You are here' before the count or 
 	r.here = nil
 	ns.ListKit.FillHere(head, r)
 	T.eq(head.hereTag:IsShown(), false)
+	T.near(at(head.fold).y + at(head.fold).h / 2, L.zone.h / 2, 0.01, "its arrow in the row's own middle again")
 	T.near(at(head.hover).x, 0, 0.01, "its light edge to edge again")
 	T.near(at(head.count).x - (at(head.rule).x + at(head.rule).w), L.zone.line.gap, 0.01, "the line back to the count")
 end)

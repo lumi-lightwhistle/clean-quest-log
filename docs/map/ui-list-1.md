@@ -53,11 +53,11 @@ a heading's slice of its zone's map, pure (the textures round, 23 Dec 2026, docs
 - **A dungeon's, a raid's or a battleground's** L68: Logic.FadeUnder L71, Logic.FadeAcross L87, Logic.FadeLow L96, Logic.Explored L111, Logic.FadeOnce L121
   (inner: stop L123), Logic.FadeSpot L137, Logic.FadeOut L145, Logic.PlaceKind L157
 
-## UI/List/HeadPlace.lua (140 lines)
+## UI/List/HeadPlace.lua (141 lines)
 what a heading's picture is of (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): its zone's map, or a dungeon's or raid's own painting and which of the
   two it is. A heading with neither (a class, a profession): nil. Drawn by HeadMap.lua; the pictures, by area: L.headPlace...
 - **By name, in the client's language** L13: zoneMaps L17, placeAreas L38
-- **A heading's picture** L54: filed L57, ns.HeadPlace L71, ns.HeadKind L96, ns.HasHeadMap L102, K.MarkPlace L109, ns.HeadingPicture L131
+- **A heading's picture** L54: filed L57, ns.HeadPlace L71, ns.HeadKind L96, ns.HasHeadMap L102, K.MarkPlace L110, ns.HeadingPicture L132
 
 ## UI/List/HeadMap.lua (390 lines)
 a zone's heading as a slice of that zone's own map (Settings > Textures > Zone headings, "Zone map"; the textures round, 23 Dec 2026,
@@ -67,7 +67,7 @@ a zone's heading as a slice of that zone's own map (Settings > Textures > Zone h
 - **Drawing it on a row** L59: up L61, greyed L69, piece L80, across L122, washed L136, tint L147, shade L160, ink L171, drawMap L177, drawBig L195, drawPlace
   L214 (inner: strip L220), tintLines L252, drawTrim L262, cutCorners L282, K.FillMap L308, K.WashMap L358, ns.RenderHeadMaps L374
 
-## UI/List/HereArt.lua (286 lines)
+## UI/List/HereArt.lua (316 lines)
 your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.md): the raised card its block lies on (the game's smooth Collections stone, a
   soft shadow, one thin light round its edge), "You are here" on its headings, the game's gold map pin, and the small dark well the header's...
 - **(top)** L1: flat L15
@@ -75,7 +75,7 @@ your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.m
 - **The well** L40: K.HereWell L42, K.PlaceHereWell L51
 - **The header's square buttons** L60: K.HeadSquare L63 (inner: art L69), K.PaintHeadSquare L86, K.PaintHeadIcon L106, K.HoverHeadSquare L112
 - **The card** L126: colour L129 (inner: at L131), K.HereCard L153, K.PlaceHereCard L179
-- **A row's marks of your zone** L201: tag L205, reach L225, K.FitLights L233, K.FitHover L241, K.FillHere L252
+- **A row's marks of your zone** L201: tag L205, fitTag L223, reach L246, K.FitLights L254, K.FitHover L262, K.FillHere L273
 
 ## UI/List/HereMap.lua (138 lines)
 your zone's card with its heading's picture carried on down behind its quests as a faint drawing in the card's own brown, as on WoW Forever's Professions cards

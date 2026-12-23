@@ -346,7 +346,7 @@ function K.FillMap(row, r)
 		local M = L.headMap
 		drawMap(m, cut, w, mine, strong / 100, mine and min(M.mineDim, M.calm / (p.at and p.at[3] or M.light)) or cut.dim * M.bright)
 	end
-	K.MarkPlace(row, kind)
+	K.MarkPlace(row, kind, mine)
 	cutCorners(m, w)
 	for i = m.n + 1, #m.pool do
 		up(m.pool[i], false)
