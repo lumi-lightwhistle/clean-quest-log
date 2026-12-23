@@ -23,7 +23,7 @@ the type scale, the one set of font sizes every text takes (the user's pick, doc
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (241 lines)
+## Core/Layout.lua (242 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against the mock's measured boxes to 0.5 units.
 - **(top)** L1: px L9, ns.Px (= px) L12
@@ -32,9 +32,9 @@ every box of the window in layout units (1 unit = 1 mock px). x and y run from t
 - **Sections** L67
 - **List** L81
 - **Page** L100
-- **Footer** L145
-- **Popups** L171: ns.Layout (= L) L180
-- **Placing** L183: ns.U L186, ns.Place L195, ns.Anchor L221, ns.PlaceBox L239
+- **Footer** L146
+- **Popups** L172: ns.Layout (= L) L181
+- **Placing** L184: ns.U L187, ns.Place L196, ns.Anchor L222, ns.PlaceBox L240
 
 ## Core/Widths.lua (118 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them (Map mode's lay-out, Core/Layout/MapMode.lua,
@@ -73,13 +73,13 @@ the quest list's rows and the world path's arrows in colour (part of ns.C, after
 - **The list's rows (UI/List/)** L12: C.boxTick (= hex()) L19
 - **The world path's arrows (UI/Frame/MapPath.lua)** L22: C.pathLine (= hex()) L28
 
-## Core/Widgets.lua (250 lines)
+## Core/Widgets.lua (242 lines)
 shared widgets: fonts and art names with fallbacks, tooltips, frame-level helpers and the panel lines (trim rings, inner line). The buttons: Core/ButtonArt.lua.
 - **Fonts and art** L13: ns.Text L16, ns.SetFontSize L35, ns.HasAtlas L43, ns.Atlas L57, ns.Media L67, ns.SetIcon L76, ns.PlaceSwirl L103, ns.Solid L109,
-  ns.ReadyIcon L116, ns.Gradient L127, ns.SetGradient L140
-- **GameTooltip helpers (gold keys, white values, grey lines, a line's own colour: `color`)** L145: ns.Tip L148, ns.SetTreeLevel L176
-- **Items** L187: itemLink L189, ns.ItemClick L199
-- **Panel lines (the list's and the page's panes)** L227: ns.InnerLine L230 (inner: line L233)
+  ns.Gradient L119, ns.SetGradient L132
+- **GameTooltip helpers (gold keys, white values, grey lines, a line's own colour: `color`)** L137: ns.Tip L140, ns.SetTreeLevel L168
+- **Items** L179: itemLink L181, ns.ItemClick L191
+- **Panel lines (the list's and the page's panes)** L219: ns.InnerLine L222 (inner: line L225)
 
 ## Core/Scroll.lua (224 lines)
 scrolling without scroll frames: the slim pixel scroll (the page's and the drawer's), the wheel's glide and the thumbs' drag (the list, the page, the chain

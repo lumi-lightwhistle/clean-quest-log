@@ -17,7 +17,7 @@ end
 
 -- The fixed blocks (not pooled) start hidden; a place shows what it uses.
 local function hideFixed(B)
-	for _, key in ipairs({ "title", "level", "levelState", "levelIcon", "levelReady", "objective", "headCount", "giver" }) do
+	for _, key in ipairs({ "title", "level", "levelKind", "levelState", "levelIcon", "objective", "headCount", "giver" }) do
 		B[key]:Hide()
 	end
 	K.HideLinks(B)
@@ -47,6 +47,7 @@ local function clearPage(ctx, S, D)
 	F.pageHeight = K.ViewH()
 	F.pageStack = {}
 	S.pageOff = 0
+	K.PlaceMap(nil)
 	K.DrawScroll()
 end
 
@@ -133,6 +134,7 @@ function ns.RenderPage(reset, fade)
 	F.pageStack = ctx.blocks
 	K.EndPools(ctx)
 	K.EndLinks(B)
+	K.PlaceMap(ctx, reset)
 	if reset then
 		S.pageOff = 0
 	end

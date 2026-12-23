@@ -18,7 +18,7 @@ The files in `docs/decisions/`; each holds its sections under their old titles, 
   `list-left.md`, `list-sort.md`, `list-hover.md`, `open-zone.md`.
 - `zone-first.md`: your zone first (rounds 41, 47, 53): order, card, button, settings.
 - `party.md`: the party pill on the list's quest rows and the chain's steps (who of your group is on each).
-- `page.md`: the quest page: title, type, goals, dividers, the button strip.
+- `page.md`: the quest page: title, type, goals, dividers, the button strip; `page-head.md`.
 - `page-links.md`: the page's turn-in, in the objective's words.
 - `page-rewards.md`: the page's rewards: medallions, slots, the pinned block, its plate.
 - `xp-bar.md`: the XP bar and its tooltip.

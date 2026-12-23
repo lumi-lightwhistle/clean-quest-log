@@ -231,7 +231,8 @@ local function buildScroll(pane, area)
 	end, function(v)
 		return K.SetPageOff(v)
 	end, function()
-		return F.pageHeight or K.ViewH(), K.ViewH()
+		local H = K.ViewH()
+		return F.pageHeight or H, H, nil, H - B.top - B.foot
 	end)
 	F.pageGrip:SetHitRectInsets(-U(B.hit), -U(B.hit), 0, 0)
 	ns.HoverThumb(pane, thumb)
@@ -291,7 +292,7 @@ local function placeFade(H, more)
 		return
 	end
 	local ps, pg, fade = L.ps, L.page, L.ps.fade
-	local x0, x1 = ps.x - pg.x + 2, ps.x - pg.x + ps.w - ps.padR / 2 - ps.bar.w / 2 - ps.bar.hit
+	local x0, x1 = ps.x - pg.x + 2, ps.x - pg.x + ps.w - ps.bar.right - ps.bar.w - ps.bar.hit
 	local y1 = K.ViewY() - pg.y + H
 	local y0 = y1 - fade
 	local key = y1 .. "/" .. x1
@@ -367,17 +368,17 @@ function K.FadeIn(dur)
 	F.pageFade:Play()
 end
 
--- The page's slim scroll (ns.SlimScroll): area height, page height and the bar, moved into the right margin's middle;
--- then the foot's fade.
+-- The page's slim scroll (ns.SlimScroll), its bar moved to its own place (L.ps.bar); then the foot's fade.
 local function drawScroll()
-	local S = ns.S
-	local H = K.ViewH()
+	local S, H = ns.S, K.ViewH()
 	local total = F.pageHeight or H
 	S.pageOff = ns.SlimScroll(F.pageContent, F.pageArea, F.pageThumb, nil, S.pageOff, total, H)
-	local thumb = F.pageThumb
-	if thumb:IsShown() then
-		local p, rel, rp, _, y = thumb:GetPoint(1)
-		thumb:SetPoint(p, rel, rp, -U(L.ps.padR / 2 - L.ps.bar.w / 2), y)
+	if F.pageThumb:IsShown() then
+		local B = L.ps.bar
+		local run = H - B.top - B.foot
+		local th = math.max(L.thumb.minH, run * H / total)
+		F.pageThumb:SetHeight(U(th))
+		F.pageThumb:SetPoint("TOPRIGHT", F.pageArea, "TOPRIGHT", -U(B.right), -U(B.top + S.pageOff / (total - H) * (run - th)))
 	end
 	placeFade(H, total - H - S.pageOff > 0.5)
 end

@@ -58,13 +58,16 @@ end)
 ----------------------------------------
 -- Its own blocks
 ----------------------------------------
--- The line under its title, as your own quest's (PageBlocks.lua): the kind by where it takes you; "Done" or "Not yet".
+-- The line under its title, as your own quest's (PageBlocks.lua): the kind of place it takes you to, unless outdoors, then
+-- "Done" or "Not yet".
+local KINDS = { "Dungeon", "Raid", "PvP" } -- a place's kind (Logic.PlaceKind)
 function K.AddStepLevel(ctx)
 	local r = ctx.step
 	local at = (ns.Questie.StepPlaces(r) or {}).at
-	local kind = at and at.k > 0 and (at.k == 2 and "Raid" or "Dungeon") or nil
+	local pic = at and L.headPlace.at[at.z]
+	local kind = at and KINDS[pic and pic.k or at.k]
 	local done = r.state == "done"
-	K.AddLevelLine(ctx, { icon = kind, level = r.level, kinds = { kind }, zone = at and at.name or r.zone,
+	K.AddLevelLine(ctx, { icon = K.KIND_ICON[kind or ""], level = r.level, kind = kind,
 		state = done and "Done" or "Not yet", color = done and C.stepDone or C.stepNotYet })
 end
 

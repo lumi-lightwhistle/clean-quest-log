@@ -591,16 +591,16 @@ T.test("a dungeon's place, a raid's and a battleground's: as in the quest list, 
 	T.near(lines().b, ns.C.chainLine[3], 1e-6, "bronze")
 end)
 
-T.test("ns.SetIcon: the group icon for an elite is the game's own, no swirl; no atlas: the minimap's file", function()
+T.test("ns.SetIcon: the gold dragon for an elite is the game's own, no swirl; no atlas: the minimap's file", function()
 	local ns = open()
 	local tex = ns.frame:CreateTexture()
-	T.eq(ns.SetIcon(tex, "EliteIcon"), false, "the group icon: no swirl")
-	T.eq(tex:GetAtlas(), "questlog-questtypeicon-group", "the game's group icon")
-	WOW.missingAtlas["questlog-questtypeicon-group"] = true
+	T.eq(ns.SetIcon(tex, "EliteIcon"), false, "the dragon: no swirl")
+	T.eq(tex:GetAtlas(), "nameplates-icon-elite-gold", "its name plates' gold dragon")
+	WOW.missingAtlas["nameplates-icon-elite-gold"] = true
 	local tex2 = ns.frame:CreateTexture()
 	ns.SetIcon(tex2, "EliteIcon")
 	T.eq(tex2:GetTexture(), nil, "no atlas: no icon (no file of our own)")
-	WOW.missingAtlas["questlog-questtypeicon-group"] = nil
+	WOW.missingAtlas["nameplates-icon-elite-gold"] = nil
 	WOW.missingAtlas.Raid = true
 	ns.SetIcon(tex, "Raid")
 	T.eq(tex:GetTexture(), "Interface\\Minimap\\Raid", "no atlas: the minimap's file")

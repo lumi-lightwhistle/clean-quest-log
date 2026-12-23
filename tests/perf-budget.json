@@ -63,8 +63,8 @@
  },
  "Select back (chain quest, drawer content)": {
   "widget": 1047,
-  "api": 55,
-  "raised": "23 Dec 2026: a heading takes the mouse as far as its map (docs/decisions/list-hover.md, round 62): one call more for each row that changes kind, 5 here"
+  "api": 61,
+  "raised": "23 Dec 2026: round 61 (docs/decisions/page-head.md): another page asks the game for its zone's map, once, for the slice behind its title"
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
   "widget": 34,
@@ -117,13 +117,13 @@
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
   "widget": 1214,
-  "api": 45,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "api": 51,
+  "raised": "23 Dec 2026: round 61 (docs/decisions/page-head.md): another page asks the game for its zone's map, once, for the slice behind its title"
  },
  "Chain: shut it (the page's line, the menu)": {
   "widget": 367,
-  "api": 20,
-  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
+  "api": 25,
+  "raised": "23 Dec 2026: round 61 (docs/decisions/page-head.md): another page asks the game for its zone's map, once, for the slice behind its title"
  },
  "Chain: open it (the page's line, the menu)": {
   "widget": 501,

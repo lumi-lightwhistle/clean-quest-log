@@ -111,21 +111,34 @@ end)
 ----------------------------------------
 -- The line under the title
 ----------------------------------------
-T.test("the line under the title: level, kind and zone; Ready with the game's ?, Failed; nothing to say, no word", function()
+T.test("the line under the title: the level, a rule on from it; Complete or Failed after its words; nothing to say, no word", function()
 	local ns, q = open(nil, nil)
-	local B = ns.F.pageBlocks
-	local function line()
-		return (B.level:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
-	end
-	T.ok(line():find("^Level %d+ \194\183 .*" .. ns.M.byId[ID].zone .. "$"), line())
-	T.eq(B.levelState:IsShown() or B.levelReady:IsShown(), false, "under way: nothing at the right")
+	local B, L = ns.F.pageBlocks, ns.Layout
+	q.tag, q.elite = nil, nil
+	WOW.Fire("QUEST_LOG_UPDATE")
+	WOW.NextFrame()
+	T.ok(B.level:GetText():find("^Level %d+$"), B.level:GetText())
+	T.eq(B.levelKind:IsShown() or B.levelIcon:IsShown(), false, "outdoors: nothing more")
+	T.eq(B.levelState:IsShown(), false, "under way: no word")
 	local t, s = T.box(ns, B.title), T.box(ns, B.level)
-	T.ok(s.y > t.y + t.h, "under the title")
+	T.ok(s.y >= t.y + t.h, "under the title")
+	local function run() -- the rule's two halves as one, from its left
+		local a, b = T.box(ns, B.rule.line[1]), T.box(ns, B.rule.line[2])
+		return a.x, b.x + b.w
+	end
+	local from, to = run()
+	T.near(from, s.x + s.w + L.level.run.gap, TOL, "the rule its gap after the words")
+	T.near(to, t.x + L.ps.contentW, TOL, "to the text's right end")
 	q.complete = true
 	WOW.Fire("QUEST_LOG_UPDATE")
 	WOW.NextFrame()
-	T.eq(B.levelState:GetText(), "Ready")
-	T.ok(B.levelReady:IsShown(), "the game's ?")
+	T.eq(T.StateWord(B.levelState), "Complete")
+	T.eq(rgb({ B.levelState:GetTextColor() }), rgb(ns.C.stepDone), "in the page's green")
+	local w = T.box(ns, B.levelState)
+	T.near(w.x, s.x + s.w, TOL, "straight after the level")
+	from, to = run()
+	T.near(from, w.x + w.w + L.level.run.gap, TOL, "the rule on from it")
+	T.near(to, t.x + L.ps.contentW, TOL, "to the text's right end still")
 	q.complete, q.failed = nil, true
 	local real = C_QuestLog.IsFailed
 	C_QuestLog.IsFailed = function(id)
@@ -133,10 +146,10 @@ T.test("the line under the title: level, kind and zone; Ready with the game's ?,
 	end
 	WOW.Fire("QUEST_LOG_UPDATE")
 	WOW.NextFrame()
-	local state, mark = B.levelState:GetText(), B.levelReady:IsShown()
+	local state, color = T.StateWord(B.levelState), rgb({ B.levelState:GetTextColor() })
 	C_QuestLog.IsFailed = real
 	T.eq(state, "Failed")
-	T.eq(mark, false, "no ? on a failed quest")
+	T.eq(color, rgb(ns.C.goalFailed), "in red")
 end)
 
 ----------------------------------------
@@ -146,9 +159,9 @@ T.test("goals: their heading and count; the map's icon, a dot with no place know
 	local ns = open({ { "Plague Wolf slain", 3, 10 }, { "Tusk found", 0, 1 }, { "Claw found", 4, 4 } })
 	local L, C = ns.Layout, ns.C
 	local B, G, r = ns.F.pageBlocks, L.goals, rows(ns)
-	T.eq(words(ns), "Plague Wolf slain: 3/10 | Tusk found: 0/1 | Claw found: 4/4 (Complete)", "in the game's order and wording")
+	T.eq(words(ns), "Plague Wolf slain: 3/10 | Tusk found: 0/1 | Claw found", "in the game's order and wording, a done one's name alone")
 	T.eq(B.heads[1]:GetText(), "Objectives")
-	T.eq(B.headCount:GetText(), "1 of 3 done")
+	T.eq(B.headCount:GetText(), "1 of 3")
 	T.eq(r[1].mark:GetTexture(), SLAY, "Questie's own icon for it")
 	T.eq(r[2].mark:IsShown(), false)
 	T.ok(r[2].dot and r[2].dot.shown, "no place known: a dot")
@@ -166,7 +179,7 @@ T.test("goals: their heading and count; the map's icon, a dot with no place know
 	for i, b in ipairs(ns.F.pageStack) do
 		after = b == by.goals and ns.F.pageStack[i + 1] or after
 	end
-	T.near(after.top - (by.goals.top + by.goals.h), 24 / 1.8, TOL, "24 under the goals")
+	T.near(after.top - (by.goals.top + by.goals.h), 20 / 1.8, TOL, "20 under the goals")
 end)
 
 T.test("a goal Questie marks with an icon of its own (someone to talk to) has that one", function()
@@ -174,19 +187,34 @@ T.test("a goal Questie marks with an icon of its own (someone to talk to) has th
 	T.eq(rows(ns)[1].mark:GetTexture(), TALK)
 end)
 
-T.test("the line under the title, too long: the kind its icon says goes before the zone is cut", function()
+T.test("the line under the title: a dungeon, raid or PvP quest by its icon and word, elite, class; never a place's name", function()
 	local ns = open()
-	local q = ns.M.byId[ID]
-	local function line(zone)
-		q.zone, q.tag, q.elite = zone, "Dungeon", nil
+	local q, B = ns.M.byId[ID], ns.F.pageBlocks
+	local function line(zone, tag, elite)
+		q.zone, q.tag, q.elite = zone, tag, elite
 		ns.RenderPage()
-		return (ns.F.pageBlocks.level:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+		local s = B.level:GetText() .. (B.levelIcon:IsShown() and " [" .. tostring(B.levelIcon:GetAtlas()) .. "]" or "")
+			.. (B.levelKind:IsShown() and " " .. B.levelKind:GetText() or "")
+		return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\194\183", "-"):gsub("^Level %d+", "L"))
 	end
-	T.ok(line("Uldaman"):find("Dungeon", 1, true), "room for both")
-	local long = line("The Temple of Atal'Hakkar, its lower halls")
-	T.eq(long:find("Dungeon", 1, true), nil, long)
-	T.ok(long:find("lower halls", 1, true), long)
-	T.ok(ns.F.pageBlocks.levelIcon:IsShown(), "its icon says it")
+	T.eq(line("Uldaman", "Dungeon"), "L - [Dungeon] Dungeon")
+	T.eq(line("Uldaman", "Dungeon", true), "L - Elite - [Dungeon] Dungeon")
+	T.eq(line("Tanaris", "Raid"), "L - [Raid] Raid")
+	T.eq(line("Silithus", nil, true), "L - [nameplates-icon-elite-gold] Elite")
+	T.eq(line("Silithus", "Class"), "L - Class")
+	T.eq(line("Silithus"), "L")
+	T.ok(line("Alterac Valley", "PvP"):find("PvP$"))
+	T.ok(B.levelIcon._calls.SetTexCoord[2] < 1, "the crest cut out of its file")
+	line("Uldaman", "Dungeon")
+	T.eq(table.concat({ unpack(B.levelIcon._calls.SetTexCoord) }, " "), "0 1 0 1", "the next icon whole")
+	line("Uldaman", ("Legendary "):rep(20), true)
+	local p, page = T.box(ns, B.levelKind), ns.Layout.ps
+	T.near(p.x + p.w, T.box(ns, B.title).x + page.contentW, TOL, "too long: cut at the text's right end")
+	T.eq(B.rule.line:IsShown(), false, "and no rule after it")
+	line("Uldaman", "Dungeon")
+	T.ok(B.rule.line:IsShown())
+	local icon, name = T.box(ns, B.levelIcon), T.box(ns, B.levelKind)
+	T.near(icon.y + icon.h / 2, name.y + name.h / 2, TOL, "the icon and the word on one middle")
 end)
 
 T.test("one goal: \"Objective\", no count", function()
@@ -225,11 +253,11 @@ T.test("seven goals, three done: the finished fold under \"3 finished\"; a click
 	local ns = open(goals)
 	local folded = "Goal 1: 0/1 | Goal 3: 0/1 | Goal 5: 0/1 | Goal 7: 0/1 | 3 finished"
 	T.eq(words(ns), folded)
-	T.eq(ns.F.pageBlocks.headCount:GetText(), "3 of 7 done", "counted all the same")
+	T.eq(ns.F.pageBlocks.headCount:GetText(), "3 of 7", "counted all the same")
 	local fold = rows(ns)[5]
 	T.ok(fold.arrow:IsShown() and fold:IsMouseEnabled(), "its arrow")
 	fold:Click()
-	T.eq(words(ns), folded .. " | Goal 2: 1/1 (Complete) | Goal 4: 1/1 (Complete) | Goal 6: 1/1 (Complete)", "open")
+	T.eq(words(ns), folded .. " | Goal 2 | Goal 4 | Goal 6", "open")
 	T.eq(fold.arrow._calls.SetRotation[1], -math.pi / 2, "the arrow down")
 	rows(ns)[5]:Click()
 	T.eq(words(ns), folded, "shut again")

@@ -47,12 +47,12 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | dispatch | each event with several handlers: its action calls in order (`tests/golden/dispatch.trace`) |
 | abandon | the popup: its own quest, Accept rechecks, toast, items, combat, the game's popup |
 | chain | the mock's chain rows, default step, total XP, factions, both Questie paths |
-| chainrows | the chain's places, rows, line, pick, scroll |
-| chainfold | its finished steps folded |
-| chainpanel | the chain's Rewards view and foot, their rules |
-| chainpage | the page's chain header, a chain step on the page |
+| chainrows | its places, rows, line, pick, scroll |
+| chainfold | finished steps folded |
+| chainpanel | its Rewards view and foot, their rules |
+| chainpage | the page's chain header, a chain step |
 | check | `/cql check` and `/cql check <questID>` offline, in pixels |
-| questpage | level line, goals, a turn-in's note, slots |
+| questpage | level line, goals, turn-in note, slots |
 | details | text and rewards cached only when confirmed and named; combat |
 | ideas | each idea's switch, live switching, every off state |
 | focus | quest icon, tick box: clicks, watch limit (else 25), a held watch, menu |
@@ -73,7 +73,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
 | maprules | the quest's places, pure: goals to objectives, zones; which quest a map click opens |
 | options | the settings window: pages, rows save and redraw, greyed rows, Reset, Esc, the light |
-| pagefx | ink rules, drop cap |
+| pagefx, pagemap | ink rules, drop cap; the map behind the title |
 | redirect | each way into the game's log opens this window, map docked, panel parked |
 | select | Up / Down, reveal, clicks, the wheel, OpenQuest, the tabs, the fold button |
 | snapshot | grouping, ready, counts, ready XP, tags, goals, the membership report |

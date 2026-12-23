@@ -70,10 +70,11 @@ end
 
 -- An icon by name: "Dungeon" or "Raid" is the game's swirl (Interface\Minimap\<name> where the client lacks the atlas),
 -- "DungeonMark" and "RaidMark" the quest log's own, twice as big and with no glow, "PvPBadge" your side's PvP badge, as
--- beside your portrait (no side yet: the free-for-all one), "EliteIcon" the game's group icon (none where the client lacks
--- its atlas: no file of our own), any other a texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
+-- beside your portrait (no side yet: the free-for-all one), "EliteIcon" the gold dragon of elites' name plates (none
+-- where the client lacks its atlas), any other a texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
 local MARKS = { DungeonMark = "Dungeon", RaidMark = "Raid" }
 function ns.SetIcon(tex, name)
+	tex:SetTexCoord(0, 1, 0, 1) -- the badge's trim would stay on an atlas (seen in game, 23 Dec)
 	if name == "Dungeon" or name == "Raid" then
 		ns.Atlas(tex, name, "Interface\\Minimap\\" .. name)
 		return true
@@ -89,12 +90,11 @@ function ns.SetIcon(tex, name)
 		tex:SetTexCoord(0, 0.625, 0.008, 0.633) -- it fills 40 of the file's 64 px
 		return false
 	elseif name == "EliteIcon" then
-		if not ns.Atlas(tex, "questlog-questtypeicon-group") then
+		if not ns.Atlas(tex, "nameplates-icon-elite-gold") then
 			tex:SetTexture(nil)
 		end
 		return false
 	end
-	tex:SetTexCoord(0, 1, 0, 1) -- an atlas's cut, when it was one before
 	ns.Media(tex, name)
 	return false
 end
@@ -110,14 +110,6 @@ function ns.Solid(parent, layer, r, g, b, a, sub)
 	local t = parent:CreateTexture(nil, layer or "ARTWORK", nil, sub)
 	t:SetColorTexture(r, g, b, a or 1)
 	return t
-end
-
--- The ready-to-turn-in icon (QUEST_TAG_ATLAS.COMPLETED), set on a texture.
-function ns.ReadyIcon(tex)
-	local atlas = QUEST_TAG_ATLAS and QUEST_TAG_ATLAS.COMPLETED
-	if not ns.Atlas(tex, atlas or "QuestTurnin") then
-		tex:SetTexture("Interface\\GossipFrame\\ActiveQuestIcon")
-	end
 end
 
 -- The one gradient (CO4): vertex colours over tex's own texture from (r1, g1, b1, a1) to (r2, g2, b2, a2), "HORIZONTAL"

@@ -630,7 +630,7 @@ T.test("combat: a quest first opened shows what the log gives, caches nothing, r
 	ns.SelectQuest(ID) -- would error in the stub if it selected in lockdown
 	local B = ns.F.pageBlocks
 	T.eq(B.title:GetText(), "Flint Shadowmore")
-	T.eq(B.levelState:GetText(), "Ready", "the line under the title from the log")
+	T.eq(T.StateWord(B.levelState), "Complete", "the line under the title from the log")
 	T.ok(B.levelIcon:IsShown(), "its kind's icon too")
 	T.eq(cells(ns), "", "no rewards yet")
 	T.eq(paras(ns), "", "no text yet")

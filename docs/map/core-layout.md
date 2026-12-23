@@ -55,6 +55,11 @@ sizes of the window's textures (docs/decisions/panel-texture.md), 1.8 px a unit.
 - **A heading's slice of its zone's map** L48
 - **A dungeon's, a raid's or a battleground's heading** L136: paint L155, strip L159
 
+## Core/Layout/PageMap.lua (22 lines)
+the map behind the quest page's title (UI/Page/PageMap.lua; round 61, 23 Dec 2026, docs/decisions/page-head.md): its sizes, how strong its brown and its colours
+  are, and how those spread.
+- **Its place, its two looks, and the spread** L8
+
 ## Core/Layout/OpenZone.lua (49 lines)
 what lies behind an opened zone's quests in the list, in layout units (round 56, the user's pick "14", 23 Dec 2026, docs/decisions/open-zone.md; drawn by
   UI/List/OpenZone.lua). Part of ns.Layout, after Textures.lua.

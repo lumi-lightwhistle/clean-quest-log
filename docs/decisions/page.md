@@ -89,6 +89,7 @@ finished ones fold away; an unfinished quest's mark grey with a note saying why,
 sizes, "(Complete)", the drop cap, the parchment.
 - **The line** (`K.AddLevelLine`, `PageBlocks.lua`): "Level 59 · Dungeon · Blackrock Depths", its kind's icon before
   it, "Ready" with the game's "?" or "Failed" at its right. It replaces the chips and the step page's own line.
+  Since changed, with "(Complete)", "of N done" and the headings' rules: `page-head.md` (23 Dec).
 - **The goals** (`PageGoals.lua`): the icon Questie marks each with (its own, as a speech bubble for someone to talk to,
   else its kind's: `Q.KindIcon`, the player's choice of it), a dot when no place is known, a tick when done. Under the
   pointer a goal with a known place lights edge to edge and a tooltip beside the page says where (at the pointer it hid

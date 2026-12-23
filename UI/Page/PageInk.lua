@@ -1,4 +1,4 @@
--- Clean Quest Log: the page's ink: rules under the title and headings, the drop cap (dropcap idea), a paragraph with a
+-- Clean Quest Log: the page's ink: the title's rule and the headings', the drop cap (dropcap idea), a paragraph with a
 -- link in its words.
 local _, ns = ...
 local L = ns.Layout
@@ -21,15 +21,16 @@ function K.Grad(t, o, c1, a1, c2, a2)
 	ns.Gradient(t, o, c1[1], c1[2], c1[3], a1, c2[1], c2[2], c2[3], a2)
 end
 
--- A soft rule on `parent`, colour c at alpha `a` in its middle; `vert` runs it top to bottom. Hidden until placed.
-function K.SoftRule(parent, c, a, vert)
+-- A soft rule on `parent`, colour c at alpha `a` in its middle; `vert` runs it top to bottom; `run`: full from its start, on
+-- from words before it. Hidden until placed.
+function K.SoftRule(parent, c, a, vert, run)
 	local r = setmetatable({ vert = vert }, Soft)
 	for i = 1, 2 do
 		local t = parent:CreateTexture(nil, "ARTWORK")
 		t:SetColorTexture(1, 1, 1, 1)
 		local rise = (i == 1) ~= (vert == true) -- the left half, or the lower one: clear, then full
 		ns.Paint(function()
-			K.Grad(t, vert and "VERTICAL" or "HORIZONTAL", c, rise and 0 or a, c, rise and a or 0)
+			K.Grad(t, vert and "VERTICAL" or "HORIZONTAL", c, rise and not run and 0 or a, c, rise and a or 0)
 		end)
 		t:Hide()
 		r[i] = t
@@ -82,32 +83,30 @@ end
 -- Ink rules: the page review's "Ledger caps" (14 Dec 2026), soft since 15 Dec
 ----------------------------------------
 local function hairline(content)
-	return K.SoftRule(content, C.rule, L.rules.alpha)
+	return K.SoftRule(content, C.rule, L.rules.alpha, nil, true)
 end
 
--- The title's rule (B.rule.line): the full width, hidden until placed.
+-- A rule that runs on from words (round 61, docs/decisions/page-head.md): the title's (B.rule.line), from those of the line
+-- under it, and each heading's. `run.gap` after them (they end at x, their middle `mid`) to `right`; none in less than
+-- `run.least`.
+function K.PlaceRun(ctx, rule, x, mid, right)
+	local N = L.level.run
+	local len = right - x - N.gap
+	if len >= N.least then
+		rule:Place(ctx.content, x + N.gap, mid + N.drop, len, L.rules.line)
+	else
+		rule:Hide()
+	end
+end
+
 function K.BuildRules(B, content)
 	B.rule = { line = hairline(content) }
-end
-
--- The title's rule, L.rules.gap under the title (the block grows by the gap and the line).
-function K.PlaceTitleRules(ctx, top, th)
-	local R = L.rules
-	ctx.B.rule.line:Place(ctx.content, ctx.x0, top + th + R.gap, ctx.W, R.line)
-	return th + R.gap + R.line
 end
 
 function K.MAKE.headRules(content)
 	return { line = hairline(content), Hide = function(self)
 		self.line:Hide()
 	end }
-end
-
--- A heading's rule: the full width, head.gap under its line; returns what it adds to the block.
-function K.PlaceHeadingRule(ctx, fs, top)
-	local R = L.rules
-	K.Next(ctx, "headRules").line:Place(ctx.content, ctx.x0, top + P.head.lh + R.head.gap, ctx.W, R.line)
-	return R.head.gap + R.line
 end
 
 ----------------------------------------

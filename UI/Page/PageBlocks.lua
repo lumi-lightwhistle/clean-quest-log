@@ -4,7 +4,6 @@
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
-local Logic = ns.Logic
 local max = math.max
 local P = ns.PageText
 local K = ns.PageKit
@@ -57,7 +56,6 @@ end
 
 -- Title: Morpheus at the title size (P.title), wraps; Read aloud (14.4, 3 down) 8 to its right when Spoken can read
 -- the quest.
--- With ink rules a hairline under it (PageInk.lua) adds to the block.
 local function title(ctx, top)
 	local q, B, content, W, x0, play = ctx.q, ctx.B, ctx.content, ctx.W, ctx.x0, ctx.play
 	local tw = W
@@ -67,8 +65,7 @@ local function title(ctx, top)
 		play:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0 + tw + L.play.gap), -U(top + L.play.top))
 		play:Show()
 	end
-	local th = max(K.PlacePara(B.title, P.title, x0, top, tw, q.title or ""), play and (L.play.top + L.play.size) or 0)
-	return K.PlaceTitleRules(ctx, top, th)
+	return max(K.PlacePara(B.title, P.title, x0, top, tw, q.title or ""), play and (L.play.top + L.play.size) or 0)
 end
 
 function K.AddTitle(ctx)
@@ -76,82 +73,88 @@ function K.AddTitle(ctx)
 	K.Add(ctx, BM.title.mt, BM.title.mb, title, "title")
 end
 
--- The line under the title (round 44 part 3, docs/decisions/page.md): "Level 59 · Dungeon · Blackrock Depths", the kind's
--- icon before it, and at the right the one thing to know of the quest (l.state, in l.color; l.ready: the game's "?" before
--- it). l: { icon, level, kinds, zone, state, color, ready }. Another step's page has the same line (PageStep.lua).
+-- The line under the title (rounds 44 and 61, docs/decisions/page-head.md): "Level 54 · (icon) Dungeon", then the one
+-- thing to know of the quest (l.state, in l.color), and a rule running on from the words. l: { level, words, icon, kind,
+-- state, color }; never a place's name (the user, 23 Dec 2026). Another step's page has the same line (PageStep.lua).
+local function dot(c)
+	return " |cff" .. K.Hex(c or C.levelDot) .. "\194\183|r"
+end
+
+local function say(fs, content, text, x, right, mid) -- one line from x, cut at `right`; returns where it ends
+	fs:SetText(text)
+	fs:SetWidth(0)
+	local w = math.min(fs:GetStringWidth(), U(right - x))
+	fs:SetWidth(w)
+	fs:SetPoint("LEFT", content, "TOPLEFT", U(x), -U(mid))
+	fs:Show()
+	return x + w / L.k
+end
+
 local function levelLine(ctx, top, l)
 	local B, content, V = ctx.B, ctx.content, L.level
 	local x, right, mid = ctx.x0, ctx.x0 + ctx.W, top + V.h / 2
-	if l.state then
-		local fs = B.levelState
-		fs:SetText(l.state)
-		fs:SetTextColor(l.color[1], l.color[2], l.color[3])
-		right = right - fs:GetStringWidth() / L.k
-		fs:SetPoint("LEFT", content, "TOPLEFT", U(right), -U(mid))
-		fs:Show()
-		if l.ready then
-			local I = V.icon.ready
-			right = right - V.iconGap - I.w
-			ns.Place(B.levelReady, content, right, mid - I.h / 2, I.w, I.h)
-			B.levelReady:Show()
-		end
-		right = right - V.gap
+	local words, stop = {}, right
+	if (l.level or 0) > 0 then
+		words[1] = "Level " .. l.level
+	end
+	for _, w in ipairs(l.words or {}) do
+		words[#words + 1] = w
+	end
+	if not l.icon then
+		words[#words + 1] = l.kind
+	end
+	local state = l.state and ((#words > 0 or l.icon) and dot(C.level) .. " " or "") .. l.state
+	if state then -- whole, whatever is cut before it
+		B.levelState:SetText(state)
+		B.levelState:SetWidth(0)
+		stop = right - B.levelState:GetStringWidth() / L.k
+	end
+	if #words > 0 then
+		x = say(B.level, content, table.concat(words, dot() .. " ") .. (l.icon and dot() or ""), x, stop, mid)
 	end
 	if l.icon then
-		local I = l.icon == "EliteIcon" and V.icon.elite or V.icon.kind
-		if ns.SetIcon(B.levelIcon, l.icon) then
+		local I = V.icon[l.icon] or V.icon.kind
+		x = #words > 0 and x + V.iconGap or x
+		if ns.SetIcon(B.levelIcon, l.icon) or l.icon == "PvPBadge" then
 			ns.PlaceSwirl(B.levelIcon, content, x, mid - I.h / 2, I.h)
 		else
 			ns.Place(B.levelIcon, content, x, mid - I.h / 2, I.w, I.h)
 		end
 		B.levelIcon:Show()
-		x = x + I.w + V.iconGap
+		x = say(B.levelKind, content, l.kind, x + I.w + V.iconGap, stop, mid)
 	end
-	local function say(n) -- with the first n kinds; returns its width
-		local parts = {}
-		if (l.level or 0) > 0 then
-			parts[1] = "Level " .. l.level
-		end
-		for i = 1, n do
-			parts[#parts + 1] = l.kinds[i]
-		end
-		parts[#parts + 1] = l.zone
-		B.level:SetText(table.concat(parts, " |cff" .. K.Hex(C.levelDot) .. "\194\183|r "))
-		B.level:SetWidth(0)
-		return B.level:GetStringWidth()
+	if state then
+		B.levelState:SetTextColor(l.color[1], l.color[2], l.color[3])
+		x = say(B.levelState, content, state, x, right, mid)
 	end
-	if say(#l.kinds) > U(right - x) and l.icon and #l.kinds > 0 then
-		say(#l.kinds - 1) -- no room: the zone whole before the kind its icon says already
-	end
-	B.level:SetWidth(U(right - x))
-	B.level:SetPoint("LEFT", content, "TOPLEFT", U(x), -U(mid))
-	B.level:Show()
+	K.PlaceRun(ctx, B.rule.line, x, mid, right)
 	return V.h
 end
 
 function K.BuildLevel(B, content)
 	B.level = ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false)
+	B.levelKind = ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false)
 	B.levelState = ns.Text(content, L.type.body, C.stepDone, nil, "OVERLAY", false)
-	B.levelIcon, B.levelReady = content:CreateTexture(nil, "ARTWORK"), content:CreateTexture(nil, "ARTWORK")
-	ns.ReadyIcon(B.levelReady)
+	B.levelIcon = content:CreateTexture(nil, "ARTWORK")
 end
 
 function K.AddLevelLine(ctx, l)
 	K.Add(ctx, BM.level.mt, BM.level.mb, levelLine, "level", l)
 end
 
--- Your quest's: its kinds as the game tags it; "Ready" once it can be handed in, "Failed" when it can't any more.
+-- Your quest's: a dungeon, raid or PvP quest by its icon (PvP's your side's badge, as the list's battlegrounds) and word,
+-- an elite by its own, any other kind its word; "Complete" once it can be handed in, "Failed" when it can't any more.
+K.KIND_ICON = { Dungeon = "Dungeon", Raid = "Raid", PvP = "PvPBadge" }
 function K.AddLevel(ctx)
-	local q, kinds = ctx.q, {}
-	if q.elite then
-		kinds[1] = "Elite"
+	local q = ctx.q
+	local icon, kind, words = K.KIND_ICON[q.tag or ""], q.tag, {}
+	if icon then
+		words[1] = q.elite and "Elite" or nil
+	elseif q.elite then
+		icon, kind = "EliteIcon", "Elite" .. (q.tag and dot() .. " " .. q.tag or "")
 	end
-	kinds[#kinds + 1] = q.tag
-	local icon = (q.tag == "Dungeon" or q.tag == "Raid") and q.tag or Logic.TYPE_ICON[q.tag or ""] == "pvp" and "PvPIcon"
-		or q.elite and "EliteIcon" or nil
-	local state = q.ready and "Ready" or q.failed and "Failed" or nil
-	K.AddLevelLine(ctx, { icon = icon, level = q.level, kinds = kinds, zone = q.zone, state = state,
-		color = q.ready and C.stepDone or C.goalFailed, ready = q.ready })
+	K.AddLevelLine(ctx, { level = q.level, words = words, icon = icon, kind = kind,
+		state = q.ready and "Complete" or q.failed and "Failed" or nil, color = q.ready and C.stepDone or C.goalFailed })
 end
 
 -- The objective; with the turn-in known it holds it in its words (PageLinks.lua), even with no objective of its own.
@@ -168,18 +171,20 @@ function K.AddObjective(ctx)
 	end
 end
 
--- A heading as written ("Description", "Rewards": the user dropped the capitals, 14 Dec 2026; the reading size in
--- ink), an ink rule a hairline under it. `count`: the goals' "5 of 9 done" at its right.
+-- A heading as written ("Description", "Rewards": the user dropped the capitals, 14 Dec 2026; the reading size in ink), a
+-- rule running on from it as from the line under the title. `count`: the goals' "5 of 9" at its right.
 local function heading(ctx, top, text, count)
 	local fs = K.Next(ctx, "heads")
-	local h = K.PlacePara(fs, P.head, ctx.x0, top, ctx.W, text)
+	local h, right, mid = K.PlacePara(fs, P.head, ctx.x0, top, ctx.W, text), ctx.x0 + ctx.W, top + P.head.lh / 2
 	if count then
 		local c = ctx.B.headCount
 		c:SetText(count)
-		c:SetPoint("RIGHT", ctx.content, "TOPLEFT", U(ctx.x0 + ctx.W), -U(top + P.head.lh / 2))
+		c:SetPoint("RIGHT", ctx.content, "TOPLEFT", U(right), -U(mid))
 		c:Show()
+		right = right - c:GetStringWidth() / L.k - L.level.run.gap
 	end
-	return h + K.PlaceHeadingRule(ctx, fs, top)
+	K.PlaceRun(ctx, K.Next(ctx, "headRules").line, ctx.x0 + fs:GetStringWidth() / L.k, mid, right)
+	return h
 end
 
 function K.AddHeading(ctx, text, margins, count)

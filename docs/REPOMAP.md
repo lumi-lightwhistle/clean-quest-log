@@ -10,7 +10,8 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 
 - **Core**: `docs/map/core.md` - Core.lua, State.lua, Type.lua, Layout.lua, Widths.lua, Colors.lua, ColorsRewards.lua, ColorsList.lua, Widgets.lua, Scroll.lua,
   Rules.lua, Oklab.lua, LookRules.lua, LookColors.lua, TextureRules.lua, Paint.lua, QuestColors.lua, ButtonArt.lua
-- **Core/Layout**: `docs/map/core-layout.md` - Rewards.lua, List.lua, Drawer.lua, MapMode.lua, MapLooks.lua, Settings.lua, Textures.lua, OpenZone.lua
+- **Core/Layout**: `docs/map/core-layout.md` - Rewards.lua, List.lua, Drawer.lua, MapMode.lua, MapLooks.lua, Settings.lua, Textures.lua, PageMap.lua,
+  OpenZone.lua
 - **Settings**: `docs/map/settings.md` - Settings.lua, MapChoice.lua, Looks.lua, Textures.lua, Sorting.lua, Ideas.lua
 - **Data**: `docs/map/data.md` - Snapshot.lua, SnapshotLive.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua,
   Party.lua, QuestActions.lua
@@ -24,7 +25,7 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
   HeadPlace.lua, HeadMap.lua, HereArt.lua, HereMap.lua, OpenZone.lua, ListHere.lua, ListSort.lua, SortPanel.lua, RowInput.lua, RowFocus.lua, RowParty.lua,
   Selection.lua, RowMenu.lua
 - **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageGoals.lua, PageLinks.lua, PageLamp.lua, PageChain.lua,
-  PageStep.lua, PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua, PageInk.lua, ReadAloud.lua
+  PageStep.lua, PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua, PageInk.lua, PageMap.lua, ReadAloud.lua
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua
 - **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerHead.lua, DrawerScroll.lua, DrawerSlide.lua, DrawerRules.lua
 - **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, TabKit.lua, TrayLists.lua, Tray.lua
@@ -38,5 +39,5 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 ## Tests
 
 - `docs/map/tests-1.md`, `docs/map/tests-2.md`, `docs/map/tests-3.md`, `docs/map/tests-4.md`, `docs/map/tests-5.md`, `docs/map/tests-6.md`,
-  `docs/map/tests-7.md`, `docs/map/tests-8.md`, `docs/map/tests-9.md` - the stub (`wow.lua`), the harness and every suite's tests with their lines. Fixtures in
-  `tests/fixtures/` are generated data: don't open them.
+  `docs/map/tests-7.md`, `docs/map/tests-8.md`, `docs/map/tests-9.md`, `docs/map/tests-10.md` - the stub (`wow.lua`), the harness and every suite's tests with
+  their lines. Fixtures in `tests/fixtures/` are generated data: don't open them.

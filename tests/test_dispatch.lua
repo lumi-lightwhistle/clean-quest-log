@@ -37,7 +37,7 @@ local STEPS = {
 	PLAYER_LOGIN = { { title = "PLAYER_LOGIN (the build, then the map-icons choice for this character)", fire = function()
 		WOW.Fire("PLAYER_LOGIN")
 	end } },
-	MAP_EXPLORATION_UPDATED = { { title = "MAP_EXPLORATION_UPDATED (more of a map seen: the headings' pictures, the list's and the chain's)",
+	MAP_EXPLORATION_UPDATED = { { title = "MAP_EXPLORATION_UPDATED (more of a map seen: the headings' pictures, the list's and the chain's, the page's)",
 		fire = function()
 			WOW.Fire("MAP_EXPLORATION_UPDATED")
 		end } },

@@ -84,7 +84,7 @@ ns.C = {
 	ink = hex("1e1206"),
 	title = hex("140b03"),
 	head = hex("1e1206"), -- the page's headings: the ink, unless the look colours them
-	-- the line under the title and its dots (round 44 part 3, 22 Dec 2026); "Ready", "Done": stepDone, "Failed": goalFailed
+	-- the line under the title and its dots (round 44 part 3, 22 Dec 2026); "Complete", "Done": stepDone, "Failed": goalFailed
 	level = hex("57391a"), levelDot = hex("a5793f"),
 	goalDone = hex("5b4a30"), -- 4.2:1 on the parchment (the page review, 14 Dec 2026; was 6e5d43, 3.05:1)
 	goalFailed = hex("9b1c0a"),
@@ -105,7 +105,7 @@ ns.C = {
 	-- The page review's pick (14 Dec 2026): the ink drop cap (the headings are C.ink since round 2).
 	capInk = hex("2a1606"),
 	headGroove = { 0, 0, 0, 0.75 }, headLip = { 0.62, 0.6, 0.56, 0.4 }, -- the headers' join over C1 (grey)
-	stepNotYet = hex("7a4a1a"), stepDone = hex("2d6410"), -- another step on the page: "Not yet", "Done"
+	stepNotYet = hex("7a4a1a"), stepDone = hex("0d6b0d"), -- another step on the page: "Not yet", "Done" (the list's finished green, in ink)
 	pagePress = { 0, 0, 0, 0.20 }, -- the wash over Swap's page while the right button holds it (SwapPress.lua)
 
 ----------------------------------------

@@ -357,7 +357,7 @@ local function heading(ns, s)
 	end
 end
 
-T.test("a clicked step stands on the page: its title, level and place, whether it's done, what to do, who gives it", function()
+T.test("a clicked step stands on the page: its title and level, whether it's done, what to do, who gives it", function()
 	local ns = open()
 	local F, C = ns.F, ns.C
 	local B, r = F.pageBlocks, ns.SelectedChain().rows[4]
@@ -367,10 +367,10 @@ T.test("a clicked step stands on the page: its title, level and place, whether i
 	T.eq(B.title:GetText(), r.title)
 	T.ok(B.level:IsShown())
 	T.ok(B.level:GetText():find("^Level " .. r.level), B.level:GetText())
-	T.eq(B.levelState:GetText(), "Not yet")
+	T.eq(T.StateWord(B.levelState), "Not yet")
 	rgb(B.levelState, C.stepNotYet)
-	local s, page = px(ns, B.levelState, F.pageContent), ns.Layout.ps
-	T.near(s.x + s.w, (page.padL + page.contentW) * X, TOL, "at the text's right end")
+	local s, w = px(ns, B.levelState, F.pageContent), px(ns, B.levelKind:IsShown() and B.levelKind or B.level, F.pageContent)
+	T.near(s.x, w.x + w.w, TOL, "straight after its words")
 	T.eq(plain(F.chainBar.word), "Step 4 of 6", "the header says that step")
 	T.near(select(2, colour(ns, 4)), ns.Layout.chainBar.bar.shown, 1e-6, "its piece of the bar brighter")
 	-- a paler page
@@ -383,13 +383,27 @@ T.test("a clicked step stands on the page: its title, level and place, whether i
 	end
 	-- a done one
 	F.chainRows[1]:Click()
-	T.eq(B.levelState:GetText(), "Done")
+	T.eq(T.StateWord(B.levelState), "Done")
 	rgb(B.levelState, C.stepDone)
+	-- where it takes you: its kind, never its name
+	local at
+	ns.Questie.StepPlaces = function()
+		return { at = at }
+	end
+	local function kind(k, z)
+		at = { name = "Somewhere", k = k, z = z }
+		ns.RenderPage()
+		T.eq((B.level:GetText() .. tostring(B.levelKind:GetText())):find("Somewhere"), nil)
+		return B.levelKind:IsShown() and B.levelKind:GetText() or ""
+	end
+	T.eq(kind(0, 618), "", "outdoors")
+	T.eq(kind(1, 1584), "Dungeon")
+	T.eq(kind(1, 2597), "PvP", "a battleground, which Questie calls a dungeon")
 	-- your own step: your quest's page back
 	F.chainRows[3]:Click()
 	T.eq(ns.StepOnPage(), nil)
 	T.eq(B.title:GetText(), "Flint Shadowmore")
-	T.eq(B.levelState:GetText(), "Ready", "and its own word: this one can be handed in")
+	T.eq(T.StateWord(B.levelState), "Complete", "and its own word: this one can be handed in")
 	T.eq(F.pageArt._calls.SetDesaturation[1], 0, "the paper its own")
 	T.near((F.pageArt:GetVertexColor()), 1, 1e-6)
 	T.eq(F.stepBack:IsShown(), false)

@@ -51,15 +51,14 @@ suite has a draw-order test, `chainrows` the drawer rows'; add one for a new pan
   place). On a frame that clips, it hides the icons inside while it plays. Text scaled any other way steps and wobbles
   (it is redrawn at whole pixel sizes), so presses keep the text still: squeeze art, darken, sink 1 unit.
 - No `TextureCoordTranslation` animation; `C_AddOnProfiler` exists (14 Dec; decisions.md "The cleanup").
-- `MAX_WATCHABLE_QUESTS` is nil: use `Constants.QuestWatchConsts.MAX_QUEST_WATCHES` (12 Dec; decisions.md "The
-  test-and-fix pass" 4).
+- `MAX_WATCHABLE_QUESTS` is nil: use `Constants.QuestWatchConsts.MAX_QUEST_WATCHES` (12 Dec).
 - No letter spacing in FontStrings, no italic Friz, no "→" in the fonts (a box) (12-13 Dec).
-- Short slanted `CreateLine` lines draw as specks or not at all: use Textures with 8-argument texcoords
-  (`Logic.Stripe`, in git history).
+- Short slanted `CreateLine` lines draw as specks or not at all: use Textures (`Logic.Stripe`, in git history).
 - No `GetFactionInfoByID`: use `C_Reputation.GetFactionDataByID` (13 Dec; `TrayLists.lua`).
 - Item names come late, even after `Item:ContinueOnItemLoad`: redraw on `GET_ITEM_INFO_RECEIVED`, read the name at hover
   time (22 Dec; `TrayLists.lua`, `PageStep.lua`).
 - `FontString:SetTextColor` undoes `SetAlpha`; a texture's `SetAlpha` replaces `SetVertexColor`'s alpha (22 Dec).
+- `SetAtlas` keeps an earlier `SetTexCoord`: reset it first (23 Dec).
 - A clear `SetCursor` texture shows as a black box; `UI_RESIZE_CURSOR` has no left-right twin; Edit Mode never
   changes the cursor (13 Dec; decisions.md "Pane sizes and long titles", "Non-goals").
 - Text snaps to whole screen pixels, textures don't: move text and its icons by whole pixels (`ns.XPPixel`) (15 Dec;
@@ -131,7 +130,7 @@ More stub facts (`GetNumLines`, text width, the `·` escapes in `boxes.lua`) are
 "Mock and tool facts"; what the stub models is in `docs/testing.md`.
 
 ## Checking in game, and tools (12-15 Dec 2026)
-- `/reload` loads a file newly named in the `.toc` (12 and 15 Dec). New TGAs load on /reload too (14 Dec; 22 Dec);
+- `/reload` loads a file newly named in the `.toc` (12 and 15 Dec). New TGAs load on /reload too (14, 22, 23 Dec);
   AGENTS.md step 4 still says restart.
 - `Screenshot()` in a `C_Timer` callback saves nothing; in `/run`, `format('%s', bool)` fails silently: print 1 or 0
   (15 Dec).

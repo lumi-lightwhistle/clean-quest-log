@@ -101,7 +101,8 @@ local L = {
 ----------------------------------------
 	-- The parchment: C1 + seam / 2 to sec.xr, under its header down to the button bar; contentW = ps.w - padL - padR (the
 	-- page review's "Even 16", 14 Dec 2026: the same margin each side, the scroll bar inside the right one).
-	-- `bar`: that scroll bar, `w` wide, centred in the right margin, shown only while the pointer is on the page; `fade`:
+	-- `bar`: that scroll bar, `w` wide, `right` in from the edge (round 61), from `top` down (under the corner's metal) to
+	-- `foot` over the page's end, shown only while the pointer is on the page; `fade`:
 	-- the last units of the scroll area fade into the parchment while there is more below.
 	-- The paper runs `tuck` on under the gold line each side. `paper` (round 57, docs/decisions/page.md): the game's Spellbook
 	-- page (named without "-2x": the client picks the size), the part that shows (left, right, top, foot) and how grey it is
@@ -110,22 +111,23 @@ local L = {
 		paper = { atlas = "spellbook-page-right-c60", cut = { 698 / 1620, 1577 / 1620, 145.8 / 1364, 1326.2 / 1364 }, grey = 0.14 },
 		old = { atlas = "QuestDetailsBackgrounds", cut = { 0, 1 - 2.5 / 287, 0, 1 }, grey = 0 } },
 	ps = { x = 403.535, y = 55.14, w = 422.665, h = 453.06, padT = 13, padR = 16, padB = 12, padL = 16,
-		contentW = 390.665, wheel = 49.5, bar = { w = 3, hit = 3 }, fade = 22 }, -- wheel: three reading lines (16.5)
+		contentW = 390.665, wheel = 49.5, bar = { w = 3, hit = 3, right = 2, top = 20, foot = 4 }, fade = 22 }, -- wheel: three reading lines (16.5)
 	-- The page's blocks: CSS margins (mt, mb; they collapse between siblings); the page review's "Compact" (14 Dec 2026),
 	-- the gaps round the title's line and the goals the approved picture's (round 44 part 3, docs/decisions/page.md):
-	-- 22 over "Objectives" (`goalHead`), 24 over the next heading.
-	block = { title = { mt = 0, mb = 0 }, level = { mt = px(7), mb = px(12) }, objective = { mt = 0, mb = 6 },
-		goalHead = { mt = px(22), mb = px(11) }, goals = { mt = 0, mb = px(24) },
-		heading = { mt = px(24), mb = 6 }, para = { mt = 0, mb = 6 }, grid = { mt = 0, mb = 6 } },
-	-- The line under the title ("Level 59 · Dungeon · Blackrock Depths"), `h` high: its icons (w x h: the kind's, the
-	-- game's ready "?"), `iconGap` to their words, the state at the right kept `gap` clear.
-	level = { h = px(30), icon = { ready = { w = 12, h = 13.9 }, elite = { w = 16, h = 14.5 }, kind = { w = 13, h = 13 } },
-		iconGap = 4, gap = 14 },
+	-- 22 over "Objectives" (`goalHead`), 20 over the next heading (the headings' own, round 61, docs/decisions/page-head.md).
+	block = { title = { mt = 0, mb = 0 }, level = { mt = px(3), mb = px(10) }, objective = { mt = 0, mb = 6 },
+		goalHead = { mt = px(22), mb = px(8) }, goals = { mt = 0, mb = px(20) },
+		heading = { mt = px(18), mb = px(9) }, para = { mt = 0, mb = 6 }, grid = { mt = 0, mb = 6 } },
+	-- The line under the title ("Level 54 · (icon) Dungeon · Complete"), `h` high: its icons (w x h; a badge
+	-- drawn larger than its box, as a swirl), `iconGap` to their words. `run`: the rule on from its words, and from a
+	-- heading's, `gap` after them, `drop` under their middle, none shorter than `least`.
+	level = { h = px(26), icon = { EliteIcon = { w = 15, h = 15 }, kind = { w = 13, h = 13 },
+		PvPBadge = { w = 11.5, h = 11.5 } }, iconGap = 4, run = { gap = px(12), drop = px(1), least = px(40) } },
 	-- The goals: a one-line row `row` high, `gap` apart; the mark before it in a box `box` square from `boxX` (the map's
-	-- icon that big, a done goal's tick `tick`, a goal with no known place's dot `dot`), its words from `text`; the light
+	-- icon that big, a done goal's tick `tick`, a failed one's `cross`, a goal with no known place's dot `dot`), its words from `text`; the light
 	-- under the pointer `side` past the words, its corners `round`. `fold`: from `from` goals on, `least` or more done ones
 	-- fold away under one row; its arrow `arrow` square, `gap` after its words.
-	goals = { row = px(32), gap = px(4), box = px(28), boxX = -px(2), tick = px(20), dot = px(8), text = px(35), side = px(12),
+	goals = { row = px(32), gap = px(4), box = px(28), boxX = -px(2), tick = px(20), cross = px(22), dot = px(8), text = px(35), side = px(12),
 		round = px(9), fold = { from = 6, least = 2, arrow = px(20.8), gap = px(5.8) } },
 	-- The page's button bar (round 39 "One bar", docs/decisions/page.md): flush under the page, on the footer's seam.
 	strip = { x = 403.535, y = 516.2, w = 424.665, h = 19 },
@@ -133,10 +135,9 @@ local L = {
 	-- Read aloud button beside the title; the turn-in in the words (PageLinks)
 	play = { size = 14.4, top = 3, gap = 8 },
 	meta = { icon = 11, gap = 2, lit = 0.6, line = 0.8, under = 1.5, a = 0.45 },
-	-- Ink rules, the page review's "Ledger caps" (14 Dec 2026): a hairline `line` high at `alpha`, the full width, `gap`
-	-- under the title; a heading as written (round 2's "Caps 13, ink" less the capitals, the user's 14 Dec:
-	-- L.type.reading in C.ink on a `head.lh` line) with the hairline `head.gap` under it.
-	rules = { line = 0.7, alpha = 0.55, gap = 4, head = { lh = 16, gap = 3 } },
+	-- Ink rules, the page review's "Ledger caps" (14 Dec 2026): a hairline `line` high at `alpha`; a heading as written (round
+	-- 2's "Caps 13, ink" less the capitals, the user's 14 Dec: L.type.reading in C.ink on a `head.lh` line).
+	rules = { line = 0.7, alpha = 0.55, head = { lh = 16 } },
 	-- Drop cap: the first letter in Morpheus (C.capInk), its cap height from line 1's cap top to line 2's baseline, `gap` to
 	-- the `lines` beside it. friz / morpheus: the ink's top and the cap height as fractions of the font size (measured).
 	dropcap = { lines = 2, gap = 4, friz = { top = 0.125, cap = 0.68 }, morpheus = { top = 0.065, cap = 0.747 } },

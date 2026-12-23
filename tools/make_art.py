@@ -39,6 +39,7 @@ Sources:
   docs/decisions/list-sort.md).
 - GlassIcon and ClearIcon (the header's search glass and its field's X) are computed here in the sort icon's hand: the same
   gold, light edge, dark edge and soft dark outline (round 60, docs/decisions/header.md).
+- PageMap*.tga (the masks of the map behind the quest page's title) are computed here (round 61, docs/decisions/page-head.md).
 - ShadeRamp and MapRing (the map highlight) are computed here (round 44 part 5, docs/decisions/map-light.md).
 - MapAskQuestie, MapAskBlizzard and MapAskBoth.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
@@ -734,6 +735,33 @@ def here_fade(h=128):
     return white(np.repeat(a[:, None], 8 * SS, 1))
 
 
+def page_map(part, w=128, h=64):
+    """Masks of the map behind the quest page's title (UI/Page/PageMap.lua), as in the approved pictures (round 61, 23 Dec 2026):
+    "ink", a zone's map in brown, in from its left and gone at its right end and foot; "light", its own colours over that, fewer
+    lower down, by the words; "paint", a dungeon's painting. An explored map lies there twice: the first two allow for it."""
+    x, y = ss_grid(1.0, 1.0, w, h)
+    if part == "paint":
+        return white(ease(x / 0.6) * ease((1 - x) / 0.10) * ease((1 - y) / 0.75))
+    m = ease((x - 0.34) / 0.46) * ease((1 - x) / 0.05) * ease((1 - y) / 0.66)
+    a = 0.65
+    if part == "light":
+        t = 0.30 + 0.70 * ease((0.80 - y) / 0.42)
+        m, a = m * t * (0.72 + 0.20 * t) / 0.92, 0.92
+    return white((1 - np.sqrt(1 - a * m)) / (1 - np.sqrt(1 - a)))
+
+
+def page_map_edge(n=128):
+    """A mask over a whole map, 24 px inside its torn edge: in over 70 px at its sides, 60 at its top and foot (of 1002 x 668)."""
+    x, y = ss_grid(954.0, 620.0, n, n)
+    return white(ease(np.minimum(x, 954 - x) / 70) * ease(np.minimum(y, 620 - y) / 60))
+
+
+def page_map_spread(n=128):
+    """A soft disc, whole to half way out: how far the colour has spread from the quest's place."""
+    x, y = ss_grid(2.0, 2.0, n, n)
+    return white(ease((1 - np.sqrt((x - 1) ** 2 + (y - 1) ** 2)) / 0.5))
+
+
 def title_ring(w=128, h=64):
     """A mask: the title bar's stone where it meets the book's ring (UI/Frame/BarArt.lua), 96 x 48 px of the window from
     (80, 3.5): nothing on the ring, 53.5 px round (46.4, 47.5), whole 5 px outside it."""
@@ -1050,6 +1078,11 @@ TEXTURES = {
     "CardCornerTop": (lambda: card_corner(False), 32, 32),
     "CardCornerFoot": (lambda: card_corner(True), 32, 32),
     "HereFade": (here_fade, 8, 128),
+    "PageMapInk": (lambda: page_map("ink"), 128, 64),
+    "PageMapLight": (lambda: page_map("light"), 128, 64),
+    "PageMapPaint": (lambda: page_map("paint"), 128, 64),
+    "PageMapEdge": (page_map_edge, 128, 128),
+    "PageMapSpread": (page_map_spread, 128, 128),
     "TitleRing": (title_ring, 128, 64),
     "PathArrow": (path_arrow, 64, 64),
     "PathLine": (path_line, 32, 64),

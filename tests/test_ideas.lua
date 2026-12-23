@@ -258,14 +258,14 @@ T.test("Row light: the picked quest softly lit in its own colour; brighter words
 		T.ok(ns.F.pageFade:IsPlaying(), "the page fades on a new quest")
 	end)
 
-T.test("Type icons: a dungeon row has its letter, no icon or word; the page's line has both", function()
+T.test("Type icons: a dungeon row has its letter, no icon or word; the page's line its icon and word", function()
 	local ns = open(92069)
 	local row = rowFor(ns, 92069)
 	T.ok(row.level:GetText():find("^%[%d+D%]$"), "the level's D (the instance icon's place)")
 	T.eq(row.right:GetText(), "", "no word")
 	T.ok(hidden(row.types), "no dungeon icon (the letter replaces it)")
 	local B = ns.F.pageBlocks
-	T.ok(B.level:GetText():find("Dungeon", 1, true), "the page's line says it")
+	T.eq(B.levelKind:GetText(), "Dungeon", "the page's line says so, not which")
 	T.ok(B.levelIcon:IsShown() and B.levelIcon:GetAtlas() == "Dungeon", "with the game's swirl")
 end)
 

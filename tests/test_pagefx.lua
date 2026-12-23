@@ -67,10 +67,9 @@ local function pageTop(ns)
 end
 
 ----------------------------------------
--- Ink rules: the page review's "Ledger caps" (14 Dec 2026): a hairline the full width under the title and under each
--- heading; the headings as written (the user dropped the capitals, 14 Dec 2026). Soft since 15 Dec 2026 (the user:
--- "stronger in the middle and ... fades out towards the edges"): two even halves, clear at the ends, full in the middle.
--- Returns the whole rule's box.
+-- Ink rules: the page review's "Ledger caps" (14 Dec 2026): a hairline running on beside each heading (the title's from
+-- the level's words since round 61, 23 Dec 2026); the headings as written (the user dropped the capitals, 14 Dec 2026).
+-- Soft since 15 Dec 2026: two even halves, full where the words end, clear at the text's right end. Returns the whole box.
 local function hairline(ns, r, what)
 	local R = ns.Layout.rules
 	for i = 1, 2 do
@@ -83,33 +82,33 @@ local function hairline(ns, r, what)
 	near(b.w, a.w, what .. ": even halves")
 	near(b.y, a.y, what .. ": on one line")
 	local g1, g2 = r[1]._calls.SetGradient, r[2]._calls.SetGradient
-	T.eq(table.concat({ g1[1], g1[2].a, g1[3].a, g2[2].a, g2[3].a }, " "), "HORIZONTAL 0 " .. R.alpha .. " " .. R.alpha
-		.. " 0", what .. ": clear at the ends, full at the middle")
+	local al = R.alpha
+	T.eq(table.concat({ g1[1], g1[2].a, g1[3].a, g2[2].a, g2[3].a }, " "), table.concat({ "HORIZONTAL", al, al, al, 0 }, " "),
+		what .. ": fades at its end only")
 	return { x = a.x, y = a.y, w = a.w + b.w, h = a.h }
 end
 
-T.test("ink rules under the title: a hairline the full width, 4 under it; the block grows by 4.7", function()
+T.test("the rule under the title: on from the level's words, full where it starts, clear at its end; the title its lines alone",
+	function()
 	for _, id in ipairs({ 6184, 92069, 3509 }) do
 		local ns = open(id)
-		local L = ns.Layout
+		local L, r = ns.Layout, ns.F.pageBlocks.rule.line
 		local bl = blocks(ns)
-		local top = pageTop(ns)
 		local pad = ns.F.pageBar > 0 and L.chainBar.padT or L.ps.padT -- under the chain header, or the page's top
 		near(bl.title.top, pad, id .. " title at its top pad")
-		local th = bl.title.h - L.rules.gap - L.rules.line
-		local lines = th / ns.PageText.title.lh
-		near(lines, math.floor(lines + 0.5), id .. " whole title lines above the rule")
-		local b = hairline(ns, ns.F.pageBlocks.rule.line, id .. " rule")
-		near(b.x, box(ns, ns.F.pageBlocks.title).x, id .. " from the text's left")
-		near(b.w, L.ps.contentW, id .. " the full width")
-		near(b.y, top + bl.title.top + th + L.rules.gap, id .. " 4 under the title")
-		local nxt = bl[2]
-		local gap = nxt.kind == "level" and L.block.level.mt or 0
-		near(nxt.top, bl.title.top + bl.title.h + gap, id .. " the " .. nxt.kind .. " under it")
+		local lines = bl.title.h / ns.PageText.title.lh
+		near(lines, math.floor(lines + 0.5), id .. " whole title lines, nothing under them")
+		near(bl[2].top, bl.title.top + bl.title.h + L.block.level.mt, id .. " the level under it")
+		local a, b = box(ns, r[1]), box(ns, r[2])
+		near(a.h, L.rules.line, id .. " a hairline")
+		near(a.y, pageTop(ns) + bl.level.top + bl.level.h / 2 + L.level.run.drop, id .. " on the words' middle")
+		near(b.x, a.x + a.w, id .. " the halves meet")
+		local g1, g2, al = r[1]._calls.SetGradient, r[2]._calls.SetGradient, L.rules.alpha
+		T.eq(table.concat({ g1[2].a, g1[3].a, g2[2].a, g2[3].a }, " "), table.concat({ al, al, al, 0 }, " "), "fades at its end only")
 	end
 end)
 
-T.test("ink rules after headings: as written in ink, a hairline the full width 3 under the line", function()
+T.test("ink rules after headings: as written in ink, a hairline on from the words' middle to the text's right end", function()
 	local ns = open(6184)
 	local L = ns.Layout
 	local P = ns.F.pageBlocks
@@ -130,10 +129,11 @@ T.test("ink rules after headings: as written in ink, a hairline the full width 3
 	for i, hb in ipairs(heads) do
 		local fs, r = P.heads[i], P.headRules[i]
 		local b = hairline(ns, r.line, "rule " .. i)
-		near(b.x, box(ns, fs).x, "from the text's left")
-		near(b.w, L.ps.contentW, "the full width")
-		near(b.y, top + hb.top + L.rules.head.lh + L.rules.head.gap, "3 under the heading's line")
-		near(hb.h, L.rules.head.lh + L.rules.head.gap + L.rules.line, "the block: a line, the gap and the rule")
+		local words = box(ns, fs).x + fs:GetStringWidth()
+		near(b.x, words + L.level.run.gap, "its gap after the words")
+		near(b.x + b.w, box(ns, fs).x + L.ps.contentW, "to the text's right end")
+		near(b.y, top + hb.top + L.rules.head.lh / 2 + L.level.run.drop, "on the words' middle")
+		near(hb.h, L.rules.head.lh, "the block: its line alone")
 	end
 	-- a page with one heading uses one rule; the other hides
 	ns.SelectQuest(2741)
@@ -296,7 +296,7 @@ T.test("the foot fades while there is more below: the pane's art cut to the stri
 	local fb, ab = box(ns, fr), box(ns, F.pageArea)
 	near(fb.h, L.ps.fade, "the last 22 units")
 	near(fb.y + fb.h, ab.y + ab.h, "at the scroll area's foot")
-	T.ok(fb.x + fb.w <= ab.x + ab.w - L.ps.padR / 2 - L.ps.bar.w / 2, "short of the scroll bar")
+	T.ok(fb.x + fb.w <= ab.x + ab.w - L.ps.bar.right - L.ps.bar.w, "short of the scroll bar")
 	T.ok(fr:GetFrameLevel() > F.pageContent:GetFrameLevel(), "over the text")
 	T.ok(fr:GetFrameLevel() < F.pageGrip:GetFrameLevel(), "under the bar's grip")
 	T.ok(not fr:IsMouseEnabled(), "clicks go through")
@@ -310,14 +310,15 @@ T.test("the foot fades while there is more below: the pane's art cut to the stri
 	end
 end)
 
-T.test("the scroll bar: 3 wide in the right margin's middle, shown only while the pointer is on the page", function()
+T.test("the scroll bar: 3 wide at the page's right edge, under the corner, short of the foot, shown only while the pointer is on the page", function()
 	local ns = open(6184, long)
 	local L, F = ns.Layout, ns.F
 	local thumb = F.pageThumb
 	T.ok(thumb:IsShown(), "a bar: the page overflows")
 	local tb, ab = box(ns, thumb), box(ns, F.pageArea)
 	near(tb.w, L.ps.bar.w, "3 wide")
-	near(ab.x + ab.w - (tb.x + tb.w), L.ps.padR / 2 - L.ps.bar.w / 2, "centred in the right margin")
+	near(ab.x + ab.w - (tb.x + tb.w), L.ps.bar.right, "at the right edge")
+	near(tb.y, ab.y + L.ps.bar.top, "under the corner's metal")
 	WOW.Advance(0.1)
 	T.eq(thumb:GetAlpha(), 0, "hidden at rest")
 	WOW.mouseOver[F.page] = true
@@ -327,7 +328,10 @@ T.test("the scroll bar: 3 wide in the right margin's middle, shown only while th
 	WOW.Advance(1)
 	T.eq(thumb:GetAlpha(), 0, "gone when it leaves")
 	ns.ScrollPage(40)
-	near(ab.x + ab.w - (box(ns, thumb).x + box(ns, thumb).w), L.ps.padR / 2 - L.ps.bar.w / 2, "kept there on a scroll")
+	near(ab.x + ab.w - (box(ns, thumb).x + box(ns, thumb).w), L.ps.bar.right, "kept there on a scroll")
+	ns.ScrollPage(10000)
+	tb = box(ns, thumb)
+	near(tb.y + tb.h, ab.y + ab.h - L.ps.bar.foot, "at the end: its foot's gap over the page's")
 end)
 
 T.test("the scroll bars fade in softly and are gone at once when the pointer leaves", function()

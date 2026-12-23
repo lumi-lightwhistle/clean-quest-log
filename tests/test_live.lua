@@ -23,7 +23,7 @@ end
 -- What the line under the page's title says of the quest at its right ("" when nothing).
 local function state(ns)
 	local fs = ns.F.pageBlocks.levelState
-	return fs:IsShown() and fs:GetText() or ""
+	return fs:IsShown() and T.StateWord(fs) or ""
 end
 
 -- The model's count for a quest's one goal, "have/need" (the list rows no longer show it, 12 Dec 2026).
@@ -115,8 +115,7 @@ T.test("a quest turning ready: title green, no XP on its row, the page's line, X
 	T.ok((row.data.q.xp or 0) > 0, "a quest with XP")
 	T.eq(row.right:GetText(), "", "the list never shows a quest's XP (17 Dec 2026)")
 	T.eq(row.xpIcon, nil, "and has no XP icon")
-	T.eq(state(ns), "Ready", "the page says so")
-	T.ok(ns.F.pageBlocks.levelReady:IsShown(), "with the game's ?")
+	T.eq(state(ns), "Complete", "the page says so")
 	T.eq(tonumber(ns.F.ready.count:GetText()), readyN + 1, "the Ready tab's count")
 	T.eq(ns.M.readyXP, readyXP + q.xp)
 	-- the XP bar: the quest now ready joins the ready part, which grows by it (the selected quest is not on the bar,

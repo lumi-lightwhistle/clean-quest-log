@@ -1,5 +1,5 @@
 -- Clean Quest Log: the page's pure rules, no frames: CSS margin collapsing (Collapse, Stack), the pinned rewards'
--- heights and step-down (RwPinMax, RwWrapH, RwStrip, RwPinPick), the goals told and their fold (GoalDone, GoalsTold, GoalRows), why a
+-- heights and step-down (RwPinMax, RwWrapH, RwStrip, RwPinPick), the goals told and their fold (GoalDone, GoalsTold, GoalRows), a goal's one spot (MidSpot), why a
 -- quest can't be handed in yet (TurninNote) and where the turn-in sits in the objective (TurninWords). ns.RenderPage
 -- stacks the page with Logic.Stack, so tests/test_stack.lua checks what runs.
 local _, ns = ...
@@ -78,6 +78,21 @@ function Logic.GoalRows(goals, from, least)
 		return open, done, #done
 	end
 	return goals, nil, #done
+end
+
+-- The one of a goal's spots ({ x, y } each) nearest their middle: a place it is at, never between two of them.
+function Logic.MidSpot(pts)
+	local x, y, best, least = 0, 0, nil, nil
+	for _, p in ipairs(pts) do
+		x, y = x + p[1] / #pts, y + p[2] / #pts
+	end
+	for _, p in ipairs(pts) do
+		local d = (p[1] - x) ^ 2 + (p[2] - y) ^ 2
+		if not best or d < least then
+			best, least = p, d
+		end
+	end
+	return best
 end
 
 -- What the turn-in's mark says of quest q, and its kind ("ready", "failed", "not"): a quest still to do says how far it

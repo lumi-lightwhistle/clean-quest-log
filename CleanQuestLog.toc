@@ -21,6 +21,7 @@ Core\Layout\MapMode.lua
 Core\Layout\MapLooks.lua
 Core\Layout\Settings.lua
 Core\Layout\Textures.lua
+Core\Layout\PageMap.lua
 Core\Layout\OpenZone.lua
 Core\Colors.lua
 Core\ColorsRewards.lua
@@ -130,6 +131,7 @@ UI\Page\PageSlots.lua
 UI\Page\PageRewardsPin.lua
 UI\Page\PagePlate.lua
 UI\Page\PageInk.lua
+UI\Page\PageMap.lua
 UI\Page\ReadAloud.lua
 UI\Footer\XPRules.lua
 UI\Footer\XPBar.lua

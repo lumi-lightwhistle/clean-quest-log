@@ -66,7 +66,7 @@ end
 function K.BuildGoals(B, content)
 	B.goalHot = ns.Round(content, "BACKGROUND", 0)
 	ns.ShadeRound(B.goalHot, flat(C.goalHot))
-	B.headCount = ns.Text(content, L.type.body, C.rule, nil, "OVERLAY", false)
+	B.headCount = ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false)
 end
 
 function K.MAKE.goals(content)
@@ -81,7 +81,8 @@ function K.MAKE.goals(content)
 	return b
 end
 
--- The mark before the words, in the middle of its box on the first line: "tick", "dot", or the map icon's file.
+-- The mark before the words, in the middle of its box on the first line: "tick", "cross" (the quest log's own of a failed
+-- quest), "dot", or the map icon's file.
 local function setMark(b, mark)
 	local box, mid = G.side + G.boxX, G.row / 2
 	local function at(size)
@@ -103,9 +104,14 @@ local function setMark(b, mark)
 		b.mark:SetDesaturated(true)
 		b.mark:SetVertexColor(C.goalTick[1], C.goalTick[2], C.goalTick[3])
 		ns.Place(b.mark, b, at(G.tick))
+	elseif mark == "cross" then
+		ns.Atlas(b.mark, "questlog-questtypeicon-questfailed", "Interface\\RaidFrame\\ReadyCheck-NotReady")
+		b.mark:SetDesaturated(false)
+		b.mark:SetVertexColor(1, 1, 1)
+		ns.Place(b.mark, b, at(G.cross))
 	else
 		b.mark:SetTexture(mark)
-		b.mark:SetTexCoord(0, 1, 0, 1) -- an atlas's cut, when this row was a tick
+		b.mark:SetTexCoord(0, 1, 0, 1) -- an atlas's cut, when this row was a tick or a cross
 		b.mark:SetDesaturated(false)
 		b.mark:SetVertexColor(1, 1, 1)
 		ns.Place(b.mark, b, at(G.box))
@@ -131,17 +137,13 @@ local function row(ctx, top, words, c, mark, where, fold)
 	return b, b.h
 end
 
--- A goal in the game's own wording (the page review's "Game's wording", 14 Dec 2026): "Name: 1/12", and a done goal
--- says so, as Blizzard's quest log: "Name: 6/6 (Complete)"; what a failed quest still asked for: "Name: failed".
-local function goalText(g, name, done, failed)
-	local s = g.text or name
-	if (g.need or 0) > 0 then
-		s = name .. ": " .. (failed and "failed" or g.have .. "/" .. g.need)
+-- A goal in the game's own wording (the page review's "Game's wording", 14 Dec 2026): "Name: 1/12"; one that is done, or
+-- failed, is its name alone: its mark says the rest (round 61, docs/decisions/page-head.md).
+local function goalText(g, name, over)
+	if over then
+		return name
 	end
-	if done then
-		s = s .. " (" .. (rawget(_G, "COMPLETE") or "Complete") .. ")"
-	end
-	return s
+	return (g.need or 0) > 0 and name .. ": " .. g.have .. "/" .. g.need or g.text or name
 end
 
 local function goalRow(ctx, top, g, places)
@@ -151,8 +153,8 @@ local function goalRow(ctx, top, g, places)
 	local name = g.name or g.text or o and o.name or "?" -- the game's words can come late: Questie's till then
 	o = not (done or failed) and o or nil
 	local where = o and Logic.GoalWhere(o, o.z and ns.Questie.ZoneName(o.z))
-	local mark = done and "tick" or where and ns.Questie.KindIcon(o.kind, o.icon) or "dot"
-	local b, h = row(ctx, top, goalText(g, name, done, failed), done and C.goalDone or failed and C.goalFailed or C.ink, mark,
+	local mark = done and "tick" or failed and "cross" or where and ns.Questie.KindIcon(o.kind, o.icon) or "dot"
+	local b, h = row(ctx, top, goalText(g, name, done or failed), done and C.goalDone or failed and C.goalFailed or C.ink, mark,
 		where)
 	b.goal, b.o = name, o
 	return h
@@ -212,6 +214,6 @@ function K.AddGoals(ctx)
 		end
 	end
 	local many = #goals > 1
-	K.AddHeading(ctx, many and "Objectives" or "Objective", BM.goalHead, many and ("%d of %d done"):format(n, #goals) or nil)
+	K.AddHeading(ctx, many and "Objectives" or "Objective", BM.goalHead, many and ("%d of %d"):format(n, #goals) or nil)
 	K.Add(ctx, BM.goals.mt, BM.goals.mb, goalRows, "goals", { rows = rows, done = done, places = places })
 end

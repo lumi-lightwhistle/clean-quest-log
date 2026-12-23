@@ -199,6 +199,11 @@ function T.same(a, b, msg)
 	end
 end
 
+-- The word the line under the page's title ends in ("Complete", "Failed"; a step's "Done", "Not yet"), its dot left out.
+function T.StateWord(fs)
+	return (fs:GetText():gsub("^.*|r ", ""))
+end
+
 -- Helpers the suites share: a region's box in UIParent units from the window's top-left (or `of`'s), y down; the
 -- shown list row drawing a quest; a file's bytes (nil if it is missing).
 function T.box(ns, region, of)
