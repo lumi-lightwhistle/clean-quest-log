@@ -27,7 +27,7 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua
 - **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerHead.lua, DrawerScroll.lua, DrawerSlide.lua, DrawerRules.lua
 - **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, TabKit.lua, TrayLists.lua, Tray.lua
-- **UI/Drawer/Map**: `docs/map/ui-drawer-map.md` - MapRules.lua, LightRules.lua, PlaceRules.lua, RingRules.lua
+- **UI/Drawer/Map**: `docs/map/ui-drawer-map.md` - MapRules.lua, LightRules.lua, RingRules.lua, PlaceRules.lua
 - **UI/Drawer/Chain**: `docs/map/ui-drawer-chain.md` - ChainBeads.lua, ChainHeads.lua, ChainRows.lua, ChainRender.lua
 - **UI/Popups**: `docs/map/ui-popups.md` - Abandon.lua, Toast.lua
 - **UI/Options**: `docs/map/ui-options.md` - OptionsKit.lua, OptionsControls.lua, OptionsMapIcons.lua, OptionsLooks.lua, OptionsColours.lua, OptionsTexture.lua,

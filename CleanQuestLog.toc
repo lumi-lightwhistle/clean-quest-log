@@ -132,9 +132,9 @@ UI\Drawer\Panel\OverviewRules.lua
 UI\Drawer\Panel\GainRules.lua
 UI\Drawer\Map\MapRules.lua
 UI\Drawer\Map\LightRules.lua
+UI\Drawer\Map\RingRules.lua
 UI\Drawer\Map\PlaceRules.lua
 UI\Drawer\Chain\ChainBeads.lua
-UI\Drawer\Map\RingRules.lua
 UI\Drawer\Chain\ChainHeads.lua
 UI\Drawer\Chain\ChainRows.lua
 UI\Drawer\Chain\ChainRender.lua

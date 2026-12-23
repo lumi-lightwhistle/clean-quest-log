@@ -20,12 +20,12 @@ the map highlight's rules, pure, no frames (round 44 part 5, 22 Dec 2026, docs/d
 - **A clicked place's light** L120: Logic.LightLeft L123
 - **The label** L131: Logic.LabelAt L135, Logic.StepNote L145
 
-## UI/Drawer/Map/PlaceRules.lua (17 lines)
-a goal's place in words, pure rule: what the page says of a goal under the pointer (UI/Page/PageGoals.lua). Places come from Logic.MapPlaces (MapRules.lua).
-- **A goal's place** L7: Logic.GoalWhere L10
-
 ## UI/Drawer/Map/RingRules.lua (162 lines)
 the rings round a goal's places on the map, pure, no frames (the pings' review, 23 Dec 2026, docs/decisions/map-light.md): which places a ring goes round, or
   one line round the whole crowd, and the grid the line is drawn on while it closes in (UI/Frame/MapRings.lua draws it).
 - **What is ringed** L10: place L14, Logic.LitRings L37
 - **The line's grid** L68: smooth L71, Logic.RingGrid L89, Logic.RingCell L157
+
+## UI/Drawer/Map/PlaceRules.lua (17 lines)
+a goal's place in words, pure rule: what the page says of a goal under the pointer (UI/Page/PageGoals.lua). Places come from Logic.MapPlaces (MapRules.lua).
+- **A goal's place** L7: Logic.GoalWhere L10

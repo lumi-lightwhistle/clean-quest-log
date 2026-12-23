@@ -76,7 +76,8 @@ https://claude.ai/artifact/KZbnquCcfWhtYTyZL71b7j. The user's pick: "Use your ca
 - `ns.IDEAS` keeps only Drop cap; old saved switches of the others are dropped at load. `ns.ApplyIdeas` and the frame,
   list and page appliers went with them (`tools/names-removed.txt`).
 - Seen in the review, not changed: Mark the quest you point at showed nothing for three quests with Questie's areas
-  (Questie already marks them) and with Both; Both looked the same as Blizzard on the quest tried.
+  (Questie already marks them) and with Both; Both looked the same as Blizzard on the quest tried. That setting went on
+  23 Dec 2026, with what it switched (`map-light.md`, "The list lights nothing").
 
 ## Rewards style and Keep in view removed (17 Dec 2026)
 The user, relayed: remove Blizzard's reward style, "With chain" and the pin option; "no reward-style setting of any kind
