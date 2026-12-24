@@ -4,7 +4,7 @@ local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local Logic = ns.Logic
-local floor, max = math.floor, math.max
+local floor, max, min = math.floor, math.max, math.min
 local K = ns.PageKit
 
 local XP_ICON = "Interface\\Icons\\XP_Icon"
@@ -47,6 +47,7 @@ local RW = L.rw
 local MEDIA = "Interface\\AddOns\\CleanQuestLog\\Media\\"
 local COIN = { "Interface\\Icons\\INV_Misc_Coin_01", "Interface\\Icons\\INV_Misc_Coin_03", "Interface\\Icons\\INV_Misc_Coin_05" }
 local REP_ICON = "Interface\\Icons\\Achievement_Reputation_01" -- the handshake
+local WHOLE = { 0, 1, 0, 1 }
 
 local function signed(n)
 	return (n > 0 and "+" or "-") .. Logic.Fmt(math.abs(n))
@@ -87,11 +88,16 @@ local function retip(f)
 	end
 end
 
--- A medallion: Codex's ring (Media/MedalRing) round a circled icon, the figure beside it; on reputation's, past one
--- faction, the count white and outlined on Codex's dark disc (Media/CountBadge).
+-- A medallion: Codex's ring (Media/MedalRing) round a circled icon, set into the bar with a line of its own colour round
+-- it (Media/MedalSeat, round 63), the figure beside it; on reputation's, past one faction, the count white and outlined
+-- on Codex's dark disc (Media/CountBadge).
 function K.MAKE.medals(content)
 	local m = CreateFrame("Frame", nil, content)
 	m:SetSize(U(RW.medal.d), U(RW.medal.d))
+	m.seat = m:CreateTexture(nil, "BACKGROUND")
+	m.seat:SetTexture(MEDIA .. "MedalSeat")
+	m.seat:SetSize(U(RW.medal.seat), U(RW.medal.seat))
+	m.seat:SetPoint("CENTER", m, "CENTER", 0, 0)
 	m.icon = m:CreateTexture(nil, "ARTWORK")
 	m.icon:SetPoint("TOPLEFT", m, "TOPLEFT", U(RW.medal.inset), -U(RW.medal.inset))
 	m.icon:SetSize(U(RW.medal.d - 2 * RW.medal.inset), U(RW.medal.d - 2 * RW.medal.inset))
@@ -107,7 +113,7 @@ function K.MAKE.medals(content)
 	m.ring:SetPoint("TOPLEFT", m, "TOPLEFT", 0, 0)
 	m.ring:SetSize(U(RW.medal.d), U(RW.medal.d))
 	m.text = ns.Text(m, RW.medal.fig, C.ink, nil, "OVERLAY", false)
-	m.text:SetPoint("LEFT", m.ring, "RIGHT", U(RW.medal.gap), 0)
+	m.text:SetPoint("LEFT", m.ring, "RIGHT", U(RW.medal.gap), -U(RW.medal.down))
 	m.badge = m:CreateTexture(nil, "OVERLAY", nil, 2)
 	m.badge:SetTexture(MEDIA .. "CountBadge")
 	m.badge:SetSize(U(RW.medal.badge), U(RW.medal.badge))
@@ -128,9 +134,14 @@ end
 -- badge, every faction in its tooltip). Each from the pool, filled, not yet placed: { m, w } with w its width (units).
 local function medalList(ctx, s)
 	local list = {}
-	local function add(icon, text, rep)
+	local function add(icon, line, text, rep)
 		local m = K.Next(ctx, "medals")
-		m.icon:SetTexture(icon)
+		if m.line ~= line then -- a pooled one, refilled for another kind: its picture, crop and colour
+			m.line = line
+			m.icon:SetTexture(icon)
+			m.icon:SetTexCoord(unpack(icon == XP_ICON and RW.medal.xpCrop or WHOLE))
+			m.seat:SetVertexColor(line[1], line[2], line[3])
+		end
 		K.Ink(m.text, ctx.lite, ctx.lite and C.rwPlateText or C.ink):SetText(text)
 		m.rep = rep
 		m:EnableMouse(rep ~= nil)
@@ -145,41 +156,51 @@ local function medalList(ctx, s)
 		list[#list + 1] = { m = m, w = w }
 	end
 	if s.xp > 0 then
-		add(XP_ICON, Logic.Fmt(s.xp))
+		add(XP_ICON, C.rwMedal.xp, Logic.Fmt(s.xp))
 	end
 	if s.money > 0 then
-		add(s.money >= 10000 and COIN[1] or s.money >= 100 and COIN[2] or COIN[3], moneyText(s.money))
+		local coin = s.money >= 10000 and 1 or s.money >= 100 and 2 or 3 -- the largest it holds
+		add(COIN[coin], C.rwMedal.coin[coin], moneyText(s.money))
 	end
 	if #s.rep > 0 then
 		local best = s.rep[1].amount
 		for _, r in ipairs(s.rep) do
 			best = max(best, r.amount)
 		end
-		add(REP_ICON, signed(best), s.rep)
+		add(REP_ICON, C.rwMedal.rep, signed(best), s.rep)
 	end
 	return list
 end
 K.MedalList = medalList
 
--- Lays medallions out from x (units), wrapping at x + w: returns the height.
-local function layMedals(ctx, list, x0, top, w)
+-- Lays medallions out as far apart as fits: right-aligned on the heading's line with `beside` units of room past the
+-- heading, else on a row of their own, wrapping. Returns the height.
+local function layMedals(ctx, list, top, beside)
+	local M = RW.medal
+	local w, sum = beside or ctx.W - M.left, 0
+	for _, e in ipairs(list) do
+		sum = sum + e.w
+	end
+	local gaps = max(beside and #list or #list - 1, 1)
+	local gx = max(M.gx, min(M.wide, (w - sum - 0.01) / gaps)) -- a hair less: the last never wraps for a rounding
+	local x0 = ctx.x0 + (beside and ctx.W - sum - gx * (#list - 1) or M.left)
 	local x, y = 0, 0
 	for _, e in ipairs(list) do
 		if x > 0 and x + e.w > w then
-			x, y = 0, y + RW.medal.d + RW.medal.gy
+			x, y = 0, y + M.d + M.gy
 		end
 		e.m:ClearAllPoints()
 		e.m:SetPoint("TOPLEFT", ctx.content, "TOPLEFT", U(x0 + x), -U(top + y))
 		e.m:Show()
-		x = x + e.w + RW.medal.gx
+		x = x + e.w + gx
 	end
-	return y + RW.medal.d
+	return y + M.d
 end
 K.LayMedals = layMedals
 
 -- The medallion row under the heading.
 local function medalRow(ctx, top, s)
-	return layMedals(ctx, medalList(ctx, s), ctx.x0, top, ctx.W)
+	return layMedals(ctx, medalList(ctx, s), top)
 end
 
 -- False for a header-only faction ("Alliance" shares every capital): TrayLists.lua's too (kits stay apart).

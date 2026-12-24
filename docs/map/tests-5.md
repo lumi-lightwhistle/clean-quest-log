@@ -117,7 +117,7 @@ live: the window follows the log while shown: the 0.5 s follow-up after events t
 - L171 a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut
 - L211 the party pill (43-party-count): none solo; one colour and one column in a group; live; names on hover
 
-### tests/test_looks.lua (317 lines, 6 tests)
+### tests/test_looks.lua (366 lines, 7 tests)
 looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js pageBlock): the rewards, always pinned at the page's foot (in its flow only when no step fits), and what
   old saves' dropped looks become: the list as Blizzard's bars went 21 Dec 2026; the page as Blizzard's details (an old save: the drop cap...
 - L51 an old save's Blizzard list loads as ours (the style choice gone, 21 Dec 2026); old reward keys dropped
@@ -125,4 +125,5 @@ looks (MM3, CQL-session-prompts/29-map-mode/site/mm.js pageBlock): the rewards, 
 - L81 an old save's Blizzard details (Page style gone, 17 Dec 2026): no drop cap, the ink rules drawn
 - L114 ours pinned (the default): at the page's foot on the plate, the text above shorter; it steps down
 - L267 ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)
-- L304 the pin's rules: at most half, four lines kept; the step-down; rows of boxes
+- L304 the medallions' spacing (round 63, 50): as wide as fits, to the column's end; on a row of their own when too many
+- L353 the pin's rules: at most half, four lines kept; the step-down; rows of boxes

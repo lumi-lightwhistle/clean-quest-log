@@ -374,9 +374,10 @@ T.test("the page: title, level line, objective, goals, description, rewards, XP 
 	local hl, ht = WOW.AbsRect(B.heads[2])
 	local m1l, m1t, m1r, m1b = WOW.AbsRect(B.medals[1])
 	local m2l = WOW.AbsRect(B.medals[2])
-	T.near((m1l - hl) / k, 0, 0.01, "the medallions start under the heading")
+	T.near((m1l - hl) / k, RW.medal.left, 0.01, "the first medallion's line starts under the heading")
 	T.near((m1t - m1b) / k, RW.medal.d, 0.01, "a medallion's size")
-	T.ok(m2l > m1r + RW.medal.gx * k, "money right of XP, past its figure")
+	local _, _, f1r = WOW.AbsRect(B.medals[1].text)
+	T.near((m2l - f1r) / k, RW.medal.wide, 0.01, "money right of XP's figure, the widest gap: there is room")
 	T.eq(B.medals[1]:IsMouseEnabled(), false, "XP has no tooltip")
 	-- the choices in one box, its edge flush with the heading, two columns of slots inside it
 	local g = B.groups[1].back
@@ -484,6 +485,55 @@ T.test("reputation: one medallion however many factions; the biggest gain, a cou
 	end
 	T.eq(shown[#shown].text:GetText(), "-75")
 	T.ok(not shown[#shown].badge:IsShown(), "no count for one faction")
+	restore()
+end)
+
+T.test("medallions: each in a seat with a line of its colour (round 63), the money's by its largest coin", function()
+	local ns = setup({ money = 21000, rep = true })
+	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 21, 500 } } } } })
+	WOW.rewardData[ID] = true
+	ns.Show()
+	local k, M, line = ns.Layout.k, ns.Layout.rw.medal, ns.C.rwMedal
+	local function drawn()
+		local out = {}
+		for _, m in ipairs(ns.F.pageBlocks.medals) do
+			if m:IsShown() then
+				out[#out + 1] = m
+			end
+		end
+		return out
+	end
+	local function colour(m)
+		local r, g, b = m.seat:GetVertexColor()
+		return { r, g, b }
+	end
+	local xp, money, rep = unpack(drawn())
+	T.same(colour(xp), line.xp, "XP's violet")
+	T.same(colour(money), line.coin[1], "2g: gold")
+	T.same(colour(rep), line.rep, "reputation's blue")
+	T.eq(xp.icon._calls.SetTexCoord[3], M.xpCrop[3], "the XP icon's own grey edge cut off")
+	T.eq(money.icon._calls.SetTexCoord[3], 0, "a coin whole")
+	for i, m in ipairs({ xp, money, rep }) do
+		local sl, st, sr, sb = WOW.AbsRect(m.seat)
+		local rl, rt, rr, rb = WOW.AbsRect(m.ring)
+		T.near((sr - sl) / k, M.seat, 0.01, "the seat's size " .. i)
+		T.near((sl + sr) / 2, (rl + rr) / 2, 0.01, "round the ring's middle " .. i)
+		T.near((st + sb) / 2, (rt + rb) / 2, 0.01, "and level with it " .. i)
+		T.eq(m.seat:GetDrawLayer(), "BACKGROUND", "under the picture and the ring " .. i)
+	end
+	-- the same pooled medallions refilled for other quests: silver, copper
+	for i, id in ipairs({ 7261, 92069 }) do
+		WOW.quests[id].money, WOW.rewardData[id] = i == 1 and 4500 or 75, true
+		ns.SelectQuest(id)
+		for _, m in ipairs(drawn()) do
+			local tex = m.icon:GetTexture()
+			if tex:find("Coin") then
+				money = m
+			end
+			T.eq(m.icon._calls.SetTexCoord[3], tex:find("XP_Icon") and M.xpCrop[3] or 0, "the crop goes with the XP icon")
+		end
+		T.same(colour(money), line.coin[i + 1], i == 1 and "45s: silver" or "75c: copper")
+	end
 	restore()
 end)
 

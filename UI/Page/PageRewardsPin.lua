@@ -63,14 +63,14 @@ local function stripPlan(p, choices, rewards)
 	return Logic.RwStrip(#choices, #rewards, wide(choices, K.RwChoose(p, choices)), wide(rewards, "Also"), p.W, RW)
 end
 
--- How far the heading's line reaches down (units): with the medallions on it, also a reputation count's badge hanging
--- under them, so the rule clears it (the user, 15 Dec 2026: the rule ran through the badge).
+-- How far the heading's line reaches down (units): with the medallions on it, also their own line or a reputation count's
+-- badge hanging under them, so the rule clears it (the user, 15 Dec 2026: the rule ran through the badge).
 local function lineDepth(list, inline)
 	local lh, d = ns.PageText.head.lh, RW.medal.d
 	if not inline then
 		return lh
 	end
-	local rowH, hang = max(lh, d), 0
+	local rowH, hang = max(lh, d), RW.medal.out
 	for _, e in ipairs(list) do
 		if e.m.badge:IsShown() then
 			hang = RW.medal.badge / 2 - RW.medal.by
@@ -86,7 +86,7 @@ local function placeHead(p, f, list, inline, rule)
 	local lh = ns.PageText.head.lh
 	local rowH = inline and max(lh, d) or lh
 	f.head:ClearAllPoints()
-	f.head:SetPoint("LEFT", f, "TOPLEFT", U(p.x0), -U(p.y + rowH / 2))
+	f.head:SetPoint("LEFT", f, "TOPLEFT", U(p.x0), -U(p.y + rowH / 2 + (inline and RW.medal.down or 0)))
 	f.head:Show()
 	local h = rowH
 	if rule then
@@ -97,14 +97,10 @@ local function placeHead(p, f, list, inline, rule)
 		f.rule:Hide()
 	end
 	if inline then
-		local w = -RW.medal.gx
-		for _, e in ipairs(list) do
-			w = w + e.w + RW.medal.gx
-		end
-		K.LayMedals(p, list, p.x0 + p.W - w, p.y + (rowH - d) / 2, w + 1)
+		K.LayMedals(p, list, p.y + (rowH - d) / 2, p.W - f.head:GetStringWidth() / L.k)
 	elseif #list > 0 then
-		h = h + PN.drop
-		h = h + K.LayMedals(p, list, p.x0, p.y + h, p.W)
+		h = h + PN.drop + (rule and RW.medal.out or 0) -- clear of the rule by their own line
+		h = h + K.LayMedals(p, list, p.y + h)
 	end
 	return h
 end
@@ -204,13 +200,16 @@ function K.PinRewards(ctx, s, choices, rewards)
 	local inline = #list > 0 and need <= p.W
 	local hasItems = #choices + #rewards > 0
 	local R = L.rules
+	local function rowsH() -- the medallions on rows of their own
+		return Logic.RwWrapH(widths, p.W - RW.medal.left, RW.medal.gx, RW.medal.d, RW.medal.gy)
+	end
 	local function headH(rule)
 		local h = inline and max(ns.PageText.head.lh, RW.medal.d) or ns.PageText.head.lh
 		if rule then
 			h = lineDepth(list, inline) + PN.rule + R.line
 		end
 		if not inline and #list > 0 then
-			h = h + PN.drop + Logic.RwWrapH(widths, p.W, RW.medal.gx, RW.medal.d, RW.medal.gy)
+			h = h + PN.drop + (rule and RW.medal.out or 0) + rowsH()
 		end
 		return h
 	end
@@ -221,7 +220,7 @@ function K.PinRewards(ctx, s, choices, rewards)
 	if hasItems then
 		plan = stripPlan(p, choices, rewards)
 		heights.compact = plan and edges + headH(true) + gap + plan.h
-		heights.medals = #list > 0 and (edges + Logic.RwWrapH(widths, p.W, RW.medal.gx, RW.medal.d, RW.medal.gy)) or nil
+		heights.medals = #list > 0 and (edges + rowsH()) or nil
 	end
 	local room = L.page.y + L.page.h - K.ViewY()
 	local kind = Logic.RwPinPick(heights, Logic.RwPinMax(room, PN.share, PN.keep))
@@ -240,7 +239,7 @@ function K.PinRewards(ctx, s, choices, rewards)
 	if kind == "medals" then
 		f.head:Hide()
 		f.rule:Hide()
-		K.LayMedals(p, list, p.x0, p.y, p.W)
+		K.LayMedals(p, list, p.y)
 	else
 		p.y = p.y + placeHead(p, f, list, inline, items)
 	end

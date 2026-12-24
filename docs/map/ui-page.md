@@ -78,13 +78,13 @@ another step of the quest chain on the page (round 44 part 2, the user's pick "O
 - **Its own blocks** L59: K.AddStepLevel L64, K.AddGiver L75
 - **The paper** L84: K.PaperFor L87
 
-## UI/Page/PageRewards.lua (236 lines)
+## UI/Page/PageRewards.lua (257 lines)
 the page's rewards: XP, money and one reputation medallion in a row under the heading (the rewards round, 14 Dec 2026), the items in soft slots under them
   (PageSlots.lua). Also the money text.
 - **(top)** L1: moneyText L16, ns.MoneyText (= moneyText) L41
-- **The medallions** L44: signed L51, repTip L56, hideTip L70, shutTip L73, retip L80, K.MAKE.medals L92, medalList L129 (inner: add L131), K.MedalList (=
-  medalList) L162, layMedals L165, K.LayMedals (= layMedals) L178, medalRow L181, realFaction L186, K.HideTip (= hideTip) L196, K.Retip (= retip) L196,
-  K.ShutTip (= shutTip) L196, K.AddRewards L200
+- **The medallions** L44: signed L52, repTip L57, hideTip L71, shutTip L74, retip L81, K.MAKE.medals L94, medalList L135 (inner: add L137), K.MedalList (=
+  medalList) L174, layMedals L178, K.LayMedals (= layMedals) L199, medalRow L202, realFaction L207, K.HideTip (= hideTip) L217, K.Retip (= retip) L217,
+  K.ShutTip (= shutTip) L217, K.AddRewards L221
 
 ## UI/Page/PageSlots.lua (301 lines)
 the rewards' items (the approved "Quest log polish" picture, round 44 part 3, 22 Dec 2026, docs/decisions/page-rewards.md): each in a soft slot, its icon
@@ -96,13 +96,13 @@ the rewards' items (the approved "Quest log polish" picture, round 44 part 3, 22
   L212, g:Hide L229), ns.ChooseBoxPicture L240, ns.ChooseBox L247, ns.RenderChooseBox L257, groupH L264, group L269, also L283, fixed L288, K.RwGroup (= group)
   L292, K.RwAlso (= also) L292, K.RwFixed (= fixed) L292, K.RwItemsH L295
 
-## UI/Page/PageRewardsPin.lua (260 lines)
+## UI/Page/PageRewardsPin.lua (259 lines)
 the rewards block pinned at the page's foot (the pinned-rewards round, 14 Dec 2026, ../CQL-session-prompts/35-rewards-pin; always pinned since 17 Dec 2026): the
   text above scrolls, the rewards stay in view. The block is PageRewards.lua's own parts, laid out in a frame of their own under the...
 F: rwPin
 - **The pinned frame** L22: pinFrame L25
-- **Placing** L50: stripPlan L53 (inner: wide L54), lineDepth L68, placeHead L84, placeStrip L114 (inner: side L117), placeItems L140
-- **The pin** L155: K.HidePin L158, placePin L167, ns.ShiftPin L174, ns.SinkPin L184, K.PinRewards L195 (inner: headH L207)
+- **Placing** L50: stripPlan L53 (inner: wide L54), lineDepth L68, placeHead L84, placeStrip L110 (inner: side L113), placeItems L136
+- **The pin** L151: K.HidePin L154, placePin L163, ns.ShiftPin L170, ns.SinkPin L180, K.PinRewards L191 (inner: rowsH L203, headH L206)
 
 ## UI/Page/PagePlate.lua (86 lines)
 the pinned rewards' ground (the dividers round, 15 Dec 2026: the user picked "Plate", the mock at ../CQL-session-prompts/38-dividers, dv.js's bed() "plate";

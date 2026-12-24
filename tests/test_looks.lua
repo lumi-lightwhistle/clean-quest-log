@@ -243,7 +243,7 @@ T.test("ours pinned (the default): at the page's foot on the plate, the text abo
 	shortPage(ns, 150)
 	check("medals", "a page 150 high")
 	T.eq(f.head:IsShown() or f.rule:IsShown(), false, "the medallions alone: the heading stays with the items")
-	T.near(rel(ns, f.B.medals[1]).x - rel(ns, f).x, L.ps.padL, TOL, "the medallions at the column's left")
+	T.near(rel(ns, f.B.medals[1]).x - rel(ns, f).x, L.ps.padL + RW.medal.left, TOL, "the first one's line at the column's left")
 	T.eq(figures(f.B.medals), ns.Logic.Fmt(12400) .. " | 1g 23s 45c")
 	T.eq(figures(F.pageBlocks.medals), "", "not repeated in the flow")
 	T.eq(shown(F.pageBlocks.slots, function(i)
@@ -296,9 +296,58 @@ T.test("ours pinned: the Rewards rule clears a reputation count's badge (the use
 	-- the medallion turned off: no badge, the rule back under the line
 	ns.SetRepMedal(false)
 	T.eq(repMedal(), nil, "the medallion turned off")
-	T.near(rel(ns, f.rule[1]).y - rel(ns, f).y, L.rw.pin.top + L.rw.medal.d + L.rw.pin.rule, TOL,
-		"no badge: the rule under the line again")
+	T.near(rel(ns, f.rule[1]).y - rel(ns, f).y, L.rw.pin.top + L.rw.medal.d + L.rw.medal.out + L.rw.pin.rule, TOL,
+		"no badge: the rule under the medallion's line")
 	T.ok(rel(ns, f).h < h, "and the block shorter")
+end)
+
+T.test("the medallions' spacing (round 63, 50): as wide as fits, to the column's end; on a row of their own when too many",
+	function()
+	T.MockLog()
+	WOW.items[3003] = { name = "Hide Scrap", cached = true, icon = 134400, quality = 1 }
+	for id, money in pairs({ [6184] = 4500, [7261] = 1234567 }) do
+		local q = WOW.quests[id]
+		q.choices, q.rewards, q.money, q.xp = {}, id == 7261 and { 3003 } or {}, money, 6200
+		WOW.rewardData[id] = true
+	end
+	T.FakeQuestie({ extra = { [6184] = { reputationReward = { { 72, 250 } } }, [7261] = { reputationReward = { { 72, 250 } } } } })
+	local ns = T.Load({ db = { repMedal = true }, cdb = { selected = 6184 } })
+	ns.Show()
+	local L, M = ns.Layout, ns.Layout.rw.medal
+	local function spread(id, what)
+		ns.SelectQuest(id)
+		local f = ns.F.rwPin
+		local r, gaps, last, mid = rel(ns, f), {}, nil, nil
+		for _, m in ipairs(f.B.medals) do
+			if m:IsShown() then
+				local ring, fig = rel(ns, m.ring), rel(ns, m.text)
+				T.near(fig.x - (ring.x + ring.w), M.gap, TOL, what .. ": each figure as far from its medallion")
+				T.near(fig.y + fig.h / 2 - (ring.y + ring.h / 2), M.down, TOL, what .. ": its digits level with it")
+				if last then
+					gaps[#gaps + 1] = ring.x - last
+				end
+				mid = mid or fig.y + fig.h / 2
+				last = fig.x + fig.w
+			end
+		end
+		T.eq(#gaps, 2, what .. ": three medallions")
+		T.near(gaps[1], gaps[2], TOL, what .. ": the same gap twice")
+		T.ok(gaps[1] >= M.gx and gaps[1] <= M.wide + TOL, what .. ": between its least and its most")
+		local head = rel(ns, f.head)
+		return gaps[1], last - (r.x + L.ps.padL + L.ps.contentW), head.y + head.h / 2 - mid, rel(ns, f.B.medals[1]).x - head.x - head.w
+	end
+	local gap, off, level, before = spread(6184, "one line")
+	T.near(off, 0, 0.05, "the last figure at the column's end")
+	T.near(level, 0, TOL, "Rewards level with the figures")
+	T.ok(before >= gap - TOL, "Rewards at least as far from the first as they are from each other")
+	local own, _, over = spread(7261, "a row of their own")
+	T.ok(over < -M.d / 2, "under Rewards")
+	T.ok(own > 0, "still apart")
+	local f = ns.F.rwPin -- an item follows: the rule under Rewards, the row clear of it, the item clear of the row
+	local rule, m, slot = rel(ns, f.rule[1]), rel(ns, f.B.medals[1]), rel(ns, f.B.slots[1])
+	T.eq(f.kind, "full")
+	T.near(m.y - M.out - (rule.y + rule.h), L.rw.pin.drop, TOL, "the row's line its gap under the rule")
+	T.near(slot.y - (m.y + m.h), L.rw.pin.loot, TOL, "the item its gap under the row")
 end)
 
 T.test("the pin's rules: at most half, four lines kept; the step-down; rows of boxes", function()

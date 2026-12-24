@@ -16,6 +16,7 @@ Sources:
 - The XP bar's tube, divider and level 60 stone: see "the XP bar" below.
 - MedalRing.tga is Codex's painted bronze medallion ring (../CQL-session-prompts/33-rewards/gen/out/medal.png, trimmed
   and squared into tools/art-src/medal_ring.png; the rewards round, 14 Dec 2026).
+- MedalSeat.tga (the well a medallion stands in, its line) is computed here (round 63, docs/decisions/medallions.md).
 - CountBadge.tga is Codex's painted count disc (../CQL-session-prompts/35-rewards-pin/gen/out/badge_disc.png, trimmed
   and squared into tools/art-src/count_disc.png; the pinned-rewards round, 14 Dec 2026).
 - SurfGlow and SurfEdge.tga (the smooth panels' light and side shade), ButtonFace, ButtonRim, GlyphClose and GlyphMax.tga
@@ -874,6 +875,21 @@ def medal_ring(n=64):
     return down(np.asarray(im, dtype=np.float64) / 255.0)
 
 
+def medal_seat(n=48):
+    """The seat a medallion stands in (round 63, 23 Dec 2026), the ring 64 px across in a 96 px square: a black well 36.8
+    from the middle, darkest at its top, and a line round it, brightest at its foot (white: tinted by what it pays). At
+    half that size, as the picked picture showed it: larger, the line comes out thinner and harder."""
+    x, y = ss_grid(96.0, 96.0, n, n)
+    x, y = x - 48.0, y - 48.0
+    r = np.sqrt(x * x + y * y)
+    well = np.clip((36.8 - r) / 1.2 + 0.5, 0, 1) * (0.35 + 0.6 * np.clip(0.5 - y / 63.2, 0, 1))
+    foot = np.clip((y / np.maximum(r, 1e-6) + 0.9) / 1.9, 0, 1)
+    line = np.exp(-(((np.sqrt(x * x + (y - 0.4) ** 2) - 36.6) / 1.05) ** 2)) * (0.42 + 0.58 * foot)
+    a = line + well * (1 - line)
+    g = np.where(a > 1e-4, line / np.maximum(a, 1e-4), 1.0)
+    return down(np.dstack([g, g, g, a]))
+
+
 def count_badge(n=64):
     """The reputation medallion's count plate (the pinned-rewards round, 14 Dec 2026): Codex's dark enamel disc with an
     antique-gold rim (../CQL-session-prompts/35-rewards-pin/gen/out/badge_disc.png, trimmed and squared into
@@ -1090,6 +1106,7 @@ TEXTURES = {
     "ShadeRamp": (shade_ramp, 64, 4),
     "MapRing": (map_ring, 128, 128),
     "MedalRing": (medal_ring, 64, 64),
+    "MedalSeat": (medal_seat, 48, 48),
     "CountBadge": (count_badge, 64, 64),
     "MapAskQuestie": (lambda: shot("ask_questie"), 540, 342),
     "MapAskBlizzard": (lambda: shot("ask_blizzard"), 540, 342),

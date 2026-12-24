@@ -58,13 +58,13 @@ every colour (ns.C) as 0..1 triples, in one section per screen area. UI code rea
 - **Popups** L214
 - **The settings window (UI/Options/)** L219
 
-## Core/ColorsRewards.lua (43 lines)
+## Core/ColorsRewards.lua (45 lines)
 the page's rewards in colour (part of ns.C, after Core/Colors.lua; split off to keep each file under the size lint): on the parchment, on the plate they stand
   pinned on, and the items' slots.
 - **(top)** L1: hex L6
 - **The rewards round (14 Dec 2026)** L11: C.rwCap (= hex()) L15
-- **The plate (the dividers round, 15 Dec 2026: the user picked "Plate"; smooth since round 44)** L20
-- **The items' slots and the box round the choices (round 44 part 3, 22 Dec 2026; UI/Page/PageSlots.lua)** L32
+- **The plate (the dividers round, 15 Dec 2026: the user picked "Plate"; smooth since round 44)** L22
+- **The items' slots and the box round the choices (round 44 part 3, 22 Dec 2026; UI/Page/PageSlots.lua)** L34
 
 ## Core/ColorsList.lua (29 lines)
 the quest list's rows and the world path's arrows in colour (part of ns.C, after Core/Colors.lua; split off to keep each file under the size lint). Round 44

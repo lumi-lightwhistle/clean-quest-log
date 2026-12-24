@@ -1,7 +1,7 @@
 # Decisions: the quest page's rewards
 
-The rewards on the quest page, word for word: the medallions, the items' slots (the last section: they replaced the ink
-rows, the hollow and the well of the sections before it), the pinned block and its step-down, its plate, the reputation.
+The rewards on the quest page, word for word: the medallions (their seat: `medallions.md`), the items' slots (the last section: they
+replaced the ink rows, the hollow and the well), the pinned block and its step-down, its plate, the reputation.
 
 ## The test-and-fix pass (12 Dec 2026; `..\CQL-session-prompts\18-test-and-polish\ingame-test-and-fixes.md`)
 Superseded parts: `docs/history/decisions-archive.md`, The test-and-fix pass (item 5, the reward plates: replaced by The rewards block).

@@ -56,7 +56,7 @@ cover: every pair of values of every setting (the picks and sliders of Settings/
 - L421 [built] ("settings cover
 - L436 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
 
-### tests/test_details.lua (800 lines, 28 tests)
+### tests/test_details.lua (850 lines, 29 tests)
 details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the
   data events; reads happen when a page opens, never from rebuilds; combat shows what the log gives and reads the rest afterwards.
 - L68 [built] name .. " (HaveQuestRewardData present)"
@@ -72,21 +72,22 @@ details: the page's text and rewards are final (cached) only when confirmed, nam
 - L301 data events with the window shut don't re-read (no SetSelectedQuest); the next opening does
 - L325 select-read-restore leaves the game's selection as it was
 - L333 the page: title, level line, objective, goals, description, rewards, XP plate, scroll reset
-- L439 reputation: one medallion however many factions; the biggest gain, a count, every faction in its tooltip
-- L490 the reputation medallion: off by default (the user, 17 Dec 2026), turned on and off, saved, in the flow and the pin
-- L528 reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it
-- L561 an item tooltip the quest log leaves empty falls back to the item's name in its quality colour
-- L583 the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back
-- L618 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
-- L672 the game lists no choices, Questie knows four: not kept as none; the page offers all four
-- L688 the game lists some of the choices: the page offers them all, the game's first, none twice
-- L697 a fixed reward the game lists is no choice; one stray item of Questie's isn't shown
-- L705 Questie still loading: the list isn't kept; once it is ready the page fills in by itself
-- L716 a choice from Questie the client has no name for yet: asked for, and shown once it comes
-- L728 each opening reads afresh: choices the game lists later are shown, by another quest or the window
-- L749 an opening after the client let the items' names go keeps them; a longer list without names is asked for
-- L774 money text: the client's coin string, else the plain fallback
-- L787 a goal that only repeats the objective sentence is left out; counted goals stay
+- L440 reputation: one medallion however many factions; the biggest gain, a count, every faction in its tooltip
+- L491 medallions: each in a seat with a line of its colour (round 63), the money's by its largest coin
+- L540 the reputation medallion: off by default (the user, 17 Dec 2026), turned on and off, saved, in the flow and the pin
+- L578 reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it
+- L611 an item tooltip the quest log leaves empty falls back to the item's name in its quality colour
+- L633 the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back
+- L668 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
+- L722 the game lists no choices, Questie knows four: not kept as none; the page offers all four
+- L738 the game lists some of the choices: the page offers them all, the game's first, none twice
+- L747 a fixed reward the game lists is no choice; one stray item of Questie's isn't shown
+- L755 Questie still loading: the list isn't kept; once it is ready the page fills in by itself
+- L766 a choice from Questie the client has no name for yet: asked for, and shown once it comes
+- L778 each opening reads afresh: choices the game lists later are shown, by another quest or the window
+- L799 an opening after the client let the items' names go keeps them; a longer list without names is asked for
+- L824 money text: the client's coin string, else the plain fallback
+- L837 a goal that only repeats the objective sentence is left out; counted goals stay
 
 ### tests/test_dispatch.lua (254 lines, 1 tests)
 dispatch: what each event with more than one handler does, in order (docs/history/RESTRUCTURE-PLAN.md 5.1). The add-on loads with every ns.On registration

@@ -10,8 +10,13 @@ local px = ns.Px
 -- The rewards (UI/Page/PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua)
 ----------------------------------------
 -- Rewards (35-rewards-pin): badge `bx`/`by` off the ring's corner, digit n nudged `nx[n]`/`ny` (measured) to its centre
-L.rw = { medal = { d = 24, inset = 4.08, gap = 4.8, gx = 12, gy = 4, mb = 6, fig = TY.body, badge = 16, bx = 1, by = 2,
-	ny = -0.3, nx = { -0.58, 0.73, 0, 0.88, 0, 0.77, 0.56, 0.71, 0.7 } },
+-- The medallion's seat in the bar (round 63): its art `seat` across, its line `out` outside the ring (rows `gy` apart clear
+-- two of them); `xpCrop` cuts the XP icon's own grey edge. Its spacing: the figure `gap` past the ring and `down` a pixel,
+-- its digits' middle on the ring's; medallions `gx` to `wide` apart, as wide as fits; a row of its own starts `left` in, the
+-- line under the heading's first letter
+L.rw = { medal = { d = 24, inset = 4.08, gap = 7.2, gx = 11, wide = 21, gy = 6, mb = 6, fig = TY.body, badge = 16, bx = 1, by = 2,
+	ny = -0.3, nx = { -0.58, 0.73, 0, 0.88, 0, 0.77, 0.56, 0.71, 0.7 },
+	seat = 36, out = 2.4, left = 3.2, down = 0.6, xpCrop = { 0.10, 0.90, 0.12, 0.92 } },
 	-- the items (round 44 part 3, docs/decisions/page-rewards.md; PageSlots.lua): `label` ("Choose 1 of 2", "Also"),
 	-- `also` the box to "Also"; `slot`: `h` high, `gx` / `gy` apart, the icon `x` in, `ring` round it, its glow `glow` of
 	-- its size past it, the light under the pointer `lit`, the name `name` after it and `side` clear of the end, the light

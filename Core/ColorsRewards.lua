@@ -14,6 +14,8 @@ C.qualityInk = { [0] = hex("6b6258"), [1] = hex("2b1d0e"), [2] = hex("1d6b12"), 
 	[5] = hex("8a4a00"), [6] = hex("6b5210"), [7] = hex("0b5c78") }
 C.rwCap = hex("57391a")
 C.rwBadge = { 1, 1, 1 } -- the count on its dark disc, outlined in black (the pinned-rewards round, 14 Dec 2026)
+-- A medallion's line by what it pays (round 63, 23 Dec 2026), the same in every look; money: gold, silver, copper
+C.rwMedal = { xp = hex("ca74ff"), rep = hex("58bbff"), coin = { hex("ffd649"), hex("e8f4ff"), hex("ff9e6b") } }
 C.rwCantUse = { 0.9, 0, 0 } -- an item the character can't use: its icon red, as Blizzard tints it
 
 ----------------------------------------
