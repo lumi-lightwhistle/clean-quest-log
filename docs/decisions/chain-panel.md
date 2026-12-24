@@ -52,7 +52,7 @@ What the user likes, in their words: "I like subtlety … I like things that bel
 - **Reward icons' edges in the item's colour**, in Rewards and at the foot, as the quest page's (`ns.RingColor`).
 - **Two text sizes** where there were five: 12 for the header's "Step 3 of 6" and the strip, 10.5 for all else.
   Then, on the user's "a size up", 12 for steps, places, "9 steps done" and Rewards' headings and steps ("A").
-- **What to do stands under the step's name**, past its level (picked: "Go for number 3"). Not your
+- **What to do starts under the level** (24 Dec: "Under the level"; not the name: archive). Not your
   count ("we already can see our progress based on the quest page"). 8 px over the name and under the last line.
   One line, however long (round 59: "only 1 line long, and the rest of it gets the ellipsis"); the quest page has it whole.
 - **The header 52 px high, not 46** (`L.chainBand`): the bar had 3 px under it and 10 over the words. As high as the Back row over it;

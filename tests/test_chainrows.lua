@@ -120,18 +120,17 @@ T.test("the panel as drawn in the approved picture: Quest chain | Rewards, place
 	sameRGB(rgb(heads[2].name), C.chainYou, "and so is its place's name")
 end)
 
-T.test("what to do stands under its step's name, past the level; no light behind any step, yours too", function()
+T.test("what to do stands under its step, from the level's bracket on, whatever the level (round 73); no light behind any step", function()
 	local ns = open(6184)
 	local W, list = px(ns, ns.F.drawerBody).w, rows(ns)
-	local row = list[3]
-	local all = row.title:GetStringWidth()
-	row.title:SetText("Flint Shadowmore")
-	local level = (all - row.title:GetStringWidth()) * X / ns.Layout.k
-	T.ok(level > 10, "the level takes room: " .. level)
+	ns.F.drawerChain.rows[4].level = 8
+	ns.RenderTray()
 	for k = 3, 6 do
-		T.near(px(ns, list[k].sub).x, 45 + level, 0.6, "row " .. k .. ": in line with the name")
+		local sub = px(ns, list[k].sub)
+		T.near(sub.x, px(ns, list[k].title).x, 0.05, "row " .. k .. ": in line with the level")
+		T.near(sub.x, 45, 0.05, "row " .. k .. ": where every step starts")
 	end
-	T.near(list[4].sub:GetWidth() * X / ns.Layout.k, W - 45 - level - 20, 0.6, "to the same right edge")
+	T.near(list[4].sub:GetWidth() * X / ns.Layout.k, W - 45 - 20, 0.05, "to the same right edge")
 	for k, r in ipairs(list) do -- (the user, 23 Dec 2026: "get rid of the highlight of the current quest … that white highlight")
 		for _, t in ipairs({ r:GetRegions() }) do
 			T.ok(not t:IsShown() or t:GetObjectType() == "FontString", "row " .. k .. " at rest: words only")
@@ -661,16 +660,6 @@ T.test("which rows have the second line, and what it says (the settings Steps wi
 	ns.db.chainRows, ns.db.chainLine = 7, 7
 	ns.LoadSettings()
 	T.eq(ns.ChainRows() .. " " .. ns.ChainLine(), "mine todo", "a bad save: the defaults")
-end)
-
-T.test("the text the levels are measured in is never seen, a live colour change after it too", function()
-	local ns = open()
-	local fs = ns.F.chainMeasureLevel
-	T.ok(fs:GetText(), "in use")
-	T.eq(fs:GetAlpha(), 0)
-	ns.WearLook(ns.Logic.LookPicks("midnight"))
-	ns.Repaint()
-	T.eq(fs:GetAlpha(), 0, "another look worn")
 end)
 
 T.test("what to do is one line however long, cut short: yours and the picked one's too (round 59); the page has it whole", function()

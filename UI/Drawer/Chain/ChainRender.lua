@@ -160,7 +160,6 @@ function K.BuildSteps()
 	over.raise = 4
 	ns.LevelNew(over)
 	F.chainLine = K.MakeBar(over)
-	K.BuildMeasure(content)
 end
 
 ----------------------------------------

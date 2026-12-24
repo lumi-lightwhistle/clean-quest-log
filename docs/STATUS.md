@@ -26,7 +26,7 @@ Hand-over: 3 KB, lines of 160. 24 Dec.
   the bar's stone.
 - Closed in combat (`map-view.md`): in game, X and L in a fight. Not: `/cql`, "!", a locked map.
 - 52 (`map-light.md`), 53 (`zone-first.md`, `list-left.md`), 54 (`list-sort.md`), 55 (`zone-headings.md`),
-  49 and 59 (`chain-panel.md`, `party.md`; 49's last polish unchecked), 58 and 62 (`list-hover.md`), 56 (`open-zone.md`; +8, flush, glide: no),
+  49, 59, 73 (`chain-panel.md`, `party.md`; 49's last polish unchecked), 58 and 62 (`list-hover.md`), 56 (`open-zone.md`; +8, flush, glide: no),
   60 (`header.md`), 61 (`page-head.md`), 63 (`medallions.md`), 65 (`page-links.md`), links (`chat-links.md`): in game, committed.
 - 64: the map card (`map-light.md`), the fold button (`header.md`), a bar for each zone (`chain-panel.md`): in the game folder, unseen, committed.
 - 66 (`settings.md`, takes in 48): in game, committed. Not in game: a pick kept, list left, 24 Dec's defaults (uncopied).

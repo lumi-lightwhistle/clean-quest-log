@@ -94,7 +94,7 @@ L.chainPlace = { h = px(34), mid = px(23), after = px(8), under = px(6), x = px(
 	one = { row = px(3), foot = px(6) } }
 -- A step (UI/Drawer/Chain/ChainRows.lua), edge to edge: `h` high, its "[60]" at `x`, the name `gap` after it, their middle `mid`
 -- down, `r` kept free at the right; under yours one line of what to do, `sub.lh` high, its middle
--- `sub.y` under its name's (`more` under it), as far in as the name; another step's, when a setting shows it, the same.
+-- `sub.y` under its name's (`more` under it), as far in as the level; another step's, when a setting shows it, the same.
 -- `foot` under the last step. Under the pointer the light `hot`, its words `lit` as bright (yours as far to white); the step shown on the page `pick` and a line over and under it, `pickA` strong. `xp`: the XP
 -- number at the right (its setting) with its icon, `gap` before it; `party`: the pill, before the XP; `clear` before both.
 L.chainRow = { h = px(30), x = px(45), gap = px(6), mid = px(15), r = px(20), font = TY.body, foot = px(2),

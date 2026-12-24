@@ -1,6 +1,6 @@
 -- Clean Quest Log: the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): a step's
--- "[60] Name", edge to edge, yours in the gold of its piece of the line with what to do under its name, on one line, cut short
--- (round 59: the page has it whole); the step on the page (S.pick) is lit between two thin lines; a row under the pointer
+-- "[60] Name", edge to edge, yours in the gold of its piece of the line with what to do under it, from the level on (round 73),
+-- on one line, cut short (round 59: the page has it whole); the step on the page (S.pick) is lit between two thin lines; a row under the pointer
 -- lights up. A click shows the step on the page (ns.PickStep). Settings: which rows have the second line and what it says, the
 -- XP number. The bars beside them: ChainBar.lua.
 local _, ns = ...
@@ -122,32 +122,6 @@ local function subText(r)
 	return Logic.StepLine(r, ns.ChainLine())
 end
 
--- How far in row r's second line stands: under its name, past the "[60] ". Laid out as the names are, in a string nobody sees;
--- kept, as every draw asks.
-local levels, levelsFor = {}, nil
-local function subIn(r)
-	if levelsFor ~= L.k then
-		levels, levelsFor = {}, L.k
-	end
-	local n = levels[r.level or 0]
-	if not n then
-		local fs = F.chainMeasureLevel
-		fs:SetText(Logic.StepTitle({ level = r.level, title = "A" }))
-		n = fs:GetStringWidth()
-		fs:SetText("A") -- (a space at a string's end has no width)
-		n = (n - fs:GetStringWidth()) / L.k
-		levels[r.level or 0] = n
-	end
-	return L.chainRow.x + n
-end
-
-function K.BuildMeasure(content)
-	local level = ns.Text(content, L.chainRow.font) -- no colour: another look's would bring its alpha back
-	F.chainMeasureLevel = level
-	level:SetPoint("TOPLEFT")
-	level:SetAlpha(0)
-end
-
 -- Row r's height, and whether it has the second line.
 function K.RowH(r, picked)
 	local R, two = L.chainRow, twoLines(r, picked)
@@ -201,11 +175,11 @@ function K.FillRow(row, r, i, y, w, h, two, picked, pt)
 		local text, ready = subText(r)
 		local c = ready and C.done or r.state == "current" and C.rowSub or r.state == "done" and C.placeName.done or C.rowTitle.ahead
 		row.sub:SetTextColor(c[1], c[2], c[3])
-		local x = subIn(r)
-		row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", U(x), -U(mid + S.y + (L.head.ink - 0.5) * S.font))
-		row.sub:SetWidth(U(w - x - R.r))
+		local most = w - R.x - R.r
+		row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", U(R.x), -U(mid + S.y + (L.head.ink - 0.5) * S.font))
+		row.sub:SetWidth(U(most))
 		row.sub:SetText(text)
-		far = math.max(far, x + math.min(w - x - R.r, row.sub:GetStringWidth() / L.k))
+		far = math.max(far, R.x + math.min(most, row.sub:GetStringWidth() / L.k))
 	end
 	lookRow(row)
 	row:Show()

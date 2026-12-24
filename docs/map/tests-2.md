@@ -73,33 +73,32 @@ chainpanel (round 49, the approved pictures, docs/decisions/chain-panel.md): the
 - L560 a dungeon's place, a raid's and a battleground's: as in the quest list, their colour's lines and their kind's icon
 - L594 ns.SetIcon: the gold dragon for an elite is the game's own, no swirl; no atlas: the minimap's file
 
-### tests/test_chainrows.lua (947 lines, 24 tests)
+### tests/test_chainrows.lua (936 lines, 23 tests)
 chainrows (round 49, the approved pictures, docs/decisions/chain-panel.md): the chain panel's steps by place: where the strip, places, rows and the line go,
   their colours and hovers, the second line, the party and XP, the settings for them, picking a step or a place, and scrolling. The folded...
 - L57 the panel as drawn in the approved picture: Quest chain | Rewards, places edge to edge, rows, all names one size
-- L123 what to do stands under its step's name, past the level; no light behind any step, yours too
-- L142 one light under the pointer, edge to edge, gone with it; the step on the page lit between two lines
-- L237 a bar to each place, beside its steps only, a piece a step: green behind you, yours gold, softly lit, black to come
-- L326 the name of a zone's place on its map: half way down all its steps, at the right; a long one further in (round 59)
-- L342 a zone's map that starts inside the panel comes in past its torn edge
-- L354 the shade over a map: soft at both ends, past its longest line; none with no picture (round 59)
-- L382 a place's map goes on down behind its steps to the next place, under their light; no black behind a name (round 59)
-- L405 a place's map is as strong where you explored, which lies there twice, as where it lies there once
-- L432 a place is a heading only: no click, no light, no tooltip (the user, 23 Dec 2026)
-- L446 Logic.ChainParts: a stretch each time the place changes; an unknown place joins the steps before, else after
-- L474 the whole chain, scrolled to your step whenever it comes into view; an ordinary redraw leaves the scroll
-- L513 scrolling: the panel at the map's height, the slim hover bar, its drag, the wheel, the soft ends
-- L587 the party on each step: the quest list's pill on its name's line, the names under the pointer
-- L635 which rows have the second line, and what it says (the settings Steps with details and Step details)
-- L666 the text the levels are measured in is never seen, a live colour change after it too
-- L676 what to do is one line however long, cut short: yours and the picked one's too (round 59); the page has it whole
-- L702 a pick is kept in view, clear of the soft ends; the same pick drawn again keeps the scroll
-- L736 each pick through ns.SetPick: a click lets the zone go; new rows, the step only
-- L759 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
-- L780 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
-- L814 the selected quest leaving the log while a step is picked lets the pick go
-- L824 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
-- L913 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
+- L123 what to do stands under its step, from the level's bracket on, whatever the level (round 73); no light behind any step
+- L141 one light under the pointer, edge to edge, gone with it; the step on the page lit between two lines
+- L236 a bar to each place, beside its steps only, a piece a step: green behind you, yours gold, softly lit, black to come
+- L325 the name of a zone's place on its map: half way down all its steps, at the right; a long one further in (round 59)
+- L341 a zone's map that starts inside the panel comes in past its torn edge
+- L353 the shade over a map: soft at both ends, past its longest line; none with no picture (round 59)
+- L381 a place's map goes on down behind its steps to the next place, under their light; no black behind a name (round 59)
+- L404 a place's map is as strong where you explored, which lies there twice, as where it lies there once
+- L431 a place is a heading only: no click, no light, no tooltip (the user, 23 Dec 2026)
+- L445 Logic.ChainParts: a stretch each time the place changes; an unknown place joins the steps before, else after
+- L473 the whole chain, scrolled to your step whenever it comes into view; an ordinary redraw leaves the scroll
+- L512 scrolling: the panel at the map's height, the slim hover bar, its drag, the wheel, the soft ends
+- L586 the party on each step: the quest list's pill on its name's line, the names under the pointer
+- L634 which rows have the second line, and what it says (the settings Steps with details and Step details)
+- L665 what to do is one line however long, cut short: yours and the picked one's too (round 59); the page has it whole
+- L691 a pick is kept in view, clear of the soft ends; the same pick drawn again keeps the scroll
+- L725 each pick through ns.SetPick: a click lets the zone go; new rows, the step only
+- L748 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
+- L769 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
+- L803 the selected quest leaving the log while a step is picked lets the pick go
+- L813 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
+- L902 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
 
 ### tests/test_chatlink.lua (381 lines, 11 tests)
 chatlink (the user, 23 Dec 2026, docs/decisions/chat-links.md): the game's chat-link click (shift unless rebound) on any quest the window names, with a chat box

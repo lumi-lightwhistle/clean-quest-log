@@ -24,23 +24,22 @@ F: chainFold
   K.DrawFoldGround L157
 - **Opening and shutting it** L178: K.ShutFold L181, K.EndFold L186, slide L195, settle L200, step L205, ns.TurnChainFold L223
 
-## UI/Drawer/Chain/ChainRows.lua (213 lines)
+## UI/Drawer/Chain/ChainRows.lua (187 lines)
 the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): a step's "[60] Name", edge to edge, yours in the gold of its
-  piece of the line with what to do under its name, on one line, cut short (round 59: the page has it whole); the step on the page (S.pick)...
-F: chainMeasureLevel
+  piece of the line with what to do under it, from the level on (round 73), on one line, cut short (round 59: the page has it whole); the...
 - **A row's light and its words** L16: stateOf L19, words L25, lookRow L38, rowEnter L48, rowLeave L53, rowClick L62
 - **The party on a step** L69: makeParty L72, fillParty L90
-- **The second line** L108: twoLines L111, subText L117, subIn L128, K.BuildMeasure L144, K.RowH L152
-- **Making and filling a row** L158: K.MakeRow L160, K.FillRow L188
+- **The second line** L108: twoLines L111, subText L117, K.RowH L126
+- **Making and filling a row** L132: K.MakeRow L134, K.FillRow L162
 
-## UI/Drawer/Chain/ChainRender.lua (391 lines)
+## UI/Drawer/Chain/ChainRender.lua (390 lines)
 rendering the chain's panel: where every place and step goes, which finished ones fold (ChainFold.lua), the panel's height, and the pane's render
   (ns.RenderDrawer).
 F: chainRows, chainHeads, chainLine, chainJump, chainKept, chainPartySig, trayLift, chainNeed, chainPlan, chainRowsKey, drawerChain, mapCtx, mapCtxM, mapCtxKey
 - **Who of the party is on each step** L9: partyOn L12
 - **Where everything goes** L27: chainParts L31, ns.ChainPart L39, mineOf L51, plan L62, foldOf L94
 - **Drawing the steps** L121: pooled L123, drawSteps L128, K.BuildSteps L154
-- **Scrolling to a step** L167: ns.JumpChain L171, jumpOff L176, keepPick L186, ns.CheckChainParty L208
-- **A show keeps the rows (lean-down SP3, IG5)** L220: settingsPrint L224, partySig L239, drawKey L251
-- **The panel's render** L258: drawPanel L263, mapChain L306, ns.RenderTray L328, ns.RenderHeads L337, ns.RenderHeadsStrong L342, ctxKey L349, ns.RenderDrawer
-  L355
+- **Scrolling to a step** L166: ns.JumpChain L170, jumpOff L175, keepPick L185, ns.CheckChainParty L207
+- **A show keeps the rows (lean-down SP3, IG5)** L219: settingsPrint L223, partySig L238, drawKey L250
+- **The panel's render** L257: drawPanel L262, mapChain L305, ns.RenderTray L327, ns.RenderHeads L336, ns.RenderHeadsStrong L341, ctxKey L348, ns.RenderDrawer
+  L354

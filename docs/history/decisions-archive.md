@@ -820,6 +820,14 @@ From `page-links.md`, "The page's turn-in line and chain line clicks" and "A tur
 - **Area names**: 2, the map a quarter bigger than the list's. **The groove**: B, A's black with a brighter rim.
 - **The shade**: 3 to 7 (4: "in the center of the darkness, it is quite dark"), 9, darker than 8. **Titles to come**: C, whiter than D; E, greyer.
 
+## Quest chain: what to do, under the step's name (23 to 24 Dec 2026; replaced by round 73)
+- 23 Dec, on two lines from the level on: "do we indent it to be in the same alignment as the title?" Of four pictures, all under the name:
+  "Go for number 3". One line since round 59.
+- 24 Dec, seen in the game: "Should that be left aligned really instead of aligned with the actual title start? Should it actually be left
+  aligned with the level bit?" Shown today beside A, under the level (recommended); picked: "Under the level", then "Build it".
+- Why A: two left edges in the panel where there were three; it starts in one place whatever the level; 51 px more of a long objective.
+  What went: the levels alone in their column; the measuring of each level (`F.chainMeasureLevel`, `K.BuildMeasure`).
+
 ## Quest chain: found in the game, fixed (22 Dec 2026; moved 23 Dec 2026)
 - A step's rewards had icons but no names until it was clicked again: the page redraws when a name arrives.
 - Its heading said "One or more · 1 of 3": now "One or more of 3", the words the panel uses.
