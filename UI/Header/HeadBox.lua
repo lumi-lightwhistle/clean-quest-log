@@ -1,7 +1,7 @@
 -- Clean Quest Log: how the list header's buttons and the search's field are drawn (rounds 41, 54 and 60, 21-23 Dec 2026,
 -- docs/decisions/header.md): a small dark well with a thin line, bronze while off, lit gold with a soft glow while on. The search
 -- glass, All and Ready (Toolbar.lua, Search.lua), your zone's pin, the sort button and "You are here" (UI/List). Sizes: L.here;
--- the art: Media/Here* (tools/make_art.py).
+-- the art: Media/Here* (tools/make_art.py). And the title bar's red buttons (L.redSquare).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -41,41 +41,50 @@ end
 ----------------------------------------
 -- The header's square buttons: the search glass (UI/Header/Search.lua), your zone's pin (ListHere.lua), the sort button (ListSort.lua)
 ----------------------------------------
--- Button b as a square, head.ctl or `size` wide: the well, what lights it (plain: never lit), a press's dark under its icon, the
--- hover's light over all.
-function A.Square(b, size, plain)
-	local B, w = L.here.btn, size or L.head.ctl
+-- A Media texture on b (name: nil for none yet), `size` wide and high, its middle b's.
+local function art(b, name, size, layer, sub)
+	local t = b:CreateTexture(nil, layer, nil, sub)
+	if name then
+		ns.Media(t, name)
+	end
+	t:SetSize(U(size), U(size))
+	t:SetPoint("CENTER", b, "CENTER", 0, 0)
+	return t
+end
+
+-- Whether b looks other than it was last drawn: in use (on), under the pointer (b.over), pressed (b.down); or `fresh`.
+local function moved(b, on, fresh)
+	if not fresh and b.on == on and b.wasOver == b.over and b.wasDown == b.down then
+		return false
+	end
+	b.on, b.wasOver, b.wasDown = on, b.over, b.down
+	return true
+end
+
+-- Button b as a square, head.ctl wide: the well, what lights it, a press's dark under its icon, the hover's light over all (its own
+-- shape: BadgePill's corners, a quarter of it).
+function A.Square(b)
+	local B, w = L.here.btn, L.head.ctl
 	b:SetSize(U(w), U(w))
 	b.well = A.Well(b)
 	A.PlaceWell(b.well, w, w, B.round)
-	-- the button's own shape (BadgePill's corners: a quarter of it), a texture on it `size` wide
-	local function art(name, sub, size, layer)
-		local t = b:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
-		ns.Media(t, name)
-		t:SetSize(U(size), U(size))
-		t:SetPoint("CENTER", b, "CENTER", 0, 0)
-		return t
-	end
-	b.lights = {}
-	if not plain then
-		b.lights = { art("HereGlow", 1, B.glow * w / L.head.ctl), art("BadgePill", 2, w), art("HereLight", 3, w) }
-		ns.PaintVertex(b.lights[1], C.hereName, B.glowA)
-		ns.PaintVertex(b.lights[2], C.hereLit)
-		ns.PaintVertex(b.lights[3], C.hereName, B.light)
-	end
-	b.dark = art("BadgePill", 1, w, "BORDER")
+	b.lights = { art(b, "HereGlow", B.glow, "BACKGROUND", 1), art(b, "BadgePill", w, "BACKGROUND", 2),
+		art(b, "HereLight", w, "BACKGROUND", 3) }
+	ns.PaintVertex(b.lights[1], C.hereName, B.glowA)
+	ns.PaintVertex(b.lights[2], C.hereLit)
+	ns.PaintVertex(b.lights[3], C.hereName, B.light)
+	b.dark = art(b, "BadgePill", w, "BORDER", 1)
 	b.dark:SetVertexColor(0, 0, 0, B.press)
-	b.lit = art("BadgePill", 7, w, "ARTWORK")
+	b.lit = art(b, "BadgePill", w, "ARTWORK", 7)
 	b.lit:SetVertexColor(1, 1, 1, B.over)
 end
 
 -- Lit (on): a warm light, a gold line and a soft glow round it; off: the tag's dark well. False when it already is so (its
 -- icon too, then: A.PaintIcon), unless `fresh`.
 function A.PaintSquare(b, on, fresh)
-	if not fresh and b.on == on and b.wasOver == b.over and b.wasDown == b.down then
+	if not moved(b, on, fresh) then
 		return false
 	end
-	b.on, b.wasOver, b.wasDown = on, b.over, b.down
 	for _, t in ipairs(b.lights) do
 		t:SetShown(on)
 	end
@@ -134,16 +143,48 @@ function A.Hover(b, paint, tip)
 end
 
 ----------------------------------------
--- The title bar's buttons, the same squares a little smaller (round 68, 24 Dec 2026): the cog, the lock, the maximise button and
--- the close box, whoever's button each is (UI/Header/TitleBar.lua, UI/Frame/Lock.lua, Mode.lua, MapDockPanel.lua)
+-- The title bar's buttons (round 76, 24 Dec 2026, docs/decisions/edit-mode.md): Blizzard's red button cut square, as Back and
+-- Abandon are: the cog, the lock, the maximise button and the close box, whoever's button each is (UI/Header/TitleBar.lua,
+-- UI/Frame/Lock.lua, Mode.lua, MapDockPanel.lua)
 ----------------------------------------
+-- In a look that colours its buttons: our grey art, tinted (ns.WearOwn), and the dark a press lays over it.
+local function ownFace(b)
+	local w = L.cog.w
+	b.ownDark = art(b, "TitleDown", L.redSquare.dark, "BACKGROUND", 2)
+	return { face = { art(b, "ButtonFace", w, "BACKGROUND", 1) }, rim = { art(b, "ButtonRim", w, "BACKGROUND", 3) } }
+end
+
+-- What lights one in use: a soft glow, a warm light on its red, its rim gold and gold again, added (a rim as bright as its icon).
+local function rimLights(b)
+	local R = L.redSquare
+	local lights = { art(b, "HereGlow", R.glow, "BORDER", 0), art(b, "HereLight", R.warm, "BORDER", 2),
+		art(b, "ButtonRim", R.rim, "BORDER", 3), art(b, "ButtonRim", R.rim, "BORDER", 4) }
+	lights[4]:SetBlendMode("ADD")
+	return lights
+end
+
+-- In the look's highlight; `own`: on its own button colour, less warm. A soft gold is added softer and whiter (R.add).
+local function paintLights(lights, own)
+	local R, c = L.redSquare, C.hereName
+	local soft = math.min(1, c[3] * 1.5) * R.add.soft
+	for i, a in ipairs({ R.glowA, own and R.warmOwn or R.warmA, 1 }) do
+		lights[i]:SetVertexColor(c[1], c[2], c[3], a)
+	end
+	lights[4]:SetVertexColor(c[1], c[2] * (R.add.g + soft), c[3] * R.add.b, R.add.a - soft)
+end
+
 -- Frame b as one, its own art clear, with `glyph` (a Media name, `size` units: b.glyph). Returns set(down, hot). `lights`: one
--- that shows it is in use, lit as the sort button is by b.Light(on) (the cog, the lock).
+-- that shows it is in use, its rim gold by b.Light(on) (the cog, the lock).
 function A.TitleArt(b, glyph, size, lights)
-	A.Square(b, L.cog.w, not lights)
-	b.glyph = b:CreateTexture(nil, "ARTWORK", nil, 1)
-	ns.Media(b.glyph, glyph)
-	b.glyph:SetSize(U(size), U(size))
+	local R, w = L.redSquare, L.cog.w
+	b:SetSize(U(w), U(w))
+	b.up, b.sunk = art(b, "RedUp", R.art, "BACKGROUND", 1), art(b, "RedDown", R.art, "BACKGROUND", 1)
+	b.lit = art(b, nil, R.art, "BORDER", 1)
+	ns.Atlas(b.lit, "128-RedButton-Exit-Highlight")
+	b.lit:SetBlendMode("ADD")
+	b.lit:SetAlpha(R.hotA)
+	b.lights = lights and rimLights(b) or {}
+	b.glyph = art(b, glyph, size, "ARTWORK", 1)
 	for _, state in ipairs({ "Normal", "Pushed", "Highlight", "Disabled" }) do
 		local get = b["Get" .. state .. "Texture"]
 		local t = get and get(b)
@@ -153,9 +194,27 @@ function A.TitleArt(b, glyph, size, lights)
 	end
 	local inUse = false
 	local function look(fresh)
-		if A.PaintSquare(b, inUse, fresh) then
-			A.PaintIcon(b, b.glyph)
+		if not moved(b, inUse, fresh) then
+			return
 		end
+		local down = b.down or false
+		local hot = b.over and not down or false
+		local own = ns.WearOwn(b, ownFace, down and "down" or "up", hot)
+		b.up:SetShown(not own and not down)
+		b.sunk:SetShown(not own and down)
+		b.lit:SetShown(not own and hot)
+		if b.ownDark then
+			b.ownDark:SetShown(own and down)
+		end
+		for _, t in ipairs(b.lights) do
+			t:SetShown(inUse)
+		end
+		if inUse then
+			paintLights(b.lights, own)
+		end
+		local by = down and U(R.press) or 0
+		ns.TintGold(b.glyph, down and R.dim or 1)
+		b.glyph:SetPoint("CENTER", b, "CENTER", by, -by)
 	end
 	ns.Paint(function()
 		look(true)

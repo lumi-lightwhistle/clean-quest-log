@@ -11,9 +11,9 @@ https://claude.ai/artifact/9D948UqsmbAsmJEn2KwW8k (the first set only; the later
 ## What the user picked
 1. **The way in:** the words "Edit mode" and a small switch in the title bar: "this is like a mode really you go into". Not a
    lit button like the sort's, not a click that Settings or the cog starts, not a menu row.
-2. **The title bar's four buttons** (settings, lock, maximise, close) are dark boxes as the list header's are, 30 px, 6 apart; the
-   switch stands left of them after a gap and a thin line. The red squares are gone, Blizzard's own two while the map is
-   docked too (ours drawn over them, the clicks theirs: `ns.TitleCover`).
+2. **The title bar's four buttons** (settings, lock, maximise, close) are squares, 30 px, 6 apart (dark boxes then, red
+   since round 76: below); the switch stands left of them after a gap and a thin line. While the map is docked ours are drawn
+   over Blizzard's own two, the clicks theirs (`ns.TitleCover`).
 3. **The settings open beside the part**; a **thin line** goes round it, and its name shows as the pointer is on it; a **card over
    the map** says the mode is on: "Click any part", then Quest list | Quest page | Quest chain, then All colours.
 4. **Ten colours, each for one kind of thing** ("granularity and detachment"; "it changes quest list titles. Like throughout ... it
@@ -44,10 +44,27 @@ https://claude.ai/artifact/9D948UqsmbAsmJEn2KwW8k (the first set only; the later
 The user: "whenever we have like our icons there where we have it unlocked, or whenever options has been clicked and we are in
 options, we should do the same kind of glow styling or the active styling as we do with the sort, the list icon, things like that".
 - The cog is lit while the settings window is open, however it opened or shut; the padlock while the window is unlocked, so it is dim
-  after a reload and each time the log opens. The sort button's own lit look (`A.PaintSquare`), its glow made smaller with the box.
+  after a reload and each time the log opens. The sort button's own lit look then; a gold rim since round 76 (below).
 - The Edit mode switch, the maximise button and the close box stay as they were: the switch shows its own state, and a click on
   either of the other two shuts the log, so neither is ever in use while it can be seen.
 - `b.Light(on)` (`UI/Header/HeadBox.lua`), called from `Lock.lua` and `OptionsWindow.lua`. Not in game yet.
+
+## The title bar's four in Blizzard's red again (round 76, 24 Dec 2026)
+The user: "it's possible to do the same style of Blizzard buttons that we have today ... where they're the red version ... the
+golden bit, the same as ... the back button and the abandoned text and untrack, but bring back the style that we had before. But
+just make them fit as good as we do right now ... but also make sure that the cog and the lock do the golden light up". Picked from
+four, each with two ways to light: "B, gold rim". Pictures: stills in the chat.
+- **The button is Back's and Abandon's**, cut to a square from its own two ends, 30 px: one picture up, one pressed (`Media/RedUp`,
+  `RedDown`: `tools/make_art.py`). All four from it, so all as big and as centred; before, the arrow and the X were Blizzard's whole
+  picture, whose rim is smaller than its square, and the cog and the padlock had no pressed look. Our own icons on all four.
+- Pointed at: Blizzard's own light. Pressed: pushed in, the icon 2 px right and down, dimmer.
+- **In use** (the cog, the padlock): the rim turns gold, red inside, a soft glow round it. Today's glow alone got lost on red.
+- A theme with its own button colour (Midnight, Pine ...) has them in that colour, as its Back and Abandon.
+- 1 px lower, the Edit mode switch with them: they stood 1 px high between the bar's two gold lines.
+- The row below keeps its dark wells: the window's own buttons red, the list's dark.
+- Replaces the raised look of the same day (the bar's stone, a shade lighter; "go with B"), which was never committed.
+- Not picked: as it was before round 68 (A); red with today's thin gold line (C); a darker red until pointed at (D); a dark ground
+  under the lit icon (B2); Blizzard's own arrow and X.
 
 ## My calls
 - Off with the switch, with the log (Esc shuts both at once, as before), as a fight starts and as Settings opens. The log is then

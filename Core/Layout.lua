@@ -31,11 +31,12 @@ local L = {
 ----------------------------------------
 -- Header: the close box, the cog beside it, the book and its ring, the title; the pane headers
 ----------------------------------------
-	-- The title bar's buttons: the list header's dark boxes, smaller, clear of the gold line under them (round 68, 24 Dec 2026,
-	-- docs/decisions/edit-mode.md); `glyph`: the gold icon. Map mode puts the cog and the lock left of the maximise button.
-	close = { x = 832.33 - px(30), y = px(11), w = px(30), h = px(30), glyph = px(16) },
-	cog = { x = 832.33 - px(66), y = px(11), w = px(30), h = px(30), glyph = px(20) },
-	lock = { x = 832.33 - px(102), y = px(11), w = px(30), h = px(30), glyph = px(18) },
+	-- The title bar's buttons: red squares in the middle of the bar between its two gold lines (rounds 68 and 76, 24 Dec 2026,
+	-- docs/decisions/edit-mode.md; how they look: L.redSquare); `glyph`: the gold icon. Map mode puts the cog and the lock left of
+	-- the maximise button.
+	close = { x = 832.33 - px(30), y = px(12), w = px(30), h = px(30), glyph = px(16) },
+	cog = { x = 832.33 - px(66), y = px(12), w = px(30), h = px(30), glyph = px(20) },
+	lock = { x = 832.33 - px(102), y = px(12), w = px(30), h = px(30), glyph = px(18) },
 	-- The book, centred in the portrait ring, under the ring: Blizzard's newer painting (round 71, 24 Dec 2026,
 	-- docs/decisions/path.md), 94 px wide, on black (`bookBack`; the painting has no ground of its own).
 	book = { x = 25.97 - px(47), y = 26.02 - px(49.2), w = px(94), h = px(98.4) },

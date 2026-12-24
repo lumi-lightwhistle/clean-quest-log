@@ -12,6 +12,7 @@ local ATLASES = {
 	"spellbook-page-right-c60",
 	"Waypoint-MapPin-Tracked", "Waypoint-MapPin-Untracked",
 	"common-dropdown-bg", "common-dropdown-tickradial", "common-dropdown-icon-radialtick-yellow",
+	"128-RedButton-Exit-Highlight",
 }
 
 local APIS = {

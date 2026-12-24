@@ -36,12 +36,64 @@ T.test("the title's X shuts the window, the docked map and the settings window w
 	T.eq(F.options:IsShown(), false, "the settings window shut")
 end)
 
-T.test("the title bar's four: dark boxes with a gold icon (round 68), none of the art their button came with", function()
+-- What shows of title button b: Blizzard's red one "up" or "sunk", or a look's own "face", "dark" while pressed.
+local function shows(b, want, msg)
+	local own = b.own and b.own.face[1]:IsShown() or false
+	T.eq((b.up:IsShown() and "up" or "") .. (b.sunk:IsShown() and "sunk" or "") .. (own and "face" or "")
+		.. (own and b.ownDark:IsShown() and " dark" or ""), want, msg)
+	T.eq(b.own and b.own.rim[1]:IsShown() or false, own, msg .. ": its rim with it")
+end
+
+-- The colour title button b's own face is tinted, how far its icon stands from its middle.
+local function face(b)
+	return (b.own.face[1]:GetVertexColor())
+end
+local function iconAt(b)
+	local _, _, _, x, y = b.glyph:GetPoint(1)
+	return x, y
+end
+
+T.test("the title bar's four are red, pushed in while pressed and out again, in a look's own button colour where it has one (round 76)",
+	function()
+	local ns = open()
+	local F, press = ns.F, ns.U(ns.Layout.redSquare.press)
+	for _, look in ipairs({ "classic", "copper", "midnight", "classic" }) do
+		ns.SetLook(look)
+		local own = ns.C.art.btn ~= nil
+		T.eq(own, look == "midnight", "fixture: whose buttons are its own colour")
+		local up, down = own and "face" or "up", own and "face dark" or "sunk"
+		for i, b in ipairs({ F.cog, F.lock, F.maxBtn, F.close }) do
+			local msg = look .. " " .. i
+			shows(b, up, msg)
+			local rest, gold = own and face(b), (b.glyph:GetVertexColor())
+			WOW.RunScript(b, "OnEnter")
+			shows(b, up, msg .. " pointed at")
+			T.eq(b.lit:IsShown(), not own, msg .. ": Blizzard's light on the red one")
+			T.ok(not own or face(b) > rest, msg .. ": its own colour brighter")
+			WOW.RunScript(b, "OnMouseDown", "LeftButton")
+			shows(b, down, msg .. " pressed")
+			T.ok(not b.lit:IsShown() and (not own or face(b) < rest), msg .. " pressed: darker")
+			local x, y = iconAt(b)
+			T.near(x, press, 1e-6, msg .. " pressed: its icon right")
+			T.near(y, -press, 1e-6, msg .. " pressed: and down")
+			T.ok(b.glyph:GetVertexColor() < gold, msg .. " pressed: and dimmer")
+			WOW.RunScript(b, "OnLeave")
+			shows(b, up, msg .. " slid off")
+			WOW.RunScript(b, "OnMouseDown", "LeftButton")
+			WOW.RunScript(b, "OnMouseUp", "LeftButton")
+			shows(b, up, msg .. " let go")
+			x, y = iconAt(b)
+			T.ok(x == 0 and y == 0 and b.glyph:GetVertexColor() == gold, msg .. ": its icon back")
+		end
+	end
+end)
+
+T.test("the title bar's four: as wide, each with a gold icon, none of the art their button came with", function()
 	T.MockLog()
 	local ns = T.Load({})
 	ns.Show()
 	for _, b in ipairs({ ns.F.cog, ns.F.lock, ns.F.maxBtn, ns.F.close }) do
-		T.ok(b.well and b.glyph, "a box and its icon")
+		T.ok(b.up and b.glyph, "a square and its icon")
 		T.near(b:GetWidth(), ns.U(ns.Layout.cog.w), 1e-6)
 	end
 	local b = CreateFrame("Button", nil, ns.frame) -- as Blizzard's close button is, red
@@ -76,26 +128,24 @@ T.test("the lock: a click unlocks (the open padlock, its tip), a second locks; s
 	T.eq(F.lock.glyph:GetTexture(), ns.MEDIA .. "GlyphLock")
 end)
 
--- Title button b lit as the sort button is while it is on (its three lights, no dark well, its icon whole), or dim.
-local function lit(ns, b, want, msg)
-	T.eq(#b.lights, 3, msg .. ": its lights")
+-- Title button b in use (its rim gold, a glow round it, a warm light on it), or not.
+local function lit(b, want, msg)
+	T.eq(#b.lights, 4, msg .. ": its lights")
 	for _, t in ipairs(b.lights) do
 		T.eq(t:IsShown(), want, msg)
 	end
-	T.eq(b.well.fill[5]:IsShown(), not want, msg .. ": the dark well")
-	T.near(b.glyph._calls.SetDesaturation[1], want and 0 or ns.Layout.here.btn.off.grey, 1e-6, msg .. ": its icon")
 end
 
 T.test("the cog is lit while the settings are open, however they opened and shut", function()
 	local ns = open()
 	local F = ns.F
-	lit(ns, F.cog, false, "dim at first")
+	lit(F.cog, false, "dim at first")
 	local opens = {
 		cog = function() F.cog:Click() end,
 		slash = function() SlashCmdList.CLEANQUESTLOG("options") end,
 		more = function() -- Edit mode's "More settings" (its button: test_edit.lua)
 			ns.ToggleEdit()
-			lit(ns, F.cog, false, "dim in Edit mode")
+			lit(F.cog, false, "dim in Edit mode")
 			ns.OpenOptions("Quest list")
 		end,
 	}
@@ -116,14 +166,14 @@ T.test("the cog is lit while the settings are open, however they opened and shut
 			local msg = how .. ", then " .. by
 			go()
 			T.ok(F.options:IsVisible(), msg .. ": open")
-			lit(ns, F.cog, true, msg .. ": lit")
-			lit(ns, F.lock, false, msg .. ": the padlock dim")
+			lit(F.cog, true, msg .. ": lit")
+			lit(F.lock, false, msg .. ": the padlock dim")
 			stop()
 			WOW.Advance(0.6)
 			T.ok(not F.options:IsShown(), msg .. ": shut")
 			ns.EndEdit()
 			ns.Show()
-			lit(ns, F.cog, false, msg .. ": dim")
+			lit(F.cog, false, msg .. ": dim")
 		end
 	end
 end)
@@ -131,48 +181,47 @@ end)
 T.test("the padlock is lit while the window is unlocked; dim once locked, shut and opened, or after a reload", function()
 	local ns = open()
 	local F = ns.F
-	lit(ns, F.lock, false, "locked")
+	lit(F.lock, false, "locked")
 	F.lock:Click()
-	lit(ns, F.lock, true, "unlocked")
-	lit(ns, F.cog, false, "the cog its own")
+	lit(F.lock, true, "unlocked")
+	lit(F.cog, false, "the cog its own")
 	F.lock:Click()
-	lit(ns, F.lock, false, "locked again")
+	lit(F.lock, false, "locked again")
 	F.lock:Click()
 	ns.Hide()
 	ns.Show()
-	lit(ns, F.lock, false, "opened again")
+	lit(F.lock, false, "opened again")
 	F.lock:Click()
 	local again = T.Load({ db = ns.db, cdb = ns.cdb })
 	again.Show()
-	lit(again, again.F.lock, false, "after a reload")
-	lit(again, again.F.cog, false, "the cog too")
+	lit(again.F.lock, false, "after a reload")
+	lit(again.F.cog, false, "the cog too")
 end)
 
-T.test("lit, the pointer and a press show on it as on the sort button, a new theme keeps it lit; the other two have no lights",
-	function()
+T.test("in use the rim is the look's gold, pressed or pointed at too, and in a new look; the other two have no lights", function()
 	local ns = open()
-	local F, C, B = ns.F, ns.C, ns.Layout.here.btn
+	local F, C = ns.F, ns.C
 	F.cog:Click()
 	F.lock:Click()
-	local w = ns.Layout.cog.w
-	T.near(F.cog.lights[1]:GetWidth(), ns.U(B.glow * w / ns.Layout.head.ctl), 1e-6, "its glow as far out for its size")
-	T.near(F.cog.lights[2]:GetWidth(), ns.U(w), 1e-6)
-	for _, b in ipairs({ F.cog, F.lock }) do
-		WOW.RunScript(b, "OnEnter")
-		T.ok(b.lit:IsShown() and not b.dark:IsShown(), "the pointer's light over it")
-		lit(ns, b, true, "pointed at")
-		WOW.RunScript(b, "OnMouseDown", "LeftButton")
-		T.ok(b.dark:IsShown() and not b.lit:IsShown(), "pressed: dark")
-		lit(ns, b, true, "pressed")
-		WOW.RunScript(b, "OnMouseUp", "LeftButton")
-		WOW.RunScript(b, "OnLeave")
-		T.ok(not b.dark:IsShown() and not b.lit:IsShown(), "the pointer away")
-		lit(ns, b, true, "still lit")
-	end
-	ns.SetLook("iron")
-	for _, b in ipairs({ F.cog, F.lock }) do
-		T.ok(b.lights[1]:IsShown() and not b.well.fill[5]:IsShown(), "lit in the new theme")
-		T.near((b.lights[1]:GetVertexColor()), C.hereName[1], 1e-6, "in its highlight")
+	for _, look in ipairs({ "classic", "midnight", "iron" }) do
+		ns.SetLook(look)
+		local own = C.art.btn ~= nil
+		for _, b in ipairs({ F.cog, F.lock }) do
+			lit(b, true, look .. " in use")
+			for i = 1, 3 do
+				local r, g, bl = b.lights[i]:GetVertexColor()
+				T.ok(r == C.hereName[1] and g == C.hereName[2] and bl == C.hereName[3], look .. ": its highlight, light " .. i)
+			end
+			T.near(select(4, b.lights[2]:GetVertexColor()), own and 0.16 or 0.3, 1e-6, look .. ": how warm")
+			WOW.RunScript(b, "OnEnter")
+			lit(b, true, look .. " pointed at")
+			WOW.RunScript(b, "OnMouseDown", "LeftButton")
+			lit(b, true, look .. " pressed")
+			shows(b, own and "face dark" or "sunk", look .. " in use and pressed")
+			WOW.RunScript(b, "OnMouseUp", "LeftButton")
+			WOW.RunScript(b, "OnLeave")
+			lit(b, true, look .. " still in use")
+		end
 	end
 	F.cog:Click()
 	T.ok(not F.cog.lights[1]:IsShown() and F.lock.lights[1]:IsShown(), "each its own")

@@ -208,14 +208,14 @@ T.test("pane headers: one component over each section's top, the panes under its
 	T.ok(L.ring.y + L.ring.h < H.y + H.cap + H.line, "the ring's hole ends above the list's body")
 	-- the controls: 20 high (36 px), centred on the fill
 	T.near(H.ctl, 20, E)
-	-- the title bar's four: dark boxes 30 px square (round 68, the user, 24 Dec 2026), 36 px from one to the next, on one row
+	-- the title bar's four: 30 px square (rounds 68 and 76, the user, 24 Dec 2026), 36 px from one to the next, on one row
 	for i, b in ipairs({ L.cog, L.lock, L.mm.max, L.close }) do
 		if b.w then
 			T.near(b.w, 30 / 1.8, E, "box " .. i)
 			T.near(b.h, b.w, E, "square " .. i)
 		end
 	end
-	T.near(L.close.y + L.close.h / 2, 26 / 1.8, E, "on the middle of the bar's dark part")
+	T.near(L.close.y + L.close.h / 2, 27 / 1.8, E, "on the middle of the bar, between its two gold lines")
 	T.near(L.cog.y, L.close.y, 0.01, "on the x's rows")
 	T.near(L.lock.y, L.close.y, 0.01, "the lock too")
 end)

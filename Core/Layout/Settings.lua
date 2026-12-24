@@ -102,3 +102,12 @@ L.here = { card = { pad = px(10), round = px(9), lit = { 0.62, 0.86 }, rim = { 0
 		font = TY.small },
 	btn = { round = px(9), pin = px(27), edgeA = 0.62, light = 0.3, glow = px(50), glowA = 0.28,
 		off = { grey = 0.45, dim = 0.9 }, over = 0.06, press = 0.28 } }
+
+----------------------------------------
+-- The title bar's red squares (round 76, UI/Header/HeadBox.lua)
+----------------------------------------
+-- `art`: the red square and 2 px of its shadow, as wide as Blizzard's light under the pointer (`hotA`). Pressed: the icon `press`
+-- right and down, `dim` as bright, `dark` over a look's own button. In use: the `glow` round it, the `warm` light on it (`warmOwn`:
+-- on a look's own button), its gold `rim`, and what is added to that (`add`: a share of the gold's green and blue, how strong).
+L.redSquare = { art = px(34), hotA = 0.55, press = px(2), dim = 0.72, dark = px(28), glow = px(50), glowA = 0.4,
+	warm = px(29), warmA = 0.3, warmOwn = 0.16, rim = px(31), add = { g = 0.6, b = 0.85, a = 0.85, soft = 0.35 } }

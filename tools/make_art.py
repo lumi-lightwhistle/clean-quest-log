@@ -20,7 +20,11 @@ Sources:
 - CountBadge.tga is Codex's painted count disc (../CQL-session-prompts/35-rewards-pin/gen/out/badge_disc.png, trimmed
   and squared into tools/art-src/count_disc.png; the pinned-rewards round, 14 Dec 2026).
 - SurfGlow and SurfEdge.tga (the smooth panels' light and side shade), ButtonFace, ButtonRim, GlyphClose and GlyphMax.tga
-  (the buttons in a look's own colours) are computed here (round 44, docs/decisions/colours.md).
+  (the buttons in a look's own colours) are computed here (round 44, docs/decisions/colours.md), as is TitleDown.tga.
+- RedUp and RedDown.tga (the title bar's buttons, docs/decisions/edit-mode.md) are the game's red button cut square: atlases
+  128-RedButton-Left and -Right (-c60; -Pressed), the first 88 px of the one, the last 20 of the other, 108 high, and 7 px of
+  their shadow round them, at 68 px: twice the 30 px button and its shadow (the game's file has no smaller copies: drawn
+  straight from it, it is grainy).
 - TileCollections, TileSandstone, CornerShade and CornerShadeChain.tga (the backgrounds of the textures round,
   23 Dec 2026, docs/decisions/panel-texture.md) are the game's own art as the light of one colour, for each look to tint:
   Interface/Collections/CollectionsBackgroundTile and the shadow in Interface/Collections/Collections,
@@ -711,6 +715,22 @@ def here_lit(part, n=64):
     return white((d <= 0) * (1 - out * 5.0 / 6.0))
 
 
+def title_down(n=64):
+    """The dark over a pressed button of the title bar in a look that colours its buttons (docs/decisions/edit-mode.md), 30 px with
+    9 px corners: black, more under its top, a little light inside its foot, 2 px in."""
+    x, y = ss_grid(30.0, 30.0, n, n)
+    x, y = x - 15.0, y - 15.0
+    t, inside = (y + 15.0) / 30.0, round_box(x, y, 13.0, 7.0) <= 0
+    foot = inside & (round_box(x, y + 1.0, 13.0, 7.0) > 0)
+    rgb, a = np.zeros(x.shape + (3,)), np.zeros_like(x)  # premultiplied
+    for colour, share in ((0.0, 0.36 + 0.0 * t), (0.0, 0.45 * np.clip(1 - t / 0.3, 0, 1) ** 1.4),
+                          (np.array([1.0, 0.95, 0.85]), 0.10 * foot)):
+        rgb = rgb * (1 - share[..., None]) + share[..., None] * colour
+        a = a * (1 - share) + share
+    a = a[..., None]
+    return down(np.dstack([rgb / np.maximum(a, 1e-6), a * (round_box(x, y, 15.0, 9.0) <= 0)[..., None]]))
+
+
 def grip_dots():
     """The dots a group in the sort panel is dragged by, two by three (white; 14 x 24 px, twice that here)."""
     x, y = ss_grid(14.0, 24.0, 28, 48)
@@ -1097,6 +1117,9 @@ TEXTURES = {
     "PageMapEdge": (page_map_edge, 128, 128),
     "PageMapSpread": (page_map_spread, 128, 128),
     "TitleRing": (title_ring, 128, 64),
+    "RedUp": (lambda: copied_png("red_up", 68), 68, 68),
+    "RedDown": (lambda: copied_png("red_down", 68), 68, 68),
+    "TitleDown": (title_down, 64, 64),
     "PathArrow": (path_arrow, 64, 64),
     "PathCut": (path_cut, 40, 96),
     "PathShade": (path_shade, 64, 64),

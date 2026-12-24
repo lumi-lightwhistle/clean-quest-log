@@ -84,8 +84,8 @@ local function ownSlices(b, h)
 	return own
 end
 
--- b's own art as the look needs it (made by `make` the first time): true while it is the one shown.
-local function wearOwn(b, make, state, hot, h)
+-- b's own art as the look needs it (made by `make` the first time): true while it is the one shown. The title bar's squares too.
+function ns.WearOwn(b, make, state, hot, h)
 	local art = C.art.btn
 	if art and not b.own then
 		b.own = make(b, h)
@@ -138,7 +138,7 @@ end
 
 local function redLook(b)
 	local state = (not b.active) and "-Disabled" or (b.pressed and "-Pressed" or "")
-	local own = b.slices and wearOwn(b, ownSlices, not b.active and "off" or b.pressed and "down" or "up", b.hover, b.h)
+	local own = b.slices and ns.WearOwn(b, ownSlices, not b.active and "off" or b.pressed and "down" or "up", b.hover, b.h)
 	if b.slices then
 		for i, base in ipairs(RED) do
 			b.slices[i]:SetAtlas(base .. state)

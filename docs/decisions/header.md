@@ -4,7 +4,7 @@ The title bar and the header bands, word for word: the list's header (search, Al
 over the docked map (breadcrumbs, filter button) and how the two line up.
 
 ## Open deviations (BUILD-NOTES: reported, not "fixed")
-- **From M1:** the cog uses CQT's gear (Kerzo's can't ship; since round 68 on a dark box: `edit-mode.md`); the search
+- **From M1:** the cog uses CQT's gear (Kerzo's can't ship; its red button: `edit-mode.md`); the search
   box border is Blizzard's art; the elite tag mapping is unchecked in game (161 untagged); the Dash pattern
   is unchecked.
 

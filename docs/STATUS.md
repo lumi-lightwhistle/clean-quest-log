@@ -33,7 +33,7 @@
 - 67 (`panel-texture.md`, `settings.md`): nine list backgrounds, Quest list in two tabs: in game, committed.
   Next: title pieces T1, T4, the quieter faction frame (BRIEF).
 - 68 (`edit-mode.md`): Edit mode, the title bar's dark boxes, Save colours (`colours.md`): in game, committed.
-  Not in game: a fight starting in Edit mode. Lit cog and padlock: copied, unseen, committed.
+  Not in game: a fight starting in Edit mode. Red title buttons, lit (76): in game, committed.
 - 69 (`colours.md`): finished steps green: in game, committed. No toast (`app.md`): 9d1dea0.
 - 70 (`carved-lines.md`): 1f in game, committed. C1a (stone): copied, unseen, committed; needs a restart.
 - 72 (`swap-motion.md`): One glide: in game, committed.
