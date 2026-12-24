@@ -40,6 +40,15 @@ https://claude.ai/artifact/9D948UqsmbAsmJEn2KwW8k (the first set only; the later
   Settings); names cut at a window scale other than 100%; a hidden list back for good once the log was closed in Edit mode or
   Settings.
 
+## The cog and the padlock light up while in use (24 Dec 2026)
+The user: "whenever we have like our icons there where we have it unlocked, or whenever options has been clicked and we are in
+options, we should do the same kind of glow styling or the active styling as we do with the sort, the list icon, things like that".
+- The cog is lit while the settings window is open, however it opened or shut; the padlock while the window is unlocked, so it is dim
+  after a reload and each time the log opens. The sort button's own lit look (`A.PaintSquare`), its glow made smaller with the box.
+- The Edit mode switch, the maximise button and the close box stay as they were: the switch shows its own state, and a click on
+  either of the other two shuts the log, so neither is ever in use while it can be seen.
+- `b.Light(on)` (`UI/Header/HeadBox.lua`), called from `Lock.lua` and `OptionsWindow.lua`. Not in game yet.
+
 ## My calls
 - Off with the switch, with the log (Esc shuts both at once, as before), as a fight starts and as Settings opens. The log is then
   as the player left it: the view, the quest, the chain.

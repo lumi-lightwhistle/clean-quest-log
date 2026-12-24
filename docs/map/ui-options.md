@@ -80,7 +80,7 @@ the settings window's pages in their order (round 66, 23 Dec 2026, docs/decision
 - **The low strip** L74: column L77, sideOf L93, placeAt L97, chain L101 (inner: pick L103, place.get L112, page:Refresh L127), map L132
 - **The pages** L144
 
-## UI/Options/OptionsWindow.lua (307 lines)
+## UI/Options/OptionsWindow.lua (310 lines)
 the settings window (the cog, or /cql options; round 66, 23 Dec 2026, docs/decisions/settings.md): it opens over the map, exactly, so the list or the quest
   beside it shows each change. Its pages stand in a column under "Window" and "Quests and map"; for the pages about the map itself (Quest...
 F: options
@@ -88,5 +88,5 @@ F: options
 - **The full window** L65: navButton L68, line L94, rule L99, K.Rule (= rule) L105, K.Line (= line) L105, K.Ground L108, buildSide L121
 - **Reset all settings** L140: ask L142, done L151, buildFoot L157, buildFull L183
 - **The low strip's bar** L198: buildLow L200
-- **Making it, opening and shutting** L219: hookShowHide L221, create L239, ns.PlaceOptions L262, ns.ToggleOptions L274, ns.OpenOptions L286, ns.RefreshOptions
-  L303
+- **Making it, opening and shutting** L219: hookShowHide L221, create L242, ns.PlaceOptions L265, ns.ToggleOptions L277, ns.OpenOptions L289, ns.RefreshOptions
+  L306

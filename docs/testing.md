@@ -85,7 +85,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | theme | the frame, the XP bar (parts, hit areas, level-up, tooltip), the ring, the headers |
 | turnin | the "Turn in" line from Questie, its gaps, Questie missing |
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |
-| window | the title's X, the lock, a drag and its saved place, the warm-up |
+| window | the title's X, the lock, it and the cog lit, a kept drag, the warm-up |
 | boot, errors | login with odd saves (position, held map CVars, dead keys), a failing build; errors contained |
 | cover | every pair of settings' values in a few sessions (`tools/make_cover.py`), `/cql check` in each |
 | random | 5 seeded runs of 60 steps: the shown quest logged, the map docked only then |

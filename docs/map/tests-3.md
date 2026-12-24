@@ -97,7 +97,7 @@ dispatch: what each event with more than one handler does, in order (docs/histor
   recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and...
 - L229 each event with more than one handler: the calls, in order, as recorded at R2
 
-### tests/test_edit.lua (666 lines, 22 tests)
+### tests/test_edit.lua (667 lines, 22 tests)
 edit: Edit mode (UI/Edit/; round 68, the user's go 24 Dec 2026, docs/decisions/edit-mode.md): the switch in the title bar, a click on each part of the log opens
   its own box, a colour is the same wherever its kind of thing is, Undo, All colours, the game's colour wheel; the log as it was after.
 - L123 the switch: the mode on, its card over the map; off again, and with a fight, the log and the settings
@@ -105,20 +105,20 @@ edit: Edit mode (UI/Edit/; round 68, the user's go 24 Dec 2026, docs/decisions/e
 - L171 each part of the log opens its own box, on the map and clear of the card
 - L201 the box to choose from, and the example quest when none is open
 - L213 every box: the settings page it leads to is there; each setting is one the add-on has
-- L236 a box's pictures: four in one row; nine in rows of three, none over another, all inside it
-- L260 the nine backgrounds: three to a row, whose they are before them; the box over the map, the list on either side, the window small
-- L286 pointing into the Background box shows the list's own ground, its zones folded; leaving it, the list as it was
-- L330 More settings opens the tab that has them: the backgrounds' looks, the names' sizes
-- L344 the part under the pointer has its name; the picked one and its kind have a line, cut to their pane
-- L366 the chain's own two tabs still work
-- L380 a quest name's colour is the list's and the chain's; pointing saves nothing; Undo; it stays with its theme
-- L425 Undo puts back a slider and a switch too
-- L445 Highlight current zone off: your zone's name as the others', in the list and the chain
-- L467 All colours: ten kinds, one open at a time; Reset asks first
-- L496 All colours stays open from the list to a quest to its chain; a part's own box goes with its part
-- L518 every swatch of every kind, pointed at and clicked: its name over it, its colour worn, the theme's own first and no other like it
-- L551 where the list fades out there is no quest to click, but its background
-- L561 Your own: the game's wheel; the log follows it, Cancel puts back what was there
-- L602 the list, a quest and a chain to click in; after, the log as the player left it, nothing saved
-- L621 without Questie: no chain to show, its icons' choice greyed; an empty log: no error
-- L639 a hidden list comes out to be clicked, and goes again
+- L237 a box's pictures: four in one row; nine in rows of three, none over another, all inside it
+- L261 the nine backgrounds: three to a row, whose they are before them; the box over the map, the list on either side, the window small
+- L287 pointing into the Background box shows the list's own ground, its zones folded; leaving it, the list as it was
+- L331 More settings opens the tab that has them: the backgrounds' looks, the names' sizes
+- L345 the part under the pointer has its name; the picked one and its kind have a line, cut to their pane
+- L367 the chain's own two tabs still work
+- L381 a quest name's colour is the list's and the chain's; pointing saves nothing; Undo; it stays with its theme
+- L426 Undo puts back a slider and a switch too
+- L446 Highlight current zone off: your zone's name as the others', in the list and the chain
+- L468 All colours: ten kinds, one open at a time; Reset asks first
+- L497 All colours stays open from the list to a quest to its chain; a part's own box goes with its part
+- L519 every swatch of every kind, pointed at and clicked: its name over it, its colour worn, the theme's own first and no other like it
+- L552 where the list fades out there is no quest to click, but its background
+- L562 Your own: the game's wheel; the log follows it, Cancel puts back what was there
+- L603 the list, a quest and a chain to click in; after, the log as the player left it, nothing saved
+- L622 without Questie: no chain to show, its icons' choice greyed; an empty log: no error
+- L640 a hidden list comes out to be clicked, and goes again

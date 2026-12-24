@@ -100,11 +100,11 @@ F: footer, pageStrip, seams, seamParts, headJoin
 re-places everything Map mode's lay-out moves (ns.Relayout, after L.SetMapLayout). The tests check it against a fresh build.
 - **Re-placing (the build's own placements, in Boot's order)** L10: ns.PlaceDrawer L13, ns.Relayout L20
 
-## UI/Frame/Lock.lua (49 lines)
+## UI/Frame/Lock.lua (50 lines)
 the lock beside the cog (shut whenever the window opens). While it is open the title strip moves the window (UI/Frame/Window.lua). The window's size is Map
   mode's own (Core/Layout/MapMode.lua): nothing resizes it.
 F: unlocked, lock
-- **The lock** L8: ns.Unlocked L10, lockTip L14, ns.SetUnlocked L22, ns.BuildLock L34
+- **The lock** L8: ns.Unlocked L10, lockTip L14, ns.SetUnlocked L22, ns.BuildLock L35
 
 ## UI/Frame/Mode.lua (347 lines)
 Map mode, the window's one layout (CQL-session-prompts/29-map-mode/BUILD-PLAN.md; Lumi's mode was removed 14 Dec 2026): the breadcrumb band over the map, the

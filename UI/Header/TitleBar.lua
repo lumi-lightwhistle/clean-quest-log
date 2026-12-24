@@ -124,5 +124,5 @@ function ns.BuildCog()
 	cog:SetScript("OnClick", function()
 		ns.ToggleOptions() -- the settings window over the map (UI/Options/)
 	end)
-	ns.HeadBox.TitleButton(cog, "GlyphCog", L.cog.glyph)
+	ns.HeadBox.TitleButton(cog, "GlyphCog", L.cog.glyph, true) -- lit while the settings are open (OptionsWindow.lua)
 end

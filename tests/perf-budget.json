@@ -159,14 +159,14 @@
   "raised": "23 Dec 2026: round 66 (docs/decisions/settings.md): the new settings window; the log beside it shows what a page is about, and the player's own view again after; a zone newly in view gets its ground made"
  },
  "Close the settings window": {
-  "widget": 12,
+  "widget": 39,
   "api": 0,
-  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
+  "raised": "24 Dec 2026: the cog's box drawn dim again (docs/decisions/edit-mode.md)"
  },
  "Open the settings window again": {
-  "widget": 84,
+  "widget": 112,
   "api": 0,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "raised": "24 Dec 2026: the cog's box drawn lit (docs/decisions/edit-mode.md)"
  },
  "Settings: the Quest list, first visit": {
   "widget": 4677,

@@ -226,6 +226,7 @@ T.test("every box: the settings page it leads to is there; each setting is one t
 	ns.F.editSwitch:Click()
 	click(ns, "zones").more:Click()
 	T.ok(ns.F.options:IsShown() and not ns.Editing(), "More settings")
+	T.ok(ns.F.cog.lights[1]:IsShown(), "and the cog lit")
 	local there
 	for _, r in ipairs(ns.Opt.controls) do
 		there = there or r.spec and r.spec.label == "Current zone" and r:IsVisible()

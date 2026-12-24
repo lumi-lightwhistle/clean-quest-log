@@ -26,6 +26,7 @@ function ns.SetUnlocked(on)
 		return
 	end
 	ns.Media(F.lock.glyph, on and "GlyphUnlock" or "GlyphLock")
+	F.lock.Light(on)
 	if F.lock:IsMouseOver() then
 		lockTip(F.lock)
 	end
@@ -41,7 +42,7 @@ function ns.BuildLock()
 	lock:SetScript("OnClick", function()
 		ns.SetUnlocked(not ns.Unlocked())
 	end)
-	ns.HeadBox.TitleButton(lock, "GlyphLock", L.lock.glyph)
+	ns.HeadBox.TitleButton(lock, "GlyphLock", L.lock.glyph, true)
 	f:HookScript("OnHide", function()
 		ns.SetUnlocked(false) -- shut whenever the window opens again
 	end)

@@ -220,12 +220,14 @@ end
 ----------------------------------------
 local function hookShowHide(f)
 	panel:SetScript("OnShow", function()
+		F.cog.Light(true)
 		ns.EndEdit() -- one of the two at a time (UI/Edit/EditMode.lua)
 		panel:SetScale(f:GetScale())
 		showPage(current)
 		ns.Stack(true)
 	end)
 	panel:SetScript("OnHide", function()
+		F.cog.Light(false)
 		K.Rest()
 		ns.MapChainRoom(0)
 		K.ShowLog(nil) -- the log as the player left it
@@ -233,6 +235,7 @@ local function hookShowHide(f)
 	end)
 	f:HookScript("OnHide", function() -- the log shut: this goes with it, and stays shut when the log opens again
 		panel:Hide()
+		F.cog.Light(false) -- the whole UI hidden (Alt+Z): the panel's own OnHide may not run
 	end)
 end
 

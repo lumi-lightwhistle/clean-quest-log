@@ -58,7 +58,7 @@ function A.Square(b, size, plain)
 	end
 	b.lights = {}
 	if not plain then
-		b.lights = { art("HereGlow", 1, B.glow), art("BadgePill", 2, w), art("HereLight", 3, w) }
+		b.lights = { art("HereGlow", 1, B.glow * w / L.head.ctl), art("BadgePill", 2, w), art("HereLight", 3, w) }
 		ns.PaintVertex(b.lights[1], C.hereName, B.glowA)
 		ns.PaintVertex(b.lights[2], C.hereLit)
 		ns.PaintVertex(b.lights[3], C.hereName, B.light)
@@ -136,9 +136,10 @@ end
 -- The title bar's buttons, the same squares a little smaller (round 68, 24 Dec 2026): the cog, the lock, the maximise button and
 -- the close box, whoever's button each is (UI/Header/TitleBar.lua, UI/Frame/Lock.lua, Mode.lua, MapDockPanel.lua)
 ----------------------------------------
--- Frame b as one, its own art clear, with `glyph` (a Media name, `size` units: b.glyph). Returns set(down, hot).
-function A.TitleArt(b, glyph, size)
-	A.Square(b, L.cog.w, true)
+-- Frame b as one, its own art clear, with `glyph` (a Media name, `size` units: b.glyph). Returns set(down, hot). `lights`: one
+-- that shows it is in use, lit as the sort button is by b.Light(on) (the cog, the lock).
+function A.TitleArt(b, glyph, size, lights)
+	A.Square(b, L.cog.w, not lights)
 	b.glyph = b:CreateTexture(nil, "ARTWORK", nil, 1)
 	ns.Media(b.glyph, glyph)
 	b.glyph:SetSize(U(size), U(size))
@@ -149,14 +150,21 @@ function A.TitleArt(b, glyph, size)
 			t:SetAlpha(0)
 		end
 	end
+	local inUse = false
 	local function look(fresh)
-		if A.PaintSquare(b, false, fresh) then
+		if A.PaintSquare(b, inUse, fresh) then
 			A.PaintIcon(b, b.glyph)
 		end
 	end
 	ns.Paint(function()
 		look(true)
 	end)
+	if lights then
+		function b.Light(on)
+			inUse = on
+			look()
+		end
+	end
 	return function(down, hot)
 		b.down, b.over = down or nil, hot or nil
 		look()
@@ -164,8 +172,8 @@ function A.TitleArt(b, glyph, size)
 end
 
 -- The same on a button, pressed and lit by the pointer; its own scripts stay (Blizzard's close button's too), so after them.
-function A.TitleButton(b, glyph, size)
-	local set, over = A.TitleArt(b, glyph, size), false
+function A.TitleButton(b, glyph, size, lights)
+	local set, over = A.TitleArt(b, glyph, size, lights), false
 	for script, down in pairs({ OnMouseDown = true, OnMouseUp = false }) do
 		b:HookScript(script, function()
 			set(down, over)

@@ -74,16 +74,19 @@ turnin: the turn-in in the objective's words (round 42, the user's "In the words
 - L262 no Questie: no turn-in link, no chain header, the drawer's gate shut
 - L272 Questie not ready: nothing from it, then one re-render when it becomes ready
 
-### tests/test_window.lua (167 lines, 7 tests)
-window: the window's own chrome, clicked: the title's X shuts it all, the lock, dragging the window by its title (unlocked only; the place kept), and the
-  warm-up (everything drawn once while the window is shut, so the first open draws nothing new).
-- L20 the title's X shuts the window, the docked map and the settings window with it
-- L38 the title bar's four: dark boxes with a gold icon (round 68), none of the art their button came with
-- L55 the lock: a click unlocks (the open padlock, its tip), a second locks; shut and opened again: locked
-- L78 unlocked, the title drags the window and the place is kept, after a reload too; locked or lower: no drag
-- L121 warm-up: shut, Questie ready: the window drawn once within a second; the first open makes nothing new
-- L142 warm-up waits for Questie: nothing drawn while it loads, drawn within a second once it is ready
-- L154 warm-up without Questie: nothing to wait for, the first poll draws once; an open still draws
+### tests/test_window.lua (270 lines, 10 tests)
+window: the window's own chrome, clicked: the title's X shuts it all, the lock, the cog and the padlock lit while they are in use, dragging the window by its
+  title (unlocked only; the place kept), and the warm-up (everything drawn once while the window is shut, so the first open draws nothing new).
+- L21 the title's X shuts the window, the docked map and the settings window with it
+- L39 the title bar's four: dark boxes with a gold icon (round 68), none of the art their button came with
+- L56 the lock: a click unlocks (the open padlock, its tip), a second locks; shut and opened again: locked
+- L89 the cog is lit while the settings are open, however they opened and shut
+- L130 the padlock is lit while the window is unlocked; dim once locked, shut and opened, or after a reload
+- L150 lit, the pointer and a press show on it as on the sort button, a new theme keeps it lit; the other two have no lights
+- L181 unlocked, the title drags the window and the place is kept, after a reload too; locked or lower: no drag
+- L224 warm-up: shut, Questie ready: the window drawn once within a second; the first open makes nothing new
+- L245 warm-up waits for Questie: nothing drawn while it loads, drawn within a second once it is ready
+- L257 warm-up without Questie: nothing to wait for, the first poll draws once; an open still draws
 
 ### tests/test_xp.lua (146 lines, 4 tests)
 xp: the XP bar's rules (UI/Footer/XPRules.lua) and how the bar draws them.

@@ -1,4 +1,5 @@
--- window: the window's own chrome, clicked: the title's X shuts it all, the lock, dragging the window by its title
+-- window: the window's own chrome, clicked: the title's X shuts it all, the lock, the cog and the padlock lit while they are in
+-- use, dragging the window by its title
 -- (unlocked only; the place kept), and the warm-up (everything drawn once while the window is shut,
 -- so the first open draws nothing new).
 local function open(cdb)
@@ -73,6 +74,108 @@ T.test("the lock: a click unlocks (the open padlock, its tip), a second locks; s
 	ns.Show()
 	T.eq(ns.Unlocked(), false, "shut unlocked, opened again: locked")
 	T.eq(F.lock.glyph:GetTexture(), ns.MEDIA .. "GlyphLock")
+end)
+
+-- Title button b lit as the sort button is while it is on (its three lights, no dark well, its icon whole), or dim.
+local function lit(ns, b, want, msg)
+	T.eq(#b.lights, 3, msg .. ": its lights")
+	for _, t in ipairs(b.lights) do
+		T.eq(t:IsShown(), want, msg)
+	end
+	T.eq(b.well.fill[5]:IsShown(), not want, msg .. ": the dark well")
+	T.near(b.glyph._calls.SetDesaturation[1], want and 0 or ns.Layout.here.btn.off.grey, 1e-6, msg .. ": its icon")
+end
+
+T.test("the cog is lit while the settings are open, however they opened and shut", function()
+	local ns = open()
+	local F = ns.F
+	lit(ns, F.cog, false, "dim at first")
+	local opens = {
+		cog = function() F.cog:Click() end,
+		slash = function() SlashCmdList.CLEANQUESTLOG("options") end,
+		more = function() -- Edit mode's "More settings" (its button: test_edit.lua)
+			ns.ToggleEdit()
+			lit(ns, F.cog, false, "dim in Edit mode")
+			ns.OpenOptions("Quest list")
+		end,
+	}
+	local shuts = {
+		cog = function() F.cog:Click() end,
+		done = function() F.options.done:Click() end,
+		edit = function() ns.ToggleEdit() end,
+		esc = function() WOW.PressEscape() end,
+		x = function() F.close:Click() end,
+		key = function() CleanQuestLog.Toggle() end,
+		hidden = function() -- the whole UI (Alt+Z), and back
+			UIParent:Hide()
+			UIParent:Show()
+		end,
+	}
+	for how, go in pairs(opens) do
+		for by, stop in pairs(shuts) do
+			local msg = how .. ", then " .. by
+			go()
+			T.ok(F.options:IsVisible(), msg .. ": open")
+			lit(ns, F.cog, true, msg .. ": lit")
+			lit(ns, F.lock, false, msg .. ": the padlock dim")
+			stop()
+			T.ok(not F.options:IsShown(), msg .. ": shut")
+			ns.EndEdit()
+			ns.Show()
+			lit(ns, F.cog, false, msg .. ": dim")
+		end
+	end
+end)
+
+T.test("the padlock is lit while the window is unlocked; dim once locked, shut and opened, or after a reload", function()
+	local ns = open()
+	local F = ns.F
+	lit(ns, F.lock, false, "locked")
+	F.lock:Click()
+	lit(ns, F.lock, true, "unlocked")
+	lit(ns, F.cog, false, "the cog its own")
+	F.lock:Click()
+	lit(ns, F.lock, false, "locked again")
+	F.lock:Click()
+	ns.Hide()
+	ns.Show()
+	lit(ns, F.lock, false, "opened again")
+	F.lock:Click()
+	local again = T.Load({ db = ns.db, cdb = ns.cdb })
+	again.Show()
+	lit(again, again.F.lock, false, "after a reload")
+	lit(again, again.F.cog, false, "the cog too")
+end)
+
+T.test("lit, the pointer and a press show on it as on the sort button, a new theme keeps it lit; the other two have no lights",
+	function()
+	local ns = open()
+	local F, C, B = ns.F, ns.C, ns.Layout.here.btn
+	F.cog:Click()
+	F.lock:Click()
+	local w = ns.Layout.cog.w
+	T.near(F.cog.lights[1]:GetWidth(), ns.U(B.glow * w / ns.Layout.head.ctl), 1e-6, "its glow as far out for its size")
+	T.near(F.cog.lights[2]:GetWidth(), ns.U(w), 1e-6)
+	for _, b in ipairs({ F.cog, F.lock }) do
+		WOW.RunScript(b, "OnEnter")
+		T.ok(b.lit:IsShown() and not b.dark:IsShown(), "the pointer's light over it")
+		lit(ns, b, true, "pointed at")
+		WOW.RunScript(b, "OnMouseDown", "LeftButton")
+		T.ok(b.dark:IsShown() and not b.lit:IsShown(), "pressed: dark")
+		lit(ns, b, true, "pressed")
+		WOW.RunScript(b, "OnMouseUp", "LeftButton")
+		WOW.RunScript(b, "OnLeave")
+		T.ok(not b.dark:IsShown() and not b.lit:IsShown(), "the pointer away")
+		lit(ns, b, true, "still lit")
+	end
+	ns.SetLook("iron")
+	for _, b in ipairs({ F.cog, F.lock }) do
+		T.ok(b.lights[1]:IsShown() and not b.well.fill[5]:IsShown(), "lit in the new theme")
+		T.near((b.lights[1]:GetVertexColor()), C.hereName[1], 1e-6, "in its highlight")
+	end
+	F.cog:Click()
+	T.ok(not F.cog.lights[1]:IsShown() and F.lock.lights[1]:IsShown(), "each its own")
+	T.eq(#F.maxBtn.lights + #F.close.lights, 0, "the maximise button and the X never light")
 end)
 
 T.test("unlocked, the title drags the window and the place is kept, after a reload too; locked or lower: no drag", function()
