@@ -1,11 +1,11 @@
 -- mapchoice: the map-icons question (App/MapChoice.lua, Settings/MapChoice.lua, UI/Frame/MapAsk.lua, MapAskArt.lua,
--- UI/Options/OptionsMapIcons.lua; the user's plan, 17 Dec 2026, docs/decisions/app.md). Who is asked: the first
+-- Settings > Map; the user's plan, 17 Dec 2026, docs/decisions/app.md). Who is asked: the first
 -- player with Questie, at the first open (two cards, Questie only recommended); Not now asks again at the next open;
 -- not a player saved before the question (schema 1), not without Questie (asked once Questie is there). What a pick
 -- does: the account's choice, CQL's areas, Questie's map icons (its shared switch), this character's Quest Objectives
 -- (questPOI) written once, after combat and with the world map shut. Every other character applies the newest pick
--- once at login; one whose player changed Quest Objectives is never written again, and Options > Map says so; Choose
--- again shows three cards and applies here. The saved keys held to their kinds; the cards' pictures.
+-- once at login; one whose player changed Quest Objectives is never written again, unless they pick in Settings > Map (it
+-- lights what this character's map really shows; round 66). The saved keys held to their kinds; the cards' pictures.
 
 local writes, toggles, wmap
 
@@ -100,7 +100,7 @@ end
 ----------------------------------------
 T.test("a first player with Questie: asked at the first open; two cards, Questie only recommended and picked", function()
 	local ns = load(nil, nil, { icons = false })
-	T.eq(ns.db.schema, 2, "the new schema saved")
+	T.eq(ns.db.schema, ns.SCHEMA, "the new schema saved")
 	T.eq(ns.db.mapAsked, nil, "a new save: not asked yet")
 	local ask = open(ns)
 	T.ok(asking(ns), "the question shows over the map")
@@ -133,20 +133,15 @@ T.test("Not now: nothing changes; asked again at the next open, not twice in one
 	T.ok(asking(ns), "asked again at the next open")
 end)
 
-T.test("a player saved before the question (schema 1): never asked, nothing changes; Choose again still there", function()
+T.test("a player saved before the question (schema 1): never asked, nothing changes", function()
 	local ns = load({ schema = 1, mapAreas = "both" }, nil, { poi = "0" })
 	T.eq(ns.db.mapAsked, true, "marked as asked")
-	T.eq(ns.db.schema, 2)
 	open(ns)
 	T.ok(not asking(ns), "no question")
 	T.eq(ns.MapAreas(), "both", "their areas kept")
 	T.eq(#writes, 0, "Quest Objectives untouched")
-	T.eq(ns.MapIcons.CharDiffers(), false, "no pick: nothing to differ from")
-	T.ok(ns.ShowMapAsk("again"), "Choose again shows the question")
-	T.eq(kinds(ns.F.mapAsk), "questie,bz,both", "three cards")
-	T.eq(ns.F.mapAsk.later.label:GetText(), "Cancel")
-	ns.F.mapAsk.later:Click()
-	T.eq(ns.MapChoice(), nil, "Cancel changes nothing")
+	T.eq(ns.MapChoice(), nil, "no pick")
+	T.eq(ns.MapIcons.Shown(), "questie", "Settings lights what the map shows")
 end)
 
 T.test("no Questie: no question; Questie installed later: asked at the next open", function()
@@ -169,7 +164,7 @@ T.test("the window shut with the question up: it goes too, and the next open ask
 	T.ok(asking(ns), "asked again, laid out afresh")
 	shut(ns)
 	ns.Show()
-	ns.ShowMapAsk("again")
+	ns.ShowMapAsk()
 	shut(ns)
 	open(ns)
 	T.eq(kinds(ns.F.mapAsk), "questie,bz", "a Choose again left open doesn't come back: the first question does")
@@ -220,7 +215,7 @@ T.test("the write waits for combat's end and the world map to shut; then once", 
 	WOW.lockdown = true
 	ns.MapIcons.Pick("questie")
 	T.eq(#writes, 0, "not in combat")
-	T.eq(ns.MapIcons.CharDiffers(), false, "Options: no note while it waits")
+	T.eq(ns.MapIcons.Shown(), "questie", "Settings lights the pick while it waits")
 	WOW.lockdown = false
 	WOW.Advance(1)
 	T.eq(#writes, 0, "not while the map shows (its pins would refresh tainted)")
@@ -256,15 +251,17 @@ local function watchMap()
 	return n
 end
 
+-- Settings > Map's three, and the one lit.
 local function settingsMapRow(ns)
-	ns.F.cog:Click()
-	WOW.Advance(0.1)
-	for _, b in ipairs(ns.F.options.nav) do
-		if b.label:GetText() == "Map" then
-			b:Click()
-		end
+	return T.Setting(ns, "Quest icons and areas")
+end
+
+local function lit(r)
+	local on = {}
+	for _, s in ipairs(r.segs) do
+		on[#on + 1] = s.on and s.label:GetText() or nil
 	end
-	return T.SettingRow(ns, "Quest icons on the map") or T.fail("no row")
+	return table.concat(on, ",")
 end
 
 T.test("a pick with the map docked: put away, Quest Objectives written while it's shut, docked straight back",
@@ -288,7 +285,7 @@ T.test("a pick with the map docked: put away, Quest Objectives written while it'
 		T.ok(ns.MapDock.Docked() and wmap:IsShown(), "docked again")
 		T.eq(wmap:GetMapID(), 1429, "showing the map it showed")
 		T.eq(ns.cdb.poiSet, "0")
-		T.eq(ns.MapIcons.CharDiffers(), false)
+		T.eq(ns.MapIcons.Shown(), "questie")
 		T.eq(Questie.db.profile.enableMapIcons, true, "Questie's icons on")
 		WOW.Advance(2)
 		T.eq(#poiWrites(), 1, "and no more")
@@ -300,9 +297,7 @@ T.test("a pick that leaves Quest Objectives as they are: the docked map stays pu
 	openDocked(ns)
 	local n = watchMap()
 	local opens = #wmap.opens
-	ns.ShowMapAsk("again")
-	cardOf(ns.F.mapAsk, "both"):Click()
-	ns.F.mapAsk.use:Click()
+	T.Choice(settingsMapRow(ns), "Both"):Click()
 	T.eq(n.hide, 0, "not put away")
 	T.eq(#wmap.opens, opens, "nor opened again")
 	T.same(poiWrites(), {}, "nothing written")
@@ -328,23 +323,34 @@ T.test("a pick in combat with the map docked: not put away; written once combat 
 	T.same(poiWrites(), { "questPOI=0" }, "the window shut: written")
 end)
 
-T.test("Choose again with the settings window open, without Questie: Blizzard only seen at once; the settings stay",
-	function()
-		local ns = load({ mapChoice = "questie", mapChoiceN = 1 }, { selected = 6184, poiN = 1, poiSet = "0" },
-			{ map = true, poi = "0", noQuestie = true })
-		openDocked(ns)
-		local r = settingsMapRow(ns)
-		r.btn:Click()
-		local ask = ns.F.mapAsk
-		cardOf(ask, "bz"):Click()
-		ask.use:Click()
-		T.same(poiWrites(), { "questPOI=1" }, "written at once, the map shut")
-		wmap.deliver()
-		T.ok(ns.MapDock.Docked() and wmap:IsShown(), "docked again")
-		T.ok(ns.F.options:IsShown(), "the settings window still open")
-		T.eq(r.now:GetText(), "Blizzard only", "and showing the pick")
-		T.ok(not r.note:IsShown())
-	end)
+T.test("Settings > Map: the pick is on the docked map at once, the settings window stays over it", function()
+	local ns = load({ mapChoice = "questie", mapChoiceN = 1 }, { selected = 6184, poiN = 1, poiSet = "0" }, { map = true, poi = "0" })
+	openDocked(ns)
+	local r = settingsMapRow(ns)
+	T.eq(lit(r), "Questie")
+	WOW.RunScript(T.Choice(r, "Blizzard"), "OnEnter")
+	WOW.Advance(0.1)
+	T.eq(#poiWrites(), 0, "pointing at it changes nothing: only a click")
+	T.Choice(r, "Blizzard"):Click()
+	T.same(poiWrites(), { "questPOI=1" }, "written at once, the map shut")
+	T.same(toggles, { false }, "Questie's own switch")
+	T.eq(ns.MapAreas(), "bz", "the areas go with the icons")
+	wmap.deliver()
+	T.ok(ns.MapDock.Docked() and wmap:IsShown(), "docked again")
+	T.ok(ns.F.options:IsShown(), "the settings window still open")
+	T.eq(lit(r), "Blizzard", "and showing the pick")
+end)
+
+T.test("Settings > Map without Questie: greyed with what it needs, the game's lit; a click does nothing", function()
+	local ns = load(nil, nil, { map = true, poi = "1", noQuestie = true })
+	openDocked(ns)
+	local r = settingsMapRow(ns)
+	T.eq(lit(r), "Blizzard")
+	T.ok(r.cover:IsShown() and r:GetAlpha() < 1, "greyed, its clicks taken")
+	WOW.RunScript(r.cover, "OnEnter")
+	T.ok(WOW.tooltip.lines[2].text:find("Load Questie", 1, true), "says what it needs")
+	T.eq(ns.MapChoice(), nil)
+end)
 
 ----------------------------------------
 -- Other characters
@@ -365,45 +371,29 @@ T.test("another character: no question; the account's pick applied once at its l
 	T.eq(ns.cdb.poiN, 2)
 end)
 
-T.test("a character whose player changed Quest Objectives: never written; Options notes it; Choose again sets it",
+T.test("a character whose player changed Quest Objectives: never written; Settings lights what it shows; a pick there sets it",
 	function()
 		local db = { mapChoice = "questie", mapChoiceN = 2 }
 		local ns = load(db, { selected = 6184, poiN = 1, poiSet = "0" }, { poi = "1" })
 		T.eq(#writes, 0, "theirs: not written, even for a newer pick")
 		T.eq(ns.cdb.poiOwn, true, "kept as theirs")
-		T.eq(ns.MapIcons.CharDiffers(), true)
 		ns = load(db, ns.cdb, { poi = "1" })
 		T.eq(#writes, 0, "and not at the next login")
 		open(ns)
-		ns.F.cog:Click()
-		WOW.Advance(0.1)
-		for _, b in ipairs(ns.F.options.nav) do
-			if b.label:GetText() == "Map" then
-				b:Click()
-			end
-		end
-		local r = T.SettingRow(ns, "Quest icons on the map") or T.fail("no row")
-		T.eq(r.now:GetText(), "Questie only", "the account's pick")
-		T.ok(r.note:IsShown(), "the quiet note: not on this character")
-		r.btn:Click()
-		local ask = ns.F.mapAsk
-		T.ok(asking(ns), "Choose again: the question")
-		T.eq(kinds(ask), "questie,bz,both")
-		T.eq(ask.sel, "questie", "the account's pick picked")
-		ask.use:Click()
+		local r = settingsMapRow(ns)
+		T.eq(lit(r), "Both", "what this character's map shows, not the account's pick")
+		T.Choice(r, "Questie"):Click()
 		T.same(writes, { "questPOI=0" }, "picked here: written here")
 		T.eq(ns.cdb.poiOwn, nil, "no longer theirs")
 		T.eq(ns.db.mapChoiceN, 3)
-		T.ok(not r.note:IsShown(), "the note gone")
+		T.eq(lit(r), "Questie")
 	end)
 
-T.test("Both, from Choose again: Questie's icons and Quest Objectives on", function()
+T.test("Both: Questie's icons and Quest Objectives on", function()
 	local ns = load({ mapChoice = "questie", mapChoiceN = 1 }, { selected = 6184, poiN = 1, poiSet = "0" },
 		{ icons = true, poi = "0" })
 	open(ns)
-	ns.ShowMapAsk("again")
-	cardOf(ns.F.mapAsk, "both"):Click()
-	ns.F.mapAsk.use:Click()
+	T.Choice(settingsMapRow(ns), "Both"):Click()
 	T.eq(ns.MapAreas(), "both")
 	T.eq(Questie.db.profile.enableMapIcons, true)
 	T.same(toggles, {}, "already on")
@@ -465,36 +455,24 @@ end)
 ----------------------------------------
 -- The cards' pictures
 ----------------------------------------
-T.test("the cards: baked shots of one explored spot (whatever the map, Quest Objectives or Questie's switch)",
-	function()
-		local function near(a, b)
-			return math.abs(a - b) < 1e-6
-		end
-		for _, mode in ipairs({ "first", "again" }) do
-			local ns = load(nil, nil, { poi = "0", icons = false }) -- the user's case: the game's pins hidden
-			local L = ns.Layout.mm.ask
-			ns.Show()
-			ns.ShowMapAsk(mode)
-			local ask = ns.F.mapAsk
-			local S = mode == "again" and L.card3 or L.card2
-			local v = L.view[mode]
-			for _, kind in ipairs(mode == "again" and { "questie", "bz", "both" } or { "questie", "bz" }) do
-				local c = cardOf(ask, kind)
-				T.eq(c.pic:GetTexture(), ns.MEDIA .. ns.MapAskArt.FILE[kind], mode .. " " .. kind .. ": its baked shot")
-				local tc, sh = c.pic._calls.SetTexCoord, L.shot[kind]
-				T.ok(tc[1] >= 0 and tc[2] <= 1 + 1e-9 and tc[3] >= 0 and tc[4] <= 1 + 1e-9, "the view inside the shot")
-				T.ok(near((tc[2] - tc[1]) * sh.w, S.w) and near((tc[4] - tc[3]) * sh.h, S.h), "shown 1:1 (" .. kind .. ")")
-				T.ok(c.rings.at and c.rings.n > 0 and c.ringF:IsShown(), "its ring closes in")
-			end
-		end
-	end)
+T.test("the cards: baked shots of one explored spot (whatever the map, Quest Objectives or Questie's switch)", function()
+	local ns = load(nil, nil, { poi = "0", icons = false }) -- the user's case: the game's pins hidden
+	ns.Show()
+	ns.ShowMapAsk()
+	for _, kind in ipairs({ "questie", "bz" }) do
+		local c = cardOf(ns.F.mapAsk, kind)
+		T.eq(c.pic:GetTexture(), ns.MEDIA .. ns.MapAskArt.FILE[kind], kind .. ": its baked shot, all of it")
+		T.near(c.art:GetWidth(), ns.U(ns.Layout.mm.ask.card.w), 1e-6)
+		T.ok(c.rings.at and c.rings.n > 0 and c.ringF:IsShown(), "its ring closes in")
+	end
+end)
 
 T.test("a card's ring is the docked map's: round Questie's icons, or on the game's pin; it rests a moment, then goes", function()
 	local ns = load(nil, nil)
 	ns.Show()
-	ns.ShowMapAsk("again")
+	ns.ShowMapAsk()
 	local ask, L, R = ns.F.mapAsk, ns.Layout.mm.ask, ns.Layout.mm.light.around
-	local v, box = L.view.again, ns.Layout.mmBox.map
+	local v, box = L.shot, ns.Layout.mmBox.map
 	-- the map's box on the zone: it fits it
 	local s = math.min(box.w / L.zone.w, box.h / L.zone.h)
 	local function at(p)
@@ -506,20 +484,18 @@ T.test("a card's ring is the docked map's: round Questie's icons, or on the game
 		local x, y = at(p)
 		T.ok(math.sqrt((x - list[1].x) ^ 2 + (y - list[1].y) ^ 2) + R.pad <= list[1].r + 1e-6, "icon " .. i .. " inside, clear of it")
 	end
-	for _, kind in ipairs({ "bz", "both" }) do
-		list = ns.MapAskArt.Spots(kind)
-		local x, y = at(L.pin)
-		T.eq(#list, 1, kind .. ": on the game's pin (the map's one)")
-		T.near(list[1].x, x, 1e-6)
-		T.near(list[1].y, y, 1e-6)
-		T.eq(list[1].r, R.pin)
-	end
+	list = ns.MapAskArt.Spots("bz")
+	local x, y = at(L.pin)
+	T.eq(#list, 1, "on the game's pin (the map's one)")
+	T.near(list[1].x, x, 1e-6)
+	T.near(list[1].y, y, 1e-6)
+	T.eq(list[1].r, R.pin)
 	local c = cardOf(ask, "bz")
 	local B = c.rings.G.B
-	T.near(B.x1, ns.U(L.card3.w), 0.01, "cut to the card")
+	T.near(B.x1, ns.U(L.card.w), 0.01, "cut to the card")
 	T.ok(c.rings.G.i0 * c.rings.G.cell >= -c.rings.G.cell)
 	local px = select(1, at(L.pin)) - v.x
-	T.ok(px > 0 and px < L.card3.w, "the pin on it")
+	T.ok(px > 0 and px < L.card.w, "the pin on it")
 	WOW.Advance(1)
 	T.eq(c.rings.at, nil, "at rest")
 	T.eq(c.ringF:GetAlpha(), 1)
@@ -528,20 +504,20 @@ T.test("a card's ring is the docked map's: round Questie's icons, or on the game
 	WOW.Advance(0.5)
 	T.eq(c.ringF:IsShown(), false, "gone, its driver too")
 	T.eq(c.ringF:GetScript("OnUpdate"), nil)
-	ns.ShowMapAsk("first")
+	ns.ShowMapAsk()
 	T.ok(cardOf(ask, "bz").rings.at, "asked again: again")
 end)
 
 T.test("the shots are in the add-on at the size the layout says (1.8 px a unit)", function()
 	local ns = load(nil, nil)
 	local L = ns.Layout.mm.ask
-	for kind, file in pairs(ns.MapAskArt.FILE) do
+	for _, file in pairs(ns.MapAskArt.FILE) do
 		local fh = assert(io.open(CQL_ROOT .. "/Media/" .. file .. ".tga", "rb"), file)
 		local head = fh:read(18)
 		fh:close()
 		local w = head:byte(13) + 256 * head:byte(14)
 		local h = head:byte(15) + 256 * head:byte(16)
-		T.eq(w, math.floor(L.shot[kind].w * 1.8 + 0.5), file .. " wide")
-		T.eq(h, math.floor(L.shot[kind].h * 1.8 + 0.5), file .. " high")
+		T.eq(w, math.floor(L.card.w * 1.8 + 0.5), file .. " wide")
+		T.eq(h, math.floor(L.card.h * 1.8 + 0.5), file .. " high")
 	end
 end)

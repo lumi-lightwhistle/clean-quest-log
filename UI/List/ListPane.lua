@@ -8,11 +8,15 @@ local F = ns.F
 local Logic = ns.Logic
 local max, min = math.max, math.min
 
--- The pooled rows: enough for the list at its tallest (Core/Layout's own list box, taller than Map mode's) all of quests
--- at no spacing, the lowest a row gets, plus one for the row a glide lifts in at the foot.
-local POOL = math.ceil(L.ls.h / L.row.h) + 1
+-- The pooled rows: enough for the list at its tallest (Core/Layout's own list box, taller than Map mode's) all of quests as
+-- low as they come, plus one for the row a glide lifts in at the foot; lower rows picked: more (ns.ApplyListSize).
+local TALL = L.ls.h
+local function poolFor(h)
+	return math.ceil(TALL / h) + 1
+end
 local WHEEL = 3 -- quest rows per wheel notch
 local WHEEL_TIME = 0.2 -- seconds a notch's glide takes, eased out
+local OPEN_TIME = 0.3 -- and the one that shows a zone just opened
 
 local U = ns.U
 
@@ -90,6 +94,14 @@ end
 ----------------------------------------
 -- Building and drawing
 ----------------------------------------
+-- The pool grown to what the rows' height asks for, each new one in the sizes picked.
+function K.AddRows()
+	for i = #F.rows + 1, max(poolFor(L.row.h), #F.rows) do
+		F.rows[i] = K.MakeRow(F.listArea)
+		K.SizeRow(F.rows[i])
+	end
+end
+
 function ns.BuildList()
 	local f = ns.frame
 	local pane = CreateFrame("Frame", nil, f)
@@ -119,9 +131,7 @@ function ns.BuildList()
 	ns.Place(area, f, L.ls.x, L.ls.y, L.ls.w, L.ls.h)
 	area:SetClipsChildren(true)
 	F.rows = {}
-	for i = 1, POOL do
-		F.rows[i] = K.MakeRow(area)
-	end
+	K.AddRows()
 	ns.Paint(function() -- a look's change: every row filled afresh
 		for _, row in ipairs(F.rows) do
 			row.memo = nil
@@ -224,7 +234,7 @@ local function fillRow(row, r, rowW)
 		row:SetWidth(U(rowW))
 	end
 	local h = K.RowH(r)
-	if row.h ~= h then -- another kind of row, or the quest spacing changed (ns.ApplyListGap): the row, its parts
+	if row.h ~= h then -- another kind of row, or another size picked (K.SizeRow): the row, its parts
 		row.h, row.memo = h, nil
 		row:SetHeight(U(h))
 		for _, part in ipairs({ row.poi, row.box }) do
@@ -276,7 +286,9 @@ function ns.DrawRows()
 	end
 	K.Rehover()
 	placeRows()
-	ns.SetFoot("list", L.list.w, L.list.h, L.ls.y - L.list.y + K.heldH + contentH(), 0) -- the art at its foot (FootArt.lua)
+	local from = L.ls.y - L.list.y + K.heldH
+	K.PlaceFall(from) -- the shadow under a short list, and its own picture (OpenZone.lua)
+	K.PlaceArt(from)
 end
 
 -- Scrolled as little as shows the picked quest clear of the fades (not one of the held panel's, always in view).
@@ -298,7 +310,7 @@ function ns.RenderList(reveal)
 	if not M then
 		return
 	end
-	local rows, allOn, held = Logic.Rows(M, ns.S, ns.cdb.closed, ns.Here(), ns.Sorting())
+	local rows, allOn, held = K.ShownRows(M)
 	ns.rows = rows
 	K.pixel = ns.XPPixel() -- the headings' lines (K.FitRule)
 	K.Hold(rows, held)
@@ -327,12 +339,35 @@ function K.Wheel(d)
 	K.WaitLight()
 end
 
+-- A zone just opened (RowInput.lua, RowMenu.lua): the list glides until its quests are all in view (the user, 23 Dec 2026).
+-- Not your zone's held block, nor one shut.
+function K.ShowZone(zone)
+	local top, foot
+	for i, r in ipairs(scrollRows()) do
+		if r.kind == "zone" then
+			if top then
+				break
+			end
+			top = r.zone == zone and r.open and K.tops[i] - L.headMap.over or nil
+		elseif top then
+			foot = K.tops[i] + K.RowH(r) + L.openZone.under
+		end
+	end
+	ns.StopGlide("list")
+	local pos = listPos()
+	local to = foot and Logic.RevealZone(pos, top, foot, visibleH(), fadeH(), maxPos()) or pos
+	if to ~= pos then
+		ns.Glide("list", listPos, setListPos, to - pos, maxPos(), OPEN_TIME)
+		K.WaitLight()
+	end
+end
+
 function K.Moving()
 	return ns.GlideLeft("list") > L.rowFade.near
 end
 
 -- The thumb's drag (ns.ThumbDrag) sets the same position, clamped to the wheel's range.
-K.ListPos, K.SetListPos = listPos, setListPos
+K.ListPos, K.SetListPos, K.ContentH = listPos, setListPos, contentH
 function K.ListRange()
 	local _, run = K.Track()
 	return contentH(), visibleH(), maxPos(), run
@@ -342,12 +377,4 @@ end
 function ns.Reveal()
 	K.RevealPick()
 	ns.DrawRows()
-end
-
--- The settings window's Quest spacing (db.listGap): the quests' rows' height, then the list again with the pick in view.
-function ns.ApplyListGap()
-	L.SetRowGap(ns.ListGap())
-	if ns.frame and ns.frame:IsShown() and ns.M then
-		ns.RenderList(true)
-	end
 end

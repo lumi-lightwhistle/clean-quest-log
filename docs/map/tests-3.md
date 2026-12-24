@@ -15,23 +15,26 @@ check: /cql check and /cql check <questID> run without errors offline, print the
 - L87 the slash command prints it
 - L105 a missing atlas and a missing global string fail
 
-### tests/test_colours.lua (575 lines, 14 tests)
+### tests/test_colours.lua (534 lines, 17 tests)
 colours (round 44, docs/decisions/colours.md): the looks' rules (Core/LookRules.lua, Core/LookColors.lua), what is saved (Settings/Looks.lua), the painters
-  (Core/Paint.lua) and Settings > Colours (UI/Options/OptionsColours.lua). The heart of it: a look put on while the window is open leaves...
-- L118 a look put on while " .. state .. " shows: every object as a fresh session in it has it
-- L125 the same on both chain views, with the chain as a tab, the log on the left, your zone first and thin dividers
-- L143 Copper changes nothing: every colour as Core/Colors.lua writes it, the game's art as it is
-- L172 the game's art tinted keeps the look's hue: a bright gold isn't cut off to green (in game, 22 Dec 2026)
-- L196 the grey lines (CapLine, GoldSeam) are tinted wherever they are drawn: none is left white
-- L214 every look: light words stand out on its panels, its gold and greens too; the page's inks on the parchment
-- L263 your own colour is eased to where words read: a dark gold lighter, a bright panel darker; a good one kept
-- L274 quest names: the game's colours, or softer ones that say the same
-- L284 level only and one gold: the name cream or gold, its [level] in the quest's colour, whole; ready ones green
-- L331 a look saved, the default unsaved; a change makes My mix, which remembers the look and goes when it is that again
-- L384 any colour of your own is worn and survives a login, however dark or bright; an error in one never stops it
-- L411 odd saved looks are held to what there is
-- L475 the Colours page: a tile wears its look, a swatch makes My mix with a dot on what the look had, back again
-- L506 your own colour: the game's picker, worn as you move; Okay keeps it, Cancel puts back what was; a look closes it
+  (Core/Paint.lua) and Settings > Theme (UI/Options/PageTheme.lua). The heart of it: a look put on while the window is open leaves every...
+- L124 a look put on while " .. state .. " shows: every object as a fresh session in it has it
+- L131 the same on both chain views, with the chain as a tab, the log on the left, and your zone first
+- L145 a colour of the player's own changes its kind and nothing else (round 68): no colour is two kinds'
+- L175 a colour of the player's own is held to what can be read; anything else saved is dropped
+- L190 Copper changes nothing: every colour as Core/Colors.lua writes it, the game's art as it is
+- L219 the game's art tinted keeps the look's hue: a bright gold isn't cut off to green (in game, 22 Dec 2026)
+- L243 the grey lines (CapLine, GoldSeam) are tinted wherever they are drawn: none is left white
+- L261 every look: light words stand out on its panels, its gold and greens too; the page's inks on the parchment
+- L313 quest names: the game's colours, or softer ones that say the same
+- L323 level only and one gold: the name cream or gold, its [level] in the quest's colour, whole; ready ones green
+- L370 a look saved, the default unsaved; what is changed in a look and saved is kept with it, and goes when it is the look's again
+- L427 colours that aren't saved are still worn after a reload, and still wait to be saved; odd ones are held to what there is
+- L438 each of the ten kinds is a colour of the player's own, tried and picked, whatever a look's part is called
+- L460 pointing at a look, or at one part of the one worn: on the log at once, never saved, gone as the pointer leaves
+- L492 an error in a colour never stops the login: Game classic instead, the pick still saved
+- L509 odd saved looks are held to what there is
+- L521 My mix gone (round 66): an old save has the look it began as, with what of the mix can still be changed
 
 ### tests/test_combatclose.lua (371 lines, 13 tests)
 combatclose: the log closed in a fight (the user, 22 Dec 2026: "Closes fully", docs/decisions/map-view.md). The game refuses add-on code its map's shut in
@@ -50,13 +53,13 @@ combatclose: the log closed in a fight (the user, 22 Dec 2026: "Closes fully", d
 - L331 our open's map arriving in a fight after the window shut again: never in view, shut when it ends
 - L356 opened in a fight and closed in it, the map never joined: the window alone comes and goes
 
-### tests/test_cover.lua (476 lines, 2 tests)
-cover: every pair of values of every setting (the picks and sliders of Settings/, each idea on or off, Questie there or not) in a few rows that
-  tools/make_cover.py writes below; each row goes through one session as a user would: open, another quest, the game's events, the wheel, a search, a...
-- L421 [built] ("settings cover
-- L436 the cover's rows hold every setting and every idea (else run python tools/make_cover.py)
+### tests/test_cover.lua (297 lines, 2 tests)
+cover: every pair of values of every setting (the picks and sliders of Settings/, Questie there or not) in a few rows that tools/make_cover.py writes below;
+  each row goes through one session as a user would: open, another quest, the game's events, the wheel, a search, a chain step picked, the...
+- L253 [built] ("settings cover
+- L268 the cover's rows hold every setting (else run python tools/make_cover.py)
 
-### tests/test_details.lua (850 lines, 29 tests)
+### tests/test_details.lua (847 lines, 29 tests)
 details: the page's text and rewards are final (cached) only when confirmed, named and read with the quest selected; provisional reads show and fill in on the
   data events; reads happen when a page opens, never from rebuilds; combat shows what the log gives and reads the rest afterwards.
 - L68 [built] name .. " (HaveQuestRewardData present)"
@@ -72,59 +75,50 @@ details: the page's text and rewards are final (cached) only when confirmed, nam
 - L301 data events with the window shut don't re-read (no SetSelectedQuest); the next opening does
 - L325 select-read-restore leaves the game's selection as it was
 - L333 the page: title, level line, objective, goals, description, rewards, XP plate, scroll reset
-- L440 reputation: one medallion however many factions; the biggest gain, a count, every faction in its tooltip
-- L491 medallions: each in a seat with a line of its colour (round 63), the money's by its largest coin
-- L540 the reputation medallion: off by default (the user, 17 Dec 2026), turned on and off, saved, in the flow and the pin
-- L578 reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it
-- L611 an item tooltip the quest log leaves empty falls back to the item's name in its quality colour
-- L633 the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back
-- L668 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
-- L722 the game lists no choices, Questie knows four: not kept as none; the page offers all four
-- L738 the game lists some of the choices: the page offers them all, the game's first, none twice
-- L747 a fixed reward the game lists is no choice; one stray item of Questie's isn't shown
-- L755 Questie still loading: the list isn't kept; once it is ready the page fills in by itself
-- L766 a choice from Questie the client has no name for yet: asked for, and shown once it comes
-- L778 each opening reads afresh: choices the game lists later are shown, by another quest or the window
-- L799 an opening after the client let the items' names go keeps them; a longer list without names is asked for
-- L824 money text: the client's coin string, else the plain fallback
-- L837 a goal that only repeats the objective sentence is left out; counted goals stay
+- L437 reputation: one medallion however many factions; the biggest gain, a count, every faction in its tooltip
+- L488 medallions: each in a seat with a line of its colour (round 63), the money's by its largest coin
+- L537 the reputation medallion: off by default (the user, 17 Dec 2026), turned on and off, saved, in the flow and the pin
+- L575 reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it
+- L608 an item tooltip the quest log leaves empty falls back to the item's name in its quality colour
+- L630 the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back
+- L665 combat: a quest first opened shows what the log gives, caches nothing, reads the rest afterwards
+- L719 the game lists no choices, Questie knows four: not kept as none; the page offers all four
+- L735 the game lists some of the choices: the page offers them all, the game's first, none twice
+- L744 a fixed reward the game lists is no choice; one stray item of Questie's isn't shown
+- L752 Questie still loading: the list isn't kept; once it is ready the page fills in by itself
+- L763 a choice from Questie the client has no name for yet: asked for, and shown once it comes
+- L775 each opening reads afresh: choices the game lists later are shown, by another quest or the window
+- L796 an opening after the client let the items' names go keeps them; a longer list without names is asked for
+- L821 money text: the client's coin string, else the plain fallback
+- L834 a goal that only repeats the objective sentence is left out; counted goals stay
 
 ### tests/test_dispatch.lua (254 lines, 1 tests)
 dispatch: what each event with more than one handler does, in order (docs/history/RESTRUCTURE-PLAN.md 5.1). The add-on loads with every ns.On registration
   recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and...
 - L229 each event with more than one handler: the calls, in order, as recorded at R2
 
-### tests/test_errors.lua (707 lines, 31 tests)
-errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.CallOut): an error costs only the step it happens in. It is kept (the last 8, the
-  latest seen first, one per area and message, a repeat counted), sent to the game's error handler (an area's at most once in 10 s) and...
-- L65 a pane's error during an open: Esc and the tick armed, the rest drawn, the error kept, sent once, listed
-- L101 the levels failing at the open's start: Esc's catcher shown, the tick started, the rest drawn
-- L114 the tick's error: kept and counted, and the tick goes on
-- L131 one handler's error on an event: the next handler still runs, the error kept under the event
-- L147 the hub: each handler gets the event's arguments, nils kept, through an event fired from a handler
-- L175 a repeat moves to the front; an area's new messages reach the error handler at most once in 10 s
-- L202 the window's raise failing once: kept, and the next raise works
-- L211 the chain panel's draw failing: kept, the map and the rest drawn, and drawn whole the next time
-- L225 the wheel's glide failing: one record, the pane at its target, the glider stopped
-- L250 a glide's end after an error: a pane that fails again passed by, one record; a pane drawn meanwhile kept
-- L284 the search well's motion failing: one record, the well at its full width
-- L308 the search well's close failing at every frame: the well hidden, the button back, the error kept
-- L331 Swap's motion failing: one record, the page open and whole
-- L347 Swap's motion failing in its own end: the end drawn still, the presses let go
-- L367 the chain's finished steps failing as they slide: one record, the slide at its end
-- L381 the light on the chain header and strip failing as it fades: one record, lit as far as it should be
-- L412 the map's watch: a placing error still raises the stack and syncs the marks; a watch error, the watch goes on
-- L441 the map highlight failing: kept, put out, the marks still synced; its fade's error: all where it was going
-- L474 a quest opened, its places failing: kept as the light's, let go once, the marks still synced
-- L494 a goal's rings failing on their way in: kept, put out, all of it
-- L526 a scroll bar's hover watch failing: one record, the watch stopped, the bar left showing
-- L541 a scroll bar's drag failing: one record, the drag let go
-- L554 the XP bar's tooltip failing as the pointer enters: kept, the enter unharmed, the follow goes on
-- L565 a guarded driver whose stop fails too: both kept, its OnUpdate gone, nothing thrown
-- L585 a settings slider's drag failing at the press: kept, the press unharmed, the drag let go
-- L613 the item index failing: one record, no index (as with no item API), its driver hidden and stopped
-- L626 the chain panel's draw failing as the index ends: the index kept, the error kept
-- L640 a chain read that fails: kept under chain, not only no chain; a read in the snapshot: kept under snapshot
-- L651 calls into other add-ons that fail: counted by add-on on the check's Questie line, the results as pcall's
-- L670 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
-- L698 a build that failed at login: the check lists its error under the window's line
+### tests/test_edit.lua (666 lines, 22 tests)
+edit: Edit mode (UI/Edit/; round 68, the user's go 24 Dec 2026, docs/decisions/edit-mode.md): the switch in the title bar, a click on each part of the log opens
+  its own box, a colour is the same wherever its kind of thing is, Undo, All colours, the game's colour wheel; the log as it was after.
+- L123 the switch: the mode on, its card over the map; off again, and with a fight, the log and the settings
+- L150 the buttons that are settings already take their own clicks: nothing of Edit mode lies over them
+- L171 each part of the log opens its own box, on the map and clear of the card
+- L201 the box to choose from, and the example quest when none is open
+- L213 every box: the settings page it leads to is there; each setting is one the add-on has
+- L236 a box's pictures: four in one row; nine in rows of three, none over another, all inside it
+- L260 the nine backgrounds: three to a row, whose they are before them; the box over the map, the list on either side, the window small
+- L286 pointing into the Background box shows the list's own ground, its zones folded; leaving it, the list as it was
+- L330 More settings opens the tab that has them: the backgrounds' looks, the names' sizes
+- L344 the part under the pointer has its name; the picked one and its kind have a line, cut to their pane
+- L366 the chain's own two tabs still work
+- L380 a quest name's colour is the list's and the chain's; pointing saves nothing; Undo; it stays with its theme
+- L425 Undo puts back a slider and a switch too
+- L445 Highlight current zone off: your zone's name as the others', in the list and the chain
+- L467 All colours: ten kinds, one open at a time; Reset asks first
+- L496 All colours stays open from the list to a quest to its chain; a part's own box goes with its part
+- L518 every swatch of every kind, pointed at and clicked: its name over it, its colour worn, the theme's own first and no other like it
+- L551 where the list fades out there is no quest to click, but its background
+- L561 Your own: the game's wheel; the log follows it, Cancel puts back what was there
+- L602 the list, a quest and a chain to click in; after, the log as the player left it, nothing saved
+- L621 without Questie: no chain to show, its icons' choice greyed; an empty log: no error
+- L639 a hidden list comes out to be clicked, and goes again

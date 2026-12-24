@@ -6,7 +6,7 @@ local function load(sel)
 	T.MockLog()
 	T.FakeQuestie()
 	WOW.ResetDrivers()
-	local ns = T.Load({ cdb = { selected = sel or 6184 } })
+	local ns = T.Load({ db = { sortReady = "mixed" }, cdb = { selected = sel or 6184 } })
 	return ns
 end
 

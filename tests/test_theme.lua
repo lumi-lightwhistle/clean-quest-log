@@ -62,28 +62,13 @@ T.test("the bar in the game's XP bar's look: its height, centred, to C2, twenty 
 	ns.SetDrawer(true)
 	T.same({ rel(Y.channel, f) }, { x, y, w, h }, "open: the bar where it was")
 	ns.SetDrawer(false)
-	-- the dividers (N1's twenty, D4's bronze): 5 px wide, from the seam's bronze over the bar to the lip's under it
-	ns.SetXPDividers("posts")
+	-- the dividers (N1's twenty): a dark screen pixel on the segment's end and a light one after it, over the fill's rows only
 	T.eq(X.segs, 20, "the game's twenty")
-	T.eq(#Y.posts, X.segs - 1, "segs - 1 dividers")
+	T.eq(#Y.lines, X.segs - 1, "segs - 1 dividers")
+	T.eq(Y.posts, nil, "no bronze ones (round 66)")
 	local px = ns.XPPixel()
-	for i, post in ipairs(Y.posts) do
-		local dx, dy, dw, dh = rel(post, f)
-		T.near(dx + dw / 2, P.x + P.bw * i / X.segs, 1e-6, "divider " .. i .. " on its segment's end")
-		T.near(dw, 5 * px, 1e-6, "five pixels")
-		T.near(dy, P.y - 2 * px, 1e-6, "from the seam's bronze, 2 px over the bar")
-		T.near(dy + dh, P.y + P.f + 3 * px, 1e-6, "to the lip's, 3 px under it")
-		T.ok(post._texture:find("xp_divider$"), "our bronze divider")
-		T.eq(post:GetParent(), Y.top, "over the fill and the seam")
-		T.ok(post:IsShown(), "posts picked")
-		T.eq(Y.lines[i][1]:IsShown() or Y.lines[i][2]:IsShown(), false, "no hairlines with the posts")
-	end
-	-- hairlines (db.xpDividers "lines", the default): a dark screen pixel on the segment's end and a light one
-	-- after it, over the fill's rows only; no posts
-	ns.SetXPDividers("lines")
-	for i, post in ipairs(Y.posts) do
-		local dark, lit = Y.lines[i][1], Y.lines[i][2]
-		T.eq(post:IsShown(), false, "no post " .. i)
+	for i, line in ipairs(Y.lines) do
+		local dark, lit = line[1], line[2]
 		T.ok(dark:IsShown() and lit:IsShown(), "hairline " .. i)
 		local dx, dy, dw, dh = rel(dark, f)
 		local lx, ly, lw, lh = rel(lit, f)
@@ -97,8 +82,6 @@ T.test("the bar in the game's XP bar's look: its height, centred, to C2, twenty 
 		T.near(lh, P.f, 1e-6)
 		T.eq(dark:GetParent(), Y.top, "over the fill")
 	end
-	ns.SetXPDividers("posts")
-	T.ok(Y.posts[1]:IsShown() and not Y.lines[1][1]:IsShown(), "posts again")
 	-- the bar fills the footer section: the seam on its top, its foot on the lip, no gap (the user, 14 Dec 2026)
 	T.near(P.y, S.foot, 1e-6, "under the footer seam")
 	T.near(P.y + P.f, S.b0, 1e-6, "on the lip")
@@ -134,7 +117,7 @@ end)
 
 T.test("the TGAs the bar names exist and are powers of two", function()
 	local names = {}
-	for _, n in ipairs({ "xp_stone60", "xp_bar", "xp_divider" }) do
+	for _, n in ipairs({ "xp_stone60", "xp_bar" }) do
 		names[n] = true
 	end
 	local function pow2(n)
@@ -474,7 +457,7 @@ T.test("the list's header: one centre line for every item, the fold button under
 		local l, _, r = WOW.AbsRect(region)
 		return (side == "left" and (l - hl) or (hr - r)) / L.k
 	end
-	-- the fold button under the close box: its right edge the close box's face's (the user, 14 Dec 2026)
+	-- the fold button under the close box: its right edge the close box's (the user, 14 Dec 2026)
 	local X = L.close
-	T.near(inset(F.fold, F.listHead, "right"), L.listHead.x + L.listHead.w - (X.x + X.w - X.rim), 0.01, "the fold button")
+	T.near(inset(F.fold, F.listHead, "right"), L.listHead.x + L.listHead.w - (X.x + X.w), 0.01, "the fold button")
 end)

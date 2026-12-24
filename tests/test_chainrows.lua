@@ -8,7 +8,7 @@ local function open(sel, db, before)
 	T.MockLog()
 	T.FakeQuestie()
 	WOW.mapInfo = { [28] = { name = "Western Plaguelands" }, [16] = { name = "Azshara" } }
-	local ns = T.Load({ cdb = { selected = sel, drawerWant = true }, db = db or { chainRows = "open", chainXP = false } })
+	local ns = T.Load({ cdb = { selected = sel, drawerWant = true }, db = db or { chainRows = "open" } })
 	if before then
 		before(ns)
 	end
@@ -79,7 +79,7 @@ T.test("the panel as drawn in the approved picture: Quest chain | Rewards, place
 		T.near(h.x, 0, 0.01)
 		T.near(h.w, W, 0.01, "edge to edge")
 		local name = px(ns, heads[i].name)
-		T.near(name.x, 45, 0.01, "its name over the steps'")
+		T.near(name.x, 20, 0.01, "its name at the left, as on Rewards (the user, 23 Dec 2026: \"unindent the zone names\")")
 		T.eq(select(2, heads[i].name:GetFont()), ns.Type.heading, "a size over them (round 59, \"1A, bigger names\")")
 		-- its capitals are 17 px high in the game, a step's 15 (its middle 15 down its row): as much air over the name as under it
 		local at = name.y + name.h / 2 - ns.Layout.head.ink * ns.Type.heading * X - h.y
@@ -179,7 +179,7 @@ T.test("one light under the pointer, edge to edge, gone with it; the step on the
 	T.eq(look(rows(ns)[5]), "- 0", "let go")
 end)
 
--- The pieces of the line down the steps: { top, foot } each, in the picture's pixels, from the top down (each art has 1 clear round
+-- The pieces of bar g: { top, foot } each, in the picture's pixels, from the top down (each art has 1 clear round
 -- it).
 local function pieces(ns, g)
 	local out = {}
@@ -206,60 +206,88 @@ local function drawnIn(g, c, gloss, what)
 	end
 end
 
-T.test("the line down the steps: one groove through the places, green down to yours, yours gold, black after; a mark a step", function()
+-- The bars shown: the slots, one a place, from the top down.
+local function slots(ns)
+	local out = {}
+	for _, g in ipairs(ns.F.chainLine.slots) do
+		if g.n > 0 then
+			out[#out + 1] = g
+		end
+	end
+	return out
+end
+
+-- The chain in hand drawn again with its rows' states (and steps) as `set` makes them; back(): as they were.
+local function restate(ns, set)
+	local was = {}
+	for k, row in ipairs(rows(ns)) do
+		local r = row.data
+		was[k] = { r, r.state, r.step }
+		set(r, k)
+	end
+	ns.F.chainRowsKey = nil
+	ns.RenderTray()
+	return function()
+		for _, o in ipairs(was) do
+			o[1].state, o[1].step = o[2], o[3]
+		end
+	end
+end
+
+T.test("a bar to each place, beside its steps only, a piece a step: green behind you, yours gold, softly lit, black to come", function()
 	local ns = open(6184)
 	local F, C, N, G = ns.F, ns.C, ns.Layout.chainLine, ns.Layout.groove
-	local bar = F.chainLine
-	local list = rows(ns)
-	local function mid(row)
-		return px(ns, row).y + ns.Layout.chainRow.mid * X
+	local list, bars, k = rows(ns), slots(ns), 0
+	T.eq(#bars, 3, "a bar a place")
+	for i, g in ipairs(bars) do
+		local p, rim, foot, name = pieces(ns, g), px(ns, g.rim[1]), px(ns, g.rim[3]), px(ns, F.chainHeads[i].name)
+		T.eq(#p, 2, "a piece for each of its two steps")
+		for n, piece in ipairs(p) do
+			k = k + 1
+			local row, state = px(ns, list[k]), list[k].data.state
+			local done, mine = state == "done", state == "current"
+			T.near(piece[1], row.y + 2.5, 0.6, "piece " .. k .. " as high as its step")
+			T.near(piece[2], row.y + row.h - 0.5, 0.6, "what to do under its name too")
+			T.near(n == 2 and piece[1] - p[1][2] or 3, 3, 0.6, "3 between two, as in the header's")
+			drawnIn(piece[3], done and C.chainDone or mine and C.chainYou or { 0, 0, 0 }, k > 3 and 0 or G.gloss, "piece " .. k)
+			T.near(piece[3][2].a, k > 3 and N.ahead or 1, 1e-6, "black to come, nearly all of it")
+			if row.h < 40 then -- the words stand 1.5 low
+				T.near((piece[1] + piece[2]) / 2, row.y + 15 + 1.5, 1, "its middle level with its step's words")
+			end
+		end
+		T.eq(g.light:IsShown(), i == 2, "the light at yours alone")
+		-- the slot's edge is 4 inside its art's
+		T.near(rim.x + 4, name.x, 1, "its left edge under the name's")
+		T.ok(rim.x + rim.w - 4 < px(ns, list[k].title).x - 10, "clear of its steps' words")
+		T.ok(rim.y + 4 > name.y + name.h / 2 + 17 / 2, "from under the name")
+		if i < 3 then
+			T.ok(foot.y + foot.h - 4 < px(ns, F.chainHeads[i + 1]).y, "to over the next place")
+		end
 	end
-	local p = pieces(ns, bar.groove)
-	T.eq(#p, 3)
-	local y = mid(list[3])
-	T.near(y, 200 + 15, 0.05, "your name in the middle of its row")
-	T.near(mid(list[4]), 253 + 15, 0.05, "as another's")
-	T.near(p[1][1], px(ns, F.chainHeads[1]).y + 23 - 10, 1, "from 10 over the first place's name's middle")
-	T.near(p[1][2], y - 11.5, 1, "green to 2 short of yours")
-	drawnIn(p[1][3], C.chainDone, G.gloss, "green")
-	T.near(p[2][1], y - 9.5, 1, "yours 19 long")
-	T.near(p[2][2], y + 9.5, 1)
-	drawnIn(p[2][3], C.chainYou, G.gloss, "gold")
-	T.ok(bar.groove.light:IsShown(), "softly lit")
-	T.near(p[3][2], mid(list[6]) + 10, 1, "to as much under the last")
-	drawnIn(p[3][3], { 0, 0, 0 }, 0, "what is to come black, so the slot stands out from the panel")
-	T.near(p[3][3][2].a, N.ahead, 1e-6, "nearly all of it")
-	local slot = px(ns, bar.groove.rim[1])
-	T.near(slot.x + slot.w / 2, 24, 1, "its middle 24 in")
-	T.eq(shown(bar.marks), 6, "a mark at every step")
-	for k, row in ipairs(list) do
-		local m = px(ns, bar.marks[k])
-		T.near(m.y + m.h / 2, mid(row), 0.05, "at step " .. k .. "'s name")
-		T.ok(m.x > slot.x + slot.w / 2 and m.x + m.w < px(ns, row.title).x, "between the line and the name")
-	end
-	-- the last step handed in elsewhere: a chain with none in hand
-	local out = {}
-	for k, row in ipairs(list) do
-		out[k] = { row.data, row.data.state }
-		row.data.state = k < 5 and "done" or "next"
-	end
-	F.chainRowsKey = nil
-	ns.RenderTray()
-	p = pieces(ns, bar.groove)
-	T.eq(#p .. " " .. tostring(bar.groove.light:IsShown()), "2 false", "none of it yours: no gold, no light")
-	T.near(p[1][2], (mid(list[4]) + mid(list[5])) / 2, 1, "green to half way to the next")
-	for k, row in ipairs(list) do
-		row.data.state = k == 1 and "current" or "next"
-	end
-	F.chainRowsKey = nil
-	ns.RenderTray()
-	p = pieces(ns, bar.groove)
-	T.eq(#p, 3, "you on the first step: from the name to it")
-	drawnIn(p[1][3], { 0, 0, 0 }, 0, "nothing done yet: not green")
-	T.near(p[1][3][2].a, N.ahead, 1e-6, "as what is to come")
-	for _, o in ipairs(out) do
-		o[1].state = o[2]
-	end
+	-- none in hand (the last step handed in elsewhere); on the first; two quests in one step
+	local back = restate(ns, function(r, n)
+		r.state = n < 5 and "done" or "next"
+	end)
+	bars = slots(ns)
+	T.eq(bars[2].light:IsShown(), false, "none of it yours: no light")
+	drawnIn(pieces(ns, bars[2])[1][3], C.chainDone, G.gloss, "nor gold")
+	back()
+	back = restate(ns, function(r, n)
+		r.state = n == 1 and "current" or "next"
+	end)
+	bars = slots(ns)
+	T.ok(bars[1].light:IsShown() and not bars[2].light:IsShown(), "the light goes with you")
+	drawnIn(pieces(ns, bars[1])[1][3], C.chainYou, G.gloss, "yours the first")
+	back()
+	back = restate(ns, function(r)
+		r.step = r.step == 4 and 3 or r.step
+		r.state = r.step == 3 and (r.state == "current" and "next" or "current") or r.state
+	end)
+	local p = pieces(ns, slots(ns)[2])
+	T.eq(#p, 1, "two quests of one step: one piece, as in the header's bar")
+	T.near(p[1][2] - p[1][1], 53 * 2 - 3, 1, "beside both")
+	drawnIn(p[1][3], C.chainYou, G.gloss, "yours, whichever of them is")
+	back()
 end)
 
 -- What is shown on a heading's sheet s, in the picture's pixels under the heading's top: from, to; none: nil.
@@ -323,30 +351,32 @@ T.test("a zone's map that starts inside the panel comes in past its torn edge", 
 	T.near(p[1][5]._calls.SetGradient[2].a, 0, 1e-6, "from nothing there")
 end)
 
-T.test("the shade over a map: soft at both ends, past its longest line; under the XP too; none with no picture (round 59)", function()
+T.test("the shade over a map: soft at both ends, past its longest line; none with no picture (round 59)", function()
 	local real = C_MapExplorationInfo
-	for _, xp in ipairs({ false, true }) do
-		local ns = mapped(false, { chainRows = "mine", chainXP = xp })
-		C_MapExplorationInfo = real
-		local heads, list, Q = ns.F.chainHeads, rows(ns), ns.Layout.chainPlace.shade
-		local h, W, far = heads[2], ns.Layout.wing.w * X, 0
-		for _, fs in ipairs({ h.name, list[3].title, list[3].sub, list[4].title }) do
-			far = math.max(far, px(ns, fs).x + math.min(px(ns, fs).w, fs:GetStringWidth() * X / ns.Layout.k))
-		end
-		local p, strong = laid(ns, h, h.shade), ns.Tex("heads", "strong") / 100
-		T.eq(#p, 3, "in, along, out")
-		T.near(p[1][1], 0, 0.01, "from the panel's left")
-		local want = xp and W or math.max(330, far + 62)
-		T.near(p[3][1] + p[3][3], math.min(W, want), 0.6, xp and "under the XP at the right" or "ends past the longest line")
-		T.near(p[2][5]._calls.SetGradient[2].a, Q.a * strong, 1e-6, "light where the map is faint")
-		T.near(p[2][5]._calls.SetGradient[3].a, Q.full * strong, 1e-6, "stronger where it comes in")
-		local ramp = p[3][5]._calls.SetTexCoord
-		T.near(ramp[1], 0.75, 1e-6, "whole there")
-		T.ok(xp and ramp[2] > 0.3 or not xp and math.abs(ramp[2] - 0.25) < 1e-6, "gone at its end, or cut off with the panel")
-		T.near(p[2][4], px(ns, heads[3]).y - px(ns, h).y, 0.05, "as far down as the next place")
-		T.ok(p[1][5].sub > h.sheet.pool[1].sub, "over the map")
-		T.eq(heads[1].shade.n .. " " .. heads[3].shade.n, "0 0", "with no picture: none")
+	local ns = mapped(false, { chainRows = "mine" })
+	C_MapExplorationInfo = real
+	local heads, list, Q = ns.F.chainHeads, rows(ns), ns.Layout.chainPlace.shade
+	local h, W, far = heads[2], ns.Layout.wing.w * X, 0
+	for _, fs in ipairs({ h.name, list[3].title, list[3].sub, list[4].title }) do
+		far = math.max(far, px(ns, fs).x + math.min(px(ns, fs).w, fs:GetStringWidth() * X / ns.Layout.k))
 	end
+	local p, strong = laid(ns, h, h.shade), ns.Tex("heads", "strong") / 100
+	T.eq(#p, 3, "in, along, out")
+	T.near(p[1][1], 0, 0.01, "from the panel's left")
+	T.near(p[3][1] + p[3][3], math.min(W, math.max(330, far + 62)), 0.6, "ends past the longest line")
+	T.near(p[2][5]._calls.SetGradient[2].a, Q.a * strong, 1e-6, "light where the map is faint")
+	T.near(p[2][5]._calls.SetGradient[3].a, Q.full * strong, 1e-6, "stronger where it comes in")
+	local ramp = p[3][5]._calls.SetTexCoord
+	T.near(ramp[1], 0.75, 1e-6, "whole there")
+	T.near(ramp[2], 0.25, 1e-6, "gone at its end")
+	T.near(p[2][4], px(ns, heads[3]).y - px(ns, h).y, 0.05, "as far down as the next place")
+	T.ok(p[1][5].sub > h.sheet.pool[1].sub, "over the map")
+	T.eq(heads[1].shade.n .. " " .. heads[3].shade.n, "0 0", "with no picture: none")
+	ns.Party.fake = 4
+	ns.RenderDrawer()
+	p = laid(ns, h, h.shade)
+	T.near(p[3][1] + p[3][3], W, 0.6, "to the end, under the party at the right")
+	ns.Party.fake = nil
 end)
 
 T.test("a place's map goes on down behind its steps to the next place, under their light; no black behind a name (round 59)", function()
@@ -555,7 +585,7 @@ local function party(ns, boOn)
 end
 
 T.test("the party on each step: the quest list's pill on its name's line, the names under the pointer", function()
-	local ns = open(6184, { chainRows = "open", chainXP = true })
+	local ns = open(6184, { chainRows = "open" })
 	local F, L = ns.F, ns.Layout
 	for _, row in ipairs(rows(ns)) do
 		T.eq(row.party, nil, "out of a group: nothing made")
@@ -569,14 +599,11 @@ T.test("the party on each step: the quest list's pill on its name's line, the na
 	T.eq(cur.party.icon:GetTexture(), ns.MEDIA .. "PartyIcon")
 	T.eq(nxt.party.label:GetText(), "1", "Bo on the next step: Questie's sync sees steps you aren't on")
 	T.eq(list[1].party, nil, "nobody on a done step")
-	local pb, xb = px(ns, nxt.party), px(ns, nxt.xpIcon)
+	local pb = px(ns, nxt.party)
 	T.near(pb.w, 44, 0.05, "as wide as the list's")
-	T.near(pb.x + pb.w, xb.x - L.chainRow.clear * X, 0.05, "left of the XP")
+	T.near(pb.x + pb.w, px(ns, nxt).w - 20, 0.05, "at the right")
 	T.near(pb.y + pb.h / 2, px(ns, nxt).y + 15, 0.05, "on its name's middle")
 	T.ok(px(ns, nxt.title).x + px(ns, nxt.title).w <= pb.x - L.chainRow.clear * X + 1e-6, "the title cut short of it")
-	ns.SetChainXP(false)
-	T.near(px(ns, nxt.party).x + 44, px(ns, nxt).w - 20, 0.05, "with no XP at the right")
-	ns.SetChainXP(true)
 	local function names(row)
 		WOW.RunScript(row.party, "OnEnter")
 		local out = {}
@@ -605,34 +632,7 @@ T.test("the party on each step: the quest list's pill on its name's line, the na
 	T.eq(rows(ns)[3].party:IsShown(), false, "left the group: gone")
 end)
 
-T.test("the step XP setting: off by default, no icon or number, the title runs to the edge; on, the next step's; saved", function()
-	local ns = open(6184, {})
-	local R, W = ns.Layout.chainRow, ns.Layout.wing.w
-	T.eq(ns.ChainXP(), false, "off by default")
-	local function none()
-		for k, row in ipairs(rows(ns)) do
-			T.ok(not row.xp:IsShown() and not row.xpIcon:IsShown(), "row " .. k .. " no XP")
-			T.ok(row.title:GetWidth() <= W - R.x - R.r + 1e-6, "row " .. k .. " title room")
-		end
-	end
-	none()
-	ns.SetChainXP(true)
-	T.eq(ns.db.chainXP, true, "saved")
-	local list = rows(ns)
-	T.ok(list[4].xp:IsShown() and list[4].xpIcon:IsShown(), "the next step shows its XP")
-	T.eq(list[4].xp:GetText(), "8,300")
-	T.eq(list[1].xp:IsShown(), false, "none on a done step")
-	T.ok(box(ns, list[4].title).x + box(ns, list[4].title).w <= box(ns, list[4].xpIcon).x - R.clear + 1e-6)
-	ns.LoadSettings()
-	T.eq(ns.db.chainXP, true, "kept over a reload")
-	ns.SetChainXP(false)
-	none()
-	ns.db.chainXP = nil
-	ns.LoadSettings()
-	T.eq(ns.db.chainXP, false, "a save without it: off")
-end)
-
-T.test("which rows have the second line, and what it says (the settings Show it on and Step detail)", function()
+T.test("which rows have the second line, and what it says (the settings Steps with details and Step details)", function()
 	local ns = open(6184, {})
 	local chain = ns.F.drawerChain
 	T.eq(ns.ChainRows(), "mine", "yours and the picked one by default")
@@ -660,7 +660,7 @@ T.test("which rows have the second line, and what it says (the settings Show it 
 	T.eq(rows(ns)[4].sub:GetText(), "Western Plaguelands", "where")
 	ns.db.chainRows, ns.db.chainLine = 7, 7
 	ns.LoadSettings()
-	T.eq(ns.db.chainRows .. " " .. ns.db.chainLine, "mine todo", "a bad save: the defaults")
+	T.eq(ns.ChainRows() .. " " .. ns.ChainLine(), "mine todo", "a bad save: the defaults")
 end)
 
 T.test("the text the levels are measured in is never seen, a live colour change after it too", function()
@@ -866,7 +866,7 @@ local function lineBox(ns, r)
 	return b
 end
 
-local PARTS = { "title", "xpIcon", "xp", "sub", "party" }
+local PARTS = { "title", "sub", "party" }
 
 -- What overflows or overlaps in the chain pane: rows out of the pane or on the row above, parts out of their row or
 -- on one another. Empty: nothing.

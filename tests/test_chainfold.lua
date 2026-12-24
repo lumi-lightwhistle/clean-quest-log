@@ -11,7 +11,7 @@ local function open(sel)
 		WOW.SetLog({ { name = "Feralas", { id = 7003, title = "Zapped Giants", level = 48, objectives = {}, obj = "Zap 15 giants.",
 			complete = false } } })
 	end
-	local ns = T.Load({ cdb = { selected = sel, drawerWant = true }, db = { chainXP = false } })
+	local ns = T.Load({ cdb = { selected = sel, drawerWant = true }, db = {} })
 	ns.Show()
 	WOW.Advance(1)
 	return ns
@@ -20,6 +20,14 @@ end
 local function px(ns, r)
 	local b = T.box(ns, r, ns.F.drawer)
 	return { x = b.x * X, y = b.y * X, w = b.w * X, h = b.h * X }
+end
+
+local function shown(list)
+	local n = 0
+	for _, r in ipairs(list) do
+		n = n + (r:IsShown() and 1 or 0)
+	end
+	return n
 end
 
 -- The rows drawn: how many, and the first one's index.
@@ -65,23 +73,32 @@ T.test("a chain that fits has no line of finished steps; a longer one opens with
 	T.near(b.y, 52, 0.01, "right under the strip")
 	T.near(b.h, 36, 0.01)
 	T.near(b.w, px(ns, ns.F.drawerBody).w, 0.01, "edge to edge")
-	T.near(px(ns, row.label).x, 62, 0.01)
+	T.near(px(ns, row.label).x, 45, 0.01, "over the steps'")
 	local a, words, ink = px(ns, row.arrow), px(ns, row.label), ns.Layout.head.ink * ns.Type.body * X
 	T.near(words.y + words.h / 2 - ink, b.y + 17, 0.1, "its words half way between the two lines: 10 px of air each side in the game")
 	T.near(px(ns, row.where).y + px(ns, row.where).h / 2 - ink, b.y + 17, 0.1, "the places level with them")
 	T.near(a.y + a.h / 2, b.y + 18, 0.1, "the arrow at the small letters' middle")
 	T.near(px(ns, ns.F.drawerArea).y, 88, 0.01, "the steps under it")
 	T.near(px(ns, ns.F.chainHeads[1]).y, 88, 0.01, "your place straight after")
-	-- the chain's line comes down out of it
-	T.eq(row.groove.n, 1, "green")
-	T.ok(px(ns, row.groove.rim[2]).y + px(ns, row.groove.rim[2]).h > 82, "on past its foot")
-	T.ok(px(ns, ns.F.chainLine.groove.rim[1]).y < 82, "and the steps' from over their top")
-	-- your step the first one shown: green down to it all the same
-	ns.DrawerKit.DrawBar(ns.F.chainLine, { { 8, "current" }, { 25, "next" } }, true, 13)
-	local c, g = ns.C.chainDone, ns.F.chainLine.groove.steps[1][2]._calls.SetGradient
-	for i, k in ipairs({ "r", "g", "b" }) do
-		T.near((g[2][k] + g[3][k]) / 2, c[i], 0.04, "green there: finished steps are over it")
+	-- a bar to each place still shown, none in the line
+	local rim = px(ns, ns.F.chainLine.slots[1].rim[1])
+	T.near(a.x + a.w / 2, rim.x + rim.w / 2, 1, "the arrow over the bars")
+	T.ok(rim.y > px(ns, ns.F.chainHeads[1].name).y, "the first bar under your place's name")
+	local function bars()
+		local slots = 0
+		for _, g in ipairs(ns.F.chainLine.slots) do
+			slots = slots + (g.rim[2]:IsShown() and 1 or 0)
+		end
+		return slots
 	end
+	local few = shown(ns.F.chainHeads)
+	T.eq(bars(), few, "as many as places")
+	ns.TurnChainFold()
+	WOW.Advance(1)
+	T.ok(shown(ns.F.chainHeads) > few and bars() == shown(ns.F.chainHeads), "the finished ones' too once they are out")
+	ns.TurnChainFold()
+	WOW.Advance(1)
+	T.eq(bars(), few, "as many as places again once they are in")
 	ns.SetChainView("rewards")
 	T.eq(row:IsShown(), false, "not on Rewards")
 end)

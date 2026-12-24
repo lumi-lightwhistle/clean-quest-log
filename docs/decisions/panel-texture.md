@@ -1,4 +1,4 @@
-# Decisions: the window's textures (round 46; built 23 Dec 2026)
+# Decisions: the window's textures (round 46, built 23 Dec 2026; the list's pictures, round 67, 24 Dec)
 
 Playground: https://claude.ai/artifact/8he9m5ypS7swjipm8Zg6jZ ("Clean Quest Log textures", the approved page).
 It replaces round 45's textures (22 Dec; "What it replaced" below).
@@ -9,62 +9,66 @@ It replaces round 45's textures (22 Dec; "What it replaced" below).
   lot of detail ... The collections is probably like the gold standard in terms of ... the amount of texture at play."
 - "I would like it if rewards, quest chain, and quest list would have deep book and collections as their options, and for
   each of those individually, the user can designate the strength and the darker in the settings".
-- The foot of the list: "looking like it was embossed like into the background", in different shades; "do the corners like
-  the cobwebs do"; behind the quests, so it shows under a long list too.
+- Art at the foot of the list, then called the list footer: asked for 22 Dec, **removed 24 Dec** (below).
 - Not textured: the picked quest and the pointer's row ("in line with like how World of Warcraft does its hovers"), the
   Settings window, the reward slots ("I do not want the reward box changed").
 
 ## The picks (23 Dec 2026)
 "allow all of them to be options", "add it all as like settings and configurability", "a high degree of quality so the user
 knows exactly what it is they're changing there and what things reflect what". Each part has its own settings and none
-follows another (to begin with: the user's own settings, `settings.md`, 23 Dec):
+follows another (to begin with: the user's own settings, `settings.md`, 24 Dec):
 
 | Part | Choices | To begin with | Sliders |
 |---|---|---|---|
-| Quest list | Smooth, Collections, Deep book | Deep book | Strength 100, Darker 15 |
-| Quest chain, Rewards | the same | Collections | Strength 100, Darker 20 |
-| Zone headings | Thin line, Zone map, Old paper (`zone-headings.md`) | Zone map | Strength 90 |
-| Foot of the list | Nothing, Old scroll, Scrolls, Cobwebs, Leaves, Hooks, Thin curls, Carved | Scrolls, Pressed in, Natural | Strength 40 |
-| Foot of the chain | the same | Nothing | Strength 100 |
-| Title bar | Plain, Collections, Sandstone | Sandstone | Strength 100, Darker 15 |
-| Path and tabs | Collections, Sandstone | Sandstone | Strength 100, Darker 20 |
-| Reward choice box ("Choose 1 of 2") | none: its strength only, 0 to 300% | 110% (100% is as it was) | Strength |
+| Quest list | Collections, Old book, Smooth, and since round 67 six engravings (below) | Old book | Darkness 65 |
+| Inside a zone | its map drawn on the list's ground | | Drawing 100, Darkness 20 |
+| Zone headings | Zone map, Old paper, Thin line, Carved lines (`zone-headings.md`) | Zone map | Strength 90 |
+| Reward choice box ("Choose 1 of 2") | none: its strength only, 0 to 300% | 120% (100% is as it was) | Strength |
 
-- A foot's picture sits Pressed in, Raised or Flat, in Natural, Dark, Gold or Pale; the cobwebs keep a pair of their own
-  (Flat, Pale to begin with), the others share one.
-- The chain: "make it defaulted then to collections, but don't have it auto take on the foot of the list style ... its own
-  separate settings".
+- **Since round 66 (23 Dec 2026, `settings.md`) only these are settings.** The rest is fixed as it was by default
+  (`Logic.TEX_FIXED`): Collections on the chain and the rewards, sandstone on the title bar and the paths.
+- **The list footer is gone (the user, 24 Dec 2026):** "can you remove the list footer section entirely? That means all of the
+  options that we've provided them there for textures ... and anything to do with that", as a simpler list is coming. Out: its
+  row and Strength in Settings > Quest list, its drawing, five pictures (5 MB) and the tool that drew them. A save's picks
+  (`footList`, `footListStrong`) are dropped. Nothing is drawn under the quests now but the list's own background, with the
+  soft shadow under a short list. Don't bring art there back unasked. In game 24 Dec: right on all three
+  backgrounds, with a zone open and with none.
+- The chain: "make it defaulted then to collections".
 - **The window's frame has no setting**: "thin line kind of reveals things a bit too much ... just stick with what we have
   current day. We can kind of come back to that." The title bar's Dark wood is out.
+
+## The list's pictures (round 67, 24 Dec 2026; https://claude.ai/artifact/WKFK14UnVcgjUwnimJ3K6F)
+- **Old book** takes Deep book's place ("Replace Deep book"; the name is the user's), saved as `book` still. Of six ways to merge the
+  book with the Collections stone, "I think number 2 is actually probably the best one": the stone stays even, the painting's own
+  lines and shading darken and lighten it. A book carved into the stone was turned down: "we kind of lose a lot of the detail of the
+  book ... I love how the book looks, in the original". Never redraw or simplify it.
+- **Six ancient engravings**: the Alliance's lion from the top (A2), from the side (A4) and its banner (A9c); the Horde's sign the same
+  three ways (H2, H4, H9c). "A part of the rock behind it ... worn down over time ... an imprint of the ages"; at 70% strength.
+- **Choices only: nothing is ever picked by the character's faction.**
+- **One size, one place** ("They should remain statically the same size"): the rows cover it, it never grows, moves or scrolls.
+- **While the zone maps are on it never shows behind the quests or the headings** ("so many overlaying textures"): plain stone there, the
+  picture from the last zone's foot down. With Inside a zone's Map strength at 0 it shows behind the quests too ("maybe we can offer an
+  option"), no setting of its own. Zone headings with a picture stay on plain stone; Thin line and Carved lines have none, so there it is whole.
+- Its colour is the look's light, its shade black; checked against the approved pictures in all ten looks. Its settings: `settings.md`.
 
 ## Built
 - Rules, pure: `Core/TextureRules.lua` (what each part may wear, its saved keys in `Logic.TEX_FIELDS`, the colours in each
   look), `UI/List/HeadRules.lua` (a heading's slice of a map). Sizes: `Core/Layout/Textures.lua`, from the page's pixels.
   Saved account-wide, `Settings/Textures.lua`; read with `ns.Tex(part, what)`, set with `ns.SetTex`.
-- Drawn: the panels `UI/Frame/SurfaceArt.lua`, their feet `FootArt.lua`, the two bars `BarArt.lua`, the headings
-  `UI/List/HeadMap.lua`, the choice box `UI/Page/PageSlots.lua`. Settings > Textures: `UI/Options/OptionsTextures.lua`.
+- Drawn: the panels `UI/Frame/SurfaceArt.lua`, the two bars `BarArt.lua`, the headings
+  `UI/List/HeadMap.lua`, the choice box `UI/Page/PageSlots.lua`. Their settings: `UI/Options/PageList.lua`.
 - The stones, the Collections shadow and the book are the game's own files (`tools/art-src/tile_*.png`,
-  `collections_corner.png`, `book_closed.png`). A foot's shapes are traced as smooth strokes over pieces of the game's art
-  (`tools/foot_art.py` names each), sharp at any size, into four maps each: shape, slopes that face up, slopes that face
-  down, shadow. So one picture gives every finish and shade in every look.
+  `collections_corner.png`; `list_book.png` holds the book's dark and light, `list_*.png` each engraving, as approved at 594 x 837).
+- A list picture is one grey texture, `Logic.TEX_ART` naming its file: black that much, then the light that much, worked into one alpha and
+  one grey, so it draws as the approved two layers do. On the panel from `SA.ShowArtFrom(y)` down; behind an opened zone's quests on its
+  own ground (`UI/List/OpenZone.lua`), the same part of the picture as the panel has there.
 - The stones are grey pictures tinted in the look; in Game classic they are the game's own colours.
-- **Under rows the art's light parts quieten and its dark ones stay** (`Logic.FootTones`, `under`): a word is never eaten.
-- **A picked foot picture on the chain makes the panel taller** (`ns.ChainFootRoom`): that panel is as high as its steps, so
-  the picture would lie behind them. With Nothing its height is as before.
 - A heading's map is the zone's own, what you have explored on it over the base (`ns.MapFiles`). A heading with no map (a class, a profession) keeps the thin line.
 - The title bar's stone is a frame of its own over the frame's opaque strip, under the buttons (`F.titleArt`).
   The user, 23 Dec: it "doesn't actually extend all the way to the left there behind the icon ... it's actually higher than the frame on
   top of it ... This should actually sit as if it was like underneath the frame". The game's corner picture (the book's ring) has a
   piece of the bar on it, over ours: a second piece lies on that, cut along the ring by `Media/TitleRing`; both start 3 px lower, under
   the frame's gold and its dark line. In game 23 Dec: as drawn, on one `/reload`.
-
-## Settings > Textures (the page's overhaul)
-- At its top a small picture of the two windows, each part in what it wears now; pick a part there or by its name (what it
-  wears stands beside it). Under it that part's own choices, drawn as the real thing, then its sliders. One part at a time,
-  so nothing on the page is about another. Every part but the two feet fits without scrolling.
-- Pointing at a part or its settings edges it on the real log, with no tint over it: the tint hid the shade being judged.
-  Something not on show says how to see it ("Back shows it").
-- The rest greys what has no effect: Strength on Smooth and Plain, how a foot's picture sits with Nothing.
 
 ## What it replaced (round 45, 22 Dec 2026; https://claude.ai/artifact/24wrkaaXk9b1DUatGekuFW)
 Old book, Parchment and the two crests at Faint, Soft or Clear, a Rewards area of its own and Blur, in Settings > Colours.

@@ -1,14 +1,13 @@
--- Clean Quest Log: the red buttons: Blizzard's three-slice one (ns.RedButton), the square one with a glyph
--- (ns.RedSquare) and the title bar's own (ns.TitleButton). While the look (Core/Paint.lua) leaves the buttons and the
--- gold alone they are the game's art untouched; in any other colour the same shape is drawn from our grey art, tinted:
--- Media/ButtonFace (the body, at half brightness) and Media/ButtonRim (its metal edge), made as it is first needed.
+-- Clean Quest Log: the red button, Blizzard's three-slice one (ns.RedButton). While the look (Core/Paint.lua) leaves the
+-- buttons and the gold alone it is the game's art untouched; in any other colour the same shape is drawn from our grey art,
+-- tinted: Media/ButtonFace (the body, at half brightness) and Media/ButtonRim (its metal edge), made as it is first needed.
+-- The title bar's buttons: UI/Header/HeadBox.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local U = ns.U
 
 local CAP = 20 / 64 -- ButtonFace's and ButtonRim's ends: their share of the texture's width, and of the button's height
-local PRESS = L.btnPress -- a pressed glyph's drop
 
 -- A colour at twice its brightness (the face is stored at half).
 local function lit(c)
@@ -48,14 +47,6 @@ local function layer(b, name, sub)
 	local t = b:CreateTexture(nil, "BACKGROUND", nil, sub)
 	ns.Media(t, name)
 	return t
-end
-
--- The whole texture over b (a square button's).
-local function ownSquare(b)
-	local own = { face = { layer(b, "ButtonFace", 2) }, rim = { layer(b, "ButtonRim", 3) } }
-	own.face[1]:SetAllPoints(b)
-	own.rim[1]:SetAllPoints(b)
-	return own
 end
 
 -- A left cap, a middle and a right cap over b, h units high; an end it doesn't have (b.noL, b.noR: the page's bar)
@@ -112,70 +103,6 @@ local function wearOwn(b, make, state, hot, h)
 end
 
 ----------------------------------------
--- The title bar's buttons (the close box, UI/Header/TitleBar.lua; the maximise button, UI/Frame/Mode.lua)
-----------------------------------------
--- One of a button's textures (setter "SetNormal", "SetPushed", "SetHighlight" or "SetDisabled") from the atlas when the
--- client has it, else from the file.
-function ns.ButtonArt(b, setter, atlas, file)
-	if ns.HasAtlas(atlas) then
-		b[setter .. "Atlas"](b, atlas)
-	elseif b[setter .. "Texture"] then
-		b[setter .. "Texture"](b, file)
-	end
-end
-
--- b in the look's colours: the game's art, or our own with `glyph` (a Media name, `size` units). Returns set(down, hot).
-function ns.TitleArt(b, glyph, size)
-	local down, hot = false, false
-	local function look()
-		local own = wearOwn(b, ownSquare, down and "down" or "up", hot)
-		for _, state in ipairs({ "Normal", "Pushed", "Highlight", "Disabled" }) do
-			local get = b["Get" .. state .. "Texture"]
-			local t = get and get(b)
-			if t then
-				t:SetAlpha(own and 0 or 1)
-			end
-		end
-		if own and not b.glyph then
-			b.glyph = b:CreateTexture(nil, "ARTWORK")
-			ns.Media(b.glyph, glyph)
-			b.glyph:SetSize(U(size), U(size))
-		end
-		if b.glyph then
-			b.glyph:SetShown(own)
-			ns.TintGold(b.glyph)
-			b.glyph:SetPoint("CENTER", b, "CENTER", 0, down and -U(PRESS) or 0)
-		end
-	end
-	ns.Paint(look)
-	return function(d, h)
-		if d ~= down or h ~= hot then
-			down, hot = d, h
-			if C.art.btn then
-				look()
-			end
-		end
-	end
-end
-
--- The same on a button of ours, pressed and lit by the pointer; after its own scripts are set.
-function ns.TitleButton(b, glyph, size)
-	local set = ns.TitleArt(b, glyph, size)
-	local over = false
-	for script, down in pairs({ OnMouseDown = true, OnMouseUp = false }) do
-		b:HookScript(script, function()
-			set(down, over)
-		end)
-	end
-	for script, hot in pairs({ OnEnter = true, OnLeave = false, OnHide = false }) do
-		b:HookScript(script, function()
-			over = hot
-			set(false, over)
-		end)
-	end
-end
-
-----------------------------------------
 -- Blizzard's red button: 128-RedButton 3-slice, -Pressed / -Disabled, highlight on ADD; gold text, white on hover, grey
 -- disabled, 1 down pressed; UIPanelButtonTemplate fallback.
 ----------------------------------------
@@ -218,7 +145,7 @@ local function redLook(b)
 			b.slices[i]:SetAlpha(own and 0 or 1)
 		end
 	end
-	local c = not b.active and C.grey or (b.hover and C.white or C.gold)
+	local c = not b.active and C.grey or (b.hover and C.white or C.btnWord)
 	b.label:SetTextColor(c[1], c[2], c[3])
 	b.label:ClearAllPoints()
 	b.label:SetPoint("CENTER", b, "CENTER", 0, -ns.U((b.drop or 0) + ((b.pressed and b.active) and 1 or 0)))
@@ -259,7 +186,7 @@ function ns.RedButton(parent, w, h, text, fontSize, noL, noR)
 		ns.fallbackButtons = true
 	end
 	b:SetSize(w * k, h * k)
-	b.label = ns.Text(b, fontSize or L.buttons.font, C.gold, nil, "OVERLAY")
+	b.label = ns.Text(b, fontSize or L.buttons.font, C.btnWord, nil, "OVERLAY")
 	b.label:SetPoint("CENTER")
 	b.label:SetText(text or "")
 	if b.Text then
@@ -312,46 +239,4 @@ function ns.SetLabel(b, text)
 		b.labelText = text
 		b.label:SetText(text)
 	end
-end
-
-----------------------------------------
--- The square red button: the close box's red face (Media/RedSquare, 36 of its 64 px) for the cog and the fold button, a
--- gold glyph, brighter on hover (the face again on ADD at 20 %), the glyph 1 px down pressed.
-----------------------------------------
-local SQUARE = 36 / 64 -- the face's share of its texture
-
--- box: { w, h, glyph } in mock units; glyph: a Media name (GlyphCog, GlyphMinus, GlyphPlus).
-function ns.RedSquare(parent, box, glyph)
-	local b = CreateFrame("Button", nil, parent)
-	b:SetSize(U(box.w), U(box.h))
-	local face = b:CreateTexture(nil, "BACKGROUND")
-	ns.Media(face, "RedSquare")
-	face:SetTexCoord(0, SQUARE, 0, SQUARE)
-	face:SetAllPoints(b)
-	local hi = b:CreateTexture(nil, "HIGHLIGHT")
-	hi:SetAllPoints(b)
-	hi:SetBlendMode("ADD")
-	local g = b:CreateTexture(nil, "ARTWORK")
-	g:SetSize(U(box.glyph), U(box.glyph))
-	g:SetPoint("CENTER", b, "CENTER", 0, 0)
-	ns.Media(g, glyph)
-	b.face, b.glyph = face, g
-	b:SetScript("OnMouseDown", function(self)
-		self.glyph:SetPoint("CENTER", self, "CENTER", 0, -U(PRESS))
-	end)
-	b:SetScript("OnMouseUp", function(self)
-		self.glyph:SetPoint("CENTER", self, "CENTER", 0, 0)
-	end)
-	ns.Paint(function()
-		local own = wearOwn(b, ownSquare, "up")
-		face:SetAlpha(own and 0 or 1)
-		ns.TintGold(g)
-		-- the hover's light: the face again
-		local e, c = own and 1 or SQUARE, own and C.art.btn.face or C.white
-		ns.Media(hi, own and "ButtonFace" or "RedSquare")
-		hi:SetTexCoord(0, e, 0, e)
-		hi:SetVertexColor(lit(c))
-		hi:SetAlpha(own and 0.35 or 0.2)
-	end)
-	return b
 end

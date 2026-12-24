@@ -14,6 +14,7 @@ local K = ns.PageKit
 
 local U = ns.U
 local B = L.chainBar
+local BLACK = { 0, 0, 0 }
 
 ----------------------------------------
 -- Building
@@ -28,8 +29,22 @@ local function pointed(b)
 	return after and b.nextId or F.pageStep or b.sel
 end
 
+-- What it hangs on: beside the page, not on it, shown when the page is. The page's squeeze under a held right button
+-- (UI/Frame/SwapPress.lua) opened hairline gaps between the map's pieces: dark stripes (the user, 23 Dec 2026).
+local function holder(pane)
+	local h = CreateFrame("Frame", nil, pane:GetParent())
+	h:SetAllPoints(pane)
+	local function follow()
+		h:SetShown(pane:IsShown())
+	end
+	pane:HookScript("OnShow", follow)
+	pane:HookScript("OnHide", follow)
+	h:SetScript("OnShow", follow) -- the page hidden while the window was
+	return h
+end
+
 function K.BuildBar(pane)
-	local b = CreateFrame("Button", nil, pane)
+	local b = CreateFrame("Button", nil, holder(pane))
 	F.chainBar = b
 	b.raise = 6 -- over the page's text and its pinned rewards, under the press's wash (ns.SetTreeLevel)
 	b:SetFrameLevel(pane:GetFrameLevel() + b.raise)
@@ -103,7 +118,8 @@ local function drawNext(b, chain, at)
 	return right - w - label
 end
 
--- The bar: a piece for each step, yours longer and softly lit, the finished ones green; the step on the page (shown) brighter.
+-- The bar: a piece for each step, yours longer and softly lit, the finished ones green, the ones to come as dark as on the open
+-- chain's line (L.chainLine; the user, 23 Dec 2026); the step on the page (shown) brighter.
 -- All a whole number of screen pixels, so every step and gap is as long as the next.
 -- Returns where it starts.
 local function drawBar(b, n, cur, shown)
@@ -118,9 +134,9 @@ local function drawBar(b, n, cur, shown)
 	local x = x0
 	for i = 1, n do
 		local to = x + (i == cur and mine or one)
-		local c = i < cur and C.chainDone or i == cur and C.chainYou or C.chainEmpty
 		local ahead = i > cur
-		ns.GrooveStep(b.bar, i, x, to, c, ahead and (i == shown and G.shown or G.ahead) or 1,
+		local c = i < cur and C.chainDone or i == cur and C.chainYou or i == shown and C.chainEmpty or BLACK
+		ns.GrooveStep(b.bar, i, x, to, c, ahead and (i == shown and G.shown or L.chainLine.ahead) or 1,
 			(ahead and -0.6 or i == shown and 1.5 or 1) * L.groove.gloss)
 		if i == cur then
 			ns.GrooveLight(b.bar, x, to)
@@ -148,14 +164,14 @@ local function draw(b, chain)
 	b.word:SetPoint("LEFT", b, "TOPLEFT", U(B.word.x), -U(L.chainBand.mid + L.head.ink * B.word.font))
 	b.word:SetText(("Step %d of %d"):format(at, chain.total))
 	local words = math.min(drawNext(b, chain, at), drawBar(b, chain.total, chain.current, shown))
-	local place = ns.Tex("heads", "look") ~= "line" and ns.ChainPlace(ns.ChainPart(chain, r or at)) or nil
+	local place = ns.HeadPictures() and ns.ChainPlace(ns.ChainPart(chain, r or at)) or nil
 	ns.DrawChainBand(b.band, W, B.ground, open and B.open or 1, place, words)
 end
 
 -- The header for the selected quest and the room it takes at the page's top (F.pageBar, units; 0: none).
 function K.PlaceBar()
 	local b = F.chainBar
-	local chain = ns.MapChainPlace() ~= "tab" and ns.SelectedChain() or nil
+	local chain = not ns.ExampleQuest() and ns.MapChainPlace() ~= "tab" and ns.SelectedChain() or nil
 	F.pageBar = chain and B.h or 0
 	if chain then
 		draw(b, chain)
@@ -166,7 +182,7 @@ end
 -- The page after a drawer render (ns.SyncDrawer): the chain shown or hidden, a step picked or let go anywhere: another
 -- step (or your quest again) drawn on it; else the header alone.
 function ns.SyncChainPage()
-	if not F.pageContent then
+	if not F.pageContent or ns.ExampleQuest() then
 		return
 	end
 	local r = ns.StepOnPage()

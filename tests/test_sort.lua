@@ -84,12 +84,20 @@ end
 ----------------------------------------
 -- The rules
 ----------------------------------------
-T.test("out of the box: the game's order, to the row; nothing sorted", function()
+T.test("out of the box: zones, dungeons, raids, battlegrounds, the ready ones last in theirs; the game's order, all mixed in: nothing sorted", function()
 	local ns = open()
+	T.eq(ns.SortReady(), "bottom", "the ready ones last")
+	T.eq(ns.SortChanged(), false, "nothing changed by you")
+	T.eq(heads(ns), MINE)
+	T.eq(quests(ns, "Winterspring"), "41 43 44 42 45")
+	T.eq(shown(ns), MINE, "as drawn")
+	ns.SetSortGroups("game")
+	T.eq(ns.SortChanged(), true, "the game's order: a change")
+	T.eq(shown(ns), GAME)
+	ns.SetSortReady("mixed")
 	T.eq(ns.Sorting(), nil, "nothing to sort by")
-	T.eq(heads(ns), GAME)
-	T.eq(quests(ns, "Winterspring"), "41 42 43 44 45")
-	T.eq(shown(ns), GAME, "as drawn")
+	T.eq(ns.SortChanged(), true)
+	T.eq(quests(ns, "Winterspring"), "41 42 43 44 45", "the game's order, to the row")
 end)
 
 T.test("a saved order: every group once, else the one they start in; one moved, the ones between close up", function()
@@ -112,7 +120,7 @@ T.test("a saved order: every group once, else the one they start in; one moved, 
 end)
 
 T.test("my order: zones (a class with them), dungeons, raids, battlegrounds; each group as the game has it; saved", function()
-	local ns = open({ sortGroups = "mine" })
+	local ns = open({ sortGroups = "mine", sortReady = "mixed" })
 	T.eq(heads(ns), MINE)
 	T.eq(shown(ns), MINE, "as drawn")
 	T.eq(quests(ns, "Winterspring"), "41 42 43 44 45", "the quests in each left alone")
@@ -124,7 +132,7 @@ T.test("my order: zones (a class with them), dungeons, raids, battlegrounds; eac
 end)
 
 T.test("the quests in each zone: hardest first, alike ones as they were; the ready ones top or bottom; both together", function()
-	local ns = open()
+	local ns = open({ sortGroups = "game", sortReady = "mixed" })
 	ns.SetSortQuests("hard")
 	T.eq(quests(ns, "Winterspring"), "45 43 44 42 41", "hardest first")
 	T.eq(heads(ns), GAME, "the headings left alone")
@@ -138,7 +146,7 @@ T.test("the quests in each zone: hardest first, alike ones as they were; the rea
 end)
 
 T.test("your zone first stays first over your own order; Ready and a search are sorted too", function()
-	local ns = open({ zoneFirst = true, sortGroups = "mine", sortQuests = "hard" }, { zone = "Blackrock Depths", real = "Blackrock Depths" })
+	local ns = open({ zoneFirst = true, sortGroups = "mine", sortQuests = "hard", sortReady = "mixed" }, { zone = "Blackrock Depths", real = "Blackrock Depths" })
 	T.eq(heads(ns):match("^[^,]+"), "Blackrock Depths", "yours first")
 	T.eq(heads(ns), "Blackrock Depths,Priest,Winterspring,Molten Core,Alterac Valley", "then your order")
 	ns.SetFilter("ready")
@@ -153,7 +161,7 @@ end)
 ----------------------------------------
 -- The button
 ----------------------------------------
-T.test("the button: between the pin and the fold button, as big; lit while the list is sorted; a right-click puts it back", function()
+T.test("the button: between the pin and the fold button, as big; lit while you sort it another way; a right-click puts it back", function()
 	local ns = open()
 	local F, L, b = ns.F, ns.Layout, ns.F.sortButton
 	local at, pin, fold = T.box(ns, b), T.box(ns, F.hereSwitch), T.box(ns, F.fold)
@@ -170,10 +178,13 @@ T.test("the button: between the pin and the fold button, as big; lit while the l
 	ns.SetSortMine({ "raid", "dungeon", "zone", "battleground" })
 	ns.SetSortQuests("hard")
 	b:Click("RightButton")
-	T.eq(ns.Sorting(), nil, "a right-click: all three the game's")
-	T.eq(shown(ns), GAME)
+	T.eq(ns.SortChanged(), false, "a right-click: all as it came")
+	T.eq(shown(ns), MINE)
 	T.eq(b.lights[1]:IsShown(), false, "dim again")
-	T.eq(table.concat(ns.SortMine(), " "), "raid dungeon zone battleground", "your order kept for the next time")
+	T.eq(table.concat(ns.SortMine(), " "), "zone dungeon raid battleground", "the groups' order too")
+	ns.SetSortMine({ "zone", "raid", "dungeon", "battleground" })
+	T.eq(b.lights[1]:IsShown(), true, "lit: one group moved")
+	b:Click("RightButton")
 	T.ok(not F.sortPanel or not F.sortPanel:IsShown(), "no panel from it")
 end)
 
@@ -213,7 +224,7 @@ end
 
 T.test("the panel: a click opens it under the button, the round ticks on the picks; picking keeps it open, the list follows",
 	function()
-	local ns = open()
+	local ns = open({ sortGroups = "game" })
 	local F, L = ns.F, ns.Layout
 	WOW.RunScript(F.sortButton, "OnEnter")
 	F.sortButton:Click()
@@ -226,7 +237,7 @@ T.test("the panel: a click opens it under the button, the round ticks on the pic
 	T.near(at.w, L.sort.w, 0.01)
 	T.near(at.h, 644 / 1.8, 0.5, "as tall as the picture's")
 	T.ok(p:GetFrameLevel() > F.rows[1]:GetFrameLevel() + 10, "over the list")
-	T.eq(ticks(ns), "The game's order, Easiest first, Mixed in", "as the list is")
+	T.eq(ticks(ns), "The game's order, Easiest first, At the bottom", "as the list is")
 	T.eq(groups(ns), "zone dungeon raid battleground")
 	local function washed()
 		local set = (p.strips.raid.row.placeIcon._calls or {}).SetDesaturation
@@ -242,11 +253,11 @@ T.test("the panel: a click opens it under the button, the round ticks on the pic
 	T.eq(shown(ns), MINE, "the list follows")
 	T.eq(p.strips.raid:GetAlpha(), 1, "the groups bright")
 	pick(ns, "Hardest first"):Click()
-	pick(ns, "At the bottom"):Click()
-	T.eq(ticks(ns), "My order, top to bottom, Hardest first, At the bottom")
-	T.eq(quests(ns, "Winterspring"), "43 44 41 45 42")
+	pick(ns, "At the top"):Click()
+	T.eq(ticks(ns), "My order, top to bottom, Hardest first, At the top")
+	T.eq(quests(ns, "Winterspring"), "45 42 43 44 41")
 	F.sortButton:Click("RightButton")
-	T.eq(ticks(ns), "The game's order, Easiest first, Mixed in", "put back: its ticks too")
+	T.eq(ticks(ns), "My order, top to bottom, Easiest first, At the bottom", "put back: its ticks too")
 end)
 
 T.test("the panel shuts on a press elsewhere, on its button, and as the list goes; not on a press on it", function()
@@ -273,7 +284,7 @@ T.test("the panel shuts on a press elsewhere, on its button, and as the list goe
 end)
 
 T.test("dragging a group: the list follows as it passes each place; it picks my order; let go, it settles there", function()
-	local ns = open()
+	local ns = open({ sortGroups = "game" })
 	local F, L = ns.F, ns.Layout
 	F.sortButton:Click()
 	local p = F.sortPanel
@@ -337,22 +348,18 @@ T.test("a drag ends when the button is up, or the panel goes, though the game ne
 end)
 
 ----------------------------------------
--- Settings
+-- Settings: none of their own since round 66 (the panel is the place); Reset to defaults clears them
 ----------------------------------------
-T.test("Settings > Quest list has the same three; the panel, the button and they keep step; Reset to defaults clears them", function()
+T.test("Reset to defaults clears the panel's three and your own order", function()
 	local ns = open()
-	for _, w in ipairs({ { "Zones and dungeons", "SortGroups", "mine" }, { "Quests in each zone", "SortQuests", "hard" },
-		{ "Ready quests", "SortReady", "bottom" } }) do
-		local spec = T.Setting(ns, w[1]).spec
-		T.eq(spec.get(), ns[w[2]](), w[1])
-		spec.set(w[3])
-		T.eq(ns[w[2]](), w[3], w[1] .. " set")
-	end
+	ns.SetSortGroups("mine")
+	ns.SetSortQuests("hard")
+	ns.SetSortReady("top")
 	T.eq(ns.F.sortButton.lights[1]:IsShown(), true, "the button lit")
 	T.eq(shown(ns), MINE)
 	ns.SetSortMine({ "raid", "dungeon", "zone", "battleground" })
 	ns.ResetSettings()
-	T.eq(ns.Sorting(), nil, "reset")
+	T.eq(ns.SortChanged(), false, "reset")
 	T.eq(ns.db.sortMine, nil, "your order too")
-	T.eq(shown(ns), GAME, "the list with it")
+	T.eq(shown(ns), MINE, "the list with it")
 end)

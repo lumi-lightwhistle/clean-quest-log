@@ -1,112 +1,186 @@
--- Clean Quest Log: the saved look (Settings > Colours; the "Quest log polish" round, 22 Dec 2026,
--- docs/decisions/colours.md). Account-wide (CleanQuestLogDB): `look`, the look worn (unset: Game classic, everyone's
--- first), and `lookMix`, the player's own mix: the picks Core/LookRules.lua describes and `from`, the look it began as.
--- The mix is kept while a look is worn, until its picks are that look's again or Reset to defaults. Each setter wears
--- and draws the change at once (Core/Paint.lua).
+-- Clean Quest Log: the saved theme (Settings > Theme; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md;
+-- round 66, docs/decisions/settings.md). Account-wide (CleanQuestLogDB): `look`, the look worn (unset: Game classic,
+-- everyone's first), and `lookTweaks`, what the player changed in each: { [look] = { names, green or btn = choice, own = {
+-- kind = "rrggbb" } } } (own: Edit mode's colours, Core/OwnColors.lua), kept with it while another is worn; `lookDraft`, the
+-- same for the look worn while it isn't saved with it yet (Save colours; {}: its own colours again): worn, and there after a
+-- /reload, until it is saved or another theme is picked, which asks first (UI/Options/ThemeAsk.lua). Pointing at one in the
+-- settings shows it on the log (ns.TryLook), never saved.
 local _, ns = ...
 local Logic = ns.Logic
 
-----------------------------------------
--- Loading (ns.LoadSettings, before anything is built)
-----------------------------------------
-local function valid(db)
-	local mix = db.lookMix
-	if type(mix) == "table" then
-		local from = Logic.LookPicks(mix.from) and mix.from or Logic.LOOK_DEFAULT
-		mix = Logic.ValidPicks(mix, from)
-		mix.from = from
-		db.lookMix = not Logic.SameLook(mix, Logic.LookPicks(from)) and mix or nil
-		if db.look == "mix" and not db.lookMix then
-			db.look = from -- nothing left of its own (a choice from another version): the look it began as
-		end
-	else
-		db.lookMix = nil
-	end
-	local known = db.look == "mix" and db.lookMix or Logic.LookPicks(db.look)
-	db.look = known and db.look ~= Logic.LOOK_DEFAULT and db.look or nil
-end
-
-function ns.LoadLook(db)
-	valid(db)
-	-- an error in a colour never stops the login: the window in its own colours, the picks still saved
-	if not ns.Try("look", ns.WearLook, db.look == "mix" and db.lookMix or Logic.LookPicks(db.look or Logic.LOOK_DEFAULT)) then
-		ns.WearLook(Logic.LookPicks(Logic.LOOK_DEFAULT))
-	end
-end
+-- What is tried now: { look, tweaks } or nil.
+local tried
 
 ----------------------------------------
 -- What is worn
 ----------------------------------------
--- The look's key ("mix": the player's own).
+local function saved(key)
+	local all = ns.db and ns.db.lookTweaks
+	return all and all[key] or nil
+end
+
+local function tweaks(key)
+	local draft = ns.db and ns.db.lookDraft
+	if draft and key == ns.Look() then
+		return next(draft) and draft or nil
+	end
+	return saved(key)
+end
+
+-- The saved look's key.
 function ns.Look()
 	return ns.db and ns.db.look or Logic.LOOK_DEFAULT
 end
 
--- The player's mix (its picks and `from`), or nil: read only.
-function ns.LookMix()
-	return ns.db and ns.db.lookMix
+-- A look's picks with the player's changes (nil: the saved look's).
+function ns.LookWorn(key)
+	key = key or ns.Look()
+	return Logic.LookPicks(key, tweaks(key))
 end
 
--- The picks worn: read only.
-function ns.LookWorn()
-	local look = ns.Look()
-	return look == "mix" and ns.db.lookMix or Logic.LookPicks(look)
+-- What the player changed in the saved look (nil: nothing).
+function ns.LookChanges()
+	return tweaks(ns.Look())
+end
+
+-- Whether the player changed something in look `key`, and whether what they changed in the one worn isn't saved with it yet.
+function ns.LookChanged(key)
+	return tweaks(key) ~= nil
+end
+
+function ns.LookUnsaved()
+	return ns.db ~= nil and ns.db.lookDraft ~= nil
+end
+
+-- Changes `o` of the look worn, waiting to be saved; nothing waits when they are what is saved.
+local function wait(o)
+	local key = ns.Look()
+	local same = Logic.SameLook(Logic.LookPicks(key, o), Logic.LookPicks(key, saved(key)))
+	ns.db.lookDraft = not same and (o or {}) or nil
 end
 
 ----------------------------------------
--- Picking
+-- Loading (ns.LoadSettings, before anything is built)
+----------------------------------------
+function ns.LoadLook(db)
+	db.look = Logic.LookPicks(db.look) and db.look ~= Logic.LOOK_DEFAULT and db.look or nil
+	local kept = {}
+	for key, o in pairs(type(db.lookTweaks) == "table" and db.lookTweaks or {}) do
+		kept[key] = Logic.LookTweaks(key, o)
+	end
+	db.lookTweaks = next(kept) and kept or nil
+	if type(db.lookDraft) == "table" then
+		wait(Logic.LookTweaks(ns.Look(), db.lookDraft))
+	else
+		db.lookDraft = nil
+	end
+	-- an error in a colour never stops the login: the window in its own colours, the picks still saved
+	if not ns.Try("look", ns.WearLook, ns.LookWorn()) then
+		ns.WearLook(Logic.LookPicks(Logic.LOOK_DEFAULT))
+	end
+end
+
+-- A save from before round 66 with "My mix" on: the look it began as, with what of the mix can still be changed.
+function ns.SimplifyLook(db)
+	local mix = db.lookMix
+	if db.look ~= "mix" then
+		return
+	end
+	local from = type(mix) == "table" and Logic.LookPicks(mix.from) and mix.from or Logic.LOOK_DEFAULT
+	db.look = from
+	local kept = type(mix) == "table" and { names = mix.names, green = mix.green, btn = mix.btn } or nil
+	db.lookTweaks = { [from] = Logic.LookTweaks(from, kept) }
+end
+
+----------------------------------------
+-- Trying and picking
 ----------------------------------------
 local function wear()
-	ns.WearLook(ns.LookWorn())
+	ns.WearLook(tried and Logic.LookPicks(tried[1], tried[2]) or ns.LookWorn())
 	ns.Repaint()
 end
 
--- A look, or the mix when there is one.
+-- The log in look `key` (nil: the saved one), with `v` for one of its parts, or of the player's own colours (nil: the look's), if
+-- named; no key and no part: as saved again.
+function ns.TryLook(key, part, v)
+	if not ns.db or not (key or part or tried) then
+		return
+	end
+	local was = tried
+	tried = nil
+	if key or part then
+		key = key or ns.Look()
+		local t = Logic.LookWith(tweaks(key), part, v)
+		tried = { key, t }
+		if was and was[1] == key and Logic.SameLook(Logic.LookPicks(key, was[2]), Logic.LookPicks(key, t)) then
+			return
+		end
+	end
+	wear()
+end
+
+-- Another look, with what was saved in it; what isn't saved in the one worn goes (its caller has asked).
 function ns.SetLook(key)
-	if not ns.db or not (key == "mix" and ns.db.lookMix or Logic.LookPicks(key)) then
+	if not ns.db or not Logic.LookPicks(key) then
 		return
 	end
-	ns.db.look = key ~= Logic.LOOK_DEFAULT and key or nil
+	if key ~= ns.Look() then
+		ns.db.lookDraft = nil
+	end
+	ns.db.look, tried = key ~= Logic.LOOK_DEFAULT and key or nil, nil
 	wear()
 end
 
--- One part's choice ("own" with its "rrggbb") or one slider's number: the look becomes the player's mix, which goes
--- once every pick is the look's it began as.
-function ns.SetLookPick(key, v, code)
-	v = ns.db and Logic.LookPick(key, v)
-	if not v or (v == "own" and not Logic.HexRGB(code)) then
+-- Save colours: what was changed in the look worn stays with it.
+function ns.SaveLook()
+	local draft = ns.db and ns.db.lookDraft
+	if draft then
+		local all = ns.db.lookTweaks or {}
+		all[ns.Look()] = next(draft) and draft or nil
+		ns.db.lookTweaks, ns.db.lookDraft = next(all) and all or nil, nil
+	end
+end
+
+-- The look worn with these changes, not saved yet ({ part = choice, own = { ... } }; nil: none).
+function ns.SetLookChanges(o)
+	if not ns.db then
 		return
 	end
-	local look, worn = ns.Look(), ns.LookWorn()
-	if worn[key] == v and (v ~= "own" or worn.own[key] == code:lower()) then
-		return -- as it is: a slider held still, the swatch already picked
+	local key = ns.Look()
+	local new = Logic.LookTweaks(key, o)
+	if not tried and Logic.SameLook(ns.LookWorn(), Logic.LookPicks(key, new)) then
+		return -- as it is
 	end
-	local mix = Logic.ValidPicks(worn, Logic.LOOK_DEFAULT)
-	mix.from = look == "mix" and ns.db.lookMix.from or look
-	mix[key] = v
-	mix.own[key] = v == "own" and code:lower() or nil
-	if Logic.SameLook(mix, Logic.LookPicks(mix.from)) then
-		ns.db.look, ns.db.lookMix = mix.from ~= Logic.LOOK_DEFAULT and mix.from or nil, nil
-	else
-		ns.db.look, ns.db.lookMix = "mix", mix
-	end
+	wait(new)
+	tried = nil
 	wear()
 end
 
--- The look and the mix as they are now, and back to them (the colour picker's Cancel, UI/Options/OptionsColours.lua).
--- A mix's table is never changed once saved, so keeping it is enough.
-function ns.LookState()
-	return { look = ns.db.look, mix = ns.db.lookMix }
+-- One of the saved look's parts (Logic.LOOK_TWEAKS): its own choice again clears the change.
+function ns.SetLookPick(part, v)
+	if Logic.LookChoice(part, v) then
+		ns.SetLookChanges(Logic.LookWith(tweaks(ns.Look()), part, v))
+	end
 end
 
-function ns.RestoreLook(state)
-	ns.db.look, ns.db.lookMix = state.look, state.mix
-	wear()
+-- One of the player's own colours in the saved look ("rrggbb"; nil: the look's again).
+function ns.SetOwnColor(kind, v)
+	ns.SetLookChanges(Logic.LookWith(tweaks(ns.Look()), kind, v))
+end
+
+-- Back to defaults: the look worn as it comes, saved so.
+function ns.ClearLook()
+	if ns.db and (ns.LookUnsaved() or saved(ns.Look())) then
+		ns.db.lookDraft = {}
+		ns.SaveLook()
+		tried = nil
+		wear()
+	end
 end
 
 -- Reset to defaults (ns.ResetSettings, which then draws the window).
 function ns.ResetLook()
-	ns.db.look, ns.db.lookMix = nil, nil
+	ns.db.look, ns.db.lookTweaks, ns.db.lookDraft, tried = nil, nil, nil, nil
 	ns.WearLook(ns.LookWorn())
 	ns.PaintAll()
 end

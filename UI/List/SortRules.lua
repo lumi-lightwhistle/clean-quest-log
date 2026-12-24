@@ -28,6 +28,11 @@ function Logic.SortOrder(saved)
 	return next(left) == nil and out or { unpack(Logic.SORT_GROUPS) }
 end
 
+-- Whether `order` is the one the groups start in.
+function Logic.SortStart(order)
+	return table.concat(order, " ") == table.concat(Logic.SORT_GROUPS, " ")
+end
+
 -- The order with the group at `from` moved to `to`, the ones between closing up.
 function Logic.MoveGroup(order, from, to)
 	local out = { unpack(order) }

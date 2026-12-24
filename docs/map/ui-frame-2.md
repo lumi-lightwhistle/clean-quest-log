@@ -22,25 +22,25 @@ F: pagePress
 - **Holding the right button on the quest's side** L180: backLook L185, goBack L196, backOnRelease L219, ns.SwapPressTakesBack L227, ns.SwapPressDown L233,
   giveBack L244, ns.SwapPressUp L253, ns.SwapPressLost L261, ns.SwapPressReset L273
 
-## UI/Frame/SwapMotion.lua (326 lines)
+## UI/Frame/SwapMotion.lua (335 lines)
 how Swap's page opens and goes back (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back: "motion fade | axis 30u; open 200 ms, back 160 ms; ease
   decel; mid-click turn; sound book", and "instant, the way it is today": the three choices of db.swapMotion). With "fade" or "slide" the...
 - **The curve** L21: bez L25, curve L30, ns.SwapCurve (= EASE) L60, share L63
 - **Where the panes stand** L73: pose L79, snap L95, shiftList L106, shiftPage L111, paint L124, finish L152, step L194, stopped L213
-- **Starting, turning and stopping (from ns.PlaceSwap)** L221: style L224, seen L231, sound L236, ns.StopSwapMotion L248, ns.SwapAfterDraw L254, ns.SwapMoving
-  L262, ns.SwapMove L268
-- **Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)** L306: ns.ArmSwapMotion L310
+- **Starting, turning and stopping (from ns.PlaceSwap)** L221: style L224, ns.SwapStill L231, seen L240, sound L245, ns.StopSwapMotion L257, ns.SwapAfterDraw
+  L263, ns.SwapMoving L271, ns.SwapMove L277
+- **Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)** L315: ns.ArmSwapMotion L319
 
-## UI/Frame/MapChain.lua (346 lines)
+## UI/Frame/MapChain.lua (362 lines)
 Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML, mapOverlays and pageInner tabs). The setting (ns.MapChain):
   "near", a drawer over the map by the list (the default); "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page....
 F: mmOver, mmEdge, mmShadow, mmTabs
-- **The place and whether the chain shows** L17: ns.MapChainPlace L19, ns.MapChainOpen L25, ns.ShowChain L36, ns.TurnToQuestTab L52, ns.HideChain L60,
-  ns.ShutChainWithPage L70
-- **Auto-open chains (the user, 17 Dec 2026, docs/decisions/chain.md)** L77: ns.AutoOpenChain L82, ns.AutoChainChanged L94
-- **Over the map** L108: treeStrata L114, syncOver L121, buildOver L127, vgrad L144, buildEdge L149, renderEdge L171, intoOver L218, ns.SlideMapChain L226,
-  ns.PlaceMapChain L239
-- **The page's tabs (tab)** L251: tabButton L253, buildTabs L281, ns.BuildMapChain L294, renderTabs L302, ns.RenderMapChainBits L329, ns.MapChainShort L343
+- **The place and whether the chain shows** L17: ns.MapChainPlace L19, ns.MapChainOpen L25, ns.ShowChain L36, ns.SetMapTab L52, ns.TurnToQuestTab L57,
+  ns.HideChain L65, ns.ShutChainWithPage L75
+- **Auto-open chains (the user, 17 Dec 2026, docs/decisions/chain.md)** L82: ns.AutoOpenChain L87, ns.AutoChainChanged L99
+- **Over the map** L115: treeStrata L121, syncOver L128, buildOver L134, vgrad L151, buildEdge L156, renderEdge L178, intoOver L225, ns.SlideMapChain L233,
+  ns.MapChainRoom L247, ns.PlaceMapChain L252
+- **The page's tabs (tab)** L267: tabButton L269, buildTabs L297, ns.BuildMapChain L310, renderTabs L318, ns.RenderMapChainBits L345, ns.MapChainShort L359
 
 ## UI/Frame/MapArt.lua (111 lines)
 a zone map's own art drawn in a frame of ours, from the client's tiles: Map mode's slot while the game's map isn't in it (UI/Frame/MapPlace.lua), and the small
@@ -66,15 +66,15 @@ Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the
 - **Docking** L186: D.Points L190, D.SetPoints L198, onSlot L206, chrome L217, D.Maxed L222, scaleFor L228, geometry L235, D.Place L240, D.Dock L270, D.Release
   L310, D.GameSize L364
 
-## UI/Frame/MapDockPanel.lua (263 lines)
+## UI/Frame/MapDockPanel.lua (267 lines)
 the game's quest panel (QuestMapFrame, Forever's quest log: the world map's side panel) and its quest giver's portrait while the map is docked. A request to
   show the game's log (a tracker's click, the "!" button, M with the panel's setting on) leaves the panel open on WorldMapFrame, and only the...
-F: arrow, shut
+F: arrow, shut, shutCover
 - **Parking** L15: D.Locked L22, parkable L27, isParked L33, D.Parked L38, D.PanelShown L43, park L48, D.PutAway L63, D.Park L78, D.Unpark L86
 - **The map's own parts while docked** L103: D.RightGap L107, D.HideChrome L122, D.Sync L131
 - **The title bar arrow** L142: D.SizeArrow L150, D.LendArrow L162, D.ReturnArrow L184
-- **The close box and the L key** L203: D.BuildShut L210, D.HoldShut L226
-- **Put away and back** L235: D.Cycle L243
+- **The close box and the L key** L203: D.BuildShut L210, D.HoldShut L229
+- **Put away and back** L239: D.Cycle L247
 
 ## UI/Frame/MapDockWatch.lua (395 lines)
 Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole), opening through the game, the watch while docked (the game's

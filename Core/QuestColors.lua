@@ -47,9 +47,9 @@ function ns.QuestLevelRGB(q)
 	return ns.QuestRGB(q.level)
 end
 
--- A quest's title: its level's colour, or while the look says so by the level alone (names "level", "gold") cream or the
--- look's gold until it is ready.
-local NAME = { level = Logic.NAME_CREAM, gold = C.gold }
+-- A quest's title: its level's colour, or while the look says so by the level alone (names "level", "gold") cream or one
+-- colour (the look's gold, or the player's own) until it is ready.
+local NAME = { level = Logic.NAME_CREAM, gold = C.questName }
 function ns.QuestTitleRGB(q)
 	local c = not q.ready and NAME[C.names]
 	if c then

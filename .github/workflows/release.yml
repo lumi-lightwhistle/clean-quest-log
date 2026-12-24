@@ -70,6 +70,9 @@ jobs:
           [ -n "$VERSION" ] && [ "$TAG" = "v$VERSION" ]
           sed -i "s/^## Version: .*/## Version: $VERSION/" CleanQuestLog.toc
           grep -qx "## Version: $VERSION" CleanQuestLog.toc
+          # The packager takes "beta" or "release" from the first tag on this commit, and a beta's tag sorts first:
+          # take the others off this copy, or a release of a beta's commit would be filed as a beta.
+          git tag --points-at HEAD | xargs -r git tag -d
           git tag "$TAG"
       - name: Build the zip
         uses: BigWigsMods/packager@v2

@@ -9,7 +9,7 @@ local Snap = ns.Snapshot
 -- /cql check [questID]: the in-game self-check
 ----------------------------------------
 local ATLASES = {
-	"spellbook-page-right-c60", "RedButton-Exit", "RedButton-exit-pressed", "RedButton-Highlight", "RedButton-Exit-Disabled",
+	"spellbook-page-right-c60",
 	"Waypoint-MapPin-Tracked", "Waypoint-MapPin-Untracked",
 	"common-dropdown-bg", "common-dropdown-tickradial", "common-dropdown-icon-radialtick-yellow",
 }
@@ -225,12 +225,8 @@ local function checkChrome(line, f, winW)
 	if F.close then
 		local cx, cy, cw, ch = box(F.close)
 		line(math.abs(cx - L.close.x) < 0.6 and math.abs(cy - L.close.y) < 0.6 and math.abs(cw - L.close.w) < 0.6,
-			("close box (%s, %s) %s x %s (layout %s, 4.5, 21 x 21)"):format(fmt(cx), fmt(cy), fmt(cw), fmt(ch),
-				fmt(L.close.x)))
-		local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("RedButton-Exit")
-		if info then
-			line(nil, ("close atlas native %d x %d"):format(info.width or 0, info.height or 0))
-		end
+			("close box (%s, %s) %s x %s (layout %s, %s, %s square)"):format(fmt(cx), fmt(cy), fmt(cw), fmt(ch),
+				fmt(L.close.x), fmt(L.close.y), fmt(L.close.w)))
 	end
 	local title = f.TitleContainer and f.TitleContainer.TitleText
 	if title then

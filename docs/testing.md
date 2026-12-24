@@ -2,7 +2,7 @@
 
 Four layers: the offline suites (a stand-in API), the static checks, the break check, the game. `python tools/prereview.py` runs two, `--full` three.
 
-## Which change needs which check
+## Which change needs which
 | Change | Offline | In game |
 |---|---|---|
 | A pure rule (an area's `*Rules.lua`) | its suite (list, xp, chainpanel, maprules, chain), a test that fails first | a look |
@@ -18,9 +18,9 @@ Four layers: the offline suites (a stand-in API), the static checks, the break c
 | The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chain*, mapchain | a chain: a step, Rewards |
 | A place that names a quest | chatlink | shift-click it, chat open and shut |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
-| A setting or an idea | options, ideas, cover (a new one: `tools/make_cover.py`), the area's suite | the settings window: that switch off and on |
-| More work per frame or per event | `profile.py --check` | no stutter |
-| A new file or a `.toc` change | check_toc, check_lua, every suite | `AGENTS.md` step 4 |
+| A setting, Edit mode | options, optionsview, edit, colours, cover (`tools/make_cover.py`), the area's suite | point at it, pick it, on the log |
+| More work per frame or event | `profile.py --check` | no stutter |
+| A new file, a `.toc` change | check_toc, check_lua, every suite | `AGENTS.md` step 4 |
 | Tools or docs only | prereview | nothing |
 
 Combat (bindings, protected calls, the selected quest) is the user's to check.
@@ -44,19 +44,18 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 
 | Suite | Covers |
 |---|---|
-| golden | 10 states' frame trees byte for byte; names keep types; `docs/probes.md`'s probes run |
+| golden | 9 states' frame trees byte for byte; names keep types; `docs/probes.md`'s probes run |
 | dispatch | each event with several handlers: its action calls in order (`tests/golden/dispatch.trace`) |
 | abandon | the popup: its own quest, Accept rechecks, chat, items, combat, the game's popup |
 | chain | the mock's chain rows, default step, total XP, factions, both Questie paths |
-| chainrows | its places, rows, line, pick, scroll |
-| chainfold | finished steps folded |
+| chainrows, chainfold | its places, rows, line, pick, scroll; finished steps folded |
 | chainpanel | its Rewards view and foot, their rules |
 | chainpage | the page's chain header, a chain step |
 | chatlink | the chat-link click, place by place |
 | check | `/cql check` and `/cql check <questID>` offline, in pixels |
 | questpage | level line, goals, turn-in note, slots |
 | details | text and rewards cached only when confirmed and named; combat |
-| ideas | each idea's switch, live switching, every off state |
+| ideas | row light, type marks, search, the header's buttons |
 | focus | quest icon, tick box: clicks, watch limit (else 25), a held watch, menu |
 | gate | the model rebuilt only on a change; XP alone moves the bar; no item redraws while hidden |
 | lean | a show's skips (model, XP bar, chain rows), each against a full draw |
@@ -71,10 +70,10 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | marks | the docked map: whose marks, no doubling, zone; a map click opens its quest |
 | light, rings | the map highlight |
 | mapchain | Map mode's chain: drawers, button, tabs, the gate |
-| mapchoice | the map-icons question: who is asked, a pick's three writes, other characters, Choose again |
+| mapchoice | the map-icons question: who is asked, a pick's three writes, other characters |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
 | maprules | the quest's places, pure: goals to objectives, zones; which quest a map click opens |
-| options | the settings window: pages, rows save and redraw, greyed rows, Reset, Esc, the light |
+| options, optionsview, edit | the settings window: pages, tried and kept, sliders, greyed, Reset, Esc; the log beside; Edit mode |
 | pagefx, pagemap | ink rules, drop cap; the map behind the title |
 | redirect | each way into the game's log opens this window, map docked, panel parked |
 | select | Up / Down, reveal, clicks, the wheel, OpenQuest, the tabs, the fold button |
@@ -91,7 +90,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | cover | every pair of settings' values in a few sessions (`tools/make_cover.py`), `/cql check` in each |
 | random | 5 seeded runs of 60 steps: the shown quest logged, the map docked only then |
 
-**The golden files.** `golden` builds 10 states (`tests/test_golden.lua`) at a fixed clock and writes every object
+**The golden files.** `golden` builds 9 states (`tests/test_golden.lua`) at a fixed clock and writes every object
 the stub holds, one line each (`tests/golden/*.txt`). `python tools/golden.py [name ...]` prints every difference;
 `--remap` by object, read before `--update` (a deliberate new baseline, said in `docs/STATUS.md`; never to make
 a step pass); `--stored [REV]`: the stored files, by object.

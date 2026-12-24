@@ -207,20 +207,6 @@ T.test("drop cap: the objective's first letter across two lines, the words besid
 	T.ok(P.paras[1]:IsShown() and P.paras[1]:GetText():find("^The only information"), "description plain")
 end)
 
-T.test("drop cap off: the plain paragraph; on again: the letter", function()
-	local ns = open(6184)
-	local P = ns.F.pageBlocks
-	ns.SetIdea("dropcap", false)
-	T.ok(P.objective:IsShown(), "plain")
-	T.eq(P.objective:GetText():sub(1, 6), "Travel")
-	T.ok(not P.cap:IsShown() and not P.capLines[1]:IsShown() and not P.capLines[2]:IsShown()
-		and not P.capRest:IsShown(), "no drop-cap parts")
-	local lines = select(2, P.objective:GetText():gsub("\n", "")) + 1 -- laid line by line, with the turn-in in its words
-	near(blocks(ns).objective.h, lines * ns.Type.adv.reading, "its lines")
-	ns.SetIdea("dropcap", true)
-	T.ok(P.cap:IsShown() and not P.objective:IsShown(), "the letter back")
-end)
-
 T.test("drop cap: the first description paragraph when there's no objective; short, quoted and odd starts", function()
 	local ns = open(2741, function()
 		WOW.quests[2741].obj = nil

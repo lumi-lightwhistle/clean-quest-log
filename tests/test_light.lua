@@ -540,6 +540,20 @@ T.test("a goal or the turn-in in another zone: the small map; a click turns the 
 	T.eq(f.pic.tiles[1]:GetTexture(), AZ_UI * 100 + 1, "Azshara's own art")
 	T.eq(f.pic.tiles[1]._calls.SetDesaturated[1], false, "in its colours")
 	T.ok(f.mark.icon:IsShown())
+	-- edge to edge (the user's pick, 23 Dec 2026), in the picture's pixels: the same 14 clear all round the words, their
+	-- capitals 17 high in the name and 15 in the rest
+	local function mid(fs)
+		return select(5, fs:GetPoint(1)) * -1.8 - ns.Layout.head.ink * select(2, fs:GetFont()) * 1.8
+	end
+	local top, w0 = select(5, f.pic:GetPoint(1)) * -1.8, f:GetWidth() * 1.8
+	T.near(select(4, f.pic:GetPoint(1)) * 1.8, 5, 0.01, "the picture from one side of the frame")
+	T.near(w0 - 5 - f.pic:GetWidth() * 1.8, 5, 0.01, "to the other")
+	T.near(mid(f.name) - 17 / 2 - 6, 14, 0.01, "the frame to the name")
+	T.near(mid(f.side), mid(f.name) + 1, 0.01, "the note on the name's line")
+	T.near(top - mid(f.where) - 15 / 2, 14, 0.01, "the last words to the picture")
+	T.near(mid(f.foot) - 15 / 2 - top - f.pic:GetHeight() * 1.8, 14, 0.01, "the picture to its foot's words")
+	T.near(f:GetHeight() * 1.8 - 6 - mid(f.foot) - 15 / 2, 14, 0.01, "them to the frame")
+	T.ok(select(2, f.where:GetFont()) < select(2, f.name:GetFont()) - 1, "smaller than the name")
 	local _, _, _, x, y = f:GetPoint(1)
 	local m = ns.Layout.mmBox.map
 	T.near(x + f:GetWidth(), m.x + m.w - B.inset, 0.01, "against the page's side of the map")

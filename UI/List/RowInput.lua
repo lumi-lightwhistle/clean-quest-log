@@ -372,6 +372,7 @@ local function clickAction(row, button)
 		K.clicked = r.zone -- its arrow turns (RowArt.lua)
 		ns.RenderList()
 		K.clicked = nil
+		K.ShowZone(r.zone) -- ListPane.lua
 	elseif r.kind == "quest" then
 		ns.PickQuest(r.q.id) -- with Swap, its page takes the list's place (UI/Frame/Swap.lua)
 	end

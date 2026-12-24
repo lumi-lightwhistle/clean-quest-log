@@ -1,12 +1,10 @@
--- Clean Quest Log: a zone's heading as a slice of that zone's own map (Settings > Textures > Zone headings, "Zone map"; the
--- textures round, 23 Dec 2026, docs/decisions/zone-headings.md): what you have explored on it, darker, coming in from the
+-- Clean Quest Log: a zone's heading as a slice of that zone's own map (Settings > Quest list; docs/decisions/zone-headings.md): what you have explored on it, darker, coming in from the
 -- heading's left end (round 55's "13"), a shade under the count, a thin line over and under it, in the place of the thin line from the name.
 -- A dungeon's, a raid's or a battleground's: its own painting, its kind's colour over its right side and in its lines,
--- and its kind's icon before the count. In the list all are about as bright (round 55); "Old paper": the same, a map with
--- little of its colour until pointed at. On your zone's card (round 53) a line under it alone, no map brighter than another,
+-- and its kind's icon before the count. In the list all are about as bright; "Old paper": little colour until pointed at. On your zone's card (round 53) a line under it alone, no map brighter than another,
 -- a dungeon's big painting; map and painting carry on down behind the quests, drawn in brown (HereMap.lua). A heading with
--- neither (a class, a profession): the thin line. Under the row's lights (RowArt.lua). What each
--- shows: HeadPlace.lua; rules: HeadRules.lua; sizes: L.headMap, L.headPlace.
+-- neither (a class, a profession): the thin line. Under the
+-- row's lights (RowArt.lua). What each shows, and "Carved lines": HeadPlace.lua; rules: HeadRules.lua; sizes: L.headMap, L.headPlace.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -22,9 +20,13 @@ local INK = { 6 / 255, 5 / 255, 4 / 255 }
 ----------------------------------------
 -- A slice's pieces
 ----------------------------------------
--- What of map p (ns.HeadPlace) heading r, w units wide, shows, kept until more of a map is explored: in the list its named place
+-- What of map p (ns.HeadPlace) heading r, w units wide, shows, kept until more of it is explored: in the list its named place
 -- (L.headSpots). On your zone's card, open or folded, p.at from higher up: its tag hides what that was picked for, which lies
 -- under it, on the map's way down (HereMap.lua). A group's in the sort panel, a settings picture's (r.place): p.at as it is.
+local function high(r)
+	return (r.h or L.zone.h) + 2 * L.headMap.over
+end
+
 local cuts = {}
 ns.On("MAP_EXPLORATION_UPDATED", function()
 	cuts = {}
@@ -35,15 +37,17 @@ end)
 
 local function slice(p, w, r)
 	local M, spot = L.headMap, not (r.here or r.place) and L.headSpots[p.ui] or nil
-	local at, up = spot or p.at, r.here and M.mineUp or 0
-	local key = table.concat({ p.ui, w, up, spot and 1 or 0 }, ":")
+	-- higher or lower than it comes: as much more or less at its top and its foot
+	local at, h = spot or p.at, high(r)
+	local up = (r.here and M.mineUp or 0) + (h - L.zone.base - 2 * M.over) / 2 * M.px / M.w
+	local key = table.concat({ p.ui, w, h, up, spot and 1 or 0 }, ":")
 	local cut = cuts[key]
 	if cut == nil then
 		local files, mw, mh = ns.MapFiles(p.ui)
 		cut = false
 		if files then
 			local k, px = M.w / mw, mw / M.px -- units a pixel of the map; its pixels one of the page's
-			local bw, bh = w / k, (L.zone.h + 2 * M.over) / k
+			local bw, bh = w / k, h / k
 			local x, y = Logic.SliceAt(mw, mh, bw, bh, at and { at[1] * px, (at[2] - up) * px }, not r.here)
 			cut = { k = k, pieces = Logic.CutMap(files, x, y, bw, bh), files = files, x = x, y = y, w = bw, h = bh, mh = mh,
 				dim = spot and spot[3] or at and at[4] or M.dim, to = spot and spot.to,
@@ -214,7 +218,7 @@ end
 local function drawPlace(m, p, w, mine, k)
 	local M, P, pic = L.headMap, L.headPlace, p.pic
 	local W, A, tile = mine and P.mine or P.win, P.art[pic.art], L.tex.tile
-	local h, x1 = L.zone.h + 2 * M.over, w - W.right
+	local h, x1 = high(m.r), w - W.right
 	local x0 = x1 - W.w
 	m.maps, m.dim = {}, mine and P.mineDim or P.dim * M.bright
 	local function strip(file, sub, stops, rgb, u, du, v0, v1, wrap, past)
@@ -260,12 +264,11 @@ end
 
 -- The shade under the count and the two thin lines; your zone's: one under it, none where it ends the card (r.foot).
 local function drawTrim(m, w, mine, k)
-	local h, N = L.zone.h + 2 * L.headMap.over, L.headMap[mine and "mineLine" or m.r.place and "shortLine" or "line"]
+	local h, N = high(m.r), L.headMap[mine and "mineLine" or m.r.place and "shortLine" or "line"]
 	local P, high = L.headPlace.line, L.headMap.line.h
-	local a = m.kind and (mine and P.mine or P.a) or N.a
+	local a, thick = m.kind and (mine and P.mine or P.a) or N.a, K.Whole(high)
 	shade(m, w, mine, k, h)
 	m.lines = {}
-	local thick = K.pixel and math.max(1, math.floor(high / K.pixel + 0.5)) * K.pixel or high -- whole screen pixels (K.FitRule)
 	for _, part in ipairs(Logic.FadeParts({ { N.from * w, N.low * a }, { N.to * w, a } }, N.from * w, w)) do
 		for _, y in ipairs({ mine and -1 or 0, m.r.foot and -1 or h - thick }) do
 			if y >= 0 then
@@ -277,10 +280,10 @@ local function drawTrim(m, w, mine, k)
 end
 
 -- Your card's round corners at the map's right end, cut out of every piece: a mask over each, its edge carried on over
--- the rest of the map (CLAMP); a corner that isn't the card's: a white one, which cuts nothing.
-local CORNERS = { cap = "CardCornerTop", foot = "CardCornerFoot" }
+-- the rest of the map (CLAMP); a corner that isn't the card's, or a carved heading's: a white one, which cuts nothing.
+local CORNERS, SQUARE = { cap = "CardCornerTop", foot = "CardCornerFoot" }, {}
 local function cutCorners(m, w)
-	local row, r, M = m.row, m.r, L.headMap
+	local row, r, M = m.row, m.cut.carved and SQUARE or m.r, L.headMap
 	if not (m.cuts or r.cap or r.foot) or not row.CreateMaskTexture then
 		return
 	end
@@ -289,7 +292,7 @@ local function cutCorners(m, w)
 		c:SetTexture(r[at] and ns.MEDIA .. CORNERS[at] or WHITE, "CLAMP", "CLAMP")
 		c:SetSize(U(M.corner), U(M.corner))
 		c:SetPoint("TOPLEFT", row, "TOPLEFT", U(m.x + w - M.corner),
-			U(M.over - (at == "foot" and L.zone.h + 2 * M.over - M.corner or 0)))
+			U(M.over - (at == "foot" and high(m.r) - M.corner or 0)))
 	end
 	for _, t in ipairs(m.pool) do
 		if not t.cornered then
@@ -300,8 +303,8 @@ local function cutCorners(m, w)
 	end
 end
 
--- Every row that ever had a map.
-local mapped = {}
+-- Every row that ever had a map; a carved heading's `cut`: folded, open.
+local mapped, SHUT, OPEN = {}, { carved = 1 }, { carved = 2 }
 
 -- Row `row` with r's map or painting behind it, or (r nil, or none for it) without: then its thin line. As it already is:
 -- nothing.
@@ -312,13 +315,14 @@ function K.FillMap(row, r)
 		-- to the list's sides; your zone's to its card's
 		w = mine and L.list.w - 2 * L.here.card.pad or r.w or L.ls.w
 		p = r.place or ns.HeadPlace(r.zone) -- r.place, r.w: a group's in the sort panel (SortPanel.lua)
-		cut = p and (p.pic or slice(p, w, r))
+		cut = look == "carve" and (r.open and OPEN or SHUT) or p and (p.pic or slice(p, w, r))
 	end
-	local kind = cut and p.k or nil
+	local kind = cut and p and p.k or nil
 	if not cut then
 		K.MarkPlace(row, nil)
 		if m and m.cut then
 			m.cut = nil
+			K.InkCount(row)
 			for _, t in ipairs(m.pool) do
 				up(t, false)
 			end
@@ -327,9 +331,10 @@ function K.FillMap(row, r)
 		return
 	end
 	local strong, paper = ns.Tex("heads", "strong"), look == "paper" and not kind and not mine
+	local on = cut.carved and K.ListGround()
 	row.rule:Hide()
 	if m and m.cut == cut and m.kind == kind and m.w == w and m.mine == mine and m.strong == strong and m.k == L.k and m.paper == paper
-		and m.r.cap == r.cap and m.r.foot == r.foot then
+		and m.r.cap == r.cap and m.r.foot == r.foot and m.h == high(r) and m.on == on then
 		return
 	end
 	if not m then
@@ -337,40 +342,30 @@ function K.FillMap(row, r)
 		row.map = m
 		mapped[#mapped + 1] = m
 	end
-	m.cut, m.kind, m.w, m.mine, m.strong, m.k, m.n, m.r, m.paper = cut, kind, w, mine, strong, L.k, 0, r, paper
+	m.cut, m.kind, m.w, m.h, m.mine, m.strong, m.k, m.n, m.r, m.paper, m.on = cut, kind, w, high(r), mine, strong, L.k, 0, r, paper, on
 	m.x = mine and L.here.card.pad - (L.ls.x - L.list.x) or 0
-	drawTrim(m, w, mine, strong / 100) -- first: the same textures on every heading
-	if kind then
-		drawPlace(m, p, w, mine, strong / 100)
+	-- a hair up, off the half pixels
+	m.top = cut.carved and L.headMap.over + (K.pixel or 0) / 20 or nil
+	if cut.carved then
+		K.DrawCarved(m, w)
 	else
-		local M = L.headMap
-		drawMap(m, cut, w, mine, strong / 100, mine and min(M.mineDim, M.calm / (p.at and p.at[3] or M.light)) or cut.dim * M.bright)
+		drawTrim(m, w, mine, strong / 100) -- first: the same textures on every heading
+		if kind then
+			drawPlace(m, p, w, mine, strong / 100)
+		else
+			local M = L.headMap
+			drawMap(m, cut, w, mine, strong / 100, mine and min(M.mineDim, M.calm / (p.at and p.at[3] or M.light)) or cut.dim * M.bright)
+		end
 	end
 	K.MarkPlace(row, kind, mine)
+	K.InkCount(row, cut.carved, kind)
 	cutCorners(m, w)
 	for i = m.n + 1, #m.pool do
 		up(m.pool[i], false)
 	end
 end
 
--- The heading's picture, lines and icon with `share` of their colour gone (0: none): a group in the sort panel not in use
--- (SortPanel.lua).
-function K.WashMap(row, share)
-	local m = row.map
-	if m and (m.washed or 0) ~= share then
-		m.washed = share
-		tint(m)
-		tintLines(m)
-		for _, t in ipairs(m.pool) do
-			t:SetDesaturation(max(share, t.grey))
-		end
-		if row.placeIcon then
-			row.placeIcon:SetDesaturation(share)
-		end
-	end
-end
-
--- Another strength picked (Settings/Textures.lua), or another look's gold: the headings shown, again.
+-- Another strength picked, or another look's gold: the headings shown, again.
 function ns.RenderHeadMaps()
 	for _, m in ipairs(mapped) do
 		if m.cut then
@@ -386,5 +381,5 @@ function ns.RenderHeadMaps()
 end
 ns.Paint(ns.RenderHeadMaps)
 
--- For your card's (HereMap.lua) and the quest chain's pictures (UI/Frame/ChainArt.lua).
+-- For your card's (HereMap.lua) and the quest chain's (UI/Frame/ChainArt.lua).
 ns.HeadArt = { slice = slice, map = drawMap, big = drawBig, tint = tint, lines = tintLines, up = up, piece = piece, across = across }

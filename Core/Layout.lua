@@ -31,11 +31,11 @@ local L = {
 ----------------------------------------
 -- Header: the close box, the cog beside it, the book and its ring, the title; the pane headers
 ----------------------------------------
-	-- `rim`: how far in from its box the close box's red face starts, each side (its rim at screen column 1563).
-	close = { x = 812, y = 4.5, w = 21, h = 21, rim = 0.67 },
-	-- The cog: 21, as the maximise arrow (the user, 18 Dec 2026); `glyph`: the gold cog.
-	cog = { x = 788.33, y = 4.5, w = 21, h = 21, glyph = 12.8 },
-	lock = { x = 764.66, y = 4.5, w = 21, h = 21, glyph = 12.8 }, -- left of the cog, as far again
+	-- The title bar's buttons: the list header's dark boxes, smaller, clear of the gold line under them (round 68, 24 Dec 2026,
+	-- docs/decisions/edit-mode.md); `glyph`: the gold icon. Map mode puts the cog and the lock left of the maximise button.
+	close = { x = 832.33 - px(30), y = px(11), w = px(30), h = px(30), glyph = px(16) },
+	cog = { x = 832.33 - px(66), y = px(11), w = px(30), h = px(30), glyph = px(20) },
+	lock = { x = 832.33 - px(102), y = px(11), w = px(30), h = px(30), glyph = px(18) },
 	-- The book, centred in the portrait ring, under the ring.
 	book = { x = -2.2, y = -3.1, w = 57.8, h = 57.8 },
 	-- The ring's hole: the book is masked to this box and drawn over the list's header.
@@ -47,11 +47,11 @@ local L = {
 	-- The pane headers, one per pane from sec.top: the fill (`cap`), the foot line (`line`: black 1, gold 2, black 1 px),
 	-- then the body. Items centre on `mid` below the header's top (text drops `ink` x its size); end items sit `pad` in. All
 	-- and Ready (`tab`): `pad`, the label, `gap`, the count, `pad`; the chosen one's `light`. `topLine`: a twin foot line on top.
-	head = { y = 30.7, cap = 22.22, line = 2.22, font = TY.body, sec = TY.small, pad = 6.67, gap = 3.9, ctl = 20, glyph = 12.2,
+	head = { y = 30.7, cap = 22.22, line = 2.22, font = TY.body, sec = TY.small, pad = 6.67, gap = 3.9, ctl = 20,
 		tab = { pad = px(12), light = 0.12 }, topLine = 28.48, mid = 11.11, ink = 0.03 },
 	-- The list's header: the search glass starts at `tabX`; the fold button ends `endGap` from the edge, and from it leftwards all
-	-- is `foldGap` apart; under the close box (the header reaching the window's right: Map mode, map left) the fold
-	-- button is the close box's face again, sharing its right edge (the user, 14 Dec 2026).
+	-- is `foldGap` apart; under the close box (the header reaching the window's right: Map mode, map left) it shares
+	-- that box's right edge (the user, 14 Dec 2026).
 	listHead = { x = 6.1, w = 394.035, tabX = 62.11, foldGap = 3.3, endGap = 6.67 },
 	pageHead = { x = 403.535, w = 424.665 },
 	-- The search (UI/Header/Search.lua): its field from the glass's square to `foldGap` before the pin. Words `textL` in, `textR`
@@ -157,7 +157,7 @@ local L = {
 	-- screen pixels under the fill's top, `h` high; stone: the level 60 tile; font: the centre text (hover only); tip:
 	-- tooltip mini bar (`bar` px at least) and rule, swatch, indent, `back`'s inset.
 	xpf = { well = { y = 538.6, h = 10 }, fill = { x = 6.1, y = 538.6, f = 10, bw = 823.8 },
-		crest = { x = 829.9, y = 543.6 }, segs = 20, tuck = 3, post = { div = 5, up = 2, down = 3, unit = 1 / 1.8 },
+		crest = { x = 829.9, y = 543.6 }, segs = 20, tuck = 3, unit = 1 / 1.8,
 		feather = 24, glass = { y = 1, h = 4 }, stone = 640, font = TY.small,
 		tip = { bar = 180, barH = 6, swatch = 9, indent = 4, back = 3 } },
 

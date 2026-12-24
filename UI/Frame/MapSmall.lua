@@ -1,7 +1,8 @@
 -- Clean Quest Log: the small map (round 44 part 5, the user's pick, 22 Dec 2026, docs/decisions/map-light.md): a place the
 -- pointer is on and the docked map can't show (another zone's, under the open chain panel, outside a zoomed view): its
--- zone's map in the game's own tooltip box beside the page, level with the name pointed at, darkened but for the place,
--- a person marked and ringed, a goal's places ringed as on the docked map, and what a click on its line does. From one line
+-- zone's map in the game's own tooltip box beside the page, level with the name pointed at, from one side of its frame to the
+-- other (the user's pick, 23 Dec 2026), darkened but for the place, a person marked and ringed, a goal's places ringed as on
+-- the docked map, and what a click on its line does. From one line
 -- to the next it stays and slides along. Over the docked map and the chain panel (ns.LevelMapOver), no mouse.
 local _, ns = ...
 local L = ns.Layout
@@ -42,23 +43,17 @@ local function build()
 	local top = on(over)
 	mark = Li.MakeMark(top, { mark = B.mark, glow = B.glow, ring = B.ring })
 	rings = ns.Rings(top)
-	for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
-		local flat = side == "TOP" or side == "BOTTOM"
+	for _, side in ipairs({ "TOP", "BOTTOM" }) do -- (the box's own frame is the picture's at its sides)
 		local t = top:CreateTexture(nil, "OVERLAY")
 		t:SetColorTexture(C.mapSmallRim[1], C.mapSmallRim[2], C.mapSmallRim[3], C.mapSmallRim[4])
-		t:SetPoint(flat and side .. "LEFT" or "TOP" .. side)
-		t:SetPoint(flat and side .. "RIGHT" or "BOTTOM" .. side)
-		if flat then
-			t:SetHeight(B.rim)
-		else
-			t:SetWidth(B.rim)
-		end
+		t:SetPoint(side .. "LEFT")
+		t:SetPoint(side .. "RIGHT")
+		t:SetHeight(B.rim)
 	end
 	f.name = ns.Text(f.on, B.title, C.mapLabel.title)
 	f.side = ns.Text(f.on, B.line)
 	f.where = ns.Text(f.on, B.line, C.mapLabel.line)
 	f.foot = ns.Text(f.on, B.line, C.mapLabel.act)
-	f.foot:SetPoint("CENTER", f, "BOTTOM", 0, B.padFoot + B.lineH / 2)
 	f.mark, f.shade, f.rings = mark, shade, rings
 	ns.LevelMapOver() -- over the chain panel (UI/Frame/Window.lua)
 end
@@ -72,9 +67,25 @@ local function layRings(pts)
 	local list, crowd = ns.Logic.LitRings(pts, m.w, m.h, R)
 	local k = B.pw / m.w
 	for _, r in ipairs(list) do
-		r.x, r.y, r.r = r.x * k, r.y * B.ph / m.h, crowd and B.line or math.max(B.least, r.r * k)
+		r.x, r.y, r.r = r.x * k, r.y * B.ph / m.h, crowd and B.crowd or math.max(B.least, r.r * k)
 	end
 	rings:Lay(list, crowd, { x0 = 0, y0 = 0, x1 = B.pw, y1 = B.ph })
+end
+
+-- A line of its words, the middle of its capitals `mid` down: at the left, at the right ("RIGHT") or in the middle ("CENTER").
+local function line(f, fs, mid, size, at)
+	fs:ClearAllPoints()
+	local x = at == "CENTER" and B.w / 2 or at and B.w - B.padX or B.padX
+	fs:SetPoint(at or "LEFT", f, "TOPLEFT", x, -(mid + L.head.ink * size))
+end
+
+-- Text s, cut to end in "..." when it is wider than `room`.
+local function fit(fs, s, room)
+	fs:SetText(s)
+	if fs:GetStringWidth() > room then
+		ns.CutName(fs, s, room / L.k) -- UI/List/ListRows.lua
+		fs:SetWidth(0)
+	end
 end
 
 -- Its words and picture for place p; false when its zone has no map art. The box's height is set.
@@ -84,30 +95,30 @@ local function fill(f, p, foot, no)
 	end
 	local person = p.look ~= nil
 	local w, k = B.w - 2 * B.padX, B.pw / WIDE
-	f.name:SetText(p.title)
-	f.name:SetPoint("LEFT", f, "TOPLEFT", B.padX, -(B.padTop + B.titleH / 2))
+	fit(f.name, p.title or "", w)
+	line(f, f.name, B.mid, B.title)
 	local c = person and C.note[p.kind or "not"] or C.mapLabel.line
 	f.side:SetText(person and p.note or p.count or "")
 	f.side:SetTextColor(c[1], c[2], c[3])
 	local room = w - f.name:GetStringWidth() - B.gap
 	local under = f.side:GetStringWidth() > room -- a long name and a long note: the note on a line of its own
-	local y = B.padTop + B.titleH
-	f.side:ClearAllPoints()
+	local y = B.mid + B.under -- the next line's middle
 	if under then
-		f.side:SetPoint("LEFT", f, "TOPLEFT", B.padX, -(y + B.lineH / 2))
-		y = y + B.lineH
+		line(f, f.side, y, B.line)
+		y = y + B.step
 	else
-		f.side:SetPoint("RIGHT", f, "TOPLEFT", B.w - B.padX, -(B.padTop + B.titleH / 2))
+		line(f, f.side, B.mid + B.level, B.line, "RIGHT")
 	end
-	f.where:SetText(p.where or "")
-	f.where:SetPoint("LEFT", f, "TOPLEFT", B.padX, -(y + B.lineH / 2))
-	y = y + B.lineH + B.gap
-	pic:SetPoint("TOPLEFT", f, "TOPLEFT", B.padX, -y)
-	y = y + B.ph
+	fit(f.where, p.where or "", w)
+	line(f, f.where, y, B.line)
+	y = y + B.pic
+	pic:SetPoint("TOPLEFT", f, "TOPLEFT", B.edge, -y)
+	y = y + B.ph + B.pic
+	line(f, f.foot, y, B.line, "CENTER")
 	f.foot:SetText(foot)
 	c = no and C.mapLabel.no or C.mapLabel.act
 	f.foot:SetTextColor(c[1], c[2], c[3])
-	f:SetSize(B.w, y + B.foot + B.lineH + B.padFoot)
+	f:SetSize(B.w, y + B.foot)
 	local wide, tall = WIDE, WIDE * B.ph / B.pw
 	shade:Draw(p.pts, wide, tall, k, person and B.person or B.goal)
 	if person then

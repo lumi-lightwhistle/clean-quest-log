@@ -125,7 +125,7 @@ local function open(opts)
 	opts.extra = opts.extra or REP
 	T.FakeQuestie(opts)
 	stubRep()
-	local ns = T.Load({ db = { chainRows = "open", chainXP = false },
+	local ns = T.Load({ db = { chainRows = "open" },
 		cdb = { selected = opts.sel or 6184, drawerWant = true } })
 	ns.Show()
 	return ns
@@ -584,7 +584,7 @@ T.test("a dungeon's place, a raid's and a battleground's: as in the quest list, 
 		T.near(i.x + i.w / 2, w * X - 35, 0.01, "its edge 20 from the right")
 		T.near(i.w, 30, 0.01)
 		T.near(lines().b, L.headPlace.line[k][3], 1e-6, "its line in the list's colour")
-		T.near(px(ns, b.name, b).x, 45, 0.01, "its name with the others")
+		T.near(px(ns, b.name, b).x, 20, 0.01, "its name with the others")
 	end
 	K.FillHead(b, part(0), ns.F.drawerContent, 100, w, 100)
 	T.eq(b.icon:IsShown(), false, "a place outdoors: none")

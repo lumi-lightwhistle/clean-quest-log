@@ -177,40 +177,16 @@ T.test("the setting: one choice, validated, unset until picked; the old fields c
 	T.eq(ns.MapAreas(), "both", "back with Questie")
 end)
 
-T.test("Map: quest areas with Questie / Blizzard / Both, redrawn at once; the Zoom note", function()
+T.test("quest areas with Questie / Blizzard / Both, redrawn at once", function()
 	local ns = dockOpen(nil, { 92069 })
-	local areas = T.Setting(ns, "Show quest areas with")
-	T.eq(#areas.segs, 3)
-	T.ok(T.Choice(areas, "Questie").fill:IsShown(), "Questie by default")
 	T.eq(shown(ns), "glow 4", "the pick's glow")
-	T.Choice(areas, "Blizzard"):Click()
-	T.eq(CleanQuestLogDB.mapAreas, "bz")
-	T.eq(shown(ns), "area 92069", "redrawn at once: the game's area")
-	T.Choice(areas, "Both"):Click()
-	T.eq(CleanQuestLogDB.mapAreas, "both")
-	T.eq(shown(ns), "area 92069; glow 4")
-	-- the Map page's Zoom note: the game's map can't be zoomed by add-ons
-	local zoom
-	for _, P in ipairs(ns.OPTION_PAGES) do
-		for _, g in ipairs(P.name == "Map" and P.groups or {}) do
-			for _, r in ipairs(g.rows) do
-				zoom = zoom or r.kind == "inset" and r.parts[2][2]
-			end
-		end
-	end
-	T.ok(zoom and zoom:find("add-ons can't zoom it", 1, true), "the Zoom note")
-end)
-
-T.test("the settings window without Questie: quest areas greyed on Blizzard's, the game's area; no error", function()
-	local ns = dockOpen(nil, { 92069 })
-	Questie = nil
-	local areas = T.Setting(ns, "Show quest areas with")
-	T.ok(areas.blocker:IsShown(), "greyed")
-	T.ok(T.Choice(areas, "Blizzard").fill:IsShown(), "Blizzard's lit")
-	T.Choice(areas, "Questie"):Click()
-	T.eq(CleanQuestLogDB.mapAreas, nil, "Questie can't be picked")
-	ns.RenderMarks()
+	ns.SetMapAreas("bz")
 	T.eq(shown(ns), "area 92069", "the game's area")
+	ns.SetMapAreas("both")
+	T.eq(shown(ns), "area 92069; glow 4")
+	Questie = nil
+	ns.RenderMarks()
+	T.eq(shown(ns), "area 92069", "without Questie: the game's, whatever is picked")
 	T.eq(ns.lastError, nil)
 end)
 
@@ -839,15 +815,13 @@ T.test("dim others: the open quest out of Questie's focus fade (its FadeIn), fad
 	T.eq(by.QF1.fadeOuts, 1, "no FadeOut of ours: Questie no longer fades it")
 end)
 
-T.test("dim others' setting: on by default, its tick box under Map; off restores every icon at once, on dims again; greyed when Questie can't be dimmed", function()
+T.test("dim others' setting: on by default, its switch under Map; off restores every icon at once, on dims again; greyed when Questie can't be dimmed", function()
 	local ns, by = dimOpen(DIM_ICONS)
 	walks()
 	T.eq(ns.DimOthers(), true, "on by default")
 	T.same(alphas(by).QF3, 0.35)
-	ns.F.cog:Click()
-	WOW.Advance(0.1)
-	local r = T.SettingRow(ns, "Dim other quests' icons")
-	T.ok(r and not r.blocker:IsShown(), "Questie 12: the tick box usable")
+	local r = T.Setting(ns, "Dim other quests")
+	T.ok(not r.cover:IsShown(), "Questie 12: the switch usable")
 	r:Click()
 	T.eq(ns.DimOthers(), false, "off")
 	T.eq(ns.db.dimOthers, false, "saved (account-wide)")
@@ -868,13 +842,11 @@ T.test("dim others' setting: on by default, its tick box under Map; off restores
 	ns2.Hide()
 	-- another Questie major: greyed, with what it needs on hover
 	ns, by = dimOpen(DIM_ICONS, { version = "13.0.0" })
-	ns.F.cog:Click()
-	WOW.Advance(0.1)
-	r = T.SettingRow(ns, "Dim other quests' icons")
-	T.ok(r.blocker:IsShown() and math.abs(r:GetAlpha() - 0.4) < 1e-6, "Questie 13: greyed")
-	r.blocker:GetScript("OnEnter")(r.blocker)
+	r = T.Setting(ns, "Dim other quests")
+	T.ok(r.cover:IsShown() and r:GetAlpha() < 1, "Questie 13: greyed")
+	r.cover:GetScript("OnEnter")(r.cover)
 	T.ok(GameTooltip:IsShown(), "the tooltip says what it needs")
-	r.blocker:GetScript("OnLeave")(r.blocker)
+	r.cover:GetScript("OnLeave")(r.cover)
 end)
 
 T.test("dim others fails safe: another Questie major, its pieces gone or an error: nothing dimmed, all restored", function()

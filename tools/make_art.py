@@ -20,31 +20,31 @@ Sources:
 - CountBadge.tga is Codex's painted count disc (../CQL-session-prompts/35-rewards-pin/gen/out/badge_disc.png, trimmed
   and squared into tools/art-src/count_disc.png; the pinned-rewards round, 14 Dec 2026).
 - SurfGlow and SurfEdge.tga (the smooth panels' light and side shade), ButtonFace, ButtonRim, GlyphClose and GlyphMax.tga
-  (the buttons in a look's own colours), ChipHalf and ChipAny (the settings' swatches) are computed here (round 44,
-  docs/decisions/colours.md).
-- TileCollections, TileSandstone, BookMap, CornerShade and CornerShadeChain.tga (the backgrounds of the textures round,
+  (the buttons in a look's own colours) are computed here (round 44, docs/decisions/colours.md).
+- TileCollections, TileSandstone, CornerShade and CornerShadeChain.tga (the backgrounds of the textures round,
   23 Dec 2026, docs/decisions/panel-texture.md) are the game's own art as the light of one colour, for each look to tint:
   Interface/Collections/CollectionsBackgroundTile and the shadow in Interface/Collections/Collections,
-  Interface/HelpFrame/DarkSandstone-Tile, and the closed book of Interface/QuestFrame/QuestMapLogAtlas (tools/art-src/
-  tile_*.png, book_closed.png, collections_corner.png).
+  Interface/HelpFrame/DarkSandstone-Tile (tools/art-src/tile_*.png, collections_corner.png).
+- List*.tga (the pictures worked into the quest list's stone; round 67, 24 Dec 2026, docs/decisions/panel-texture.md) are
+  the game's closed book (Interface/QuestFrame/QuestMapLogAtlas), its own lines and shading alone, and its Alliance and
+  Horde crests and banners as old cuts worn by age, drawn in that round (tools/art-src/list_*.png).
 - PageShade.tga (the soft brown over the quest page's paper, docs/decisions/page.md, "The paper") is computed from the game's
   Spellbook page, atlas spellbook-page-right-c60-2x in file 8116704 (tools/art-src/spell_page.png: the part that shows, small).
 - PlaceArt.tga (the headings of the battlegrounds and of WoW Forever's own dungeons, docs/decisions/panel-texture.md) is
   the game's own art, small: loading screens 7963775, 7963782, 7963781, 7963777, 8423398 and Interface/PVPFrame/PvpBg-*-ToastBG
   (tools/art-src/place_*.png).
-- Foot*.tga (the art at a panel's foot) are drawn by tools/foot_art.py: strokes traced over the game's own scrolls and corners.
 - SoftBox*, SoftTick, FoldArrow (the list's box and arrow), Here*, Card* (your zone's tag, button and card) and PathArrow, PathLine, PathShade (the path over the map) are
   computed here (round 44 part 4, docs/decisions/list.md, header.md).
 - SortIcon.tga (the list header's sort button: an arrow and three lines in the map pin's gold) is drawn by us (tools/art-src/
   sort_arrow.png, 4x its 36 px); GripDots (the six dots its panel's groups are dragged by) is computed here (round 54,
   docs/decisions/list-sort.md).
-- GlassIcon and ClearIcon (the header's search glass and its field's X) are computed here in the sort icon's hand: the same
-  gold, light edge, dark edge and soft dark outline (round 60, docs/decisions/header.md).
+- GlassIcon, ClearIcon, GlyphMinus and GlyphPlus (the header's search glass, its field's X, its fold button) are computed
+  here in the sort icon's hand: the same gold, light edge, dark edge and soft dark outline (round 60, docs/decisions/header.md).
 - PageMap*.tga (the masks of the map behind the quest page's title) are computed here (round 61, docs/decisions/page-head.md).
 - ShadeRamp and MapRing (the map highlight) are computed here (round 44 part 5, docs/decisions/map-light.md).
-- MapAskQuestie, MapAskBlizzard and MapAskBoth.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
+- MapAskQuestie and MapAskBlizzard.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
-  Blizzard only, both), cut 1:1 at 1.8 px a unit into tools/art-src/ask_*.png (the prototype round's crops).
+  Blizzard only), cut 1:1 at 1.8 px a unit into tools/art-src/ask_*.png (the prototype round's crops).
 - AddonIcon.tga, the add-on list's icon (the .toc's IconTexture), is Clean Quest Tracker's icon with its leather in
   the XP bar's earned blue (tools/art-src/addon_icon.png; docs/decisions/readme.md, "The add-on's icon"). This script
   also writes its PNGs for CurseForge and the README (docs/icon-400.png, docs/icon.png at 512, docs/icon-128.png).
@@ -55,7 +55,6 @@ import os
 import struct
 import sys
 
-import foot_art
 import numpy as np
 from PIL import Image
 
@@ -260,14 +259,6 @@ def gold_seam():
     return down(img)
 
 
-def path_dash():
-    # A dashed outline (a frame's card in the settings, UI/Options/OptionsLooks.lua): dashes 3 on / 2 off, one 5-unit
-    # period in 16 px, 2 units wide. White, tinted.
-    _, y = grid(2.0, 5.0, 4, 16)
-    a = (y < 3.0).astype(np.float64)
-    return down(solid(np.ones(3), a))
-
-
 def surf_glow(n=128):
     # The smooth panels' light (round 44, the prototype's --sf): an ellipse 118 % of the panel wide and 480 px high about
     # a point 80 px over its top edge, full at its middle, 0.14 / 0.46 of that 56 % out, gone at 84 %. White; the texture
@@ -309,11 +300,20 @@ def fitted(a, w, h):
     return np.asarray(Image.fromarray(a.astype("f4"), "F").resize((w, h), Image.LANCZOS), float)
 
 
-def book_map(w=256, h=512):
-    # How much darker than the panel the game's closed book is, its brightest edge the panel's own colour: the alpha.
-    a = np.asarray(Image.open(os.path.join(SRC, "book_closed.png")).convert("RGBA"), float) / 255.0
-    v = fitted((a[..., :3] @ [0.299, 0.587, 0.114]) * a[..., 3], w, h)
-    return solid(np.ones(3), np.clip(1.0 - np.clip(v / np.percentile(v, 99.2), 0.0, None) ** 0.8, 0.0, 1.0))
+def list_art(name, w, h):
+    """A picture worked into the list's stone, the size of the list (594 x 837 px): black, `dark` strong, and over it the
+    look's light, `light` strong, as one texture. Its alpha is both, its grey how much of that is the light, so the panel's
+    code tints it with the light alone (UI/Frame/SurfaceArt.lua)."""
+    im = Image.open(os.path.join(SRC, name + ".png"))
+    a = np.asarray(im, float) / 255.0
+    if im.mode == "LA":  # the book: its dark, its light
+        dark, light = a[..., 0], a[..., 1]
+    else:  # an engraving: its shape, its slopes in shadow, its slopes in light; 70 % strong
+        dark = 0.7 * (1.0 - (1.0 - 0.3 * a[..., 0]) * (1.0 - 0.85 * a[..., 1]))
+        light = 0.7 * 0.7 * a[..., 2]
+    alpha = np.clip(fitted(1.0 - (1.0 - dark) * (1.0 - light), w, h), 0.0, 1.0)
+    lit = np.clip(fitted(light, w, h) / np.maximum(alpha, 1e-4), 0.0, 1.0)
+    return np.dstack([lit, lit, lit, alpha])
 
 
 def corner_shade(wide, n=128):
@@ -368,25 +368,6 @@ def button_part(rim, n=64):
     side = np.interp(np.minimum(x, H - x), [2.6, 3.6, 7.0], [0.45, 0.75, 1.0])
     g = 0.5 * body * side * np.interp(d, [2.4, 3.0, 3.8], [0.05, 0.12, 1.0])
     return down(np.dstack([g, g, g, (d >= 1.8).astype(np.float64)]))
-
-
-def chip_half(n=64):
-    # A swatch's second colour (the settings' Colours page, UI/Options/OptionsColours.lua): the half under the diagonal
-    # from the lower left to the upper right. White, tinted.
-    x, y = grid(1.0, 1.0, n, n)
-    return down(solid(np.ones(3), (x + y > 1.0).astype(np.float64)))
-
-
-def chip_any(n=64):
-    # "Your own" before a colour is picked: the hues round a middle (the prototype's conic gradient), clockwise from the top.
-    x, y = grid(2.0, 2.0, n, n)
-    # Rounded: arctan2's last digit differs between processors, and many of these pixels sit on a rounding tie.
-    turn = np.round(np.arctan2(x - 1.0, 1.0 - y) / (2 * np.pi), 9) % 1.0
-    stops = [hexrgb(c) for c in ("#e05a4a", "#e0b84a", "#6cc05a", "#4ab8c8", "#5a6ee0", "#b85ad0", "#e05a4a")]
-    at = np.linspace(0.0, 1.0, len(stops))
-    rgb = np.stack([np.interp(turn, at, [s[i] for s in stops]) for i in range(3)], axis=-1)
-    a = (np.hypot(x - 1.0, y - 1.0) < 1.0).astype(np.float64)
-    return down(np.dstack([rgb, a]))
 
 
 def sign_glyph(kind, size=64):
@@ -633,6 +614,14 @@ def glass_shape(x, y):
 def clear_shape(x, y):
     a, b = 18 - 4.8, 18 + 4.8
     return np.minimum(bar(x, y, a, a, b, b, 1.35), bar(x, y, b, a, a, b, 1.35)), 12, 24
+
+
+def sign_shape(plus):
+    """The fold button's minus and plus: 17 px long, 4 thick, on whole pixels."""
+    def shape(x, y):
+        d = bar(x, y, 11.5, 18, 24.5, 18, 2.0)
+        return (np.minimum(d, bar(x, y, 18, 11.5, 18, 24.5, 2.0)), 9.3, 26.7) if plus else (d, 14, 22)
+    return shape
 
 
 def white(a):
@@ -980,27 +969,6 @@ def xp_tube():
     return out
 
 
-# The game-look bar's divider (D4, the user's pick, 14 Dec 2026; ..\\CQL-session-prompts\\xp-game-bar\\dividers.html): 5 x 23
-# screen pixels, drawn 1:1 from the footer seam's lit bronze (top) through the bar to the bottom lip's (bottom),
-# lifted a little in its top third as the lip is lit; across: dark edge, lit, brightest, mid, dark edge. In the top-left
-# of an 8 x 32 texture (the Lua's texture coordinates take 5 x 23).
-DIV_W, DIV_H = 5, 23
-DIV_TOP, DIV_BOT = (178, 138, 72), (168, 118, 56)
-DIV_ACROSS = (0.42, 0.88, 1.12, 0.78, 0.38)
-
-
-def xp_divider():
-    a = np.zeros((32, 8, 4), np.float32)
-    for y in range(DIV_H):
-        t = y / (DIV_H - 1)
-        lift = 1 + 0.18 * max(0.0, 1 - abs(t - 0.3) / 0.3)
-        c = [(DIV_TOP[i] * (1 - t) + DIV_BOT[i] * t) * lift for i in range(3)]
-        for x, f in enumerate(DIV_ACROSS):
-            a[y, x, :3] = [min(255.0, int(v * f)) for v in c]
-            a[y, x, 3] = 255
-    return a
-
-
 def xp_stone60():
     """The level 60 stone channel: its master at 2048 x 32 (drawn 640 x 12 units a repeat, the mock's background-size)."""
     a = np.asarray(Image.open(os.path.join(XP_SRC, "s60_fill.png")).convert("RGBA")).astype(np.float32)
@@ -1040,33 +1008,28 @@ TEXTURES = {
     "ChainLink": (chain_pair, 64, 64),
     "PvPIcon": (from_svg("pvp"), 32, 32),
     "GoldSeam": (gold_seam, 8, 8),
-    "PathDash": (path_dash, 4, 16),
     "SurfGlow": (surf_glow, 128, 128),
     "SurfEdge": (surf_edge, 64, 4),
     "TileCollections": (lambda: panel_tile("tile_collections"), 256, 256),
     "TileSandstone": (lambda: panel_tile("tile_sandstone"), 256, 256),
-    "BookMap": (book_map, 256, 512),
+    "ListBook": (lambda: list_art("list_book", 512, 1024), 512, 1024),
+    "ListLionTop": (lambda: list_art("list_lion_top", 256, 512), 256, 512),
+    "ListLionSide": (lambda: list_art("list_lion_side", 256, 512), 256, 512),
+    "ListLionBanner": (lambda: list_art("list_lion_banner", 256, 512), 256, 512),
+    "ListSignTop": (lambda: list_art("list_sign_top", 256, 512), 256, 512),
+    "ListSignSide": (lambda: list_art("list_sign_side", 256, 512), 256, 512),
+    "ListSignBanner": (lambda: list_art("list_sign_banner", 256, 512), 256, 512),
     "CornerShade": (lambda: corner_shade(597), 128, 128),
     "CornerShadeChain": (lambda: corner_shade(425), 128, 128),
-    "FootScroll": (lambda: foot_art.picture("scroll"), 512, 512),
-    "FootRoll": (lambda: foot_art.picture("roll"), 512, 512),
-    "FootWeb": (lambda: foot_art.picture("web"), 512, 512),
-    "FootLeaf": (lambda: foot_art.picture("leaf"), 512, 512),
-    "FootCurl": (lambda: foot_art.picture("curl"), 512, 512),
-    "FootFine": (lambda: foot_art.picture("fine"), 512, 512),
-    "FootCarve": (lambda: foot_art.picture("carve"), 512, 512),
     "PlaceArt": (place_art, 256, 512),
     "ButtonFace": (lambda: button_part(False), 64, 64),
     "ButtonRim": (lambda: button_part(True), 64, 64),
-    "ChipHalf": (chip_half, 64, 64),
-    "ChipAny": (chip_any, 64, 64),
     "GlyphClose": (lambda: sign_glyph("close"), 64, 64),
     "GlyphMax": (lambda: sign_glyph("max"), 64, 64),
     "CapLine": (cap_line, 8, 8),
-    "RedSquare": (lambda: copied_png("rbtn", 64), 64, 64),
     "GlyphCog": (lambda: copied_png("g_cog", 64), 64, 64),
-    "GlyphMinus": (lambda: copied_png("g_minus", 64), 64, 64),
-    "GlyphPlus": (lambda: copied_png("g_plus", 64), 64, 64),
+    "GlyphMinus": (lambda: head_icon(sign_shape(False)), 72, 72),
+    "GlyphPlus": (lambda: head_icon(sign_shape(True)), 72, 72),
     "GlyphLock": (lambda: lock_glyph(False), 64, 64),
     "GlyphUnlock": (lambda: lock_glyph(True), 64, 64),
     "SoftShadow": (soft_shadow, 32, 32),
@@ -1110,13 +1073,11 @@ TEXTURES = {
     "CountBadge": (count_badge, 64, 64),
     "MapAskQuestie": (lambda: shot("ask_questie"), 540, 342),
     "MapAskBlizzard": (lambda: shot("ask_blizzard"), 540, 342),
-    "MapAskBoth": (lambda: shot("ask_both"), 369, 243),
     "AddonIcon": (addon_icon, 64, 64),
     "PartyIcon": (None, 64, 64),
     "BadgePill": (None, 32, 32),
     "BadgePillEdge": (None, 32, 32),
     "Themes/default/xp_bar": (lambda: xp_tga(xp_bleed(xp_tube())), TUBE_W, TUBE_H),
-    "Themes/default/xp_divider": (lambda: xp_tga(xp_bleed(xp_divider())), 8, 32),
     "Themes/default/xp_stone60": (lambda: xp_tga(xp_bleed(xp_stone60())), 2048, 32),
 }
 

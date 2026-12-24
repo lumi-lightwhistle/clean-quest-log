@@ -85,7 +85,7 @@ Superseded parts: `docs/history/decisions-archive.md`, The chain pane: the whole
     always a step's: the in-game check, 13 Dec, found the leg's own count read as a step).
 - Built: `UI/Drawer/Chain/ChainBeads.lua` (K.SetBead, K.SetRail, Logic.DashFit: each gap's texture coordinates fit a whole
   number of dashes, so no dash butts into a bead); Media BeadNumDone / BeadNumCurrent / BeadNumLater /
-  BeadDoneTick / BeadCurrentHalo / PathDash (tools/make_art.py). BeadDone, BeadCurrent, BeadNext and PathDot are no
+  BeadDoneTick / BeadCurrentHalo / PathDash (tools/make_art.py; PathDash went with the old settings, round 66). BeadDone, BeadCurrent, BeadNext and PathDot are no
   longer drawn (kept in Media).
 
 ## Map mode: the map is Blizzard's own (14 Dec 2026)

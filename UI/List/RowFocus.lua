@@ -60,7 +60,7 @@ function ns.SetFocus(id)
 end
 
 local function sound(on)
-	if not ns.SoundFocus() then -- the settings window's "Focusing and tracking"
+	if not ns.SoundFocus() then -- Settings > General > "Clicks and page turns"
 		return
 	end
 	local S = rawget(_G, "SOUNDKIT")
@@ -241,6 +241,12 @@ local function makeParts(row)
 	b:SetPoint("RIGHT", row, "RIGHT", -U(Q.padR - B.hit), 0)
 	row.box = b
 	row.check, row.checkShade = ns.SoftBox(b, B.w)
+end
+
+-- A ready quest's icon on `on`, for a settings picture (UI/Options/PageTheme.lua): its disc, and the "?" to go on it.
+function ns.ReadyMark(on)
+	local size = L.quest.poi.ring * L.quest.poi.art
+	return art(on, "ARTWORK", 0, ART.disc, size), art(on, "ARTWORK", 1, ART.turnIn, size)
 end
 
 -- Shows the parts for quest `q` (made on the first), or (nil) hides them; `isF`: the quest is the focused one.

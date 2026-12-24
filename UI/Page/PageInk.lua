@@ -1,4 +1,4 @@
--- Clean Quest Log: the page's ink: the title's rule and the headings', the drop cap (dropcap idea), a paragraph with a
+-- Clean Quest Log: the page's ink: the title's rule and the headings', the drop cap, a paragraph with a
 -- link in its words.
 local _, ns = ...
 local L = ns.Layout
@@ -110,7 +110,7 @@ function K.MAKE.headRules(content)
 end
 
 ----------------------------------------
--- Drop cap (dropcap idea): the letter in Morpheus over two lines; the words beside it measured with a hidden
+-- Drop cap: the letter in Morpheus over two lines; the words beside it measured with a hidden
 -- body-font string and drawn as two single lines; the rest wraps below.
 ----------------------------------------
 -- The drop cap's strings: the letter, the two lines beside it, the rest, and the hidden measuring string.

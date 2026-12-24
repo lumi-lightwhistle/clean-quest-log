@@ -57,12 +57,13 @@ local function mineOf(chain)
 end
 
 -- The plan of the steps from part `from` on: { total, high (how far down your place starts), heads = { { part, y } },
--- rows = { [row index] = { y, h, two } } } (units in the content; two: with its second line); pick: the row with its second line
--- shown beside yours.
+-- rows = { [row index] = { y, h, two } }, apart (what each row is higher by) } (units in the content; two: with its second line);
+-- pick: the row with its second line shown beside yours.
 local function plan(chain, from, pick)
 	local R, P = L.chainRow, L.chainPlace
 	local out, all = { heads = {}, rows = {} }, chainParts(chain)
 	local one = #all == 1 and all[1].name ~= nil -- all done in one place: its steps a little apart
+	out.apart = one and P.one.row or 0
 	local y = 0
 	for i = from, #all do
 		local pt = all[i]
@@ -75,7 +76,7 @@ local function plan(chain, from, pick)
 		end
 		for k = pt.first, pt.last do
 			local h, two = K.RowH(chain.rows[k], pick == k)
-			h = h + (one and P.one.row or 0)
+			h = h + out.apart
 			out.rows[k] = { y = y, h = h, two = two }
 			y = y + h
 		end
@@ -123,7 +124,7 @@ local function pooled(pool, n, make)
 	return K.Pooled(pool, n, make, F.drawerContent)
 end
 
--- The rows, places and line of plan p; on: who is on each row.
+-- The rows, places and bars of plan p; on: who is on each row.
 local function drawSteps(chain, p, on)
 	local w = L.wing.w
 	K.DrawFoldGround(p.folded and K.FoldOpen() and p.high or 0)
@@ -132,12 +133,11 @@ local function drawSteps(chain, p, on)
 		K.FillHead(pooled(F.chainHeads, i, K.MakeHead), h.part, F.drawerContent, h.y, w, to - h.y)
 	end
 	K.HideFrom(F.chainHeads, #p.heads + 1)
-	local marks, far = {}, {}
+	local far = {}
 	for k, r in ipairs(chain.rows) do
 		local at, row = p.rows[k], F.chainRows[k]
 		if at then
 			far[k] = K.FillRow(pooled(F.chainRows, k, K.MakeRow), r, k, at.y, w, at.h, at.two, ns.S.pick == k, on[k])
-			marks[#marks + 1] = { at.y + L.chainRow.mid, r.state }
 		else -- folded away
 			row = pooled(F.chainRows, k, K.MakeRow)
 			row:Hide()
@@ -148,15 +148,14 @@ local function drawSteps(chain, p, on)
 	for i, h in ipairs(p.heads) do
 		K.ShadeHead(F.chainHeads[i], math.max(0, unpack(far, h.part.first, h.part.last)))
 	end
-	local top = p.heads[1]
-	K.DrawBar(F.chainLine, marks, p.folded, top and top.y == 0 and L.chainPlace.mid or nil)
+	K.DrawBar(F.chainLine, K.BarPieces(chain, chainParts(chain), p))
 end
 
 function K.BuildSteps()
 	local content = F.drawerContent
 	F.chainRows = {}
 	F.chainHeads = {}
-	local over = CreateFrame("Frame", nil, content) -- the line, over the rows' lights
+	local over = CreateFrame("Frame", nil, content) -- the bars, over the rows' lights
 	over:SetAllPoints(content)
 	over.raise = 4
 	ns.LevelNew(over)
@@ -221,23 +220,19 @@ end
 -- A show keeps the rows (lean-down SP3, IG5): when nothing they read changed since they were drawn
 ----------------------------------------
 -- Setters saved while the window was shut don't draw (they draw a shown window; the show does): every plain value of
--- ns.db and of its ideas, by key.
+-- ns.db, by key.
 local function settingsPrint()
-	local db, keys, parts = ns.db, {}, {}
+	local db, keys = ns.db, {}
 	if not db then
 		return "-"
 	end
-	for _, t in ipairs({ db, db.ideas or {} }) do
-		for k, v in pairs(t) do
-			if type(v) ~= "table" then
-				keys[#keys + 1] = tostring(k) .. "=" .. tostring(v)
-			end
+	for k, v in pairs(db) do
+		if type(v) ~= "table" then
+			keys[#keys + 1] = tostring(k) .. "=" .. tostring(v)
 		end
-		table.sort(keys)
-		parts[#parts + 1] = table.concat(keys, ",")
-		keys = {}
 	end
-	return table.concat(parts, ";")
+	table.sort(keys)
+	return table.concat(keys, ",")
 end
 
 -- partyOn's signature for the check below: out of a group (and no P.fake) every row is "0/0:" (ns.Party.Who), read once.
@@ -263,9 +258,8 @@ end
 -- The panel's render
 ----------------------------------------
 -- The panel for the chain: the view's content is laid out first, the box sized to it (as tall as its content, never past
--- the map, with room for a picture at its foot when one is picked, ns.ChainFootRoom; the Chain tab: the page's own box),
--- then all is placed and drawn. The Rewards view never makes the panel
--- shorter than the steps do.
+-- the map; the Chain tab: the page's own box), then all is placed and drawn. The Rewards view never makes the panel shorter
+-- than the steps do.
 local function drawPanel(chain)
 	if L.MapChainBox(ns.MapChainPlace()).w ~= L.wing.w then
 		ns.PlaceMapChain() -- another place, another width: the words are measured at it
@@ -284,7 +278,7 @@ local function drawPanel(chain)
 		F.trayLift = 0
 		need = math.max(steps, K.HeadH() + K.DrawGains(chain))
 	end
-	F.chainNeed = need + ns.ChainFootRoom()
+	F.chainNeed = need
 	if not ns.PlaceMapChain(F.chainNeed) then
 		ns.PlacePane() -- the box stays: what is in it may still have moved (its foot, its view)
 	end

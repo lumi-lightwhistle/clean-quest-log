@@ -24,7 +24,9 @@ local function open(place, db)
 	T.MockLog()
 	T.FakeQuestie()
 	WOW.place = place
-	local ns = T.Load({ db = db or { zoneFirst = true, zoneHold = true }, cdb = { selected = 6184 } })
+	db = db or { zoneFirst = true, zoneHold = true }
+	db.sortGroups = "game" -- the log's order, once your zone isn't first
+	local ns = T.Load({ db = db, cdb = { selected = 6184 } })
 	ns.Show()
 	return ns
 end
@@ -243,8 +245,8 @@ T.test("in the window: your zone held at the top, its name gold, 'You are here';
 	local first, last = T.box(ns, head, F.list), T.box(ns, F.listHeld.rows[K.held], F.list)
 	T.near(first.y - L.headMap.over, card.y, 0.01, "its first heading's map up to the card's own top edge")
 	local quest = T.box(ns, F.listHeld.rows[2], F.list)
-	T.near(quest.y - (first.y + first.h) - L.headMap.over, px(8), 0.01, "8 px bare between the heading's map and its first quest's light")
-	T.near(card.y + card.h - (last.y + last.h), px(9), 0.01, "and 9 from its last quest's to the card's foot")
+	T.near(quest.y - (first.y + first.h) - L.headMap.over, px(16), 0.01, "16 px bare between the heading's map and its first quest's light")
+	T.near(card.y + card.h - (last.y + last.h), px(17), 0.01, "and 17 from its last quest's to the card's foot")
 	local p = T.box(ns, F.listHeld, F.list)
 	T.near(p.y + p.h, card.y + card.h, 0.01, "nothing between the card's foot and the rows that go up behind it")
 	local dark = T.box(ns, F.listHeld.card.shade[9], F.list)
@@ -287,7 +289,7 @@ T.test("the scroll bar: midway from your card to the frame, its track one gap cl
 	T.near(b.y, T.box(ns, F.rows[1], F.list).y - L.headMap.over, 0.01, "level with the first zone's map")
 	b = bar(1e6)
 	T.near(L.list.h - (b.y + b.h), gap, 0.01, "at the end: a gap over the list's foot")
-	T.Setting(ns, "Stickied at top"):Click()
+	ns.SetZoneHold(false)
 	T.near(bar(0).y, gap, 0.01, "no card held: a gap under the list's top")
 	b = bar(1e6)
 	T.near(L.list.h - (b.y + b.h), gap, 0.01, "and the same at the end")
@@ -412,7 +414,7 @@ T.test("too tall to hold: your zone goes first and scrolls with the rest", funct
 	local n = 1 + #ns.M.byZone["Burning Steppes"]
 	T.eq(K.held, n, "held")
 	local share = L.here.share
-	L.here.share = K.heldH / L.ls.h -- just fits
+	L.here.share = K.heldH / L.ls.h * (1 + 1e-9) -- just fits
 	ns.RenderList()
 	T.eq(K.held, n, "still")
 	L.here.share = share * 0.999 * (K.heldH / L.ls.h) / share -- a hair too tall
@@ -466,11 +468,14 @@ T.test("a heading's end, as rows are reused: 'You are here' before the count or 
 	T.near(at(head.count).x - (at(head.rule).x + at(head.rule).w), L.zone.line.gap, 0.01, "the line back to the count")
 end)
 
-T.test("the settings: both on by default, one turned off by hand kept; off, the log's order; on again, at once", function()
+T.test("the settings: off by default, stickied once on; one turned off by hand kept; off, the log's order; on again, at once", function()
 	local fresh = open(UNGORO, {})
-	T.eq(fresh.ZoneFirst(), true)
+	T.eq(fresh.ZoneFirst(), false)
 	T.eq(fresh.ZoneHold(), true)
-	T.eq(fresh.rows[1].zone, "The Shaper's Terrace", "a fresh install: your zone first")
+	T.eq(fresh.rows[1].zone, fresh.M.zones[1], "a fresh install: the log's order")
+	T.ok(not fresh.F.listHeld or not fresh.F.listHeld:IsShown(), "no panel")
+	fresh = open(UNGORO, { zoneFirst = true })
+	T.eq(fresh.rows[1].zone, "The Shaper's Terrace", "switched on: your zone first")
 	T.ok(fresh.F.listHeld:IsShown(), "and held")
 	local own = open(UNGORO, { zoneFirst = false, zoneHold = false })
 	T.ok(not own.ZoneFirst() and not own.ZoneHold(), "turned off by hand: kept")
@@ -478,22 +483,33 @@ T.test("the settings: both on by default, one turned off by hand kept; off, the 
 	T.ok(not own.F.listHeld or not own.F.listHeld:IsShown(), "no panel")
 	local ns = open(UNGORO)
 	T.eq(ns.ZoneFirst(), true)
-	local r = T.Setting(ns, "Show my current zone first")
-	r:Click()
+	local r = T.Setting(ns, "Current zone")
+	T.Choice(T.SettingRow(ns, "Tab"), "Size and order"):Click()
+	local function lit()
+		for _, s in ipairs(r.segs) do
+			if s.on then
+				return s.label:GetText()
+			end
+		end
+	end
+	T.eq(lit(), "Pinned to the top", "one choice for both")
+	T.Choice(r, "Normal order"):Click()
 	T.eq(ns.ZoneFirst(), false)
+	T.eq(lit(), "Normal order")
 	T.eq(ns.rows[1].zone, ns.M.zones[1], "the log's order")
 	T.ok(not ns.F.listHeld:IsShown(), "no panel")
 	T.ok(not ns.F.rows[1].hereTag or not ns.F.rows[1].hereTag:IsShown(), "no mark left on a reused row")
-	r:Click()
+	T.Choice(r, "At the top"):Click()
 	T.eq(ns.rows[1].zone, "The Shaper's Terrace")
+	T.ok(ns.ZoneFirst() and not ns.ZoneHold(), "first, and it scrolls")
+	T.Choice(r, "Pinned to the top"):Click()
+	T.ok(ns.ZoneFirst() and ns.ZoneHold() and ns.F.listHeld:IsShown(), "held")
 end)
 
 T.test("stickied at top, off: no panel; your zone is the list's first block, its card scrolls with it", function()
 	local ns = open(UNGORO)
 	local F, K = ns.F, ns.ListKit
-	local r = T.Setting(ns, "Stickied at top")
-	r:Click()
-	T.eq(ns.ZoneHold(), false)
+	ns.SetZoneHold(false)
 	T.eq(K.held, 0, "nothing held")
 	T.ok(not F.listHeld:IsShown(), "no panel")
 	T.eq(F.rows[1].data.zone, "The Shaper's Terrace", "first in the scrolled list")
@@ -523,13 +539,9 @@ T.test("stickied at top, off: no panel; your zone is the list's first block, its
 			T.ok(not row.data.here, "scrolled out of sight: " .. tostring(row.data.zone or row.data.q and row.data.q.title))
 		end
 	end
-	r:Click()
-	T.eq(ns.ZoneHold(), true)
+	ns.SetZoneHold(true)
 	T.ok(F.listHeld:IsShown(), "held again")
 	T.ok(not fl:IsShown(), "the scrolling card gone")
-	local s = T.Setting(ns, "Show my current zone first")
-	s:Click()
-	T.ok(T.SettingRow(ns, "Stickied at top").spec.gate() == false, "greyed while your zone isn't first")
 end)
 
 T.test("the header's button: the map pin between Ready and the sort button; a click turns your zone first off and on",

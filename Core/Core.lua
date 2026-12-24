@@ -1,5 +1,5 @@
 -- Clean Quest Log: namespace, Public, errors kept and contained, event hub, combat flag, Print, public API, slash /cql.
--- Saved settings live in Settings/Settings.lua, the ideas in Settings/Ideas.lua.
+-- Saved settings live in Settings/.
 local ADDON, ns = ...
 
 -- The public table: CleanQuestTracker calls CleanQuestLog.OpenQuest(questID) through pcall.

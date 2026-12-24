@@ -68,26 +68,22 @@ end)
 
 T.test("the settings window: no List style row, no reward style or pin rows", function()
 	local ns = open()
-	T.ok(T.Setting(ns, "Quest spacing"), "the list's rows keep their spacing") -- opens the window
+	T.ok(T.Setting(ns, "Gap between quests"), "the list's rows keep their spacing") -- opens the window
 	T.eq(T.SettingRow(ns, "List style"), nil, "List style gone (21 Dec 2026)")
 	T.eq(T.SettingRow(ns, "Rewards style"), nil, "Rewards style gone (17 Dec 2026)")
 	T.eq(T.SettingRow(ns, "Keep in view"), nil, "Keep in view gone")
-	T.ok(T.SettingRow(ns, "Reputation medallion"), "the Rewards group keeps its medallion switch")
+	T.ok(T.SettingRow(ns, "Show reputation medallion"), "the Rewards group keeps its medallion switch")
 end)
 
 ----------------------------------------
 -- Blizzard's details
 ----------------------------------------
-T.test("an old save's Blizzard details (Page style gone, 17 Dec 2026): no drop cap, the ink rules drawn", function()
+T.test("an old save's Blizzard details (Page style gone, 17 Dec 2026): our page, its drop cap and ink rules", function()
 	local ns = open({ mapPage = "bz" }, 92069, rewards)
 	local B = ns.F.pageBlocks
-	T.eq(B.cap:IsShown(), false, "no drop cap")
-	T.ok(B.objective:IsShown(), "the objective a plain paragraph")
-	T.eq(B.objective:GetText(), "Gather claws and tusks.")
+	T.ok(B.cap:IsShown(), "the drop cap: every page has it (round 66)")
 	T.ok(B.rule.line:IsShown(), "the title rule")
 	T.ok(B.headRules[1] and B.headRules[1].line:IsShown(), "a heading's rule")
-	ns.SetIdea("dropcap", true)
-	T.ok(B.cap:IsShown(), "the drop cap back with its switch")
 end)
 
 ----------------------------------------

@@ -1,6 +1,5 @@
 """Writes the option cover's rows into tests/test_cover.lua: a few settings rows that between them hold every pair of
-values of every setting (Settings/Settings.lua's picks and sliders, Settings/Textures.lua's, Settings/Sorting.lua's, each idea of
-Settings/Ideas.lua on or off, and Questie there or not). The first row is the defaults. Greedy and seeded, so the same
+values of every setting (the picks and sliders Settings/'s files add, and Questie there or not). The first row is the defaults. Greedy and seeded, so the same
 settings give the same rows.
 
 Usage: python tools/make_cover.py           rewrite the rows (after a setting or a value is added or removed)
@@ -25,32 +24,22 @@ def lua_set(text, name):
 
 
 def factors():
-    """[(name, [default, other values...])]: the picks, the sliders' default / min / max, the ideas, Questie."""
-    s = (ROOT / "Settings" / "Settings.lua").read_text(encoding="utf-8")
-    more = (ROOT / "Settings" / "Textures.lua").read_text(encoding="utf-8")
-    picks = s[s.index("local PICKS = {"):s.index("ns.NUMS = {")] + more[more.index("local PICKS = {"):more.index("local NUMS = {")]
-    sort = (ROOT / "Settings" / "Sorting.lua").read_text(encoding="utf-8")
-    picks += sort[sort.index("local PICKS = {"):sort.index("local getter")]
-    out = []
-    for name, body in re.findall(r"^\t(\w+) = \{(.*?)\},?$", picks, re.M | re.S):
-        if "list = true" in body:  # an order: no set of values
+    """[(name, [default, other values...])]: the picks, the sliders' default / min / max, Questie there or not."""
+    files = ("Settings", "Textures", "Sorting", "ListSize")
+    text = "\n".join((ROOT / "Settings" / (n + ".lua")).read_text(encoding="utf-8") for n in files)
+    picks, nums = [], []
+    row = r"\b(\w+) = \{ (?:(choices) = (?:\{([^}]*)\}|([\w.]+)), default = \"(\w+)\"|(bool) = (true|false))"
+    for name, _, keys, ref, default, switch, on in re.findall(row, text):
+        if switch:
+            picks.append((name, [on == "true", on != "true"]))
             continue
-        b = re.search(r"\bbool = (true|false)", body)
-        if b:
-            out.append((name, [b.group(1) == "true", b.group(1) != "true"]))
-            continue
-        ref = re.search(r"choices = ([\w.]+)", body)
-        values = lua_set(s, ref.group(1).replace("ns.", "")) if ref else lua_set(body, "choices")
-        default = re.search(r'default = "(\w+)"', body).group(1)
-        out.append((name, [default] + sorted(v for v in values if v != default)))
-    nums = s[s.index("ns.NUMS = {"):] + more[more.index("local NUMS = {"):]
-    for name, lo, hi, default in re.findall(r"\t(\w+) = \{ min = (\d+), max = (\d+), step = \d+, default = (\d+)", nums):
-        out.append((name, list(dict.fromkeys(int(v) for v in (default, lo, hi)))))
-    ideas = (ROOT / "Settings" / "Ideas.lua").read_text(encoding="utf-8")
-    for key in re.findall(r'\{ key = "(\w+)", label = "[^"]*", group = "\w+" \}', ideas):
-        out.append(("idea:" + key, [True, False]))
-    out.append(("questie", [True, False]))
-    return out
+        values = re.findall(r"(\w+) = true", keys) if keys else lua_set(text, ref.replace("ns.", ""))
+        picks.append((name, [default] + sorted(v for v in values if v != default)))
+    for pattern in (r"\b(\w+) = \{ min = (-?\d+), max = (-?\d+), step = \d+, default = (-?\d+)",
+                    r"\b(\w+) = size\((-?\d+), (-?\d+), (-?\d+)\)"):
+        for name, lo, hi, default in re.findall(pattern, text):
+            nums.append((name, list(dict.fromkeys(int(v) for v in (default, lo, hi)))))
+    return picks + nums + [("questie", [True, False])]
 
 
 def cover(fs):
@@ -101,24 +90,18 @@ def wrap(parts, width=116):
 
 
 def block(fs, rows):
-    """The rows as Lua: each row's settings that differ from the default (ideas: the ones off; noQuestie)."""
+    """The rows as Lua: each row's settings that differ from the default (noQuestie: without it)."""
     lines = [START + " (%d rows: every pair of values of %d settings); don't edit by hand" % (len(rows), len(fs)),
              "local ROWS = {"]
     for row in rows:
-        parts, off = [], []
+        parts = []
         for (name, values), k in zip(fs, row):
             if k == 0:
                 continue
-            if name.startswith("idea:"):
-                off.append('"%s"' % name[5:])
-            elif name == "questie":
+            if name == "questie":
                 parts.append("noQuestie = true")
             else:
                 parts.append("%s = %s" % (name, lua(values[k])))
-        if off:
-            parts.append("ideasOff = { " + off[0])
-            parts += off[1:]
-            parts[-1] += " }"
         lines += wrap(parts) if parts else ["\t{},"]
     lines.append("}")
     lines.append(END)

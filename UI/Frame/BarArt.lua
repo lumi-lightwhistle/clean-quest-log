@@ -1,7 +1,7 @@
--- Clean Quest Log: the stone on the window's two bars (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md;
--- Settings > Textures): the title bar's, laid inside the metal round it, and the path row's, one stone running on under the
--- path, the search and the tabs, over each header's own fill. The Collections window's stone or the help window's
--- sandstone, in the look's colours, darkened as picked; Plain (the title bar's): the metal as it is. Sizes: L.tex.
+-- Clean Quest Log: the stone on the window's two bars (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): the
+-- title bar's, laid inside the metal round it, and the path row's, one stone running on under the path, the search and the
+-- tabs, over each header's own fill. The help window's sandstone in the look's colours, the title bar's darker (the user's
+-- own pick, everyone's since round 66: docs/decisions/settings.md). Sizes: L.tex.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -13,23 +13,15 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 ----------------------------------------
 -- A stone and the shade inside its edge
 ----------------------------------------
--- t shows a bar's stone over w x h, x from its left; `lit`: how bright; look: that one, whatever is picked. Nothing for a
--- plain one.
-local function stone(t, part, x, w, h, lit, look)
+-- t shows a bar's stone over w x h, x from its left; `lit`: how bright.
+local function stone(t, part, x, w, h, lit)
 	local T = L.tex.tile
-	local tile = T[look or ns.Tex(part, "look")]
-	t:SetShown(tile ~= nil)
-	if not tile then
-		return false
-	end
-	local at = T.at[part]
+	local tile, at = T.sand, T.at[part]
 	local u, v = (at[1] + x) / T.size, at[2] / T.size
 	t:SetTexture(ns.MEDIA .. tile.file, "REPEAT", "REPEAT")
 	t:SetTexCoord(u, u + w / T.size, v, v + h / T.size)
 	local c = Logic.TileTint(tile, ns.SurfaceArt.Tones(), lit)
-	local strong = ns.Tex(part, "strong") / 100
-	t:SetVertexColor(c[1], c[2], c[3], strong)
-	return true
+	t:SetVertexColor(c[1], c[2], c[3], 1)
 end
 
 -- A soft black shade from a at an edge to nothing.
@@ -43,16 +35,13 @@ end
 ----------------------------------------
 -- In two pieces, one stone running on: over the metal's own strip (ns.ApplyLevels), under the title and the buttons; and its
 -- start, over the bit of bar that is part of the ring's own picture (it hid the stone there; the user, 23 Dec 2026).
-local function drawPiece(t, x, w)
+-- `f`: the window, or a picture of it (the settings' theme tiles).
+local function drawPiece(t, x, w, f)
 	local S = L.tex.title
-	ns.Place(t, ns.frame, x, S.y, w, S.h)
-	local on = stone(t.stone, "title", x - S.cap, w, S.h, 1 - Logic.TexDark(ns.Tex("title", "dark")))
-	t:SetShown(on)
-	if on then
-		local k = ns.Tex("title", "strong") / 100
-		shade(t.top, S.top.a * k)
-		shade(t.foot, S.foot.a * k, true)
-	end
+	ns.Place(t, f or ns.frame, x, S.y, w, S.h)
+	stone(t.stone, "title", x - S.cap, w, S.h, 1 - Logic.TexDark(ns.Tex("title", "dark")))
+	shade(t.top, S.top.a)
+	shade(t.foot, S.foot.a, true)
 end
 
 local function drawTitle()
@@ -82,6 +71,15 @@ local function newPiece(on)
 	return t
 end
 
+-- The same on `on`, from x to the window's end, in a picture `f` of the window (UI/Options/ThemeCorner.lua).
+function ns.TitlePicture(on, f, x)
+	local t = newPiece(on)
+	ns.Paint(function()
+		drawPiece(t, x, L.win.w - x - L.tex.title.right, f)
+	end)
+	return t
+end
+
 function ns.BuildTitleArt(f)
 	F.titleArt = newPiece(f)
 	ns.Paint(drawTitle)
@@ -104,25 +102,18 @@ end
 ----------------------------------------
 -- The path row's pieces: the headers (ns.Header) and their join (Sections.lua)
 ----------------------------------------
-local bars = {}
-
 local function drawBar(b)
-	if not b.w then
-		return
+	if b.w then
+		stone(b.stone, "path", b.x - L.sec.xl, b.w, b.h, 1)
+		shade(b.top, L.tex.path.top.a)
 	end
-	local dark = Logic.TexDark(ns.Tex("path", "dark"))
-	if stone(b.stone, "path", b.x - L.sec.xl, b.w, b.h, 1) then
-		shade(b.top, L.tex.path.top.a * ns.Tex("path", "strong") / 100)
-	end
-	b.dark:SetColorTexture(0, 0, 0, dark) -- the bar's own fill too
 end
 
 -- The stone over header h's fill.
 function ns.BarArt(h)
 	local b = { on = h }
-	bars[#bars + 1] = b
 	h.art = b
-	for i, key in ipairs({ "stone", "top", "dark" }) do
+	for i, key in ipairs({ "stone", "top" }) do
 		b[key] = h:CreateTexture(nil, "BACKGROUND", nil, i)
 	end
 	ns.Paint(function()
@@ -136,52 +127,5 @@ function ns.PlaceBarArt(h, x, w, cap)
 	b.x, b.w, b.h = x, w, cap
 	ns.Place(b.stone, h, 0, 0, w, cap)
 	ns.Place(b.top, h, 0, 0, w, L.tex.path.top.h)
-	ns.Place(b.dark, h, 0, 0, w, cap)
 	drawBar(b)
-end
-
--- A settings picture of a bar on frame `on`: art:Draw(w, h) draws it as picked, or in `look` (UI/Options/OptionsTexture.lua).
-function ns.BarPicture(on, part, look)
-	local art = {}
-	for i, key in ipairs({ "stone", "top", "dark" }) do
-		art[key] = on:CreateTexture(nil, "BACKGROUND", nil, i)
-	end
-	function art:Draw(w, h)
-		local dark, title = Logic.TexDark(ns.Tex(part, "dark")), part == "title"
-		self.w, self.h = w, h
-		ns.Place(self.stone, on, 0, 0, w, h)
-		ns.Place(self.top, on, 0, 0, w, L.tex.path.top.h)
-		ns.Place(self.dark, on, 0, 0, w, h)
-		local there = stone(self.stone, part, 0, w, h, title and 1 - dark or 1, look)
-		self.top:SetShown(there)
-		if there then
-			shade(self.top, L.tex[part].top.a * ns.Tex(part, "strong") / 100)
-		end
-		self.dark:SetColorTexture(0, 0, 0, title and 0 or dark)
-	end
-	ns.Paint(function()
-		if art.w then
-			art:Draw(art.w, art.h)
-		end
-	end)
-	return art
-end
-
--- The title bar's own metal in the worn look, r, g, b, for those pictures: under its gild, tinted with it (FrameArt.lua).
-local GILDED = 1.34 -- how much brighter the gild makes it (Core/LookColors.lua's metal)
-function ns.TitleMetal()
-	local c, m = ns.C.titleMetal, ns.C.art.metal
-	if not m then
-		return c[1], c[2], c[3]
-	end
-	local g, tint, gild = Logic.Grey(c) / GILDED, m[1], m[2]
-	return g * (tint[1] + gild[1]), g * (tint[2] + gild[2]), g * (tint[3] + gild[3])
-end
-
--- Another stone, strength or darkness picked (Settings/Textures.lua).
-function ns.RenderBars()
-	drawTitle()
-	for _, b in ipairs(bars) do
-		drawBar(b)
-	end
 end

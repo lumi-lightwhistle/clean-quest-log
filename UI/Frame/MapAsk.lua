@@ -1,22 +1,20 @@
 -- Clean Quest Log: the map-icons question over the docked map (the user's plan and its prototype, 17 Dec 2026,
 -- docs/decisions/app.md "Map icons: the first-open question"; the logic, App/MapChoice.lua). The map box dimmed, "How
--- should quests show on your map?" and picture cards (UI/Frame/MapAskArt.lua): at the first log open with Questie,
--- two (Questie only, recommended; Blizzard only), with "Not now"; from Options > Map's "Choose again", three (Both
--- too), with "Cancel". A card picks; "Use <pick>" saves it. Over the docked map and the chain drawer (the window's
--- strata): a frame of UIParent's one strata higher at the window's scale (a child of the window never draws above the
--- window's strata: docs/agents/quirks.md), taking the map's clicks and wheel while it shows, shut with the window.
+-- should quests show on your map?" and two picture cards (UI/Frame/MapAskArt.lua) at the first log open with Questie:
+-- Questie only (recommended) and Blizzard only, with "Not now". A card picks; "Use <pick>" saves it (changed later in
+-- Settings > Map, which has both sets together too). Over the docked map and the chain drawer (the window's strata): a frame
+-- of UIParent's one strata higher at the window's scale (a child of the window never draws above the window's strata:
+-- docs/agents/quirks.md), taking the map's clicks and wheel while it shows, shut with the window.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local U = ns.U
 local F = ns.F
 
 local CARDS = {
-	questie = { name = "Questie only", desc = "Every objective, from Questie", warn = "Questie's icons on: all characters" },
-	bz = { name = "Blizzard only", desc = "The game's own pins and areas", warn = "Questie's icons off: all characters",
+	{ kind = "questie", name = "Questie only", desc = "Every objective, from Questie", warn = "Questie's icons on: all characters" },
+	{ kind = "bz", name = "Blizzard only", desc = "The game's own pins and areas", warn = "Questie's icons off: all characters",
 		hot = true },
-	both = { name = "Both", desc = "Both sets; pins can stack", warn = "Questie's icons on: all characters" },
 }
-local ORDER = { first = { "questie", "bz" }, again = { "questie", "bz", "both" } }
 local HELP = "Questie shows every objective; the game marks only some quests."
 
 local ask
@@ -39,8 +37,10 @@ local function pick(kind)
 	ask.sel = kind
 	for _, card in ipairs(ask.cards) do
 		rim(card)
+		if card.kind == kind then
+			ask.use.label:SetText("Use " .. card.name:GetText())
+		end
 	end
-	ask.use.label:SetText("Use " .. CARDS[kind].name)
 end
 
 local function makeCard(i)
@@ -109,7 +109,7 @@ local function build()
 	ask.help:SetPoint("TOP", ask.title, "BOTTOM", 0, -U(P.gap / 2))
 	ask.help:SetText(HELP)
 	ask.cards = {}
-	for i = 1, 3 do
+	for i in ipairs(CARDS) do
 		ask.cards[i] = makeCard(i)
 	end
 	ask.use = ns.RedButton(ask.col, P.btnW, P.btnH, "", P.btnFont)
@@ -121,6 +121,7 @@ local function build()
 	local later = CreateFrame("Button", nil, ask.col)
 	later.label = ns.Text(later, P.btnFont, C.askLater)
 	later.label:SetPoint("CENTER")
+	later.label:SetText("Not now")
 	later:SetHeight(U(P.btnH))
 	later:SetScript("OnClick", function()
 		ask:Hide()
@@ -142,68 +143,60 @@ local function build()
 end
 
 ----------------------------------------
--- Showing: the cards for the mode, laid out in a column centred on the map box
+-- Showing: the cards, laid out in a column centred on the map box
 ----------------------------------------
-local function layout(list)
+local function layout()
 	local P = L.mm.ask
-	local S = #list == 2 and P.card2 or P.card3
+	local S = P.card
 	local textH = P.rimOn + P.line + P.name + 2 * (P.line + P.desc)
 	local cardH = S.h + textH
-	local rowW = #list * S.w + (#list - 1) * P.cardGap
+	local rowW = #CARDS * S.w + (#CARDS - 1) * P.cardGap
 	local top = P.title + P.gap / 2 + P.help + P.gap + P.tagUp
 	local h = top + cardH + P.gap + P.btnH
-	ask.col:SetSize(U(math.max(rowW, 1)), U(h))
+	ask.col:SetSize(U(rowW), U(h))
 	ask.col:ClearAllPoints()
 	ask.col:SetPoint("CENTER", ask, "CENTER", 0, 0)
 	for i, card in ipairs(ask.cards) do
-		local kind = list[i]
-		card:SetShown(kind ~= nil)
-		if kind then
-			local c = CARDS[kind]
-			card.kind = kind
-			card:SetSize(U(S.w), U(cardH))
-			card:ClearAllPoints()
-			card:SetPoint("TOPLEFT", ask.col, "TOPLEFT", U((i - 1) * (S.w + P.cardGap)), -U(top))
-			card.art:SetSize(U(S.w), U(S.h))
-			card.name:SetText(c.name)
-			card.desc:SetText(c.desc)
-			card.warn:SetText(c.warn)
-			local w = c.hot and C.askWarn or C.askDesc
-			card.warn:SetTextColor(w[1], w[2], w[3], 1)
-			for _, fs in ipairs({ card.name, card.desc, card.warn }) do
-				fs:SetWidth(U(S.w))
-			end
+		local c = CARDS[i]
+		card.kind = c.kind
+		card:SetSize(U(S.w), U(cardH))
+		card:ClearAllPoints()
+		card:SetPoint("TOPLEFT", ask.col, "TOPLEFT", U((i - 1) * (S.w + P.cardGap)), -U(top))
+		card.art:SetSize(U(S.w), U(S.h))
+		card.name:SetText(c.name)
+		card.desc:SetText(c.desc)
+		card.warn:SetText(c.warn)
+		local w = c.hot and C.askWarn or C.askDesc
+		card.warn:SetTextColor(w[1], w[2], w[3], 1)
+		for _, fs in ipairs({ card.name, card.desc, card.warn }) do
+			fs:SetWidth(U(S.w))
 		end
 	end
 	ask.use:ClearAllPoints()
 	ask.use:SetPoint("BOTTOMRIGHT", ask.col, "BOTTOM", -U(P.btnGap / 2), 0)
 	ask.later:ClearAllPoints()
 	ask.later:SetPoint("BOTTOMLEFT", ask.col, "BOTTOM", U(P.btnGap / 2), 0)
-	ask.later.label:SetText(ask.mode == "again" and "Cancel" or "Not now")
 	ask.later:SetWidth(ask.later.label:GetStringWidth() + U(2 * P.btnGap))
 end
 
--- Shows the question: "first" (two cards, Not now) or "again" (three, Cancel; the account's pick picked).
-function ns.ShowMapAsk(mode)
+-- Shows the question, Questie only picked.
+function ns.ShowMapAsk()
 	if not (ns.frame and ns.frame:IsShown()) then
 		return false
 	end
 	if not ask then
 		build()
 	end
-	ask.mode = mode
-	local list = ORDER[mode] or ORDER.first
 	ask:SetScale(ns.frame:GetScale())
 	ns.PlaceBox(ask, ns.frame, L.mmBox.map)
-	layout(list)
-	for i, kind in ipairs(list) do
-		ns.MapAskArt.Draw(ask.cards[i], kind, mode == "again" and "again" or "first")
+	layout()
+	for _, card in ipairs(ask.cards) do
+		ns.MapAskArt.Draw(card, card.kind)
 	end
-	local cur = mode == "again" and ns.MapChoice()
-	pick(cur or "questie")
+	pick("questie")
 	ask:Show()
-	for i = 1, #list do
-		ns.MapAskArt.Ring(ask.cards[i])
+	for _, card in ipairs(ask.cards) do
+		ns.MapAskArt.Ring(card)
 	end
 	return true
 end

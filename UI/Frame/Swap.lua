@@ -58,6 +58,7 @@ function ns.SwapBack()
 		return
 	end
 	ns.S.swapOpen = false
+	ns.ShowExample(nil)
 	ns.ShutChainWithPage()
 	ns.DropSearch() -- one a click left as the page still came (below)
 	relayout()
@@ -75,6 +76,26 @@ function ns.ShutSwapWithWindow()
 	if L.SetSwap("list") then -- the two views share their boxes: only what shows changes
 		ns.PlaceSwap()
 	end
+end
+
+-- The page (true) or the list, its tab and whether the quest list is hidden, at once and with no sound: the settings window's
+-- pages (UI/Options/OptionsShow.lua). Drawn while the window shows, unless it is the `same` as there is.
+function ns.ShowView(page, tab, hidden, same)
+	ns.S.swapOpen = page
+	ns.SetMapTab(tab)
+	if not ns.frame:IsShown() then
+		ns.ShutSwapWithWindow() -- it reopens on the list
+		ns.SetListHidden(hidden, true) -- or without it, if it was hidden before the settings or Edit mode
+		return
+	elseif same then
+		return
+	end
+	ns.SwapStill(function()
+		if not ns.SetListHidden(hidden, true) then
+			L.SetSwap(ns.SwapView())
+		end
+		ns.Relayout()
+	end)
 end
 
 -- A pick (a list click, OpenQuest, the row menu): selects the quest and opens its page, in one draw; the
@@ -217,7 +238,7 @@ local function placeBack(b)
 end
 
 -- The list and the page for the laid-out view (L.mmBox.swap). Nothing else changes while the view stays; Back and its
--- bar follow the list's side (Options: List side) while the page shows. The quest list hidden (L.mmBox.hidden, round
+-- bar follow the list's side (Settings: Quest list side) while the page shows. The quest list hidden (L.mmBox.hidden, round
 -- 40): the panel's list, page, bar and header row hide; shown again, the laid-out view shows as if built.
 function ns.PlaceSwap()
 	local view = L.mmBox and L.mmBox.swap

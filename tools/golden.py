@@ -9,7 +9,7 @@ Usage: python tools/golden.py [name ...]            compare today's code with th
                                                     two dumps (creation numbers shift when one is added or removed),
                                                     then only objects removed, added or changed are listed. For a
                                                     named rebaseline: its list may hold nothing but the named objects
-       python tools/golden.py --list                the names: the 10 states, then "dispatch"
+       python tools/golden.py --list                the names: the 9 states, then "dispatch"
        python tools/golden.py --stored [REV [REV2]] the stored frame trees by object, as --remap lists them, against
                                                     REV (default HEAD), or REV against REV2: to review a baseline
                                                     after --update (or a past commit's); git only, no Lua. A file

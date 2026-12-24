@@ -140,13 +140,6 @@ function K.SetTotal(v, total, air)
 	v.total, v.air = total, air
 	v.content:SetHeight(U(max(total, 1)))
 	v.set(v.off())
-	K.PlaceFoot()
-end
-
--- The art at the panel's foot: on the final reward's bar, quieter with the view's rows over it (UI/Frame/FootArt.lua).
-function K.PlaceFoot()
-	local v = K.OnRewards() and gains or steps
-	ns.SetFoot("chain", L.wing.w, L.wing.h, topY() + v.total - v.air, F.trayLift or 0)
 end
 
 ----------------------------------------

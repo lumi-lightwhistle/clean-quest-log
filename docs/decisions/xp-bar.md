@@ -80,8 +80,8 @@ its ghost fill, the green dashes, the "(+N XP)" in the centre text, the tooltip'
   more than 1.4 x the shorter part; none with no ready XP. Green when levelling (it fades blue into lime).
 - Shimmer: the "glass top light" only, still: white, added, .20 fading to nothing over 4 screen px a pixel under the
   fill's top, over the whole fill. Nothing on the bar moves (the user's no-unseen-animation rule).
-- Dividers: both offered, a setting (db.xpDividers, the cog's Look > "XP bar dividers"): "Bronze posts" (the D4
-  posts) or "Hairlines" (the default since 23 Dec, `settings.md`; a dark .55 and a light .07 screen pixel per segment, over the fill's rows).
+- Dividers: hairlines, a dark .55 and a light .07 screen pixel per segment, over the fill's rows ("Bronze posts", the D4
+  posts, was a choice until round 66: `settings.md`).
 - Centre text on hover: just the numbers ("13,354 / 21,300"). The cap's "Maximum level" and the level 60 stone stay.
 - The Spark idea is dropped (its switch, textures, colours, layout key; a saved `spark` is ignored): 13 ideas now.
   `UI/Footer/XPDash.lua`, `xp_dash.tga` and `xp_glint.tga` are deleted (`ns.XPPixel` moved to `XPBar.lua`).

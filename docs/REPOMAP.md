@@ -9,31 +9,33 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 ## The add-on (`CleanQuestLog.toc` order)
 
 - **Core**: `docs/map/core.md` - Core.lua, State.lua, Type.lua, Layout.lua, Widths.lua, Colors.lua, ColorsRewards.lua, ColorsList.lua, Widgets.lua, Scroll.lua,
-  Rules.lua, Oklab.lua, LookRules.lua, LookColors.lua, TextureRules.lua, Paint.lua, QuestColors.lua, ButtonArt.lua
-- **Core/Layout**: `docs/map/core-layout.md` - Rewards.lua, List.lua, Drawer.lua, MapMode.lua, MapLooks.lua, Settings.lua, Textures.lua, PageMap.lua,
-  OpenZone.lua
-- **Settings**: `docs/map/settings.md` - Settings.lua, MapChoice.lua, Looks.lua, Textures.lua, Sorting.lua, Ideas.lua
+  Rules.lua, Oklab.lua, LookRules.lua, LookColors.lua, OwnColors.lua, TextureRules.lua, Paint.lua, QuestColors.lua, ButtonArt.lua
+- **Core/Layout**: `docs/map/core-layout.md` - Rewards.lua, List.lua, Drawer.lua, MapMode.lua, MapLooks.lua, Settings.lua, Edit.lua, Textures.lua, PageMap.lua,
+  OpenZone.lua, ListSize.lua
+- **Settings**: `docs/map/settings.md` - Picks.lua, Settings.lua, MapChoice.lua, Looks.lua, Textures.lua, Sorting.lua, ListSize.lua
 - **Data**: `docs/map/data.md` - Snapshot.lua, SnapshotLive.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua,
   Party.lua, QuestActions.lua
-- **UI/Frame**: `docs/map/ui-frame-1.md`, `docs/map/ui-frame-2.md`, `docs/map/ui-frame-3.md` - Window.lua, SurfaceArt.lua, FootArt.lua, BarArt.lua, Surface.lua,
-  Round.lua, PartyPill.lua, Groove.lua, ChainArt.lua, ChainBand.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, Mode.lua, MapPath.lua, Swap.lua,
-  SwapBar.lua, SwapPress.lua, SwapMotion.lua, MapChain.lua, MapArt.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua,
-  MapDockSolid.lua, MapMarks.lua, MapDim.lua, MapClick.lua, MapShade.lua, MapRings.lua, MapLightParts.lua, MapSight.lua, MapLamp.lua, MapLight.lua, MapGo.lua,
-  MapSmall.lua, MapBack.lua, MapAskArt.lua, MapAsk.lua
+- **UI/Frame**: `docs/map/ui-frame-1.md`, `docs/map/ui-frame-2.md`, `docs/map/ui-frame-3.md` - Window.lua, SurfaceArt.lua, BarArt.lua, Surface.lua, Round.lua,
+  PartyPill.lua, Groove.lua, ChainArt.lua, ChainBand.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, Mode.lua, MapPath.lua, Swap.lua, SwapBar.lua,
+  SwapPress.lua, SwapMotion.lua, MapChain.lua, MapArt.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua, MapDockSolid.lua,
+  MapMarks.lua, MapDim.lua, MapClick.lua, MapShade.lua, MapRings.lua, MapLightParts.lua, MapSight.lua, MapLamp.lua, MapLight.lua, MapGo.lua, MapSmall.lua,
+  MapBack.lua, MapAskArt.lua, MapAsk.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, HeadBox.lua, Search.lua, Toolbar.lua
-- **UI/List**: `docs/map/ui-list-1.md`, `docs/map/ui-list-2.md` - ListRules.lua, SortRules.lua, ListPane.lua, ListRows.lua, RowArt.lua, HeadRules.lua,
-  HeadPlace.lua, HeadMap.lua, HereArt.lua, HereMap.lua, OpenZone.lua, ListHere.lua, ListSort.lua, SortPanel.lua, RowInput.lua, RowFocus.lua, RowParty.lua,
-  Selection.lua, RowMenu.lua
+- **UI/List**: `docs/map/ui-list-1.md`, `docs/map/ui-list-2.md` - ListRules.lua, SortRules.lua, ListPane.lua, ListPeek.lua, ListRows.lua, RowArt.lua,
+  HeadRules.lua, HeadPlace.lua, HeadMap.lua, HereArt.lua, HereMap.lua, OpenZone.lua, ListHere.lua, ListSort.lua, SortPanel.lua, RowInput.lua, RowFocus.lua,
+  RowParty.lua, Selection.lua, RowMenu.lua
 - **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageGoals.lua, PageLinks.lua, PageLamp.lua, PageChain.lua,
-  PageStep.lua, PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua, PageInk.lua, PageMap.lua, ReadAloud.lua
+  PageStep.lua, PageExample.lua, PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua, PageInk.lua, PageMap.lua, ReadAloud.lua
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua
 - **UI/Drawer/Pane**: `docs/map/ui-drawer-pane.md` - DrawerFrame.lua, DrawerHead.lua, DrawerScroll.lua, DrawerSlide.lua, DrawerRules.lua
 - **UI/Drawer/Panel**: `docs/map/ui-drawer-panel.md` - OverviewRules.lua, GainRules.lua, TabKit.lua, TrayLists.lua, Tray.lua
 - **UI/Drawer/Map**: `docs/map/ui-drawer-map.md` - MapRules.lua, LightRules.lua, RingRules.lua, PlaceRules.lua
 - **UI/Drawer/Chain**: `docs/map/ui-drawer-chain.md` - ChainBar.lua, ChainHeads.lua, ChainFold.lua, ChainRows.lua, ChainRender.lua
 - **UI/Popups**: `docs/map/ui-popups.md` - Abandon.lua
-- **UI/Options**: `docs/map/ui-options.md` - OptionsKit.lua, OptionsControls.lua, OptionsMapIcons.lua, OptionsLooks.lua, OptionsColours.lua, OptionsTexture.lua,
-  OptionsLogPlan.lua, OptionsTextures.lua, OptionsPages.lua, OptionsDock.lua, OptionsBars.lua, OptionsWindow.lua
+- **UI/Options**: `docs/map/ui-options.md` - OptionsKit.lua, OptionsControls.lua, OptionsShow.lua, ThemeCorner.lua, ThemeKeep.lua, PageTheme.lua, ListTiles.lua,
+  PageList.lua, OptionsPages.lua, OptionsWindow.lua
+- **UI/Edit**: `docs/map/ui-edit.md` - EditParts.lua, EditMarks.lua, EditColors.lua, EditBox.lua, EditBoxes.lua, EditAll.lua, EditCard.lua, EditMode.lua,
+  EditSwitch.lua
 - **App**: `docs/map/app.md` - Lifecycle.lua, Keys.lua, Redirect.lua, Boot.lua, MapChoice.lua, Check.lua
 
 ## Tests

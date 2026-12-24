@@ -1,11 +1,11 @@
 {
  "Login: load files + build every frame": {
-  "widget": 7248,
-  "api": 175,
-  "raised": "23 Dec 2026: round 60 (docs/decisions/header.md): All and Ready, the search's field and the three square buttons are drawn in the pin's rounded pieces"
+  "widget": 8608,
+  "api": 174,
+  "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 4883,
+  "widget": 4404,
   "api": 516,
   "raised": "23 Dec 2026: the quest chain's new look (round 49, docs/decisions/chain-panel.md): the header's picture and bar, the panel's two halves and place headings are drawn in pieces"
  },
@@ -30,7 +30,7 @@
   "api": 0
  },
  "Open the window (L), first time": {
-  "widget": 915,
+  "widget": 914,
   "api": 304,
   "raised": "21 Dec 2026: round 42 (21 Dec 2026): the chain line's raised plate fades as its pocket presses in, and the turn-in is laid word by word in the objective"
  },
@@ -57,13 +57,13 @@
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 1416,
-  "api": 162,
+  "widget": 1205,
+  "api": 136,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 1047,
-  "api": 61,
+  "widget": 872,
+  "api": 52,
   "raised": "23 Dec 2026: round 61 (docs/decisions/page-head.md): another page asks the game for its zone's map, once, for the slice behind its title"
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
@@ -87,7 +87,7 @@
   "api": 270
  },
  "GET_ITEM_INFO_RECEIVED, window open": {
-  "widget": 201,
+  "widget": 192,
   "api": 9,
   "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
  },
@@ -97,36 +97,36 @@
   "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
  },
  "Wheel one notch on the list (+0.25 s glide)": {
-  "widget": 197,
-  "api": 3,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "widget": 195,
+  "api": 7,
+  "raised": "23 Dec 2026: ready quests at the bottom by default (docs/decisions/settings.md): this one spot of the list brings another row into view; over 28 notches the same (3715 widget calls against 3716)"
  },
  "Wheel one notch on the page (+0.25 s glide)": {
   "widget": 24,
   "api": 0
  },
  "Search: type 'the' (3 keystrokes)": {
-  "widget": 2197,
+  "widget": 2032,
   "api": 32,
   "raised": "23 Dec 2026: a dungeon's heading draws its painting; the stub's log had no heading with art before (round 46)"
  },
  "Search: clear": {
-  "widget": 487,
-  "api": 6,
-  "raised": "21 Dec 2026: the list down to the footer with no quest open (round 39): 26 rows drawn, not 24"
+  "widget": 572,
+  "api": 5,
+  "raised": "24 Dec 2026: 24 Dec 2026: the user's own settings the defaults: with zones first other quests of the made-up log are in view as the search clears; typing it is 189 calls less, all actions together 3% less"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 1281,
+  "widget": 1264,
   "api": 51,
-  "raised": "24 Dec 2026: round 65 (docs/decisions/page-links.md): a page with a link measures its words once more, to choose its line breaks together"
+  "raised": "23 Dec 2026: round 61 (docs/decisions/page-head.md): another page asks the game for its zone's map, once, for the slice behind its title"
  },
  "Chain: shut it (the page's line, the menu)": {
-  "widget": 393,
+  "widget": 365,
   "api": 25,
-  "raised": "24 Dec 2026: round 65 (docs/decisions/page-links.md): a page with a link measures its words once more, to choose its line breaks together"
+  "raised": "23 Dec 2026: round 61 (docs/decisions/page-head.md): another page asks the game for its zone's map, once, for the slice behind its title"
  },
  "Chain: open it (the page's line, the menu)": {
-  "widget": 501,
+  "widget": 494,
   "api": 20,
   "raised": "23 Dec 2026: the quest chain's new look (round 49, docs/decisions/chain-panel.md): the header's picture and bar, the panel's two halves and place headings are drawn in pieces"
  },
@@ -135,12 +135,12 @@
   "api": 0
  },
  "Relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 582,
+  "widget": 576,
   "api": 20,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Relayout 10 times (10 frames)": {
-  "widget": 5820,
+  "widget": 5760,
   "api": 200,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
@@ -154,33 +154,34 @@
   "api": 0
  },
  "Open the settings window, first time": {
-  "widget": 1123,
-  "api": 36,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "widget": 1579,
+  "api": 43,
+  "raised": "23 Dec 2026: round 66 (docs/decisions/settings.md): the new settings window; the log beside it shows what a page is about, and the player's own view again after; a zone newly in view gets its ground made"
  },
  "Close the settings window": {
-  "widget": 14,
+  "widget": 12,
   "api": 0,
   "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Open the settings window again": {
-  "widget": 125,
-  "api": 1,
+  "widget": 84,
+  "api": 0,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
- "Settings: the Quest page, first visit": {
-  "widget": 390,
-  "api": 13
+ "Settings: the Quest list, first visit": {
+  "widget": 4677,
+  "api": 123,
+  "raised": "24 Dec 2026: nine backgrounds in place of three, each picture named, two tabs (round 67, docs/decisions/panel-texture.md)"
  },
- "Settings: the Quest page again": {
-  "widget": 76,
-  "api": 1,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+ "Settings: the Quest list again": {
+  "widget": 807,
+  "api": 13,
+  "raised": "24 Dec 2026: nine backgrounds in place of three, each picture named, two tabs (round 67, docs/decisions/panel-texture.md)"
  },
  "Close the settings window again": {
-  "widget": 17,
-  "api": 0,
-  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
+  "widget": 695,
+  "api": 24,
+  "raised": "23 Dec 2026: round 66 (docs/decisions/settings.md): the new settings window; the log beside it shows what a page is about, and the player's own view again after; a zone newly in view gets its ground made"
  },
  "Close the window (end)": {
   "widget": 25,
@@ -188,7 +189,7 @@
   "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "OpenQuest from the closed window (another quest)": {
-  "widget": 787,
+  "widget": 732,
   "api": 28,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
@@ -198,39 +199,39 @@
   "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Map: login": {
-  "widget": 7268,
+  "widget": 8810,
   "api": 180,
-  "raised": "23 Dec 2026: round 60 (docs/decisions/header.md): All and Ready, the search's field and the three square buttons are drawn in the pin's rounded pieces"
+  "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Map: warm-up after login": {
-  "widget": 4879,
+  "widget": 4400,
   "api": 513,
   "raised": "23 Dec 2026: the quest chain's new look (round 49, docs/decisions/chain-panel.md): the header's picture and bar, the panel's two halves and place headings are drawn in pieces"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
-  "widget": 1213,
+  "widget": 1212,
   "api": 57,
   "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: idle 1 s, map docked": {
-  "widget": 317,
+  "widget": 337,
   "api": 67,
-  "raised": "22 Dec 2026: round 44 part 4: each frame asks whether the pointer is on the path over the docked map (docs/decisions/header.md)"
+  "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Map: select another quest (the map follows)": {
-  "widget": 1409,
-  "api": 165,
+  "widget": 1200,
+  "api": 139,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 290,
+  "widget": 287,
   "api": 9,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: close the window": {
-  "widget": 40,
+  "widget": 45,
   "api": 3,
-  "raised": "22 Dec 2026: round 44 part 4: each menu's click area on the docked map's path given back, once per close (docs/decisions/header.md)"
+  "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Map: open again (the map docks again)": {
   "widget": 713,
@@ -238,8 +239,8 @@
   "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1892,
-  "api": 98,
+  "widget": 1672,
+  "api": 92,
   "raised": "23 Dec 2026: round 60 (docs/decisions/header.md): All and Ready, the search's field and the three square buttons are drawn in the pin's rounded pieces"
  }
 }

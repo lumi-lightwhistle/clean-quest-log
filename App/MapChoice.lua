@@ -1,6 +1,6 @@
 -- Clean Quest Log: the map-icons choice (the user's plan, 17 Dec 2026; docs/decisions/app.md "Map icons: the
 -- first-open question"): which quest icons the docked map shows, Questie's, the game's or both. Asked once, at the
--- first log open with Questie loaded (UI/Frame/MapAsk.lua), or again from Options > Map. A pick sets three things:
+-- first log open with Questie loaded (UI/Frame/MapAsk.lua); changed in Settings > Map. A pick sets three things:
 -- CQL's own quest areas (mapAreas), Questie's map icons (one switch in its shared profile: every character) and this
 -- character's Quest Objectives (the game's questPOI CVar, saved per character). Every other character applies the
 -- account's newest pick to its own Quest Objectives once, at its next login; a character whose player changed Quest
@@ -159,7 +159,7 @@ function MC.OnShow()
 	end
 	C_Timer.After(MC.DELAY, function()
 		if MC.ShouldAsk() and not ns.MapAskShown() then
-			ns.ShowMapAsk("first")
+			ns.ShowMapAsk()
 		end
 	end)
 end
@@ -192,12 +192,17 @@ ns.On("PLAYER_LOGIN", function()
 	start()
 end)
 
--- True when this character's Quest Objectives differ from the account's pick (Options > Map's note); not while our
--- write waits for the map to shut.
-function MC.CharDiffers()
-	local c = ns.MapChoice()
-	local v = GetCVar("questPOI")
-	return c ~= nil and not MC.pending and v ~= nil and v ~= MC.POI[c]
+-- What this character's map really shows (Settings > Map lights it): "questie", "bz" or "both", nil for neither; the pick
+-- while its write waits.
+function MC.Shown()
+	if MC.pending then
+		return ns.MapChoice()
+	end
+	local ours, game = MC.QuestieIcons(), GetCVar("questPOI") == "1"
+	if ours then
+		return game and "both" or "questie"
+	end
+	return game and "bz" or nil
 end
 
 ----------------------------------------

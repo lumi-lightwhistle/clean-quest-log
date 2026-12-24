@@ -33,7 +33,7 @@ end
 
 function ns.BuildLock()
 	local f = ns.frame
-	local lock = ns.RedSquare(f, L.lock, "GlyphLock")
+	local lock = CreateFrame("Button", nil, f)
 	F.lock = lock
 	ns.PlaceBox(lock, f, L.lock)
 	lock:SetScript("OnEnter", lockTip)
@@ -41,6 +41,7 @@ function ns.BuildLock()
 	lock:SetScript("OnClick", function()
 		ns.SetUnlocked(not ns.Unlocked())
 	end)
+	ns.HeadBox.TitleButton(lock, "GlyphLock", L.lock.glyph)
 	f:HookScript("OnHide", function()
 		ns.SetUnlocked(false) -- shut whenever the window opens again
 	end)

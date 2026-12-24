@@ -573,19 +573,9 @@ T.test("a guarded driver whose stop fails too: both kept, its OnUpdate gone, not
 	T.eq(#ns.errors, 2)
 end)
 
--- The game sets a scroll frame's child at its top-left; the stub leaves it where it was put (as test_options).
-local function placeChild(region)
-	local f = region
-	while f:GetParent():GetObjectType() ~= "ScrollFrame" do
-		f = f:GetParent()
-	end
-	f:SetPoint("TOPLEFT", f:GetParent(), "TOPLEFT", 0, 0)
-end
-
 T.test("a settings slider's drag failing at the press: kept, the press unharmed, the drag let go", function()
 	local ns = open()
-	local track = T.Setting(ns, "Quest spacing").track
-	placeChild(track)
+	local track = T.Setting(ns, "Gap between quests")
 	WOW.cursorX = (track:GetLeft() + 0.5 * track:GetWidth()) * track:GetEffectiveScale()
 	once(_G, "GetCursorPosition", "slider probe")
 	WOW.RunScript(track, "OnMouseDown", "LeftButton")

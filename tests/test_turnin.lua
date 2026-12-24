@@ -142,27 +142,22 @@ T.test("where the words name the turn-in: the whole name, any case; else a line 
 end)
 
 T.test("a turn-in the words don't name: a line of its own under them, a paragraph's gap down, from the left edge", function()
-	for _, cap in ipairs({ true, false }) do
-		local ns = open(6184, { prep = function(F)
-			F.npcs[12425].name = "Rhylin Stonethorn"
-		end })
-		ns.SetIdea("dropcap", cap)
-		local P, L, lh = ns.F.pageBlocks, ns.Layout, ns.Type.adv.reading
-		T.eq(P.cap:IsShown(), cap)
-		T.eq(read(ns), WOW.quests[6184].obj .. " / Turn in to Rhylin Stonethorn.")
-		local b = blocks(ns).objective
-		local words = cap and 2 + P.capRest:GetNumLines() or P.objective:GetNumLines()
-		T.near(b.h, words * lh + L.block.para.mb + lh, TOL, "the words' lines, the gap, one line")
-		local wt = select(2, WOW.AbsRect(ns.F.pageContent))
-		local l, t = WOW.AbsRect(P.turnin)
-		T.near(wt - t, b.top + b.h - lh + (lh - ns.Type.reading) / 2, TOL, "its line the block's last")
-		T.near(l, (WOW.AbsRect(P.title)), TOL, "from the page's left edge")
-		T.eq(P.metaBtn.fs, P.turnin, "the link on it")
-		T.eq(placed(ns), 1)
-		WOW.quests[6184].obj = "Speak with Rhylin Stonethorn."
-		ns.RenderPage(true)
-		T.eq(P.turnin:IsShown(), false, "none where the words name them")
-	end
+	local ns = open(6184, { prep = function(F)
+		F.npcs[12425].name = "Rhylin Stonethorn"
+	end })
+	local P, L, lh = ns.F.pageBlocks, ns.Layout, ns.Type.adv.reading
+	T.eq(read(ns), WOW.quests[6184].obj .. " / Turn in to Rhylin Stonethorn.")
+	local b = blocks(ns).objective
+	T.near(b.h, (2 + P.capRest:GetNumLines()) * lh + L.block.para.mb + lh, TOL, "the words' lines, the gap, one line")
+	local wt = select(2, WOW.AbsRect(ns.F.pageContent))
+	local l, t = WOW.AbsRect(P.turnin)
+	T.near(wt - t, b.top + b.h - lh + (lh - ns.Type.reading) / 2, TOL, "its line the block's last")
+	T.near(l, (WOW.AbsRect(P.title)), TOL, "from the page's left edge")
+	T.eq(P.metaBtn.fs, P.turnin, "the link on it")
+	T.eq(placed(ns), 1)
+	WOW.quests[6184].obj = "Speak with Rhylin Stonethorn."
+	ns.RenderPage(true)
+	T.eq(P.turnin:IsShown(), false, "none where the words name them")
 end)
 
 T.test("the name whole on one line, however long", function()
@@ -185,13 +180,9 @@ T.test("a name that doesn't fit beside its words takes the word before it along:
 	local ns = open(6184, { prep = function()
 		WOW.quests[6184].obj = "Take every last one of the sealed letters to Flint Shadowmore."
 	end })
-	local P = ns.F.pageBlocks
-	for _, cap in ipairs({ true, false }) do
-		ns.SetIdea("dropcap", cap)
-		T.eq(read(ns), WOW.quests[6184].obj)
-		T.ok(P.metaBtn.raw:find("%S \1Flint Shadowmore"), "words before it on its line")
-		T.eq(placed(ns), cap and 1 or 2, "the second line")
-	end
+	T.eq(read(ns), WOW.quests[6184].obj)
+	T.ok(ns.F.pageBlocks.metaBtn.raw:find("%S \1Flint Shadowmore"), "words before it on its line")
+	T.eq(placed(ns), 1)
 end)
 
 -- Logic.EvenLines on words given by their widths, a space 1 wide.

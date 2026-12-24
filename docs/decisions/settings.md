@@ -1,83 +1,77 @@
 # Decisions: settings
 
-The settings window and the cog menu, word for word: what the cog offers, the ideas, and the settings window's pages
-and build limits.
+The settings window, word for word: what it offers, how it shows it, everyone's first settings. Older windows (the cog menu,
+the pages docked beside the log) are in `docs/history/decisions-archive.md`.
 
 ## Open deviations (BUILD-NOTES: reported, not "fixed")
 - **Untested risk:** another session's review found that `MenuUtil.CreateContextMenu` taints gamepad-mode state in
   CleanQuestTracker; our cog menu uses the same call. Not tried here with the gamepad UI on.
 
-## The cog menu: step XP switch, idea groups gone (13 Dec 2026; the user, via the top session)
-- "Make an option in the option dropdown for showing and hiding the quest XP against each item in the quest chain
-  list." Built as "Show quest XP on each step" under Quest chain (`db.chainXP`, `ns.ChainXP` / `ns.SetChainXP`), on
-  by default; off, a row draws no XP icon or number and its title takes their room, as a completed step's does.
-- "Remove all of those options [Inside the window, Frame and headers]. The only ones I want to keep are quest list,
-  quest chain, and frame." The two idea groups and "Turn all on" left the menu. The 16 ideas and `db.ideas` stay:
-  each keeps its saved switch (all on by default and in the user's save of 13 Dec), still settable with
-  `ns.SetIdea` / `ns.SetAllIdeas` from `/run`.
+## Fewer settings, shown on the log (round 66, 23 Dec 2026)
+The user asked for mocks "regarding settings": some removed, the others polished; of the colours page, "This doesn't really
+sell the theme very much". Textures only where they matter (zone headings, the quest list, the opened zone, the foot of the
+list, the reward choice box): "Everything else can go". Page: https://claude.ai/artifact/CgtK4w2drEkSdmsY7RpqWt. Their word on
+the recommended versions: "Build recommended". 69 settings on ten pages became 35 on six; 33 since the list footer and its strength
+went (24 Dec, `panel-texture.md`).
 
-## The settings window (15 Dec 2026)
-Supersedes "No settings window in v1" (decisions 3 and the v1 limits above): the cog opens a settings window.
-Mock: `CQL-session-prompts/37-settings-window/` (artifact "Clean Quest Log settings"). The user, on four takes A-D:
-"No, that's not what I was wanting", asking for CQT's settings style with "a window section where it's got general,
-animation, and Sounds" and parts "map, quest list, quest page, XP bar, and then maybe a separate section entirely
-for the quest chain", toggles "as we do in the clean quest tracker one", the XP bar "turn offable. And then it
-disappears, and the rest of the quest log fills the space", and quest spacing "within reason and it starts off at
-the default". On the one mock in CQT's style: "Build it".
-Built (`UI/Options/`, sizes `Core/Layout/Settings.lua`, colours `C.opt` / `C.optA`): docked 6 right of the log (left
-when there is no room), as tall as it, made on first use; side nav WINDOW (General, Animation, Sounds) and PARTS (Map,
-Quest list, Quest page, XP bar, Quest chain), section links under the open page ("Show sections"); every cog setting
-carried over in plain words; pointing at a row lights the part of the log it changes, with its name. New settings,
-each defaulting to today's behaviour (nothing moves until picked): Scale 80-120 % (`db.scale`), Glides smooth / quick / off
-(`db.glide`), the log's open/close sounds and the focus clicks (`db.soundWindow`, `db.soundFocus`), Show the XP bar
-(`db.xpShow`; off: the footer band goes and the window is 13.4 shorter, the panes unchanged), Quest spacing 0-6
-units over the row's 18 (`db.listGap`). Reset to defaults asks once ("Click again to reset"). One Esc still shuts
-the log and the settings together (`ns.Stack`). The old cog menu (`ns.OpenIdeaMenu`) stays in the code and its tests.
-My calls: the window's opacity 0.98 as CQT's (the tracker shows faintly through); the Quest chain page's rows greyed
-with a notice when Questie isn't loaded; With chain greyed in Rewards style without Questie.
-Then, the same day (relayed): "can you just remove that? Can you remove that option in its entirety? The only
-animation we want to have in there is opening and going back for the quest. So the selections are none, fade, and
-slide." Glides (`db.glide`) is gone, dropped at load; every glide is today's smooth one. The Animation page holds only
-Opening and going back: None / Fade / Slide.
-- The settings window's round (from notes): the user turned down the four takes ("I didn't ask for any other
-  variants."): one design only, with Clean Quest Tracker's own settings window as the baseline ("100 times better",
-  as the notes quote it); one Codex code review, at the very end of the build.
-- The settings window's build limits, which later changes keep (from notes): the window is made on first use, so the
-  goldens don't change; files under 16 KB, new sizes in `Core/Layout/Settings.lua`; Esc through `ns.Stack`;
-  `ns.OpenIdeaMenu` and `ns.BuildIdeaMenu` stay (the tests use them); new saved keys validated in
-  `Settings/Settings.lua`; the picks recorded here.
+| Page | Settings |
+|---|---|
+| General | Quest list side, Window scale, Show XP bar, Quest page animation (None, Fade, Slide), two sounds |
+| Theme | ten themes; Customise the worn one: Quest names, Completed, Buttons |
+| Quest list | Background, Zone headings, Inside a zone; Size and spacing (seven sizes); Current zone (Normal order, At the top, Pinned to the top) |
+| Quest page | Reward choice box, Show reputation medallion |
+| Quest chain | Auto-open chains, Chain position, Step details, Steps with details |
+| Map | Quest icons and areas, Dim other quests |
 
-## Under the list removed (17 Dec 2026)
-The user, via the top session: General > "Opening a quest" had two choices, "Under the list" (the list over the page,
-a grip between; the default) and "In its place" (Swap: the page takes the list's place, Back returns). "Remove
-everything to do with Under the list ... In its place becomes the only behaviour."
-Built: the row is gone from the settings window; a quest always opens in the list's place (`UI/Frame/Swap.lua`), so
-the list and the page share the whole panel. Gone with it: `db.mapSel` and the list's share `db.mapSplit` (both
-dropped at load, `Settings/Settings.lua` migrate), `ns.MapSel` / `ns.SetMapSel`, `ns.MapSplit` / `ns.SaveMapSplit`,
-the grip (`UI/Frame/MapGrip.lua`, `F.mmGrip`, `L.mm.grip`, `L.SplitHeight` / `SplitLimits` / `SplitRoom` /
-`SetSplit` / `ValidSplit`, `Media/GripRod.tga` and its source art) and their tests. Opening and going back (Animation)
-is never greyed now; Page turn (Sounds) is greyed only while that is None. The window opens on the list; the saved
-quest stays picked and opens with a click.
+- **The window** opens exactly over the map, so the list or the page beside it shows each change. Quest chain and Map are about
+  what the map's room holds, which the settings would cover, so there it drops to a low strip at the map's foot. One Esc shuts
+  it with the log.
+- **Pointing at a choice tries it on the log**, nothing saved; leaving puts it back; a click keeps it. Not tried: what would move
+  the window or needs a click (Quest list side, Window scale, switches, Quest page animation, the map's icons).
+- **The log shows what a page is about**: Quest list the list, Quest page an example quest with everything a quest can give,
+  Quest chain a quest that has one, Map the map with no chain over it. The player's own view comes back after. At a setting of the list's ground, zones fold so it
+  can be seen; at one of its sizes, a zone opens.
+- **Theme**: "In use" is beside the name; under it, it met the counts of a full log (seen in game).
+  Each theme is a real corner of the window ("I like your recommended at the moment with the real corners"). What is changed in a theme ("80% of iron") is kept with that theme;
+  "Back to defaults" clears it (`colours.md`, "Save colours"). My mix and a colour of your own are gone: an old mix loads as the theme it began as, with what
+  of it can still be changed.
+- **Quest list**: two darknesses, the list's ground and the opened zone's, so few quests on bare stone look right (Background 25,
+  Opened zone 50; a soft shadow under a short list). Headings and quests have their own words and spacing ("And include its own
+  series of spacing and capabilities"); Compact, Standard and Roomy set all seven at once.
+- **Gone, as they were by default:** the textures of the chain, the title bar and the paths (fixed: `Logic.TEX_FIXED`), the foot's
+  finishes and colours, XP on each step, the XP bar's bronze dividers, the drop cap's switch, the sound switches but two, "Show
+  sections".
+- An older save is carried over once (`db.schema` 3, `simplify` in `Settings/Settings.lua`).
+- Built: `Settings/Picks.lua` (tried, kept), `ListSize.lua`; `UI/Options/`: `OptionsWindow`, `OptionsPages`, `PageTheme`
+  (`ThemeCorner`), `PageList` (`ListTiles`), `OptionsShow` (what the log shows), `OptionsKit`, `OptionsControls`;
+  `UI/Page/PageExample.lua`; `Core/Layout/ListSize.lua`. Suites options, optionsview, cover.
 
-## The settings review: 12 settings removed (17 Dec 2026)
-The user asked for every setting to be proved in game (on and off, zoomed) and judged: keep, remove (fixing the
-default) or merge. The review, one card per setting with its in-game crops:
-https://claude.ai/artifact/KZbnquCcfWhtYTyZL71b7j. The user's pick: "Use your calls", my 12 removals; the other 22 stay.
-- **Changed nothing on screen** (not one pixel in game: the panes and the border cover the stone): Warm stone, Light
-  from above (idea "Top light"), Dark edges. Gone with their code: the stone's tint and gradient, `Media/StoneEdges.tga`
-  and its source in `tools/make_art.py`, `C.warm`.
-- **Always on, the switch gone**: Gilded frame (the user: Gilded "should simply be the default and only frame"), Search,
-  Light the picked quest (Row light), Quest type icons, Ink rules, Burnt edges, Path line (Chain path).
-- **Pane edges** (Panel trim): only the page's four corner guards showed; they always show. Its gold rings round the
-  list and the page, hidden under the seams and the border, are gone (`ns.TrimRings`, `C.trim`).
-- **Page style** (`db.mapPage`): its "Blizzard" only turned the drop cap and the ink rules off. Gone; a save with
-  "Blizzard" keeps its plain first letter (Drop cap off) at load (`Settings/Settings.lua` migrate). Drop cap is never
-  greyed now.
-- `ns.IDEAS` keeps only Drop cap; old saved switches of the others are dropped at load. `ns.ApplyIdeas` and the frame,
-  list and page appliers went with them (`tools/names-removed.txt`).
-- Seen in the review, not changed: Mark the quest you point at showed nothing for three quests with Questie's areas
-  (Questie already marks them) and with Both; Both looked the same as Blizzard on the quest tried. That setting went on
-  23 Dec 2026, with what it switched (`map-light.md`, "The list lights nothing").
+## Quest list in two tabs (round 67, 24 Dec 2026)
+With nine backgrounds the page got tight; two layouts in one row or two were shown and turned down: "I don't know if it have to be so
+compact ... we could probably just move the slider to be like kind of grouped below each section ... make better use of the space while
+still showing the user exactly what it is they can choose". Then, of full-width sections (C) or two columns (D): "just go with C".
+- **Appearance** and **Size and order**, a tab each in the page's head; it always opens on Appearance.
+- Appearance: Background, Zone headings, Inside a zone, one under the other over the full width, **each slider under its own pictures**.
+- **Every picture has its name under it**, the picked one's lit. The backgrounds stand in threes under Neutral, Alliance and Horde, so
+  their names are short there (Lion, Side lion, Banner, Crest); each background picture is the whole list, small.
+- A grey line under Map strength: "At 0% the list's background shows there instead".
+- Edit mode's Background box shows the same nine in three named rows; More settings on quest and zone names opens Size and order.
+
+## The words (round 66, 23 Dec 2026)
+The user: "some settings aren't very intuitive ... on the quest chain bit ... where it opens under each step and show it on ...
+do a review of copy throughout the settings pages ... using proper terminology ... making them like consistent". Shown today over new for every page, and
+two ways for Quest chain (A, clear names with a grey note under each; B, questions). "Yes, those copy changes are good. Please go with those": A.
+Rules, for any new setting too:
+- A label names its thing, never "it" or "its". A switch that shows something starts with Show. One name for one thing, the log's own.
+- A grey note under a setting says where it is seen or what it does. Pointing at one of the choices of a low strip (Quest chain, Map) or of Current
+  zone changes the note to what that choice does; it comes back as the pointer leaves.
+- Every slider is named (Darkness, Strength, Map strength); a size shows its real number (Bar height 20, 24 in Roomy).
+- Bottom or footer, not foot; Blizzard, not "the game's"; Completed, not done or finished, for the setting.
+- Chain position says Left side and Right side; saved is still near or far from the list, so with the list on the left the two swap.
+- "Point at a choice to try it. Click to keep it." stands at the bottom of Theme and Quest list, the pages with pictures.
+- Three readers who saw only the words: worst had been "Show it on", the Ready and done choices, "First, stays put", "Its map" and bare
+  percentages. "Clicks and page turns" read better than its rewrite and stays.
+- In game 23 Dec: all six pages, the notes while pointing on Quest chain, Map and Current zone, back as the pointer left. Not there: the list on the left.
 
 ## Rewards style and Keep in view removed (17 Dec 2026)
 The user, relayed: remove Blizzard's reward style, "With chain" and the pin option; "no reward-style setting of any kind
@@ -97,7 +91,7 @@ group are gone; `db.mapList` is cleared at load (`Settings/Settings.lua` migrate
 
 ## Your zone first (21 Dec 2026, round 41)
 Quest list page, a new Order group: "Show my current zone first" and "Stickied at top" (off, the panel scrolls away
-with the list; greyed while the first is off); both on by default since 23 Dec (below). The list header's map pin flips the first. The
+with the list; greyed while the first is off); the first off and the second on by default since 23 Dec (below). The list header's map pin flips the first. The
 user's words and the rest: `zone-first.md`.
 
 ## The user's own settings are everyone's first (23 Dec 2026)
@@ -118,3 +112,37 @@ the strength, my quest list. And all that such." Their save was read and each se
   older save keeps it. A slider left on its old default was never saved, so it moves to the new one.
 - Not carried over, being answers and not settings: the map icons' first question, help tips seen, the window's place.
 - Reset to defaults gives these too.
+
+## Their settings again, the evening of 23 Dec 2026 (round 66)
+The user: "make what I have currently at the moment the defaults, almost like a checkpoint here ... the default for any user
+coming through." From their save of 19:41 that day:
+
+| Setting | Was | Now |
+|---|---|---|
+| Look, Game classic: Ready and done | Two greens | Done in gold (their mix is Game classic with this); Two greens again since round 69 (`colours.md`) |
+| Quest list's background | Deep book, Darker 15 | Collections, Darker 50 |
+| Foot of the list | Scrolls, Strength 40 | Leaves, Strength 50 |
+| Title bar; Path and tabs, Darker | 15; 20 | 30; 0 |
+| Quest chain; Rewards, Darker | 20; 20 | 15; 30 |
+| Reward choice box | 110% | 120% |
+| Show my current zone first | on | off (Stickied at top stays on, for when it is) |
+| Ready quests | Mixed in | At the bottom |
+| Auto-open chains | off | on |
+
+- **Zone headings stay on Zone map until the user says**: that save has Thin line, their screenshot three minutes older Zone map.
+  Thin line (and Carved lines, 24 Dec) also takes the maps off the chain, its header and an opened zone.
+- Checked with that save against an empty one: 941 settings and colours, that one different.
+- Auto-open chains off was never written down, so an older save with it off gets the new default; turned off from now on, it stays.
+- The sort button's light: on while you sort the list another way than it comes (was: any way but the game's).
+
+## Their settings a third time (24 Dec 2026)
+The user, after a /reload: "I want those to be the default settings for any new user coming in". From their save of 01:54:
+
+| Setting | Was | Now |
+|---|---|---|
+| Quest list's background, Darkness | Collections, 25 | Old book, 65 |
+| Inside a zone, Darkness | 50 | 20 |
+| Order of the list | The game's | Zones, dungeons, raids, battlegrounds (`list-sort.md`) |
+
+- Checked: that save against an empty one, 914 settings and colours, none different.
+- The headings' pictures here and the Theme page's samples keep the light they had (`L.opt.list.dark`), not the new default's.

@@ -42,8 +42,8 @@ reviewer still reads the change. Every lint's hits are errors.
   fails):
   art        every TGA in Media/ is named (a string) by add-on Lua, every tools/art-src/ file by tools/make_art.py
              (make_art --check covers the textures' bytes and files it doesn't make); exceptions in ART_ALLOW
-  savedkeys  every key Settings/Settings.lua stores (db / cdb, PICKS, NUMS) is read besides its writing lines, directly
-             or through its getter, and every idea through ns.Idea("key"); exceptions in SAVED_ALLOW
+  savedkeys  every key Settings/ stores (db / cdb, the rows of ns.AddSettings) is read besides its writing lines and the
+             settings window: directly, through its getter or ns.Setting("key"); exceptions in SAVED_ALLOW
   unused     every ns function is used by add-on code besides its definition (a call, an alias, its name as a string);
              test hooks and the like in UNUSED_ALLOW. A frozen name goes only with the user's OK
 """
@@ -73,6 +73,7 @@ UI_CALLS = re.compile(r"(?<![\w.])ns\.(Render\w*|DrawerIsOpen)\b")  # the UI's d
 S_OWNERS = {"sel": ("UI/List",), "q": ("UI/List",), "qRaw": ("UI/List",), "qShut": ("UI/List",),
             "listPos": ("UI/List",), "pick": (PICK,), "want": ("UI/Drawer",),
             "drawerOff": ("UI/Drawer",), "pageOff": ("UI/Page",), "goalsOpen": ("UI/Page",), "flt": ("UI/List",),
+            "peek": ("UI/List",),
             "obj": (PICK,), "mapZ": (PICK,), "home": (PICK,), "mapShut": ("UI/Drawer",),
             "tabOff": ("UI/Drawer",), "chainView": ("UI/Drawer",), "mmTab": ("UI/Frame/MapChain",),
             "swapOpen": ("UI/Frame/Swap",)}
@@ -472,9 +473,10 @@ def lint_testnames(addon, tests):
 ART_ALLOW = {  # a Media/ texture's stem: why no add-on Lua names it (a name built at runtime)
     "AddonIcon": "the .toc's IconTexture names it, for the game's add-on list",
 }
-SAVED_ALLOW = {}  # a saved key (ideas.<key> for an idea): why no add-on code reads it
+SAVED_ALLOW = {}  # a saved key: why no add-on code reads it
 UNUSED_ALLOW = {  # an ns function: why nothing in the add-on calls it
     "ScrollDrawer": "a test hook: the chainrows suite scrolls the chain with it",
+    "SetTex": "a test hook: a picture or a slider of Settings > Quest list saved by its part (ns.KeepSettings)",
     "ScrollPage": "a test hook: the details, ideas and pagefx suites scroll the page with it",
 }
 ART_SRC = TOOLS / "art-src"
@@ -502,69 +504,49 @@ def lint_art(addon):
     return hits + stale_allow(ART_ALLOW, "tools/prereview.py ART_ALLOW", need)
 
 
-def lua_block(code, opener):
-    """The field names of the table literal that starts at `opener` (one per line, tab-indented, `name = {`)."""
-    m = re.search(re.escape(opener) + r".*?\n\}", code, re.S)
-    return re.findall(r"^\t(\w+)\s*=\s*\{", m.group(0), re.M) if m else []
+ROW = re.compile(r"\b(\w+)\s*=\s*(?:\{\s*(?:choices|bool|min|list)\s*=|size\()")  # a setting's row (ns.AddSettings)
 
 
-def saved_keys():
+def saved_keys(addon):
     """(keys, writes, accessors): the db / cdb fields Settings/Settings.lua stores a value in (a line that only clears
-    one doesn't count), with its PICKS and NUMS fields and those of Settings/Textures.lua and Sorting.lua; the (file, line) of each key's
-    writes; and the getter a PICKS or NUMS field is read through ("ns.Name" or a local's name)."""
-    src = Source(ROOT / "Settings" / "Settings.lua")
+    one doesn't count) and every row the Settings/ files give ns.AddSettings; the (file, line) of each key's writes; and
+    the getter a row is read through (`ns.Name = ns.Getter("field")`)."""
     keys, writes, accessors = {}, {}, {}
     lhs = re.compile(r"^[ \t]*((?:(?:ns\.)?c?db\.\w+\s*,\s*)*(?:ns\.)?c?db\.\w+)\s*=(?!=)(.*)$", re.M)
-    for m in lhs.finditer(src.code):
-        line = src.line(m.start())
-        clears = re.fullmatch(r"\s*nil(?:\s*,\s*nil)*\s*", m.group(2)) is not None
-        for key in re.findall(r"c?db\.(\w+)", m.group(1)):
-            writes.setdefault(key, set()).add((src.rel, line))
-            if not clears:
-                keys.setdefault(key, (src.rel, line))
-    for src in (src, Source(ROOT / "Settings" / "Textures.lua"), Source(ROOT / "Settings" / "Sorting.lua")):
-        for opener in ("local PICKS = {", "ns.NUMS = {", "local NUMS = {"):
-            for key in lua_block(src.code, opener):
-                keys.setdefault(key, (src.rel, src.line(src.code.find(opener))))
-        for m in re.finditer(r"(?:(ns\.\w+)|local\s+(\w+))\s*=\s*(?:getter|number)\(\"(\w+)\"\)", src.code):
-            accessors[m.group(3)] = (m.group(1) or m.group(2), src.line(m.start()), src.rel)
+    for src in (s for s in addon if s.rel.startswith("Settings/")):
+        for m in lhs.finditer(src.code) if src.rel == "Settings/Settings.lua" else []:
+            line = src.line(m.start())
+            clears = re.fullmatch(r"\s*nil(?:\s*,\s*nil)*\s*", m.group(2)) is not None
+            for key in re.findall(r"c?db\.(\w+)", m.group(1)):
+                writes.setdefault(key, set()).add((src.rel, line))
+                if not clears:
+                    keys.setdefault(key, (src.rel, line))
+        for m in ROW.finditer(src.code):
+            keys.setdefault(m.group(1), (src.rel, src.line(m.start())))
+        for m in re.finditer(r"ns\.(\w+)[^\n=]*=\s*ns\.Getter\(\"(\w+)\"\)", src.code):
+            accessors[m.group(2)] = m.group(1)
     return keys, writes, accessors
 
 
 def lint_savedkeys(addon):
-    """Every key Settings/Settings.lua stores is read by some add-on code besides the lines that write it (its
-    defaults and clearing lines), directly, through its getter or by its name in a string (Logic.TEX_FIELDS, read by ns.Tex);
-    every idea is read through ns.Idea("key")."""
-    keys, writes, accessors = saved_keys()
-    settings = next(s for s in addon if s.rel == "Settings/Settings.lua")
+    """Every key Settings/ stores is read by some add-on code besides the lines that write it (its defaults and clearing
+    lines) and the settings window that shows it: directly, through its getter, by its name in a string (ns.Setting;
+    Logic.TEX_FIELDS, read by ns.Tex) or as a field of the table it is handed on in (ns.ListSize)."""
+    keys, writes, accessors = saved_keys(addon)
     need, hits = set(), []
     for key, (f, line) in sorted(keys.items()):
-        read = False
-        for s in addon:
-            for m in re.finditer(r"\b\w*(?:db|DB)\.%s\b(?!\s*=(?!=))" % key, s.code):
-                if (s.rel, s.line(m.start())) not in writes.get(key, ()):
-                    read = True
-        if key in accessors and not read:
-            name, at, rel = accessors[key]
-            if name.startswith("ns."):
-                read = any(s.line(m.start()) != at or s.rel != rel for s in addon
-                           for m in re.finditer(r"(?<![\w.])%s\b|[\"']%s[\"']" % (re.escape(name), name[3:]), s.code))
-            else:
-                read = len(re.findall(r"(?<![\w.])%s\b" % name, settings.code)) > 1
+        read = any((s.rel, s.line(m.start())) not in writes.get(key, ()) for s in addon
+                   for m in re.finditer(r"\b\w*(?:db|DB)\.%s\b(?!\s*=(?!=))" % key, s.code))
         if not read:
-            read = any(re.search(r"[\"']%s[\"']" % key, s.code) for s in addon if not s.rel.startswith("Settings/"))
+            named = r"[\"']%s[\"']|\w\.%s\b(?!\s*=(?!=))" % (key, key)
+            getter = r"(?<![\w.])ns\.%s\b(?!\s*=(?!=))" % accessors.get(key, "%")
+            read = any(re.search(getter, s.code) or not s.rel.startswith("Settings/") and re.search(named, s.code)
+                       for s in addon if not s.rel.startswith("UI/Options/"))
         if not read:
             need.add(key)
             if key not in SAVED_ALLOW:
                 hits.append((f, line, "saved key %s: no add-on code reads it (clear it in LoadSettings and drop its "
                              "writes, or allow it in SAVED_ALLOW with the reason)" % key))
-    ideas = Source(ROOT / "Settings" / "Ideas.lua")
-    used = {k for s in addon for k in re.findall(r"\bIdea\(\s*\"(\w+)\"\s*\)", s.code)}
-    for m in re.finditer(r"\{\s*key\s*=\s*\"(\w+)\"", ideas.code):
-        if m.group(1) not in used:
-            need.add("ideas." + m.group(1))
-            if "ideas." + m.group(1) not in SAVED_ALLOW:
-                hits.append((ideas.rel, ideas.line(m.start()), "idea %s: nothing reads ns.Idea(\"%s\")" % ((m.group(1),) * 2)))
     return hits + stale_allow(SAVED_ALLOW, "tools/prereview.py SAVED_ALLOW", need)
 
 

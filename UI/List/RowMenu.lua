@@ -24,6 +24,7 @@ end
 local function toggleZone(zone)
 	Logic.ToggleZone(ns.S, ns.cdb.closed, zone)
 	ns.RenderList()
+	ns.ListKit.ShowZone(zone) -- ListPane.lua
 end
 
 local function enable(item, on)

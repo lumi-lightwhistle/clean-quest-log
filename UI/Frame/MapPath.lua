@@ -300,6 +300,7 @@ end
 function ns.BuildPath(band)
 	local path = CreateFrame("Frame", nil, band)
 	F.mmPath = path
+	path.steps = steps -- (UI/Edit/EditParts.lua)
 	path:SetPoint("TOPLEFT", band, "TOPLEFT", 0, 0)
 	path:Hide()
 	path:SetScript("OnShow", function()

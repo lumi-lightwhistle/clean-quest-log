@@ -2,9 +2,9 @@
 -- Clean Quest Log: the XP bar, the window's only one, in the footer: the game's own XP bar's height and twenty dividers
 -- (14 Dec 2026, the user's pick H1 + N1), from the frame's left edge to C2. Two parts on CQL's own soft tube texture
 -- (xp_bar): your XP (the rested blue) and the XP your completed quests will give you (ice, lime when turning them in
--- would level you), feathered into each other, under a still glass top light. Dividers: bronze posts or hairlines
--- (db.xpDividers). Nothing moves; the selected quest is not on the bar (the user, 14 Dec 2026). Tooltip: XPTips.lua;
--- numbers: XPRules.lua; boxes: Layout.xpf.
+-- would level you), feathered into each other, under a still glass top light. Dividers: hairlines (round 66). Nothing
+-- moves; the selected quest is not on the bar (the user, 14 Dec 2026). Tooltip: XPTips.lua; numbers: XPRules.lua; boxes:
+-- Layout.xpf.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -30,14 +30,14 @@ local function grad(t, dir, a, b)
 	ns.Gradient(t, dir, a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
 end
 
--- One screen pixel in layout units at the bar; L.xpf.post.unit without the screen's size.
+-- One screen pixel in layout units at the bar; L.xpf.unit without the screen's size.
 function ns.XPPixel()
 	local ok, _, ph = pcall(GetPhysicalScreenSize)
 	local uh = UIParent:GetHeight() * UIParent:GetEffectiveScale()
 	if ok and ph and ph > 0 and uh > 0 then
 		return uh / (L.k * ns.frame:GetEffectiveScale() * ph)
 	end
-	return L.xpf.post.unit
+	return L.xpf.unit
 end
 
 -- Places a region by fill-box units (x from the channel's left end, y down from its top).
@@ -57,40 +57,24 @@ local function showText(Y)
 	Y.text:SetShown(Y.hover and true or false)
 end
 
--- Places the channel, the dividers (posts or hairlines), the text and the hit frame. The bar fills the footer section:
+-- Places the channel, the dividers (hairlines), the text and the hit frame. The bar fills the footer section:
 -- the window's seam above and lip below are its frame (the user, 14 Dec 2026). The dividers are whole screen pixels
 -- (ns.XPPixel), as the game draws them, L.xpf.step apart (a twentieth of the bar with the quest list shown; narrower
 -- with it hidden, the same step: fewer, none within a pixel of the end; round 40, 21 Dec 2026).
 local function place(Y, px)
 	local f, P, X = ns.frame, L.xpf.fill, L.xpf
-	local T = X.post
 	local bw = P.bw
 	Y.bw, Y.px = bw, px
 	-- The window's border draws over the footer (ns.ApplyLevels), so the channel runs `tuck` under it each side
 	local k = X.tuck
 	ns.Place(Y.channel, f, P.x - k, P.y, bw + 2 * k, P.f)
-	local lines = ns.XPDividers() == "lines"
-	local d = T.div * px
 	local step = X.step or bw / X.segs
-	for i, post in ipairs(Y.posts) do
-		local x = P.x + step * i
-		local dark, lit = Y.lines[i][1], Y.lines[i][2]
-		if step * i > bw - px then
-			post:Hide()
-			dark:Hide()
-			lit:Hide()
-		elseif lines then
-			post:Hide()
-			ns.Place(dark, f, x - px / 2, P.y, px, P.f)
-			ns.Place(lit, f, x + px / 2, P.y, px, P.f)
-			dark:Show()
-			lit:Show()
-		else
-			dark:Hide()
-			lit:Hide()
-			ns.Place(post, f, x - d / 2, P.y - T.up * px, d, P.f + (T.up + T.down) * px)
-			post:Show()
-		end
+	for i, line in ipairs(Y.lines) do
+		local x, on = P.x + step * i, step * i <= bw - px
+		ns.Place(line[1], f, x - px / 2, P.y, px, P.f)
+		ns.Place(line[2], f, x + px / 2, P.y, px, P.f)
+		line[1]:SetShown(on)
+		line[2]:SetShown(on)
 	end
 	Y.text:ClearAllPoints()
 	Y.text:SetPoint("CENTER", f, "TOPLEFT", U(P.x + bw / 2), -U(P.y + P.f / 2))
@@ -117,18 +101,12 @@ local function buildFill(Y, root)
 	Y.stone = tex(root, "ARTWORK", 3)
 end
 
--- Over the fill on top: the dividers (bronze posts, bridging the seam to the lip, or hairlines: a dark and a light
--- screen pixel over the fill) and the centre text (outlined).
+-- Over the fill on top: the dividers (a dark and a light screen pixel each) and the centre text (outlined).
 local function buildFrame(Y, top)
 	local X = L.xpf
-	Y.posts, Y.lines = {}, {}
+	Y.lines = {}
 	local dk, lt = C.xpfLineDark, C.xpfLineLight
 	for i = 1, X.segs - 1 do
-		-- D4: bronze from the footer seam to the lip, drawn 1:1 (xp_divider's 5 x 23 corner)
-		local post = tex(top, "BACKGROUND", 1)
-		post:SetTexture(DIR .. "xp_divider")
-		post:SetTexCoord(0, 5 / 8, 0, 23 / 32)
-		Y.posts[i] = post
 		local dark, lit = tex(top, "BACKGROUND", 1), tex(top, "BACKGROUND", 1)
 		dark:SetColorTexture(dk[1], dk[2], dk[3], dk[4])
 		lit:SetColorTexture(lt[1], lt[2], lt[3], lt[4])
@@ -207,12 +185,11 @@ end
 
 local CENTRE = { white = C.white, max = C.xpfMax }
 
--- Everything a draw reads that can change: the player, the ready quests, the fill box, the pixel, the scale, the
--- dividers, the hover (the rest of L.xpf, the colours and textures are fixed at load).
+-- Everything a draw reads that can change: the player, the ready quests, the fill box, the pixel, the scale, the hover (the rest of L.xpf, the colours and textures are fixed at load).
 local function drawKey(M, P, px)
 	local p = M.player
 	return table.concat({ p.level, p.xp, p.max, tostring(p.atMax), M.readyXP, M.readyN, P.x, P.y, P.f, P.bw, px, L.k,
-		tostring(ns.XPDividers()), tostring(F.xpf.hover) }, ":")
+		tostring(F.xpf.hover) }, ":")
 end
 
 function ns.RenderXPF()

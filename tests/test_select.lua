@@ -4,7 +4,7 @@ local function open(sel, cdb)
 	T.MockLog()
 	cdb = cdb or {}
 	cdb.selected = sel or 6184
-	local ns = T.Load({ cdb = cdb })
+	local ns = T.Load({ db = { sortReady = "mixed" }, cdb = cdb })
 	ns.Show()
 	return ns
 end
@@ -568,14 +568,17 @@ T.test("the list header's row: the search glass, then All and Ready, the zone sw
 	local o0, o1 = x0(F.sortButton)
 	T.near(o0, w1 + L.listHead.foldGap, 1e-6, "the sort button 3.3 after it (round 54)")
 	T.near(o1, f0 - L.listHead.foldGap, 1e-6, "and 3.3 before the fold button")
-	-- under the close box (Map mode, map left): its face's size, sharing its right edge
+	-- under the close box (Map mode, map left): sharing its right edge; as big and drawn as the others (the user, 23 Dec 2026)
 	local X = L.close
-	T.near(f1, X.x + X.w - X.rim, 1e-6, "the fold button's right edge is the close box's")
-	T.near(f1 - f0, X.w - 2 * X.rim, 1e-6, "as big as the close box's face")
+	T.near(f1, X.x + X.w, 1e-6, "the fold button's right edge is the close box's")
+	T.near(f1 - f0, o1 - o0, 1e-6, "as big as the sort button")
+	T.ok(F.fold.well and F.fold.lights and not F.fold.lights[1]:IsShown(), "in its dark well, not lit")
+	T.near(F.fold.glyph._calls.SetDesaturation[1], L.here.btn.off.grey, 1e-6, "its sign greyed as an unlit one's")
 	-- the fold button: minus while every zone is open, plus once one is shut; its tip follows, under the mouse too
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphMinus")
 	F.fold:GetScript("OnEnter")(F.fold)
 	T.eq(WOW.tooltip.lines[1].text, "Collapse all")
+	T.eq(F.fold.glyph._calls.SetDesaturation[1], 0, "gold under the pointer")
 	F.fold:Click()
 	T.eq(F.fold.glyph:GetTexture(), ns.MEDIA .. "GlyphPlus", "all shut: it opens them")
 	T.ok(GameTooltip:IsOwned(F.fold), "the tip stays")
@@ -715,7 +718,7 @@ T.test("Show on map selects the quest; Show quest chain also opens its chain", f
 	local log = fakeMenu()
 	T.MockLog()
 	T.FakeQuestie()
-	local ns = T.Load({ cdb = { selected = 6184, drawerWant = false } })
+	local ns = T.Load({ db = { autoChain = false }, cdb = { selected = 6184, drawerWant = false } })
 	ns.Show()
 	ns.SelectQuest(6184)
 	ns.S.listPos = 0 -- the list's top (Map mode's list is short)

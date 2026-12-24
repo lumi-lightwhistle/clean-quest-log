@@ -30,7 +30,7 @@ local function open(zones, opts)
 		return { { textureWidth = 1004, textureHeight = 669, offsetX = 0, offsetY = 0, fileDataIDs = { ui + 9000 } } }
 	end } or {}
 	WOW.place = opts.place
-	local ns = T.Load({ db = opts.db or {}, cdb = {} })
+	local ns = T.Load({ db = opts.db or {}, cdb = opts.cdb or {} })
 	ns.Show()
 	WOW.Advance(1)
 	return ns
@@ -73,7 +73,7 @@ local function look(t)
 end
 
 ----------------------------------------
-T.test("behind each opened zone's quests: from under its heading to 8 px past the last one, the list wide; a folded one has none", function()
+T.test("behind each opened zone's quests: from under its heading to 16 px past the last one, the list wide; a folded one has none", function()
 	local ns = open({ { "Searing Gorge", 2 }, { "Silverpine Forest", 3 }, { "Winterspring", 1 } })
 	local L, F = ns.Layout, ns.F
 	local function check(names)
@@ -82,7 +82,7 @@ T.test("behind each opened zone's quests: from under its heading to 8 px past th
 		for i, n in ipairs(names) do
 			local head, last, b = T.box(ns, row(ns, n[1]), F.list), T.box(ns, row(ns, n[2]), F.list), T.box(ns, on[i], F.list)
 			T.near(b.y, head.y + head.h + L.headMap.over, 0.01, "from the foot of its heading's map")
-			T.near(b.y + b.h, last.y + last.h + ns.Px(8), 0.01, "to just under its last quest")
+			T.near(b.y + b.h, last.y + last.h + ns.Px(16), 0.01, "to just under its last quest")
 			T.near(b.x, L.ls.x - L.list.x, 0.01)
 			T.near(b.w, L.ls.w, 0.01, "the list's whole width")
 			T.ok(on[i]:GetFrameLevel() < row(ns, n[1]):GetFrameLevel(), "under the rows")
@@ -225,7 +225,7 @@ T.test("a heading with no picture (a profession): the ground alone; none behind 
 	T.ok(on[1].base:IsShown() and on[1].base:GetAlpha() > 0.3, "its ground")
 end)
 
-T.test("the setting: Plain takes the drawing away and leaves the names as they were; its strength and the ground's, at once", function()
+T.test("the settings: its map's strength and its ground's darkness at once; at 0% no drawing, the names as they were", function()
 	local ns = open({ { "Winterspring", 3 } })
 	local C, O, Logic = ns.C, ns.Layout.openZone, ns.Logic
 	local rgb = ns.QuestTitleRGB
@@ -246,19 +246,226 @@ T.test("the setting: Plain takes the drawing away and leaves the names as they w
 	local b = beds(ns)[1]
 	T.near(most(), 1 - (1 - O.a) ^ 2, TOL, "a bare map: as strong as two")
 	T.near(name(), 0.6 * C.hereBright, 0.005, "a dim name a little brighter on the drawing")
-	T.near(b.base:GetAlpha(), O.deep, TOL, "as dark as the approved picture")
+	local function dark()
+		return select(4, b.base:GetVertexColor())
+	end
+	ns.SetTex("list", "dark", 25)
+	ns.SetTex("open", "dark", 50)
+	local list = Logic.ListLight(25)
+	T.near(dark(), 1 - Logic.OpenLight(50) / list, TOL, "as dark as the approved picture")
 	ns.SetTex("open", "strong", 50)
 	T.near(most(), 1 - (1 - O.a / 2) ^ 2, TOL, "each half as strong")
-	ns.SetTex("open", "look", "plain")
-	T.eq(#drawn(b), 0, "Plain: no drawing")
-	T.near(b.base:GetAlpha(), O.deep, TOL, "its ground stays")
+	ns.SetTex("open", "strong", 0)
+	T.eq(#drawn(b), 0, "0%: no drawing")
+	T.near(dark(), 1 - Logic.OpenLight(50) / list, TOL, "its ground stays")
 	T.near(name(), 0.6, 0.005, "the names as they were")
 	ns.SetTex("open", "dark", 100)
-	T.near(b.base:GetAlpha(), 1 - (1 - O.deep) ^ 2, TOL, "as if twice")
-	ns.SetTex("open", "dark", 0)
-	T.near(b.base:GetAlpha() + select(4, b.lip:GetVertexColor()), 0, TOL, "0%: as the rest of the list")
+	T.near(dark(), 1 - Logic.OpenLight(100) / list, TOL, "darker")
 	T.near(Logic.OpenDark(1, 100), 1, TOL)
-	ns.SetTex("open", "look", "faint")
+	ns.SetTex("open", "strong", 100)
 	T.ok(#drawn(b) > 0, "back")
 	ns.QuestTitleRGB = rgb
+end)
+
+-- Round 66: the list's darkness and the opened zones' are apart, whichever is the darker.
+T.test("the opened zone is as bright as picked, however dark the list round it", function()
+	local ns = open({ { "Winterspring", 3 } })
+	local Logic, b = ns.Logic, beds(ns)[1]
+	local function file()
+		return tostring(b.base:GetTexture())
+	end
+	ns.SetTex("list", "look", "coll")
+	ns.SetTex("list", "dark", 25)
+	ns.SetTex("open", "dark", 50)
+	T.ok(file():find("WHITE8X8", 1, true), "darker than the list: black over it")
+	ns.SetTex("open", "dark", 0)
+	ns.SetTex("list", "dark", 100)
+	T.ok(Logic.OpenLight(0) > Logic.ListLight(100), "fixture: the list the darker")
+	T.ok(file():find("TileCollections", 1, true), "its own stone over the dark list: " .. file())
+	T.eq(select(4, b.base:GetVertexColor()), 1, "whole")
+	ns.SetTex("list", "look", "smooth")
+	T.ok(file():find("WHITE8X8", 1, true) and select(4, b.base:GetVertexColor()) == 1, "a plain ground where the list has no stone")
+end)
+
+-- Round 67 (docs/decisions/panel-texture.md): the picture worked into the list's stone is one size in one place; the rows cover it.
+-- Where a texture showing it lies on the panel, and the part of the picture it shows: the same share of each.
+local function placed(ns, t, from, note)
+	local H, box = ns.Layout.list.h, T.box(ns, t, ns.F.listHolder)
+	local c = (t._calls or {}).SetTexCoord or { 0, 1, 0, 1 }
+	T.near(c[1], 0, TOL, note .. ": from its left")
+	T.near(c[2], 1, TOL, note .. ": to its right")
+	T.near(c[3], box.y / H, 1e-5, note .. ": its own part, at the top")
+	T.near(c[4], (box.y + box.h) / H, 1e-5, note .. ": and at the foot")
+	T.near(box.y, from, 0.01, note .. ": from there")
+end
+
+local function foot(ns, i)
+	local b = T.box(ns, beds(ns)[i], ns.F.listHolder)
+	return b.y + b.h
+end
+
+T.test("the list's picture: never behind the quests or a heading while the zones have their maps; from the last one's foot, put", function()
+	for _, heads in ipairs({ "map", "paper", "line" }) do
+		local ns = open({ { "Searing Gorge", 3 }, { "Winterspring", 2 } }, { db = { texList = "lionTop", texHeads = heads } })
+		local art = ns.F.listSurf.art
+		T.ok(art:IsShown(), "under a short list")
+		placed(ns, art, foot(ns, 2), heads)
+		for _, b in ipairs(beds(ns)) do
+			T.ok(not (b.art and b.art:IsShown()), heads .. ": none on a zone's ground")
+		end
+		local was = T.box(ns, art, ns.F.listHolder).y
+		row(ns, "Searing Gorge"):Click()
+		WOW.Advance(1)
+		T.ok(T.box(ns, art, ns.F.listHolder).y < was - 10, heads .. ": more of it bare")
+		placed(ns, art, foot(ns, 1), heads .. ", one folded")
+		row(ns, "Winterspring"):Click()
+		WOW.Advance(1)
+		local last = T.box(ns, row(ns, "Winterspring"), ns.F.listHolder)
+		placed(ns, art, last.y + last.h + ns.Layout.headMap.over, heads .. ", all folded")
+	end
+	local ns = open({ { "Winterspring", 40 } }, { db = { texList = "book" } })
+	T.ok(not (ns.F.listSurf.art and ns.F.listSurf.art:IsShown()), "a full list: nowhere")
+end)
+
+T.test("the zones' maps at 0: the picture behind the quests too, where the panel has it, however the list scrolls; not behind headings", function()
+	local ns = open({ { "Searing Gorge", 14 }, { "Winterspring", 14 } }, { db = { texList = "book" } })
+	local Logic, K = ns.Logic, ns.ListKit
+	ns.SetTex("open", "strong", 0)
+	local function check(note)
+		for i, b in ipairs(beds(ns)) do
+			T.ok(b.art:IsShown() and tostring(b.art:GetTexture()):find("ListBook", 1, true), note)
+			placed(ns, b.art, T.box(ns, b, ns.F.listHolder).y, note .. ", " .. i)
+		end
+	end
+	check("as it opens")
+	K.SetListPos(37)
+	check("scrolled")
+	K.SetListPos(1e6)
+	check("at its end")
+	T.ok(not ns.F.listSurf.art:IsShown(), "the panel itself, behind the headings: plain stone")
+	local lit = beds(ns)[1].art
+	T.near((lit:GetVertexColor()), ns.SurfaceArt.Tones().light[1] * Logic.OpenLight(20), TOL, "as dark as the ground there")
+	ns.SetTex("open", "strong", 100)
+	T.ok(not beds(ns)[1].art:IsShown(), "the maps back: plain stone")
+	ns.SetTex("open", "strong", 0)
+	ns.SetTex("list", "look", "coll")
+	T.ok(not beds(ns)[1].art:IsShown(), "Collections: no picture")
+end)
+
+T.test("with bare lines for headings and no maps the picture is whole, on the panel; on a zone's own ground only where that hides it", function()
+	local ns = open({ { "Winterspring", 3 } }, { db = { texList = "signSide", texListDark = 25, texHeads = "line", texOpenStrong = 0, texOpenDark = 50 } })
+	local b, art = beds(ns)[1], ns.F.listSurf.art
+	placed(ns, art, 0, "whole")
+	T.ok(not (b.art and b.art:IsShown()), "seen through the zone's shade")
+	ns.SetTex("list", "dark", 100)
+	ns.SetTex("open", "dark", 0)
+	T.ok(b.art:IsShown(), "its own stone over a darker list: the picture on it")
+	ns.SetTex("heads", "look", "map")
+	placed(ns, art, foot(ns, 1), "headings with maps")
+end)
+
+T.test("a short list: a soft shadow under its last zone on the bare panel; none where the list fills it", function()
+	local ns = open({ { "Winterspring", 2 } })
+	local W, F = ns.Layout.openZone.fall, ns.F
+	T.ok(F.listFall[1]:IsShown() and F.listFall[2]:IsShown(), "under it")
+	local b, t = T.box(ns, beds(ns)[1], F.listHolder), T.box(ns, F.listFall[1], F.listHolder)
+	T.near(t.y, b.y + b.h + W[1][1], 0.6, "from its foot")
+	T.near(t.w, ns.Layout.list.w, 0.01, "the panel's width")
+	ns = open({ { "Winterspring", 40 } })
+	T.ok(not ns.F.listFall or not ns.F.listFall[1]:IsShown(), "a full list has none")
+end)
+
+----------------------------------------
+-- The list glides to a zone just opened (the user, 23 Dec 2026: "smoothly scroll down so as the zone is fully in view and
+-- its quests are fully in view each time")
+----------------------------------------
+local MANY = {}
+for i = 1, 18 do
+	MANY[i] = 6
+end
+
+local function folded(counts)
+	local zones, closed = {}, {}
+	for i, n in ipairs(counts) do
+		zones[i] = { "Zone " .. i, n }
+		closed["Zone " .. i] = true
+	end
+	local ns = open(zones, { cdb = { closed = closed } })
+	return ns, 2 * ns.Layout.row.h -- the fades' height
+end
+
+-- Zone i from its heading's map to its ground's foot, down the list's area.
+local function extent(ns, i, last)
+	local head, foot = T.box(ns, row(ns, "Zone " .. i), ns.F.listArea), T.box(ns, row(ns, "Quest " .. last), ns.F.listArea)
+	return head.y - ns.Layout.headMap.over, foot.y + foot.h + ns.Layout.openZone.under
+end
+
+T.test("a zone opened near the foot: the list glides down until its last quest is clear of the fade, no further", function()
+	local ns, clear = folded(MANY)
+	T.eq(ns.ListKit.ListPos(), 0, "fixture: at the top")
+	row(ns, "Zone 16"):Click()
+	T.eq(ns.ListKit.ListPos(), 0, "opened where it is")
+	local at, steps = 0, 0
+	for _ = 1, 30 do
+		WOW.Advance(1 / 60)
+		local pos = ns.ListKit.ListPos()
+		T.ok(pos >= at, "only ever down")
+		steps, at = steps + (pos > at and 1 or 0), pos
+	end
+	T.ok(steps > 8, "over many frames, not in a jump: " .. steps)
+	local _, foot = extent(ns, 16, 90096)
+	T.near(foot, ns.Layout.ls.h - clear, 0.01, "all of it in view, clear of the fade")
+	row(ns, "Zone 16"):Click()
+	WOW.Advance(1)
+	row(ns, "Zone 2"):Click()
+	WOW.Advance(1)
+	T.eq(ns.ListKit.ListPos(), 0, "one all in view as it opens moves nothing")
+end)
+
+T.test("a zone too tall for the list: from its heading on, clear of the top's fade; one cut off at the top comes down", function()
+	local ns, clear = folded({ 6, 6, 6, 6, 6, 40, 6, 6 })
+	row(ns, "Zone 6"):Click()
+	WOW.Advance(1)
+	local head = T.box(ns, row(ns, "Zone 6"), ns.F.listArea).y - ns.Layout.headMap.over
+	T.near(head, clear, 0.01, "its heading under the fade")
+	ns.ListKit.SetListPos(ns.ListKit.ListPos() - 0.5 * clear) -- Zone 5 half in the fade
+	local five = row(ns, "Zone 5")
+	T.ok(T.box(ns, five, ns.F.listArea).y < clear, "fixture")
+	five:Click()
+	WOW.Advance(1)
+	local top = extent(ns, 5, 90030)
+	T.near(top, clear, 0.01, "down out of it")
+end)
+
+T.test("the glide to an opened zone: from the row's menu too, never for one shut, and the wheel takes over from it", function()
+	local ns, clear = folded(MANY)
+	local went = {}
+	local show = ns.ListKit.ShowZone
+	ns.ListKit.ShowZone = function(zone)
+		went[#went + 1] = zone
+		show(zone)
+	end
+	local items, root = {}, { CreateTitle = function() end, CreateDivider = function() end }
+	function root.CreateButton(_, text, fn)
+		items[text] = fn
+	end
+	MenuUtil = { CreateContextMenu = function(_, make)
+		make(nil, root)
+	end }
+	WOW.RunScript(row(ns, "Zone 16"), "OnClick", "RightButton")
+	MenuUtil = nil
+	items.Expand()
+	T.same(went, { "Zone 16" }, "by the menu")
+	WOW.Advance(1)
+	local _, foot = extent(ns, 16, 90096)
+	T.near(foot, ns.Layout.ls.h - clear, 0.01)
+	row(ns, "Zone 16"):Click()
+	T.eq(ns.GlideLeft("list"), 0, "shut: no glide")
+	WOW.Advance(1)
+	row(ns, "Zone 16"):Click()
+	WOW.Advance(0.05)
+	local mid = ns.ListKit.ListPos()
+	WOW.RunScript(ns.F.list, "OnMouseWheel", 1)
+	WOW.Advance(1)
+	T.ok(ns.ListKit.ListPos() ~= mid and ns.GlideLeft("list") == 0, "the wheel goes on from there")
 end)

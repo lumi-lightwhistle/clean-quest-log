@@ -1,5 +1,5 @@
 -- Clean Quest Log: sizes of the window's textures (docs/decisions/panel-texture.md), 1.8 px a unit. Part of ns.Layout.
--- Rules: Core/TextureRules.lua; drawing: UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua, UI/List/HeadMap.lua.
+-- Rules: Core/TextureRules.lua; drawing: UI/Frame/SurfaceArt.lua, BarArt.lua, UI/List/HeadMap.lua.
 local _, ns = ...
 
 local L = ns.Layout
@@ -8,13 +8,11 @@ local px = ns.Px
 ----------------------------------------
 -- The panels' textures and the bars'
 ----------------------------------------
--- `wide`: the list on that page, `chain`: the chain beside it; a panel wider than `narrow` is drawn as the list is.
+-- A panel wider than `narrow` is drawn as the list is.
 -- tile: a stone that repeats every `size`, its picture's `mean` light, its own colour `rgb` in the game, where a panel's or a
 --   bar's top left lies in it (`at`), how bright it is there (`lit`, else as it is).
 -- shade: the Collections window's soft shadow round a panel's inside, `h` in from its top and foot (the plate's `plateH`).
--- book: the closed book as high as `high` on the list; where each panel's piece of it starts (`from`) or, the plate's, ends
---   (`foot`), in shares of it; the ground under it `lit` times its colour, `share` strong; `dim`: darker all over.
-L.tex = { wide = px(597), chain = px(425), narrow = 300,
+L.tex = { narrow = 300,
 	tile = { size = px(461),
 		coll = { file = "TileCollections", mean = 0.7438, rgb = { 46.4 / 255, 39.5 / 255, 29 / 255 } },
 		sand = { file = "TileSandstone", mean = 0.576, rgb = { 32.2 / 255, 32.6 / 255, 30.4 / 255 } },
@@ -22,27 +20,10 @@ L.tex = { wide = px(597), chain = px(425), narrow = 300,
 			path = { px(200), px(210) } },
 		lit = { chain = 0.78 } },
 	shade = { h = px(200), plateH = px(50) },
-	book = { high = px(1065), from = { list = 0, chain = 40 / 512 }, foot = 407 / 512, lit = { list = 1.05, plate = 1.06 },
-		share = { chain = 0.2 }, dim = { chain = 0.07 } },
 	-- the title bar, `cap` to `x` over the corner's own art, cut round the book by a mask on `ring`; the path's row: its shade
 	title = { x = px(152), y = px(12.5), right = px(11), h = px(30), top = { h = px(6), a = 0.45 }, foot = { h = px(5), a = 0.3 },
 		cap = px(84), ring = { px(80), px(3.5), px(96), px(48) } },
 	path = { top = { h = px(6), a = 0.42 } } }
-
-----------------------------------------
--- The art at a panel's foot
-----------------------------------------
--- A shape's box on a band as wide as the list, its left half (tools/foot_art.py, BOX): from x0 to x1, `h` high, `up` over the
--- panel's foot; the other half is the same mirrored, or (`other`) has its own box. `inset`: the band ends so far before the
--- panel's right side; `room`: with rows nearer the foot than this, its light parts are quieter.
-local function shape(file, x0, x1, h, up, other)
-	return { file = file, x0 = px(x0), x1 = px(x1), h = px(h), up = px(up), other = other and { px(other[1]), px(other[2]) } }
-end
-L.foots = { inset = px(5), room = px(200),
-	scroll = shape("FootScroll", 78, 298.5, 136, 34), roll = shape("FootRoll", 0, 166, 168, 0),
-	web = shape("FootWeb", 0, 104, 220, 0, { 493, 597 }), leaf = shape("FootLeaf", 0, 240, 170, 0),
-	curl = shape("FootCurl", 0, 182, 186, 0), fine = shape("FootFine", 0, 156, 158, 0),
-	carve = shape("FootCarve", 0, 152, 208, 0) }
 
 ----------------------------------------
 -- A heading's slice of its zone's map
@@ -71,6 +52,14 @@ L.headMap = { w = px(1004), over = px(3), dim = 0.52, bright = 1.3, hot = 1.35, 
 	line = { h = px(1.8), a = 0.28, from = 0, low = 0.15, to = 0.7 }, shortLine = { a = 0.28, from = 0.24, low = 0, to = 0.62 },
 	mineLine = { a = 0.5, from = 0.001, low = 0, to = 0.35 },
 	corner = px(10), px = 1004, mineUp = 45 }
+-- "Carved lines" (round 70): a groove at a heading's foot, `dark` px strong and one of light under it. What it lies on, solid
+-- (Logic.CarvedGround), in lightness of 100 over the list's own ground (`least` 11), folded and open: `plain`, a zone's (your card's
+-- `mine` less); `own`, a dungeon's, a raid's or a battleground's in its kind's colour (L.headPlace.tint, `soft` of it greyed), at its left up to
+-- `from` and at its right from `to` on, `most` at most; `near`: nearer the stone's colour than `from`, up to `up` lighter, all of it at `to`.
+-- `line`: over and under those in L.headPlace.line. count: how bright, of the name, a zone's count is and theirs. At Strength 90.
+L.headCarve = { groove = px(2), dark = 0.7, lip = px(1), light = 0.2, least = 11, plain = { 1.5, 6 }, mine = 4,
+	own = { { 0, 11 }, { 4, 17 } }, most = { 34, 36 }, from = 0.12, to = 0.9, soft = 0.3, near = { from = 22, to = 12, at = 7, up = 6 },
+	line = { a = { 0.42, 0.6 }, low = 0.45, to = 0.7 }, count = { { 0.835, 0.9 }, { 0.94, 1 } } }
 -- Where each map's slice starts on your zone's card and in the quest chain (the list's own: L.headSpots, List.lua), by the
 -- client's map ID, in the page's pixels of a map 1004 wide: every zone's picked by eye for what a player knows it by, 60 to 85%
 -- across (round 51, the user, 23 Dec 2026). One not here: its middle. The third: how light the map is where your card shows it

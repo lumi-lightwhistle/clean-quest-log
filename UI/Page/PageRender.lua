@@ -69,7 +69,7 @@ end
 -- The blocks in page order; the rewards may pin themselves under the scroll area (ctx.pinH, PageRewardsPin.lua).
 -- Another step of the chain has blocks of its own (PageStep.lua).
 local function addBlocks(ctx)
-	ctx.capFree = ns.Idea("dropcap")
+	ctx.capFree = true
 	K.AddTitle(ctx)
 	if ctx.step then
 		K.AddStepLevel(ctx)
@@ -79,7 +79,7 @@ local function addBlocks(ctx)
 		return
 	end
 	K.AddLevel(ctx)
-	ctx.turnin = ns.Questie.Turnin(ctx.q.id) -- in the objective's words (PageLinks.lua)
+	ctx.turnin = not ns.ExampleQuest() and ns.Questie.Turnin(ctx.q.id) or nil -- in the objective's words (PageLinks.lua)
 	K.AddObjective(ctx)
 	K.AddGoals(ctx)
 	K.AddDescription(ctx)
@@ -94,7 +94,7 @@ end
 
 -- The page for the selected quest, or the chain step picked in its place (ns.StepOnPage). reset: a page opening (new
 -- selection or window shown) re-reads details and goes to the top; fade: the fade-in ("step": a chain step's, quicker).
--- Rebuilds pass neither and never re-read.
+-- Rebuilds pass neither and never re-read. The settings' example quest (PageExample.lua) takes the place of both.
 function ns.RenderPage(reset, fade)
 	if not F.pageContent then
 		return
@@ -102,7 +102,8 @@ function ns.RenderPage(reset, fade)
 	local S, M = ns.S, ns.M
 	local D = ns.Snapshot.Details
 	ns.SettlePick()
-	local q = M and S.sel and M.byId[S.sel]
+	local example, words = ns.ExampleQuest()
+	local q = example or M and S.sel and M.byId[S.sel]
 	local B = F.pageBlocks
 	local ctx = { B = B, content = F.pageContent, W = L.ps.contentW, x0 = L.ps.padL, q = q, used = {}, blocks = {} }
 	hideFixed(B)
@@ -111,8 +112,11 @@ function ns.RenderPage(reset, fade)
 		clearPage(ctx, S, D)
 		return
 	end
-	local step = ns.StepOnPage()
-	if step then
+	local step = not example and ns.StepOnPage() or nil
+	if example then
+		ctx.e, reset = words, reset or F.pageFor ~= q.id
+		F.pageFor = q.id
+	elseif step then
 		K.StepCtx(ctx, step)
 		reset = reset or F.pageFor ~= "step " .. step.id
 		F.pageFor = "step " .. step.id

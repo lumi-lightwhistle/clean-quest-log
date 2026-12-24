@@ -249,9 +249,9 @@ function Logic.Move(rows, sel, dir)
 	return order[i + 1]
 end
 
--- A row's height: a zone's heading G.h, any other `rowH`.
+-- A row's height: a zone's heading G.h (one in a picture or the sort panel its own, r.h), any other `rowH`.
 function Logic.RowH(r, G, rowH)
-	return r.kind == "zone" and G.h or rowH
+	return r.kind == "zone" and (r.h or G.h) or rowH
 end
 
 -- Where each row starts, in units down the list, and where the last one ends: `lead` over the first; `G.above` over
@@ -294,6 +294,12 @@ function Logic.Reveal(pos, top, foot, H, clear, last)
 		pos = foot - H + clear
 	end
 	return max(0, min(pos, last))
+end
+
+-- Where the list goes as a zone opens (its heading's top, its last quest's foot): as little as shows all of it `clear` in
+-- from either end, as above; one too tall for that: from its heading on.
+function Logic.RevealZone(pos, top, foot, H, clear, last)
+	return max(0, min(max(pos, foot - H + clear), top - clear, last))
 end
 
 -- After an abandon: the next visible quest, else the previous, else the first visible, else the first left.

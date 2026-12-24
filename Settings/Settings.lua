@@ -1,8 +1,10 @@
--- Clean Quest Log: saved settings and their schema. This file (with MapChoice, Looks, Textures, Sorting) alone writes ns.db / ns.cdb;
--- the others save by its setters.
+-- Clean Quest Log: saved settings and their schema. This folder alone writes ns.db / ns.cdb; the others save by its setters.
+-- How a pick is read, tried and kept: Picks.lua.
 local _, ns = ...
 
-ns.SCHEMA = 2 -- 2: the map-icons question (17 Dec 2026); a save at 1 is a player from before it
+-- 2: the map-icons question (17 Dec 2026); a save at 1 is a player from before it. 3: the settings redone (round 66, 23 Dec
+-- 2026, docs/decisions/settings.md): what an older save picked is carried over once (simplify).
+ns.SCHEMA = 3
 
 -- What shows the open quest's areas on the docked map (UI/Frame/MapMarks.lua): "questie" (our glow on
 -- Questie's spawn points; the default with Questie), "bz" (the game's own area, where it has one) or "both".
@@ -28,13 +30,7 @@ local function migrate(db)
 	-- "Under the list" went 17 Dec 2026 (the user): a quest always opens in the list's place (UI/Frame/Swap.lua), so
 	-- the choice and the list's share of the panel (the grip between the list and the page) are dropped
 	db.mapSel, db.mapSplit = nil, nil
-	-- Page style went 17 Dec 2026 (the settings review): its "Blizzard" only turned the drop cap and the ink rules off.
-	-- The rules always draw now; a "Blizzard" page keeps its plain first letter (the drop cap off). The 11 other ideas
-	-- that went the same day are dropped by validate's retired-idea pass.
-	if db.mapPage == "bz" then
-		db.ideas = type(db.ideas) == "table" and db.ideas or {}
-		db.ideas.dropcap = false
-	end
+	-- Page style went 17 Dec 2026 (the settings review)
 	db.mapPage = nil
 	-- Rewards style (Blizzard's block, With chain) and Keep in view went 17 Dec 2026 (the user): our rewards, always
 	-- pinned, are the only ones
@@ -47,55 +43,43 @@ local function migrate(db)
 	db.mapList = nil
 	-- The first panel textures went 23 Dec 2026 for Settings/Textures.lua's
 	db.panelArt, db.panelArtLevel, db.panelArtBlur, db.rewardArt = nil, nil, nil, nil
+	-- The list's footer went 24 Dec 2026 (the user): no art under the quests
+	db.footList, db.footListStrong = nil, nil
 	-- Mark the quest you point at went 23 Dec 2026 (the user): pointing at the list lights nothing on the map
 	db.mapHover = nil
+	-- The settings redone (round 66): what is the same for everyone now. The first six go with what they were part of, read
+	-- by `simplify` first.
+	for _, key in ipairs({ "swapSound", "texOpen", "lookMix", "ideas", "chainXP", "showSections", "xpDividers", "texChain",
+		"texChainStrong", "texChainDark", "texPlate", "texPlateStrong", "texPlateDark", "texTitle", "texTitleStrong",
+		"texTitleDark", "texPath", "texPathStrong", "texPathDark", "texListStrong", "footListFinish", "footListShade",
+		"footListWebFinish", "footListWebShade", "footChain", "footChainStrong", "footChainFinish", "footChainShade",
+		"footChainWebFinish", "footChainWebShade" }) do
+		db[key] = nil
+	end
+end
+
+-- A save from before the settings were redone (round 66), once: what it picked, said the new way.
+local function simplify(db)
+	-- one darkness became two: the list's own starts light again, the opened zones' stays as it was
+	db.texListDark = nil
+	if db.texOpen == "plain" then
+		db.texOpenStrong = 0 -- "Plain" is the map at 0 now
+	end
+	if db.swapSound == false then
+		db.soundFocus = false -- one switch for clicks and page turns: off when either was
+	end
+	if ns.MAP_CHOICES[db.mapChoice] then
+		db.mapAreas = db.mapChoice -- one choice for the icons and the areas
+	end
+	ns.SimplifyLook(db) -- Settings/Looks.lua: "My mix"
 end
 
 -- Every kept key held to its values; unset (nil) where the default is meant.
 local function validate(db)
-	if type(db.ideas) ~= "table" then
-		db.ideas = {}
-	end
-	local known = {}
-	for _, idea in ipairs(ns.IDEAS) do
-		known[idea.key] = true
-		if type(db.ideas[idea.key]) ~= "boolean" then
-			db.ideas[idea.key] = true
-		end
-	end
-	for key in pairs(db.ideas) do
-		if not known[key] then
-			db.ideas[key] = nil -- a retired idea
-		end
-	end
 	db.point = ns.Logic.ValidPoint(db.point) -- an odd one made SetPoint throw at login
-	db.chainLine = db.chainLine == "where" and "where" or "todo"
-	db.chainRows = ns.CHAIN_ROWS[db.chainRows] and db.chainRows or "mine"
-	db.chainXP = db.chainXP == true
-	-- Map mode (Core/Layout/MapMode.lua): the quest log's side and the chain's place; unset = the defaults (the log on
-	-- the right, the chain by the list).
-	db.mapSide = db.mapSide == "left" and "left" or nil
-	db.mapChain = (db.mapChain == "far" or db.mapChain == "tab") and db.mapChain or nil
-	-- Map mode's marks (MM4): what draws the quest areas on the docked map (unset: Questie's glow with Questie, else the
-	-- game's).
-	db.mapAreas = MAP_AREAS[db.mapAreas] and db.mapAreas or nil
-	-- On unless false (the settings window, 15 Dec 2026; dimming, 17 Dec): the XP bar, two sounds, the section links,
-	-- other quests dimmed. Scale and spacing in range.
-	for _, key in ipairs({ "xpShow", "soundWindow", "soundFocus", "showSections", "dimOthers" }) do
-		if db[key] ~= false then
-			db[key] = nil
-		end
-	end
-	-- The reputation medallion: off unless true (the user, 17 Dec 2026: off by default; before, unset = shown and only
-	-- false was kept, so every save but an "on" set in the last session reads off)
-	db.repMedal = db.repMedal == true or nil
-	-- Auto-open chains (off unless true) and the first-time help tip seen (account-wide; the user, 17 Dec 2026)
-	db.autoChain = db.autoChain == true or nil
+	ns.ValidSettings(db) -- Picks.lua
+	-- The first-time help tip seen (account-wide; the user, 17 Dec 2026)
 	db.tipRightBack = db.tipRightBack == true or nil
-	for key, n in pairs(ns.NUMS) do
-		local v = ns.SnapNumber(key, db[key])
-		db[key] = (v and v ~= n.default) and v or nil
-	end
 end
 
 -- The character's own: the zones shut, the selected quest, the chain pane's wish.
@@ -129,7 +113,10 @@ end
 function ns.LoadSettings()
 	local db = rawget(_G, "CleanQuestLogDB")
 	if type(db) ~= "table" then
-		db = {}
+		db = { schema = ns.SCHEMA }
+	end
+	if type(db.schema) ~= "number" or db.schema < 3 then
+		simplify(db)
 	end
 	migrate(db)
 	validate(db)
@@ -137,7 +124,7 @@ function ns.LoadSettings()
 	db.schema = ns.SCHEMA
 	CleanQuestLogDB = db
 	ns.db = db
-	ns.Layout.SetRowGap(ns.ListGap())
+	ns.Layout.SetListSize(ns.ListSize()) -- Settings/ListSize.lua
 	ns.LoadLook(db) -- Settings/Looks.lua
 	loadChar()
 end
@@ -186,14 +173,10 @@ ns.MAP_SIDES = { right = true, left = true }
 -- same from the map's far edge) or "tab" (Quest | Chain tabs on the page).
 ns.MAP_CHAINS = { near = true, far = true, tab = true }
 
--- db field -> { choices (a set) + default, or bool = the default; redraw = the ns.Render* to call while the window
--- shows (always: even when it doesn't) }.
-local PICKS = {
+ns.AddSettings({
 	-- The chain step's line: "todo" (the objective cut short; the default) or "where" (zone and hand-in).
 	chainLine = { choices = { todo = true, where = true }, default = "todo", redraw = "RenderDrawer" },
 	chainRows = { choices = ns.CHAIN_ROWS, default = "mine", redraw = "RenderDrawer" },
-	-- Each chain step's XP on its row: off by default (23 Dec 2026, docs/decisions/settings.md), the title takes the room.
-	chainXP = { bool = false, redraw = "RenderDrawer" },
 	-- Map mode (UI/Frame/Mode.lua): laid out at once, shown or not.
 	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
 	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
@@ -201,165 +184,68 @@ local PICKS = {
 	-- crossfade) or "slide" (slide and fade; the default); a change snaps any motion under way.
 	swapMotion = { choices = { instant = true, fade = true, slide = true }, default = "slide",
 		redraw = "StopSwapMotion", always = true },
-	-- The book's sound as the page opens and goes back with that motion (on by default; the user, 15 Dec 2026).
-	swapSound = { bool = true, redraw = "StopSwapMotion" },
 	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest areas (MAP_AREAS; ns.MapAreas says "bz" without
-	-- Questie).
+	-- Questie); picked with the map's icons (App/MapChoice.lua; round 66).
 	mapAreas = { choices = MAP_AREAS, default = "questie", redraw = "RenderMarks" },
-	-- The XP bar's dividers (the user, 14 Dec 2026): "posts" (bronze) or "lines" (hairlines; the default).
-	xpDividers = { choices = { posts = true, lines = true }, default = "lines", redraw = "RenderXP" },
-	-- The settings window's own (the user, 15 Dec 2026): the XP bar shown (off: the footer cut away, L.opt's file); the
-	-- log's open / close sounds and the focus / track clicks'; the window's section links.
+	-- The settings window's own (the user, 15 Dec 2026): the XP bar shown (off: the footer cut away, L.CutFooter); the
+	-- log's open / close sounds; the clicks' (focus, track) and the page turn's (one switch since round 66).
 	xpShow = { bool = true, redraw = "ApplyMode", always = true },
 	soundWindow = { bool = true },
-	soundFocus = { bool = true },
-	showSections = { bool = true },
+	soundFocus = { bool = true, redraw = "StopSwapMotion" },
 	-- The rewards' reputation medallion (UI/Page/PageRewards.lua; the user, 15 Dec 2026): off by default (17 Dec 2026).
 	repMedal = { bool = false, redraw = "RenderPage" },
-	-- Auto-open chains (UI/Frame/MapChain.lua, SwapBar.lua; the user, 17 Dec 2026): off by default; on, every quest
-	-- opened shows its chain. ns.SetAutoChain draws.
-	autoChain = { bool = false },
+	-- Auto-open chains (UI/Frame/MapChain.lua, SwapBar.lua; the user, 17 Dec 2026): every quest opened shows its chain; on
+	-- by default since 23 Dec.
+	autoChain = { bool = true, redraw = "AutoChainChanged", always = true },
 	-- Other quests dimmed (UI/Frame/MapDim.lua, 17 Dec 2026).
 	dimOthers = { bool = true, redraw = "RenderMarks" },
-	zoneFirst = { bool = true, redraw = "RenderList" },
+	-- Your zone first, and held at the top as the list scrolls under it (UI/List/ListHere.lua): "Pinned to the top".
+	zoneFirst = { bool = false, redraw = "RenderList" },
 	zoneHold = { bool = true, redraw = "RenderList" },
-}
-
--- The settings window's sliders: min, max, step, default; redraw always. The window's scale in % (ns.ApplyScale) and
--- the quest spacing in units over the list's 18 (L.SetRowGap).
-ns.NUMS = {
+	-- Your zone's name in the highlight's colour, in the list and the chain (Edit mode, round 68, 24 Dec 2026).
+	zoneHigh = { bool = true, redraw = "Repaint" },
+}, {
+	-- The window's scale in %.
 	scale = { min = 80, max = 120, step = 5, default = 100, redraw = "ApplyScale" },
-	listGap = { min = 0, max = 6, step = 1, default = 0, redraw = "ApplyListGap" },
-}
+})
 
--- A slider's value on its steps and in its range (nil: not a number).
-function ns.SnapNumber(field, v)
-	local n = ns.NUMS[field]
-	v = tonumber(v)
-	if not (n and v) or v ~= v then
-		return nil
-	end
-	return math.max(n.min, math.min(n.max, math.floor((v - n.min) / n.step + 0.5) * n.step + n.min))
-end
+-- ns.X() reads the field, ns.SetX(v) saves it.
+ns.Scale = ns.Getter("scale")
+ns.SetScale = ns.Setter("scale")
+ns.ZoneFirst = ns.Getter("zoneFirst")
+ns.SetZoneFirst = ns.Setter("zoneFirst")
+ns.ZoneHold = ns.Getter("zoneHold")
+ns.SetZoneHold = ns.Setter("zoneHold")
+ns.ZoneHigh = ns.Getter("zoneHigh")
+ns.ChainLine = ns.Getter("chainLine")
+ns.SetChainLine = ns.Setter("chainLine")
+ns.ChainRows = ns.Getter("chainRows")
+ns.SetChainRows = ns.Setter("chainRows")
+ns.MapSide = ns.Getter("mapSide")
+ns.SetMapSide = ns.Setter("mapSide")
+ns.MapChain = ns.Getter("mapChain")
+ns.SetMapChain = ns.Setter("mapChain")
+ns.SwapMotion = ns.Getter("swapMotion")
+ns.SetSwapMotion = ns.Setter("swapMotion")
+ns.XPShow = ns.Getter("xpShow")
+ns.SetXPShow = ns.Setter("xpShow")
+ns.SoundWindow = ns.Getter("soundWindow")
+ns.SetSoundWindow = ns.Setter("soundWindow")
+ns.SoundFocus = ns.Getter("soundFocus")
+ns.SetSoundFocus = ns.Setter("soundFocus")
+ns.RepMedal = ns.Getter("repMedal")
+ns.SetRepMedal = ns.Setter("repMedal")
+ns.DimOthers = ns.Getter("dimOthers")
+ns.SetDimOthers = ns.Setter("dimOthers")
+ns.AutoChain = ns.Getter("autoChain")
+ns.SetAutoChain = ns.Setter("autoChain")
+ns.MapAreas = ns.Getter("mapAreas")
+ns.SetMapAreas = ns.Setter("mapAreas")
 
--- The saved value, or the default when unset or not one of the choices (a bool only counts when it isn't the default).
-local function getter(field)
-	local p = PICKS[field]
-	return function()
-		local v = ns.db and ns.db[field]
-		if p.choices then
-			return p.choices[v] and v or p.default
-		end
-		if v == not p.bool then
-			return v
-		end
-		return p.bool
-	end
-end
-
--- Saves a choice (else the default) or a bool (truthy), then redraws; nothing before the settings load.
-local function setter(field)
-	local p = PICKS[field]
-	return function(v)
-		if not ns.db then
-			return
-		end
-		if p.choices then
-			ns.db[field] = p.choices[v] and v or p.default
-		else
-			ns.db[field] = v and true or false
-		end
-		if p.redraw and (p.always or (ns.frame and ns.frame:IsShown())) then
-			ns[p.redraw]()
-		end
-	end
-end
-
--- A slider's number, else the default.
-local function number(field)
-	local n = ns.NUMS[field]
-	return function()
-		local v = ns.db and ns.db[field]
-		return type(v) == "number" and v or n.default
-	end
-end
-
--- Saves a number snapped to its step, in range (the default unsaved), then redraws.
-local function setNumber(field)
-	local n, get = ns.NUMS[field], number(field)
-	return function(v)
-		v = ns.db and ns.SnapNumber(field, v)
-		if not v or v == get() then -- a drag within one step: nothing to save or redraw
-			return
-		end
-		ns.db[field] = v ~= n.default and v or nil
-		ns[n.redraw]()
-	end
-end
-
--- Another file's (Settings/Textures.lua), kept with these; returns what makes their getters and setters.
-function ns.AddSettings(picks, nums)
-	for field, p in pairs(picks) do
-		PICKS[field] = p
-	end
-	for field, n in pairs(nums) do
-		ns.NUMS[field] = n
-	end
-	return getter, setter, number, setNumber
-end
-
-ns.Scale = number("scale")
-ns.SetScale = setNumber("scale")
-ns.ListGap = number("listGap")
-ns.SetListGap = setNumber("listGap")
-ns.ZoneFirst = getter("zoneFirst")
-ns.SetZoneFirst = setter("zoneFirst")
-ns.ZoneHold = getter("zoneHold")
-ns.SetZoneHold = setter("zoneHold")
-
-ns.ChainLine = getter("chainLine")
-ns.SetChainLine = setter("chainLine")
-ns.ChainRows = getter("chainRows")
-ns.SetChainRows = setter("chainRows")
-ns.ChainXP = getter("chainXP")
-ns.SetChainXP = setter("chainXP")
-ns.MapSide = getter("mapSide")
-ns.SetMapSide = setter("mapSide")
-ns.MapChain = getter("mapChain")
-ns.SetMapChain = setter("mapChain")
-ns.SwapMotion = getter("swapMotion")
-ns.SetSwapMotion = setter("swapMotion")
-ns.SwapSound = getter("swapSound")
-ns.SetSwapSound = setter("swapSound")
 -- The quest areas: the saved choice, but the game's ("bz") without Questie.
-local mapAreas = getter("mapAreas")
+local mapAreas = ns.MapAreas
 function ns.MapAreas()
-	if not ns.Questie.Loaded() then
-		return "bz"
-	end
-	return mapAreas()
-end
-ns.SetMapAreas = setter("mapAreas")
-ns.XPDividers = getter("xpDividers")
-ns.SetXPDividers = setter("xpDividers")
-ns.XPShow = getter("xpShow")
-ns.SetXPShow = setter("xpShow")
-ns.SoundWindow = getter("soundWindow")
-ns.SetSoundWindow = setter("soundWindow")
-ns.SoundFocus = getter("soundFocus")
-ns.SetSoundFocus = setter("soundFocus")
-ns.ShowSections = getter("showSections")
-ns.SetShowSections = setter("showSections")
-ns.RepMedal = getter("repMedal")
-ns.SetRepMedal = setter("repMedal")
-ns.DimOthers = getter("dimOthers")
-ns.SetDimOthers = setter("dimOthers")
-ns.AutoChain = getter("autoChain")
-local setAutoChain = setter("autoChain")
--- Saves the switch, then the chain opens for the quest shown (on) and the tick box and Options agree.
-function ns.SetAutoChain(on)
-	setAutoChain(on)
-	ns.AutoChainChanged()
+	return ns.Questie.Loaded() and mapAreas() or "bz"
 end
 
 -- The first-time help tip at Back's right-click hint (UI/Frame/SwapBar.lua): seen once, never again (account-wide).
@@ -369,26 +255,4 @@ end
 
 function ns.SaveTipRightBack()
 	ns.db.tipRightBack = true
-end
-
-----------------------------------------
--- Reset to defaults (the settings window's foot): every pick, slider and idea back to its default, then one redraw.
--- The window's place, the selection and the closed zones are kept.
-----------------------------------------
-function ns.ResetSettings()
-	local db = ns.db
-	if not db then
-		return
-	end
-	for field in pairs(PICKS) do
-		db[field] = nil
-	end
-	for field in pairs(ns.NUMS) do
-		db[field] = nil
-	end
-	for _, idea in ipairs(ns.IDEAS) do
-		db.ideas[idea.key] = true
-	end
-	ns.ResetLook()
-	ns.ApplyAllSettings()
 end

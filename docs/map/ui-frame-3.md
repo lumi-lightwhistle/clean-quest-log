@@ -26,12 +26,12 @@ what lights up on the map by itself, once: a place of the page clicked (ns.PickT
 - **The click, and letting go** L19: start L21, Li.Go L28, ns.LightQuest L44, Li.Hushed L56, Li.EndGo L68, Li.Drop L77
 - **Its time** L87: other L89, over L94, find L103, Li.Going L109
 
-## UI/Frame/MapSmall.lua (211 lines)
+## UI/Frame/MapSmall.lua (222 lines)
 the small map (round 44 part 5, the user's pick, 22 Dec 2026, docs/decisions/map-light.md): a place the pointer is on and the docked map can't show (another
   zone's, under the open chain panel, outside a zoomed view): its zone's map in the game's own tooltip box beside the page, level with the...
 F: mapSmall
-- **Making** L18: on L20, build L27
-- **Drawing** L67: layRings L70, fill L81, stand L125, place L134, click L142, tick L153, Li.SyncSmall L163
+- **Making** L19: on L21, build L28
+- **Drawing** L62: layRings L65, line L76, fit L83, fill L92, stand L136, place L145, click L153, tick L164, Li.SyncSmall L174
 
 ## UI/Frame/MapBack.lua (147 lines)
 "Back to <zone>", at the docked map's top once a click on the page turned the map to another zone (the user's pick, 22 Dec 2026, docs/decisions/map-light.md):
@@ -41,16 +41,16 @@ F: mapBack
 - **Making** L20: hot L22, build L29
 - **Placing** L77: size L79, watch L98, Li.SyncBack L118
 
-## UI/Frame/MapAskArt.lua (81 lines)
+## UI/Frame/MapAskArt.lua (76 lines)
 the map-icons question's card pictures (UI/Frame/MapAsk.lua; the user's plan and its prototype, 17 Dec 2026, docs/decisions/app.md): baked shots of one explored
   spot, the same for every player whatever their settings or map (the user, 17 Dec: a live crop showed fog, and no game pins with Quest...
 - **(top)** L1: ns.MapAskArt (= A) L11
-- **A card's picture** L16: A.Draw L20
-- **The ring** L34: A.Spots L38, A.Rings L48, A.MakeRing L56, stop L62, A.Ring L68
+- **A card's picture** L16: A.Draw L19
+- **The ring** L29: A.Spots L33, A.Rings L43, A.MakeRing L51, stop L57, A.Ring L63
 
-## UI/Frame/MapAsk.lua (221 lines)
+## UI/Frame/MapAsk.lua (214 lines)
 the map-icons question over the docked map (the user's plan and its prototype, 17 Dec 2026, docs/decisions/app.md "Map icons: the first-open question"; the
-  logic, App/MapChoice.lua). The map box dimmed, "How should quests show on your map?" and picture cards (UI/Frame/MapAskArt.lua): at the...
+  logic, App/MapChoice.lua). The map box dimmed, "How should quests show on your map?" and two picture cards (UI/Frame/MapAskArt.lua) at the...
 F: mapAsk
-- **Building (once, on first use)** L25: rim L27, pick L38, makeCard L46, build L92
-- **Showing** L145: layout L147, ns.ShowMapAsk L187, ns.HideMapAsk L212, ns.MapAskShown L219
+- **Building (once, on first use)** L23: rim L25, pick L36, makeCard L46, build L92
+- **Showing** L146: layout L148, ns.ShowMapAsk L183, ns.HideMapAsk L205, ns.MapAskShown L212

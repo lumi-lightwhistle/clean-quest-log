@@ -126,9 +126,35 @@ end
 ----------------------------------------
 -- Building: the list's header, the top line, the cog
 ----------------------------------------
--- The fold button's tip, for what a click does now (ns.RenderToolbar says it again when that changes under the mouse).
+-- The fold button: shuts every zone (a minus), or opens them all when any is shut (a plus: Logic.ToggleAll). Drawn as the pin and
+-- the sort button (the user, 23 Dec 2026, docs/decisions/header.md), never lit: it has no on or off. Its tip says what a click
+-- does now (ns.RenderToolbar says it again when that changes under the mouse).
 local function foldTip(self)
 	ns.Tip(self, self.allOn and "Collapse all" or "Expand all")
+end
+
+local function foldLook(b, fresh)
+	if A.PaintSquare(b, false, fresh) then
+		A.PaintIcon(b, b.glyph)
+	end
+end
+
+local function buildFold(ctl)
+	local fold = CreateFrame("Button", nil, ctl)
+	F.fold = fold
+	A.Square(fold)
+	fold.glyph = fold:CreateTexture(nil, "ARTWORK")
+	ns.Media(fold.glyph, "GlyphMinus")
+	fold.glyph:SetSize(U(L.sort.icon), U(L.sort.icon))
+	A.Hover(fold, foldLook, foldTip)
+	fold:SetScript("OnClick", function()
+		if ns.ToggleAll then
+			ns.ToggleAll()
+		end
+	end)
+	ns.Paint(function()
+		foldLook(fold, true)
+	end)
 end
 
 local function buildListHead()
@@ -140,16 +166,7 @@ local function buildListHead()
 	local ctl = CreateFrame("Frame", nil, h)
 	ctl:SetAllPoints(h)
 	F.listCtl = ctl
-	-- The fold button: shuts every zone, or opens them all when any is shut (Logic.ToggleAll).
-	local fold = ns.RedSquare(ctl, { w = L.head.ctl, h = L.head.ctl, glyph = L.head.glyph }, "GlyphMinus")
-	F.fold = fold
-	fold:SetScript("OnClick", function()
-		if ns.ToggleAll then
-			ns.ToggleAll()
-		end
-	end)
-	fold:SetScript("OnEnter", foldTip)
-	fold:SetScript("OnLeave", GameTooltip_Hide)
+	buildFold(ctl)
 	-- the rest from it leftwards, each hung on the one before, foldGap apart
 	ns.BuildSortButton() -- UI/List/ListSort.lua
 	ns.BuildHereSwitch() -- your zone first's pin (UI/List/ListHere.lua)
@@ -172,21 +189,20 @@ function ns.BuildToolbar()
 	buildListHead()
 	buildTopLine()
 	ns.BuildCog()
+	ns.BuildEditSwitch() -- beside it (UI/Edit/EditSwitch.lua)
 end
 
 ----------------------------------------
 -- Rendering: the list's header (from ns.RenderList, with allOn)
 ----------------------------------------
--- The fold button's size and left from the header's left: under the close box, its face's size and right edge; else
--- head.ctl, endGap from the end. Its right edge is the header's end (the page's Back bar ends there too, SwapBar.lua).
+-- The fold button's size and left from the header's left: under the close box, its right edge; else endGap from the
+-- end. Its right edge is the header's end (the page's Back bar ends there too, SwapBar.lua).
 function ns.ListHeadFold()
-	local LH, H = L.listHead, L.head
+	local LH, size, X = L.listHead, L.head.ctl, L.close
 	if LH.x + LH.w >= L.sec.xr - 0.01 then
-		local X = L.close
-		local size = X.w - 2 * X.rim
-		return size, X.x + X.w - X.rim - LH.x - size
+		return size, X.x + X.w - LH.x - size
 	end
-	return H.ctl, LH.w - LH.endGap - H.ctl
+	return size, LH.w - LH.endGap - size
 end
 
 -- The list's header for the current model and filter; allOn (from Logic.Rows): every zone shown is open, so the
@@ -197,8 +213,7 @@ function ns.RenderToolbar(allOn, pixel)
 	local LH = L.listHead
 	local h = F.listHead
 	local ready = ns.S.flt == "ready"
-	local size, right = ns.ListHeadFold()
-	F.fold:SetSize(U(size), U(size))
+	local _, right = ns.ListHeadFold()
 	at(F.fold, h, right)
 	if allOn ~= nil and allOn ~= F.fold.allOn then
 		F.fold.allOn = allOn

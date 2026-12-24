@@ -12,9 +12,13 @@ Usage: python tools/release.py [--kind release|beta] [--version X.Y.Z] [--pr-tit
   are not for players and stay out. A title like `fix(map): a pick shows at once (#12)` becomes "A pick shows at once".
 - The next version: before 1.0, a feat or a `!` (breaking) raises the minor number, anything else the patch; from 1.0,
   `!` raises the major, feat the minor. --version sets it by hand (the first CurseForge release, say 1.0.0). A beta
-  is the next version plus `-beta.N`. No player-facing line since the last release: exit 1 (nothing to release).
-- A big PR may list more lines for players in its description, each on its own line as `- feat: ...` (or fix, perf):
-  the squash commit's body is the PR's description, so they count with its title.
+  is the next version plus `-beta.N`; after a beta with a higher number, that number is next.
+- It stops (exit 1) when there is no player-facing line since the last release and no --version, when --version isn't
+  above the last release (before the first, CHANGELOG.md's newest version), on a second beta of the same commit, and on
+  code older than a release or beta that is out (an old run started again).
+- A big PR may list more lines for players in its description, each as a list item `- feat: ...` (or fix, perf): the
+  squash commit's body is the PR's description, so they count with its title. GitHub wraps that body at 72 characters,
+  so an item runs on until an empty line, a new list item, a heading, a rule, a code block or a comment.
 - --pr-title (and --pr-body) add a would-be commit on top (CI's preview of "if you release after this PR").
 - --changelog writes the whole changelog: this version, then every earlier tagged release (betas left out), then
   CHANGELOG.md's own text (the versions before the pipeline). The packager ships it and CurseForge shows it.
@@ -33,6 +37,9 @@ BASE = "fcedfc6a366895b06d07937fc49d69c27b9c8752"
 SECTIONS = [("feat", "New"), ("fix", "Fixed"), ("perf", "Faster")]
 TITLE = re.compile(r"^(?P<type>[a-z]+)(?:\([^)]*\))?(?P<bang>!)?:\s*(?P<text>.+?)\s*$")
 TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$")
+# A line break inside a paragraph or a list item: no empty line, list item, heading, rule, code block or comment comes
+# next. As in Markdown, of the numbers only "1." starts a list there ("... at level / 60. It hides" runs on).
+WRAP = re.compile(r"[ \t]*\r?\n(?![ \t]*(?:\r?\n|\Z|[-*+][ \t]|1[.)][ \t]|#{1,6}[ \t]|[-*_]{3}|```|~~~|<!--))[ \t]*")
 
 
 def git(*args, cwd=ROOT):
@@ -49,10 +56,11 @@ def parse(title):
     return m.group("type"), bool(m.group("bang")) or "BREAKING CHANGE" in title, text[:1].upper() + text[1:]
 
 
-def tags(cwd):
-    """Every vX.Y.Z[-beta.N] tag on HEAD's history, newest first: [(name, (x, y, z), beta or None)]."""
+def tags(cwd, which):
+    """The vX.Y.Z[-beta.N] tags, newest first: [(name, (x, y, z), beta or None)]. which: --merged (HEAD's history),
+    --no-merged (the rest) or --points-at (on HEAD itself)."""
     out = []
-    for name in git("tag", "--merged", "HEAD", "--list", "v*", cwd=cwd).split():
+    for name in git("tag", which, "HEAD", "--list", "v*", cwd=cwd).split():
         m = TAG.match(name)
         if m:
             out.append((name, tuple(int(m.group(i)) for i in (1, 2, 3)), int(m.group(4)) if m.group(4) else None))
@@ -67,8 +75,8 @@ def titles(since, until, cwd):
 
 
 def extra(body):
-    """The `- feat: ...` lines of a commit's body (a PR's description)."""
-    return [m.group(1) for m in re.finditer(r"^- ((?:feat|fix|perf)\b.*)$", body or "", re.M)]
+    """The `- feat: ...` items of a commit's body (a PR's description), each on one line again."""
+    return [m.group(1) for m in re.finditer(r"^- ((?:feat|fix|perf)\b.*)$", WRAP.sub(" ", body or ""), re.M)]
 
 
 def notes(commits):
@@ -115,7 +123,10 @@ def history_text(cwd):
 def plan(cwd=ROOT, kind="release", version=None, pr_title=None, pr_body=None, today=None):
     """{version, tag, notes, changelog}; raises SystemExit when there is nothing to release."""
     today = today or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-    all_tags = tags(cwd)
+    later = [] if pr_title else tags(cwd, "--no-merged")  # a PR's preview may be of a branch behind main
+    if later:
+        raise SystemExit("This is older code than %s, already out: release from the newest main." % later[0][0])
+    all_tags = tags(cwd, "--merged")
     releases = [t for t in all_tags if t[2] is None]
     known = subprocess.run(["git", "cat-file", "-e", BASE + "^{commit}"], cwd=cwd, capture_output=True)
     base = BASE if known.returncode == 0 else None  # the start of the first release's notes
@@ -135,13 +146,16 @@ def plan(cwd=ROOT, kind="release", version=None, pr_title=None, pr_body=None, to
         if not re.fullmatch(r"\d+\.\d+\.\d+", version):
             raise SystemExit("--version must look like 1.2.3, not %r" % version)
         nxt = version
+        if tuple(int(n) for n in version.split(".")) <= last:
+            raise SystemExit("%s is not above the last version, %d.%d.%d." % ((version,) + last))
     else:
-        nxt = "%d.%d.%d" % bump(last, got, breaking)
+        nxt = "%d.%d.%d" % max([bump(last, got, breaking)] + [t[1] for t in all_tags])  # not below a beta's number
     if kind == "beta":
+        same = [] if pr_title else [t[0] for t in tags(cwd, "--points-at") if t[2] is not None]
+        if same:
+            raise SystemExit("%s is this same code: nothing has been merged since." % same[0])
         n = max([t[2] for t in all_tags if t[2] is not None and "%d.%d.%d" % t[1] == nxt] + [0]) + 1
         nxt = "%s-beta.%d" % (nxt, n)
-    if any(t[0] == "v" + nxt for t in all_tags):
-        raise SystemExit("v%s is already released." % nxt)
     section = render(nxt, today, got)
     parts = ["# Changelog", "", section]
     for i, (name, _, _) in enumerate(releases):  # every earlier release, newest first, from the commits between tags
@@ -179,24 +193,37 @@ def main(argv):
 
 
 def self_test():
-    """A made-up repo: titles to sections, the bumps, betas, a tag's own section, nothing-to-release."""
+    """A made-up repo: titles to sections, wrapped items, the bumps, betas, a tag's own section, the refusals."""
     fails = []
 
     def check(what, got, want):
         if got != want:
             fails.append("%s: got %r, want %r" % (what, got, want))
 
+    def refused(what, **options):
+        try:
+            plan(d, **options)
+            fails.append("%s: want a refusal" % what)
+        except SystemExit:
+            pass
+
     with tempfile.TemporaryDirectory() as d:
-        env = dict(os.environ, GIT_AUTHOR_DATE="2026-12-20T10:00:00Z", GIT_COMMITTER_DATE="2026-12-20T10:00:00Z",
-                   GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")  # no signing or hooks from this machine
+        # Inside a git hook or `git rebase --exec`, GIT_DIR and the like name the real repo and this would write to it:
+        # drop them all. A made-up one goes in first, to show that they are dropped.
+        os.environ["GIT_DIR"] = str(Path(d, "from-a-hook"))
+        for name in [n for n in os.environ if n.upper().startswith("GIT_")]:
+            del os.environ[name]
+        os.environ.update(GIT_AUTHOR_DATE="2026-12-20T10:00:00Z", GIT_COMMITTER_DATE="2026-12-20T10:00:00Z",
+                          GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")  # no signing or hooks of this machine
 
         def run(*args):
-            subprocess.run(args, cwd=d, check=True, capture_output=True, env=env)
+            subprocess.run(args, cwd=d, check=True, capture_output=True)
 
         def commit(title):
             run("git", "commit", "-q", "--allow-empty", "-m", title)
 
         run("git", "init", "-q")
+        check("a git hook's GIT_DIR left alone", Path(d, "from-a-hook").exists(), False)
         run("git", "config", "user.email", "t@example.com")
         run("git", "config", "user.name", "t")
         Path(d, "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.0 (2026-12-09)\n\nThe first version.\n",
@@ -204,27 +231,43 @@ def self_test():
         run("git", "add", "-A")
         commit("chore: start")
         commit("docs: notes")
-        try:
-            plan(d)
-            fails.append("only docs and chore since the start: want nothing to release")
-        except SystemExit:
-            pass
+        refused("only docs and chore since the start")
+        refused("the first release with a number CHANGELOG.md has", version="0.1.0")
         commit("fix(map): a pick shows at once (#3)")
         p = plan(d)
         check("fix before 1.0", p["version"], "0.1.1")
         check("fix line", "- A pick shows at once" in p["notes"], True)
         run("git", "commit", "-q", "--allow-empty", "-m", "feat: Map mode", "-m",
-            "Why it changed.\n\n- feat: the chain over the map\n- fix: a row's hover\n* fix: a squashed commit")
+            "Why it changed.\n\n- feat: the chain over the map\n- fix: a row's hover\n* fix: a squashed commit\n\n"
+            "- feat: a long line that GitHub\nwraps at 72 characters,\n  indented or not\n- fix: one more\n"
+            "## Tested\nYes.")
         commit("perf: idle calls down")
         p = plan(d)
         check("feat before 1.0", p["version"], "0.2.0")
         check("sections in order", re.findall(r"### (\w+)", p["notes"]), ["New", "Fixed", "Faster"])
         check("lines from the body", ["- The chain over the map" in p["notes"], "- A row's hover" in p["notes"],
                                       "squashed" in p["notes"]], [True, True, False])
+        check("a wrapped item is read whole, and ends", [
+            "- A long line that GitHub wraps at 72 characters, indented or not\n" in p["notes"],
+            "- One more\n" in p["notes"]], [True, True])
+        text = "- fix: one\r\ntwo\r\n\r\nWhy.\r\n- perf: three\r\n```\r\nx"
+        check("a wrapped item in a PR's text (CRLF)", notes([("docs: a", text)])[0],
+              {"Fixed": ["One two"], "Faster": ["Three"]})
+        check("a wrapped item goes on after a number", extra("- fix: hidden at level\n60. Back at 59"),
+              ["fix: hidden at level 60. Back at 59"])
+        for end in ("1. a", "  - a", "# a", "---", "***", "```", "~~~", "<!-- a -->"):
+            check("an item ends at " + end, extra("- fix: one\n%s\nb" % end), ["fix: one"])
         check("history kept", p["changelog"].rstrip().endswith("The first version."), True)
         check("beta", plan(d, kind="beta")["version"], "0.2.0-beta.1")
         run("git", "tag", "v0.2.0-beta.1")
+        refused("a second beta of the same commit", kind="beta")
+        check("a beta with a PR on top", plan(d, kind="beta", pr_title="fix: a")["version"], "0.2.0-beta.2")
+        check("a release of the beta's commit", plan(d)["version"], "0.2.0")
+        commit("docs: more notes")
         check("second beta", plan(d, kind="beta")["version"], "0.2.0-beta.2")
+        run("git", "tag", "v0.5.0-beta.1")
+        check("a release after a beta numbered by hand", plan(d)["version"], "0.5.0")
+        run("git", "tag", "-d", "v0.5.0-beta.1")
         check("by hand", plan(d, version="1.0.0")["version"], "1.0.0")
         run("git", "tag", "v1.0.0")
         commit("fix: after one")
@@ -239,11 +282,15 @@ def self_test():
         p = plan(d)
         check("a merge commit's PR title", ["- The merged PR's title" in p["notes"], "- A line from its text" in
                                             p["notes"], p["version"]], [True, True, "1.1.0"])
-        try:
-            plan(d, version="1.0.0")
-            fails.append("v1.0.0 exists: want a refusal")
-        except SystemExit:
-            pass
+        refused("v1.0.0 exists", version="1.0.0")
+        refused("a number below the last release", version="0.9.0")
+        run("git", "switch", "-q", "-c", "later")
+        commit("feat: later")
+        run("git", "tag", "v1.1.0")
+        run("git", "switch", "-q", "-")
+        refused("an old run after a newer release")
+        refused("an old run, numbered by hand", version="3.0.0")
+        check("a preview of a branch behind main", plan(d, pr_title="docs: a")["version"], "1.1.0")
     for f in fails:
         print(f)
     print("release self-test: %s" % ("FAILED" if fails else "ok"))

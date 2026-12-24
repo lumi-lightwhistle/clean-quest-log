@@ -295,15 +295,6 @@ state("abandon-popup", function()
 	ns.F.abandon:Click()
 	return ns
 end)
--- Every idea off in the saved variables (the 19 keys, PLAN.md 4.10), as after a /reload with all of them switched off.
-state("ideas-off", function()
-	local ideas = {}
-	for key in ([[spark caps shimmer light icons rules dropcap burn path seal trim tidy search badge warm shade edges
-		gild knots]]):gmatch("%S+") do
-		ideas[key] = false
-	end
-	return open(6184, { db = { ideas = ideas }, list = true })
-end)
 state("search-no-match", function()
 	local ns = open(6184, { list = true })
 	ns.F.search:SetText("Zzz")

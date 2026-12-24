@@ -28,13 +28,9 @@ end
 ----------------------------------------
 -- Drawing one
 ----------------------------------------
-local function pictured()
-	return ns.Tex("heads", "look") ~= "line" -- Settings > Textures > Zone headings: "line" has no pictures
-end
-
 -- What place pt's heading has behind it (ns.ChainPlace), or nil.
 local function pictureOf(pt)
-	return pt and pictured() and ns.ChainPlace(pt) or nil
+	return pt and ns.HeadPictures() and ns.ChainPlace(pt) or nil
 end
 
 -- A plain heading's two thin lines, stronger to the right.
@@ -144,7 +140,7 @@ local function draw(b)
 	A.Done(s)
 	A.Light(s, 1)
 	mark(b, kind, w, P.mid, b.state)
-	local c = C.placeName[b.state]
+	local c = b.state == "cur" and not ns.ZoneHigh() and C.zone or C.placeName[b.state]
 	b.name:SetTextColor(c[1], c[2], c[3])
 end
 

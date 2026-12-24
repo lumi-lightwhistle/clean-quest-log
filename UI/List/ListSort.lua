@@ -1,6 +1,6 @@
 -- Clean Quest Log: the list header's sort button (round 54, 23 Dec 2026, docs/decisions/list-sort.md), between your zone's pin
--- and the fold button: a click opens the panel to sort the list from (SortPanel.lua), a right-click puts it back in the
--- game's order. Lit gold, as the pin, while the list is sorted. How it is drawn: A.Square (UI/Header/HeadBox.lua).
+-- and the fold button: a click opens the panel to sort the list from (SortPanel.lua), a right-click puts it back as
+-- it came. Lit gold, as the pin, while you sort it another way. How it is drawn: A.Square (UI/Header/HeadBox.lua).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -8,11 +8,13 @@ local K = ns.ListKit
 local A = ns.HeadBox
 local U = ns.U
 
+local COMES = "Zones first, ready last" -- how the list comes (Settings/Sorting.lua)
+
 ----------------------------------------
 -- The button
 ----------------------------------------
 local function paint(b, fresh)
-	if A.PaintSquare(b, ns.Sorting() ~= nil, fresh) then
+	if A.PaintSquare(b, ns.SortChanged(), fresh) then
 		A.PaintIcon(b, b.icon)
 	end
 end
@@ -22,9 +24,10 @@ local function tip(b)
 	if F.sortPanel and F.sortPanel:IsShown() then
 		return
 	end
-	local on = ns.Sorting() ~= nil
-	ns.Tip(b, "Sort the list", { { key = "Now", value = on and "Your order" or "The game's order" },
-		on and { key = "Right-click", value = "The game's order" } or nil })
+	local on = ns.SortChanged()
+	local game = ns.SortGroups() == "game" and ns.SortQuests() == "easy" and ns.SortReady() ~= "top"
+	ns.Tip(b, "Sort the list", { { key = "Now", value = not on and COMES or game and "The game's order" or "Your order" },
+		on and { key = "Right-click", value = COMES } or nil })
 end
 
 -- Hung on the fold button's left, once; it stays while the search is open, as the pin.
@@ -54,7 +57,7 @@ function ns.BuildSortButton()
 	end)
 end
 
--- Lit or dim as the list is sorted now, the open panel's marks with it (ns.RenderToolbar, after every list draw).
+-- Lit or dim as you sort the list now, the open panel's marks with it (ns.RenderToolbar, after every list draw).
 function ns.PaintSortButton()
 	if F.sortButton then
 		paint(F.sortButton)

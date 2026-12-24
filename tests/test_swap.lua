@@ -11,6 +11,7 @@ local function open(db, sel, cdb)
 	cdb = cdb or {}
 	cdb.selected = sel or 6184
 	local ns = T.Load({ db = db, cdb = cdb })
+	ns.SetSortGroups("game") -- the made-up log's own order: which quest otherRow finds
 	ns.Show()
 	return ns
 end
@@ -66,16 +67,13 @@ end
 ----------------------------------------
 -- The setting
 ----------------------------------------
-T.test("Under the list gone: its saved choice and split dropped at load, no row for it; the list alone at open", function()
+T.test("Under the list gone: its saved choice and split dropped at load; the list alone at open", function()
 	local ns = open({ mapSel = "split", mapSplit = 0.6 })
 	T.eq(CleanQuestLogDB.mapSel, nil, "the old choice dropped")
 	T.eq(CleanQuestLogDB.mapSplit, nil, "the list's old share dropped")
 	T.eq(ns.SwapView(), "list")
 	T.eq(ns.F.page:IsShown(), false, "the list alone")
 	near(rel(ns, ns.F.list), box(ns), "the list")
-	ns.F.cog:Click()
-	T.eq(T.SettingRow(ns, "Opening a quest"), nil, "no Opening a quest row")
-	T.ok(T.SettingRow(ns, "List side"), "General's rows still there")
 end)
 
 ----------------------------------------
@@ -257,7 +255,7 @@ T.test("swap: a right-click anywhere on the quest's side goes Back, its children
 end)
 
 T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-click, and so does shutting the window; the tab goes back to Quest", function()
-	local ns = open(nil, 6184, { drawerWant = true })
+	local ns = open({ autoChain = false }, 6184, { drawerWant = true })
 	local F = ns.F
 	ns.PickQuest(6184)
 	T.ok(ns.DrawerIsOpen(), "the drawer with the page")
@@ -299,7 +297,7 @@ T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-cl
 	WOW.RunScript(ns.frame, "OnHide")
 	T.eq(ns.SwapView(), "page", "a hidden UI keeps the page")
 	-- the Chain tab: Back puts the page back on Quest
-	ns = open({ mapChain = "tab" })
+	ns = open({ mapChain = "tab", autoChain = false })
 	ns.ShowChain()
 	T.eq(ns.S.mmTab, "chain")
 	ns.F.swapBack:Click()
@@ -345,7 +343,8 @@ end)
 -- The Back bar's tick box (the user's picks, 17 Dec 2026, docs/decisions/chain.md): "Auto-open chains", right-aligned
 -- on the fold button's right edge; the list's tick box (round 60); it flips the saved switch, which Options shares.
 T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved", function()
-	local ns = open(nil)
+	T.eq(open(nil).AutoChain(), true, "on by default")
+	local ns = open({ autoChain = false })
 	local F, L = ns.F, ns.Layout
 	otherRow(ns):Click()
 	local a, back = F.swapAuto, F.swapBack
@@ -364,7 +363,7 @@ T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a clic
 	T.near(word.y + word.h / 2, r.y + r.h / 2 + L.mm.swap.drop, TOL, "its capitals on the box's middle")
 	T.near(rel(ns, a.box).y + rel(ns, a.box).h / 2, r.y + r.h / 2, TOL, "the box on the row's")
 	T.ok(r.x > rel(ns, F.swapMouse).x + 20, "clear of the hint")
-	T.eq(ns.AutoChain(), false, "off by default")
+	T.eq(ns.AutoChain(), false, "turned off by hand: kept")
 	T.eq(a.check:IsShown(), false)
 	a:Click()
 	T.eq(ns.AutoChain(), true)
@@ -398,7 +397,7 @@ T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a clic
 	T.eq(a:IsVisible(), false, "gone with Back")
 	ns = open({ autoChain = "yes" })
 	T.eq(CleanQuestLogDB.autoChain, nil, "an odd saved value dropped")
-	T.eq(ns.AutoChain(), false)
+	T.eq(ns.AutoChain(), true)
 end)
 
 -- The first-time help tip (the user, 17 Dec 2026): Blizzard's HelpTip look under the hint's mouse, "Right-click the

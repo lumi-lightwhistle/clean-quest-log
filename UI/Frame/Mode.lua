@@ -64,41 +64,28 @@ end
 local function buildMax(f)
 	local b = CreateFrame("Button", nil, f)
 	F.maxBtn = b
-	ns.ButtonArt(b, "SetNormal", "RedButton-Expand", "Interface\\Buttons\\UI-Panel-BiggerButton-Up")
-	ns.ButtonArt(b, "SetPushed", "RedButton-Expand-Pressed", "Interface\\Buttons\\UI-Panel-BiggerButton-Down")
-	ns.ButtonArt(b, "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
 	b:SetScript("OnEnter", function(self)
 		ns.Tip(self, "Maximise", { { key = "The world map, full screen", dim = true } })
 	end)
 	b:SetScript("OnLeave", GameTooltip_Hide)
 	b:SetScript("OnClick", bigMap)
-	ns.TitleButton(b, "GlyphMax", L.cog.glyph)
+	ns.HeadBox.TitleButton(b, "GlyphMax", L.mm.max.glyph)
 end
 
--- While the map is docked Blizzard's own button stands there (F.arrow, lent: UI/Frame/MapDockPanel.lua). In a look whose
--- buttons aren't the game's, ours is drawn over it and its art is clear; its clicks stay its own.
+-- While the map is docked Blizzard's own button stands there (F.arrow, lent: UI/Frame/MapDockPanel.lua): ours is drawn over it
+-- and its art is clear; its clicks stay its own.
 function ns.CoverArrow()
-	local on = F.arrow ~= nil and C.art.btn ~= nil
 	if F.arrow then
-		F.arrow:SetAlpha(on and 0 or 1)
+		F.arrow:SetAlpha(0)
 	end
-	F.maxCover:SetShown(on)
+	F.maxCover:SetShown(F.arrow ~= nil)
 end
 
-local function buildCover(f)
-	local c = CreateFrame("Frame", nil, f)
-	F.maxCover = c
-	c.raise = 4 -- over the lent frame's buttons
-	c:SetAllPoints(F.maxBtn)
-	c:EnableMouse(false)
-	local set = ns.TitleArt(c, "GlyphMax", L.cog.glyph)
-	c:SetScript("OnUpdate", function() -- shown only over a lent one, in such a look
-		local b = F.arrow and F.arrow.MaximizeButton
-		if b then
-			set(b:GetButtonState() == "PUSHED", b:IsMouseOver())
-		end
+local function buildCover()
+	F.maxCover = ns.TitleCover(F.maxBtn, "GlyphMax", L.mm.max.glyph, function()
+		return F.arrow and F.arrow.MaximizeButton
 	end)
-	ns.Paint(ns.CoverArrow)
+	ns.CoverArrow()
 end
 
 -- The maximise button right beside the close box (Layout mm.max: L.SetMapLayout puts the lock and cog left of it).
@@ -303,6 +290,8 @@ function ns.PlaceMapMode()
 	ns.PlacePath(B.band.w, cap, x, ring)
 	ns.Place(F.mmFilterSlot, band, B.band.w - Fl.r - size, (cap - size) / 2, size, size)
 	placeHide(B)
+	ns.PlaceOptions() -- the settings window lies over the map
+	ns.PlaceEdit() -- and Edit mode's card and box (UI/Edit/)
 end
 
 ----------------------------------------

@@ -29,10 +29,10 @@ function ns.RenderAll()
 	try("buttons", ns.RenderButtons)
 end
 
--- Every setting at once (the settings window's Reset to defaults, Settings/Settings.lua): the rows' pitch, the scale,
+-- Every setting at once (the settings window's Reset to defaults, Settings/Settings.lua): the list's sizes, the scale,
 -- the lay-out, then every draw a setting reaches, as each setter would.
 function ns.ApplyAllSettings()
-	ns.Layout.SetRowGap(ns.ListGap())
+	ns.Layout.SetListSize(ns.ListSize())
 	if not ns.frame then
 		return
 	end

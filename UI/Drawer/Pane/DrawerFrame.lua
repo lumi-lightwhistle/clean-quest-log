@@ -16,7 +16,6 @@ local U = ns.U
 local K = {}
 ns.DrawerKit = K
 K.WHITE = WHITE
-K.XP_ICON = "Interface\\Icons\\XP_Icon"
 
 ----------------------------------------
 -- Helpers the UI/Drawer files share
@@ -202,5 +201,4 @@ function ns.PlacePane()
 	K.PlaceTabs()
 	K.PlaceViews()
 	K.PlaceTray()
-	K.PlaceFoot()
 end

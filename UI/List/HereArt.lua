@@ -23,7 +23,7 @@ end
 ----------------------------------------
 -- The game's own map pin, `size` its gold wide (its art has clear room round it); the player's arrow on the map where the
 -- client has no such art.
-function K.HerePin(on, size)
+function ns.HerePin(on, size)
 	local t = on:CreateTexture(nil, "ARTWORK")
 	K.PinArt(t, true)
 	size = size * L.here.pinArt
@@ -120,7 +120,7 @@ local function tag(row)
 	local T = L.here.tag
 	local f = CreateFrame("Frame", nil, row)
 	row.hereTag = f
-	f.pin = K.HerePin(f, T.pin)
+	f.pin = ns.HerePin(f, T.pin)
 	f.pin:SetPoint("CENTER", f, "LEFT", U(T.padL + T.pin / 2), 0)
 	ns.PaintGold(f.pin)
 	f.note = ns.Text(f, T.font, C.hereNote)

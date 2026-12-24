@@ -7,16 +7,18 @@ local px = ns.Px
 ----------------------------------------
 -- The ground and the drawing on it
 ----------------------------------------
--- The ground, from under the heading's map to `under` below the last quest, the list's whole width: black `deep` strong; a
+-- The ground, from under the heading's map to `under` below the last quest, the list's whole width, as dark as picked; a
 -- shade from under the heading, and one in from each side, { size, strength }; a light `lip` thick, `lipA` strong, at its foot.
+-- `fall`: the shadow under a short list's last zone, { how far down, how strong }, where more than `room` of the panel is bare.
 -- The drawing: the zone's map on from where its heading's slice ends, in brown: `a` strong, coming in across by `shares`
 -- (clear up to the map's torn edge, then over `clear` more of the width), `down` at most and never the map's own torn foot
 -- (L.headMap.torn). The client lays what you explored over the bare map, each `a` strong: the approved picture has both.
 -- lit: how bright; every map is drawn as light as one of `even` (`at`, below), at most `most` as bright as it is.
 -- big: a dungeon's big painting (L.headPlace.big's cut and size): its landmark's middle `x` in from the right, coming in over `come`.
-L.openZone = { under = px(8), deep = 0.34, top = { px(22), 0.62 }, side = { px(16), 0.45 }, lip = px(2), lipA = 0.16,
+L.openZone = { under = px(16), top = { px(22), 0.62 }, side = { px(16), 0.45 }, lip = px(2), lipA = 0.16,
 	a = 0.22, lit = 0.95 * 0.62, shares = { { 0, 0.041 }, { 0.45, 0.329 }, { 0.85, 1 } }, clear = 0.17, down = px(300),
 	least = px(24), even = 0.46, most = 1.35, plain = 0.55,
+	fall = { { 0, 0.7 }, { px(34 * 0.35), 0.294 }, { px(34), 0 }, room = px(70) },
 	big = { x = px(150), come = px(50) } }
 
 -- How light each map is there: the brightest tenth of its grey, 0 to 1, over the slice's width and `down` under it. A zone not

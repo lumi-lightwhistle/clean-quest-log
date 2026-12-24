@@ -41,12 +41,13 @@ end
 ----------------------------------------
 -- The header's square buttons: the search glass (UI/Header/Search.lua), your zone's pin (ListHere.lua), the sort button (ListSort.lua)
 ----------------------------------------
--- Button b as a head.ctl square: the well, what lights it, a press's dark under its icon, the hover's light over all.
-function A.Square(b)
-	local H, B = L.head, L.here.btn
-	b:SetSize(U(H.ctl), U(H.ctl))
+-- Button b as a square, head.ctl or `size` wide: the well, what lights it (plain: never lit), a press's dark under its icon, the
+-- hover's light over all.
+function A.Square(b, size, plain)
+	local B, w = L.here.btn, size or L.head.ctl
+	b:SetSize(U(w), U(w))
 	b.well = A.Well(b)
-	A.PlaceWell(b.well, H.ctl, H.ctl, B.round)
+	A.PlaceWell(b.well, w, w, B.round)
 	-- the button's own shape (BadgePill's corners: a quarter of it), a texture on it `size` wide
 	local function art(name, sub, size, layer)
 		local t = b:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
@@ -55,13 +56,16 @@ function A.Square(b)
 		t:SetPoint("CENTER", b, "CENTER", 0, 0)
 		return t
 	end
-	b.lights = { art("HereGlow", 1, B.glow), art("BadgePill", 2, H.ctl), art("HereLight", 3, H.ctl) }
-	ns.PaintVertex(b.lights[1], C.hereName, B.glowA)
-	ns.PaintVertex(b.lights[2], C.hereLit)
-	ns.PaintVertex(b.lights[3], C.hereName, B.light)
-	b.dark = art("BadgePill", 1, H.ctl, "BORDER")
+	b.lights = {}
+	if not plain then
+		b.lights = { art("HereGlow", 1, B.glow), art("BadgePill", 2, w), art("HereLight", 3, w) }
+		ns.PaintVertex(b.lights[1], C.hereName, B.glowA)
+		ns.PaintVertex(b.lights[2], C.hereLit)
+		ns.PaintVertex(b.lights[3], C.hereName, B.light)
+	end
+	b.dark = art("BadgePill", 1, w, "BORDER")
 	b.dark:SetVertexColor(0, 0, 0, B.press)
-	b.lit = art("BadgePill", 7, H.ctl, "ARTWORK")
+	b.lit = art("BadgePill", 7, w, "ARTWORK")
 	b.lit:SetVertexColor(1, 1, 1, B.over)
 end
 
@@ -126,6 +130,53 @@ function A.Hover(b, paint, tip)
 		self.down = nil
 		paint(self)
 	end)
+end
+
+----------------------------------------
+-- The title bar's buttons, the same squares a little smaller (round 68, 24 Dec 2026): the cog, the lock, the maximise button and
+-- the close box, whoever's button each is (UI/Header/TitleBar.lua, UI/Frame/Lock.lua, Mode.lua, MapDockPanel.lua)
+----------------------------------------
+-- Frame b as one, its own art clear, with `glyph` (a Media name, `size` units: b.glyph). Returns set(down, hot).
+function A.TitleArt(b, glyph, size)
+	A.Square(b, L.cog.w, true)
+	b.glyph = b:CreateTexture(nil, "ARTWORK", nil, 1)
+	ns.Media(b.glyph, glyph)
+	b.glyph:SetSize(U(size), U(size))
+	for _, state in ipairs({ "Normal", "Pushed", "Highlight", "Disabled" }) do
+		local get = b["Get" .. state .. "Texture"]
+		local t = get and get(b)
+		if t then
+			t:SetAlpha(0)
+		end
+	end
+	local function look(fresh)
+		if A.PaintSquare(b, false, fresh) then
+			A.PaintIcon(b, b.glyph)
+		end
+	end
+	ns.Paint(function()
+		look(true)
+	end)
+	return function(down, hot)
+		b.down, b.over = down or nil, hot or nil
+		look()
+	end
+end
+
+-- The same on a button, pressed and lit by the pointer; its own scripts stay (Blizzard's close button's too), so after them.
+function A.TitleButton(b, glyph, size)
+	local set, over = A.TitleArt(b, glyph, size), false
+	for script, down in pairs({ OnMouseDown = true, OnMouseUp = false }) do
+		b:HookScript(script, function()
+			set(down, over)
+		end)
+	end
+	for script, hot in pairs({ OnEnter = true, OnLeave = false, OnHide = false }) do
+		b:HookScript(script, function()
+			over = hot
+			set(false, over)
+		end)
+	end
 end
 
 ----------------------------------------

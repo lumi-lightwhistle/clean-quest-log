@@ -56,22 +56,22 @@ A stand-in for the WoW client API, enough to load Clean Quest Log outside the ga
   GameTooltip:AddDoubleLine L1779, GameTooltip:SetText L1782, GameTooltip:IsOwned L1785, GameTooltip:SetQuestLogItem L1788, GameTooltip_Hide L1791,
   DEFAULT_CHAT_FRAME:AddMessage L1796, CreateFont L1801
 
-## tests/harness.lua (787 lines)
+## tests/harness.lua (782 lines)
 Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the assertions. tools/runtests.py runs every test
   in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test. Globals set by the runner: CQL_ROOT (the add-on folder, forward...
 - **(top)** L1: T.test L6, T.AfterTest L13, T.ExpectErrors L26, T.TocFiles L31, T.Load L46 (inner: ns.Checks.Place L66, ns.Checks.Anchor L75, ns.Checks.Text
   L83), T.MockLog L107
 - **Assertions** L138: show L140, T.fail L147, T.ok L151, T.eq L157, T.near L163, same L171, T.same L195, T.StateWord L203, T.box L209, T.rowFor L215, T.Chat
-  L224, T.readFile L229, T.Setting L242, T.SettingRow L251 (inner: built L252), T.Choice L275, T.HoverXP L288 (inner: at L289, tip L293)
-- **A MenuUtil stand-in that records the menus a generator builds (Blizzard_Menu's root...** L331: T.FakeMenu L338 (inner: root L340, m.Find L379, m.Block L390,
-  m.Shape L403)
-- **A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua)** L414: T.FakeMap L419 (inner: w.GetMapID L426, w.IsMaximized L429,
-  w.GetHitRectInsets L432, never L446, w.walk L454, sc.GetWidth L465, sc.GetHeight L468, clamp L471, place L474, sc.reset L482, sc.make L487, sc.GetCanvasScale
-  L501, sc.GetScaleForMinZoom L504, sc.GetScaleForMaxZoom L507, sc.IsAtMinZoom L510, sc.GetNormalizedHorizontalScroll L513, sc.GetNormalizedVerticalScroll L517,
-  setMap L522, w.userView L531, w.InstantPanAndZoom L534, w.HandleUserActionMaximizeSelf L537, w.NavBar.fill L551, SetCVar L604, C_Map.OpenWorldMap L608,
-  w.deliver L616)
-- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L661: T.FakeQuestie L670 (inner: row L694,
-  db.QueryQuestSingle L702, db:GetNPC L710, db:GetObject L714, entity L718, xp:GetQuestLogRewardXP L776)
+  L224, T.readFile L229, T.Setting L242, T.SettingRow L251 (inner: built L252), T.Choice L270, T.HoverXP L283 (inner: at L284, tip L288)
+- **A MenuUtil stand-in that records the menus a generator builds (Blizzard_Menu's root...** L326: T.FakeMenu L333 (inner: root L335, m.Find L374, m.Block L385,
+  m.Shape L398)
+- **A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua)** L409: T.FakeMap L414 (inner: w.GetMapID L421, w.IsMaximized L424,
+  w.GetHitRectInsets L427, never L441, w.walk L449, sc.GetWidth L460, sc.GetHeight L463, clamp L466, place L469, sc.reset L477, sc.make L482, sc.GetCanvasScale
+  L496, sc.GetScaleForMinZoom L499, sc.GetScaleForMaxZoom L502, sc.IsAtMinZoom L505, sc.GetNormalizedHorizontalScroll L508, sc.GetNormalizedVerticalScroll L512,
+  setMap L517, w.userView L526, w.InstantPanAndZoom L529, w.HandleUserActionMaximizeSelf L532, w.NavBar.fill L546, SetCVar L599, C_Map.OpenWorldMap L603,
+  w.deliver L611)
+- **A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from)** L656: T.FakeQuestie L665 (inner: row L689,
+  db.QueryQuestSingle L697, db:GetNPC L705, db:GetObject L709, entity L713, xp:GetQuestLogRewardXP L771)
 
 ### tests/test_abandon.lua (372 lines, 19 tests)
 abandon: our confirmation keeps its own quest, Accept rechecks everything, the chat line and the move wait for the game to confirm the removal, item warnings,

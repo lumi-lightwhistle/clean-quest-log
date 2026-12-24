@@ -20,11 +20,13 @@ or instances to the bottom", "raids ... before dungeons, or dungeons to be befor
 - The three are apart: hardest first doesn't regroup the list. All, Ready and a search are sorted alike; folded headings stay folded.
 - **Your zone first** goes before any of it, on its card, a dungeon or raid too.
 - Choosing Ready opens the first ready quest of the order the list is in.
-- Out of the box nothing is sorted. Saved account-wide.
+- Out of the box: these groups in that order, easiest first, the ready ones at the bottom (the user's own, 24 Dec 2026, `settings.md`; it was the
+  game's order). Saved account-wide.
 
 ## The button and the panel
 - The button: as the pin (its square, its lit look), 6 px from it and from the fold button; the tabs moved 42 px left. Lit while the
-  list is sorted in any of the three ways. A right-click puts all three back; your order of the groups is kept for the next time.
+  list is sorted in any of the three ways. A right-click puts all three back (since 23 Dec, round 66: to how they come, ready ones at the bottom, and lit only when
+  you sort another way; `settings.md`); since 24 Dec the groups' order too, being part of how it comes.
 - The panel: the game's menu art, laid twice so the list doesn't show through it. It stays open while you pick, the list
   following; it shuts on a click elsewhere and with the list. Picking up a group picks "My order" (a click alone picks
   nothing); the list follows as it passes each place. No glide. The groups are greyed while the game's order is on, bright under the pointer.

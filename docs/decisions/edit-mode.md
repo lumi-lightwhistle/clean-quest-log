@@ -1,0 +1,60 @@
+# Decisions: Edit mode
+
+Round 68 (23-24 Dec 2026): a mode in which a click on any part of the log opens that part's settings. Pictures (private):
+https://claude.ai/artifact/9D948UqsmbAsmJEn2KwW8k (the first set only; the later sets were stills in the chat).
+
+## What was asked
+- "like Ellesmere UI did recently, where like it allows them to enter a mode and click on anything, and that would open up the
+  setting bit for that exact setting ... be able to tweak something that they wanted very easily ... and this would go across all."
+- Built on "Yes, build it. But I want you to take inspiration ... a bit of copy review" (`settings.md`, "The words").
+
+## What the user picked
+1. **The way in:** the words "Edit mode" and a small switch in the title bar: "this is like a mode really you go into". Not a
+   lit button like the sort's, not a click that Settings or the cog starts, not a menu row.
+2. **The title bar's four buttons** (settings, lock, maximise, close) are dark boxes as the list header's are, 30 px, 6 apart; the
+   switch stands left of them after a gap and a thin line. The red squares are gone, Blizzard's own two while the map is
+   docked too (ours drawn over them, the clicks theirs: `ns.TitleCover`).
+3. **The settings open beside the part**; a **thin line** goes round it, and its name shows as the pointer is on it; a **card over
+   the map** says the mode is on: "Click any part", then Quest list | Quest page | Quest chain, then All colours.
+4. **Ten colours, each for one kind of thing** ("granularity and detachment"; "it changes quest list titles. Like throughout ... it
+   would affect the chain as well"): quest names, completed, zone names, titles and labels, the quest page, highlight and icons,
+   the map path, buttons (and their words), frame and lines, backgrounds. Each is the theme's until it is changed, kept with its
+   theme, and changes nothing else. **This brings back colours of your own**, which round 66 took out of the settings pages: they
+   live in Edit mode only.
+5. **All colours**: the ten in one list on the card, picked where they stand: "I think that's pretty neat".
+6. **No box for what is a button already:** "I don't think we need to be able to click on pin and sort ... those are already
+   buttons". So search, All / Ready, the plus, the title bar's four, Auto-open chains and the chain's two tabs work as usual.
+7. **Every box has one shape:** its name; one grey line saying where it is seen; its colour; one or two settings; Undo and "More
+   settings", which opens the settings window on that page. Nothing on "what else changes": the log shows it, outlined.
+
+## After the user tried it (24 Dec 2026; every control then clicked in the game)
+- **All colours stays open** when the card's Quest list | Quest page | Quest chain is clicked: "kind of hard to fluidly be able to
+  see what settings are changing what". A part's own box still goes with its part.
+- **Save colours** and **Back to defaults** in the boxes and on the Theme page, and a question before another theme takes colours
+  that aren't saved: "There should be a save button"; "I'm lost as to how to get back to my starting point"; "we kind of say, oh,
+  this will override ... your custom changes". How it works: `colours.md`, "Save colours".
+- Frame and lines, and Backgrounds, changed nothing: a theme has parts of those names too, and they went there. Fixed.
+- Found besides: near-black swatches taken for the same colour (three of seven backgrounds shown); a swatch's tooltip over its
+  row (the name is said in the row now); quests faded at the list's ends outlined and clicked (Background opens there now, which a
+  long list showed nowhere); a background picked with the zones over it (they fold while the pointer is on its box, as in
+  Settings); names cut at a window scale other than 100%; a hidden list back for good once the log was closed in Edit mode or
+  Settings.
+
+## My calls
+- Off with the switch, with the log (Esc shuts both at once, as before), as a fight starts and as Settings opens. The log is then
+  as the player left it: the view, the quest, the chain.
+- What lies on the parchment is outlined in dark: the light line is lost there.
+- A colour that couldn't be read is made lighter or darker by itself (`low`, `high` in `Core/OwnColors.lua`): no black names on
+  the dark list, no white ink on the page.
+- "Highlight current zone" (`zoneHigh`, on) is new and only here: off, your zone's name is as the others' in the list and chain.
+- The wheel goes through to the list, the page and the map; a box takes it, so nothing moves under it.
+- The buttons' face has the theme's eight colours only: Blizzard's red art is kept while it is red.
+
+## Where it is
+- `UI/Edit/`: `EditMode.lua` (on and off, places, clicks), `EditParts.lua` (what can be clicked, read afresh each frame),
+  `EditBoxes.lua` (what is in each box: a new part starts here), `EditBox.lua`, `EditColors.lua` (swatches, the game's colour
+  wheel), `EditAll.lua`, `EditCard.lua`, `EditMarks.lua` (the lines), `EditSwitch.lua`. Sizes: `Core/Layout/Edit.lua`.
+- The colours: `Core/OwnColors.lua` (which of `ns.C` is whose: a new colour of `ns.C` goes into one of the ten), saved in
+  `db.lookTweaks[theme].own`, until then in `db.lookDraft` (`Settings/Looks.lua`).
+- The controls and the pictures are the settings window's own (`ns.Opt`), so a new heading or background shows here too.
+- Tests: `tests/test_edit.lua`; `colours` holds that no colour is two kinds' and that all ten repaint the whole log at once.

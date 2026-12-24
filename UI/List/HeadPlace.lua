@@ -1,8 +1,9 @@
 -- Clean Quest Log: what a heading's picture is of (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): its zone's map,
 -- or a dungeon's or raid's own painting and which of the two it is. A heading with neither (a class, a profession): nil.
--- Drawn by HeadMap.lua; the pictures, by area: L.headPlace (Core/Layout/Textures.lua).
+-- Drawn by HeadMap.lua; the pictures, by area: L.headPlace (Core/Layout/Textures.lua). And the headings with no picture at all,
+-- "Carved lines" (round 70, 24 Dec 2026).
 local _, ns = ...
-local L = ns.Layout
+local L, C = ns.Layout, ns.C
 local Logic = ns.Logic
 local U = ns.U
 local K = ns.ListKit
@@ -98,12 +99,6 @@ function ns.HeadKind(zone)
 	return p and p.k
 end
 
--- Whether a zone's heading has a map or a painting to show (the settings' picture of them).
-function ns.HasHeadMap(zone)
-	local p = ns.HeadPlace(zone)
-	return p ~= nil and (p.pic ~= nil or ns.MapArt(p.ui) ~= nil)
-end
-
 -- Its kind's icon in the quests' column of chain icons ("You are here" before it: K.FillHere, HereArt.lua), or none. `mine`: in
 -- your zone's card, whose headings' middle is a little higher (L.here.up).
 local ICON = { "DungeonMark", "RaidMark", "PvPBadge" }
@@ -127,15 +122,102 @@ function K.MarkPlace(row, k, mine)
 	end
 end
 
--- A heading for a settings picture: `zone`'s with n quests, as with `look` ("map", "paper", "line") picked, on a list `less`
--- (0 or under) narrower; placed by its owner.
-function ns.HeadingPicture(on, look, zone, n, less)
-	local row = K.MakeRow(on)
-	row.heads = look
-	row:EnableMouse(false)
-	local p, M = ns.HeadPlace(zone), L.headMap
-	local at = p and p.ui and L.headSpots[p.ui] -- the map cut at its left, so its place is in sight
-	K.FillRow(row, { kind = "zone", zone = zone, open = true, count = n, w = L.ls.w + less,
-		place = at and { ui = p.ui, at = { at[1] - less * M.px / M.w, at[2], nil, at[3] } } }, L.row.wScroll + less)
+----------------------------------------
+-- Carved lines
+----------------------------------------
+-- What of the list's ground a carved heading's colour comes from, as one number: another, and it is drawn again (K.FillMap).
+function K.ListGround()
+	return ns.Tex("list", "dark") + (ns.Tex("list", "look") == "smooth" and 1000 or 0)
+end
+
+-- The list's own ground under m's heading as the eye adds it up: its stone as dark as picked, on your card the card's.
+local function stone(m)
+	local light, T = Logic.ListLight(ns.Tex("list", "dark")), L.tex.tile.coll
+	local c, k = C.surfMid, light
+	if ns.Tex("list", "look") ~= "smooth" then
+		c, k = Logic[m.mine and "CardTint" or "TileTint"](T, ns.SurfaceArt.Tones(), light), T.mean
+	end
+	return { c[1] * k, c[2] * k, c[3] * k }
+end
+
+-- m's heading (K.FillMap), w wide: solid (Logic.CarvedGround), so nothing of the list's texture or picture shows through it; on your card its
+-- corners round where the card's are, in the art the card's own are. At its foot a groove in the list's stone, edge to edge, but none where
+-- it ends your card (r.foot). A dungeon's, a raid's or a battleground's: in its kind's colour, a thin line over and under it.
+local WHITE, BLACK, ROUND = "Interface\\Buttons\\WHITE8X8", { 0, 0, 0 }, 0.25 -- the art's corner, of its side (UI/Frame/Round.lua)
+function K.DrawCarved(m, w)
+	local V, A, h, r, min = L.headCarve, ns.HeadArt, m.h, m.mine and L.here.card.round or 0, math.min
+	local k, groove, lip = m.strong / ns.NUMS.texHeadsStrong.default, K.Whole(V.groove), K.Whole(V.lip)
+	local top, foot = m.mine and m.r.cap and r or 0, m.r.foot and r or 0
+	local deep, tint = m.r.foot and h or h - groove - lip, L.headPlace.tint[m.kind]
+	local left, right = Logic.CarvedGround(V, stone(m), tint, m.cut.carved == 2, m.mine, min(1, k))
+	m.maps, m.lines, m.dim = {}, {}, 1 -- nothing that lights itself (K.LightMap)
+	local function put(file, x, y, pw, ph, v0, v1, u, v) -- v0 to v1 of the way from its left's colour to its right's
+		local t = A.piece(m, file, -8, x, y, pw, ph, u, u and u + ROUND, v, v and v + ROUND)
+		local a, b = Logic.Between(left, right, v0), Logic.Between(left, right, v1)
+		t.lit = nil -- (A.across keeps it)
+		ns.Gradient(t, "HORIZONTAL", a[1], a[2], a[3], 1, b[1], b[2], b[3], 1)
+	end
+	local stops = tint and { { V.from * w, 1 }, { V.to * w, 2 } } or { { 0, 1 } } -- (a part of 0 would be left out)
+	local function strip(x0, x1, y, ph)
+		for _, p in ipairs(Logic.FadeParts(stops, x0, x1)) do
+			put(WHITE, p[1], y, p[2] - p[1], ph, p[3] - 1, p[4] - 1)
+		end
+	end
+	strip(0, w, top, deep - top - foot)
+	for _, at in ipairs({ { top, 0, 0 }, { foot, deep - foot, 1 - ROUND } }) do
+		if at[1] > 0 then -- its corners, and what is between them
+			put(ns.MEDIA .. "BadgePill", 0, at[2], r, r, 0, 0, 0, at[3])
+			strip(r, w - r, at[2], r)
+			put(ns.MEDIA .. "BadgePill", w - r, at[2], r, r, 1, 1, 1 - ROUND, at[3])
+		end
+	end
+	if tint then
+		local a, thick = min(1, V.line.a[m.cut.carved] * k), K.Whole(L.headMap.line.h)
+		for _, p in ipairs(Logic.FadeParts({ { 0, V.line.low * a }, { V.line.to * w, a } }, 0, w)) do
+			for _, y in ipairs({ m.mine and -1 or 0, m.r.foot and -1 or deep - thick }) do
+				if y >= 0 then
+					A.across(A.piece(m, WHITE, -3, p[1], y, p[2] - p[1], thick), L.headPlace.line[m.kind], 1, p[3], p[4])
+				end
+			end
+		end
+	end
+	if not m.r.foot then
+		A.across(A.piece(m, WHITE, -4, 0, h - lip - groove, w, groove), BLACK, 1, min(1, V.dark * k), min(1, V.dark * k))
+		A.across(A.piece(m, WHITE, -4, 0, h - lip, w, lip), C.boxLip, 1, V.light * k, V.light * k)
+	end
+end
+
+-- Row's count, lighter on a carved heading's ground (`carved`: 1 folded, 2 open); any other's as it is.
+function K.InkCount(row, carved, kind)
+	local k = carved and L.headCarve.count[kind and 2 or 1][carved] or 1
+	local c = carved and C.zone or C.count
+	row.count:SetTextColor(c[1] * k, c[2] * k, c[3] * k, 1)
+end
+
+-- The settings picture of them (UI/Options/ListTiles.lua), on frame `on`, w x h: a zone's heading in its middle, the ones `step` over and
+-- under it for their grooves, that under it a dungeon's. No rows: drawn right on it, over its ground.
+function ns.CarvedPicture(on, w, h, step)
+	on.carved = on.carved or {}
+	for i = 1, 3 do
+		local m = on.carved[i] or { row = on, pool = {}, r = {}, x = 0, lift = 6, cut = { carved = 2 }, kind = i == 3 and 1 or nil }
+		on.carved[i] = m
+		m.n, m.h, m.strong = 0, L.zone.base + 2 * L.headMap.over, ns.Tex("heads", "strong")
+		m.top = (m.h - h) / 2 - (i - 2) * step
+		K.DrawCarved(m, w)
+	end
+end
+
+-- A heading for a settings picture: `zone`'s, as with `look` (Logic.TEX_HEADS) picked, without
+-- its words; `row`: the one made before, for another zone. Placed by its owner.
+function ns.HeadingPicture(on, look, zone, row)
+	if not row then
+		row = K.MakeRow(on)
+		row.heads = look
+		row:EnableMouse(false)
+	end
+	K.FillRow(row, { kind = "zone", zone = zone, open = true, h = L.zone.base }, L.ls.w)
+	for _, part in ipairs({ row.name, row.fold, row.foldShade }) do
+		part:Hide()
+	end
 	return row
 end

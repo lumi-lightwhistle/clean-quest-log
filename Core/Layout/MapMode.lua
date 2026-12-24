@@ -22,7 +22,7 @@ local px = ns.Px
 -- band; `filter`: the map's filter button (`size` square), `gap` after the bar,
 -- its right `r` in from the band's end, its box centred in the band's fill; its red reset badge (23 square, centred 5
 -- in and 7 down from its corner) overlays the top wherever it falls (the user, 15 Dec 2026).
--- `max`: the maximise button (Blizzard's 21-unit red button), by the close box:
+-- `max`: the maximise button, by the close box and as big; `glyph`: its icon:
 -- cog, lock, maximise, close, `gap` apart (14 Dec 2026), all `shift` left: the fold button under the close box clears
 -- the frame's rail (15 Dec). `chain`: the quest chain over the map (UI/Frame/MapChain.lua): its drawer `w` wide; `tabs`: the page's
 -- Quest | Chain strip, `h` high, labels from `x`, `gap` apart, the picked one's rule `rule` thick, `pad` past each
@@ -49,7 +49,7 @@ L.mm = {
 	lift = 2.6,
 	crumb = { ring = 56, pad = 6.67, bar = 30, scale = TY.small / TY.body,
 		filter = { size = 32, gap = 10, r = 5.5 } },
-	max = { w = 21, h = 21, gap = 2.67, shift = 5.2 },
+	max = { w = px(30), h = px(30), glyph = px(18), gap = px(6), shift = 5.2 },
 	-- the drawer over the map: `edge` a bronze line on the map side and, short of the map's foot, below; `shadow`
 	-- (SoftShadow) on the map side and below; flush under the header and on the footer, a `tuck` shade `h` high fading
 	-- from `a` (round 2) (the chain panel round, 14 Dec 2026)

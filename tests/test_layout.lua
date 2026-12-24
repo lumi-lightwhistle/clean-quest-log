@@ -29,11 +29,10 @@ end
 
 T.test("Layout values match the mock's boxes", function()
 	local L = live()
-	-- the window, its stone, the close box and the rails where Map mode keeps the mock's (it sizes them)
+	-- the window, its stone and the rails where Map mode keeps the mock's (it sizes them)
 	same(L.win, "div#win", nil, { "x" })
 	same(L.fbg, "div#win>div.fbg:0", nil, { "x", "y" })
 	near(L.ls.x, L.list.x, "the list's scroll area at the list's left edge")
-	same(L.close, "i#xhit", nil, { "y", "w", "h" })
 	same(L.top, "div#win>div.top:3", nil, { "x", "y", "h" })
 	same(L.bot, "div#win>div.bot:4", nil, { "x", "h" })
 	near(L.pop.btnH, D["div#bAb"].h, "the popup's button height (the mock's)")
@@ -209,7 +208,14 @@ T.test("pane headers: one component over each section's top, the panes under its
 	T.ok(L.ring.y + L.ring.h < H.y + H.cap + H.line, "the ring's hole ends above the list's body")
 	-- the controls: 20 high (36 px), centred on the fill
 	T.near(H.ctl, 20, E)
-	-- the cog: the maximise arrow's 21 (the user, 18 Dec 2026), on the close box's rows
-	T.near(L.cog.w, 21, E)
+	-- the title bar's four: dark boxes 30 px square (round 68, the user, 24 Dec 2026), 36 px from one to the next, on one row
+	for i, b in ipairs({ L.cog, L.lock, L.mm.max, L.close }) do
+		if b.w then
+			T.near(b.w, 30 / 1.8, E, "box " .. i)
+			T.near(b.h, b.w, E, "square " .. i)
+		end
+	end
+	T.near(L.close.y + L.close.h / 2, 26 / 1.8, E, "on the middle of the bar's dark part")
 	T.near(L.cog.y, L.close.y, 0.01, "on the x's rows")
+	T.near(L.lock.y, L.close.y, 0.01, "the lock too")
 end)

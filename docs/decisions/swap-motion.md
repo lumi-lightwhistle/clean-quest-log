@@ -106,3 +106,9 @@ Superseded parts: `docs/history/decisions-archive.md`, Swap's open and back (the
   Back takes the parchment's squeeze on from where it stands to half as deep again (97.75%) over its 160 ms
   (`ns.SwapSqueezeOn`), so press and exit are one movement. Measured in game frame by frame: an instant click and a
   release 60 ms in both go 1 -> 0.9775 with no pause at the hand-off.
+
+## No stripes in the quest chain's header while the right button holds the page (23 Dec 2026)
+The user: "whenever I right-click the quest log page, I can see there's some like vertical stripes appear on the quest chain header". The
+squeeze (98.5%) took the header with it, and its map is pieces side by side: scaled, each ends between two pixels, so hairlines of the ground
+showed. It hangs beside the page now (`holder`, `UI/Page/PageChain.lua`), still, as the button bar at the foot; the press's wash still darkens it.
+The squeeze reaches the parchment as before. Not in game yet.

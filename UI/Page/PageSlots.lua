@@ -229,28 +229,8 @@ function K.MAKE.groups(content)
 	function g:Hide()
 		ns.HideRound(self.back)
 		ns.HideRound(self.rim)
-		if self.span then
-			self.span:Hide()
-		end
 	end
 	return g
-end
-
--- The box on `on`, as on the dark plate, for a settings picture: its `back` and `rim` placed by its owner (ns.PlaceRound).
-function ns.ChooseBoxPicture(on)
-	local g = K.MAKE.groups(on)
-	g.lite = true
-	return g
-end
-
--- The box on the page shown, as a texture that spans it (its light: UI/Options/OptionsDock.lua), or nil.
-function ns.ChooseBox()
-	for _, g in ipairs(boxes) do
-		if g.span and g.span:IsVisible() then
-			return g.span
-		end
-	end
-	return nil
 end
 
 -- Another strength picked (Settings/Textures.lua).
@@ -271,9 +251,6 @@ local function group(ctx, top, choices)
 	g.lite = ctx.lite
 	ns.PlaceRound(g.back, ctx.content, ctx.x0, top, ctx.W, h, G.round)
 	ns.PlaceRound(g.rim, ctx.content, ctx.x0, top, ctx.W, h, G.round)
-	g.span = g.span or CreateFrame("Frame", nil, ctx.content)
-	ns.Place(g.span, ctx.content, ctx.x0, top, ctx.W, h)
-	g.span:Show()
 	local x, y = ctx.x0 + G.side, top + G.top
 	y = y + label(ctx, x, y, K.RwChoose(ctx, choices)) + LB.mb
 	slots(ctx, x, y, ctx.W - 2 * G.side, choices, 2, G.gx)

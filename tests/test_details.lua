@@ -346,12 +346,9 @@ T.test("the page: title, level line, objective, goals, description, rewards, XP 
 	ns.OpenSwap() -- the quest's page, in the list's place
 	local B = ns.F.pageBlocks
 	T.eq(B.title:GetText(), "Claws That Rend, Tusks that Gore")
-	-- the objective, drawn as the drop cap (an idea on by default), then as a plain paragraph
+	-- the objective, drawn as the drop cap
 	T.eq(B.cap:GetText() .. B.capLines[1]:GetText(), "Gather claws and tusks.")
 	T.eq(B.objective:IsShown(), false)
-	ns.SetIdea("dropcap", false)
-	T.eq(B.objective:GetText(), "Gather claws and tusks.")
-	T.ok(B.objective:IsShown() and not B.cap:IsShown(), "plain objective")
 	T.eq(paras(ns), "One. | Two. | Three.")
 	T.eq(cells(ns), "Claw Gloves, Tusk Belt, Hide Scrap")
 	-- the labels as written (round 44 part 3): how many to choose from, then what you always get

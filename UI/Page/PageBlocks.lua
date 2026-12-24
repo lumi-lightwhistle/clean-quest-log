@@ -40,7 +40,7 @@ end
 ----------------------------------------
 -- The blocks, in the page's order
 ----------------------------------------
--- The first paragraph takes the drop cap when that idea is on (ctx.capFree); `fs` is its own string, hidden then.
+-- The first paragraph takes the drop cap (ctx.capFree); `fs` is its own string, hidden then.
 function K.FirstPara(ctx, fs, top, text)
 	local W, x0 = ctx.W, ctx.x0
 	if ctx.capFree then

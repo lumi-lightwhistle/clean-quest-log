@@ -3,8 +3,8 @@
 -- a low light at the top (C.surfGlow, Media/SurfGlow) and, on the list, a soft shade inside its sides
 -- (Media/SurfEdge). The list (UI/List/ListPane.lua), the chain pane (UI/Drawer/Pane/DrawerFrame.lua) and the rewards'
 -- plate (UI/Page/PagePlate.lua) are each one surface; a part of one can be drawn again over what scrolls on it (the
--- list's fades and its held panel), and joins it without a seam. The look's colours: ns.Paint. The texture over it and the
--- art at its foot (Settings > Textures): UI/Frame/SurfaceArt.lua and FootArt.lua, under the shade inside its sides.
+-- list's fades and its held panel), and joins it without a seam. The look's colours: ns.Paint. The texture over it
+-- (Settings > Quest list): UI/Frame/SurfaceArt.lua, under the shade inside its sides.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -35,7 +35,7 @@ end
 local function band(s, key, y0, y1, a0, a1)
 	local t = SA.Get(s, key, LEVEL.colour)
 	put(t, s, 0, y0 - s.y0, s.w, y1 - y0)
-	local k = s.lift or 1
+	local k = s.lift
 	local r0, g0, b0 = at(y0 / s.H)
 	local r1, g1, b1 = at(y1 / s.H)
 	ns.Gradient(t, "VERTICAL", r1 * k, g1 * k, b1 * k, a1, r0 * k, g0 * k, b0 * k, a0)
@@ -51,8 +51,9 @@ local function light(s, a0, a1)
 	local t = SA.Get(s, "glow", LEVEL.glow, "SurfGlow")
 	put(t, s, 0, 0, s.w, foot - s.y0)
 	t:SetTexCoord(s.x / s.W, (s.x + s.w) / s.W, s.y0 / S.glowH, foot / S.glowH)
-	local c, a2 = C.surfGlow, a0 + (a1 - a0) * (foot - s.y0) / (s.y1 - s.y0)
-	ns.Gradient(t, "VERTICAL", c[1], c[2], c[3], S.light * a2, c[1], c[2], c[3], S.light * a0)
+	local c, a2, k = C.surfGlow, a0 + (a1 - a0) * (foot - s.y0) / (s.y1 - s.y0), s.lift
+	local r, g, b = math.min(1, c[1] * k), math.min(1, c[2] * k), math.min(1, c[3] * k)
+	ns.Gradient(t, "VERTICAL", r, g, b, S.light * a2, r, g, b, S.light * a0)
 end
 
 -- The shade inside a side: what of it the slice covers.
@@ -73,25 +74,20 @@ local function side(s, key, right, a0, a1)
 	ns.Gradient(t, "VERTICAL", 0, 0, 0, S.edge * a1, 0, 0, 0, S.edge * a0)
 end
 
--- What a panel wears, as picked: its texture and the art at its foot (no plate has any).
-local FOOT_OF = { list = "listFoot", chain = "chainFoot" }
-
+-- What a panel wears: its texture, how strong and how bright, as picked.
 local function picks(panel)
-	local Tex, foot = ns.Tex, FOOT_OF[panel]
-	local p = { look = Tex(panel, "look"), strong = Tex(panel, "strong"), dark = Tex(panel, "dark") }
-	if foot then
-		p.foot, p.finish, p.shade = Tex(foot, "look"), Tex(foot, "finish"), Tex(foot, "shade")
-		p.footStrong = Tex(foot, "strong")
-	end
-	return p
+	local Tex, dark = ns.Tex, ns.Tex(panel, "dark")
+	return { look = Tex(panel, "look"), strong = Tex(panel, "strong"),
+		light = panel == "list" and ns.Logic.ListLight(dark) or 1 - ns.Logic.TexDark(dark) }
 end
 
 local function draw(s)
 	if not s.H then
 		return
 	end
-	local a0, a1 = s.a0, s.a1
+	local a0, a1, p = s.a0, s.a1, s.pick or picks(s.panel)
 	local m = L.surf.mid * s.H
+	s.lift = math.max(1, p.light)
 	if s.y0 < m and s.y1 > m and a0 == a1 then
 		band(s, "top", s.y0, m, a0, a0)
 		band(s, "foot", m, s.y1, a0, a0)
@@ -100,7 +96,7 @@ local function draw(s)
 		hide(s.foot)
 	end
 	light(s, a0, a1)
-	SA.Draw(s, s.pick or picks(s.panel))
+	SA.Draw(s, p)
 	if s.panel == "list" then
 		side(s, "left", false, a0, a1)
 		side(s, "right", true, a0, a1)
@@ -112,9 +108,9 @@ end
 ----------------------------------------
 local all = {}
 
--- A surface's textures on `on` (layer, and eight sublevels from `sub`: SA.LEVEL), its top left at rel's (default `on`). panel:
+-- A surface's textures on `on` (layer, and seven sublevels from `sub`: SA.LEVEL), its top left at rel's (default `on`). panel:
 -- whose it is, "list" (shaded inside its sides), "chain" or "plate". s.pick: what it wears whatever is picked, set and drawn
--- by its owner (the settings' tiles, OptionsTexture.lua); s.still: no rows ever lie over it (its picture of the log).
+-- by its owner (the settings' tiles, UI/Options/ListTiles.lua).
 function ns.Surface(on, layer, sub, panel, rel)
 	local s = { on = on, rel = rel or on, layer = layer, sub = sub, panel = panel, keys = {} }
 	all[#all + 1] = s
@@ -124,8 +120,7 @@ function ns.Surface(on, layer, sub, panel, rel)
 	return s
 end
 
--- Another texture, foot, strength or darkness picked (Settings/Textures.lua), or the art at `panel`'s foot changed
--- (FootArt.lua): the surfaces shown, again.
+-- Another texture or darkness picked (Settings/Textures.lua): the surfaces shown, again.
 function ns.RenderPanelArt(panel)
 	for _, s in ipairs(all) do
 		if s.k and not s.pick and (not panel or s.panel == panel) then

@@ -512,14 +512,14 @@ function P.session()
 	end
 	local nav, quest = ns.F.options.nav, nil -- a page is built on its first visit (SP6)
 	for i, page in ipairs(ns.OPTION_PAGES) do
-		quest = page.name == "Quest page" and i or quest
+		quest = page.name == "Quest list" and i or quest
 	end
-	P.measure("Settings: the Quest page, first visit", function()
+	P.measure("Settings: the Quest list, first visit", function()
 		nav[quest]:Click()
 		WOW.NextFrame()
 	end, { group = "settings" })
 	nav[1]:Click()
-	P.measure("Settings: the Quest page again", function()
+	P.measure("Settings: the Quest list again", function()
 		nav[quest]:Click()
 		WOW.NextFrame()
 	end, { group = "settings" })

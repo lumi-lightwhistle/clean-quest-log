@@ -65,34 +65,34 @@ L.mm.light = { wide = 1002, fade = 0.14, show = 0.13, first = 0.15, rest = 0.1, 
 L.mm.back = { top = px(10), right = px(62), chain = px(14), h = px(46), round = px(12), foot = px(5), edge = px(1.8),
 	shade = px(16), shadeA = 0.6, btn = { h = px(36), round = px(9), font = px(21), pad = px(9), gap = px(6), arrow = px(20) } }
 
--- The small map of a place the docked map can't show: `w` wide, `padX`, `padTop`, `padFoot`; its picture `pw` x `ph`, `gap`
--- under the words, its rim `rim`; the box's own `ground`, in from its edge; `in` from the map's edge by the list, `clear`
--- of its top and foot; the fonts and line heights; its mark, ring; the darkness as above (`person`, `goal`); a goal's rings
--- `least` at least, its crowd's line `line` out.
-L.mm.small = { w = px(432), padX = px(12), padTop = px(10), padFoot = px(11), pw = px(408), ph = px(272), gap = px(7),
-	rim = px(1.4), inset = px(12), clear = px(8), title = px(24), titleH = px(27), line = px(21), lineH = px(26),
-	foot = px(6), ground = px(6), mark = px(38), glow = px(64), ring = px(77), person = { cell = 24, inner = 30, outer = 94 },
-	goal = { cell = 24, inner = 14, outer = 84 }, least = px(17), line = px(23) }
+-- The small map of a place the docked map can't show, `w` wide (the user's pick "Edge to edge", 23 Dec 2026): its words `padX`
+-- in, its picture `pw` x `ph` from one side of the box's frame (`edge`) to the other, its rim `rim` over and under it. Down to
+-- the middle of the capitals: `mid` the name's (`title`), `under` more the next line's (`line`), `step` each one after; `pic`
+-- from the last one's to the picture, as much from that to the foot's words', `foot` from theirs to the end: 14 px clear of
+-- the frame, over and under the picture and at the end. `level`: a smaller word beside the name stands on its line.
+-- The box's own `ground`, in from its edge; `inset` from the map's edge by the list, `clear` of its top and foot; its mark,
+-- ring; the darkness as above (`person`, `goal`); a goal's rings `least` at least, its crowd's line `crowd` out.
+L.mm.small = { w = px(432), padX = px(19), edge = px(5), pw = px(422), ph = px(281), rim = px(1.4), title = px(24), line = px(21),
+	mid = px(28.5), under = px(27), step = px(26), pic = px(21.5), foot = px(27.5), level = px(1), gap = px(16),
+	inset = px(12), clear = px(8), ground = px(6), mark = px(38), glow = px(64), ring = px(77),
+	person = { cell = 24, inner = 30, outer = 94 }, goal = { cell = 24, inner = 14, outer = 84 }, least = px(17), crowd = px(23) }
 
 -- The light behind a clicked link's name on the page (UI/Page/PageLamp.lua): `side` past its words, `h` high, its corners.
 L.meta.lamp = { side = px(6), h = px(30), round = px(8) }
 
 -- The map-icons question over the docked map (UI/Frame/MapAsk.lua, MapAskArt.lua; the user's plan and its prototype,
 -- 17 Dec 2026, docs/decisions/app.md): a dim over the map box; the title and help line (`title`, `help` fonts) `gap`
--- apart; cards `card2` (the first question's two) or `card3` (Choose again's three), `cardGap` apart, each a 1:1 crop
--- of one explored spot's map (baked shots: UI/Frame/MapAskArt.lua), rimmed `rim` (picked: `rimOn`), its name and two lines (`name`,
+-- apart; cards `card` big, `cardGap` apart, each a 1:1 crop of one explored spot's map (baked shots:
+-- UI/Frame/MapAskArt.lua), rimmed `rim` (picked: `rimOn`), its name and two lines (`name`,
 -- `desc`) `line` under it; the Recommended tag (`tag` font, `tagH` high, `tagPad` in, `tagUp` over the card's top);
--- the buttons (`btnW` x `btnH`, `btnFont`) `btnGap` apart. The shots: each one's part of Un'Goro's map box (`shot`,
--- units from its top left, 1.8 px a unit in Media/MapAsk*.tga), the part each mode's cards show (`view`: their top
--- left; card2 or card3 big). The ring, the map's own (L.mm.light.around): round Questie's icons for the quest (4289, The Apes
+-- the buttons (`btnW` x `btnH`, `btnFont`) `btnGap` apart. The shots: the part of Un'Goro's map box they show from `shot`,
+-- units from its top left, a card big, 1.8 px a unit in Media/MapAsk*.tga. The ring, the map's own (L.mm.light.around): round Questie's icons for the quest (4289, The Apes
 -- of Un'Goro; both read in game) or the game's pin (`pin`), in % of the zone, the box (L.mmBox.map) showing all of
 -- Un'Goro's canvas (`zone`, its art layer's units); it rests until `stay` s, gone over the last `gone` of them.
-L.mm.ask = { title = 17, help = 12, gap = 10, card2 = { w = 300, h = 190 }, card3 = { w = 205, h = 135 }, cardGap = 12,
+L.mm.ask = { title = 17, help = 12, gap = 10, card = { w = 300, h = 190 }, cardGap = 12,
 	rim = 1, rimOn = 2, name = 13, desc = 11, line = 4, tag = 10, tagH = 14, tagPad = 5, tagUp = 8,
 	btnW = 130, btnH = 22, btnFont = 12, btnGap = 12,
-	shot = { questie = { x = 230, y = 0, w = 300, h = 190 }, bz = { x = 230, y = 0, w = 300, h = 190 },
-		both = { x = 300, y = 5, w = 205, h = 135 } },
-	view = { first = { x = 230, y = 0 }, again = { x = 300, y = 5 } },
+	shot = { x = 230, y = 0 },
 	zone = { w = 1002, h = 668 }, pin = { 67.06, 15.78 }, ring = { stay = 2.4, gone = 0.6 },
 	icons = { { 60.4, 16.74 }, { 61.59, 18.14 }, { 62.63, 19.67 }, { 63.32, 16.82 }, { 64.87, 16.75 }, { 65.65, 14.68 },
 		{ 66.22, 17.32 }, { 67.66, 16.62 }, { 67.74, 13.77 }, { 68.78, 15.15 }, { 69.05, 17.64 } } }

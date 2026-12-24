@@ -174,7 +174,7 @@ local function cutOf(p, o)
 	return cut or nil
 end
 
--- "Old paper" (Settings > Textures > Zone headings): a map with little of its colour, as in the list.
+-- "Old paper" (Settings > Quest list > Zone headings): a map with little of its colour, as in the list.
 local function paper()
 	return ns.Tex("heads", "look") == "paper" and L.headMap.paper or nil
 end

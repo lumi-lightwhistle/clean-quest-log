@@ -5,7 +5,7 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
 ## The flow
 1. **Branch and PR.** Claude opens the PR from the user's account. The title is the changelog line players read:
    `feat: ...` (New), `fix: ...` (Fixed), `perf: ...` (Faster); `refactor`, `docs`, `chore`, `ci`, `test` stay out.
-   A PR with more for players lists them in its description, one per line: `- feat: ...`.
+   A PR with more for players lists them in its description as list items: `- feat: ...` (a long one may wrap).
 2. **Checks** (`.github/workflows/ci.yml`, `title.yml`), required on main:
    - `checks`: `tools/repomap.py --check`, then `tools/prereview.py --full`.
    - `zip`: the packager builds the zip (uploads nothing) and `tools/zipcheck.py` checks it. The run's page shows the
@@ -14,7 +14,7 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
      to try the PR in game.
    - `title`: the PR title has a type.
 3. **Merge.** Squash only, so the PR title is the commit. Auto-merge: `gh pr merge --auto --squash` merges once
-   green. Dependabot's monthly PR turns it on for itself (`dependabot-merge.yml`).
+   green. Dependabot's monthly PR (the actions the workflows use) is the user's to merge, once its checks pass.
 4. **Release.** Actions > Release > Run workflow (or `gh workflow run release.yml`, optionally with
    `-f kind=beta`, `-f version=1.0.0` or `-f dry_run=true`). `release.yml` runs `tools/prereview.py`,
    `tools/release.py` (the version and changelog), puts the version in the `.toc`, builds and checks the zip,
@@ -34,7 +34,10 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
 ## Versions and the changelog (`tools/release.py`)
 - From the first-parent commits on main since the last `vX.Y.Z` tag (before the first: commit `fcedfc6`, main on
   17 Dec 2026). Before 1.0: a feat raises the minor number, a fix or perf the patch; from 1.0: `!` the major.
-- Nothing for players since the last release: it stops ("Nothing for players"). `version` overrides the number.
+- `version` sets the number by hand; it must be above the last release (0.1.0 before the first). After a beta with a
+  higher number, the next release takes that number: a mistyped beta number sticks until its tag is deleted.
+- It stops when there is nothing for players since the last release, on a second beta of the same commit, and on code
+  older than a release or beta that is out (an old run started again: use Run workflow instead).
 - The whole changelog (every tagged release, then `CHANGELOG.md`'s own text, the versions before the pipeline) is
   written into the zip's `CHANGELOG.md`; CurseForge shows it. The repo's `CHANGELOG.md` is not changed.
 - `python tools/release.py` previews the next release here; `--self-test` checks it on a made-up repo.
@@ -57,5 +60,5 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
 - Release failed before "Push the tag": nothing shipped; run it again.
 - The upload worked but the tag push failed: don't rerun (CurseForge would get the file twice); push the tag by hand
   on the run's commit, then make the release as below.
-- The tag is pushed but the GitHub release failed: a rerun stops ("already released"); make it by hand:
+- The tag is pushed but the GitHub release failed: a rerun stops (that code is out already); make it by hand:
   `gh release create vX.Y.Z <zip> --title X.Y.Z --notes-file <notes>` (the zip and notes are on the run's page).

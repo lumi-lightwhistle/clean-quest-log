@@ -94,7 +94,7 @@ T.test("a /reload while the map opened: its held CVars back at the next load; an
 	T.eq(ns.cdb.heldCVars, nil, "an odd save dropped")
 end)
 
-T.test("saved keys nothing reads and retired ideas are cleared; the ideas in use keep their values", function()
+T.test("saved keys nothing reads are cleared, the ideas with them (round 66)", function()
 	local dead = { "chars", "rewardStyle", "markOnMapClick", "useQuestLogKey", "showLevels", "mapInPage", "width" }
 	local db = { ideas = { goneIdea = false, dropcap = false } }
 	for _, k in ipairs(dead) do
@@ -104,8 +104,7 @@ T.test("saved keys nothing reads and retired ideas are cleared; the ideas in use
 	for _, k in ipairs(dead) do
 		T.eq(CleanQuestLogDB[k], nil, k)
 	end
-	T.eq(CleanQuestLogDB.ideas.goneIdea, nil, "a retired idea")
-	T.eq(CleanQuestLogDB.ideas.dropcap, false, "an idea in use keeps its value")
+	T.eq(CleanQuestLogDB.ideas, nil, "every idea: the drop cap is always on")
 end)
 
 T.test("the list's XP gone (17 Dec 2026): a saved listXP, on or off, loads and is dropped", function()
@@ -115,16 +114,34 @@ T.test("the list's XP gone (17 Dec 2026): a saved listXP, on or off, loads and i
 	end
 end)
 
-T.test("Page style gone (17 Dec 2026): a Blizzard page loads with the drop cap off, a Clean one keeps its own", function()
-	T.Load({ db = { mapPage = "bz", ideas = { rules = false, warm = false, dropcap = true } } })
-	local db = CleanQuestLogDB
-	T.eq(db.mapPage, nil, "the key dropped")
-	T.eq(db.ideas.dropcap, false, "Blizzard's page: no drop cap")
-	T.eq(db.ideas.rules, nil, "a retired idea dropped")
-	T.eq(db.ideas.warm, nil, "a retired idea dropped (warm)")
-	T.Load({ db = { mapPage = "cql", ideas = { dropcap = false } } })
-	T.eq(CleanQuestLogDB.mapPage, nil, "cql: the key dropped")
-	T.eq(CleanQuestLogDB.ideas.dropcap, false, "cql: the drop cap keeps its value (off)")
-	T.Load({ db = { mapPage = "cql", ideas = { dropcap = true } } })
-	T.eq(CleanQuestLogDB.ideas.dropcap, true, "cql: the drop cap keeps its value (on)")
+T.test("Page style gone (17 Dec 2026): a saved one is dropped", function()
+	T.Load({ db = { mapPage = "bz" } })
+	T.eq(CleanQuestLogDB.mapPage, nil)
+end)
+
+-- Round 66 (docs/decisions/settings.md): a save from before the settings were redone, carried over once.
+T.test("the settings redone: an old save's picks said the new way, once; what is the same for everyone now is dropped", function()
+	local old = { schema = 2, texListDark = 40, texOpen = "plain", swapSound = false, soundFocus = true, mapChoice = "both",
+		footList = "fine", texHeads = "map", footListFinish = "flat", chainXP = true, xpDividers = "gold", showSections = false,
+		texTitle = "plain", footChain = "web", listGap = 3, look = "mix",
+		lookMix = { from = "iron", panel = "wine", names = "soft", green = "lime", btn = "now" } }
+	local ns = T.Load({ db = old })
+	local db = ns.db
+	T.eq(db.schema, 3)
+	T.eq(ns.Setting("texListDark"), 65, "the list's darkness starts again: the opened zones' has its own now")
+	T.eq(ns.Setting("texOpenDark"), 20)
+	T.eq(ns.Setting("texOpenStrong"), 0, "Plain: its map at 0")
+	T.eq(ns.SoundFocus(), false, "one switch for the clicks and the page: off when either was")
+	T.eq(ns.MapAreas(), "bz", "without Questie the game's areas")
+	T.eq(db.mapAreas, "both", "the areas go with the icons")
+	T.eq(ns.Setting("listGap"), 3, "kept")
+	T.eq(ns.Look(), "iron", "My mix: the look it began as")
+	T.same(db.lookTweaks, { iron = { names = "soft", green = "lime", btn = "now" } }, "with what of it can be changed")
+	for _, k in ipairs({ "texOpen", "swapSound", "footList", "footListFinish", "chainXP", "xpDividers", "showSections", "texTitle", "footChain",
+		"lookMix" }) do
+		T.eq(db[k], nil, k .. " dropped")
+	end
+	ns.KeepSettings({ texListDark = 40 })
+	ns = T.Load({ db = db })
+	T.eq(ns.Setting("texListDark"), 40, "loaded again: nothing carried over twice")
 end)

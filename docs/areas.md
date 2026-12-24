@@ -39,7 +39,7 @@ Decisions: `docs/decisions/page.md`, `docs/decisions/page-rewards.md`, `docs/dec
 **Footer / XP bar**: the XP bar in the window's foot, its tooltip; Abandon / Track / Share on the page's strip.
 `UI/Footer/XPRules.lua` (pure), `XPBar.lua`, `XPTips.lua`, `Buttons.lua`; `Data/QuestActions.lua`. `ns.RenderXP`,
 `ns.XPHover`, `ns.RenderButtons`, `ns.ToggleTrack`, `ns.ShareQuest`; `Logic.XPBar`, `XPJoin`, `XPTip5`; `F.xpf`. Suites xp, theme,
-abandon. In game: hover the bar and its ready part; the feather join; ready XP that levels you turns lime; both dividers.
+abandon. In game: hover the bar and its ready part; ready XP that levels you: lime.
 Decisions: `docs/decisions/xp-bar.md`.
 
 **Chain pane**: the drawer over the map (or the page's Chain tab): title, Steps | Rewards, the steps by place.
@@ -50,7 +50,7 @@ Decisions: `docs/decisions/xp-bar.md`.
 Decisions: `docs/decisions/chain-panel.md`, `docs/decisions/chain.md`, `docs/decisions/chain-tabs.md`.
 
 **Places**: Questie's places for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
-(pure), `UI/Frame/MapPlace.lua`, `Data/QuestiePlaces.lua`. `ns.QuestPlaces`, `ns.MapContext`, `ns.PickTurnin` (its pick: `ns.SetPick`). Suites
+(pure), `UI/Frame/MapPlace.lua`, `Data/QuestiePlaces.lua`. `ns.QuestPlaces`, `ns.PickTurnin` (its pick: `ns.SetPick`). Suites
 maprules, places.
 Decisions: `docs/decisions/map.md`.
 
@@ -59,10 +59,10 @@ Decisions: `docs/decisions/map.md`.
 chainpanel. In game: a chain's Rewards. Decisions: `docs/decisions/chain-overview.md`.
 
 **Popups**: the abandon popup. `UI/Popups/Abandon.lua`. `ns.Abandon` (`A.Open`, `A.Accept`). Suite abandon. In game:
-open the popup, Cancel; Esc order; abandon a quest, read chat.
+Cancel; Esc order; abandon a quest, read chat.
 Decisions: `docs/decisions/app.md`.
 
-**App lifecycle, keys**: rendering, show / hide, the ticker, glide and thumb drags, OpenQuest, keys, tracker
+**App lifecycle, keys**: rendering, show / hide, the ticker, OpenQuest, keys, tracker
 redirects, boot, `/cql check`. `App/Lifecycle.lua`, `Keys.lua`, `Redirect.lua`, `Boot.lua`, `Check.lua`;
 `Core/Core.lua` (events, public API, `/cql`), `Core/Scroll.lua` (glide, thumbs, slim scroll). `ns.RenderAll`, `ns.Toggle`, `ns.OpenQuest`, `ns.Glide`,
 `ns.ThumbDrag`, `ns.Redirect`, `ns.CheckLines`, `ns.DataChanged` (data code's redraws). Suites keys,
@@ -78,19 +78,22 @@ Suites snapshot, live, details, chain, check.
 In game: `/cql check <id>`; `lastError` nil.
 Decisions: `docs/decisions/process.md`.
 
-**Settings, ideas**: saved variables and setters, the ideas. `Settings/Settings.lua`, `Ideas.lua`;
-`Core/State.lua` (`ns.S`, `ns.F`). `ns.LoadSettings`, `ns.Save*` / `ns.Set*`, `ns.IDEAS`, `ns.SetIdea`. Suites ideas, select, mapmode. In game: the settings window: one switch off and on.
+**Settings**: saved variables, how a pick is tried and kept. `Settings/Picks.lua`, `Settings.lua`, `ListSize.lua`;
+`Core/State.lua` (`ns.S`, `ns.F`). `ns.LoadSettings`, `ns.Setting`, `ns.TrySettings`, `ns.KeepSettings`, `ns.Set*`. Suites boot, select, mapmode.
 Decisions: `docs/decisions/settings.md`.
 
 **Colours**: `Core/Look*.lua`, `TextureRules.lua` (pure), `Paint.lua`; `Settings/Looks.lua`, `Textures.lua`;
 `UI/Frame/Surface*.lua`, `BarArt.lua`. `ns.Paint`, `ns.Tex`. Suites colours, textures, headplace. In `docs/decisions/panel-texture.md`.
 
-**Settings window**: the cog or `/cql options`: Clean Quest Tracker's window, docked beside the log; its pages, rows
-and the light over the log. `UI/Options/OptionsWindow.lua`, `OptionsPages.lua` (every row), `OptionsKit.lua`,
-`OptionsControls.lua`, `OptionsBars.lua`, `OptionsDock.lua`; sizes `Core/Layout/Settings.lua`. `ns.ToggleOptions`,
-`ns.PlaceOptions`, `ns.RefreshOptions`, `ns.OptionsLight`; kit `ns.Opt`. Suite options. In
-game: the cog; each page; a switch; Scale.
-Decisions: `docs/decisions/settings.md`.
+**Settings window**: the cog or `/cql options`: six pages. `UI/Options/OptionsWindow.lua`, `OptionsPages.lua`,
+`PageTheme.lua`, `PageList.lua`, `OptionsShow.lua` (the log beside it), `OptionsKit.lua`, `OptionsControls.lua`;
+sizes `Core/Layout/Settings.lua`. `ns.ToggleOptions`, `ns.PlaceOptions`, `ns.RefreshOptions`; kit `ns.Opt`. Suites options,
+optionsview. In game: the cog; each page; point at choices; Scale.
+
+**Edit mode**: a click on a part opens its settings. `UI/Edit/` (`EditParts.lua`: what is clicked; `EditBoxes.lua`: its box),
+`Core/OwnColors.lua`. `ns.ToggleEdit`; kit `ns.Edit`. Suite edit. In game: each part.
+Decisions: `docs/decisions/edit-mode.md`.
+
 ## To change X, edit Y
 - Page spacing: Layout `block` (each block's `mt` / `mb`); `ns.RenderPage` stacks them with `Logic.Stack`
   (`PageRules.lua`), which test_stack guards.
@@ -105,14 +108,13 @@ Decisions: `docs/decisions/settings.md`.
 - The XP bar's numbers and tooltip: `Logic.XPBar` / `XPTip5`, xp; its boxes: Layout `xpf`.
 - Button greying: `ns.RenderButtons`, abandon. Popup place: Layout `pop.top`; its rules: `A.Accept`, abandon.
 - Chain rules: `Data/ChainRules.lua`, chain. Rows: `ChainRows.lua` (`fillRow`, `rowH`), `ChainRender.lua`
-  (`layoutChain`), Layout `chainRow`, chainrows; line, fold: `ChainBar`/`Fold.lua`; text: `Logic.StepLine`.
+  (`layoutChain`), Layout `chainRow`, chainrows; bars, fold: `ChainBar`/`Fold.lua`; text: `Logic.StepLine`.
 - A place's name and order: `Logic.ChainParts`, chainrows. The Rewards view: `OverviewRules.lua`, `GainRules.lua`, chainpanel.
 - The map: Blizzard's, docked (`MapDock*.lua`); the quest's place: `MapRules.lua` / `PlaceRules.lua`, maprules.
 - Scrolling: `ns.SlimScroll` (`Core/Scroll.lua`), from each `drawScroll`. Map mode's boxes: `L.SetMapLayout`.
 - Frame levels: `ns.ApplyLevels`; map draw order: `ns.Stack` (`Window.lua`).
 - A new quest field: `S.Build`, snapshot. Esc: `App/Keys.lua`, keys.
-- A new idea: a row in `ns.IDEAS`, its appliers in `ns.IDEA_APPLY` (`Ideas.lua`), the area's render, its row in
-  `OptionsPages.lua`, ideas.
+- A new setting: a row for `ns.AddSettings` (its default, its `redraw`), one on its page (`UI/Options/`), cover.
 - A saved field another area writes: a setter in `Settings.lua`.
 - Owners: `ns.S` fields in `Core/State.lua`'s header; an `F` key in the file that builds it (the maps' `F:`). Kits stay
   in their own folder.

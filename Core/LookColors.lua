@@ -6,57 +6,16 @@ local Logic = ns.Logic
 local hex = Logic.HexRGB
 
 ----------------------------------------
--- What each job's colour is now: the choice or your own colour, after the sliders
+-- What each job's colour is now
 ----------------------------------------
--- An own colour is eased into the lightness its job can be read at: panels dark, gold and green bright on them, ink
--- dark on the paper. Returns the colour, and whether it had to be eased.
-local SAFE = { panel = { 0, 0.33 }, gold = { 0.66, 1 }, line = { 0.32, 0.92 }, btn = { 0.16, 0.46 }, green = { 0.66, 1 },
-	ink = { 0, 0.44 } }
-function Logic.SafeColor(part, c)
-	local L, C, H = Logic.ToLCH(c)
-	local lo, hi = SAFE[part][1], SAFE[part][2]
-	if L < lo or L > hi then
-		return Logic.FromLCH(math.max(lo, math.min(hi, L)), C, H), true
-	end
-	return c, false
-end
-
 -- The parts' colours: { panel, glow, warm, gold, line, btn, ready, done, link, heads (nil: the page's ink) }.
 function Logic.LookJobs(o)
-	local st, lt, ed = o.strong / 100, o.light / 100, o.rim / 100
-	local function tune(c, l)
-		l = l or 1
-		if st == 1 and l == 1 then
-			return c
-		end
-		local L, C, H = Logic.ToLCH(c)
-		return Logic.FromLCH(L * l, C * st, H)
+	local function base(part, n)
+		return hex(Logic.LookChoice(part, o[part])[n or 3])
 	end
-	local function base(part)
-		if o[part] == "own" then
-			return (Logic.SafeColor(part, hex(o.own[part]))) -- the colour alone: `tune` takes what follows as a lightness
-		end
-		return hex(Logic.LookChoice(part, o[part])[3])
-	end
-	local J = { st = st, lt = lt, ed = ed }
-	local P = Logic.LookChoice("panel", o.panel)
-	if P then
-		J.glow, J.warm = P.glow, P.warm
-	else -- your own: a little light; a brown or an orange keeps the text warm
-		local _, _, H = Logic.ToLCH(hex(o.own.panel))
-		J.glow, J.warm = 0.35, H > 30 and H < 100 and 0.85 or 0.55
-	end
-	J.panel = Logic.SafeColor("panel", tune(base("panel"), lt))
-	J.gold, J.line, J.btn = tune(base("gold")), tune(base("line"), ed), tune(base("btn"))
-	J.ready, J.link = base("green"), base("ink")
-	if o.green == "own" then
-		local L, C, H = Logic.ToLCH(J.ready)
-		J.done = tune(Logic.FromLCH(L * 0.78, C * 0.75, H))
-	else
-		J.done = tune(hex(Logic.LookChoice("green", o.green)[4]))
-	end
-	J.heads = o.ink ~= "own" and hex(Logic.LookChoice("ink", o.ink)[4]) or nil
-	return J
+	local P, heads = Logic.LookChoice("panel", o.panel), Logic.LookChoice("ink", o.ink)[4]
+	return { panel = base("panel"), glow = P.glow, warm = P.warm, gold = base("gold"), line = base("line"), btn = base("btn"),
+		ready = base("green"), done = base("green", 4), link = base("ink"), heads = heads and hex(heads) or nil }
 end
 
 ----------------------------------------
@@ -71,7 +30,7 @@ local JOBS = {
 		rowLight boxLip hereCard mapBack.ink]],
 	mute = [[headLabel headSec count right hereNote rowSub rowTitle.ahead rowLevel.ahead traySub
 		trayLabel chainTab chainName placeName.done prizeSub pathName]],
-	gold = [[gold titleText hereName searchRest rwPlateDiv rwGroup.top rwGroup.foot rwGroup.edge chainYou
+	gold = [[gold btnWord questName titleText hereName searchRest rwPlateDiv rwGroup.top rwGroup.foot rwGroup.edge chainYou
 		chainNext placeName.cur rowTitle.current rowLevel.current foldChain foldArrow boxHot boxGlow boxTick
 		pathWorldName pathHere pathHereName pathArrow pathArrowHot mapBack.btnHot]],
 	lit = "chainGlow",
@@ -90,43 +49,33 @@ local function near(h, to, k)
 	return h + ((to - h + 540) % 360 - 180) * k
 end
 
--- How a colour of a job follows it: f(L, C, H, J, now, c) gives the new colour (nil: as it is). `now`: the part is at
--- "now", so only the sliders touch it. The numbers put today's own colour of the job (a panel's 22160f, the gold ffd970,
--- the copper c98f4c ...) on the picked one and keep the others as far from it as they are today.
+-- How a colour of a job follows it: f(L, C, H, J, c) gives the new colour (nil: as it is); a part at "now" keeps all its own.
+-- The numbers put today's own colour of the job (a panel's 22160f, the gold ffd970, the copper c98f4c ...) on the picked one
+-- and keep the others as far from it as they are today.
 local FOLLOW = {}
 
-function FOLLOW.panel(L, C, H, J, now)
-	if now then
-		return Logic.FromLCH(L * J.lt, C * J.st, H)
-	end
+function FOLLOW.panel(L, C, H, J)
 	local pL, pC, pH = Logic.ToLCH(J.panel)
 	return Logic.FromLCH(L * pL / 0.215, pC * math.sqrt(C / 0.024), pH)
 end
 
-function FOLLOW.glow(L, C, H, J, now)
-	if now then
-		return Logic.FromLCH(L * math.min(1.1, J.lt), C * J.st, H)
-	end
+function FOLLOW.glow(L, C, H, J)
 	local _, pC, pH = Logic.ToLCH(J.panel)
-	return Logic.FromLCH(L * (0.72 + 0.28 * J.glow), 0.15 * J.glow * math.min(1, 0.35 + pC * 26) * J.st,
+	return Logic.FromLCH(L * (0.72 + 0.28 * J.glow), 0.15 * J.glow * math.min(1, 0.35 + pC * 26),
 		pC < 0.008 and 60 or pH)
 end
 
-function FOLLOW.cream(L, C, H, J, now)
-	return Logic.FromLCH(L, C * (now and 1 or J.warm) * math.min(1.1, J.st), H)
+function FOLLOW.cream(L, C, H, J)
+	return Logic.FromLCH(L, C * J.warm, H)
 end
 
-function FOLLOW.mute(L, C, H, J, now)
-	local w = now and 1 or J.warm
+function FOLLOW.mute(L, C, H, J)
 	local _, _, pH = Logic.ToLCH(J.panel)
-	return Logic.FromLCH(L, C * w * math.min(1.1, J.st), near(H, pH, w < 0.7 and 0.12 or 0))
+	return Logic.FromLCH(L, C * J.warm, near(H, pH, J.warm < 0.7 and 0.12 or 0))
 end
 
 -- The game's yellow and today's bright gold become the picked gold itself; a pressed or lit gold a step brighter.
-function FOLLOW.gold(L, C, H, J, now)
-	if now then
-		return Logic.FromLCH(L, C * J.st, H)
-	end
+function FOLLOW.gold(L, C, H, J)
 	local gL, gC, gH = Logic.ToLCH(J.gold)
 	if L > 0.91 and C > 0.12 then
 		return Logic.FromLCH(math.min(0.97, gL * 1.04), gC * 0.9, gH)
@@ -142,27 +91,18 @@ function FOLLOW.lit(_, _, _, J)
 	return Logic.FromLCH(math.max(gL, 0.86), gC * 0.7, gC > 0.06 and gH - 14 or gH)
 end
 
-function FOLLOW.line(L, C, H, J, now)
-	if now then
-		return Logic.FromLCH(L * J.ed, C * J.st, H)
-	end
+function FOLLOW.line(L, C, H, J)
 	local lL, lC, lH = Logic.ToLCH(J.line)
 	return Logic.FromLCH(L * lL / 0.8, C * lC / 0.105, lH)
 end
 
 -- Lines drawn as the frame's own metal: as bright against the picked colour as they are in the frame's grey art.
-function FOLLOW.metal(L, C, H, J, now, c)
-	if now then
-		return Logic.FromLCH(L * J.ed, C * J.st, H)
-	end
+function FOLLOW.metal(L, C, H, J, c)
 	local k = Logic.Grey(c) / 0.6
 	return { math.min(1, J.line[1] * k), math.min(1, J.line[2] * k), math.min(1, J.line[3] * k) }
 end
 
-function FOLLOW.btn(L, C, H, J, now)
-	if now then
-		return Logic.FromLCH(L, C * J.st, H)
-	end
+function FOLLOW.btn(L, C, H, J)
 	local _, bC, bH = Logic.ToLCH(J.btn)
 	return Logic.FromLCH(L, C * bC / 0.124, bH)
 end
@@ -171,10 +111,7 @@ function FOLLOW.ready(_, _, _, J)
 	return J.ready
 end
 
-function FOLLOW.done(L, C, H, J, now)
-	if now then
-		return Logic.FromLCH(L, C * J.st, H)
-	end
+function FOLLOW.done(L, C, H, J)
 	local dL, dC, dH = Logic.ToLCH(J.done)
 	if L > 0.6 then -- a done step's name: the look's own green, soft as it is
 		return J.done
@@ -182,10 +119,7 @@ function FOLLOW.done(L, C, H, J, now)
 	return Logic.FromLCH(math.min(0.93, L * dL / 0.73), C * dC / 0.193, near(dH, dH + H - 143, 0.4))
 end
 
-function FOLLOW.link(L, _, _, J, now)
-	if now then
-		return nil
-	end
+function FOLLOW.link(L, _, _, J)
 	if L < 0.42 then
 		return J.link
 	end
@@ -197,7 +131,7 @@ function FOLLOW.heads(_, _, _, J)
 	return J.heads
 end
 
--- Which part a job's colours follow, and whether its sliders are all at rest (then "now" changes nothing at all).
+-- Which part a job's colours follow.
 local PART_OF = { panel = "panel", glow = "panel", cream = "panel", mute = "panel", gold = "gold", lit = "gold",
 	line = "line", metal = "line", btn = "btn", ready = "green", done = "green", link = "ink", heads = "ink" }
 
@@ -214,11 +148,10 @@ end
 -- The names above, for the tests: { job = "...", ... }.
 Logic.LOOK_JOBS = JOBS
 
--- The chain bar's finished green, deeper where a look's gold is too near it in lightness for your step to stand out from it.
-local APART = 0.2
-local function apart(green, gold)
+-- The chain bar's finished green, deeper where a look's gold is less than `least` lighter: your step stands out from it.
+local function apart(green, gold, least)
 	local L, C, H = Logic.ToLCH(green)
-	local most = Logic.ToLCH(gold) - APART
+	local most = Logic.ToLCH(gold) - least
 	return L > most and Logic.FromLCH(most, C, H) or green
 end
 
@@ -228,15 +161,14 @@ function Logic.LookColors(base, o)
 	local J = Logic.LookJobs(o)
 	local out = {}
 	walk(base, function(job, name, c)
-		local now = o[PART_OF[job]] == "now"
 		local new
-		if not (now and J.st == 1 and J.lt == 1 and J.ed == 1) then
+		if o[PART_OF[job]] ~= "now" then
 			local L, C, H = Logic.ToLCH(c)
-			new = FOLLOW[job](L, C, H, J, now, c)
+			new = FOLLOW[job](L, C, H, J, c)
 		end
 		out[name] = new and { new[1], new[2], new[3], c[4] } or c
 	end)
-	out.chainDone = apart(out.chainDone, out.chainYou)
+	out.chainDone = apart(out.chainDone, out.chainYou, o.green == "now" and 0.2 or 0.23)
 	return out, J
 end
 
@@ -261,31 +193,38 @@ end
 
 -- gold: the gold glyphs; metal: the frame ({ under, over }: the metal and its gild, both grey art);
 -- line: small art with a metal rim; stone: the title bar's rock ({ under, over }: over is flat);
--- btn: { face, rim } for our own buttons (nil: Blizzard's red ones).
+-- btn: { face, rim } for our own buttons (nil: Blizzard's red ones). The three tints on their own: a player's own colours too
+-- (Core/OwnColors.lua).
+function Logic.GoldTint(gold)
+	return upTo(gold, 1 / 0.72)
+end
+
+function Logic.MetalTint(line)
+	-- the frame reads 0.6 bright on screen today, its gild counted in: the metal alone 1 / 1.34 of that
+	local k = 1.34 / 0.6
+	return { times(line, k), rest(line, k) }, upTo(line, 1 / 0.6)
+end
+
+function Logic.StoneTint(panel)
+	local k = 1 / 0.098 -- the rock's own brightness
+	local over = rest(panel, k)
+	return { times(panel, k), { over[1] * 0.098, over[2] * 0.098, over[3] * 0.098 } }
+end
+
 function Logic.LookArt(o, J)
 	local art = {}
-	local st, lt, ed = J.st, J.lt, J.ed
 	local gold = o.gold == "now" or o.gold == "game"
-	if not gold or st ~= 1 then
-		art.gold = upTo(J.gold, 1 / 0.72)
+	if not gold then
+		art.gold = Logic.GoldTint(J.gold)
 	end
-	if o.line ~= "now" or st ~= 1 or ed ~= 1 then
-		-- the frame reads 0.6 bright on screen today, its gild counted in: the metal alone 1 / 1.34 of that
-		local k = 1.34 / 0.6
-		art.metal = { times(J.line, k), rest(J.line, k) }
-		art.line = upTo(J.line, 1 / 0.6)
+	if o.line ~= "now" then
+		art.metal, art.line = Logic.MetalTint(J.line)
 	end
-	if o.panel ~= "now" or st ~= 1 or lt ~= 1 then
-		local k = 1 / 0.098 -- the rock's own brightness
-		local over = rest(J.panel, k)
-		art.stone = { times(J.panel, k), { over[1] * 0.098, over[2] * 0.098, over[3] * 0.098 } }
+	if o.panel ~= "now" then
+		art.stone = Logic.StoneTint(J.panel)
 	end
-	if o.btn ~= "now" or not gold or st ~= 1 then
-		local face, g = J.btn, gold and hex("e4ba23") or J.gold
-		if o.btn == "now" then -- the game's own red, its strength alone
-			local L, C, H = Logic.ToLCH(hex("640403"))
-			face = Logic.FromLCH(L, C * st, H)
-		end
+	if o.btn ~= "now" or not gold then
+		local face, g = o.btn == "now" and hex("640403") or J.btn, gold and hex("e4ba23") or J.gold -- "now": the game's own red
 		local rim = {} -- the red buttons' metal: silver, a little of its gold and its red in it
 		for i = 1, 3 do
 			rim[i] = math.min(1, (0.58 + 0.117 * g[i] + 0.29 * face[i]) / 0.8)

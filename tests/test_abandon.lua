@@ -3,7 +3,7 @@
 -- (PLAN.md 6.2 a to f).
 local function open(sel)
 	T.MockLog()
-	local ns = T.Load({ cdb = { selected = sel or 6804 } })
+	local ns = T.Load({ db = { sortReady = "mixed" }, cdb = { selected = sel or 6804 } })
 	ns.Show()
 	WOW.RunTimers()
 	return ns

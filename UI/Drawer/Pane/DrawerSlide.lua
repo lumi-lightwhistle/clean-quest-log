@@ -50,6 +50,11 @@ function ns.DropDrawerWant()
 	end
 end
 
+-- The wish as asked, neither saved nor drawn: the settings window's pages (UI/Options/OptionsShow.lua).
+function ns.ShowWant(on)
+	ns.S.want = on
+end
+
 -- The drawer's wish on and saved, not drawn (Auto-open chains, UI/Frame/MapChain.lua).
 function ns.WantDrawer()
 	local S = ns.S

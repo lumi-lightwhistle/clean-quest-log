@@ -518,7 +518,7 @@ T.test("the map's shrink and side-panel buttons open this window instead of the 
 	ours(ns, nil, "the side-panel button")
 end)
 
-T.test("the game's lent arrow in a look with other buttons: ours over it, its art clear, its clicks its own; back as it was", function()
+T.test("the game's lent arrow: our dark box over it in every look (round 68), its art clear, its clicks its own; back as it was", function()
 	local ns, w = load()
 	local mm = w.BorderFrame.MaximizeMinimizeFrame
 	local b = mm.MaximizeButton
@@ -532,9 +532,9 @@ T.test("the game's lent arrow in a look with other buttons: ours over it, its ar
 	w:Minimize()
 	settle()
 	local cover = ns.F.maxCover
-	T.ok(ns.F.arrow == mm and not cover:IsShown() and mm:GetAlpha() == 1, "Game classic: the game's own")
+	T.ok(ns.F.arrow == mm and cover:IsShown() and cover.glyph:IsShown() and mm:GetAlpha() == 0, "Game classic: ours")
 	wear("midnight")
-	T.ok(cover:IsShown() and cover.glyph:IsShown() and mm:GetAlpha() == 0, "Midnight: ours")
+	T.ok(cover:IsShown() and mm:GetAlpha() == 0, "Midnight too")
 	T.ok(not cover:IsMouseEnabled() and b:IsVisible(), "the click goes to the game's button")
 	T.ok(cover:GetFrameLevel() > b:GetFrameLevel(), "over it")
 	ns.ApplyLevels()
@@ -546,8 +546,17 @@ T.test("the game's lent arrow in a look with other buttons: ours over it, its ar
 	w:Minimize()
 	settle()
 	T.ok(cover:IsShown() and mm:GetAlpha() == 0, "lent again: ours again")
-	wear("classic")
-	T.ok(not cover:IsShown() and mm:GetAlpha() == 1, "back in Game classic")
+	-- lit and pressed as the game's button is
+	WOW.mouseOver[b] = true
+	WOW.NextFrame()
+	T.ok(cover.over and not cover.down, "lit under the pointer")
+	b._state = "PUSHED"
+	WOW.NextFrame()
+	T.ok(cover.down, "down with it")
+	b._state = nil
+	WOW.mouseOver[b] = nil
+	WOW.NextFrame()
+	T.ok(not cover.over and not cover.down, "and off again")
 end)
 
 T.test("shrink, maximise, shrink again: a real title click leaves only the full map, including a recent selection", function()

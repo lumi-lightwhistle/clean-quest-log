@@ -5,9 +5,10 @@ local _, ns = ...
 local L = ns.Layout
 local F = ns.F
 
+-- None while the page shows the settings' example quest: no button acts on the quest under it.
 local function selectedId()
 	local S, M = ns.S, ns.M
-	return S.sel and M and M.byId[S.sel] and S.sel or nil
+	return not ns.ExampleQuest() and S.sel and M and M.byId[S.sel] and S.sel or nil
 end
 
 ----------------------------------------
@@ -146,7 +147,7 @@ function ns.RenderButtons()
 		return
 	end
 	local id = selectedId()
-	local step = ns.StepOnPage() ~= nil
+	local step = not ns.ExampleQuest() and ns.StepOnPage() ~= nil
 	F.stepBack:SetShown(step)
 	for _, b in ipairs({ F.abandon, F.track, F.share }) do
 		b:SetShown(not step)

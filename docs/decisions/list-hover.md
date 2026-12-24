@@ -19,7 +19,7 @@ quests: "the more I drag it, the more it looks like a snake following me. I don'
 just the zone titles, zone headers."
 - **A**: nothing is laid over a heading's map any more (was a white wash): the name white, the map brighter as before, its two thin lines 1.1
   as bright and 1.9 as strong (`L.rowLight.lines`; `tintLines`). Blizzard's own headings light by their own art too.
-- A heading with no map (Thin line, or none known) keeps the white light. The sort panel's groups: as they were.
+- A heading with no map (Thin line, Carved lines, or none known) keeps the white light. The sort panel's groups: as they were.
 - **A quest's light is whole, or gone, at once** (`go`, `UI/List/RowInput.lua`): each row left behind glowed on for 0.16 s, a tail of three or
   four on a quick sweep. While the wheel moves the list it still waits.
 - Not picked: B a light from the heading's foot, C the map opening out to the left end.

@@ -178,7 +178,7 @@ function D.LendArrow(w)
 	ns.SetTreeLevel(mm, F.maxBtn:GetFrameLevel())
 	mm:Show()
 	F.maxBtn:Hide()
-	ns.CoverArrow() -- in the look's colours (UI/Frame/Mode.lua)
+	ns.CoverArrow() -- drawn as ours (UI/Frame/Mode.lua)
 end
 
 function D.ReturnArrow(a)
@@ -214,7 +214,10 @@ function D.BuildShut()
 	end
 	local b = CreateFrame("Button", nil, w, "UIPanelCloseButton")
 	F.shut = b
-	ns.CloseArt(b)
+	b:SetAlpha(0) -- ours is drawn under it
+	F.shutCover = ns.TitleCover(F.close, "GlyphClose", ns.Layout.close.glyph, function()
+		return b
+	end)
 	b:SetAllPoints(F.close)
 	b:SetScript("PostClick", function()
 		ns.Hide()
@@ -227,6 +230,7 @@ function D.HoldShut(on)
 	if F.shut then
 		F.shut:SetEnabled(on)
 		F.shut:SetShown(on)
+		F.shutCover:SetShown(on)
 		F.close:SetShown(not on or D.Locked(D.Map()))
 	end
 end

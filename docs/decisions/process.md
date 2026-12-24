@@ -55,7 +55,8 @@ nothing without a clear job. Picked, from the explainer: the repo public (rules 
 the README's pictures on CurseForge), old commits left as they are; a Release button (no Release PR: release-please
 and `package.yml` removed); changes merge themselves once green; CurseForge only; a checked test zip on every PR;
 action updates in one PR a month. How it works: `docs/RELEASING.md`. Going public, the rules, the CurseForge project
-and its token are the user's steps.
+and its token are the user's steps. 22 Dec 2026, the user: Dependabot's own merge workflow removed (GitHub's token may
+not merge changes to workflow files); they merge that monthly PR.
 
 ## The type scale "Six" (13 Dec 2026; the user's pick in the type-scale round, `..\CQL-session-prompts\27-type-scale\`, https://claude.ai/artifact/CQPa5nFT7RCwikaSSu6KjJ)
 The user: "too many font sizes going on ... make some more consistent overall, like a proper design system would.

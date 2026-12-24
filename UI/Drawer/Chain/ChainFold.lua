@@ -1,6 +1,6 @@
 -- Clean Quest Log: the finished steps in one line (round 49, the user's pick "64 From above", 23 Dec 2026,
 -- docs/decisions/chain-panel.md): a chain longer than the map is high opens with the places behind you folded into "9 steps
--- done", under the strip, the chain's line coming down out of it. A click on it slides them down from above over the rest,
+-- done", under the strip. A click on it slides them down from above over the rest,
 -- another one back up; it stays there while the steps scroll under it. Shut each time the chain opens (ns.JumpChain). One pill
 -- for everyone of your party on a folded step. Which steps fold: ChainRender.lua.
 local _, ns = ...
@@ -80,10 +80,6 @@ function K.BuildFold(body)
 	row.label:SetPoint("LEFT", row, "TOPLEFT", U(V.x), -U(V.mid + L.head.ink * V.font))
 	row.where = ns.Text(row, V.font, C.placeName.done)
 	row.where:SetJustifyH("RIGHT")
-	local slot = CreateFrame("Frame", nil, row) -- the chain's line, cut off at this one's foot: it goes on in the steps
-	slot:SetAllPoints(row)
-	slot:SetClipsChildren(true)
-	row.groove = ns.Groove(slot, "ARTWORK", 0, true)
 	row:SetScript("OnEnter", function()
 		setOver(true)
 	end)
@@ -150,13 +146,10 @@ function K.RenderFold(fp)
 	local key = w .. "|" .. L.k
 	if fold.key ~= key then
 		fold.key = key
-		local s, N, B = row.sheet, L.chainLine, L.chainPlace.line
+		local s, B = row.sheet, L.chainPlace.line
 		A.Begin(s)
 		A.Line(s, 3, V.h - B.h, B.h, C.chainLine, { { 0, B.from }, { 0.25 * w, V.line * B.share }, { w, V.line } })
 		A.Done(s)
-		ns.PlaceGroove(row.groove, N.from, V.h + L.groove.art, N.x, N.rise)
-		ns.GrooveStep(row.groove, 1, N.from, V.h + L.groove.art, C.chainDone, 1, nil, N.rise)
-		ns.GrooveSteps(row.groove, 1)
 	end
 end
 

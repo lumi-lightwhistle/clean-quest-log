@@ -10,14 +10,24 @@ local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
 local U = ns.U
 
--- A close box's look: the red-button exit atlases (this client has them, 32 x 32; it has no UI-Panel-MinimizeButton
--- atlases, whose files are the fallback), or our own in a look with its own buttons.
-function ns.CloseArt(b)
-	ns.ButtonArt(b, "SetNormal", "RedButton-Exit", "Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
-	ns.ButtonArt(b, "SetPushed", "RedButton-exit-pressed", "Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
-	ns.ButtonArt(b, "SetHighlight", "RedButton-Highlight", "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight")
-	ns.ButtonArt(b, "SetDisabled", "RedButton-Exit-Disabled", "Interface\\Buttons\\UI-Panel-MinimizeButton-Disabled")
-	ns.TitleButton(b, "GlyphClose", L.cog.glyph)
+-- Our look for a button of Blizzard's that stands where one of ours does while the map is docked (its maximise button, Mode.lua;
+-- its close button, MapDockPanel.lua): drawn on a frame of ours that takes no mouse, theirs clear, so its clicks stay the
+-- game's own. button() gives theirs, or nil.
+function ns.TitleCover(over, glyph, size, button)
+	local c = CreateFrame("Frame", nil, ns.frame)
+	c.raise = 4 -- over the lent frame's buttons
+	c:SetAllPoints(over)
+	c:EnableMouse(false)
+	c:Hide()
+	local set = ns.HeadBox.TitleArt(c, glyph, size)
+	c:SetScript("OnUpdate", function() -- shown only over a lent one
+		local b = button()
+		if b then
+			local hot = b:IsMouseOver()
+			set(hot and b:GetButtonState() == "PUSHED", hot)
+		end
+	end)
+	return c
 end
 
 ----------------------------------------
@@ -41,16 +51,16 @@ function ns.BuildTitleBar(f, face)
 	book:SetTexture(BOOK)
 	ns.PlaceBox(book, f, L.book)
 
-	-- Close button: the template's, filling the hit box, 21 x 21. While the map is docked Blizzard's own takes its place
+	-- Close button: the template's, filling its box. While the map is docked Blizzard's own takes its place
 	-- (ns.MapDock.BuildShut).
 	local close = f.CloseButton
 	if close then
 		F.close = close
-		ns.CloseArt(close)
 		ns.PlaceBox(close, f, L.close)
 		close:SetScript("OnClick", function()
 			ns.Hide()
 		end)
+		ns.HeadBox.TitleButton(close, "GlyphClose", L.close.glyph)
 	end
 end
 
@@ -97,10 +107,9 @@ end
 ----------------------------------------
 -- The cog, beside the close box (built after the pane headers, by ns.BuildToolbar)
 ----------------------------------------
--- The same red face as the close box, a gold cog.
 function ns.BuildCog()
 	local f = ns.frame
-	local cog = ns.RedSquare(f, L.cog, "GlyphCog")
+	local cog = CreateFrame("Button", nil, f)
 	F.cog = cog
 	ns.PlaceBox(cog, f, L.cog)
 	cog:SetScript("OnEnter", function(self)
@@ -108,6 +117,7 @@ function ns.BuildCog()
 	end)
 	cog:SetScript("OnLeave", GameTooltip_Hide)
 	cog:SetScript("OnClick", function()
-		ns.ToggleOptions() -- the settings window beside the log (UI/Options/; the user's pick, 15 Dec 2026)
+		ns.ToggleOptions() -- the settings window over the map (UI/Options/)
 	end)
+	ns.HeadBox.TitleButton(cog, "GlyphCog", L.cog.glyph)
 end

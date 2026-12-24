@@ -52,7 +52,7 @@ end
 
 -- The metal and its gild in the look's frame colour: the game's bronze under a gold gild while that is Copper; else both
 -- grey, the metal tinted and the gild adding what the tint can't reach.
-local function paintMetal(piece, gild)
+function ns.PaintMetal(piece, gild)
 	ns.Paint(function()
 		local m = C.art.metal
 		piece:SetDesaturated(m ~= nil)
@@ -61,6 +61,19 @@ local function paintMetal(piece, gild)
 		piece:SetVertexColor(c[1], c[2], c[3])
 		gild:SetVertexColor(g[1], g[2], g[3], m and 1 or 0.42) -- alpha
 	end)
+end
+
+-- t shows the art `piece` does.
+function ns.CopyArt(t, piece)
+	local atlas = piece.GetAtlas and piece:GetAtlas()
+	if atlas then
+		t:SetAtlas(atlas)
+	else
+		t:SetTexture(piece:GetTexture())
+		if piece.GetTexCoord then
+			t:SetTexCoord(piece:GetTexCoord())
+		end
+	end
 end
 
 function ns.BuildFrameGild(f)
@@ -88,18 +101,10 @@ function ns.BuildFrameGild(f)
 		for _, piece in ipairs({ nine:GetRegions() }) do
 			if piece:IsObjectType("Texture") then
 				local g = nine:CreateTexture(nil, "OVERLAY", nil, 7)
-				local atlas = piece.GetAtlas and piece:GetAtlas()
-				if atlas then
-					g:SetAtlas(atlas)
-				else
-					g:SetTexture(piece:GetTexture())
-					if piece.GetTexCoord then
-						g:SetTexCoord(piece:GetTexCoord())
-					end
-				end
+				ns.CopyArt(g, piece)
 				g:SetAllPoints(piece)
 				g:SetBlendMode("ADD")
-				paintMetal(piece, g)
+				ns.PaintMetal(piece, g)
 				F.gild[#F.gild + 1] = g
 				if piece == nine.TopLeftCorner then
 					F.gildCorner = g -- lifted with the corner over the list's header (ns.BuildRing)

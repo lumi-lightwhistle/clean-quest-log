@@ -31,8 +31,8 @@ The files in `docs/decisions/`, their sections under their old titles, word for 
 - `chain-tabs.md`: how the chain's panel sits over the map, its places.
 - `chain-overview.md`: the chain's rewards: their words, clicks, reputation, the maximum level.
 - `chat-links.md`: a quest linked in chat.
-- `settings.md`: the settings window and the cog menu.
-- `colours.md`: the looks, Settings > Colours, a region's colours; `panel-texture.md`: textures, `zone-headings.md`.
+- `settings.md`: the settings window, first settings; `edit-mode.md`.
+- `colours.md`: the looks, Settings > Theme, a region's colours; `panel-texture.md`: textures, `zone-headings.md`.
 - `app.md`: keys, Esc, the abandon popup, the first open, tracker redirects.
 - `swap-motion.md`: Swap's open and back: motion, presses, sounds.
 - `process.md`: process and everywhere: build plan, Questie bridge, working rules, cleanup, type scale, non-goals,
@@ -63,7 +63,7 @@ The files in `docs/decisions/`, their sections under their old titles, word for 
 - Footer round F6: the XP bar inlaid in the lip (12 Dec 2026): `xp-bar.md`; parts in the archive.
 - The chain pane: the whole chain, the party, the step's objective, Esc (12 Dec 2026): `chain.md` (items 1, 2, 6, 7);
   `app.md` (item 5, Esc); parts in the archive (items 3, 4, 8, 10, 12: the panel).
-- The cog menu: step XP switch, idea groups gone (13 Dec 2026): `settings.md`.
+- The cog menu: step XP switch, idea groups gone (13 Dec 2026): the archive.
 - Scrolling and the first open (13 Dec 2026): `list.md` (scrolling); `app.md` (the first open).
 - The chain panel's tabs (13 Dec 2026): the archive; what still holds: `chain-tabs.md`, `chain-overview.md`.
 - The chain panel, rounds 1 to 2e (14 Dec 2026): the archive; the drawer's depth: `chain-tabs.md`.
@@ -102,9 +102,9 @@ The files in `docs/decisions/`, their sections under their old titles, word for 
 - Map mode's window as one piece: Esc and layering (14 Dec 2026): `app.md` (Esc); `frame.md` (layering).
 - Swap's open and back (15 Dec 2026): `swap-motion.md`; parts in the archive.
 - Quest focus from the list (15 Dec 2026): `list.md`.
-- The settings window (15 Dec 2026): `settings.md`; `swap-motion.md` (a quick right-click).
-- Under the list removed (17 Dec 2026): `settings.md`; `frame.md` (the grip, gone).
-- The settings review: 12 settings removed (17 Dec 2026): `settings.md`.
+- The settings window (15 Dec 2026): the archive; `swap-motion.md` (a quick right-click).
+- Under the list removed (17 Dec 2026): the archive; `frame.md` (the grip, gone).
+- The settings review: 12 settings removed (17 Dec 2026): the archive.
 - The scroll bars' gutters (17 Dec 2026): `list.md`.
 - Swap's Back shuts the chain; right-click Back anywhere (17 Dec 2026): `frame.md`.
 - The chain line reads pressed while the chain shows (17 Dec 2026): the archive.

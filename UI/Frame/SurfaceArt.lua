@@ -1,7 +1,7 @@
 -- Clean Quest Log: the texture on the smooth dark panels (the textures round, 23 Dec 2026,
--- docs/decisions/panel-texture.md; Settings > Textures): the game's Collections stone with that window's soft shadow round
--- it, or its closed book pressed into the panel, in the look's own colours, darkened as picked. UI/Frame/Surface.lua draws
--- it with each surface, UI/Frame/FootArt.lua the art at the foot over it. Everything is placed by the whole panel's own
+-- docs/decisions/panel-texture.md; Settings > Quest list): the game's Collections stone with that window's soft shadow round
+-- it, and on the list a picture worked into that stone, in the look's own colours, darkened as picked. UI/Frame/Surface.lua draws
+-- it with each surface. Everything is placed by the whole panel's own
 -- units and cut to the slice, so a slice drawn over what scrolls joins its panel without a seam.
 local _, ns = ...
 local L = ns.Layout
@@ -16,8 +16,8 @@ local BLACK = { 0, 0, 0 }
 local SA = {}
 ns.SurfaceArt = SA
 
--- What lies over what in a surface, from its lowest sublevel up (UI/Frame/Surface.lua): eight in all.
-SA.LEVEL = { colour = 0, glow = 1, tile = 2, shade = 3, dark = 4, cast = 4, shape = 5, slope = 6, side = 7 }
+-- What lies over what in a surface, from its lowest sublevel up (UI/Frame/Surface.lua): seven in all.
+SA.LEVEL = { colour = 0, glow = 1, tile = 2, shade = 3, art = 4, dark = 5, side = 6 }
 local LEVEL = SA.LEVEL
 
 ----------------------------------------
@@ -71,7 +71,7 @@ function SA.Get(s, key, level, file, tiled)
 end
 
 -- A picture over the panel's x, y, w, h (its u0 to u1 across, v0 to v1 down) in colour c, k strong: what of it lies in the
--- slice, fading as the slice does. s.lift: a settings tile's, brighter so it reads that small.
+-- slice, fading as the slice does. s.lift: how much brighter than its colour.
 function SA.Piece(s, key, level, file, x, y, w, h, u0, u1, v0, v1, c, k, tiled)
 	local left, right = max(x, s.x), min(x + w, s.x + s.w)
 	local top, foot = max(y, s.y0), min(y + h, s.y1)
@@ -92,20 +92,18 @@ local piece = SA.Piece
 ----------------------------------------
 -- The look's colours for them (Logic.TexTones), worked out once a look
 ----------------------------------------
-local held
-ns.Paint(function()
-	held = nil
-end)
-
+local held, heldIn
 function SA.Tones()
-	held = held or Logic.TexTones(C.surfMid, C.gold)
+	if heldIn ~= C.worn then
+		held, heldIn = Logic.TexTones(C.surfMid, C.art.warm), C.worn
+	end
 	return held
 end
 
 ----------------------------------------
 -- Collections: the stone, its shadow round the panel's inside
 ----------------------------------------
-local SHADES = { "shadeTop", "shadeMid", "shadeFoot" }
+local STONE = { "tile", "shadeTop", "shadeMid", "shadeFoot" }
 
 local function collections(s, k)
 	local T = L.tex
@@ -119,51 +117,48 @@ local function collections(s, k)
 	piece(s, "shadeTop", LEVEL.shade, file, 0, 0, W, h, 0, 1, 0, 0.5, BLACK, k)
 	piece(s, "shadeMid", LEVEL.shade, file, 0, h, W, H - 2 * h, 0, 1, 0.5, 0.5, BLACK, k)
 	piece(s, "shadeFoot", LEVEL.shade, file, 0, H - h, W, h, 0, 1, 0.5, 1, BLACK, k)
-	hide(s.ground)
-	hide(s.book)
 end
 
 ----------------------------------------
--- Deep book: the game's closed book, only ever darker than its ground
+-- The picture worked into the list's stone (round 67, the user's picks): the old book, a faction's sign worn into the rock
 ----------------------------------------
-local function book(s, k)
-	local T, B = L.tex, L.tex.book
-	local W, H, tones = s.W, s.H, SA.Tones()
-	local narrow = s.panel == "chain" and W < T.narrow
-	local from = B.from[s.panel]
-	-- as big as on the approved panel, or grown when this one would reach past the picture's end
-	local grow = max(W / (narrow and T.chain or T.wide), H / (B.high * (from and 1 - from or B.foot)))
-	local v = H / (B.high * grow)
-	local v0 = from or B.foot - v
-	local lit = B.lit[s.panel] or 1
-	local g = tones.ground
-	piece(s, "ground", LEVEL.tile, nil, 0, 0, W, H, 0, 1, 0, 1, { g[1] * lit, g[2] * lit, g[3] * lit }, k * (B.share[s.panel] or 1))
-	piece(s, "book", LEVEL.shade, "BookMap", 0, 0, W, H, 0, W / (T.wide * grow), v0, v0 + v, tones.dark, k)
-	hide(s.tile)
-	for _, key in ipairs(SHADES) do
-		hide(s[key])
+-- One size and one place, however long the list is: the quests cover it, never move it. It shows from `showsFrom` down the
+-- panel (UI/List/OpenZone.lua: K.PlaceArt); in a settings' tile, whole.
+local showsFrom = 0
+
+function SA.ShowArtFrom(y)
+	if showsFrom ~= y then
+		showsFrom = y
+		if Logic.TEX_ART[ns.Tex("list", "look")] then
+			ns.RenderPanelArt("list")
+		end
 	end
+end
+
+local function picture(s, file, k)
+	local y = s.pick and 0 or showsFrom
+	piece(s, "art", LEVEL.art, file, 0, y, s.W, s.H - y, 0, 1, y / s.H, 1, SA.Tones().light, k)
 end
 
 ----------------------------------------
 -- The texture of a slice
 ----------------------------------------
--- p: { look, strong, dark } (percent), as picked for its panel, or a settings tile's.
+-- p: { look, strong (percent), light } as picked for its panel, or a settings tile's. light: how bright its ground is, 1 the
+-- art as it is; under it black lies over all of it, over it the art itself is lit more (s.lift: Surface.lua).
 function SA.Draw(s, p)
-	local k, dark = p.strong / 100, Logic.TexDark(p.dark)
-	if p.look == "coll" then
+	local k, dark = p.strong / 100, 1 - min(1, p.light)
+	local file = Logic.TEX_ART[p.look]
+	if file or p.look == "coll" then
 		collections(s, k)
-	elseif p.look == "book" then
-		book(s, k)
-		dark = 1 - (1 - dark) * (1 - k * (L.tex.book.dim[s.panel] or 0))
 	else
-		for _, key in ipairs({ "tile", "ground", "book" }) do
-			hide(s[key])
-		end
-		for _, key in ipairs(SHADES) do
+		for _, key in ipairs(STONE) do
 			hide(s[key])
 		end
 	end
+	if file then
+		picture(s, file, k)
+	else
+		hide(s.art)
+	end
 	piece(s, "over", LEVEL.dark, nil, 0, 0, s.W, s.H, 0, 1, 0, 1, BLACK, dark)
-	SA.Foot(s, p) -- UI/Frame/FootArt.lua
 end

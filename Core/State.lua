@@ -7,6 +7,7 @@ local _, ns = ...
 --   sel                       UI/List (the selected quest)
 --   q, qRaw, qShut, listPos   UI/List (the search, the zones shut for it, how far the list is scrolled, in units)
 --   flt                       UI/List (the list header's tab: "all" or "ready", quests ready to turn in)
+--   peek                      UI/List (what the list shows for a setting pointed at: ListPeek.lua)
 --   want                      UI/Drawer (the pane wish)
 --   chainView                 UI/Drawer (the chain panel's view: "steps", nil too, or "rewards"; not saved)
 --   drawerOff, tabOff         UI/Drawer (the scroll of its steps, and of its rewards)

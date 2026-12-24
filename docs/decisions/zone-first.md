@@ -111,7 +111,7 @@ headings the name sits 13 px under the card's line (was 18). Every zone's first 
   number 4", the heading's map going on down behind the quests. Still so (`L.headMap`; mask `Media/HereFade`), part of Headings >
   "Zone's map" and its strength: one picture on from the heading's slice, as large, 300 px down at most, never as far as the map's
   torn edge; two headings in a card, each one's to the next; none under a folded one or with "Thin line".
-- **What the slice shows lies under the tag** (round 51, `panel-texture.md`): "You are here" hid it, so the card's map starts 45 px
+- **What the slice shows lies under the tag** (round 51, `zone-headings.md`): "You are here" hid it, so the card's map starts 45 px
   higher (`L.headMap.mineUp`).
 
 ## Smooth brown stone, fewer borders (round 53, 23 Dec 2026)

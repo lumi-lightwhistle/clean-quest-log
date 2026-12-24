@@ -84,7 +84,6 @@ local function choice(p, r)
 	b.label:SetText(r.text)
 	b:SetScript("OnClick", function()
 		ns["Set" .. r.get](r.value)
-		ns.RefreshOptions()
 	end)
 	return b
 end
@@ -121,7 +120,7 @@ local function strip(p, group)
 	row:EnableMouse(false)
 	row:SetPoint("TOPLEFT", s, "TOPLEFT", -U(S.hang), -U(L.headMap.over))
 	local at = L.headPlace.at[G.area]
-	s.data = { kind = "zone", zone = G.name, open = false, count = 0, w = w + S.hang,
+	s.data = { kind = "zone", zone = G.name, open = false, count = 0, w = w + S.hang, h = L.zone.base,
 		place = G.map and { ui = G.map, at = L.headMap.at[G.map] } or { pic = at, k = G.k } }
 	K.FillRow(row, s.data, w + S.hang)
 	for _, key in ipairs({ "fold", "foldShade", "count" }) do

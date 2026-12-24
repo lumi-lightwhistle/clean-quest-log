@@ -23,7 +23,7 @@ up, down, spacing between it and its zone header, and the zone that comes below 
 it, 9 under it, 6 between two folded zones; 20 before the quest icon but 8 after the tick box, then 8 bare to the headings' end
 (the scroll bar's lane), and the headings 4 short of the frame. Drawn: 6, 8 and 12 px everywhere, each from side to side. Picked:
 "2, Even". Built, in game pixels:
-- **8 bare everywhere**: from a heading's map to the next one's (`L.zone.above`), from a map to a quest's light (`below`), from a
+- **8 bare everywhere** (between zones: flush since, `open-zone.md`): from a heading's map to the next one's (`L.zone.above`), from a map to a quest's light (`below`), from a
   light to the next map (`after`, new). In your zone's card too, down to its line (`L.here.padB`, 9; was 10).
 - **From side to side**: a row's light (the pointer's, the picked quest's, a heading's white) and the headings' maps end at the
   list's own side, 20 past the tick box as they begin 20 before the icon. The rows, the tick boxes and the slim bar are where they

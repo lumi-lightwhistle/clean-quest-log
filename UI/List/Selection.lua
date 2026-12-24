@@ -24,6 +24,7 @@ function ns.SelectQuest(id, force)
 	S.sel = id
 	ns.SetPick(nil, not changed and S.obj or nil, nil) -- the same quest asked for again: its turn-in's mark stays
 	ns.SaveSelected(id)
+	ns.ShowExample(nil)
 	ns.AutoOpenChain()
 	if ns.frame and ns.frame:IsShown() then
 		ns.RenderList(true)
@@ -32,6 +33,14 @@ function ns.SelectQuest(id, force)
 		ns.RenderButtons()
 	end
 	return true
+end
+
+-- Quest `id` selected without a draw, nothing saved: the settings window's pages (UI/Options/OptionsShow.lua).
+function ns.ShowSelected(id)
+	if id ~= ns.S.sel then
+		ns.S.sel = id
+		ns.Questie.Reset() -- the chain is read afresh
+	end
 end
 
 function ns.EnsureSelection()

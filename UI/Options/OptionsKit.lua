@@ -1,61 +1,100 @@
--- Clean Quest Log: the settings window's parts, drawn as Clean Quest Tracker draws its own (its UI/Options.lua): the
--- drawing helpers, the section labels, the rows (a switch, a slider, a choice, a boxed note) and the greyed state. The
--- window (UI/Options/OptionsWindow.lua) builds its pages (UI/Options/OptionsPages.lua) with these, on first use.
--- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
+-- Clean Quest Log: the settings window's drawing helpers (round 66, docs/decisions/settings.md): flat fills, lines, words and
+-- boxed lists, placed by the approved picture's pixels (L.opt), and what pointing at a choice does: it shows on the log at
+-- once and goes again as the pointer leaves; only a click keeps it. The controls: OptionsControls.lua; the pages:
+-- OptionsPages.lua, PageTheme.lua, PageList.lua; the window: OptionsWindow.lua.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
-local U = ns.U
+local px = ns.Px
 
 local K = {}
 ns.Opt = K
-K.controls = {} -- every built row with a Refresh: all are redrawn after any change (a gate reads other settings)
-K.pageW = O.w - O.side - 2 * O.pad - O.bar
+K.controls = {} -- every built row and tile grid with a Refresh: all are redrawn after any change
 
 local W8 = "Interface\\Buttons\\WHITE8X8"
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
 local BLACK, WHITE = { 0, 0, 0 }, C.white
+K.BLACK, K.WHITE = BLACK, WHITE
 
 ----------------------------------------
--- Drawing helpers
+-- Placing, by the picture's pixels
+----------------------------------------
+-- n of them, in the window's own coordinates.
+function K.P(n)
+	return ns.U(px(n))
+end
+local P = K.P
+
+-- A region's box: x, y from its parent's top left, w x h.
+function K.Put(region, parent, x, y, w, h)
+	ns.Place(region, parent, px(x), px(y), w and px(w), h and px(h))
+	return region
+end
+
+-- A frame (kind "Frame", "Button") in such a box.
+function K.Frame(kind, parent, x, y, w, h)
+	return K.Put(CreateFrame(kind, nil, parent), parent, x, y, w, h)
+end
+
+----------------------------------------
+-- Drawing
 ----------------------------------------
 function K.Solid(parent, layer, c, a, sub)
 	local t = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sub)
 	t:SetColorTexture(c[1], c[2], c[3], a or 1)
 	return t
 end
-local solid = K.Solid
 
--- A colour fading from alpha a to alpha b across a texture ("HORIZONTAL": left to right; "VERTICAL": bottom to top);
--- the average on a client without gradients.
-function K.Fade(t, dir, c, a, b)
+-- One filling its whole frame.
+function K.Fill(frame, c, a, layer, sub)
+	local t = K.Solid(frame, layer, c, a, sub)
+	t:SetAllPoints()
+	return t
+end
+
+-- From colour c at alpha a to d (else c) at alpha b: "HORIZONTAL" left to right, "VERTICAL" foot to top.
+function K.Fade(t, dir, c, a, b, d)
+	d = d or c
 	t:SetTexture(W8)
-	if not ns.Gradient(t, dir, c[1], c[2], c[3], a, c[1], c[2], c[3], b) then
-		local mid = (a + b) / 2
-		t:SetColorTexture(c[1], c[2], c[3], mid)
+	if not ns.Gradient(t, dir, c[1], c[2], c[3], a, d[1], d[2], d[3], b) then
+		t:SetColorTexture((c[1] + d[1]) / 2, (c[2] + d[2]) / 2, (c[3] + d[3]) / 2, (a + b) / 2) -- no gradient here: its middle, alpha too
 	end
 end
 
--- A one-unit line inside a frame's edges; returns the four.
-function K.Outline(frame, c, a, layer, w)
-	local e, W = {}, U(w or 1)
+-- A line `w` wide round a frame, just inside its edges, or `out` past them; returns its four sides.
+function K.Edge(frame, c, a, w, out, layer)
+	local e = {}
 	for i = 1, 4 do
-		e[i] = solid(frame, layer or "BORDER", c, a)
+		e[i] = K.Solid(frame, layer or "BORDER", c, a)
 	end
-	e[1]:SetPoint("TOPLEFT") e[1]:SetPoint("TOPRIGHT") e[1]:SetHeight(W)
-	e[2]:SetPoint("BOTTOMLEFT") e[2]:SetPoint("BOTTOMRIGHT") e[2]:SetHeight(W)
-	e[3]:SetPoint("TOPLEFT") e[3]:SetPoint("BOTTOMLEFT") e[3]:SetWidth(W)
-	e[4]:SetPoint("TOPRIGHT") e[4]:SetPoint("BOTTOMRIGHT") e[4]:SetWidth(W)
+	K.SizeEdge(e, frame, w or O.edge, out)
 	return e
 end
 
-function K.Recolor(edges, c, a)
-	for _, t in ipairs(edges) do
+function K.SizeEdge(e, frame, w, out)
+	local W, o = P(w), P(out or 0)
+	for i, t in ipairs(e) do
+		t:ClearAllPoints()
+		local foot, right = i == 2, i == 4
+		if i < 3 then
+			t:SetPoint(foot and "BOTTOMLEFT" or "TOPLEFT", frame, foot and "BOTTOMLEFT" or "TOPLEFT", -o, foot and -o or o)
+			t:SetPoint(foot and "BOTTOMRIGHT" or "TOPRIGHT", frame, foot and "BOTTOMRIGHT" or "TOPRIGHT", o, foot and -o or o)
+			t:SetHeight(W)
+		else -- between those two, so no corner is laid twice
+			t:SetPoint(right and "TOPRIGHT" or "TOPLEFT", frame, right and "TOPRIGHT" or "TOPLEFT", right and o or -o, o - W)
+			t:SetPoint(right and "BOTTOMRIGHT" or "BOTTOMLEFT", frame, right and "BOTTOMRIGHT" or "BOTTOMLEFT", right and o or -o, W - o)
+			t:SetWidth(W)
+		end
+	end
+end
+
+function K.Recolor(set, c, a)
+	for _, t in ipairs(set) do
 		t:SetColorTexture(c[1], c[2], c[3], a)
 	end
 end
 
--- Clips a texture to a circle (the switch's ends and knob, the slider's knob).
+-- Cuts a texture to a circle (a switch's ends and knob, a slider's knob).
 function K.Round(t, owner)
 	pcall(function()
 		local m = owner:CreateMaskTexture()
@@ -65,212 +104,245 @@ function K.Round(t, owner)
 	end)
 end
 
--- Friz at `size`, white (or c) at alpha a; wrap: wraps at its width.
-function K.Text(parent, size, a, c, wrap)
-	local fs = ns.Text(parent, size, nil, nil, "OVERLAY")
+-- Words `size` units high in c at alpha a, their left at x and their middle at y (no x: centred on their frame).
+function K.Text(parent, size, text, x, y, c, a)
+	local fs = ns.Text(parent, size)
 	c = c or WHITE
 	fs:SetTextColor(c[1], c[2], c[3], a or 1)
-	fs:SetWordWrap(wrap and true or false)
+	if x then
+		fs:SetPoint("LEFT", parent, "TOPLEFT", P(x), -P(y))
+	else
+		fs:SetPoint("CENTER")
+		fs:SetJustifyH("CENTER")
+	end
+	fs:SetText(text or "")
 	return fs
 end
 
--- The game's tooltip centred over a part, the words wrapped (a greyed row says what it needs).
-function K.Tip(owner, text)
-	GameTooltip:SetOwner(owner, "ANCHOR_TOP")
-	GameTooltip:SetText(text, 1, 1, 1, 1, true)
-	GameTooltip:Show()
+function K.Ink(fs, c, a)
+	fs:SetTextColor(c[1], c[2], c[3], a)
 end
 
-function K.Light(key, bare)
-	if ns.OptionsLight then
-		ns.OptionsLight(key, bare)
+-- How wide words are, in the picture's pixels.
+function K.WordsW(fs)
+	return fs:GetStringWidth() / P(1)
+end
+
+-- Over its owner, or under it (owner.tipUnder), where what is over it has to stay in sight.
+function K.Tip(owner, title, line)
+	GameTooltip:SetOwner(owner, owner.tipUnder and "ANCHOR_BOTTOM" or "ANCHOR_TOP")
+	GameTooltip:SetText(title, 1, 1, 1, 1, true)
+	if line then
+		GameTooltip:AddLine(line, 0.62, 0.62, 0.62, true)
 	end
+	GameTooltip:Show()
 end
 
 function K.Refresh()
 	for _, r in ipairs(K.controls) do
-		r:Refresh()
+		if r:IsVisible() then
+			r:Refresh()
+		end
 	end
-end
-
--- A frame's height in units.
-function K.UnitsH(fs)
-	return math.ceil(fs:GetStringHeight() / L.k)
 end
 
 ----------------------------------------
--- Sections and rows: a section label, then its rows in one bordered list, shaded in turn. page.y runs down in units.
--- Hovering a row, or any part of it, edges it in bronze and lights the part of the log it changes (K.Light).
--- part: the section belongs to the one before it: no link of its own in the side column.
+-- Pointing at a choice shows it on the log; leaving puts the log back. Applied once a frame, so going from one to the
+-- next draws the log once.
 ----------------------------------------
-function K.Group(page, title, side, part)
-	if page.y > 4 then
-		page.y = page.y + O.groupLabel.gap
+-- What is pointed at: a tile's or button's `try` ({ values = { field = value } } or { look (false: the worn one), part, v }) and a row's `peek`,
+-- what the list has to show for it to be seen ("empty": its own ground; "open": a zone's quests).
+local want, on = {}, {}
+local stillX, stillY -- where the pointer was as a question closed (K.Still)
+K.want = want
+
+local function settle()
+	local was, peek = on.try, on.peek ~= want.peek
+	on.try, on.peek = want.try, want.peek
+	if peek then
+		ns.PeekList(want.peek)
 	end
-	if title and title ~= "" then
-		if not part then
-			page.sections[#page.sections + 1] = { title = title, offset = page.y }
+	if on.try ~= was then
+		local t = on.try
+		if (was and was.look ~= nil) or (t and t.look ~= nil) then
+			ns.TryLook(t and t.look, t and t.part, t and t.v)
 		end
-		local label = K.Text(page, O.font.small, OC.label)
-		label:SetPoint("TOPLEFT", U(O.groupLabel.x), -U(page.y))
-		label:SetText(title:upper())
-		if side then
-			local note = K.Text(page, O.font.small, OC.label)
-			note:SetPoint("TOPRIGHT", page, "TOPLEFT", U(K.pageW - O.groupLabel.x), -U(page.y))
-			note:SetJustifyH("RIGHT")
-			if type(side) == "function" then -- one that changes (the Colours page's "Began as ...")
-				note:SetTextColor(OC.accent[1], OC.accent[2], OC.accent[3], A.sideNote)
-				K.controls[#K.controls + 1] = { Refresh = function()
-					note:SetText(side())
-				end }
-			else
-				note:SetText(side)
-			end
-		end
-		page.y = page.y + O.groupLabel.h
+		ns.TrySettings(t and t.values)
 	end
-	page.list, page.rowIndex = nil, 0
-end
-
-function K.CloseList(page)
-	if page.list then
-		page.list:SetHeight(U(page.y - page.list.top))
+	if peek and ns.frame:IsShown() then
+		ns.RenderList()
 	end
 end
 
-local function listOf(page)
-	if not page.list then
-		local list = CreateFrame("Frame", nil, page)
-		list:SetPoint("TOPLEFT", 0, -U(page.y))
-		list:SetWidth(U(K.pageW))
-		local border = CreateFrame("Frame", nil, page) -- over the rows, which would cover it
-		border.raise = 10
-		border:SetAllPoints(list)
-		border:SetFrameLevel(list:GetFrameLevel() + 10)
-		K.Outline(border, WHITE, A.list, "OVERLAY")
-		list.top = page.y
-		page.list = list
-	end
-	return page.list
-end
-
-function K.Row(page, spec, h)
-	local list = listOf(page)
-	page.rowIndex = page.rowIndex + 1
-	local r = CreateFrame("Button", nil, list)
-	r:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -U(page.y))
-	r:SetSize(U(K.pageW), U(h))
-	solid(r, "BACKGROUND", BLACK, page.rowIndex % 2 == 1 and A.row1 or A.row2):SetAllPoints()
-	r.tint = solid(r, "BACKGROUND", OC.accent, A.tint, 1)
-	r.tint:SetAllPoints()
-	r.edge = solid(r, "ARTWORK", OC.accent, A.rowEdge)
-	r.edge:SetPoint("TOPLEFT")
-	r.edge:SetPoint("BOTTOMLEFT")
-	r.edge:SetWidth(U(O.row.edge))
-	r.tint:Hide()
-	r.edge:Hide()
-	function r.Enter()
-		r.tint:Show()
-		r.edge:Show()
-		K.Light(spec.light, spec.bare)
-	end
-	function r.Leave()
-		if r:IsMouseOver() then
+local driver = CreateFrame("Frame")
+driver:Hide()
+driver:SetScript("OnUpdate", ns.Guard("settings pointer", function(self)
+	if stillX then
+		local x, y = GetCursorPosition()
+		if x == stillX and y == stillY then
 			return
 		end
-		r.tint:Hide()
-		r.edge:Hide()
-		K.Light(nil)
+		stillX, stillY = nil, nil
 	end
+	self:Hide()
+	settle()
+end))
+
+-- A question closed: what lay under it is not tried until the pointer moves (in game, 24 Dec 2026: Cancel put on the log the
+-- theme that happened to be under the button).
+function K.Still()
+	stillX, stillY = GetCursorPosition()
+end
+
+function K.Point(what, v)
+	if want[what] ~= v then
+		want[what] = v
+		driver:Show()
+	end
+end
+
+-- Pointed at no more (the window or its page goes): the log as saved, at once.
+function K.Rest()
+	want.try, want.peek, K.held = nil, nil, nil
+	driver:Hide()
+	if on.try or on.peek then
+		settle()
+	end
+end
+
+-- A click keeps what `try` showed: nothing is left to take back.
+function K.Kept()
+	want.try, on.try = nil, nil
+end
+
+----------------------------------------
+-- A page's parts: a group's name, a boxed list, its rows
+----------------------------------------
+-- The group's name in the band y..y + h.
+function K.Cap(page, text, y, h)
+	return K.Text(page, O.font.cap, text:upper(), O.x + 6, y + h / 2, WHITE, A.cap)
+end
+
+function K.Box(page, x, y, w, h)
+	local f = K.Frame("Frame", page, x, y, w, h)
+	K.Fill(f, BLACK, A.shade)
+	K.Edge(f, WHITE, A.box, nil, nil, "OVERLAY")
+	return f
+end
+
+-- While the pointer is over frame r, or a part of it that passes it on (K.PassHover), the list shows `peek`.
+function K.Peeks(r, peek)
+	function r.Enter()
+		K.Point("peek", peek)
+	end
+	function r.Leave()
+		if not r:IsMouseOver() and not K.held then
+			K.Point("peek", nil)
+		end
+	end
+	r:EnableMouse(true)
 	r:SetScript("OnEnter", r.Enter)
 	r:SetScript("OnLeave", r.Leave)
-	r.page, r.top, r.spec = page, page.y, spec
-	page.y = page.y + h
-	K.CloseList(page)
+end
+
+-- A row in a box, from y down it: spec.label and spec.note on the left, every second one darker. While the pointer is over
+-- any part of it the list shows what it changes (spec.peek). Its controls are the caller's.
+function K.Row(box, spec, y, w, h, even)
+	local r = K.Frame("Frame", box, 0, y, w, h)
+	r.spec, r.h, r.w = spec, h, w
+	if even then
+		K.Fill(r, BLACK, A.shade)
+	end
+	if spec.label then
+		local W = h < O.words.low and O.words.tight or O.words.loose
+		r.label = K.Text(r, O.font.label, spec.label, O.pad, h / 2 - (spec.note and W[1] or 0), WHITE, A.text)
+		if spec.note then
+			r.note = K.Text(r, O.font.note, spec.note, O.pad, h / 2 + W[2], WHITE, A.note)
+		end
+	end
+	K.Peeks(r, spec.peek)
 	return r
 end
 
+-- A part of a row that takes the mouse itself: the row stays pointed at.
 function K.PassHover(r, part)
-	part:HookScript("OnEnter", r.Enter)
-	part:HookScript("OnLeave", r.Leave)
-end
-
--- The label and its note on the left, `w` wide at most; a row whose words wrap past its height grows (and the rows
--- after it move down). Returns the note's font string.
-function K.Labels(page, r, spec, w)
-	local R = O.row
-	local note
-	local title = K.Text(r, O.font.label, OC.text, nil, true)
-	title:SetPoint("TOPLEFT", U(R.padX), -U(spec.note and R.noteT or R.labelT))
-	title:SetWidth(U(w))
-	title:SetText(spec.label)
-	local need = R.noteT + K.UnitsH(title) + R.noteT
-	if spec.note then
-		note = K.Text(r, O.font.note, OC.note, nil, true)
-		note:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -U(R.noteGap))
-		note:SetWidth(U(w))
-		note:SetText(spec.note)
-		need = need + R.noteGap + K.UnitsH(note)
+	if r.Enter then
+		part:HookScript("OnEnter", r.Enter)
+		part:HookScript("OnLeave", r.Leave)
 	end
-	local extra = need - r:GetHeight() / L.k
-	if extra > 0 then
-		r:SetHeight(r:GetHeight() + U(extra))
-		page.y = page.y + extra
-		K.CloseList(page)
-	end
-	return note
 end
 
-function K.RowH(spec)
-	return spec.note and O.row.note or O.row.h
-end
-
-----------------------------------------
--- The greyed state: a row whose spec.gate says no, or that needs Questie (spec.questie) without it, is dimmed, takes
--- no clicks, and names what it needs in a tooltip (spec.needs); hovering it still lights its part of the log.
-----------------------------------------
-function K.Enabled(spec)
-	if spec.questie and not ns.Questie.Loaded() then
-		return false
-	end
-	return not spec.gate or spec.gate() and true or false
-end
-
+-- A control that needs something first (spec.gate says no): faint, and a cover on it takes its clicks and says what
+-- (spec.needs).
 local function gate(r, spec)
-	local blocker = CreateFrame("Frame", nil, r)
-	blocker.raise = 30
-	blocker:SetAllPoints()
-	blocker:SetFrameLevel(r:GetFrameLevel() + 30)
-	blocker:EnableMouse(true)
-	blocker:Hide()
-	blocker:SetScript("OnEnter", function(self)
-		r.Enter()
-		K.Tip(self, spec.needs)
+	local row, draw = r:GetParent(), r.Refresh
+	local cover = CreateFrame("Button", nil, row)
+	cover:SetAllPoints(r)
+	cover.raise = 30
+	cover:SetFrameLevel(r:GetFrameLevel() + cover.raise)
+	cover:SetScript("OnEnter", function(self)
+		K.Tip(self, spec.label, spec.needs)
 	end)
-	blocker:SetScript("OnLeave", function()
-		GameTooltip_Hide()
-		r.Leave()
-	end)
-	r.blocker = blocker
-	local refresh = r.Refresh
+	cover:SetScript("OnLeave", GameTooltip_Hide)
+	r.cover = cover
 	function r:Refresh()
-		refresh(self)
-		local on = K.Enabled(spec)
-		self:SetAlpha(on and 1 or A.off)
-		blocker:SetShown(not on)
+		draw(self)
+		local ok = spec.gate() and true or false
+		self:SetAlpha(ok and 1 or A.dim)
+		row.label:SetAlpha(ok and 1 or A.dim)
+		cover:SetShown(not ok)
 	end
 end
 
--- Adds one spec to a page; a row joins K.controls (and its gate, when it has one).
-function K.Build(page, spec)
-	if spec.kind == "inset" then
-		K.Inset(page, spec)
-		return
-	end
-	local r = K.BUILD[spec.kind](page, spec)
-	if spec.gate or spec.questie then
-		gate(r, spec)
+-- A built control: redrawn with the rest; r.spec names it.
+function K.Add(r, spec)
+	r.spec = spec or r.spec
+	if r.spec.gate then
+		gate(r, r.spec)
 	end
 	K.controls[#K.controls + 1] = r
 	return r
+end
+
+----------------------------------------
+-- What a control reads and writes. spec.field: a saved field; else spec.get and spec.set. spec.values(v): the fields a
+-- choice sets, when it is more than the one; spec.try(v): what trying one shows, when it is no field; spec.also: more that is
+-- tried with it, never kept. A choice with spec.click isn't tried: it moves the window or needs a click.
+----------------------------------------
+function K.Value(spec)
+	if spec.get then
+		return spec.get()
+	end
+	return ns.KeptSetting(spec.field)
+end
+
+local function fields(spec, v)
+	return spec.values and spec.values(v) or { [spec.field] = v }
+end
+
+function K.TryOf(spec, v)
+	if spec.try then
+		return spec.try(v)
+	elseif spec.click or spec.set then
+		return nil
+	end
+	local t = {}
+	for _, set in ipairs({ spec.also or {}, fields(spec, v) }) do
+		for field, value in pairs(set) do
+			t[field] = value
+		end
+	end
+	return { values = t }
+end
+
+function K.Pick(spec, v)
+	if not spec.also then -- else what is tried with it stays till the pointer goes
+		K.Kept()
+	end
+	if spec.set then
+		spec.set(v)
+	else
+		ns.KeepSettings(fields(spec, v))
+	end
+	K.Refresh()
 end

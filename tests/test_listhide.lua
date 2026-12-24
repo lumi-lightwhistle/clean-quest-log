@@ -30,11 +30,12 @@ local function arrow(ns)
 	return (ns.F.listToggle._normal:GetTexture() or ""):match("SpellbookIcon%-(%a+)Page%-Up")
 end
 
--- The XP dividers shown (posts), their x from the bar's start in units.
-local function posts(ns)
+-- The XP dividers shown (their dark pixels), their x from the bar's start in units.
+local function dividers(ns)
 	local Y, P = ns.F.xpf, ns.Layout.xpf.fill
 	local out = {}
-	for _, post in ipairs(Y.posts) do
+	for _, pair in ipairs(Y.lines) do
+		local post = pair[1]
 		if post:IsShown() then
 			local b = T.box(ns, post)
 			out[#out + 1] = (b.x + b.w / 2) / ns.U(1) - P.x
@@ -228,26 +229,19 @@ T.test("the XP bar: dividers a twentieth of the full bar apart, fewer when narro
 		local L = ns.Layout
 		local full = L.xpf.fill.bw
 		local step = full / 20
-		ns.SetXPDividers("posts")
-		local p = posts(ns)
+		local p = dividers(ns)
 		T.eq(#p, 19, "shown: nineteen, a twentieth apart")
 		for i, x in ipairs(p) do
 			T.near(x, full * i / 20, 0.05, "divider " .. i)
 		end
 		ns.F.listToggle:Click()
 		local bw = L.xpf.fill.bw
-		p = posts(ns)
+		p = dividers(ns)
 		T.eq(#p, math.floor(bw / step), "hidden: the same spacing, " .. math.floor(bw / step) .. " of them")
 		T.eq(#p, 13)
 		for i, x in ipairs(p) do
 			T.near(x, step * i, 0.05, "divider " .. i .. " at the full bar's spacing")
 		end
-		ns.SetXPDividers("lines")
-		local lines = 0
-		for _, pair in ipairs(ns.F.xpf.lines) do
-			lines = lines + (pair[1]:IsShown() and 1 or 0)
-		end
-		T.eq(lines, 13, "hairlines the same")
 		local Y = ns.F.xpf
 		local hit = T.box(ns, Y.hit)
 		T.near(hit.w / ns.U(1), bw, TOL, "the hover's box the narrow bar")

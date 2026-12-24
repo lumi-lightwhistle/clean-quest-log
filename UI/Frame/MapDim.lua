@@ -2,7 +2,7 @@
 -- quests at 35%, while a quest is open"; docs/decisions/map-dim.md, its prototype
 -- https://claude.ai/artifact/AN1Ypf8wquga9FyyTT7Bac). While a quest's page is open, every other quest's Questie icon on
 -- the docked map shows at C.mapDim and the open quest's at full; Questie's town icons (vendors, trainers) stay as they
--- are. The setting "Dim other quests' icons" (ns.DimOthers, on by default) turns it off: every icon restored at once.
+-- are. The setting "Dim other quests" (ns.DimOthers, on by default) turns it off: every icon restored at once.
 -- The one exception to "Questie is read-only" (AGENTS.md): the alpha of Questie's own world-map icon frames,
 -- nothing else. Never their colours (Forever Quest Tint's tint on them fades with the frame), never Questie's settings,
 -- focus or data. One more touch, the user's: the open quest's icons that Questie's focus fade dimmed (its "follow

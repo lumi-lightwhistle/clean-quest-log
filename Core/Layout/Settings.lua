@@ -1,8 +1,6 @@
--- Clean Quest Log: the settings window's boxes in layout units (Clean Quest Tracker's own numbers, its UI/Options.lua,
--- with a tighter side column so nine pages and the Colours page's four section links fit the log's height), and the two
--- settings that move the log's own boxes: the quest spacing (L.row.h) and the XP bar shown or not (the footer cut away).
--- Part of ns.Layout (Core/Layout.lua).
--- The approved mock: CQL-session-prompts/37-settings-window/site (set.css, data.js).
+-- Clean Quest Log: the settings window's sizes (round 66, 23 Dec 2026, docs/decisions/settings.md), and two settings that move
+-- the log's own boxes: the XP bar shown or not (the footer cut away) and your zone first. Part of ns.Layout
+-- (Core/Layout.lua).
 local _, ns = ...
 
 local L = ns.Layout
@@ -10,75 +8,55 @@ local TY = ns.Type
 local px = ns.Px
 
 ----------------------------------------
--- The settings window: docked `dock` right of the log (left of it when the screen has no room), as tall as the log
+-- The settings window: over the map, exactly (L.mmBox.map and its edge)
 ----------------------------------------
--- `w` wide; the side column `side` wide, the top bar `top` high, the foot `foot` high; the page `pad` in from the column
--- and `bar` more on the right for its scroll bar, `gap` under the top bar and over the foot. nav: the side column's
--- group labels (`group` high, their text `groupB` over its foot), page buttons (`h` high, `step` apart), the open
--- page's section links (`link` high, `linkX` in, the lit one's tick `tickX` in and `tick` wide, the guide `guideX`
--- in), from `y` under the top bar, `gapG` between the groups; `x` the buttons' text inset; the Show sections switch
--- `pin` high at the foot. row: Clean Quest Tracker's 44 (52 with a note), text `padX` in, `labelT` / `noteT` from the
--- top, the note `noteGap` under the label, words at most `label` wide (`toggle` on a switch row). Fonts by role.
+-- Every number is a pixel of the approved picture (UI/Options/ places with K.Put, which takes them), from the window's top
+-- left; fonts are in units, by role. `w` x `h` the window; `low` the same at the foot of the map, for the pages about
+-- the map: its page names (`x` in, `pad` either side), its settings' titles, controls and notes. side: the page names' column;
+-- head: the page's name; foot: Reset all settings, the `hint` and Done. The page starts `x` in and is `wide`; a boxed list's row is
+-- `pad` in; words: how far its name stands over its middle and its note
+-- under it, tighter in a row less than `low` high. slider: its track `line` thick, `knob` round, `gap` before its value box;
+-- tile: a picture's edge, and the picked one's.
 L.opt = {
-	w = 790, side = 180, top = 56, foot = 52, pad = 20, bar = 10, gap = 18, footGap = 8, dock = 6,
-	brand = { y = 14, gap = 3 },
-	nav = { y = 8, group = 22, groupB = 4, groupX = 18, gapG = 5, h = 25, step = 26, x = 18, accent = 2, accentIn = 5,
-		link = 18, linkX = 34, linkEnd = 8, tickX = 23, tick = 3, tickIn = 4, guideX = 24, guideIn = 2, after = 4,
-		pin = 40, pinX = 18, pinR = 12 },
-	row = { h = 44, note = 52, padX = 14, labelT = 15, noteT = 9, noteGap = 3, label = 266, toggle = 470, edge = 2 },
-	groupLabel = { h = 20, gap = 18, x = 4 },
-	pill = { w = 38, h = 20, inset = 3 }, pinPill = { w = 30, h = 16, inset = 2 },
-	slider = { track = 140, h = 16, line = 4, knob = 12, ring = 16, gap = 8, step = { w = 20, h = 22, arrow = 10 },
-		box = { w = 46, h = 24 } },
-	seg = { min = 76, h = 26, pad = 14 },
-	inset = { padT = 14, padX = 18, padB = 6, label = 20, line = 8, edge = 2 },
-	btn = { h = 30, min = 100, pad = 18, x = 16 },
-	close = { size = 28, r = 12, stroke = 13, line = 1.5 },
-	rim = { from = 80 }, glow = { w = 180, h = 70, a = 0.12 },
-	thumb = { w = 3, min = 24, x = 8 },
-	tip = { w = 330 }, titleNote = { gap = 12, drop = 2 },
-	wheel = 44, glide = 0.2,
-	-- the light over the log: its edge, the name chip (`chip` high, `chipX` padded, `chipGap` over the box)
-	lit = { edge = 2, chip = 18, chipX = 7, chipGap = 2 },
-	-- the Colours page (round 44, 22 Dec 2026): `cols` look tiles a row, `gapX` / `gapY` apart, each a picture (172 x 104 of
-	-- its own parts, OptionsLooks.lua) `pad` in from the edge over a name line `name` high; the worn one's edge `on` wide;
-	-- the empty mix's "+" `plus`. chip: a part's choices, `size` boxes `gap` apart, the colour `pad` in with an edge
-	-- outside it, your own `own` further on; the dot `dot` wide under the look's; the last one `r` from the row's end
-	look = { cols = 6, gapX = 7, gapY = 8, pad = 3, name = 21, on = 1.5, plus = 22, dash = 5 },
-	-- the Textures page (23 Dec 2026): `panel` sizes, whole, of the panels its pictures are pieces of. plan: the picture of the
-	-- log (OptionsLogPlan.lua), `h` high, the open quest's window `gap` right of the log's, the panels `k` of their size;
-	-- `bar` high the title bar and the path row, `edge` the frame's, `words` the line under them; the parts' names from
-	-- `gapList` after it, `row` high each; `on` the picked one's edge; its choices `under` it. tile: its pictures
-	-- (OptionsTexture.lua): how many a row and how high; their pieces (`cut` the panels', from their top left; `foots` the
-	-- shapes', `bits` their finishes' and shades': { from x, how wide, how far over the foot }), the shapes' `lift` times as
-	-- light, a texture at least `least` percent strong; the headings' as on a list `head` wide, first the one of your zones whose
-	-- map loses most as "Old paper" (`vivid`: how much, by map ID; under 16 not listed). choose: the sample box's
-	panel = { list = { 331.7, 412 }, chain = { 236.1, 412 }, plate = { 331.7, 206 } },
-	plan = { h = 181, k = 0.33, gap = 8, bar = 10, edge = 2, words = 16, map = 40, gapList = 14, row = 18, on = 1.5, under = 4,
-		nameX = 10, nowR = 4, dim = { frame = 0.8, quest = 0.8, done = 0.35, step = 0.65, word = 0.75, head = 0.95, bed = 0.4 } },
-	tile = { panel = { cols = 3, h = 64 }, foot = { cols = 4, h = 70 }, bit = { cols = 4, h = 46 }, bar = { cols = 3, h = 40 },
-		heads = { cols = 3, h = 78 }, open = { cols = 3, h = 64 }, gap = 8, cut = 222, head = 255,
-		vivid = { [1436] = 30, [1418] = 29, [1441] = 29, [1413] = 24, [1419] = 24, [1454] = 22, [1442] = 22, [1417] = 20,
-			[1450] = 20, [1429] = 19, [1411] = 19, [1412] = 17, [1424] = 17, [1440] = 17, [1425] = 17, [1444] = 17, [1455] = 16 },
-		foots = { scroll = { 48, 235.6 }, roll = { 0, 136 }, web = { 0, 136 }, leaf = { 0, 152 }, curl = { 0, 136 },
-			fine = { 0, 136 }, carve = { 0, 136 }, none = { 0, 136 } },
-		bits = { scroll = { 44, 130, 38 }, roll = { 0, 96 }, web = { 0, 110 }, leaf = { 0, 130 }, curl = { 0, 104 }, fine = { 0, 96 },
-			carve = { 0, 96 }, none = { 0, 96 } }, lift = 1.75, least = 60 },
-	choose = { h = 104, w = 300, box = 72, pad = 12, top = 10, label = 14, slot = 30, gap = 10, icon = 26, text = 6 },
-	chip = { size = 24, gap = 5, pad = 3, own = 6, on = 1.5, dot = 4, dotY = 1, r = 12 },
-	font = { brand = 15, version = 11, group = 10.5, nav = 14, link = 12, pin = 12, title = 19, note = 11, label = 14,
-		small = 11, seg = 13, val = 12, btn = 13, inset = 12, tip = 12, chip = 11,
-		look = 12 },
+	w = 1257, h = 839, edge = 2, shadow = 26, x = 268, wide = 961, pad = 22,
+	side = { w = 236, brand = 62, x = 28, caps = { 101, 241 }, navs = { 118, 165, 258, 305, 352, 399 }, navH = 47, mark = 3,
+		markIn = 10 },
+	head = { x = 242, h = 62, subGap = 24, mid = 32 },
+	foot = { y = 773, h = 64, btnY = 784, btnH = 44, hint = 328, reset = { 26, 236 }, done = { 1059, 172 } },
+	low = { h = 200, bar = 54, x = 2, pad = 24, mid = 28, done = { 1099, 9, 144, 38 }, title = 89, y = 115, note = 178, toggle = 122,
+		mark = 14, segPad = 11 },
+	words = { low = 70, tight = { 11, 14 }, loose = { 15, 19 } },
+	seg = { h = 44, line = 2, pad = 16 },
+	toggle = { w = 54, h = 30, inset = 4 },
+	slider = { h = 40, line = 7, knob = 28, ring = 3, boxH = 38, gap = 22, gapS = 18 },
+	tile = { edge = 2, on = 3, name = 25, dot = 7 },
+	font = { brand = 14.5, cap = 10.5, nav = 14, title = 18, sub = 11, label = 13, note = 10.5, seg = 12, value = 11.5,
+		reset = 12, done = 13, words = 12, part = 13.5, tile = 11, back = 11.5, strip = 13, names = 11, green = 11.6 },
+	-- Quest list, a tab each (`tabs` wide, in the head). Appearance: sections from `top`, `apart` between them, each `h` high: its
+	-- name's middle `name` down and its note's, `gap` after it; pictures from `y`, their names `says` under them; its slider, `track`
+	-- wide, its middle `foot` over the section's. back: each picture the whole list, `w` x `high`, `gap` apart and `group` more
+	-- between whose they are (`cap`), `lift` as bright, for so small a picture, and the bare one `smooth`; zone: its two sliders side
+	-- by side, up to `right` and from `x`. Size and order: sizes, two boxes, a row every `row`; order: your own zone. `w` x `h`, `gap`:
+	-- a picture in Edit mode's boxes; head: how far a heading's end is from its picture's middle; step: from one heading to the next
+	list = { dark = 25, w = 160, h = 56, gap = 8, head = 165, step = 40, tabs = { 150, 178 }, segH = 36, top = 80, apart = 14, name = 28,
+		note = { gap = 14, y = 29.5 }, says = 16, foot = 32, track = 640, value = 78, valueGap = 24,
+		back = { h = 300, y = 78, w = 89, high = 125, gap = 10, group = 18, cap = 62, lift = 2.25, smooth = 1.3 },
+		heads = { h = 212, y = 56, gap = 14 }, zone = { h = 137, y = 72, track = 176, right = 456, x = 500, note = 111 },
+		sizes = { y = 128, w = 474.5, h = 296, x = { 268, 754.5 }, name = 32, first = 60, row = 56, track = 96, value = 62 },
+		order = { cap = 440, y = 484, h = 88 } },
+	-- Theme: ten corners of the window in two columns (each from `top` over it), then a part of the worn one's choices, on the
+	-- list's stone `dim` as bright; `used`, "In use", `changed` after its
+	-- name (w, h, corner); apart: how far two of its colours have to be to be two choices
+	theme = { w = 470, h = 97, dx = 488, dy = 106, y = 80, nameX = 16, nameY = 28, changed = 12, top = 1,
+		used = { 78, 26, 3 }, part = { y = 609, h = 46, segH = 36, gap = 18, back = 34, save = 154, reset = 216, between = 8 }, y2 = 655, sample = 72, gap = 8,
+		names = { 9, 6, 22 }, dim = 0.55, apart = 60 / 255 },
+	-- keep: another theme picked while there are colours that aren't saved (UI/Options/ThemeKeep.lua): the question's box at x, y,
+	-- the window under it `shade` darker; its title's middle, its head, its two lines' middles, then its buttons
+	keep = { x = 428, y = 292, w = 640, h = 226, shade = 0.62, pad = 22, mid = 27, head = 54, line = 91, note = 122, btnH = 40, gap = 10,
+		save = 194, drop = 256, stay = 110 },
+	-- While one of them is pointed at that the list wouldn't show: how much of the list's foot has to be clear
+	peek = 240,
 }
-
-----------------------------------------
--- Quest spacing (db.listGap): a quest's row is Clean Quest Log's 18 high plus the gap (0 = today's)
-----------------------------------------
-L.row.base = L.row.h
-
-function L.SetRowGap(gap)
-	L.row.h = L.row.base + (tonumber(gap) or 0)
-end
 
 ----------------------------------------
 -- The XP bar off (db.xpShow false): the footer's section goes and the window closes up under the panes
@@ -112,7 +90,7 @@ end
 -- and the line under it 2 (the user, 23 Dec: "center vertically aligned"): the tag is an odd number of pixels high for it. The
 -- `pin`'s art is `pinArt` its gold. The header's buttons (`btn`): head.ctl squares; `over`, `press`: the pointer's light, a press's dark.
 L.here = { card = { pad = px(10), round = px(9), lit = { 0.62, 0.86 }, rim = { 0.17, 0.12 },
-	shade = { out = px(11), drop = px(2), under = 0.82 } }, padT = px(3), padB = px(9), below = px(10 + 3),
+	shade = { out = px(11), drop = px(2), under = 0.82 } }, padT = px(3), padB = px(9 + 8), below = px(10 + 3),
 	share = 0.5, count = px(20), lip = px(1.2), pinArt = 30 / 23,
 	up = px(0.5), tag = { h = px(27), round = px(8), padL = px(7), pin = px(20.7), gap = px(6), padR = px(11), edgeA = 0.5,
 		font = TY.small },

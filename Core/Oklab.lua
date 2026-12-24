@@ -3,6 +3,7 @@
 -- and hue and loses strength until it fits. Results are rounded to the screen's 256 steps, as the prototype's hex codes.
 local _, ns = ...
 local Logic = ns.Logic
+local min = math.min
 
 ----------------------------------------
 -- Screen values and light
@@ -56,6 +57,40 @@ function Logic.FromLCH(L, C, H)
 		end
 		C = math.max(0, C - 0.004)
 	end
+end
+
+----------------------------------------
+-- Lightness by itself, 0 (black) to 100 (white), and how far apart two colours look (CIE Lab: about 2 can just be told)
+----------------------------------------
+local function lab(c)
+	local r, g, b = linear(c[1]), linear(c[2]), linear(c[3])
+	local function f(v)
+		return v > 0.008856 and v ^ (1 / 3) or 7.787 * v + 16 / 116
+	end
+	local x, y, z = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505), f(0.2126 * r + 0.7152 * g + 0.0722 * b),
+		f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089)
+	return 116 * y - 16, 500 * (x - y), 200 * (y - z)
+end
+
+function Logic.Lightness(c)
+	return (lab(c))
+end
+
+function Logic.Apart(a, b)
+	local l, x, y = lab(a)
+	local l2, x2, y2 = lab(b)
+	return math.sqrt((l - l2) ^ 2 + (x - x2) ^ 2 + (y - y2) ^ 2)
+end
+
+-- Colour c in the light that makes it l light (8 or more); black: that grey.
+function Logic.AtLightness(c, l)
+	local r, g, b = linear(c[1]), linear(c[2]), linear(c[3])
+	local sum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+	if sum < 1e-5 then
+		r, g, b, sum = 1, 1, 1, 1
+	end
+	local k = ((l + 16) / 116) ^ 3 / sum
+	return { gamma(min(1, r * k)), gamma(min(1, g * k)), gamma(min(1, b * k)) }
 end
 
 -- "ffd100" as { r, g, b }, and back; nil for anything that isn't six hex digits.

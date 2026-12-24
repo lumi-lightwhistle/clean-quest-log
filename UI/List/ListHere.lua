@@ -151,6 +151,11 @@ function K.Hold(rows, held)
 	end
 end
 
+-- How much of the list's top the held zone takes (units; 0: none is held): Edit mode's outlines keep clear of it.
+function ns.HeldH()
+	return K.heldH or 0
+end
+
 -- The card `pos` units scrolled (ListPane's placeRows): a scrolling block's, on a frame of its own under the scroll area.
 function K.PlaceCard(pos)
 	local fl = F.hereFlow
@@ -203,6 +208,7 @@ function K.DrawHeld()
 		if i <= n then
 			if not row then
 				row = K.MakeRow(p)
+				K.SizeRow(row)
 				p.rows[i] = row
 			end
 			row.idx, row.data = i, rows[i]
@@ -240,7 +246,7 @@ function ns.BuildHereSwitch()
 	F.hereSwitch = b
 	b:SetPoint("RIGHT", F.sortButton, "LEFT", -U(L.listHead.foldGap), 0)
 	A.Square(b)
-	b.pin = K.HerePin(b, L.here.btn.pin)
+	b.pin = ns.HerePin(b, L.here.btn.pin)
 	A.Hover(b, paintSwitch, switchTip)
 	b:SetScript("OnClick", function(self)
 		ns.SetZoneFirst(not ns.ZoneFirst())

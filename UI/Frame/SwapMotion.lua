@@ -226,15 +226,24 @@ local function style()
 	return (m == "fade" or m == "slide") and m or nil
 end
 
+-- Runs fn with every change of view in it shown at once and unheard.
+local still
+function ns.SwapStill(fn)
+	finish()
+	still = true
+	ns.Try("view", fn)
+	still = nil
+end
+
 -- True when a change of view now would be seen: the window shows and has shown a moment (OpenQuest or a tracker's
 -- click opening it straight to a page lays it out at once).
 local function seen()
 	local f = ns.frame
-	return f and f:IsVisible() and shownAt and GetTime() - shownAt >= L.mm.swapMotion.settle
+	return not still and f and f:IsVisible() and shownAt and GetTime() - shownAt >= L.mm.swapMotion.settle
 end
 
 local function sound(key)
-	if ns.SwapSound and not ns.SwapSound() then
+	if not ns.SoundFocus() then -- Settings > General > "Clicks and page turns"
 		return
 	end
 	local kit = rawget(_G, "SOUNDKIT")

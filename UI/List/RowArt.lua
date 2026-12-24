@@ -89,12 +89,16 @@ function K.MakeHeading(row)
 	end)
 end
 
--- The line's thickness in whole screen pixels (`pixel`: one of them, in units), or the game draws it one thick on one row
+-- A line's thickness v in whole screen pixels (K.pixel: one of them, in units), or the game draws it one thick on one row
 -- and two on the next, by where each lies (seen in game).
+function K.Whole(v)
+	return K.pixel and math.max(1, math.floor(v / K.pixel + 0.5)) * K.pixel or v
+end
+
 function K.FitRule(row, pixel)
 	if row.rulePixel ~= pixel then
 		row.rulePixel = pixel
-		row.rule:SetHeight(U(math.max(1, math.floor(L.zone.line.h / pixel + 0.5)) * pixel))
+		row.rule:SetHeight(U(K.Whole(L.zone.line.h)))
 	end
 end
 
@@ -115,10 +119,11 @@ local function light(row, t, a, c)
 end
 
 -- The light under the pointer, `v` of it (0 to 1; none: all): a quest's (`down`: while Swap's press holds it), or a heading's that has no
--- map; one with a map lights that itself, nothing laid over it (K.LightMap; the user's pick "A", 23 Dec 2026). Shown already, it is only
+-- map; one with a map lights that itself, nothing laid over it (K.LightMap; the user's pick "A", 23 Dec 2026), but a carved one's
+-- is laid over its band (round 70). Shown already, it is only
 -- painted: shown again mid-squeeze it would draw as a small square (in game).
 function K.LightRow(row, down, v)
-	if row.kind == "zone" and row.map and row.map.cut then
+	if row.kind == "zone" and row.map and row.map.cut and not row.map.cut.carved then
 		row.hover:Hide()
 		return
 	end

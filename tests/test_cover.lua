@@ -1,281 +1,129 @@
--- cover: every pair of values of every setting (the picks and sliders of Settings/, each idea on or off,
--- Questie there or not) in a few rows that tools/make_cover.py writes below; each row goes through one session as a
+-- cover: every pair of values of every setting (the picks and sliders of Settings/, Questie there or
+-- not) in a few rows that tools/make_cover.py writes below; each row goes through one session as a
 -- user would: open, another quest, the game's events, the wheel, a search, a chain step picked, the chain shut and
--- opened, a pick and Back, OpenQuest, a select in combat, the settings window, Esc, open again and /cql check. A Lua
+-- opened, a pick and Back, OpenQuest, a select in combat, each page of the settings window, Esc, open again and /cql check. A Lua
 -- error anywhere fails the row, and so does a FAIL from /cql check or a setting that doesn't read back as the row set it.
--- The last test fails when a setting or an idea is in no row (the rows need writing again).
+-- The last test fails when a setting is in no row (the rows need writing again).
 local TRAY = { extra = { [6182] = { reputationReward = { { 72, 50 } } }, [6187] = { reputationReward = { { 72, 25 },
 	{ 47, 100 } } } }, items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } } }
 
--- rows: written by tools/make_cover.py (85 rows: every pair of values of 58 settings); don't edit by hand
+-- rows: written by tools/make_cover.py (40 rows: every pair of values of 34 settings); don't edit by hand
 local ROWS = {
 	{},
-	{ chainRows = "all", chainXP = true, mapSide = "left", mapChain = "far", swapMotion = "fade", swapSound = false,
-		mapAreas = "both", xpDividers = "posts", xpShow = false, soundWindow = false, soundFocus = false,
-		showSections = false, repMedal = true, autoChain = true, dimOthers = false, zoneFirst = false,
-		zoneHold = false, texList = "coll", texChain = "book", texPlate = "book", texHeads = "line",
-		texOpen = "plain", texTitle = "coll", texPath = "coll", footList = "carve", footListFinish = "flat",
-		footListShade = "dark", footListWebFinish = "raised", footListWebShade = "dark", footChain = "carve",
-		footChainFinish = "flat", footChainShade = "dark", footChainWebFinish = "raised",
-		footChainWebShade = "dark", sortGroups = "mine", sortQuests = "hard", sortReady = "bottom", scale = 80,
-		listGap = 6, texListStrong = 10, texListDark = 0, texChainStrong = 10, texChainDark = 0,
-		texPlateStrong = 10, texPlateDark = 0, texHeadsStrong = 10, texOpenStrong = 10, texOpenDark = 0,
-		texTitleStrong = 10, texTitleDark = 0, texPathStrong = 10, texPathDark = 0, footListStrong = 10,
-		footChainStrong = 10, chooseStrong = 0, noQuestie = true, ideasOff = { "dropcap" } },
-	{ chainLine = "where", chainRows = "open", mapChain = "tab", swapMotion = "instant", swapSound = false,
-		mapAreas = "bz", xpDividers = "posts", showSections = false, dimOthers = false, zoneFirst = false,
-		zoneHold = false, texList = "smooth", texChain = "smooth", texPlate = "smooth", texHeads = "paper",
-		texOpen = "plain", texTitle = "now", texPath = "coll", footList = "curl", footListFinish = "raised",
-		footListShade = "gold", footListWebFinish = "sunk", footListWebShade = "gold", footChain = "curl",
-		footChainFinish = "raised", footChainShade = "gold", footChainWebFinish = "sunk",
-		footChainWebShade = "gold", sortGroups = "mine", sortQuests = "hard", sortReady = "top", scale = 120,
-		texListStrong = 10, texListDark = 60, texChainDark = 60, texPlateDark = 60, texHeadsStrong = 100,
-		texOpenStrong = 200, texOpenDark = 100, texTitleDark = 60, texPathStrong = 10, texPathDark = 60,
-		footListStrong = 100, chooseStrong = 300, ideasOff = { "dropcap" } },
-	{ chainLine = "where", chainXP = true, mapSide = "left", mapChain = "tab", swapMotion = "instant",
-		mapAreas = "bz", xpShow = false, soundWindow = false, soundFocus = false, repMedal = true, autoChain = true,
-		texList = "coll", texChain = "book", texHeads = "paper", texTitle = "now", footList = "fine",
-		footListFinish = "raised", footListShade = "pale", footListWebFinish = "raised", footListWebShade = "nat",
-		footChain = "fine", footChainFinish = "raised", footChainShade = "pale", footChainWebFinish = "raised",
-		footChainWebShade = "nat", sortReady = "top", scale = 120, listGap = 6, texListDark = 60,
-		texChainStrong = 10, texChainDark = 60, texPlateStrong = 10, texPlateDark = 60, texHeadsStrong = 100,
-		texOpenStrong = 200, texOpenDark = 0, texTitleStrong = 10, footListStrong = 100, footChainStrong = 10,
-		chooseStrong = 300, noQuestie = true },
-	{ chainLine = "where", chainRows = "open", mapChain = "far", swapMotion = "fade", mapAreas = "both",
-		texList = "smooth", texChain = "smooth", texPlate = "book", texHeads = "line", texTitle = "coll",
-		footList = "leaf", footListFinish = "flat", footListShade = "dark", footListWebFinish = "sunk",
-		footListWebShade = "nat", footChain = "leaf", footChainFinish = "flat", footChainShade = "gold",
-		footChainWebFinish = "sunk", footChainWebShade = "gold", sortReady = "bottom", scale = 80, texListDark = 0,
-		texChainDark = 0, texPlateDark = 0, texHeadsStrong = 10, texOpenStrong = 10, texOpenDark = 100,
-		texTitleDark = 0, texPathDark = 0, footListStrong = 10, chooseStrong = 0 },
-	{ chainLine = "where", chainRows = "open", chainXP = true, mapSide = "left", swapSound = false,
-		xpDividers = "posts", xpShow = false, soundWindow = false, soundFocus = false, showSections = false,
-		repMedal = true, autoChain = true, dimOthers = false, zoneFirst = false, zoneHold = false,
-		texList = "smooth", texPlate = "smooth", texOpen = "plain", texPath = "coll", footList = "none",
-		footListShade = "pale", footListWebShade = "nat", footChain = "roll", footChainShade = "pale",
-		footChainWebShade = "gold", sortGroups = "mine", sortQuests = "hard", listGap = 6, texListStrong = 10,
-		texChainStrong = 10, texPlateStrong = 10, texTitleStrong = 10, texTitleDark = 60, texPathStrong = 10,
-		texPathDark = 60, footChainStrong = 10, noQuestie = true, ideasOff = { "dropcap" } },
-	{ chainRows = "all", chainXP = true, mapChain = "far", swapMotion = "instant", xpDividers = "posts",
-		xpShow = false, soundWindow = false, soundFocus = false, showSections = false, repMedal = true,
-		dimOthers = false, zoneHold = false, texChain = "smooth", texHeads = "line", texOpen = "plain",
-		texPath = "coll", footList = "scroll", footListWebFinish = "sunk", footChain = "scroll",
-		footChainFinish = "raised", footChainWebFinish = "sunk", sortGroups = "mine", sortReady = "bottom",
-		scale = 80, listGap = 6, texListStrong = 10, texListDark = 60, texChainStrong = 10, texPlateStrong = 10,
-		texHeadsStrong = 10, texOpenStrong = 10, texOpenDark = 100, texTitleStrong = 10, footListStrong = 100,
-		footChainStrong = 10, chooseStrong = 300, ideasOff = { "dropcap" } },
-	{ chainRows = "all", mapSide = "left", mapChain = "tab", swapMotion = "fade", swapSound = false,
-		mapAreas = "bz", autoChain = true, zoneFirst = false, texChain = "book", texPlate = "smooth",
-		footList = "web", footListFinish = "raised", footListShade = "gold", footListWebFinish = "raised",
-		footListWebShade = "dark", footChain = "web", footChainShade = "dark", footChainWebFinish = "raised",
-		footChainWebShade = "dark", sortQuests = "hard", scale = 120, texChainDark = 0, texPlateStrong = 10,
-		texOpenStrong = 200, texOpenDark = 0, texTitleDark = 60, texPathStrong = 10, texPathDark = 60,
-		chooseStrong = 0 },
-	{ chainXP = true, mapSide = "left", swapSound = false, mapAreas = "both", showSections = false, repMedal = true,
-		zoneFirst = false, texList = "coll", texPlate = "book", texTitle = "now", texPath = "coll",
-		footList = "scroll", footListFinish = "flat", footListShade = "gold", footListWebFinish = "sunk",
-		footListWebShade = "gold", footChain = "scroll", footChainFinish = "flat", footChainShade = "dark",
-		footChainWebShade = "nat", sortGroups = "mine", sortReady = "top", listGap = 6, texListStrong = 10,
-		texListDark = 0, texChainDark = 60, texPlateDark = 60, texHeadsStrong = 100, texTitleDark = 0,
-		texPathDark = 0, footListStrong = 10, noQuestie = true },
-	{ mapChain = "far", mapAreas = "bz", xpDividers = "posts", xpShow = false, soundFocus = false, autoChain = true,
-		zoneHold = false, texList = "coll", texChain = "book", texPlate = "smooth", texHeads = "line",
-		texOpen = "plain", texTitle = "coll", footList = "curl", footListShade = "pale", footListWebShade = "gold",
-		footChain = "carve", footChainShade = "gold", footChainWebFinish = "sunk", footChainWebShade = "nat",
-		scale = 80, texChainStrong = 10, texChainDark = 60, texPlateDark = 0, texHeadsStrong = 10,
-		texOpenStrong = 10, texTitleStrong = 10, texTitleDark = 60, texPathDark = 60, footChainStrong = 10,
+	{ chainRows = "all", mapSide = "left", mapChain = "far", swapMotion = "fade", mapAreas = "both", xpShow = false,
+		soundWindow = false, soundFocus = false, repMedal = true, autoChain = false, dimOthers = false,
+		zoneFirst = true, zoneHold = false, zoneHigh = false, texList = "coll", texHeads = "carve",
+		sortGroups = "game", sortQuests = "hard", sortReady = "mixed", scale = 80, texListDark = 0,
+		texHeadsStrong = 10, texOpenStrong = 0, texOpenDark = 0, chooseStrong = 0, headText = 10, headHeight = -4,
+		zoneGap = 16, questText = 10, listGap = 10, questPad = 0, questIndent = 20, noQuestie = true },
+	{ chainLine = "where", chainRows = "open", mapChain = "tab", swapMotion = "instant", mapAreas = "bz",
+		xpShow = false, soundWindow = false, repMedal = true, dimOthers = false, zoneFirst = true, zoneHold = false,
+		texList = "signTop", texHeads = "line", sortReady = "top", scale = 120, texListDark = 100,
+		texHeadsStrong = 100, texOpenStrong = 200, texOpenDark = 100, chooseStrong = 300, headText = 16,
+		headHeight = 10, zoneGap = 16, questText = 15, questPad = 16, questIndent = 20 },
+	{ chainLine = "where", chainRows = "all", mapSide = "left", mapChain = "tab", swapMotion = "instant",
+		mapAreas = "both", soundFocus = false, autoChain = false, zoneHigh = false, texList = "lionBanner",
+		texHeads = "paper", sortGroups = "game", sortQuests = "hard", sortReady = "top", scale = 120,
+		texListDark = 100, texOpenStrong = 200, texOpenDark = 100, headText = 10, questText = 15, listGap = 10,
+		questPad = 16, noQuestie = true },
+	{ chainLine = "where", chainRows = "open", mapSide = "left", xpShow = false, soundWindow = false,
+		soundFocus = false, repMedal = true, autoChain = false, dimOthers = false, zoneFirst = true,
+		zoneHigh = false, texList = "lionSide", texHeads = "paper", sortGroups = "game", sortQuests = "hard",
+		texHeadsStrong = 100, chooseStrong = 300, headHeight = 10, zoneGap = 16, listGap = 10, questIndent = 20,
 		noQuestie = true },
+	{ chainLine = "where", chainRows = "open", mapChain = "far", swapMotion = "fade", mapAreas = "bz",
+		texList = "lionTop", texHeads = "paper", sortReady = "mixed", scale = 80, texListDark = 0,
+		texHeadsStrong = 10, texOpenStrong = 0, texOpenDark = 0, chooseStrong = 0, headText = 16, headHeight = -4,
+		questText = 10, questPad = 0 },
+	{ mapSide = "left", mapChain = "far", swapMotion = "fade", mapAreas = "bz", xpShow = false, soundFocus = false,
+		repMedal = true, autoChain = false, zoneHold = false, texList = "smooth", texHeads = "line",
+		sortGroups = "game", sortReady = "mixed", texListDark = 100, texOpenStrong = 0, headText = 16, zoneGap = 16,
+		questText = 10, questPad = 16, questIndent = 20, noQuestie = true },
+	{ chainRows = "all", mapAreas = "both", dimOthers = false, zoneHold = false, zoneHigh = false,
+		texList = "signBanner", texHeads = "carve", scale = 120, texHeadsStrong = 100, texOpenDark = 100,
+		chooseStrong = 300, headText = 10, headHeight = 10, questText = 10, listGap = 10, questPad = 0 },
+	{ mapChain = "tab", swapMotion = "fade", xpShow = false, soundWindow = false, repMedal = true,
+		autoChain = false, zoneFirst = true, zoneHold = false, texList = "signSide", sortGroups = "game",
+		sortQuests = "hard", sortReady = "top", scale = 80, texListDark = 0, texHeadsStrong = 10,
+		texOpenStrong = 200, texOpenDark = 100, chooseStrong = 0, headHeight = -4, questText = 15, listGap = 10 },
+	{ chainLine = "where", mapSide = "left", swapMotion = "instant", mapAreas = "bz", soundWindow = false,
+		soundFocus = false, dimOthers = false, zoneHigh = false, texList = "signSide", texHeads = "line",
+		sortQuests = "hard", texHeadsStrong = 10, texOpenDark = 0, chooseStrong = 0, headText = 16, headHeight = -4,
+		zoneGap = 16, questPad = 16, questIndent = 20, noQuestie = true },
+	{ chainRows = "all", mapSide = "left", swapMotion = "instant", soundWindow = false, soundFocus = false,
+		repMedal = true, dimOthers = false, zoneFirst = true, zoneHold = false, zoneHigh = false,
+		texList = "lionTop", sortGroups = "game", sortQuests = "hard", sortReady = "mixed", scale = 120,
+		texListDark = 100, texHeadsStrong = 100, texOpenStrong = 0, texOpenDark = 0, headHeight = 10, zoneGap = 16,
+		listGap = 10, questIndent = 20 },
+	{ chainLine = "where", mapChain = "tab", swapMotion = "instant", mapAreas = "both", zoneFirst = true,
+		texList = "coll", texHeads = "carve", sortReady = "top", texListDark = 0, texOpenStrong = 200,
+		chooseStrong = 300, headText = 10, headHeight = 10, questPad = 0 },
+	{ chainRows = "open", mapChain = "far", xpShow = false, soundWindow = false, repMedal = true, dimOthers = false,
+		zoneFirst = true, zoneHold = false, texList = "lionBanner", texHeads = "carve", scale = 80,
+		texOpenStrong = 0, texOpenDark = 0, chooseStrong = 300, headText = 16, zoneGap = 16, questText = 15,
+		noQuestie = true },
+	{ chainRows = "all", mapChain = "far", swapMotion = "instant", zoneHold = false, texList = "lionSide",
+		texHeads = "line", sortReady = "top", scale = 80, texListDark = 0, texHeadsStrong = 100, texOpenDark = 0,
+		questText = 10, questPad = 0 },
 	{ chainLine = "where", chainRows = "all", mapSide = "left", mapChain = "tab", swapMotion = "fade",
-		swapSound = false, xpShow = false, autoChain = true, dimOthers = false, zoneFirst = false, zoneHold = false,
-		texPlate = "book", texHeads = "paper", texTitle = "coll", footList = "fine", footChain = "fine",
-		footChainFinish = "flat", footChainWebFinish = "raised", sortGroups = "mine", sortQuests = "hard",
-		sortReady = "top", scale = 120, texListStrong = 10, texListDark = 0, texPlateDark = 0, texHeadsStrong = 100,
-		texOpenStrong = 200, texTitleDark = 0, texPathStrong = 10, texPathDark = 0, footListStrong = 100,
-		chooseStrong = 0, noQuestie = true, ideasOff = { "dropcap" } },
-	{ swapMotion = "instant", soundWindow = false, texList = "smooth", texChain = "smooth", texHeads = "paper",
-		texTitle = "coll", texPath = "coll", footList = "none", footListFinish = "raised", footListShade = "dark",
-		footListWebFinish = "raised", footListWebShade = "dark", footChain = "roll", footChainFinish = "raised",
-		footChainShade = "pale", footChainWebShade = "dark", sortQuests = "hard", sortReady = "bottom",
-		texListDark = 60, texChainStrong = 10, texChainDark = 0, texPlateDark = 0, texOpenDark = 0,
-		footListStrong = 10, ideasOff = { "dropcap" } },
-	{ chainRows = "all", chainXP = true, mapSide = "left", mapChain = "far", swapMotion = "fade", swapSound = false,
-		mapAreas = "both", xpDividers = "posts", soundWindow = false, autoChain = true, dimOthers = false,
-		texTitle = "now", footList = "leaf", footListFinish = "flat", footListShade = "pale",
-		footListWebShade = "dark", footChain = "curl", footChainFinish = "raised", footChainShade = "gold",
-		footChainWebShade = "dark", listGap = 6, texPlateStrong = 10, texPlateDark = 60, texOpenDark = 100,
-		texTitleStrong = 10, texTitleDark = 0, texPathStrong = 10, texPathDark = 0, footChainStrong = 10,
-		chooseStrong = 300, noQuestie = true },
-	{ chainLine = "where", chainRows = "open", mapChain = "tab", swapSound = false, mapAreas = "bz",
-		xpDividers = "posts", soundWindow = false, soundFocus = false, showSections = false, repMedal = true,
-		autoChain = true, zoneFirst = false, zoneHold = false, texList = "coll", texChain = "smooth",
-		texPlate = "book", texHeads = "paper", texOpen = "plain", texPath = "coll", footListFinish = "flat",
-		footListShade = "dark", footListWebFinish = "raised", footListWebShade = "gold", footChainShade = "dark",
-		footChainWebFinish = "raised", footChainWebShade = "nat", sortGroups = "mine", sortQuests = "hard",
-		sortReady = "bottom", scale = 80, listGap = 6, texListDark = 0, texChainStrong = 10, texPlateStrong = 10,
-		texOpenStrong = 200, texOpenDark = 100, texTitleStrong = 10, texTitleDark = 0, texPathStrong = 10,
-		texPathDark = 60, footListStrong = 10, chooseStrong = 300, noQuestie = true, ideasOff = { "dropcap" } },
-	{ chainLine = "where", chainRows = "open", chainXP = true, swapMotion = "instant", mapAreas = "both",
-		xpDividers = "posts", xpShow = false, soundWindow = false, soundFocus = false, showSections = false,
-		repMedal = true, dimOthers = false, zoneFirst = false, zoneHold = false, texList = "coll",
-		texHeads = "line", texOpen = "plain", texTitle = "now", texPath = "coll", footList = "web",
-		footListShade = "gold", footChain = "web", footChainFinish = "flat", footChainShade = "pale",
-		footChainWebFinish = "sunk", sortGroups = "mine", sortReady = "bottom", texListStrong = 10, texListDark = 0,
-		texChainStrong = 10, texChainDark = 0, texPlateDark = 60, texHeadsStrong = 10, texOpenDark = 0,
-		texTitleStrong = 10, footListStrong = 10, footChainStrong = 10, chooseStrong = 0, noQuestie = true,
-		ideasOff = { "dropcap" } },
-	{ chainRows = "all", chainXP = true, mapSide = "left", xpShow = false, soundWindow = false, soundFocus = false,
-		showSections = false, repMedal = true, zoneFirst = false, zoneHold = false, texList = "smooth",
-		texChain = "book", texPlate = "smooth", texHeads = "line", texOpen = "plain", texTitle = "now",
-		texPath = "coll", footList = "leaf", footListFinish = "flat", footListWebFinish = "raised",
-		footChain = "leaf", footChainShade = "dark", sortGroups = "mine", sortQuests = "hard", scale = 120,
-		listGap = 6, texListStrong = 10, texListDark = 60, texChainStrong = 10, texChainDark = 60,
-		texPlateStrong = 10, texHeadsStrong = 100, texOpenStrong = 200, texOpenDark = 0, texTitleDark = 60,
-		texPathStrong = 10, footListStrong = 100, footChainStrong = 10, noQuestie = true,
-		ideasOff = { "dropcap" } },
-	{ chainLine = "where", chainRows = "open", swapMotion = "instant", mapAreas = "bz", texPlate = "book",
-		texTitle = "now", footList = "carve", footListFinish = "raised", footListShade = "pale",
-		footListWebFinish = "sunk", footListWebShade = "dark", footChain = "carve", footChainFinish = "flat",
-		sortReady = "top", scale = 80, texListDark = 60, texChainDark = 0, texHeadsStrong = 100, texOpenStrong = 10,
-		texTitleDark = 0, chooseStrong = 300 },
-	{ chainRows = "open", mapAreas = "both", xpDividers = "posts", showSections = false, texList = "smooth",
-		texChain = "smooth", texPlate = "smooth", texOpen = "plain", texPath = "coll", footList = "fine",
-		footListFinish = "flat", footListShade = "dark", footListWebFinish = "sunk", footListWebShade = "dark",
-		footChain = "fine", footChainWebFinish = "raised", footChainWebShade = "dark", sortReady = "bottom",
-		texListStrong = 10, texChainDark = 0, texOpenStrong = 10, texOpenDark = 100, texTitleDark = 60,
-		texPathDark = 0, footListStrong = 100 },
-	{ chainXP = true, mapSide = "left", mapChain = "far", swapMotion = "fade", swapSound = false, mapAreas = "both",
-		xpShow = false, soundFocus = false, dimOthers = false, texChain = "book", texPlate = "smooth",
-		texHeads = "line", texTitle = "coll", footListFinish = "raised", footListShade = "gold",
-		footListWebFinish = "sunk", footListWebShade = "gold", footChainFinish = "flat", footChainShade = "pale",
-		footChainWebFinish = "sunk", footChainWebShade = "gold", sortReady = "top", scale = 120, texListStrong = 10,
-		texListDark = 60, texChainDark = 0, texPlateDark = 60, texOpenStrong = 10, texOpenDark = 0,
-		texPathStrong = 10, texPathDark = 0, footListStrong = 10, footChainStrong = 10, chooseStrong = 0 },
-	{ chainLine = "where", chainRows = "open", mapChain = "tab", swapMotion = "instant", mapAreas = "both",
-		autoChain = true, texList = "coll", texChain = "book", texHeads = "paper", texTitle = "coll",
-		footList = "scroll", footListFinish = "raised", footListWebFinish = "raised", footListWebShade = "dark",
-		footChain = "scroll", footChainFinish = "flat", footChainWebFinish = "raised", footChainWebShade = "gold",
-		sortQuests = "hard", texPlateDark = 60, texOpenStrong = 200, texOpenDark = 0, texTitleDark = 60,
-		texPathStrong = 10, texPathDark = 60, footListStrong = 10, chooseStrong = 0 },
-	{ chainRows = "all", mapChain = "tab", swapMotion = "fade", mapAreas = "bz", showSections = false,
-		dimOthers = false, texChain = "book", texPlate = "book", texHeads = "line", texTitle = "now",
-		footList = "none", footListFinish = "raised", footListWebFinish = "sunk", footChain = "roll",
-		footChainFinish = "raised", footChainShade = "pale", footChainWebShade = "nat", scale = 80, texListDark = 0,
-		texChainDark = 60, texPlateDark = 60, texHeadsStrong = 10, texOpenDark = 100, texTitleDark = 60,
-		texPathDark = 0, footListStrong = 100, chooseStrong = 0 },
-	{ chainRows = "all", chainXP = true, mapSide = "left", swapMotion = "fade", xpShow = false, soundWindow = false,
-		soundFocus = false, repMedal = true, texPlate = "book", footList = "curl", footListShade = "dark",
-		footListWebFinish = "raised", footListWebShade = "nat", footChain = "curl", footChainFinish = "flat",
-		footChainShade = "gold", footChainWebFinish = "raised", sortReady = "bottom", listGap = 6, texListDark = 0,
-		texChainStrong = 10, texChainDark = 60, texPlateStrong = 10 },
-	{ chainLine = "where", mapChain = "tab", swapSound = false, mapAreas = "bz", xpDividers = "posts",
-		autoChain = true, dimOthers = false, texChain = "smooth", texHeads = "paper", footList = "carve",
-		footListShade = "pale", footChain = "leaf", footChainFinish = "raised", footChainShade = "dark",
-		footChainWebFinish = "sunk", footChainWebShade = "dark", sortReady = "top", texPlateDark = 60,
-		texTitleStrong = 10, texPathDark = 60 },
-	{ mapChain = "far", texList = "smooth", texChain = "smooth", texPlate = "book", texTitle = "coll",
-		footList = "web", footListFinish = "flat", footListShade = "dark", footListWebShade = "gold",
-		footChain = "web", footChainFinish = "raised", footChainWebShade = "nat", sortReady = "bottom", scale = 80,
-		listGap = 6, texListDark = 60, texChainDark = 60, texPlateDark = 0, texHeadsStrong = 100,
-		texOpenStrong = 10, texOpenDark = 100, texTitleDark = 0, texPathDark = 0, footListStrong = 100,
-		chooseStrong = 300 },
-	{ mapChain = "far", swapMotion = "instant", texList = "coll", texHeads = "paper", footList = "leaf",
-		footListFinish = "flat", footListShade = "gold", footListWebShade = "gold", footChain = "roll",
-		footChainWebFinish = "raised", sortReady = "top", scale = 80, texPlateDark = 0, texHeadsStrong = 100,
-		texOpenStrong = 10, texPathDark = 60, chooseStrong = 300 },
-	{ mapSide = "left", mapChain = "far", swapSound = false, texList = "smooth", texChain = "smooth",
-		texHeads = "paper", footList = "carve", footListFinish = "raised", footListWebShade = "gold",
-		footChain = "carve", footChainShade = "gold", footChainWebShade = "dark", scale = 120, texChainDark = 60,
-		texPlateDark = 60, texHeadsStrong = 10, texOpenStrong = 200, texOpenDark = 100, footListStrong = 100 },
-	{ swapMotion = "fade", mapAreas = "bz", texList = "smooth", texPlate = "smooth", texTitle = "now",
-		footList = "scroll", footListShade = "dark", footListWebShade = "nat", footChain = "scroll",
-		footChainShade = "pale", footChainWebFinish = "sunk", footChainWebShade = "dark", sortReady = "top",
-		scale = 120, texListDark = 0, texChainDark = 0, texPlateDark = 0, texHeadsStrong = 10, texTitleDark = 0 },
-	{ mapChain = "tab", mapAreas = "both", texList = "coll", texChain = "book", texHeads = "line",
-		texTitle = "coll", footList = "curl", footListFinish = "flat", footChain = "curl",
-		footChainWebShade = "nat", scale = 80, texChainDark = 0, texPlateDark = 0, texHeadsStrong = 10,
-		texOpenStrong = 10, texOpenDark = 0, texTitleDark = 0, texPathDark = 0, footListStrong = 10,
-		chooseStrong = 0 },
-	{ chainRows = "all", swapMotion = "instant", texList = "smooth", texPlate = "book", texTitle = "now",
-		footListShade = "pale", footListWebShade = "dark", footChainFinish = "raised", footChainShade = "gold",
-		footChainWebFinish = "sunk", footChainWebShade = "dark", sortReady = "bottom", texChainDark = 60,
-		texPlateDark = 0, texHeadsStrong = 100, texTitleDark = 60, texPathDark = 0, footListStrong = 100,
-		chooseStrong = 0 },
-	{ chainRows = "all", mapChain = "far", swapMotion = "instant", texHeads = "line", texTitle = "coll",
-		footList = "fine", footListShade = "gold", footListWebShade = "gold", footChain = "fine",
-		footChainShade = "dark", footChainWebShade = "gold", scale = 80, texHeadsStrong = 10, texPathDark = 60 },
-	{ mapChain = "far", swapMotion = "instant", mapAreas = "both", texList = "coll", footList = "none",
-		footListFinish = "flat", footListShade = "gold", footListWebShade = "gold", footChain = "leaf",
-		footChainFinish = "flat", footChainWebFinish = "raised", sortReady = "top", scale = 120,
-		texHeadsStrong = 100, texOpenStrong = 10, texTitleDark = 0, chooseStrong = 300 },
-	{ texHeads = "paper", footList = "web", footListWebFinish = "sunk", footListWebShade = "nat", footChain = "web",
-		footChainShade = "gold", footChainWebShade = "gold", sortReady = "top" },
-	{ mapChain = "tab", texPlate = "smooth", footList = "carve", footListFinish = "flat", footListShade = "gold",
-		footListWebShade = "nat", footChain = "carve", footChainFinish = "raised", footChainShade = "pale",
-		footChainWebShade = "gold", texTitleDark = 60 },
-	{ mapAreas = "both", footList = "fine", footListShade = "dark", footListWebFinish = "raised",
-		footChain = "roll", footChainFinish = "flat", footChainShade = "gold", footChainWebFinish = "sunk",
-		footChainWebShade = "gold", scale = 120, texPlateDark = 60, texTitleDark = 0 },
-	{ mapChain = "tab", mapAreas = "bz", footList = "leaf", footListFinish = "raised", footListWebShade = "dark",
-		footChain = "leaf", footChainShade = "pale", footChainWebShade = "nat" },
-	{ footList = "none", footListShade = "pale", footChain = "scroll", footChainShade = "gold",
-		footChainWebFinish = "sunk", texOpenStrong = 200, texOpenDark = 0, footListStrong = 10 },
-	{ footList = "scroll", footListShade = "pale", footChain = "fine", footChainShade = "gold",
-		footChainWebFinish = "sunk", texListDark = 0, footListStrong = 10 },
-	{ footList = "curl", footListWebShade = "nat", footChainShade = "dark", footChainWebShade = "dark",
-		texHeadsStrong = 10 },
-	{ footListShade = "pale", footListWebShade = "nat", footChain = "web", texHeadsStrong = 10 },
-	{ autoChain = true, footList = "leaf", footListWebFinish = "sunk", footChain = "carve" },
-	{ footList = "curl", footListWebShade = "dark", footChain = "fine", footChainShade = "pale" },
-	{ footList = "none", footChain = "curl", footChainShade = "dark" },
-	{ footList = "carve", footChain = "roll", footChainShade = "dark", footChainWebShade = "nat",
-		texOpenStrong = 200 },
-	{ footList = "fine", footChain = "curl", footChainShade = "pale", footListStrong = 10 },
-	{ footList = "web", footListShade = "pale", footChain = "fine" },
-	{ footList = "carve", sortReady = "bottom", scale = 120 },
-	{ footChain = "carve" },
-	{ footChain = "curl" },
-	{ footChain = "fine" },
-	{ footChain = "leaf" },
-	{ footChain = "roll" },
-	{ footChain = "scroll" },
-	{ footList = "carve", footChain = "curl" },
-	{ footList = "carve", footChain = "fine" },
-	{ footList = "carve", footChain = "scroll" },
-	{ footList = "carve", footChain = "web" },
-	{ footList = "curl", footChain = "leaf" },
-	{ footList = "curl", footChain = "roll" },
-	{ footList = "curl", footChain = "scroll" },
-	{ footList = "curl", footChain = "web" },
-	{ footList = "fine" },
-	{ footList = "fine", footChain = "carve" },
-	{ footList = "fine", footChain = "leaf" },
-	{ footList = "fine", footChain = "scroll" },
-	{ footList = "fine", footChain = "web" },
-	{ footList = "leaf" },
-	{ footList = "leaf", footChain = "fine" },
-	{ footList = "leaf", footChain = "scroll" },
-	{ footList = "leaf", footChain = "web" },
-	{ footList = "none" },
-	{ footList = "none", footChain = "carve" },
-	{ footList = "none", footChain = "fine" },
-	{ footList = "none", footChain = "web" },
-	{ footList = "scroll" },
-	{ footList = "scroll", footChain = "carve" },
-	{ footList = "scroll", footChain = "curl" },
-	{ footList = "scroll", footChain = "leaf" },
-	{ footList = "scroll", footChain = "roll" },
-	{ footList = "scroll", footChain = "web" },
-	{ footList = "web" },
-	{ footList = "web", footChain = "carve" },
-	{ footList = "web", footChain = "curl" },
-	{ footList = "web", footChain = "leaf" },
-	{ footList = "web", footChain = "roll" },
-	{ footList = "web", footChain = "scroll" },
+		mapAreas = "both", xpShow = false, soundWindow = false, autoChain = false, dimOthers = false,
+		zoneFirst = true, zoneHold = false, zoneHigh = false, sortQuests = "hard", sortReady = "mixed", scale = 120,
+		texListDark = 100, texHeadsStrong = 10, chooseStrong = 300, headText = 16, headHeight = -4, questText = 15,
+		listGap = 10, questPad = 0, questIndent = 20, noQuestie = true },
+	{ chainLine = "where", chainRows = "open", mapChain = "far", mapAreas = "bz", xpShow = false,
+		soundWindow = false, soundFocus = false, repMedal = true, autoChain = false, zoneFirst = true,
+		texList = "signBanner", sortGroups = "game", sortQuests = "hard", sortReady = "mixed", scale = 80,
+		texListDark = 0, texHeadsStrong = 10, texOpenStrong = 200, texOpenDark = 100, headText = 16,
+		headHeight = -4, zoneGap = 16, questPad = 16, questIndent = 20, noQuestie = true },
+	{ chainLine = "where", chainRows = "open", mapAreas = "both", soundWindow = false, dimOthers = false,
+		zoneFirst = true, zoneHigh = false, texList = "smooth", sortQuests = "hard", sortReady = "top", scale = 80,
+		texHeadsStrong = 10, texOpenStrong = 200, chooseStrong = 0, headText = 10, headHeight = 10, questText = 10,
+		listGap = 10 },
+	{ chainRows = "all", mapSide = "left", swapMotion = "fade", mapAreas = "bz", soundFocus = false,
+		autoChain = false, zoneHigh = false, texList = "signTop", texHeads = "carve", sortGroups = "game",
+		sortQuests = "hard", texListDark = 0, headHeight = -4, listGap = 10, noQuestie = true },
+	{ mapChain = "tab", mapAreas = "both", xpShow = false, autoChain = false, texList = "lionTop",
+		texHeads = "line", texOpenStrong = 200, texOpenDark = 0, chooseStrong = 0, headText = 10, questText = 15,
+		listGap = 10, noQuestie = true },
+	{ mapChain = "far", swapMotion = "fade", mapAreas = "bz", soundFocus = false, repMedal = true, zoneHold = false,
+		texHeads = "paper", sortGroups = "game", sortReady = "top", scale = 120, texListDark = 0,
+		texHeadsStrong = 100, texOpenStrong = 0, texOpenDark = 100, chooseStrong = 0, headText = 10,
+		headHeight = 10, zoneGap = 16, questText = 10, questPad = 16 },
+	{ chainRows = "open", texList = "coll", texHeads = "line", texListDark = 100, texHeadsStrong = 100,
+		texOpenDark = 100, questText = 15, questPad = 16 },
+	{ mapChain = "tab", swapMotion = "fade", texList = "lionSide", texHeads = "carve", sortReady = "mixed",
+		scale = 120, texListDark = 100, texOpenStrong = 0, texOpenDark = 100, chooseStrong = 0, headText = 10,
+		headHeight = -4, questText = 15, questPad = 16 },
+	{ swapMotion = "fade", mapAreas = "both", texList = "lionBanner", sortReady = "mixed", texHeadsStrong = 100,
+		chooseStrong = 0, headHeight = -4, questText = 10, questPad = 0, questIndent = 20 },
+	{ chainRows = "open", mapChain = "far", mapAreas = "both", texList = "signSide", texHeads = "carve",
+		sortReady = "mixed", scale = 80, texListDark = 100, texOpenStrong = 0, headText = 10, questText = 10,
+		questPad = 0 },
+	{ mapSide = "left", mapChain = "tab", swapMotion = "fade", texList = "signBanner", texHeads = "line",
+		sortReady = "top", texListDark = 100, texOpenStrong = 0, chooseStrong = 0, questText = 10 },
+	{ mapChain = "far", texList = "signTop", sortReady = "mixed", scale = 80, texHeadsStrong = 10,
+		texOpenStrong = 0, texOpenDark = 0, chooseStrong = 0, headText = 10, questText = 10, questPad = 0 },
+	{ chainRows = "all", mapChain = "tab", swapMotion = "instant", texList = "smooth", texHeads = "carve",
+		scale = 120, texListDark = 0, texHeadsStrong = 100, texOpenDark = 0, chooseStrong = 300, headHeight = -4,
+		questPad = 0 },
+	{ chainRows = "all", texList = "signSide", texHeads = "paper", scale = 120, texHeadsStrong = 100,
+		chooseStrong = 300, headHeight = 10 },
+	{ chainRows = "open", swapMotion = "instant", texHeads = "carve", scale = 80, texOpenStrong = 200,
+		texOpenDark = 0 },
+	{ mapAreas = "bz", texList = "lionBanner", texHeads = "line", texListDark = 0, texHeadsStrong = 10,
+		headHeight = 10 },
+	{ texList = "lionTop", texHeads = "carve", sortReady = "top", chooseStrong = 300, questPad = 16 },
+	{ mapAreas = "bz", texList = "coll", scale = 120, headText = 16 },
+	{ mapAreas = "both", texList = "lionSide", texHeadsStrong = 10, texOpenStrong = 200, headText = 16 },
+	{ swapMotion = "instant", texList = "signBanner", texHeads = "paper", texOpenDark = 0, questText = 15 },
+	{ texList = "smooth", texHeads = "paper", texOpenDark = 100, questText = 15 },
+	{ mapAreas = "both", texList = "signTop", texHeads = "paper" },
+	{ mapAreas = "bz", texList = "lionSide" },
+	{ texHeads = "line" },
+	{ texList = "coll", texHeads = "paper" },
+	{ texList = "lionTop", texOpenDark = 100 },
 }
 -- end of rows
-
--- The getter of a saved field: its name capitalised, but for these two.
-local GETTER = { xpDividers = "XPDividers", xpShow = "XPShow" }
 
 local function wheel(root)
 	for _, f in ipairs(WOW.frames) do
@@ -291,29 +139,13 @@ local function wheel(root)
 	end
 end
 
--- What a setting reads as: through its own getter, or (Settings > Textures) as the part's pick it is.
-local function reads(ns, k)
-	for part, fields in pairs(ns.Logic.TEX_FIELDS) do
-		for what, field in pairs(fields) do
-			if field == k then
-				local web = what:match("^web(%u.*)")
-				return ns.Tex(part, web and web:lower() or what, web and "web" or fields.finish and "scroll" or nil)
-			end
-		end
-	end
-	return ns[GETTER[k] or (k:sub(1, 1):upper() .. k:sub(2))]()
-end
-
 -- One session with a row's settings; returns /cql check's FAIL lines (none: "").
 local function session(row)
-	local db = { ideas = {} }
+	local db = { schema = 3 }
 	for k, v in pairs(row) do
-		if k ~= "noQuestie" and k ~= "ideasOff" then
+		if k ~= "noQuestie" then
 			db[k] = v
 		end
-	end
-	for _, key in ipairs(row.ideasOff or {}) do
-		db.ideas[key] = false
 	end
 	T.MockLog()
 	if not row.noQuestie then
@@ -325,14 +157,11 @@ local function session(row)
 	local ns = T.Load({ db = db, cdb = { selected = 6184, drawerWant = true } })
 	local F = ns.F
 	for k, v in pairs(row) do
-		if k ~= "noQuestie" and k ~= "ideasOff" then
-			local want = (k == "mapAreas" and row.noQuestie) and "bz" or v -- the game's areas without Questie
-			T.eq(reads(ns, k), want, k .. " reads back as set")
+		if k ~= "noQuestie" then
+			T.eq(ns.Setting(k), v, k .. " reads back as set")
 		end
 	end
-	for _, key in ipairs(row.ideasOff or {}) do
-		T.eq(ns.Idea(key), false, key .. " off")
-	end
+	T.eq(ns.MapAreas(), row.noQuestie and "bz" or row.mapAreas or "questie", "the game's areas without Questie")
 	WOW.Advance(1.05) -- the warm-up, shut
 	ns.Show()
 	w.deliver()
@@ -390,7 +219,10 @@ local function session(row)
 	WOW.LeaveCombat()
 	WOW.Advance(0.2)
 	ns.ToggleOptions()
-	WOW.Advance(0.2)
+	for i = 1, #ns.OPTION_PAGES do
+		F.options.nav[i]:Click()
+		WOW.Advance(0.1)
+	end
 	WOW.PressEscape()
 	WOW.Advance(0.2)
 	T.eq(ns.frame:IsShown(), false, "Esc shut the window")
@@ -415,7 +247,7 @@ end
 for i, row in ipairs(ROWS) do
 	local set = {}
 	for k, v in pairs(row) do
-		set[#set + 1] = k == "ideasOff" and ("ideas off: " .. table.concat(v, " ")) or (k .. " " .. tostring(v))
+		set[#set + 1] = k .. " " .. tostring(v)
 	end
 	table.sort(set)
 	T.test(("settings cover, row %d of %d: a whole session with no error, /cql check passing"):format(i, #ROWS),
@@ -431,12 +263,12 @@ for i, row in ipairs(ROWS) do
 end
 
 -- A setting added after the rows were written is in none of them: the rows need writing again. The settings: the
--- fields Reset to defaults clears (ns.ResetSettings), and each idea; the look and the mix are colours alone, drawn in every
--- look by tests/test_colours.lua; the groups' own order is a list (tests/test_sort.lua).
-T.test("the cover's rows hold every setting and every idea (else run python tools/make_cover.py)", function()
+-- fields Reset to defaults clears (ns.ResetSettings); the look and its changes are colours alone, drawn in every look by
+-- tests/test_colours.lua; the groups' own order is a list (tests/test_sort.lua).
+T.test("the cover's rows hold every setting (else run python tools/make_cover.py)", function()
 	local ns = T.Load()
 	local db, fields = ns.db, {}
-	ns.db = setmetatable({ ideas = db.ideas }, { __index = db, __newindex = function(_, k, v)
+	ns.db = setmetatable({}, { __index = db, __newindex = function(_, k, v)
 		if v == nil then
 			fields[#fields + 1] = k
 		end
@@ -445,7 +277,7 @@ T.test("the cover's rows hold every setting and every idea (else run python tool
 	ns.ResetSettings()
 	ns.db = db
 	for i = #fields, 1, -1 do
-		if fields[i] == "look" or fields[i] == "lookMix" or fields[i] == "sortMine" then
+		if fields[i] == "look" or fields[i] == "lookTweaks" or fields[i] == "lookDraft" or fields[i] == "sortMine" then
 			table.remove(fields, i)
 		end
 	end
@@ -459,17 +291,6 @@ T.test("the cover's rows hold every setting and every idea (else run python tool
 		end
 		if not found then
 			missing[#missing + 1] = name
-		end
-	end
-	for _, idea in ipairs(ns.IDEAS) do
-		local found = false
-		for _, row in ipairs(ROWS) do
-			for _, off in ipairs(row.ideasOff or {}) do
-				found = found or off == idea.key
-			end
-		end
-		if not found then
-			missing[#missing + 1] = "idea " .. idea.key
 		end
 	end
 	T.eq(table.concat(missing, ", "), "", "in no row")

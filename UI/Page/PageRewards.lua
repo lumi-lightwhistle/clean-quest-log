@@ -227,7 +227,7 @@ function K.AddRewards(ctx)
 	local xp, money = q.xp or 0, e.money or 0
 	local Q = ns.Questie
 	local rep = {}
-	for _, r in ipairs(ns.RepMedal() and Q and Q.RepOf and Q.RepOf(q.id) or {}) do -- off: no reputation medallion
+	for _, r in ipairs(ns.RepMedal() and (q.rep or Q and Q.RepOf and Q.RepOf(q.id)) or {}) do -- off: no reputation medallion
 		if realFaction(r.id) then
 			rep[#rep + 1] = r
 		end

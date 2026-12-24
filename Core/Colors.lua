@@ -1,6 +1,6 @@
 -- Clean Quest Log: every colour (ns.C) as 0..1 triples, in one section per screen area. UI code reads them here and
 -- writes no colour of its own except black, white and documented alphas. These are the "Copper" look's; the look you
--- pick (Settings > Colours) changes the values inside these tables, never the tables (Core/Paint.lua): a use that
+-- pick (Settings > Theme) changes the values inside these tables, never the tables (Core/Paint.lua): a use that
 -- keeps a colour on a region at build time goes through ns.Paint or ns.Text, so it follows.
 local _, ns = ...
 
@@ -14,6 +14,7 @@ ns.C = {
 ----------------------------------------
 	gold = { 1, 209 / 255, 0 },
 	ice = hex("62d3ef"),
+	btnWord = { 1, 209 / 255, 0 }, questName = { 1, 209 / 255, 0 }, -- the same gold on a button, and on a quest named in one colour
 	-- Edit Mode's blue: the unlocked borders, their grab pills and the widths readout (UI/Frame/Resize.lua)
 	white = { 1, 1, 1 },
 	grey = hex("808080"),
@@ -30,7 +31,6 @@ ns.C = {
 	-- a panel's metal edge: the chain pane's down its map side, the rewards' plate's across its top (the middle the
 	-- lightest)
 	edgeTop = hex("e3bd70"), edgeMid = hex("a57d3e"), edgeFoot = hex("7c5b2b"),
-	titleMetal = hex("311a0d"), -- the frame's own title strip (Settings > Textures' picture of it)
 	seam = hex("c9a35a"), capLine = hex("9a7a44"), -- the seams and the headers' foot lines (GoldSeam, CapLine: grey art)
 	stripTop = hex("1c150e"),
 	stripBottom = hex("0f0b08"),
@@ -216,31 +216,17 @@ ns.C = {
 	popupText = { 1, 1, 1 },
 
 ----------------------------------------
--- The settings window (UI/Options/): Clean Quest Tracker's own (its UI/Options.lua), warm charcoal and bronze
+-- The settings window (UI/Options/; round 66, docs/decisions/settings.md): warm charcoal and bronze, in every look
 ----------------------------------------
-	-- the panel, the side column, the bronze accent, the teal rim light; the switch's solid tracks (bronze at 75 %, grey
-	-- at 65 %, already over the panel) and its dimmed knob; the value box, the buttons' fill; white alphas for the
-	-- words (`text`, `note`, `label`), the light over the log (`litEdge`, `litFill`) and the tooltip's
-	opt = { window = { 0.069, 0.058, 0.047 }, side = { 0.055, 0.043, 0.035 }, accent = { 0.863, 0.655, 0.498 },
-		teal = { 0.247, 0.663, 0.788 }, trackOn = { 0.665, 0.506, 0.385 }, trackOff = { 0.198, 0.194, 0.190 },
-		knobOff = { 0.6, 0.59, 0.585 }, valBox = { 0.03, 0.023, 0.018 }, btn = { 0.089, 0.08, 0.072 },
-		text = 0.9, note = 0.53, label = 0.41, navText = 0.7, litEdge = 0.95, litFill = 0.09,
-		tip = { 0.62, 0.62, 0.62 } },
-	-- every alpha the window draws with, by part (Clean Quest Tracker's): the panel and its edges, the close box, the
-	-- side column, the foot and its buttons, the rows (shades, hover tint and edge), choices, sliders, insets, the
-	-- notice, a greyed row (`off`), the light's chip
-	optA = { win = 0.98, outline = 0.32, glow = 0.12, sideEdge = 0.18, rule = 0.28, rim = 0.75, closeFill = 0.25,
-		closeEdge = 0.18, stroke = 0.7, hot = 0.6, thumb = 0.7, navFill = 0.16, navHover = 0.05, linkHover = 0.04,
-		guide = 0.18, pinRule = 0.14, footFill = 0.9, footRule = 0.22, btnFill = 0.6, btnFillHot = 0.65, btnEdge = 0.3,
-		btnEdgeHot = 0.45, doneHot = 0.8, btnText = 0.55, row1 = 0.1, row2 = 0.2, tint = 0.05, rowEdge = 0.55,
-		list = 0.05, seg = 0.18, segFill = 0.18, segDiv = 0.12, segHover = 0.05, stepFill = 0.2, stepEdge = 0.08,
-		stepHot = 0.4, track = 0.16, filled = 0.75, ring = 0.9, valFill = 0.5, valEdge = 0.12, insetFill = 0.18,
-		insetText = 0.7, noticeEdge = 0.55, noticeLine = 0.06, noticeText = 0.8, off = 0.4, chip = 0.97, chipEdge = 0.6,
-		-- the Colours page: a look's tile and its edges, its name, the empty mix's; a chip's edge; "Began as"
-		look = 0.2, lookEdge = 0.09, lookOn = 0.16, lookHot = 0.45, lookName = 0.6, lookNone = 0.13, lookPlus = 0.25,
-		swatch = 0.2, swatchHot = 0.65, swatchOn = 0.5, sideNote = 0.85,
-		-- the Textures page: a part of the log's picture, lit and under the pointer
-		planFill = 0.14, planHot = 0.55 },
-	-- the log's picture on the Textures page: the map, a heading's slice of one, the page and its words
-	planMap = { hex("5b4a33"), hex("3a2c1d") }, planLand = hex("6f7560"), planPage = hex("c69a5c"), planInk = hex("4a3014"),
+	opt = { window = hex("120f0c"), side = hex("0e0b09"), edge = hex("53402f"), sideLine = hex("33271e"), line = hex("47372a"),
+		teal = hex("3d8ba3"), glow = { 64 / 255, 168 / 255, 201 / 255 }, footLine = hex("3a2c22"), accent = hex("dca77f"),
+		fill = hex("aa8162"), ring = hex("cb9a75"), btn = hex("171411"), btnHot = hex("221b16"), value = hex("0a0806"),
+		off = hex("333333"), knobOff = hex("9a9a9a"), tag = hex("1a130d") },
+	-- How strong each is drawn: words (`text` a setting's name, `mid` a small one, `note` the line under it, `cap` a group's),
+	-- lines (`edge` round a choice, `div` in it, `box` round a list, `value`, `btn`, `done`, `tile`), what is picked and what
+	-- is under the pointer
+	optA = { text = 0.9, mid = 0.82, side = 0.62, note = 0.48, cap = 0.41, nav = 0.7, seg = 0.55, reset = 0.55, back = 0.75, tileName = 0.7,
+		edge = 0.16, div = 0.1, box = 0.05, value = 0.12, btn = 0.28, done = 0.6, tile = 0.1, corner = 0.08, tileHot = 0.65,
+		shade = 0.14, on = 0.2, hot = 0.08, navOn = 0.17, track = 0.16, glow = 0.05, shadow = 0.55, changed = 0.6, dim = 0.45,
+		off = 0.4 },
 }

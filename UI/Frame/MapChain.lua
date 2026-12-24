@@ -48,6 +48,11 @@ function ns.ShowChain()
 	ns.SetDrawer(true)
 end
 
+-- The page's tab, not drawn ("quest" or "chain"): the settings window's pages (UI/Options/OptionsShow.lua).
+function ns.SetMapTab(tab)
+	ns.S.mmTab = tab
+end
+
 -- The Quest tab in the Chain tab's place, not drawn (a step clicked in the chain shows on the page, DrawerSlide.lua).
 function ns.TurnToQuestTab()
 	if ns.MapChainPlace() == "tab" then
@@ -90,9 +95,11 @@ function ns.AutoOpenChain()
 	end
 end
 
--- The switch flipped (the Back bar's tick box, Options): on, the chain opens for the quest shown; both agree.
+-- The switch flipped (the Back bar's tick box, the settings): on, the chain opens for the quest shown; both agree.
 function ns.AutoChainChanged()
-	if ns.frame and ns.frame:IsShown() and ns.AutoChain() then
+	if ns.SettingsChain() then
+		ns.RenderSwapBar() -- shown for the settings: nothing of the player's own changes
+	elseif ns.frame and ns.frame:IsShown() and ns.AutoChain() then
 		ns.AutoOpenChain()
 		ns.RenderDrawer()
 	elseif not ns.AutoChain() and ns.SwapView() == "list" then
@@ -235,10 +242,19 @@ function ns.SlideMapChain(open)
 	end
 end
 
+-- The settings' low strip lies over the map's foot (UI/Options/): `n` px of it the drawer leaves clear, from its next draw.
+local room = 0
+function ns.MapChainRoom(n)
+	room = ns.Px(n)
+end
+
 -- The chain box for the content's height (a drawer), placed; true when it moved.
 function ns.PlaceMapChain(need)
 	local place = ns.MapChainPlace()
 	local box = L.MapChainBox(place, need)
+	if place ~= "tab" then
+		box.h = math.min(box.h, L.mmBox.map.h - room)
+	end
 	if math.abs(box.h - L.wing.h) < 0.001 and box.x == L.wing.x and box.w == L.wing.w then
 		return false
 	end

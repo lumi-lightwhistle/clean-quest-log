@@ -146,8 +146,8 @@ T.test("the header's bar: a piece a step, yours longer; it grows with the chain,
 	T.near(w, 5 * 37 + 54 + 6, 0.05)
 	for i = 1, 6 do
 		local c, a = colour(ns, i)
-		T.ok(same(c, i < 3 and C.chainDone or i == 3 and C.chainYou or C.chainEmpty), "step " .. i .. "'s colour")
-		T.near(a, i > 3 and 0.32 or 1, 1e-6, "step " .. i .. ": to come, faint")
+		T.ok(same(c, i < 3 and C.chainDone or i == 3 and C.chainYou or { 0, 0, 0 }), "step " .. i .. "'s colour")
+		T.near(a, i > 3 and ns.Layout.chainLine.ahead or 1, 1e-6, "step " .. i .. ": to come, as dark as on the open chain's line")
 	end
 	local b = ns.F.chainBar
 	T.ok(b.bar.light:IsShown(), "yours softly lit")
@@ -204,7 +204,7 @@ T.test("what comes next: its name at the bar's right end, cut to its room; two a
 	ns.F.chainRows[5]:Click()
 	T.eq(plain(b.word) .. ": " .. plain(b.name), "Step 5 of 6: Order Must Be Restored")
 	T.near(select(2, colour(ns, 5)), 0.6, 1e-6, "the step shown")
-	T.near(select(2, colour(ns, 6)), 0.32, 1e-6)
+	T.near(select(2, colour(ns, 6)), ns.Layout.chainLine.ahead, 1e-6)
 	ns.F.chainRows[6]:Click()
 	T.eq(plain(b.name), "The last step")
 	T.eq(b.next:IsShown(), false)
@@ -266,8 +266,10 @@ T.test("the header over the step's own map, unless the headings have none; a map
 	local n, from = maps()
 	T.ok(n > 0, "it has now")
 	T.near(from, 0.2 * px(ns, b).w, TOL, "from behind the words on")
-	ns.SetTex("heads", "look", "line")
-	T.eq(maps(), 0, "Zone headings with no pictures: none here either")
+	for _, look in ipairs({ "line", "carve" }) do
+		ns.SetTex("heads", "look", look)
+		T.eq(maps(), 0, "Zone headings with no pictures: none here either: " .. look)
+	end
 	ns.SetTex("heads", "look", "paper")
 	T.ok(maps() > 0, "Old paper: its map")
 	T.near(grey(), ns.Layout.headMap.paper.grey, 1e-6, "with little of its colour, as the list's")
@@ -373,6 +375,7 @@ T.test("a clicked step stands on the page: its title and level, whether it's don
 	T.near(s.x, w.x + w.w, TOL, "straight after its words")
 	T.eq(plain(F.chainBar.word), "Step 4 of 6", "the header says that step")
 	T.near(select(2, colour(ns, 4)), ns.Layout.chainBar.bar.shown, 1e-6, "its piece of the bar brighter")
+	T.ok(same(colour(ns, 4), C.chainEmpty), "and bronze again")
 	-- a paler page
 	T.near(F.pageArt._calls.SetDesaturation[1], ns.Layout.chainStep.pale, 1e-9)
 	T.near((F.pageArt:GetVertexColor()), ns.Layout.chainStep.bright, 1e-6)

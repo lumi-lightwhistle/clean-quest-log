@@ -4,7 +4,7 @@ The title bar and the header bands, word for word: the list's header (search, Al
 over the docked map (breadcrumbs, filter button) and how the two line up.
 
 ## Open deviations (BUILD-NOTES: reported, not "fixed")
-- **From M1:** the cog uses CQT's gear (Kerzo's can't ship; since build 1 a gold glyph on a red square); the search
+- **From M1:** the cog uses CQT's gear (Kerzo's can't ship; since round 68 on a dark box: `edit-mode.md`); the search
   box border is Blizzard's art; the elite tag mapping is unchecked in game (161 untagged); the Dash pattern
   is unchecked.
 
@@ -50,9 +50,8 @@ text between 'Collapse all' and 'Expand all' ... right-align it so it is the sam
 it and shares its right edge"; the title bar's buttons "cog, lock, maximize, X. Keep the spacing even."
 - Done: Blizzard's nav bar and the map's filter button drawn at 0.875 (their 12-point text at our small, 10.5): the
   bar 26.25 high, every crumb 12.5 % narrower, both still inside the band (restored to 1 when the map leaves).
-- The fold button's tip says what a click does now, again when it changes under the mouse. In Map mode (map left) it
-  is the close box's red face (19.66) with the same right edge, 2.4 past the header's end onto the rail; mirrored, it
-  keeps its place at the header's end.
+- The fold button's tip says what a click does now, again when it changes under the mouse. In Map mode (map left) its
+  right edge is the close box's, 2.4 past the header's end; mirrored, it keeps its place there.
 - The title bar runs cog, lock, maximise, close, 2.67 apart (L.SetMapLayout).
 
 ## Level headers across the seam (15 Dec 2026)
@@ -60,11 +59,7 @@ Relayed from the main session: the band over the map (crumbs, filter button) and
 Ready, fold button) are different heights, their feet not level across C1. "Make the two bands exactly the same
 height ... pixel for pixel"; shrinking the left, growing the right or meeting in the middle were all fine, "pick
 whichever looks best", the contents centred in each.
-- Measured in game: the band 39.77 high, the list's header 24.44, the same top. Three takes shown in game: middle
-  32.22 (crumbs as they were), left down 24.44 (the crumbs would drop to 0.67, about 8 pt), right up 39.77 (the list
-  loses 15.3). Picked the middle: both 32.22 (`L.mm.head`; `L.SetHeadHeight`, Core/Widths.lua), the crumbs still
-  0.875 and just inside the fill, the window 546.85 high (7.55 shorter: the map keeps its size), the list's header 7.78
-  taller with its items on the new middle. Level in game, map left and mirrored (foot line on the same pixel rows).
+- Of three heights shown in game, the middle one (then round 2): `L.mm.head`, `L.SetHeadHeight`; the measures: the archive, same heading.
 - Side effect: the panel is 15.3 shorter, so a pinned rewards block of three items stays the compact strip even with the
   grip at the top (the full block needs 178 of 344 at most half); Swap's page view still shows it in full.
 - Round 2 (the user, same day): "just ... the inner bit ... We don't have this like outer bezel bit at all ... flush with
@@ -114,6 +109,11 @@ pictures; picked: "Build 3, 8 and 12". Built (`UI/Header/HeadBox.lua`, `Toolbar.
 - **Middles**: "Back", "or" and "Auto-open chains" stood 1.5 to 2 px high: 2 px lower (`L.mm.swap.drop`).
 - **Seen in game 23 Dec**: middles within 0.5 px; open 0.23 s, shut 0.18 s, a step every frame. Not seen: other looks, the list on the left.
 
+## The fold button as the rest of its row (23 Dec 2026)
+The user: "for the expand all collapse all button ... making that in line with everything else on that row"; of four signs in the pin's dark
+square: "the plus and minus, which I think is number 1". As big as the sort button, its right edge still the close box's, never lit; its signs
+ours (`GlyphPlus`, `GlyphMinus`). Undoes "Fold all stays red" and its size of 14 Dec. Not in game yet.
+
 ## The world path as smooth arrows (22 Dec 2026, round 44 part 4)
 The approved playground (Iteration 8; link in `list.md`). `UI/Frame/MapPath.lua`, sizes `L.mm.path`, art `make_art.py`:
 - World red from the frame's edge, under the book, whose ring shades it; the steps between in the panel's colour; the
@@ -128,4 +128,4 @@ The approved playground (Iteration 8; link in `list.md`). `UI/Frame/MapPath.lua`
   its name. On a step before it the name still goes to its map, the rest opens the list. The game's own button
   reaches further (`fitMenu`; given back by `ns.FreeNav`); its list hangs where it did.
 My calls: names keep the bar's own places and the small size (10.5); the band behind keeps the header's own fill, so both
-headers match. Fold all stays red.
+headers match.

@@ -1,7 +1,7 @@
 -- Clean Quest Log: how the player sorts the quest list (round 54, 23 Dec 2026, docs/decisions/list-sort.md), account-wide:
 -- the game's order or your own order of the groups, hardest quests first or not, and where the ready ones go. Out of the box
--- all three are the game's order. Picked in the list header's panel (UI/List/SortPanel.lua) and in Settings > Quest list;
--- the rules: UI/List/SortRules.lua. Saved, checked and reset with Settings/Settings.lua's own.
+-- the zones come first, then dungeons, raids and battlegrounds, the ready ones at the bottom of theirs (the user's own, 24 Dec 2026). Picked in the list header's
+-- panel (UI/List/SortPanel.lua); the rules: UI/List/SortRules.lua.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -11,19 +11,19 @@ local Logic = ns.Logic
 -- sortMine is the player's order of the groups (Logic.SORT_GROUPS), a list: its own getter and setter are below; it is among
 -- the picks only so Reset to defaults clears it.
 local PICKS = {
-	sortGroups = { choices = { game = true, mine = true }, default = "game", redraw = "RenderList" },
+	sortGroups = { choices = { game = true, mine = true }, default = "mine", redraw = "RenderList" },
 	sortQuests = { choices = { easy = true, hard = true }, default = "easy", redraw = "RenderList" },
-	sortReady = { choices = { mixed = true, top = true, bottom = true }, default = "mixed", redraw = "RenderList" },
+	sortReady = { choices = { mixed = true, top = true, bottom = true }, default = "bottom", redraw = "RenderList" },
 	sortMine = { list = true },
 }
 
-local getter, setter = ns.AddSettings(PICKS, {})
-ns.SortGroups = getter("sortGroups")
-ns.SetSortGroups = setter("sortGroups")
-ns.SortQuests = getter("sortQuests")
-ns.SetSortQuests = setter("sortQuests")
-ns.SortReady = getter("sortReady")
-ns.SetSortReady = setter("sortReady")
+ns.AddSettings(PICKS)
+ns.SortGroups = ns.Getter("sortGroups")
+ns.SetSortGroups = ns.Setter("sortGroups")
+ns.SortQuests = ns.Getter("sortQuests")
+ns.SetSortQuests = ns.Setter("sortQuests")
+ns.SortReady = ns.Getter("sortReady")
+ns.SetSortReady = ns.Setter("sortReady")
 
 function ns.SortMine()
 	return Logic.SortOrder(ns.db and ns.db.sortMine)
@@ -49,10 +49,16 @@ function ns.Sorting()
 	return { groups = mine and ns.SortMine() or nil, kind = ns.HeadKind, hard = hard, ready = ready ~= "mixed" and ready or nil }
 end
 
--- Back to the game's order in one go; your order of the groups is kept for the next time.
+-- Whether the player changed any of the three, or the order of the groups: the sort button's light.
+function ns.SortChanged()
+	return ns.SortGroups() ~= PICKS.sortGroups.default or not Logic.SortStart(ns.SortMine())
+		or ns.SortQuests() ~= PICKS.sortQuests.default or ns.SortReady() ~= PICKS.sortReady.default
+end
+
+-- Back to how it comes in one go, the order of the groups too (it is part of how it comes, 24 Dec 2026).
 function ns.ClearSorting()
 	if ns.db then
-		ns.db.sortQuests, ns.db.sortReady = nil, nil
-		ns.SetSortGroups("game")
+		ns.db.sortMine, ns.db.sortQuests, ns.db.sortReady = nil, nil, nil
+		ns.SetSortGroups(PICKS.sortGroups.default)
 	end
 end

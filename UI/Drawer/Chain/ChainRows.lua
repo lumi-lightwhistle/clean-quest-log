@@ -2,7 +2,7 @@
 -- "[60] Name", edge to edge, yours in the gold of its piece of the line with what to do under its name, on one line, cut short
 -- (round 59: the page has it whole); the step on the page (S.pick) is lit between two thin lines; a row under the pointer
 -- lights up. A click shows the step on the page (ns.PickStep). Settings: which rows have the second line and what it says, the
--- XP number. The line down them: ChainBar.lua.
+-- XP number. The bars beside them: ChainBar.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -25,9 +25,14 @@ end
 local function words(row)
 	local r, k = row.data, (row.over or row.picked) and L.chainRow.lit or 1
 	local s = stateOf(r)
-	local c = s == "current" and Logic.Between(C.rowTitle[s], C.white, k - 1) or K.Lit(C.rowTitle[s], k)
+	local name, level = C.rowTitle[s], C.rowLevel[s]
+	local q = C.tones and s == "current" and ns.M and ns.M.byId[r.id] -- quest names changed by the player: yours as in the list
+	if q then
+		name, level = { ns.QuestTitleRGB(q) }, { ns.QuestLevelRGB(q) }
+	end
+	local c = s == "current" and Logic.Between(name, C.white, k - 1) or K.Lit(name, k)
 	row.title:SetTextColor(c[1], c[2], c[3])
-	return Logic.StepTitle(r, K.Code(K.Lit(C.rowLevel[s], k)))
+	return Logic.StepTitle(r, K.Code(K.Lit(level, k)))
 end
 
 local function lookRow(row)
@@ -167,10 +172,6 @@ function K.MakeRow(parent)
 		row.edges[i] = t
 	end
 	row.title = ns.Text(row, R.font, C.rowTitle.ahead)
-	row.xp = ns.Text(row, R.xp.font, C.xpWhite)
-	row.xp:SetJustifyH("RIGHT")
-	row.xpIcon = row:CreateTexture(nil, "ARTWORK")
-	row.xpIcon:SetTexture(K.XP_ICON)
 	row.sub = ns.Text(row, R.sub.font, C.rowSub)
 	row.sub:SetMaxLines(1) -- a line break in the text starts no second one
 	row.sub:SetJustifyV("TOP")
@@ -182,25 +183,6 @@ function K.MakeRow(parent)
 	return row
 end
 
--- What stands at the right of the name, from its edge in: the XP (its setting; none on a done step), the party before
--- it. Returns the room both take.
-local function fillRight(row, r, w, mid, pt)
-	local R = L.chainRow
-	local X = R.xp
-	local on, room = ns.ChainXP() and r.state ~= "done" and r.xp ~= nil, 0
-	row.xp:SetShown(on)
-	row.xpIcon:SetShown(on)
-	if on then
-		row.xp:SetText(Logic.Fmt(r.xp))
-		row.xp:SetPoint("RIGHT", row, "TOPLEFT", U(w - R.r), -U(mid + L.head.ink * X.font))
-		local tw = row.xp:GetStringWidth() / L.k
-		ns.Place(row.xpIcon, row, w - R.r - tw - X.gap - X.icon, mid - X.icon / 2, X.icon, X.icon)
-		room = tw + X.gap + X.icon + R.clear
-	end
-	local p = fillParty(row, pt, w - R.r - room, mid)
-	return room + (p > 0 and p + R.clear or 0)
-end
-
 -- Fills row r (index i of the chain) and places it at y in the content, w x h; two: with its second line; picked: it stands
 -- on the page; pt: the party on it ({ who, size }) or nil. Returns where its words end.
 function K.FillRow(row, r, i, y, w, h, two, picked, pt)
@@ -208,7 +190,8 @@ function K.FillRow(row, r, i, y, w, h, two, picked, pt)
 	local mid = R.mid
 	row.index, row.data, row.picked = i, r, picked
 	ns.Place(row, F.drawerContent, 0, y, w, h)
-	local room = fillRight(row, r, w, mid, pt)
+	local room = fillParty(row, pt, w - R.r, mid) -- the party at the right of the name
+	room = room > 0 and room + R.clear or 0
 	row.title:SetPoint("LEFT", row, "TOPLEFT", U(R.x), -U(mid + L.head.ink * R.font))
 	local far = R.x + K.Fit(row.title, words(row), w - R.x - R.r - room)
 	far = room > 0 and w - R.r or far

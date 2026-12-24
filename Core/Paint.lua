@@ -1,4 +1,4 @@
--- Clean Quest Log: wearing a look (Settings > Colours; the "Quest log polish" round, 22 Dec 2026,
+-- Clean Quest Log: wearing a look (Settings > Theme; the "Quest log polish" round, 22 Dec 2026,
 -- docs/decisions/colours.md). ns.WearLook puts the picks' colours into ns.C's own tables, so every file that kept one
 -- reads the new value, then runs the painters: ns.Paint(fn) runs fn now and again after each change (for a colour a
 -- region keeps from its building), and ns.Text's font strings take their own colour again. ns.Repaint draws the rest.
@@ -62,16 +62,54 @@ local function set(to, from)
 	to[1], to[2], to[3] = from[1], from[2], from[3]
 end
 
--- The picks (Logic.LookPicks' shape) into ns.C, and what they make of the game's art (C.art) and of quest names.
-function ns.WearLook(o)
+-- What picks (Logic.LookPicks' shape) make: ns.C's colours, the game's art (C.art), quest names; plain: the colours before the
+-- player's own (Core/OwnColors.lua).
+local function made(o)
 	base = base or copy(C)
 	local colors, jobs = Logic.LookColors(base, o)
-	for name, c in pairs(colors) do
+	local art, plain, own = Logic.LookArt(o, jobs), colors, o.own
+	art.warm = colors.gold -- what the stones are toned by (UI/Frame/SurfaceArt.lua), whatever the highlight is
+	if own then
+		colors = {}
+		for name, c in pairs(plain) do
+			colors[name] = c
+		end
+		Logic.WearOwn(colors, art, own)
+	end
+	return { colors = colors, plain = plain, art = art, names = own and own.quests and "gold" or o.names, tones = o.tones }
+end
+
+-- C.worn is another number each time: what a file worked out from the colours is stale then.
+local worn
+local function wear(m)
+	worn = m
+	for name, c in pairs(m.colors) do
 		local a, b = name:match("^(%w+)%.(%w+)$")
 		set(a and C[a][b] or C[name], c)
 	end
-	C.art = Logic.LookArt(o, jobs)
-	C.names = o.names
+	C.art, C.names, C.tones, C.worn = m.art, m.names, m.tones, (C.worn or 0) + 1
+end
+
+-- The worn look's own colour of name (a key of ns.C), whatever the player made of it.
+function ns.ThemeColor(name)
+	return worn.plain[name]
+end
+
+-- The picks into ns.C.
+function ns.WearLook(o)
+	wear(made(o))
+end
+
+-- Runs fn with the picks `o` worn, then the look worn before is back: a picture of another look (the settings' tiles). What
+-- fn builds is painted with `kept` ({} the first time), not with the window: fn = ns.PaintAll paints it again.
+function ns.InLook(o, kept, fn)
+	local was, p, t = worn, painters, texts
+	kept.painters, kept.texts = kept.painters or {}, kept.texts or {}
+	painters, texts = kept.painters, kept.texts
+	wear(made(o))
+	ns.Try("look picture", fn)
+	painters, texts = p, t
+	wear(was)
 end
 
 -- The kept colours again, in the ones worn now.

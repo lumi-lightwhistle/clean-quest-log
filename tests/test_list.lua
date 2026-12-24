@@ -295,7 +295,9 @@ end)
 
 -- The user, 23 Dec 2026, of the light under a lone quest: "spacing left, right, up, down, spacing between it and its zone
 -- header, and the zone that comes below it"; picked "2, Even": it had 5 px over it, 9 under it, 6 between two folded zones.
-T.test("8 px bare everywhere: between two zones' maps, from a map to a quest's light, from a zone's ground to the next map", function()
+-- Then "a bit more padding ... top and bottom ... to help create a distinction of the actual section": "C, +8". Then each
+-- heading "flush" with what is over it: "1, flush", the 2 px line shared.
+T.test("a heading flush with the zone over it, its line shared; 16 px over an opened zone's quests and under them", function()
 	T.MockLog()
 	local ns = T.Load()
 	ns.cdb.closed = { ["Alterac Valley"] = true, ["Azshara"] = true }
@@ -314,9 +316,9 @@ T.test("8 px bare everywhere: between two zones' maps, from a map to a quest's l
 		if last then
 			local what = (last.zone and "map" or "light") .. " to " .. (zone and "map" or "light")
 			pairs2[what] = true
-			-- after its last quest 8 px of an opened zone's own ground first (L.openZone.under)
-			T.near(b.y - over - last.foot, ({ ["light to light"] = 0, ["light to map"] = ns.Px(8) + L.openZone.under })[what] or ns.Px(8),
-				0.01, what)
+			local room = { ["light to light"] = 0, ["map to light"] = ns.Px(16), ["light to map"] = ns.Px(16 - 2),
+				["map to map"] = -ns.Px(2) }
+			T.near(b.y - over - last.foot, room[what], 0.01, what)
 		end
 		last = { zone = zone, foot = b.y + b.h + over }
 	end
@@ -481,6 +483,14 @@ T.test("a quest row's memo: each input on its own fills it again; the same input
 		end
 	end, function()
 		ns.FocusedQuest = focused
+	end)
+	local scale = ns.Scale
+	each("scale", function() -- in game, 24 Dec 2026: names cut in a window made larger, with room beside them
+		ns.Scale = function()
+			return 105
+		end
+	end, function()
+		ns.Scale = scale
 	end)
 	T.ok(row.memo == memo, "one memo table, reused")
 end)

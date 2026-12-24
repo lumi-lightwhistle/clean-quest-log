@@ -1,7 +1,7 @@
 -- Clean Quest Log: the map-icons question's card pictures (UI/Frame/MapAsk.lua; the user's plan and its prototype,
 -- 17 Dec 2026, docs/decisions/app.md): baked shots of one explored spot, the same for every player whatever their
 -- settings or map (the user, 17 Dec: a live crop showed fog, and no game pins with Quest Objectives off). Un'Goro
--- Crater round Marshal's Refuge: Questie's icons for a quest there, the game's marker for it, or both (Media/MapAsk*.tga,
+-- Crater round Marshal's Refuge: Questie's icons for a quest there, or the game's marker for it (Media/MapAsk*.tga,
 -- tools/make_art.py), shown 1:1; the docked map's own ring on them (one drawing: they can't drift).
 local _, ns = ...
 local L = ns.Layout
@@ -10,30 +10,25 @@ local U = ns.U
 local A = {}
 ns.MapAskArt = A
 
-A.FILE = { questie = "MapAskQuestie", bz = "MapAskBlizzard", both = "MapAskBoth" }
+A.FILE = { questie = "MapAskQuestie", bz = "MapAskBlizzard" }
 
 ----------------------------------------
 -- A card's picture
 ----------------------------------------
--- Draws `card` (MapAsk's: .art, the picture's frame; .rings) for pick `kind` in `mode` ("first", two
--- big cards; "again", three small): the part of its shot (L.mm.ask.shot) the mode's cards show (L.mm.ask.view).
-function A.Draw(card, kind, mode)
-	local P = L.mm.ask
-	local sh, v = P.shot[kind], P.view[mode] or P.view.first
-	local S = mode == "again" and P.card3 or P.card2
+-- Draws `card` (MapAsk's: .art, the picture's frame; .rings) for pick `kind`: its shot, L.mm.ask.shot of the map's box.
+function A.Draw(card, kind)
 	if not card.pic then
 		card.pic = card.art:CreateTexture(nil, "BACKGROUND")
 		card.pic:SetAllPoints()
 	end
 	card.pic:SetTexture(ns.MEDIA .. A.FILE[kind])
-	card.pic:SetTexCoord((v.x - sh.x) / sh.w, (v.x + S.w - sh.x) / sh.w, (v.y - sh.y) / sh.h, (v.y + S.h - sh.y) / sh.h)
-	A.Rings(card, kind, v)
+	A.Rings(card, kind, L.mm.ask.shot)
 end
 
 ----------------------------------------
 -- The ring: the docked map's own (MapRings.lua), as it would ring this quest on the shot's map
 ----------------------------------------
--- What the map would ring (UI/Frame/MapLight.lua's Li.Opened): the game's pin where it shows one (Blizzard only, Both), else
+-- What the map would ring (UI/Frame/MapLight.lua's Li.Opened): the game's pin where it shows one (Blizzard only), else
 -- Questie's icons. The box fits the zone's canvas.
 function A.Spots(kind)
 	local P, R, box = L.mm.ask, L.mm.light.around, L.mmBox.map

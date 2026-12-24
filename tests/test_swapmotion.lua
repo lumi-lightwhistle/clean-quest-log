@@ -345,14 +345,14 @@ T.test("the sound: the book opens and closes with the motion; the setting turns 
 		played[#played + 1] = id
 	end
 	local ns = open()
-	T.eq(ns.SwapSound(), true, "on by default")
+	T.eq(ns.SoundFocus(), true, "on by default, the clicks' switch")
 	played = {} -- the window's own open sound
 	otherRow(ns):Click()
 	WOW.Advance(0.3)
 	ns.SwapBack()
 	WOW.Advance(0.3)
 	T.eq(table.concat(played, " "), "829 830", "open, then back")
-	ns.SetSwapSound(false)
+	ns.SetSoundFocus(false)
 	otherRow(ns):Click()
 	WOW.Advance(0.3)
 	ns.SwapBack()
@@ -407,6 +407,41 @@ T.test("the press from a child of the page (the chain header): shown; the child 
 	WOW.RunScript(link, "OnMouseUp", "RightButton")
 	WOW.mouseOver[link] = nil
 	T.eq(ns.SwapView(), "list", "let go over it after all: Back")
+end)
+
+T.test("the page's squeeze leaves the chain header alone (its map's pieces came apart: stripes); it still comes and goes with the page", function()
+	local ns = open({ swapMotion = "fade" })
+	local F = ns.F
+	local function with(what)
+		T.eq(F.chainBar:IsVisible(), F.page:IsVisible(), what)
+	end
+	T.eq(F.page:IsVisible(), false, "fixture: the list")
+	with("with the list: neither")
+	ns.PickQuest(6184)
+	WOW.Advance(0.3)
+	T.ok(F.page:IsVisible(), "fixture")
+	with("with the page: both")
+	WOW.RunScript(F.page, "OnMouseDown", "RightButton")
+	T.ok(F.pagePress:IsShown(), "fixture: pressed")
+	local f = F.chainBar
+	while f do
+		T.ok(f ~= F.page, "not on what is squeezed")
+		f = f:GetParent()
+	end
+	T.eq(F.chainBar:GetFrameLevel(), F.page:GetFrameLevel() + F.chainBar.raise, "over the page as before")
+	T.ok(F.chainBar:GetFrameLevel() < F.pagePress:GetFrameLevel(), "under the press's wash")
+	WOW.mouseOver[F.page] = true
+	WOW.RunScript(F.page, "OnMouseUp", "RightButton")
+	WOW.mouseOver[F.page] = nil
+	WOW.Advance(0.5)
+	T.eq(ns.SwapView(), "list", "fixture: Back")
+	with("back at the list: neither")
+	ns.PickQuest(6184)
+	WOW.Advance(0.3)
+	ns.frame:Hide()
+	F.page:Hide() -- while the window is shut
+	ns.frame:Show()
+	T.eq(F.chainBar:IsVisible(), F.page:IsVisible(), "the window shown again")
 end)
 
 T.test("the press and the party pill: let go where it began, the click follows; anywhere else, given back", function()

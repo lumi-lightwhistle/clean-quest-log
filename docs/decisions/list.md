@@ -34,7 +34,7 @@ The list's rows now agree with CQT v0.10.1 (read from its code: `Tracker/Tracker
    tags (PvP, class, escort...) none. The snapshot now keeps `q.tagID`. A complete quest's title ends in
    " (Complete)", the game's `COMPLETE` string, as CQT's `T.QuestName` (the user asked for "(Completed)"; CQT's
    wording kept so the two agree).
-2. **Title colours**: a complete quest (`q.ready`) in CQT's finished green `#1aff1a` (`C.done`); else the game's
+2. **Title colours**: a complete quest (`q.ready`) in CQT's finished green `#1aff1a` (`C.done`; `colours.md`); else the game's
    difficulty for that quest ID (`C_PlayerInfo.GetContentDifficultyQuestForPlayer` + `GetDifficultyColor`), as CQT;
    `ns.QuestTitleRGB`. Row light's hover and selected band use the same colour.
 

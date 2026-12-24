@@ -38,7 +38,8 @@ L.groove = { art = px(20), over = px(7), h = px(6), clear = px(1), rim = 0.5, gl
 -- brighter with the chain open, `hot` under the pointer. "Step 3 of 6" at `word.x`; right of it, ending `r` from the page's
 -- right side: "Next" and what comes next (`next`: their middle, `gap` between the two; `most` for both, the name cut to it),
 -- and under them the bar, its middle `bar.y` down: a step `step` long, yours `mine` of that, `gap` between two (`tight` when
--- there are more than `many`), its slot's ends `edge` in all, never longer than `most`. to come `ahead` strong.
+-- there are more than `many`), its slot's ends `edge` in all, never longer than `most`. A step to come on the
+-- page `shown` strong; `ahead`: the Rewards view's bars with nothing to come.
 L.chainBar = { h = L.chainBand.h, padT = px(17), cast = { h = px(13), a = 0.32 }, ground = { px(431), px(130) }, open = 1.14,
 	hot = 1.3, word = { x = L.ps.padL, font = L.chainBand.font }, r = L.ps.padR, most = px(262),
 	next = { y = px(14.5), font = TY.small, gap = px(9) },
@@ -77,7 +78,7 @@ L.chainFade = { top = px(16), foot = px(66), full = px(20) }
 -- `come` { from its left, strength }, out from `go` before its end to `past` it; its kind's colour under it by `tint` (`left` at the panel's
 -- left, `over` from `turn` before its end, all of it from `whole` before that); the kind's icon `icon` square, its middle `iconR` from
 -- the edge; by state { picture, against the list's; icon }.
-L.chainPlace = { h = px(34), mid = px(23), after = px(8), under = px(6), x = px(45), r = px(14), font = TY.heading, plain = TY.body, base = 0.24,
+L.chainPlace = { h = px(34), mid = px(23), after = px(8), under = px(6), x = px(20), r = px(14), font = TY.heading, plain = TY.body, base = 0.24,
 	size = px(1004), at = px(356), none = { 72, 313, 0.52 }, wide = { [1437] = px(336), [1443] = px(350), [1447] = px(346), [1453] = px(346),
 		[1454] = px(338), [1455] = px(341), [1456] = px(350), [1457] = px(322) },
 	come = { { 0, 0.04 }, { 0.42, 0.24 }, { 0.6, 0.48 }, { 0.72, 0.78 }, { 0.82, 1 }, { 1, 1 } }, edge = px(30),
@@ -99,20 +100,17 @@ L.chainPlace = { h = px(34), mid = px(23), after = px(8), under = px(6), x = px(
 L.chainRow = { h = px(30), x = px(45), gap = px(6), mid = px(15), r = px(20), font = TY.body, foot = px(2),
 	sub = { font = TY.small, lh = px(21), y = px(23), more = px(2) },
 	hot = 0.1, lit = 1.35, pick = 0.13, pickA = 0.55, pickLine = px(1),
-	xp = { icon = 12, gap = 2.5, font = TY.small }, clear = px(10) }
--- The line down the steps (UI/Drawer/Chain/ChainBar.lua), its middle at `x`: the groove from `past` over the first place's
--- name's middle (none: the first step's) to as much under the last step's; green down to `clear` from yours, yours `mine` long, after it black, `ahead`
--- strong (round 59: a darker groove); at each step a mark
--- `mark` (w, h), its middle `markX` right of the line's, `markA` strong for the ones to come. With finished steps folded it comes
--- in over `rise` in their line.
-L.chainLine = { x = px(24), past = px(12), inner = px(2), clear = px(11.5), mine = px(19), ahead = 0.8, mark = { px(5.4), px(2) },
-	markX = px(9.6), markA = 0.55, rise = px(30), from = px(2) }
+	clear = px(10) }
+-- The bars beside the steps (UI/Drawer/Chain/ChainBar.lua), one a place, their middle at `x`, so that a bar's left edge is
+-- under the place's name's: each step's piece from `top` in its row to `foot` from its end, level with its words; the black of
+-- those to come `ahead` strong.
+L.chainLine = { x = px(26), top = px(2.5), foot = px(0.5), ahead = 0.8 }
 -- The finished steps in one line (UI/Drawer/Chain/ChainFold.lua), when the chain is longer than the map is high: `h` high, black
 -- `base`, its foot line `line` strong, its words' middle `mid` down (half way between the two lines: 10 px over the capitals, 10 under), the arrow's (`size` square,
 -- at `arrow`) `low` under it, where the small letters' is, "9 steps done" at `x`, "in 4 places" ending `r` from the right
 -- (`clear` before the party's pill); under the pointer the light `hot`, the words `lit` as bright. Opened they slide in under it
 -- over `time` s, on a ground `drawer` darker, `shade` high shades inside its two ends.
-L.chainFold = { h = px(36), mid = px(17), low = px(1), base = 0.2, line = 0.55, arrow = px(50), size = px(16), x = px(62), r = px(20), font = TY.body,
+L.chainFold = { h = px(36), mid = px(17), low = px(1), base = 0.2, line = 0.55, arrow = px(26), size = px(16), x = px(45), r = px(20), font = TY.body,
 	hot = 0.09, lit = 1.25, clear = px(12), time = 0.25, drawer = 0.2, shade = { top = px(12), a = 0.34, foot = px(9), b = 0.22 } }
 -- The panel's foot, the final reward (UI/Drawer/Panel/Tray.lua): `h` high, black `top` to `foot` over the surface, a line on
 -- its top edge; the icons `icon` square from `padL` (up to `max`, `between` apart), `gap` to the words: the name `up` over the

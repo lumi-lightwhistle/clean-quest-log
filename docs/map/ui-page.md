@@ -30,7 +30,7 @@ F: corners, page, pagePaper, pageArt, pageBurn, pageLine, pageArea, pageContent,
 - **Scrolling** L341: K.ViewY L344, K.ViewH L350, K.PlaceArea L359, K.FadeIn L365, drawScroll L372, ns.ScrollPage L386, K.DrawScroll (= drawScroll) L390,
   K.PageOff L392, K.SetPageOff L396
 
-## UI/Page/PageRender.lua (145 lines)
+## UI/Page/PageRender.lua (149 lines)
 rendering the page: the selected quest's blocks stacked with CSS margin collapsing at a fixed content width, then scrolled and faded in. Blocks are functions
   over the render's context, so no closures.
 F: pageStep, pageHeight, pageStack, pageFor, pageEntry
@@ -64,12 +64,12 @@ the clicked line's light on the page (the user's picks, 22 Dec 2026, docs/decisi
 - **(top)** L1: shade L13
 - **Its line on the page** L19: line L22, K.PlaceLamp L37, ns.LightLine L53
 
-## UI/Page/PageChain.lua (179 lines)
+## UI/Page/PageChain.lua (195 lines)
 the quest chain's header at the top of the page (round 49, the user's picks "32" and "36", 23 Dec 2026, docs/decisions/chain-panel.md): "Step 3 of 6" over the
   step's own map or painting, and at its right what comes next over one groove holding every step, longer with the chain up to the most the...
 F: chainBar, pageBar
-- **Building** L19: tip L21, pointed L26, K.BuildBar L31
-- **Drawing** L71: drawNext L75, drawBar L109, draw L135, K.PlaceBar L156, ns.SyncChainPage L168
+- **Building** L20: tip L22, pointed L27, holder L34 (inner: follow L37), K.BuildBar L46
+- **Drawing** L86: drawNext L90, drawBar L125, draw L151, K.PlaceBar L172, ns.SyncChainPage L184
 
 ## UI/Page/PageStep.lua (92 lines)
 another step of the quest chain on the page (round 44 part 2, the user's pick "On the page", 22 Dec 2026, docs/decisions/chain-panel.md): the step picked in the
@@ -77,6 +77,11 @@ another step of the quest chain on the page (round 44 part 2, the user's pick "O
 - **What it reads** L15: gives L20 (inner: plain L23), K.StepCtx L37
 - **Its own blocks** L59: K.AddStepLevel L64, K.AddGiver L75
 - **The paper** L84: K.PaperFor L87
+
+## UI/Page/PageExample.lua (39 lines)
+the quest page's example quest (round 66, the user's ask, 23 Dec 2026, docs/decisions/settings.md): shown while Settings > Quest page is open, so what it
+  changes can be seen whatever the player's own quest gives. Drawn as any quest is (PageRender.lua), from what is written here: it is in no log,...
+- **The quest** L10: ns.ShowExample L28, ns.ExampleQuest L35
 
 ## UI/Page/PageRewards.lua (257 lines)
 the page's rewards: XP, money and one reputation medallion in a row under the heading (the rewards round, 14 Dec 2026), the items in soft slots under them
@@ -86,15 +91,15 @@ the page's rewards: XP, money and one reputation medallion in a row under the he
   medalList) L174, layMedals L178, K.LayMedals (= layMedals) L199, medalRow L202, realFaction L207, K.HideTip (= hideTip) L217, K.Retip (= retip) L217,
   K.ShutTip (= shutTip) L217, K.AddRewards L221
 
-## UI/Page/PageSlots.lua (301 lines)
+## UI/Page/PageSlots.lua (278 lines)
 the rewards' items (the approved "Quest log polish" picture, round 44 part 3, 22 Dec 2026, docs/decisions/page-rewards.md): each in a soft slot, its icon
   rounded with a ring in its quality's colour; the ones you choose from together in one soft box under "Choose 1 of 2", what you always get...
 - **The game's tooltip on an item** L21: filled L24, itemTip L26
 - **An item's button** L50: round L53, itemButton L66 (inner: round1 L71), ns.RingColor L98, fill L108, K.RwFill (= fill) L120, K.MAKE.rwIcons L123
 - **A slot** L130: K.MAKE.slots L132, rowsH L155, slots L161
 - **The labels, and the box round the choices** L183: K.MAKE.caps L185, label L190, K.RwLabel (= label) L198, K.RwChoose L201, K.MAKE.groups L209 (inner: strong
-  L212, g:Hide L229), ns.ChooseBoxPicture L240, ns.ChooseBox L247, ns.RenderChooseBox L257, groupH L264, group L269, also L283, fixed L288, K.RwGroup (= group)
-  L292, K.RwAlso (= also) L292, K.RwFixed (= fixed) L292, K.RwItemsH L295
+  L212, g:Hide L229), ns.RenderChooseBox L237, groupH L244, group L249, also L260, fixed L265, K.RwGroup (= group) L269, K.RwAlso (= also) L269, K.RwFixed (=
+  fixed) L269, K.RwItemsH L272
 
 ## UI/Page/PageRewardsPin.lua (259 lines)
 the rewards block pinned at the page's foot (the pinned-rewards round, 14 Dec 2026, ../CQL-session-prompts/35-rewards-pin; always pinned since 17 Dec 2026): the
@@ -111,12 +116,12 @@ the pinned rewards' ground (the dividers round, 15 Dec 2026: the user picked "Pl
 - **The plate** L27: build L30, K.ShowPlate L52, K.HidePlate L80
 
 ## UI/Page/PageInk.lua (324 lines)
-the page's ink: the title's rule and the headings', the drop cap (dropcap idea), a paragraph with a link in its words.
+the page's ink: the title's rule and the headings', the drop cap, a paragraph with a link in its words.
 - **Soft rules (15 Dec 2026; the user: "stronger in the middle and ... fades out towards the edges...** L13: K.Grad L20, K.SoftRule L26, Soft:Place L43,
   Soft:Hide L53, Soft:IsShown L58, K.Hex L63 (inner: d L64), K.Ink L72
 - **Ink rules** L83: hairline L85, K.PlaceRun L92, K.BuildRules L102, K.MAKE.headRules L106
-- **Drop cap (dropcap idea)** L113: K.BuildDropCap L117, splitFirst L136, ns.SplitFirstLetter (= splitFirst) L151, measure L153, K.Measure (= measure) L158,
-  K.Space L161, fillLine L166
+- **Drop cap** L113: K.BuildDropCap L117, splitFirst L136, ns.SplitFirstLetter (= splitFirst) L151, measure L153, K.Measure (= measure) L158, K.Space L161,
+  fillLine L166
 - **A paragraph with a link in its words (the turn-in in the words, round 42, 21 Dec 2026)** L179: K.LinkWords L185, layLines L211, K.PlaceLinkPara L233,
   placeDropCap L242, K.PlaceDropCap (= placeDropCap) L300, K.PlaceCapLines L303
 

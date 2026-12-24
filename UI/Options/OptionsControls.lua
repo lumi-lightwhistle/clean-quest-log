@@ -1,281 +1,252 @@
--- Clean Quest Log: the settings window's controls, as Clean Quest Tracker draws them (its UI/Options.lua): the pill
--- switch, the slider with its step buttons and value box, the choice buttons and the boxed note. Each builds a row on a
--- page with UI/Options/OptionsKit.lua's helpers and gives it a Refresh.
--- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
+-- Clean Quest Log: the settings window's controls (round 66, docs/decisions/settings.md): the switch, the slider with its
+-- value, the choice of words, the button and the picture tile. Each goes on a row (K.Row), its right edge at `right` and
+-- its middle at `mid`, and is redrawn from the saved settings (Refresh).
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
-local U = ns.U
 local K = ns.Opt
-
-local solid = K.Solid
-local ARROW, ARROW_FILE = "common-dropdown-icon-next", "Interface\\ChatFrame\\ChatFrameExpandArrow"
-local BLACK, WHITE = { 0, 0, 0 }, C.white
+local P = K.P
+local max, min = math.max, math.min
+local WHITE = C.white
 
 ----------------------------------------
--- Controls
+-- The switch
 ----------------------------------------
--- A pill switch w x h, its knob `inset` from the ends: two round ends and a middle in solid colours. sw:SetOn(on).
-function K.Pill(parent, P)
-	local sw = CreateFrame("Button", nil, parent)
-	sw:SetSize(U(P.w), U(P.h))
-	local parts = {}
-	for i, point in ipairs({ "LEFT", "RIGHT" }) do
-		parts[i] = solid(sw, "ARTWORK", OC.trackOff)
-		parts[i]:SetSize(U(P.h), U(P.h))
-		parts[i]:SetPoint(point)
-		K.Round(parts[i], sw)
+-- A pill, its knob at the end that is on.
+function K.Toggle(r, spec, right, mid)
+	local T = O.toggle
+	local b = K.Frame("Button", r, right - T.w, mid - T.h / 2, T.w, T.h)
+	local track, knob = {}, K.Solid(b, "OVERLAY", WHITE)
+	for i = 1, 2 do
+		track[i] = K.Put(K.Solid(b, "ARTWORK", OC.off), b, i == 1 and 0 or T.w - T.h, 0, T.h, T.h)
+		K.Round(track[i], b)
 	end
-	parts[3] = solid(sw, "ARTWORK", OC.trackOff)
-	parts[3]:SetPoint("TOPLEFT", U(P.h / 2), 0)
-	parts[3]:SetPoint("BOTTOMRIGHT", -U(P.h / 2), 0)
-	local knob = solid(sw, "OVERLAY", WHITE)
-	knob:SetSize(U(P.h - 2 * P.inset), U(P.h - 2 * P.inset))
-	K.Round(knob, sw)
-	function sw:SetOn(on)
-		local c = on and OC.trackOn or OC.trackOff
-		for _, t in ipairs(parts) do
-			t:SetColorTexture(c[1], c[2], c[3], 1)
-		end
+	track[3] = K.Put(K.Solid(b, "ARTWORK", OC.off), b, T.h / 2, 0, T.w - T.h, T.h)
+	knob:SetSize(P(T.h - 2 * T.inset), P(T.h - 2 * T.inset))
+	K.Round(knob, b)
+	b:SetScript("OnClick", function()
+		K.Pick(spec, not K.Value(spec))
+	end)
+	K.PassHover(r, b)
+	function b:Refresh()
+		local v = K.Value(spec) and true or false
+		self.on = v
+		K.Recolor(track, v and OC.fill or OC.off, 1)
+		K.Recolor({ knob }, v and WHITE or OC.knobOff, 1)
 		knob:ClearAllPoints()
-		knob:SetPoint(on and "RIGHT" or "LEFT", on and -U(P.inset) or U(P.inset), 0)
-		local k = on and WHITE or OC.knobOff
-		knob:SetColorTexture(k[1], k[2], k[3], 1)
+		knob:SetPoint(v and "RIGHT" or "LEFT", v and -P(T.inset) or P(T.inset), 0)
 	end
-	return sw
+	r.sw = b
+	return K.Add(b, spec)
 end
 
-local function toggle(page, spec)
-	local r = K.Row(page, spec, K.RowH(spec))
-	K.Labels(page, r, spec, O.row.toggle)
-	local sw = K.Pill(r, O.pill)
-	sw:SetPoint("RIGHT", -U(O.row.padX), 0)
-	K.PassHover(r, sw)
-	local function flip()
-		spec.set(not spec.get())
-		K.Refresh()
+----------------------------------------
+-- The slider: a track that takes a click or a drag, the value in a box
+----------------------------------------
+-- track: how wide it is; box: how wide its value's; gap between. spec: min, max, step and show(v), its value in words.
+function K.Slider(r, spec, right, mid, track, box, gap)
+	local S = O.slider
+	local val = K.Frame("Frame", r, right - box, mid - S.boxH / 2, box, S.boxH)
+	K.Fill(val, OC.value, 1)
+	K.Edge(val, WHITE, A.value)
+	local words = K.Text(val, O.font.value, "", nil, nil, WHITE, A.text)
+	local b = K.Frame("Button", r, right - box - gap - track, mid - S.h / 2, track, S.h)
+	local y = math.floor(S.h / 2 - S.line / 2)
+	K.Put(K.Solid(b, "BACKGROUND", WHITE, A.track), b, 0, y, track, S.line)
+	local full = K.Solid(b, "BORDER", OC.fill)
+	K.Put(full, b, 0, y, 1, S.line)
+	local ring, knob = K.Solid(b, "OVERLAY", OC.ring, 1, 1), K.Solid(b, "OVERLAY", WHITE, 1, 2)
+	ring:SetSize(P(S.knob), P(S.knob))
+	knob:SetSize(P(S.knob - 2 * S.ring), P(S.knob - 2 * S.ring))
+	knob:SetPoint("CENTER", ring)
+	K.Round(ring, b)
+	K.Round(knob, b)
+	local function set(v)
+		v = max(spec.min, min(spec.max, math.floor((v - spec.min) / spec.step + 0.5) * spec.step + spec.min))
+		if v ~= K.Value(spec) then
+			K.Pick(spec, v)
+		end
 	end
-	sw:SetScript("OnClick", flip)
-	r:SetScript("OnClick", flip)
-	r.sw = sw
-	function r:Refresh()
-		sw:SetOn(spec.get() and true or false)
+	-- The drag measures the pointer against the track's place on screen at the press: Scale moves this window as it goes,
+	-- and the track read afresh each frame fed that back into the value.
+	local from
+	local function follow()
+		set(spec.min + (GetCursorPosition() - from.x) / from.w * (spec.max - spec.min))
 	end
-	return r
+	local function stop(self)
+		from, K.held = nil, nil
+		self:SetScript("OnUpdate", nil)
+		if r.Leave then
+			r.Leave()
+		end
+	end
+	local drag = ns.Guard("settings slider", follow, stop) -- an error ends the drag
+	b:SetScript("OnMouseDown", function(self)
+		local x, w, es = self:GetLeft(), self:GetWidth(), self:GetEffectiveScale()
+		if not (x and w and w > 0) then
+			return
+		end
+		from, K.held = { x = x * es, w = w * es }, true
+		self:SetScript("OnUpdate", drag) -- before the first value: one that hides the track ends the drag
+		drag(self, 0)
+	end)
+	b:SetScript("OnMouseUp", stop)
+	b:SetScript("OnHide", stop)
+	b:EnableMouseWheel(true)
+	b:SetScript("OnMouseWheel", function(_, d)
+		set(K.Value(spec) + d * spec.step)
+	end)
+	K.PassHover(r, b)
+	function b:Refresh()
+		local v = K.Value(spec)
+		local at = track * (v - spec.min) / (spec.max - spec.min)
+		self.value, self.words = v, words
+		words:SetText(spec.show and spec.show(v) or tostring(v))
+		full:SetShown(at > 0)
+		full:SetWidth(P(max(at, 1)))
+		ring:SetPoint("CENTER", self, "TOPLEFT", P(at), -P(S.h / 2))
+	end
+	r.track = r.track or b
+	return K.Add(b, spec)
 end
 
-local function stepButton(r, dir, onClick)
-	local S = O.slider.step
-	local b = CreateFrame("Button", nil, r)
-	b:SetSize(U(S.w), U(S.h))
-	solid(b, "BACKGROUND", BLACK, A.stepFill):SetAllPoints()
-	local edges = K.Outline(b, WHITE, A.stepEdge)
-	local arrow = b:CreateTexture(nil, "ARTWORK")
-	arrow:SetSize(U(S.arrow), U(S.arrow))
-	arrow:SetPoint("CENTER")
-	ns.Atlas(arrow, ARROW, ARROW_FILE)
-	if dir < 0 then
-		arrow:SetTexCoord(1, 0, 0, 1)
+----------------------------------------
+-- A choice of words, side by side; the picked one lit
+----------------------------------------
+-- widths: each part's, or one for all; a part grows for words that need more. right: its right edge (or, with `left`, where it
+-- starts). Pointing at one shows it on the log, and the setting's note says what it means (the choice's third word).
+function K.Choice(r, spec, right, mid, widths, h, left)
+	local G = O.seg
+	h = h or G.h
+	local f = CreateFrame("Frame", nil, r)
+	local segs, x = {}, 0
+	local function says(words)
+		if r.note then
+			r.note:SetText(words or spec.note)
+			K.Ink(r.note, WHITE, words and A.mid or A.note)
+		end
 	end
-	arrow:SetVertexColor(1, 1, 1, OC.note)
+	for i, opt in ipairs(spec.o) do
+		local b = CreateFrame("Button", nil, f)
+		b.value, b.text = opt[1], opt[2]
+		b.fill = K.Fill(b, OC.accent, A.on)
+		K.Fill(b, OC.accent, A.hot, "HIGHLIGHT")
+		b.label = K.Text(b, O.font.seg, opt[2])
+		local w = max(type(widths) == "table" and widths[i] or widths, math.ceil(K.WordsW(b.label)) + 12)
+		K.Put(b, f, x, 0, w, h)
+		if i > 1 then
+			K.Put(K.Solid(b, "ARTWORK", WHITE, A.div), b, 0, 0, G.line, h)
+		end
+		b:SetScript("OnEnter", function(self)
+			K.Point("try", K.TryOf(spec, self.value)) -- as things are now: a side of the map follows the list's
+			says(opt[3])
+		end)
+		b:SetScript("OnLeave", function()
+			K.Point("try", nil)
+			says(nil)
+		end)
+		b:SetScript("OnClick", function(self)
+			K.Pick(spec, self.value)
+		end)
+		K.PassHover(r, b)
+		segs[i], x = b, x + w
+	end
+	K.Put(f, r, left and right or right - x, mid - h / 2, x, h)
+	K.Edge(f, WHITE, A.edge)
+	f.segs, f.w, r.segs = segs, x, segs
+	function f:Refresh()
+		local v = K.Value(spec)
+		for _, b in ipairs(segs) do
+			local on = b.value == v
+			b.on = on
+			b.fill:SetShown(on)
+			K.Ink(b.label, on and OC.accent or WHITE, on and 1 or A.seg)
+		end
+	end
+	return K.Add(f, spec)
+end
+
+----------------------------------------
+-- A button
+----------------------------------------
+-- main: in the accent's colour (Done).
+function K.Button(parent, text, x, y, w, h, main, size, a, click)
+	local b = K.Frame("Button", parent, x, y, w, h)
+	local c = main and OC.accent or WHITE
+	b.fill = K.Fill(b, OC.btn, 1)
+	b.edges = K.Edge(b, c, main and A.done or A.btn)
+	b.text = K.Text(b, size, text, nil, nil, c, main and 1 or a)
 	b:SetScript("OnEnter", function()
-		arrow:SetVertexColor(1, 1, 1, OC.text)
-		K.Recolor(edges, OC.accent, A.stepHot)
+		K.Recolor({ b.fill }, OC.btnHot, 1)
 	end)
 	b:SetScript("OnLeave", function()
-		arrow:SetVertexColor(1, 1, 1, OC.note)
-		K.Recolor(edges, WHITE, A.stepEdge)
+		K.Recolor({ b.fill }, OC.btn, 1)
 	end)
-	b:SetScript("OnClick", onClick)
-	K.PassHover(r, b)
+	b:SetScript("OnClick", click)
 	return b
 end
 
--- A slider: the step buttons either side of the track, the value box at the end. The track takes a click or a drag.
-local function slider(page, spec)
-	local S = O.slider
-	local r = K.Row(page, spec, K.RowH(spec))
-	K.Labels(page, r, spec, O.row.label)
-	local box = CreateFrame("Frame", nil, r)
-	box:SetSize(U(S.box.w), U(S.box.h))
-	box:SetPoint("RIGHT", -U(O.row.padX), 0)
-	solid(box, "BACKGROUND", OC.valBox, A.valFill):SetAllPoints()
-	K.Outline(box, WHITE, A.valEdge)
-	local value = K.Text(box, O.font.val, OC.text)
-	value:SetPoint("CENTER")
-	value:SetJustifyH("CENTER")
-	local function set(v)
-		if v ~= spec.get() then
-			spec.set(v)
-			K.Refresh()
+----------------------------------------
+-- A picture tile: its picture is the caller's (b.pic, cut to it); the edge says it is picked, or under the pointer
+----------------------------------------
+-- edge: how strong its line is at rest. spec: as a choice's; `v` the one it stands for; tip: its name.
+function K.Tile(parent, spec, v, tip, x, y, w, h, edge)
+	local T = O.tile
+	local b = K.Frame("Button", parent, x, y, w, h)
+	b.value, b.try = v, K.TryOf(spec, v)
+	b.pic = K.Frame("Frame", b, 0, 0, w, h)
+	b.pic:SetClipsChildren(true)
+	local line = CreateFrame("Frame", nil, b)
+	line:SetAllPoints()
+	line.raise = 20 -- over its picture
+	line:SetFrameLevel(b:GetFrameLevel() + 20)
+	b.edges = K.Edge(line, WHITE, edge or A.tile, T.edge, T.edge, "OVERLAY")
+	function b.Dress()
+		local on = b.on or false
+		if b.dressed ~= on then
+			b.dressed = on
+			K.SizeEdge(b.edges, line, on and T.on or T.edge, on and T.on or T.edge)
 		end
+		K.Recolor(b.edges, (on or b.hot) and OC.accent or WHITE, on and 1 or b.hot and A.tileHot or edge or A.tile)
 	end
-	local more = stepButton(r, 1, function()
-		set(math.min(spec.max, spec.get() + spec.step))
-	end)
-	more:SetPoint("RIGHT", box, "LEFT", -U(S.gap), 0)
-	local track = CreateFrame("Button", nil, r)
-	track:SetSize(U(S.track), U(S.h))
-	track:SetPoint("RIGHT", more, "LEFT", -U(S.gap), 0)
-	local line = solid(track, "BACKGROUND", WHITE, A.track)
-	line:SetPoint("LEFT")
-	line:SetPoint("RIGHT")
-	line:SetHeight(U(S.line))
-	local filled = solid(track, "BORDER", OC.accent, A.filled)
-	filled:SetPoint("LEFT")
-	filled:SetHeight(U(S.line))
-	local ring = solid(track, "OVERLAY", OC.accent, A.ring, 1)
-	ring:SetSize(U(S.ring), U(S.ring))
-	K.Round(ring, track)
-	local knob = solid(track, "OVERLAY", WHITE, 1, 2)
-	knob:SetSize(U(S.knob), U(S.knob))
-	knob:SetPoint("CENTER", ring)
-	K.Round(knob, track)
-	-- The drag measures the pointer against the track's place on screen at the press (pixels): Scale rescales and
-	-- moves this window as it goes, and the track read afresh each frame fed that back into the value.
-	local from
-	local function fromCursor()
-		local share = math.max(0, math.min(1, (GetCursorPosition() - from.x) / from.w))
-		set(spec.min + share * (spec.max - spec.min)) -- the setter snaps it to the step
-	end
-	local function stop(self)
-		from = nil
-		self:SetScript("OnUpdate", nil)
-	end
-	local dragStep = ns.Guard("settings slider", fromCursor, stop) -- an error ends the drag (ST1)
-	track:SetScript("OnMouseDown", function(self)
-		local left, w, es = self:GetLeft(), self:GetWidth(), self:GetEffectiveScale()
-		if not (left and w and w > 0) then
-			return
+	b:SetScript("OnEnter", function(self)
+		self.hot = true
+		self.Dress()
+		K.Point("try", self.try)
+		if tip then
+			K.Tip(self, tip)
 		end
-		from = { x = left * es, w = w * es }
-		-- the drag's handler before the first value: a value that hides the track stops the drag (stop clears both)
-		self:SetScript("OnUpdate", dragStep)
-		dragStep(self, 0)
 	end)
-	track:SetScript("OnMouseUp", stop)
-	track:SetScript("OnHide", stop)
-	K.PassHover(r, track)
-	local less = stepButton(r, -1, function()
-		set(math.max(spec.min, spec.get() - spec.step))
+	b:SetScript("OnLeave", function(self)
+		self.hot = nil
+		self.Dress()
+		K.Point("try", nil)
+		GameTooltip_Hide()
 	end)
-	less:SetPoint("RIGHT", track, "LEFT", -U(S.gap), 0)
-	r.less, r.more, r.track = less, more, track
-	function r:Refresh()
-		local v = spec.get()
-		local share = (v - spec.min) / (spec.max - spec.min)
-		value:SetText(v .. (spec.unit or ""))
-		filled:SetWidth(math.max(U(1), U(S.track * share)))
-		ring:ClearAllPoints()
-		ring:SetPoint("CENTER", track, "LEFT", U(S.track * share), 0)
-	end
-	return r
+	b:SetScript("OnClick", function()
+		K.Pick(spec, v)
+	end)
+	return b
 end
 
--- Choice buttons, all one width (the widest word's, `seg.min` at least). A choice in spec.qo needs Questie: greyed
--- without it, and the shown pick falls back to Blizzard's ("bz").
-local function choice(page, spec)
-	local G = O.seg
-	local r = K.Row(page, spec, K.RowH(spec))
-	local holder = CreateFrame("Frame", nil, r)
-	local segs, w = {}, G.min
-	local needQ = {}
-	for _, key in ipairs(spec.qo or {}) do
-		needQ[key] = true
+-- A row of them as one control: which is picked, and each one's picture as things are now (b.Draw).
+function K.Tiles(r, spec, list)
+	local g = CreateFrame("Frame", nil, r)
+	g:SetSize(1, 1)
+	g:SetPoint("TOPLEFT")
+	g.tiles, r.tiles = list, list
+	for _, b in ipairs(list) do
+		K.PassHover(r, b)
 	end
-	for i, opt in ipairs(spec.o) do
-		local s = CreateFrame("Button", nil, holder)
-		s.fill = solid(s, "BACKGROUND", OC.accent, A.segFill)
-		s.fill:SetAllPoints()
-		solid(s, "HIGHLIGHT", WHITE, A.segHover):SetAllPoints()
-		s.label = K.Text(s, O.font.seg, OC.note)
-		s.label:SetPoint("CENTER")
-		s.label:SetJustifyH("CENTER")
-		s.label:SetText(opt[2])
-		w = math.max(w, s.label:GetStringWidth() / L.k + 2 * G.pad)
-		if i > 1 then
-			local div = solid(s, "BORDER", WHITE, A.segDiv)
-			div:SetPoint("TOPLEFT")
-			div:SetPoint("BOTTOMLEFT")
-			div:SetWidth(U(1))
-		end
-		s.value, s.needQ = opt[1], needQ[opt[1]]
-		s:SetScript("OnClick", function(self)
-			if self.na then
-				return
+	function g:Refresh()
+		local v = K.Value(spec)
+		for _, b in ipairs(list) do
+			b.on = b.value == v
+			b.Dress()
+			if b.Draw then
+				b.Draw()
 			end
-			spec.set(self.value)
-			K.Refresh()
-		end)
-		s:HookScript("OnEnter", function(self)
-			if self.na then
-				K.Tip(self, spec.needs)
-			end
-		end)
-		s:HookScript("OnLeave", GameTooltip_Hide)
-		K.PassHover(r, s)
-		segs[i] = s
-	end
-	w = math.ceil(w)
-	holder:SetSize(U(w * #segs), U(G.h))
-	holder:SetPoint("RIGHT", -U(O.row.padX), 0)
-	K.Outline(holder, WHITE, A.seg)
-	for i, s in ipairs(segs) do
-		s:SetSize(U(w), U(G.h))
-		s:SetPoint("LEFT", U((i - 1) * w), 0)
-	end
-	K.Labels(page, r, spec, math.min(O.row.label, K.pageW - 2 * O.row.padX - w * #segs - G.pad))
-	r.segs = segs
-	function r:Refresh()
-		local q = ns.Questie.Loaded()
-		local v = spec.get()
-		if needQ[v] and not q then
-			v = "bz"
-		end
-		for _, s in ipairs(segs) do
-			local on = s.value == v
-			s.na = s.needQ and not q
-			s:SetAlpha(s.na and A.off or 1)
-			s.fill:SetShown(on)
-			local c = on and OC.accent or WHITE
-			s.label:SetTextColor(c[1], c[2], c[3], on and 1 or OC.note)
 		end
 	end
-	return r
+	return K.Add(g, spec)
 end
-
--- A boxed note: small labels and paragraphs. notice: the page-wide notice (an accent edge, brighter words).
-function K.Inset(page, spec)
-	local I = O.inset
-	local box = CreateFrame("Frame", nil, page)
-	box:SetPoint("TOPLEFT", 0, -U(page.y))
-	box:SetWidth(U(K.pageW))
-	solid(box, "BACKGROUND", BLACK, A.insetFill):SetAllPoints()
-	K.Outline(box, WHITE, spec.notice and A.noticeLine or A.list)
-	if spec.notice then
-		local edge = solid(box, "ARTWORK", OC.accent, A.noticeEdge)
-		edge:SetPoint("TOPLEFT")
-		edge:SetPoint("BOTTOMLEFT")
-		edge:SetWidth(U(I.edge))
-	end
-	local y = I.padT
-	for _, part in ipairs(spec.parts) do
-		if part[1] == "label" then
-			local label = K.Text(box, O.font.small, OC.label)
-			label:SetPoint("TOPLEFT", U(I.padX), -U(y))
-			label:SetText(part[2]:upper())
-			y = y + I.label
-		else
-			local line = K.Text(box, O.font.inset, spec.notice and A.noticeText or A.insetText, nil, true)
-			line:SetWidth(U(K.pageW - 2 * I.padX))
-			line:SetPoint("TOPLEFT", U(I.padX), -U(y))
-			line:SetText(part[2])
-			y = y + K.UnitsH(line) + I.line
-		end
-	end
-	box:SetHeight(U(y + I.padB))
-	page.y = page.y + y + I.padB
-	page.list = nil
-end
-
-K.BUILD = { toggle = toggle, slider = slider, choice = choice }

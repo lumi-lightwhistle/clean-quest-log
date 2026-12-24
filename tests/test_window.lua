@@ -35,6 +35,23 @@ T.test("the title's X shuts the window, the docked map and the settings window w
 	T.eq(F.options:IsShown(), false, "the settings window shut")
 end)
 
+T.test("the title bar's four: dark boxes with a gold icon (round 68), none of the art their button came with", function()
+	T.MockLog()
+	local ns = T.Load({})
+	ns.Show()
+	for _, b in ipairs({ ns.F.cog, ns.F.lock, ns.F.maxBtn, ns.F.close }) do
+		T.ok(b.well and b.glyph, "a box and its icon")
+		T.near(b:GetWidth(), ns.U(ns.Layout.cog.w), 1e-6)
+	end
+	local b = CreateFrame("Button", nil, ns.frame) -- as Blizzard's close button is, red
+	local red = b:CreateTexture()
+	function b:GetNormalTexture()
+		return red
+	end
+	ns.HeadBox.TitleArt(b, "GlyphClose", 9)
+	T.eq(red:GetAlpha(), 0, "its red clear")
+end)
+
 T.test("the lock: a click unlocks (the open padlock, its tip), a second locks; shut and opened again: locked", function()
 	local ns = open()
 	local F = ns.F
@@ -59,10 +76,9 @@ T.test("the lock: a click unlocks (the open padlock, its tip), a second locks; s
 end)
 
 T.test("unlocked, the title drags the window and the place is kept, after a reload too; locked or lower: no drag", function()
-	UIParent._w, UIParent._h = 2133.33, 1200 -- the user's screen in UI units: room for the settings beside the log
+	UIParent._w, UIParent._h = 2133.33, 1200 -- the user's screen in UI units
 	local ns = open()
 	local F, f = ns.F, ns.frame
-	ns.ToggleOptions()
 	pointAt(ns, 5, 100) -- in the title strip
 	WOW.RunScript(F.face, "OnMouseDown", "LeftButton")
 	T.eq(rawget(f._calls or {}, "StartMoving"), nil, "locked: no drag")
@@ -84,9 +100,6 @@ T.test("unlocked, the title drags the window and the place is kept, after a relo
 		top = top * select(2, GetPhysicalScreenSize()) / 1200
 		T.near(top - math.floor(top + 0.5), 0, 1e-3, "the chain's bar on whole pixels of the screen there too " .. i)
 	end
-	local _, _, r = WOW.AbsRect(f)
-	local ol = WOW.AbsRect(F.options)
-	T.near(ol - r, 6, 1e-3, "the settings window docks again, 6 right of the window's new place")
 	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 300, 1100)
 	WOW.RunScript(F.face, "OnMouseUp", "LeftButton")
 	T.eq(ns.db.point[3], 200, "a mouse up with no drag saves nothing")
@@ -108,7 +121,7 @@ end
 T.test("warm-up: shut, Questie ready: the window drawn once within a second; the first open makes nothing new", function()
 	T.MockLog()
 	T.FakeQuestie()
-	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	local ns = T.Load({ db = { schema = 3, sortGroups = "game" }, cdb = { selected = 6184, drawerWant = true } })
 	local draws = countDraws(ns)
 	WOW.Advance(0.9)
 	T.eq(draws[1], 0, "not yet: it looks once a second")

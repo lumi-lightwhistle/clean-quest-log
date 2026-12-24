@@ -44,3 +44,10 @@ ns.ReadyIcon       2026-12-23  round 61: "Complete" after the level replaces "? 
 ns.Toast           2026-12-23  the user wants no toast; the messages go to the chat log (docs/decisions/app.md)
 ns.BuildToast      2026-12-23  as above
 ns.lastToast       2026-12-23  as above
+ns.IDEAS           2026-12-23  round 66: the settings made fewer, the last idea (Drop cap) always on (docs/decisions/settings.md)
+ns.IDEA_APPLY      2026-12-23  as above
+ns.Idea            2026-12-23  as above
+ns.SetIdea         2026-12-23  as above
+ns.SetFoot         2026-12-24  the user had the list's footer removed (docs/decisions/panel-texture.md)
+Logic.TEX_FOOTS    2026-12-24  as above
+Logic.FootTones    2026-12-24  as above

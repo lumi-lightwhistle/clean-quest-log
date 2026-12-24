@@ -1,151 +1,154 @@
--- Clean Quest Log: what each page of the settings window holds, word for word from the approved mock (15 Dec 2026,
--- CQL-session-prompts/37-settings-window/site/data.js). A page: name, note (beside its title), group (the side column's
--- "Window" or "Parts"), groups of { t = section label, side = its right-hand note, rows }. A row: kind (toggle,
--- slider, choice, inset), label, note, light (the part of the log it lights, ns.OptionsLight), get / set (the setting's
--- own, Settings/), and when it only matters in some state, gate (a function) or questie, with needs (the tooltip).
--- Ported from Clean Quest Tracker 0.10.1; tools/cqt_drift.py compares the two.
+-- Clean Quest Log: the settings window's pages in their order (round 66, 23 Dec 2026, docs/decisions/settings.md): name, note
+-- (beside its title), tries (its choices show on the log when pointed at: the window's foot says so), low (at the map's foot,
+-- for the pages about the map), shows (what the log shows beside it, a view of OptionsShow.lua's) and build(page), called on
+-- its first visit. General, Quest page, Quest chain and Map are here; Theme: PageTheme.lua; Quest list: PageList.lua.
+-- The words (the user's go, 23 Dec 2026): a label names its thing, never "it"; a switch says what it does; one name for a
+-- thing, the log's own; a choice's third word is what the note says while it is pointed at.
 local _, ns = ...
+local L, C = ns.Layout, ns.C
+local O, A = L.opt, C.optA
 local K = ns.Opt
+local WHITE = C.white
+local EDGE = O.wide - O.pad -- the controls' right edge in a boxed list
+
+local function percent(v)
+	return v .. "%"
+end
 
 ----------------------------------------
--- Getting and setting
+-- A boxed list under its name: rows `h` high, each { spec, control(r, spec, mid) }
 ----------------------------------------
--- An idea (Settings/Ideas.lua) as a switch.
-local function idea(key)
-	return function()
-		return ns.Idea(key)
-	end, function(on)
-		ns.SetIdea(key, on)
+local function group(page, name, y, h, rows)
+	K.Cap(page, name, y, 42)
+	local box = K.Box(page, O.x, y + 42, O.wide, #rows * h)
+	for i, row in ipairs(rows) do
+		row[2](K.Row(box, row[1], (i - 1) * h, O.wide, h, i % 2 == 0), row[1], h / 2)
 	end
 end
 
--- A row: the spec with its get and set filled in.
-local function with(spec, get, set)
-	spec.get, spec.set = get, set
-	return spec
+local function toggle(r, spec, mid)
+	K.Toggle(r, spec, EDGE, mid)
 end
 
+local function slider(r, spec, mid)
+	local n = ns.NUMS[spec.field]
+	spec.min, spec.max, spec.step, spec.show = n.min, n.max, n.step, percent
+	K.Slider(r, spec, EDGE, mid, 190, 80, O.slider.gap)
+end
+
+local function choice(widths)
+	return function(r, spec, mid)
+		K.Choice(r, spec, EDGE, mid, widths)
+	end
+end
+
+local function general(page)
+	group(page, "Layout", 80, 80, {
+		{ { field = "mapSide", label = "Quest list side", note = "Which side of the map your quest list is on", click = true,
+			o = { { "left", "Left" }, { "right", "Right" } } }, choice(118) },
+		{ { field = "scale", label = "Window scale", note = "Makes the window and its text bigger or smaller" }, slider },
+		{ { field = "xpShow", label = "Show XP bar", note = "Along the bottom of the window" }, toggle },
+		{ { field = "swapMotion", label = "Quest page animation", note = "How a quest's page opens and closes", click = true,
+			o = { { "instant", "None" }, { "fade", "Fade" }, { "slide", "Slide" } } }, choice({ 110, 96, 96 }) },
+	})
+	group(page, "Sounds", 448, 74, {
+		{ { field = "soundWindow", label = "Opening and closing the log" }, toggle },
+		{ { field = "soundFocus", label = "Clicks and page turns" }, toggle },
+	})
+end
+
+----------------------------------------
+-- Needing Questie
+----------------------------------------
 local QUESTIE = "Load Questie to use this"
+
+local function questPage(page)
+	group(page, "Rewards", 80, 80, {
+		{ { field = "chooseStrong", label = "Reward choice box", note = "The box around \"Choose 1 of 2\"", name = "Strength" }, slider },
+		{ { field = "repMedal", label = "Show reputation medallion", note = "Reputation you'll earn, beside the XP and coins",
+			gate = ns.Questie.Loaded, needs = QUESTIE }, toggle },
+	})
+end
+
+----------------------------------------
+-- The low strip: each setting's name over its control, its note under it
+----------------------------------------
+-- From x; widths: a choice's parts (none: a switch).
+local function column(page, x, spec, widths)
+	local r = CreateFrame("Frame", nil, page)
+	r:SetAllPoints()
+	r.spec = spec
+	r.label = K.Text(r, O.font.words, spec.label, x, O.low.title, WHITE, A.mid)
+	r.note = K.Text(r, O.font.note, spec.note, x, O.low.note, WHITE, A.note)
+	local mid = O.low.y + O.seg.h / 2
+	if widths then
+		K.Choice(r, spec, x, mid, widths, nil, true)
+	else
+		K.Toggle(r, spec, x + O.toggle.w, mid)
+	end
+	return r
+end
+
+-- The chain's place as a side of the map: what is saved is near the list or far from it.
+local function sideOf(v)
+	return v == "tab" and v or (v == "near") == (ns.MapSide() == "left") and "left" or "right"
+end
+
+local function placeAt(side)
+	return { mapChain = side == "tab" and side or side == ns.MapSide() and "near" or "far" }
+end
+
+local function chain(page)
+	-- pointed at, a choice shows on the chain, opened for it if Auto-open is off
+	local function pick(field, label, note, o)
+		return { field = field, label = label, note = note, o = o, also = { autoChain = true }, gate = ns.Questie.Loaded,
+			needs = QUESTIE }
+	end
+	column(page, 26, { field = "autoChain", label = "Auto-open chains", note = "When you open a quest", gate = ns.Questie.Loaded,
+		needs = QUESTIE })
+	local place = pick("mapChain", "Chain position", "Side of the map, or a quest page tab",
+		{ { "left", "Left side", "Over the map's left side" }, { "right", "Right side", "Over the map's right side" },
+			{ "tab", "In a tab", "In a tab on the quest page, off the map" } })
+	place.get = function()
+		return sideOf(ns.KeptSetting("mapChain"))
+	end
+	place.values = placeAt
+	column(page, 270, place, { 119, 133, 103 })
+	column(page, 668, pick("chainLine", "Step details", "Under a step's name",
+		{ { "todo", "Objective", "What to do on that step" }, { "where", "Zone", "Where the step happens" } }), { 131, 83 })
+	column(page, 925, pick("chainRows", "Steps with details", "Which steps show that line",
+		{ { "mine", "Current", "Your step, and one you click" }, { "open", "Unfinished", "Your step and every one after it" },
+			{ "all", "All", "Finished steps too" } }), { 107, 142, 56 })
+	local none = K.Text(page, O.font.note, "None of your quests are part of a chain", 0, 0, WHITE, A.note)
+	none:ClearAllPoints()
+	none:SetPoint("RIGHT", page, "TOPLEFT", K.P(1088), -K.P(O.low.title))
+	page.none = none
+	K.Add(page, { label = "None" })
+	function page:Refresh()
+		none:SetShown(ns.Questie.Loaded() and not select(2, K.Showing()))
+	end
+end
+
+local function map(page)
+	column(page, 26, { label = "Quest icons and areas", note = "Questie marks every objective, Blizzard only some",
+		get = ns.MapIcons.Shown, set = ns.MapIcons.Pick, o = {
+			{ "questie", "Questie", "Questie's only, on for all your characters" },
+			{ "bz", "Blizzard", "The game's only. Questie's go off on all characters" },
+			{ "both", "Both", "Both. Questie's go on for all your characters" } },
+		gate = ns.Questie.Loaded, needs = QUESTIE .. ". Without it, the game's own icons show" }, { 120, 120, 90 })
+	column(page, 560, { field = "dimOthers", label = "Dim other quests", note = "On the map, while you have a quest open",
+		gate = ns.Questie.CanDim, needs = "Needs Questie 12: other versions' icons can't be dimmed" })
+end
 
 ----------------------------------------
 -- The pages
 ----------------------------------------
 ns.OPTION_PAGES = {
-	{ name = "General", note = "The window's side and size", group = "window", groups = {
-		{ t = "Layout", rows = {
-			with({ kind = "choice", label = "List side", note = "Which side of the map your quests sit on", light = "frame",
-				o = { { "left", "Left" }, { "right", "Right" } } }, ns.MapSide, ns.SetMapSide),
-			with({ kind = "slider", label = "Scale", note = "The whole window, text and all", light = "frame",
-				min = 80, max = 120, step = 5, unit = "%" }, ns.Scale, ns.SetScale),
-		} },
-	} },
-	K.ColoursPage(), -- UI/Options/OptionsColours.lua
-	K.TexturesPage(), -- UI/Options/OptionsTextures.lua
-	{ name = "Animation", note = "Motion in the window", group = "window", groups = {
-		{ t = "Opening a quest", rows = {
-			with({ kind = "choice", label = "Opening and going back",
-				note = "How a quest's page comes in and goes back, and how rows react to a click", light = "panel",
-				o = { { "instant", "None" }, { "fade", "Fade" }, { "slide", "Slide" } } }, ns.SwapMotion, ns.SetSwapMotion),
-		} },
-	} },
-	{ name = "Sounds", note = "What you hear", group = "window", groups = {
-		{ t = "Plays a sound for", rows = {
-			with({ kind = "toggle", label = "Opening and closing the log", note = "The game's own quest log sounds",
-				light = "frame" }, ns.SoundWindow, ns.SetSoundWindow),
-			with({ kind = "toggle", label = "Focusing and tracking", note = "A click from a quest's icon or tick box",
-				light = "list" }, ns.SoundFocus, ns.SetSoundFocus),
-			with({ kind = "toggle", label = "Page turn", note = "A book sound as a quest opens and as you go back",
-				light = "panel", gate = function()
-					return ns.SwapMotion() ~= "instant"
-				end, needs = "Set Opening and going back (Animation) to Fade or Slide to use this" }, ns.SwapSound,
-				ns.SetSwapSound),
-		} },
-	} },
-	{ name = "Map", note = "The game's world map, beside your quests", group = "parts", groups = {
-		{ t = "Quest icons", rows = {
-			-- UI/Options/OptionsMapIcons.lua: the account's pick and "Choose again" (the first-open question's cards)
-			{ kind = "icons", label = "Quest icons on the map",
-				note = "Questie's, the game's or both", light = "map",
-				questie = true, needs = QUESTIE .. ". Without it, the game's own icons show" },
-			-- UI/Frame/MapDim.lua; the user, 17 Dec 2026: on by default
-			with({ kind = "toggle", label = "Dim other quests' icons",
-				note = "While a quest is open, other quests' Questie icons show faint", light = "map", questie = true,
-				gate = ns.Questie.CanDim, needs = "Needs Questie 12: other versions' icons can't be dimmed" },
-				ns.DimOthers, ns.SetDimOthers),
-		} },
-		{ t = "Quest areas", rows = {
-			with({ kind = "choice", label = "Show quest areas with",
-				note = "Questie glows on its spawn points; Blizzard shades the area, where the game has one", light = "map",
-				o = { { "questie", "Questie" }, { "bz", "Blizzard" }, { "both", "Both" } }, qo = { "questie", "both" },
-				questie = true, needs = QUESTIE .. ". Without it, the game's own areas show" }, ns.MapAreas, ns.SetMapAreas),
-		} },
-		{ t = "", rows = {
-			{ kind = "inset", parts = { { "label", "Zoom" }, { "text", "The map is the game's own, so it opens on the "
-				.. "quest's whole zone: add-ons can't zoom it for you. The mouse wheel zooms it as usual." } } },
-		} },
-	} },
-	{ name = "Quest list", note = "Your quests, by zone", group = "parts", groups = {
-		{ t = "Rows", rows = {
-			with({ kind = "slider", label = "Quest spacing", note = "Room between one row and the next", light = "list",
-				min = 0, max = 6, step = 1 }, ns.ListGap, ns.SetListGap),
-		} },
-		{ t = "Order", rows = {
-			with({ kind = "toggle", label = "Show my current zone first",
-				note = "Where you are, not the map's zone. Moves as you travel", light = "list" }, ns.ZoneFirst, ns.SetZoneFirst),
-			with({ kind = "toggle", label = "Stickied at top", note = "Off: it scrolls away with the rest of the list",
-				light = "list", gate = function()
-					return ns.ZoneFirst()
-				end, needs = "Turn on Show my current zone first to use this" }, ns.ZoneHold, ns.SetZoneHold),
-			with({ kind = "choice", label = "Zones and dungeons", note = "Drag yours from the sort button",
-				light = "list", o = { { "game", "The game's order" }, { "mine", "My order" } } }, ns.SortGroups, ns.SetSortGroups),
-			with({ kind = "choice", label = "Quests in each zone", note = "By level", light = "list",
-				o = { { "easy", "Easiest first" }, { "hard", "Hardest first" } } }, ns.SortQuests, ns.SetSortQuests),
-			with({ kind = "choice", label = "Ready quests", note = "Where they go in each zone", light = "list",
-				o = { { "mixed", "Mixed in" }, { "top", "Top" }, { "bottom", "Bottom" } } }, ns.SortReady, ns.SetSortReady),
-		} },
-	} },
-	{ name = "Quest page", note = "The quest you picked", group = "parts", groups = {
-		{ t = "Look", rows = {
-			with({ kind = "toggle", label = "Drop cap", note = "A large first letter on the description", light = "page" },
-				idea("dropcap")),
-		} },
-		{ t = "Rewards", rows = {
-			with({ kind = "toggle", label = "Reputation medallion",
-				note = "The reputation a quest gives, each faction in its tooltip", light = "rewards", questie = true,
-				needs = QUESTIE }, ns.RepMedal, ns.SetRepMedal),
-		} },
-	} },
-	{ name = "XP bar", note = "Your level, along the window's foot", group = "parts", groups = {
-		{ t = "", rows = {
-			with({ kind = "toggle", label = "Show the XP bar",
-				note = "Off: the bar goes and the window closes up under the panes", light = "xp" }, ns.XPShow, ns.SetXPShow),
-			with({ kind = "choice", label = "Dividers", note = "Bronze posts across the bar, or thin lines over the fill",
-				light = "xp", o = { { "posts", "Bronze posts" }, { "lines", "Hairlines" } }, gate = ns.XPShow,
-				needs = "Turn on Show the XP bar to use this" }, ns.XPDividers, ns.SetXPDividers),
-		} },
-	} },
-	{ name = "Quest chain", note = "A quest's steps, first to last", group = "parts",
-		questieNote = "The quest chain needs Questie. Load Questie to use these.", groups = {
-		{ t = "Place", rows = {
-			with({ kind = "choice", label = "Where it opens",
-				note = "On the map by the list or on its far side, or as a tab on the quest page", light = "chain",
-				o = { { "near", "By the list" }, { "far", "Far side" }, { "tab", "Tab" } }, questie = true, needs = QUESTIE },
-				ns.MapChain, ns.SetMapChain),
-			-- also the tick box on the quest page's Back bar (UI/Frame/SwapBar.lua; the user, 17 Dec 2026)
-			with({ kind = "toggle", label = "Auto-open chains",
-				note = "Every quest you open that has a chain shows it, until you turn this off", light = "chain",
-				questie = true, needs = QUESTIE }, ns.AutoChain, ns.SetAutoChain),
-		} },
-		{ t = "Steps", rows = {
-			with({ kind = "choice", label = "Step detail", note = "Under a step: what to do, or where to go and who takes it in",
-				light = "chain", o = { { "todo", "What to do" }, { "where", "Where" } }, questie = true, needs = QUESTIE },
-				ns.ChainLine, ns.SetChainLine),
-			with({ kind = "choice", label = "Show it on",
-				note = "Your step and the one you pick, the unfinished ones, or every step", light = "chain",
-				o = { { "mine", "Your step" }, { "open", "Unfinished" }, { "all", "Every step" } }, questie = true,
-				needs = QUESTIE }, ns.ChainRows, ns.SetChainRows),
-			with({ kind = "toggle", label = "XP on each step", note = "Off gives the titles more room", light = "chain",
-				questie = true, needs = QUESTIE }, ns.ChainXP, ns.SetChainXP),
-		} },
-	} },
+	{ name = "General", note = "The window, its motion and its sounds", build = general },
+	{ name = "Theme", note = "Colours for the whole log", tries = true, build = K.ThemePage },
+	{ name = "Quest list", note = "Appearance, spacing and order", tries = true, shows = "list", build = K.ListPage },
+	{ name = "Quest page", note = "Shown on an example quest until you leave this page", shows = "example",
+		build = questPage },
+	{ name = "Quest chain", note = "A quest's steps", low = true, shows = "chain", build = chain },
+	{ name = "Map", note = "Quest icons", low = true, shows = "map", build = map },
 }

@@ -1,7 +1,6 @@
 -- textures (the textures round, docs/decisions/panel-texture.md): what each part of the window wears: the rules
--- (Core/TextureRules.lua, UI/List/HeadRules.lua), the drawing (UI/Frame/SurfaceArt.lua, FootArt.lua, BarArt.lua,
--- UI/List/HeadMap.lua, the choices' box in UI/Page/PageSlots.lua) and Settings > Textures (UI/Options/OptionsTextures.lua,
--- OptionsLogPlan.lua, OptionsTexture.lua).
+-- (Core/TextureRules.lua, UI/List/HeadRules.lua), the drawing (UI/Frame/SurfaceArt.lua, BarArt.lua,
+-- UI/List/HeadMap.lua, the choices' box in UI/Page/PageSlots.lua). Picked in Settings > Quest list and Quest page (options).
 local TOL = 1e-6
 local PANELS = { "list", "chain", "plate" }
 
@@ -92,57 +91,46 @@ end
 ----------------------------------------
 -- The picks
 ----------------------------------------
-local function choicesOf(Logic, part)
-	return ({ title = Logic.TEX_TITLES, path = Logic.TEX_PATHS, heads = Logic.TEX_HEADS, open = Logic.TEX_OPEN, listFoot = Logic.TEX_FOOTS,
-		chainFoot = Logic.TEX_FOOTS })[part] or Logic.TEX_LOOKS
-end
-
-T.test("everyone starts with the user's own picks of 23 Dec 2026, an odd save too; round 45's textures are dropped from a save", function()
-	for _, db in ipairs({ {}, { texList = "torn", texTitle = 3, footList = "stone", texListDark = "much", panelArt = "horde",
-		panelArtLevel = "clear", panelArtBlur = "lot", rewardArt = "web" } }) do
+T.test("everyone starts with the user's own picks of 24 Dec 2026, an odd save too; round 45's textures are dropped from a save", function()
+	for _, db in ipairs({ {}, { schema = 3, texList = "torn", texTitle = 3, texListDark = "much",
+		panelArt = "horde", panelArtLevel = "clear", panelArtBlur = "lot", rewardArt = "web" } }) do
 		local ns = open(db)
 		local got = {}
 		for part, f in pairs(ns.Logic.TEX_FIELDS) do
-			for _, what in ipairs({ "look", "strong", "dark", "finish", "shade" }) do
-				if f[what] then
-					got[#got + 1] = part .. " " .. what .. " " .. tostring(ns.Tex(part, what))
-				end
+			for what in pairs(f) do
+				got[#got + 1] = part .. " " .. what .. " " .. tostring(ns.Tex(part, what))
 			end
 		end
 		table.sort(got)
-		T.same(got, { "chain dark 20", "chain look coll", "chain strong 100", "chainFoot finish sunk", "chainFoot look none",
-			"chainFoot shade nat", "chainFoot strong 100", "choose strong 110", "heads look map", "heads strong 90",
-			"list dark 15", "list look book", "list strong 100", "listFoot finish sunk", "listFoot look roll",
-			"listFoot shade nat", "listFoot strong 40", "open dark 50", "open look faint", "open strong 100", "path dark 20", "path look sand", "path strong 100",
-			"plate dark 20", "plate look coll", "plate strong 100", "title dark 15", "title look sand", "title strong 100" })
-		for _, key in ipairs({ "panelArt", "panelArtLevel", "panelArtBlur", "rewardArt" }) do
+		T.same(got, { "choose strong 120", "heads look map", "heads strong 90", "list dark 65", "list look book",
+			"open dark 20", "open strong 100" })
+		for _, key in ipairs({ "panelArt", "panelArtLevel", "panelArtBlur", "rewardArt", "texTitle" }) do
 			T.eq(ns.db[key], nil, key .. " cleared")
 		end
 	end
 end)
 
+T.test("the rest is the same for everyone (round 66): Collections on the chain and the rewards' plate, whatever was saved", function()
+	local ns = open({ schema = 2, texChain = "book", texPlate = "smooth", texTitle = "now", texPath = "coll", footChain = "scroll" },
+		{ page = true, rewards = true, sel = 92069 })
+	local all = surfaces(ns)
+	T.eq(file(all.chain.tile) .. " " .. file(all.plate.tile), "TileCollections TileCollections")
+	T.eq(tostring(ns.F.titleArt.stone:GetTexture()):match("(%w+)$"), "TileSandstone")
+	T.same({ ns.Tex("chain", "dark"), ns.Tex("plate", "dark"), ns.Tex("title", "dark") }, { 15, 30, 30 })
+end)
+
 T.test("every choice a part offers is one it saves, and only those; every slider keeps to its ends", function()
 	local ns = open({})
 	local Logic = ns.Logic
-	local function saves(part, what, choices)
-		for _, c in ipairs(choices) do
-			ns.SetTex(part, what, c[1])
-			T.eq(ns.Tex(part, what), c[1], part .. " " .. what)
-		end
-		local was = ns.Tex(part, what)
-		ns.SetTex(part, what, "torn")
-		T.ok(ns.Tex(part, what) ~= "torn", part .. " " .. what .. ": was " .. was)
-	end
+	local CHOICES = { list = Logic.TEX_LOOKS, heads = Logic.TEX_HEADS }
 	for part, f in pairs(Logic.TEX_FIELDS) do
 		if f.look then
-			saves(part, "look", choicesOf(Logic, part))
-		end
-		if f.finish then
-			for _, shape in ipairs({ "scroll", "web" }) do
-				ns.SetTex(part, "look", shape)
-				saves(part, "finish", Logic.FOOT_FINISHES)
-				saves(part, "shade", Logic.FOOT_SHADES)
+			for _, c in ipairs(CHOICES[part]) do
+				ns.SetTex(part, "look", c[1])
+				T.eq(ns.Tex(part, "look"), c[1], part)
 			end
+			ns.SetTex(part, "look", "torn")
+			T.ok(ns.Tex(part, "look") ~= "torn", part)
 		end
 		for _, what in ipairs({ "strong", "dark" }) do
 			local n = f[what] and ns.NUMS[f[what]]
@@ -156,21 +144,23 @@ T.test("every choice a part offers is one it saves, and only those; every slider
 	end
 end)
 
-T.test("the cobwebs keep a finish and a shade of their own: flat and pale to begin with, and the scrolls' as they were", function()
-	local ns = open({})
-	for _, part in ipairs({ "listFoot", "chainFoot" }) do
-		ns.SetTex(part, "look", "scroll")
-		ns.SetTex(part, "finish", "raised")
-		ns.SetTex(part, "shade", "gold")
-		ns.SetTex(part, "look", "web")
-		T.eq(ns.Tex(part, "finish"), "flat")
-		T.eq(ns.Tex(part, "shade"), "pale")
-		ns.SetTex(part, "shade", "dark")
-		ns.SetTex(part, "look", "leaf")
-		T.eq(ns.Tex(part, "finish"), "raised", "leaves: as the scroll")
-		T.eq(ns.Tex(part, "shade"), "gold")
-		T.eq(ns.Tex(part, "shade", "web"), "dark", "the cobwebs' own, asked for")
+T.test("the list's footer went (the user, 24 Dec 2026): a save with one drops it, and nothing is drawn under the quests", function()
+	local ns = open({ schema = 3, footList = "web", footListStrong = 80 })
+	T.same({ ns.db.footList, ns.db.footListStrong }, {})
+	for _, key in ipairs(ns.F.listSurf.keys) do
+		T.ok(not key:find("^foot_"), key)
 	end
+end)
+
+-- The list's darkness and an opened zone's (round 66, the user: two settings).
+T.test("the list's darkness and an opened zone's: each brighter to darker all the way, whatever the other is", function()
+	local Logic = T.Load().Logic
+	T.near(Logic.ListLight(25), 1.072, TOL, "25: a little brighter than the game's stone, as approved")
+	for d = 5, 100, 5 do
+		T.ok(Logic.ListLight(d) < Logic.ListLight(d - 5), "the list at " .. d)
+		T.ok(Logic.OpenLight(d) < Logic.OpenLight(d - 5), "a zone at " .. d)
+	end
+	T.ok(Logic.OpenLight(50) < Logic.ListLight(25), "as they come: the zone darker than the list round it")
 end)
 
 ----------------------------------------
@@ -180,16 +170,14 @@ local function grey(c)
 	return 0.3 * c[1] + 0.59 * c[2] + 0.11 * c[3]
 end
 
-T.test("a texture's colours in every look: what is cut in darker than its panel, what stands out lighter", function()
+T.test("a texture's colours in every look: what catches the light lighter than its panel; the stones as light as the game's", function()
 	local ns = T.Load()
 	local Logic = ns.Logic
 	for _, look in ipairs(Logic.LOOKS) do
 		ns.SetLook(look[1])
 		local t = Logic.TexTones(ns.C.surfMid, ns.C.gold)
 		local panel = grey(ns.C.surfMid)
-		T.ok(grey(t.dark) < panel * 0.6, look[1] .. ": dark")
-		T.ok(grey(t.light) > panel * 1.5, look[1] .. ": light")
-		T.ok(grey(t.pale) > grey(t.light), look[1] .. ": pale")
+		T.ok(grey(t.light) > panel + 0.15, look[1] .. ": light")
 		for _, stone in ipairs({ "coll", "sand" }) do
 			local c = Logic.TileTint(ns.Layout.tex.tile[stone], t)
 			T.near(grey(c) * ns.Layout.tex.tile[stone].mean, grey(ns.Layout.tex.tile[stone].rgb), 0.012,
@@ -198,107 +186,68 @@ T.test("a texture's colours in every look: what is cut in darker than its panel,
 	end
 end)
 
-T.test("the art at a foot: pressed in, its top edges dark and its foot edges lit; raised, the other way round over a shadow; "
-	.. "flat, one shade; under rows only the light of it is quieter", function()
-	local ns = T.Load()
-	local Logic = ns.Logic
-	local t = Logic.TexTones(ns.C.surfMid, ns.C.gold)
-	for _, s in ipairs(Logic.FOOT_SHADES) do
-		local sunk, raised, flat = Logic.FootTones("sunk", s[1], t), Logic.FootTones("raised", s[1], t), Logic.FootTones("flat", s[1], t)
-		T.ok(grey(sunk.up[1]) < grey(sunk.down[1]), s[1] .. ": lit from its foot")
-		T.ok(grey(raised.up[1]) > grey(raised.down[1]), s[1] .. ": lit from its top")
-		T.ok(raised.cast and not sunk.cast, "only what stands out throws a shadow")
-		T.ok(flat.shape and not (flat.up or flat.down or flat.cast), "flat")
-		for _, f in ipairs(Logic.FOOT_FINISHES) do
-			local clear, under = Logic.FootTones(f[1], s[1], t), Logic.FootTones(f[1], s[1], t, true)
-			for map, tone in pairs(clear) do
-				if tone[1] == t.dark then
-					T.near(under[map][2], tone[2], TOL, f[1] .. " " .. s[1] .. ": dark stays")
-				else
-					T.ok(under[map][2] < tone[2] * 0.31, f[1] .. " " .. s[1] .. ": light quietens")
-				end
-			end
-		end
-	end
-end)
-
 ----------------------------------------
 -- The panels
 ----------------------------------------
-T.test("Collections, Deep book and Smooth: each on its own panel, no other changed; every picture shipped", function()
-	local ns = open({ texList = "coll" }, { page = true, rewards = true, sel = 92069 })
+-- Bare headings and no zone maps: the list's picture is whole on the panel (test_openzone.lua has the rest of the rule).
+local BARE = { texHeads = "line", texOpenStrong = 0 }
+
+T.test("Collections, a picture worked into it and Smooth on the list; the chain and the rewards as they were; every picture shipped", function()
+	local ns = open({ texList = "coll", texHeads = "line", texOpenStrong = 0 }, { page = true, rewards = true, sel = 92069 })
 	local all = surfaces(ns)
 	T.eq(file(all.list.tile), "TileCollections")
 	T.eq(file(all.list.shadeTop), "CornerShade")
 	T.eq(file(all.chain.shadeTop), "CornerShadeChain", "the narrow panel's shadow")
-	T.eq(call(all.list.tile, "SetTexture")[1], nil)
 	T.eq(all.list.tile._texArgs[1], "REPEAT", "the stone repeats")
-	for _, panel in ipairs(PANELS) do
-		local rest = {}
-		for _, other in ipairs(PANELS) do
-			rest[other] = other ~= panel and drawn(all[other]) or nil
-		end
-		ns.SetTex(panel, "look", "book")
-		T.eq(file(all[panel].book), "BookMap", panel)
-		T.ok(not shown(all[panel].tile) and not shown(all[panel].shadeMid), panel .. ": no stone under the book")
-		ns.SetTex(panel, "look", "smooth")
-		T.ok(not (shown(all[panel].tile) or shown(all[panel].book) or shown(all[panel].ground)), panel .. ": Smooth")
-		ns.SetTex(panel, "dark", 60)
-		T.ok(shown(all[panel].over), panel .. ": Darker darkens a smooth panel too")
-		for other, was in pairs(rest) do
-			T.eq(drawn(all[other]), was, other .. " as it was, with " .. panel .. " changed")
+	local rest = drawn(all.chain) .. drawn(all.plate)
+	local stone, art = drawn(all.list), ns.Logic.TEX_ART
+	T.ok(not shown(all.list.art), "Collections: the stone alone")
+	local light = ns.SurfaceArt.Tones().light
+	for _, look in ipairs(ns.Logic.TEX_LOOKS) do
+		if art[look[1]] then
+			ns.SetTex("list", "look", look[1])
+			T.eq(file(all.list.art), art[look[1]], look[2])
+			T.ok(shown(all.list.tile) and shown(all.list.shadeMid), look[2] .. ": in the list's own stone")
+			local lit = all.list.lift
+			T.near(call(all.list.art, "SetGradient")[3].g, light[2] * lit, TOL, look[2] .. ": in the look's light, as bright as the list")
+			ns.SetTex("list", "look", "coll")
+			T.eq(drawn(all.list), stone, look[2] .. ": gone without a trace")
 		end
 	end
+	ns.SetTex("list", "look", "smooth")
+	T.ok(not (shown(all.list.tile) or shown(all.list.art) or shown(all.list.shadeTop)), "Smooth")
+	ns.SetTex("list", "dark", 60)
+	T.ok(shown(all.list.over), "Darkness darkens a smooth list too")
+	T.eq(drawn(all.chain) .. drawn(all.plate), rest)
 	local T9 = ns.Layout.tex.tile
-	for _, name in ipairs({ T9.coll.file, T9.sand.file, "BookMap", "CornerShade", "CornerShadeChain" }) do
+	local names = { T9.coll.file, T9.sand.file, "CornerShade", "CornerShadeChain" }
+	for _, name in pairs(art) do
+		names[#names + 1] = name
+	end
+	T.eq(#names, 11, "the book and six engravings")
+	for _, name in ipairs(names) do
 		local f = io.open(CQL_ROOT .. "/Media/" .. name .. ".tga", "rb")
 		T.ok(f and f:close(), name)
-	end
-	for key, shape in pairs(ns.Layout.foots) do
-		if type(shape) == "table" then
-			local f = io.open(CQL_ROOT .. "/Media/" .. shape.file .. ".tga", "rb")
-			T.ok(f and f:close(), key)
-		end
 	end
 end)
 
 T.test("anything picked while the window is open draws as a fresh session in it has it", function()
-	local SETS = {
-		{ "book", 60, 0, "roll", "raised", "gold" }, { "smooth", 100, 40, "none", "sunk", "nat" },
-		{ "coll", 40, 60, "carve", "flat", "dark" }, { "coll", 100, 20, "scroll", "sunk", "pale" },
-	}
-	local function pick(ns, s)
-		for _, panel in ipairs(PANELS) do
-			ns.SetTex(panel, "look", s[1])
-			ns.SetTex(panel, "strong", s[2])
-			ns.SetTex(panel, "dark", s[3])
-		end
-		for _, foot in ipairs({ "listFoot", "chainFoot" }) do
-			ns.SetTex(foot, "look", s[4])
-			ns.SetTex(foot, "finish", s[5])
-			ns.SetTex(foot, "shade", s[6])
-		end
-	end
+	local SETS = { { "book", 0 }, { "smooth", 40 }, { "coll", 100 }, { "coll", 20 } }
 	local how = { page = true, rewards = true, sel = 92069 }
 	local ns, live = open({}, how), {}
 	for i, s in ipairs(SETS) do
 		ns.SetLook(i % 2 == 0 and "midnight" or "classic")
-		pick(ns, s)
+		ns.SetTex("list", "look", s[1])
+		ns.SetTex("list", "dark", s[2])
 		live[i] = {}
 		for name, surf in pairs(surfaces(ns)) do
 			live[i][name] = drawn(surf)
 		end
 	end
 	for i, s in ipairs(SETS) do
-		local db = { look = i % 2 == 0 and "midnight" or "classic" }
-		for _, p in ipairs({ "List", "Chain", "Plate" }) do
-			db["tex" .. p], db["tex" .. p .. "Strong"], db["tex" .. p .. "Dark"] = s[1], s[2], s[3]
-		end
-		for _, p in ipairs({ "List", "Chain" }) do
-			db["foot" .. p], db["foot" .. p .. "Finish"], db["foot" .. p .. "Shade"] = s[4], s[5], s[6]
-		end
 		local n = 0
-		for name, surf in pairs(surfaces(open(db, how))) do
+		for name, surf in pairs(surfaces(open({ schema = 3, look = i % 2 == 0 and "midnight" or "classic", texList = s[1],
+			texListDark = s[2] }, how))) do
 			n = n + 1
 			T.eq(live[i][name], drawn(surf), "set " .. i .. ", " .. name)
 		end
@@ -306,8 +255,18 @@ T.test("anything picked while the window is open draws as a fresh session in it 
 	end
 end)
 
+T.test("no faction's picture is ever worn unasked: the old book for either side, until the player picks another", function()
+	for _, side in ipairs({ "Alliance", "Horde" }) do
+		UnitFactionGroup = function()
+			return side, side
+		end
+		local ns = open({})
+		T.eq(ns.Tex("list", "look"), "book", side)
+	end
+end)
+
 T.test("a slice drawn over the rows shows the very art of the panel under it, clear toward the rows", function()
-	local ns = open({})
+	local ns = open(BARE)
 	local f = CreateFrame("Frame", nil, UIParent)
 	local W, H = ns.Layout.list.w, ns.Layout.list.h
 	for _, look in ipairs({ "coll", "book" }) do
@@ -317,7 +276,7 @@ T.test("a slice drawn over the rows shows the very art of the panel under it, cl
 		local x, w, y0, y1 = 4, 300, H - 60, H - 4
 		ns.PlaceSurface(part, W, H, x, w, y0, y1, 0, 1)
 		local n = 0
-		for _, key in ipairs({ "tile", "shadeFoot", "book", "foot_shape1", "foot_up1", "foot_down2" }) do
+		for _, key in ipairs({ "tile", "shadeFoot", "art", "over" }) do
 			local a, b = whole[key], part[key]
 			T.eq(shown(a), shown(b), look .. ": " .. key)
 			if shown(a) then
@@ -337,65 +296,23 @@ T.test("a slice drawn over the rows shows the very art of the panel under it, cl
 				end
 			end
 		end
-		T.ok(n >= 4, look .. ": the texture and the scroll at the foot")
+		T.ok(n >= 2, look .. ": the texture")
 	end
 end)
 
-T.test("the rewards' plate, hidden, stays hidden when another texture is picked, and has it when it is back", function()
-	local ns = open({})
+T.test("a surface hidden stays hidden when another texture is picked, and has it when it is back", function()
+	local ns = open(BARE)
 	local f = CreateFrame("Frame", nil, UIParent)
-	local s = ns.Surface(f, "BORDER", -8, "plate")
+	local s = ns.Surface(f, "BORDER", -8, "list")
 	ns.PlaceSurface(s, 330, 160)
 	T.ok(shown(s.tile))
 	ns.ShowSurface(s, false)
-	ns.SetTex("plate", "look", "book")
+	ns.SetTex("list", "look", "book")
 	for _, key in ipairs(s.keys) do
 		T.ok(not s[key]:IsShown(), key)
 	end
 	ns.PlaceSurface(s, 330, 160)
-	T.eq(file(s.book), "BookMap")
-end)
-
-----------------------------------------
--- The art at a foot
-----------------------------------------
-T.test("the list's foot: whole under a short list; under a long one its light parts quieter, its dark ones as they were", function()
-	local function foot(filter)
-		local ns = open({}, { filter = filter })
-		local s = ns.F.listSurf
-		T.eq(file(s.foot_shape1), "FootRoll")
-		return call(s.foot_down1, "SetGradient")[2].a, call(s.foot_up1, "SetGradient")[2].a
-	end
-	local n = 0
-	local lit, dark = foot(function()
-		n = n + 1
-		return n <= 3
-	end)
-	local litUnder, darkUnder = foot()
-	T.near(litUnder, lit * 0.3, 1e-4, "its lit edges")
-	T.near(darkUnder, dark, 1e-6, "its dark ones")
-end)
-
-T.test("the chain's foot is its own: nothing to begin with, whatever the list's; picked, the panel makes room for it under the "
-	.. "last step, and gives it back", function()
-	local ns = open({}, { page = true })
-	local s, L = ns.F.drawerSurf, ns.Layout
-	T.ok(ns.DrawerIsOpen())
-	local h = L.wing.h
-	T.ok(not shown(s.foot_shape1))
-	ns.SetTex("listFoot", "look", "leaf")
-	T.ok(not shown(s.foot_shape1), "the list's pick is the list's")
-	T.eq(L.wing.h, h)
-	ns.SetTex("chainFoot", "look", "scroll")
-	T.eq(file(s.foot_shape1), "FootScroll")
-	T.near(L.wing.h, h + L.foots.room * L.wing.w / L.tex.wide, 1e-6, "as high as the art's own room more")
-	T.near(ns.F.drawer:GetHeight(), ns.U(L.wing.h), 1e-6)
-	local lit = ns.Logic.FootTones("sunk", "nat", ns.SurfaceArt.Tones()).down[2]
-	T.near(call(s.foot_down1, "SetGradient")[2].a, lit, 1e-4, "clear of the steps: whole")
-	T.eq(file(ns.F.listSurf.foot_shape1), "FootLeaf", "and the chain's pick is the chain's")
-	ns.SetTex("chainFoot", "look", "none")
-	T.eq(L.wing.h, h, "the room given back")
-	T.ok(not shown(s.foot_shape1))
+	T.eq(file(s.art), "ListBook")
 end)
 
 ----------------------------------------
@@ -498,22 +415,15 @@ end)
 ----------------------------------------
 -- The two bars
 ----------------------------------------
-T.test("the title bar: its own stone over the metal, or Plain: none; the path's row, one stone under every piece of it", function()
+T.test("the title bar: its own stone over the metal, darker; the path's row, one stone under every piece of it", function()
 	local ns = open({})
 	local art, F = ns.F.titleArt, ns.F
 	T.ok(shown(art))
 	T.eq(tostring(art.stone:GetTexture()):match("(%w+)$"), "TileSandstone")
 	T.ok(art:GetFrameLevel() > ns.frame.NineSlice:GetFrameLevel(), "over the frame's opaque strip")
 	T.ok(art:GetFrameLevel() < F.cog:GetFrameLevel(), "under the buttons")
-	local bright = art.stone._vertex
-	ns.SetTex("title", "dark", 60)
-	T.ok(art.stone._vertex[1] < bright[1] * 0.75, "Darker")
-	ns.SetTex("title", "strong", 50)
-	T.near(art.stone._vertex[4], 0.5, TOL)
-	ns.SetTex("title", "look", "now")
-	T.ok(not art:IsShown(), "Plain: the metal as the game has it")
-	ns.SetTex("title", "look", "coll")
-	T.eq(tostring(art.stone:GetTexture()):match("(%w+)$"), "TileCollections")
+	local tint = ns.Logic.TileTint(ns.Layout.tex.tile.sand, ns.SurfaceArt.Tones(), 1 - ns.Logic.TexDark(30))
+	T.near(art.stone._vertex[1], tint[1], TOL, "a third darker")
 	-- the row's pieces: each starts in the stone where it lies in the row
 	local pieces, L = {}, ns.Layout
 	for _, h in pairs(F) do
@@ -523,13 +433,10 @@ T.test("the title bar: its own stone over the metal, or Plain: none; the path's 
 	end
 	T.ok(#pieces >= 1, "the row's headers")
 	for _, b in ipairs(pieces) do
-		T.eq(file(b.stone), "TileSandstone", "the title's pick is the title's")
+		T.eq(file(b.stone), "TileSandstone")
 		local c = call(b.stone, "SetTexCoord")
 		T.near(c[1], (L.tex.tile.at.path[1] + b.x - L.sec.xl) / L.tex.tile.size, 1e-6, "one stone running on")
-		T.near(b.dark._colorTex[4], ns.Logic.TexDark(20), TOL)
 	end
-	ns.SetTex("path", "look", "coll")
-	T.eq(file(pieces[1].stone), "TileCollections")
 end)
 
 -- The user, 23 Dec 2026: "doesn't actually extend all the way to the left there behind the icon ... it's actually higher than the
@@ -556,10 +463,7 @@ T.test("the title bar's stone starts under the book's ring, one stone on, and st
 	T.near(wt - top, ns.U(12.5 / 1.8), TOL, "under the gold and its dark line, 12 px down")
 	local a, b = call(cap.stone, "SetTexCoord"), call(art.stone, "SetTexCoord")
 	T.near(a[2], b[1], 1e-6, "one stone running on")
-	ns.SetTex("title", "dark", 60)
 	T.near(cap.stone._vertex[1], art.stone._vertex[1], 1e-6, "as dark")
-	ns.SetTex("title", "look", "now")
-	T.ok(not cap:IsShown(), "Plain: the game's own metal there too")
 end)
 
 -- The add-on on a quest whose page scrolls, in a client that says where these papers lie in their files.
@@ -647,7 +551,7 @@ end)
 ----------------------------------------
 T.test("the reward choice box: 100% is exactly as it was, 0% nothing, more is stronger and never past whole", function()
 	local ns = open({}, { page = true, rewards = true, sel = 92069 })
-	T.ok(ns.ChooseBox(), "a box on this quest")
+	T.ok(ns.F.rwPin.B.groups[1].back[1]:IsVisible(), "a box on this quest")
 	local C = ns.C
 	local real, got = ns.ShadeRound, nil
 	local function shades(strong)
@@ -674,209 +578,4 @@ T.test("the reward choice box: 100% is exactly as it was, 0% nothing, more is st
 	T.eq(shades(300)[2], 1, "its edge's light, whole and no more")
 	ns.SetTex("choose", "strong", 170)
 	T.eq(ns.Tex("choose", "strong"), 170, "in tens")
-end)
-
-----------------------------------------
--- Settings > Textures
-----------------------------------------
-local function settings(db, opts)
-	local ns = open(db, opts)
-	ns.F.cog:Click()
-	for i, P in ipairs(ns.OPTION_PAGES) do
-		if P.name == "Textures" then
-			ns.F.options.nav[i]:Click()
-		end
-	end
-	WOW.Advance(0.1)
-	local plan
-	for _, c in ipairs(ns.Opt.controls) do
-		plan = c.spots and c.names and c or plan
-	end
-	return ns, plan
-end
-
-local function pickPart(plan, key)
-	for _, r in ipairs(plan.names) do
-		if r.part.key == key then
-			r:Click()
-			return r
-		end
-	end
-	T.fail("no part " .. key)
-end
-
-local function row(ns, label)
-	for _, r in ipairs(ns.Opt.controls) do
-		if r.spec and r.spec.label == label and r:IsVisible() then
-			return r
-		end
-	end
-end
-
-T.test("Settings: the headings' pictures are of your own zones, first the one whose map shows best what Old paper does", function()
-	for first, vivid in pairs({ Winterspring = { [1452] = 20 }, ["Alterac Valley"] = {} }) do
-		local ns = open({})
-		ns.Layout.opt.tile.vivid = vivid
-		ns.F.cog:Click()
-		for i, P in ipairs(ns.OPTION_PAGES) do
-			if P.name == "Textures" then
-				ns.F.options.nav[i]:Click()
-			end
-		end
-		WOW.Advance(0.1)
-		for _, c in ipairs(ns.Opt.controls) do
-			if c.spots and c.names then
-				pickPart(c, "heads")
-			end
-		end
-		local n = 0
-		for _, r in ipairs(ns.Opt.controls) do
-			for _, b in ipairs(r.tiles or {}) do
-				if b.heads and b:IsVisible() then
-					n = n + 1
-					T.eq(b.heads[1].name:GetText(), first, b.key .. ": the most colour first, else as in the list")
-					T.eq(#b.heads, 2, "two of them")
-					T.eq(slices(b.heads[1]) > 0, b.key ~= "line", b.key .. ": as picked")
-				end
-			end
-		end
-		T.eq(n, 3, "three choices")
-	end
-end)
-
--- The pictures in sight, by their choices.
-local function tiles(ns)
-	local out, n = {}, 0
-	for _, r in ipairs(ns.Opt.controls) do
-		for _, b in ipairs(r.tiles or {}) do
-			if b:IsVisible() then
-				out[b.key], n = b, n + 1
-			end
-		end
-	end
-	return out, n
-end
-
-local function picked(ns, b)
-	return math.abs(b.edges[1]:GetHeight() - ns.U(1.5)) < TOL
-end
-
-T.test("Settings: each part by name or on the picture of the log, its own choices under it and the page no higher than them; "
-	.. "the panels, the bars, the headings and the box need no scrolling", function()
-	local ns, plan = settings({})
-	local n = {}
-	for _, part in ipairs(ns.Opt.TEX_PARTS) do
-		local spots = 0
-		for _, s in ipairs(plan.spots) do
-			spots = spots + (s.part == part and 1 or 0)
-		end
-		T.ok(spots >= 1, part.name .. " is on the picture")
-		pickPart(plan, part.key)
-		local _, count = tiles(ns)
-		n[#n + 1] = part.key .. " " .. count
-		T.ok(row(ns, "Strength"), part.name .. " has its strength")
-		local child = call(ns.F.options.scroll, "SetScrollChild")[1]
-		if not part.key:find("Foot") then
-			T.ok(child:GetHeight() <= ns.F.options.scroll:GetHeight(), part.name .. ": all of it in sight")
-		end
-	end
-	T.same(n, { "title 3", "path 2", "list 3", "heads 3", "open 2", "listFoot 15", "chain 3", "chainFoot 15", "plate 3", "choose 0" })
-	-- on the picture: the smaller part over the panel it lies on
-	local level = {}
-	for _, s in ipairs(plan.spots) do
-		level[s.part.key] = s:GetFrameLevel()
-	end
-	T.ok(level.heads > level.list and level.listFoot > level.list and level.chainFoot > level.chain and level.choose > level.plate)
-	for _, s in ipairs(plan.spots) do
-		if s.part.key == "path" then
-			s:Click()
-		end
-	end
-	T.ok(tiles(ns).sand and not tiles(ns).now, "clicked on the picture: the path's own choices")
-end)
-
-T.test("Settings: a picture clicked is on that part of the log at once, and named beside it; the others as they were", function()
-	local ns, plan = settings({}, { page = true, rewards = true, sel = 92069 })
-	local all = surfaces(ns)
-	local r = pickPart(plan, "plate")
-	T.eq(r.now:GetText(), "Collections")
-	T.ok(picked(ns, tiles(ns).coll) and not picked(ns, tiles(ns).book))
-	local list = drawn(all.list)
-	tiles(ns).book:Click()
-	T.eq(ns.Tex("plate", "look"), "book")
-	T.eq(file(all.plate.book), "BookMap", "behind the rewards")
-	T.eq(drawn(all.list), list)
-	T.eq(r.now:GetText(), "Deep book")
-	T.ok(picked(ns, tiles(ns).book) and not picked(ns, tiles(ns).coll))
-	local strong, dark = row(ns, "Strength"), row(ns, "Darker")
-	T.ok(not strong.blocker:IsShown())
-	tiles(ns).smooth:Click()
-	T.ok(strong.blocker:IsShown() and not dark.blocker, "no texture to be strong; still a panel to darken")
-	r = pickPart(plan, "listFoot")
-	tiles(ns).web:Click()
-	T.eq(r.now:GetText(), "Cobwebs")
-	T.ok(picked(ns, tiles(ns).flat) and picked(ns, tiles(ns).pale), "the cobwebs' own finish and shade")
-	T.eq(file(tiles(ns).sunk.surf.foot_shape1), "FootWeb", "the finishes shown on what is picked")
-	tiles(ns).none:Click()
-	T.ok(tiles(ns).sunk:GetParent().blocker:IsShown() and row(ns, "Strength").blocker:IsShown(), "nothing there: nothing to change")
-	r = pickPart(plan, "choose")
-	local s = row(ns, "Strength")
-	s.more:Click()
-	T.eq(ns.Tex("choose", "strong"), 120)
-	T.eq(r.now:GetText(), "120%")
-	ns.ResetSettings()
-	T.eq(r.now:GetText(), "110%")
-	T.eq(ns.Tex("plate", "look"), "coll")
-	T.eq(ns.Tex("listFoot", "look"), "roll")
-	T.ok(shown(all.plate.tile), "Reset: drawn again")
-end)
-
-T.test("Settings: pointing at a part, its choices or its sliders edges it on the log, with no tint over the shade it shows", function()
-	local ns, plan = settings({}, { page = true, rewards = true, sel = 92069 })
-	local function lit()
-		local l = ns.F.optLight
-		return l and l:IsShown() and l.chip.text:GetText() or nil
-	end
-	for part, tag in pairs({ title = "Title bar", path = "Path and tabs", plate = "Rewards", choose = "Reward choice box",
-		list = "Quest list (Back shows it)", listFoot = "Foot of the list (Back shows it)", chainFoot = "Foot of the chain" }) do
-		local r = pickPart(plan, part)
-		WOW.RunScript(r, "OnEnter")
-		T.eq(lit(), tag)
-		T.ok(not ns.F.optLight.fill:IsShown(), "its edge alone")
-		WOW.RunScript(r, "OnLeave")
-		T.eq(lit(), nil)
-		local s = row(ns, "Strength")
-		WOW.RunScript(s, "OnEnter")
-		T.eq(lit(), tag, part .. ": its slider")
-		T.ok(not ns.F.optLight.fill:IsShown())
-		WOW.RunScript(s, "OnLeave")
-	end
-	local box, light = ns.ChooseBox(), ns.F.optLight
-	pickPart(plan, "choose")
-	WOW.RunScript(plan.names[#plan.names], "OnEnter")
-	T.near(light:GetLeft(), box:GetLeft(), 1e-3, "round the box itself")
-	T.near(light:GetTop(), box:GetTop(), 1e-3)
-	ns.Opt.Light("page")
-	T.ok(light.fill:IsShown(), "another page's settings: tinted as ever")
-end)
-
-T.test("Settings: every picture's name fits it; the log's picture turns with the list's side", function()
-	for _, side in ipairs({ "right", "left" }) do
-		local ns, plan = settings({ mapSide = side })
-		for _, part in ipairs(ns.Opt.TEX_PARTS) do
-			pickPart(plan, part.key)
-			for key, b in pairs((tiles(ns))) do
-				T.ok(b.name:GetStringWidth() < b:GetWidth(), part.key .. ": " .. key)
-			end
-		end
-		local at = {}
-		for _, s in ipairs(plan.spots) do
-			at[s.part.key] = s._points[1][4]
-		end
-		if ns.MapSide() == "left" then
-			T.ok(at.list < at.chain, "the list on the left, the chain beside it")
-		else
-			T.ok(at.chain < at.list, "the list on the right")
-		end
-	end
 end)

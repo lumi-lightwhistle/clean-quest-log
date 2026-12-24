@@ -169,8 +169,10 @@ T.test("each heading's in a card ends at the next one's; folded, or with no pict
 	WOW.Advance(1)
 	T.eq(#shown(on.card.down[2].pool, ""), 0, "folded: none under it")
 	T.ok(#shown(on.card.down[1].pool, "1452") > 0, "the other's stays")
-	ns, on = open(zones, { place = place, db = { texHeads = "line" } })
-	T.eq(#shown(on.card.down[1].pool, "") + #shown(on.card.down[2].pool, ""), 0, "headings as a thin line: none")
+	for _, look in ipairs({ "line", "carve" }) do
+		ns, on = open(zones, { place = place, db = { texHeads = look } })
+		T.eq(#shown(on.card.down[1].pool, "") + #shown(on.card.down[2].pool, ""), 0, "headings with no pictures: none: " .. look)
+	end
 	ns.SetTex("heads", "look", "map")
 	WOW.Advance(1)
 	T.ok(#shown(on.card.down[1].pool, "1452") > 0, "picked again: at once")

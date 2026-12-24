@@ -14,7 +14,8 @@ local U = ns.U
 ----------------------------------------
 -- On the border, over the NineSlice: the template's frames and ours (F keys), those that exist.
 local OVER_TEMPLATE = { "TitleContainer", "PortraitContainer", "CloseButton" }
-local OVER_F = { "ring", "chrome", "cog", "lock", "maxBtn", "arrow", "maxCover" }
+local OVER_F = { "ring", "chrome", "cog", "lock", "maxBtn", "arrow", "maxCover", "shutCover",
+	"editSwitch" }
 
 local function overBorder(f)
 	local out = {}
@@ -177,10 +178,12 @@ local function raiseAll(f, w, o, force, m)
 			p:Raise()
 		end
 	end
-	local opt = F.options -- the settings window, docked beside: above the map where they overlap (UI/Options/)
-	if opt and opt:IsShown() then
-		opt:SetFrameStrata(strata)
-		opt:Raise()
+	for _, key in ipairs({ "options", "edit" }) do -- the settings window, Edit mode: over the map (UI/Options/, UI/Edit/)
+		local over = F[key]
+		if over and over:IsShown() then
+			over:SetFrameStrata(strata)
+			over:Raise()
+		end
 	end
 	stack.a, stack.m, stack.v = raised(f), w and raised(w), o and raised(o)
 end
@@ -251,9 +254,6 @@ end
 -- Saves the window's place after a move.
 function ns.SaveWindowPoint()
 	savePoint(ns.frame)
-	if ns.PlaceOptions then
-		ns.PlaceOptions() -- the settings window docks again beside the log's new place (UI/Options/OptionsDock.lua)
-	end
 end
 
 ----------------------------------------
@@ -289,6 +289,9 @@ function ns.ApplyScale()
 	local D = ns.MapDock
 	if F.options then -- the settings window: a toplevel of its own (above the docked map), at the window's scale
 		F.options:SetScale(s)
+	end
+	if F.edit then -- Edit mode's layer (UI/Edit/EditMode.lua)
+		F.edit:SetScale(s)
 	end
 	if F.mmOver then -- the layer over the map (UI/Frame/MapChain.lua): at the new scale before the lay-out fits its text
 		F.mmOver:SetScale(s)
@@ -385,6 +388,7 @@ function ns.PlaceTitleRow()
 	if ns.PlaceTitleButtons then
 		ns.PlaceTitleButtons() -- Map mode's maximise (UI/Frame/Mode.lua)
 	end
+	ns.PlaceEditSwitch() -- UI/Edit/EditSwitch.lua
 	ns.PlaceSeams()
 	if F.headTopLine then
 		local S = L.sec

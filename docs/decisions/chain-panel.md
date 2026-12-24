@@ -28,8 +28,9 @@ What the user likes, in their words: "I like subtlety … I like things that bel
   "I think we can just have like an equal split".
 - **Places** (`ChainHeads.lua`): the quest list's headings; a dungeon's, raid's or battleground's as the list's, "blue outline and the
   blue gradient there coming from the right". No card round your place ("what is that card denoting to me?").
-- **The line down the steps** (`ChainBar.lua`): 48 "Filling up", the header's groove stood on its end: green to yours, yours gold, a small
-  mark at each step.
+- **A bar for each zone** (`ChainBar.lua`; round 64, 23 Dec, pick 1 of five; before: 48, one line): the page header's
+  "segmented" bar, "unindent the zone names". Beside its steps only, a piece a step; names 20 in, as on Rewards. The header's steps
+  to come as black (`L.chainLine.ahead`). Not in game yet.
 - **One place only** ("handle the design better for whenever it's a chain of only 2 steps"): its steps a little apart.
 - **Finished steps folded** when the chain is higher than the map (`ChainFold.lua`): 64 "From above": "9 steps done", "in 4 places"; the
   places before yours. The whole line is the button; they slide out in a quarter second; it stays put while the steps scroll. It starts
@@ -61,11 +62,11 @@ What the user likes, in their words: "I like subtlety … I like things that bel
   Now two dots a pixel, all in whole pixels of the screen.
 
 **My calls**
-- "Zone headings" in Settings > Textures (its picture and strength) works on the list, the header and the open chain together:
+- "Zone headings" (its picture and strength) works on the list, the header and the open chain together:
   as bright as the list's by its own table (round 55, `zone-headings.md`), `bright` and `paint` in `L.chainPlace` times that; with
   Old paper little of a map's colour.
 - A dungeon Questie files in parts ("Blackrock Depths Shadowforge City") is one place by the dungeon's name.
-- The finished green goes deeper in the looks whose gold is near it (Wine, Ember, Pine).
+- The finished green goes deeper where a look's gold is near it (`colours.md`, round 69).
 - At the maximum level the foot says the reputation alone: none of the experience is yours.
 
 # Before it: round 44
@@ -90,8 +91,7 @@ tabs Overview, Route, Rewards, XP & Rep): `docs/history/decisions-archive.md`, "
 
 ## The review of it in the game (the user, 22 Dec 2026)
 - **The bar**: "make the divider a little bit more discernible, just ever so slightly, and also mark a completed step".
-  A tick was tried first: "do not want them to be ticked with a tick … I'd rather they be a green of sorts". Then either
-  would do ("not too sure which one to go for"): plain green, as ticks crowd a 16-step bar. So: finished steps the
+  Ticks tried first: "I'd rather they be a green of sorts"; ticks crowd a 16-step bar. So: finished steps the
   list's own green (in every look), yours gold until it is handed in, dividers two screen pixels wide.
 - **Rewards**: "a fade at the bottom to let the user know that there's scrollable stuff". There was one, 30 px high, and
   Drakefire's view was cut between two factions, over nothing. Now on both views it always reaches a line of text.
@@ -101,7 +101,7 @@ tabs Overview, Route, Rewards, XP & Rep): `docs/history/decisions-archive.md`, "
   yours: "Why is egg collection then having its objective and same font size even though we're currently on egg
   freezing?" So the simpler rule (picked: "yes, build the simpler rule"): yours with its objective; finished steps 30 px apart, a
   softer green (the tinted looks keep their own); every step still to come grey, name only; a click shows its objective.
-- Name only is Settings > Quest chain > "Show it on: Your step", the default; the user's was "Unfinished" and was set to it
+- Name only is Settings > Quest chain > "Steps with details: Current", the default; the user's was "Unfinished" and was set to it
   for them. "Unfinished" still gives the objectives back.
 
 ## Built
@@ -122,7 +122,7 @@ tabs Overview, Route, Rewards, XP & Rep): `docs/history/decisions-archive.md`, "
 - A step clicked turns the docked map to its place. Your own step, the same step again, the Rewards view, Back, a
   right-click or shutting the chain lets it go.
 - The view isn't saved: another quest starts on Steps. The Rewards view never makes the panel shorter.
-- With "Where it opens" on Tab the Quest | Chain tabs stay and there is no header; a step clicked goes to the Quest tab.
+- With "Chain position" on In a tab the Quest | Chain tabs stay and there is no header; a step clicked goes to the Quest tab.
 - Kept as they were: the settings (Step detail, Step text on, XP on each step), a
   row for every quest in the chain, yours scrolled into view.
 - Spoken's read-aloud button shows on a step's page too, when it has that quest's audio.

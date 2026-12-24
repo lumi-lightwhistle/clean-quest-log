@@ -23,7 +23,7 @@ local ACTIONS = {
 		ApplyLevels BuildFrame
 		BuildToolbar BuildList BuildPage BuildDrawer BuildButtons SelectQuest
 		MoveSelection SetSearch ClearSearch ToggleAll AfterAbandon EnsureSelection Reveal DrawRows ScrollPage
-		SetIdea SetDrawer SyncDrawer SlideDrawer ScrollDrawer Show Hide Toggle OpenQuest
+		SetDrawer SyncDrawer SlideDrawer ScrollDrawer Show Hide Toggle OpenQuest
 		OnModel]],
 	Snapshot = "Build Rebuild Request Watchdog Drop WithSelected",
 	["Snapshot.Details"] = "Open Get Reread",
