@@ -9,7 +9,7 @@
 
 ## Lean: workflow. Open rounds: `29-map-mode`,`38-dividers`,`43-links-reimagined`,`45-panel-texture`,`46-textures-explore`,`48-textures-settings`,
   `49-chain-header`,`50-list-spacing`,`56-open-zone`,`64-card-button-chain`,`66-settings-simplify`,`67-faction-foot`,
-  `69-chain-colours`,`70-zone-lines`,`74-simple-headings`,`75-settings-feel`
+  `69-chain-colours`,`70-zone-lines`,`74-simple-headings`
 
 ## 21 Dec: in game, committed
 - 40a13ab (`zone-first.md`). Not in game: its settings rows.
