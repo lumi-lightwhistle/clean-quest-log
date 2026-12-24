@@ -205,14 +205,15 @@ function ns.ListHeadFold()
 	return size, LH.w - LH.endGap - size
 end
 
--- The list's controls x units over (Swap's motion, UI/Frame/SwapGlide.lua): the fold with all that hangs on it, the search.
+-- The list's controls x units over (Swap's motion, UI/Frame/SwapGlide.lua): the fold with all that hangs on it, the search's
+-- glass and its field (F.searchWell; F.search is only the box you type in, and hangs in the field).
 function ns.ShiftListCtl(x)
 	local h, X = F.listHead, F.searchX
 	local _, right = ns.ListHeadFold()
 	at(F.fold, h, right + x)
 	if X then
 		at(F.searchBtn, h, X[1] + x)
-		at(F.search, h, X[1] + x)
+		at(F.searchWell, h, X[1] + x)
 	end
 end
 
@@ -237,7 +238,6 @@ function ns.RenderToolbar(allOn, pixel)
 	setTab(F.ready, ready, tostring(M and M.readyN or 0))
 	-- The search: the glass at the left, its field from there to the pin's gap while open.
 	F.searchX = { LH.tabX - LH.x, right - 2 * (LH.foldGap + L.head.ctl) - LH.foldGap }
-	F.search:Show()
 	F.searchBtn:SetShown(not ns.SearchOpen())
 	ns.PlaceSearch()
 	ns.PaintHereSwitch()

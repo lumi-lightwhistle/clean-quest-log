@@ -24,25 +24,26 @@ swap (SW, the user's pick of 14 Dec 2026; CQL-session-prompts/29-map-mode/site/m
 - L393 swap: the first-time help tip at the mouse; Back alone keeps it; its x or a right-click puts it away for good
 - L435 the chain: the drawer over the map, in both views
 
-### tests/test_swapmotion.lua (714 lines, 16 tests)
+### tests/test_swapmotion.lua (755 lines, 17 tests)
 swapmotion (the open-back round, 15 Dec 2026; round 72, 24 Dec 2026: docs/decisions/swap-motion.md): how Swap's page opens and goes back. "instant" swaps at
   once (as before); "fade" goes through (the outgoing writing first, then the incoming, never both, while the grounds cross over): 0.2 s,...
 - L72 the setting: slide by default; instant swaps at once as before; the curve: fast out, slow in, from rest
 - L129 slide (One glide): the clock starts after the click's own frame; everything on one number; Back is the mirror
 - L216 slide: never two texts to read at once, on whole pixels, never backwards
-- L243 a glide with the chain open: its panel slides out with the page, and goes with it
-- L286 fade: the same way through, nothing slides, nothing re-anchored
-- L316 a second click turns the motion from where it stands: a glide's with its speed, a fade's in the time still to go
-- L372 a chain already open beside the list (its row menu) stays as it is when a quest opens, and goes with the page
-- L396 your zone held at the list's top: its rows go with the list's, its card fades in place, before the slate
-- L431 unseen: no motion as the window opens straight to a page; a hide mid-motion snaps it, on the list
-- L456 the press: a row's title 1 unit in and its tint squeezed, given back off the row; the right button squeezes the page
-- L553 the press on the first-time help tip: the page leaves pressed in, then the tip goes for good
-- L573 the sound: the book opens and closes with the motion; the setting turns it off (on by default)
-- L597 the press: a redraw keeps it as it is; the window hiding mid-press drops it
-- L625 the press from a child of the page (the chain header): shown; the child hidden mid-hold gives it back
-- L644 the page's squeeze leaves the chain header alone (its map's pieces came apart: stripes); it still comes and goes with the page
-- L679 the press and the party pill: let go where it began, the click follows; anywhere else, given back
+- L251 a search and a glide: the field goes with the header's controls; after Back its words still stand right of its glass
+- L284 a glide with the chain open: its panel slides out with the page, and goes with it
+- L327 fade: the same way through, nothing slides, nothing re-anchored
+- L357 a second click turns the motion from where it stands: a glide's with its speed, a fade's in the time still to go
+- L413 a chain already open beside the list (its row menu) stays as it is when a quest opens, and goes with the page
+- L437 your zone held at the list's top: its rows go with the list's, its card fades in place, before the slate
+- L472 unseen: no motion as the window opens straight to a page; a hide mid-motion snaps it, on the list
+- L497 the press: a row's title 1 unit in and its tint squeezed, given back off the row; the right button squeezes the page
+- L594 the press on the first-time help tip: the page leaves pressed in, then the tip goes for good
+- L614 the sound: the book opens and closes with the motion; the setting turns it off (on by default)
+- L638 the press: a redraw keeps it as it is; the window hiding mid-press drops it
+- L666 the press from a child of the page (the chain header): shown; the child hidden mid-hold gives it back
+- L685 the page's squeeze leaves the chain header alone (its map's pieces came apart: stripes); it still comes and goes with the page
+- L720 the press and the party pill: let go where it began, the click follows; anywhere else, given back
 
 ### tests/test_textures.lua (581 lines, 20 tests)
 textures (the textures round, docs/decisions/panel-texture.md): what each part of the window wears: the rules (Core/TextureRules.lua, UI/List/HeadRules.lua),

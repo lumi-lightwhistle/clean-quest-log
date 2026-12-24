@@ -5,7 +5,7 @@
 ## The rework (`docs/rework.md`): stage 1 done 24 Dec, committed. Next: stage 2, a new session
 - The game measured, what is slow ranked, 24 scenes photographed (`docs/probes.md`). Not measured: a fight.
 - 130 old files in the game's folder (16 MB): deleted only when the user says.
-- Search words on the magnifying glass after a page slid: fixed in its own session, 24 Dec; not in game yet.
+- Search words on the magnifying glass after a page slid: fixed 24 Dec, in game, committed.
 
 ## Map mode: on `main` (#2 5d40adc; 71e0242 the maximise arrow). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - In game: all but the settings' map at 120%.

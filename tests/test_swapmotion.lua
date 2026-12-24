@@ -240,6 +240,47 @@ T.test("slide: never two texts to read at once, on whole pixels, never backwards
 	end
 end)
 
+-- The search's field: how far right of its place it stands, and how far right of its glass its words begin (units).
+local function field(ns)
+	local F = ns.F
+	local head, left, words = WOW.AbsRect(F.listHead), WOW.AbsRect(F.searchWell), WOW.AbsRect(F.search)
+	local _, _, glass = WOW.AbsRect((F.search:GetParent():GetRegions()))
+	return left - head - F.searchX[1], words - glass
+end
+
+T.test("a search and a glide: the field goes with the header's controls; after Back its words still stand right of its glass", function()
+	local ns = open({ swapMotion = "slide" })
+	local F = ns.F
+	local _, gap = field(ns)
+	T.ok(gap > 0, "fixture: the words right of the glass")
+	local function backAndSearch(what)
+		otherRow(ns):Click()
+		WOW.Advance(0.4)
+		ns.SwapBack()
+		WOW.Advance(0.4)
+		F.searchBtn:Click()
+		F.search:SetText("azshara")
+		WOW.Advance(0.4)
+		T.ok(F.search:IsVisible(), "fixture: searching")
+		local x, words = field(ns)
+		T.near(words, gap, TOL, what .. ": the words right of the glass")
+		T.near(x, 0, TOL, what .. ": the field in its place")
+	end
+	backAndSearch("a quest opened, then Back")
+	otherRow(ns):Click() -- the next one, with the search still on
+	WOW.Advance(0.01)
+	WOW.Advance(0.012)
+	WOW.Advance(0.028)
+	T.ok(F.searchWell:IsVisible() and listX(ns) < -5, "fixture: on its way out")
+	local x, words = field(ns)
+	T.near(x, listX(ns), TOL, "the search's field with the rows")
+	T.near(words, gap, TOL, "its words with it")
+	WOW.Advance(0.4)
+	ns.SwapBack()
+	WOW.Advance(0.4)
+	backAndSearch("one opened from a search, then Back")
+end)
+
 T.test("a glide with the chain open: its panel slides out with the page, and goes with it", function()
 	local ns = open({ swapMotion = "slide", autoChain = true })
 	local F, L, PX = ns.F, ns.Layout, ns.XPPixel()
