@@ -1,6 +1,6 @@
 # Status
 
-Hand-over: 3 KB, lines of 160. 24 Dec.
+3 KB, lines of 160. 24 Dec.
 
 ## Map mode: on `main` (#2 5d40adc; 71e0242 the maximise arrow). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - In game: all but the settings' map at 120%.
@@ -17,7 +17,7 @@ Hand-over: 3 KB, lines of 160. 24 Dec.
   the list on the left.
 - Search clears on close, a quest opened, Back (`header.md`): in game; not: combat, a map icon, row menu.
 
-## Missing choose-one items (22 Dec; `quirks.md`): committed, in game; not yet: login
+## Missing choose-one items (22 Dec; `quirks.md`): in game; not yet: login
 
 ## Next
 - Page links (43): a star chart awaits a pick. https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU
@@ -36,6 +36,7 @@ Hand-over: 3 KB, lines of 160. 24 Dec.
   Not in game: a fight starting in Edit mode. Lit cog and padlock: copied, unseen, committed.
 - 69 (`colours.md`): finished steps green: in game, committed. No toast (`app.md`): 9d1dea0.
 - 70 (`carved-lines.md`): 1f in game, committed. C1a (stone): copied, unseen, committed; needs a restart.
-- 72 (`swap-motion.md`): One glide: in game, committed. Closed, its folder deleted.
+- 72 (`swap-motion.md`): One glide: in game, committed.
 - 74 (`simple-headings.md`): copied, unseen, committed.
+- 75 (`settings-feel.md`): built, committed; unseen in game.
 - User reviews Map mode. Push when asked.
