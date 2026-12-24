@@ -38,7 +38,7 @@ function K.StepCtx(ctx, r)
 	local choices, rewards, some = gives(r.id)
 	ctx.step = r
 	ctx.q = { id = r.id, title = r.title, level = r.level, xp = r.xp }
-	ctx.e = { obj = r.obj, choices = choices, rewards = rewards, some = some }
+	ctx.e = { obj = r.obj, choices = choices, rewards = rewards, some = some, money = ns.GoldOf(r.id) }
 	ctx.turnin = r["end"] or nil
 end
 

@@ -5,9 +5,9 @@
   "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 4402,
-  "api": 516,
-  "raised": "23 Dec 2026: the quest chain's new look (round 49, docs/decisions/chain-panel.md): the header's picture and bar, the panel's two halves and place headings are drawn in pieces"
+  "widget": 4435,
+  "api": 545,
+  "raised": "24 Dec 2026: round 77: a chain's quests are asked for what they pay, once each"
  },
  "Idle 1 s, window closed": {
   "widget": 0,
@@ -204,9 +204,9 @@
   "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Map: warm-up after login": {
-  "widget": 4398,
-  "api": 513,
-  "raised": "23 Dec 2026: the quest chain's new look (round 49, docs/decisions/chain-panel.md): the header's picture and bar, the panel's two halves and place headings are drawn in pieces"
+  "widget": 4431,
+  "api": 542,
+  "raised": "24 Dec 2026: round 77: a chain's quests are asked for what they pay, once each"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
   "widget": 1212,
@@ -214,9 +214,9 @@
   "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: idle 1 s, map docked": {
-  "widget": 337,
-  "api": 67,
-  "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
+  "widget": 338,
+  "api": 79,
+  "raised": "24 Dec 2026: round 77: a chain's quests are asked for what they pay, once each"
  },
  "Map: select another quest (the map follows)": {
   "widget": 1200,

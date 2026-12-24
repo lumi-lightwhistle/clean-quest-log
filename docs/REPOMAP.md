@@ -13,8 +13,8 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 - **Core/Layout**: `docs/map/core-layout.md` - Rewards.lua, List.lua, Drawer.lua, MapMode.lua, MapLooks.lua, Settings.lua, SettingsFeel.lua, Edit.lua,
   Textures.lua, PageMap.lua, OpenZone.lua, ListSize.lua
 - **Settings**: `docs/map/settings.md` - Picks.lua, Settings.lua, MapChoice.lua, Looks.lua, Textures.lua, Sorting.lua, ListSize.lua
-- **Data**: `docs/map/data.md` - Snapshot.lua, SnapshotLive.lua, Details.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua, Spoken.lua,
-  Party.lua, QuestActions.lua
+- **Data**: `docs/map/data.md` - Snapshot.lua, SnapshotLive.lua, Details.lua, QuestGold.lua, Questie.lua, QuestieRewards.lua, QuestiePlaces.lua, ChainRules.lua,
+  Spoken.lua, Party.lua, QuestActions.lua
 - **UI/Frame**: `docs/map/ui-frame-1.md`, `docs/map/ui-frame-2.md`, `docs/map/ui-frame-3.md` - Window.lua, SurfaceArt.lua, BarArt.lua, Surface.lua, Round.lua,
   PartyPill.lua, Groove.lua, ChainArt.lua, ChainBand.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, Mode.lua, MapPath.lua, Swap.lua, SwapBar.lua,
   SwapPress.lua, SwapGlide.lua, SwapMotion.lua, MapChain.lua, MapArt.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua,

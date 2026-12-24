@@ -166,20 +166,69 @@ function Logic.FactionOK(rec, mask)
 	return Logic.Band(races, mask) ~= 0
 end
 
+-- Whether a quest is for your class (class: the game's number for it, UnitClass's third; nil: every quest is).
+function Logic.ClassOK(rec, class)
+	local classes = rec and rec.requiredClasses
+	if not class or type(classes) ~= "number" or classes == 0 then
+		return true
+	end
+	return Logic.Band(classes, 2 ^ (class - 1)) ~= 0
+end
+
+local function marks(rec, id) -- Questie's "only one of these"
+	for _, x in ipairs(ids(rec.exclusiveTo)) do
+		if x == id then
+			return true
+		end
+	end
+	return false
+end
+
+-- One of each quest's versions (24 Dec 2026): a step's quests of one name of which Questie says you can do only one (The
+-- Great Masquerade, from either of two givers). Kept: qid, else the one you have, else the one you've done (db.had), else
+-- the first. steps: in step order. Those of one name it doesn't mark are quests of their own (Beached Sea Turtle).
+local function oneVersion(steps, qid, db)
+	local function rank(id)
+		return id == qid and 3 or db.had and db.had(id) or 0
+	end
+	local out = {}
+	for _, s in ipairs(steps) do
+		local at
+		for i = #out, 1, -1 do
+			local o = out[i]
+			if o.step ~= s.step then
+				break
+			elseif o.rec.name and o.rec.name == s.rec.name and (marks(o.rec, s.id) or marks(s.rec, o.id)) then
+				at = i
+				break
+			end
+		end
+		if not at then
+			out[#out + 1] = s
+		elseif rank(s.id) > rank(out[at].id) then
+			out[at] = s
+		end
+	end
+	return out
+end
+
 -- The drawer's rows. db: { quest(id) -> raw fields, place(npcID) -> { name, zone, x, y } or nil, zoneName(zoneOrSort),
--- xp(id) }. Returns { total, current, rows } or nil when the chain has one step or fewer after the faction filter.
+-- xp(id), had(id) -> 2 in your log, 1 done, else nil }. Returns { total, current, rows } or nil when the chain has one
+-- quest or fewer after the filters: the other faction's quests are left out (mask), other classes' (class; never qid
+-- itself) and a quest's other versions (oneVersion).
 -- A row per quest (same-titled steps stay apart): { id, step, range, title, level, req, xp, zone, ... rec }.
-function Logic.Chain(qid, db, mask)
+function Logic.Chain(qid, db, mask, class)
 	local walk = Logic.ChainWalk(qid, db)
 	local steps, curRaw = {}, nil
 	for _, s in ipairs(walk) do
 		if s.id == qid then
 			curRaw = s.step
 		end
-		if Logic.FactionOK(s.rec, mask) then
+		if Logic.FactionOK(s.rec, mask) and (s.id == qid or Logic.ClassOK(s.rec, class)) then
 			steps[#steps + 1] = s
 		end
 	end
+	steps = oneVersion(steps, qid, db)
 	if #steps <= 1 then
 		return nil
 	end

@@ -21,7 +21,7 @@ Their sections keep their old titles.
 - `page.md`: the quest page: title, type, goals, dividers, the button strip; `page-head.md`.
 - `page-links.md`: the page's turn-in: in the words, or its own line.
 - `page-rewards.md`: the page's rewards: medallions, slots, the pinned block; `medallions.md`.
-- `xp-bar.md`: the XP bar and its tooltip.
+- `xp-bar.md`: the XP bar, its tooltip.
 - `readme.md`: the add-on's page (README, CurseForge): the wipes; its icon.
 - `map-dim.md`: other quests' Questie icons dimmed while a quest is open; Questie's alpha, the one exception to
   read-only.
@@ -29,7 +29,7 @@ Their sections keep their old titles.
 - `chain.md`: the chain pane: rows, XP, the step line, the party, the chain over the map.
 - `chain-panel.md`: the chain's header on the page, its panel (steps by place, the fold, Rewards) and a step on the page.
 - `chain-tabs.md`: how the chain's panel sits over the map, its places.
-- `chain-overview.md`: the chain's rewards: their words, clicks, reputation, the maximum level.
+- `chain-overview.md`: the chain's rewards: words, clicks, reputation, the maximum level; `quest-gold.md`.
 - `chat-links.md`: a quest linked in chat.
 - `settings.md`: the settings; `settings-feel.md`; `edit-mode.md`.
 - `colours.md`: the looks, Settings > Theme, a region's colours; `panel-texture.md`: textures, `zone-headings.md`,

@@ -42,7 +42,7 @@ function WOW.Reset()
 	WOW.staged = 0
 	WOW.abandoned, WOW.setAbandon, WOW.selectCalls = {}, {}, {}
 	WOW.items, WOW.itemCallbacks = {}, {}
-	WOW.rewardData, WOW.loadRequests = {}, {}
+	WOW.rewardData, WOW.loadRequests, WOW.gold = {}, {}, {}
 	WOW.player = { level = 56, xp = 7802, max = 187900, faction = "Alliance", maxLevel = 60 }
 	WOW.addons = {}
 	WOW.addonMeta = {} -- C_AddOns.GetAddOnMetadata's answers: { [addon] = { [field] = value } }
@@ -1422,8 +1422,12 @@ function GetQuestLogRewardInfo(i)
 	local name, _, quality, _, _, _, _, _, _, icon = itemInfo(id)
 	return name, icon, 1, quality, true, id
 end
-function GetQuestLogRewardMoney()
-	local q = sel()
+-- With an id any quest's, in the log or not (WOW.gold[id]): 0 until its data is loaded, as in the game.
+function GetQuestLogRewardMoney(id)
+	if id and WOW.gold[id] then
+		return WOW.rewardData[id] and WOW.gold[id] or 0
+	end
+	local q = id and WOW.quests[id] or not id and sel()
 	return q and q.money or 0
 end
 function QuestLogPushQuest()

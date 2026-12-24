@@ -2,7 +2,7 @@
 
 Learned in game or in tests while building Clean Quest Log (the oldest: `docs/history/BUILD-NOTES.md`). Add facts here.
 
-## Frame levels and draw order (BUILD-NOTES, "The stub can't see draw order")
+## Frame levels and draw order
 `tests\wow.lua` does not render: look in game. `ns.ApplyLevels` gives every child
 frame its parent's level + 1 (`ns.SetTreeLevel`), so **sibling frames tie** and an opaque texture on one can cover the
 other; a clipping frame draws whole at its own level. Put content frames *under* the frame that holds the art (as `F.listArea` sits under `F.listHolder`). The select
@@ -17,7 +17,8 @@ suite has a draw-order test, `chainrows` the drawer rows'; add one for a new pan
 - Close button: `RedButton-Exit`, `-exit-pressed`, `-Highlight`, `-Exit-Disabled` atlases exist; the
   `UI-Panel-MinimizeButton-*` don't.
 - `C_QuestLog.GetAbandonQuestItems` is absent; collapsed headers do **not** hide quests from `C_QuestLog.GetInfo`;
-  `GetQuestLogRewardXP(id)` works without selecting the quest.
+  `GetQuestLogRewardXP(id)` works without selecting the quest;
+  `GetQuestLogRewardMoney(id)` too, 0 until its data is in.
 - **No global `GetCoinTextureString`.** Use `C_CurrencyInfo.GetCoinTextureString` (present), or `GetMoneyString`.
   `ns.MoneyText` in UI/Page/PageRewards.lua does this.
 - `GetQuestDifficultyColor` is the game's colour (yellow spans more levels than the mock's stand-in).

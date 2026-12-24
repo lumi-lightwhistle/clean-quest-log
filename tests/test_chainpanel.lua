@@ -199,6 +199,16 @@ local function bar(ns, pool, n)
 	return out
 end
 
+-- Counts calls to ns[name] from now on (the add-on looks its ns functions up at call time).
+local function counter(ns, name)
+	local n, real = { 0 }, ns[name]
+	ns[name] = function(...)
+		n[1] = n[1] + 1
+		return real(...)
+	end
+	return n
+end
+
 T.test("the final reward: on the panel's foot under the steps, only when the last step gives an item; one, or a choice", function()
 	local ns = open()
 	local F, C = ns.F, ns.C
@@ -438,18 +448,243 @@ T.test("a chain with none of it: no Experience, no Reputation, no foot; nothing 
 end)
 
 ----------------------------------------
--- The items: the index, late names, the game's clicks
+-- The gold (round 77, 24 Dec 2026)
 ----------------------------------------
--- Counts calls to ns[name] from now on (the add-on looks its ns functions up at call time).
-local function counter(ns, name)
-	local n, real = { 0 }, ns[name]
-	ns[name] = function(...)
-		n[1] = n[1] + 1
-		return real(...)
+T.test("Logic.GoldSums / GoldLines: the whole chain's and what is to come; the finished steps in one line", function()
+	local Logic = T.Load().Logic
+	local pays = { [1] = 100, [2] = 50, [3] = 0, [5] = 30, [6] = 7 }
+	local function goldOf(id)
+		return pays[id]
 	end
-	return n
+	local chain = { current = 3, rows = { { id = 1, step = 1, title = "A", state = "done" }, { id = 2, step = 1, title = "B", state = "done" },
+		{ id = 3, step = 2, title = "C", state = "done" }, { id = 4, step = 3, title = "D", state = "current" },
+		{ id = 5, step = 4, title = "E", state = "next" }, { id = 6, step = 5, title = "F", state = "future" } } }
+	T.same(Logic.GoldSums(chain, goldOf), { all = 187, left = 37 }, "an unknown one counts as nothing")
+	local function say(short)
+		local out = {}
+		for i, e in ipairs(Logic.GoldLines(chain, goldOf, short)) do
+			out[i] = (e.title or e.done .. " done") .. e.gold
+		end
+		return table.concat(out, " ")
+	end
+	T.eq(say(), "A100 B50 E30 F7", "only the quests that pay")
+	T.eq(say(true), "2 done150 E30 F7", "two steps, though three quests: as the steps' own fold counts them")
+	pays[2] = 0
+	T.eq(say(true), "A100 E30 F7", "one that pays: nothing saved, its name stays")
+end)
+
+-- The chain 6184's gold as the game gives it once loaded: quest id -> copper (none: 0).
+local function pay(ns, list)
+	for _, r in ipairs(ns.SelectedChain().rows) do
+		WOW.gold[r.id], WOW.rewardData[r.id] = list[r.id] or 0, true
+		WOW.Fire("QUEST_DATA_LOAD_RESULT", r.id, true)
+	end
 end
 
+-- Coins as words, so a line's width is its letters'.
+local function coins(n)
+	return ("%dg %ds %dc"):format(n / 10000, n / 100 % 100, n % 100)
+end
+
+local function coined(opts)
+	C_CurrencyInfo = C_CurrencyInfo or {}
+	C_CurrencyInfo.GetCoinTextureString = coins
+	WOW.gold, WOW.rewardData, WOW.loadRequests = {}, {}, {}
+	return open(opts)
+end
+
+local function max60(ns)
+	WOW.player.level, WOW.player.xp, WOW.player.max = 60, 0, 0
+	ns.Snapshot.Refresh()
+	ns.RenderTray()
+end
+
+-- No two of the foot's words lie over each other, and none leaves it.
+local function clear(ns, what)
+	local list = used(ns.F.trayPool, "text")
+	for i, a in ipairs(list) do
+		local p = px(ns, a, ns.F.tray)
+		T.ok(p.x >= 0 and p.x + p.w <= ns.Layout.wing.w * X - 19.9, what .. ": inside, " .. a:GetText())
+		for j = i + 1, #list do
+			local q = px(ns, list[j], ns.F.tray)
+			T.ok(p.x + p.w <= q.x + 0.1 or q.x + q.w <= p.x + 0.1 or math.abs(p.y - q.y) > 15,
+				what .. ": " .. a:GetText() .. " over " .. list[j]:GetText())
+		end
+	end
+end
+
+T.test("the gold is asked for once, all together; the panel drawn once, when the last has come; a quest that never answers", function()
+	local ns = coined()
+	local rows = ns.SelectedChain().rows
+	for _, r in ipairs(rows) do
+		T.ok((WOW.loadRequests[r.id] or 0) >= 1, "asked for " .. r.id) -- your own quest by its page too (Data/Details.lua)
+	end
+	ns.RenderTray()
+	T.eq(WOW.loadRequests[rows[1].id], 1, "once")
+	T.eq(ns.ChainGold(ns.SelectedChain()), nil, "no total from a part of them")
+	final(ns, 6184) -- your own quest's page read: its answer draws nothing of its own
+	local tray = counter(ns, "RenderTray")
+	pay(ns, { [6182] = 12000, [6187] = 3450 })
+	T.eq(tray[1], 1, "drawn once")
+	T.eq(textFs(ns.F.trayPool, "1g 54s 50c"):IsShown(), true)
+	-- one that never answers: the rest after three seconds, put right if it still comes
+	ns = coined()
+	local last = rows[#rows].id
+	for _, r in ipairs(ns.SelectedChain().rows) do
+		WOW.gold[r.id], WOW.rewardData[r.id] = 100, r.id ~= last or nil
+		WOW.Fire("QUEST_DATA_LOAD_RESULT", r.id, r.id ~= last)
+	end
+	T.eq(ns.ChainGold(ns.SelectedChain()), nil)
+	WOW.Advance(3.1)
+	T.eq(ns.ChainGold(ns.SelectedChain()).all, 100 * (#rows - 1))
+	WOW.rewardData[last] = true
+	WOW.Fire("QUEST_DATA_LOAD_RESULT", last, true)
+	T.eq(ns.ChainGold(ns.SelectedChain()).all, 100 * #rows)
+	T.ok(textFs(ns.F.trayPool, coins(100 * #rows)))
+end)
+
+T.test("the gold come while the window is shut: nothing drawn; there on the next show", function()
+	local ns = coined()
+	ns.Hide()
+	local tray = counter(ns, "RenderTray")
+	pay(ns, { [6187] = 3450 })
+	T.eq(tray[1], 0)
+	ns.Show()
+	T.ok(textFs(ns.F.trayPool, "0g 34s 50c"))
+end)
+
+T.test("the foot's gold: with experience, with one reputation, with several, alone; its hover", function()
+	local ns = coined()
+	local p, T_ = ns.F.trayPool, ns.Layout.tray
+	pay(ns, { [6182] = 12000, [6187] = 3450 })
+	T.same(texts(p), { "31,120", "experience", "+110", "Ironforge and 1 more", "1g 54s 50c" })
+	clear(ns, "experience and reputations")
+	local g = px(ns, textFs(p, "1g 54s 50c"), ns.F.tray)
+	T.near(g.x + g.w, ns.Layout.wing.w * X - 20, 0.2, "ends where the rest does")
+	T.near(g.y, px(ns, textFs(p, "31,120"), ns.F.tray).y, 0.01, "on the experience's line")
+	WOW.RunScript(used(p, "hit")[1], "OnEnter")
+	local tip = {}
+	for i, l in ipairs(WOW.tooltip.lines) do
+		tip[i] = l.text .. (l.right and "=" .. l.right or "")
+	end
+	T.eq(table.concat(tip, " "), "Gold The whole chain=1g 54s 50c Earned so far=1g 20s 0c Still to come=0g 34s 50c")
+	WOW.RunScript(used(p, "hit")[1], "OnLeave")
+	max60(ns)
+	T.same(texts(p), { "+110", "Ironforge and 1 more", "1g 54s 50c" })
+	clear(ns, "two reputations, room for them")
+	local real = ns.Questie.RepOf
+	ns.Questie.RepOf = function(id)
+		return id == 6187 and { { id = 54, name = "Hydraxian Waterlords of Azshara", amount = 1080 }, { id = 47, name = "Iron", amount = 5 } } or {}
+	end
+	ns.RenderTray()
+	T.same(texts(p), { "+1,080", "Hydraxian Waterlords of Azshara", "and 1 more", "1g 54s 50c" }, "too long for one line: on two")
+	clear(ns, "several reputations")
+	T.near(px(ns, textFs(p, "1g 54s 50c"), ns.F.tray).y, px(ns, textFs(p, "and 1 more"), ns.F.tray).y, 0.01)
+	-- one short reputation: all on one line, half way down
+	ns.Questie.RepOf = function(id)
+		return id == 6187 and { { id = 47, name = "Iron", amount = 5 } } or {}
+	end
+	ns.RenderTray()
+	T.same(texts(p), { "+5", "Iron", "1g 54s 50c" })
+	T.near(px(ns, textFs(p, "Iron"), ns.F.tray).y, px(ns, textFs(p, "1g 54s 50c"), ns.F.tray).y, 0.01)
+	clear(ns, "one reputation")
+	-- none: the gold alone (there was no foot)
+	ns.Questie.RepOf = function()
+		return {}
+	end
+	ns.RenderTray()
+	T.ok(ns.F.tray:IsShown())
+	T.same(texts(p), { "The whole chain", "1g 54s 50c" })
+	T.near(px(ns, textFs(p, "The whole chain"), ns.F.tray).x, T_.x * X, 0.01)
+	clear(ns, "gold alone")
+	ns.Questie.RepOf = real
+end)
+
+T.test("the foot's gold beside an item: the last quest's own, in the label's place when the two don't fit; it pays none: as before", function()
+	local ns = coined()
+	local p = ns.F.trayPool
+	pay(ns, { [6182] = 12000, [6187] = 3450 })
+	final(ns, 6187, { it(2, "Shadowmore's Ring", 3) })
+	ns.RenderTray()
+	T.same(texts(p), { "Shadowmore's Ring", "Final reward", "0g 34s 50c" }, "not the whole chain's: it stands beside Final reward")
+	clear(ns, "one item")
+	WOW.RunScript(used(p, "hit")[1], "OnEnter")
+	T.eq(WOW.tooltip.lines[2].text .. WOW.tooltip.lines[2].right, "The last quest0g 34s 50c")
+	T.eq(WOW.tooltip.lines[3].text .. WOW.tooltip.lines[3].right, "The whole chain1g 54s 50c")
+	WOW.RunScript(used(p, "hit")[1], "OnLeave")
+	local function items(n)
+		local list = {}
+		for i = 1, n do
+			list[i] = it(10 + i, "Item " .. i)
+		end
+		final(ns, 6187, {}, list)
+		ns.RenderTray()
+		return #used(p, "item")
+	end
+	for n = 2, 6 do
+		local icons = items(n)
+		clear(ns, n .. " items")
+		T.eq(icons, math.min(n, ns.Layout.tray.max), n .. ": no icon lost to the gold")
+	end
+	T.same(texts(p), { "Choose 1 of 6", "0g 34s 50c" }, "in the label's place")
+	T.near(px(ns, textFs(p, "0g 34s 50c"), ns.F.tray).x, px(ns, textFs(p, "Choose 1 of 6"), ns.F.tray).x, 0.01, "under the words")
+	ns = coined()
+	pay(ns, { [6182] = 12000 })
+	final(ns, 6187, { it(2, "Shadowmore's Ring", 3) })
+	ns.RenderTray()
+	T.same(texts(ns.F.trayPool), { "Shadowmore's Ring", "Final reward" }, "the last quest pays nothing")
+end)
+
+T.test("Rewards: Gold after the items, the whole in its heading, a line for each quest that pays; finished steps in one when it won't fit", function()
+	local ns = coined()
+	ns.SetChainView("rewards")
+	local F, C, p = ns.F, ns.C, ns.F.tabPool
+	T.eq(heads(p), "Experience Reputation", "nothing known yet")
+	pay(ns, { [6182] = 12000, [6183] = 100, [6184] = 200, [6187] = 3450 })
+	final(ns, 6187, { it(2, "Shadowmore's Ring", 3) })
+	ns.RenderTray()
+	T.eq(heads(p), "Items Gold Experience Reputation")
+	T.eq(used(p, "head")[2].more:GetText(), "1g 57s 50c in all")
+	local first, mine, last = textFs(p, "The First and the Last"), nil, nil
+	for _, fs in ipairs(used(p, "text")) do -- the last of each name: the item steps say them first
+		mine = fs:GetText() == "Flint Shadowmore" and fs or mine
+		last = fs:GetText() == "Order Must Be Restored" and fs or last
+	end
+	rgb(first, C.rowTitle.done, "finished: green")
+	rgb(mine, C.chainYou, "yours: gold")
+	rgb(last, C.rowTitle.ahead, "to come: grey")
+	T.near(px(ns, first).x, 20, 0.01)
+	T.near(px(ns, first).y, px(ns, textFs(p, "1g 20s 0c")).y, 0.01, "its gold on its line")
+	local real = ns.Layout.MapChainBox
+	ns.Layout.MapChainBox = function(...)
+		local b = real(...)
+		b.h = 100
+		return b
+	end
+	ns.RenderTray()
+	local t = table.concat(texts(p), " | ")
+	T.ok(t:find("1g 21s 0c | 2 steps done", 1, true), "the finished steps in one line: " .. t)
+	T.eq(t:find("The First and the Last", 1, true), nil)
+	ns.Layout.MapChainBox = real
+	T.ok(F.tabArea:IsShown())
+end)
+
+T.test("another step on the page: its gold beside its experience, once known", function()
+	local ns = coined()
+	pay(ns, { [6187] = 3450 })
+	local rows = ns.SelectedChain().rows
+	for i, r in ipairs(rows) do
+		if r.id == 6187 then
+			ns.PickStep(i)
+		end
+	end
+	T.ok(ns.F.pageStep, "the step's page")
+	T.eq(ns.F.pageEntry.money, 3450)
+end)
+
+----------------------------------------
+-- The items: the index, late names, the game's clicks
+----------------------------------------
 local INDEX = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187, 6186 } } }
 
 T.test("the item index built, or an item's name come, while the window is shut: no redraw; shown: the panel", function()

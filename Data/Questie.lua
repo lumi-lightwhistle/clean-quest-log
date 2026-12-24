@@ -12,9 +12,9 @@ ns.Questie = Q
 ----------------------------------------
 -- Where the data comes from: QuestieDB's public API, else Questie's internal module
 ----------------------------------------
-local FIELDS = { "name", "questLevel", "requiredLevel", "requiredRaces", "preQuestSingle", "preQuestGroup",
+local FIELDS = { "name", "questLevel", "requiredLevel", "requiredRaces", "requiredClasses", "preQuestSingle", "preQuestGroup",
 	"parentQuest", "nextQuestInChain", "childQuests", "startedBy", "finishedBy", "objectivesText", "zoneOrSort",
-	"reputationReward", "objectives" }
+	"reputationReward", "objectives", "exclusiveTo" }
 
 -- Questie's module `name` (QuestieLoader:ImportModule), or nil.
 function Q.Module(name)
@@ -315,7 +315,7 @@ end
 ----------------------------------------
 -- The chain and the caches
 ----------------------------------------
-local accessor = {
+Q.accessor = {
 	quest = function(id)
 		return Q.Quest(id)
 	end,
@@ -328,12 +328,13 @@ local accessor = {
 	xp = function(id)
 		return Q.QuestXP(id)
 	end,
+	had = function(id)
+		return C_QuestLog.IsOnQuest(id) and 2 or C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id) and 1 or nil
+	end,
 }
-Q.accessor = accessor
 
 function Q.FactionMask()
-	local faction = UnitFactionGroup and UnitFactionGroup("player")
-	return Logic.FACTION_MASK[faction or ""]
+	return Logic.FACTION_MASK[UnitFactionGroup and UnitFactionGroup("player") or ""]
 end
 
 -- A read that failed stays FAILED till the next Q.Reset (each rebuild), flagged on every read: Q.HasChain keeps none.
@@ -346,7 +347,8 @@ function Q.Chain(id)
 	elseif c ~= nil or not (id and Q.Ready()) then
 		return c or nil
 	end
-	local ok, res = ns.Try("chain", Logic.Chain, id, accessor, Q.FactionMask()) -- our chain rules or Questie's data: kept, not only "no chain"
+	local class = UnitClass and select(3, UnitClass("player"))
+	local ok, res = ns.Try("chain", Logic.Chain, id, Q.accessor, Q.FactionMask(), class) -- an error kept, not only "no chain"
 	if not ok then
 		res, Q.chainFailed = FAILED, id -- Q.HasChain doesn't keep a failed read
 	end

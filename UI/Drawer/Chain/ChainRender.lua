@@ -250,7 +250,7 @@ end
 local function drawKey(chain, party)
 	local S, W = ns.S, L.wing
 	return table.concat({ tostring(S.sel), tostring(chain), tostring(S.pick), tostring(S.chainView),
-		tostring(K.FoldOpen()), W.w, L.k, party, ns.M and ns.M.player.level or 0, settingsPrint() }, "|")
+		tostring(K.FoldOpen()), W.w, L.k, party, ns.GoldSeen(), ns.M and ns.M.player.level or 0, settingsPrint() }, "|")
 end
 
 ----------------------------------------

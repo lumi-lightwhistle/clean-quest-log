@@ -78,6 +78,11 @@ local STEPS = {
 		fire = function()
 			WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
 		end } },
+	QUEST_DATA_LOAD_RESULT = { { title = "QUEST_DATA_LOAD_RESULT 6187 (a quest of the chain read: its page's text, then what it pays, round 77)",
+		fire = function()
+			WOW.gold[6187], WOW.rewardData[6187] = 100, true
+			WOW.Fire("QUEST_DATA_LOAD_RESULT", 6187, true)
+		end } },
 	GLOBAL_MOUSE_DOWN = { { title = "GLOBAL_MOUSE_DOWN (a press: the docked map's click, the sort panel, round 54)", fire = function()
 		WOW.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
 	end } },

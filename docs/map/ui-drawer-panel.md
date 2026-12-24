@@ -14,9 +14,9 @@ the chain panel's pure rules (no frames): where a step takes you, the rewards a 
 - **Where a step takes you** L11: Logic.TopZone L18, Logic.StepAt L32
 - **Rewards a step at a time** L37: Logic.RewardGroups L43, Logic.ChoiceWords L65
 
-## UI/Drawer/Panel/GainRules.lua (102 lines)
+## UI/Drawer/Panel/GainRules.lua (137 lines)
 the chain panel's Rewards view, pure rules: the chain's XP still to come, and your standing rows.
-- **XP & rep** L6: Logic.XPLeft L8, Logic.XPLine L21, Logic.StandAfter L43, Logic.RepLeft L58, Logic.StandRows L84
+- **XP & rep** L6: Logic.XPLeft L8, Logic.GoldSums L19, Logic.GoldLines L31, Logic.XPLine L56, Logic.StandAfter L78, Logic.RepLeft L93, Logic.StandRows L119
 
 ## UI/Drawer/Panel/TabKit.lua (137 lines)
 the chain panel's drawing kit: pools of font strings, headings, grooves, item buttons and hover boxes, and the helpers that place them (units). The Rewards view
@@ -24,22 +24,23 @@ the chain panel's drawing kit: pools of font strings, headings, grooves, item bu
 - **Pools** L11: text L14, item L17, head L22, groove L25, hit L32, K.Pool L42, K.Get L46, K.Begin L56, K.Done L62
 - **Drawing helpers (units in the pool's parent)** L72: K.Put L76, K.PutMid L84, hitEnter L88, K.Hit L96, K.ItemColour L104, K.Reward L115, K.ItemName L126
 
-## UI/Drawer/Panel/TrayLists.lua (284 lines)
+## UI/Drawer/Panel/TrayLists.lua (315 lines)
 the chain panel's Rewards view (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): under a heading each, the items a step at a time,
-  the experience on your own bar, and every faction's reputation, all of the chain with what is still to come; the bars lie in the...
+  the gold a quest at a time (round 77), the experience on your own bar, and every faction's reputation, all of the chain with what is...
 F: tabWant, tabPool
-- **The game's factions** L13: factionData L16, standing L25, real L34
-- **Lines** L39: put L43, heading L48
-- **Items, a step at a time** L54: K.RewardGroups L57, named L80, drawItems L90
-- **A bar** L122: bar L125 (inner: part L131)
-- **Experience** L150: xpTip L153, drawXP L170
-- **Reputation** L188: factionTip L190, K.Factions L213, drawRep L229
-- **The view** L247: K.DrawGains L250
+- **The game's factions** L14: factionData L17, standing L26, real L35
+- **Lines** L40: put L44, heading L49
+- **Items, a step at a time** L55: K.RewardGroups L58, named L81, drawItems L91
+- **Gold, a line for each quest that pays** L123: drawGold L126
+- **A bar** L149: bar L152 (inner: part L158)
+- **Experience** L177: xpTip L180, drawXP L197
+- **Reputation** L215: factionTip L217, K.Factions L240, drawRep L256
+- **The view** L274: K.DrawGains L277
 
-## UI/Drawer/Panel/Tray.lua (118 lines)
+## UI/Drawer/Panel/Tray.lua (178 lines)
 the foot of the chain's panel (round 49, 23 Dec 2026, docs/decisions/chain-panel.md): under the steps, what the chain's last step gives: its icon and name over
   "Final reward", or its icons and "Choose 1 of 3" over it. With no item there: the chain's experience and its biggest reputation (at the...
-F: tray, trayPool, trayModel
-- **Building** L13: ns.BuildTray L15
-- **What it says** L30: finalGroup L33, allOfIt L43, K.PrizeH L55
-- **Drawing it** L62: K.PlaceTray L65, drawItems L74, drawAll L94 (inner: line L97), K.RenderPrize L111
+F: tray, trayPool, trayModel, trayPays
+- **Building** L14: ns.BuildTray L16
+- **What it says** L31: finalGroup L34, allOfIt L45, K.PrizeH L59
+- **Drawing it** L70: K.PlaceTray L73, widthOf L83, goldTip L90, putGold L108, drawItems L114, drawAll L138 (inner: line L148), K.RenderPrize L171

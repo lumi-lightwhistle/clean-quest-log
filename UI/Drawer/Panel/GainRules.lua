@@ -15,6 +15,41 @@ function Logic.XPLeft(chain)
 	return n
 end
 
+-- What the chain pays: { all, left (from your step on) }. goldOf(id): a quest's, in copper (ns.GoldOf).
+function Logic.GoldSums(chain, goldOf)
+	local out = { all = 0, left = 0 }
+	for _, r in ipairs(chain.rows) do
+		local n = goldOf(r.id) or 0
+		out.all = out.all + n
+		out.left = out.left + (r.step >= chain.current and n or 0)
+	end
+	return out
+end
+
+-- The Rewards view's gold, a line for each quest that pays: { { title, id, state, gold } }. short: the finished steps' in
+-- one, { done (how many steps), state, gold }, once two of their quests or more pay.
+function Logic.GoldLines(chain, goldOf, short)
+	local out, one, paid, seen = {}, { state = "done", gold = 0, done = 0 }, 0, {}
+	for _, r in ipairs(chain.rows) do
+		local n, done = goldOf(r.id) or 0, r.step < chain.current
+		if done and not seen[r.step] then
+			seen[r.step], one.done = true, one.done + 1
+		end
+		if n > 0 then
+			out[#out + 1] = { title = r.title, id = r.id, state = r.state, gold = n }
+			one.gold, paid = one.gold + (done and n or 0), paid + (done and 1 or 0)
+		end
+	end
+	if not short or paid < 2 then
+		return out
+	end
+	local cut = { one }
+	for i = paid + 1, #out do -- the rows stand in step order: the finished first
+		cut[#cut + 1] = out[i]
+	end
+	return cut
+end
+
 -- Your XP bar with the chain's XP to come: { level, frac (fill 0-1), ghost (chain's part), up (level-up),
 -- from, to (whole percents; up: to is into the next level, whose bar is 1.1 x this one's) }, or nil with no XP.
 -- p: ns.M.player. At the maximum level (p.atMax, the window's bar's own test) { level, capped } alone.

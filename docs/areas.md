@@ -71,9 +71,9 @@ In game: L, Esc order, arrows, a tracker click.
 Decisions: `docs/decisions/app.md`.
 
 **Data**: the model `ns.M`, details, Questie. `Data/Snapshot.lua` (`ns.Snapshot`: `S.Build`, `S.Report`),
-`SnapshotLive.lua` (keeping it current: `S.Rebuild`, `S.Refresh`, the gate, the routes, the watchdog), `Details.lua`
+`SnapshotLive.lua` (kept current: `S.Rebuild`, `S.Refresh`, the gate, the routes, the watchdog), `Details.lua`
 (`ns.Snapshot.Details`), `Questie.lua` (`ns.Questie`: `Q.Chain`, `Q.Turnin`, `Q.QuestieReady`),
-`QuestieRewards.lua`, `QuestiePlaces.lua`, `QuestActions.lua` (track, share, link). Asks for redraws by `ns.DataChanged`.
+`QuestGold.lua`, `QuestieRewards.lua`, `QuestiePlaces.lua`, `QuestActions.lua` (track, share, link). Redraws: `ns.DataChanged`.
 Suites snapshot, live, details, chain, check.
 In game: `/cql check <id>`; `lastError` nil.
 Decisions: `docs/decisions/process.md`.

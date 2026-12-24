@@ -221,6 +221,100 @@ T.test("faction masks: Horde drops the Alliance-only step, unknown filters nothi
 	T.eq(titles(ns.Questie.Chain(40)), "One,Two,Four", "the player's own faction")
 end)
 
+T.test("other classes' quests are left out (24 Dec 2026): your version alone; for several classes, for all; never the quest itself", function()
+	-- 10 has a priest's (11), a mage's (12) and a mage's or warlock's (13) version, all leading to 20; 30 is the druid's alone
+	local g = graph()
+	for _, r in pairs(g) do
+		r.requiredRaces = 0
+	end
+	g[10] = nil
+	for id, classes in pairs({ [11] = 16, [12] = 128, [13] = 384 }) do
+		g[id] = { name = "Version", questLevel = 10, requiredLevel = 5, requiredClasses = classes, nextQuestInChain = 20,
+			startedBy = { { 900 } }, finishedBy = { { 900 } }, zoneOrSort = 12, xp = 100 }
+	end
+	g[20].preQuestSingle, g[30].requiredClasses = { 11, 12, 13 }, 1024
+	T.FakeQuestie({ quests = g })
+	local ns = T.Load()
+	local Logic, db = ns.Logic, ns.Questie.accessor
+	local function rows(qid, class)
+		local c, t = Logic.Chain(qid, db, nil, class), {}
+		for i, r in ipairs(c and c.rows or {}) do
+			t[i] = r.step .. ":" .. r.id
+		end
+		return table.concat(t, " ") .. (c and " of " .. c.total or "none")
+	end
+	T.eq(rows(20, 5), "1:11 2:20 3:40 of 3", "a priest's own, the steps counted without the druid's")
+	T.eq(rows(20, 9), "1:13 2:20 3:40 of 3", "one for two classes, a warlock's too")
+	T.eq(rows(20, 11), "1:20 2:30 3:40 of 3", "a druid's")
+	T.eq(rows(20), "1:11 1:12 1:13 2:20 3:30 4:40 of 4", "class unknown: all")
+	T.eq(rows(12, 5), "1:11 1:12 2:20 3:40 of 3", "the quest itself stays, whatever Questie says of its class")
+	T.eq(Logic.ChainXP(Logic.Chain(20, db, nil, 5)), 300, "the experience is yours alone")
+	UnitClass = function()
+		return "Priest", "PRIEST", 5
+	end
+	local ok, c = pcall(ns.Questie.Chain, 20)
+	UnitClass = nil
+	T.ok(ok, c)
+	T.eq(#c.rows, 3, "the player's own class")
+end)
+
+T.test("a quest's versions are one row (24 Dec 2026): yours, else the one done, else the first; one name alone isn't a version", function()
+	-- 30 has two more versions (31, 32: Questie marks them "only one of these", 32 from its own side alone); 33 has its name, unmarked
+	local g = graph()
+	for _, r in pairs(g) do
+		r.requiredRaces = 0
+	end
+	for id, not_with in pairs({ [31] = { 30, 32 }, [32] = { 30, 31 }, [33] = false }) do
+		g[id] = { name = "Three", questLevel = 10, requiredLevel = 5, preQuestSingle = { 20 }, exclusiveTo = not_with or nil,
+			startedBy = { { 900 } }, finishedBy = { { 900 } }, zoneOrSort = 12, xp = 100 }
+	end
+	g[30].exclusiveTo, g[20].childQuests = { 31 }, { 31, 32, 33 }
+	T.FakeQuestie({ quests = g })
+	local ns = T.Load()
+	local Logic, db, had = ns.Logic, {}, {}
+	for k, v in pairs(ns.Questie.accessor) do
+		db[k] = v
+	end
+	db.had = function(id)
+		return had[id]
+	end
+	local function rows(qid)
+		local c, t = Logic.Chain(qid, db), {}
+		for i, r in ipairs(c.rows) do
+			t[i] = r.step .. ":" .. r.id
+		end
+		return table.concat(t, " ") .. " of " .. c.total, c
+	end
+	local got, c = rows(20)
+	T.eq(got, "1:10 2:20 3:30 3:33 4:40 of 4", "the first, when you've had none; quests of their own")
+	T.eq(Logic.ChainXP(c), 500, "the experience is counted once")
+	had[31] = 1
+	T.eq(rows(40), "1:10 2:20 3:31 3:33 4:40 of 4", "the one you have done")
+	had[32] = 2
+	T.eq(rows(40), "1:10 2:20 3:32 3:33 4:40 of 4", "the one in your log before it")
+	T.eq(rows(30), "1:10 2:20 3:30 3:33 4:40 of 4", "yours before one you have done")
+end)
+
+T.test("the game says which version you've had: in your log, done, neither", function()
+	T.FakeQuestie({ quests = graph() })
+	local ns = T.Load()
+	local had, log, done = ns.Questie.accessor.had, C_QuestLog.IsOnQuest, C_QuestLog.IsQuestFlaggedCompleted
+	C_QuestLog.IsOnQuest = function(id)
+		return id == 10
+	end
+	C_QuestLog.IsQuestFlaggedCompleted = function(id)
+		return id <= 20
+	end
+	local ok, a, b, c = pcall(function()
+		return had(10), had(20), had(30)
+	end)
+	C_QuestLog.IsOnQuest, C_QuestLog.IsQuestFlaggedCompleted = log, done
+	T.ok(ok, a)
+	T.eq(a, 2, "in your log")
+	T.eq(b, 1, "done")
+	T.eq(c, nil, "neither")
+end)
+
 T.test("a same-step sibling ordered before the current quest is marked next", function()
 	local g = graph()
 	for _, r in pairs(g) do

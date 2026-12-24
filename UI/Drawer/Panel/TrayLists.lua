@@ -1,6 +1,7 @@
 -- Clean Quest Log: the chain panel's Rewards view (round 49, the approved pictures, 23 Dec 2026,
--- docs/decisions/chain-panel.md): under a heading each, the items a step at a time, the experience on your own bar, and every
--- faction's reputation, all of the chain with what is still to come; the bars lie in the header's groove (UI/Frame/Groove.lua).
+-- docs/decisions/chain-panel.md): under a heading each, the items a step at a time, the gold a quest at a time (round 77), the
+-- experience on your own bar, and every faction's reputation, all of the chain with what is still to come; the bars lie in the
+-- header's groove (UI/Frame/Groove.lua).
 -- Drawn into the panel's second scroll (UI/Drawer/Pane/DrawerScroll.lua).
 local _, ns = ...
 local L = ns.Layout
@@ -116,6 +117,32 @@ local function drawItems(p, y, groups)
 		y = y + S.after
 	end
 	return y + G.next
+end
+
+----------------------------------------
+-- Gold, a line for each quest that pays
+----------------------------------------
+-- under: how high all under it is. When the view would be higher than the panel can be the finished steps are one line.
+local function drawGold(p, y, chain, all, under)
+	local G = L.chainGains
+	local V, x, right = G.gold, G.x, L.wing.w - G.r
+	y = heading(p, "Gold", y, ns.MoneyText(all) .. " in all")
+	local lines = Logic.GoldLines(chain, ns.GoldOf)
+	if K.HeadH() + y + #lines * V.row + V.after + under > L.MapChainBox(ns.MapChainPlace()).h then
+		lines = Logic.GoldLines(chain, ns.GoldOf, true)
+	end
+	for _, e in ipairs(lines) do
+		local done, mid = e.state == "done", y + G.bar.mid
+		local w = select(2, put(p, ns.MoneyText(e.gold), done and C.prizeSub or C.chainInk, mid, nil, right))
+		local c = done and C.rowTitle.done or e.state == "current" and C.chainYou or C.rowTitle.ahead
+		local fs = put(p, e.title or e.done and (e.done == 1 and "1 step done" or e.done .. " steps done") or "?", c, mid, x, nil,
+			right - w - G.gap - x)
+		if e.id then
+			names[#names + 1] = { fs = fs, id = e.id }
+		end
+		y = y + V.row
+	end
+	return y + V.after
 end
 
 ----------------------------------------
@@ -262,7 +289,11 @@ function K.DrawGains(chain)
 		y = drawItems(p, y, groups)
 	end
 	local you, all, left = ns.M.player, Logic.ChainXP(chain), Logic.XPLeft(chain)
-	local x = Logic.XPLine(you, all)
+	local x, pays = Logic.XPLine(you, all), ns.ChainGold(chain)
+	if pays and pays.all > 0 then
+		local head = L.chainPlace.h + G.under
+		y = drawGold(p, y, chain, pays.all, (x and head + G.bar.nextX or 0) + (#rows > 0 and head + #rows * G.bar.next or 0) + G.foot)
+	end
 	if x then
 		if not x.capped then
 			x = Logic.XPLine(you, left) or { level = you.level, frac = you.xp / you.max, ghost = 0,

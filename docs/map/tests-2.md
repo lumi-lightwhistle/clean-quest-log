@@ -27,7 +27,7 @@ boot: logging in with odd saves or a failing build (Settings/Settings.lua, App/B
 - L123 the settings redone: an old save's picks said the new way, once; what is the same for everyone now is dropped
 - L151 a save with the zones' maps at 0%: both switches off, the strength as it comes; any other strength kept, both on
 
-### tests/test_chain.lua (306 lines, 9 tests)
+### tests/test_chain.lua (400 lines, 12 tests)
 chain: our Lua builds a row per quest; merged here the way the mock merged same-titled steps, they are exactly the mock's chain rows (range, title, levels, req,
   summed XP, zone, start, end, state, count), current and total for every chained quest in the approved data.js, from the QuestieDB graph...
 - L126 every chained quest in data.js (objects where the mock has no NPC)
@@ -35,10 +35,13 @@ chain: our Lua builds a row per quest; merged here the way the mock merged same-
 - L144 public API only (Questie's internals changed): the same rows; nothing at all: no chain
 - L156 default step and total XP
 - L200 faction masks: Horde drops the Alliance-only step, unknown filters nothing
-- L224 a same-step sibling ordered before the current quest is marked next
-- L243 same-titled steps stay apart: a row per quest (Crown of the Earth is 8 rows, not one 4-11)
-- L258 a chain Questie can't read at first is read again: the list's chain mark comes back at the next rebuild
-- L284 a failed chain read met again in the cache is still a failure: the list's mark comes back after a rebuild
+- L224 other classes' quests are left out (24 Dec 2026): your version alone; for several classes, for all; never the quest itself
+- L261 a quest's versions are one row (24 Dec 2026): yours, else the one done, else the first; one name alone isn't a version
+- L298 the game says which version you've had: in your log, done, neither
+- L318 a same-step sibling ordered before the current quest is marked next
+- L337 same-titled steps stay apart: a row per quest (Crown of the Earth is 8 rows, not one 4-11)
+- L352 a chain Questie can't read at first is read again: the list's chain mark comes back at the next rebuild
+- L378 a failed chain read met again in the cache is still a failure: the list's mark comes back after a rebuild
 
 ### tests/test_chainfold.lua (220 lines, 5 tests)
 chainfold (round 49, the user's pick "64 From above", 23 Dec 2026, docs/decisions/chain-panel.md): the finished steps of a chain longer than the map is high,
@@ -66,51 +69,30 @@ chainpage (round 49, the approved pictures, docs/decisions/chain-panel.md): the 
 - L494 a step's rewards: its XP and items; a choice, or "One or more" when the database can't tell; names that come late
 - L523 a step's words fade in fast, a new quest's slower; opening at the page's top; a redraw keeps its scroll
 
-### tests/test_chainpanel.lua (608 lines, 17 tests)
+### tests/test_chainpanel.lua (843 lines, 24 tests)
 chainpanel (round 49, the approved pictures, docs/decisions/chain-panel.md): the chain panel's Rewards view and its foot, the final reward: their pure rules
   (where a step takes you, the rewards a step at a time, your XP line, the standings), then both drawn on the chain 6184 (Flint Shadowmore, 6...
 - L8 Logic.StepAt / TopZone: objectives' zone, then the dungeon it's filed under, the hand-in, the pick-up, the filed zone
 - L20 Logic.GiveSplit / RewardGroups / ChoiceWords: one of, one of 2 plus the rest, one or more (the index can't tell)
 - L52 Logic.XPLine / XPLeft: P% to Q%, or up a level and how far in; the XP from your step on
 - L73 Logic.StandAfter / RepLeft / StandRows: a better standing first, then the biggest gain; every faction
-- L202 the final reward: on the panel's foot under the steps, only when the last step gives an item; one, or a choice
-- L256 Quest chain | Rewards: the two halves' look, a click, their hover; another quest starts on the steps; a picked step let go
-- L289 Rewards: the items a step at a time, with their choice; what you have had is dimmed; headings; the scroll
-- L336 Experience: your level and bar with what the chain still brings; its hover; up a level
-- L365 Experience at the maximum level: a full, quiet bar; no percentage, nothing to come
-- L391 Reputation: every faction with your standing, a better one first, a loss in red, what is earned dim; hovers
-- L416 a chain with none of it: no Experience, no Reputation, no foot; nothing left over from the last quest
-- L455 the item index built, or an item's name come, while the window is shut: no redraw; shown: the panel
-- L482 an item not named yet: its icon at once, its name and quality when the game has them, on both views
-- L506 the index works through its IDs a few milliseconds per frame
-- L526 reward icons take the game's modified click (Shift links, Ctrl tries on); an item not loaded yet is asked for
-- L560 a dungeon's place, a raid's and a battleground's: as in the quest list, their colour's lines and their kind's icon
-- L594 ns.SetIcon: the gold dragon for an elite is the game's own, no swirl; no atlas: the minimap's file
-
-### tests/test_chainrows.lua (975 lines, 24 tests)
-chainrows (round 49, the approved pictures, docs/decisions/chain-panel.md): the chain panel's steps by place: where the strip, places, rows and the line go,
-  their colours and hovers, the second line, the party and XP, the settings for them, picking a step or a place, and scrolling. The folded...
-- L57 the panel as drawn in the approved picture: Quest chain | Rewards, places edge to edge, rows, all names one size
-- L123 what to do stands under its step, from the level's bracket on, whatever the level (round 73); no light behind any step
-- L141 one light under the pointer, edge to edge, gone with it; the step on the page lit between two lines
-- L236 a bar to each place, beside its steps only, a piece a step: green behind you, yours gold, softly lit, black to come
-- L325 the name of a zone's place on its map: half way down all its steps, at the right; a long one further in (round 59)
-- L341 a zone's map that starts inside the panel comes in past its torn edge
-- L353 the shade over a map: soft at both ends, past its longest line; none with no picture (round 59)
-- L381 a place's map goes on down behind its steps to the next place, under their light; no black behind a name (round 59)
-- L404 a place's map is as strong where you explored, which lies there twice, as where it lies there once
-- L431 the chain and its header show their zone maps whatever the list's Zone headings are, and how strong (the user, 24 Dec 2026)
-- L470 a place is a heading only: no click, no light, no tooltip (the user, 23 Dec 2026)
-- L484 Logic.ChainParts: a stretch each time the place changes; an unknown place joins the steps before, else after
-- L512 the whole chain, scrolled to your step whenever it comes into view; an ordinary redraw leaves the scroll
-- L551 scrolling: the panel at the map's height, the slim hover bar, its drag, the wheel, the soft ends
-- L625 the party on each step: the quest list's pill on its name's line, the names under the pointer
-- L673 which rows have the second line, and what it says (the settings Steps with details and Step details)
-- L704 what to do is one line however long, cut short: yours and the picked one's too (round 59); the page has it whole
-- L730 a pick is kept in view, clear of the soft ends; the same pick drawn again keeps the scroll
-- L764 each pick through ns.SetPick: a click lets the zone go; new rows, the step only
-- L787 ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all
-- L808 Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere
-- L842 the selected quest leaving the log while a step is picked lets the pick go
-- L852 the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not
-- L941 at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else
+- L212 the final reward: on the panel's foot under the steps, only when the last step gives an item; one, or a choice
+- L266 Quest chain | Rewards: the two halves' look, a click, their hover; another quest starts on the steps; a picked step let go
+- L299 Rewards: the items a step at a time, with their choice; what you have had is dimmed; headings; the scroll
+- L346 Experience: your level and bar with what the chain still brings; its hover; up a level
+- L375 Experience at the maximum level: a full, quiet bar; no percentage, nothing to come
+- L401 Reputation: every faction with your standing, a better one first, a loss in red, what is earned dim; hovers
+- L426 a chain with none of it: no Experience, no Reputation, no foot; nothing left over from the last quest
+- L453 Logic.GoldSums / GoldLines: the whole chain's and what is to come; the finished steps in one line
+- L516 the gold is asked for once, all together; the panel drawn once, when the last has come; a quest that never answers
+- L546 the gold come while the window is shut: nothing drawn; there on the next show
+- L556 the foot's gold: with experience, with one reputation, with several, alone; its hover
+- L603 the foot's gold beside an item: the last quest's own, in the label's place when the two don't fit; it pays none: as before
+- L638 Rewards: Gold after the items, the whole in its heading, a line for each quest that pays; finished steps in one when it won't fit
+- L672 another step on the page: its gold beside its experience, once known
+- L690 the item index built, or an item's name come, while the window is shut: no redraw; shown: the panel
+- L717 an item not named yet: its icon at once, its name and quality when the game has them, on both views
+- L741 the index works through its IDs a few milliseconds per frame
+- L761 reward icons take the game's modified click (Shift links, Ctrl tries on); an item not loaded yet is asked for
+- L795 a dungeon's place, a raid's and a battleground's: as in the quest list, their colour's lines and their kind's icon
+- L829 ns.SetIcon: the gold dragon for an elite is the game's own, no swirl; no atlas: the minimap's file

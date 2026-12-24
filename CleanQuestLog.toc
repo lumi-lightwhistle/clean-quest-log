@@ -51,6 +51,7 @@ Settings\ListSize.lua
 Data\Snapshot.lua
 Data\SnapshotLive.lua
 Data\Details.lua
+Data\QuestGold.lua
 Data\Questie.lua
 Data\QuestieRewards.lua
 Data\QuestiePlaces.lua

@@ -114,11 +114,12 @@ L.chainFold = { h = px(36), mid = px(17), low = px(1), base = 0.2, line = 0.55, 
 	hot = 0.09, lit = 1.25, clear = px(12), time = 0.25, drawer = 0.2, shade = { top = px(12), a = 0.34, foot = px(9), b = 0.22 } }
 -- The panel's foot, the final reward (UI/Drawer/Panel/Tray.lua): `h` high, black `top` to `foot` over the surface, a line on
 -- its top edge; the icons `icon` square from `padL` (up to `max`, `between` apart), `gap` to the words: the name `up` over the
--- middle, "Final reward" `down` under it, ending `padR` in. No item at the end: what the chain gives, from `x`. `base`: per-unit
+-- middle, "Final reward" `down` under it, ending `padR` in. No item at the end: what the chain gives, from `x`. The gold ends
+-- `padR` in too, `clear` of the words beside it. `base`: per-unit
 -- drop of a smaller font to share a baseline; `item`: an item button's edge, in its quality's colour, `rim`
 -- wide outside the icon, `crop` of the icon's own cut away at each side, its count.
 L.tray = { h = px(60), top = 0.3, foot = 0.12, line = { h = px(1), ends = 0.2, mid = 0.75, fade = 0.2 }, padL = px(20), padR = px(20), icon = px(40), max = 4,
-	between = px(9), gap = px(14), up = px(12), down = px(10), x = px(45), word = px(7), font = TY.small, base = 0.8,
+	between = px(9), gap = px(14), up = px(12), down = px(10), x = px(45), word = px(7), clear = px(9), font = TY.small, base = 0.8,
 	item = { size = 30, rim = px(2), crop = 5 / 64, count = TY.tag, countIn = 1.5 } }
 -- The Rewards view (UI/Drawer/Panel/TrayLists.lua), scrolled `wheel` a notch: the headings the places' own, the first `top`
 -- under the strip, `under` to what is under one, `next` over the one after the items. They and what is
@@ -126,13 +127,13 @@ L.tray = { h = px(60), top = 0.3, foot = 0.12, line = { h = px(1), ends = 0.2, m
 -- it, an item set in to `x`, `row` high, its icon `icon` square, its name `name` after it, `after` a step; what is yours `dim`. Experience and
 -- reputation: the words' middle `mid` down, the bar's `y` (`inset` at both ends, no piece shorter than `least`), `next` from one
 -- to the next (`nextX` after the experience), the pointer's box `hit` high from `over` it; what is to come `ghost` strong, `gap`
--- after what you have.
+-- after what you have. The gold: a line a quest `row` high, `after` the last.
 L.chainGains = { wheel = 40, top = px(8), next = px(1), under = px(7), foot = px(3), x = px(20), r = px(20), font = TY.small,
 	gap = px(9),
 	step = { font = TY.body, x = px(45), lh = px(31), mid = px(14), also = px(22), row = px(41), icon = px(31), name = px(15), after = px(7), dim = 0.55,
 		dimWord = 0.6 },
 	bar = { mid = px(8), y = px(28), inset = px(3), gap = px(2), least = px(6), next = px(45), nextX = px(49), over = px(4),
-		hit = px(43) }, ghost = 0.49 }
+		hit = px(43) }, ghost = 0.49, gold = { row = px(27), after = px(8) } }
 -- The quest's places (Data/QuestiePlaces.lua): at most `maxPts` spawn points a zone.
 L.map = { maxPts = 400 }
 
