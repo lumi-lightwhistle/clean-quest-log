@@ -8,7 +8,7 @@ local Snap = ns.Snapshot
 -- Tracking
 ----------------------------------------
 local function tracked(id)
-	return id and C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id) ~= nil or false
+	return id and id > 0 and C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id) ~= nil or false
 end
 
 -- The game's watch limit (Constants.QuestWatchConsts here, MAX_WATCHABLE_QUESTS later; else 25, the game's own, as
@@ -119,12 +119,12 @@ function ns.LinkQuest(id)
 	return false
 end
 
--- A click on quest id's name (nil: on none): the game's chat-link click (shift unless rebound) with a chat box open links
--- it there. True then: the click does nothing else. opens: with none open, one opens with it (the quest chain's names, the
--- user, 23 Dec 2026; the list's shift-click tracks then).
+-- A click on quest id's name (nil: on none; under 1: a step of the settings' example, none either): the game's chat-link click
+-- (shift unless rebound) with a chat box open links it there. True then: the click does nothing else. opens: with none open, one
+-- opens with it (the quest chain's names, the user, 23 Dec 2026; the list's shift-click tracks then).
 function ns.LinkClick(id, opens)
 	local modified = rawget(_G, "IsModifiedClick")
-	if not (id and modified and modified("CHATLINK") and (opens or ns.ChatBox())) then
+	if not (id and id > 0 and modified and modified("CHATLINK") and (opens or ns.ChatBox())) then
 		return false
 	end
 	ns.LinkQuest(id)

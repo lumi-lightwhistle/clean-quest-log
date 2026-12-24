@@ -527,6 +527,32 @@ function P.session()
 		ns.ToggleOptions()
 		WOW.NextFrame()
 	end, { group = "settings" })
+	ns.ToggleOptions() -- the chain's second lines tried on its page (ChainBlend.lua): the first frame, then two on the way
+	for i, page in ipairs(ns.OPTION_PAGES) do
+		if page.name == "Quest chain" then
+			nav[i]:Click()
+		end
+	end
+	local tried = { autoChain = true, chainRows = "all", chainLine = "where" }
+	for _, frames in ipairs({ false, 0, 2 }) do -- (once unmeasured: what goes over keeps its pieces)
+		WOW.Advance(1)
+		local function try()
+			ns.TrySettings(tried)
+			for _ = 1, frames or 0 do
+				WOW.Advance(0.016)
+			end
+		end
+		if frames then
+			P.measure("Settings: the chain's second lines tried, " .. frames .. " frames on", try, { group = "settings" })
+		else
+			try()
+		end
+		WOW.Advance(1)
+		ns.TrySettings({ autoChain = true })
+	end
+	WOW.Advance(1)
+	ns.ToggleOptions()
+	WOW.Advance(1)
 	P.measure("Close the window (end)", function()
 		ns.Hide()
 		WOW.NextFrame()

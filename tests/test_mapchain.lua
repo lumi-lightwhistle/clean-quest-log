@@ -1,7 +1,7 @@
 -- mapchain (MM2, CQL-session-prompts/29-map-mode/BUILD-PLAN.md): Map mode's quest chain. The drawer by the list and
 -- from the far edge (236 wide over the map's edge, as tall as its content, over
--- Blizzard's map, the window never widened), both sides; no map button (gone 17 Dec 2026); the Quest | Chain tabs; the
--- page's chain line opening it in every place; Auto-open chains; the setting's radios; the one gate (Questie).
+-- Blizzard's map, the window never widened), both sides; no map button (gone 17 Dec 2026); a saved "In a tab" (gone
+-- 24 Dec 2026); the page's chain line opening it; Auto-open chains; the one gate (Questie).
 local TOL = 0.01
 
 local function open(sel, db, want)
@@ -107,54 +107,6 @@ T.test("no chain: the drawer stays shut; the wish is kept for the next chain", f
 	T.ok(ns.DrawerIsOpen(), "the next chain opens it")
 end)
 
-T.test("tab in the quest: Quest | Chain over the page; the chain line and the tab open it; Chain · none", function()
-	local ns = open(6184, { mapChain = "tab" })
-	local F, L = ns.F, ns.Layout
-	ns.OpenSwap() -- the quest's page, where the tabs are
-	T.eq(ns.DrawerIsOpen(), false, "the page shows the quest first, whatever the wish")
-	local strip = F.mmTabs
-	T.ok(strip:IsShown())
-	local tb = L.mmBox.tabs
-	T.near(rel(ns, strip).y, L.page.y, TOL, "at the page's top")
-	T.near(L.ps.y, L.page.y + L.mm.chain.tabs.h, TOL, "the page's text under it")
-	T.ok(strip.chain.label:GetText():find("Chain \194\183 step", 1, true))
-	T.ok(strip.quest.rule:IsShown() and not strip.chain.rule:IsShown())
-	-- the page's chain line opens the Chain tab
-	ns.ShowChain()
-	T.ok(ns.DrawerIsOpen())
-	T.ok(strip.chain.rule:IsShown())
-	local b = body(ns)
-	T.near(b.x, tb.x, TOL)
-	T.near(b.y, tb.y + tb.h, TOL, "under the tabs")
-	T.near(b.w, L.mm.panel, TOL, "the panel's width")
-	T.near(b.y + b.h, L.page.y + L.page.h, TOL, "to the page's foot")
-	strip.quest:Click()
-	T.eq(ns.DrawerIsOpen(), false)
-	strip.chain:Click()
-	T.ok(ns.DrawerIsOpen())
-	-- a single quest: Chain · none, greyed, does nothing
-	ns.SelectQuest(single(ns))
-	T.eq(ns.DrawerIsOpen(), false)
-	T.eq(strip.chain.label:GetText(), "Chain \194\183 none")
-	T.ok(strip.chain.none)
-	strip.chain:Click()
-	T.eq(ns.DrawerIsOpen(), false)
-end)
-
-T.test("the cog: Quest chain > Show it (its setter); the tabs and back", function()
-	local ns = open()
-	local F, L = ns.F, ns.Layout
-	ns.OpenSwap() -- the quest's page, where the tabs are
-	ns.SetMapChain("tab")
-	T.eq(CleanQuestLogDB.mapChain, "tab")
-	T.ok(F.mmTabs:IsShown())
-	ns.SetMapChain("near")
-	T.eq(F.mmTabs:IsShown(), false)
-	T.near(L.ps.y, L.page.y, TOL, "the page's text back at its top")
-	T.ok(ns.DrawerIsOpen())
-	T.eq(F.drawer:GetParent(), F.mmOver, "still over the map")
-end)
-
 T.test("the one gate: Questie absent, its database alone, loading; ready later opens the chain unasked", function()
 	T.MockLog()
 	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
@@ -212,21 +164,6 @@ T.test("Auto-open chains: every quest opened shows its chain; shut by hand for t
 	ns.SelectQuest(other)
 	ns.SelectQuest(6184)
 	T.eq(ns.DrawerIsOpen(), false, "off: as before")
-	-- the tab place: the Chain tab instead
-	ns = open(6184, { mapChain = "tab", autoChain = true }, false)
-	ns.PickQuest(6184)
-	T.eq(ns.S.mmTab, "chain", "the tab place: its Chain tab")
-	T.ok(ns.DrawerIsOpen())
-	-- stepped to from the list (Up / Down), then the switch turned off there: the next page opens on Quest
-	ns.SwapBack()
-	T.eq(ns.SwapView(), "list")
-	ns.SelectQuest(other)
-	ns.SelectQuest(6184)
-	T.eq(ns.S.mmTab, "chain", "set for the next page")
-	ns.SetAutoChain(false)
-	ns.PickQuest(6184)
-	T.eq(ns.S.mmTab, "quest", "off from the list: the page opens on Quest")
-	T.eq(ns.DrawerIsOpen(), false)
 	-- saved: on after a reload
 	ns = open(6184, { autoChain = true }, false)
 	T.eq(ns.AutoChain(), true, "kept after a reload")
@@ -240,16 +177,28 @@ T.test("saved: unknown chain places dropped at login; the default unset", functi
 	T.eq(ns.MapChain(), "far")
 end)
 
-T.test("the page's turn-in line shuts the chain's drawer (the whole map shows; the user, 14 Dec); the tab place untouched", function()
+-- "In a tab" went 24 Dec 2026 (the user: "That shouldn't be a thing"): whoever had it gets the default side, for good.
+T.test("saved: the chain in a tab becomes the drawer by the list at login, whichever side the list is", function()
+	for _, side in ipairs({ "right", "left" }) do
+		local ns = open(6184, { mapChain = "tab", mapSide = side })
+		T.eq(CleanQuestLogDB.mapChain, nil, "dropped, so the next login has nothing to do")
+		T.eq(ns.MapChain(), "near")
+		ns.PickQuest(6184)
+		T.ok(ns.DrawerIsOpen(), "its chain opens")
+		local m = ns.Layout.mmBox.map
+		T.near(body(ns).x, side == "right" and m.x + m.w - 236 or m.x, TOL, side .. ": over the map, by the list")
+		ns.SetMapChain("tab")
+		T.eq(ns.MapChain(), "near", "nor taken from anywhere else")
+		T.eq(#ns.errors, 0)
+	end
+end)
+
+T.test("the page's turn-in line shuts the chain's drawer (the whole map shows; the user, 14 Dec)", function()
 	local ns = open(6184)
 	T.ok(ns.DrawerIsOpen(), "open by the wish")
 	ns.PickTurnin()
 	T.eq(ns.DrawerIsOpen(), false, "shut")
 	T.eq(CleanQuestLogCharDB.drawerWant, false, "saved")
-	ns.SetMapChain("tab")
-	ns.ShowChain()
-	ns.PickTurnin()
-	T.eq(ns.S.mmTab, "chain", "the tab place: nothing to uncover")
 end)
 
 T.test("a new Scale: the layer over the map scaled before the chain's text is fitted (it stayed cut at the old one)", function()

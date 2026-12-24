@@ -9,11 +9,11 @@ local min, max = math.min, math.max
 ----------------------------------------
 -- What there is to pick, in the settings page's order: { key, name, short name (under a heading that says whose) }
 ----------------------------------------
-Logic.TEX_LOOKS = { { "coll", "Collections", "Collections" }, { "book", "Old book", "Old book" }, { "smooth", "Smooth", "Smooth" },
+Logic.TEX_LOOKS = { { "coll", "Stone", "Stone" }, { "book", "Old book", "Old book" }, { "smooth", "Plain", "Plain" },
 	{ "lionTop", "Alliance lion", "Lion" }, { "lionSide", "Alliance lion, side", "Side lion" }, { "lionBanner", "Alliance banner", "Banner" },
 	{ "signTop", "Horde crest", "Crest" }, { "signSide", "Horde crest, side", "Side crest" }, { "signBanner", "Horde banner", "Banner" } }
 Logic.TEX_SIDES = { "Neutral", "Alliance", "Horde" } -- whose they are, three each
-Logic.TEX_HEADS = { { "map", "Zone map" }, { "paper", "Old paper" }, { "carve", "Carved lines" }, { "line", "Simple" } }
+Logic.TEX_HEADS = { { "map", "Colour map" }, { "paper", "Old map" }, { "carve", "Carved stone" }, { "line", "Simple" } }
 Logic.HEAD_PICTURES = { map = true, paper = true } -- those with a picture behind the name
 
 -- The looks that are Collections with a picture worked into its stone (round 67): each one's file in Media/.
@@ -114,8 +114,9 @@ function Logic.CarvedGround(V, stone, tint, open, mine, k)
 	return side(1), side(2)
 end
 
--- Your zone's card (round 53, UI/List/HereArt.lua): its stone's tint, warmed towards the parchment's brown where the stone
--- keeps its own colour; and that brown at its lightest, which the picture behind its quests is drawn in (else the ground's own); an opened zone's (UI/List/OpenZone.lua) is deeper.
+-- Your zone's card (round 53, UI/List/HereArt.lua): its stone's tint, warmed towards the parchment's brown where the stone keeps its own
+-- colour; and that brown at its lightest, which the picture behind its quests is drawn in (else the ground's own); an opened zone's
+-- (UI/List/OpenZone.lua) is deeper.
 local WARM, INK, OPEN_INK = { 1.15, 1.01, 0.86 }, { 1, 0.82, 0.66 }, { 1, 0.758, 0.5 }
 
 function Logic.CardTint(tile, tones, lit)

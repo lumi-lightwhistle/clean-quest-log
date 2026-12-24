@@ -177,9 +177,9 @@ end
 ----------------------------------------
 -- Opening and shutting it
 ----------------------------------------
--- Shut at once, not drawn (the chain opens; another quest).
-function K.ShutFold()
-	fold.open, fold.run = false, nil
+-- Shut at once, not drawn (the chain opens; another quest); open: open, as it was (ns.KeepChain).
+function K.ShutFold(open)
+	fold.open, fold.run = open or false, nil
 end
 
 -- Its slide over, before the steps are drawn: as they are to be.

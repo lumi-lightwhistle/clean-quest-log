@@ -37,6 +37,10 @@ local function factionName(id)
 end
 
 function Q.Rewards(id)
+	local made = Q.MadeStep(id)
+	if made then
+		return { rep = made.rep }
+	end
 	local r = id and Q.Quest(id)
 	local out = {}
 	local rep = r and r.reputationReward
@@ -199,6 +203,10 @@ end
 -- unknown. A final details entry knows choices from the rest; the database index can't, so with more than one item it
 -- guesses ("one or more of"). Logic.GiveSplit reads it.
 function Q.PanelItems(id)
+	local made = Q.MadeStep(id)
+	if made then
+		return made.gives
+	end
 	local e = ns.Snapshot.Details.Get(id)
 	if e and e.final then
 		local items = copyItems(e.choices, id)

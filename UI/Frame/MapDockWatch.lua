@@ -318,6 +318,9 @@ function D.Render(ctx)
 		D.key = key
 		view = not ns.MapClick.Held(ctx) and D.ViewFor(ctx) or nil -- a map click: the map as it shows
 	end
+	if D.nextMap then -- asked for (ns.NextMap): in the view's place, and in one still owed from combat's
+		view, D.nextMap, D.owed = { ui = D.nextMap }, nil, nil
+	end
 	local t, w = D.lockWait, D.Map()
 	if t and t.release and D.saved and w and w:IsShown() and D.Maxed(w) == D.saved.max then
 		D.lockWait, t = nil, nil -- the window back before combat ended, the map still ours: it stays

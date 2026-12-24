@@ -21,7 +21,7 @@ local view -- the list, the page or the chain
 -- What is on screen
 ----------------------------------------
 local function drawer()
-	return F.drawer and F.drawer:IsVisible() and L.mmChain ~= "tab"
+	return F.drawer and F.drawer:IsVisible()
 end
 
 local function viewNow()
@@ -33,10 +33,7 @@ end
 
 -- What the chain's view needs that isn't there.
 local function noChain()
-	if not ns.Questie.Loaded() then
-		return "Load Questie to use this"
-	end
-	return not K.HasChain() and "None of your quests are part of a chain" or nil
+	return not ns.Questie.Loaded() and "Load Questie to use this" or nil
 end
 
 ----------------------------------------
@@ -178,7 +175,7 @@ end
 
 function E.Shut()
 	if shown then
-		E.ShutWheel()
+		K.ShutWheel()
 		K.Rest()
 		shown:Hide()
 		shown, picked = nil, nil
@@ -259,7 +256,7 @@ local function tick()
 	if group then
 		n = E.ReadMore(group)
 	elseif picked then
-		group = E.GROUP[picked.key] or picked.key
+		group = picked.key
 	end
 	E.Mark(items, n, picked, group, at)
 end

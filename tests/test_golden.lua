@@ -319,7 +319,7 @@ end)
 state("tray-step", function()
 	local ns = open(6184, { questie = TRAY })
 	WOW.NextFrame()
-	ns.ShowChain() -- (the Chain tab: test_colours opens this state so too)
+	ns.ShowChain() -- (test_colours opens this state so too)
 	ns.F.chainRows[4]:Click()
 	return ns
 end)

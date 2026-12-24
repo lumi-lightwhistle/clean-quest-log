@@ -15,7 +15,7 @@ blend: a change made from the settings goes over into the log (round 75, 24 Dec 
 - L273 shut, at once: nothing on its way; and a quest opened, or the log shut, half way: all of it there first
 - L293 the list's side: behind the settings, which cover both sides first and draw back after
 
-### tests/test_boot.lua (159 lines, 8 tests)
+### tests/test_boot.lua (160 lines, 8 tests)
 boot: logging in with odd saves or a failing build (Settings/Settings.lua, App/Boot.lua). A saved position nothing can use centres the window; a build step that
   fails stands the window down with one chat line and leaves the game's quest log in charge; the map's CVars held over a /reload come...
 - L15 a saved position nothing can use: the window built and centred, no error; a good one kept, filled out
@@ -25,7 +25,7 @@ boot: logging in with odd saves or a failing build (Settings/Settings.lua, App/B
 - L110 the list's XP gone (17 Dec 2026): a saved listXP, on or off, loads and is dropped
 - L117 Page style gone (17 Dec 2026): a saved one is dropped
 - L123 the settings redone: an old save's picks said the new way, once; what is the same for everyone now is dropped
-- L151 a save with the zones' maps at 0%: both switches off, the strength as it comes; any other strength kept, both on
+- L152 a save with the zones' maps at 0%: both switches off, the strength as it comes; any other strength kept, both on
 
 ### tests/test_chain.lua (400 lines, 12 tests)
 chain: our Lua builds a row per quest; merged here the way the mock merged same-titled steps, they are exactly the mock's chain rows (range, title, levels, req,
@@ -43,6 +43,16 @@ chain: our Lua builds a row per quest; merged here the way the mock merged same-
 - L352 a chain Questie can't read at first is read again: the list's chain mark comes back at the next rebuild
 - L378 a failed chain read met again in the cache is still a failure: the list's mark comes back after a rebuild
 
+### tests/test_chainblend.lua (363 lines, 6 tests)
+chainblend: a choice about the chain's second lines tried in the settings (UI/Drawer/Chain/ChainBlend.lua; the user, 24 Dec 2026: "only the thing that changes",
+  docs/decisions/settings-feel.md): what stays the same never fades; a line's words go over into the other ones, new lines open between...
+- L148 Step details tried: that one line goes over into the other words; nothing else moves or fades
+- L224 Steps with details tried: the new lines open between the steps, which move along with the panel's foot; both sides, two sizes
+- L252 sent elsewhere on the way: on from where it is, no jump; a fast pointer over all the choices ends on the last
+- L280 the chain on its way to the map's other side as the lines change: there, with them
+- L294 anything else on the way: a draw, the chain shut, another page, the log shut: all of it there first
+- L336 a long chain of your own, its finished steps folded or not, scrolled: the same; its Rewards view stays as it is
+
 ### tests/test_chainfold.lua (220 lines, 5 tests)
 chainfold (round 49, the user's pick "64 From above", 23 Dec 2026, docs/decisions/chain-panel.md): the finished steps of a chain longer than the map is high,
   folded into one line under the strip: when, what it says, how it opens and shuts, who of the party is on them; and a chain done all in one...
@@ -52,22 +62,22 @@ chainfold (round 49, the user's pick "64 From above", 23 Dec 2026, docs/decision
 - L181 one pill for everyone of your party on the folded steps, each once; gone while they are out
 - L209 a chain in one place: its heading straight under the strip, its steps a little apart
 
-### tests/test_chainpage.lua (536 lines, 13 tests)
+### tests/test_chainpage.lua (526 lines, 13 tests)
 chainpage (round 49, the approved pictures, docs/decisions/chain-panel.md): the quest page's chain header ("Step 3 of 6", what comes next, every step in one
   groove, the band it shares with the panel's strip) and a chain step on the page in your quest's place, on the chain 6184 (Flint Shadowmore,...
 - L81 the chain header: 52 high across the page under the Back strip's line; the words; the text starts under it
-- L140 the header's bar: a piece a step, yours longer; it grows with the chain, never past the most the name takes
-- L167 the header's steps on another screen: every one and every gap as long as the next, in whole pixels
-- L195 what comes next: its name at the bar's right end, cut to its room; two at once; after the last step, that
-- L239 the header over the step's own map; a map with no pictures: the stone alone
-- L272 the header and the panel's strip: one band; the pointer lights the one it is on edge to edge, dimmer while pressed
-- L305 a click anywhere on the header shows the chain, then hides it: a little brighter while open, the tooltip says which
-- L327 the header redraws only what changed; in a new look all of it is made again
-- L353 a clicked step stands on the page: its title and level, whether it's done, what to do, who gives it
-- L408 what lets a step go: the button, Back, a right-click, itself again, the panel shut, the Rewards view, another quest
-- L464 a step's people: who gives it and who takes it are links to them on the map; the step and the chain stay
-- L494 a step's rewards: its XP and items; a choice, or "One or more" when the database can't tell; names that come late
-- L523 a step's words fade in fast, a new quest's slower; opening at the page's top; a redraw keeps its scroll
+- L136 the header's bar: a piece a step, yours longer; it grows with the chain, never past the most the name takes
+- L163 the header's steps on another screen: every one and every gap as long as the next, in whole pixels
+- L191 what comes next: its name at the bar's right end, cut to its room; two at once; after the last step, that
+- L235 the header over the step's own map; a map with no pictures: the stone alone
+- L268 the header and the panel's strip: one band; the pointer lights the one it is on edge to edge, dimmer while pressed
+- L301 a click anywhere on the header shows the chain, then hides it: a little brighter while open, the tooltip says which
+- L323 the header redraws only what changed; in a new look all of it is made again
+- L349 a clicked step stands on the page: its title and level, whether it's done, what to do, who gives it
+- L404 what lets a step go: the button, Back, a right-click, itself again, the panel shut, the Rewards view, another quest
+- L454 a step's people: who gives it and who takes it are links to them on the map; the step and the chain stay
+- L484 a step's rewards: its XP and items; a choice, or "One or more" when the database can't tell; names that come late
+- L513 a step's words fade in fast, a new quest's slower; opening at the page's top; a redraw keeps its scroll
 
 ### tests/test_chainpanel.lua (843 lines, 24 tests)
 chainpanel (round 49, the approved pictures, docs/decisions/chain-panel.md): the chain panel's Rewards view and its foot, the final reward: their pure rules

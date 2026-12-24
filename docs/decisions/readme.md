@@ -36,13 +36,13 @@ medallion, pill, tick); short and concrete.
 - Pictures: the panels drawn by the playground at 2x (1720 wide, Friz Quadrata), saved as JPEG (quality 90, no
   chroma subsampling) in `docs/readme/`; the wipes and the hero WebP, 1536 wide. The party counts and names in the list, chain and
   tooltip shots are test members (`Party.Who` overridden for the shot).
-- CurseForge: the repo is private, so its copy of the page needs the pictures uploaded to CurseForge. Before that,
+- CurseForge: its copy of the page needs the pictures uploaded to CurseForge, or linked from the repo, which is public
+  (untried). Before that,
   check that its description editor takes an animated WebP and plays it: CurseForge's moderation policy (modified
   22 Oct 2026) says, of project avatars, "There is a known bug currently with webp formats, avoid using those", and
   nothing of description images. If WebP fails there, tell the user (`python tools/wipe.py --gif` and
   `python tools/hero.py --gif` add 1024-wide GIFs: the wipes about 1 MB each, the hero about 4 MB); don't switch
-  quietly. Bug reports go to the CurseForge comments for now (the GitHub repo is
-  private).
+  quietly. Bug reports go to the CurseForge comments for now.
 
 ## The add-on's icon (17 Dec 2026; round 45-addon-icon, the user's picks)
 Playground: https://claude.ai/artifact/DXiccvFgcfRHHc2AjgpbrF. Asked for: Clean Quest Tracker's icon with CQL's blue in

@@ -43,16 +43,14 @@ how Swap's page opens and goes back: the clock, the starts, turns and ends, the 
   L280, ns.StopSwapMotion L292, ns.SwapAfterDraw L298, ns.SwapTakesChain L306, ns.SwapMoving L311, startFade L316, startGlide L329, ns.SwapMove L345
 - **Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)** L375: ns.ArmSwapMotion L379
 
-## UI/Frame/MapChain.lua (370 lines)
-Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML, mapOverlays and pageInner tabs). The setting (ns.MapChain):
-  "near", a drawer over the map by the list (the default); "far", the same from the map's other edge; "tab", Quest | Chain tabs on the page....
-F: mmOver, mmEdge, mmShadow, mmTabs
-- **The place and whether the chain shows** L17: ns.MapChainPlace L19, ns.MapChainOpen L25, ns.ShowChain L36, ns.SetMapTab L52, ns.TurnToQuestTab L57,
-  ns.HideChain L65, ns.ShutChainWithPage L75
-- **Auto-open chains (the user, 17 Dec 2026, docs/decisions/chain.md)** L82: ns.AutoOpenChain L87, ns.AutoChainChanged L99
-- **Over the map** L115: treeStrata L121, syncOver L128, buildOver L134, vgrad L151, buildEdge L156, renderEdge L178, intoOver L225, ns.ShowMapChain L233,
-  ns.SlideMapChain L242, ns.MapChainRoom L255, ns.PlaceMapChain L260
-- **The page's tabs (tab)** L275: tabButton L277, buildTabs L305, ns.BuildMapChain L318, renderTabs L326, ns.RenderMapChainBits L353, ns.MapChainShort L367
+## UI/Frame/MapChain.lua (248 lines)
+Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML and mapOverlays). The setting (ns.MapChain): "near", a drawer
+  over the map by the list (the default); "far", the same from the map's other edge. The drawer is the chain pane (UI/Drawer/) in Layout's...
+F: mmOver, mmEdge, mmShadow
+- **The place and whether the chain shows** L16: ns.MapChainPlace L18, ns.MapChainOpen L23, ns.ShowChain L28, ns.HideChain L37, ns.ShutChainWithPage L42
+- **Auto-open chains (the user, 17 Dec 2026, docs/decisions/chain.md)** L48: ns.AutoOpenChain L53, ns.AutoChainChanged L60
+- **Over the map** L74: treeStrata L80, syncOver L87, buildOver L93, vgrad L110, buildEdge L115, renderEdge L137, intoOver L183, ns.ShowMapChain L191,
+  ns.SlideMapChain L200, ns.MapChainRoom L213, ns.PlaceMapChain L218, ns.BuildMapChain L229, ns.RenderMapChainBits L236, ns.MapChainShort L245
 
 ## UI/Frame/MapArt.lua (111 lines)
 a zone map's own art drawn in a frame of ours, from the client's tiles: Map mode's slot while the game's map isn't in it (UI/Frame/MapPlace.lua), and the small
@@ -60,13 +58,13 @@ a zone map's own art drawn in a frame of ours, from the client's tiles: Map mode
 - **The client's own art of a map** L8: ns.MapArt L11, fileSize L28, ns.MapFiles L38
 - **Drawing it** L71: tile L74, ns.DrawMapArt L93
 
-## UI/Frame/MapPlace.lua (183 lines)
+## UI/Frame/MapPlace.lua (186 lines)
 the selected quest's place for Map mode's map (moved from the drawn zone map, removed with Lumi's mode 14 Dec 2026): ns.MapContext (the zone the docked map
   shows, UI/Frame/MapDockWatch.lua: the quest's, a picked chain step's or place's), the breadcrumbs (ns.MapCrumbs, UI/Frame/Mode.lua) and the...
 - **The map's slot at rest (UI/Frame/Mode.lua's band draw)** L10: ns.RenderMapRest L15
-- **The quest's place** L35: questZone L37, ns.QuestZone (= questZone) L42, ns.QuestPlaces L48, stepZone L59, ns.ZoneMap L66, ns.MapContext L80, ns.MapZoneKnown
-  L105
-- **The breadcrumbs** L129: continent L132, ns.MapCrumbs L154
+- **The quest's place** L35: questZone L37, ns.QuestZone (= questZone) L42, ns.QuestPlaces L48, stepZone L59, ns.ZoneMap L66, ns.MapContext L81, ns.MapZoneKnown
+  L108
+- **The breadcrumbs** L132: continent L135, ns.MapCrumbs L157
 
 ## UI/Frame/MapDock.lua (371 lines)
 Map mode's map is Blizzard's own world map, docked into Map mode's map slot (the user's Option B, docs/decisions.md "Map mode: the map is Blizzard's own").
@@ -88,13 +86,13 @@ F: arrow, shut, shutCover
 - **The close box and the L key** L203: D.BuildShut L210, D.HoldShut L229
 - **Put away and back** L239: D.Cycle L247
 
-## UI/Frame/MapDockWatch.lua (395 lines)
+## UI/Frame/MapDockWatch.lua (398 lines)
 Map mode's docked map (UI/Frame/MapDock.lua), its life: a pick's map (the quest's zone, whole), opening through the game, the watch while docked (the game's
   panel layout moving or resizing it, the game shutting or maximising it, a request opening its quest panel: parked, MapDockPanel.lua), the...
 - **Focus** L9: D.ViewFor L12, D.Focus L17
 - **Opening and the watch (a driver frame's OnUpdate while opening or docked)** L25: watching L29, take L41, D.KeepView L56, D.Open L61, D.Close L91, lockWait
   L134, follow L165, opening L185, shutByGame L212, resized L225, docked L247, tick L266, D.Tick L292
-- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L297: D.Render L301, D.LetGo L346, D.Note L355, D.Redock L373, D.Reopen L390
+- **From the map's render (UI/Drawer/Chain/ChainRender.lua) and the window's life** L297: D.Render L301, D.LetGo L349, D.Note L358, D.Redock L376, D.Reopen L393
 
 ## UI/Frame/MapDockOnce.lua (53 lines)
 whether the docked map's view is already what a fresh set would make (lean-down SP1, the user's "skip when unchanged", 16 Dec 2026). D.Refresh

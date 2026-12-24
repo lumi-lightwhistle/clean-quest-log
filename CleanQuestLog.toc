@@ -36,6 +36,7 @@ Core\Rules.lua
 Core\Oklab.lua
 Core\LookRules.lua
 Core\LookColors.lua
+Core\QuestKinds.lua
 Core\OwnColors.lua
 Core\TextureRules.lua
 Core\Paint.lua
@@ -55,6 +56,7 @@ Data\QuestGold.lua
 Data\Questie.lua
 Data\QuestieRewards.lua
 Data\QuestiePlaces.lua
+Data\ExampleChain.lua
 Data\ChainRules.lua
 Data\Spoken.lua
 Data\Party.lua
@@ -111,6 +113,7 @@ UI\List\ListPane.lua
 UI\List\ListSame.lua
 UI\List\ListTwin.lua
 UI\List\ListPeek.lua
+UI\List\ListSample.lua
 UI\List\ListRows.lua
 UI\List\RowArt.lua
 UI\List\HeadRules.lua
@@ -128,6 +131,8 @@ UI\List\SortPanel.lua
 UI\List\RowInput.lua
 UI\List\RowFocus.lua
 UI\List\RowParty.lua
+UI\List\ListPiece.lua
+UI\List\KindLight.lua
 UI\List\Selection.lua
 UI\List\RowMenu.lua
 UI\Page\PageRules.lua
@@ -166,7 +171,9 @@ UI\Drawer\Chain\ChainBar.lua
 UI\Drawer\Chain\ChainHeads.lua
 UI\Drawer\Chain\ChainFold.lua
 UI\Drawer\Chain\ChainRows.lua
+UI\Drawer\Chain\ChainSteps.lua
 UI\Drawer\Chain\ChainRender.lua
+UI\Drawer\Chain\ChainBlend.lua
 UI\Drawer\Panel\TabKit.lua
 UI\Drawer\Panel\TrayLists.lua
 UI\Drawer\Panel\Tray.lua
@@ -178,9 +185,15 @@ UI\Options\OptionsHand.lua
 UI\Options\OptionsControls.lua
 UI\Options\OptionsSlider.lua
 UI\Options\OptionsTiles.lua
+UI\Options\OptionsRows.lua
+UI\Options\OptionsLight.lua
 UI\Options\OptionsShow.lua
 UI\Options\ThemeCorner.lua
 UI\Options\ThemeKeep.lua
+UI\Options\ColorWheel.lua
+UI\Options\Swatches.lua
+UI\Options\PageNames.lua
+UI\Options\PageSteps.lua
 UI\Options\PageTheme.lua
 UI\Options\ListTiles.lua
 UI\Options\PageList.lua

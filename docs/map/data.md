@@ -27,11 +27,11 @@ the selected quest's details as the page shows them, kept by quest, with the re-
 - **A read is final (kept) or provisional (shown, never kept)** L6: Snap.Details (= D) L13, confirmed L15, itemList L24, canUse L42, addMissing L59, read L89,
   waitsFor L114, askItems L132, request L153, D.Open L161, D.Get L184, D.Reread L188, D.Recheck L205, Snap.Drop L213
 
-## Data/QuestGold.lua (105 lines)
+## Data/QuestGold.lua (110 lines)
 the money a quest pays, any quest's, in the log or not (round 77, 24 Dec 2026, docs/decisions/quest-gold.md). The game says 0 until it holds the quest's data
   (docs/agents/quirks.md): a chain's are asked for together, and what shows them is drawn once, when the last is in (ns.DataChanged "gold").
-- **A quest's** L11: loaded L13, read L23, ns.GoldOf L33, ns.GoldSeen L42, came L46
-- **A chain's** L52: ask L55, ns.ChainGold L75
+- **A quest's** L11: loaded L13, read L23, ns.GoldOf L34, ns.GoldSeen L47, came L51
+- **A chain's** L57: ask L60, ns.ChainGold L80
 
 ## Data/Questie.lua (400 lines)
 the Questie bridge: NPC and object places, the XP fallback and the chain walk. Every Questie call is pcall'd; without Questie ready there is no turn-in line, no
@@ -44,15 +44,15 @@ the Questie bridge: NPC and object places, the XP fallback and the chain walk. E
 - **The chain and the caches** L316: quest L319, place L322, zoneName L325, xp L328, had L331, Q.FactionMask L336, Q.Chain L342, Q.HasChain L361, Q.Reset L374,
   Q.BecameReady L393
 
-## Data/QuestieRewards.lua (227 lines)
+## Data/QuestieRewards.lua (235 lines)
 the Questie bridge's rewards: reputation (reputationReward) and items (LibQuestieDB.Item questRewards, turned round into quest -> items by an index built a
   slice per frame). Extends ns.Questie.
 - **(top)** L1: itemEntity L9
-- **Rewards** L19: factionName L21, Q.Rewards L39, indexStep L58, Q.ItemsFor L106, Q.ItemsPending L139, Q.ResetItems L143, Q.ItemsState L149
-- **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L154: itemInfo L156, Q.ItemInfo (= itemInfo) L173, want L176, copyItems L189, Q.PanelItems L201,
-  Q.RepOf L225
+- **Rewards** L19: factionName L21, Q.Rewards L39, indexStep L62, Q.ItemsFor L110, Q.ItemsPending L143, Q.ResetItems L147, Q.ItemsState L153
+- **The selection panel's items (UI/Drawer/Panel/Tray.lua)** L158: itemInfo L160, Q.ItemInfo (= itemInfo) L177, want L180, copyItems L193, Q.PanelItems L205,
+  Q.RepOf L233
 
-## Data/QuestiePlaces.lua (400 lines)
+## Data/QuestiePlaces.lua (397 lines)
 the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table (ZoneDB), whether Questie is loaded and glows a quest on the map
   itself (the settings window's Questie rows, the map's hover glow), and its placed map icons (UI/Frame/MapDim.lua); here because...
 - **NPCs, objects and items** L14: spawner L17, itemField L25, addSpawns L29, spawnsOf L52, list L64
@@ -60,8 +60,15 @@ the Questie bridge's places: a quest's objectives and their spawns, Questie's du
   L117)
 - **Dungeons (Questie's ZoneDB)** L180: Q.IsDungeon L182, Q.Dungeon L191
 - **Where a chain step takes you (the chain panel's places; Logic.StepAt)** L212: Q.ZoneKind L215, wholeOf L223, zoneKeys L232, objZone L244 (inner: add L246),
-  Q.StepPlaces L264 (inner: place L276), Q.ResetPlaces L299
-- **Questie itself** L305: Q.Loaded L308, Q.KindIcon L316, profile L329, Q.GlowsQuest L339, Q.FadeLevel L346, pins L359, Q.CanDim L384, Q.MapIcons L390
+  Q.StepPlaces L264 (inner: place L273), Q.ResetPlaces L296
+- **Questie itself** L302: Q.Loaded L305, Q.KindIcon L313, profile L326, Q.GlowsQuest L336, Q.FadeLevel L343, pins L356, Q.CanDim L381, Q.MapIcons L387
+
+## Data/ExampleChain.lua (68 lines)
+the settings' example chain (the user's ask, 24 Dec 2026, docs/decisions/settings.md): a made-up chain with you on its second step, shown while Settings > Quest
+  chain or Theme's Chain steps is open (UI/Page/PageExample.lua) and drawn as any chain is, so each choice of that page changes something...
+- **(top)** L1: item L9
+- **What it is made of** L14
+- **As the log reads a chain, a quest and its page** L34: build L38, Q.MadeChain L58, Q.MadeStep L66
 
 ## Data/ChainRules.lua (306 lines)
 the quest chain rules, pure (Logic's chain section): the chain generator and the drawer's open rule.

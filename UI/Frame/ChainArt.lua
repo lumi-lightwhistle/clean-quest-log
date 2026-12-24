@@ -150,7 +150,7 @@ local NAME = { 430, 21 }
 -- What of map p.ui shows in a box w x h: `size` units the whole map's width, what it was picked for `at` from the box's left;
 -- out: a map whose right side comes inside the box ends there, or (nil) it is moved along to fill it;
 -- spot: the named place (L.headSpots) whose name's middle lies at `at`, `mid` down, instead (nearer the top when the map starts
--- there): it may start inside the box, and goes down as far as its torn edge.
+-- there): it may start inside the box, and goes down as far as its torn edge; passing: for one frame, not kept.
 local function cutOf(p, o)
 	local key = table.concat({ p.ui, o.w, o.h, o.size, o.at, o.mid or "-" }, ":")
 	local cut = cuts[key]
@@ -170,7 +170,9 @@ local function cutOf(p, o)
 			end
 			cut = { k = k, h = h, from = x < 0 and (L.headMap.torn - x) * k or nil, ends = (mw - x) * k, pieces = Logic.CutMap(files, x, y, o.w / k, h / k) }
 		end
-		cuts[key] = cut
+		if not o.passing then
+			cuts[key] = cut
+		end
 	end
 	return cut or nil
 end

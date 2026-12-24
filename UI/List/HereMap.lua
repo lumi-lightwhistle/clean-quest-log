@@ -42,9 +42,9 @@ local function fade(m, w, high, low)
 	end
 end
 
--- s: what heading r shows, from its foot, `y` under the card frame's top, `deep` at most, `last`: down to the card's own foot;
--- never to the map's torn edge, nor past the painting's. A card that ends sooner cuts it there, half faded. r nil, no picture
--- there, its switch off (Settings > Quest list > Inside a zone) or no room: nothing.
+-- s: what heading r shows, from its foot, `y` under the card frame's top, `deep` at most, `last`: down to the card's own foot; never to
+-- the map's torn edge, nor past the painting's. A card that ends sooner cuts it there, half faded. r nil, no picture there, its switch
+-- off (Settings > Quest list > Background) or no room: nothing.
 local function draw(s, r, y, deep, last)
 	local M, B, w = L.headMap, L.headPlace.big, L.list.w - 2 * L.here.card.pad
 	local p = r and s.row.CreateMaskTexture and ns.HeadPictures() and ns.OpenStrong(r.zone) > 0 and ns.HeadPlace(r.zone)

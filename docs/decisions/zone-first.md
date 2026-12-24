@@ -50,10 +50,9 @@ the left of the collapse and expand all button." Built: All, Ready, the switch, 
 sort button (round 54) and the fold button, `L.listHead.foldGap` apart. Since round 60 (`header.md`) the open search ends before
 the switch, which stays in use.
 
-## Both off by default (21 Dec; on since 23 Dec, `settings.md`)
-The user: "Make the default for show my current zone first off." "And make the sticky default off as well." Built:
-`zoneFirst` and `zoneHold` default off (`Settings.lua`): a fresh install lists the log's own order with no panel. The
-switches save true or false, so a player who set either by hand keeps it. Supersedes "starts On" above.
+## No settings rows (24 Dec 2026): the pin alone, off to begin with, always held
+"remove anything that we have an option for already in the UI ... sorting and pinning": the pin over the list turns it on and off. `zoneHold`
+is gone: a saved "scrolls away" is pinned. A block too tall to hold still scrolls. The defaults before: the archive.
 
 ## A raised card, no gold wash (round 47, 22 Dec 2026)
 The user, of the held section and its button: "It's hard to notice it ... it doesn't feel like it's actually in theme

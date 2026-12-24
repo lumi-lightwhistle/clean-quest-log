@@ -1,17 +1,15 @@
--- Clean Quest Log: what lies behind an opened zone's quests in the list, so they read as that zone's own (round 56, the user's
--- pick "14", 23 Dec 2026, docs/decisions/open-zone.md): the list set in a little, darker, from under the
--- heading to just below the last quest; on it, faint and in brown, the zone's map on from where its heading's slice of it ends,
--- or a dungeon's or raid's big painting. Settings > Quest list > Inside a zone: which of the two are drawn, how strong, how dark the ground. Under the last row: ListFoot.lua. A
--- heading with no picture of its own (a class, a profession): the ground alone. "Simple" headings have no ground: the picture alone, from the
--- line over the zone's name to the one under its last quest, a folded dungeon's too (Simple.lua). Your zone lies on its own card
--- (HereMap.lua). The picture the list's stone may wear (round 67) shows here only while the zones' maps are off. Under the rows,
--- moving with them (ListPane.lua). Sizes: L.openZone; how a map is cut and drawn: HeadMap.lua.
+-- Clean Quest Log: what lies behind an opened zone's quests in the list, so they read as that zone's own (the user's pick, 23 Dec 2026,
+-- docs/decisions/open-zone.md): the list set in a little, darker, from under the heading to just below the last quest; on it, faint and in
+-- brown, the zone's map on from where its heading's slice of it ends, or a dungeon's or raid's big painting. Settings > Quest list >
+-- Background, "Open zones": which of the two are drawn, how strong, how dark the ground. Under the last row: ListFoot.lua. A heading with
+-- no picture of its own (a class, a profession): the ground alone. "Simple" headings have no ground: the picture alone, from the line over
+-- the zone's name to the one under its last quest, a folded dungeon's too (Simple.lua). Your zone lies on its own card (HereMap.lua). The
+-- picture the list's stone may wear shows here only while the zones' maps are off. Under the rows, moving with them (ListPane.lua). Sizes:
+-- L.openZone; how a map is cut and drawn: HeadMap.lua.
 local _, ns = ...
-local L = ns.Layout
-local C = ns.C
-local Logic = ns.Logic
-local U = ns.U
+local L, C = ns.Layout, ns.C
 local F = ns.F
+local Logic, U = ns.Logic, ns.U
 local K = ns.ListKit
 local max, min = math.max, math.min
 
@@ -111,10 +109,10 @@ local function picture(b, file)
 	end
 end
 
--- Where the panel has it under b, whose top is `b.top` down the rows: it stays put as they scroll.
-local function placePicture(b)
+-- Where the panel has it under b, whose top is `b.top` down the rows, `up` by: it stays put as they scroll.
+local function placePicture(b, up)
 	if b.file then
-		local y, H = U(L.ls.y - L.list.y + b.top) - roll.y, U(L.list.h)
+		local y, H = U(L.ls.y - L.list.y + b.top) - up, U(L.list.h)
 		b.art:SetTexCoord(0, 1, y / H, (y + U(b.h)) / H)
 	end
 end
@@ -273,9 +271,35 @@ function K.OpenDrawn(zone)
 	return ns.OpenStrong(zone) > 0
 end
 
--- Each zone in the scrolled rows with its quests showing, from the top: its heading, where its ground starts and how high it
--- is; your zone's block has its card. Under a "Simple" heading it starts at the row's own top, and a folded dungeon with a picture has one.
-local blocks = {}
+-- Each zone in `rows` (which lie at `tops`), those from `from` on, with its quests showing, from the top: its heading, where its ground
+-- starts and how high it is. Under a "Simple" heading it starts at the row's own top, and a folded dungeon with a picture has one.
+local function blocksOf(rows, tops, from)
+	local out, simple, open = {}, L.zone.simple, nil
+	for i = from, #rows do
+		local r = rows[i]
+		if r.kind == "zone" then
+			if simple and open and open.h then
+				open.h = tops[i] - open.y -- to the line itself
+			end
+			open = { r = r, y = simple and tops[i] or tops[i] + L.zone.h + L.zone.over }
+			if simple and not r.open and ns.HeadKind(r.zone) and ns.OpenStrong(r.zone) > 0 then
+				open.h, out[#out + 1] = L.zone.h, open
+			end
+		elseif r.kind == "quest" and open then
+			if not open.h then
+				out[#out + 1] = open
+			end
+			open.h = tops[i] + K.RowH(r) + O.under - open.y
+		end
+	end
+	if open then
+		open.last, open.h = true, open.h and Logic.Snap(open.y + open.h, L.zone.snap) - open.y
+	end
+	return out
+end
+K.Bed = { new = new, draw = draw, picture = placePicture, blocks = blocksOf } -- (ListPiece.lua)
+
+local blocks = {} -- (your zone's has its card)
 local laid, laidK, first, last
 K.Trade(function(o, n) -- ListTwin.lua
 	o.beds, o.roll, beds, roll, laid = beds, roll, n.beds or {}, n.roll, nil
@@ -283,31 +307,8 @@ K.Trade(function(o, n) -- ListTwin.lua
 end)
 
 local function layOut()
-	local rows, tops = K.scroll or {}, K.tops or {}
-	laid, laidK, first, last, blocks = K.tops, L.k, nil, nil, {}
-	local open, zone
-	for i = (K.flow and K.mine or 0) + 1, #rows do
-		if rows[i].kind == "zone" then
-			local r, simple = rows[i], L.zone.simple
-			if simple and zone and zone.h then
-				zone.h = tops[i] - zone.y -- to the line itself
-			end
-			open = { r = r, y = simple and tops[i] or tops[i] + L.zone.h + L.zone.over }
-			if simple and not r.open and ns.HeadKind(r.zone) and ns.OpenStrong(r.zone) > 0 then
-				open.h = L.zone.h
-				blocks[#blocks + 1] = open
-			end
-			zone = open
-		elseif rows[i].kind == "quest" and open then
-			if not open.h then
-				blocks[#blocks + 1] = open
-			end
-			open.h = tops[i] + K.RowH(rows[i]) + O.under - open.y
-		end
-	end
-	if zone then
-		zone.last, zone.h = true, zone.h and Logic.Snap(zone.y + zone.h, L.zone.snap) - zone.y
-	end
+	laid, laidK, first, last = K.tops, L.k, nil, nil
+	blocks = blocksOf(K.scroll or {}, K.tops or {}, (K.flow and K.mine or 0) + 1)
 end
 
 -- A bed for each of the blocks `first` to `last`: the one its zone had, else one not in use.
@@ -372,13 +373,12 @@ function K.PlaceBeds(pos)
 	end
 	if anew then
 		for i = first, last do
-			placePicture(blocks[i].on)
+			placePicture(blocks[i].on, y)
 		end
 	end
 end
 
--- Another darkness or strength, or a switch (Settings/Textures.lua): the list drawn again, its names with it, and your card's picture. With another texture or
--- darkness of the list (ns.RenderListArt) too: the ground is told apart from it.
+-- Another darkness, strength or switch (Settings/Textures.lua), or another look of the list, which the ground is told apart from.
 function ns.RenderOpenZones()
 	laid = nil
 	K.RenderDowns() -- HereMap.lua

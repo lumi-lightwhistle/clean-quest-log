@@ -253,7 +253,7 @@ end
 
 -- Settings > Map's three, and the one lit.
 local function settingsMapRow(ns)
-	return T.Setting(ns, "Quest icons and areas")
+	return T.Setting(ns, "Quest icons")
 end
 
 local function lit(r)
@@ -347,9 +347,7 @@ T.test("Settings > Map without Questie: greyed with what it needs, the game's li
 	local r = settingsMapRow(ns)
 	T.eq(lit(r), "Blizzard")
 	T.ok(r.cover:IsShown() and r:GetAlpha() < 1, "greyed, its clicks taken")
-	WOW.RunScript(r.cover, "OnEnter")
-	WOW.Advance(0.6)
-	T.ok(WOW.tooltip.lines[2].text:find("Load Questie", 1, true), "says what it needs")
+	T.eq(r:GetParent().note:GetText(), "Needs Questie. Blizzard's icons show without it", "says what it needs")
 	T.eq(ns.MapChoice(), nil)
 end)
 

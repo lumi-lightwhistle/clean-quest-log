@@ -29,7 +29,7 @@ L.tex = { narrow = 300,
 -- A heading's slice of its zone's map
 ----------------------------------------
 -- The map `w` wide, its slice `over` past the heading's top and foot, as bright as its row of `at` says (one with none:
--- `dim`; your zone's `mineDim`), `hot` times that under the pointer. paper: with "Old paper" picked, `grey` of its colour
+-- `dim`; your zone's `mineDim`), `hot` times that under the pointer. paper: with "Old map" picked, `grey` of its colour
 -- gone and the rest in `tone`. It comes in by `shares` { share of the heading's width, strength } (the client lays a map
 -- twice, so it looks 1 - (1 - strength) ^ 2): from the left end, faint under the name (round 55, the user's "13"); your
 -- zone's by `mine`. `dark`: the shade at its right end, under the count: { from the end, how strong }, then to nothing
@@ -52,7 +52,7 @@ L.headMap = { w = px(1004), over = px(3), dim = 0.52, bright = 1.3, hot = 1.35, 
 	line = { h = px(1.8), a = 0.28, from = 0, low = 0.15, to = 0.7 }, shortLine = { a = 0.28, from = 0.24, low = 0, to = 0.62 },
 	mineLine = { a = 0.5, from = 0.001, low = 0, to = 0.35 },
 	corner = px(10), px = 1004, mineUp = 45 }
--- "Carved lines" (round 70): a heading's ground, solid (Logic.CarvedGround), in lightness of 100 over the list's own (`least`
+-- "Carved stone" (round 70): a heading's ground, solid (Logic.CarvedGround), in lightness of 100 over the list's own (`least`
 -- 11), folded and open, at its left up to `from` and at its right from `to` on. `plain`: a zone's (your card's `mine` less), `most` at
 -- most: this `stone` in every theme, `keep` of the theme's own colour in it. `own`: a dungeon's, a raid's or a battleground's, in its
 -- kind's colour (L.headPlace.tint, `soft` of it greyed), `top` at most; `near`: where that is nearer the list's colour than `from`, up to

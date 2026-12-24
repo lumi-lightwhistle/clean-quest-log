@@ -50,7 +50,7 @@ local function listRow(row, clip)
 	if not r then
 		return
 	elseif r.kind == "quest" then -- its words and the icon before them; what is right of them is the zone's ground
-		add(r.q.ready and "done" or "quests", r.q.id, clip, row.level, row.tag:IsShown() and row.tag or row.title, M.quest, row,
+		add(ns.QuestKind(r.q), r.q.id, clip, row.level, row.tag:IsShown() and row.tag or row.title, M.quest, row,
 			L.quest.level.x).grow = GROW[clip].quest
 	elseif r.kind == "zone" then
 		add("zones", r.zone, clip, row.name, nil, M.zone).own = r.here and ns.ZoneHigh() or nil
@@ -137,13 +137,15 @@ end
 ----------------------------------------
 -- The quest chain: its steps, and the places they are in
 ----------------------------------------
+local STEP = { done = "stepDone", current = "stepNow" } -- anything else is to come
+
 local function chain()
 	local area = seen(F.drawerArea)
 	if area then
 		for _, row in ipairs(F.chainRows) do
 			local r = row:IsShown() and row.data
 			if r then
-				add(r.state == "done" and "done" or "steps", "step" .. r.id, "chain", row.title, nil, M.quest, row, L.chainRow.x)
+				add(STEP[r.state] or "stepNext", "step" .. r.id, "chain", row.title, nil, M.quest, row, L.chainRow.x)
 			end
 		end
 		for i, b in ipairs(F.chainHeads) do
@@ -226,7 +228,7 @@ function E.At(x, y)
 		local it = items[i]
 		local clip = it.clip and E.Clip(it.clip)
 		if (not clip or inside(x, y, clip, clip, 0, 0)) and (inside(x, y, it.a, it.b, it.high and U(px(M.out)) or 0, U(it.left),
-			it.high and U(px(it.high)), it.wide) or it.key == "steps" and inside(x, y, it.band, it.band, 0, 0)) then
+			it.high and U(px(it.high)), it.wide) or it.clip == "chain" and it.band and inside(x, y, it.band, it.band, 0, 0)) then
 			return it.key and it or nil
 		end
 	end

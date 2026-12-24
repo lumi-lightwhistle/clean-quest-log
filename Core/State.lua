@@ -15,7 +15,6 @@ local _, ns = ...
 --                             once your turn-in was clicked (its mark stays on the map); the zone the map was turned to;
 --                             the map (its ID) a click on the page turned it from
 --   pageOff, goalsOpen        UI/Page (the page's scroll; the finished goals unfolded, PageGoals.lua)
---   mmTab                     UI/Frame/MapChain.lua (Map mode's page tab: "quest" or "chain")
 --   swapOpen                  UI/Frame/Swap.lua (Swap: true while the picked quest's page stands in the list's place)
 -- Saved variables (ns.db, ns.cdb) are Settings/'s; the model ns.M is Data/Snapshot's.
 ----------------------------------------

@@ -133,7 +133,7 @@ T.test("a fine line between every two zones, none over the first or under your c
 	for _, r in ipairs(ns.F.rows) do
 		T.ok(not (r:IsShown() and r.data.kind == "quest" and r.over and r.over:IsShown()), "none over a quest")
 	end
-	ns = open(ALL, { place = "Searing Gorge", db = { zoneFirst = true, zoneHold = true } })
+	ns = open(ALL, { place = "Searing Gorge", db = { zoneFirst = true } })
 	T.ok(find(ns, "Searing Gorge").data.here, "fixture: yours, held on top")
 	T.ok(not (find(ns, "Winterspring").over and find(ns, "Winterspring").over:IsShown()), "none under your card")
 	T.ok(find(ns, BRD).over:IsShown(), "the next one has its own")
@@ -268,7 +268,7 @@ end)
 T.test("'You are here' stands before a mark at the right, at the end where there is none; a long name leaves its pin", function()
 	for _, look in ipairs({ "line", "map" }) do
 		for _, as in ipairs({ "icon", "word" }) do
-			local ns = open(ALL, { place = "Molten Core", db = { texHeads = look, headMark = as, zoneFirst = true, zoneHold = true } })
+			local ns = open(ALL, { place = "Molten Core", db = { texHeads = look, headMark = as, zoneFirst = true } })
 			local L, row, note = ns.Layout, find(ns, "Molten Core"), look .. " " .. as
 			local tag, mark = box(ns, row.hereTag, row), box(ns, as == "icon" and row.placeIcon or row.placeWord, row)
 			T.ok(row.data.here and row.hereTag:IsShown(), note .. ": yours")
@@ -382,6 +382,33 @@ T.test("Simple: a lit heading that goes from under the pointer leaves no light a
 	ns.SetSearch("")
 	WOW.Advance(1)
 	none("searched")
+	row = lit()
+	ns.SetTex("heads", "look", "map")
+	WOW.RunScript(row, "OnLeave")
+	WOW.Advance(1)
+	ns.SetTex("heads", "look", "line")
+	none("another heading picked while lit")
+end)
+
+T.test("Simple picked and a new theme while a search hides headings: none of them comes back with its old picture", function()
+	local many = {}
+	for i = 1, 9 do
+		many[i] = { "Zone " .. i, 1 }
+	end
+	local ns = open(many, { db = { texHeads = "carve" } })
+	for _, z in ipairs(many) do
+		fold(ns, z[1])
+	end
+	ns.SetSearch("Zone 3")
+	ns.SetTex("heads", "look", "line")
+	ns.Repaint()
+	ns.SetSearch("")
+	WOW.Advance(1)
+	for _, z in ipairs(many) do
+		for _, t in ipairs(find(ns, z[1]).map.pool) do
+			T.ok(not t:IsShown(), z[1] .. ": nothing behind it")
+		end
+	end
 end)
 
 T.test("Simple: the line under the last picture is as thick as the others at every window scale", function()
@@ -394,7 +421,7 @@ T.test("Simple: the line under the last picture is as thick as the others at eve
 end)
 
 T.test("Simple: an empty card's line starts under the zone's name", function()
-	local ns = open(ALL, { place = "Tanaris", db = { zoneFirst = true, zoneHold = true } })
+	local ns = open(ALL, { place = "Tanaris", db = { zoneFirst = true } })
 	for _, look in ipairs({ "line", "map", "line" }) do
 		ns.SetTex("heads", "look", look)
 		local head, none = find(ns, "Tanaris"), nil
@@ -424,7 +451,7 @@ end)
 
 T.test("your zone's card: the picture behind its quests goes with its switch, its heading's stays", function()
 	for zone, what in pairs({ Winterspring = "maps", [BRD] = "pics" }) do
-		local ns = open(ALL, { place = zone, db = { texHeads = "map", zoneFirst = true, zoneHold = true } })
+		local ns = open(ALL, { place = zone, db = { texHeads = "map", zoneFirst = true } })
 		local row, on = find(ns, zone), ns.F.listHeld
 		local function down()
 			local n = 0
@@ -452,37 +479,25 @@ end)
 T.test("Settings and Edit mode: what a pick leaves with nothing to do is faint and says why; Simple keeps what is set", function()
 	local ns = open(ALL, { db = { texHeads = "map", headMark = "word", texHeadsStrong = 40, texOpenDark = 70, headText = 16 } })
 	ns.F.cog:Click()
-	for i, p in ipairs(ns.OPTION_PAGES) do
-		if p.name == "Quest list" then
-			ns.F.options.nav[i]:Click()
-		end
+	T.SettingsPage(ns, "Quest list", "Background")
+	local function faint(field)
+		local r = T.SettingRow(ns, field)
+		return r.cover:IsShown() and r:GetAlpha() < 1 and r:GetParent().off
 	end
-	WOW.Advance(0.2)
-	for _, r in ipairs(ns.Opt.controls) do
-		if r.spec and r.spec.field == "texHeads" and r.tiles then
-			T.near(select(2, r.tiles[4].name:GetFont()), ns.Type.body * ns.Layout.k, 1e-6, "Simple's picture: one size, whatever the list's")
-		end
+	local function says(field)
+		return T.SettingRow(ns, field):GetParent().note:GetText()
 	end
-	local function faint(label)
-		local r = T.SettingRow(ns, label)
-		return r.cover:IsShown() and r:GetAlpha() < 1 and r:GetParent().label:GetAlpha() < 1 or false
-	end
-	local function says(label)
-		WOW.RunScript(T.SettingRow(ns, label).cover, "OnEnter")
-		WOW.Advance(0.6)
-		return tostring(WOW.tooltip.lines[2].text)
-	end
-	local HEAD, DARK, STRONG = "Zone headings: strength", "Inside a zone: darkness", "Inside a zone: strength"
+	local HEAD, DARK, STRONG = "texHeadsStrong", "texOpenDark", "texOpenStrong"
 	T.eq(tostring(faint(HEAD)) .. tostring(faint(DARK)) .. tostring(faint(STRONG)), "falsefalsefalse", "Zone map: all of them")
 	ns.SetTex("heads", "look", "line")
 	ns.Opt.Refresh()
 	T.eq(tostring(faint(HEAD)) .. tostring(faint(DARK)) .. tostring(faint(STRONG)), "truetruefalse", "Simple")
-	T.ok(says(HEAD):find("Simple has no picture", 1, true) and says(DARK):find("Simple lies straight", 1, true), "it says why")
+	T.eq(says(HEAD) .. " / " .. says(DARK), "Simple has nothing to make stronger / Not with Simple headings", "it says why")
 	T.eq(table.concat({ ns.Setting("headMark"), ns.Setting("texHeadsStrong"), ns.Setting("texOpenDark") }, " "), "word 40 70", "kept")
-	T.SettingRow(ns, "Zone maps"):Click()
+	T.SettingRow(ns, "openMaps"):Click()
 	T.ok(not faint(STRONG), "one of the two is enough")
-	T.SettingRow(ns, "Dungeons, raids and PvP"):Click()
-	T.ok(faint(STRONG) and says(STRONG):find("Turn on one", 1, true), "both off: nothing to be strong")
+	T.SettingRow(ns, "openPics"):Click()
+	T.ok(faint(STRONG) and says(STRONG) == "Turn one on first", "both off: nothing to be strong")
 	T.eq(tostring(ns.db.openMaps) .. tostring(ns.db.openPics), "falsefalse", "saved")
 	T.eq(#ns.errors, 0)
 end)

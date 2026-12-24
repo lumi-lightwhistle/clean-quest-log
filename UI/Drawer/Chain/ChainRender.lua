@@ -1,5 +1,5 @@
--- Clean Quest Log: rendering the chain's panel: where every place and step goes, which finished ones fold (ChainFold.lua), the
--- panel's height, and the pane's render (ns.RenderDrawer).
+-- Clean Quest Log: rendering the chain's panel: where every place and step goes (drawn: ChainSteps.lua), which finished ones fold
+-- (ChainFold.lua), the panel's height, and the pane's render (ns.RenderDrawer).
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -58,10 +58,11 @@ end
 
 -- The plan of the steps from part `from` on: { total, high (how far down your place starts), heads = { { part, y } },
 -- rows = { [row index] = { y, h, two } }, apart (what each row is higher by) } (units in the content; two: with its second line);
--- pick: the row with its second line shown beside yours.
+-- pick: the row with its second line shown beside yours. Once drawn (ChainSteps.lua) it has far, need (the panel's height), box (its
+-- left) and off (the steps' scroll) too.
 local function plan(chain, from, pick)
 	local R, P = L.chainRow, L.chainPlace
-	local out, all = { heads = {}, rows = {} }, chainParts(chain)
+	local out, all = { chain = chain, parts = chainParts(chain), heads = {}, rows = {} }, chainParts(chain)
 	local one = #all == 1 and all[1].name ~= nil -- all done in one place: its steps a little apart
 	out.apart = one and P.one.row or 0
 	local y = 0
@@ -118,51 +119,6 @@ local function foldOf(chain, on)
 end
 
 ----------------------------------------
--- Drawing the steps
-----------------------------------------
-local function pooled(pool, n, make)
-	return K.Pooled(pool, n, make, F.drawerContent)
-end
-
--- The rows, places and bars of plan p; on: who is on each row.
-local function drawSteps(chain, p, on)
-	local w = L.wing.w
-	K.DrawFoldGround(p.folded and K.FoldOpen() and p.high or 0)
-	for i, h in ipairs(p.heads) do
-		local to = p.heads[i + 1] and p.heads[i + 1].y or p.total
-		K.FillHead(pooled(F.chainHeads, i, K.MakeHead), h.part, F.drawerContent, h.y, w, to - h.y)
-	end
-	K.HideFrom(F.chainHeads, #p.heads + 1)
-	local far = {}
-	for k, r in ipairs(chain.rows) do
-		local at, row = p.rows[k], F.chainRows[k]
-		if at then
-			far[k] = K.FillRow(pooled(F.chainRows, k, K.MakeRow), r, k, at.y, w, at.h, at.two, ns.S.pick == k, on[k])
-		else -- folded away
-			row = pooled(F.chainRows, k, K.MakeRow)
-			row:Hide()
-			row.data = nil
-		end
-	end
-	K.HideFrom(F.chainRows, #chain.rows + 1, "data")
-	for i, h in ipairs(p.heads) do
-		K.ShadeHead(F.chainHeads[i], math.max(0, unpack(far, h.part.first, h.part.last)))
-	end
-	K.DrawBar(F.chainLine, K.BarPieces(chain, chainParts(chain), p))
-end
-
-function K.BuildSteps()
-	local content = F.drawerContent
-	F.chainRows = {}
-	F.chainHeads = {}
-	local over = CreateFrame("Frame", nil, content) -- the bars, over the rows' lights
-	over:SetAllPoints(content)
-	over.raise = 4
-	ns.LevelNew(over)
-	F.chainLine = K.MakeBar(over)
-end
-
-----------------------------------------
 -- Scrolling to a step
 ----------------------------------------
 -- When the chain comes into view it scrolls to the quest you are on (L.wing.jump under the view's top; the scroll holds it
@@ -170,6 +126,15 @@ end
 function ns.JumpChain()
 	F.chainJump = true
 	K.ShutFold()
+end
+
+-- Where the chain stands: a jump still to come, the pick it was last moved for; and set back to that (ns.KeepChain).
+function K.ChainStand()
+	return F.chainJump, F.chainKept
+end
+
+function K.SetChainStand(jump, pick)
+	F.chainJump, F.chainKept = jump, pick
 end
 
 local function jumpOff(chain, p)
@@ -257,13 +222,10 @@ end
 -- The panel's render
 ----------------------------------------
 -- The panel for the chain: the view's content is laid out first, the box sized to it (as tall as its content, never past
--- the map; the Chain tab: the page's own box), then all is placed and drawn. The Rewards view never makes the panel shorter
--- than the steps do.
+-- the map), then all is placed and drawn. The Rewards view never makes the panel shorter than the steps do.
 local function drawPanel(chain)
-	if L.MapChainBox(ns.MapChainPlace()).w ~= L.wing.w then
-		ns.PlaceMapChain() -- another place, another width: the words are measured at it
-	end
 	K.EndFold() -- drawn mid-slide: where it was going
+	K.EndBlend()
 	local on, sig = partyOn(chain)
 	F.chainPartySig = sig
 	F.trayLift = K.PrizeH(chain)
@@ -278,27 +240,30 @@ local function drawPanel(chain)
 		need = math.max(steps, K.HeadH() + K.DrawGains(chain))
 	end
 	F.chainNeed = need
+	p.need = need
 	if not ns.PlaceMapChain(F.chainNeed) then
 		ns.PlacePane() -- the box stays: what is in it may still have moved (its foot, its view)
 	end
+	p.box = L.wing.x
 	K.RenderTabs()
 	K.RenderFold(fold)
 	K.RenderPrize()
 	F.chainPlan = p
-	drawSteps(chain, p, on)
+	K.DrawSteps(p, on)
 	-- only the view shown: Rewards has no foot under it, and its taller area would cut the steps' scroll short
 	if K.OnRewards() then
 		K.SetTotal(K.GainsView, K.GainsView.need, L.chainGains.foot)
-		F.chainKept = nil
+		F.chainKept, p.off = nil, K.StepsView.off()
 		return
 	end
-	K.SetTotal(K.StepsView, p.total, L.chainPlace.after + L.chainRow.foot)
+	K.SetSteps(p)
 	if F.chainJump then
 		ns.StopGlide("chain")
 		K.StepsView.set(jumpOff(chain, p))
 		F.chainJump = nil
 	end
 	keepPick(chain, p)
+	p.off = K.StepsView.off()
 end
 
 -- On a show (F.showing, App/Lifecycle.lua) the panel stays as it is when its key is the last draw's.
@@ -375,5 +340,5 @@ function ns.RenderDrawer()
 	else
 		F.chainRowsKey = nil -- the rows aren't drawn: the next draw is a full one
 	end
-	ns.RenderMapChainBits(chain)
+	ns.RenderMapChainBits()
 end

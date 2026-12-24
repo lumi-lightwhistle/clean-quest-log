@@ -229,8 +229,18 @@ function K.MAKE.groups(content)
 	function g:Hide()
 		ns.HideRound(self.back)
 		ns.HideRound(self.rim)
+		self.at = nil
 	end
 	return g
+end
+
+-- Where the box is that is on screen: the frame it is drawn on, and its x, y, w, h on that; nil: none is.
+function ns.ChooseBox()
+	for _, g in ipairs(boxes) do
+		if g.at and g.at[1]:IsVisible() then
+			return unpack(g.at)
+		end
+	end
 end
 
 -- Another strength picked (Settings/Textures.lua).
@@ -248,7 +258,7 @@ end
 -- The choices in their box, across the block. Returns the height.
 local function group(ctx, top, choices)
 	local g, h = K.Next(ctx, "groups"), groupH(#choices)
-	g.lite = ctx.lite
+	g.lite, g.at = ctx.lite, { ctx.content, ctx.x0, top, ctx.W, h }
 	ns.PlaceRound(g.back, ctx.content, ctx.x0, top, ctx.W, h, G.round)
 	ns.PlaceRound(g.rim, ctx.content, ctx.x0, top, ctx.W, h, G.round)
 	local x, y = ctx.x0 + G.side, top + G.top

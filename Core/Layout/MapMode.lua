@@ -24,9 +24,7 @@ local px = ns.Px
 -- in and 7 down from its corner) overlays the top wherever it falls (the user, 15 Dec 2026).
 -- `max`: the maximise button, by the close box and as big; `glyph`: its icon:
 -- cog, lock, maximise, close, `gap` apart (14 Dec 2026), all `shift` left: the fold button under the close box clears
--- the frame's rail (15 Dec). `chain`: the quest chain over the map (UI/Frame/MapChain.lua): its drawer `w` wide; `tabs`: the page's
--- Quest | Chain strip, `h` high, labels from `x`, `gap` apart, the picked one's rule `rule` thick, `pad` past each
--- label. `swap`: Swap (Blizzard's way, UI/Frame/Swap.lua): the quest's page in place of the
+-- the frame's rail (15 Dec). `chain`: the quest chain over the map (UI/Frame/MapChain.lua): its drawer `w` wide. `swap`: Swap (Blizzard's way, UI/Frame/Swap.lua): the quest's page in place of the
 -- list, the header's row giving way to a red `back` button (the mock's 84 x 17) where the search glass starts; then
 -- the hint (the user, 14 Dec 2026): "or" `gap` after it, Blizzard's right-button mouse `glyph` square `word` after
 -- that, on the button's centre line ("the quest page" after it went 17 Dec 2026); `auto`: the Auto-open chains tick box
@@ -53,8 +51,7 @@ L.mm = {
 	-- the drawer over the map: `edge` a bronze line on the map side and, short of the map's foot, below; `shadow`
 	-- (SoftShadow) on the map side and below; flush under the header and on the footer, a `tuck` shade `h` high fading
 	-- from `a` (round 2) (the chain panel round, 14 Dec 2026)
-	chain = { w = 236, tabs = { h = 20, x = 12, gap = 12, rule = 1.25, pad = 0 }, edge = 1.33, shadow = { size = 12, a = 0.6 },
-		tuck = { h = 6, a = 0.55 } },
+	chain = { w = 236, edge = 1.33, shadow = { size = 12, a = 0.6 }, tuck = { h = 6, a = 0.55 } },
 	swap = { back = { w = 84, h = 17 }, hint = { gap = 6, word = 3, glyph = 16 }, auto = { gap = px(7.4) }, drop = px(2),
 		tip = { w = 226, text = 190, textX = 15, pad = 31, arrowW = 53, arrowH = 21, overlap = 3, drop = 1, inset = 3,
 		close = 18, closeIn = 2 } },
@@ -92,7 +89,7 @@ end
 -- swap (the quest's place, UI/Frame/Swap.lua): "list" or "page", the one shown; both in the panel under the header
 -- (since 17 Dec 2026 a quest always opens in the list's place: "Under the list" went), the list down to the footer and
 -- the page down to its button bar, which shows with it only (round 39, 21 Dec 2026: no buttons with no quest open).
-local function placePanel(side, chainTab, swap)
+local function placePanel(side, swap)
 	local S, H, M = L.sec, L.head, L.mm
 	local left = side == "left"
 	local panelX = left and S.xl or (S.c1 + S.seam / 2)
@@ -101,7 +98,6 @@ local function placePanel(side, chainTab, swap)
 	local lh = S.bot - top -- the list's height; the page's ends at the bar
 	local ph = L.strip.y - top
 	local pw = M.panel
-	local tabsH = chainTab and M.chain.tabs.h or 0
 	L.list.x, L.list.y, L.list.w, L.list.h = panelX, top, pw, lh
 	L.ls.x, L.ls.y, L.ls.w, L.ls.h = panelX, top, pw, lh - 2 -- inset 2 at its foot: the foot's fade ends flush
 	L.row.wScroll = L.ls.w - L.thumb.w
@@ -109,7 +105,7 @@ local function placePanel(side, chainTab, swap)
 	-- the glass: after the ring when the panel is under it, else a pad in (the mock: tabX - x = 56)
 	L.listHead.tabX = panelX + (left and (base.listHead.tabX - base.listHead.x) or H.pad)
 	L.page.x, L.page.y, L.page.w, L.page.h = panelX, top, pw, ph
-	L.ps.x, L.ps.y, L.ps.w, L.ps.h = panelX, top + tabsH, pw - 2, ph - 8 - tabsH
+	L.ps.x, L.ps.y, L.ps.w, L.ps.h = panelX, top, pw - 2, ph - 8
 	L.ps.contentW = L.ps.w - L.ps.padL - L.ps.padR
 	L.pageHead.x, L.pageHead.w = panelX, pw
 	L.strip.x, L.strip.w = panelX, pw
@@ -119,23 +115,17 @@ local function placePanel(side, chainTab, swap)
 		side = left and "left" or "right",
 		map = { x = mapX, y = mapY, w = M.map.w, h = M.map.h },
 		band = { x = mapX, y = S.top, w = M.map.w, h = mapY - S.top },
-		tabs = chainTab and { x = panelX, y = top, w = pw, h = tabsH } or nil,
-		panelX = panelX, list = lh, chainTab = chainTab, swap = swap,
+		panelX = panelX, list = lh, swap = swap,
 	}
 end
 
 ----------------------------------------
 -- Map mode's quest chain box (UI/Frame/MapChain.lua)
 ----------------------------------------
--- The chain's box for a place ("near": a drawer at the map's edge by the panel, "far": at its other edge, "tab": the
--- page under its tabs), `h` high at most (a drawer is as tall as its content, never past the map).
+-- The chain's box for a place ("near": a drawer at the map's edge by the panel, "far": at its other edge), `h` high at most
+-- (it is as tall as its content, never past the map).
 function L.MapChainBox(place, h)
 	local B = L.mmBox
-	if place == "tab" then
-		local t = B.tabs
-		local y = t.y + t.h
-		return { x = t.x, y = y, w = t.w, h = L.page.y + L.page.h - y }
-	end
 	local m, w = B.map, L.mm.chain.w
 	local right = (B.side == "right") == (place ~= "far") -- the drawer on the map's right edge
 	return { x = right and (m.x + m.w - w) or m.x, y = m.y, w = w, h = math.min(m.h, h or m.h) }
@@ -150,7 +140,7 @@ end
 -- ending as far past the panes as it starts before them), Map mode's height, the headers' row lifted (L.mm.lift), the
 -- title bar's cog and lock moved left of the maximise button (L.mm.max), then
 -- the panel (side "right": the map on the left, Blizzard's; "left": mirrored; opts.swap: "list" or "page", alone in
--- the panel) and the chain's box (opts.chain: "near", "far" or "tab"). opts.hidden: the quest list hidden (round 40,
+-- the panel) and the chain's box (opts.chain: "near" or "far"). opts.hidden: the quest list hidden (round 40,
 -- 21 Dec 2026): the panel and C1's seam go and the window is the map's own width, the frame flush with it both sides;
 -- the panel's boxes stay laid out (past the window's edge, not shown) for its return. The XP bar follows the width, its
 -- dividers a twentieth of the full bar apart either way (L.xpf.step: the user's "Same spacing", fewer when narrow).
@@ -181,7 +171,7 @@ function L.SetMapLayout(opts)
 	X.x = L.close.x - X.gap - X.w
 	L.lock.x = X.x - X.gap - L.lock.w
 	L.cog.x = L.lock.x - X.gap - L.cog.w
-	placePanel(opts.side, opts.chain == "tab", opts.swap or "list")
+	placePanel(opts.side, opts.swap or "list")
 	L.mmBox.hidden = opts.hidden and true or false
 	L.mmBox.hide = L.MapHideBox()
 	L.mmChain = opts.chain or "near"
@@ -195,7 +185,7 @@ function L.SetSwap(view)
 	if not B then
 		return false
 	end
-	placePanel(B.side, B.chainTab, view)
+	placePanel(B.side, view)
 	L.mmBox.hidden, L.mmBox.hide = B.hidden, B.hide
 	return true
 end

@@ -160,7 +160,7 @@ function K.BuildTurnin(B, content)
 	B.giverBtn = makeLink(content, B.metaIconPath, "Given by")
 	K.HideLinks(B)
 	ns.LinkNames(F.page, function() -- the title, into chat: your quest's, or the chain step's in its place
-		return B.title:IsMouseOver() and (F.pageStep or ns.S.sel) or nil
+		return B.title:IsMouseOver() and (F.pageStep or not ns.ExampleQuest() and ns.S.sel) or nil
 	end)
 end
 

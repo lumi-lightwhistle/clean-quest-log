@@ -29,9 +29,10 @@ local function fresh(state, db)
 end
 
 -- A look with everything a player can change in it changed (round 66).
-local CHANGED = { wine = { names = "gold", green = "jade", btn = "steel" },
+local CHANGED = { wine = { names = "gold", btn = "steel", own = { readyName = "58e3a6", stepDone = "4f9f80" } },
 	-- every kind's own colour (round 68: Core/OwnColors.lua)
-	pine = { own = { quests = "ff9ad0", done = "9ad0ff", zones = "bfe0b4", words = "ffffff", page = "4b2560", mark = "93d3ea",
+	pine = { own = { deadlyNo = "ff9ad0", hardName = "ff8040", normalNo = "ffffff", normalName = "ff9ad0", easyNo = "6aa9ee",
+		greyName = "b795ea", readyNo = "9ad0ff", readyName = "9ad0ff", stepDone = "6f9fc4", stepNow = "ff9ad0", stepNext = "f4e8cb", zones = "bfe0b4", words = "ffffff", page = "4b2560", mark = "93d3ea",
 		path = "5e3f76", btnw = "dde1e6", line = "a9acb2", panel = "151d30" } } }
 
 ----------------------------------------
@@ -96,7 +97,7 @@ local AFTER = {
 	end,
 	["tray-step"] = function(ns)
 		ns.F.stepBack:Click()
-		ns.ShowChain() -- (the Chain tab, left for the step's page)
+		ns.ShowChain()
 		WOW.Advance(1)
 	end,
 }
@@ -128,15 +129,15 @@ for _, state in ipairs(GOLDEN.order) do
 	end)
 end
 
-T.test("the same on both chain views, with the chain as a tab, the log on the left, and your zone first", function()
-	for _, db in ipairs({ { mapChain = "far" }, { mapChain = "tab", mapSide = "left" },
-		{ zoneFirst = true, zoneHold = true } }) do
+T.test("the same on both chain views, with the chain on the far side, the log on the left, and your zone first", function()
+	for _, db in ipairs({ { mapChain = "far" }, { mapSide = "left" },
+		{ zoneFirst = true } }) do
 		for _, state in ipairs({ "tray-rewards", "tray-step" }) do
 			check(state, "pine", db)
 			check(state, "wine", db)
 		end
 	end
-	check("search-no-match", "wine", { zoneFirst = true, zoneHold = true })
+	check("search-no-match", "wine", { zoneFirst = true })
 end)
 
 ----------------------------------------
@@ -174,11 +175,13 @@ end)
 
 T.test("a colour of the player's own is held to what can be read; anything else saved is dropped", function()
 	local Logic = T.Load().Logic
-	T.eq(Logic.OwnHex("quests", "93d3ea"), "93d3ea", "as it is")
-	T.ok(Logic.ToLCH(Logic.HexRGB(Logic.OwnHex("quests", "000000"))) > 0.58, "black words are lifted")
+	T.eq(Logic.OwnHex("hardName", "93d3ea"), "93d3ea", "as it is")
+	for _, key in ipairs({ "zones", "hardNo", "readyName", "stepNext" }) do
+		T.ok(Logic.ToLCH(Logic.HexRGB(Logic.OwnHex(key, "000000"))) > 0.58, key .. ": black words are lifted")
+	end
 	T.ok(Logic.ToLCH(Logic.HexRGB(Logic.OwnHex("page", "ffffff"))) < 0.48, "white ink on the parchment is darkened")
 	T.ok(Logic.ToLCH(Logic.HexRGB(Logic.OwnHex("panel", "ffffff"))) < 0.32, "a white ground too")
-	T.ok(Logic.OwnColors({ quests = 5, zones = "red", none = "ffffff" }) == nil)
+	T.ok(Logic.OwnColors({ hardNo = 5, zones = "red", none = "ffffff", quests = "ffffff" }) == nil)
 	T.ok(Logic.OwnColors("x") == nil)
 	T.ok(Logic.OwnColors({ btn = "ffffff" }) == nil, "the buttons have the theme's choices only")
 end)
@@ -320,7 +323,7 @@ T.test("quest names: the game's colours, or softer ones that say the same", func
 	end
 end)
 
-T.test("level only and one gold: the name cream or gold, its [level] in the quest's colour, whole; ready ones green",
+T.test("white names and gold names: the name cream or gold, its [level] in the quest's colour, whole; ready ones green",
 	function()
 	local ns = fresh("6184-drawer-open", {})
 	local Logic = ns.Logic
@@ -345,8 +348,7 @@ T.test("level only and one gold: the name cream or gold, its [level] in the ques
 			return p.id == q.id
 		end)
 		T.eq(rgb({ row.title:GetTextColor() }), rgb(t[2]), t[1] .. ": the name")
-		local r, g, b = ns.QuestLevelRGB(q)
-		T.eq(rgb({ row.level:GetTextColor() }), rgb({ r, g, b }), t[1] .. ": the level's colour")
+		T.eq(rgb({ row.level:GetTextColor() }), rgb({ ns.KindRGB(ns.QuestKind(q), 1) }), t[1] .. ": the level's colour")
 		T.eq(select(4, row.level:GetTextColor()), 1, "at full strength: it alone says the quest's colour")
 		local ready = rowOf(function(p)
 			return p.ready and p.id ~= ns.S.sel
@@ -435,7 +437,7 @@ T.test("colours that aren't saved are still worn after a reload, and still wait 
 	end
 end)
 
-T.test("each of the ten kinds is a colour of the player's own, tried and picked, whatever a look's part is called", function()
+T.test("each of the eight kinds is a colour of the player's own, tried and picked, whatever a look's part is called", function()
 	local ns = T.Load()
 	for _, p in ipairs(ns.Logic.OWN_COLORS) do
 		if p.keys then
@@ -458,7 +460,7 @@ T.test("each of the ten kinds is a colour of the player's own, tried and picked,
 end)
 
 T.test("pointing at a look, or at one part of the one worn: on the log at once, never saved, gone as the pointer leaves", function()
-	local ns = T.Load({ db = { schema = 3, look = "slate", lookTweaks = { slate = { btn = "forest" }, wine = { green = "jade" } } } })
+	local ns = T.Load({ db = { schema = 3, look = "slate", lookTweaks = { slate = { btn = "forest" }, wine = { names = "soft" } } } })
 	local worn, wear, n = nil, ns.WearLook, 0
 	ns.WearLook = function(o)
 		worn, n = o, n + 1
@@ -466,7 +468,7 @@ T.test("pointing at a look, or at one part of the one worn: on the log at once, 
 	end
 	local panel = rgb(ns.C.surfMid)
 	ns.TryLook("wine")
-	T.eq(worn.panel .. " " .. worn.green, "wine jade", "with what was changed in it")
+	T.eq(worn.panel .. " " .. worn.names, "wine soft", "with what was changed in it")
 	T.ok(rgb(ns.C.surfMid) ~= panel, "its colours worn")
 	T.eq(ns.Look(), "slate", "not saved")
 	ns.TryLook("wine")
@@ -509,7 +511,7 @@ end)
 T.test("odd saved looks are held to what there is", function()
 	for i, case in ipairs({ { { look = "nope" }, "classic" }, { { look = 5 }, "classic" }, { { look = "classic" }, "classic" },
 		{ { look = "slate", lookTweaks = "x" }, "slate" },
-		{ { look = "slate", lookTweaks = { slate = { btn = "own", names = "gold", panel = "pine", green = "soft" }, nope = {},
+		{ { look = "slate", lookTweaks = { slate = { btn = "own", names = "gold", panel = "pine", green = "nope" }, nope = {},
 			wine = 3, dusk = { names = "soft" } } }, "slate", { slate = { names = "gold" } } } }) do
 		case[1].schema = 3
 		local ns = T.Load({ db = case[1] })
@@ -522,7 +524,8 @@ T.test("My mix gone (round 66): an old save has the look it began as, with what 
 	for i, case in ipairs({ { nil, "classic" }, { "x", "classic" }, { { from = "pine" }, "pine" },
 		{ { from = "pine", gold = "ice", panel = "own", own = { panel = "1b2420" }, btn = "own", names = "level", strong = 120 },
 			"pine", { pine = { names = "level" } } },
-		{ { from = "classic", green = "lime" }, "classic", { classic = { green = "lime" } } } }) do
+		{ { from = "classic", green = "lime" }, "classic",
+			{ classic = { own = { readyNo = "a8f07a", readyName = "a8f07a", stepDone = "6d9c43" } } } } }) do
 		local ns = T.Load({ db = { schema = 2, look = "mix", lookMix = case[1] } })
 		T.eq(ns.Look(), case[2], "case " .. i)
 		T.same(ns.db.lookTweaks or {}, case[3] or {}, "case " .. i)

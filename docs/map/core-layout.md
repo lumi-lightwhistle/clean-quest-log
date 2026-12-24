@@ -25,13 +25,13 @@ the quest chain's boxes in layout units: its header on the page and its panel ov
 - **The quest chain's header on the page (UI/Page/PageChain.lua)** L35
 - **The chain panel** L54
 
-## Core/Layout/MapMode.lua (211 lines)
+## Core/Layout/MapMode.lua (201 lines)
 Map mode's boxes in layout units, and L.SetMapLayout, which lays the window's boxes out as Map mode (Blizzard's map beside a 330 panel: the list, or the picked
   quest's page in its place), the window's one layout. Part of ns.Layout (Core/Layout.lua). The playground:...
 - **Map mode's boxes** L11
-- **Where Map mode puts things** L77: copy L83, placePanel L95
-- **Map mode's quest chain box (UI/Frame/MapChain.lua)** L128: L.MapChainBox L132, L.PlaceMapChain L145, L.SetMapLayout L157 (inner: widths L168), L.SetSwap
-  L193, L.MapHideBox L204
+- **Where Map mode puts things** L74: copy L80, placePanel L92
+- **Map mode's quest chain box (UI/Frame/MapChain.lua)** L123: L.MapChainBox L127, L.PlaceMapChain L135, L.SetMapLayout L147 (inner: widths L158), L.SetSwap
+  L183, L.MapHideBox L194
 
 ## Core/Layout/MapLooks.lua (109 lines)
 the parts over Map mode's map in layout units: the world path, the marks, the light and Swap's motion (MM4). Part of ns.Layout, after Core/Layout/MapMode.lua
@@ -39,20 +39,20 @@ the parts over Map mode's map in layout units: the world path, the marks, the li
 - **The world path over the map, cut in the band's stone (UI/Frame/MapPath.lua; rounds 44 and 71,...** L11
 - **Map mode's marks (MM4)** L25
 
-## Core/Layout/Settings.lua (113 lines)
-the settings window's sizes (round 66, 23 Dec 2026, docs/decisions/settings.md), and two settings that move the log's own boxes: the XP bar shown or not (the
-  footer cut away) and your zone first. Part of ns.Layout (Core/Layout.lua).
+## Core/Layout/Settings.lua (119 lines)
+the settings window's sizes (24 Dec 2026, docs/decisions/settings.md), and two settings that move the log's own boxes: the XP bar shown or not (the footer cut
+  away) and your zone first. Part of ns.Layout (Core/Layout.lua).
 - **The settings window** L11
-- **The XP bar off (db.xpShow false)** L68: L.CutFooter L73
-- **Your zone first** L85
-- **The title bar's red squares (round 76, UI/Header/HeadBox.lua)** L107
+- **The XP bar off (db.xpShow false)** L74: L.CutFooter L79
+- **Your zone first** L91
+- **The title bar's red squares (round 76, UI/Header/HeadBox.lua)** L113
 
-## Core/Layout/SettingsFeel.lua (40 lines)
+## Core/Layout/SettingsFeel.lua (41 lines)
 how the settings answer the hand (round 75, 24 Dec 2026, docs/decisions/settings-feel.md): how long a rest is before pointing does something, how far a press
   goes in, how far past itself a control takes the mouse. Pixels of the approved picture, as the rest of L.opt (Core/Layout/Settings.lua)....
 - **How long, how far** L8
 
-## Core/Layout/Edit.lua (34 lines)
+## Core/Layout/Edit.lua (35 lines)
 Edit mode's sizes (round 68, 24 Dec 2026, docs/decisions/edit-mode.md). Part of ns.Layout (Core/Layout.lua).
 - **switch** L9
 

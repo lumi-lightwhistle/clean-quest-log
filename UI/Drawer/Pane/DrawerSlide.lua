@@ -11,9 +11,10 @@ function ns.DrawerIsOpen()
 	return F.drawerState ~= nil and F.drawerState.open == true
 end
 
+-- The selected quest's chain, or the settings' example in its place (UI/Page/PageExample.lua).
 function ns.SelectedChain()
 	local S = ns.S
-	return S.sel and ns.Questie.Chain(S.sel) or nil
+	return ns.ExampleChain() or S.sel and ns.Questie.Chain(S.sel) or nil
 end
 
 function ns.HasChain()
@@ -22,7 +23,7 @@ end
 
 -- The one gate for the pane: Questie is ready and a quest is selected (a quest with no chain opens it too).
 function ns.PaneCan()
-	return ns.Questie.QuestieReady() and ns.S.sel ~= nil or false
+	return ns.Questie.QuestieReady() and (ns.S.sel or ns.ExampleChain()) ~= nil
 end
 
 -- Opens or shuts the chain over the map (a frozen name, tools/names-frozen.txt; the dispatch trace records it).
@@ -30,23 +31,30 @@ function ns.SlideDrawer(open)
 	ns.SlideMapChain(open)
 end
 
+-- The wish saved; the settings' example chain's never is.
+local function save(on)
+	if not ns.ExampleChain() then
+		ns.SaveDrawerWant(on)
+	end
+end
+
 -- Shut, the chain takes its picked step and place along: the page and the map are your quest's again.
 function ns.SetDrawer(on)
 	ns.S.want = on and true or false
-	ns.SaveDrawerWant(ns.S.want)
+	save(ns.S.want)
 	if not on then
 		ns.DropStep()
 	end
 	ns.RenderDrawer()
 end
 
--- The drawer's wish off and saved, not drawn (the turn-in click, Swap's Back); the Chain tab is the page's own.
+-- The drawer's wish off and saved, not drawn (the turn-in click, Swap's Back).
 function ns.DropDrawerWant()
 	local S = ns.S
 	ns.DropStep()
-	if S.want and ns.MapChainPlace() ~= "tab" then
+	if S.want then
 		S.want = false
-		ns.SaveDrawerWant(false)
+		save(false)
 	end
 end
 
@@ -60,7 +68,7 @@ function ns.WantDrawer()
 	local S = ns.S
 	if not S.want then
 		S.want = true
-		ns.SaveDrawerWant(true)
+		save(true)
 	end
 end
 
@@ -89,10 +97,11 @@ function ns.DropStep()
 end
 
 -- The chain row standing on the page in your quest's place: the picked one, unless it is your own step; else nil. The
--- chain's drawer shut takes it along (ns.SetDrawer), but for a click on a person of the step under it (goTo, below).
+-- chain's drawer shut takes it along (ns.SetDrawer), but for a click on a person of the step under it (goTo, below). None on
+-- the settings' example quest, which has no chain.
 function ns.StepOnPage()
 	local S = ns.S
-	local chain = S.pick and ns.SelectedChain()
+	local chain = S.pick and (ns.ExampleChain() or not ns.ExampleQuest()) and ns.SelectedChain()
 	local r = chain and chain.rows[S.pick]
 	return r and r.state ~= "current" and ns.SwapView() == "page" and r or nil
 end
@@ -111,14 +120,12 @@ local function lightStep(r)
 end
 
 -- A click on row i of the chain: its step on the page, the map at its place, its person lit there; your own step, or the
--- same one again: your quest's page. Your turn-in's mark stays. From the list the page opens; from the Chain tab the
--- Quest tab does.
+-- same one again: your quest's page. Your turn-in's mark stays. From the list the page opens.
 function ns.PickStep(i)
 	local chain = ns.SelectedChain()
 	local r = chain and chain.rows[i]
 	local on = r and r.state ~= "current" and ns.S.pick ~= i
 	ns.SetPick(on and i or nil, ns.S.obj, nil)
-	ns.TurnToQuestTab()
 	if not (ns.SwapView() == "list" and ns.OpenSwap()) then
 		ns.RenderDrawer()
 	end
@@ -168,6 +175,34 @@ function ns.SettlePick()
 end
 
 ----------------------------------------
+-- The settings' example chain (UI/Page/PageExample.lua): what is the player's of the pane put by while it shows
+----------------------------------------
+local kept
+
+-- on: the example comes, afresh; else it goes, and the player's pick, view, scroll and fold are as they were.
+function ns.KeepChain(on)
+	local S, K = ns.S, ns.DrawerKit
+	ns.StopGlide("chain")
+	if on then
+		K.EndFold()
+		kept = { S.pick, S.obj, S.mapZ, S.home, view = S.chainView, off = S.drawerOff, tabOff = S.tabOff, sel = F.drawerFor,
+			sig = F.drawerChainSig, stand = { K.ChainStand() }, fold = K.FoldOpen(), open = F.drawerState.open }
+		ns.ResetStep()
+		S.chainView, S.drawerOff, S.tabOff = "steps", 0, 0
+		ns.JumpChain()
+		return
+	end
+	ns.ResetStep()
+	ns.SetPick(unpack(kept, 1, 4))
+	S.chainView, S.drawerOff, S.tabOff = kept.view, kept.off, kept.tabOff
+	F.drawerFor, F.drawerChainSig = kept.sel, kept.sig
+	F.drawerState.open = kept.open -- opened again where it was, not at your step
+	K.SetChainStand(kept.stand[1], kept.stand[2])
+	K.ShutFold(kept.fold)
+	kept = nil
+end
+
+----------------------------------------
 -- The picked place: S.mapZ (its zone, the docked map's), S.home (the map it was turned from)
 ----------------------------------------
 -- The docked map turned to view's map; it shows it already: one an older place is still owed from combat is off.
@@ -189,6 +224,18 @@ local function turnMap()
 	elseif D.closed then
 		D.Reopen()
 	end
+end
+
+-- The map in the slot now (its map ID; none docked: nil), and the one the next draw turns it to in its view's place: the player's
+-- own, as they had it (UI/Options/OptionsShow.lua).
+function ns.DockedMap()
+	local D = ns.MapDock
+	local w = D.saved and D.Map()
+	return w and w:GetMapID() or nil
+end
+
+function ns.NextMap(ui)
+	ns.MapDock.nextMap = ns.frame:IsShown() and ui or nil
 end
 
 -- The place no longer picked, the map left as it shows (the key it was drawn for is as if it had turned).
@@ -242,9 +289,9 @@ local function goTo(owner, who, o)
 			return
 		end
 	end
-	if S.want and ns.MapChainPlace() ~= "tab" and (under or mine) then
+	if S.want and (under or mine) then
 		S.want = false
-		ns.SaveDrawerWant(false)
+		save(false)
 	end
 	if known then
 		ns.SetPick(not mine and S.pick or nil, mine and who or S.obj, p.z, S.home or shown or p.ui)

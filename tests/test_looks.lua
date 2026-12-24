@@ -72,7 +72,7 @@ T.test("the settings window: no List style row, no reward style or pin rows", fu
 	T.eq(T.SettingRow(ns, "List style"), nil, "List style gone (21 Dec 2026)")
 	T.eq(T.SettingRow(ns, "Rewards style"), nil, "Rewards style gone (17 Dec 2026)")
 	T.eq(T.SettingRow(ns, "Keep in view"), nil, "Keep in view gone")
-	T.ok(T.SettingRow(ns, "Show reputation medallion"), "the Rewards group keeps its medallion switch")
+	T.ok(T.SettingRow(ns, "Reputation"), "the Rewards group keeps its medallion switch")
 end)
 
 ----------------------------------------

@@ -18,7 +18,7 @@ Four layers: the offline suites (a stand-in API), static checks, the break check
 | The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chain*, mapchain | a step, Rewards |
 | A place that names a quest | chatlink | shift-click it, chat open and shut |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
-| A setting, Edit mode | options, optionsview, edit, colours, cover (`tools/make_cover.py`), the area's suite | point at it, pick it, on the log |
+| A setting, Edit mode | options*, page*, edit, cover (`tools/make_cover.py`), the area's suite | point at it, pick it, on the log |
 | More work per frame or event | `profile.py --check` | no stutter |
 | A new file, a `.toc` change | check_toc, check_lua, every suite | `AGENTS.md` step 4 |
 | Tools or docs only | prereview | nothing |
@@ -48,7 +48,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | dispatch | each event with several handlers: its action calls in order (`tests/golden/dispatch.trace`) |
 | abandon | the popup: its own quest, Accept rechecks, chat, items, combat, the game's popup |
 | chain | the mock's chain rows, default step, total XP, factions, both Questie paths |
-| chainrows, chainfold | its places, rows, line, pick, scroll; finished steps folded |
+| chainrows, chainfold, chainblend | places, rows, line, pick, scroll; folded; tried |
 | chainpanel | its Rewards view and foot, their rules |
 | chainpage | the page's chain header, a chain step |
 | chatlink | the chat-link click, place by place |
@@ -69,11 +69,12 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | path | the path over the map |
 | marks | the docked map: whose marks, no doubling, zone; a map click opens its quest |
 | light, rings | the map highlight |
-| mapchain | Map mode's chain: drawers, button, tabs, the gate |
+| mapchain | Map mode's chain: the drawer, the gate |
 | mapchoice | the map-icons question: who is asked, a pick's three writes, other characters |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
 | maprules | the quest's places, pure: goals to objectives, zones; which quest a map click opens |
-| options, optionsview, edit | settings: pages, tried and kept, sliders, greyed, Reset, Esc; the log; Edit mode |
+| options, optionsview, examplechain, edit | settings: tried, kept, Reset; Edit mode |
+| pagetheme, pagelist, kinds | those; kinds of quest |
 | motion, hand, blend | settings: press, drag; the blend |
 | pagefx, pagemap | ink rules, drop cap; the map behind the title |
 | redirect | each way into the game's log opens this window, map docked, panel parked |

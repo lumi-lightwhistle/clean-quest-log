@@ -1,7 +1,7 @@
--- Clean Quest Log: the settings window's drawing helpers (round 66, docs/decisions/settings.md): flat fills, lines, words and
--- boxed lists, placed by the approved picture's pixels (L.opt), and what a control reads and writes. What pointing does:
--- OptionsRest.lua; the hand (a press, the wheel, the keys, Undo): OptionsHand.lua; the controls: OptionsControls.lua,
--- OptionsSlider.lua; the pages: OptionsPages.lua, PageTheme.lua, PageList.lua; the window: OptionsWindow.lua.
+-- Clean Quest Log: the settings window's drawing helpers (round 66, docs/decisions/settings.md): flat fills, lines and words, placed
+-- by the approved picture's pixels (L.opt), and what a control reads and writes. What pointing does: OptionsRest.lua; the hand (a
+-- press, the wheel, the keys, Undo): OptionsHand.lua; the controls: OptionsControls.lua, OptionsSlider.lua; a setting's row, a
+-- group's name, a page's parts: OptionsRows.lua; the pages: OptionsPages.lua and the Page files; the window: OptionsWindow.lua.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
@@ -143,20 +143,8 @@ function K.Refresh()
 end
 
 ----------------------------------------
--- A page's parts: a group's name, a boxed list, its rows
+-- A row, and what the pointer on it does
 ----------------------------------------
--- The group's name in the band y..y + h.
-function K.Cap(page, text, y, h)
-	return K.Text(page, O.font.cap, text:upper(), O.x + 6, y + h / 2, WHITE, A.cap)
-end
-
-function K.Box(page, x, y, w, h)
-	local f = K.Frame("Frame", page, x, y, w, h)
-	K.Fill(f, BLACK, A.shade)
-	K.Edge(f, WHITE, A.box, nil, nil, "OVERLAY")
-	return f
-end
-
 -- While the pointer is over frame r, or a part of it that passes it on (K.PassHover), the list shows `peek`, the row is lit
 -- (r.hot) and the wheel and the keys are its only control's (r.only: OptionsHand.lua).
 function K.Peeks(r, peek)
@@ -168,7 +156,7 @@ function K.Peeks(r, peek)
 		end
 	end
 	function r.Leave()
-		if not r:IsMouseOver() then
+		if not K.Over(r) then
 			K.Point("peek", nil)
 			K.Under(nil)
 			if r.hot then
@@ -181,34 +169,32 @@ function K.Peeks(r, peek)
 	r:SetScript("OnLeave", r.Leave)
 end
 
--- A row in a box, from y down it: spec.label and spec.note on the left, every second one darker. While the pointer is over
--- any part of it the list shows what it changes (spec.peek). Its controls are the caller's.
-function K.Row(box, spec, y, w, h, even)
-	local r = K.Frame("Frame", box, 0, y, w, h)
-	r.spec, r.h, r.w = spec, h, w
-	if even then
-		K.Fill(r, BLACK, A.shade)
-	end
-	if spec.label then
-		local W = h < O.words.low and O.words.tight or O.words.loose
-		r.label = K.Text(r, O.font.label, spec.label, O.pad, h / 2 - (spec.note and W[1] or 0), WHITE, A.text)
-		if spec.note then
-			r.note = K.Text(r, O.font.note, spec.note, O.pad, h / 2 + W[2], WHITE, A.note)
+-- Row r (w x h) lit from edge to edge while it is pointed at, `out` past its sides (r.hot, how much: draw() with it); the wheel over it
+-- is its only control's.
+function K.Lights(r, w, h, out, draw)
+	local light = K.Put(K.Solid(r, "BACKGROUND", OC.accent, 1, 1), r, -out, 0, w + 2 * out, h)
+	light:SetAlpha(0)
+	r.hot = ns.Spring(0, function()
+		light:SetAlpha(A.row * r.hot.x)
+		if draw then
+			draw()
 		end
-	end
-	K.Peeks(r, spec.peek)
-	if h <= O.row then -- lit from edge to edge while it is pointed at (not a whole section)
-		local light = K.Put(K.Solid(r, "BORDER", OC.accent), r, O.edge, 0, w - 2 * O.edge, h)
-		light:SetAlpha(0)
-		r.hot = ns.Spring(0, function()
-			light:SetAlpha(A.row * r.hot.x)
-		end, 0.01, 1, r)
-		r:EnableMouseWheel(true)
-		r:SetScript("OnMouseWheel", function(_, d)
-			if r.only then
-				K.Nudge(r.only, d)
-			end
-		end)
+	end, 0.01, 1, r)
+	r:EnableMouseWheel(true)
+	r:SetScript("OnMouseWheel", function(_, d)
+		if r.only then
+			K.Nudge(r.only, d)
+		end
+	end)
+end
+
+-- A row of one of Edit mode's boxes, from y down it: its words and its controls are the caller's.
+function K.Row(box, peek, y, w, h, lit)
+	local r = K.Frame("Frame", box, 0, y, w, h)
+	r.h, r.w = h, w
+	K.Peeks(r, peek)
+	if lit then
+		K.Lights(r, w, h, -O.edge)
 	end
 	return r
 end
@@ -251,17 +237,23 @@ local function gate(r, spec)
 		local R1 = r.reach
 		cover:SetHitRectInsets(R1[3], -R1[4], -R1[1], R1[2])
 	end
-	cover:SetScript("OnEnter", function(self)
-		K.Tip(self, spec.label, spec.needs)
-	end)
-	cover:SetScript("OnLeave", K.Untip)
+	if not row.Say then -- (a setting's row says it in place of its note: OptionsRows.lua)
+		cover:SetScript("OnEnter", function(self)
+			K.Tip(self, spec.label, spec.needs)
+		end)
+		cover:SetScript("OnLeave", K.Untip)
+	end
 	K.PassHover(row, cover)
 	r.cover = cover
 	function r:Refresh(snap)
 		draw(self, snap)
 		local ok = spec.gate() and true or false
 		self:SetAlpha(ok and 1 or A.dim)
-		row.label:SetAlpha(ok and 1 or A.dim)
+		if row.Say then
+			row.Say(ok and row.said or nil)
+		else
+			row.label:SetAlpha(ok and 1 or A.dim)
+		end
 		cover:SetShown(not ok)
 	end
 end

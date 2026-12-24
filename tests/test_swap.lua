@@ -231,14 +231,10 @@ T.test("swap: a right-click anywhere on the quest's side goes Back, its children
 	WOW.RunScript(F.chainBar, "OnMouseUp", "RightButton")
 	WOW.mouseOver[F.page] = nil
 	T.eq(ns.SwapView(), "list", "released on the page beside the line: Back")
-	-- the page's scroll grip and the Quest | Chain tabs (the chain on the page's tabs)
-	local tab = select(1, F.mmTabs:GetChildren())
-	T.ok(F.pageGrip and tab, "the grip and a tab")
-	for what, f in pairs({ grip = F.pageGrip, tab = tab }) do
-		ns.PickQuest(6184)
-		rightUp(f, true)
-		T.eq(ns.SwapView(), "list", what .. ": a right-click on it goes Back")
-	end
+	-- the page's scroll grip
+	ns.PickQuest(6184)
+	rightUp(F.pageGrip, true)
+	T.eq(ns.SwapView(), "list", "the grip: a right-click on it goes Back")
 	-- a strip button's press shows only for its own (left) button
 	ns.PickQuest(6184)
 	WOW.RunScript(F.abandon, "OnMouseDown", "RightButton")
@@ -254,7 +250,7 @@ T.test("swap: a right-click anywhere on the quest's side goes Back, its children
 	T.eq(ns.SwapView(), "page", "a left click on the turn-in line stays on the page")
 end)
 
-T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-click, and so does shutting the window; the tab goes back to Quest", function()
+T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-click, and so does shutting the window", function()
 	local ns = open({ autoChain = false }, 6184, { drawerWant = true })
 	local F = ns.F
 	ns.PickQuest(6184)
@@ -296,14 +292,6 @@ T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-cl
 	ns.PickQuest(6184)
 	WOW.RunScript(ns.frame, "OnHide")
 	T.eq(ns.SwapView(), "page", "a hidden UI keeps the page")
-	-- the Chain tab: Back puts the page back on Quest
-	ns = open({ mapChain = "tab", autoChain = false })
-	ns.ShowChain()
-	T.eq(ns.S.mmTab, "chain")
-	ns.F.swapBack:Click()
-	T.eq(ns.S.mmTab, "quest", "the next page opens on its Quest tab")
-	ns.PickQuest(6184)
-	T.eq(ns.DrawerIsOpen(), false)
 end)
 
 T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, their middles on Back's; none without the atlas", function()
@@ -444,27 +432,9 @@ end)
 ----------------------------------------
 -- The chain
 ----------------------------------------
-T.test("the chain: its tab over the full-height page (none while the list shows); the drawer over the map", function()
-	local ns = open({ mapChain = "tab" })
+T.test("the chain: the drawer over the map, in both views", function()
+	local ns = open(nil, 6184, { drawerWant = true })
 	local F, L = ns.F, ns.Layout
-	local B = box(ns)
-	T.eq(F.mmTabs:IsShown(), false, "no Quest | Chain tabs over the list")
-	T.eq(ns.DrawerIsOpen(), false)
-	ns.ShowChain() -- the page's chain line, the row menu's "Show quest chain"
-	T.eq(ns.SwapView(), "page", "the chain's show opens the page")
-	T.ok(ns.DrawerIsOpen())
-	T.ok(F.mmTabs:IsShown())
-	T.near(rel(ns, F.mmTabs).y, B.y, TOL, "the tabs at the panel's top")
-	local body = rel(ns, F.drawerBody)
-	T.near(body.y, B.y + L.mm.chain.tabs.h, TOL, "the chain under them")
-	T.near(body.x, B.x, TOL)
-	T.near(body.y + body.h, B.y + box(ns, true).h, TOL, "to the page's foot")
-	F.swapBack:Click()
-	T.eq(ns.DrawerIsOpen(), false, "Back: the list, the chain with the page")
-	T.eq(F.mmTabs:IsShown(), false)
-	-- the drawer by the list, over the map, in both views
-	ns = open(nil, 6184, { drawerWant = true })
-	F, L = ns.F, ns.Layout
 	local m = L.mmBox.map
 	T.ok(ns.DrawerIsOpen(), "the drawer with the list")
 	T.near(rel(ns, F.drawerBody).x, m.x + m.w - L.mm.chain.w, TOL)

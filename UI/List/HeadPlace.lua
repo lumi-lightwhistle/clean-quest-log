@@ -1,7 +1,7 @@
 -- Clean Quest Log: what a heading's picture is of (round 46, 23 Dec 2026, docs/decisions/zone-headings.md): its zone's map,
 -- or a dungeon's or raid's own painting and which of the two it is. A heading with neither (a class, a profession): nil.
 -- Drawn by HeadMap.lua, its kind's mark by HeadMark.lua; the pictures, by area: L.headPlace (Core/Layout/Textures.lua). And the headings with no picture at all,
--- "Carved lines" (round 70, 24 Dec 2026).
+-- "Carved stone" (round 70, 24 Dec 2026).
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local Logic = ns.Logic
@@ -100,7 +100,7 @@ function ns.HeadKind(zone)
 end
 
 ----------------------------------------
--- Carved lines
+-- Carved stone
 ----------------------------------------
 -- What of the list's ground a carved heading's colour comes from, as one number: another, and it is drawn again (K.FillMap).
 function K.ListGround()

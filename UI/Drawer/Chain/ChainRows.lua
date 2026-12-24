@@ -26,10 +26,6 @@ local function words(row)
 	local r, k = row.data, (row.over or row.picked) and L.chainRow.lit or 1
 	local s = stateOf(r)
 	local name, level = C.rowTitle[s], C.rowLevel[s]
-	local q = C.tones and s == "current" and ns.M and ns.M.byId[r.id] -- quest names changed by the player: yours as in the list
-	if q then
-		name, level = { ns.QuestTitleRGB(q) }, { ns.QuestLevelRGB(q) }
-	end
 	local c = s == "current" and Logic.Between(name, C.white, k - 1) or K.Lit(name, k)
 	row.title:SetTextColor(c[1], c[2], c[3])
 	return Logic.StepTitle(r, K.Code(K.Lit(level, k)))
@@ -131,6 +127,29 @@ end
 ----------------------------------------
 -- Making and filling a row
 ----------------------------------------
+local function makeSub(row)
+	local fs = ns.Text(row, L.chainRow.sub.font, C.rowSub)
+	fs:SetMaxLines(1) -- a line break in the text starts no second one
+	fs:SetJustifyV("TOP")
+	return fs
+end
+
+local function placeSub(row, fs, w)
+	local R, S = L.chainRow, L.chainRow.sub
+	fs:SetPoint("TOPLEFT", row, "TOPLEFT", U(R.x), -U(R.mid + S.y + (L.head.ink - 0.5) * S.font))
+	fs:SetWidth(U(w))
+end
+
+-- What row's second line said, over the new one while it goes (ChainBlend.lua): q { words, _, r, g, b }.
+function K.OldLine(row, q)
+	row.was = row.was or makeSub(row)
+	placeSub(row, row.was, L.wing.w - L.chainRow.x - L.chainRow.r)
+	row.was:SetText(q[1])
+	row.was:SetTextColor(q[3], q[4], q[5])
+	row.was:Show()
+	return row.was
+end
+
 function K.MakeRow(parent)
 	local R = L.chainRow
 	local row = CreateFrame("Button", nil, parent)
@@ -146,9 +165,7 @@ function K.MakeRow(parent)
 		row.edges[i] = t
 	end
 	row.title = ns.Text(row, R.font, C.rowTitle.ahead)
-	row.sub = ns.Text(row, R.sub.font, C.rowSub)
-	row.sub:SetMaxLines(1) -- a line break in the text starts no second one
-	row.sub:SetJustifyV("TOP")
+	row.sub = makeSub(row)
 	row:SetScript("OnEnter", rowEnter)
 	row:SetScript("OnLeave", rowLeave)
 	row:SetScript("OnHide", rowLeave)
@@ -171,13 +188,11 @@ function K.FillRow(row, r, i, y, w, h, two, picked, pt)
 	far = room > 0 and w - R.r or far
 	row.sub:SetShown(two)
 	if two then
-		local S = R.sub
 		local text, ready = subText(r)
 		local c = ready and C.done or r.state == "current" and C.rowSub or r.state == "done" and C.placeName.done or C.rowTitle.ahead
 		row.sub:SetTextColor(c[1], c[2], c[3])
 		local most = w - R.x - R.r
-		row.sub:SetPoint("TOPLEFT", row, "TOPLEFT", U(R.x), -U(mid + S.y + (L.head.ink - 0.5) * S.font))
-		row.sub:SetWidth(U(most))
+		placeSub(row, row.sub, most)
 		row.sub:SetText(text)
 		far = math.max(far, R.x + math.min(most, row.sub:GetStringWidth() / L.k))
 	end

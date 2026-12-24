@@ -1,7 +1,7 @@
 -- Clean Quest Log: the settings' slider (round 66, docs/decisions/settings.md; round 75, 24 Dec 2026: how it feels): a track that takes
 -- a click, a drag, the wheel or a key, its value in a box beside it. The knob follows the hand with no steps and the log follows the
--- knob; let go, it settles on the nearest step. Under the track a small mark says what it comes with: the hand is held a little
--- there, and two quick clicks set it. Window scale changes only when it is let go: until then an outline shows the next size.
+-- knob; let go, it settles on the nearest step. Under the track a small mark says what it comes with: the hand is held a little there,
+-- and two quick clicks set it. Window size changes only when it is let go: until then an outline shows the next size.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
@@ -12,7 +12,7 @@ local mix, clamp = ns.Mix, ns.Clamp
 local WHITE = C.white
 
 ----------------------------------------
--- The outline of the window's next size (Window scale)
+-- The outline of the window's next size (Window size)
 ----------------------------------------
 local outline
 

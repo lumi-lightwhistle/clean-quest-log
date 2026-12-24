@@ -19,6 +19,20 @@ round (quest chain, quest page, list and header, map highlight) are later sessio
   edge and words stay. The rock art itself is deleted (the user's OK, 22 Dec 2026).
 - Then the go-ahead: "Yes, I want you to start building this now."
 
+## Six kinds of quest, three kinds of step (round 80, 24 Dec 2026)
+The user: "Why is level only color different from by difficulty?"; "we need more customizability around the quest colors in themselves, all the while
+helping ensure the user knows exactly what he's changing"; of picking them one kind at a time: "I very much like the direction". How it looks: `settings.md`.
+- **Six kinds** (`Core/QuestKinds.lua`): Very hard (5 or more levels above you), Hard (3 or 4), At your level (within 2), Easy (3 or more below), Very easy
+  (far below), Ready to hand in. **Each has two colours, its number's and its name's.** Three steps: Finished, Yours, Later, a colour each: the name, its
+  number a little darker, its piece of the bar.
+- **Four looks** set all six at once: Full colour, Soft colour (number and name), White names, Gold names (only the number coloured). Another look
+  picked drops the player's own kinds, not their other colours; Undo brings them back.
+- Kept with the theme like any own colour (`db.lookTweaks[theme].own`: `hardNo`, `hardName`, `stepNow` ...). `ns.QuestInk(q)`, `ns.KindRGB`.
+- A number of its name's colour is a little fainter beside it, as it was; of another colour it is at full strength.
+- An older save (`Settings/Looks.lua`): Edit mode's one "Quest names" colour is every unfinished kind's name and your step's; "Completed", a ready quest's
+  and a finished step's. The Theme page's "Completed" choice is gone; what was picked of it is kept as those two colours.
+- **My call:** your step has its own colour now, whatever look the list's names have; before, it followed them.
+
 ## A finished step is green in every look (round 69, 23 Dec 2026)
 - The user: "I was accidentally wondering why all of my step segments looked the same, and the past ones weren't green or any
   kind of shade of green. I think something like that there should be made cohesive and coherent and consistent across the themes."

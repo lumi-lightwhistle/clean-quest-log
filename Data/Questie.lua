@@ -161,7 +161,7 @@ function Q.Quest(id)
 	if r ~= nil then
 		return r or nil
 	end
-	if not Q.Source() then
+	if id < 1 or not Q.Source() then -- (under 1: the settings' example quests)
 		return nil
 	end
 	r = {}

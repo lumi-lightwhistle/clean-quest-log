@@ -110,11 +110,10 @@ end
 ----------------------------------------
 -- A choice of words, side by side, a mark on the picked one that glides to the next
 ----------------------------------------
--- What row r's note says: `words`, brighter, while a choice is pointed at; else its own.
+-- What row r's note says: `words` while a choice is pointed at; else its own (OptionsRows.lua; Edit mode's rows have none).
 function K.Says(r, words)
-	if r.note then
-		r.note:SetText(words or r.spec.note)
-		K.Ink(r.note, WHITE, words and A.mid or A.note)
+	if r.Say then
+		r.Say(words)
 	end
 end
 

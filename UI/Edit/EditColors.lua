@@ -1,6 +1,7 @@
 -- Clean Quest Log: Edit mode's colours to pick from (round 68, 24 Dec 2026, docs/decisions/edit-mode.md): a row of swatches for
--- one of the ten kinds (Logic.OWN_COLORS), the theme's own first with a dot in it, then "Your own", which opens the game's
--- colour wheel. Pointing at one shows it on the whole log and its name over the row; a click wears it (Save colours keeps it).
+-- one of the eight kinds (Logic.OWN_COLORS), the theme's own first with a dot in it, then "Your own", the game's colour wheel
+-- (UI/Options/ColorWheel.lua). Pointing at one shows it on the whole log and its name over the row; a click wears it (Save colours
+-- keeps it). A quest's and a step's own: UI/Options/Swatches.lua.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local Logic = ns.Logic
@@ -14,9 +15,6 @@ local hex = Logic.HexRGB
 ----------------------------------------
 -- What there is to pick for a kind
 ----------------------------------------
--- A theme's ways to colour quest names, as stripes: a quest at your level, a harder one, an easier one.
-local NAMES = { game = { "ffd100", "ff8040", "40c040" }, soft = { "eccf87", "e2a067", "86bf78" }, level = { "ffd100", "e6dfcf", "e6dfcf" } }
-
 -- How far apart two colours look (Oklab): what the numbers say of two dark ones is far too little.
 local function apart(a, b)
 	local aL, aC, aH = Logic.ToLCH(a)
@@ -24,17 +22,13 @@ local function apart(a, b)
 	return math.sqrt((aL - bL) ^ 2 + aC ^ 2 + bC ^ 2 - 2 * aC * bC * math.cos(math.rad(aH - bH)))
 end
 
--- One of the theme part's choices c ({ key, name, colours }).
+-- One of the theme part's choices c ({ key, name, colour }).
 local function choice(p, c)
-	local rgb = {}
-	for i, h in ipairs(p.look == "names" and (NAMES[c[1]] or {}) or { c[3], c[4] }) do
-		rgb[i] = hex(h)
-	end
-	return { name = c[2], rgb = rgb[1] and rgb or { ns.ThemeColor("gold") }, part = p.look, v = c[1] }
+	return { name = c[2], rgb = { hex(c[3]) }, part = p.look, v = c[1] }
 end
 
--- Kind p's list ({ name, rgb = its stripes, part and v = what it sets, first = the theme's own }), and which of them is worn (nil:
--- a colour of the player's own).
+-- Kind p's list ({ name, rgb, part and v = what it sets, first = the theme's own }), and which of them is worn (nil: a colour of the
+-- player's own).
 function E.Choices(p)
 	local worn, plain, out = ns.LookWorn(), Logic.LookPicks(ns.Look()), {}
 	local own, at = worn.own and worn.own[p.key], nil
@@ -46,11 +40,10 @@ function E.Choices(p)
 	end
 	if p.look then
 		local now = worn[p.look]
-		put(choice(p, Logic.LookChoice(p.look, plain[p.look])), not own and now == plain[p.look])
+		put(choice(p, Logic.LookChoice(p.look, plain[p.look])), now == plain[p.look])
 		for _, c in ipairs(Logic.LookChoices(p.look)) do
-			local on = not own and now == c[1]
-			if c[1] ~= plain[p.look] and (on or p.look ~= "names" or c[1] == "game" or c[1] == "soft") then
-				put(choice(p, c), on)
+			if c[1] ~= plain[p.look] then
+				put(choice(p, c), now == c[1])
 			end
 		end
 	else
@@ -107,60 +100,6 @@ function E.Chip(b, size, edge)
 end
 
 ----------------------------------------
--- The game's colour wheel, for a colour of the player's own: the log follows it; Cancel puts back what was there
-----------------------------------------
-local wheel -- { p, v = the colour it says, fn } while it is open for one of ours
-
-local follow = CreateFrame("Frame") -- once a frame, however often the wheel says it moved
-follow:Hide()
-follow:SetScript("OnUpdate", ns.Guard("edit colour", function(self)
-	self:Hide()
-	if wheel then
-		ns.SetOwnColor(wheel.p.key, wheel.v)
-		K.Refresh()
-	end
-end))
-
--- The box is shut, or another colour is picked: the wheel goes, its colour stays.
-function E.ShutWheel()
-	local frame, was = rawget(_G, "ColorPickerFrame"), wheel
-	wheel = nil
-	follow:Hide()
-	if was and frame and frame:IsShown() and frame.swatchFunc == was.fn then
-		frame:Hide()
-	end
-end
-
-function E.OpenWheel(p)
-	local frame = rawget(_G, "ColorPickerFrame")
-	if not (frame and frame.SetupColorPickerAndShow) then
-		return
-	end
-	E.ShutWheel()
-	local from, was = E.ColorNow(p)[1], ns.LookWorn().own
-	was = was and was[p.key]
-	local me = { p = p }
-	function me.fn()
-		local r, g, b = frame:GetColorRGB()
-		if wheel ~= me or not me.v and Logic.HexOf({ r, g, b }) == Logic.HexOf(from) then
-			return -- as it opens it says the colour it was given
-		end
-		me.v = Logic.HexOf({ r, g, b })
-		follow:Show()
-	end
-	wheel = me
-	frame:SetupColorPickerAndShow({ r = from[1], g = from[2], b = from[3], hasOpacity = false, swatchFunc = me.fn,
-		cancelFunc = function()
-			if wheel == me then
-				wheel = nil
-				follow:Hide()
-				ns.SetOwnColor(p.key, was)
-				K.Refresh()
-			end
-		end })
-end
-
-----------------------------------------
 -- The row of swatches
 ----------------------------------------
 local function dress(b)
@@ -192,7 +131,7 @@ local function swatch(row, i)
 	end)
 	b:SetScript("OnClick", function(self)
 		local c, p = self.pick, row.p
-		E.ShutWheel()
+		K.ShutWheel()
 		K.Kept()
 		if c.part == p.key then
 			ns.SetOwnColor(p.key, c.v)
@@ -210,8 +149,7 @@ function E.Swatches(parent, p, x, y, says)
 	row.p, row.list = p, {}
 	if p.keys then
 		row.own = K.Button(row, "Your own", 0, 0, S.own, S.size, false, L.edit.box.btn, A.text, function()
-			K.Kept()
-			E.OpenWheel(p)
+			K.OpenWheel(p, E.ColorNow(p)[1])
 		end)
 	end
 	function row.Say(name)

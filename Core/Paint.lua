@@ -76,7 +76,7 @@ local function made(o)
 		end
 		Logic.WearOwn(colors, art, own)
 	end
-	return { colors = colors, plain = plain, art = art, names = own and own.quests and "gold" or o.names, tones = o.tones }
+	return { colors = colors, plain = plain, art = art, names = o.names, kinds = Logic.KindColors(own) }
 end
 
 -- C.worn is another number each time: what a file worked out from the colours is stale then.
@@ -88,7 +88,7 @@ local function wear(m)
 		local a, b = name:match("^(%w+)%.(%w+)$")
 		set(a and C[a][b] or C[name], c)
 	end
-	C.art, C.names, C.tones, C.worn = m.art, m.names, m.tones, (C.worn or 0) + 1
+	C.art, C.names, C.kinds, C.worn = m.art, m.names, m.kinds, (C.worn or 0) + 1
 end
 
 -- The worn look's own colour of name (a key of ns.C), whatever the player made of it.
@@ -103,7 +103,7 @@ end
 
 -- The picks into ns.C.
 function ns.WearLook(o)
-	goal, C.namesWay = nil, nil
+	goal, C.kindsWay = nil, nil
 	wear(made(o))
 end
 
@@ -139,37 +139,37 @@ local function mixArt(a, b, k)
 end
 
 function ns.LookWay(o)
-	local from, to, was = worn, made(o), { C.names, 0 }
+	local from, to, was = worn, made(o), { ns.KindsNow(), 0 }
 	goal = to
 	return function(k)
 		if k >= 1 then
-			goal, C.namesWay = nil, nil
+			goal, C.kindsWay = nil, nil
 			wear(to)
 			return
 		end
-		local m = { colors = {}, plain = to.plain, art = mixArt(from.art, to.art, k), names = to.names, tones = to.tones }
+		local m = { colors = {}, plain = to.plain, art = mixArt(from.art, to.art, k), names = to.names, kinds = to.kinds }
 		for name, c in pairs(to.colors) do
 			local a = from.colors[name] or c
 			m.colors[name] = { ns.MixRGB(a, c, k) }
 		end
 		wear(m)
 		was[2] = k
-		C.namesWay = was -- (Core/QuestColors.lua)
+		C.kindsWay = was -- (Core/QuestColors.lua)
 	end
 end
 
 -- Runs fn with the picks `o` worn, then the look worn before is back: a picture of another look (the settings' tiles). What
 -- fn builds is painted with `kept` ({} the first time), not with the window: fn = ns.PaintAll paints it again.
 function ns.InLook(o, kept, fn)
-	local was, way, p, t = worn, C.namesWay, painters, texts
-	C.namesWay = nil
+	local was, way, p, t = worn, C.kindsWay, painters, texts
+	C.kindsWay = nil
 	kept.painters, kept.texts = kept.painters or {}, kept.texts or {}
 	painters, texts = kept.painters, kept.texts
 	wear(made(o))
 	ns.Try("look picture", fn)
 	painters, texts = p, t
 	wear(was)
-	C.namesWay = way
+	C.kindsWay = way
 end
 
 -- The kept colours again, in the ones worn now.

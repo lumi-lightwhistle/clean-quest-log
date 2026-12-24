@@ -13,16 +13,6 @@ local WHITE = C.white
 ----------------------------------------
 -- The shell: its ground, its head, its foot
 ----------------------------------------
--- Words whose right edge is at x and middle at y.
-local function rightText(parent, size, x, y, c, a)
-	local fs = K.Text(parent, size, "", nil, nil, c, a)
-	fs:ClearAllPoints()
-	fs:SetPoint("RIGHT", parent, "TOPLEFT", P(x), -P(y))
-	fs:SetJustifyH("RIGHT")
-	return fs
-end
-E.RightText = rightText
-
 function E.Shell(parent, title)
 	local f = K.Frame("Frame", parent, 0, 0, B.w, B.head)
 	f.raise = 40
@@ -60,9 +50,7 @@ function E.Foot(f, colours, text, w, click)
 		f.Undo()
 	end)
 	if colours then
-		f.save = K.SaveColours(foot, B.x - 1 - e + B.undo + B.between, y, B.save, B.btnH, B.btn, function()
-			E.ShutWheel()
-		end)
+		f.save = K.SaveColours(foot, { B.x - 1 - e + B.undo + B.between, y, B.save, B.btnH }, B.btn, K.ShutWheel)
 		f.save.tipUnder = true -- the colours are over it
 	end
 	f.more = K.Button(foot, text, B.w - 14 - w - e, y, w, B.btnH, false, B.btn, 1, click)
@@ -106,7 +94,7 @@ function E.Remember(f, specs, colours)
 		return false
 	end
 	function f.Undo()
-		E.ShutWheel()
+		K.ShutWheel()
 		K.Kept()
 		if colours then
 			if f.was.look ~= ns.Look() then
@@ -134,7 +122,7 @@ end
 -- A long one's (spec.under) goes under its name. Returns how high it is.
 local function setting(f, y, spec)
 	local h = spec.under and 2 * B.row - 4 or B.row
-	local r = K.Row(f, { peek = f.def.peek }, y, B.w, h)
+	local r = K.Row(f, f.def.peek, y, B.w, h, not spec.under)
 	r.label = K.Text(r, B.label, spec.label, B.x, B.row / 2, WHITE, A.text)
 	spec.control(r, spec, B.w - B.r, h - B.row / 2)
 	if spec.o then -- what a choice means is said as it is pointed at
@@ -154,7 +142,7 @@ end
 -- A part with a line of its own: its name, what is picked on the right, then what to pick from under them.
 local function section(f, y, label)
 	K.Text(f, B.label, label, B.x, y + B.name, WHITE, A.text)
-	return rightText(f, B.picked, B.w - 27, y + B.name, OC.accent, 1)
+	return K.RightWords(f, B.picked, B.w - 27, y + B.name, OC.accent, 1)
 end
 
 -- Up to four in one row, more in rows of three, up to the right with the rows' names (def.sides) before them. def.w, def.h: each
@@ -196,11 +184,17 @@ function E.BuildBox(parent, def)
 	end
 	K.Text(f, B.say, def.note, B.x, B.note, WHITE, A.seg)
 	local y = B.colour
-	for _, key in ipairs(def.colours or {}) do
+	local S = L.edit.kind
+	for i, key in ipairs(def.colours or {}) do
 		local p = ns.Logic.OwnColor(key)
-		local says = section(f, y, p.with and p.name or "Colour")
-		E.Swatches(f, p, B.x - 1, y + B.swatch, says)
-		y = y + B.colour
+		local says = section(f, y, p.part == 1 and "Number" or p.part and "Name" or p.with and p.name or "Colour")
+		if p.kind then
+			K.Swatches(f, p, B.x, y + B.swatch - S.up, B.w - B.x, S, says)
+			y = y + (p.part == 1 and S.step or B.colour)
+		else
+			E.Swatches(f, p, B.x - 1, y + B.swatch, says)
+			y = y + B.colour
+		end
 	end
 	if def.tiles then
 		f.specs[1] = def.tiles
@@ -221,7 +215,7 @@ function E.BuildBox(parent, def)
 		y = y - 2 + B.pad
 	end
 	E.Foot(f, def.colours, "More settings \226\128\186", B.more, function()
-		ns.OpenOptions(def.page, def.tab)
+		ns.OpenOptions(def.page, def.part, def.kind)
 	end)
 	f.PlaceFoot(y)
 	K.Add(f.undo, { label = "Undo" })

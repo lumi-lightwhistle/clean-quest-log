@@ -31,11 +31,11 @@ local function tip(b, title, fn)
 end
 
 ----------------------------------------
--- Save colours: lit while there is something to save; first: run before it (nil: nothing)
+-- Save colours: lit while there is something to save; at: its x, y, w, h; first: run before it (nil: nothing)
 ----------------------------------------
-function K.SaveColours(parent, x, y, w, h, size, first)
+function K.SaveColours(parent, at, size, first)
 	local b
-	b = K.Button(parent, "Save colours", x, y, w, h, false, size, A.mid, function()
+	b = K.Button(parent, "Save colours", at[1], at[2], at[3], at[4], false, size, A.mid, function()
 		if b.can then
 			if first then
 				first()
@@ -107,11 +107,12 @@ end
 ----------------------------------------
 -- Another theme picked while there are colours that aren't saved: save them, let them go, or stay
 ----------------------------------------
-local cover -- over the whole settings window, the question on it
+local cover -- over the page, the question on it
 local seen -- how much of it is there
 local asked -- true till it is answered
 
-local function build(parent)
+local function build()
+	local parent = K.Win.inner
 	cover = K.Frame("Button", parent, O.edge, O.edge, O.w - 2 * O.edge, O.h - 2 * O.edge)
 	cover.raise = 60
 	K.Fill(cover, K.BLACK, T.shade)
@@ -161,14 +162,14 @@ local function build(parent)
 	ns.LevelNew(cover)
 end
 
--- Wears theme `key`, asking first when there is something to lose; parent: the settings window's full page.
-function K.PickTheme(parent, key)
+-- Wears theme `key`, asking first when there is something to lose.
+function K.PickTheme(key)
 	if key == ns.Look() or not ns.LookUnsaved() then
 		ns.SetLook(key)
 		return
 	end
 	if not cover then
-		build(parent)
+		build()
 	end
 	cover.key = key
 	cover.title:SetText("Switch to " .. Logic.LookName(key) .. "?")

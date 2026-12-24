@@ -844,10 +844,7 @@ T.test("dim others' setting: on by default, its switch under Map; off restores e
 	ns, by = dimOpen(DIM_ICONS, { version = "13.0.0" })
 	r = T.Setting(ns, "Dim other quests")
 	T.ok(r.cover:IsShown() and r:GetAlpha() < 1, "Questie 13: greyed")
-	r.cover:GetScript("OnEnter")(r.cover)
-	WOW.Advance(0.6)
-	T.ok(GameTooltip:IsShown(), "the tooltip says what it needs")
-	r.cover:GetScript("OnLeave")(r.cover)
+	T.eq(r:GetParent().note:GetText(), "Needs Questie 12", "under its name: what it needs")
 end)
 
 T.test("dim others fails safe: another Questie major, its pieces gone or an error: nothing dimmed, all restored", function()

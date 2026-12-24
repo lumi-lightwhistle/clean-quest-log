@@ -29,6 +29,10 @@ function K.ShownRows(M)
 		return Logic.Rows(M, S, shut, ns.Here(), ns.Sorting())
 	end
 	local out, allOn, held = rows()
+	local sample = K.SampleRows() -- the settings' example (ListSample.lua)
+	if sample then
+		return sample, allOn, 0
+	end
 	if not S.peek or (S.q or "") ~= "" then
 		return out, allOn, held
 	end

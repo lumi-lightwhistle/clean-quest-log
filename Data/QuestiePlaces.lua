@@ -262,11 +262,8 @@ end
 -- is ready.
 local stepCache = {}
 function Q.StepPlaces(r)
-	if not (r and r.id) then
-		return nil
-	end
-	local c = stepCache[r.id]
-	if c then
+	local c = r and (r.places or stepCache[r.id]) -- (places: an example step's own, Data/ExampleChain.lua)
+	if c or not (r and r.id) then
 		return c
 	end
 	if not Q.Ready() then

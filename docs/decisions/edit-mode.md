@@ -40,6 +40,15 @@ https://claude.ai/artifact/9D948UqsmbAsmJEn2KwW8k (the first set only; the later
   Settings); names cut at a window scale other than 100%; a hidden list back for good once the log was closed in Edit mode or
   Settings.
 
+## A quest's own kind, in two clicks (round 80, 24 Dec 2026)
+The user, of the way in through Settings: "It's quite a lot of clicks ... maybe like if there is any improvement to be done". Shown as a picture, then "build it".
+- **A quest clicked opens the colours of its kind** (`colours.md`, "Six kinds of quest"): "Hard quest", "3 or 4 levels above you", Number and Name with ten
+  swatches and the wheel each. Only quests of that kind are outlined with it, and the tag over a quest names its kind. A step the same: Finished steps, Your
+  step, Later steps. So "Quest names" and "Completed" are no longer boxes; "List text size" left the box: it is under Quest list.
+- More settings opens the part of the page that has it, at that kind or step.
+- My call, not drawn: All colours has nine rows, the first "Quest colours", which opens Settings > Theme > Quest names: six kinds of two won't fit a row.
+- Seen in game, 24 Dec: a quest's box, Undo, All colours. Not: a step's box, Save colours.
+
 ## The cog and the padlock light up while in use (24 Dec 2026)
 The user: "whenever we have like our icons there where we have it unlocked, or whenever options has been clicked and we are in
 options, we should do the same kind of glow styling or the active styling as we do with the sort, the list icon, things like that".
@@ -80,7 +89,7 @@ four, each with two ways to light: "B, gold rim". Pictures: stills in the chat.
 - `UI/Edit/`: `EditMode.lua` (on and off, places, clicks), `EditParts.lua` (what can be clicked, read afresh each frame),
   `EditBoxes.lua` (what is in each box: a new part starts here), `EditBox.lua`, `EditColors.lua` (swatches, the game's colour
   wheel), `EditAll.lua`, `EditCard.lua`, `EditMarks.lua` (the lines), `EditSwitch.lua`. Sizes: `Core/Layout/Edit.lua`.
-- The colours: `Core/OwnColors.lua` (which of `ns.C` is whose: a new colour of `ns.C` goes into one of the ten), saved in
+- The colours: `Core/OwnColors.lua` (which of `ns.C` is whose: a new colour of `ns.C` goes into one of them), saved in
   `db.lookTweaks[theme].own`, until then in `db.lookDraft` (`Settings/Looks.lua`).
 - The controls and the pictures are the settings window's own (`ns.Opt`), so a new heading or background shows here too.
-- Tests: `tests/test_edit.lua`; `colours` holds that no colour is two kinds' and that all ten repaint the whole log at once.
+- Tests: `tests/test_edit.lua`; `colours` holds that no colour is two kinds' and that all of them repaint the whole log at once.

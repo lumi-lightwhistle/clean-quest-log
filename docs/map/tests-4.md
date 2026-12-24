@@ -40,32 +40,33 @@ dispatch: what each event with more than one handler does, in order (docs/histor
   recorded (the loops in Snapshot and Buttons included), so the events follow the code. From one fixed state each such event is fired, and...
 - L234 each event with more than one handler: the calls, in order, as recorded at R2
 
-### tests/test_edit.lua (706 lines, 23 tests)
+### tests/test_edit.lua (807 lines, 24 tests)
 edit: Edit mode (UI/Edit/; round 68, the user's go 24 Dec 2026, docs/decisions/edit-mode.md): the switch in the title bar, a click on each part of the log opens
   its own box, a colour is the same wherever its kind of thing is, Undo, All colours, the game's colour wheel; the log as it was after.
-- L128 the switch: the mode on, its card over the map; off again, and with a fight, the log and the settings
-- L155 the buttons that are settings already take their own clicks: nothing of Edit mode lies over them
-- L176 each part of the log opens its own box, on the map and clear of the card
-- L206 the box to choose from, and the example quest when none is open
-- L218 every box: the settings page it leads to is there; each setting is one the add-on has
-- L242 a box's pictures: four in one row; nine in rows of three, none over another, all inside it
-- L266 the nine backgrounds: three to a row, whose they are before them; the box over the map, the list on either side, the window small
-- L292 pointing into the Background box shows the list's own ground, its zones folded; leaving it, the list as it was
-- L337 the headings' box has the mark's two choices, the one inside a zone its two switches; each on the log at once, and Undo
-- L369 More settings opens the tab that has them: the backgrounds' looks, the names' sizes
-- L383 the part under the pointer has its name; the picked one and its kind have a line, cut to their pane
-- L405 the chain's own two tabs still work
-- L419 a quest name's colour is the list's and the chain's; pointing saves nothing; Undo; it stays with its theme
-- L465 Undo puts back a slider and a switch too
-- L485 Highlight current zone off: your zone's name as the others', in the list and the chain
-- L507 All colours: ten kinds, one open at a time; Reset asks first
-- L536 All colours stays open from the list to a quest to its chain; a part's own box goes with its part
-- L558 every swatch of every kind, pointed at and clicked: its name over it, its colour worn, the theme's own first and no other like it
-- L591 where the list fades out there is no quest to click, but its background
-- L601 Your own: the game's wheel; the log follows it, Cancel puts back what was there
-- L642 the list, a quest and a chain to click in; after, the log as the player left it, nothing saved
-- L661 without Questie: no chain to show, its icons' choice greyed; an empty log: no error
-- L679 a hidden list comes out to be clicked, and goes again
+- L150 the switch: the mode on, its card over the map; off again, and with a fight, the log and the settings
+- L177 the buttons that are settings already take their own clicks: nothing of Edit mode lies over them
+- L198 each part of the log opens its own box, on the map and clear of the card
+- L233 the box to choose from, and the example quest when none is open
+- L245 every box: the settings page it leads to is there; each setting is one the add-on has
+- L265 a box's pictures: four in one row; nine in rows of three, none over another, all inside it
+- L289 the nine backgrounds: three to a row, whose they are before them; the box over the map, the list on either side, the window small
+- L315 pointing into the Background box shows the list's own ground, its zones folded; leaving it, the list as it was
+- L360 the headings' box has the mark's two choices, the one inside a zone its two switches; each on the log at once, and Undo
+- L393 More settings opens the part that has them: the backgrounds, the headings, the sizes; that kind of quest, that step
+- L426 the part under the pointer has its name; the picked one and its kind have a line, cut to their pane
+- L454 the chain's own two tabs still work
+- L468 a quest clicked: its kind's number and name, each its own colour; pointing saves nothing; Undo; it stays with its theme
+- L512 a chain's step clicked: finished ones, yours, later ones, a colour each and what is said under them
+- L536 Undo puts back a slider and a switch too
+- L556 Highlight current zone off: your zone's name as the others', in the list and the chain
+- L578 All colours: eight kinds, one open at a time, the quests' first, which leads to the settings; Reset asks first
+- L621 All colours stays open from the list to a quest to its chain; a part's own box goes with its part
+- L643 every swatch of every kind, pointed at and clicked: its name over it, its colour worn, the theme's own first and no other like it
+- L677 where the list fades out there is no quest to click, but its background
+- L687 Your own: the game's wheel; the log follows it, Cancel puts back what was there
+- L743 the list, a quest and a chain to click in; after, the log as the player left it, nothing saved
+- L762 without Questie: no chain to show, its icons' choice greyed; an empty log: no error
+- L780 a hidden list comes out to be clicked, and goes again
 
 ### tests/test_errors.lua (697 lines, 31 tests)
 errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.CallOut): an error costs only the step it happens in. It is kept (the last 8, the
@@ -102,19 +103,22 @@ errors (ST1, 16 Dec 2026; Core/Core.lua's ns.Record, ns.Try, ns.Guard and ns.Cal
 - L660 the check: errors none; the last 8 kept, newest first, the oldest dropped; where each happened, as written
 - L688 a build that failed at login: the check lists its error under the window's line
 
-### tests/test_focus.lua (437 lines, 13 tests)
-focus: the list's quest icon and tick box (UI/List/RowFocus.lua), as Blizzard's own log row: the icon on every quest, the same tracked or not, lit for the
-  game's focused (super-tracked) quest; its click as the game's quest icon click (focus, tracking first; shift untracks; again stops), the...
-- L62 every quest row: the game's quest icon in the slot, the same tracked or not; the tick box ticked when tracked
-- L82 icon click: an untracked quest is tracked and focused; again stops focusing (still tracked)
-- L106 shift-click on a tracked quest's icon untracks it without focusing; on an untracked one tracks and focuses
-- L125 at the watch limit the icon still focuses, untracked, and the game's red line says why
-- L150 with no watch limit given the game's own 25 holds; a new player's watches can't be removed (as CQT)
-- L195 focus set elsewhere (the tracker, the map) lights the row; the tick box tracks and untracks
-- L209 the row menu: Focus after Track, which focuses without tracking; then Stop focusing
-- L248 geometry: the box ends the row at padR, the chain after the name, both 4 before the box
-- L279 our own focus change is read at once, before the game's event (the icon's tooltip after a click)
-- L294 zone headers: the arrow, the name, a thin line, the count at the row's end; quest icons under the arrow
-- L331 every quest's level starts right after its icon and its title right after that, with a letter or not
-- L350 a zone's arrow turns as its heading is clicked, and only then
-- L407 one read of the game's focus (ns.SuperTracked): the list keeps it until SUPER_TRACKING_CHANGED
+### tests/test_examplechain.lua (725 lines, 16 tests)
+examplechain: Settings > Quest chain, Theme's Chain steps and Edit mode's Quest chain on a made-up chain (Data/ExampleChain.lua, UI/Page/PageExample.lua; the
+  user, 24 Dec 2026, docs/decisions/settings.md): every choice of the page changes what is on screen, the page beside it tells the same...
+- L100 Quest chain shows an example chain: you between its ends, over three places with a dungeon; the header and the page say the same
+- L138 each choice of the page, tried and picked, changes what the example shows
+- L178 all of it fits over the settings, on both sides, with every detail, in a small and a large window; no scrolling, nothing folded
+- L208 a step clicked shows on the page, a dungeon's too; Back to your step; the Rewards view has some; none of it kept
+- L238 the maps are the example's places: the docked one, the path over it, the dungeon's door
+- L287 nothing of the player's is touched: its buttons are off, no link, no party, nothing tracked or saved
+- L401 left by another page, Done or the cog: the player's page, step, view and chain as they were
+- L441 the log shut on it (Esc, its X, its key), or hidden with the whole UI: it opens as the player left it
+- L489 a fight starting on it, and left in the fight: no error, the player's own back, the map turned once it ends
+- L526 /reload on it: nothing of it was kept
+- L540 a quest picked while it shows, the same one or another: that quest, and it stays; Back: the list, nothing saved
+- L568 the selected quest gone from the log while an example shows (turned in, abandoned): the next one's page comes back, not the example's
+- L598 switching pages quickly: never the example's page with the player's chain, or the other way round; one draw of each a switch
+- L642 without Questie: no example, the choices greyed; Questie loading: the example once it is ready
+- L664 an empty log, a log with no chain in it, nothing selected: the example all the same
+- L685 Edit mode's Quest chain: the player's own if they have one, else the example; its parts open their boxes; off: as it was

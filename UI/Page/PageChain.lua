@@ -3,8 +3,7 @@
 -- groove holding every step, longer with the chain up to the most the name may take. The whole bar shows or hides the chain
 -- over the map; open, it is one band with the panel's strip (UI/Frame/ChainBand.lua). It stands under the header's own foot
 -- line, over the page's scroll area, which starts under it (F.pageBar). With a chain step on the page (UI/Page/PageStep.lua) it
--- says that step and what follows it, its piece of the bar brighter. A quest with no chain has none; nor have the Quest | Chain
--- tabs (they say the same).
+-- says that step and what follows it, its piece of the bar brighter. A quest with no chain has none.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -156,7 +155,7 @@ local function draw(b, chain)
 	ns.Place(b, F.page, 0, 0, W, B.h)
 	local key = table.concat({ tostring(chain), chain.current, chain.total, tostring(shown), tostring(open), W, L.k,
 		ns.ChainArt.seen, tostring(b:GetLeft()), tostring(b:GetTop()) }, "|")
-	b.open, b.sel = open, S.sel
+	b.open, b.sel = open, not ns.ExampleChain() and S.sel or nil -- (the settings' example: nothing to link)
 	if b.key == key then
 		return
 	end
@@ -171,7 +170,7 @@ end
 -- The header for the selected quest and the room it takes at the page's top (F.pageBar, units; 0: none).
 function K.PlaceBar()
 	local b = F.chainBar
-	local chain = not ns.ExampleQuest() and ns.MapChainPlace() ~= "tab" and ns.SelectedChain() or nil
+	local chain = (ns.ExampleChain() or not ns.ExampleQuest()) and ns.SelectedChain() or nil
 	F.pageBar = chain and B.h or 0
 	if chain then
 		draw(b, chain)
@@ -182,7 +181,7 @@ end
 -- The page after a drawer render (ns.SyncDrawer): the chain shown or hidden, a step picked or let go anywhere: another
 -- step (or your quest again) drawn on it; else the header alone.
 function ns.SyncChainPage()
-	if not F.pageContent or ns.ExampleQuest() then
+	if not F.pageContent then
 		return
 	end
 	local r = ns.StepOnPage()

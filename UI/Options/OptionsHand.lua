@@ -134,15 +134,22 @@ end
 ----------------------------------------
 -- Undo: the last change, whole
 ----------------------------------------
-local last -- { spec, before, since (what ns.PutSettings takes), by (the control it is a run of nudges on), now (as it left them) }
+-- { spec, before, since (what ns.PutSettings takes), by (the control it is a run of nudges on), now (as it left them), was (the
+-- change before it) }
+local last
 
 -- What was changed since `before`, if anything, is what Undo takes back.
 function K.Changed(spec, before, by)
-	local since = ns.SettingsSince(before)
+	local since, was = ns.SettingsSince(before), last
+	if by and last and last.by == by then
+		was = last.was
+		last = was -- a run back where it began is no change: the one before it is the last again
+	end
 	if since then
-		last = { spec = spec, before = before, since = since, by = by, now = ns.SettingsNow(spec) }
-	elseif by and last and last.by == by then
-		last = nil -- back where the run began
+		if was then
+			was.was = nil
+		end
+		last = { spec = spec, before = before, since = since, by = by, now = ns.SettingsNow(spec), was = was }
 	end
 end
 
@@ -234,7 +241,7 @@ function K.Takes(r, b, c, still)
 		K.Under(c)
 	end)
 	b:HookScript("OnLeave", function()
-		K.Under(r.Enter and r:IsMouseOver() and r.only)
+		K.Under(r.Enter and K.Over(r) and r.only)
 	end)
 	if r.hot then
 		r.only = (r.only == nil or r.only == c) and c -- two of them: neither is the row's

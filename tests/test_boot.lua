@@ -137,7 +137,8 @@ T.test("the settings redone: an old save's picks said the new way, once; what is
 	T.eq(db.mapAreas, "both", "the areas go with the icons")
 	T.eq(ns.Setting("listGap"), 3, "kept")
 	T.eq(ns.Look(), "iron", "My mix: the look it began as")
-	T.same(db.lookTweaks, { iron = { names = "soft", green = "lime", btn = "now" } }, "with what of it can be changed")
+	T.same(db.lookTweaks, { iron = { names = "soft", btn = "now", own = { readyNo = "a8f07a", readyName = "a8f07a", stepDone = "6d9c43" } } },
+		"with what of it can be changed")
 	for _, k in ipairs({ "texOpen", "swapSound", "footList", "footListFinish", "chainXP", "xpDividers", "showSections", "texTitle", "footChain",
 		"lookMix" }) do
 		T.eq(db[k], nil, k .. " dropped")

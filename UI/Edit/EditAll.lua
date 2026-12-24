@@ -1,6 +1,7 @@
--- Clean Quest Log: Edit mode's "All colours" (round 68, 24 Dec 2026, docs/decisions/edit-mode.md): the ten kinds of thing that
--- have a colour of their own, each with what it is now, and its name when it isn't the theme's; a click opens its swatches in
--- place. Pointing at one outlines what it is on, wherever it is on screen.
+-- Clean Quest Log: Edit mode's "All colours" (round 68, 24 Dec 2026, docs/decisions/edit-mode.md): the kinds of thing that have a
+-- colour of their own, each with what it is now, and its name when it isn't the theme's; a click opens its swatches in place. The
+-- first is the quests', which have several each: a click opens the settings there. Pointing at one outlines what it is on, wherever
+-- it is on screen.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local OC, A = C.opt, C.optA
@@ -42,12 +43,16 @@ local function dress(r)
 end
 
 local function open(r)
+	if r.p.opens then
+		ns.OpenOptions("Theme", 2, "normal")
+		return
+	end
 	local was = box.open
 	box.open = was ~= r and r or nil
 	if was then
 		dress(was)
 	end
-	E.ShutWheel()
+	K.ShutWheel()
 	if box.open and not r.swatches then
 		r.swatches = E.Swatches(r, r.p, B.x - 3, G.swatch, r.says)
 		ns.LevelNew(r.swatches)
@@ -58,6 +63,19 @@ local function open(r)
 	E.Fit() -- taller now
 end
 
+-- The quests': three kinds' names, and whether any is the player's own.
+local QUESTS = { key = "quests", group = "Words", name = "Quest colours", opens = true }
+local function quests()
+	local own, rgb, changed = ns.LookWorn().own or {}, {}, false
+	for i, kind in ipairs({ "hard", "normal", "easy" }) do
+		rgb[i] = { ns.KindRGB(kind, 2) }
+	end
+	for key in pairs(own) do
+		changed = changed or ns.Logic.OwnColor(key).kind ~= nil
+	end
+	return rgb, "Changed", not changed
+end
+
 local function row(p)
 	local r = CreateFrame("Button", nil, box)
 	r.p = p
@@ -66,7 +84,7 @@ local function row(p)
 	local chip = K.Frame("Frame", r, B.x - 2, (G.row - S.chip) / 2, S.chip, S.chip)
 	r.chip = E.Chip(chip, S.chip, S.chipEdge)
 	r.label = K.Text(r, B.label, p.name, G.name - 2, G.row / 2, WHITE, A.text)
-	r.says = E.RightText(r, B.say, B.w - 27, G.row / 2, OC.accent, 1)
+	r.says = K.RightWords(r, B.say, B.w - 27, G.row / 2, OC.accent, 1)
 	r:SetScript("OnEnter", function(self)
 		self.over = true
 		dress(self)
@@ -77,7 +95,12 @@ local function row(p)
 	end)
 	r:SetScript("OnClick", open)
 	function r:Refresh() -- before its swatches', which say the one pointed at
-		local rgb, name, first = E.ColorNow(p)
+		local rgb, name, first
+		if p.opens then
+			rgb, name, first = quests()
+		else
+			rgb, name, first = E.ColorNow(p)
+		end
 		self.chip.Fill(rgb)
 		self.says:SetText(name)
 		self.changed = not first
@@ -104,7 +127,8 @@ end
 ----------------------------------------
 function E.BuildAll(parent)
 	box = E.Shell(parent, "All colours")
-	for _, p in ipairs(ns.Logic.OWN_COLORS) do
+	for i = 0, #ns.Logic.OWN_COLORS do
+		local p = ns.Logic.OWN_COLORS[i] or QUESTS
 		if not p.with then
 			if p.group then
 				groups[p.key] = K.Text(box, G.groups, p.group, B.x, 0, WHITE, A.cap)
@@ -114,7 +138,7 @@ function E.BuildAll(parent)
 	end
 	E.Foot(box, true, K.DEFAULTS, B.reset)
 	K.Defaults(box.more, function()
-		E.ShutWheel()
+		K.ShutWheel()
 	end)
 	K.Add(box.undo, { label = "Undo" })
 	box.rows, box.specs, box.colours = rows, {}, true

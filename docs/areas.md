@@ -11,7 +11,7 @@ colours: `ns.C` (`Core/Colors*.lua`); fonts: `ns.Type` (`Core/Type.lua`); widget
 Swap, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
 `Mode.lua`, `Swap*.lua`, `Map*.lua` (`MapDock*`: Blizzard's map; `MapLight*`, `MapLamp`, `MapRings`, `MapGo`: the light);
 `Core/Widths.lua`, `Core/Layout/MapMode.lua`, `MapLooks.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
-`ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`, `ns.PickQuest`. Also map `core.md`. Suites layout, theme, mapmode,
+`ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`, `ns.PickQuest`. Also map `core-1.md`. Suites layout, theme, mapmode,
 mapchain, places, marks, light, rings, swap*. In game: the map, Swap.
 Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/map-light.md`,
 `docs/decisions/swap-motion.md`.
@@ -42,11 +42,11 @@ Decisions: `docs/decisions/page.md`, `docs/decisions/page-rewards.md`, `docs/dec
 abandon. In game: hover the bar and its ready part; ready XP that levels you: lime.
 Decisions: `docs/decisions/xp-bar.md`.
 
-**Chain pane**: the drawer over the map (or the page's Chain tab): title, Steps | Rewards, the steps by place.
+**Chain pane**: the drawer over the map: title, Steps | Rewards, by place.
 `UI/Drawer/Pane/Drawer*.lua` (`DrawerRules.lua` pure), `UI/Drawer/Chain/Chain*.lua`; its band, the page's header's too:
 `UI/Frame/ChainBand.lua`; `Data/ChainRules.lua`, `Party.lua`. `ns.SetDrawer`, `ns.PaneCan`, `ns.PickStep`,
 `ns.RenderDrawer`; kit `ns.DrawerKit`. Owns `S.want`, `S.drawerOff`, `S.chainView`; `S.pick`, `S.obj`, `S.mapZ` by
-`ns.SetPick` only. Suites chain, chainrows, chainpage, mapchain. In game: a chain; a place, a step, Esc.
+`ns.SetPick` only. Suites chain*, mapchain. In game: a chain; a place, a step, Esc.
 Decisions: `docs/decisions/chain-panel.md`, `docs/decisions/chain.md`, `docs/decisions/chain-tabs.md`.
 
 **Places**: Questie's places for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
@@ -86,10 +86,10 @@ Decisions: `docs/decisions/settings.md`.
 `UI/Frame/Surface*.lua`, `BarArt.lua`. Suites colours, textures, headplace, simple. In `docs/decisions/panel-texture.md`.
 
 **Settings window**: the cog or `/cql options`: six pages. `UI/Options/OptionsWindow.lua`, `OptionsPages.lua`,
-`PageTheme.lua`, `PageList.lua`, `OptionsShow.lua`, `OptionsKit.lua`, `OptionsControls.lua`;
-sizes `Core/Layout/Settings*.lua`. Its feel: `OptionsHand.lua`, `Rest`, `Slider`, `Tiles`, `Turn`, `Core/Motion.lua`;
-the log's blend: `UI/Frame/Blend.lua`, `ListTwin.lua`. `ns.ToggleOptions`; kit `ns.Opt`. Suites options, optionsview, motion, hand, blend.
-In `docs/decisions/settings-feel.md`.
+`Page*.lua`, `OptionsShow.lua` (the log's side), `OptionsKit.lua`, `OptionsRows.lua`; sizes `Core/Layout/Settings*.lua`.
+Its feel: `OptionsHand.lua`, `Rest`, `Slider`, `Tiles`, `Turn`, `Core/Motion.lua`; the log's blend: `UI/Frame/Blend.lua`, `ListTwin.lua`. `ns.ToggleOptions`; kit `ns.Opt`. Suites options, optionsview,
+pagetheme, pagelist, kinds, examplechain, motion, hand, blend.
+In `docs/decisions/settings.md`.
 
 **Edit mode**: a click on a part opens its settings. `UI/Edit/` (`EditParts.lua`: the parts; `EditBoxes.lua`: the box),
 `Core/OwnColors.lua`. `ns.ToggleEdit`; kit `ns.Edit`. Suite edit. In game: each part.

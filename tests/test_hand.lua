@@ -19,17 +19,7 @@ local function open(db)
 	return ns
 end
 
-local function page(ns, name, tab)
-	for i, P in ipairs(ns.OPTION_PAGES) do
-		if P.name == name then
-			ns.F.options.nav[i]:Click()
-		end
-	end
-	if tab then
-		T.Choice(T.SettingRow(ns, "Tab"), tab):Click()
-	end
-	WOW.Advance(SOON)
-end
+local page = T.SettingsPage
 
 local function over(b, on)
 	WOW.mouseOver[b] = on or nil
@@ -58,7 +48,7 @@ end
 ----------------------------------------
 T.test("a switch and a choice act as the button goes down, once; the click that follows changes nothing more", function()
 	local ns = open()
-	local sw = T.SettingRow(ns, "Show XP bar")
+	local sw = T.SettingRow(ns, "XP bar")
 	down(sw)
 	T.eq(ns.db.xpShow, false, "down: off")
 	WOW.NextFrame()
@@ -66,7 +56,7 @@ T.test("a switch and a choice act as the button goes down, once; the click that 
 	T.eq(ns.db.xpShow, false, "let go: still")
 	over(sw, false)
 	page(ns, "Quest chain")
-	local r = T.SettingRow(ns, "Step details")
+	local r = T.SettingRow(ns, "Text under a step")
 	local a, b = r.segs[1], r.segs[2]
 	local other = a.on and b or a
 	down(other)
@@ -78,7 +68,7 @@ end)
 
 T.test("slid off before letting go: as it was, and nothing to undo; back on it: changed again", function()
 	local ns = open()
-	local sw = T.SettingRow(ns, "Show XP bar")
+	local sw = T.SettingRow(ns, "XP bar")
 	down(sw)
 	T.eq(ns.db.xpShow, false)
 	over(sw, false)
@@ -99,7 +89,7 @@ end)
 
 T.test("a choice held and slid along its words picks the one under the pointer; a picture slid off goes back", function()
 	local ns = open()
-	local r = T.SettingRow(ns, "Quest page animation")
+	local r = T.SettingRow(ns, "Page animation")
 	local first
 	for _, s in ipairs(r.segs) do
 		first = not s.on and first or first or (not s.on and s)
@@ -148,11 +138,14 @@ end)
 
 T.test("a lot of fast clicks: every one counts, all lands where the last one put it, nothing left running", function()
 	local ns = open()
-	page(ns, "Quest list")
+	local parts = page(ns, "Quest list").parts
 	local tiles = T.SettingRow(ns, "Background").tiles
 	local heads = T.SettingRow(ns, "Zone headings").tiles
 	for i = 1, 40 do
 		local t = i % 2 == 0 and tiles[i % #tiles + 1] or heads[i % #heads + 1]
+		down(parts[i % 2 + 1])
+		up(parts[i % 2 + 1])
+		over(parts[i % 2 + 1], false)
 		down(t)
 		up(t)
 		over(t, false)
@@ -191,8 +184,8 @@ end)
 ----------------------------------------
 T.test("a slider's knob comes to the hand, goes with it between the steps, and settles on the nearest", function()
 	local ns = open()
-	page(ns, "Quest list")
-	local b = T.SettingRow(ns, "Zone headings: strength")
+	page(ns, "Quest list", "Zone headings")
+	local b = T.SettingRow(ns, "texHeadsStrong")
 	local n = ns.NUMS[b.spec.field]
 	at(b, 0.313)
 	down(b)
@@ -246,7 +239,7 @@ end)
 
 T.test("two quick clicks set what it comes with; two slow ones don't", function()
 	local ns = open()
-	page(ns, "Quest list", "Size and order")
+	page(ns, "Quest list", "Size and spacing")
 	local b = T.SettingRow(ns, "Gap between quests")
 	local function click()
 		down(b)
@@ -284,7 +277,7 @@ end)
 ----------------------------------------
 T.test("the arrow keys change the control under the pointer, not in a fight; elsewhere they are the game's again", function()
 	local ns = open()
-	page(ns, "Quest list", "Size and order")
+	page(ns, "Quest list", "Size and spacing")
 	local b = T.SettingRow(ns, "Gap between quests")
 	T.eq(WOW.bindings.LEFT, nil, "none till then")
 	over(b, true)
@@ -321,7 +314,7 @@ T.test("Undo takes back the last change, once: a whole drag, a run of the wheel,
 	local ns = open()
 	local p = ns.F.options
 	T.ok(not p.undo:IsShown() or p.undo:GetAlpha() < 0.01, "none yet")
-	page(ns, "Quest list", "Size and order")
+	page(ns, "Quest list", "Size and spacing")
 	local b = T.SettingRow(ns, "Gap between quests")
 	at(b, 0.2)
 	down(b)
@@ -347,7 +340,7 @@ T.test("Undo takes back the last change, once: a whole drag, a run of the wheel,
 	over(b, false)
 	ns.SetListGap(5)
 	page(ns, "General")
-	T.SettingRow(ns, "Show XP bar"):Click()
+	T.SettingRow(ns, "XP bar"):Click()
 	p.reset:Click()
 	p.reset:Click()
 	WOW.Advance(SOON)

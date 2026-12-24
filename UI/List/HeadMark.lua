@@ -57,8 +57,9 @@ end
 
 local MEMO = { "k", "as", "at", "from", "up", "simple", "font", "scale" }
 
--- Heading row's mark for kind k (nil: none): by the name, after what ends `from` units from the row's left, or at the right; an icon `up`
--- over the row's middle, a word level with the name. Returns where that ends now; row.markLeft: how far from the row's right one at the right starts, or nil.
+-- Heading row's mark for kind k (nil: none): by the name, after what ends `from` units from the row's left, or at the right; an icon
+-- `up` over the row's middle, a word level with the name. Returns where that ends now; row.markLeft: how far from the row's right one at
+-- the right starts, or nil.
 function K.PutMark(row, k, from, up)
 	local m, t, w = row.mark, row.placeIcon, row.placeWord
 	if not (m or k) then
@@ -66,8 +67,8 @@ function K.PutMark(row, k, from, up)
 	end
 	m = m or {}
 	row.mark = m
-	-- a group's in the sort panel and a settings picture's (row.heads): as it comes
-	local as, at = row.heads and "icon" or ns.Tex("heads", "mark"), row.heads and "right" or ns.Tex("heads", "at")
+	local plain = row.heads and not row.still -- a group's in the sort panel, a small settings picture's: as it comes
+	local as, at = plain and "icon" or ns.Tex("heads", "mark"), plain and "right" or ns.Tex("heads", "at")
 	if K.MemoSame(m, MEMO, k or false, as, at, k and at == "name" and from or 0, up or 0, row.simple or false, L.zone.countFont, L.k) then
 		return k and at == "name" and m.ends or from
 	end

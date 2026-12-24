@@ -39,5 +39,5 @@ think we need to be intentional behind what we provide on the UI."
 - A battleground has no big painting in the journal, so its small one lies behind its quests, in the drawings' brown (new with the other headings).
 - Edit mode's two boxes have the same choices.
 
-Built 24 Dec 2026, compared pixel by pixel with the approved pictures. Not in game yet. Suite simple. A second reader's eight finds are mended and
+Built 24 Dec 2026, compared pixel by pixel with the approved pictures. In game, 24 Dec: "Looks good". Suite simple. A second reader's eight finds are mended and
 tested; the one to remember: the arrow's strength goes with its colour (`K.PaintArrow`), as SetAlpha is undone by the next theme.

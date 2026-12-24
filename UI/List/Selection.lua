@@ -14,7 +14,7 @@ function ns.SelectQuest(id, force)
 	if not (M and id and M.byId[id]) then
 		return false
 	end
-	if id == S.sel and not force then
+	if not ns.LeaveExample() and id == S.sel and not force then
 		return true
 	end
 	local changed = id ~= S.sel
@@ -24,7 +24,6 @@ function ns.SelectQuest(id, force)
 	S.sel = id
 	ns.SetPick(nil, not changed and S.obj or nil, nil) -- the same quest asked for again: its turn-in's mark stays
 	ns.SaveSelected(id)
-	ns.ShowExample(nil)
 	ns.AutoOpenChain()
 	if ns.frame and ns.frame:IsShown() then
 		ns.RenderList(true)
@@ -70,7 +69,7 @@ end
 
 -- Up / Down: the next quest among the rows shown; then a search goes, as when a quest is opened (the user, 22 Dec 2026).
 function ns.MoveSelection(dir)
-	local id = Logic.Move(ns.rows or {}, ns.S.sel, dir)
+	local id = not ns.ListKit.Sampled() and Logic.Move(ns.rows or {}, ns.S.sel, dir)
 	if id and id ~= ns.S.sel then
 		ns.SelectQuest(id)
 		ns.CloseSearch()
@@ -103,8 +102,9 @@ function ns.ClearSearch()
 	end
 end
 
--- The list header's tabs: "all" or "ready". Choosing Ready when the selected quest isn't ready selects the first ready
--- one in the order the list is sorted in, the game's or the player's (none ready: the selection stays and the list says so). The list goes to the top, then reveals.
+-- The list header's tabs: "all" or "ready". Choosing Ready when the selected quest isn't ready selects the first ready one in the order
+-- the list is sorted in, the game's or the player's (none ready: the selection stays and the list says so). The list goes to the top,
+-- then reveals.
 function ns.SetFilter(flt)
 	local S, M = ns.S, ns.M
 	flt = flt == "ready" and "ready" or "all"

@@ -45,8 +45,8 @@ before); it has `C_AddOnProfiler`, so no `/cql perf` (B5).
 ## Themes (docs/history/THEMES-PLAN.md section 6, the user's answers, 10 Dec 2026)
 Superseded parts: `docs/history/decisions-archive.md`, Themes (items 1-4 and T1's build choices: the painted themes, removed 13 Dec).
 
-**GitHub** (10 Dec 2026, the user's request): the repo is pushed to the private `lumi-lightwhistle/clean-quest-log`
-(HTTPS remote, like Clean Quest Tracker). This replaces "local git only" in decision 1 above.
+**GitHub** (10 Dec 2026, the user's request): the repo is pushed to `lumi-lightwhistle/clean-quest-log`
+(HTTPS remote, like Clean Quest Tracker). It is public: picked on 17 Dec (below), and 24 Dec, the user: "Keep it public". This replaces "local git only" in decision 1 above.
 
 ## Releasing (17 Dec 2026; the user's pick "Smoothest", https://claude.ai/artifact/E2gRpgkxArxkqsute3dbo5)
 Asked for: CQL ready for CurseForge before its project exists; a pipeline "100 times better than any other add-on's",

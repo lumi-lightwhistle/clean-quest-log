@@ -129,18 +129,17 @@ local function build()
 	return p
 end
 
--- Where every row lies, and your zone's block (`held`: its rows at the list's top): held when the setting says so
--- (ns.ZoneHold) and its card takes at most L.here.share of the list's height; else it is the list's first block and
--- scrolls away with it, on the same card. Sets K.held / K.heldH (rows and area units the panel takes), K.heldTops (where
--- its rows start), K.mine and K.blockH (your zone's rows, held or not, and where its card ends), K.flow (it scrolls), K.scroll (the rows the pane scrolls) and their
--- K.tops and K.foot (Logic.RowTops).
+-- Where every row lies, and your zone's block (`held`: its rows at the list's top): held while its card takes at most L.here.share of
+-- the list's height; else it is the list's first block and scrolls away with it, on the same card. Sets K.held / K.heldH (rows and area
+-- units the panel takes), K.heldTops (where its rows start), K.mine and K.blockH (your zone's rows, held or not, and where its card
+-- ends), K.flow (it scrolls), K.scroll (the rows the pane scrolls) and their K.tops and K.foot (Logic.RowTops).
 function K.Hold(rows, held)
 	local rowH, H, mine = L.row.h, L.here, held > 0
 	local lead = mine and H.card.pad + H.padT - inset() or L.listPad.top
 	local pad = mine and (rows[held].kind == "zone" and H.padT or H.padB) or 0
 	local tops, foot = Logic.RowTops(rows, L.zone, rowH, lead, held, pad + H.below)
 	K.mine, K.blockH = held, mine and Logic.Snap(tops[held] + K.RowH(rows[held]) + pad, L.zone.snap) or 0
-	local hold = mine and ns.ZoneHold() and K.blockH <= L.ls.h * H.share
+	local hold = mine and K.blockH <= L.ls.h * H.share
 	K.flow = mine and not hold
 	K.held, K.heldH, K.heldTops, K.scroll, K.tops, K.foot = 0, 0, tops, rows, tops, foot
 	if K.flow and held == #rows then
@@ -246,8 +245,7 @@ local function paintSwitch(b, fresh)
 end
 
 local function switchTip(b)
-	ns.Tip(b, "Show my current zone first", { { key = "Now", value = ns.ZoneFirst() and "On" or "Off" },
-		{ key = "Also", value = "Settings, Quest list" } })
+	ns.Tip(b, "Show my current zone first", { { key = "Now", value = ns.ZoneFirst() and "On" or "Off" } })
 end
 
 -- Hung on the sort button's left, once; it stays while the search is open (round 60, the user's pick "8").

@@ -24,6 +24,7 @@ function K.PlaceHeading(row)
 	if not (simple or row.simple) then
 		return
 	end
+	K.LightSimple(row, 0) -- as it was till now: its painting's light goes with it
 	row.simple, row.bare, row.hereAt, row.foldUp = simple, {}, nil, nil -- bare: what FillSimple placed last
 	row.name:SetPoint("LEFT", row, "LEFT", U(simple and S.x or Z.x), simple and -U(S.drop) or 0)
 	row.count:ClearAllPoints()
@@ -96,7 +97,7 @@ end
 local MEMO = { "zone", "open", "count", "kind", "as", "at", "over", "font", "k", "pixel" }
 function K.FillSimple(row, r)
 	local kind, as, at = ns.HeadKind(r.zone), ns.Tex("heads", "mark"), ns.Tex("heads", "at")
-	local over = not r.here and (row.idx or 1) > (K.flow and K.mine or 0) + 1 -- not the first, nor the one under your card
+	local over = not r.here and (row.idx or 1) > (K.flow and not row.still and K.mine or 0) + 1 -- not the first, nor the one under your card
 	if K.MemoSame(row.bare, MEMO, r.zone, r.open or false, r.count or -1, kind or 0, as, at, over, L.zone.font, L.k, K.pixel or 0) then
 		return
 	end
@@ -199,6 +200,8 @@ function K.SmallPainting(b, pic, w, h, strong, sub, bare)
 	if b.hotZone ~= b.zone then -- (opened under the pointer: as bright as it was)
 		b.hotZone, b.hot, b.by = b.zone, 0, nil
 	end
-	drawn[b.zone] = b
+	if not b.still then -- (a settings picture's: ListPiece.lua)
+		drawn[b.zone] = b
+	end
 	return deep, deep * P.fade
 end

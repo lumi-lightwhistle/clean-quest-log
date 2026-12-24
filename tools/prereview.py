@@ -75,7 +75,7 @@ S_OWNERS = {"sel": ("UI/List",), "q": ("UI/List",), "qRaw": ("UI/List",), "qShut
             "drawerOff": ("UI/Drawer",), "pageOff": ("UI/Page",), "goalsOpen": ("UI/Page",), "flt": ("UI/List",),
             "peek": ("UI/List",),
             "obj": (PICK,), "mapZ": (PICK,), "home": (PICK,), "mapShut": ("UI/Drawer",),
-            "tabOff": ("UI/Drawer",), "chainView": ("UI/Drawer",), "mmTab": ("UI/Frame/MapChain",),
+            "tabOff": ("UI/Drawer",), "chainView": ("UI/Drawer",),
             "swapOpen": ("UI/Frame/Swap",)}
 CDB_OWNERS = {"closed": ("UI/List", "Settings/")}
 M_OWNERS = ("Data/Snapshot",)
@@ -475,6 +475,7 @@ ART_ALLOW = {  # a Media/ texture's stem: why no add-on Lua names it (a name bui
 }
 SAVED_ALLOW = {}  # a saved key: why no add-on code reads it
 UNUSED_ALLOW = {  # an ns function: why nothing in the add-on calls it
+    "QuestRGB": "a frozen name: the ideas and list suites ask a level's colour with it",
     "ScrollDrawer": "a test hook: the chainrows suite scrolls the chain with it",
     "SetTex": "a test hook: a picture or a slider of Settings > Quest list saved by its part (ns.KeepSettings)",
     "Resting": "a test hook: whether any of the settings' movement still runs",

@@ -68,8 +68,19 @@ local function used(field)
 end
 
 local from, way = {}, {} -- the strengths on their way (ns.StepNumbers): where each was, where it is
+local as -- what a picture in the settings is drawn with (ns.WithSettings)
 function ns.Setting(field)
+	if as and as[field] ~= nil then
+		return as[field]
+	end
 	return way[field] or used(field)
+end
+
+-- fn() with { field = value } in use, whatever is picked: a settings picture of a choice (UI/List/ListPiece.lua).
+function ns.WithSettings(values, fn)
+	as = values
+	ns.Try("settings picture", fn)
+	as = nil
 end
 
 -- A save's fields held to their rows: one that isn't a choice, or is the default anyway, is dropped.
@@ -141,8 +152,8 @@ function ns.StepNumbers(k)
 	redraw(moved)
 end
 
--- write() changes the fields in `changed` ("same": saved, as it already looks), then the log is drawn with them (draw: how, else each one's own), one look going over
--- into the next while the settings are open (UI/Frame/Blend.lua). None changed: nothing to draw.
+-- write() changes the fields in `changed` ("same": saved, as it already looks), then the log is drawn with them (draw: how, else each
+-- one's own), one look going over into the next while the settings are open (UI/Frame/Blend.lua). None changed: nothing to draw.
 local function change(changed, write, draw)
 	if not next(changed) then
 		write()

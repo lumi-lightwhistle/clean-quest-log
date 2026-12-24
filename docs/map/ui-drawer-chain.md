@@ -24,21 +24,35 @@ F: chainFold
   K.DrawFoldGround L157
 - **Opening and shutting it** L178: K.ShutFold L181, K.EndFold L186, slide L195, settle L200, step L205, ns.TurnChainFold L223
 
-## UI/Drawer/Chain/ChainRows.lua (187 lines)
+## UI/Drawer/Chain/ChainRows.lua (202 lines)
 the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): a step's "[60] Name", edge to edge, yours in the gold of its
   piece of the line with what to do under it, from the level on (round 73), on one line, cut short (round 59: the page has it whole); the...
-- **A row's light and its words** L16: stateOf L19, words L25, lookRow L38, rowEnter L48, rowLeave L53, rowClick L62
-- **The party on a step** L69: makeParty L72, fillParty L90
-- **The second line** L108: twoLines L111, subText L117, K.RowH L126
-- **Making and filling a row** L132: K.MakeRow L134, K.FillRow L162
+- **A row's light and its words** L16: stateOf L19, words L25, lookRow L34, rowEnter L44, rowLeave L49, rowClick L58
+- **The party on a step** L65: makeParty L68, fillParty L86
+- **The second line** L104: twoLines L107, subText L113, K.RowH L122
+- **Making and filling a row** L128: makeSub L130, placeSub L137, K.OldLine L144, K.MakeRow L153, K.FillRow L179
 
-## UI/Drawer/Chain/ChainRender.lua (379 lines)
-rendering the chain's panel: where every place and step goes, which finished ones fold (ChainFold.lua), the panel's height, and the pane's render
-  (ns.RenderDrawer).
-F: chainRows, chainHeads, chainLine, chainJump, chainKept, chainPartySig, trayLift, chainNeed, chainPlan, chainRowsKey, drawerChain, mapCtx, mapCtxM, mapCtxKey
+## UI/Drawer/Chain/ChainSteps.lua (84 lines)
+the chain's steps drawn as a plan has them (ChainRender.lua: where each place and step goes): the places' headings, the rows, the bars beside them. Whole
+  (K.DrawSteps), or what is drawn only put elsewhere (K.PlacePlan, ChainBlend.lua).
+F: chainRows, chainHeads, chainLine
+- **The parts** L9: pooled L11, drawHeads L16, drawBeside L25
+- **All of them** L33: K.DrawSteps L36, K.SetSteps L55, K.PlacePlan L60, K.BuildSteps L75
+
+## UI/Drawer/Chain/ChainRender.lua (344 lines)
+rendering the chain's panel: where every place and step goes (drawn: ChainSteps.lua), which finished ones fold (ChainFold.lua), the panel's height, and the
+  pane's render (ns.RenderDrawer).
+F: chainJump, chainKept, chainPartySig, trayLift, chainNeed, chainPlan, chainRowsKey, drawerChain, mapCtx, mapCtxM, mapCtxKey
 - **Who of the party is on each step** L9: partyOn L12
-- **Where everything goes** L27: chainParts L31, ns.ChainPart L39, mineOf L51, plan L62, foldOf L94
-- **Drawing the steps** L121: pooled L123, drawSteps L128, K.BuildSteps L154
-- **Scrolling to a step** L166: ns.JumpChain L170, jumpOff L175, keepPick L185, ns.CheckChainParty L207
-- **A show keeps the rows (lean-down SP3, IG5)** L219: settingsPrint L223, partySig L238, drawKey L250
-- **The panel's render** L257: drawPanel L262, mapChain L305, ns.RenderTray L327, ctxKey L337, ns.RenderDrawer L343
+- **Where everything goes** L27: chainParts L31, ns.ChainPart L39, mineOf L51, plan L63, foldOf L95
+- **Scrolling to a step** L122: ns.JumpChain L126, K.ChainStand L132, K.SetChainStand L136, jumpOff L140, keepPick L150, ns.CheckChainParty L172
+- **A show keeps the rows (lean-down SP3, IG5)** L184: settingsPrint L188, partySig L203, drawKey L215
+- **The panel's render** L222: drawPanel L226, mapChain L270, ns.RenderTray L292, ctxKey L302, ns.RenderDrawer L308
+
+## UI/Drawer/Chain/ChainBlend.lua (148 lines)
+the chain's second lines as a setting has them go over into how the next one does (the user, 24 Dec 2026: "only the thing that changes",
+  docs/decisions/settings-feel.md): a line that says something else melts into the new words where it stands; lines that come open between the steps, those
+  that...
+- **Between two plans of the steps (ChainRender.lua)** L17: alike L20, between L32
+- **The second lines** L47: seen L50, lines L65, showLines L86
+- **On its way** L97: K.EndBlend L100, ns.LandSteps L114, draw L121, ns.BlendSteps L135

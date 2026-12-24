@@ -94,7 +94,7 @@ end
 
 -- The page for the selected quest, or the chain step picked in its place (ns.StepOnPage). reset: a page opening (new
 -- selection or window shown) re-reads details and goes to the top; fade: the fade-in ("step": a chain step's, quicker).
--- Rebuilds pass neither and never re-read. The settings' example quest (PageExample.lua) takes the place of both.
+-- Rebuilds pass neither and never re-read. The settings' examples (PageExample.lua) take the place of both.
 function ns.RenderPage(reset, fade)
 	if not F.pageContent then
 		return
@@ -112,14 +112,14 @@ function ns.RenderPage(reset, fade)
 		clearPage(ctx, S, D)
 		return
 	end
-	local step = not example and ns.StepOnPage() or nil
-	if example then
-		ctx.e, reset = words, reset or F.pageFor ~= q.id
-		F.pageFor = q.id
-	elseif step then
+	local step = ns.StepOnPage()
+	if step then
 		K.StepCtx(ctx, step)
 		reset = reset or F.pageFor ~= "step " .. step.id
 		F.pageFor = "step " .. step.id
+	elseif example then
+		ctx.e, reset = words, reset or F.pageFor ~= q.id
+		F.pageFor = q.id
 	else
 		ctx.e, reset = openEntry(q, D, reset)
 	end

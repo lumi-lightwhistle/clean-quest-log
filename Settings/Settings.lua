@@ -49,6 +49,8 @@ local function migrate(db)
 	if db.texOpenStrong == 0 then
 		db.texOpenStrong, db.openMaps, db.openPics = nil, false, false
 	end
+	-- "At the top" beside "Pinned to the top" went 24 Dec 2026 (the user): your zone, first, is always pinned
+	db.zoneHold = nil
 	-- Mark the quest you point at went 23 Dec 2026 (the user): pointing at the list lights nothing on the map
 	db.mapHover = nil
 	-- The settings redone (round 66): what is the same for everyone now. The first six go with what they were part of, read
@@ -173,9 +175,9 @@ end
 ns.CHAIN_ROWS = { mine = true, open = true, all = true }
 -- Map mode's quest log: "right" (the map on the left, Blizzard's; the default) or "left" (mirrored).
 ns.MAP_SIDES = { right = true, left = true }
--- Map mode's quest chain (UI/Frame/MapChain.lua): "near" (a drawer over the map by the list; the default), "far" (the
--- same from the map's far edge) or "tab" (Quest | Chain tabs on the page).
-ns.MAP_CHAINS = { near = true, far = true, tab = true }
+-- Map mode's quest chain (UI/Frame/MapChain.lua): a drawer over the map, "near" (by the list; the default) or "far" (from
+-- the map's other edge).
+ns.MAP_CHAINS = { near = true, far = true }
 
 ns.AddSettings({
 	-- The chain step's line: "todo" (the objective cut short; the default) or "where" (zone and hand-in).
@@ -203,9 +205,8 @@ ns.AddSettings({
 	autoChain = { bool = true, redraw = "AutoChainChanged", always = true },
 	-- Other quests dimmed (UI/Frame/MapDim.lua, 17 Dec 2026).
 	dimOthers = { bool = true, redraw = "RenderMarks" },
-	-- Your zone first, and held at the top as the list scrolls under it (UI/List/ListHere.lua): "Pinned to the top".
+	-- Your zone first, held at the top as the list scrolls under it (UI/List/ListHere.lua).
 	zoneFirst = { bool = false, redraw = "RenderList" },
-	zoneHold = { bool = true, redraw = "RenderList" },
 	-- Your zone's name in the highlight's colour, in the list and the chain (Edit mode, round 68, 24 Dec 2026).
 	zoneHigh = { bool = true, redraw = "Repaint" },
 }, {
@@ -218,8 +219,6 @@ ns.Scale = ns.Getter("scale")
 ns.SetScale = ns.Setter("scale")
 ns.ZoneFirst = ns.Getter("zoneFirst")
 ns.SetZoneFirst = ns.Setter("zoneFirst")
-ns.ZoneHold = ns.Getter("zoneHold")
-ns.SetZoneHold = ns.Setter("zoneHold")
 ns.ZoneHigh = ns.Getter("zoneHigh")
 ns.ChainLine = ns.Getter("chainLine")
 ns.SetChainLine = ns.Setter("chainLine")

@@ -26,7 +26,7 @@ local function open(zones, opts)
 		WOW.mapArt[ui] = { layer = { layerWidth = 1004, layerHeight = 669, tileWidth = 1004, tileHeight = 669 }, tiles = { ui } }
 	end
 	WOW.place = opts.place
-	local db = { zoneFirst = true, zoneHold = true }
+	local db = { zoneFirst = true }
 	for k, v in pairs(opts.db or {}) do
 		db[k] = v
 	end
@@ -70,40 +70,38 @@ end
 
 ----------------------------------------
 T.test("the zone's map goes on where its heading's slice ends: one picture, there in brown, fading", function()
-	for _, hold in ipairs({ true, false }) do
-		local ns, on = open({ { "Silverpine Forest", 4 }, { "Winterspring", 1 } }, { place = { sub = "", real = "Silverpine Forest" }, db = { zoneHold = hold } })
-		local L, F = ns.Layout, ns.F
-		local row, card = heading(ns, "Silverpine Forest"), on.card
-		local top, down = shown(row.map.pool, "1421"), shown(card.down[1].pool, "1421")
-		T.ok(#top > 0 and #top == #down, "the same pieces across")
-		local mask, D, ink = card.down[1].fade, L.headMap.drawn, ns.Logic.CardInk(ns.SurfaceArt.Tones())
-		T.ok(mask._texture:find("HereFade", 1, true), "one soft mask")
-		for i, t in ipairs(down) do
-			local a, b, x, y = look(top[i]), look(t), T.box(ns, top[i], F.list), T.box(ns, t, F.list)
-			T.near(y.x, x.x, 0.01, "under the heading's own piece")
-			T.near(y.w, x.w, 0.01)
-			T.near(y.y, foot(x), 0.01, "from its foot")
-			T.near(b.u0, a.u0, TOL, "the same strip of the map")
-			T.near(b.v0, a.v1, TOL, "on from where the heading's ends")
-			T.near((b.v1 - b.v0) / y.h, (a.v1 - a.v0) / x.h, TOL, "as large")
-			T.near(b.a0, a.a0 * D.a, TOL, "as faint across as a drawing")
-			T.near(b.a1, a.a1 * D.a, TOL)
-			T.ok(t.grey == 1 and top[i].grey == 0, "its own colours gone, the heading's kept")
-			T.near(b.r, ink[1] * D.lit, TOL, "drawn in the card's brown")
-			T.near(b.b, ink[3] * D.lit, TOL)
-			T.ok(#t._masks == 2 and t._masks[1] == mask and t._masks[2] == card.down[1].round, "fading, and cut to the round corner")
-			local sub = select(2, t:GetDrawLayer())
-			T.ok(sub > select(2, card.stone[1]:GetDrawLayer()) and sub <= 7, "over the card's stone")
-		end
-		local m, piece, box = T.box(ns, mask, F.list), T.box(ns, down[1], F.list), T.box(ns, card.base[9], F.list)
-		T.near(m.y, piece.y, 0.01, "whole at the heading's foot")
-		T.near(foot(piece), foot(box), 0.01, "a short card's down to the card's foot")
-		T.near(m.h, L.headMap.hold, 0.01, "as if it went on: no dark band there")
-		local round = T.box(ns, card.down[1].round, F.list)
-		T.ok(card.down[1].round._texture:find("CardCornerFoot", 1, true), "its corner cut")
-		T.near(foot(round), foot(box), 0.01, "at the card's own")
-		T.near(round.x + round.w, box.x + box.w, 0.01)
+	local ns, on = open({ { "Silverpine Forest", 4 }, { "Winterspring", 1 } }, { place = { sub = "", real = "Silverpine Forest" } })
+	local L, F = ns.Layout, ns.F
+	local row, card = heading(ns, "Silverpine Forest"), on.card
+	local top, down = shown(row.map.pool, "1421"), shown(card.down[1].pool, "1421")
+	T.ok(#top > 0 and #top == #down, "the same pieces across")
+	local mask, D, ink = card.down[1].fade, L.headMap.drawn, ns.Logic.CardInk(ns.SurfaceArt.Tones())
+	T.ok(mask._texture:find("HereFade", 1, true), "one soft mask")
+	for i, t in ipairs(down) do
+		local a, b, x, y = look(top[i]), look(t), T.box(ns, top[i], F.list), T.box(ns, t, F.list)
+		T.near(y.x, x.x, 0.01, "under the heading's own piece")
+		T.near(y.w, x.w, 0.01)
+		T.near(y.y, foot(x), 0.01, "from its foot")
+		T.near(b.u0, a.u0, TOL, "the same strip of the map")
+		T.near(b.v0, a.v1, TOL, "on from where the heading's ends")
+		T.near((b.v1 - b.v0) / y.h, (a.v1 - a.v0) / x.h, TOL, "as large")
+		T.near(b.a0, a.a0 * D.a, TOL, "as faint across as a drawing")
+		T.near(b.a1, a.a1 * D.a, TOL)
+		T.ok(t.grey == 1 and top[i].grey == 0, "its own colours gone, the heading's kept")
+		T.near(b.r, ink[1] * D.lit, TOL, "drawn in the card's brown")
+		T.near(b.b, ink[3] * D.lit, TOL)
+		T.ok(#t._masks == 2 and t._masks[1] == mask and t._masks[2] == card.down[1].round, "fading, and cut to the round corner")
+		local sub = select(2, t:GetDrawLayer())
+		T.ok(sub > select(2, card.stone[1]:GetDrawLayer()) and sub <= 7, "over the card's stone")
 	end
+	local m, piece, box = T.box(ns, mask, F.list), T.box(ns, down[1], F.list), T.box(ns, card.base[9], F.list)
+	T.near(m.y, piece.y, 0.01, "whole at the heading's foot")
+	T.near(foot(piece), foot(box), 0.01, "a short card's down to the card's foot")
+	T.near(m.h, L.headMap.hold, 0.01, "as if it went on: no dark band there")
+	local round = T.box(ns, card.down[1].round, F.list)
+	T.ok(card.down[1].round._texture:find("CardCornerFoot", 1, true), "its corner cut")
+	T.near(foot(round), foot(box), 0.01, "at the card's own")
+	T.near(round.x + round.w, box.x + box.w, 0.01)
 end)
 
 -- The user, 23 Dec: "the bright zone background" hard to read on.
@@ -121,13 +119,13 @@ T.test("no zone's map brighter than another on your card, however light it is", 
 end)
 
 T.test("no further than the approved picture's reach, nor to the map's torn edge", function()
-	local ns, on = open({ { "Winterspring", 18 } }, { place = { sub = "", real = "Winterspring" }, db = { zoneHold = false } })
+	local ns, on = open({ { "Winterspring", 18 } }, { place = { sub = "", real = "Winterspring" } })
 	local L = ns.Layout
 	local s = on.card.down[1]
 	T.near(T.box(ns, shown(s.pool, "1452")[1], ns.F.list).h, L.headMap.down, 0.01, "a long list: as far as it reaches")
 	T.near(T.box(ns, s.fade, ns.F.list).h, L.headMap.down, 0.01, "and faded to nothing there")
 	T.ok(not s.round._texture:find("CardCorner", 1, true), "no corner there to cut")
-	ns, on = open({ { "Searing Gorge", 18 } }, { place = { sub = "", real = "Searing Gorge" }, db = { zoneHold = false } })
+	ns, on = open({ { "Searing Gorge", 18 } }, { place = { sub = "", real = "Searing Gorge" } })
 	local v1 = look(shown(on.card.down[1].pool, "1427")[1]).v1
 	T.near(v1, (669 - L.headMap.torn) / 669, TOL, "a slice near the map's foot: to its edge")
 end)

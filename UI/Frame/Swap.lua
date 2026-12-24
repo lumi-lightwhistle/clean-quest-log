@@ -52,13 +52,13 @@ end
 
 -- Back: the list again, the whole box, and the chain shut with the page (the user, 17 Dec 2026: the chain's drawer
 -- no longer stays open over the map once the page is left): the drawer's wish off and saved, as the turn-in click
--- does; the Chain tab back to Quest. With another step of the chain on the page (UI/Page/PageStep.lua), first your own.
+-- does. With another step of the chain on the page (UI/Page/PageStep.lua), first your own.
 function ns.SwapBack()
 	if not ns.S.swapOpen or ns.LeaveStep() then
 		return
 	end
 	ns.S.swapOpen = false
-	ns.ShowExample(nil)
+	ns.LeaveExample() -- (the settings': its chain goes with it, nothing of it saved)
 	ns.ShutChainWithPage()
 	ns.DropSearch() -- one a click left as the page still came (below)
 	relayout()
@@ -66,24 +66,27 @@ function ns.SwapBack()
 end
 
 -- The window shut on a page: it reopens on the list, as Back leaves it (the user, 21 Dec 2026, as Blizzard's log
--- does); not drawn, the next show draws. A hidden UI (Alt+Z, a cinematic) leaves the window shown: the page stays.
+-- does); not drawn, the next show draws. What the settings or Edit mode showed goes first: the player's own view, shut as it
+-- would be. A hidden UI (Alt+Z, a cinematic) leaves the window shown: the page stays.
 function ns.ShutSwapWithWindow()
-	if not ns.S.swapOpen or ns.frame:IsShown() then
+	if ns.frame:IsShown() then
 		return
 	end
-	ns.S.swapOpen = false
-	ns.ShutChainWithPage()
-	if L.SetSwap("list") then -- the two views share their boxes: only what shows changes
+	ns.Opt.ShowLog(nil)
+	if ns.S.swapOpen then
+		ns.S.swapOpen = false
+		ns.ShutChainWithPage()
+	end
+	if L.mmBox and L.mmBox.swap ~= "list" and L.SetSwap("list") then -- the two views share their boxes: only what shows changes
 		ns.PlaceSwap()
 	end
 end
 
--- The page (true) or the list, its tab and whether the quest list is hidden, with no sound: the settings window's pages
+-- The page (true) or the list, and whether the quest list is hidden, with no sound: the settings window's pages
 -- (UI/Options/OptionsShow.lua). At once, or, while the settings are there to be looked at, as a quest opens and shuts. Drawn while
 -- the window shows, unless it is the `same` as there is.
-function ns.ShowView(page, tab, hidden, same)
+function ns.ShowView(page, hidden, same)
 	ns.S.swapOpen = page
-	ns.SetMapTab(tab)
 	if not ns.frame:IsShown() then
 		ns.ShutSwapWithWindow() -- it reopens on the list
 		ns.SetListHidden(hidden, true) -- or without it, if it was hidden before the settings or Edit mode
@@ -174,8 +177,8 @@ function ns.ArmRightBack(f)
 end
 
 -- The quest's side's own frames, the strip's buttons and the page's scroll grip (its drag is the left button's), once,
--- the first time the page shows; the page's links and rewards and the Quest | Chain tabs arm themselves when made
--- (UI/Page/PageLinks.lua, PageRewards*.lua, UI/Frame/MapChain.lua).
+-- the first time the page shows; the page's links and rewards arm themselves when made (UI/Page/PageLinks.lua,
+-- PageRewards*.lua).
 local function armRightClick()
 	if armed then
 		return

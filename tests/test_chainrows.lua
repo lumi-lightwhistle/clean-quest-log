@@ -962,14 +962,8 @@ T.test("at the game's widths the chain pane's rows and words stay in the pane, n
 	T.eq(crowding(ns), "", "every row two lines, the party's pill on each")
 	ns.SetChainRows("mine")
 	T.eq(crowding(ns), "", "one-line rows: the pill left of the XP")
-	for _, place in ipairs({ "tab", "far" }) do
-		ns.SetMapChain(place)
-		if place == "tab" then
-			ns.OpenSwap() -- the quest's page, where the tabs are
-			ns.F.mmTabs.chain:Click()
-		end
-		WOW.Advance(0.5)
-		T.eq(ns.DrawerIsOpen(), true, place .. ": the chain shown")
-		T.eq(crowding(ns), "", place)
-	end
+	ns.SetMapChain("far")
+	WOW.Advance(0.5)
+	T.eq(ns.DrawerIsOpen(), true, "far: the chain shown")
+	T.eq(crowding(ns), "", "far")
 end)

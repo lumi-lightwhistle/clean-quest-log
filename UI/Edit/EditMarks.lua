@@ -155,8 +155,13 @@ end
 ----------------------------------------
 -- All of them, from the parts on screen (each frame: UI/Edit/EditMode.lua)
 ----------------------------------------
--- What a part's colour changes with it: the chain's steps are the list's quest names.
-E.GROUP = { steps = "quests", buttons = "btn" }
+-- Which row of All colours a part belongs to, where it isn't its own: every kind of quest and of step is the quests'.
+local GROUP = { buttons = "btn" }
+for _, all in ipairs({ ns.Logic.QUEST_KINDS, ns.Logic.CHAIN_STEPS }) do
+	for _, k in ipairs(all) do
+		GROUP[k.key] = "quests"
+	end
+end
 
 -- items: the first n of the parts; picked: { key, id } or nil; group: what changes with it, or with the colour pointed at; over: the
 -- part under the pointer.
@@ -171,7 +176,7 @@ function E.Mark(items, n, picked, group, over)
 		if mine or it == over then
 			local m = outline(it, mine, 1, mine)
 			named = it == over and m or named
-		elseif it.key and group and not it.own and (E.GROUP[it.key] or it.key) == group then
+		elseif it.key and group and not it.own and (it.key == group or GROUP[it.key] == group) then
 			outline(it, it.key == "line", M.half)
 		end
 	end

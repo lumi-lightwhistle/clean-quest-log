@@ -108,6 +108,28 @@ local function ice(ns, key)
 	T.fail("no Ice")
 end
 
+-- A quest's or a step's swatch by what is said of it ("blue"; "default": the theme's own).
+local function swatch(ns, key, says)
+	for _, b in ipairs(swatches(ns, key).list) do
+		if b.says == says then
+			return b
+		end
+	end
+	T.fail("no " .. says)
+end
+
+-- The first quest in the list that isn't the picked one, and its kind (Logic.QUEST_KINDS).
+local function quest(ns)
+	local items, n = ns.Edit.Read()
+	for i = 1, n do
+		local k = ns.Logic.QuestKind(items[i].key)
+		if k and k.key ~= "ready" and items[i].id ~= ns.S.sel then
+			return items[i], k
+		end
+	end
+	T.fail("no quest to click")
+end
+
 local function same(a, b, what)
 	for i = 1, 3 do
 		T.near(a[i], b[i], 1 / 255, what)
@@ -120,7 +142,7 @@ local function tinted(a, b, what)
 	T.near(a[2] / a[3], b[2] / b[3], 0.03, what)
 end
 
-local ICE = { 0x93 / 255, 0xd3 / 255, 0xea / 255 }
+local BLUE = { 0x6a / 255, 0xa9 / 255, 0xee / 255 }
 
 ----------------------------------------
 -- On and off
@@ -174,13 +196,18 @@ end)
 -- What is clicked, and the box it opens
 ----------------------------------------
 T.test("each part of the log opens its own box, on the map and clear of the card", function()
-	local want = { list = { quests = "Quest names", done = "Completed", zones = "Zone names", heads = "Zone headings",
-		open = "Inside a zone", back = "Background", book = "General", path = "Map path", map = "Map", xp = "XP bar", line = "Frame and lines" },
-		steps = { steps = "Quest names", done = "Completed", zones = "Zone names", page = "Quest page",
+	local want = { list = { zones = "Zone names", heads = "Zone headings", open = "Open zones", back = "Background", book = "General", path = "Map path", map = "Map", xp = "XP bar", line = "Frame and lines" },
+		steps = { stepDone = "Finished steps", stepNow = "Your step", stepNext = "Later steps", zones = "Zone names", page = "Quest page",
 			medals = "XP and coins", buttons = "Buttons", path = "Map path" } }
 	for _, side in ipairs({ "right", "left" }) do
 		for view, parts in pairs(want) do
 			local ns = edit({ mapSide = side }, view)
+			for _, k in ipairs(view == "list" and ns.Logic.QUEST_KINDS or {}) do -- each kind of quest in the list its own
+				local items, n = ns.Edit.Read()
+				for i = 1, n do
+					parts[k.key] = items[i].key == k.key and k.name or parts[k.key]
+				end
+			end
 			for key, name in pairs(parts) do
 				local b, picked
 				if key == "back" or key == "map" or key == "open" then -- under other parts: opened as a click on it does
@@ -232,11 +259,7 @@ T.test("every box: the settings page it leads to is there; each setting is one t
 	click(ns, "zones").more:Click()
 	T.ok(ns.F.options:IsShown() and not ns.Editing(), "More settings")
 	T.ok(ns.F.cog.lights[1]:IsShown(), "and the cog lit")
-	local there
-	for _, r in ipairs(ns.Opt.controls) do
-		there = there or r.spec and r.spec.label == "Current zone" and r:IsVisible()
-	end
-	T.ok(there, "on the page of the list")
+	T.ok(T.SettingRow(ns, "questPad"):IsVisible(), "on the page of the list, at its sizes")
 end)
 
 T.test("a box's pictures: four in one row; nine in rows of three, none over another, all inside it", function()
@@ -335,7 +358,7 @@ end)
 
 -- Round 74: the same choices as Settings > Quest list.
 T.test("the headings' box has the mark's two choices, the one inside a zone its two switches; each on the log at once, and Undo", function()
-	local ns = edit()
+	local ns = edit({ headText = 16 })
 	local function has(key)
 		ns.Edit.Open(part(ns, key))
 		local f, out = ns.Edit.Box(), {}
@@ -351,7 +374,8 @@ T.test("the headings' box has the mark's two choices, the one inside a zone its 
 	local f, on = has("heads")
 	T.ok(on.texHeads and on.headMark and on.headMarkAt and on.texHeadsStrong, "the look, the mark, where it goes, the strength")
 	local bare = on.texHeads.tiles[4]
-	T.ok(bare.name:GetRight() < bare:GetRight() and not bare.icon:IsShown() and not bare.word:IsShown(), "Simple's little picture: its name, whole, alone")
+	T.ok(bare.name:GetRight() < bare:GetRight(), "Simple's little picture: its name, whole")
+	T.near(select(2, bare.name:GetFont()), ns.Type.body * ns.Layout.k, 1e-6, "Simple's picture: one size, whatever the list's")
 	on.headMark.segs[2]:Click()
 	on.headMarkAt.segs[1]:Click()
 	T.eq(ns.db.headMark .. " " .. ns.db.headMarkAt, "word name")
@@ -366,7 +390,7 @@ T.test("the headings' box has the mark's two choices, the one inside a zone its 
 	T.ok(ns.Setting("openMaps") and ns.Setting("openPics") and not on.texOpenStrong.cover:IsShown(), "Undo")
 end)
 
-T.test("More settings opens the tab that has them: the backgrounds' looks, the names' sizes", function()
+T.test("More settings opens the part that has them: the backgrounds, the headings, the sizes; that kind of quest, that step", function()
 	local ns = edit(nil, nil, { filter = ONE })
 	local function to(key)
 		if not ns.Editing() then
@@ -375,9 +399,28 @@ T.test("More settings opens the tab that has them: the backgrounds' looks, the n
 		end
 		click(ns, key).more:Click()
 		WOW.Advance(0.05)
-		return (T.SettingRow(ns, "Background"):IsVisible() and "looks" or "") .. (T.SettingRow(ns, "Gap between quests"):IsVisible() and "sizes" or "")
+		local page = ns.Opt.Win.body.box
+		local at = page.leaves[page.now]
+		return page.defs[page.now].name .. " " .. at.box.defs[at.box.now].name, at.box.leaves[at.box.now]
 	end
-	T.eq(to("quests") .. " " .. to("back") .. " " .. to("zones"), "sizes looks sizes")
+	T.eq(to("back"), "Quest list Background")
+	T.eq(to("heads"), "Quest list Zone headings")
+	T.eq(to("zones"), "Quest list Size and spacing")
+	ns.F.editSwitch:Click()
+	WOW.Advance(0.05)
+	local _, k = quest(ns)
+	local where, leaf = to(k.key)
+	T.eq(where, "Theme Quest names")
+	local kinds = leaf.box.leaves[2]
+	T.ok(kinds:IsVisible(), "its own colours")
+	for _, r in ipairs(kinds.rows) do
+		T.eq(r.on, r.k.key == k.key, r.k.key)
+	end
+	ns.F.editSwitch:Click()
+	ns.Edit.Show("steps")
+	WOW.Advance(1)
+	where, leaf = to("stepDone")
+	T.eq(where .. " " .. leaf.row.p.key, "Theme Chain steps stepDone")
 end)
 
 T.test("the part under the pointer has its name; the picked one and its kind have a line, cut to their pane", function()
@@ -386,7 +429,13 @@ T.test("the part under the pointer has its name; the picked one and its kind hav
 	T.ok(ns.Edit.tag:IsShown())
 	T.eq(ns.Edit.tag.words:GetText(), "Zone names")
 	WOW.cursorX, WOW.cursorY = 0, 0
-	click(ns, "quests")
+	local _, k = quest(ns)
+	local of = 0
+	for _, r in ipairs(ns.F.rows) do
+		of = of + (r:IsShown() and r.data.q and ns.QuestKind(r.data.q) == k.key and 1 or 0)
+	end
+	click(ns, k.key)
+	T.ok(of > 1 and of < #ns.M.quests, "fixture: some of that kind")
 	local list = ns.Edit.Clip("list")
 	local whole, faint = 0, 0
 	for _, pane in ipairs({ list, ns.Edit.Clip("held") }) do
@@ -395,7 +444,7 @@ T.test("the part under the pointer has its name; the picked one and its kind hav
 			faint = faint + (pane.marks[i].a < 1 and 1 or 0)
 		end
 	end
-	T.ok(whole >= 1 and faint >= 3, "one whole, the others faint: " .. whole .. ", " .. faint)
+	T.ok(whole >= 1 and faint >= 1 and whole + faint <= of + 1, "one whole, the others of its kind faint, no other kind's: " .. whole .. ", " .. faint)
 	ns.Edit.Shut()
 	WOW.cursorX, WOW.cursorY = 0, 0
 	WOW.NextFrame()
@@ -416,50 +465,72 @@ end)
 ----------------------------------------
 -- Colours
 ----------------------------------------
-T.test("a quest name's colour is the list's and the chain's; pointing saves nothing; Undo; it stays with its theme", function()
-	local ns = edit()
-	click(ns, "quests")
-	local b = ice(ns, "quests")
+T.test("a quest clicked: its kind's number and name, each its own colour; pointing saves nothing; Undo; it stays with its theme", function()
+	local ns = edit({ openMaps = false, openPics = false }) -- (on a zone's drawing a dim one is a little brighter: openzone)
+	local it, k = quest(ns)
+	local box1 = click(ns, k.key, 1, it.id)
+	T.eq(box1.title:GetText(), k.name)
+	local row = part(ns, k.key, 1, it.id).a:GetParent()
+	local function inks()
+		return { row.level:GetTextColor() }, { row.title:GetTextColor() }
+	end
+	local no, name = inks()
+	local b = swatch(ns, k.title, "blue")
 	WOW.RunScript(b, "OnEnter")
 	WOW.Advance(0.6)
-	local row = part(ns, "quests").a:GetParent()
-	tinted({ row.title:GetTextColor() }, ICE, "tried on the log")
+	local no2, name2 = inks()
+	tinted(name2, BLUE, "its name tried on the log")
+	same(no2, no, "not its number")
 	T.ok(not ns.LookChanges(), "not kept")
 	WOW.RunScript(b, "OnLeave")
 	WOW.Advance(0.6)
-	T.ok((row.title:GetTextColor()) > 0.9, "as it was")
+	same(select(2, inks()), name, "as it was")
 	b:Click()
-	T.eq(ns.LookChanges().own.quests, "93d3ea")
+	T.eq(ns.LookChanges().own[k.title], "6aa9ee")
 	WOW.Advance(0.6)
-	tinted({ row.title:GetTextColor() }, ICE, "kept")
+	tinted(select(2, inks()), BLUE, "kept")
 	T.ok(ns.db.lookTweaks == nil and ns.Edit.Box().save.can, "to be saved")
 	ns.Edit.Box().save:Click()
-	T.eq(ns.db.lookTweaks.classic.own.quests, "93d3ea", "Save colours")
+	T.eq(ns.db.lookTweaks.classic.own[k.title], "6aa9ee", "Save colours")
 	T.eq(ns.Edit.Box().save.text:GetText() .. tostring(ns.Edit.Box().save.can), "Savedfalse")
-	ns.Edit.Show("steps")
-	WOW.Advance(1)
-	local step = click(ns, "steps")
-	T.eq(step.title:GetText(), "Quest names", "the chain's box is the same colour's")
-	for _, r in ipairs(ns.F.chainRows) do
-		if r:IsShown() and r.data and r.data.state == "cur" then
-			tinted({ r.title:GetTextColor() }, ICE, "the step in it too")
-		end
-	end
-	T.ok(not step.undo.can, "nothing to undo in this box yet")
-	for _, s in ipairs(swatches(ns, "quests").list) do
-		if s.pick.first then
-			s:Click()
-			break
-		end
-	end
-	T.ok(ns.LookChanges() == nil, "the theme's own: no change")
-	T.ok(step.undo.can and step.save.can)
-	step.undo:Click()
-	T.eq((ns.LookChanges() or { own = {} }).own.quests, "93d3ea", "Undo: as the box found it")
+	swatch(ns, k.no, "purple"):Click()
+	swatch(ns, k.title, "default"):Click()
+	T.eq(ns.LookChanges().own[k.title], nil, "the theme's own")
+	local f = ns.Edit.Box()
+	T.ok(f.undo.can and f.save.can)
+	f.undo:Click()
+	T.same(ns.LookChanges() or {}, {}, "Undo: as the box found it, before all of it")
+	ns.SetOwnColor(k.title, "6aa9ee")
+	ns.SaveLook()
 	ns.SetLook("wine")
 	T.ok(not (ns.LookChanges() and ns.LookChanges().own), "another theme has its own")
 	ns.SetLook("classic")
-	T.eq(ns.LookChanges().own.quests, "93d3ea")
+	T.eq(ns.LookChanges().own[k.title], "6aa9ee")
+	T.eq(#ns.errors, 0)
+end)
+
+T.test("a chain's step clicked: finished ones, yours, later ones, a colour each and what is said under them", function()
+	local ns = edit(nil, "steps")
+	local C = ns.C
+	for key, state in pairs({ stepDone = "done", stepNow = "current", stepNext = "ahead" }) do
+		local f = click(ns, key)
+		T.eq(#f.specs .. f.specs[1].field, "1chainLine", key)
+		swatch(ns, key, "blue"):Click()
+		WOW.Advance(0.6)
+		same(C.rowTitle[state], BLUE, key)
+		local n = 0
+		for _, r in ipairs(ns.F.chainRows) do
+			local s = r:IsShown() and r.data and r.data.state
+			if s and (s == state or state == "ahead" and s ~= "done" and s ~= "current") then
+				n = n + 1
+				tinted({ r.title:GetTextColor() }, BLUE, key .. ": " .. r.data.title)
+			end
+		end
+		T.ok(n > 0, key .. ": some of them on screen")
+		f.undo:Click()
+		T.eq(ns.LookChanges(), nil)
+	end
+	T.eq(#ns.errors, 0)
 end)
 
 T.test("Undo puts back a slider and a switch too", function()
@@ -484,7 +555,7 @@ end)
 
 T.test("Highlight current zone off: your zone's name as the others', in the list and the chain", function()
 	WOW.place = { real = "Winterspring" }
-	local ns = edit({ zoneFirst = true, zoneHold = true })
+	local ns = edit({ zoneFirst = true })
 	local function name()
 		for _, row in ipairs(ns.F.listHeld.rows) do
 			if row:IsShown() and row.data and row.data.kind == "zone" then
@@ -504,20 +575,20 @@ T.test("Highlight current zone off: your zone's name as the others', in the list
 	end
 end)
 
-T.test("All colours: ten kinds, one open at a time; Reset asks first", function()
+T.test("All colours: eight kinds, one open at a time, the quests' first, which leads to the settings; Reset asks first", function()
 	local ns = edit()
 	ns.Edit.card.all.part:Click()
 	local b = ns.Edit.Box()
 	T.eq(b.title:GetText(), "All colours")
-	T.eq(#b.rows, 10)
-	b.rows[1]:Click()
+	T.eq(#b.rows, 9)
+	b.rows[2]:Click()
 	b.rows[3]:Click()
-	T.ok(not b.rows[1].swatches:IsShown() and b.rows[3].swatches:IsShown(), "one at a time")
-	T.eq(b.rows[3].p.key, "zones")
+	T.ok(not b.rows[2].swatches:IsShown() and b.rows[3].swatches:IsShown(), "one at a time")
+	T.eq(b.rows[2].p.key .. " " .. b.rows[3].p.key, "zones words")
 	T.eq(b.rows[3].says:GetText(), "Theme's own")
 	T.ok(not b.more.can, "nothing to go back from")
-	ice(ns, "zones"):Click()
-	T.ok(ns.LookChanges().own.zones)
+	ice(ns, "words"):Click()
+	T.ok(ns.LookChanges().own.words)
 	b.rows[3]:Click()
 	T.ok(b.rows[3].says:IsShown() and not b.rows[4].says:IsShown(), "shut, a changed one still says so")
 	T.eq(b.rows[3].says:GetText(), "Ice")
@@ -531,6 +602,20 @@ T.test("All colours: ten kinds, one open at a time; Reset asks first", function(
 	T.ok(ns.LookChanges() == nil, "as it was opened")
 	ns.Edit.card.all.part:Click()
 	T.ok(ns.Edit.Box() == nil, "the same button shuts it")
+	-- the quests' row: their colours in the settings
+	ns.Edit.card.all.part:Click()
+	b = ns.Edit.Box()
+	T.eq(b.rows[1].p.name, "Quest colours")
+	T.ok(not b.rows[1].says:IsShown(), "the theme's own")
+	ns.SetOwnColor("stepNow", "6aa9ee")
+	ns.Opt.Refresh()
+	T.eq(b.rows[1].says:IsShown() and b.rows[1].says:GetText(), "Changed", "a step's too")
+	b.rows[1]:Click()
+	WOW.Advance(1)
+	T.ok(ns.F.options:IsShown() and not ns.Editing(), "to the settings")
+	local names = ns.Opt.Win.body.box.leaves[2].box
+	T.ok(names.now == 2 and names.leaves[2].box.now == 2, "Theme, Quest names, the kinds")
+	T.eq(#ns.errors, 0)
 end)
 
 T.test("All colours stays open from the list to a quest to its chain; a part's own box goes with its part", function()
@@ -545,10 +630,10 @@ T.test("All colours stays open from the list to a quest to its chain; a part's o
 		T.ok(ns.Edit.Box() == b and b:IsShown() and b.rows[5].swatches:IsShown(), "still there " .. i)
 		T.ok(ns.Edit.card.all.part.on, "and lit " .. i)
 	end
-	ice(ns, (b.rows[4]:Click() or b.rows[4].p.key)):Click()
+	ice(ns, (b.rows[3]:Click() or b.rows[3].p.key)):Click()
 	T.ok(b.undo.can)
 	ns.Edit.Shut()
-	click(ns, "quests")
+	click(ns, "zones")
 	ns.Edit.card.parts[2]:Click()
 	WOW.Advance(1)
 	T.eq(ns.Edit.Box(), nil)
@@ -561,7 +646,8 @@ T.test("every swatch of every kind, pointed at and clicked: its name over it, it
 		ns.SetLook(look)
 		ns.Edit.OpenAll()
 		local b = ns.Edit.Box()
-		for _, r in ipairs(b.rows) do
+		for i = 2, #b.rows do -- (the first is the quests': test_pagetheme.lua)
+			local r = b.rows[i]
 			r:Click()
 			local row, seen, n = r.swatches, {}, 0
 			for i, s in ipairs(row.list) do
@@ -612,27 +698,42 @@ T.test("Your own: the game's wheel; the log follows it, Cancel puts back what wa
 		self:Show()
 		info.swatchFunc()
 	end
-	click(ns, "quests")
-	ice(ns, "quests"):Click()
-	local row = swatches(ns, "quests")
+	click(ns, "zones")
+	ice(ns, "zones"):Click()
+	local row = swatches(ns, "zones")
 	row.own:Click()
 	WOW.NextFrame()
-	T.eq(ns.LookChanges().own.quests, "93d3ea", "opening it changes nothing")
+	T.eq(ns.LookChanges().own.zones, "9fd0ea", "opening it changes nothing")
 	rgb = { 1, 0, 1 }
 	wheel.swatchFunc()
-	T.eq(ns.LookChanges().own.quests, "93d3ea", "once a frame")
+	T.eq(ns.LookChanges().own.zones, "9fd0ea", "once a frame")
 	WOW.NextFrame()
-	T.eq(ns.LookChanges().own.quests, "ff00ff")
+	T.eq(ns.LookChanges().own.zones, "ff00ff")
 	T.ok(row.at == nil, "none of the swatches")
 	wheel.info.cancelFunc()
-	T.eq(ns.LookChanges().own.quests, "93d3ea", "Cancel")
+	T.eq(ns.LookChanges().own.zones, "9fd0ea", "Cancel")
 	row.own:Click()
 	rgb = { 0, 1, 1 }
 	wheel.swatchFunc()
 	WOW.NextFrame()
 	ns.Edit.Shut()
 	T.ok(not wheel:IsShown(), "it goes with the box")
-	T.eq(ns.LookChanges().own.quests, "00ffff", "its colour kept")
+	T.eq(ns.LookChanges().own.zones, "00ffff", "its colour kept")
+	-- a quest's: More...
+	local it, k = quest(ns)
+	click(ns, k.key, 1, it.id)
+	row = swatches(ns, k.no)
+	row.more:Click()
+	rgb = { 1, 0, 1 }
+	wheel.swatchFunc()
+	WOW.NextFrame()
+	T.eq(ns.LookChanges().own[k.no], "ff00ff")
+	for _, b in ipairs(row.list) do
+		T.ok(not b.on, "none of the ten")
+	end
+	swatches(ns, k.title).list[2]:Click()
+	T.ok(not wheel:IsShown(), "another colour picked: it goes")
+	T.eq(ns.LookChanges().own[k.no], "ff00ff", "its colour stays")
 	ColorPickerFrame = nil
 end)
 
@@ -669,7 +770,7 @@ T.test("without Questie: no chain to show, its icons' choice greyed; an empty lo
 		return false
 	end })
 	WOW.Advance(0.1)
-	T.eq(ns.Edit.card.parts[3].why, "None of your quests are part of a chain")
+	T.eq(ns.Edit.card.parts[3].why, nil, "a chain to click all the same: the example")
 	ns.Edit.Show("page")
 	WOW.Advance(1)
 	click(ns, "page")

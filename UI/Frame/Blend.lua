@@ -1,8 +1,9 @@
 -- Clean Quest Log: a change made from the settings goes over into the log (round 75, 24 Dec 2026, docs/decisions/settings-feel.md): one look
 -- melts into the next, with no flash between, and a change on the way goes on from what is on the screen. Every pick, try and Undo
 -- comes through here (Settings/Picks.lua, Settings/Looks.lua, UI/Options/OptionsRest.lua). A theme's colours and the strengths go from
--- one value to the next; the list has two copies, one coming in over the other (UI/List/ListTwin.lua); the chain over the map and the
--- reputation medallion go, are drawn, and come. At once, as ever, while neither the settings nor Edit mode are there to change it.
+-- one value to the next; the list has two copies, one coming in over the other (UI/List/ListTwin.lua); the chain's second lines
+-- change where they stand (UI/Drawer/Chain/ChainBlend.lua); the chain over the map, when it changes sides or opens, and the reputation
+-- medallion go, are drawn, and come. At once, as ever, while neither the settings nor Edit mode are there to change it.
 local _, ns = ...
 local F = ns.F
 
@@ -128,9 +129,6 @@ local PARTS = {
 	chain = function()
 		return { F.drawer, F.mmEdge }
 	end,
-	steps = function()
-		return { F.drawerContent }
-	end,
 	medal = function()
 		return ns.RepMedals()
 	end,
@@ -182,6 +180,7 @@ function ns.LandBlend()
 		ns.Try("blend", draw)
 	end
 	last(true)
+	ns.LandSteps()
 	for part, p in pairs(parts) do
 		if p.redraw or p.x:Moving() then
 			local fn = p.redraw
@@ -233,7 +232,19 @@ function ns.Soften(changed, write, redraw)
 		return
 	end
 	local numbers, lists, part = touches(changed)
-	if part then
+	local chain = parts.chain and parts.chain.redraw
+	if part == "steps" and not chain then
+		write()
+		ns.BlendSteps(redraw)
+		return
+	elseif part == "steps" then -- the chain is on its way out: it comes back with this as well
+		write()
+		through("chain", function()
+			chain()
+			redraw()
+		end)
+		return
+	elseif part then
 		write()
 		through(part, redraw)
 		return

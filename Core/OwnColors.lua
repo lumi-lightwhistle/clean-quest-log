@@ -1,31 +1,26 @@
--- Clean Quest Log: a player's own colours, pure (Edit mode, round 68, 24 Dec 2026, docs/decisions/edit-mode.md): ten kinds of
--- thing, each with a colour of its own, so one changes and nothing else does. Each is the theme's until it is changed; a
--- changed one is kept with its theme, beside its other changes (Logic.LOOK_TWEAKS, Core/LookRules.lua). What they make of
--- ns.C's colours and the game's art: Logic.WearOwn, after the theme's (Core/Paint.lua). Edit mode's boxes: UI/Edit/.
+-- Clean Quest Log: a player's own colours, pure (Edit mode, round 68, 24 Dec 2026, docs/decisions/edit-mode.md): eight kinds of
+-- thing, each with a colour of its own, so one changes and nothing else does, and each kind of quest and of step
+-- (Core/QuestKinds.lua). Each is the theme's until it is changed; a changed one is kept with its theme, beside its other
+-- changes (Logic.LOOK_TWEAKS, Core/LookRules.lua). What they make of ns.C's colours and the game's art: Logic.WearOwn, after the
+-- theme's (Core/Paint.lua). Edit mode's boxes: UI/Edit/.
 local _, ns = ...
 local Logic = ns.Logic
 local hex = Logic.HexRGB
 local min, max = math.min, math.max
 
 ----------------------------------------
--- The ten (and the words on the buttons), in the order of Edit mode's "All colours"
+-- The eight (and the words on the buttons), in the order of Edit mode's "All colours", after the quests'
 ----------------------------------------
 -- key, name; note: where it is seen; keys: its colours in ns.C ("rowTitle.done": a table's inside), the first the one the
 -- others are measured from, so what is dimmer than it stays dimmer; look: the theme part whose choices are offered for it
 -- (Logic.LOOK_PARTS); swatches: { colour, name }, offered beside the theme's own; low, high: how dark and how light it can
--- be and still be read (Oklab); least: the share of its strength a paler one keeps at least.
+-- be and still be read (Oklab).
 local GOLDS = { { "ffd100", "Game yellow" }, { "efce80", "Soft gold" }, { "d8b066", "Old gold" }, { "ebdcb6", "Champagne" },
 	{ "f4b04e", "Amber" }, { "dde1e6", "Silver" }, { "93d3ea", "Ice" } }
 local LIGHTS = { { "f4e8cb", "Cream" }, { "ffffff", "White" }, { "efce80", "Soft gold" }, { "dde1e6", "Silver" },
 	{ "9fd0ea", "Ice" }, { "bfe0b4", "Sage" }, { "e8b9a4", "Rose" } }
 
 Logic.OWN_COLORS = {
-	{ key = "quests", group = "Words", name = "Quest names", note = "In the list and the quest chain", look = "names", low = 0.6,
-		least = 0.62, keys = "rowTitle.current questName rowTitle.ahead rowLevel.current rowLevel.ahead chainName",
-		swatches = { { "ffd100", "Game yellow" }, { "efce80", "Soft gold" }, { "e6dfcf", "Cream" }, { "dde1e6", "Silver" },
-			{ "93d3ea", "Ice" } } },
-	{ key = "done", name = "Completed", note = "Quests to turn in, and finished steps in the chain", look = "green", low = 0.6,
-		keys = "done rowTitle.done rowLevel.done chainDone", swatches = {} },
 	{ key = "zones", name = "Zone names", note = "In the list and the quest chain", low = 0.6,
 		keys = "zone placeName.ahead placeName.done", swatches = LIGHTS },
 	{ key = "words", name = "Titles and labels", note = "The window's title, headings and small words", low = 0.6,
@@ -58,6 +53,17 @@ local OWN = {}
 for _, p in ipairs(Logic.OWN_COLORS) do
 	OWN[p.key] = p
 end
+-- A quest's number and its name, a step: `kind`, theirs; part: 1 its number, 2 its name (none: a step's one colour).
+local function quest(key, kind, part)
+	OWN[key] = { key = key, name = kind.name, kind = kind, part = part, low = 0.6, swatches = Logic.QUEST_SWATCHES }
+end
+for _, k in ipairs(Logic.QUEST_KINDS) do
+	quest(k.no, k, 1)
+	quest(k.title, k, 2)
+end
+for _, s in ipairs(Logic.CHAIN_STEPS) do
+	quest(s.key, s)
+end
 
 function Logic.OwnColor(key)
 	return OWN[key]
@@ -76,7 +82,7 @@ end
 -- `v` (anything) as kind `key`'s colour: six hex digits, made lighter or darker where it couldn't be read; nil: no colour.
 function Logic.OwnHex(key, v)
 	local p = OWN[key]
-	if not (p and p.keys) or type(v) ~= "string" or not v:match("^%x%x%x%x%x%x$") then
+	if not (p and (p.keys or p.kind)) or type(v) ~= "string" or not v:match("^%x%x%x%x%x%x$") then
 		return nil
 	end
 	local L, C, H = Logic.ToLCH(hex(v))
@@ -103,10 +109,26 @@ end
 -- The path's names and arrows stay as light as they are, whatever the light in it.
 local HOLD = { pathHereName = true, pathName = true, pathArrow = true, pathArrowHot = true }
 
--- colors: Logic.LookColors' answer, changed in place; art: Logic.LookArt's likewise.
-function Logic.WearOwn(colors, art, own)
-	for key, v in pairs(own or {}) do
-		local p, to = OWN[key], hex(v)
+-- The chain's steps: the names, the numbers before them, the pieces of its bar, the soft light round yours.
+local function steps(colors, own)
+	for _, s in ipairs(Logic.CHAIN_STEPS) do
+		local c = own[s.key] and hex(own[s.key])
+		if c then
+			colors["rowTitle." .. s.state], colors["rowLevel." .. s.state] = c, Logic.StepNumber(c)
+			if s.state == "done" then
+				colors.chainDone = c
+			elseif s.state == "current" then
+				local L, C, H = Logic.ToLCH(c)
+				colors.chainYou, colors.chainGlow = c, Logic.FromLCH(max(L, 0.86), C * 0.7, H)
+			end
+		end
+	end
+end
+
+-- One of the eight, its colour v.
+local function wear(colors, art, key, v)
+	local p, to = OWN[key], hex(v)
+	if p.keys then
 		local tL, tC, tH = Logic.ToLCH(to)
 		local rL, rC
 		for name in p.keys:gmatch("%S+") do
@@ -117,19 +139,28 @@ function Logic.WearOwn(colors, art, own)
 			end
 			local new = to
 			if key ~= "page" then -- on the parchment one ink for all of them
-				new = Logic.FromLCH(HOLD[name] and L or min(0.97, tL * L / rL), tC * max(p.least or 0, min(1.15, C / rC)), tH)
+				new = Logic.FromLCH(HOLD[name] and L or min(0.97, tL * L / rL), tC * min(1.15, C / rC), tH)
 			end
 			colors[name] = { new[1], new[2], new[3], c[4] }
 		end
-		if key == "mark" then
-			art.gold = Logic.GoldTint(to)
-		elseif key == "line" then
-			art.metal, art.line = Logic.MetalTint(to)
-		elseif key == "panel" then
-			art.stone = Logic.StoneTint(to)
-		end
 	end
-	if own and own.page then
+	if key == "mark" then
+		art.gold = Logic.GoldTint(to)
+	elseif key == "line" then
+		art.metal, art.line = Logic.MetalTint(to)
+	elseif key == "panel" then
+		art.stone = Logic.StoneTint(to)
+	end
+end
+
+-- colors: Logic.LookColors' answer, changed in place; art: Logic.LookArt's likewise. A quest's own are none of them:
+-- Logic.KindColors.
+function Logic.WearOwn(colors, art, own)
+	for key, v in pairs(own) do
+		wear(colors, art, key, v)
+	end
+	steps(colors, own) -- after "Highlight and icons", which has your step's gold too
+	if own.page then
 		local L, C, H = Logic.ToLCH(hex(own.page))
 		colors.turninHot = Logic.FromLCH(L + 0.1, C * 1.25, H)
 	end

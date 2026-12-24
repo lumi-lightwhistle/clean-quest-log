@@ -29,8 +29,13 @@ local function read(id)
 	return false
 end
 
--- What quest id pays, in copper; nil while the game hasn't said. One asked for is read again when it answers, not here.
+-- What quest id pays, in copper; nil while the game hasn't said. One asked for is read again when it answers, not here. A step
+-- of the settings' example says its own (Data/ExampleChain.lua).
 function ns.GoldOf(id)
+	local made = ns.Questie.MadeStep(id)
+	if made then
+		return made.gold
+	end
 	local how = gold.asked[id]
 	if gold.known[id] or not how and read(id) then
 		return gold.known[id]

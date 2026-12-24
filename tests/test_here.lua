@@ -24,7 +24,7 @@ local function open(place, db)
 	T.MockLog()
 	T.FakeQuestie()
 	WOW.place = place
-	db = db or { zoneFirst = true, zoneHold = true }
+	db = db or { zoneFirst = true }
 	db.sortGroups = "game" -- the log's order, once your zone isn't first
 	local ns = T.Load({ db = db, cdb = { selected = 6184 } })
 	ns.Show()
@@ -168,7 +168,7 @@ T.test("on Ready, none of yours ready: the card stays, with how many are in prog
 	T.eq(held, 0)
 end)
 
-T.test("in the window, on Ready with nothing ready here: the card held or scrolling, its line whole; the pin takes it away",
+T.test("in the window, on Ready with nothing ready here: the card held, its line whole; the pin takes it away",
 	function()
 	local ns = open({ real = "Moonglade" })
 	local F, K, L = ns.F, ns.ListKit, ns.Layout
@@ -181,13 +181,8 @@ T.test("in the window, on Ready with nothing ready here: the card held or scroll
 	T.eq(under.none:GetText(), "No quests here right now")
 	local card = cardBox(ns, F.listHeld)
 	T.near(card.h, L.here.padT + L.zone.h + L.zone.below + L.row.h + L.here.padB, 0.01, "its name and one line")
-	ns.SetZoneHold(false)
-	T.ok(not F.listHeld:IsShown() and F.hereFlow:IsShown(), "scrolling: the same card")
-	ns.S.listPos = 0 -- the list had gone down to the picked quest
-	ns.DrawRows()
-	T.eq(F.rows[2].none:GetText(), "No quests here right now")
 	ns.SetZoneFirst(false)
-	T.ok(not F.hereFlow:IsShown(), "the pin off: no card")
+	T.ok(not F.listHeld:IsShown(), "the pin off: no card")
 	for _, row in ipairs(F.rows) do
 		T.ok(not (row:IsShown() and row.none:IsShown()), "and no line")
 	end
@@ -289,7 +284,7 @@ T.test("the scroll bar: midway from your card to the frame, its track one gap cl
 	T.near(b.y, T.box(ns, F.rows[1], F.list).y - L.headMap.over, 0.01, "level with the first zone's map")
 	b = bar(1e6)
 	T.near(L.list.h - (b.y + b.h), gap, 0.01, "at the end: a gap over the list's foot")
-	ns.SetZoneHold(false)
+	ns.SetZoneFirst(false)
 	T.near(bar(0).y, gap, 0.01, "no card held: a gap under the list's top")
 	b = bar(1e6)
 	T.near(L.list.h - (b.y + b.h), gap, 0.01, "and the same at the end")
@@ -322,9 +317,9 @@ T.test("the card and its drawing take the look's colours; a dim quest's name is 
 		return select(2, row.title:GetTextColor())
 	end
 	T.near(now(), g * k, 0.005, "as bright as it may be")
-	local rgb = ns.QuestTitleRGB
-	ns.QuestTitleRGB = function()
-		return 0.2, 0.6, 0.2
+	local real = ns.QuestInk
+	ns.QuestInk = function()
+		return 0.2, 0.6, 0.2, { 0.2, 0.6, 0.2, 1 }
 	end
 	ns.ListKit.TitleRGB(row, q)
 	T.near(now(), 0.6 * ns.C.hereBright, 0.005, "a dim one brighter")
@@ -336,7 +331,7 @@ T.test("the card and its drawing take the look's colours; a dim quest's name is 
 			T.near(select(2, other.title:GetTextColor()), 0.6 * ns.C.hereBright, 0.005, "on an opened zone's drawing too (openzone)")
 		end
 	end
-	ns.QuestTitleRGB = rgb
+	ns.QuestInk = real
 end)
 
 -- The user, 23 Dec: the heading flush with "the top border of it", the card's round bubble kept.
@@ -349,7 +344,7 @@ T.test("your card's first heading and its folded last fill it: their maps cut to
 	WOW.mapInfo[1449] = WOW.mapInfo[1449] or { name = "Un'Goro Crater", mapID = 1449, mapType = 3 }
 	WOW.mapArt[1449] = { layer = { layerWidth = 1004, layerHeight = 669, tileWidth = 1004, tileHeight = 669 }, tiles = { 1449 } }
 	WOW.place = UNGORO
-	local ns = T.Load({ db = { zoneFirst = true, zoneHold = true }, cdb = { selected = 6184 } })
+	local ns = T.Load({ db = { zoneFirst = true }, cdb = { selected = 6184 } })
 	ns.Show()
 	local L, K = ns.Layout, ns.ListKit
 	local M = L.headMap
@@ -425,9 +420,22 @@ T.test("too tall to hold: your zone goes first and scrolls with the rest", funct
 	T.ok(ns.F.hereFlow:IsShown(), "its card with it")
 	ns.S.listPos = 0
 	ns.DrawRows()
-	local card, px = cardBox(ns, ns.F.hereFlow), ns.Px
+	local F, H, fl = ns.F, L.here, ns.F.hereFlow
+	local card, px = cardBox(ns, fl), ns.Px
 	T.near(card.y, px(10), 0.01, "scrolling: the card 10 px clear of the top")
-	T.near(T.box(ns, ns.F.rows[1], ns.F.list).y - card.y, L.headMap.over, 0.01, "its heading's map up to its top line too")
+	T.near(T.box(ns, F.rows[1], F.list).y - card.y, L.headMap.over, 0.01, "its heading's map up to its top line too")
+	checkCard(ns, fl.card)
+	T.near(card.x, H.card.pad, 0.01, "where the held one lies")
+	T.near(card.y + card.h - (K.tops[n] + K.RowH(ns.rows[n])), H.padB, 0.01, "the room under its last quest")
+	T.near(K.tops[n + 1] - (card.y + card.h), H.below, 0.01, "and before the next zone")
+	-- In game, 23 Dec: level with the area, it hid its own quests (the game draws a clipping frame's rows at the frame's level).
+	T.ok(fl:GetFrameLevel() < F.listArea:GetFrameLevel(), "under its rows, drawn at the level of what clips them")
+	T.ok(fl.card.rim[1]:GetParent():GetFrameLevel() > F.listArea:GetFrameLevel(), "its light over them")
+	ns.S.listPos = K.tops[2] -- a row down: it goes like any zone
+	ns.DrawRows()
+	T.near(cardBox(ns, fl).y, card.y - K.tops[2], 0.01, "the card scrolls with it")
+	ns.S.listPos = 0
+	ns.DrawRows()
 	-- alone in the list, its card still shows whole
 	local rows = {}
 	for i = 1, n do
@@ -468,80 +476,25 @@ T.test("a heading's end, as rows are reused: 'You are here' before the count or 
 	T.near(at(head.count).x - (at(head.rule).x + at(head.rule).w), L.zone.line.gap, 0.01, "the line back to the count")
 end)
 
-T.test("the settings: off by default, stickied once on; one turned off by hand kept; off, the log's order; on again, at once", function()
+T.test("off by default; on, your zone first and held at the top; one turned off by hand kept; it never scrolls away", function()
 	local fresh = open(UNGORO, {})
 	T.eq(fresh.ZoneFirst(), false)
-	T.eq(fresh.ZoneHold(), true)
 	T.eq(fresh.rows[1].zone, fresh.M.zones[1], "a fresh install: the log's order")
 	T.ok(not fresh.F.listHeld or not fresh.F.listHeld:IsShown(), "no panel")
 	fresh = open(UNGORO, { zoneFirst = true })
 	T.eq(fresh.rows[1].zone, "The Shaper's Terrace", "switched on: your zone first")
 	T.ok(fresh.F.listHeld:IsShown(), "and held")
-	local own = open(UNGORO, { zoneFirst = false, zoneHold = false })
-	T.ok(not own.ZoneFirst() and not own.ZoneHold(), "turned off by hand: kept")
+	local own = open(UNGORO, { zoneFirst = false })
+	T.ok(not own.ZoneFirst(), "turned off by hand: kept")
 	T.eq(own.rows[1].zone, own.M.zones[1], "the log's order")
-	T.ok(not own.F.listHeld or not own.F.listHeld:IsShown(), "no panel")
-	local ns = open(UNGORO)
-	T.eq(ns.ZoneFirst(), true)
-	local r = T.Setting(ns, "Current zone")
-	T.Choice(T.SettingRow(ns, "Tab"), "Size and order"):Click()
-	local function lit()
-		for _, s in ipairs(r.segs) do
-			if s.on then
-				return s.label:GetText()
-			end
-		end
+	-- "At the top", which scrolled with the list, went with the setting (the user, 24 Dec 2026: the pin beside the search does it)
+	local ns = open(UNGORO, { zoneFirst = true, zoneHold = false })
+	T.eq(ns.db.zoneHold, nil, "a saved one is dropped")
+	T.ok(ns.ZoneFirst() and ns.F.listHeld:IsShown(), "pinned")
+	ns.F.cog:Click()
+	for _, name in ipairs({ "Current zone", "Sort quests", "Ready quests first" }) do
+		T.eq(T.SettingRow(ns, name), nil, name .. ": the list's own buttons do it")
 	end
-	T.eq(lit(), "Pinned to the top", "one choice for both")
-	T.Choice(r, "Normal order"):Click()
-	T.eq(ns.ZoneFirst(), false)
-	T.eq(lit(), "Normal order")
-	T.eq(ns.rows[1].zone, ns.M.zones[1], "the log's order")
-	T.ok(not ns.F.listHeld or not ns.F.listHeld:IsShown(), "no panel")
-	T.ok(not ns.F.rows[1].hereTag or not ns.F.rows[1].hereTag:IsShown(), "no mark left on a reused row")
-	T.Choice(r, "At the top"):Click()
-	T.eq(ns.rows[1].zone, "The Shaper's Terrace")
-	T.ok(ns.ZoneFirst() and not ns.ZoneHold(), "first, and it scrolls")
-	T.Choice(r, "Pinned to the top"):Click()
-	T.ok(ns.ZoneFirst() and ns.ZoneHold() and ns.F.listHeld:IsShown(), "held")
-end)
-
-T.test("stickied at top, off: no panel; your zone is the list's first block, its card scrolls with it", function()
-	local ns = open(UNGORO)
-	local F, K = ns.F, ns.ListKit
-	ns.SetZoneHold(false)
-	T.eq(K.held, 0, "nothing held")
-	T.ok(not F.listHeld:IsShown(), "no panel")
-	T.eq(F.rows[1].data.zone, "The Shaper's Terrace", "first in the scrolled list")
-	local L, H = ns.Layout, ns.Layout.here
-	local n = 0 -- your zone's rows
-	while ns.rows[n + 1].here do
-		n = n + 1
-	end
-	local fl = F.hereFlow
-	T.ok(fl and fl:IsShown(), "its card")
-	checkCard(ns, fl.card)
-	local card = cardBox(ns, fl)
-	T.near(card.x, H.card.pad, 0.01, "where the held one lies")
-	T.near(card.y, H.card.pad, 0.01)
-	local last, after = T.box(ns, F.rows[n], F.list), T.box(ns, F.rows[n + 1], F.list)
-	T.near(card.y + card.h - (last.y + last.h), H.padB, 0.01, "the room under its last quest")
-	T.near(after.y - (card.y + card.h), H.below, 0.01, "and before the next zone")
-	-- In game, 23 Dec: level with the area, it hid its own quests (the game draws a clipping frame's rows at the frame's level).
-	T.ok(fl:GetFrameLevel() < F.listArea:GetFrameLevel(), "under its rows, drawn at the level of what clips them")
-	T.ok(fl.card.rim[1]:GetParent():GetFrameLevel() > F.listArea:GetFrameLevel(), "its light over them")
-	T.ok(F.listThumb:GetParent():GetFrameLevel() > F.listHeld.card.rim[1]:GetParent():GetFrameLevel(), "the bar over the held one's")
-	ns.S.listPos = K.tops[n + 1] -- scrolled one block down: it goes like any zone
-	ns.DrawRows()
-	T.near(cardBox(ns, fl).y, H.card.pad - K.tops[n + 1], 0.01, "the card scrolls with it")
-	for _, row in ipairs(F.rows) do
-		if row:IsShown() and T.box(ns, row, F.listArea).y >= 0 then
-			T.ok(not row.data.here, "scrolled out of sight: " .. tostring(row.data.zone or row.data.q and row.data.q.title))
-		end
-	end
-	ns.SetZoneHold(true)
-	T.ok(F.listHeld:IsShown(), "held again")
-	T.ok(not fl:IsShown(), "the scrolling card gone")
 end)
 
 T.test("the header's button: the map pin between Ready and the sort button; a click turns your zone first off and on",

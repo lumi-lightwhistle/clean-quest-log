@@ -16,7 +16,7 @@ local WHITE = C.white
 function K.Tile(parent, spec, v, tip, x, y, w, h, edge)
 	local T, D = O.tile, O.press.tile
 	local b = K.Frame("Button", parent, x, y, w, h)
-	b.value, b.try, b.box = v, K.TryOf(spec, v), { x, y, w, h }
+	b.value, b.box = v, { x, y, w, h }
 	local under = K.Fill(b, K.BLACK, 0.5)
 	b.pic = CreateFrame("Frame", nil, b)
 	b.pic:SetSize(P(w), P(h))
@@ -50,7 +50,7 @@ function K.Tile(parent, spec, v, tip, x, y, w, h, edge)
 		draw()
 	end
 	b:HookScript("OnEnter", function(self)
-		K.Point("try", self.try)
+		K.Point("try", K.TryOf(spec, self.value)) -- as things are now
 		if tip then
 			K.Tip(self, tip)
 		end

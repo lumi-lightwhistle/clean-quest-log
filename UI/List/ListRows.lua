@@ -45,10 +45,10 @@ end
 ns.CutName = cutName -- (the chain header's next step: UI/Page/PageChain.lua)
 
 -- A quest row's words in its colours, brighter by `v` of the pointer's light, 0 (or none) to 1 (at rest a dim one on your zone's
--- card a little, C.hereBright: round 53): the title and its tag, and the level, a little fainter unless it alone says the
--- quest's colour (the look's "Quest names" part: ns.QuestLevelShare).
+-- card a little, C.hereBright: round 53): the title and its tag, and the level, a little fainter unless its colour is its own
+-- (ns.QuestInk).
 local function titleRGB(row, q, v)
-	local r, g, b = ns.QuestTitleRGB(q)
+	local r, g, b, level = ns.QuestInk(q)
 	local k = row.mine and max(1, min(C.hereBright, 1 / max(r, g, b, 0.01))) or 1
 	k = k + (C.lightBright - k) * (v or 0)
 	local function lit(v)
@@ -56,11 +56,7 @@ local function titleRGB(row, q, v)
 	end
 	row.title:SetTextColor(lit(r), lit(g), lit(b))
 	row.tag:SetTextColor(lit(r), lit(g), lit(b))
-	local alone = ns.QuestLevelShare(q)
-	if alone > 0 then
-		r, g, b = ns.QuestLevelRGB(q)
-	end
-	row.level:SetTextColor(lit(r), lit(g), lit(b), ns.Mix(L.quest.level.a, 1, alone))
+	row.level:SetTextColor(lit(level[1]), lit(level[2]), lit(level[3]), level[4])
 end
 
 -- A zone's name: gold for yours (UI/List/ListHere.lua; ns.ZoneHigh), white under the pointer (`v` of its light, 0 to 1; true: all).
@@ -295,10 +291,11 @@ local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "k", "scale", "isF", "party"
 -- right text and the type icons, 4 apart (placeRight); the picked quest's row softly lit. The list never shows a quest's XP
 -- (decisions/list.md, 17 Dec 2026).
 local function fillQuest(row, q, rowW, mine)
-	local chainOn = ns.Questie and ns.Questie.HasChain(q.id) or false
+	local chainOn = q.linked or ns.Questie and ns.Questie.HasChain(q.id) or false
 	local isSel = q.id == ns.S.sel
 	local isF = ns.FocusedQuest() == q.id
 	local pt = ns.Party.ListEntry(q.id)
+	K.DimRow(row, q)
 	mine = mine or K.OpenDrawn(q.zone) -- on an opened zone's drawing (OpenZone.lua) as on your card
 	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, L.k, ns.Scale(), isF, pt and pt.key or false, mine) then
 		return
@@ -318,6 +315,7 @@ local ZONE_MEMO = { "zone", "open", "count", "w", "here" }
 
 -- Your zone's heading (r.here, round 41: UI/List/ListHere.lua) has its name gold; with no quests (r.empty) no count.
 local function fillZone(row, r)
+	K.DimRow(row, nil)
 	if memoSame(row, ZONE_MEMO, r.zone, r.open, r.count or -1, row.w or 0, r.here or false) then -- row.w: its width in units (ns.DrawRows)
 		return
 	end
@@ -337,4 +335,3 @@ end
 
 K.MakeRow, K.ShowParts, K.FillQuest, K.FillZone = makeRow, showParts, fillQuest, fillZone
 K.TitleRGB, K.ZoneRGB = titleRGB, zoneRGB
-ns.InkTitle = titleRGB -- for the settings' samples (UI/Options/PageTheme.lua)

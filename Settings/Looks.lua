@@ -1,10 +1,9 @@
--- Clean Quest Log: the saved theme (Settings > Theme; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md;
--- round 66, docs/decisions/settings.md). Account-wide (CleanQuestLogDB): `look`, the look worn (unset: Game classic,
--- everyone's first), and `lookTweaks`, what the player changed in each: { [look] = { names, green or btn = choice, own = {
--- kind = "rrggbb" } } } (own: Edit mode's colours, Core/OwnColors.lua), kept with it while another is worn; `lookDraft`, the
--- same for the look worn while it isn't saved with it yet (Save colours; {}: its own colours again): worn, and there after a
--- /reload, until it is saved or another theme is picked, which asks first (UI/Options/ThemeAsk.lua). Pointing at one in the
--- settings shows it on the log (ns.TryLook), never saved.
+-- Clean Quest Log: the saved theme (Settings > Theme; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md; round 66,
+-- docs/decisions/settings.md). Account-wide (CleanQuestLogDB): `look`, the look worn (unset: Game classic, everyone's first), and
+-- `lookTweaks`, what the player changed in each: { [look] = { names or btn = choice, own = { kind = "rrggbb" } } } (own: single colours,
+-- Core/OwnColors.lua), kept with it while another is worn; `lookDraft`, the same for the look worn while it isn't saved with it yet
+-- (Save colours; {}: its own colours again): worn, and there after a /reload, until it is saved or another theme is picked, which asks
+-- first (UI/Options/ThemeKeep.lua). Pointing at one in the settings shows it on the log (ns.TryLook), never saved.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -182,7 +181,7 @@ end
 -- Undo (ns.SettingsNow, Settings/Picks.lua)
 ----------------------------------------
 -- What is saved of the theme: which, what was changed in each, what waits to be saved. Each change makes new tables of the
--- changes, so the ones in here stay as they are.
+-- changes, so the ones in here stay as they are; alike is what they hold (the colour wheel's Cancel makes the same ones anew).
 function ns.LookSaved()
 	local all = {}
 	for key, o in pairs(ns.db.lookTweaks or {}) do
@@ -191,14 +190,18 @@ function ns.LookSaved()
 	return { look = ns.db.look, draft = ns.db.lookDraft, tweaks = all }
 end
 
+local function alike(a, b)
+	return a == b or a ~= nil and b ~= nil and Logic.SameLook(a, b)
+end
+
 function ns.SameSavedLook(was)
 	local now = ns.LookSaved()
 	for _, l in ipairs(Logic.LOOKS) do
-		if now.tweaks[l[1]] ~= was.tweaks[l[1]] then
+		if not alike(now.tweaks[l[1]], was.tweaks[l[1]]) then
 			return false
 		end
 	end
-	return now.look == was.look and now.draft == was.draft
+	return now.look == was.look and alike(now.draft, was.draft)
 end
 
 function ns.PutLook(was)

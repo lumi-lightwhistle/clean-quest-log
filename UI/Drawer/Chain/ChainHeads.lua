@@ -38,14 +38,14 @@ end
 
 -- Place p's map behind its name and its steps, `tall` down, the name of its place there half way. Returns how high it is, or nil
 -- with none.
-local function mapPart(s, p, w, tall, state, k)
+local function mapPart(s, p, w, tall, state, k, passing)
 	local P = L.chainPlace
 	local spot, dim, stops = L.headSpots[p.ui] or P.none, P.bright[state], {}
 	for i, q in ipairs(P.come) do
 		stops[i] = { q[1] * w, min(1, q[2] * k) }
 	end
 	return A.Map(s, p, { sub = -7, w = w, h = tall, size = P.size, spot = spot, at = P.wide[p.ui] or P.at, mid = tall / 2, dim = dim,
-		stops = stops, edge = P.edge, all = true, over = dim * spot[3] > 1 })
+		stops = stops, edge = P.edge, all = true, over = dim * spot[3] > 1, passing = passing })
 end
 
 -- A dungeon's, a raid's or a battleground's: its painting likewise, its kind's colour coming in under it and whole at its right.
@@ -114,7 +114,7 @@ end
 
 -- What is behind heading b (its place, state, width, how far down the next place is: K.FillHead), laid again when any of it
 -- changed: gone at the picture's own foot, or a little past the next place.
-local function draw(b)
+local function draw(b, passing)
 	local P, s, w, pt = L.chainPlace, b.sheet, b.w, b.part
 	local p, kind = b.pic, b.kind
 	local key = table.concat({ pt.name, b.state, w, b.tall, L.k, looks, A.seen, tostring(p), tostring(kind) }, "|")
@@ -124,7 +124,7 @@ local function draw(b)
 	b.key, b.laid = key, nil
 	A.Begin(s)
 	if p and b.CreateMaskTexture then
-		local high = (p.pic and kindPart or mapPart)(s, p, w, b.tall, b.state, P.strong[b.state])
+		local high = (p.pic and kindPart or mapPart)(s, p, w, b.tall, b.state, P.strong[b.state], passing)
 		b.laid = high and p or nil
 		if high then
 			local from = p.pic and 0 or b.tall / 2 + P.keep
@@ -200,8 +200,8 @@ function K.MakeHead(parent)
 end
 
 -- Fills and places place pt (Logic.ChainParts) at y in the rows' content, w wide; tall: how far down the next place, or the
--- steps' end, is.
-function K.FillHead(b, pt, parent, y, w, tall)
+-- steps' end, is; passing: for one frame (ChainBlend.lua).
+function K.FillHead(b, pt, parent, y, w, tall, passing)
 	local P, h = L.chainPlace, L.chainPlace.h
 	b.part, b.state, b.w, b.tall = pt, P.bright[pt.state] and pt.state or "ahead", w, tall
 	ns.Place(b, parent, 0, y, w, h)
@@ -209,7 +209,7 @@ function K.FillHead(b, pt, parent, y, w, tall)
 	b.kind = b.pic and b.pic.k or pt.k > 0 and pt.k or nil
 	b.name:SetPoint("LEFT", b, "TOPLEFT", U(P.x), -U(P.mid + L.head.ink * P.font))
 	b.far = P.x + K.Fit(b.name, pt.name, w - P.x - (b.kind and P.paint.right or P.r)) -- where its name ends
-	draw(b)
+	draw(b, passing)
 	drawRule(b, y == 0)
 	b:Show()
 end

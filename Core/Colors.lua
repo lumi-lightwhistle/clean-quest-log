@@ -95,7 +95,6 @@ ns.C = {
 	note = { ready = hex("1aff1a"), failed = hex("ff6a55"), ["not"] = hex("b9b6ae"), past = hex("8fce6c") },
 	meta = hex("2e1d0a"),
 	metaKey = hex("6e5434"),
-	link = hex("7c1d04"), -- the Quest | Chain tabs' rule
 	-- the turn-in line, blue (the user, 14 Dec 2026); turninHot under the pointer
 	turnin = hex("1d4378"),
 	turninHot = hex("2c5fa8"),
@@ -152,9 +151,6 @@ ns.C = {
 	rowLevel = { done = hex("3a7a3e"), current = hex("bd9c21"), ahead = hex("847d6f") }, rowSub = hex("c4bcaa"),
 	-- the final reward's and the Rewards view's second words, and how many of its items you can have
 	prizeSub = hex("aca69a"), chainPick = hex("bea06a"),
-	-- Map mode's chain (UI/Frame/MapChain.lua): the page tabs' rule; "Chain · none"
-	mmTabLine = { 107 / 255, 74 / 255, 34 / 255, 0.35 },
-	mmTabNone = { 110 / 255, 84 / 255, 52 / 255, 0.7 },
 	-- A row's "[lvl] Title" per step state
 	rowTitle = { done = hex("4aa04e"), current = hex("ffd128"), ahead = hex("b0a795") },
 	-- The party count (chain rows, a picked step, the list's pill): Clean Quest Tracker's badge colour, whatever the count.
@@ -224,8 +220,9 @@ ns.C = {
 		off = hex("333333"), knobOff = hex("9a9a9a") },
 	-- How strong each is drawn: words (`text` a setting's name, `mid` a small one, `note` the line under it, `cap` a group's),
 	-- lines (`edge` round a choice, `div` in it, `box` round a list, `value`, `btn`, `done`, `tile`), what is picked and what
-	-- is under the pointer
-	optA = { text = 0.9, mid = 0.82, side = 0.62, note = 0.48, cap = 0.41, nav = 0.7, seg = 0.55, reset = 0.55, back = 0.75, tileName = 0.7,
+	-- is under the pointer. A page's own: `name` a setting's name, `say` what it is, `why` what it needs, `head` a group's name and
+	-- `headNote` beside it, `part` one of a page's parts, `pic` a picture's line
+	optA = { name = 0.92, say = 0.55, why = 0.7, head = 0.95, headNote = 0.6, part = 0.6, pic = 0.14, text = 0.9, mid = 0.82, side = 0.62, note = 0.48, cap = 0.41, nav = 0.7, seg = 0.55, reset = 0.55, back = 0.75, tileName = 0.7,
 		edge = 0.16, div = 0.1, box = 0.05, value = 0.12, btn = 0.28, done = 0.6, tile = 0.1, corner = 0.08, tileHot = 0.65,
 		shade = 0.14, on = 0.2, hot = 0.08, navOn = 0.17, track = 0.16, glow = 0.05, shadow = 0.55, dim = 0.45,
 		off = 0.4, row = 0.055, usual = 0.34, hover = 0.2, press = 0.06, held = { done = 0.25, btn = 0.1, value = 0.14 } },

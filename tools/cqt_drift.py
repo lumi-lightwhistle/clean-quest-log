@@ -7,7 +7,7 @@ CQT is the folder given, else $CQT_DIR, else the installed CleanQuestTracker bes
 CLAUDE.local.md), else the sibling checkout ..\\Clean Quest Tracker. Prints CQT's version; for each pair of copies, how
 alike they are (0..1: difflib on the code's characters without comments, blank lines or case) and the game API names
 one side uses and the other doesn't; then the facts one side has and the other lacks. What to do about a drift is the
-user's call (CQT is public, CQL private: no shared library).
+user's call (both repos are public; there is no shared library).
 """
 import difflib
 import os

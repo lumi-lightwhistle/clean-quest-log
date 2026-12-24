@@ -144,7 +144,7 @@ function P.Who(r)
 		end
 		return out, 4
 	end
-	if not (IsInGroup and IsInGroup()) then
+	if r.id < 1 or not (IsInGroup and IsInGroup()) then -- (under 1: the settings' example)
 		return out, 0
 	end
 	local size = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0

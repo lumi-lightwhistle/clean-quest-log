@@ -1,7 +1,7 @@
--- Clean Quest Log: the quest page's example quest (round 66, the user's ask, 23 Dec 2026, docs/decisions/settings.md): shown
--- while Settings > Quest page is open, so what it changes can be seen whatever the player's own quest gives. Drawn as any
--- quest is (PageRender.lua), from what is written here: it is in no log, its buttons are off, and the player's own quest stays
--- the selected one under it.
+-- Clean Quest Log: the settings' example quest and chain (round 66 and 24 Dec 2026, the user's asks, docs/decisions/settings.md):
+-- the quest is shown while Settings > Quest page is open, the chain (Data/ExampleChain.lua) while Quest chain is, so what they
+-- change can be seen whatever the player's own quests are. Drawn as any quest is (PageRender.lua) and any chain (ChainRender.lua):
+-- they are in no log, their buttons are off, and the player's own quest stays the selected one under them.
 local _, ns = ...
 
 local ICON = "Interface\\Icons\\"
@@ -22,18 +22,44 @@ local PAGE = { obj = "This quest is only here to show your choices: it has every
 		{ name = "Greater Healing Potion", texture = ICON .. "INV_Potion_54", count = 1, quality = 1, usable = true },
 	} }
 
-local shown
+local shown -- "quest" or "chain"
 
--- Shows it from the next draw of the page, or (nil) the selected quest again. Behind it lies that quest's own map.
-function ns.ShowExample(on)
-	shown = on and true or nil
+-- Shows one from the next draw of the log ("quest", or "chain": the player's own is put by, UI/Drawer/Pane/DrawerSlide.lua), or
+-- (nil) the selected quest again. Behind the quest lies the selected one's own map.
+function ns.ShowExample(kind)
+	if (kind == "chain") ~= (shown == "chain") then
+		ns.KeepChain(kind == "chain")
+	end
+	shown = kind
 	local own = ns.M and ns.S.sel and ns.M.byId[ns.S.sel]
 	QUEST.zone = own and own.zone or nil
 end
 
--- The quest and its page's words while it is shown, else nil.
+-- The player goes on from it themselves (a quest picked, Back): it goes, and the wish it had, which was not theirs. True when one
+-- was there. Not drawn.
+function ns.LeaveExample()
+	if not shown then
+		return false
+	end
+	ns.ShowExample(nil)
+	ns.ShowWant(false)
+	return true
+end
+
+function ns.ExampleKind()
+	return shown
+end
+
+-- The quest and its page's words while one is shown (the chain: your step of it), else nil.
 function ns.ExampleQuest()
-	if shown then
+	if shown == "chain" then
+		return select(2, ns.Questie.MadeChain())
+	elseif shown then
 		return QUEST, PAGE
 	end
+end
+
+-- The chain while it is shown and Questie, which every chain needs, is ready; else nil.
+function ns.ExampleChain()
+	return shown == "chain" and ns.Questie.QuestieReady() and (ns.Questie.MadeChain()) or nil
 end

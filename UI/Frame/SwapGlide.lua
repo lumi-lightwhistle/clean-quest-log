@@ -76,7 +76,7 @@ end
 ----------------------------------------
 -- What it slides in: a frame over the map that clips it to there, while it moves only. Made at the first motion with a chain.
 local function chainClip()
-	local c, tab = F.mmClip, ns.MapChainPlace() == "tab"
+	local c = F.mmClip
 	if not c then
 		c = CreateFrame("Frame", nil, F.mmOver)
 		F.mmClip = c
@@ -84,7 +84,7 @@ local function chainClip()
 		F.mmEdge:SetParent(c)
 		ns.LevelMapOver()
 	end
-	ns.PlaceBox(c, ns.frame, tab and L.page or L.mmBox.map)
+	ns.PlaceBox(c, ns.frame, L.mmBox.map)
 	if not c.cuts then
 		c.cuts = true
 		c:SetClipsChildren(true)
@@ -107,7 +107,7 @@ local function paintChain(s, snap)
 	end
 	chainClip()
 	local B = L.mmBox
-	local right = ns.MapChainPlace() == "tab" or L.wing.x + L.wing.w / 2 > B.map.x + B.map.w / 2
+	local right = L.wing.x + L.wing.w / 2 > B.map.x + B.map.w / 2
 	chainAt(s.chain, snap(right and s.xp or -s.xp))
 end
 

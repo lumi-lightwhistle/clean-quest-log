@@ -48,19 +48,25 @@ F: hereFlow
 - **A change** L191: ready L194, whole L219, done L229, away L234, ns.ReadyLists L266, ns.PartLists L282, ns.MeetLists L308, ns.KeepLists L359, ns.LandLists
   L371
 
-## UI/List/ListPeek.lua (78 lines)
+## UI/List/ListPeek.lua (82 lines)
 the quest list while the settings window changes it (round 66, 23 Dec 2026, docs/decisions/settings.md): what it shows for a setting pointed at, and the sizes
   picked. The list itself: ListPane.lua.
 - **What it shows meanwhile** L9: ns.PeekList L15, K.ShownRows L26 (inner: rows L28)
-- **The sizes picked** L50: ns.SizeList L53, ns.ApplyListSize L68, ns.ApplyHeads L74
+- **The sizes picked** L54: ns.SizeList L57, ns.ApplyListSize L72, ns.ApplyHeads L78
 
-## UI/List/ListRows.lua (340 lines)
+## UI/List/ListSample.lua (101 lines)
+the settings' example lists (the user's asks, 24 Dec 2026, docs/decisions/settings.md): made-up quests in real places, shown in the quest list while Settings >
+  Quest list > Background or Zone headings is open, so every choice there changes something whatever the player's own quests are. Drawn as...
+- **What they are made of** L11: make L43
+- **Which is shown** L63: ns.ShowSample L68, ns.ListSample L77, K.Sampled L82, K.SampleList L87, K.SampleRows L92, ns.DrawSample L97
+
+## UI/List/ListRows.lua (337 lines)
 the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws
   them through ns.ListKit.
-- **Rows** L15: textW L17, cutName L24 (inner: try L29), ns.CutName (= cutName) L45, titleRGB L50 (inner: lit L54), zoneRGB L67, makeRow L72, K.SizeRow L117,
-  K.Sizes L136, showParts L146, fillTitle L176, inkRight L187, fillRight L192, K.InkRow L200, fitTitle L211, placeRight L229, placeChain L253, memoSame L267,
-  K.MemoSame (= memoSame) L286, fillQuest L297, fillZone L320, ns.InkList L330, K.MakeRow (= makeRow) L338, K.ShowParts (= showParts) L338, K.FillQuest (=
-  fillQuest) L338, K.FillZone (= fillZone) L338, K.TitleRGB (= titleRGB) L339, K.ZoneRGB (= zoneRGB) L339, ns.InkTitle (= titleRGB) L340
+- **Rows** L15: textW L17, cutName L24 (inner: try L29), ns.CutName (= cutName) L45, titleRGB L50 (inner: lit L54), zoneRGB L63, makeRow L68, K.SizeRow L113,
+  K.Sizes L132, showParts L142, fillTitle L172, inkRight L183, fillRight L188, K.InkRow L196, fitTitle L207, placeRight L225, placeChain L249, memoSame L263,
+  K.MemoSame (= memoSame) L282, fillQuest L293, fillZone L317, ns.InkList L328, K.MakeRow (= makeRow) L336, K.ShowParts (= showParts) L336, K.FillQuest (=
+  fillQuest) L336, K.FillZone (= fillZone) L336, K.TitleRGB (= titleRGB) L337, K.ZoneRGB (= zoneRGB) L337
 
 ## UI/List/RowArt.lua (201 lines)
 the small art of the list's rows ("Quest log polish", round 44 part 4, 22 Dec 2026, docs/decisions/list.md): a zone's heading (its soft arrow, down while open
@@ -82,21 +88,21 @@ what a heading's picture is of (round 46, 23 Dec 2026, docs/decisions/zone-headi
   two it is. A heading with neither (a class, a profession): nil. Drawn by HeadMap.lua, its kind's mark by HeadMark.lua; the pictures, by...
 - **By name, in the client's language** L14: zoneMaps L18, placeAreas L39
 - **A heading's picture** L55: filed L58, ns.HeadPlace L72, ns.HeadKind L97
-- **Carved lines** L103: K.ListGround L106, stone L111, spot L121 (inner: pick L122), K.DrawCarved L137 (inner: put L144, strip L151), K.InkCount L194,
+- **Carved stone** L103: K.ListGround L106, stone L111, spot L121 (inner: pick L122), K.DrawCarved L137 (inner: put L144, strip L151), K.InkCount L194,
   ns.CarvedPicture L202, ns.HeadingPicture L215
 
-## UI/List/HeadMark.lua (127 lines)
+## UI/List/HeadMark.lua (128 lines)
 the mark on a dungeon's, a raid's or a battleground's heading in the quest list, whichever heading is picked: its kind's icon or its word, by the name or at the
   right (round 74, the user, 24 Dec 2026, docs/decisions/simple-headings.md; Settings > Quest list > Zone headings). At the right it...
 - **The two of them, made when first needed** L14: iconOf L16, ink L25, wordOf L33
-- **Placing one** L46: rightOf L49, K.PutMark L62, K.FillMark L117
+- **Placing one** L46: rightOf L49, K.PutMark L63, K.FillMark L118
 
 ## UI/List/HeadMap.lua (383 lines)
 a zone's heading as a slice of that zone's own map (Settings > Quest list; docs/decisions/zone-headings.md): what you have explored on it, darker, coming in
-  from the heading's left end (round 55's "13"), a shade under the count, a thin line over and under it, in the place of the thin line from...
+  from the heading's left end, a shade under the count, a thin line over and under it. A dungeon's, a raid's or a battleground's: its own...
 - **A slice's pieces** L21: high L26, slice L38
 - **Drawing it on a row** L63: up L65, greyed L73, piece L84, across L126, washed L140, tint L151, shade L164, ink L175, drawMap L181, drawBig L199, drawPlace
-  L218 (inner: strip L224), tintLines L256, drawTrim L266, cutCorners L285, K.FillMap L311, ns.RenderHeadMaps L367
+  L218 (inner: strip L224), tintLines L256, drawTrim L266, cutCorners L285, K.FillMap L310, ns.RenderHeadMaps L367
 
 ## UI/List/HereArt.lua (243 lines)
 your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.md): the raised card its block lies on (the game's smooth Collections stone, a
@@ -106,12 +112,12 @@ your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.m
 - **The card** L40: colour L43 (inner: at L45), K.HereCard L67, K.PlaceHereCard L94
 - **A row's marks of your zone** L116: tag L120, fitTag L138, reach L162, K.FitLights L170, K.FitHover L179, K.FillHere L194
 
-## UI/List/Simple.lua (204 lines)
+## UI/List/Simple.lua (207 lines)
 "Simple" headings (round 74, the user, 24 Dec 2026, docs/decisions/simple-headings.md; Settings > Quest list > Zone headings): "headerless almost ... just like
   the title and how it kind of like fits in". The zone's bare name over its quests' icons, after it how many quests while it is folded, a...
-- **A row, as the headings picked have it** L17: K.PlaceHeading L21, K.FitMouse L50, K.ClearHeading L64
-- **What a heading says** L76: lineOver L79, K.FillSimple L97
-- **Behind a dungeon's, a raid's or a battleground's** L124: own L127, heat L134, K.LightSimple L148, stone L170, K.SmallPainting L178
+- **A row, as the headings picked have it** L17: K.PlaceHeading L21, K.FitMouse L51, K.ClearHeading L65
+- **What a heading says** L77: lineOver L80, K.FillSimple L98
+- **Behind a dungeon's, a raid's or a battleground's** L125: own L128, heat L135, K.LightSimple L149, stone L171, K.SmallPainting L179
 
 ## UI/List/HereMap.lua (154 lines)
 your zone's card with its heading's picture carried on down behind its quests as a faint drawing in the card's own brown, as on WoW Forever's Professions cards
@@ -120,17 +126,10 @@ your zone's card with its heading's picture carried on down behind its quests as
 - **A card's** L81: new L83, K.PlaceMaps L91, K.LightMap L112, K.WashMap L132, K.RenderDowns L148
 
 ## UI/List/OpenZone.lua (400 lines)
-what lies behind an opened zone's quests in the list, so they read as that zone's own (round 56, the user's pick "14", 23 Dec 2026,
-  docs/decisions/open-zone.md): the list set in a little, darker, from under the heading to just below the last quest; on it, faint and in brown, the zone's map
-  on...
+what lies behind an opened zone's quests in the list, so they read as that zone's own (the user's pick, 23 Dec 2026, docs/decisions/open-zone.md): the list set
+  in a little, darker, from under the heading to just below the last quest; on it, faint and in brown, the zone's map on from where its...
 F: openBeds
-- **(top)** L1: F.openBeds (= beds) L25
-- **One zone's** L28: new L31, base L45, shades L68, K.ArtThroughout L91, picture L99, placePicture L115, colour L123, litFor L141, map L146, painting L171,
-  fade L188, dress L211, draw L227
-- **The list's** L269: K.OpenDrawn L272, layOut L285, fill L314, K.PlaceBeds L347, ns.RenderOpenZones L382, ns.RenderListArt L390
-
-## UI/List/ListFoot.lua (72 lines)
-what lies under the quest list's last row, down to the pane's foot (rounds 66 and 67, 23 and 24 Dec 2026, docs/decisions/settings.md, panel-texture.md): the
-  picture the list's stone may wear, and the soft shadow a short list's last zone casts on the bare panel. The ground behind an opened zone's...
-F: listFall
-- **Under the last row** L14: rowsEnd L18, K.PlaceArt L27, K.FadeFall L40, K.PlaceFall L47
+- **(top)** L1: F.openBeds (= beds) L23
+- **One zone's** L26: new L29, base L43, shades L66, K.ArtThroughout L89, picture L97, placePicture L113, colour L121, litFor L139, map L144, painting L169,
+  fade L186, dress L209, draw L225
+- **The list's** L267: K.OpenDrawn L270, blocksOf L276, layOut L309, fill L315, K.PlaceBeds L348, ns.RenderOpenZones L382, ns.RenderListArt L390

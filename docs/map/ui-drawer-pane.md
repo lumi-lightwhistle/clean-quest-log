@@ -26,16 +26,17 @@ F: drawerArea, drawerContent, drawerThumb, drawerGrip, tabArea, tabContent, tabT
 - **A view** L32: makeFade L35, placeFade L45, makeView L58 (inner: v.off L60, v.set L77, v.place L86), K.BuildViews L104, K.PlaceViews L124, K.SetTotal L139
 - **Scrolling the view shown** L146: ns.ScrollDrawer L148, ns.WheelDrawer L153
 
-## UI/Drawer/Pane/DrawerSlide.lua (296 lines)
+## UI/Drawer/Pane/DrawerSlide.lua (343 lines)
 the chain pane's state: open or shut (over the map, UI/Frame/MapChain.lua), the wish (S.want), S.pick (the step on the page, UI/Page/PageStep.lua), and the
   picked place (S.mapZ: the docked map turns to its zone; S.home: the map it was turned from by a click on the page; S.obj: your turn-in was...
 F: drawerFor, drawerChainSig
-- **Open or shut** L8: ns.DrawerIsOpen L10, ns.SelectedChain L14, ns.HasChain L19, ns.PaneCan L24, ns.SlideDrawer L29, ns.SetDrawer L34, ns.DropDrawerWant L44,
-  ns.ShowWant L54, ns.WantDrawer L59
-- **The picked step (S.pick) and place** L68: ns.SetPick L74, ns.ResetStep L80, ns.DropStep L86, ns.StepOnPage L93, lightStep L102, ns.PickStep L116,
-  ns.LeaveStep L131, chainSig L142, ns.SettlePick L150
-- **The picked place** L171: focus L174, turnMap L185, leave L195, ns.LeavePlace L203, ns.GoHome L210, goTo L230, ns.PickStepPlace L266, ns.PickTurnin L275,
-  ns.PickGoal L285, ns.RestoreDrawerWant L289, ns.SyncDrawer L293
+- **Open or shut** L8: ns.DrawerIsOpen L10, ns.SelectedChain L15, ns.HasChain L20, ns.PaneCan L25, ns.SlideDrawer L30, save L35, ns.SetDrawer L42,
+  ns.DropDrawerWant L52, ns.ShowWant L62, ns.WantDrawer L67
+- **The picked step (S.pick) and place** L76: ns.SetPick L82, ns.ResetStep L88, ns.DropStep L94, ns.StepOnPage L102, lightStep L111, ns.PickStep L124,
+  ns.LeaveStep L138, chainSig L149, ns.SettlePick L157
+- **The settings' example chain (UI/Page/PageExample.lua)** L178: ns.KeepChain L183
+- **The picked place** L206: focus L209, turnMap L220, ns.DockedMap L231, ns.NextMap L237, leave L242, ns.LeavePlace L250, ns.GoHome L257, goTo L277,
+  ns.PickStepPlace L313, ns.PickTurnin L322, ns.PickGoal L332, ns.RestoreDrawerWant L336, ns.SyncDrawer L340
 
 ## UI/Drawer/Pane/DrawerRules.lua (148 lines)
 the chain pane's pure rules (no frames): a step's text lines, the steps by place, and what a step gives.

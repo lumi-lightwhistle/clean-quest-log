@@ -75,11 +75,13 @@ function ns.ZoneMap(z)
 	return ui
 end
 
--- The selected quest's map context: { sel, q, chain, pl, z (zone shown), zName, ui, stepZ (the picked step's), none,
+-- The selected quest's map context (the settings' example chain in its place: your step's place, and no `sel`, so nothing of
+-- the player's is marked for it): { sel, q, chain, pl, z (zone shown), zName, ui, stepZ (the picked step's), none,
 -- dungeon, obj, chips }; also drops a picked place or chosen zone the quest no longer has.
 function ns.MapContext()
 	local M, S = ns.M, ns.S
-	local q = M and S.sel and M.byId[S.sel]
+	local made = ns.ExampleChain()
+	local q = made and ns.ExampleQuest() or not made and M and S.sel and M.byId[S.sel]
 	if not q then
 		return nil
 	end
@@ -88,8 +90,9 @@ function ns.MapContext()
 	local turnin = Q.Turnin(q.id)
 	local home = questZone(q)
 	local pl = ns.QuestPlaces(q)
-	local ctx = { sel = S.sel, q = q, chain = chain, pl = pl, none = Logic.NoPlaces(pl) }
-	local r = chain and S.pick and chain.rows[S.pick]
+	local ctx = { sel = not made and S.sel or nil, q = q, chain = chain, pl = pl, none = Logic.NoPlaces(pl) }
+	local at = S.pick or made and made.current -- (a row a step)
+	local r = chain and at and chain.rows[at]
 	ctx.stepZ = r and stepZone(r) or nil
 	ctx.z = Logic.MapZone(pl, S.mapZ, ctx.stepZ, home or (turnin and turnin.zoneID))
 	ctx.zName = ctx.z and Q.ZoneName(ctx.z) or q.zone

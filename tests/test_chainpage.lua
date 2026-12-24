@@ -103,15 +103,11 @@ T.test("the chain header: 52 high across the page under the Back strip's line; t
 	local line = F.pageLine and F.pageLine[1]
 	T.ok(line and line:IsShown(), "the frame line above it")
 	T.ok(px(ns, line, ns.frame).y <= at.y + TOL, "above the bar, not under it")
-	-- a quest with no chain, or the Chain tab: none, the text at the page's top
+	-- a quest with no chain: none, the text at the page's top
 	ns.SelectQuest(92069)
 	T.eq(b:IsShown(), false, "no chain")
 	T.near(px(ns, F.pageArea, ns.frame).y, px(ns, F.page, ns.frame).y, TOL)
 	ns.SelectQuest(6184)
-	T.ok(b:IsShown())
-	ns.SetMapChain("tab")
-	T.eq(b:IsShown(), false, "the Chain tab says it")
-	ns.SetMapChain("near")
 	T.ok(b:IsShown())
 end)
 
@@ -453,12 +449,6 @@ T.test("what lets a step go: the button, Back, a right-click, itself again, the 
 	WOW.Advance(1)
 	T.eq(ns.SwapView(), "page")
 	T.eq(F.pageBlocks.title:GetText(), ns.SelectedChain().rows[4].title)
-	-- the Chain tab: its click turns to the Quest tab
-	ns.SetMapChain("tab")
-	ns.ShowChain()
-	F.chainRows[5]:Click()
-	T.eq(ns.S.mmTab, "quest")
-	T.eq(F.pageBlocks.title:GetText(), ns.SelectedChain().rows[5].title)
 end)
 
 T.test("a step's people: who gives it and who takes it are links to them on the map; the step and the chain stay", function()

@@ -64,12 +64,12 @@ the clicked line's light on the page (the user's picks, 22 Dec 2026, docs/decisi
 - **(top)** L1: shade L13
 - **Its line on the page** L19: line L22, K.PlaceLamp L37, ns.LightLine L53
 
-## UI/Page/PageChain.lua (195 lines)
+## UI/Page/PageChain.lua (194 lines)
 the quest chain's header at the top of the page (round 49, the user's picks "32" and "36", 23 Dec 2026, docs/decisions/chain-panel.md): "Step 3 of 6" over the
   step's own map or painting, and at its right what comes next over one groove holding every step, longer with the chain up to the most the...
 F: chainBar, pageBar
-- **Building** L20: tip L22, pointed L27, holder L34 (inner: follow L37), K.BuildBar L46
-- **Drawing** L86: drawNext L90, drawBar L125, draw L151, K.PlaceBar L172, ns.SyncChainPage L184
+- **Building** L19: tip L21, pointed L26, holder L33 (inner: follow L36), K.BuildBar L45
+- **Drawing** L85: drawNext L89, drawBar L124, draw L150, K.PlaceBar L171, ns.SyncChainPage L183
 
 ## UI/Page/PageStep.lua (92 lines)
 another step of the quest chain on the page (round 44 part 2, the user's pick "On the page", 22 Dec 2026, docs/decisions/chain-panel.md): the step picked in the
@@ -78,10 +78,10 @@ another step of the quest chain on the page (round 44 part 2, the user's pick "O
 - **Its own blocks** L59: K.AddStepLevel L64, K.AddGiver L75
 - **The paper** L84: K.PaperFor L87
 
-## UI/Page/PageExample.lua (39 lines)
-the quest page's example quest (round 66, the user's ask, 23 Dec 2026, docs/decisions/settings.md): shown while Settings > Quest page is open, so what it
-  changes can be seen whatever the player's own quest gives. Drawn as any quest is (PageRender.lua), from what is written here: it is in no log,...
-- **The quest** L10: ns.ShowExample L28, ns.ExampleQuest L35
+## UI/Page/PageExample.lua (65 lines)
+the settings' example quest and chain (round 66 and 24 Dec 2026, the user's asks, docs/decisions/settings.md): the quest is shown while Settings > Quest page is
+  open, the chain (Data/ExampleChain.lua) while Quest chain is, so what they change can be seen whatever the player's own quests are....
+- **The quest** L10: ns.ShowExample L29, ns.LeaveExample L40, ns.ExampleKind L49, ns.ExampleQuest L54, ns.ExampleChain L63
 
 ## UI/Page/PageRewards.lua (271 lines)
 the page's rewards: XP, money and one reputation medallion in a row under the heading (the rewards round, 14 Dec 2026), the items in soft slots under them
@@ -91,15 +91,15 @@ the page's rewards: XP, money and one reputation medallion in a row under the he
   K.MedalList (= medalList) L188, layMedals L192, K.LayMedals (= layMedals) L213, medalRow L216, realFaction L221, K.HideTip (= hideTip) L231, K.Retip (= retip)
   L231, K.ShutTip (= shutTip) L231, K.AddRewards L235
 
-## UI/Page/PageSlots.lua (278 lines)
+## UI/Page/PageSlots.lua (288 lines)
 the rewards' items (the approved "Quest log polish" picture, round 44 part 3, 22 Dec 2026, docs/decisions/page-rewards.md): each in a soft slot, its icon
   rounded with a ring in its quality's colour; the ones you choose from together in one soft box under "Choose 1 of 2", what you always get...
 - **The game's tooltip on an item** L21: filled L24, itemTip L26
 - **An item's button** L50: round L53, itemButton L66 (inner: round1 L71), ns.RingColor L98, fill L108, K.RwFill (= fill) L120, K.MAKE.rwIcons L123
 - **A slot** L130: K.MAKE.slots L132, rowsH L155, slots L161
 - **The labels, and the box round the choices** L183: K.MAKE.caps L185, label L190, K.RwLabel (= label) L198, K.RwChoose L201, K.MAKE.groups L209 (inner: strong
-  L212, g:Hide L229), ns.RenderChooseBox L237, groupH L244, group L249, also L260, fixed L265, K.RwGroup (= group) L269, K.RwAlso (= also) L269, K.RwFixed (=
-  fixed) L269, K.RwItemsH L272
+  L212, g:Hide L229), ns.ChooseBox L238, ns.RenderChooseBox L247, groupH L254, group L259, also L270, fixed L275, K.RwGroup (= group) L279, K.RwAlso (= also)
+  L279, K.RwFixed (= fixed) L279, K.RwItemsH L282
 
 ## UI/Page/PageRewardsPin.lua (259 lines)
 the rewards block pinned at the page's foot (the pinned-rewards round, 14 Dec 2026, ../CQL-session-prompts/35-rewards-pin; always pinned since 17 Dec 2026): the

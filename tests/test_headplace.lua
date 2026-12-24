@@ -246,7 +246,7 @@ T.test("one light: every map and painting in the list as bright as measured for 
 	end
 end)
 
-T.test("\"Old paper\": a map with little colour, all of it back under the pointer; a dungeon's painting and your card's as they were", function()
+T.test("\"Old map\": a map with little colour, all of it back under the pointer; a dungeon's painting and your card's as they were", function()
 	local ns = open({ "Blackrock Depths", "Winterspring" })
 	local L, P = ns.Layout, ns.Layout.headMap.paper
 	local plain, stone = lights(heading(ns, "Winterspring")), lights(heading(ns, "Blackrock Depths"))
@@ -277,14 +277,14 @@ T.test("\"Old paper\": a map with little colour, all of it back under the pointe
 	-- a row that was a map's, then a dungeon's
 	ns.ListKit.FillMap(row, heading(ns, "Blackrock Depths").data)
 	T.eq(lights(row)[1].grey, stone[1].grey, "a row used anew: its own")
-	ns = open({ "Winterspring", "Blackrock Depths" }, { place = { sub = "", real = "Winterspring" }, db = { zoneFirst = true, zoneHold = true, texHeads = "paper" } })
+	ns = open({ "Winterspring", "Blackrock Depths" }, { place = { sub = "", real = "Winterspring" }, db = { zoneFirst = true, texHeads = "paper" } })
 	row = heading(ns, "Winterspring")
 	T.ok(row.data.here, "fixture: your zone's card")
 	T.eq(lights(row)[1].grey, 0, "your card's map keeps its colours")
 end)
 
 T.test("your card in a dungeon keeps the colour and lines it was picked with", function()
-	local ns = open({ "Blackrock Depths", "Winterspring" }, { place = { sub = "", real = "Blackrock Depths" }, db = { zoneFirst = true, zoneHold = true } })
+	local ns = open({ "Blackrock Depths", "Winterspring" }, { place = { sub = "", real = "Blackrock Depths" }, db = { zoneFirst = true } })
 	local row, P = heading(ns, "Blackrock Depths"), ns.Layout.headPlace
 	T.ok(row.data.here, "fixture: your zone's card")
 	local _, tint = parts(row)
@@ -485,7 +485,7 @@ T.test("a client without the big portals: the small ones, else the map's", funct
 end)
 
 T.test("your zone's: the icon in its own column on its colour, 'You are here' before it", function()
-	local ns = open({ "Winterspring", "Molten Core" }, { db = { zoneFirst = true, zoneHold = true }, place = { sub = "", real = "Molten Core" } })
+	local ns = open({ "Winterspring", "Molten Core" }, { db = { zoneFirst = true }, place = { sub = "", real = "Molten Core" } })
 	local row = heading(ns, "Molten Core")
 	T.ok(row.data.here, "yours")
 	local _, tint, icon = parts(row)
@@ -501,7 +501,7 @@ end)
 
 T.test("a dungeon of yours whose long name ends at the tag: its pin alone, clear of the name", function()
 	local LONG = "Tempel von Atal'Hakkar, unten" -- another language's
-	local ns = open({ "Winterspring", LONG }, { db = { zoneFirst = true, zoneHold = true }, place = { sub = "", real = LONG } })
+	local ns = open({ "Winterspring", LONG }, { db = { zoneFirst = true }, place = { sub = "", real = LONG } })
 	local row, L = heading(ns, LONG), ns.Layout
 	T.ok(row.data.here and row.placeIcon:IsShown(), "yours, with its icon")
 	local f, name = row.hereTag, T.box(ns, row.name, row)
@@ -697,7 +697,7 @@ T.test("a quick sweep skips no heading: no strip between two takes no mouse, and
 end)
 
 ----------------------------------------
--- Carved lines (round 70, 24 Dec 2026)
+-- Carved stone (round 70, 24 Dec 2026)
 ----------------------------------------
 -- What a heading with it shows, by its place on the band: its grooves' dark and light lines, the ground it lies on (each piece's colour
 -- at its left, `a`, and its right, `b`), its thin lines, the stone's marks and the shade on it.
@@ -744,7 +744,7 @@ local function inked(ns, row, k)
 	T.near(c[3], z[3] * k, 1e-6, "its count")
 end
 
-T.test("Carved lines: what a heading lies on: a zone's one stone in every theme, much lighter than the list; a dungeon's its own colour, deeper; a near one lighter", function()
+T.test("Carved stone: what a heading lies on: a zone's one stone in every theme, much lighter than the list; a dungeon's its own colour, deeper; a near one lighter", function()
 	local ns = open({ "Winterspring" })
 	local Logic, V, tint = ns.Logic, ns.Layout.headCarve, ns.Layout.headPlace.tint
 	local function light(c)
@@ -790,7 +790,7 @@ T.test("Carved lines: what a heading lies on: a zone's one stone in every theme,
 	T.near(half[3], (a[3] + under[3]) / 2, 1e-6, "Strength 45: halfway to a zone's")
 end)
 
-T.test("Carved lines: a groove at every heading's foot, edge to edge, no picture; solid down to it, its stone and shade over all of it; a thin line over and under", function()
+T.test("Carved stone: a groove at every heading's foot, edge to edge, no picture; solid down to it, its stone and shade over all of it; a thin line over and under", function()
 	local ns = open({ "Winterspring", "Blackrock Depths", "Molten Core", "Warsong Gulch" }, { db = { texHeads = "carve" } })
 	local L = ns.Layout
 	local V, P, h = L.headCarve, L.headPlace, L.zone.h + 2 * L.headMap.over
@@ -847,7 +847,7 @@ T.test("Carved lines: a groove at every heading's foot, edge to edge, no picture
 	end
 end)
 
-T.test("Carved lines: a heading right under another zone's quests has the groove's dark line over it, gone as those fold; each zone's stone its own, always the same", function()
+T.test("Carved stone: a heading right under another zone's quests has the groove's dark line over it, gone as those fold; each zone's stone its own, always the same", function()
 	local ns = open({ "Winterspring", "Molten Core", "Tanaris" }, { db = { texHeads = "carve" } })
 	local V, at, zones = ns.Layout.headCarve, {}, {}
 	local function over(zone)
@@ -879,14 +879,23 @@ T.test("Carved lines: a heading right under another zone's quests has the groove
 	WOW.Advance(1)
 	T.ok(over(zones[2]), "and back")
 	WOW.place = { sub = "", real = zones[1] }
-	ns.SetZoneHold(false)
 	ns.SetZoneFirst(true)
 	WOW.Advance(1)
-	local row = heading(ns, zones[2])
 	T.ok(not over(zones[2]), "under your zone's card, which has its own edge")
 	ns.SetZoneFirst(false)
 	WOW.Advance(1)
-	T.ok(row == heading(ns, zones[2]) and over(zones[2]), "the card gone: there, on the same row")
+	T.ok(over(zones[2]), "the card gone: there")
+	-- the same row, its quests folded away over it with nothing else of it changed
+	local row = heading(ns, zones[2])
+	local r = {}
+	for k, v in pairs(row.data) do
+		r[k] = v
+	end
+	T.eq(#carved(ns, row), 2, "fixture: the line there")
+	r.below = nil
+	ns.ListKit.FillMap(row, r)
+	T.eq(#carved(ns, row), 1, "gone: under open quests alone")
+	ns.ListKit.FillMap(row, row.data)
 	T.ok(at[zones[1]][1] ~= at[zones[2]][1] and at[zones[2]][1] ~= at[zones[3]][1], "not one stone on them all")
 	for _, c in pairs(at) do
 		for _, v in ipairs(c) do
@@ -895,7 +904,48 @@ T.test("Carved lines: a heading right under another zone's quests has the groove
 	end
 end)
 
-T.test("Carved lines: the list's darkness, its background, the theme and Strength each show at once; back to a map, none of it stays", function()
+T.test("a picture heading's lines are whole pixels thick at every window scale", function()
+	for _, look in ipairs({ "map", "paper", "carve" }) do
+		local ns = open({ "Winterspring", "Molten Core" }, { db = { texHeads = look } })
+		local seen = {}
+		for _, scale in ipairs({ 80, 120, 100 }) do
+			ns.SetScale(scale)
+			WOW.Advance(1)
+			local thick = ns.U(ns.ListKit.Whole(ns.Layout.headMap.line.h))
+			seen[#seen + 1] = thick
+			for _, zone in ipairs({ "Winterspring", "Molten Core" }) do
+				local n = 0
+				for _, t in ipairs(heading(ns, zone).map.pool) do
+					if t:IsShown() and math.abs(t:GetHeight() - thick) < 1e-6 then
+						n = n + 1
+					end
+				end
+				T.ok(n >= 2, look .. " " .. zone .. " at " .. scale .. "%: over and under it")
+			end
+		end
+		T.ok(seen[1] ~= seen[2], "fixture: not one thickness at them all")
+	end
+end)
+
+T.test("Carved stone: a heading on a row another zone had just before has its own stone", function()
+	local names = { "Winterspring", "Tanaris", "Azshara" }
+	local ns = open(names, { db = { texHeads = "carve" } })
+	local own = {}
+	for _, zone in ipairs(names) do
+		local _, _, _, _, marks = carved(ns, heading(ns, zone))
+		own[zone] = table.concat(marks[1].coords, " ")
+	end
+	local first = ns.F.rows[1]
+	for i, zone in ipairs(names) do
+		ns.SetSearch("Quest " .. i)
+		WOW.Advance(1)
+		T.ok(heading(ns, zone) == first, "fixture: the first row")
+		local _, _, _, _, marks = carved(ns, first)
+		T.eq(table.concat(marks[1].coords, " "), own[zone], zone)
+	end
+end)
+
+T.test("Carved stone: the list's darkness, its background, the theme and Strength each show at once; back to a map, none of it stays", function()
 	local ns = open({ "Winterspring", "Blackrock Depths" }, { db = { schema = 3, texHeads = "carve", texList = "coll", texListDark = 25 } })
 	local row, zone, V, Logic = heading(ns, "Blackrock Depths"), heading(ns, "Winterspring"), ns.Layout.headCarve, ns.Logic
 	local function ground(r)
@@ -955,8 +1005,8 @@ T.test("Carved lines: the list's darkness, its background, the theme and Strengt
 	T.eq(#dark + #light + #band + #lines, 0, "and nothing behind it")
 end)
 
-T.test("Carved lines on your card: solid, round where the card is, a line under a dungeon's alone, no groove where the heading ends it; the sort panel in full", function()
-	local ns = open({ "Winterspring", "Molten Core" }, { db = { zoneFirst = true, zoneHold = true }, place = { sub = "", real = "Molten Core" } })
+T.test("Carved stone on your card: solid, round where the card is, a line under a dungeon's alone, no groove where the heading ends it; the sort panel in full", function()
+	local ns = open({ "Winterspring", "Molten Core" }, { db = { zoneFirst = true }, place = { sub = "", real = "Molten Core" } })
 	local cuts = heading(ns, "Molten Core").map.cuts
 	T.ok(tostring(cuts.cap:GetTexture()):find("CardCornerTop", 1, true), "fixture: Zone map cuts its picture to the card's corner")
 	ns.SetTex("heads", "look", "carve")

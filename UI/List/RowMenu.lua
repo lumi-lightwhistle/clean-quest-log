@@ -66,7 +66,7 @@ local function questMenu(root, q)
 	if pane and ns.Questie.HasChain(id) then
 		root:CreateButton("Show quest chain", function()
 			ns.PickQuest(id)
-			ns.ShowChain() -- the drawer or the Chain tab (UI/Frame/MapChain.lua)
+			ns.ShowChain() -- (UI/Frame/MapChain.lua)
 		end)
 	end
 	root:CreateDivider()

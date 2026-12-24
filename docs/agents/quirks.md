@@ -21,7 +21,7 @@ suite has a draw-order test, `chainrows` the drawer rows'; add one for a new pan
   `GetQuestLogRewardMoney(id)` too, 0 until its data is in.
 - **No global `GetCoinTextureString`.** Use `C_CurrencyInfo.GetCoinTextureString` (present), or `GetMoneyString`.
   `ns.MoneyText` in UI/Page/PageRewards.lua does this.
-- `GetQuestDifficultyColor` is the game's colour (yellow spans more levels than the mock's stand-in).
+- `GetQuestDifficultyColor` isn't a quest's colour: at 60, 57 is yellow, a quest of 57 green (QuestColors.lua).
 - Some quests have one "log" objective that repeats the objective sentence; the page leaves such a goal out.
 - `SearchBoxTemplate` art overhangs its frame (3.2 left, ends 2.1 short right); the template title was re-centred.
 - **Font metrics** (fractions of the font size; measured 9 Dec 2026 at p = 1.8): Friz ink top 0.125, cap height

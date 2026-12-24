@@ -395,7 +395,7 @@ end)
 
 T.test("your zone held at the list's top: its rows go with the list's, its card fades in place, before the slate", function()
 	WOW.place = { sub = "The Shaper's Terrace", real = "Un'Goro Crater" }
-	local ns = open({ swapMotion = "slide", zoneFirst = true, zoneHold = true })
+	local ns = open({ swapMotion = "slide", zoneFirst = true })
 	local F, L = ns.F, ns.Layout
 	local held = F.listHeld
 	T.ok(held and held:IsShown(), "fixture: held")

@@ -246,12 +246,34 @@ function T.Setting(ns, label)
 	return T.SettingRow(ns, label) or T.fail("no setting " .. label)
 end
 
--- The built control or row with that label (spec.label); a page is built on its first visit, so one on a page not yet shown is
--- reached as the user does: its page button clicked (the window must be open). nil when no page has it.
+-- The settings' page of that name (the window must be open), and its part of that name; returns what is on show.
+function T.SettingsPage(ns, name, part)
+	local box = ns.Opt.Win.body.box
+	for i, P in ipairs(ns.OPTION_PAGES) do
+		if P.name == name then
+			ns.F.options.nav[i]:Click()
+			WOW.Advance(0.6)
+			local page = box.leaves[i]
+			for n, d in ipairs(part and page.box.defs or {}) do
+				if d.name == part then
+					page.parts[n]:Click()
+					WOW.Advance(0.6)
+					return page.box.leaves[n]
+				end
+			end
+			return part == nil and page or T.fail("no part " .. tostring(part))
+		end
+	end
+	T.fail("no page " .. name)
+end
+
+-- The built control with that label (spec.label) or that field (spec.field: two parts have a "Darkness"); a page is built on its first
+-- visit, a part of one too, so one not yet shown is reached as the user does: their names clicked (the window must be open). nil when
+-- no page has it.
 function T.SettingRow(ns, label)
 	local function built()
 		for _, r in ipairs(ns.Opt.controls) do
-			if r.spec and r.spec.label == label then
+			if r.spec and (r.spec.label == label or r.spec.field == label) then
 				return r
 			end
 		end
@@ -262,6 +284,13 @@ function T.SettingRow(ns, label)
 			T.ok(ns.F.options and ns.F.options:IsShown(), "the settings window open to reach " .. label)
 			ns.F.options.nav[i]:Click()
 			r = built()
+			local page = ns.Opt.Win.body.box.leaves[i]
+			for _, b in ipairs(page.parts or {}) do
+				if not r then
+					b:Click()
+					r = built()
+				end
+			end
 		end
 	end
 	return r

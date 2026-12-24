@@ -122,7 +122,7 @@ tabs Overview, Route, Rewards, XP & Rep): `docs/history/decisions-archive.md`, "
 - A step clicked turns the docked map to its place. Your own step, the same step again, the Rewards view, Back, a
   right-click or shutting the chain lets it go.
 - The view isn't saved: another quest starts on Steps. The Rewards view never makes the panel shorter.
-- With "Chain position" on In a tab the Quest | Chain tabs stay and there is no header; a step clicked goes to the Quest tab.
+- The chain in a tab on the page went 24 Dec 2026 (`settings.md`).
 - Kept as they were: the settings (Step detail, Step text on, XP on each step), a
   row for every quest in the chain, yours scrolled into view.
 - Spoken's read-aloud button shows on a step's page too, when it has that quest's audio.

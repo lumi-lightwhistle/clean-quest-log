@@ -1,7 +1,7 @@
--- options: the settings window (UI/Options/; round 66, the user's picks 23 Dec 2026, docs/decisions/settings.md): exactly over
--- the map, or a low strip at its foot; its pages; each control saves and draws at once; pointing at a choice tries it on the
--- log, unsaved; greyed ones say what they need; Reset asks once; one Esc shuts both. What the log shows beside each page:
--- test_optionsview.lua.
+-- options: the settings window (UI/Options/; the user's picks 23 and 24 Dec 2026, docs/decisions/settings.md): exactly over the map,
+-- lower for what is about the map or the chain; its pages and their parts; each control saves and draws at once; pointing at a
+-- choice tries it on the log, unsaved; greyed ones say what they need; Reset asks once; one Esc shuts both. What the log shows
+-- beside each page: test_optionsview.lua.
 local TOL = 1e-3
 
 local function open(db, opts)
@@ -28,26 +28,14 @@ local function cog(ns)
 	return ns.F.options
 end
 
-local function page(ns, name)
-	for i, P in ipairs(ns.OPTION_PAGES) do
-		if P.name == name then
-			ns.F.options.nav[i]:Click()
-			WOW.Advance(SOON)
-			return P, i
-		end
-	end
-	T.fail("no page " .. name)
-end
+local page = T.SettingsPage
 
 local function row(ns, label)
 	return T.SettingRow(ns, label) or T.fail("no setting " .. label)
 end
 
--- Quest list's other tab.
 local function sizes(ns)
-	page(ns, "Quest list")
-	T.Choice(row(ns, "Tab"), "Size and order"):Click()
-	WOW.Advance(SOON)
+	page(ns, "Quest list", "Size and spacing")
 end
 
 local function rect(f)
@@ -106,32 +94,69 @@ T.test("made on first use; the cog opens it exactly over the map, whichever side
 	end
 end)
 
-T.test("every page: its button lit, its name and note; Quest chain and Map drop to a low strip at the map's foot", function()
+-- How red a button's words are: one lit has the accent's, the rest white.
+local function pale(b)
+	return select(3, b.label:GetTextColor())
+end
+
+T.test("every page: its name lit and marked, its hint at the foot; Quest chain and Map as low as their settings", function()
 	local ns = open()
 	local p = cog(ns)
-	local O = ns.Layout.opt
-	local foot, names, side = rect(p).b, {}, row(ns, "Quest list side")
+	local O, W = ns.Layout.opt, ns.Opt.Win
+	local foot, wide, names, side = rect(p).b, p:GetWidth(), {}, row(ns, "Quest list side")
 	for i, P in ipairs(ns.OPTION_PAGES) do
 		names[i] = P.name
-		page(ns, P.name)
-		local buttons = P.low and p.tabs or p.nav
-		for n, b in ipairs(buttons) do
-			T.eq(b.on or false, n == i, P.name .. ": lit alone")
-			T.eq(b:IsVisible(), true, P.name .. ": the pages' names there")
+		local leaf = page(ns, P.name)
+		for n, b in ipairs(p.nav) do
+			T.eq(b:IsVisible(), true, P.name .. ": every page's name there")
+			if n ~= i then
+				T.ok(pale(b) > pale(p.nav[i]), P.name .. ": lit alone")
+			end
 		end
-		T.eq((P.low and p.nav or p.tabs)[1]:IsVisible(), false, "not the others")
-		T.near(p:GetHeight(), ns.U(ns.Px(P.low and O.low.h or O.h)), TOL, P.name .. ": how high")
+		T.near(rect(W.mark).l, rect(p.nav[i]).l, TOL, P.name .. ": the mark under it")
+		T.near(rect(W.mark).r, rect(p.nav[i]).r, TOL, P.name .. ": as wide")
+		T.near(p:GetHeight(), ns.U(ns.Px(P.high or O.h)), TOL, P.name .. ": how high")
+		T.near(p:GetWidth(), wide, TOL, P.name .. ": as wide as ever")
 		T.near(rect(p).b, foot, TOL, P.name .. ": at the map's foot")
 		T.eq(side:IsVisible(), i == 1, P.name .. ": one page at a time")
-		if not P.low then
-			T.eq(p.title:GetText(), P.name)
-			T.eq(p.sub:GetText(), P.note)
+		T.eq(leaf:IsVisible(), true)
+		if P.hint then
+			T.eq(leaf.hint:GetText(), P.hint)
+			T.ok(leaf.hint:IsVisible(), P.name .. ": its hint")
 		end
 	end
 	T.eq(table.concat(names, ", "), "General, Theme, Quest list, Quest page, Quest chain, Map")
-	p.tabs[1]:Click()
+	T.eq(#ns.errors, 0)
+end)
+
+T.test("a page's parts: a name across its top each, one part on show; it stays on it from page to page, the settings on theirs", function()
+	local ns = open()
+	local p = cog(ns)
+	for name, parts in pairs({ Theme = "Theme, Quest names, Chain steps", ["Quest list"] = "Background, Zone headings, Size and spacing" }) do
+		local leaf = page(ns, name)
+		local got = {}
+		for i, b in ipairs(leaf.parts) do
+			got[i] = b.label:GetText()
+			b:Click()
+			WOW.Advance(SOON)
+			for n, l in pairs(leaf.box.leaves) do
+				T.eq(l:IsVisible(), n == i, name .. ", " .. got[i] .. ": alone")
+			end
+			for n, other in ipairs(leaf.parts) do
+				T.ok(n == i or pale(other) > pale(b), got[i] .. ": lit alone")
+			end
+			local def = leaf.box.defs[i]
+			T.eq(def.note and leaf.box.leaves[i].note:GetText(), def.note, "what it is, beside the names")
+		end
+		T.eq(table.concat(got, ", "), parts)
+	end
+	page(ns, "General")
+	local list = page(ns, "Quest list")
+	T.ok(list.box.leaves[3]:IsVisible(), "back on the part it was left on")
+	p.done:Click()
 	WOW.Advance(SOON)
-	T.ok(p.nav[1]:IsVisible(), "a name on the strip opens its page")
+	cog(ns)
+	T.ok(list.box.leaves[3]:IsVisible(), "and the settings on the page")
 	T.eq(#ns.errors, 0)
 end)
 
@@ -147,6 +172,8 @@ T.test("a page is built on its first visit, and shows settings changed before it
 	end
 	T.ok(built("Quest list side") and not built("Gap between quests"), "General alone")
 	ns.SetListGap(3)
+	page(ns, "Quest list")
+	T.ok(not built("Gap between quests"), "a part of one, on its own first visit")
 	sizes(ns)
 	T.eq(built("Gap between quests").words:GetText(), "3")
 end)
@@ -156,7 +183,10 @@ T.test("no two controls for one setting; every saved field a control names is on
 	cog(ns)
 	for _ = 1, 2 do -- built on the first visit alone
 		for _, P in ipairs(ns.OPTION_PAGES) do
-			page(ns, P.name)
+			for _, b in ipairs(page(ns, P.name).parts or {}) do
+				b:Click()
+				WOW.Advance(SOON)
+			end
 		end
 	end
 	local seen, n = {}, 0
@@ -169,7 +199,7 @@ T.test("no two controls for one setting; every saved field a control names is on
 			T.ok(ns.NUMS[s.field] or ns.KeptSetting(s.field) ~= nil, s.label .. " reads a saved field")
 		end
 	end
-	T.ok(n >= 30, "all of them: " .. n)
+	T.ok(n >= 28, "all of them: " .. n)
 end)
 
 T.test("one Esc shuts the log and the settings; the log opens again without them", function()
@@ -220,7 +250,7 @@ T.test("a switch saves at once: the XP bar off, its footer gone and the window c
 	local p = cog(ns)
 	local F = ns.F
 	local h0, list0, map0 = ns.frame:GetHeight(), rect(F.list), rect(F.mmMap)
-	local sw = row(ns, "Show XP bar")
+	local sw = row(ns, "XP bar")
 	T.ok(sw.on)
 	sw:Click()
 	T.eq(ns.db.xpShow, false, "saved")
@@ -235,7 +265,7 @@ T.test("a switch saves at once: the XP bar off, its footer gone and the window c
 	WOW.Advance(0.3)
 	T.ok(not F.footer:IsShown(), "still none after a reopen")
 	cog(ns)
-	row(ns, "Show XP bar"):Click()
+	row(ns, "XP bar"):Click()
 	T.near(ns.frame:GetHeight(), h0, TOL, "on: the height back")
 	T.ok(F.footer:IsShown() and F.seamParts[2]:IsShown())
 end)
@@ -284,14 +314,14 @@ T.test("pointing at a choice shows it on the log, unsaved; leaving puts the log 
 	ns.F.options:Hide()
 	T.eq(ns.Setting("texList"), "coll", "shut: as saved")
 	ns.RenderListArt = was
-	-- Spacing: a whole set at once
+	-- a size: a whole set at once
 	cog(ns)
 	sizes(ns)
-	local spacing = row(ns, "Spacing")
-	T.eq(lit(spacing), "Standard")
-	enter(T.Choice(spacing, "Roomy"))
+	local size = row(ns, "Size")
+	T.ok(tile(size, "standard").on)
+	enter(tile(size, "roomy"))
 	T.eq(ns.Layout.row.font, 13, "tried: the list in it")
-	leave(T.Choice(spacing, "Roomy"))
+	leave(tile(size, "roomy"))
 	T.eq(ns.Layout.row.font, 12)
 	T.eq(ns.db.questText, nil)
 end)
@@ -299,7 +329,7 @@ end)
 T.test("a choice that would move the window is only on a click: the list's side, how a quest opens, the scale", function()
 	local ns = open()
 	cog(ns)
-	for label, field in pairs({ ["Quest list side"] = "mapSide", ["Quest page animation"] = "swapMotion" }) do
+	for label, field in pairs({ ["Quest list side"] = "mapSide", ["Page animation"] = "swapMotion" }) do
 		for _, s in ipairs(row(ns, label).segs) do
 			enter(s)
 			T.eq(ns.Setting(field), ns.KeptSetting(field), label .. ": nothing tried")
@@ -311,15 +341,16 @@ T.test("a choice that would move the window is only on a click: the list's side,
 	WOW.Advance(SOON) -- behind the settings, once they cover both sides
 	T.eq(ns.Layout.mmBox.side, "left", "the window laid out anew")
 	T.ok(ns.F.options:IsShown(), "the settings moved with it")
-	T.Choice(row(ns, "Quest page animation"), "None"):Click()
+	T.Choice(row(ns, "Page animation"), "None"):Click()
 	T.eq(ns.SwapMotion(), "instant")
 end)
 
-T.test("the list's sizes: each slider draws the list at it; Compact, Standard and Roomy set all seven", function()
+T.test("the list's sizes: each slider draws the list at it; Compact, Standard and Roomy set all seven, else it says they are yours", function()
 	local ns = open()
 	cog(ns)
 	sizes(ns)
-	local L, spacing = ns.Layout, row(ns, "Spacing")
+	local L, size = ns.Layout, row(ns, "Size")
+	local note = page(ns, "Quest list", "Size and spacing").note
 	local function drawn()
 		for _, r in ipairs(ns.F.rows) do
 			if r:IsShown() then
@@ -334,19 +365,21 @@ T.test("the list's sizes: each slider draws the list at it; Compact, Standard an
 	T.eq(L.row.h, 19)
 	T.eq(gap.words:GetText(), "1")
 	drawn()
-	T.eq(lit(spacing), "", "sizes of your own: none of the three")
+	T.ok(not (tile(size, "compact").on or tile(size, "standard").on or tile(size, "roomy").on), "sizes of your own: none of the three")
+	T.eq(note:GetText(), "Your own sizes. Pick a picture to go back to it.")
 	local zone = L.zone.h
-	T.Choice(spacing, "Roomy"):Click()
-	T.eq(lit(spacing), "Roomy")
+	tile(size, "roomy"):Click()
+	T.ok(tile(size, "roomy").on)
+	T.eq(note:GetText(), "Pick a size, or set each part yourself")
 	for field, v in pairs(ns.LIST_SIZES.roomy) do
 		T.eq(ns.Setting(field), v, field)
 	end
 	T.near(L.zone.h, zone + 4, 0.5, "4 higher, to the pixel")
 	drawn()
-	T.Choice(spacing, "Compact"):Click()
+	tile(size, "compact"):Click()
 	T.ok(L.row.h < 18, "smaller words, closer rows")
 	drawn()
-	T.Choice(spacing, "Standard"):Click()
+	tile(size, "standard"):Click()
 	for field in pairs(ns.LIST_SIZES.standard) do
 		T.eq(ns.db[field], nil, field .. ": the default, unsaved")
 	end
@@ -359,9 +392,9 @@ T.test("scale: 80 to 120 in fives; the window's scale follows and its top left s
 	local ns = open()
 	cog(ns)
 	local before = rect(ns.frame)
-	WOW.RunScript(row(ns, "Window scale"), "OnMouseWheel", 1)
+	WOW.RunScript(row(ns, "Window size"), "OnMouseWheel", 1)
 	T.eq(ns.db.scale, 105, "105 saved")
-	T.eq(row(ns, "Window scale").words:GetText(), "105%")
+	T.eq(row(ns, "Window size").words:GetText(), "105%")
 	T.near(ns.frame:GetScale(), 1.05, 1e-9)
 	local after = rect(ns.frame)
 	T.near(after.l, before.l, TOL, "left kept on screen")
@@ -383,7 +416,7 @@ T.test("scale: 80 to 120 in fives; the window's scale follows and its top left s
 	T.eq(calls, 1)
 end)
 
-T.test("sounds: Opening and closing the log off silences the log's own", function()
+T.test("sounds: Opening and closing off silences the log's own", function()
 	local ns = open()
 	local played, was = 0, PlaySound
 	PlaySound = function()
@@ -394,7 +427,7 @@ T.test("sounds: Opening and closing the log off silences the log's own", functio
 	local on = played
 	T.ok(on >= 2, "both by default")
 	cog(ns)
-	row(ns, "Opening and closing the log"):Click()
+	row(ns, "Opening and closing"):Click()
 	ns.Hide()
 	played = 0
 	ns.Show()
@@ -437,10 +470,10 @@ T.test("a drag: the press sets the value under the pointer, it follows to the re
 	WOW.cursorX = nil
 end)
 
-T.test("the Scale slider's drag: the window stays as it is till the hand lets go; an outline shows the size it will have", function()
+T.test("Window size's drag: the window stays as it is till the hand lets go; an outline shows the size it will have", function()
 	local ns = open()
 	cog(ns)
-	local track = row(ns, "Window scale")
+	local track = row(ns, "Window size")
 	local function at(share)
 		WOW.cursorX = (track:GetLeft() + share * track:GetWidth()) * track:GetEffectiveScale()
 	end
@@ -473,18 +506,17 @@ end)
 ----------------------------------------
 -- What it needs, resetting, saving
 ----------------------------------------
-T.test("without Questie: what needs it greyed, with what it needs under the pointer; the rest as ever; no error", function()
+T.test("without Questie: what needs it faint and says so in place of its note; the rest as ever; no error", function()
 	local ns = open(nil, { noQuestie = true })
 	cog(ns)
-	for _, label in ipairs({ "Show reputation medallion", "Chain position", "Step details", "Steps with details", "Auto-open chains",
-		"Quest icons and areas", "Dim other quests" }) do
-		local r = row(ns, label)
-		T.ok(r.cover:IsShown() and r:GetAlpha() < 1, label)
-		enter(r.cover)
-		T.ok(tostring(WOW.tooltip.lines[2].text):find("Questie", 1, true), label .. ": says so")
-		leave(r.cover)
+	for _, label in ipairs({ "Reputation", "Chain position", "Text under a step", "Steps with text", "Quest icons", "Dim other quests" }) do
+		local r = row(ns, label):GetParent() -- the setting's row
+		T.ok(r.off, label)
+		T.ok(r.note:GetText():find("Questie", 1, true), label .. ": says so, under its name")
 	end
-	T.eq(row(ns, "Reward choice box").cover, nil)
+	T.ok(not row(ns, "Reward choice box"):GetParent().off)
+	T.eq(page(ns, "Quest chain").hint:GetText(), "Quest chains come from Questie.")
+	T.ok(row(ns, "Chain position").cover:IsShown(), "a click on it does nothing")
 	T.eq(#ns.errors, 0)
 end)
 

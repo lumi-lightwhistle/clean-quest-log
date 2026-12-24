@@ -1,4 +1,4 @@
--- Clean Quest Log: the settings window's sizes (round 66, 23 Dec 2026, docs/decisions/settings.md), and two settings that move
+-- Clean Quest Log: the settings window's sizes (24 Dec 2026, docs/decisions/settings.md), and two settings that move
 -- the log's own boxes: the XP bar shown or not (the footer cut away) and your zone first. Part of ns.Layout
 -- (Core/Layout.lua).
 local _, ns = ...
@@ -10,55 +10,61 @@ local px = ns.Px
 ----------------------------------------
 -- The settings window: over the map, exactly (L.mmBox.map and its edge)
 ----------------------------------------
--- Every number is a pixel of the approved picture (UI/Options/ places with K.Put, which takes them), from the window's top
--- left; fonts are in units, by role. `w` x `h` the window; `low` the same at the foot of the map, for the pages about
--- the map: its page names (`x` in, `pad` either side), its settings' titles, controls and notes. side: the page names' column;
--- head: the page's name; foot: Reset all settings, the `hint` and Done. The page starts `x` in and is `wide`; a boxed list's row is
--- `pad` in; words: how far its name stands over its middle and its note
--- under it, tighter in a row less than `low` high. slider: its track `line` thick, `knob` round, `gap` before its value box;
--- tile: a picture's edge, and the picked one's.
+-- Every number is a pixel of the approved pictures (24 Dec 2026; UI/Options/ places with K.Put, which takes them), from the window's
+-- top left; fonts are in units, by role. `w` x `h` the window at its tallest: the pages about the map and the chain (`chain`, `map`,
+-- `steps`: how high) leave those in sight over it. A page starts `x` in, right under the bar, and is `wide`. bar: the pages' names,
+-- `pad` either side, the one on show with a mark `line` thick under it, `mark` in from its sides; Undo and Done, each { x, w }. foot:
+-- what the page says of itself and Reset all settings, their middle `mid` down it. A setting (`set`): a row `h` high, its name `name`
+-- over its middle and its note `say` under it, a `line` at its foot, lit `out` past it to the window's edges; two side by side: each
+-- `cell` wide, the second at `column`, lit `cellOut` past. Its control ends where it does: a choice `seg` high, a slider `track` long
+-- (`cellTrack`), `gap` (`cellGap`) before its `value`. head: a group's name, its note `gap` after it and `down` lower. parts: a page's
+-- parts by name, their middle and the line under the one on show, `gap` apart, the note at the far right; rows: where a page's own rows
+-- start. tile: a picture's edge, and the picked one's; the dot after a changed theme's name.
 L.opt = {
-	w = 1257, h = 839, edge = 2, shadow = 26, x = 268, wide = 961, pad = 22,
-	side = { w = 236, brand = 62, x = 28, caps = { 101, 241 }, navs = { 118, 165, 258, 305, 352, 399 }, navH = 47, mark = 3,
-		markIn = 10 },
-	head = { x = 242, h = 62, subGap = 24, mid = 32 },
-	foot = { y = 773, h = 64, btnY = 784, btnH = 44, hint = 328, reset = { 26, 236 }, done = { 1059, 172 } },
-	low = { h = 200, bar = 54, x = 2, pad = 24, mid = 28, done = { 1099, 9, 144, 38 }, title = 89, y = 115, note = 178, toggle = 122,
-		mark = 14, segPad = 11 },
-	words = { low = 70, tight = { 11, 14 }, loose = { 15, 19 } },
+	w = 1257, h = 839, edge = 2, shadow = 26, x = 36, wide = 1185, chain = 352, map = 276, steps = 352,
+	bar = { h = 56, pad = 24, mark = 14, line = 3, y = 9, btnH = 38, done = { 1089, 144 }, undo = { 987, 92 } },
+	foot = { h = 56, mid = 27, btnH = 36, reset = { 1031, 200 } },
+	set = { h = 76, name = 13, say = 14, line = 1, out = 34, cell = 572, column = 613, cellOut = 16, seg = 40, track = 340, gap = 24,
+		cellTrack = 196, cellGap = 22, value = 74 },
+	head = { gap = 16, down = 1 },
+	parts = { y = 36, h = 44, line = 56, thick = 2, gap = 40, note = 38 },
+	rows = 8, first = { head = 38, rows = 62, apart = 48, after = 24 }, -- General and Quest page: their groups, one under the other
 	seg = { h = 44, line = 2, pad = 16 },
 	toggle = { w = 54, h = 30, inset = 4 },
-	slider = { h = 40, line = 7, knob = 28, ring = 3, boxH = 38, gap = 22, gapS = 18 },
-	tile = { edge = 2, on = 3, name = 25, dot = 7 },
-	font = { brand = 14.5, cap = 10.5, nav = 14, title = 18, sub = 11, label = 13, note = 10.5, seg = 12, value = 11.5,
-		reset = 12, done = 13, words = 12, part = 13.5, tile = 11, back = 11.5, strip = 13 },
-	-- Quest list, a tab each (`tabs` wide, in the head). Appearance: sections from `top`, `apart` between them, each `h` high: its
-	-- name's middle `name` down and its note's, `gap` after it; pictures from `y`, their names `says` under them; its slider, `track`
-	-- wide, its middle `foot` over the section's. back: each picture the whole list, `w` x `high`, `gap` apart and `group` more
-	-- between whose they are (`cap`), `lift` as bright, for so small a picture, and the bare one `smooth`; heads: under its pictures two
-	-- `rows`: the mark, its two choices `marks` wide and `between` apart, and the slider; zone: two switches and under them two
-	-- sliders, side by side, up to `right` and from `x`; bare: the "Simple" picture: its line, `a` strong, `line` down, its name's middle
-	-- `mid` down and its mark after it (an icon's, a word's `gap`), all `x` in; narrower than `wide` a short
-	-- name alone, `near` in. Size and order: sizes, two boxes, a row every `row`; order: your own zone. `w` x `h`, `gap`:
-	-- a picture in Edit mode's boxes; head: how far a heading's end is from its picture's middle; step: from one heading to the next
-	list = { dark = 25, w = 160, h = 56, gap = 8, head = 165, step = 40, tabs = { 150, 178 }, segH = 36, top = 80, apart = 14, name = 28,
-		note = { gap = 14, y = 29.5 }, says = 16, foot = 30, track = 640, value = 78, valueGap = 24,
-		back = { h = 281, y = 78, w = 89, high = 117, gap = 10, group = 18, cap = 62, lift = 2.25, smooth = 1.3 },
-		heads = { h = 234, y = 56, gap = 14, rows = { 162, 204 }, marks = { 72, 74, 122, 122 }, between = 12 },
-		zone = { h = 137, switch = 66, y = 107, track = 176, right = 456, x = 500 },
-		bare = { font = TY.body, word = TY.small, x = 14, wide = 200, near = 14, line = 13, thick = 1, a = 0.3, mid = 35, icon = 30, up = 1, gap = { 9, 11 } },
-		sizes = { y = 128, w = 474.5, h = 296, x = { 268, 754.5 }, name = 32, first = 60, row = 56, track = 96, value = 62 },
-		order = { cap = 440, y = 484, h = 88 } },
-	-- Theme: ten corners of the window, `cols` to a line (each from `top` over it), their names' middles `name` under them; cap: the
-	-- name over the three rows and its two buttons; row: its height, how wide its choices are; pic: a choice's picture, on black
-	-- `shade` strong; ready: the finished step's bar after the word; button: how far in it stands; apart: how far two of its
-	-- colours have to be to be two choices
-	theme = { w = 173, h = 97, dx = 197, dy = 160, cols = 5, y = 92, name = 20, top = 1,
-		cap = { y = 420, h = 42, btnH = 34, save = 154, reset = 216, between = 8 }, row = { h = 88, w = 664 },
-		pic = { h = 40, gap = 8, shade = 0.35 }, ready = { gap = 10, w = 5, h = 20 }, button = { 5, 6 }, apart = 60 / 255 },
+	slider = { h = 40, line = 7, knob = 28, ring = 3, boxH = 38, gapS = 18 },
+	tile = { edge = 2, on = 3, dot = 7, gap = 9 },
+	font = { brand = 14.5, label = 13, note = 10.5, seg = 12, value = 11.5, done = 13, back = 11.5, strip = 13, name = 13.5, say = 11.5,
+		head = 15, part = 16, tile = 12.5, small = 11 },
+	-- Quest list. dark: how light the little pictures of it are, whatever the list wears; for Edit mode's boxes a picture is `w` x `h`,
+	-- `gap` apart, a background's back.w x back.high; lift: how much brighter one so small is, and the bare one (`smooth`); head: how
+	-- far a heading's end is from its picture's middle; step: from one heading to the next. bare: the "Simple" one there: its line, `a`
+	-- strong, `line` down, its name's middle `mid` down, both `x` in. The page's: backs, five backgrounds; heads: the four headings,
+	-- each two of them; marks: the four; dy: from one line of them to the next; cut: how much of the list's left and top a picture
+	-- leaves out, a heading with a band and a "Simple" one; sizes: three lists; says: a picture's name under it
+	list = { dark = 25, w = 160, h = 56, gap = 8, head = 165, step = 40, back = { w = 89, high = 117, lift = 2.25, smooth = 1.3 },
+		bare = { font = TY.body, x = 14, line = 13, thick = 1, a = 0.3, mid = 35 },
+		backs = { y = 88, w = 221, h = 236, gap = 20, says = 22, rows = 374, line = 464, head = 500, open = 524 },
+		heads = { y = 90, w = 582, h = 80, gap = 21, dy = 136, says = 21, row = 364, line = 454, head = 494, top = true },
+		marks = { y = 522, w = 582, h = 42, gap = 21, dy = 94, says = 19 }, cut = { band = { 12, 0 }, simple = { 5, 4 } },
+		sizes = { y = 88, w = 381, h = 209, gap = 21, says = 22, line = 345, head = 377, rows = 395 } },
+	-- Theme: ten corners of the window, `cols` to a line (each from `top` over it), then the buttons; how far in one stands (`inset`,
+	-- its height `btnH`)
+	theme = { y = 92, w = 221, h = 128, gap = 20, dy = 190, cols = 5, says = 21, top = 1, line = 486, head = 528,
+		btns = { y = 560, h = 48, gap = 10, inset = 10, btnH = 36 }, save = { 813, 19, 164, 38 }, reset = { 989, 19, 196, 38 }, shade = 0.35 },
+	-- A quest's and a step's colours (UI/Options/Swatches.lua): the theme's own, a thin line `line` in, `first` more before the ten, "More..."
+	-- `more` after them; edge: how strong a swatch's is; the ring `on` wide, `out` past it; dot: the theme's own's, its rim and it
+	swatch = { size = 40, gap = 10, first = 12, more = 4, line = 6, edge = 0.18, on = 2, out = 5, dot = { 11, 8 }, font = 11.5 },
+	-- Quest names: looks, the four samples: a `line` each, `pad` over and under them, `x` in; `name` and `note` under one; then the row
+	-- of its button. kinds: the kinds `w` wide, the line after them `rule` on; `x` and `right`: where the picked one's colours start and
+	-- how wide they are: the example `big`, how `many`, then two `blocks`, `apart`, each a `head` and its swatches
+	looks = { head = 104, y = 132, gap = 20, line = 36, pad = 12, x = 18, name = 24, note = 47, rule = 456, row = 464, btn = { 200, 40 } },
+	kinds = { back = { 84, 170, 38 }, after = 24, title = 103, y = 142, w = 440, rule = 14, bar = 3, wash = 0.6, font = 14, up = 13, down = 14,
+		clear = 8, x = 496, right = 689, big = 20, bigY = 26, many = 58, blocks = 104, apart = 146, head = 34, swatch = 64 },
+	-- Chain steps: three tiles, each a piece of the bar, its name and what it is; the swatches' row, "More..." as wide as leaves its words room
+	stairs = { y = 80, h = 68, gap = 20, bar = { 21, 14, 6, 40 }, rim = 0.7, x = 44, name = 23, note = 47, row = 170, more = 201 },
 	-- keep: another theme picked while there are colours that aren't saved (UI/Options/ThemeKeep.lua): the question's box at x, y,
 	-- the window under it `shade` darker; its title's middle, its head, its two lines' middles, then its buttons
-	keep = { x = 428, y = 292, w = 640, h = 226, shade = 0.62, pad = 22, mid = 27, head = 54, line = 91, note = 122, btnH = 40, gap = 10,
+	keep = { x = 308, y = 292, w = 640, h = 226, shade = 0.62, pad = 22, mid = 27, head = 54, line = 91, note = 122, btnH = 40, gap = 10,
 		save = 194, drop = 256, stay = 110 },
 	-- While one of them is pointed at that the list wouldn't show: how much of the list's foot has to be clear
 	peek = 240,

@@ -1,6 +1,6 @@
 -- Clean Quest Log: a theme's picture on Settings > Theme (the user's pick "Real corners", 23 Dec 2026; smaller and calmer, 24
--- Dec; docs/decisions/settings.md): the window's own top right corner, made of its own pieces (its metal and stone, the list's
--- header with All lit) in that theme's colours, with what the player changed in it. Nothing in it takes the mouse.
+-- Dec; docs/decisions/settings.md): the window's own top right corner, made of its own pieces (its metal and stone, its buttons, the
+-- list's header with All lit) in that theme's colours, with what the player changed in it. Nothing in it takes the mouse.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local U = ns.U
@@ -50,6 +50,16 @@ local function metal(win)
 	made.RightEdge:SetHeight(U(px(T.h)))
 end
 
+-- The lock, the maximise button, the close box, as they stand in the title bar.
+local function squares(bar)
+	local X, step = L.close, L.close.w + L.mm.max.gap
+	for i, b in ipairs({ { "GlyphClose", X.glyph }, { "GlyphMax", L.mm.max.glyph }, { "GlyphLock", L.lock.glyph } }) do
+		local f = CreateFrame("Frame", nil, bar)
+		A.TitleArt(f, b[1], b[2])
+		ns.Place(f, bar, X.x - (i - 1) * step, X.y)
+	end
+end
+
 -- All, lit, its right edge `x` in from the header's left.
 local function all(h, x)
 	local H = L.head
@@ -61,8 +71,12 @@ local function all(h, x)
 	on:SetAllPoints(f)
 	local label = ns.Text(on, H.font, C.gold)
 	label:SetText("All")
-	label:SetPoint("CENTER", on, "CENTER", 0, -U(H.ink * H.font))
-	local w = A.Whole(label:GetStringWidth() / L.k + 2 * H.tab.pad)
+	local count = ns.Text(on, H.sec, C.headSec)
+	count:SetText(ns.F.all.count:GetText())
+	local after = H.tab.pad + label:GetStringWidth() / L.k + H.gap
+	ns.Anchor(label, "LEFT", on, "LEFT", U(H.tab.pad), -U(H.ink * H.font))
+	ns.Anchor(count, "LEFT", on, "LEFT", U(after), -U(H.ink * H.sec))
+	local w = A.Whole(after + count:GetStringWidth() / L.k + H.tab.pad)
 	f:SetSize(U(w), U(H.ctl))
 	ns.HeadAt(f, h, x - w)
 end
@@ -104,6 +118,7 @@ function K.ThemeCorner(pic)
 	bar.raise = 2
 	bar:SetAllPoints(win)
 	ns.TitlePicture(bar, win, from)
+	squares(bar)
 	header(win, from)
 	K.Quiet(win)
 	return win

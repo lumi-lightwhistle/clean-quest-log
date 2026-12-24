@@ -1,11 +1,11 @@
 {
  "Login: load files + build every frame": {
-  "widget": 8608,
+  "widget": 7806,
   "api": 174,
   "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 4435,
+  "widget": 4433,
   "api": 545,
   "raised": "24 Dec 2026: round 77: a chain's quests are asked for what they pay, once each"
  },
@@ -30,7 +30,7 @@
   "api": 0
  },
  "Open the window (L), first time": {
-  "widget": 914,
+  "widget": 912,
   "api": 304,
   "raised": "21 Dec 2026: round 42 (21 Dec 2026): the chain line's raised plate fades as its pocket presses in, and the turn-in is laid word by word in the objective"
  },
@@ -121,12 +121,12 @@
   "raised": "24 Dec 2026: round 72 (docs/decisions/swap-motion.md): the page opens with One glide: the header's row and the chain's panel move with it, the panel put in a frame that cuts it, once"
  },
  "Chain: shut it (the page's line, the menu)": {
-  "widget": 365,
+  "widget": 363,
   "api": 25,
   "raised": "23 Dec 2026: round 61 (docs/decisions/page-head.md): another page asks the game for its zone's map, once, for the slice behind its title"
  },
  "Chain: open it (the page's line, the menu)": {
-  "widget": 494,
+  "widget": 492,
   "api": 20,
   "raised": "23 Dec 2026: the quest chain's new look (round 49, docs/decisions/chain-panel.md): the header's picture and bar, the panel's two halves and place headings are drawn in pieces"
  },
@@ -135,12 +135,12 @@
   "api": 0
  },
  "Relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 576,
+  "widget": 574,
   "api": 20,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Relayout 10 times (10 frames)": {
-  "widget": 5760,
+  "widget": 5740,
   "api": 200,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
@@ -154,34 +154,42 @@
   "api": 0
  },
  "Open the settings window, first time": {
-  "widget": 2086,
-  "api": 61,
+  "widget": 1371,
+  "api": 37,
   "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Close the settings window": {
-  "widget": 35,
+  "widget": 15,
   "api": 0,
   "raised": "24 Dec 2026: the cog's box drawn dim again (docs/decisions/edit-mode.md)"
  },
  "Open the settings window again": {
-  "widget": 167,
+  "widget": 110,
   "api": 2,
   "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Settings: the Quest list, first visit": {
-  "widget": 6240,
-  "api": 144,
+  "widget": 3157,
+  "api": 73,
   "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Settings: the Quest list again": {
-  "widget": 1178,
+  "widget": 1080,
   "api": 16,
   "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Close the settings window again": {
-  "widget": 792,
+  "widget": 1037,
   "api": 27,
-  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
+  "raised": "24 Dec 2026: Quest list opens on an example list (docs/decisions/settings.md), so closing draws the player's own list again"
+ },
+ "Settings: the chain's second lines tried, 0 frames on": {
+  "widget": 882,
+  "api": 9
+ },
+ "Settings: the chain's second lines tried, 2 frames on": {
+  "widget": 1539,
+  "api": 13
  },
  "Close the window (end)": {
   "widget": 25,
@@ -199,12 +207,12 @@
   "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "Map: login": {
-  "widget": 8810,
+  "widget": 7844,
   "api": 180,
   "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Map: warm-up after login": {
-  "widget": 4431,
+  "widget": 4429,
   "api": 542,
   "raised": "24 Dec 2026: round 77: a chain's quests are asked for what they pay, once each"
  },
@@ -224,7 +232,7 @@
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 287,
+  "widget": 285,
   "api": 9,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
@@ -239,7 +247,7 @@
   "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1672,
+  "widget": 1669,
   "api": 92,
   "raised": "23 Dec 2026: round 60 (docs/decisions/header.md): All and Ready, the search's field and the three square buttons are drawn in the pin's rounded pieces"
  }

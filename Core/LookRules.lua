@@ -1,8 +1,8 @@
 -- Clean Quest Log: the window's themes, pure (the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md; round 66,
--- docs/decisions/settings.md): the seven parts and their colours, the ten looks made of them, and the three parts a player
--- can change in the look they wear. What the picks make of every colour is Core/LookColors.lua's. Saving and wearing them:
--- Settings/Looks.lua, Core/Paint.lua. The settings page: UI/Options/PageTheme.lua.
--- Picks: { part = choice, ... }.
+-- docs/decisions/settings.md): the seven parts and their colours, the ten looks made of them, and the two parts a player can change in
+-- the look they wear, beside its single colours (Core/OwnColors.lua). What the picks make of every colour is Core/LookColors.lua's.
+-- Saving and wearing them: Settings/Looks.lua, Core/Paint.lua. The settings page: UI/Options/PageTheme.lua. Picks: { part = choice, ...
+-- }.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -27,8 +27,9 @@ Logic.LOOK_PARTS = {
 	{ key = "btn", name = "Buttons", choices = { { "now", "Game red", "6b120b" }, { "wine", "Deep wine", "4e1219" },
 		{ "rust", "Rust", "6b2c12" }, { "bronze", "Bronze", "5f431c" }, { "steel", "Steel blue", "243a58" },
 		{ "forest", "Forest", "1f4229" }, { "dusk", "Plum", "40294f" }, { "plain", "Plain", "33302c" } } },
-	{ key = "names", name = "Quest names", choices = { { "game", "By difficulty" }, { "soft", "By difficulty, softer" },
-		{ "level", "Level number only" }, { "gold", "All one colour" } } },
+	{ key = "names", name = "Quest names", choices = { { "game", "Full colour", note = "Number and name" },
+		{ "soft", "Soft colour", note = "Number and name, paler" }, { "level", "White names", note = "Only the number is coloured" },
+		{ "gold", "Gold names", note = "Only the number is coloured" } } },
 	{ key = "green", name = "Completed", choices = { { "now", "Two greens", "1aff1a", "4cc44c" },
 		{ "ready", "Green and grey", "1aff1a", "8f9f7e" }, { "soft", "Soft green", "6ee35c", "5da552" },
 		{ "lime", "Lime", "a8f07a", "6d9c43" }, { "jade", "Jade", "58e3a6", "4f9f80" },
@@ -38,10 +39,9 @@ Logic.LOOK_PARTS = {
 		{ "rust", "Rust name", "86240a" }, { "plain", "Ink only", "2a1a0a" } } },
 }
 
--- The parts a player can change in a look, kept with it (round 66), and the colour of their own that stands in for one (Edit
--- mode's, Core/OwnColors.lua: `own` in the picks, { kind = "rrggbb" }): picking the part's choice drops it.
-Logic.LOOK_TWEAKS = { "names", "green", "btn" }
-local OWN_FOR = { names = "quests", green = "done" }
+-- The parts a player can change in a look, kept with it (round 66), beside the colours of their own (`own` in the picks, { key =
+-- "rrggbb" }: Core/OwnColors.lua).
+Logic.LOOK_TWEAKS = { "names", "btn" }
 
 -- The looks: panel, gold, line, btn, names, green, ink. The first is the default for everyone. A finished step is a real
 -- green in each, never a gold or a grey one that passes for yours (round 69).
@@ -101,17 +101,11 @@ function Logic.LookPicks(key, tweaks)
 		o[part] = tweaks and tweaks[part] or o[part]
 	end
 	o.own = tweaks and Logic.OwnColors(tweaks.own) or nil
-	o.tones = tweaks and tweaks.names and not (o.own and o.own.quests) or nil -- the chain's own step as the list says it
 	return o
 end
 
--- What the picks say of a part: its choice, or "own" while a colour of the player's own stands in for it.
-function Logic.LookPart(o, part)
-	return o.own and o.own[OWN_FOR[part]] and "own" or o[part]
-end
-
--- A look's changes with one more: a part's choice (of the three), or a colour of the player's own (nil: the look's; "line" and
--- "panel" are parts of a look too, but only a colour here); a new table.
+-- A look's changes with one more: a part's choice (of the two; another way to colour quest names drops the player's own for them), or
+-- a colour of the player's own (nil: the look's; "line" and "panel" are parts of a look too, but only a colour here); a new table.
 function Logic.LookWith(tweaks, part, v)
 	local out = { own = {} }
 	for _, p in ipairs(Logic.LOOK_TWEAKS) do
@@ -122,8 +116,8 @@ function Logic.LookWith(tweaks, part, v)
 	end
 	if TWEAK[part] then
 		out[part] = v
-		if OWN_FOR[part] then
-			out.own[OWN_FOR[part]] = nil
+		if part == "names" then
+			Logic.DropKinds(out.own)
 		end
 	elseif part then
 		out.own[part] = v
@@ -134,18 +128,28 @@ end
 -- What of `o` (saved: anything) changes look `key`, held to what there is; nil: nothing does.
 function Logic.LookTweaks(key, o)
 	local own, out = Logic.LookPicks(key), nil
-	for _, part in ipairs(own and type(o) == "table" and Logic.LOOK_TWEAKS or {}) do
+	o = type(o) == "table" and Logic.OldQuestColors(o) or nil
+	for _, part in ipairs(own and o and Logic.LOOK_TWEAKS or {}) do
 		if CHOICE[part][o[part]] and o[part] ~= own[part] then
 			out = out or {}
 			out[part] = o[part]
 		end
 	end
-	local colors = own and type(o) == "table" and Logic.OwnColors(o.own) or nil
+	local colors = own and o and Logic.OwnColors(o.own) or nil
 	if colors then
 		out = out or {}
 		out.own = colors
 	end
 	return out
+end
+
+local function holds(a, b)
+	for key, v in pairs(b or {}) do
+		if not a or a[key] ~= v then
+			return false
+		end
+	end
+	return true
 end
 
 -- Two sets of picks alike.
@@ -155,10 +159,5 @@ function Logic.SameLook(a, b)
 			return false
 		end
 	end
-	for _, p in ipairs(Logic.OWN_COLORS) do
-		if (a.own and a.own[p.key]) ~= (b.own and b.own[p.key]) then
-			return false
-		end
-	end
-	return true
+	return holds(a.own, b.own) and holds(b.own, a.own)
 end

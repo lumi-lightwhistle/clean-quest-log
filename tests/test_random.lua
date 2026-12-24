@@ -17,7 +17,7 @@ end
 
 local OPTIONS = {
 	{ "SetSwapMotion", { "instant", "fade", "slide" } },
-	{ "SetMapChain", { "near", "far", "tab" } }, { "SetMapSide", { "left", "right" } }, { "SetXPShow", { true, false } },
+	{ "SetMapChain", { "near", "far" } }, { "SetMapSide", { "left", "right" } }, { "SetXPShow", { true, false } },
 	{ "SetScale", { 80, 100, 120 } },
 	{ "SetListGap", { 0, 6 } },
 	{ "SetMapAreas", { "questie", "bz", "both" } }, { "SetChainRows", { "mine", "open", "all" } },

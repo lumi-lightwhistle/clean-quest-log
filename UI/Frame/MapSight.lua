@@ -31,7 +31,7 @@ end
 
 -- The open chain panel's box in the slot (left, right, foot), or nil.
 function Li.ChainBox()
-	if not (ns.DrawerIsOpen() and ns.MapChainPlace() ~= "tab") then
+	if not ns.DrawerIsOpen() then
 		return nil
 	end
 	local W, m = L.wing, L.mmBox.map

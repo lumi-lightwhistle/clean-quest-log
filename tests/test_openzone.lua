@@ -216,9 +216,17 @@ end)
 
 T.test("a heading with no picture (a profession): the ground alone; none behind your zone, which has its card", function()
 	local ns = open({ { "Cooking", 2 }, { "Winterspring", 2 } }, { place = { sub = "", real = "Winterspring" },
-		db = { zoneFirst = true, zoneHold = false } })
+		db = { zoneFirst = true } })
 	local on = beds(ns)
 	T.eq(#on, 1, "your zone has its card")
+	local H, share = ns.Layout.here, ns.Layout.here.share
+	H.share = 0.01 -- too tall to hold: its card scrolls with the rest
+	ns.RenderList()
+	T.ok(ns.ListKit.flow, "fixture: it scrolls")
+	T.eq(#beds(ns), 1, "scrolling too, your zone has its card")
+	H.share = share
+	ns.RenderList()
+	on = beds(ns)
 	T.near(T.box(ns, on[1], ns.F.list).y, T.box(ns, row(ns, "Cooking"), ns.F.list).y + ns.Layout.zone.h
 		+ ns.Layout.headMap.over, 0.01, "Cooking's")
 	T.eq(#drawn(on[1]), 0, "no drawing")
@@ -228,9 +236,9 @@ end)
 T.test("the settings: its map's strength and its ground's darkness at once; switched off no drawing, the names as they were", function()
 	local ns = open({ { "Winterspring", 3 } })
 	local C, O, Logic = ns.C, ns.Layout.openZone, ns.Logic
-	local rgb = ns.QuestTitleRGB
-	ns.QuestTitleRGB = function()
-		return 0.2, 0.6, 0.2
+	local ink = ns.QuestInk
+	ns.QuestInk = function()
+		return 0.2, 0.6, 0.2, { 0.2, 0.6, 0.2, 1 }
 	end
 	ns.Repaint()
 	local function name()
@@ -265,7 +273,7 @@ T.test("the settings: its map's strength and its ground's darkness at once; swit
 	ns.SetTex("open", "pics", false)
 	ns.SetTex("open", "maps", true)
 	T.near(most(), 1 - (1 - O.a / 2) ^ 2, TOL, "back, whatever dungeons have")
-	ns.QuestTitleRGB = rgb
+	ns.QuestInk = ink
 end)
 
 -- Round 66: the list's darkness and the opened zones' are apart, whichever is the darker.
