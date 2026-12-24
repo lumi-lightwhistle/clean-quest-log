@@ -51,6 +51,7 @@ local function paint(row)
 	local kind = r and r.kind
 	v = v * v * (3 - 2 * v) -- soft at both ends
 	K.LightMap(row, kind == "zone" and v or 0) -- HereMap.lua
+	K.LightSimple(row, kind == "zone" and v or 0) -- Simple.lua
 	if kind == "zone" then
 		K.ZoneRGB(row, r, v)
 	elseif kind == "quest" then
@@ -333,8 +334,8 @@ function K.Rehover()
 	if not row then
 		return
 	end
-	local past = row.past or 0 -- (the client's answer leaves out the hit area's: ListRows.lua)
-	if not (row.data and row:IsVisible() and row:IsMouseOver(past, -past, 0, 0)) then
+	-- (the client's answer leaves out the hit area's: K.FitMouse)
+	if not (row.data and row:IsVisible() and row:IsMouseOver(row.past or 0, -(row.under or 0), 0, 0)) then
 		release(row)
 	elseif key(row.data) ~= hoverKey then
 		rowEnter(row)

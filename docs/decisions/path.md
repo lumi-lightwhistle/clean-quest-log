@@ -18,7 +18,7 @@ rest now of the add-on". Stills in the chat, seven icons and five paths: "Use B,
   as light as they are (`Core/OwnColors.lua`). Its offered colours are lighter than they were: a light, not a fill.
 - My call: the light starts at the groove; in the picture 3 px of plain stone lay between them on its left.
 - In game 24 Dec: book, grooves, names and light within a pixel of the picture; World alone, a continent, a zone; both lists; the pointer on
-  each; Edit mode's box. A step's name stayed grey while its list was open (white in the picture): white now. Not seen: a dungeon, a path
+  each; Edit mode's box. A step's name stayed grey while its list was open (white in the picture): white now, and seen by the user ("Yes, all good"). Not seen: a dungeon, a path
   too long for the bar, other themes, another colour picked in Edit mode.
 
 ## The world path over the map (22 Dec 2026, round 44 part 4)

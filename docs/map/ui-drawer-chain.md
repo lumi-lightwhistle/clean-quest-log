@@ -8,12 +8,12 @@ the bars down the open chain (the user's pick "A bar for each zone", 23 Dec 2026
 - **Which pieces** L14: K.BarPieces L18
 - **Drawing them** L43: K.MakeBar L46, draw L57, K.DrawBar L72
 
-## UI/Drawer/Chain/ChainHeads.lua (221 lines)
+## UI/Drawer/Chain/ChainHeads.lua (215 lines)
 the places in the chain's panel (round 49, 23 Dec 2026, docs/decisions/chain-panel.md): the steps are listed under the place they are done in
   (Logic.ChainParts), its name over its own map, which goes on down behind its steps to the next place's ("Whole stretch", round 59); a dungeon's, a raid's...
 - **(top)** L1: K.Lit L24
-- **Drawing one** L29: pictureOf L32, lines L37, mapPart L46, kindPart L57 (inner: from L62), mark L89, drawRule L105, draw L122, K.ShadeHead L149
-- **Making and filling one** L168: K.MakePlainHead L171, K.FillPlainHead L182, K.MakeHead L199, K.FillHead L210
+- **Drawing one** L29: lines L32, mapPart L41, kindPart L52 (inner: from L57), mark L84, drawRule L100, draw L117, K.ShadeHead L143
+- **Making and filling one** L162: K.MakePlainHead L165, K.FillPlainHead L176, K.MakeHead L193, K.FillHead L204
 
 ## UI/Drawer/Chain/ChainFold.lua (240 lines)
 the finished steps in one line (round 49, the user's pick "64 From above", 23 Dec 2026, docs/decisions/chain-panel.md): a chain longer than the map is high
@@ -32,7 +32,7 @@ the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/c
 - **The second line** L108: twoLines L111, subText L117, K.RowH L126
 - **Making and filling a row** L132: K.MakeRow L134, K.FillRow L162
 
-## UI/Drawer/Chain/ChainRender.lua (390 lines)
+## UI/Drawer/Chain/ChainRender.lua (379 lines)
 rendering the chain's panel: where every place and step goes, which finished ones fold (ChainFold.lua), the panel's height, and the pane's render
   (ns.RenderDrawer).
 F: chainRows, chainHeads, chainLine, chainJump, chainKept, chainPartySig, trayLift, chainNeed, chainPlan, chainRowsKey, drawerChain, mapCtx, mapCtxM, mapCtxKey
@@ -41,5 +41,4 @@ F: chainRows, chainHeads, chainLine, chainJump, chainKept, chainPartySig, trayLi
 - **Drawing the steps** L121: pooled L123, drawSteps L128, K.BuildSteps L154
 - **Scrolling to a step** L166: ns.JumpChain L170, jumpOff L175, keepPick L185, ns.CheckChainParty L207
 - **A show keeps the rows (lean-down SP3, IG5)** L219: settingsPrint L223, partySig L238, drawKey L250
-- **The panel's render** L257: drawPanel L262, mapChain L305, ns.RenderTray L327, ns.RenderHeads L336, ns.RenderHeadsStrong L341, ctxKey L348, ns.RenderDrawer
-  L354
+- **The panel's render** L257: drawPanel L262, mapChain L305, ns.RenderTray L327, ctxKey L337, ns.RenderDrawer L343

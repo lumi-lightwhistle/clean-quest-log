@@ -1,5 +1,7 @@
 # Decisions: the quest chain's header, its panel and a step on the page
 
+**24 Dec 2026, zone maps always:** "I would have thought quest chain style was locked in as the zone type". Zone headings is the list's alone.
+
 ## Round 59: each place's map behind its steps; yours in the line's gold (built 23 Dec 2026)
 The user: "it's kind of hard to see the current quest highlight"; the name's "background blackness kind of just abruptly ends".
 - **Picked: 2, "Full colour"**, for every chain: the map (a dungeon's painting) from the name down behind all its steps, gone by the next
@@ -62,9 +64,7 @@ What the user likes, in their words: "I like subtlety … I like things that bel
   Now two dots a pixel, all in whole pixels of the screen.
 
 **My calls**
-- "Zone headings" (its picture and strength) works on the list, the header and the open chain together:
-  as bright as the list's by its own table (round 55, `zone-headings.md`), `bright` and `paint` in `L.chainPlace` times that; with
-  Old paper little of a map's colour.
+- As bright as the list's zone maps by its own table (round 55, `zone-headings.md`), `bright` and `paint` in `L.chainPlace` times that.
 - A dungeon Questie files in parts ("Blackrock Depths Shadowforge City") is one place by the dungeon's name.
 - The finished green goes deeper where a look's gold is near it (`colours.md`, round 69).
 - At the maximum level the foot says the reputation alone: none of the experience is yours.

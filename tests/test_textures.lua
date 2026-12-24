@@ -102,8 +102,8 @@ T.test("everyone starts with the user's own picks of 24 Dec 2026, an odd save to
 			end
 		end
 		table.sort(got)
-		T.same(got, { "choose strong 120", "heads look map", "heads strong 90", "list dark 65", "list look book",
-			"open dark 20", "open strong 100" })
+		T.same(got, { "choose strong 120", "heads at right", "heads look map", "heads mark icon", "heads strong 90",
+			"list dark 65", "list look book", "open dark 20", "open maps true", "open pics true", "open strong 100" })
 		for _, key in ipairs({ "panelArt", "panelArtLevel", "panelArtBlur", "rewardArt", "texTitle" }) do
 			T.eq(ns.db[key], nil, key .. " cleared")
 		end
@@ -190,10 +190,10 @@ end)
 -- The panels
 ----------------------------------------
 -- Bare headings and no zone maps: the list's picture is whole on the panel (test_openzone.lua has the rest of the rule).
-local BARE = { texHeads = "line", texOpenStrong = 0 }
+local BARE = { texHeads = "line", openMaps = false }
 
 T.test("Collections, a picture worked into it and Smooth on the list; the chain and the rewards as they were; every picture shipped", function()
-	local ns = open({ texList = "coll", texHeads = "line", texOpenStrong = 0 }, { page = true, rewards = true, sel = 92069 })
+	local ns = open({ texList = "coll", texHeads = "line", openMaps = false }, { page = true, rewards = true, sel = 92069 })
 	local all = surfaces(ns)
 	T.eq(file(all.list.tile), "TileCollections")
 	T.eq(file(all.list.shadeTop), "CornerShade")
@@ -366,7 +366,7 @@ T.test("a slice of a map: where it was picked to lie, else the map's middle; alw
 	T.same(parts, { { 100, 200, 0, 0.5 }, { 200, 300, 0.5, 1 }, { 300, 400, 1, 1 } }, "clear before the first stop")
 end)
 
-T.test("a zone's heading wears its own map, one with none the thin line; Thin line gives every one its line back", function()
+T.test("a zone's heading wears its own map, one with none the thin line; Simple takes both away", function()
 	local ns = open({}, { filter = twoZones })
 	local with, without = heading(ns, "Winterspring"), nil
 	for _, row in ipairs(ns.F.rows) do
@@ -385,7 +385,7 @@ T.test("a zone's heading wears its own map, one with none the thin line; Thin li
 	T.near(call(first, "SetGradient")[3].a, strong / 2, 1e-4, "Strength, at once")
 	ns.SetTex("heads", "look", "line")
 	T.eq(slices(heading(ns, "Winterspring")), 0)
-	T.ok(heading(ns, "Winterspring").rule:IsShown())
+	T.ok(not heading(ns, "Winterspring").rule:IsShown())
 	ns.SetTex("heads", "look", "map")
 	T.ok(slices(heading(ns, "Winterspring")) > 0, "back")
 end)

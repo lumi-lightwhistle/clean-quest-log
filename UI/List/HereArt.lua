@@ -132,19 +132,20 @@ local function tag(row)
 	end)
 end
 
--- As wide as its words, or as its pin alone where the heading's name ends too near them (a dungeon's long name, its icon after
--- the tag). Asked at every fill: only a change does anything.
-local function fitTag(row, r, icon)
+-- As wide as its words, or as its pin alone where the heading's own end too near them (row.headEnd: a dungeon's long name, its mark
+-- after the tag or by the name). Asked at every fill: only a change does anything.
+local function fitTag(row, r, at)
 	local f, T, Q = row.hereTag, L.here.tag, L.quest
-	if f.zone == r.zone and f.n == r.count and f.icon == icon and f.rowW == row.w and f.scale == L.k then
+	local left, ends = row.markLeft, row.headEnd
+	if f.zone == r.zone and f.n == r.count and f.at == at and f.left == left and f.ends == ends and f.rowW == row.w and f.scale == L.k then
 		return
 	end
-	f.zone, f.n, f.icon, f.rowW, f.scale = r.zone, r.count, icon, row.w, L.k
+	f.zone, f.n, f.at, f.left, f.ends, f.rowW, f.scale = r.zone, r.count, at, left, ends, row.w, L.k
 	-- from the row's right side to the tag's
-	local right = icon and Q.padR + Q.box.w + Q.box.gap + Q.chain / 2 + icon:GetWidth() / 2 / L.k + L.headPlace.icon.gap
-		or r.count and Q.padR + Q.box.w / 2 + row.count:GetStringWidth() / 2 / L.k + L.here.count or L.zone.padR
+	local right = at == "mark" and left + L.headPlace.icon.gap or at == "box" and Q.padR
+		or at == "count" and Q.padR + Q.box.w / 2 + row.count:GetStringWidth() / 2 / L.k + L.here.count or L.zone.padR
 	local w = T.padL + T.pin + T.gap + f.note:GetStringWidth() / L.k + T.padR
-	local words = L.zone.x + row.name:GetStringWidth() / L.k + L.zone.line.gap + w + right <= row.w
+	local words = ends + L.zone.line.gap + w + right <= row.w
 	if not words then
 		w = 2 * T.padL + T.pin
 	end
@@ -156,28 +157,33 @@ local function fitTag(row, r, icon)
 	end
 end
 
--- A row's lights reach the list's sides, the bar's lane too (the user, 23 Dec 2026), your zone's the card's.
-local function reach(row, t, over)
+-- A row's lights reach the list's sides, the bar's lane too (the user, 23 Dec 2026), your zone's the card's; `over` it, `under` it.
+local function reach(row, t, over, under)
 	local pad = row.hereMine and L.here.card.pad or 0
 	local x = pad - (L.ls.x - L.list.x)
 	t:ClearAllPoints()
 	t:SetPoint("TOPLEFT", row, "TOPLEFT", U(x), U(over))
-	t:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", U(L.list.w - 2 * pad + x - L.row.wScroll), -U(over))
+	t:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", U(L.list.w - 2 * pad + x - L.row.wScroll), -U(under))
 end
 
 function K.FitLights(row, mine)
-	row.hereMine, row.lightK, row.lightOver = mine, L.k, 0
-	reach(row, row.sel, 0)
-	reach(row, row.hover, 0)
+	row.hereMine, row.lightK, row.lightOver, row.lightUnder = mine, L.k, 0, 0
+	reach(row, row.sel, 0, 0)
+	reach(row, row.hover, 0, 0)
 	K.LightPick(row) -- RowArt.lua
 end
 
--- The pointer's: a heading's as far over and under it as its map (round 55), but not on your card, whose corners are round.
+-- The pointer's: a heading's as far over and under it as it takes the mouse (its map: round 55), but not on your card, whose corners
+-- are round; never over the quests a "Simple" one's row reaches in under (K.FitMouse).
 function K.FitHover(row)
-	local over = row.kind == "zone" and not row.hereMine and L.headMap.over or 0
-	if row.lightOver ~= over then
-		row.lightOver = over
-		reach(row, row.hover, over)
+	local over, under = 0, 0
+	if row.kind == "zone" then
+		over = not (row.hereMine or row.simple) and L.headMap.over or 0
+		under = math.min(over, (row.under or 0) / L.k)
+	end
+	if row.lightOver ~= over or row.lightUnder ~= under then
+		row.lightOver, row.lightUnder = over, under
+		reach(row, row.hover, over, under)
 	end
 end
 
@@ -197,21 +203,24 @@ function K.FillHere(row, r)
 		row.hereTag:SetShown(row.hereOn)
 	end
 	if zone then
-		local icon = mine and row.placeIcon and row.placeIcon:IsShown() and row.placeIcon or nil -- a dungeon's (HeadMap.lua)
-		local at = mine and (icon and "icon" or r.count and "count" or "end") or "off"
-		if row.hereAt ~= at then
-			row.hereAt = at
+		local at = "off"
+		if mine then -- after its mark at the right (HeadMark.lua), else its count; over the tick boxes where there is neither
+			at = row.markLeft and "mark" or row.simple and "box" or r.count and "count" or "end"
+		end
+		if row.hereAt ~= at or at == "mark" and row.hereBy ~= row.markLeft then
+			row.hereAt, row.hereBy = at, row.markLeft
 			local up = mine and U(L.here.up) or 0
-			if (row.foldUp or 0) ~= up then
+			if not row.simple and (row.foldUp or 0) ~= up then
 				row.foldUp = up
 				row.fold:SetPoint("LEFT", row, "LEFT", U(L.zone.padL), up)
 				row.foldShade:SetPoint("LEFT", row, "LEFT", U(L.zone.padL), up - U(L.softBox.shade))
 			end
 			if mine then -- a heading with no quests has no count
 				row.hereTag:ClearAllPoints()
-				if icon then -- as high as that (K.MarkPlace)
-					row.hereTag:SetPoint("RIGHT", row.placeIcon, "LEFT", -U(L.headPlace.icon.gap), 0)
-				elseif r.count then
+				if at == "mark" or at == "box" then
+					row.hereTag:SetPoint("RIGHT", row, "RIGHT", -U(at == "box" and L.quest.padR or row.markLeft + L.headPlace.icon.gap),
+						up - (row.simple and U(L.simple.drop) or 0)) -- level with the name
+				elseif at == "count" then
 					row.hereTag:SetPoint("RIGHT", row.count, "LEFT", -U(L.here.count), up)
 				else
 					row.hereTag:SetPoint("RIGHT", row, "RIGHT", -U(L.zone.padR), up)
@@ -220,11 +229,14 @@ function K.FillHere(row, r)
 			K.EndRule(row, mine and row.hereTag or row.count)
 		end
 		if mine then
-			fitTag(row, r, icon)
+			fitTag(row, r, at)
 		end
-	elseif r.kind == "none" and row.hereNone ~= mine then
-		row.hereNone = mine
-		row.none:ClearAllPoints()
-		row.none:SetPoint("LEFT", row, "LEFT", U(mine and L.zone.x or L.zone.padL), 0)
+	elseif r.kind == "none" then
+		local x = not mine and L.zone.padL or row.simple and L.simple.x or L.zone.x
+		if row.hereNone ~= x then
+			row.hereNone = x
+			row.none:ClearAllPoints()
+			row.none:SetPoint("LEFT", row, "LEFT", U(x), 0)
+		end
 	end
 end

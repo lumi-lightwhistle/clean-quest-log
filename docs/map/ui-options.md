@@ -57,19 +57,20 @@ Settings > Theme (round 66, 23 Dec 2026; made calmer 24 Dec, the user's pick "Sm
 - **The ten** L40: corner L44 (inner: b.Draw L53), corners L66
 - **The rows** L80: part L83, names L96 (inner: f:Refresh L104), DRAW.green L123, DRAW.btn L137, pictures L143, K.ThemePage L172 (inner: both:Refresh L184)
 
-## UI/Options/ListTiles.lua (84 lines)
+## UI/Options/ListTiles.lua (138 lines)
 the little pictures on Settings > Quest list (round 66, docs/decisions/settings.md): each choice is a piece of the real list wearing it, in the look worn: all
   of its ground, small (UI/Frame/Surface.lua), or a zone's heading (UI/List/HeadPlace.lua) on some of it. Drawn again with the page, so a...
-- **A piece of the list's panel in tile b** L17: piece L19 (inner: p.Draw L23)
-- **Each kind** L34: K.Paint.back L39 (inner: b.Draw L47), sampleZone L54, K.Paint.head L65 (inner: b.Draw L68)
+- **A piece of the list's panel in tile b** L18: piece L20 (inner: p.Draw L24)
+- **Each kind** L35: K.Paint.back L40 (inner: b.Draw L48), sampleZone L55, bareHeading L68, K.Paint.head L96 (inner: b.Draw L99)
+- **What Settings > Quest list and Edit mode's boxes have alike (round 74)** L118: pictured L121
 
-## UI/Options/PageList.lua (184 lines)
+## UI/Options/PageList.lua (200 lines)
 Settings > Quest list (docs/decisions/settings.md), two tabs in its head. Appearance (round 67, 24 Dec 2026): a section for each part of the list, its choices
   as named little pictures (ListTiles.lua) and the slider for them under those. Size and order: the spacing, the zone headings' and the...
 - **(top)** L1: percent L15, high L20, num L25
-- **Appearance** L31: section L34, slider L42, footSlider L48, picture L53 (inner: b.Dress L60), background L67, headings L84, inside L96, look L104
-- **Size and order** L113: sizes L115, spacing L126, order L139
-- **The page** L159: K.ListPage L161 (inner: open L167)
+- **Appearance** L32: section L35, named L43, slider L47, within L53, picture L60 (inner: b.Dress L67), background L74, headings L91, inside L107, look L120
+- **Size and order** L129: sizes L131, spacing L142, order L155
+- **The page** L175: K.ListPage L177 (inner: open L183)
 
 ## UI/Options/OptionsPages.lua (154 lines)
 the settings window's pages in their order (round 66, 23 Dec 2026, docs/decisions/settings.md): name, note (beside its title), tries (its choices show on the

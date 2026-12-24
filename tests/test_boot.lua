@@ -130,7 +130,8 @@ T.test("the settings redone: an old save's picks said the new way, once; what is
 	T.eq(db.schema, 3)
 	T.eq(ns.Setting("texListDark"), 65, "the list's darkness starts again: the opened zones' has its own now")
 	T.eq(ns.Setting("texOpenDark"), 20)
-	T.eq(ns.Setting("texOpenStrong"), 0, "Plain: its map at 0")
+	T.eq(tostring(ns.Setting("openMaps")) .. tostring(ns.Setting("openPics")), "falsefalse", "Plain: nothing behind the quests")
+	T.eq(ns.Setting("texOpenStrong"), 100, "as strong as it comes once one is on")
 	T.eq(ns.SoundFocus(), false, "one switch for the clicks and the page: off when either was")
 	T.eq(ns.MapAreas(), "bz", "without Questie the game's areas")
 	T.eq(db.mapAreas, "both", "the areas go with the icons")
@@ -144,4 +145,15 @@ T.test("the settings redone: an old save's picks said the new way, once; what is
 	ns.KeepSettings({ texListDark = 40 })
 	ns = T.Load({ db = db })
 	T.eq(ns.Setting("texListDark"), 40, "loaded again: nothing carried over twice")
+end)
+
+-- Round 74 (docs/decisions/simple-headings.md): none is said by the switches now, not by a strength of 0.
+T.test("a save with the zones' maps at 0%: both switches off, the strength as it comes; any other strength kept, both on", function()
+	for was, want in pairs({ [0] = "false false 100", [45] = "true true 45", [10] = "true true 10" }) do
+		local ns = T.Load({ db = { schema = 3, texOpenStrong = was } })
+		T.eq(tostring(ns.Setting("openMaps")) .. " " .. tostring(ns.Setting("openPics")) .. " " .. ns.Setting("texOpenStrong"), want)
+		ns.SetTex("open", "maps", true)
+		ns = T.Load({ db = ns.db })
+		T.eq(ns.Setting("openMaps"), true, "turned on: it stays on")
+	end
 end)

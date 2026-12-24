@@ -24,9 +24,9 @@ ns.LIST_SIZES = {
 	roomy = { headText = 14, headHeight = 4, zoneGap = 5, questText = 13, listGap = 4, questPad = 12, questIndent = 6 },
 }
 
--- Every size in use, by its field.
+-- Every size in use, by its field; `simple`: the headings are bare names, a row each (Core/Layout/ListSize.lua).
 function ns.ListSize()
-	local s = {}
+	local s = { simple = ns.Tex("heads", "look") == "line" }
 	for field in pairs(ns.LIST_SIZES.standard) do
 		s[field] = ns.Setting(field)
 	end

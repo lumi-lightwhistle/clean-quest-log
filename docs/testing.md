@@ -62,7 +62,7 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | keys | the L key, bindings across combat, Esc order, arrows |
 | layout | `Core/Layout.lua`'s boxes after login against the mock's (Map mode's: mapmode) |
 | list, sort, here, heremap, openzone | search, All, counts, empty, no-match, zones, Ready; sort; zone first |
-| colours, textures, headplace | looks, textures; dungeon headings |
+| colours, textures, headplace, simple | looks, textures; headings |
 | looks | old saves; rewards pinned or not |
 | live | the 0.5 s follow-up, the 5 s watchdog, a quest turning ready on its page |
 | mapmode, combatclose | boxes, window, note, side, max, saved, dock, combat, lock |

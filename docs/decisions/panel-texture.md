@@ -21,8 +21,8 @@ follows another (to begin with: the user's own settings, `settings.md`, 24 Dec):
 | Part | Choices | To begin with | Sliders |
 |---|---|---|---|
 | Quest list | Collections, Old book, Smooth, and since round 67 six engravings (below) | Old book | Darkness 65 |
-| Inside a zone | its map drawn on the list's ground | | Drawing 100, Darkness 20 |
-| Zone headings | Zone map, Old paper, Thin line, Carved lines (`zone-headings.md`) | Zone map | Strength 90 |
+| Inside a zone | Zone maps; Dungeons, raids and PvP: on or off | both on | Strength 100, Darkness 20 |
+| Zone headings | Zone map, Old paper, Carved lines, Simple (`zone-headings.md`) | Zone map | Strength 90 |
 | Reward choice box ("Choose 1 of 2") | none: its strength only, 0 to 300% | 120% (100% is as it was) | Strength |
 
 - **Since round 66 (23 Dec 2026, `settings.md`) only these are settings.** The rest is fixed as it was by default
@@ -47,8 +47,8 @@ follows another (to begin with: the user's own settings, `settings.md`, 24 Dec):
 - **Choices only: nothing is ever picked by the character's faction.**
 - **One size, one place** ("They should remain statically the same size"): the rows cover it, it never grows, moves or scrolls.
 - **While the zone maps are on it never shows behind the quests or the headings** ("so many overlaying textures"): plain stone there, the
-  picture from the last zone's foot down. With Inside a zone's Map strength at 0 it shows behind the quests too ("maybe we can offer an
-  option"), no setting of its own. Zone headings with a picture stay on plain stone; Thin line and Carved lines have none, so there it is whole.
+  picture from the last zone's foot down. With both of Inside a zone's switches off it shows behind the quests too ("maybe we can offer an
+  option"), no setting of its own. Zone headings with a picture stay on plain stone; Carved lines have none, so there it is whole; Simple: `simple-headings.md`.
 - Its colour is the look's light, its shade black; checked against the approved pictures in all ten looks. Its settings: `settings.md`.
 
 ## Built

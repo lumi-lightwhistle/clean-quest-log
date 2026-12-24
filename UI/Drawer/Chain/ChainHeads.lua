@@ -28,11 +28,6 @@ end
 ----------------------------------------
 -- Drawing one
 ----------------------------------------
--- What place pt's heading has behind it (ns.ChainPlace), or nil.
-local function pictureOf(pt)
-	return pt and ns.HeadPictures() and ns.ChainPlace(pt) or nil
-end
-
 -- A plain heading's two thin lines, stronger to the right.
 local function lines(s, w, h)
 	local N = L.chainPlace.line
@@ -121,16 +116,15 @@ end
 -- changed: gone at the picture's own foot, or a little past the next place.
 local function draw(b)
 	local P, s, w, pt = L.chainPlace, b.sheet, b.w, b.part
-	local strong, p, kind = ns.Tex("heads", "strong"), b.pic, b.kind
-	local key = table.concat({ pt.name, b.state, w, b.tall, L.k, looks, A.seen, strong, ns.Tex("heads", "look"),
-		tostring(p), tostring(kind) }, "|")
+	local p, kind = b.pic, b.kind
+	local key = table.concat({ pt.name, b.state, w, b.tall, L.k, looks, A.seen, tostring(p), tostring(kind) }, "|")
 	if b.key == key then
 		return
 	end
 	b.key, b.laid = key, nil
 	A.Begin(s)
 	if p and b.CreateMaskTexture then
-		local high = (p.pic and kindPart or mapPart)(s, p, w, b.tall, b.state, min(1, P.strong[b.state] * strong / 100))
+		local high = (p.pic and kindPart or mapPart)(s, p, w, b.tall, b.state, P.strong[b.state])
 		b.laid = high and p or nil
 		if high then
 			local from = p.pic and 0 or b.tall / 2 + P.keep
@@ -147,19 +141,19 @@ end
 -- The shade over heading b's picture, behind its name and its steps' words, the longest of which ends at `far`: the words stay
 -- easy to read, the map opens after them.
 function K.ShadeHead(b, far)
-	local Q, s, strong = L.chainPlace.shade, b.shade, ns.Tex("heads", "strong") / 100
+	local Q, s = L.chainPlace.shade, b.shade
 	far = max(far, b.far)
-	local key = table.concat({ b.w, b.tall, L.k, far, strong, tostring(b.laid) }, "|")
+	local key = table.concat({ b.w, b.tall, L.k, far, tostring(b.laid) }, "|")
 	if b.shadeKey == key then
 		return
 	end
 	b.shadeKey = key
 	A.Begin(s)
 	if b.laid and b.laid.pic then
-		A.Shade(s, -1, b.w, b.tall, Q.kind, Q.kind.from, Q.kind.to, strong)
+		A.Shade(s, -1, b.w, b.tall, Q.kind, Q.kind.from, Q.kind.to)
 	elseif b.laid then
 		local to = max(Q.least, far + Q.past)
-		A.Shade(s, -1, b.w, b.tall, Q, to - Q.over, to, strong)
+		A.Shade(s, -1, b.w, b.tall, Q, to - Q.over, to)
 	end
 	A.Done(s)
 end
@@ -211,7 +205,7 @@ function K.FillHead(b, pt, parent, y, w, tall)
 	local P, h = L.chainPlace, L.chainPlace.h
 	b.part, b.state, b.w, b.tall = pt, P.bright[pt.state] and pt.state or "ahead", w, tall
 	ns.Place(b, parent, 0, y, w, h)
-	b.pic = pictureOf(pt)
+	b.pic = ns.ChainPlace(pt)
 	b.kind = b.pic and b.pic.k or pt.k > 0 and pt.k or nil
 	b.name:SetPoint("LEFT", b, "TOPLEFT", U(P.x), -U(P.mid + L.head.ink * P.font))
 	b.far = P.x + K.Fit(b.name, pt.name, w - P.x - (b.kind and P.paint.right or P.r)) -- where its name ends

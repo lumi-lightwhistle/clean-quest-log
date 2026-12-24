@@ -18,13 +18,14 @@ end
 
 -- A heading's height as it is drawn: what is saved is how much more than it comes with.
 local function high(v)
-	return math.floor(L.zone.base + v + 0.5)
+	return math.floor((L.zone.simple and ns.Px(L.simple.h) or L.zone.base) + v + 0.5)
 end
 
--- A slider's spec: the field's own range.
-local function num(field, label, show, peek)
+-- A slider's spec: the field's own range; needs: when it has something to do (K.HEADS, K.INSIDE).
+local function num(field, label, show, peek, needs)
 	local n = ns.NUMS[field]
-	return { field = field, label = label, min = n.min, max = n.max, step = n.step, show = show, peek = peek }
+	return { field = field, label = label, min = n.min, max = n.max, step = n.step, show = show, peek = peek, gate = needs and needs.gate,
+		needs = needs and needs.needs }
 end
 
 ----------------------------------------
@@ -38,15 +39,21 @@ local function section(page, y, h, name, note, peek)
 	return r
 end
 
--- A slider with its name before it, the name at x and the value ending at `right`.
+-- A control with its name before it, the name at x. A slider's value ends at `right`. (r.label goes faint with it: one a frame.)
+local function named(r, name, x, y)
+	r.label = K.Text(r, O.font.words, name, x, y, WHITE, A.text)
+end
+
 local function slider(r, spec, name, x, right, y, track)
-	K.Text(r, O.font.words, name, x, y, WHITE, A.text)
+	named(r, name, x, y)
 	K.Slider(r, spec, right, y, track, T.value, T.valueGap)
 end
 
--- The section's own, along its foot.
-local function footSlider(r, spec, name)
-	slider(r, spec, name, O.pad, O.wide - O.pad, r.h - T.foot, T.track)
+-- A part of section r with a name of its own to go faint.
+local function within(r)
+	local f = K.Frame("Frame", r, 0, 0, r.w, r.h)
+	f.h, f.w, f.Enter, f.Leave = r.h, r.w, r.Enter, r.Leave
+	return f
 end
 
 -- Choice v's picture in section r, its name under it, lit with it.
@@ -78,7 +85,7 @@ local function background(page, y)
 		x = x + B.w + B.gap
 	end
 	K.Tiles(r, spec, list)
-	footSlider(r, num("texListDark", "Background: darkness", percent), "Darkness")
+	slider(r, num("texListDark", "Background: darkness", percent), "Darkness", O.pad, O.wide - O.pad, r.h - T.foot, T.track)
 end
 
 local function headings(page, y)
@@ -90,15 +97,24 @@ local function headings(page, y)
 		list[i] = picture(r, spec, c[1], c[2], O.pad + (i - 1) * (w + H.gap), H.y, w, T.h, K.Paint.head)
 	end
 	K.Tiles(r, spec, list)
-	footSlider(r, num("texHeadsStrong", "Zone headings: strength", percent), "Strength")
+	local M, right, mid = H.marks, O.wide - O.pad, H.rows[1]
+	named(r, K.HEADS.mark.label, O.pad, mid)
+	local at = K.Choice(r, K.HEADS.at, right, mid, { M[3], M[4] }, T.segH)
+	K.Choice(r, K.HEADS.mark, right - at.w - H.between, mid, { M[1], M[2] }, T.segH)
+	slider(within(r), num("texHeadsStrong", "Zone headings: strength", percent, nil, K.HEADS.strong), "Strength", O.pad, right, H.rows[2], T.track)
 end
 
 local function inside(page, y)
-	local Z = T.zone
+	local Z, I = T.zone, K.INSIDE
 	local r = section(page, y, Z.h, "Inside a zone", "Behind its quests", "open")
-	slider(r, num("texOpenDark", "Inside a zone: darkness", percent, "open"), "Darkness", O.pad, Z.right, Z.y, Z.track)
-	slider(r, num("texOpenStrong", "Inside a zone: map strength", percent, "open"), "Map strength", Z.x, O.wide - O.pad, Z.y, Z.track)
-	K.Text(r, O.font.note, "At 0% the list's background shows there instead", Z.x, Z.note, WHITE, A.note)
+	local dark = num("texOpenDark", "Inside a zone: darkness", percent, "open", I.dark)
+	local strong = num("texOpenStrong", "Inside a zone: strength", percent, "open", I.strong)
+	for _, side in ipairs({ { O.pad, Z.right, I.maps, dark, "Darkness" }, { Z.x, O.wide - O.pad, I.pics, strong, "Strength" } }) do
+		local x, right, switch = side[1], side[2], side[3]
+		named(r, switch.label, x, Z.switch)
+		K.Toggle(r, switch, right, Z.switch)
+		slider(within(r), side[4], side[5], x, right, Z.y, Z.track)
+	end
 end
 
 local function look(page)

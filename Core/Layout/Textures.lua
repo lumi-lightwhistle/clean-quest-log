@@ -52,14 +52,17 @@ L.headMap = { w = px(1004), over = px(3), dim = 0.52, bright = 1.3, hot = 1.35, 
 	line = { h = px(1.8), a = 0.28, from = 0, low = 0.15, to = 0.7 }, shortLine = { a = 0.28, from = 0.24, low = 0, to = 0.62 },
 	mineLine = { a = 0.5, from = 0.001, low = 0, to = 0.35 },
 	corner = px(10), px = 1004, mineUp = 45 }
--- "Carved lines" (round 70): a groove at a heading's foot, `dark` px strong and one of light under it. What it lies on, solid
--- (Logic.CarvedGround), in lightness of 100 over the list's own ground (`least` 11), folded and open: `plain`, a zone's (your card's
--- `mine` less); `own`, a dungeon's, a raid's or a battleground's in its kind's colour (L.headPlace.tint, `soft` of it greyed), at its left up to
--- `from` and at its right from `to` on, `most` at most; `near`: nearer the stone's colour than `from`, up to `up` lighter, all of it at `to`.
--- `line`: over and under those in L.headPlace.line. count: how bright, of the name, a zone's count is and theirs. At Strength 90.
-L.headCarve = { groove = px(2), dark = 0.7, lip = px(1), light = 0.2, least = 11, plain = { 1.5, 6 }, mine = 4,
-	own = { { 0, 11 }, { 4, 17 } }, most = { 34, 36 }, from = 0.12, to = 0.9, soft = 0.3, near = { from = 22, to = 12, at = 7, up = 6 },
-	line = { a = { 0.42, 0.6 }, low = 0.45, to = 0.7 }, count = { { 0.835, 0.9 }, { 0.94, 1 } } }
+-- "Carved lines" (round 70): a heading's ground, solid (Logic.CarvedGround), in lightness of 100 over the list's own (`least`
+-- 11), folded and open, at its left up to `from` and at its right from `to` on. `plain`: a zone's (your card's `mine` less), `most` at
+-- most: this `stone` in every theme, `keep` of the theme's own colour in it. `own`: a dungeon's, a raid's or a battleground's, in its
+-- kind's colour (L.headPlace.tint, `soft` of it greyed), `top` at most; `near`: where that is nearer the list's colour than `from`, up to
+-- `up` lighter, all of it at `to`. On it the stone's `marks` (Media/HeadStone: `rows` of them, each zone's from its own place up to `over`
+-- along) and a soft `shade` round the inside; `line`: over and under, C.zoneRule or L.headPlace.line; at its foot a groove, `dark` px strong
+-- and one of light. count: how bright, of the name. At Strength 90.
+L.headCarve = { groove = px(2), dark = 0.7, lip = px(1), light = 0.2, least = 11, plain = { { 17, 25 }, { 21, 31 } }, most = 44, mine = 4,
+	stone = { 0.353, 0.314, 0.251 }, keep = 0.35, own = { { -2, 9 }, { 0, 13 } }, top = { { 32, 34 }, { 30, 32 } }, from = 0.12, to = 0.9,
+	soft = 0.3, near = { from = 22, to = 12, on = 1.5, at = 7, up = 6 }, line = { a = { 0.42, 0.6 }, low = 0.45, to = 0.7 },
+	marks = { w = px(1024), h = px(256), over = px(400), rows = 6, row = px(42), a = 0.95 }, shade = 0.35, count = { 0.94, 1 } }
 -- Where each map's slice starts on your zone's card and in the quest chain (the list's own: L.headSpots, List.lua), by the
 -- client's map ID, in the page's pixels of a map 1004 wide: every zone's picked by eye for what a player knows it by, 60 to 85%
 -- across (round 51, the user, 23 Dec 2026). One not here: its middle. The third: how light the map is where your card shows it
@@ -129,6 +132,8 @@ L.headMap.at = {
 -- raid, 3 a battleground) on the bars' stone, on to the heading's end, `right` after the painting's (`mine`: your zone's,
 -- whose tag takes the end); `left`: how strong it is at the heading's left end and where the painting starts, gone once
 -- that is in; its kind's icon (`size` its box) in the quests' column of chain icons, "You are here" `gap` before it.
+-- mark: by the name instead (round 74), so far after it, the icon or its word; at the right a word ends `over` past where the icon would, and is `ink`
+-- of the name's light.
 -- dark: its shade under the count, lighter than a map's (`mineDark`: your zone's); line: its two thin lines in its kind's
 -- colour, `a` strong (the user's pick "3", 23 Dec; softer, with `tint`, since round 55; on your zone's card as they were: `mineTint`,
 -- line.mine). dim, mineDim: how bright the colour is, and the painting times its own light.
@@ -156,6 +161,7 @@ L.headPlace = { tint = { { 0.3, 0.54, 0.89 }, { 0.3, 0.78, 0.41 }, { 0.87, 0.29,
 	win = { w = px(250), right = px(94), come = px(60), turn = px(115), grey = 0.25, left = { 0.08, 0.5 } },
 	mine = { w = px(210), right = px(196), come = px(50), turn = px(85), grey = 0.25 },
 	icon = { size = { px(30), px(30), px(30) }, gap = px(12) },
+	mark = { icon = px(9), word = px(12), over = px(3), ink = 0.86 },
 	big = { art = { 30, 41, 331, 253, 512, 512 }, k = px(1.05), come = px(90), hold = px(190), grey = 0.2, low = 0.5 },
 	-- a picture's own part of its file: from x, y, w x h, the file's size
 	art = { paint = { 2, 2, 170, 90, 256, 128 }, strip = { 0, 0, 256, 512, 256, 512 } },

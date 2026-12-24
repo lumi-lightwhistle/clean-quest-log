@@ -2,7 +2,7 @@
 The picture behind each heading (Settings > Quest list > Zone headings). The textures themselves: `panel-texture.md`.
 
 ## Dungeon, raid and battleground headings (23 Dec 2026)
-Part of Zone headings' "Zone map" (Thin line leaves them out too). Picked from pictures drawn over the real list:
+Part of Zone headings' "Zone map" ("Simple", once Thin line, has them behind the name: `simple-headings.md`). Picked from pictures drawn over the real list:
 - "I really like the ... instance icon and then the blue tint, and the same thing for the raid ... if the raid one should be
   green to kind of match its raid icon instead, and whether that should be the legend." So: blue a dungeon, green a raid,
   red a battleground, each with its icon before the count.
@@ -106,14 +106,4 @@ brighter ... maybe even higher percentages as well ... to help be easily discern
   `/cql check`. Not seen there: the sort panel's groups, the settings pictures, Old paper, the other cities.
 
 ## Carved lines (round 70, 24 Dec 2026)
-The user, of the plain headings: "it can be quite hard to discern them sometimes". So a fourth choice (`carve`), "a new option"; Zone map stays
-the default, Thin line as it was (with a ground: "really boring").
-- Every heading is solid, so the list's texture never shows through it: the theme's own stone colour, lighter, more so open; a groove at its foot,
-  2 px dark and 1 of light. It follows the theme, the background and Darkness (`Logic.CarvedGround`, `L.headCarve`, `K.DrawCarved`).
-- A dungeon's, a raid's, a battleground's ("1f"): its blue, green or red all across, darker at the left, a thin line over and under, its icon. None
-  of the theme's colour: faded into it they "don't really mix well". Where the theme is near that colour (blue in Midnight, green in Pine): lighter.
-- Your card: the same, round with its corners, the line under it alone; no groove where a folded heading ends it. Pointed at: the plain light.
-- Strength 90 is the picture; less: weaker lines, those colours nearer a zone's, never see-through. Contrast: names 7.7, counts 5.6 or more.
-- As with Thin line, your card, the quest chain and its header have no pictures (`ns.HeadPictures`); the sort panel's groups keep theirs.
-- Not picked: raised, dark or grey grounds; one even colour, or from black.
-- Built as pictured. In game 24 Dec: zones, dungeons, four themes. Not: raid, battleground, your card.
+Headings of plain stone: `carved-lines.md`. The bare name, and the mark (icon or word, by the name or at the right): `simple-headings.md`.

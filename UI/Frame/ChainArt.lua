@@ -1,6 +1,7 @@
 -- Clean Quest Log: the pictures behind the quest chain's header, its panel's strip and its places (round 49, 23 Dec 2026,
 -- docs/decisions/chain-panel.md): a place's own map or painting, the ones its heading has in the quest list, laid piece by
--- piece as the list lays them (UI/List/HeadMap.lua: ns.HeadArt), and lit together. What a place shows: ns.ChainPlace.
+-- piece as the list lays them (UI/List/HeadMap.lua: ns.HeadArt), and lit together. What a place shows: ns.ChainPlace, whatever the
+-- list's Zone headings are (the user, 24 Dec 2026).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -174,11 +175,6 @@ local function cutOf(p, o)
 	return cut or nil
 end
 
--- "Old paper" (Settings > Quest list > Zone headings): a map with little of its colour, as in the list.
-local function paper()
-	return ns.Tex("heads", "look") == "paper" and L.headMap.paper or nil
-end
-
 -- The stops for each of the two a map lies in where you explored (over the bare one), as strong together as `stops` say.
 local function eachOfTwo(stops)
 	local out = {}
@@ -204,11 +200,8 @@ function A.Map(s, p, o)
 	if not cut then
 		return nil
 	end
-	local old, k = paper(), o.dim * (o.spot and o.spot[3] or p.at and p.at[4] or L.headMap.dim)
+	local k = o.dim * (o.spot and o.spot[3] or p.at and p.at[4] or L.headMap.dim)
 	local rgb, step = { k, k, k }, o.over and 2 or 1
-	if old then
-		rgb = { old.tone[1] * k, old.tone[2] * k, old.tone[3] * k }
-	end
 	local E, stops = o.out, o.stops
 	if cut.from and o.edge then
 		stops = Logic.FadeUnder(stops, cut.from, cut.from + o.edge, o.w)
@@ -223,8 +216,7 @@ function A.Map(s, p, o)
 		for _, part in ipairs(Logic.FadeParts(stops, x, x + w)) do
 			local function one(add)
 				return kit().piece(s, q.file, o.sub + q.sub * step + (add and 1 or 0), part[1], (o.y or 0) + q.y * cut.k,
-					part[2] - part[1], q.h * cut.k, q.u0 + (part[1] - x) * du, q.u0 + (part[2] - x) * du, q.v0, q.v1, nil,
-					old and old.grey, add)
+					part[2] - part[1], q.h * cut.k, q.u0 + (part[1] - x) * du, q.u0 + (part[2] - x) * du, q.v0, q.v1, nil, nil, add)
 			end
 			lit(s, one(false), rgb, part[3], part[4], o.over and one(true) or nil)
 		end
@@ -250,9 +242,9 @@ end
 -- A shade in black, h high and w wide: in over the first o.come, o.a strong there and o.full at `from`, then gone at `to`; its two
 -- ends eased (Media/ShadeRamp).
 local RAMP = { 0.25, 0.5 } -- where its rise starts, how much of the art it takes
-function A.Shade(s, sub, w, h, o, from, to, strong)
+function A.Shade(s, sub, w, h, o, from, to)
 	local across, art = kit().across, ns.MEDIA .. "ShadeRamp"
-	local a, full = o.a * strong, (o.full or o.a) * strong
+	local a, full = o.a, o.full or o.a
 	across(kit().piece(s, art, sub, 0, 0, o.come, h, RAMP[1], RAMP[1] + RAMP[2]), BLACK, 1, a, a)
 	across(kit().piece(s, WHITE, sub, o.come, 0, from - o.come, h), BLACK, 1, a, full)
 	local x = min(to, w)

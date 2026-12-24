@@ -359,12 +359,12 @@ T.test("the shade over a map: soft at both ends, past its longest line; none wit
 	for _, fs in ipairs({ h.name, list[3].title, list[3].sub, list[4].title }) do
 		far = math.max(far, px(ns, fs).x + math.min(px(ns, fs).w, fs:GetStringWidth() * X / ns.Layout.k))
 	end
-	local p, strong = laid(ns, h, h.shade), ns.Tex("heads", "strong") / 100
+	local p = laid(ns, h, h.shade)
 	T.eq(#p, 3, "in, along, out")
 	T.near(p[1][1], 0, 0.01, "from the panel's left")
 	T.near(p[3][1] + p[3][3], math.min(W, math.max(330, far + 62)), 0.6, "ends past the longest line")
-	T.near(p[2][5]._calls.SetGradient[2].a, Q.a * strong, 1e-6, "light where the map is faint")
-	T.near(p[2][5]._calls.SetGradient[3].a, Q.full * strong, 1e-6, "stronger where it comes in")
+	T.near(p[2][5]._calls.SetGradient[2].a, Q.a, 1e-6, "light where the map is faint")
+	T.near(p[2][5]._calls.SetGradient[3].a, Q.full, 1e-6, "stronger where it comes in")
 	local ramp = p[3][5]._calls.SetTexCoord
 	T.near(ramp[1], 0.75, 1e-6, "whole there")
 	T.near(ramp[2], 0.25, 1e-6, "gone at its end")
@@ -419,13 +419,52 @@ T.test("a place's map is as strong where you explored, which lies there twice, a
 			local c, want = P.come, nil
 			for i = 2, #c do
 				if at >= c[i - 1][1] and at <= c[i][1] then
-					want = P.strong.cur * ns.Tex("heads", "strong") / 100 * (c[i - 1][2] + (c[i][2] - c[i - 1][2]) * (at - c[i - 1][1]) / (c[i][1] - c[i - 1][1]))
+					want = P.strong.cur * (c[i - 1][2] + (c[i][2] - c[i - 1][2]) * (at - c[i - 1][1]) / (c[i][1] - c[i - 1][1]))
 				end
 			end
 			T.eq(n, explored and 2 or 1, "how often it lies there")
 			T.near(1 - clear, want, 0.012, "at " .. at .. " of the panel, " .. n .. " times")
 		end
 	end
+end)
+
+T.test("the chain and its header show their zone maps whatever the list's Zone headings are, and how strong (the user, 24 Dec 2026)", function()
+	local real = C_MapExplorationInfo
+	local ns = mapped(false)
+	C_MapExplorationInfo = real
+	-- every piece shown behind the places, their shades, and in the header on the page
+	local function drawn()
+		local out, maps = {}, 0
+		local function sheet(on, s)
+			for i = 1, s.n do
+				local t, g = s.pool[i], s.pool[i]._calls.SetGradient or {}
+				local b, c0, c1 = box(ns, t, on), g[2] or {}, g[3] or {}
+				maps = maps + (t._texture == 28 and 1 or 0)
+				out[#out + 1] = ("%s %.3f %.3f %.3f %.3f %.4f %.4f %.4f %.4f %s"):format(tostring(t._texture), b.x, b.y, b.w, b.h, c0.r or -1,
+					c0.a or -1, c1.r or -1, c1.a or -1, tostring(t.grey))
+			end
+		end
+		for _, h in ipairs(ns.F.chainHeads) do
+			if h:IsShown() then
+				sheet(h, h.sheet)
+				sheet(h, h.shade)
+			end
+		end
+		sheet(ns.F.chainBar, ns.F.chainBar.band.s)
+		return table.concat(out, "\n"), maps
+	end
+	local was, maps = drawn()
+	T.ok(ns.F.chainBar:IsShown() and maps > 1, "fixture: a map in the panel and in the header")
+	for _, c in ipairs(ns.Logic.TEX_HEADS) do
+		for _, strong in ipairs({ 10, 100 }) do
+			ns.SetTex("heads", "look", c[1])
+			ns.SetTex("heads", "strong", strong)
+			ns.RenderDrawer()
+			ns.RenderPage()
+			T.eq(drawn(), was, c[2] .. " at " .. strong)
+		end
+	end
+	T.eq(#ns.errors, 0)
 end)
 
 T.test("a place is a heading only: no click, no light, no tooltip (the user, 23 Dec 2026)", function()

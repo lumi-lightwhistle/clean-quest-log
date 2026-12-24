@@ -32,9 +32,11 @@ local function percent(v)
 	return v .. "%"
 end
 
-local function num(field, label, show)
+-- needs: when it has something to do (K.HEADS, K.INSIDE: UI/Options/ListTiles.lua).
+local function num(field, label, show, needs)
 	local n = ns.NUMS[field]
-	return { field = field, label = label, min = n.min, max = n.max, step = n.step, show = show, control = slider }
+	return { field = field, label = label, min = n.min, max = n.max, step = n.step, show = show, control = slider,
+		gate = needs and needs.gate, needs = needs and needs.needs }
 end
 
 local function switch(field, label, more)
@@ -43,9 +45,16 @@ local function switch(field, label, more)
 	return spec
 end
 
+-- A choice the settings page has too.
+local function pick(spec, widths)
+	return { field = spec.field, label = spec.label, o = spec.o, control = choice(widths) }
+end
+
 ----------------------------------------
 -- The boxes
 ----------------------------------------
+local H, I = K.HEADS, K.INSIDE
+
 -- The name and the note of a box that is one kind of colour are that kind's own.
 local function kind(key, more)
 	local p = Logic.OwnColor(key)
@@ -60,11 +69,12 @@ E.BOXES = {
 	done = kind("done", { page = "Theme" }),
 	zones = kind("zones", { page = "Quest list", tab = 2, rows = { switch("zoneHigh", "Highlight current zone"),
 		num("headText", "List text size") } }),
-	heads = { name = "Zone headings", note = "In the list and the quest chain", page = "Quest list",
+	heads = { name = "Zone headings", note = "In the quest list", page = "Quest list",
 		tiles = { field = "texHeads", label = "Look", choices = Logic.TEX_HEADS, paint = K.Paint.head },
-		rows = { num("texHeadsStrong", "Strength", percent) } },
+		rows = { pick(H.mark, { 72, 74 }), pick(H.at, { 122, 122 }), num("texHeadsStrong", "Strength", percent, H.strong) } },
 	open = { name = "Inside a zone", note = "Behind its quests", page = "Quest list",
-		rows = { num("texOpenDark", "Darkness", percent), num("texOpenStrong", "Map strength", percent) } },
+		rows = { switch(I.maps.field, I.maps.label), switch(I.pics.field, I.pics.label), num("texOpenDark", "Darkness", percent, I.dark),
+			num("texOpenStrong", "Strength", percent, I.strong) } },
 	back = { name = "Background", note = "Behind the list", page = "Quest list", peek = "empty",
 		tiles = { field = "texList", label = "Look", choices = Logic.TEX_LOOKS, paint = K.Paint.back,
 			sides = Logic.TEX_SIDES, w = L.opt.list.back.w, h = L.opt.list.back.high },

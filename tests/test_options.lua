@@ -236,7 +236,7 @@ end)
 T.test("pointing at a choice shows it on the log, unsaved; leaving puts the log back; a click keeps it", function()
 	local ns = open({ texList = "coll" })
 	ns.SetTex("heads", "look", "line") -- bare headings, no maps: the list's picture whole behind a full log
-	ns.SetTex("open", "strong", 0)
+	ns.SetTex("open", "maps", false)
 	cog(ns)
 	page(ns, "Quest list")
 	local back = row(ns, "Background")

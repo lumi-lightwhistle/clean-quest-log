@@ -236,7 +236,7 @@ T.test("what comes next: its name at the bar's right end, cut to its room; two a
 	rows[#rows] = nil
 end)
 
-T.test("the header over the step's own map, unless the headings have none; a map with no pictures: the stone alone", function()
+T.test("the header over the step's own map; a map with no pictures: the stone alone", function()
 	local w = T.FakeMap()
 	local ns = open()
 	w.deliver()
@@ -266,16 +266,7 @@ T.test("the header over the step's own map, unless the headings have none; a map
 	local n, from = maps()
 	T.ok(n > 0, "it has now")
 	T.near(from, 0.2 * px(ns, b).w, TOL, "from behind the words on")
-	for _, look in ipairs({ "line", "carve" }) do
-		ns.SetTex("heads", "look", look)
-		T.eq(maps(), 0, "Zone headings with no pictures: none here either: " .. look)
-	end
-	ns.SetTex("heads", "look", "paper")
-	T.ok(maps() > 0, "Old paper: its map")
-	T.near(grey(), ns.Layout.headMap.paper.grey, 1e-6, "with little of its colour, as the list's")
-	ns.SetTex("heads", "look", "map")
-	T.ok(maps() > 0)
-	T.eq(grey(), 0, "all of it")
+	T.eq(grey(), 0, "all of its colour")
 end)
 
 T.test("the header and the panel's strip: one band; the pointer lights the one it is on edge to edge, dimmer while pressed", function()

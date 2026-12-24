@@ -17,12 +17,12 @@ Their sections keep their old titles.
 - `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; every scroll;
   `list-left.md`, `list-sort.md`, `list-hover.md`, `open-zone.md`.
 - `zone-first.md`: your zone first (rounds 41, 47, 53): order, card, button, settings.
-- `party.md`: the party pill on the list's quest rows and the chain's steps.
+- `party.md`: the party pill on quest rows and the chain's steps.
 - `page.md`: the quest page: title, type, goals, dividers, the button strip; `page-head.md`.
 - `page-links.md`: the page's turn-in: in the words, or its own line.
 - `page-rewards.md`: the page's rewards: medallions, slots, the pinned block; `medallions.md`.
 - `xp-bar.md`: the XP bar and its tooltip.
-- `readme.md`: the add-on's page (README, CurseForge): pictures, words, the wipes; its icon.
+- `readme.md`: the add-on's page (README, CurseForge): the wipes; its icon.
 - `map-dim.md`: other quests' Questie icons dimmed while a quest is open; Questie's alpha, the one exception to
   read-only.
 - `map-light.md`: the map highlight: a place pointed at or clicked.
@@ -32,7 +32,8 @@ Their sections keep their old titles.
 - `chain-overview.md`: the chain's rewards: their words, clicks, reputation, the maximum level.
 - `chat-links.md`: a quest linked in chat.
 - `settings.md`: the settings window, first settings; `edit-mode.md`.
-- `colours.md`: the looks, Settings > Theme, a region's colours; `panel-texture.md`: textures, `zone-headings.md`.
+- `colours.md`: the looks, Settings > Theme, a region's colours; `panel-texture.md`: textures, `zone-headings.md`,
+  `carved-lines.md`, `simple-headings.md`.
 - `app.md`: keys, Esc, the abandon popup, the first open, tracker redirects.
 - `swap-motion.md`: Swap's open and back: motion, presses, sounds.
 - `process.md`: process and everywhere: build plan, Questie bridge, working rules, cleanup, type scale, non-goals,
@@ -118,7 +119,7 @@ Their sections keep their old titles.
 - Design rounds rejected or still open (12-15 Dec 2026): `process.md`.
 - Reopening the log goes back to the list (21 Dec 2026): `frame.md`; `map-view.md`.
 - The tooltip's full-width bar and darker back (21 Dec 2026): `xp-bar.md`.
-- Hiding the quest list (21 Dec 2026): `frame.md`; `xp-bar.md` (the bar with the list hidden).
+- Hiding the quest list (21 Dec 2026): `frame.md`; `xp-bar.md` (the bar then).
 - Round 44, the polish (22 Dec 2026): 1, colours: `colours.md`, `page-rewards.md`; 2, the chain:
   `chain-panel.md`; 3, the page: `page.md`, `page-rewards.md`, `page-links.md`; 4, list and path: `list.md`, `path.md`;
   5, the map highlight: `map-light.md`, the archive.

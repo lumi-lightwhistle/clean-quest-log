@@ -22,8 +22,8 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
   MapSmall.lua, MapBack.lua, MapAskArt.lua, MapAsk.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, HeadBox.lua, Search.lua, Toolbar.lua
 - **UI/List**: `docs/map/ui-list-1.md`, `docs/map/ui-list-2.md` - ListRules.lua, SortRules.lua, ListPane.lua, ListPeek.lua, ListRows.lua, RowArt.lua,
-  HeadRules.lua, HeadPlace.lua, HeadMap.lua, HereArt.lua, HereMap.lua, OpenZone.lua, ListHere.lua, ListSort.lua, SortPanel.lua, RowInput.lua, RowFocus.lua,
-  RowParty.lua, Selection.lua, RowMenu.lua
+  HeadRules.lua, HeadPlace.lua, HeadMark.lua, HeadMap.lua, HereArt.lua, Simple.lua, HereMap.lua, OpenZone.lua, ListFoot.lua, ListHere.lua, ListSort.lua,
+  SortPanel.lua, RowInput.lua, RowFocus.lua, RowParty.lua, Selection.lua, RowMenu.lua
 - **UI/Page**: `docs/map/ui-page.md` - PageRules.lua, PagePane.lua, PageRender.lua, PageBlocks.lua, PageGoals.lua, PageLinks.lua, PageLamp.lua, PageChain.lua,
   PageStep.lua, PageExample.lua, PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua, PageInk.lua, PageMap.lua, ReadAloud.lua
 - **UI/Footer**: `docs/map/ui-footer.md` - XPRules.lua, XPBar.lua, XPTips.lua, Buttons.lua
@@ -41,5 +41,5 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
 ## Tests
 
 - `docs/map/tests-1.md`, `docs/map/tests-2.md`, `docs/map/tests-3.md`, `docs/map/tests-4.md`, `docs/map/tests-5.md`, `docs/map/tests-6.md`,
-  `docs/map/tests-7.md`, `docs/map/tests-8.md`, `docs/map/tests-9.md`, `docs/map/tests-10.md` - the stub (`wow.lua`), the harness and every suite's tests with
-  their lines. Fixtures in `tests/fixtures/` are generated data: don't open them.
+  `docs/map/tests-7.md`, `docs/map/tests-8.md`, `docs/map/tests-9.md`, `docs/map/tests-10.md`, `docs/map/tests-11.md` - the stub (`wow.lua`), the harness and
+  every suite's tests with their lines. Fixtures in `tests/fixtures/` are generated data: don't open them.

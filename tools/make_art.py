@@ -24,7 +24,8 @@ Sources:
 - TileCollections, TileSandstone, CornerShade and CornerShadeChain.tga (the backgrounds of the textures round,
   23 Dec 2026, docs/decisions/panel-texture.md) are the game's own art as the light of one colour, for each look to tint:
   Interface/Collections/CollectionsBackgroundTile and the shadow in Interface/Collections/Collections,
-  Interface/HelpFrame/DarkSandstone-Tile (tools/art-src/tile_*.png, collections_corner.png).
+  Interface/HelpFrame/DarkSandstone-Tile (tools/art-src/tile_*.png, collections_corner.png). HeadStone.tga (the marks in a carved
+  heading; round 70, docs/decisions/carved-lines.md) is computed from the first.
 - List*.tga (the pictures worked into the quest list's stone; round 67, 24 Dec 2026, docs/decisions/panel-texture.md) are
   the game's closed book (Interface/QuestFrame/QuestMapLogAtlas), its own lines and shading alone, and its Alliance and
   Horde crests and banners as old cuts worn by age, drawn in that round (tools/art-src/list_*.png).
@@ -276,6 +277,36 @@ def panel_tile(name):
     v = a @ [0.299, 0.587, 0.114]
     v = v / v.max()
     return np.dstack([v, v, v, np.ones_like(v)])
+
+
+def head_stone(w=1024, h=256, k=0.62):
+    """The marks in the stone of a carved heading (L.headCarve.marks): the Collections window's stone at `k` of its size, its light
+    parts white and its dark ones black by their alpha, over any colour. Pieces of it turned and shifted at random (one seed), each
+    faded into the next, so nothing repeats along a heading."""
+    def soft(a, s):
+        n = int(np.ceil(3 * s))
+        return blur(np.pad(a, n, mode="symmetric"), s, s)[n:-n, n:-n]
+    g = np.asarray(Image.open(os.path.join(SRC, "tile_collections.png")).convert("RGB")).astype(float).mean(2)
+    g, n = blur(np.tile(g, (3, 3)), 0.7, 0.7)[256:512, 256:512], round(256 * k)
+    big = Image.fromarray(np.tile(g, (3, 3)).astype("float32")).resize((3 * n, 3 * n), Image.LANCZOS)
+    t = np.asarray(big)[n:2 * n, n:2 * n].astype(float)
+    t = t / t.mean() - 1
+    rng, lap = np.random.default_rng(3), int(n * 0.35)
+    out, over, x = np.zeros((h, w)), np.zeros((1, w)), -lap
+    fade = np.ones(n)
+    fade[:lap] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, lap))
+    fade[-lap:] = fade[:lap][::-1]
+    while x < w:
+        p = np.roll(t, (rng.integers(n), rng.integers(n)), (0, 1))
+        p = np.tile(p[:, ::-1] if rng.random() < 0.4 else p, (h // n + 2, 1))[:h]
+        a, b = max(0, x), min(w, x + n)
+        out[:, a:b] += (p * fade)[:, a - x:b - x]
+        over[:, a:b] += fade[a - x:b - x]
+        x += n - lap
+    d = out / np.maximum(over, 1e-3)
+    d = (d - 0.55 * soft(d, 14)) * 3.2  # less of its broad light and dark, more of its cracks
+    lit = (d >= 0).astype(float)
+    return np.dstack([lit, lit, lit, np.where(d < 0, np.minimum(-d, 0.5), np.minimum(d * 0.22, 0.4))])
 
 
 PLACES = ("place_dalaran.png", "place_lordaeron.png", "place_thanes.png", "place_wetlands.png", "place_warsong.png",
@@ -1014,6 +1045,7 @@ TEXTURES = {
     "SurfEdge": (surf_edge, 64, 4),
     "TileCollections": (lambda: panel_tile("tile_collections"), 256, 256),
     "TileSandstone": (lambda: panel_tile("tile_sandstone"), 256, 256),
+    "HeadStone": (head_stone, 1024, 256),
     "ListBook": (lambda: list_art("list_book", 512, 1024), 512, 1024),
     "ListLionTop": (lambda: list_art("list_lion_top", 256, 512), 256, 512),
     "ListLionSide": (lambda: list_art("list_lion_side", 256, 512), 256, 512),

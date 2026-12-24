@@ -125,12 +125,12 @@ a player's own colours, pure (Edit mode, round 68, 24 Dec 2026, docs/decisions/e
 - **One colour, as it is saved** L67: Logic.HexOf L69 (inner: byte L70), Logic.OwnHex L77, Logic.OwnColors L88
 - **What they make of the window's colours** L101: Logic.WearOwn L107
 
-## Core/TextureRules.lua (132 lines)
+## Core/TextureRules.lua (136 lines)
 the window's textures, pure (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): what each part of the window can wear, the saved fields each
   part's picks are kept in, and the colours a texture is drawn in, all made from the look's panel colour and its gold. Sizes:...
 - **What there is to pick, in the settings page's order** L10
 - **Each part's saved fields** L24: Logic.TexFixed L41, Logic.TexDark L46, Logic.ListLight L52, Logic.OpenLight L56, Logic.OpenDark L61
-- **The colours** L66: Logic.TexTones L70, Logic.TileTint L84, Logic.CarvedGround L97 (inner: side L107), Logic.CardTint L117, Logic.CardInk L125
+- **The colours** L66: Logic.TexTones L70, Logic.TileTint L84, Logic.CarvedGround L98 (inner: plain L101, side L111), Logic.CardTint L121, Logic.CardInk L129
 
 ## Core/Paint.lua (170 lines)
 wearing a look (Settings > Theme; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md). ns.WearLook puts the picks' colours into ns.C's own

@@ -155,7 +155,7 @@ local function draw(b, chain)
 	local at, open = shown or chain.current, ns.MapChainOpen()
 	ns.Place(b, F.page, 0, 0, W, B.h)
 	local key = table.concat({ tostring(chain), chain.current, chain.total, tostring(shown), tostring(open), W, L.k,
-		ns.ChainArt.seen, ns.Tex("heads", "look"), tostring(b:GetLeft()), tostring(b:GetTop()) }, "|")
+		ns.ChainArt.seen, tostring(b:GetLeft()), tostring(b:GetTop()) }, "|")
 	b.open, b.sel = open, S.sel
 	if b.key == key then
 		return
@@ -164,7 +164,7 @@ local function draw(b, chain)
 	b.word:SetPoint("LEFT", b, "TOPLEFT", U(B.word.x), -U(L.chainBand.mid + L.head.ink * B.word.font))
 	b.word:SetText(("Step %d of %d"):format(at, chain.total))
 	local words = math.min(drawNext(b, chain, at), drawBar(b, chain.total, chain.current, shown))
-	local place = ns.HeadPictures() and ns.ChainPlace(ns.ChainPart(chain, r or at)) or nil
+	local place = ns.ChainPlace(ns.ChainPart(chain, r or at))
 	ns.DrawChainBand(b.band, W, B.ground, open and B.open or 1, place, words)
 end
 

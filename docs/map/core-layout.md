@@ -7,16 +7,16 @@ the page's rewards in layout units (ns.Layout.rw): the medallions, the items' sl
   Core/Layout.lua; split off to keep each layout file under the size lint.
 - **The rewards (UI/Page/PageRewards.lua, PageSlots.lua, PageRewardsPin.lua, PagePlate.lua)** L10
 
-## Core/Layout/List.lua (142 lines)
+## Core/Layout/List.lua (154 lines)
 the quest list's rows in layout units: a zone's heading, a quest's row, the soft box and arrow on them, the light under them. Part of ns.Layout, after
   Core/Layout.lua. The approved picture ("Quest log polish", round 44 part 4, 22 Dec 2026): docs/decisions/list.md.
 - **The room round the rows** L11
 - **A zone's heading** L18
-- **What each zone's folded or open heading shows of its map** L32
-- **A quest's row** L96
-- **The soft box (UI/List/RowArt.lua)** L108
-- **The light under a row, the whole band edge to edge, from the list's side to its other (K.MakeLights)** L117
-- **The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua,...** L129
+- **What each zone's folded or open heading shows of its map** L44
+- **A quest's row** L108
+- **The soft box (UI/List/RowArt.lua)** L120
+- **The light under a row, the whole band edge to edge, from the list's side to its other (K.MakeLights)** L129
+- **The list header's sort button and its panel (round 54, 23 Dec 2026: UI/List/ListSort.lua,...** L141
 
 ## Core/Layout/Drawer.lua (138 lines)
 the quest chain's boxes in layout units: its header on the page and its panel over the map (round 49, the user's picks, 23 Dec 2026:
@@ -39,23 +39,23 @@ the parts over Map mode's map in layout units: the world path, the marks, the li
 - **The world path over the map, cut in the band's stone (UI/Frame/MapPath.lua; rounds 44 and 71,...** L11
 - **Map mode's marks (MM4)** L25
 
-## Core/Layout/Settings.lua (99 lines)
+## Core/Layout/Settings.lua (104 lines)
 the settings window's sizes (round 66, 23 Dec 2026, docs/decisions/settings.md), and two settings that move the log's own boxes: the XP bar shown or not (the
   footer cut away) and your zone first. Part of ns.Layout (Core/Layout.lua).
 - **The settings window** L11
-- **The XP bar off (db.xpShow false)** L63: L.CutFooter L68
-- **Your zone first** L80
+- **The XP bar off (db.xpShow false)** L68: L.CutFooter L73
+- **Your zone first** L85
 
 ## Core/Layout/Edit.lua (34 lines)
 Edit mode's sizes (round 68, 24 Dec 2026, docs/decisions/edit-mode.md). Part of ns.Layout (Core/Layout.lua).
 - **switch** L9
 
-## Core/Layout/Textures.lua (201 lines)
+## Core/Layout/Textures.lua (207 lines)
 sizes of the window's textures (docs/decisions/panel-texture.md), 1.8 px a unit. Part of ns.Layout. Rules: Core/TextureRules.lua; drawing:
   UI/Frame/SurfaceArt.lua, BarArt.lua, UI/List/HeadMap.lua.
 - **The panels' textures and the bars'** L9
 - **A heading's slice of its zone's map** L29
-- **A dungeon's, a raid's or a battleground's heading** L125: paint L144, strip L148
+- **A dungeon's, a raid's or a battleground's heading** L128: paint L149, strip L153
 
 ## Core/Layout/PageMap.lua (22 lines)
 the map behind the quest page's title (UI/Page/PageMap.lua; round 61, 23 Dec 2026, docs/decisions/page-head.md): its sizes, how strong its brown and its colours
@@ -67,7 +67,7 @@ what lies behind an opened zone's quests in the list, in layout units (round 56,
   UI/List/OpenZone.lua). Part of ns.Layout, after Textures.lua.
 - **The ground and the drawing on it** L8
 
-## Core/Layout/ListSize.lua (34 lines)
+## Core/Layout/ListSize.lua (52 lines)
 the quest list's boxes at the sizes picked in the settings (Settings/ListSize.lua; round 66, 23 Dec 2026, docs/decisions/settings.md). Part of ns.Layout, after
   every file whose boxes it moves: L.zone, L.row, L.quest (List.lua), L.openZone (OpenZone.lua), L.here (Settings.lua). As they come:...
-- **From the sizes to the boxes** L9: L.SetListSize L22
+- **From the sizes to the boxes** L9: simple L23, L.SetListSize L36

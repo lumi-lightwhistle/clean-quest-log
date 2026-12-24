@@ -68,6 +68,16 @@ end
 ----------------------------------------
 -- A heading: its arrow and its line, made with the row
 ----------------------------------------
+-- Heading row's arrow and its shade, `v` of them there (0 to 1; nil: as much as there was): a texture's strength is its colour's or
+-- SetAlpha's, whichever came last, so it goes with the colour, and a new theme leaves it as it is.
+function K.PaintArrow(row, v)
+	v = v or row.arrow or 1
+	row.arrow = v
+	local c = C.foldArrow
+	row.fold:SetVertexColor(c[1], c[2], c[3], v)
+	row.foldShade:SetVertexColor(0, 0, 0, L.softBox.shadeA * v)
+end
+
 function K.MakeHeading(row)
 	local Z = L.zone
 	for i, key in ipairs({ "foldShade", "fold" }) do
@@ -77,8 +87,9 @@ function K.MakeHeading(row)
 		t:SetPoint("LEFT", row, "LEFT", U(Z.padL), i == 1 and -U(L.softBox.shade) or 0)
 		row[key] = t
 	end
-	row.foldShade:SetVertexColor(0, 0, 0, L.softBox.shadeA)
-	ns.PaintVertex(row.fold, C.foldArrow)
+	ns.Paint(function()
+		K.PaintArrow(row)
+	end)
 	row.rule = row:CreateTexture(nil, "ARTWORK")
 	row.rule:SetTexture(WHITE)
 	row.rule:SetPoint("LEFT", row.name, "RIGHT", U(Z.line.gap), -U(Z.line.drop))

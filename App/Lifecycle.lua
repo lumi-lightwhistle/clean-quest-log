@@ -32,7 +32,7 @@ end
 -- Every setting at once (the settings window's Reset to defaults, Settings/Settings.lua): the list's sizes, the scale,
 -- the lay-out, then every draw a setting reaches, as each setter would.
 function ns.ApplyAllSettings()
-	ns.Layout.SetListSize(ns.ListSize())
+	ns.SizeList()
 	if not ns.frame then
 		return
 	end

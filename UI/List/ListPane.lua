@@ -246,6 +246,8 @@ local function fillRow(row, r, rowW)
 		K.FitRule(row, K.pixel)
 		K.FillZone(row, r)
 		K.FillMap(row, r) -- HeadMap.lua
+		K.FitMouse(row, r) -- Simple.lua
+		K.FillMark(row, r) -- HeadMark.lua
 	elseif r.kind == "quest" then
 		K.FillQuest(row, r.q, rowW, r.here)
 	else
@@ -348,7 +350,7 @@ function K.ShowZone(zone)
 			if top then
 				break
 			end
-			top = r.zone == zone and r.open and K.tops[i] - L.headMap.over or nil
+			top = r.zone == zone and r.open and K.tops[i] - L.zone.over or nil
 		elseif top then
 			foot = K.tops[i] + K.RowH(r) + L.openZone.under
 		end

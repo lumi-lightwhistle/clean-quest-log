@@ -117,7 +117,8 @@ end
 function K.SizeRow(row)
 	local Z, font = L.zone, L.row.font
 	ns.SetFontSize(row.name, Z.font)
-	ns.SetFontSize(row.count, Z.countFont)
+	ns.SetFontSize(row.count, Z.simple and Z.font or Z.countFont)
+	K.PlaceHeading(row) -- Simple.lua
 	for _, key in ipairs({ "title", "level", "tag", "none" }) do
 		ns.SetFontSize(row[key], font)
 	end
@@ -145,8 +146,7 @@ local function showParts(row, kind)
 	for _, key in ipairs(ZONE_PARTS) do
 		row[key]:SetShown(zone)
 	end
-	row.past = zone and U(L.headMap.over) or 0 -- a heading takes the mouse as far as its map reaches: no strip between two takes none
-	row:SetHitRectInsets(0, 0, -row.past, -row.past)
+	K.ClearHeading(row) -- Simple.lua
 	row.title:SetShown(quest)
 	row.level:SetShown(quest)
 	row.right:SetShown(quest)
@@ -281,7 +281,7 @@ local function fillQuest(row, q, rowW, mine)
 	local isSel = q.id == ns.S.sel
 	local isF = ns.FocusedQuest() == q.id
 	local pt = ns.Party.ListEntry(q.id)
-	mine = mine or K.OpenDrawn() -- on an opened zone's drawing (OpenZone.lua) as on your card
+	mine = mine or K.OpenDrawn(q.zone) -- on an opened zone's drawing (OpenZone.lua) as on your card
 	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, L.k, ns.Scale(), isF, pt and pt.key or false, mine) then
 		return
 	end

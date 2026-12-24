@@ -64,8 +64,9 @@ end
 -- here (nil: the log's order, as before round 41): { names = the player's place, town first (Logic.HereOrder),
 -- empty = the zone to name when none of them shows }: your zone's card always shows, bar in a search or an empty log.
 -- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text }; a row of your
--- zone's block has here = true, and its heading with nothing to list empty = true and no count), allOn (every zone shown is
--- open: the fold button shows minus) and held (how many rows at the top are your zone's block: the panel, ListHere.lua).
+-- zone's block has here = true, and its heading with nothing to list empty = true and no count; a heading right under another
+-- zone's quests: below = true), allOn (every zone shown is open: the fold button shows minus) and held (how many rows at the
+-- top are your zone's block: the panel, ListHere.lua).
 -- sort (nil: the game's order): how the player sorts it, { groups, kind, hard, ready } (SortRules.lua); your zone's block goes
 -- before any of it.
 function Logic.Rows(M, S, closed, here, sort)
@@ -98,7 +99,9 @@ function Logic.Rows(M, S, closed, here, sort)
 				everyOpen = false
 			end
 			local mine = pins[z] or nil
-			rows[#rows + 1] = { kind = "zone", zone = z, open = on, count = #qs, here = mine }
+			local over = rows[#rows]
+			local below = not mine and over and over.kind == "quest" and not over.here or nil
+			rows[#rows + 1] = { kind = "zone", zone = z, open = on, count = #qs, here = mine, below = below }
 			if on then
 				for _, q in ipairs(qs) do
 					rows[#rows + 1] = { kind = "quest", q = q, here = mine }
@@ -254,8 +257,14 @@ function Logic.RowH(r, G, rowH)
 	return r.kind == "zone" and (r.h or G.h) or rowH
 end
 
+-- v on the nearest whole `snap` (nil: as it is).
+function Logic.Snap(v, snap)
+	return snap and floor(v / snap + 0.5) * snap or v
+end
+
 -- Where each row starts, in units down the list, and where the last one ends: `lead` over the first; `G.above` over
 -- a heading after a folded one, `G.after` over one after a quest and `G.below` under each before its first quest, but `gap` over the one after the first `n` rows (your zone's block: its line has that room).
+-- G.snap: each heading starts on a whole one, so its name and the lines round it are drawn alike however many quests are over it.
 function Logic.RowTops(rows, G, rowH, lead, n, gap)
 	local tops, y = {}, lead
 	for i, r in ipairs(rows) do
@@ -264,6 +273,9 @@ function Logic.RowTops(rows, G, rowH, lead, n, gap)
 		elseif i > 1 then
 			local folded = rows[i - 1].kind == "zone"
 			y = y + (r.kind == "zone" and (folded and G.above or G.after) or folded and G.below or 0)
+		end
+		if r.kind == "zone" then
+			y = Logic.Snap(y, G.snap)
 		end
 		tops[i] = y
 		y = y + Logic.RowH(r, G, rowH)

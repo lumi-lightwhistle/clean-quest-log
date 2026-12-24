@@ -1,10 +1,10 @@
 -- Clean Quest Log: a zone's heading as a slice of that zone's own map (Settings > Quest list; docs/decisions/zone-headings.md): what you have explored on it, darker, coming in from the
 -- heading's left end (round 55's "13"), a shade under the count, a thin line over and under it, in the place of the thin line from the name.
 -- A dungeon's, a raid's or a battleground's: its own painting, its kind's colour over its right side and in its lines,
--- and its kind's icon before the count. In the list all are about as bright; "Old paper": little colour until pointed at. On your zone's card (round 53) a line under it alone, no map brighter than another,
+-- and its kind's mark (HeadMark.lua). In the list all are about as bright; "Old paper": little colour until pointed at. On your zone's card (round 53) a line under it alone, no map brighter than another,
 -- a dungeon's big painting; map and painting carry on down behind the quests, drawn in brown (HereMap.lua). A heading with
 -- neither (a class, a profession): the thin line. Under the
--- row's lights (RowArt.lua). What each shows, and "Carved lines": HeadPlace.lua; rules: HeadRules.lua; sizes: L.headMap, L.headPlace.
+-- row's lights (RowArt.lua). What each shows, and "Carved lines": HeadPlace.lua; "Simple", with no picture: Simple.lua; rules: HeadRules.lua; sizes: L.headMap, L.headPlace.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -319,7 +319,6 @@ function K.FillMap(row, r)
 	end
 	local kind = cut and p and p.k or nil
 	if not cut then
-		K.MarkPlace(row, nil)
 		if m and m.cut then
 			m.cut = nil
 			K.InkCount(row)
@@ -327,14 +326,14 @@ function K.FillMap(row, r)
 				up(t, false)
 			end
 		end
-		row.rule:SetShown(r ~= nil)
+		row.rule:SetShown(r ~= nil and not row.simple)
 		return
 	end
 	local strong, paper = ns.Tex("heads", "strong"), look == "paper" and not kind and not mine
 	local on = cut.carved and K.ListGround()
 	row.rule:Hide()
 	if m and m.cut == cut and m.kind == kind and m.w == w and m.mine == mine and m.strong == strong and m.k == L.k and m.paper == paper
-		and m.r.cap == r.cap and m.r.foot == r.foot and m.h == high(r) and m.on == on then
+		and m.r.cap == r.cap and m.r.foot == r.foot and m.r.below == r.below and m.h == high(r) and m.on == on then
 		return
 	end
 	if not m then
@@ -357,8 +356,7 @@ function K.FillMap(row, r)
 			drawMap(m, cut, w, mine, strong / 100, mine and min(M.mineDim, M.calm / (p.at and p.at[3] or M.light)) or cut.dim * M.bright)
 		end
 	end
-	K.MarkPlace(row, kind, mine)
-	K.InkCount(row, cut.carved, kind)
+	K.InkCount(row, cut.carved)
 	cutCorners(m, w)
 	for i = m.n + 1, #m.pool do
 		up(m.pool[i], false)
@@ -375,7 +373,7 @@ function ns.RenderHeadMaps()
 			tintLines(m)
 		end
 	end
-	if K.RenderDowns then -- (HereMap.lua loads after this one's first run)
+	if K.RenderDowns then -- (HereMap.lua loads later)
 		K.RenderDowns()
 	end
 end

@@ -84,7 +84,7 @@ end
 -- Drawing what changed
 ----------------------------------------
 -- Each draw the fields in `changed` need, once, those that lay the window out before the rest.
-local FIRST = { ApplyScale = 1, ApplyListSize = 2, ApplyMode = 3 }
+local FIRST = { ApplyScale = 1, ApplyListSize = 2, ApplyHeads = 2, ApplyMode = 3 }
 
 local function redraw(changed)
 	local shown, names, had = ns.frame and ns.frame:IsShown(), {}, {}

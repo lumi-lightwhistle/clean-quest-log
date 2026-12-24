@@ -1,9 +1,9 @@
 -- Clean Quest Log: what lies behind an opened zone's quests in the list, so they read as that zone's own (round 56, the user's
 -- pick "14", 23 Dec 2026, docs/decisions/open-zone.md): the list set in a little, darker, from under the
 -- heading to just below the last quest; on it, faint and in brown, the zone's map on from where its heading's slice of it ends,
--- or a dungeon's or raid's big painting. Settings > Quest list > Inside a zone: how dark the ground, how strong the drawing (0:
--- none). Under the last of a short list a soft shadow falls on the bare panel (round 66, docs/decisions/settings.md). A
--- heading with no picture of its own (a class, a profession): the ground alone. Your zone lies on its own card
+-- or a dungeon's or raid's big painting. Settings > Quest list > Inside a zone: which of the two are drawn, how strong, how dark the ground. Under the last row: ListFoot.lua. A
+-- heading with no picture of its own (a class, a profession): the ground alone. "Simple" headings have no ground: the picture alone, from the
+-- line over the zone's name to the one under its last quest, a folded dungeon's too (Simple.lua). Your zone lies on its own card
 -- (HereMap.lua). The picture the list's stone may wear (round 67) shows here only while the zones' maps are off. Under the rows,
 -- moving with them (ListPane.lua). Sizes: L.openZone; how a map is cut and drawn: HeadMap.lua.
 local _, ns = ...
@@ -85,10 +85,14 @@ local function shades(b)
 	b.lip:SetHeight(U(O.lip))
 end
 
--- Whether the list's own picture (round 67, UI/Frame/SurfaceArt.lua) lies on the panel behind every row: the zones' maps are off, and
--- the headings are bare lines. Under headings that are pictures too, only behind the quests, on their ground.
-local function throughout()
-	return ns.Tex("open", "strong") == 0 and not ns.HeadPictures()
+-- Whether the list's own picture (round 67, UI/Frame/SurfaceArt.lua) lies on the panel behind every row: no zone has a picture behind its
+-- quests, and the headings have none; "Simple" ones: the zones' maps are off. Under headings that are pictures too, only behind the
+-- quests, on their ground.
+function K.ArtThroughout()
+	if L.zone.simple then
+		return not ns.Tex("open", "maps")
+	end
+	return ns.OpenStrong() == 0 and not ns.HeadPictures()
 end
 
 -- That picture on b's ground, while the zones' maps are off: file, or nil (none, or the panel's shows through the ground).
@@ -119,7 +123,11 @@ end
 local function colour(b)
 	local ink, lip = Logic.CardInk(ns.SurfaceArt.Tones(), true), C.boxLip
 	for _, p in ipairs(b.m.maps) do
-		A.across(p[1], ink, p[2], p[3], p[4])
+		if p[5] then -- a "Simple" painting's own colours (Simple.lua)
+			p[5](b, p)
+		else
+			A.across(p[1], ink, p[2], p[3], p[4])
+		end
 	end
 	b.lip:SetVertexColor(lip[1], lip[2], lip[3], O.lipA)
 	if b.file then -- as bright as the ground
@@ -176,19 +184,20 @@ local function painting(b, file, w, h, a)
 end
 
 -- The drawing's pieces gone softly at its foot, `deep` down, where the picture ends before the quests do (else cut off there with
--- the ground: the mask cuts nothing).
-local function fade(b, w, deep, short)
+-- the ground: the mask cuts nothing). from: how far down it starts to go (nil: at its top).
+local function fade(b, w, deep, short, from)
 	local m = b.m
 	if not m.fade then
 		m.fade = b:CreateMaskTexture()
-		m.fade:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
 	end
+	from = short and from or 0
+	m.fade:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -U(from))
 	local art = short and ns.MEDIA .. "HereFade" or WHITE
 	if m.art ~= art then
 		m.art = art
 		m.fade:SetTexture(art, "CLAMP", "CLAMP")
 	end
-	m.fade:SetSize(U(w), U(deep))
+	m.fade:SetSize(U(w), U(deep - from))
 	for i = 1, m.n do
 		local t = m.pool[i]
 		if not t.fades then
@@ -198,15 +207,34 @@ local function fade(b, w, deep, short)
 	end
 end
 
--- b under heading r, w x h; nothing where it already is so (a search lays the list out at every letter).
-local function draw(b, r, w, h)
-	local m, strong, dark, list, on = b.m, ns.Tex("open", "strong"), ns.Tex("open", "dark"), ns.Tex("list", "dark"), ns.Tex("list", "look")
-	local file = strong == 0 and (not throughout() or Logic.OpenLight(dark) > Logic.ListLight(list)) and Logic.TEX_ART[on] or nil
+-- b's own ground and shades, or (simple) none: at its foot a line as between two zones, where `line` says one ends the list.
+local function dress(b, simple, line)
+	for _, t in ipairs({ b.base, b.under, b.left, b.right }) do
+		t:SetShown(not simple)
+	end
+	b.lip:SetShown(not simple or line)
+	if simple then
+		b.lip:SetPoint("BOTTOMLEFT", U(L.simple.x), 0)
+		b.lip:SetPoint("BOTTOMRIGHT", -U(L.ls.w - L.row.wScroll + L.quest.padR), 0)
+		b.lip:SetHeight(U(K.Whole(L.simple.line)))
+	elseif b.simple then
+		shades(b)
+	end
+	b.simple, b.line = simple, line
+end
+
+-- b under heading r, w x h; nothing where it already is so (a search lays the list out at every letter). last: no zone is under it.
+local function draw(b, r, w, h, last)
+	local m, strong, dark, list, on = b.m, ns.OpenStrong(r.zone), ns.Tex("open", "dark"), ns.Tex("list", "dark"), ns.Tex("list", "look")
+	local simple, whole = L.zone.simple, K.ArtThroughout()
+	local file = strong == 0 and not simple and (not whole or Logic.OpenLight(dark) > Logic.ListLight(list)) and Logic.TEX_ART[on] or nil
 	local p = strong > 0 and b.CreateMaskTexture and ns.HeadPlace(r.zone) or nil
 	local cut = p and p.ui and A.slice(p, w, r) or nil
 	local big = p and p.pic and p.pic.big and p.pic.big.file or nil
-	local key = table.concat({ r.zone, h, w, strong, dark, list, on, L.k, big or "", file or "" }, "/")
-	if b.key == key and b.cut == cut then
+	local bare = simple and p and p.pic or nil
+	local line = simple and last and (cut or bare) ~= nil or false
+	local key = table.concat({ r.zone, h, w, strong, dark, list, on, L.k, K.pixel or 0, big or "", file or "", simple and 1 or 0, whole and 1 or 0 }, "/")
+	if b.key == key and b.cut == cut and b.line == line then
 		return
 	end
 	b.key, b.cut, m.n, m.maps = key, cut, 0, {}
@@ -216,10 +244,19 @@ local function draw(b, r, w, h)
 		b.dark, b.k = dark, L.k
 		shades(b)
 	end
-	local a = min(1, O.a * strong / 100)
-	local deep = cut and map(b, p, cut, w, h, a) or big and painting(b, big, w, h, a)
+	if b.simple ~= simple or b.line ~= line or simple then
+		dress(b, simple, line)
+	end
+	local a, deep, from = min(1, O.a * strong / 100), nil, nil
+	if cut then
+		deep = map(b, p, cut, w, h, a)
+	elseif big and not bare then
+		deep = painting(b, big, w, h, a)
+	elseif p and p.pic then -- a battleground has no big one
+		deep, from = K.SmallPainting(b, p.pic, w, h, strong, MAP, whole and Logic.TEX_ART[on] ~= nil)
+	end
 	if deep then
-		fade(b, w, deep, h - deep > 0.5)
+		fade(b, w, deep, h - deep > 0.5, from)
 	end
 	picture(b, file)
 	colour(b)
@@ -231,28 +268,40 @@ end
 ----------------------------------------
 -- The list's
 ----------------------------------------
--- Whether the drawing is picked: then a dim quest's name is a little brighter on it, as on your card (K.FillQuest).
-function K.OpenDrawn()
-	return ns.Tex("open", "strong") > 0
+-- Whether the drawing is picked for `zone`: then a dim quest's name is a little brighter on it, as on your card (K.FillQuest).
+function K.OpenDrawn(zone)
+	return ns.OpenStrong(zone) > 0
 end
 
 -- Each zone in the scrolled rows with its quests showing, from the top: its heading, where its ground starts and how high it
--- is; your zone's block has its card.
+-- is; your zone's block has its card. Under a "Simple" heading it starts at the row's own top, and a folded dungeon with a picture has one.
 local blocks = {}
 local laid, laidK, first, last
 local function layOut()
 	local rows, tops = K.scroll or {}, K.tops or {}
 	laid, laidK, first, last, blocks = K.tops, L.k, nil, nil, {}
-	local open
+	local open, zone
 	for i = (K.flow and K.mine or 0) + 1, #rows do
 		if rows[i].kind == "zone" then
-			open = { r = rows[i], y = tops[i] + L.zone.h + L.headMap.over }
+			local r, simple = rows[i], L.zone.simple
+			if simple and zone and zone.h then
+				zone.h = tops[i] - zone.y -- to the line itself
+			end
+			open = { r = r, y = simple and tops[i] or tops[i] + L.zone.h + L.zone.over }
+			if simple and not r.open and ns.HeadKind(r.zone) and ns.OpenStrong(r.zone) > 0 then
+				open.h = L.zone.h
+				blocks[#blocks + 1] = open
+			end
+			zone = open
 		elseif rows[i].kind == "quest" and open then
 			if not open.h then
 				blocks[#blocks + 1] = open
 			end
 			open.h = tops[i] + K.RowH(rows[i]) + O.under - open.y
 		end
+	end
+	if zone then
+		zone.last, zone.h = true, zone.h and Logic.Snap(zone.y + zone.h, L.zone.snap) - zone.y
 	end
 end
 
@@ -279,7 +328,7 @@ local function fill(on)
 			beds[#beds + 1] = b
 		end
 		b.zone, b.top, z.on = z.r.zone, z.y, b
-		draw(b, z.r, L.ls.w, z.h)
+		draw(b, z.r, L.ls.w, z.h, z.last or false)
 		ns.Place(b, on, 0, z.y, nil, nil)
 		b:Show()
 	end
@@ -323,57 +372,11 @@ function K.PlaceBeds(pos)
 	end
 end
 
-----------------------------------------
--- Under the last row: the list's own picture, and the shadow a short list's last zone casts on the bare panel (round 66)
-----------------------------------------
--- How far down the pane the rows end, the last zone's ground with them, and whether it is a zone's end: not your card's, which has a
--- shadow of its own. from: where they start (ListPane.lua).
-local function rowsEnd(from)
-	local rows = K.scroll or {}
-	local last = rows[#rows]
-	local zone = last ~= nil and not (K.flow and K.mine == #rows)
-	local more = zone and (last.kind == "zone" and L.headMap.over or last.kind == "quest" and O.under) or 0
-	return from + (last and K.foot or 0) + more, zone
-end
-
--- The picture shows from there down, or throughout.
-function K.PlaceArt(from)
-	ns.SurfaceArt.ShowArtFrom(throughout() and 0 or min(rowsEnd(from), L.list.h))
-end
-
--- The shadow, only when more than O.fall.room of the panel is bare; under every row.
-local fall
-function K.PlaceFall(from)
-	local W, S = O.fall, F.listHolder
-	local y, on = rowsEnd(from)
-	on = on and L.list.h - y > W.room
-	if not fall then
-		if not on then
-			return
-		end
-		fall = { S:CreateTexture(nil, "BORDER"), S:CreateTexture(nil, "BORDER") }
-		F.listFall = fall
-		for i, t in ipairs(fall) do
-			t:SetTexture(WHITE)
-			ns.Gradient(t, "VERTICAL", 0, 0, 0, W[i + 1][2], 0, 0, 0, W[i][2])
-		end
-	end
-	local key = on and y .. "/" .. L.k .. "/" .. L.list.w or false
-	if fall.key ~= key then
-		fall.key = key
-		for i, t in ipairs(fall) do
-			t:SetShown(on)
-			if on then
-				ns.Place(t, S, 0, y + W[i][1], L.list.w, W[i + 1][1] - W[i][1])
-			end
-		end
-	end
-end
-
--- Another darkness or strength (Settings/Textures.lua): the list drawn again, its names with it. With another texture or
+-- Another darkness or strength, or a switch (Settings/Textures.lua): the list drawn again, its names with it, and your card's picture. With another texture or
 -- darkness of the list (ns.RenderListArt) too: the ground is told apart from it.
 function ns.RenderOpenZones()
 	laid = nil
+	K.RenderDowns() -- HereMap.lua
 	if ns.frame and ns.frame:IsShown() and ns.M then
 		ns.DrawRows()
 	end

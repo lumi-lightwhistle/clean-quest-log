@@ -100,7 +100,7 @@ of the bubble ... I wanted it to be flush with the top border of it".
 
 Built: the card round and 10 px clear of the list's top as in round 47, held or scrolling; its first heading's map goes up
 to the card's own gold line and round its corners (`L.here.padT` is `L.headMap.over`; masks `Media/CardCorner*`,
-`UI/List/HeadMap.lua`), with no thin line of its own there. Folded, the map fills the whole card. With "Thin line"
+`UI/List/HeadMap.lua`), with no thin line of its own there. Folded, the map fills the whole card. With "Thin line" (since: `simple-headings.md`)
 headings the name sits 13 px under the card's line (was 18). Every zone's first quest lies 8 px lower (`L.zone.below`),
 5 clear of the heading's map. The party pill: `party.md`. The user, in game, 23 Dec: "Looks good".
 
@@ -110,7 +110,7 @@ headings the name sits 13 px under the card's line (was 18). Every zone's first 
 - "now it looks quite dark ... is there any other way that we can kind of like help do this background": of six ideas, "Go with
   number 4", the heading's map going on down behind the quests. Still so (`L.headMap`; mask `Media/HereFade`), part of Headings >
   "Zone's map" and its strength: one picture on from the heading's slice, as large, 300 px down at most, never as far as the map's
-  torn edge; two headings in a card, each one's to the next; none under a folded one or with "Thin line".
+  torn edge; two headings in a card, each one's to the next; none under a folded one or with Simple.
 - **What the slice shows lies under the tag** (round 51, `zone-headings.md`): "You are here" hid it, so the card's map starts 45 px
   higher (`L.headMap.mineUp`).
 

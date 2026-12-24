@@ -431,7 +431,7 @@ T.test("a settings picture of a heading is the list's own, as with the look it i
 	ns.SetTex("heads", "look", "line")
 	ns.HeadingPicture(ns.frame, "map", "Winterspring", r)
 	T.ok(#parts(r) > 0, "whatever is picked")
-	T.eq(#parts(ns.HeadingPicture(ns.frame, "line", "Winterspring")), 0, "Thin line: no map")
+	T.eq(#parts(ns.HeadingPicture(ns.frame, "line", "Winterspring")), 0, "Simple: no map")
 end)
 
 T.test("a group in the sort panel, too narrow for that, keeps its picture and lines clear of its name", function()
@@ -522,14 +522,14 @@ T.test("a dungeon not in the list: the game's plain painting, green if its quest
 	T.ok(p and p.ui == 1452 and not p.pic, "its entrance's zone's map")
 end)
 
-T.test("a heading's row as a quest, or with Thin line, keeps neither painting nor icon; a zone's map after it is in colour", function()
+T.test("a heading's row as a quest, or with Simple, keeps no picture; a zone's map after it is in colour", function()
 	local ns = open({ "Blackrock Depths", "Winterspring" })
 	local row = heading(ns, "Blackrock Depths")
 	local art = parts(row)
 	T.ok(art[1].grey > 0, "a little of its colour gone")
 	ns.SetTex("heads", "look", "line")
 	local a, t, icon = parts(row)
-	T.ok(#a == 0 and #t == 0 and not icon and row.rule:IsShown(), "Thin line")
+	T.ok(#a == 0 and #t == 0 and icon and not row.rule:IsShown(), "Simple: its icon alone, and no line after the name")
 	ns.SetTex("heads", "look", "map")
 	T.ok(select(3, parts(heading(ns, "Blackrock Depths"))), "back")
 	local K, tiles = ns.ListKit, {}
@@ -538,7 +538,9 @@ T.test("a heading's row as a quest, or with Thin line, keeps neither painting no
 	end
 	WOW.mapArt[1452] = { layer = { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 }, tiles = tiles } -- as the game's
 	WOW.Fire("MAP_EXPLORATION_UPDATED")
-	K.FillMap(row, { kind = "zone", zone = "Winterspring", open = true, count = 1 })
+	local r = { kind = "zone", zone = "Winterspring", open = true, count = 1 }
+	K.FillMap(row, r)
+	K.FillMark(row, r)
 	a, t, icon = parts(row)
 	T.ok(#a > 4 and #t == 0 and not icon, "a zone's: no icon")
 	for _, piece in ipairs(row.map.pool) do
@@ -698,21 +700,25 @@ end)
 -- Carved lines (round 70, 24 Dec 2026)
 ----------------------------------------
 -- What a heading with it shows, by its place on the band: its grooves' dark and light lines, the ground it lies on (each piece's colour
--- at its left, `a`, and its right, `b`), the thin lines of a dungeon's.
+-- at its left, `a`, and its right, `b`), its thin lines, the stone's marks and the shade on it.
 local function carved(ns, row)
-	local over, dark, light, band, lines = ns.Layout.headMap.over, {}, {}, {}, {}
+	local over, dark, light, band, lines, marks, shade = ns.Layout.headMap.over, {}, {}, {}, {}, {}, {}
+	local by = { [-8] = band, [-6] = marks, [-5] = shade, [-3] = lines }
 	for _, t in ipairs(row.map and row.map.pool or {}) do
 		if t:IsShown() then
 			local b, g = T.box(ns, t, row), t._calls.SetGradient
-			b.y, b.file, b.a, b.b = b.y + over, tostring(t:GetTexture()), g[2], g[3]
-			local to = t.sub == -8 and band or t.sub == -3 and lines or b.a.r == 0 and dark or light
+			b.y, b.file, b.a, b.b, b.coords = b.y + over, tostring(t:GetTexture()), g[2], g[3], t._calls.SetTexCoord
+			local to = by[t.sub] or b.a.r == 0 and dark or light
 			to[#to + 1] = b
 		end
 	end
 	table.sort(band, function(a, b)
 		return a.x < b.x
 	end)
-	return dark, light, band, lines
+	table.sort(dark, function(a, b)
+		return a.y > b.y -- the foot's first
+	end)
+	return dark, light, band, lines, marks, shade
 end
 
 -- The pieces' area together, and their top; each must be solid, and start in the colour the one before it ends in.
@@ -738,7 +744,7 @@ local function inked(ns, row, k)
 	T.near(c[3], z[3] * k, 1e-6, "its count")
 end
 
-T.test("Carved lines: what a heading lies on: a zone's the list's stone, lighter; a dungeon's its own colour, none of the stone's; a near one lighter", function()
+T.test("Carved lines: what a heading lies on: a zone's one stone in every theme, much lighter than the list; a dungeon's its own colour, deeper; a near one lighter", function()
 	local ns = open({ "Winterspring" })
 	local Logic, V, tint = ns.Logic, ns.Layout.headCarve, ns.Layout.headPlace.tint
 	local function light(c)
@@ -749,26 +755,42 @@ T.test("Carved lines: what a heading lies on: a zone's the list's stone, lighter
 	T.near(Logic.Apart({ 1, 1, 1 }, { 0, 0, 0 }), 100, 0.01)
 	local brown, green = Logic.AtLightness({ 0.3, 0.24, 0.17 }, 16), Logic.AtLightness({ 0.14, 0.3, 0.2 }, 16)
 	T.near(light(brown), 16, 0.01, "as light as asked")
-	local a, b = Logic.CarvedGround(V, brown, nil, true, false, 1)
-	T.ok(a == b, "a zone's: one colour")
-	T.near(light(a), 22, 0.01, "open")
-	T.near(light((Logic.CarvedGround(V, brown, nil, false, false, 1))), 17.5, 0.01, "folded")
-	T.near(light((Logic.CarvedGround(V, brown, nil, true, true, 1))), 18, 0.01, "your card's: deeper")
-	T.near(light((Logic.CarvedGround(V, { 0, 0, 0 }, nil, false, false, 1))), 12.5, 0.01, "never black")
-	a, b = Logic.CarvedGround(V, brown, tint[1], true, false, 1)
-	T.near(light(a), 20, 0.01, "a dungeon's left")
-	T.near(light(b), 33, 0.01, "and its right")
+	local function lit(want, why, ...)
+		local a, b = Logic.CarvedGround(V, ...)
+		T.near(light(a), want[1], 0.01, why .. ": its left")
+		T.near(light(b), want[2], 0.01, why .. ": its right")
+		return a, b
+	end
+	local zone = lit({ 37, 44 }, "open", brown, nil, true, false, 1)
+	lit({ 33, 41 }, "folded", brown, nil, false, false, 1)
+	lit({ 33, 43 }, "your card's: deeper", brown, nil, true, true, 1)
+	lit({ 28, 36 }, "never near black", { 0, 0, 0 }, nil, false, false, 1)
+	lit({ 44, 44 }, "on the lightest list, light letters still show", Logic.AtLightness(brown, 40), nil, true, false, 1)
+	local pine = Logic.CarvedGround(V, green, nil, true, false, 1)
+	T.ok(Logic.Apart(pine, zone) < Logic.Apart(Logic.AtLightness(brown, 37), Logic.AtLightness(green, 37)) / 2, "a green theme's the same stone")
+	T.ok(pine[2] - pine[1] > zone[2] - zone[1] + 0.02, "with a hint of its green")
+	local a, b = lit({ 16, 29 }, "a dungeon's", brown, tint[1], true, false, 1)
 	T.ok(a[3] > a[1] * 1.5 and b[3] > b[1] * 1.5, "blue from end to end")
 	T.near(Logic.Apart(a, (Logic.CarvedGround(V, green, tint[1], true, false, 1))), 0, 0.01, "in a green theme the same blue")
 	local near = Logic.CarvedGround(V, green, tint[2], true, false, 1)
-	T.near(light(near), 26, 0.01, "a raid's green there: lighter")
+	T.near(light(near), 22, 0.01, "a raid's green there: lighter")
 	T.ok(near[2] - near[1] > 0.12, "and more of its green")
-	T.near(light((select(2, Logic.CarvedGround(V, Logic.AtLightness(green, 34), tint[2], true, false, 1)))), 36, 0.01, "never too light for its name")
-	local half, zone = Logic.CarvedGround(V, brown, tint[1], true, false, 0.5), Logic.CarvedGround(V, brown, nil, true, false, 1)
-	T.near(half[3], (a[3] + zone[3]) / 2, 1e-6, "Strength 45: halfway to a zone's")
+	for at, open in ipairs({ false, true }) do
+		for k = 1, 3 do
+			local l, r = Logic.CarvedGround(V, Logic.AtLightness(green, 34), tint[k], open, false, 1)
+			T.ok(light(l) <= V.top[at][1] + 0.01 and light(r) <= V.top[at][2] + 0.01, "never too light for its name")
+			for _, m in ipairs({ brown, green }) do
+				local z1, z2 = Logic.CarvedGround(V, m, nil, open, false, 1)
+				l, r = Logic.CarvedGround(V, m, tint[k], open, false, 1)
+				T.ok(light(z1) - light(l) > 9.9 and light(z2) - light(r) > 9.9, "told apart by their light alone")
+			end
+		end
+	end
+	local half, under = Logic.CarvedGround(V, brown, tint[1], true, false, 0.5), lit({ 26.5, 31.5 }, "Strength 45: half as much lighter", brown, nil, true, false, 0.5)
+	T.near(half[3], (a[3] + under[3]) / 2, 1e-6, "Strength 45: halfway to a zone's")
 end)
 
-T.test("Carved lines: a groove at every heading's foot, edge to edge, no picture; solid down to it; a place's in its colour, a thin line over and under", function()
+T.test("Carved lines: a groove at every heading's foot, edge to edge, no picture; solid down to it, its stone and shade over all of it; a thin line over and under", function()
 	local ns = open({ "Winterspring", "Blackrock Depths", "Molten Core", "Warsong Gulch" }, { db = { texHeads = "carve" } })
 	local L = ns.Layout
 	local V, P, h = L.headCarve, L.headPlace, L.zone.h + 2 * L.headMap.over
@@ -776,8 +798,8 @@ T.test("Carved lines: a groove at every heading's foot, edge to edge, no picture
 		local row = heading(ns, zone)
 		for at, open in ipairs({ true, false }) do
 			at = 3 - at
-			local dark, light, band, lines = carved(ns, row)
-			T.eq(#dark .. " " .. #light, "1 1", zone .. ": one groove")
+			local dark, light, band, lines, marks, shade = carved(ns, row)
+			T.eq(#dark .. " " .. #light, (row.data.below and 2 or 1) .. " 1", zone .. ": one groove, and a dark line over it under a zone's quests")
 			T.near(light[1].y + light[1].h, h, 0.05, "to its foot")
 			T.near(dark[1].y + dark[1].h, light[1].y, 0.01, "the dark right over the light")
 			T.near(dark[1].h, 2 * light[1].h, 0.01, "twice as thick")
@@ -789,23 +811,31 @@ T.test("Carved lines: a groove at every heading's foot, edge to edge, no picture
 			local area, top = solid(band)
 			T.near(area, dark[1].w * (dark[1].y - top), 0.1, "all of it, down to the groove, not under it")
 			local icon = row.placeIcon and row.placeIcon:IsShown() or false
-			T.eq(#band .. " " .. #lines .. " " .. tostring(icon), k > 0 and "3 4 true" or "1 0 false", zone .. ": its ground, its lines and its icon")
-			inked(ns, row, V.count[k > 0 and 2 or 1][at])
+			T.eq(#band .. " " .. #lines .. " " .. tostring(icon), "3 4 " .. tostring(k > 0), zone .. ": its ground, its lines and its icon")
+			T.eq(#marks .. #shade, "11", "the stone's marks and its shade")
+			for _, b in ipairs({ marks[1], shade[1] }) do
+				T.ok(math.abs(b.y - top) < 0.01 and math.abs(b.w * b.h - area) < 0.1, "over all of its ground, no further")
+			end
+			T.ok(marks[1].file:find("HeadStone", 1, true) and shade[1].file:find("CornerShade", 1, true), "in the stone's picture")
+			T.near(marks[1].a.a, V.marks.a, 1e-6)
+			T.near(shade[1].a.a, V.shade, 1e-6)
+			inked(ns, row, V.count[at])
+			local l, r = rgb(band[1].a), rgb(band[3].b)
+			local lit, foot = k > 0 and V.own[at] or V.plain[at], 0
+			T.near(ns.Logic.Lightness(r) - ns.Logic.Lightness(l), lit[2] - lit[1], 0.6, "lighter to the right")
+			for _, b in ipairs(lines) do
+				foot = math.max(foot, b.y + b.h)
+				T.ok(b.y < 0.05 or math.abs(b.y + b.h - dark[1].y) < 0.05, "over it or right over the groove")
+				T.near(b.a.r, (P.line[k] or ns.C.zoneRule)[1], 1e-6, "its kind's line, or the list's gold")
+			end
+			T.near(foot, dark[1].y, 0.05)
 			if k > 0 then
-				local own, l, r = P.tint[k], rgb(band[1].a), rgb(band[3].b)
+				local own = P.tint[k]
 				for i = 1, 3 do
 					for j = 1, 3 do
 						T.ok(own[i] <= own[j] + 0.1 or l[i] > l[j] and r[i] > r[j], "its kind's colour at both ends")
 					end
 				end
-				T.near(ns.Logic.Lightness(r) - ns.Logic.Lightness(l), V.own[at][2] - V.own[at][1], 0.6, "lighter to the right")
-				local foot = 0
-				for _, b in ipairs(lines) do
-					foot = math.max(foot, b.y + b.h)
-					T.ok(b.y < 0.05 or math.abs(b.y + b.h - dark[1].y) < 0.05, "over it or right over the groove")
-					T.near(b.a.r, P.line[k][1], 1e-6, "its kind's line")
-				end
-				T.near(foot, dark[1].y, 0.05)
 			end
 			if open then
 				row:Click()
@@ -813,6 +843,54 @@ T.test("Carved lines: a groove at every heading's foot, edge to edge, no picture
 				row = heading(ns, zone)
 				T.ok(not row.data.open, "fixture: folded")
 			end
+		end
+	end
+end)
+
+T.test("Carved lines: a heading right under another zone's quests has the groove's dark line over it, gone as those fold; each zone's stone its own, always the same", function()
+	local ns = open({ "Winterspring", "Molten Core", "Tanaris" }, { db = { texHeads = "carve" } })
+	local V, at, zones = ns.Layout.headCarve, {}, {}
+	local function over(zone)
+		local row = heading(ns, zone)
+		local dark, _, _, _, marks = carved(ns, row)
+		at[zone] = at[zone] or marks[1].coords
+		T.eq(table.concat(marks[1].coords, " "), table.concat(at[zone], " "), "the same marks each time")
+		T.eq(#dark == 2, row.data.below or false, zone .. ": the dark line right under open quests alone")
+		if dark[2] then
+			T.near(dark[2].y + dark[2].h, 0, 0.05, "right over it")
+			T.near(dark[2].h, dark[1].h, 0.01, "as thick as the groove's")
+			T.near(dark[2].w, dark[1].w, 0.01, "as wide")
+			T.near(dark[2].a.a, V.dark, 1e-6, "as dark")
+		end
+		return #dark == 2
+	end
+	for _, r in ipairs(ns.rows) do
+		if r.kind == "zone" then
+			zones[#zones + 1] = r.zone
+		end
+	end
+	T.ok(not over(zones[1]), "the list's first")
+	T.ok(over(zones[2]) and over(zones[3]), "under open quests")
+	heading(ns, zones[1]):Click()
+	WOW.Advance(1)
+	T.ok(not over(zones[2]), "under a folded heading, which ends in its own groove")
+	T.ok(over(zones[3]), "the next one's stays")
+	heading(ns, zones[1]):Click()
+	WOW.Advance(1)
+	T.ok(over(zones[2]), "and back")
+	WOW.place = { sub = "", real = zones[1] }
+	ns.SetZoneHold(false)
+	ns.SetZoneFirst(true)
+	WOW.Advance(1)
+	local row = heading(ns, zones[2])
+	T.ok(not over(zones[2]), "under your zone's card, which has its own edge")
+	ns.SetZoneFirst(false)
+	WOW.Advance(1)
+	T.ok(row == heading(ns, zones[2]) and over(zones[2]), "the card gone: there, on the same row")
+	T.ok(at[zones[1]][1] ~= at[zones[2]][1] and at[zones[2]][1] ~= at[zones[3]][1], "not one stone on them all")
+	for _, c in pairs(at) do
+		for _, v in ipairs(c) do
+			T.ok(v >= 0 and v <= 1, "inside the picture: nothing smeared")
 		end
 	end
 end)
@@ -838,16 +916,18 @@ T.test("Carved lines: the list's darkness, its background, the theme and Strengt
 	WOW.Advance(1)
 	row, zone = heading(ns, "Blackrock Depths"), heading(ns, "Winterspring")
 	local pine = ground(zone)
-	T.ok(pine[2] > pine[1] * 1.2, "a green theme: green")
+	T.ok(Logic.Apart(pine, was) > 0.5 and Logic.Apart(pine, was) < 6, "a green theme: a hint of it, still stone")
 	T.ok(Logic.Apart(ground(row), own) < 4, "a dungeon's hardly changes")
-	inked(ns, zone, V.count[1][2])
+	inked(ns, zone, V.count[2])
 	ns.SetLook("classic")
 	WOW.Advance(1)
 	row, zone = heading(ns, "Blackrock Depths"), heading(ns, "Winterspring")
 	ns.SetTex("heads", "strong", 45)
-	local dark, light, band, lines = carved(ns, row)
+	local dark, light, band, lines, marks, shade = carved(ns, row)
 	solid(band)
 	T.near(dark[1].a.a, V.dark / 2, 1e-6, "half as strong")
+	T.near(marks[1].a.a, V.marks.a / 2, 1e-6)
+	T.near(shade[1].a.a, V.shade / 2, 1e-6)
 	T.near(light[1].a.a, V.light / 2, 1e-6)
 	T.near(lines[#lines].b.a, V.line.a[2] / 2, 1e-6)
 	WOW.mouseOver[row] = true
@@ -867,10 +947,10 @@ T.test("Carved lines: the list's darkness, its background, the theme and Strengt
 	ns.SetTex("heads", "look", "carve")
 	row = heading(ns, "Winterspring")
 	dark, light, band, lines = carved(ns, row)
-	T.eq(#dark .. #light .. #band .. #lines, "1110", "and back")
+	T.eq(#light .. #band .. #lines, "134", "and back")
 	ns.SetTex("heads", "look", "line")
 	row = heading(ns, "Winterspring")
-	T.near(row.count._color[1], ns.C.count[1], 1e-6, "Thin line: its count as it was")
+	T.near(row.count._color[1], ns.C.count[1], 1e-6, "Simple: its count as it was")
 	dark, light, band, lines = carved(ns, row)
 	T.eq(#dark + #light + #band + #lines, 0, "and nothing behind it")
 end)
@@ -894,8 +974,22 @@ T.test("Carved lines on your card: solid, round where the card is, a line under 
 		return n
 	end
 	local w, h = ns.Layout.list.w - 2 * C.pad, ns.Layout.zone.h + 2 * ns.Layout.headMap.over
-	local dark, light, band, lines = carved(ns, row)
+	-- (its stone and its shade: in from the card's side at its corners, the whole width between them)
+	local function steps(list)
+		local y1, y2, whole = math.huge, 0, 0
+		for _, b in ipairs(list) do
+			y1, y2 = math.min(y1, b.y), math.max(y2, b.y + b.h)
+			whole = whole + (b.w > w - 0.01 and b.h or 0)
+		end
+		for _, b in ipairs(list) do
+			local round = b.y < y1 + 0.01 or row.data.foot and b.y + b.h > y2 - 0.01
+			T.ok(math.abs(b.x * 2 + b.w - w - 2 * list[1].x) < 0.01 and (not round or b.w < w - 0.8 * C.round), "clear of the round corners")
+		end
+		return whole > 0.6 * h
+	end
+	local dark, light, band, lines, marks, shade = carved(ns, row)
 	T.eq(corners(band), 2, "at its top")
+	T.ok(steps(marks) and steps(shade), "its stone and shade over it")
 	T.near(dark[1].w, w, 0.01, "the groove as wide as the card")
 	local area, top = solid(band)
 	T.near(area, w * (dark[1].y - top), 0.1, "nothing left out, nothing twice")
@@ -905,10 +999,11 @@ T.test("Carved lines on your card: solid, round where the card is, a line under 
 	WOW.Advance(1)
 	row = heading(ns, "Molten Core")
 	T.ok(row.data.foot, "fixture: folded, it ends the card")
-	dark, light, band, lines = carved(ns, row)
+	dark, light, band, lines, marks, shade = carved(ns, row)
 	T.eq(#dark + #light + #lines, 0, "the card's own edge is there")
 	T.eq(corners(band), 4, "round all round")
 	T.near((solid(band)), w * h, 0.1)
+	T.ok(steps(marks) and steps(shade), "and there")
 	ns.ListKit.ToggleSortPanel()
 	T.ok(#parts(ns.F.sortPanel.strips.raid.row) > 0, "the sort panel's groups keep their pictures")
 end)

@@ -225,7 +225,7 @@ T.test("a heading with no picture (a profession): the ground alone; none behind 
 	T.ok(on[1].base:IsShown() and on[1].base:GetAlpha() > 0.3, "its ground")
 end)
 
-T.test("the settings: its map's strength and its ground's darkness at once; at 0% no drawing, the names as they were", function()
+T.test("the settings: its map's strength and its ground's darkness at once; switched off no drawing, the names as they were", function()
 	local ns = open({ { "Winterspring", 3 } })
 	local C, O, Logic = ns.C, ns.Layout.openZone, ns.Logic
 	local rgb = ns.QuestTitleRGB
@@ -255,15 +255,16 @@ T.test("the settings: its map's strength and its ground's darkness at once; at 0
 	T.near(dark(), 1 - Logic.OpenLight(50) / list, TOL, "as dark as the approved picture")
 	ns.SetTex("open", "strong", 50)
 	T.near(most(), 1 - (1 - O.a / 2) ^ 2, TOL, "each half as strong")
-	ns.SetTex("open", "strong", 0)
-	T.eq(#drawn(b), 0, "0%: no drawing")
+	ns.SetTex("open", "maps", false)
+	T.eq(#drawn(b), 0, "off: no drawing")
 	T.near(dark(), 1 - Logic.OpenLight(50) / list, TOL, "its ground stays")
 	T.near(name(), 0.6, 0.005, "the names as they were")
 	ns.SetTex("open", "dark", 100)
 	T.near(dark(), 1 - Logic.OpenLight(100) / list, TOL, "darker")
 	T.near(Logic.OpenDark(1, 100), 1, TOL)
-	ns.SetTex("open", "strong", 100)
-	T.ok(#drawn(b) > 0, "back")
+	ns.SetTex("open", "pics", false)
+	ns.SetTex("open", "maps", true)
+	T.near(most(), 1 - (1 - O.a / 2) ^ 2, TOL, "back, whatever dungeons have")
 	ns.QuestTitleRGB = rgb
 end)
 
@@ -321,16 +322,17 @@ T.test("the list's picture: never behind the quests or a heading while the zones
 		row(ns, "Winterspring"):Click()
 		WOW.Advance(1)
 		local last = T.box(ns, row(ns, "Winterspring"), ns.F.listHolder)
-		placed(ns, art, last.y + last.h + ns.Layout.headMap.over, heads .. ", all folded")
+		placed(ns, art, last.y + last.h + ns.Layout.zone.over, heads .. ", all folded")
 	end
 	local ns = open({ { "Winterspring", 40 } }, { db = { texList = "book" } })
 	T.ok(not (ns.F.listSurf.art and ns.F.listSurf.art:IsShown()), "a full list: nowhere")
 end)
 
-T.test("the zones' maps at 0: the picture behind the quests too, where the panel has it, however the list scrolls; not behind headings", function()
+T.test("both switches off: the picture behind the quests too, where the panel has it, however the list scrolls; not behind headings", function()
 	local ns = open({ { "Searing Gorge", 14 }, { "Winterspring", 14 } }, { db = { texList = "book" } })
 	local Logic, K = ns.Logic, ns.ListKit
-	ns.SetTex("open", "strong", 0)
+	ns.SetTex("open", "maps", false)
+	ns.SetTex("open", "pics", false)
 	local function check(note)
 		for i, b in ipairs(beds(ns)) do
 			T.ok(b.art:IsShown() and tostring(b.art:GetTexture()):find("ListBook", 1, true), note)
@@ -345,15 +347,15 @@ T.test("the zones' maps at 0: the picture behind the quests too, where the panel
 	T.ok(not ns.F.listSurf.art:IsShown(), "the panel itself, behind the headings: plain stone")
 	local lit = beds(ns)[1].art
 	T.near((lit:GetVertexColor()), ns.SurfaceArt.Tones().light[1] * Logic.OpenLight(20), TOL, "as dark as the ground there")
-	ns.SetTex("open", "strong", 100)
+	ns.SetTex("open", "maps", true)
 	T.ok(not beds(ns)[1].art:IsShown(), "the maps back: plain stone")
-	ns.SetTex("open", "strong", 0)
+	ns.SetTex("open", "maps", false)
 	ns.SetTex("list", "look", "coll")
 	T.ok(not beds(ns)[1].art:IsShown(), "Collections: no picture")
 end)
 
-T.test("with bare lines for headings and no maps the picture is whole, on the panel; on a zone's own ground only where that hides it", function()
-	local ns = open({ { "Winterspring", 3 } }, { db = { texList = "signSide", texListDark = 25, texHeads = "line", texOpenStrong = 0, texOpenDark = 50 } })
+T.test("with headings of stone and nothing behind the quests the picture is whole, on the panel; on a zone's own ground only where that hides it", function()
+	local ns = open({ { "Winterspring", 3 } }, { db = { texList = "signSide", texListDark = 25, texHeads = "carve", openMaps = false, openPics = false, texOpenDark = 50 } })
 	local b, art = beds(ns)[1], ns.F.listSurf.art
 	placed(ns, art, 0, "whole")
 	T.ok(not (b.art and b.art:IsShown()), "seen through the zone's shade")

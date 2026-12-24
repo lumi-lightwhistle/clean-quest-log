@@ -49,11 +49,11 @@ end
 ----------------------------------------
 -- The sizes picked
 ----------------------------------------
--- Another size picked (Settings/ListSize.lua): the list's boxes, every row's words, then the list again with the pick in view.
-function ns.ApplyListSize()
+-- The list's boxes in the sizes and the headings picked (Settings/ListSize.lua), and every row's words. False: no list yet.
+function ns.SizeList()
 	L.SetListSize(ns.ListSize())
 	if not F.rows then
-		return
+		return false
 	end
 	for _, rows in ipairs({ F.rows, F.listHeld and F.listHeld.rows or {} }) do
 		for _, row in ipairs(rows) do
@@ -61,7 +61,18 @@ function ns.ApplyListSize()
 		end
 	end
 	K.AddRows()
-	if ns.frame:IsShown() and ns.M then
+	return true
+end
+
+-- Another size picked: the list again with the picked quest in view; other headings: where it is.
+function ns.ApplyListSize()
+	if ns.SizeList() and ns.frame:IsShown() and ns.M then
 		ns.RenderList(true)
+	end
+end
+
+function ns.ApplyHeads()
+	if ns.SizeList() and ns.frame:IsShown() and ns.M then
+		ns.RenderList()
 	end
 end

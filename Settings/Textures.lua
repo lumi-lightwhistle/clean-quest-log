@@ -14,11 +14,17 @@ local Logic = ns.Logic
 ns.AddSettings({
 	texList = { choices = { coll = true, book = true, smooth = true, lionTop = true, lionSide = true, lionBanner = true, signTop = true,
 		signSide = true, signBanner = true }, default = "book", redraw = "RenderListArt", always = true },
-	texHeads = { choices = { carve = true, line = true, map = true, paper = true }, default = "map", redraw = "RenderHeads" },
+	texHeads = { choices = { carve = true, line = true, map = true, paper = true }, default = "map", redraw = "ApplyHeads", always = true },
+	-- A dungeon's, a raid's and a battleground's mark on its heading, whichever is picked: its icon or its word, by the name or at the
+	-- right; and what lies behind their quests, and behind a zone's: a picture or none (round 74).
+	headMark = { choices = { icon = true, word = true }, default = "icon", redraw = "RenderList" },
+	headMarkAt = { choices = { name = true, right = true }, default = "right", redraw = "RenderList" },
+	openMaps = { bool = true, redraw = "RenderOpenZones" },
+	openPics = { bool = true, redraw = "RenderOpenZones" },
 }, {
 	texListDark = { min = 0, max = 100, step = 5, default = 65, redraw = "RenderListArt" },
-	texHeadsStrong = { min = 10, max = 100, step = 5, default = 90, redraw = "RenderHeadsStrong" },
-	texOpenStrong = { min = 0, max = 200, step = 5, default = 100, redraw = "RenderOpenZones" },
+	texHeadsStrong = { min = 10, max = 100, step = 5, default = 90, redraw = "RenderHeadMaps" },
+	texOpenStrong = { min = 10, max = 200, step = 5, default = 100, redraw = "RenderOpenZones" },
 	texOpenDark = { min = 0, max = 100, step = 5, default = 20, redraw = "RenderOpenZones" },
 	chooseStrong = { min = 0, max = 300, step = 10, default = 120, redraw = "RenderChooseBox" },
 })
@@ -39,7 +45,20 @@ function ns.SetTex(part, what, v)
 	ns.Setter(Logic.TEX_FIELDS[part][what])(v)
 end
 
--- Whether the zone headings picked have pictures: with none, neither has your card, the quest chain nor its header.
+-- Whether the zone headings picked have pictures: with none, neither has your card.
 function ns.HeadPictures()
 	return Logic.HEAD_PICTURES[ns.Tex("heads", "look")] or false
+end
+
+-- How strong the picture behind heading `zone`'s quests is: 0 with its switch off (a dungeon's, a raid's and a battleground's have
+-- one, every other zone's map the other). No zone: 0 with both off.
+function ns.OpenStrong(zone)
+	local maps, pics = ns.Tex("open", "maps"), ns.Tex("open", "pics")
+	local on = maps or pics
+	if zone and ns.HeadKind(zone) then
+		on = pics
+	elseif zone then
+		on = maps
+	end
+	return on and ns.Tex("open", "strong") or 0
 end

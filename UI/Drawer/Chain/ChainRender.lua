@@ -332,17 +332,6 @@ function ns.RenderTray()
 	end
 end
 
--- The zone headings' look or strength changed (Settings/Textures.lua): the quest list's and the chain's, which are the same.
-function ns.RenderHeads()
-	ns.RenderList()
-	ns.RenderDrawer()
-end
-
-function ns.RenderHeadsStrong()
-	ns.RenderHeadMaps()
-	ns.RenderTray()
-end
-
 -- What ns.MapContext reads that can change: the quest, the pick, the place and the zone (the model and the chain are
 -- compared by reference: F.mapCtxM, ctx.chain).
 local function ctxKey()

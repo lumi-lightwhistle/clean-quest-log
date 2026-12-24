@@ -71,8 +71,8 @@ L.chainFade = { top = px(16), foot = px(66), full = px(20) }
 -- `come` { of the width, strength } (one starting inside the panel: over `edge`), `strong` in all, how bright by the place's
 -- state, against the list's; going out from `keep` under that name, gone at the map's own foot, or `past` as far as the next
 -- place. shade: over it, so it is no darker nor lighter behind the words than the panel's stone: in over `come`, `a` strong, `full`
--- `over` before its end, which is `past` the longest line, `least` at the nearest; kind: a painting's, lighter, `from` `to`; all
--- at the strength 100. A thin line over every place but the first, `over`
+-- `over` before its end, which is `past` the longest line, `least` at the nearest; kind: a painting's, lighter, `from` `to`.
+-- A thin line over every place but the first, `over`
 -- strong from `full` of the width on, `from` of that at the left; the Rewards view's plain headings: black `base`, two lines,
 -- `top` and `foot` strong, `more` the words at their right. A painting `w` of `size` wide, `down` high at most, `right` clear at the panel's edge, coming in by
 -- `come` { from its left, strength }, out from `go` before its end to `past` it; its kind's colour under it by `tint` (`left` at the panel's
@@ -82,9 +82,9 @@ L.chainPlace = { h = px(34), mid = px(23), after = px(8), under = px(6), x = px(
 	size = px(1004), at = px(356), none = { 72, 313, 0.52 }, wide = { [1437] = px(336), [1443] = px(350), [1447] = px(346), [1453] = px(346),
 		[1454] = px(338), [1455] = px(341), [1456] = px(350), [1457] = px(322) },
 	come = { { 0, 0.04 }, { 0.42, 0.24 }, { 0.6, 0.48 }, { 0.72, 0.78 }, { 0.82, 1 }, { 1, 1 } }, edge = px(30),
-	strong = { cur = 0.92, done = 1.1, ahead = 1.1 }, bright = { cur = 1.96, done = 1.12, ahead = 1.61 }, keep = px(16), past = 1.15,
-	shade = { come = px(55), a = 0.311, full = 0.667, over = px(165), past = px(62), least = px(330),
-		kind = { come = px(50), a = 0.311, from = px(90), to = px(250) } },
+	strong = { cur = 0.828, done = 0.99, ahead = 0.99 }, bright = { cur = 1.96, done = 1.12, ahead = 1.61 }, keep = px(16), past = 1.15,
+	shade = { come = px(55), a = 0.28, full = 0.6, over = px(165), past = px(62), least = px(330),
+		kind = { come = px(50), a = 0.28, from = px(90), to = px(250) } },
 	line = { h = px(1), top = 0.28, foot = 0.4, over = 0.34, full = 0.7, from = 0.12, share = 0.7 },
 	more = { font = TY.small, r = px(20) },
 	paint = { w = px(236), size = px(250), down = px(300), right = px(50), come = { { 0, 0 }, { px(30), 0.5 }, { px(60), 1 } }, go = px(44), past = px(2), grey = 0.25,

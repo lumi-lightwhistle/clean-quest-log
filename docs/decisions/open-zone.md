@@ -10,7 +10,7 @@ for like 9 as well ... Could have the option as well to even make it like darker
   quest, a shade under the heading and at both sides, a light line at the foot; on it the zone's map on from where the heading's slice ends, brown,
   0.22 strong, at most 300 px down; a dungeon's big painting likewise (24 of them, each with its landmark by the tick boxes). The next
   heading lies flush on it (`L.zone.after`, below). A dim quest's name is up to 15% brighter there, as on your card.
-- **Setting**, since round 66 Quest list > Inside a zone: Darkness and Map strength (`settings.md`). First (Textures > Opened zone):
+- **Setting**, since round 74 Quest list > Inside a zone: two switches, Darkness and Strength (`simple-headings.md`). First (Textures > Opened zone):
   "Faint map" (14, the default) or "Plain" (9: the darker ground alone); Strength 10 to 200%, 100 as
   picked; Darker 0 to 100%, 50 as picked, 0 none at all.
 - **The first heading's map** starts at the pane's very top, flush with the header (`L.listPad.top`); it had 22 px. Your card keeps its own 10.

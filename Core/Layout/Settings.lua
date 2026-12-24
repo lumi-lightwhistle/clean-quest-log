@@ -35,13 +35,18 @@ L.opt = {
 	-- Quest list, a tab each (`tabs` wide, in the head). Appearance: sections from `top`, `apart` between them, each `h` high: its
 	-- name's middle `name` down and its note's, `gap` after it; pictures from `y`, their names `says` under them; its slider, `track`
 	-- wide, its middle `foot` over the section's. back: each picture the whole list, `w` x `high`, `gap` apart and `group` more
-	-- between whose they are (`cap`), `lift` as bright, for so small a picture, and the bare one `smooth`; zone: its two sliders side
-	-- by side, up to `right` and from `x`. Size and order: sizes, two boxes, a row every `row`; order: your own zone. `w` x `h`, `gap`:
+	-- between whose they are (`cap`), `lift` as bright, for so small a picture, and the bare one `smooth`; heads: under its pictures two
+	-- `rows`: the mark, its two choices `marks` wide and `between` apart, and the slider; zone: two switches and under them two
+	-- sliders, side by side, up to `right` and from `x`; bare: the "Simple" picture: its line, `a` strong, `line` down, its name's middle
+	-- `mid` down and its mark after it (an icon's, a word's `gap`), all `x` in; narrower than `wide` a short
+	-- name alone, `near` in. Size and order: sizes, two boxes, a row every `row`; order: your own zone. `w` x `h`, `gap`:
 	-- a picture in Edit mode's boxes; head: how far a heading's end is from its picture's middle; step: from one heading to the next
 	list = { dark = 25, w = 160, h = 56, gap = 8, head = 165, step = 40, tabs = { 150, 178 }, segH = 36, top = 80, apart = 14, name = 28,
-		note = { gap = 14, y = 29.5 }, says = 16, foot = 32, track = 640, value = 78, valueGap = 24,
-		back = { h = 300, y = 78, w = 89, high = 125, gap = 10, group = 18, cap = 62, lift = 2.25, smooth = 1.3 },
-		heads = { h = 212, y = 56, gap = 14 }, zone = { h = 137, y = 72, track = 176, right = 456, x = 500, note = 111 },
+		note = { gap = 14, y = 29.5 }, says = 16, foot = 30, track = 640, value = 78, valueGap = 24,
+		back = { h = 281, y = 78, w = 89, high = 117, gap = 10, group = 18, cap = 62, lift = 2.25, smooth = 1.3 },
+		heads = { h = 234, y = 56, gap = 14, rows = { 162, 204 }, marks = { 72, 74, 122, 122 }, between = 12 },
+		zone = { h = 137, switch = 66, y = 107, track = 176, right = 456, x = 500 },
+		bare = { font = TY.body, word = TY.small, x = 14, wide = 200, near = 14, line = 13, thick = 1, a = 0.3, mid = 35, icon = 30, up = 1, gap = { 9, 11 } },
 		sizes = { y = 128, w = 474.5, h = 296, x = { 268, 754.5 }, name = 32, first = 60, row = 56, track = 96, value = 62 },
 		order = { cap = 440, y = 484, h = 88 } },
 	-- Theme: ten corners of the window, `cols` to a line (each from `top` over it), their names' middles `name` under them; cap: the

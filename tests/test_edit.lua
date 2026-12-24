@@ -28,6 +28,11 @@ local function edit(db, view, opts)
 	return ns
 end
 
+-- A log of one zone.
+local function ONE(q)
+	return q.zone == "Winterspring"
+end
+
 -- A region's box on the screen's grid (the cursor's), left, top, right, foot.
 local function box(ns, a, b)
 	local s = ns.frame:GetEffectiveScale()
@@ -171,7 +176,7 @@ end)
 T.test("each part of the log opens its own box, on the map and clear of the card", function()
 	local want = { list = { quests = "Quest names", done = "Completed", zones = "Zone names", heads = "Zone headings",
 		open = "Inside a zone", back = "Background", book = "General", path = "Map path", map = "Map", xp = "XP bar", line = "Frame and lines" },
-		steps = { steps = "Quest names", done = "Completed", zones = "Zone names", heads = "Zone headings", page = "Quest page",
+		steps = { steps = "Quest names", done = "Completed", zones = "Zone names", page = "Quest page",
 			medals = "XP and coins", buttons = "Buttons", path = "Map path" } }
 	for _, side in ipairs({ "right", "left" }) do
 		for view, parts in pairs(want) do
@@ -261,7 +266,7 @@ end)
 T.test("the nine backgrounds: three to a row, whose they are before them; the box over the map, the list on either side, the window small", function()
 	for _, at in ipairs({ { "right" }, { "left" }, { "right", 80 }, { "left", 80 } }) do
 		local side = at[1]
-		local ns = edit({ mapSide = side, scale = at[2], texHeads = "line" })
+		local ns = edit({ mapSide = side, scale = at[2] }, nil, { filter = ONE }) -- a short list: its bare panel under the pointer
 		T.eq(ns.Setting("scale"), at[2] or 100)
 		local f = click(ns, "back")
 		local tiles, words = nil, {}
@@ -328,8 +333,41 @@ T.test("pointing into the Background box shows the list's own ground, its zones 
 	T.eq(#ns.errors, 0)
 end)
 
+-- Round 74: the same choices as Settings > Quest list.
+T.test("the headings' box has the mark's two choices, the one inside a zone its two switches; each on the log at once, and Undo", function()
+	local ns = edit()
+	local function has(key)
+		ns.Edit.Open(part(ns, key))
+		local f, out = ns.Edit.Box(), {}
+		for _, r in ipairs(ns.Opt.controls) do
+			if r:IsVisible() and r.spec and r.spec.field then
+				out[r.spec.field] = r
+				local says = r:GetParent().label
+				T.ok(not says or says:GetLeft() + says:GetStringWidth() < r:GetLeft(), r.spec.field .. ": clear of its name")
+			end
+		end
+		return f, out
+	end
+	local f, on = has("heads")
+	T.ok(on.texHeads and on.headMark and on.headMarkAt and on.texHeadsStrong, "the look, the mark, where it goes, the strength")
+	local bare = on.texHeads.tiles[4]
+	T.ok(bare.name:GetRight() < bare:GetRight() and not bare.icon:IsShown() and not bare.word:IsShown(), "Simple's little picture: its name, whole, alone")
+	on.headMark.segs[2]:Click()
+	on.headMarkAt.segs[1]:Click()
+	T.eq(ns.db.headMark .. " " .. ns.db.headMarkAt, "word name")
+	f.undo:Click()
+	T.eq(ns.Setting("headMark") .. " " .. ns.Setting("headMarkAt"), "icon right", "Undo")
+	f, on = has("open")
+	T.ok(on.openMaps and on.openPics and on.texOpenDark and on.texOpenStrong, "the switches, the darkness, the strength")
+	on.openMaps:Click()
+	on.openPics:Click()
+	T.ok(on.texOpenStrong.cover:IsShown() and not on.texOpenDark.cover:IsShown(), "nothing to be strong")
+	f.undo:Click()
+	T.ok(ns.Setting("openMaps") and ns.Setting("openPics") and not on.texOpenStrong.cover:IsShown(), "Undo")
+end)
+
 T.test("More settings opens the tab that has them: the backgrounds' looks, the names' sizes", function()
-	local ns = edit({ texHeads = "line" })
+	local ns = edit(nil, nil, { filter = ONE })
 	local function to(key)
 		if not ns.Editing() then
 			ns.F.editSwitch:Click()

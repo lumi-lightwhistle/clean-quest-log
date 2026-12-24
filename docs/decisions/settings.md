@@ -56,7 +56,7 @@ still showing the user exactly what it is they can choose". Then, of full-width 
 - Appearance: Background, Zone headings, Inside a zone, one under the other over the full width, **each slider under its own pictures**.
 - **Every picture has its name under it**, the picked one's lit. The backgrounds stand in threes under Neutral, Alliance and Horde, so
   their names are short there (Lion, Side lion, Banner, Crest); each background picture is the whole list, small.
-- A grey line under Map strength: "At 0% the list's background shows there instead".
+- Since round 74 the mark's two choices and two picture switches: `simple-headings.md`.
 - Edit mode's Background box shows the same nine in three named rows; More settings on quest and zone names opens Size and order.
 
 ## The words (round 66, 23 Dec 2026)
@@ -131,8 +131,7 @@ coming through." From their save of 19:41 that day:
 | Ready quests | Mixed in | At the bottom |
 | Auto-open chains | off | on |
 
-- **Zone headings stay on Zone map until the user says**: that save has Thin line, their screenshot three minutes older Zone map.
-  Thin line (and Carved lines, 24 Dec) also takes the maps off the chain, its header and an opened zone.
+- **Zone headings stay on Zone map until the user says**: that save has Thin line (now Simple), their screenshot three minutes older Zone map.
 - Checked with that save against an empty one: 941 settings and colours, that one different.
 - Auto-open chains off was never written down, so an older save with it off gets the new default; turned off from now on, it stays.
 - The sort button's light: on while you sort the list another way than it comes (was: any way but the game's).

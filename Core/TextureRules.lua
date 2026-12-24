@@ -13,7 +13,7 @@ Logic.TEX_LOOKS = { { "coll", "Collections", "Collections" }, { "book", "Old boo
 	{ "lionTop", "Alliance lion", "Lion" }, { "lionSide", "Alliance lion, side", "Side lion" }, { "lionBanner", "Alliance banner", "Banner" },
 	{ "signTop", "Horde crest", "Crest" }, { "signSide", "Horde crest, side", "Side crest" }, { "signBanner", "Horde banner", "Banner" } }
 Logic.TEX_SIDES = { "Neutral", "Alliance", "Horde" } -- whose they are, three each
-Logic.TEX_HEADS = { { "map", "Zone map" }, { "paper", "Old paper" }, { "line", "Thin line" }, { "carve", "Carved lines" } }
+Logic.TEX_HEADS = { { "map", "Zone map" }, { "paper", "Old paper" }, { "carve", "Carved lines" }, { "line", "Simple" } }
 Logic.HEAD_PICTURES = { map = true, paper = true } -- those with a picture behind the name
 
 -- The looks that are Collections with a picture worked into its stone (round 67): each one's file in Media/.
@@ -21,12 +21,12 @@ Logic.TEX_ART = { book = "ListBook", lionTop = "ListLionTop", lionSide = "ListLi
 	signTop = "ListSignTop", signSide = "ListSignSide", signBanner = "ListSignBanner" }
 
 ----------------------------------------
--- Each part's saved fields: its look, how strong it is, how much darker
+-- Each part's saved fields: its look, how strong it is, how much darker, and what else there is to pick of it
 ----------------------------------------
 Logic.TEX_FIELDS = {
 	list = { look = "texList", dark = "texListDark" },
-	heads = { look = "texHeads", strong = "texHeadsStrong" },
-	open = { strong = "texOpenStrong", dark = "texOpenDark" },
+	heads = { look = "texHeads", strong = "texHeadsStrong", mark = "headMark", at = "headMarkAt" },
+	open = { strong = "texOpenStrong", dark = "texOpenDark", maps = "openMaps", pics = "openPics" },
 	choose = { strong = "chooseStrong" },
 }
 
@@ -91,21 +91,25 @@ function Logic.TileTint(tile, tones, lit)
 	return { max(0, min(1, r * k)), max(0, min(1, g * k)), max(0, min(1, b * k)) }
 end
 
--- What a carved heading lies on (round 70; V: L.headCarve): the colour at its left and at its right, solid. A zone's: the list's own
--- `stone` there, lighter, more so open; one `tint` (a dungeon's, a raid's, a battleground's) all across, none of the stone's in it, only
--- as light as that asks. Where the stone is much that colour itself, lighter and none of it greyed. k: Strength; under 1, nearer a zone's.
+-- What a carved heading lies on (round 70; V: L.headCarve): the colour at its left and at its right, solid. A zone's: one stone in every
+-- theme, a hint of the list's own `stone` in it, much lighter than that; more so open. One `tint` (a dungeon's, a raid's, a
+-- battleground's): that all across, deeper than a zone's, so they are told apart by light too; where the list is much that colour itself,
+-- lighter and none of it greyed. k: Strength; under 1, a zone's less light, theirs nearer it.
 function Logic.CarvedGround(V, stone, tint, open, mine, k)
 	local at, own = open and 2 or 1, Logic.Lightness(stone)
-	local plain = Logic.AtLightness(stone, max(V.least, own - (mine and V.mine or 0)) + V.plain[at])
+	local bare, under = Logic.Between(V.stone, stone, V.keep), max(V.least, own - (mine and V.mine or 0))
+	local function plain(n)
+		return Logic.AtLightness(bare, min(V.most, under + V.plain[at][n] * k))
+	end
 	if not tint then
-		return plain, plain
+		return plain(1), plain(2)
 	end
 	local l, grey = max(V.least, own), Logic.AtLightness({ 1, 1, 1 }, Logic.Lightness(tint))
-	local apart = Logic.Apart(Logic.AtLightness(stone, l + V.plain[1]), Logic.AtLightness(Logic.Between(tint, grey, V.soft), l + V.near.at))
+	local apart = Logic.Apart(Logic.AtLightness(stone, l + V.near.on), Logic.AtLightness(Logic.Between(tint, grey, V.soft), l + V.near.at))
 	local near = max(0, min(1, (V.near.from - apart) / (V.near.from - V.near.to)))
 	local c = Logic.Between(tint, grey, V.soft * (1 - near))
 	local function side(n)
-		return Logic.Between(plain, Logic.AtLightness(c, min(V.most[n], l + V.near.up * near + V.own[at][n])), k)
+		return Logic.Between(plain(n), Logic.AtLightness(c, min(V.top[at][n], l + V.near.up * near + V.own[at][n])), k)
 	end
 	return side(1), side(2)
 end

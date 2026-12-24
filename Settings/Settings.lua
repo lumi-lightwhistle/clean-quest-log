@@ -45,6 +45,10 @@ local function migrate(db)
 	db.panelArt, db.panelArtLevel, db.panelArtBlur, db.rewardArt = nil, nil, nil, nil
 	-- The list's footer went 24 Dec 2026 (the user): no art under the quests
 	db.footList, db.footListStrong = nil, nil
+	-- The maps behind the quests at 0% were none; they have switches now (round 74, 24 Dec 2026)
+	if db.texOpenStrong == 0 then
+		db.texOpenStrong, db.openMaps, db.openPics = nil, false, false
+	end
 	-- Mark the quest you point at went 23 Dec 2026 (the user): pointing at the list lights nothing on the map
 	db.mapHover = nil
 	-- The settings redone (round 66): what is the same for everyone now. The first six go with what they were part of, read
@@ -63,7 +67,7 @@ local function simplify(db)
 	-- one darkness became two: the list's own starts light again, the opened zones' stays as it was
 	db.texListDark = nil
 	if db.texOpen == "plain" then
-		db.texOpenStrong = 0 -- "Plain" is the map at 0 now
+		db.texOpenStrong = 0 -- "Plain" is no map (migrate, after this)
 	end
 	if db.swapSound == false then
 		db.soundFocus = false -- one switch for clicks and page turns: off when either was

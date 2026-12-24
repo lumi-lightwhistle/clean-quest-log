@@ -22,7 +22,7 @@ Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/m
 Decisions: `docs/decisions/header.md`.
 
 **List**: rows, search, row menu. `UI/List/ListRules.lua`, `SortRules.lua` (pure), `ListPane.lua`,
-`ListRows.lua`, `Row*.lua`, `ListHere.lua`, `HereArt.lua`, `HereMap.lua` (your zone), `OpenZone.lua`, `ListSort.lua`, `SortPanel.lua`,
+`ListRows.lua`, `Row*.lua`, `ListHere.lua`, `Here*.lua` (your zone), `OpenZone.lua`, `Simple.lua`, `ListSort.lua`, `SortPanel.lua`,
 `Selection.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.SetSearch`,
 `ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.listPos`, `S.flt`,
 `cdb.closed`. Suites list, sort, select, looks, focus, live. In game: Up / Down; fold; sort; row menu; focus;
@@ -83,7 +83,7 @@ Decisions: `docs/decisions/process.md`.
 Decisions: `docs/decisions/settings.md`.
 
 **Colours**: `Core/Look*.lua`, `TextureRules.lua` (pure), `Paint.lua`; `Settings/Looks.lua`, `Textures.lua`;
-`UI/Frame/Surface*.lua`, `BarArt.lua`. `ns.Paint`, `ns.Tex`. Suites colours, textures, headplace. In `docs/decisions/panel-texture.md`.
+`UI/Frame/Surface*.lua`, `BarArt.lua`. `ns.Paint`, `ns.Tex`. Suites colours, textures, headplace, simple. In `docs/decisions/panel-texture.md`.
 
 **Settings window**: the cog or `/cql options`: six pages. `UI/Options/OptionsWindow.lua`, `OptionsPages.lua`,
 `PageTheme.lua`, `PageList.lua`, `OptionsShow.lua` (the log beside it), `OptionsKit.lua`, `OptionsControls.lua`;

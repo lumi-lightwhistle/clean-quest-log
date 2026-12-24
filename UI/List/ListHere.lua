@@ -139,7 +139,7 @@ function K.Hold(rows, held)
 	local lead = mine and H.card.pad + H.padT - inset() or L.listPad.top
 	local pad = mine and (rows[held].kind == "zone" and H.padT or H.padB) or 0
 	local tops, foot = Logic.RowTops(rows, L.zone, rowH, lead, held, pad + H.below)
-	K.mine, K.blockH = held, mine and tops[held] + K.RowH(rows[held]) + pad or 0
+	K.mine, K.blockH = held, mine and Logic.Snap(tops[held] + K.RowH(rows[held]) + pad, L.zone.snap) or 0
 	local hold = mine and ns.ZoneHold() and K.blockH <= L.ls.h * H.share
 	K.flow = mine and not hold
 	K.held, K.heldH, K.heldTops, K.scroll, K.tops, K.foot = 0, 0, tops, rows, tops, foot

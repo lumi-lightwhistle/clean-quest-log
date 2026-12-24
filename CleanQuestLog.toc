@@ -110,10 +110,13 @@ UI\List\ListRows.lua
 UI\List\RowArt.lua
 UI\List\HeadRules.lua
 UI\List\HeadPlace.lua
+UI\List\HeadMark.lua
 UI\List\HeadMap.lua
 UI\List\HereArt.lua
+UI\List\Simple.lua
 UI\List\HereMap.lua
 UI\List\OpenZone.lua
+UI\List\ListFoot.lua
 UI\List\ListHere.lua
 UI\List\ListSort.lua
 UI\List\SortPanel.lua

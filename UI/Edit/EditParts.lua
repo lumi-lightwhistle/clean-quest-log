@@ -74,6 +74,7 @@ end
 
 local function list()
 	rows(listRow)
+	GROW.list.zone[3], GROW.held.zone[3] = L.zone.over, L.zone.over -- "Simple" ones end at their rows
 	rows(headRow)
 	for _, bed in ipairs(F.openBeds) do
 		if seen(bed) then
@@ -148,11 +149,6 @@ local function chain()
 		for i, b in ipairs(F.chainHeads) do
 			if b:IsShown() then
 				add("zones", "place" .. i, "chain", b.name, nil, M.zone).own = b.state == "cur" and ns.ZoneHigh() or nil
-			end
-		end
-		for i, b in ipairs(F.chainHeads) do
-			if b:IsShown() then
-				add("heads", "place" .. i, "chain", b)
 			end
 		end
 	end

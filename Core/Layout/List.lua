@@ -28,6 +28,18 @@ L.zone = { h = px(36), padL = px(33 - 19 / 2), arrow = px(19), gap = px(16.5), p
 	line = { h = px(1.8), gap = px(14), drop = px(1), a = { 0.6, 0.1 } }, turn = 0.14 }
 L.zone.x = L.zone.padL + L.zone.arrow + L.zone.gap -- where a name starts
 
+-- "Simple" (round 74, 24 Dec 2026, docs/decisions/simple-headings.md): a bare name in a row `h` high, folded or open; its first quest's row
+-- `first` under the name's middle, `foot` from its last quest to the next row (these three in game pixels: ListSize.lua). The name from
+-- `x`, over the quest icons' left side, `drop` under the row's middle as its capitals need; `count` after it how many quests a
+-- folded one has, `after` more before a word there; the pointer's arrow, `arrow` square, `turn` after all of those. A line between
+-- two zones, `lineA` strong. mark: how far after the name a dungeon's icon or its word is, `size` the icon's. pic: a dungeon's painting,
+-- `w` wide at the list's right end, `come` of that to come in over, `a` strong, `lit` of its own light in the list, `hot`
+-- more of that under the pointer;
+-- `inner`: this much of the art across, clear of its own round corner; one that ends before the quests do goes from `fade` of its height.
+L.simple = { h = 44, first = 16, foot = 6, x = px(20), drop = px(1), count = px(11), after = px(3), arrow = px(15), turn = px(8),
+	line = px(1), lineA = 0.16, mark = { icon = px(9), word = px(11), size = px(30) },
+	pic = { w = px(380), come = 0.75, a = 0.36, lit = 0.6, hot = 0.2, inner = 0.95, fade = 0.4, stone = 0.4 } }
+
 ----------------------------------------
 -- What each zone's folded or open heading shows of its map
 ----------------------------------------
