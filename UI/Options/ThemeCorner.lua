@@ -1,6 +1,6 @@
--- Clean Quest Log: a theme's tile on Settings > Theme (round 66, the user's pick "Real corners", 23 Dec 2026,
--- docs/decisions/settings.md): the window's own top right corner, made of its own pieces (its metal and stone, the title bar's
--- buttons, the list's header) in that theme's colours, with what the player changed in it. Nothing in it takes the mouse.
+-- Clean Quest Log: a theme's picture on Settings > Theme (the user's pick "Real corners", 23 Dec 2026; smaller and calmer, 24
+-- Dec; docs/decisions/settings.md): the window's own top right corner, made of its own pieces (its metal and stone, the list's
+-- header with All lit) in that theme's colours, with what the player changed in it. Nothing in it takes the mouse.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local U = ns.U
@@ -50,68 +50,24 @@ local function metal(win)
 	made.RightEdge:SetHeight(U(px(T.h)))
 end
 
--- The title bar's four buttons.
-local function buttons(win)
-	local on = CreateFrame("Frame", nil, win)
-	on.raise = 4
-	on:SetAllPoints(win)
-	local X = L.mm.max
-	for glyph, box in pairs({ GlyphCog = L.cog, GlyphLock = L.lock, GlyphClose = L.close,
-		GlyphMax = { x = X.x, y = L.close.y, w = X.w, h = X.h, glyph = X.glyph } }) do
-		local b = CreateFrame("Button", nil, on)
-		A.TitleArt(b, glyph, box.glyph)
-		ns.PlaceBox(b, win, box)
-	end
-end
-
--- One of the header's squares, `x` its right edge in from the header's left; its icon.
-local function square(h, x, lit, icon, size)
-	local b = CreateFrame("Button", nil, h)
-	A.Square(b)
-	ns.HeadAt(b, h, x - L.head.ctl)
-	if icon then
-		b.icon = b:CreateTexture(nil, "ARTWORK")
-		ns.Media(b.icon, icon)
-		b.icon:SetSize(U(size), U(size))
-	else
-		b.icon = ns.HerePin(b, size)
-	end
-	ns.Paint(function()
-		A.PaintSquare(b, lit, true)
-		A.PaintIcon(b, b.icon)
-	end)
-	return x - L.head.ctl - L.listHead.foldGap
-end
-
--- All (lit) and Ready, their right edge at x; the player's own counts.
-local function tabs(h, x)
-	local H, M = L.head, ns.M
+-- All, lit, its right edge `x` in from the header's left.
+local function all(h, x)
+	local H = L.head
 	local f = CreateFrame("Frame", nil, h)
 	A.Field(f)
-	local lit = A.Lit(f, H.tab.light)
-	local parts, w = {}, 0
-	for i, p in ipairs({ { "All", M and M.count .. "/" .. M.max or "0/0" }, { "Ready", tostring(M and M.readyN or 0) } }) do
-		local on = CreateFrame("Frame", nil, f)
-		on.raise = 2
-		local label = ns.Text(on, H.font, i == 1 and C.gold or C.headLabel)
-		label:SetText(p[1])
-		label:SetPoint("LEFT", on, "LEFT", U(H.tab.pad), -U(H.ink * H.font))
-		local count = ns.Text(on, H.sec, C.headSec)
-		count:SetText(p[2])
-		local cx = H.tab.pad + label:GetStringWidth() / L.k + H.gap
-		count:SetPoint("LEFT", on, "LEFT", U(cx), -U(H.ink * H.sec))
-		parts[i] = { on, w, A.Whole(cx + count:GetStringWidth() / L.k + H.tab.pad) }
-		w = w + parts[i][3]
-	end
+	A.Lit(f, H.tab.light):SetAllPoints(f)
+	local on = CreateFrame("Frame", nil, f)
+	on.raise = 2
+	on:SetAllPoints(f)
+	local label = ns.Text(on, H.font, C.gold)
+	label:SetText("All")
+	label:SetPoint("CENTER", on, "CENTER", 0, -U(H.ink * H.font))
+	local w = A.Whole(label:GetStringWidth() / L.k + 2 * H.tab.pad)
 	f:SetSize(U(w), U(H.ctl))
 	ns.HeadAt(f, h, x - w)
-	for _, p in ipairs(parts) do
-		ns.Place(p[1], f, p[2], 0, p[3], H.ctl)
-	end
-	lit:SetAllPoints(parts[1][1])
 end
 
--- The list's header as it is with the map on its left.
+-- The list's header, as it is with the map on its left.
 local function header(win, from)
 	local h = ns.Header(from, L.sec.xr - from, win)
 	h.raise = 3
@@ -120,12 +76,7 @@ local function header(win, from)
 	ns.Media(line, "CapLine")
 	ns.PaintVertex(line, C.capLine)
 	ns.Place(line, win, from, L.head.topLine, L.sec.xr - from, L.head.line)
-	local X, B, I = L.close, L.here.btn, L.sort.icon
-	local x = X.x + X.w - from
-	x = square(h, x, false, "GlyphPlus", I)
-	x = square(h, x, true, "SortIcon", I)
-	x = square(h, x, false, nil, B.pin)
-	tabs(h, x)
+	all(h, L.close.x + L.close.w - from)
 end
 
 ----------------------------------------
@@ -154,7 +105,6 @@ function K.ThemeCorner(pic)
 	bar:SetAllPoints(win)
 	ns.TitlePicture(bar, win, from)
 	header(win, from)
-	buttons(win)
 	K.Quiet(win)
 	return win
 end

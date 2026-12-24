@@ -17,7 +17,7 @@ went (24 Dec, `panel-texture.md`).
 | Page | Settings |
 |---|---|
 | General | Quest list side, Window scale, Show XP bar, Quest page animation (None, Fade, Slide), two sounds |
-| Theme | ten themes; Customise the worn one: Quest names, Completed, Buttons |
+| Theme | ten themes; the one in use: Quest names, Completed, Buttons |
 | Quest list | Background, Zone headings, Inside a zone; Size and spacing (seven sizes); Current zone (Normal order, At the top, Pinned to the top) |
 | Quest page | Reward choice box, Show reputation medallion |
 | Quest chain | Auto-open chains, Chain position, Step details, Steps with details |
@@ -31,8 +31,10 @@ went (24 Dec, `panel-texture.md`).
 - **The log shows what a page is about**: Quest list the list, Quest page an example quest with everything a quest can give,
   Quest chain a quest that has one, Map the map with no chain over it. The player's own view comes back after. At a setting of the list's ground, zones fold so it
   can be seen; at one of its sizes, a zone opens.
-- **Theme**: "In use" is beside the name; under it, it met the counts of a full log (seen in game).
-  Each theme is a real corner of the window ("I like your recommended at the moment with the real corners"). What is changed in a theme ("80% of iron") is kept with that theme;
+- **Theme**: each is a real corner of the window ("I like your recommended at the moment with the real corners"). Made calmer 24 Dec
+  ("not seem as cluttered? ... It's very condensed ... very visually overwhelming"; of small tiles, two tabs or a list: "go with your
+  recommended"): five small tiles to a line, names under them, the one in use lit; three plain rows change it. Save colours and
+  Back to defaults show only once something is changed; a changed theme not in use has a dot. What is changed in a theme ("80% of iron") is kept with that theme;
   "Back to defaults" clears it (`colours.md`, "Save colours"). My mix and a colour of your own are gone: an old mix loads as the theme it began as, with what
   of it can still be changed.
 - **Quest list**: two darknesses, the list's ground and the opened zone's, so few quests on bare stone look right (Background 25,

@@ -221,12 +221,12 @@ ns.C = {
 	opt = { window = hex("120f0c"), side = hex("0e0b09"), edge = hex("53402f"), sideLine = hex("33271e"), line = hex("47372a"),
 		teal = hex("3d8ba3"), glow = { 64 / 255, 168 / 255, 201 / 255 }, footLine = hex("3a2c22"), accent = hex("dca77f"),
 		fill = hex("aa8162"), ring = hex("cb9a75"), btn = hex("171411"), btnHot = hex("221b16"), value = hex("0a0806"),
-		off = hex("333333"), knobOff = hex("9a9a9a"), tag = hex("1a130d") },
+		off = hex("333333"), knobOff = hex("9a9a9a") },
 	-- How strong each is drawn: words (`text` a setting's name, `mid` a small one, `note` the line under it, `cap` a group's),
 	-- lines (`edge` round a choice, `div` in it, `box` round a list, `value`, `btn`, `done`, `tile`), what is picked and what
 	-- is under the pointer
 	optA = { text = 0.9, mid = 0.82, side = 0.62, note = 0.48, cap = 0.41, nav = 0.7, seg = 0.55, reset = 0.55, back = 0.75, tileName = 0.7,
 		edge = 0.16, div = 0.1, box = 0.05, value = 0.12, btn = 0.28, done = 0.6, tile = 0.1, corner = 0.08, tileHot = 0.65,
-		shade = 0.14, on = 0.2, hot = 0.08, navOn = 0.17, track = 0.16, glow = 0.05, shadow = 0.55, changed = 0.6, dim = 0.45,
+		shade = 0.14, on = 0.2, hot = 0.08, navOn = 0.17, track = 0.16, glow = 0.05, shadow = 0.55, dim = 0.45,
 		off = 0.4 },
 }

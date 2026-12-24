@@ -20,14 +20,14 @@ the settings window's drawing helpers (round 66, docs/decisions/settings.md): fl
   L288), K.Add L298
 - **What a control reads and writes** L308: K.Value L312, fields L319, K.TryOf L323, K.Pick L338
 
-## UI/Options/OptionsControls.lua (252 lines)
+## UI/Options/OptionsControls.lua (254 lines)
 the settings window's controls (round 66, docs/decisions/settings.md): the switch, the slider with its value, the choice of words, the button and the picture
   tile. Each goes on a row (K.Row), its right edge at `right` and its middle at `mid`, and is redrawn from the saved settings (Refresh).
 - **The switch** L13: K.Toggle L16 (inner: b:Refresh L31)
 - **The slider** L44: K.Slider L47 (inner: set L64, follow L73, stop L76, b:Refresh L100)
-- **A choice of words, side by side; the picked one lit** L114: K.Choice L118 (inner: says L123, f:Refresh L157)
-- **A button** L170: K.Button L173
-- **A picture tile** L190: K.Tile L193 (inner: b.Dress L204), K.Tiles L233 (inner: g:Refresh L241)
+- **A choice of words, side by side; the picked one lit** L114: K.Says L117, K.Choice L126 (inner: f:Refresh L159)
+- **A button** L172: K.Button L175
+- **A picture tile** L192: K.Tile L195 (inner: b.Dress L206), K.Tiles L235 (inner: g:Refresh L243)
 
 ## UI/Options/OptionsShow.lua (120 lines)
 what the log shows beside each page of the settings window (round 66, docs/decisions/settings.md): Quest list the list, Quest page an example quest
@@ -35,11 +35,11 @@ what the log shows beside each page of the settings window (round 66, docs/decis
 - **Two views** L9: now L14, show L20, chained L31, VIEWS.list L48, VIEWS.page L53, VIEWS.example L60, VIEWS.chain L65, VIEWS.steps L71, VIEWS.map L77,
   K.ShowLog L82, K.HasChain L100, K.Showing L108, ns.SettingsChain L114
 
-## UI/Options/ThemeCorner.lua (160 lines)
-a theme's tile on Settings > Theme (round 66, the user's pick "Real corners", 23 Dec 2026, docs/decisions/settings.md): the window's own top right corner, made
-  of its own pieces (its metal and stone, the title bar's buttons, the list's header) in that theme's colours, with what the player...
-- **The pieces** L13: metal L16, buttons L54, square L68, tabs L87, header L115
-- **The corner** L132: K.Quiet L135, K.ThemeCorner L143
+## UI/Options/ThemeCorner.lua (110 lines)
+a theme's picture on Settings > Theme (the user's pick "Real corners", 23 Dec 2026; smaller and calmer, 24 Dec; docs/decisions/settings.md): the window's own
+  top right corner, made of its own pieces (its metal and stone, the list's header with All lit) in that theme's colours, with what the...
+- **The pieces** L13: metal L16, all L54, header L71
+- **The corner** L83: K.Quiet L86, K.ThemeCorner L94
 
 ## UI/Options/ThemeKeep.lua (167 lines)
 keeping a theme's changed colours (24 Dec 2026, docs/decisions/colours.md, "Save colours"): the buttons Save colours and Back to defaults, on the Theme page and
@@ -49,13 +49,13 @@ keeping a theme's changed colours (24 Dec 2026, docs/decisions/colours.md, "Save
 - **Back to defaults** L65: K.Defaults L68 (inner: ask L69, b:Refresh L97)
 - **Another theme picked while there are colours that aren't saved** L107: build L111 (inner: shut L115, switch L132), K.PickTheme L150, K.ThemeAsked L165
 
-## UI/Options/PageTheme.lua (238 lines)
-Settings > Theme (round 66, the user's picks "Real corners" and "Under the themes", 23 Dec 2026, docs/decisions/settings.md): ten corners of the window, each in
-  its theme (ThemeCorner.lua); under them the one in use can be changed: its quest names, its two greens or its buttons, each choice...
-- **A picture in a look** L21: draw L23
-- **The ten** L36: corner L38 (inner: b.Draw L55), corners L76
-- **The samples** L92: SAMPLE.names L100, SAMPLE.green L115, SAMPLE.btn L132
-- **Changing the one in use** L143: choices L148, sample L160, drawSample L179, K.ThemePage L200 (inner: strip:Refresh L218)
+## UI/Options/PageTheme.lua (199 lines)
+Settings > Theme (round 66, 23 Dec 2026; made calmer 24 Dec, the user's pick "Small tiles, three plain rows", docs/decisions/settings.md): ten small corners of
+  the window, each in its theme (ThemeCorner.lua), its name under it; under them three rows change the one in use: its quest names, its...
+- **(top)** L1: whole L16
+- **A picture in a look** L25: draw L27
+- **The ten** L40: corner L44 (inner: b.Draw L53), corners L66
+- **The rows** L80: part L83, names L96 (inner: f:Refresh L104), DRAW.green L123, DRAW.btn L137, pictures L143, K.ThemePage L172 (inner: both:Refresh L184)
 
 ## UI/Options/ListTiles.lua (84 lines)
 the little pictures on Settings > Quest list (round 66, docs/decisions/settings.md): each choice is a piece of the real list wearing it, in the look worn: all

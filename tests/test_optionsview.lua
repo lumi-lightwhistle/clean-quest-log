@@ -240,12 +240,17 @@ end)
 ----------------------------------------
 -- Theme
 ----------------------------------------
-T.test("Theme: ten corners of the window; a click wears one; the worn one's parts under them, each kept with it", function()
+T.test("Theme: ten corners of the window, five to a line, a name under each; a click wears one; three rows change it, each kept with it", function()
 	local ns = open()
 	page(ns, "Theme")
-	local themes, strip = row(ns, "Theme"), row(ns, "Samples")
-	local P = strip:GetParent()
+	local themes, change, P = row(ns, "Theme"), row(ns, "Change"), nil
+	P = change:GetParent()
 	T.eq(#themes.tiles, 10)
+	for i, b in ipairs(themes.tiles) do
+		T.near(b.name:GetLeft() + b.name:GetWidth() / 2, b:GetLeft() + b:GetWidth() / 2, 0.01, b.value .. ": its name in the middle")
+		T.ok(b.name:GetTop() < b:GetBottom(), b.value .. ": under it")
+		T.near(b:GetTop(), themes.tiles[i < 6 and 1 or 6]:GetTop(), 0.01, b.value .. ": in its line")
+	end
 	T.ok(tile(themes, "classic").on)
 	enter(tile(themes, "midnight"))
 	T.eq(ns.Look(), "classic", "tried, not saved")
@@ -253,55 +258,74 @@ T.test("Theme: ten corners of the window; a click wears one; the worn one's part
 	tile(themes, "midnight"):Click()
 	T.eq(ns.db.look, "midnight")
 	T.ok(tile(themes, "midnight").on and not tile(themes, "classic").on)
-	local function samples()
-		local out, n = {}, 0
-		for _, b in pairs(P.samples) do
-			if b:IsShown() then
-				out[b.value], n = b, n + 1
-			end
-		end
-		return out, n
-	end
-	T.ok(samples().soft.on and samples().soft.dot:IsShown(), "Midnight's own names: lit, the dot on them")
-	T.ok(not P.back.can and not P.save.can, "nothing changed")
-	enter(samples().level)
+	T.eq(P.cap:GetText(), "CHANGE MIDNIGHT")
+	local names, green, btn = row(ns, "Quest names"), row(ns, "Completed"), row(ns, "Buttons")
+	T.eq(#green.tiles .. " " .. #btn.tiles, "6 8")
+	local soft, level = T.Choice(names, "Softer"), T.Choice(names, "Level only")
+	T.ok(soft.on and not level.on, "Midnight's own names lit")
+	T.ok(not P.save:IsShown() and not P.back:IsShown(), "nothing changed: neither button")
+	enter(level)
 	T.eq(ns.LookWorn().names, "soft", "tried, not saved")
-	leave(samples().level)
-	samples().level:Click()
-	T.ok(ns.db.lookTweaks == nil and P.save.can, "worn, not saved")
+	leave(level)
+	level:Click()
+	T.ok(ns.db.lookTweaks == nil and P.save:IsShown() and P.save.can and P.back:IsShown(), "worn, not saved: both buttons")
 	P.save:Click()
 	T.eq(P.save.text:GetText(), "Saved")
-	T.ok(not P.save.can)
+	T.ok(P.save:IsShown() and not P.save.can)
 	T.same(ns.db.lookTweaks, { midnight = { names = "level" } })
-	T.ok(samples().level.on and samples().soft.dot:IsShown() and not samples().soft.on, "the dot stays on its own")
-	T.ok(P.back.can and not tile(themes, "midnight").changed:IsShown(), "in use: said under the ten")
-	-- the tag beside the name, clear of the buttons after it and of the header's counts under it, however long
-	local worn = tile(themes, "midnight")
-	local l, _, r, foot = WOW.AbsRect(worn.tag)
-	local x0, y0 = WOW.AbsRect(worn)
-	T.ok(l >= x0 + worn.name:GetStringWidth() and r < x0 + ns.Opt.P(280) and y0 - foot < ns.Opt.P(48), "in the title bar")
-	T.Choice(row(ns, "Customise"), "Buttons"):Click()
-	T.eq(select(2, samples()), 8, "every button colour")
-	samples().forest:Click()
+	T.ok(level.on and not soft.on)
+	tile(btn, "forest"):Click()
 	T.eq(P.save.text:GetText(), "Save colours")
 	P.save:Click()
 	T.same(ns.db.lookTweaks.midnight, { names = "level", btn = "forest" }, "the names' change kept beside it")
+	local mine = tile(themes, "midnight")
+	T.ok(not mine.dot:IsShown(), "in use: its buttons say so")
 	tile(themes, "wine"):Click()
-	T.ok(worn.changed:IsShown() and not worn.tag:IsShown(), "not in use: said on its corner")
-	worn:Click()
-	T.Choice(row(ns, "Customise"), "Completed"):Click()
-	T.eq(select(2, samples()), 6)
+	T.ok(mine.dot:IsShown() and not tile(themes, "wine").dot:IsShown(), "not in use: a dot by its name")
+	T.ok(not P.save:IsShown() and not P.back:IsShown(), "Wine as it comes")
+	mine:Click()
+	T.ok(P.back:IsShown() and not P.save:IsShown(), "changed, all of it saved")
 	P.back:Click()
 	T.ok(ns.db.lookTweaks and P.back.text:GetText() == "Click again to reset", "asked first")
 	P.back:Click()
 	T.eq(ns.db.lookTweaks, nil, "Back to defaults")
-	T.ok(not P.back.can)
-	P.back:Click()
-	T.eq(P.back.text:GetText(), "Back to defaults", "nothing to ask about")
-	-- the row's parts beside each other, on the page
-	local seg = row(ns, "Customise")
-	T.ok(seg:GetRight() <= P.save:GetLeft() and P.save:GetRight() < P.back:GetLeft() and P.back:GetRight() < ns.F.options:GetRight())
+	T.ok(not P.back:IsShown() and not P.save:IsShown())
 	T.eq(#ns.errors, 0)
+end)
+
+T.test("Theme's rows: their choices end together; a small picture is painted in its choice, its words in the middle; the note names it", function()
+	local ns = open()
+	page(ns, "Theme")
+	local names, green, btn = row(ns, "Quest names"), row(ns, "Completed"), row(ns, "Buttons")
+	local edge = ns.Opt.P(ns.Layout.opt.tile.edge)
+	for _, g in ipairs({ green, btn }) do
+		local first, last = g.tiles[1], g.tiles[#g.tiles]
+		T.near(first:GetLeft() - edge, names:GetLeft(), 0.01, "from the same place")
+		T.near(last:GetRight() + edge, names:GetRight(), 0.01, "to the same place")
+		T.near(first:GetTop() - first:GetBottom() + 2 * edge, names:GetTop() - names:GetBottom(), 0.01, "as high")
+	end
+	local seen = {}
+	for _, b in ipairs(green.tiles) do
+		local words, bar
+		for _, t in ipairs({ b.pic:GetRegions() }) do
+			if t:IsObjectType("FontString") then
+				words = t
+			elseif t:GetPoint(1) == "LEFT" then
+				bar = t
+			end
+		end
+		local l, r = words:GetLeft() - b:GetLeft(), b:GetRight() - bar:GetRight()
+		T.near(l, r, 0.01, b.value .. ": in the middle")
+		local c = ("%.3f %.3f %.3f"):format(words:GetTextColor()) .. " " .. ("%.3f %.3f %.3f"):format(unpack(bar._colorTex))
+		T.ok(not seen[c], b.value .. ": like no other")
+		seen[c] = true
+	end
+	local r = btn:GetParent()
+	T.eq(r.note:GetText(), "Back, Track and others")
+	enter(tile(btn, "forest"))
+	T.eq(r.note:GetText(), "Forest", "pointed at: its name")
+	leave(tile(btn, "forest"))
+	T.eq(r.note:GetText(), "Back, Track and others")
 end)
 
 T.test("Theme: another one asks first while there are colours that aren't saved: cancel, save them, or let them go", function()
@@ -350,17 +374,20 @@ T.test("Theme: another one asks first while there are colours that aren't saved:
 	T.eq(#ns.errors, 0)
 end)
 
-T.test("All one colour is offered only where the theme's gold can be told from Level number only's cream, or it is picked", function()
+T.test("One colour is offered only where the theme's gold can be told from Level only's cream, or it is picked", function()
 	local ns = open()
 	page(ns, "Theme")
-	local P, themes = row(ns, "Samples"):GetParent(), row(ns, "Theme")
+	local names, themes = row(ns, "Quest names"), row(ns, "Theme")
 	local function offered()
-		for _, b in pairs(P.samples) do
-			if b:IsShown() and b.value == "gold" then
-				return true
+		local x, all = names:GetLeft(), T.Choice(names, "One colour"):IsShown()
+		for _, b in ipairs(names.segs) do
+			if b:IsShown() then
+				T.near(b:GetLeft(), x, 0.01, "side by side")
+				x = b:GetRight()
 			end
 		end
-		return false
+		T.near(x, names:GetRight(), 0.01, "over the whole row")
+		return all
 	end
 	T.ok(offered(), "Game classic: a yellow")
 	tile(themes, "slate"):Click()

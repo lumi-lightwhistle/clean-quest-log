@@ -31,7 +31,7 @@ L.opt = {
 	slider = { h = 40, line = 7, knob = 28, ring = 3, boxH = 38, gap = 22, gapS = 18 },
 	tile = { edge = 2, on = 3, name = 25, dot = 7 },
 	font = { brand = 14.5, cap = 10.5, nav = 14, title = 18, sub = 11, label = 13, note = 10.5, seg = 12, value = 11.5,
-		reset = 12, done = 13, words = 12, part = 13.5, tile = 11, back = 11.5, strip = 13, names = 11, green = 11.6 },
+		reset = 12, done = 13, words = 12, part = 13.5, tile = 11, back = 11.5, strip = 13 },
 	-- Quest list, a tab each (`tabs` wide, in the head). Appearance: sections from `top`, `apart` between them, each `h` high: its
 	-- name's middle `name` down and its note's, `gap` after it; pictures from `y`, their names `says` under them; its slider, `track`
 	-- wide, its middle `foot` over the section's. back: each picture the whole list, `w` x `high`, `gap` apart and `group` more
@@ -44,12 +44,13 @@ L.opt = {
 		heads = { h = 212, y = 56, gap = 14 }, zone = { h = 137, y = 72, track = 176, right = 456, x = 500, note = 111 },
 		sizes = { y = 128, w = 474.5, h = 296, x = { 268, 754.5 }, name = 32, first = 60, row = 56, track = 96, value = 62 },
 		order = { cap = 440, y = 484, h = 88 } },
-	-- Theme: ten corners of the window in two columns (each from `top` over it), then a part of the worn one's choices, on the
-	-- list's stone `dim` as bright; `used`, "In use", `changed` after its
-	-- name (w, h, corner); apart: how far two of its colours have to be to be two choices
-	theme = { w = 470, h = 97, dx = 488, dy = 106, y = 80, nameX = 16, nameY = 28, changed = 12, top = 1,
-		used = { 78, 26, 3 }, part = { y = 609, h = 46, segH = 36, gap = 18, back = 34, save = 154, reset = 216, between = 8 }, y2 = 655, sample = 72, gap = 8,
-		names = { 9, 6, 22 }, dim = 0.55, apart = 60 / 255 },
+	-- Theme: ten corners of the window, `cols` to a line (each from `top` over it), their names' middles `name` under them; cap: the
+	-- name over the three rows and its two buttons; row: its height, how wide its choices are; pic: a choice's picture, on black
+	-- `shade` strong; ready: the finished step's bar after the word; button: how far in it stands; apart: how far two of its
+	-- colours have to be to be two choices
+	theme = { w = 173, h = 97, dx = 197, dy = 160, cols = 5, y = 92, name = 20, top = 1,
+		cap = { y = 420, h = 42, btnH = 34, save = 154, reset = 216, between = 8 }, row = { h = 88, w = 664 },
+		pic = { h = 40, gap = 8, shade = 0.35 }, ready = { gap = 10, w = 5, h = 20 }, button = { 5, 6 }, apart = 60 / 255 },
 	-- keep: another theme picked while there are colours that aren't saved (UI/Options/ThemeKeep.lua): the question's box at x, y,
 	-- the window under it `shade` darker; its title's middle, its head, its two lines' middles, then its buttons
 	keep = { x = 428, y = 292, w = 640, h = 226, shade = 0.62, pad = 22, mid = 27, head = 54, line = 91, note = 122, btnH = 40, gap = 10,

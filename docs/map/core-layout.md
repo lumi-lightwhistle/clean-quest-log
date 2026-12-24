@@ -39,12 +39,12 @@ the parts over Map mode's map in layout units: the world path, the marks, the li
 - **The world path over the map, cut in the band's stone (UI/Frame/MapPath.lua; rounds 44 and 71,...** L11
 - **Map mode's marks (MM4)** L25
 
-## Core/Layout/Settings.lua (98 lines)
+## Core/Layout/Settings.lua (99 lines)
 the settings window's sizes (round 66, 23 Dec 2026, docs/decisions/settings.md), and two settings that move the log's own boxes: the XP bar shown or not (the
   footer cut away) and your zone first. Part of ns.Layout (Core/Layout.lua).
 - **The settings window** L11
-- **The XP bar off (db.xpShow false)** L62: L.CutFooter L67
-- **Your zone first** L79
+- **The XP bar off (db.xpShow false)** L63: L.CutFooter L68
+- **Your zone first** L80
 
 ## Core/Layout/Edit.lua (34 lines)
 Edit mode's sizes (round 68, 24 Dec 2026, docs/decisions/edit-mode.md). Part of ns.Layout (Core/Layout.lua).

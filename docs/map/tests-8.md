@@ -24,7 +24,7 @@ options: the settings window (UI/Options/; round 66, the user's picks 23 Dec 202
 - L469 Reset to defaults asks once; a click elsewhere cancels; the second click resets every setting
 - L488 saved picks survive a reload: off stays off, an off-step scale snaps, junk and defaults dropped
 
-### tests/test_optionsview.lua (569 lines, 18 tests)
+### tests/test_optionsview.lua (596 lines, 19 tests)
 optionsview: what the log shows beside the settings window (UI/Options/OptionsShow.lua; round 66, the user's picks 23 Dec 2026, docs/decisions/settings.md):
   Quest list the list, Quest page an example quest (UI/Page/PageExample.lua), Quest chain a quest that has one; at once, nothing saved, the...
 - L68 from a quest's page: Quest list shows the list, the others go back to the quest; shut, all as it was, nothing saved
@@ -34,17 +34,18 @@ optionsview: what the log shows beside the settings window (UI/Options/OptionsSh
 - L182 Map: the map clear of an open chain; the chain as it was after, nothing saved
 - L195 a quest picked on the log while a page shows its own view: that is the player's view now
 - L206 pointing at the list's ground or its foot clears the list; at a zone's or a quest's sizes, opens a zone; then as it was
-- L243 Theme: ten corners of the window; a click wears one; the worn one's parts under them, each kept with it
-- L307 Theme: another one asks first while there are colours that aren't saved: cancel, save them, or let them go
-- L353 All one colour is offered only where the theme's gold can be told from Level number only's cream, or it is picked
-- L376 Quest list: each picture wears its own choice, in the theme worn; four headings, nine grounds
-- L401 Quest list: every picture has its name under it, the picked one's lit; whose they are, three each
-- L426 Quest list: a tab each for how it looks and its sizes; it opens on the first again
-- L448 Quest list: a slider stands under its own pictures, clear of its name, all inside their section
-- L478 a choice pointed at: its setting's note says what it means; the note back as the pointer leaves
-- L499 Chain position is a side of the map: near the list is the list's own side, and follows it across
-- L527 the low strips' words stand clear of each other, each choice's note too, and inside the window
-- L555 Theme and Quest list say that pointing tries a choice; Bar height is the height drawn
+- L243 Theme: ten corners of the window, five to a line, a name under each; a click wears one; three rows change it, each kept with it
+- L296 Theme's rows: their choices end together; a small picture is painted in its choice, its words in the middle; the note names it
+- L331 Theme: another one asks first while there are colours that aren't saved: cancel, save them, or let them go
+- L377 One colour is offered only where the theme's gold can be told from Level only's cream, or it is picked
+- L403 Quest list: each picture wears its own choice, in the theme worn; four headings, nine grounds
+- L428 Quest list: every picture has its name under it, the picked one's lit; whose they are, three each
+- L453 Quest list: a tab each for how it looks and its sizes; it opens on the first again
+- L475 Quest list: a slider stands under its own pictures, clear of its name, all inside their section
+- L505 a choice pointed at: its setting's note says what it means; the note back as the pointer leaves
+- L526 Chain position is a side of the map: near the list is the list's own side, and follows it across
+- L554 the low strips' words stand clear of each other, each choice's note too, and inside the window
+- L582 Theme and Quest list say that pointing tries a choice; Bar height is the height drawn
 
 ### tests/test_pagefx.lua (346 lines, 8 tests)
 pagefx: the page's ink against the mock (index.html 263-268; tests/fixtures/boxes.lua, measured with both on): ink rules (the title 9 taller with the knot and
@@ -117,8 +118,3 @@ questpage: the quest page of the approved "Quest log polish" picture (round 44 p
 - L310 one item to "choose" is one you get: no box, no label
 - L323 an item better than legendary: its name and ring in its own colour, not a common one's
 - L330 a look worn while the page is open: the box and its label follow at once
-
-### tests/test_random.lua (162 lines, 1 tests)
-random: a few short sessions of random steps, weighted toward what users do most and seeded, so every run (on any machine) takes the same steps: clicking list
-  rows, selecting and opening quests, Up and Down, the game's events, a setting changed, combat, Swap's Back, the chain's button and a step...
-- L158 [built] ("random session %d: %d steps of clicks

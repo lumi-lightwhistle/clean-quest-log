@@ -113,6 +113,14 @@ end
 ----------------------------------------
 -- A choice of words, side by side; the picked one lit
 ----------------------------------------
+-- What row r's note says: `words`, brighter, while a choice is pointed at; else its own.
+function K.Says(r, words)
+	if r.note then
+		r.note:SetText(words or r.spec.note)
+		K.Ink(r.note, WHITE, words and A.mid or A.note)
+	end
+end
+
 -- widths: each part's, or one for all; a part grows for words that need more. right: its right edge (or, with `left`, where it
 -- starts). Pointing at one shows it on the log, and the setting's note says what it means (the choice's third word).
 function K.Choice(r, spec, right, mid, widths, h, left)
@@ -120,12 +128,6 @@ function K.Choice(r, spec, right, mid, widths, h, left)
 	h = h or G.h
 	local f = CreateFrame("Frame", nil, r)
 	local segs, x = {}, 0
-	local function says(words)
-		if r.note then
-			r.note:SetText(words or spec.note)
-			K.Ink(r.note, WHITE, words and A.mid or A.note)
-		end
-	end
 	for i, opt in ipairs(spec.o) do
 		local b = CreateFrame("Button", nil, f)
 		b.value, b.text = opt[1], opt[2]
@@ -139,11 +141,11 @@ function K.Choice(r, spec, right, mid, widths, h, left)
 		end
 		b:SetScript("OnEnter", function(self)
 			K.Point("try", K.TryOf(spec, self.value)) -- as things are now: a side of the map follows the list's
-			says(opt[3])
+			K.Says(r, opt[3])
 		end)
 		b:SetScript("OnLeave", function()
 			K.Point("try", nil)
-			says(nil)
+			K.Says(r)
 		end)
 		b:SetScript("OnClick", function(self)
 			K.Pick(spec, self.value)
