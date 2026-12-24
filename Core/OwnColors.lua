@@ -37,16 +37,16 @@ Logic.OWN_COLORS = {
 	{ key = "mark", group = "Marks", name = "Highlight and icons", note = "What is on, where you are, arrows and icons", low = 0.6,
 		keys = [[hereName gold searchRest foldArrow foldChain boxHot boxGlow boxTick chainYou chainGlow placeName.cur rwGroup.top
 			rwGroup.foot rwGroup.edge]], swatches = GOLDS },
-	{ key = "path", name = "Map path", note = "Over the map: the place it shows", low = 0.25, high = 0.62,
-		keys = "pathHere pathStep pathHereName pathName pathArrow pathArrowHot", swatches = { { "a8781c", "Gold" },
-			{ "8a4a1e", "Copper" }, { "7a2418", "Red" }, { "2f5878", "Steel blue" }, { "2f6240", "Forest" }, { "5e3f76", "Plum" },
-			{ "56524c", "Grey" } } },
-	{ key = "btn", name = "Buttons", note = "Back, World, Abandon, Track and Share", look = "btn" },
-	{ key = "btnw", name = "Words", with = "btn", low = 0.6, keys = "btnWord pathWorldName", swatches = { { "ffd100", "Game yellow" },
+	{ key = "path", name = "Map path", note = "Over the map: the place it shows", low = 0.5, high = 0.86,
+		keys = "pathHere pathHereName pathName pathArrow pathArrowHot", swatches = { { "dcb465", "Gold" },
+			{ "c98f4c", "Copper" }, { "c8564a", "Red" }, { "6c9fc4", "Steel blue" }, { "74ad82", "Forest" }, { "a685c2", "Plum" },
+			{ "a8a49c", "Grey" } } },
+	{ key = "btn", name = "Buttons", note = "Back, Abandon, Track and Share", look = "btn" },
+	{ key = "btnw", name = "Words", with = "btn", low = 0.6, keys = "btnWord", swatches = { { "ffd100", "Game yellow" },
 		{ "efce80", "Soft gold" }, { "f4e8cb", "Cream" }, { "ffffff", "White" }, { "dde1e6", "Silver" }, { "93d3ea", "Ice" } } },
 	{ key = "line", group = "Window", name = "Frame and lines", note = "The window's frame, and every thin line in it", low = 0.4,
 		keys = [[hereEdge thumb edgeTop edgeMid edgeFoot rwPlateRule rwPlateDiv chainLine chainRim chainPick chainEmpty pickLine
-			zoneRule boxEdge pathLine seam capLine]], swatches = { { "dcb465", "Gold" }, { "c98f4c", "Copper" },
+			zoneRule boxEdge seam capLine]], swatches = { { "dcb465", "Gold" }, { "c98f4c", "Copper" },
 			{ "a08456", "Old bronze" }, { "c08c74", "Rose copper" }, { "a9acb2", "Pewter" }, { "66625c", "Iron" }, { "86b9d2", "Ice" } } },
 	{ key = "panel", name = "Backgrounds", note = "Behind the list, the chain and the rewards", high = 0.3,
 		keys = [[surfMid surfTop surfFoot stripTop stripBottom headTop headBottom mapBg chainShade surfGlow]], swatches = {
@@ -100,8 +100,8 @@ end
 ----------------------------------------
 -- What they make of the window's colours
 ----------------------------------------
--- The path's names and arrows stay as light as they are, whatever the colour behind them.
-local HOLD = { pathStep = true, pathHereName = true, pathName = true, pathArrow = true, pathArrowHot = true }
+-- The path's names and arrows stay as light as they are, whatever the light in it.
+local HOLD = { pathHereName = true, pathName = true, pathArrow = true, pathArrowHot = true }
 
 -- colors: Logic.LookColors' answer, changed in place; art: Logic.LookArt's likewise.
 function Logic.WearOwn(colors, art, own)

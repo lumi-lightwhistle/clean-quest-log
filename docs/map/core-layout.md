@@ -34,9 +34,9 @@ Map mode's boxes in layout units, and L.SetMapLayout, which lays the window's bo
   L193, L.MapHideBox L204
 
 ## Core/Layout/MapLooks.lua (103 lines)
-the parts over Map mode's map in layout units: the world path's arrows, the marks, the light and Swap's motion (MM4). Part of ns.Layout, after
-  Core/Layout/MapMode.lua (L.mm); split off to keep each layout file under the size lint (CO4).
-- **The world path's arrows over the map (UI/Frame/MapPath.lua; round 44 part 4,...** L11
+the parts over Map mode's map in layout units: the world path, the marks, the light and Swap's motion (MM4). Part of ns.Layout, after Core/Layout/MapMode.lua
+  (L.mm); split off to keep each layout file under the size lint (CO4).
+- **The world path over the map, cut in the band's stone (UI/Frame/MapPath.lua; rounds 44 and 71,...** L11
 - **Map mode's marks (MM4)** L25
 
 ## Core/Layout/Settings.lua (98 lines)

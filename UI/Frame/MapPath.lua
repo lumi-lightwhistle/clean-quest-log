@@ -1,8 +1,8 @@
--- Clean Quest Log: the world path over the map (World, the continent, the zone), drawn as smooth arrows (the "Quest log
--- polish" round, 44 part 4, 22 Dec 2026, docs/decisions/header.md): World red, from the frame's edge and under the book;
--- the steps between in the panel's colour; the place the map shows gold. While Blizzard's map is docked its own nav bar
+-- Clean Quest Log: the world path over the map (World, the continent, the zone), cut in the header's stone (rounds 44 and 71,
+-- docs/decisions/path.md): a pointed groove after each step, World from the frame's edge and under the book; the place
+-- the map shows lit from its foot, a step under the pointer too, whiter. While Blizzard's map is docked its own nav bar
 -- lies clear over these for as long as they show (ns.HoldNav), step on step: every click and menu stays the game's,
--- nothing of it hooked, a menu's button only made to reach as far as its arrow is drawn (fitMenu), and ns.SyncPath
+-- nothing of it hooked, a menu's button only made to reach as far as its step is drawn (fitMenu), and ns.SyncPath
 -- follows its buttons. While the map isn't here the path is a label of where it would be (ns.RenderPath).
 -- The box: ns.PlacePath (UI/Frame/Mode.lua); sizes: L.mm.path; art: tools/make_art.py.
 local _, ns = ...
@@ -11,11 +11,9 @@ local C = ns.C
 local F = ns.F
 local U = ns.U
 
--- A step's colours by its kind: its fill, its name.
-local LOOK = { world = { C.pathWorld, C.pathWorldName }, step = { C.pathStep, C.pathName },
-	here = { C.pathHere, C.pathHereName } }
-
-local steps = {} -- the steps drawn, kept: { kind, left, right, text, menu, hot, over, open, its regions }
+-- The steps drawn, kept: { first (at the band's edge), here (the place shown), left, right, text, menu, hot, over, open,
+-- its regions }
+local steps = {}
 
 ----------------------------------------
 -- A step
@@ -29,46 +27,48 @@ local function make(path)
 		s[key] = t
 		return t
 	end
-	local cut = L.mm.path.cut -- the art: its notch, a slice of its middle, its point
+	local cut = L.mm.path.cut -- the light's art: its notch, a slice of its middle, its point
 	art("notch", "BACKGROUND", 1, "PathArrow", 0, cut)
 	art("body", "BACKGROUND", 1, "PathArrow", 0.45, 0.55)
 	art("point", "BACKGROUND", 1, "PathArrow", 1 - cut, 1)
-	art("line", "ARTWORK", 0, "PathLine")
+	art("groove", "ARTWORK", 0, "PathCut")
 	art("shade", "ARTWORK", 1, "FoldArrow")
 	art("arrow", "ARTWORK", 2, "FoldArrow")
 	s.name = ns.Text(path, L.mm.path.font)
 	return s
 end
 
--- Its colours: lit under the pointer (`hot`: its name white; `over`: the pointer on its menu's arrow).
+-- Its light and colours: the place shown always lit, any step under the pointer (`hot`: its name white; `over`: the pointer
+-- on its menu's arrow) or with its menu open (its name white).
 local function colour(s)
-	local P, look = L.mm.path, LOOK[s.kind]
-	local lit = (s.hot or s.over or s.open) and P.lit or 1
-	local c = look[1]
-	for _, key in ipairs({ "notch", "body", "point" }) do
-		s[key]:SetVertexColor(math.min(1, c[1] * lit), math.min(1, c[2] * lit), math.min(1, c[3] * lit))
+	local P, on = L.mm.path, s.hot or s.over or s.open
+	local c, a = C.white, on and P.light.on or 0
+	if s.here then
+		c, a = C.pathHere, on and P.light.hot or P.light.here
 	end
-	c = s.hot and C.white or look[2]
+	s.notch:SetVertexColor(c[1], c[2], c[3], a)
+	s.body:SetVertexColor(c[1], c[2], c[3], a)
+	s.point:SetVertexColor(c[1], c[2], c[3], a)
+	c = (s.hot or s.open) and C.white or s.here and C.pathHereName or C.pathName
 	s.name:SetTextColor(c[1], c[2], c[3])
-	s.line:SetVertexColor(C.pathLine[1], C.pathLine[2], C.pathLine[3])
-	local on = s.over or s.open
 	c = on and C.pathArrowHot or C.pathArrow
 	s.arrow:SetVertexColor(c[1], c[2], c[3], on and 1 or P.menu.a)
 	s.shade:SetVertexColor(0, 0, 0, P.menu.shadeA)
 end
 
--- Its boxes: from `left` to `right` in the band's units (the first from the band's edge), its point past the end, its
--- name where the nav bar has it (World's in the middle of the red you see), its menu's arrow over the game's.
+-- Its boxes: from `left` to `right` in the band's units (the first from the band's edge), its point past the end, its light
+-- from the groove before it to its own, its name where the nav bar has it (World's in the middle of what you see of it),
+-- its menu's arrow over the game's.
 local function place(s)
 	local path, P = F.mmPath, L.mm.path
 	local h, n, tip = path.h, P.notch, s.right + P.past - P.notch
-	local first = s.kind == "world"
-	local x = first and 0 or s.left + n
+	local from, first = s.left + P.past - n + P.lip, s.first
+	local x = first and 0 or from + n
 	s.notch:SetShown(not first)
-	ns.Place(s.notch, path, s.left, 0, n, h)
+	ns.Place(s.notch, path, from, 0, n, h)
 	ns.Place(s.body, path, x, 0, tip - x, h)
 	ns.Place(s.point, path, tip, 0, n, h)
-	ns.Place(s.line, path, s.right + P.line.x, 0, P.line.w, h)
+	ns.Place(s.groove, path, s.right + P.groove.x, 0, P.groove.w, h)
 	s.name:ClearAllPoints()
 	if first then
 		s.name:SetPoint("CENTER", path, "TOPLEFT", U((path.from + s.right) / 2), -U(h / 2))
@@ -76,7 +76,7 @@ local function place(s)
 		s.name:SetPoint("LEFT", path, "TOPLEFT", U(s.left + P.bar.text * path.s), -U(h / 2))
 	end
 	local M = P.menu
-	local mx, my = s.right - P.bar.menu * path.s - M.size / 2, (h - M.size) / 2 + M.drop
+	local mx, my = s.right - P.bar.menu * path.s - M.size / 2, (h - M.size) / 2
 	ns.Place(s.arrow, path, mx, my, M.size, M.size)
 	ns.Place(s.shade, path, mx, my + M.shade, M.size, M.size)
 	s.arrow:SetShown(s.menu)
@@ -88,14 +88,14 @@ local function show(s, on)
 		return
 	end
 	s.on = on
-	for _, key in ipairs({ "notch", "body", "point", "line", "shade", "arrow", "name" }) do
+	for _, key in ipairs({ "notch", "body", "point", "groove", "shade", "arrow", "name" }) do
 		s[key]:SetShown(on)
 	end
 	s.left = nil -- placed afresh when it shows again: some of its parts don't
 end
 
 -- Step n of the path as given, only what changed.
-local function draw(n, kind, text, left, right, menu, hot, over, open)
+local function draw(n, first, here, text, left, right, menu, hot, over, open)
 	local s = steps[n]
 	if not s then
 		s = make(F.mmPath)
@@ -106,13 +106,13 @@ local function draw(n, kind, text, left, right, menu, hot, over, open)
 		s.text = text
 		s.name:SetText(text)
 	end
-	local moved = s.left ~= left or s.right ~= right or s.kind ~= kind or s.menu ~= menu or s.key ~= F.mmPath.key
-	local lit = s.hot ~= hot or s.over ~= over or s.open ~= open or s.kind ~= kind
+	local moved = s.left ~= left or s.right ~= right or s.first ~= first or s.menu ~= menu or s.key ~= F.mmPath.key
+	local lit = s.hot ~= hot or s.over ~= over or s.open ~= open or s.here ~= here
 	if s.open ~= open then
 		s.arrow:SetRotation(open and math.pi or 0)
 		s.shade:SetRotation(open and math.pi or 0)
 	end
-	s.kind, s.left, s.right, s.menu, s.hot, s.over, s.open = kind, left, right, menu, hot, over, open
+	s.first, s.here, s.left, s.right, s.menu, s.hot, s.over, s.open = first, here, left, right, menu, hot, over, open
 	if moved then
 		s.key = F.mmPath.key
 		place(s)
@@ -146,7 +146,7 @@ local function navClear(on)
 	end
 end
 
--- Its first button reaches over the next one: its clicks end where our arrow's point does.
+-- Its first button reaches over the next one: its clicks end where our step's point does.
 local function fitEnds()
 	local past = L.mm.path.past / F.mmPath.s
 	for key in pairs(held.ends) do
@@ -155,20 +155,20 @@ local function fitEnds()
 	end
 end
 
--- A menu's button is small (B.hit), our arrow isn't (the user, 22 Dec 2026): on the place shown, whose name does
--- nothing in the game, all of the arrow opens the list; on a step before it, all from the name's end on, as its name
--- goes to that map. As high as the band, to the arrow's point. Its clicks alone reach out: its list hangs where it did.
-local function fitMenu(m, kind, width)
+-- A menu's button is small (B.hit), our step isn't (the user, 22 Dec 2026): on the place shown, whose name does
+-- nothing in the game, all of it opens the list; on a step before it, all from the name's end on, as its name
+-- goes to that map. As high as the band, to the step's point. Its clicks alone reach out: its list hangs where it did.
+local function fitMenu(m, here, width)
 	local path, P = F.mmPath, L.mm.path
 	local B, s = P.bar, path.s
-	local reach = kind == "here" and width - P.past / s or B.step - B.text -- back from the step's end
+	local reach = here and width - P.past / s or B.step - B.text -- back from the step's end
 	local left = B.menu + B.hit.w / 2 - reach
 	local fit = held.menus[m]
 	if not fit then
 		fit = { own = { m:GetHitRectInsets() } }
 		held.menus[m] = fit
 	end
-	if fit.left ~= left or fit.key ~= path.key then -- the bar's buttons are reused, for another place or kind
+	if fit.left ~= left or fit.key ~= path.key then -- the bar's buttons are reused, for another place or step
 		fit.left, fit.key = left, path.key
 		local tall = (B.hit.h - path.h / s) / 2
 		m:SetHitRectInsets(left, B.hit.w / 2 - B.menu - P.past / s, tall, tall)
@@ -189,24 +189,24 @@ end
 
 -- One of its buttons as step n, starting at `left`; returns where the next one starts. A step's menu hangs from its
 -- arrow; the button that lists the hidden steps is its own.
-local function button(n, b, kind, text, left)
+local function button(n, b, first, here, text, left)
 	local path, m = F.mmPath, b.MenuArrowButton
 	local width = b:GetWidth()
 	local right = left + (width + (b.xoffset or 0)) * path.s
 	local menu = m ~= nil and m:IsShown()
 	if menu and held then
-		fitMenu(m, kind, width)
+		fitMenu(m, here, width)
 	end
 	local over = menu and pointed(m) or false
 	local open = menu and menuOpen(m) or menuOpen(b)
 	path.live = path.live or open
-	local hot = over and kind == "here" or b:IsEnabled() and pointed(b) -- the place shown: its name is its menu's too
-	draw(n, kind, text, left, right, menu, hot, over, open)
+	local hot = over and here or b:IsEnabled() and pointed(b) -- the place shown: its name is its menu's too
+	draw(n, first, here, text, left, right, menu, hot, over, open)
 	return right
 end
 
 -- The path as the bar has it: a bar too short for all of it hides the first ones behind a button that lists them, here
--- the red one, "...". The last is the place shown. `map`: the map's ID; its buttons are read when that changes, while
+-- the first one, "...". The last is the place shown, World too when it is alone. `map`: the map's ID; its buttons are read when that changes, while
 -- the pointer is on the path (and as it leaves) or a menu is open, and else twice a second.
 local EVERY = 0.5
 function ns.SyncPath(nav, map)
@@ -226,12 +226,12 @@ function ns.SyncPath(nav, map)
 	local x, n = path.x, 0
 	local more = nav.overflowButton
 	if more and more:IsShown() then
-		n, x = 1, button(1, more, "world", "...", x)
+		n, x = 1, button(1, more, true, false, "...", x)
 	end
 	for i, b in ipairs(list) do
 		if b:IsShown() then
 			n = n + 1
-			x = button(n, b, i == 1 and "world" or i == #list and "here" or "step", b:GetText(), x)
+			x = button(n, b, i == 1, i == #list, b:GetText(), x)
 		end
 	end
 	finish(n, map)
@@ -283,10 +283,10 @@ function ns.RenderPath(names)
 	end
 	local s = path.s
 	local x = path.x + math.min(B.homeMax * s, width(rawget(_G, "HOME") or "Home") + B.home * s) + B.homeX * s
-	draw(1, "world", rawget(_G, "WORLD") or "World", path.x, x, false, false, false, false)
+	draw(1, true, #names == 0, rawget(_G, "WORLD") or "World", path.x, x, false, false, false, false)
 	for i, name in ipairs(names) do
 		local right = x + width(name) + B.step * s
-		draw(i + 1, i == #names and "here" or "step", name, x, right, false, false, false, false)
+		draw(i + 1, false, i == #names, name, x, right, false, false, false, false)
 		x = right
 	end
 	finish(#names + 1)
@@ -296,7 +296,7 @@ function ns.HidePath()
 	finish(0)
 end
 
--- The path's frame on the band, under the docked map; the shade the book's ring casts on the red.
+-- The path's frame on the band, under the docked map; the shade the book's ring casts on it.
 function ns.BuildPath(band)
 	local path = CreateFrame("Frame", nil, band)
 	F.mmPath = path
@@ -316,7 +316,7 @@ function ns.BuildPath(band)
 	path.ruler:SetPoint("TOPLEFT")
 	ns.Paint(function()
 		for _, s in ipairs(steps) do
-			if s.kind then
+			if s.left then
 				colour(s)
 			end
 		end
@@ -327,7 +327,7 @@ end
 function ns.PlacePath(w, h, x, ring)
 	local path, B = F.mmPath, L.mm.path.book
 	path.h, path.x, path.s = h, x, L.mm.crumb.scale / L.k
-	path.from = ring and B.x + B.r or 0 -- where the red you see starts
+	path.from = ring and B.x + B.r or 0 -- where what you see of it starts
 	path.key = table.concat({ h, x, ring and 1 or 0, L.k }, "/")
 	path.map = nil
 	path:SetSize(U(w), U(h))

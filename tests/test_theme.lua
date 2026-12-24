@@ -421,6 +421,14 @@ T.test("the ring over the list's header: the book cut to the hole, Classic's cor
 		T.near(h, b.h, 0.01, what .. " h")
 	end
 	maskAt(L.ring, "the ring")
+	-- the book: Blizzard's newer painting, clear round the book itself, so on black as wide as the ring's hole
+	T.eq(F.book:GetAtlas(), "questlog-up-c60")
+	T.eq(F.bookBack:GetParent(), F.ring, "the black behind the book")
+	T.eq(select(1, F.bookBack:GetDrawLayer()), "BACKGROUND", "under it")
+	local bx, by, bw, bh = rel(F.bookBack, f)
+	T.ok(bx <= L.ring.x and by <= L.ring.y and bx + bw >= L.ring.x + L.ring.w and by + bh >= L.ring.y + L.ring.h, "all of the hole black")
+	T.near(L.book.x + L.book.w / 2, L.ring.x + L.ring.w / 2, 1, "the book in the hole's middle")
+	T.near(L.book.y + L.book.h / 2, L.ring.y + L.ring.h / 2, 1)
 	T.ok(F.ringMetal:IsShown() and F.headTopLine:IsShown(), "the corner and the top line")
 	T.ok(F.ring:IsShown(), "the book shows")
 end)

@@ -5,7 +5,7 @@
 --              the CVars miniWorldMap 1 and questLogOpen 0 held until it shows (the windowed map, no quest panel);
 --              then set again only when the game's view doesn't fit the slot already (UI/Frame/MapDockOnce.lua);
 --   placing    anchors, scale (the window's), size, strata and hit insets: the canvas fills L.mmBox.map,
---              Blizzard's nav bar and filter button sit in the band over the map (the nav bar clear, our arrows
+--              Blizzard's nav bar and filter button sit in the band over the map (the nav bar clear, our path
 --              under it: UI/Frame/MapPath.lua), the map's own border, title and side-panel toggle hidden (all put
 --              back on release);
 --   layering   the map and its filter button (HIGH by its template) in this window's strata, raised after the

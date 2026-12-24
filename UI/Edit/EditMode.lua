@@ -127,14 +127,14 @@ local function placeCatchers()
 	local m, P, X = L.mmBox.map, L.list, L.sec
 	ns.Place(catchers.map, layer, m.x, m.y, m.w, m.h)
 	ns.Place(catchers.panel, layer, P.x, P.y, P.w, X.bot - P.y)
-	for name, on in pairs({ book = F.book, back = F.swapBack, xp = F.footer }) do
+	for name, on in pairs({ book = F.bookBack, back = F.swapBack, xp = F.footer }) do
 		if on then
 			catchers[name]:SetAllPoints(on)
 		end
 	end
 	local t, sw = catchers.title, F.editSwitch
 	t:ClearAllPoints()
-	t:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", ns.U(L.book.x + L.book.w), -ns.U(L.cog.y - 3))
+	t:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", ns.U(L.bookBack.x + L.bookBack.w), -ns.U(L.cog.y - 3))
 	t:SetPoint("BOTTOMRIGHT", sw, "BOTTOMLEFT", -ns.U(4), -ns.U(3))
 end
 

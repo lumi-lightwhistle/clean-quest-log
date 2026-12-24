@@ -120,11 +120,10 @@ F: maxBtn, maxCover, listToggle, listShadow, mmBand, mmCrumbSlot, mmFilterSlot, 
 - **Rendering** L329: ns.RenderMapBand L332
 
 ## UI/Frame/MapPath.lua (341 lines)
-the world path over the map (World, the continent, the zone), drawn as smooth arrows (the "Quest log polish" round, 44 part 4, 22 Dec 2026,
-  docs/decisions/header.md): World red, from the frame's edge and under the book; the steps between in the panel's colour; the place the map shows gold.
-  While...
+the world path over the map (World, the continent, the zone), cut in the header's stone (rounds 44 and 71, docs/decisions/path.md): a pointed groove after each
+  step, World from the frame's edge and under the book; the place the map shows lit from its foot, a step under the pointer too, whiter....
 F: mmPath
-- **A step** L21: make L23 (inner: art L25), colour L44, place L62, show L86, draw L98, finish L125
+- **A step** L19: make L21 (inner: art L23), colour L43, place L62, show L86, draw L98, finish L125
 - **Blizzard's docked nav bar (each frame: UI/Frame/MapDockWatch.lua)** L134: navClear L143, fitEnds L150, fitMenu L161, pointed L179, menuOpen L186, button
   L192, ns.SyncPath L212, ns.HoldNav L245, ns.FreeNav L258
 - **The path with no map docked, and its box** L272: ns.RenderPath L275 (inner: width L280), ns.HidePath L295, ns.BuildPath L300, ns.PlacePath L327

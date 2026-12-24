@@ -169,9 +169,8 @@ local function path()
 	start[1] = -p.from
 	for i, s in ipairs(p.steps) do
 		if s.on then
-			local world = s.kind == "world"
-			local it = add(world and "buttons" or "path", "step" .. i, nil, world and s.body or s.notch, s.point)
-			if world then
+			local it = add("path", "step" .. i, nil, s.first and s.body or s.notch, s.point)
+			if s.first then
 				it.left, it.grow = -p.from, start
 			end
 		end
@@ -181,8 +180,8 @@ end
 -- The parts on screen now; returns the list and how many are in it.
 function E.Read()
 	n = 0
-	if seen(F.book) then
-		add("book", "book", nil, F.book)
+	if seen(F.bookBack) then
+		add("book", "book", nil, F.bookBack)
 	end
 	if seen(F.mmPath) then
 		path()

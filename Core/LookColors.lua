@@ -23,7 +23,7 @@ end
 -- (the XP bar, party counts, item and standing colours, the parchment and its text, the settings window)
 ----------------------------------------
 local JOBS = {
-	panel = [[stripTop stripBottom headTop headBottom mapBg surfTop surfMid surfFoot chainShade pathStep
+	panel = [[stripTop stripBottom headTop headBottom mapBg surfTop surfMid surfFoot chainShade
 		mapBack.top mapBack.foot]],
 	glow = "surfGlow",
 	cream = [[headHover searchInk zone rwPlateText rwPlateCap rwSlot.light trayText chainInk chainTabOn placeName.ahead
@@ -32,12 +32,12 @@ local JOBS = {
 		trayLabel chainTab chainName placeName.done prizeSub pathName]],
 	gold = [[gold btnWord questName titleText hereName searchRest rwPlateDiv rwGroup.top rwGroup.foot rwGroup.edge chainYou
 		chainNext placeName.cur rowTitle.current rowLevel.current foldChain foldArrow boxHot boxGlow boxTick
-		pathWorldName pathHere pathHereName pathArrow pathArrowHot mapBack.btnHot]],
+		pathHereName pathArrowHot mapBack.btnHot]],
 	lit = "chainGlow",
 	line = [[thumb hereEdge edgeTop edgeMid edgeFoot rwPlateRule askRim askRimHot chainLine chainRim chainPick
-		chainEmpty pickLine zoneRule boxEdge pathLine mapBack.line]],
+		chainEmpty pickLine zoneRule boxEdge pathHere pathArrow mapBack.line]],
 	metal = "seam capLine",
-	btn = "barJoinDark barJoinLight pathWorld",
+	btn = "barJoinDark barJoinLight",
 	ready = "done",
 	done = "rowTitle.done rowLevel.done chainDone",
 	link = "turnin turninHot",

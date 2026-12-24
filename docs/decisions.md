@@ -8,10 +8,10 @@ in `docs/history/decisions-archive.md`; this file is their index. A new decision
 date, and its section title goes in the list below.
 
 ## Index by area
-The files in `docs/decisions/`, their sections under their old titles, word for word.
+Their sections keep their old titles.
 - `frame.md`: the window: frame, seams, layering, drop shadow, the lock, the list / page grip (gone), Swap's
   right-click Back.
-- `header.md`: the title bar and the header bands: search, All / Ready, the fold button, breadcrumbs, filter button.
+- `header.md`: the title bar and the header bands: search, All / Ready, the fold button, filter button; `path.md`: path, book.
 - `map.md`: Map mode and Blizzard's docked map: the dock, looks, marks, quest areas, places, Show on map;
   `map-view.md`: no fade, its zone.
 - `list.md`: the quest list: rows, tags, colours, focus, the Ready filter, the row menu; every scroll;
@@ -120,5 +120,6 @@ The files in `docs/decisions/`, their sections under their old titles, word for 
 - The tooltip's full-width bar and darker back (21 Dec 2026): `xp-bar.md`.
 - Hiding the quest list (21 Dec 2026): `frame.md`; `xp-bar.md` (the bar with the list hidden).
 - Round 44, the polish (22 Dec 2026): 1, colours: `colours.md`, `page-rewards.md`; 2, the chain:
-  `chain-panel.md`; 3, the page: `page.md`, `page-rewards.md`, `page-links.md`; 4, list and path: `list.md`, `header.md`;
+  `chain-panel.md`; 3, the page: `page.md`, `page-rewards.md`, `page-links.md`; 4, list and path: `list.md`, `path.md`;
   5, the map highlight: `map-light.md`, the archive.
+- Round 71 (24 Dec 2026): `path.md`.

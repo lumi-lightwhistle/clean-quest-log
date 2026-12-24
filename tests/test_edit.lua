@@ -170,7 +170,7 @@ end)
 ----------------------------------------
 T.test("each part of the log opens its own box, on the map and clear of the card", function()
 	local want = { list = { quests = "Quest names", done = "Completed", zones = "Zone names", heads = "Zone headings",
-		open = "Inside a zone", back = "Background", book = "General", buttons = "Buttons", map = "Map", xp = "XP bar", line = "Frame and lines" },
+		open = "Inside a zone", back = "Background", book = "General", path = "Map path", map = "Map", xp = "XP bar", line = "Frame and lines" },
 		steps = { steps = "Quest names", done = "Completed", zones = "Zone names", heads = "Zone headings", page = "Quest page",
 			medals = "XP and coins", buttons = "Buttons", path = "Map path" } }
 	for _, side in ipairs({ "right", "left" }) do

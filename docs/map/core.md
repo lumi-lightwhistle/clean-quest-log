@@ -22,18 +22,18 @@ the type scale, the one set of font sizes every text takes (the user's pick, doc
   instead of a number.
 - **The scale** L6
 
-## Core/Layout.lua (239 lines)
+## Core/Layout.lua (241 lines)
 every box of the window in layout units (1 unit = 1 mock px). x and y run from the window's top-left, y down. UI code reads this table and places through
   ns.Place / ns.U, which apply the art scale k. tests/test_layout.lua checks the values against the mock's measured boxes to 0.5 units.
 - **(top)** L1: px L9, ns.Px (= px) L12
 - **Frame** L17
 - **Header** L32
-- **Sections** L67
-- **List** L81
-- **Page** L100
-- **Footer** L146
-- **Popups** L172: ns.Layout (= L) L178
-- **Placing** L181: ns.U L184, ns.Place L193, ns.Anchor L219, ns.PlaceBox L237
+- **Sections** L69
+- **List** L83
+- **Page** L102
+- **Footer** L148
+- **Popups** L174: ns.Layout (= L) L180
+- **Placing** L183: ns.U L186, ns.Place L195, ns.Anchor L221, ns.PlaceBox L239
 
 ## Core/Widths.lua (118 lines)
 pane widths and window height: L.SetWidths / L.SetHeight re-derive every Core/Layout.lua box that follows them (Map mode's lay-out, Core/Layout/MapMode.lua,
@@ -65,12 +65,12 @@ the page's rewards in colour (part of ns.C, after Core/Colors.lua; split off to 
 - **The plate (the dividers round, 15 Dec 2026: the user picked "Plate"; smooth since round 44)** L22
 - **The items' slots and the box round the choices (round 44 part 3, 22 Dec 2026; UI/Page/PageSlots.lua)** L34
 
-## Core/ColorsList.lua (29 lines)
+## Core/ColorsList.lua (27 lines)
 the quest list's rows and the world path's arrows in colour (part of ns.C, after Core/Colors.lua; split off to keep each file under the size lint). Round 44
   part 4 (22 Dec 2026), docs/decisions/list.md, header.md. Alphas: Core/Layout/List.lua, L.mm.path.
 - **(top)** L1: hex L7
 - **The list's rows (UI/List/)** L12: C.boxTick (= hex()) L19
-- **The world path's arrows (UI/Frame/MapPath.lua)** L22: C.pathLine (= hex()) L28
+- **The world path (UI/Frame/MapPath.lua)** L22: C.pathName (= hex()) L26
 
 ## Core/Widgets.lua (242 lines)
 shared widgets: fonts and art names with fallbacks, tooltips, frame-level helpers and the panel lines (trim rings, inner line). The buttons: Core/ButtonArt.lua.

@@ -130,7 +130,7 @@ More stub facts (`GetNumLines`, text width, the `·` escapes in `boxes.lua`) are
 "Mock and tool facts"; what the stub models is in `docs/testing.md`.
 
 ## Checking in game, and tools (12-15 Dec 2026)
-- `/reload` loads a file newly named in the `.toc` (12 and 15 Dec). New TGAs load on /reload too (14, 22, 23 Dec);
+- `/reload` loads a file newly named in the `.toc` (12 and 15 Dec). New, changed TGAs load on /reload (14-24 Dec);
   AGENTS.md step 4 still says restart.
 - `Screenshot()` in a `C_Timer` callback saves nothing; in `/run`, `format('%s', bool)` fails silently: print 1 or 0
   (15 Dec).

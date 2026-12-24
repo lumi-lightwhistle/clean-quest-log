@@ -33,8 +33,8 @@ Sources:
 - PlaceArt.tga (the headings of the battlegrounds and of WoW Forever's own dungeons, docs/decisions/panel-texture.md) is
   the game's own art, small: loading screens 7963775, 7963782, 7963781, 7963777, 8423398 and Interface/PVPFrame/PvpBg-*-ToastBG
   (tools/art-src/place_*.png).
-- SoftBox*, SoftTick, FoldArrow (the list's box and arrow), Here*, Card* (your zone's tag, button and card) and PathArrow, PathLine, PathShade (the path over the map) are
-  computed here (round 44 part 4, docs/decisions/list.md, header.md).
+- SoftBox*, SoftTick, FoldArrow (the list's box and arrow), Here*, Card* (your zone's tag, button and card) and PathArrow, PathCut, PathShade (the path over the map) are
+  computed here (rounds 44 and 71, docs/decisions/list.md, path.md).
 - SortIcon.tga (the list header's sort button: an arrow and three lines in the map pin's gold) is drawn by us (tools/art-src/
   sort_arrow.png, 4x its 36 px); GripDots (the six dots its panel's groups are dragged by) is computed here (round 54,
   docs/decisions/list-sort.md).
@@ -807,24 +807,26 @@ def fold_arrow(n=32):
 
 
 def path_arrow(n=64):
-    """A step of the world path, 48 px square: a 13 px notch in its left side, a 13 px point at its right (each cut from it
-    by texture coordinates, the middle stretched between), grey: full at the top, 0.745 at 48 %, 0.525 at the foot (the
-    picture's red, brown and gold all darken so); tinted."""
+    """The light in a step of the world path, 48 px square: a 13 px notch in its left side, a 13 px point at its right (each
+    cut from it by texture coordinates, the middle stretched between); whole at the foot, 0.12 at the top; grey: full at
+    the top, 0.745 at 48 %, 0.525 at the foot; tinted (round 71, 24 Dec 2026, docs/decisions/path.md)."""
     x, y = ss_grid(48.0, 48.0, n, n)
     side = 13.0 * (1 - np.abs(y - 24.0) / 24.0)  # how far in the notch is, and the point out, at this height
-    a = ((x >= side) & (x <= 35.0 + side)).astype(np.float64)
+    a = ((x >= side) & (x <= 35.0 + side)) * (0.12 + 0.88 * y / 48.0)
     g = np.interp(y / 48.0, [0.0, 0.48, 1.0], [1.0, 0.745, 0.525])
     return down(np.dstack([g, g, g, a]))
 
 
-def path_line(w=32, h=64):
-    """The line on a step's point, 16 x 48 px: 1.5 px at 72 % (white, tinted) on a black 3.4 px one at 45 %."""
-    x, y = ss_grid(16.0, 48.0, w, h)
-    off = np.abs(x - 1.5 - 13.0 * (1 - np.abs(y - 24.0) / 24.0)) * (24.0 / np.sqrt(24.0 * 24.0 + 13.0 * 13.0))
-    line, dark = (off <= 0.75) * 0.72, (off <= 1.7) * 0.45
-    a = line + dark * (1 - line)
-    g = np.where(a > 0, line / np.maximum(a, 1e-6), 0.0)
-    return down(np.dstack([g, g, g, a]))
+def path_cut(w=40, h=96):
+    """The groove cut in the stone along a step's point, 20 x 48 px, as the one between the two headers: a black 2.1 px line at
+    90 % and, 1.8 px after it, a 1.2 px lip of ns.C.headLip's grey at 50 %."""
+    x, y = ss_grid(20.0, 48.0, w, h)
+    point = 13.0 * (1 - np.abs(y - 24.0) / 24.0)
+    lean = 24.0 / np.sqrt(24.0 * 24.0 + 13.0 * 13.0)
+    dark, lip = (np.abs(x - 1.6 - point) * lean <= 1.05) * 0.9, (np.abs(x - 3.4 - point) * lean <= 0.6) * 0.5
+    a = lip + dark * (1 - lip)
+    k = np.where(a > 0, lip / np.maximum(a, 1e-6), 0.0)
+    return down(np.dstack([k * 0.62, k * 0.6, k * 0.56, a]))
 
 
 def path_shade(n=64):
@@ -1064,7 +1066,7 @@ TEXTURES = {
     "PageMapSpread": (page_map_spread, 128, 128),
     "TitleRing": (title_ring, 128, 64),
     "PathArrow": (path_arrow, 64, 64),
-    "PathLine": (path_line, 32, 64),
+    "PathCut": (path_cut, 40, 96),
     "PathShade": (path_shade, 64, 64),
     "ShadeRamp": (shade_ramp, 64, 4),
     "MapRing": (map_ring, 128, 128),

@@ -5,7 +5,7 @@ local L = ns.Layout
 local C = ns.C
 local F = ns.F
 
-local BOOK = "Interface\\QuestFrame\\UI-QuestLog-BookIcon"
+local BOOK, BOOK_FILE = "questlog-up-c60", "Interface\\QuestFrame\\UI-QuestLog-BookIcon" -- the older one: a client without the atlas
 local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
 local U = ns.U
@@ -45,10 +45,10 @@ function ns.BuildTitleBar(f, face)
 		title:SetPoint("TOP", f, "TOP", 0, -U(L.title.y))
 	end
 
-	-- Book portrait (own texture, 64 x 64 at TOPLEFT (-6, 7), OVERLAY -1); ns.BuildRing moves it to the list's header.
+	-- Book portrait (own texture, OVERLAY -1); ns.BuildRing moves it to the list's header.
 	local book = face:CreateTexture(nil, "OVERLAY", nil, -1)
 	F.book = book
-	book:SetTexture(BOOK)
+	ns.Atlas(book, BOOK, BOOK_FILE)
 	ns.PlaceBox(book, f, L.book)
 
 	-- Close button: the template's, filling its box. While the map is docked Blizzard's own takes its place
@@ -81,6 +81,11 @@ function ns.BuildRing(f)
 	F.bookMask = mask
 	mask:SetTexture(MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 	book:AddMaskTexture(mask)
+	local back = ring:CreateTexture(nil, "BACKGROUND")
+	F.bookBack = back
+	back:SetColorTexture(0, 0, 0)
+	ns.PlaceBox(back, f, L.bookBack)
+	back:AddMaskTexture(mask)
 	local metal = CreateFrame("Frame", nil, ring)
 	F.ringMetal = metal
 	metal:SetAllPoints(f)

@@ -114,18 +114,5 @@ The user: "for the expand all collapse all button ... making that in line with e
 square: "the plus and minus, which I think is number 1". As big as the sort button, its right edge still the close box's, never lit; its signs
 ours (`GlyphPlus`, `GlyphMinus`). Undoes "Fold all stays red" and its size of 14 Dec. Not in game yet.
 
-## The world path as smooth arrows (22 Dec 2026, round 44 part 4)
-The approved playground (Iteration 8; link in `list.md`). `UI/Frame/MapPath.lua`, sizes `L.mm.path`, art `make_art.py`:
-- World red from the frame's edge, under the book, whose ring shades it; the steps between in the panel's colour; the
-  place shown gold; a gold line on each point; a soft arrow where a step has a menu, up while it is open.
-- The docked map's nav bar lies clear (alpha 0) over it, so its clicks, menus and tips are the game's own; nothing hooked.
-  Ours follows its buttons (`ns.SyncPath`). A bar too short shows "..." first, in red. From the review: the bar is clear only
-  while our path shows (a map the fight holds after the window shut keeps its own), and World's button, which reaches 15
-  over the next, takes clicks only to its red point (`ns.HoldNav`; `ns.FreeNav` gives both back).
-- No map in the slot: the same path as a label.
-- The user, same day: "the clickable area for the dropdown is extremely small. My intuition is that you're able to click on the
-  entire box and it would open up that dropdown." So the place shown opens its list from all of its arrow, and lights with
-  its name. On a step before it the name still goes to its map, the rest opens the list. The game's own button
-  reaches further (`fitMenu`; given back by `ns.FreeNav`); its list hangs where it did.
-My calls: names keep the bar's own places and the small size (10.5); the band behind keeps the header's own fill, so both
-headers match.
+## The book in the ring and the path over the map
+Rounds 44 and 71: `path.md`.

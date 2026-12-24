@@ -73,20 +73,20 @@ pagemap (round 61, the user's picks "A and H", 23 Dec 2026, docs/decisions/page-
 - L213 an error in the spreading leaves the colours whole
 - L230 more of the map explored: laid over it, as strong together as the one
 
-### tests/test_path.lua (387 lines, 11 tests)
-path (round 44 part 4, 22 Dec 2026; docs/decisions/header.md): the world path over the map as smooth arrows (UI/Frame/MapPath.lua): Blizzard's docked nav bar
-  clear over them, each arrow where its button is and lit as the pointer is on it; a label of the place while the map isn't here; its...
-- L76 docked: an arrow where each of the game's buttons is; World red from the edge, the place shown gold
-- L111 docked: the step under the pointer lights, its name white, or its menu's arrow; the place shown both, on its menu
-- L161 docked: another map's path at once; one too long for the bar starts with the button that lists the rest
-- L184 no game map: the path to the quest's zone, a label; the map on the right: no book over it
-- L204 opening, no path; released, the game's bar seen again and ours for the next opening
-- L229 a map the fight holds: its bar is seen while our window is shut, clear again when it is back
-- L247 a click on World's arrow, or on the one that lists the rest, ends where it is drawn to; as it was once let go
-- L273 a menu opens from all of the arrow of the place shown, from the end of the name on a step before it
-- L308 the menus' own click areas back when the map is let go, those of the places left too
-- L341 docked: '...' lit while its list is open; a menu's arrow comes and goes with it; no light under another window
-- L379 a look's colours on the path at once
+### tests/test_path.lua (403 lines, 11 tests)
+path (rounds 44 and 71, 24 Dec 2026; docs/decisions/path.md): the world path over the map, cut in the header's stone (UI/Frame/MapPath.lua): Blizzard's docked
+  nav bar clear over it, each step where its button is and lit as the pointer is on it, the place shown always; a label of the place while...
+- L90 docked: a step where each of the game's buttons is, a groove after it; the place shown lit
+- L126 docked: the step under the pointer lights, its name white, or its menu's arrow; the place shown both, on its menu
+- L174 docked: another map's path at once; one too long for the bar starts with the button that lists the rest
+- L200 no game map: the path to the quest's zone, a label; the map on the right: no book over it
+- L220 opening, no path; released, the game's bar seen again and ours for the next opening
+- L245 a map the fight holds: its bar is seen while our window is shut, clear again when it is back
+- L263 a click on World, or on the one that lists the rest, ends where it is drawn to; as it was once let go
+- L289 a menu opens from all of the place shown, from the end of the name on a step before it
+- L324 the menus' own click areas back when the map is let go, those of the places left too
+- L357 docked: '...' lit while its list is open; a menu's arrow comes and goes with it; no light under another window
+- L395 a look's colours on the path at once
 
 ### tests/test_places.lua (244 lines, 8 tests)
 places: the selected quest's place for Map mode's map (UI/Frame/MapPlace.lua's ns.MapContext): Questie's places through either data path and in Questie's own

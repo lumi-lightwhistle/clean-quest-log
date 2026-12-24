@@ -1,4 +1,4 @@
--- Clean Quest Log: the parts over Map mode's map in layout units: the world path's arrows, the marks, the light and Swap's
+-- Clean Quest Log: the parts over Map mode's map in layout units: the world path, the marks, the light and Swap's
 -- motion (MM4). Part of ns.Layout, after Core/Layout/MapMode.lua (L.mm); split off to keep
 -- each layout file under the size lint (CO4).
 local _, ns = ...
@@ -8,16 +8,16 @@ local TY = ns.Type
 local px = ns.Px
 
 ----------------------------------------
--- The world path's arrows over the map (UI/Frame/MapPath.lua; round 44 part 4, docs/decisions/header.md)
+-- The world path over the map, cut in the band's stone (UI/Frame/MapPath.lua; rounds 44 and 71, docs/decisions/path.md)
 ----------------------------------------
 -- A step as high as the band's fill: a `notch` in its left side and as long a point (each `cut` of the art's width), which
--- runs `past` its end; `line` on the point; `menu` its menu's arrow (`size` the art's square, `drop` under the middle,
--- its `shade`); `lit` times as bright under the pointer. `bar`: Blizzard's nav bar in its own units (times L.mm.crumb.scale
+-- runs `past` its end; `groove` cut along the point, its `lip` clear of the light after it; `light` how strong the light in it is: the place shown (`here`), the pointer
+-- on it (`hot`), on another (`on`); `menu` its menu's arrow (`size` the art's square, `a` at rest, its `shade`). `bar`: Blizzard's nav bar in its own units (times L.mm.crumb.scale
 -- here): where a button's name starts, its menu's arrow from its end (its button: `hit`); the widths past the names:
--- World's (at most `homeMax`, the next one `homeX` over it), a step's. `book`: the ring's middle in the band, how far the red is hidden
+-- World's (at most `homeMax`, the next one `homeX` over it), a step's. `book`: the ring's middle in the band, how far the path is hidden
 -- (`r`), how far its shade reaches.
-L.mm.path = { notch = px(13), cut = 13 / 48, past = px(8), line = { x = -px(7), w = px(16) }, font = TY.small, lit = 1.22,
-	menu = { size = px(15), drop = px(1.5), a = 0.85, shade = px(1), shadeA = 0.6 },
+L.mm.path = { notch = px(13), cut = 13 / 48, past = px(8), lip = px(1), groove = { x = -px(8), w = px(20) }, font = TY.small,
+	light = { here = 0.46, hot = 0.62, on = 0.16 }, menu = { size = px(15), a = 0.8, shade = px(1), shadeA = 0.6 },
 	bar = { text = 20, menu = 15.5, hit = { w = 27, h = 31 }, home = 50, homeMax = 128, homeX = -15, step = 53 },
 	book = { x = 19.2, y = -2.3, r = 29.55, shade = 35 } }
 

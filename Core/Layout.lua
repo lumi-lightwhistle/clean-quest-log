@@ -36,8 +36,10 @@ local L = {
 	close = { x = 832.33 - px(30), y = px(11), w = px(30), h = px(30), glyph = px(16) },
 	cog = { x = 832.33 - px(66), y = px(11), w = px(30), h = px(30), glyph = px(20) },
 	lock = { x = 832.33 - px(102), y = px(11), w = px(30), h = px(30), glyph = px(18) },
-	-- The book, centred in the portrait ring, under the ring.
-	book = { x = -2.2, y = -3.1, w = 57.8, h = 57.8 },
+	-- The book, centred in the portrait ring, under the ring: Blizzard's newer painting (round 71, 24 Dec 2026,
+	-- docs/decisions/path.md), 94 px wide, on black (`bookBack`; the painting has no ground of its own).
+	book = { x = 25.97 - px(47), y = 26.02 - px(49.2), w = px(94), h = px(98.4) },
+	bookBack = { x = -2.2, y = -3.1, w = 57.8, h = 57.8 },
 	-- The ring's hole: the book is masked to this box and drawn over the list's header.
 	ring = { x = -0.2, y = 0.3, w = 51, h = 51 },
 	-- The title text's top, centred on the window; its ink starts 1.2 under the font string's top.

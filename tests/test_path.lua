@@ -1,6 +1,6 @@
--- path (round 44 part 4, 22 Dec 2026; docs/decisions/header.md): the world path over the map as smooth arrows
--- (UI/Frame/MapPath.lua): Blizzard's docked nav bar clear over them, each arrow where its button is and lit as the
--- pointer is on it; a label of the place while the map isn't here; its colours the look's.
+-- path (rounds 44 and 71, 24 Dec 2026; docs/decisions/path.md): the world path over the map, cut in the header's stone
+-- (UI/Frame/MapPath.lua): Blizzard's docked nav bar clear over it, each step where its button is and lit as the
+-- pointer is on it, the place shown always; a label of the place while the map isn't here; its colours the look's.
 local TOL = 0.01
 
 local function docked(db)
@@ -25,7 +25,7 @@ local function steps(ns)
 				by[#by + 1] = { name = r }
 				out[#out + 1] = by[#by]
 			end
-			if file == "PathArrow" or file == "PathLine" or file == "FoldArrow" then
+			if file == "PathArrow" or file == "PathCut" or file == "FoldArrow" then
 				local b = T.box(ns, r, ns.F.mmPath)
 				b.file, b.tex = file, r
 				by.art = by.art or {}
@@ -35,7 +35,7 @@ local function steps(ns)
 	end
 	local lines = {}
 	for _, b in ipairs(by.art or {}) do
-		if b.file == "PathLine" then
+		if b.file == "PathCut" then
 			lines[#lines + 1] = b
 		end
 	end
@@ -45,13 +45,13 @@ local function steps(ns)
 	table.sort(out, function(a, b)
 		return a.name:GetLeft() < b.name:GetLeft()
 	end)
-	local P, from = ns.Layout.mm.path, -1
+	local P, from = ns.Layout.mm.path, -1 -- a step's pieces lie past the last one's point
 	for i, s in ipairs(out) do
 		s.text = s.name:GetText()
-		s.right = lines[i].x - P.line.x -- where its button ends
+		s.right = lines[i].x - P.groove.x -- where its button ends
 		s.fills, s.arrows = {}, {}
 		for _, b in ipairs(by.art) do
-			if b.file == "PathArrow" and b.x >= from - TOL and b.x + b.w <= s.right + P.past + TOL then
+			if b.file == "PathArrow" and b.x > from + P.past - P.notch + TOL and b.x + b.w <= s.right + P.past + TOL then
 				s.fills[#s.fills + 1] = b
 			elseif b.file == "FoldArrow" and b.x > from and b.x < s.right then
 				s.arrows[#s.arrows + 1] = b
@@ -69,11 +69,25 @@ local function rgb(...)
 	return ("%.3f,%.3f,%.3f"):format(...)
 end
 
-local function fill(s)
-	return rgb(s.fills[1].tex:GetVertexColor())
+-- A step's light: "none", else its colour and strength, the same in all its pieces.
+local function light(s)
+	local out
+	for _, f in ipairs(s.fills) do
+		local r, g, b, a = f.tex:GetVertexColor()
+		local one = a == 0 and "none" or rgb(r, g, b) .. (" at %.2f"):format(a)
+		T.eq(one, out or one, s.text .. ": one light")
+		out = one
+	end
+	return out
 end
 
-T.test("docked: an arrow where each of the game's buttons is; World red from the edge, the place shown gold", function()
+-- What it should be: the place shown's, a step's under the pointer.
+local function glow(ns, here, on)
+	local P, c = ns.Layout.mm.path.light, here and ns.C.pathHere or ns.C.white
+	return rgb(c[1], c[2], c[3]) .. (" at %.2f"):format(here and (on and P.hot or P.here) or P.on)
+end
+
+T.test("docked: a step where each of the game's buttons is, a groove after it; the place shown lit", function()
 	local ns, nav = docked()
 	local C, L = ns.C, ns.Layout
 	local P, k = L.mm.path, L.mm.crumb.scale
@@ -87,7 +101,7 @@ T.test("docked: an arrow where each of the game's buttons is; World red from the
 		local right = x + (b:GetWidth() + (b.xoffset or 0)) * k
 		T.near(s.right, right, TOL, s.text .. ": ends where its button does")
 		local first, last = s.fills[1], s.fills[#s.fills]
-		T.near(first.x, i == 1 and 0 or x, TOL, s.text .. ": from the band's edge, or its button's start")
+		T.near(first.x, i == 1 and 0 or x + P.past - P.notch + P.lip, TOL, s.text .. ": its light from the band's edge, or the groove")
 		T.near(last.x + last.w, right + P.past, TOL, s.text .. ": its point past that, as pictured")
 		for n = 2, #s.fills do
 			T.near(s.fills[n].x, s.fills[n - 1].x + s.fills[n - 1].w, TOL, s.text .. ": no gap in it")
@@ -100,38 +114,36 @@ T.test("docked: an arrow where each of the game's buttons is; World red from the
 	end
 	T.eq(#got[1].fills, 2, "World has no notch")
 	T.eq(#got[2].fills, 3)
-	T.eq(fill(got[1]), rgb(unpack(C.pathWorld)))
-	T.eq(fill(got[2]), rgb(unpack(C.pathStep)))
-	T.eq(fill(got[3]), rgb(unpack(C.pathHere)))
+	T.eq(light(got[1]) .. "/" .. light(got[2]), "none/none", "the stone alone")
+	T.eq(light(got[3]), glow(ns, true), "the place shown")
+	T.eq(rgb(got[3].name:GetTextColor()), rgb(unpack(C.pathHereName)))
+	T.eq(rgb(got[1].name:GetTextColor()), rgb(unpack(C.pathName)), "World as any step")
 	T.eq(#got[1].arrows + #got[2].arrows, 0, "no menu, no arrow")
 	T.eq(#got[3].arrows, 2, "a menu's arrow and its shade")
-	T.ok(ns.F.mmPath.book:IsShown(), "the map on the left: the book's shade on the red")
+	T.ok(ns.F.mmPath.book:IsShown(), "the map on the left: the book's shade on it")
 end)
 
 T.test("docked: the step under the pointer lights, its name white, or its menu's arrow; the place shown both, on its menu",
 	function()
 	local ns, nav = docked()
-	local C, lit = ns.C, ns.Layout.mm.path.lit
-	local function bright(c)
-		return rgb(math.min(1, c[1] * lit), math.min(1, c[2] * lit), math.min(1, c[3] * lit))
-	end
+	local C = ns.C
 	local mid, last = nav.navList[2], nav.navList[3]
 	WOW.mouseOver[mid], WOW.mouseOver[ns.F.mmPath] = true, true
 	WOW.NextFrame()
 	local got = steps(ns)
-	T.eq(fill(got[2]), bright(C.pathStep), "lit")
+	T.eq(light(got[2]), glow(ns, false, true), "lit")
 	T.eq(rgb(got[2].name:GetTextColor()), rgb(unpack(C.white)))
-	T.eq(fill(got[1]), rgb(unpack(C.pathWorld)), "that one alone")
+	T.eq(light(got[1]), "none", "that one alone")
 	WOW.mouseOver[mid], WOW.mouseOver[last] = nil, true
 	WOW.NextFrame()
 	got = steps(ns)
-	T.eq(fill(got[2]), rgb(unpack(C.pathStep)), "off it: as it was")
+	T.eq(light(got[2]), "none", "off it: as it was")
 	T.eq(rgb(got[2].name:GetTextColor()), rgb(unpack(C.pathName)))
-	T.eq(fill(got[3]), rgb(unpack(C.pathHere)), "where you are, off its menu: a click does nothing, so no light")
+	T.eq(light(got[3]), glow(ns, true), "where you are, off its menu: a click does nothing, so no more light")
 	WOW.mouseOver[last.MenuArrowButton] = true
 	WOW.NextFrame()
 	got = steps(ns)
-	T.eq(fill(got[3]), bright(C.pathHere), "its menu, though: lit")
+	T.eq(light(got[3]), glow(ns, true, true), "its menu, though: brighter")
 	T.eq(rgb(got[3].name:GetTextColor()), rgb(unpack(C.white)), "its name too: it opens the menu")
 	T.eq(rgb(got[3].arrows[2].tex:GetVertexColor()), rgb(unpack(C.pathArrowHot)))
 	T.eq(got[3].arrows[2].tex:GetRotation(), 0)
@@ -141,19 +153,20 @@ T.test("docked: the step under the pointer lights, its name white, or its menu's
 	WOW.NextFrame()
 	got = steps(ns)
 	T.near(got[3].arrows[2].tex:GetRotation(), math.pi, 1e-9, "its menu open: the arrow up")
-	T.eq(fill(got[3]), bright(C.pathHere), "and lit while it is")
+	T.eq(light(got[3]), glow(ns, true, true), "and brighter while it is")
+	T.eq(rgb(got[3].name:GetTextColor()), rgb(unpack(C.white)), "its name white while it is")
 	last.MenuArrowButton.open = false
 	WOW.NextFrame()
 	got = steps(ns)
 	T.eq(got[3].arrows[2].tex:GetRotation(), 0, "shut: down again")
-	T.eq(fill(got[3]), rgb(unpack(C.pathHere)))
+	T.eq(light(got[3]), glow(ns, true))
 	T.eq(rgb(got[3].name:GetTextColor()), rgb(unpack(C.pathHereName)))
 	nav.fill({ { "World" }, { "Kalimdor", true }, { "Azshara", true } })
 	mid = nav.navList[2]
 	WOW.mouseOver[mid.MenuArrowButton], WOW.mouseOver[ns.F.mmPath] = true, true
 	WOW.NextFrame()
 	got = steps(ns)
-	T.eq(fill(got[2]), bright(C.pathStep), "a step before, on its menu: lit")
+	T.eq(light(got[2]), glow(ns, false, true), "a step before, on its menu: lit")
 	T.eq(rgb(got[2].arrows[2].tex:GetVertexColor()), rgb(unpack(C.pathArrowHot)))
 	T.eq(rgb(got[2].name:GetTextColor()), rgb(unpack(C.pathName)), "its name not: that goes to the map")
 end)
@@ -169,16 +182,19 @@ T.test("docked: another map's path at once; one too long for the bar starts with
 	local got = steps(ns)
 	T.eq(#got, 3, "the two hidden ones gone")
 	T.eq(got[1].text, "...")
-	T.eq(fill(got[1]), rgb(unpack(ns.C.pathWorld)), "red, to the edge")
+	T.near(got[1].fills[1].x, 0, TOL, "to the edge")
+	T.eq(light(got[1]), "none")
 	T.eq(got[2].text, "Stranglethorn Vale")
-	T.eq(fill(got[2]), rgb(unpack(ns.C.pathStep)))
-	T.near(got[2].fills[1].x, got[1].right, TOL)
+	T.eq(light(got[2]), "none")
+	T.eq(light(got[3]), glow(ns, true), "the place shown, last")
 	nav.fill({ { "World" } })
 	w.mapID = 1414
 	WOW.NextFrame()
 	got = steps(ns)
 	T.eq(#got, 1, "the world map: World alone")
-	T.eq(fill(got[1]), rgb(unpack(ns.C.pathWorld)))
+	T.eq(light(got[1]), glow(ns, true), "the place shown, so lit")
+	T.eq(rgb(got[1].name:GetTextColor()), rgb(unpack(ns.C.pathHereName)))
+	T.near(got[1].fills[1].x, 0, TOL, "from the edge, as ever")
 end)
 
 T.test("no game map: the path to the quest's zone, a label; the map on the right: no book over it", function()
@@ -189,16 +205,16 @@ T.test("no game map: the path to the quest's zone, a label; the map on the right
 	local got = steps(ns)
 	T.eq(got[1].text, "World", "from World")
 	T.eq(got[#got].text, ns.F.mapCtx.zName, "to the zone")
-	T.eq(fill(got[#got]), rgb(unpack(ns.C.pathHere)))
+	T.eq(light(got[#got]), glow(ns, true))
 	for _, s in ipairs(got) do
 		T.eq(#s.arrows, 0, "nothing to open")
-		T.ok(T.box(ns, s.name, ns.F.mmPath).x + s.name:GetStringWidth() / ns.Layout.k < s.right, s.text .. " fits its arrow")
+		T.ok(T.box(ns, s.name, ns.F.mmPath).x + s.name:GetStringWidth() / ns.Layout.k < s.right, s.text .. " fits its step")
 	end
 	T.ok(not ns.F.mmPath:IsMouseEnabled(), "a label: no clicks")
 	ns.SetMapSide("left")
 	ns.ApplyMode()
 	T.eq(ns.F.mmPath.book:IsShown(), false)
-	T.near(steps(ns)[1].fills[1].x, 0, TOL, "red to the frame there too")
+	T.near(steps(ns)[1].fills[1].x, 0, TOL, "to the frame there too")
 end)
 
 T.test("opening, no path; released, the game's bar seen again and ours for the next opening", function()
@@ -244,11 +260,11 @@ T.test("a map the fight holds: its bar is seen while our window is shut, clear a
 	T.eq(nav:GetAlpha(), 1)
 end)
 
-T.test("a click on World's arrow, or on the one that lists the rest, ends where it is drawn to; as it was once let go",
+T.test("a click on World, or on the one that lists the rest, ends where it is drawn to; as it was once let go",
 	function()
 	local ns, nav = docked()
 	local P, k = ns.Layout.mm.path, ns.Layout.mm.crumb.scale
-	local function reach(b, s) -- how far past its arrow's drawn point the button takes the mouse
+	local function reach(b, s) -- how far past its step's drawn point the button takes the mouse
 		local _, cut = b:GetHitRectInsets()
 		return (b:GetWidth() - cut) * k - (s.right + P.past - T.box(ns, ns.F.mmCrumbSlot, ns.F.mmPath).x)
 	end
@@ -270,12 +286,12 @@ local function menuArea(ns, nav, i)
 	return { l = s.right + (x - w + l) * k, r = s.right + (x - r) * k, h = (h - t - b) * k, off = t - b }
 end
 
-T.test("a menu opens from all of the arrow of the place shown, from the end of the name on a step before it", function()
+T.test("a menu opens from all of the place shown, from the end of the name on a step before it", function()
 	local ns, nav, w = docked()
 	local P, k = ns.Layout.mm.path, ns.Layout.mm.crumb.scale
 	local function whole(i, why) -- from the step before's point to its own
 		local s, a = steps(ns)[i], menuArea(ns, nav, i)
-		T.near(a.l, s.fills[1].x + P.past, TOL, why .. ": from the point of the step before")
+		T.near(a.l, steps(ns)[i - 1].right + P.past, TOL, why .. ": from the point of the step before")
 		T.near(a.r, s.right + P.past, TOL, why .. ": to its own point")
 		T.near(a.h, ns.F.mmPath.h, TOL, why .. ": the band's height")
 		T.near(a.off, 0, TOL, why .. ": in its middle")
@@ -341,10 +357,9 @@ end)
 T.test("docked: '...' lit while its list is open; a menu's arrow comes and goes with it; no light under another window",
 	function()
 	local ns, nav = docked()
-	local C, lit = ns.C, ns.Layout.mm.path.lit
-	local function fillIs(s, c, on)
-		on = on and lit or 1
-		T.eq(fill(s), rgb(math.min(1, c[1] * on), math.min(1, c[2] * on), math.min(1, c[3] * on)), s.text)
+	local function lit(i, on)
+		local s = steps(ns)[i]
+		T.eq(light(s), on and glow(ns, false, true) or "none", s.text)
 	end
 	nav.fill({ { "World" }, { "Eastern Kingdoms", true }, { "Booty Bay" } })
 	WOW.Advance(0.6)
@@ -358,30 +373,31 @@ T.test("docked: '...' lit while its list is open; a menu's arrow comes and goes 
 		return false
 	end
 	WOW.NextFrame()
-	fillIs(steps(ns)[2], C.pathStep, false)
+	lit(2, false)
 	mid.IsMouseMotionFocus = nil
 	WOW.NextFrame()
-	fillIs(steps(ns)[2], C.pathStep, true)
+	lit(2, true)
 	WOW.mouseOver[mid] = nil
 	nav.fill({ { "World" }, { "Eastern Kingdoms" }, { "Booty Bay" } }, 1)
 	WOW.NextFrame()
-	fillIs(steps(ns)[1], C.pathWorld, false)
+	lit(1, false)
 	nav.overflowButton.open = true
 	WOW.NextFrame()
 	WOW.mouseOver[ns.F.mmPath] = nil -- down on its list
 	WOW.NextFrame()
-	fillIs(steps(ns)[1], C.pathWorld, true)
+	lit(1, true)
+	T.eq(rgb(steps(ns)[1].name:GetTextColor()), rgb(1, 1, 1), "a step before the place too")
 	nav.overflowButton.open = false
 	WOW.NextFrame()
-	fillIs(steps(ns)[1], C.pathWorld, false)
+	lit(1, false)
 end)
 
 T.test("a look's colours on the path at once", function()
 	local ns = docked()
 	ns.SetLook("slate")
 	local got = steps(ns)
-	T.eq(fill(got[1]), rgb(unpack(ns.C.pathWorld)))
-	T.eq(fill(got[2]), rgb(unpack(ns.C.pathStep)))
+	T.eq(light(got[3]), glow(ns, true))
 	T.eq(rgb(got[3].name:GetTextColor()), rgb(unpack(ns.C.pathHereName)))
-	T.ok(rgb(unpack(ns.C.pathStep)) ~= "0.290,0.208,0.141", "fixture: Slate's own")
+	T.ok(rgb(unpack(ns.C.pathHere)) ~= "0.894,0.722,0.408", "fixture: Slate's own")
+	T.eq(rgb(unpack(ns.C.pathHere)), rgb(unpack(ns.C.hereEdge)), "the same light as the list header's lit boxes")
 end)

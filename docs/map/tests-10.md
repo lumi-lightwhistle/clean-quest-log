@@ -43,7 +43,7 @@ textures (the textures round, docs/decisions/panel-texture.md): what each part o
 - L539 the page's paper goes under the gold line at both sides
 - L552 the reward choice box: 100% is exactly as it was, 0% nothing, more is stronger and never past whole
 
-### tests/test_theme.lua (463 lines, 10 tests)
+### tests/test_theme.lua (471 lines, 10 tests)
 theme: the window's frame and its XP bar. The painted Default theme (Full / Trimmed, T1) went at the user's word (13 Dec 2026): an old save's theme fields are
   dropped and Classic is drawn; the XP bar FINAL rebuilt to fill the footer's section (the channel the whole section, the fill flush to its...
 - L27 an old save's painted theme is dropped: Classic's frame, the NineSlice, the inlaid bar
@@ -55,7 +55,7 @@ theme: the window's frame and its XP bar. The painted Default theme (Full / Trim
 - L303 square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)
 - L328 the bar live: ready to level turns it green; the hand-in and level-up clear it
 - L385 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
-- L428 the list's header: one centre line for every item, the fold button under the close box
+- L436 the list's header: one centre line for every item, the fold button under the close box
 
 ### tests/test_turnin.lua (283 lines, 13 tests)
 turnin: the turn-in in the objective's words (round 42, the user's "In the words", 21 Dec 2026) from Questie: the NPC's name in the objective is the link, else
