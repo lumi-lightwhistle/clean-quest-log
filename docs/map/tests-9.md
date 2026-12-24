@@ -109,16 +109,19 @@ theme: the window's frame and its XP bar. The painted Default theme (Full / Trim
 - L402 the ring over the list's header: the book cut to the hole, Classic's corner and gild lifted
 - L445 the list's header: one centre line for every item, the fold button under the close box
 
-### tests/test_turnin.lua (233 lines, 10 tests)
+### tests/test_turnin.lua (292 lines, 13 tests)
 turnin: the turn-in in the objective's words (round 42, the user's "In the words", 21 Dec 2026) from Questie: the NPC's name in the objective is the link, else
-  "Turn in to <name>." follows it (or is the objective); the link laid where the words put it (button, underline), never broken; Questie...
-- L103 the turn-in in the objective's words (6184): the NPC's name the link, blue, the map icon after it
-- L117 the turn-in in the words after goals, no chain (92069): Ogtinc the link
-- L127 where the words name the turn-in: the whole name, any case; else it follows, or is, the objective
-- L142 a turn-in the words don't name follows them, its name never broken across lines
-- L158 no objective: "Turn in to <name>." is the paragraph
-- L167 a quest turned in at an object: the object's name and place, through either data path
-- L182 an NPC turn-in wins over an object; an NPC the database doesn't know falls back to the object
-- L198 Questie's module without GetObject: an object turn-in has no place, never the NPC with that ID
-- L212 no Questie: no turn-in link, no chain header, the drawer's gate shut
-- L222 Questie not ready: nothing from it, then one re-render when it becomes ready
+  "Turn in to <name>." has a line of its own under it (or is the objective); the link laid where the words put it (button, underline),...
+- L105 the turn-in in the objective's words (6184): the NPC's name the link, blue, the map icon after it
+- L119 the turn-in in the words after goals, no chain (92069): Ogtinc the link
+- L129 where the words name the turn-in: the whole name, any case; else a line under, or is, the objective
+- L144 a turn-in the words don't name: a line of its own under them, a paragraph's gap down, from the left edge
+- L168 the name whole on one line, however long
+- L184 a name that doesn't fit beside its words takes the word before it along: never alone on a line
+- L206 even lines: no more than filling gives, the name never alone, a short last line helped
+- L217 no objective: "Turn in to <name>." is the paragraph
+- L226 a quest turned in at an object: the object's name and place, through either data path
+- L241 an NPC turn-in wins over an object; an NPC the database doesn't know falls back to the object
+- L257 Questie's module without GetObject: an object turn-in has no place, never the NPC with that ID
+- L271 no Questie: no turn-in link, no chain header, the drawer's gate shut
+- L281 Questie not ready: nothing from it, then one re-render when it becomes ready

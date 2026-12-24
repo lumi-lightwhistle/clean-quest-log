@@ -1,6 +1,6 @@
 -- turnin: the turn-in in the objective's words (round 42, the user's "In the words", 21 Dec 2026) from Questie: the
--- NPC's name in the objective is the link, else "Turn in to <name>." follows it (or is the objective); the link laid
--- where the words put it (button, underline), never broken; Questie missing or not ready (no link, no chain, the
+-- NPC's name in the objective is the link, else "Turn in to <name>." has a line of its own under it (or is the objective);
+-- the link laid where the words put it (button, underline), never broken, never alone on a line (round 65); Questie missing or not ready (no link, no chain, the
 -- drawer's gate shut) until it becomes ready, which re-renders once; an object turn-in (the first NPC, else the first
 -- object) through either data path.
 local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
@@ -47,15 +47,17 @@ local function blocks(ns)
 	return out
 end
 
--- What the page reads: the objective's strings in order, without colours, line breaks or the icon's room (spaces).
+-- What the page reads: the objective's strings in order, then the turn-in's own line after a "/", without colours, line
+-- breaks or the icon's room (spaces).
 local function plain(t)
 	return (t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\n", " "):gsub("  +", " "):gsub(" ([%.,;:!?])", "%1"))
 end
 
 local function read(ns)
 	local P = ns.F.pageBlocks
+	local own = P.turnin:IsShown() and " / " .. plain(P.turnin:GetText()) or ""
 	if not P.cap:IsShown() then
-		return plain(P.objective:GetText())
+		return plain(P.objective:GetText()) .. own
 	end
 	local t = P.cap:GetText() .. P.capLines[1]:GetText()
 	for _, fs in ipairs({ P.capLines[2], P.capRest }) do
@@ -63,7 +65,7 @@ local function read(ns)
 			t = t .. " " .. fs:GetText()
 		end
 	end
-	return (plain(t):gsub("^(%S) ", "%1"))
+	return (plain(t):gsub("^(%S) ", "%1")) .. own
 end
 
 -- The link's button over its name: where the stub's words put it (7 units a character), on its line.
@@ -124,7 +126,7 @@ T.test("the turn-in in the words after goals, no chain (92069): Ogtinc the link"
 	placed(ns)
 end)
 
-T.test("where the words name the turn-in: the whole name, any case; else it follows, or is, the objective", function()
+T.test("where the words name the turn-in: the whole name, any case; else a line under, or is, the objective", function()
 	local W = T.Load().Logic.TurninWords
 	local function w(o, n)
 		return table.concat({ W(o, n) }, "|")
@@ -132,27 +134,84 @@ T.test("where the words name the turn-in: the whole name, any case; else it foll
 	T.eq(w("Speak with Flint Shadowmore.", "Flint Shadowmore"), "Speak with |Flint Shadowmore|.")
 	T.eq(w("Return to MAGISTRATE solomon in Lakeshire.", "Magistrate Solomon"), "Return to |MAGISTRATE solomon| in Lakeshire.")
 	T.eq(w("Find Flintlock, then Flint.", "Flint"), "Find Flintlock, then |Flint|.", "whole words only")
-	T.eq(w("Bring 8 pelts.", "Flint"), "Bring 8 pelts. Turn in to |Flint|.")
-	T.eq(w("Bring 8 pelts", "Flint"), "Bring 8 pelts. Turn in to |Flint|.", "a full stop of its own")
-	T.eq(w("Hurry!  ", "Flint"), "Hurry! Turn in to |Flint|.")
+	T.eq(w("Bring 8 pelts.", "Flint"), "Turn in to |Flint|.|Bring 8 pelts.")
+	T.eq(w("Bring 8 pelts", "Flint"), "Turn in to |Flint|.|Bring 8 pelts.", "a full stop of its own")
+	T.eq(w("Hurry!  ", "Flint"), "Turn in to |Flint|.|Hurry!")
 	T.eq(w("", "Flint"), "Turn in to |Flint|.")
 	T.eq(w(nil, "Flint"), "Turn in to |Flint|.")
 end)
 
-T.test("a turn-in the words don't name follows them, its name never broken across lines", function()
-	local long = "Flint Shadowmore the Exceedingly Long-Named Contact of the Stormwind Intelligence"
+T.test("a turn-in the words don't name: a line of its own under them, a paragraph's gap down, from the left edge", function()
+	for _, cap in ipairs({ true, false }) do
+		local ns = open(6184, { prep = function(F)
+			F.npcs[12425].name = "Rhylin Stonethorn"
+		end })
+		ns.SetIdea("dropcap", cap)
+		local P, L, lh = ns.F.pageBlocks, ns.Layout, ns.Type.adv.reading
+		T.eq(P.cap:IsShown(), cap)
+		T.eq(read(ns), WOW.quests[6184].obj .. " / Turn in to Rhylin Stonethorn.")
+		local b = blocks(ns).objective
+		local words = cap and 2 + P.capRest:GetNumLines() or P.objective:GetNumLines()
+		T.near(b.h, words * lh + L.block.para.mb + lh, TOL, "the words' lines, the gap, one line")
+		local wt = select(2, WOW.AbsRect(ns.F.pageContent))
+		local l, t = WOW.AbsRect(P.turnin)
+		T.near(wt - t, b.top + b.h - lh + (lh - ns.Type.reading) / 2, TOL, "its line the block's last")
+		T.near(l, (WOW.AbsRect(P.title)), TOL, "from the page's left edge")
+		T.eq(P.metaBtn.fs, P.turnin, "the link on it")
+		T.eq(placed(ns), 1)
+		WOW.quests[6184].obj = "Speak with Rhylin Stonethorn."
+		ns.RenderPage(true)
+		T.eq(P.turnin:IsShown(), false, "none where the words name them")
+	end
+end)
+
+T.test("the name whole on one line, however long", function()
+	local long = "Flint Shadowmore the Contact of the Stormwind Intelligence"
 	local ns = open(6184, { prep = function(F)
 		F.npcs[12425].name = long
+		WOW.quests[6184].obj = "Travel to Chillwind Camp and meet up with your contact, " .. long .. ", there."
 	end })
 	local P = ns.F.pageBlocks
-	T.eq(read(ns), WOW.quests[6184].obj .. " Turn in to " .. long .. ".")
+	T.eq(read(ns), WOW.quests[6184].obj)
 	local whole
 	for line in (P.metaBtn.raw:gsub("\1", ""):gsub("  +", " ") .. "\n"):gmatch("(.-)\n") do
 		whole = whole or line:find(long, 1, true)
 	end
 	T.ok(whole, "the name on one line")
-	T.ok(P.metaBtn:IsShown(), "the link")
 	placed(ns)
+end)
+
+T.test("a name that doesn't fit beside its words takes the word before it along: never alone on a line", function()
+	local ns = open(6184, { prep = function()
+		WOW.quests[6184].obj = "Take every last one of the sealed letters to Flint Shadowmore."
+	end })
+	local P = ns.F.pageBlocks
+	for _, cap in ipairs({ true, false }) do
+		ns.SetIdea("dropcap", cap)
+		T.eq(read(ns), WOW.quests[6184].obj)
+		T.ok(P.metaBtn.raw:find("%S \1Flint Shadowmore"), "words before it on its line")
+		T.eq(placed(ns), cap and 1 or 2, "the second line")
+	end
+end)
+
+-- Logic.EvenLines on words given by their widths, a space 1 wide.
+local function even(widths, at, w2, n1, w1)
+	local ends = { [0] = -1 }
+	for i, w in ipairs(widths) do
+		ends[i] = ends[i - 1] + 1 + w
+	end
+	return table.concat(T.Load().Logic.EvenLines(ends, 1, n1 or 0, w1 or w2, w2, at), " ")
+end
+
+T.test("even lines: no more than filling gives, the name never alone, a short last line helped", function()
+	T.eq(even({ 3 }, 1, 10), "1", "the name is all there is")
+	T.eq(even({ 3, 3 }, 2, 10), "2", "all on one line")
+	T.eq(even({ 3, 2, 8 }, 3, 10), "2 3", "alone where nothing goes with it")
+	T.eq(even({ 3, 3, 1, 8 }, 4, 10), "2 4", "its \"to\" comes along")
+	T.eq(even({ 4, 4, 4, 2 }, 1, 14), "2 4", "a last word not left behind")
+	T.eq(even({ 4, 4, 4, 4, 4, 4 }, 1, 14), "3 6", "full lines stay full")
+	T.eq(even({ 4, 4, 4, 4, 4 }, 1, 14, 2, 9), "2 4 5", "less room beside the letter")
+	T.eq(even({ 12, 3, 12 }, 2, 10), "1 2 3", "a word wider than the line has one of its own")
 end)
 
 T.test("no objective: \"Turn in to <name>.\" is the paragraph", function()
@@ -172,7 +231,7 @@ T.test("a quest turned in at an object: the object's name and place, through eit
 		local ns = T.Load({ cdb = { selected = 6184 } })
 		ns.Show()
 		local P = ns.F.pageBlocks
-		T.eq(read(ns), WOW.quests[6184].obj .. " Turn in to Spectral Lockbox.", api)
+		T.eq(read(ns), WOW.quests[6184].obj .. " / Turn in to Spectral Lockbox.", api)
 		T.eq(P.metaBtn.turnin.zone, F.zones[8], api)
 		T.eq(P.metaBtn.at, "33.3, 66.2", api)
 		T.ok(P.metaBtn:IsShown(), api .. ": the link")

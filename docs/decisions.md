@@ -19,7 +19,7 @@ The files in `docs/decisions/`, their sections under their old titles, word for 
 - `zone-first.md`: your zone first (rounds 41, 47, 53): order, card, button, settings.
 - `party.md`: the party pill on the list's quest rows and the chain's steps.
 - `page.md`: the quest page: title, type, goals, dividers, the button strip; `page-head.md`.
-- `page-links.md`: the page's turn-in, in the objective's words.
+- `page-links.md`: the page's turn-in: in the words, or its own line.
 - `page-rewards.md`: the page's rewards: medallions, slots, the pinned block; `medallions.md`.
 - `xp-bar.md`: the XP bar and its tooltip.
 - `readme.md`: the add-on's page (README, CurseForge): pictures, words, the wipes; its icon.

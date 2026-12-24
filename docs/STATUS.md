@@ -39,5 +39,5 @@ Hand-over: 3 KB, lines of 160 at most. 23 Dec.
 - 52 (`map-light.md`), 53 (`zone-first.md`, `list-left.md`), 54 (`list-sort.md`), 55 (`zone-headings.md`),
   49 and 59 (`chain-panel.md`, `party.md`; 49's last polish unchecked), 58 (`list-hover.md`), 56 (`open-zone.md`; new goldens; its padding still open): in game,
   committed.
-- 60 (`header.md`), 61 (`page-head.md`), 62 (`list-hover.md`), 63 (`medallions.md`), links (`chat-links.md`): committed, in game.
+- 60 (`header.md`), 61 (`page-head.md`), 62 (`list-hover.md`), 63 (`medallions.md`), 65 (`page-links.md`), links (`chat-links.md`): committed, in game.
 - The user's review of Map mode. Push when asked.

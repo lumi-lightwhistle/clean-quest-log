@@ -157,6 +157,11 @@ local function measure(text)
 end
 K.Measure = measure
 
+-- A space's width.
+function K.Space()
+	return measure("x x") - measure("xx")
+end
+
 -- The words from words[i] that fit `width` on one line (at least one), after `lead`; returns the line, next index.
 local function fillLine(words, i, width, lead)
 	local line, n = lead, 0
@@ -174,9 +179,9 @@ end
 -- A paragraph with a link in its words (the turn-in in the words, round 42, 21 Dec 2026)
 ----------------------------------------
 -- The game wraps a string where it likes and tells nowhere where a word landed, so a paragraph holding a link is laid
--- here line by line, measured as the drop cap's lines are. K.LinkWords makes its words: `words` measured, `show` drawn
--- (the link's colour a "\1" in it, K.LinkText), the link the words[at] token, never broken: `pre` and `post` the
--- letters stuck to it (a quote, "'s", a full stop).
+-- here line by line, the breaks chosen together (Logic.EvenLines, round 65). K.LinkWords makes its words: `words` measured,
+-- `show` drawn (the link's colour a "\1" in it, K.LinkText), the link the words[at] token, never broken: `pre` and `post`
+-- the letters stuck to it (a quote, "'s", a full stop).
 function K.LinkWords(before, name, after, tail)
 	local words = {}
 	for w in before:gmatch("%S+") do
@@ -205,17 +210,20 @@ local SLACK = 1
 -- lines (drawn) and where the link's name starts: its line and x.
 local function layLines(link, n1, w1, w2, lead)
 	local words, show, at = link.words, link.show, link.at
+	local sp = K.Space()
+	local ends = { [0] = -sp }
+	for i = 1, #words do
+		ends[i] = measure(lead .. table.concat(words, " ", 1, i))
+	end
 	local lines, i, hit = {}, 1, nil
-	while i <= #words do
-		local n = #lines + 1
+	for n, j in ipairs(ns.Logic.EvenLines(ends, sp, n1, w1, w2, at)) do
 		local ld = n == 1 and lead or ""
-		local _, j = fillLine(words, i, n <= n1 and w1 or w2, ld)
-		if at >= i and at < j then
+		if at >= i and at <= j then
 			local head = ld .. table.concat(words, " ", i, at - 1) .. (at > i and " " or "")
 			hit = { line = n, x = measure(head .. link.pre) }
 		end
-		lines[n] = ld .. table.concat(show, " ", i, j - 1)
-		i = j
+		lines[n] = ld .. table.concat(show, " ", i, j)
+		i = j + 1
 	end
 	return lines, hit
 end

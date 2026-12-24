@@ -122,8 +122,9 @@ end
 -- The turn-in in the objective's words (round 42, the user's pick "In the words", 21 Dec 2026)
 ----------------------------------------
 -- Where the objective names the turn-in (the whole name, as words, in any case) that name is the link; else
--- "Turn in to <name>." follows the objective (with a full stop of its own when it has none), or is the objective when
--- the quest has none. Returns the text before the link, the link (as written), the text after.
+-- "Turn in to <name>." stands on a line of its own under the objective (round 65), or is the objective when the quest has
+-- none. Returns the text before the link, the link (as written), the text after, and the objective over that line (with a
+-- full stop when it has none) where the line is ours.
 function Logic.TurninWords(obj, name)
 	obj = ((obj or ""):gsub("^%s+", ""):gsub("%s+$", ""))
 	if obj ~= "" then
@@ -138,9 +139,48 @@ function Logic.TurninWords(obj, name)
 			end
 			i = s + 1
 		end
-		return obj .. (obj:match("[%.!?]$") and "" or ".") .. " Turn in to ", name, "."
+		return "Turn in to ", name, ".", obj .. (obj:match("[%.!?]$") and "" or ".")
 	end
 	return "Turn in to ", name, "."
+end
+
+-- Where the lines of a paragraph holding the link end (round 65, the user: a name alone on its line "look[s] like CSS
+-- breakage"): never more lines than filling each would give, and of those the evenest. ends[i]: how far word i reaches with
+-- all on one line (ends[0]: a space, `sp`, before it); the first n1 lines have w1 of room, the rest w2; `at`: the link, one
+-- word. A line costs its free share squared; the last only when under `short` of its room; the link alone on a line the
+-- most, a line that starts with it a little (its "to" comes along). Returns each line's last word.
+local EVEN = { short = 1 / 3, last = 0.5, alone = 1, first = 0.06 }
+function Logic.EvenLines(ends, sp, n1, w1, w2, at)
+	local N, n, cost, from = #ends, 0, { [0] = 0 }, {}
+	repeat
+		n = n + 1
+		local room, now, by = n <= n1 and w1 or w2, {}, {}
+		for i = n - 1, N - 1 do -- the words up to i on the lines before
+			for j = i + 1, cost[i] and N or 0 do
+				local len = ends[j] - ends[i] - sp
+				if len > room and j > i + 1 then
+					break
+				end
+				local c = cost[i] + (j < N and max(0, 1 - len / room) ^ 2
+					or EVEN.last * max(0, 1 - len / (room * EVEN.short)) ^ 2)
+				if i == at - 1 and i > 0 then
+					c = c + EVEN.first
+				end
+				if i == at - 1 and j == at and N > 1 then
+					c = c + EVEN.alone
+				end
+				if not now[j] or c < now[j] then
+					now[j], by[j] = c, i
+				end
+			end
+		end
+		cost, from[n] = now, by
+	until cost[N]
+	local out = {}
+	for k = n, 1, -1 do
+		out[k], N = N, from[k][N]
+	end
+	return out
 end
 
 ----------------------------------------

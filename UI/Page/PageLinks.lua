@@ -16,9 +16,10 @@ local U = ns.U
 ----------------------------------------
 -- The turn-in in the words (round 42, the user's pick "In the words", 21 Dec 2026; docs/decisions/page-links.md): where the
 -- objective names the turn-in (Logic.TurninWords) the name is the link, in blue (C.turnin), underlined faintly, the map
--- icon after it; else "Turn in to <name>." follows the objective, or is the objective when the quest has none. Laid
--- line by line (K.LinkWords, PageInk.lua) so its place is known: a button (B.metaBtn) over the name and icon, its `line`
--- under the name, its `icon` in the room the spaces after the name keep for it. Under the pointer the name turns
+-- icon after it; else "Turn in to <name>." has a line of its own under the objective (B.turnin; round 65, the user's pick),
+-- or is the objective when the quest has none. Laid line by line (K.LinkWords, PageInk.lua) so its place is known: a
+-- button (B.metaBtn) over the name and icon, its `line` under the name, its `icon` in the room the spaces after the name
+-- keep for it. Under the pointer the name turns
 -- C.turninHot, its underline full, the icon lit (`lit`, its copy added on top), and the person lights up on the docked
 -- map, or shows on the small one (ns.MapLight.Peek, UI/Frame/MapLight.lua); with neither, the tooltip says the NPC, where
 -- (zone and coordinates) and what a click does. A click takes the map there (ns.PickTurnin); while they are lit on it
@@ -133,6 +134,7 @@ end
 function K.HideLinks(B)
 	hideLink(B.metaBtn)
 	hideLink(B.giverBtn)
+	B.turnin:Hide()
 end
 
 -- The page drawn: the link the pointer was on, still there, drawn afresh with its place on the map; else left. A clicked
@@ -153,6 +155,7 @@ function K.BuildTurnin(B, content)
 	B.metaIconPath = questie and K.MAP_ICON or (ns.MEDIA .. "ChainLink")
 	B.metaBtn = makeLink(content, B.metaIconPath, "Turn in to")
 	B.metaLine, B.metaIcon, B.metaLit = B.metaBtn.line, B.metaBtn.icon, B.metaBtn.lit
+	B.turnin = K.Para(content, P.body, C.ink)
 	B.giver = K.Para(content, P.body, C.ink)
 	B.giverBtn = makeLink(content, B.metaIconPath, "Given by")
 	K.HideLinks(B)
@@ -166,7 +169,7 @@ end
 ----------------------------------------
 -- The room after a name for its icon: that many spaces, and their width.
 local function iconRoom()
-	local sp = K.Measure("x x") - K.Measure("xx") -- a space
+	local sp = K.Space()
 	local n = math.max(1, math.ceil((L.meta.icon + 2 * L.meta.gap) / sp))
 	return (" "):rep(n), n * sp
 end
@@ -197,14 +200,18 @@ local function placeLink(ctx, btn, t, name, at, room)
 	tint(btn, false)
 end
 
--- The objective holding the turn-in (ctx.turnin) in `fs` at `top`, with the drop cap when it is free; its height.
+-- The objective holding the turn-in (ctx.turnin) in `fs` at `top`, with the drop cap when it is free; its height. A
+-- sentence of ours goes under it, as far as the story's paragraphs are apart.
 function K.PlaceTurninPara(ctx, fs, top)
 	local x0, W, t = ctx.x0, ctx.W, ctx.turnin
-	local before, name, after = ns.Logic.TurninWords(ctx.e.obj, t.name or "?")
+	local before, name, after, above = ns.Logic.TurninWords(ctx.e.obj, t.name or "?")
 	local tail, room = iconRoom()
 	local link = K.LinkWords(before, name, after, tail) -- the icon's room, kept by the words
-	local h, at
-	if ctx.capFree then
+	local over, h, at = 0, nil, nil
+	if above then
+		over = K.FirstPara(ctx, fs, top, above) + L.block.para.mb
+		fs = ctx.B.turnin
+	elseif ctx.capFree then
 		ctx.capFree = false
 		h, at = K.PlaceDropCap(P.body, x0, top, W, nil, link)
 		if h then
@@ -212,10 +219,10 @@ function K.PlaceTurninPara(ctx, fs, top)
 		end
 	end
 	if not h then
-		h, at = K.PlaceLinkPara(fs, P.body, x0, top, W, link)
+		h, at = K.PlaceLinkPara(fs, P.body, x0, top + over, W, link)
 	end
 	placeLink(ctx, ctx.B.metaBtn, t, name, at, room)
-	return h
+	return over + h
 end
 
 -- Who gives a chain step: their name the link, then where ("Tinkee Steamboil, Burning Steppes").
