@@ -33,7 +33,7 @@ Map mode's boxes in layout units, and L.SetMapLayout, which lays the window's bo
 - **Map mode's quest chain box (UI/Frame/MapChain.lua)** L128: L.MapChainBox L132, L.PlaceMapChain L145, L.SetMapLayout L157 (inner: widths L168), L.SetSwap
   L193, L.MapHideBox L204
 
-## Core/Layout/MapLooks.lua (103 lines)
+## Core/Layout/MapLooks.lua (109 lines)
 the parts over Map mode's map in layout units: the world path, the marks, the light and Swap's motion (MM4). Part of ns.Layout, after Core/Layout/MapMode.lua
   (L.mm); split off to keep each layout file under the size lint (CO4).
 - **The world path over the map, cut in the band's stone (UI/Frame/MapPath.lua; rounds 44 and 71,...** L11

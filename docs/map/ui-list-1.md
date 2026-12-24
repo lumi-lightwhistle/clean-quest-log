@@ -100,13 +100,13 @@ F: openBeds, listFall
 - **The list's** L232: K.OpenDrawn L235, layOut L243, fill L260, K.PlaceBeds L293
 - **Under the last row** L327: rowsEnd L331, K.PlaceArt L340, K.PlaceFall L346, ns.RenderOpenZones L375, ns.RenderListArt L382
 
-## UI/List/ListHere.lua (271 lines)
+## UI/List/ListHere.lua (281 lines)
 your zone first (rounds 41 and 47; the user's picks of 21-22 Dec 2026, decisions/zone-first.md): the player's place as the game names it (never the docked
   map's), your zone's block on its card, held at the list's top while the rest scrolls under it or scrolling with it, and the list drawn again...
 F: listHeld, hereFlow, hereSwitch
 - **The player's place** L16: read L20, mapZone L27, ns.HereNames L47, ns.Here L53, placeKey L63, moved L82
-- **The held panel** L99: inset L102, build L108, K.Hold L133, ns.HeldH L155, K.PlaceCard L160, K.DrawHeld L182
-- **The list header's button** L226: paintSwitch L230, switchTip L238, ns.BuildHereSwitch L244, ns.PaintHereSwitch L267
+- **The held panel** L99: inset L102, build L108, K.Hold L137, ns.HeldH L159, K.PlaceCard L164, K.DrawHeld L186, ns.ShiftHeld L231
+- **The list header's button** L236: paintSwitch L240, switchTip L248, ns.BuildHereSwitch L254, ns.PaintHereSwitch L277
 
 ## UI/List/ListSort.lua (66 lines)
 the list header's sort button (round 54, 23 Dec 2026, docs/decisions/list-sort.md), between your zone's pin and the fold button: a click opens the panel to sort

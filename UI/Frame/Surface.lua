@@ -153,6 +153,20 @@ function ns.ShowSurface(s, on)
 	end
 end
 
+-- Its textures on another frame, where they lie: the list's slate on its own while Swap moves (UI/Frame/SwapGlide.lua).
+function ns.MoveSurface(s, on)
+	s.on = on
+	for _, key in ipairs(s.keys) do
+		s[key]:SetParent(on)
+	end
+end
+
+-- How many whole pictures lie on each other in it: the colour, the stone as strong as picked, the black over it.
+function ns.SurfaceDepth(s)
+	local p = s.pick or picks(s.panel)
+	return 2 - math.min(1, p.light) + (s.tile and not s.tile.off and p.strong / 100 or 0)
+end
+
 -- An upright metal edge `w` units wide down a panel's side (C.edgeTop to edgeMid to edgeFoot), as two textures.
 function ns.MetalEdge(on, layer, sub)
 	local e = { on:CreateTexture(nil, layer, nil, sub), on:CreateTexture(nil, layer, nil, sub) }

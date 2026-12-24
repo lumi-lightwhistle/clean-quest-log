@@ -50,7 +50,7 @@ suite has a draw-order test, `chainrows` the drawer rows'; add one for a new pan
   page squeeze at 0.9, 15 Dec: the text, the pinned medallions and Blizzard's pinned rewards block all kept size and
   place). On a frame that clips, it hides the icons inside while it plays. Text scaled any other way steps and wobbles
   (it is redrawn at whole pixel sizes), so presses keep the text still: squeeze art, darken, sink 1 unit.
-- No `TextureCoordTranslation` animation; `C_AddOnProfiler` exists (14 Dec; decisions.md "The cleanup").
+- No `TextureCoordTranslation` animation; `C_AddOnProfiler` exists (14 Dec).
 - `MAX_WATCHABLE_QUESTS` is nil: use `Constants.QuestWatchConsts.MAX_QUEST_WATCHES` (12 Dec).
 - No letter spacing in FontStrings, no italic Friz, no "→" in the fonts (a box) (12-13 Dec).
 - Short slanted `CreateLine` lines draw as specks or not at all: use Textures (`Logic.Stripe`, in git history).
@@ -60,15 +60,15 @@ suite has a draw-order test, `chainrows` the drawer rows'; add one for a new pan
 - `FontString:SetTextColor` undoes `SetAlpha`; a texture's `SetAlpha` replaces `SetVertexColor`'s alpha (22 Dec).
 - `SetAtlas` keeps an earlier `SetTexCoord`: reset it first (23 Dec).
 - A clear `SetCursor` texture shows as a black box; `UI_RESIZE_CURSOR` has no left-right twin; Edit Mode never
-  changes the cursor (13 Dec; decisions.md "Pane sizes and long titles", "Non-goals").
-- Text snaps to whole screen pixels, textures don't: move text and its icons by whole pixels (`ns.XPPixel`) (15 Dec;
-  decisions.md "The rewards pinned").
+  changes the cursor (13 Dec).
+- Text snaps to whole screen pixels, textures don't: move text and its icons by whole pixels (`ns.XPPixel`) (15 Dec).
+- `Frame:SetAlphaGradient`: none inside another (not drawn at first); a clip inside it isn't faded
+  (24 Dec). Never `SetIsFrameBuffer`: it left false colours all over.
 - A Translation animation on a frame that clips does nothing; a frame shown while its parent's Scale plays draws as a
   small square: show it first (15 Dec; `SwapPress.lua`).
-- Blizzard's frame art is in CASC, not loose files: use its atlases (probe first); ship none (14 Dec; decisions.md
-  "MM3 built").
+- Blizzard's frame art is in CASC, not loose files: use its atlases (probe first); ship none (14 Dec).
 - No reduce-motion CVar; Blizzard's log swaps list and quest at once and plays sound 856 on a row and on Back
-  (15 Dec; decisions.md "Swap's open and back").
+  (15 Dec).
 - Non-power-of-two TGAs draw (the 48 x 48 beads, 13 Dec); REPEAT-wrapped ones stay power of two.
 - **A quest's choose-one items can be missing after a /reload** (22 Dec; `Data/Details.lua`), in Blizzard's log too.
   The client lists them as the interface loads, without the items it holds no data for:

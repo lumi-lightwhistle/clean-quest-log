@@ -37,11 +37,11 @@ F: searchBtn, search, searchWell
 - **Building (from ns.BuildToolbar's list header)** L233: icon L235, buildButton L242 (inner: look L247), words L262, fieldText L270, fieldClear L293 (inner:
   look L300), buildField L318, ns.BuildSearch L339
 
-## UI/Header/Toolbar.lua (234 lines)
+## UI/Header/Toolbar.lua (245 lines)
 the list's header and the header component (ns.Header; Map mode's band over the map uses it too). The list's: the search glass, All and Ready (Ready: quests
   ready to turn in), your zone's pin, the sort button, the fold button. The cog (ns.BuildCog, UI/Header/TitleBar.lua) is built here too,...
 F: listTabs, all, ready, fold, listHead, listCtl, headTopLine, searchX
 - **The header component** L15: width L17, header L22, ns.Header (= header) L45, at L48, ns.HeadAt (= at) L51
 - **All and Ready** L54: tabLook L58, tab L69, setTab L86, buildTabs L100
 - **Building** L127: foldTip L132, foldLook L136, buildFold L142, buildListHead L160, buildTopLine L178, ns.BuildToolbar L188
-- **Rendering** L196: ns.ListHeadFold L200, ns.RenderToolbar L210
+- **Rendering** L196: ns.ListHeadFold L200, ns.ShiftListCtl L209, ns.RenderToolbar L221

@@ -97,7 +97,13 @@ L.mm.ask = { title = 17, help = 12, gap = 10, card = { w = 300, h = 190 }, cardG
 	icons = { { 60.4, 16.74 }, { 61.59, 18.14 }, { 62.63, 19.67 }, { 63.32, 16.82 }, { 64.87, 16.75 }, { 65.65, 14.68 },
 		{ 66.22, 17.32 }, { 67.66, 16.62 }, { 67.74, 13.77 }, { 68.78, 15.15 }, { 69.05, 17.64 } } }
 
--- Swap's open and back (UI/Frame/SwapMotion.lua, SwapPress.lua; the user's picks, 15 Dec 2026): seconds, units, shares
--- of the time (`seam`: of progress); squeezes `row`, `page` (a pressed row's light: L.rowLight, Core/Layout/List.lua).
-L.mm.swapMotion = { open = 0.2, back = 0.8, dist = 30, turnMin = 0.35, seam = 0.35, sink = 1,
-	row = 0.97, page = 0.985, press = 0.09, holdFor = 600, give = 0.15, settle = 0.1 }
+-- Swap's open and back (UI/Frame/SwapMotion.lua, SwapPress.lua; the user's picks, 15 and 24 Dec 2026): seconds, units; squeezes
+-- `row`, `page` (a pressed row's light: L.rowLight, Core/Layout/List.lua). `fade`: back, a share of its open; `seam`, of its way.
+-- One glide (`slide`; UI/Frame/SwapGlide.lua): `kick`, the speed it starts at (1: an even pace); a turn
+-- takes `turn` of the time at least; `first`, the most the click's own work moves it; the rest shares of the way: the rows'
+-- writing `gone`, the page's coming `from`, `over`, the chain's panel alike. `lift`: the list this many levels over the page
+-- meanwhile (over its wash, under the window's border).
+L.mm.swapMotion = { dist = 30, turn = 0.55, first = 0.012, lift = 10, chain = { from = 0.25, over = 0.6 },
+	fade = { open = 0.2, back = 0.8, turnMin = 0.35, seam = 0.35 },
+	slide = { open = 0.22, back = 0.19, kick = 2.4, gone = 0.5, from = 0.3, over = 0.45 },
+	sink = 1, row = 0.97, page = 0.985, press = 0.09, holdFor = 600, give = 0.15, settle = 0.1 }

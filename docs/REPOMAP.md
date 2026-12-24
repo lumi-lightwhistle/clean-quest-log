@@ -17,9 +17,9 @@ registry keys the file assigns, `ns.X (= x)` a name exported by alias. An area's
   Party.lua, QuestActions.lua
 - **UI/Frame**: `docs/map/ui-frame-1.md`, `docs/map/ui-frame-2.md`, `docs/map/ui-frame-3.md` - Window.lua, SurfaceArt.lua, BarArt.lua, Surface.lua, Round.lua,
   PartyPill.lua, Groove.lua, ChainArt.lua, ChainBand.lua, FrameArt.lua, Sections.lua, Relayout.lua, Lock.lua, Mode.lua, MapPath.lua, Swap.lua, SwapBar.lua,
-  SwapPress.lua, SwapMotion.lua, MapChain.lua, MapArt.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua, MapDockSolid.lua,
-  MapMarks.lua, MapDim.lua, MapClick.lua, MapShade.lua, MapRings.lua, MapLightParts.lua, MapSight.lua, MapLamp.lua, MapLight.lua, MapGo.lua, MapSmall.lua,
-  MapBack.lua, MapAskArt.lua, MapAsk.lua
+  SwapPress.lua, SwapGlide.lua, SwapMotion.lua, MapChain.lua, MapArt.lua, MapPlace.lua, MapDock.lua, MapDockPanel.lua, MapDockWatch.lua, MapDockOnce.lua,
+  MapDockSolid.lua, MapMarks.lua, MapDim.lua, MapClick.lua, MapShade.lua, MapRings.lua, MapLightParts.lua, MapSight.lua, MapLamp.lua, MapLight.lua, MapGo.lua,
+  MapSmall.lua, MapBack.lua, MapAskArt.lua, MapAsk.lua
 - **UI/Header**: `docs/map/ui-header.md` - TitleBar.lua, HeadBox.lua, Search.lua, Toolbar.lua
 - **UI/List**: `docs/map/ui-list-1.md`, `docs/map/ui-list-2.md` - ListRules.lua, SortRules.lua, ListPane.lua, ListPeek.lua, ListRows.lua, RowArt.lua,
   HeadRules.lua, HeadPlace.lua, HeadMap.lua, HereArt.lua, HereMap.lua, OpenZone.lua, ListHere.lua, ListSort.lua, SortPanel.lua, RowInput.lua, RowFocus.lua,

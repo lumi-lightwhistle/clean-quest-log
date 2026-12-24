@@ -4,7 +4,8 @@ How opening a quest and going back in Swap move and sound, word for word: the th
 squeeze, the fades and the slide.
 
 ## The rewards pinned, bigger medallions (14 Dec 2026)
-Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigger medallions (a measurement, the "away" punch back, finish the press and the dissolve: see the bullets after them).
+Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigger medallions (a measurement, the "away" punch back, finish the press, the dissolve, the performance
+review: see the bullets after them).
 
 - The squeeze on a quick right-click, measured per frame (15 Dec): the hold starts on the press and Back on the release
   at once; the page is gone (alpha 0) by the 5th frame while the squeeze is under half way (< 1% smaller), so a quick
@@ -29,18 +30,6 @@ Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigge
   after Back's relayout placed it afresh) and they come up at the motion's end (ns.SwapPressDone), when the page has
   gone; let go off the page, they come up at once as before. In game, a quick click per frame: wash on and text sunk
   (57.6) on every frame from 0 to 179 ms while the page fades 1.00 to 0; afterwards wash off, text back at 56.57.
-- Performance and smoothness review of both motions (15 Dec 2026). The user: the crossfade "doesn't load in as snappy
-  as before" and the rewards, divider and frame look "really jittery"; asked to make both far more performant and
-  smooth. Measured in game first: no performance problem (8-12 ms frames, ~107 fps, one relayout on the first frame,
-  3 placements a frame after). What was wrong: (1) the crossfade's list faded out evenly over the whole 0.2 s while
-  drawn over the page, so its rows lay over the page's text for most of the fade (the muddle seen as jitter), and the
-  page came in on the gentler curve; (2) the slide moved by fractions of a pixel: text snaps to pixels, textures don't,
-  so the rewards' numbers and icons stepped apart; (3) every frame re-anchored the page's text frame, even with nothing
-  moving. Now (SwapMotion.lua): the crossfade's page comes in on the first build's snappy curve (SNAP) and the outgoing
-  pane is gone in the first 30% (`swapMotion.out`); the slide stands on whole screen pixels (ns.XPPixel); a layer is
-  re-anchored only when its pixel changes. In game: crossfade open, list 0.28/0.10/0.04 and page 0.41/0.64/0.74 over
-  the first 3 frames, 0 placements a frame after the first (was 3); slide positions all multiples of the 0.556-unit
-  pixel. test_swapmotion checks both, and that a crossfade frame re-anchors nothing.
 - Fade through: the writing never doubles (15 Dec 2026). The user: the crossfade "doesn't go to like 100% opacity at
   any one point ... it just stops like halfway there and then just completely disappears"; on a quick click "the text
   and stuff stays on afterwards for a bit"; do what the best do, and restructure if needed. Recorded per frame: the
@@ -112,3 +101,18 @@ The user: "whenever I right-click the quest log page, I can see there's some lik
 squeeze (98.5%) took the header with it, and its map is pieces side by side: scaled, each ends between two pixels, so hairlines of the ground
 showed. It hangs beside the page now (`holder`, `UI/Page/PageChain.lua`), still, as the button bar at the foot; the press's wash still darkens it.
 The squeeze reaches the parchment as before. Not in game yet.
+
+## One glide in Slide's place; Soft edge tried and dropped (round 72, 24 Dec 2026)
+The page of four ideas: https://claude.ai/artifact/7cko6MzvCmUxK9486mVuV3. The user: "Can you do the one glide and replace it, or replace my
+current slide one with your one glide option, but then create the soft edge one as a separate one, so I actually can experience it in game and
+kind of get some feedback over time." After playing with both: "remove the soft edge variant. It doesn't really feel as good." So `swapMotion`
+is "instant", "fade" and "slide" (the default), as before, and "slide" is One glide; a save with "edge" reads as "slide".
+- `UI/Frame/SwapGlide.lua`: one number with a speed, 220 / 190 ms, the old crossfade evened out. Back mirrors the open, a click halfway turns
+  it without stopping, the clock starts after the click's own work, no crawl at the end. The header's controls and the chain's panel move with
+  the page; a chain already open beside the list stays still. The list is lifted over the whole page meanwhile (else the paper at the page's
+  foot shows through it as a bright strip), in two layers: its slate, and what is on it.
+- In game (24 Dec, filmed at 120 frames a second): smooth, a new picture every 12 to 17 ms, no errors. Put right there: Back and its tick box
+  were missing till the end, and it went dark halfway (the slate's pictures fade one by one: `ns.SurfaceDepth`). Not seen: the code since Soft
+  edge was taken out of it, a held zone's card, a fight, the list on the left.
+- Not again: Soft edge (the page uncovered from the right behind a wide soft edge), scaled text, a dissolve with doubled text, a strong jump
+  in the first frame, a deeper page squeeze, waiting for the press before Back.

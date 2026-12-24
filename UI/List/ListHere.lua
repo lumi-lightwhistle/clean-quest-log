@@ -114,6 +114,10 @@ local function build()
 	p:EnableMouse(true) -- the rows under it take no hover or click
 	p.bg = ns.Surface(p, "BACKGROUND", -8, "list") -- the list's own surface at this place
 	p.card = K.HereCard(p)
+	-- its rows, on a frame at its own level: they move as one with the list's (Swap's motion)
+	p.area = CreateFrame("Frame", nil, p)
+	p.area.raise = 0
+	p.area:SetFrameLevel(p:GetFrameLevel())
 	p.rows = {}
 	ns.Paint(function()
 		for _, row in ipairs(p.rows) do
@@ -198,6 +202,7 @@ function K.DrawHeld()
 	if p.key ~= key then
 		p.key = key
 		p:SetSize(U(L.list.w), U(top + K.heldH))
+		ns.Place(p.area, p, 0, 0, L.list.w, top + K.heldH)
 		K.CutArt(p.bg, 0, top + K.heldH)
 		K.PlaceHereCard(p.card, top + K.heldH)
 	end
@@ -207,12 +212,12 @@ function K.DrawHeld()
 		local row = p.rows[i]
 		if i <= n then
 			if not row then
-				row = K.MakeRow(p)
+				row = K.MakeRow(p.area)
 				K.SizeRow(row)
 				p.rows[i] = row
 			end
 			row.idx, row.data = i, rows[i]
-			row:SetPoint("TOPLEFT", p, "TOPLEFT", U(L.ls.x - L.list.x), -U(top + K.heldTops[i]))
+			row:SetPoint("TOPLEFT", p.area, "TOPLEFT", U(L.ls.x - L.list.x), -U(top + K.heldTops[i]))
 			K.FillRow(row, rows[i], rowW)
 		elseif row.on ~= false then
 			row.on, row.data = false, nil
@@ -220,6 +225,11 @@ function K.DrawHeld()
 		end
 	end
 	p:Show()
+end
+
+-- Its rows x units over: Swap's motion, UI/Frame/SwapGlide.lua.
+function ns.ShiftHeld(x)
+	ns.Move(F.listHeld.area, x)
 end
 
 ----------------------------------------

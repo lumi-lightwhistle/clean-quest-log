@@ -129,6 +129,9 @@ function ns.LevelMapOver()
 	if F.listToggle then
 		F.listToggle:SetFrameLevel(base + 1)
 	end
+	if F.mmClip then -- what the drawer slides in (SwapGlide.lua), at the drawer's level
+		F.mmClip:SetFrameLevel(base + 2)
+	end
 	ns.SetTreeLevel(F.drawer, base + 2)
 	F.mmEdge:SetFrameLevel(deepest(F.drawer) + 1)
 	if F.mapSmall then

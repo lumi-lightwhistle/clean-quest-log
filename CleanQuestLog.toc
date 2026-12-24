@@ -74,6 +74,7 @@ UI\Frame\MapPath.lua
 UI\Frame\Swap.lua
 UI\Frame\SwapBar.lua
 UI\Frame\SwapPress.lua
+UI\Frame\SwapGlide.lua
 UI\Frame\SwapMotion.lua
 UI\Frame\MapChain.lua
 UI\Frame\MapArt.lua

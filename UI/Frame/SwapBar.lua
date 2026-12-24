@@ -191,7 +191,8 @@ function ns.PlaceSwapBar()
 	local A, W, H, LH = L.mm.swap.auto, L.mm.swap.back, L.head, L.listHead
 	local size, left = ns.ListHeadFold()
 	local w = L.quest.box.w + A.gap + a.label:GetStringWidth() / L.k
-	ns.Place(a, ns.frame, LH.x + left + size - w, H.y + (H.cap - W.h) / 2, w, W.h)
+	a.at = LH.x + left + size - w
+	ns.Place(a, ns.frame, a.at, H.y + (H.cap - W.h) / 2, w, W.h)
 	look(a)
 	local tip = F.swapTip
 	if not tip then
@@ -205,4 +206,12 @@ function ns.PlaceSwapBar()
 	tip:ClearAllPoints()
 	tip:SetPoint("TOP", tip.arrow, "BOTTOM", U(dx), U(T.overlap))
 	tip:SetShown(not ns.TipRightBackSeen())
+end
+
+-- The Back button and the tick box x units over (Swap's motion, UI/Frame/SwapGlide.lua); the rest hangs on them.
+function ns.ShiftSwapBar(x)
+	if F.swapBack then
+		ns.Move(F.swapBack, L.listHead.tabX + x)
+		ns.Move(F.swapAuto, F.swapAuto.at + x)
+	end
 end

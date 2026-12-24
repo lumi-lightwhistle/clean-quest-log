@@ -116,9 +116,9 @@
   "raised": "24 Dec 2026: 24 Dec 2026: the user's own settings the defaults: with zones first other quests of the made-up log are in view as the search clears; typing it is 189 calls less, all actions together 3% less"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 1264,
+  "widget": 1371,
   "api": 51,
-  "raised": "23 Dec 2026: round 61 (docs/decisions/page-head.md): another page asks the game for its zone's map, once, for the slice behind its title"
+  "raised": "24 Dec 2026: round 72 (docs/decisions/swap-motion.md): the page opens with One glide: the header's row and the chain's panel move with it, the panel put in a frame that cuts it, once"
  },
  "Chain: shut it (the page's line, the menu)": {
   "widget": 365,

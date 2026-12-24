@@ -229,16 +229,24 @@ local function intoOver()
 	ns.LevelMapOver() -- (UI/Frame/Window.lua)
 end
 
--- Opens or shuts the chain.
+-- The chain's panel shown or not, as its state has it.
+function ns.ShowMapChain()
+	local open = F.drawerState.open
+	F.drawer:SetShown(open)
+	if F.mmEdge then
+		F.mmEdge:SetShown(open and ns.MapChainPlace() ~= "tab")
+	end
+end
+
+-- Opens or shuts the chain. Shut by Back, its panel goes with the page it leaves with (UI/Frame/SwapGlide.lua).
 function ns.SlideMapChain(open)
 	local D = F.drawerState
 	if open and not D.open then
 		ns.JumpChain()
 	end
 	D.open = open and true or false
-	F.drawer:SetShown(D.open)
-	if F.mmEdge then
-		F.mmEdge:SetShown(D.open and ns.MapChainPlace() ~= "tab")
+	if D.open or not ns.SwapTakesChain() then
+		ns.ShowMapChain()
 	end
 end
 

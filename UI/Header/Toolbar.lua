@@ -205,6 +205,17 @@ function ns.ListHeadFold()
 	return size, LH.w - LH.endGap - size
 end
 
+-- The list's controls x units over (Swap's motion, UI/Frame/SwapGlide.lua): the fold with all that hangs on it, the search.
+function ns.ShiftListCtl(x)
+	local h, X = F.listHead, F.searchX
+	local _, right = ns.ListHeadFold()
+	at(F.fold, h, right + x)
+	if X then
+		at(F.searchBtn, h, X[1] + x)
+		at(F.search, h, X[1] + x)
+	end
+end
+
 -- The list's header for the current model and filter; allOn (from Logic.Rows): every zone shown is open, so the
 -- fold button shows minus, else plus; pixel: a screen pixel in units.
 function ns.RenderToolbar(allOn, pixel)

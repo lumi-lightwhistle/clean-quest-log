@@ -217,6 +217,16 @@ function ns.Place(region, parent, x, y, w, h)
 	end
 end
 
+-- A region ns.Place put somewhere, moved to x (units) and nothing else: a motion's frames, one call a move where Place
+-- makes four.
+function ns.Move(region, x)
+	local m = region.placeMemo
+	if m.x ~= x then
+		m.x = x
+		region:SetPoint("TOPLEFT", m.p, "TOPLEFT", x * m.k, -m.y * m.k)
+	end
+end
+
 -- One anchor (pixels): ClearAllPoints + SetPoint, skipped when this already put region there (region.anchorMemo).
 function ns.Anchor(region, point, rel, relPoint, x, y)
 	local m = region.anchorMemo

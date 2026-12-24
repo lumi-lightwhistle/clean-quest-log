@@ -347,6 +347,18 @@ it is ready in the morning; swap it for the user's pick when they choose (all of
   8 units up into the list's foot and 10 down into the page, across the panel (21.4 high in all, was 12). The list's
   rows stop 4 above the seam, so its last row loses at most 4 of its 18; the page's text starts 13 below, so nothing
   on it is covered. Over the page's Quest | Chain strip it reaches 3 down only, clear of the tab labels.
+- Performance and smoothness review of both motions (15 Dec 2026). The user: the crossfade "doesn't load in as snappy
+  as before" and the rewards, divider and frame look "really jittery"; asked to make both far more performant and
+  smooth. Measured in game first: no performance problem (8-12 ms frames, ~107 fps, one relayout on the first frame,
+  3 placements a frame after). What was wrong: (1) the crossfade's list faded out evenly over the whole 0.2 s while
+  drawn over the page, so its rows lay over the page's text for most of the fade (the muddle seen as jitter), and the
+  page came in on the gentler curve; (2) the slide moved by fractions of a pixel: text snaps to pixels, textures don't,
+  so the rewards' numbers and icons stepped apart; (3) every frame re-anchored the page's text frame, even with nothing
+  moving. Now (SwapMotion.lua): the crossfade's page comes in on the first build's snappy curve (SNAP) and the outgoing
+  pane is gone in the first 30% (`swapMotion.out`); the slide stands on whole screen pixels (ns.XPPixel); a layer is
+  re-anchored only when its pixel changes. In game: crossfade open, list 0.28/0.10/0.04 and page 0.41/0.64/0.74 over
+  the first 3 frames, 0 placements a frame after the first (was 3); slide positions all multiples of the 0.556-unit
+  pixel. test_swapmotion checks both, and that a crossfade frame re-anchors nothing.
 
 ## The list / page grip's drag (14 Dec 2026)
 Moved from `docs/decisions/frame.md` 17 Dec 2026: the grip went with "Under the list".

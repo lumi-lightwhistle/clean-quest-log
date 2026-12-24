@@ -180,8 +180,8 @@ ns.AddSettings({
 	-- Map mode (UI/Frame/Mode.lua): laid out at once, shown or not.
 	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
 	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
-	-- How Swap's page opens and goes back (UI/Frame/SwapMotion.lua; the user, 15 Dec 2026): "instant", "fade" (a
-	-- crossfade) or "slide" (slide and fade; the default); a change snaps any motion under way.
+	-- How Swap's page opens and goes back (UI/Frame/SwapMotion.lua; the user, 15 and 24 Dec 2026): "instant", "fade" (a
+	-- crossfade) or "slide" (One glide; the default); a change snaps any motion under way.
 	swapMotion = { choices = { instant = true, fade = true, slide = true }, default = "slide",
 		redraw = "StopSwapMotion", always = true },
 	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest areas (MAP_AREAS; ns.MapAreas says "bz" without

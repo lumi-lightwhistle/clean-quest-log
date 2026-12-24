@@ -1,6 +1,6 @@
 -- Clean Quest Log: the presses that go with Swap's motion (the user's picks, 15 Dec 2026, CQL-session-prompts/35-open-back:
--- "press both; squeeze row subtle; right-click btn + page squeeze subtle"). With the motion on (db.swapMotion "fade" or
--- "slide"), a quest row in Swap's list shows its press: the title 1 unit in (Blizzard's pushed title), the hover tint
+-- "press both; squeeze row subtle; right-click btn + page squeeze subtle"). With the motion on (db.swapMotion, all but
+-- "instant"), a quest row in Swap's list shows its press: the title 1 unit in (Blizzard's pushed title), the hover tint
 -- deeper and drawn in to 97% (the tint only: scaling the row redrew its text at each step, which the user found
 -- jittery, 15 Dec); let go over it and the press rides out with the leaving list, slide off and it is given back (the
 -- list holds the row's press: UI/List/RowInput.lua). Holding the right button on the quest's side squeezes the page's
@@ -14,8 +14,7 @@ local max = math.max
 
 -- True while Swap's motion is on (the presses go with it; "instant" is as before).
 local function on()
-	local m = ns.SwapMotion and ns.SwapMotion()
-	return m == "fade" or m == "slide"
+	return ns.SwapStyle() ~= nil
 end
 
 ----------------------------------------
@@ -198,8 +197,7 @@ local function goBack()
 	backLook(false)
 	ns.SwapBack()
 	if ns.SwapMoving() == "list" then -- the press goes on as the page leaves: half as deep again, over Back
-		local M = L.mm.swapMotion
-		ns.SwapSqueezeOn(F.page, 1 - 1.5 * (1 - M.page), M.open * M.back)
+		ns.SwapSqueezeOn(F.page, 1 - 1.5 * (1 - L.mm.swapMotion.page), ns.SwapBackTime())
 	end
 	local a, d, b = F.pageArea, L.mm.swapMotion.sink, sunk
 	local m = a.placeMemo
