@@ -6,6 +6,7 @@ local L, C = ns.Layout, ns.C
 local Logic = ns.Logic
 local O, OC, A = L.opt, C.opt, C.optA
 local K = ns.Opt
+local P = K.P
 local T = O.keep
 local WHITE = C.white
 
@@ -18,16 +19,15 @@ end
 -- A button's words and line: faint while there is nothing for it to do, in the accent's colour while it is lit.
 local function dress(b, can, lit)
 	b.can = can
-	b:SetAlpha(can and 1 or A.dim)
-	K.Ink(b.text, lit and OC.accent or WHITE, lit and 1 or A.mid)
-	K.Recolor(b.edges, lit and OC.accent or WHITE, lit and A.done or A.btn)
+	b.Dim(can and 1 or A.dim)
+	b.Lit(lit, A.mid)
 end
 
 local function tip(b, title, fn)
 	b:HookScript("OnEnter", function(self)
 		K.Tip(self, title, fn())
 	end)
-	b:HookScript("OnLeave", GameTooltip_Hide)
+	b:HookScript("OnLeave", K.Untip)
 end
 
 ----------------------------------------
@@ -41,6 +41,7 @@ function K.SaveColours(parent, x, y, w, h, size, first)
 				first()
 			end
 			K.Kept()
+			K.NoUndo()
 			ns.SaveLook()
 			b.said = true
 			K.Refresh()
@@ -52,7 +53,7 @@ function K.SaveColours(parent, x, y, w, h, size, first)
 		self.text:SetText(self.said and "Saved" or "Save colours")
 		dress(self, can, can)
 	end
-	b:SetScript("OnHide", function(self)
+	b:HookScript("OnHide", function(self)
 		self.said = nil
 	end)
 	tip(b, "Save colours", function()
@@ -83,10 +84,10 @@ function K.Defaults(b, first)
 			first()
 		end
 		K.Kept()
-		ns.ClearLook()
+		K.Change({}, ns.ClearLook)
 		K.Refresh()
 	end)
-	b:SetScript("OnHide", function()
+	b:HookScript("OnHide", function()
 		ask(false)
 	end)
 	b:SetScript("OnEvent", function(self)
@@ -107,22 +108,35 @@ end
 -- Another theme picked while there are colours that aren't saved: save them, let them go, or stay
 ----------------------------------------
 local cover -- over the whole settings window, the question on it
+local seen -- how much of it is there
+local asked -- true till it is answered
 
 local function build(parent)
 	cover = K.Frame("Button", parent, O.edge, O.edge, O.w - 2 * O.edge, O.h - 2 * O.edge)
 	cover.raise = 60
 	K.Fill(cover, K.BLACK, T.shade)
 	local function shut()
-		cover:Hide()
+		if asked then
+			asked = nil
+			ns.TryLook() -- the log no longer shows the one asked about
+			K.Still()
+			seen:Go(0)
+		end
 	end
 	cover:SetScript("OnClick", shut)
 	cover:SetScript("OnHide", function(self)
+		seen:Go(0, true)
 		self:Hide()
-		ns.TryLook() -- the log no longer shows the one asked about
-		K.Still()
+		shut()
 	end)
 	local f = K.Frame("Frame", cover, T.x - O.edge, T.y - O.edge, T.w, T.h)
 	f:EnableMouse(true)
+	seen = ns.Spring(0, function()
+		local k = seen.x
+		cover:SetShown(k > 0 or seen.to > 0)
+		cover:SetAlpha(k)
+		f:SetPoint("TOPLEFT", P(T.x - O.edge), -P(T.y - O.edge + math.floor((1 - k) * O.turn.slide + 0.5)))
+	end, 0.004, 1, parent)
 	K.Ground(f)
 	cover.title = K.Text(f, O.font.brand, "", T.pad, T.mid, OC.accent)
 	K.Rule(f, O.edge, T.head, T.w - 2 * O.edge)
@@ -132,6 +146,7 @@ local function build(parent)
 	local function switch(save)
 		return function()
 			local key = cover.key
+			K.NoUndo()
 			if save then
 				ns.SaveLook()
 			end
@@ -159,9 +174,12 @@ function K.PickTheme(parent, key)
 	cover.title:SetText("Switch to " .. Logic.LookName(key) .. "?")
 	cover.line:SetText("Your new colours in " .. worn() .. " aren't saved")
 	cover.note:SetText("Saved colours are back whenever you pick " .. worn() .. " again")
-	cover:Show()
+	asked = true
+	seen:Go(1)
+	seen.draw()
 end
 
-function K.ThemeAsked() -- test hook
-	return cover and cover:IsShown() and cover or nil
+-- The question, while it waits for its answer (nil: none does).
+function K.ThemeAsked()
+	return asked and cover or nil
 end

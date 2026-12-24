@@ -277,6 +277,11 @@ end
 -- is; your zone's block has its card. Under a "Simple" heading it starts at the row's own top, and a folded dungeon with a picture has one.
 local blocks = {}
 local laid, laidK, first, last
+K.Trade(function(o, n) -- ListTwin.lua
+	o.beds, o.roll, beds, roll, laid = beds, roll, n.beds or {}, n.roll, nil
+	F.openBeds = beds
+end)
+
 local function layOut()
 	local rows, tops = K.scroll or {}, K.tops or {}
 	laid, laidK, first, last, blocks = K.tops, L.k, nil, nil, {}

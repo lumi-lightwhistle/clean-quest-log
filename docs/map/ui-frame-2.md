@@ -33,15 +33,15 @@ F: swapRow, mmClip, listSlate
 - **The quest chain over the map** L75: chainClip L78, chainAt L97, paintChain L104
 - **From SwapMotion.lua** L115: lift L121, G.Start L136, G.Paint L151, G.End L164
 
-## UI/Frame/SwapMotion.lua (386 lines)
+## UI/Frame/SwapMotion.lua (395 lines)
 how Swap's page opens and goes back: the clock, the starts, turns and ends, the panes' alphas (the user's picks, 15 and 24 Dec 2026,
   docs/decisions/swap-motion.md). db.swapMotion: "instant", the way it was at first; "slide", One glide (what it shows: SwapGlide.lua); and "fade", in which
   the...
 - **The curve** L21: bez L25, curve L30, ns.SwapCurve (= EASE) L60, share L63
 - **Where the panes stand** L73: pose L78, snap L92, shiftList L103, shiftPage L107, paint L120, finish L150, fade L192, most L205, step L215, stopped L234
-- **Starting, turning and stopping (from ns.PlaceSwap)** L242: ns.SwapStyle L245, ns.SwapBackTime L251, ns.SwapStill L258, seen L267, sound L272,
-  ns.StopSwapMotion L284, ns.SwapAfterDraw L290, ns.SwapTakesChain L298, ns.SwapMoving L303, startFade L308, startGlide L321, ns.SwapMove L337
-- **Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)** L366: ns.ArmSwapMotion L370
+- **Starting, turning and stopping (from ns.PlaceSwap)** L242: ns.SwapStyle L245, ns.SwapBackTime L251, ns.SwapStill L258, ns.SwapHushed L267, seen L275, sound
+  L280, ns.StopSwapMotion L292, ns.SwapAfterDraw L298, ns.SwapTakesChain L306, ns.SwapMoving L311, startFade L316, startGlide L329, ns.SwapMove L345
+- **Hooks on our own frames, made once the panes exist (from ns.PlaceSwap)** L375: ns.ArmSwapMotion L379
 
 ## UI/Frame/MapChain.lua (370 lines)
 Map mode's quest chain (CQL-session-prompts/29-map-mode/BUILD-PLAN.md, MM2; the mock's chainHTML, mapOverlays and pageInner tabs). The setting (ns.MapChain):

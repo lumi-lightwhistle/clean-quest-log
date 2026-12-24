@@ -54,8 +54,10 @@ local function corner(page, spec, i, key)
 		draw(b, ns.LookWorn(key), function()
 			K.ThemeCorner(b.pic)
 		end)
-		K.Ink(b.name, b.on and OC.accent or WHITE, b.on and 1 or A.tileName)
 		b.dot:SetShown(ns.LookChanged(key) and not b.on)
+	end
+	function b.Name(on, hot)
+		K.InkBetween(b.name, WHITE, OC.accent, on, ns.Mix(A.tileName + A.hover * hot, 1, on))
 	end
 	b:HookScript("OnEnter", function(self)
 		K.Tip(self, Logic.LookName(key), MOODS[key] .. (self.dot:IsShown() and ", with your changes" or ""))
@@ -66,6 +68,8 @@ end
 local function corners(page)
 	local spec = { label = "Theme", get = ns.Look, set = function(key)
 		K.PickTheme(page:GetParent(), key)
+	end, waits = function(key) -- it asks first (UI/Options/ThemeKeep.lua)
+		return key ~= ns.Look() and ns.LookUnsaved()
 	end, try = function(key)
 		return { look = key }
 	end }
@@ -73,7 +77,7 @@ local function corners(page)
 	for i, l in ipairs(Logic.LOOKS) do
 		list[i] = corner(page, spec, i, l[1])
 	end
-	K.Tiles(page, spec, list)
+	K.Tiles(page, spec, list, T.cols)
 end
 
 ----------------------------------------
@@ -101,19 +105,20 @@ local function names(r, right, mid)
 	end
 	local f = K.Choice(r, spec, right, mid, T.row.w / #spec.o)
 	local light = f.Refresh
-	function f:Refresh()
-		local g, n = C.gold, Logic.NAME_CREAM
+	function f:Refresh(snap)
+		local g, n = ns.GoalColor("gold"), Logic.NAME_CREAM
 		local far = math.abs(g[1] - n[1]) + math.abs(g[2] - n[2]) + math.abs(g[3] - n[3]) > T.apart
 		local all = far or spec.get() == "gold"
 		local x, w = 0, T.row.w / (all and #self.segs or #self.segs - 1)
 		for _, b in ipairs(self.segs) do
 			b:SetShown(all or b.value ~= "gold")
 			if b:IsShown() then
-				K.Put(b, self, whole(x), 0, whole(x + w) - whole(x), O.seg.h)
+				b.x, b.w = whole(x), whole(x + w) - whole(x)
+				K.Put(b, self, b.x, 0, b.w, O.seg.h)
 				x = x + w
 			end
 		end
-		light(self)
+		light(self, snap)
 	end
 end
 
@@ -181,11 +186,11 @@ function K.ThemePage(page)
 	local save = K.SaveColours(page, right - B.between - B.save, y, B.save, B.btnH, O.font.back)
 	local back = K.Defaults(K.Button(page, K.DEFAULTS, right, y, B.reset, B.btnH, false, O.font.back, A.back))
 	page.cap, page.save, page.back = cap, save, back
-	function both:Refresh()
+	function both:Refresh(snap)
 		cap:SetText(("Change " .. Logic.LookName(ns.Look())):upper())
 		local changed = ns.LookChanged(ns.Look())
-		save:SetShown(ns.LookUnsaved() or changed and save.said or false)
-		back:SetShown(changed)
+		save.See(ns.LookUnsaved() or changed and save.said or false, snap)
+		back.See(changed, snap)
 	end
 	local box = K.Box(page, X, B.y + B.h, O.wide, #ROWS * H)
 	for i, R in ipairs(ROWS) do

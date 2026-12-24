@@ -78,8 +78,9 @@ function ns.ShutSwapWithWindow()
 	end
 end
 
--- The page (true) or the list, its tab and whether the quest list is hidden, at once and with no sound: the settings window's
--- pages (UI/Options/OptionsShow.lua). Drawn while the window shows, unless it is the `same` as there is.
+-- The page (true) or the list, its tab and whether the quest list is hidden, with no sound: the settings window's pages
+-- (UI/Options/OptionsShow.lua). At once, or, while the settings are there to be looked at, as a quest opens and shuts. Drawn while
+-- the window shows, unless it is the `same` as there is.
 function ns.ShowView(page, tab, hidden, same)
 	ns.S.swapOpen = page
 	ns.SetMapTab(tab)
@@ -90,11 +91,13 @@ function ns.ShowView(page, tab, hidden, same)
 	elseif same then
 		return
 	end
-	ns.SwapStill(function()
+	local how = F.options and F.options:IsVisible() and ns.SwapHushed or ns.SwapStill
+	how(function()
 		if not ns.SetListHidden(hidden, true) then
 			L.SetSwap(ns.SwapView())
 		end
 		ns.Relayout()
+		ns.SwapAfterDraw()
 	end)
 end
 

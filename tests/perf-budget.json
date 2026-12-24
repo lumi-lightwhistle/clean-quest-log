@@ -154,34 +154,34 @@
   "api": 0
  },
  "Open the settings window, first time": {
-  "widget": 1579,
-  "api": 43,
-  "raised": "23 Dec 2026: round 66 (docs/decisions/settings.md): the new settings window; the log beside it shows what a page is about, and the player's own view again after; a zone newly in view gets its ground made"
+  "widget": 2086,
+  "api": 61,
+  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Close the settings window": {
-  "widget": 39,
+  "widget": 35,
   "api": 0,
   "raised": "24 Dec 2026: the cog's box drawn dim again (docs/decisions/edit-mode.md)"
  },
  "Open the settings window again": {
-  "widget": 112,
-  "api": 0,
-  "raised": "24 Dec 2026: the cog's box drawn lit (docs/decisions/edit-mode.md)"
+  "widget": 167,
+  "api": 2,
+  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Settings: the Quest list, first visit": {
-  "widget": 5116,
-  "api": 137,
-  "raised": "24 Dec 2026: Round 74: the mark's two choices and the two picture switches on the page"
+  "widget": 6240,
+  "api": 144,
+  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Settings: the Quest list again": {
-  "widget": 855,
-  "api": 13,
-  "raised": "24 Dec 2026: Round 74: the mark's two choices and the two picture switches on the page"
+  "widget": 1178,
+  "api": 16,
+  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Close the settings window again": {
-  "widget": 695,
-  "api": 24,
-  "raised": "23 Dec 2026: round 66 (docs/decisions/settings.md): the new settings window; the log beside it shows what a page is about, and the player's own view again after; a zone newly in view gets its ground made"
+  "widget": 792,
+  "api": 27,
+  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Close the window (end)": {
   "widget": 25,
@@ -189,9 +189,9 @@
   "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
  },
  "OpenQuest from the closed window (another quest)": {
-  "widget": 732,
-  "api": 28,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "widget": 794,
+  "api": 30,
+  "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Close the window (after OpenQuest)": {
   "widget": 25,

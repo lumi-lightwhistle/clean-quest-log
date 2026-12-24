@@ -11,6 +11,7 @@ local Logic = ns.Logic
 -- The defaults are the user's own (24 Dec 2026): Old book, quite dark, each zone's map on its heading, an opened zone's light.
 -- The sliders in percent; texListDark: at 25 Collections is a little darker than the game's stone; texOpenStrong 100 with
 -- texOpenDark 50: the approved picture's (round 56); chooseStrong: the box round "Choose 1 of 2" on a quest's rewards.
+-- fine: drawn between its steps too while it is in the hand.
 ns.AddSettings({
 	texList = { choices = { coll = true, book = true, smooth = true, lionTop = true, lionSide = true, lionBanner = true, signTop = true,
 		signSide = true, signBanner = true }, default = "book", redraw = "RenderListArt", always = true },
@@ -22,11 +23,11 @@ ns.AddSettings({
 	openMaps = { bool = true, redraw = "RenderOpenZones" },
 	openPics = { bool = true, redraw = "RenderOpenZones" },
 }, {
-	texListDark = { min = 0, max = 100, step = 5, default = 65, redraw = "RenderListArt" },
-	texHeadsStrong = { min = 10, max = 100, step = 5, default = 90, redraw = "RenderHeadMaps" },
-	texOpenStrong = { min = 10, max = 200, step = 5, default = 100, redraw = "RenderOpenZones" },
-	texOpenDark = { min = 0, max = 100, step = 5, default = 20, redraw = "RenderOpenZones" },
-	chooseStrong = { min = 0, max = 300, step = 10, default = 120, redraw = "RenderChooseBox" },
+	texListDark = { min = 0, max = 100, step = 5, default = 65, redraw = "RenderListArt", fine = true },
+	texHeadsStrong = { min = 10, max = 100, step = 5, default = 90, redraw = "RenderHeadMaps", fine = true },
+	texOpenStrong = { min = 10, max = 200, step = 5, default = 100, redraw = "RenderOpenZones", fine = true },
+	texOpenDark = { min = 0, max = 100, step = 5, default = 20, redraw = "RenderOpenZones", fine = true },
+	chooseStrong = { min = 0, max = 300, step = 10, default = 120, redraw = "RenderChooseBox", fine = true },
 })
 
 ----------------------------------------

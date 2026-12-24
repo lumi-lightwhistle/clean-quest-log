@@ -147,7 +147,7 @@ end
 -- Another strength picked, or another look's colours (ns.RenderHeadMaps).
 function K.RenderDowns()
 	for _, s in ipairs(downs) do
-		if s.r then
+		if s.r and not s.still then -- (still: ListTwin.lua)
 			draw(s, s.r, s.y, s.most, s.last)
 		end
 	end

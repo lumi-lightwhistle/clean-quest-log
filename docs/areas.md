@@ -1,7 +1,7 @@
 # Areas: where each part of the window lives
 
 `tools/repomap.py` copies each card below to the top of its folder's map (`docs/map/`): read it there, edit it
-here. A moved or new entry point updates its card; a card sits atop its own map. Sizes: `Layout` (`Core/Layout.lua`, `Layout/*.lua`);
+here. A new entry point updates its card. Sizes: `Layout` (`Core/Layout.lua`, `Layout/*.lua`);
 colours: `ns.C` (`Core/Colors*.lua`); fonts: `ns.Type` (`Core/Type.lua`); widgets: `Core/Widgets.lua`
 (`ns.Gradient`, `ButtonArt`), `Scroll.lua`; quest colours: `Core/QuestColors.lua`; helpers (`Logic.Fmt`, `GoalName`,
 `Lower`): `Core/Rules.lua`.
@@ -58,7 +58,7 @@ Decisions: `docs/decisions/map.md`.
 `TabKit.lua`, `OverviewRules.lua`, `GainRules.lua` (pure); `Data/QuestieRewards.lua`. `ns.RenderTray`. Owns `S.tabOff`. Suite
 chainpanel. In game: a chain's Rewards. Decisions: `docs/decisions/chain-overview.md`.
 
-**Popups**: the abandon popup. `UI/Popups/Abandon.lua`. `ns.Abandon` (`A.Open`, `A.Accept`). Suite abandon. In game:
+**Popup**: `UI/Popups/Abandon.lua`. `ns.Abandon` (`A.Open`, `A.Accept`). Suite abandon. In game:
 Cancel; Esc order; abandon a quest, read chat.
 Decisions: `docs/decisions/app.md`.
 
@@ -83,14 +83,15 @@ Decisions: `docs/decisions/process.md`.
 Decisions: `docs/decisions/settings.md`.
 
 **Colours**: `Core/Look*.lua`, `TextureRules.lua` (pure), `Paint.lua`; `Settings/Looks.lua`, `Textures.lua`;
-`UI/Frame/Surface*.lua`, `BarArt.lua`. `ns.Paint`, `ns.Tex`. Suites colours, textures, headplace, simple. In `docs/decisions/panel-texture.md`.
+`UI/Frame/Surface*.lua`, `BarArt.lua`. Suites colours, textures, headplace, simple. In `docs/decisions/panel-texture.md`.
 
 **Settings window**: the cog or `/cql options`: six pages. `UI/Options/OptionsWindow.lua`, `OptionsPages.lua`,
-`PageTheme.lua`, `PageList.lua`, `OptionsShow.lua` (the log beside it), `OptionsKit.lua`, `OptionsControls.lua`;
-sizes `Core/Layout/Settings.lua`. `ns.ToggleOptions`, `ns.PlaceOptions`, `ns.RefreshOptions`; kit `ns.Opt`. Suites options,
-optionsview. In game: the cog; each page; point at choices; Scale.
+`PageTheme.lua`, `PageList.lua`, `OptionsShow.lua`, `OptionsKit.lua`, `OptionsControls.lua`;
+sizes `Core/Layout/Settings*.lua`. Its feel: `OptionsHand.lua`, `Rest`, `Slider`, `Tiles`, `Turn`, `Core/Motion.lua`;
+the log's blend: `UI/Frame/Blend.lua`, `ListTwin.lua`. `ns.ToggleOptions`; kit `ns.Opt`. Suites options, optionsview, motion, hand, blend.
+In `docs/decisions/settings-feel.md`.
 
-**Edit mode**: a click on a part opens its settings. `UI/Edit/` (`EditParts.lua`: what is clicked; `EditBoxes.lua`: its box),
+**Edit mode**: a click on a part opens its settings. `UI/Edit/` (`EditParts.lua`: the parts; `EditBoxes.lua`: the box),
 `Core/OwnColors.lua`. `ns.ToggleEdit`; kit `ns.Edit`. Suite edit. In game: each part.
 Decisions: `docs/decisions/edit-mode.md`.
 

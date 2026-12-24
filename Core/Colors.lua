@@ -228,5 +228,5 @@ ns.C = {
 	optA = { text = 0.9, mid = 0.82, side = 0.62, note = 0.48, cap = 0.41, nav = 0.7, seg = 0.55, reset = 0.55, back = 0.75, tileName = 0.7,
 		edge = 0.16, div = 0.1, box = 0.05, value = 0.12, btn = 0.28, done = 0.6, tile = 0.1, corner = 0.08, tileHot = 0.65,
 		shade = 0.14, on = 0.2, hot = 0.08, navOn = 0.17, track = 0.16, glow = 0.05, shadow = 0.55, dim = 0.45,
-		off = 0.4 },
+		off = 0.4, row = 0.055, usual = 0.34, hover = 0.2, press = 0.06, held = { done = 0.25, btn = 0.1, value = 0.14 } },
 }

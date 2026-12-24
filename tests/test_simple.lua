@@ -469,6 +469,7 @@ T.test("Settings and Edit mode: what a pick leaves with nothing to do is faint a
 	end
 	local function says(label)
 		WOW.RunScript(T.SettingRow(ns, label).cover, "OnEnter")
+		WOW.Advance(0.6)
 		return tostring(WOW.tooltip.lines[2].text)
 	end
 	local HEAD, DARK, STRONG = "Zone headings: strength", "Inside a zone: darkness", "Inside a zone: strength"

@@ -1,0 +1,194 @@
+-- Clean Quest Log: the settings' slider (round 66, docs/decisions/settings.md; round 75, 24 Dec 2026: how it feels): a track that takes
+-- a click, a drag, the wheel or a key, its value in a box beside it. The knob follows the hand with no steps and the log follows the
+-- knob; let go, it settles on the nearest step. Under the track a small mark says what it comes with: the hand is held a little
+-- there, and two quick clicks set it. Window scale changes only when it is let go: until then an outline shows the next size.
+local _, ns = ...
+local L, C = ns.Layout, ns.C
+local O, OC, A = L.opt, C.opt, C.optA
+local K = ns.Opt
+local P = K.P
+local max, abs = math.max, math.abs
+local mix, clamp = ns.Mix, ns.Clamp
+local WHITE = C.white
+
+----------------------------------------
+-- The outline of the window's next size (Window scale)
+----------------------------------------
+local outline
+
+-- v: the scale it would have, in percent; nil: gone.
+local function outlined(v)
+	if not outline and v then
+		local f = CreateFrame("Frame", nil, UIParent)
+		f:SetFrameStrata("DIALOG")
+		f.edges = K.Edge(f, OC.accent, 1, O.outline.w)
+		f.see = ns.Spring(0, function()
+			f:SetShown(f.see.x > 0)
+			f:SetAlpha(O.outline.a * f.see.x)
+		end, 0.01)
+		f:Hide()
+		outline = f
+	end
+	if not outline then
+		return
+	end
+	if v then
+		local win = ns.frame
+		local now, k = win:GetScale(), ns.WindowScale(v)
+		local x, y = win:GetLeft(), win:GetTop() -- in the window's own units: its top left corner stays where it is
+		outline:SetScale(now)
+		outline:ClearAllPoints()
+		outline:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+		outline:SetSize(win:GetWidth() * k / now, win:GetHeight() * k / now)
+	end
+	outline.see:Go(v and 1 or 0)
+end
+
+----------------------------------------
+-- The slider
+----------------------------------------
+-- track: how wide it is; box: how wide its value's; gap between. spec: field, min, max, step and show(v), its value in words.
+function K.Slider(r, spec, right, mid, track, box, gap)
+	local S, U = O.slider, O.usual
+	local n = ns.NUMS[spec.field]
+	local range = spec.max - spec.min
+	local val = K.Frame("Frame", r, right - box, mid - S.boxH / 2, box, S.boxH)
+	K.Fill(val, OC.value, 1)
+	local rim = K.Edge(val, WHITE, 1)
+	local words = K.Text(val, O.font.value, "", nil, nil, WHITE, A.text)
+	local b = K.Frame("Button", r, right - box - gap - track, mid - S.h / 2, track, S.h)
+	local y = math.floor(S.h / 2 - S.line / 2)
+	K.Put(K.Solid(b, "BACKGROUND", WHITE, A.track), b, 0, y, track, S.line)
+	local usual = track * (n.default - spec.min) / range
+	K.Put(K.Solid(b, "BACKGROUND", WHITE, A.usual), b, math.floor(usual + 0.5) - U.w / 2, y + S.line + U.gap, U.w, U.h)
+	local full = K.Free(K.Put(K.Solid(b, "BORDER", OC.fill), b, 0, y, 1, S.line))
+	local ring, knob = K.Free(K.Solid(b, "OVERLAY", OC.ring, 1, 1)), K.Free(K.Solid(b, "OVERLAY", WHITE, 1, 2))
+	knob:SetPoint("CENTER", ring)
+	K.Round(ring, b, true)
+	K.Round(knob, b, true)
+
+	local x, hold, hot, fall -- where the knob is; how held; how lit; what is left of the way from a click beside it to the hand
+	local free, settling -- it stands between two steps: in the hand, or on its way from there to its step
+	local function value(at)
+		return spec.min + clamp(at / track, 0, 1) * range
+	end
+	local function place(v)
+		return track * (v - spec.min) / range
+	end
+
+	local function draw()
+		local at, h = clamp(x.x, 0, track), hold.x
+		full:SetShown(at > 0)
+		full:SetWidth(P(max(at, 1)))
+		ring:SetPoint("CENTER", b, "TOPLEFT", P(at), -P(S.h / 2))
+		local size = S.knob + 2 * O.press.ring * h
+		ring:SetSize(P(size), P(size))
+		knob:SetSize(P(size - 2 * S.ring), P(size - 2 * S.ring))
+		K.Tint(ring, OC.ring, OC.accent, max(hot.x * 0.6, h))
+		K.Recolor(rim, WHITE, A.value + A.held.value * h)
+		local v = free and ns.SnapNumber(spec.field, value(at)) or K.Value(spec)
+		b.value, b.words = v, words
+		words:SetText(spec.show and spec.show(v) or tostring(v))
+		if settling then
+			local there = not x:Moving()
+			ns.HoldSetting(spec.field, not there and value(at) or nil)
+			if there then
+				settling, free = nil, nil
+			end
+		end
+	end
+	x, hold = ns.Spring(0, draw, 0.05, 1, b), ns.Spring(0, draw, 0.01, 1, b)
+	local follow -- while it is in the hand: puts it there
+	hot = K.Hot(b, draw)
+	fall = ns.Spring(0, function()
+		if follow then
+			follow()
+		end
+	end, 0.2, 1, b)
+
+	-- The knob at `at`, and the log with it.
+	local function carry(at)
+		x:Go(at, true)
+		local v = value(at)
+		if spec.field == "scale" then
+			outlined(ns.SnapNumber("scale", v))
+		else
+			ns.HoldSetting(spec.field, n.fine and v or ns.SnapNumber(spec.field, v))
+		end
+		draw()
+	end
+	-- Held a little where it comes with.
+	local reach = clamp(spec.step / range * track * U.share, U.catch[1], U.catch[2])
+	local function caught(at)
+		local d = at - usual
+		return abs(d) < reach and usual + (d < 0 and -d * d or d * d) / reach or at
+	end
+
+	-- The drag measures the pointer against the track's place on screen at the press: the log may move this window as it goes.
+	local function pointer(h)
+		return (GetCursorPosition() - h.x) / h.w * track
+	end
+	local lastAt, lastX = -1, 0 -- the press before this one
+	local function start()
+		local from, w, es = b:GetLeft(), b:GetWidth(), b:GetEffectiveScale()
+		if not (from and w and w > 0) then
+			return nil
+		end
+		local h = { x = from * es, w = w * es, spec = spec, before = ns.SettingsNow(spec) }
+		local px, now = pointer(h), GetTime()
+		local twice = now - lastAt < U.twice and abs(px - lastX) < U.near
+		lastAt, lastX = twice and -1 or now, px
+		if twice then
+			K.Pick(spec, n.default)
+			return nil
+		end
+		local d = x.x - px
+		h.off = abs(d) <= S.side and d or 0 -- taken by the knob: it stays as it is in the hand
+		fall:Go(h.off == 0 and d or 0, true)
+		fall:Go(0)
+		hold:Go(1)
+		free, settling = true, nil
+		function follow()
+			carry(clamp(caught(clamp(pointer(h) + h.off, 0, track)) + fall.x, 0, track))
+		end
+		function h.move()
+			if not (h.old and fall:Moving()) then -- else, the press past, it moves with that, in the same frame
+				follow()
+			end
+		end
+		function h.up()
+			local v = ns.SnapNumber(spec.field, value(caught(clamp(pointer(h) + h.off, 0, track))))
+			follow = nil
+			x.v = fall.v -- on from the speed it has
+			fall:Go(0, true)
+			hold:Go(0)
+			outlined(nil)
+			if spec.field == "scale" then
+				free = nil
+				K.Set(spec, v)
+				return
+			end
+			ns.SaveHeld(spec.field, v)
+			settling = true
+			if not x:Go(place(v)) then
+				draw()
+			end
+		end
+		return h
+	end
+	K.Presses(b, start, function() end)
+	function b.Next(way)
+		return ns.SnapNumber(spec.field, K.Value(spec) + way * spec.step)
+	end
+	K.ReachOver(b, r, 0, mid - S.h / 2, track, S.h)
+	K.Reach(b, S.side, S.side, b.reach[1] / P(1), -b.reach[2] / P(1))
+	K.Takes(r, b, b)
+	function b:Refresh(snap)
+		if not free then
+			x:Go(place(K.Value(spec)), snap)
+		end
+		draw()
+	end
+	r.track = r.track or b
+	return K.Add(b, spec)
+end

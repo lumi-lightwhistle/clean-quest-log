@@ -497,7 +497,7 @@ T.test("the settings: off by default, stickied once on; one turned off by hand k
 	T.eq(ns.ZoneFirst(), false)
 	T.eq(lit(), "Normal order")
 	T.eq(ns.rows[1].zone, ns.M.zones[1], "the log's order")
-	T.ok(not ns.F.listHeld:IsShown(), "no panel")
+	T.ok(not ns.F.listHeld or not ns.F.listHeld:IsShown(), "no panel")
 	T.ok(not ns.F.rows[1].hereTag or not ns.F.rows[1].hereTag:IsShown(), "no mark left on a reused row")
 	T.Choice(r, "At the top"):Click()
 	T.eq(ns.rows[1].zone, "The Shaper's Terrace")

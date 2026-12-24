@@ -87,6 +87,14 @@ scrolling without scroll frames: the slim pixel scroll (the page's and the drawe
 - **The wheel's glide and the thumbs' drag (the list, the page, the chain pane)** L40: moved L48, glide L52, glideEnd L80, ns.Glide L92, ns.StopGlide L106,
   ns.GlideLeft L111, ns.ThumbDrag L121 (inner: pointer L130, stop L134, step L139), smooth L178, ns.HoverThumb L181, ns.CentreSlimThumb L210, ns.ShowGrip L217
 
+## Core/Motion.lua (167 lines)
+one clock and one kind of movement for the settings and the log behind them (round 75, "Crisp", 24 Dec 2026, docs/decisions/settings-feel.md): a value on its
+  way somewhere, there in about a tenth of a second with no bounce, which can be sent elsewhere at any moment and goes on from where it is...
+- **The clock** L16: ask L18, flush L26, ring L34, step L48, tick L59, stopped L72, run L84
+- **A spring** L92: ns.Spring L99, Spring:Go L105, Spring:Moving L127
+- **Waiting** L132: ns.Wait L135, ns.Drop L143, ns.Resting L149
+- **Between two values, two colours** L154: ns.Mix L156, ns.MixRGB L161, ns.Clamp L165
+
 ## Core/Rules.lua (103 lines)
 the shared pure helpers every area uses: numbers and text (Fmt, Band, GoalName, DifficultyRGB) and the saved window position's check (ValidPoint). This file
   creates ns.Logic, the one rules table; each area's rules file adds its section to it.
@@ -132,16 +140,18 @@ the window's textures, pure (the textures round, 23 Dec 2026, docs/decisions/pan
 - **Each part's saved fields** L24: Logic.TexFixed L41, Logic.TexDark L46, Logic.ListLight L52, Logic.OpenLight L56, Logic.OpenDark L61
 - **The colours** L66: Logic.TexTones L70, Logic.TileTint L84, Logic.CarvedGround L98 (inner: plain L101, side L111), Logic.CardTint L121, Logic.CardInk L129
 
-## Core/Paint.lua (170 lines)
+## Core/Paint.lua (234 lines)
 wearing a look (Settings > Theme; the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md). ns.WearLook puts the picks' colours into ns.C's own
   tables, so every file that kept one reads the new value, then runs the painters: ns.Paint(fn) runs fn now and again after each change (for...
 - **The painters** L11: ns.Paint L16, ns.PaintSolid L23, ns.PaintVertex L31, ns.PaintGradient L37, ns.PaintText L44
-- **The look worn** L49: copy L53, set L61, made L67, wear L84, ns.ThemeColor L94, ns.WearLook L99, ns.InLook L105, ns.PaintAll L116, ns.Repaint L128
-- **The game's art in the picked colours** L139: tint L142, ns.TintGold L149, ns.TintLine L153, ns.PaintGold L158, ns.PaintLine L164
+- **The look worn** L49: copy L53, set L61, made L67, wear L85, ns.ThemeColor L95, ns.GoalColor L100, ns.WearLook L105, mix L115, pair L124, mixArt L130,
+  ns.LookWay L141, ns.InLook L163, ns.PaintAll L176, ns.Repaint L188
+- **The game's art in the picked colours** L199: tint L202, ns.TintGold L213, ns.TintLine L217, ns.PaintGold L222, ns.PaintLine L228
 
-## Core/QuestColors.lua (64 lines)
+## Core/QuestColors.lua (97 lines)
 a quest's colours: the game's difficulty colour for a level and a quest title's colour (the list's rows, the chain pane's).
-- **Difficulty and title colours** L8: tone L11, ns.QuestTone (= tone) L14, ns.QuestRGB L17, ns.QuestLevelRGB L31, ns.QuestTitleRGB L53, ns.QuestLevelAlone L62
+- **Difficulty and title colours** L8: tone L11, ns.QuestTone (= tone) L14, ns.QuestRGB L17, between L30, levelRGB L48, ns.QuestLevelRGB L67, titleRGB L74,
+  ns.QuestTitleRGB L82, ns.QuestLevelAlone L87, share L91, ns.QuestLevelShare L95
 
 ## Core/ButtonArt.lua (242 lines)
 the red button, Blizzard's three-slice one (ns.RedButton). While the look (Core/Paint.lua) leaves the buttons and the gold alone it is the game's art untouched;

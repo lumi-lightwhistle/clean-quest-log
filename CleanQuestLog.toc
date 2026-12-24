@@ -20,6 +20,7 @@ Core\Widths.lua
 Core\Layout\MapMode.lua
 Core\Layout\MapLooks.lua
 Core\Layout\Settings.lua
+Core\Layout\SettingsFeel.lua
 Core\Layout\Edit.lua
 Core\Layout\Textures.lua
 Core\Layout\PageMap.lua
@@ -30,6 +31,7 @@ Core\ColorsRewards.lua
 Core\ColorsList.lua
 Core\Widgets.lua
 Core\Scroll.lua
+Core\Motion.lua
 Core\Rules.lua
 Core\Oklab.lua
 Core\LookRules.lua
@@ -105,6 +107,8 @@ UI\Header\Toolbar.lua
 UI\List\ListRules.lua
 UI\List\SortRules.lua
 UI\List\ListPane.lua
+UI\List\ListSame.lua
+UI\List\ListTwin.lua
 UI\List\ListPeek.lua
 UI\List\ListRows.lua
 UI\List\RowArt.lua
@@ -166,8 +170,13 @@ UI\Drawer\Panel\TabKit.lua
 UI\Drawer\Panel\TrayLists.lua
 UI\Drawer\Panel\Tray.lua
 UI\Popups\Abandon.lua
+UI\Frame\Blend.lua
 UI\Options\OptionsKit.lua
+UI\Options\OptionsRest.lua
+UI\Options\OptionsHand.lua
 UI\Options\OptionsControls.lua
+UI\Options\OptionsSlider.lua
+UI\Options\OptionsTiles.lua
 UI\Options\OptionsShow.lua
 UI\Options\ThemeCorner.lua
 UI\Options\ThemeKeep.lua
@@ -175,6 +184,7 @@ UI\Options\PageTheme.lua
 UI\Options\ListTiles.lua
 UI\Options\PageList.lua
 UI\Options\OptionsPages.lua
+UI\Options\OptionsTurn.lua
 UI\Options\OptionsWindow.lua
 UI\Edit\EditParts.lua
 UI\Edit\EditMarks.lua

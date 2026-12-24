@@ -348,6 +348,7 @@ T.test("Settings > Map without Questie: greyed with what it needs, the game's li
 	T.eq(lit(r), "Blizzard")
 	T.ok(r.cover:IsShown() and r:GetAlpha() < 1, "greyed, its clicks taken")
 	WOW.RunScript(r.cover, "OnEnter")
+	WOW.Advance(0.6)
 	T.ok(WOW.tooltip.lines[2].text:find("Load Questie", 1, true), "says what it needs")
 	T.eq(ns.MapChoice(), nil)
 end)

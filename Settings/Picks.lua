@@ -58,13 +58,18 @@ function ns.KeptSetting(field)
 	return meant(field, ns.db and ns.db[field])
 end
 
--- The value in use.
-function ns.Setting(field)
+-- The value in use: tried, else saved. ns.Setting: where it is on its way there.
+local function used(field)
 	local v = trial[field]
 	if v == nil then
 		v = ns.db and ns.db[field]
 	end
 	return meant(field, v)
+end
+
+local from, way = {}, {} -- the strengths on their way (ns.StepNumbers): where each was, where it is
+function ns.Setting(field)
+	return way[field] or used(field)
 end
 
 -- A save's fields held to their rows: one that isn't a choice, or is the default anyway, is dropped.
@@ -86,7 +91,7 @@ end
 -- Each draw the fields in `changed` need, once, those that lay the window out before the rest.
 local FIRST = { ApplyScale = 1, ApplyListSize = 2, ApplyHeads = 2, ApplyMode = 3 }
 
-local function redraw(changed)
+local function draws(changed)
 	local shown, names, had = ns.frame and ns.frame:IsShown(), {}, {}
 	for field in pairs(changed) do
 		local p = PICKS[field] or ns.NUMS[field]
@@ -101,9 +106,51 @@ local function redraw(changed)
 		end
 		return a < b
 	end)
-	for _, name in ipairs(names) do
+	return names
+end
+
+local function redraw(changed)
+	for _, name in ipairs(draws(changed)) do
 		ns[name]()
 	end
+end
+
+-- The draw a field needs, and whether it is a strength, drawn between its steps too.
+function ns.SettingDraw(field)
+	local p = PICKS[field] or ns.NUMS[field]
+	return p.redraw, p.fine or false
+end
+
+-- The strengths in `fields` go over into what is picked next (UI/Frame/Blend.lua): each from where it is now, those on their way too.
+function ns.StartNumbers(fields)
+	for field in pairs(fields) do
+		way[field] = way[field] or used(field)
+	end
+	for field, v in pairs(way) do
+		from[field] = v
+	end
+end
+
+-- k of the way there, drawn; at 1 there.
+function ns.StepNumbers(k)
+	local moved = from
+	for field, v in pairs(from) do
+		way[field] = k < 1 and ns.Mix(v, used(field), k) or nil
+	end
+	from = k < 1 and from or {}
+	redraw(moved)
+end
+
+-- write() changes the fields in `changed` ("same": saved, as it already looks), then the log is drawn with them (draw: how, else each one's own), one look going over
+-- into the next while the settings are open (UI/Frame/Blend.lua). None changed: nothing to draw.
+local function change(changed, write, draw)
+	if not next(changed) then
+		write()
+		return
+	end
+	ns.Soften(changed, write, draw or function()
+		redraw(changed)
+	end)
 end
 
 ----------------------------------------
@@ -112,34 +159,37 @@ end
 -- Shows the values { field = value } on the log in place of the saved ones (nil: what is saved again). Never saved: a
 -- /reload, or the settings window shut, finds the log as it was.
 function ns.TrySettings(values)
-	local changed = {}
-	for field, v in pairs(trial) do
-		if not values or values[field] ~= v then
-			trial[field], changed[field] = nil, true
+	if not ns.db then
+		return
+	end
+	local new, changed = values or {}, {}
+	for _, set in ipairs({ trial, new }) do
+		for field in pairs(set) do
+			local v = new[field]
+			if v == nil then
+				v = ns.db[field]
+			end
+			changed[field] = meant(field, v) ~= used(field) or nil
 		end
 	end
-	for field, v in pairs(values or {}) do
-		if trial[field] ~= v then
-			trial[field], changed[field] = v, true
+	change(changed, function()
+		wipe(trial)
+		for field, v in pairs(new) do
+			trial[field] = v
 		end
-	end
-	if ns.db and next(changed) then
-		redraw(changed)
-	end
+	end)
 end
 
--- One value into ns.db: a choice (else the default), a switch, a number on its step (the default unsaved).
-local function write(field, v)
+-- One value as it is saved: a choice (else the default), a switch, a number on its step (the default unsaved).
+local function toSave(field, v)
 	local p, n = PICKS[field], ns.NUMS[field]
 	if n then
 		v = ns.SnapNumber(field, v)
-		ns.db[field] = v ~= n.default and v or nil
+		return v ~= n.default and v or nil
 	elseif p.choices then
-		ns.db[field] = p.choices[v] and v or p.default
-	else
-		ns.db[field] = v and true or false
+		return p.choices[v] and v or p.default
 	end
-	trial[field] = nil
+	return v and true or false
 end
 
 -- Saves { field = value } and draws them; nothing before the settings load.
@@ -147,10 +197,33 @@ function ns.KeepSettings(values)
 	if not ns.db then
 		return
 	end
+	local new, changed = {}, {}
 	for field, v in pairs(values) do
-		write(field, v)
+		new[field] = toSave(field, v)
+		-- drawn even when it is as it was: its caller may have saved more with it (Settings/Sorting.lua)
+		changed[field] = meant(field, new[field]) ~= used(field) or "same"
 	end
-	redraw(values)
+	change(changed, function()
+		for field in pairs(values) do
+			ns.db[field], trial[field] = new[field], nil
+		end
+	end)
+end
+
+-- A slider in the hand: the log at v, which may lie between two of its steps, drawn at once; nil: as saved.
+function ns.HoldSetting(field, v)
+	local was = ns.Setting(field)
+	trial[field], from[field], way[field] = v, nil, nil
+	if ns.db and ns.Setting(field) ~= was then
+		redraw({ [field] = true })
+	end
+end
+
+-- Let go: v on its step saved, the log left where the hand has it (ns.HoldSetting takes it on from there).
+function ns.SaveHeld(field, v)
+	if ns.db then
+		ns.db[field] = toSave(field, v)
+	end
 end
 
 -- One field's getter and setter, by name; a number held within one step saves and redraws nothing.
@@ -173,6 +246,57 @@ function ns.Setter(field)
 end
 
 ----------------------------------------
+-- Undo (UI/Options/OptionsHand.lua): what is saved now, what of it was changed since, and that put back
+----------------------------------------
+local function each(fn)
+	for _, rows in ipairs({ PICKS, ns.NUMS }) do
+		for field in pairs(rows) do
+			fn(field)
+		end
+	end
+end
+
+-- spec: the control about to be used; one that saves more than our own (spec.outside) keeps what it said.
+function ns.SettingsNow(spec)
+	local was = { fields = {}, look = ns.LookSaved(), out = spec and spec.outside and spec or nil }
+	was.held = was.out and spec.get()
+	each(function(field)
+		was.fields[field] = ns.db[field]
+	end)
+	return was
+end
+
+-- { fields = { [field] = { its value then } }, look = the theme's part then, held = what the control said } of what isn't as it
+-- was, or nil.
+function ns.SettingsSince(was)
+	local since = { fields = {}, look = not ns.SameSavedLook(was.look) and was.look or nil }
+	if was.out and was.out.get() ~= was.held then
+		since.held = was.held
+	end
+	each(function(field)
+		if ns.db[field] ~= was.fields[field] then
+			since.fields[field] = { was.fields[field] }
+		end
+	end)
+	return (since.look or since.held ~= nil or next(since.fields)) and since or nil
+end
+
+function ns.PutSettings(since)
+	local changed = {}
+	for field, v in pairs(since.fields) do
+		changed[field] = meant(field, v[1]) ~= used(field) or nil
+	end
+	if since.look then
+		ns.PutLook(since.look)
+	end
+	change(changed, function()
+		for field, v in pairs(since.fields) do
+			ns.db[field], trial[field] = v[1], nil
+		end
+	end)
+end
+
+----------------------------------------
 -- Reset to defaults (the settings window's foot): every row back to its default, then one draw. The window's place, the
 -- selection and the closed zones are kept.
 ----------------------------------------
@@ -180,12 +304,15 @@ function ns.ResetSettings()
 	if not ns.db then
 		return
 	end
-	for _, rows in ipairs({ PICKS, ns.NUMS }) do
-		for field in pairs(rows) do
+	local changed = {}
+	each(function(field)
+		changed[field] = used(field) ~= meant(field, nil) or nil
+	end)
+	ns.Soften(changed, function()
+		each(function(field)
 			ns.db[field] = nil
-		end
-	end
-	wipe(trial)
-	ns.ResetLook()
-	ns.ApplyAllSettings()
+		end)
+		wipe(trial)
+		ns.ResetLook()
+	end, ns.ApplyAllSettings)
 end

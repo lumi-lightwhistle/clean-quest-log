@@ -77,7 +77,8 @@ end
 local function column(page, x, spec, widths)
 	local r = CreateFrame("Frame", nil, page)
 	r:SetAllPoints()
-	r.spec = spec
+	local M = O.low.column
+	r.spec, r.area = spec, { x - M.x, M.y, M.w, M.h }
 	r.label = K.Text(r, O.font.words, spec.label, x, O.low.title, WHITE, A.mid)
 	r.note = K.Text(r, O.font.note, spec.note, x, O.low.note, WHITE, A.note)
 	local mid = O.low.y + O.seg.h / 2
@@ -131,7 +132,7 @@ end
 
 local function map(page)
 	column(page, 26, { label = "Quest icons and areas", note = "Questie marks every objective, Blizzard only some",
-		get = ns.MapIcons.Shown, set = ns.MapIcons.Pick, o = {
+		outside = true, get = ns.MapIcons.Shown, set = ns.MapIcons.Pick, o = {
 			{ "questie", "Questie", "Questie's only, on for all your characters" },
 			{ "bz", "Blizzard", "The game's only. Questie's go off on all characters" },
 			{ "both", "Both", "Both. Questie's go on for all your characters" } },

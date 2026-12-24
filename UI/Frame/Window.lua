@@ -262,8 +262,8 @@ end
 ----------------------------------------
 -- The window's scale: the art's 1 / k times the settings window's Scale (80 to 120 %; 100 = today's)
 ----------------------------------------
-function ns.WindowScale()
-	return 1 / L.k * ns.Scale() / 100
+function ns.WindowScale(v) -- v: at that Scale
+	return 1 / L.k * (v or ns.Scale()) / 100
 end
 
 -- A new scale: the window keeps its top-left where it is on screen; the popup, the settings window, the layer over the

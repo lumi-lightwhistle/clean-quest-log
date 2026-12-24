@@ -31,6 +31,19 @@ end
 -- The shadow, only when more than O.fall.room of the panel is bare; under every row. None under "Simple" headings: they have no ground
 -- to cast it.
 local fall
+K.Trade(function(o, n)
+	o.fall, fall = fall, n.fall
+	F.listFall = fall
+end)
+
+-- `v` of it there (0 to 1): as one list goes over into the next.
+function K.FadeFall(f, v)
+	local W = O.fall
+	for i, t in ipairs(f) do
+		ns.Gradient(t, "VERTICAL", 0, 0, 0, W[i + 1][2] * v, 0, 0, 0, W[i][2] * v)
+	end
+end
+
 function K.PlaceFall(from)
 	local W, S = O.fall, F.listHolder
 	local y, on = rowsEnd(from)
@@ -43,8 +56,8 @@ function K.PlaceFall(from)
 		F.listFall = fall
 		for i, t in ipairs(fall) do
 			t:SetTexture(WHITE)
-			ns.Gradient(t, "VERTICAL", 0, 0, 0, W[i + 1][2], 0, 0, 0, W[i][2])
 		end
+		K.FadeFall(fall, 1)
 	end
 	local key = on and y .. "/" .. L.k .. "/" .. L.list.w or false
 	if fall.key ~= key then

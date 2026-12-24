@@ -74,10 +74,16 @@ end
 -- and SpellStopTargeting refused on every Esc).
 ----------------------------------------
 ----------------------------------------
--- Arrow keys: override bindings only while over the list (not while Swap's quest page hides it), out of combat; a
--- secure owner clears them on combat.
+-- Arrow keys: override bindings only while over the list (not while Swap's quest page hides it) or over one of the settings'
+-- controls (round 75, UI/Options/OptionsHand.lua), out of combat; a secure owner clears them on combat.
 ----------------------------------------
-I.arrows = false
+I.arrows = false -- or which of these are on
+local ARROWS = {
+	list = { UP = "CleanQuestLogUpButton", DOWN = "CleanQuestLogDownButton" },
+	row = { LEFT = "CleanQuestLogLessButton", RIGHT = "CleanQuestLogMoreButton" },
+	lines = { LEFT = "CleanQuestLogLessButton", RIGHT = "CleanQuestLogMoreButton", UP = "CleanQuestLogLineUpButton",
+		DOWN = "CleanQuestLogLineDownButton" },
+}
 
 function I.ClearArrows()
 	if I.arrows and not InCombatLockdown() then
@@ -86,15 +92,24 @@ function I.ClearArrows()
 	I.arrows = false
 end
 
-function I.ArrowCheck()
+local function wanted()
 	local f = ns.frame
-	local want = f and f:IsShown() and not ns.SwapOpen() and F.list and F.list:IsMouseOver() and not ns.InCombat()
-	if want and not I.arrows then
-		SetOverrideBindingClick(I.arrowOwner, true, "UP", "CleanQuestLogUpButton", "LeftButton")
-		SetOverrideBindingClick(I.arrowOwner, true, "DOWN", "CleanQuestLogDownButton", "LeftButton")
-		I.arrows = true
-	elseif not want and I.arrows then
+	if not (f and f:IsShown()) then
+		return false
+	end
+	local n = ns.Opt.KeysFor()
+	local want = n and (n > 1 and "lines" or "row") or not ns.SwapOpen() and F.list and F.list:IsMouseOver() and "list"
+	return want and not ns.InCombat() and want or false -- the fight asked about last: this runs all the time
+end
+
+function I.ArrowCheck()
+	local want = wanted()
+	if want ~= I.arrows then
 		I.ClearArrows()
+		for key, button in pairs(want and ARROWS[want] or {}) do
+			SetOverrideBindingClick(I.arrowOwner, true, key, button, "LeftButton")
+		end
+		I.arrows = want
 	end
 end
 
@@ -115,6 +130,11 @@ function I.BuildKeys()
 			ns.MoveSelection(1)
 		end
 	end)
+	for name, d in pairs({ Less = { -1, 0 }, More = { 1, 0 }, LineUp = { 0, -1 }, LineDown = { 0, 1 } }) do
+		pressButton("CleanQuestLog" .. name .. "Button", "OnClick", function()
+			ns.Opt.Key(d[1], d[2])
+		end)
+	end
 
 	local esc = CreateFrame("Frame", "CleanQuestLogEscCatcher", UIParent)
 	I.esc = esc

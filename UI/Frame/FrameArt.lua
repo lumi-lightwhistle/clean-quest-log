@@ -9,6 +9,15 @@ local STREAKS = "Interface\\FrameGeneral\\UI-Frame-TopTileStreaks"
 
 local U = ns.U
 
+-- t's own colour gone while the look tints it by c (nil: the art as it comes); from one look to the next, as much as c says.
+local function grey(t, c)
+	if c and c.grey then
+		t:SetDesaturation(c.grey)
+	else
+		t:SetDesaturated(c ~= nil)
+	end
+end
+
 ----------------------------------------
 -- Building (ns.BuildFrame calls these in order)
 ----------------------------------------
@@ -34,7 +43,7 @@ function ns.BuildFrameStone(f, face)
 	local over
 	ns.Paint(function()
 		local s = C.art.stone
-		bg:SetDesaturated(s ~= nil)
+		grey(bg, s and s[1])
 		local c = s and s[1] or C.white
 		bg:SetVertexColor(c[1], c[2], c[3])
 		if s and not over then
@@ -55,11 +64,11 @@ end
 function ns.PaintMetal(piece, gild)
 	ns.Paint(function()
 		local m = C.art.metal
-		piece:SetDesaturated(m ~= nil)
-		gild:SetDesaturated(m ~= nil)
+		grey(piece, m and m[1])
+		grey(gild, m and m[2])
 		local c, g = m and m[1] or C.white, m and m[2] or C.gild
 		piece:SetVertexColor(c[1], c[2], c[3])
-		gild:SetVertexColor(g[1], g[2], g[3], m and 1 or 0.42) -- alpha
+		gild:SetVertexColor(g[1], g[2], g[3], m and (g.a or 1) or ns.GILD) -- alpha
 	end)
 end
 

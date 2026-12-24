@@ -16,6 +16,9 @@ local function open(db, sel, opts)
 	return ns
 end
 
+-- What the settings do comes softly, some of it after a rest (Core/Motion.lua): by then it is there.
+local SOON = 0.6
+
 local function page(ns, name)
 	if not (ns.F.options and ns.F.options:IsShown()) then
 		ns.F.cog:Click()
@@ -25,7 +28,7 @@ local function page(ns, name)
 			local tab = ns.F.options.tabs[i]
 			local b = tab:IsVisible() and tab or ns.F.options.nav[i]
 			b:Click()
-			WOW.Advance(0.05)
+			WOW.Advance(SOON)
 			return
 		end
 	end
@@ -48,13 +51,13 @@ end
 local function enter(b)
 	WOW.mouseOver[b] = true
 	WOW.RunScript(b, "OnEnter")
-	WOW.Advance(0.05)
+	WOW.Advance(SOON)
 end
 
 local function leave(b)
 	WOW.mouseOver[b] = nil
 	WOW.RunScript(b, "OnLeave")
-	WOW.Advance(0.05)
+	WOW.Advance(SOON)
 end
 
 -- What the log shows: the view, the quest, whether the chain is open.
@@ -103,6 +106,7 @@ T.test("Quest page: an example quest with everything a quest can give; its butto
 	-- the box's strength seen on it, the medallion on and off
 	local box = row(ns, "Reward choice box")
 	WOW.RunScript(box, "OnMouseWheel", 1)
+	WOW.Advance(SOON)
 	T.eq(ns.Tex("choose", "strong"), 130)
 	local function medals()
 		local n = 0
@@ -114,6 +118,9 @@ T.test("Quest page: an example quest with everything a quest can give; its butto
 	T.eq(medals(), 2, "its XP and coins")
 	row(ns, "Show reputation medallion"):Click()
 	T.eq(medals(), 3, "the reputation beside them, at once")
+	T.ok(F.rwPin.B.medals[3]:GetAlpha() < 0.1, "coming")
+	WOW.Advance(SOON)
+	T.eq(F.rwPin.B.medals[3]:GetAlpha(), 1, "there")
 	page(ns, "General")
 	T.eq(B.title:GetText(), title, "back")
 	T.ok(F.abandon:IsEnabled())
@@ -346,7 +353,8 @@ T.test("Theme: another one asks first while there are colours that aren't saved:
 	T.eq(ask.title:GetText(), "Switch to Midnight?")
 	T.eq(ask.line:GetText(), "Your new colours in Wine aren't saved")
 	ask.stay:Click()
-	T.ok(not ns.Opt.ThemeAsked() and ns.Look() == "wine" and ns.LookChanges().own.zones == "9fd0ea", "Cancel")
+	WOW.Advance(SOON)
+	T.ok(not ask:IsShown() and not ns.Opt.ThemeAsked() and ns.Look() == "wine" and ns.LookChanges().own.zones == "9fd0ea", "Cancel")
 	T.near(ns.C.zone[1], 0x9f / 255, 0.01, "the log as it was, not the one asked about")
 	enter(tile(themes, "dusk")) -- under the button just clicked
 	WOW.Advance(0.1)
@@ -419,6 +427,7 @@ T.test("Quest list: each picture wears its own choice, in the theme worn; four h
 	local was = tint()
 	ns.SetLook("wine")
 	ns.RefreshOptions()
+	WOW.Advance(SOON)
 	T.ok(tint() ~= was, "drawn again in another theme")
 	tile(back, "smooth"):Click()
 	T.ok(tile(back, "smooth").on)
@@ -447,6 +456,7 @@ T.test("Quest list: every picture has its name under it, the picked one's lit; w
 	end
 	T.eq(ink(tile(back, "book")) .. " " .. ink(tile(back, "lionTop")), "lit plain")
 	tile(back, "lionTop"):Click()
+	WOW.Advance(SOON)
 	T.eq(ink(tile(back, "book")) .. " " .. ink(tile(back, "lionTop")), "plain lit")
 end)
 
@@ -459,12 +469,14 @@ T.test("Quest list: a tab each for how it looks and its sizes; it opens on the f
 	end
 	T.eq(shown(), "looks")
 	T.Choice(row(ns, "Tab"), "Size and order"):Click()
+	WOW.Advance(SOON)
 	T.eq(shown(), "sizes")
 	T.eq(gap.words:GetText(), "0", "drawn as it is shown")
 	page(ns, "General")
 	page(ns, "Quest list")
 	T.eq(shown(), "looks", "back from another page")
 	ns.OpenOptions("Quest list", 2)
+	WOW.Advance(SOON)
 	T.eq(shown(), "sizes", "asked for")
 	ns.F.options:Hide()
 	ns.ToggleOptions()
@@ -477,6 +489,7 @@ T.test("Quest list: a slider stands under its own pictures, clear of its name, a
 	page(ns, "Quest list")
 	local function clear(tab)
 		T.Choice(row(ns, "Tab"), tab):Click()
+		WOW.Advance(SOON)
 		local n = 0
 		for _, r in ipairs(ns.Opt.controls) do
 			if r:IsVisible() and r.words and r.value then

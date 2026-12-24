@@ -83,13 +83,13 @@ the quest page's example quest (round 66, the user's ask, 23 Dec 2026, docs/deci
   changes can be seen whatever the player's own quest gives. Drawn as any quest is (PageRender.lua), from what is written here: it is in no log,...
 - **The quest** L10: ns.ShowExample L28, ns.ExampleQuest L35
 
-## UI/Page/PageRewards.lua (257 lines)
+## UI/Page/PageRewards.lua (271 lines)
 the page's rewards: XP, money and one reputation medallion in a row under the heading (the rewards round, 14 Dec 2026), the items in soft slots under them
   (PageSlots.lua). Also the money text.
 - **(top)** L1: moneyText L16, ns.MoneyText (= moneyText) L41
-- **The medallions** L44: signed L52, repTip L57, hideTip L71, shutTip L74, retip L81, K.MAKE.medals L94, medalList L135 (inner: add L137), K.MedalList (=
-  medalList) L174, layMedals L178, K.LayMedals (= layMedals) L199, medalRow L202, realFaction L207, K.HideTip (= hideTip) L217, K.Retip (= retip) L217,
-  K.ShutTip (= shutTip) L217, K.AddRewards L221
+- **The medallions** L44: signed L52, repTip L57, hideTip L71, shutTip L74, retip L81, K.MAKE.medals L95, ns.RepMedals L136, medalList L146 (inner: add L148),
+  K.MedalList (= medalList) L188, layMedals L192, K.LayMedals (= layMedals) L213, medalRow L216, realFaction L221, K.HideTip (= hideTip) L231, K.Retip (= retip)
+  L231, K.ShutTip (= shutTip) L231, K.AddRewards L235
 
 ## UI/Page/PageSlots.lua (278 lines)
 the rewards' items (the approved "Quest log polish" picture, round 44 part 3, 22 Dec 2026, docs/decisions/page-rewards.md): each in a soft slot, its icon

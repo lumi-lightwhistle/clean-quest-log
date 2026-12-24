@@ -239,8 +239,7 @@ function E.Swatches(parent, p, x, y, says)
 		self.at = at
 		if self.own then
 			K.Put(self.own, self, #list * (S.size + S.gap), 0, S.own, S.size)
-			K.Recolor(self.own.edges, at and WHITE or OC.accent, at and A.btn or 1)
-			K.Ink(self.own.text, at and WHITE or OC.accent, at and A.text or 1)
+			self.own.Look(at and WHITE or OC.accent, at and A.btn or 1, at and WHITE or OC.accent, at and A.text or 1)
 		end
 		local over
 		for _, b in ipairs(self.list) do

@@ -135,8 +135,13 @@ function SA.ShowArtFrom(y)
 	end
 end
 
-local function picture(s, file, k)
-	local y = s.pick and 0 or showsFrom
+-- Where it shows from now: on its way there too (ns.SurfaceWay, UI/Frame/Surface.lua).
+function SA.ShowsFrom()
+	return showsFrom
+end
+
+local function picture(s, file, k, from)
+	local y = s.pick and 0 or from or showsFrom
 	piece(s, "art", LEVEL.art, file, 0, y, s.W, s.H - y, 0, 1, y / s.H, 1, SA.Tones().light, k)
 end
 
@@ -144,11 +149,15 @@ end
 -- The texture of a slice
 ----------------------------------------
 -- p: { look, strong (percent), light } as picked for its panel, or a settings tile's. light: how bright its ground is, 1 the
--- art as it is; under it black lies over all of it, over it the art itself is lit more (s.lift: Surface.lua).
+-- art as it is; under it black lies over all of it, over it the art itself is lit more (s.lift: Surface.lua). way: one look going over
+-- into another: its file, and how strong it (`art`) and the stone (`stone`) are by then, 0 to 1, and where it shows from.
 function SA.Draw(s, p)
-	local k, dark = p.strong / 100, 1 - min(1, p.light)
-	local file = Logic.TEX_ART[p.look]
-	if file or p.look == "coll" then
+	local way, dark = p.way, 1 - min(1, p.light)
+	local k, file = way and way.stone or p.strong / 100, Logic.TEX_ART[p.look]
+	if way then
+		file = way.file
+	end
+	if file or p.look == "coll" or way and k > 0 then
 		collections(s, k)
 	else
 		for _, key in ipairs(STONE) do
@@ -156,7 +165,7 @@ function SA.Draw(s, p)
 		end
 	end
 	if file then
-		picture(s, file, k)
+		picture(s, file, way and way.art or k, way and way.from)
 	else
 		hide(s.art)
 	end

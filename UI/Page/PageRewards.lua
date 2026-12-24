@@ -91,6 +91,7 @@ end
 -- A medallion: Codex's ring (Media/MedalRing) round a circled icon, set into the bar with a line of its own colour round
 -- it (Media/MedalSeat, round 63), the figure beside it; on reputation's, past one faction, the count white and outlined
 -- on Codex's dark disc (Media/CountBadge).
+local made = {}
 function K.MAKE.medals(content)
 	local m = CreateFrame("Frame", nil, content)
 	m:SetSize(U(RW.medal.d), U(RW.medal.d))
@@ -126,8 +127,18 @@ function K.MAKE.medals(content)
 	m:SetScript("OnEnter", repTip)
 	m:SetScript("OnLeave", hideTip)
 	m:SetScript("OnHide", shutTip)
+	made[#made + 1] = m
 	ns.ArmRightBack(m) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
 	return m
+end
+
+-- Reputation's, wherever they are: they come and go softly while the settings are open (UI/Frame/Blend.lua).
+function ns.RepMedals()
+	local list = {}
+	for _, m in ipairs(made) do
+		list[#list + 1] = m.rep and m or nil
+	end
+	return list
 end
 
 -- The medallions: XP, money, then one for reputation however many factions (the biggest gain shown, the count on its
@@ -143,6 +154,9 @@ local function medalList(ctx, s)
 			m.seat:SetVertexColor(line[1], line[2], line[3])
 		end
 		K.Ink(m.text, ctx.lite, ctx.lite and C.rwPlateText or C.ink):SetText(text)
+		if m.rep and not rep then
+			m:SetAlpha(1)
+		end
 		m.rep = rep
 		m:EnableMouse(rep ~= nil)
 		local n = rep and #rep or 0

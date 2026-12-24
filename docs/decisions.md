@@ -31,7 +31,7 @@ Their sections keep their old titles.
 - `chain-tabs.md`: how the chain's panel sits over the map, its places.
 - `chain-overview.md`: the chain's rewards: their words, clicks, reputation, the maximum level.
 - `chat-links.md`: a quest linked in chat.
-- `settings.md`: the settings window, first settings; `edit-mode.md`.
+- `settings.md`: the settings; `settings-feel.md`; `edit-mode.md`.
 - `colours.md`: the looks, Settings > Theme, a region's colours; `panel-texture.md`: textures, `zone-headings.md`,
   `carved-lines.md`, `simple-headings.md`.
 - `app.md`: keys, Esc, the abandon popup, the first open, tracker redirects.

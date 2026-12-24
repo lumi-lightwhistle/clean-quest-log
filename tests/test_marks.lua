@@ -845,6 +845,7 @@ T.test("dim others' setting: on by default, its switch under Map; off restores e
 	r = T.Setting(ns, "Dim other quests")
 	T.ok(r.cover:IsShown() and r:GetAlpha() < 1, "Questie 13: greyed")
 	r.cover:GetScript("OnEnter")(r.cover)
+	WOW.Advance(0.6)
 	T.ok(GameTooltip:IsShown(), "the tooltip says what it needs")
 	r.cover:GetScript("OnLeave")(r.cover)
 end)

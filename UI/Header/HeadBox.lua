@@ -101,7 +101,8 @@ end
 function A.DimIcon(icon, k)
 	local off = L.here.btn.off
 	ns.TintGold(icon, 1 + (off.dim - 1) * k)
-	icon:SetDesaturation(C.art.gold and 1 or off.grey * k)
+	local gold = C.art.gold
+	icon:SetDesaturation(gold and math.max(gold.grey or 1, off.grey * k) or off.grey * k)
 end
 
 -- The pointer over it (b.over) and a press (b.down: by a button it clicks with; b.right: both).

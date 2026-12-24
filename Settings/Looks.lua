@@ -95,9 +95,9 @@ end
 ----------------------------------------
 -- Trying and picking
 ----------------------------------------
+-- One look goes over into the next while the settings are open (UI/Frame/Blend.lua).
 local function wear()
-	ns.WearLook(tried and Logic.LookPicks(tried[1], tried[2]) or ns.LookWorn())
-	ns.Repaint()
+	ns.SoftenLook(tried and Logic.LookPicks(tried[1], tried[2]) or ns.LookWorn())
 end
 
 -- The log in look `key` (nil: the saved one), with `v` for one of its parts, or of the player's own colours (nil: the look's), if
@@ -178,9 +178,38 @@ function ns.ClearLook()
 	end
 end
 
+----------------------------------------
+-- Undo (ns.SettingsNow, Settings/Picks.lua)
+----------------------------------------
+-- What is saved of the theme: which, what was changed in each, what waits to be saved. Each change makes new tables of the
+-- changes, so the ones in here stay as they are.
+function ns.LookSaved()
+	local all = {}
+	for key, o in pairs(ns.db.lookTweaks or {}) do
+		all[key] = o
+	end
+	return { look = ns.db.look, draft = ns.db.lookDraft, tweaks = all }
+end
+
+function ns.SameSavedLook(was)
+	local now = ns.LookSaved()
+	for _, l in ipairs(Logic.LOOKS) do
+		if now.tweaks[l[1]] ~= was.tweaks[l[1]] then
+			return false
+		end
+	end
+	return now.look == was.look and now.draft == was.draft
+end
+
+function ns.PutLook(was)
+	local db = ns.db
+	db.look, db.lookDraft, db.lookTweaks = was.look, was.draft, next(was.tweaks) and was.tweaks or nil
+	tried = nil
+	wear()
+end
+
 -- Reset to defaults (ns.ResetSettings, which then draws the window).
 function ns.ResetLook()
 	ns.db.look, ns.db.lookTweaks, ns.db.lookDraft, tried = nil, nil, nil, nil
-	ns.WearLook(ns.LookWorn())
-	ns.PaintAll()
+	ns.SoftenLook(ns.LookWorn(), true)
 end

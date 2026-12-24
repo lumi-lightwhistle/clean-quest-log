@@ -16,14 +16,14 @@ F: book, close, ring, bookMask, bookBack, ringMetal, cog
 - **The ring over the list's header** L68: ns.BuildRing L72, ns.PlaceRing L105
 - **The cog, beside the close box (built after the pane headers, by ns.BuildToolbar)** L113: ns.BuildCog L115
 
-## UI/Header/HeadBox.lua (249 lines)
+## UI/Header/HeadBox.lua (250 lines)
 how the list header's buttons and the search's field are drawn (rounds 41, 54 and 60, 21-23 Dec 2026, docs/decisions/header.md): a small dark well with a thin
   line, bronze while off, lit gold with a soft glow while on. The search glass, All and Ready (Toolbar.lua, Search.lua), your zone's pin,...
 - **(top)** L1: ns.HeadBox (= A) L11, flat L15
 - **The well** L22: A.Well L24, A.PlaceWell L33
-- **The header's square buttons** L42: A.Square L46 (inner: art L52), A.PaintSquare L74, A.PaintIcon L95, A.DimIcon L101, A.Hover L108 (inner: away L109)
-- **The title bar's buttons, the same squares a little smaller (round 68, 24 Dec 2026)** L136: A.TitleArt L141 (inner: look L154), A.TitleButton L175
-- **The same at any width, head.ctl high (round 60)** L191: A.Whole L194, A.Field L200, A.Lit L215 (inner: part L219), A.PaintVeil L236
+- **The header's square buttons** L42: A.Square L46 (inner: art L52), A.PaintSquare L74, A.PaintIcon L95, A.DimIcon L101, A.Hover L109 (inner: away L110)
+- **The title bar's buttons, the same squares a little smaller (round 68, 24 Dec 2026)** L137: A.TitleArt L142 (inner: look L155), A.TitleButton L176
+- **The same at any width, head.ctl high (round 60)** L192: A.Whole L195, A.Field L201, A.Lit L216 (inner: part L220), A.PaintVeil L237
 
 ## UI/Header/Search.lua (377 lines)
 the list header's search (round 60, 23 Dec 2026, docs/decisions/header.md). The glass leads the header, a square button as the pin and the sort button; clicking

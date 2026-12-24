@@ -288,6 +288,7 @@ function ns.DrawRows()
 	end
 	K.Rehover()
 	placeRows()
+	K.drawn = true -- (ListTwin.lua)
 	local from = L.ls.y - L.list.y + K.heldH
 	K.PlaceFall(from) -- the shadow under a short list, and its own picture (OpenZone.lua)
 	K.PlaceArt(from)

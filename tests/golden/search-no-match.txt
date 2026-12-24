@@ -1,4 +1,4 @@
-# search-no-match (tests/test_golden.lua; 1698 objects)
+# search-no-match (tests/test_golden.lua; 1706 objects)
 1 Frame name=UIParent level=0 size=1365.33x768
 2 Frame name=WorldFrame level=0
 3 Frame name=StaticPopup1 parent=#1 hidden level=1
@@ -14,7 +14,7 @@
 13 Frame level=0 scripts=OnEvent events=ADDON_LOADED,DISPLAY_SIZE_CHANGED,GET_ITEM_INFO_RECEIVED,GLOBAL_MOUSE_DOWN,GLOBAL_MOUSE_UP,GROUP_ROSTER_UPDATE,MAP_EXPLORATION_UPDATED,PLAYER_ENTERING_WORLD,PLAYER_LEVEL_UP,PLAYER_LOGIN,PLAYER_REGEN_DISABLED,PLAYER_REGEN_ENABLED,PLAYER_XP_UPDATE,QUEST_ACCEPTED,QUEST_DATA_LOAD_RESULT,QUEST_LOG_UPDATE,QUEST_REMOVED,QUEST_TURNED_IN,QUEST_WATCH_LIST_CHANGED,QUEST_WATCH_UPDATE,SUPER_TRACKING_CHANGED,UI_SCALE_CHANGED,UNIT_QUEST_LOG_CHANGED,UPDATE_BINDINGS,UPDATE_FACTION,VARIABLES_LOADED,ZONE_CHANGED,ZONE_CHANGED_INDOORS,ZONE_CHANGED_NEW_AREA
 14 Frame level=0
 15 Frame level=0 scripts=OnEvent
-16 Frame hidden level=0 scripts=OnUpdate
+16 Frame level=0
 17 Frame hidden level=0 scripts=OnUpdate
 18 Frame name=CleanQuestLogFrame parent=#1 level=1 mouse size=1042.6x540.77 points=CENTER@#1.CENTER(0,0) SetClampedToScreen(true) SetMovable(true) SetToplevel(true) scripts=OnHide,OnShow
 19 Frame parent=#18 level=25
@@ -1213,487 +1213,495 @@
 1212 FontString parent=#1211 layer=OVERLAY:0
 1213 Button name=CleanQuestLogDownButton parent=#1 hidden level=1 fontstring=#1214 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
 1214 FontString parent=#1213 layer=OVERLAY:0
-1215 Frame name=CleanQuestLogEscCatcher parent=#1 level=1 scripts=OnHide
-1216 Frame name=CleanQuestLogArrowOwner parent=#2 level=1 secure attr._onstate-combat="\009\009if newstate == \"combat\" then\n\009\009\009self:ClearBindings()\n\009\009end\n\009"
-1217 Button parent=#396 level=19 size=14.4x18 points=LEFT@#396.LEFT(11.133,0) fontstring=#1218 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1215 Button name=CleanQuestLogLineUpButton parent=#1 hidden level=1 fontstring=#1216 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
+1216 FontString parent=#1215 layer=OVERLAY:0
+1217 Button name=CleanQuestLogLineDownButton parent=#1 hidden level=1 fontstring=#1218 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
 1218 FontString parent=#1217 layer=OVERLAY:0
-1219 Texture parent=#1217 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1217.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1220 Texture parent=#1217 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1217.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
-1221 Texture parent=#1217 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1217.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1222 Texture parent=#396 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1217.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1223 Button parent=#396 level=19 size=21.889x18 points=RIGHT@#396.RIGHT(-0.9,0) fontstring=#1224 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1224 FontString parent=#1223 layer=OVERLAY:0
-1225 Texture parent=#1223 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1223.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1226 Texture parent=#1223 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1223.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1227 Texture parent=#1223 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1223.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1228 Texture parent=#1223 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1223.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1229 Texture parent=#1223 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1223.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1230 Texture parent=#1223 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1223.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1231 Texture parent=#1223 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1223.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1232 Button parent=#414 level=19 size=14.4x18 points=LEFT@#414.LEFT(11.133,0) fontstring=#1233 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1233 FontString parent=#1232 layer=OVERLAY:0
-1234 Texture parent=#1232 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1232.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1235 Texture parent=#1232 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1232.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
-1236 Texture parent=#1232 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1232.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1237 Texture parent=#414 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1232.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1238 Button parent=#414 level=19 size=21.889x18 points=RIGHT@#414.RIGHT(-0.9,0) fontstring=#1239 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1239 FontString parent=#1238 layer=OVERLAY:0
-1240 Texture parent=#1238 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1238.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1241 Texture parent=#1238 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1238.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1242 Texture parent=#1238 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1238.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1243 Texture parent=#1238 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1238.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1244 Texture parent=#1238 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1238.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1245 Texture parent=#1238 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1238.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1246 Texture parent=#1238 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1238.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1247 Button parent=#432 level=19 size=14.4x18 points=LEFT@#432.LEFT(11.133,0) fontstring=#1248 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1248 FontString parent=#1247 layer=OVERLAY:0
-1249 Texture parent=#1247 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1247.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1250 Texture parent=#1247 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1247.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
-1251 Texture parent=#1247 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1247.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1252 Texture parent=#432 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1247.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1253 Button parent=#432 level=19 size=21.889x18 points=RIGHT@#432.RIGHT(-0.9,0) fontstring=#1254 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1254 FontString parent=#1253 layer=OVERLAY:0
-1255 Texture parent=#1253 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1253.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1256 Texture parent=#1253 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1253.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1257 Texture parent=#1253 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1253.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1258 Texture parent=#1253 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1253.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1259 Texture parent=#1253 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1253.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1260 Texture parent=#1253 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1253.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1261 Texture parent=#1253 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1253.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1262 Button parent=#468 level=19 size=14.4x18 points=LEFT@#468.LEFT(11.133,0) fontstring=#1263 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1263 FontString parent=#1262 layer=OVERLAY:0
-1264 Texture parent=#1262 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1262.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1265 Texture parent=#1262 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1262.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
-1266 Texture parent=#1262 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1262.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1267 Texture parent=#468 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1262.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1268 Button parent=#468 level=19 size=21.889x18 points=RIGHT@#468.RIGHT(-0.9,0) fontstring=#1269 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1269 FontString parent=#1268 layer=OVERLAY:0
-1270 Texture parent=#1268 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1268.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1271 Texture parent=#1268 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1268.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1272 Texture parent=#1268 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1268.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1273 Texture parent=#1268 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1268.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1274 Texture parent=#1268 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1268.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1275 Texture parent=#1268 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1268.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1276 Texture parent=#1268 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1268.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1277 Button parent=#504 level=19 size=14.4x18 points=LEFT@#504.LEFT(11.133,0) fontstring=#1278 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1278 FontString parent=#1277 layer=OVERLAY:0
-1279 Texture parent=#1277 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1277.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1280 Texture parent=#1277 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1277.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
-1281 Texture parent=#1277 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1277.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1282 Texture parent=#504 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1277.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1283 Button parent=#504 level=19 size=21.889x18 points=RIGHT@#504.RIGHT(-0.9,0) fontstring=#1284 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1284 FontString parent=#1283 layer=OVERLAY:0
-1285 Texture parent=#1283 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1283.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1286 Texture parent=#1283 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1283.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1287 Texture parent=#1283 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1283.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1288 Texture parent=#1283 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1283.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1289 Texture parent=#1283 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1283.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1290 Texture parent=#1283 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1283.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1291 Texture parent=#1283 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1283.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1292 Button parent=#522 level=19 size=14.4x18 points=LEFT@#522.LEFT(11.133,0) fontstring=#1293 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1293 FontString parent=#1292 layer=OVERLAY:0
-1294 Texture parent=#1292 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1292.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1295 Texture parent=#1292 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1292.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
-1296 Texture parent=#1292 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1292.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1297 Texture parent=#522 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1292.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1298 Button parent=#522 level=19 size=21.889x18 points=RIGHT@#522.RIGHT(-0.9,0) fontstring=#1299 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1299 FontString parent=#1298 layer=OVERLAY:0
-1300 Texture parent=#1298 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1298.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1301 Texture parent=#1298 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1298.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1302 Texture parent=#1298 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1298.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1303 Texture parent=#1298 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1298.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1304 Texture parent=#1298 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1298.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1305 Texture parent=#1298 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1298.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1306 Texture parent=#1298 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1298.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1307 Button parent=#540 level=19 size=14.4x18 points=LEFT@#540.LEFT(11.133,0) fontstring=#1308 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1308 FontString parent=#1307 layer=OVERLAY:0
-1309 Texture parent=#1307 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1307.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1310 Texture parent=#1307 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1307.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
-1311 Texture parent=#1307 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1307.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1312 Texture parent=#540 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1307.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1313 Button parent=#540 level=19 size=21.889x18 points=RIGHT@#540.RIGHT(-0.9,0) fontstring=#1314 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1314 FontString parent=#1313 layer=OVERLAY:0
-1315 Texture parent=#1313 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1313.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1316 Texture parent=#1313 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1313.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1317 Texture parent=#1313 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1313.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1318 Texture parent=#1313 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1313.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1319 Texture parent=#1313 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1313.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1320 Texture parent=#1313 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1313.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1321 Texture parent=#1313 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1313.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1322 Button parent=#558 level=19 size=14.4x18 points=LEFT@#558.LEFT(11.133,0) fontstring=#1323 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1323 FontString parent=#1322 layer=OVERLAY:0
-1324 Texture parent=#1322 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1322.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1325 Texture parent=#1322 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1322.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
-1326 Texture parent=#1322 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1322.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1327 Texture parent=#558 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1322.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1328 Button parent=#558 level=19 size=21.889x18 points=RIGHT@#558.RIGHT(-0.9,0) fontstring=#1329 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1329 FontString parent=#1328 layer=OVERLAY:0
-1330 Texture parent=#1328 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1328.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1331 Texture parent=#1328 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1328.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1332 Texture parent=#1328 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1328.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1333 Texture parent=#1328 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1328.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1334 Texture parent=#1328 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1328.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1335 Texture parent=#1328 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1328.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1336 Texture parent=#1328 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1328.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1337 Button parent=#594 level=19 size=14.4x18 points=LEFT@#594.LEFT(11.133,0) fontstring=#1338 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1338 FontString parent=#1337 layer=OVERLAY:0
-1339 Texture parent=#1337 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1337.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1340 Texture parent=#1337 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1337.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
-1341 Texture parent=#1337 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1337.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1342 Texture parent=#594 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1337.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1343 Button parent=#594 level=19 size=21.889x18 points=RIGHT@#594.RIGHT(-0.9,0) fontstring=#1344 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1344 FontString parent=#1343 layer=OVERLAY:0
-1345 Texture parent=#1343 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1343.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1346 Texture parent=#1343 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1343.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1347 Texture parent=#1343 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1343.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1348 Texture parent=#1343 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1343.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1349 Texture parent=#1343 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1343.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1350 Texture parent=#1343 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1343.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1351 Texture parent=#1343 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1343.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1352 Button parent=#630 level=19 size=14.4x18 points=LEFT@#630.LEFT(11.133,0) fontstring=#1353 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1353 FontString parent=#1352 layer=OVERLAY:0
-1354 Texture parent=#1352 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1352.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1355 Texture parent=#1352 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1352.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
-1356 Texture parent=#1352 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1352.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1357 Texture parent=#630 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1352.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1358 Button parent=#630 level=19 size=21.889x18 points=RIGHT@#630.RIGHT(-0.9,0) fontstring=#1359 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1359 FontString parent=#1358 layer=OVERLAY:0
-1360 Texture parent=#1358 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1358.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1361 Texture parent=#1358 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1358.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1362 Texture parent=#1358 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1358.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1363 Texture parent=#1358 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1358.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1364 Texture parent=#1358 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1358.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1365 Texture parent=#1358 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1358.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1366 Texture parent=#1358 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1358.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1367 Button parent=#648 level=19 size=14.4x18 points=LEFT@#648.LEFT(11.133,0) fontstring=#1368 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1368 FontString parent=#1367 layer=OVERLAY:0
-1369 Texture parent=#1367 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1367.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1370 Texture parent=#1367 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1367.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
-1371 Texture parent=#1367 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1367.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1372 Texture parent=#648 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1367.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1373 Button parent=#648 level=19 size=21.889x18 points=RIGHT@#648.RIGHT(-0.9,0) fontstring=#1374 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1374 FontString parent=#1373 layer=OVERLAY:0
-1375 Texture parent=#1373 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1373.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1376 Texture parent=#1373 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1373.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1377 Texture parent=#1373 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1373.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1378 Texture parent=#1373 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1373.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1379 Texture parent=#1373 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1373.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1380 Texture parent=#1373 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1373.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1381 Texture parent=#1373 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1373.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1382 Button parent=#684 level=19 size=14.4x18 points=LEFT@#684.LEFT(11.133,0) fontstring=#1383 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1383 FontString parent=#1382 layer=OVERLAY:0
-1384 Texture parent=#1382 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1382.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1385 Texture parent=#1382 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1382.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
-1386 Texture parent=#1382 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1382.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1387 Texture parent=#684 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1382.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1388 Button parent=#684 level=19 size=21.889x18 points=RIGHT@#684.RIGHT(-0.9,0) fontstring=#1389 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1389 FontString parent=#1388 layer=OVERLAY:0
-1390 Texture parent=#1388 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1388.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1391 Texture parent=#1388 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1388.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1392 Texture parent=#1388 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1388.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1393 Texture parent=#1388 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1388.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1394 Texture parent=#1388 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1388.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1395 Texture parent=#1388 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1388.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1396 Texture parent=#1388 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1388.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1397 Button parent=#702 level=19 size=14.4x18 points=LEFT@#702.LEFT(11.133,0) fontstring=#1398 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1398 FontString parent=#1397 layer=OVERLAY:0
-1399 Texture parent=#1397 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1397.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1400 Texture parent=#1397 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1397.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
-1401 Texture parent=#1397 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1397.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1402 Texture parent=#702 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1397.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1403 Button parent=#702 level=19 size=21.889x18 points=RIGHT@#702.RIGHT(-0.9,0) fontstring=#1404 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1404 FontString parent=#1403 layer=OVERLAY:0
-1405 Texture parent=#1403 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1403.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1406 Texture parent=#1403 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1403.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1407 Texture parent=#1403 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1403.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1408 Texture parent=#1403 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1403.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1409 Texture parent=#1403 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1403.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1410 Texture parent=#1403 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1403.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1411 Texture parent=#1403 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1403.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1412 Button parent=#720 level=19 size=14.4x18 points=LEFT@#720.LEFT(11.133,0) fontstring=#1413 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1413 FontString parent=#1412 layer=OVERLAY:0
-1414 Texture parent=#1412 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1412.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
-1415 Texture parent=#1412 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1412.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
-1416 Texture parent=#1412 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1412.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
-1417 Texture parent=#720 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1412.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
-1418 Button parent=#720 level=19 size=21.889x18 points=RIGHT@#720.RIGHT(-0.9,0) fontstring=#1419 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
-1419 FontString parent=#1418 layer=OVERLAY:0
-1420 Texture parent=#1418 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1418.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
-1421 Texture parent=#1418 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1418.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1422 Texture parent=#1418 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1418.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
-1423 Texture parent=#1418 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1418.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
-1424 Texture parent=#1418 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1418.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
-1425 Texture parent=#1418 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1418.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1426 Texture parent=#1418 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1418.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
-1427 Frame parent=#377 level=17 size=1x1 points=TOPLEFT@#377.TOPLEFT(0,0)
-1428 Frame parent=#1427 hidden level=17 size=330x71.778 points=TOPLEFT@#1427.TOPLEFT(0,-23.333)
-1429 Texture parent=#1428 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1428.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1428.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
-1430 Texture parent=#1428 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1428.TOPLEFT(0,0);TOPRIGHT@#1428.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
-1431 Texture parent=#1428 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1428.BOTTOMRIGHT(0,0);TOPRIGHT@#1428.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
-1432 Texture parent=#1428 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1428.BOTTOMRIGHT(0,0);TOPLEFT@#1428.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.28)
-1433 Texture parent=#1428 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1428.BOTTOMLEFT(0,0);TOPLEFT@#1428.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
-1434 Frame parent=#1427 hidden level=17 size=330x35.778 points=TOPLEFT@#1427.TOPLEFT(0,-117.333)
-1435 Texture parent=#1434 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1434.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1434.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
-1436 Texture parent=#1434 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1434.TOPLEFT(0,0);TOPRIGHT@#1434.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
-1437 Texture parent=#1434 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1434.BOTTOMRIGHT(0,0);TOPRIGHT@#1434.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
-1438 Texture parent=#1434 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1434.BOTTOMRIGHT(0,0);TOPLEFT@#1434.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.14)
-1439 Texture parent=#1434 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1434.BOTTOMLEFT(0,0);TOPLEFT@#1434.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
-1440 Frame parent=#1427 hidden level=17 size=330x89.778 points=TOPLEFT@#1427.TOPLEFT(0,-175.333)
-1441 Texture parent=#1440 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1440.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1440.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
-1442 Texture parent=#1440 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1440.TOPLEFT(0,0);TOPRIGHT@#1440.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
-1443 Texture parent=#1440 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1440.BOTTOMRIGHT(0,0);TOPRIGHT@#1440.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
-1444 Texture parent=#1440 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1440.BOTTOMRIGHT(0,0);TOPLEFT@#1440.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.351)
-1445 Texture parent=#1440 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1440.BOTTOMLEFT(0,0);TOPLEFT@#1440.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
-1446 Frame parent=#1427 hidden level=17 size=330x35.778 points=TOPLEFT@#1427.TOPLEFT(0,-287.333)
-1447 Texture parent=#1446 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1446.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1446.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
-1448 Texture parent=#1446 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1446.TOPLEFT(0,0);TOPRIGHT@#1446.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
-1449 Texture parent=#1446 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1446.BOTTOMRIGHT(0,0);TOPRIGHT@#1446.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
-1450 Texture parent=#1446 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1446.BOTTOMRIGHT(0,0);TOPLEFT@#1446.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.14)
-1451 Texture parent=#1446 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1446.BOTTOMLEFT(0,0);TOPLEFT@#1446.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
-1452 Frame parent=#1427 hidden level=17 size=330x53.778 points=TOPLEFT@#1427.TOPLEFT(0,-345.333)
-1453 Texture parent=#1452 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1452.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1452.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
-1454 Texture parent=#1452 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1452.TOPLEFT(0,0);TOPRIGHT@#1452.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
-1455 Texture parent=#1452 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1452.BOTTOMRIGHT(0,0);TOPRIGHT@#1452.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
-1456 Texture parent=#1452 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1452.BOTTOMRIGHT(0,0);TOPLEFT@#1452.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.21)
-1457 Texture parent=#1452 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1452.BOTTOMLEFT(0,0);TOPLEFT@#1452.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
-1458 Frame parent=#1427 hidden level=17 size=330x71.778 points=TOPLEFT@#1427.TOPLEFT(0,-421.333)
-1459 Texture parent=#1458 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1458.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1458.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
-1460 Texture parent=#1458 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1458.TOPLEFT(0,0);TOPRIGHT@#1458.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
-1461 Texture parent=#1458 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1458.BOTTOMRIGHT(0,0);TOPRIGHT@#1458.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
-1462 Texture parent=#1458 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1458.BOTTOMRIGHT(0,0);TOPLEFT@#1458.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.28)
-1463 Texture parent=#1458 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1458.BOTTOMLEFT(0,0);TOPLEFT@#1458.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
-1464 Texture parent=#882 layer=BACKGROUND:-8 size=330x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.067,g=0.071,r=0.075},{a=0,b=0.071,g=0.075,r=0.079})
-1465 Texture parent=#882 layer=BACKGROUND:-6 size=330x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("VERTICAL",{a=1,b=0.153,g=0.208,r=0.245},{a=0,b=0.153,g=0.208,r=0.245}) SetTexCoord(0,1.289,1.671,1.804)
-1466 Texture parent=#882 layer=BACKGROUND:-5 size=330x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0.834,0.987)
-1467 Texture parent=#882 layer=BACKGROUND:-4 size=330x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ListBook" SetGradient("VERTICAL",{a=1,b=0.286,g=0.396,r=0.486},{a=0,b=0.286,g=0.396,r=0.486}) SetTexCoord(0,1,0.92,0.994)
-1468 Texture parent=#882 layer=BACKGROUND:-3 size=330x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.357,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0.92,0.994)
-1469 Texture parent=#882 layer=BACKGROUND:-2 size=25.556x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfEdge" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
-1470 Texture parent=#882 layer=BACKGROUND:-2 size=25.556x34 points=TOPLEFT@#882.TOPLEFT(304.444,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfEdge" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(1,0,0,1)
-1471 Texture parent=#882 layer=BACKGROUND:-8 size=330x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.067,g=0.071,r=0.075},{a=1,b=0.067,g=0.071,r=0.075})
-1472 Texture parent=#882 layer=BACKGROUND:-6 size=330x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("VERTICAL",{a=1,b=0.153,g=0.208,r=0.245},{a=1,b=0.153,g=0.208,r=0.245}) SetTexCoord(0,1.289,1.804,1.816)
-1473 Texture parent=#882 layer=BACKGROUND:-5 size=330x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=1,b=0,g=0,r=0}) SetTexCoord(0,1,0.987,1)
-1474 Texture parent=#882 layer=BACKGROUND:-4 size=330x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ListBook" SetGradient("VERTICAL",{a=1,b=0.286,g=0.396,r=0.486},{a=1,b=0.286,g=0.396,r=0.486}) SetTexCoord(0,1,0.994,1)
-1475 Texture parent=#882 layer=BACKGROUND:-3 size=330x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.357,b=0,g=0,r=0},{a=0.357,b=0,g=0,r=0}) SetTexCoord(0,1,0.994,1)
-1476 Texture parent=#882 layer=BACKGROUND:-2 size=25.556x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfEdge" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0.21,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
-1477 Texture parent=#882 layer=BACKGROUND:-2 size=25.556x3 points=TOPLEFT@#883.TOPLEFT(304.444,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfEdge" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0.21,b=0,g=0,r=0}) SetTexCoord(1,0,0,1)
-1478 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(180.668,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0,0.5,0,1)
-1479 Texture parent=#950 layer=ARTWORK:3 size=15.467x4.267 points=TOPLEFT@#950.TOPLEFT(182.802,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0.5,0.5,0,1)
-1480 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(198.268,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0.5,1,0,1)
-1481 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(200.935,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0,0.5,0,1)
-1482 Texture parent=#950 layer=ARTWORK:3 size=15.467x4.267 points=TOPLEFT@#950.TOPLEFT(203.068,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0.5,0.5,0,1)
-1483 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(218.535,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0.5,1,0,1)
-1484 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(221.202,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0,g=0.56,r=0.72},{a=1,b=0,g=1,r=1}) SetTexCoord(0,0.5,0,1)
-1485 Texture parent=#950 layer=ARTWORK:3 size=26.667x4.267 points=TOPLEFT@#950.TOPLEFT(223.335,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0,g=0.56,r=0.72},{a=1,b=0,g=1,r=1}) SetTexCoord(0.5,0.5,0,1)
-1486 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(250.002,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0,g=0.56,r=0.72},{a=1,b=0,g=1,r=1}) SetTexCoord(0.5,1,0,1)
-1487 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(252.668,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,0.5,0,1)
-1488 Texture parent=#950 layer=ARTWORK:3 size=15.467x4.267 points=TOPLEFT@#950.TOPLEFT(254.802,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,0.5,0,1)
-1489 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(270.268,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,1,0,1)
-1490 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(272.935,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,0.5,0,1)
-1491 Texture parent=#950 layer=ARTWORK:3 size=15.467x4.267 points=TOPLEFT@#950.TOPLEFT(275.068,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,0.5,0,1)
-1492 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(290.535,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,1,0,1)
-1493 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(293.202,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,0.5,0,1)
-1494 Texture parent=#950 layer=ARTWORK:3 size=15.467x4.267 points=TOPLEFT@#950.TOPLEFT(295.335,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,0.5,0,1)
-1495 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(310.802,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,1,0,1)
-1496 Texture parent=#950 layer=BACKGROUND:-8 size=330x28.889 points=TOPLEFT@#950.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("HORIZONTAL",{a=1,b=0.192,g=0.261,r=0.307},{a=1,b=0.192,g=0.261,r=0.307}) SetTexCoord(0.935,2.223,0.282,0.395)
-1497 Texture parent=#950 layer=BACKGROUND:1 size=72.6x28.889 points=TOPLEFT@#950.TOPLEFT(257.4,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.14,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
-1498 Texture parent=#950 layer=BACKGROUND:2 size=330x28.889 points=TOPLEFT@#950.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0.255,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
-1499 Texture parent=#950 layer=BACKGROUND:3 size=330x3.889 points=TOPLEFT@#950.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.38,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
-1500 Frame parent=#890 level=16 size=328x43.1 points=TOPLEFT@#18.TOPLEFT(706.5,-459.47) SetClipsChildren(true)
-1501 Frame parent=#1500 level=17 size=328x43.1 points=TOPLEFT@#18.TOPLEFT(706.5,-459.47)
-1502 Texture parent=#1501 hidden layer=ARTWORK:0 colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0,b=0.114,g=0.475,r=0.627},{a=0.7,b=0.114,g=0.475,r=0.627})
-1503 Texture parent=#1501 hidden layer=ARTWORK:0 points=TOPLEFT@#1502.TOPRIGHT(0,0) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0.7,b=0.114,g=0.475,r=0.627},{a=0,b=0.114,g=0.475,r=0.627})
-1504 Texture parent=#1501 hidden layer=ARTWORK:0 colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0.5,b=0.184,g=0.729,r=0.898},{a=0,b=0.184,g=0.729,r=0.898})
-1505 Texture parent=#1501 hidden layer=ARTWORK:0 points=TOPLEFT@#1504.BOTTOMLEFT(0,0) colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0,b=0.184,g=0.729,r=0.898},{a=0.5,b=0.184,g=0.729,r=0.898})
-1506 FontString parent=#1501 layer=OVERLAY:0 points=LEFT@#1501.TOPLEFT(16,-22.3) text="Rewards" font="Fonts\\FRIZQT__.TTF",13,"" color=0.933,0.898,0.808,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1507 Frame parent=#1501 level=18 size=24x24 points=TOPLEFT@#1501.TOPLEFT(250.8,-9.7) SetHitRectInsets(0,-37.2,0,0) scripts=OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
-1508 Texture parent=#1507 layer=BACKGROUND:0 size=36x36 points=CENTER@#1507.CENTER(0,0) vertex=0.792,0.455,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\MedalSeat"
-1509 Texture parent=#1507 layer=ARTWORK:0 size=15.84x15.84 points=TOPLEFT@#1507.TOPLEFT(4.08,-4.08) texture="Interface\\Icons\\XP_Icon" masks=#1510 SetTexCoord(0.1,0.9,0.12,0.92)
-1510 MaskTexture parent=#1507 layer=ARTWORK:0 points=BOTTOMRIGHT@#1509.BOTTOMRIGHT(0,0);TOPLEFT@#1509.TOPLEFT(0,0) texture="Interface\\CharacterFrame\\TempPortraitAlphaMask"("CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
-1511 Texture parent=#1507 layer=OVERLAY:0 size=24x24 points=TOPLEFT@#1507.TOPLEFT(0,0) vertex=1,0.818,0.459 texture="Interface\\AddOns\\CleanQuestLog\\Media\\MedalRing" SetDesaturated(true)
-1512 FontString parent=#1507 layer=OVERLAY:0 points=LEFT@#1511.RIGHT(7.2,-0.6) text="4,950" font="Fonts\\FRIZQT__.TTF",12,"" color=0.933,0.898,0.808 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1513 Texture parent=#1507 hidden layer=OVERLAY:2 size=16x16 points=CENTER@#1511.BOTTOMRIGHT(-1,2) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CountBadge"
-1514 FontString parent=#1507 hidden layer=OVERLAY:3 points=CENTER@#1513.CENTER(0,-0.3) text="" font="Fonts\\FRIZQT__.TTF",10.5,"OUTLINE" color=1,1,1,1 SetJustifyH("CENTER") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
-1515 Texture parent=#890 layer=BORDER:0 size=330x8 points=TOPLEFT@#890.TOPLEFT(0,-402.9) colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0,b=0.51,g=0.804,r=1},{a=0.055,b=0.51,g=0.804,r=1})
-1516 Frame parent=#890 level=18 size=330x8.35 points=TOPLEFT@#890.TOPLEFT(0,-394.9)
-1517 Texture parent=#1516 layer=BACKGROUND:0 size=330x8 points=TOPLEFT@#1516.TOPLEFT(0,0) colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0.34,b=0.016,g=0.094,r=0.204},{a=0,b=0.016,g=0.094,r=0.204})
-1518 Texture parent=#1516 layer=ARTWORK:0 size=92.4x1.45 points=TOPLEFT@#1516.TOPLEFT(0,-6.9) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=1,b=0.141,g=0.361,r=0.463},{a=1,b=0.416,g=0.725,r=0.882})
-1519 Texture parent=#1516 layer=ARTWORK:0 size=145.2x1.45 points=TOPLEFT@#1516.TOPLEFT(92.4,-6.9) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=1,b=0.416,g=0.725,r=0.882},{a=1,b=0.416,g=0.725,r=0.882})
-1520 Texture parent=#1516 layer=ARTWORK:0 size=92.4x1.45 points=TOPLEFT@#1516.TOPLEFT(237.6,-6.9) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=1,b=0.416,g=0.725,r=0.882},{a=1,b=0.141,g=0.361,r=0.463})
-1521 Texture parent=#890 layer=BORDER:-8 size=330x18.102 points=TOPLEFT@#1515.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.098,g=0.106,r=0.11},{a=1,b=0.125,g=0.137,r=0.141})
-1522 Texture parent=#890 layer=BORDER:-8 size=330x24.998 points=TOPLEFT@#1515.TOPLEFT(0,-18.102) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.067,g=0.071,r=0.075},{a=1,b=0.098,g=0.106,r=0.11})
-1523 Texture parent=#890 layer=BORDER:-7 size=330x43.1 points=TOPLEFT@#1515.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfGlow" SetGradient("VERTICAL",{a=0.138,b=0.404,g=0.416,r=0.431},{a=0.138,b=0.404,g=0.416,r=0.431}) SetTexCoord(0,1,0,0.24)
-1524 Texture parent=#890 layer=BORDER:-6 size=330x43.1 points=TOPLEFT@#1515.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("VERTICAL",{a=1,b=0.153,g=0.208,r=0.245},{a=1,b=0.153,g=0.208,r=0.245}) SetTexCoord(0.13,1.419,0.434,0.602)
-1525 Texture parent=#890 layer=BORDER:-5 size=330x21.55 points=TOPLEFT@#1515.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=1,b=0,g=0,r=0}) SetTexCoord(0,1,0,0.5)
-1526 Texture parent=#890 layer=BORDER:-5 size=330x21.55 points=TOPLEFT@#1515.TOPLEFT(0,-21.55) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=1,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,1)
-1527 Texture parent=#890 layer=BORDER:-3 size=330x43.1 points=TOPLEFT@#1515.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0.21,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
-1528 FontString parent=#902 layer=OVERLAY:0 size=296x- points=TOPLEFT@#902.TOPLEFT(16,-113.111) text="Description" font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3) SetWordWrap(true)
-1529 Texture parent=#902 layer=ARTWORK:0 size=108.917x0.7 points=TOPLEFT@#902.TOPLEFT(94.167,-120.167) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0.55,b=0.133,g=0.29,r=0.42},{a=0.55,b=0.133,g=0.29,r=0.42})
-1530 Texture parent=#902 layer=ARTWORK:0 size=108.917x0.7 points=TOPLEFT@#1529.TOPRIGHT(0,0) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0.55,b=0.133,g=0.29,r=0.42},{a=0,b=0.133,g=0.29,r=0.42})
-1531 FontString parent=#902 layer=OVERLAY:0 size=296x- points=TOPLEFT@#902.TOPLEFT(16,-134.361) text="The only information we have thus far, then, is that Nathanos Marris may have been slain by this Blightcaller. We assume the Blightcaller is the same fiend that disposed of my agents." font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1532 FontString parent=#902 layer=OVERLAY:0 size=296x- points=TOPLEFT@#902.TOPLEFT(16,-156.861) text="Flint Shadowmore, another SI:7 operative, is stationed at the Alliance encampment of Chillwind Point in the Western Plaguelands. Seek him out; he will debrief you on the current situation in the Plagues and give you an assignment." font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1533 FontString parent=#902 layer=OVERLAY:0 size=296x- points=TOPLEFT@#902.TOPLEFT(16,-179.361) text="Good luck, Lumi Lightwhistle." font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
-1534 Frame parent=#964 level=14 points=BOTTOMRIGHT@#964.BOTTOMRIGHT(0,0);TOPLEFT@#964.TOPLEFT(0,0)
-1535 Texture parent=#1534 layer=BACKGROUND:0 size=1036.4x10 points=TOPLEFT@#18.TOPLEFT(3.1,-524.97) colortex=0.043,0.031,0.024,1 texture="color"
-1536 Texture parent=#1534 layer=BORDER:0 size=52.184x10 points=TOPLEFT@#18.TOPLEFT(3.1,-524.97) vertex=0.122,0.31,0.749,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_bar"
-1537 Texture parent=#1534 layer=BORDER:1 size=396.712x10 points=TOPLEFT@#18.TOPLEFT(55.284,-524.97) vertex=0.247,0.753,0.91,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_bar"
-1538 Texture parent=#1534 layer=BORDER:2 size=12.8x10 points=TOPLEFT@#18.TOPLEFT(42.484,-524.97) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_bar" SetGradient("HORIZONTAL",{a=0,b=0.91,g=0.753,r=0.247},{a=1,b=0.91,g=0.753,r=0.247})
-1539 Texture parent=#1534 layer=ARTWORK:0 size=448.896x2.133 points=TOPLEFT@#18.TOPLEFT(3.1,-525.503) texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD") SetGradient("VERTICAL",{a=0,b=1,g=1,r=1},{a=0.2,b=1,g=1,r=1})
-1540 Texture parent=#1534 hidden layer=ARTWORK:3
-1541 Frame parent=#1534 level=23 points=BOTTOMRIGHT@#1534.BOTTOMRIGHT(0,0);TOPLEFT@#1534.TOPLEFT(0,0)
-1542 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(57.353,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1543 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(57.887,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1544 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(108.873,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1545 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(109.407,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1546 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(160.393,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1547 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(160.927,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1548 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(211.913,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1549 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(212.447,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1550 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(263.433,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1551 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(263.967,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1552 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(314.953,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1553 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(315.487,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1554 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(366.473,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1555 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(367.007,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1556 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(417.993,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1557 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(418.527,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1558 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(469.513,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1559 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(470.047,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1560 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(521.033,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1561 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(521.567,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1562 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(572.553,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1563 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(573.087,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1564 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(624.073,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1565 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(624.607,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1566 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(675.593,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1567 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(676.127,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1568 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(727.113,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1569 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(727.647,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1570 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(778.633,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1571 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(779.167,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1572 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(830.153,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1573 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(830.687,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1574 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(881.673,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1575 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(882.207,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1576 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(933.193,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1577 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(933.727,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1578 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(984.713,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
-1579 Texture parent=#1541 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(985.247,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-1580 FontString parent=#1541 hidden layer=OVERLAY:0 points=CENTER@#18.TOPLEFT(521.3,-529.97) text="|cffffffff7,802 / 187,900|r" font="Fonts\\FRIZQT__.TTF",10.5,"OUTLINE" color=1,1,1,1 SetJustifyH("CENTER") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1581 Frame parent=#1541 level=24 mouse size=1030.4x16 points=TOPLEFT@#18.TOPLEFT(6.1,-521.97) scripts=OnEnter,OnHide,OnLeave
-1582 Frame parent=#1581 level=25 size=403.112x10 points=TOPLEFT@#18.TOPLEFT(48.884,-524.97)
-1583 Texture parent=#1123 layer=ARTWORK:0 points=BOTTOMRIGHT@#1125.BOTTOMRIGHT(16,-9);TOPLEFT@#1125.TOPLEFT(-16,9) colortex=0.043,0.039,0.035,0.8 texture="color"
-1584 Texture parent=#1133 hidden layer=BACKGROUND:1 size=7.222x26.25 points=TOPLEFT@#1133.TOPLEFT(53.778,0) vertex=1,1,1,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0,0.271,0,1)
-1585 Texture parent=#1133 layer=BACKGROUND:1 size=104.847x26.25 points=TOPLEFT@#1133.TOPLEFT(0,0) vertex=1,1,1,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0.45,0.55,0,1)
-1586 Texture parent=#1133 layer=BACKGROUND:1 size=7.222x26.25 points=TOPLEFT@#1133.TOPLEFT(104.847,0) vertex=1,1,1,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0.729,1,0,1)
-1587 Texture parent=#1133 layer=ARTWORK:0 size=11.111x26.25 points=TOPLEFT@#1133.TOPLEFT(103.181,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathCut" SetTexCoord(0,1,0,1)
-1588 Texture parent=#1133 hidden layer=ARTWORK:1 size=8.333x8.333 points=TOPLEFT@#1133.TOPLEFT(89.896,-9.514) vertex=0,0,0,0.6 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0) SetTexCoord(0,1,0,1)
-1589 Texture parent=#1133 hidden layer=ARTWORK:2 size=8.333x8.333 points=TOPLEFT@#1133.TOPLEFT(89.896,-8.958) vertex=0.878,0.71,0.38,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0) SetTexCoord(0,1,0,1)
-1590 FontString parent=#1133 layer=OVERLAY:0 points=CENTER@#1133.TOPLEFT(78.188,-13.125) text="World" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.773,0.749,0.69 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1591 Texture parent=#1133 layer=BACKGROUND:1 size=7.222x26.25 points=TOPLEFT@#1133.TOPLEFT(105.403,0) vertex=0.878,0.71,0.38,0.46 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0,0.271,0,1)
-1592 Texture parent=#1133 layer=BACKGROUND:1 size=138.347x26.25 points=TOPLEFT@#1133.TOPLEFT(112.625,0) vertex=0.878,0.71,0.38,0.46 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0.45,0.55,0,1)
-1593 Texture parent=#1133 layer=BACKGROUND:1 size=7.222x26.25 points=TOPLEFT@#1133.TOPLEFT(250.972,0) vertex=0.878,0.71,0.38,0.46 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0.729,1,0,1)
-1594 Texture parent=#1133 layer=ARTWORK:0 size=11.111x26.25 points=TOPLEFT@#1133.TOPLEFT(249.306,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathCut" SetTexCoord(0,1,0,1)
-1595 Texture parent=#1133 hidden layer=ARTWORK:1 size=8.333x8.333 points=TOPLEFT@#1133.TOPLEFT(236.021,-9.514) vertex=0,0,0,0.6 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0) SetTexCoord(0,1,0,1)
-1596 Texture parent=#1133 hidden layer=ARTWORK:2 size=8.333x8.333 points=TOPLEFT@#1133.TOPLEFT(236.021,-8.958) vertex=0.878,0.71,0.38,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0) SetTexCoord(0,1,0,1)
-1597 FontString parent=#1133 layer=OVERLAY:0 points=LEFT@#1133.TOPLEFT(125.125,-13.125) text="Western Plaguelands" font="Fonts\\FRIZQT__.TTF",10.5,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1598 Texture parent=#1051 layer=BACKGROUND:-8 size=118x28.889 points=TOPLEFT@#1051.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("HORIZONTAL",{a=1,b=0.131,g=0.179,r=0.21},{a=1,b=0.131,g=0.179,r=0.21}) SetTexCoord(0,0.461,0.282,0.395)
-1599 Texture parent=#1051 layer=BACKGROUND:2 size=118x28.889 points=TOPLEFT@#1051.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0.255,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
-1600 Texture parent=#1051 layer=BACKGROUND:3 size=118x3.889 points=TOPLEFT@#1051.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.38,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
-1601 Texture parent=#1055 layer=BACKGROUND:-8 size=118x28.889 points=TOPLEFT@#1055.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("HORIZONTAL",{a=1,b=0.071,g=0.097,r=0.114},{a=1,b=0.071,g=0.097,r=0.114}) SetTexCoord(0.461,0.921,0.282,0.395)
-1602 Texture parent=#1055 layer=BACKGROUND:2 size=118x28.889 points=TOPLEFT@#1055.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0.255,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
-1603 Texture parent=#1055 layer=BACKGROUND:3 size=118x3.889 points=TOPLEFT@#1055.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.38,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
-1604 FontString parent=#1083 layer=OVERLAY:0 size=31.5x- points=TOPLEFT@#1083.TOPLEFT(25,-11.732) text="31,120" font="Fonts\\FRIZQT__.TTF",10.5,"" color=1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1605 FontString parent=#1083 layer=OVERLAY:0 size=52.5x- points=TOPLEFT@#1083.TOPLEFT(60.389,-11.732) text="experience" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.667,0.651,0.624 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1606 Frame parent=#1061 level=6 size=236x18.889 points=TOPLEFT@#1061.TOPLEFT(0,0)
-1607 FontString parent=#1606 layer=OVERLAY:0 size=98x- points=LEFT@#1606.TOPLEFT(11.111,-13.198) text="Stormwind City" font="Fonts\\FRIZQT__.TTF",14,"" color=0.58,0.565,0.533 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1608 Frame parent=#1061 level=6 size=236x18.889 points=TOPLEFT@#1061.TOPLEFT(0,-60)
-1609 FontString parent=#1608 layer=OVERLAY:0 size=133x- points=LEFT@#1608.TOPLEFT(11.111,-13.198) text="Western Plaguelands" font="Fonts\\FRIZQT__.TTF",14,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1610 Texture parent=#1608 layer=BACKGROUND:3 size=165.2x0.533 points=TOPLEFT@#1608.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("HORIZONTAL",{a=0.041,b=0.31,g=0.467,r=0.545},{a=0.34,b=0.31,g=0.467,r=0.545}) SetTexCoord(0,1,0,1)
-1611 Texture parent=#1608 layer=BACKGROUND:3 size=70.8x0.533 points=TOPLEFT@#1608.TOPLEFT(165.2,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("HORIZONTAL",{a=0.34,b=0.31,g=0.467,r=0.545},{a=0.34,b=0.31,g=0.467,r=0.545}) SetTexCoord(0,1,0,1)
-1612 Frame parent=#1061 level=6 size=236x18.889 points=TOPLEFT@#1061.TOPLEFT(0,-132.778)
-1613 FontString parent=#1612 layer=OVERLAY:0 size=98x- points=LEFT@#1612.TOPLEFT(11.111,-13.198) text="Stormwind City" font="Fonts\\FRIZQT__.TTF",14,"" color=0.796,0.78,0.745 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1614 Texture parent=#1612 layer=BACKGROUND:3 size=165.2x0.533 points=TOPLEFT@#1612.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("HORIZONTAL",{a=0.041,b=0.31,g=0.467,r=0.545},{a=0.34,b=0.31,g=0.467,r=0.545}) SetTexCoord(0,1,0,1)
-1615 Texture parent=#1612 layer=BACKGROUND:3 size=70.8x0.533 points=TOPLEFT@#1612.TOPLEFT(165.2,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("HORIZONTAL",{a=0.34,b=0.31,g=0.467,r=0.545},{a=0.34,b=0.31,g=0.467,r=0.545}) SetTexCoord(0,1,0,1)
-1616 Button parent=#1061 level=7 size=236x16.667 points=TOPLEFT@#1061.TOPLEFT(0,-22.222) fontstring=#1617 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
-1617 FontString parent=#1616 layer=OVERLAY:0
-1618 Texture parent=#1616 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1616.BOTTOMRIGHT(0,0);TOPLEFT@#1616.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
-1619 Texture parent=#1616 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1616.TOPLEFT(0,0);TOPRIGHT@#1616.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1620 Texture parent=#1616 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1616.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1616.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1621 FontString parent=#1616 layer=OVERLAY:0 size=162x- points=LEFT@#1616.TOPLEFT(25,-8.693) text="|cff3a7a3e[60]|r The First and the Last" font="Fonts\\FRIZQT__.TTF",12,"" color=0.29,0.627,0.306 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1622 FontString parent=#1616 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1623 Button parent=#1061 level=7 size=236x16.667 points=TOPLEFT@#1061.TOPLEFT(0,-38.889) fontstring=#1624 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
-1624 FontString parent=#1623 layer=OVERLAY:0
-1625 Texture parent=#1623 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1623.BOTTOMRIGHT(0,0);TOPLEFT@#1623.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
-1626 Texture parent=#1623 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1623.TOPLEFT(0,0);TOPRIGHT@#1623.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1627 Texture parent=#1623 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1623.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1623.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1628 FontString parent=#1623 layer=OVERLAY:0 size=114x- points=LEFT@#1623.TOPLEFT(25,-8.693) text="|cff3a7a3e[60]|r Honor the Dead" font="Fonts\\FRIZQT__.TTF",12,"" color=0.29,0.627,0.306 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1629 FontString parent=#1623 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1630 Button parent=#1061 level=7 size=236x29.444 points=TOPLEFT@#1061.TOPLEFT(0,-82.222) fontstring=#1631 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
-1631 FontString parent=#1630 layer=OVERLAY:0
-1632 Texture parent=#1630 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1630.BOTTOMRIGHT(0,0);TOPLEFT@#1630.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
-1633 Texture parent=#1630 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1630.TOPLEFT(0,0);TOPRIGHT@#1630.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1634 Texture parent=#1630 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1630.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1630.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1635 FontString parent=#1630 layer=OVERLAY:0 size=126x- points=LEFT@#1630.TOPLEFT(25,-8.693) text="|cffb89803[60]|r Flint Shadowmore" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1636 FontString parent=#1630 layer=OVERLAY:0 size=199.889x- points=TOPLEFT@#1630.TOPLEFT(25,-16.176) text="Ready to turn in" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1637 Button parent=#1061 level=7 size=236x16.667 points=TOPLEFT@#1061.TOPLEFT(0,-111.667) fontstring=#1638 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
-1638 FontString parent=#1637 layer=OVERLAY:0
-1639 Texture parent=#1637 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1637.BOTTOMRIGHT(0,0);TOPLEFT@#1637.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
-1640 Texture parent=#1637 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1637.TOPLEFT(0,0);TOPRIGHT@#1637.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1641 Texture parent=#1637 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1637.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1637.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1642 FontString parent=#1637 layer=OVERLAY:0 size=144x- points=LEFT@#1637.TOPLEFT(25,-8.693) text="|cff817d75[60]|r The Eastern Plagues" font="Fonts\\FRIZQT__.TTF",12,"" color=0.678,0.655,0.616 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1643 FontString parent=#1637 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1644 Button parent=#1061 level=7 size=236x16.667 points=TOPLEFT@#1061.TOPLEFT(0,-155) fontstring=#1645 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
-1645 FontString parent=#1644 layer=OVERLAY:0
-1646 Texture parent=#1644 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1644.BOTTOMRIGHT(0,0);TOPLEFT@#1644.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
-1647 Texture parent=#1644 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1644.TOPLEFT(0,0);TOPRIGHT@#1644.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1648 Texture parent=#1644 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1644.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1644.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1649 FontString parent=#1644 layer=OVERLAY:0 size=168x- points=LEFT@#1644.TOPLEFT(25,-8.693) text="|cff817d75[60]|r The Blightcaller Cometh" font="Fonts\\FRIZQT__.TTF",12,"" color=0.678,0.655,0.616 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1650 FontString parent=#1644 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1651 Button parent=#1061 level=7 size=236x16.667 points=TOPLEFT@#1061.TOPLEFT(0,-171.667) fontstring=#1652 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
-1652 FontString parent=#1651 layer=OVERLAY:0
-1653 Texture parent=#1651 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1651.BOTTOMRIGHT(0,0);TOPLEFT@#1651.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
-1654 Texture parent=#1651 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1651.TOPLEFT(0,0);TOPRIGHT@#1651.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1655 Texture parent=#1651 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1651.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1651.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-1656 FontString parent=#1651 layer=OVERLAY:0 size=162x- points=LEFT@#1651.TOPLEFT(25,-8.693) text="|cff817d75[60]|r Order Must Be Restored" font="Fonts\\FRIZQT__.TTF",12,"" color=0.678,0.655,0.616 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1657 FontString parent=#1651 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
-1658 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-19.593) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0,0.313)
-1659 Texture parent=#1082 layer=ARTWORK:0 size=11.2x28.267 points=TOPLEFT@#1082.TOPLEFT(8.868,-25.459) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.313)
-1660 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-53.726) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.625)
-1661 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-19.593) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0,0.313)
-1662 Texture parent=#1082 layer=ARTWORK:1 size=11.2x28.267 points=TOPLEFT@#1082.TOPLEFT(8.868,-25.459) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.313)
-1663 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-53.726) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.625)
-1664 Texture parent=#1082 hidden layer=ARTWORK:2 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveLight"
-1665 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.667 points=TOPLEFT@#1082.TOPLEFT(12.068,-22.793) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0,0.5)
-1666 Texture parent=#1082 layer=ARTWORK:3 size=4.267x11.733 points=TOPLEFT@#1082.TOPLEFT(12.068,-25.459) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0.5,0.5)
-1667 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-37.193) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0.5,1)
-1668 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-39.859) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0,0.5)
-1669 Texture parent=#1082 layer=ARTWORK:3 size=4.267x11.733 points=TOPLEFT@#1082.TOPLEFT(12.068,-41.993) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0.5,0.5)
-1670 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-53.726) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0.5,1)
-1671 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-79.859) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0,0.313)
-1672 Texture parent=#1082 layer=ARTWORK:0 size=11.2x41.067 points=TOPLEFT@#1082.TOPLEFT(8.868,-85.193) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.313)
-1673 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-126.259) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.625)
-1674 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-79.859) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0,0.313)
-1675 Texture parent=#1082 layer=ARTWORK:1 size=11.2x41.067 points=TOPLEFT@#1082.TOPLEFT(8.868,-85.193) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.313)
-1676 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-126.259) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.625)
-1677 Texture parent=#1082 layer=ARTWORK:2 size=18.667x41.067 points=TOPLEFT@#1082.TOPLEFT(5.135,-77.193) vertex=0.996,0.804,0.49,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveLight"
-1678 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-83.059) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0,g=1,r=1},{a=1,b=0,g=0.56,r=0.72}) SetTexCoord(0,1,0,0.5)
-1679 Texture parent=#1082 layer=ARTWORK:3 size=4.267x24.533 points=TOPLEFT@#1082.TOPLEFT(12.068,-85.193) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0,g=1,r=1},{a=1,b=0,g=0.56,r=0.72}) SetTexCoord(0,1,0.5,0.5)
-1680 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-109.726) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0,g=1,r=1},{a=1,b=0,g=0.56,r=0.72}) SetTexCoord(0,1,0.5,1)
-1681 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-112.393) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0,0.5)
-1682 Texture parent=#1082 layer=ARTWORK:3 size=4.267x11.733 points=TOPLEFT@#1082.TOPLEFT(12.068,-114.526) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,0.5)
-1683 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-126.259) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,1)
-1684 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-152.393) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0,0.313)
-1685 Texture parent=#1082 layer=ARTWORK:0 size=11.2x28.267 points=TOPLEFT@#1082.TOPLEFT(8.868,-158.259) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.313)
-1686 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-186.526) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.625)
-1687 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-152.393) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0,0.313)
-1688 Texture parent=#1082 layer=ARTWORK:1 size=11.2x28.267 points=TOPLEFT@#1082.TOPLEFT(8.868,-158.259) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.313)
-1689 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-186.526) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.625)
-1690 Texture parent=#1082 hidden layer=ARTWORK:2 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveLight"
-1691 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.667 points=TOPLEFT@#1082.TOPLEFT(12.068,-155.593) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0,0.5)
-1692 Texture parent=#1082 layer=ARTWORK:3 size=4.267x11.2 points=TOPLEFT@#1082.TOPLEFT(12.068,-158.259) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,0.5)
-1693 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.667 points=TOPLEFT@#1082.TOPLEFT(12.068,-169.459) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,1)
-1694 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-172.659) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0,0.5)
-1695 Texture parent=#1082 layer=ARTWORK:3 size=4.267x11.733 points=TOPLEFT@#1082.TOPLEFT(12.068,-174.793) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,0.5)
-1696 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-186.526) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,1)
-1697 Texture parent=#361 layer=BORDER:0 size=330x6.611 points=TOPLEFT@#361.TOPLEFT(0,-19.667) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.294,b=0,g=0,r=0},{a=0.7,b=0,g=0,r=0})
-1698 Texture parent=#361 layer=BORDER:0 size=330x12.278 points=TOPLEFT@#361.TOPLEFT(0,-26.278) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.294,b=0,g=0,r=0})
+1219 Button name=CleanQuestLogMoreButton parent=#1 hidden level=1 fontstring=#1220 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
+1220 FontString parent=#1219 layer=OVERLAY:0
+1221 Button name=CleanQuestLogLessButton parent=#1 hidden level=1 fontstring=#1222 RegisterForClicks("AnyDown","AnyUp") scripts=OnClick
+1222 FontString parent=#1221 layer=OVERLAY:0
+1223 Frame name=CleanQuestLogEscCatcher parent=#1 level=1 scripts=OnHide
+1224 Frame name=CleanQuestLogArrowOwner parent=#2 level=1 secure attr._onstate-combat="\009\009if newstate == \"combat\" then\n\009\009\009self:ClearBindings()\n\009\009end\n\009"
+1225 Button parent=#396 level=19 size=14.4x18 points=LEFT@#396.LEFT(11.133,0) fontstring=#1226 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1226 FontString parent=#1225 layer=OVERLAY:0
+1227 Texture parent=#1225 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1225.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1228 Texture parent=#1225 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1225.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
+1229 Texture parent=#1225 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1225.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1230 Texture parent=#396 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1225.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1231 Button parent=#396 level=19 size=21.889x18 points=RIGHT@#396.RIGHT(-0.9,0) fontstring=#1232 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1232 FontString parent=#1231 layer=OVERLAY:0
+1233 Texture parent=#1231 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1231.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1234 Texture parent=#1231 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1231.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1235 Texture parent=#1231 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1231.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1236 Texture parent=#1231 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1231.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1237 Texture parent=#1231 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1231.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1238 Texture parent=#1231 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1231.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1239 Texture parent=#1231 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1231.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1240 Button parent=#414 level=19 size=14.4x18 points=LEFT@#414.LEFT(11.133,0) fontstring=#1241 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1241 FontString parent=#1240 layer=OVERLAY:0
+1242 Texture parent=#1240 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1240.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1243 Texture parent=#1240 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1240.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
+1244 Texture parent=#1240 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1240.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1245 Texture parent=#414 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1240.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1246 Button parent=#414 level=19 size=21.889x18 points=RIGHT@#414.RIGHT(-0.9,0) fontstring=#1247 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1247 FontString parent=#1246 layer=OVERLAY:0
+1248 Texture parent=#1246 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1246.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1249 Texture parent=#1246 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1246.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1250 Texture parent=#1246 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1246.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1251 Texture parent=#1246 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1246.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1252 Texture parent=#1246 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1246.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1253 Texture parent=#1246 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1246.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1254 Texture parent=#1246 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1246.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1255 Button parent=#432 level=19 size=14.4x18 points=LEFT@#432.LEFT(11.133,0) fontstring=#1256 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1256 FontString parent=#1255 layer=OVERLAY:0
+1257 Texture parent=#1255 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1255.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1258 Texture parent=#1255 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1255.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
+1259 Texture parent=#1255 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1255.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1260 Texture parent=#432 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1255.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1261 Button parent=#432 level=19 size=21.889x18 points=RIGHT@#432.RIGHT(-0.9,0) fontstring=#1262 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1262 FontString parent=#1261 layer=OVERLAY:0
+1263 Texture parent=#1261 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1261.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1264 Texture parent=#1261 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1261.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1265 Texture parent=#1261 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1261.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1266 Texture parent=#1261 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1261.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1267 Texture parent=#1261 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1261.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1268 Texture parent=#1261 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1261.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1269 Texture parent=#1261 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1261.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1270 Button parent=#468 level=19 size=14.4x18 points=LEFT@#468.LEFT(11.133,0) fontstring=#1271 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1271 FontString parent=#1270 layer=OVERLAY:0
+1272 Texture parent=#1270 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1270.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1273 Texture parent=#1270 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1270.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
+1274 Texture parent=#1270 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1270.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1275 Texture parent=#468 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1270.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1276 Button parent=#468 level=19 size=21.889x18 points=RIGHT@#468.RIGHT(-0.9,0) fontstring=#1277 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1277 FontString parent=#1276 layer=OVERLAY:0
+1278 Texture parent=#1276 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1276.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1279 Texture parent=#1276 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1276.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1280 Texture parent=#1276 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1276.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1281 Texture parent=#1276 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1276.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1282 Texture parent=#1276 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1276.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1283 Texture parent=#1276 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1276.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1284 Texture parent=#1276 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1276.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1285 Button parent=#504 level=19 size=14.4x18 points=LEFT@#504.LEFT(11.133,0) fontstring=#1286 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1286 FontString parent=#1285 layer=OVERLAY:0
+1287 Texture parent=#1285 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1285.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1288 Texture parent=#1285 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1285.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
+1289 Texture parent=#1285 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1285.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1290 Texture parent=#504 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1285.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1291 Button parent=#504 level=19 size=21.889x18 points=RIGHT@#504.RIGHT(-0.9,0) fontstring=#1292 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1292 FontString parent=#1291 layer=OVERLAY:0
+1293 Texture parent=#1291 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1291.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1294 Texture parent=#1291 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1291.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1295 Texture parent=#1291 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1291.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1296 Texture parent=#1291 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1291.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1297 Texture parent=#1291 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1291.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1298 Texture parent=#1291 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1291.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1299 Texture parent=#1291 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1291.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1300 Button parent=#522 level=19 size=14.4x18 points=LEFT@#522.LEFT(11.133,0) fontstring=#1301 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1301 FontString parent=#1300 layer=OVERLAY:0
+1302 Texture parent=#1300 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1300.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1303 Texture parent=#1300 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1300.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
+1304 Texture parent=#1300 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1300.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1305 Texture parent=#522 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1300.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1306 Button parent=#522 level=19 size=21.889x18 points=RIGHT@#522.RIGHT(-0.9,0) fontstring=#1307 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1307 FontString parent=#1306 layer=OVERLAY:0
+1308 Texture parent=#1306 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1306.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1309 Texture parent=#1306 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1306.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1310 Texture parent=#1306 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1306.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1311 Texture parent=#1306 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1306.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1312 Texture parent=#1306 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1306.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1313 Texture parent=#1306 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1306.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1314 Texture parent=#1306 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1306.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1315 Button parent=#540 level=19 size=14.4x18 points=LEFT@#540.LEFT(11.133,0) fontstring=#1316 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1316 FontString parent=#1315 layer=OVERLAY:0
+1317 Texture parent=#1315 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1315.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1318 Texture parent=#1315 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1315.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
+1319 Texture parent=#1315 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1315.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1320 Texture parent=#540 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1315.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1321 Button parent=#540 level=19 size=21.889x18 points=RIGHT@#540.RIGHT(-0.9,0) fontstring=#1322 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1322 FontString parent=#1321 layer=OVERLAY:0
+1323 Texture parent=#1321 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1321.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1324 Texture parent=#1321 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1321.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1325 Texture parent=#1321 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1321.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1326 Texture parent=#1321 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1321.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1327 Texture parent=#1321 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1321.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1328 Texture parent=#1321 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1321.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1329 Texture parent=#1321 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1321.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1330 Button parent=#558 level=19 size=14.4x18 points=LEFT@#558.LEFT(11.133,0) fontstring=#1331 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1331 FontString parent=#1330 layer=OVERLAY:0
+1332 Texture parent=#1330 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1330.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1333 Texture parent=#1330 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1330.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
+1334 Texture parent=#1330 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1330.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1335 Texture parent=#558 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1330.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1336 Button parent=#558 level=19 size=21.889x18 points=RIGHT@#558.RIGHT(-0.9,0) fontstring=#1337 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1337 FontString parent=#1336 layer=OVERLAY:0
+1338 Texture parent=#1336 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1336.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1339 Texture parent=#1336 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1336.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1340 Texture parent=#1336 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1336.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1341 Texture parent=#1336 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1336.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1342 Texture parent=#1336 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1336.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1343 Texture parent=#1336 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1336.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1344 Texture parent=#1336 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1336.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1345 Button parent=#594 level=19 size=14.4x18 points=LEFT@#594.LEFT(11.133,0) fontstring=#1346 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1346 FontString parent=#1345 layer=OVERLAY:0
+1347 Texture parent=#1345 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1345.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1348 Texture parent=#1345 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1345.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
+1349 Texture parent=#1345 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1345.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1350 Texture parent=#594 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1345.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1351 Button parent=#594 level=19 size=21.889x18 points=RIGHT@#594.RIGHT(-0.9,0) fontstring=#1352 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1352 FontString parent=#1351 layer=OVERLAY:0
+1353 Texture parent=#1351 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1351.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1354 Texture parent=#1351 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1351.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1355 Texture parent=#1351 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1351.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1356 Texture parent=#1351 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1351.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1357 Texture parent=#1351 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1351.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1358 Texture parent=#1351 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1351.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1359 Texture parent=#1351 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1351.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1360 Button parent=#630 level=19 size=14.4x18 points=LEFT@#630.LEFT(11.133,0) fontstring=#1361 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1361 FontString parent=#1360 layer=OVERLAY:0
+1362 Texture parent=#1360 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1360.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1363 Texture parent=#1360 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1360.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
+1364 Texture parent=#1360 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1360.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1365 Texture parent=#630 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1360.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1366 Button parent=#630 level=19 size=21.889x18 points=RIGHT@#630.RIGHT(-0.9,0) fontstring=#1367 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1367 FontString parent=#1366 layer=OVERLAY:0
+1368 Texture parent=#1366 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1366.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1369 Texture parent=#1366 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1366.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1370 Texture parent=#1366 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1366.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1371 Texture parent=#1366 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1366.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1372 Texture parent=#1366 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1366.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1373 Texture parent=#1366 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1366.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1374 Texture parent=#1366 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1366.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1375 Button parent=#648 level=19 size=14.4x18 points=LEFT@#648.LEFT(11.133,0) fontstring=#1376 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1376 FontString parent=#1375 layer=OVERLAY:0
+1377 Texture parent=#1375 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1375.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1378 Texture parent=#1375 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1375.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
+1379 Texture parent=#1375 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1375.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1380 Texture parent=#648 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1375.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1381 Button parent=#648 level=19 size=21.889x18 points=RIGHT@#648.RIGHT(-0.9,0) fontstring=#1382 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1382 FontString parent=#1381 layer=OVERLAY:0
+1383 Texture parent=#1381 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1381.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1384 Texture parent=#1381 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1381.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1385 Texture parent=#1381 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1381.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1386 Texture parent=#1381 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1381.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1387 Texture parent=#1381 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1381.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1388 Texture parent=#1381 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1381.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1389 Texture parent=#1381 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1381.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1390 Button parent=#684 level=19 size=14.4x18 points=LEFT@#684.LEFT(11.133,0) fontstring=#1391 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1391 FontString parent=#1390 layer=OVERLAY:0
+1392 Texture parent=#1390 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1390.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1393 Texture parent=#1390 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1390.CENTER(0,0) atlas="Quest-In-Progress-Icon-yellow"
+1394 Texture parent=#1390 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1390.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1395 Texture parent=#684 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1390.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1396 Button parent=#684 level=19 size=21.889x18 points=RIGHT@#684.RIGHT(-0.9,0) fontstring=#1397 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1397 FontString parent=#1396 layer=OVERLAY:0
+1398 Texture parent=#1396 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1396.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1399 Texture parent=#1396 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1396.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1400 Texture parent=#1396 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1396.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1401 Texture parent=#1396 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1396.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1402 Texture parent=#1396 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1396.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1403 Texture parent=#1396 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1396.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1404 Texture parent=#1396 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1396.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1405 Button parent=#702 level=19 size=14.4x18 points=LEFT@#702.LEFT(11.133,0) fontstring=#1406 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1406 FontString parent=#1405 layer=OVERLAY:0
+1407 Texture parent=#1405 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1405.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1408 Texture parent=#1405 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1405.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
+1409 Texture parent=#1405 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1405.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1410 Texture parent=#702 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1405.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1411 Button parent=#702 level=19 size=21.889x18 points=RIGHT@#702.RIGHT(-0.9,0) fontstring=#1412 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1412 FontString parent=#1411 layer=OVERLAY:0
+1413 Texture parent=#1411 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1411.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1414 Texture parent=#1411 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1411.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1415 Texture parent=#1411 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1411.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1416 Texture parent=#1411 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1411.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1417 Texture parent=#1411 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1411.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1418 Texture parent=#1411 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1411.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1419 Texture parent=#1411 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1411.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1420 Button parent=#720 level=19 size=14.4x18 points=LEFT@#720.LEFT(11.133,0) fontstring=#1421 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1421 FontString parent=#1420 layer=OVERLAY:0
+1422 Texture parent=#1420 layer=ARTWORK:0 size=22.4x22.4 points=CENTER@#1420.CENTER(0,0) atlas="UI-QuestPoi-QuestNumber"
+1423 Texture parent=#1420 layer=ARTWORK:1 size=22.4x22.4 points=CENTER@#1420.CENTER(0,0) atlas="UI-QuestIcon-TurnIn-Normal"
+1424 Texture parent=#1420 layer=HIGHLIGHT:0 size=22.4x22.4 points=CENTER@#1420.CENTER(0,0) atlas="UI-QuestPoi-InnerGlow" SetBlendMode("ADD")
+1425 Texture parent=#720 hidden alpha=0.5 layer=BACKGROUND:3 size=44.8x44.8 points=CENTER@#1420.CENTER(0,0) atlas="UI-QuestPoi-OuterGlow"
+1426 Button parent=#720 level=19 size=21.889x18 points=RIGHT@#720.RIGHT(-0.9,0) fontstring=#1427 RegisterForClicks("LeftButtonUp","RightButtonUp") scripts=OnClick,OnEnter,OnLeave
+1427 FontString parent=#1426 layer=OVERLAY:0
+1428 Texture parent=#1426 layer=ARTWORK:0 size=18.519x18.519 points=CENTER@#1426.CENTER(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBox"
+1429 Texture parent=#1426 layer=ARTWORK:1 size=18.519x18.519 points=CENTER@#1426.CENTER(0,0) vertex=0.878,0.71,0.38,0.38 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1430 Texture parent=#1426 layer=ARTWORK:0 size=6.111x0.556 points=TOP@#1426.CENTER(0,-6.944) vertex=0.969,0.914,0.816,0.09 texture="Interface\\Buttons\\WHITE8X8"
+1431 Texture parent=#1426 layer=HIGHLIGHT:0 size=26.111x26.111 points=CENTER@#1426.CENTER(0,0) vertex=0.98,0.769,0.086,0.36 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxGlow"
+1432 Texture parent=#1426 layer=HIGHLIGHT:1 size=18.519x18.519 points=CENTER@#1426.CENTER(0,0) vertex=1,0.82,0,0.95 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftBoxEdge"
+1433 Texture parent=#1426 hidden layer=ARTWORK:2 size=12.222x12.222 points=CENTER@#1426.CENTER(0,-0.556) vertex=0,0,0,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1434 Texture parent=#1426 hidden layer=ARTWORK:3 size=12.222x12.222 points=CENTER@#1426.CENTER(0,0) vertex=1,0.82,0,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\SoftTick"
+1435 Frame parent=#377 level=17 size=1x1 points=TOPLEFT@#377.TOPLEFT(0,0)
+1436 Frame parent=#1435 hidden level=17 size=330x71.778 points=TOPLEFT@#1435.TOPLEFT(0,-23.333)
+1437 Texture parent=#1436 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1436.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1436.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
+1438 Texture parent=#1436 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1436.TOPLEFT(0,0);TOPRIGHT@#1436.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
+1439 Texture parent=#1436 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1436.BOTTOMRIGHT(0,0);TOPRIGHT@#1436.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
+1440 Texture parent=#1436 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1436.BOTTOMRIGHT(0,0);TOPLEFT@#1436.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.28)
+1441 Texture parent=#1436 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1436.BOTTOMLEFT(0,0);TOPLEFT@#1436.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
+1442 Frame parent=#1435 hidden level=17 size=330x35.778 points=TOPLEFT@#1435.TOPLEFT(0,-117.333)
+1443 Texture parent=#1442 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1442.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1442.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
+1444 Texture parent=#1442 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1442.TOPLEFT(0,0);TOPRIGHT@#1442.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
+1445 Texture parent=#1442 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1442.BOTTOMRIGHT(0,0);TOPRIGHT@#1442.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
+1446 Texture parent=#1442 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1442.BOTTOMRIGHT(0,0);TOPLEFT@#1442.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.14)
+1447 Texture parent=#1442 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1442.BOTTOMLEFT(0,0);TOPLEFT@#1442.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
+1448 Frame parent=#1435 hidden level=17 size=330x89.778 points=TOPLEFT@#1435.TOPLEFT(0,-175.333)
+1449 Texture parent=#1448 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1448.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1448.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
+1450 Texture parent=#1448 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1448.TOPLEFT(0,0);TOPRIGHT@#1448.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
+1451 Texture parent=#1448 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1448.BOTTOMRIGHT(0,0);TOPRIGHT@#1448.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
+1452 Texture parent=#1448 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1448.BOTTOMRIGHT(0,0);TOPLEFT@#1448.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.351)
+1453 Texture parent=#1448 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1448.BOTTOMLEFT(0,0);TOPLEFT@#1448.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
+1454 Frame parent=#1435 hidden level=17 size=330x35.778 points=TOPLEFT@#1435.TOPLEFT(0,-287.333)
+1455 Texture parent=#1454 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1454.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1454.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
+1456 Texture parent=#1454 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1454.TOPLEFT(0,0);TOPRIGHT@#1454.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
+1457 Texture parent=#1454 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1454.BOTTOMRIGHT(0,0);TOPRIGHT@#1454.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
+1458 Texture parent=#1454 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1454.BOTTOMRIGHT(0,0);TOPLEFT@#1454.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.14)
+1459 Texture parent=#1454 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1454.BOTTOMLEFT(0,0);TOPLEFT@#1454.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
+1460 Frame parent=#1435 hidden level=17 size=330x53.778 points=TOPLEFT@#1435.TOPLEFT(0,-345.333)
+1461 Texture parent=#1460 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1460.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1460.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
+1462 Texture parent=#1460 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1460.TOPLEFT(0,0);TOPRIGHT@#1460.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
+1463 Texture parent=#1460 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1460.BOTTOMRIGHT(0,0);TOPRIGHT@#1460.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
+1464 Texture parent=#1460 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1460.BOTTOMRIGHT(0,0);TOPLEFT@#1460.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.21)
+1465 Texture parent=#1460 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1460.BOTTOMLEFT(0,0);TOPLEFT@#1460.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
+1466 Frame parent=#1435 hidden level=17 size=330x71.778 points=TOPLEFT@#1435.TOPLEFT(0,-421.333)
+1467 Texture parent=#1466 layer=BACKGROUND:-2 size=-x1.111 points=BOTTOMLEFT@#1466.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1466.BOTTOMRIGHT(0,0) vertex=0.969,0.914,0.816,0.16 texture="Interface\\Buttons\\WHITE8X8"
+1468 Texture parent=#1466 layer=BACKGROUND:-3 size=-x12.222 points=TOPLEFT@#1466.TOPLEFT(0,0);TOPRIGHT@#1466.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.321,b=0,g=0,r=0})
+1469 Texture parent=#1466 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMRIGHT@#1466.BOTTOMRIGHT(0,0);TOPRIGHT@#1466.TOPRIGHT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.213,b=0,g=0,r=0})
+1470 Texture parent=#1466 layer=BACKGROUND:-8 points=BOTTOMRIGHT@#1466.BOTTOMRIGHT(0,0);TOPLEFT@#1466.TOPLEFT(0,0) vertex=0.178,0.152,0.111,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetTexCoord(0,1.289,0,0.28)
+1471 Texture parent=#1466 layer=BACKGROUND:-3 size=8.889x- points=BOTTOMLEFT@#1466.BOTTOMLEFT(0,0);TOPLEFT@#1466.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("HORIZONTAL",{a=0.213,b=0,g=0,r=0},{a=0,b=0,g=0,r=0})
+1472 Texture parent=#882 layer=BACKGROUND:-8 size=330x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.067,g=0.071,r=0.075},{a=0,b=0.071,g=0.075,r=0.079})
+1473 Texture parent=#882 layer=BACKGROUND:-6 size=330x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("VERTICAL",{a=1,b=0.153,g=0.208,r=0.245},{a=0,b=0.153,g=0.208,r=0.245}) SetTexCoord(0,1.289,1.671,1.804)
+1474 Texture parent=#882 layer=BACKGROUND:-5 size=330x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0.834,0.987)
+1475 Texture parent=#882 layer=BACKGROUND:-4 size=330x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ListBook" SetGradient("VERTICAL",{a=1,b=0.286,g=0.396,r=0.486},{a=0,b=0.286,g=0.396,r=0.486}) SetTexCoord(0,1,0.92,0.994)
+1476 Texture parent=#882 layer=BACKGROUND:-3 size=330x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.357,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0.92,0.994)
+1477 Texture parent=#882 layer=BACKGROUND:-2 size=25.556x34 points=TOPLEFT@#882.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfEdge" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+1478 Texture parent=#882 layer=BACKGROUND:-2 size=25.556x34 points=TOPLEFT@#882.TOPLEFT(304.444,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfEdge" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(1,0,0,1)
+1479 Texture parent=#882 layer=BACKGROUND:-8 size=330x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.067,g=0.071,r=0.075},{a=1,b=0.067,g=0.071,r=0.075})
+1480 Texture parent=#882 layer=BACKGROUND:-6 size=330x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("VERTICAL",{a=1,b=0.153,g=0.208,r=0.245},{a=1,b=0.153,g=0.208,r=0.245}) SetTexCoord(0,1.289,1.804,1.816)
+1481 Texture parent=#882 layer=BACKGROUND:-5 size=330x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=1,b=0,g=0,r=0}) SetTexCoord(0,1,0.987,1)
+1482 Texture parent=#882 layer=BACKGROUND:-4 size=330x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\ListBook" SetGradient("VERTICAL",{a=1,b=0.286,g=0.396,r=0.486},{a=1,b=0.286,g=0.396,r=0.486}) SetTexCoord(0,1,0.994,1)
+1483 Texture parent=#882 layer=BACKGROUND:-3 size=330x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.357,b=0,g=0,r=0},{a=0.357,b=0,g=0,r=0}) SetTexCoord(0,1,0.994,1)
+1484 Texture parent=#882 layer=BACKGROUND:-2 size=25.556x3 points=TOPLEFT@#883.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfEdge" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0.21,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+1485 Texture parent=#882 layer=BACKGROUND:-2 size=25.556x3 points=TOPLEFT@#883.TOPLEFT(304.444,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfEdge" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0.21,b=0,g=0,r=0}) SetTexCoord(1,0,0,1)
+1486 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(180.668,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0,0.5,0,1)
+1487 Texture parent=#950 layer=ARTWORK:3 size=15.467x4.267 points=TOPLEFT@#950.TOPLEFT(182.802,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0.5,0.5,0,1)
+1488 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(198.268,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0.5,1,0,1)
+1489 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(200.935,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0,0.5,0,1)
+1490 Texture parent=#950 layer=ARTWORK:3 size=15.467x4.267 points=TOPLEFT@#950.TOPLEFT(203.068,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0.5,0.5,0,1)
+1491 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(218.535,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0.197,g=0.448,r=0.184},{a=1,b=0.383,g=0.87,r=0.357}) SetTexCoord(0.5,1,0,1)
+1492 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(221.202,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0,g=0.56,r=0.72},{a=1,b=0,g=1,r=1}) SetTexCoord(0,0.5,0,1)
+1493 Texture parent=#950 layer=ARTWORK:3 size=26.667x4.267 points=TOPLEFT@#950.TOPLEFT(223.335,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0,g=0.56,r=0.72},{a=1,b=0,g=1,r=1}) SetTexCoord(0.5,0.5,0,1)
+1494 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(250.002,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=1,b=0,g=0.56,r=0.72},{a=1,b=0,g=1,r=1}) SetTexCoord(0.5,1,0,1)
+1495 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(252.668,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,0.5,0,1)
+1496 Texture parent=#950 layer=ARTWORK:3 size=15.467x4.267 points=TOPLEFT@#950.TOPLEFT(254.802,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,0.5,0,1)
+1497 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(270.268,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,1,0,1)
+1498 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(272.935,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,0.5,0,1)
+1499 Texture parent=#950 layer=ARTWORK:3 size=15.467x4.267 points=TOPLEFT@#950.TOPLEFT(275.068,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,0.5,0,1)
+1500 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(290.535,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,1,0,1)
+1501 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(293.202,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,0.5,0,1)
+1502 Texture parent=#950 layer=ARTWORK:3 size=15.467x4.267 points=TOPLEFT@#950.TOPLEFT(295.335,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,0.5,0,1)
+1503 Texture parent=#950 layer=ARTWORK:3 size=2.133x4.267 points=TOPLEFT@#950.TOPLEFT(310.802,-17.548) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("VERTICAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0.5,1,0,1)
+1504 Texture parent=#950 layer=BACKGROUND:-8 size=330x28.889 points=TOPLEFT@#950.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("HORIZONTAL",{a=1,b=0.192,g=0.261,r=0.307},{a=1,b=0.192,g=0.261,r=0.307}) SetTexCoord(0.935,2.223,0.282,0.395)
+1505 Texture parent=#950 layer=BACKGROUND:1 size=72.6x28.889 points=TOPLEFT@#950.TOPLEFT(257.4,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("HORIZONTAL",{a=0,b=0,g=0,r=0},{a=0.14,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+1506 Texture parent=#950 layer=BACKGROUND:2 size=330x28.889 points=TOPLEFT@#950.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0.255,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+1507 Texture parent=#950 layer=BACKGROUND:3 size=330x3.889 points=TOPLEFT@#950.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.38,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+1508 Frame parent=#890 level=16 size=328x43.1 points=TOPLEFT@#18.TOPLEFT(706.5,-459.47) SetClipsChildren(true)
+1509 Frame parent=#1508 level=17 size=328x43.1 points=TOPLEFT@#18.TOPLEFT(706.5,-459.47)
+1510 Texture parent=#1509 hidden layer=ARTWORK:0 colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0,b=0.114,g=0.475,r=0.627},{a=0.7,b=0.114,g=0.475,r=0.627})
+1511 Texture parent=#1509 hidden layer=ARTWORK:0 points=TOPLEFT@#1510.TOPRIGHT(0,0) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0.7,b=0.114,g=0.475,r=0.627},{a=0,b=0.114,g=0.475,r=0.627})
+1512 Texture parent=#1509 hidden layer=ARTWORK:0 colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0.5,b=0.184,g=0.729,r=0.898},{a=0,b=0.184,g=0.729,r=0.898})
+1513 Texture parent=#1509 hidden layer=ARTWORK:0 points=TOPLEFT@#1512.BOTTOMLEFT(0,0) colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0,b=0.184,g=0.729,r=0.898},{a=0.5,b=0.184,g=0.729,r=0.898})
+1514 FontString parent=#1509 layer=OVERLAY:0 points=LEFT@#1509.TOPLEFT(16,-22.3) text="Rewards" font="Fonts\\FRIZQT__.TTF",13,"" color=0.933,0.898,0.808,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1515 Frame parent=#1509 level=18 size=24x24 points=TOPLEFT@#1509.TOPLEFT(250.8,-9.7) SetHitRectInsets(0,-37.2,0,0) scripts=OnEnter,OnHide,OnLeave,OnMouseDown,OnMouseUp
+1516 Texture parent=#1515 layer=BACKGROUND:0 size=36x36 points=CENTER@#1515.CENTER(0,0) vertex=0.792,0.455,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\MedalSeat"
+1517 Texture parent=#1515 layer=ARTWORK:0 size=15.84x15.84 points=TOPLEFT@#1515.TOPLEFT(4.08,-4.08) texture="Interface\\Icons\\XP_Icon" masks=#1518 SetTexCoord(0.1,0.9,0.12,0.92)
+1518 MaskTexture parent=#1515 layer=ARTWORK:0 points=BOTTOMRIGHT@#1517.BOTTOMRIGHT(0,0);TOPLEFT@#1517.TOPLEFT(0,0) texture="Interface\\CharacterFrame\\TempPortraitAlphaMask"("CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+1519 Texture parent=#1515 layer=OVERLAY:0 size=24x24 points=TOPLEFT@#1515.TOPLEFT(0,0) vertex=1,0.818,0.459 texture="Interface\\AddOns\\CleanQuestLog\\Media\\MedalRing" SetDesaturated(true)
+1520 FontString parent=#1515 layer=OVERLAY:0 points=LEFT@#1519.RIGHT(7.2,-0.6) text="4,950" font="Fonts\\FRIZQT__.TTF",12,"" color=0.933,0.898,0.808 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1521 Texture parent=#1515 hidden layer=OVERLAY:2 size=16x16 points=CENTER@#1519.BOTTOMRIGHT(-1,2) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CountBadge"
+1522 FontString parent=#1515 hidden layer=OVERLAY:3 points=CENTER@#1521.CENTER(0,-0.3) text="" font="Fonts\\FRIZQT__.TTF",10.5,"OUTLINE" color=1,1,1,1 SetJustifyH("CENTER") SetJustifyV("MIDDLE") SetShadowOffset(0,0) SetWordWrap(false)
+1523 Texture parent=#890 layer=BORDER:0 size=330x8 points=TOPLEFT@#890.TOPLEFT(0,-402.9) colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0,b=0.51,g=0.804,r=1},{a=0.055,b=0.51,g=0.804,r=1})
+1524 Frame parent=#890 level=18 size=330x8.35 points=TOPLEFT@#890.TOPLEFT(0,-394.9)
+1525 Texture parent=#1524 layer=BACKGROUND:0 size=330x8 points=TOPLEFT@#1524.TOPLEFT(0,0) colortex=1,1,1,1 texture="color" SetGradient("VERTICAL",{a=0.34,b=0.016,g=0.094,r=0.204},{a=0,b=0.016,g=0.094,r=0.204})
+1526 Texture parent=#1524 layer=ARTWORK:0 size=92.4x1.45 points=TOPLEFT@#1524.TOPLEFT(0,-6.9) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=1,b=0.141,g=0.361,r=0.463},{a=1,b=0.416,g=0.725,r=0.882})
+1527 Texture parent=#1524 layer=ARTWORK:0 size=145.2x1.45 points=TOPLEFT@#1524.TOPLEFT(92.4,-6.9) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=1,b=0.416,g=0.725,r=0.882},{a=1,b=0.416,g=0.725,r=0.882})
+1528 Texture parent=#1524 layer=ARTWORK:0 size=92.4x1.45 points=TOPLEFT@#1524.TOPLEFT(237.6,-6.9) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=1,b=0.416,g=0.725,r=0.882},{a=1,b=0.141,g=0.361,r=0.463})
+1529 Texture parent=#890 layer=BORDER:-8 size=330x18.102 points=TOPLEFT@#1523.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.098,g=0.106,r=0.11},{a=1,b=0.125,g=0.137,r=0.141})
+1530 Texture parent=#890 layer=BORDER:-8 size=330x24.998 points=TOPLEFT@#1523.TOPLEFT(0,-18.102) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=1,b=0.067,g=0.071,r=0.075},{a=1,b=0.098,g=0.106,r=0.11})
+1531 Texture parent=#890 layer=BORDER:-7 size=330x43.1 points=TOPLEFT@#1523.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\SurfGlow" SetGradient("VERTICAL",{a=0.138,b=0.404,g=0.416,r=0.431},{a=0.138,b=0.404,g=0.416,r=0.431}) SetTexCoord(0,1,0,0.24)
+1532 Texture parent=#890 layer=BORDER:-6 size=330x43.1 points=TOPLEFT@#1523.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("VERTICAL",{a=1,b=0.153,g=0.208,r=0.245},{a=1,b=0.153,g=0.208,r=0.245}) SetTexCoord(0.13,1.419,0.434,0.602)
+1533 Texture parent=#890 layer=BORDER:-5 size=330x21.55 points=TOPLEFT@#1523.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=1,b=0,g=0,r=0}) SetTexCoord(0,1,0,0.5)
+1534 Texture parent=#890 layer=BORDER:-5 size=330x21.55 points=TOPLEFT@#1523.TOPLEFT(0,-21.55) texture="Interface\\AddOns\\CleanQuestLog\\Media\\CornerShade" SetGradient("VERTICAL",{a=1,b=0,g=0,r=0},{a=1,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,1)
+1535 Texture parent=#890 layer=BORDER:-3 size=330x43.1 points=TOPLEFT@#1523.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.21,b=0,g=0,r=0},{a=0.21,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+1536 FontString parent=#902 layer=OVERLAY:0 size=296x- points=TOPLEFT@#902.TOPLEFT(16,-113.111) text="Description" font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3) SetWordWrap(true)
+1537 Texture parent=#902 layer=ARTWORK:0 size=108.917x0.7 points=TOPLEFT@#902.TOPLEFT(94.167,-120.167) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0.55,b=0.133,g=0.29,r=0.42},{a=0.55,b=0.133,g=0.29,r=0.42})
+1538 Texture parent=#902 layer=ARTWORK:0 size=108.917x0.7 points=TOPLEFT@#1537.TOPRIGHT(0,0) colortex=1,1,1,1 texture="color" SetGradient("HORIZONTAL",{a=0.55,b=0.133,g=0.29,r=0.42},{a=0,b=0.133,g=0.29,r=0.42})
+1539 FontString parent=#902 layer=OVERLAY:0 size=296x- points=TOPLEFT@#902.TOPLEFT(16,-134.361) text="The only information we have thus far, then, is that Nathanos Marris may have been slain by this Blightcaller. We assume the Blightcaller is the same fiend that disposed of my agents." font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1540 FontString parent=#902 layer=OVERLAY:0 size=296x- points=TOPLEFT@#902.TOPLEFT(16,-156.861) text="Flint Shadowmore, another SI:7 operative, is stationed at the Alliance encampment of Chillwind Point in the Western Plaguelands. Seek him out; he will debrief you on the current situation in the Plagues and give you an assignment." font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1541 FontString parent=#902 layer=OVERLAY:0 size=296x- points=TOPLEFT@#902.TOPLEFT(16,-179.361) text="Good luck, Lumi Lightwhistle." font="Fonts\\FRIZQT__.TTF",13,"" color=0.118,0.071,0.024,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetShadowOffset(0,0) SetSpacing(3.5) SetWordWrap(true)
+1542 Frame parent=#964 level=14 points=BOTTOMRIGHT@#964.BOTTOMRIGHT(0,0);TOPLEFT@#964.TOPLEFT(0,0)
+1543 Texture parent=#1542 layer=BACKGROUND:0 size=1036.4x10 points=TOPLEFT@#18.TOPLEFT(3.1,-524.97) colortex=0.043,0.031,0.024,1 texture="color"
+1544 Texture parent=#1542 layer=BORDER:0 size=52.184x10 points=TOPLEFT@#18.TOPLEFT(3.1,-524.97) vertex=0.122,0.31,0.749,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_bar"
+1545 Texture parent=#1542 layer=BORDER:1 size=396.712x10 points=TOPLEFT@#18.TOPLEFT(55.284,-524.97) vertex=0.247,0.753,0.91,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_bar"
+1546 Texture parent=#1542 layer=BORDER:2 size=12.8x10 points=TOPLEFT@#18.TOPLEFT(42.484,-524.97) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_bar" SetGradient("HORIZONTAL",{a=0,b=0.91,g=0.753,r=0.247},{a=1,b=0.91,g=0.753,r=0.247})
+1547 Texture parent=#1542 layer=ARTWORK:0 size=448.896x2.133 points=TOPLEFT@#18.TOPLEFT(3.1,-525.503) texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD") SetGradient("VERTICAL",{a=0,b=1,g=1,r=1},{a=0.2,b=1,g=1,r=1})
+1548 Texture parent=#1542 hidden layer=ARTWORK:3
+1549 Frame parent=#1542 level=23 points=BOTTOMRIGHT@#1542.BOTTOMRIGHT(0,0);TOPLEFT@#1542.TOPLEFT(0,0)
+1550 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(57.353,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1551 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(57.887,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1552 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(108.873,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1553 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(109.407,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1554 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(160.393,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1555 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(160.927,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1556 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(211.913,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1557 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(212.447,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1558 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(263.433,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1559 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(263.967,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1560 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(314.953,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1561 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(315.487,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1562 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(366.473,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1563 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(367.007,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1564 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(417.993,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1565 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(418.527,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1566 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(469.513,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1567 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(470.047,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1568 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(521.033,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1569 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(521.567,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1570 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(572.553,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1571 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(573.087,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1572 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(624.073,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1573 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(624.607,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1574 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(675.593,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1575 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(676.127,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1576 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(727.113,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1577 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(727.647,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1578 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(778.633,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1579 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(779.167,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1580 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(830.153,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1581 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(830.687,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1582 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(881.673,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1583 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(882.207,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1584 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(933.193,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1585 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(933.727,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1586 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(984.713,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
+1587 Texture parent=#1549 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@#18.TOPLEFT(985.247,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
+1588 FontString parent=#1549 hidden layer=OVERLAY:0 points=CENTER@#18.TOPLEFT(521.3,-529.97) text="|cffffffff7,802 / 187,900|r" font="Fonts\\FRIZQT__.TTF",10.5,"OUTLINE" color=1,1,1,1 SetJustifyH("CENTER") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1589 Frame parent=#1549 level=24 mouse size=1030.4x16 points=TOPLEFT@#18.TOPLEFT(6.1,-521.97) scripts=OnEnter,OnHide,OnLeave
+1590 Frame parent=#1589 level=25 size=403.112x10 points=TOPLEFT@#18.TOPLEFT(48.884,-524.97)
+1591 Texture parent=#1123 layer=ARTWORK:0 points=BOTTOMRIGHT@#1125.BOTTOMRIGHT(16,-9);TOPLEFT@#1125.TOPLEFT(-16,9) colortex=0.043,0.039,0.035,0.8 texture="color"
+1592 Texture parent=#1133 hidden layer=BACKGROUND:1 size=7.222x26.25 points=TOPLEFT@#1133.TOPLEFT(53.778,0) vertex=1,1,1,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0,0.271,0,1)
+1593 Texture parent=#1133 layer=BACKGROUND:1 size=104.847x26.25 points=TOPLEFT@#1133.TOPLEFT(0,0) vertex=1,1,1,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0.45,0.55,0,1)
+1594 Texture parent=#1133 layer=BACKGROUND:1 size=7.222x26.25 points=TOPLEFT@#1133.TOPLEFT(104.847,0) vertex=1,1,1,0 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0.729,1,0,1)
+1595 Texture parent=#1133 layer=ARTWORK:0 size=11.111x26.25 points=TOPLEFT@#1133.TOPLEFT(103.181,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathCut" SetTexCoord(0,1,0,1)
+1596 Texture parent=#1133 hidden layer=ARTWORK:1 size=8.333x8.333 points=TOPLEFT@#1133.TOPLEFT(89.896,-9.514) vertex=0,0,0,0.6 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0) SetTexCoord(0,1,0,1)
+1597 Texture parent=#1133 hidden layer=ARTWORK:2 size=8.333x8.333 points=TOPLEFT@#1133.TOPLEFT(89.896,-8.958) vertex=0.878,0.71,0.38,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0) SetTexCoord(0,1,0,1)
+1598 FontString parent=#1133 layer=OVERLAY:0 points=CENTER@#1133.TOPLEFT(78.188,-13.125) text="World" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.773,0.749,0.69 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1599 Texture parent=#1133 layer=BACKGROUND:1 size=7.222x26.25 points=TOPLEFT@#1133.TOPLEFT(105.403,0) vertex=0.878,0.71,0.38,0.46 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0,0.271,0,1)
+1600 Texture parent=#1133 layer=BACKGROUND:1 size=138.347x26.25 points=TOPLEFT@#1133.TOPLEFT(112.625,0) vertex=0.878,0.71,0.38,0.46 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0.45,0.55,0,1)
+1601 Texture parent=#1133 layer=BACKGROUND:1 size=7.222x26.25 points=TOPLEFT@#1133.TOPLEFT(250.972,0) vertex=0.878,0.71,0.38,0.46 texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathArrow" SetTexCoord(0.729,1,0,1)
+1602 Texture parent=#1133 layer=ARTWORK:0 size=11.111x26.25 points=TOPLEFT@#1133.TOPLEFT(249.306,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\PathCut" SetTexCoord(0,1,0,1)
+1603 Texture parent=#1133 hidden layer=ARTWORK:1 size=8.333x8.333 points=TOPLEFT@#1133.TOPLEFT(236.021,-9.514) vertex=0,0,0,0.6 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0) SetTexCoord(0,1,0,1)
+1604 Texture parent=#1133 hidden layer=ARTWORK:2 size=8.333x8.333 points=TOPLEFT@#1133.TOPLEFT(236.021,-8.958) vertex=0.878,0.71,0.38,0.8 texture="Interface\\AddOns\\CleanQuestLog\\Media\\FoldArrow" SetRotation(0) SetTexCoord(0,1,0,1)
+1605 FontString parent=#1133 layer=OVERLAY:0 points=LEFT@#1133.TOPLEFT(125.125,-13.125) text="Western Plaguelands" font="Fonts\\FRIZQT__.TTF",10.5,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1606 Texture parent=#1051 layer=BACKGROUND:-8 size=118x28.889 points=TOPLEFT@#1051.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("HORIZONTAL",{a=1,b=0.131,g=0.179,r=0.21},{a=1,b=0.131,g=0.179,r=0.21}) SetTexCoord(0,0.461,0.282,0.395)
+1607 Texture parent=#1051 layer=BACKGROUND:2 size=118x28.889 points=TOPLEFT@#1051.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0.255,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+1608 Texture parent=#1051 layer=BACKGROUND:3 size=118x3.889 points=TOPLEFT@#1051.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.38,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+1609 Texture parent=#1055 layer=BACKGROUND:-8 size=118x28.889 points=TOPLEFT@#1055.TOPLEFT(0,0) texture="Interface\\AddOns\\CleanQuestLog\\Media\\TileCollections"("REPEAT","REPEAT") SetGradient("HORIZONTAL",{a=1,b=0.071,g=0.097,r=0.114},{a=1,b=0.071,g=0.097,r=0.114}) SetTexCoord(0.461,0.921,0.282,0.395)
+1610 Texture parent=#1055 layer=BACKGROUND:2 size=118x28.889 points=TOPLEFT@#1055.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0.255,b=0,g=0,r=0},{a=0,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+1611 Texture parent=#1055 layer=BACKGROUND:3 size=118x3.889 points=TOPLEFT@#1055.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.38,b=0,g=0,r=0}) SetTexCoord(0,1,0,1)
+1612 FontString parent=#1083 layer=OVERLAY:0 size=31.5x- points=TOPLEFT@#1083.TOPLEFT(25,-11.732) text="31,120" font="Fonts\\FRIZQT__.TTF",10.5,"" color=1,1,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1613 FontString parent=#1083 layer=OVERLAY:0 size=52.5x- points=TOPLEFT@#1083.TOPLEFT(60.389,-11.732) text="experience" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.667,0.651,0.624 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1614 Frame parent=#1061 level=6 size=236x18.889 points=TOPLEFT@#1061.TOPLEFT(0,0)
+1615 FontString parent=#1614 layer=OVERLAY:0 size=98x- points=LEFT@#1614.TOPLEFT(11.111,-13.198) text="Stormwind City" font="Fonts\\FRIZQT__.TTF",14,"" color=0.58,0.565,0.533 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1616 Frame parent=#1061 level=6 size=236x18.889 points=TOPLEFT@#1061.TOPLEFT(0,-60)
+1617 FontString parent=#1616 layer=OVERLAY:0 size=133x- points=LEFT@#1616.TOPLEFT(11.111,-13.198) text="Western Plaguelands" font="Fonts\\FRIZQT__.TTF",14,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1618 Texture parent=#1616 layer=BACKGROUND:3 size=165.2x0.533 points=TOPLEFT@#1616.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("HORIZONTAL",{a=0.041,b=0.31,g=0.467,r=0.545},{a=0.34,b=0.31,g=0.467,r=0.545}) SetTexCoord(0,1,0,1)
+1619 Texture parent=#1616 layer=BACKGROUND:3 size=70.8x0.533 points=TOPLEFT@#1616.TOPLEFT(165.2,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("HORIZONTAL",{a=0.34,b=0.31,g=0.467,r=0.545},{a=0.34,b=0.31,g=0.467,r=0.545}) SetTexCoord(0,1,0,1)
+1620 Frame parent=#1061 level=6 size=236x18.889 points=TOPLEFT@#1061.TOPLEFT(0,-132.778)
+1621 FontString parent=#1620 layer=OVERLAY:0 size=98x- points=LEFT@#1620.TOPLEFT(11.111,-13.198) text="Stormwind City" font="Fonts\\FRIZQT__.TTF",14,"" color=0.796,0.78,0.745 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1622 Texture parent=#1620 layer=BACKGROUND:3 size=165.2x0.533 points=TOPLEFT@#1620.TOPLEFT(0,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("HORIZONTAL",{a=0.041,b=0.31,g=0.467,r=0.545},{a=0.34,b=0.31,g=0.467,r=0.545}) SetTexCoord(0,1,0,1)
+1623 Texture parent=#1620 layer=BACKGROUND:3 size=70.8x0.533 points=TOPLEFT@#1620.TOPLEFT(165.2,0) texture="Interface\\Buttons\\WHITE8X8"(nil,nil) SetGradient("HORIZONTAL",{a=0.34,b=0.31,g=0.467,r=0.545},{a=0.34,b=0.31,g=0.467,r=0.545}) SetTexCoord(0,1,0,1)
+1624 Button parent=#1061 level=7 size=236x16.667 points=TOPLEFT@#1061.TOPLEFT(0,-22.222) fontstring=#1625 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
+1625 FontString parent=#1624 layer=OVERLAY:0
+1626 Texture parent=#1624 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1624.BOTTOMRIGHT(0,0);TOPLEFT@#1624.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
+1627 Texture parent=#1624 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1624.TOPLEFT(0,0);TOPRIGHT@#1624.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1628 Texture parent=#1624 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1624.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1624.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1629 FontString parent=#1624 layer=OVERLAY:0 size=162x- points=LEFT@#1624.TOPLEFT(25,-8.693) text="|cff3a7a3e[60]|r The First and the Last" font="Fonts\\FRIZQT__.TTF",12,"" color=0.29,0.627,0.306 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1630 FontString parent=#1624 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1631 Button parent=#1061 level=7 size=236x16.667 points=TOPLEFT@#1061.TOPLEFT(0,-38.889) fontstring=#1632 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
+1632 FontString parent=#1631 layer=OVERLAY:0
+1633 Texture parent=#1631 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1631.BOTTOMRIGHT(0,0);TOPLEFT@#1631.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
+1634 Texture parent=#1631 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1631.TOPLEFT(0,0);TOPRIGHT@#1631.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1635 Texture parent=#1631 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1631.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1631.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1636 FontString parent=#1631 layer=OVERLAY:0 size=114x- points=LEFT@#1631.TOPLEFT(25,-8.693) text="|cff3a7a3e[60]|r Honor the Dead" font="Fonts\\FRIZQT__.TTF",12,"" color=0.29,0.627,0.306 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1637 FontString parent=#1631 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1638 Button parent=#1061 level=7 size=236x29.444 points=TOPLEFT@#1061.TOPLEFT(0,-82.222) fontstring=#1639 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
+1639 FontString parent=#1638 layer=OVERLAY:0
+1640 Texture parent=#1638 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1638.BOTTOMRIGHT(0,0);TOPLEFT@#1638.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
+1641 Texture parent=#1638 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1638.TOPLEFT(0,0);TOPRIGHT@#1638.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1642 Texture parent=#1638 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1638.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1638.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1643 FontString parent=#1638 layer=OVERLAY:0 size=126x- points=LEFT@#1638.TOPLEFT(25,-8.693) text="|cffb89803[60]|r Flint Shadowmore" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1644 FontString parent=#1638 layer=OVERLAY:0 size=199.889x- points=TOPLEFT@#1638.TOPLEFT(25,-16.176) text="Ready to turn in" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.102,1,0.102 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1645 Button parent=#1061 level=7 size=236x16.667 points=TOPLEFT@#1061.TOPLEFT(0,-111.667) fontstring=#1646 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
+1646 FontString parent=#1645 layer=OVERLAY:0
+1647 Texture parent=#1645 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1645.BOTTOMRIGHT(0,0);TOPLEFT@#1645.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
+1648 Texture parent=#1645 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1645.TOPLEFT(0,0);TOPRIGHT@#1645.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1649 Texture parent=#1645 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1645.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1645.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1650 FontString parent=#1645 layer=OVERLAY:0 size=144x- points=LEFT@#1645.TOPLEFT(25,-8.693) text="|cff817d75[60]|r The Eastern Plagues" font="Fonts\\FRIZQT__.TTF",12,"" color=0.678,0.655,0.616 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1651 FontString parent=#1645 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1652 Button parent=#1061 level=7 size=236x16.667 points=TOPLEFT@#1061.TOPLEFT(0,-155) fontstring=#1653 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
+1653 FontString parent=#1652 layer=OVERLAY:0
+1654 Texture parent=#1652 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1652.BOTTOMRIGHT(0,0);TOPLEFT@#1652.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
+1655 Texture parent=#1652 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1652.TOPLEFT(0,0);TOPRIGHT@#1652.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1656 Texture parent=#1652 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1652.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1652.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1657 FontString parent=#1652 layer=OVERLAY:0 size=168x- points=LEFT@#1652.TOPLEFT(25,-8.693) text="|cff817d75[60]|r The Blightcaller Cometh" font="Fonts\\FRIZQT__.TTF",12,"" color=0.678,0.655,0.616 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1658 FontString parent=#1652 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1659 Button parent=#1061 level=7 size=236x16.667 points=TOPLEFT@#1061.TOPLEFT(0,-171.667) fontstring=#1660 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
+1660 FontString parent=#1659 layer=OVERLAY:0
+1661 Texture parent=#1659 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@#1659.BOTTOMRIGHT(0,0);TOPLEFT@#1659.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
+1662 Texture parent=#1659 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@#1659.TOPLEFT(0,0);TOPRIGHT@#1659.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1663 Texture parent=#1659 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@#1659.BOTTOMLEFT(0,0);BOTTOMRIGHT@#1659.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
+1664 FontString parent=#1659 layer=OVERLAY:0 size=162x- points=LEFT@#1659.TOPLEFT(25,-8.693) text="|cff817d75[60]|r Order Must Be Restored" font="Fonts\\FRIZQT__.TTF",12,"" color=0.678,0.655,0.616 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1665 FontString parent=#1659 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+1666 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-19.593) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0,0.313)
+1667 Texture parent=#1082 layer=ARTWORK:0 size=11.2x28.267 points=TOPLEFT@#1082.TOPLEFT(8.868,-25.459) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.313)
+1668 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-53.726) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.625)
+1669 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-19.593) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0,0.313)
+1670 Texture parent=#1082 layer=ARTWORK:1 size=11.2x28.267 points=TOPLEFT@#1082.TOPLEFT(8.868,-25.459) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.313)
+1671 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-53.726) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.625)
+1672 Texture parent=#1082 hidden layer=ARTWORK:2 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveLight"
+1673 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.667 points=TOPLEFT@#1082.TOPLEFT(12.068,-22.793) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0,0.5)
+1674 Texture parent=#1082 layer=ARTWORK:3 size=4.267x11.733 points=TOPLEFT@#1082.TOPLEFT(12.068,-25.459) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0.5,0.5)
+1675 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-37.193) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0.5,1)
+1676 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-39.859) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0,0.5)
+1677 Texture parent=#1082 layer=ARTWORK:3 size=4.267x11.733 points=TOPLEFT@#1082.TOPLEFT(12.068,-41.993) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0.5,0.5)
+1678 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-53.726) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0.383,g=0.87,r=0.357},{a=1,b=0.197,g=0.448,r=0.184}) SetTexCoord(0,1,0.5,1)
+1679 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-79.859) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0,0.313)
+1680 Texture parent=#1082 layer=ARTWORK:0 size=11.2x41.067 points=TOPLEFT@#1082.TOPLEFT(8.868,-85.193) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.313)
+1681 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-126.259) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.625)
+1682 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-79.859) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0,0.313)
+1683 Texture parent=#1082 layer=ARTWORK:1 size=11.2x41.067 points=TOPLEFT@#1082.TOPLEFT(8.868,-85.193) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.313)
+1684 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-126.259) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.625)
+1685 Texture parent=#1082 layer=ARTWORK:2 size=18.667x41.067 points=TOPLEFT@#1082.TOPLEFT(5.135,-77.193) vertex=0.996,0.804,0.49,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveLight"
+1686 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-83.059) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0,g=1,r=1},{a=1,b=0,g=0.56,r=0.72}) SetTexCoord(0,1,0,0.5)
+1687 Texture parent=#1082 layer=ARTWORK:3 size=4.267x24.533 points=TOPLEFT@#1082.TOPLEFT(12.068,-85.193) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0,g=1,r=1},{a=1,b=0,g=0.56,r=0.72}) SetTexCoord(0,1,0.5,0.5)
+1688 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-109.726) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=1,b=0,g=1,r=1},{a=1,b=0,g=0.56,r=0.72}) SetTexCoord(0,1,0.5,1)
+1689 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-112.393) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0,0.5)
+1690 Texture parent=#1082 layer=ARTWORK:3 size=4.267x11.733 points=TOPLEFT@#1082.TOPLEFT(12.068,-114.526) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,0.5)
+1691 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-126.259) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,1)
+1692 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-152.393) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0,0.313)
+1693 Texture parent=#1082 layer=ARTWORK:0 size=11.2x28.267 points=TOPLEFT@#1082.TOPLEFT(8.868,-158.259) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.313)
+1694 Texture parent=#1082 layer=ARTWORK:0 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-186.526) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveBed" SetTexCoord(0,0.625,0.313,0.625)
+1695 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.867 points=TOPLEFT@#1082.TOPLEFT(8.868,-152.393) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0,0.313)
+1696 Texture parent=#1082 layer=ARTWORK:1 size=11.2x28.267 points=TOPLEFT@#1082.TOPLEFT(8.868,-158.259) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.313)
+1697 Texture parent=#1082 layer=ARTWORK:1 size=11.2x5.333 points=TOPLEFT@#1082.TOPLEFT(8.868,-186.526) vertex=0.671,0.549,0.314,0.5 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveRim" SetTexCoord(0,0.625,0.313,0.625)
+1698 Texture parent=#1082 hidden layer=ARTWORK:2 texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveLight"
+1699 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.667 points=TOPLEFT@#1082.TOPLEFT(12.068,-155.593) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0,0.5)
+1700 Texture parent=#1082 layer=ARTWORK:3 size=4.267x11.2 points=TOPLEFT@#1082.TOPLEFT(12.068,-158.259) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,0.5)
+1701 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.667 points=TOPLEFT@#1082.TOPLEFT(12.068,-169.459) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,1)
+1702 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-172.659) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0,0.5)
+1703 Texture parent=#1082 layer=ARTWORK:3 size=4.267x11.733 points=TOPLEFT@#1082.TOPLEFT(12.068,-174.793) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,0.5)
+1704 Texture parent=#1082 layer=ARTWORK:3 size=4.267x2.133 points=TOPLEFT@#1082.TOPLEFT(12.068,-186.526) texture="Interface\\AddOns\\CleanQuestLog\\Media\\GrooveStep" SetGradient("HORIZONTAL",{a=0.8,b=0,g=0,r=0},{a=0.8,b=0,g=0,r=0}) SetTexCoord(0,1,0.5,1)
+1705 Texture parent=#361 layer=BORDER:0 size=330x6.611 points=TOPLEFT@#361.TOPLEFT(0,-19.667) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0.294,b=0,g=0,r=0},{a=0.7,b=0,g=0,r=0})
+1706 Texture parent=#361 layer=BORDER:0 size=330x12.278 points=TOPLEFT@#361.TOPLEFT(0,-26.278) texture="Interface\\Buttons\\WHITE8X8" SetGradient("VERTICAL",{a=0,b=0,g=0,r=0},{a=0.294,b=0,g=0,r=0})

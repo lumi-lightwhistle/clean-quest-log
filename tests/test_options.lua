@@ -19,9 +19,12 @@ local function open(db, opts)
 	return ns
 end
 
+-- What the settings do comes softly, some of it after a rest (Core/Motion.lua): by then it is there.
+local SOON = 0.6
+
 local function cog(ns)
 	ns.F.cog:Click()
-	WOW.Advance(0.1)
+	WOW.Advance(SOON)
 	return ns.F.options
 end
 
@@ -29,7 +32,7 @@ local function page(ns, name)
 	for i, P in ipairs(ns.OPTION_PAGES) do
 		if P.name == name then
 			ns.F.options.nav[i]:Click()
-			WOW.Advance(0.1)
+			WOW.Advance(SOON)
 			return P, i
 		end
 	end
@@ -44,6 +47,7 @@ end
 local function sizes(ns)
 	page(ns, "Quest list")
 	T.Choice(row(ns, "Tab"), "Size and order"):Click()
+	WOW.Advance(SOON)
 end
 
 local function rect(f)
@@ -55,7 +59,7 @@ end
 local function lit(r)
 	local on = {}
 	for _, s in ipairs(r.segs) do
-		on[#on + 1] = s.fill:IsShown() and s.label:GetText() or nil
+		on[#on + 1] = s.on and s.label:GetText() or nil
 	end
 	return table.concat(on, ",")
 end
@@ -63,13 +67,13 @@ end
 local function enter(b)
 	WOW.mouseOver[b] = true
 	WOW.RunScript(b, "OnEnter")
-	WOW.Advance(0.05)
+	WOW.Advance(SOON)
 end
 
 local function leave(b)
 	WOW.mouseOver[b] = nil
 	WOW.RunScript(b, "OnLeave")
-	WOW.Advance(0.05)
+	WOW.Advance(SOON)
 end
 
 local function tile(r, v)
@@ -97,6 +101,7 @@ T.test("made on first use; the cog opens it exactly over the map, whichever side
 		local list = rect(ns.F.list)
 		T.ok(a.r <= list.l + TOL or a.l >= list.r - TOL, side .. ": clear of the list, so each change is seen on it")
 		ns.F.cog:Click()
+		WOW.Advance(SOON)
 		T.ok(not p:IsShown(), "shut")
 	end
 end)
@@ -111,7 +116,7 @@ T.test("every page: its button lit, its name and note; Quest chain and Map drop 
 		page(ns, P.name)
 		local buttons = P.low and p.tabs or p.nav
 		for n, b in ipairs(buttons) do
-			T.eq(b.mark:IsShown(), n == i, P.name .. ": lit alone")
+			T.eq(b.on or false, n == i, P.name .. ": lit alone")
 			T.eq(b:IsVisible(), true, P.name .. ": the pages' names there")
 		end
 		T.eq((P.low and p.nav or p.tabs)[1]:IsVisible(), false, "not the others")
@@ -125,6 +130,7 @@ T.test("every page: its button lit, its name and note; Quest chain and Map drop 
 	end
 	T.eq(table.concat(names, ", "), "General, Theme, Quest list, Quest page, Quest chain, Map")
 	p.tabs[1]:Click()
+	WOW.Advance(SOON)
 	T.ok(p.nav[1]:IsVisible(), "a name on the strip opens its page")
 	T.eq(#ns.errors, 0)
 end)
@@ -197,11 +203,12 @@ T.test("Done shuts it, not the log; pointed at, its fill is brighter", function(
 	local ns = open()
 	local p = cog(ns)
 	local was = p.done.fill._colorTex[1]
-	WOW.RunScript(p.done, "OnEnter")
+	enter(p.done)
 	T.ok(p.done.fill._colorTex[1] > was, "brighter")
-	WOW.RunScript(p.done, "OnLeave")
+	leave(p.done)
 	T.eq(p.done.fill._colorTex[1], was)
 	p.done:Click()
+	WOW.Advance(SOON)
 	T.ok(not p:IsShown() and ns.frame:IsShown())
 end)
 
@@ -257,17 +264,21 @@ T.test("pointing at a choice shows it on the log, unsaved; leaving puts the log 
 	T.eq(art() .. " " .. ns.db.texList, "book book", "a click keeps it")
 	T.ok(tile(back, "book").on)
 	tile(back, "coll"):Click()
-	-- from one to the next: the log drawn once a frame, never through the saved one
-	local n, was = 0, ns.RenderListArt
+	WOW.Advance(SOON)
+	-- from one to the next: the log never goes through the saved one, a picture passed by never shows
+	local seen, was = {}, ns.RenderListArt
 	ns.RenderListArt = function(...)
-		n = n + 1
+		seen[#seen + 1] = ns.Setting("texList")
 		return was(...)
 	end
 	WOW.RunScript(tile(back, "book"), "OnEnter")
 	WOW.RunScript(tile(back, "book"), "OnLeave")
-	WOW.RunScript(tile(back, "smooth"), "OnEnter")
-	WOW.Advance(0.05)
-	T.eq(n, 1, "one draw")
+	enter(tile(back, "smooth"))
+	WOW.RunScript(tile(back, "smooth"), "OnLeave")
+	enter(tile(back, "book"))
+	T.eq(table.concat(seen, " "), "smooth book", "one draw each, once rested on")
+	WOW.RunScript(tile(back, "book"), "OnLeave")
+	enter(tile(back, "smooth"))
 	T.eq(ns.Setting("texList") .. " " .. ns.KeptSetting("texList"), "smooth coll")
 	-- the window shut with one tried: nothing of it stays
 	ns.F.options:Hide()
@@ -297,6 +308,7 @@ T.test("a choice that would move the window is only on a click: the list's side,
 	end
 	T.Choice(row(ns, "Quest list side"), "Left"):Click()
 	T.eq(ns.db.mapSide, "left")
+	WOW.Advance(SOON) -- behind the settings, once they cover both sides
 	T.eq(ns.Layout.mmBox.side, "left", "the window laid out anew")
 	T.ok(ns.F.options:IsShown(), "the settings moved with it")
 	T.Choice(row(ns, "Quest page animation"), "None"):Click()
@@ -403,6 +415,7 @@ T.test("a drag: the press sets the value under the pointer, it follows to the re
 	end
 	at(0.5)
 	WOW.RunScript(track, "OnMouseDown", "LeftButton")
+	WOW.Advance(0.3) -- the knob comes to the hand
 	T.eq(ns.ListGap(), 5, "pressed half way along 0 to 10: 5")
 	T.eq(ns.Layout.row.h, 23, "the list's rows at 18 + 5")
 	at(1.3)
@@ -413,9 +426,10 @@ T.test("a drag: the press sets the value under the pointer, it follows to the re
 	T.eq(ns.ListGap(), 1, "dragged back")
 	WOW.RunScript(track, "OnMouseUp", "LeftButton")
 	at(0.9)
-	WOW.NextFrame()
-	T.eq(ns.ListGap(), 1, "after the release the pointer moves nothing")
+	WOW.Advance(SOON)
+	T.eq(ns.ListGap() .. " " .. tostring(ns.db.listGap), "1 1", "after the release the pointer moves nothing")
 	WOW.RunScript(track, "OnMouseDown", "LeftButton")
+	WOW.Advance(0.3)
 	WOW.RunScript(track, "OnHide") -- the settings shut mid-drag (the game hides the track with it)
 	at(0)
 	WOW.NextFrame()
@@ -423,28 +437,36 @@ T.test("a drag: the press sets the value under the pointer, it follows to the re
 	WOW.cursorX = nil
 end)
 
-T.test("the Scale slider's drag follows the pointer, not the window it rescales under it; a still pointer holds", function()
+T.test("the Scale slider's drag: the window stays as it is till the hand lets go; an outline shows the size it will have", function()
 	local ns = open()
 	cog(ns)
 	local track = row(ns, "Window scale")
-	local es = track:GetEffectiveScale()
-	local x0, w0 = track:GetLeft() * es, track:GetWidth() * es -- where the track was on screen at the press
 	local function at(share)
-		WOW.cursorX = x0 + share * w0
+		WOW.cursorX = (track:GetLeft() + share * track:GetWidth()) * track:GetEffectiveScale()
+	end
+	local before, made, create = rect(ns.frame), nil, CreateFrame
+	CreateFrame = function(...)
+		made = create(...)
+		return made
 	end
 	at(0.75)
 	WOW.RunScript(track, "OnMouseDown", "LeftButton")
-	T.eq(ns.Scale(), 110, "pressed three quarters along 80 to 120")
-	T.near(ns.F.options:GetScale(), 1.1, 1e-9, "the settings window rescaled with the log")
-	for _ = 1, 4 do
-		WOW.NextFrame()
-	end
-	T.eq(ns.Scale(), 110, "the pointer still: the value holds as the window moves under it")
-	at(0.25)
-	WOW.NextFrame()
-	WOW.NextFrame()
-	T.eq(ns.Scale(), 90, "a quarter of where the track was, and holds")
+	CreateFrame = create
+	WOW.Advance(0.3)
+	T.eq(ns.Scale(), 100, "three quarters along 80 to 120: not yet")
+	T.eq(track.words:GetText(), "110%", "its value beside it")
+	T.near(ns.frame:GetScale(), 1, 1e-9)
+	T.ok(made and made:IsShown(), "the outline")
+	local out = rect(made)
+	T.near((out.r - out.l) / (before.r - before.l), 1.1, 1e-6, "as big as it will be")
+	T.near(out.l, before.l, TOL, "from the same corner")
+	T.near(out.t, before.t, TOL)
 	WOW.RunScript(track, "OnMouseUp", "LeftButton")
+	WOW.Advance(SOON)
+	T.eq(ns.db.scale, 110, "let go: saved")
+	T.near(ns.frame:GetScale(), 1.1, 1e-9)
+	T.near(ns.F.options:GetScale(), 1.1, 1e-9, "the settings with it")
+	T.ok(not made:IsShown(), "the outline gone")
 	WOW.cursorX = nil
 end)
 
@@ -458,9 +480,9 @@ T.test("without Questie: what needs it greyed, with what it needs under the poin
 		"Quest icons and areas", "Dim other quests" }) do
 		local r = row(ns, label)
 		T.ok(r.cover:IsShown() and r:GetAlpha() < 1, label)
-		WOW.RunScript(r.cover, "OnEnter")
+		enter(r.cover)
 		T.ok(tostring(WOW.tooltip.lines[2].text):find("Questie", 1, true), label .. ": says so")
-		WOW.RunScript(r.cover, "OnLeave")
+		leave(r.cover)
 	end
 	T.eq(row(ns, "Reward choice box").cover, nil)
 	T.eq(#ns.errors, 0)
@@ -478,6 +500,7 @@ T.test("Reset to defaults asks once; a click elsewhere cancels; the second click
 	T.eq(p.reset.text:GetText(), "Reset all settings", "a click elsewhere cancels")
 	p.reset:Click()
 	p.reset:Click()
+	WOW.Advance(SOON)
 	T.eq(ns.Layout.row.h, 18)
 	T.ok(ns.XPShow() and ns.F.footer:IsShown(), "the XP bar")
 	T.same({ ns.MapSide(), ns.Tex("list", "look"), ns.Look() }, { "right", "book", "classic" })

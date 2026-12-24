@@ -20,12 +20,12 @@ F: showing
 - **The warm-up** L226: ns.Prewarm L233, I.StartWarmUp L246
 - **OpenQuest** L265: ns.OpenQuest L270
 
-## App/Keys.lua (138 lines)
+## App/Keys.lua (158 lines)
 the keys: the L key, the Esc catcher and its order, the arrow keys over the list, and their frames.
 - **The L key** L7: rightHalf L12, pressButton L17, toggleButton L31, I.ApplyToggleKeys L46
 - **Esc** L69
-- **Arrow keys** L77: I.ClearArrows L82, I.ArrowCheck L89
-- **Building the keys** L102: I.BuildKeys L104
+- **Arrow keys** L77: I.ClearArrows L88, wanted L95, I.ArrowCheck L105
+- **Building the keys** L117: I.BuildKeys L119
 
 ## App/Redirect.lua (228 lines)
 all roads lead here (the user, 15 Dec 2026). Whatever opens the game's quest log (Forever's is the world map's quest panel, QuestMapFrame, or the quest popup,

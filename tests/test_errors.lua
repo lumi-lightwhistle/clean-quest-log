@@ -579,8 +579,8 @@ T.test("a settings slider's drag failing at the press: kept, the press unharmed,
 	WOW.cursorX = (track:GetLeft() + 0.5 * track:GetWidth()) * track:GetEffectiveScale()
 	once(_G, "GetCursorPosition", "slider probe")
 	WOW.RunScript(track, "OnMouseDown", "LeftButton")
-	T.eq(track:GetScript("OnUpdate"), nil, "the drag let go")
-	kept(ns, "settings slider", "slider probe", "the slider")
+	T.eq(ns.Opt.held, nil, "the drag let go")
+	kept(ns, "settings press", "slider probe", "the slider")
 	T.eq(#ns.errors, 1, "no other error kept")
 end)
 

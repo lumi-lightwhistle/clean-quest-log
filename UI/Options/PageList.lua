@@ -63,10 +63,8 @@ local function picture(r, spec, v, name, x, y, w, h, paint)
 	b.says = K.Text(b, O.font.note, name)
 	b.says:ClearAllPoints()
 	b.says:SetPoint("CENTER", b, "BOTTOM", 0, -P(T.says))
-	local dress = b.Dress
-	function b.Dress()
-		dress()
-		K.Ink(b.says, b.on and OC.accent or WHITE, b.on and 1 or b.hot and A.text or A.side)
+	function b.Name(on, hot)
+		K.InkBetween(b.says, WHITE, OC.accent, on, ns.Mix(ns.Mix(A.side, A.text, hot), 1, on))
 	end
 	return b
 end
@@ -112,6 +110,7 @@ local function inside(page, y)
 	for _, side in ipairs({ { O.pad, Z.right, I.maps, dark, "Darkness" }, { Z.x, O.wide - O.pad, I.pics, strong, "Strength" } }) do
 		local x, right, switch = side[1], side[2], side[3]
 		named(r, switch.label, x, Z.switch)
+		r.area = { x, Z.switch - O.seg.h / 2, right - x, O.seg.h } -- its name flips it too
 		K.Toggle(r, switch, right, Z.switch)
 		slider(within(r), side[4], side[5], x, right, Z.y, Z.track)
 	end
@@ -177,24 +176,21 @@ end
 function K.ListPage(page)
 	local tabs, now = {}, 1
 	for i = 1, 2 do
-		tabs[i] = CreateFrame("Frame", nil, page)
-		tabs[i]:SetAllPoints()
+		tabs[i] = K.Frame("Frame", page, 0, 0, O.w, O.h)
+		tabs[i].Turn = K.Turns(tabs[i], page, true)
 	end
-	local function open(n)
+	local function open(n, snap)
 		now = n
 		for i, t in ipairs(tabs) do
-			t:SetShown(i == n)
+			t.Turn(i == n, snap)
 		end
 	end
 	look(tabs[1])
 	spacing(tabs[2])
 	order(tabs[2])
-	K.Choice(page, { label = "Tab", o = { { 1, "Appearance" }, { 2, "Size and order" } }, get = function()
+	K.Choice(page.head, { label = "Tab", tab = true, o = { { 1, "Appearance" }, { 2, "Size and order" } }, get = function()
 		return now
 	end, set = open }, X + O.wide, O.head.mid, T.tabs, T.segH)
-	page:SetScript("OnHide", function()
-		open(1)
-	end)
-	page.Tab = open -- (ns.OpenOptions)
-	open(1)
+	page.Tab = open -- (ns.OpenOptions, and at the first each time the page is turned to)
+	open(1, true)
 end

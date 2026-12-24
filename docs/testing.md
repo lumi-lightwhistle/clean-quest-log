@@ -1,6 +1,6 @@
 # Testing
 
-Four layers: the offline suites (a stand-in API), the static checks, the break check, the game. `python tools/prereview.py` runs two, `--full` three.
+Four layers: the offline suites (a stand-in API), static checks, the break check, the game. `python tools/prereview.py` runs two, `--full` three.
 
 ## Which change needs which
 | Change | Offline | In game |
@@ -15,7 +15,7 @@ Four layers: the offline suites (a stand-in API), the static checks, the break c
 | The game's log redirected (`App/Redirect.lua`) | redirect | a tracker click, "!", M |
 | Abandon, Track, Share (`Popups/Abandon.lua`, `Footer/Buttons.lua`, `Data/QuestActions.lua`) | abandon | popup, Cancel; abandon one: chat |
 | Map mode: dock, lock, chain, marks, light, Swap (`UI/Frame/Map*.lua`, `Mode.lua`, `Lock.lua`, `Swap*.lua`) | mapmode, path, mapchain, marks, light, rings, swap*, listhide | the docked map, Back's bar |
-| The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chain*, mapchain | a chain: a step, Rewards |
+| The chain's header, panel, a step (`UI/Drawer/`, `PageChain`, `PageStep`) | chain*, mapchain | a step, Rewards |
 | A place that names a quest | chatlink | shift-click it, chat open and shut |
 | The quest's places (`UI/Drawer/Map/`, `MapPlace.lua`, `Data/QuestiePlaces.lua`) | maprules, places | places, a dungeon, none |
 | A setting, Edit mode | options, optionsview, edit, colours, cover (`tools/make_cover.py`), the area's suite | point at it, pick it, on the log |
@@ -73,7 +73,8 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | mapchoice | the map-icons question: who is asked, a pick's three writes, other characters |
 | places | the quest's place: Questie's paths and order, dropped picks, the turn-in line |
 | maprules | the quest's places, pure: goals to objectives, zones; which quest a map click opens |
-| options, optionsview, edit | the settings window: pages, tried and kept, sliders, greyed, Reset, Esc; the log beside; Edit mode |
+| options, optionsview, edit | settings: pages, tried and kept, sliders, greyed, Reset, Esc; the log; Edit mode |
+| motion, hand, blend | settings: press, drag; the blend |
 | pagefx, pagemap | ink rules, drop cap; the map behind the title |
 | redirect | each way into the game's log opens this window, map docked, panel parked |
 | select | Up / Down, reveal, clicks, the wheel, OpenQuest, the tabs, the fold button |
@@ -83,9 +84,9 @@ Fixtures (`tests/fixtures/`, generated, don't open): `boxes.lua`, `chains.lua`
 | swap, swapmotion | Swap: setting, views, Back, Esc, right-click + hint, picks, chain; motion, press |
 | listhide | the list hidden: arrow, width, kept, a quest's return |
 | theme | the frame, the XP bar (parts, hit areas, level-up, tooltip), the ring, the headers |
-| turnin | the "Turn in" line from Questie, its gaps, Questie missing |
+| turnin | the "Turn in" line, its gaps, Questie missing |
 | xp | `Logic.XPBar`, `XPJoin`, `XPTip5`, its text |
-| window | the title's X, the lock, it and the cog lit, a kept drag, the warm-up |
+| window | the X, the lock, the cog lit, a kept drag, warm-up |
 | boot, errors | login with odd saves (position, held map CVars, dead keys), a failing build; errors contained |
 | cover | every pair of settings' values in a few sessions (`tools/make_cover.py`), `/cql check` in each |
 | random | 5 seeded runs of 60 steps: the shown quest logged, the map docked only then |

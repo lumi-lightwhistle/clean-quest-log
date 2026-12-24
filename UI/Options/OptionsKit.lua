@@ -1,7 +1,7 @@
 -- Clean Quest Log: the settings window's drawing helpers (round 66, docs/decisions/settings.md): flat fills, lines, words and
--- boxed lists, placed by the approved picture's pixels (L.opt), and what pointing at a choice does: it shows on the log at
--- once and goes again as the pointer leaves; only a click keeps it. The controls: OptionsControls.lua; the pages:
--- OptionsPages.lua, PageTheme.lua, PageList.lua; the window: OptionsWindow.lua.
+-- boxed lists, placed by the approved picture's pixels (L.opt), and what a control reads and writes. What pointing does:
+-- OptionsRest.lua; the hand (a press, the wheel, the keys, Undo): OptionsHand.lua; the controls: OptionsControls.lua,
+-- OptionsSlider.lua; the pages: OptionsPages.lua, PageTheme.lua, PageList.lua; the window: OptionsWindow.lua.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
@@ -94,10 +94,14 @@ function K.Recolor(set, c, a)
 	end
 end
 
--- Cuts a texture to a circle (a switch's ends and knob, a slider's knob).
-function K.Round(t, owner)
+-- Cuts a texture to a circle (a switch's ends and knob, a slider's knob). free: it moves, so it may stand between two pixels.
+function K.Round(t, owner, free)
 	pcall(function()
 		local m = owner:CreateMaskTexture()
+		for _, r in ipairs(free and { t, m } or {}) do
+			r:SetSnapToPixelGrid(false)
+			r:SetTexelSnappingBias(0)
+		end
 		m:SetTexture(CIRCLE, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 		m:SetAllPoints(t)
 		t:AddMaskTexture(m)
@@ -128,91 +132,14 @@ function K.WordsW(fs)
 	return fs:GetStringWidth() / P(1)
 end
 
--- Over its owner, or under it (owner.tipUnder), where what is over it has to stay in sight.
-function K.Tip(owner, title, line)
-	GameTooltip:SetOwner(owner, owner.tipUnder and "ANCHOR_BOTTOM" or "ANCHOR_TOP")
-	GameTooltip:SetText(title, 1, 1, 1, 1, true)
-	if line then
-		GameTooltip:AddLine(line, 0.62, 0.62, 0.62, true)
-	end
-	GameTooltip:Show()
-end
-
+-- Every control on show, sent to where its setting is: gliding, but at once when it wasn't on show the last time.
 function K.Refresh()
 	for _, r in ipairs(K.controls) do
 		if r:IsVisible() then
-			r:Refresh()
+			r:Refresh(not r.seen)
+			r.seen = true
 		end
 	end
-end
-
-----------------------------------------
--- Pointing at a choice shows it on the log; leaving puts the log back. Applied once a frame, so going from one to the
--- next draws the log once.
-----------------------------------------
--- What is pointed at: a tile's or button's `try` ({ values = { field = value } } or { look (false: the worn one), part, v }) and a row's `peek`,
--- what the list has to show for it to be seen ("empty": its own ground; "open": a zone's quests).
-local want, on = {}, {}
-local stillX, stillY -- where the pointer was as a question closed (K.Still)
-K.want = want
-
-local function settle()
-	local was, peek = on.try, on.peek ~= want.peek
-	on.try, on.peek = want.try, want.peek
-	if peek then
-		ns.PeekList(want.peek)
-	end
-	if on.try ~= was then
-		local t = on.try
-		if (was and was.look ~= nil) or (t and t.look ~= nil) then
-			ns.TryLook(t and t.look, t and t.part, t and t.v)
-		end
-		ns.TrySettings(t and t.values)
-	end
-	if peek and ns.frame:IsShown() then
-		ns.RenderList()
-	end
-end
-
-local driver = CreateFrame("Frame")
-driver:Hide()
-driver:SetScript("OnUpdate", ns.Guard("settings pointer", function(self)
-	if stillX then
-		local x, y = GetCursorPosition()
-		if x == stillX and y == stillY then
-			return
-		end
-		stillX, stillY = nil, nil
-	end
-	self:Hide()
-	settle()
-end))
-
--- A question closed: what lay under it is not tried until the pointer moves (in game, 24 Dec 2026: Cancel put on the log the
--- theme that happened to be under the button).
-function K.Still()
-	stillX, stillY = GetCursorPosition()
-end
-
-function K.Point(what, v)
-	if want[what] ~= v then
-		want[what] = v
-		driver:Show()
-	end
-end
-
--- Pointed at no more (the window or its page goes): the log as saved, at once.
-function K.Rest()
-	want.try, want.peek, K.held = nil, nil, nil
-	driver:Hide()
-	if on.try or on.peek then
-		settle()
-	end
-end
-
--- A click keeps what `try` showed: nothing is left to take back.
-function K.Kept()
-	want.try, on.try = nil, nil
 end
 
 ----------------------------------------
@@ -230,14 +157,23 @@ function K.Box(page, x, y, w, h)
 	return f
 end
 
--- While the pointer is over frame r, or a part of it that passes it on (K.PassHover), the list shows `peek`.
+-- While the pointer is over frame r, or a part of it that passes it on (K.PassHover), the list shows `peek`, the row is lit
+-- (r.hot) and the wheel and the keys are its only control's (r.only: OptionsHand.lua).
 function K.Peeks(r, peek)
 	function r.Enter()
 		K.Point("peek", peek)
+		K.Under(r.only)
+		if r.hot then
+			r.hot:Go(1)
+		end
 	end
 	function r.Leave()
-		if not r:IsMouseOver() and not K.held then
+		if not r:IsMouseOver() then
 			K.Point("peek", nil)
+			K.Under(nil)
+			if r.hot then
+				r.hot:Go(0)
+			end
 		end
 	end
 	r:EnableMouse(true)
@@ -261,6 +197,19 @@ function K.Row(box, spec, y, w, h, even)
 		end
 	end
 	K.Peeks(r, spec.peek)
+	if h <= O.row then -- lit from edge to edge while it is pointed at (not a whole section)
+		local light = K.Put(K.Solid(r, "BORDER", OC.accent), r, O.edge, 0, w - 2 * O.edge, h)
+		light:SetAlpha(0)
+		r.hot = ns.Spring(0, function()
+			light:SetAlpha(A.row * r.hot.x)
+		end, 0.01, 1, r)
+		r:EnableMouseWheel(true)
+		r:SetScript("OnMouseWheel", function(_, d)
+			if r.only then
+				K.Nudge(r.only, d)
+			end
+		end)
+	end
 	return r
 end
 
@@ -272,21 +221,44 @@ function K.PassHover(r, part)
 	end
 end
 
+-- How far past its own box part b takes the mouse, in the picture's pixels: what it is on answers as a whole.
+function K.Reach(b, left, right, top, foot)
+	b.reach = { P(top), -P(foot), -P(left), P(right) }
+	b:SetHitRectInsets(-P(left), -P(right), -P(top), -P(foot))
+end
+
+-- That for a control of r's whose box is x, y, w, h: over and under it all of a row's height, or a little past its own in a
+-- section and on a page. A switch (wide) takes all of its row, or its part of r (r.area).
+function K.ReachOver(b, r, x, y, w, h, wide)
+	local area = wide and r.area or r.hot and { 0, 0, r.w, r.h } or { x, y - O.reach, w, h + 2 * O.reach }
+	local across = wide or not r.hot
+	K.Reach(b, across and x - area[1] or 0, across and area[1] + area[3] - x - w or 0, y - area[2], area[2] + area[4] - y - h)
+end
+
+function K.Over(b)
+	return b:IsMouseOver(unpack(b.reach or {}))
+end
+
 -- A control that needs something first (spec.gate says no): faint, and a cover on it takes its clicks and says what
 -- (spec.needs).
 local function gate(r, spec)
-	local row, draw = r:GetParent(), r.Refresh
+	local row, draw = r:GetParent(), r.Refresh -- (its Refresh takes `snap`: K.Refresh)
 	local cover = CreateFrame("Button", nil, row)
 	cover:SetAllPoints(r)
 	cover.raise = 30
 	cover:SetFrameLevel(r:GetFrameLevel() + cover.raise)
+	if r.reach then
+		local R1 = r.reach
+		cover:SetHitRectInsets(R1[3], -R1[4], -R1[1], R1[2])
+	end
 	cover:SetScript("OnEnter", function(self)
 		K.Tip(self, spec.label, spec.needs)
 	end)
-	cover:SetScript("OnLeave", GameTooltip_Hide)
+	cover:SetScript("OnLeave", K.Untip)
+	K.PassHover(row, cover)
 	r.cover = cover
-	function r:Refresh()
-		draw(self)
+	function r:Refresh(snap)
+		draw(self, snap)
 		local ok = spec.gate() and true or false
 		self:SetAlpha(ok and 1 or A.dim)
 		row.label:SetAlpha(ok and 1 or A.dim)
@@ -294,9 +266,12 @@ local function gate(r, spec)
 	end
 end
 
--- A built control: redrawn with the rest; r.spec names it.
+-- A built control: redrawn with the rest; r.spec names it. r.seen: it is on show, so what changes in it glides.
 function K.Add(r, spec)
 	r.spec = spec or r.spec
+	r:HookScript("OnHide", function()
+		r.seen = nil
+	end)
 	if r.spec.gate then
 		gate(r, r.spec)
 	end
@@ -335,7 +310,8 @@ function K.TryOf(spec, v)
 	return { values = t }
 end
 
-function K.Pick(spec, v)
+-- Value v into the saved settings, or put to what holds it (spec.set).
+function K.Set(spec, v)
 	if not spec.also then -- else what is tried with it stays till the pointer goes
 		K.Kept()
 	end
@@ -344,5 +320,12 @@ function K.Pick(spec, v)
 	else
 		ns.KeepSettings(fields(spec, v))
 	end
+end
+
+-- A pick, whole: one change for Undo (OptionsHand.lua). by: the control it is a nudge of.
+function K.Pick(spec, v, by)
+	K.Change(spec, function()
+		K.Set(spec, v)
+	end, by)
 	K.Refresh()
 end

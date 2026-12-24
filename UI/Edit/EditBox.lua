@@ -67,8 +67,7 @@ function E.Foot(f, colours, text, w, click)
 	end
 	f.more = K.Button(foot, text, B.w - 14 - w - e, y, w, B.btnH, false, B.btn, 1, click)
 	f.more.tipUnder = true
-	K.Ink(f.more.text, OC.accent, 1)
-	K.Recolor(f.more.edges, WHITE, A.edge)
+	f.more.Look(WHITE, A.edge, OC.accent, 1)
 	function f.PlaceFoot(at)
 		K.Put(foot, f, e, at, B.w - 2 * e, B.foot - e)
 		f.h = at + B.foot
@@ -124,7 +123,7 @@ function E.Remember(f, specs, colours)
 	end
 	function f.undo:Refresh()
 		self.can = changed()
-		self:SetAlpha(self.can and 1 or A.dim)
+		self.Dim(self.can and 1 or A.dim)
 	end
 end
 
@@ -145,7 +144,7 @@ local function setting(f, y, spec)
 				b:HookScript("OnEnter", function(self)
 					K.Tip(self, spec.o[i][2], means)
 				end)
-				b:HookScript("OnLeave", GameTooltip_Hide)
+				b:HookScript("OnLeave", K.Untip)
 			end
 		end
 	end
@@ -176,10 +175,10 @@ local function pictures(f, y, def)
 		list[i] = K.Tile(f, def, c[1], c[2], x + across * (w + T.gap), top, w, h)
 		def.paint(list[i], c[1], w, h)
 	end
-	local g = K.Tiles(f, def, list)
+	local g = K.Tiles(f, def, list, per)
 	local draw = g.Refresh
-	function g:Refresh()
-		draw(self)
+	function g:Refresh(snap)
+		draw(self, snap)
 		for i, c in ipairs(def.choices) do
 			if list[i].on then
 				says:SetText(c[2])

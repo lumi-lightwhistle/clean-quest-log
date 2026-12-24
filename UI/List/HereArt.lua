@@ -71,7 +71,8 @@ function K.HereCard(on)
 	top:SetFrameLevel(on:GetFrameLevel() + top.raise)
 	top:SetAllPoints(on)
 	local c = { on = on, under = ns.Round(on, "BACKGROUND", 0), shade = ns.Round(on, "BACKGROUND", 0, "CardShade", 27 / 64),
-		base = ns.Round(on, "BACKGROUND", 1), stone = {}, rim = ns.Round(top, "BACKGROUND", 0, "CardRim", 27 / 64), down = {} }
+		base = ns.Round(on, "BACKGROUND", 1), stone = {}, rim = ns.Round(top, "BACKGROUND", 0, "CardRim", 27 / 64), top = top,
+		down = {} }
 	ns.ShadeRound(c.under, flat({ 0, 0, 0 }, H.shade.under))
 	ns.ShadeRound(c.shade, flat({ 0, 0, 0 }, 1))
 	for i = 1, 3 do

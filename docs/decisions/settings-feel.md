@@ -1,0 +1,24 @@
+# Decisions: how the settings feel
+
+How the settings window and Edit mode's boxes answer the hand, and how the log goes over to what is tried. What they hold: `settings.md`.
+
+## How the settings feel (round 75, 24 Dec 2026)
+The user on the settings window: it should feel "amazing", "very tactile", "smooth as fuck", with no flicker. What was wrong: everything acted on
+release with no pressed look, marks jumped, and a log tried on flashed back to the saved look between two choices. Page:
+https://claude.ai/artifact/KFhLzT2AuqjqJD6cxdruE3. Their picks: **Crisp** (not Soft or Springy), **all six packages**, three extras; one build.
+The look, the words and the order did not change. **Left out by the user, not to be offered again:** sounds on settings clicks, quest rows that glide.
+- **One movement** (`Core/Motion.lua`): there in about a tenth of a second, no bounce; sent elsewhere at any moment it goes on from where it is.
+  Nothing runs while nothing moves.
+- **A control acts as the button goes down** and shows the press; slid off before letting go, it goes back. Done, Reset and a theme that asks
+  first wait for the release. Marks, knobs and the picked picture's line glide. A row with one control is lit edge to edge and all of it works.
+- **Sliders follow the hand**, the log with them, and settle on their step. Window scale shows an outline of the next size and changes when let go.
+- **Extras:** a small mark under a slider at the value it comes with, which holds the hand a little; two quick clicks set it. The wheel and the arrow
+  keys change what is under the pointer (the keys rest in a fight). Undo beside Done takes back the last change: all of a drag, or of a run of notches.
+- **Pointing waits a moment** (0.11 s) before the log tries a choice, longer (0.45 s) before folded zones open again: a pointer passing by changes nothing.
+- **The log goes over from one look to the next**, never through the saved one. Only what changes fades: a row that is the same on both sides holds
+  still at full strength. A theme's colours and the strengths go from value to value; the list has two copies, one coming in over the other; the
+  chain over the map, its steps and the reputation medallion go, are drawn, and come. Trial in game: about 3 ms a frame, under the 4 ms agreed.
+- **Pages** go before the next comes; the window's top edge comes down to the low strip. When the list changes sides the settings cover both, the list
+  changes behind them, and they draw back. A quest's page turned to by the settings follows Quest page animation.
+- Built: `UI/Options/`: `OptionsHand` (press, Undo, wheel, keys), `OptionsRest` (the rests, tooltips), `OptionsSlider`, `OptionsTiles`, `OptionsTurn`;
+  `UI/Frame/Blend.lua`, `UI/List/ListTwin.lua`, `ListSame.lua`; numbers `Core/Layout/SettingsFeel.lua`. Suites motion, hand, blend.

@@ -95,7 +95,7 @@ E.BOXES = {
 			o = { { "instant", "None" }, { "fade", "Fade" }, { "slide", "Slide" } } },
 		switch("soundWindow", "Opening and closing the log", { group = "Sounds" }), switch("soundFocus", "Clicks and page turns") } },
 	map = { name = "Map", note = "What the map shows", page = "Map", at = "card", rows = {
-		{ label = "Quest icons and areas", get = function()
+		{ label = "Quest icons and areas", outside = true, get = function()
 			return ns.MapIcons.Shown() -- (App/MapChoice.lua, loaded after this)
 		end, set = function(v)
 			ns.MapIcons.Pick(v)

@@ -25,15 +25,15 @@ F: level, stackDriver, window, face, chrome, faceRegions, moving
 - **Building** L238: savePoint L240, cursorInTitle L247, ns.SaveWindowPoint L258
 - **The window's scale** L263: ns.WindowScale L265, ns.ApplyScale L272, ns.BuildFrame L312, ns.PlaceTitleRow L379
 
-## UI/Frame/SurfaceArt.lua (164 lines)
+## UI/Frame/SurfaceArt.lua (173 lines)
 the texture on the smooth dark panels (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md; Settings > Quest list): the game's Collections stone
   with that window's soft shadow round it, and on the list a picture worked into that stone, in the look's own colours, darkened as picked....
 - **(top)** L1: ns.SurfaceArt (= SA) L17
 - **A surface's textures** L24: SA.Hide L28, SA.Put L35, SA.Get L53, SA.Piece L75
 - **The look's colours for them (Logic.TexTones), worked out once a look** L93: SA.Tones L96
 - **Collections** L104: collections L108
-- **The picture worked into the list's stone (round 67, the user's picks)** L123: SA.ShowArtFrom L129, picture L138
-- **The texture of a slice** L144: SA.Draw L148
+- **The picture worked into the list's stone (round 67, the user's picks)** L123: SA.ShowArtFrom L129, SA.ShowsFrom L139, picture L143
+- **The texture of a slice** L149: SA.Draw L154
 
 ## UI/Frame/BarArt.lua (131 lines)
 the stone on the window's two bars (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): the title bar's, laid inside the metal round it, and the
@@ -44,13 +44,13 @@ F: titleArt, titleCap
   ns.BuildTitleCap L89
 - **The path row's pieces** L103: drawBar L105, ns.BarArt L113, ns.PlaceBarArt L125
 
-## UI/Frame/Surface.lua (180 lines)
+## UI/Frame/Surface.lua (220 lines)
 the smooth surface of the dark panels (the "Quest log polish" round, 22 Dec 2026, docs/decisions/colours.md): one soft vertical gradient (C.surfTop, surfMid at
   L.surf.mid of the height, surfFoot) with a low light at the top (C.surfGlow, Media/SurfGlow) and, on the list, a soft shade inside its...
 - **The colour and the light at a height** L17: mix L19, at L23
-- **Drawing** L32: band L35, light L44, side L60 (inner: u L70), picks L78, draw L84
-- **The surface** L107: ns.Surface L114, ns.RenderPanelArt L124, ns.PlaceSurface L134, ns.ShowSurface L145, ns.MoveSurface L157, ns.SurfaceDepth L165,
-  ns.MetalEdge L171
+- **Drawing** L32: band L35, light L44, side L60 (inner: u L70), picks L78, wears L88, ns.SurfaceWay L109, draw L120
+- **The surface** L147: ns.Surface L154, ns.RenderPanelArt L164, ns.PlaceSurface L174, ns.ShowSurface L185, ns.MoveSurface L197, ns.SurfaceDepth L205,
+  ns.MetalEdge L211
 
 ## UI/Frame/Round.lua (97 lines)
 a rounded box: nine pieces of Media/BadgePill (filled) or BadgePillEdge (its outline), any size, its corners as round as asked, its sides square where asked,
@@ -84,10 +84,11 @@ the band the quest chain's header on the page (UI/Page/PageChain.lua) and the tw
 - **The light under the pointer** L16: want L22, show L26, tick L35, relight L56
 - **A band** L68: ns.ChainBand L71 (inner: gone L82), picture L105, ns.DrawChainBand L130
 
-## UI/Frame/FrameArt.lua (115 lines)
+## UI/Frame/FrameArt.lua (124 lines)
 the window's art: the stone and the gild over the metal.
 F: gild, gildCorner
-- **Building (ns.BuildFrame calls these in order)** L13: ns.BuildFrameStone L15, ns.PaintMetal L55, ns.CopyArt L67, ns.BuildFrameGild L79
+- **(top)** L1: grey L13
+- **Building (ns.BuildFrame calls these in order)** L22: ns.BuildFrameStone L24, ns.PaintMetal L64, ns.CopyArt L76, ns.BuildFrameGild L88
 
 ## UI/Frame/Sections.lua (141 lines)
 the window's sections: the gold seams between the list, the page, the page's button strip and the XP footer; over C1 in the headers' row, their join (a grey
@@ -129,12 +130,12 @@ F: mmPath
   L192, ns.SyncPath L212, ns.HoldNav L245, ns.FreeNav L258
 - **The path with no map docked, and its box** L272: ns.RenderPath L275 (inner: width L280), ns.HidePath L295, ns.BuildPath L300, ns.PlacePath L327
 
-## UI/Frame/Swap.lua (284 lines)
+## UI/Frame/Swap.lua (287 lines)
 Swap, Blizzard's way of showing the picked quest (the user, 14 Dec 2026; the mock's panelHTML and swapOpen, CQL-session-prompts/29-map-mode/site/mm.js; the one
   way since 17 Dec 2026, when "Under the list" went): the panel shows the list alone; picking a quest puts its page in the list's place...
 F: swapOr, swapMouse, swapBack
 - **The view** L16: ns.SwapView L19, ns.SwapOpen L24, relayout L29
-- **Opening and going back** L38: ns.OpenSwap L42, ns.SwapBack L56, ns.ShutSwapWithWindow L70, ns.ShowView L83, ns.PickQuest L105
-- **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack), anywhere on the quest's...** L121: onRightDown L134, ns.SwapSideOver L140, onRightUp
-  L148, onHide L159, ns.ArmRightBack L164, armRightClick L176, backTip L188, buildHint L197
-- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L214: buildBack L216, placeBack L234, ns.PlaceSwap L243
+- **Opening and going back** L38: ns.OpenSwap L42, ns.SwapBack L56, ns.ShutSwapWithWindow L70, ns.ShowView L84, ns.PickQuest L108
+- **Right-click as Back (the user, 14 Dec 2026: a quick way to backtrack), anywhere on the quest's...** L124: onRightDown L137, ns.SwapSideOver L143, onRightUp
+  L151, onHide L162, ns.ArmRightBack L167, armRightClick L179, backTip L191, buildHint L200
+- **The Back button (built the first time the page shows) and what each view shows (from ns.Relayout)** L217: buildBack L219, placeBack L237, ns.PlaceSwap L246

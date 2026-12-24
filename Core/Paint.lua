@@ -81,6 +81,7 @@ end
 
 -- C.worn is another number each time: what a file worked out from the colours is stale then.
 local worn
+local goal -- the look on its way (ns.LookWay)
 local function wear(m)
 	worn = m
 	for name, c in pairs(m.colors) do
@@ -95,21 +96,80 @@ function ns.ThemeColor(name)
 	return worn.plain[name]
 end
 
+-- The colour of name once the look on its way is there.
+function ns.GoalColor(name)
+	return (goal or worn).colors[name] or C[name]
+end
+
 -- The picks into ns.C.
 function ns.WearLook(o)
+	goal, C.namesWay = nil, nil
 	wear(made(o))
+end
+
+-- From the colours worn now to the picks', a little at a time (UI/Frame/Blend.lua): a function that wears them k of the way there, at 1
+-- the picks' own. The game's art that one of the two leaves as it comes goes grey by as much (tint, UI/Frame/FrameArt.lua); a red
+-- button's own art changes half way.
+ns.GILD = 0.42 -- how strong the frame's gild is while it is the game's
+local WHITE, NONE = { 1, 1, 1 }, { 0, 0, 0 }
+local function mix(a, b, k, plain)
+	local none = plain or WHITE
+	local x, y = a or none, b or none
+	local c = { ns.MixRGB(x, y, k) }
+	c.grey = ns.Mix(a and (a.grey or 1) or 0, b and (b.grey or 1) or 0, k)
+	c.a = ns.Mix(x.a or 1, y.a or 1, k)
+	return c
+end
+
+local function pair(a, b, k, second)
+	if a or b then
+		return { mix(a and a[1], b and b[1], k), mix(a and a[2], b and b[2], k, second) }
+	end
+end
+
+local function mixArt(a, b, k)
+	local out, gild = { warm = mix(a.warm, b.warm, k) }, { C.gild[1], C.gild[2], C.gild[3], a = ns.GILD }
+	for _, part in ipairs({ "gold", "line" }) do
+		out[part] = (a[part] or b[part]) and mix(a[part], b[part], k) or nil
+	end
+	out.metal, out.stone = pair(a.metal, b.metal, k, gild), pair(a.stone, b.stone, k, NONE)
+	local btn, to = a.btn, b.btn
+	out.btn = btn and to and { face = mix(btn.face, to.face, k), rim = mix(btn.rim, to.rim, k) } or k < 0.5 and btn or k >= 0.5 and to or nil
+	return out
+end
+
+function ns.LookWay(o)
+	local from, to, was = worn, made(o), { C.names, 0 }
+	goal = to
+	return function(k)
+		if k >= 1 then
+			goal, C.namesWay = nil, nil
+			wear(to)
+			return
+		end
+		local m = { colors = {}, plain = to.plain, art = mixArt(from.art, to.art, k), names = to.names, tones = to.tones }
+		for name, c in pairs(to.colors) do
+			local a = from.colors[name] or c
+			m.colors[name] = { ns.MixRGB(a, c, k) }
+		end
+		wear(m)
+		was[2] = k
+		C.namesWay = was -- (Core/QuestColors.lua)
+	end
 end
 
 -- Runs fn with the picks `o` worn, then the look worn before is back: a picture of another look (the settings' tiles). What
 -- fn builds is painted with `kept` ({} the first time), not with the window: fn = ns.PaintAll paints it again.
 function ns.InLook(o, kept, fn)
-	local was, p, t = worn, painters, texts
+	local was, way, p, t = worn, C.namesWay, painters, texts
+	C.namesWay = nil
 	kept.painters, kept.texts = kept.painters or {}, kept.texts or {}
 	painters, texts = kept.painters, kept.texts
 	wear(made(o))
 	ns.Try("look picture", fn)
 	painters, texts = p, t
 	wear(was)
+	C.namesWay = way
 end
 
 -- The kept colours again, in the ones worn now.
@@ -141,7 +201,11 @@ end
 -- `k`: a share of its brightness (a dimmed icon's).
 local function tint(tex, c, k)
 	k = k or 1
-	tex:SetDesaturated(c ~= nil)
+	if c and c.grey then
+		tex:SetDesaturation(c.grey) -- from one look to the next (ns.LookWay)
+	else
+		tex:SetDesaturated(c ~= nil)
+	end
 	c = c or C.white
 	tex:SetVertexColor(c[1] * k, c[2] * k, c[3] * k)
 end

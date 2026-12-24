@@ -81,11 +81,51 @@ local function picks(panel)
 		light = panel == "list" and ns.Logic.ListLight(dark) or 1 - ns.Logic.TexDark(dark) }
 end
 
+-- One look of the list going over into the next (UI/Frame/Blend.lua): what the panel wears between them.
+local way -- { stone, art, file, from, light } it wore, k: how far on it is
+
+-- What it wears now, as such a table.
+local function wears()
+	local p, mix = picks("list"), ns.Mix
+	local file, k = ns.Logic.TEX_ART[p.look], p.strong / 100
+	local b = { stone = (file or p.look == "coll") and k or 0, art = file and k or 0, file = file, from = SA.ShowsFrom(), light = p.light }
+	local a = way
+	if not a then
+		return b
+	end
+	k = a.k
+	local out = { stone = mix(a.stone, b.stone, k), art = mix(a.art, b.art, k), light = mix(a.light, b.light, k), file = file or a.file,
+		from = file and b.from or a.from }
+	if a.file and file then
+		out.from = mix(a.from, b.from, k)
+		if a.file ~= file then -- one picture goes, then the other comes
+			out.file, out.art = k < 0.5 and a.file or file, k < 0.5 and a.art * (1 - 2 * k) or b.art * (2 * k - 1)
+		end
+	end
+	return out
+end
+
+-- The panel's look from here on goes over into the one picked: 0, then on to 1; nil: there.
+function ns.SurfaceWay(k)
+	if k == 0 then
+		way = wears()
+	end
+	if way then
+		way.k = k
+		way = k and way or nil
+		ns.RenderPanelArt("list")
+	end
+end
+
 local function draw(s)
 	if not s.H then
 		return
 	end
 	local a0, a1, p = s.a0, s.a1, s.pick or picks(s.panel)
+	if way and s.panel == "list" and not s.pick then
+		p.way = wears()
+		p.light = p.way.light
+	end
 	local m = L.surf.mid * s.H
 	s.lift = math.max(1, p.light)
 	if s.y0 < m and s.y1 > m and a0 == a1 then

@@ -182,7 +182,7 @@ function E.Shut()
 		K.Rest()
 		shown:Hide()
 		shown, picked = nil, nil
-		GameTooltip_Hide()
+		K.Untip()
 		paintCard()
 	end
 end

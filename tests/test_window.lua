@@ -119,6 +119,7 @@ T.test("the cog is lit while the settings are open, however they opened and shut
 			lit(ns, F.cog, true, msg .. ": lit")
 			lit(ns, F.lock, false, msg .. ": the padlock dim")
 			stop()
+			WOW.Advance(0.6)
 			T.ok(not F.options:IsShown(), msg .. ": shut")
 			ns.EndEdit()
 			ns.Show()

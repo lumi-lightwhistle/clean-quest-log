@@ -46,7 +46,7 @@ ns.CutName = cutName -- (the chain header's next step: UI/Page/PageChain.lua)
 
 -- A quest row's words in its colours, brighter by `v` of the pointer's light, 0 (or none) to 1 (at rest a dim one on your zone's
 -- card a little, C.hereBright: round 53): the title and its tag, and the level, a little fainter unless it alone says the
--- quest's colour (the look's "Quest names" part: ns.QuestLevelAlone).
+-- quest's colour (the look's "Quest names" part: ns.QuestLevelShare).
 local function titleRGB(row, q, v)
 	local r, g, b = ns.QuestTitleRGB(q)
 	local k = row.mine and max(1, min(C.hereBright, 1 / max(r, g, b, 0.01))) or 1
@@ -56,11 +56,11 @@ local function titleRGB(row, q, v)
 	end
 	row.title:SetTextColor(lit(r), lit(g), lit(b))
 	row.tag:SetTextColor(lit(r), lit(g), lit(b))
-	local a = L.quest.level.a
-	if ns.QuestLevelAlone(q) then
-		a, r, g, b = 1, ns.QuestLevelRGB(q)
+	local alone = ns.QuestLevelShare(q)
+	if alone > 0 then
+		r, g, b = ns.QuestLevelRGB(q)
 	end
-	row.level:SetTextColor(lit(r), lit(g), lit(b), a)
+	row.level:SetTextColor(lit(r), lit(g), lit(b), ns.Mix(L.quest.level.a, 1, alone))
 end
 
 -- A zone's name: gold for yours (UI/List/ListHere.lua; ns.ZoneHigh), white under the pointer (`v` of its light, 0 to 1; true: all).
@@ -129,7 +129,13 @@ function K.SizeRow(row)
 	if row.hereTag then
 		row.hereTag.zone = nil -- measured again (HereArt.lua)
 	end
-	row.memo, row.h = nil, nil
+	row.memo, row.h, row.sized = nil, nil, K.Sizes()
+end
+
+-- What K.SizeRow sizes a row by.
+function K.Sizes()
+	local Z, Q = L.zone, L.quest
+	return table.concat({ Z.font, Z.countFont, Z.simple and 1 or 0, L.row.font, Q.level.x, Q.padL, L.k }, "/")
 end
 
 -- A quest row's own parts (chain, tag, quest icon and tick box, type icons, band) are set by K.FillQuest,
@@ -178,15 +184,27 @@ local function fillTitle(row, q)
 end
 
 -- The right text (ice when ready, else the right colour); returns its width in units.
+local function inkRight(row, ready)
+	local c = ready and C.ice or C.right
+	row.right:SetTextColor(c[1], c[2], c[3])
+end
+
 local function fillRight(row, q)
 	local rt, ready = Logic.RightText(q)
 	row.right:SetText(rt)
-	if ready then
-		row.right:SetTextColor(C.ice[1], C.ice[2], C.ice[3])
-	else
-		row.right:SetTextColor(C.right[1], C.right[2], C.right[3])
-	end
+	inkRight(row, ready)
 	return rt ~= "" and row.right:GetStringWidth() / L.k or 0
+end
+
+-- The words' colours alone, as the look has them now: one goes over into the next (UI/Frame/Blend.lua).
+function K.InkRow(row)
+	local r = row.on and row.data
+	if r and r.kind == "quest" then
+		titleRGB(row, r.q)
+		inkRight(row, select(2, Logic.RightText(r.q)))
+	elseif r and r.kind == "zone" then
+		K.ZoneRGB(row, r)
+	end
 end
 
 -- The title's width: whole, or cut with "..." to the `room` (units) the row's right parts leave.
@@ -307,6 +325,14 @@ local function fillZone(row, r)
 	row.name:SetText(r.zone)
 	zoneRGB(row, r)
 	row.count:SetText(r.count and tostring(r.count) or "")
+end
+
+function ns.InkList()
+	for _, rows in ipairs({ ns.F.rows, ns.F.listHeld and ns.F.listHeld.rows or {} }) do
+		for _, row in ipairs(rows) do
+			K.InkRow(row)
+		end
+	end
 end
 
 K.MakeRow, K.ShowParts, K.FillQuest, K.FillZone = makeRow, showParts, fillQuest, fillZone

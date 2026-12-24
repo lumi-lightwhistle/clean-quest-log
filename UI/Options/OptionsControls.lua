@@ -1,117 +1,114 @@
--- Clean Quest Log: the settings window's controls (round 66, docs/decisions/settings.md): the switch, the slider with its
--- value, the choice of words, the button and the picture tile. Each goes on a row (K.Row), its right edge at `right` and
--- its middle at `mid`, and is redrawn from the saved settings (Refresh).
+-- Clean Quest Log: the settings window's controls (round 66, docs/decisions/settings.md): the switch, the choice of words and the
+-- button; the slider: OptionsSlider.lua, the picture tiles: OptionsTiles.lua. Each goes on a row (K.Row), its right edge at
+-- `right` and its middle at `mid`, and is sent to where the saved settings are (Refresh; snap: at once). They answer as the
+-- button goes down, and what moves in them glides (round 75; the hand: OptionsHand.lua).
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local O, OC, A = L.opt, C.opt, C.optA
 local K = ns.Opt
 local P = K.P
 local max, min = math.max, math.min
+local mix, clamp = ns.Mix, ns.Clamp
 local WHITE = C.white
+
+-- Texture t in a colour between a and b, at alpha al.
+local function tint(t, a, b, k, al)
+	local r, g, bl = ns.MixRGB(a, b, k)
+	t:SetColorTexture(r, g, bl, al or 1)
+end
+
+local function ink(fs, a, b, k, al)
+	local r, g, bl = ns.MixRGB(a, b, k)
+	fs:SetTextColor(r, g, bl, al)
+end
+K.Tint, K.InkBetween = tint, ink
+
+-- A texture that moves: it may stand between two pixels, so it never steps.
+function K.Free(t)
+	t:SetSnapToPixelGrid(false)
+	t:SetTexelSnappingBias(0)
+	return t
+end
+
+-- How much of a light on b is on (0 to 1), gliding with the pointer.
+function K.Hot(b, draw)
+	local hot = ns.Spring(0, draw, 0.01, 1, b)
+	b:SetScript("OnEnter", function()
+		hot:Go(1)
+	end)
+	b:SetScript("OnLeave", function()
+		hot:Go(0)
+	end)
+	return hot
+end
 
 ----------------------------------------
 -- The switch
 ----------------------------------------
--- A pill, its knob at the end that is on.
+-- A pill, its knob at the end that is on; held, the knob is longer. All of its row flips it, or its part of r (r.area).
 function K.Toggle(r, spec, right, mid)
-	local T = O.toggle
+	local T, d = O.toggle, O.toggle.h - 2 * O.toggle.inset
 	local b = K.Frame("Button", r, right - T.w, mid - T.h / 2, T.w, T.h)
-	local track, knob = {}, K.Solid(b, "OVERLAY", WHITE)
+	local track, knob = {}, {}
 	for i = 1, 2 do
 		track[i] = K.Put(K.Solid(b, "ARTWORK", OC.off), b, i == 1 and 0 or T.w - T.h, 0, T.h, T.h)
 		K.Round(track[i], b)
+		knob[i] = K.Free(K.Solid(b, "OVERLAY", WHITE))
+		knob[i]:SetSize(P(d), P(d))
+		K.Round(knob[i], b, true)
 	end
 	track[3] = K.Put(K.Solid(b, "ARTWORK", OC.off), b, T.h / 2, 0, T.w - T.h, T.h)
-	knob:SetSize(P(T.h - 2 * T.inset), P(T.h - 2 * T.inset))
-	K.Round(knob, b)
-	b:SetScript("OnClick", function()
+	knob[3] = K.Free(K.Solid(b, "OVERLAY", WHITE))
+	knob[3]:SetPoint("LEFT", knob[1], "CENTER")
+	knob[3]:SetPoint("RIGHT", knob[2], "CENTER")
+	knob[3]:SetHeight(P(d))
+	local x, hold
+	local function draw()
+		local k, s = clamp(x.x, 0, 1), hold.x * O.press.knob
+		for _, t in ipairs(track) do
+			tint(t, OC.off, OC.fill, k)
+		end
+		for i, t in ipairs(knob) do
+			tint(t, OC.knobOff, WHITE, k)
+			t:SetShown(i == 1 or s > 0.05)
+		end
+		local at = clamp(mix(T.inset, T.w - T.inset - d - s, x.x), 2, T.w - 2 - d - s)
+		knob[1]:SetPoint("LEFT", P(at), 0)
+		knob[2]:SetPoint("LEFT", P(at + s), 0)
+	end
+	x, hold = ns.Spring(0, draw, 0.002, 1, b), ns.Spring(0, draw, 0.01, 1, b)
+	K.Presses(b, function(self)
+		local v = not K.Value(spec)
+		return K.HoldPick(spec, function()
+			local over = K.Over(self)
+			hold:Go(over and 1 or 0)
+			if over then
+				return v
+			end
+		end, function()
+			hold:Go(0)
+		end)
+	end, function()
 		K.Pick(spec, not K.Value(spec))
 	end)
-	K.PassHover(r, b)
-	function b:Refresh()
-		local v = K.Value(spec) and true or false
-		self.on = v
-		K.Recolor(track, v and OC.fill or OC.off, 1)
-		K.Recolor({ knob }, v and WHITE or OC.knobOff, 1)
-		knob:ClearAllPoints()
-		knob:SetPoint(v and "RIGHT" or "LEFT", v and -P(T.inset) or P(T.inset), 0)
+	function b.Next(way, keys)
+		if keys then
+			return way > 0
+		end
+	end
+	K.ReachOver(b, r, right - T.w, mid - T.h / 2, T.w, T.h, true)
+	K.Takes(r, b, b)
+	function b:Refresh(snap)
+		self.on = K.Value(spec) and true or false
+		x:Go(self.on and 1 or 0, snap)
+		draw()
 	end
 	r.sw = b
 	return K.Add(b, spec)
 end
 
 ----------------------------------------
--- The slider: a track that takes a click or a drag, the value in a box
-----------------------------------------
--- track: how wide it is; box: how wide its value's; gap between. spec: min, max, step and show(v), its value in words.
-function K.Slider(r, spec, right, mid, track, box, gap)
-	local S = O.slider
-	local val = K.Frame("Frame", r, right - box, mid - S.boxH / 2, box, S.boxH)
-	K.Fill(val, OC.value, 1)
-	K.Edge(val, WHITE, A.value)
-	local words = K.Text(val, O.font.value, "", nil, nil, WHITE, A.text)
-	local b = K.Frame("Button", r, right - box - gap - track, mid - S.h / 2, track, S.h)
-	local y = math.floor(S.h / 2 - S.line / 2)
-	K.Put(K.Solid(b, "BACKGROUND", WHITE, A.track), b, 0, y, track, S.line)
-	local full = K.Solid(b, "BORDER", OC.fill)
-	K.Put(full, b, 0, y, 1, S.line)
-	local ring, knob = K.Solid(b, "OVERLAY", OC.ring, 1, 1), K.Solid(b, "OVERLAY", WHITE, 1, 2)
-	ring:SetSize(P(S.knob), P(S.knob))
-	knob:SetSize(P(S.knob - 2 * S.ring), P(S.knob - 2 * S.ring))
-	knob:SetPoint("CENTER", ring)
-	K.Round(ring, b)
-	K.Round(knob, b)
-	local function set(v)
-		v = max(spec.min, min(spec.max, math.floor((v - spec.min) / spec.step + 0.5) * spec.step + spec.min))
-		if v ~= K.Value(spec) then
-			K.Pick(spec, v)
-		end
-	end
-	-- The drag measures the pointer against the track's place on screen at the press: Scale moves this window as it goes,
-	-- and the track read afresh each frame fed that back into the value.
-	local from
-	local function follow()
-		set(spec.min + (GetCursorPosition() - from.x) / from.w * (spec.max - spec.min))
-	end
-	local function stop(self)
-		from, K.held = nil, nil
-		self:SetScript("OnUpdate", nil)
-		if r.Leave then
-			r.Leave()
-		end
-	end
-	local drag = ns.Guard("settings slider", follow, stop) -- an error ends the drag
-	b:SetScript("OnMouseDown", function(self)
-		local x, w, es = self:GetLeft(), self:GetWidth(), self:GetEffectiveScale()
-		if not (x and w and w > 0) then
-			return
-		end
-		from, K.held = { x = x * es, w = w * es }, true
-		self:SetScript("OnUpdate", drag) -- before the first value: one that hides the track ends the drag
-		drag(self, 0)
-	end)
-	b:SetScript("OnMouseUp", stop)
-	b:SetScript("OnHide", stop)
-	b:EnableMouseWheel(true)
-	b:SetScript("OnMouseWheel", function(_, d)
-		set(K.Value(spec) + d * spec.step)
-	end)
-	K.PassHover(r, b)
-	function b:Refresh()
-		local v = K.Value(spec)
-		local at = track * (v - spec.min) / (spec.max - spec.min)
-		self.value, self.words = v, words
-		words:SetText(spec.show and spec.show(v) or tostring(v))
-		full:SetShown(at > 0)
-		full:SetWidth(P(max(at, 1)))
-		ring:SetPoint("CENTER", self, "TOPLEFT", P(at), -P(S.h / 2))
-	end
-	r.track = r.track or b
-	return K.Add(b, spec)
-end
-
-----------------------------------------
--- A choice of words, side by side; the picked one lit
+-- A choice of words, side by side, a mark on the picked one that glides to the next
 ----------------------------------------
 -- What row r's note says: `words`, brighter, while a choice is pointed at; else its own.
 function K.Says(r, words)
@@ -122,133 +119,163 @@ function K.Says(r, words)
 end
 
 -- widths: each part's, or one for all; a part grows for words that need more. right: its right edge (or, with `left`, where it
--- starts). Pointing at one shows it on the log, and the setting's note says what it means (the choice's third word).
+-- starts). Pointing at one shows it on the log, and the setting's note says what it means (the choice's third word). Held, it
+-- can be slid along the words.
 function K.Choice(r, spec, right, mid, widths, h, left)
 	local G = O.seg
 	h = h or G.h
 	local f = CreateFrame("Frame", nil, r)
-	local segs, x = {}, 0
-	for i, opt in ipairs(spec.o) do
+	local segs, wide = {}, 0
+	local mark = K.Free(K.Solid(f, "BORDER", OC.accent, 1))
+	local x, w, dn, draw
+	local function part(i, opt)
 		local b = CreateFrame("Button", nil, f)
 		b.value, b.text = opt[1], opt[2]
-		b.fill = K.Fill(b, OC.accent, A.on)
-		K.Fill(b, OC.accent, A.hot, "HIGHLIGHT")
+		local light = K.Fill(b, OC.accent, 1)
 		b.label = K.Text(b, O.font.seg, opt[2])
-		local w = max(type(widths) == "table" and widths[i] or widths, math.ceil(K.WordsW(b.label)) + 12)
-		K.Put(b, f, x, 0, w, h)
+		b.x, b.w = wide, max(type(widths) == "table" and widths[i] or widths, math.ceil(K.WordsW(b.label)) + 12)
+		K.Put(b, f, b.x, 0, b.w, h)
 		if i > 1 then
 			K.Put(K.Solid(b, "ARTWORK", WHITE, A.div), b, 0, 0, G.line, h)
 		end
-		b:SetScript("OnEnter", function(self)
+		b.hot = K.Hot(b, function()
+			draw()
+		end)
+		function b.Draw(from, to)
+			local on = from and clamp((min(to, b.x + b.w) - max(from, b.x)) / b.w, 0, 1) or 0
+			light:SetAlpha(A.hot * b.hot.x)
+			ink(b.label, WHITE, OC.accent, on, mix(A.seg + A.hover * b.hot.x, 1, on))
+		end
+		b:HookScript("OnEnter", function(self)
 			K.Point("try", K.TryOf(spec, self.value)) -- as things are now: a side of the map follows the list's
 			K.Says(r, opt[3])
 		end)
-		b:SetScript("OnLeave", function()
+		b:HookScript("OnLeave", function()
 			K.Point("try", nil)
 			K.Says(r)
 		end)
-		b:SetScript("OnClick", function(self)
+		K.Presses(b, function()
+			return K.HoldPick(spec, function()
+				for n, s in ipairs(segs) do
+					if s:IsShown() and K.Over(s) then
+						dn:Go(1)
+						K.Says(r, spec.o[n][3])
+						return s.value
+					end
+				end
+				dn:Go(0)
+			end, function()
+				dn:Go(0)
+				if not K.Over(b) then
+					K.Says(r)
+				end
+			end)
+		end, function(self)
 			K.Pick(spec, self.value)
 		end)
-		K.PassHover(r, b)
-		segs[i], x = b, x + w
+		segs[i], wide = b, wide + b.w
 	end
-	K.Put(f, r, left and right or right - x, mid - h / 2, x, h)
-	K.Edge(f, WHITE, A.edge)
-	f.segs, f.w, r.segs = segs, x, segs
-	function f:Refresh()
-		local v = K.Value(spec)
+	function draw()
+		local from, to = x.x, x.x + w.x
 		for _, b in ipairs(segs) do
-			local on = b.value == v
-			b.on = on
-			b.fill:SetShown(on)
-			K.Ink(b.label, on and OC.accent or WHITE, on and 1 or A.seg)
+			b.Draw(f.on and from, to)
 		end
+		mark:SetShown(f.on ~= nil)
+		local i = dn.x * O.press.pick
+		mark:SetAlpha(A.on + A.press * dn.x)
+		mark:SetPoint("TOPLEFT", P(clamp(from, 0, f.w) + i), -P(i))
+		mark:SetSize(P(max(1, min(to, f.w) - max(from, 0) - 2 * i)), P(h - 2 * i))
+	end
+	x, w = ns.Spring(0, draw, 0.15, 1, f), ns.Spring(0, draw, 0.15, 1, f)
+	dn = ns.Spring(0, draw, 0.01, 1, f)
+	for i, opt in ipairs(spec.o) do
+		part(i, opt)
+	end
+	K.Put(f, r, left and right or right - wide, mid - h / 2, wide, h)
+	K.Edge(f, WHITE, A.edge)
+	K.ReachOver(f, r, 0, mid - h / 2, wide, h)
+	for _, b in ipairs(segs) do
+		K.ReachOver(b, r, 0, mid - h / 2, b.w, h)
+		K.Takes(r, b, f)
+	end
+	f.segs, f.w, r.segs = segs, wide, segs
+	function f.Next(way) -- the next one along
+		local at, shown = nil, {}
+		for _, b in ipairs(segs) do
+			if b:IsShown() then
+				shown[#shown + 1] = b.value
+				at = b.on and #shown or at
+			end
+		end
+		return shown[clamp((at or (way > 0 and 0 or #shown + 1)) + way, 1, #shown)]
+	end
+	function f:Refresh(snap)
+		local v, was, on = K.Value(spec), self.on, nil
+		for _, b in ipairs(segs) do
+			b.on = b.value == v
+			on = b.on and b or on
+		end
+		self.on = on
+		if on then
+			x:Go(on.x, snap or not was)
+			w:Go(on.w, snap or not was)
+		end
+		draw()
 	end
 	return K.Add(f, spec)
 end
 
 ----------------------------------------
--- A button
+-- A button: it goes in while it is held, and does what it says once it is let go on it
 ----------------------------------------
 -- main: in the accent's colour (Done).
 function K.Button(parent, text, x, y, w, h, main, size, a, click)
 	local b = K.Frame("Button", parent, x, y, w, h)
-	local c = main and OC.accent or WHITE
 	b.fill = K.Fill(b, OC.btn, 1)
-	b.edges = K.Edge(b, c, main and A.done or A.btn)
-	b.text = K.Text(b, size, text, nil, nil, c, main and 1 or a)
-	b:SetScript("OnEnter", function()
-		K.Recolor({ b.fill }, OC.btnHot, 1)
+	b.edges = K.Edge(b, WHITE, 1)
+	b.text = K.Text(b, size, text)
+	local line, words, lineA, wordsA, held
+	local hot, dn
+	local function draw()
+		local r, g, bl = ns.MixRGB(OC.btn, OC.btnHot, hot.x)
+		local k = 1 - O.press.btn * dn.x
+		b.fill:SetColorTexture(r * k, g * k, bl * k, 1)
+		K.Recolor(b.edges, line, lineA + held * dn.x)
+		K.Ink(b.text, words, wordsA)
+	end
+	-- Its line and its words: each one's colour and alpha.
+	function b.Look(c, al, c2, al2)
+		line, lineA, words, wordsA = c, al, c2, al2
+		held = c == OC.accent and A.held.done or A.held.btn
+		draw()
+	end
+	-- As one that is lit (in the accent's colour) or not.
+	function b.Lit(on, al)
+		b.Look(on and OC.accent or WHITE, on and A.done or A.btn, on and OC.accent or WHITE, on and 1 or al or a)
+	end
+	-- Fainter (it can do nothing now); there or not, softly.
+	local dim, see = 1, nil
+	local function fade()
+		b:SetShown(see.x > 0.004 or see.to > 0)
+		b:SetAlpha(dim * see.x)
+	end
+	see = ns.Spring(1, fade, 0.004, 1, parent)
+	function b.Dim(al)
+		dim = al
+		fade()
+	end
+	function b.See(on, snap)
+		see:Go(on and 1 or 0, snap)
+		fade()
+	end
+	hot = K.Hot(b, function()
+		draw()
 	end)
-	b:SetScript("OnLeave", function()
-		K.Recolor({ b.fill }, OC.btn, 1)
-	end)
+	dn = ns.Spring(0, function()
+		draw()
+	end, 0.01, 1, b)
+	b.Lit(main)
 	b:SetScript("OnClick", click)
+	K.PressIn(b, dn)
 	return b
-end
-
-----------------------------------------
--- A picture tile: its picture is the caller's (b.pic, cut to it); the edge says it is picked, or under the pointer
-----------------------------------------
--- edge: how strong its line is at rest. spec: as a choice's; `v` the one it stands for; tip: its name.
-function K.Tile(parent, spec, v, tip, x, y, w, h, edge)
-	local T = O.tile
-	local b = K.Frame("Button", parent, x, y, w, h)
-	b.value, b.try = v, K.TryOf(spec, v)
-	b.pic = K.Frame("Frame", b, 0, 0, w, h)
-	b.pic:SetClipsChildren(true)
-	local line = CreateFrame("Frame", nil, b)
-	line:SetAllPoints()
-	line.raise = 20 -- over its picture
-	line:SetFrameLevel(b:GetFrameLevel() + 20)
-	b.edges = K.Edge(line, WHITE, edge or A.tile, T.edge, T.edge, "OVERLAY")
-	function b.Dress()
-		local on = b.on or false
-		if b.dressed ~= on then
-			b.dressed = on
-			K.SizeEdge(b.edges, line, on and T.on or T.edge, on and T.on or T.edge)
-		end
-		K.Recolor(b.edges, (on or b.hot) and OC.accent or WHITE, on and 1 or b.hot and A.tileHot or edge or A.tile)
-	end
-	b:SetScript("OnEnter", function(self)
-		self.hot = true
-		self.Dress()
-		K.Point("try", self.try)
-		if tip then
-			K.Tip(self, tip)
-		end
-	end)
-	b:SetScript("OnLeave", function(self)
-		self.hot = nil
-		self.Dress()
-		K.Point("try", nil)
-		GameTooltip_Hide()
-	end)
-	b:SetScript("OnClick", function()
-		K.Pick(spec, v)
-	end)
-	return b
-end
-
--- A row of them as one control: which is picked, and each one's picture as things are now (b.Draw).
-function K.Tiles(r, spec, list)
-	local g = CreateFrame("Frame", nil, r)
-	g:SetSize(1, 1)
-	g:SetPoint("TOPLEFT")
-	g.tiles, r.tiles = list, list
-	for _, b in ipairs(list) do
-		K.PassHover(r, b)
-	end
-	function g:Refresh()
-		local v = K.Value(spec)
-		for _, b in ipairs(list) do
-			b.on = b.value == v
-			b.Dress()
-			if b.Draw then
-				b.Draw()
-			end
-		end
-	end
-	return K.Add(g, spec)
 end

@@ -20,16 +20,33 @@ the quest list sorted the player's way, pure: which order the groups of headings
 - **The groups** L9: Logic.SortOrder L17, Logic.SortStart L32, Logic.MoveGroup L37, sortBy L44, Logic.SortZones L59
 - **A heading's quests** L70: Logic.SortHeading L74
 
-## UI/List/ListPane.lua (382 lines)
+## UI/List/ListPane.lua (383 lines)
 the list pane: its surface, a virtual list of pooled rows over Logic.Rows (a zone's heading with room over it, a quest's row as high as Quest spacing has it:
   L.zone, L.row; Logic.RowTops says where each lies), scrolled by S.listPos units, and a draggable thumb. Creates ns.ListKit for the UI/List...
 F: list, listClip, listHolder, listSurf, listLine, listArea, rows, listFade, listFadeTop, listThumb, listGrip
 - **(top)** L1: poolFor L14, ns.ListKit (= K) L24
 - **The fades** L27: fadeH L34, buildFade L38, cut L53, placeFade L62
 - **Building and drawing** L95: K.AddRows L98, ns.BuildList L105, visibleH L165, scrollRows L169, K.RowH L173, contentH L178, maxPos L183, listPos L187, K.Track
-  L193, placeRows L200, K.CutArt (= cut) L228, fillRow L231, K.FillRow (= fillRow) L263, ns.DrawRows L268, K.RevealPick L297, ns.RenderList L310, setListPos
-  L329, K.Wheel L339, K.ShowZone L346, K.Moving L367, K.ListPos (= listPos) L372, K.SetListPos (= setListPos) L372, K.ContentH (= contentH) L372, K.ListRange
-  L373, ns.Reveal L379
+  L193, placeRows L200, K.CutArt (= cut) L228, fillRow L231, K.FillRow (= fillRow) L263, ns.DrawRows L268, K.RevealPick L298, ns.RenderList L311, setListPos
+  L330, K.Wheel L340, K.ShowZone L347, K.Moving L368, K.ListPos (= listPos) L373, K.SetListPos (= setListPos) L373, K.ContentH (= contentH) L373, K.ListRange
+  L374, ns.Reveal L380
+
+## UI/List/ListSame.lua (101 lines)
+what two copies of the list have alike (ListTwin.lua: one going over into the next): a row, a heading's own words, an opened zone's ground, your zone's card.
+  What is alike stands still while the rest goes over.
+- **(top)** L1: ns.ListSame (= S) L7
+- **A row** L10: same L13, samePicture L29, sameInk L42, samePlace L49, S.Row L53, S.Words L65, S.Key L84
+- **What lies under the rows** L90: S.Bed L93, S.Card L98
+
+## UI/List/ListTwin.lua (391 lines)
+one list going over into the next while the settings are open (round 75, 24 Dec 2026, docs/decisions/settings-feel.md): a second copy of what lies on its panel
+  (the rows, your zone's card, what is behind the opened zones). A change leaves the copy on show as it is, still, and draws the other...
+F: hereFlow
+- **The copies** L12: K.Trade L16, trade L29, eachRow L37, eachCard L50, hold L63
+- **What lies over what, while one goes over into the next** L83: at L85, stack L92, unstack L125
+- **How much of each there is** L136: rise L139, set L144, live L151, ns.FadeLists L169
+- **A change** L191: ready L194, whole L219, done L229, away L234, ns.ReadyLists L266, ns.PartLists L282, ns.MeetLists L308, ns.KeepLists L359, ns.LandLists
+  L371
 
 ## UI/List/ListPeek.lua (78 lines)
 the quest list while the settings window changes it (round 66, 23 Dec 2026, docs/decisions/settings.md): what it shows for a setting pointed at, and the sizes
@@ -37,13 +54,13 @@ the quest list while the settings window changes it (round 66, 23 Dec 2026, docs
 - **What it shows meanwhile** L9: ns.PeekList L15, K.ShownRows L26 (inner: rows L28)
 - **The sizes picked** L50: ns.SizeList L53, ns.ApplyListSize L68, ns.ApplyHeads L74
 
-## UI/List/ListRows.lua (314 lines)
+## UI/List/ListRows.lua (340 lines)
 the list's row pool: making a row, filling a quest or zone row (the colours: Core/QuestColors.lua; hover and clicks: RowInput.lua). UI/List/ListPane.lua draws
   them through ns.ListKit.
 - **Rows** L15: textW L17, cutName L24 (inner: try L29), ns.CutName (= cutName) L45, titleRGB L50 (inner: lit L54), zoneRGB L67, makeRow L72, K.SizeRow L117,
-  showParts L140, fillTitle L170, fillRight L181, fitTitle L193, placeRight L211, placeChain L235, memoSame L249, K.MemoSame (= memoSame) L268, fillQuest L279,
-  fillZone L302, K.MakeRow (= makeRow) L312, K.ShowParts (= showParts) L312, K.FillQuest (= fillQuest) L312, K.FillZone (= fillZone) L312, K.TitleRGB (=
-  titleRGB) L313, K.ZoneRGB (= zoneRGB) L313, ns.InkTitle (= titleRGB) L314
+  K.Sizes L136, showParts L146, fillTitle L176, inkRight L187, fillRight L192, K.InkRow L200, fitTitle L211, placeRight L229, placeChain L253, memoSame L267,
+  K.MemoSame (= memoSame) L286, fillQuest L297, fillZone L320, ns.InkList L330, K.MakeRow (= makeRow) L338, K.ShowParts (= showParts) L338, K.FillQuest (=
+  fillQuest) L338, K.FillZone (= fillZone) L338, K.TitleRGB (= titleRGB) L339, K.ZoneRGB (= zoneRGB) L339, ns.InkTitle (= titleRGB) L340
 
 ## UI/List/RowArt.lua (201 lines)
 the small art of the list's rows ("Quest log polish", round 44 part 4, 22 Dec 2026, docs/decisions/list.md): a zone's heading (its soft arrow, down while open
@@ -81,13 +98,13 @@ a zone's heading as a slice of that zone's own map (Settings > Quest list; docs/
 - **Drawing it on a row** L63: up L65, greyed L73, piece L84, across L126, washed L140, tint L151, shade L164, ink L175, drawMap L181, drawBig L199, drawPlace
   L218 (inner: strip L224), tintLines L256, drawTrim L266, cutCorners L285, K.FillMap L311, ns.RenderHeadMaps L367
 
-## UI/List/HereArt.lua (242 lines)
+## UI/List/HereArt.lua (243 lines)
 your zone's looks (rounds 47 and 53, 22-23 Dec 2026, docs/decisions/zone-first.md): the raised card its block lies on (the game's smooth Collections stone, a
   soft shadow, one thin light round its edge), "You are here" on its headings, in the header's small dark well (UI/Header/HeadBox.lua), and...
 - **(top)** L1: flat L15
 - **The pin** L22: ns.HerePin L26, K.PinArt L35
-- **The card** L40: colour L43 (inner: at L45), K.HereCard L67, K.PlaceHereCard L93
-- **A row's marks of your zone** L115: tag L119, fitTag L137, reach L161, K.FitLights L169, K.FitHover L178, K.FillHere L193
+- **The card** L40: colour L43 (inner: at L45), K.HereCard L67, K.PlaceHereCard L94
+- **A row's marks of your zone** L116: tag L120, fitTag L138, reach L162, K.FitLights L170, K.FitHover L179, K.FillHere L194
 
 ## UI/List/Simple.lua (204 lines)
 "Simple" headings (round 74, the user, 24 Dec 2026, docs/decisions/simple-headings.md; Settings > Quest list > Zone headings): "headerless almost ... just like
@@ -102,7 +119,7 @@ your zone's card with its heading's picture carried on down behind its quests as
 - **One heading's** L20: fade L24, draw L48
 - **A card's** L81: new L83, K.PlaceMaps L91, K.LightMap L112, K.WashMap L132, K.RenderDowns L148
 
-## UI/List/OpenZone.lua (395 lines)
+## UI/List/OpenZone.lua (400 lines)
 what lies behind an opened zone's quests in the list, so they read as that zone's own (round 56, the user's pick "14", 23 Dec 2026,
   docs/decisions/open-zone.md): the list set in a little, darker, from under the heading to just below the last quest; on it, faint and in brown, the zone's map
   on...
@@ -110,24 +127,10 @@ F: openBeds
 - **(top)** L1: F.openBeds (= beds) L25
 - **One zone's** L28: new L31, base L45, shades L68, K.ArtThroughout L91, picture L99, placePicture L115, colour L123, litFor L141, map L146, painting L171,
   fade L188, dress L211, draw L227
-- **The list's** L269: K.OpenDrawn L272, layOut L280, fill L309, K.PlaceBeds L342, ns.RenderOpenZones L377, ns.RenderListArt L385
+- **The list's** L269: K.OpenDrawn L272, layOut L285, fill L314, K.PlaceBeds L347, ns.RenderOpenZones L382, ns.RenderListArt L390
 
-## UI/List/ListFoot.lua (59 lines)
+## UI/List/ListFoot.lua (72 lines)
 what lies under the quest list's last row, down to the pane's foot (rounds 66 and 67, 23 and 24 Dec 2026, docs/decisions/settings.md, panel-texture.md): the
   picture the list's stone may wear, and the soft shadow a short list's last zone casts on the bare panel. The ground behind an opened zone's...
 F: listFall
-- **Under the last row** L14: rowsEnd L18, K.PlaceArt L27, K.PlaceFall L34
-
-## UI/List/ListHere.lua (281 lines)
-your zone first (rounds 41 and 47; the user's picks of 21-22 Dec 2026, decisions/zone-first.md): the player's place as the game names it (never the docked
-  map's), your zone's block on its card, held at the list's top while the rest scrolls under it or scrolling with it, and the list drawn again...
-F: listHeld, hereFlow, hereSwitch
-- **The player's place** L16: read L20, mapZone L27, ns.HereNames L47, ns.Here L53, placeKey L63, moved L82
-- **The held panel** L99: inset L102, build L108, K.Hold L137, ns.HeldH L159, K.PlaceCard L164, K.DrawHeld L186, ns.ShiftHeld L231
-- **The list header's button** L236: paintSwitch L240, switchTip L248, ns.BuildHereSwitch L254, ns.PaintHereSwitch L277
-
-## UI/List/ListSort.lua (66 lines)
-the list header's sort button (round 54, 23 Dec 2026, docs/decisions/list-sort.md), between your zone's pin and the fold button: a click opens the panel to sort
-  the list from (SortPanel.lua), a right-click puts it back as it came. Lit gold, as the pin, while you sort it another way. How it is...
-F: sortButton
-- **The button** L14: paint L16, tip L23, ns.BuildSortButton L34, ns.PaintSortButton L61
+- **Under the last row** L14: rowsEnd L18, K.PlaceArt L27, K.FadeFall L40, K.PlaceFall L47

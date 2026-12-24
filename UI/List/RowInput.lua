@@ -309,6 +309,16 @@ function release(row)
 	end
 end
 
+-- Every light out, at once: another copy of the list takes this one's place (ListTwin.lua).
+function K.DropLight()
+	if hovered then
+		release(hovered)
+	end
+	for row in pairs(going) do
+		set(row, 0)
+	end
+end
+
 -- The row's leave. Onto its own icon or tick box the pointer is still on the row: the hover stays as it is (its tint
 -- unchanged, no refill), and the button's leave lets it go only off the row (RowFocus.lua).
 local function rowLeave(row)

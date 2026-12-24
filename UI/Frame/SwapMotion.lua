@@ -262,6 +262,14 @@ function ns.SwapStill(fn)
 	still = nil
 end
 
+-- Runs fn with a change of view in it moving as ever, but unheard: the settings' pages, while they are on show.
+local hushed
+function ns.SwapHushed(fn)
+	hushed = true
+	ns.Try("view", fn)
+	hushed = nil
+end
+
 -- True when a change of view now would be seen: the window shows and has shown a moment (OpenQuest or a tracker's
 -- click opening it straight to a page lays it out at once).
 local function seen()
@@ -270,7 +278,7 @@ local function seen()
 end
 
 local function sound(key)
-	if not ns.SoundFocus() then -- Settings > General > "Clicks and page turns"
+	if hushed or not ns.SoundFocus() then -- Settings > General > "Clicks and page turns"
 		return
 	end
 	local kit = rawget(_G, "SOUNDKIT")
@@ -341,6 +349,7 @@ function ns.SwapMove(was, view)
 		finish()
 		return false
 	end
+	ns.LandBlend() -- a setting's look still on its way (Blend.lua)
 	driver = driver or CreateFrame("Frame")
 	local fwd = view == "page"
 	if how == "fade" then

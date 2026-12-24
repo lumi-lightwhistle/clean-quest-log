@@ -477,6 +477,7 @@ SAVED_ALLOW = {}  # a saved key: why no add-on code reads it
 UNUSED_ALLOW = {  # an ns function: why nothing in the add-on calls it
     "ScrollDrawer": "a test hook: the chainrows suite scrolls the chain with it",
     "SetTex": "a test hook: a picture or a slider of Settings > Quest list saved by its part (ns.KeepSettings)",
+    "Resting": "a test hook: whether any of the settings' movement still runs",
     "ScrollPage": "a test hook: the details, ideas and pagefx suites scroll the page with it",
 }
 ART_SRC = TOOLS / "art-src"
