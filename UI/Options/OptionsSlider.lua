@@ -184,8 +184,12 @@ function K.Slider(r, spec, right, mid, track, box, gap)
 	K.Reach(b, S.side, S.side, b.reach[1] / P(1), -b.reach[2] / P(1))
 	K.Takes(r, b, b)
 	function b:Refresh(snap)
+		local to = place(K.Value(spec))
+		if settling and x.to ~= to then -- changed again on its way to its step: on to that, the log by itself
+			free, settling = nil, nil
+		end
 		if not free then
-			x:Go(place(K.Value(spec)), snap)
+			x:Go(to, snap)
 		end
 		draw()
 	end

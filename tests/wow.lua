@@ -107,8 +107,10 @@ for name in ([[SetClampedToScreen SetMovable RegisterForDrag SetUserPlaced SetDo
 	end
 end
 -- The game reads a gradient's two colours at the call: kept as they were then, whatever the add-on fills them with next.
+-- And a texture with one takes no SetAlpha till a SetVertexColor undoes it (seen in game, 24 Dec 2026): methods:SetAlpha.
 local keep = NOOP.SetGradient
 NOOP.SetGradient = function(self, way, a, b)
+	self._graded, self._alpha = true, 1
 	return keep(self, way, { r = a.r, g = a.g, b = a.b, a = a.a }, { r = b.r, g = b.g, b = b.b, a = b.a })
 end
 WOW.FORBIDDEN = { EnableKeyboard = true, SetPropagateKeyboardInput = true } -- PLAN.md 4.12: never called
@@ -315,6 +317,9 @@ function methods:IsMouseOver()
 	return WOW.mouseOver[self] and true or false
 end
 function methods:SetAlpha(a)
+	if self._graded then
+		return
+	end
 	self._alpha = a
 end
 function methods:GetAlpha()
@@ -667,7 +672,7 @@ end
 -- A texture's strength is one: its colour's and SetAlpha's, whichever came last (seen in game, 22 and 23 Dec 2026).
 function methods:SetVertexColor(r, g, b, a)
 	self._vertex = { r, g, b, a }
-	self._alpha = a or 1
+	self._alpha, self._graded = a or 1, nil
 end
 function methods:GetVertexColor()
 	local c = self._vertex or { 1, 1, 1 }

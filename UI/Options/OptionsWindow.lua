@@ -84,7 +84,7 @@ local function navButton(parent, i, x, y, w, h, inset, size, foot)
 	b.x, b.y, b.w = x, y, w
 	b.over = b:CreateTexture(nil, "BACKGROUND", nil, 1)
 	b.over:SetAllPoints()
-	K.Fade(b.over, foot and "VERTICAL" or "HORIZONTAL", OC.accent, A.hot, 0)
+	b.way = foot and "VERTICAL" or "HORIZONTAL" -- how its light fades out: W.DrawNav
 	b.label = K.Text(b, size, p.name, inset, h / 2, WHITE, A.nav)
 	b.hot = K.Hot(b, foot and W.DrawTabs or W.DrawNav)
 	local function go()

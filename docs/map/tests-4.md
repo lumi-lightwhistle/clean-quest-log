@@ -101,7 +101,7 @@ golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Te
 - L469 frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)
 - L491 the in-game /run probes in docs/probes.md run on the stub
 
-### tests/test_hand.lua (331 lines, 9 tests)
+### tests/test_hand.lua (359 lines, 10 tests)
 hand: the settings under the hand (round 75, 24 Dec 2026, docs/decisions/settings-feel.md; UI/Options/OptionsHand.lua, OptionsControls.lua, OptionsSlider.lua,
   OptionsTiles.lua): a control acts as the button goes down and takes it back when the pointer slides off before it is let go; Done and...
 - L59 a switch and a choice act as the button goes down, once; the click that follows changes nothing more
@@ -109,7 +109,8 @@ hand: the settings under the hand (round 75, 24 Dec 2026, docs/decisions/setting
 - L100 a choice held and slid along its words picks the one under the pointer; a picture slid off goes back
 - L132 Done and Reset wait for the release: slid off, nothing happens
 - L149 a lot of fast clicks: every one counts, all lands where the last one put it, nothing left running
-- L177 a slider's knob comes to the hand, goes with it between the steps, and settles on the nearest
-- L232 two quick clicks set what it comes with; two slow ones don't
-- L257 the arrow keys change the control under the pointer, not in a fight; elsewhere they are the game's again
-- L292 Undo takes back the last change, once: a whole drag, a run of the wheel, a reset; not there while there is none
+- L174 a page's name has a light behind it only while the pointer is on it (a gradient takes no SetAlpha: 24 Dec 2026)
+- L192 a slider's knob comes to the hand, goes with it between the steps, and settles on the nearest
+- L247 two quick clicks set what it comes with; two slow ones don't
+- L285 the arrow keys change the control under the pointer, not in a fight; elsewhere they are the game's again
+- L320 Undo takes back the last change, once: a whole drag, a run of the wheel, a reset; not there while there is none

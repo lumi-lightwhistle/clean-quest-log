@@ -69,9 +69,9 @@ F: mapAsk
 - **Building (once, on first use)** L23: rim L25, pick L36, makeCard L46, build L92
 - **Showing** L146: layout L148, ns.ShowMapAsk L183, ns.HideMapAsk L205, ns.MapAskShown L212
 
-## UI/Frame/Blend.lua (269 lines)
+## UI/Frame/Blend.lua (302 lines)
 a change made from the settings goes over into the log (round 75, 24 Dec 2026, docs/decisions/settings-feel.md): one look melts into the next, with no flash
   between, and a change on the way goes on from what is on the screen. Every pick, try and Undo comes through here (Settings/Picks.lua,...
-- **What goes over** L12: soft L18, land L23, draw L44, begin L69, go L87
-- **The parts that go and come** L94: chain L97, steps L100, medal L103, fade L109, seen L115, through L124, ns.LandBlend L148
-- **A change of settings** L167: touches L173, ns.Soften L196, ns.SoftenLook L239, ns.BlendList L256
+- **What goes over** L12: soft L18, last L38, land L52, draw L74, begin L99, go L118
+- **The parts that go and come** L125: chain L128, steps L131, medal L134, fade L140, seen L146, through L155, ns.LandBlend L179
+- **A change of settings** L199: touches L205, ns.Soften L228, ns.SoftenLook L271, ns.BlendList L289

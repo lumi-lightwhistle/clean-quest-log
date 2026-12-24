@@ -42,7 +42,7 @@ the settings window's controls (round 66, docs/decisions/settings.md): the switc
   L202, f:Refresh L212)
 - **A button** L229: K.Button L232 (inner: draw L239, b.Look L247, b.Lit L253, fade L258, b.Dim L263, b.See L267)
 
-## UI/Options/OptionsSlider.lua (194 lines)
+## UI/Options/OptionsSlider.lua (198 lines)
 the settings' slider (round 66, docs/decisions/settings.md; round 75, 24 Dec 2026: how it feels): a track that takes a click, a drag, the wheel or a key, its
   value in a box beside it. The knob follows the hand with no steps and the log follows the knob; let go, it settles on the nearest step....
 - **The outline of the window's next size (Window scale)** L15: outlined L20
@@ -74,13 +74,13 @@ keeping a theme's changed colours (24 Dec 2026, docs/decisions/colours.md, "Save
 - **Back to defaults** L66: K.Defaults L69 (inner: ask L70, b:Refresh L98)
 - **Another theme picked while there are colours that aren't saved** L108: build L114 (inner: shut L118, switch L146), K.PickTheme L165, K.ThemeAsked L183
 
-## UI/Options/PageTheme.lua (204 lines)
+## UI/Options/PageTheme.lua (227 lines)
 Settings > Theme (round 66, 23 Dec 2026; made calmer 24 Dec, the user's pick "Small tiles, three plain rows", docs/decisions/settings.md): ten small corners of
   the window, each in its theme (ThemeCorner.lua), its name under it; under them three rows change the one in use: its quest names, its...
 - **(top)** L1: whole L16
-- **A picture in a look** L25: draw L27
-- **The ten** L40: corner L44 (inner: b.Draw L53, b.Name L59), corners L68
-- **The rows** L84: part L87, names L100 (inner: f:Refresh L108), DRAW.green L128, DRAW.btn L142, pictures L148, K.ThemePage L177 (inner: both:Refresh L189)
+- **A picture in a look** L25: paint L30, draw L45
+- **The ten** L63: corner L67 (inner: b.Draw L76, b.Name L82), corners L91
+- **The rows** L107: part L110, names L123 (inner: f:Refresh L131), DRAW.green L151, DRAW.btn L165, pictures L171, K.ThemePage L200 (inner: both:Refresh L212)
 
 ## UI/Options/ListTiles.lua (138 lines)
 the little pictures on Settings > Quest list (round 66, docs/decisions/settings.md): each choice is a piece of the real list wearing it, in the look worn: all
@@ -106,15 +106,15 @@ the settings window's pages in their order (round 66, 23 Dec 2026, docs/decision
 - **The low strip** L74: column L77, sideOf L94, placeAt L98, chain L102 (inner: pick L104, place.get L113, page:Refresh L128), map L133
 - **The pages** L145
 
-## UI/Options/OptionsTurn.lua (237 lines)
+## UI/Options/OptionsTurn.lua (240 lines)
 how the settings window moves (round 75, 24 Dec 2026, docs/decisions/settings-feel.md). One page goes before the next comes, sliding a little into place; the
   mark on the pages' names glides; for the pages about the map the window's top edge comes down to the low strip. When the list changes...
 - **(top)** L1: K.Win (= W) L18, whole L22, share L27
 - **Its box, over the map** L32: spot L38, drawBox L42, ns.PlaceOptions L69, ns.CoverSides L81
 - **The full window and the low strip, one going into the other** L97: drawLow L99
-- **The pages' names, the mark that glides over them** L110: drawNames L112, W.DrawNav L120, W.DrawTabs L127
-- **Turning to a page** L136: K.Turns L140 (inner: draw L142), W.Turn L162
-- **Coming and going** L185: W.Arm L187, W.Come L205, W.Go L216, W.Land L227
+- **The pages' names, the mark that glides over them** L110: drawNames L112, W.DrawNav L123, W.DrawTabs L130
+- **Turning to a page** L139: K.Turns L143 (inner: draw L145), W.Turn L165
+- **Coming and going** L188: W.Arm L190, W.Come L208, W.Go L219, W.Land L230
 
 ## UI/Options/OptionsWindow.lua (391 lines)
 the settings window (the cog, or /cql options; round 66, 23 Dec 2026, docs/decisions/settings.md): it opens over the map, exactly, so the list or the quest

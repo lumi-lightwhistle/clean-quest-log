@@ -17,8 +17,12 @@ The look, the words and the order did not change. **Left out by the user, not to
 - **Pointing waits a moment** (0.11 s) before the log tries a choice, longer (0.45 s) before folded zones open again: a pointer passing by changes nothing.
 - **The log goes over from one look to the next**, never through the saved one. Only what changes fades: a row that is the same on both sides holds
   still at full strength. A theme's colours and the strengths go from value to value; the list has two copies, one coming in over the other; the
-  chain over the map, its steps and the reputation medallion go, are drawn, and come. Trial in game: about 3 ms a frame, under the 4 ms agreed.
+  chain over the map, its steps and the reputation medallion go, are drawn, and come. Trial in game: about 3 ms a frame, under the 4 ms agreed. What would take
+  more than a frame is spread over a few: the whole window drawn once more when a theme has come, the Theme page's fourteen small pictures.
 - **Pages** go before the next comes; the window's top edge comes down to the low strip. When the list changes sides the settings cover both, the list
   changes behind them, and they draw back. A quest's page turned to by the settings follows Quest page animation.
+- **In game (24 Dec 2026):** every page, Edit mode's boxes, a drag, the wheel, a key, Undo, the double click, fast clicking; no errors. The game's frames
+  stay at 9 ms while pointing and dragging; the longest single ones: a theme picked 17, a page turned 16, headings 14, the list's side 12. Not seen there:
+  the keys in a fight, the question over unsaved colours, the map's quest icons (they set Questie's own switch).
 - Built: `UI/Options/`: `OptionsHand` (press, Undo, wheel, keys), `OptionsRest` (the rests, tooltips), `OptionsSlider`, `OptionsTiles`, `OptionsTurn`;
   `UI/Frame/Blend.lua`, `UI/List/ListTwin.lua`, `ListSame.lua`; numbers `Core/Layout/SettingsFeel.lua`. Suites motion, hand, blend.

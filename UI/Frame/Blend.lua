@@ -20,6 +20,35 @@ local function soft()
 	return f and f:IsVisible() and ns.M and not ns.SwapMoving() and (F.options and F.options:IsVisible() or ns.Editing()) or false
 end
 
+-- Another look has come: the whole window is drawn once more in it (ns.RenderAll's parts), a part a frame, as all of it is more than
+-- one frame's worth (8 ms in game, 24 Dec 2026) and nothing of it is seen to change.
+local LAST = { function()
+	ns.RenderList()
+	ns.RenderPage()
+end, function()
+	ns.RenderDrawer()
+end, function()
+	ns.RenderXP()
+	ns.RenderButtons()
+	ns.Opt.Refresh() -- the settings' pictures of the log
+end }
+local at, waits -- the next of them; what it waits on
+
+-- all: the rest of them now.
+local function last(all)
+	waits = ns.Drop(waits)
+	while at and ns.frame:IsShown() do -- (hidden: drawn as it opens)
+		local fn = LAST[at]
+		at = at < #LAST and at + 1 or nil
+		ns.Try("blend", fn)
+		if at and not all then
+			waits = ns.Wait(0, last)
+			return
+		end
+	end
+	at = nil
+end
+
 local function land()
 	local r = run
 	run = nil
@@ -31,13 +60,14 @@ local function land()
 	end
 	if r.look then
 		r.look(1)
-		ns.Repaint()
+		ns.PaintAll()
+		ns.InkList()
 	end
 	if r.lists then
 		ns.LandLists()
 	end
 	if r.look then
-		ns.Opt.Refresh() -- the settings' pictures of the log
+		at, waits = 1, ns.Drop(waits) or ns.Wait(0, last)
 	end
 end
 
@@ -49,7 +79,7 @@ local function draw()
 		land()
 		return
 	end
-	if r.look then
+	if r.look and k > 0 then -- (at 0 it is what shows: no paint in the click's own frame)
 		r.look(k)
 		ns.PaintAll()
 		ns.InkList()
@@ -69,6 +99,7 @@ end
 local function begin()
 	far = far or ns.Spring(0, draw, 0.004, PACE)
 	run = run or {}
+	last(true)
 	if run.look then
 		run.look = ns.LookWay(run.picks)
 	end
@@ -150,6 +181,7 @@ function ns.LandBlend()
 		far:Go(1, true)
 		ns.Try("blend", draw)
 	end
+	last(true)
 	for part, p in pairs(parts) do
 		if p.redraw or p.x:Moving() then
 			local fn = p.redraw
@@ -247,6 +279,7 @@ function ns.SoftenLook(picks, later)
 		end
 		return
 	end
+	at = nil -- the last look's: drawn once this one has come
 	local r = begin()
 	r.picks, r.look = picks, ns.LookWay(picks)
 	go()

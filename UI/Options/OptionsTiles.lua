@@ -84,7 +84,7 @@ function K.Tile(parent, spec, v, tip, x, y, w, h, edge)
 end
 
 ----------------------------------------
--- A set of them as one control: which is picked, and each one's picture as things are now (b.Draw)
+-- A set of them as one control: which is picked, and each one's picture as things are now (b.Draw; `snap`: it wasn't seen)
 ----------------------------------------
 -- line: how many there are side by side (the arrow keys; none: they go one by one).
 function K.Tiles(r, spec, list, line)
@@ -126,7 +126,7 @@ function K.Tiles(r, spec, list, line)
 			now = b.on and b or now
 			b.Dress(snap)
 			if b.Draw then
-				b.Draw()
+				b.Draw(snap)
 			end
 		end
 		self.on = now

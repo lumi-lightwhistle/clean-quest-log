@@ -171,6 +171,21 @@ T.test("a lot of fast clicks: every one counts, all lands where the last one put
 	T.eq(#ns.errors, 0)
 end)
 
+T.test("a page's name has a light behind it only while the pointer is on it (a gradient takes no SetAlpha: 24 Dec 2026)", function()
+	local ns = open()
+	local b = ns.F.options.nav[3]
+	local function light()
+		return b.over._calls.SetGradient[2].a
+	end
+	T.eq(light(), 0, "none")
+	over(b, true)
+	WOW.Advance(SOON)
+	T.ok(light() > 0.05, "pointed at: " .. light())
+	over(b, false)
+	WOW.Advance(SOON)
+	T.eq(light(), 0, "gone again")
+end)
+
 ----------------------------------------
 -- A slider
 ----------------------------------------
@@ -248,6 +263,19 @@ T.test("two quick clicks set what it comes with; two slow ones don't", function(
 	click()
 	WOW.Advance(SOON)
 	T.eq(ns.ListGap(), 0, "at once after it: as it comes")
+	-- its knob on its way there still (seen in game, 24 Dec 2026: it went on saying what the first click set)
+	click()
+	WOW.NextFrame()
+	click()
+	WOW.Advance(1)
+	T.eq(ns.ListGap(), 0, "the very next frame too")
+	T.eq(b.words:GetText(), "0", "and it says so")
+	click()
+	WOW.NextFrame()
+	WOW.RunScript(b, "OnMouseWheel", -1)
+	WOW.Advance(1)
+	T.eq(ns.ListGap(), 7, "a notch as it settles: from what it was let go at")
+	T.eq(b.words:GetText(), "7", "it says that")
 	WOW.cursorX = nil
 end)
 

@@ -24,15 +24,38 @@ local MOODS = { classic = "Red, gold and charcoal", quiet = "Walnut and soft gol
 ----------------------------------------
 -- A picture in a look: built the first time, then painted again when its picks change
 ----------------------------------------
-local function draw(b, picks, build)
+-- Another theme changes fourteen of them, 7 ms' work in game (24 Dec 2026): a few a frame, from the one after the click's.
+local due, waits = {}, nil
+
+local function paint()
+	waits = nil
+	for _ = 1, O.pics do
+		local b = table.remove(due, 1)
+		if b then
+			b.due = nil
+			ns.InLook(b.picks, b.kept, ns.PaintAll)
+		end
+	end
+	if due[1] then
+		waits = ns.Wait(0, paint)
+	end
+end
+
+-- now: at once (a page that opens).
+local function draw(b, picks, build, now)
 	if b.picks and Logic.SameLook(b.picks, picks) then
 		return
 	end
 	local first = not b.picks
 	b.picks, b.kept = picks, b.kept or {}
-	ns.InLook(picks, b.kept, first and build or ns.PaintAll)
-	if first then
-		ns.LevelNew(b.pic)
+	if first or now then
+		ns.InLook(picks, b.kept, first and build or ns.PaintAll)
+		if first then
+			ns.LevelNew(b.pic)
+		end
+	elseif not b.due then
+		b.due, due[#due + 1] = true, b
+		waits = waits or ns.Wait(0, paint)
 	end
 end
 
@@ -50,10 +73,10 @@ local function corner(page, spec, i, key)
 	b.dot:SetSize(P(O.tile.dot), P(O.tile.dot))
 	b.dot:SetPoint("LEFT", b.name, "RIGHT", P(O.tile.dot), 0)
 	K.Round(b.dot, b)
-	function b.Draw()
+	function b.Draw(now)
 		draw(b, ns.LookWorn(key), function()
 			K.ThemeCorner(b.pic)
-		end)
+		end, now)
 		b.dot:SetShown(ns.LookChanged(key) and not b.on)
 	end
 	function b.Name(on, hot)
@@ -153,12 +176,12 @@ local function pictures(r, key, right, mid)
 		local x = whole((n - 1) * each)
 		local w = whole(n * each) - G.gap - x
 		local b = K.Tile(r, spec, c[1], nil, right - T.row.w + e + x, mid - G.h / 2, w, G.h)
-		function b.Draw()
+		function b.Draw(now)
 			draw(b, Logic.LookPicks(ns.Look(), Logic.LookWith(ns.LookChanges(), key, c[1])), function()
 				K.Fill(b.pic, K.BLACK, G.shade)
 				DRAW[key](b.pic, w, G.h)
 				K.Quiet(b.pic)
-			end)
+			end, now)
 		end
 		b:HookScript("OnEnter", function()
 			K.Says(r, c[2])

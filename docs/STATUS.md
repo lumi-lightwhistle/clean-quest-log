@@ -38,5 +38,5 @@
 - 70 (`carved-lines.md`): 1f in game, committed. C1a (stone): copied, unseen, committed; needs a restart.
 - 72 (`swap-motion.md`): One glide: in game, committed.
 - 74 (`simple-headings.md`): copied, unseen, committed.
-- 75 (`settings-feel.md`): built, committed; unseen in game.
+- 75 (`settings-feel.md`): in game, committed. Not: a fight.
 - User reviews Map mode. Push when asked.

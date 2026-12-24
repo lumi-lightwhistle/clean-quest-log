@@ -112,7 +112,10 @@ end
 local function drawNames(list, near)
 	for _, b in ipairs(list) do
 		local k = near(b)
-		b.over:SetAlpha(b.hot.x)
+		if b.lit ~= b.hot.x then
+			b.lit = b.hot.x
+			K.Fade(b.over, b.way, OC.accent, A.hot * b.lit, 0) -- (a gradient takes no SetAlpha)
+		end
 		K.InkBetween(b.label, WHITE, OC.accent, k, mix(A.nav + A.hover * b.hot.x, 1, k))
 	end
 end

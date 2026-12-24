@@ -39,7 +39,7 @@ suite has a draw-order test, `chainrows` the drawer rows'; add one for a new pan
   `C_QuestLog.AbandonQuest`.
 - The micro menu's "!" button opens the world map with the game's quest list; right-click a quest -> Abandon Quest
   shows the game's own confirmation (StaticPopup, Yes / No); closing the map closes it too. Don't press Enter while
-  a game popup is up (focus the chat box with a click first, then Enter goes to the chat box).
+  a game popup is up (click the chat box first).
 - `StaticPopup1:GetPoint()` is TOP, UIParent, TOP, 0, -135 at scale 1: `L.pop.top` = 135.
 - `taintLog 1` logs blocked actions only.
 - `GetPoint` offsets come back as floats near the value set: `SetPoint(..., -4000, 0)` reads back -4000.0002, so
@@ -57,7 +57,8 @@ suite has a draw-order test, `chainrows` the drawer rows'; add one for a new pan
 - No `GetFactionInfoByID`: use `C_Reputation.GetFactionDataByID` (13 Dec; `TrayLists.lua`).
 - Item names come late, even after `Item:ContinueOnItemLoad`: redraw on `GET_ITEM_INFO_RECEIVED`, read the name at hover
   time (22 Dec; `TrayLists.lua`, `PageStep.lua`).
-- `FontString:SetTextColor` undoes `SetAlpha`; a texture's `SetAlpha` replaces `SetVertexColor`'s alpha (22 Dec).
+- `FontString:SetTextColor` undoes `SetAlpha`; a texture's `SetAlpha` replaces `SetVertexColor`'s alpha (22 Dec)
+  and does nothing on a gradient (24 Dec).
 - `SetAtlas` keeps an earlier `SetTexCoord`: reset it first (23 Dec).
 - A clear `SetCursor` texture shows as a black box; `UI_RESIZE_CURSOR` has no left-right twin; Edit Mode never
   changes the cursor (13 Dec).

@@ -46,7 +46,7 @@ the settings window's sizes (round 66, 23 Dec 2026, docs/decisions/settings.md),
 - **The XP bar off (db.xpShow false)** L68: L.CutFooter L73
 - **Your zone first** L85
 
-## Core/Layout/SettingsFeel.lua (37 lines)
+## Core/Layout/SettingsFeel.lua (40 lines)
 how the settings answer the hand (round 75, 24 Dec 2026, docs/decisions/settings-feel.md): how long a rest is before pointing does something, how far a press
   goes in, how far past itself a control takes the mouse. Pixels of the approved picture, as the rest of L.opt (Core/Layout/Settings.lua)....
 - **How long, how far** L8

@@ -33,5 +33,8 @@ O.undo = { gap = 12, low = 10, pad = 40 }
 -- when the list changes behind them.
 O.turn = { slide = 8, kick = 0.4, from = 0.42, nav = 40, low = 60, near = 8 }
 
+-- How many of the Theme page's small pictures are painted in a frame when the theme changes.
+O.pics = 3
+
 -- The outline of the window's next size, while Window scale is in the hand.
 O.outline = { w = 3, a = 0.9 }

@@ -188,6 +188,67 @@ T.test("a theme's colours go from one to the next, none past either; a third pic
 	T.eq(#ns.errors, 0)
 end)
 
+T.test("a theme that has come is drawn whole once more, a part a frame: no frame has the paint and a pane, or two panes", function()
+	local ns = open()
+	local now, most, drawn = 0, 0, {}
+	for _, name in ipairs({ "PaintAll", "RenderList", "RenderDrawer", "RenderXP" }) do
+		local fn = ns[name]
+		ns[name] = function(...)
+			now = now + 1
+			drawn[name] = true
+			return fn(...)
+		end
+	end
+	ns.SetLook("midnight")
+	T.eq(now, 0, "the click's own frame: nothing painted, nothing changed yet")
+	for _ = 1, 60 do
+		most, now = math.max(most, now), 0
+		WOW.Advance(0.01)
+	end
+	T.eq(most, 1, "one of them a frame")
+	T.ok(drawn.RenderList and drawn.RenderDrawer and drawn.RenderXP, "each of them drawn")
+	settled(ns, "there")
+	drawn = {}
+	ns.SetLook("wine")
+	WOW.Advance(0.01)
+	ns.LandBlend()
+	T.ok(drawn.RenderDrawer and drawn.RenderXP, "landed half way: all of it at once")
+	drawn = {}
+	WOW.Advance(SOON)
+	T.eq(next(drawn), nil, "and nothing left to draw")
+end)
+
+T.test("another theme's small pictures are painted a few a frame, all of them soon, each in the theme picked last", function()
+	local ns = open()
+	for i, p in ipairs(ns.OPTION_PAGES) do
+		if p.name == "Theme" then
+			ns.F.options.nav[i]:Click()
+		end
+	end
+	WOW.Advance(SOON)
+	local most, all, painted = 0, 0, 0
+	local fn = ns.InLook
+	ns.InLook = function(...)
+		painted = painted + 1
+		return fn(...)
+	end
+	ns.SetLook("midnight")
+	ns.Opt.Refresh()
+	T.eq(painted, 0, "none in the click's own frame")
+	WOW.NextFrame()
+	ns.SetLook("wine")
+	ns.Opt.Refresh()
+	for _ = 1, 12 do
+		most, all, painted = math.max(most, painted), all + painted, 0
+		WOW.NextFrame()
+	end
+	T.ok(most > 0 and most <= ns.Layout.opt.pics, "at most " .. most .. " a frame")
+	T.ok(all >= 14, "every one: " .. all)
+	T.eq(painted, 0, "and no more")
+	WOW.Advance(SOON)
+	T.ok(ns.Resting())
+end)
+
 T.test("a strength goes from value to value; the list's ground from one picture to another; both as saved in the end", function()
 	local ns = open({ texList = "book", texHeads = "line", openMaps = false }) -- its picture whole behind the list
 	ns.SetTex("heads", "strong", 20)
