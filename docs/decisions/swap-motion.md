@@ -112,7 +112,7 @@ is "instant", "fade" and "slide" (the default), as before, and "slide" is One gl
   the page; a chain already open beside the list stays still. The list is lifted over the whole page meanwhile (else the paper at the page's
   foot shows through it as a bright strip), in two layers: its slate, and what is on it.
 - In game (24 Dec, filmed at 120 frames a second): smooth, a new picture every 12 to 17 ms, no errors. Put right there: Back and its tick box
-  were missing till the end, and it went dark halfway (the slate's pictures fade one by one: `ns.SurfaceDepth`). Not seen: the code since Soft
-  edge was taken out of it, a held zone's card, a fight, the list on the left.
+  were missing till the end, and it went dark halfway (the slate's pictures fade one by one: `ns.SurfaceDepth`). Filmed again once Soft
+  edge was out: open, Back, a turn halfway, all as before. Not seen: a held zone's card, a fight, the list on the left.
 - Not again: Soft edge (the page uncovered from the right behind a wide soft edge), scaled text, a dissolve with doubled text, a strong jump
   in the first frame, a deeper page squeeze, waiting for the press before Back.

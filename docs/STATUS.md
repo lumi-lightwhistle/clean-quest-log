@@ -9,7 +9,7 @@ Hand-over: 3 KB, lines of 160. 24 Dec.
 
 ## Lean: workflow. Open rounds: `29-map-mode`,`38-dividers`,`43-links-reimagined`,`45-panel-texture`,`46-textures-explore`,`48-textures-settings`,
   `49-chain-header`,`50-list-spacing`,`56-open-zone`,`64-card-button-chain`,`66-settings-simplify`,`67-faction-foot`,
-  `69-chain-colours`,`70-zone-lines`,`72-open-back-motion`,`74-simple-headings`,`75-settings-feel`
+  `69-chain-colours`,`70-zone-lines`,`74-simple-headings`,`75-settings-feel`
 
 ## 21 Dec: in game, committed
 - 40a13ab (`zone-first.md`). Not in game: its settings rows.
@@ -36,6 +36,6 @@ Hand-over: 3 KB, lines of 160. 24 Dec.
   Not in game: a fight starting in Edit mode. Lit cog and padlock: copied, unseen, committed.
 - 69 (`colours.md`): finished steps green: in game, committed. No toast (`app.md`): 9d1dea0.
 - 70 (`carved-lines.md`): 1f in game, committed. C1a (stone): copied, unseen, committed; needs a restart.
-- 72 (`swap-motion.md`): One glide: in game, committed; not since Soft edge.
+- 72 (`swap-motion.md`): One glide: in game, committed. Closed, its folder deleted.
 - 74 (`simple-headings.md`): copied, unseen, committed.
 - User reviews Map mode. Push when asked.
