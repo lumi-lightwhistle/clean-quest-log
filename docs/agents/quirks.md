@@ -51,7 +51,7 @@ suite has a draw-order test, `chainrows` the drawer rows'; add one for a new pan
   page squeeze at 0.9, 15 Dec: the text, the pinned medallions and Blizzard's pinned rewards block all kept size and
   place). On a frame that clips, it hides the icons inside while it plays. Text scaled any other way steps and wobbles
   (it is redrawn at whole pixel sizes), so presses keep the text still: squeeze art, darken, sink 1 unit.
-- No `TextureCoordTranslation` animation; `C_AddOnProfiler` exists (14 Dec).
+- No `TextureCoordTranslation` animation; `C_AddOnProfiler`: `rework.md`.
 - `MAX_WATCHABLE_QUESTS` is nil: use `Constants.QuestWatchConsts.MAX_QUEST_WATCHES` (12 Dec).
 - No letter spacing in FontStrings, no italic Friz, no "→" in the fonts (a box) (12-13 Dec).
 - Short slanted `CreateLine` lines draw as specks or not at all: use Textures (`Logic.Stripe`, in git history).

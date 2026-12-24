@@ -17,9 +17,9 @@ Usage: python tools/shotdiff.py rects REGION LINE ...          record a region's
                                                                places (--whole: the frames are already the strip)
        python tools/shotdiff.py show                           what tools/shotdiff.json holds
        python tools/shotdiff.py --self-test                    every rule above on synthetic images
-REGION is open (the window with the drawer open), closed (drawer closed) or popup (the abandon popup). A shot whose
-size isn't the full screen in the json is a crop and needs --at X,Y, its top-left in screen pixels; a crop that
-doesn't contain the region's rects is refused, and so are two shots of different sizes.
+REGION is a name in the json; rects makes it (which scene uses which: docs/probes.md, "The scenes"). A shot whose size
+isn't the full screen in the json is a crop and needs --at X,Y, its top-left in screen pixels; a crop that doesn't
+contain the region's rects is refused, and so are two shots of different sizes.
 Exit 0: within the noise floor, the streak moves, or done; 1: changed, or no movement seen; 2: refused (bad input);
 77: numpy or Pillow missing (pip install numpy pillow).
 """
@@ -32,7 +32,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "tools" / "shotdiff.json"
-REGIONS = ("open", "closed", "popup")
 NO_DEPS = 77
 CELL = 16  # px; changed pixels are grouped into boxes on this grid
 MAX_BOXES = 8
@@ -90,8 +89,6 @@ def set_rects(cfg, name, lines):
             hidden.append(obj)
     if not rects:
         raise Refused("no shown object among the lines")
-    if name not in cfg["regions"]:
-        raise Refused("unknown region %r (one of %s)" % (name, ", ".join(cfg["regions"])))
     cfg["regions"][name] = {"rects": rects, "hidden": hidden, "noise": None}
     return cfg["regions"][name]
 
@@ -230,8 +227,10 @@ def encode_cells(cells):
 
 
 def decode_cells(rows, shape, cell=CELL):
-    """The pixel mask of the noisy cells, or None when the rows don't fit the region's box."""
+    """The pixel mask of the noisy cells, or None when the rows don't fit the region's box; no rows: no noisy cell."""
     import numpy as np
+    if not rows:
+        return np.zeros(shape, dtype=bool)
     cells = np.array([[ch == "#" for ch in row] for row in rows], dtype=bool)
     if cells.shape != (-(-shape[0] // cell), -(-shape[1] // cell)):
         return None
@@ -346,7 +345,7 @@ def cmd_compare(cfg, a, noise_mode):
     if noise_mode:
         floor = {k: res[k] for k in ("inner", "ring", "outside", "max")}
         floor["threshold"] = cfg["threshold"]
-        floor["cells"] = encode_cells(res["cells"])
+        floor["cells"] = encode_cells(res["cells"]) if res["inner"] > cfg["slack"] else []  # the slack covers fewer
         print("noise floor: inside %d px, ring %d px, max delta %d" % (res["inner"], res["ring"], res["max"]))
         if a.save:
             reg["noise"] = floor
@@ -438,6 +437,7 @@ def self_test():
     refused(lambda: parse_line("window true 10 20 5 30"), "a rect with left past right", "left must be under")
     refused(lambda: parse_line("window 10 20"), "a short line", "not a probe line")
     refused(lambda: region({"regions": {"open": {"rects": {}}}}, "open"), "an unmeasured region", "no rects yet")
+    refused(lambda: region({"regions": {}}, "open"), "a region nobody measured", "unknown region")
 
     # Erosion: a 20x20 square loses a 3-pixel band.
     sq = np.zeros((30, 30), dtype=bool)
@@ -487,6 +487,8 @@ def self_test():
           "a change on the region's outer edge counts in the ring, apart: ring %d, %s" % (edge["ring"], text))
     check(verdict(same, None, cfg)[0] is None, "no floor on file: no verdict")
     check(decode_cells(reg["noise"]["cells"], (10, 10)) is None, "a floor taken on other rects doesn't fit")
+    check(not decode_cells([], (10, 20)).any() and decode_cells([], (10, 20)).shape == (10, 20),
+          "a floor under the slack keeps no cells: none is noisy")
 
     # Crops: one holding every rect gives the same numbers; one that misses the tab, or a mismatch, is refused.
     c = screen(3, block=(180, 120))
@@ -533,12 +535,12 @@ def main():
     ap.add_argument("--config", type=Path, default=CONFIG, help=argparse.SUPPRESS)
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("rects", help="record a region's rects from the probe lines")
-    p.add_argument("region", choices=REGIONS)
+    p.add_argument("region")
     p.add_argument("lines", nargs="+")
     for name, first, second in (("noise", "a", "b"), ("diff", "a", "b")):
         p = sub.add_parser(name, help="the noise floor of two old shots" if name == "noise" else
                            "compare a before and an after shot")
-        p.add_argument("region", choices=REGIONS)
+        p.add_argument("region")
         p.add_argument(first, metavar="A" if name == "noise" else "BEFORE")
         p.add_argument(second, metavar="B" if name == "noise" else "AFTER")
         p.add_argument("--at", help="X,Y: the crop's top-left in screen pixels")

@@ -1,8 +1,9 @@
-# In-game probes and the pixel check
+# In-game probes, the scenes and the pixel check
 
-The `/run` probes that measure the window in game, and the pixel check (`tools/shotdiff.py`) that compares the
-window's pixels before and after a change. The game is always open: never start it. Grants, in this order: "World of
-Warcraft", "wow.exe", "File Explorer" (`docs/agents/workflow.md`). This machine's paths and screen: `CLAUDE.local.md`.
+The `/run` probes that measure the window in game, the fixed list of scenes to photograph, and the pixel check
+(`tools/shotdiff.py`) that compares two sets of those pictures. The game is always open: never start it. Grants, in this
+order: "World of Warcraft", "wow.exe", "File Explorer" (`docs/agents/workflow.md`). This machine's paths and screen:
+`CLAUDE.local.md`.
 
 ## The probes
 One line each, typed into chat as written. `tests/test_golden.lua` runs every line of this file that starts with
@@ -39,52 +40,79 @@ shots with and without it don't compare.
 /run CQLB=CQLB or CreateFrame("Frame",nil,UIParent)CQLB:SetAllPoints()CQLB:SetFrameStrata("BACKGROUND")local t=CQLB.t or CQLB:CreateTexture()CQLB.t=t t:SetAllPoints()t:SetColorTexture(.5,.5,.5)CQLB:Show()
 /run CQLB:Hide()
 ```
-P10 takes the shot (the XP bar is still since 14 Dec 2026: nothing to stop first); P11 redraws the bar.
+P10 takes the shot. The game does so only on a key press or a click, never from a timer.
 ```
 /run Screenshot()
-/run CleanQuestLog._internal.RenderXP()
 ```
-P12 prints the newest error kept (any area; `/cql check` lists them): nil.
+
+## The scenes
+Set on 24 Dec 2026 for the rework: the log in every state worth comparing. Type them in order, from a fresh `/reload`.
+
+| Region | Scenes |
+|---|---|
+| closed | S1 list, S2 list end, S3 search, S4 search none, S5 ready, S10 area quest, S11 item rewards, S13 edit mode, S14 list hidden |
+| open | S6 page, S8 step |
+| rewards | S7 chain rewards |
+| long | S9 long chain |
+| popup | S12 abandon popup |
+| settings | S15 general, S16 theme, S17 quest names, S19 background, S20 zone headings, S21 sizes, S22 quest page |
+| steps | S18 chain steps, S23 quest chain |
+| low | S24 map |
+
 ```
+/run local N=CleanQuestLog._internal N.SwapBack()N.DropSearch()N.SelectQuest(5243)N.SetFilter("all")N.S.listPos=0 N.RenderList()
+/run local N=CleanQuestLog._internal N.S.listPos=1e5 N.RenderList()
+/run local N=CleanQuestLog._internal N.OpenSearch()N.F.search:SetText("the")N.F.search:ClearFocus()
+/run CleanQuestLog._internal.F.search:SetText("zzz")
+/run local N=CleanQuestLog._internal N.DropSearch()N.SetFilter("ready")
+/run local N=CleanQuestLog._internal N.SetFilter("all")N.PickQuest(5246,true)
+/run CleanQuestLog._internal.SetChainView("rewards")
+/run local N=CleanQuestLog._internal N.SetChainView("steps")N.PickStep(2)
+/run CleanQuestLog._internal.PickQuest(84151,true)
+/run CleanQuestLog._internal.PickQuest(93422,true)
+/run CleanQuestLog._internal.PickQuest(5243,true)
+/run local N=CleanQuestLog._internal N.Abandon.Open(N.S.sel)
+/run local N=CleanQuestLog._internal N.Abandon.Close()N.SwapBack()N.ToggleEdit()
+/run local N=CleanQuestLog._internal N.ToggleEdit()N.SetListHidden(true)
+/run local N=CleanQuestLog._internal N.SetListHidden(false)N.OpenOptions("General")
+/run CleanQuestLog._internal.OpenOptions("Theme",1)
+/run CleanQuestLog._internal.OpenOptions("Theme",2,"normal")
+/run CleanQuestLog._internal.OpenOptions("Theme",3)
+/run CleanQuestLog._internal.OpenOptions("Quest list",1)
+/run CleanQuestLog._internal.OpenOptions("Quest list",2)
+/run CleanQuestLog._internal.OpenOptions("Quest list",3)
+/run CleanQuestLog._internal.OpenOptions("Quest page")
+/run CleanQuestLog._internal.OpenOptions("Quest chain")
+/run CleanQuestLog._internal.OpenOptions("Map")
+```
+Then this line leaves Settings, and P11 prints the newest error kept (any area; `/cql check` lists them): nil.
+```
+/run local N=CleanQuestLog._internal N.ToggleOptions()N.SwapBack()
 /run print(CleanQuestLog._internal.lastError)
 ```
+The quests are the user's of 24 Dec: 5246 has a chain, 84151 one of 29 steps, 93422 an area and no chain, 5243 items to
+choose from. When one has left the log, put another of its kind in this list.
 
 ## The pixel check
-The probes, the noise floor and the "before" shots run on the installed (old) build; then the copy, the restart (or
-`/reload`, as `AGENTS.md` step 4 says), the "after" shots and the rest of the pass. Shots are the game's own (the
-`Screenshot()` in P10), read from the game's Screenshots folder (read only; the path is in `CLAUDE.local.md`); note
-each new file's name as it lands. Don't move the window or change the UI scale during a pass: the rects are measured
-once per pass.
+1. P3: note the quest and `want`. The old build first, before anything is copied: `/reload`, L, P8, the cursor off the
+   window. Each scene: its line, 4 s, P10. Quicker: `..\CQL-rework-pictures\pass.py` (outside git: the pictures show the
+   character and the chat) does a pass in two minutes, a button taking each shot and setting the next, and names them.
+2. The copy, the `/reload` (or restart), then the same again. Both sets in one sitting: the character's place, log and
+   level show. The approved look, to compare by eye: `2026-12-24-e270e62\` in that folder.
+3. Each scene: `python tools/shotdiff.py diff REGION BEFORE AFTER` says "within the noise floor" (`pass.py compare` does
+   all 24). Look at the map by eye: it differs after every login (Questie shuffles its dots' colours; the darker pieces
+   EllesmereUI lays over unexplored land and the game's own overlap in any order), so the regions leave it out.
+4. Put back P3's quest (`CleanQuestLog._internal.SelectQuest(id,true)`) and pane wish (P4 or P5), P9; `/cql check` ends
+   "check: all pass"; the smoke pass (`docs/testing.md`, "In game"). Combat stays on the user's list.
 
-**Steps.** Old build first, before anything is copied.
-1. The same starting state on both builds: select a quest with a chain, clear any search, then `/reload` (it clears
-   the search, the list's scroll and the chain's expanded step, as the restart in step 4 will; the selection and the
-   pane wish are saved). Then the log open (L; the pane shows), the cursor off the window. P3: note the quest and
-   `want`.
-2. Measure. P1, then P2 with the pane open; zoom the chat and record the lines:
-   `python tools/shotdiff.py rects open "window true 120.2 55.6 ..." "pane true ..." ...` (every printed line, as
-   printed, except an edge off the screen, clipped to it, or shotdiff refuses the shots; hidden objects are kept
-   apart and left out of the region). P4, wait 2 s, P2, `rects closed ...`. P6, `rects popup "popup true ..."`, P7.
-   `python tools/shotdiff.py show` prints what is on file.
-3. Noise floor and "before" shots. P8. For each region (open: P5; closed: P4; popup: P6), wait 2 s, P10: shot A.
-   Close and reopen the log (L, L; P4 or P6 again for those states), wait 2 s, P10: shot B.
-   `python tools/shotdiff.py noise <region> A B --save` records that region's floor. A is its "before" shot. Then P7,
-   the pane wish back (P4 or P5), P9. Still on the old build: `/cql check`'s last line, noted.
-4. The copy (`docs/agents/workflow.md`: `cmp`, new and changed files, the list of old files the new `.toc` no longer
-   names). The user restarts the game, or `/reload` when that is enough.
-5. After: the same quest (it is saved), no search, L, the cursor off the window; P1 again (the restart cleared
-   `CQLR`), P8; for each region as in 3, wait 2 s, P10: shot C; `python tools/shotdiff.py diff <region> A C` must say
-   "within the noise floor". P7, the pane wish back, P9.
-6. The XP bar moves again (P11): two zooms of the bar a second apart show it in different states.
-7. P12 prints nil; `/cql check` ends "check: all pass" (compare with the old build's line from step 3); one look at a
-   zoom of the window (scale 0.5), and another wherever shotdiff reports a change; the smoke pass (`docs/testing.md`,
-   "In game"). Combat stays on the user's list.
+**The regions** hold where the window stood on 24 Dec. Moved or resized: P1, P2, and P1's `CQLR` on
+`WorldMapFrame.ScrollContainer`, the map. `top`, `left`, `side` and `foot` are what lies above, left of, right of and
+under the map in the window, `pane` the chain panel as high as it is in that scene, `panel` a low Settings page's box.
+Give each region its lines (`shotdiff.py rects REGION "top true ..." ...`), then take two sets of the old build and run
+`noise REGION A B --save` for each region with one of its scenes.
 
 **shotdiff** (`python tools/shotdiff.py -h`): regions, rects, floors and thresholds live in `tools/shotdiff.json`. A
 region is the union of its rects, compared whole: changed pixels (a channel off by more than `threshold`) are counted
-inside and in the outer `ring` px band apart (where JPEG blocks mix in the world behind), with the largest changed
-boxes in screen pixels. "Within the noise floor": inside changes at most `factor` times the pair's, plus `slack`. A
-shot that isn't the full screen in `screen` is a crop: give `--at X,Y` (its top-left); shotdiff refuses a crop that
-doesn't contain the region's rects, and two shots of different sizes. `burst` takes the median of a burst of frames
-and finds a moving streak in each (it moves when two frames show it at different places). `--self-test` checks all
-of it on synthetic images (prereview runs it).
+inside and in the outer `ring` px band apart, with the largest changed boxes in screen pixels. "Within the noise
+floor": inside changes at most `factor` times the pair's, plus `slack`. A shot that isn't the full screen is a crop:
+give `--at X,Y` (its top-left). `--self-test` checks all of it on synthetic images (prereview runs it).
