@@ -50,7 +50,7 @@ with another quest selected (25 Dec), so the rewards could be read without selec
 the L key can be set up at once (6-21): only a fight shows it.
 
 ## Stage 5: the size
-25 Dec, on f2c1d7a; in the game the same day. The 159 old files are still in its folder (the user's word).
+25 Dec, on f2c1d7a; in the game the same day. The 159 old files went from its folder too (the user, 25 Dec).
 
 | | Before | Now | |
 |---|---|---|---|
@@ -58,7 +58,7 @@ the L key can be set up at once (6-21): only a fight shows it.
 | The add-on unpacked | 11.7 MB | 3.7 MB | 31% |
 | of it pictures (82) | 10.3 MB | 2.8 MB | |
 | of it Lua | 1.4 MB | 0.85 MB released, 1.38 MB in the repo and in your game | |
-| The installed folder | 27.8 MB, 466 files | 4.2 MB, 309 files, once the old files go | 15% |
+| The installed folder | 27.8 MB, 466 files | 4.2 MB, 309 files | 15% |
 | The repo's working files | 33.5 MB | 26 MB: README pictures 5.0 and their sources 4.4, art sources 5.6, history 2.9, tests 2.2 | |
 
 - **Pictures** (`tools/pictures.py`): 51 exact, to the pixel, as a BLP of 256 colours (2 bytes a pixel for 4); 2 within 1 of 255; 11 packed for
