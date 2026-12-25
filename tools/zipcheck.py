@@ -30,7 +30,7 @@ def check(zpath):
         names = sorted(n for n in z.namelist() if not n.endswith("/"))
         toc_name = "%s/%s.toc" % (PACKAGE, PACKAGE)
         toc = z.read(toc_name).decode("utf-8-sig") if toc_name in names else None
-        lua = {n: z.read(n).decode("utf-8") for n in names if n.endswith(".lua")}
+        lua = {n: z.read(n).decode("utf-8").replace("\r\n", "\n") for n in names if n.endswith(".lua")}  # (the packager writes \r\n)
     problems += ["comments left in %s (tools/strip.py)" % n for n, text in lua.items() if strip.strip(text) != text]
     if toc is None:
         return ["no %s in the zip" % toc_name], names, None, Path(zpath).stat().st_size
@@ -81,6 +81,8 @@ def self_test():
              ("missing", {"Core/Core.lua": ""}, "0.2.0", 1),
              ("unlisted", {"Core/Core.lua": "", "UI/A.lua": "", "UI/B.lua": ""}, "0.2.0", 1),
              ("comments", {"Core/Core.lua": "-- why\n", "UI/A.lua": ""}, "0.2.0", 1),
+             ("comments, packed", {"Core/Core.lua": "a = 1\r\n-- why\r\n", "UI/A.lua": ""}, "0.2.0", 1),
+             ("none, packed", {"Core/Core.lua": "a = 1\r\n\r\nb = 2\r\n", "UI/A.lua": ""}, "0.2.0", 0),
              ("dev", {"Core/Core.lua": "", "UI/A.lua": ""}, "dev", 1)]
     fails = []
     with tempfile.TemporaryDirectory() as d:

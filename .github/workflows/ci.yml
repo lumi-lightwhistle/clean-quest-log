@@ -3,7 +3,7 @@ name: CI
 # Every pull request and every push to main (docs/RELEASING.md). Two jobs, both required on main:
 # - checks: every offline check (tools/prereview.py: Lua, .toc, textures, the tests and the mistakes they must notice,
 #   perf budget, lints). Python with lupa (Lua 5.1, the game's version), numpy and Pillow, pinned to the versions the
-#   textures were made with: make_art.py --check compares bytes.
+#   textures were made with: make_art.py --check makes each again.
 # - zip: the add-on zip players would get, built by the packager (uploads nothing) and checked by tools/zipcheck.py.
 #   The run's page shows what's in it and the changelog if you released after this; the add-on folder is kept for
 #   14 days as the artifact "CleanQuestLog": download it and Extract All into Interface\AddOns (Windows makes the
