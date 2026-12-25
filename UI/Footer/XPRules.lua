@@ -21,16 +21,12 @@ end
 ----------------------------------------
 -- Two parts (14 Dec 2026, the user: the selected quest is not on the bar): your XP (0 to c) and the XP your completed
 -- quests will give you (c to r), green when turning them in would level you. BW: channel length; rad: end clamp; fw:
--- the feather join's width (nil: no join). Fields: capped, c, r, R, N, levelUp, need, join ({ x0, x1 }: where the
+-- the feather join's width (nil: no join). Fields: c, r, R, N, levelUp, need, join ({ x0, x1 }: where the
 -- ready part fades in over the earned one; nil with no ready XP).
 function Logic.XPBar(p, readyXP, readyN, BW, rad, fw)
 	local MAX, CUR = p.max or 0, p.xp or 0
 	local R, N = readyXP or 0, readyN or 0
 	local o = { R = R, N = N }
-	if MAX <= 0 or p.atMax then
-		o.capped, o.c, o.r = true, 0, 0
-		return o
-	end
 	local function u(v)
 		return max(0, min(BW, v / MAX * BW))
 	end
@@ -73,9 +69,6 @@ end
 
 function Logic.XPTip5(p, o, quests, kind)
 	local lines = { { kind = "head", key = "Level " .. tostring(p.level) } }
-	if o.capped then
-		return lines
-	end
 	kind = kind or "cur"
 	local MAX, CUR = p.max, p.xp or 0
 	local nextLv = tostring((p.level or 0) + 1)
@@ -114,10 +107,7 @@ function Logic.XPTip5(p, o, quests, kind)
 	return lines
 end
 
--- The centre text's parts { text, colour key }: "white" (the numbers, the user 14 Dec 2026: nothing else), "max" (cap).
-function Logic.XPCentre(p, o)
-	if o.capped then
-		return { { "Maximum level", "max" } }
-	end
-	return { { Logic.Fmt(p.xp or 0) .. " / " .. Logic.Fmt(p.max), "white" } }
+-- The centre text: the numbers, nothing else (the user, 14 Dec 2026).
+function Logic.XPCentre(p)
+	return Logic.Fmt(p.xp or 0) .. " / " .. Logic.Fmt(p.max)
 end

@@ -80,7 +80,7 @@ end)
 -- the seam counted twice
 T.catches("panelX = S.xl, S.xl + map.w + S.seam", "panelX = S.xl, S.xl + map.w + 2 * S.seam")
 -- without the XP bar the window keeps its room
-T.catches("(o.xp and L.foot.y + L.foot.h or S.bot)", "(L.foot.y + L.foot.h)")
+T.catches("(L.foot.on and L.foot.y + L.foot.h or S.bot)", "(L.foot.y + L.foot.h)")
 -- the chain by the panel whatever is picked
 T.catches("W.right = right ~= far", "W.right = right")
 

@@ -87,6 +87,11 @@ local function player()
 end
 S.Player = player -- an XP tick's one read (Data/SnapshotLive.lua)
 
+-- No next level: as the model has it, read from the game before there is one.
+function S.AtMax()
+	return (ns.M and ns.M.player or player()).atMax
+end
+
 -- Whether two plain values, tables too, are the same; but: whatever they have by that key.
 local function same(a, b, but)
 	if a == b then

@@ -1206,7 +1206,6 @@ F.xpf.earned Texture parent=F.xpf.root layer=BORDER:0 size=52.184x10 points=TOPL
 F.xpf.ready Texture parent=F.xpf.root layer=BORDER:1 size=396.712x10 points=TOPLEFT@F.window.TOPLEFT(55.284,-524.97) vertex=0.247,0.753,0.91,1 texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_bar"
 F.xpf.join Texture parent=F.xpf.root layer=BORDER:2 size=12.8x10 points=TOPLEFT@F.window.TOPLEFT(42.484,-524.97) texture="Interface\\AddOns\\CleanQuestLog\\Media\\Themes\\default\\xp_bar" SetGradient("HORIZONTAL",{a=0,b=0.91,g=0.753,r=0.247},{a=1,b=0.91,g=0.753,r=0.247})
 F.xpf.glass Texture parent=F.xpf.root layer=ARTWORK:0 size=448.896x2.133 points=TOPLEFT@F.window.TOPLEFT(3.1,-525.503) texture="Interface\\Buttons\\WHITE8X8" SetBlendMode("ADD") SetGradient("VERTICAL",{a=0,b=1,g=1,r=1},{a=0.2,b=1,g=1,r=1})
-F.xpf.stone Texture parent=F.xpf.root hidden layer=ARTWORK:3
 F.xpf.top Frame parent=F.xpf.root level=23 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0)
 F.xpf.top/Texture1 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@F.window.TOPLEFT(57.353,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
 F.xpf.top/Texture2 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@F.window.TOPLEFT(57.887,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
@@ -1246,7 +1245,7 @@ F.xpf.top/Texture35 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@F.window.TOP
 F.xpf.top/Texture36 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@F.window.TOPLEFT(933.727,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
 F.xpf.top/Texture37 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@F.window.TOPLEFT(984.713,-524.97) colortex=0.031,0.02,0.012,0.55 texture="color"
 F.xpf.top/Texture38 layer=BACKGROUND:1 size=0.533x10 points=TOPLEFT@F.window.TOPLEFT(985.247,-524.97) colortex=1,0.925,0.745,0.07 texture="color"
-F.xpf.text FontString parent=F.xpf.top hidden layer=OVERLAY:0 points=CENTER@F.window.TOPLEFT(521.3,-529.97) text="|cffffffff7,802 / 187,900|r" font="Fonts\\FRIZQT__.TTF",10.5,"OUTLINE" color=1,1,1,1 SetJustifyH("CENTER") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.xpf.text FontString parent=F.xpf.top hidden layer=OVERLAY:0 points=CENTER@F.window.TOPLEFT(521.3,-529.97) text="7,802 / 187,900" font="Fonts\\FRIZQT__.TTF",10.5,"OUTLINE" color=1,1,1,1 SetJustifyH("CENTER") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.xpf.hit Frame parent=F.xpf.top level=24 mouse size=1030.4x16 points=TOPLEFT@F.window.TOPLEFT(6.1,-521.97) scripts=OnEnter,OnHide,OnLeave
 F.xpf.readyHit Frame parent=F.xpf.hit level=25 size=403.112x10 points=TOPLEFT@F.window.TOPLEFT(48.884,-524.97)
 F.pageStrip Frame parent=F.window level=13 mouse size=330x19 points=TOPLEFT@^.TOPLEFT(706.5,-502.57) scripts=OnHide,OnMouseDown,OnMouseUp

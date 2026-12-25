@@ -295,9 +295,9 @@ end)
 -- an XP tick draws the steps too
 T.catches("if foot ~= p.foot or all and", "if true or all and")
 -- an XP tick leaves the chain panel
-T.catches("{ xp = true, gives = true }", "{ xp = true }")
+T.catches("return { xp = true, gives = true }", "return { xp = true }")
 -- an XP tick leaves the bar
-T.catches("{ xp = true, gives = true }", "{ gives = true }")
+T.catches("return { xp = true, gives = true }", "return { gives = true }")
 -- an XP tick draws the chain panel with the pane shut
 T.catches("return ns.DrawerIsOpen() and ns.SelectedChain() or nil", "return ns.SelectedChain()")
 

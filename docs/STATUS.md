@@ -28,7 +28,7 @@
 ## Missing choose-one items (22 Dec; `quirks/quests.md`): in game; not yet: login
 
 ## Next
-- 81 (`chain.md`): in game, committed, closed.
+- No XP bar at the highest level (`xp-bar.md`): in game, committed. Not: a real level-up.
 - Page links (43): a star chart awaits a pick. https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU
 - Polish (44): committed. Not in game: the log on the left, combat, a failed quest.
 - In game: 46 (`panel-texture.md`; 45's zipped there), 47, 50, 51, the defaults (`settings.md`), gaps (`list-left.md`), 57 (`page.md`),

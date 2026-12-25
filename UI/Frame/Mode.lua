@@ -251,7 +251,7 @@ end
 ----------------------------------------
 -- Where every part goes, by the player's picks (Core/Layout/Arrange.lua): before the window is built, and when one of them changes.
 function ns.Arrange()
-	L.Arrange({ side = ns.Setting("mapSide"), chain = ns.Setting("mapChain"), hidden = ns.ListHidden(), xp = ns.Setting("xpShow") })
+	L.Arrange({ side = ns.Setting("mapSide"), chain = ns.Setting("mapChain"), hidden = ns.ListHidden(), xp = ns.WantsXPBar() })
 end
 
 -- The window laid out anew, its top-left where it is, and all of it drawn: a setting that moves its parts, the quest list hidden or
@@ -270,6 +270,14 @@ function ns.ApplyMode()
 	end
 	ns.Relayout()
 	ns.Redraw()
+end
+
+-- The highest level reached, or no longer the highest: laid out again without the XP bar, or with it, and its switch in the settings says so.
+function ns.SettleXPBar()
+	if ns.frame and L.foot.on ~= ns.WantsXPBar() then
+		ns.ApplyMode()
+		ns.Opt.Refresh()
+	end
 end
 
 ----------------------------------------

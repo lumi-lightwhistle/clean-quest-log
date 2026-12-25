@@ -4,9 +4,13 @@
 -- test_optionsview.lua, test_optionsdark.lua (what stays bright); the pages of colours: test_pagetheme.lua, of the list: test_pagelist.lua.
 local TOL = 1e-3
 
+-- opts.me: the player, where not as in the mock's log ({ level, xp, max }).
 local function open(db, opts)
 	opts = opts or {}
 	T.MockLog()
+	for k, v in pairs(opts.me or {}) do
+		WOW.player[k] = v
+	end
 	if not opts.noQuestie then
 		T.FakeQuestie()
 	end
@@ -549,6 +553,80 @@ T.test("without Questie: what needs it faint, and it says so; the rest as ever; 
 end)
 -- what needs Questie takes clicks without it
 T.catches("cover:SetShown(not ok)\n\tend", "cover:Hide()\n\tend")
+
+-- The user, 25 Dec 2026 (docs/decisions/xp-bar.md, "No bar at the highest level").
+T.test("the highest level: no XP bar, its switch off and faint, saying why; the choice kept for the other characters", function()
+	local ns = open()
+	local tall = ns.frame:GetHeight()
+	ns = open({}, { me = { level = WOW.player.maxLevel, xp = 0, max = 0 } })
+	T.near(tall - ns.frame:GetHeight(), 13.4, TOL, "the window closed up")
+	T.ok(not ns.F.footer:IsShown() and not ns.F.seamParts[2]:IsShown(), "no footer, no seam")
+	cog(ns)
+	page(ns, "Window")
+	local sw = row(ns, "XP bar")
+	T.ok(not sw.on and sw.cover:IsShown(), "off, and not to be clicked")
+	local note = sw:GetParent().note
+	T.eq(note[1]:GetText(), "You are at the highest level,", "in place of its note")
+	T.eq(note[2]:GetText(), "so there is no XP to show", "in two lines: one runs under the switch")
+	T.eq(ns.db.xpShow, nil, "nothing saved")
+	T.ok(not ns.Differs(), "nor anything for Reset to do")
+	T.eq(#ns.errors, 0)
+end)
+-- the switch says on where there is no bar
+T.catches('return ns.KeptSetting("xpShow") and levelling()', 'return ns.KeptSetting("xpShow")')
+-- the switch can be clicked there
+T.catches('over = "lists", gate = levelling,', 'over = "lists",')
+-- the bar as ever at the highest level
+T.catches('return ns.Setting("xpShow") and not ns.Snapshot.AtMax()', 'return ns.Setting("xpShow")')
+
+T.test("the highest level reached: the XP bar goes at once, its switch with it; the log shut, by the time it opens", function()
+	for _, shut in ipairs({ false, true }) do
+		local ns = open(nil, { me = { level = WOW.player.maxLevel - 1 } })
+		cog(ns)
+		page(ns, "Window")
+		local tall, sw = ns.frame:GetHeight(), row(ns, "XP bar")
+		local left, top = ns.frame:GetLeft(), ns.frame:GetTop()
+		T.ok(sw.on and not sw.cover:IsShown() and ns.F.footer:IsShown(), "a level before: there")
+		if shut then
+			ns.Hide()
+		end
+		WOW.player.level, WOW.player.xp, WOW.player.max = WOW.player.maxLevel, 0, 0
+		WOW.Fire("PLAYER_LEVEL_UP", WOW.player.level)
+		WOW.Fire("PLAYER_XP_UPDATE", "player")
+		WOW.NextFrame()
+		if shut then
+			ns.Show()
+			WOW.Advance(SOON)
+		else
+			WOW.Advance(SOON)
+			T.ok(not sw.on and sw.cover:IsShown(), "its switch says so")
+		end
+		T.ok(not ns.F.footer:IsShown(), "gone")
+		T.near(tall - ns.frame:GetHeight(), 13.4, TOL, "the window closed up")
+		T.near(ns.frame:GetLeft(), left, TOL, "where it was")
+		T.near(ns.frame:GetTop(), top, TOL)
+		T.eq(#ns.errors, 0)
+	end
+end)
+-- reached with the log open: the bar stays
+T.catches("ns.SettleXPBar()\n\t\treturn", "return")
+-- the switch left on
+T.catches("ns.ApplyMode()\n\t\tns.Opt.Refresh()", "ns.ApplyMode()")
+
+T.test("your XP not known yet as you log in: the bar is there by the time the log opens", function()
+	T.MockLog()
+	local most = WOW.player.max
+	WOW.player.max = 0
+	local ns = T.Load()
+	WOW.player.max = most
+	WOW.Fire("PLAYER_XP_UPDATE", "player")
+	WOW.NextFrame()
+	ns.Show()
+	T.ok(ns.F.footer:IsShown() and ns.F.xpf.earned:IsShown())
+	T.eq(#ns.errors, 0)
+end)
+-- laid out as it was at login
+T.catches("ns.SettleXPBar()\n\t\tns.RenderAll()", "ns.RenderAll()")
 
 T.test("Reset asks what first: this page or everything; Cancel, or another page, is none of it", function()
 	local ns = open({ listGap = 3, xpShow = false, mapSide = "left", texList = "smooth", look = "wine",

@@ -145,7 +145,8 @@ function K.Band(p, h, light)
 	return r
 end
 
--- Its name (`size`: of its words) and its note, w wide, from y down r; returns where they end. r.Say(ok): in place of the note what it needs, while it can't be used.
+-- Its name (`size`: of its words) and its note, w wide, from y down r; returns where they end. r.Say(ok): in place of the note what it needs, line for line ("\n"), while
+-- it can't be used.
 function K.Words(r, spec, y, w, size)
 	r.label = K.Text(r, size or O.font.name, spec.label, r.x, y + S.name / 2, OC.name, r.faint)
 	local foot = y + S.name
@@ -157,8 +158,9 @@ function K.Words(r, spec, y, w, size)
 			t:SetAlpha(r.faint or 1)
 		end
 		function r.Say(ok)
+			local needs = ((spec.needs or "") .. "\n"):gmatch("(.-)\n")
 			for i, t in ipairs(r.note) do
-				t:SetText(ok and said[i] or i == 1 and spec.needs or "")
+				t:SetText(ok and said[i] or not ok and needs() or "")
 			end
 		end
 	end

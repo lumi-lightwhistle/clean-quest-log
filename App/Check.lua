@@ -214,7 +214,7 @@ local function checkSections(line)
 	local H = L.head
 	check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
 	check("cog", F.cog, { x = L.cog.x, y = L.cog.y, w = L.cog.w, h = L.cog.h })
-	if F.xpf then
+	if F.xpf and L.foot.on then
 		local P = L.foot
 		check("xp channel", F.xpf.channel, { x = P.x - L.xpf.tuck, y = P.y, w = P.w + 2 * L.xpf.tuck, h = P.h })
 	end

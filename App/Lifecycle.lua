@@ -61,7 +61,10 @@ local CHANGED = {
 		local pays = chain and ns.ChainGold(chain)
 		return pays and pays.all > 0 and stepToo()
 	end },
-	{ "xp", { xp = true, gives = true } }, -- yours alone, the log the same
+	{ "xp", function() -- yours alone, the log the same
+		ns.SettleXPBar()
+		return { xp = true, gives = true }
+	end },
 	{ "standing", { gives = true } }, -- yours with a faction
 	{ "screen", { list = true, page = true, xp = true, chain = true } }, -- its size or scale: every line and cut name
 	{ "place", function() -- you are in another zone or sub-zone (UI/List/ListHere.lua): no motion, the quest you picked kept in view
@@ -132,6 +135,7 @@ local function onShow()
 	ns.AsOne("refresh", function()
 		ns.Redraw({ page = "top", chain = "show" })
 		Snap.CatchUp()
+		ns.SettleXPBar()
 		ns.RenderAll()
 	end)
 	Snap.missed = false

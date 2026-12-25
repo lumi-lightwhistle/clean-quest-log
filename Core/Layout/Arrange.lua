@@ -60,8 +60,8 @@ end
 -- All of it
 ----------------------------------------
 -- o: side ("right" or "left": the panel's, the map at the other), chain ("near" the panel or "far"), hidden (the quest list: the window is
--- the map's own width, the panel's boxes kept past its edge or under the map, for its return), xp (the XP bar shown; without it the
--- window closes up under the panes).
+-- the map's own width, the panel's boxes kept past its edge or under the map, for its return), xp (the XP bar shown: L.foot.on, which all its
+-- parts go by; without it the window closes up under the panes).
 function L.Arrange(o)
 	local S, H, W, map, right = L.sec, L.head, L.win, L.mm.map, o.side ~= "left"
 	-- across: the frame, the map and the panel with a seam between them, the frame
@@ -78,7 +78,8 @@ function L.Arrange(o)
 	local top = H.y + H.cap + H.line
 	S.bot = top + map.h
 	put(L.foot, S.xl, S.bot + S.seam, w, L.foot.h)
-	W.h = (o.xp and L.foot.y + L.foot.h or S.bot) + W.foot
+	L.foot.on = o.xp and true or false
+	W.h = (L.foot.on and L.foot.y + L.foot.h or S.bot) + W.foot
 	L.xpf.step = full / L.xpf.segs
 	placeTitle()
 	placePanel(panelX, top, not right)

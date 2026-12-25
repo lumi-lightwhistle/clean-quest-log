@@ -14,7 +14,7 @@ Sources:
   mix-blend-mode: multiply.
 - PartyIcon is CleanQuestTracker's Media/PartyIcon.tga (its party badge's icon; the
   chain rows' party count, 12 Dec 2026), likewise from tools/art-src/PartyIcon.tga.
-- The XP bar's tube, divider and level 60 stone: see "the XP bar" below.
+- The XP bar's tube: see "the XP bar" below.
 - MedalRing is Codex's painted bronze medallion ring (../CQL-session-prompts/33-rewards/gen/out/medal.png, trimmed
   and squared into tools/art-src/medal_ring.png; the rewards round, 14 Dec 2026).
 - MedalSeat (the well a medallion stands in, its line) is computed here (round 63, docs/decisions/medallions.md).
@@ -74,7 +74,7 @@ MEDIA = os.path.join(ROOT, "Media")
 SRC = os.path.join(TOOLS, "art-src")
 # Stored smaller than exact (tools/pictures.py), each compared with the exact one at full size as the window shows it (docs/rework.md,
 # stage 5): the usual and the worst difference it may have, of 255.
-NEAR = {"PageBurn", "Themes/default/xp_stone60"}
+NEAR = {"PageBurn"}
 PACKED = {"HeadStone": (1, 6), "ListBook": (1, 6), "ListLionTop": (1, 6), "ListLionSide": (1.1, 6), "ListLionBanner": (1, 6),
           "ListSignTop": (1, 6), "ListSignSide": (1, 6), "ListSignBanner": (1, 6), "PlaceArt": (4, 21), "MapAskQuestie": (4.5, 28),
           "MapAskBlizzard": (4, 20)}
@@ -978,10 +978,8 @@ def count_badge(n=64):
 
 # name -> (maker, width, height); a maker of None means a byte-for-byte copy (COPIES).
 # ---------------------------------------------------------------------------------------------------- the XP bar
-# Its tube, divider and level 60 stone (Media/Themes/default/: the frame goldens and tests/test_theme.lua record those
-# paths), moved from tools/themes/xp_final.py unchanged: they keep that tool's 0..255 pipeline (its own bleed, resize
-# and TGA writer), so their bytes stay the same. The stone's master: tools/art-src/themes/default/xp/s60_fill.png.
-XP_SRC = os.path.join(SRC, "themes", "default", "xp")
+# Its tube (Media/Themes/default/: the frame goldens and tests/test_theme.lua record that path), moved from
+# tools/themes/xp_final.py unchanged: it keeps that tool's 0..255 pipeline (its own bleed and TGA writer), so its bytes stay the same.
 
 
 def xp_tga(a):
@@ -1005,18 +1003,6 @@ def xp_bleed(a):
     return out
 
 
-def xp_rs(a, w, h):
-    """Resize premultiplied, so transparent pixels don't bleed dark into the edges."""
-    w, h = max(1, int(round(w))), max(1, int(round(h)))
-    al = a[..., 3:4] / 255.0
-    pm = np.concatenate([a[..., :3] * al, a[..., 3:4]], axis=2)
-    r = np.dstack([np.asarray(Image.fromarray(pm[..., c].astype(np.float32), mode="F").resize((w, h), Image.LANCZOS))
-                   for c in range(pm.shape[2])])
-    al2 = np.clip(r[..., 3:4], 0, 255) / 255.0
-    rgb = np.where(al2 > 1e-3, r[..., :3] / np.maximum(al2, 1e-3), 0)
-    return np.concatenate([np.clip(rgb, 0, 255), np.clip(r[..., 3:4], 0, 255)], axis=2)
-
-
 # dark bottom edge, as a tube lit from above. Uniform along x. TUBE_TOP / TUBE_BOT: the edges' light; TUBE_PEAK: where
 # it is brightest (0 top, 1 bottom).
 TUBE_W, TUBE_H = 4, 32  # uniform along x, drawn stretched: 4 columns are as good as 256
@@ -1036,15 +1022,6 @@ def xp_tube():
     out = np.full((TUBE_H, TUBE_W, 4), 255.0, np.float32)
     out[..., :3] = np.round(tube_profile() * 255)[:, None, None]
     return out
-
-
-def xp_stone60():
-    """The level 60 stone channel: its master at 2048 x 32 (drawn 640 x 12 units a repeat, the mock's background-size)."""
-    a = np.asarray(Image.open(os.path.join(XP_SRC, "s60_fill.png")).convert("RGBA")).astype(np.float32)
-    r = xp_rs(a, 2048, 32)
-    r[..., 3] = np.where(r[..., 3] >= 252, 255, r[..., 3])
-    r[r[..., 3] < 1] = 0
-    return r
 
 
 def addon_icon(size=64):
@@ -1151,7 +1128,6 @@ TEXTURES = {
     "BadgePill": (None, 32, 32),
     "BadgePillEdge": (None, 32, 32),
     "Themes/default/xp_bar": (lambda: xp_tga(xp_bleed(xp_tube())), TUBE_W, TUBE_H),
-    "Themes/default/xp_stone60": (lambda: xp_tga(xp_bleed(xp_stone60())), 2048, 32),
 }
 
 def build(name):

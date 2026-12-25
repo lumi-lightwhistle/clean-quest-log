@@ -82,7 +82,7 @@ its ghost fill, the green dashes, the "(+N XP)" in the centre text, the tooltip'
   fill's top, over the whole fill. Nothing on the bar moves (the user's no-unseen-animation rule).
 - Dividers: hairlines, a dark .55 and a light .07 screen pixel per segment, over the fill's rows ("Bronze posts", the D4
   posts, was a choice until round 66: `settings.md`).
-- Centre text on hover: just the numbers ("13,354 / 21,300"). The cap's "Maximum level" and the level 60 stone stay.
+- Centre text on hover: just the numbers ("13,354 / 21,300"). (At the highest level there is no bar since 25 Dec 2026, below.)
 - The Spark idea is dropped (its switch, textures, colours, layout key; a saved `spark` is ignored): 13 ideas now.
   `UI/Footer/XPDash.lua`, `xp_dash.tga` and `xp_glint.tga` are deleted (`ns.XPPixel` moved to `XPBar.lua`).
 
@@ -98,3 +98,12 @@ The user: "make sure that the quest XP bar at the bottom reflects that width and
 relativity"; the pick "XP bar dividers: Same spacing".
 - The bar follows the window: its parts, numbers, join and hover are the level's share of the narrow
   bar. Its dividers keep the full bar's step (`L.xpf.step`, a twentieth of it), so 13 show on the narrow bar.
+
+## No bar at the highest level (25 Dec 2026)
+The user: "whenever you are level 60 or max, the XP bar doesn't show. And whenever you hit level 60, the XP bar should go away. And then make
+sure the setting toggle ... will reflect that, or at least indicate to the user that they are level 60, and they can't turn it back on".
+- No bar, footer or seam: the window closes up as with the switch off. Reached with the log open, it goes at once (no motion); shut, it is
+  gone by the time it opens. The highest level is the game's own (`GetMaxPlayerLevel`), so a raised cap brings the bar back.
+- Settings > Window > XP bar shows off and faint, "You are at the highest level, so there is no XP to show" (two lines: one ran under the switch) in place of its note.
+- What is saved isn't touched: settings are for every character, and one still levelling keeps the bar as picked.
+- Gone with it: the level 60 stone (`xp_stone60`, its source and recipe), the bar's "Maximum level". The chain's own "Maximum level" stays.

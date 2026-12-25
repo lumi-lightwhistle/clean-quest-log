@@ -29,7 +29,7 @@ local function place(f)
 	ns.Place(F.listHead, f, LH.x, H.y, LH.w, H.cap + H.line)
 	ns.PlaceBarArt(F.listHead, LH.x, LH.w, H.cap)
 	ns.PlaceBox(F.footer, f, L.foot)
-	F.footer:SetShown(ns.Setting("xpShow")) -- the XP bar off: no footer (its seam: ns.PlaceSeams)
+	F.footer:SetShown(L.foot.on) -- no XP bar: no footer (its seam: ns.PlaceSeams)
 	ns.PlaceBox(F.pageStrip, f, L.strip)
 	for _, key in ipairs({ "abandon", "track", "share", "stepBack" }) do
 		ns.PlaceBox(F[key], f, L.buttons[key])

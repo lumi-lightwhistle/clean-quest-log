@@ -111,7 +111,7 @@ ns.C = {
 	tipRule = hex("46423c"),
 	-- The XP bar (14 Dec 2026, the user's picks "Rested & ice" with a lime level-up): channel; earned (the rested blue)
 	-- and ready (ice) on xp_bar, the ready part lime when turning it in would level you; the glass top light (white, ADD;
-	-- fading to nothing); the hairline dividers (dark, then light, a screen pixel each); the cap's text.
+	-- fading to nothing); the hairline dividers (dark, then light, a screen pixel each).
 	xpfChannel = hex("0b0806"),
 	xpfEarned = hex("1f4fbf"),
 	xpfIce = hex("3fc0e8"),
@@ -119,7 +119,6 @@ ns.C = {
 	xpfGlass = { 1, 1, 1, 0.2 },
 	xpfLineDark = { 8 / 255, 5 / 255, 3 / 255, 0.55 },
 	xpfLineLight = { 1, 236 / 255, 190 / 255, 0.07 },
-	xpfMax = hex("e4ded2"),
 	-- Tooltip swatches and mini bar parts, RGB bytes (the bar's colours).
 	xpfTip = { cur = { 31, 79, 191 }, ready = { 63, 192, 232 }, green = { 168, 240, 122 }, track = { 20, 17, 14 } },
 	xpfTipHi = { 1, 1, 1, 0.07 },

@@ -144,10 +144,10 @@ local L = {
 	-- per level, `step` apart (the user's "Same spacing": fewer show when the window is narrow); post: the bar's lines in screen pixels (`unit`: a pixel when the screen is unknown):
 	-- the dividers (D4, 14 Dec): `div` wide, from `up` over the bar (the seam's bronze) to `down` under it (the lip's).
 	-- feather: the join between earned and ready, screen pixels (the user's pick, 14 Dec); glass: the top light, `y`
-	-- screen pixels under the fill's top, `h` high; stone: the level 60 tile; font: the centre text (hover only); tip:
+	-- screen pixels under the fill's top, `h` high; font: the centre text (hover only); tip:
 	-- tooltip mini bar (`bar` px at least) and rule, swatch, indent, `back`'s inset.
 	xpf = { segs = 20, tuck = 3, unit = 1 / 1.8,
-		feather = 24, glass = { y = 1, h = 4 }, stone = 640, font = TY.small,
+		feather = 24, glass = { y = 1, h = 4 }, font = TY.small,
 		tip = { bar = 180, barH = 6, swatch = 9, indent = 4, back = 3 } },
 
 	-- Buttons: the bar's thirds, edge to edge (round 39, "One bar", 21 Dec 2026), and one as wide as all three with a step of the

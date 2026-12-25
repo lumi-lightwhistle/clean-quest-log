@@ -66,7 +66,7 @@ local function place(Y, px)
 end
 
 -- The fill's layers on root, bottom up: channel, earned, ready, the join (the ready part fading in over the earned),
--- the glass top light (ADD), the level 60 stone.
+-- the glass top light (ADD).
 local function buildFill(Y, root)
 	Y.channel = tex(root, "BACKGROUND", 0)
 	Y.channel:SetColorTexture(C.xpfChannel[1], C.xpfChannel[2], C.xpfChannel[3], 1)
@@ -82,7 +82,6 @@ local function buildFill(Y, root)
 	Y.glass:SetBlendMode("ADD")
 	local g = C.xpfGlass
 	grad(Y.glass, "VERTICAL", { g[1], g[2], g[3], 0 }, g)
-	Y.stone = tex(root, "ARTWORK", 3)
 end
 
 -- Over the fill on top: the dividers (a dark and a light screen pixel each) and the centre text (outlined).
@@ -148,17 +147,10 @@ end
 ----------------------------------------
 -- Rendering: every part set or hidden when an input changed (lean-down SP3, L4), else nothing
 ----------------------------------------
-local function code(c)
-	return ("|cff%02x%02x%02x"):format(math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5),
-		math.floor(c[3] * 255 + 0.5))
-end
-
-local CENTRE = { white = C.white, max = C.xpfMax }
-
 -- Everything a draw reads that can change: the player, the ready quests, the fill box, the pixel, the scale, the hover (the rest of L.xpf, the colours and textures are fixed at load).
 local function drawKey(M, P, px)
 	local p = M.player
-	return table.concat({ p.level, p.xp, p.max, tostring(p.atMax), M.readyXP, M.readyN, P.x, P.y, P.w, P.h, px, L.k,
+	return table.concat({ p.level, p.xp, p.max, M.readyXP, M.readyN, P.x, P.y, P.w, P.h, px, L.k,
 		tostring(F.xpf.hover or false) }, ":")
 end
 
@@ -182,7 +174,6 @@ function ns.RenderXPF()
 	Y.ready:Hide()
 	Y.join:Hide()
 	Y.glass:Hide()
-	Y.stone:Hide()
 	Y.readyHit:Hide()
 	Y.readyW = 0
 	-- The parts at either end of the bar run `tuck` on under the window's border (the bar's own ends are the border's)
@@ -191,52 +182,47 @@ function ns.RenderXPF()
 		local x1 = x + w >= bw - 0.01 and w + k or w
 		return x <= 0.01 and -k or x, x <= 0.01 and x1 + k or x1
 	end
-	if not o.capped then
-		local j = o.join
-		local c = o.levelUp and C.xpfGreen or C.xpfIce -- lime only when turning them in would level you
-		-- The earned part runs on under the join; the ready part starts where the join is whole
-		local ce = j and j.x1 or o.c
-		if ce > 0 then
-			local x, w = out(0, ce)
-			inFill(Y.earned, x, 0, w, P.h)
-		end
-		if o.r - o.c > 0 then
-			local r0 = j and j.x1 or o.c
-			Y.readyW = o.r - o.c
-			Y.ready:SetVertexColor(c[1], c[2], c[3], 1)
-			local x, w = out(r0, o.r - r0)
-			inFill(Y.ready, x, 0, w, P.h)
-			inFill(Y.readyHit, o.c, 0, o.r - o.c, P.h)
-		end
-		if j then
-			grad(Y.join, "HORIZONTAL", { c[1], c[2], c[3], 0 }, { c[1], c[2], c[3], 1 })
-			inFill(Y.join, j.x0, 0, j.x1 - j.x0, P.h)
-		end
-		local e = math.max(o.c, o.r)
-		if e > 0 then
-			local G = X.glass
-			local x, w = out(0, e)
-			inFill(Y.glass, x, G.y * px, w, G.h * px)
-		end
-	else
-		Y.stone:SetTexture(DIR .. "xp_stone60", "REPEAT", "CLAMP") -- (not before: most never see it)
-		Y.stone:SetTexCoord(0, (bw + 2 * k) / L.xpf.stone, 0, 1)
-		inFill(Y.stone, -k, 0, bw + 2 * k, P.h)
+	local j = o.join
+	local c = o.levelUp and C.xpfGreen or C.xpfIce -- lime only when turning them in would level you
+	-- The earned part runs on under the join; the ready part starts where the join is whole
+	local ce = j and j.x1 or o.c
+	if ce > 0 then
+		local x, w = out(0, ce)
+		inFill(Y.earned, x, 0, w, P.h)
 	end
-	local s = {}
-	for i, part in ipairs(Logic.XPCentre(M.player, o)) do
-		s[i] = code(CENTRE[part[2]]) .. part[1] .. "|r"
+	if o.r - o.c > 0 then
+		local r0 = j and j.x1 or o.c
+		Y.readyW = o.r - o.c
+		Y.ready:SetVertexColor(c[1], c[2], c[3], 1)
+		local x, w = out(r0, o.r - r0)
+		inFill(Y.ready, x, 0, w, P.h)
+		inFill(Y.readyHit, o.c, 0, o.r - o.c, P.h)
 	end
-	Y.text:SetText(table.concat(s))
+	if j then
+		grad(Y.join, "HORIZONTAL", { c[1], c[2], c[3], 0 }, { c[1], c[2], c[3], 1 })
+		inFill(Y.join, j.x0, 0, j.x1 - j.x0, P.h)
+	end
+	local e = math.max(o.c, o.r)
+	if e > 0 then
+		local G = X.glass
+		local x, w = out(0, e)
+		inFill(Y.glass, x, G.y * px, w, G.h * px)
+	end
+	Y.text:SetText(Logic.XPCentre(M.player))
 	showText(Y)
 	Y.drawn = key
 end
 
 ----------------------------------------
--- The entry point
+-- The entry points
 ----------------------------------------
+-- Whether there is a bar: switched on, and a next level to fill it for (the user, 25 Dec 2026).
+function ns.WantsXPBar()
+	return ns.Setting("xpShow") and not ns.Snapshot.AtMax()
+end
+
 function ns.RenderXP()
-	if not ns.M or not ns.Setting("xpShow") then -- the XP bar off: its footer is hidden (UI/Frame/Relayout.lua)
+	if not ns.M or not L.foot.on or ns.Snapshot.AtMax() then -- no bar: its footer is hidden (UI/Frame/Relayout.lua), or about to be
 		return
 	end
 	if not F.xpf then

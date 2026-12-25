@@ -23,6 +23,10 @@ local function questie()
 end
 ns.NO_QUESTIE = "This needs Questie, a separate add-on"
 
+local function levelling()
+	return not ns.Snapshot.AtMax()
+end
+
 -- "Simple" bars have no picture: how strong it is is faint then, and says so.
 local function pictured()
 	return ns.KeptSetting("texHeads") ~= "line"
@@ -37,8 +41,11 @@ ns.SETTINGS = {
 		label = "Quest list side", note = "Which side of the map your quests are on. Quest chains move with it" },
 	scale = { min = 80, max = 120, step = 5, default = 100, show = percent, redraw = "ApplyScale",
 		label = "Window size", note = "How big this window is" },
-	-- Off, the window closes up under the panes.
-	xpShow = { bool = true, redraw = "ApplyMode", over = "lists",
+	-- Off, the window closes up under the panes. At the highest level there is no bar (ns.WantsXPBar) and the switch is off and faint; what is
+	-- saved stays, as it is for every character.
+	xpShow = { bool = true, redraw = "ApplyMode", over = "lists", gate = levelling, get = function()
+		return ns.KeptSetting("xpShow") and levelling()
+	end, needs = "You are at the highest level,\nso there is no XP to show",
 		label = "XP bar", note = "Shows how close you are to your next level, at the bottom of this window" },
 	soundWindow = { bool = true, label = "Open and close", note = "When you open or close this window" },
 	soundFocus = { bool = true, redraw = "StopSwapMotion",

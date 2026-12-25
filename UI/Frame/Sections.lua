@@ -128,5 +128,5 @@ function ns.PlaceSeams()
 	-- The footer's seam runs `tuck` on under the window's border each side, which draws over it (ns.ApplyLevels)
 	local k = L.xpf.tuck
 	ns.Place(parts[2], ns.frame, S.xl - k, S.bot, S.xr - S.xl + 2 * k, w)
-	parts[2]:SetShown(ns.Setting("xpShow"))
+	parts[2]:SetShown(L.foot.on)
 end

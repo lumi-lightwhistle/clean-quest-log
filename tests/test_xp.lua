@@ -33,12 +33,6 @@ T.test("XP bar: the mock's presets (bar5), earned + ready only", function()
 			T.eq(o[gone], nil, name .. ": no " .. gone .. " (the selected quest is not on the bar)")
 		end
 	end
-	local cap = Logic.XPBar({ level = 60, xp = 0, max = 0, atMax = true }, R22, 4, BW, RAD, FW)
-	T.eq(cap.capped, true, "Level 60")
-	T.eq(cap.join, nil, "no join at the cap")
-	T.same(Logic.XPCentre({ level = 60, xp = 0, max = 0 }, cap), { { "Maximum level", "max" } })
-	T.eq(#Logic.XPTip5({ level = 60, xp = 0, max = 0 }, cap, {}, "ready"), 1, "the cap's tooltip: the level only")
-	T.eq(Logic.XPBar({ level = 5, xp = 10, max = 0 }, 0, 0, BW, RAD, FW).capped, true, "max XP 0: capped")
 end)
 
 T.test("XP bar: the feather join, centred on the earned part's end, 24 px, clamped to 1.4 x the shorter part", function()
@@ -139,12 +133,7 @@ T.catches("levelUp = CUR + R >=", "levelUp = CUR + R >")
 
 T.test("XP bar: centre text, just the numbers", function()
 	local Logic = T.Load().Logic
-	local p = { level = 22, xp = 22600, max = 27300 }
-	T.same(Logic.XPCentre(p, Logic.XPBar(p, R22, 4, BW, RAD, FW)), { { "22,600 / 27,300", "white" } })
-	p = { level = 22, xp = 24000, max = 27300 }
-	T.same(Logic.XPCentre(p, Logic.XPBar(p, R22, 4, BW, RAD, FW)), { { "24,000 / 27,300", "white" } }, "levelling too")
-	p = { level = 22, xp = 5992, max = 27300 }
-	T.same(Logic.XPCentre(p, Logic.XPBar(p, 0, 0, BW, RAD, FW)), { { "5,992 / 27,300", "white" } }, "nothing ready")
+	T.eq(Logic.XPCentre({ level = 22, xp = 22600, max = 27300 }), "22,600 / 27,300")
 end)
 
 T.test("the log shut with the pointer on the XP bar: its tooltip, its text and what follows the pointer go, told or not", function()

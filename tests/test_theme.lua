@@ -113,13 +113,13 @@ end)
 -- the bar's channel a unit short: the plateless footer shows through
 T.catches("P.y, bw + 2 * k, P.h", "P.y, bw + 2 * k, P.h - 1")
 -- the footer shown with the XP bar off
-T.catches('footer:SetShown(ns.Setting("xpShow")', "footer:Show(")
+T.catches("F.footer:SetShown(L.foot.on)", "F.footer:Show()")
 -- a plate drawn under the XP bar again (never seen)
 T.catches("foot:EnableMouse(true)\n", 'foot:EnableMouse(true)\n\tfoot:CreateTexture(nil, "BACKGROUND")\n')
 
 T.test("the pictures the bar names exist and are powers of two", function()
 	local names = {}
-	for _, n in ipairs({ "xp_stone60", "xp_bar" }) do
+	for _, n in ipairs({ "xp_bar" }) do
 		names[n] = true
 	end
 	local function pow2(n)
@@ -145,7 +145,7 @@ T.test("the bar: fills from the model, the feather join, the glass light, the hi
 	local Y, P = ns.F.xpf, ns.Layout.foot
 	local o = Y.d
 	local BAR = ns.MEDIA .. "Themes\\default\\xp_bar"
-	T.ok(o and not o.capped, "drawn from the model")
+	T.ok(o, "drawn from the model")
 	T.ok(o.r > o.c and o.c > 0, "the mock log: earned and ready XP")
 	local fl, ft = rect(ns.frame)
 	local u = ns.U(1)
@@ -232,7 +232,7 @@ T.test("the bar: fills from the model, the feather join, the glass light, the hi
 	at(Y.readyHit:GetLeft() - ns.U(5))
 	T.eq(kind(), "cur", "over the earned part: earned")
 	-- R4: the centre text only while the pointer is on the bar, with no plate (the user, 12 Dec); just the numbers
-	T.eq(Y.text:GetText(), "|cffffffff7,802 / 187,900|r", "centre text: the numbers alone")
+	T.eq(Y.text:GetText(), "7,802 / 187,900", "centre text: the numbers alone")
 	T.ok(Y.text:IsShown(), "on the bar: the text")
 	T.eq(Y.plate, nil, "no plate under it")
 	WOW.RunScript(Y.hit, "OnLeave")
