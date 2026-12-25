@@ -111,9 +111,7 @@ T.test("what a setting changes stays bright, the rest of the list and the chain 
 		end },
 		{ "Quest names", 1, function(r)
 			return r.kind == "quest" and ns.QuestKind(r.q) == "deadly"
-		end, function(r)
-			return ns.QuestKind(r) == "deadly"
-		end },
+		end, none },
 		{ "Theme colours", 1, none, none, "pageStrip" },
 		{ "Theme colours", 4, none, none, "page" },
 	}) do

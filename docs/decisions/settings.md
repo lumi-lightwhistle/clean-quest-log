@@ -41,7 +41,8 @@ instead, and the group over them is General, so that Window isn't said twice.
 - **Undo** goes back step by step until logout. **Reset** asks: This page, Everything, Cancel; grey while nothing differs.
 - What needs Questie is greyed under a line that says so.
 - **Gone, with the user's yes:** Edit mode, whole (its colours are Theme colours, its zone switch Gold zone name); Save colours and its question; the chain
-  steps' three colours; "Which zone" under a step, which repeated the heading over it. The old text: the archive.
+  steps' three colours; "Which zone" under a step, which repeated the heading over it. The old text: the archive. (The steps are green, gold and off-white again,
+  as the theme has them, with no setting: `colours.md`.)
 - **Still true from before:** nothing here that the log has a control for (sorting, the pin, Auto-open chains); no lines or arms from a control to the log;
   settings move aside, never the thing shown.
 - The reviewers' leftover wishes, not built: a hint for colour-blind players, fewer fine sliders.

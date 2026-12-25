@@ -1,5 +1,5 @@
 -- Clean Quest Log: a quest's colours (24 Dec 2026, docs/decisions/colours.md): its level and its title, by its kind, how hard it is for
--- you or complete (Core/QuestKinds.lua): the set's (C.names) or the player's own for that kind (C.kinds). The list's rows, the chain's,
+-- you or complete (Core/QuestKinds.lua): the set's (C.names) or the player's own for that kind (C.kinds). The list's rows and
 -- the settings' samples.
 local _, ns = ...
 local C = ns.C
@@ -46,7 +46,7 @@ local function raw(q)
 	return byLevel(q.level)
 end
 
--- (kind: an example says its own, whatever the player's level leaves room for: UI/List/ListSample.lua, Data/ExampleChain.lua.)
+-- (kind: an example says its own, whatever the player's level leaves room for: UI/List/ListSample.lua.)
 local function kindOf(q)
 	if q.ready or q.kind then
 		return q.ready and "ready" or q.kind

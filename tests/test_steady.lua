@@ -114,7 +114,6 @@ T.test("a colour pointed at, another, then none: every word goes straight to its
 	local ns, p = open("Quest names")
 	p.lines[4].head:Click()
 	WOW.Advance(1)
-	T.ok(ns.DrawerIsOpen(), "fixture: the chain is there")
 	local list = p.lines[4].rows[1].list
 	point(list[1])
 	WOW.Advance(1) -- its line's dark is there
@@ -127,6 +126,7 @@ T.test("a colour pointed at, another, then none: every word goes straight to its
 	p.lines[2].head:Click()
 	point(p.lines[2].rows[1].list[1])
 	WOW.Advance(1)
+	T.ok(ns.DrawerIsOpen(), "fixture: the chain is there")
 	steady(ns, "a colour of the theme's", function()
 		point(p.lines[2].rows[1].list[7])
 	end)

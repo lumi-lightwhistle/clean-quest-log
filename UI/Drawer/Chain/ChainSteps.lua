@@ -140,16 +140,11 @@ function K.PlacePlan(p, passing)
 end
 
 -- Where its parts are, said to who draws over them (UI/Options/OptionsDark.lua): put(frame [, last, box]) for each on show: its places
--- ("zones"), the one your step is in with all its steps ("yours"), its steps ("quests"; what: of one kind, Logic.QUEST_KINDS).
-function ns.ChainParts(name, put, what)
-	for _, b in ipairs(name ~= "quests" and F.chainHeads or {}) do
+-- ("zones"), or the one your step is in with all its steps ("yours").
+function ns.ChainParts(name, put)
+	for _, b in ipairs(F.chainHeads or {}) do
 		if b:IsVisible() and (name == "zones" or b.state == "cur") then
 			put(b, nil, name == "yours" and { 0, 0, b.w, b.tall } or nil)
-		end
-	end
-	for _, row in ipairs(name == "quests" and F.chainRows or {}) do
-		if row:IsVisible() and row.data and (not what or ns.QuestKind(row.data) == what) then
-			put(row)
 		end
 	end
 end

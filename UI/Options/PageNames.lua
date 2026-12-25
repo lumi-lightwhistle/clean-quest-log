@@ -1,5 +1,5 @@
--- Clean Quest Log: Settings > Quest names (round 82, 25 Dec 2026, docs/decisions/settings.md): the colours of the quests in the list and in the
--- chains, whichever theme is worn. Five sets, each a little list in its colours; under them what each colour means, the six kinds of
+-- Clean Quest Log: Settings > Quest names (round 82, 25 Dec 2026, docs/decisions/settings.md): the colours of the quests in the list,
+-- whichever theme is worn (a chain's steps have their own: UI/Drawer/Chain/ChainRows.lua). Five sets, each a little list in its colours; under them what each colour means, the six kinds of
 -- quest, each a click away from colours of its own for its number and its name (Swatches.lua). A set picked lets those go.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
@@ -83,7 +83,7 @@ end
 
 function K.NamesPage(p)
 	local first = K.Title(p, "Quest names", levelOf(Logic.QUEST_KINDS[1])
-		.. " is the quest's level. The colour is how hard it is.\nYour quest list and quest chains use the same colours.")[1]
+		.. " is the quest's level. The colour is how hard it is.\nThese colours are for your quest list.")[1]
 	K.Live(p, "Level", function() -- (a level more, meanwhile)
 		first:SetText(levelOf(Logic.QUEST_KINDS[1]) .. " is the quest's level. The colour is how hard it is.")
 	end)

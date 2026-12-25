@@ -1,5 +1,5 @@
 -- Clean Quest Log: the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): a step's
--- "[60] Name", edge to edge, yours with what to do under it, from the level on (round 73),
+-- "[60] Name", edge to edge, yours in the gold of its piece of the line with what to do under it, from the level on (round 73),
 -- on one line, cut short (round 59: the page has it whole); the step on the page (S.panel.pick) is lit between two thin lines; a row under the pointer
 -- lights up. A click shows the step on the page (ns.PickStep). Settings: which rows have the second line.
 -- The bars beside them: ChainBar.lua.
@@ -20,14 +20,13 @@ local function stateOf(r)
 	return STATE[r.state] or "ahead"
 end
 
--- "[60] Name" in the quest's own colours (Core/QuestColors.lua; the user, 25 Dec 2026: "everywhere there are quest names"), a finished step's
--- darker, a later one's a little, the level quieter; both brighter under the pointer and on the step shown on the page: yours paler.
+-- "[60] Name" in the chain's own colours, whatever the quest names wear in the list (the user, 25 Dec 2026, docs/decisions/colours.md): green
+-- finished, gold yours, off-white to come, the level quieter; both brighter under the pointer and on the step shown on the page: yours, a
+-- gold as bright as it goes, paler.
 local function words(row)
-	local R, r, k = L.chainRow, row.data, (row.over or row.picked) and L.chainRow.lit or 1
+	local r, k = row.data, (row.over or row.picked) and L.chainRow.lit or 1
 	local s = stateOf(r)
-	local dim, deep = R.dim[s] or 1, R.level
-	local r1, g1, b1, no = ns.QuestInk(s == "current" and ns.M and ns.M.byId[r.id] or r)
-	local name, level = { r1 * dim, g1 * dim, b1 * dim }, { no[1] * dim * deep, no[2] * dim * deep, no[3] * dim * deep }
+	local name, level = C.rowTitle[s], C.rowLevel[s]
 	local c = s == "current" and Logic.Between(name, C.white, k - 1) or K.Lit(name, k)
 	ns.Ink(row.title, c)
 	return Logic.StepTitle(r, K.Code(K.Lit(level, k)))

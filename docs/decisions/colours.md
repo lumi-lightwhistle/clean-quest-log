@@ -21,14 +21,19 @@ round (quest chain, quest page, list and header, map highlight) are later sessio
 
 ## The quests' colours: one choice, for every theme (round 82, 25 Dec 2026; how it looks: `settings.md`)
 The user: "whenever we change themes, themes should not by default change the color scheme of quests"; "whenever we change the color scheme of quests,
-that will update for everywhere there are quest names, such as the quest list page and the quest chain page"; Full colour "should be the default".
+that will update for everywhere there are quest names"; Full colour "should be the default". For the quest list alone since later that day (next section).
 - **Six kinds** (`Core/QuestKinds.lua`), each with a colour for its number and one for its name: very hard (5 or more levels above you), hard (3 or 4),
   at your level (within 2), easy (3 or more below), very easy (far below), ready to hand in. The game's own difficulty rule says which.
 - **Five sets**: Full colour (first), Soft colour, White names, Gold names (these two colour the number alone) and Colour-blind, new. A set picked
   takes the place of colours picked by hand; Undo brings them back.
-- **The same in a chain**: a step wears its quest's colour; steps behind you are dimmer (0.74), later ones a little (0.86). The three step colours of
-  round 80 are gone. The bar beside the steps keeps its green, gold and empty.
 - An older save keeps the quest colours of the theme it wears, once, for all themes (`ns.GatherLook`).
+
+## A chain's steps have colours of their own (25 Dec 2026, after round 82)
+The user: "I've accidentally made a change there that I shouldn't have ... it's meant to be like green for ... your completed quests, and it's then the
+yellow ... for your current quest, and then the future quests which haven't done are the kind of like an off-white."
+- So as before round 82: finished `4aa04e`, yours `ffd128` (the gold of its piece of the line), to come `b0a795`, the level quieter (`C.rowTitle`,
+  `C.rowLevel`); each theme has its shade of them. How hard a quest is doesn't show in a chain.
+- Settings > Quest names is for the list, says so, and shows the list alone. No setting for the three colours.
 
 ## A finished step is green in every look (round 69, 23 Dec 2026)
 - The user: "I was accidentally wondering why all of my step segments looked the same, and the past ones weren't green or any

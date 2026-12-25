@@ -30,12 +30,6 @@ local function rgb(fs)
 	return { r, g, b }
 end
 
--- What a step's name wears: its quest's own colour as much of it as the state leaves; kind: ready, else a level 60 one.
-local function worn(ns, state, kind)
-	local c, k = kind and ns.KindsNow()[kind][2] or { ns.QuestRGB(60) }, ({ done = 0.74, ahead = 0.86 })[state] or 1
-	return { c[1] * k, c[2] * k, c[3] * k }
-end
-
 local function sameRGB(got, want, what)
 	for i = 1, 3 do
 		T.near(got[i], want[i], 1e-6, what)
@@ -112,12 +106,9 @@ T.test("the panel as drawn in the approved picture: Quest chain | Rewards, place
 		T.eq((row.title:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")), w[3])
 		T.eq(row.sub:IsShown(), w[4] == true, "row " .. k .. ": a second line until it is done")
 		T.near(px(ns, row.title).x, 45, 0.01)
-		local ink = worn(ns, k < 3 and "done" or k == 3 and "current" or "ahead", k == 3 and "ready" or nil)
-		sameRGB(rgb(row.title), ink, "row " .. k .. "'s title: as the quest is in the list, a finished one darker, a later one a little")
-		for i, v in ipairs(ink) do
-			ink[i] = v * 0.8
-		end
-		T.eq(row.title:GetText():sub(1, 10), ns.DrawerKit.Code(ink), "its level quieter")
+		local state = k < 3 and "done" or k == 3 and "current" or "ahead"
+		sameRGB(rgb(row.title), C.rowTitle[state], "row " .. k .. "'s title")
+		T.eq(row.title:GetText():sub(1, 10), ns.DrawerKit.Code(C.rowLevel[state]), "its level quieter")
 		local _, size = row.title:GetFont()
 		T.eq(size, ns.Type.body, "every step a size over its second line, yours too (the user, 23 Dec 2026: \"A\")")
 		T.eq(select(2, row.sub:GetFont()), ns.Type.small)
@@ -125,12 +116,11 @@ T.test("the panel as drawn in the approved picture: Quest chain | Rewards, place
 	T.eq(list[3].sub:GetText(), "Ready to turn in", "your step, its goals met")
 	sameRGB(rgb(list[3].sub), C.done, "in the turn-in green")
 	T.near(px(ns, F.drawer).h, 407 + 53 + 10 + 60, 0.1, "the panel as tall as its content, with its foot")
-	sameRGB(rgb(heads[2].name), C.chainYou, "your step's place in the gold of its piece of the line")
+	sameRGB(rgb(list[3].title), C.chainYou, "yours in the gold of its piece of the line")
+	sameRGB(rgb(heads[2].name), C.chainYou, "and so is its place's name")
 end)
--- a finished step as bright as one to do
-T.catches("dim = { done = 0.74, ahead", "dim = { ahead")
--- your step, its goals met, not green as in the list
-T.catches('s == "current" and ns.M and ns.M.byId[r.id] or r)', "r)")
+-- your step's name white again, with no light behind it
+T.catches('current = hex("ffd128")', "current = { 1, 1, 1 }")
 -- more air under a place's name than over it
 T.catches("mid = px(23), after", "mid = px(17), after")
 -- the steps' names as small as what is under them
@@ -189,29 +179,60 @@ T.test("one light under the pointer, edge to edge, gone with it; the step on the
 		T.eq(look(row), "- 0", "row " .. k .. " at rest")
 	end
 	local paler = {} -- yours: a gold as bright as it goes, towards white
-	for i, v in ipairs(worn(ns, "current", "ready")) do
+	for i, v in ipairs(C.rowTitle.current) do
 		paler[i] = v + (1 - v) * (R.lit - 1)
 	end
 	for _, k in ipairs({ 1, 3, 4 }) do -- yours too
 		WOW.RunScript(list[k], "OnEnter")
 		T.eq(look(list[k]), R.hot .. " 0", "row " .. k .. " under the pointer")
 		T.near(px(ns, list[k].light).w, px(ns, list[k]).w, 0.01, "all of it")
-		sameRGB(rgb(list[k].title), k == 3 and paler or lit(worn(ns, k == 1 and "done" or "ahead")), "its words light up")
+		sameRGB(rgb(list[k].title), k == 3 and paler or lit(C.rowTitle[k == 1 and "done" or "ahead"]), "its words light up")
 		WOW.RunScript(list[k], "OnLeave")
 		T.eq(look(list[k]), "- 0")
-		sameRGB(rgb(list[k].title), worn(ns, k == 1 and "done" or k == 3 and "current" or "ahead", k == 3 and "ready" or nil), "and go back")
+		sameRGB(rgb(list[k].title), C.rowTitle[k == 1 and "done" or k == 3 and "current" or "ahead"], "and go back")
 	end
 	list[5]:Click()
 	WOW.Advance(1)
 	list = rows(ns)
 	T.eq(look(list[5]), R.pick .. " 2", "the step on the page")
 	T.eq(look(list[3]), "- 0", "yours as it is: the line marks it")
-	sameRGB(rgb(list[5].title), lit(worn(ns, "ahead")), "the picked title")
+	sameRGB(rgb(list[5].title), lit(C.rowTitle.ahead), "the picked title")
 	list[5]:Click()
 	T.eq(look(rows(ns)[5]), "- 0", "let go")
 end)
 -- your step does not light under the pointer
 T.catches("row.over or row.picked or false", '(row.over or row.picked) and row.data.state ~= "current"')
+
+T.test("a step is green once finished, gold while it is yours, off-white to come, whatever the quest names wear (the user, 25 Dec 2026)", function()
+	local ns = open(6184)
+	local function inks()
+		local out = {}
+		for k, row in ipairs(rows(ns)) do
+			out[k] = ("%.3f %.3f %.3f "):format(row.title:GetTextColor()) .. row.title:GetText():sub(1, 10)
+		end
+		return table.concat(out, ", ")
+	end
+	local list = rows(ns)
+	local green, gold, grey = rgb(list[1].title), rgb(list[3].title), rgb(list[4].title)
+	T.ok(green[2] > green[1] + 0.2 and green[2] > green[3] + 0.2, "finished: green")
+	T.ok(gold[1] > 0.95 and gold[2] > 0.75 and gold[3] < 0.3, "yours: gold")
+	T.ok(math.min(unpack(grey)) > 0.5 and math.max(unpack(grey)) - math.min(unpack(grey)) < 0.15, "to come: off-white")
+	local was = inks()
+	for _, c in ipairs(ns.Logic.QUEST_NAMES) do
+		ns.SetColor("names", c[1])
+		WOW.Advance(1)
+		T.eq(inks(), was, c[2])
+	end
+	for _, k in ipairs(ns.Logic.QUEST_KINDS) do
+		ns.SetColor(k.title, "6aa9ee")
+		ns.SetColor(k.no, "6aa9ee")
+	end
+	WOW.Advance(1)
+	T.eq(inks(), was, "the player's own for every kind")
+	T.eq(#ns.errors, 0)
+end)
+-- a step in its quest's colour
+T.catches("local name, level = C.rowTitle[s], C.rowLevel[s]", "local name, level = { ns.QuestTitleRGB(r) }, C.rowLevel[s]")
 
 -- The pieces of bar g: { top, foot } each, in the picture's pixels, from the top down (each art has 1 clear round
 -- it).

@@ -1447,42 +1447,42 @@ F.chainRows[1]/FontString1 layer=OVERLAY:0
 F.chainRows[1]/Texture1 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
 F.chainRows[1]/Texture2 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@^.TOPLEFT(0,0);TOPRIGHT@^.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
 F.chainRows[1]/Texture3 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@^.BOTTOMLEFT(0,0);BOTTOMRIGHT@^.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-F.chainRows[1]/FontString2 layer=OVERLAY:0 size=162x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cff964b25[60]|r The First and the Last" font="Fonts\\FRIZQT__.TTF",12,"" color=0.74,0.37,0.185,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.chainRows[1]/FontString2 layer=OVERLAY:0 size=162x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cff3a7a3e[60]|r The First and the Last" font="Fonts\\FRIZQT__.TTF",12,"" color=0.29,0.627,0.306,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[1]/FontString3 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[2] Button parent=F.drawerContent level=7 size=236x16.667 points=TOPLEFT@^.TOPLEFT(0,-38.889) fontstring=F.chainRows[2]/FontString1 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
 F.chainRows[2]/FontString1 layer=OVERLAY:0
 F.chainRows[2]/Texture1 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
 F.chainRows[2]/Texture2 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@^.TOPLEFT(0,0);TOPRIGHT@^.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
 F.chainRows[2]/Texture3 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@^.BOTTOMLEFT(0,0);BOTTOMRIGHT@^.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-F.chainRows[2]/FontString2 layer=OVERLAY:0 size=114x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cff964b25[60]|r Honor the Dead" font="Fonts\\FRIZQT__.TTF",12,"" color=0.74,0.37,0.185,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.chainRows[2]/FontString2 layer=OVERLAY:0 size=114x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cff3a7a3e[60]|r Honor the Dead" font="Fonts\\FRIZQT__.TTF",12,"" color=0.29,0.627,0.306,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[2]/FontString3 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[3] Button parent=F.drawerContent level=7 size=236x29.444 points=TOPLEFT@^.TOPLEFT(0,-82.222) fontstring=F.chainRows[3]/FontString1 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
 F.chainRows[3]/FontString1 layer=OVERLAY:0
 F.chainRows[3]/Texture1 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
 F.chainRows[3]/Texture2 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@^.TOPLEFT(0,0);TOPRIGHT@^.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
 F.chainRows[3]/Texture3 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@^.BOTTOMLEFT(0,0);BOTTOMRIGHT@^.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-F.chainRows[3]/FontString2 layer=OVERLAY:0 size=126x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cff14cc14[60]|r Flint Shadowmore" font="Fonts\\FRIZQT__.TTF",12,"" color=0.102,1,0.102,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.chainRows[3]/FontString2 layer=OVERLAY:0 size=126x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cffb89803[60]|r Flint Shadowmore" font="Fonts\\FRIZQT__.TTF",12,"" color=1,0.82,0,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[3]/FontString3 layer=OVERLAY:0 size=199.889x- points=TOPLEFT@^.TOPLEFT(25,-16.176) text="Ready to turn in" font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.102,1,0.102,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[4] Button parent=F.drawerContent level=7 size=236x16.667 points=TOPLEFT@^.TOPLEFT(0,-111.667) fontstring=F.chainRows[4]/FontString1 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
 F.chainRows[4]/FontString1 layer=OVERLAY:0
 F.chainRows[4]/Texture1 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
 F.chainRows[4]/Texture2 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@^.TOPLEFT(0,0);TOPRIGHT@^.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
 F.chainRows[4]/Texture3 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@^.BOTTOMLEFT(0,0);BOTTOMRIGHT@^.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-F.chainRows[4]/FontString2 layer=OVERLAY:0 size=144x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cffaf572b[60]|r The Eastern Plagues" font="Fonts\\FRIZQT__.TTF",12,"" color=0.86,0.43,0.215,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.chainRows[4]/FontString2 layer=OVERLAY:0 size=144x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cff817d75[60]|r The Eastern Plagues" font="Fonts\\FRIZQT__.TTF",12,"" color=0.678,0.655,0.616,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[4]/FontString3 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[5] Button parent=F.drawerContent level=7 size=236x16.667 points=TOPLEFT@^.TOPLEFT(0,-155) fontstring=F.chainRows[5]/FontString1 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
 F.chainRows[5]/FontString1 layer=OVERLAY:0
 F.chainRows[5]/Texture1 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
 F.chainRows[5]/Texture2 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@^.TOPLEFT(0,0);TOPRIGHT@^.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
 F.chainRows[5]/Texture3 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@^.BOTTOMLEFT(0,0);BOTTOMRIGHT@^.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-F.chainRows[5]/FontString2 layer=OVERLAY:0 size=168x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cffaf572b[60]|r The Blightcaller Cometh" font="Fonts\\FRIZQT__.TTF",12,"" color=0.86,0.43,0.215,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.chainRows[5]/FontString2 layer=OVERLAY:0 size=168x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cff817d75[60]|r The Blightcaller Cometh" font="Fonts\\FRIZQT__.TTF",12,"" color=0.678,0.655,0.616,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[5]/FontString3 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[6] Button parent=F.drawerContent level=7 size=236x16.667 points=TOPLEFT@^.TOPLEFT(0,-171.667) fontstring=F.chainRows[6]/FontString1 RegisterForClicks("LeftButtonUp") scripts=OnClick,OnEnter,OnHide,OnLeave
 F.chainRows[6]/FontString1 layer=OVERLAY:0
 F.chainRows[6]/Texture1 hidden layer=BACKGROUND:0 points=BOTTOMRIGHT@^.BOTTOMRIGHT(0,0);TOPLEFT@^.TOPLEFT(0,0) colortex=0.961,0.894,0.765,0.1 texture="color"
 F.chainRows[6]/Texture2 hidden layer=BACKGROUND:1 size=-x0.556 points=TOPLEFT@^.TOPLEFT(0,0);TOPRIGHT@^.TOPRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
 F.chainRows[6]/Texture3 hidden layer=BACKGROUND:1 size=-x0.556 points=BOTTOMLEFT@^.BOTTOMLEFT(0,0);BOTTOMRIGHT@^.BOTTOMRIGHT(0,0) colortex=0.827,0.678,0.384,0.55 texture="color"
-F.chainRows[6]/FontString2 layer=OVERLAY:0 size=162x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cffaf572b[60]|r Order Must Be Restored" font="Fonts\\FRIZQT__.TTF",12,"" color=0.86,0.43,0.215,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
+F.chainRows[6]/FontString2 layer=OVERLAY:0 size=162x- points=LEFT@^.TOPLEFT(25,-8.693) text="|cff817d75[60]|r Order Must Be Restored" font="Fonts\\FRIZQT__.TTF",12,"" color=0.678,0.655,0.616,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainRows[6]/FontString3 hidden layer=OVERLAY:0 font="Fonts\\FRIZQT__.TTF",10.5,"" color=0.757,0.737,0.698,1 SetJustifyH("LEFT") SetJustifyV("TOP") SetMaxLines(1) SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)
 F.chainHeads[1] Frame parent=F.drawerContent level=6 size=236x18.889 points=TOPLEFT@^.TOPLEFT(0,0)
 F.chainHeads[1]/FontString1 layer=OVERLAY:0 size=98x- points=LEFT@^.TOPLEFT(11.111,-13.198) text="Stormwind City" font="Fonts\\FRIZQT__.TTF",14,"" color=0.58,0.565,0.533,1 SetJustifyH("LEFT") SetJustifyV("MIDDLE") SetShadowColor(0,0,0,1) SetShadowOffset(1,-1) SetWordWrap(false)

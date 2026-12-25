@@ -49,7 +49,7 @@ end)
 -- the example of a very easy quest is no such quest
 T.catches('key = "grey", up = -28', 'key = "grey", up = -5')
 
-T.test("the five sets: the game's colours, softer, white and gold names, ones a colour-blind player can tell apart; in the list as in a chain", function()
+T.test("the five sets: the game's colours, softer, white and gold names, ones a colour-blind player can tell apart", function()
 	local ns = T.Load()
 	local Logic = ns.Logic
 	local seen = {}

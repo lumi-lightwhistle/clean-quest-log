@@ -64,7 +64,7 @@ T.test("each page its own view: a list, a quest's page, its chain or not; shut, 
 	WOW.Advance(1)
 	local own = view(ns)
 	T.eq(own, "page 6184")
-	for _, c in ipairs({ { "Theme", "page 6184 chain" }, { "Theme colours", "page 6184 chain" }, { "Quest names", "list 6184 chain" },
+	for _, c in ipairs({ { "Theme", "page 6184 chain" }, { "Theme colours", "page 6184 chain" }, { "Quest names", "list 6184" },
 		{ "Background", "list 6184" }, { "Zone bars", "list 6184 chain" }, { "List size", "list 6184" }, { "Quest page", "page 6184" },
 		{ "Quest chain", "page 6184 chain" }, { "Map", "page 6184" }, { "Window", "list 6184" }, { "Sound", "list 6184" } }) do
 		page(ns, c[1])

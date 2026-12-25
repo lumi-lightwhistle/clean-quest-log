@@ -1,5 +1,5 @@
 -- Clean Quest Log: the kinds a quest's words are coloured by, pure (the user's ask, 24 Dec 2026, docs/decisions/colours.md): how hard it
--- is for you, or complete; and the sets of colours there are for them. One choice for every theme, in the list and in the chains (round 82,
+-- is for you, or complete; and the sets of colours there are for them. One choice for every theme, for the list (round 82,
 -- 25 Dec 2026): a set, over it the player's own for a kind's number and its name. What a quest wears: Core/QuestColors.lua. Picked in
 -- Settings > Quest names (UI/Options/PageNames.lua).
 local _, ns = ...

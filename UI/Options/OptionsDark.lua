@@ -58,12 +58,13 @@ function AREAS.map(put)
 end
 
 -- The list's own parts, and the chain's: each says where they are (UI/List/ListParts.lua, UI/Drawer/Chain/ChainSteps.lua). zones: the bars and
--- the places in the chain; yours: the place your step is in and your own zone at the top.
-for name, chain in pairs({ bars = false, marks = false, open = false, zones = "zones", yours = "yours", quests = "quests" }) do
+-- the places in the chain; yours: the place your step is in and your own zone at the top. (The chain's
+-- steps have colours of their own, not the quest names'.)
+for name, chain in pairs({ bars = false, marks = false, open = false, zones = "zones", yours = "yours", quests = false }) do
 	AREAS[name] = function(put, what)
 		ns.ListParts(name == "zones" and "bars" or name, put, what)
 		if chain then
-			ns.ChainParts(chain, put, what)
+			ns.ChainParts(chain, put)
 		end
 	end
 end

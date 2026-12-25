@@ -44,7 +44,7 @@ end
 ns.OPTION_PAGES = {
 	{ group = "Colours", name = "Theme", build = K.ThemePage, shows = "chain", look = "look" },
 	{ name = "Theme colours", build = K.ColoursPage, shows = "chain", look = "colours" },
-	{ name = "Quest names", build = K.NamesPage, shows = "quests", look = "quests" },
+	{ name = "Quest names", build = K.NamesPage, shows = "list", look = "quests" },
 	{ group = "Quest list", name = "Background", build = K.BackgroundPage, shows = "grounds",
 		fields = { "texList", "listLight", "openMapStrong", "openPicStrong" } },
 	{ name = "Zone bars", build = K.BarsPage, shows = "zones", fields = { "texHeads", "texHeadsStrong", "zoneHigh", "headMark", "headMarkAt" } },

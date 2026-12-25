@@ -178,17 +178,26 @@ T.test("scrolled, opened or read before all are drawn: never a place in sight th
 		WOW.NextFrame()
 	end
 	ns = open()
-	local steps = 0
-	ns.ChainParts("quests", function(row)
-		T.ok(row.data and row:IsVisible())
-		steps = steps + 1
-	end)
-	T.ok(steps > 5, "its steps said to the settings' dark: the ones drawn")
+	local function places()
+		local n = 0
+		ns.ChainParts("zones", function(head)
+			T.ok(head:IsVisible())
+			n = n + 1
+		end)
+		return n
+	end
+	WOW.Advance(1)
+	local all = places()
+	T.ok(all > 5, "its places said to the settings' dark")
+	ns.PickQuest(6184, nil, true)
+	WOW.Advance(1)
+	local few = places()
+	T.ok(few > 0 and few < all, "a shorter chain: only its own")
 end)
 -- scrolled to a place not drawn yet: a hole in the panel
 T.catches("K.DrawRest(off, off + K.ChainAreaH())\n\t\tend", "\n\t\tend")
--- a step not there any more said to be there
-T.catches("if row:IsVisible() and row.data and (not what or ns.QuestKind(row.data) == what) then", "if not what or row.data and ns.QuestKind(row.data) == what then")
+-- a place not there any more said to be there
+T.catches('if b:IsVisible() and (name == "zones"', 'if (name == "zones"')
 
 T.test("the same quest opened again: its chain's rows are kept, but not once anything on them changed", function()
 	local ns = open()
