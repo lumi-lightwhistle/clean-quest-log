@@ -117,16 +117,25 @@ function K.Says(r, words)
 	end
 end
 
--- widths: each part's, or one for all; a part grows for words that need more. right: its right edge (or, with `left`, where it
--- starts). Pointing at one shows it on the log, and the setting's note says what it means (the choice's third word). Held, it
--- can be slid along the words.
-function K.Choice(r, spec, right, mid, widths, h, left)
-	local G = O.seg
+-- spec.wide: each part's width, or one for all; a part grows for words that need more, and none said, all are as wide as the longest
+-- needs. Pointing at one shows it on the log, and the setting's note says what it means (the choice's third word). Held, it can be slid
+-- along the words.
+function K.Choice(r, spec, right, mid, h)
+	local G, widths = O.seg, spec.wide
 	h = h or G.h
 	local f = CreateFrame("Frame", nil, r)
 	local segs, wide = {}, 0
 	local mark = K.Free(K.Solid(f, "BORDER", OC.accent, 1))
 	local x, w, dn, draw
+	if not widths then
+		local t = K.Text(f, O.font.seg)
+		widths = 0
+		for _, opt in ipairs(spec.o) do
+			t:SetText(opt[2])
+			widths = max(widths, math.ceil(K.WordsW(t)) + 2 * G.pad)
+		end
+		t:Hide()
+	end
 	local function part(i, opt)
 		local b = CreateFrame("Button", nil, f)
 		b.value, b.text = opt[1], opt[2]
@@ -190,7 +199,7 @@ function K.Choice(r, spec, right, mid, widths, h, left)
 	for i, opt in ipairs(spec.o) do
 		part(i, opt)
 	end
-	K.Put(f, r, left and right or right - wide, mid - h / 2, wide, h)
+	K.Put(f, r, right - wide, mid - h / 2, wide, h)
 	K.Edge(f, WHITE, A.edge)
 	K.ReachOver(f, r, 0, mid - h / 2, wide, h)
 	for _, b in ipairs(segs) do
@@ -222,6 +231,19 @@ function K.Choice(r, spec, right, mid, widths, h, left)
 		draw()
 	end
 	return K.Add(f, spec)
+end
+
+----------------------------------------
+-- A setting's control, as what it saves is: words to pick from, a slider or a switch
+----------------------------------------
+-- S: its sizes there: seg (how high words are), track, value and gap (a slider's).
+function K.Control(r, spec, right, mid, S)
+	if spec.o then
+		return K.Choice(r, spec, right, mid, S.seg)
+	elseif spec.max then
+		return K.Slider(r, spec, right, mid, S.track, S.value, S.gap)
+	end
+	return K.Toggle(r, spec, right, mid)
 end
 
 ----------------------------------------
@@ -277,4 +299,36 @@ function K.Button(parent, text, x, y, w, h, main, size, a, click)
 	b:SetScript("OnClick", click)
 	K.PressIn(b, dn)
 	return b
+end
+
+-- Button b (words: its own) puts back what fn does, as one change, and asks first: "Click again to reset" until a second click,
+-- or a click elsewhere. lit: in the accent's colour meanwhile.
+function K.Resets(b, words, fn, lit)
+	local watch
+	local function ask(on)
+		b.asking = on
+		watch(on)
+		b.text:SetText(on and "Click again to reset" or words)
+		if lit then
+			b.Lit(on)
+		end
+	end
+	local function unask()
+		ask(false)
+	end
+	watch = ns.Elsewhere("settings", unask, b)
+	b:HookScript("OnHide", unask)
+	b:SetScript("OnClick", function(self)
+		if self.can == false then
+			return
+		end
+		ask(not self.asking)
+		if self.asking then
+			return
+		end
+		K.ShutWheel()
+		K.Kept()
+		K.Change({}, fn) -- (the log is drawn again by it)
+		K.Refresh()
+	end)
 end

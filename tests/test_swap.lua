@@ -11,7 +11,7 @@ local function open(db, sel, cdb)
 	cdb = cdb or {}
 	cdb.selected = sel or 6184
 	local ns = T.Load({ db = db, cdb = cdb })
-	ns.SetSortGroups("game") -- the made-up log's own order: which quest otherRow finds
+	ns.KeepSettings({ sortGroups = "game" }) -- the made-up log's own order: which quest otherRow finds
 	ns.Show()
 	return ns
 end
@@ -34,7 +34,7 @@ end
 local function box(ns, page)
 	local L = ns.Layout
 	local top = L.head.y + L.head.cap + L.head.line
-	return { x = L.mmBox.panelX, y = top, w = L.mm.panel, h = (page and L.strip.y or L.sec.bot) - top }
+	return { x = L.list.x, y = top, w = L.mm.panel, h = (page and L.strip.y or L.sec.bot) - top }
 end
 
 local function near(a, b, what)
@@ -128,6 +128,8 @@ T.test("swap: the list takes the whole box; a click puts the quest's page there 
 	T.eq(ns.S.sel, id, "the selection kept")
 	checkPasses(ns, "page")
 end)
+-- Swap's page short of the list's place instead of taking the whole box
+T.catches("put(L.page, x, top, w, h - S.h)", "put(L.page, x, top + 40, w, h - S.h - 40)")
 
 T.test("swap: OpenQuest and the row menu open the page; Esc shuts the whole window from the page", function()
 	local ns = open(nil)
@@ -160,7 +162,6 @@ T.test("swap: OpenQuest and the row menu open the page; Esc shuts the whole wind
 	items["Show on map"]()
 	T.eq(ns.S.sel, 6804)
 	T.eq(ns.SwapView(), "page")
-	MenuUtil = nil
 end)
 
 T.test("swap: a right-click on the quest's side goes Back; the map keeps Blizzard's; the Back tip says so", function()
@@ -238,17 +239,50 @@ T.test("swap: a right-click anywhere on the quest's side goes Back, its children
 	-- a strip button's press shows only for its own (left) button
 	ns.PickQuest(6184)
 	WOW.RunScript(F.abandon, "OnMouseDown", "RightButton")
-	T.ok(not F.abandon.pressed, "a right press doesn't press Abandon")
+	T.ok(not F.abandon.down, "a right press doesn't press Abandon")
 	WOW.RunScript(F.abandon, "OnMouseDown", "LeftButton")
-	T.eq(F.abandon.pressed, true)
+	T.eq(F.abandon.down, true)
 	WOW.RunScript(F.abandon, "OnMouseUp", "LeftButton")
 	WOW.RunScript(F.swapBack, "OnMouseDown", "RightButton")
-	T.eq(F.swapBack.pressed, true, "Back's press shows for both")
+	T.eq(F.swapBack.down, true, "Back's press shows for both")
 	WOW.RunScript(F.swapBack, "OnMouseUp", "RightButton")
 	-- the turn-in line's left click still shows the NPC (and stays on the page)
 	B.metaBtn:Click()
 	T.eq(ns.SwapView(), "page", "a left click on the turn-in line stays on the page")
 end)
+
+-- the right button presses a button it doesn't click
+T.catches('which == "LeftButton" or which == "RightButton" and b.right', "true")
+
+-- The add-on's buttons share one press (Core/Press.lua): a window shut by a key sends no release (seen on the stand-in).
+T.test("a button held down as its window shuts: up again when it opens, whichever kind it is", function()
+	local ns = open()
+	local F = ns.F
+	local function held(b, what)
+		WOW.RunScript(b, "OnEnter")
+		WOW.RunScript(b, "OnMouseDown", "MiddleButton")
+		T.eq(b.down, nil, what .. ": not by a button that doesn't click it")
+		WOW.RunScript(b, "OnMouseDown", "LeftButton")
+		T.ok(b.over and b.down, what .. ": over it and down")
+		ns.Hide()
+		T.eq(b.over or b.down, nil, what .. ": neither, once off the screen")
+		ns.Show()
+	end
+	held(F.fold, "a square of the header")
+	T.eq(F.fold.dark:IsShown() or F.fold.lit:IsShown(), false, "drawn so")
+	held(F.cog, "the title bar's")
+	T.ok(F.cog.up:IsShown() and not F.cog.sunk:IsShown(), "drawn so")
+	held(F.editSwitch, "the edit switch")
+	ns.PickQuest(6184)
+	local _, _, _, _, y = F.abandon.label:GetPoint(1)
+	held(F.abandon, "a red button")
+	ns.PickQuest(6184)
+	T.eq(select(5, F.abandon.label:GetPoint(1)), y, "its word where it was")
+	T.eq(F.abandon.hl:IsShown(), false, "not lit")
+	held(F.chainBar, "the chain's header")
+end)
+-- a button hidden while it is held stays pressed
+T.catches('\tb:HookScript("OnHide", b.Rest)\n', "")
 
 T.test("swap: Back shuts the chain's drawer (saved), by the button or a right-click, and so does shutting the window", function()
 	local ns = open({ autoChain = false }, 6184, { drawerWant = true })
@@ -325,13 +359,14 @@ T.test("swap: the hint after Back, 'or' and Blizzard's right-button mouse, their
 	T.eq(ns.F.swapOr, nil, "no 'or' without the mouse")
 	T.eq(ns.F.swapMouse, nil)
 	T.eq(ns.F.swapTip, nil, "no help tip without the mouse it points at")
-	WOW.missingAtlas["newplayertutorial-icon-mouse-rightbutton"] = nil
 end)
+-- the Back row's words above their middle
+T.catches("drop = L.mm.swap.drop", "drop = 0")
 
 -- The Back bar's tick box (the user's picks, 17 Dec 2026, docs/decisions/chain.md): "Auto-open chains", right-aligned
 -- on the fold button's right edge; the list's tick box (round 60); it flips the saved switch, which Options shares.
 T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a click flips the switch, saved", function()
-	T.eq(open(nil).AutoChain(), true, "on by default")
+	T.eq(open(nil).Setting("autoChain"), true, "on by default")
 	local ns = open({ autoChain = false })
 	local F, L = ns.F, ns.Layout
 	otherRow(ns):Click()
@@ -351,10 +386,10 @@ T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a clic
 	T.near(word.y + word.h / 2, r.y + r.h / 2 + L.mm.swap.drop, TOL, "its capitals on the box's middle")
 	T.near(rel(ns, a.box).y + rel(ns, a.box).h / 2, r.y + r.h / 2, TOL, "the box on the row's")
 	T.ok(r.x > rel(ns, F.swapMouse).x + 20, "clear of the hint")
-	T.eq(ns.AutoChain(), false, "turned off by hand: kept")
+	T.eq(ns.Setting("autoChain"), false, "turned off by hand: kept")
 	T.eq(a.check:IsShown(), false)
 	a:Click()
-	T.eq(ns.AutoChain(), true)
+	T.eq(ns.Setting("autoChain"), true)
 	T.eq(CleanQuestLogDB.autoChain, true, "saved")
 	T.ok(a.check:IsShown(), "ticked")
 	local cr, cg = a.label:GetTextColor()
@@ -366,13 +401,13 @@ T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a clic
 	WOW.RunScript(a, "OnLeave")
 	T.eq(a.box.glow:IsShown(), false)
 	a:Click()
-	T.eq(ns.AutoChain(), false)
+	T.eq(ns.Setting("autoChain"), false)
 	T.eq(a.check:IsShown(), false)
-	ns.SetAutoChain(true) -- Options: the box follows
+	ns.KeepSettings({ autoChain = true }) -- Options: the box follows
 	T.ok(a.check:IsShown(), "Options' switch ticks it too")
 	-- the list's side changed with the page open: Back and its bar go with the panel
 	local fromX = r.x
-	ns.SetMapSide(ns.MapSide() == "left" and "right" or "left")
+	ns.KeepSettings({ mapSide = ns.Setting("mapSide") == "left" and "right" or "left" })
 	r, b = rel(ns, a), rel(ns, back)
 	size, left = ns.ListHeadFold()
 	T.ok(math.abs(r.x - fromX) > 100, "moved with the panel")
@@ -385,8 +420,35 @@ T.test("swap: the Auto-open chains tick box, right-aligned on Back's row; a clic
 	T.eq(a:IsVisible(), false, "gone with Back")
 	ns = open({ autoChain = "yes" })
 	T.eq(CleanQuestLogDB.autoChain, nil, "an odd saved value dropped")
-	T.eq(ns.AutoChain(), true)
+	T.eq(ns.Setting("autoChain"), true)
 end)
+-- the Auto-open box dark under the pointer
+T.catches("glow:SetShown(a.hot or false", "glow:Hide(")
+
+-- Each sound asks its own switch (Core/Core.lua ns.Sound; before 24 Dec 2026 this box and the tip's x clicked with it off).
+T.test("the page's tick box and the help tip's x click as the list's box does: not with Clicks and page turns off", function()
+	local was, on, off = PlaySound, SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON, SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF
+	SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON, SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF = 856, 857
+	local function clicks(db)
+		local ns = open(db)
+		otherRow(ns):Click()
+		local heard = {}
+		PlaySound = function(id)
+			heard[#heard + 1] = id
+		end
+		ns.F.swapAuto:Click()
+		ns.F.swapAuto:Click()
+		ns.F.swapTip.close:Click()
+		ns.TrackClick(ns.S.sel)
+		PlaySound = was
+		return table.concat(heard, " ")
+	end
+	T.eq(clicks({}), "857 856 856 856")
+	T.eq(clicks({ soundFocus = false, soundWindow = true }), "", "off")
+	SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON, SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF = on, off
+end)
+-- the clicks ask the log's own switch
+T.catches('ns.Setting(log and "soundWindow" or "soundFocus")', 'ns.Setting("soundWindow")')
 
 -- The first-time help tip (the user, 17 Dec 2026): Blizzard's HelpTip look under the hint's mouse, "Right-click the
 -- quest page to close it."; shown on every page until its x or a right-click puts it away, then never (account-wide).

@@ -11,21 +11,21 @@ local px = ns.Px
 -- The settings window: over the map, exactly (L.mmBox.map and its edge)
 ----------------------------------------
 -- Every number is a pixel of the approved pictures (24 Dec 2026; UI/Options/ places with K.Put, which takes them), from the window's
--- top left; fonts are in units, by role. `w` x `h` the window at its tallest: the pages about the map and the chain (`chain`, `map`,
--- `steps`: how high) leave those in sight over it. A page starts `x` in, right under the bar, and is `wide`. bar: the pages' names,
+-- top left; fonts are in units, by role. `w` x `h` the window at its tallest: the pages about the map and the chain leave those in sight
+-- over it: as high as `low` and their rows, Chain steps `steps`. A page starts `x` in, right under the bar, and is `wide`. bar: the pages' names,
 -- `pad` either side, the one on show with a mark `line` thick under it, `mark` in from its sides; Undo and Done, each { x, w }. foot:
 -- what the page says of itself and Reset all settings, their middle `mid` down it. A setting (`set`): a row `h` high, its name `name`
--- over its middle and its note `say` under it, a `line` at its foot, lit `out` past it to the window's edges; two side by side: each
--- `cell` wide, the second at `column`, lit `cellOut` past. Its control ends where it does: a choice `seg` high, a slider `track` long
--- (`cellTrack`), `gap` (`cellGap`) before its `value`. head: a group's name, its note `gap` after it and `down` lower. parts: a page's
+-- over its middle and its note `say` under it, a `line` at its foot, lit `out` past it to the window's edges; two side by side (`cell`, its
+-- own sizes): each `w` wide, the second at `column`. Its control ends where it does: a choice `seg` high, a slider `track` long,
+-- `gap` before its `value`. head: a group's name, its note `gap` after it and `down` lower. parts: a page's
 -- parts by name, their middle and the line under the one on show, `gap` apart, the note at the far right; rows: where a page's own rows
 -- start. tile: a picture's edge, and the picked one's; the dot after a changed theme's name.
 L.opt = {
-	w = 1257, h = 839, edge = 2, shadow = 26, x = 36, wide = 1185, chain = 352, map = 276, steps = 352,
+	w = 1257, h = 839, edge = 2, shadow = 26, x = 36, wide = 1185, low = 124, steps = 352,
 	bar = { h = 56, pad = 24, mark = 14, line = 3, y = 9, btnH = 38, done = { 1089, 144 }, undo = { 987, 92 } },
 	foot = { h = 56, mid = 27, btnH = 36, reset = { 1031, 200 } },
-	set = { h = 76, name = 13, say = 14, line = 1, out = 34, cell = 572, column = 613, cellOut = 16, seg = 40, track = 340, gap = 24,
-		cellTrack = 196, cellGap = 22, value = 74 },
+	set = { h = 76, name = 13, say = 14, line = 1, out = 34, seg = 40, track = 340, gap = 24, value = 74, column = 613,
+		cell = { w = 572, out = 16, seg = 40, track = 196, gap = 22, value = 74 } },
 	head = { gap = 16, down = 1 },
 	parts = { y = 36, h = 44, line = 56, thick = 2, gap = 40, note = 38 },
 	rows = 8, first = { head = 38, rows = 62, apart = 48, after = 24 }, -- General and Quest page: their groups, one under the other
@@ -69,23 +69,6 @@ L.opt = {
 	-- While one of them is pointed at that the list wouldn't show: how much of the list's foot has to be clear
 	peek = 240,
 }
-
-----------------------------------------
--- The XP bar off (db.xpShow false): the footer's section goes and the window closes up under the panes
-----------------------------------------
--- After L.SetMapLayout: the lip (sec.b0) and the bar's channel (sec.foot) come up to the panes' foot (sec.bot); the
--- window, its stone and the template's bottom art come up as far. The panes, the map and the strip stay where they are.
--- Returns the units cut (0 with the bar shown). L.SetHeight puts it all back.
-function L.CutFooter(cut)
-	local S = L.sec
-	local d = S.b0 - S.bot
-	if not cut or d <= 0 then
-		return 0
-	end
-	L.win.h, L.fbg.h, L.bot.y = L.win.h - d, L.fbg.h - d, L.bot.y - d
-	S.foot, S.b0 = S.bot, S.bot
-	return d
-end
 
 ----------------------------------------
 -- Your zone first: its card, the tag, the header's button (round 47, UI/List/HereArt.lua, ListHere.lua)

@@ -1,5 +1,5 @@
 -- Clean Quest Log: the window's textures, pure (the textures round, 23 Dec 2026, docs/decisions/panel-texture.md): what each
--- part of the window can wear, the saved fields each part's picks are kept in, and the colours a texture is drawn in, all made
+-- part of the window can wear, what is the same for everyone, and the colours a texture is drawn in, all made
 -- from the look's panel colour and its gold. Sizes: Core/Layout/Textures.lua; saving: Settings/Textures.lua.
 local _, ns = ...
 local Logic = ns.Logic
@@ -21,16 +21,8 @@ Logic.TEX_ART = { book = "ListBook", lionTop = "ListLionTop", lionSide = "ListLi
 	signTop = "ListSignTop", signSide = "ListSignSide", signBanner = "ListSignBanner" }
 
 ----------------------------------------
--- Each part's saved fields: its look, how strong it is, how much darker, and what else there is to pick of it
+-- What is the same for everyone (round 66, the user's own picks of 23 Dec 2026), how dark and how strong a texture is
 ----------------------------------------
-Logic.TEX_FIELDS = {
-	list = { look = "texList", dark = "texListDark" },
-	heads = { look = "texHeads", strong = "texHeadsStrong", mark = "headMark", at = "headMarkAt" },
-	open = { strong = "texOpenStrong", dark = "texOpenDark", maps = "openMaps", pics = "openPics" },
-	choose = { strong = "chooseStrong" },
-}
-
--- What is the same for everyone (round 66, the user's own picks of 23 Dec 2026).
 Logic.TEX_FIXED = {
 	list = { strong = 100 },
 	chain = { look = "coll", strong = 100, dark = 15 },

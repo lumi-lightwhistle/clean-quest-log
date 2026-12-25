@@ -10,6 +10,35 @@ ns.FRIZ = "Fonts\\FRIZQT__.TTF"
 ns.MORPHEUS = "Fonts\\MORPHEUS.TTF"
 
 ----------------------------------------
+-- Whole pixels of the screen
+----------------------------------------
+-- One pixel of the screen (units), measured again as each draw starts (Core/Draw.lua): the window's scale, the UI's and the screen
+-- make it. L.xpf.unit without the screen's size.
+local pixel
+function ns.MeasurePixel()
+	local ok, _, ph = pcall(GetPhysicalScreenSize)
+	local uh = UIParent:GetHeight() * UIParent:GetEffectiveScale()
+	pixel = ok and ph and ph > 0 and uh > 0 and uh / (L.k * ns.frame:GetEffectiveScale() * ph) or L.xpf.unit
+	return pixel
+end
+
+function ns.Pixel()
+	return pixel or ns.MeasurePixel()
+end
+
+-- v units as the nearest whole pixels; at: what v is measured from on the screen (none: a size).
+function ns.Whole(v, at)
+	local px = ns.Pixel()
+	at = at or 0
+	return math.floor((v + at) / px + 0.5) * px - at
+end
+
+-- A line v units thick: whole pixels, one at least, or the game draws it one thick here and two there, by where it lies (seen in game).
+function ns.Thick(v)
+	return math.max(ns.Pixel(), ns.Whole(v))
+end
+
+----------------------------------------
 -- Fonts and art: font strings, atlases with fallbacks, Media textures, solid fills
 ----------------------------------------
 -- A font string: Friz (or Morpheus) at the size times k, shadowed 1px 1px 0 black.
@@ -38,10 +67,10 @@ function ns.SetFontSize(fs, size, family)
 	end
 end
 
--- Whether the client has an atlas; asked once per name (lean-down SP5, L13: the client's atlases don't change).
+-- Whether the game has an atlas; asked once per name (lean-down SP5, L13: they don't change).
 local atlasKnown = {}
 function ns.HasAtlas(name)
-	if name == nil or not (C_Texture and C_Texture.GetAtlasInfo) then
+	if name == nil then
 		return false
 	end
 	local has = atlasKnown[name]
@@ -49,6 +78,9 @@ function ns.HasAtlas(name)
 		local ok, info = pcall(C_Texture.GetAtlasInfo, name)
 		has = ok and info ~= nil
 		atlasKnown[name] = has
+		if not has then
+			ns.Refused(name)
+		end
 	end
 	return has
 end
@@ -69,7 +101,7 @@ function ns.Media(tex, name)
 end
 
 -- An icon by name: "Dungeon" or "Raid" is the game's swirl (Interface\Minimap\<name> where the client lacks the atlas),
--- "DungeonMark" and "RaidMark" the quest log's own, twice as big and with no glow, "PvPBadge" your side's PvP badge, as
+-- "DungeonMark" and "RaidMark" the quest log's own, with no glow, "PvPBadge" your side's PvP badge, as
 -- beside your portrait (no side yet: the free-for-all one), "EliteIcon" the gold dragon of elites' name plates (none
 -- where the client lacks its atlas), any other a texture from Media/. Returns true for a swirl, which ns.PlaceSwirl draws.
 local MARKS = { DungeonMark = "Dungeon", RaidMark = "Raid" }
@@ -79,13 +111,10 @@ function ns.SetIcon(tex, name)
 		ns.Atlas(tex, name, "Interface\\Minimap\\" .. name)
 		return true
 	elseif MARKS[name] then
-		local atlas = "questlog-questtypeicon-" .. MARKS[name]:lower()
-		if not ns.Atlas(tex, atlas .. "-2x") then
-			ns.Atlas(tex, atlas, "Interface\\Minimap\\" .. MARKS[name])
-		end
+		ns.Atlas(tex, "questlog-questtypeicon-" .. MARKS[name]:lower(), "Interface\\Minimap\\" .. MARKS[name])
 		return false
 	elseif name == "PvPBadge" then
-		local side = UnitFactionGroup and UnitFactionGroup("player")
+		local side = UnitFactionGroup("player")
 		tex:SetTexture("Interface\\TargetingFrame\\UI-PVP-" .. ((side == "Alliance" or side == "Horde") and side or "FFA"))
 		tex:SetTexCoord(0, 0.625, 0.008, 0.633) -- it fills 40 of the file's 64 px
 		return false
@@ -163,6 +192,24 @@ function ns.Tip(owner, title, lines, beside)
 	GameTooltip:Show()
 end
 
+-- A pooled part hidden while its tooltip is open: the tooltip goes with it.
+function ns.ShutTip(self)
+	if GameTooltip:IsOwned(self) then
+		GameTooltip:Hide()
+	end
+end
+
+-- A pooled part refilled while its tooltip is open: the tooltip is redrawn for what it shows now (or shut).
+function ns.Retip(f)
+	if GameTooltip:IsOwned(f) then
+		GameTooltip:Hide()
+		local fn = f:GetScript("OnEnter")
+		if fn then
+			fn(f)
+		end
+	end
+end
+
 -- Sets a frame's level and gives every descendant its parent's level + 1; a frame with a
 -- `raise` (a scroll thumb's grip, ns.ThumbDrag) gets its parent's level + raise instead.
 function ns.SetTreeLevel(frame, level)
@@ -172,46 +219,6 @@ function ns.SetTreeLevel(frame, level)
 	frame:SetFrameLevel(level)
 	for _, child in ipairs({ frame:GetChildren() }) do
 		ns.SetTreeLevel(child, level + 1)
-	end
-end
-
-----------------------------------------
--- Items: the game's modified click (the page's rewards, the chain panel's)
-----------------------------------------
-local function itemLink(id)
-	local get = rawget(_G, "GetItemInfo") or (C_Item and C_Item.GetItemInfo)
-	local ok, _, link = pcall(get, id)
-	return ok and link or nil
-end
-
--- An item button clicked (self.item): HandleModifiedItemClick, as every item in the game (Shift links it in an open
--- chat box, Ctrl tries it on; a plain click does nothing). An item not loaded yet has no link: with a modifier held it
--- is asked for once and the click finished if it arrives within WAIT seconds.
-local asked, WAIT = {}, 2
-function ns.ItemClick(self)
-	local id, handle = self.item and self.item.itemID, rawget(_G, "HandleModifiedItemClick")
-	local link = id and type(handle) == "function" and itemLink(id)
-	if link then
-		return handle(link)
-	end
-	local held, now = rawget(_G, "IsModifierKeyDown"), rawget(_G, "GetTime")
-	if not (id and type(handle) == "function" and held and held() and now and Item and Item.CreateFromItemID) then
-		return
-	end
-	local first = asked[id] == nil
-	asked[id] = now()
-	if not first then
-		return
-	end
-	local ok, obj = pcall(Item.CreateFromItemID, Item, id)
-	if ok and obj and obj.ContinueOnItemLoad then
-		pcall(obj.ContinueOnItemLoad, obj, function()
-			local at, l = asked[id], itemLink(id)
-			asked[id] = nil
-			if l and at and now() - at <= WAIT then
-				handle(l)
-			end
-		end)
 	end
 end
 

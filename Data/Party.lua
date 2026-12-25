@@ -8,17 +8,12 @@ local P = {}
 ns.Party = P
 
 ----------------------------------------
--- Who is on a quest (CQT's sources and order; a member counts when any says yes):
---   1. IsUnitOnQuest(index, unit): your own log only.   2. C_QuestLog.IsUnitOnQuest(unit, questID).
---   3. The quest's party-progress data, read only when 1 and 2 answered "secret".
---   4. Questie's party sync (QuestieComms:GetQuest): the only source that sees a member on a step you are not on.
+-- Who is on a quest (CQT's sources and order, without the one only the game's older versions have; a member counts when any says yes):
+--   1. C_QuestLog.IsUnitOnQuest(unit, questID): your own log only.
+--   2. The quest's party-progress data, read only when that answered "secret".
+--   3. Questie's party sync (QuestieComms:GetQuest): the only source that sees a member on a step you are not on.
 ----------------------------------------
-local function readable(v)
-	if issecretvalue and issecretvalue(v) then
-		return nil
-	end
-	return v
-end
+local readable = ns.Public
 
 local comms
 local function questieComms()
@@ -29,7 +24,7 @@ local function questieComms()
 	if type(loader) ~= "table" or type(loader.ImportModule) ~= "function" then
 		return nil
 	end
-	if not (C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie")) then
+	if not C_AddOns.IsAddOnLoaded("Questie") then
 		return nil
 	end
 	local ok, mod = ns.CallOut("Questie", loader.ImportModule, loader, "QuestieComms")
@@ -67,26 +62,21 @@ local function answer(ok, v)
 	if not ok then
 		return false
 	end
-	if issecretvalue and issecretvalue(v) then
+	if issecretvalue(v) then
 		return "secret"
 	end
 	return v and v ~= 0 and true or false
 end
 
 local function progressGUIDs(id)
-	local info = C_TooltipInfo and C_TooltipInfo.GetQuestPartyProgress
-	local kinds = Enum and Enum.TooltipDataLineType
-	if not (info and kinds and kinds.QuestPlayer) then
-		return false
-	end
 	local ok, found = pcall(function()
-		local data = info(id, true, true)
+		local data = C_TooltipInfo.GetQuestPartyProgress(id, true, true)
 		if type(data) ~= "table" or type(readable(data.lines)) ~= "table" then
 			return false
 		end
 		local out = false
 		for _, line in ipairs(data.lines) do
-			if type(line) == "table" and readable(line.type) == kinds.QuestPlayer then
+			if type(line) == "table" and readable(line.type) == Enum.TooltipDataLineType.QuestPlayer then
 				local guid = readable(line.guid)
 				if type(guid) == "string" then
 					out = out or {}
@@ -101,17 +91,11 @@ end
 
 -- Whether unit is on quest id; cache (per quest per pass) holds the GUIDs and Questie's names once read.
 local function onQuest(unit, id, cache)
-	local legacy, modern = false, false
-	if IsUnitOnQuest and cache.log then
-		legacy = answer(pcall(IsUnitOnQuest, cache.log, unit))
-	end
-	if C_QuestLog and C_QuestLog.IsUnitOnQuest then
-		modern = answer(pcall(C_QuestLog.IsUnitOnQuest, unit, id))
-	end
-	if legacy == true or modern == true then
+	local on = answer(pcall(C_QuestLog.IsUnitOnQuest, unit, id))
+	if on == true then
 		return true
 	end
-	if legacy == "secret" or modern == "secret" then
+	if on == "secret" then
 		if cache.guids == nil then
 			cache.guids = progressGUIDs(id)
 		end
@@ -124,7 +108,7 @@ local function onQuest(unit, id, cache)
 		cache.questie = questieNames(id)
 	end
 	if cache.questie then
-		local full = readable(GetUnitName and GetUnitName(unit, true))
+		local full = readable(GetUnitName(unit, true))
 		local short = readable(UnitName(unit))
 		return (full and cache.questie[full]) or (short and cache.questie[short]) or false
 	end
@@ -134,6 +118,11 @@ end
 ----------------------------------------
 -- A chain row's count
 ----------------------------------------
+-- Whether there is anyone to ask about (P.fake: pretended, below).
+function P.InGroup()
+	return P.fake ~= nil or IsInGroup()
+end
+
 -- The other members on chain row r, in party order: { { name, class, file } }, and how many others are in the party;
 -- {}, 0 out of a group. P.fake = n pretends n are on every step.
 function P.Who(r)
@@ -144,21 +133,18 @@ function P.Who(r)
 		end
 		return out, 4
 	end
-	if r.id < 1 or not (IsInGroup and IsInGroup()) then -- (under 1: the settings' example)
+	if r.id < 1 or not IsInGroup() then -- (under 1: the settings' example)
 		return out, 0
 	end
-	local size = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
+	local size = GetNumSubgroupMembers()
 	if size == 0 then
 		return out, 0
 	end
-	local cache = { log = C_QuestLog and C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(r.id) }
+	local cache = {}
 	for k = 1, size do
 		local unit = "party" .. k
 		if UnitExists(unit) and onQuest(unit, r.id, cache) then
-			local class, file
-			if UnitClass then
-				class, file = UnitClass(unit)
-			end
+			local class, file = UnitClass(unit)
 			out[#out + 1] = { name = readable(UnitName(unit)) or "?", class = readable(class), file = readable(file) }
 		end
 	end
@@ -166,19 +152,25 @@ function P.Who(r)
 end
 
 ----------------------------------------
--- The list's counts (UI/List/RowParty.lua): read for every quest in the log on a list render and once a second
+-- The list's counts (UI/List/RowParty.lua): read for every quest in the log once a second and as the log changes
 ----------------------------------------
 local list, listSig = {}, ""
 
 -- Reads who shares each quest of model M. P.ListEntry(id) then gives { who, size, key } for a quest another member is
 -- on (key: what the row shows, for its memo), nil for the rest. Out of a group (and no P.fake) nothing is read.
--- Returns true when the counts changed.
-function P.ReadList(M)
-	if not (P.fake or (IsInGroup and IsInGroup())) or not M then
+-- Returns true when the counts changed. lately: a reading of the same M less than a second old will do.
+local of, at
+
+function P.ReadList(M, lately)
+	if not P.InGroup() or not M then
 		local was = listSig
-		list, listSig = {}, ""
+		list, listSig, of = {}, "", nil
 		return was ~= ""
 	end
+	if lately and of == M and GetTime() - at < 1 then
+		return false
+	end
+	of, at = M, GetTime()
 	local new, parts = {}, {}
 	for _, q in ipairs(M.quests) do
 		local who, size = P.Who(q)

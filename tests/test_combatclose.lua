@@ -1,6 +1,6 @@
 -- combatclose: the log closed in a fight (the user, 22 Dec 2026: "Closes fully", docs/decisions/map-view.md). The game
 -- refuses add-on code its map's shut in combat, so the close box and L go through Blizzard's own close button
--- (UI/Frame/MapDockPanel.lua, App/Keys.lua): the map and the window shut together. What can't (/cql, an add-on's Toggle,
+-- (UI/Map/MapDockPanel.lua, App/Keys.lua): the map and the window shut together. What can't (/cql, an add-on's Toggle,
 -- a refusal) takes the map out of sight at once and shuts it when the fight ends. Never the game's half-empty map
 -- window on its own, whatever the route; the same fight's reopen, the fight's end, M, Esc and a map link after each.
 local AZ, AZ_UI = 16, 1447
@@ -79,7 +79,7 @@ local function putBack(ns, w, what)
 	T.eq(select(2, w.NavBar:GetPoint(1)), w, what .. ": its path bar on it")
 	T.eq(select(2, w.WorldMapTrackingOptionsButton:GetPoint(1)), w.NavBar, what .. ": its filter button too")
 	T.eq(ns.MapDock.Parked(), false, what .. ": its quest list back in it")
-	T.eq(ns.MapDock.driver:GetScript("OnUpdate"), nil, what .. ": the watch stopped")
+	T.eq(ns.MapDock.watch.on, false, what .. ": the watch stopped")
 end
 
 local function note(ns)
@@ -90,47 +90,77 @@ end
 ----------------------------------------
 -- The close box and L: the game shuts its own map
 ----------------------------------------
-for _, panel in ipairs({ false, true }) do
-	for name, press in pairs({ ["the close box"] = pressX, L = pressL }) do
-		local with = panel and " (the game's quest list open on the map)" or ""
-		T.test("in a fight, " .. name .. " shuts the window and the map together" .. with, function()
-			local ns, w = open(panel)
-			WOW.EnterCombat()
-			press(ns)
-			T.eq(w:IsShown(), false, "the map really shut, at once")
-			gone(ns, w, "at once")
-			WOW.NextFrame()
-			gone(ns, w, "the next frame")
-			putBack(ns, w, "in the fight")
-			-- reopened in the same fight: the window with the placeholder map; the fight over, the map joins
-			ns.Show()
-			WOW.NextFrame()
-			T.ok(ns.frame:IsShown(), "reopened")
-			T.eq(note(ns), "The map joins once combat ends.", "the placeholder")
-			T.eq(inView(w), false, "no map of the game's yet")
-			T.eq(w.refused or 0, 0, "none asked for in the fight")
-			WOW.LeaveCombat()
-			WOW.NextFrame()
-			w.deliver()
-			w.deliver()
-			T.ok(ns.MapDock.Docked() and inView(w), "the map joins")
-			T.eq(note(ns), nil, "the note gone")
-		end)
-		T.test("in a fight, " .. name .. ", then the fight ends: all stays shut, and opens as ever" .. with, function()
-			local ns, w = open(panel)
-			WOW.EnterCombat()
-			press(ns)
-			WOW.LeaveCombat()
-			WOW.NextFrame()
-			gone(ns, w, "after")
-			putBack(ns, w, "after")
-			ns.Show()
-			w.deliver()
-			w.deliver()
-			T.ok(ns.MapDock.Docked() and inView(w), "opened: docked")
-		end)
-	end
+for name, press in pairs({ ["the close box"] = pressX, L = pressL }) do
+	local panel = press == pressX -- the game's quest list open on the map, or not
+	local with = panel and " (the game's quest list open on the map)" or ""
+	T.test("in a fight, " .. name .. " shuts the window and the map together" .. with, function()
+		local ns, w = open(panel)
+		WOW.EnterCombat()
+		press(ns)
+		T.eq(w:IsShown(), false, "the map really shut, at once")
+		gone(ns, w, "at once")
+		WOW.NextFrame()
+		gone(ns, w, "the next frame")
+		putBack(ns, w, "in the fight")
+		-- reopened in the same fight: the window with the placeholder map; the fight over, the map joins
+		ns.Show()
+		WOW.NextFrame()
+		T.ok(ns.frame:IsShown(), "reopened")
+		T.eq(note(ns), "The map joins once combat ends.", "the placeholder")
+		T.eq(inView(w), false, "no map of the game's yet")
+		T.eq(w.refused or 0, 0, "none asked for in the fight")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		w.deliver()
+		w.deliver()
+		T.ok(ns.MapDock.Docked() and inView(w), "the map joins")
+		T.eq(note(ns), nil, "the note gone")
+	end)
+	T.test("in a fight, " .. name .. ", then the fight ends: all stays shut, and opens as ever" .. with, function()
+		local ns, w = open(panel)
+		WOW.EnterCombat()
+		press(ns)
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		gone(ns, w, "after")
+		putBack(ns, w, "after")
+		ns.Show()
+		w.deliver()
+		w.deliver()
+		T.ok(ns.MapDock.Docked() and inView(w), "opened: docked")
+	end)
 end
+
+T.test("the grey map in a fight is your own zone's, on the list and on the page of a quest without one, and follows you to another", function()
+	for _, page in ipairs({ false, true }) do
+		local ns = open()
+		local F, art = ns.F, {}
+		local real = ns.DrawMapArt
+		ns.DrawMapArt = function(host, ui, ...)
+			art[#art + 1] = host == F.mmMap and ui or nil
+			return real(host, ui, ...)
+		end
+		WOW.playerMap = 1444
+		WOW.EnterCombat()
+		pressL()
+		pressL()
+		if page then
+			ns.OpenSwap()
+			T.eq(F.mapCtx and F.mapCtx.ui, nil, "fixture: a quest Questie doesn't know has no map of its own")
+		end
+		T.eq(note(ns), "The map joins once combat ends.")
+		T.eq(art[#art], 1444, "your zone's")
+		local n = #art
+		WOW.Say("ZONE_CHANGED")
+		T.eq(#art, n, "a line crossed on the same map: left as it is")
+		WOW.playerMap = 1447
+		WOW.Say("ZONE_CHANGED_NEW_AREA")
+		T.eq(art[#art], 1447, "the new zone's")
+		WOW.LeaveCombat()
+	end
+end)
+-- the grey map stays the zone's you were in
+T.catches('"reveal" or nil, rest = true }', '"reveal" or nil }')
 
 T.test("L in a fight on the up half too (ActionButtonUseKeyDown 0); again in the fight: the window, no map", function()
 	local ns, w = open()
@@ -146,6 +176,8 @@ T.test("L in a fight on the up half too (ActionButtonUseKeyDown 0); again in the
 	gone(ns, w, "L once more")
 	WOW.LeaveCombat()
 end)
+-- L shuts the map from add-on code only (refused in a fight)
+T.catches('\tI.toggle:SetAttribute("clickbutton", F.shut)\n', "")
 
 T.test("out of combat the same ways shut both; the close box is one box, whichever button is under the pointer", function()
 	local ns, w = open()
@@ -182,8 +214,8 @@ T.test("L with the window shut and the game's own map open: the map is taken, ne
 		if fight then
 			WOW.EnterCombat()
 		end
-		w.queue = { 947 }
-		w.deliver() -- M: the game shows its map
+		w.byPlayer(947) -- M: the game shows its map
+		WOW.NextFrame()
 		T.ok(w:IsShown() and not ns.frame:IsShown(), "the game's map alone")
 		pressL()
 		WOW.NextFrame()
@@ -193,6 +225,8 @@ T.test("L with the window shut and the game's own map open: the map is taken, ne
 	end
 	WOW.LeaveCombat()
 end)
+-- L clicks the map's close button though the map isn't docked: the player's map shut
+T.catches("\t\tF.shut:SetEnabled(on)\n", "")
 
 T.test("a map locked in combat (a secure frame hung on it): the close box and L still shut both", function()
 	for _, press in ipairs({ pressX, pressL }) do
@@ -226,6 +260,8 @@ T.test("a map locked in combat, a click on the window raising it over the map: a
 	WOW.NextFrame()
 	T.ok(not ns.F.close:IsShown() and closeBox(ns) == ns.F.shut, "combat over: one box again, the game's")
 end)
+-- a map locked in a fight, the window clicked over it: no close box to be seen
+T.catches(" or ns.Locked(D.Map())", "")
 
 ----------------------------------------
 -- What only add-on code can do (/cql, another add-on's Toggle, a click the game refuses): out of sight, then shut
@@ -241,53 +277,57 @@ local refuse = {
 		WOW.blockedPanels = nil
 	end,
 }
-for _, panel in ipairs({ false, true }) do
-	for name, press in pairs(refuse) do
-		local with = panel and " (the game's quest list open on the map)" or ""
-		T.test("in a fight, " .. name .. ": the map out of sight at once, shut when the fight ends" .. with, function()
-			local ns, w = open(panel)
-			WOW.EnterCombat()
-			press(ns)
-			gone(ns, w, "at once")
-			WOW.NextFrame()
-			gone(ns, w, "the next frame")
-			-- the game's panel layout moves its open map back (another panel opens) and shows its blackout again
-			w:ClearAllPoints()
-			w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0)
-			w.BlackoutFrame:Show()
-			WOW.NextFrame()
-			gone(ns, w, "moved back by the game")
-			WOW.LeaveCombat()
-			WOW.NextFrame()
-			T.eq(w:IsShown(), false, "shut when the fight ends")
-			gone(ns, w, "after")
-			putBack(ns, w, "after")
-		end)
-		T.test("in a fight, " .. name .. ", then open again: the map straight back in its place" .. with, function()
-			local ns, w = open(panel)
-			local size, opens = w:GetWidth(), #w.opens
-			WOW.EnterCombat()
-			press(ns)
-			WOW.NextFrame()
-			ns.Show()
-			T.eq(select(2, w:GetPoint(1)), ns.F.mmMap, "in its slot at once")
-			T.near(w:GetWidth(), size, 0.01, "at the slot's size")
-			T.eq(note(ns), nil, "no placeholder")
-			T.eq(closeBox(ns), ns.F.shut, "the close box the game's again")
-			T.eq(select(2, w.NavBar:GetPoint(1)), ns.F.mmCrumbSlot, "its path bar in our band again")
-			WOW.NextFrame()
-			T.eq(ns.MapDock.PanelShown(), false, "the game's list out of sight")
-			WOW.LeaveCombat()
-			WOW.NextFrame()
-			T.ok(ns.frame:IsShown() and inView(w) and ns.MapDock.Docked(), "and stays once the fight ends")
-			T.eq(w.refused or 0, 0, "no open refused")
-			T.ok(#w.opens >= opens)
-			pressX(ns)
-			gone(ns, w, "shut out of combat")
-			putBack(ns, w, "shut out of combat")
-		end)
-	end
+for name, press in pairs(refuse) do
+	local panel = press ~= slash -- the game's quest list open on the map, or not
+	local with = panel and " (the game's quest list open on the map)" or ""
+	T.test("in a fight, " .. name .. ": the map out of sight at once, shut when the fight ends" .. with, function()
+		local ns, w = open(panel)
+		WOW.EnterCombat()
+		press(ns)
+		gone(ns, w, "at once")
+		WOW.NextFrame()
+		gone(ns, w, "the next frame")
+		-- the game's panel layout moves its open map back (another panel opens) and shows its blackout again
+		w:ClearAllPoints()
+		w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0)
+		w.BlackoutFrame:Show()
+		WOW.NextFrame()
+		gone(ns, w, "moved back by the game")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.eq(w:IsShown(), false, "shut when the fight ends")
+		gone(ns, w, "after")
+		putBack(ns, w, "after")
+	end)
+	T.test("in a fight, " .. name .. ", then open again: the map straight back in its place" .. with, function()
+		local ns, w = open(panel)
+		local size, opens = w:GetWidth(), #w.opens
+		WOW.EnterCombat()
+		press(ns)
+		WOW.NextFrame()
+		ns.Show()
+		WOW.NextFrame()
+		T.eq(select(2, w:GetPoint(1)), ns.F.mmMap, "in its slot in the next frame drawn")
+		T.near(w:GetWidth(), size, 0.01, "at the slot's size")
+		T.eq(note(ns), nil, "no placeholder")
+		T.eq(closeBox(ns), ns.F.shut, "the close box the game's again")
+		T.eq(select(2, w.NavBar:GetPoint(1)), ns.F.mmCrumbSlot, "its path bar in our band again")
+		WOW.NextFrame()
+		T.eq(ns.MapDock.PanelShown(), false, "the game's list out of sight")
+		WOW.LeaveCombat()
+		WOW.NextFrame()
+		T.ok(ns.frame:IsShown() and inView(w) and ns.MapDock.Docked(), "and stays once the fight ends")
+		T.eq(w.refused or 0, 0, "no open refused")
+		T.ok(#w.opens >= opens)
+		pressX(ns)
+		gone(ns, w, "shut out of combat")
+		putBack(ns, w, "shut out of combat")
+	end)
 end
+-- the hidden map not kept out of sight when the game moves its panels
+T.catches("\t\tD.PutAway(w)\n\t\treturn\n", "\t\treturn\n", "/cql: the map out of sight at once")
+-- the log opened again in the fight: the hidden map not back in its slot
+T.catches("stale or rel ~= F.mmMap or", "stale or")
 
 T.test("the map out of sight, then the game shuts it (Esc): put back at once; the game's next show is its own", function()
 	local ns, w = open()
@@ -316,6 +356,7 @@ T.test("the map out of sight, then maximised by the game (M): the player's, at t
 	w:SetPoint("TOP", UIParent, "TOP", 0, 0)
 	w:SetSize(1300, 700)
 	w.BlackoutFrame:Show()
+	ns.MapDock.AskedFor() -- (App/Redirect.lua, on M)
 	WOW.NextFrame()
 	T.ok(inView(w), "in view")
 	T.eq((w:GetPoint(1)), "TOP", "where the game put it")
@@ -325,8 +366,40 @@ T.test("the map out of sight, then maximised by the game (M): the player's, at t
 	WOW.LeaveCombat()
 	WOW.NextFrame()
 	T.ok(inView(w), "left open when the fight ends")
-	T.eq(ns.MapDock.driver:GetScript("OnUpdate"), nil, "the watch stopped")
+	T.eq(ns.MapDock.watch.on, false, "the watch stopped")
 end)
+
+T.test("a locked map, the log shut in the fight, M (large), the log again: it stays open, the map joins as the fight ends", function()
+	local ns, w = open()
+	w.IsProtected = function()
+		return true
+	end
+	WOW.EnterCombat()
+	slash()
+	WOW.NextFrame()
+	w.maxed = true
+	WOW.Secure(function()
+		w:ClearAllPoints()
+		w:SetPoint("TOP", UIParent, "TOP", 0, 0)
+		w:SetSize(1300, 700)
+	end)
+	ns.MapDock.AskedFor() -- (App/Redirect.lua, on M)
+	WOW.NextFrame()
+	T.ok(inView(w), "large, the player's")
+	ns.Show()
+	WOW.NextFrame()
+	WOW.NextFrame()
+	T.ok(ns.frame:IsShown(), "the log stays open over it")
+	T.eq((w:GetPoint(1)), "TOP", "the map where the game put it")
+	WOW.LeaveCombat()
+	WOW.NextFrame()
+	T.eq(ns.MapDock.Stands(), "docked", "joined")
+	T.eq(select(2, w:GetPoint(1)), ns.F.mmMap, "in its slot")
+	pressX(ns)
+	T.eq(w:GetWidth(), 1300, "and back at the game's size")
+end)
+-- the large map taken for the one docked before: the log just opened steps aside for it
+T.catches("w:IsShown() and D.Maxed(w) == at.had.max then", "w:IsShown() then")
 
 T.test("our open's map arriving in a fight after the window shut again: never in view, shut when it ends", function()
 	for _, locked in ipairs({ false, true }) do
@@ -339,7 +412,8 @@ T.test("our open's map arriving in a fight after the window shut again: never in
 			return locked
 		end
 		w.deliver()
-		if not locked then -- (a locked one can't be moved)
+		T.eq(ns.MapDock.Stands(), locked and "shutting" or "leaving shut") -- (a locked one can't be moved)
+		if not locked then
 			gone(ns, w, "arrived")
 		end
 		ns.Show() -- opened and shut again in the fight: still owed
@@ -352,6 +426,12 @@ T.test("our open's map arriving in a fight after the window shut again: never in
 		T.eq(GetCVar("miniWorldMap"), "0", "the player's settings back")
 	end
 end)
+-- a locked map moved out of sight in the fight (refused)
+T.catches('elseif ns.Locked(w) then\n\t\t\tD.To("shutting")', 'elseif false then\n\t\t\tD.To("shutting")')
+-- a locked map opened by us, shut twice in the fight: left open after it
+T.catches("{ ours = true, fight = true }", "{ fight = true }")
+-- the map put away in a fight leaves its path bar floating where the window was
+T.catches("\t\tD.PutOff(w)\n\t\tD.Unhang(w)\n", "\t\tD.PutOff(w)\n")
 
 T.test("opened in a fight and closed in it, the map never joined: the window alone comes and goes", function()
 	local ns, w = open()

@@ -12,8 +12,6 @@
 -- a pick, so Reset to defaults keeps it.
 local _, ns = ...
 
-ns.MAP_CHOICES = { questie = true, bz = true, both = true }
-
 ----------------------------------------
 -- Loading (from ns.LoadSettings, before db.schema is written)
 ----------------------------------------
@@ -21,10 +19,11 @@ function ns.ValidateMapChoice(db)
 	if db.schema == 1 then
 		db.mapAsked = true -- saved before the question: an existing player, never asked (the user's plan)
 	end
-	db.mapChoice = ns.MAP_CHOICES[db.mapChoice] and db.mapChoice or nil
+	db.mapChoice = ns.SETTINGS.mapIcons.choices[db.mapChoice] and db.mapChoice or nil
 	local n = db.mapChoiceN
 	db.mapChoiceN = db.mapChoice and type(n) == "number" and n >= 1 and math.floor(n) or (db.mapChoice and 1 or nil)
 	db.mapAsked = db.mapAsked == true or nil
+	db.mapAreas = not db.mapChoice and db.mapAreas or nil -- the one choice speaks for both
 	db.listHidden = db.listHidden == true or nil -- shown unless true
 end
 
@@ -56,10 +55,16 @@ function ns.MapAsked()
 	return ns.db ~= nil and (ns.db.mapChoice ~= nil or ns.db.mapAsked == true)
 end
 
+-- What shows the open quest's areas on the docked map (UI/Map/MapMarks.lua), as its icons were picked: "questie" (our glow on
+-- Questie's spawn points; the default), "bz" (the game's own area, where it has one; always without Questie) or "both".
+function ns.MapAreas()
+	return ns.Questie.Loaded() and (ns.MapChoice() or ns.Setting("mapAreas")) or "bz"
+end
+
 -- A pick: the account's choice, its count bumped.
 function ns.SaveMapChoice(choice)
 	local db = ns.db
-	db.mapChoice = choice
+	db.mapChoice, db.mapAreas = choice, nil
 	db.mapChoiceN = (db.mapChoiceN or 0) + 1
 end
 
@@ -69,8 +74,8 @@ function ns.SaveCharPOI(n, set, own)
 	cdb.poiN, cdb.poiSet, cdb.poiOwn = n, set, own or nil
 end
 
--- The quest list hidden (true) or shown.
-function ns.ListHidden()
+-- The quest list as the player left it: hidden (true) or shown. As it shows: ns.ListHidden (UI/Frame/Mode.lua).
+function ns.ListKeptHidden()
 	return ns.db ~= nil and ns.db.listHidden == true
 end
 

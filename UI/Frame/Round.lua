@@ -17,6 +17,8 @@ function ns.Round(on, layer, sub, art, cut)
 	for i = 1, 9 do
 		local t = on:CreateTexture(nil, layer, nil, sub)
 		ns.Media(t, art or "BadgePill")
+		local row, col = math.floor((i - 1) / 3) + 1, (i - 1) % 3 + 1
+		t:SetTexCoord(b.cut[col], b.cut[col + 1], b.cut[row], b.cut[row + 1])
 		b[i] = t
 	end
 	return b
@@ -52,7 +54,6 @@ function ns.PlaceRound(b, rel, x, y, w, h, r, flatL, flatR)
 			local on = pw > 0.001 and ph > 0.001 -- a size of 0 is no size to the client: hidden instead
 			t:SetShown(on)
 			if on then
-				t:SetTexCoord(b.cut[col], b.cut[col + 1], b.cut[row], b.cut[row + 1])
 				ns.Place(t, rel, xs[col], ys[row], pw, ph)
 			end
 		end
@@ -72,8 +73,6 @@ local SPANS = { [2] = { 1, "TOPRIGHT", 3, "BOTTOMLEFT" }, [4] = { 1, "BOTTOMLEFT
 function ns.HangRound(b, out, r)
 	out, r = ns.U(out), ns.U(r)
 	for i, t in ipairs(b) do
-		local row, col = math.floor((i - 1) / 3) + 1, (i - 1) % 3 + 1
-		t:SetTexCoord(b.cut[col], b.cut[col + 1], b.cut[row], b.cut[row + 1])
 		local c, s = CORNERS[i], SPANS[i]
 		if c then
 			t:SetSize(r, r)

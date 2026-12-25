@@ -47,7 +47,7 @@ Sources:
   here in the sort icon's hand: the same gold, light edge, dark edge and soft dark outline (round 60, docs/decisions/header.md).
 - PageMap*.tga (the masks of the map behind the quest page's title) are computed here (round 61, docs/decisions/page-head.md).
 - ShadeRamp and MapRing (the map highlight) are computed here (round 44 part 5, docs/decisions/map-light.md).
-- MapAskQuestie and MapAskBlizzard.tga: the map-icons question's card pictures (UI/Frame/MapAskArt.lua),
+- MapAskQuestie and MapAskBlizzard.tga: the map-icons question's card pictures (UI/Map/MapAskArt.lua),
   in-game shots of 17 Dec 2026 (Lumi, Un'Goro Crater round Marshal's Refuge, Pawn Captures Queen picked; Questie only,
   Blizzard only), cut 1:1 at 1.8 px a unit into tools/art-src/ask_*.png (the prototype round's crops).
 - AddonIcon.tga, the add-on list's icon (the .toc's IconTexture), is Clean Quest Tracker's icon with its leather in
@@ -585,7 +585,7 @@ def soft_shadow(n=32):
 
 
 def chevron(size=32):
-    """The page's arrows (round 44, 22 Dec 2026: UI/Frame/MapBack.lua, UI/Page/PageGoals.lua): a plain ">" 8 x 14 px,
+    """The page's arrows (round 44, 22 Dec 2026: UI/Map/MapBack.lua, UI/Page/PageGoals.lua): a plain ">" 8 x 14 px,
     2.2 px strokes with round ends, in the middle of its texture, white."""
     y, x = (np.mgrid[0:size * SS, 0:size * SS] + 0.5) / SS - size / 2  # px from the middle
 
@@ -891,7 +891,7 @@ def path_shade(n=64):
 # The map highlight's parts (round 44 part 5, 22 Dec 2026, docs/decisions/map-light.md), in the approved picture's pixels.
 def shade_ramp(w=64, h=4):
     """The darkness by distance from what is lit: clear for the first quarter, full for the last, eased between (white,
-    tinted; UI/Frame/MapShade.lua cuts each piece of it by texture coordinates)."""
+    tinted; UI/Map/MapShade.lua cuts each piece of it by texture coordinates)."""
     x, _ = ss_grid(2.0, 1.0, w, h)
     return white(ease(x - 0.5))
 

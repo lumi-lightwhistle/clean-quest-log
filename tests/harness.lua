@@ -1,15 +1,40 @@
 -- Test harness: registers tests, loads the add-on in TOC order on the stand-in API (tests/wow.lua), and provides the
 -- assertions. tools/runtests.py runs every test in a fresh Lua 5.1 state: wow.lua, this file, the suite, the test.
 -- Globals set by the runner: CQL_ROOT (the add-on folder, forward slashes).
-T = { order = {}, tests = {}, loaded = {} }
+T = { order = {}, tests = {}, loaded = {}, mistakes = {} }
 
 function T.test(name, fn)
 	T.order[#T.order + 1] = name
 	T.tests[name] = fn
 end
 
+-- A mistake the test above must notice: tools/runtests.py puts `new` where the add-on's Lua has `old` (a text found once in all of
+-- it) and runs that test again, which must then fail. Every suite needs one. When a loop made several tests: which of them, by a
+-- text in its name.
+function T.catches(old, new, which)
+	local i = #T.order
+	while which and i > 0 and not T.order[i]:find(which, 1, true) do
+		i = i - 1
+	end
+	if not T.order[i] then
+		error("T.catches: no test above it" .. (which and (" with '" .. which .. "' in its name") or ""), 2)
+	elseif not (old and new) then
+		error("T.catches: takes two texts, the add-on's and the mistake", 2)
+	end
+	T.mistakes[#T.mistakes + 1] = { T.order[i], old, new, debug.getinfo(2, "l").currentline }
+end
+
+-- Another suite's helpers (test_golden.lua's states and dump), without its tests and their mistakes.
+function T.Borrow(file)
+	local test, catches = T.test, T.catches
+	T.test, T.catches = function() end, function() end
+	dofile(CQL_ROOT .. "/tests/" .. file)
+	T.test, T.catches = test, catches
+end
+
 -- Run by tools/runtests.py after each test that passed: an error a guard caught and kept (ns.errors, Core/Core.lua's
--- ns.Record) fails it, as an error out of the test would, unless the test said it expects errors.
+-- ns.Record) fails it, as an error out of the test would, unless the test said it expects errors; so does a name asked
+-- of the game that it hasn't (ns.refused), but for an atlas in WOW.missingAtlas.
 function T.AfterTest()
 	if T.errorsExpected then
 		return
@@ -19,10 +44,15 @@ function T.AfterTest()
 		if e then
 			error(("%d error(s) kept, the newest %s: %s"):format(#ns.errors, e.area, e.msg), 0)
 		end
+		for _, name in ipairs(ns.refused or {}) do
+			if not WOW.missingAtlas[name] then
+				error("asked of the game, which hasn't got it: " .. name, 0)
+			end
+		end
 	end
 end
 
--- A test that makes errors on purpose: they don't fail it (it checks them itself).
+-- A test that makes errors, or takes the game's names away, on purpose: they don't fail it (it checks them itself).
 function T.ExpectErrors()
 	T.errorsExpected = true
 end
@@ -90,10 +120,6 @@ function T.Load(opts)
 		if not ok then
 			error("K.PlaceText skipped a font string that other code changed", 2)
 		end
-	end
-	-- The suites check the mock's geometry: the window at the mock's pane widths.
-	if ns.Layout then
-		ns.Layout.DEFAULT_WIDTHS = ns.Layout.MOCK_WIDTHS
 	end
 	WOW.Fire("ADDON_LOADED", "CleanQuestLog")
 	if not opts.noLogin then
@@ -236,6 +262,39 @@ function T.readFile(path)
 	return s
 end
 
+-- What today's code gives (got) against what tests/golden/ keeps of it as `file`: the first line that differs, and under which
+-- "== " heading it is. name: tools/golden.py's for it.
+function T.Kept(file, got, name)
+	local path, how = "tests/golden/" .. file, "(python tools/golden.py " .. name .. " shows every difference)"
+	local want = T.readFile(CQL_ROOT .. "/" .. path) or T.fail(path .. " is missing (python tools/golden.py --update " .. name .. ")")
+	if got == want then
+		return
+	end
+	local function lines(s)
+		local out = {}
+		for l in s:gmatch("([^\n]*)\n") do
+			out[#out + 1] = l
+		end
+		return out
+	end
+	local a, b, i, under = lines(want), lines(got), 1, ""
+	while a[i] == b[i] and a[i] do
+		under = a[i]:match("^== (.*)") or under
+		i = i + 1
+	end
+	local function said(l)
+		return l and (#l > 400 and l:sub(1, 400) .. " ..." or l) or "(end)"
+	end
+	T.fail(("differs from %s line %d%s (%d lines kept, %d now)\n want: %s\n got:  %s\n%s"):format(path, i,
+		under ~= "" and " (" .. under .. ")" or "", #a, #b, said(a[i]), said(b[i]), how))
+end
+
+-- The window opened on the selected quest's page, as a tracker's click opens it (ns.Show alone: on the list, the page not drawn).
+function T.ShowPage(ns)
+	ns.OpenSwap()
+	ns.Show()
+end
+
 -- The settings window (UI/Options/) as the user drives it: T.Setting(ns, label) opens it with the cog when it is
 -- shut and gives the row with that label (a toggle's r:Click() flips it); T.Choice(r, text), a choice row's
 -- segment with those words (s:Click() picks it, s.fill shows while it is the one picked).
@@ -328,26 +387,27 @@ function T.HoverXP(ns, hit, ready, which)
 	WOW.RunScript(hit, "OnEnter")
 	T.eq(tip(), "ready", "over the ready segment: its tooltip")
 	at(1, "right")
-	WOW.RunScript(hit, "OnUpdate", 0.01)
+	WOW.NextFrame()
 	T.eq(tip(), "ready", "1 past its right end: still the ready tooltip, no flicker")
 	at(2, "right")
-	WOW.RunScript(hit, "OnUpdate", 0.01)
+	WOW.NextFrame()
 	T.eq(tip(), "bar", "2 past: the bar's tooltip")
 	at(1, "right")
-	WOW.RunScript(hit, "OnUpdate", 0.01)
+	WOW.NextFrame()
 	T.eq(tip(), "bar", "back to 1 past: still the bar's")
 	at(-0.5, "right")
-	WOW.RunScript(hit, "OnUpdate", 0.01)
+	WOW.NextFrame()
 	T.eq(tip(), "ready", "inside again: the ready tooltip")
 	at(-1, "left")
-	WOW.RunScript(hit, "OnUpdate", 0.01)
+	WOW.NextFrame()
 	T.eq(tip(), "ready", "1 before its left end: still the ready tooltip")
 	at(-2, "left")
-	WOW.RunScript(hit, "OnUpdate", 0.01)
+	WOW.NextFrame()
 	T.eq(tip(), "bar", "2 before: the bar's")
 	WOW.RunScript(hit, "OnLeave")
 	T.eq(GameTooltip:IsShown(), false, "leaving the bar hides it")
-	T.eq(hit:GetScript("OnUpdate"), nil, "and stops following")
+	WOW.NextFrame()
+	T.eq(GameTooltip:IsShown(), false, "and stops following")
 	WOW.cursorX = nil
 end
 
@@ -435,10 +495,10 @@ function T.FakeMenu()
 end
 
 ----------------------------------------
--- A WorldMapFrame stand-in for Map mode's docked map (UI/Frame/MapDock.lua). C_Map.OpenWorldMap queues the game's
--- WORLD_MAP_OPEN; w.deliver() runs it as the game does on the next frame (shows the map windowed or maximised by
--- miniWorldMap, its quest panel by questLogOpen, sets the map and resets the zoom). test_mapmode.lua and
--- tests/profile.lua (the docked-map session) use it.
+-- A WorldMapFrame stand-in for Map mode's docked map (UI/Map/MapDock.lua). C_Map.OpenWorldMap shows and sets it within the
+-- call, as the game does (WORLD_MAP_OPEN is a synchronous event), its OnShow then or after (WOW.nested); w.opens: every ask,
+-- w.queue: those since the last w.deliver(), which lets the next frame come. w.late: they wait for w.deliver() (w.showFirst: the
+-- map's OnShow before the set, else after). w.stuck: the game doesn't open it.
 ----------------------------------------
 function T.FakeMap()
 	local w = CreateFrame("Frame", "WorldMapFrame", UIParent)
@@ -472,9 +532,6 @@ function T.FakeMap()
 	end
 	PlayerMovementFrameFader = { AddFrame = never, AddDeferredFrame = never, RemoveFrame = never }
 	WOW.cvars.mapFade = "1"
-	w:SetScript("OnShow", function()
-		w.fading = true
-	end)
 	function w.walk(moving)
 		if w.fading then
 			w:SetAlpha(moving and GetCVar("mapFade") == "1" and 0.5 or 1)
@@ -486,8 +543,14 @@ function T.FakeMap()
 		w:SetAlpha(1)
 	end)
 	local gameSize = w.SetSize -- the game's own sizing, past any test's guard
+	local function right() -- the canvas ends this far from the map's right edge: its inset (w.inset: another client's), the quest list
+		return (w.inset or 3) + (QuestMapFrame:IsShown() and (w.questLogWidth or 0) or 0)
+	end
 	function sc.GetWidth()
-		return w:GetWidth() - 2 - 3 - (QuestMapFrame:IsShown() and (w.questLogWidth or 0) or 0)
+		return w:GetWidth() - 2 - right()
+	end
+	function sc.GetRight()
+		return w:GetRight() - right()
 	end
 	function sc.GetHeight()
 		return w:GetHeight() - 67 - 2
@@ -547,10 +610,37 @@ function T.FakeMap()
 		local art = C_Map.GetMapArtID and C_Map.GetMapArtID(ui)
 		if ui ~= w.mapID or art ~= sc.art or not sc.zoomLevels then
 			w.mapID, w.mapArtID, w.expandedMapInsetsByMapID = ui, art, {}
+			w.turns = (w.turns or 0) + 1 -- (each 5 to 20 ms in the game)
 			sc.make(ui)
 		end
 	end
 	w.setMap = setMap
+	-- As WorldMapMixin:OnShow: since the login the state the player's settings say; the player's map, whole; then the state it is in once
+	-- more, where miniWorldMap says the same (its Minimize or Maximize: the quest panel as its own setting has it, the zoom levels made
+	-- anew). A setting that says another changes nothing.
+	w:SetScript("OnShow", function()
+		local mini = GetCVar("miniWorldMap") == "1"
+		local function again()
+			QuestMapFrame:SetShown(not w.maxed and GetCVar("questLogOpen") == "1")
+			if not w.maxed then
+				gameSize(w, w.minimizedWidth + (QuestMapFrame:IsShown() and w.questLogWidth or 0), w.minimizedHeight)
+			end
+			w.BlackoutFrame:SetShown(w.maxed)
+			sc.make(w.mapID)
+		end
+		w.fading = true
+		if not w.shownOnce then
+			w.shownOnce, w.maxed = true, not mini
+			again()
+		end
+		if WOW.playerMap then
+			setMap(WOW.playerMap)
+		end
+		sc.reset()
+		if mini ~= w.maxed then
+			again()
+		end
+	end)
 	-- the user's own zoom and pan (the game's doing: not ours, not counted)
 	function w.userView(s, x, y)
 		place(s, x, y)
@@ -629,6 +719,12 @@ function T.FakeMap()
 		WOW.cvars[k] = v ~= nil and tostring(v) or nil
 	end
 	WOW.cvars.miniWorldMap, WOW.cvars.questLogOpen = "0", "1"
+	local function open(ui) -- the game's OpenWorldMap
+		w:Show()
+		if ui then
+			setMap(ui)
+		end
+	end
 	C_Map.OpenWorldMap = function(ui)
 		if WOW.lockdown then -- refused from add-on code in combat, as the game does (taint.log, 21 Dec 2026)
 			w.refused = (w.refused or 0) + 1
@@ -636,42 +732,24 @@ function T.FakeMap()
 		end
 		w.opens[#w.opens + 1] = { ui = ui, mini = GetCVar("miniWorldMap"), log = GetCVar("questLogOpen") }
 		w.queue[#w.queue + 1] = ui or false
+		if not (w.late or w.stuck) then
+			open(ui)
+		end
+	end
+	function w.byPlayer(ui) -- the player's own M, or a map link (at ui)
+		WOW.Secure(open, ui)
 	end
 	function w.deliver()
 		local q = w.queue
 		w.queue = {}
-		for _, ui in ipairs(q) do
-			if not w:IsShown() then
-				-- this client (in game 16 Dec 2026): the requested map is set first, then the map's deferred OnShow sets the
-				-- player's map and resets the view; w.showFirst: the other order (OnShow, then the requested map)
-				if ui and not w.showFirst then
-					setMap(ui)
+		if w.late then
+			for _, ui in ipairs(q) do
+				if w.showFirst then
+					open(ui)
+				else
+					WOW.InShow(open, ui)
 				end
-				local first = not w.shownOnce
-				if first then -- the first show after a login reads the CVars; later ones keep the last state
-					w.shownOnce = true
-					w.maxed = GetCVar("miniWorldMap") ~= "1"
-					QuestMapFrame:SetShown(GetCVar("questLogOpen") == "1")
-					if not w.maxed then
-						gameSize(w, 702, 534) -- the game's Minimize: its windowed size (its own call: never refused)
-					end
-				end
-				w.BlackoutFrame:SetShown(w.maxed)
-				w:Show()
-				if first then
-					sc.make(w.mapID) -- Minimize's OnFrameSizeChanged
-				end
-				if WOW.playerMap then -- OnShow: the player's map, then ResetZoom
-					setMap(WOW.playerMap)
-				end
-				sc.reset()
-				if ui and w.showFirst then
-					setMap(ui)
-				end
-			elseif ui then
-				setMap(ui)
 			end
-			WOW.Fire("WORLD_MAP_OPEN", ui or nil)
 		end
 		if w.afterShow then -- the same frame as the game's show, before our take (a test's hook)
 			w.afterShow()
@@ -683,13 +761,15 @@ end
 
 ----------------------------------------
 -- A Questie stand-in over tests/fixtures/chains.lua (the QuestieDB graph the mock's chains came from). Like the real
--- install it offers both QuestieDB's public API (LibQuestieDB.Quest / .Npc / .Object with .Get, RequireContract) and
--- Questie's internal module (QuestieLoader "QuestieDB"). opts.api = "both" (default), "public" or "internal";
--- opts.contract / opts.minContract = the installed QuestieDB's supported range (default 1..5). opts.extra = { [questID] =
+-- install it offers both QuestieDB's public API (.Quest / .Npc / .Object with .Get), by name (GetLibQuestieDB) and by its old
+-- global, and Questie's internal module (QuestieLoader "QuestieDB"). opts.api = "both" (default), "public" or "internal";
+-- opts.contract / opts.minContract = the installed QuestieDB's supported range (default 1..7); opts.old: one too old to be asked
+-- by name; opts.gone: one without the global. Returned .asked: who asked for it, for what. opts.extra = { [questID] =
 -- { field = value } } laid over the fixture's quests (reputationReward, build 2); opts.items = { [itemID] = { field =
--- value } } offers LibQuestieDB.Item (with GetAllIds) for the tray's item index (and QuestieDB.QueryItemSingle for the
--- map's item drops); opts.ready = false: Questie loading. opts.zones = { ui = { [areaID] = uiMapID }, dungeons =
--- { [areaID] = { name, { { zoneID, x, y } } } } } offers Questie's ZoneDB (the map, build 3).
+-- value } } offers its .Item (with GetAllIds) for the tray's item index (and QuestieDB.QueryItemSingle for the
+-- map's item drops); opts.ready = false: Questie loading, till T.QuestieReady(); opts.mute: it can't say when it is ready.
+-- opts.zones = { ui = { [areaID] = uiMapID }, dungeons = { [areaID] = { name, { { zoneID, x, y } } } } } offers Questie's
+-- ZoneDB (the map, build 3).
 ----------------------------------------
 function T.FakeQuestie(opts)
 	opts = opts or {}
@@ -747,13 +827,24 @@ function T.FakeQuestie(opts)
 		end }
 	end
 	if api ~= "internal" then
-		local hi, lo = opts.contract or 5, opts.minContract or 1
-		LibQuestieDB = {
+		local hi, lo = opts.contract or 7, opts.minContract or 1
+		local lib = {
 			RequireContract = function(n)
-				return n >= lo and n <= hi
+				if n >= lo and n <= hi then
+					return true
+				end
+				return false, "contract mismatch: " .. n .. " wanted, " .. lo .. " to " .. hi .. " here"
 			end,
 			Quest = entity(quests), Npc = entity(F.npcs), Object = entity(F.objects),
 		}
+		F.lib, F.asked = lib, {}
+		LibQuestieDB = not opts.gone and lib or nil -- the old global (opts.gone: a QuestieDB without it)
+		GetLibQuestieDB = not opts.old and function(n, by) -- (opts.old: one too old to be asked by name)
+			assert(type(by) == "string" and by ~= "", "pass your addon's name")
+			F.asked[#F.asked + 1] = by .. " " .. n
+			local ok, why = lib.RequireContract(n)
+			return ok and lib or nil, why
+		end or nil
 		if opts.items then
 			local items = entity(opts.items)
 			function items.GetAllIds()
@@ -764,7 +855,7 @@ function T.FakeQuestie(opts)
 				table.sort(ids)
 				return ids
 			end
-			LibQuestieDB.Item = items
+			lib.Item = items
 		end
 	end
 	if opts.items then
@@ -806,6 +897,26 @@ function T.FakeQuestie(opts)
 		return mods[name]
 	end }
 	Questie = { API = { isReady = opts.ready ~= false } }
+	local waiting = {}
+	if not opts.mute then -- (opts.mute: a Questie that can't tell when it is ready)
+		function Questie.API.RegisterOnReady(fn)
+			if Questie.API.isReady then
+				fn()
+			else
+				waiting[#waiting + 1] = fn
+			end
+		end
+	end
+	-- Questie has read its data: it says so.
+	function T.QuestieReady()
+		Questie.API.isReady = true
+		local told = waiting
+		waiting = {}
+		for _, fn in ipairs(told) do
+			fn()
+		end
+		WOW.NextFrame()
+	end
 	WOW.areaNames = F.zones
 	return F
 end

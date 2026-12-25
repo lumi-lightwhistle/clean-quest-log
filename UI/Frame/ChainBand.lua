@@ -16,11 +16,10 @@ local BLACK = { 0, 0, 0 }
 -- The light under the pointer
 ----------------------------------------
 local bands = {}
-local driver
 
--- How lit it is to be: under the pointer, less while pressed.
+-- How lit it is to be: under the pointer, less while pressed (its button's: ns.Press).
 local function want(b)
-	return b.over and (b.down and L.chainBand.press or 1) or 0
+	return b.on.over and (b.on.down and L.chainBand.press or 1) or 0
 end
 
 local function show(b)
@@ -32,36 +31,32 @@ local function show(b)
 	end
 end
 
-local function tick(self, el)
-	local d, busy = el / L.chainBand.fade, false
+local fading = ns.EachFrame("chain light", function(dt)
+	local d, busy = dt / L.chainBand.fade, false
 	for _, b in ipairs(bands) do
 		local to = want(b)
 		if b.at ~= to then
-			b.at = b.at < to and math.min(to, b.at + d) or math.max(to, b.at - d)
+			b.at = ns.Toward(b.at, to, d)
 			busy = busy or b.at ~= to
 			show(b)
 		end
 	end
-	if not busy then
-		self:SetScript("OnUpdate", nil)
-	end
-end
-
-local guarded = ns.Guard("chain light", tick, function()
+	return busy
+end, function()
 	for _, b in ipairs(bands) do
 		b.at = want(b)
 	end
 end)
 
 local function relight(b)
-	if b.hot ~= (b.over or false) then
-		b.hot = b.over or false
+	local hot = b.on.over or false
+	if b.hot ~= hot then
+		b.hot = hot
 		if b.onHot then
 			b.onHot(b.hot)
 		end
 	end
-	driver = driver or CreateFrame("Frame")
-	driver:SetScript("OnUpdate", guarded)
+	fading:Go()
 end
 
 ----------------------------------------
@@ -75,26 +70,7 @@ function ns.ChainBand(on, bright, onHot)
 	b.line:SetPoint("BOTTOMLEFT", on, "BOTTOMLEFT", 0, 0)
 	b.line:SetPoint("BOTTOMRIGHT", on, "BOTTOMRIGHT", 0, 0)
 	b.line:SetHeight(U(L.chainBand.line))
-	on:HookScript("OnEnter", function()
-		b.over = true
-		relight(b)
-	end)
-	local function gone()
-		if b.over or b.down then
-			b.over, b.down = nil, nil
-			relight(b)
-		end
-	end
-	on:HookScript("OnLeave", gone)
-	on:HookScript("OnHide", gone)
-	on:HookScript("OnMouseDown", function(_, button)
-		if button == "LeftButton" then
-			b.down = true
-			relight(b)
-		end
-	end)
-	on:HookScript("OnMouseUp", function()
-		b.down = nil
+	ns.Press(on, function()
 		relight(b)
 	end)
 	return b

@@ -1,0 +1,218 @@
+== your zone held, the others scrolled under it, far apart
+book book - -2.2,-3.1 57.8x57.8
+path step1 - 6.1,28.1 112.1x26.2 left=-48.8 grow=-48.8/0.0/0.0
+path step2 - 111.5,28.1 89.8x26.2
+zones Burning Steppes held 739.3,66.9 90.0x13.8 high=32 own=yes
+easy 3824 held 747.3,104.4 167.1x13.8 high=30 band=706.5,99.3 323.5x24.0 left=40.8 grow=-5.6/0.9/0.0
+normal 4283 held 747.3,128.4 95.1x13.8 high=30 band=706.5,123.3 323.5x24.0 left=40.8 grow=-5.6/0.9/0.0
+ready 3823 held 747.3,152.4 227.1x13.8 high=30 band=706.5,147.3 323.5x24.0 left=40.8 grow=-5.6/0.9/0.0
+ready 4726 held 747.3,176.4 197.1x13.8 high=30 band=706.5,171.3 323.5x24.0 left=40.8 grow=-5.6/0.9/0.0
+zones Azshara list 739.3,210.0 42.0x13.8 high=32
+normal 6805 list 747.3,247.5 155.1x13.8 high=30 band=706.5,242.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
+normal 3509 list 747.3,271.5 155.1x13.8 high=30 band=706.5,266.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
+ready 6804 list 747.3,295.5 179.1x13.8 high=30 band=706.5,290.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
+zones Blackrock Depths list 739.3,343.0 96.0x13.8 high=32
+normal 4263 list 747.3,380.5 95.1x13.8 high=30 band=706.5,375.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
+normal 4123 list 747.3,404.5 185.1x13.8 high=30 band=706.5,399.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
+ready 4286 list 747.3,428.5 185.1x13.8 high=30 band=706.5,423.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
+zones Winterspring list 739.3,476.0 72.0x13.8 high=32
+normal 5082 list 747.3,513.5 173.1x13.8 high=30 band=706.5,508.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
+ready 4842 list 747.3,537.5 185.1x13.8 high=30 band=706.5,532.4 323.5x24.0 left=40.8 grow=0.0/6.5/0.0
+heads Burning Steppes held 706.5,63.8 323.5x20.0 grow=-5.6/0.9/1.7
+heads Azshara list 706.5,206.9 323.5x20.0 grow=0.0/6.5/1.7
+heads Blackrock Depths list 706.5,339.9 323.5x20.0 grow=0.0/6.5/1.7
+heads Winterspring list 706.5,472.9 323.5x20.0 grow=0.0/6.5/1.7
+open Azshara list 706.5,228.6 330.0x99.7
+open Blackrock Depths list 706.5,361.5 330.0x99.7
+open Winterspring list 706.5,494.5 330.0x75.7
+back list - 706.5,56.6 330.0x465.0
+xp xp - 6.1,525.0 1030.4x10.0
+map map - 6.1,56.6 697.0x465.0
+line line - 84.4,6.9 952.0x16.7 band=0.0,0.0 1042.6x540.8
+pane list 706.5,238.5 330.0x252.3
+pane held 706.5,56.6 330.0x465.0
+the path from 48.8, its last step to 194.1,28.1 7.2x26.2
+headText 53.0,20.0 174.0x22.0
+headText 53.0,277.6 87.6x22.0
+headText 53.0,517.0 184.8x22.0
+headText: 4
+questText 67.4,87.5 312.6x22.0
+questText 67.4,130.7 183.0x22.0
+questText 67.4,173.9 301.8x22.0
+questText: 12
+headHeight 0.0,13.0 594.0x36.0
+headHeight 0.0,270.6 594.0x36.0
+headHeight 0.0,510.0 594.0x36.0
+headHeight: 4
+zoneGap 0.0,489.0 594.0x18.0
+zoneGap 0.0,728.3 594.0x18.0
+zoneGap: 2
+listGap 0.0,114.7 594.0x10.8
+listGap 0.0,157.9 594.0x10.8
+listGap 0.0,201.1 594.0x10.8
+listGap: 8
+questPad 0.0,49.0 594.0x27.9
+questPad 0.0,249.7 594.0x20.9
+questPad 0.0,306.6 594.0x27.9
+questPad: 7
+questIndent 0.0,76.9 32.4x43.2
+questIndent 0.0,120.1 32.4x43.2
+questIndent 0.0,163.3 32.4x43.2
+questIndent: 12
+== Simple headings, your zone held no more, its name as the others'
+book book - -2.2,-3.1 57.8x57.8
+path step1 - 6.1,28.1 112.1x26.2 left=-48.8 grow=-48.8/0.0/0.0
+path step2 - 111.5,28.1 89.8x26.2
+zones Azshara list 717.6,65.2 42.0x13.8 high=32
+normal 6805 list 739.3,82.6 155.1x13.8 high=30 band=706.5,80.5 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+normal 3509 list 739.3,100.6 155.1x13.8 high=30 band=706.5,98.5 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+ready 6804 list 739.3,118.6 179.1x13.8 high=30 band=706.5,116.5 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+zones Blackrock Depths list 717.6,149.1 96.0x13.8 high=32
+normal 4263 list 739.3,166.4 95.1x13.8 high=30 band=706.5,164.3 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+normal 4123 list 739.3,184.4 185.1x13.8 high=30 band=706.5,182.3 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+ready 4286 list 739.3,202.4 185.1x13.8 high=30 band=706.5,200.3 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+zones Burning Steppes list 717.6,233.0 90.0x13.8 high=32
+easy 3824 list 739.3,250.3 167.1x13.8 high=30 band=706.5,248.2 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+normal 4283 list 739.3,268.3 95.1x13.8 high=30 band=706.5,266.2 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+ready 3823 list 739.3,286.3 227.1x13.8 high=30 band=706.5,284.2 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+ready 4726 list 739.3,304.3 197.1x13.8 high=30 band=706.5,302.2 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+zones Winterspring list 717.6,335.2 72.0x13.8 high=32
+normal 5082 list 739.3,352.6 173.1x13.8 high=30 band=706.5,350.5 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+ready 4842 list 739.3,370.6 185.1x13.8 high=30 band=706.5,368.5 323.5x18.0 left=32.8 grow=0.0/6.5/0.0
+heads Azshara list 706.5,56.6 323.5x30.0 grow=0.0/6.5/0.0
+heads Blackrock Depths list 706.5,140.5 323.5x30.0 grow=0.0/6.5/0.0
+heads Burning Steppes list 706.5,224.3 323.5x30.0 grow=0.0/6.5/0.0
+heads Winterspring list 706.5,326.6 323.5x30.0 grow=0.0/6.5/0.0
+open Azshara list 706.5,56.6 330.0x83.9
+open Blackrock Depths list 706.5,140.5 330.0x83.9
+open Winterspring list 706.5,326.6 330.0x66.1
+open Burning Steppes list 706.5,224.3 330.0x102.2
+back list - 706.5,56.6 330.0x465.0
+xp xp - 6.1,525.0 1030.4x10.0
+map map - 6.1,56.6 697.0x465.0
+line line - 84.4,6.9 952.0x16.7 band=0.0,0.0 1042.6x540.8
+pane list 706.5,56.6 330.0x463.0
+the path from 48.8, its last step to 194.1,28.1 7.2x26.2
+headText 14.0,16.0 87.6x22.0
+headText 14.0,167.0 184.8x22.0
+headText 14.0,318.0 174.0x22.0
+headText: 4
+questText 53.0,48.2 291.0x22.0
+questText 53.0,80.6 291.0x22.0
+questText 53.0,113.0 215.4x22.0
+questText: 12
+headHeight 0.0,0.0 594.0x54.0
+headHeight 0.0,151.0 594.0x54.0
+headHeight 0.0,302.0 594.0x54.0
+headHeight: 4
+zoneGap 0.0,145.6 594.0x10.8
+zoneGap 0.0,296.6 594.0x10.8
+zoneGap 0.0,480.6 594.0x10.8
+zoneGap: 3
+listGap 0.0,73.4 594.0x4.0
+listGap 0.0,105.8 594.0x4.0
+listGap 0.0,224.4 594.0x4.0
+listGap: 8
+questPad 0.0,38.0 594.0x5.0
+questPad 0.0,140.2 594.0x10.8
+questPad 0.0,189.0 594.0x5.0
+questPad: 7
+questIndent 0.0,43.0 18.0x32.4
+questIndent 0.0,75.4 18.0x32.4
+questIndent 0.0,107.8 18.0x32.4
+questIndent: 12
+== a quest with a choice, its rewards pinned
+book book - -2.2,-3.1 57.8x57.8
+path step1 - 6.1,28.1 112.1x26.2 left=-48.8 grow=-48.8/0.0/0.0
+path step2 - 111.5,28.1 121.3x26.2
+buttons swapBack - 713.2,32.7 84.0x17.0
+buttons abandon - 706.5,502.6 110.0x19.0
+buttons track - 816.5,502.6 110.0x19.0
+buttons share - 926.5,502.6 110.0x19.0
+choose 1 - 722.5,374.3 296.0x62.8
+medals row - 839.1,335.5 179.4x19.5 high=51.2
+false plate - 706.5,325.8 328.0x176.8
+page title page 722.5,71.1 296.0x20.7 wide=288.0 ink=yes
+page head1 page 722.5,175.5 296.0x14.9 high=34 wide=65.0 ink=yes
+page head2 page 722.5,244.8 296.0x14.9 high=34 wide=71.5 ink=yes
+page paper - 706.5,56.6 330.0x446.0 own=yes ink=yes
+xp xp - 6.1,525.0 1030.4x10.0
+map map - 6.1,56.6 697.0x465.0
+line line - 84.4,6.9 952.0x16.7 band=0.0,0.0 1042.6x540.8
+pane page 706.5,56.6 328.0x269.2
+the path from 48.8, its last step to 225.6,28.1 7.2x26.2
+== a chain's step
+book book - -2.2,-3.1 57.8x57.8
+path step1 - 6.1,28.1 112.1x26.2 left=-48.8 grow=-48.8/0.0/0.0
+path step2 - 111.5,28.1 152.8x26.2
+buttons swapBack - 713.2,32.7 84.0x17.0
+stepDone step6182 chain 492.1,109.5 162.0x13.8 high=30 band=467.1,107.7 236.0x16.7 left=25.0
+stepDone step6183 chain 492.1,126.1 114.0x13.8 high=30 band=467.1,124.3 236.0x16.7 left=25.0
+stepNow step6184 chain 492.1,169.5 126.0x13.8 high=30 band=467.1,167.7 236.0x29.4 left=25.0
+stepNext step6185 chain 492.1,198.9 144.0x13.8 high=30 band=467.1,197.1 236.0x29.4 left=25.0
+stepNext step6186 chain 492.1,255.0 168.0x13.8 high=30 band=467.1,253.2 236.0x16.7 left=25.0
+stepNext step6187 chain 492.1,271.7 162.0x13.8 high=30 band=467.1,269.9 236.0x16.7 left=25.0
+zones place1 chain 478.2,90.6 98.0x16.1 high=32
+zones place2 chain 478.2,150.6 133.0x16.1 high=32 own=yes
+zones place3 chain 478.2,236.2 98.0x16.1 high=32
+false chain - 467.1,56.6 236.0x268.9
+medals row - 957.3,469.2 61.2x19.5 high=51.2
+false plate - 706.5,459.5 328.0x43.1
+page metaBtn page 820.0,187.1 123.5x16.5 ink=yes
+page giverBtn page 722.5,251.1 123.5x16.5 ink=yes
+page title page 722.5,96.4 296.0x20.7 wide=171.0 ink=yes
+page head1 page 722.5,231.6 296.0x14.9 high=34 wide=52.0 ink=yes
+page paper - 706.5,56.6 330.0x446.0 own=yes ink=yes
+xp xp - 6.1,525.0 1030.4x10.0
+map map - 6.1,56.6 697.0x465.0
+line line - 84.4,6.9 952.0x16.7 band=0.0,0.0 1042.6x540.8
+pane page 706.5,85.5 328.0x374.0
+pane chain 467.1,85.5 236.0x206.7
+the path from 48.8, its last step to 257.1,28.1 7.2x26.2
+== a long page; a long chain, scrolled
+book book - -2.2,-3.1 57.8x57.8
+path step1 - 6.1,28.1 112.1x26.2 left=-48.8 grow=-48.8/0.0/0.0
+path step2 - 111.5,28.1 89.8x26.2
+buttons swapBack - 713.2,32.7 84.0x17.0
+buttons abandon - 706.5,502.6 110.0x19.0
+buttons track - 816.5,502.6 110.0x19.0
+buttons share - 926.5,502.6 110.0x19.0
+stepDone step2783 chain 492.1,89.5 120.0x13.8 high=30 band=467.1,87.7 236.0x16.7 left=25.0
+stepDone step2801 chain 492.1,106.1 126.0x13.8 high=30 band=467.1,104.3 236.0x16.7 left=25.0
+stepDone step2681 chain 492.1,122.8 168.0x13.8 high=30 band=467.1,121.0 236.0x16.7 left=25.0
+stepDone step2702 chain 492.1,139.5 108.0x13.8 high=30 band=467.1,137.7 236.0x16.7 left=25.0
+stepDone step2701 chain 492.1,156.1 108.0x13.8 high=30 band=467.1,154.3 236.0x16.7 left=25.0
+stepDone step2721 chain 492.1,199.5 66.0x13.8 high=30 band=467.1,197.7 236.0x16.7 left=25.0
+stepDone step2743 chain 492.1,242.8 156.0x13.8 high=30 band=467.1,241.0 236.0x16.7 left=25.0
+stepDone step2744 chain 492.1,286.1 126.0x13.8 high=30 band=467.1,284.3 236.0x16.7 left=25.0
+stepDone step3141 chain 492.1,302.8 72.0x13.8 high=30 band=467.1,301.0 236.0x16.7 left=25.0
+stepDone step3508 chain 492.1,319.5 132.0x13.8 high=30 band=467.1,317.7 236.0x16.7 left=25.0
+stepNow step3509 chain 492.1,336.1 156.0x13.8 high=30 band=467.1,334.3 236.0x29.4 left=25.0
+stepNext step3510 chain 492.1,365.6 156.0x13.8 high=30 band=467.1,363.8 236.0x16.7 left=25.0
+stepNext step3511 chain 492.1,382.3 156.0x13.8 high=30 band=467.1,380.5 236.0x16.7 left=25.0
+stepNext step3602 chain 492.1,398.9 84.0x13.8 high=30 band=467.1,397.1 236.0x16.7 left=25.0
+stepNext step3621 chain 492.1,442.3 174.0x13.8 high=30 band=467.1,440.5 236.0x16.7 left=25.0
+stepNext step3625 chain 492.1,452.0 199.9x27.6 high=30 band=467.1,457.1 236.0x16.7 left=25.0
+stepNext step3626 chain 492.1,502.3 192.0x13.8 high=30 band=467.1,500.5 236.0x16.7 left=25.0
+stepNext step3627 chain 492.1,518.9 198.0x13.8 high=30 band=467.1,517.1 236.0x16.7 left=25.0
+stepNext step3628 chain 492.1,535.6 174.0x13.8 high=30 band=467.1,533.8 236.0x16.7 left=25.0
+zones place1 chain 478.2,70.6 112.0x16.1 high=32
+zones place2 chain 478.2,180.6 91.0x16.1 high=32
+zones place3 chain 478.2,223.9 112.0x16.1 high=32
+zones place4 chain 478.2,267.3 49.0x16.1 high=32 own=yes
+zones place5 chain 478.2,423.4 126.0x16.1 high=32
+zones place6 chain 478.2,483.4 112.0x16.1 high=32
+false chain - 467.1,56.6 236.0x465.0
+medals row - 957.3,469.2 61.2x19.5 high=51.2
+false plate - 706.5,459.5 328.0x43.1
+page metaBtn page 808.5,137.6 104.0x16.5 ink=yes
+page title page 722.5,96.4 296.0x20.7 wide=189.0 ink=yes
+page head1 page 722.5,200.8 296.0x14.9 high=34 wide=58.5 ink=yes
+page head2 page 722.5,250.1 296.0x14.9 high=34 wide=71.5 ink=yes
+page paper - 706.5,56.6 330.0x446.0 own=yes ink=yes
+xp xp - 6.1,525.0 1030.4x10.0
+map map - 6.1,56.6 697.0x465.0
+line line - 84.4,6.9 952.0x16.7 band=0.0,0.0 1042.6x540.8
+pane page 706.5,85.5 328.0x360.8
+pane chain 467.1,110.8 236.0x355.4
+the path from 48.8, its last step to 194.1,28.1 7.2x26.2

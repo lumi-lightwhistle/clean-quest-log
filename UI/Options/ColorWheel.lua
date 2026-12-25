@@ -17,14 +17,11 @@ local function wear(v)
 	K.Refresh()
 end
 
-local follow = CreateFrame("Frame") -- once a frame, however often the wheel says it moved
-follow:Hide()
-follow:SetScript("OnUpdate", ns.Guard("colour wheel", function(self)
-	self:Hide()
+local follow = ns.EachFrame("colour wheel", function() -- once a frame, however often the wheel says it moved
 	if wheel then
 		wear(wheel.v)
 	end
-end))
+end)
 
 -- What it was opened from is gone, or another colour is picked: the wheel goes, its colour stays. p: only if it is that one's.
 function K.ShutWheel(p)
@@ -33,7 +30,7 @@ function K.ShutWheel(p)
 		return
 	end
 	wheel = nil
-	follow:Hide()
+	follow:Stop()
 	if was and frame and frame:IsShown() and frame.swatchFunc == was.fn then
 		frame:Hide()
 	end
@@ -56,13 +53,13 @@ function K.OpenWheel(p, from)
 			return -- as it opens it says the colour it was given
 		end
 		me.v = Logic.HexOf({ r, g, b })
-		follow:Show()
+		follow:Go()
 	end
 	wheel = me
 	frame:SetupColorPickerAndShow({ r = from[1], g = from[2], b = from[3], hasOpacity = false, swatchFunc = me.fn,
 		cancelFunc = function()
 			if wheel == me then
-				follow:Hide()
+				follow:Stop()
 				wear(was)
 				wheel = nil
 			end

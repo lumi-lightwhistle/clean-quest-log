@@ -6,8 +6,23 @@ local U = ns.U
 local max, min = math.max, math.min
 
 ----------------------------------------
--- The slim pixel scroll (the page's and the drawer's): no scroll frame, the content moved by whole units
+-- The slim pixel scroll (the page's and the drawer's): no scroll frame, the content moved by whole pixels
 ----------------------------------------
+-- The content `off` units up in its area, on a whole pixel of the screen: the client puts text on one by itself, but no art, so
+-- anywhere between two a line stands off its icon, and the chain's bars are smeared (UI/Frame/Groove.lua).
+function ns.ScrollTo(content, area, off)
+	content.off = off
+	content:SetPoint("TOPLEFT", area, "TOPLEFT", U(content.over or 0), U(ns.Whole(off)))
+end
+
+-- The content x units over as well, however it is scrolled meanwhile, till it is put back (0): Swap's slide.
+function ns.ScrollOver(content, area, x)
+	if (content.over or 0) ~= x then
+		content.over = x
+		ns.ScrollTo(content, area, content.off or 0)
+	end
+end
+
 -- The content sits in area (H tall) moved up by off, clamped to its height; a thumb (and track) shows when it
 -- overflows (by more than a rounding: Map mode's chain box is sized to its content), with its grip (ns.ThumbDrag).
 -- Returns the clamped offset.
@@ -15,7 +30,7 @@ function ns.SlimScroll(content, area, thumb, track, off, total, H)
 	local maxOff = total - H > 0.01 and total - H or 0
 	off = max(0, min(off or 0, maxOff))
 	content:ClearAllPoints()
-	content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, U(off))
+	ns.ScrollTo(content, area, off)
 	if maxOff > 0 then
 		local th = max(L.thumb.minH, H * H / total)
 		local top = off / maxOff * (H - th)
@@ -42,18 +57,18 @@ end
 -- A notch moves the pane's target; the offset eases out (1 - (1 - t)^3) to it over WHEEL_TIME (CQT's 0.2 s) or `dur`; a
 -- notch mid-run restarts to the combined target. get() reads the offset; set(v) draws v, returns the kept (clamped).
 local WHEEL_TIME = 0.2
-local glides, glider = {}, nil
+local glides = {}
 
 -- A pane someone else moved since its glide's last step; a scroll frame gives its offset back a hair off (32 bits).
 local function moved(g, now)
 	return math.abs(now - g.at) > 1e-3
 end
 
-local function glide(self, el)
+local function glide(dt)
 	local busy = false
 	for key, g in pairs(glides) do
 		local now = g.get()
-		g.t = g.t + el
+		g.t = g.t + dt
 		local p = math.min(1, g.t / g.dur)
 		local v = p >= 1 and g.to or g.from + (g.to - g.from) * (1 - (1 - p) ^ 3)
 		if math.abs(g.to - v) < 0.25 then
@@ -70,13 +85,11 @@ local function glide(self, el)
 			end
 		end
 	end
-	if not busy then
-		self:SetScript("OnUpdate", nil)
-	end
+	return busy
 end
 
--- After an error in a glide (ST1): the glides dropped (the glider stopped by ns.Guard), each pane still where its glide
--- left it drawn at its target (a pane redrawn meanwhile kept, as glide drops it); one that fails again is passed by.
+-- After an error in a glide (ST1): the glides dropped, each pane still where its glide left it drawn at its target (a pane
+-- redrawn meanwhile kept, as glide drops it); one that fails again is passed by.
 local function glideEnd()
 	local list = glides
 	glides = {}
@@ -87,7 +100,7 @@ local function glideEnd()
 		end
 	end
 end
-local guardedGlide = ns.Guard("scroll glide", glide, glideEnd)
+local gliding = ns.EachFrame("scroll glide", glide, glideEnd)
 
 function ns.Glide(key, get, set, d, hi, dur)
 	local now = get()
@@ -99,8 +112,7 @@ function ns.Glide(key, get, set, d, hi, dur)
 	g.get, g.set, g.at = get, set, now
 	g.to = math.max(0, math.min(hi, g.to + d))
 	g.dur, g.from, g.t = dur or WHEEL_TIME, now, 0
-	glider = glider or CreateFrame("Frame")
-	glider:SetScript("OnUpdate", guardedGlide)
+	gliding:Go()
 end
 
 function ns.StopGlide(key)
@@ -126,7 +138,7 @@ function ns.ThumbDrag(area, thumb, key, get, set, info)
 	grip:SetAllPoints(thumb)
 	grip:EnableMouse(true)
 	grip:Hide()
-	local drag
+	local drag, dragging
 	local function pointer()
 		local _, y = GetCursorPosition()
 		return y / area:GetEffectiveScale() / ns.Layout.k
@@ -134,33 +146,32 @@ function ns.ThumbDrag(area, thumb, key, get, set, info)
 	local function stop()
 		drag = nil
 		grip.dragging = false -- read by ns.HoverThumb (a field, not a widget call)
-		grip:SetScript("OnUpdate", nil)
+		dragging:Stop()
 	end
-	local function step()
-		local down = rawget(_G, "IsMouseButtonDown")
-		if not drag or (down and not down("LeftButton")) then
+	dragging = ns.EachFrame("scroll drag", function()
+		if not (drag and IsMouseButtonDown("LeftButton")) then
 			stop()
-			return
+			return false
 		end
 		local total, H, hi, run = info()
 		run = run or H
 		local th = math.max(ns.Layout.thumb.minH, run * H / total)
 		if total <= H or run <= th then
-			return
+			return true
 		end
 		local v = drag.off + (drag.y - pointer()) * (total - H) / (run - th)
 		v = math.max(0, math.min(hi or (total - H), v))
 		if v ~= get() then
 			set(v)
 		end
-	end
-	local guardedStep = ns.Guard("scroll drag", step, stop) -- an error ends the drag (ST1)
+		return true
+	end, stop)
 	grip:SetScript("OnMouseDown", function(_, button)
 		if button == "LeftButton" then
 			ns.StopGlide(key)
 			drag = { y = pointer(), off = get() }
 			grip.dragging = true
-			grip:SetScript("OnUpdate", guardedStep)
+			dragging:Go()
 		end
 	end)
 	grip:SetScript("OnMouseUp", stop)
@@ -180,29 +191,27 @@ local function smooth(t)
 end
 function ns.HoverThumb(pane, thumb)
 	local inT = L.barFade.inT
-	local watch = CreateFrame("Frame", nil, pane)
 	local acc, over, v = 0, false, 0
 	thumb:SetAlpha(0)
-	watch:SetScript("OnUpdate", ns.Guard("scroll bar", function(_, el)
+	ns.WhileShown(pane, "scroll bar", function(dt, first)
 		if not thumb.overflow and v == 0 then
 			return
 		end
-		acc = acc + el
+		acc = first and HOVER_EVERY or acc + dt -- as the pane comes, at once: the pointer may have left it meanwhile
 		if acc >= HOVER_EVERY then
 			acc = 0
 			over = (thumb.grip and thumb.grip.dragging) or pane:IsMouseOver() -- one widget call a check
 		end
 		if over and v < 1 then
-			v = min(1, v + el / inT)
+			v = min(1, v + dt / inT)
 			thumb:SetAlpha(smooth(v))
 		elseif not over and v > 0 then
 			v = 0
 			thumb:SetAlpha(0)
 		end
-	end, function() -- after an error (ST1): the watch stopped, the bar left showing where the pane scrolls
+	end, function() -- after an error (ST1): the bar left showing where the pane scrolls
 		thumb:SetAlpha(thumb.overflow and 1 or 0)
-	end))
-	return watch
+	end)
 end
 
 -- A slim bar (L.lbar) drawn by ns.SlimScroll at its area's right edge, moved lbar.r in from that edge (the chain pane,

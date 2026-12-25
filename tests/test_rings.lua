@@ -1,7 +1,7 @@
 -- rings (one look for every ping: the user's picks, 23 Dec 2026, docs/decisions/map-light.md): the rings round a goal's
--- places on the map, or one line round its crowd (UI/Drawer/Map/RingRules.lua, UI/Frame/MapRings.lua): which places are one,
+-- places on the map, or one line round its crowd (UI/Map/RingRules.lua, UI/Map/MapRings.lua): which places are one,
 -- when they are a crowd; the line's grid: where it lies all the way in, no gap and no overlap, nothing past the map's edge;
--- few pieces touched. When the pointer lights a place (Logic.CalmLight), how one light turns to the next (Logic.Glide).
+-- few pieces touched, none in the frame it is asked for. When the pointer lights a place (Logic.CalmLight), how one light turns to the next (Logic.Glide).
 
 local W, H = 1000, 600
 local R = { near = 60, pad = 20, least = 30, many = 4, big = 110, line = 46 }
@@ -41,6 +41,8 @@ T.test("places near each other, by way of others too, are one ring, clear of the
 	T.eq(out[1].r, 30, "several on one spot: one")
 	T.eq(#rings({}, W, H, R), 0)
 end)
+-- a ring on every point, over each other
+T.catches("< R.near ^ 2 then", "< 0 then")
 
 T.test("more places than four, or one too wide for a ring: one line round the crowd", function()
 	local rings = rules().LitRings
@@ -53,6 +55,8 @@ T.test("more places than four, or one too wide for a ring: one line round the cr
 	T.eq(out[1].r, 46)
 	T.eq(select(2, rings(pts({ { 100, 100 }, { 150, 100 }, { 200, 100 }, { 250, 100 }, { 300, 100 } }), W, H, R)), true, "240 wide")
 end)
+-- a ring round each place of a crowd, however many
+T.catches("if #out == R.many or ", "if ")
 
 ----------------------------------------
 -- The line's grid
@@ -107,6 +111,8 @@ T.test("the grid: a ring's line where it should lie, all the way in; each cell o
 	Lo.RingGrid(G, { { x = -400, y = 300, r = 30 } }, false, B, S)
 	T.eq(#cells(G, 0), 0, "wholly off the map: nothing")
 end)
+-- the line gone before it is all the way in
+T.catches("most > -S.soft then", "most > S.soft then")
 
 T.test("a crowd's line: one line round them all, none between them, smooth where two meet", function()
 	local Lo = rules()
@@ -142,21 +148,33 @@ T.test("a crowd's line: one line round them all, none between them, smooth where
 	T.eq(G.cell, 20)
 	T.near(f(1280, 1000), 4 * at, 1.2, "one shape at any zoom")
 end)
+-- a crowd's line with a kink where two circles meet
+T.catches("S.crowd * sqrt(z) or", "S.crowd * sqrt(z) * 0.1 or")
+-- a zoomed crowd's line with corners and stray loops
+T.catches("floor(S.smooth * z + 0.5)", "S.smooth")
 
-T.test("the drawing: in once over half a second, then still; its pieces let go as the line passes; the pieces used again", function()
+T.test("the drawing: nothing in the frame it is asked for, then its grid alone; in once over half a second, then still; its "
+	.. "pieces let go as the line passes; the pieces used again", function()
 	T.MockLog()
 	local ns = T.Load()
 	local A = ns.Layout.mm.light.around
 	local on = CreateFrame("Frame", nil, UIParent)
 	local s = ns.Rings(on)
 	local box = { x0 = 0, y0 = 0, x1 = 697, y1 = 465 }
-	s:Lay({ { x = 300, y = 200, r = 20 } }, false, box)
+	local ring = { { x = 300, y = 200, r = 20 } }
+	s:Lay(ring, false, box)
 	s:Play(WOW.now)
-	T.eq(s.f:GetAlpha(), 0, "from nothing")
-	T.near(s.v, A.travel, 1e-6, "from wide")
+	s:Tick(WOW.now)
+	T.eq(s.n .. " " .. tostring(s.G.f), "0 nil", "a page opens and the map turns in this frame: nothing of ours")
+	s:Tick(WOW.now + 0.01)
+	T.eq(s.n, 0, "its grid has a frame of its own")
+	T.ok(s.G.top > 0)
+	s:Tick(WOW.now + 0.02)
+	T.near(s.f:GetAlpha(), ns.C.mapRing[4] * 0.05, 1e-6, "from nothing")
+	T.near(s.v, A.travel * 0.98 ^ 2, 1e-6, "from wide")
 	local wide = s.n
 	local set, max = 0, 0
-	for i = 1, 27 do
+	for i = 2, 27 do
 		s:Tick(WOW.now + i * 0.02)
 		set = 0
 		for k = 1, #s do
@@ -179,7 +197,21 @@ T.test("the drawing: in once over half a second, then still; its pieces let go a
 	s:Clear()
 	T.eq(s.n, 0)
 	T.eq(s[1]:IsShown(), false)
+	-- at rest, the map's view turned under it: at once, where it stands, and only the pieces the line is on
+	s = ns.Rings(on)
+	s:Lay(ring, false, box)
+	s:Tick(WOW.now)
+	T.ok(s.n > 0)
+	T.eq(#s, s.n, "none that it is past")
 end)
+-- pieces the line has passed stay lit
+T.catches("if lo[at] - v >= R.soft then", "if false then")
+-- every piece from wide to rest laid at once, most only to be hidden again
+T.catches("if lo[at] - v < R.soft then", "if true then")
+-- the grid worked out in the frame the page opens
+T.catches("if at == now or not", "if not")
+-- the grid and the first of the line in one frame
+T.catches("if at and not self.v then", "if false then")
 
 ----------------------------------------
 -- When the pointer lights a place
@@ -215,6 +247,12 @@ T.test("the pointer's light: it waits, holds, takes the next once it rests; a pa
 	local a2 = { key = "a" }
 	T.eq(calm(H1, a2, 5.2, false, false, A), a2, "the same line drawn again: its new place")
 end)
+-- the light goes the moment the pointer slips off
+T.catches(".off or now + T.hold", ".off or now")
+-- every line a pointer passes over lights up
+T.catches("((H.p or lit) and T.rest or T.first)", "0")
+-- a third light starts while two are still turning
+T.catches("= H.at and not busy ", "= H.at ")
 
 T.test("one light to the next: as dark all the way where neither is clear; the last one's marks gone before the new one's are whole", function()
 	local glide = rules().Glide
@@ -228,3 +266,5 @@ T.test("one light to the next: as dark all the way where neither is clear; the l
 	T.same({ glide(0, 0.5) }, { 0, 1, 0, 1 })
 	T.same({ glide(1, 0.5) }, { 1, 0, 1, 0 })
 end)
+-- two places' marks at once from one to the next
+T.catches("max(0, (u - 0.3) / 0.7)", "u")

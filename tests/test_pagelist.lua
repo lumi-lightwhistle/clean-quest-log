@@ -108,6 +108,60 @@ T.test("Background and Zone headings show an example list: a zone and a dungeon 
 	T.eq(shown(ns) .. tostring(ns.S.listPos), own .. tostring(was), "another page: their list, where it was")
 	T.eq(#ns.errors, 0)
 end)
+-- the player's place in their list lost to the example
+T.catches("\t\tplace = S.listPos\n", "\t\tplace = 0\n")
+
+T.test("their place in the list comes back whichever goes first, the example or what a setting pointed at shows", function()
+	for _, first in ipairs({ "peek", "example" }) do
+		local ns = open()
+		ns.S.listPos = 40
+		ns.PeekList("open")
+		ns.S.listPos = 10 -- as far as the folded one goes
+		ns.Opt.ShowLog("grounds")
+		T.eq(ns.S.listPos, 0, "the example from its top")
+		if first == "peek" then
+			ns.PeekList(nil)
+			T.eq(ns.S.listPos, 0, "still")
+			ns.Opt.ShowLog(nil)
+		else
+			ns.Opt.ShowLog(nil)
+			ns.PeekList(nil)
+		end
+		T.eq(ns.S.listPos, 40, first .. " first")
+	end
+end)
+-- each puts it back by itself
+T.catches("elseif place and not next(by) then", "elseif place then")
+
+T.test("a tracked quest clicked beside the example list, then Back: the example still, for as long as the settings are on it; then their own list", function()
+	local seen = {}
+	for _, beside in ipairs({ false, true }) do
+		local ns = open()
+		ns.S.listPos = 640 -- (the quest selected is in sight there, and isn't from the top)
+		ns.DrawRows()
+		if beside then
+			part(ns, "Background")
+		end
+		ns.OpenQuest(ns.S.sel)
+		WOW.Advance(1)
+		T.eq(ns.SwapView(), "page")
+		ns.SwapBack()
+		WOW.Advance(1)
+		if beside then
+			T.ok(ns.ListKit.Sampled() and shown(ns):find("Winterfall Runners"), "the example")
+			ns.F.options:Hide()
+			WOW.Advance(1)
+		end
+		seen[#seen + 1] = shown(ns) .. " at " .. ns.S.listPos
+		T.eq(#ns.errors, 0)
+	end
+	T.ok(seen[1]:find(" at 640$"), "fixture: where they had it")
+	T.eq(seen[2], seen[1], "as without the settings, and where it was")
+end)
+-- the example goes while the page that was opened still comes in
+T.catches("was.sample and { sample = was.sample } or nil, nil", "nil, nil")
+-- the example's quests stay in the list once the settings are off it, till something else draws it
+T.catches("if same and was.sample ~= to.sample then", "if same and v and was.sample ~= to.sample then")
 
 T.test("its quests are as hard as real ones of their level; the game, which knows neither them nor the same rule by level, isn't asked", function()
 	local asked = 0
@@ -136,6 +190,8 @@ T.test("its quests are as hard as real ones of their level; the game, which know
 	T.eq(asked, 0)
 	T.eq(#ns.errors, 0)
 end)
+-- the example's quests all as at your level
+T.catches("if q.id and q.id < 1", "if false")
 
 T.test("the example's rows take no click, menu, tick or hover card; folds, search and what is saved stay the player's", function()
 	local ns = open()
@@ -178,6 +234,8 @@ T.test("the example's rows take no click, menu, tick or hover card; folds, searc
 	end
 	T.eq(#ns.errors, 0)
 end)
+-- a search finds nothing while the example shows
+T.catches(' and (ns.S.q or "") == ""', "")
 
 T.test("an empty log, the log shut on it, a quest picked meanwhile: the example goes with the page", function()
 	local ns = open(nil, { filter = function()
@@ -275,6 +333,10 @@ T.test("five backgrounds, a side's emblem in one of three ways; the emblem faint
 	T.eq(ns.db.texList, "lionBanner", "and as it stood last")
 	T.eq(#ns.errors, 0)
 end)
+-- a side's background isn't lit
+T.catches("return emblem() or ns", "return ns")
+-- the emblem's way forgotten with another side's
+T.catches("\tlastHow = how or lastHow\n", "")
 
 T.test("open zones: two switches and two sliders; the strength waits for one switch, the darkness for headings with a picture", function()
 	local ns = open()
@@ -285,7 +347,7 @@ T.test("open zones: two switches and two sliders; the strength waits for one swi
 	T.ok(not strong.cover:IsShown(), "one is enough")
 	pics:Click()
 	T.eq(tostring(strong.cover:IsShown()) .. " " .. strong:GetParent().note:GetText(), "true Turn one on first")
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	ns.Opt.Refresh()
 	T.eq(tostring(dark.cover:IsShown()) .. " " .. dark:GetParent().note:GetText(), "true Not with Simple headings")
 end)
@@ -379,6 +441,8 @@ T.test("a quest's size pointed at with every zone shut opens one to see it on; t
 	T.ok(not shown(ns):find("- ", 1, true), "folded again")
 	T.ok(ns.cdb.closed[ns.M.zones[1]], "nothing of it saved")
 end)
+-- a quest's size pointed at with every zone shut shows nothing
+T.catches("\t\tns.PeekList(on.peek)\n", "")
 
 T.test("a size pointed at is lit in the list exactly where it is, follows it as it changes, and goes with the pointer", function()
 	local ns = open()
@@ -418,7 +482,7 @@ T.test("a size pointed at is lit in the list exactly where it is, follows it as 
 	end
 	WOW.RunScript(row(ns, "headHeight"), "OnMouseWheel", 1)
 	WOW.Advance(SOON)
-	T.near(lit(list)[1].h, zones[1].h + ns.NUMS.headHeight.step, 0.6, "higher with it")
+	T.near(lit(list)[1].h, zones[1].h + ns.SETTINGS.headHeight.step, 0.6, "higher with it")
 	leave(high)
 	T.eq(#lit(list), 0, "gone")
 	for _, field in ipairs({ "headText", "zoneGap", "questText", "listGap", "questPad", "questIndent" }) do
@@ -447,3 +511,35 @@ T.test("a size pointed at is lit in the list exactly where it is, follows it as 
 	leave(gap)
 	T.eq(#ns.errors, 0)
 end)
+
+T.test("the settings' pictures of the list aren't drawn while nobody sees them; as they come back they wear what was picked", function()
+	local ns = open()
+	part(ns, "Zone headings")
+	local n, all = nil, {}
+	for _, f in ipairs(WOW.frames) do
+		if f.still and f.map then
+			all[#all + 1] = f
+		end
+	end
+	T.ok(#all > 1, "fixture: their headings")
+	ns.ToggleOptions()
+	WOW.Advance(1)
+	local function painted() -- those drawn in the look worn
+		n = 0
+		for _, f in ipairs(all) do
+			n = n + (f.map.worn == ns.C.worn and 1 or 0)
+		end
+		return n
+	end
+	T.eq(painted(), #all, "fixture")
+	ns.SetLook("wine")
+	WOW.Advance(1)
+	T.eq(painted(), 0, "unseen: not drawn")
+	ns.ToggleOptions()
+	part(ns, "Zone headings")
+	WOW.Advance(1)
+	T.eq(painted(), #all, "in the new look as they come")
+	T.eq(#ns.errors, 0)
+end)
+-- drawn with the log for the rest of the session
+T.catches("if m.row.still and not m.row:IsVisible() then", "if false then")

@@ -3,7 +3,7 @@
 -- show as it is, still, and draws the other one: what is the same on both stands whole, the rest goes over. The panel itself is
 -- one and the same (UI/Frame/Surface.lua: ns.SurfaceWay). What is alike on both: ListSame.lua; how far it is: UI/Frame/Blend.lua.
 local _, ns = ...
-local L, C, F = ns.Layout, ns.C, ns.F
+local L, F = ns.Layout, ns.F
 local K = ns.ListKit
 local same = ns.ListSame
 local MOST = 3 -- copies: pointing goes on to a third choice before the second is whole
@@ -190,27 +190,10 @@ end
 ----------------------------------------
 -- A change
 ----------------------------------------
--- One made, or a put away one as the list is now sized and coloured.
+-- One made, or a put away one, on show again.
 local function ready(n)
 	K.AddRows()
-	local stale = n.worn ~= C.worn
 	hold(n, false)
-	eachRow(n, function(row)
-		if row.sized ~= K.Sizes() then
-			K.SizeRow(row)
-		end
-		if stale then
-			row.memo = nil
-			if row.map then
-				row.map.k = nil
-			end
-		end
-	end)
-	if stale then
-		for _, b in ipairs(F.openBeds) do
-			b.key = nil
-		end
-	end
 	if n.roll then
 		n.roll:Show()
 	end
@@ -258,7 +241,6 @@ local function away(s)
 			t:Hide()
 		end
 	end
-	s.worn = C.worn
 	spare[#spare + 1] = s
 end
 
@@ -273,7 +255,6 @@ function ns.ReadyLists()
 			row:Hide()
 		end
 		trade(shown)
-		new.worn = C.worn
 		spare[1] = new
 	end
 end

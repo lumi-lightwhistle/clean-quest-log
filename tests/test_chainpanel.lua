@@ -69,6 +69,8 @@ T.test("Logic.XPLine / XPLeft: P% to Q%, or up a level and how far in; the XP fr
 	T.eq(Logic.XPLeft({ current = 2, rows = { { step = 1, xp = 100 }, { step = 2, xp = 50 }, { step = 3 },
 		{ step = 4, xp = 7 } } }), 57)
 end)
+-- the maximum level promises a percentage
+T.catches("if p.atMax or max <=", "if max <=")
 
 T.test("Logic.StandAfter / RepLeft / StandRows: a better standing first, then the biggest gain; every faction", function()
 	local Logic = T.Load().Logic
@@ -105,7 +107,6 @@ local FACTIONS = { [72] = "Stormwind", [47] = "Ironforge", [54] = "Gnomeregan Ex
 -- Forever's reputation API: Neutral 100 / 3000 unless a test says; 469 is a header with no standing of its own.
 local STAND = {}
 local function stubRep()
-	GetFactionInfoByID = nil
 	C_Reputation = { GetFactionDataByID = function(id)
 		if not FACTIONS[id] then
 			return nil
@@ -216,10 +217,10 @@ T.test("the final reward: on the panel's foot under the steps, only when the las
 	T.same(texts(p), { "31,120", "experience", "+110", "Ironforge and 1 more" }, "no item at the end: what the chain gives")
 	local h0 = T.box(ns, F.drawer).h
 	final(ns, 6185, { it(1, "Along the way") })
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.eq(texts(p)[1], "31,120", "an item on the way isn't the end's")
 	final(ns, 6187, { it(2, "Shadowmore's Ring", 3) })
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.ok(F.tray:IsShown())
 	local b = px(ns, F.tray, F.drawer)
 	T.near(b.h, 60, 0.01)
@@ -234,19 +235,19 @@ T.test("the final reward: on the panel's foot under the steps, only when the las
 	T.near(ib.y, 10, 0.01)
 	T.near(px(ns, textFs(p, "Final reward"), F.tray).x, 74, 0.01)
 	final(ns, 6187, {}, { it(2, "A"), it(3, "B"), it(4, "C") })
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.same(texts(p), { "Choose 1 of 3", "Final reward" })
 	T.eq(#used(p, "item"), 3)
 	T.ok(px(ns, used(p, "item")[3], F.tray).x + 40 < px(ns, textFs(p, "Choose 1 of 3"), F.tray).x, "beside the icons")
 	final(ns, 6187, { it(9, "Extra") }, { it(2, "A"), it(3, "B") })
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.eq(texts(p)[1], "Choose 1 of 2, plus 1")
 	local many = {}
 	for i = 1, 6 do
 		many[i] = it(10 + i, "Item " .. i)
 	end
 	final(ns, 6187, {}, many)
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.eq(texts(p)[1], "Choose 1 of 6")
 	T.ok(#used(p, "item") <= ns.Layout.tray.max, "as many icons as fit, the words say how many")
 	ns.SetChainView("rewards")
@@ -257,11 +258,15 @@ T.test("the final reward: on the panel's foot under the steps, only when the las
 	final(ns, 6187)
 	WOW.player.level, WOW.player.xp, WOW.player.max = 60, 0, 0
 	ns.Snapshot.Refresh()
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.same(texts(p), { "+110", "Ironforge and 1 more" })
 	local w = px(ns, textFs(p, "+110"), F.tray)
 	T.near(w.y + w.h / 2, 30, 2)
 end)
+-- an item on the way shown as the final reward
+T.catches("if g.n == chain.total", "if true")
+-- the final reward under the Rewards view too
+T.catches("\t\tF.trayLift = 0\n", "")
 
 T.test("Quest chain | Rewards: the two halves' look, a click, their hover; another quest starts on the steps; a picked step let go", function()
 	local ns = open()
@@ -276,25 +281,32 @@ T.test("Quest chain | Rewards: the two halves' look, a click, their hover; anoth
 	T.ok(steps.band.lit > rewards.band.lit, "the view shown stands brighter")
 	local h = T.box(ns, F.drawer).h
 	F.chainRows[4]:Click()
-	T.eq(ns.S.pick, 4)
+	T.eq(ns.S.panel.pick, 4)
 	rewards:Click()
-	T.eq(ns.S.pick, nil, "the step on the page goes: your quest is back on it")
+	T.eq(ns.S.panel.pick, nil, "the step on the page goes: your quest is back on it")
 	rgb(rewards.label, C.chainTabOn)
 	T.ok(rewards.band.lit > steps.band.lit)
 	T.ok(F.tabArea:IsShown() and not F.drawerArea:IsShown())
 	T.ok(T.box(ns, F.drawer).h >= h - 0.01, "the panel doesn't collapse under the pointer")
 	ns.SelectQuest(3509)
-	T.eq(ns.S.chainView, "steps")
+	T.eq(ns.S.panel.view, "steps")
 	T.ok(F.drawerArea:IsShown() and not F.tabArea:IsShown())
 	final(ns, F.drawerChain.rows[#F.drawerChain.rows].id, { it(1, "The end") })
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	ns.ScrollDrawer(10000)
-	local off = ns.S.drawerOff
+	local off = ns.S.panel.off
 	T.ok(off > 0 and F.trayLift > 0, "a long chain at its end, the final reward under it")
 	rewards:Click()
 	steps:Click()
-	T.eq(ns.S.drawerOff, off, "the steps stand where you left them (22 Dec 2026)")
+	T.eq(ns.S.panel.off, off, "the steps stand where you left them (22 Dec 2026)")
 end)
+-- a look at Rewards cuts the steps' scroll
+T.catches("K.SetTotal(K.GainsView, K.GainsView.need, L.chainGains.foot)\n\t\tns.S.panel.kept",
+	"K.SetTotal(K.GainsView, K.GainsView.need, L.chainGains.foot)\n\t\tK.SetTotal(K.StepsView, p.total, L.chainRow.foot)\n\t\tns.S.panel.kept")
+-- the Rewards view leaves a step on the page
+T.catches("ns.S.panel.view = view\n\tns.DropStep()\n", "ns.S.panel.view = view\n")
+-- the panel shrinks under the pointer on Rewards
+T.catches("math.max(p.steps, K.HeadH() + K.DrawGains(chain))", "K.HeadH() + K.DrawGains(chain)")
 
 T.test("Rewards: the items a step at a time, with their choice; what you have had is dimmed; headings; the scroll", function()
 	local ns = open()
@@ -305,7 +317,7 @@ T.test("Rewards: the items a step at a time, with their choice; what you have ha
 	final(ns, 6182, { it(20, "Old Cloak") })
 	final(ns, 6184, { it(40, "Your Boots") })
 	final(ns, 6187, {}, { it(1, "A"), it(2, "B"), it(3, "C") })
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.eq(heads(p), "Items Experience Reputation")
 	local t = table.concat(texts(p), " | ")
 	T.ok(t:find("Done | Step 1 | The First and the Last | Old Cloak | This step | Step 3 | Flint Shadowmore | "
@@ -339,7 +351,7 @@ T.test("Rewards: the items a step at a time, with their choice; what you have ha
 	T.ok(view.total > ns.DrawerKit.ChainAreaH() or not F.tabThumb:IsShown(), "a bar only when it overflows")
 	WOW.RunScript(F.drawerBody, "OnMouseWheel", -1)
 	WOW.Advance(1)
-	T.near(ns.S.tabOff, math.min(ns.Layout.chainGains.wheel, math.max(0, view.total - ns.DrawerKit.ChainAreaH())), 0.01,
+	T.near(ns.S.panel.gainsOff, math.min(ns.Layout.chainGains.wheel, math.max(0, view.total - ns.DrawerKit.ChainAreaH())), 0.01,
 		"the wheel moves this view")
 end)
 
@@ -368,7 +380,7 @@ T.test("Experience: your level and bar with what the chain still brings; its hov
 	WOW.RunScript(hit, "OnLeave")
 	WOW.player.xp = 190000
 	ns.Snapshot.Refresh()
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.ok(table.concat(texts(p), "|"):find("Level 58 to ", 1, true), "up a level")
 end)
 
@@ -379,7 +391,7 @@ T.test("Experience at the maximum level: a full, quiet bar; no percentage, nothi
 	for _, max in ipairs({ 197800, 0 }) do -- the game may still give a bar at the maximum level
 		WOW.player.level, WOW.player.xp, WOW.player.max = 60, max / 2, max
 		ns.Snapshot.Refresh()
-		ns.RenderTray()
+		ns.RenderChainPanel()
 		T.ok(textFs(p, "Maximum level"))
 		local all = table.concat(texts(p), " | ")
 		T.eq(all:find("%%") or all:find("to come"), nil, all)
@@ -394,7 +406,7 @@ T.test("Experience at the maximum level: a full, quiet bar; no percentage, nothi
 	end
 	WOW.player.level, WOW.player.xp, WOW.player.max = 59, 100000, 197800
 	ns.Snapshot.Refresh()
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.eq(#bar(ns, p, 1), 2, "a level under it: your own bar")
 end)
 
@@ -419,9 +431,23 @@ T.test("Reputation: every faction with your standing, a better one first, a loss
 	WOW.RunScript(hits[3], "OnEnter")
 	T.eq(WOW.tooltip.lines[3].text .. WOW.tooltip.lines[3].right, "Earned so far+50")
 	WOW.RunScript(hits[3], "OnLeave")
+	-- a standing the game keeps to itself, as it does with numbers in a fight: the panel is whole, that one as if not known
+	local secret = issecretvalue
+	function issecretvalue(v)
+		return v == 8950 or v == 5
+	end
+	ns.RenderChainPanel()
+	T.eq(#ns.errors, 0, "nothing calculated with a secret")
+	T.ok(textFs(p, "+110") and textFs(p, "-40"), "every faction there")
+	T.eq(table.concat(texts(p), " "):find("Friendly", 1, true), nil, "yours with one not known: Neutral")
+	issecretvalue = secret
 	ns.SelectQuest(6184)
 	STAND[47] = nil
 end)
+-- a header with no standing of its own listed as a faction
+T.catches("\t\t\tif real then", "\t\t\tif true then")
+-- a secret standing calculated with
+T.catches("local i = d and see(d.reaction)", "local i = d and d.reaction")
 
 T.test("a chain with none of it: no Experience, no Reputation, no foot; nothing left over from the last quest", function()
 	local ns = open({ extra = { [6182] = { xp = 0 }, [6183] = { xp = 0 } } })
@@ -434,7 +460,7 @@ T.test("a chain with none of it: no Experience, no Reputation, no foot; nothing 
 		r.xp, r.level = nil, nil
 	end
 	ns.Snapshot.Details.cache[6187] = { id = 6187, final = true, rewards = {}, choices = {} }
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.same(texts(p), { "Nothing from this chain" })
 	T.ok(before > 1)
 	for i = 2, #p.list.text do
@@ -477,7 +503,7 @@ end)
 local function pay(ns, list)
 	for _, r in ipairs(ns.SelectedChain().rows) do
 		WOW.gold[r.id], WOW.rewardData[r.id] = list[r.id] or 0, true
-		WOW.Fire("QUEST_DATA_LOAD_RESULT", r.id, true)
+		WOW.Say("QUEST_DATA_LOAD_RESULT", r.id, true)
 	end
 end
 
@@ -487,7 +513,6 @@ local function coins(n)
 end
 
 local function coined(opts)
-	C_CurrencyInfo = C_CurrencyInfo or {}
 	C_CurrencyInfo.GetCoinTextureString = coins
 	WOW.gold, WOW.rewardData, WOW.loadRequests = {}, {}, {}
 	return open(opts)
@@ -496,7 +521,7 @@ end
 local function max60(ns)
 	WOW.player.level, WOW.player.xp, WOW.player.max = 60, 0, 0
 	ns.Snapshot.Refresh()
-	ns.RenderTray()
+	ns.RenderChainPanel()
 end
 
 -- No two of the foot's words lie over each other, and none leaves it.
@@ -519,11 +544,11 @@ T.test("the gold is asked for once, all together; the panel drawn once, when the
 	for _, r in ipairs(rows) do
 		T.ok((WOW.loadRequests[r.id] or 0) >= 1, "asked for " .. r.id) -- your own quest by its page too (Data/Details.lua)
 	end
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.eq(WOW.loadRequests[rows[1].id], 1, "once")
 	T.eq(ns.ChainGold(ns.SelectedChain()), nil, "no total from a part of them")
 	final(ns, 6184) -- your own quest's page read: its answer draws nothing of its own
-	local tray = counter(ns, "RenderTray")
+	local tray = counter(ns, "RenderGives")
 	pay(ns, { [6182] = 12000, [6187] = 3450 })
 	T.eq(tray[1], 1, "drawn once")
 	T.eq(textFs(ns.F.trayPool, "1g 54s 50c"):IsShown(), true)
@@ -538,20 +563,26 @@ T.test("the gold is asked for once, all together; the panel drawn once, when the
 	WOW.Advance(3.1)
 	T.eq(ns.ChainGold(ns.SelectedChain()).all, 100 * (#rows - 1))
 	WOW.rewardData[last] = true
-	WOW.Fire("QUEST_DATA_LOAD_RESULT", last, true)
+	WOW.Say("QUEST_DATA_LOAD_RESULT", last, true)
 	T.eq(ns.ChainGold(ns.SelectedChain()).all, 100 * #rows)
 	T.ok(textFs(ns.F.trayPool, coins(100 * #rows)))
 end)
+-- a quest the game hasn't loaded taken as paying nothing
+T.catches("and (n > 0 or HaveQuestRewardData(id)) ", "")
+-- the panel drawn for every quest's gold that comes
+T.catches("return pays and pays.all > 0 and stepToo()", "return chain and stepToo()")
 
 T.test("the gold come while the window is shut: nothing drawn; there on the next show", function()
 	local ns = coined()
 	ns.Hide()
-	local tray = counter(ns, "RenderTray")
+	local tray = counter(ns, "RenderGives")
 	pay(ns, { [6187] = 3450 })
 	T.eq(tray[1], 0)
 	ns.Show()
 	T.ok(textFs(ns.F.trayPool, "0g 34s 50c"))
 end)
+-- gold come while shut not drawn on the next show
+T.catches("\t\tif ns.Snapshot.missed then", "\t\tif false then")
 
 T.test("the foot's gold: with experience, with one reputation, with several, alone; its hover", function()
 	local ns = coined()
@@ -576,7 +607,7 @@ T.test("the foot's gold: with experience, with one reputation, with several, alo
 	ns.Questie.RepOf = function(id)
 		return id == 6187 and { { id = 54, name = "Hydraxian Waterlords of Azshara", amount = 1080 }, { id = 47, name = "Iron", amount = 5 } } or {}
 	end
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.same(texts(p), { "+1,080", "Hydraxian Waterlords of Azshara", "and 1 more", "1g 54s 50c" }, "too long for one line: on two")
 	clear(ns, "several reputations")
 	T.near(px(ns, textFs(p, "1g 54s 50c"), ns.F.tray).y, px(ns, textFs(p, "and 1 more"), ns.F.tray).y, 0.01)
@@ -584,7 +615,7 @@ T.test("the foot's gold: with experience, with one reputation, with several, alo
 	ns.Questie.RepOf = function(id)
 		return id == 6187 and { { id = 47, name = "Iron", amount = 5 } } or {}
 	end
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.same(texts(p), { "+5", "Iron", "1g 54s 50c" })
 	T.near(px(ns, textFs(p, "Iron"), ns.F.tray).y, px(ns, textFs(p, "1g 54s 50c"), ns.F.tray).y, 0.01)
 	clear(ns, "one reputation")
@@ -592,20 +623,22 @@ T.test("the foot's gold: with experience, with one reputation, with several, alo
 	ns.Questie.RepOf = function()
 		return {}
 	end
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.ok(ns.F.tray:IsShown())
 	T.same(texts(p), { "The whole chain", "1g 54s 50c" })
 	T.near(px(ns, textFs(p, "The whole chain"), ns.F.tray).x, T_.x * X, 0.01)
 	clear(ns, "gold alone")
 	ns.Questie.RepOf = real
 end)
+-- the foot promises experience at the maximum level
+T.catches("not (you and you.atMax) and ", "")
 
 T.test("the foot's gold beside an item: the last quest's own, in the label's place when the two don't fit; it pays none: as before", function()
 	local ns = coined()
 	local p = ns.F.trayPool
 	pay(ns, { [6182] = 12000, [6187] = 3450 })
 	final(ns, 6187, { it(2, "Shadowmore's Ring", 3) })
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.same(texts(p), { "Shadowmore's Ring", "Final reward", "0g 34s 50c" }, "not the whole chain's: it stands beside Final reward")
 	clear(ns, "one item")
 	WOW.RunScript(used(p, "hit")[1], "OnEnter")
@@ -618,7 +651,7 @@ T.test("the foot's gold beside an item: the last quest's own, in the label's pla
 			list[i] = it(10 + i, "Item " .. i)
 		end
 		final(ns, 6187, {}, list)
-		ns.RenderTray()
+		ns.RenderChainPanel()
 		return #used(p, "item")
 	end
 	for n = 2, 6 do
@@ -631,9 +664,13 @@ T.test("the foot's gold beside an item: the last quest's own, in the label's pla
 	ns = coined()
 	pay(ns, { [6182] = 12000 })
 	final(ns, 6187, { it(2, "Shadowmore's Ring", 3) })
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.same(texts(ns.F.trayPool), { "Shadowmore's Ring", "Final reward" }, "the last quest pays nothing")
 end)
+-- the whole chain's gold beside Final reward
+T.catches("pays and ns.GoldOf(g.id)", "pays and pays.all")
+-- the gold off to the right with no label beside it
+T.catches(", x > beside and x or nil", "")
 
 T.test("Rewards: Gold after the items, the whole in its heading, a line for each quest that pays; finished steps in one when it won't fit", function()
 	local ns = coined()
@@ -642,7 +679,7 @@ T.test("Rewards: Gold after the items, the whole in its heading, a line for each
 	T.eq(heads(p), "Experience Reputation", "nothing known yet")
 	pay(ns, { [6182] = 12000, [6183] = 100, [6184] = 200, [6187] = 3450 })
 	final(ns, 6187, { it(2, "Shadowmore's Ring", 3) })
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.eq(heads(p), "Items Gold Experience Reputation")
 	T.eq(used(p, "head")[2].more:GetText(), "1g 57s 50c in all")
 	local first, mine, last = textFs(p, "The First and the Last"), nil, nil
@@ -655,19 +692,46 @@ T.test("Rewards: Gold after the items, the whole in its heading, a line for each
 	rgb(last, C.rowTitle.ahead, "to come: grey")
 	T.near(px(ns, first).x, 20, 0.01)
 	T.near(px(ns, first).y, px(ns, textFs(p, "1g 20s 0c")).y, 0.01, "its gold on its line")
-	local real = ns.Layout.MapChainBox
-	ns.Layout.MapChainBox = function(...)
-		local b = real(...)
-		b.h = 100
-		return b
-	end
-	ns.RenderTray()
+	local map = ns.Layout.mmBox.map
+	local real = map.h
+	map.h = 100
+	ns.RenderChainPanel()
 	local t = table.concat(texts(p), " | ")
 	T.ok(t:find("1g 21s 0c | 2 steps done", 1, true), "the finished steps in one line: " .. t)
 	T.eq(t:find("The First and the Last", 1, true), nil)
-	ns.Layout.MapChainBox = real
+	map.h = real
 	T.ok(F.tabArea:IsShown())
 end)
+-- a long chain's finished steps each a line of gold
+T.catches("\t\tlines = Logic.GoldLines(chain, ns.GoldOf, true)\n", "")
+
+T.test("XP gained while the window is shut: the Rewards view has it at the next show", function()
+	local ns = open()
+	ns.SetChainView("rewards")
+	ns.Hide()
+	ns.Show() -- drawn by a show: the next one may leave it as it is
+	WOW.Advance(4) -- past the wait for what the quests pay
+	local function says()
+		local all = {}
+		ns.DrawAll()
+		for i, s in ipairs(texts(ns.F.tabPool)) do
+			all[i] = s
+		end
+		return table.concat(all, ", ")
+	end
+	local before = says()
+	ns.Hide()
+	ns.Show()
+	ns.Hide()
+	WOW.player.xp = WOW.player.xp + 30000
+	WOW.Say("PLAYER_XP_UPDATE", "player")
+	ns.Show()
+	local shown = table.concat(texts(ns.F.tabPool), ", ") -- at once: the watchdog would put it right within five seconds
+	T.ok(shown ~= before, "the new percentage")
+	T.eq(shown, says(), "as drawn afresh")
+end)
+-- XP gained while shut not told to the next show
+T.catches("S.missed = true\n\t\treturn\n\tend\n\tlocal ids", "return\n\tend\n\tlocal ids")
 
 T.test("another step on the page: its gold beside its experience, once known", function()
 	local ns = coined()
@@ -689,35 +753,40 @@ local INDEX = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = 
 
 T.test("the item index built, or an item's name come, while the window is shut: no redraw; shown: the panel", function()
 	local ns = open({ items = INDEX })
-	local shown = counter(ns, "RenderTray")
+	local shown = counter(ns, "RenderGives")
 	WOW.NextFrame()
-	T.ok(shown[1] > 0, "the index built while shown: the panel again")
+	WOW.NextFrame()
+	T.ok(shown[1] > 0, "the index built while shown: what the chain gives again")
 	T.ok(ns.F.tray:IsShown(), "with its final reward")
 	ns = open({ items = INDEX })
 	T.eq(ns.Questie.ItemsState(), "building")
 	T.eq(texts(ns.F.trayPool)[1], "31,120", "the index is building: no reward yet")
 	ns.Hide()
-	local tray = counter(ns, "RenderTray")
+	local tray = counter(ns, "RenderGives")
+	WOW.NextFrame()
 	WOW.NextFrame()
 	T.eq(ns.Questie.ItemsState(), "ready")
-	T.eq(tray[1], 0, "the index built while shut: no panel drawn")
+	T.eq(tray[1], 0, "the index built while shut: nothing drawn")
 	ns.Show()
-	ns.RenderTray()
 	T.eq(texts(ns.F.trayPool)[1], "One or more of 2", "the index can't tell a choice (the user, 13 Dec 2026)")
 	ns.Hide()
 	local n = tray[1]
 	WOW.LoadItem(5001)
-	T.eq(tray[1], n, "an item's name while shut: no panel drawn")
+	T.eq(tray[1], n, "an item's name while shut: nothing drawn")
 	ns.Show()
 	n = tray[1]
 	WOW.LoadItem(5002)
-	T.ok(tray[1] > n, "an item's name while shown: the panel again")
+	T.ok(tray[1] > n, "an item's name while shown: what the chain gives again")
 end)
+-- the index's notice draws nothing
+T.catches('{ "index", function()', '{ "index of old", function()')
+-- the items' notice leaves the chain panel
+T.catches("gives = ns.GivesWant(ids) or nil", "gives = nil")
 
 T.test("an item not named yet: its icon at once, its name and quality when the game has them, on both views", function()
 	local ns = open({ items = { [5001] = { questRewards = { 6187 } } } })
 	WOW.NextFrame()
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	local p = ns.F.trayPool
 	local b = used(p, "item")[1]
 	T.eq(texts(p)[1], "?")
@@ -737,6 +806,8 @@ T.test("an item not named yet: its icon at once, its name and quality when the g
 	ns.SetChainView("rewards")
 	T.ok(textFs(ns.F.tabPool, "Shadowmore's Ring"))
 end)
+-- every reward's edge the same colour
+T.catches("c = ns.RingColor(it)", "c = ns.C.chainLine")
 
 T.test("the index works through its IDs a few milliseconds per frame", function()
 	local items = {}
@@ -758,6 +829,44 @@ T.test("the index works through its IDs a few milliseconds per frame", function(
 	T.eq(#ns.Questie.ItemsFor(6187), 3000)
 end)
 
+T.test("Questie's items are read once for each build of its database: the next login reads none of them", function()
+	-- a login with QuestieDB build `build` (nil: it doesn't say) and the save `db`: what two quests give, the items read
+	local function login(build, db)
+		T.MockLog()
+		T.FakeQuestie({ items = INDEX, extra = REP })
+		WOW.addonMeta.QuestieDB = build and { Version = "1.1.16", ["X-BUILD-COMMIT"] = build }
+		local read, get = 0, LibQuestieDB.Item.Get
+		LibQuestieDB.Item.Get = function(...)
+			read = read + 1
+			return get(...)
+		end
+		local ns = T.Load({ db = db or {} })
+		ns.Questie.ItemsFor(6187)
+		WOW.NextFrame()
+		T.eq(#ns.Questie.ItemsFor(187), 0, "a quest that gives none, its number the end of another's")
+		return table.concat(ns.Questie.ItemsFor(6187), " ") .. " / " .. table.concat(ns.Questie.ItemsFor(6186), " "),
+			read, CleanQuestLogDB
+	end
+	local gives, read, db = login("a1")
+	T.eq(gives, "5001 5002 / 5002")
+	T.eq(read, 2, "each item once")
+	gives, read, db = login("a1", db)
+	T.eq(gives, "5001 5002 / 5002", "the same answer")
+	T.eq(read, 0, "from the save")
+	gives, read, db = login("b2", db)
+	T.eq(read, 2, "another build: read again")
+	db.questItems.text = nil
+	gives, read, db = login("b2", db)
+	T.eq(gives .. ", " .. read, "5001 5002 / 5002, 2", "a damaged save: read again")
+	gives, read, db = login(nil, db)
+	T.eq(gives .. ", " .. read, "5001 5002 / 5002, 2", "no telling which build: read at each login")
+	T.eq(db.questItems, nil, "and not kept")
+end)
+-- the last build's answer used for a new one
+T.catches("if kept and kept.made == now then", "if kept then")
+-- quest 187 given what 6187 gives
+T.catches('find(";" .. qid .. ":", 1, true)', 'find(qid .. ":", 1, true)')
+
 T.test("reward icons take the game's modified click (Shift links, Ctrl tries on); an item not loaded yet is asked for", function()
 	local got, held = {}, true
 	HandleModifiedItemClick = function(link)
@@ -771,7 +880,7 @@ T.test("reward icons take the game's modified click (Shift links, Ctrl tries on)
 		WOW.LoadItem(9001)
 		final(ns, 6187, { it(9001, "A") })
 		final(ns, 6185, { it(9002, "B") })
-		ns.RenderTray()
+		ns.RenderChainPanel()
 		WOW.RunScript(used(ns.F.trayPool, "item")[1], "OnClick", "LeftButton")
 		T.same(got, { "item:9001" })
 		ns.SetChainView("rewards")
@@ -783,7 +892,7 @@ T.test("reward icons take the game's modified click (Shift links, Ctrl tries on)
 		T.same(got, { "item:9001", "item:9002" }, "the click finished when it loads")
 		held = false
 		final(ns, 6185, { it(9003, "C") })
-		ns.RenderTray()
+		ns.RenderChainPanel()
 		WOW.RunScript(used(ns.F.tabPool, "item")[1], "OnClick", "LeftButton")
 		WOW.LoadItem(9003)
 		T.eq(#got, 2, "a plain click on an unloaded item asks for nothing")
@@ -825,6 +934,8 @@ T.test("a dungeon's place, a raid's and a battleground's: as in the quest list, 
 	T.eq(b.icon:IsShown(), false, "a place outdoors: none")
 	T.near(lines().b, ns.C.chainLine[3], 1e-6, "bronze")
 end)
+-- a dungeon's place with the raid's icon
+T.catches('MARK = { "DungeonMark', 'MARK = { "RaidMark')
 
 T.test("ns.SetIcon: the gold dragon for an elite is the game's own, no swirl; no atlas: the minimap's file", function()
 	local ns = open()
@@ -835,9 +946,11 @@ T.test("ns.SetIcon: the gold dragon for an elite is the game's own, no swirl; no
 	local tex2 = ns.frame:CreateTexture()
 	ns.SetIcon(tex2, "EliteIcon")
 	T.eq(tex2:GetTexture(), nil, "no atlas: no icon (no file of our own)")
-	WOW.missingAtlas["nameplates-icon-elite-gold"] = nil
 	WOW.missingAtlas.Raid = true
 	ns.SetIcon(tex, "Raid")
 	T.eq(tex:GetTexture(), "Interface\\Minimap\\Raid", "no atlas: the minimap's file")
-	WOW.missingAtlas.Raid = nil
 end)
+-- the elite icon a Media file, not the game's atlas
+T.catches('Atlas(tex, "nameplates-icon-elite-gold"', "Media(tex, name")
+-- the group icon drawn as a swirl
+T.catches("tex:SetTexture(nil)\n\t\tend\n\t\treturn false", "tex:SetTexture(nil)\n\t\tend\n\t\treturn true")

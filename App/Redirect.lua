@@ -1,6 +1,6 @@
 -- Clean Quest Log: all roads lead here (the user, 15 Dec 2026). Whatever opens the game's quest log (Forever's is the
 -- world map's quest panel, QuestMapFrame, or the quest popup, QuestLogPopupDetailFrame) opens this window instead: at
--- the quest, with the map docked (UI/Frame/MapDock*.lua). One router, R.Route; each way in is one line to it:
+-- the quest, with the map docked (UI/Map/MapDock*.lua). One router, R.Route; each way in is one line to it:
 --   QuestMapFrame_OpenToQuestDetails(id)  the trackers' clicks (Blizzard's, Clean Quest Tracker), "Show quest map",
 --                                         the quest timer, the popup's map button
 --   QuestUtil.OpenQuestDetails(id)        "View in quest log" (the popup)
@@ -10,7 +10,7 @@
 --   C_QuestLog.SetSelectedQuest, then OpenWorldMap within R.WINDOW: Questie's tracker
 -- Those are post-hooks (hooksecurefunc: the game's call runs first, untouched; the hook gives the quest and the intent the
 -- same frame). Behind them, the choke point: OnShow on the panel, the map and the popup (HookScript) marks a check for
--- the next OnUpdate, which routes whatever still shows the game's log, so a caller no hook knows (M or the map's
+-- the next frame, which routes whatever still shows the game's log, so a caller no hook knows (M or the map's
 -- shrink button with the game's "quest log open" setting, the side-panel button, OpenQuestLog from the bonus tracker or
 -- another add-on) still ends here.
 -- The game's map is left open for the dock to take (its panel parked out of sight, MapDockPanel.lua); the popup is shut
@@ -38,8 +38,7 @@ local function popup()
 end
 
 local function gamepad()
-	local input = rawget(_G, "InputUtil")
-	return input and input.IsGamepadUIEnabled and input.IsGamepadUIEnabled() and true or false
+	return InputUtil.IsGamepadUIEnabled()
 end
 
 -- The quest the game's panel shows on its details page (its own field), else none: the list.
@@ -58,7 +57,7 @@ function R.CanTake()
 		return false
 	end
 	local D = ns.MapDock
-	return not (D.Locked(map()) or D.Locked(panel()))
+	return not (ns.Locked(map()) or ns.Locked(panel()))
 end
 
 local function shutPopup()
@@ -68,27 +67,30 @@ local function shutPopup()
 	end
 end
 
-local function take(questID, how)
-	if how == "toggle" and R.before then
-		R.shutAt = GetTime() -- this frame's check leaves a panel the game opened on the way to the dock's Close
-		ns.Hide() -- the window and its docked map, as one piece
-		return true
-	end
-	if how == "map" then
-		ns.MapDock.KeepView() -- the map the game was asked for stays in view
-	end
-	local id = tonumber(questID)
+-- The window at the quest, its map docked. True when it shows.
+local function open(id)
 	local opened = id and id > 0 and ns.OpenQuest(id)
 	if not opened then
 		ns.Show() -- no quest, or one the list leaves out: the window as it was
 	end
 	shutPopup()
 	ns.MapDock.Redock() -- the popup pushed the docked map out of its slot, or the map is open but not docked
-	ns.MapDock.Sync() -- a map docked already: the game's panel parked now, before it draws
+	ns.MapDock.Tick() -- a map docked already: the game's panel parked now, before it draws
 	if opened and not ns.MapLight.go then
 		ns.LightQuest(id) -- the redock let the click's light go with the old dock: it waits for the new one
 	end
 	return ns.frame:IsShown()
+end
+
+local function take(questID, how)
+	if how == "toggle" and R.before then
+		R.shutAt = GetTime() -- this frame's check leaves a panel the game opened on the way to the dock's Close
+		ns.Hide() -- the window and its docked map, as one piece
+		return true
+	elseif how == "map" then
+		return ns.MapDock.Keep(open) -- the map the game was asked for stays in view
+	end
+	return open(tonumber(questID))
 end
 
 -- The one way in. how: "open" (the default), "toggle" (shuts the window when it was open before this frame's first
@@ -113,10 +115,9 @@ function R.Route(questID, how)
 end
 
 ----------------------------------------
--- The choke point: whatever still shows the game's log on the next OnUpdate
+-- The choke point: whatever still shows the game's log in the next frame
 ----------------------------------------
 function R.Check()
-	R.driver:SetScript("OnUpdate", nil)
 	if R.shutAt == GetTime() then
 		return -- "!" shut the window this frame (in combat the game's map stays open till combat ends)
 	end
@@ -132,8 +133,12 @@ function R.Check()
 	end
 end
 
+local checking = ns.EachFrame("redirect", function()
+	R.Check()
+end)
+
 local function pend()
-	R.driver:SetScript("OnUpdate", R.Check)
+	checking:Go()
 end
 
 ----------------------------------------
@@ -148,15 +153,15 @@ local function onToggle()
 end
 
 -- M with this window open: the game shut the map (the dock's watch closes the window), maximised it (the window steps
--- aside), or left it windowed and docked (shutting its parked panel): then the window and the map shut here. With the
--- window shut in a fight and the map out of sight till it ends: a map M leaves open is the player's (D.LetGo).
+-- aside), or left it windowed and docked (shutting its parked panel): then the window and the map shut here. A map M
+-- opens in a fight, this window waiting for it or gone, is the player's (D.AskedFor).
 local function onMapKey()
-	local w = map()
+	local w, D = map(), ns.MapDock
 	if not (w and w:IsShown()) then
 		return
-	elseif not (ns.frame and ns.frame:IsShown()) then
-		ns.MapDock.LetGo()
-	elseif ns.MapDock.Docked() and not ns.MapDock.Maxed(w) and not ns.MapDock.PanelShown() and R.at ~= GetTime() then
+	elseif not (ns.frame and ns.frame:IsShown() and D.Docked()) then
+		D.AskedFor()
+	elseif not D.Maxed(w) and not D.PanelShown() and R.at ~= GetTime() then
 		ns.Hide()
 	end
 end
@@ -186,16 +191,17 @@ local function onWorldMap()
 	if id and GetTime() - at <= R.WINDOW and C_QuestLog.GetSelectedQuest() == id then
 		R.Route(id)
 	else
-		ns.MapDock.LetGo()
+		ns.MapDock.AskedFor()
 	end
 end
 
 ----------------------------------------
--- Installing, once at login (App/Boot.lua); each hook only when the client has it
+-- Installing, once at login (App/Boot.lua)
 ----------------------------------------
-local function hookGlobal(name, fn)
-	if type(rawget(_G, name)) == "function" then
-		hooksecurefunc(name, fn)
+-- fn after each call of the game's function `name` (of: the table it is in).
+local function hook(name, fn, of)
+	if not pcall(hooksecurefunc, of or _G, name, fn) then
+		ns.Refused(name)
 	end
 end
 
@@ -206,22 +212,16 @@ local function watchShow(frame)
 end
 
 function R.Install()
-	if R.installed or not (map() or popup()) or type(rawget(_G, "HideUIPanel")) ~= "function" then
+	if R.installed or not (map() or popup()) then
 		return
 	end
 	R.installed = true
-	R.driver = CreateFrame("Frame")
-	hookGlobal("QuestMapFrame_OpenToQuestDetails", onDetails)
-	hookGlobal("ToggleQuestLog", onToggle)
-	hookGlobal("ToggleWorldMap", onMapKey)
-	local util = rawget(_G, "QuestUtil")
-	if popup() and util and type(util.OpenQuestDetails) == "function" then
-		hooksecurefunc(util, "OpenQuestDetails", onDetails)
-	end
-	if C_QuestLog.SetSelectedQuest then
-		hooksecurefunc(C_QuestLog, "SetSelectedQuest", onSelect)
-		hookGlobal("OpenWorldMap", onWorldMap)
-	end
+	hook("QuestMapFrame_OpenToQuestDetails", onDetails)
+	hook("OpenQuestDetails", onDetails, QuestUtil)
+	hook("ToggleQuestLog", onToggle)
+	hook("ToggleWorldMap", onMapKey)
+	hook("SetSelectedQuest", onSelect, C_QuestLog)
+	hook("OpenWorldMap", onWorldMap)
 	watchShow(panel())
 	watchShow(map())
 	watchShow(popup())

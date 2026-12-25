@@ -10,24 +10,12 @@ local function setup(opts)
 	q.desc = "Flint Shadowmore leads the Shadowforge.\n\nKill him."
 	q.obj = "Kill Flint Shadowmore."
 	q.choices, q.rewards, q.money = opts.choices, opts.rewards, opts.money
-	if opts.noHave then
-		HaveQuestRewardData = nil
-	end
-	if opts.noLoad then
-		C_QuestLog.RequestLoadQuestByID = nil
-	end
 	-- the rewards in the page's flow, where a block goes that fits no pinned step (no room for the pin here): these
 	-- tests read the details (the pinned block: tests/test_looks.lua)
 	-- opts.rep: the reputation medallion turned on (off by default since 17 Dec 2026)
 	local ns = T.Load({ db = opts.rep and { repMedal = true } or nil, cdb = { selected = opts.sel or ID } })
 	ns.Layout.rw.pin.share = 0
 	return ns, q
-end
-
--- Restore the two APIs a test may remove.
-local REAL_HAVE, REAL_LOAD = HaveQuestRewardData, C_QuestLog.RequestLoadQuestByID
-local function restore()
-	HaveQuestRewardData, C_QuestLog.RequestLoadQuestByID = REAL_HAVE, REAL_LOAD
 end
 
 local function item(id, name, cached)
@@ -64,99 +52,55 @@ local function reads(id)
 	return n
 end
 
-local function both(name, fn)
-	T.test(name .. " (HaveQuestRewardData present)", function()
-		local ok, err = pcall(fn, false)
-		restore()
-		assert(ok, err)
-	end)
-	T.test(name .. " (HaveQuestRewardData removed)", function()
-		local ok, err = pcall(fn, true)
-		restore()
-		assert(ok, err)
-	end)
-end
-
-both("a delayed reward stays provisional, isn't cached, and fills in while the page stays open", function(noHave)
-	local ns, q = setup({ noHave = noHave })
+T.test("a delayed reward stays provisional, isn't cached, and fills in while the page stays open", function()
+	local ns, q = setup({})
 	item(3001, "Shadowforge Blade", true)
-	ns.Show()
+	T.ShowPage(ns)
 	local D = ns.Snapshot.Details
 	T.eq(cells(ns), "", "first read: no reward")
 	T.eq(D.cache[ID], nil, "not cached")
 	T.eq(WOW.loadRequests[ID], 1, "a load requested")
+	WOW.Advance(120) -- however late it comes
 	q.choices = { 3001 }
 	WOW.rewardData[ID] = true
-	WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
+	WOW.Say("QUEST_DATA_LOAD_RESULT", ID, true)
 	T.eq(cells(ns), "Shadowforge Blade", "filled in")
 	T.ok(D.cache[ID] ~= nil and D.cache[ID].final, "now final and cached")
 	T.eq(ns.F.pageFor, ID, "the same page")
 end)
+-- unconfirmed or unnamed reads cached as final
+T.catches("named and e.confirmed and e.", "")
+-- a late read doesn't redraw the page (the details notice)
+T.catches("{ page = true, gives = true }\n\tend },\n\t{ \"items\"", "{ gives = true }\n\tend },\n\t{ \"items\"")
 
-both("a failed load keeps the read provisional; a later reopen re-reads and shows the reward", function(noHave)
-	local ns, q = setup({ noHave = noHave })
+T.test("a failed load keeps the read provisional; a later reopen re-reads and shows the reward", function()
+	local ns, q = setup({})
 	item(3001, "Shadowforge Blade", true)
-	ns.Show()
-	WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, false)
+	T.ShowPage(ns)
+	WOW.Say("QUEST_DATA_LOAD_RESULT", ID, false)
 	local D = ns.Snapshot.Details
 	T.eq(D.cache[ID], nil)
 	q.choices = { 3001 }
 	ns.Hide()
-	ns.Show()
+	T.ShowPage(ns)
 	T.eq(cells(ns), "Shadowforge Blade", "the reopen read it")
-	if noHave then
-		T.eq(D.cache[ID], nil, "still unconfirmed without the API: provisional")
-	end
 end)
 
-both("a reward arriving long after the first read still fills in", function(noHave)
-	local ns, q = setup({ noHave = noHave })
-	item(3001, "Shadowforge Blade", true)
-	ns.Show()
-	WOW.Advance(120)
-	q.choices = { 3001 }
-	WOW.rewardData[ID] = true
-	WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
-	T.eq(cells(ns), "Shadowforge Blade")
-end)
-
-both("a rewardless quest becomes an empty final read only on confirmation, then no more requests", function(noHave)
-	local ns = setup({ noHave = noHave })
-	ns.Show()
+T.test("a rewardless quest becomes an empty final read only on confirmation, then no more requests", function()
+	local ns = setup({})
+	T.ShowPage(ns)
 	local D = ns.Snapshot.Details
 	T.eq(D.cache[ID], nil, "unconfirmed: provisional")
 	WOW.rewardData[ID] = true
-	WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
+	WOW.Say("QUEST_DATA_LOAD_RESULT", ID, true)
 	T.ok(D.cache[ID] and D.cache[ID].final, "confirmed: final")
 	T.eq(#D.cache[ID].choices + #D.cache[ID].rewards, 0, "and empty")
 	local req = WOW.loadRequests[ID]
 	ns.Hide()
-	ns.Show()
+	T.ShowPage(ns)
 	ns.SelectQuest(6804)
 	ns.SelectQuest(ID)
 	T.eq(WOW.loadRequests[ID], req, "no further requests")
-end)
-
-T.test("with neither API an empty read stays provisional, re-read once per opening, never from rebuilds", function()
-	local ok, err = pcall(function()
-		local ns = setup({ noHave = true, noLoad = true })
-		WOW.selected = 0
-		ns.Show()
-		local D = ns.Snapshot.Details
-		T.eq(D.cache[ID], nil)
-		local n = reads(ID)
-		T.ok(n >= 1)
-		for _ = 1, 5 do
-			WOW.Fire("QUEST_LOG_UPDATE")
-			WOW.Advance(1.1)
-		end
-		T.eq(reads(ID), n, "rebuilds never re-read")
-		ns.Hide()
-		ns.Show()
-		T.eq(reads(ID), n + 1, "one re-read for the new opening")
-	end)
-	restore()
-	assert(ok, err)
 end)
 
 T.test("an item without a name keeps the read provisional until GET_ITEM_INFO_RECEIVED", function()
@@ -164,7 +108,7 @@ T.test("an item without a name keeps the read provisional until GET_ITEM_INFO_RE
 	item(3002, "Runed Ring", false)
 	q.choices = { 3002 }
 	WOW.rewardData[ID] = true
-	ns.Show()
+	T.ShowPage(ns)
 	local D = ns.Snapshot.Details
 	T.eq(D.cache[ID], nil, "provisional")
 	WOW.LoadItem(3002)
@@ -177,33 +121,36 @@ T.test("an item event re-reads only for an item the page waits on", function()
 	item(3002, "Runed Ring", false)
 	q.choices = { 3002 }
 	WOW.rewardData[ID] = true
-	ns.Show()
+	T.ShowPage(ns)
 	local reads, money = 0, GetQuestLogRewardMoney
 	GetQuestLogRewardMoney = function(...)
 		reads = reads + 1
 		return money(...)
 	end
-	WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
+	ns.ItemInfo(9999) -- the chain's panel, say, waits for that one
+	WOW.LoadItem(9999)
 	T.eq(reads, 0, "an item the page doesn't show: no read")
-	WOW.Fire("GET_ITEM_INFO_RECEIVED", 3002, true)
-	T.eq(reads, 1, "the unnamed choice: one read")
+	WOW.Say("GET_ITEM_INFO_RECEIVED", 3002, true)
+	T.eq(reads, 0, "said, its name not there yet: no read")
 	WOW.LoadItem(3002)
 	T.ok(ns.Snapshot.Details.cache[ID], "named: cached")
 	WOW.rewardData[6804] = false
 	WOW.quests[6804].desc = "Water."
 	ns.SelectQuest(6804)
 	reads = 0
-	WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
+	WOW.Say("GET_ITEM_INFO_RECEIVED", 9999, true)
 	T.eq(reads, 0, "waiting only on reward data: items don't re-read")
-	WOW.Fire("QUEST_DATA_LOAD_RESULT", 6804, true)
+	WOW.Say("QUEST_DATA_LOAD_RESULT", 6804, true)
 	T.eq(reads, 1, "the reward data does")
 end)
+-- every item event re-reads an uncached page
+T.catches("] and waitsFor(D.last[id], ids) ", "] ")
 
 T.test("entries dropped on QUEST_REMOVED, QUEST_TURNED_IN and leaving the log; all on PLAYER_LEVEL_UP", function()
 	local ns = setup({})
 	WOW.rewardData[ID], WOW.rewardData[6804], WOW.rewardData[6805] = true, true, true
 	WOW.quests[6804].desc, WOW.quests[6805].desc = "Water.", "Storms."
-	ns.Show()
+	T.ShowPage(ns)
 	ns.SelectQuest(6804)
 	ns.SelectQuest(6805)
 	local D = ns.Snapshot.Details
@@ -220,7 +167,7 @@ T.test("entries dropped on QUEST_REMOVED, QUEST_TURNED_IN and leaving the log; a
 	T.eq(D.cache[6804], nil, "left the log")
 	T.ok(D.cache[ID] ~= nil)
 	D.cache[4263], D.last[4264] = { final = true }, {} -- stand-ins for other quests' entries
-	WOW.Fire("PLAYER_LEVEL_UP", 57)
+	WOW.Say("PLAYER_LEVEL_UP", 57)
 	T.eq(D.cache[4263], nil, "other entries dropped on a level up")
 	T.eq(D.last[4264], nil)
 	T.ok(D.cache[ID] and D.cache[ID].final, "the open page's quest re-read at once")
@@ -230,49 +177,29 @@ T.test("a level up with the page open keeps its text and rewards on screen and r
 	local ns = setup({ choices = { 3001 } })
 	item(3001, "Shadowforge Blade", true)
 	WOW.rewardData[ID] = true
-	ns.Show()
+	T.ShowPage(ns)
 	T.eq(cells(ns), "Shadowforge Blade")
 	local n = reads(ID)
-	WOW.Fire("PLAYER_LEVEL_UP", 57)
+	WOW.Say("PLAYER_LEVEL_UP", 57)
 	WOW.RunTimers()
 	T.eq(paras(ns), "Flint Shadowmore leads the Shadowforge. | Kill him.", "the text stays")
 	T.eq(cells(ns), "Shadowforge Blade", "the rewards stay")
 	T.ok(reads(ID) > n, "re-read at the new level")
 end)
 
-T.test("a level up forgets load confirmations: a reward missing just after it stays provisional, then fills in",
-	function()
-	local ok, err = pcall(function()
-		local ns, q = setup({ noHave = true, choices = { 3001 } })
-		item(3001, "Shadowforge Blade", true)
-		ns.Show()
-		WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
-		local D = ns.Snapshot.Details
-		T.ok(D.cache[ID] and D.cache[ID].final, "confirmed and final before")
-		q.choices = nil
-		WOW.Fire("PLAYER_LEVEL_UP", 57)
-		T.eq(D.cache[ID], nil, "an empty read after the level up stays provisional")
-		q.choices = { 3001 }
-		WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
-		T.eq(cells(ns), "Shadowforge Blade", "filled in")
-		T.ok(D.cache[ID] and D.cache[ID].final)
-	end)
-	restore()
-	assert(ok, err)
-end)
-
 T.test("a level up in combat, the window shut and reopened in combat: the page keeps its text and rewards", function()
 	local ns = setup({ choices = { 3001 } })
 	item(3001, "Shadowforge Blade", true)
 	WOW.rewardData[ID] = true
-	ns.Show()
+	T.ShowPage(ns)
 	WOW.EnterCombat()
-	WOW.Fire("PLAYER_LEVEL_UP", 57)
+	WOW.Say("PLAYER_LEVEL_UP", 57)
 	ns.Hide()
-	ns.Show()
+	T.ShowPage(ns)
 	T.eq(paras(ns), "Flint Shadowmore leads the Shadowforge. | Kill him.", "the text kept in combat")
 	T.eq(cells(ns), "Shadowforge Blade", "the rewards kept in combat")
 	WOW.LeaveCombat()
+	WOW.NextFrame()
 	local D = ns.Snapshot.Details
 	T.ok(D.cache[ID] and D.cache[ID].final, "re-read when combat ends")
 end)
@@ -286,7 +213,7 @@ T.test("the last quest leaving the log: no current page, no reads for it on late
 	item(3002, "Runed Ring", false)
 	q.choices = { 3002 }
 	local ns = T.Load({ cdb = { selected = ID } })
-	ns.Show()
+	T.ShowPage(ns)
 	local D = ns.Snapshot.Details
 	T.eq(D.current, ID)
 	WOW.RemoveQuest(ID)
@@ -294,7 +221,7 @@ T.test("the last quest leaving the log: no current page, no reads for it on late
 	T.eq(D.current, nil, "no current page")
 	local n = #WOW.selectCalls
 	WOW.LoadItem(3002)
-	WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
+	WOW.Say("GET_ITEM_INFO_RECEIVED", 9999, true)
 	T.eq(#WOW.selectCalls, n, "no reads for the removed quest")
 end)
 
@@ -303,7 +230,7 @@ T.test("data events with the window shut don't re-read (no SetSelectedQuest); th
 	item(3002, "Runed Ring", false)
 	q.choices = { 3002 }
 	WOW.rewardData[ID] = true
-	ns.Show()
+	T.ShowPage(ns)
 	ns.Hide()
 	local n = #WOW.selectCalls
 	-- Every details read asks the money once: count the reward reads (a read with the quest already selected makes
@@ -314,18 +241,18 @@ T.test("data events with the window shut don't re-read (no SetSelectedQuest); th
 		return money(...)
 	end
 	WOW.LoadItem(3002)
-	WOW.Fire("GET_ITEM_INFO_RECEIVED", 9999, true)
-	WOW.Fire("QUEST_DATA_LOAD_RESULT", ID, true)
+	WOW.Say("GET_ITEM_INFO_RECEIVED", 9999, true)
+	WOW.Say("QUEST_DATA_LOAD_RESULT", ID, true)
 	T.eq(#WOW.selectCalls, n, "no reads while shut")
 	T.eq(reads, 0, "no reward reads while shut")
-	ns.Show()
+	T.ShowPage(ns)
 	T.eq(cells(ns), "Runed Ring", "the opening reads it")
 end)
 
 T.test("select-read-restore leaves the game's selection as it was", function()
 	local ns = setup({})
 	WOW.selected = 4263
-	ns.Show()
+	T.ShowPage(ns)
 	ns.SelectQuest(6804)
 	T.eq(WOW.selected, 4263)
 end)
@@ -342,8 +269,7 @@ T.test("the page: title, level line, objective, goals, description, rewards, XP 
 	item(3002, "Tusk Belt", true)
 	item(3003, "Hide Scrap", true)
 	WOW.rewardData[92069] = true
-	ns.Show()
-	ns.OpenSwap() -- the quest's page, in the list's place
+	T.ShowPage(ns)
 	local B = ns.F.pageBlocks
 	T.eq(B.title:GetText(), "Claws That Rend, Tusks that Gore")
 	-- the objective, drawn as the drop cap
@@ -439,7 +365,7 @@ T.test("reputation: one medallion however many factions; the biggest gain, a cou
 	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 21, 500 }, { 577, 125 }, { 369, 125 }, { 470, 125 },
 		{ 87, -250 } } }, [7261] = { reputationReward = { { 21, -75 } } } } })
 	WOW.rewardData[ID] = true
-	ns.Show()
+	T.ShowPage(ns)
 	local shown = {}
 	for _, m in ipairs(ns.F.pageBlocks.medals) do
 		if m:IsShown() then
@@ -482,14 +408,13 @@ T.test("reputation: one medallion however many factions; the biggest gain, a cou
 	end
 	T.eq(shown[#shown].text:GetText(), "-75")
 	T.ok(not shown[#shown].badge:IsShown(), "no count for one faction")
-	restore()
 end)
 
 T.test("medallions: each in a seat with a line of its colour (round 63), the money's by its largest coin", function()
 	local ns = setup({ money = 21000, rep = true })
 	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 21, 500 } } } } })
 	WOW.rewardData[ID] = true
-	ns.Show()
+	T.ShowPage(ns)
 	local k, M, line = ns.Layout.k, ns.Layout.rw.medal, ns.C.rwMedal
 	local function drawn()
 		local out = {}
@@ -531,7 +456,6 @@ T.test("medallions: each in a seat with a line of its colour (round 63), the mon
 		end
 		T.same(colour(money), line.coin[i + 1], i == 1 and "45s: silver" or "75c: copper")
 	end
-	restore()
 end)
 
 T.test("the reputation medallion: off by default (the user, 17 Dec 2026), turned on and off, saved, in the flow and the pin",
@@ -539,7 +463,7 @@ T.test("the reputation medallion: off by default (the user, 17 Dec 2026), turned
 	local ns = setup({ money = 21000 })
 	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 21, 500 }, { 577, 125 } } } } })
 	WOW.rewardData[ID] = true
-	ns.Show()
+	T.ShowPage(ns)
 	local function medals(list)
 		local out = {}
 		for _, m in ipairs(list) do
@@ -549,18 +473,18 @@ T.test("the reputation medallion: off by default (the user, 17 Dec 2026), turned
 		end
 		return table.concat(out, " ")
 	end
-	T.eq(ns.RepMedal(), false, "off by default")
+	T.eq(ns.Setting("repMedal"), false, "off by default")
 	T.eq(medals(ns.F.pageBlocks.medals), "other other", "XP and money only")
-	ns.SetRepMedal(true)
+	ns.KeepSettings({ repMedal = true })
 	T.eq(CleanQuestLogDB.repMedal, true, "on saved")
 	T.eq(medals(ns.F.pageBlocks.medals), "other other rep", "XP, money, reputation")
-	ns.SetRepMedal(false)
+	ns.KeepSettings({ repMedal = false })
 	T.eq(CleanQuestLogDB.repMedal, false, "saved")
 	T.eq(medals(ns.F.pageBlocks.medals), "other other", "gone from the flow")
 	ns.Layout.rw.pin.share = 0.5 -- room for the pin again
 	ns.RenderPage()
 	T.eq(medals(ns.F.rwPin.B.medals), "other other", "and from the pinned block")
-	ns.SetRepMedal(true)
+	ns.KeepSettings({ repMedal = true })
 	T.eq(medals(ns.F.rwPin.B.medals), "other other rep", "back")
 	-- only true is kept: unset is off, anything else is dropped at load (an old save's false, or none: off)
 	T.Load({ db = { repMedal = "no" } })
@@ -569,7 +493,6 @@ T.test("the reputation medallion: off by default (the user, 17 Dec 2026), turned
 	T.eq(CleanQuestLogDB.repMedal, nil, "an old off: unset, still off")
 	T.Load({ db = { repMedal = true } })
 	T.eq(CleanQuestLogDB.repMedal, true, "on kept")
-	restore()
 end)
 
 T.test("reputation: a header-only faction (the Alliance's share) left out; a tooltip open over a medallion follows it",
@@ -578,11 +501,10 @@ T.test("reputation: a header-only faction (the Alliance's share) left out; a too
 	T.FakeQuestie({ extra = { [ID] = { reputationReward = { { 72, 250 }, { 469, 250 } } },
 		[7261] = { reputationReward = { { 72, 100 }, { 47, 50 } } } } })
 	WOW.rewardData[ID], WOW.rewardData[7261] = true, true
-	C_Reputation = { GetFactionDataByID = function(id)
+	C_Reputation.GetFactionDataByID = function(id)
 		return { isHeader = id == 469, reaction = 5 }
-	end }
-	ns.Show()
-	ns.OpenSwap() -- the quest's page, in the list's place
+	end
+	T.ShowPage(ns)
 	local rep
 	for _, m in ipairs(ns.F.pageBlocks.medals) do
 		if m:IsShown() and m.rep then
@@ -601,8 +523,6 @@ T.test("reputation: a header-only faction (the Alliance's share) left out; a too
 	else
 		T.ok(not GameTooltip:IsShown(), "or it is shut")
 	end
-	C_Reputation = nil
-	restore()
 end)
 
 T.test("an item tooltip the quest log leaves empty falls back to the item's name in its quality colour", function()
@@ -610,21 +530,15 @@ T.test("an item tooltip the quest log leaves empty falls back to the item's name
 	item(3001, "Claw Gloves", true)
 	item(3002, "Tusk Belt", true)
 	WOW.rewardData[ID] = true
-	local realSet, realNum = GameTooltip.SetQuestLogItem, GameTooltip.NumLines
 	GameTooltip.SetQuestLogItem = function()
 		WOW.tooltip.lines = {}
 	end
-	GameTooltip.NumLines = function()
-		return #WOW.tooltip.lines
-	end
-	ns.Show()
+	T.ShowPage(ns)
 	local ink = ns.F.pageBlocks.slots[1]
 	WOW.RunScript(ink, "OnEnter")
 	T.eq(WOW.tooltip.lines[1] and WOW.tooltip.lines[1].text, ink.item.name, "the name, not an empty tooltip")
 	T.ok(GameTooltip:IsShown())
 	WOW.RunScript(ink, "OnLeave")
-	GameTooltip.SetQuestLogItem, GameTooltip.NumLines = realSet, realNum
-	restore()
 end)
 
 T.test("the page's reward items take the game's modified click (Shift links, Ctrl tries on); right-click still goes Back", function()
@@ -638,7 +552,7 @@ T.test("the page's reward items take the game's modified click (Shift links, Ctr
 		item(3001, "Claw Gloves", true)
 		item(3002, "Tusk Belt", true)
 		WOW.rewardData[ID] = true
-		ns.Show()
+		T.ShowPage(ns)
 		ns.PickQuest(ID)
 		T.eq(ns.SwapView(), "page")
 		local ink = ns.F.pageBlocks.slots[1]
@@ -658,7 +572,6 @@ T.test("the page's reward items take the game's modified click (Shift links, Ctr
 		T.eq(#got, 2, "and links nothing")
 	end)
 	HandleModifiedItemClick = nil
-	restore()
 	assert(ok, err)
 end)
 
@@ -670,7 +583,7 @@ T.test("combat: a quest first opened shows what the log gives, caches nothing, r
 	WOW.rewardData[ID] = true
 	WOW.rewardData[6804] = true
 	WOW.quests[6804].desc = "The water is poisoned."
-	ns.Show()
+	T.ShowPage(ns)
 	ns.SelectQuest(6804) -- cache 6804 before combat
 	ns.SelectQuest(7261)
 	WOW.EnterCombat()
@@ -689,12 +602,13 @@ T.test("combat: a quest first opened shows what the log gives, caches nothing, r
 	T.eq(paras(ns), "The water is poisoned.", "a cached quest shows everything in combat")
 	ns.SelectQuest(ID)
 	WOW.LeaveCombat()
+	WOW.NextFrame()
 	T.eq(cells(ns), "Shadowforge Blade", "rewards after combat")
 	T.eq(paras(ns), "Flint Shadowmore leads the Shadowforge. | Kill him.", "text after combat")
 	T.ok(ns.Snapshot.Details.cache[ID] ~= nil)
 end)
 
--- Choices the game leaves out (this client, 22 Dec 2026, docs/agents/quirks.md): q.choices is the game's list; Questie's
+-- Choices the game leaves out (this client, 22 Dec 2026, docs/agents/quirks/quests.md): q.choices is the game's list; Questie's
 -- items are 3001 up, all for ID. fake: T.FakeQuestie's options besides them.
 local function short(opts, names, fake)
 	local rows = {}
@@ -707,7 +621,7 @@ local function short(opts, names, fake)
 	T.FakeQuestie(fake)
 	WOW.rewardData[ID] = true
 	local ns = setup(opts)
-	ns.Show()
+	T.ShowPage(ns)
 	return ns, ns.Snapshot.Details
 end
 
@@ -731,6 +645,10 @@ T.test("the game lists no choices, Questie knows four: not kept as none; the pag
 	local it = ns.Questie.PanelItems(ID)
 	T.eq(it.choose and it.nChoice, 4, "the chain's panel: a choice of four")
 end)
+-- the game's short list of choices shown as the whole
+T.catches("#e.choices + #missing < 2", "true")
+-- choices kept before Questie could check them
+T.catches("nil and not e.unchecked", "nil")
 
 T.test("the game lists some of the choices: the page offers them all, the game's first, none twice", function()
 	local ns, D = short({ choices = { 3003 } }, { "Manacle Cuffs", "Whipping Belt", "Boots of Requite" })
@@ -748,17 +666,41 @@ T.test("a fixed reward the game lists is no choice; one stray item of Questie's 
 	T.eq(choose(ns), "")
 	T.ok(D.cache[ID] and #D.cache[ID].choices == 0, "kept as the game has it")
 end)
+-- a stray item of Questie's shown as a reward
+T.catches("e.choices + #missing < 2", "missing == 0")
 
 T.test("Questie still loading: the list isn't kept; once it is ready the page fills in by itself", function()
 	local ns, D = short({}, { "Manacle Cuffs", "Whipping Belt" }, { ready = false })
 	WOW.Advance(1)
 	T.eq(cells(ns), "", "nothing to go by yet")
 	T.eq(D.cache[ID], nil, "not kept")
-	Questie.API.isReady = true
+	T.QuestieReady()
+	T.eq(cells(ns), "", "its items are read a few a frame")
 	WOW.Advance(0.5)
 	T.eq(cells(ns), "Manacle Cuffs, Whipping Belt")
 	T.ok(D.cache[ID] and D.cache[ID].final)
 end)
+
+-- the page doesn't hear that Questie's items are read
+T.catches("parts.page or Snap.Details.ItemsKnown() or nil", "parts.page")
+
+T.test("Questie's items not to be had after all: the page stops waiting and keeps the game's own list", function()
+	T.ExpectErrors() -- the reading of the items, kept as "item index"
+	local ns, D = short({}, { "Manacle Cuffs", "Whipping Belt" }, { ready = false })
+	local items = ns.Questie.Lib().Item
+	items.GetAllIds = function()
+		return { {}, {} } -- no numbers: the second can't be written down
+	end
+	items.Get = function()
+		return { ID }
+	end
+	T.QuestieReady()
+	WOW.Advance(0.5)
+	T.eq(ns.Questie.ItemsState(), "none")
+	T.ok(D.cache[ID] and D.cache[ID].final, "kept: there is nothing to wait for")
+end)
+-- the page waits for ever for items that failed to read
+T.catches('index.state, index.ids = "none", nil\n\t\tns.DataChanged("index")', 'index.state, index.ids = "none", nil')
 
 T.test("a choice from Questie the client has no name for yet: asked for, and shown once it comes", function()
 	local ns, D = short({ cached = false }, { "Manacle Cuffs", "Whipping Belt" })
@@ -778,7 +720,7 @@ T.test("each opening reads afresh: choices the game lists later are shown, by an
 	item(3002, "Whipping Belt")
 	item(3003, "Boots of Requite")
 	WOW.rewardData[ID] = true
-	ns.Show()
+	T.ShowPage(ns)
 	local D = ns.Snapshot.Details
 	T.eq(cells(ns), "", "the game lists none yet")
 	T.ok(D.cache[ID] and D.cache[ID].final)
@@ -788,10 +730,12 @@ T.test("each opening reads afresh: choices the game lists later are shown, by an
 	T.eq(cells(ns), "Manacle Cuffs, Whipping Belt", "listed since: another quest and back")
 	q.choices = { 3001, 3002, 3003 }
 	ns.Hide()
-	ns.Show()
+	T.ShowPage(ns)
 	T.eq(cells(ns), "Manacle Cuffs, Whipping Belt, Boots of Requite", "listed since: the window shut and opened")
 	T.eq(D.cache[ID] and #D.cache[ID].choices, 3)
 end)
+-- a page opening shows the kept rewards unread
+T.catches("ns.InCombat() and (kept or D.last[id])", "kept or ns.InCombat() and D.last[id]")
 
 T.test("an opening after the client let the items' names go keeps them; a longer list without names is asked for",
 	function()
@@ -799,44 +743,33 @@ T.test("an opening after the client let the items' names go keeps them; a longer
 	item(3001, "Manacle Cuffs")
 	item(3002, "Whipping Belt", false)
 	WOW.rewardData[ID] = true
-	ns.Show()
+	T.ShowPage(ns)
 	local D = ns.Snapshot.Details
 	local req = WOW.loadRequests[ID]
 	WOW.items[3001].cached = false
 	ns.Hide()
-	ns.Show()
+	T.ShowPage(ns)
 	T.eq(cells(ns), "Manacle Cuffs", "the name stays")
 	T.ok(D.cache[ID] and D.cache[ID].final, "still kept")
 	T.eq(WOW.loadRequests[ID], req, "no request for nothing new")
 	q.choices = { 3001, 3002 }
 	ns.Hide()
-	ns.Show()
+	T.ShowPage(ns)
 	T.eq(D.cache[ID], nil, "a longer list, unnamed: provisional")
 	WOW.LoadItem(3001)
 	WOW.LoadItem(3002)
 	T.eq(cells(ns), "Manacle Cuffs, Whipping Belt")
 	T.ok(D.cache[ID] and D.cache[ID].final)
 end)
-
-T.test("money text: the client's coin string, else the plain fallback", function()
-	local ns = setup({})
-	T.eq(ns.MoneyText(12345), "1g 23s 45c")
-	local real = C_CurrencyInfo
-	C_CurrencyInfo = nil
-	local ok, err = pcall(function()
-		T.eq(ns.MoneyText(700), "7s", "no API: plain text")
-		T.eq(ns.MoneyText(0), "0c")
-	end)
-	C_CurrencyInfo = real
-	assert(ok, err)
-end)
+-- an opening loses the names the client let go
+T.catches("kept and #e.choices + #e.rewards <= #kept.choices + #kept.rewards", "false")
 
 T.test("a goal that only repeats the objective sentence is left out; counted goals stay", function()
 	local ns = setup({ sel = 6805 })
 	local Q = WOW.quests[6805]
 	Q.obj = "Take the powder to Ashlan Stonesmirk."
 	Q.objectives = { { "Take the powder to Ashlan Stonesmirk", 1, 1 } }
-	ns.Show()
+	T.ShowPage(ns)
 	local B = ns.F.pageBlocks
 	T.ok(not (B.goals[1] and B.goals[1]:IsShown()), "no repeated goal")
 	Q.objectives = { { "Stormer Heart", 2, 6 } }

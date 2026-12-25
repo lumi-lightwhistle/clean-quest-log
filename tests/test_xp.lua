@@ -134,6 +134,8 @@ T.test("XP bar: T1, one tooltip lit by the part under the pointer (dr.js tipLine
 	T.eq(o.need, 0)
 	T.eq(Logic.XPTip5(p, o, nil, "ready")[4].value, "+3,975", "the bar tooltip's total")
 end)
+-- ready XP that exactly fills the level doesn't level you
+T.catches("levelUp = CUR + R >=", "levelUp = CUR + R >")
 
 T.test("XP bar: centre text, just the numbers", function()
 	local Logic = T.Load().Logic
@@ -144,3 +146,22 @@ T.test("XP bar: centre text, just the numbers", function()
 	p = { level = 22, xp = 5992, max = 27300 }
 	T.same(Logic.XPCentre(p, Logic.XPBar(p, 0, 0, BW, RAD, FW)), { { "5,992 / 27,300", "white" } }, "nothing ready")
 end)
+
+T.test("the log shut with the pointer on the XP bar: its tooltip, its text and what follows the pointer go, told or not", function()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ cdb = { selected = 6184 } })
+	ns.Show()
+	local Y = ns.F.xpf
+	WOW.RunScript(Y.hit, "OnEnter")
+	T.ok(GameTooltip:IsShown() and Y.text:IsShown() and ns.F.xpTipBack:IsShown(), "fixture: on it")
+	ns.Hide()
+	WOW.NextFrame()
+	T.eq(table.concat(ns.Running(), ", "), "", "nothing follows it")
+	T.eq(GameTooltip:IsShown(), false)
+	T.eq(ns.F.xpTipBack:IsShown(), false, "nor its backing")
+	ns.Show()
+	T.eq(Y.text:IsShown(), false, "opened again, the pointer elsewhere: no numbers on the bar")
+end)
+-- the XP bar's tooltip follows the pointer with the log shut
+T.catches('hit:SetScript("OnHide", left)', "local _ = nil")

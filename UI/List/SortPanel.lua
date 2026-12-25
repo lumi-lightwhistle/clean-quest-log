@@ -2,7 +2,7 @@
 -- the game's order or your own, the groups of headings as small headings to drag into it, and the quests in each zone, easiest
 -- or hardest first, the ready ones mixed in, at the top or at the bottom. Drawn as the game's own menu (its art, rows and
 -- round ticks); it stays open while you pick, the list following each pick, and shuts as a menu does: on a click elsewhere,
--- or as the list goes. The picks: Settings/Sorting.lua. Sizes: L.sort.
+-- or as the list goes. What the picks make of the list: Settings/Sorting.lua. Sizes: L.sort.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -15,21 +15,17 @@ local abs, max, min, floor = math.abs, math.max, math.min, math.floor
 ----------------------------------------
 -- What it holds, top to bottom
 ----------------------------------------
-local ROWS = {
-	{ title = "Sort the list" },
-	{ text = "The game's order", get = "SortGroups", value = "game" },
-	{ text = "My order, top to bottom", get = "SortGroups", value = "mine" },
-	{ strips = true },
-	{ line = true },
-	{ title = "Quests in each zone" },
-	{ text = "Easiest first", get = "SortQuests", value = "easy" },
-	{ text = "Hardest first", get = "SortQuests", value = "hard" },
-	{ line = true },
-	{ title = "Ready quests" },
-	{ text = "Mixed in", get = "SortReady", value = "mixed" },
-	{ text = "At the top", get = "SortReady", value = "top" },
-	{ text = "At the bottom", get = "SortReady", value = "bottom" },
-}
+-- A setting's name and its choices (Settings/Rows.lua), the groups under the one they are for, a line between two.
+local ROWS = {}
+for i, field in ipairs({ "sortGroups", "sortQuests", "sortReady" }) do
+	local p = ns.SETTINGS[field]
+	ROWS[#ROWS + 1] = i > 1 and { line = true } or nil
+	ROWS[#ROWS + 1] = { title = p.label }
+	for _, c in ipairs(p.o) do
+		ROWS[#ROWS + 1] = { text = c[2], field = field, value = c[1] }
+	end
+	ROWS[#ROWS + 1] = field == "sortGroups" and { strips = true } or nil
+end
 
 -- Each group's name, and whose picture stands for it: a map (Mount Hyjal's), or a place's by its area (L.headPlace.at:
 -- Blackrock Depths, Molten Core, Alterac Valley).
@@ -83,7 +79,7 @@ local function choice(p, r)
 	b.label:SetPoint("LEFT", b, "LEFT", U(T.x + T.w + T.gap), 0)
 	b.label:SetText(r.text)
 	b:SetScript("OnClick", function()
-		ns["Set" .. r.get](r.value)
+		ns.KeepSettings({ [r.field] = r.value })
 	end)
 	return b
 end
@@ -116,7 +112,7 @@ local function strip(p, group)
 	-- the heading, its arrow's room off to the left
 	local row = K.MakeRow(s)
 	s.row = row
-	row.heads = "map" -- in full, though the list's own are picked plain
+	row.heads, row.fixed = "map", true -- in full and as it is made, though the list's own are picked plain or another size
 	row:EnableMouse(false)
 	row:SetPoint("TOPLEFT", s, "TOPLEFT", -U(S.hang), -U(L.headMap.over))
 	local at = L.headPlace.at[G.area]
@@ -140,7 +136,7 @@ end
 -- One as it is now: greyed while the game's order is picked, bright under the pointer, brightest and lifted while held.
 local function paintStrip(s)
 	local S = L.sort.strips
-	local held, off = drag ~= nil and drag.held and drag.strip == s or false, ns.SortGroups() ~= "mine"
+	local held, off = drag ~= nil and drag.held and drag.strip == s or false, ns.Setting("sortGroups") ~= "mine"
 	local hot = held or (s.over and not (drag and drag.held)) or false
 	s:SetAlpha(off and not hot and S.off.a or 1)
 	K.WashMap(s.row, off and not hot and S.off.grey or 0)
@@ -159,7 +155,7 @@ end
 -- Every group at its place, but the held one, which is at the pointer.
 local function placeStrips()
 	local p, S = F.sortPanel, L.sort.strips
-	for i, group in ipairs(ns.SortMine()) do
+	for i, group in ipairs(ns.Setting("sortMine")) do
 		local s = p.strips[group]
 		if not (drag and drag.held and drag.strip == s) then
 			s:SetPoint("TOPLEFT", p, "TOPLEFT", U(L.sort.inset.x), -U(p.stripsY + slotY(i)))
@@ -178,11 +174,12 @@ local function pointer()
 	return ((p:GetTop() or 0) - y / p:GetEffectiveScale()) / L.k - p.stripsY
 end
 
+local dragging -- on the clock while one is held
 local function drop()
 	local s = drag and drag.strip
 	drag = nil
+	dragging:Stop()
 	if s then
-		s:SetScript("OnUpdate", nil)
 		ns.SetTreeLevel(s, F.sortPanel:GetFrameLevel() + 1)
 		placeStrips()
 	end
@@ -192,33 +189,33 @@ end
 local function pickUp()
 	drag.held = true
 	ns.SetTreeLevel(drag.strip, F.sortPanel:GetFrameLevel() + L.sort.strips.over)
-	if ns.SortGroups() == "mine" then
+	if ns.Setting("sortGroups") == "mine" then
 		placeStrips()
 	else
-		ns.SetSortMine(ns.SortMine())
+		ns.SetSortMine(ns.Setting("sortMine"))
 	end
 end
 
 -- The pressed one is picked up as the pointer moves (a click alone picks nothing), then follows it between the first place
 -- and the last; as it crosses half-way into another, the order is that one, and the list with it.
-local function step()
-	local down, S = rawget(_G, "IsMouseButtonDown"), L.sort.strips
-	if not drag or (down and not down("LeftButton")) then
+dragging = ns.EachFrame("sort drag", function()
+	local S = L.sort.strips
+	if not (drag and IsMouseButtonDown("LeftButton")) then
 		drop()
-		return
+		return false
 	end
 	local y = pointer()
 	if y == drag.y then
-		return
+		return true
 	end
 	drag.y = y
 	if not drag.held then
 		if abs(y - drag.from) < S.slip then
-			return
+			return true
 		end
 		pickUp()
 	end
-	local order = ns.SortMine()
+	local order = ns.Setting("sortMine")
 	local top = max(0, min(slotY(#order), y - drag.grab))
 	drag.strip:SetPoint("TOPLEFT", F.sortPanel, "TOPLEFT", U(L.sort.inset.x - S.lift.x), -U(F.sortPanel.stripsY + top - S.lift.y))
 	local to = floor(top / S.step + 0.5) + 1
@@ -227,7 +224,8 @@ local function step()
 		drag.at = to
 		ns.SetSortMine(Logic.MoveGroup(order, from, to)) -- draws the list, and the panel after it
 	end
-end
+	return true
+end, drop)
 
 -- From the press, not the game's OnDragStart: that comes only once the pointer has moved some way, and the group would trail
 -- behind it by as much (seen in game, 23 Dec 2026).
@@ -237,12 +235,12 @@ local function press(s, button)
 	end
 	drop()
 	local y = pointer()
-	for i, group in ipairs(ns.SortMine()) do
+	for i, group in ipairs(ns.Setting("sortMine")) do
 		if group == s.group then
 			drag = { strip = s, at = i, from = y, grab = y - slotY(i), y = y }
 		end
 	end
-	s:SetScript("OnUpdate", ns.Guard("sort drag", step, drop))
+	dragging:Go()
 end
 
 ----------------------------------------
@@ -294,7 +292,15 @@ local function build()
 		y = y + h
 	end
 	p:SetSize(U(S.w), U(y + S.inset.foot))
+	-- a press anywhere but on it or its button (whose own click shuts it) shuts it, as the game's menus
+	local watch = ns.Elsewhere("sort", function()
+		p:Hide()
+	end, p, F.sortButton)
+	p:SetScript("OnShow", function()
+		watch(true)
+	end)
 	p:SetScript("OnHide", function(self)
+		watch(false)
 		drop()
 		self:Hide() -- gone with the list: shut when that comes back
 	end)
@@ -308,7 +314,7 @@ function K.FillSortPanel()
 		return
 	end
 	for _, b in ipairs(p.choices) do
-		b.tick:SetShown(ns[b.spec.get]() == b.spec.value)
+		b.tick:SetShown(ns.Setting(b.spec.field) == b.spec.value)
 	end
 	placeStrips()
 	local size = ns.ListHeadFold()
@@ -322,11 +328,3 @@ function K.ToggleSortPanel()
 	F.sortPanel:SetShown(not F.sortPanel:IsShown())
 	K.FillSortPanel()
 end
-
--- A press anywhere but on it or its button (whose own click shuts it) shuts it, as the game's menus.
-ns.On("GLOBAL_MOUSE_DOWN", function()
-	local p = F.sortPanel
-	if p and p:IsShown() and not p:IsMouseOver() and not F.sortButton:IsMouseOver() then
-		p:Hide()
-	end
-end)

@@ -150,29 +150,50 @@ local BLUE = { 0x6a / 255, 0xa9 / 255, 0xee / 255 }
 T.test("the switch: the mode on, its card over the map; off again, and with a fight, the log and the settings", function()
 	local ns = open()
 	local F = ns.F
-	T.ok(F.editSwitch:IsVisible() and not ns.Editing(), "off when the log opens")
+	local function is(on, when)
+		T.eq(ns.Editing() and true or false, on, when)
+		T.eq(ns.Edit.card ~= nil and ns.Edit.card:IsVisible(), on, when .. ": its card")
+		T.eq((F.editSwitch.knob:GetPoint(1)), on and "RIGHT" or "LEFT", when .. ": the switch says so")
+		T.eq((" " .. table.concat(ns.Running(), " ")):find(" edit mode", 1, true) ~= nil, on, when .. ": at work each frame")
+		T.eq((ns.Edit.Box()), nil, when .. ": no box")
+	end
+	T.ok(F.editSwitch:IsVisible())
+	is(false, "the log opens")
 	F.editSwitch:Click()
-	T.ok(ns.Editing() and ns.Edit.card:IsVisible(), "on")
+	is(true, "a click")
+	ns.Edit.Open(part(ns, "map"))
+	T.ok(ns.Edit.Box(), "fixture: a part's box open")
 	F.editSwitch:Click()
-	T.ok(not ns.Editing(), "off")
+	is(false, "another")
 	F.editSwitch:Click()
+	is(true, "on again")
 	F.cog:Click()
-	T.ok(F.options:IsShown() and not ns.Editing(), "the settings take its place")
+	T.ok(F.options:IsShown(), "the settings take its place")
+	is(false, "the settings")
 	F.editSwitch:Click()
-	T.ok(ns.Editing() and not F.options:IsShown(), "and it theirs")
+	T.ok(not F.options:IsShown(), "and it theirs")
+	is(true, "from the settings")
 	ns.Hide()
 	ns.Show()
 	WOW.Advance(0.3)
-	T.ok(not ns.Editing(), "off with the log")
+	is(false, "off with the log")
 	F.editSwitch:Click()
+	WOW.RunScript(F.editSwitch, "OnEnter")
+	T.ok(GameTooltip:IsShown(), "fixture: pointed at")
 	WOW.EnterCombat("event-first")
-	T.ok(not ns.Editing(), "off as a fight starts")
+	is(false, "off as a fight starts")
+	T.ok(not GameTooltip:IsShown(), "and no word of a click to finish")
 	F.editSwitch:Click()
-	T.ok(not ns.Editing(), "and not on in one")
+	is(false, "and not on in one")
 	WOW.LeaveCombat()
 	F.editSwitch:Click()
-	T.ok(ns.Editing(), "after it")
+	is(true, "after it")
 end)
+-- Edit mode stays on in a fight; off, it is at work all the same, its switch says it is on, or its box comes back with it
+T.catches("if ns.Editing() then\n\t\tlayer:Hide()", "if ns.Editing() and not ns.InCombat() then\n\t\tlayer:Hide()")
+T.catches("\t\tlooking:Stop()\n\t\tE.Shut()", "\t\tE.Shut()")
+T.catches("\t\tlooking:Stop()\n\t\tE.Shut()", "\t\tlooking:Stop()")
+T.catches("\t\tns.PaintEditSwitch()\n\t\tGameTooltip_Hide()", "\t\tGameTooltip_Hide()")
 
 T.test("the buttons that are settings already take their own clicks: nothing of Edit mode lies over them", function()
 	for _, side in ipairs({ "right", "left" }) do
@@ -191,6 +212,8 @@ T.test("the buttons that are settings already take their own clicks: nothing of 
 		end
 	end
 end)
+-- Edit mode takes the clicks of the title bar's own buttons
+T.catches('BOTTOMRIGHT", sw, "BOTTOMLEFT', 'BOTTOMRIGHT", F.close, "BOTTOMRIGHT')
 
 ----------------------------------------
 -- What is clicked, and the box it opens
@@ -250,8 +273,8 @@ T.test("every box: the settings page it leads to is there; each setting is one t
 	end
 	for key, def in pairs(ns.Edit.BOXES) do
 		T.ok(pages[def.page], key .. ": its page")
-		for _, spec in ipairs(def.rows or {}) do
-			T.ok(spec.get or pcall(ns.KeptSetting, spec.field), key .. ": " .. spec.label)
+		for _, one in ipairs(def.rows or {}) do
+			local spec = ns.Opt.Spec(one)
 			T.ok(not (" " .. spec.label .. " "):lower():find(" its? "), spec.label .. ": names its thing")
 		end
 	end
@@ -270,7 +293,7 @@ T.test("a box's pictures: four in one row; nine in rows of three, none over anot
 			choices[i] = { ns.Logic.TEX_LOOKS[(i - 1) % 3 + 1][1], "Look " .. i }
 		end
 		local f = ns.Edit.BuildBox(ns.F.edit, { name = "Background", note = "Behind the list", page = "Quest list",
-			tiles = { field = "texList", label = "Look", choices = choices, paint = function(b)
+			tiles = { "texList", label = "Look", o = choices, paint = function(b)
 				tiles[#tiles + 1] = b
 			end } })
 		f:SetPoint("TOPLEFT")
@@ -311,6 +334,8 @@ T.test("the nine backgrounds: three to a row, whose they are before them; the bo
 		T.ok(l >= fl + m.x * s and r <= fl + (m.x + m.w) * s and t <= ft - m.y * s and foot >= ft - (m.y + m.h) * s, side .. ": inside the map")
 	end
 end)
+-- a row of backgrounds without its name beside it
+T.catches("B.x, top + h / 2, WHITE", "B.x, top, WHITE")
 
 T.test("pointing into the Background box shows the list's own ground, its zones folded; leaving it, the list as it was", function()
 	local ns = edit()
@@ -355,6 +380,8 @@ T.test("pointing into the Background box shows the list's own ground, its zones 
 	T.eq((rows()), was, "and as the box shuts")
 	T.eq(#ns.errors, 0)
 end)
+-- a background is picked with the list's zones over it
+T.catches("\tif def.peek then\n\t\tK.Peeks(f, def.peek)\n\tend\n", "")
 
 -- Round 74: the same choices as Settings > Quest list.
 T.test("the headings' box has the mark's two choices, the one inside a zone its two switches; each on the log at once, and Undo", function()
@@ -389,6 +416,8 @@ T.test("the headings' box has the mark's two choices, the one inside a zone its 
 	f.undo:Click()
 	T.ok(ns.Setting("openMaps") and ns.Setting("openPics") and not on.texOpenStrong.cover:IsShown(), "Undo")
 end)
+-- Simple's little picture as big as the list's text
+T.catches("ns.Text(p, B.font, C", "ns.Text(p, L.zone.font, C")
 
 T.test("More settings opens the part that has them: the backgrounds, the headings, the sizes; that kind of quest, that step", function()
 	local ns = edit(nil, nil, { filter = ONE })
@@ -422,6 +451,8 @@ T.test("More settings opens the part that has them: the backgrounds, the heading
 	where, leaf = to("stepDone")
 	T.eq(where .. " " .. leaf.row.p.key, "Theme Chain steps stepDone")
 end)
+-- More settings opens the part without them
+T.catches("OpenOptions(def.page, def.part", "OpenOptions(def.page, nil")
 
 T.test("the part under the pointer has its name; the picked one and its kind have a line, cut to their pane", function()
 	local ns = edit()
@@ -508,6 +539,8 @@ T.test("a quest clicked: its kind's number and name, each its own colour; pointi
 	T.eq(ns.LookChanges().own[k.title], "6aa9ee")
 	T.eq(#ns.errors, 0)
 end)
+-- Undo leaves the colour
+T.catches("K.PutBack(f.out, ns.SettingsSince(f.was, f.holds))", "")
 
 T.test("a chain's step clicked: finished ones, yours, later ones, a colour each and what is said under them", function()
 	local ns = edit(nil, "steps")
@@ -545,13 +578,40 @@ T.test("Undo puts back a slider and a switch too", function()
 		ns.Opt.Pick(spec, v)
 	end
 	ns.Opt.Refresh()
-	T.eq(ns.ZoneHigh(), false)
+	T.eq(ns.Setting("zoneHigh"), false)
 	T.ok(b.undo.can)
+	ns.KeepSettings({ zoneFirst = true }) -- the pin over the list, clicked meanwhile
+	local draw, n = ns.RenderList, 0
+	ns.RenderList = function(...)
+		n = n + 1
+		return draw(...)
+	end
 	b.undo:Click()
-	T.eq(ns.ZoneHigh(), true)
+	T.eq(ns.Setting("zoneHigh"), true)
 	T.eq(ns.db.headText, was)
+	T.eq(n, 1, "both, and the list drawn once")
+	T.eq(ns.Setting("zoneFirst"), true, "what isn't the box's stays")
 	T.ok(not b.undo.can)
+	ns.ToggleOptions()
+	T.eq(ns.Opt.CanUndo(), false, "the settings have nothing of it to take back")
+	T.eq(#ns.errors, 0)
 end)
+-- a box's Undo takes back what was done beside it
+T.catches("(not only or only[field]) and", "")
+
+T.test("a colour picked in a box is the settings' last change too: their Undo takes it back", function()
+	local ns = edit()
+	click(ns, "zones")
+	ice(ns, "zones"):Click()
+	T.eq(ns.LookChanges().own.zones, "9fd0ea")
+	ns.ToggleOptions()
+	T.eq(ns.Opt.CanUndo(), true)
+	ns.F.options.undo:Click()
+	T.eq(ns.LookChanges(), nil)
+	T.eq(ns.Opt.CanUndo(), false)
+end)
+-- the settings know nothing of it
+T.catches("K.Kept()\n\t\tK.Change({}, function()", "K.Kept()\n\t\t;(function(_, fn) fn() end)({}, function()")
 
 T.test("Highlight current zone off: your zone's name as the others', in the list and the chain", function()
 	WOW.place = { real = "Winterspring" }
@@ -564,7 +624,7 @@ T.test("Highlight current zone off: your zone's name as the others', in the list
 		end
 	end
 	same(name(), ns.C.hereName, "gold")
-	ns.Opt.Pick(ns.Edit.BOXES.zones.rows[1], false)
+	ns.KeepSettings({ zoneHigh = false })
 	same(name(), ns.C.zone, "as the others")
 	ns.Edit.Show("steps")
 	WOW.Advance(1)
@@ -639,6 +699,8 @@ T.test("All colours stays open from the list to a quest to its chain; a part's o
 	T.eq(ns.Edit.Box(), nil)
 	T.eq(#ns.errors, 0)
 end)
+-- All colours shuts as you look at a quest
+T.catches("if shown ~= boxes.all ", "if shown ")
 
 T.test("every swatch of every kind, pointed at and clicked: its name over it, its colour worn, the theme's own first and no other like it", function()
 	local ns = edit()
@@ -681,7 +743,7 @@ T.test("where the list fades out there is no quest to click, but its background"
 	WOW.cursorX, WOW.cursorY = (l + r) / 2, f + 4
 	T.eq((ns.Edit.Read() and ns.Edit.Under() or {}).key, "back")
 	local clip = ns.Edit.Clip("list")
-	T.ok(clip:GetBottom() > ns.F.listArea:GetBottom() + 5 and clip:GetTop() == ns.F.listArea:GetTop() - ns.U(ns.HeldH()), "nor outlined")
+	T.ok(clip:GetBottom() > ns.F.listArea:GetBottom() + 5 and clip:GetTop() == ns.F.listArea:GetTop() - ns.U(select(4, ns.ListPane())), "nor outlined")
 end)
 
 T.test("Your own: the game's wheel; the log follows it, Cancel puts back what was there", function()
@@ -742,7 +804,7 @@ end)
 ----------------------------------------
 T.test("the list, a quest and a chain to click in; after, the log as the player left it, nothing saved", function()
 	local ns = open(nil, 6184)
-	ns.SetAutoChain(false)
+	ns.KeepSettings({ autoChain = false })
 	ns.F.editSwitch:Click()
 	local card = ns.Edit.card
 	for i, want in ipairs({ "list", "page", "page" }) do
@@ -758,6 +820,28 @@ T.test("the list, a quest and a chain to click in; after, the log as the player 
 	T.eq(ns.cdb.selected, 6184)
 	T.eq(ns.cdb.drawerWant, false)
 end)
+-- Edit mode's own view of the log is kept as the player's
+T.catches("K.ShowLog(nil) -- the log as the player left it\n\t\tns", "ns")
+
+T.test("the log shut in Edit mode on a chain of the player's: theirs, open over the list, stays saved so", function()
+	local ns = open(nil, 6184)
+	ns.KeepSettings({ autoChain = false })
+	ns.ShowChain()
+	T.eq(ns.SwapView() .. " " .. tostring(ns.DrawerIsOpen()) .. " " .. tostring(ns.cdb.drawerWant), "list true true", "fixture")
+	ns.F.editSwitch:Click()
+	ns.Edit.card.parts[3]:Click()
+	WOW.Advance(1)
+	T.ok(not ns.ExampleChain() and ns.SwapView() == "page" and ns.DrawerIsOpen(), "fixture: a chain of their own to click in")
+	ns.F.close:Click()
+	WOW.Advance(1)
+	T.eq(ns.cdb.drawerWant, true)
+	ns.Show()
+	WOW.Advance(1)
+	T.eq(ns.SwapView() .. " " .. tostring(ns.DrawerIsOpen()), "list true")
+	T.eq(#ns.errors, 0)
+end)
+-- shut as Edit mode shows it, not as the player left it
+T.catches("\tns.Lend(nil)\n", "")
 
 T.test("without Questie: no chain to show, its icons' choice greyed; an empty log: no error", function()
 	local ns = edit(nil, nil, { questie = false })
@@ -776,6 +860,30 @@ T.test("without Questie: no chain to show, its icons' choice greyed; an empty lo
 	click(ns, "page")
 	T.eq(#ns.errors, 0)
 end)
+
+T.test("from Edit mode to the settings and back: what the one opened shows of the log, not what the other put back as it went", function()
+	for _, nested in ipairs({ "after", "at once" }) do
+		WOW.nested = nested
+		local ns = open()
+		ns.SetListHidden(true)
+		ns.F.editSwitch:Click()
+		WOW.Advance(1)
+		ns.OpenOptions("Quest chain")
+		WOW.Advance(1)
+		T.ok(not ns.Editing() and ns.F.options:IsVisible(), nested .. ": the settings")
+		T.ok(ns.ExampleChain() and ns.DrawerIsOpen(), nested .. ": the example their page is about")
+		ns.F.editSwitch:Click()
+		WOW.Advance(1)
+		T.ok(ns.Editing() and not ns.F.options:IsShown(), nested .. ": Edit mode")
+		T.ok(not ns.ListHidden() and not ns.ExampleChain(), nested .. ": the list out to be clicked")
+		ns.F.editSwitch:Click()
+		WOW.Advance(1)
+		T.ok(ns.ListHidden() and not ns.ExampleQuest(), nested .. ": the log as the player left it")
+	end
+end)
+-- the one going puts the log back over what the one coming shows
+T.catches("\t\tfinish() -- before what", "\t\t-- before what")
+T.catches("\t\tK.Win.Shut()\n", "\t\tF.options:Hide()\n")
 
 T.test("a hidden list comes out to be clicked, and goes again", function()
 	local ns = open()
@@ -805,3 +913,42 @@ T.test("a hidden list comes out to be clicked, and goes again", function()
 	end
 	T.eq(#ns.errors, 0)
 end)
+-- a hidden list is back for good once the log is closed in Edit mode
+T.catches("ns.ShutSwapWithWindow() -- it reopens on the list\n\t\tns.SettleList()", "ns.ShutSwapWithWindow() -- it reopens on the list")
+
+T.test("a hidden list out for the settings is never saved so: a /reload meanwhile finds it hidden; the player's own arrow, or a quest opened, is", function()
+	local ns = open({ listHidden = true })
+	ns.OpenOptions("Quest list")
+	WOW.Advance(1)
+	T.ok(ns.F.list:IsVisible(), "out")
+	T.eq(ns.db.listHidden, true, "for as long as they are open")
+	ns.F.options:Hide()
+	WOW.Advance(1)
+	T.ok(ns.ListHidden() and not ns.F.list:IsVisible(), "away again")
+	-- hidden from the arrow while they are open: the player's own
+	ns = open()
+	ns.OpenOptions("Quest list")
+	WOW.Advance(1)
+	ns.F.listToggle:Click()
+	T.eq(ns.db.listHidden, true, "hidden from its arrow: saved")
+	ns.F.options:Hide()
+	WOW.Advance(1)
+	T.ok(ns.ListHidden(), "and stays")
+	-- a quest opened on the list that is out, or beside a page: it is back for good, as any quest opened brings it
+	for _, name in ipairs({ "Quest list", "Quest page" }) do
+		ns = open({ listHidden = true })
+		ns.OpenOptions(name)
+		WOW.Advance(1)
+		ns.PickQuest(3509)
+		WOW.Advance(1)
+		ns.F.options:Hide()
+		WOW.Advance(1)
+		T.ok(not ns.ListHidden() and ns.F.page:IsVisible(), "its page")
+		T.eq(ns.db.listHidden, nil, "saved")
+		T.eq(#ns.errors, 0)
+	end
+end)
+-- the settings' own view of the log is saved as the player's
+T.catches("\t\tv.out = true\n", "\t\tv.out = true\n\t\tns.SaveListHidden(false)\n")
+-- a quest opened while the settings are open leaves the list hidden after
+T.catches("\tns.SaveListHidden(ns.ListHidden())\n", "")

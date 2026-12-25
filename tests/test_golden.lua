@@ -1,16 +1,63 @@
--- golden: the frame tree, byte for byte (docs/history/RESTRUCTURE-PLAN.md 5.1). Ten states (the mock's four quests, the
--- abandon popup, every idea off, a search with no match, the drawer closed, the panel on a chain and on a picked step)
--- are each built at a fixed clock (1000, then 2 s on), the quest's page opened as a pick opens it (a quest always
--- opens in the list's place since 17 Dec 2026; the search and every idea off stay on the list), one-shot animations
--- finished, and every object the stub holds is written one line each in creation order (tests/golden/<state>.txt). A
--- restructure step must leave every file identical; `python tools/golden.py` shows the differences and `--update` rewrites the files (only for a deliberate
--- new baseline). Also here: the frozen names keep their R2 Lua types (tools/names-frozen.txt), and the in-game /run
--- probes in docs/probes.md run on the stub.
+-- golden: the frame tree, byte for byte. Nine states (the mock's four quests, the abandon popup, a search with no match,
+-- the drawer closed, the chain's rewards and a picked step) are each built at a fixed clock (1000, then 2 s on), the
+-- quest's page opened as a pick opens it (the search stays on the list), one-shot animations finished, and every object
+-- the stub holds is written one line each to tests/golden/<state>.txt: the first state whole, each other as what differs
+-- from it. A change that isn't meant to touch the window leaves every file as it is; `python tools/golden.py` shows what
+-- differs and `--update` rewrites the files (only for a deliberate new baseline: `git diff` then says what it did).
+-- Also here: the frozen names keep their R2 Lua types (tools/names-frozen.txt), and the in-game /run probes in
+-- docs/probes.md run on the stub.
 GOLDEN = { order = {}, build = {} }
 
 ----------------------------------------
+-- The names: a part goes by its key in ns.F (F.cog), a frame with a global name by that, a part in one of F's lists by its
+-- place there (F.rows[3]), any other by its parent's name, its kind and its place among its parent's of that kind
+-- (F.cog/Texture2, the second one made). So a new part is one new line, not a new number for every part after it.
+----------------------------------------
+local names, own -- of the objects being written: their names; the names that aren't made from the parent's
+
+-- Every object the stub holds, each after its parent, in the order they were made; names and own filled.
+local function nameParts()
+	local F, listed, kids, order = T.ns.F, {}, {}, {}
+	names, own = {}, {}
+	local function give(t, f, name)
+		if type(f) == "table" and f._kind and not (t[f] and t[f] < name) then
+			t[f] = name
+		end
+	end
+	for k, v in pairs(F) do
+		give(own, v, "F." .. k)
+		for i, f in pairs(type(v) == "table" and not v._kind and v or {}) do
+			if type(i) ~= "table" then
+				give(listed, f, "F." .. k .. (type(i) == "number" and "[" .. i .. "]" or "." .. tostring(i)))
+			end
+		end
+	end
+	for _, f in ipairs(WOW.frames) do
+		own[f] = own[f] or f._name or listed[f]
+		local p = f._parent or WOW
+		kids[p] = kids[p] or {}
+		table.insert(kids[p], f)
+	end
+	local taken = {}
+	local function walk(p, path)
+		local n = {}
+		for _, f in ipairs(kids[p] or {}) do
+			if not own[f] then
+				n[f._kind] = (n[f._kind] or 0) + 1
+			end
+			local name = own[f] or path .. f._kind .. n[f._kind]
+			T.ok(not taken[name], "two parts go by the name " .. name)
+			names[f], taken[name], order[#order + 1] = name, true, f
+			walk(f, name .. "/")
+		end
+	end
+	walk(WOW, "")
+	return order
+end
+
+----------------------------------------
 -- The dump: one line per object, fields at their defaults left out; numbers rounded to 3 decimals by hand (the same
--- on every platform); other objects as #index (creation order, the stub's own frames first).
+-- on every platform); other objects by their names, "^" the object's own parent
 ----------------------------------------
 local REGION = { Texture = true, FontString = true, MaskTexture = true, Line = true }
 local NOT_FRAME = { Texture = true, FontString = true, MaskTexture = true, Line = true, AnimationGroup = true,
@@ -45,7 +92,7 @@ local function quote(s)
 	end) .. '"'
 end
 
-local index
+local parent -- of the object being written
 
 local function val(v)
 	local t = type(v)
@@ -54,8 +101,8 @@ local function val(v)
 	elseif t == "string" then
 		return quote(v)
 	elseif t == "table" then
-		if index[v] then
-			return "#" .. index[v]
+		if names[v] then
+			return v == parent and "^" or names[v]
 		end
 		local keys, out = {}, {}
 		for k in pairs(v) do
@@ -103,16 +150,17 @@ local function sortedKeys(t)
 	return keys
 end
 
-local function line(i, f)
-	local out = { tostring(i), f._kind }
+local function line(f)
+	parent = f._parent
+	local out = { names[f], own[f] and f._kind } -- (a name made from the parent's says the kind)
 	local function add(s)
 		out[#out + 1] = s
 	end
 	if f._name then
 		add("name=" .. f._name)
 	end
-	if f._parent then
-		add("parent=" .. val(f._parent))
+	if parent and own[f] then
+		add("parent=" .. names[parent])
 	end
 	if not f._shown then
 		add("hidden")
@@ -221,21 +269,60 @@ local function line(i, f)
 	return table.concat(out, " ")
 end
 
--- Every object the stub holds, in creation order.
-function GOLDEN.Dump(title)
-	index = {}
-	for i, f in ipairs(WOW.frames) do
-		index[f] = i
+-- Every object the stub holds, a line each.
+function GOLDEN.Dump()
+	local out, I = {}, CleanQuestLog._internal.Input
+	for _, f in ipairs(nameParts()) do
+		if not (I.holder and (f == I.holder or f:GetParent() == I.holder) or I.zone and (f == I.zone or f:GetParent() == I.zone)) then
+			out[#out + 1] = line(f) -- (not the clear frames that keep the pictures: tests/test_window.lua has them)
+		end
 	end
-	local out = { "# " .. title .. " (tests/test_golden.lua; " .. #WOW.frames .. " objects)" }
-	for i, f in ipairs(WOW.frames) do
-		out[#out + 1] = line(i, f)
+	return table.concat(out, "\n") .. "\n"
+end
+
+-- One object's line with a "#" for every object in it, its own name too (tests/test_colours.lua compares two sessions').
+local NONE = setmetatable({}, { __index = function(_, v)
+	return v._kind and "#"
+end })
+function GOLDEN.Bare(f)
+	names, own = NONE, NONE
+	return line(f)
+end
+
+local function lines(s)
+	local out = {}
+	for l in s:gmatch("([^\n]*)\n") do
+		out[#out + 1] = l
+	end
+	return out
+end
+
+-- The parts of a dump that differ from another's: "- NAME" for one that is only in the other (nothing under it is here
+-- either), else the part's own line.
+local function differences(other, dump)
+	local there, here, out, gone = {}, {}, {}, nil
+	for _, l in ipairs(lines(other)) do
+		there[l:match("^%S+")] = l
+	end
+	for _, l in ipairs(lines(dump)) do
+		here[l:match("^%S+")] = l
+	end
+	for _, l in ipairs(lines(other)) do
+		local name = l:match("^%S+")
+		if not here[name] and not (gone and name:sub(1, #gone + 1) == gone .. "/") then
+			gone, out[#out + 1] = name, "- " .. name
+		end
+	end
+	for _, l in ipairs(lines(dump)) do
+		if there[l:match("^%S+")] ~= l then
+			out[#out + 1] = l
+		end
 	end
 	return table.concat(out, "\n") .. "\n"
 end
 
 ----------------------------------------
--- The twelve states (eight from R2, two painted from T1, two of the chain's rewards)
+-- The nine states
 ----------------------------------------
 local function item(id, name)
 	WOW.items[id] = { name = name, cached = true, icon = 134400, quality = 3 }
@@ -298,12 +385,12 @@ end)
 state("search-no-match", function()
 	local ns = open(6184, { list = true })
 	ns.F.search:SetText("Zzz")
+	ns.DrawUnseen(true) -- the page under the list too
 	return ns
 end)
 state("drawer-closed", function()
 	return open(6184, { drawer = false })
 end)
--- The painted Default theme's two states (default-full, default-trimmed) went with it, 13 Dec 2026.
 -- The chain's rewards: reputation and the last step's items (the index built, one item loaded) on the Rewards view, and
 -- a step on the page with the final reward on the panel's foot (round 44 part 2; the names from build 2's tray).
 local TRAY = { extra = { [6182] = { reputationReward = { { 72, 50 } } }, [6187] = { reputationReward = { { 72, 25 },
@@ -324,21 +411,17 @@ state("tray-step", function()
 	return ns
 end)
 
--- Builds a state and returns its dump (tools/golden.py calls this too).
-function GOLDEN.Build(name)
-	local ns = GOLDEN.build[name]()
-	return GOLDEN.Dump(name), ns
+-- Builds a state and returns its file's text, given the first state's (tools/golden.py calls this too).
+function GOLDEN.Record(name, first)
+	GOLDEN.build[name]()
+	local dump = GOLDEN.Dump()
+	if name == GOLDEN.order[1] then
+		return dump
+	end
+	return "# What differs from " .. GOLDEN.order[1] .. "; - NAME: not here, nor what is under it\n" .. differences(first, dump)
 end
 
 local readFile = T.readFile
-
-local function lines(s)
-	local out = {}
-	for l in (s .. ""):gmatch("([^\n]*)\n") do
-		out[#out + 1] = l
-	end
-	return out
-end
 
 local function cut(s)
 	return #s > 400 and (s:sub(1, 400) .. " ...") or s
@@ -346,30 +429,21 @@ end
 
 for _, name in ipairs(GOLDEN.order) do
 	T.test("frame tree: " .. name, function()
-		local got = GOLDEN.Build(name)
-		local path = "tests/golden/" .. name .. ".txt"
-		local want = readFile(CQL_ROOT .. "/" .. path)
-		if not want then
-			T.fail(("frame tree differs from tests/golden/: %s is missing (python tools/golden.py --update)"):format(
-				path))
-		end
-		if got ~= want then
-			local a, b = lines(want), lines(got)
-			local i = 1
-			while a[i] == b[i] and (a[i] or b[i]) do
-				i = i + 1
-			end
-			T.fail(("frame tree differs from tests/golden/: %s line %d (%d lines kept, %d now)\n want: %s\n got:  %s\n"
-				.. "(python tools/golden.py %s shows every difference)"):format(path, i, #a, #b, cut(a[i] or "(end)"),
-				cut(b[i] or "(end)"), name))
-		end
+		local first = name ~= GOLDEN.order[1] and readFile(CQL_ROOT .. "/tests/golden/" .. GOLDEN.order[1] .. ".txt")
+		T.Kept(name .. ".txt", GOLDEN.Record(name, first), name)
 	end)
 end
+-- a colour token one step off
+T.catches('hex("f4e8cb")', 'hex("f4e8cc")')
+-- every gradient's two ends swapped (ns.Gradient)
+T.catches(", orient, first, last", ", orient, last, first")
+-- the title bar's arrow and X built with the lights of a button that can be on (A.TitleArt)
+T.catches("lights and rimLights(b) or {}", "rimLights(b)")
 
 ----------------------------------------
 -- Frozen names (tools/names-frozen.txt): each keeps its R2 Lua type, checked at the moment the list names
 ----------------------------------------
-local MOMENTS = { load = true, show = true, opening = true, error = true, fallback = true }
+local MOMENTS = { load = true, show = true, error = true }
 
 local function frozen()
 	local out, removed = {}, {}
@@ -413,7 +487,7 @@ local function noWrong(wrong)
 	end
 end
 
-T.test("frozen names keep their R2 Lua types: load, show, opening, error", function()
+T.test("frozen names keep their R2 Lua types: load, show, error", function()
 	local names, wrong = frozen(), {}
 	T.ok(#names > 100, "tools/names-frozen.txt lists today's names (" .. #names .. " read)")
 	for _, n in ipairs(names) do
@@ -429,23 +503,8 @@ T.test("frozen names keep their R2 Lua types: load, show, opening, error", funct
 	end
 	checkMoment(names, "load", now, wrong)
 
-	-- The show sets ns.pageOpening and the RenderAll it leads to clears it: read it as RenderAll starts.
-	local real, opening = ns.RenderAll, {}
-	ns.RenderAll = function(...)
-		ns.RenderAll = real
-		for _, n in ipairs(names) do
-			if n.moment == "opening" then
-				opening[n.name] = typeIn(ns, n)
-			end
-		end
-		return real(...)
-	end
 	ns.Show()
 	WOW.Advance(2)
-	ns.RenderAll = real
-	checkMoment(names, "opening", function(n)
-		return opening[n.name] or "nil (no ns.RenderAll call on show)"
-	end, wrong)
 	checkMoment(names, "show", now, wrong)
 	T.eq(type(ns.M), "table", "ns.M after show")
 	for _, q in ipairs(D.quests) do
@@ -462,26 +521,8 @@ T.test("frozen names keep their R2 Lua types: load, show, opening, error", funct
 	checkMoment(names, "error", now, wrong)
 	noWrong(wrong)
 	for _, n in ipairs(names) do
-		T.ok(n.checked or n.moment == "fallback", n.name .. " was not checked")
+		T.ok(n.checked, n.name .. " was not checked")
 	end
-end)
-
-T.test("frozen names keep their R2 Lua types: fallback (loaded without the red button atlases)", function()
-	local names, wrong = frozen(), {}
-	T.MockLog()
-	for _, a in ipairs({ "128-RedButton-Left", "_128-RedButton-Center", "128-RedButton-Right" }) do
-		WOW.missingAtlas[a] = true
-	end
-	local ns = T.Load({ cdb = { selected = 6184 } })
-	checkMoment(names, "fallback", function(n)
-		return typeIn(ns, n)
-	end, wrong)
-	noWrong(wrong)
-	local any = false
-	for _, n in ipairs(names) do
-		any = any or n.moment == "fallback"
-	end
-	T.ok(any, "tools/names-frozen.txt names the fallback flag")
 end)
 
 ----------------------------------------

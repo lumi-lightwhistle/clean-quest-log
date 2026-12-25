@@ -42,18 +42,18 @@ function K.StepCtx(ctx, r)
 	ctx.turnin = r["end"] or nil
 end
 
--- An item of the step on the page has its name now (the client's cache answers late): the page again.
-ns.On("GET_ITEM_INFO_RECEIVED", function(_, id)
+-- Whether the step on the page shows one of these items (ids: { [id] = true }) without its name.
+function ns.StepWants(ids)
 	local e = F.pageStep and F.page:IsVisible() and F.pageEntry
 	for _, list in ipairs(e and { e.choices, e.rewards } or {}) do
 		for _, it in ipairs(list) do
-			if it.itemID == id and not it.name then
-				ns.RenderPage()
-				return
+			if ids[it.itemID] and not it.name then
+				return true
 			end
 		end
 	end
-end)
+	return false
+end
 
 ----------------------------------------
 -- Its own blocks

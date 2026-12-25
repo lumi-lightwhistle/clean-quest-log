@@ -16,7 +16,7 @@ local S = L.simple
 ----------------------------------------
 -- A row, as the headings picked have it
 ----------------------------------------
--- Its name, count and arrow where a "Simple" heading has them, or where the others do. With the sizes (K.SizeRow): a settings picture and
+-- Its name, count and arrow where a "Simple" heading has them, or where the others do. With the sizes (K.DressRow): a settings picture and
 -- the sort panel's groups stay as they were made.
 function K.PlaceHeading(row)
 	local Z = L.zone
@@ -88,17 +88,17 @@ local function lineOver(row, on)
 	end
 	if t then
 		t:SetShown(on)
-		t:SetHeight(U(K.Whole(S.line)))
+		t:SetHeight(U(ns.Thick(S.line)))
 	end
 end
 
 -- Heading r's count, mark and arrow after its name, and the line over it. The number comes before a word by the name: "Dungeon 4" reads
 -- as a name.
-local MEMO = { "zone", "open", "count", "kind", "as", "at", "over", "font", "k", "pixel" }
+local MEMO = { "zone", "open", "count", "kind", "as", "at", "over" }
 function K.FillSimple(row, r)
-	local kind, as, at = ns.HeadKind(r.zone), ns.Tex("heads", "mark"), ns.Tex("heads", "at")
+	local kind, as, at = ns.HeadKind(r.zone), ns.Setting("headMark"), ns.Setting("headMarkAt")
 	local over = not r.here and (row.idx or 1) > (K.flow and not row.still and K.mine or 0) + 1 -- not the first, nor the one under your card
-	if K.MemoSame(row.bare, MEMO, r.zone, r.open or false, r.count or -1, kind or 0, as, at, over, L.zone.font, L.k, K.pixel or 0) then
+	if K.MemoSame(row.bare, MEMO, r.zone, r.open or false, r.count or -1, kind or 0, as, at, over) then
 		return
 	end
 	local word, count = as == "word" and at == "name", r.count and not r.open or false
@@ -169,7 +169,7 @@ end
 
 -- The list's plain stone, as bright as the list.
 local function stone(_, p)
-	ns.HeadArt.across(p[1], Logic.TileTint(L.tex.tile.coll, ns.SurfaceArt.Tones(), Logic.ListLight(ns.Tex("list", "dark"))), 1, p[3], p[4])
+	ns.HeadArt.across(p[1], Logic.TileTint(L.tex.tile.coll, ns.SurfaceArt.Tones(), Logic.ListLight(ns.Setting("texListDark"))), 1, p[3], p[4])
 end
 
 -- Its small painting `pic` (L.headPlace.at) on bed b (OpenZone.lua), w x h, `strong` percent: at the right end, the slice its other headings

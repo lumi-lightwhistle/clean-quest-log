@@ -1,7 +1,7 @@
 -- Clean Quest Log: the little pictures of the quest list (round 66, docs/decisions/settings.md) in Edit mode's boxes and, its background's,
 -- on Settings > Quest list: each choice is a piece of the real list wearing it, in the look worn: all of its ground, small
 -- (UI/Frame/Surface.lua), or a zone's heading (UI/List/HeadPlace.lua) on some of it. Drawn again with the page, so a theme or a
--- strength tried shows on them too. And what the page and the boxes say alike of the headings and of an open zone (K.HEADS, K.INSIDE).
+-- strength tried shows on them too.
 local _, ns = ...
 local L, C = ns.Layout, ns.C
 local Logic = ns.Logic
@@ -21,6 +21,7 @@ local function piece(b)
 	local p = CreateFrame("Frame", nil, b.pic)
 	p:SetPoint("TOPLEFT")
 	local s = ns.Surface(p, "BACKGROUND", -8, "list")
+	s.still = true
 	function p.Draw(pick)
 		local w, h = b.pic:GetWidth() / L.k, b.pic:GetHeight() / L.k
 		p:SetSize(ns.U(w), ns.U(h))
@@ -43,6 +44,7 @@ function K.Paint.back(b, v, w)
 	p:SetSize(1, 1)
 	p:SetScale(px(w) / L.list.w)
 	local s = ns.Surface(p, "BACKGROUND", -8, "list")
+	s.still = true
 	s.pick = { strong = 100, light = LIGHT * T.back.lift }
 	b.surf = s
 	function b.Draw()
@@ -61,7 +63,7 @@ local function sampleZone()
 			return zone
 		end
 	end
-	local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(1450)
+	local info = C_Map.GetMapInfo(1450)
 	return info and info.name
 end
 
@@ -97,26 +99,3 @@ function K.Paint.head(b, v, w, h)
 		end
 	end
 end
-
-----------------------------------------
--- What Settings > Quest list and Edit mode's boxes have alike (round 74): a control's field, its choices, what it needs
-----------------------------------------
--- "Simple" headings have no picture and no ground: what that leaves with nothing to do is faint, and says so.
-local function pictured()
-	return ns.KeptSetting("texHeads") ~= "line"
-end
-
-K.HEADS = {
-	mark = { field = "headMark", label = "Dungeon, raid and PvP mark", o = { { "icon", "Icon" }, { "word", "Word" } } },
-	at = { field = "headMarkAt", label = "Mark position", o = { { "name", "By the name" }, { "right", "At the right" } } },
-	strong = { gate = pictured, needs = "Simple has nothing to make stronger" },
-}
-
-K.INSIDE = {
-	maps = { field = "openMaps", label = "Zone maps" },
-	pics = { field = "openPics", label = "Dungeon paintings" },
-	dark = { gate = pictured, needs = "Not with Simple headings" },
-	strong = { gate = function()
-		return ns.KeptSetting("openMaps") or ns.KeptSetting("openPics")
-	end, needs = "Turn one on first" },
-}

@@ -1,9 +1,6 @@
--- layout: Core/Layout.lua's boxes as the player sees them (after PLAYER_LOGIN, where Map mode has moved 70 of them:
--- the window's size, the panes' column, the headers' row; tests/test_mapmode.lua checks those) against the mock's
--- measured boxes (tests/fixtures/boxes.lua, kept; its tools retired 16 Dec) to 0.5 units, except the boxes the panes build
--- moved (the list, the page, the footer, the buttons: checked against BUILD-BRIEF section 1's sections instead) and
--- the header row build 1 replaced (the pane headers and the cog: checked against header-ux round 2); the built window
--- places its frames at Map mode's boxes; any k keeps the window its size in UIParent units.
+-- layout: the boxes L.Arrange makes (Core/Layout/Arrange.lua) fit together: the frame, the panes, the seams, the title bar's
+-- buttons, however the window is laid out; the built window's parts lie in them, at any k. What the popup, the page's corners and a
+-- row still have of the approved picture is checked against its measured boxes (tests/fixtures/boxes.lua) to 0.5 units.
 local B = dofile(CQL_ROOT .. "/tests/fixtures/boxes.lua")
 local D = B.states.default.boxes
 local TOL = 0.5
@@ -12,35 +9,18 @@ local function near(a, b, what)
 	T.near(a, b, TOL, what)
 end
 
-local function same(lbox, key, what, fields)
-	local m = D[key]
-	T.ok(m, "mock box " .. key)
-	for _, f in ipairs(fields or { "x", "y", "w", "h" }) do
-		if lbox[f] then
-			near(lbox[f], m[f], (what or key) .. "." .. f)
-		end
-	end
-end
-
--- The boxes after PLAYER_LOGIN, Map mode's: what the window draws.
+-- The boxes after PLAYER_LOGIN: what the window draws.
 local function live()
 	return T.Load({}).Layout
 end
 
-T.test("Layout values match the mock's boxes", function()
+T.test("what is still the approved picture's: the popup, the page's corners, a row", function()
 	local L = live()
-	-- the window, its stone and the rails where Map mode keeps the mock's (it sizes them)
-	same(L.win, "div#win", nil, { "x" })
-	same(L.fbg, "div#win>div.fbg:0", nil, { "x", "y" })
-	near(L.ls.x, L.list.x, "the list's scroll area at the list's left edge")
-	same(L.top, "div#win>div.top:3", nil, { "x", "y", "h" })
-	same(L.bot, "div#win>div.bot:4", nil, { "x", "h" })
 	near(L.pop.btnH, D["div#bAb"].h, "the popup's button height (the mock's)")
 	local pop = B.states.default.popup
-	near(L.pop.y, pop["div#pop"].y, "popup y")
 	near(L.pop.w, pop["div#pop"].w, "popup w")
 	near(2 + L.pop.padX, pop["div#popt"].x - pop["div#pop"].x, "popup text x")
-	near(L.pop.y + 2 + L.pop.padT, pop["div#popt"].y, "popup text y")
+	near(2 + L.pop.padT, pop["div#popt"].y - pop["div#pop"].y, "popup text y")
 	near(L.pop.btnW, pop["span#pyes"].w, "popup button w")
 	near((L.pop.w - 2 * L.pop.btnW - L.pop.gap) / 2, pop["span#pyes"].x - pop["div#pop"].x, "Accept x")
 	near(pop["span#pno"].x - pop["span#pyes"].x - L.pop.btnW, L.pop.gap, "popup gap")
@@ -54,14 +34,61 @@ T.test("Layout values match the mock's boxes", function()
 	near(L.row.wScroll, L.ls.w - L.thumb.w, "row width beside the thumb")
 	near(L.row.h, D["div#ls>div.row.zh.on:0"].h, "row pitch")
 end)
+-- the popup one unit wider than the mock's
+T.catches("pop = { w = 320", "pop = { w = 321")
 
--- The panes build (BUILD-BRIEF section 1) on today's frame: flush sections, one 3.4 seam centred on each line.
+-- Every way the window can be laid out, each from the one before it: { what it is, its boxes }.
+local function ways()
+	local L, i = live(), 0
+	return function()
+		i = i + 1
+		if i > 16 then
+			return
+		end
+		local n = i - 1
+		local o = { side = n % 2 == 0 and "right" or "left", hidden = math.floor(n / 2) % 2 == 1, xp = math.floor(n / 4) % 2 == 0,
+			chain = n < 8 and "near" or "far" }
+		L.Arrange(o)
+		return ("panel %s, list %s, XP bar %s, chain %s"):format(o.side, o.hidden and "hidden" or "shown", o.xp and "on" or "off", o.chain),
+			L, o
+	end
+end
+
+T.test("across and down: the frame, the map and the panel fill the window, however it is laid out", function()
+	local E = 1e-6
+	for way, L, o in ways() do
+		local S, map, H = L.sec, L.mmBox.map, L.head
+		local first, last = o.side == "right" and map or L.list, o.side == "right" and L.list or map
+		if o.hidden then
+			first, last = map, map
+		else
+			T.near(first.x + first.w + S.seam, last.x, E, way .. ": the map and the panel a seam apart")
+			T.near(first.x + first.w + S.seam / 2, S.c1, E, way .. ": C1 between them")
+		end
+		T.near(first.x, S.xl, E, way .. ": from the frame's left edge")
+		T.near(last.x + last.w, S.xr, E, way .. ": to its right")
+		T.near(L.win.w - S.xr, S.xl, E, way .. ": the frame as wide on either side")
+		T.near(map.y, H.y + H.cap + H.line, E, way .. ": the panes under the headers' row")
+		T.near(map.y + map.h, S.bot, E, way .. ": down to their foot")
+		T.near(L.win.h - L.win.foot, o.xp and L.foot.y + L.foot.h or S.bot, E, way .. ": the lip under the XP bar, else under the panes")
+		T.near(L.close.x + L.close.w, L.win.w - 8.87, E, way .. ": the close box in the window's corner")
+		local at = (o.side == "right") == (o.chain == "near") and map.x + map.w - L.wing.w or map.x
+		T.near(L.wing.x, at, E, way .. ": the chain at its edge of the map")
+		T.eq(L.wing.right, at > map.x, way .. ": and says which")
+	end
+end)
+-- the seam counted twice
+T.catches("panelX = S.xl, S.xl + map.w + S.seam", "panelX = S.xl, S.xl + map.w + 2 * S.seam")
+-- without the XP bar the window keeps its room
+T.catches("(o.xp and L.foot.y + L.foot.h or S.bot)", "(L.foot.y + L.foot.h)")
+-- the chain by the panel whatever is picked
+T.catches("W.right = right ~= far", "W.right = right")
+
 T.test("sections: the page, strip and footer meet with one seam between each pair", function()
 	local L = live()
 	local S, w = L.sec, L.sec.seam
 	local E = 1e-6
 	T.near(w, 3.4, E, "seam width")
-	T.near(S.b0, L.bot.y, E, "the footer ends on the bottom lip")
 	-- the list's scroll area inside the list
 	T.near(L.ls.w, L.list.w, E, "list scroll area: side to side")
 	T.near(L.ls.y, L.list.y, E, "list scroll area: from the pane's very top (the first heading flush: the user, 23 Dec 2026)")
@@ -79,55 +106,26 @@ T.test("sections: the page, strip and footer meet with one seam between each pai
 	T.near(L.ps.h, L.page.h - 8, E, "page scroll area ends 8 above the bar")
 	T.near(L.ps.w, L.page.w - 2, E, "page scroll area: inset 2 on the right")
 	T.near(L.ps.contentW, L.ps.w - L.ps.padL - L.ps.padR, E, "page content width (the bar in the right margin)")
-	-- the footer (F6 "Inlaid in the lip"): the footer seam, then 13.6 to the bottom lip; the bar's channel under the
-	-- seam, resting on the lip, its notch's point at the crest's left point, the crest flush with the right claw
+	-- the footer: the XP bar, under its seam, from one side of the frame to the other, on the lip
 	T.near(L.foot.y, S.bot + w, E, "footer under its seam")
-	T.near(L.foot.y, S.foot, E)
-	T.near(L.foot.h, 10, E, "footer height: the XP bar's (14 Dec 2026)")
-	T.near(L.foot.y + L.foot.h, S.b0, E, "footer foot")
-	T.near(L.foot.x, S.xl, E)
-	local P, K, Wl = L.xpf.fill, L.xpf.crest, L.xpf.well
-	-- the rebuild (13 Dec 2026): the bar fills the footer's section, the fill flush to its border (the intervals
-	-- round 3, the user's pick; it was seated 2 px in)
-	T.near(Wl.y, S.foot, E, "the channel under the footer seam")
-	T.near(Wl.y + Wl.h, S.b0, E, "the channel down to the lip")
-	-- the game's XP bar's look (14 Dec 2026, H1 + N1): its height, centred in the section, from the frame's left edge
-	-- to C2; no crest
-	T.near(P.f, 10, E, "the game's bar height (18 px)")
-	T.near(P.y + P.f / 2, Wl.y + Wl.h / 2, E, "the bar centred in the section")
-	T.near(K.y, P.y + P.f / 2, E, "the centre line")
-	T.near(P.x, S.xl, E, "the fill from the frame's left edge")
-	T.near(P.x + P.bw, K.x, E, "the bar to its end")
+	T.near(L.foot.h, 10, E, "as high as the game's bar (18 px; 14 Dec 2026)")
+	T.near(L.foot.y + L.foot.h, L.win.h - L.win.foot, E, "on the lip")
+	T.near(L.foot.x, S.xl, E, "from the frame's left edge")
+	T.near(L.foot.x + L.foot.w, S.xr, E, "to its right")
 	T.eq(L.xpf.segs, 20, "the game's twenty segments")
-	T.eq(L.xpf.open, nil, "one place, open or shut")
-	T.near(K.x, S.c2, E, "the bar's end on C2")
+	T.near(L.xpf.step * 20, L.foot.w, E, "a twentieth of the bar apart")
 	-- the buttons: one bar, the strip's thirds edge to edge, its whole height; no Close
 	local Bt = L.buttons
 	T.eq(Bt.close, nil, "Close is dropped")
-	T.near(Bt.y, L.strip.y, E, "the bar's top")
-	T.near(Bt.h, L.strip.h, E, "its height")
+	for _, key in ipairs({ "abandon", "track", "share", "stepBack" }) do
+		T.near(Bt[key].y, L.strip.y, E, key .. ": the bar's top")
+		T.near(Bt[key].h, L.strip.h, E, key .. ": its height")
+	end
 	T.near(Bt.abandon.x, L.strip.x, E, "Abandon from the bar's left end")
 	T.near(Bt.track.x, Bt.abandon.x + Bt.abandon.w, E, "Track joined to it")
 	T.near(Bt.share.x, Bt.track.x + Bt.track.w, E, "Share joined to Track")
 	T.near(Bt.share.x + Bt.share.w, L.strip.x + L.strip.w, E, "Share to the right end")
 	T.near(Bt.track.w, L.strip.w / 3, E, "thirds")
-end)
-
-T.test("the mock's zone state is its start rule: zones holding a non-sample quest open", function()
-	local M = dofile(CQL_ROOT .. "/tests/fixtures/mockdata.lua")
-	local open = {}
-	for _, q in ipairs(M.quests) do
-		if not q.sample then
-			open[q.zone] = true
-		end
-	end
-	local want = {}
-	for _, z in ipairs(M.zones) do
-		if open[z] then
-			want[#want + 1] = z
-		end
-	end
-	T.same(B.zoneState, want)
 end)
 
 -- A frame's box in UIParent units from the window's top-left (y down), through the stand-in's anchor resolver.
@@ -147,7 +145,7 @@ local function placed(ns, k)
 	local f, F, L = ns.frame, ns.F, ns.Layout
 	local _, _, w, h = rel(f, f)
 	near(w, L.win.w, "window width at k " .. k)
-	near(h, L.mm.height, "window height at k " .. k)
+	near(h, L.win.h, "window height at k " .. k)
 	local function at(region, bx, what)
 		local x, y, rw, rh = rel(region, f)
 		near(x, bx.x, what .. ".x")
@@ -169,22 +167,17 @@ local function placed(ns, k)
 	at(F.footer, L.foot, "footer")
 	at(F.pageStrip, L.strip, "button strip")
 	for _, key in ipairs({ "abandon", "track", "share" }) do
-		local b = L.buttons[key]
-		at(F[key], { x = b.x, y = L.buttons.y, w = b.w, h = L.buttons.h }, key)
+		at(F[key], L.buttons[key], key)
 	end
 	local S, w = L.sec, L.sec.seam
 	local foot = L.head.y + L.head.cap + L.head.line
 	at(F.seamParts[1], { x = S.c1 - w / 2, y = foot, w = w, h = S.bot - foot }, "C1 seam, under the headers' row")
 	at(F.headJoin, { x = S.c1 - w / 2, y = L.head.y, w = w, h = foot - L.head.y }, "the headers' join over C1")
-	at(F.seamParts[2], { x = S.xl - L.xpf.tuck, y = S.bot, w = S.c2 - S.xl + 2 * L.xpf.tuck, h = w }, "footer seam, under the border each side")
+	at(F.seamParts[2], { x = S.xl - L.xpf.tuck, y = S.bot, w = S.xr - S.xl + 2 * L.xpf.tuck, h = w }, "footer seam, under the border each side")
 	T.eq(F.seamParts[3], nil, "no seam over the button bar (round 39)")
 	T.eq(F.drawer:IsShown(), false, "the chain pane shut")
 	return ns
 end
-
-T.test("the window places its frames at the Layout boxes (k = 1)", function()
-	placed(nil, 1)
-end)
 
 T.test("any k keeps the window its size in units and every box where it was", function()
 	local ns = placed(nil, 1.27)
@@ -194,15 +187,13 @@ end)
 -- Build 1 (header-ux round 2 on the panes mock P): one header component on each pane, the cog beside the close box.
 T.test("pane headers: one component over each section's top, the panes under its foot, the cog beside the x", function()
 	local L = live()
-	local S, H, E = L.sec, L.head, 1e-6
-	T.near(H.y, S.top, E, "the headers start where the sections do")
-	T.near(H.cap + H.line, L.mm.head, E, "both headers L.mm.head high")
+	local H, E = L.head, 1e-6
+	T.near(H.y, L.mmBox.band.y, E, "level with the band over the map: its top")
+	T.near(H.cap + H.line, L.mmBox.band.h, E, "and its foot")
+	T.near(H.cap, L.mm.crumb.bar * L.mm.crumb.scale, E, "the crumbs' bar flush in the fill")
 	T.near(H.mid, H.cap / 2, E, "items on the fill's middle")
 	T.near(H.line, 2.22, E, "foot line 4 px")
 	T.near(H.topLine + H.line, H.y, E, "Classic's top line just above the headers")
-	-- the page's: from C1's seam to the right edge
-	T.near(L.pageHead.x, S.c1 + S.seam / 2, E)
-	T.near(L.pageHead.x + L.pageHead.w, S.xr, E)
 	-- the tabs start past the book's ring
 	T.ok(L.listHead.tabX > L.ring.x + L.ring.w, "tabs right of the ring")
 	T.ok(L.ring.y + L.ring.h < H.y + H.cap + H.line, "the ring's hole ends above the list's body")

@@ -35,6 +35,10 @@ T.test("the title's X shuts the window, the docked map and the settings window w
 	T.eq(w:IsShown(), false, "and shut")
 	T.eq(F.options:IsShown(), false, "the settings window shut")
 end)
+-- the settings window's show and hide scripts never set
+T.catches("\thookShowHide(f)\n", "")
+-- the title's X shuts nothing
+T.catches('close:SetScript("OnClick", function()\n\t\t\tns.Hide()', 'close:SetScript("OnClick", function()\n\t\t\t-- shuts nothing')
 
 -- What shows of title button b: Blizzard's red one "up" or "sunk", or a look's own "face", "dark" while pressed.
 local function shows(b, want, msg)
@@ -87,6 +91,10 @@ T.test("the title bar's four are red, pushed in while pressed and out again, in 
 		end
 	end
 end)
+-- a pressed title button isn't pushed in
+T.catches("SetShown(not own and down", "Hide(")
+-- the title buttons red under a look's own colour
+T.catches("SetShown(not own and not ", "SetShown(not ")
 
 T.test("the title bar's four: as wide, each with a gold icon, none of the art their button came with", function()
 	T.MockLog()
@@ -127,6 +135,8 @@ T.test("the lock: a click unlocks (the open padlock, its tip), a second locks; s
 	T.eq(ns.Unlocked(), false, "shut unlocked, opened again: locked")
 	T.eq(F.lock.glyph:GetTexture(), ns.MEDIA .. "GlyphLock")
 end)
+-- the lock's click only ever unlocks
+T.catches("SetUnlocked(not ns.Unlocked()", "SetUnlocked(true")
 
 -- Title button b in use (its rim gold, a glow round it, a warm light on it), or not.
 local function lit(b, want, msg)
@@ -160,6 +170,13 @@ T.test("the cog is lit while the settings are open, however they opened and shut
 			UIParent:Hide()
 			UIParent:Show()
 		end,
+		untold = function() -- the same, their own OnHide not sent: whether the game sends it for one a script hides on the way isn't known
+			local own = F.options:GetScript("OnHide")
+			F.options:SetScript("OnHide", nil)
+			UIParent:Hide()
+			UIParent:Show()
+			F.options:SetScript("OnHide", own)
+		end,
 	}
 	for how, go in pairs(opens) do
 		for by, stop in pairs(shuts) do
@@ -177,6 +194,46 @@ T.test("the cog is lit while the settings are open, however they opened and shut
 		end
 	end
 end)
+-- the cog's box stays dim while the settings are open
+T.catches("\t\tF.cog.Light(true)\n", "")
+-- the cog still lit once a hidden UI (Alt+Z) shut the settings
+T.catches('f:HookScript("OnHide", W.Shut)', 'f:HookScript("OnHide", function() panel:Hide() end)')
+
+T.test("the whole UI hidden (Alt+Z, a cinematic): the log as it was once that is back, its map in it, and Esc shuts it", function()
+	for _, nested in ipairs({ "after", "at once" }) do
+		WOW.nested = nested
+		for _, view in ipairs({ "list", "page" }) do
+			local what = view .. ", " .. nested
+			T.MockLog()
+			T.FakeQuestie()
+			local w = T.FakeMap()
+			local ns = T.Load({ cdb = { selected = 6184 } })
+			ns.Show()
+			if view == "page" then
+				ns.PickQuest(6184)
+			end
+			WOW.Advance(1)
+			T.ok(ns.MapDock.Docked(), "fixture: " .. what)
+			UIParent:Hide()
+			WOW.Advance(1)
+			T.eq(w:IsShown(), false, what .. ": no map of the game's left")
+			UIParent:Show()
+			WOW.Advance(1)
+			T.eq(tostring(ns.frame:IsVisible()) .. " " .. ns.SwapView(), "true " .. view, what)
+			T.ok(ns.MapDock.Docked() and w:IsVisible(), what .. ": the map in it")
+			WOW.PressEscape()
+			WOW.NextFrame()
+			T.eq(ns.frame:IsShown(), false, what .. ": Esc")
+			ns.Show()
+			WOW.Advance(1)
+			T.eq(ns.SwapView(), "list", what .. ": shut by the player, it opens on the list")
+			ns.Hide()
+		end
+	end
+end)
+-- the log gone for good with the UI: shut by its own Esc catcher
+T.catches("\t\tif not self:IsShown() then -- (else", "\t\tif true then -- (else")
+T.catches("\tif shut then\n\t\tI.esc:Hide()", "\tif true then\n\t\tI.esc:Hide()")
 
 T.test("the padlock is lit while the window is unlocked; dim once locked, shut and opened, or after a reload", function()
 	local ns = open()
@@ -197,6 +254,8 @@ T.test("the padlock is lit while the window is unlocked; dim once locked, shut a
 	lit(again.F.lock, false, "after a reload")
 	lit(again.F.cog, false, "the cog too")
 end)
+-- the padlock's box stays dim while the window is unlocked
+T.catches("\tF.lock.Light(on)\n", "")
 
 T.test("in use the rim is the look's gold, pressed or pointed at too, and in a new look; the other two have no lights", function()
 	local ns = open()
@@ -227,11 +286,29 @@ T.test("in use the rim is the look's gold, pressed or pointed at too, and in a n
 	T.ok(not F.cog.lights[1]:IsShown() and F.lock.lights[1]:IsShown(), "each its own")
 	T.eq(#F.maxBtn.lights + #F.close.lights, 0, "the maximise button and the X never light")
 end)
+-- a title button in use goes dim as it is pressed
+T.catches("\t\t\tt:SetShown(inUse)\n", "\t\t\tt:SetShown(inUse and not down)\n")
+
+-- How far groove g's slot and first piece lie from whole pixels of the screen, the worst of them (of a pixel).
+local function smeared(g)
+	local most, k = 0, select(2, GetPhysicalScreenSize()) / 1200
+	for _, t in ipairs({ g.rim[1], g.rim[2], g.steps[1][2] }) do
+		local left, top, w, h = WOW.AbsRect(t)
+		for _, v in ipairs({ left, top, left + w, top - h }) do
+			most = math.max(most, math.abs(v * k - math.floor(v * k + 0.5)))
+		end
+	end
+	return most
+end
 
 T.test("unlocked, the title drags the window and the place is kept, after a reload too; locked or lower: no drag", function()
 	UIParent._w, UIParent._h = 2133.33, 1200 -- the user's screen in UI units
-	local ns = open()
+	local ns = open({ selected = 6184, drawerWant = true })
+	ns.OpenSwap()
+	WOW.Advance(1)
 	local F, f = ns.F, ns.frame
+	local head, down = F.chainBar.bar, F.chainLine.slots[1]
+	T.ok(smeared(head) < 1e-3 and smeared(down) < 1e-3, "fixture: the chain's bars on whole pixels")
 	pointAt(ns, 5, 100) -- in the title strip
 	WOW.RunScript(F.face, "OnMouseDown", "LeftButton")
 	T.eq(rawget(f._calls or {}, "StartMoving"), nil, "locked: no drag")
@@ -248,49 +325,97 @@ T.test("unlocked, the title drags the window and the place is kept, after a relo
 	T.ok(f._calls.StopMovingOrSizing, "the mouse up ends the move")
 	local p = ns.db.point or {}
 	T.same({ p[1], p[2], p[3], p[4] }, { "TOPLEFT", "BOTTOMLEFT", 200, 1150 }, "the place is saved")
-	for i, t in ipairs({ F.chainBar.bar.rim[2], F.chainBar.bar.steps[1][2] }) do
-		local _, top = WOW.AbsRect(t)
-		top = top * select(2, GetPhysicalScreenSize()) / 1200
-		T.near(top - math.floor(top + 0.5), 0, 1e-3, "the chain's bar on whole pixels of the screen there too " .. i)
-	end
+	T.near(smeared(head), 0, 1e-3, "the header's bar on whole pixels of the screen there too")
+	T.near(smeared(down), 0, 1e-3, "and the ones down the chain")
+	-- let go elsewhere while the page is away
+	ns.SwapBack()
+	WOW.Advance(1)
+	pointAt(ns, 5, 100)
+	WOW.RunScript(F.face, "OnMouseDown", "LeftButton")
+	f:ClearAllPoints()
+	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 200.4, 1149.7)
+	WOW.RunScript(F.face, "OnMouseUp", "LeftButton")
+	ns.OpenSwap()
+	WOW.Advance(1)
+	T.near(smeared(head), 0, 1e-3, "and once the page is there again")
+	f:ClearAllPoints()
 	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 300, 1100)
 	WOW.RunScript(F.face, "OnMouseUp", "LeftButton")
-	T.eq(ns.db.point[3], 200, "a mouse up with no drag saves nothing")
+	T.near(ns.db.point[3], 200.4, 1e-6, "a mouse up with no drag saves nothing")
+	-- the window shut with the title still held
+	pointAt(ns, 5, 100)
+	WOW.RunScript(F.face, "OnMouseDown", "LeftButton")
+	f:ClearAllPoints()
+	f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", 250, 1120)
+	f._calls.StopMovingOrSizing = nil
+	WOW.PressEscape()
+	T.ok(not f:IsShown() and f._calls.StopMovingOrSizing, "let go as it shuts")
+	T.near(ns.db.point[3], 250, 1e-6, "where it was, saved")
+	ns.Show()
+	ns.db.point[3], ns.db.point[4] = 200, 1150
 	local again = T.Load({ db = ns.db, cdb = { selected = 6184 } })
 	local point, _, rel, x, y = again.frame:GetPoint(1)
 	T.same({ point, rel, x, y }, { "TOPLEFT", "BOTTOMLEFT", 200, 1150 }, "after a reload: the same place")
 end)
+-- a dragged window's grooves left between pixels
+T.catches("ns.SaveWindowPoint()\n\t\t\tns.SettleGrooves()\n", "ns.SaveWindowPoint()\n")
+-- one that moved while it was out of sight left so
+T.catches('\tns.Try("grooves", ns.SettleGrooves)', "\t")
+-- its slot laid again and its pieces not
+T.catches("for i = 1, g.n do\n\t\t\t\t\tlocal ts", "for i = 1, 0 do\n\t\t\t\t\tlocal ts")
+-- shut with the title held: open again, it follows the pointer
+T.catches('\tf:HookScript("OnHide", letGo)', "\t")
+-- a drag's new place isn't saved
+T.catches("\n\t\t\tns.SaveWindowPoint()", "")
 
--- Counts ns.RenderAll calls (the warm-up's one draw).
+-- Counts what a draw of the window draws: its list, page and chain, each once.
 local function countDraws(ns)
-	local n, real = { 0 }, ns.RenderAll
-	ns.RenderAll = function(...)
-		n[1] = n[1] + 1
-		return real(...)
+	local n = { list = 0, page = 0, chain = 0 }
+	for part, name in pairs({ list = "RenderList", page = "RenderPage", chain = "RenderDrawer" }) do
+		local real = ns[name]
+		ns[name] = function(...)
+			n[part] = n[part] + 1
+			return real(...)
+		end
 	end
-	return n
+	return function()
+		return n.list .. " " .. n.page .. " " .. n.chain
+	end
 end
 
-T.test("warm-up: shut, Questie ready: the window drawn once within a second; the first open makes nothing new", function()
+T.test("warm-up: shut, Questie ready: the window drawn once, a part a frame; the first open makes nothing new", function()
 	T.MockLog()
 	T.FakeQuestie()
 	local ns = T.Load({ db = { schema = 3, sortGroups = "game" }, cdb = { selected = 6184, drawerWant = true } })
 	local draws = countDraws(ns)
 	WOW.Advance(0.9)
-	T.eq(draws[1], 0, "not yet: it looks once a second")
+	T.eq(draws(), "0 0 0", "not yet: it looks once a second")
 	T.eq(#ns.F.chainRows, 0)
-	WOW.Advance(0.2)
-	T.eq(draws[1], 1, "drawn once")
+	local was, most = 0, 0
+	for _ = 1, 30 do
+		WOW.Advance(0.05) -- (a frame)
+		local now = 0
+		for n in draws():gmatch("%d+") do
+			now = now + n
+		end
+		was, most = now, math.max(most, now - was)
+	end
+	T.eq(most, 1, "a part a frame")
+	T.eq(draws(), "1 1 1", "drawn once")
 	T.eq(ns.frame:IsShown(), false, "still shut")
 	T.eq(#ns.F.chainRows, 6, "the chain's rows made")
 	T.ok(T.rowFor(ns, 7261), "the list drawn")
 	WOW.Advance(3)
-	T.eq(draws[1], 1, "only once")
+	T.eq(draws(), "1 1 1", "only once")
 	local frames = #WOW.frames
 	ns.Show()
 	T.eq(#WOW.frames, frames, "the first open makes no new frames")
 	T.eq(ns.frame:IsShown(), true)
 end)
+-- the warm-up waits the whole minute though Questie is ready
+T.catches("ns.Questie.QuestieReady() or ", "")
+-- all of it in one frame
+T.catches("return ns.DrawAhead() -- till", "while ns.DrawAhead() do end -- till")
 
 T.test("warm-up waits for Questie: nothing drawn while it loads, drawn within a second once it is ready", function()
 	T.MockLog()
@@ -298,10 +423,10 @@ T.test("warm-up waits for Questie: nothing drawn while it loads, drawn within a 
 	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
 	local draws = countDraws(ns)
 	WOW.Advance(3.05)
-	T.eq(draws[1], 0, "Questie still loading: nothing drawn")
-	Questie.API.isReady = true
-	WOW.Advance(1)
-	T.eq(draws[1], 1, "Questie ready: drawn")
+	T.eq(draws(), "0 0 0", "Questie still loading: nothing drawn")
+	T.QuestieReady()
+	WOW.Advance(1.5)
+	T.eq(draws(), "1 1 1", "Questie ready: drawn")
 end)
 
 T.test("warm-up without Questie: nothing to wait for, the first poll draws once; an open still draws", function()
@@ -309,12 +434,87 @@ T.test("warm-up without Questie: nothing to wait for, the first poll draws once;
 	local ns = T.Load({ cdb = { selected = 6184 } })
 	local draws = countDraws(ns)
 	WOW.Advance(0.9)
-	T.eq(draws[1], 0, "not yet: it looks once a second")
-	WOW.Advance(0.2)
-	T.eq(draws[1], 1, "no Questie global: drawn at the first poll (lean-down SP5, L9)")
+	T.eq(draws(), "0 0 0", "not yet: it looks once a second")
+	WOW.Advance(0.6)
+	T.eq(draws(), "1 1 1", "no Questie global: drawn at the first poll (lean-down SP5, L9)")
 	T.eq(ns.frame:IsShown(), false, "still shut")
 	WOW.Advance(60)
-	T.eq(draws[1], 1, "only once")
+	T.eq(draws(), "1 1 1", "only once")
 	ns.Show()
-	T.eq(draws[1], 2, "an open draws as ever")
+	T.eq(draws(), "2 1 2", "an open draws as ever: the list and what is beside it")
 end)
+-- without Questie the warm-up waits a minute
+T.catches('rawget(_G, "Questie") == nil or ', "")
+
+T.test("warm-up: the window opened in the middle of it is drawn by its open alone, whole; the pictures come all the same", function()
+	for n = 0, 9 do
+		T.MockLog()
+		T.FakeQuestie()
+		local ns = T.Load({ db = { schema = 3, sortGroups = "game" }, cdb = { selected = 6184, drawerWant = true } })
+		WOW.Advance(0.95)
+		while not ns.Input.warmed do
+			WOW.Advance(0.05)
+		end
+		for _ = 1, n do
+			WOW.Advance(0.05)
+		end
+		local draws = countDraws(ns)
+		ns.Show()
+		T.ok(T.rowFor(ns, 7261), n .. ": the list drawn")
+		WOW.Advance(1)
+		T.eq(draws(), "1 0 1", n .. ": by the open, nothing after it")
+		T.ok(ns.Input.holder and ns.Input.zone, n .. ": the pictures")
+		T.eq(#ns.errors, 0)
+	end
+end)
+-- the preloading goes on drawing under the open window
+T.catches("if at > 2 or not ns.frame:IsShown() then", "if true then")
+
+T.test("the window's pictures and your zone's map are in use from login on, by clear frames always in sight", function()
+	T.MockLog()
+	for ui, file in pairs({ [1436] = "MAP:1436", [1433] = "MAP:1433" }) do
+		WOW.mapArt[ui] = { layer = { layerWidth = 1004, layerHeight = 669, tileWidth = 1004, tileHeight = 669 }, tiles = { file } }
+	end
+	WOW.playerMap = 1436
+	T.FakeQuestie()
+	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
+	WOW.Advance(2)
+	local I = ns.Input
+	local function kept(f)
+		local has = {}
+		T.ok(f:IsVisible() and f:GetAlpha() == 0 and not f:IsMouseEnabled(), "in sight for the game, not for you")
+		for _, t in ipairs({ f:GetRegions() }) do
+			has[t:GetTexture()] = t:IsShown() or nil
+		end
+		return has
+	end
+	local has, n, late = kept(I.holder), 0, {}
+	ns.OpenSwap(true)
+	ns.Show()
+	WOW.Advance(1)
+	for _, t in ipairs(WOW.frames) do
+		local file = t._kind == "Texture" and t:IsVisible() and t:GetTexture()
+		if file and tostring(file):find("CleanQuestLog", 1, true) and t:GetParent() ~= I.holder then
+			n = n + 1
+			late[file] = not has[file] or nil
+		end
+	end
+	T.ok(n > 50, "fixture")
+	late[ns.MEDIA .. "CornerShadeChain"], late[ns.MEDIA .. "SoftShadow"] = nil, nil -- (two small ones an open page turns to)
+	T.eq(next(late), nil, "in use before the window showed")
+	T.ok(has[ns.F.pageArt:GetTexture()], "the page's paper")
+	T.ok(kept(I.zone)["MAP:1436"], "your zone's map")
+	T.eq(I.zone:GetRegions()._texArgs[3], "TRILINEAR", "smoothed as the game's map has it: a file of its own to the game")
+	ns.Hide()
+	WOW.playerMap = 1433
+	WOW.Fire("ZONE_CHANGED_NEW_AREA")
+	T.ok(kept(I.zone)["MAP:1433"], "the next one's, there")
+end)
+-- none kept
+T.catches("t:SetAllPoints(holder)\n\t\tt:SetTexture(file)\n", "")
+-- the zone's files kept as the game's map never asks for them: read again as it shows
+T.catches('got[i].file, nil, nil, "TRILINEAR")', "got[i].file)")
+-- the zone of the login for good
+T.catches('ns.On("ZONE_CHANGED_NEW_AREA", holdZone)', "")
+-- hidden: the game reads nothing for them
+T.catches("\tf:SetAlpha(0)\n\tf:EnableMouse(false)", "\tf:Hide()\n\tf:EnableMouse(false)")

@@ -9,8 +9,8 @@ The lines are compiled alone by Lua 5.1 (lupa), so every name they don't declare
 (GETGLOBAL / SETGLOBAL in the bytecode, every nested function included; check_lua.py's reader). Those names are
 matched with the locals the whole file has in scope where the lines start (the main chunk's debug info): a match is a
 file-local the lines use. The lines must be whole top-level statements (a function cut in half doesn't compile).
-ns and the add-on name, which every file gets from `...`, are listed apart; the remaining names are true globals
-(tools/globals.txt covers them). Exit 0, or 1 when the lines don't compile alone, 77 without lupa.
+ns and the add-on name, which every file gets from `...`, are listed apart; the remaining names are true globals.
+Exit 0, or 1 when the lines don't compile alone, 77 without lupa.
 """
 import re
 import sys

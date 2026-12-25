@@ -101,7 +101,7 @@ local function looks(p)
 	end
 	K.Tiles(p, spec, list)
 	K.Across(p, N.rule)
-	local r = K.Setting(p, N.row, { label = "Your own colours", note = "Click a quest in your list, or choose from every kind" }, true)
+	local r = K.Bare(p, N.row, { label = "Your own colours", note = "Click a quest in your list, or choose from every kind" }, true)
 	p.choose = K.Button(r, "Choose colours", r.w - N.btn[1], r.mid - N.btn[2] / 2, N.btn[1], N.btn[2], true, O.font.seg, 1, function()
 		show(picked)
 	end)

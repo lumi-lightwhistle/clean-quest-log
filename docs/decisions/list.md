@@ -14,8 +14,7 @@ design round). Findings: `..\CQL-session-prompts\18-test-and-polish\test-finding
    or when the game can't share), Abandon (the existing popup), Link in chat, Show on map, Show quest chain (when
    Questie has one), Collapse this zone. Zones: Collapse / Expand, Collapse all, Expand all. Also the game's own
    clicks: shift-click tracks; the chat-link modifier with a chat box open links the quest.
-4. **Track at the limit** shows the game's red "You may only watch 25 quests at a time." The limit is
-   `Constants.QuestWatchConsts.MAX_QUEST_WATCHES` (`MAX_WATCHABLE_QUESTS` is nil in this client).
+4. **Track at the limit** (the game's, 25) shows the game's own red line.
 
 ## The list's XP gone (17 Dec 2026; the user's decision)
 - "XP on quests ready to hand in" (Quest list > Rows) is removed, with everything behind it: **the list never shows a

@@ -3,8 +3,7 @@
 -- the panel shows the list alone; picking a quest puts its page in the list's place (the whole box) and the header's
 -- row gives way to a red Back button, which (or a right-click on the quest's side) brings the list back; the rest of
 -- that row (the Auto-open chains tick box, the first-time help tip): UI/Frame/SwapBar.lua. How the two cross over:
--- UI/Frame/SwapMotion.lua. Owns S.swapOpen (not saved); the boxes are Core/Layout/MapMode.lua's
--- (L.SetSwap).
+-- UI/Frame/SwapMotion.lua. Owns S.swapOpen (not saved); the two views share their place (Core/Layout/Arrange.lua): only what shows changes.
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
@@ -25,12 +24,16 @@ function ns.SwapOpen()
 	return ns.S.swapOpen == true
 end
 
--- Lays the panel out for the view; noDraw leaves the draws to the caller. True when laid out.
-local function relayout(noDraw)
-	if not (ns.frame and L.SetSwap(ns.SwapView())) then
+-- The panel turned to the view: the chain and the buttons drawn with it, the list or the page only when something in it changed since it
+-- was last in sight (Core/Draw.lua). all: another quest is lent, or given back: both. True when there is a window to turn.
+local function turn(all)
+	if not ns.frame then
 		return false
 	end
-	ns.Relayout(noDraw)
+	ns.AsOne("view", function()
+		ns.PlaceSwap()
+		ns.Redraw({ chain = all or "turn", buttons = true, list = all, page = all })
+	end)
 	return true
 end
 
@@ -39,15 +42,16 @@ end
 ----------------------------------------
 -- Swap: the page takes the list's place (a no-op when it already shows). True when the panel moved. The quest list
 -- hidden: it comes back with the page (UI/Frame/Mode.lua, round 40).
-function ns.OpenSwap(noDraw)
+function ns.OpenSwap()
 	if ns.S.swapOpen then
-		return ns.ShowListForQuest(noDraw)
+		return ns.ShowListForQuest()
 	end
+	ns.TakeView()
 	ns.S.swapOpen = true
 	if F.search then
 		F.search:ClearFocus() -- the search box goes under the Back button's row
 	end
-	return ns.ShowListForQuest(noDraw) or relayout(noDraw)
+	return ns.ShowListForQuest() or turn()
 end
 
 -- Back: the list again, the whole box, and the chain shut with the page (the user, 17 Dec 2026: the chain's drawer
@@ -57,12 +61,13 @@ function ns.SwapBack()
 	if not ns.S.swapOpen or ns.LeaveStep() then
 		return
 	end
-	ns.S.swapOpen = false
-	ns.LeaveExample() -- (the settings': its chain goes with it, nothing of it saved)
-	ns.ShutChainWithPage()
-	ns.DropSearch() -- one a click left as the page still came (below)
-	relayout()
-	ns.SwapAfterDraw()
+	ns.AsOne("back", function()
+		ns.S.swapOpen = false
+		ns.TakeView() -- (an example's chain goes with it, nothing of it saved)
+		ns.ShutChainWithPage()
+		ns.DropSearch() -- one a click left as the page still came (below)
+		turn()
+	end)
 end
 
 -- The window shut on a page: it reopens on the list, as Back leaves it (the user, 21 Dec 2026, as Blizzard's log
@@ -72,49 +77,48 @@ function ns.ShutSwapWithWindow()
 	if ns.frame:IsShown() then
 		return
 	end
-	ns.Opt.ShowLog(nil)
+	ns.Lend(nil)
 	if ns.S.swapOpen then
 		ns.S.swapOpen = false
 		ns.ShutChainWithPage()
 	end
-	if L.mmBox and L.mmBox.swap ~= "list" and L.SetSwap("list") then -- the two views share their boxes: only what shows changes
+	if shown == "page" then
 		ns.PlaceSwap()
 	end
 end
 
--- The page (true) or the list, and whether the quest list is hidden, with no sound: the settings window's pages
--- (UI/Options/OptionsShow.lua). At once, or, while the settings are there to be looked at, as a quest opens and shuts. Drawn while
--- the window shows, unless it is the `same` as there is.
-function ns.ShowView(page, hidden, same)
+-- The page (true) or the list, with no sound: a view lent, or the player's own again (UI/Frame/Lend.lua). At once, or, while the settings
+-- are there to be looked at, as a quest opens and shuts. Drawn while the window shows, unless it is the `same` as there is; other: with
+-- another quest or list in it.
+function ns.ShowView(page, same, other)
 	ns.S.swapOpen = page
 	if not ns.frame:IsShown() then
 		ns.ShutSwapWithWindow() -- it reopens on the list
-		ns.SetListHidden(hidden, true) -- or without it, if it was hidden before the settings or Edit mode
-		return
-	elseif same then
-		return
+		ns.SettleList()
+	elseif not same then
+		local how = F.options and F.options:IsVisible() and ns.SwapHushed or ns.SwapStill
+		how(function()
+			if not ns.SettleList() then
+				turn(other)
+			end
+		end)
 	end
-	local how = F.options and F.options:IsVisible() and ns.SwapHushed or ns.SwapStill
-	how(function()
-		if not ns.SetListHidden(hidden, true) then
-			L.SetSwap(ns.SwapView())
-		end
-		ns.Relayout()
-		ns.SwapAfterDraw()
-	end)
 end
 
 -- A pick (a list click, OpenQuest, the row menu): selects the quest and opens its page, in one draw; the
--- page opened: its places ringed on the map, as bright as it was (UI/Frame/MapGo.lua). A search goes once the
+-- page opened: its places ringed on the map, as bright as it was (UI/Map/MapGo.lua). A search goes once the
 -- page has the list's place (the user, 22 Dec 2026): after the pick, so the rows never change under the click, and with
--- the motion on as it ends (SwapMotion.lua), so the list and the header fade as they stood.
-function ns.PickQuest(id, force)
-	local moved = ns.OpenSwap(true)
-	local ok = ns.SelectQuest(id, force or moved)
-	ns.SwapAfterDraw()
-	if moved and not ok then
-		ns.Relayout()
-	elseif moved then
+-- the motion on as it ends (SwapMotion.lua), so the list and the header fade as they stood. chain: with its chain open.
+function ns.PickQuest(id, force, chain)
+	local moved, ok
+	ns.AsOne("pick", function()
+		moved = ns.OpenSwap()
+		ok = ns.SelectQuest(id, force or moved, true)
+		if chain and ok then
+			ns.ShowChain()
+		end
+	end)
+	if moved and ok then
 		ns.LightQuest(id, true)
 	end
 	if not ns.SwapMoving() then
@@ -161,7 +165,7 @@ local function onRightUp(self, button)
 	ns.SwapPressUp(self, button)
 end
 
--- A pressed frame hidden mid-hold (a page redraw hides the rewards' block) gets no release: the press is given back.
+-- A pressed frame hidden mid-hold (a reward the page no longer has) gets no release: the press is given back.
 local function onHide(self)
 	ns.SwapPressLost(self)
 end
@@ -243,22 +247,19 @@ local function placeBack(b)
 	ns.PlaceSwapBar()
 end
 
--- The list and the page for the laid-out view (L.mmBox.swap). Nothing else changes while the view stays; Back and its
--- bar follow the list's side (Settings: Quest list side) while the page shows. The quest list hidden (L.mmBox.hidden, round
--- 40): the panel's list, page, bar and header row hide; shown again, the laid-out view shows as if built.
+-- The list or the page, by the view. Nothing else changes while the view stays; Back and its bar follow the list's side (Settings:
+-- Quest list side) while the page shows. The quest list hidden (round 40): the panel's list, page, bar and header row hide; shown
+-- again, the view shows as if built.
 function ns.PlaceSwap()
-	local view = L.mmBox and L.mmBox.swap
+	local view, hidden = ns.SwapView(), L.mmBox.hidden
 	ns.RenderSwapBar() -- the tick box's look (a reset of the settings)
-	local hidden = L.mmBox and L.mmBox.hidden or false
 	if hidden ~= headHidden then
 		headHidden = hidden
 		F.listHead:SetShown(not hidden)
 	end
 	if hidden then
 		ns.StopSwapMotion()
-		F.list:Hide()
-		F.page:Hide()
-		F.pageStrip:Hide()
+		ns.ShowViewParts(nil)
 		shown = nil
 		return
 	end
@@ -270,21 +271,12 @@ function ns.PlaceSwap()
 	end
 	local was = shown
 	shown = view
-	local b = F.swapBack or (view == "page" and buildBack())
-	if b then
-		if view == "page" then
-			placeBack(b)
-		end
-		b:SetShown(view == "page")
+	if view == "page" then
+		placeBack(F.swapBack or buildBack())
 	end
-	-- list <-> page with the motion on: both, and the header's two sets of controls, show until it ends
-	-- (UI/Frame/SwapMotion.lua); else at once. The list's controls (F.listCtl) give the page's view their row; the
-	-- button bar shows with the page only (round 39, 21 Dec 2026), the list down to the footer in its place.
+	-- list <-> page with the motion on: both show until it ends (UI/Frame/SwapMotion.lua); else at once.
 	ns.ArmSwapMotion()
 	if not ns.SwapMove(was, view) then
-		F.list:SetShown(view ~= "page")
-		F.page:SetShown(view ~= "list")
-		F.pageStrip:SetShown(view == "page")
-		F.listCtl:SetShown(view ~= "page")
+		ns.ShowViewParts(view)
 	end
 end

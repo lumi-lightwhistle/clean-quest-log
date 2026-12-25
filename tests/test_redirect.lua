@@ -1,14 +1,31 @@
 -- redirect: all roads lead here (App/Redirect.lua, 15 Dec 2026). Every way the game opens its quest log (the world
 -- map's quest panel, the quest popup) opens this window at the quest with the map docked and the game's panel parked
--- (UI/Frame/MapDockPanel.lua): the trackers' clicks and "Show quest map", "View in quest log", Questie, the "!" button,
+-- (UI/Map/MapDockPanel.lua): the trackers' clicks and "Show quest map", "View in quest log", Questie, the "!" button,
 -- M and the map's shrink and side-panel buttons with the panel's setting on, OpenQuestLog from anyone; what stays the
 -- game's: a plain map, the gamepad UI, the popup in combat, a protected map in combat.
 local GAME = { gamepad = false }
 local LOG_W, MINI_W = 333, 702
 
+-- The map laid out for the state it is in, as the game's panel manager does at every show and every change of state: in its left slot at a
+-- place for the scale the map has then (UpdateUIPanelPositions).
+local function layOut(w)
+	w:ClearAllPoints()
+	if w.maxed then
+		w:SetPoint("TOP", UIParent, "TOP", 0, 0)
+		w:SetSize(1703, 1200)
+	else
+		w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16 / w:GetScale(), 0)
+		w:SetSize(MINI_W + (QuestMapFrame:IsShown() and LOG_W or 0), 534)
+	end
+	w.BlackoutFrame:SetShown(w.maxed)
+	w.SidePanelToggle:SetShown(not w.maxed)
+	if w.TitleCanvasSpacerFrame then -- UpdateSpacerFrameAnchoring
+		w.TitleCanvasSpacerFrame:SetPoint("BOTTOMRIGHT", w, "TOPRIGHT", -3 - (QuestMapFrame:IsShown() and LOG_W or 0), -67)
+	end
+end
+
 -- The game's side as Forever's UI has it (Blizzard_WorldMap QuestLogOwnerMixin's display states, Blizzard_WorldMap.lua's
--- globals, QuestMapFrame.lua, QuestUtils.lua). The game's own selection calls are secure (allowed in combat), so these
--- set WOW.selected directly.
+-- globals, QuestMapFrame.lua, QuestUtils.lua). The game's own selection calls are secure: allowed in combat.
 local function game()
 	SetCVar = function(k, v)
 		WOW.cvars[k] = v ~= nil and tostring(v) or nil
@@ -16,8 +33,6 @@ local function game()
 	WOW.cvars.miniWorldMap, WOW.cvars.questLogOpen = "1", "1"
 	local w = CreateFrame("Frame", "WorldMapFrame", UIParent)
 	w:Hide()
-	w:SetSize(MINI_W, 534)
-	w:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, 0)
 	w.mapID, w.maxed, w.needUpdate, w.questLogWidth = 1453, false, true, LOG_W
 	w.minimizedWidth, w.minimizedHeight = MINI_W, 534
 	function w.GetMapID(self)
@@ -33,36 +48,37 @@ local function game()
 	w.BorderFrame = CreateFrame("Frame", nil, w)
 	w.SidePanelToggle = CreateFrame("Button", nil, w)
 	w.BlackoutFrame = CreateFrame("Frame", nil, w)
+	local spacer = CreateFrame("Frame", nil, w) -- the title's band, its path bar on it
+	spacer:SetPoint("TOPLEFT", w, "TOPLEFT", 2, 0)
+	w.TitleCanvasSpacerFrame, w.NavBar = spacer, CreateFrame("Frame", nil, w)
+	w.NavBar:SetPoint("TOPLEFT", spacer, "TOPLEFT", 64, -25)
+	w.NavBar:SetPoint("BOTTOMRIGHT", spacer, "BOTTOMRIGHT", -4, 9)
 	local p = CreateFrame("Frame", "QuestMapFrame", w)
 	p:Hide()
-	p:SetSize(LOG_W, 500)
+	p:SetWidth(LOG_W) -- (its height is its anchors')
 	p:SetPoint("TOPRIGHT", w, "TOPRIGHT", -3, -25)
 	p:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", -3, 3)
 	p.DetailsFrame = CreateFrame("Frame", nil, p)
 	p.DetailsFrame:Hide()
+	p:SetScript("OnHide", function() -- QuestMapFrame_OnHide: back to its list
+		p.DetailsFrame:Hide()
+		p.DetailsFrame.questID = nil
+	end)
+	layOut(w)
 
-	local function panelShown(shown)
-		if shown ~= p:IsShown() then
-			w:SetWidth(MINI_W + (shown and LOG_W or 0))
-			p:SetShown(shown)
-		end
-	end
 	function w.SetDisplayState(self, state)
 		if state == "closed" then
 			HideUIPanel(self)
 			return
 		end
 		ShowUIPanel(self)
-		if state == "max" then
-			if not self.maxed then
-				panelShown(false)
-				self.maxed = true
-			end
-		else
-			self.maxed = false
-			panelShown(state == "log")
+		local max = state == "max"
+		if max ~= self.maxed then
+			self.maxed = max
+			self.NavBar:SetPoint("TOPLEFT", spacer, "TOPLEFT", max and 8 or 64, -25) -- the game moves its TOPLEFT only
 		end
-		self.SidePanelToggle:SetShown(not self.maxed)
+		p:SetShown(state == "log")
+		layOut(self)
 	end
 	local function openState()
 		if GetCVar("miniWorldMap") ~= "1" then
@@ -78,12 +94,6 @@ local function game()
 		SetCVar("miniWorldMap", 0)
 		self.wasShowing = p:IsShown()
 		self:SetDisplayState("max")
-		self:ClearAllPoints()
-		self:SetPoint("TOP", UIParent, "TOP", 0, 0)
-		self:SetSize(1703, 1200)
-		if self.NavBar then
-			self.NavBar:SetPoint("TOPLEFT", self, "TOPLEFT", 8, -25) -- the game moves its TOPLEFT only
-		end
 	end
 	local mm = CreateFrame("Frame", nil, w.BorderFrame)
 	w.BorderFrame.MaximizeMinimizeFrame = mm
@@ -97,13 +107,26 @@ local function game()
 		SetCVar("questLogOpen", p:IsShown() and 0 or 1)
 		self:SetDisplayState(p:IsShown() and "nolog" or "log")
 	end
-	w:SetScript("OnShow", function(self) -- WorldMapMixin:OnShow
+	-- WorldMapMixin:OnShow: by the player's settings since the login, else as it was last shown, even after a CVar change (Forever, 18 Dec);
+	-- the player's map; its state once more where miniWorldMap says the same.
+	w:SetScript("OnShow", function(self)
 		if self.needUpdate then
-			self.needUpdate = nil
 			self:SetDisplayState(openState())
+			self.needUpdate = nil
 		end
-		-- Later shows keep the last mode even after a CVar change (Forever, 18 Dec).
+		self.mapID = WOW.playerMap or self.mapID -- MapUtil.GetDisplayableMapForPlayer
+		if (GetCVar("miniWorldMap") == "1") ~= self.maxed then
+			(self.maxed and self.Maximize or self.Minimize)(self)
+		end
 	end)
+	local show = ShowUIPanel
+	function ShowUIPanel(f) -- the panel manager's: the other "left" panel (pushable 0) goes, the map laid out, then shown
+		if f == w and not w:IsShown() then
+			QuestLogPopupDetailFrame:Hide()
+			layOut(w)
+		end
+		show(f)
+	end
 	function ToggleWorldMap()
 		local state
 		if w:IsShown() then
@@ -136,14 +159,18 @@ local function game()
 			w.mapID = mapID
 		end
 	end
-	function C_Map.OpenWorldMap(mapID) -- the client's WORLD_MAP_OPEN, handled by the map with OpenWorldMap
+	function C_Map.OpenWorldMap(mapID) -- the client's WORLD_MAP_OPEN, handled by the map with OpenWorldMap within the call
+		if WOW.lockdown and not WOW.secure then
+			w.refused = (w.refused or 0) + 1 -- the red "Interface action failed"
+			return
+		end
 		OpenWorldMap(mapID)
 	end
 	QuestModelScene = CreateFrame("Frame", "QuestModelScene", UIParent)
 	QuestModelScene:Hide()
 	function QuestMapFrame_OpenToQuestDetails(id)
 		OpenQuestLog()
-		WOW.selected = id
+		WOW.Secure(C_QuestLog.SetSelectedQuest, id)
 		p.DetailsFrame.questID = id
 		p.DetailsFrame:Show()
 		w.mapID = 1429
@@ -163,10 +190,8 @@ local function game()
 			return
 		end
 		self.questID = id
-		WOW.selected = id
-		if w:IsShown() then -- both are the panel manager's "left" panels (pushable 0): the popup replaces the map
-			w:Hide() -- the panel manager's own (secure) hide, allowed in combat
-		end
+		WOW.Secure(C_QuestLog.SetSelectedQuest, id)
+		w:Hide() -- replaced: the panel manager's own (secure) hide, allowed in combat
 		ShowUIPanel(self)
 	end
 	function QuestUtil.OpenQuestDetails(id)
@@ -177,6 +202,8 @@ local function game()
 	end }
 	return w, p
 end
+
+REDIRECT = { game = game, layOut = layOut, flags = GAME } -- for test_dockwalk.lua (T.Borrow)
 
 local function load(sel)
 	local w, p = game()
@@ -220,6 +247,7 @@ T.test("a tracker's click opens the window at the quest with the map docked, the
 	QuestMapFrame_OpenToQuestDetails(4866)
 	ours(ns, 4866, "a click")
 	T.ok(p:IsShown() and ns.MapDock.Parked(), "the game's panel left open, parked (never shut from here)")
+	T.ok(p:GetHeight() > 400, "as tall as it was: nothing in it laid out again")
 	settle()
 	ours(ns, 4866, "a frame later")
 	T.near(w:GetWidth(), 697 + ns.MapDock.IN_L + ns.MapDock.IN_R + LOG_W, 0.01, "the canvas fills the slot")
@@ -230,6 +258,8 @@ T.test("a tracker's click opens the window at the quest with the map docked, the
 	shut(ns, "closed")
 	T.eq(ns.MapDock.Parked(), false, "the panel back in its place once the map is hidden")
 end)
+-- the parked panel without its height
+T.catches("\tf:SetSize(width, height) -- the size it has now", "\t-- the size it has now")
 
 T.test("the game hands offsets back as floats (-4000.0002): the panel counts as parked and goes back home", function()
 	local ns, w, p = load()
@@ -457,6 +487,23 @@ T.test("shut in a fight, the map out of sight: a map link gets the game's map ba
 	T.eq(WOW.blockedPanels or 0, 0, "no refused call")
 end)
 
+T.test("shut in a fight, the map out of sight: the game's log asked for at a map: this window, and that map stays", function()
+	WOW.playerMap, WOW.mapArt[1453] = 1453, { layer = {} }
+	local ns, w = hiddenMap()
+	WOW.Secure(OpenQuestLog, 1429)
+	settle()
+	ours(ns, nil, "asked for at a map")
+	T.eq(w.mapID, 1429, "that map")
+	WOW.LeaveCombat()
+	settle()
+	T.eq(w.mapID, 1429, "still, the fight over")
+	T.eq(ns.MapDock.Stands(), "docked")
+	T.eq(WOW.blockedPanels or 0, 0, "no refused call")
+	WOW.playerMap = nil
+end)
+-- the map asked for turned to the player's own by the window opening
+T.catches("ns.MapDock.Keep(open) -- the map", "open() -- the map")
+
 T.test("the '!' button (ToggleQuestLog) opens the window with the map, and shuts both again", function()
 	local ns = load()
 	ToggleQuestLog()
@@ -496,6 +543,8 @@ T.test("M: with the panel's setting on it opens this window; off, the game's pla
 	settle()
 	shut(ns, "M with the window open")
 end)
+-- a way in no hook knows (M with the panel's setting on) leaves the game's quest log showing
+T.catches("\tchecking:Go()\n", "")
 
 T.test("the map's shrink and side-panel buttons open this window instead of the game's panel", function()
 	local ns, w = load()
@@ -522,6 +571,13 @@ T.test("the game's lent arrow: our dark box over it in every look (round 68), it
 	local ns, w = load()
 	local mm = w.BorderFrame.MaximizeMinimizeFrame
 	local b = mm.MaximizeButton
+	mm:SetFrameStrata("HIGH")
+	local function look()
+		local point, on = mm:GetPoint(1)
+		return ("%s %s %s %d, scale %.3f, %s %d, alpha %d"):format(tostring(mm:GetParent()), point, tostring(on), mm:GetNumPoints(),
+			mm:GetScale(), mm:GetFrameStrata(), mm:GetFrameLevel(), mm:GetAlpha())
+	end
+	local was = look()
 	local function wear(key)
 		ns.WearLook(ns.Logic.LookPicks(key))
 		ns.Repaint()
@@ -529,10 +585,18 @@ T.test("the game's lent arrow: our dark box over it in every look (round 68), it
 	WOW.cvars.miniWorldMap = "0"
 	ToggleWorldMap()
 	settle()
+	b:SetSize(0, 0) -- (the game lays it out late)
 	w:Minimize()
 	settle()
+	b:SetSize(24, 24)
+	WOW.NextFrame()
+	T.near(b:GetWidth() * mm:GetScale(), ns.F.maxBtn:GetWidth(), 1e-6, "as large as our own")
 	local cover = ns.F.maxCover
 	T.ok(ns.F.arrow == mm and cover:IsShown() and cover.glyph:IsShown() and mm:GetAlpha() == 0, "Game classic: ours")
+	local ours = ns.F.maxBtn
+	T.eq(look(), ("%s CENTER %s 1, scale %.3f, %s %d, alpha 0"):format(tostring(ns.frame), tostring(ours), mm:GetScale(),
+		ours:GetFrameStrata(), ours:GetFrameLevel()), "in our own button's place")
+	T.eq(ns.F.maxBtn:IsShown(), false, "which is hidden")
 	wear("midnight")
 	T.ok(cover:IsShown() and mm:GetAlpha() == 0, "Midnight too")
 	T.ok(not cover:IsMouseEnabled() and b:IsVisible(), "the click goes to the game's button")
@@ -543,6 +607,8 @@ T.test("the game's lent arrow: our dark box over it in every look (round 68), it
 	settle()
 	T.ok(w.maxed and mm:GetParent() == w.BorderFrame)
 	T.ok(mm:GetAlpha() == 1 and not cover:IsShown(), "given back with its art")
+	T.eq(look(), was, "as the game had it")
+	T.ok(ns.F.maxBtn:IsShown(), "our own button back")
 	w:Minimize()
 	settle()
 	T.ok(cover:IsShown() and mm:GetAlpha() == 0, "lent again: ours again")
@@ -558,6 +624,12 @@ T.test("the game's lent arrow: our dark box over it in every look (round 68), it
 	WOW.NextFrame()
 	T.ok(not cover.over and not cover.down, "and off again")
 end)
+-- the game's arrow somewhere else than ours is drawn; ours left under it; the game's given back at our level
+T.catches('\tmm:SetPoint("CENTER", F.maxBtn, "CENTER")\n', '\tmm:SetPoint("CENTER", F.close, "CENTER")\n')
+T.catches("\tF.maxBtn:Hide()\n\tns.CoverArrow()", "\tns.CoverArrow()")
+T.catches("\t\tns.SetTreeLevel(mm, a.level)\n", "")
+-- the arrow as the game first has it, nothing to press
+T.catches("\t\tD.SizeArrow() -- once the game", "\t\t-- once the game")
 
 T.test("shrink, maximise, shrink again: a real title click leaves only the full map, including a recent selection", function()
 	local ns, w = load()
@@ -575,7 +647,7 @@ T.test("shrink, maximise, shrink again: a real title click leaves only the full 
 		T.eq(mm:GetFrameStrata(), ns.F.maxBtn:GetFrameStrata())
 		C_QuestLog.SetSelectedQuest(4866)
 		mm.MaximizeButton:Click()
-		ns.MapDock.Sync() -- another request in the same frame must not put it back in the slot
+		ns.MapDock.Tick() -- another request in the same frame must not put it back in the slot
 		settle()
 		T.ok(w:IsShown() and w.maxed and not ns.frame:IsShown() and not ns.MapDock.Docked())
 		T.eq(mm:GetParent(), w.BorderFrame)
@@ -589,6 +661,148 @@ T.test("shrink, maximise, shrink again: a real title click leaves only the full 
 		T.eq(w:GetScale(), 1, "the game's own scale")
 	end
 end)
+
+local function dockedLarge()
+	local ns, w = load()
+	WOW.cvars.miniWorldMap = "0"
+	ToggleWorldMap()
+	settle()
+	ns.Show()
+	settle()
+	T.ok(ns.MapDock.Docked() and w.maxed, "fixture: docked large")
+	return ns, w
+end
+
+T.test("shut in a fight over a large map, then '!' (the game makes it small, its list open): the log back, the map docked at once", function()
+	local ns, w = dockedLarge()
+	WOW.EnterCombat()
+	ns.Hide()
+	WOW.now = WOW.now + 1
+	WOW.Secure(ToggleQuestLog)
+	settle()
+	ours(ns, nil, "'!'")
+	T.eq(w.maxed, false)
+	T.eq(ns.F.mmMap.note:IsShown(), false)
+	T.eq(WOW.blockedPanels or 0, 0, "no refused call")
+end)
+-- the map still to be shut, though the window is back
+T.catches("at.back, at.shut = true, nil", "at.back = true")
+
+T.test("our own arrow on a large docked map, a quest selected just before: the log steps aside and stays away", function()
+	local ns, w = dockedLarge()
+	C_QuestLog.SetSelectedQuest(4866)
+	ns.F.maxBtn:Click()
+	settle()
+	T.ok(w:IsShown() and w.maxed and not ns.frame:IsShown(), "the game's large map alone")
+end)
+-- our own set of the map taken for a tracker's request
+T.catches("\tns.Redirect.MapReleased() -- (a quest", "\t-- (a quest")
+
+-- The map's own OnShow, in our open's call or once all our window's OnShow does is over (WOW.nested): the player's map and settings put back.
+for _, nested in ipairs({ "after", "at once" }) do
+	T.test(("the map's own OnShow run %s: the quest's map all the same, and its quest list left shut"):format(nested), function()
+		WOW.nested = nested
+		local w, p = game()
+		WOW.playerMap = 1453
+		T.MockLog()
+		T.FakeQuestie({ zones = { ui = { [28] = 1422 } } })
+		local ns = T.Load({ cdb = { selected = 6184 } })
+		for _, what in ipairs({ "the first show after the login", "a later one" }) do
+			ns.OpenQuest(6184)
+			WOW.NextFrame()
+			ours(ns, 6184, what)
+			T.eq(w:GetMapID(), 1422, what .. ": the quest's map")
+			T.eq(p:IsShown(), false, what .. ": no quest list, not even one put away")
+			ns.Hide()
+			WOW.NextFrame()
+			T.eq(GetCVar("miniWorldMap") .. GetCVar("questLogOpen"), "11", "the player's settings theirs again")
+		end
+	end)
+
+	T.test(("the map set to open large, its own OnShow run %s: L opens the log, the small map in it"):format(nested), function()
+		WOW.nested = nested
+		local ns, w = load()
+		WOW.cvars.miniWorldMap = "0"
+		for _, what in ipairs({ "the first show after the login", "a later one" }) do
+			ns.Show()
+			WOW.NextFrame()
+			ours(ns, 6184, what)
+			T.eq(w.maxed, false, what .. ": small, in its slot")
+			ns.Hide()
+			WOW.NextFrame()
+			T.eq(GetCVar("miniWorldMap"), "0", "the player's setting theirs again")
+		end
+	end)
+end
+-- the map taken in the middle of its own opening
+T.catches("w:IsShown() and (at.shown or GetTime() > at.since)", "w:IsShown()",
+	"the map's own OnShow run after: the quest's map all the same, and its quest list left shut")
+T.catches("w:IsShown() and (at.shown or GetTime() > at.since)", "w:IsShown()",
+	"the map set to open large, its own OnShow run after: L opens the log, the small map in it")
+-- our own open, heard by our own hook, taken for the player's asking for a map
+T.catches("if asking then\n\t\treturn -- (by us)\n\tend", "",
+	"the map's own OnShow run after: the quest's map all the same, and its quest list left shut")
+
+T.test("the game asked for its map while the log's is still on its way: whoever asked last has it", function()
+	WOW.playerMap = 1453
+	local ns, w = load()
+	ns.Show()
+	T.eq(ns.MapDock.Stands(), "opening", "fixture: on its way")
+	OpenWorldMap(1429)
+	settle()
+	ours(ns, 6184, "a map link")
+	T.eq(w:GetMapID(), 1429, "the link's map")
+	ns.Hide()
+	settle()
+
+	ns.Show()
+	ToggleWorldMap()
+	settle()
+	T.ok(not (ns.frame:IsShown() or w:IsShown()), "M: the log and its map shut as one")
+
+	ns.Show()
+	WOW.PressEscape()
+	T.eq(ns.MapDock.Stands(), "opening cancel", "fixture: shut before its map came")
+	ToggleWorldMap()
+	settle()
+	T.ok(w:IsShown() and not ns.frame:IsShown(), "shut, then M: the game's map, and it stays")
+end)
+T.catches('elseif at.is == "opening" or at.is == "waiting"', 'elseif at.is == "waiting"')
+T.catches('\telseif at.cancel then\n\t\tD.To("away")\n', "")
+T.catches('\telseif at.shown then\n\t\tD.To("away")\n\t\tns.Hide()\n', "")
+
+T.test("a quest opened in a fight, then a map link: once the fight ends the link's map is docked, though the slot was drawn again", function()
+	T.FakeQuestie({ zones = { ui = { [28] = 1422 } } })
+	local ns, w = load()
+	WOW.EnterCombat()
+	CleanQuestLog.OpenQuest(6184)
+	T.eq(ns.MapContext().ui .. " " .. ns.MapDock.Stands(), "1422 waiting fight", "fixture: its own map would join as the fight ends")
+	OpenWorldMap(1429)
+	settle()
+	ns.Redraw({ chain = true })
+	WOW.LeaveCombat()
+	settle()
+	ours(ns, 6184, "the fight over")
+	T.eq(w:GetMapID(), 1429, "the link's map")
+end)
+T.catches("local view = D.Wanted(ctx) or asked", "local view = D.Wanted(ctx)")
+
+T.test("a game rule switches its map off: the log opens without it, the slot saying so, by every way in", function()
+	local ns, w = load()
+	C_GameRules.IsGameRuleActive = function(rule)
+		return rule == Enum.GameRule.WorldMapDisabled
+	end
+	ns.Show()
+	settle()
+	T.ok(ns.frame:IsShown() and not w:IsShown())
+	T.eq(ns.F.mmMap.note:GetText(), "The game's map can't open here.")
+	QuestUtil.OpenQuestDetails(4866)
+	settle()
+	T.ok(ns.frame:IsShown() and ns.S.sel == 4866 and not QuestLogPopupDetailFrame:IsShown(), "the game's popup: ours in its place")
+	ns.Hide()
+end)
+T.catches("\t\tand not C_GameRules.IsGameRuleActive(Enum.GameRule.WorldMapDisabled)\n", "")
+T.catches("EACH[D.at.is]\n\tif run then\n", "EACH[D.at.is]\n\tif true then\n")
 
 T.test("OpenQuestLog from anyone (no hook of its own) is caught on the next frame", function()
 	local ns = load()

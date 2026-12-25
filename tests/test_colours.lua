@@ -4,13 +4,7 @@
 -- in each of the golden suite's states (tests/test_golden.lua): a colour some part keeps to itself is found here.
 local TOL = 1e-6
 
--- The golden suite's states and its dump, its own tests left out.
-do
-	local test = T.test
-	T.test = function() end
-	dofile(CQL_ROOT .. "/tests/test_golden.lua")
-	T.test = test
-end
+T.Borrow("test_golden.lua") -- the golden suite's states and its dump
 
 -- A state built in a new stand-in game, with these saved variables.
 local function fresh(state, db)
@@ -38,11 +32,12 @@ local CHANGED = { wine = { names = "gold", btn = "steel", own = { readyName = "5
 ----------------------------------------
 -- Put on live = a fresh session in it
 ----------------------------------------
--- Every object as the dump writes it, but by where it is on screen, not by its number and its parent's (a button's own
--- art is made as a look first needs it, so the numbers differ); a colour's missing alpha written out. Returns
--- { line = how many }.
-local function objects(ns, title)
-	local out, i = {}, 0
+-- Every object as the dump writes it, but by where it is on screen, not by its name and its parent's (a button's own
+-- art is made as a look first needs it, so its place among its parent's parts differs); a colour's missing alpha written
+-- out. Returns { line = how many }.
+local function objects(ns)
+	ns.DrawUnseen(true) -- what is out of sight is drawn as it comes into view
+	local out = {}
 	local off = {} -- a list row not drawn is filled afresh as it next is: its words are of the last one it drew
 	for _, row in ipairs(ns.F.rows) do
 		off[row] = not row:IsShown() or nil
@@ -51,11 +46,12 @@ local function objects(ns, title)
 	for _, file in pairs(ns.Logic.TEX_ART) do
 		art[ns.MEDIA .. file] = true
 	end
-	for l in GOLDEN.Dump(title):gmatch("[^\n]+") do
-		local f = WOW.frames[i]
-		i = i + 1
-		if f and f._text ~= "" and not (f._kind == "Texture" and not f._shown and art[f:GetTexture()]) and (f._kind ~= "FontString" or f._shown and not off[f:GetParent()]) then -- words not shown are written as they next are
-			l = (l .. " "):gsub("^%d+ ", ""):gsub(" parent=%S+", ""):gsub(" points=%S+", ""):gsub("#%d+", "#")
+	local I = CleanQuestLog._internal.Input
+	for _, f in ipairs(WOW.frames) do
+		local up = f:GetParent()
+		local kept = up and (up == I.holder or up == I.zone) -- the pictures kept in use, clear (App/Ahead.lua)
+		if not kept and f._text ~= "" and not (f._kind == "Texture" and not f._shown and art[f:GetTexture()]) and (f._kind ~= "FontString" or f._shown and not off[f:GetParent()]) then -- words not shown are written as they next are
+			local l = (GOLDEN.Bare(f) .. " "):gsub(" parent=%S+", ""):gsub(" points=%S+", "")
 			for _, key in ipairs({ "color", "vertex", "colortex" }) do
 				l = l:gsub("( " .. key .. "=[^, ]+,[^, ]+,[^, ]+) ", "%1,1 ")
 			end
@@ -113,7 +109,7 @@ local function check(state, key, db)
 		if AFTER[state] then
 			AFTER[state](ns)
 		end
-		return objects(ns, key)
+		return objects(ns)
 	end
 	local ns = fresh(state, live)
 	ns.SetLook(key)
@@ -121,11 +117,14 @@ local function check(state, key, db)
 	same(state, key, a, read(fresh(state, want)))
 end
 
-for _, state in ipairs(GOLDEN.order) do
+for i, state in ipairs(GOLDEN.order) do
 	T.test("a look put on while " .. state .. " shows: every object as a fresh session in it has it", function()
-		for _, key in ipairs({ "copper", "midnight", "slate", "ember", "wine", "pine" }) do
-			check(state, key)
+		check(state, "pine") -- every kind has a colour of its own in it (CHANGED): a part that keeps an old one shows
+		local others = {}
+		for _, l in ipairs(T.ns.Logic.LOOKS) do
+			others[#others + 1] = l[1] ~= "pine" and l[1] or nil
 		end
+		check(state, others[i]) -- each of the other nine in its turn
 	end)
 end
 
@@ -139,6 +138,12 @@ T.test("the same on both chain views, with the chain on the far side, the log on
 	end
 	check("search-no-match", "wine", { zoneFirst = true })
 end)
+-- the chain's places keep the last look's lines
+T.catches("ns.Paint(function()\n\tlooks = looks + 1\nend)\n", "")
+-- a look turns the chain panel's kept words to the colour they were made in
+T.catches("local c = m and m.c or ", "local c = ")
+-- the chain header's bar keeps the last look's colours
+T.catches("\tns.Paint(function()\n\t\tb.key = nil -- another look: drawn again\n\tend)\n", "")
 
 ----------------------------------------
 -- The rules
@@ -172,6 +177,8 @@ T.test("a colour of the player's own changes its kind and nothing else (round 68
 		end
 	end
 end)
+-- a zone name's colour changes the chain's title too
+T.catches("ahead placeName.done", "ahead placeName.done chainInk")
 
 T.test("a colour of the player's own is held to what can be read; anything else saved is dropped", function()
 	local Logic = T.Load().Logic
@@ -260,6 +267,8 @@ T.test("the grey lines (CapLine, GoldSeam) are tinted wherever they are drawn: n
 	end
 	T.ok(n >= 5, "fixture: " .. n)
 end)
+-- the headers' top line left white
+T.catches("ns.PaintVertex(t, C.capLine)\n\t", "")
 
 T.test("every look: light words stand out on its panels, its gold and greens too; the page's inks on the parchment", function()
 	local ns = T.Load()
@@ -312,6 +321,8 @@ T.test("every look: light words stand out on its panels, its gold and greens too
 		T.ok(contrast(C.head, sand) >= 4, l[2] .. ": the headings, " .. ("%.2f"):format(contrast(C.head, sand)))
 	end
 end)
+-- the places to come as white as before
+T.catches(', ahead = hex("cdc7b7', ', ahead = hex("eee9de')
 
 T.test("quest names: the game's colours, or softer ones that say the same", function()
 	local Logic = T.Load().Logic
@@ -341,7 +352,7 @@ T.test("white names and gold names: the name cream or gold, its [level] in the q
 		return q.id ~= ns.S.sel and not q.ready
 	end)
 	T.ok(row, "fixture: a quest neither picked nor ready")
-	ns.SetTex("open", "maps", false) -- on an opened zone's drawing a dim name is a little brighter (openzone)
+	ns.KeepSettings({ openMaps = false }) -- on an opened zone's drawing a dim name is a little brighter (openzone)
 	for _, t in ipairs({ { "level", Logic.NAME_CREAM }, { "gold", ns.C.gold } }) do
 		ns.SetLookPick("names", t[1])
 		row = rowOf(function(p)
@@ -365,6 +376,8 @@ T.test("white names and gold names: the name cream or gold, its [level] in the q
 	T.eq(rgb({ row.level:GetTextColor() }), rgb({ row.title:GetTextColor() }), "the game's colours: the row is all one")
 	T.eq(select(4, row.level:GetTextColor()), ns.Layout.quest.level.a, "its level a little fainter")
 end)
+-- a look's part picked is never kept
+T.catches("not tried and Logic.SameLook(ns.LookWorn(), Logic.LookPicks(key, new)) then\n\t\treturn -- as it is", "true then\n\t\treturn")
 
 ----------------------------------------
 -- What is saved
@@ -425,6 +438,8 @@ T.test("a look saved, the default unsaved; what is changed in a look and saved i
 	T.ok(db.lookTweaks == nil and db.lookDraft == nil, "Reset to defaults: every look as it comes")
 	T.eq(ns.C.names, "game")
 end)
+-- colours that weren't saved follow the player into another theme
+T.catches("if key ~= ns.Look() then", "if false then")
 
 T.test("colours that aren't saved are still worn after a reload, and still wait to be saved; odd ones are held to what there is", function()
 	local kept = { slate = { btn = "forest" } }
@@ -458,6 +473,8 @@ T.test("each of the eight kinds is a colour of the player's own, tried and picke
 		end
 	end
 end)
+-- the frame's and the backgrounds' own colours change nothing
+T.catches("\tif TWEAK[part] then\n", "\tif PART[part] then\n")
 
 T.test("pointing at a look, or at one part of the one worn: on the log at once, never saved, gone as the pointer leaves", function()
 	local ns = T.Load({ db = { schema = 3, look = "slate", lookTweaks = { slate = { btn = "forest" }, wine = { names = "soft" } } } })
@@ -490,6 +507,8 @@ T.test("pointing at a look, or at one part of the one worn: on the log at once, 
 	T.eq(n, 0, "and leaving puts nothing back")
 	ns.WearLook = wear
 end)
+-- pointing at a look or a part shows nothing on the log
+T.catches("\t\ttried = { key, Logic.LookWith(tweaks(key), part, v) }\n", "\t\ttried = nil\n")
 
 T.test("an error in a colour never stops the login: Game classic instead, the pick still saved", function()
 	T.ExpectErrors()
@@ -535,3 +554,34 @@ T.test("My mix gone (round 66): an old save has the look it began as, with what 
 	T.eq(ns.Look(), "wine", "a mix not worn is dropped")
 	T.eq(ns.db.lookTweaks, nil)
 end)
+
+T.test("the look on the log already is left alone: pointed at, then clicked, one change; the one in use pointed at, none", function()
+	T.MockLog()
+	local ns = T.Load({ cdb = {} })
+	ns.Show()
+	ns.ToggleOptions()
+	WOW.Advance(1)
+	local n, way = 0, ns.LookWay
+	ns.LookWay = function(o)
+		n = n + 1
+		return way(o)
+	end
+	ns.TryLook(ns.Look())
+	ns.TryLook()
+	WOW.Advance(1)
+	T.eq(n, 0, "the one in use")
+	ns.TryLook("wine")
+	WOW.Advance(1)
+	T.eq(n, 1, "pointed at")
+	ns.SetLook("wine")
+	WOW.Advance(1)
+	T.eq(n, 1, "clicked: it is on already")
+	T.eq(CleanQuestLogDB.look, "wine")
+	ns.TryLook()
+	WOW.Advance(1)
+	T.eq(n, 1, "left")
+	ns.SetLook("pine")
+	T.eq(n, 2, "another")
+end)
+-- gone over into itself at each click
+T.catches("if anew or not (worn and Logic.SameLook(worn, new)) then", "if true then")

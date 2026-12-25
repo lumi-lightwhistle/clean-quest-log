@@ -54,9 +54,9 @@ function K.MakeBar(on)
 end
 
 -- Slot g for one place's steps.
-local function draw(g, steps, px)
+local function draw(g, steps)
 	local N = L.chainLine
-	ns.PlaceGroove(g, steps[1][1], steps[#steps][2], N.x, px)
+	ns.PlaceGroove(g, steps[1][1], steps[#steps][2], N.x)
 	g.light:Hide()
 	for k, p in ipairs(steps) do
 		local c = COLOUR[p[3]]
@@ -68,23 +68,24 @@ local function draw(g, steps, px)
 	ns.GrooveSteps(g, #steps)
 end
 
--- places: K.BarPieces.
-function K.DrawBar(bar, places)
-	local px = ns.XPPixel()
-	for i, steps in ipairs(places) do
-		local g = bar.slots[i] or ns.Groove(bar.on, "ARTWORK", 0, true)
-		bar.slots[i] = g
-		local key = { L.k, px }
-		for _, p in ipairs(steps) do
-			key[#key + 1] = p[1] .. " " .. p[2] .. " " .. p[3]
-		end
-		key = table.concat(key, "|")
-		if g.key ~= key then
-			g.key = key
-			draw(g, steps, px)
-		end
+-- The i-th place's: steps, of K.BarPieces.
+function K.DrawBar(bar, i, steps)
+	local g = K.Pooled(bar.slots, i, ns.Groove, bar.on, "ARTWORK", 0, true)
+	local key = { ns.Pixel() }
+	for _, p in ipairs(steps) do
+		key[#key + 1] = p[1] .. " " .. p[2] .. " " .. p[3]
 	end
-	for i = #places + 1, #bar.slots do
+	key = table.concat(key, "|")
+	if g.key ~= key then
+		g.key = nil
+		draw(g, steps)
+		g.key = key
+	end
+end
+
+-- None from place n + 1 on.
+function K.EndBars(bar, n)
+	for i = n + 1, #bar.slots do
 		local g = bar.slots[i]
 		if g.n > 0 then
 			g.key = nil

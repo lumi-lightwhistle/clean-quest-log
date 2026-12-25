@@ -1,10 +1,9 @@
 name: CI
 
 # Every pull request and every push to main (docs/RELEASING.md). Two jobs, both required on main:
-# - checks: the repo map, then every offline check (tools/prereview.py --full: Lua, .toc, textures, tests, perf
-#   budget, lints, and each suite shown failing once). The map check comes first because prereview rewrites a stale
-#   map. Python with lupa (Lua 5.1, the game's version), numpy and Pillow, pinned to the versions the textures were
-#   made with: make_art.py --check compares bytes.
+# - checks: every offline check (tools/prereview.py: Lua, .toc, textures, the tests and the mistakes they must notice,
+#   perf budget, lints). Python with lupa (Lua 5.1, the game's version), numpy and Pillow, pinned to the versions the
+#   textures were made with: make_art.py --check compares bytes.
 # - zip: the add-on zip players would get, built by the packager (uploads nothing) and checked by tools/zipcheck.py.
 #   The run's page shows what's in it and the changelog if you released after this; the add-on folder is kept for
 #   14 days as the artifact "CleanQuestLog": download it and Extract All into Interface\AddOns (Windows makes the
@@ -37,10 +36,8 @@ jobs:
           python-version: "3.13"
       - name: Install lupa, numpy and Pillow
         run: pip install lupa==2.8 numpy==2.5.5 pillow==13.0.0
-      - name: docs/REPOMAP.md is current
-        run: python tools/repomap.py --check
       - name: Every offline check
-        run: python tools/prereview.py --full
+        run: python tools/prereview.py
 
   zip:
     runs-on: ubuntu-latest

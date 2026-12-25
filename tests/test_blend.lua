@@ -77,7 +77,7 @@ end
 T.test("the headings' look changes: quests hold still at full strength, only the headings go over; then one list again", function()
 	local ns = open()
 	local before = rows(ns)
-	ns.SetTex("heads", "look", "paper")
+	ns.KeepSettings({ texHeads = "paper" })
 	local quests = 0
 	for frame = 1, 12 do
 		local best = {}
@@ -99,20 +99,22 @@ T.test("the headings' look changes: quests hold still at full strength, only the
 	T.ok(not ns.Resting(), "still on its way")
 	WOW.Advance(SOON)
 	settled(ns, "there")
-	T.eq(ns.Tex("heads", "look"), "paper")
+	T.eq(ns.Setting("texHeads"), "paper")
 	T.eq(#ns.errors, 0)
 end)
+-- every row fades when the headings change
+T.catches("elseif same.Row(old, row)", "elseif false")
 
 T.test("no jump from one frame to the next: a row that goes over is never much stronger or fainter a hundredth of a second later", function()
 	local ns = open()
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	WOW.Advance(0.03)
 	local was = {}
 	for i = 1, 40 do
 		if i == 6 then
-			ns.SetTex("heads", "look", "map") -- turned round half way
+			ns.KeepSettings({ texHeads = "map" }) -- turned round half way
 		elseif i == 12 then
-			ns.SetTex("heads", "look", "line")
+			ns.KeepSettings({ texHeads = "line" })
 		end
 		for _, row in ipairs(every(ns)) do
 			local a = shows(row)
@@ -131,6 +133,8 @@ T.test("no jump from one frame to the next: a row that goes over is never much s
 	WOW.Advance(SOON)
 	settled(ns, "there")
 end)
+-- the list stays at the levels it goes over at
+T.catches("\tunstack()\nend\n", "end\n")
 
 T.test("another size, another order, headings: they go over and end as a list drawn so from the start", function()
 	local ns = open()
@@ -149,8 +153,8 @@ T.test("another size, another order, headings: they go over and end as a list dr
 		end
 		return mine, db
 	end
-	ns.SetListGap(4)
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ listGap = 4 })
+	ns.KeepSettings({ texHeads = "line" })
 	ns.KeepSettings({ zoneFirst = true })
 	local mine, db = same("three at once")
 	T.eq(#ns.errors, 0)
@@ -187,6 +191,8 @@ T.test("a theme's colours go from one to the next, none past either; a third pic
 	end
 	T.eq(#ns.errors, 0)
 end)
+-- a third theme starts from the second whole
+T.catches(" = ns.LookWay(run.picks", "(1")
 
 T.test("a theme that has come is drawn whole once more, a part a frame: no frame has the paint and a pane, or two panes", function()
 	local ns = open()
@@ -217,6 +223,8 @@ T.test("a theme that has come is drawn whole once more, a part a frame: no frame
 	WOW.Advance(SOON)
 	T.eq(next(drawn), nil, "and nothing left to draw")
 end)
+-- a theme that has come draws the whole window in one frame
+T.catches("at = 1\n\t\tafter:Go()", "at = 1\n\t\tlast()")
 
 T.test("another theme's small pictures are painted a few a frame, all of them soon, each in the theme picked last", function()
 	local ns = open()
@@ -248,10 +256,12 @@ T.test("another theme's small pictures are painted a few a frame, all of them so
 	WOW.Advance(SOON)
 	T.ok(ns.Resting())
 end)
+-- another theme paints fourteen pictures in the click's frame
+T.catches("if first or now then", "if true then")
 
 T.test("a strength goes from value to value; the list's ground from one picture to another; both as saved in the end", function()
 	local ns = open({ texList = "book", texHeads = "line", openMaps = false }) -- its picture whole behind the list
-	ns.SetTex("heads", "strong", 20)
+	ns.KeepSettings({ texHeadsStrong = 20 })
 	WOW.Advance(0.03)
 	local v = ns.Setting("texHeadsStrong")
 	T.ok(v < 90 and v > 20, "on its way: " .. v)
@@ -263,7 +273,7 @@ T.test("a strength goes from value to value; the list's ground from one picture 
 		return s.art and s.art:IsShown() and tostring(s.art:GetTexture()):match("(%w+)$") or "none"
 	end
 	local book = file()
-	ns.SetTex("list", "look", "lionTop")
+	ns.KeepSettings({ texList = "lionTop" })
 	T.eq(file(), book, "the click's own frame: the old one")
 	WOW.Advance(SOON)
 	T.ok(file() ~= book and file() ~= "none", "then the new")
@@ -272,12 +282,12 @@ end)
 
 T.test("shut, at once: nothing on its way; and a quest opened, or the log shut, half way: all of it there first", function()
 	local ns = open(nil, true)
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	settled(ns, "the settings shut")
 	ns.SetLook("wine")
 	T.ok(not ns.C.kindsWay and ns.Resting(), "a theme too")
 	ns = open()
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	ns.SetLook("wine")
 	WOW.Advance(0.03)
 	T.ok(#every(ns) > 0 and not ns.Resting(), "on its way")
@@ -286,9 +296,11 @@ T.test("shut, at once: nothing on its way; and a quest opened, or the log shut, 
 	ns.Show()
 	WOW.Advance(SOON)
 	settled(ns, "opened again")
-	T.eq(ns.Tex("heads", "look") .. " " .. ns.Look(), "line wine")
+	T.eq(ns.Setting("texHeads") .. " " .. ns.Look(), "line wine")
 	T.eq(#ns.errors, 0)
 end)
+-- the log shut half way keeps two lists
+T.catches("ns.LandBlend()\n\tif cover", "if cover")
 
 T.test("the list's side: behind the settings, which cover both sides first and draw back after", function()
 	local ns = open()
@@ -302,7 +314,7 @@ T.test("the list's side: behind the settings, which cover both sides first and d
 	end
 	local l0, r0 = box()
 	local list = edge()
-	ns.SetMapSide("left")
+	ns.KeepSettings({ mapSide = "left" })
 	for _ = 1, 60 do
 		local now = edge()
 		if now ~= list then
@@ -321,3 +333,5 @@ T.test("the list's side: behind the settings, which cover both sides first and d
 	T.ok(ns.Resting())
 	T.eq(#ns.errors, 0)
 end)
+-- the list changes sides in plain sight
+T.catches("if not ns.CoverSides(redraw) then\n\t\t\tredraw()\n\t\tend", "redraw()")

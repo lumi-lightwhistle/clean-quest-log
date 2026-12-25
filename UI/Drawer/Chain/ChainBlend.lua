@@ -31,7 +31,7 @@ end
 
 local function between(a, b, k)
 	local mix = ns.Mix
-	local p = { chain = b.chain, parts = b.parts, box = b.box, folded = b.folded, apart = b.apart, heads = {}, rows = {}, far = {}, need = mix(a.need, b.need, k),
+	local p = { chain = b.chain, parts = b.parts, box = b.box, folded = b.folded, apart = b.apart, heads = {}, rows = {}, places = b.places, far = {}, need = mix(a.need, b.need, k),
 		total = mix(a.total, b.total, k), high = b.high and mix(a.high or b.high, b.high, k), off = mix(a.off, b.off, k) }
 	for i, h in ipairs(b.heads) do
 		p.heads[i] = { part = h.part, y = mix(a.heads[i].y, h.y, k) }
@@ -134,6 +134,7 @@ end
 -- redraw() draws the chain as the setting that changed has it.
 function ns.BlendSteps(redraw)
 	local from = F.drawer:IsVisible() and (run and run.now or F.chainPlan)
+	K.DrawRest()
 	local was = from and seen()
 	redraw()
 	local to = F.chainPlan

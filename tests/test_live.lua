@@ -36,6 +36,7 @@ T.test("QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up s
 	local ns = open()
 	local id = oneGoal(ns)
 	T.ok(id, "the fixture has a quest with one counted goal")
+	ns.ShowViewParts("both") -- the list and its page in sight
 	ns.SelectQuest(id)
 	local g = WOW.quests[id].objectives[1]
 	local before = g[2]
@@ -51,6 +52,8 @@ T.test("QUEST_WATCH_UPDATE comes before the count changes; the 0.5 s follow-up s
 	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the follow-up shows the new count")
 	T.eq(ns.F.pageBlocks.goals[1].text:GetText(), g[1] .. ": " .. (before + 1) .. "/" .. g[3], "and the page's goal")
 end)
+-- the second look 5 s late
+T.catches("local AGAIN = 0.5", "local AGAIN = 5")
 
 T.test("the watchdog catches a change that came with no event", function()
 	local ns = open()
@@ -61,8 +64,13 @@ T.test("the watchdog catches a change that came with no event", function()
 	WOW.Advance(0.5)
 	T.eq(count(ns, id), before .. "/" .. g[3], "nothing yet")
 	WOW.Advance(ns.Input.WATCH_EVERY + 0.1 - 0.5)
-	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the watchdog's signature check rebuilt")
+	T.eq(count(ns, id), (before + 1) .. "/" .. g[3], "the watchdog's look at the log")
+	WOW.RemoveQuest(id, true)
+	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
+	T.eq(ns.M.byId[id], nil, "a quest gone too")
 end)
+-- nobody looks
+T.catches("Snap.Watch(I.WATCH_EVERY * 10) -- a change no event told of", "-- a change no event told of")
 
 T.test("hidden: events only mark the model dirty; showing rebuilds", function()
 	local ns = open()
@@ -83,6 +91,7 @@ T.test("a quest turning ready: title green, no XP on its row, the page's line, X
 	function()
 	local ns = open()
 	local id = oneGoal(ns)
+	ns.ShowViewParts("both")
 	ns.SelectQuest(id)
 	local q = WOW.quests[id]
 	local row = rowFor(ns, id)
@@ -137,35 +146,6 @@ T.test("a quest turning ready: title green, no XP on its row, the page's line, X
 		"unselected: the title drawn green")
 	T.eq(table.concat({ row.tag:GetTextColor() }, ",", 1, 3), table.concat({ row.title:GetTextColor() }, ",", 1, 3),
 		"the tag too")
-end)
-
-T.test("the watchdog's reused signature: a shorter log leaves no stale parts, and real changes still rebuild", function()
-	local ns = open()
-	local S = ns.Snapshot
-	local full = S.Signature()
-	T.eq(S.Signature(), full, "the same log, the same signature")
-	local ids = {}
-	for _, q in ipairs(ns.M.quests) do
-		ids[#ids + 1] = q.id
-	end
-	T.ok(#ids > 4, "the mock log has quests to remove")
-	for i = 1, 3 do
-		WOW.RemoveQuest(ids[i], true)
-	end
-	local shorter = S.Signature()
-	T.ok(shorter ~= full, "three quests fewer: a new signature")
-	T.ok(not shorter:find("^" .. ids[1] .. ":") and not shorter:find("," .. ids[3] .. ":"), "no removed quest's part")
-	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
-	T.ok(not ns.M.byId[ids[1]], "the watchdog rebuilt without the removed quests (no event)")
-	T.eq(S.lastSig, shorter, "the rebuild kept the shorter signature")
-	local id = oneGoal(ns)
-	WOW.quests[id].objectives[1][2] = WOW.quests[id].objectives[1][2] + 1
-	T.ok(S.Signature() ~= shorter, "a count change after the shrink still changes it")
-	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
-	T.eq(count(ns, id), WOW.quests[id].objectives[1][2] .. "/" .. WOW.quests[id].objectives[1][3],
-		"and the watchdog rebuilt it")
-	local now = S.Signature()
-	T.eq(T.Load({ cdb = { selected = id } }).Snapshot.Signature(), now, "equal to a fresh build's signature")
 end)
 
 T.test("a long title: the name is cut, (Complete) stays whole, the full name on hover only when cut", function()
@@ -324,3 +304,40 @@ T.test("the party pill (43-party-count): none solo; one colour and one column in
 	ns.CheckListParty()
 	ns.Party.Who = who
 end)
+-- a quest row's memo ignores its party count
+T.catches("isF, pt and pt.key or ", "isF, ")
+-- the list's party read out of a group
+T.catches("P.InGroup() or not ", "")
+-- a click on the party pill is lost
+T.catches('\tpill:SetScript("OnClick", forward(K.RowClick))\n', "")
+-- the pill's tooltip kept stale
+T.catches("if GameTooltip:IsOwned(pill) then -", "if false then -")
+
+T.test("in a group: who shares the log's quests is asked once a second and as the log changes, not at each draw of the list", function()
+	local ns = open()
+	ns.Party.fake = 2
+	ns.RenderList()
+	local n, who = 0, ns.Party.Who
+	ns.Party.Who = function(...)
+		n = n + 1
+		return who(...)
+	end
+	for _ = 1, 5 do -- (a letter of a search, a fold)
+		ns.RenderList()
+	end
+	T.eq(n, 0, "the same log, the same moment")
+	WOW.Advance(1.1)
+	T.ok(n >= #ns.M.quests, "a second later")
+	n = 0
+	WOW.quests[oneGoal(ns)].title = "Renamed"
+	ns.Snapshot.Refresh()
+	ns.RenderList()
+	T.eq(n, #ns.M.quests, "the log read again")
+	ns.Party.fake = nil
+	ns.RenderList()
+	T.eq(ns.Party.ListEntry(ns.M.quests[1].id), nil, "out of the group")
+end)
+-- the whole log asked at each draw
+T.catches("ns.Party.ReadList(M, true)", "ns.Party.ReadList(M)")
+-- another log shown with the last one's counts
+T.catches("if lately and of == M and", "if lately and")

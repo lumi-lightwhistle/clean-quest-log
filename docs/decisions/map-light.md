@@ -1,7 +1,7 @@
 # Decisions: the map highlight
 
-What lights on the docked map when a place on the page is pointed at or clicked, or a quest opened (`UI/Frame/MapLight.lua`,
-`MapGo.lua`, `MapLamp.lua`, `MapRings.lua`; its rules `UI/Drawer/Map/LightRules.lua`, `RingRules.lua`). Rounds 44 (part 5) and 52.
+What lights on the docked map when a place on the page is pointed at or clicked, or a quest opened (`UI/Map/MapLight.lua`,
+`MapGo.lua`, `MapLamp.lua`, `MapRings.lua`; its rules `UI/Map/LightRules.lua`, `RingRules.lua`). Rounds 44 (part 5) and 52.
 Prototypes: https://claude.ai/artifact/BX3iZGp8kZVGyBGarE5iSR (Iteration 8); the click,
 https://claude.ai/artifact/TQfkLwhkdwqrvu2mSFFZzQ; every ping in one style, https://claude.ai/artifact/4YFvizJzdqrtiSsd8T84Kf.
 

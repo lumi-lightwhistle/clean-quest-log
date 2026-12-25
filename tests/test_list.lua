@@ -57,30 +57,139 @@ T.test("search: title or zone, case-insensitive; zones with a match open; qShut 
 	rows = ns.Logic.Rows(M, S(""), closed)
 	T.ok(zones(rows):find("Azshara%-3"), "own state back when cleared")
 end)
+-- a search ignores zones shut for it
+T.catches("\t\t\t\ton = not S.qShut[z]", "\t\t\t\ton = not closed[z]")
 
 T.test("All, outside and during a search", function()
 	local ns, M = model()
 	local closed = {}
 	local rows = ns.Logic.Rows(M, S(), closed)
-	ns.Logic.ToggleAll(M, S(), closed, rows)
+	ns.Logic.ToggleAll(M, S(), closed, rows, false)
 	for _, z in ipairs(M.zones) do
-		T.eq(closed[z], true, "all shut when all were open")
+		T.eq(closed[z], true, "all shut")
 	end
 	closed.Azshara = nil
-	ns.Logic.ToggleAll(M, S(), closed, rows)
+	ns.Logic.ToggleAll(M, S(), closed, rows, true)
 	for _, z in ipairs(M.zones) do
-		T.eq(closed[z], nil, "all open when some were shut")
+		T.eq(closed[z], nil, "all open")
 	end
 	local s = S("a")
 	rows = ns.Logic.Rows(M, s, closed)
-	ns.Logic.ToggleAll(M, s, closed, rows)
+	ns.Logic.ToggleAll(M, s, closed, rows, false)
 	local _, allOn = ns.Logic.Rows(M, s, closed)
 	T.eq(allOn, false)
 	T.ok(next(s.qShut), "shut for the search")
-	ns.Logic.ToggleAll(M, s, closed, ns.Logic.Rows(M, s, closed))
+	ns.Logic.ToggleAll(M, s, closed, rows, true)
 	T.eq(next(s.qShut), nil, "reopened")
 	T.eq(next(closed), nil, "the player's own state untouched")
 end)
+
+-- The fold button and the menu say which way (24 Dec 2026: the rule chose from the whole log, they went by what shows, and the menu
+-- ran it a second time to put it right, which undid it where your card's heading isn't one of the log's).
+T.test("Collapse all and Expand all: every heading shown, your card's with no quests too; each button does what it says", function()
+	T.MockLog()
+	T.FakeQuestie()
+	WOW.place = { real = "Moonglade" } -- (no quest of the log's)
+	local ns = T.Load({ db = { zoneFirst = true } })
+	local F, closed, menu = ns.F, ns.cdb.closed, nil
+	ns.Show()
+	MenuUtil = { CreateContextMenu = function(owner, fill)
+		menu = {}
+		local root = { CreateTitle = function() end, CreateDivider = function() end, CreateButton = function(_, text, fn)
+			menu[text] = fn
+			return { SetEnabled = function(_, on)
+				menu[text] = on and fn or nil
+			end }
+		end }
+		fill(owner, root)
+		return root
+	end }
+	local function all(text)
+		ns.OpenRowMenu(F.rows[1], ns.rows[1])
+		menu[text]()
+	end
+	local function headings()
+		local open, shut = 0, 0
+		for _, r in ipairs(ns.rows) do
+			if r.kind == "zone" then
+				open, shut = open + (r.open and 1 or 0), shut + (r.open and 0 or 1)
+			end
+		end
+		return open .. " open " .. shut .. " shut"
+	end
+	local n = #ns.M.zones
+	T.eq(ns.rows[1].zone .. " " .. headings(), "Moonglade " .. n + 1 .. " open 0 shut")
+	all("Collapse all")
+	T.eq(headings(), "0 open " .. n + 1 .. " shut", "your card's with them")
+	T.eq(menu["Collapse all"] ~= nil and F.fold.allOn, false)
+	all("Expand all")
+	T.eq(headings(), n + 1 .. " open 0 shut")
+	T.ok(F.fold.allOn, "a minus")
+	closed.Moonglade = true
+	ns.RenderAll()
+	T.eq(F.fold.allOn, false, "your card's folded alone: a plus")
+	F.fold:Click()
+	T.eq(headings(), n + 1 .. " open 0 shut", "opened")
+	-- on Ready with a folded zone that has nothing ready: out of sight, it doesn't choose the way
+	local unready
+	for _, z in ipairs(ns.M.zones) do
+		local any
+		for _, q in ipairs(ns.M.byZone[z]) do
+			any = any or q.ready
+		end
+		unready = unready or not any and z
+	end
+	closed[unready] = true
+	ns.SetFilter("ready")
+	T.ok(F.fold.allOn, "fixture: every heading shown is open")
+	F.fold:Click()
+	T.eq(headings():match("^%d+ open"), "0 open", "shut at the first click")
+end)
+-- the way chosen from the whole log, not from what shows
+T.catches("open = not Logic.AllOpen(rows)", "open = next(ns.cdb.closed) ~= nil")
+-- your card's heading left out
+T.catches("\tfor _, r in ipairs(rows) do\n\t\tif r.kind == \"zone\" then\n\t\t\tshut[r.zone] = not open or nil",
+	"\tfor _, r in ipairs(rows) do\n\t\tif r.kind == \"zone\" and not r.empty then\n\t\t\tshut[r.zone] = not open or nil")
+
+T.test("the search takes a capital and a small letter as one in the game's other languages too", function()
+	local ns = T.Load()
+	local L = ns.Logic
+	T.eq(L.Small(" Westfall ÄÖÜß ÀÉÎÑÇÞ Œ × ŁódŹ"), " westfall äöüß àéîñçþ œ × ŁódŹ")
+	T.eq(L.Lower("АБВГДЕЁЖЗИЙКЛМНОП РСТУФХЦЧШЩЪЫЬЭЮЯ абя"), "абвгдеёжзийклмноп рстуфхцчшщъыьэюя абя")
+	T.eq(L.Lower("서부 몰락지대 西部荒野"), "서부 몰락지대 西部荒野", "those without capitals as they are")
+	T.ok(L.SearchHit({ title = "Ödes Land", zone = "Ägypten" }, "ägyp") and L.SearchHit({ title = "Ödes Land" }, "ödes"))
+	T.MockLog()
+	ns = T.Load()
+	ns.Show()
+	ns.SetSearch("ÉCLAT")
+	T.eq(ns.S.q, "éclat", "what is typed as well")
+end)
+-- the search knows A to Z alone
+T.catches(':gsub("[\\195\\197\\208][\\128-\\191]", SMALL))', ")")
+
+T.test("folded headings closer together than spaced out quests still fill the list to its foot", function()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ db = { listGap = 10, questText = 15 } })
+	local L, id = ns.Layout, 0
+	local M = { zones = {}, byZone = {}, byId = {}, quests = {}, count = 0, max = 40, readyN = 0, readyXP = 0 }
+	for i = 1, 30 do
+		M.zones[i], M.byZone["Zone " .. i] = "Zone " .. i, { { id = 9000 + i, title = "One", level = 10, zone = "Zone " .. i, goals = {} } }
+		ns.cdb.closed["Zone " .. i], id = true, id + 1
+	end
+	ns.Show()
+	ns.M = M
+	ns.Redraw({ list = true })
+	local foot = 0
+	for _, row in ipairs(ns.F.rows) do
+		if row:IsShown() then
+			foot = math.max(foot, -row.y / L.k + L.zone.h)
+		end
+	end
+	T.ok(foot >= L.ls.h, "down to the list's foot: " .. foot .. " of " .. L.ls.h)
+end)
+-- the rows counted by a quest's height alone
+T.catches("min(L.row.h, L.zone.h + L.zone.above)", "L.row.h")
 
 T.test("empty log and no match", function()
 	local ns = T.Load()
@@ -197,6 +306,10 @@ T.test("moves, where each row lies, the first in view, and the reveal", function
 	T.eq(L.AfterAbandon({ 2 }, 2, { { id = 9 } }), 9)
 	T.eq(L.AfterAbandon({ 5, 6 }, 2), 5, "not visible: the first visible")
 end)
+-- a quest hard up against its zone's heading
+T.catches("folded and G.below or ", "")
+-- no room over a zone's heading
+T.catches("(folded and G.above or G.after)", "0")
 
 T.test("the Ready tab: only quests ready to turn in, zones without one drop out, the player's closed zones kept", function()
 	local ns, M = model()
@@ -292,6 +405,16 @@ T.test("the light under a row: the whole band, one light for every quest, a head
 	T.near(select(4, pick.hover:GetVertexColor()), A.hot * A.card, 1e-6, "on your card: the pointer's")
 	WOW.RunScript(pick, "OnLeave")
 end)
+-- a heading's light short of its map at top and foot
+T.catches("not (row.hereMine or row.simple) and L.headMap.over or ", "")
+-- the picked quest lit as strongly as the row under the pointer
+T.catches("sel, L.rowLight.pick", "sel, L.rowLight.hot")
+-- the light's strength wiped by SetAlpha: a white bar in the game
+T.catches("row.hover:Show()\nend", "row.hover:SetAlpha(1)\n\trow.hover:Show()\nend")
+-- the picked quest as strongly lit on your card as off it
+T.catches("\tK.LightPick(row) -- RowArt.lua\n", "")
+-- a row's light short of the list's side
+T.catches("U(L.list.w - 2 * pad + x - L.row.wScroll)", "0")
 
 -- The user, 23 Dec 2026, of the light under a lone quest: "spacing left, right, up, down, spacing between it and its zone
 -- header, and the zone that comes below it"; picked "2, Even": it had 5 px over it, 9 under it, 6 between two folded zones.
@@ -324,6 +447,8 @@ T.test("a heading flush with the zone over it, its line shared; 16 px over an op
 	end
 	T.same(pairs2, { ["map to map"] = true, ["map to light"] = true, ["light to map"] = true, ["light to light"] = true }, "each seen")
 end)
+-- more room under a lone quest's light than over it
+T.catches("2 * over + apart, pad", "2 * over + apart, 2 * pad")
 
 T.test("a row emptied under the pointer (a search) comes back at rest: its own colours, the picked quest's light", function()
 	T.MockLog()
@@ -370,6 +495,8 @@ T.test("a row emptied under the pointer (a search) comes back at rest: its own c
 		T.ok(a ~= white[1] or b ~= white[2] or c ~= white[3], "a heading's name not left white")
 	end)
 end)
+-- a row emptied under the pointer comes back lit
+T.catches("row.memo = nil -- emptied", "row.hover:Hide() -- emptied")
 
 T.test("ns.Gradient: colour objects; else SetGradientAlpha; else false", function()
 	T.MockLog()
@@ -395,6 +522,8 @@ T.test("ns.Gradient: colour objects; else SetGradientAlpha; else false", functio
 	t.SetGradientAlpha = nil
 	T.eq(ns.Gradient(t, "VERTICAL", 1, 2, 3, 4, 5, 6, 7, 8), false, "neither: false")
 end)
+-- no gradient on an older client (SetGradientAlpha dropped)
+T.catches("tex.SetGradientAlpha and pcall(tex.SetGradientAlpha, tex, orient, r1, g1, b1, a1, r2, g2, b2, a2) or ", "")
 
 -- A row's memo (K.MemoSame): every input of each kind of row, changed on its own, fills the row again; none changed,
 -- nothing; the row keeps one memo table.
@@ -470,12 +599,6 @@ T.test("a quest row's memo: each input on its own fills it again; the same input
 	end, function()
 		ns.Questie.HasChain = has
 	end)
-	local k = L.k
-	each("k", function()
-		L.k = k * 1.25
-	end, function()
-		L.k = k
-	end)
 	local focused = ns.FocusedQuest
 	each("isF", function()
 		ns.FocusedQuest = function()
@@ -484,16 +607,61 @@ T.test("a quest row's memo: each input on its own fills it again; the same input
 	end, function()
 		ns.FocusedQuest = focused
 	end)
-	local scale = ns.Scale
-	each("scale", function() -- in game, 24 Dec 2026: names cut in a window made larger, with room beside them
-		ns.Scale = function()
-			return 105
-		end
-	end, function()
-		ns.Scale = scale
-	end)
 	T.ok(row.memo == memo, "one memo table, reused")
 end)
+-- a quest row's memo ignores the focus (a stale focus icon)
+T.catches("chainOn, rowW, isF, pt", "chainOn, rowW, false, pt")
+-- a memo compares only its first input
+T.catches("while i <= n and m[keys", "n = 1\n\t\twhile i <= n and m[keys")
+-- a memo never keeps (every redraw refills)
+T.catches("if i > n then\n\t\t\treturn true", "if false then\n\t\t\treturn true")
+
+-- (In game, 24 Dec 2026: names cut in a window made larger, with room beside them.)
+T.test("how the list looks is one note: a row last filled in other sizes, at another scale or in another theme is dressed anew", function()
+	local ns, row = memoRows()
+	local K, L, fills = ns.ListKit, ns.Layout, 0
+	local focus = K.FillFocus
+	K.FillFocus = function(r, ...)
+		fills = fills + (r == row and 1 or 0)
+		return focus(r, ...)
+	end
+	local function draw()
+		local n = fills
+		ns.DrawRows()
+		return fills - n
+	end
+	local function once(what)
+		T.eq(draw(), 1, what .. ": filled again")
+		T.eq(draw(), 0, what .. ": then kept")
+	end
+	local function each(what, t, key, v)
+		local was = t[key]
+		t[key] = v
+		once(what)
+		t[key] = was
+		once(what .. ", back")
+	end
+	T.eq(draw(), 0, "nothing changed")
+	local real = GetPhysicalScreenSize
+	for _, of in ipairs({ 1371, 1440 }) do -- the screen's height
+		function GetPhysicalScreenSize()
+			return 2560, of
+		end
+		ns.MeasurePixel()
+		once("a pixel of the screen, " .. of)
+	end
+	GetPhysicalScreenSize = real
+	each("the window's size", L, "k", L.k * 1.25)
+	each("the words", L.row, "font", L.row.font + 1)
+	ns.PaintAll()
+	once("the words in their first colours again")
+end)
+-- a row keeps the first look it had
+T.catches("if row.look ~= K.look and not row.fixed then", "if row.look == nil then")
+-- the screen isn't part of it
+T.catches('sizes() .. "/" .. ns.Pixel()', 'sizes() .. "/"')
+-- a repaint leaves the list's names in their first colours
+T.catches("painted = painted + 1", "painted = 0")
 
 T.test("a zone row's memo: each input on its own fills it again", function()
 	local ns, _, row = memoRows()
@@ -521,6 +689,8 @@ T.test("a zone row's memo: each input on its own fills it again", function()
 	T.eq(fill(r), 1, "w: back")
 	T.ok(row.memo == memo, "one memo table, reused (a new one each refill before)")
 end)
+-- a zone row's memo ignores the row's width
+T.catches("count or -1, row.w or ", "count or -1, ")
 
 -- The list structure review (15 Dec 2026): the hover has one owner (UI/List/RowInput.lua), so a redraw under a still
 -- pointer keeps it, a quest that moves into the hovered row takes over its tooltip, and a row no longer
@@ -583,6 +753,8 @@ T.test("a quest's light is there at once and gone at once: none trails behind th
 	end
 	T.ok(last, "fixture: quests")
 end)
+-- a quest's light fades, trailing after the pointer
+T.catches('(on or row.data and row.data.kind == "quest") and not (on and K.Moving()', "on and not K.Moving(")
 
 T.test("while the wheel moves the list nothing lights under the pointer; the row it ends on does, and says its name", function()
 	local ns = hoverSetup()
@@ -652,6 +824,10 @@ T.test("while the wheel moves the list nothing lights under the pointer; the row
 	T.near(select(2, z.title:GetTextColor()), select(2, ns.QuestTitleRGB(b.data.q)), 1e-6, "its own colour")
 	T.ok(E.near < ns.Layout.row.h, "within a row of where it ends")
 end)
+-- each row the wheel slides under the pointer lights
+T.catches("hovered and K.Moving()", "false")
+-- a row brought round by the wheel keeps the last quest's light
+T.catches("row ~= hovered and key(row.data) ~= row.glowKey", "false")
 
 T.test("hover: onto the row's own focus icon or tick box it stays as it is; off the row it goes; one row at a time",
 	function()
@@ -932,6 +1108,8 @@ T.test("the list's foot fades while more rows lie below; none at its end or when
 	T.near(fr.foot.top._calls.SetGradient[2].r, at2(L.list.h), 1e-6, "the solid end, to the pane's foot")
 	T.near(fr.tex.left._calls.SetTexCoord[1], (L.ls.x - L.list.x) / L.surf.edgeW, 1e-6, "the side's shade as deep there")
 end)
+-- a gap over the first heading
+T.catches("listPad = { top = px(3", "listPad = { top = px(22")
 
 T.test("a revealed pick sits clear of both fades, not in them", function()
 	local ns = swapList()
@@ -947,9 +1125,9 @@ T.test("a revealed pick sits clear of both fades, not in them", function()
 	end
 	local top = ns.ListKit.tops[at]
 	ns.S.sel, ns.S.listPos = id, 0
-	ns.Reveal()
+	ns.Redraw({ list = "reveal" })
 	T.near(top + L.row.h - ns.S.listPos, L.ls.h - 2 * L.row.h, 1e-6, "the pick's foot at the foot fade's top")
 	ns.S.listPos = top -- the pick the first row shown
-	ns.Reveal()
+	ns.Redraw({ list = "reveal" })
 	T.near(top - ns.S.listPos, 2 * L.row.h, 1e-6, "the pick's top at the top fade's foot")
 end)

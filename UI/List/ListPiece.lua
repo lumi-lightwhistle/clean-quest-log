@@ -15,28 +15,19 @@ local K = ns.ListKit
 function ns.ListPiece(pic, name, values, from)
 	local on = CreateFrame("Frame", nil, pic)
 	local ground = ns.Surface(on, "BACKGROUND", -8, "list")
+	ground.still = true
 	local area = CreateFrame("Frame", nil, on)
 	area:SetSize(1, 1)
 	local rows, beds, list, made = {}, {}, K.SampleList(name), nil
-	ns.Paint(function() -- another look: all of it afresh
-		for _, row in ipairs(rows) do
-			row.memo = nil
-		end
-		for _, b in ipairs(beds) do
-			b.key = nil
-		end
-	end)
 	local function fillRows(tops)
+		K.NoteLook()
 		for i, r in ipairs(list) do
 			local row = rows[i]
 			if not row then
 				row = K.MakeRow(area)
 				rows[i], row.idx, row.still, made = row, i, true, true
 			end
-			if row.sized ~= K.Sizes() then
-				K.SizeRow(row)
-			end
-			row.heads, row.data, row.h = ns.Tex("heads", "look"), r, nil
+			row.heads, row.data, row.h = ns.Setting("texHeads"), r, nil
 			row:SetPoint("TOPLEFT", area, "TOPLEFT", 0, -U(tops[i]))
 			K.FillRow(row, r, L.row.wScroll)
 		end

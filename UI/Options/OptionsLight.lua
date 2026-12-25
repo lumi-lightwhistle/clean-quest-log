@@ -4,99 +4,13 @@ local _, ns = ...
 local L, C = ns.Layout, ns.C
 local F, OC = ns.F, C.opt
 local K = ns.Opt
-local P = K.P
 local G = L.opt.glow
-local max = math.max
 
 ----------------------------------------
--- What there is to light: put(on, x, y, w, h), in the picture's pixels from the top left of frame `on`
+-- What there is to light: each(put): put(frame, x, y, w, h), in the picture's pixels from the top left of `frame`
 ----------------------------------------
--- The rows of the list on show, from the top: { zone (or a quest), y0, y1, x0 and x1: its words', held: on your zone's card }.
-local function rows()
-	local list, top, left, one = {}, F.list:GetTop(), F.list:GetLeft(), P(1)
-	if not (top and left) then
-		return list
-	end
-	for i, set in ipairs({ F.listHeld and F.listHeld:IsShown() and F.listHeld.rows or {}, F.rows }) do
-		for _, row in ipairs(set) do
-			local r = row:IsVisible() and row.data
-			if r and r.kind ~= "none" and row:GetTop() then
-				local zone = r.kind == "zone"
-				local from, to = zone and row.name or row.level, zone and row.name or row.title
-				local x = from:GetLeft() or left
-				list[#list + 1] = { zone = zone, held = i == 1, y0 = (top - row:GetTop()) / one, y1 = (top - row:GetBottom()) / one,
-					x0 = (x - left) / one, x1 = ((to:GetLeft() or x) + to:GetStringWidth() - left) / one }
-			end
-		end
-	end
-	table.sort(list, function(a, b)
-		return a.y0 < b.y0
-	end)
-	return list
-end
-
-local BAND = {} -- field -> fn(put, r, the row after it)
-
-local function words(zone)
-	return function(put, r)
-		if (r.zone or false) == zone then
-			put(r.x0 - G.side, (r.y0 + r.y1) / 2 - G.words / 2, r.x1 - r.x0 + 2 * G.side, G.words)
-		end
-	end
-end
-BAND.headText, BAND.questText = words(true), words(false)
-
-function BAND.headHeight(put, r)
-	if r.zone then
-		put(0, r.y0, G.wide, r.y1 - r.y0)
-	end
-end
-
--- Over each heading, two quests: as high as the gap is, a thin one where there is none (where it lies: Core/Layout/ListSize.lua).
-function BAND.zoneGap(put, r, n)
-	if n and n.zone and r.held == n.held then
-		local u, gap = ns.Px(1), ns.Setting("zoneGap")
-		local mid, h = n.y0 - (L.zone.simple and 0 or L.zone.over + gap / 2) / u, max(gap / u, G.least)
-		put(0, mid - h / 2, G.wide, h)
-	end
-end
-
-function BAND.listGap(put, r, n)
-	if n and not (r.zone or n.zone) then -- a row is as much higher as the gap is
-		local h = max(ns.Setting("listGap") / ns.Px(1), G.least)
-		put(0, r.y1 - h / 2, G.wide, h)
-	end
-end
-
-function BAND.questPad(put, r, n)
-	if n and r.zone ~= n.zone then
-		put(0, r.y1, G.wide, n.y0 - r.y1)
-	end
-end
-
-function BAND.questIndent(put, r)
-	if not r.zone then
-		put(0, r.y0, G.indent + ns.Setting("questIndent") / ns.Px(1), r.y1 - r.y0)
-	end
-end
-
--- For a size of the list: spec.lights.
-function K.ListLight(field)
-	return { field = field, each = function(put)
-		if not F.list:IsVisible() then
-			return
-		end
-		local list = rows()
-		for i, r in ipairs(list) do
-			BAND[field](function(x, y, w, h)
-				put(F.list, x, y, w, h)
-			end, r, list[i + 1])
-		end
-	end }
-end
-
 -- The box round "Choose 1 of 2".
-K.ChooseLight = { edge = true, each = function(put)
+local CHOOSE = { edge = true, each = function(put)
 	local on, x, y, w, h = ns.ChooseBox()
 	if on then
 		local u = ns.Px(1)
@@ -104,10 +18,17 @@ K.ChooseLight = { edge = true, each = function(put)
 	end
 end }
 
+-- What setting `field` changes, for K.Glow: a size of the list (where it says it is: UI/List/ListParts.lua) or that box; nil: nothing is
+-- lit for it.
+function K.LightOf(field)
+	local at = ns.ListSizeAt(field)
+	return field == "chooseStrong" and CHOOSE or at and { each = at } or nil
+end
+
 ----------------------------------------
 -- Drawing it, again each frame while it is there
 ----------------------------------------
-local now -- what is lit (spec.lights), still while it fades
+local now -- what is lit (K.LightOf's), still while it fades
 local glow -- the frame, cut to the list, or on the page
 local seen
 
@@ -156,14 +77,14 @@ local function build()
 			now = nil
 		end
 	end, 0.01)
-	glow:SetScript("OnUpdate", ns.Guard("settings light", function()
+	ns.WhileShown(glow, "settings light", function()
 		if now then
 			draw()
 		end
-	end))
+	end)
 end
 
--- what: spec.lights of the row pointed at (nil: none is, it fades).
+-- what: K.LightOf the row pointed at (nil: none is, it fades).
 function K.Glow(what)
 	if not (glow or what) then
 		return

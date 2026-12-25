@@ -100,6 +100,8 @@ T.test("the order: the headings where you stand first, town before zone, the res
 	local plain = ns.Logic.Rows(M, S(), {})
 	T.eq(heads(plain):match("^[^,]*"), "Alterac Valley", "no `here`: the log's order, as before")
 end)
+-- your zone keeps its place in the log's order
+T.catches("[n] and not pins[n] ", "[n] and not pins[n] and false ")
 
 T.test("no quests where you stand: its heading says so, on Ready too, not while searching", function()
 	T.MockLog()
@@ -127,6 +129,8 @@ T.test("no quests where you stand: its heading says so, on Ready too, not while 
 	T.eq(heads(rows), "Azshara", "your zone with no match drops out like any zone")
 	T.eq(held, 0)
 end)
+-- on Ready, a zone with nothing ready has no card
+T.catches('and search == "" and ', 'and search == "" and not ready and ')
 
 T.test("on Ready, none of yours ready: the card stays, with how many are in progress; nothing ready at all says that",
 	function()
@@ -167,6 +171,8 @@ T.test("on Ready, none of yours ready: the card stays, with how many are in prog
 	T.eq(rows[1].text, "Your quest log is empty", "an empty log: no card")
 	T.eq(held, 0)
 end)
+-- the card says no quests where some are in progress
+T.catches("return n > 0 and format", "return false and format")
 
 T.test("in the window, on Ready with nothing ready here: the card held, its line whole; the pin takes it away",
 	function()
@@ -181,7 +187,7 @@ T.test("in the window, on Ready with nothing ready here: the card held, its line
 	T.eq(under.none:GetText(), "No quests here right now")
 	local card = cardBox(ns, F.listHeld)
 	T.near(card.h, L.here.padT + L.zone.h + L.zone.below + L.row.h + L.here.padB, 0.01, "its name and one line")
-	ns.SetZoneFirst(false)
+	ns.KeepSettings({ zoneFirst = false })
 	T.ok(not F.listHeld:IsShown(), "the pin off: no card")
 	for _, row in ipairs(F.rows) do
 		T.ok(not (row:IsShown() and row.none:IsShown()), "and no line")
@@ -264,6 +270,14 @@ T.test("in the window: your zone held at the top, its name gold, 'You are here';
 	card, last = cardBox(ns, F.listHeld), T.box(ns, F.listHeld.rows[2], F.list)
 	T.near(card.y + card.h - (last.y + last.h), L.headMap.over, 0.01, "both folded: the last one's map down to the card's foot")
 end)
+-- You are here nearer the line under it than the edge over it
+T.catches("-U(L.here.count), up", "-U(L.here.count), 0")
+-- a folded zone's name off its card's middle
+T.catches('(rows[held].kind == "zone" and H.padT or H.padB)', "H.padB")
+-- a row's light runs out past the card's sides
+T.catches("\t\tK.FitLights(row, mine)\n", "")
+-- more room under your card than at its sides
+T.catches("below = px(10 + 3)", "below = px(22)")
 
 -- The user, 23 Dec 2026: "equal spacing", and the bar "kind of goes up": it started at the card's foot, a pixel from its corner.
 T.test("the scroll bar: midway from your card to the frame, its track one gap clear of the card and of the list's foot", function()
@@ -284,11 +298,13 @@ T.test("the scroll bar: midway from your card to the frame, its track one gap cl
 	T.near(b.y, T.box(ns, F.rows[1], F.list).y - L.headMap.over, 0.01, "level with the first zone's map")
 	b = bar(1e6)
 	T.near(L.list.h - (b.y + b.h), gap, 0.01, "at the end: a gap over the list's foot")
-	ns.SetZoneFirst(false)
+	ns.KeepSettings({ zoneFirst = false })
 	T.near(bar(0).y, gap, 0.01, "no card held: a gap under the list's top")
 	b = bar(1e6)
 	T.near(L.list.h - (b.y + b.h), gap, 0.01, "and the same at the end")
 end)
+-- the bar starts at your card's corner
+T.catches("heldH > 0 and K.heldH ", "heldH > 0 and K.heldH - gap ")
 
 -- "Warm brown stone": only where the stone keeps its own colour; in another look the card is that look's, its drawing too.
 T.test("the card and its drawing take the look's colours; a dim quest's name is a little brighter on it, never past full", function()
@@ -333,6 +349,12 @@ T.test("the card and its drawing take the look's colours; a dim quest's name is 
 	end
 	ns.QuestInk = real
 end)
+-- the heading's map over the card's light
+T.catches("\ttop.raise = 2 ", "\ttop.raise = 0 ")
+-- the card keeps the last look's colours
+T.catches("\tns.Paint(function()\n\t\tcolour(c)\n\tend)\n", "")
+-- a dim quest's name as dim on the card
+T.catches("local k = row.mine and", "local k = false and")
 
 -- The user, 23 Dec: the heading flush with "the top border of it", the card's round bubble kept.
 T.test("your card's first heading and its folded last fill it: their maps cut to its round corners, no lines of their own",
@@ -389,19 +411,49 @@ T.test("your card's first heading and its folded last fill it: their maps cut to
 	rows, _, held = ns.Logic.Rows(ns.M, S(), {}, { names = { "Un'Goro Crater" } })
 	T.eq(rows[held].foot, nil, "a quest last: none")
 end)
+-- a folded card's map square at its foot
+T.catches(', rows[held].foot = true, rows[held].kind == "zone" or nil', " = true")
+-- a line at the card's top
+T.catches("{ mine and -1 or 0, m", "{ 0, m")
+-- the map pokes out of the card's round corners
+T.catches("\tcutCorners(m, w)\n", "")
 
 T.test("crossing into another zone with the window open: the list moves at once; shut, at the next opening", function()
 	local ns = open(UNGORO)
 	T.eq(ns.F.listHeld.rows[1].data.zone, "The Shaper's Terrace")
 	WOW.place = { real = "Azshara" }
-	WOW.Fire("ZONE_CHANGED_NEW_AREA")
-	T.eq(ns.F.listHeld.rows[1].data.zone, "Azshara", "redrawn at once")
+	WOW.Say("ZONE_CHANGED_NEW_AREA")
+	T.eq(ns.F.listHeld.rows[1].data.zone, "Azshara", "drawn again")
 	ns.Hide()
 	WOW.place = { real = "Felwood" }
-	WOW.Fire("ZONE_CHANGED_NEW_AREA")
+	WOW.Say("ZONE_CHANGED_NEW_AREA")
 	ns.Show()
 	T.eq(ns.F.listHeld.rows[1].data.zone, "Felwood", "the next opening")
 end)
+-- a zone change with the window open leaves the list as it was
+T.catches('ns.ListElsewhere() and "reveal" or nil', "nil")
+
+-- (Before 24 Dec 2026 the first zone line crossed after each opening drew the list again and brought the picked quest back in view.)
+T.test("a line crossed that changes nothing in the list leaves it as it is scrolled, the setting on or off", function()
+	for _, on in ipairs({ true, false }) do
+		local ns = open(UNGORO, { zoneFirst = on })
+		ns.S.listPos = 200
+		ns.DrawRows()
+		local at, drawn, draw = ns.S.listPos, 0, ns.RenderList
+		ns.RenderList = function(...)
+			drawn = drawn + 1
+			return draw(...)
+		end
+		T.ok(at > 0, "fixture: scrolled")
+		WOW.Say("ZONE_CHANGED")
+		WOW.place = on and WOW.place or { real = "Azshara" }
+		WOW.Say("ZONE_CHANGED_NEW_AREA")
+		T.eq(ns.S.listPos, at, "where it was")
+		T.eq(drawn, 0, "nor is it drawn")
+	end
+end)
+-- what the list was drawn for isn't noted
+T.catches("\tK.NoteHere() -- ListHere.lua\n", "")
 
 T.test("too tall to hold: your zone goes first and scrolls with the rest", function()
 	local ns = open({ real = "Burning Steppes" })
@@ -445,6 +497,14 @@ T.test("too tall to hold: your zone goes first and scrolls with the rest", funct
 	T.near(K.foot, K.blockH, 1e-9, "the list ends with its card")
 	T.near(K.blockH, K.tops[n] + L.row.h + L.here.padB, 1e-9, "the room under its last quest in it")
 end)
+-- a block too tall for the list held over it
+T.catches(" and K.blockH <= L.ls.h * H.share", "")
+-- no room between a scrolling card and the next zone
+T.catches("if i > 1 and i == n + 1 then\n\t\t\ty = y + gap", "if i > 1 and i == n + 1 then\n\t\t\ty = y")
+-- your zone's card the list's grey, not warm
+T.catches("return Logic.CardTint", "return Logic.TileTint")
+-- the scrolling card hides its own quests
+T.catches("\tarea.raise = 2\n", "\tarea.raise = 1\n")
 
 T.test("a heading's end, as rows are reused: 'You are here' before the count or in its place, the line up to it", function()
 	local ns = open({ real = "Moonglade" })
@@ -459,7 +519,7 @@ T.test("a heading's end, as rows are reused: 'You are here' before the count or 
 	T.eq(under.data.text, "No quests here right now")
 	T.near(T.box(ns, under.none, under).x, L.zone.x, 0.01, "from where the names start")
 	WOW.place = UNGORO
-	WOW.Fire("ZONE_CHANGED_NEW_AREA")
+	WOW.Say("ZONE_CHANGED_NEW_AREA")
 	T.eq(head.data.zone, "The Shaper's Terrace", "the same row")
 	T.near(at(head.count).x - (at(head.hereTag).x + at(head.hereTag).w), L.here.count, 0.01, "before the count")
 	T.near(at(head.hereTag).x - (at(head.rule).x + at(head.rule).w), L.zone.line.gap, 0.01, "the line up to it")
@@ -475,22 +535,24 @@ T.test("a heading's end, as rows are reused: 'You are here' before the count or 
 	T.near(at(head.hover).x, 0, 0.01, "its light edge to edge again")
 	T.near(at(head.count).x - (at(head.rule).x + at(head.rule).w), L.zone.line.gap, 0.01, "the line back to the count")
 end)
+-- a reused heading's line stops where You are here was
+T.catches("EndRule(row, mine and ", "EndRule(row, ")
 
 T.test("off by default; on, your zone first and held at the top; one turned off by hand kept; it never scrolls away", function()
 	local fresh = open(UNGORO, {})
-	T.eq(fresh.ZoneFirst(), false)
+	T.eq(fresh.Setting("zoneFirst"), false)
 	T.eq(fresh.rows[1].zone, fresh.M.zones[1], "a fresh install: the log's order")
 	T.ok(not fresh.F.listHeld or not fresh.F.listHeld:IsShown(), "no panel")
 	fresh = open(UNGORO, { zoneFirst = true })
 	T.eq(fresh.rows[1].zone, "The Shaper's Terrace", "switched on: your zone first")
 	T.ok(fresh.F.listHeld:IsShown(), "and held")
 	local own = open(UNGORO, { zoneFirst = false })
-	T.ok(not own.ZoneFirst(), "turned off by hand: kept")
+	T.ok(not own.Setting("zoneFirst"), "turned off by hand: kept")
 	T.eq(own.rows[1].zone, own.M.zones[1], "the log's order")
 	-- "At the top", which scrolled with the list, went with the setting (the user, 24 Dec 2026: the pin beside the search does it)
 	local ns = open(UNGORO, { zoneFirst = true, zoneHold = false })
 	T.eq(ns.db.zoneHold, nil, "a saved one is dropped")
-	T.ok(ns.ZoneFirst() and ns.F.listHeld:IsShown(), "pinned")
+	T.ok(ns.Setting("zoneFirst") and ns.F.listHeld:IsShown(), "pinned")
 	ns.F.cog:Click()
 	for _, name in ipairs({ "Current zone", "Sort quests", "Ready quests first" }) do
 		T.eq(T.SettingRow(ns, name), nil, name .. ": the list's own buttons do it")
@@ -515,7 +577,7 @@ T.test("the header's button: the map pin between Ready and the sort button; a cl
 	end
 	lit(true, "lit while on")
 	b:Click()
-	T.eq(ns.ZoneFirst(), false)
+	T.eq(ns.Setting("zoneFirst"), false)
 	lit(false, "dark while off")
 	local dim = b.pin:GetVertexColor()
 	T.ok(dim < 1, "and its pin dimmed")
@@ -527,6 +589,26 @@ T.test("the header's button: the map pin between Ready and the sort button; a cl
 	T.ok(not b.lit:IsShown(), "gone with it")
 	T.eq(ns.rows[1].zone, ns.M.zones[1], "the log's order at once")
 	b:Click()
-	T.eq(ns.ZoneFirst(), true)
+	T.eq(ns.Setting("zoneFirst"), true)
 	T.eq(ns.rows[1].zone, "The Shaper's Terrace")
 end)
+
+T.test("your zone's highlight switched: its name's colour alone; nothing is painted anew", function()
+	local ns = open({ real = "Winterspring" })
+	local C, painted, paint = ns.C, 0, ns.PaintAll
+	ns.PaintAll = function()
+		painted = painted + 1
+		paint()
+	end
+	local function seen(what, c)
+		T.near((select(3, ns.F.listHeld.rows[1].name:GetTextColor())), c[3], 0.005, what)
+	end
+	seen("highlighted", C.hereName)
+	ns.KeepSettings({ zoneHigh = false })
+	seen("as any other's", C.zone)
+	ns.KeepSettings({ zoneHigh = true })
+	seen("highlighted again", C.hereName)
+	T.eq(painted, 0, "nothing painted")
+end)
+-- the switch waits for the next change of the heading
+T.catches('r.here and (ns.Setting("zoneHigh") and "high" or true) or false', "r.here or false")

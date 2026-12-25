@@ -2,10 +2,10 @@
 
 3 KB, lines of 160.
 
-## The rework (`docs/rework.md`): stage 1 done 24 Dec, committed. Next: stage 2, a new session
-- The game measured, what is slow ranked, 24 scenes photographed (`docs/probes.md`). Not measured: a fight.
-- 130 old files in the game's folder (16 MB): deleted only when the user says.
-- Search words on the magnifying glass after a page slid: fixed 24 Dec, in game, committed.
+## The rework (`docs/rework.md`): 1 to 4 (speed) made, in game and timed 25 Dec; committed
+- Next: the user's fight test; 5 (size), in a fresh session.
+- Left to see: "To see in the game" (a fight, moving, a group).
+- Before a copy into the game: 159 old files there (16 MB) go only when the user says; after it, a /reload.
 
 ## Map mode: on `main` (#2 5d40adc; 71e0242 the maximise arrow). Plan: `CQL-session-prompts/29-map-mode/BUILD-PLAN.md`
 - In game: all but the settings' map at 120%.
@@ -14,14 +14,14 @@
 
 ## Open rounds: `29-map-mode`,`38-dividers`,`43-links-reimagined`,`45-panel-texture`,`46-textures-explore`,`48-textures-settings`,
   `49-chain-header`,`50-list-spacing`,`56-open-zone`,`64-card-button-chain`,`66-settings-simplify`,`67-faction-foot`,
-  `69-chain-colours`,`70-zone-lines`
+  `69-chain-colours`,`70-zone-lines`,`81-steps-not-done`
 
 ## 21 Dec: in game, committed
 - a27ba60 (`map-view.md`): not in game: Blizzard's pins. Hide the list (40, `frame.md`): not:
   the list on the left.
 - Search clears on close, a quest opened, Back (`header.md`): in game; not: combat, a map icon, row menu.
 
-## Missing choose-one items (22 Dec; `quirks.md`): in game; not yet: login
+## Missing choose-one items (22 Dec; `quirks/quests.md`): in game; not yet: login
 
 ## Next
 - Page links (43): a star chart awaits a pick. https://claude.ai/artifact/6ZgMxYYXoKyZoTjXvJseVU

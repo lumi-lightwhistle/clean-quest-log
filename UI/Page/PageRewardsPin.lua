@@ -150,7 +150,7 @@ end
 ----------------------------------------
 -- The pin
 ----------------------------------------
--- Before a render: the pinned block hidden (K.PinRewards shows it again).
+-- Nothing pinned by this draw (PageRender.lua).
 function K.HidePin()
 	if F.rwPin then
 		F.rwPin:Hide()
@@ -225,8 +225,6 @@ function K.PinRewards(ctx, s, choices, rewards)
 	local room = L.page.y + L.page.h - K.ViewY()
 	local kind = Logic.RwPinPick(heights, Logic.RwPinMax(room, PN.share, PN.keep))
 	if not kind then
-		f:Hide()
-		K.HidePlate(f)
 		return nil
 	end
 	local h = heights[kind]

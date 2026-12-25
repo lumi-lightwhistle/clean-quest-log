@@ -62,14 +62,14 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   user: "Option B". Moving and resizing that Blizzard frame is approved for this (no method hooks or replacements);
   in-game probes come first (protected parts, combat, Esc, maximise).
 - Chips: "I don't think we need to have ... the chips" ("Objectives in ...", "Turn in ...") on Map mode's map.
-- Built 14 Dec (`UI/Frame/MapDock.lua`). Open deviations from the brief, found by the in-game probes (the user has not
+- Built 14 Dec (`UI/Map/MapDock.lua`). Open deviations from the brief, found by the in-game probes (the user has not
   ruled on them yet):
   - No zoom to the quest's place on Blizzard's map: a pick sets the quest's zone (whole) through
     `C_Map.OpenWorldMap`; the user zooms and drags it. Zooming from add-on code left the canvas's scale tainted for the
     session (Blizzard's own zoom reset reads it before writing, so a secure map change never cleans it), and map pins
     shown in combat would then call the protected `SetPassThroughButtons` tainted. No `PingQuestID` pulse (same reason).
-  - The map docks as the game last showed it (windowed or maximised; the game reads miniWorldMap / questLogOpen only on
-    its first show after a login, and minimising it from here would taint it). With its quest panel open it stays in
+  - The map docks as the game last showed it (windowed or maximised: minimising it from here would taint it; how it
+    reads its two settings: `docs/agents/quirks/map.md`). With its quest panel open it stays in
     its own place with a note until the panel shuts.
   - Our maximise button: this window and the docked map shut, then the game opens its map on the zone shown as it was
     last shown (maximised, or windowed with Blizzard's own maximise button); miniWorldMap 0 saved as Blizzard's button
@@ -85,7 +85,7 @@ built as a second mode with the shortlisted options in the cog to try in game. T
   (`ns.SlideDrawer`, `ns.ShowOnMap`, `Logic.DrawerOpen`). The panel's no-chain state (objectives leading) can't be
   reached any more (the drawer needs a chain) and is left for MM3 / MM4 to reuse or remove.
 
-- MM4 built 14 Dec (`UI/Frame/MapMarks.lua`): marks of ours on Blizzard's docked canvas, never touching its pins,
+- MM4 built 14 Dec (`UI/Map/MapMarks.lua`): marks of ours on Blizzard's docked canvas, never touching its pins,
   POI buttons or super-tracked blob, nor Questie's (its first default, "Our areas", in the archive). Our marks sit at
   the game's quest-blob level (2007), over the art and fog, under every pin. Questie's markers are the size they are on
   the game's own windowed map (the canvas is at 0.70 in both); Questie's own scale settings change them.

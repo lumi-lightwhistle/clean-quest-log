@@ -1,8 +1,9 @@
--- The profiler's sessions (tools/profile.py runs them): 41 user actions on the offline stub, then 9 with Blizzard's
+-- The profiler's sessions (tools/profile.py runs them): a player's actions on the offline stub, then some with Blizzard's
 -- map docked (PROF_MAP), each measured apart.
--- Modes (PROF_MODE): "count" (widget and API calls made by add-on code), "time" (clock and garbage, no wrappers) or
--- "sample" (instruction-count sampling: self and inclusive samples and allocation per add-on function). Not shipped.
-PROF = { on = false, calls = {}, api = {}, results = {}, self = {}, incl = {}, alloc = {}, files = {}, owner = {} }
+-- Modes (PROF_MODE): "count" (widget and API calls made by add-on code, and which of them nobody sees), "time" (clock and
+-- garbage, no wrappers) or "sample" (instruction-count sampling: self and inclusive samples and allocation per add-on
+-- function). Not shipped.
+PROF = { on = false, calls = {}, api = {}, dark = {}, results = {}, self = {}, incl = {}, alloc = {}, files = {}, owner = {} }
 local P = PROF
 local MODE = PROF_MODE or "time"
 local BIG = PROF_BIG or 0 -- extra synthetic quests on top of the mock's log
@@ -15,31 +16,38 @@ local origIndex = mt.__index
 local INSTALL = MODE == "count"
 local gi = debug.getinfo
 local SITES = PROF_SITES -- set: each call is also counted under the add-on function that made it (P.sites)
+local ROOT = CQL_ROOT .. "/"
 local function fromAddOn(widget)
 	local i = gi(3, "S")
-	local s = i and i.short_src or ""
+	local s = i and i.source or ""
 	if s:find("/tests/", 1, true) or s:find("profile.lua", 1, true) then
 		return false
 	end
 	if widget and SITES and P.sites then
-		local k = s:gsub("^.*/Clean Quest Log/", "") .. ":" .. (i.linedefined or 0)
+		local k = (s:sub(2, #ROOT + 1) == ROOT and s:sub(#ROOT + 2) or s:sub(2)) .. ":" .. (i.linedefined or 0)
 		P.sites[k] = (P.sites[k] or 0) + 1
+		return k
 	end
 	return true
 end
+local isVisible = origIndex(UIParent, "IsVisible")
 local wrapped = {}
 if INSTALL then mt.__index = function(self, key)
 	local v = origIndex(self, key)
 	if type(v) == "function" then
 		local w = wrapped[key]
 		if not w then
-			local f = v
-			w = function(...)
-				if P.on and fromAddOn(true) then
+			local f, asks = v, key:find("^Get") or key:find("^Is")
+			w = function(o, ...)
+				local by = P.on and fromAddOn(true)
+				if by then
 					local c = P.calls
 					c[key] = (c[key] or 0) + 1
+					if not asks and not isVisible(o) then
+						P.dark[#P.dark + 1] = { o, by }
+					end
 				end
-				return f(...)
+				return f(o, ...)
 			end
 			wrapped[key] = w
 		end
@@ -202,17 +210,43 @@ local function frameCount()
 	return #WOW.frames
 end
 
-local function onUpdates()
-	local list = {}
-	for _, f in ipairs(WOW.frames) do
-		local fn = f._scripts and f._scripts.OnUpdate
-		if fn and f:IsVisible() then
-			local i = getinfo(fn, "S")
-			list[#list + 1] = short(i.short_src) .. ":" .. i.linedefined
+-- The part that keeps a widget off the screen: the highest of its parents that is hidden, by its key in ns.F. Nil for one hidden by
+-- itself in a part that shows (a row's icon put away): that is how it shows nothing there.
+local function hiddenPart(o)
+	local part
+	local p = o._parent
+	while p do
+		part = p._shown == false and p or part
+		p = p._parent
+	end
+	if not part then
+		return nil
+	end
+	for k, f in pairs(P.ns and P.ns.F or {}) do
+		if f == part then
+			return "F." .. k
 		end
 	end
-	table.sort(list)
-	return list
+	return part == (P.ns and P.ns.frame) and "the window" or "a part without a key"
+end
+
+-- The last action's calls on what nobody saw: hidden when it was drawn, and still once all is at rest. To count at the next action's
+-- start. A login builds the whole window ahead: not counted there.
+local function seeLast()
+	local r = P.results[#P.results]
+	if r and MODE == "count" and r.group ~= "boot" and not r.unseen then
+		r.unseen, r.unseenSites = 0, SITES and {} or nil
+		for _, d in ipairs(P.dark) do
+			local part = not isVisible(d[1]) and hiddenPart(d[1])
+			if part then
+				r.unseen = r.unseen + 1
+				if SITES then
+					local k = part .. ", " .. d[2]
+					r.unseenSites[k] = (r.unseenSites[k] or 0) + 1
+				end
+			end
+		end
+	end
 end
 
 function P.measure(name, fn, opts)
@@ -221,8 +255,9 @@ function P.measure(name, fn, opts)
 		P.on = false
 		WOW.Advance(1.1)
 	end
+	seeLast()
 	P.settled = true
-	P.calls, P.api, P.sites = {}, {}, {}
+	P.calls, P.api, P.sites, P.dark = {}, {}, {}, {}
 	P.pself, P.pincl, P.palloc = {}, {}, {}
 	if T.reads then
 		T.reads.public, T.reads.internal = 0, 0
@@ -247,7 +282,7 @@ function P.measure(name, fn, opts)
 	collectgarbage("restart")
 	local r = { pself = P.pself, pincl = P.pincl, palloc = P.palloc, name = name, ok = ok, err = (not ok) and tostring(err) or nil, ms = (t1 - t0) * 1000,
 		kb = kb1 - kb0, calls = copy(P.calls), api = copy(P.api), sites = SITES and copy(P.sites) or nil, newObjects = frameCount() - frames0,
-		questie = T.reads and (T.reads.public + T.reads.internal) or 0, onUpdates = onUpdates(), group = opts.group }
+		questie = T.reads and (T.reads.public + T.reads.internal) or 0, group = opts.group }
 	P.results[#P.results + 1] = r
 	return r
 end
@@ -328,6 +363,7 @@ function P.session()
 	P.measure("Login: load files + build every frame", function()
 		ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
 	end, { group = "boot" })
+	P.ns = ns
 	local F = ns.F
 	P.measure("Warm-up after login (pre-draws the closed window)", function()
 		WOW.Advance(1.05)
@@ -451,34 +487,18 @@ function P.session()
 		ns.SetDrawer(true)
 		WOW.Advance(0.5)
 	end, { group = "use" })
-	P.measure("Hover the XP bar 1 s", function()
-		local xp = F.xpf
-		local hit
-		for _, f in ipairs(WOW.frames) do
-			if f._scripts and f._scripts.OnEnter and f._parent and (f._parent == xp or f == xp) then
-				hit = f
-				break
-			end
-		end
-		if hit then
-			WOW.cursorX = 300
-			WOW.RunScript(hit, "OnEnter")
-			WOW.Advance(1)
-			WOW.RunScript(hit, "OnLeave")
-		end
-	end, { group = "use" })
 	P.measure("Relayout once (the panel re-placed, as Swap's open and Back)", function()
-		ns.Layout.SetSwap(ns.SwapView())
 		ns.Relayout()
+		ns.Redraw()
 	end, { group = "use" })
 	P.measure("Relayout 10 times (10 frames)", function()
 		for _ = 1, 10 do
-			ns.Layout.SetSwap(ns.SwapView())
 			ns.Relayout()
+			ns.Redraw()
 			WOW.NextFrame()
 		end
 	end, { group = "use" })
-	P.measure("Hover the XP bar 1 s (XPTips owner)", function()
+	P.measure("Hover the XP bar 1 s", function()
 		local hit
 		for _, f in ipairs(WOW.frames) do
 			local fn = f._scripts and f._scripts.OnEnter
@@ -565,7 +585,6 @@ function P.session()
 		ns.Hide()
 		WOW.NextFrame()
 	end, { group = "open" })
-	P.ns = ns
 	P.frames = #WOW.frames
 	-- the event surface: every event any add-on frame registered
 	local evs = {}
@@ -614,10 +633,11 @@ function P.mapSession()
 	end
 	P.measure("Map: login", function()
 		ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
-	end, { group = "map" })
+	end, { group = "boot" })
+	P.ns = ns
 	P.measure("Map: warm-up after login", function()
 		WOW.Advance(1.05)
-	end, { group = "map", settle = false })
+	end, { group = "boot", settle = false })
 	P.measure("Map: open the window (the map docks: 2 deliveries)", opens, { group = "map" })
 	P.measure("Map: idle 1 s, map docked", function()
 		WOW.Advance(1)
@@ -628,8 +648,8 @@ function P.mapSession()
 		w.deliver()
 	end, { group = "map" })
 	P.measure("Map: relayout once (the panel re-placed, as Swap's open and Back)", function()
-		ns.Layout.SetSwap(ns.SwapView())
 		ns.Relayout()
+		ns.Redraw()
 		WOW.NextFrame()
 	end, { group = "map" })
 	P.measure("Map: close the window", function()
@@ -684,6 +704,8 @@ function P.run()
 	else
 		P.session()
 	end
+	WOW.Advance(1.1)
+	seeLast()
 	local out = { mode = MODE, results = P.results, questCount = P.questCount, frames = P.frames, events = P.events,
 		kinds = P.kinds }
 	if MODE == "sample" then

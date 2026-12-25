@@ -1,19 +1,8 @@
--- Clean Quest Log: the saved sizes of the quest list (Settings > Quest list > Spacing; round 66, 23 Dec 2026,
--- docs/decisions/settings.md), account-wide, in units: the zone headings' words, their height and the room between zones; the
--- quests' words, the room between them, over the first and under the last, and how far in they start. What they make of the
--- list's boxes: Core/Layout/ListSize.lua. Three sets of them are the settings' Compact, Standard and Roomy.
+-- Clean Quest Log: the quest list's sizes together (Settings > Quest list > Size and spacing; round 66, 23 Dec 2026,
+-- docs/decisions/settings.md), in units: the zone headings' words, their height and the room between zones; the quests' words, the room
+-- between them, over the first and under the last, and how far in they start. What they make of the list's boxes:
+-- Core/Layout/ListSize.lua.
 local _, ns = ...
-
-local function size(min, max, default)
-	return { min = min, max = max, step = 1, default = default, redraw = "ApplyListSize" }
-end
-
-ns.AddSettings({}, {
-	headText = size(10, 16, 12), headHeight = size(-4, 10, 0), zoneGap = size(0, 16, 0),
-	questText = size(10, 15, 12), listGap = size(0, 10, 0), questPad = size(0, 16, 9), questIndent = size(0, 20, 0),
-})
-ns.ListGap = ns.Getter("listGap")
-ns.SetListGap = ns.Setter("listGap")
 
 ----------------------------------------
 -- Compact, Standard, Roomy
@@ -24,13 +13,22 @@ ns.LIST_SIZES = {
 	roomy = { headText = 14, headHeight = 4, zoneGap = 5, questText = 13, listGap = 4, questPad = 12, questIndent = 6 },
 }
 
--- Every size in use, by its field; `simple`: the headings are bare names, a row each (Core/Layout/ListSize.lua).
+----------------------------------------
+-- The sizes in use
+----------------------------------------
+-- By field; `simple`: the headings are bare names, a row each (Core/Layout/ListSize.lua).
 function ns.ListSize()
-	local s = { simple = ns.Tex("heads", "look") == "line" }
+	local s = { simple = ns.Setting("texHeads") == "line" }
 	for field in pairs(ns.LIST_SIZES.standard) do
 		s[field] = ns.Setting(field)
 	end
 	return s
+end
+
+-- How high a zone heading is drawn at `more` (headHeight: how much more than it comes with).
+function ns.HeadingHeight(more)
+	local L = ns.Layout
+	return math.floor((L.zone.simple and ns.Px(L.simple.h) or L.zone.base) + more + 0.5)
 end
 
 -- The set that is saved, or nil: sizes of the player's own.

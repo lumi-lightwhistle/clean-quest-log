@@ -1,6 +1,6 @@
 -- Clean Quest Log: the clicked line's light on the page (the user's picks, 22 Dec 2026, docs/decisions/map-light.md): behind a
 -- link's name (PageLinks.lua) or a goal's row (PageGoals.lua), for as long as its place is lit on the map, and fading
--- with it (UI/Frame/MapGo.lua).
+-- with it (UI/Map/MapGo.lua).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -22,7 +22,7 @@ end
 local function line(p)
 	local B = F.pageBlocks
 	for _, btn in ipairs({ B.metaBtn, B.giverBtn }) do
-		if btn.kind == p.who then
+		if btn:IsShown() and btn.kind == p.who then
 			return nil, btn.box, L.meta.lamp.round
 		end
 	end

@@ -21,8 +21,7 @@ local function screen(ns, of)
 	function GetPhysicalScreenSize()
 		return 2560, 768 * X / (of * ns.Layout.k * ns.frame:GetEffectiveScale())
 	end
-	ns.F.chainBar.key = nil
-	ns.PageKit.PlaceBar()
+	WOW.Say("DISPLAY_SIZE_CHANGED")
 end
 
 local function px(ns, r, of)
@@ -159,6 +158,12 @@ T.test("the header's bar: a piece a step, yours longer; it grows with the chain,
 	T.eq(b.bar.n, 6)
 	T.eq(piece(ns, 7), nil, "the long chain's other pieces gone")
 end)
+-- your own step green on the bar before it is handed in
+T.catches("local c = i < cur and", "local c = i <= cur and")
+-- the steps to come lighter in the header than down the open chain
+T.catches("i == shown and C.chainEmpty or BLACK", "C.chainEmpty")
+-- a short chain's bar as wide as a long one's
+T.catches("local one = math.min", "local one = math.max")
 
 T.test("the header's steps on another screen: every one and every gap as long as the next, in whole pixels", function()
 	local ns = open({ sel = 3509 })
@@ -187,6 +192,10 @@ T.test("the header's steps on another screen: every one and every gap as long as
 		end
 	end
 end)
+-- steps a part of a screen pixel long: no two drawn alike
+T.catches("\tone = px * math.max(1, math.floor(one / px + 0.01))\n", "")
+-- a groove on the window's pixels, not the screen's: smeared
+T.catches("return math.floor((v + at) / px + 0.5) * px - at", "return math.floor(v / px + 0.5) * px")
 
 T.test("what comes next: its name at the bar's right end, cut to its room; two at once; after the last step, that", function()
 	local ns = open()
@@ -231,6 +240,8 @@ T.test("what comes next: its name at the bar's right end, cut to its room; two a
 	T.eq(plain(b.name), "The Eastern Plagues +1", "two at once")
 	rows[#rows] = nil
 end)
+-- a long next quest's name runs over the bar's most
+T.catches("b.name:GetStringWidth() / L.k > room", "false")
 
 T.test("the header over the step's own map; a map with no pictures: the stone alone", function()
 	local w = T.FakeMap()
@@ -400,6 +411,10 @@ T.test("a clicked step stands on the page: its title and level, whether it's don
 	T.ok(F.abandon:IsShown() and F.track:IsShown() and F.share:IsShown())
 	T.eq(plain(F.chainBar.word), "Step 3 of 6")
 end)
+-- a battleground's step says it is a dungeon
+T.catches("KINDS[pic and pic.k or ", "KINDS[")
+-- your quest's buttons under another step
+T.catches("b:SetShown(not step)", "b:Show()")
 
 T.test("what lets a step go: the button, Back, a right-click, itself again, the panel shut, the Rewards view, another quest", function()
 	local ns = open()
@@ -438,7 +453,7 @@ T.test("what lets a step go: the button, Back, a right-click, itself again, the 
 	pick()
 	ns.SelectQuest(3509)
 	T.eq(F.pageStep, nil, "another quest")
-	T.eq(ns.S.pick, nil)
+	T.eq(ns.S.panel.pick, nil)
 	-- from the list: the page opens on the step
 	ns.SelectQuest(6184)
 	F.swapBack:Click()
@@ -450,6 +465,8 @@ T.test("what lets a step go: the button, Back, a right-click, itself again, the 
 	T.eq(ns.SwapView(), "page")
 	T.eq(F.pageBlocks.title:GetText(), ns.SelectedChain().rows[4].title)
 end)
+-- Back from a step leaves the quest's page too
+T.catches("swapOpen or ns.LeaveStep() ", "swapOpen ")
 
 T.test("a step's people: who gives it and who takes it are links to them on the map; the step and the chain stay", function()
 	local w = T.FakeMap()
@@ -468,18 +485,20 @@ T.test("a step's people: who gives it and who takes it are links to them on the 
 	T.ok(B.giverBtn:IsShown(), "Given by")
 	B.giverBtn:Click()
 	T.eq(ns.MapLight.go and ns.MapLight.go.p.who, "from")
-	T.eq(ns.S.mapZ, r.start.zoneID)
-	T.eq(ns.S.pick, at, "the step stays")
+	T.eq(ns.S.panel.mapZ, r.start.zoneID)
+	T.eq(ns.S.panel.pick, at, "the step stays")
 	T.ok(ns.DrawerIsOpen(), "the chain too")
 	T.eq(F.pageStep, r.id)
 	if B.metaBtn:IsShown() and ns.ZoneMap(r["end"].zoneID) then
 		B.metaBtn:Click()
 		T.eq(ns.MapLight.go and ns.MapLight.go.p.who, "to")
-		T.eq(ns.S.mapZ, r["end"].zoneID)
+		T.eq(ns.S.panel.mapZ, r["end"].zoneID)
 	end
 	F.chainRows[3]:Click()
 	T.eq(B.giverBtn:IsShown(), false, "your quest's page says who takes it")
 end)
+-- a step's person lets the step go
+T.catches("not mine and S.panel.pick or nil", "nil")
 
 T.test("a step's rewards: its XP and items; a choice, or \"One or more\" when the database can't tell; names that come late", function()
 	local items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } }
@@ -498,9 +517,10 @@ T.test("a step's rewards: its XP and items; a choice, or \"One or more\" when th
 		c.cb()
 	end
 	WOW.itemCallbacks = {}
+	WOW.NextFrame()
 	T.eq(F.pageEntry.choices[2].name, nil, "loaded, its name still to come")
 	WOW.items[5002] = { name = "Late Blade", quality = 2, icon = 133346, cached = true }
-	WOW.Fire("GET_ITEM_INFO_RECEIVED", 5002, true)
+	WOW.Say("GET_ITEM_INFO_RECEIVED", 5002, true)
 	T.eq(F.pageEntry.choices[2].name, "Late Blade", "the page again on the event")
 	T.eq(F.rwPin.B.caps[1]:GetText(), "One or more of 2", "no \"1 of 2\" when it may be more")
 	ns.Snapshot.Details.cache[6187] = { id = 6187, final = true, rewards = { { itemID = 1, name = "A" } },
@@ -524,3 +544,5 @@ T.test("a step's words fade in fast, a new quest's slower; opening at the page's
 	ns.SelectQuest(3509)
 	T.near(F.pageFade.alpha._calls.SetDuration[1], L.chainStep.quest, 1e-9, "a new quest")
 end)
+-- a step fades in as slowly as a new quest
+T.catches('fade == "step" and L.chainStep.fade or nil', "")

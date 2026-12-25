@@ -10,7 +10,7 @@ rest now of the add-on". Stills in the chat, seven icons and five paths: "Use B,
 - **The book:** the game's newer painting of its quest log book (atlas `questlog-up-c60`), 94 px wide in the ring, its corners just clear of
   it, on a black disc (`F.bookBack`: the painting has no ground, the older one had). Turned down: our own icon made round, the book with
   our "!", two painted by Codex, the ribbon alone. The add-on list keeps our own icon.
-- **The path** (`UI/Frame/MapPath.lua`, `L.mm.path`, art `PathCut`, `PathArrow`): no red, no arrow fills. A pointed groove after each step, as
+- **The path** (`UI/Map/MapPath.lua`, `L.mm.path`, art `PathCut`, `PathArrow`): no red, no arrow fills. A pointed groove after each step, as
   the one between the two headers; the place shown lit from its foot, its name gold; a step under the pointer lit a little, white; a soft
   arrow where a step has a menu, up while it is open, on the names' middle. World alone is the place shown, so it is lit. Turned down: the
   arrows in quieter colours, one box as All / Ready's, a box a step, words alone.

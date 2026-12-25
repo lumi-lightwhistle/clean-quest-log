@@ -33,6 +33,7 @@ local MAKE = {
 		local h = CreateFrame("Frame", nil, parent)
 		h:EnableMouse(true)
 		h:SetScript("OnLeave", GameTooltip_Hide)
+		h:SetScript("OnHide", ns.ShutTip)
 		ns.LevelNew(h)
 		return h
 	end,
@@ -98,6 +99,7 @@ function K.Hit(p, x, y, w, h, tip)
 	ns.Place(f, p.parent, x, y, w, h)
 	f.tip = tip
 	f:SetScript("OnEnter", hitEnter) -- set each time: a pooled hit may have had another
+	ns.Retip(f)
 	return f
 end
 
@@ -107,7 +109,7 @@ function K.ItemColour(it)
 	if c then
 		return c
 	end
-	local qc = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
+	local qc = q and ITEM_QUALITY_COLORS[q]
 	return qc and { qc.r, qc.g, qc.b } or C.trayText
 end
 
@@ -120,18 +122,11 @@ function K.Reward(p, it, x, y, s, dim)
 	b.count:SetText((it.count or 1) > 1 and tostring(it.count) or "")
 	b:SetScript("OnClick", ns.ItemClick)
 	ns.Place(b, p.parent, x, y, s, s)
+	ns.Retip(b)
 	return b
 end
 
 function K.ItemName(it)
-	if it.name then
-		return it.name
-	end
-	local get = rawget(_G, "GetItemInfo") or (C_Item and C_Item.GetItemInfo)
-	local ok, name = false, nil
-	if type(get) == "function" and it.itemID then
-		ok, name = pcall(get, it.itemID)
-	end
-	return ok and name or "?"
+	return it.name or "?" -- until it comes (Core/Items.lua)
 end
 

@@ -62,7 +62,7 @@ local function draw(s, r, y, deep, last)
 	s.shown = deep >= M.least
 	if s.shown then
 		s.x, s.top, s.dim = L.here.card.pad, -y, 1
-		local k = ns.Tex("heads", "strong") / 100
+		local k = ns.Setting("texHeadsStrong") / 100
 		if cut then
 			A.map(s, { k = cut.k, pieces = Logic.CutMap(cut.files, cut.x, cut.y + cut.h, cut.w, deep / cut.k) }, w, true, k, 1)
 		else
@@ -87,12 +87,19 @@ local function new(on)
 end
 
 -- Card c's: each heading's down to the next one or to the card's foot. Your zone's `n` rows, their `tops` and their `foot`, all
--- `y0` under the card frame's top. Only when the rows were laid out anew (K.Hold), not as the list scrolls.
+-- `y0` under the card frame's top. Only when one of these is another.
 function K.PlaceMaps(c, rows, n, tops, y0, foot)
-	if c.tops == tops and c.k == L.k then
+	local key = { L.k, y0, foot, tostring(ns.HeadPictures()), ns.Setting("texHeadsStrong") }
+	for i = 1, n do
+		if rows[i].kind == "zone" then
+			key[#key + 1] = ("%s %s %s %s"):format(rows[i].zone, tops[i], tostring(ns.HeadPlace(rows[i].zone)), ns.OpenStrong(rows[i].zone))
+		end
+	end
+	key = table.concat(key, "|") -- (a list laid out anew at every letter of a search)
+	if c.key == key then
 		return
 	end
-	c.tops, c.k = tops, L.k
+	c.key = nil
 	local M, used, to = L.headMap, 0, foot
 	for i = n, 1, -1 do
 		if rows[i].kind == "zone" then
@@ -105,6 +112,20 @@ function K.PlaceMaps(c, rows, n, tops, y0, foot)
 	end
 	for i = used + 1, #c.down do
 		draw(c.down[i])
+	end
+	c.key = key
+end
+
+-- What the card has of heading row's picture, in as much of the pointer's light as the heading.
+function K.LightCard(row)
+	local m, r = row.map, row.data
+	if m and m.cut and r and r.here then
+		for _, s in ipairs(downs) do
+			if s.shown and not s.still and s.r.zone == r.zone and (s.hot or 0) ~= (m.hot or 0) then
+				s.hot = m.hot
+				A.tint(s)
+			end
+		end
 	end
 end
 
@@ -119,12 +140,7 @@ function K.LightMap(row, v)
 	if m.cut then
 		A.tint(m)
 		A.lines(m)
-		for _, s in ipairs(downs) do
-			if s.shown and s.r == m.r then
-				s.hot = v
-				A.tint(s)
-			end
-		end
+		K.LightCard(row)
 	end
 end
 

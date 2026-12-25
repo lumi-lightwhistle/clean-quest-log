@@ -1,8 +1,8 @@
 -- Clean Quest Log: your zone first (rounds 41 and 47; the user's picks of 21-22 Dec 2026, decisions/zone-first.md): the
 -- player's place as the game names it (never the docked map's), your zone's block on its card, held at the list's top
 -- while the rest scrolls under it or scrolling with it, and the list drawn again at once as you cross into another zone
--- with the window open. The order itself: Logic.HereOrder and Logic.Rows (ListRules.lua); the setting: ns.ZoneFirst
--- (Settings/Settings.lua); how the card, the tag and the pin look: HereArt.lua.
+-- with the window open. The order itself: Logic.HereOrder and Logic.Rows (ListRules.lua); the setting: zoneFirst
+-- (Settings/Rows.lua); how the card, the tag and the pin look: HereArt.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -17,15 +17,9 @@ local U = ns.U
 ----------------------------------------
 local ZONE = 3 -- Enum.UIMapType.Zone
 
-local function read(name)
-	local f = rawget(_G, name)
-	local v = f and f()
-	return type(v) == "string" and v or ""
-end
-
 -- The zone-level map's name (a town's or a cave's map climbs to its zone), as Clean Quest Tracker's TrackerZones.lua.
 local function mapZone()
-	local id = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+	local id = C_Map.GetBestMapForUnit("player")
 	for _ = 1, 8 do
 		local info = id and C_Map.GetMapInfo(id)
 		if not info then
@@ -45,13 +39,13 @@ end
 -- loading screen, too).
 local place
 function ns.HereNames()
-	place = place or { read("GetSubZoneText"), read("GetRealZoneText"), mapZone(), read("GetZoneText") }
+	place = place or { GetSubZoneText(), GetRealZoneText(), mapZone(), GetZoneText() }
 	return place
 end
 
 -- Logic.Rows' `here` while the setting is on (nil: the log's own order). With no heading there, the zone is named.
 function ns.Here()
-	if not ns.ZoneFirst() then
+	if not ns.Setting("zoneFirst") then
 		return nil
 	end
 	local names = ns.HereNames()
@@ -59,7 +53,7 @@ function ns.Here()
 	return { names = names, empty = empty }
 end
 
--- The pinned headings and the named zone as one string: the list moves only when that changes.
+-- The pinned headings and the named zone as one string (the setting off: always the same): the list moves only when that changes.
 local function placeKey()
 	local here = ns.Here()
 	if not (here and ns.M) then
@@ -76,19 +70,21 @@ local function placeKey()
 	return table.concat(key, "/") .. "|" .. (here.empty or "")
 end
 
--- Crossing into another zone or sub-zone with the window open: drawn again at once, no motion, the quest you picked
--- kept in view. Shut, the next opening reads the place afresh.
-local lastKey
+local drawn -- the place the list was last drawn for
+function K.NoteHere()
+	drawn = placeKey()
+end
+
+-- Whether the list shows another place than you are in now.
+function ns.ListElsewhere()
+	return placeKey() ~= drawn
+end
+
+-- Crossing into another zone or sub-zone: read afresh, and who shows it draws (App/Lifecycle.lua). Shut, the next opening does.
 local function moved()
 	place = nil
-	if not (ns.frame and ns.frame:IsShown() and ns.M) then
-		lastKey = nil
-		return
-	end
-	local key = placeKey()
-	if key ~= lastKey then
-		lastKey = key
-		ns.RenderList(true)
+	if ns.Snapshot.Shown() then
+		ns.DataChanged("place")
 	end
 end
 for _, ev in ipairs({ "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "PLAYER_ENTERING_WORLD" }) do
@@ -119,11 +115,6 @@ local function build()
 	p.area.raise = 0
 	p.area:SetFrameLevel(p:GetFrameLevel())
 	p.rows = {}
-	ns.Paint(function()
-		for _, row in ipairs(p.rows) do
-			row.memo = nil
-		end
-	end)
 	p:Hide()
 	F.listHeld = p
 	return p
@@ -152,11 +143,6 @@ function K.Hold(rows, held)
 		K.held, K.heldH, K.scroll = held, K.blockH, scroll
 		K.tops, K.foot = Logic.RowTops(scroll, L.zone, rowH, H.below, 0, 0)
 	end
-end
-
--- How much of the list's top the held zone takes (units; 0: none is held): Edit mode's outlines keep clear of it.
-function ns.HeldH()
-	return K.heldH or 0
 end
 
 -- The card `pos` units scrolled (ListPane's placeRows): a scrolling block's, on a frame of its own under the scroll area.
@@ -199,11 +185,12 @@ function K.DrawHeld()
 	local top = inset()
 	local key = table.concat({ K.heldH, L.list.w, L.list.h, top }, "/")
 	if p.key ~= key then
-		p.key = key
+		p.key = nil
 		p:SetSize(U(L.list.w), U(top + K.heldH))
 		ns.Place(p.area, p, 0, 0, L.list.w, top + K.heldH)
 		K.CutArt(p.bg, 0, top + K.heldH)
 		K.PlaceHereCard(p.card, top + K.heldH)
+		p.key = key
 	end
 	K.PlaceMaps(p.card, ns.rows, n, K.heldTops, top, K.heldH)
 	local rows, rowW = ns.rows or {}, L.row.wScroll
@@ -212,7 +199,6 @@ function K.DrawHeld()
 		if i <= n then
 			if not row then
 				row = K.MakeRow(p.area)
-				K.SizeRow(row)
 				p.rows[i] = row
 			end
 			row.idx, row.data = i, rows[i]
@@ -237,7 +223,7 @@ end
 -- Lit (on): the pin gold; off: the map's untracked pin, dimmed; bright again under the pointer. Painted when that changed, or
 -- the look did (`fresh`).
 local function paintSwitch(b, fresh)
-	local on = ns.ZoneFirst()
+	local on = ns.Setting("zoneFirst")
 	if A.PaintSquare(b, on, fresh) then
 		K.PinArt(b.pin, on)
 		A.PaintIcon(b, b.pin)
@@ -245,7 +231,7 @@ local function paintSwitch(b, fresh)
 end
 
 local function switchTip(b)
-	ns.Tip(b, "Show my current zone first", { { key = "Now", value = ns.ZoneFirst() and "On" or "Off" } })
+	ns.Tip(b, "Show my current zone first", { { key = "Now", value = ns.Setting("zoneFirst") and "On" or "Off" } })
 end
 
 -- Hung on the sort button's left, once; it stays while the search is open (round 60, the user's pick "8").
@@ -255,9 +241,9 @@ function ns.BuildHereSwitch()
 	b:SetPoint("RIGHT", F.sortButton, "LEFT", -U(L.listHead.foldGap), 0)
 	A.Square(b)
 	b.pin = ns.HerePin(b, L.here.btn.pin)
-	A.Hover(b, paintSwitch, switchTip)
+	ns.Press(b, paintSwitch, switchTip)
 	b:SetScript("OnClick", function(self)
-		ns.SetZoneFirst(not ns.ZoneFirst())
+		ns.KeepSettings({ zoneFirst = not ns.Setting("zoneFirst") })
 		paintSwitch(self)
 		if GameTooltip:IsOwned(self) then
 			switchTip(self)

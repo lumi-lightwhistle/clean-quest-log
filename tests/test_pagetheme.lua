@@ -144,6 +144,10 @@ T.test("the buttons: eight, of the theme in use, which their note names; kept wi
 	T.ok(not P.back:IsShown() and not P.save:IsShown() and P.note:IsShown())
 	T.eq(#ns.errors, 0)
 end)
+-- Save colours stays with nothing to save
+T.catches("ns.LookUnsaved() or changed and save.said or false", "changed")
+-- a theme with your changes has no mark
+T.catches("SetShown(ns.LookChanged(key) and not b.on", "Hide(")
 
 T.test("Theme: another one asks first while there are colours that aren't saved: cancel, save them, or let them go", function()
 	local ns = open()
@@ -191,6 +195,11 @@ T.test("Theme: another one asks first while there are colours that aren't saved:
 	T.ok(not ns.Opt.ThemeAsked() and ns.Look() == "classic" and ns.LookUnsaved(), "shut unanswered: as Cancel")
 	T.eq(#ns.errors, 0)
 end)
+-- Cancel tries the theme that lay under the button
+T.catches("ns.TryLook() -- the log no longer shows the one asked about\n\t\t\tK.Still()\n",
+	"ns.TryLook() -- the log no longer shows the one asked about\n")
+-- another theme takes unsaved colours without asking
+T.catches("key == ns.Look() or not ns.LookUnsaved()", "true")
 
 T.test("the question covers all of the settings, names and foot too, and goes with a click beside it", function()
 	local ns = open()
@@ -245,6 +254,10 @@ T.test("Quest names: the list beside it; four looks, six kinds in each, the leve
 	T.eq(P.box.leaves[1].hint:GetText(), "Save colours keeps these for the Game classic theme.")
 	T.eq(#ns.errors, 0)
 end)
+-- another part changed in a theme drops the first
+T.catches("Logic.LookWith(tweaks(ns.Look()), part, v)", "{ [part] = v }")
+-- all four looks of the quest names drawn as the one in use
+T.catches('Logic.LookWith(ns.LookChanges(), not b.on and "names" or nil, c[1]', "ns.LookChanges(")
 
 T.test("Choose colours: one kind at a time, its number and its name each ten colours and the theme's own; that kind lit in the list; back", function()
 	local ns = open({ openMaps = false, openPics = false })
@@ -350,6 +363,10 @@ T.test("the wheel turned and cancelled is no change: Undo takes back the one bef
 	ColorPickerFrame = nil
 	T.eq(#ns.errors, 0)
 end)
+-- the wheel's Cancel is a change of its own
+T.catches(" or a ~= nil and b ~= nil and Logic.SameLook(a, b)", "")
+-- a run back where it began loses the change before it
+T.catches("last = was -- a run back", "last = nil -- a run back")
 
 T.test("a quest clicked in the list picks its kind there, from the looks too, and opens nothing; on another page it opens as ever", function()
 	local ns = open()
@@ -380,6 +397,8 @@ T.test("a quest clicked in the list picks its kind there, from the looks too, an
 	T.eq(ns.SwapView() .. " " .. ns.S.sel, "page " .. id)
 	T.eq(#ns.errors, 0)
 end)
+-- a quest clicked to pick its kind opens too
+T.catches("show(ns.QuestKind(q))\n\treturn true", "show(ns.QuestKind(q))\n\treturn false")
 
 ----------------------------------------
 -- Chain steps
@@ -426,3 +445,5 @@ T.test("Chain steps without Questie: faint, says why, takes no click", function(
 	T.ok(covered, "something over them takes it")
 	T.eq(#ns.errors, 0)
 end)
+-- the steps take clicks without Questie
+T.catches("cover:SetShown(not ok)\n\t\ttiles.mark", "cover:Hide()\n\t\ttiles.mark")

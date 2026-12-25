@@ -52,9 +52,8 @@ follows another (to begin with: the user's own settings, `settings.md`, 24 Dec):
 - Its colour is the look's light, its shade black; checked against the approved pictures in all ten looks. Its settings: `settings.md`.
 
 ## Built
-- Rules, pure: `Core/TextureRules.lua` (what each part may wear, its saved keys in `Logic.TEX_FIELDS`, the colours in each
-  look), `UI/List/HeadRules.lua` (a heading's slice of a map). Sizes: `Core/Layout/Textures.lua`, from the page's pixels.
-  Saved account-wide, `Settings/Textures.lua`; read with `ns.Tex(part, what)`, set with `ns.SetTex`.
+- Rules, pure: `Core/TextureRules.lua` (what each part may wear, the colours in each look), `UI/List/HeadRules.lua` (a heading's
+  slice of a map). Sizes: `Core/Layout/Textures.lua`, from the page's pixels. Saved account-wide; read with `ns.Tex(part, what)`.
 - Drawn: the panels `UI/Frame/SurfaceArt.lua`, the two bars `BarArt.lua`, the headings
   `UI/List/HeadMap.lua`, the choice box `UI/Page/PageSlots.lua`. Their settings: `UI/Options/PageList.lua`.
 - The stones, the Collections shadow and the book are the game's own files (`tools/art-src/tile_*.png`,

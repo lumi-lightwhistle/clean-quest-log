@@ -30,19 +30,9 @@ local function grad(t, dir, a, b)
 	ns.Gradient(t, dir, a[1], a[2], a[3], a[4], b[1], b[2], b[3], b[4])
 end
 
--- One screen pixel in layout units at the bar; L.xpf.unit without the screen's size.
-function ns.XPPixel()
-	local ok, _, ph = pcall(GetPhysicalScreenSize)
-	local uh = UIParent:GetHeight() * UIParent:GetEffectiveScale()
-	if ok and ph and ph > 0 and uh > 0 then
-		return uh / (L.k * ns.frame:GetEffectiveScale() * ph)
-	end
-	return L.xpf.unit
-end
-
 -- Places a region by fill-box units (x from the channel's left end, y down from its top).
 local function inFill(region, x, y, w, h)
-	local P = L.xpf.fill
+	local P = L.foot
 	ns.Place(region, ns.frame, P.x + x, P.y + y, w, h)
 	region:Show()
 end
@@ -59,26 +49,26 @@ end
 
 -- Places the channel, the dividers (hairlines), the text and the hit frame. The bar fills the footer section:
 -- the window's seam above and lip below are its frame (the user, 14 Dec 2026). The dividers are whole screen pixels
--- (ns.XPPixel), as the game draws them, L.xpf.step apart (a twentieth of the bar with the quest list shown; narrower
+-- (ns.Pixel), as the game draws them, L.xpf.step apart (a twentieth of the bar with the quest list shown; narrower
 -- with it hidden, the same step: fewer, none within a pixel of the end; round 40, 21 Dec 2026).
 local function place(Y, px)
-	local f, P, X = ns.frame, L.xpf.fill, L.xpf
-	local bw = P.bw
+	local f, P, X = ns.frame, L.foot, L.xpf
+	local bw = P.w
 	Y.bw, Y.px = bw, px
 	-- The window's border draws over the footer (ns.ApplyLevels), so the channel runs `tuck` under it each side
 	local k = X.tuck
-	ns.Place(Y.channel, f, P.x - k, P.y, bw + 2 * k, P.f)
-	local step = X.step or bw / X.segs
+	ns.Place(Y.channel, f, P.x - k, P.y, bw + 2 * k, P.h)
+	local step = X.step
 	for i, line in ipairs(Y.lines) do
 		local x, on = P.x + step * i, step * i <= bw - px
-		ns.Place(line[1], f, x - px / 2, P.y, px, P.f)
-		ns.Place(line[2], f, x + px / 2, P.y, px, P.f)
+		ns.Place(line[1], f, x - px / 2, P.y, px, P.h)
+		ns.Place(line[2], f, x + px / 2, P.y, px, P.h)
 		line[1]:SetShown(on)
 		line[2]:SetShown(on)
 	end
 	Y.text:ClearAllPoints()
-	Y.text:SetPoint("CENTER", f, "TOPLEFT", U(P.x + bw / 2), -U(P.y + P.f / 2))
-	ns.Place(Y.hit, f, P.x, P.y - 3, bw, P.f + 6)
+	Y.text:SetPoint("CENTER", f, "TOPLEFT", U(P.x + bw / 2), -U(P.y + P.h / 2))
+	ns.Place(Y.hit, f, P.x, P.y - 3, bw, P.h + 6)
 end
 
 -- The fill's layers on root, bottom up: channel, earned, ready, the join (the ready part fading in over the earned),
@@ -148,7 +138,6 @@ local function buildHit(Y, top)
 			ns.XPTipHiHide()
 		end,
 	})
-	hit:SetScript("OnHide", ns.XPTipHiHide) -- the window shut under the pointer: no leave to hide our parts
 	return hit, ready
 end
 
@@ -170,7 +159,7 @@ function ns.BuildXPF()
 	ns.LevelNew(top)
 	ns.LevelNew(hit)
 	ns.LevelNew(ready)
-	place(Y, ns.XPPixel())
+	place(Y, ns.Pixel())
 	-- The dividers and text over the footer seam and the frame's lip (L+22, as ns.ApplyLevels).
 	ns.SetTreeLevel(top, f:GetFrameLevel() + 22)
 end
@@ -188,21 +177,21 @@ local CENTRE = { white = C.white, max = C.xpfMax }
 -- Everything a draw reads that can change: the player, the ready quests, the fill box, the pixel, the scale, the hover (the rest of L.xpf, the colours and textures are fixed at load).
 local function drawKey(M, P, px)
 	local p = M.player
-	return table.concat({ p.level, p.xp, p.max, tostring(p.atMax), M.readyXP, M.readyN, P.x, P.y, P.f, P.bw, px, L.k,
-		tostring(F.xpf.hover) }, ":")
+	return table.concat({ p.level, p.xp, p.max, tostring(p.atMax), M.readyXP, M.readyN, P.x, P.y, P.w, P.h, px, L.k,
+		tostring(F.xpf.hover or false) }, ":")
 end
 
 function ns.RenderXPF()
 	local M = ns.M
 	local Y = F.xpf
-	local P, X = L.xpf.fill, L.xpf
+	local P, X = L.foot, L.xpf
 	Y.hit.spansMoved = true -- the hover picks its part again (ns.XPHover), drawn or not
-	local px = ns.XPPixel()
+	local px = ns.Pixel()
 	local key = drawKey(M, P, px)
 	if key == Y.drawn then
 		return
 	end
-	Y.drawn = key
+	Y.drawn = nil
 	place(Y, px)
 	local bw = Y.bw
 	local o = Logic.XPBar(M.player, M.readyXP, M.readyN, bw, px, X.feather * px)
@@ -228,19 +217,19 @@ function ns.RenderXPF()
 		local ce = j and j.x1 or o.c
 		if ce > 0 then
 			local x, w = out(0, ce)
-			inFill(Y.earned, x, 0, w, P.f)
+			inFill(Y.earned, x, 0, w, P.h)
 		end
 		if o.r - o.c > 0 then
 			local r0 = j and j.x1 or o.c
 			Y.readyW = o.r - o.c
 			Y.ready:SetVertexColor(c[1], c[2], c[3], 1)
 			local x, w = out(r0, o.r - r0)
-			inFill(Y.ready, x, 0, w, P.f)
-			inFill(Y.readyHit, o.c, 0, o.r - o.c, P.f)
+			inFill(Y.ready, x, 0, w, P.h)
+			inFill(Y.readyHit, o.c, 0, o.r - o.c, P.h)
 		end
 		if j then
 			grad(Y.join, "HORIZONTAL", { c[1], c[2], c[3], 0 }, { c[1], c[2], c[3], 1 })
-			inFill(Y.join, j.x0, 0, j.x1 - j.x0, P.f)
+			inFill(Y.join, j.x0, 0, j.x1 - j.x0, P.h)
 		end
 		local e = math.max(o.c, o.r)
 		if e > 0 then
@@ -250,7 +239,7 @@ function ns.RenderXPF()
 		end
 	else
 		ns.XPStone(Y.stone, bw + 2 * k)
-		inFill(Y.stone, -k, 0, bw + 2 * k, P.f)
+		inFill(Y.stone, -k, 0, bw + 2 * k, P.h)
 	end
 	local s = {}
 	for i, part in ipairs(Logic.XPCentre(M.player, o)) do
@@ -258,13 +247,14 @@ function ns.RenderXPF()
 	end
 	Y.text:SetText(table.concat(s))
 	showText(Y)
+	Y.drawn = key
 end
 
 ----------------------------------------
 -- The entry point
 ----------------------------------------
 function ns.RenderXP()
-	if not ns.M or not ns.XPShow() then -- the XP bar off: its footer is hidden (UI/Frame/Relayout.lua)
+	if not ns.M or not ns.Setting("xpShow") then -- the XP bar off: its footer is hidden (UI/Frame/Relayout.lua)
 		return
 	end
 	if not F.xpf then

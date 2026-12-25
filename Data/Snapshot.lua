@@ -1,5 +1,5 @@
--- Clean Quest Log: quest log -> plain tables (zones, quests, ready, XP, tags, goals), the watchdog's signature and the
--- membership report. Keeping it current: Data/SnapshotLive.lua; details cache: Data/Details.lua.
+-- Clean Quest Log: quest log -> plain tables (zones, quests, ready, XP, tags, goals), and the membership report. Keeping it current:
+-- Data/SnapshotLive.lua; details cache: Data/Details.lua.
 local _, ns = ...
 local Logic = ns.Logic
 
@@ -15,7 +15,7 @@ function S.WithSelected(id, fn)
 	if ns.InCombat() then
 		return false
 	end
-	local prev = C_QuestLog.GetSelectedQuest and C_QuestLog.GetSelectedQuest() or 0
+	local prev = C_QuestLog.GetSelectedQuest() or 0
 	S.selecting = true -- not a request to show a quest (App/Redirect.lua)
 	if prev ~= id then
 		C_QuestLog.SetSelectedQuest(id)
@@ -28,20 +28,22 @@ function S.WithSelected(id, fn)
 	return ok
 end
 
--- A quest's XP: the game's (it reads without selecting the quest, docs/agents/quirks.md), else Questie's.
-local function readXP(id)
-	local xp = public(GetQuestLogRewardXP and GetQuestLogRewardXP(id))
+-- A quest's XP: the game's (it reads without selecting the quest, docs/agents/quirks/quests.md), else Questie's. was: the quest as read last;
+-- its XP stays in a fight, where Questie leaves out what your buffs add.
+local function readXP(id, was)
+	local xp = public(GetQuestLogRewardXP(id))
 	if type(xp) == "number" and xp > 0 then
 		return xp
 	end
-	return ns.Questie.QuestXP(id)
+	return was and ns.InCombat() and was.xp or ns.Questie.QuestXP(id)
 end
 
 local TAG_WORD = { [81] = "Dungeon", [41] = "PvP", [62] = "Raid", [88] = "Raid", [89] = "Raid" }
 
-local function readTag(id)
-	if not (C_QuestLog.GetQuestTagInfo) then
-		return nil, false
+-- was: the quest as read last; what it is tagged never changes.
+local function readTag(id, was)
+	if was and was.tagID then
+		return was.tag, was.elite, was.tagID
 	end
 	local ok, info = pcall(C_QuestLog.GetQuestTagInfo, id)
 	if not ok or type(info) ~= "table" then
@@ -60,7 +62,7 @@ local function readTag(id)
 end
 
 local function readGoals(id)
-	local list = C_QuestLog.GetQuestObjectives and C_QuestLog.GetQuestObjectives(id)
+	local list = C_QuestLog.GetQuestObjectives(id)
 	if type(list) ~= "table" or #list == 0 then
 		return nil
 	end
@@ -74,27 +76,41 @@ local function readGoals(id)
 end
 
 local function isReady(id)
-	if C_QuestLog.IsComplete and C_QuestLog.IsComplete(id) then
-		return true
-	end
-	if C_QuestLog.ReadyForTurnIn and C_QuestLog.ReadyForTurnIn(id) then
-		return true
-	end
-	return false
+	return (C_QuestLog.IsComplete(id) or C_QuestLog.ReadyForTurnIn(id)) and true or false
 end
 
 local function player()
 	local level = public(UnitLevel("player")) or 1
 	local xp = public(UnitXP("player")) or 0
 	local max = public(UnitXPMax("player")) or 0
-	local cap = GetMaxPlayerLevel and GetMaxPlayerLevel()
-	return { level = level, xp = xp, max = max, atMax = (cap and level >= cap) or max == 0 }
+	return { level = level, xp = xp, max = max, atMax = level >= GetMaxPlayerLevel() or max == 0 }
 end
 S.Player = player -- an XP tick's one read (Data/SnapshotLive.lua)
 
+-- Whether two plain values, tables too, are the same; but: whatever they have by that key.
+local function same(a, b, but)
+	if a == b then
+		return true
+	elseif type(a) ~= "table" or type(b) ~= "table" then
+		return false
+	end
+	for k, v in pairs(a) do
+		if k ~= but and not same(v, b[k]) then
+			return false
+		end
+	end
+	for k in pairs(b) do
+		if a[k] == nil and k ~= but then
+			return false
+		end
+	end
+	return true
+end
+S.Same = same
+
 -- A quest's level: the one the game's own log prints (difficultyLevel, Blizzard's Camelot QuestUtilsOverrides), else
 -- level. Every quest here scales with the player, and now and then a read gives another level (95924: one 58 among
--- 60s, docs/agents/quirks.md), so while the player's level stays a quest keeps the level the model has (held): a flip
+-- 60s, docs/agents/quirks/quests.md), so while the player's level stays a quest keeps the level the model has (held): a flip
 -- neither redraws the window nor changes its label. Every read counts for SETTLE s after the player's level changes
 -- (login too: the server rescales then), and on a show's rebuild (S.Refresh: it draws everything anyway).
 S.SETTLE = 5
@@ -116,35 +132,46 @@ local function counts(info, seen)
 		and not seen[id]
 end
 
--- The model: { quests (log order), byId, zones, byZone, count, gameCount, max, readyN, readyXP, player }; fresh:
--- every quest's level read anew (readLevel).
+-- Log entry info's quest, in zone. was: as read last, its own table when it still is the same; held: its level kept.
+local function readQuest(info, zone, was, held)
+	local id = info.questID
+	local tag, elite, tagID = readTag(id, was)
+	local q = {
+		id = id, title = info.title or C_QuestLog.GetTitleForQuestID(id) or ("Quest " .. id),
+		level = readLevel(info, held and was and was.level), zone = zone,
+		ready = isReady(id), failed = C_QuestLog.IsFailed(id) and true or nil,
+		xp = readXP(id, was), tag = tag, elite = elite, tagID = tagID,
+		goals = readGoals(id),
+		tracked = C_QuestLog.GetQuestWatchType(id) ~= nil,
+	}
+	return was and same(was, q) and was or q
+end
+
+-- The model: { quests (log order), byId, zones, byZone, count, max, readyN, readyXP, player, log }; log: by the log's own entries, a
+-- header's name, a quest's table, or false (not one of ours). fresh: every quest's level read anew
+-- (readLevel). A quest that is as ns.M has it keeps its table while your level stays, so whoever remembers something by a quest's table
+-- still has it; nobody changes one.
 function S.Build(fresh)
-	local M = { quests = {}, byId = {}, zones = {}, byZone = {}, readyN = 0, readyXP = 0, player = player() }
+	local M = { quests = {}, byId = {}, zones = {}, byZone = {}, readyN = 0, readyXP = 0, player = player(), log = {} }
 	local old, now = ns.M, GetTime()
 	local kept = old and old.player.level == M.player.level
+	local known = kept and old.byId or {}
 	M.player.since = kept and old.player.since or now -- when the player's level was first seen
-	local held = not fresh and kept and now - M.player.since >= S.SETTLE and old.byId or {} -- levels kept
-	local n, gameCount = C_QuestLog.GetNumQuestLogEntries()
-	M.gameCount = gameCount
+	local held = not fresh and kept and now - M.player.since >= S.SETTLE -- its levels kept
 	local zone = "Miscellaneous"
+	local n = C_QuestLog.GetNumQuestLogEntries()
 	for i = 1, n or 0 do
 		local info = C_QuestLog.GetInfo(i)
+		M.log[i] = false
 		if info then
 			if info.isHeader then
 				zone = info.title or zone
+				M.log[i] = zone
 			elseif counts(info, M.byId) then
-				local id = info.questID
-				local tag, elite, tagID = readTag(id)
-				local q = {
-					id = id, title = info.title or C_QuestLog.GetTitleForQuestID(id) or ("Quest " .. id),
-					level = readLevel(info, held[id] and held[id].level), zone = zone, logIndex = info.questLogIndex or i,
-					ready = isReady(id), failed = C_QuestLog.IsFailed and C_QuestLog.IsFailed(id) and true or nil,
-					xp = readXP(id), tag = tag, elite = elite, tagID = tagID,
-					goals = readGoals(id),
-					tracked = C_QuestLog.GetQuestWatchType and C_QuestLog.GetQuestWatchType(id) ~= nil or false,
-				}
+				local q = readQuest(info, zone, known[info.questID], held)
+				M.log[i] = q
 				M.quests[#M.quests + 1] = q
-				M.byId[id] = q
+				M.byId[q.id] = q
 				if not M.byZone[zone] then
 					M.byZone[zone] = {}
 					M.zones[#M.zones + 1] = zone
@@ -159,49 +186,25 @@ function S.Build(fresh)
 		end
 	end
 	M.count = #M.quests
-	M.max = (C_QuestLog.GetMaxNumQuestsCanAccept and C_QuestLog.GetMaxNumQuestsCanAccept()) or rawget(_G, "MAX_QUESTS") or 25
+	M.max = C_QuestLog.GetMaxNumQuestsCanAccept()
 	return M
 end
 
--- What the watchdog (every 5 s, App/Lifecycle.lua) compares: quest IDs, completion, every objective's count, then the
--- player's level, XP and max. S.Signature reads it from the game; S.SignatureOf(M) (Data/SnapshotLive.lua) makes the
--- same string from a model (a count the game hides reads 0 in both, as in the model). One parts table is reused; entries past this call's count
--- are cleared.
-local sigParts, sigCount, sigSeen = {}, 0, {}
-function S.Signature()
-	local parts, k = sigParts, 0
-	wipe(sigSeen)
-	local n = C_QuestLog.GetNumQuestLogEntries()
-	for i = 1, n or 0 do
-		local info = C_QuestLog.GetInfo(i)
-		if info and counts(info, sigSeen) then
-			local id = info.questID
-			sigSeen[id] = true
-			local p = { id, isReady(id) and 1 or 0 }
-			local list = C_QuestLog.GetQuestObjectives and C_QuestLog.GetQuestObjectives(id)
-			for _, o in ipairs(type(list) == "table" and list or {}) do
-				p[#p + 1] = tostring(public(o.numFulfilled) or 0)
-			end
-			k = k + 1
-			parts[k] = table.concat(p, ":")
-			if k > sigCount then
-				sigCount = k
-			end
-		end
+-- Whether the log's entry i is as model M has it; 0: what is of no entry.
+function S.Holds(M, i)
+	if i == 0 then
+		local pl = player()
+		return #M.log == (C_QuestLog.GetNumQuestLogEntries() or 0) and M.max == C_QuestLog.GetMaxNumQuestsCanAccept()
+			and pl.level == M.player.level and pl.xp == M.player.xp and pl.max == M.player.max
 	end
-	local pl = player()
-	k = k + 1
-	parts[k] = pl.level .. "/" .. pl.xp .. "/" .. pl.max
-	if k > sigCount then
-		sigCount = k
+	local info, was = C_QuestLog.GetInfo(i), M.log[i]
+	if not info or info.isHeader then
+		return (info and info.title or false) == was
+	elseif not was or was.id ~= info.questID then
+		return not was and not counts(info, M.byId)
 	end
-	for i = k + 1, sigCount do
-		parts[i] = nil
-	end
-	sigCount = k
-	return table.concat(parts, ",")
+	return readQuest(info, was.zone, was, GetTime() - M.player.since >= S.SETTLE) == was
 end
-
 
 ----------------------------------------
 -- The membership report for /cql check <questID>
@@ -214,7 +217,7 @@ function S.Report(id)
 	lines[#lines + 1] = ("snapshot quests %d, game count %s, log entries %d, ready %d, ready XP %s"):format(
 		M.count, tostring(gameCount), n or 0, M.readyN, Logic.Fmt(M.readyXP))
 	if id then
-		local direct = public(GetQuestLogRewardXP and GetQuestLogRewardXP(id))
+		local direct = public(GetQuestLogRewardXP(id))
 		local selected
 		S.WithSelected(id, function()
 			selected = public(GetQuestLogRewardXP(id))
@@ -234,8 +237,8 @@ function S.Report(id)
 			lines[#lines + 1] = ("quest %d is not among the log's entries (a collapsed header may hide it)"):format(id)
 		end
 		lines[#lines + 1] = ("quest %d: found by snapshot %s, IsOnQuest %s, log index %s, ready %s"):format(
-			id, tostring(q ~= nil), tostring(C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(id)),
-			tostring(C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(id)), tostring(isReady(id)))
+			id, tostring(q ~= nil), tostring(C_QuestLog.IsOnQuest(id)),
+			tostring(C_QuestLog.GetLogIndexForQuestID(id)), tostring(isReady(id)))
 		lines[#lines + 1] = ("quest %d XP: GetQuestLogRewardXP(id) %s, with it selected %s, Questie %s"):format(
 			id, tostring(direct), ns.InCombat() and "(combat)" or tostring(selected), tostring(ns.Questie.QuestXP(id)))
 		if q then

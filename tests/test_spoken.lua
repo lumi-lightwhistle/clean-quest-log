@@ -84,7 +84,7 @@ local function open(sel, opts)
 	T.FakeQuestie()
 	local log = opts ~= false and fakeSpoken(opts) or nil
 	local ns = T.Load({ cdb = { selected = sel or 6184 } })
-	ns.Show()
+	T.ShowPage(ns)
 	return ns, log
 end
 
@@ -112,6 +112,8 @@ T.test("Spoken with audio: Play at the mock's box, the title 22.4 narrower, boun
 	T.ok(log.states and log.states > 0, "its state drawn")
 	T.eq(b:GetFrameLevel(), ns.F.pageContent:GetFrameLevel() + 1, "a level above the page text's frame")
 end)
+-- the title runs under the Read aloud button
+T.catches(" - L.play.size - L.play.gap", "")
 
 T.test("no audio for this quest: hidden, the title full width", function()
 	local ns = open(6184, { silent = { [6184] = true } })

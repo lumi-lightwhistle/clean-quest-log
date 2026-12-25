@@ -21,7 +21,7 @@ local U = ns.U
 -- button (B.metaBtn) over the name and icon, its `line` under the name, its `icon` in the room the spaces after the name
 -- keep for it. Under the pointer the name turns
 -- C.turninHot, its underline full, the icon lit (`lit`, its copy added on top), and the person lights up on the docked
--- map, or shows on the small one (ns.MapLight.Peek, UI/Frame/MapLight.lua); with neither, the tooltip says the NPC, where
+-- map, or shows on the small one (ns.MapLight.Peek, UI/Map/MapLight.lua); with neither, the tooltip says the NPC, where
 -- (zone and coordinates) and what a click does. A click takes the map there (ns.PickTurnin); while they are lit on it
 -- the name keeps a light behind it (PageLamp.lua). L.meta: the icon `icon` square, at least `gap` clear each side, on the
 -- capitals' middle, its lit copy at `lit`; the underline `line` thick, `under` below the baseline, at `a` (1 when hot).
@@ -39,10 +39,9 @@ function K.LinkText(raw, hot)
 end
 
 local function tint(btn, hot)
-	if not btn.kind then
-		return -- taken off the page (hideLink): nothing of it shows
+	if btn:IsShown() then -- (gone from the page: its string has other words by now)
+		btn.fs:SetText(K.LinkText(btn.raw, hot))
 	end
-	btn.fs:SetText(K.LinkText(btn.raw, hot))
 	local c = hot and C.turninHot or C.turnin
 	btn.line:SetColorTexture(c[1], c[2], c[3], hot and 1 or L.meta.a)
 	btn.lit:SetShown(hot)
@@ -96,9 +95,10 @@ end
 local function makeLink(content, path, verb)
 	local btn = CreateFrame("Button", nil, content)
 	btn.verb = verb
-	btn.line = content:CreateTexture(nil, "OVERLAY")
-	btn.icon = content:CreateTexture(nil, "OVERLAY")
+	btn.line = K.Fixed(content:CreateTexture(nil, "OVERLAY"))
+	btn.icon = K.Fixed(content:CreateTexture(nil, "OVERLAY"))
 	btn.lit = content:CreateTexture(nil, "OVERLAY", nil, 1)
+	btn.lit:Hide()
 	btn.lit:SetBlendMode("ADD")
 	btn.lit:SetAlpha(L.meta.lit)
 	for _, t in ipairs({ btn.icon, btn.lit }) do
@@ -108,7 +108,7 @@ local function makeLink(content, path, verb)
 	btn:SetScript("OnEnter", enter)
 	btn:SetScript("OnLeave", leave)
 	btn:SetScript("OnHide", function(self)
-		if self.over and self.kind then -- (taken off by a draw of the page: K.EndLinks)
+		if self.over then
 			leave(self)
 		end
 	end)
@@ -120,30 +120,15 @@ local function makeLink(content, path, verb)
 		end
 	end)
 	ns.ArmRightBack(btn) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
-	return btn
+	return K.Fixed(btn)
 end
 
-local function hideLink(btn)
-	btn.line:Hide()
-	btn.icon:Hide()
-	btn.lit:Hide()
-	btn.kind = nil
-	btn:Hide()
-end
-
-function K.HideLinks(B)
-	hideLink(B.metaBtn)
-	hideLink(B.giverBtn)
-	B.turnin:Hide()
-end
-
--- The page drawn: the link the pointer was on, still there, drawn afresh with its place on the map; else left. A clicked
+-- The page drawn: the link the pointer is on says who it is now, and where on the map; or it is left, moved from under it. A clicked
 -- line's light in its new place (PageLamp.lua).
 function K.EndLinks(B)
 	for _, btn in ipairs({ B.metaBtn, B.giverBtn }) do
 		if btn.over then
-			local on = btn.kind and btn:IsMouseOver()
-			local settle = on and enter or leave
+			local settle = btn:IsMouseOver() and enter or leave
 			settle(btn)
 		end
 	end
@@ -151,14 +136,13 @@ function K.EndLinks(B)
 end
 
 function K.BuildTurnin(B, content)
-	local questie = C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Questie")
+	local questie = C_AddOns.IsAddOnLoaded("Questie")
 	B.metaIconPath = questie and K.MAP_ICON or (ns.MEDIA .. "ChainLink")
 	B.metaBtn = makeLink(content, B.metaIconPath, "Turn in to")
 	B.metaLine, B.metaIcon, B.metaLit = B.metaBtn.line, B.metaBtn.icon, B.metaBtn.lit
-	B.turnin = K.Para(content, P.body, C.ink)
-	B.giver = K.Para(content, P.body, C.ink)
+	B.turnin = K.Fixed(K.Para(content, P.body, C.ink))
+	B.giver = K.Fixed(K.Para(content, P.body, C.ink))
 	B.giverBtn = makeLink(content, B.metaIconPath, "Given by")
-	K.HideLinks(B)
 	ns.LinkNames(F.page, function() -- the title, into chat: your quest's, or the chain step's in its place
 		return B.title:IsMouseOver() and (F.pageStep or not ns.ExampleQuest() and ns.S.sel) or nil
 	end)
@@ -185,19 +169,19 @@ local function placeLink(ctx, btn, t, name, at, room)
 	btn.line:ClearAllPoints()
 	btn.line:SetPoint("TOPLEFT", ctx.content, "TOPLEFT", U(at.x), -U(base + M.under))
 	btn.line:SetSize(U(nw), U(M.line))
-	btn.line:Show()
 	for _, tex in ipairs({ btn.icon, btn.lit }) do -- in the middle of its room, on the capitals' middle
 		tex:ClearAllPoints()
 		tex:SetPoint("CENTER", ctx.content, "TOPLEFT", U(at.x + nw + room / 2), -U(base - DF.cap * spec.size / 2))
 	end
-	btn.icon:Show()
 	local N = M.lamp -- where a click lights it
 	btn.box = { x = at.x - N.side, y = base - DF.cap * spec.size / 2 - N.h / 2, w = nw + room + N.side, h = N.h }
 	btn:ClearAllPoints()
 	btn:SetPoint("TOPLEFT", ctx.content, "TOPLEFT", U(at.x), -U(at.y))
 	btn:SetSize(U(nw + room), U(spec.lh))
-	btn:Show()
-	tint(btn, false)
+	K.Show(btn.line)
+	K.Show(btn.icon)
+	K.Show(btn)
+	tint(btn, btn.over == true)
 end
 
 -- The objective holding the turn-in (ctx.turnin) in `fs` at `top`, with the drop cap when it is free; its height. A
@@ -214,9 +198,6 @@ function K.PlaceTurninPara(ctx, fs, top)
 	elseif ctx.capFree then
 		ctx.capFree = false
 		h, at = K.PlaceDropCap(P.body, x0, top, W, nil, link)
-		if h then
-			fs:Hide()
-		end
 	end
 	if not h then
 		h, at = K.PlaceLinkPara(fs, P.body, x0, top + over, W, link)

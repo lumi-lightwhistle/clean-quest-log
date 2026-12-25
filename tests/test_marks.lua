@@ -1,5 +1,5 @@
 -- marks (MM4; the user, 14 Dec: one choice, the simplest to understand): the quest areas on Blizzard's docked map
--- (UI/Frame/MapMarks.lua) of the quest whose page is open; the list marks nothing. The setting (db.mapAreas) saved and
+-- (UI/Map/MapMarks.lua) of the quest whose page is open; the list marks nothing. The setting (db.mapAreas) saved and
 -- validated, the old fields cleared, "bz" without Questie; its choice and the Zoom note on the settings window's Map
 -- page (greyed without Questie); Questie: a glow per open spawn point in the shown zone (capped); Blizzard: the game's
 -- area (our QuestPOIFrame), only where the game has a POI; Both; never doubled: Questie's own glow, the game's
@@ -86,7 +86,7 @@ local function fakeMap()
 end
 
 -- The window shown with 92069 selected, Blizzard's map docked; its page open (the pick's marks show only with it,
--- UI/Frame/MapMarks.lua) unless list: the list, as the window opens. before(): run once the fake Questie and map are
+-- UI/Map/MapMarks.lua) unless list: the list, as the window opens. before(): run once the fake Questie and map are
 -- made, before the add-on loads; its result is returned third.
 local function dockOpen(db, onMap, list, before)
 	T.MockLog()
@@ -161,12 +161,15 @@ T.test("the setting: one choice, validated, unset until picked; the old fields c
 	ns = T.Load({ db = { mapAreas = "blob" } })
 	T.eq(CleanQuestLogDB.mapAreas, nil, "an unknown value dropped")
 	T.eq(ns.MapAreas(), "questie", "Questie's glow by default with Questie")
-	ns.SetMapAreas("bz")
-	T.eq(CleanQuestLogDB.mapAreas, "bz", "the pick saved")
-	ns.SetMapAreas("questie")
-	T.eq(CleanQuestLogDB.mapAreas, "questie", "saved as picked, the default too")
-	ns.SetMapAreas("glow")
-	T.eq(CleanQuestLogDB.mapAreas, "questie", "an unknown value: the default")
+	-- what the map's icons were picked to be, once they were: one choice, saved once
+	SetCVar = function() end
+	ns.SaveMapChoice("bz")
+	T.eq(ns.MapAreas(), "bz")
+	ns = T.Load({ db = { mapAreas = "both", mapChoice = "bz" } })
+	T.eq(ns.MapAreas(), "bz", "over an older pick of the areas alone")
+	T.eq(CleanQuestLogDB.mapAreas, nil, "which goes")
+	ns.ResetSettings()
+	T.eq(ns.MapAreas(), "bz", "an answer, no setting: Reset to defaults leaves the areas with the icons")
 	-- no Questie: always the game's, the saved choice kept for its return
 	Questie = nil
 	T.MockLog()
@@ -177,22 +180,12 @@ T.test("the setting: one choice, validated, unset until picked; the old fields c
 	T.eq(ns.MapAreas(), "both", "back with Questie")
 end)
 
-T.test("quest areas with Questie / Blizzard / Both, redrawn at once", function()
-	local ns = dockOpen(nil, { 92069 })
-	T.eq(shown(ns), "glow 4", "the pick's glow")
-	ns.SetMapAreas("bz")
-	T.eq(shown(ns), "area 92069", "the game's area")
-	ns.SetMapAreas("both")
-	T.eq(shown(ns), "area 92069; glow 4")
-	Questie = nil
-	ns.RenderMarks()
-	T.eq(shown(ns), "area 92069", "without Questie: the game's, whatever is picked")
-	T.eq(ns.lastError, nil)
-end)
-
 ----------------------------------------
 -- The game's area
 ----------------------------------------
+-- an older pick of the areas speaks over the map icons'
+T.catches('ns.MapChoice() or ns.Setting("mapAreas")', 'ns.Setting("mapAreas")')
+
 T.test("blob: our QuestPOIFrame at the quest's map draws the open quest, Blizzard's textures and alphas", function()
 	local ns, w = dockOpen({ mapAreas = "bz" }, { 92069, 6805 })
 	local host, child = ns.MapMarks.host, w.ScrollContainer.Child
@@ -247,6 +240,9 @@ T.test("the list: no row under the pointer lights anything on the map it shows, 
 		T.ok(seen > 3, "fixture: quests of that zone in the list")
 	end
 end)
+-- a list row under the pointer lights its quest on the map
+T.catches("hovered, hoverKey, row.glowKey, row.waits = row, key(r), key(r), nil\n",
+	"hovered, hoverKey, row.glowKey, row.waits = row, key(r), key(r), nil\n\tif r and r.q then ns.S.sel = r.q.id ns.S.swapOpen = true ns.F.mapCtx = ns.MapContext() end\n")
 
 T.test("the map locked in combat (a secure frame hung on it by someone): the dock moves nothing; the marks still follow", function()
 	local ns, w = dockOpen(nil, { 92069 })
@@ -263,6 +259,8 @@ T.test("the map locked in combat (a secure frame hung on it by someone): the doc
 	T.ok(ns.MapMarks.host:IsShown(), "and back")
 	WOW.LeaveCombat()
 end)
+-- a locked map's marks stop following it
+T.catches("\tns.MapMarks.Sync(F.mapCtx) -- our marks:", "\tlocal _ = locked or ns.MapMarks.Sync(F.mapCtx) -- our marks:")
 
 ----------------------------------------
 -- The three choices
@@ -275,9 +273,13 @@ T.test("each choice: Questie glow, Blizzard area, Both", function()
 	T.near(g[1].y, 50 / 100 * CH, 0.01)
 	T.eq(g[1].size, ns.Layout.mm.marks.glow)
 	T.eq(g[1].alpha, 0.7, "faint (the user's pick, 16 Dec 2026: 70%)")
-	ns.SetMapAreas("bz")
+	local function pick(choice) -- as App/MapChoice.lua does, without the icons
+		ns.SaveMapChoice(choice)
+		ns.RenderMarks()
+	end
+	pick("bz")
 	T.eq(shown(ns), "area 92069", "Blizzard: the area only")
-	ns.SetMapAreas("both")
+	pick("both")
 	T.eq(shown(ns), "area 92069; glow 4", "Both")
 	local gf = ns.MapMarks.glows[1]:GetParent()
 	T.ok(gf:GetFrameLevel() > blob(ns):GetFrameLevel(), "the glows over the area")
@@ -349,38 +351,28 @@ T.test("Questie's own glow: none of ours while its \"Map Icons Glow\" is on (it 
 	T.eq(ns.Questie.GlowsQuest(6805), false, "no Questie")
 	T.eq(ns.Questie.Loaded(), false)
 end)
+-- our glow on top of Questie's always-glow
+T.catches('id ~= nil and prof ~= nil and rawget(prof, "alwaysGlowMap") and true or ', "")
 
-T.test("the game's super-tracked quest: no area of ours for it (either API form, redrawn on change); none present", function()
+T.test("the game's super-tracked quest: no area of ours for it, redrawn on change", function()
 	local ns = dockOpen({ mapAreas = "both" }, { 92069, 6805 })
-	T.eq(shown(ns), "area 92069; glow 4", "no super-tracking API: drawn")
-	C_SuperTrack = { GetSuperTrackedQuestID = function()
-		return 92069
-	end }
+	T.eq(shown(ns), "area 92069; glow 4", "none: drawn")
+	WOW.focused = 92069
 	WOW.NextFrame()
 	T.eq(shown(ns), "glow 4", "the game draws the pick's area itself: ours skipped")
-	C_SuperTrack.GetSuperTrackedQuestID = function()
-		return 6805
-	end
+	WOW.focused = 6805
 	WOW.NextFrame()
 	T.eq(shown(ns), "area 92069; glow 4", "the tick saw the change: another quest's")
-	C_SuperTrack = nil
-	GetSuperTrackedQuestID = function()
-		return 92069
-	end
-	WOW.NextFrame()
-	T.eq(shown(ns), "glow 4", "the old global form")
-	GetSuperTrackedQuestID = function()
-		return 0
-	end
-	WOW.NextFrame()
-	T.eq(shown(ns), "area 92069; glow 4", "0: none")
-	GetSuperTrackedQuestID = function()
+	WOW.focused = 92069
+	C_SuperTrack.GetSuperTrackedQuestID = function()
 		error("not here")
 	end
 	ns.RenderMarks()
 	T.eq(shown(ns), "area 92069; glow 4", "an error: none")
 	T.eq(ns.lastError, nil)
 end)
+-- the marks read the list's kept focus, a change unseen till the event
+T.catches("st = ns.SuperTracked", "st = ns.FocusedQuest")
 
 T.test("no Questie: the game's areas whatever is saved, never a glow; nothing of Questie's at all: nothing; no error", function()
 	-- Questie itself not loaded, its database alone: "bz" whatever is saved (the docked map isn't driven to the quest's
@@ -399,7 +391,7 @@ T.test("no Questie: the game's areas whatever is saved, never a glow; nothing of
 	T.eq(ns.MapAreas(), "bz", "bz whatever is saved")
 	T.eq(#shownGlows(ns), 0, "no glow")
 	-- nothing of Questie's at all: nothing drawn, no error
-	QuestieLoader, LibQuestieDB = nil, nil
+	QuestieLoader, GetLibQuestieDB, LibQuestieDB = nil, nil, nil
 	T.MockLog()
 	w = fakeMap()
 	WOW.questsOnMap[AZ_UI] = { 92069, 6805 }
@@ -437,9 +429,11 @@ T.test("another zone browsed: ours hidden; back on the quest's zone: redrawn; re
 	WOW.NextFrame()
 	T.eq(ns2.MapMarks.host, nil, "not docked: nothing made")
 end)
+-- our marks drawn on whatever map the game shows
+T.catches("(id and id == ctx.ui)", "id")
 
 ----------------------------------------
--- A quest opened: its places lit once (ns.LightQuest, UI/Frame/MapGo.lua; one look for every ping, 23 Dec 2026)
+-- A quest opened: its places lit once (ns.LightQuest, UI/Map/MapGo.lua; one look for every ping, 23 Dec 2026)
 ----------------------------------------
 -- Questie's pins on the docked map (read only): { name, id, Type, x, y[, extra] }, read through QuestieMap.questIdFrames.
 local function questiePins(list)
@@ -513,6 +507,8 @@ T.test("Swap's Back: the glow leaves the map; the page: back", function()
 	T.eq(ns.SwapView(), "page")
 	T.eq(shown(ns), "glow 4", "the page again: the pick's glow back")
 end)
+-- the pick's glow stays after Swap's Back
+T.catches('ns.SwapView() ~= "list" and ctx and ctx.sel or nil', "ctx and ctx.sel")
 
 T.test("Swap: a list click that opens the page rings its places on the map as bright as it was; the line under the pointer waits", function()
 	local ns, w = dockOpen(nil, { 92069 }, true)
@@ -541,6 +537,12 @@ T.test("Swap: a list click that opens the page rings its places on the map as br
 	T.eq(Li.dark:IsShown(), true, "and the map dark for it")
 	WOW.cursorX, WOW.cursorY = nil, nil
 end)
+-- the map darkens when the list opens a quest
+T.catches("bright = bright or false", "bright = false")
+-- a list click that opens the page rings nothing
+T.catches("\t\tns.LightQuest(id, true)\n", "")
+-- a page opened under a still pointer lights that line
+T.catches("x == G.cx and y == G.cy", "false")
 
 T.test("where the game shows its own pin for the quest: one ring round that, not its goals' places as well (Fix 1)", function()
 	local ns, w = dockOpen(nil, { 92069 })
@@ -580,13 +582,19 @@ T.test("where the game shows its own pin for the quest: one ring round that, not
 	T.eq(Li.lit, nil, "a done goal's places left out")
 	ns.QuestPlaces = places
 end)
+-- an opened quest's goals ringed where the game shows its own pin
+T.catches("x and y and { { x * 100, y * 100 } } or ", "")
+-- the game's own pin and its goals' places both
+T.catches("i = 1, pin and 0 or ", "i = 1, ")
+-- an opened quest's done goals ringed too
+T.catches("and not o.done and ns", "and ns")
 
 T.test("a tracker click with the window shut: Esc before the map shows drops it; a late map lights nothing", function()
 	local ns, w = dockOpen(nil, {})
 	local Li = ns.MapLight
 	ns.Hide()
 	T.eq(CleanQuestLog.OpenQuest(92069), true, "a tracker's click opens the window")
-	T.ok(ns.MapDock.opening, "the game's map on its way")
+	T.eq(ns.MapDock.Stands(), "opening", "the game's map on its way")
 	T.eq(Li.go and Li.go.sel, 92069)
 	ns.Hide() -- Esc before the map shows
 	T.eq(Li.go, nil, "shut while the map opened: dropped")
@@ -602,7 +610,7 @@ T.test("a tracker click with the window shut: Esc before the map shows drops it;
 	CleanQuestLog.OpenQuest(92069)
 	w.queue = {} -- the game's open never came
 	WOW.Advance(ns.Layout.mm.light.wait + 0.2)
-	T.ok(ns.MapDock.broken, "the slot's note")
+	T.eq(ns.MapDock.Stands(), "broken", "the slot's note")
 	ns.MapDock.Redock()
 	w.deliver()
 	w.deliver()
@@ -610,6 +618,10 @@ T.test("a tracker click with the window shut: Esc before the map shows drops it;
 	T.ok(ns.MapDock.Docked(), "docked at last")
 	T.eq(Li.go or Li.lit, nil, "too late: nothing")
 end)
+-- a light outlives a close before the map showed
+T.catches("ns.MapMarks.Clear(true) -- and a tracker click's light waiting on a map", "-- (kept: a map")
+-- a quest's places light up whenever the map docks, however late
+T.catches("now - G.at > A.wait or ", "")
 
 T.test("ready to hand in: whom to hand it in to; nothing of it on the map: nothing, then or later; a pick or shut: gone", function()
 	local ns, w = dockOpen(nil, {})
@@ -637,9 +649,11 @@ T.test("ready to hand in: whom to hand it in to; nothing of it on the map: nothi
 	ns.Hide()
 	T.eq(Li.go, nil, "shut: dropped")
 end)
+-- a ready quest opened: its goals, not whom to hand it in to
+T.catches('q.ready and id == ns.S.sel and asked("end")', "nil")
 
 ----------------------------------------
--- Other quests dimmed (UI/Frame/MapDim.lua; the user's picks, 17 Dec 2026: "Dim others, other quests at 35%, while a
+-- Other quests dimmed (UI/Map/MapDim.lua; the user's picks, 17 Dec 2026: "Dim others, other quests at 35%, while a
 -- quest is open"; the one exception to "Questie is read-only": its map icons' frame alpha)
 ----------------------------------------
 -- Questie 12's world-map icons placed on the docked map, as its HereBeDragons layer lists them: { name, quest id,
@@ -691,11 +705,9 @@ local function dimOpen(list, opts)
 	return ns, d.by, d.placed, w
 end
 
--- The docked map's next walk: MapDim walks every 6 docked ticks.
+-- The docked map's next walk: MapDim walks every 0.1 s.
 local function walks(n)
-	for _ = 1, 6 * (n or 1) do
-		WOW.NextFrame()
-	end
+	WOW.Advance(0.15 * (n or 1))
 end
 
 -- Every icon's frame alpha, by name, rounded.
@@ -735,6 +747,8 @@ T.test("dim others: while a quest's page is open, other quests' Questie icons at
 	ns.Hide()
 	T.same(alphas(by), { QF1 = 1, QF2 = 1, QF3 = 1, QF4 = 1, QF5 = 0.5, QF6 = 1, QF7 = 1 }, "the window shut: restored")
 end)
+-- other quests stay dimmed after Swap's Back
+T.catches("MapDim.Sync(child and ", "MapDim.Sync(child and ctx and ctx.")
 
 T.test("dim others: Questie's redraws and reused icons are set again on the next walk; a lifted icon back on the map keeps its own alpha", function()
 	local ns, by, placed, w = dimOpen(DIM_ICONS)
@@ -787,6 +801,10 @@ T.test("dim others: Questie's redraws and reused icons are set again on the next
 	WOW.NextFrame()
 	T.same(alphas(by).QF3, 0.5, "Questie's own redraw left as it is")
 end)
+-- Questie's redraw of an icon left at its own alpha
+T.catches("rec and rec.data == d", "rec")
+-- another map's icons dimmed a walk later (a flash at full)
+T.catches("on or map ~= MD.map ", "on ")
 
 T.test("dim others: the open quest out of Questie's focus fade (its FadeIn), faded back on restore; others it faded stay at 30%", function()
 	-- Questie's focus on another quest (its "follow super tracking"): every log quest but that one faded
@@ -814,22 +832,26 @@ T.test("dim others: the open quest out of Questie's focus fade (its FadeIn), fad
 	WOW.NextFrame()
 	T.eq(by.QF1.fadeOuts, 1, "no FadeOut of ours: Questie no longer fades it")
 end)
+-- a quest Questie's focus faded dimmed again (35% of its 30%)
+T.catches("base * min(1, k / lvl)", "base * k")
+-- Back fades the open quest's icons Questie no longer fades
+T.catches("and q.FadeIcons and", "and")
 
 T.test("dim others' setting: on by default, its switch under Map; off restores every icon at once, on dims again; greyed when Questie can't be dimmed", function()
 	local ns, by = dimOpen(DIM_ICONS)
 	walks()
-	T.eq(ns.DimOthers(), true, "on by default")
+	T.eq(ns.Setting("dimOthers"), true, "on by default")
 	T.same(alphas(by).QF3, 0.35)
 	local r = T.Setting(ns, "Dim other quests")
 	T.ok(not r.cover:IsShown(), "Questie 12: the switch usable")
 	r:Click()
-	T.eq(ns.DimOthers(), false, "off")
+	T.eq(ns.Setting("dimOthers"), false, "off")
 	T.eq(ns.db.dimOthers, false, "saved (account-wide)")
 	T.same(alphas(by), { QF1 = 1, QF2 = 1, QF3 = 1, QF4 = 1, QF5 = 1, QF6 = 1, QF7 = 1 }, "off: every icon restored at once")
 	walks(2)
 	T.same(alphas(by).QF3, 1, "off: none dimmed later")
 	r:Click()
-	T.eq(ns.DimOthers(), true, "on again")
+	T.eq(ns.Setting("dimOthers"), true, "on again")
 	T.same(alphas(by).QF3, 0.35, "on: dimmed at once")
 	ns.Hide()
 	-- a saved off loads off
@@ -837,7 +859,7 @@ T.test("dim others' setting: on by default, its switch under Map; off restores e
 		return dimIcons(DIM_ICONS)
 	end)
 	walks()
-	T.eq(ns2.DimOthers(), false)
+	T.eq(ns2.Setting("dimOthers"), false)
 	T.same(alphas(d2.by).QF3, 1, "saved off: nothing dimmed")
 	ns2.Hide()
 	-- another Questie major: greyed, with what it needs on hover
@@ -846,6 +868,8 @@ T.test("dim others' setting: on by default, its switch under Map; off restores e
 	T.ok(r.cover:IsShown() and r:GetAlpha() < 1, "Questie 13: greyed")
 	T.eq(r:GetParent().note:GetText(), "Needs Questie 12", "under its name: what it needs")
 end)
+-- the setting off leaves other quests dimmed
+T.catches('or not ns.Setting("dimOthers") ', "")
 
 T.test("dim others fails safe: another Questie major, its pieces gone or an error: nothing dimmed, all restored", function()
 	local ns, by = dimOpen(DIM_ICONS, { version = "13.0.0" })
@@ -878,7 +902,7 @@ T.test("dim others fails safe: another Questie major, its pieces gone or an erro
 end)
 
 T.test("a map click on a quest's icon opens its page: Questie's icons and Blizzard's pins, a click not a drag; the map stays", function()
-	-- the user, 21 Dec 2026 (UI/Frame/MapClick.lua): the list shows, 92069 picked; the docked map on Azshara
+	-- the user, 21 Dec 2026 (UI/Map/MapClick.lua): the list shows, 92069 picked; the docked map on Azshara
 	local ns, w = dockOpen(nil, { 92069 }, true)
 	w.mapID = AZ_UI
 	questiePins({ { "QuestieFrame921", 6805, "monster", 20, 80 }, { "QuestieFrame922", 92069, "available", 10, 10 },
@@ -942,3 +966,5 @@ T.test("a map click on a quest's icon opens its page: Questie's icons and Blizza
 	click(_G.QuestieFrame921)
 	T.eq(ns.S.sel, 92069, "the window shut: nothing")
 end)
+-- a click on a map icon darkens the map, or turns it
+T.catches("LightQuest(id, true, true", "LightQuest(id")

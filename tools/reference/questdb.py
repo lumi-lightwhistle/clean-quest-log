@@ -96,8 +96,10 @@ def cbor(data):
 
 
 def row(kind, eid):
+    """A row's fields by number, however QuestieDB packed it: as a map, or, with no gaps, as a list."""
     val = stored("X-%s-%d-S" % (kind, eid))
-    return cbor(base64.b64decode(val)) if val else None
+    r = cbor(base64.b64decode(val)) if val else None
+    return dict(enumerate(r, 1)) if isinstance(r, list) else r
 
 
 def field(kind, eid, idx):

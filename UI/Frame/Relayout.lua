@@ -1,4 +1,4 @@
--- Clean Quest Log: re-places everything Map mode's lay-out moves (ns.Relayout, after L.SetMapLayout). The tests check it
+-- Clean Quest Log: puts every part of the window where it lies (ns.Relayout, after ns.Arrange). The tests check it
 -- against a fresh build.
 local _, ns = ...
 local L = ns.Layout
@@ -9,19 +9,14 @@ local U = ns.U
 ----------------------------------------
 -- Re-placing (the build's own placements, in Boot's order)
 ----------------------------------------
--- The chain pane at Layout wing (Map mode's chain box, Core/Layout/MapMode.lua); what is in it: UI/Drawer/.
+-- The chain's pane at L.wing; what is in it: UI/Drawer/.
 function ns.PlaceDrawer(f)
 	local W = L.wing
 	ns.Place(F.drawer, f or ns.frame, W.x, W.y, W.w, W.h)
 	ns.PlacePane()
 end
 
--- Every placement Map mode's lay-out moves, then the draws that read them (noDraw: the caller draws, ns.PickQuest).
-function ns.Relayout(noDraw)
-	local f = ns.frame
-	if not f then
-		return
-	end
+local function place(f)
 	local H, LH = L.head, L.listHead
 	f:SetSize(U(L.win.w), U(L.win.h))
 	ns.PlaceTitleRow()
@@ -34,21 +29,26 @@ function ns.Relayout(noDraw)
 	ns.Place(F.listHead, f, LH.x, H.y, LH.w, H.cap + H.line)
 	ns.PlaceBarArt(F.listHead, LH.x, LH.w, H.cap)
 	ns.PlaceBox(F.footer, f, L.foot)
-	F.footer:SetShown(ns.XPShow()) -- the XP bar off: no footer (its seam: ns.PlaceSeams)
+	F.footer:SetShown(ns.Setting("xpShow")) -- the XP bar off: no footer (its seam: ns.PlaceSeams)
 	ns.PlaceBox(F.pageStrip, f, L.strip)
-	local B = L.buttons
-	for key, b in pairs({ abandon = F.abandon, track = F.track, share = F.share,
-		stepBack = F.stepBack }) do
-		ns.Place(b, f, B[key].x, B.y, B[key].w, B.h)
+	for _, key in ipairs({ "abandon", "track", "share", "stepBack" }) do
+		ns.PlaceBox(F[key], f, L.buttons[key])
 	end
 	ns.PlaceDrawer(f)
-	ns.PlaceMapMode() -- Map mode's band and map host (UI/Frame/Mode.lua)
-	ns.PlaceSwap() -- what Swap's view shows (UI/Frame/Swap.lua)
-	if ns.M and not noDraw then
-		ns.RenderList()
-		ns.RenderPage()
-		ns.RenderXP()
-		ns.RenderDrawer()
-		ns.RenderButtons()
+end
+
+local function bare(_, fn, ...)
+	fn(...)
+end
+
+-- Every part in its place, then what the view shows. One that fails costs itself (kept for /cql check): the view shows in
+-- any case, or the list would stand there while all else goes by the page (S.swapOpen). building: an error goes up instead, and the
+-- window stands down (App/Boot.lua). Not drawn: who laid it out says what (ns.Redraw).
+function ns.Relayout(building)
+	local f, try = ns.frame, building and bare or ns.Try
+	if f then
+		try("lay-out", place, f)
+		try("map band", ns.PlaceMapMode) -- UI/Frame/Mode.lua
+		try("view", ns.PlaceSwap) -- UI/Frame/Swap.lua
 	end
 end

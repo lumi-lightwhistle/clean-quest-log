@@ -77,7 +77,7 @@ local function tab(on, text, onClick, tip)
 	ns.Paint(function()
 		tabLook(b)
 	end)
-	A.Hover(b, tabLook, tip)
+	ns.Press(b, tabLook, tip)
 	b:SetScript("OnClick", onClick)
 	return b
 end
@@ -88,7 +88,7 @@ local function setTab(b, on, count)
 	b.on = on
 	b.count:SetText(count)
 	b.countX = H.tab.pad + width(b.label) + H.gap
-	b:SetWidth(U(A.Whole(b.countX + width(b.count) + H.tab.pad)))
+	b:SetWidth(U(ns.Whole(b.countX + width(b.count) + H.tab.pad)))
 	tabLook(b)
 	if on and lit.over ~= b then
 		lit.over = b
@@ -126,7 +126,7 @@ end
 ----------------------------------------
 -- Building: the list's header, the top line, the cog
 ----------------------------------------
--- The fold button: shuts every zone (a minus), or opens them all when any is shut (a plus: Logic.ToggleAll). Drawn as the pin and
+-- The fold button: shuts every zone (a minus), or opens them all when any is shut (a plus: ns.ToggleAll). Drawn as the pin and
 -- the sort button (the user, 23 Dec 2026, docs/decisions/header.md), never lit: it has no on or off. Its tip says what a click
 -- does now (ns.RenderToolbar says it again when that changes under the mouse).
 local function foldTip(self)
@@ -146,11 +146,9 @@ local function buildFold(ctl)
 	fold.glyph = fold:CreateTexture(nil, "ARTWORK")
 	ns.Media(fold.glyph, "GlyphMinus")
 	fold.glyph:SetSize(U(L.sort.icon), U(L.sort.icon))
-	A.Hover(fold, foldLook, foldTip)
+	ns.Press(fold, foldLook, foldTip)
 	fold:SetScript("OnClick", function()
-		if ns.ToggleAll then
-			ns.ToggleAll()
-		end
+		ns.ToggleAll()
 	end)
 	ns.Paint(function()
 		foldLook(fold, true)
@@ -218,9 +216,8 @@ function ns.ShiftListCtl(x)
 end
 
 -- The list's header for the current model and filter; allOn (from Logic.Rows): every zone shown is open, so the
--- fold button shows minus, else plus; pixel: a screen pixel in units.
-function ns.RenderToolbar(allOn, pixel)
-	A.pixel = pixel or A.pixel
+-- fold button shows minus, else plus.
+function ns.RenderToolbar(allOn)
 	local M = ns.M
 	local LH = L.listHead
 	local h = F.listHead
@@ -238,7 +235,6 @@ function ns.RenderToolbar(allOn, pixel)
 	setTab(F.ready, ready, tostring(M and M.readyN or 0))
 	-- The search: the glass at the left, its field from there to the pin's gap while open.
 	F.searchX = { LH.tabX - LH.x, right - 2 * (LH.foldGap + L.head.ctl) - LH.foldGap }
-	F.searchBtn:SetShown(not ns.SearchOpen())
 	ns.PlaceSearch()
 	ns.PaintHereSwitch()
 	ns.PaintSortButton()

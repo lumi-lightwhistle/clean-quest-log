@@ -4,41 +4,17 @@ local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local Logic = ns.Logic
-local floor, max, min = math.floor, math.max, math.min
+local max, min = math.max, math.min
 local K = ns.PageKit
 
 local XP_ICON = "Interface\\Icons\\XP_Icon"
 
 local U = ns.U
 
--- Money with coin icons: C_CurrencyInfo.GetCoinTextureString (this client), else GetMoneyString, else the old global;
--- plain "1g 2s 3c" when none.
-local function moneyText(copper)
-	local cur = rawget(_G, "C_CurrencyInfo")
-	local fns = { cur and cur.GetCoinTextureString, rawget(_G, "GetMoneyString"), rawget(_G, "GetCoinTextureString") }
-	for i = 1, 3 do
-		local fn = fns[i]
-		if type(fn) == "function" then
-			local ok, text = pcall(fn, copper)
-			if ok and type(text) == "string" and text ~= "" then
-				return text
-			end
-		end
-	end
-	local g, sv, c = floor(copper / 10000), floor(copper / 100) % 100, copper % 100
-	local out = {}
-	if g > 0 then
-		out[#out + 1] = g .. "g"
-	end
-	if sv > 0 then
-		out[#out + 1] = sv .. "s"
-	end
-	if c > 0 or #out == 0 then
-		out[#out + 1] = c .. "c"
-	end
-	return table.concat(out, " ")
+-- Copper in words, with the game's coins.
+function ns.MoneyText(copper)
+	return C_CurrencyInfo.GetCoinTextureString(copper)
 end
-ns.MoneyText = moneyText
 
 ----------------------------------------
 -- The medallions: XP, money and one for reputation, its count and tooltip
@@ -60,32 +36,12 @@ local function repTip(self)
 		return
 	end
 	GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
-	GameTooltip:AddLine(rawget(_G, "REPUTATION") or "Reputation", 1, 1, 1)
+	GameTooltip:AddLine(REPUTATION, 1, 1, 1)
 	for _, r in ipairs(list) do
 		local c = r.amount > 0 and C.itemName[2] or C.repLoss
 		GameTooltip:AddDoubleLine(r.name or "", signed(r.amount), 1, 1, 1, c[1], c[2], c[3])
 	end
 	GameTooltip:Show()
-end
-
-local function hideTip() GameTooltip:Hide() end
-
--- A pooled part hidden while its tooltip is open: the tooltip goes with it.
-local function shutTip(self)
-	if GameTooltip:IsOwned(self) then
-		GameTooltip:Hide()
-	end
-end
-
--- A pooled part refilled while its tooltip is open: the tooltip is redrawn for what it shows now (or shut).
-local function retip(f)
-	if GameTooltip:IsOwned(f) then
-		GameTooltip:Hide()
-		local fn = f:GetScript("OnEnter")
-		if fn then
-			fn(f)
-		end
-	end
 end
 
 -- A medallion: Codex's ring (Media/MedalRing) round a circled icon, set into the bar with a line of its own colour round
@@ -125,8 +81,8 @@ function K.MAKE.medals(content)
 	m.count:SetJustifyH("CENTER")
 	m.count:SetPoint("CENTER", m.badge, "CENTER", 0, 0)
 	m:SetScript("OnEnter", repTip)
-	m:SetScript("OnLeave", hideTip)
-	m:SetScript("OnHide", shutTip)
+	m:SetScript("OnLeave", GameTooltip_Hide)
+	m:SetScript("OnHide", ns.ShutTip)
 	made[#made + 1] = m
 	ns.ArmRightBack(m) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
 	return m
@@ -166,7 +122,7 @@ local function medalList(ctx, s)
 		m.count:SetShown(n > 1)
 		local w = RW.medal.d + RW.medal.gap + m.text:GetStringWidth() / L.k
 		m:SetHitRectInsets(0, -U(w - RW.medal.d), 0, -U(n > 1 and RW.medal.badge / 2 - RW.medal.by or 0))
-		retip(m)
+		ns.Retip(m)
 		list[#list + 1] = { m = m, w = w }
 	end
 	if s.xp > 0 then
@@ -174,7 +130,7 @@ local function medalList(ctx, s)
 	end
 	if s.money > 0 then
 		local coin = s.money >= 10000 and 1 or s.money >= 100 and 2 or 3 -- the largest it holds
-		add(COIN[coin], C.rwMedal.coin[coin], moneyText(s.money))
+		add(COIN[coin], C.rwMedal.coin[coin], ns.MoneyText(s.money))
 	end
 	if #s.rep > 0 then
 		local best = s.rep[1].amount
@@ -217,19 +173,6 @@ local function medalRow(ctx, top, s)
 	return layMedals(ctx, medalList(ctx, s), top)
 end
 
--- False for a header-only faction ("Alliance" shares every capital): TrayLists.lua's too (kits stay apart).
-local function realFaction(id)
-	local R = rawget(_G, "C_Reputation")
-	if type(R) ~= "table" or type(R.GetFactionDataByID) ~= "function" then
-		return true
-	end
-	local ok, d = pcall(R.GetFactionDataByID, id)
-	return not (ok and d and d.isHeader and not d.isHeaderWithRep)
-end
-
--- Shared with the items' own buttons (PageSlots.lua).
-K.HideTip, K.Retip, K.ShutTip = hideTip, retip, shutTip
-
 -- The block: pinned at the page's foot (always since 17 Dec 2026; K.PinRewards says what it pinned), else (a block that
 -- fits no step, or the items the pin left out) in the page's flow under a Rewards heading.
 function K.AddRewards(ctx)
@@ -239,13 +182,7 @@ function K.AddRewards(ctx)
 		choices, rewards = {}, { choices[1], unpack(rewards) }
 	end
 	local xp, money = q.xp or 0, e.money or 0
-	local Q = ns.Questie
-	local rep = {}
-	for _, r in ipairs(ns.RepMedal() and (q.rep or Q and Q.RepOf and Q.RepOf(q.id)) or {}) do -- off: no reputation medallion
-		if realFaction(r.id) then
-			rep[#rep + 1] = r
-		end
-	end
+	local rep = ns.Setting("repMedal") and (q.rep or ns.Questie.RepOf(q.id)) or {} -- off: no reputation medallion
 	local purse = xp > 0 or money > 0 or #rep > 0
 	if not (#choices > 0 or #rewards > 0 or purse) then
 		return

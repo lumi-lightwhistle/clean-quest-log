@@ -1,12 +1,12 @@
 -- Clean Quest Log: the map-icons choice (the user's plan, 17 Dec 2026; docs/decisions/app.md "Map icons: the
 -- first-open question"): which quest icons the docked map shows, Questie's, the game's or both. Asked once, at the
--- first log open with Questie loaded (UI/Frame/MapAsk.lua); changed in Settings > Map. A pick sets three things:
+-- first log open with Questie loaded (UI/Map/MapAsk.lua); changed in Settings > Map. A pick sets three things:
 -- CQL's own quest areas (mapAreas), Questie's map icons (one switch in its shared profile: every character) and this
 -- character's Quest Objectives (the game's questPOI CVar, saved per character). Every other character applies the
 -- account's newest pick to its own Quest Objectives once, at its next login; a character whose player changed Quest
 -- Objectives themselves is never written again (unless they pick on it). Saved state: Settings/MapChoice.lua.
 --
--- Writing questPOI (docs/agents/quirks.md): an add-on's SetCVar fires CVAR_UPDATE inside our call, so every listener
+-- Writing questPOI (docs/agents/quirks/map.md): an add-on's SetCVar fires CVAR_UPDATE inside our call, so every listener
 -- runs tainted. While the world map shows, its quest data providers listen and would re-acquire their pins tainted;
 -- pins shown later in combat then call the protected SetPassThroughButtons tainted (the docked map's trap). So the
 -- write happens only while the world map is shut and combat is over, once per pick per character: a pick made with the
@@ -94,11 +94,11 @@ local function flush()
 end
 
 -- A pick's write at once, its effect seen now: the docked map put away for it and docked straight back (D.Cycle,
--- UI/Frame/MapDock.lua), out of combat only. Not a map shown on its own (not ours to shut): it waits, as in combat.
+-- UI/Map/MapDock.lua), out of combat only. Not a map shown on its own (not ours to shut): it waits, as in combat.
 local function now()
-	local want, D = MC.pending, ns.MapDock
-	if want and not ns.InCombat() and mapShown() and GetCVar("questPOI") ~= want and D and D.Docked() then
-		D.Cycle(function()
+	local want = MC.pending
+	if want and GetCVar("questPOI") ~= want then
+		ns.MapDock.Cycle(function()
 			write(want)
 		end)
 	end
@@ -108,7 +108,7 @@ local function wait()
 	if MC.ticker or flush() then
 		return
 	end
-	MC.ticker = C_Timer.NewTicker(MC.EVERY, function()
+	MC.ticker = ns.Every(MC.EVERY, "map icons", function()
 		if flush() and MC.ticker then
 			MC.ticker:Cancel()
 			MC.ticker = nil
@@ -157,7 +157,7 @@ function MC.OnShow()
 	if not MC.ShouldAsk() then
 		return
 	end
-	C_Timer.After(MC.DELAY, function()
+	ns.After(MC.DELAY, "map icons", function()
 		if MC.ShouldAsk() and not ns.MapAskShown() then
 			ns.ShowMapAsk()
 		end
@@ -219,7 +219,7 @@ function MC.Pick(choice)
 		return
 	end
 	ns.SaveMapChoice(choice)
-	ns.SetMapAreas(choice)
+	ns.RenderMarks()
 	setQuestieIcons(MC.QUESTIE[choice])
 	MC.ApplyChar(true)
 	if ns.RefreshOptions then

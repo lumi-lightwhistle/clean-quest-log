@@ -15,22 +15,33 @@ function K.Add(ctx, mt, mb, place, kind, arg, arg2)
 	blocks[#blocks + 1] = { mt = mt, mb = mb, place = place, kind = kind, arg = arg, arg2 = arg2 }
 end
 
--- The fixed blocks (not pooled) start hidden; a place shows what it uses.
-local function hideFixed(B)
-	for _, key in ipairs({ "title", "level", "levelKind", "levelState", "levelIcon", "objective", "headCount", "giver" }) do
-		B[key]:Hide()
+-- The fixed parts (one of each; the pools: PagePane.lua). A draw goes over what is there: a part it uses it shows (K.Show), and its
+-- end hides the rest. None is taken down first, so what the pointer does on one, and its tooltip, go on through a draw.
+local fixed, used = {}, {}
+
+-- A fixed part as it is made: hidden until a draw uses it.
+function K.Fixed(part)
+	part:Hide()
+	fixed[#fixed + 1] = part
+	return part
+end
+
+function K.Show(part)
+	used[part] = true
+	part:Show()
+end
+
+local function endDraw(ctx)
+	K.EndPools(ctx)
+	for _, part in ipairs(fixed) do
+		if not used[part] then
+			part:Hide()
+		end
 	end
-	K.HideLinks(B)
-	if B.play then
-		B.play:Hide()
+	if not ctx.pinH then
+		K.HidePin()
 	end
-	for _, t in pairs(B.rule) do
-		t:Hide()
-	end
-	B.cap:Hide()
-	B.capLines[1]:Hide()
-	B.capLines[2]:Hide()
-	B.capRest:Hide()
+	K.EndLinks(ctx.B)
 end
 
 -- No quest selected: an empty page at the top.
@@ -39,8 +50,7 @@ local function clearPage(ctx, S, D)
 		D.Open(nil) -- no current page: data events and pending item loads stop reading the quest that left
 	end
 	F.pageFor, F.pageStep = nil, nil
-	K.EndPools(ctx)
-	K.EndLinks(ctx.B)
+	endDraw(ctx)
 	K.PaperFor(nil)
 	K.PlaceBar()
 	K.PlaceArea(0)
@@ -66,30 +76,35 @@ local function openEntry(q, D, reset)
 	return e or {}, reset
 end
 
--- The blocks in page order; the rewards may pin themselves under the scroll area (ctx.pinH, PageRewardsPin.lua).
--- Another step of the chain has blocks of its own (PageStep.lua).
+-- The blocks in page order (K.Add...); the rewards may pin themselves under the scroll area (ctx.pinH, PageRewardsPin.lua). Another step
+-- of the chain has blocks of its own (PageStep.lua). Each guarded, as each place is: the page reads without one that fails.
+local OWN = { "Title", "Level", "Objective", "Goals", "Description", "Rewards" }
+local STEP = { "Title", "StepLevel", "Objective", "Giver", "Rewards" }
 local function addBlocks(ctx)
 	ctx.capFree = true
-	K.AddTitle(ctx)
-	if ctx.step then
-		K.AddStepLevel(ctx)
-		K.AddObjective(ctx)
-		K.AddGiver(ctx)
-		K.AddRewards(ctx)
-		return
+	if not (ctx.step or ns.ExampleQuest()) then
+		ctx.turnin = ns.Questie.Turnin(ctx.q.id) -- in the objective's words (PageLinks.lua)
 	end
-	K.AddLevel(ctx)
-	ctx.turnin = not ns.ExampleQuest() and ns.Questie.Turnin(ctx.q.id) or nil -- in the objective's words (PageLinks.lua)
-	K.AddObjective(ctx)
-	K.AddGoals(ctx)
-	K.AddDescription(ctx)
-	K.AddRewards(ctx)
+	for _, name in ipairs(ctx.step and STEP or OWN) do
+		ns.Try("page block", K["Add" .. name], ctx)
+	end
 end
 
--- Logic.Stack's place: a block is placed (and measured) at its top.
+-- Logic.Stack's place: a block is placed (and measured) at its top; one that fails takes no room.
 local function placeBlock(ctx, b, top)
 	b.top = top
-	return b.place(ctx, top, b.arg, b.arg2)
+	local ok, h = ns.Try("page block", b.place, ctx, top, b.arg, b.arg2)
+	return ok and h or 0
+end
+
+-- The page as it stands, put by while an example takes its place (UI/Frame/Lend.lua), and drawn as it was once that is gone: next draw
+-- only, and only for the same quest or step.
+function ns.PageAsLeft()
+	return { id = F.pageFor, off = ns.S.pageOff, goals = ns.S.goalsOpen }
+end
+local left
+function ns.PageBack(as)
+	left = as
 end
 
 -- The page for the selected quest, or the chain step picked in its place (ns.StepOnPage). reset: a page opening (new
@@ -101,13 +116,14 @@ function ns.RenderPage(reset, fade)
 	end
 	local S, M = ns.S, ns.M
 	local D = ns.Snapshot.Details
+	local as = not reset and left or nil
+	left = nil
 	ns.SettlePick()
 	local example, words = ns.ExampleQuest()
 	local q = example or M and S.sel and M.byId[S.sel]
 	local B = F.pageBlocks
 	local ctx = { B = B, content = F.pageContent, W = L.ps.contentW, x0 = L.ps.padL, q = q, used = {}, blocks = {} }
-	hideFixed(B)
-	K.HidePin()
+	wipe(used)
 	if not q then
 		clearPage(ctx, S, D)
 		return
@@ -123,8 +139,9 @@ function ns.RenderPage(reset, fade)
 	else
 		ctx.e, reset = openEntry(q, D, reset)
 	end
+	as = as and as.id == F.pageFor and as or nil
 	if reset then
-		S.goalsOpen = nil -- a page opens with its finished goals folded (PageGoals.lua)
+		S.goalsOpen = as and as.goals or nil -- a page opens with its finished goals folded (PageGoals.lua)
 	end
 	F.pageStep = step and step.id or nil
 	F.pageEntry = ctx.e
@@ -136,11 +153,10 @@ function ns.RenderPage(reset, fade)
 	local _, h = Logic.Stack(ctx.blocks, top, L.ps.padB, placeBlock, ctx)
 	F.pageHeight = h
 	F.pageStack = ctx.blocks
-	K.EndPools(ctx)
-	K.EndLinks(B)
+	endDraw(ctx)
 	K.PlaceMap(ctx, reset)
 	if reset then
-		S.pageOff = 0
+		S.pageOff = as and as.off or 0
 	end
 	K.DrawScroll()
 	if fade then

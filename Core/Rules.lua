@@ -54,10 +54,23 @@ function Logic.GoalName(text)
 	return name
 end
 
--- A name or goal text to compare by: lower case, no spaces at either end ("" for nil). The places' rules match
--- Questie's objectives to the log's goals with it (UI/Drawer/Map/MapRules.lua, PlaceRules.lua).
+-- s in small letters, each as long as it was. Lua's own does A to Z alone; the other capitals of the game's languages (Western
+-- European ones, Russian) are two bytes each in UTF-8.
+local SMALL = { ["\197\146"] = "\197\147", ["\208\129"] = "\209\145" } -- the French oe, the Russian yo
+for i = 0, 31 do
+	if i < 31 and i ~= 23 then -- 23: the multiplication sign
+		SMALL["\195" .. string.char(128 + i)] = "\195" .. string.char(160 + i)
+	end
+	SMALL["\208" .. string.char(144 + i)] = i < 16 and "\208" .. string.char(176 + i) or "\209" .. string.char(112 + i)
+end
+function Logic.Small(s)
+	return (s:gsub("[A-Z]+", string.lower):gsub("[\195\197\208][\128-\191]", SMALL))
+end
+
+-- A name or text to compare or search by: small letters, no spaces at either end ("" for nil): the list's search, the places' rules
+-- (Questie's objectives matched to the log's goals: UI/Map/MapRules.lua, PlaceRules.lua).
 function Logic.Lower(s)
-	return (tostring(s or ""):lower():gsub("^%s+", ""):gsub("%s+$", ""))
+	return (Logic.Small(tostring(s or "")):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
 -- The game's quest difficulty colour when GetQuestDifficultyColor is missing: stand-in thresholds.

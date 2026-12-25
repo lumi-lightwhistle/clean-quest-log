@@ -41,9 +41,6 @@ end
 
 local function drawBox()
 	local B = L.mmBox
-	if not (B and B.map) then
-		return
-	end
 	if cover and abs(left.x - left.to) < O.turn.near and abs(right.x - right.to) < O.turn.near then
 		local draw = cover
 		cover, back = nil, true
@@ -65,7 +62,7 @@ end
 -- Over the map, from the window's metal to the gold of the seam beside the list, its foot on the map's (UI/Frame/Mode.lua calls it
 -- whenever the map moves in the window).
 function ns.PlaceOptions()
-	if not (W.panel and L.mmBox and L.mmBox.map) then
+	if not W.panel then
 		return
 	end
 	if not cover then
@@ -79,7 +76,7 @@ end
 -- draws.
 function ns.CoverSides(draw)
 	local B = L.mmBox
-	if not (W.panel and W.panel:IsVisible() and B and B.map) or W.leaving or B.hidden or high.to ~= O.h or high:Moving() then
+	if not (W.panel and W.panel:IsVisible()) or W.leaving or B.hidden or high.to ~= O.h or high:Moving() then
 		return false
 	end
 	if not cover then
@@ -144,20 +141,24 @@ end
 
 -- Things in the same place in `parent`, one of them on show: the window's pages, a page's parts, a part's own two. defs: for each
 -- { build(leaf, def), hint: what the window's foot says meanwhile, high: how high the window is (nil: all of it), shows: what the log
--- shows (OptionsShow.lua) }, built the first time it is opened. Returns box: Open(n, snap), now, leaves; parent.box is it.
+-- shows (OptionsShow.lua) }, built the first time it is opened, and again if that failed. Returns box: Open(n, snap), now, leaves;
+-- parent.box is it.
 function K.Stack(parent, defs)
 	local box = K.Frame("Frame", parent, 0, 0, O.wide, 1)
 	box.defs, box.leaves, parent.box = defs, {}, box
 	function box.Open(n, snap)
 		local leaf, d = box.leaves[n], defs[n]
-		if not leaf then
+		if not (leaf and leaf.whole) then
+			if leaf then
+				leaf.Turn(false, true)
+			end
 			leaf = K.Frame("Frame", box, 0, 0, O.wide, O.h - O.bar.h - O.foot.h)
 			leaf.foot = CreateFrame("Frame", nil, parent.foot)
 			leaf.foot:SetAllPoints()
 			leaf.hint = K.Text(leaf.foot, O.font.say, d.hint or "", O.x - O.edge, O.foot.mid, WHITE, A.say)
 			leaf.Turn = K.Turns(leaf, box)
 			box.leaves[n] = leaf
-			d.build(leaf, d)
+			leaf.whole = ns.Try("settings page", d.build, leaf, d)
 			ns.LevelNew(leaf)
 			ns.LevelNew(leaf.foot)
 		end
@@ -219,7 +220,7 @@ end
 function W.Come()
 	W.leaving = nil
 	seen:Go(1)
-	ns.Wait(O.rest.unfold, function()
+	ns.Wait(O.rest.unfold, "settings", function()
 		if W.panel:IsVisible() then
 			ns.ReadyLists() -- before the first change needs it
 		end
@@ -248,4 +249,11 @@ function W.Land()
 		draw()
 	end
 	back = nil
+end
+
+-- Shut at once with all that goes with it, before what asked for it goes on (docs/agents/quirks/drawing.md).
+function W.Shut()
+	W.panel:Hide()
+	W.Land()
+	W.Left()
 end

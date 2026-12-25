@@ -186,6 +186,10 @@ T.test("Step details tried: that one line goes over into the other words; nothin
 	end)
 	settled(ns, "back on Zone")
 end)
+-- a choice about the second lines takes the whole chain away and back
+T.catches("\t\tns.BlendSteps(redraw)\n", '\t\tthrough("chain", redraw)\n')
+-- the old words go at once
+T.catches("old and row:IsShown() and row.data", "false")
 
 -- Every step goes to where it is to be with no way back and no jump; the panel's foot with them.
 local function glides(ns, from, to, was, now, n)
@@ -226,12 +230,12 @@ T.test("Steps with details tried: the new lines open between the steps, which mo
 		for _, size in ipairs({ 100, 80 }) do
 			local ns, there = open({ mapChain = side, scale = size }), {}
 			for _, m in ipairs({ "mine", "open", "all" }) do
-				ns.SetChainRows(m)
+				ns.KeepSettings({ chainRows = m })
 				WOW.Advance(SOON)
 				there[m] = screen(ns)
 			end
 			for _, w in ipairs(WAYS) do
-				ns.SetChainRows(w[1])
+				ns.KeepSettings({ chainRows = w[1] })
 				WOW.Advance(SOON)
 				try(ns, { chainRows = w[2] })
 				local a, b = there[w[1]], there[w[2]]
@@ -248,6 +252,12 @@ T.test("Steps with details tried: the new lines open between the steps, which mo
 		end
 	end
 end)
+-- the steps jump to make room
+T.catches("mix(a.rows[i].y, r.y, k)", "r.y")
+-- the panel's foot jumps
+T.catches("mix(a.need, b.need, k)", "b.need")
+-- a new line comes in over the next step's name
+T.catches("\t\tif q.alone then\n", "\t\tif false then\n")
 
 T.test("sent elsewhere on the way: on from where it is, no jump; a fast pointer over all the choices ends on the last", function()
 	local ns = open()
@@ -274,8 +284,10 @@ T.test("sent elsewhere on the way: on from where it is, no jump; a fast pointer 
 	end
 	WOW.Advance(SOON)
 	settled(ns, "the last one")
-	T.eq(ns.ChainRows() .. ns.ChainLine(), "alltodo")
+	T.eq(ns.Setting("chainRows") .. ns.Setting("chainLine"), "alltodo")
 end)
+-- another choice on the way starts from the end of the last
+T.catches("(run and run.now or F.chainPlan)", "F.chainPlan")
 
 T.test("the chain on its way to the map's other side as the lines change: there, with them", function()
 	local ns = open()
@@ -290,11 +302,13 @@ T.test("the chain on its way to the map's other side as the lines change: there,
 	T.same(screen(ns).rows[2].lines, { ["Eastern Plaguelands"] = 1 })
 	settled(ns, "both")
 end)
+-- the chain stays on its side when the lines change too
+T.catches("\t\t\tchain()\n", "")
 
 T.test("anything else on the way: a draw, the chain shut, another page, the log shut: all of it there first", function()
 	for i, fn in ipairs({
 		function(ns)
-			ns.RenderTray()
+			ns.RenderChainPanel()
 		end,
 		function(ns)
 			ns.RenderDrawer()
@@ -332,6 +346,10 @@ T.test("anything else on the way: a draw, the chain shut, another page, the log 
 		end
 	end
 end)
+-- a draw on the way leaves two lines on a step
+T.catches("K.EndFold() -- drawn mid-slide: where it was going\n\tK.EndBlend()\n", "K.EndFold() -- drawn mid-slide: where it was going\n")
+-- the log moves with the steps still on their way
+T.catches("ns.LandSteps()\n\tfor part", "for part")
 
 T.test("a long chain of your own, its finished steps folded or not, scrolled: the same; its Rewards view stays as it is", function()
 	for _, how in ipairs({ "folded", "open", "scrolled" }) do
@@ -361,3 +379,5 @@ T.test("a long chain of your own, its finished steps folded or not, scrolled: th
 		end
 	end
 end)
+-- the chain jumps to another choice
+T.catches("\t\tns.BlendSteps(redraw)\n", "\t\tredraw()\n")

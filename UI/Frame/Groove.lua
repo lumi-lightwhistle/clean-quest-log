@@ -8,7 +8,7 @@
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
-local floor, max, min = math.floor, math.max, math.min
+local abs, floor, max, min = math.abs, math.floor, math.max, math.min
 
 -- An art's three parts along the groove: an end, one row of its middle drawn out, the other end. The slot's fill `of` their file.
 local STEP = { { 0, 0.5 }, { 0.5, 0.5 }, { 0.5, 1 }, of = 1 }
@@ -29,21 +29,25 @@ local function three(g, name, sub, cuts)
 	return ts
 end
 
--- v on the nearest whole pixel of the screen, `at`: what v is measured from, on the screen.
-local function snap(g, v, at)
-	return floor((v + at) / g.px + 0.5) * g.px - at
+-- Where the groove's frame stands on the screen (units): along the groove, and across it.
+local function stands(g)
+	local x, y = (g.on:GetLeft() or 0) / L.k, -(g.on:GetTop() or 0) / L.k
+	if g.down then
+		return y, x
+	end
+	return x, y
 end
 
 -- Texture t from a to b along the groove, `thick` across it.
 local function put(g, t, a, b, thick)
-	a, b = snap(g, a, g.along), snap(g, b, g.along)
+	a, b = ns.Whole(a, g.along), ns.Whole(b, g.along)
 	local on = b - a > 0.01 -- a size of 0 is no size to the client: hidden instead
 	t:SetShown(on)
 	if not on then
 		return
 	end
-	local m0 = snap(g, g.m - thick / 2, g.across)
-	thick = max(g.px, snap(g, thick, 0))
+	local m0 = ns.Whole(g.m - thick / 2, g.across)
+	thick = ns.Thick(thick)
 	if g.down then
 		ns.Place(t, g.on, m0, a, thick, b - a)
 	else
@@ -51,8 +55,9 @@ local function put(g, t, a, b, thick)
 	end
 end
 
--- An art's three parts, a to b.
+-- An art's three parts, a to b: kept (ns.SettleGrooves).
 local function lay(g, ts, a, b, thick)
+	ts.a, ts.b, ts.thick = a, b, thick
 	local cap = min(thick / 2, (b - a) / 2)
 	put(g, ts[1], a, a + cap, thick)
 	put(g, ts[2], a + cap, b - cap, thick)
@@ -81,8 +86,11 @@ end
 ----------------------------------------
 -- The slot
 ----------------------------------------
+local made = {} -- every groove
+
 function ns.Groove(on, layer, sub, down)
 	local g = { on = on, layer = layer, sub = sub or 0, down = down, steps = {}, n = 0 }
+	made[#made + 1] = g
 	g.bed, g.rim = three(g, "GrooveBed", 0, SLOT), three(g, "GrooveRim", 1, SLOT)
 	g.light = on:CreateTexture(nil, layer, nil, g.sub + 2)
 	ns.Media(g.light, "GrooveLight")
@@ -90,13 +98,11 @@ function ns.Groove(on, layer, sub, down)
 	return g
 end
 
--- The slot round what lies in it, a to b along it, its middle m across it; px: a pixel of the screen (ns.XPPixel),
--- for several drawn at once.
-function ns.PlaceGroove(g, a, b, m, px)
+-- The slot round what lies in it, a to b along it, its middle m across it.
+function ns.PlaceGroove(g, a, b, m)
 	local G, c = L.groove, C.chainRim
-	g.m, g.px = m, px or ns.XPPixel()
-	local x, y = (g.on:GetLeft() or 0) / L.k, -(g.on:GetTop() or 0) / L.k
-	g.along, g.across = g.down and y or x, g.down and x or y
+	g.m, g.laid = m, true
+	g.along, g.across = stands(g)
 	lay(g, g.bed, a - G.over, b + G.over, G.art)
 	lay(g, g.rim, a - G.over, b + G.over, G.art)
 	for i = 1, 3 do
@@ -105,6 +111,7 @@ function ns.PlaceGroove(g, a, b, m, px)
 end
 
 function ns.HideGroove(g)
+	g.laid = nil
 	for _, ts in ipairs({ g.bed, g.rim }) do
 		for i = 1, 3 do
 			ts[i]:Hide()
@@ -150,5 +157,36 @@ function ns.GrooveLight(g, a, b)
 	local G, c = g.down and L.groove.stand or L.groove.light, C.chainGlow
 	local half, mid = (b - a) * G.share + G.more, (a + b) / 2
 	g.light:SetVertexColor(c[1], c[2], c[3], G.a)
-	put(g, g.light, mid - half, mid + half, G.thick)
+	g.shine = { mid - half, mid + half, G.thick }
+	put(g, g.light, unpack(g.shine))
+end
+
+----------------------------------------
+-- Moved with its frame
+----------------------------------------
+-- d isn't a whole number of pixels.
+local function between(d)
+	return abs(d - ns.Whole(d)) > ns.Pixel() / 50
+end
+
+-- Each groove in view whose frame moved since it was laid, by a part of a pixel: laid again where it stands now. After every draw
+-- (Core/Draw.lua) and as the window is let go (UI/Frame/Window.lua), so what is drawn in one needs no thought for where it is.
+function ns.SettleGrooves()
+	for _, g in ipairs(made) do
+		if g.laid and g.on:IsVisible() then
+			local along, across = stands(g)
+			if between(along - g.along) or between(across - g.across) then
+				g.along, g.across = along, across
+				lay(g, g.bed, g.bed.a, g.bed.b, g.bed.thick)
+				lay(g, g.rim, g.rim.a, g.rim.b, g.rim.thick)
+				for i = 1, g.n do
+					local ts = g.steps[i]
+					lay(g, ts, ts.a, ts.b, ts.thick)
+				end
+				if g.light:IsShown() then
+					put(g, g.light, unpack(g.shine))
+				end
+			end
+		end
+	end
 end

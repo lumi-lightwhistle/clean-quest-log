@@ -1,26 +1,12 @@
 -- Clean Quest Log: Map mode, the window's one layout (CQL-session-prompts/29-map-mode/BUILD-PLAN.md; Lumi's mode was
 -- removed 14 Dec 2026): the breadcrumb band over the map, the map's host (Blizzard's map docks into it,
--- UI/Frame/MapDock.lua) and Blizzard's maximise button. The boxes are
--- Core/Layout/MapMode.lua's.
+-- UI/Map/MapDock.lua) and Blizzard's maximise button; and laying the window out (ns.Arrange, ns.ApplyMode).
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
 local F = ns.F
 
 local U = ns.U
-
-
-----------------------------------------
--- The mode
-----------------------------------------
--- Map mode is the window's one layout (true once it is laid out; the switch went with Lumi's mode).
-function ns.InMapMode()
-	return F.mode == "map"
-end
-
-local function title()
-	return rawget(_G, "MAP_AND_QUEST_LOG") or "Map & Quest Log"
-end
 
 ----------------------------------------
 -- The title bar's maximise button (Blizzard's own)
@@ -31,33 +17,26 @@ local function bigMap()
 	if ns.InCombat() then
 		ns.Print("The world map can be expanded after combat.")
 		return
-	elseif D.opening then
+	elseif D.Busy() and not D.Docked() then
 		ns.Print("The map is still opening. Click again when it appears.")
 		return
 	end
-	local w = D.Map()
-	if D.Docked() and w and w:IsShown() then
-		if not D.Maxed(w) then
+	local w = D.Here()
+	if w and w:IsShown() then
+		if D.Maxed(w) then
+			D.HandOver()
+		else
 			ns.Print("Use the world map key to expand the map.")
-			return
 		end
-		local ui = w:GetMapID()
-		D.keep = true
-		ns.Hide()
-		D.Refresh(ui)
 		return
 	end
 	local ui = F.mapCtx and F.mapCtx.ui
 	ns.Hide()
-	if C_Map and C_Map.OpenWorldMap and SetCVar then
-		SetCVar("miniWorldMap", "0")
-		if ui then
-			C_Map.OpenWorldMap(ui)
-		else
-			C_Map.OpenWorldMap()
-		end
-	elseif type(rawget(_G, "ToggleWorldMap")) == "function" then
-		ToggleWorldMap()
+	SetCVar("miniWorldMap", "0")
+	if ui then
+		C_Map.OpenWorldMap(ui)
+	else
+		C_Map.OpenWorldMap()
 	end
 end
 
@@ -72,7 +51,7 @@ local function buildMax(f)
 	ns.HeadBox.TitleButton(b, "GlyphMax", L.mm.max.glyph)
 end
 
--- While the map is docked Blizzard's own button stands there (F.arrow, lent: UI/Frame/MapDockPanel.lua): ours is drawn over it
+-- While the map is docked Blizzard's own button stands there (F.arrow, lent: UI/Map/MapDockPanel.lua): ours is drawn over it
 -- and its art is clear; its clicks stay its own.
 function ns.CoverArrow()
 	if F.arrow then
@@ -88,21 +67,13 @@ local function buildCover()
 	ns.CoverArrow()
 end
 
--- The maximise button right beside the close box (Layout mm.max: L.SetMapLayout puts the lock and cog left of it).
-function ns.PlaceTitleButtons()
-	if F.maxBtn then
-		local X = L.mm.max
-		ns.Place(F.maxBtn, ns.frame, X.x, L.close.y, X.w, X.h)
-	end
-end
-
 ----------------------------------------
 -- The quest list's hide arrow (round 40, the user's picks 21 Dec 2026: docs/decisions/frame.md "Hiding the quest list")
 ----------------------------------------
 -- Blizzard's spellbook page arrow in the map's foot corner by the panel (L.mmBox.hide), over Blizzard's map corner
--- shadow, as their side-panel toggle sits (theirs stays hidden: UI/Frame/MapDock.lua). It points the way the window's
+-- shadow, as their side-panel toggle sits (theirs stays hidden: UI/Map/MapDock.lua). It points the way the window's
 -- edge goes: left to hide a list on the right, right to bring it back (mirrored with the list on the left). It lives
--- in the layer over the docked map (F.mmOver, UI/Frame/MapChain.lua), under the chain's drawer (ns.LevelMapOver).
+-- in the layer over the docked map (F.mmOver, UI/Drawer/Pane/MapChain.lua), under the chain's drawer (ns.LevelMapOver).
 local ARROW = "Interface\\Buttons\\UI-SpellbookIcon-%sPage-%s"
 local HILIGHT = "Interface\\Buttons\\UI-Common-MouseHilight"
 
@@ -120,12 +91,11 @@ end
 -- on the layer's own frame, so under the chain's drawer (its children) as it is under the map's.
 local function buildShadow(over)
 	local sh = over:CreateTexture(nil, "BACKGROUND")
-	local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo("MapCornerShadow-Right")
-	if not (info and ns.Atlas(sh, "MapCornerShadow-Right")) then
+	if not ns.Atlas(sh, "MapCornerShadow-Right") then
 		sh:Hide()
 		return nil
 	end
-	sh.info = info
+	sh.info = C_Texture.GetAtlasInfo("MapCornerShadow-Right")
 	sh.coords = sh.GetTexCoord and { sh:GetTexCoord() } or {} -- the atlas's corners (UL, LL, UR, LR); GetAtlasInfo gives none on this client
 	return sh
 end
@@ -149,60 +119,52 @@ end
 -- The arrow's art for the list's state, its box and the shadow's, and C1's seam and join (none with the list hidden;
 -- the panel's own parts: ns.PlaceSwap), from ns.PlaceMapMode: only when one of them changed.
 local function placeHide(B)
-	local b, X = F.listToggle, B.hide
-	if not (b and X) then
-		return
-	end
-	local key = table.concat({ tostring(B.hidden), B.side, X.x, X.y, X.w, L.k or 1 }, "|")
+	local b, m, right = F.listToggle, B.map, B.side == "right"
+	local key = table.concat({ tostring(B.hidden), B.side, B.hide.x, B.hide.y, L.k }, "|")
 	if b.key == key then
 		return
 	end
-	b.key = key
-	if F.seamParts then
-		F.seamParts[1]:SetShown(not B.hidden)
-	end
-	if F.headJoin then
-		F.headJoin:SetShown(not B.hidden)
-	end
+	b.key = nil
+	F.seamParts[1]:SetShown(not B.hidden)
+	F.headJoin:SetShown(not B.hidden)
 	local dir = ns.ListArrow(B.hidden, B.side)
 	if b.dir ~= dir then
 		b.dir = dir
 		b:SetNormalTexture(ARROW:format(dir, "Up"))
 		b:SetPushedTexture(ARROW:format(dir, "Down"))
 	end
-	ns.Place(b, ns.frame, X.x, X.y, X.w, X.h)
+	ns.PlaceBox(b, ns.frame, B.hide)
 	local sh = F.listShadow
 	if sh then
 		local info, S = sh.info, L.mm.hide.shadow
 		local w, h = info.width or S.w, info.height or S.h
-		local c = X.corner
-		ns.Place(sh, ns.frame, X.right and (c.x - w) or c.x, c.y - h, w, h)
+		ns.Place(sh, ns.frame, right and m.x + m.w - w or m.x, m.y + m.h - h, w, h)
 		local q = sh.coords
 		if #q == 8 then -- mirrored: the right corners where the left were
-			if X.right then
+			if right then
 				sh:SetTexCoord(unpack(q))
 			else
 				sh:SetTexCoord(q[5], q[6], q[7], q[8], q[1], q[2], q[3], q[4])
 			end
 		end
 	end
+	b.key = key
 end
 
--- Hides or shows the quest list (saved), the window laid out again at once (the user: instant). The window keeps
--- the map where it is on screen: its left edge with the list on the right, its right edge with the list on the left.
--- noDraw: the caller draws (ns.OpenSwap). True when the window was laid out.
-function ns.SetListHidden(on, noDraw)
-	on = on and true or false
-	if on == ns.ListHidden() then
-		return false
-	end
-	ns.SaveListHidden(on)
+-- Whether the quest list is hidden: as the player left it, but not while the settings or Edit mode have it out (UI/Frame/Lend.lua).
+function ns.ListHidden()
+	return not ns.Lent("out") and ns.ListKeptHidden()
+end
+
+-- The window laid out again at once (the user: instant) where the list is hidden and it isn't laid out so, or the other way round. It keeps
+-- the map where it is on screen: its left edge with the list on the right, its right edge with the list on the left. True when laid out.
+function ns.SettleList()
 	local f = ns.frame
-	if not (f and F.mode) then
+	if L.mmBox.hidden == ns.ListHidden() or not f then
 		return false
 	end
-	local right = ns.MapSide() == "left" and f:GetRight()
-	ns.ApplyMode(noDraw)
+	local right = ns.Setting("mapSide") == "left" and f:GetRight()
+	ns.ApplyMode()
 	local now = right and f:GetRight()
 	if now then
 		local left, top = f:GetLeft(), f:GetTop()
@@ -213,22 +175,22 @@ function ns.SetListHidden(on, noDraw)
 	return true
 end
 
+-- The player hides or shows the quest list: saved. True when the window was laid out.
+function ns.SetListHidden(on)
+	ns.LeaveList()
+	ns.SaveListHidden(on)
+	return ns.SettleList()
+end
+
 -- A quest opened while the list is hidden brings it back, its page shown (the user's pick): true when laid out
--- (ns.OpenSwap, UI/Frame/Swap.lua). Undrawn, the XP bar is still drawn at its new width: the pick's draw (the list,
--- the page) leaves it.
-function ns.ShowListForQuest(noDraw)
-	if not (ns.ListHidden() and ns.SetListHidden(false, noDraw)) then
-		return false
-	end
-	if noDraw and ns.M then
-		ns.RenderXP()
-	end
-	return true
+-- (ns.OpenSwap, UI/Frame/Swap.lua).
+function ns.ShowListForQuest()
+	return ns.ListHidden() and ns.SetListHidden(false)
 end
 
 ----------------------------------------
--- The band over the map: the world path (UI/Frame/MapPath.lua), the docked map's nav bar and filter button on our slots
--- (UI/Frame/MapDock.lua)
+-- The band over the map: the world path (UI/Map/MapPath.lua), the docked map's nav bar and filter button on our slots
+-- (UI/Map/MapDock.lua)
 ----------------------------------------
 local function buildBand(f)
 	local band = ns.Header(0, 1, f)
@@ -239,12 +201,9 @@ local function buildBand(f)
 end
 
 ----------------------------------------
--- Building (the first time Map mode shows) and placing
+-- Building and placing
 ----------------------------------------
-local function buildMapMode()
-	if F.mmMap then
-		return
-	end
+function ns.BuildMapMode()
 	local f = ns.frame
 	local host = CreateFrame("Frame", nil, f)
 	F.mmMap = host
@@ -255,11 +214,8 @@ local function buildMapMode()
 	host.note = ns.Text(host, L.head.font, C.headLabel)
 	host.note:SetPoint("CENTER", host, "CENTER", 0, 0)
 	host.note:Hide()
-	host:SetScript("OnMouseUp", function()
-		ns.MapDock.Reopen() -- the game's map shut, or open on its own: a click asks for it again
-	end)
 	buildBand(f)
-	ns.BuildMapChain(f) -- UI/Frame/MapChain.lua
+	ns.BuildMapChain(f) -- UI/Drawer/Pane/MapChain.lua
 	buildMax(f)
 	buildCover(f)
 	buildHide()
@@ -267,11 +223,8 @@ local function buildMapMode()
 	ns.LevelMapOver()
 end
 
--- Map mode's parts on L.mmBox (Core/Layout/MapMode.lua).
+-- What lies over and by the map, in L.mmBox's places.
 function ns.PlaceMapMode()
-	if not (ns.InMapMode() and L.mmBox) then
-		return
-	end
 	local f, B, H, R = ns.frame, L.mmBox, L.head, L.mm.crumb
 	ns.PlaceBox(F.mmMap, f, B.map)
 	local band = F.mmBand
@@ -295,34 +248,29 @@ function ns.PlaceMapMode()
 end
 
 ----------------------------------------
--- Switching: ns.ApplyMode (the settings' setter calls it, and Boot when Map mode was saved)
+-- Laying out
 ----------------------------------------
--- Laying out: ns.ApplyMode (Boot, and the settings' setters for Map mode's options)
-----------------------------------------
--- Lays the window out with Map mode's options (side, chain, Swap's view: UI/Frame/Swap.lua, the quest list hidden);
--- the first call builds Map mode's parts. The window keeps its top-left where it is. noDraw: the caller draws.
-function ns.ApplyMode(noDraw)
+-- Where every part goes, by the player's picks (Core/Layout/Arrange.lua): before the window is built, and when one of them changes.
+function ns.Arrange()
+	L.Arrange({ side = ns.Setting("mapSide"), chain = ns.Setting("mapChain"), hidden = ns.ListHidden(), xp = ns.Setting("xpShow") })
+end
+
+-- The window laid out anew, its top-left where it is, and all of it drawn: a setting that moves its parts, the quest list hidden or
+-- shown, a new scale.
+function ns.ApplyMode()
 	local f = ns.frame
 	if not f then
 		return
 	end
-	local first = F.mode == nil
-	if first then
-		buildMapMode()
-		F.mode = "map"
-		if f.SetTitle then
-			f:SetTitle(title())
-		end
-	end
 	local left, top = f:GetLeft(), f:GetTop()
-	L.SetMapLayout({ side = ns.MapSide(), chain = ns.MapChain(), swap = ns.SwapView(), hidden = ns.ListHidden() })
-	L.CutFooter(not ns.XPShow()) -- the XP bar off: the window closes up under the panes (Core/Layout/Settings.lua)
-	if not first and left and top then
+	ns.Arrange()
+	if left and top then
 		f:ClearAllPoints()
 		f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
 		ns.SaveWindowPoint()
 	end
-	ns.Relayout(noDraw)
+	ns.Relayout()
+	ns.Redraw()
 end
 
 ----------------------------------------
@@ -330,14 +278,11 @@ end
 ----------------------------------------
 -- ctx: the map's (nil without a quest or without Questie).
 function ns.RenderMapBand(ctx)
-	if not ns.InMapMode() then
-		return
-	end
 	local Dock = ns.MapDock
 	local note = Dock.Note()
 	F.mmMap.note:SetText(note or "")
 	F.mmMap.note:SetShown(note ~= nil)
-	ns.RenderMapRest(F.mmMap, note, ctx) -- a placeholder map under the note (UI/Frame/MapPlace.lua)
+	ns.RenderMapRest(F.mmMap, note, ctx) -- a placeholder map under the note (UI/Map/MapPlace.lua)
 	-- docked, the path follows the game's own (ns.SyncPath); while it opens there is none
 	if not Dock.Busy() then
 		ns.RenderPath(ns.MapCrumbs(ctx))

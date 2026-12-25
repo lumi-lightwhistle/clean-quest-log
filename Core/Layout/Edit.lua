@@ -17,8 +17,9 @@ local px = ns.Px
 -- off the map's edge or the chain it stands, `up` how far over the part's middle its top is. sw: a swatch, `gap` apart, the picked one's
 -- line `on` out; `own`: "Your own" 's width; kind: a quest's number's and name's swatches, `up` nearer their words, one row `step` under
 -- the other; alike: a colour this near the theme's own is not offered beside it. all: All colours: a group's name, a colour, the open
--- one's swatches. mark: a thin line round a part, `out` past its words, the words' lines `high`; half: how strong what changes with it
--- is; tag: the part's name over it; big: a part this high has its name inside it; faded: the share of a pane's soft end that is no part.
+-- one's swatches. mark: a thin line round a part, `out` past its words, so high round a `quest`'s or step's, a `zone`'s, a heading's
+-- on the `page`, the page's XP and coins (`medal`); half: how strong what changes with it is; tag: the part's name over it; big: a part
+-- this high has its name inside it; faded: the share of a pane's soft end that is no part.
 L.edit = {
 	switch = { w = px(46), h = px(24), right = px(24), round = px(9), knob = px(16), inset = px(4), off = 0.6, words = px(9),
 		font = TY.small, line = { x = px(13), w = px(2), h = px(20), a = 0.45 } },
@@ -30,6 +31,6 @@ L.edit = {
 	sw = { size = 40, gap = 12, most = 7, alike = 0.021, on = 2, out = 5, dot = 8, ring = 11, own = 122, edge = 0.12, chip = 24, chipEdge = 0.18 },
 	kind = { size = 30, gap = 6, font = 11, up = 2, step = 96 },
 	all = { group = 36, groupMid = 20, row = 38, open = 98, swatch = 45, top = 2, foot = 8, name = 61, groups = 11 },
-	mark = { w = 2, out = 6, quest = 30, zone = 32, page = 34, half = 0.5, fill = 0.09, tag = 32, tagPad = 12, tagGap = 5, big = 110,
-		inside = 14, font = 12, faded = 0.6 },
+	mark = { w = 2, out = 6, quest = 30, zone = 32, page = 34, medal = L.rw.medal.d * 1.8 + 8, half = 0.5, fill = 0.09, tag = 32, tagPad = 12,
+		tagGap = 5, big = 110, inside = 14, font = 12, faded = 0.6 },
 }

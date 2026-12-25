@@ -91,7 +91,7 @@ it was in the first open ... Blizzard ... clears whatever quest that you're in."
   the list, the chain's drawer shut and saved, the Chain tab on Quest (`ns.ShutSwapWithWindow`, `UI/Frame/Swap.lua`);
   the docked map then opens at the player's zone (`map-view.md`). Kept: the selected quest, the list's scroll and folds.
 - `CleanQuestLog.OpenQuest` and a tracker click still open straight onto the quest's page.
-- A hidden UI (Alt+Z, a cinematic) doesn't shut the window: the page stays.
+- A hidden UI (Alt+Z, a cinematic) shuts the window as every other: the game shuts them all as the UI comes back (in game, 25 Dec 2026).
 
 ## Hiding the quest list (21 Dec 2026; round 40, https://claude.ai/artifact/3TJF1CgKAfFvvEVMM8Xw58)
 The user, of Blizzard's map corner button: "I don't like the design of theirs at all ... make it so the user can hide

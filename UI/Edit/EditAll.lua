@@ -85,14 +85,7 @@ local function row(p)
 	r.chip = E.Chip(chip, S.chip, S.chipEdge)
 	r.label = K.Text(r, B.label, p.name, G.name - 2, G.row / 2, WHITE, A.text)
 	r.says = K.RightWords(r, B.say, B.w - 27, G.row / 2, OC.accent, 1)
-	r:SetScript("OnEnter", function(self)
-		self.over = true
-		dress(self)
-	end)
-	r:SetScript("OnLeave", function(self)
-		self.over = nil
-		dress(self)
-	end)
+	ns.Press(r, dress)
 	r:SetScript("OnClick", open)
 	function r:Refresh() -- before its swatches', which say the one pointed at
 		local rgb, name, first
@@ -137,11 +130,8 @@ function E.BuildAll(parent)
 		end
 	end
 	E.Foot(box, true, K.DEFAULTS, B.reset)
-	K.Defaults(box.more, function()
-		K.ShutWheel()
-	end)
-	K.Add(box.undo, { label = "Undo" })
-	box.rows, box.specs, box.colours = rows, {}, true
+	K.Defaults(box.more)
+	box.rows = rows
 	for _, r in ipairs(rows) do
 		dress(r)
 	end

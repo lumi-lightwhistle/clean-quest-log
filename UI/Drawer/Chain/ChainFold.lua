@@ -14,7 +14,7 @@ local U = ns.U
 local BLACK = { 0, 0, 0 }
 local SHUT = math.pi / 2 -- the arrow's art points down; a quarter turn: right
 
-local fold = { open = false } -- run: it is opening or shutting ({ t, open, from, to (the steps' scroll) })
+local fold = {} -- run: it is opening or shutting ({ t, open, from, to (the steps' scroll) })
 F.chainFold = fold
 
 ----------------------------------------
@@ -100,11 +100,11 @@ end
 -- Whether there is one: fp, or nil.
 function K.SetFold(fp)
 	fold.on = fp ~= nil
-	fold.open = fold.open and fold.on
+	ns.S.panel.fold = ns.S.panel.fold and fold.on
 end
 
 function K.FoldOpen()
-	return fold.open
+	return ns.S.panel.fold
 end
 
 -- How high it is over the steps: 0 with nothing folded.
@@ -119,7 +119,7 @@ function K.RenderFold(fp)
 	if K.FoldH() == 0 then
 		return
 	end
-	local open = fold.open
+	local open = K.FoldOpen()
 	ns.Place(row, F.drawerBody, 0, L.chainTabs.h, w, V.h)
 	row.label:SetText(fp.n == 1 and "1 step done" or fp.n .. " steps done")
 	turned(open)
@@ -143,13 +143,14 @@ function K.RenderFold(fp)
 	K.Fit(row.where, #fp.names == 1 and fp.names[1] or "in " .. #fp.names .. " places",
 		right - V.x - K.Width(row.label) - V.clear)
 	look()
-	local key = w .. "|" .. L.k
+	local key = w .. "|" .. ns.Pixel()
 	if fold.key ~= key then
-		fold.key = key
+		fold.key = nil
 		local s, B = row.sheet, L.chainPlace.line
 		A.Begin(s)
 		A.Line(s, 3, V.h - B.h, B.h, C.chainLine, { { 0, B.from }, { 0.25 * w, V.line * B.share }, { w, V.line } })
 		A.Done(s)
+		fold.key = key
 	end
 end
 
@@ -158,11 +159,11 @@ function K.DrawFoldGround(h)
 	local V, w = L.chainFold, L.wing.w
 	local s = fold.sheet or A.Sheet(F.drawerContent)
 	fold.sheet = s
-	local key = h > 0 and table.concat({ h, w, L.k }, "|") or "none"
+	local key = h > 0 and table.concat({ h, w, ns.Pixel() }, "|") or "none"
 	if s.key == key then
 		return
 	end
-	s.key = key
+	s.key = nil
 	A.Begin(s)
 	if h > 0 then
 		A.Across(s, { sub = -8, h = h, rgb = BLACK, still = true, strong = V.drawer, stops = { { 0, 1 }, { w, 1 } } })
@@ -172,22 +173,23 @@ function K.DrawFoldGround(h)
 		A.Line(s, -6, h - B.h, B.h, C.chainLine, { { 0, B.from }, { 0.25 * w, V.line * B.share }, { w, V.line } })
 	end
 	A.Done(s)
+	s.key = key
 end
 
 ----------------------------------------
 -- Opening and shutting it
 ----------------------------------------
--- Shut at once, not drawn (the chain opens; another quest); open: open, as it was (ns.KeepChain).
-function K.ShutFold(open)
-	fold.open, fold.run = open or false, nil
+-- Shut at once, not drawn (the chain opens; another quest).
+function K.ShutFold()
+	ns.S.panel.fold, fold.run = false, nil
 end
 
 -- Its slide over, before the steps are drawn: as they are to be.
 function K.EndFold()
 	local run = fold.run
 	if run then
-		fold.run, fold.open = nil, run.open
-		ns.S.drawerOff = run.open and run.to or 0
+		fold.run = nil
+		ns.S.panel.fold, ns.S.panel.off = run.open, run.open and run.to or 0
 	end
 end
 
@@ -199,42 +201,39 @@ end
 
 local function settle()
 	K.EndFold()
-	ns.RenderTray()
+	ns.Redraw({ panel = true })
 end
 
-local function step(self, el)
+local sliding = ns.EachFrame("chain fold", function(dt)
 	local run = fold.run
 	if run and fold.row:IsVisible() then
-		run.t = math.min(1, run.t + el / L.chainFold.time)
+		run.t = math.min(1, run.t + dt / L.chainFold.time)
 		slide(run.from + (run.to - run.from) * (1 - (1 - run.t) ^ 3)) -- eased out
 		if run.t < 1 then
-			return
+			return true
 		end
 	end
-	self:SetScript("OnUpdate", nil)
 	if run then
 		settle()
 	end
-end
-
-local guarded = ns.Guard("chain fold", step, settle)
+end, settle)
 
 -- The click: the finished steps slid down from above (laid out over the rest, out of sight), or back up.
 function ns.TurnChainFold()
 	K.EndFold()
 	ns.StopGlide("chain")
-	local open, off = not fold.open, K.StepsView.off()
-	fold.open = true -- laid out open for the way there and back
-	ns.RenderTray()
+	local P = ns.S.panel
+	local open, off = not P.fold, P.off
+	P.fold = true -- laid out open for the way there and back
+	ns.Redraw({ panel = true })
 	local high = F.chainPlan.high -- the finished steps' height
 	if not open and off >= high then -- scrolled past them already: nothing to slide
-		fold.open, ns.S.drawerOff = false, off - high
-		ns.RenderTray()
+		P.fold, P.off = false, off - high
+		ns.Redraw({ panel = true })
 		return
 	end
 	fold.run = { t = 0, open = open, from = open and high or off, to = open and 0 or high }
 	turned(open)
 	slide(fold.run.from)
-	fold.driver = fold.driver or CreateFrame("Frame")
-	fold.driver:SetScript("OnUpdate", guarded)
+	sliding:Go()
 end

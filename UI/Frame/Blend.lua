@@ -21,33 +21,33 @@ local function soft()
 	return f and f:IsVisible() and ns.M and not ns.SwapMoving() and (F.options and F.options:IsVisible() or ns.Editing()) or false
 end
 
--- Another look has come: the whole window is drawn once more in it (ns.RenderAll's parts), a part a frame, as all of it is more than
--- one frame's worth (8 ms in game, 24 Dec 2026) and nothing of it is seen to change.
-local LAST = { function()
-	ns.RenderList()
-	ns.RenderPage()
-end, function()
-	ns.RenderDrawer()
-end, function()
-	ns.RenderXP()
-	ns.RenderButtons()
-	ns.Opt.Refresh() -- the settings' pictures of the log
-end }
-local at, waits -- the next of them; what it waits on
+-- Another look has come: the whole window is drawn once more in it, some of it a frame, as all of it is more than one frame's worth (8 ms
+-- in game, 24 Dec 2026) and nothing of it is seen to change.
+local LAST = { { list = true, page = true }, { chain = true }, { xp = true, buttons = true } }
+local at -- the next of them
 
--- all: the rest of them now.
-local function last(all)
-	waits = ns.Drop(waits)
-	while at and ns.frame:IsShown() do -- (hidden: drawn as it opens)
-		local fn = LAST[at]
-		at = at < #LAST and at + 1 or nil
-		ns.Try("blend", fn)
-		if at and not all then
-			waits = ns.Wait(0, last)
-			return
-		end
+-- That one. True while there are more.
+local function draws()
+	if not (at and ns.frame:IsShown()) then -- (hidden: drawn as it opens)
+		at = nil
+		return false
 	end
-	at = nil
+	ns.Redraw(LAST[at])
+	at = at < #LAST and at + 1 or nil
+	if not at then
+		ns.Try("blend", ns.Opt.Refresh) -- the settings' pictures of the log
+	end
+	return at ~= nil
+end
+local after = ns.EachFrame("blend", draws)
+
+-- All that are left, now.
+local function last()
+	local more = at ~= nil
+	while more do
+		more = draws()
+	end
+	after:Stop()
 end
 
 local function land()
@@ -68,7 +68,8 @@ local function land()
 		ns.LandLists()
 	end
 	if r.look then
-		at, waits = 1, ns.Drop(waits) or ns.Wait(0, last)
+		at = 1
+		after:Go()
 	end
 end
 
@@ -100,7 +101,7 @@ end
 local function begin()
 	far = far or ns.Spring(0, draw, 0.004, PACE)
 	run = run or {}
-	last(true)
+	last()
 	if run.look then
 		run.look = ns.LookWay(run.picks)
 	end
@@ -179,7 +180,7 @@ function ns.LandBlend()
 		far:Go(1, true)
 		ns.Try("blend", draw)
 	end
-	last(true)
+	last()
 	ns.LandSteps()
 	for part, p in pairs(parts) do
 		if p.redraw or p.x:Moving() then
@@ -197,26 +198,25 @@ end
 ----------------------------------------
 -- A change of settings
 ----------------------------------------
-local LISTS = { RenderListArt = true, ApplyHeads = true, RenderList = true, RenderOpenZones = true, ApplyListSize = true, Repaint = true }
-local GOES = { mapChain = "chain", autoChain = "chain", chainLine = "steps", chainRows = "steps", repMedal = "medal" }
+-- How it goes over: as its row says (`over`: "lists", "chain", "steps", "medal"), else the list's two copies where its draw changes how the
+-- list looks.
+local LISTS = { RenderListArt = true, ApplyHeads = true, list = true, ["list chain"] = true, RenderOpenZones = true, ApplyListSize = true }
 
 -- What `changed` touches: the strengths in it, whether the list looks another way, and the one part it changes, if that is all.
 local function touches(changed)
 	local numbers, lists, part, more = {}, false, nil, false
-	for field, new in pairs(changed) do
-		local how, fine = ns.SettingDraw(field)
-		local goes = GOES[field]
-		if new == "same" and not (parts[goes] and parts[goes].redraw) then -- shown already, or not on its way
-			goes = nil
-		elseif fine then
+	for field in pairs(changed) do
+		local p = ns.SETTINGS[field]
+		local over = p.over or LISTS[p.redraw] and "lists" or nil
+		if p.fine then
 			numbers[field] = true
 		else
-			lists = lists or LISTS[how] or field == "xpShow"
+			lists = lists or over == "lists"
 		end
-		if not goes then
+		if over == nil or over == "lists" then
 			more = true
 		elseif part ~= "chain" then
-			part = goes
+			part = over
 		end
 	end
 	return numbers, lists and F.list:IsVisible(), not more and part or nil
@@ -248,7 +248,7 @@ function ns.Soften(changed, write, redraw)
 		write()
 		through(part, redraw)
 		return
-	elseif changed.mapSide == true then
+	elseif changed.mapSide then
 		ns.LandBlend()
 		write()
 		if not ns.CoverSides(redraw) then
@@ -278,16 +278,12 @@ function ns.Soften(changed, write, redraw)
 	go()
 end
 
--- The theme's picks; `later`: its caller draws the log.
-function ns.SoftenLook(picks, later)
+-- The theme's picks.
+function ns.SoftenLook(picks)
 	if not soft() then
 		ns.LandBlend()
 		ns.WearLook(picks)
-		if later then
-			ns.PaintAll()
-		else
-			ns.Repaint()
-		end
+		ns.Repaint()
 		return
 	end
 	at = nil -- the last look's: drawn once this one has come

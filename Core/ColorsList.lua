@@ -19,7 +19,7 @@ C.boxLip = { 1, 232 / 255, 190 / 255, 0.09 }
 C.boxTick = hex("ffd257")
 
 ----------------------------------------
--- The world path (UI/Frame/MapPath.lua)
+-- The world path (UI/Map/MapPath.lua)
 ----------------------------------------
 -- The light in the place the map shows, and its name; a step's name; a menu's arrow, under the pointer
 C.pathHere, C.pathHereName = hex("e4b868"), hex("ffd100")

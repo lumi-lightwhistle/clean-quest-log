@@ -129,7 +129,7 @@ local showsFrom = 0
 function SA.ShowArtFrom(y)
 	if showsFrom ~= y then
 		showsFrom = y
-		if Logic.TEX_ART[ns.Tex("list", "look")] then
+		if Logic.TEX_ART[ns.Setting("texList")] then
 			ns.RenderPanelArt("list")
 		end
 	end

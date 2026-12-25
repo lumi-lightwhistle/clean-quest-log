@@ -45,22 +45,15 @@ local function check(state)
 	return #list
 end
 
-T.test("default page (6184)", function()
+T.test("the four measured pages: every block where the mock has it", function()
 	T.Load()
-	T.ok(check("default") >= 12)
+	T.ok(check("default") >= 12) -- 6184
+	T.ok(check("progress") >= 12) -- 92069: goals and rewards
+	check("nochain") -- 2741: no chain, no text
+	check("longchain") -- 3509: a spacer for no chips
 end)
-T.test("progress page with goals and rewards (92069)", function()
-	T.Load()
-	T.ok(check("progress") >= 12)
-end)
-T.test("no chain, no text (2741)", function()
-	T.Load()
-	check("nochain")
-end)
-T.test("long chain, spacer for no chips (3509)", function()
-	T.Load()
-	check("longchain")
-end)
+-- positive margins add instead of collapsing
+T.catches("if a >= 0 and b >= 0 then\n\t\treturn max(a, b)", "if a >= 0 and b >= 0 then\n\t\treturn a + b")
 T.test("collapse rules", function()
 	local C = T.Load().Logic.Collapse
 	T.eq(C(8, 12), 12)

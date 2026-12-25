@@ -1,14 +1,9 @@
 """One command before a change is handed over (docs/history/RESTRUCTURE-PLAN.md section 4): every offline check and the lints. It
 prints only what fails, and one summary line.
 
-Usage: python tools/prereview.py          check_lua, check_toc, make_art --check, runtests, the perf budget
-                                          (tools/profile.py --check), the repo map (rewritten when stale), the tools'
-                                          self-tests (check_lua, check_toc, shotdiff, locals, profile,
-                                          release, zipcheck, space) and the lints
-       python tools/prereview.py --full   the same, then tools/break_check.py (every suite shown failing once; it
-                                          rewrites tests/break-log.txt)
-       python tools/prereview.py --read-only [--full]   writes nothing: a stale map fails instead of being rewritten
-                                          and the break check keeps no log (when other sessions share the checkout)
+Usage: python tools/prereview.py   check_lua, check_toc, gamenames, make_art --check, the tests and the mistakes they must notice
+                                   (tools/runtests.py), the perf budget (tools/profile.py --check), the tools' self-tests
+                                   and the lints; it writes nothing
 
 Exit 0 when nothing fails, 1 otherwise. Needs lupa, numpy and pillow (pip install lupa numpy pillow).
 
@@ -16,12 +11,17 @@ The lints read the Lua as text with comments blanked, so each is a heuristic tha
 reviewer still reads the change. Every lint's hits are errors.
   header     every add-on and test Lua file starts with a comment
   banners    every add-on Lua file has a section banner (a comment between two `-----` lines; the map uses them)
-  size       add-on files over 400 lines
+  size       add-on files over 400 lines or 16 KB (tools/repomap.py says how much room a file has left)
   owners     each ns.S field, ns.db / ns.cdb and ns.M is written only in its owner folder, and ns.S / ns.F are
              created only in Core/State.lua (docs/history/RESTRUCTURE-PLAN.md section 3, the owner table); the pick
              only by ns.SetPick; Data/ calls no ns.Render* (ns.DataChanged instead)
+  oneway     what the add-on has one way to is done that way alone (ONE_WAY): drawing a part of the window, the game's
+             timers and sounds, a press of the mouse elsewhere
+  guards     the game's names (App/GameNames.lua) are read straight, never asked first whether they are there
+  memos      what a part shows (x.key and the like) is noted after it is drawn, never before: x.key = nil, the draw,
+             x.key = key. Noted first, a part that failed half drawn stays so until something else about it changes
   fkeys      each F key is assigned in one file
-  defs       each ns.X is defined (a function, or a top-level assignment) in one file
+  defs       each ns.X and Logic.X is defined (a function, or a top-level assignment) in one file
   names      no ns.* / Logic.* name of the frozen list is lost (except those the user had removed, in
              tools/names-removed.txt). The files list one name per line (`ns.Name` or `Logic.Name`; the rest of
              the line and `#` comments are ignored). New names need no list (the user dropped that ledger, 15 Dec
@@ -32,24 +32,25 @@ reviewer still reads the change. Every lint's hits are errors.
   tokens     no u(<number>) or literal colour (a colour call with a number other than 0 or 1, a |c colour code)
              outside the allowlist (Core/Layout.lua and the colour file); a line whose comment says "alpha"
              documents its alpha
-  breaks     every break text in tools/break_check.py is found exactly once in the add-on's Lua
   testnames  every ns name and F key the tests use is still defined
-  docs       the docs an agent reads stay small: AGENTS.md <= 5 KB, docs/STATUS.md <= 3 KB, docs/areas.md <= 9.5 KB,
-             docs/testing.md <= 10 KB, each docs/map/*.md and docs/decisions/*.md <= 12 KB; lines <= 200 characters
-             in them and REPOMAP.md; the cards' maps and decisions files exist; the decisions index (docs/decisions.md)
-             names every file of docs/decisions/; every suite has its row in docs/testing.md
+  docs       a page read whole stays small (DOC_LIMITS); what is read by part has a limit for the part (SECTION) and none for the
+             whole: a section of docs/decisions/ and docs/areas.md, a topic of docs/agents/quirks/; lines <= 200 characters;
+             docs/areas.md's cards name every decisions file, AGENTS.md every quirks topic, and only those there are; and a page of
+             docs/ named by its path, anywhere but in docs/history/, is there
   The leftover lints (a replaced thing goes in the same change; each allowlist entry has its reason, and a stale one
   fails):
   art        every TGA in Media/ is named (a string) by add-on Lua, every tools/art-src/ file by tools/make_art.py
              (make_art --check covers the textures' bytes and files it doesn't make); exceptions in ART_ALLOW
-  savedkeys  every key Settings/ stores (db / cdb, the rows of ns.AddSettings) is read besides its writing lines and the
-             settings window: directly, through its getter or ns.Setting("key"); exceptions in SAVED_ALLOW
+  savedkeys  every key Settings/ stores (db / cdb, the rows of Settings/Rows.lua) is read besides its writing lines and
+             where the player sets it: directly, or by its name (ns.Setting("key")); exceptions in SAVED_ALLOW. And a
+             setting that is read, tried or saved by its name has a row
   unused     every ns function is used by add-on code besides its definition (a call, an alias, its name as a string);
              test hooks and the like in UNUSED_ALLOW. A frozen name goes only with the user's OK
 """
 import argparse
-import ast
 import bisect
+import collections
+import functools
 import os
 import re
 import subprocess
@@ -63,23 +64,27 @@ MAX_LINES = 400
 MAX_BYTES = 16384
 BANNER = re.compile(r"^-{20,}\s*$")
 LONG_OPEN = re.compile(r"\[(=*)\[")
+READS = {"ns": re.compile(r"(?<![\w.])ns\.([A-Za-z_]\w*)\b(?!\s*=(?!=))"), "text": re.compile(r"[\"']([A-Za-z_]\w*)[\"']"),
+         "db": re.compile(r"\b\w*(?:db|DB)\.(\w+)\b(?!\s*=(?!=))"), "field": re.compile(r"\w\.(\w+)\b(?!\s*=(?!=))")}
 
 # Owners (docs/history/RESTRUCTURE-PLAN.md section 3): a path prefix matches today's file (UI/List.lua) and the area folder
 # (UI/List/...).
 STATE = "Core/State.lua"
 SETTINGS = ("Settings/",)
-PICK = "UI/Drawer/Pane/DrawerSlide.lua"  # the pick and its place: ns.SetPick only (CO5)
+PICK = "UI/Drawer/Pane/ChainState.lua"  # the pick and its place: ns.SetPick only (CO5)
 UI_CALLS = re.compile(r"(?<![\w.])ns\.(Render\w*|DrawerIsOpen)\b")  # the UI's draws and its drawer's state, called or passed
 S_OWNERS = {"sel": ("UI/List",), "q": ("UI/List",), "qRaw": ("UI/List",), "qShut": ("UI/List",),
-            "listPos": ("UI/List",), "pick": (PICK,), "want": ("UI/Drawer",),
-            "drawerOff": ("UI/Drawer",), "pageOff": ("UI/Page",), "goalsOpen": ("UI/Page",), "flt": ("UI/List",),
+            "listPos": ("UI/List",), "want": (PICK,), "panel": ("UI/Drawer",),
+            "pageOff": ("UI/Page",), "goalsOpen": ("UI/Page",), "flt": ("UI/List",),
             "peek": ("UI/List",),
-            "obj": (PICK,), "mapZ": (PICK,), "home": (PICK,), "mapShut": ("UI/Drawer",),
-            "tabOff": ("UI/Drawer",), "chainView": ("UI/Drawer",),
             "swapOpen": ("UI/Frame/Swap",)}
+PANEL_OWNERS = {"pick": (PICK,), "obj": (PICK,), "mapZ": (PICK,), "home": (PICK,), "open": (PICK,)}  # the rest: all of UI/Drawer
 CDB_OWNERS = {"closed": ("UI/List", "Settings/")}
 M_OWNERS = ("Data/Snapshot",)
 KITS = {"PageKit": "UI/Page/", "DrawerKit": "UI/Drawer/", "ListKit": "UI/List/"}
+# What an area is built of, read by nobody else: it says what others need of it (ns.ListParts, ns.PageParts, ns.ChainParts).
+INSIDE = {"rows": "UI/List/", "openBeds": "UI/List/", "listFade": "UI/List/", "listFadeTop": "UI/List/", "pageBlocks": "UI/Page/",
+          "chainRows": "UI/Drawer/", "chainHeads": "UI/Drawer/", "chainFades": "UI/Drawer/"}
 # Where sizes and colours live (R3 moved ns.C from UI/Art.lua to Core/Colors.lua).
 TOKEN_ALLOW = ("Core/Layout.lua", "Core/Layout/", "Core/Colors.lua", "Core/ColorsRewards.lua",
                "Core/ColorsList.lua")
@@ -101,6 +106,30 @@ class Source:
 
     def line(self, offset):
         return bisect.bisect_right(self.starts, offset)
+
+    @functools.cached_property
+    def targets(self):
+        """[(offset, target)] of every assignment: the only target, or each of several (`S.pick, S.obj = ...`)."""
+        out = []
+        for m in ASSIGN.finditer(self.code):
+            at, parts = m.start(1), m.group(1).split(",")
+            before = self.code[max(0, at - 200):at].rstrip(" \t")
+            if len(parts) > 1 and not (before == "" or before[-1] in "\n;)" or STATEMENT_KEY.search(before)):
+                at, parts = at + len(",".join(parts[:-1])) + 1, parts[-1:]  # a table constructor's key = value, ...
+            for part in parts:
+                out.append((at + len(part) - len(part.lstrip()), part.strip()))
+                at += len(part) + 1
+        return out
+
+    @functools.cached_property
+    def reads(self):
+        """{kind: {name: [lines]}} of the names read (not assigned): "ns" ns.X, "db" db.X or cdb.X, "field" any.X, "text" the
+        name alone in a string."""
+        out = {kind: collections.defaultdict(list) for kind in READS}
+        for kind, pattern in READS.items():
+            for m in pattern.finditer(self.code):
+                out[kind][m.group(1)].append(self.line(m.start()))
+        return out
 
 
 def blank_comments(text):
@@ -178,12 +207,13 @@ def lint_banners(addon):
 
 
 def lint_size(addon):
-    out = [(s.rel, len(s.lines), "%d lines (over %d)" % (len(s.lines), MAX_LINES))
+    split = ": split it by job, don't squeeze it (docs/agents/workflow.md, Keeping it lean)"
+    out = [(s.rel, len(s.lines), "%d lines (over %d)%s" % (len(s.lines), MAX_LINES, split))
            for s in addon if len(s.lines) > MAX_LINES]
     for s in addon:  # C5: no file is a long read again
         n = len(s.text.encode("utf-8"))
         if n > MAX_BYTES:
-            out.append((s.rel, 1, "%d bytes (over %d)" % (n, MAX_BYTES)))
+            out.append((s.rel, 1, "%d bytes (over %d)%s" % (n, MAX_BYTES, split)))
     return out
 
 
@@ -214,18 +244,7 @@ def field_writes(src, bases):
     only target or one of several (`S.pick, S.obj = ...`), and for each rawset(<base>, "field", ...)."""
     alt = "|".join(re.escape(b) for b in sorted(bases))
     target = re.compile(r"(?:" + alt + r")(?:\.([A-Za-z_]\w*)|\[[ \t]*[\"']([A-Za-z_]\w*)[\"'][ \t]*\])")
-    out = []
-    for m in ASSIGN.finditer(src.code):
-        at, parts = m.start(1), m.group(1).split(",")
-        before = src.code[:at].rstrip(" \t")
-        if len(parts) > 1 and not (before == "" or before[-1] in "\n;)" or STATEMENT_KEY.search(before)):
-            at, parts = at + len(",".join(parts[:-1])) + 1, parts[-1:]  # a table constructor's key = value, ...
-        for part in parts:
-            lead = len(part) - len(part.lstrip())
-            t = target.match(part.strip())
-            if t:
-                out.append((at + lead, t.group(1) or t.group(2)))
-            at += len(part) + 1
+    out = [(at, t.group(1) or t.group(2)) for at, t in ((at, target.match(part)) for at, part in src.targets) if t]
     rawset = re.compile(r"(?<![\w.])rawset[ \t]*\([ \t]*(?:" + alt + r")[ \t]*,[ \t]*[\"']([A-Za-z_]\w*)[\"']")
     return out + [(m.start(), m.group(1)) for m in rawset.finditer(src.code)]
 
@@ -246,6 +265,10 @@ def lint_owners(addon):
                 hits.append((s.rel, s.line(o), "writes S.%s, which has no owner in the owner table" % field))
             elif not owned(s.rel, owner):
                 hits.append((s.rel, s.line(o), "writes S.%s (owner: %s)" % (field, owner[0])))
+        panel = {b + ".panel" for b in {"ns.S"} | aliases(s.code, "S")}
+        for o, field in field_writes(s, panel | aliases(s.code, "S.panel")):
+            if not owned(s.rel, PANEL_OWNERS.get(field, S_OWNERS["panel"])):
+                hits.append((s.rel, s.line(o), "writes S.panel.%s (owner: %s)" % (field, PANEL_OWNERS.get(field, S_OWNERS["panel"])[0])))
         for name, table, owners in (("db", "CleanQuestLogDB", {}), ("cdb", "CleanQuestLogCharDB", CDB_OWNERS)):
             if not owned(s.rel, SETTINGS):
                 for whole in ("ns." + name, table):
@@ -257,6 +280,8 @@ def lint_owners(addon):
         if not owned(s.rel, M_OWNERS):
             offsets = table_writes(s, "ns.M") + [o for o, _ in field_writes(s, {"ns.M"} | aliases(s.code, "M"))]
             hits += [(s.rel, s.line(o), "writes ns.M (owner: %s)" % M_OWNERS[0]) for o in offsets]
+            hits += [(s.rel, s.line(o), "writes a quest's table: it stays while the quest is the same (owner: %s)" % M_OWNERS[0])
+                     for o, _ in field_writes(s, {"q", "quest"})]
         if s.rel.startswith("Data/"):  # data code asks for a redraw through ns.DataChanged (App/Lifecycle.lua, CO5)
             hits += [(s.rel, s.line(m.start()), "data code reaches ns.%s (ask through ns.DataChanged)" % m.group(1))
                      for m in UI_CALLS.finditer(s.code)]
@@ -290,8 +315,8 @@ def lint_fkeys(addon):
     return hits
 
 
-STRICT_DEF = re.compile(r"^[ \t]*function\s+ns\.([A-Za-z_]\w*)\s*\(|^ns\.([A-Za-z_]\w*)\s*=(?!=)"
-                        r"|^[ \t]*ns\.([A-Za-z_]\w*)\s*=\s*function\b", re.M)
+STRICT_DEF = re.compile(r"^[ \t]*function\s+((?:ns|Logic)\.[A-Za-z_]\w*)\s*\(|^((?:ns|Logic)\.[A-Za-z_]\w*)\s*=(?!=)"
+                        r"|^[ \t]*((?:ns|Logic)\.[A-Za-z_]\w*)\s*=\s*function\b", re.M)
 
 
 def lint_defs(addon):
@@ -301,7 +326,7 @@ def lint_defs(addon):
             name = m.group(1) or m.group(2) or m.group(3)
             first = seen.setdefault(name, s.rel)
             if first != s.rel:
-                hits.append((s.rel, s.line(m.start()), "ns.%s is also defined in %s" % (name, first)))
+                hits.append((s.rel, s.line(m.start()), "%s is also defined in %s" % (name, first)))
     return hits
 
 
@@ -343,6 +368,68 @@ def lint_listrules(addon):
             for s in addon if not s.rel.startswith("UI/List") for m in pat.finditer(s.code)]
 
 
+# What is done, the files that do it, and the way to it for all the others.
+GAME_NAMES = "App/GameNames.lua"  # a list of names, none of them called
+ONE_WAY = [
+    (r"(?<!function )(?<![\w.])ns\.(?:RenderList|RenderPage|RenderXP|RenderDrawer|RenderChainPanel|RenderGives|RenderButtons|SwapAfterDraw)\b",
+     ("Core/Draw.lua",), "a part drawn by hand: ns.Redraw (Core/Draw.lua) says which"),
+    (r"\bOnMouseDown\b", ("Core/Press.lua", "Core/Scroll.lua", "UI/Frame/Swap.lua", "UI/Frame/Window.lua", "UI/List/ListRows.lua", "UI/List/RowParty.lua",
+                          "UI/List/SortPanel.lua", "UI/Options/OptionsHand.lua"),
+     "a press of its own: ns.Press (Core/Press.lua)"),
+    (r"\bInCombatLockdown\b", ("Core/Core.lua", "App/Keys.lua"), "a fight asked about by hand: ns.InCombat (Core/Core.lua)"),
+    (r"\bIsProtected\b", ("Core/Core.lua",), "a locked frame asked about by hand: ns.Locked (Core/Core.lua)"),
+    (r"\bOnUpdate\b", ("Core/Clock.lua",), "a clock of its own: ns.EachFrame, ns.Watch or ns.WhileShown (Core/Clock.lua), guarded and in order"),
+    (r"\bC_Timer\b", ("Core/Core.lua",), "a timer of its own: ns.After or ns.Every (Core/Core.lua), which keep an error for /cql check"),
+    (r"\b(?:PlaySound|SOUNDKIT)\b", ("Core/Core.lua",), "a sound of its own: ns.Sound (Core/Core.lua) asks its setting"),
+    (r"\bGLOBAL_MOUSE_DOWN\b", ("Core/Core.lua", "UI/Map/MapClick.lua"),
+     "a press elsewhere caught by hand: ns.Elsewhere (Core/Core.lua)"),
+    (r"\b(?:GetItemInfo|CreateFromItemID|GET_ITEM_INFO_RECEIVED|SetItemByID|SetQuestLogItem|HandleModifiedItemClick)\b", ("Core/Items.lua", "App/Check.lua"),
+     "an item's name, tooltip or click by hand: ns.ItemInfo, ns.ItemTip, ns.ItemClick (Core/Items.lua)"),
+    (r"\b(?:Get)?LibQuestieDB\b", ("Data/Questie.lua",), "QuestieDB reached by hand: ns.Questie.Lib (Data/Questie.lua)"),
+    (r"\b(?:C_Reputation|GetFactionInfoByID|GetFactionDataByID)\b", ("Data/Faction.lua", "App/Check.lua"),
+     "a faction read by hand: ns.Faction, ns.Standing (Data/Faction.lua)"),
+    (r"\bGetPhysicalScreenSize\b", ("Core/Widgets.lua", "App/Check.lua"),
+     "a pixel measured by hand: ns.Pixel, ns.Whole, ns.Thick (Core/Widgets.lua)"),
+    (r'\brawget\(_G, (?!"(?:CleanQuestLog\w*|Questie\w*|(?:Get)?LibQuestieDB|QuestXP|Spoken|VoiceOver'
+     r'|WorldMapFrame|QuestMapFrame|QuestLogPopupDetailFrame|ColorPickerFrame|QuestModelScene)"\))', (),
+     "a name of the game's read as if it could be missing: read it straight (/cql check says when one is gone); rawget is for other"
+     " add-ons and for what the game loads when it is first needed"),
+    (r"(?m)^\s*(?:L|ns\.Layout)\.\w+(?:\.\w+)+ *(?:,[^=\n]*)?=(?!=)", ("Core/", "UI/Drawer/Pane/MapChain.lua"),
+     "a size or a place of the window's changed by hand: L.Arrange (Core/Layout/Arrange.lua) puts every part where it goes"),
+]
+
+
+def lint_oneway(addon):
+    return [(s.rel, s.line(m.start()), says) for pat, home, says in ONE_WAY
+            for s in addon if not s.rel.startswith(home + (GAME_NAMES,)) for m in re.finditer(pat, s.code)]
+
+
+def lint_guards(addon):
+    """The game's names asked whether they are there, in the ways one asks: X and X.y(), not X, type(X), X or "words", X ~= nil."""
+    names, table = set(), ""
+    for word in re.search(r"\[\[(.*)\]\]", (ROOT / GAME_NAMES).read_text(encoding="utf-8"), re.S).group(1).split():
+        if word.endswith(":"):
+            table = word[:-1] + "."
+            names |= {word[:-1], word.split(".")[0].rstrip(":")}
+        else:
+            names.add(table + word)
+    a = "(%s)" % "|".join(sorted(map(re.escape, names), key=len, reverse=True))
+    ways = re.compile(r'(?<![\w.:"])(?<!== )%s and [^\n]*\b\1\b|\bnot \(?%s\b(?!\s*[(.:\[])|\btype\(%s\)|(?<![\w.:"])%s (?:or ["\'{]|[~=]= nil)' % (a, a, a, a))
+    return [(s.rel, s.line(m.start()), "asks whether the game has %s: it does (/cql check says when it is gone)" % next(filter(None, m.groups())))
+            for s in addon for m in ways.finditer(s.code)]
+
+
+MEMO = r"[\w.]*(?:[kK]ey|\bdrawn|\brestFor)"
+MEMOS = [re.compile(r"(?m)^(\t*)if (%s) == (\w+) then\n\1\treturn[^\n]*\n\1end\n\1\2\b[^\n=]*= *\3\b" % MEMO),
+         re.compile(r"(?m)^(\t*)if (\w+) == (%s) then\n\1\treturn[^\n]*\n\1end\n\1\3\b[^\n=]*= *\2\b" % MEMO),
+         re.compile(r"(?m)^(\t*)if (%s) ~= (\w+) then *\n\1\t\2\b[^\n=]*= *\3\b" % MEMO)]
+
+
+def lint_memos(addon):
+    return [(s.rel, s.line(m.start()), "notes what it shows before drawing it: nil first, the key after the draw")
+            for s in addon for pat in MEMOS for m in pat.finditer(s.code)]
+
+
 def lint_kits(addon):
     hits = []
     for s in addon:
@@ -352,6 +439,15 @@ def lint_kits(addon):
                 hits.append((s.rel, s.line(m.start()), "ns.%s is not a known area kit (add it to KITS)" % m.group(1)))
             elif not s.rel.startswith(folder):
                 hits.append((s.rel, s.line(m.start()), "uses ns.%s outside %s" % (m.group(1), folder)))
+        for m in re.finditer(r"(?<![\w.])(?:ns\.)?F\.(%s)\b" % "|".join(INSIDE), s.code):
+            if not s.rel.startswith(INSIDE[m.group(1)]):
+                hits.append((s.rel, s.line(m.start()), "reads F.%s, which %s is built of: ask it (as ns.ListParts)" % (m.group(1), INSIDE[m.group(1)])))
+        if not s.rel.startswith("UI/Map/MapDock"):
+            called = ["ns.MapDock"] + [m.group(1) for m in re.finditer(r"\blocal (\w+) = ns\.MapDock\b(?!\.)", s.code)]
+            called += [a.strip() for m in re.finditer(r"\blocal ([\w, ]+?) = ([^\n]*\bns\.MapDock\b[^\n]*)", s.code)
+                       for a, b in zip(m.group(1).split(","), m.group(2).split(",")) if b.strip() == "ns.MapDock"]
+            for m in re.finditer(r"(?<![\w.])(?:%s)\.([a-z]\w*)" % "|".join(map(re.escape, dict.fromkeys(called))), s.code):
+                hits.append((s.rel, s.line(m.start()), "reads or writes the docked map's own note %s: ask it (D.Here, D.Docked, D.Next: UI/Map/MapDock*.lua)" % m.group(1)))
     return hits
 
 
@@ -390,50 +486,6 @@ def lint_tokens(addon):
                 hits.append((s.rel, line, "%s with literal %s" % (m.group(1), ", ".join(odd[:4]))))
         for m in re.finditer(r"\|c[0-9a-fA-F]{8}", s.code):
             hits.append((s.rel, s.line(m.start()), "colour code %s" % m.group(0)))
-    return hits
-
-
-def break_texts():
-    """[(suite, file or None, text)] from BREAKS in tools/break_check.py: an entry is (file, old, new, rule), or a
-    list of such tuples, or a tuple/dict whose text comes first or under "old" / "text"."""
-    tree = ast.parse((TOOLS / "break_check.py").read_text(encoding="utf-8"))
-    breaks = None
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "BREAKS" for t in node.targets):
-            breaks = ast.literal_eval(node.value)
-    out = []
-
-    def one(suite, entry):
-        if isinstance(entry, dict):
-            out.append((suite, entry.get("file"), entry.get("old", entry.get("text"))))
-        elif isinstance(entry, (list, tuple)) and entry and isinstance(entry[0], (list, tuple, dict)):
-            for e in entry:
-                one(suite, e)
-        elif isinstance(entry, (list, tuple)) and len(entry) >= 2:
-            if isinstance(entry[0], str) and entry[0].endswith(".lua"):
-                out.append((suite, entry[0], entry[1]))
-            else:
-                out.append((suite, None, entry[0]))
-
-    for suite, entry in (breaks or {}).items():
-        one(suite, entry)
-    return out
-
-
-def lint_breaks(addon):
-    hits = []
-    try:
-        texts = break_texts()
-    except (SyntaxError, ValueError) as e:
-        return [("tools/break_check.py", 0, "BREAKS could not be read: %s" % e)]
-    for suite, file, text in texts:
-        found = [(s.rel, s.text.count(text)) for s in addon if text in s.text]
-        total = sum(n for _, n in found)
-        if total != 1:
-            where = ", ".join("%s x%d" % f for f in found) or "nowhere"
-            hits.append(("tools/break_check.py", 0, "%s: break text found %d times (%s)" % (suite, total, where)))
-        elif file and found[0][0] != file:
-            hits.append(("tools/break_check.py", 0, "%s: break text is in %s, not %s" % (suite, found[0][0], file)))
     return hits
 
 
@@ -477,9 +529,9 @@ SAVED_ALLOW = {}  # a saved key: why no add-on code reads it
 UNUSED_ALLOW = {  # an ns function: why nothing in the add-on calls it
     "QuestRGB": "a frozen name: the ideas and list suites ask a level's colour with it",
     "ScrollDrawer": "a test hook: the chainrows suite scrolls the chain with it",
-    "SetTex": "a test hook: a picture or a slider of Settings > Quest list saved by its part (ns.KeepSettings)",
     "Resting": "a test hook: whether any of the settings' movement still runs",
     "ScrollPage": "a test hook: the details, ideas and pagefx suites scroll the page with it",
+    "SearchOpen": "a test hook: the ideas, keys and select suites ask whether the search's field is open with it",
 }
 ART_SRC = TOOLS / "art-src"
 
@@ -506,16 +558,19 @@ def lint_art(addon):
     return hits + stale_allow(ART_ALLOW, "tools/prereview.py ART_ALLOW", need)
 
 
-ROW = re.compile(r"\b(\w+)\s*=\s*(?:\{\s*(?:choices|bool|min|list)\s*=|size\()")  # a setting's row (ns.AddSettings)
+ROWS = "Settings/Rows.lua"  # ns.SETTINGS, a row each
+SHOWN = (ROWS, "UI/Options/", "UI/Edit/EditBoxes.lua", "UI/List/SortPanel.lua")  # where the player sets one: no reading of it
+ROW = re.compile(r"^\t(\w+) = \{(.*?)(?=^\t\w+ = \{|^\})", re.M | re.S)
+BY_NAME = re.compile(r"ns\.(?:Kept)?Setting\(\"(\w+)\"\)|ns\.(?:Keep|Try)Settings\(\{([^{}]*)\}\)")
 
 
 def saved_keys(addon):
-    """(keys, writes, accessors): the db / cdb fields Settings/Settings.lua stores a value in (a line that only clears
-    one doesn't count) and every row the Settings/ files give ns.AddSettings; the (file, line) of each key's writes; and
-    the getter a row is read through (`ns.Name = ns.Getter("field")`)."""
-    keys, writes, accessors = {}, {}, {}
+    """(keys, writes, rows): the db / cdb fields Settings/Settings.lua stores a value in (a line that only clears one
+    doesn't count) and every row of Settings/Rows.lua that is saved there; the (file, line) of each key's writes; and
+    the names of all the rows."""
+    keys, writes, rows = {}, {}, set()
     lhs = re.compile(r"^[ \t]*((?:(?:ns\.)?c?db\.\w+\s*,\s*)*(?:ns\.)?c?db\.\w+)\s*=(?!=)(.*)$", re.M)
-    for src in (s for s in addon if s.rel.startswith("Settings/")):
+    for src in addon:
         for m in lhs.finditer(src.code) if src.rel == "Settings/Settings.lua" else []:
             line = src.line(m.start())
             clears = re.fullmatch(r"\s*nil(?:\s*,\s*nil)*\s*", m.group(2)) is not None
@@ -523,27 +578,28 @@ def saved_keys(addon):
                 writes.setdefault(key, set()).add((src.rel, line))
                 if not clears:
                     keys.setdefault(key, (src.rel, line))
-        for m in ROW.finditer(src.code):
-            keys.setdefault(m.group(1), (src.rel, src.line(m.start())))
-        for m in re.finditer(r"ns\.(\w+)[^\n=]*=\s*ns\.Getter\(\"(\w+)\"\)", src.code):
-            accessors[m.group(2)] = m.group(1)
-    return keys, writes, accessors
+        for m in ROW.finditer(src.code) if src.rel == ROWS else []:
+            rows.add(m.group(1))
+            if not re.match(r"\s*outside = true", m.group(2)):
+                keys.setdefault(m.group(1), (src.rel, src.line(m.start())))
+    return keys, writes, rows
 
 
 def lint_savedkeys(addon):
     """Every key Settings/ stores is read by some add-on code besides the lines that write it (its defaults and clearing
-    lines) and the settings window that shows it: directly, through its getter, by its name in a string (ns.Setting;
-    Logic.TEX_FIELDS, read by ns.Tex) or as a field of the table it is handed on in (ns.ListSize)."""
-    keys, writes, accessors = saved_keys(addon)
+    lines) and where the player sets it: directly, by its name in a string (ns.Setting) or as a field of the table it is
+    handed on in (ns.ListSize). And each name a setting is read, tried or saved by has a row."""
+    keys, writes, rows = saved_keys(addon)
     need, hits = set(), []
+    for s in addon:
+        for m in BY_NAME.finditer(s.code):
+            for name in [m.group(1)] if m.group(1) else re.findall(r"(?<![\w.])(\w+)\s*=(?!=)", m.group(2)):
+                if name not in rows:
+                    hits.append((s.rel, s.line(m.start()), "no setting %s: each has its row in %s" % (name, ROWS)))
     for key, (f, line) in sorted(keys.items()):
-        read = any((s.rel, s.line(m.start())) not in writes.get(key, ()) for s in addon
-                   for m in re.finditer(r"\b\w*(?:db|DB)\.%s\b(?!\s*=(?!=))" % key, s.code))
+        read = any((s.rel, n) not in writes.get(key, ()) for s in addon for n in s.reads["db"].get(key, ()))
         if not read:
-            named = r"[\"']%s[\"']|\w\.%s\b(?!\s*=(?!=))" % (key, key)
-            getter = r"(?<![\w.])ns\.%s\b(?!\s*=(?!=))" % accessors.get(key, "%")
-            read = any(re.search(getter, s.code) or not s.rel.startswith("Settings/") and re.search(named, s.code)
-                       for s in addon if not s.rel.startswith("UI/Options/"))
+            read = any(key in s.reads["text"] or key in s.reads["field"] for s in addon if not s.rel.startswith(SHOWN))
         if not read:
             need.add(key)
             if key not in SAVED_ALLOW:
@@ -567,8 +623,7 @@ def lint_unused(addon, tests):
     test_code = "\n".join(s.code for s in tests)
     need, hits = set(), []
     for name, (f, line) in sorted(defs.items()):
-        pat = re.compile(r"(?<![\w.])ns\.%s\b(?!\s*=(?!=))|[\"']%s[\"']" % (name, name))
-        if any((s.rel, s.line(m.start())) != (f, line) for s in addon for m in pat.finditer(s.code)):
+        if any((s.rel, n) != (f, line) for s in addon for n in s.reads["ns"].get(name, []) + s.reads["text"].get(name, [])):
             continue
         need.add(name)
         if name in UNUSED_ALLOW:
@@ -580,10 +635,10 @@ def lint_unused(addon, tests):
 
 
 # ---------------------------------------------------------------------------------------------------- checks
-# docs/areas.md is read through its cards, which tools/repomap.py copies to the top of each map.
-DOC_LIMITS = {"AGENTS.md": 5000, "docs/STATUS.md": 3000, "docs/areas.md": 9500, "docs/testing.md": 10000,
-              "docs/agents/workflow.md": 10000, "docs/agents/quirks.md": 12000, "docs/probes.md": 8000,
-              "docs/decisions.md": 9500}  # 21 Dec 2026, the user: room for new decisions
+DOC_LIMITS = {"AGENTS.md": 5000, "docs/STATUS.md": 3000, "docs/testing.md": 10000, "docs/agents/workflow.md": 10000,
+              "docs/probes.md": 8000, "docs/decisions.md": 3000}
+SECTION = 7000  # bytes of what is read by part: a section of docs/decisions/ or docs/areas.md, a topic of docs/agents/quirks/
+POINTER = re.compile(r"(?<![\w./\\-])docs/[\w./-]+\.md\b")
 
 
 def cr_files():
@@ -603,86 +658,70 @@ def cr_files():
     return out
 
 
+def pages(folder):
+    """The pages of a docs folder ("docs/decisions/"), by path."""
+    return [folder + p.name for p in sorted((ROOT / folder).glob("*.md"))]
+
+
 def lint_docs():
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    files = dict(DOC_LIMITS)
-    mapdir, decdir = os.path.join(root, "docs", "map"), os.path.join(root, "docs", "decisions")
-    for name in sorted(os.listdir(mapdir)) if os.path.isdir(mapdir) else []:
-        if name.endswith(".md"):
-            files["docs/map/" + name] = 12000
-    decisions = sorted(n for n in os.listdir(decdir) if n.endswith(".md")) if os.path.isdir(decdir) else []
-    for name in decisions:
-        files["docs/decisions/" + name] = 12000
-    files["docs/REPOMAP.md"] = None
-    hits = []
-    for rel, limit in files.items():
-        path = os.path.join(root, rel)
-        if not os.path.exists(path):
+    hits, whole = [], {**DOC_LIMITS, **{rel: SECTION for rel in pages("docs/agents/quirks/")}}
+    for rel in [*whole, "docs/areas.md", *pages("docs/decisions/")]:
+        path = ROOT / rel
+        if not path.exists():
             continue
-        data = open(path, "rb").read()
-        if limit and len(data) > limit:
-            hits.append((rel, 1, "%d bytes (over %d)" % (len(data), limit)))
-        fenced = False  # a table row or a line in a ``` block can't wrap: only prose lines are held to 200
+        data = path.read_bytes()
+        if len(data) > whole.get(rel, len(data)):
+            hits.append((rel, 1, "%d bytes (over %d)" % (len(data), whole[rel])))
+        fenced, start, size = False, 1, 0  # a table row or a line in a ``` block can't wrap: only prose is held to 200
         for i, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
             if line.startswith("```"):
                 fenced = not fenced
             elif len(line) > 200 and not fenced and not line.startswith("|"):
                 hits.append((rel, i, "line of %d characters (over 200)" % len(line)))
-    areas = os.path.join(root, "docs", "areas.md")
-    for i, line in enumerate(open(areas, encoding="utf-8").read().splitlines() if os.path.exists(areas) else [], 1):
-        for name in re.findall(r"`([\w-]+\.md)`", line):  # a card's maps: a map split or renamed leaves them stale
-            if not os.path.exists(os.path.join(mapdir, name)):
-                hits.append(("docs/areas.md", i, "no map docs/map/%s" % name))
-        for name in re.findall(r"`docs/decisions/([\w-]+\.md)`", line):  # and its decisions files
-            if name not in decisions:
-                hits.append(("docs/areas.md", i, "no docs/decisions/%s" % name))
-    index = os.path.join(root, "docs", "decisions.md")  # the index names every decisions file, and only those
-    named = set(re.findall(r"`([\w-]+\.md)`", open(index, encoding="utf-8").read())) if os.path.exists(index) else set()
-    for name in sorted(set(decisions) ^ named) if decisions else []:
-        hits.append(("docs/decisions.md", 1, "the index names %s, not in docs/decisions/" % name if name in named
-                     else "the index doesn't name docs/decisions/%s" % name))
-    testing, rows = os.path.join(root, "docs", "testing.md"), set()  # every suite has its row in the suites table
-    for line in open(testing, encoding="utf-8").read().splitlines() if os.path.exists(testing) else []:
-        m = re.match(r"\| ([\w, ]+) \| ", line)
-        if m:
-            rows.update(n.strip() for n in m.group(1).split(","))
-    for name in sorted(os.listdir(os.path.join(root, "tests"))):
-        m = re.match(r"test_(\w+)\.lua$", name)
-        if m and m.group(1) not in rows:
-            hits.append(("docs/testing.md", 1, "no row for the suite %s (tests/%s)" % (m.group(1), name)))
+            if line.startswith("## "):
+                start, size = i, 0
+            size += len(line.encode("utf-8")) + 1
+            if rel not in whole and size > SECTION >= size - len(line.encode("utf-8")) - 1:
+                hits.append((rel, start, "a section over %d bytes: split it" % SECTION))
+    # the page that tells of a folder's pages (AGENTS.md: the bullet that names the folder) names each, and no other
+    for rel, part, folder in (("docs/areas.md", "", "docs/decisions/"), ("AGENTS.md", r"^- [^`\n]*`docs/agents/quirks/`.*?(?=^- |\Z)",
+                                                                        "docs/agents/quirks/")):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        text = text if not part else "".join(re.findall(part, text, re.M | re.S))
+        named, there = {folder + n for n in re.findall(r"`([\w-]+\.md)`", text)}, set(pages(folder))
+        hits += [(rel, 1, "names %s, which isn't there" % n if n in named else "doesn't name %s: nobody would read it" % n)
+                 for n in sorted(there ^ named)]
+    for path in sorted(p for kind in ("lua", "py", "md", "yml") for p in ROOT.rglob("*." + kind)):
+        rel = path.relative_to(ROOT).as_posix()
+        if not rel.startswith(("docs/history/", ".git/", ".claude/")):
+            for i, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                hits += [(rel, i, "points at %s, which isn't there" % name) for name in POINTER.findall(line) if not (ROOT / name).exists()]
     return hits
 
 
 ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
-COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.py"),
+COMMANDS = [("check_lua", "tools/check_lua.py"), ("check_toc", "tools/check_toc.py"), ("gamenames", "tools/gamenames.py"),
             ("self check_lua", "tools/check_lua.py", "--self-test"), ("self check_toc", "tools/check_toc.py", "--self-test"),
             ("self shotdiff", "tools/shotdiff.py", "--self-test"), ("self locals", "tools/locals.py", "--self-test"),
             ("self profile", "tools/profile.py", "--self-test"),
             ("self release", "tools/release.py", "--self-test"), ("self zipcheck", "tools/zipcheck.py", "--self-test"),
             ("self prereview", "tools/prereview.py", "--self-test"), ("self where", "tools/where.py", "--self-test"),
             ("self sync_game", "tools/sync_game.py", "--self-test"), ("self space", "tools/space.py", "--self-test"),
-            ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check"),
-            ("cover", "tools/make_cover.py", "--check"), ("map", "tools/repomap.py", "--check")]
-BREAK = ("break", "tools/break_check.py")
+            ("self repomap", "tools/repomap.py", "--self-test"), ("self unmissed", "tools/unmissed.py", "--self-test"),
+            ("self runtests", "tools/runtests.py", "--self-test"),
+            ("art", "tools/make_art.py", "--check"), ("tests", "tools/runtests.py"), ("perf", "tools/profile.py", "--check")]
 
 
 def tool(label):
     """A check's name in its failure lines: its tool and flags, e.g. "release --self-test"."""
-    c = next(c for c in COMMANDS + [BREAK] if c[0] == label)
+    c = next(c for c in COMMANDS if c[0] == label)
     return " ".join([Path(c[1]).stem, *c[2:]])
 
 
-def start(full, read_only=False):
+def start():
     """Starts every check at once (they are separate processes); checks() gathers every one of them."""
-    cmds = COMMANDS + ([BREAK + (("--no-log",) if read_only else ())] if full else [])
     return {c[0]: subprocess.Popen([sys.executable, *c[1:]], cwd=ROOT, env=ENV, stdout=subprocess.PIPE,
-                                   stderr=subprocess.STDOUT) for c in cmds}
-
-
-def run(*args):
-    r = subprocess.run([sys.executable, *args], cwd=ROOT, capture_output=True, env=ENV)
-    text = (r.stdout + r.stderr).decode("utf-8", "replace")
-    return r.returncode, [line.rstrip() for line in text.splitlines() if line.strip()]
+                                   stderr=subprocess.STDOUT) for c in COMMANDS}
 
 
 def result(procs, key):
@@ -697,12 +736,12 @@ def failed(label, code, out, picked=()):
     return ["%s: %s" % (tool(label), line.strip()) for line in (picked or out or ["exit %s, no output" % code])]
 
 
-def checks(procs, rerun=run, read_only=False):
-    """Gathers every started check (procs: label -> process, in COMMANDS' order): (failure lines, summary parts, notes).
-    Any nonzero exit fails and names its tool. rerun(*args) runs a tool: the self-test's stand-in replaces it."""
+def checks(procs):
+    """Gathers every started check (procs: label -> process, in COMMANDS' order): (failure lines, summary parts). Any nonzero
+    exit fails and names its tool."""
     res = {label: result(procs, label) for label in procs}
-    fails, parts, notes = [], [], []
-    for label in ("check_lua", "check_toc"):
+    fails, parts = [], []
+    for label in ("check_lua", "check_toc", "gamenames"):
         code, out = res.pop(label)
         if code:
             fails += failed(label, code, out)
@@ -725,45 +764,24 @@ def checks(procs, rerun=run, read_only=False):
         parts.append("tests not run")
     else:
         tally = next((line for line in out if line.startswith("TOTAL")), "")
-        m = re.match(r"TOTAL (\d+) tests, (\d+) failed", tally)
+        m = re.match(r"TOTAL (\d+) tests, (\d+) failed; (\d+) mistakes, (\d+) missed", tally)
         if code or not m:
             fails += failed("tests", code, out, [line for line in out if line.startswith(("  FAIL", "       "))])
-        parts.append("tests %d/%s" % (int(m.group(1)) - int(m.group(2)), m.group(1)) if m else "tests ?")
+        n = [int(x) for x in m.groups()] if m else []
+        parts.append("tests %d/%d, mistakes noticed %d/%d" % (n[0] - n[1], n[0], n[2] - n[3], n[2]) if m else "tests ?")
     code, out = res.pop("perf")
     if code:
         fails += failed("perf", code, out, [line[5:] for line in out if line.startswith("FAIL ")])
     parts.append("perf budget")
-    code, out = res.pop("cover")
-    if code:
-        fails += failed("cover", code, out)
-    parts.append("cover rows")
-    code, out = res.pop("map")
-    if code and read_only:
-        fails += failed("map", code, out + ["not rewritten (--read-only): python tools/repomap.py"])
-    elif code:  # rewritten, then checked again: a rewrite that fails or leaves it stale fails
-        code, out = rerun("tools/repomap.py")
-        if not code:
-            code, out = rerun("tools/repomap.py", "--check")
-        if code:
-            fails += failed("map", code, out)
-        else:
-            notes.append("docs/REPOMAP.md was stale and is rewritten")
-    parts.append("map")
-    if "break" in res:
-        code, out = res.pop("break")
-        ok = sum(1 for line in out if line.startswith("ok "))
-        if code:
-            fails += failed("break", code, out, [line for line in out if line.startswith("FAIL")])
-        parts.append("break %d/%d" % (ok, sum(1 for line in out if line.startswith(("ok ", "FAIL ")))))
     for label, (code, out) in res.items():  # a check added to COMMANDS without a step above still counts
         if code:
             fails += failed(label, code, out)
-    return fails, parts, notes
+    return fails, parts
 
 
 def self_test():
-    """The gathering on stand-in processes: a clean run passes; every check that exits nonzero, with output or none,
-    fails and names its tool; a stale map whose rewrite fails, or stays stale, fails."""
+    """The gathering on stand-in processes: a clean run passes; every check that exits nonzero, with output or none, fails and
+    names its tool."""
     class Done:
         def __init__(self, code=0, text=""):
             self.returncode, self.text = code, text
@@ -771,32 +789,18 @@ def self_test():
         def communicate(self):
             return self.text.encode("utf-8"), None
 
-    clean = {"art": "art check: 37/37 textures OK", "tests": "TOTAL 5 tests, 0 failed", "break": "ok   x: caught"}
-    labels = [c[0] for c in COMMANDS + [BREAK]]
+    clean = {"art": "art check: 37/37 textures OK", "tests": "TOTAL 5 tests, 0 failed; 4 mistakes, 0 missed"}
+    labels = [c[0] for c in COMMANDS]
 
-    def gather(bad=None, text="", rerun=lambda *a: (0, []), read_only=False):
-        procs = {k: Done(1, text) if k == bad else Done(0, clean.get(k, "")) for k in labels}
-        return checks(procs, rerun, read_only)
+    def gather(bad=None, text=""):
+        return checks({k: Done(1, text) if k == bad else Done(0, clean.get(k, "")) for k in labels})[0]
 
-    problems = []
-    fails, _, notes = gather()
-    if fails or notes:
-        problems.append("a clean run fails: %s" % "; ".join(fails + notes))
-    for label in [k for k in labels if k != "map"]:  # a stale map is rewritten: its cases follow
+    problems = ["a clean run fails: " + line for line in gather()]
+    for label in labels:
         for text in ("", "FAIL something"):
-            fails = gather(label, text)[0]
+            fails = gather(label, text)
             if not any(f.startswith(tool(label) + ": ") for f in fails):
                 problems.append("%s exiting 1 (%s) isn't named: %s" % (label, repr(text), fails))
-    for why, rerun in (("the rewrite fails", lambda *a: (1, [])), ("it stays stale", lambda *a: (len(a) - 1, []))):
-        if not gather("map", "", rerun)[0]:
-            problems.append("a stale map passes when " + why)
-    ran = []
-    fails, _, notes = gather("map", "", lambda *a: ran.append(a) or (0, []), read_only=True)
-    if not fails or ran or notes:
-        problems.append("--read-only, a stale map: %s" % ("rewritten" if ran else fails or "passes"))
-    fails, _, notes = gather("map", "")
-    if fails or not notes:
-        problems.append("a stale map that rewrites cleanly: %s" % (fails or "no note"))
     for line in problems:
         print("FAIL " + line)
     print("prereview self-test: %s" % ("%d problem(s)" % len(problems) if problems else "ok"))
@@ -805,9 +809,8 @@ def self_test():
 
 def main():
     ap = argparse.ArgumentParser(description="Offline checks and lints, failures only.")
-    ap.add_argument("--full", action="store_true", help="also run tools/break_check.py")
     ap.add_argument("--self-test", action="store_true", help="check the gathering of results on stand-in processes")
-    ap.add_argument("--read-only", action="store_true", help="write nothing: no map rewrite, no break log")
+    ap.add_argument("--full", "--read-only", action="store_true", help="as every run is now; taken for older notes")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
@@ -815,23 +818,24 @@ def main():
     import lowprio
     lowprio.lower()  # the game first: every check started below inherits it (tools/lowprio.py)
 
-    procs = start(a.full, a.read_only)
+    procs = start()
     addon, tests = addon_sources(), test_sources()
     names_hits, names_note = lint_names(addon)
     lint_notes = []
     lints = {
         "header": lint_header(addon, tests), "banners": lint_banners(addon), "size": lint_size(addon),
-        "owners": lint_owners(addon), "fkeys": lint_fkeys(addon), "defs": lint_defs(addon), "names": names_hits,
+        "owners": lint_owners(addon), "oneway": lint_oneway(addon), "guards": lint_guards(addon), "memos": lint_memos(addon),
+        "fkeys": lint_fkeys(addon), "defs": lint_defs(addon), "names": names_hits,
         "listrules": lint_listrules(addon), "kits": lint_kits(addon), "tokens": lint_tokens(addon),
-        "breaks": lint_breaks(addon), "testnames": lint_testnames(addon, tests), "docs": lint_docs(),
+        "testnames": lint_testnames(addon, tests), "docs": lint_docs(),
         "art": lint_art(addon), "savedkeys": lint_savedkeys(addon), "unused": lint_unused(addon, tests),
     }
     if names_note:
         del lints["names"]
         lint_notes.append(names_note)
     lint_fails = ["lint %s: %s:%s: %s" % (name, f, line, msg) for name, hits in lints.items() for f, line, msg in hits]
-    fails, parts, notes = checks(procs, read_only=a.read_only)
-    notes += lint_notes
+    fails, parts = checks(procs)
+    notes = lint_notes
     cr = cr_files()
     if cr:
         notes.append("CR line ends (LF only: .gitattributes) in %s" % ", ".join(cr))

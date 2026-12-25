@@ -30,7 +30,7 @@ tipK = ns.Spring(0, drawTip, 0.02)
 function K.Tip(owner, title, line)
 	local warm = tipFor ~= nil or GetTime() - tipAt < R.warm
 	ns.Drop(tipWait)
-	tipWait = ns.Wait(warm and R.next or R.tip, function()
+	tipWait = ns.Wait(warm and R.next or R.tip, "settings tip", function()
 		tipWait = nil
 		if not owner:IsVisible() then
 			return
@@ -74,7 +74,7 @@ function show.try()
 	if stillX then
 		local x, y = GetCursorPosition()
 		if want.try and x == stillX and y == stillY then
-			waits.try = ns.Wait(R.next, show.try)
+			waits.try = ns.Wait(R.next, "settings pointed at", show.try)
 			return
 		end
 		stillX, stillY = nil, nil
@@ -91,9 +91,7 @@ function show.peek()
 	on.peek = want.peek
 	ns.BlendList(function()
 		ns.PeekList(on.peek)
-		if ns.frame:IsShown() then
-			ns.RenderList()
-		end
+		ns.Redraw({ list = true })
 	end)
 end
 
@@ -115,7 +113,7 @@ end
 local function aim(what)
 	waits[what] = ns.Drop(waits[what])
 	if want[what] ~= on[what] and not K.held then
-		waits[what] = ns.Wait(rest(what), function()
+		waits[what] = ns.Wait(rest(what), "settings pointed at", function()
 			waits[what] = nil
 			show[what]()
 		end)

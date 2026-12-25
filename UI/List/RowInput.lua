@@ -34,14 +34,14 @@ local function fullName(row)
 	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
 	GameTooltip:ClearLines()
 	local r, g, b = ns.QuestTitleRGB(q)
-	GameTooltip:AddLine(Logic.RowTitle(q, rawget(_G, "COMPLETE")), r, g, b)
+	GameTooltip:AddLine(Logic.RowTitle(q, COMPLETE), r, g, b)
 	GameTooltip:Show()
 end
 
 ----------------------------------------
 -- Its light
 ----------------------------------------
-local going, driver = {}, nil -- the rows whose light is on its way out, or waits for the list (row.glow: how much, 0 to 1), and what moves them
+local going = {} -- the rows whose light is on its way out, or waits for the list (row.glow: how much, 0 to 1)
 
 -- A row as it is filled now, in as much of the pointer's light as it has (K.LightRow, RowArt.lua: one light for every quest, a
 -- heading's its map's own; deeper while Swap's press holds it): a zone's name whiter and its map brighter, a quest's words brighter,
@@ -73,7 +73,7 @@ local function set(row, v)
 	paint(row)
 end
 
-local function step(self, el)
+local fading = ns.EachFrame("list light", function(dt)
 	local wait, busy = hovered and K.Moving(), false -- ListPane.lua
 	for row in pairs(going) do
 		local on, v = row == hovered and not wait, row.glow or 0
@@ -82,7 +82,7 @@ local function step(self, el)
 		else
 			local to = on and 1 or 0
 			if not on and row.data and row.data.kind == "zone" then
-				to = max(0, v - el / L.rowFade.outT)
+				to = max(0, v - dt / L.rowFade.outT)
 			end
 			if to ~= v then
 				row.glow = to
@@ -99,13 +99,8 @@ local function step(self, el)
 			end
 		end
 	end
-	if not busy then
-		self:SetScript("OnUpdate", nil)
-	end
-end
-
--- After an error in it (ST1): every row at rest.
-local guarded = ns.Guard("list light", step, function()
+	return busy
+end, function() -- after an error (ST1): every row at rest
 	for row in pairs(going) do
 		pcall(set, row, 0)
 	end
@@ -122,8 +117,7 @@ local function go(row)
 		return
 	end
 	going[row] = true
-	driver = driver or CreateFrame("Frame")
-	driver:SetScript("OnUpdate", guarded)
+	fading:Go()
 end
 
 -- The wheel moves the list (K.Wheel): the light goes out and waits for the row the list ends on.
@@ -159,18 +153,9 @@ end
 ----------------------------------------
 -- Swap's press: the title a unit in and the tint deeper and squeezed while the left button holds a quest row
 ----------------------------------------
--- The level, and the title after it, 1 unit right and down (Blizzard's pushed title), or back where they were.
 local function sinkTitle(row, down)
-	local t, d = row.level, L.mm.swapMotion.sink
-	if down then
-		local p, rel, rp, x, y = t:GetPoint(1)
-		row.titleAt = row.titleAt or { p, rel, rp, x, y }
-		t:SetPoint(p, rel, rp, x + U(d), y - U(d))
-	elseif row.titleAt then
-		local a = row.titleAt
-		row.titleAt = nil
-		t:SetPoint(a[1], a[2], a[3], a[4], a[5])
-	end
+	row.sunk = down
+	K.PlaceLevel(row) -- ListRows.lua
 end
 
 -- The press shown or given back: the title, the tint's depth (on the hovered row) and its squeeze.
@@ -372,16 +357,14 @@ local function clickAction(row, button)
 	if r.kind == "quest" and ns.LinkClick(r.q.id) then
 		return
 	end
-	local modified = rawget(_G, "IsModifiedClick")
-	-- the game's quest-watch click (shift unless rebound)
-	if r.kind == "quest" and (modified and modified("QUESTWATCHTOGGLE") or not modified and IsShiftKeyDown()) then
+	if r.kind == "quest" and IsModifiedClick("QUESTWATCHTOGGLE") then -- the game's quest-watch click (shift unless rebound)
 		ns.TrackClick(r.q.id)
 		return
 	end
 	if r.kind == "zone" then
 		Logic.ToggleZone(ns.S, ns.cdb.closed, r.zone)
 		K.clicked = r.zone -- its arrow turns (RowArt.lua)
-		ns.RenderList()
+		ns.Redraw({ list = true })
 		K.clicked = nil
 		K.ShowZone(r.zone) -- ListPane.lua
 	elseif r.kind == "quest" and not ns.Opt.PicksKind(r.q) then -- (its colours' page: UI/Options/PageNames.lua)

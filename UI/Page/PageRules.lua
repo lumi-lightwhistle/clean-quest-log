@@ -128,7 +128,7 @@ end
 function Logic.TurninWords(obj, name)
 	obj = ((obj or ""):gsub("^%s+", ""):gsub("%s+$", ""))
 	if obj ~= "" then
-		local lo, ln, i = obj:lower(), name:lower(), 1
+		local lo, ln, i = Logic.Small(obj), Logic.Small(name), 1
 		while ln ~= "" do
 			local s, e = lo:find(ln, i, true)
 			if not s then

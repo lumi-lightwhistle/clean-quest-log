@@ -75,8 +75,8 @@ end
 -- Everything of the player's a page could touch.
 local function state(ns)
 	local S = ns.S
-	return { sel = S.sel, page = ns.SwapView(), open = ns.DrawerIsOpen(), pick = S.pick or false, view = S.chainView or "steps",
-		want = S.want, title = S.swapOpen and ns.F.pageBlocks.title:GetText() or false, off = S.drawerOff or 0,
+	return { sel = S.sel, page = ns.SwapView(), open = ns.DrawerIsOpen(), pick = S.panel.pick or false, view = S.panel.view or "steps",
+		want = S.want, title = S.swapOpen and ns.F.pageBlocks.title:GetText() or false, off = S.panel.off or 0,
 		fold = ns.DrawerKit.FoldOpen() or false }
 end
 
@@ -134,6 +134,8 @@ T.test("Quest chain shows an example chain: you between its ends, over three pla
 	T.eq(ns.S.sel, 6184, "the player's own stays the selected one")
 	T.eq(#ns.errors, 0)
 end)
+-- Quest chain shows the player's own quest
+T.catches(', example = can and "chain" or nil', "")
 
 T.test("each choice of the page, tried and picked, changes what the example shows", function()
 	local ns = open()
@@ -169,11 +171,13 @@ T.test("each choice of the page, tried and picked, changes what the example show
 	T.near(ns.Layout.wing.x, x, TOL)
 	T.eq(T.SettingRow(ns, "Auto-open chains"), nil, "the quest page's own tick does that (the user, 24 Dec 2026)")
 	page(ns, "Quest chain")
-	ns.SetAutoChain(false)
+	ns.KeepSettings({ autoChain = false })
 	WOW.Advance(1)
 	T.ok(example(ns), "off: the example stays open")
 	T.eq(#ns.errors, 0)
 end)
+-- you on the example's last step: Unfinished looks as Current
+T.catches("local YOU = 2 --", "local YOU = 4 --")
 
 T.test("all of it fits over the settings, on both sides, with every detail, in a small and a large window; no scrolling, nothing folded", function()
 	for _, scale in ipairs({ 80, 100, 120 }) do
@@ -204,6 +208,8 @@ T.test("all of it fits over the settings, on both sides, with every detail, in a
 		end
 	end
 end)
+-- a step's details longer than the panel is wide
+T.catches("letters to the captain", "three letters to the captain of the city's guard")
 
 T.test("a step clicked shows on the page, a dungeon's too; Back to your step; the Rewards view has some; none of it kept", function()
 	local ns = open()
@@ -230,10 +236,12 @@ T.test("a step clicked shows on the page, a dungeon's too; Back to your step; th
 	F.chainRows[1]:Click()
 	page(ns, "General")
 	page(ns, "Quest chain")
-	T.eq(ns.S.pick, nil, "afresh")
+	T.eq(ns.S.panel.pick, nil, "afresh")
 	T.ok(not ns.DrawerKit.OnRewards())
 	T.eq(#ns.errors, 0)
 end)
+-- a step of the example clicked shows nothing
+T.catches("and (ns.ExampleChain() or not ns.ExampleQuest()", "and not ns.ExampleQuest(")
 
 T.test("the maps are the example's places: the docked one, the path over it, the dungeon's door", function()
 	local ns, w = open({ map = true })
@@ -280,6 +288,10 @@ T.test("the maps are the example's places: the docked one, the path over it, the
 	end
 	T.eq(#ns.errors, 0)
 end)
+-- the map stays where it was
+T.catches(" or made and made.current", "")
+-- a map the player had turned is lost
+T.catches("\t\tns.MapDock.Next(mine.map)\n", "")
 
 ----------------------------------------
 -- Nothing of the player's
@@ -355,6 +367,14 @@ T.test("nothing of the player's is touched: its buttons are off, no link, no par
 	T.ok(not ns.ExampleQuest() and ns.DrawerIsOpen(), "the player's own chain again")
 	T.eq(#ns.errors, 0)
 end)
+-- the example shut saves the player's chain as shut
+T.catches("if not lent and not ns.ExampleChain()", "if not lent")
+-- a made-up quest linked in chat
+T.catches("not (id and id > 0 and ", "not (id and ")
+-- the game asked what a made-up quest pays
+T.catches("\tlocal made = ns.Questie.MadeStep(id)\n\tif made then\n\t\treturn made.gold\n\tend\n", "")
+-- the party counted on a made-up step
+T.catches("if r.id < 1 or not IsInGroup()", "if not IsInGroup()")
 
 ----------------------------------------
 -- Leaving it
@@ -406,7 +426,7 @@ T.test("left by another page, Done or the cog: the player's page, step, view and
 				local own, was, what = state(ns), saved(ns), name .. ", " .. how .. (auto and "" or ", Auto-open off")
 				T.ok(own.open and (own.pick or own.view == "rewards") and (how ~= "long" or own.fold and own.off > 0), "fixture")
 				page(ns, "Quest chain")
-				T.ok(ns.ExampleChain() and ns.DrawerIsOpen() and ns.S.pick == nil and state(ns).view == "steps" and state(ns).off == 0, what .. ": the example, on your step")
+				T.ok(ns.ExampleChain() and ns.DrawerIsOpen() and ns.S.panel.pick == nil and state(ns).view == "steps" and state(ns).off == 0, what .. ": the example, on your step")
 				ns.F.chainRows[1]:Click()
 				go(ns)
 				WOW.Advance(1)
@@ -437,6 +457,43 @@ T.test("left by another page, Done or the cog: the player's page, step, view and
 	T.ok(ns.ListHidden() and not ns.ExampleQuest() and not ns.F.page:IsVisible(), "away again")
 	T.eq(#ns.errors, 0)
 end)
+-- the player's view and scroll of their own chain lost
+T.catches("ns.TurnPanel(mine.panel)", "ns.TurnPanel()")
+-- the player's own panel used for the example
+T.catches("mine.panel = ns.TurnPanel()", "mine.panel = ns.S.panel")
+
+-- Seen in game, 25 Dec 2026: the page scrolled, Settings gone through and left: it stood at its top.
+T.test("the player's page is scrolled as they left it, its finished goals out, after an example; a quest they open is at its top", function()
+	for _, name in ipairs({ "Quest page", "Quest chain" }) do
+		local ns = open()
+		ns.PickQuest(6184)
+		WOW.Advance(1)
+		ns.F.pageHeight = ns.F.pageHeight + 400
+		ns.ScrollPage(50)
+		ns.S.goalsOpen = true
+		T.near(ns.S.pageOff, 50, TOL, "fixture")
+		page(ns, name)
+		T.ok(ns.ExampleQuest() and ns.S.pageOff == 0, name .. ": the example at its top")
+		local h = ns.SlimScroll
+		ns.SlimScroll = function(content, area, thumb, x, off, total, H) -- (as long as it was)
+			return h(content, area, thumb, x, off, content == ns.F.pageContent and total + 400 or total, H)
+		end
+		page(ns, "General")
+		WOW.Advance(1)
+		T.near(ns.S.pageOff, 50, TOL, name .. ": as it was")
+		T.eq(ns.S.goalsOpen, true, name .. ": its finished goals")
+		page(ns, name)
+		ns.Hide()
+		CleanQuestLog.OpenQuest(6184)
+		WOW.Advance(1)
+		T.ok(ns.SwapOpen(), "fixture")
+		T.eq(ns.S.pageOff, 0, name .. ": opened anew")
+		T.eq(ns.S.goalsOpen, nil, name .. ": opened anew, folded")
+		T.eq(#ns.errors, 0)
+	end
+end)
+T.catches("ns.PageBack(to.page and mine.left or nil)", "ns.PageBack()")
+T.catches("local as = not reset and left or nil", "local as = left")
 
 T.test("the log shut on it (Esc, its X, its key), or hidden with the whole UI: it opens as the player left it", function()
 	for name, shut in pairs({ ["its X"] = function(ns)
@@ -522,20 +579,28 @@ T.test("a fight starting on it, and left in the fight: no error, the player's ow
 	T.ok(not ns.ExampleQuest() and ns.SwapView() == "list")
 	T.eq(#ns.errors, 0)
 end)
+-- the example's map comes once a fight it was left in ends
+T.catches("\t\tat.owed = nil\n\t\tif ui == shown then", "\t\tif ui == shown then")
 
-T.test("/reload on it: nothing of it was kept", function()
-	local ns = open({ want = true })
-	ns.PickQuest(6184)
-	page(ns, "Quest chain")
-	ns.F.chainRows[1]:Click()
-	WOW.Advance(1)
-	local db, cdb = CleanQuestLogDB, CleanQuestLogCharDB
-	ns = T.Load({ db = db, cdb = cdb })
-	ns.Show()
-	WOW.Advance(1)
-	T.ok(not ns.ExampleQuest() and not ns.ExampleChain())
-	T.eq(ns.S.sel .. " " .. tostring(ns.S.want) .. " " .. tostring(ns.S.pick), "6184 true nil")
+T.test("/reload on it, or on another page: nothing of what it showed was kept", function()
+	for _, name in ipairs({ "Quest chain", "Map", "Quest page" }) do
+		local ns = open({ want = true })
+		ns.PickQuest(6184)
+		page(ns, name)
+		if name == "Quest chain" then
+			ns.F.chainRows[1]:Click()
+		end
+		WOW.Advance(1)
+		local db, cdb = CleanQuestLogDB, CleanQuestLogCharDB
+		ns = T.Load({ db = db, cdb = cdb })
+		ns.Show()
+		WOW.Advance(1)
+		T.ok(not ns.ExampleQuest() and not ns.ExampleChain())
+		T.eq(ns.S.sel .. " " .. tostring(ns.S.want) .. " " .. tostring(ns.S.panel.pick), "6184 true nil", name)
+	end
 end)
+-- a settings page's view of the chain saved as the player's own
+T.catches("if not lent and not ns.ExampleChain()", "if not ns.ExampleChain()")
 
 T.test("a quest picked while it shows, the same one or another: that quest, and it stays; Back: the list, nothing saved", function()
 	for _, id in ipairs({ 6184, 3509 }) do
@@ -553,7 +618,7 @@ T.test("a quest picked while it shows, the same one or another: that quest, and 
 	local was = saved(ns)
 	ns.F.chainRows[1]:Click()
 	ns.F.swapBack:Click()
-	T.ok(ns.ExampleQuest() and ns.S.pick == nil, "Back on another step: your step first")
+	T.ok(ns.ExampleQuest() and ns.S.panel.pick == nil, "Back on another step: your step first")
 	ns.F.swapBack:Click()
 	WOW.Advance(1)
 	T.ok(not ns.ExampleQuest() and not ns.DrawerIsOpen())
@@ -564,6 +629,10 @@ T.test("a quest picked while it shows, the same one or another: that quest, and 
 	T.eq(ns.SwapView() .. " " .. ns.S.sel, "list 6184")
 	T.eq(#ns.errors, 0)
 end)
+-- the player's quest picked while the example shows does nothing
+T.catches(' or ns.Lent("example") ~= nil', "")
+-- another one picked leaves the example where it is
+T.catches("\tif other then\n\t\tns.TakeView()\n\tend\n", "")
 
 T.test("the selected quest gone from the log while an example shows (turned in, abandoned): the next one's page comes back, not the example's", function()
 	for _, name in ipairs({ "Quest chain", "Quest page" }) do
@@ -591,6 +660,8 @@ T.test("the selected quest gone from the log while an example shows (turned in, 
 		end
 	end
 end)
+-- the example's page left once the quest under it is gone
+T.catches("\t\town.sel = S.sel\n", "")
 
 ----------------------------------------
 -- Smooth
@@ -612,7 +683,7 @@ T.test("switching pages quickly: never the example's page with the player's chai
 				bad = "the chain of one beside the page of the other"
 			elseif made and F.pageBlocks.title:GetText() ~= made.rows[made.current].title then
 				bad = "the example's page not drawn"
-			elseif not made and F.pageFor and F.pageFor ~= 0 and F.pageFor ~= 6184 and F.pageFor ~= "step " .. (F.pageStep or "") then
+			elseif ns.SwapView() == "page" and not made and F.pageFor and F.pageFor ~= 0 and F.pageFor ~= 6184 and F.pageFor ~= "step " .. (F.pageStep or "") then
 				bad = "the example's page left behind"
 			end
 		end
@@ -635,6 +706,8 @@ T.test("switching pages quickly: never the example's page with the player's chai
 		T.eq(#ns.errors, 0)
 	end
 end)
+-- one example's page left under the other's name
+T.catches(" or was.example ~= to.example -- another", " -- another")
 
 ----------------------------------------
 -- Without Questie, with it loading, with no quests; Edit mode
@@ -653,13 +726,15 @@ T.test("without Questie: no example, the choices greyed; Questie loading: the ex
 	ns = open({ ready = false })
 	page(ns, "Quest chain")
 	T.ok(ns.ExampleQuest() and not ns.DrawerIsOpen(), "loading")
-	Questie.API.isReady = true
+	T.QuestieReady()
 	WOW.Advance(1)
 	T.ok(example(ns), "ready: there, unasked")
 	T.ok(ns.F.chainBar:IsVisible(), "with its header")
 	ns.F.options:Hide()
 	T.eq(#ns.errors, 0)
 end)
+-- an example chain that can't show without Questie
+T.catches("= ns.Questie.Loaded()", "= true")
 
 T.test("an empty log, a log with no chain in it, nothing selected: the example all the same", function()
 	for name, filter in pairs({ empty = function()
@@ -681,6 +756,8 @@ T.test("an empty log, a log with no chain in it, nothing selected: the example a
 		T.eq(#ns.errors, 0)
 	end
 end)
+-- no example with no quest selected
+T.catches("(ns.S.sel or ns.ExampleChain())", "ns.S.sel")
 
 T.test("Edit mode's Quest chain: the player's own if they have one, else the example; its parts open their boxes; off: as it was", function()
 	local ns = open()
@@ -723,3 +800,5 @@ T.test("Edit mode's Quest chain: the player's own if they have one, else the exa
 		T.eq(#ns.errors, 0)
 	end
 end)
+-- Edit mode's chain shut while Auto-open is off
+T.catches("page = true, want = true", 'page = true, want = ns.Setting("autoChain")')

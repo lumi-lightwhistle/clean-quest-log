@@ -17,7 +17,7 @@ local function hit(q, search)
 	if search == "" then
 		return true
 	end
-	return (q.title or ""):lower():find(search, 1, true) ~= nil or (q.zone or ""):lower():find(search, 1, true) ~= nil
+	return Logic.Lower(q.title):find(search, 1, true) ~= nil or Logic.Lower(q.zone):find(search, 1, true) ~= nil
 end
 Logic.SearchHit = hit
 
@@ -65,12 +65,12 @@ end
 -- empty = the zone to name when none of them shows }: your zone's card always shows, bar in a search or an empty log.
 -- Returns rows ({ kind = "zone", zone, open, count } / { kind = "quest", q } / { kind = "none", text }; a row of your
 -- zone's block has here = true, and its heading with nothing to list empty = true and no count; a heading right under another
--- zone's quests: below = true), allOn (every zone shown is open: the fold button shows minus) and held (how many rows at the
--- top are your zone's block: the panel, ListHere.lua).
+-- zone's quests: below = true), allOn (Logic.AllOpen) and held (how many rows at the top are your zone's block: the panel,
+-- ListHere.lua).
 -- sort (nil: the game's order): how the player sorts it, { groups, kind, hard, ready } (SortRules.lua); your zone's block goes
 -- before any of it.
 function Logic.Rows(M, S, closed, here, sort)
-	local rows, shown, everyOpen = {}, 0, true
+	local rows, shown = {}, 0
 	local search = S.q or ""
 	local ready = S.flt == "ready"
 	local order, pins = sort and sort.groups and Logic.SortZones(M.zones, sort.groups, sort.kind) or M.zones, {}
@@ -95,9 +95,6 @@ function Logic.Rows(M, S, closed, here, sort)
 			else
 				on = not closed[z]
 			end
-			if not on then
-				everyOpen = false
-			end
 			local mine = pins[z] or nil
 			local over = rows[#rows]
 			local below = not mine and over and over.kind == "quest" and not over.here or nil
@@ -117,19 +114,9 @@ function Logic.Rows(M, S, closed, here, sort)
 		end
 		table.insert(rows, 1, { kind = "zone", zone = name, open = on, here = true, empty = true })
 	end
-	local allOn
-	if search ~= "" then
-		allOn = shown > 0 and next(S.qShut) == nil
-		if shown == 0 then
-			rows = { { kind = "none", text = format('No quests match "%s"', S.qRaw or search) } }
-		end
-	else
-		allOn = shown > 0 and everyOpen
-		if #M.zones == 0 then
-			rows = { { kind = "none", text = "Your quest log is empty" } }
-		elseif #rows == 0 then -- the Ready tab with nothing ready, your zone's card off
-			rows = { { kind = "none", text = NONE_READY } }
-		end
+	if #rows == 0 then -- (on Ready: with your zone's card off)
+		rows[1] = { kind = "none", text = search ~= "" and format('No quests match "%s"', S.qRaw or search)
+			or #M.zones == 0 and "Your quest log is empty" or NONE_READY }
 	end
 	local held = 0
 	while rows[held + 1] and rows[held + 1].here do
@@ -138,34 +125,35 @@ function Logic.Rows(M, S, closed, here, sort)
 	if held > 0 then -- the headings your card starts with and, folded, ends with: their maps have its corners
 		rows[1].cap, rows[held].foot = true, rows[held].kind == "zone" or nil
 	end
-	return rows, allOn, held
+	return rows, Logic.AllOpen(rows), held
 end
 
--- The All tab: during a search it opens or shuts every zone for this search; otherwise it opens every zone unless all
--- are open, then shuts them. Changes S.qShut / closed in place.
-function Logic.ToggleAll(M, S, closed, rows)
-	if (S.q or "") ~= "" then
-		if next(S.qShut) ~= nil then
-			for z in pairs(S.qShut) do
-				S.qShut[z] = nil
+-- Whether every heading shown is open: the fold button shows a minus, and shuts them. No heading: no.
+function Logic.AllOpen(rows)
+	local any = false
+	for _, r in ipairs(rows) do
+		if r.kind == "zone" then
+			if not r.open then
+				return false
 			end
-		else
-			for _, r in ipairs(rows) do
-				if r.kind == "zone" then
-					S.qShut[r.zone] = true
-				end
-			end
-		end
-		return
-	end
-	local all = #M.zones > 0
-	for _, z in ipairs(M.zones) do
-		if closed[z] then
-			all = false
+			any = true
 		end
 	end
-	for _, z in ipairs(M.zones) do
-		closed[z] = all or nil
+	return any
+end
+
+-- Every zone opened (open) or shut: the ones shown (your card's with no quests too), for this search alone while there is one; else
+-- all of the log's with them. Changes S.qShut / closed in place.
+function Logic.ToggleAll(M, S, closed, rows, open)
+	local search = (S.q or "") ~= ""
+	local shut = search and S.qShut or closed
+	for _, r in ipairs(rows) do
+		if r.kind == "zone" then
+			shut[r.zone] = not open or nil
+		end
+	end
+	for _, z in ipairs(search and {} or M.zones) do
+		shut[z] = not open or nil
 	end
 end
 

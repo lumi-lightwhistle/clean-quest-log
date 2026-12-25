@@ -68,7 +68,7 @@ function K.PutMark(row, k, from, up)
 	m = m or {}
 	row.mark = m
 	local plain = row.heads and not row.still -- a group's in the sort panel, a small settings picture's: as it comes
-	local as, at = plain and "icon" or ns.Tex("heads", "mark"), plain and "right" or ns.Tex("heads", "at")
+	local as, at = plain and "icon" or ns.Setting("headMark"), plain and "right" or ns.Setting("headMarkAt")
 	if K.MemoSame(m, MEMO, k or false, as, at, k and at == "name" and from or 0, up or 0, row.simple or false, L.zone.countFont, L.k) then
 		return k and at == "name" and m.ends or from
 	end

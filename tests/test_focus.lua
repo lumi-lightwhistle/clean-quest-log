@@ -78,6 +78,8 @@ T.test("every quest row: the game's quest icon in the slot, the same tracked or 
 	end
 	T.ok(sawTracked and sawUntracked, "the log has both")
 end)
+-- an untracked quest's box keeps the tick's shade
+T.catches("\t\trow.checkShade:SetShown(q.tracked and true or false)\n", "")
 
 T.test("icon click: an untracked quest is tracked and focused; again stops focusing (still tracked)", function()
 	local ns, st = open()
@@ -102,6 +104,8 @@ T.test("icon click: an untracked quest is tracked and focused; again stops focus
 	T.ok(ns.IsTracked(id), "still tracked")
 	T.eq(rowFor(ns, id).poiDisc:GetAtlas(), "UI-QuestPoi-QuestNumber", "unlit")
 end)
+-- the quest icon focuses an untracked quest without tracking it
+T.catches("else\n\t\tns.ToggleTrack(id)\n\tend", "end")
 
 T.test("shift-click on a tracked quest's icon untracks it without focusing; on an untracked one tracks and focuses", function()
 	local ns, st = open()
@@ -124,15 +128,7 @@ end)
 
 T.test("at the watch limit the icon still focuses, untracked, and the game's red line says why", function()
 	local ns, st = open()
-	Constants = { QuestWatchConsts = { MAX_QUEST_WATCHES = #WOW.watches } }
-	C_QuestLog.GetNumQuestWatches = function()
-		return #WOW.watches
-	end
-	QUEST_WATCH_TOO_MANY = "You can only track %d quests."
-	local said = {}
-	UIErrorsFrame = { AddMessage = function(_, text)
-		said[#said + 1] = text
-	end }
+	Constants.QuestWatchConsts.MAX_QUEST_WATCHES = #WOW.watches
 	local id
 	for _, row in ipairs(quests(ns)) do
 		if not ns.IsTracked(row.data.q.id) then
@@ -142,33 +138,16 @@ T.test("at the watch limit the icon still focuses, untracked, and the game's red
 	click(ns, id, "poi")
 	T.eq(st.id, id, "focused")
 	T.ok(not ns.IsTracked(id), "not tracked")
-	T.eq(said[1], ("You can only track %d quests."):format(#WOW.watches))
+	T.eq(WOW.redLines[1][1], OBJECTIVES_WATCH_TOO_MANY)
 	local row = rowFor(ns, id)
 	T.ok(row.poiGlow:IsShown() and not row.check:IsShown(), "lit, its box empty")
 end)
 
-T.test("with no watch limit given the game's own 25 holds; a new player's watches can't be removed (as CQT)", function()
+T.test("a new player's watches can't be removed (the game's own check, as CQT)", function()
 	QuestUtil.CanRemoveQuestWatch = function() -- the game's own check: false in the New Player Experience
 		return false
 	end
 	local ns = open()
-	C_QuestLog.GetNumQuestWatches = function()
-		return 25
-	end
-	QUEST_WATCH_TOO_MANY = "You can only track %d quests."
-	local said = {}
-	UIErrorsFrame = { AddMessage = function(_, text)
-		said[#said + 1] = text
-	end }
-	local free
-	for _, row in ipairs(quests(ns)) do
-		if not ns.IsTracked(row.data.q.id) then
-			free = row.data.q.id
-		end
-	end
-	T.eq(ns.ToggleTrack(free), false, "nothing added at 25")
-	T.ok(not ns.IsTracked(free))
-	T.eq(said[1], "You can only track 25 quests.")
 	T.ok(ns.IsTracked(SIDE))
 	T.eq(ns.F.track:IsEnabled(), false, "the footer's Track greyed on a held watch (SIDE: tracked and selected)")
 	local held
@@ -191,6 +170,8 @@ T.test("with no watch limit given the game's own 25 holds; a new player's watche
 	T.eq(ns.TrackClick(held), true)
 	T.ok(not ns.IsTracked(held), "untracked once the game allows it")
 end)
+-- a new player's watch untracked
+T.catches("if not canUntrack() then", "if false then")
 
 T.test("focus set elsewhere (the tracker, the map) lights the row; the tick box tracks and untracks", function()
 	local ns = open()
@@ -311,12 +292,12 @@ T.test("zone headers: the arrow, the name, a thin line, the count at the row's e
 	T.near(line.x, name.x + name.w + Z.line.gap, 0.01, "the line clear of the name")
 	T.near(line.x + line.w, count.x - Z.line.gap, 0.01, "and of the count")
 	for _, scale in ipairs({ 100, 90, 115 }) do -- the window's sizes
-		ns.SetScale(scale)
-		local pixels = zone.rule:GetHeight() / L.k / ns.XPPixel()
+		ns.KeepSettings({ scale = scale })
+		local pixels = zone.rule:GetHeight() / L.k / ns.Pixel()
 		T.near(pixels, math.floor(pixels + 0.5), 1e-6, scale .. "%: whole screen pixels, so no line is thinner than the next")
-		T.near(pixels, Z.line.h / ns.XPPixel(), 0.5 + 1e-6, "as near its size as they come")
+		T.near(pixels, Z.line.h / ns.Pixel(), 0.5 + 1e-6, "as near its size as they come")
 	end
-	ns.SetScale(100)
+	ns.KeepSettings({ scale = 100 })
 	T.ok(line.w > 50, "between the two")
 	local g = zone.rule._calls.SetGradient
 	T.ok(g[1] == "HORIZONTAL" and g[2].a > g[3].a, "fading toward the count")
@@ -326,6 +307,12 @@ T.test("zone headers: the arrow, the name, a thin line, the count at the row's e
 	T.near(disc.x + disc.w / 2, fold.x + fold.w / 2, 0.01, "a quest's icon in line with its zone's arrow")
 	T.near(T.box(ns, q.level, q).x, name.x, 0.01, "a quest's level in line with its zone's name")
 end)
+-- a quest's level out of line with its zone's name
+T.catches("level = { x = L.zone.x", "level = { x = px(66)")
+-- a zone's arrow left of its quests' icons
+T.catches("padL = px(33 - 19 / 2", "padL = px(18")
+-- a heading's line a fraction of a pixel thick: uneven from row to row
+T.catches("return math.max(ns.Pixel(), ns.Whole(v))", "return v")
 
 -- The user, 23 Dec 2026: "dungeons ... and group quests, they're all flush ... That's the way all of them should be."
 T.test("every quest's level starts right after its icon and its title right after that, with a letter or not", function()
@@ -345,6 +332,8 @@ T.test("every quest's level starts right after its icon and its title right afte
 	local after = V.x + ns.Px(2) - (Q.padL + Q.ready.w / 2 + Q.poi.ring / 2)
 	T.near(after, ns.Px(16), ns.Px(1), "16 px of room after a quest's icon")
 end)
+-- a level with no letter leaves a gap before the title
+T.catches('.level, "RIGHT", U(Q.level.gap', ', "LEFT", U(Q.x')
 
 -- The arrow: down while its zone is open, right while shut; it turns only on the heading you click.
 T.test("a zone's arrow turns as its heading is clicked, and only then", function()
@@ -403,6 +392,10 @@ T.test("a zone's arrow turns as its heading is clicked, and only then", function
 	WOW.Advance(0.3)
 	T.eq(second.fold:GetRotation(), 0, "and this one turns")
 end)
+-- zones' arrows turning though nobody clicked them
+T.catches("K.clicked == r.zone and ", "")
+-- a zone's arrow stuck half way when another heading is clicked at once
+T.catches("settle() -- another heading", "-- another heading")
 
 T.test("one read of the game's focus (ns.SuperTracked): the list keeps it until SUPER_TRACKING_CHANGED", function()
 	local ns, st = open()
@@ -423,15 +416,11 @@ T.test("one read of the game's focus (ns.SuperTracked): the list keeps it until 
 		ns.FocusedQuest()
 	end
 	T.eq(reads, n, "then kept: no read per row")
-	C_SuperTrack = nil
-	GetSuperTrackedQuestID = function()
-		return 6804
-	end
-	T.eq(ns.SuperTracked(), 6804, "the old global form")
-	GetSuperTrackedQuestID = function()
+	C_SuperTrack.GetSuperTrackedQuestID = function()
 		error("not here")
 	end
 	T.eq(ns.SuperTracked(), nil, "an error: none")
-	GetSuperTrackedQuestID = nil
-	T.eq(ns.SuperTracked(), nil, "no API: none")
 end)
+-- the list reads the game's focus itself (not ns.SuperTracked)
+T.catches("known = ns.SuperTracked()", "known = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID() or nil")
+

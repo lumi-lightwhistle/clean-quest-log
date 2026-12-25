@@ -22,9 +22,12 @@ local function open(names, opts)
 	WOW.areaNames = AREAS
 	WOW.mapInfo = { [1452] = { name = "Winterspring", mapType = 3 } }
 	WOW.mapArt[1452] = { layer = { layerWidth = 1004, layerHeight = 669, tileWidth = 1004, tileHeight = 669 }, tiles = { 1452 } }
+	if opts.explored then
+		WOW.Explore(1452)
+	end
 	WOW.place, WOW.player.faction = opts.place, opts.side or "Alliance"
 	local ns = T.Load({ db = opts.db or {}, cdb = {} })
-	ns.SetSortGroups("game") -- the headings in the order given
+	ns.KeepSettings({ sortGroups = "game" }) -- the headings in the order given
 	ns.Show()
 	WOW.Advance(1)
 	return ns
@@ -69,6 +72,8 @@ T.test("which it is: a listed place as listed, any other by its quests' tags", f
 	T.eq(Logic.PlaceKind(nil, { { tag = "Dungeon" } }), 1)
 	T.eq(Logic.PlaceKind(nil, nil), 1, "no quests")
 end)
+-- a raid not in the list in the dungeons' blue
+T.catches('if q.tag == "Raid" then\n\t\t\treturn 2', 'if q.tag == "Raid" then\n\t\t\treturn 1')
 
 T.test("the list's raids are the add-on's raids; every picture is there, no brighter than the game can draw", function()
 	local ns = T.Load()
@@ -150,9 +155,9 @@ end)
 T.test("a dungeon, a raid and a battleground each wear their own painting, colour and icon; a zone its map and no icon", function()
 	local ns = open({ "Blackrock Depths", "Molten Core", "Warsong Gulch", "Darkspear Islands", "Ruins of Lordaeron", "Winterspring", "Cooking" })
 	local tints = ns.Layout.headPlace.tint
-	for zone, want in pairs({ ["Blackrock Depths"] = { "BlackrockDepths", 1, "questlog-questtypeicon-dungeon-2x" }, ["Molten Core"] = { "MoltenCore", 2, "questlog-questtypeicon-raid-2x" },
+	for zone, want in pairs({ ["Blackrock Depths"] = { "BlackrockDepths", 1, "questlog-questtypeicon-dungeon" }, ["Molten Core"] = { "MoltenCore", 2, "questlog-questtypeicon-raid" },
 		["Warsong Gulch"] = { "PlaceArt", 3, "UI-PVP-Alliance" }, ["Darkspear Islands"] = { "PlaceArt", 3, "UI-PVP-Alliance" },
-		["Ruins of Lordaeron"] = { "PlaceArt", 1, "questlog-questtypeicon-dungeon-2x" } }) do
+		["Ruins of Lordaeron"] = { "PlaceArt", 1, "questlog-questtypeicon-dungeon" } }) do
 		local row = heading(ns, zone)
 		local art, tint, icon = parts(row)
 		T.ok(#art > 0 and tostring(art[1]:GetTexture()):find(want[1], 1, true), zone .. ": its painting")
@@ -182,7 +187,7 @@ T.test("its two thin lines are in its kind's colour, a zone's in the list's gold
 		end
 		return last, n
 	end
-	local strong = ns.Tex("heads", "strong") / 100
+	local strong = ns.Setting("texHeadsStrong") / 100
 	for zone, k in pairs({ ["Blackrock Depths"] = 1, ["Molten Core"] = 2, ["Warsong Gulch"] = 3 }) do
 		local c, want = plain(zone, -4), L.headPlace.line[k]
 		T.same({ c.r, c.g, c.b }, { want[1], want[2], want[3] }, zone .. ": its lines")
@@ -201,6 +206,10 @@ T.test("its two thin lines are in its kind's colour, a zone's in the list's gold
 		T.near(fades(p[1]).r, gold[1], TOL, "gold again on a row used anew")
 	end
 end)
+-- a dungeon's lines gold as any zone's
+T.catches("m.kind and L.headPlace.line[m.kind] or ", "")
+-- a dungeon's colour gone dark before the frame
+T.catches("(m.kind and L.headPlace or L.headMap)", "L.headMap")
 
 -- Round 55, the user's pick, 23 Dec 2026: "8 with the blue B" ("some sort of consistency and brightness between all of the maps").
 local function lights(row)
@@ -245,13 +254,21 @@ T.test("one light: every map and painting in the list as bright as measured for 
 		T.ok(not p.add or p.c.r == 0, "a light one: once")
 	end
 end)
+-- a light zone's map brighter than the next in the list
+T.catches("spot and spot[3] or at and at[4] or ", "")
+-- the dungeons left behind when the list got brighter
+T.catches("or P.dim * M.bright", "or P.dim")
+-- the zones left behind when the list got brighter
+T.catches("or cut.dim * M.bright", "or cut.dim")
+-- a dark painting darker than the rest
+T.catches("lit * m.dim * M.hot > 1 and 2", "1")
 
 T.test("\"Old map\": a map with little colour, all of it back under the pointer; a dungeon's painting and your card's as they were", function()
 	local ns = open({ "Blackrock Depths", "Winterspring" })
 	local L, P = ns.Layout, ns.Layout.headMap.paper
 	local plain, stone = lights(heading(ns, "Winterspring")), lights(heading(ns, "Blackrock Depths"))
 	T.eq(plain[1].grey, 0, "Zone map: in colour")
-	ns.SetTex("heads", "look", "paper")
+	ns.KeepSettings({ texHeads = "paper" })
 	WOW.Advance(1)
 	local row = heading(ns, "Winterspring")
 	T.ok(not row.rule:IsShown() and row.map.cut, "its map still")
@@ -282,6 +299,10 @@ T.test("\"Old map\": a map with little colour, all of it back under the pointer;
 	T.ok(row.data.here, "fixture: your zone's card")
 	T.eq(lights(row)[1].grey, 0, "your card's map keeps its colours")
 end)
+-- Old paper stays old under the pointer
+T.catches("P.grey * (1 - v))", "P.grey)")
+-- a dungeon's painting loses its colours in Old paper
+T.catches("and not kind and not ", "and not ")
 
 T.test("your card in a dungeon keeps the colour and lines it was picked with", function()
 	local ns = open({ "Blackrock Depths", "Winterspring" }, { place = { sub = "", real = "Blackrock Depths" }, db = { zoneFirst = true } })
@@ -290,8 +311,10 @@ T.test("your card in a dungeon keeps the colour and lines it was picked with", f
 	local _, tint = parts(row)
 	local c = fades(tint[1])
 	T.near(c.b / c.r, math.min(1, P.mineTint[1][3] * P.mineDim) / (P.mineTint[1][1] * P.mineDim), TOL, "its colour")
-	T.near(select(2, fades(row.map.lines[1][1])).a, P.line.mine * ns.Tex("heads", "strong") / 100, TOL, "its line")
+	T.near(select(2, fades(row.map.lines[1][1])).a, P.line.mine * ns.Setting("texHeadsStrong") / 100, TOL, "its line")
 end)
+-- your card's dungeon in the list's softer colour
+T.catches("(mine and P.mineTint or P.tint)", "P.tint")
 
 T.test("a battleground's icon is your own side's PvP badge, neither side's before you have one", function()
 	for side, badge in pairs({ Alliance = "Alliance", Horde = "Horde", Neutral = "FFA" }) do
@@ -300,6 +323,8 @@ T.test("a battleground's icon is your own side's PvP badge, neither side's befor
 		T.eq(tostring(icon:GetTexture()):match("([^\\]+)$"), "UI-PVP-" .. badge, side)
 	end
 end)
+-- every side sees the Alliance's badge
+T.catches('(side == "Alliance" or side == "Horde") and side or "FFA', '"Alliance')
 
 T.test("the colour lies from the heading's left end until the painting is in, and over its right side to the end", function()
 	local ns = open({ "Blackrock Depths" })
@@ -308,7 +333,7 @@ T.test("the colour lies from the heading's left end until the painting is in, an
 	local function x(t)
 		return T.box(ns, t, row).x
 	end
-	local x0, strong = w - W.right - W.w, ns.Tex("heads", "strong") / 100
+	local x0, strong = w - W.right - W.w, ns.Setting("texHeadsStrong") / 100
 	T.near(x(tint[1]), 0, 0.01, "from the left end")
 	local a, b = fades(tint[1])
 	T.near(a.a, W.left[1] * strong, TOL, "faint there")
@@ -325,12 +350,16 @@ T.test("the colour lies from the heading's left end until the painting is in, an
 	T.near(x(last) + last:GetWidth(), U(w), 0.01, "to the end")
 	T.ok(x(icon) > x(tint[1]) and x(icon) + icon:GetWidth() < T.box(ns, row.count, row).x, "the icon on it, before the count")
 end)
+-- a dungeon's colour over the whole of its painting
+T.catches("{ { x1 - W.turn, 0 }", "{ { x0, 0 }")
+-- nothing behind a dungeon's name
+T.catches("\t\ttint0 = {", "\t\tlocal _ = {")
 
 -- Round 55, the user's pick, 23 Dec 2026: "actual full width sections ... Let's try 13 first".
 T.test("a zone's map comes in from the heading's left end, faint under the name, its lines with it; none from a neighbour's name", function()
-	local ns = open({ "Winterspring" })
+	local ns = open({ "Winterspring" }, { explored = true })
 	local L, U = ns.Layout, ns.U
-	local M, w, strong = L.headMap, L.ls.w, ns.Tex("heads", "strong") / 100
+	local M, w, strong = L.headMap, L.ls.w, ns.Setting("texHeadsStrong") / 100
 	local row = heading(ns, "Winterspring")
 	local at = L.headSpots[1452]
 	local function ends(t) -- how strong at its left and right, where it lies
@@ -385,14 +414,23 @@ T.test("a zone's map comes in from the heading's left end, faint under the name,
 	art = again()
 	T.near(select(2, ends(art[#art])), M.past.low, TOL, "faint under the count")
 end)
+-- a neighbour's name behind the zone's
+T.catches("return from and Logic", "return false and Logic")
+-- a heading's lines short of its left end
+T.catches(".from * w, N.low * a", ".from * w, 0")
+-- the list on the card's places, dungeons among them
+T.catches("not (r.here or r.place) and L.headSpots[p.ui]", "nil")
+-- a name near its map's left edge out of its column
+T.catches("max(out and -w or 0,", "max(0,")
+-- a late map still coming in under its name
+T.catches("from and from > M.late.from and M.late.clear or ", "")
+-- a neighbour's name behind the count
+T.catches("stops = to and Logic", "stops = false and Logic")
 
 -- Seen in game 23 Dec 2026: Ironforge and Stormwind fainter than the zones round them.
 T.test("a city's map, which lies there once, is as strong as a zone's, whose explored parts lie over its base", function()
 	local ns = open({ "Winterspring" })
-	local L, U, seen, real = ns.Layout, ns.U, {}, C_MapExplorationInfo
-	C_MapExplorationInfo = { GetExploredMapTextures = function()
-		return seen
-	end }
+	local L, U = ns.Layout, ns.U
 	local function strengths() -- of all that lies over one another, at each tenth of the heading
 		WOW.Fire("MAP_EXPLORATION_UPDATED")
 		WOW.Advance(1)
@@ -410,9 +448,8 @@ T.test("a city's map, which lies there once, is as strong as a zone's, whose exp
 		return out, n
 	end
 	local city, once = strengths()
-	seen = { { textureWidth = 1004, textureHeight = 669, offsetX = 0, offsetY = 0, isShownByMouseOver = false, fileDataIDs = { 1452 } } }
+	WOW.Explore(1452)
 	local zone, twice = strengths()
-	C_MapExplorationInfo = real
 	T.eq(once, 9, "one layer")
 	T.eq(twice, 18, "two")
 	for i = 1, 9 do
@@ -420,6 +457,10 @@ T.test("a city's map, which lies there once, is as strong as a zone's, whose exp
 	end
 	T.ok(zone[5] > 0.5, "well in half way across")
 end)
+-- a city fainter than the zones round it
+T.catches("cut.once and Logic.FadeOnce(stops, k) or ", "")
+-- a zone's two layers each as strong as a city's one
+T.catches("and not Logic.Explored(cut.pieces)", "")
 
 T.test("a settings picture of a heading is the list's own, as with the look it is made for, without its words", function()
 	local ns = open({ "Winterspring" })
@@ -428,11 +469,13 @@ T.test("a settings picture of a heading is the list's own, as with the look it i
 	T.near(parts(r)[1]._calls.SetTexCoord[3] * 669, s[2], 0.5, "the zone's own place on its map")
 	T.ok(not r.name:IsShown() and not r.fold:IsShown(), "no words, no arrow")
 	T.eq(ns.HeadingPicture(ns.frame, "map", "Winterspring", r), r, "filled again, not made again")
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	ns.HeadingPicture(ns.frame, "map", "Winterspring", r)
 	T.ok(#parts(r) > 0, "whatever is picked")
 	T.eq(#parts(ns.HeadingPicture(ns.frame, "line", "Winterspring")), 0, "Simple: no map")
 end)
+-- a settings picture of a heading wears the look picked, not its own
+T.catches("\t\trow.heads = look\n", "")
 
 T.test("a group in the sort panel, too narrow for that, keeps its picture and lines clear of its name", function()
 	local ns = open({ "Winterspring", "Blackrock Depths" })
@@ -448,6 +491,10 @@ T.test("a group in the sort panel, too narrow for that, keeps its picture and li
 		T.ok(not place.ui or math.abs(art[1]._calls.SetTexCoord[3] * 669 - place.at[2]) < 0.5, zone .. ": its own slice, not the list's")
 	end
 end)
+-- a group's picture behind its name in the sort panel
+T.catches("if mine or m.r.place ", "if mine ")
+-- the sort panel's groups change with the list
+T.catches("not (r.here or r.place)", "not r.here")
 
 T.test("the icon stands in the quests' column of chain icons, whatever the count", function()
 	local ns = open({ "Blackrock Depths", "Warsong Gulch" })
@@ -473,16 +520,16 @@ T.test("the icon stands in the quests' column of chain icons, whatever the count
 		end
 	end
 end)
+-- a dungeon's icon out of line with the chain icons under it
+T.catches("box.gap + Q.chain / 2", "box.gap + Q.chain")
 
-T.test("a client without the big portals: the small ones, else the map's", function()
-	WOW.missingAtlas["questlog-questtypeicon-dungeon-2x"] = true
-	local ns = open({ "Blackrock Depths" })
-	T.eq(select(3, parts(heading(ns, "Blackrock Depths"))):GetAtlas(), "questlog-questtypeicon-dungeon")
+T.test("a client without the quest log's portals: the map's", function()
 	WOW.missingAtlas["questlog-questtypeicon-dungeon"] = true
-	ns = open({ "Blackrock Depths" })
+	local ns = open({ "Blackrock Depths" })
 	T.eq(tostring(select(3, parts(heading(ns, "Blackrock Depths"))):GetTexture()):match("([^\\]+)$"), "Dungeon")
-	WOW.missingAtlas["questlog-questtypeicon-dungeon-2x"], WOW.missingAtlas["questlog-questtypeicon-dungeon"] = nil, nil
 end)
+-- the larger portals asked for by their own name, which the game says it hasn't: /cql check fails for nothing
+T.catches('"questlog-questtypeicon-" .. MARKS[name]:lower(),', '"questlog-questtypeicon-" .. MARKS[name]:lower() .. "-2x",', "a dungeon, a raid and a battleground")
 
 T.test("your zone's: the icon in its own column on its colour, 'You are here' before it", function()
 	local ns = open({ "Winterspring", "Molten Core" }, { db = { zoneFirst = true }, place = { sub = "", real = "Molten Core" } })
@@ -498,6 +545,8 @@ T.test("your zone's: the icon in its own column on its colour, 'You are here' be
 	T.ok(T.box(ns, tint[1], row).x < tag.x + tag.w, "on its colour")
 	T.ok(row.hereTag.note:IsShown(), "its words")
 end)
+-- "You are here" over your dungeon's icon
+T.catches(' row.markLeft and "mark" or', "")
 
 T.test("a dungeon of yours whose long name ends at the tag: its pin alone, clear of the name", function()
 	local LONG = "Tempel von Atal'Hakkar, unten" -- another language's
@@ -510,6 +559,8 @@ T.test("a dungeon of yours whose long name ends at the tag: its pin alone, clear
 	T.near(pin.x + pin.w / 2, tag.x + tag.w / 2, 0.01, "the pin in its middle")
 	T.ok(tag.x - (name.x + row.name:GetStringWidth() / L.k) >= L.zone.line.gap, "clear of the name")
 end)
+-- "You are here" over the end of a dungeon's long name
+T.catches("L.zone.line.gap + w + ", "")
 
 T.test("a dungeon not in the list: the game's plain painting, green if its quests say raid; one that is no such place: a map", function()
 	local ns = open({ "New Hold" }, { quests = { ["New Hold"] = { name = "Quest 1", questLevel = 58, zoneOrSort = 40001 } } })
@@ -527,10 +578,10 @@ T.test("a heading's row as a quest, or with Simple, keeps no picture; a zone's m
 	local row = heading(ns, "Blackrock Depths")
 	local art = parts(row)
 	T.ok(art[1].grey > 0, "a little of its colour gone")
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	local a, t, icon = parts(row)
 	T.ok(#a == 0 and #t == 0 and icon and not row.rule:IsShown(), "Simple: its icon alone, and no line after the name")
-	ns.SetTex("heads", "look", "map")
+	ns.KeepSettings({ texHeads = "map" })
 	T.ok(select(3, parts(heading(ns, "Blackrock Depths"))), "back")
 	local K, tiles = ns.ListKit, {}
 	for i = 1, 12 do
@@ -549,6 +600,10 @@ T.test("a heading's row as a quest, or with Simple, keeps no picture; a zone's m
 	K.FillMap(row, nil)
 	T.eq(#parts(row), 0, "a quest's: nothing")
 end)
+-- a zone's map after a dungeon keeps its faded colours
+T.catches("greyed(t, grey or 0)", "greyed(t, grey or t.grey or 0)")
+-- a zone's heading keeps a dungeon's icon
+T.catches('SetShown(k ~= nil and as == "icon"', "Show(")
 
 -- The user, 23 Dec 2026: "smoothing we can do animation wise whenever we're going over everything and to make it snappy again
 -- ... and not like it's flickering like mad"; then, of the soft way in: "whenever I go down kind of quickly, it looks like it skips some".
@@ -620,6 +675,14 @@ T.test("a heading's light is there at once and goes softly, from where it is; at
 	WOW.Advance(0.05)
 	at(b, 0, "hidden: out at once")
 end)
+-- a heading's light gone in one jump
+T.catches("max(0, v - dt / L.rowFade.outT)", "0")
+-- a white light over a heading's map
+T.catches('row.kind == "zone" and row.map and row.map.cut and not row.map.cut.carved', "false")
+-- a heading's lines unlit under the pointer
+T.catches("1 + (H.a - 1) * v", "1")
+-- every gradient makes two new colours
+T.catches("first or CreateColor(1, 1, 1, 1), last or", "CreateColor(1, 1, 1, 1),")
 
 -- The user, 23 Dec 2026: "whenever I go down kind of quickly, it looks like it skips some".
 T.test("a quick sweep skips no heading: no strip between two takes no mouse, and those jumped over between two frames light", function()
@@ -695,6 +758,12 @@ T.test("a quick sweep skips no heading: no strip between two takes no mouse, and
 	WOW.Advance(0.05)
 	T.eq(row.glow, 1, "still lit after a redraw")
 end)
+-- a strip between two headings takes no mouse
+T.catches("row:SetHitRectInsets(0, 0, -over, -under)", "")
+-- a quick sweep skips the headings it jumps over
+T.catches("(r.y - a) * (r.y - b) < 0", "false")
+-- a redraw darkens a heading pointed at by its map's edge
+T.catches("row.past or 0, -(row.under or 0), 0, 0", "")
 
 ----------------------------------------
 -- Carved stone (round 70, 24 Dec 2026)
@@ -789,6 +858,10 @@ T.test("Carved stone: what a heading lies on: a zone's one stone in every theme,
 	local half, under = Logic.CarvedGround(V, brown, tint[1], true, false, 0.5), lit({ 26.5, 31.5 }, "Strength 45: half as much lighter", brown, nil, true, false, 0.5)
 	T.near(half[3], (a[3] + under[3]) / 2, 1e-6, "Strength 45: halfway to a zone's")
 end)
+-- a raid's heading lost in a green theme
+T.catches("V.near.up * near +", "")
+-- a zone's heading green in Pine, near a raid's
+T.catches("Logic.Between(V.stone, stone, V.keep)", "stone")
 
 T.test("Carved stone: a groove at every heading's foot, edge to edge, no picture; solid down to it, its stone and shade over all of it; a thin line over and under", function()
 	local ns = open({ "Winterspring", "Blackrock Depths", "Molten Core", "Warsong Gulch" }, { db = { texHeads = "carve" } })
@@ -879,10 +952,10 @@ T.test("Carved stone: a heading right under another zone's quests has the groove
 	WOW.Advance(1)
 	T.ok(over(zones[2]), "and back")
 	WOW.place = { sub = "", real = zones[1] }
-	ns.SetZoneFirst(true)
+	ns.KeepSettings({ zoneFirst = true })
 	WOW.Advance(1)
 	T.ok(not over(zones[2]), "under your zone's card, which has its own edge")
-	ns.SetZoneFirst(false)
+	ns.KeepSettings({ zoneFirst = false })
 	WOW.Advance(1)
 	T.ok(over(zones[2]), "the card gone: there")
 	-- the same row, its quests folded away over it with nothing else of it changed
@@ -903,15 +976,19 @@ T.test("Carved stone: a heading right under another zone's quests has the groove
 		end
 	end
 end)
+-- the dark line over a heading left when the quests above it fold
+T.catches("and m.r.below == r.below", "")
+-- every carved heading the same piece of stone
+T.catches('spot(m.r.zone or "")', 'spot("")')
 
 T.test("a picture heading's lines are whole pixels thick at every window scale", function()
 	for _, look in ipairs({ "map", "paper", "carve" }) do
 		local ns = open({ "Winterspring", "Molten Core" }, { db = { texHeads = look } })
 		local seen = {}
 		for _, scale in ipairs({ 80, 120, 100 }) do
-			ns.SetScale(scale)
+			ns.KeepSettings({ scale = scale })
 			WOW.Advance(1)
-			local thick = ns.U(ns.ListKit.Whole(ns.Layout.headMap.line.h))
+			local thick = ns.U(ns.Thick(ns.Layout.headMap.line.h))
 			seen[#seen + 1] = thick
 			for _, zone in ipairs({ "Winterspring", "Molten Core" }) do
 				local n = 0
@@ -926,6 +1003,8 @@ T.test("a picture heading's lines are whole pixels thick at every window scale",
 		T.ok(seen[1] ~= seen[2], "fixture: not one thickness at them all")
 	end
 end)
+-- picture headings' lines keep the old scale's thickness
+T.catches("m.px == ns.Pixel() and ", "")
 
 T.test("Carved stone: a heading on a row another zone had just before has its own stone", function()
 	local names = { "Winterspring", "Tanaris", "Azshara" }
@@ -944,6 +1023,8 @@ T.test("Carved stone: a heading on a row another zone had just before has its ow
 		T.eq(table.concat(marks[1].coords, " "), own[zone], zone)
 	end
 end)
+-- a carved heading with the stone of the zone before
+T.catches("and (not cut.carved or m.r.zone == r.zone) ", "")
 
 T.test("Carved stone: the list's darkness, its background, the theme and Strength each show at once; back to a map, none of it stays", function()
 	local ns = open({ "Winterspring", "Blackrock Depths" }, { db = { schema = 3, texHeads = "carve", texList = "coll", texListDark = 25 } })
@@ -954,13 +1035,13 @@ T.test("Carved stone: the list's darkness, its background, the theme and Strengt
 		return rgb(band[1].a), rgb(band[#band].b)
 	end
 	local was, own = ground(zone), ground(row)
-	ns.SetTex("list", "dark", 80)
+	ns.KeepSettings({ texListDark = 80 })
 	T.ok(Logic.Lightness(ground(zone)) < Logic.Lightness(was) - 2, "as dark as the list is now")
 	T.ok(Logic.Lightness(ground(row)) < Logic.Lightness(own) - 2, "a dungeon's too")
-	ns.SetTex("list", "dark", 25)
-	ns.SetTex("list", "look", "smooth")
+	ns.KeepSettings({ texListDark = 25 })
+	ns.KeepSettings({ texList = "smooth" })
 	T.ok(Logic.Apart(ground(zone), was) > 1, "on the smooth ground: its colour")
-	ns.SetTex("list", "look", "coll")
+	ns.KeepSettings({ texList = "coll" })
 	T.near(Logic.Apart(ground(zone), was), 0, 1e-6, "and back")
 	ns.SetLook("pine")
 	WOW.Advance(1)
@@ -972,7 +1053,7 @@ T.test("Carved stone: the list's darkness, its background, the theme and Strengt
 	ns.SetLook("classic")
 	WOW.Advance(1)
 	row, zone = heading(ns, "Blackrock Depths"), heading(ns, "Winterspring")
-	ns.SetTex("heads", "strong", 45)
+	ns.KeepSettings({ texHeadsStrong = 45 })
 	local dark, light, band, lines, marks, shade = carved(ns, row)
 	solid(band)
 	T.near(dark[1].a.a, V.dark / 2, 1e-6, "half as strong")
@@ -988,28 +1069,32 @@ T.test("Carved stone: the list's darkness, its background, the theme and Strengt
 	WOW.RunScript(row, "OnLeave")
 	WOW.Advance(1)
 	T.ok(not row.hover:IsShown())
-	ns.SetTex("heads", "look", "map")
+	ns.KeepSettings({ texHeads = "map" })
 	row = heading(ns, "Blackrock Depths")
 	T.ok(#parts(row) > 0 and row.map.top == nil, "its painting")
 	T.near(row.count._color[1], ns.C.count[1], 1e-6, "its count as it was")
 	WOW.RunScript(row, "OnEnter")
 	T.ok(not row.hover:IsShown(), "which lights itself again")
-	ns.SetTex("heads", "look", "carve")
+	ns.KeepSettings({ texHeads = "carve" })
 	row = heading(ns, "Winterspring")
 	dark, light, band, lines = carved(ns, row)
 	T.eq(#light .. #band .. #lines, "134", "and back")
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	row = heading(ns, "Winterspring")
 	T.near(row.count._color[1], ns.C.count[1], 1e-6, "Simple: its count as it was")
 	dark, light, band, lines = carved(ns, row)
 	T.eq(#dark + #light + #band + #lines, 0, "and nothing behind it")
 end)
+-- a carved heading left on the list's old ground
+T.catches(" and m.on == on\n", "\n")
+-- a carved heading's count kept by Simple
+T.catches("\t\t\tK.InkCount(row)\n", "")
 
 T.test("Carved stone on your card: solid, round where the card is, a line under a dungeon's alone, no groove where the heading ends it; the sort panel in full", function()
 	local ns = open({ "Winterspring", "Molten Core" }, { db = { zoneFirst = true }, place = { sub = "", real = "Molten Core" } })
 	local cuts = heading(ns, "Molten Core").map.cuts
 	T.ok(tostring(cuts.cap:GetTexture()):find("CardCornerTop", 1, true), "fixture: Zone map cuts its picture to the card's corner")
-	ns.SetTex("heads", "look", "carve")
+	ns.KeepSettings({ texHeads = "carve" })
 	local row, C = heading(ns, "Molten Core"), ns.Layout.here.card
 	T.ok(not tostring(row.map.cuts.cap:GetTexture()):find("CardCorner", 1, true), "round already: not cut again")
 	T.ok(row.data.here and row.data.cap, "yours, the card's first")
@@ -1057,3 +1142,9 @@ T.test("Carved stone on your card: solid, round where the card is, a line under 
 	ns.ListKit.ToggleSortPanel()
 	T.ok(#parts(ns.F.sortPanel.strips.raid.row) > 0, "the sort panel's groups keep their pictures")
 end)
+-- a carved heading's colour cut to the card's corner twice
+T.catches("cut.carved and SQUARE or m.", "")
+-- a groove under a heading that ends the card
+T.catches("if not m.r.foot then", "if true then")
+-- a carved heading's stone over the card's round corner
+T.catches("{ in1, 0, t }", "{ 0, 0, t }")

@@ -144,7 +144,7 @@ end
 ----------------------------------------
 -- The colours spreading
 ----------------------------------------
-local driver, since
+local since, spreading -- how long they have been at it; on the clock
 
 -- The colours reach `share` of their way out from the quest's place.
 local function reach(share)
@@ -155,28 +155,29 @@ end
 local function settle()
 	if since then
 		since = nil
-		driver:SetScript("OnUpdate", nil)
+		spreading:Stop()
 	end
 	if colour then
 		reach(1)
 	end
 end
 
-local run = ns.Guard("page map", function(_, el)
-	since = since + el
+spreading = ns.EachFrame("page map", function(dt)
+	since = since + dt
 	local t = since / L.pageMap.spread.secs
 	if t >= 1 then
 		settle()
-	else
-		reach(max(0.001, t * t * (3 - 2 * t)))
+		return false
 	end
+	reach(max(0.001, t * t * (3 - 2 * t)))
+	return true
 end, settle)
 
 local function spread()
 	settle()
-	driver, since = driver or CreateFrame("Frame"), 0
+	since = 0
 	reach(0.001)
-	driver:SetScript("OnUpdate", run)
+	spreading:Go()
 end
 
 ----------------------------------------

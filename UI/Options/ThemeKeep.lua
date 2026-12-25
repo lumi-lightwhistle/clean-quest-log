@@ -65,36 +65,9 @@ end
 ----------------------------------------
 -- Back to defaults: the worn theme's own colours again; asks first, as Reset all settings does
 ----------------------------------------
--- b: a button (K.Button); first: run before it (nil: nothing).
-function K.Defaults(b, first)
-	local function ask(on)
-		b.asking = on
-		pcall(on and b.RegisterEvent or b.UnregisterEvent, b, "GLOBAL_MOUSE_DOWN")
-		b.text:SetText(on and "Click again to reset" or K.DEFAULTS)
-	end
-	b:SetScript("OnClick", function(self)
-		if not self.can then
-			return
-		elseif not self.asking then
-			ask(true)
-			return
-		end
-		ask(false)
-		if first then
-			first()
-		end
-		K.Kept()
-		K.Change({}, ns.ClearLook)
-		K.Refresh()
-	end)
-	b:HookScript("OnHide", function()
-		ask(false)
-	end)
-	b:SetScript("OnEvent", function(self)
-		if not self:IsMouseOver() then
-			ask(false)
-		end
-	end)
+-- b: a button (K.Button).
+function K.Defaults(b)
+	K.Resets(b, K.DEFAULTS, ns.ClearLook)
 	function b:Refresh()
 		dress(self, ns.LookChanged(ns.Look()), false)
 	end

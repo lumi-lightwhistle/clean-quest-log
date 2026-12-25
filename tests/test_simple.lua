@@ -28,7 +28,7 @@ local function open(zones, opts)
 	local db = opts.db or {}
 	db.texHeads = db.texHeads or "line"
 	local ns = T.Load({ db = db, cdb = {} })
-	ns.SetSortGroups("game") -- the headings in the order given
+	ns.KeepSettings({ sortGroups = "game" }) -- the headings in the order given
 	ns.Show()
 	WOW.Advance(1)
 	return ns
@@ -115,6 +115,10 @@ T.test("every heading one height, folded or open, on whole pixels, its words in 
 	end
 	T.eq(n, 5)
 end)
+-- Simple's rows not whole pixels high
+T.catches("2 * floor((S.h + s.headHeight * 1.8 + gap) / 2 + 0.5)", "S.h + 1.3 + s.headHeight * 1.8 + gap")
+-- a Simple name off the middle under an open zone
+T.catches("\t\t\ty = Logic.Snap(y, G.snap)\n", "")
 
 T.test("a fine line between every two zones, none over the first or under your card, one under the last picture", function()
 	local ns = open(ALL)
@@ -138,6 +142,8 @@ T.test("a fine line between every two zones, none over the first or under your c
 	T.ok(not (find(ns, "Winterspring").over and find(ns, "Winterspring").over:IsShown()), "none under your card")
 	T.ok(find(ns, BRD).over:IsShown(), "the next one has its own")
 end)
+-- a line over Simple's first zone
+T.catches("(K.flow and not row.still and K.mine or 0) + 1", "0")
 
 T.test("the arrow comes with the pointer and goes with it; the row takes the mouse down to its first quest, no further", function()
 	local ns = open(ALL)
@@ -161,15 +167,23 @@ T.test("the arrow comes with the pointer and goes with it; the row takes the mou
 	T.eq(row.fold:GetAlpha(), 1, "another theme: still under the pointer")
 	WOW.RunScript(row, "OnLeave")
 	WOW.Advance(1)
-	ns.Repaint()
-	T.eq(row.fold:GetAlpha() + row.foldShade:GetAlpha(), 0, "another theme: still none")
-	ns.SetTex("heads", "look", "map")
+	for _, fn in ipairs({ "PaintAll", "Repaint" }) do -- on its way in, and drawn
+		ns[fn]()
+		T.eq(row.fold:GetAlpha() + row.foldShade:GetAlpha(), 0, "another theme: still none, " .. fn)
+	end
+	ns.KeepSettings({ texHeads = "map" })
 	T.eq(row.fold:GetAlpha(), 1, "Zone map: there")
 	T.near(row.foldShade:GetAlpha(), shade, 1e-6, "its shade as it was")
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	fold(ns, "Winterspring")
 	T.near(find(ns, "Winterspring")._calls.SetHitRectInsets[4], 0, 1e-6, "folded: all of it")
 end)
+-- a Simple heading takes its first quest's clicks
+T.catches("\t\tunder = min(0, U(L.zone.below))\n", "")
+-- another theme leaves every arrow there
+T.catches("\t\tK.PaintArrow(row)\n", "\t\tK.PaintArrow(row, 1)\n")
+-- the arrow's shade too strong once Simple was picked
+T.catches("L.softBox.shadeA * v", "v")
 
 T.test("the sizes picked change its rows too, still even and whole; any other heading after it is as it was", function()
 	local ns = open(ALL, { db = { texHeads = "map" } })
@@ -185,22 +199,24 @@ T.test("the sizes picked change its rows too, still even and whole; any other he
 		return out
 	end
 	local was = sizes()
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	T.near(L.zone.h, px(44), 1e-6, "Simple")
 	for _, p in ipairs({ { "headHeight", -4 }, { "headHeight", 10 }, { "zoneGap", 16 }, { "questPad", 0 }, { "questPad", 16 } }) do
-		ns.Setter(p[1])(p[2])
+		ns.KeepSettings({ [p[1]] = p[2] })
 		local h = L.zone.h / px(2)
 		T.near(h, math.floor(h + 0.5), 1e-6, p[1] .. " " .. p[2] .. ": even")
 		T.ok(L.zone.h + L.zone.below > L.zone.h / 2 + px(10), p[1] .. " " .. p[2] .. ": its first quest clear of the name")
 		T.ok(L.zone.after >= 0, p[1] .. " " .. p[2] .. ": never over the last quest")
-		ns.Setter(p[1])(ns.NUMS[p[1]].default)
+		ns.KeepSettings({ [p[1]] = ns.SETTINGS[p[1]].default })
 	end
-	ns.SetTex("heads", "look", "map")
+	ns.KeepSettings({ texHeads = "map" })
 	for i, v in ipairs(sizes()) do
 		T.near(v, was[i], 1e-6, "back as it was, " .. i)
 	end
 	T.ok(find(ns, "Winterspring").count:IsShown(), "its count")
 end)
+-- the list starts at the pane's edge after Simple
+T.catches("top, L.listPad.foot = BASE.top,", "foot =")
 
 T.test("the sort panel's groups are as they were: their pictures, their icons, as far as they take the mouse", function()
 	local function groups(look)
@@ -233,8 +249,8 @@ T.test("a dungeon's, a raid's and a battleground's mark: its icon or its word, b
 		fold(ns, WG)
 		for _, as in ipairs({ "icon", "word" }) do
 			for _, at in ipairs({ "name", "right" }) do
-				ns.SetTex("heads", "mark", as)
-				ns.SetTex("heads", "at", at)
+				ns.KeepSettings({ headMark = as })
+				ns.KeepSettings({ headMarkAt = at })
 				for zone, says in pairs(WORD) do
 					local row, note = find(ns, zone), table.concat({ look, as, at, zone }, " ")
 					local icon, word = row.placeIcon and row.placeIcon:IsShown() or false, row.placeWord and row.placeWord:IsShown() or false
@@ -264,6 +280,10 @@ T.test("a dungeon's, a raid's and a battleground's mark: its icon or its word, b
 		T.ok(not (row.placeIcon and row.placeIcon:IsShown()) and not (row.placeWord and row.placeWord:IsShown()), look .. ": a zone has none")
 	end
 end)
+-- "Dungeon 4": the number after a word by the name
+T.catches("\tif not word then\n", "\tif true then\n")
+-- a word at the right over the count's room
+T.catches(" - P.icon.size[k] / 2 + P.mark.over", "")
 
 T.test("'You are here' stands before a mark at the right, at the end where there is none; a long name leaves its pin", function()
 	for _, look in ipairs({ "line", "map" }) do
@@ -277,7 +297,7 @@ T.test("'You are here' stands before a mark at the right, at the end where there
 				T.near(mark.y + mark.h / 2, name.y + name.h / 2, TOL, note .. ": level with the name")
 			end
 			T.near(mark.x - (tag.x + tag.w), L.headPlace.icon.gap, TOL, note .. ": just before it")
-			ns.SetTex("heads", "at", "name")
+			ns.KeepSettings({ headMarkAt = "name" })
 			tag, mark = box(ns, row.hereTag, row), box(ns, as == "icon" and row.placeIcon or row.placeWord, row)
 			T.ok(tag.x > mark.x + mark.w, note .. ": by the name: after it")
 			local side = row:GetWidth() / L.k
@@ -295,6 +315,10 @@ T.test("'You are here' stands before a mark at the right, at the end where there
 		end
 	end
 end)
+-- "You are here" over a mark at the right
+T.catches('markLeft and "mark" or row.', "")
+-- the mark's word higher than the name on your card
+T.catches("row.simple and -L.simple.drop or 0", "up - (row.simple and L.simple.drop or 0)")
 
 ----------------------------------------
 -- Behind the quests
@@ -320,7 +344,7 @@ T.test("Simple: a dungeon's picture from line to line, folded too, a zone's map 
 	end
 	local _, a, light = drawn(ns, BRD, ART[BRD])
 	T.near(a, L.simple.pic.a, 1e-6, "as faint as picked")
-	ns.SetTex("open", "strong", 50)
+	ns.KeepSettings({ texOpenStrong = 50 })
 	T.near(select(2, drawn(ns, BRD, ART[BRD])), a / 2, 1e-6, "Strength")
 	WOW.RunScript(find(ns, BRD), "OnEnter")
 	WOW.Advance(0.05)
@@ -335,17 +359,21 @@ T.test("Simple: a dungeon's picture from line to line, folded too, a zone's map 
 	T.near(select(3, drawn(ns, "Molten Core", ART[BRD])), lit, 1e-6, "opened under the pointer: as bright as it was")
 	WOW.RunScript(find(ns, "Molten Core"), "OnLeave")
 	fold(ns, "Molten Core")
-	ns.SetTex("open", "pics", false)
+	ns.KeepSettings({ openPics = false })
 	T.eq(drawn(ns, BRD, ART[BRD]) + drawn(ns, WG, ART[WG]) + drawn(ns, "Molten Core", ART[BRD]), 0, "off: no dungeon has one")
 	T.ok(drawn(ns, "Winterspring", "1452") > 0 and not K.ArtThroughout(), "the zones keep theirs")
-	ns.SetTex("open", "pics", true)
-	ns.SetTex("open", "maps", false)
+	ns.KeepSettings({ openPics = true })
+	ns.KeepSettings({ openMaps = false })
 	T.eq(drawn(ns, "Winterspring", "1452"), 0, "and the other way round")
 	T.ok(drawn(ns, BRD, ART[BRD]) > 0)
 	T.ok(K.ArtThroughout() and drawn(ns, BRD, "TileCollections") > 0, "the list's own picture everywhere, plain stone under a dungeon's")
-	ns.SetTex("list", "look", "coll")
+	ns.KeepSettings({ texList = "coll" })
 	T.eq(drawn(ns, BRD, "TileCollections"), 0, "none under it where the list is plain")
 end)
+-- dungeons' pictures follow the zone maps' switch
+T.catches("\t\ton = pics\n", "")
+-- a painting stays lit
+T.catches("\tif was and was ~= b and was.by == row then\n\t\theat(was, 0)\n\tend\n", "")
 
 T.test("Simple: a lit heading that goes from under the pointer leaves no light and no arrow behind", function()
 	local many = { { "Winterspring", 1 }, { BRD, 2 }, { "Molten Core", 1 } }
@@ -383,12 +411,16 @@ T.test("Simple: a lit heading that goes from under the pointer leaves no light a
 	WOW.Advance(1)
 	none("searched")
 	row = lit()
-	ns.SetTex("heads", "look", "map")
+	ns.KeepSettings({ texHeads = "map" })
 	WOW.RunScript(row, "OnLeave")
 	WOW.Advance(1)
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	none("another heading picked while lit")
 end)
+-- a heading scrolled away lit leaves its arrow
+T.catches('K.LightSimple(row, kind == "zone" and v or 0) -- Simple.lua', 'if kind == "zone" then\n\t\tK.LightSimple(row, v)\n\tend')
+-- a painting lit as another heading is picked stays lit
+T.catches("K.LightSimple(row, 0) ", "")
 
 T.test("Simple picked and a new theme while a search hides headings: none of them comes back with its old picture", function()
 	local many = {}
@@ -400,7 +432,7 @@ T.test("Simple picked and a new theme while a search hides headings: none of the
 		fold(ns, z[1])
 	end
 	ns.SetSearch("Zone 3")
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	ns.Repaint()
 	ns.SetSearch("")
 	WOW.Advance(1)
@@ -410,20 +442,24 @@ T.test("Simple picked and a new theme while a search hides headings: none of the
 		end
 	end
 end)
+-- old pictures behind Simple's headings
+T.catches("\t\t\tK.FillMap(m.row, m.r)\n", "\t\t\tm.cut = nil\n")
 
 T.test("Simple: the line under the last picture is as thick as the others at every window scale", function()
 	local ns = open({ { "Winterspring", 2 }, { BRD, 2 } })
 	for _, scale in ipairs({ 80, 120, 100 }) do
-		ns.SetScale(scale)
+		ns.KeepSettings({ scale = scale })
 		WOW.Advance(1)
 		T.near(bed(ns, BRD).lip:GetHeight(), find(ns, BRD).over:GetHeight(), 1e-6, scale .. "%")
 	end
 end)
+-- the last picture's line keeps the old scale's thickness
+T.catches(", L.k, ns.Pixel(), big or", ", L.k, big or")
 
 T.test("Simple: an empty card's line starts under the zone's name", function()
 	local ns = open(ALL, { place = "Tanaris", db = { zoneFirst = true } })
 	for _, look in ipairs({ "line", "map", "line" }) do
-		ns.SetTex("heads", "look", look)
+		ns.KeepSettings({ texHeads = look })
 		local head, none = find(ns, "Tanaris"), nil
 		for _, r in ipairs(ns.F.listHeld.rows) do
 			none = r:IsShown() and r.data and r.data.kind == "none" and r or none
@@ -431,6 +467,8 @@ T.test("Simple: an empty card's line starts under the zone's name", function()
 		T.near(box(ns, none.none, none).x, box(ns, head.name, head).x, TOL, look)
 	end
 end)
+-- an empty card's line not under its zone's name
+T.catches("row.simple and L.simple.x or ", "")
 
 T.test("any other heading: the switches too; a battleground's small picture behind its quests, in the drawings' brown", function()
 	for _, look in ipairs({ "map", "paper", "carve" }) do
@@ -443,14 +481,18 @@ T.test("any other heading: the switches too; a battleground's small picture behi
 			T.ok(not t:IsShown() or t.grey == 1, look .. ": none of its own colour")
 		end
 		T.ok(g.r > g.b * 1.2, look .. ": brown")
-		ns.SetTex("open", "pics", false)
+		ns.KeepSettings({ openPics = false })
 		T.eq(drawn(ns, BRD, "LOREBG") + drawn(ns, WG, "PlaceArt"), 0, look .. ": off")
 		T.ok(drawn(ns, "Winterspring", "1452") > 0 and bed(ns, WG).base:IsShown(), look .. ": the ground stays, and the zones' maps")
 	end
 end)
+-- no picture behind a battleground's quests
+T.catches("elseif p and p.pic then", "elseif bare then")
+-- a battleground's picture in its own colours
+T.catches(", nil, not L.zone.simple and 1 or nil", "")
 
 T.test("your zone's card: the picture behind its quests goes with its switch, its heading's stays", function()
-	for zone, what in pairs({ Winterspring = "maps", [BRD] = "pics" }) do
+	for zone, what in pairs({ Winterspring = "openMaps", [BRD] = "openPics" }) do
 		local ns = open(ALL, { place = zone, db = { texHeads = "map", zoneFirst = true } })
 		local row, on = find(ns, zone), ns.F.listHeld
 		local function down()
@@ -463,15 +505,17 @@ T.test("your zone's card: the picture behind its quests goes with its switch, it
 			return n
 		end
 		T.ok(down() > 0, zone .. ": behind its quests")
-		ns.SetTex("open", what == "maps" and "pics" or "maps", false)
+		ns.KeepSettings({ [what == "openMaps" and "openPics" or "openMaps"] = false })
 		T.ok(down() > 0, zone .. ": the other switch leaves it")
-		ns.SetTex("open", what, false)
+		ns.KeepSettings({ [what] = false })
 		T.eq(down(), 0, zone .. ": off: gone at once")
 		T.ok(row.map.cut, zone .. ": its heading's own stays")
-		ns.SetTex("open", what, true)
+		ns.KeepSettings({ [what] = true })
 		T.ok(down() > 0, zone .. ": back")
 	end
 end)
+-- your card's picture stays with its switch off
+T.catches("OpenStrong(r.zone) > 0 and ns.", "")
 
 ----------------------------------------
 -- The settings
@@ -489,7 +533,7 @@ T.test("Settings and Edit mode: what a pick leaves with nothing to do is faint a
 	end
 	local HEAD, DARK, STRONG = "texHeadsStrong", "texOpenDark", "texOpenStrong"
 	T.eq(tostring(faint(HEAD)) .. tostring(faint(DARK)) .. tostring(faint(STRONG)), "falsefalsefalse", "Zone map: all of them")
-	ns.SetTex("heads", "look", "line")
+	ns.KeepSettings({ texHeads = "line" })
 	ns.Opt.Refresh()
 	T.eq(tostring(faint(HEAD)) .. tostring(faint(DARK)) .. tostring(faint(STRONG)), "truetruefalse", "Simple")
 	T.eq(says(HEAD) .. " / " .. says(DARK), "Simple has nothing to make stronger / Not with Simple headings", "it says why")
@@ -501,3 +545,5 @@ T.test("Settings and Edit mode: what a pick leaves with nothing to do is faint a
 	T.eq(tostring(ns.db.openMaps) .. tostring(ns.db.openPics), "falsefalse", "saved")
 	T.eq(#ns.errors, 0)
 end)
+-- a strength with nothing to do looks as if it did
+T.catches('gate = pictured, needs = "Simple has nothing', 'gate = ns.Look, needs = "Simple has nothing')

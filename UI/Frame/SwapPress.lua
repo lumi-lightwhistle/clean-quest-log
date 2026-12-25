@@ -180,12 +180,10 @@ end
 ----------------------------------------
 local held
 
--- Back's pressed look, through its own mouse scripts (Core/Widgets.lua's red button).
+-- Back pressed with the page.
 local function backLook(down)
-	local b = F.swapBack
-	local fn = b and b:GetScript(down and "OnMouseDown" or "OnMouseUp")
-	if fn then
-		fn(b)
+	if F.swapBack then
+		F.swapBack.Hold(down)
 	end
 end
 

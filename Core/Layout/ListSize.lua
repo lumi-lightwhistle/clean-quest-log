@@ -25,7 +25,7 @@ local function simple(s)
 	local more, gap = (s.questPad - 9) * 16 / 9, s.zoneGap * 1.8
 	local foot = more > 0 and S.foot + more or S.foot * (1 + more / 16)
 	local high = 2 * floor((S.h + s.headHeight * 1.8 + gap) / 2 + 0.5)
-	Z.h, Z.over = px(high), 0
+	Z.h, Z.over, Z.gapUp = px(high), 0, 0
 	Z.above, Z.after = 0, px(floor(foot + gap / 2 + 0.5))
 	Z.below = px(floor(S.first + (more > 0 and more or more / 4) + 0.5) - high / 2)
 	L.openZone.under, L.here.padB, L.listPad.top = Z.after, px(floor(foot + 3.5)), 0
@@ -41,6 +41,7 @@ function L.SetListSize(s)
 	Z.h = BASE.head + px(math.floor(s.headHeight * 1.8 + 0.5)) -- whole pixels: its lines and its map end on one
 	local apart = s.zoneGap > 0 and s.zoneGap or -px(2)
 	Z.above, Z.after, Z.below, Z.over = 2 * over + apart, pad + over + apart, over + pad, over
+	Z.gapUp = over + s.zoneGap / 2 -- from a heading's row up to the middle of the gap over it
 	L.openZone.under = pad
 	L.here.padB = pad + px(1)
 	L.listPad.top, L.listPad.foot = BASE.top, pad + px(6) - 2

@@ -57,7 +57,8 @@ then, and Quest list's two tabs (round 67): the archive. What of it stands:
 - The window opens exactly over the map; one Esc shuts it with the log.
 - **Pointing at a choice tries it on the log**, nothing saved; leaving puts it back; a click keeps it. Not tried: what would move the window
   or needs a click (Quest list side, Window size, switches, Page animation, the map's icons).
-- **The log shows what a page is about**; the player's own view comes back after.
+- **The log shows what a page is about**; the player's own view comes back after. Theirs too once they go on from it (a quest picked, Back);
+  a quest that leaves the log meanwhile isn't that: their page comes back, on the next one.
 - Save colours and Back to defaults show only once something is changed; a changed theme not in use has a dot (`colours.md`).
 - Textures only where they matter: the list, its headings, an open zone, the reward choice box. The rest is fixed (`Logic.TEX_FIXED`).
 

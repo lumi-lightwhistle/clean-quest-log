@@ -8,20 +8,17 @@ local Logic = ns.Logic
 local U = ns.U
 local K = ns.ListKit
 
-local WORLD = 947 -- Azeroth's map: every zone's lies under it (C_Map.GetFallbackWorldMapID says so too, where there is one)
-
 ----------------------------------------
 -- By name, in the client's language
 ----------------------------------------
 -- Every zone's map by its name, asked for once.
 local byName
 local function zoneMaps()
-	local get = C_Map and C_Map.GetMapChildrenInfo
-	if byName or not get then
-		return byName or {}
+	if byName then
+		return byName
 	end
-	local world = C_Map.GetFallbackWorldMapID and C_Map.GetFallbackWorldMapID() or WORLD
-	local ok, list = pcall(get, world, 3, true) -- 3: Enum.UIMapType.Zone, all the way down
+	-- 3: Enum.UIMapType.Zone, all the way down from Azeroth's map
+	local ok, list = pcall(C_Map.GetMapChildrenInfo, C_Map.GetFallbackWorldMapID(), 3, true)
 	if not (ok and type(list) == "table") then
 		return {}
 	end
@@ -37,13 +34,12 @@ end
 -- Every listed dungeon's and raid's area by its name, likewise.
 local areas
 local function placeAreas()
-	local get = C_Map and C_Map.GetAreaInfo
-	if areas or not get then
-		return areas or {}
+	if areas then
+		return areas
 	end
 	areas = {}
 	for area in pairs(L.headPlace.at) do
-		local ok, name = pcall(get, area)
+		local ok, name = pcall(C_Map.GetAreaInfo, area)
 		if ok and type(name) == "string" then
 			areas[name] = area
 		end
@@ -70,7 +66,8 @@ end
 -- quests' own zone shows on.
 local places, none = {}, {}
 function ns.HeadPlace(zone)
-	local p, ready = places[zone], ns.Questie.Ready()
+	local p = places[zone]
+	local ready = p == nil and ns.Questie.Ready()
 	if p == nil and (ready or none[zone] ~= ns.M) then
 		local ui, P = zoneMaps()[zone], L.headPlace
 		local area = placeAreas()[zone] or not ui and filed(zone) or nil
@@ -104,14 +101,14 @@ end
 ----------------------------------------
 -- What of the list's ground a carved heading's colour comes from, as one number: another, and it is drawn again (K.FillMap).
 function K.ListGround()
-	return ns.Tex("list", "dark") + (ns.Tex("list", "look") == "smooth" and 1000 or 0)
+	return ns.Setting("texListDark") + (ns.Setting("texList") == "smooth" and 1000 or 0)
 end
 
 -- The list's own ground under m's heading as the eye adds it up: its stone as dark as picked, on your card the card's.
 local function stone(m)
-	local light, T = Logic.ListLight(ns.Tex("list", "dark")), L.tex.tile.coll
+	local light, T = Logic.ListLight(ns.Setting("texListDark")), L.tex.tile.coll
 	local c, k = C.surfMid, light
-	if ns.Tex("list", "look") ~= "smooth" then
+	if ns.Setting("texList") ~= "smooth" then
 		c, k = Logic[m.mine and "CardTint" or "TileTint"](T, ns.SurfaceArt.Tones(), light), T.mean
 	end
 	return { c[1] * k, c[2] * k, c[3] * k }
@@ -136,7 +133,7 @@ end
 local WHITE, BLACK, ROUND = "Interface\\Buttons\\WHITE8X8", { 0, 0, 0 }, 0.25 -- the art's corner, of its side (UI/Frame/Round.lua)
 function K.DrawCarved(m, w)
 	local V, A, h, r, min = L.headCarve, ns.HeadArt, m.h, m.mine and L.here.card.round or 0, math.min
-	local k, groove, lip = m.strong / ns.NUMS.texHeadsStrong.default, K.Whole(V.groove), K.Whole(V.lip)
+	local k, groove, lip = m.strong / ns.SETTINGS.texHeadsStrong.default, ns.Thick(V.groove), ns.Thick(V.lip)
 	local top, foot = m.mine and m.r.cap and r or 0, m.r.foot and r or 0
 	local deep, soft = m.r.foot and h or h - groove - lip, min(1, k)
 	local left, right = Logic.CarvedGround(V, stone(m), L.headPlace.tint[m.kind], m.cut.carved == 2, m.mine, soft)
@@ -173,7 +170,7 @@ function K.DrawCarved(m, w)
 				BLACK, 1, V.shade * soft, V.shade * soft)
 		end
 	end
-	local a, thick, dark = min(1, V.line.a[m.cut.carved] * k), K.Whole(L.headMap.line.h), min(1, V.dark * k)
+	local a, thick, dark = min(1, V.line.a[m.cut.carved] * k), ns.Thick(L.headMap.line.h), min(1, V.dark * k)
 	for _, p in ipairs(Logic.FadeParts({ { 0, V.line.low * a }, { V.line.to * w, a } }, 0, w)) do
 		for _, y in ipairs({ m.mine and -1 or 0, m.r.foot and -1 or deep - thick }) do
 			if y >= 0 then
@@ -204,7 +201,7 @@ function ns.CarvedPicture(on, w, h, step)
 	for i = 1, 3 do
 		local m = on.carved[i] or { row = on, pool = {}, r = {}, x = 0, lift = 6, cut = { carved = 2 }, kind = i == 3 and 1 or nil }
 		on.carved[i] = m
-		m.n, m.h, m.strong = 0, L.zone.base + 2 * L.headMap.over, ns.Tex("heads", "strong")
+		m.n, m.h, m.strong = 0, L.zone.base + 2 * L.headMap.over, ns.Setting("texHeadsStrong")
 		m.top = (m.h - h) / 2 - (i - 2) * step
 		K.DrawCarved(m, w)
 	end

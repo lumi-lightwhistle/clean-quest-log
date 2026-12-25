@@ -107,6 +107,8 @@ T.test("the rule under the title: on from the level's words, full where it start
 		T.eq(table.concat({ g1[2].a, g1[3].a, g2[2].a, g2[3].a }, " "), table.concat({ al, al, al, 0 }, " "), "fades at its end only")
 	end
 end)
+-- the rule after the level's words starts clear
+T.catches("rise and not run and ", "rise and ")
 
 T.test("ink rules after headings: as written in ink, a hairline on from the words' middle to the text's right end", function()
 	local ns = open(6184)

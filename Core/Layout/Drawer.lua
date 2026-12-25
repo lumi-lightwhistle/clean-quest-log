@@ -53,9 +53,9 @@ L.chainStep = { pale = 0.28, bright = 0.93, fade = 0.13, quest = 0.24 }
 ----------------------------------------
 -- The chain panel: its strip, the steps by place, the finished ones folded, the final reward
 ----------------------------------------
--- The pane (over Map mode's map; L.PlaceMapChain moves it) on the smooth surface (UI/Frame/Surface.lua). The steps open scrolled
+-- The pane, over the map at the edge `L.Arrange` gives it, on the smooth surface (UI/Frame/Surface.lua). The steps open scrolled
 -- with yours `jump` under their top; a notch of the wheel goes `wheel`.
-L.wing = { x = 831.6, y = 30.7, w = 254.6, h = 504.5, wheel = 62, jump = px(200) }
+L.wing = { wheel = 62, jump = px(200) }
 -- Quest chain | Rewards (UI/Drawer/Pane/DrawerHead.lua): a band `h` high in two halves, the words in the middle of each,
 -- `div` between them; ground: where on the stone it starts; the half shown `on` bright, the other `off`, `hot` under the
 -- pointer.

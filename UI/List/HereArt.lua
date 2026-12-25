@@ -97,7 +97,7 @@ function K.PlaceHereCard(c, foot)
 	if c.w == w and c.h == h and c.scale == L.k then
 		return
 	end
-	c.w, c.h, c.scale = w, h, L.k
+	c.w, c.h, c.scale = w, h, nil
 	ns.PlaceRound(c.under, nil, x, H.pad + H.shade.drop, w, h, r)
 	ns.PlaceRound(c.shade, nil, x - s, H.pad + H.shade.drop - s, w + 2 * s, h + 2 * s, 1.5 * s)
 	ns.PlaceRound(c.base, nil, x, H.pad, w, h, r)
@@ -110,6 +110,7 @@ function K.PlaceHereCard(c, foot)
 		t.from, t.to = b[2] / h, (b[2] + b[4]) / h
 	end
 	colour(c)
+	c.scale = L.k
 end
 
 ----------------------------------------
@@ -141,7 +142,7 @@ local function fitTag(row, r, at)
 	if f.zone == r.zone and f.n == r.count and f.at == at and f.left == left and f.ends == ends and f.rowW == row.w and f.scale == L.k then
 		return
 	end
-	f.zone, f.n, f.at, f.left, f.ends, f.rowW, f.scale = r.zone, r.count, at, left, ends, row.w, L.k
+	f.zone, f.n, f.at, f.left, f.ends, f.rowW, f.scale = r.zone, r.count, at, left, ends, row.w, nil
 	-- from the row's right side to the tag's
 	local right = at == "mark" and left + L.headPlace.icon.gap or at == "box" and Q.padR
 		or at == "count" and Q.padR + Q.box.w / 2 + row.count:GetStringWidth() / 2 / L.k + L.here.count or L.zone.padR
@@ -156,6 +157,7 @@ local function fitTag(row, r, at)
 		f:SetSize(U(w), U(T.h))
 		ns.HeadBox.PlaceWell(f.well, w, T.h, T.round)
 	end
+	f.scale = L.k
 end
 
 -- A row's lights reach the list's sides, the bar's lane too (the user, 23 Dec 2026), your zone's the card's; `over` it, `under` it.

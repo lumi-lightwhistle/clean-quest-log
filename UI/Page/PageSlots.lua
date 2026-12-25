@@ -18,35 +18,6 @@ local GLOW = "Interface\\Buttons\\UI-ActionButton-Border"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
 ----------------------------------------
--- The game's tooltip on an item: the quest log's, else the item's, else its name
-----------------------------------------
--- True when the tooltip has lines (a call can return without error and fill nothing while the item loads).
-local function filled() return not GameTooltip.NumLines or GameTooltip:NumLines() > 0 end
-
-local function itemTip(self)
-	local it = self.item
-	if not it then
-		return
-	end
-	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-	local ok = false
-	if GameTooltip.SetQuestLogItem and it.kind and it.index then
-		ok = pcall(GameTooltip.SetQuestLogItem, GameTooltip, it.kind, it.index, ns.S.sel) and filled()
-	end
-	if not ok and it.itemID and GameTooltip.SetItemByID then
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT") -- afresh: after an empty fill this client ignores what follows
-		ok = pcall(GameTooltip.SetItemByID, GameTooltip, it.itemID) and filled()
-	end
-	if not ok and it.name then
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		local qc = it.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[it.quality]
-		GameTooltip:SetText(it.name, qc and qc.r or 1, qc and qc.g or 1, qc and qc.b or 1)
-		ok = true
-	end
-	GameTooltip:SetShown(ok)
-end
-
-----------------------------------------
 -- An item's button: its icon, ring, glow, count, and a light under the pointer
 ----------------------------------------
 -- Rounds the textures as the game rounds its item icons, each over `box`.
@@ -86,9 +57,9 @@ local function itemButton(content, size, x)
 	b.count = ns.Text(b, L.type.small, { 1, 1, 1 })
 	b.count:SetJustifyH("RIGHT")
 	b.count:SetPoint("BOTTOMRIGHT", b.icon, "BOTTOMRIGHT", -U(RW.countR), U(RW.countB))
-	b:SetScript("OnEnter", itemTip)
-	b:SetScript("OnLeave", K.HideTip)
-	b:SetScript("OnHide", K.ShutTip)
+	b:SetScript("OnEnter", ns.ItemTip)
+	b:SetScript("OnLeave", GameTooltip_Hide)
+	b:SetScript("OnHide", ns.ShutTip)
 	b:SetScript("OnClick", ns.ItemClick) -- Shift links, Ctrl tries on; a plain click does nothing
 	ns.ArmRightBack(b) -- a right-click goes Back, as anywhere on the page (UI/Frame/Swap.lua)
 	return b
@@ -100,7 +71,7 @@ function ns.RingColor(it)
 	if it.usable == false then
 		return C.rwNo.ring
 	end
-	local qc = q > 4 and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
+	local qc = q > 4 and ITEM_QUALITY_COLORS[q]
 	return C.rwRing[q] or qc and { qc.r, qc.g, qc.b } or C.rwRing[1]
 end
 
@@ -115,7 +86,7 @@ local function fill(b, it, lite)
 	b.glow:SetVertexColor(c[1], c[2], c[3], S.glowA)
 	b.glow:SetShown(lite and (no or q >= 2) or false)
 	b.count:SetText((it.count or 1) > 1 and tostring(it.count) or "")
-	K.Retip(b)
+	ns.Retip(b)
 end
 K.RwFill = fill
 
@@ -210,7 +181,7 @@ function K.MAKE.groups(content)
 	local g = { back = ns.Round(content, "BACKGROUND", 1), rim = ns.Round(content, "BACKGROUND", 2, "BadgePillEdge") }
 	boxes[#boxes + 1] = g
 	local function strong(a)
-		return min(1, a * ns.Tex("choose", "strong") / 100)
+		return min(1, a * ns.Setting("chooseStrong") / 100)
 	end
 	ns.Paint(function()
 		ns.ShadeRound(g.back, function(at)

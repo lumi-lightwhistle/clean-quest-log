@@ -1,101 +1,81 @@
 # Areas: where each part of the window lives
 
-`tools/repomap.py` copies each card below to the top of its folder's map (`docs/map/`): read it there, edit it
-here. A new entry point updates its card. Sizes: `Layout` (`Core/Layout.lua`, `Layout/*.lua`);
-colours: `ns.C` (`Core/Colors*.lua`); fonts: `ns.Type` (`Core/Type.lua`); widgets: `Core/Widgets.lua`
-(`ns.Gradient`, `ButtonArt`), `Scroll.lua`; quest colours: `Core/QuestColors.lua`; helpers (`Logic.Fmt`, `GoalName`,
-`Lower`): `Core/Rules.lua`.
+`python tools/repomap.py NAME` prints an area: its card below, the sections of its decisions, its files with their functions.
+A card names its folders, what it is, the state it alone writes, its suites, what to look at in the game and its decisions
+files (`docs/decisions/`). It changes only when one of these does: files and functions are never listed here.
 
 ## The areas
-**Frame (Map mode)**: the window, stone and gild, seams, the lock, the docked map and its band,
-Swap, the chain over the map. `UI/Frame/Window.lua`, `FrameArt.lua`, `Sections.lua`, `Relayout.lua`, `Lock.lua`,
-`Mode.lua`, `Swap*.lua`, `Map*.lua` (`MapDock*`: Blizzard's map; `MapLight*`, `MapLamp`, `MapRings`, `MapGo`: the light);
-`Core/Widths.lua`, `Core/Layout/MapMode.lua`, `MapLooks.lua`. `ns.BuildFrame`, `ns.ApplyLevels`, `ns.Relayout`, `ns.ApplyMode`,
-`ns.ShowChain`, `ns.MapContext`, `ns.MapMarks`, `ns.PickQuest`. Also map `core-1.md`. Suites layout, theme, mapmode,
-mapchain, places, marks, light, rings, swap*. In game: the map, Swap.
-Decisions: `docs/decisions/frame.md`, `docs/decisions/map.md`, `docs/decisions/map-light.md`,
-`docs/decisions/swap-motion.md`.
 
-**Header**: title, book and ring, close box, cog, lock; the list header (`HeadBox.lua`: search, All / Ready, fold).
-`UI/Header/TitleBar.lua`, `Search.lua`, `Toolbar.lua`. `ns.BuildToolbar`, `ns.RenderToolbar`, `ns.PlaceRing`,
-`ns.OpenSearch`. Suites layout, list, select, theme. In game: `/cql check` "list header", "cog".
-Decisions: `docs/decisions/header.md`.
+**Frame** (`UI/Frame/`): Map mode: the window, stone and gild, seams, the lock, the layers, Swap; sizes in
+`Core/Layout*`, places in its `Arrange.lua`. Suites layout, theme, window, mapmode, mapchain, swap*, listhide. In game: Swap.
+Decisions: `frame.md`, `swap-motion.md`.
 
-**List**: rows, search, row menu. `UI/List/ListRules.lua`, `SortRules.lua` (pure), `ListPane.lua`,
-`ListRows.lua`, `Row*.lua`, `ListHere.lua`, `Here*.lua` (your zone), `OpenZone.lua`, `Simple.lua`, `ListSort.lua`, `SortPanel.lua`,
-`Selection.lua`. `ns.RenderList`, `ns.SelectQuest`, `ns.SetSearch`,
-`ns.SetFilter`, `ns.OpenRowMenu`; kit `ns.ListKit`. Owns `S.sel`, `S.q`, `S.qShut`, `S.listPos`, `S.flt`,
-`cdb.closed`. Suites list, sort, select, looks, focus, live. In game: Up / Down; fold; sort; row menu; focus;
-party pill (`Party.fake`). Decisions (`docs/decisions/`): list*, open-zone, party.
+**Map** (`UI/Map/`): Blizzard's map, docked (`MapDock*`); its band, highlight (`MapLight*`), marks, dimming, a place clicked
+(`MapPick`), breadcrumbs (`MapPath`), the map-icons question; Questie's places (`MapPlace`, `*Rules`,
+`Data/QuestiePlaces.lua`). Suites combatclose, redirect, path, marks, light, rings, maprules, places. In game: the map.
+Decisions: `map.md`, `map-view.md`, `map-light.md`, `map-dim.md`, `path.md`.
 
-**Page**: the chain's header, title, level line, goals, turn-in, text, rewards, ink rules, drop cap, Read aloud; a chain step.
-`UI/Page/PageRules.lua` (pure), `PagePane.lua`, `PageRender.lua`, `PageBlocks.lua`, `PageGoals.lua`, `PageRewards[Pin].lua`,
-`PageSlots.lua`, `PageInk.lua`,
-`ReadAloud.lua`, `PageLinks.lua` (turn-in), `PageChain.lua` (the header), `PageStep.lua` (a step), `PagePlate.lua`;
-`Data/Spoken.lua`. `ns.RenderPage`, `ns.ScrollPage`, `ns.MoneyText`; kit `ns.PageKit`. Owns
-`S.pageOff`, `S.goalsOpen`. Suites questpage, pagefx, chainpage, stack, turnin, spoken, details, looks. In game: goals and rewards; a long page.
-Decisions: `docs/decisions/page.md`, `docs/decisions/page-rewards.md`, `docs/decisions/page-links.md`.
+**Header** (`UI/Header/`): title, book and ring, close box, cog, lock; the list header: search, All / Ready, fold. Suites
+layout, list, select, theme, ideas. In game: `/cql check` "list header", "cog". Decisions: `header.md`, `path.md`.
 
-**Footer / XP bar**: the XP bar in the window's foot, its tooltip; Abandon / Track / Share on the page's strip.
-`UI/Footer/XPRules.lua` (pure), `XPBar.lua`, `XPTips.lua`, `Buttons.lua`; `Data/QuestActions.lua`. `ns.RenderXP`,
-`ns.XPHover`, `ns.RenderButtons`, `ns.ToggleTrack`, `ns.ShareQuest`; `Logic.XPBar`, `XPJoin`, `XPTip5`; `F.xpf`. Suites xp, theme,
-abandon. In game: hover the bar and its ready part; ready XP that levels you: lime.
-Decisions: `docs/decisions/xp-bar.md`.
+**List** (`UI/List/`): rows, zone headings, search, sorting, the row menu, your zone. Kit `ns.ListKit`. Owns `S.sel`, `S.q`,
+`S.qShut`, `S.listPos`, `S.flt`, `cdb.closed`. Suites list, sort, select, here, heremap, openzone, headplace, simple, looks,
+focus, ideas, live. In game: Up / Down; fold; sort; row menu; focus; party pill (`Party.fake`).
+Decisions: `list.md`, `list-left.md`, `list-sort.md`, `list-hover.md`, `open-zone.md`, `zone-first.md`, `zone-headings.md`,
+`simple-headings.md`, `carved-lines.md`, `party.md`.
 
-**Chain pane**: the drawer over the map: title, Steps | Rewards, by place.
-`UI/Drawer/Pane/Drawer*.lua` (`DrawerRules.lua` pure), `UI/Drawer/Chain/Chain*.lua`; its band, the page's header's too:
-`UI/Frame/ChainBand.lua`; `Data/ChainRules.lua`, `Party.lua`. `ns.SetDrawer`, `ns.PaneCan`, `ns.PickStep`,
-`ns.RenderDrawer`; kit `ns.DrawerKit`. Owns `S.want`, `S.drawerOff`, `S.chainView`; `S.pick`, `S.obj`, `S.mapZ` by
-`ns.SetPick` only. Suites chain*, mapchain. In game: a chain; a place, a step, Esc.
-Decisions: `docs/decisions/chain-panel.md`, `docs/decisions/chain.md`, `docs/decisions/chain-tabs.md`.
+**Page** (`UI/Page/`): the chain's header, title, level line, goals, turn-in, text, rewards, ink rules, drop cap, Read aloud
+(`Data/Spoken.lua`); a chain step. Kit `ns.PageKit`. Owns `S.pageOff`, `S.goalsOpen`. Suites questpage, pagefx, pagemap,
+chainpage, stack, turnin, spoken, details, looks, chatlink. In game: goals and rewards; a long page.
+Decisions: `page.md`, `page-head.md`, `page-links.md`, `page-rewards.md`, `medallions.md`, `quest-gold.md`, `chat-links.md`.
 
-**Places**: Questie's places for the docked map: `UI/Drawer/Map/MapRules.lua`, `PlaceRules.lua`
-(pure), `UI/Frame/MapPlace.lua`, `Data/QuestiePlaces.lua`. `ns.QuestPlaces`, `ns.PickTurnin` (its pick: `ns.SetPick`). Suites
-maprules, places.
-Decisions: `docs/decisions/map.md`.
+**Footer** (`UI/Footer/`): the XP bar in the window's foot, its tooltip; Abandon / Track / Share on the page's strip
+(`Data/QuestActions.lua`). Suites xp, theme, abandon. In game: hover the bar and its ready part; ready XP that levels you:
+lime. Decisions: `xp-bar.md`.
 
-**Chain rewards**: the pane's Rewards view and its foot. `UI/Drawer/Panel/Tray.lua` (foot), `TrayLists.lua` (view),
-`TabKit.lua`, `OverviewRules.lua`, `GainRules.lua` (pure); `Data/QuestieRewards.lua`. `ns.RenderTray`. Owns `S.tabOff`. Suite
-chainpanel. In game: a chain's Rewards. Decisions: `docs/decisions/chain-overview.md`.
+**Chain** (`UI/Drawer/Pane/`, `UI/Drawer/Chain/`): the drawer over the map: title, Steps | Rewards, by place; its band and the
+page's chain header: `UI/Frame/ChainBand.lua`; `Data/QuestieChains.lua`, `ChainRules.lua`, `Party.lua`. Kit `ns.DrawerKit`. Owns
+`S.want` (`ns.WantChain`), `S.panel` (its pick and place: `ns.SetPick`): `ChainState.lua`. Suites chain*, mapchain. In game: a
+chain; a place, a step, Esc. Decisions: `chain.md`, `chain-panel.md`, `chain-tabs.md`.
 
-**Popup**: `UI/Popups/Abandon.lua`. `ns.Abandon` (`A.Open`, `A.Accept`). Suite abandon. In game:
-Cancel; Esc order; abandon a quest, read chat.
-Decisions: `docs/decisions/app.md`.
+**Chain rewards** (`UI/Drawer/Panel/`): the drawer's Rewards view and its foot; `Data/QuestieRewards.lua`.
+Suite chainpanel. In game: a chain's Rewards. Decisions: `chain-overview.md`, `quest-gold.md`.
 
-**App lifecycle, keys**: rendering, show / hide, the ticker, OpenQuest, keys, tracker
-redirects, boot, `/cql check`. `App/Lifecycle.lua`, `Keys.lua`, `Redirect.lua`, `Boot.lua`, `Check.lua`;
-`Core/Core.lua` (events, public API, `/cql`), `Core/Scroll.lua` (glide, thumbs, slim scroll). `ns.RenderAll`, `ns.Toggle`, `ns.OpenQuest`, `ns.Glide`,
-`ns.ThumbDrag`, `ns.Redirect`, `ns.CheckLines`, `ns.DataChanged` (data code's redraws). Suites keys,
-select, check, dispatch, redirect, live, gate.
-In game: L, Esc order, arrows, a tracker click.
-Decisions: `docs/decisions/app.md`.
+**Popup** (`UI/Popups/`): the abandon popup. Suite abandon. In game: Cancel; Esc order; abandon a quest, read chat.
+Decisions: `app.md`.
 
-**Data**: the model `ns.M`, details, Questie. `Data/Snapshot.lua` (`ns.Snapshot`: `S.Build`, `S.Report`),
-`SnapshotLive.lua` (kept current: `S.Rebuild`, `S.Refresh`, the gate, the routes, the watchdog), `Details.lua`
-(`ns.Snapshot.Details`), `Questie.lua` (`ns.Questie`: `Q.Chain`, `Q.Turnin`, `Q.QuestieReady`),
-`QuestGold.lua`, `QuestieRewards.lua`, `QuestiePlaces.lua`, `QuestActions.lua` (track, share, link). Redraws: `ns.DataChanged`.
-Suites snapshot, live, details, chain, check.
-In game: `/cql check <id>`; `lastError` nil.
-Decisions: `docs/decisions/process.md`.
+**App** (`App/`): rendering, show / hide, the ticker, getting ready ahead (`Ahead.lua`), OpenQuest, keys, tracker redirects, boot, the map-icons question,
+`/cql check`. Suites keys, select, boot, errors, check, dispatch, redirect, mapchoice, live, gate. In game: L, Esc order,
+arrows, a tracker click. Decisions: `app.md`.
 
-**Settings**: saved variables, how a pick is tried and kept. `Settings/Picks.lua`, `Settings.lua`, `ListSize.lua`;
-`Core/State.lua` (`ns.S`, `ns.F`). `ns.LoadSettings`, `ns.Setting`, `ns.TrySettings`, `ns.KeepSettings`, `ns.Set*`. Suites boot, select, mapmode.
-Decisions: `docs/decisions/settings.md`.
+**Data** (`Data/`): the model `ns.M` and what keeps it current, quest details, Questie, track / share / link. Suites snapshot,
+live, details, gate, chain, check. In game: `/cql check <id>`; `lastError` nil. Decisions: `process.md`.
 
-**Colours**: `Core/Look*.lua`, `TextureRules.lua` (pure), `Paint.lua`; `Settings/Looks.lua`, `Textures.lua`;
-`UI/Frame/Surface*.lua`, `BarArt.lua`. Suites colours, textures, headplace, simple. In `docs/decisions/panel-texture.md`.
+**Settings** (`Settings/`): every setting's row (`Rows.lua`); the saved variables; how a pick is tried and kept (`ns.Setting`,
+`ns.KeepSettings`). Suites rows, boot, cover, options*. Decisions: `settings.md`.
 
-**Settings window**: the cog or `/cql options`: six pages. `UI/Options/OptionsWindow.lua`, `OptionsPages.lua`,
-`Page*.lua`, `OptionsShow.lua` (the log's side), `OptionsKit.lua`, `OptionsRows.lua`; sizes `Core/Layout/Settings*.lua`.
-Its feel: `OptionsHand.lua`, `Rest`, `Slider`, `Tiles`, `Turn`, `Core/Motion.lua`; the log's blend: `UI/Frame/Blend.lua`, `ListTwin.lua`. `ns.ToggleOptions`; kit `ns.Opt`. Suites options, optionsview,
-pagetheme, pagelist, kinds, examplechain, motion, hand, blend.
-In `docs/decisions/settings.md`.
+**Settings window** (`UI/Options/`): the cog or `/cql options`; the log lent to it (`ns.Lend`); how its controls feel
+(`Core/Motion.lua`); the log's blend (`UI/Frame/Blend.lua`). Kit `ns.Opt`. Suites options, optionsview, pagetheme, pagelist,
+kinds, examplechain, motion, hand, blend. Decisions: `settings.md`, `settings-feel.md`.
 
-**Edit mode**: a click on a part opens its settings. `UI/Edit/` (`EditParts.lua`: the parts; `EditBoxes.lua`: the box),
-`Core/OwnColors.lua`. `ns.ToggleEdit`; kit `ns.Edit`. Suite edit. In game: each part.
-Decisions: `docs/decisions/edit-mode.md`.
+**Edit mode** (`UI/Edit/`): a click on a part opens its settings; an area says its own parts (`ns.ListParts`...);
+`Core/OwnColors.lua`. Kit `ns.Edit`. Suites edit, parts. Decisions: `edit-mode.md`.
+
+**Colours** (`Core/Look*.lua`, `Core/Colors*.lua`, `Core/TextureRules.lua`, `Core/Paint.lua`, `Settings/Looks.lua`,
+`Settings/Textures.lua`, `UI/Frame/Surface*.lua`, `UI/Frame/BarArt.lua`): the looks, the textures, a part's own colours.
+Suites colours, textures, headplace, simple. Decisions: `colours.md`, `panel-texture.md`.
+
+**Core** (`Core/`, `Core/Layout/`): what every area shares: sizes (`ns.Layout`), colours (`ns.C`), fonts (`ns.Type`),
+widgets (`ns.Gradient`, `ButtonArt`), scrolling (`ns.SlimScroll`, `ns.Glide`), quest colours, helpers (`Logic.Fmt`,
+`GoalName`, `Lower`), events, the public API, `/cql`, who writes what (`Core/State.lua`), the window's parts and when they
+are drawn (`Core/Draw.lua`). Suites layout, errors, dispatch, draw, items.
+Decisions: `process.md`, `readme.md`.
 
 ## To change X, edit Y
+- What shows a change: `ns.Redraw({ list = true })` names the parts (`Core/Draw.lua` has them); several in one action:
+  `ns.AsOne`. No other file draws a part.
+- What the game tells late (an item's name, a standing, XP): `ns.DataChanged(what, id)`; who shows it: `CHANGED`
+  (`App/Lifecycle.lua`). An item's name, tooltip, click: `Core/Items.lua`.
 - Page spacing: Layout `block` (each block's `mt` / `mb`); `ns.RenderPage` stacks them with `Logic.Stack`
   (`PageRules.lua`), which test_stack guards.
 - The list thumb's drag: `ns.ThumbDrag` (`Core/Scroll.lua`); the wheel: `K.Wheel` (`ListPane.lua`), `ns.Glide`.
@@ -103,19 +83,19 @@ Decisions: `docs/decisions/edit-mode.md`.
   a pooled part gets a `K.MAKE` maker. Rewards: `PageRewards.lua`, `PageSlots.lua`, `Core/Layout/Rewards.lua`. Drop cap: `PageInk.lua`, Layout
   `dropcap`, pagefx.
 - A goal's row and fold: `PageGoals.lua`; a turn-in's note: `Logic.TurninNote`.
-- Map marks (`db.mapAreas`): `MapMarks.lua`, `Q.GlowsQuest`, marks.
-- Swap, the one way a quest opens (`S.swapOpen`, `db.swapMotion`): `Swap*.lua`, `L.SetSwap`, Layout `mm.swap*`, swap*.
+- Map marks (`ns.MapAreas`: as the map's icons were picked): `MapMarks.lua`, `Q.GlowsQuest`, marks.
+- Swap, the one way a quest opens (`S.swapOpen`, `db.swapMotion`): `Swap*.lua`, Layout `mm.swap*`, swap*.
 - Row height: Layout `row.h`. The list's right column: `Logic.RightText`, list.
 - The XP bar's numbers and tooltip: `Logic.XPBar` / `XPTip5`, xp; its boxes: Layout `xpf`.
 - Button greying: `ns.RenderButtons`, abandon. Popup place: Layout `pop.top`; its rules: `A.Accept`, abandon.
 - Chain rules: `Data/ChainRules.lua`, chain. Rows: `ChainRows.lua` (`fillRow`, `rowH`), `ChainRender.lua`
   (`layoutChain`), Layout `chainRow`, chainrows; bars, fold: `ChainBar`/`Fold.lua`; text: `Logic.StepLine`.
 - A place's name and order: `Logic.ChainParts`, chainrows. The Rewards view: `OverviewRules.lua`, `GainRules.lua`, chainpanel.
-- The map: Blizzard's, docked (`MapDock*.lua`); the quest's place: `MapRules.lua` / `PlaceRules.lua`, maprules.
-- Scrolling: `ns.SlimScroll` (`Core/Scroll.lua`), from each `drawScroll`. Map mode's boxes: `L.SetMapLayout`.
+- The place on the map: `MapRules.lua`, maprules.
+- Frame by frame: `ns.EachFrame` (`Core/Clock.lua`); a moment later: `ns.Wait`. Where a part lies: `L.Arrange`.
 - Frame levels: `ns.ApplyLevels`; map draw order: `ns.Stack` (`Window.lua`).
-- A new quest field: `S.Build`, snapshot. Esc: `App/Keys.lua`, keys.
-- A new setting: a row for `ns.AddSettings` (its default, its `redraw`), one on its page (`UI/Options/`), cover.
-- A saved field another area writes: a setter in `Settings.lua`.
-- Owners: `ns.S` fields in `Core/State.lua`'s header; an `F` key in the file that builds it (the maps' `F:`). Kits stay
-  in their own folder.
+- A new quest field: `S.Build`, snapshot; an unchanged quest keeps its table; who draws: `ns.OnModel`. Esc: `App/Keys.lua`.
+- A new setting: its row (`Rows.lua`), its name on a page (`OptionsPages.lua`) or in a box (`EditBoxes.lua`), rows.
+- Else saved by another area: a setter in `Settings.lua`.
+- Owners: `ns.S` fields in `Core/State.lua`'s header; an `F` key in the file that builds it (the map's `F:`). Kits stay in
+  their folder.

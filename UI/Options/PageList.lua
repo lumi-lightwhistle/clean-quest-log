@@ -32,11 +32,11 @@ end
 
 local function background(p)
 	local B = T.backs
-	local spec, list = { label = "Background", get = function()
+	local spec, list = K.Spec({ "texList", get = function()
 		return emblem() or ns.KeptSetting("texList")
 	end, values = function(who)
 		return { texList = lookOf(who) }
-	end }, {}
+	end }), {}
 	for i, c in ipairs(WHO) do
 		local b = K.Tile(p, spec, c[1], nil, (i - 1) * (B.w + B.gap), B.y, B.w, B.h, EDGE)
 		K.Paint.back(b, function()
@@ -45,24 +45,21 @@ local function background(p)
 		list[i] = K.Named(b, c[2], O.font.label, B.says)
 	end
 	K.Tiles(p, spec, list)
-	K.Words(K.Cell(p, 1, B.rows, { label = "Emblem", note = function()
+	K.Cell(p, 1, B.rows, { label = "Emblem", note = function()
 		return emblem() == "sign" and "How the crest is shown" or "How the lion is shown"
 	end, gate = emblem, needs = "For Alliance and Horde", get = function()
 		return select(2, emblem())
 	end, values = function(how)
 		local side = emblem()
 		return { texList = side and side .. how or ns.KeptSetting("texList") }
-	end, o = { { "Top", "Centre" }, { "Side", "Side" }, { "Banner", "Banner" } } }, true), { 98, 80, 98 })
-	K.Slide(K.Cell(p, 2, B.rows, K.Num("texListDark", { label = "Darkness", note = "Of the background", show = K.Percent }), true))
+	end, o = { { "Top", "Centre" }, { "Side", "Side" }, { "Banner", "Banner" } }, wide = { 98, 80, 98 } }, true)
+	K.Cell(p, 2, B.rows, "texListDark", true)
 	K.Across(p, B.line, true)
 	K.Head(p, 0, B.head, "Open zones", "What lies behind the quests of a zone you have open")
-	local I, low = K.INSIDE, B.open + O.set.h
-	K.Switch(K.Cell(p, 1, B.open, { field = I.maps.field, label = I.maps.label, note = "Behind each zone's quests" }))
-	K.Switch(K.Cell(p, 2, B.open, { field = I.pics.field, label = I.pics.label, note = "Behind dungeon, raid and PvP quests" }))
-	K.Slide(K.Cell(p, 1, low, K.Num("texOpenDark", { label = "Darkness", note = "Behind the quests", show = K.Percent, gate = I.dark.gate,
-		needs = I.dark.needs }), true))
-	K.Slide(K.Cell(p, 2, low, K.Num("texOpenStrong", { label = "Picture strength", note = "Of maps and paintings", show = K.Percent,
-		gate = I.strong.gate, needs = I.strong.needs }), true))
+	K.Cell(p, 1, B.open, "openMaps")
+	K.Cell(p, 2, B.open, "openPics")
+	K.Cell(p, 1, B.open + O.set.h, "texOpenDark", true)
+	K.Cell(p, 2, B.open + O.set.h, "texOpenStrong", true)
 end
 
 ----------------------------------------
@@ -87,11 +84,11 @@ local function worn(more)
 	return v
 end
 
--- Two to a line: list `name` in each, of choices `all` ({ value, name }); values(v): what one is drawn with; simple(v): whether that is
--- "Simple", whose names start further left.
-local function pairOf(p, spec, all, name, H, values, simple)
+-- Two to a line: list `name` in each of spec's choices; values(v): what one is drawn with; simple(v): whether that is "Simple", whose
+-- names start further left.
+local function pairOf(p, spec, name, H, values, simple)
 	local list = {}
-	for i, c in ipairs(all) do
+	for i, c in ipairs(spec.o) do
 		local x, y = (i - 1) % 2 * (H.w + H.gap), H.y + math.floor((i - 1) / 2) * H.dy
 		local b = K.Tile(p, spec, c[1], nil, x, y, H.w, H.h, EDGE)
 		b.Draw = ns.ListPiece(b.pic, name, function()
@@ -107,18 +104,17 @@ end
 
 local function headings(p)
 	local H = T.heads
-	pairOf(p, { field = "texHeads", label = "Zone headings" }, Logic.TEX_HEADS, "pair", H, function(look)
+	pairOf(p, K.Spec("texHeads"), "pair", H, function(look)
 		return { texHeads = look, headMark = ns.KeptSetting("headMark"), headMarkAt = ns.KeptSetting("headMarkAt") }
 	end, function(look)
 		return look == "line"
 	end)
-	K.Slide(K.Setting(p, H.row, K.Num("texHeadsStrong", { label = "Strength", note = "How much the headings stand out", show = K.Percent,
-		gate = K.HEADS.strong.gate, needs = K.HEADS.strong.needs }), true))
+	K.Setting(p, H.row, "texHeadsStrong", true)
 	K.Across(p, H.line, true)
 	K.Head(p, 0, H.head, "Dungeons, raids and PvP", "How their headings are marked")
 	pairOf(p, { label = "Mark", get = function()
 		return ns.KeptSetting("headMark") .. " " .. ns.KeptSetting("headMarkAt")
-	end, values = markOf }, MARKS, "mark", T.marks, function(v)
+	end, values = markOf, o = MARKS }, "mark", T.marks, function(v)
 		local with = markOf(v)
 		with.texHeads = ns.KeptSetting("texHeads")
 		return with
@@ -130,17 +126,8 @@ end
 ----------------------------------------
 -- Size and spacing
 ----------------------------------------
--- A heading's height as it is drawn: what is saved is how much more than it comes with.
-local function high(v)
-	return math.floor((L.zone.simple and ns.Px(L.simple.h) or L.zone.base) + v + 0.5)
-end
-
-local SIZES = {
-	{ "Zone headings", { { "headText", "Text size", "The zone's name" }, { "headHeight", "Height", "How tall each bar is", high },
-		{ "zoneGap", "Gap between zones", "Space between bars" } } },
-	{ "Quests", { { "questText", "Text size", "The quest's name" }, { "listGap", "Gap between quests", "Space between names" },
-		{ "questPad", "Gap to headings", "Space above and below" }, { "questIndent", "Indent", "How far in they start" } }, "open" },
-}
+local SIZES = { { "Zone headings", { "headText", "headHeight", "zoneGap" } },
+	{ "Quests", { "questText", "listGap", "questPad", "questIndent" } } }
 
 local function sizes(p)
 	local S = T.sizes
@@ -160,9 +147,8 @@ local function sizes(p)
 	K.Across(p, S.line, true)
 	for side, g in ipairs(SIZES) do
 		K.Head(p, side == 1 and 0 or O.set.column, S.head, g[1])
-		for i, c in ipairs(g[2]) do
-			K.Slide(K.Cell(p, side, S.rows + (i - 1) * O.set.h, K.Num(c[1], { label = c[2], note = c[3], show = c[4], peek = g[3],
-				lights = K.ListLight(c[1]) }), i == #g[2]))
+		for i, one in ipairs(g[2]) do
+			K.Cell(p, side, S.rows + (i - 1) * O.set.h, one, i == #g[2])
 		end
 	end
 	p.note = K.PartNote(p, "")

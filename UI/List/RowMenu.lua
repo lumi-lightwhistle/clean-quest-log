@@ -5,25 +5,9 @@ local Logic = ns.Logic
 ----------------------------------------
 -- The row menu (right-click): the game's own context menu (MenuUtil)
 ----------------------------------------
--- Opens (or shuts) every zone shown: the fold button's ToggleAll, run again when the first run went the other way.
-local function setAll(open)
-	for _ = 1, 2 do
-		local differ = false
-		for _, r in ipairs(ns.rows or {}) do
-			if r.kind == "zone" and r.open ~= open then
-				differ = true
-			end
-		end
-		if not differ then
-			return
-		end
-		ns.ToggleAll()
-	end
-end
-
 local function toggleZone(zone)
 	Logic.ToggleZone(ns.S, ns.cdb.closed, zone)
-	ns.RenderList()
+	ns.Redraw({ list = true })
 	ns.ListKit.ShowZone(zone) -- ListPane.lua
 end
 
@@ -44,8 +28,7 @@ local function questMenu(root, q)
 	end), not tr or ns.CanUntrack()) -- the game holds a new player's watches
 	-- the game's focus (super-track), as Blizzard's row menu has it: after Track, tracking nothing (UI/List/RowFocus.lua)
 	local isF = ns.FocusedQuest() == id
-	root:CreateButton(isF and (rawget(_G, "STOP_SUPER_TRACK_QUEST") or "Stop focusing")
-		or (rawget(_G, "SUPER_TRACK_QUEST") or "Focus"), function()
+	root:CreateButton(isF and STOP_SUPER_TRACK_QUEST or SUPER_TRACK_QUEST, function()
 		ns.SetFocus(not isF and id or nil)
 	end)
 	enable(root:CreateButton("Share quest", function()
@@ -65,8 +48,7 @@ local function questMenu(root, q)
 	end), pane)
 	if pane and ns.Questie.HasChain(id) then
 		root:CreateButton("Show quest chain", function()
-			ns.PickQuest(id)
-			ns.ShowChain() -- (UI/Frame/MapChain.lua)
+			ns.PickQuest(id, nil, true)
 		end)
 	end
 	root:CreateDivider()
@@ -90,19 +72,18 @@ local function zoneMenu(root, r)
 	end)
 	root:CreateDivider()
 	enable(root:CreateButton("Collapse all", function()
-		setAll(false)
+		ns.ToggleAll(false)
 	end), anyOpen)
 	enable(root:CreateButton("Expand all", function()
-		setAll(true)
+		ns.ToggleAll(true)
 	end), anyShut)
 end
 
 function ns.OpenRowMenu(owner, r)
-	local MU = rawget(_G, "MenuUtil")
-	if not (r and MU and MU.CreateContextMenu) or r.kind == "none" then
+	if not r or r.kind == "none" then
 		return false
 	end
-	MU.CreateContextMenu(owner, function(_, root)
+	MenuUtil.CreateContextMenu(owner, function(_, root)
 		if r.kind == "quest" then
 			questMenu(root, r.q)
 		else

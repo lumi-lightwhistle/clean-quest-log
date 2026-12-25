@@ -94,6 +94,8 @@ T.test("behind each opened zone's quests: from under its heading to 16 px past t
 	WOW.Advance(1)
 	check({ { "Searing Gorge", "Quest 90002" }, { "Winterspring", "Quest 90006" } })
 end)
+-- an opened zone's ground ends with its last quest's row
+T.catches("K.RowH(r) + O.under ", "K.RowH(r) ")
 
 T.test("it moves with the rows, and is laid out again only when they are", function()
 	local ns = open({ { "Searing Gorge", 12 }, { "Silverpine Forest", 12 } })
@@ -141,6 +143,8 @@ T.test("the zone's map goes on where its heading's slice ends: one picture, ther
 		T.ok(ink[2] < ink[1] and ink[3] < ink[2], "brown")
 	end
 end)
+-- a map with nothing explored half as strong
+T.catches("Logic.FadeOnce(stops, a)", "stops")
 
 T.test("only the zones in view have one; one scrolled into view gets its own", function()
 	local ns = open({ { "Searing Gorge", 26 }, { "Silverpine Forest", 26 }, { "Winterspring", 26 } })
@@ -232,6 +236,8 @@ T.test("a heading with no picture (a profession): the ground alone; none behind 
 	T.eq(#drawn(on[1]), 0, "no drawing")
 	T.ok(on[1].base:IsShown() and on[1].base:GetAlpha() > 0.3, "its ground")
 end)
+-- your zone's card with a second ground behind it
+T.catches("(K.flow and K.mine or 0) + ", "")
 
 T.test("the settings: its map's strength and its ground's darkness at once; switched off no drawing, the names as they were", function()
 	local ns = open({ { "Winterspring", 3 } })
@@ -240,7 +246,8 @@ T.test("the settings: its map's strength and its ground's darkness at once; swit
 	ns.QuestInk = function()
 		return 0.2, 0.6, 0.2, { 0.2, 0.6, 0.2, 1 }
 	end
-	ns.Repaint()
+	ns.SetLook("wine")
+	WOW.Advance(1)
 	local function name()
 		return select(2, row(ns, "Quest 90001").title:GetTextColor())
 	end
@@ -257,24 +264,26 @@ T.test("the settings: its map's strength and its ground's darkness at once; swit
 	local function dark()
 		return select(4, b.base:GetVertexColor())
 	end
-	ns.SetTex("list", "dark", 25)
-	ns.SetTex("open", "dark", 50)
+	ns.KeepSettings({ texListDark = 25 })
+	ns.KeepSettings({ texOpenDark = 50 })
 	local list = Logic.ListLight(25)
 	T.near(dark(), 1 - Logic.OpenLight(50) / list, TOL, "as dark as the approved picture")
-	ns.SetTex("open", "strong", 50)
+	ns.KeepSettings({ texOpenStrong = 50 })
 	T.near(most(), 1 - (1 - O.a / 2) ^ 2, TOL, "each half as strong")
-	ns.SetTex("open", "maps", false)
+	ns.KeepSettings({ openMaps = false })
 	T.eq(#drawn(b), 0, "off: no drawing")
 	T.near(dark(), 1 - Logic.OpenLight(50) / list, TOL, "its ground stays")
 	T.near(name(), 0.6, 0.005, "the names as they were")
-	ns.SetTex("open", "dark", 100)
+	ns.KeepSettings({ texOpenDark = 100 })
 	T.near(dark(), 1 - Logic.OpenLight(100) / list, TOL, "darker")
 	T.near(Logic.OpenDark(1, 100), 1, TOL)
-	ns.SetTex("open", "pics", false)
-	ns.SetTex("open", "maps", true)
+	ns.KeepSettings({ openPics = false })
+	ns.KeepSettings({ openMaps = true })
 	T.near(most(), 1 - (1 - O.a / 2) ^ 2, TOL, "back, whatever dungeons have")
 	ns.QuestInk = ink
 end)
+-- a dim quest's name dim on the drawing
+T.catches(" or K.OpenDrawn(q.zone)", "")
 
 -- Round 66: the list's darkness and the opened zones' are apart, whichever is the darker.
 T.test("the opened zone is as bright as picked, however dark the list round it", function()
@@ -283,16 +292,16 @@ T.test("the opened zone is as bright as picked, however dark the list round it",
 	local function file()
 		return tostring(b.base:GetTexture())
 	end
-	ns.SetTex("list", "look", "coll")
-	ns.SetTex("list", "dark", 25)
-	ns.SetTex("open", "dark", 50)
+	ns.KeepSettings({ texList = "coll" })
+	ns.KeepSettings({ texListDark = 25 })
+	ns.KeepSettings({ texOpenDark = 50 })
 	T.ok(file():find("WHITE8X8", 1, true), "darker than the list: black over it")
-	ns.SetTex("open", "dark", 0)
-	ns.SetTex("list", "dark", 100)
+	ns.KeepSettings({ texOpenDark = 0 })
+	ns.KeepSettings({ texListDark = 100 })
 	T.ok(Logic.OpenLight(0) > Logic.ListLight(100), "fixture: the list the darker")
 	T.ok(file():find("TileCollections", 1, true), "its own stone over the dark list: " .. file())
 	T.eq(select(4, b.base:GetVertexColor()), 1, "whole")
-	ns.SetTex("list", "look", "smooth")
+	ns.KeepSettings({ texList = "smooth" })
 	T.ok(file():find("WHITE8X8", 1, true) and select(4, b.base:GetVertexColor()) == 1, "a plain ground where the list has no stone")
 end)
 
@@ -335,12 +344,14 @@ T.test("the list's picture: never behind the quests or a heading while the zones
 	local ns = open({ { "Winterspring", 40 } }, { db = { texList = "book" } })
 	T.ok(not (ns.F.listSurf.art and ns.F.listSurf.art:IsShown()), "a full list: nowhere")
 end)
+-- the list's picture behind the quests and headings
+T.catches("K.ArtThroughout() and 0 or min(rowsEnd(from), L.list.h)", "0")
 
 T.test("both switches off: the picture behind the quests too, where the panel has it, however the list scrolls; not behind headings", function()
 	local ns = open({ { "Searing Gorge", 14 }, { "Winterspring", 14 } }, { db = { texList = "book" } })
 	local Logic, K = ns.Logic, ns.ListKit
-	ns.SetTex("open", "maps", false)
-	ns.SetTex("open", "pics", false)
+	ns.KeepSettings({ openMaps = false })
+	ns.KeepSettings({ openPics = false })
 	local function check(note)
 		for i, b in ipairs(beds(ns)) do
 			T.ok(b.art:IsShown() and tostring(b.art:GetTexture()):find("ListBook", 1, true), note)
@@ -355,22 +366,24 @@ T.test("both switches off: the picture behind the quests too, where the panel ha
 	T.ok(not ns.F.listSurf.art:IsShown(), "the panel itself, behind the headings: plain stone")
 	local lit = beds(ns)[1].art
 	T.near((lit:GetVertexColor()), ns.SurfaceArt.Tones().light[1] * Logic.OpenLight(20), TOL, "as dark as the ground there")
-	ns.SetTex("open", "maps", true)
+	ns.KeepSettings({ openMaps = true })
 	T.ok(not beds(ns)[1].art:IsShown(), "the maps back: plain stone")
-	ns.SetTex("open", "maps", false)
-	ns.SetTex("list", "look", "coll")
+	ns.KeepSettings({ openMaps = false })
+	ns.KeepSettings({ texList = "coll" })
 	T.ok(not beds(ns)[1].art:IsShown(), "Collections: no picture")
 end)
+-- the picture behind the quests scrolls away with them
+T.catches("\t\t\tplacePicture(blocks[i].on, y)\n", "")
 
 T.test("with headings of stone and nothing behind the quests the picture is whole, on the panel; on a zone's own ground only where that hides it", function()
 	local ns = open({ { "Winterspring", 3 } }, { db = { texList = "signSide", texListDark = 25, texHeads = "carve", openMaps = false, openPics = false, texOpenDark = 50 } })
 	local b, art = beds(ns)[1], ns.F.listSurf.art
 	placed(ns, art, 0, "whole")
 	T.ok(not (b.art and b.art:IsShown()), "seen through the zone's shade")
-	ns.SetTex("list", "dark", 100)
-	ns.SetTex("open", "dark", 0)
+	ns.KeepSettings({ texListDark = 100 })
+	ns.KeepSettings({ texOpenDark = 0 })
 	T.ok(b.art:IsShown(), "its own stone over a darker list: the picture on it")
-	ns.SetTex("heads", "look", "map")
+	ns.KeepSettings({ texHeads = "map" })
 	placed(ns, art, foot(ns, 1), "headings with maps")
 end)
 
@@ -431,6 +444,8 @@ T.test("a zone opened near the foot: the list glides down until its last quest i
 	WOW.Advance(1)
 	T.eq(ns.ListKit.ListPos(), 0, "one all in view as it opens moves nothing")
 end)
+-- an opened zone jumped to
+T.catches('ns.Glide("list", listPos, setListPos, to - pos, maxPos(), OPEN_TIME', "setListPos(to")
 
 T.test("a zone too tall for the list: from its heading on, clear of the top's fade; one cut off at the top comes down", function()
 	local ns, clear = folded({ 6, 6, 6, 6, 6, 40, 6, 6 })
@@ -446,6 +461,8 @@ T.test("a zone too tall for the list: from its heading on, clear of the top's fa
 	local top = extent(ns, 5, 90030)
 	T.near(top, clear, 0.01, "down out of it")
 end)
+-- a tall zone's heading scrolled away
+T.catches("clear), top - clear, ", "clear), ")
 
 T.test("the glide to an opened zone: from the row's menu too, never for one shut, and the wheel takes over from it", function()
 	local ns, clear = folded(MANY)
@@ -463,7 +480,6 @@ T.test("the glide to an opened zone: from the row's menu too, never for one shut
 		make(nil, root)
 	end }
 	WOW.RunScript(row(ns, "Zone 16"), "OnClick", "RightButton")
-	MenuUtil = nil
 	items.Expand()
 	T.same(went, { "Zone 16" }, "by the menu")
 	WOW.Advance(1)

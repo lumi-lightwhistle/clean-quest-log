@@ -29,6 +29,8 @@ T.test("a saved position nothing can use: the window built and centred, no error
 		ns = T.Load({ db = { point = { "top" } } })
 		T.same(ns.db.point, { "TOP", "TOP", 0, 0 }, "the missing parts filled as the window always did")
 	end)
+-- a saved position used unchecked
+T.catches("ns.Logic.ValidPoint(db.point)", 'type(db.point) == "table" and db.point or nil')
 
 T.test("a build step failing at login: one chat line, the window stands down, the game's quest log stays", function()
 	T.ExpectErrors() -- the failing build's, kept as "build"
@@ -46,6 +48,14 @@ T.test("a build step failing at login: one chat line, the window stands down, th
 	WOW.Fire("QUEST_LOG_UPDATE")
 	WOW.Advance(6)
 	T.ok(tostring(ns.lastError):find("a step fails", 1, true), "no new error after it")
+	-- the first lay-out failing: the same, no half-placed window (a later one's error costs only itself: test_errors.lua)
+	ns = T.Load({ noLogin = true })
+	ns.PlaceMapMode = function()
+		error("a placement fails")
+	end
+	WOW.Fire("PLAYER_LOGIN")
+	T.eq(ns.frame, nil, "the first lay-out failing: no window")
+	T.eq(CleanQuestLog.OpenQuest(6184), false, "and the game's own log in charge")
 	-- the last step failing (only the Kerzo check), after the keys were bound and the redirect installed: both stand
 	-- down too, and the game's own log then opens untouched
 	local w = T.FakeMap()
@@ -72,7 +82,14 @@ T.test("a build step failing at login: one chat line, the window stands down, th
 	local ok, err = pcall(WOW.NextFrame)
 	T.ok(ok, "the redirect's check leaves the game's log be: " .. tostring(err))
 	T.ok(w:IsShown() and QuestMapFrame:IsShown(), "the game's log stays")
+	T.eq(ns.lastError, nil, "nothing of ours fails after it")
 end)
+-- the first lay-out's error kept to itself: a half-placed window
+T.catches("building and bare or ns.Try", "ns.Try")
+-- a failed build carries on half-built
+T.catches('ns.Try("build", I.Build)', "pcall(I.Build) or true")
+-- the redirect's check reads a stood-down window
+T.catches("if ns.frame and ns.frame:IsShown() and ns.MapDock", "if ns.frame:IsShown() and ns.MapDock")
 
 T.test("a /reload while the map opened: its held CVars back at the next load; an open keeps them in the save", function()
 	SetCVar = function(k, v)
@@ -84,10 +101,10 @@ T.test("a /reload while the map opened: its held CVars back at the next load; an
 	T.eq(GetCVar("questLogOpen"), "1")
 	T.eq(WOW.cvars.other, nil, "only the two the map holds")
 	T.eq(ns.cdb.heldCVars, nil, "then forgotten")
-	ns.MapDock.HoldCVars()
+	local own = ns.MapDock.HoldCVars()
 	T.eq(GetCVar("miniWorldMap"), "1", "held while the game opens the map")
 	T.same(ns.cdb.heldCVars, { miniWorldMap = "0", questLogOpen = "1" }, "the values from before, in the save")
-	ns.MapDock.FreeCVars()
+	ns.MapDock.FreeCVars(own)
 	T.eq(GetCVar("miniWorldMap"), "0", "freed once it shows")
 	T.eq(ns.cdb.heldCVars, nil, "nothing left to put back")
 	ns = T.Load({ cdb = { heldCVars = "odd" } })
@@ -95,29 +112,22 @@ T.test("a /reload while the map opened: its held CVars back at the next load; an
 end)
 
 T.test("saved keys nothing reads are cleared, the ideas with them (round 66)", function()
-	local dead = { "chars", "rewardStyle", "markOnMapClick", "useQuestLogKey", "showLevels", "mapInPage", "width" }
-	local db = { ideas = { goneIdea = false, dropcap = false } }
-	for _, k in ipairs(dead) do
-		db[k] = true
-	end
-	T.Load({ db = db })
-	for _, k in ipairs(dead) do
-		T.eq(CleanQuestLogDB[k], nil, k)
-	end
-	T.eq(CleanQuestLogDB.ideas, nil, "every idea: the drop cap is always on")
-end)
-
-T.test("the list's XP gone (17 Dec 2026): a saved listXP, on or off, loads and is dropped", function()
-	for _, v in ipairs({ true, false }) do
-		T.Load({ db = { listXP = v } })
-		T.eq(CleanQuestLogDB.listXP, nil, tostring(v) .. ": the key dropped")
+	local dead = { "chars", "rewardStyle", "markOnMapClick", "useQuestLogKey", "showLevels", "mapInPage", "width",
+		"listXP", "mapPage" } -- (the list's XP and Page style: 17 Dec 2026)
+	for _, was in ipairs({ true, false }) do
+		local db = { ideas = { goneIdea = false, dropcap = false } }
+		for _, k in ipairs(dead) do
+			db[k] = was
+		end
+		T.Load({ db = db })
+		for _, k in ipairs(dead) do
+			T.eq(CleanQuestLogDB[k], nil, k .. ", saved " .. tostring(was))
+		end
+		T.eq(CleanQuestLogDB.ideas, nil, "every idea: the drop cap is always on")
 	end
 end)
-
-T.test("Page style gone (17 Dec 2026): a saved one is dropped", function()
-	T.Load({ db = { mapPage = "bz" } })
-	T.eq(CleanQuestLogDB.mapPage, nil)
-end)
+-- an old save's dead keys kept (no migrate)
+T.catches("\tmigrate(db)", "")
 
 -- Round 66 (docs/decisions/settings.md): a save from before the settings were redone, carried over once.
 T.test("the settings redone: an old save's picks said the new way, once; what is the same for everyone now is dropped", function()
@@ -132,9 +142,11 @@ T.test("the settings redone: an old save's picks said the new way, once; what is
 	T.eq(ns.Setting("texOpenDark"), 20)
 	T.eq(tostring(ns.Setting("openMaps")) .. tostring(ns.Setting("openPics")), "falsefalse", "Plain: nothing behind the quests")
 	T.eq(ns.Setting("texOpenStrong"), 100, "as strong as it comes once one is on")
-	T.eq(ns.SoundFocus(), false, "one switch for the clicks and the page: off when either was")
+	T.eq(ns.Setting("soundFocus"), false, "one switch for the clicks and the page: off when either was")
 	T.eq(ns.MapAreas(), "bz", "without Questie the game's areas")
-	T.eq(db.mapAreas, "both", "the areas go with the icons")
+	Questie = { API = { isReady = true } }
+	T.eq(ns.MapAreas(), "both", "with it the areas go with the icons")
+	Questie = nil
 	T.eq(ns.Setting("listGap"), 3, "kept")
 	T.eq(ns.Look(), "iron", "My mix: the look it began as")
 	T.same(db.lookTweaks, { iron = { names = "soft", btn = "now", own = { readyNo = "a8f07a", readyName = "a8f07a", stepDone = "6d9c43" } } },
@@ -153,7 +165,7 @@ T.test("a save with the zones' maps at 0%: both switches off, the strength as it
 	for was, want in pairs({ [0] = "false false 100", [45] = "true true 45", [10] = "true true 10" }) do
 		local ns = T.Load({ db = { schema = 3, texOpenStrong = was } })
 		T.eq(tostring(ns.Setting("openMaps")) .. " " .. tostring(ns.Setting("openPics")) .. " " .. ns.Setting("texOpenStrong"), want)
-		ns.SetTex("open", "maps", true)
+		ns.KeepSettings({ openMaps = true })
 		ns = T.Load({ db = ns.db })
 		T.eq(ns.Setting("openMaps"), true, "turned on: it stays on")
 	end

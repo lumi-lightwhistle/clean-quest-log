@@ -1,4 +1,4 @@
--- Clean Quest Log: building at PLAYER_LOGIN, the key and combat handlers, and the Kerzo notice.
+-- Clean Quest Log: building at PLAYER_LOGIN, and the Kerzo notice.
 local _, ns = ...
 local I = ns.Input
 
@@ -9,6 +9,7 @@ function I.Build()
 	if ns.frame then
 		return
 	end
+	ns.Arrange() -- where every part goes (UI/Frame/Mode.lua)
 	local f = ns.BuildFrame()
 	ns.BuildToolbar()
 	ns.BuildList()
@@ -19,15 +20,17 @@ function I.Build()
 	ns.BuildLock()
 	f:HookScript("OnShow", I.OnShow)
 	f:HookScript("OnHide", I.OnHide)
-	ns.RestoreDrawerWant()
+	ns.WantChain(ns.cdb.drawerWant, true)
 	ns.RestoreSelection()
-	ns.ApplyMode() -- Map mode's lay-out and, building its parts, the one layering walk (UI/Frame/Mode.lua)
+	ns.BuildMapMode() -- the map's place and what lies over it, then the one layering walk (UI/Frame/Mode.lua)
+	ns.Relayout(true)
+	ns.Redraw()
 
 	I.BuildKeys()
 	ns.Redirect.Install()
 
 	I.ApplyToggleKeys()
-	if C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("Kerzo Classic Quest Log") then
+	if C_AddOns.IsAddOnLoaded("Kerzo Classic Quest Log") then
 		ns.Print("Kerzo Classic Quest Log is also loaded. Both add-ons bind the quest log key; disable one of them.")
 	end
 end
@@ -41,38 +44,15 @@ local function standDown()
 		ns.frame:Hide()
 		ns.frame = nil
 	end
-	if I.keyOwner and not InCombatLockdown() then
-		ClearOverrideBindings(I.keyOwner)
-	end
-	I.keyOwner, I.pendingKeys = nil, nil
+	I.DropToggleKeys()
 	ns.Print("couldn't start, so the game's own quest log is in use. /reload tries again.")
 end
 
 ns.On("PLAYER_LOGIN", function()
 	if ns.Try("build", I.Build) then
+		ns.Questie.WhenReady(ns.Questie.BecameReady)
 		I.StartWarmUp()
 	else
 		standDown()
-	end
-end)
-ns.On("UPDATE_BINDINGS", function()
-	if I.keyOwner then
-		I.ApplyToggleKeys()
-	end
-end)
-ns.On("PLAYER_REGEN_DISABLED", function()
-	if not InCombatLockdown() then
-		I.ClearArrows()
-	else
-		I.arrows = false -- the secure snippet clears them
-	end
-end)
-ns.On("PLAYER_REGEN_ENABLED", function()
-	if I.arrowOwner then
-		ClearOverrideBindings(I.arrowOwner)
-		I.arrows = false
-	end
-	if I.pendingKeys then
-		I.ApplyToggleKeys()
 	end
 end)

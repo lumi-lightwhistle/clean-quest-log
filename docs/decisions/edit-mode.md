@@ -26,6 +26,7 @@ https://claude.ai/artifact/9D948UqsmbAsmJEn2KwW8k (the first set only; the later
    buttons". So search, All / Ready, the plus, the title bar's four, Auto-open chains and the chain's two tabs work as usual.
 7. **Every box has one shape:** its name; one grey line saying where it is seen; its colour; one or two settings; Undo and "More
    settings", which opens the settings window on that page. Nothing on "what else changes": the log shows it, outlined.
+   Undo puts back all the box holds as it opened; in the settings window, a pick made in a box is the last change like any other.
 
 ## After the user tried it (24 Dec 2026; every control then clicked in the game)
 - **All colours stays open** when the card's Quest list | Quest page | Quest chain is clicked: "kind of hard to fluidly be able to
@@ -86,7 +87,9 @@ four, each with two ways to light: "B, gold rim". Pictures: stills in the chat.
 - The buttons' face has the theme's eight colours only: Blizzard's red art is kept while it is red.
 
 ## Where it is
-- `UI/Edit/`: `EditMode.lua` (on and off, places, clicks), `EditParts.lua` (what can be clicked, read afresh each frame),
+- What can be clicked in an area, it says itself, beside what draws it: `UI/List/ListParts.lua`, `UI/Page/PageParts.lua`,
+  `ns.ChainParts` (`ChainSteps.lua`), `ns.PathParts` (`MapPath.lua`). A row or a block built another way: its line there too.
+- `UI/Edit/`: `EditMode.lua` (on and off, places, clicks), `EditParts.lua` (all of them, asked afresh each frame),
   `EditBoxes.lua` (what is in each box: a new part starts here), `EditBox.lua`, `EditColors.lua` (swatches, the game's colour
   wheel), `EditAll.lua`, `EditCard.lua`, `EditMarks.lua` (the lines), `EditSwitch.lua`. Sizes: `Core/Layout/Edit.lua`.
 - The colours: `Core/OwnColors.lua` (which of `ns.C` is whose: a new colour of `ns.C` goes into one of them), saved in

@@ -19,10 +19,10 @@ local MOODS = { classic = "Red, gold and charcoal", quiet = "Walnut and soft gol
 -- A picture in a look: built the first time, then painted again when its picks change
 ----------------------------------------
 -- Another theme changes a dozen of them, 7 ms' work in game (24 Dec 2026): a few a frame, from the one after the click's.
-local due, waits = {}, nil
+local due = {}
 
-local function paint()
-	waits = nil
+local painting
+painting = ns.EachFrame("theme pictures", function()
 	for _ = 1, O.pics do
 		local b = table.remove(due, 1)
 		if b then
@@ -30,10 +30,10 @@ local function paint()
 			ns.InLook(b.picks, b.kept, ns.PaintAll)
 		end
 	end
-	if due[1] then
-		waits = ns.Wait(0, paint)
-	end
-end
+	return due[1] ~= nil
+end, function()
+	painting:Go() -- one that fails is off the list: the others go on
+end)
 
 -- b.pic in the look of `picks`; build(): makes what is in it; now: at once (a page that opens).
 function K.DrawIn(b, picks, build, now)
@@ -49,7 +49,7 @@ function K.DrawIn(b, picks, build, now)
 		end
 	elseif not b.due then
 		b.due, due[#due + 1] = true, b
-		waits = waits or ns.Wait(0, paint)
+		painting:Go()
 	end
 end
 
@@ -129,7 +129,7 @@ end
 function K.KeepColours(p, text)
 	local note = K.PartNote(p, "")
 	local save = K.SaveColours(p, T.save, O.font.back)
-	local back = K.Defaults(K.Button(p, K.DEFAULTS, T.reset[1], T.reset[2], T.reset[3], T.reset[4], false, O.font.back, A.back), K.ShutWheel)
+	local back = K.Defaults(K.Button(p, K.DEFAULTS, T.reset[1], T.reset[2], T.reset[3], T.reset[4], false, O.font.back, A.back))
 	K.Live(p, "Changed", function(snap)
 		local changed = ns.LookChanged(ns.Look())
 		note:SetText(text())

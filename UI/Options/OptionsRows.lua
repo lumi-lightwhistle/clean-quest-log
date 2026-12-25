@@ -28,22 +28,11 @@ end
 ----------------------------------------
 -- A setting's row
 ----------------------------------------
--- A slider's spec: the field's own range. more: whatever else the spec has (label, note, show, gate, needs, peek).
-function K.Num(field, more)
-	local n, spec = ns.NUMS[field], more or {}
-	spec.field, spec.min, spec.max, spec.step = field, n.min, n.max, n.step
-	return spec
-end
-
-function K.Percent(v)
-	return v .. "%"
-end
-
--- At x, y on page p, w wide, lit `out` past its sides. spec: a control's, with its label and its note (a function: asked each time it
--- is said), gate and needs. last: no line under it.
-local function row(p, spec, x, y, w, out, last)
-	local r = K.Frame("Frame", p, x, y, w, S.h)
-	local mid = S.h / 2
+-- At x, y on page p, w wide, lit `out` past its sides. one: what K.Spec takes (its note may be a function: asked each time it is said).
+-- last: no line under it.
+local function row(p, one, x, y, w, out, last)
+	local r, spec = K.Frame("Frame", p, x, y, w, S.h), K.Spec(one)
+	local mid, lights = S.h / 2, K.LightOf(spec.field)
 	r.spec, r.w, r.h, r.mid, r.area = spec, w, S.h, mid, { -out, 0, w + 2 * out, S.h }
 	K.Reach(r, out, out, 0, 0)
 	r.label = K.Text(r, O.font.name, spec.label, 0, mid - S.name, WHITE, A.name)
@@ -62,9 +51,9 @@ local function row(p, spec, x, y, w, out, last)
 	end
 	K.Lights(r, w, S.h, out, ink)
 	K.Peeks(r, spec.peek)
-	if spec.lights then -- what it changes is outlined on the log meanwhile (OptionsLight.lua)
+	if lights then -- what it changes is outlined on the log meanwhile (OptionsLight.lua)
 		r:HookScript("OnEnter", function()
-			K.Glow(spec.lights)
+			K.Glow(lights)
 		end)
 		r:HookScript("OnLeave", function()
 			if not K.Over(r) then
@@ -79,27 +68,20 @@ local function row(p, spec, x, y, w, out, last)
 	return r
 end
 
--- The whole page's width; and half of it, on the left (side 1) or the right (2).
-function K.Setting(p, y, spec, last)
-	return row(p, spec, 0, y, O.wide, S.out, last)
+-- The whole page's width, with no control yet.
+function K.Bare(p, y, one, last)
+	return row(p, one, 0, y, O.wide, S.out, last)
 end
 
-function K.Cell(p, side, y, spec, last)
-	return row(p, spec, side == 1 and 0 or S.column, y, S.cell, S.cellOut, last)
+-- A setting over the whole page's width; and over half of it, on the left (side 1) or the right (2): its control at its right end.
+function K.Setting(p, y, one, last)
+	local r = K.Bare(p, y, one, last)
+	return K.Control(r, r.spec, r.w, r.mid, S)
 end
 
--- Its control, at its right end.
-function K.Switch(r)
-	return K.Toggle(r, r.spec, r.w, r.mid)
-end
-
-function K.Words(r, widths)
-	return K.Choice(r, r.spec, r.w, r.mid, widths, S.seg)
-end
-
-function K.Slide(r)
-	local half = r.w < O.wide
-	return K.Slider(r, r.spec, r.w, r.mid, half and S.cellTrack or S.track, S.value, half and S.cellGap or S.gap)
+function K.Cell(p, side, y, one, last)
+	local r = row(p, one, side == 1 and 0 or S.column, y, S.cell.w, S.cell.out, last)
+	return K.Control(r, r.spec, r.w, r.mid, S.cell)
 end
 
 ----------------------------------------

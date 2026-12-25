@@ -1,5 +1,5 @@
 -- Clean Quest Log: the window's life: rendering from the model, show / hide / toggle, the 0.1 s ticker and 5 s
--- watchdog, the warm-up, OpenQuest (the wheel's glide: Core/Scroll.lua). Creates ns.Input, shared by the App files.
+-- watchdog, OpenQuest (the wheel's glide: Core/Scroll.lua). Creates ns.Input, shared by the App files.
 local _, ns = ...
 local F = ns.F
 local Snap = ns.Snapshot
@@ -11,202 +11,162 @@ local try = ns.Try
 ----------------------------------------
 -- Rendering everything from the model
 ----------------------------------------
--- Each step guarded (ns.Try, ST1): a step's error leaves that part undrawn, kept for /cql check; the rest still draw.
+-- Its parts, each guarded: Core/Draw.lua.
 function ns.RenderAll()
 	if not ns.frame then
 		return
 	end
-	try("questie", ns.Questie.BecameReady)
 	try("selection", ns.EnsureSelection)
-	local reveal = ns.listReveal -- OpenQuest's quest picked while shut: its row scrolled into view
-	ns.listReveal = nil
-	try("list", ns.RenderList, reveal)
-	local opening = ns.pageOpening
-	ns.pageOpening = nil
-	try("page", ns.RenderPage, opening)
-	try("xp bar", ns.RenderXP)
-	try("chain pane", ns.RenderDrawer)
-	try("buttons", ns.RenderButtons)
+	ns.DrawAll()
 end
 
--- Every setting at once (the settings window's Reset to defaults, Settings/Settings.lua): the list's sizes, the scale,
--- the lay-out, then every draw a setting reaches, as each setter would.
-function ns.ApplyAllSettings()
-	ns.SizeList()
-	if not ns.frame then
+-- The log's quests are others now (Data/SnapshotLive.lua). ids: those that are ({ [id] = true, or "tracked": only whether it is }); all:
+-- any part can show it. Else the page and the chain, which show one quest and not whether it is tracked, are drawn only for that one.
+function ns.OnModel(ids, all)
+	if not Snap.Shown() then
 		return
-	end
-	ns.StopSwapMotion()
-	ns.ApplyScale()
-	ns.ApplyMode()
-	if ns.frame:IsShown() then
-		ns.RenderAll()
-		ns.RenderToolbar()
-		ns.RenderMarks()
-	end
-	if ns.RefreshOptions then
-		ns.RefreshOptions()
-	end
-end
-
-function ns.OnModel()
-	if ns.frame and ns.frame:IsShown() then
+	elseif ids and not all and ids[ns.S.sel] ~= true then
+		ns.Redraw({ list = true, xp = true, buttons = true })
+	else
 		ns.RenderAll()
 	end
 end
 
--- Data changed under the window (CO5): how data code asks the UI for a redraw (a new model still goes through
--- ns.OnModel), each kind drawn here as it was (a step of the chain on the page: F.pageStep, its items too). "details"
--- (id): a quest's text or rewards read (Data/Details.lua);
--- "items": the item index built or an item named (Data/QuestieRewards.lua); "gold": what quests pay has come
--- (Data/QuestGold.lua); "xp": the player's XP alone moved,
--- "standing": a reputation, "screen": the screen's size or scale (Data/SnapshotLive.lua); "watch": a quest tracked or
--- untracked (Data/QuestActions.lua).
+-- What can change under the open window besides the log's quests (those: ns.OnModel), and the parts that show it: { its name, the
+-- parts, or a function that takes note of it and returns them }. Data code says it by name, as often as it likes (ns.DataChanged,
+-- Data/SnapshotLive.lua: gathered, told once a frame); ids: { [id] = true }, the quests or items it was said of.
+local function stepToo() -- what the chain gives, and the page while a step of the chain is on it
+	return { page = F.pageStep ~= nil or nil, gives = true }
+end
 local CHANGED = {
-	details = function(id)
-		if ns.S.sel == id and Snap.Shown() then
-			ns.RenderPage(false)
-		end
-		ns.RenderTray()
-	end,
-	items = function()
-		if Snap.Shown() then
-			if F.pageStep then
-				ns.RenderPage(false)
-			end
-			ns.RenderTray()
-		end
-	end,
-	gold = function() -- drawn once what the whole chain pays is known, and only when it pays
-		local chain = Snap.Shown() and ns.SelectedChain()
+	{ "questie", function() -- Questie is ready (Data/QuestieChains.lua): any part can show what it says
+		Snap.Details.ItemsKnown()
+		ns.RenderAll()
+	end },
+	{ "details", function(ids) -- quests' text or rewards have come, or can be read again
+		return ids[Snap.Details.current] and Snap.Details.Reread() and { page = true, gives = true }
+	end },
+	{ "items", function(ids) -- items' names have come (Core/Items.lua)
+		ns.FinishItemClick(ids)
+		ns.Abandon.Named(ids)
+		return { page = Snap.Details.Named(ids) or ns.StepWants(ids) or nil, gives = ns.GivesWant(ids) or nil }
+	end },
+	{ "index", function() -- Questie's items by quest, all read or not to be had (Data/QuestieRewards.lua)
+		local parts = stepToo()
+		parts.page = parts.page or Snap.Details.ItemsKnown() or nil
+		return parts
+	end },
+	{ "gold", function() -- what quests pay: once the whole chain's is known, and only when it pays (Data/QuestGold.lua)
+		local chain = ns.SelectedChain()
 		local pays = chain and ns.ChainGold(chain)
-		if pays and pays.all > 0 then
-			if F.pageStep then
-				ns.RenderPage(false)
-			end
-			ns.RenderTray()
-		end
-	end,
-	xp = function()
-		ns.RenderXP()
-		if ns.DrawerIsOpen() then
-			ns.RenderTray()
-		end
-	end,
-	standing = function()
-		if Snap.Shown() and ns.DrawerIsOpen() then
-			ns.RenderTray()
-		end
-	end,
-	screen = function()
-		if Snap.Shown() then
-			ns.RenderXP()
-		end
-	end,
-	watch = function()
-		ns.RenderButtons()
-	end,
+		return pays and pays.all > 0 and stepToo()
+	end },
+	{ "xp", { xp = true, gives = true } }, -- yours alone, the log the same
+	{ "standing", { gives = true } }, -- yours with a faction
+	{ "screen", { list = true, page = true, xp = true, chain = true } }, -- its size or scale: every line and cut name
+	{ "place", function() -- you are in another zone or sub-zone (UI/List/ListHere.lua): no motion, the quest you picked kept in view
+		return { list = ns.ListElsewhere() and "reveal" or nil, rest = true }
+	end },
+	{ "watch", { buttons = true } }, -- a quest tracked or untracked (Data/QuestActions.lua)
 }
 
-function ns.DataChanged(what, id)
-	CHANGED[what](id)
+-- all: { [name] = ids }.
+function ns.OnChanged(all)
+	for _, c in ipairs(CHANGED) do
+		local ids, parts = all[c[1]], c[2]
+		all[c[1]] = nil
+		if ids then
+			ns.Redraw(type(parts) == "function" and (parts(ids) or {}) or parts)
+		end
+	end
+	if next(all) then
+		ns.Record("redraw", "nothing says who shows this change: " .. next(all), 2)
+	end
 end
 
 ----------------------------------------
 -- Show / hide / toggle; the 0.1 s ticker (levels, arrows, the game's abandon popup), the party check, the watchdog
 ----------------------------------------
-I.WATCH_EVERY = 5 -- seconds between the watchdog's signature checks (the user's pick, 15 Dec 2026; was 1)
+I.WATCH_EVERY = 5 -- seconds in which the watchdog has looked at the whole log once (the user's pick, 15 Dec 2026; was 1)
 local ticks = 0
 
-local function tick()
-	local f = ns.frame
-	if not (f and f:IsShown()) then
-		return
-	end
-	if F.level ~= f:GetFrameLevel() then
-		ns.ApplyLevels()
-	end
-	I.ArrowCheck()
-	ns.ButtonsTick()
-	if ns.Questie.BecameReady() then
-		ns.RenderAll()
-	end
-	-- Questie itself becoming ready (after its database) opens the way to the chain pane (ns.PaneCan).
-	local ready = ns.Questie.QuestieReady()
-	if ready ~= I.questieReady then
-		I.questieReady = ready
-		ns.RenderDrawer()
-	end
-	Snap.Details.Recheck() -- the page's rewards wait on Questie's items
-	ticks = ticks + 1
-	if ticks % 10 == 0 then
+-- What an open window looks at: { its name, every how many ticks (nil: each), what }. Each guarded: one that fails is kept, the others
+-- and the next tick go on. What they change is drawn once, at the tick's end.
+local LOOKS = {
+	{ "levels", nil, function()
+		if F.level ~= ns.frame:GetFrameLevel() then
+			ns.ApplyLevels()
+		end
+	end },
+	{ "arrows", nil, function()
+		I.ArrowCheck()
+	end },
+	{ "buttons", nil, function()
+		ns.ButtonsTick()
+	end },
+	{ "party", 10, function()
 		ns.CheckChainParty()
 		ns.CheckListParty()
-	end
-	if ticks % (I.WATCH_EVERY * 10) == 0 then
-		Snap.Watchdog()
-	end
-end
+	end },
+	{ "watchdog", nil, function()
+		Snap.Watch(I.WATCH_EVERY * 10) -- a change no event told of
+	end },
+}
 
-local function play(kit)
-	if not ns.SoundWindow() then -- the settings window's "Opening and closing the log"
+local function tick()
+	if not (ns.frame and ns.frame:IsShown()) then
 		return
 	end
-	local id = SOUNDKIT and SOUNDKIT[kit]
-	if id and PlaySound then
-		pcall(PlaySound, id)
+	ticks = ticks + 1
+	for _, look in ipairs(LOOKS) do
+		if ticks % (look[2] or 1) == 0 then
+			try(look[1], look[3])
+		end
 	end
-end
-
--- The tick's body guarded: an error is kept and the next tick runs again (the ticker isn't lost).
-local function guardedTick()
-	try("tick", tick)
 end
 
 -- Each step guarded (ST1): an error in one still shows the Esc catcher and starts the ticker, in the same order.
 local function onShow()
 	try("levels", ns.ApplyLevels)
-	ns.pageOpening = true
 	try("chain jump", ns.JumpChain)
-	F.showing = true -- the chain pane may keep its rows (UI/Drawer/Chain/ChainRender.lua)
-	if Snap.dirty or not ns.M then
-		try("refresh", Snap.Refresh)
-	else
+	ns.AsOne("refresh", function()
+		ns.Redraw({ page = "top", chain = "show" })
+		Snap.CatchUp()
 		ns.RenderAll()
-	end
-	F.showing = false
-	try("drawer sync", ns.SyncDrawer)
-	I.questieReady = ns.Questie.QuestieReady()
-	I.esc.quiet = false
+	end)
+	Snap.missed = false
 	I.esc:Show()
 	if not I.ticker then
-		I.ticker = C_Timer.NewTicker(0.1, guardedTick)
+		I.ticker = ns.Every(0.1, "tick", function()
+			ns.AsOne("tick", tick)
+		end)
 	end
-	play("IG_QUEST_LOG_OPEN")
+	ns.Sound("IG_QUEST_LOG_OPEN", true)
 end
 
+-- Each step guarded, as in onShow: the docked map always goes back to its place.
 local function onHide()
-	F.showing = false
+	local shut = not ns.frame:IsShown() -- else out of sight with the whole UI (Alt+Z, a cinematic): as it was once that is back
 	if I.ticker then
 		I.ticker:Cancel()
 		I.ticker = nil
 	end
-	I.esc.quiet = true
-	I.esc:Hide()
-	I.esc.quiet = false
-	I.ClearArrows()
+	if shut then
+		I.esc:Hide()
+	end
+	try("arrows", I.ClearArrows)
 	if ns.Abandon.id then
-		ns.Abandon.Close()
+		try("abandon", ns.Abandon.Close)
 	end
 	if F.search and F.search:HasFocus() then
 		F.search:ClearFocus()
 	end
-	if not ns.frame:IsShown() then -- shut, not a hidden UI (Alt+Z): reopened with no search (the user, 22 Dec 2026)
+	if shut then -- reopened with no search (the user, 22 Dec 2026)
 		try("search dropped", ns.DropSearch)
 	end
-	ns.MapDock.Close() -- Map mode's docked map: back in its place, shut (UI/Frame/MapDock.lua)
+	try("docked map", ns.MapDock.Close) -- back in its place, shut (UI/Map/MapDock.lua)
 	try("list again", ns.ShutSwapWithWindow) -- reopened on the list, never a page left open
-	play("IG_QUEST_LOG_CLOSE")
+	ns.Sound("IG_QUEST_LOG_CLOSE", true)
 end
 I.OnShow, I.OnHide = onShow, onHide
 
@@ -234,45 +194,6 @@ function ns.Toggle()
 end
 
 ----------------------------------------
--- The warm-up: the first open's work done ahead, so the chain pane doesn't draw a beat after the window
-----------------------------------------
--- With the window closed, once Questie is ready (or WARM_GIVEUP s on) everything is drawn once; polled each WARM_POLL.
--- Without Questie (no global at the first poll) there is nothing to wait for: the first poll draws.
-----------------------------------------
-local WARM_POLL, WARM_GIVEUP = 1, 60
-
-function ns.Prewarm()
-	local f = ns.frame
-	if not f or f:IsShown() or I.warmed then
-		return false
-	end
-	I.warmed = true
-	if Snap.dirty or not ns.M then
-		Snap.Rebuild()
-	end
-	ns.RenderAll()
-	return true
-end
-
-function I.StartWarmUp()
-	if I.warmTicker or I.warmed then
-		return
-	end
-	local waited = 0
-	I.warmTicker = C_Timer.NewTicker(WARM_POLL, function()
-		waited = waited + WARM_POLL
-		if ns.frame and ns.frame:IsShown() then
-			return
-		end
-		if I.warmed or ns.Questie.QuestieReady() or rawget(_G, "Questie") == nil or waited >= WARM_GIVEUP then
-			I.warmTicker:Cancel()
-			I.warmTicker = nil
-			ns.Prewarm()
-		end
-	end)
-end
-
-----------------------------------------
 -- OpenQuest
 ----------------------------------------
 -- True only when the quest is in the log and is now selected and shown (the window opens, a search goes: ns.PickQuest).
@@ -280,25 +201,24 @@ end
 -- map opened at its zone, not the last quest's first (a tracker's click: about 50 ms less in game, 16 Dec 2026).
 function ns.OpenQuest(questID)
 	questID = tonumber(questID)
-	if not (questID and ns.frame) then
-		return false
-	end
-	if not (C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(questID)) then
+	if not (questID and ns.frame and C_QuestLog.IsOnQuest(questID)) then
 		return false
 	end
 	if Snap.dirty or not (ns.M and ns.M.byId[questID]) then
-		Snap.Rebuild()
+		Snap.Refresh()
 	end
 	if not (ns.M and ns.M.byId[questID]) then
 		return false
 	end
 	ns.RevealZone(ns.M.byId[questID].zone)
 	local ok = ns.PickQuest(questID, true) -- shut: the selection and Swap's view only (no draw while hidden)
-	ns.listReveal = ok and not ns.frame:IsShown() or nil
+	if ok and not ns.frame:IsShown() then
+		ns.Redraw({ list = "reveal" }) -- as it opens
+	end
 	ns.Show()
 	ok = ok and ns.S.sel == questID and ns.frame:IsShown() and true or false
 	if ok then
-		ns.LightQuest(questID) -- a tracker's click: its places lit on the docked map (UI/Frame/MapGo.lua)
+		ns.LightQuest(questID) -- a tracker's click: its places lit on the docked map (UI/Map/MapGo.lua)
 	end
 	return ok
 end

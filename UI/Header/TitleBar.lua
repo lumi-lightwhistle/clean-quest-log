@@ -19,12 +19,13 @@ function ns.TitleCover(over, glyph, size, button)
 	c:SetAllPoints(over)
 	c:EnableMouse(false)
 	c:Hide()
-	local set = ns.HeadBox.TitleArt(c, glyph, size)
-	c:SetScript("OnUpdate", function() -- shown only over a lent one
+	local look = ns.HeadBox.TitleArt(c, glyph, size)
+	ns.WhileShown(c, "title bar", function() -- shown only over a lent one
 		local b = button()
 		if b then
-			local hot = b:IsMouseOver()
-			set(hot and b:GetButtonState() == "PUSHED", hot)
+			c.over = b:IsMouseOver() or nil
+			c.down = c.over and b:GetButtonState() == "PUSHED" or nil
+			look()
 		end
 	end)
 	return c
@@ -34,9 +35,7 @@ end
 -- Title, book and close box (after the window's stone, before its gild)
 ----------------------------------------
 function ns.BuildTitleBar(f, face)
-	if f.SetTitle then
-		f:SetTitle("Quest Log")
-	end
+	f:SetTitle(MAP_AND_QUEST_LOG)
 	local title = f.TitleContainer and f.TitleContainer.TitleText
 	if title then
 		title:SetTextColor(C.titleText[1], C.titleText[2], C.titleText[3])

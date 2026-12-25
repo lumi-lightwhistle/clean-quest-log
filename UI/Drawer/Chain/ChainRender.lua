@@ -8,9 +8,12 @@ local K = ns.DrawerKit
 ----------------------------------------
 -- Who of the party is on each step
 ----------------------------------------
--- { [row index] = { who, size } } for the rows someone is on, and a signature of it all.
+-- { [row index] = { who, size } } for the rows someone is on, and a signature of it all; out of a group nothing is asked.
 local function partyOn(chain)
 	local on, parts = {}, {}
+	if not ns.Party.InGroup() then
+		return on, ""
+	end
 	for i, r in ipairs(chain.rows) do
 		local who, size = ns.Party.Who(r)
 		local names = {}
@@ -57,12 +60,13 @@ local function mineOf(chain)
 end
 
 -- The plan of the steps from part `from` on: { total, high (how far down your place starts), heads = { { part, y } },
--- rows = { [row index] = { y, h, two } }, apart (what each row is higher by) } (units in the content; two: with its second line);
+-- rows = { [row index] = { y, h, two } }, places = { { part, head (its index in heads; nil: no name) } }, apart (what each row is
+-- higher by) } (units in the content; two: with its second line);
 -- pick: the row with its second line shown beside yours. Once drawn (ChainSteps.lua) it has far, need (the panel's height), box (its
 -- left) and off (the steps' scroll) too.
 local function plan(chain, from, pick)
 	local R, P = L.chainRow, L.chainPlace
-	local out, all = { chain = chain, parts = chainParts(chain), heads = {}, rows = {} }, chainParts(chain)
+	local out, all = { chain = chain, parts = chainParts(chain), heads = {}, rows = {}, places = {} }, chainParts(chain)
 	local one = #all == 1 and all[1].name ~= nil -- all done in one place: its steps a little apart
 	out.apart = one and P.one.row or 0
 	local y = 0
@@ -75,6 +79,7 @@ local function plan(chain, from, pick)
 			out.heads[#out.heads + 1] = { part = pt, y = y }
 			y = y + P.h + P.under
 		end
+		out.places[#out.places + 1] = { part = pt, head = pt.name and #out.heads or nil }
 		for k = pt.first, pt.last do
 			local h, two = K.RowH(chain.rows[k], pick == k)
 			h = h + out.apart
@@ -94,7 +99,7 @@ end
 -- is higher than the panel can be; else nil. on: who is on each row (partyOn).
 local function foldOf(chain, on)
 	local i = mineOf(chain)
-	if not i or i < 2 or L.chainTabs.h + (F.trayLift or 0) + plan(chain, 1).total <= L.MapChainBox(ns.MapChainPlace()).h then
+	if not i or i < 2 or L.chainTabs.h + (F.trayLift or 0) + plan(chain, 1).total <= L.mmBox.map.h then
 		return nil
 	end
 	local out, seen, met = { part = i, n = 0, names = {} }, {}, {}
@@ -121,22 +126,8 @@ end
 ----------------------------------------
 -- Scrolling to a step
 ----------------------------------------
--- When the chain comes into view it scrolls to the quest you are on (L.wing.jump under the view's top; the scroll holds it
--- back at the chain's end), its finished steps folded again; on Rewards, once the steps are shown again.
-function ns.JumpChain()
-	F.chainJump = true
-	K.ShutFold()
-end
-
--- Where the chain stands: a jump still to come, the pick it was last moved for; and set back to that (ns.KeepChain).
-function K.ChainStand()
-	return F.chainJump, F.chainKept
-end
-
-function K.SetChainStand(jump, pick)
-	F.chainJump, F.chainKept = jump, pick
-end
-
+-- As the chain comes into view (S.panel.jump, ns.JumpChain) it scrolls to the quest you are on: L.wing.jump under the view's top; the
+-- scroll holds it back at the chain's end; on Rewards, once the steps are shown again.
 local function jumpOff(chain, p)
 	for k, r in ipairs(chain.rows) do
 		if r.state == "current" and p.rows[k] then
@@ -148,12 +139,11 @@ end
 
 -- A new pick is kept in view: the rows glide until it clears both ends' fades; other draws keep the scroll.
 local function keepPick(chain, p)
-	local S, v, E = ns.S, K.StepsView, L.chainFade
-	local key = S.pick and chain.rows[S.pick] and tostring(S.sel) .. ":" .. S.pick
-	local was = F.chainKept
-	F.chainKept = key
-	local at, H, off = key and p.rows[S.pick], K.ChainAreaH(), v.off()
-	if not at or key == was then -- (none: folded away)
+	local P, v, E = ns.S.panel, K.StepsView, L.chainFade
+	local was = P.kept
+	P.kept = P.pick and chain.rows[P.pick] and P.pick or nil
+	local at, H, off = P.kept and p.rows[P.kept], K.ChainAreaH(), v.off()
+	if not at or P.kept == was then -- (none: folded away)
 		return
 	end
 	local to = off
@@ -176,7 +166,7 @@ function ns.CheckChainParty()
 	end
 	local _, sig = partyOn(chain)
 	if sig ~= F.chainPartySig then
-		ns.RenderDrawer()
+		ns.Redraw({ chain = true })
 	end
 end
 
@@ -199,48 +189,42 @@ local function settingsPrint()
 	return table.concat(keys, ",")
 end
 
--- partyOn's signature for the check below: out of a group (and no P.fake) every row is "0/0:" (ns.Party.Who), read once.
-local function partySig(chain)
-	if ns.Party.fake or (IsInGroup and IsInGroup()) then
-		return (select(2, partyOn(chain)))
-	end
-	local out = {}
-	for i = 1, #chain.rows do
-		out[i] = "0/0:"
-	end
-	return table.concat(out, "|")
-end
-
--- Everything the panel's draw reads besides its scroll (kept in range by every draw); party: the party signature.
+-- Everything the panel's draw reads besides its scroll (kept in range by every draw), what the chain gives (S.missed) and the height
+-- it gave its box (a new lay-out undoes it); party: the party signature.
 local function drawKey(chain, party)
-	local S, W = ns.S, L.wing
-	return table.concat({ tostring(S.sel), tostring(chain), tostring(S.pick), tostring(S.chainView),
-		tostring(K.FoldOpen()), W.w, L.k, party, ns.GoldSeen(), ns.M and ns.M.player.level or 0, settingsPrint() }, "|")
+	local S, W, M = ns.S, L.wing, ns.M
+	local q = M and M.byId[S.sel] -- its step's second line: ready to turn in
+	return table.concat({ tostring(S.sel), tostring(q and q.ready), tostring(chain), tostring(S.panel.pick), tostring(S.panel.view),
+		tostring(K.FoldOpen()), W.w, W.h, L.k, party, M and M.player.level or 0, settingsPrint() }, "|")
 end
 
 ----------------------------------------
 -- The panel's render
 ----------------------------------------
+-- The Rewards view drawn: how high the panel is with it; p: the plan of the steps, never higher than it.
+local function gainsHigh(chain, p)
+	return math.max(p.steps, K.HeadH() + K.DrawGains(chain))
+end
+
 -- The panel for the chain: the view's content is laid out first, the box sized to it (as tall as its content, never past
 -- the map), then all is placed and drawn. The Rewards view never makes the panel shorter than the steps do.
-local function drawPanel(chain)
+-- on, sig: partyOn's, read already. turn: the steps in sight now, the rest in the frames after (ChainSteps.lua).
+local function drawPanel(chain, on, sig, turn)
 	K.EndFold() -- drawn mid-slide: where it was going
 	K.EndBlend()
-	local on, sig = partyOn(chain)
 	F.chainPartySig = sig
 	F.trayLift = K.PrizeH(chain)
 	local fold = foldOf(chain, on)
 	K.SetFold(fold)
-	local p = plan(chain, fold and not K.FoldOpen() and fold.part or 1, ns.S.pick)
-	p.folded = fold ~= nil
-	local need = L.chainTabs.h + (fold and L.chainFold.h or 0) + F.trayLift + p.total
+	local p = plan(chain, fold and not K.FoldOpen() and fold.part or 1, ns.S.panel.pick)
+	p.folded, p.foot = fold ~= nil, F.trayLift
+	p.steps = L.chainTabs.h + (fold and L.chainFold.h or 0) + F.trayLift + p.total
+	F.chainNeed = p.steps
 	if K.OnRewards() then
-		local steps = need
 		F.trayLift = 0
-		need = math.max(steps, K.HeadH() + K.DrawGains(chain))
+		F.chainNeed = gainsHigh(chain, p)
 	end
-	F.chainNeed = need
-	p.need = need
+	p.need = F.chainNeed
 	if not ns.PlaceMapChain(F.chainNeed) then
 		ns.PlacePane() -- the box stays: what is in it may still have moved (its foot, its view)
 	end
@@ -249,38 +233,64 @@ local function drawPanel(chain)
 	K.RenderFold(fold)
 	K.RenderPrize()
 	F.chainPlan = p
-	K.DrawSteps(p, on)
+	K.DrawSteps(p, on, turn)
 	-- only the view shown: Rewards has no foot under it, and its taller area would cut the steps' scroll short
 	if K.OnRewards() then
 		K.SetTotal(K.GainsView, K.GainsView.need, L.chainGains.foot)
-		F.chainKept, p.off = nil, K.StepsView.off()
+		ns.S.panel.kept, p.off = nil, ns.S.panel.off
 		return
 	end
-	K.SetSteps(p)
-	if F.chainJump then
+	if ns.S.panel.jump then
 		ns.StopGlide("chain")
-		K.StepsView.set(jumpOff(chain, p))
-		F.chainJump = nil
+		ns.S.panel.off, ns.S.panel.jump = jumpOff(chain, p), nil
 	end
+	K.SetSteps(p)
 	keepPick(chain, p)
-	p.off = K.StepsView.off()
+	p.off = ns.S.panel.off
 end
 
--- On a show (F.showing, App/Lifecycle.lua) the panel stays as it is when its key is the last draw's.
-local function mapChain(chain)
+local function drawWhole(chain)
+	F.chainRowsKey = nil
+	drawPanel(chain, partyOn(chain))
+end
+
+-- What the chain gives (App/Lifecycle.lua: an item named, your XP, a standing, gold), where the panel stands as it is: the Rewards
+-- view, or the foot under the steps. Where one is another height now, all of the panel.
+local function drawGives(chain)
+	local p, all = F.chainPlan, K.OnRewards()
+	local foot = K.PrizeH(chain)
+	if foot ~= p.foot or all and gainsHigh(chain, p) ~= F.chainNeed then
+		drawWhole(chain)
+	elseif all then
+		K.SetTotal(K.GainsView, K.GainsView.need, L.chainGains.foot)
+	else
+		K.RenderPrize()
+	end
+end
+
+-- Another chain than the panel was last drawn for: what is in sight of it comes first (K.DrawSteps).
+local function isAnother(chain)
+	return not F.chainPlan or F.chainPlan.chain ~= chain
+end
+
+-- As the window opens (how: "show") or its view turns ("turn") the panel stays as it is when its key is the last draw's.
+local function mapChain(chain, how)
 	if not chain then
 		return
 	end
-	local party = partySig(chain)
-	if F.showing and F.chainRowsKey and drawKey(chain, party) == F.chainRowsKey then
-		if F.chainJump and not K.OnRewards() then
+	local on, party = partyOn(chain)
+	if how and F.chainRowsKey and drawKey(chain, party) == F.chainRowsKey then
+		if ns.S.panel.jump and not K.OnRewards() then
 			K.StepsView.set(jumpOff(chain, F.chainPlan))
-			F.chainJump = nil
+			ns.S.panel.jump = nil
+		end
+		if ns.Snapshot.missed then
+			ns.Try("chain gives", drawGives, chain)
 		end
 	else
-		ns.Try("chain panel", drawPanel, chain)
+		local ok = ns.Try("chain panel", drawPanel, chain, on, party, how == "turn" or isAnother(chain))
 		-- keyed only when drawn shown: a hidden draw (the warm-up) is measured again on the first show
-		F.chainRowsKey = ns.frame:IsShown() and drawKey(chain, party) or nil
+		F.chainRowsKey = ok and ns.frame:IsShown() and drawKey(chain, party) or nil
 	end
 end
 
@@ -288,56 +298,69 @@ ns.Paint(function()
 	F.chainRowsKey = nil -- another look: all of it is drawn again
 end)
 
--- The panel again after what it gives changed (App/Lifecycle.lua: items named, XP, a standing): not the map.
-function ns.RenderTray()
-	local chain = ns.DrawerIsOpen() and ns.SelectedChain()
+-- The panel alone, not the map: all of it, or what the chain gives (Core/Draw.lua). Nothing with the pane shut.
+local function openChain()
+	return ns.DrawerIsOpen() and ns.SelectedChain() or nil
+end
+
+function ns.RenderChainPanel()
+	local chain = openChain()
+	F.chainRowsKey = nil
 	if chain then
-		F.chainRowsKey = nil
-		ns.Try("chain panel", drawPanel, chain)
+		drawWhole(chain)
 	end
 end
 
--- What ns.MapContext reads that can change: the quest, the pick, the place and the zone (the model and the chain are
--- compared by reference: F.mapCtxM, ctx.chain).
-local function ctxKey()
-	local S = ns.S
-	return table.concat({ tostring(S.sel), tostring(S.pick), tostring(S.obj), tostring(S.mapZ) }, "|")
+function ns.RenderGives()
+	local chain, p = openChain(), F.chainPlan
+	if chain then
+		(p and p.chain == chain and drawGives or drawWhole)(chain)
+	else
+		F.chainRowsKey = nil
+	end
 end
 
--- The pane for the selected quest, and what goes with it: the page's chain header, the docked map and its band.
-function ns.RenderDrawer()
+-- What ns.MapContext reads that can change: the quest, the pick, the place and the zone (the quest's and the chain's tables are
+-- compared themselves: ctx.q, ctx.chain).
+local function ctxKey()
+	local S = ns.S
+	return table.concat({ tostring(S.sel), tostring(S.panel.pick), tostring(S.panel.obj), tostring(S.panel.mapZ) }, "|")
+end
+
+-- The pane for the selected quest, and what goes with it: the page's chain header, the docked map and its band. how: "show", the window
+-- opens; "turn", its view turns; nil: something in it changed (Core/Draw.lua).
+function ns.RenderDrawer(how)
 	local S = ns.S
 	ns.SettlePick()
 	local chain = ns.SelectedChain()
 	F.drawerChain = chain
-	ns.SyncDrawer()
-	if not ns.InMapMode() then -- before Boot's lay-out (UI/Frame/Mode.lua)
-		F.mapCtx, F.chainRowsKey = nil, nil
-		return
+	if ns.MapChainOpen() and isAnother(chain) and not F.drawer:IsVisible() then
+		F.chainRowsKey = nil
+		K.ClearSteps() -- or the game lays the last quest's out as the pane shows (7 ms for 29 steps, 25 Dec 2026), to be hidden at once
 	end
+	ns.SyncDrawer()
 	-- A show keeps the map's context when the quest, its model, chain and pick are the same (lean-down SP3)
 	local ready = ns.Questie.QuestieReady()
 	local old, ctx = F.mapCtx, nil
-	if F.showing and ready and old and old.chain == chain and F.mapCtxM == ns.M and ctxKey() == F.mapCtxKey then
+	if how == "show" and ready and old and old.chain == chain and old.q == ns.MapQuest() and ctxKey() == F.mapCtxKey then
 		ctx = F.mapCtx
 	else
 		ctx = ready and ns.MapContext() or nil
 	end
-	if ctx and S.obj ~= nil and ctx.obj == nil then -- the picked place is gone
-		ns.SetPick(S.pick, nil, S.mapZ)
+	if ctx and S.panel.obj ~= nil and ctx.obj == nil then -- the picked place is gone
+		ns.SetPick(S.panel.pick, nil, S.panel.mapZ)
 	end
-	if ctx and S.mapZ and not ns.MapZoneKnown(ctx, S.mapZ) then -- the chosen zone left the quest
-		ns.SetPick(S.pick, S.obj, nil)
+	if ctx and S.panel.mapZ and not ns.MapZoneKnown(ctx, S.panel.mapZ) then -- the chosen zone left the quest
+		ns.SetPick(S.panel.pick, S.panel.obj, nil)
 		ctx = ns.MapContext()
 	end
 	F.mapCtx = ctx
-	F.mapCtxM = ctx and ns.M
 	F.mapCtxKey = ctx and ctxKey() or nil
-	ns.MapDock.Render(ctx) -- Blizzard's map, docked (UI/Frame/MapDock.lua)
-	ns.RenderMapBand(ctx)
+	ns.Try("docked map", ns.MapDock.Render, ctx) -- Blizzard's map, docked (UI/Map/MapDock.lua)
+	ns.Try("map band", ns.RenderMapBand, ctx)
 	if ns.DrawerIsOpen() then
-		mapChain(chain)
-	else
+		mapChain(chain, how)
+	elseif not how then
 		F.chainRowsKey = nil -- the rows aren't drawn: the next draw is a full one
 	end
 	ns.RenderMapChainBits()

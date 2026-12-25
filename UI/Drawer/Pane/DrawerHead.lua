@@ -1,6 +1,6 @@
 -- Clean Quest Log: the strip over the chain's panel (round 49, the user's pick "58" on "D", 23 Dec 2026,
 -- docs/decisions/chain-panel.md): Quest chain | Rewards, two even halves of one band with the page's chain header
--- (UI/Frame/ChainBand.lua), which shuts the chain. The view shown is S.chainView ("steps" or "rewards", not saved; another
+-- (UI/Frame/ChainBand.lua), which shuts the chain. The view shown is S.panel.view ("steps" or "rewards", not saved; another
 -- quest starts on the steps).
 local _, ns = ...
 local L = ns.Layout
@@ -14,17 +14,17 @@ local U = ns.U
 -- The view
 ----------------------------------------
 function K.OnRewards()
-	return ns.S.chainView == "rewards"
+	return ns.S.panel.view == "rewards"
 end
 
 -- Shows a view; the picked step is let go (it stands on the page while the steps show).
 function ns.SetChainView(view)
-	if (ns.S.chainView or "steps") == view then
+	if ns.S.panel.view == view then
 		return
 	end
-	ns.S.chainView = view
+	ns.S.panel.view = view
 	ns.DropStep()
-	ns.RenderDrawer()
+	ns.Redraw({ chain = true })
 end
 
 ----------------------------------------
@@ -83,10 +83,11 @@ function K.RenderTabs()
 	if row.key == key then
 		return
 	end
-	row.key = key
+	row.key = nil
 	for i, b in ipairs(row.tabs) do
 		b.on = b.view == view
 		ns.DrawChainBand(b.band, W / 2, { T.ground[1] + (i - 1) * W / 2, T.ground[2] }, b.on and T.on or T.off)
 		look(b)
 	end
+	row.key = key
 end

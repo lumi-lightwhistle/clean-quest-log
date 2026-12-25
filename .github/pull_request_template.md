@@ -6,7 +6,7 @@ one per line, as `- feat: ...`, `- fix: ...` (docs/RELEASING.md). -->
 
 ## How it was tested
 
-- [ ] `python tools/prereview.py --full` is clean (offline checks, tests, lints, break check)
+- [ ] `python tools/prereview.py` is clean (offline checks, tests, lints)
 - [ ] A test added where `docs/testing.md` asks for one, and shown failing first
 - [ ] Checked in game, or why not (`docs/testing.md`, "In game"); CI's "CleanQuestLog" artifact is this PR's add-on
 - [ ] `docs/STATUS.md` updated

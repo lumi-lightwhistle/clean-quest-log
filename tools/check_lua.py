@@ -6,11 +6,13 @@ Usage: python tools/check_lua.py [--self-test]
    discovery as check_toc.py finds them (docs/history/RESTRUCTURE-PLAN.md 5.3: every *.lua outside tools, tests, docs and hidden
    folders), and on every Lua file under tests.
 2. Globals, scope-aware: each add-on file (the .toc's list) is compiled by Lua 5.1 (lupa) and its bytecode
-   (string.dump, every nested function) is read for GETGLOBAL and SETGLOBAL. The compiler's own scoping decides what
-   is global, so a local of the same name elsewhere in the file doesn't hide a stray global. A read not in
-   tools/globals.txt, or any write other than the add-on's declared globals, fails (exit 1).
---self-test checks the checker on a file whose stray global shares its name with a local elsewhere in it, and the
-structure pass on a made-up add-on with a malformed test file and a malformed file under a new folder: both must fail.
+   (string.dump, every nested function) is read for GETGLOBAL and SETGLOBAL, and for the fields read of a global
+   (C_QuestLog.GetInfo). The compiler's own scoping decides what is global, so a local of the same name elsewhere in the
+   file doesn't hide a stray global. A read of what the stand-in game (tests/wow.lua) doesn't have, or any write other
+   than the add-on's declared globals, fails (exit 1).
+--self-test checks the checker on a file whose stray global shares its name with a local elsewhere in it and that misspells
+a function of the game's, and the structure pass on a made-up add-on with a malformed test file and a malformed file under
+a new folder: all must fail.
 """
 import struct
 import sys
@@ -23,7 +25,7 @@ import luacheck  # noqa: E402
 from check_toc import addon_lua  # noqa: E402
 
 WRITES = {"CleanQuestLog", "CleanQuestLogDB", "CleanQuestLogCharDB", "SLASH_CLEANQUESTLOG1"}
-GETGLOBAL, SETGLOBAL = 5, 7
+GETGLOBAL, GETTABLE, SETGLOBAL = 5, 6, 7
 
 
 class Reader:
@@ -51,10 +53,11 @@ class Reader:
             return None
         return self.take(n)[:-1].decode("utf-8", "replace")
 
-    def function(self, out):
+    def function(self, out, parts=None):
+        """Reads one function, the ones in it too: what it reads and writes of globals goes in `out`, and in `parts` (its first
+        line, its last, the lines of its own code); a file's own code is from 0."""
         self.string()  # source
-        self.int()  # linedefined
-        self.int()  # lastlinedefined
+        first, last = self.int(), self.int()
         self.take(4)  # nups, numparams, is_vararg, maxstacksize
         code = [self.uint(self.ins_size) for _ in range(self.int())]
         consts = []
@@ -72,19 +75,29 @@ class Reader:
             else:
                 raise ValueError("unknown constant type %d" % t)
         for _ in range(self.int()):
-            self.function(out)
+            self.function(out, parts)
         lines = [self.int() for _ in range(self.int())]
+        if parts is not None:
+            parts.append((first, last, set(lines)))
         for _ in range(self.int()):  # locvars
             self.string()
             self.int()
             self.int()
         for _ in range(self.int()):  # upvalue names
             self.string()
+        held = None  # what the last instruction read, a global or a field of one: (its register, its name)
         for pc, ins in enumerate(code):
-            op = ins & 0x3F
+            op, to, line = ins & 0x3F, (ins >> 6) & 0xFF, lines[pc] if pc < len(lines) else 0
+            key, of = (ins >> 14) & 0x1FF, (ins >> 23) & 0x1FF
             if op in (GETGLOBAL, SETGLOBAL):
-                bx = ins >> 14
-                out.append(("read" if op == GETGLOBAL else "write", consts[bx], lines[pc] if pc < len(lines) else 0))
+                name = consts[ins >> 14]
+                out.append(("read" if op == GETGLOBAL else "write", name, line))
+                held = (to, name) if op == GETGLOBAL else None
+            elif op == GETTABLE and held and of == held[0] and key >= 256 and isinstance(consts[key - 256], str):
+                held = (to, held[1] + "." + consts[key - 256])
+                out.append(("field", held[1], line))
+            else:
+                held = None
 
 
 def globals_of(lua, path):
@@ -104,13 +117,18 @@ def globals_of(lua, path):
     return out, None
 
 
-def allowed():
-    names = set()
-    for line in (ROOT / "tools" / "globals.txt").read_text(encoding="utf-8").splitlines():
-        line = line.split("#", 1)[0].strip()
-        if line:
-            names.update(line.split())
-    return names
+def game():
+    """Whether the stand-in game has a name ("GetTime", "C_QuestLog.GetInfo"), as a function."""
+    lua = runtime()
+    lua.execute((ROOT / "tests" / "wow.lua").read_text(encoding="utf-8"))
+    return lua.eval("""function(name)
+        local v = _G
+        for part in name:gmatch("[^%.]+") do
+            v = v[part]
+            if type(v) ~= "table" then break end
+        end
+        return v ~= nil
+    end""")
 
 
 def toc_files():
@@ -122,7 +140,7 @@ def toc_files():
     return out
 
 
-def check_globals(lua, files, names):
+def check_globals(lua, files, has):
     bad = []
     for path in files:
         found, err = globals_of(lua, path)
@@ -130,8 +148,8 @@ def check_globals(lua, files, names):
             bad.append("%s: does not compile: %s" % (path.name, err))
             continue
         for kind, name, line in found:
-            if kind == "read" and name not in names and name not in WRITES:
-                bad.append("%s:%d: global read %s is not in tools/globals.txt" % (path.name, line, name))
+            if kind != "write" and name.split(".")[0] not in WRITES and not has(name):
+                bad.append("%s:%d: %s isn't in the stand-in game: misspelled, or to be added to tests/wow.lua" % (path.name, line, name))
             elif kind == "write" and name not in WRITES:
                 bad.append("%s:%d: global write %s" % (path.name, line, name))
     return bad
@@ -160,7 +178,7 @@ def self_test():
     return helper
 end
 local function b()
-    return helper
+    return helper, C_QuestLog.IsOnQuset(1)
 end
 return a, b
 """
@@ -168,7 +186,7 @@ return a, b
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "stray.lua"
         p.write_text(src, encoding="utf-8")
-        bad = check_globals(runtime(), [p], allowed())
+        bad = check_globals(runtime(), [p], game())
         root = Path(d) / "addon"
         for rel, text in (("Core/Core.lua", "-- fine\nlocal x = 1\n"), ("tests/test_broken.lua", broken),
                           ("App/Broken.lua", broken), ("tools/ignored.lua", broken)):
@@ -177,8 +195,9 @@ return a, b
         files = structure_files(root)
         errs = check_structure(files)
         names = sorted(f.relative_to(root).as_posix() for f in files)
-    flagged = any("helper" in b for b in bad)
-    print("self-test: a stray global 'helper' beside a local 'helper' is %s" % ("flagged" if flagged else "MISSED"))
+    flagged = any("helper" in b for b in bad) and any("C_QuestLog.IsOnQuset" in b for b in bad)
+    print("self-test: a stray global 'helper' beside a local 'helper' and a misspelled function of the game's are %s" % (
+        "flagged" if flagged else "MISSED"))
     caught = [any(name in e for e in errs) for name in ("test_broken.lua", "Broken.lua")]
     found = names == ["App/Broken.lua", "Core/Core.lua", "tests/test_broken.lua"]
     print("self-test: a malformed test file is %s; a malformed add-on file under a new folder is %s%s" % (
@@ -197,7 +216,7 @@ def main():
         print("\n".join(errs))
     print("structure: %d files, %s" % (len(lua_files), "FAILED" if failed else "OK"))
     files = toc_files()
-    bad = check_globals(runtime(), files, allowed())
+    bad = check_globals(runtime(), files, game())
     for b in bad:
         print("  " + b)
     print("globals: %d add-on files, %s" % (len(files), "%d problems" % len(bad) if bad else "OK"))

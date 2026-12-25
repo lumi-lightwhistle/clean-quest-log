@@ -90,14 +90,14 @@ end
 
 ----------------------------------------
 -- One stack (the user, 14 Dec 2026: the whole window acts as one layer): the window, Blizzard's docked map
--- (UI/Frame/MapDock.lua) and the layer over the map (F.mmOver, UI/Frame/MapChain.lua) share the window's strata and
+-- (UI/Map/MapDock.lua) and the layer over the map (F.mmOver, UI/Drawer/Pane/MapChain.lua) share the window's strata and
 -- are raised together, in that order, so another window lies under all of it or over all of it: whichever was raised
 -- last, as with Blizzard's own windows (a window in a higher strata, as some add-ons' are, always lies over it).
 -- This client draws toplevel frames of a strata in the order they were raised (GetRaisedFrameLevel), whatever their
 -- frame levels (in game, 14 Dec 2026: a click on the window put its face over the map, at frame levels 11 against 32);
 -- a click raises the toplevel frame under it, and the game raises its map when it shows or sets it. So when one of
 -- the three was raised, ns.Stack raises all three again in order. It runs once after each click anywhere while the
--- window shows (GLOBAL_MOUSE_DOWN, on the next OnUpdate: after the game's raise, before the frame draws), on each tick
+-- window shows (on the clock: after the game's raise, before the frame draws), on each tick
 -- of the dock's watch, and on a show, a dock or new levels (force). A raise of another window moves none of ours.
 -- The game's own raise of its map is not a click on ours: its panel manager raises every open panel in order (left,
 -- the map; then center, right) whenever one opens or shuts, so a panel just opened comes after the map. Ours go where
@@ -115,7 +115,7 @@ local function deepest(frame)
 	return n
 end
 
--- The levels in the layer over the map (UI/Frame/MapChain.lua) from its own: the quest list's hide arrow (UI/Frame/
+-- The levels in the layer over the map (UI/Drawer/Pane/MapChain.lua) from its own: the quest list's hide arrow (UI/Frame/
 -- Mode.lua) just over it, so over the map; the chain pane over the arrow (the user, 21 Dec 2026: the arrow "should be
 -- underneath the quest chain frame"), the drawer's edge over the pane; the button back to a zone (MapBack.lua) over the map
 -- as the arrow, the small map (MapSmall.lua) over all of it.
@@ -139,20 +139,19 @@ function ns.LevelMapOver()
 	end
 end
 
+-- Where a frame stands among those raised.
 local function raised(frame)
 	return frame.GetRaisedFrameLevel and frame:GetRaisedFrameLevel() or frame:GetFrameLevel()
 end
+ns.Raised = raised
 
 local PANELS = { "left", "center", "right", "doublewide", "fullscreen" }
 
 -- The game's open panels other than its map that it raised after the map (raised level over m), in that order.
 local function panelsAfter(w, m)
-	local get, out = rawget(_G, "GetUIPanel"), {}
-	if type(get) ~= "function" then
-		return out
-	end
+	local out = {}
 	for _, key in ipairs(PANELS) do
-		local p = get(key)
+		local p = GetUIPanel(key)
 		if p and p ~= w and p:IsShown() and raised(p) > m then
 			out[#out + 1] = p
 		end
@@ -177,7 +176,7 @@ local function raiseAll(f, w, o, force, m)
 		o:Raise()
 	end
 	for _, p in ipairs(after) do
-		if not (ns.InCombat() and p.IsProtected and p:IsProtected()) then
+		if not ns.Locked(p) then
 			p:Raise()
 		end
 	end
@@ -198,10 +197,9 @@ function ns.Stack(force)
 	if not f or stacking or not f:IsShown() then
 		return false
 	end
-	local D = ns.MapDock
-	local w = D and D.Docked() and D.Map() or nil
-	if w and ns.InCombat() and w.IsProtected and w:IsProtected() then
-		w = nil -- the game's map is locked in combat: it keeps its place in the order till then
+	local w = ns.MapDock.Here()
+	if ns.Locked(w) then
+		w = nil -- the game's map: it keeps its place in the order till the fight ends
 	end
 	local a, m, v = raised(f), w and raised(w), o and raised(o)
 	if not force and a == stack.a and m == stack.m and v == stack.v then
@@ -213,24 +211,21 @@ function ns.Stack(force)
 	return ok
 end
 
--- After a click anywhere (the game raises a toplevel frame on the press), once, on the next OnUpdate.
+-- After a click anywhere (the game raises a toplevel frame on the press), once, before the frame draws.
 local function watchRaises(f)
-	local driver = CreateFrame("Frame")
-	F.stackDriver = driver
-	local function step(self)
-		self:SetScript("OnUpdate", nil)
+	local again = ns.EachFrame("stack", function()
 		ns.Stack()
-	end
-	driver:SetScript("OnEvent", function(self)
-		self:SetScript("OnUpdate", step)
+	end)
+	local pressed = ns.Elsewhere("stack", function()
+		again:Go()
 	end)
 	f:HookScript("OnShow", function()
-		pcall(driver.RegisterEvent, driver, "GLOBAL_MOUSE_DOWN")
-		driver:SetScript("OnUpdate", step) -- the game raises a toplevel frame as it shows
+		pressed(true)
+		again:Go() -- the game raises a toplevel frame as it shows
 	end)
 	f:HookScript("OnHide", function()
-		pcall(driver.UnregisterEvent, driver, "GLOBAL_MOUSE_DOWN")
-		driver:SetScript("OnUpdate", nil)
+		pressed(false)
+		again:Stop()
 	end)
 end
 
@@ -263,7 +258,7 @@ end
 -- The window's scale: the art's 1 / k times the settings window's Scale (80 to 120 %; 100 = today's)
 ----------------------------------------
 function ns.WindowScale(v) -- v: at that Scale
-	return 1 / L.k * (v or ns.Scale()) / 100
+	return 1 / L.k * (v or ns.Setting("scale")) / 100
 end
 
 -- A new scale: the window keeps its top-left where it is on screen; the popup, the settings window, the layer over the
@@ -289,23 +284,14 @@ function ns.ApplyScale()
 	if F.popup then
 		F.popup:SetScale(s)
 	end
-	local D = ns.MapDock
 	if F.options then -- the settings window: a toplevel of its own (above the docked map), at the window's scale
 		F.options:SetScale(s)
 	end
 	if F.edit then -- Edit mode's layer (UI/Edit/EditMode.lua)
 		F.edit:SetScale(s)
 	end
-	if F.mmOver then -- the layer over the map (UI/Frame/MapChain.lua): at the new scale before the lay-out fits its text
-		F.mmOver:SetScale(s)
-	end
-	local w = D and D.Docked() and D.Map()
-	if w and not (ns.InCombat() and w.IsProtected and w:IsProtected()) then
-		D.Place(w)
-		D.Refresh()
-	elseif w then
-		D.stale = true -- locked in combat: the watcher fits it to the new scale after (UI/Frame/MapDockWatch.lua)
-	end
+	F.mmOver:SetScale(s) -- the layer over the map (UI/Drawer/Pane/MapChain.lua): at the new scale before the lay-out fits its text
+	ns.MapDock.Fit()
 	ns.ApplyMode()
 end
 
@@ -356,14 +342,16 @@ function ns.BuildFrame()
 			f:StartMoving()
 		end
 	end)
-	face:SetScript("OnMouseUp", function()
+	local function letGo()
 		if F.moving then
 			F.moving = false
 			f:StopMovingOrSizing()
 			ns.SaveWindowPoint()
-			ns.RenderDrawer() -- its grooves on whole pixels where it stands now (UI/Frame/Groove.lua)
+			ns.SettleGrooves()
 		end
-	end)
+	end
+	face:SetScript("OnMouseUp", letGo)
+	f:HookScript("OnHide", letGo) -- shut (Esc, L) with the title still held: it would open again stuck to the pointer
 
 	ns.BuildFrameStone(f, face)
 	ns.BuildTitleBar(f, face)
@@ -380,21 +368,13 @@ function ns.PlaceTitleRow()
 	local f = ns.frame
 	ns.PlaceTitleArt()
 	if F.close then
-		ns.Place(F.close, f, L.close.x, L.close.y, L.close.w, L.close.h)
+		ns.PlaceBox(F.close, f, L.close)
 	end
-	if F.cog then
-		ns.Place(F.cog, f, L.cog.x, L.cog.y, L.cog.w, L.cog.h)
-	end
-	if F.lock then
-		ns.Place(F.lock, f, L.lock.x, L.lock.y, L.lock.w, L.lock.h)
-	end
-	if ns.PlaceTitleButtons then
-		ns.PlaceTitleButtons() -- Map mode's maximise (UI/Frame/Mode.lua)
-	end
+	ns.Place(F.maxBtn, f, L.mm.max.x, L.close.y, L.mm.max.w, L.mm.max.h)
+	ns.PlaceBox(F.lock, f, L.lock)
+	ns.PlaceBox(F.cog, f, L.cog)
 	ns.PlaceEditSwitch() -- UI/Edit/EditSwitch.lua
 	ns.PlaceSeams()
-	if F.headTopLine then
-		local S = L.sec
-		ns.Place(F.headTopLine, f, S.xl, L.head.topLine, S.xr - S.xl, L.head.line)
-	end
+	local S = L.sec
+	ns.Place(F.headTopLine, f, S.xl, L.head.topLine, S.xr - S.xl, L.head.line)
 end

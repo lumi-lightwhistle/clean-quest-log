@@ -5,9 +5,8 @@ local L = ns.Layout
 local C = ns.C
 local F = ns.F
 
--- The page's text in the type scale (Core/Layout.lua L.type): title (Morpheus at the title size, Blizzard's QuestTitleFont:
--- the user, 14 Dec 2026, after a day in Friz),
--- heads (as written, L.rules.head), reading (text, goals), body (second lines).
+-- The page's text in the type scale (Core/Layout.lua L.type): title (Morpheus, Blizzard's QuestTitleFont: the user, 14 Dec 2026), heads
+-- (as written, L.rules.head), reading (text, goals), body (second lines).
 local TY = L.type
 local P = {
 	title = { size = TY.title, lh = TY.adv.title }, body = { size = TY.reading, lh = TY.adv.reading },
@@ -44,7 +43,7 @@ local function placePara(fs, spec, x, top, w, text)
 	end
 	fs:ClearAllPoints()
 	fs:SetPoint("TOPLEFT", F.pageContent, "TOPLEFT", U(x), -U(top + (spec.lh - spec.size) / 2))
-	fs:Show()
+	K.Show(fs)
 	return lines * spec.lh
 end
 K.PlacePara = placePara
@@ -297,7 +296,7 @@ local function placeFade(H, more)
 	local y0 = y1 - fade
 	local key = y1 .. "/" .. x1
 	if fr.key ~= key then
-		fr.key = key
+		fr.key = nil
 		fr:ClearAllPoints()
 		fr:SetPoint("BOTTOMLEFT", F.pageArea, "BOTTOMLEFT", U(x0 - (ps.x - pg.x)), 0)
 		fr:SetSize(U(x1 - x0), U(fade))
@@ -305,6 +304,7 @@ local function placeFade(H, more)
 		fr.burn:SetTexCoord(u0, u1, v0, v1)
 		local w = pg.w + 2 * pg.tuck -- the paper starts `tuck` before the pane
 		layPaper(fr.paper, (x0 + pg.tuck) / w, (x1 + pg.tuck) / w, v0, v1)
+		fr.key = key
 	end
 	fr:Show()
 end
@@ -315,8 +315,8 @@ end
 local function buildBlocks(content)
 	local B = {}
 	F.pageBlocks = B
-	B.title = para(content, P.title, C.title, ns.MORPHEUS) -- Blizzard's QuestTitleFont (the user, 14 Dec 2026)
-	B.objective = para(content, P.body, C.ink)
+	B.title = K.Fixed(para(content, P.title, C.title, ns.MORPHEUS)) -- Blizzard's QuestTitleFont (the user, 14 Dec 2026)
+	B.objective = K.Fixed(para(content, P.body, C.ink))
 	K.BuildLevel(B, content)
 	K.BuildGoals(B, content)
 	K.BuildTurnin(B, content)

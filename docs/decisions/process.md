@@ -48,6 +48,16 @@ Superseded parts: `docs/history/decisions-archive.md`, Themes (items 1-4 and T1'
 **GitHub** (10 Dec 2026, the user's request): the repo is pushed to `lumi-lightwhistle/clean-quest-log`
 (HTTPS remote, like Clean Quest Tracker). It is public: picked on 17 Dec (below), and 24 Dec, the user: "Keep it public". This replaces "local git only" in decision 1 above.
 
+## What keeps it lean (24 Dec 2026, with the rework, `docs/rework.md`)
+Four ideas, taken by the user to be judged first ("have it evaluate whether they are solid"):
+- **Drawing what nobody sees is counted** for each thing a player does, and the count may only go down. No yes or no: that day about
+  one call in eight drew something hidden (a quest opened from a tracker: nearly half), and the rework's stage 4 brings it down.
+- **What the game does that you wouldn't guess** has a page for each topic, so that no fact is cut short to make room for another.
+- **Which lines no test would miss** is a tool for the lines a change touches, no rule: some of them are right as they are.
+- **No warning at 350 lines.** On the changes of 16 to 24 Dec it would have spoken at 44 of 86, and nobody would have listened. But 23
+  times a file had ended at 396 to 400 of its 400 lines: so the map says how much room a file has left, and the limit's own message
+  says to split it by what it does, not to squeeze.
+
 ## Releasing (17 Dec 2026; the user's pick "Smoothest", https://claude.ai/artifact/E2gRpgkxArxkqsute3dbo5)
 Asked for: CQL ready for CurseForge before its project exists; a pipeline "100 times better than any other add-on's",
 the fewest clicks, the checks automatic, only the user (and Claude through their account) merging into main, free,
@@ -106,6 +116,6 @@ Superseded parts: `docs/history/decisions-archive.md`, Non-goals (v1) (the Edit 
 - Build E, the dungeon's own map (12 Dec; `..\CQL-session-prompts\18-test-and-polish\design-round\BUILD-PICKS.md`,
   "Build E"; memory `dungeon-map-probes`): the user asked for the dungeon's own map behind the dungeon treatment,
   with the quest's spot inside it, raids included. The probes: no instance maps in the map API, the raw tiles load,
-  Questie never knows the spot (`docs/agents/quirks.md`). It needs a mock round and the user's answers to its four
+  Questie never knows the spot (`docs/agents/quirks/questie.md`). It needs a mock round and the user's answers to its four
   questions first. Open: the user keeps it open (15 Dec, the same answer). The drawn map it was planned on was
   deleted on 14 Dec ("Map mode: the map is Blizzard's own").

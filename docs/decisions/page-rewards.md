@@ -11,6 +11,8 @@ Our rewards block (db.mapRewards "cql"), from a playground of three rounds (`CQL
 artifact "CQL rewards"). The user's picks: "Go for row under heading. For the reputation, go for figure plus count.
 And then for fixed items, just go for ink rows", on round 3b's "soft hollow, deeper ... flush with ... the rewards title
 and also the reward below ... a wee bit of padding for the inside".
+- XP shows at the highest level too, though you won't get it (the user, 25 Dec 2026): "it's still information that's valuable if
+  they're ever going to level an alt character".
 - XP, money and reputation are medallions (Codex's bronze ring, `Media/MedalRing`, round a circled icon; the figure
   beside it) in a row under the heading's rule, wrapping when the row is full. Reputation is ONE medallion however many
   factions ("can be 5 or even 6 ... long names"): the biggest gain (or the smallest loss) as its figure, the count on a
@@ -47,7 +49,7 @@ Superseded parts: `docs/history/decisions-archive.md`, The rewards pinned, bigge
   so it now slides the same x (`ns.ShiftPin`, called from SwapMotion.lua's shift; a draw mid-motion keeps the shift).
 - The reputation medallion setting (15 Dec 2026, relayed). The user: "add in an option to the settings regarding if
   they want to be able to see the reputation medallion in the quest rewards area." `db.repMedal` (unset = shown, false
-  = hidden; `ns.RepMedal`): the settings window's Quest page, Rewards, "Reputation medallion" ("The reputation a quest
+  = hidden): the settings window's Quest page, Rewards, "Reputation medallion" ("The reputation a quest
   gives, each faction in its tooltip"), greyed without Questie (its only source) or with Blizzard's rewards block. Off,
   the medallion goes from the page's flow and the pinned block alike. Off by default since 17 Dec 2026 (the user,
   relayed: "Make the reputation medallion off by default."): `db.repMedal` true = shown, unset = hidden. Old saves held
@@ -118,4 +120,4 @@ parchment (a block too tall to pin) the slots are brown and have no glow. Not bu
 In game 22 Dec 2026 (Game classic, Midnight): no item, one, 3 and 4 choices (some unusable);
 the box with "Also" and the strip with test items.
 - Choices the game leaves out are added from Questie's items; every page opening asks the game again (the user, 22 Dec;
-  `docs/agents/quirks.md`).
+  `docs/agents/quirks/quests.md`).

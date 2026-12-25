@@ -11,7 +11,7 @@ Usage: python tools/sync_game.py            dry run: files changed, missing in t
        python tools/sync_game.py --self-test   a copy of two changed files, one named, in a temporary folder
 The shipped set is the working tree's CleanQuestLog.toc, every file it lists, and Media/ (not git: a milestone may be
 uncommitted). The installed folder is read from CLAUDE.local.md ("Installed add-on"), or --dest.
-After a sync, AGENTS.md step 4 says whether /reload is enough or the game needs a restart.
+After a sync, a /reload loads it (AGENTS.md step 4).
 """
 import argparse
 import contextlib
@@ -113,10 +113,9 @@ def sync(root, dest, apply=None, verify=None, remove=None):
         copy = changed + absent
         print("sync: %d changed, %d missing, %d extra (dry run; --apply PATH ... copies)" % (len(changed), len(absent),
                                                                                          len(extra)))
-    restart = any(f == TOC or f.endswith(".tga") for f in absent if f in copy) or any(
-        f.endswith((".tga", ".toc")) for f in changed if f in copy)
+    art = any(f.endswith(".tga") for f in copy)
     if copy:
-        print("then: " + ("a full game restart (new or changed .toc or textures)" if restart else "/reload"))
+        print("then: /reload" + (" (a picture that still looks old: a full game restart)" if art else ""))
     return 0
 
 

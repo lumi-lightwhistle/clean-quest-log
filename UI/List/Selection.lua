@@ -7,38 +7,46 @@ local Logic = ns.Logic
 ----------------------------------------
 -- Selection and the moves that change it
 ----------------------------------------
--- Select a quest: the page re-opens (top, faded in), the chain pane follows (picked step let go; with Auto-open chains
--- on, opened: UI/Frame/MapChain.lua), the row is revealed. Returns true when it is the selection afterwards.
-function ns.SelectQuest(id, force)
-	local M, S = ns.M, ns.S
+-- The page re-opens (top, faded in), the chain pane follows (picked step let go), the row is revealed. opened: the player opened or
+-- stepped to this quest, so Auto-open chains, when on, opens its chain (UI/Drawer/Pane/ChainState.lua).
+local function select(id, opened)
+	local S = ns.S
+	local changed = id ~= S.sel
+	if changed then
+		ns.Questie.Recheck(id)
+	end
+	S.sel = id
+	ns.SetPick(nil, not changed and S.panel.obj or nil, nil) -- the same quest asked for again: its turn-in's mark stays
+	ns.SaveSelected(id)
+	if opened then
+		ns.AutoOpenChain()
+	end
+	if ns.frame and ns.frame:IsShown() then
+		ns.Redraw({ list = "reveal", page = changed and "new" or "top", chain = true, buttons = true })
+	end
+end
+
+-- The player selects a quest: a view lent to the settings goes on as theirs. opened: they opened it (ns.PickQuest) or stepped to it, not
+-- only had it selected on the way (the Ready tab, the menu's Abandon). Returns true when it is the selection afterwards.
+function ns.SelectQuest(id, force, opened)
+	local M, other = ns.M, id ~= ns.S.sel or ns.Lent("example") ~= nil
 	if not (M and id and M.byId[id]) then
 		return false
 	end
-	if not ns.LeaveExample() and id == S.sel and not force then
-		return true
+	if other then
+		ns.TakeView()
 	end
-	local changed = id ~= S.sel
-	if changed then
-		ns.Questie.Reset() -- the chain is read afresh (its XP follows Questie's buffs, B1)
-	end
-	S.sel = id
-	ns.SetPick(nil, not changed and S.obj or nil, nil) -- the same quest asked for again: its turn-in's mark stays
-	ns.SaveSelected(id)
-	ns.AutoOpenChain()
-	if ns.frame and ns.frame:IsShown() then
-		ns.RenderList(true)
-		ns.RenderPage(true, changed)
-		ns.RenderDrawer()
-		ns.RenderButtons()
+	if other or force then
+		select(id, opened)
 	end
 	return true
 end
 
--- Quest `id` selected without a draw, nothing saved: the settings window's pages (UI/Options/OptionsShow.lua).
+-- Quest `id` selected without a draw, nothing saved: a view lent (UI/Frame/Lend.lua).
 function ns.ShowSelected(id)
 	if id ~= ns.S.sel then
 		ns.S.sel = id
-		ns.Questie.Reset() -- the chain is read afresh
+		ns.Questie.Recheck(id)
 	end
 end
 
@@ -71,8 +79,10 @@ end
 function ns.MoveSelection(dir)
 	local id = not ns.ListKit.Sampled() and Logic.Move(ns.rows or {}, ns.S.sel, dir)
 	if id and id ~= ns.S.sel then
-		ns.SelectQuest(id)
-		ns.CloseSearch()
+		ns.AsOne("up and down", function()
+			ns.SelectQuest(id, nil, true)
+			ns.CloseSearch()
+		end)
 	end
 end
 
@@ -85,12 +95,12 @@ function ns.SetSearch(text)
 		return -- no search before or after: the list stays where it is scrolled
 	end
 	S.qRaw = raw
-	S.q = raw:lower()
+	S.q = Logic.Lower(raw)
 	wipe(S.qShut)
 	if S.q ~= "" then
 		S.listPos = 0
 	end
-	ns.RenderList(S.q == "")
+	ns.Redraw({ list = S.q ~= "" or "reveal" })
 end
 
 function ns.ClearSearch()
@@ -113,36 +123,34 @@ function ns.SetFilter(flt)
 	end
 	S.flt = flt
 	S.listPos = 0
-	if flt == "ready" and M then
-		local q = S.sel and M.byId[S.sel]
-		local first -- in the order the list has them
+	local first -- in the order the list has them
+	if flt == "ready" and M and not (S.sel and M.byId[S.sel] and M.byId[S.sel].ready) then
 		for _, r in ipairs(Logic.Rows(M, { q = "", qShut = {}, flt = "ready" }, {}, nil, ns.Sorting())) do
 			first = first or r.kind == "quest" and r.q.id
 		end
-		if first and not (q and q.ready) then
-			ns.SelectQuest(first)
-		end
 	end
-	if ns.frame and ns.frame:IsShown() then
-		ns.RenderList()
-		ns.Reveal()
+	if not (first and ns.SelectQuest(first)) then
+		ns.Redraw({ list = "reveal" })
 	end
 end
 
-function ns.ToggleAll()
-	if not ns.M then
+-- Every zone opened (true) or shut (false); nil: the other of what the list shows, the fold button's. Not the settings' example's.
+function ns.ToggleAll(open)
+	local rows = ns.rows or {}
+	if not ns.M or ns.ListKit.Sampled() then
 		return
+	elseif open == nil then
+		open = not Logic.AllOpen(rows)
 	end
-	Logic.ToggleAll(ns.M, ns.S, ns.cdb.closed, ns.rows or {})
-	ns.RenderList()
-	ns.Reveal()
+	Logic.ToggleAll(ns.M, ns.S, ns.cdb.closed, rows, open)
+	ns.Redraw({ list = "reveal" })
 end
 
 -- After a confirmed abandon: the next visible quest, else the previous, else the first visible, else the first left.
-function ns.AfterAbandon(order, id)
+local function nextAfter(order, id)
 	local Snap = ns.Snapshot
 	if ns.frame and ns.frame:IsShown() and (Snap.dirty or (ns.M and ns.M.byId[id])) then
-		Snap.Rebuild()
+		Snap.Refresh()
 	end
 	local M = ns.M
 	if not M then
@@ -156,10 +164,14 @@ function ns.AfterAbandon(order, id)
 	end
 	local pick = Logic.AfterAbandon(order or {}, id, left)
 	if pick and M.byId[pick] then
-		ns.SelectQuest(pick)
+		select(pick) -- (not their move: a view lent stays lent)
 	else
 		ns.S.sel = nil
 		ns.EnsureSelection()
 		ns.OnModel()
 	end
+end
+
+function ns.AfterAbandon(order, id)
+	ns.AsOne("abandon", nextAfter, order, id)
 end

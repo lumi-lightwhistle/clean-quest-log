@@ -102,6 +102,12 @@ T.test("a chain that fits has no line of finished steps; a longer one opens with
 	ns.SetChainView("rewards")
 	T.eq(row:IsShown(), false, "not on Rewards")
 end)
+-- a finished place's bar left standing once it is folded away
+T.catches("for i = n + 1, #bar.slots", "for i = n + 2, #bar.slots")
+-- the finished steps' line on the Rewards view
+T.catches("not K.OnRewards() and ", "")
+-- a chain that fits folds its finished steps too
+T.catches("total <= L.mmBox.map.h", "total <= 0")
 
 T.test("a click slides the finished steps out from above in a quarter second, the rest down; another back; all of it lights", function()
 	local ns = open(3509)
@@ -121,15 +127,15 @@ T.test("a click slides the finished steps out from above in a quarter second, th
 	local y0 = px(ns, F.chainRows[first]).y
 	row:Click()
 	T.eq((rows(ns)), #chain.rows, "all laid out")
-	T.near(px(ns, F.chainRows[first]).y, y0, 0.05, "yours still where it was")
+	T.near(px(ns, F.chainRows[first]).y, y0, ns.Pixel() / 2 + 0.05, "yours still where it was, to the nearest pixel")
 	T.eq(row.arrow._calls.SetRotation[1], 0, "the arrow points down")
 	WOW.Advance(0.05)
 	local y1 = px(ns, F.chainRows[first]).y
 	T.ok(y1 > y0, "sliding down")
 	WOW.Advance(0.3)
 	T.near(px(ns, F.chainRows[1]).y, 82 + 8 + 34 + 6, 8.05, "the first step at the top")
-	T.eq(S.drawerOff, 0)
-	T.eq(fold.driver:GetScript("OnUpdate"), nil, "done")
+	T.eq(S.panel.off, 0)
+	T.eq(fold.run, nil, "done")
 	T.eq(row.where:IsShown(), false, "the places are there to see")
 	-- it stays while the steps scroll under it
 	ns.ScrollDrawer(100)
@@ -143,11 +149,13 @@ T.test("a click slides the finished steps out from above in a quarter second, th
 	-- scrolled past them already: shut at once
 	row:Click()
 	WOW.Advance(1)
-	S.drawerOff = F.chainPlan.high + 20 -- (a chain with that much after yours)
+	S.panel.off = F.chainPlan.high + 20 -- (a chain with that much after yours)
 	row:Click()
 	T.eq(fold.run, nil, "nothing to slide")
 	T.eq((rows(ns)), shut)
 end)
+-- a slide shut ends open
+T.catches("ns.S.panel.fold, ns.S.panel.off = run.open, run", "ns.S.panel.off = run")
 
 T.test("it starts shut each time the chain opens and on another quest; a redraw in mid-slide ends it", function()
 	local ns = open(3509)
@@ -155,34 +163,54 @@ T.test("it starts shut each time the chain opens and on another quest; a redraw 
 	local shut = rows(ns)
 	fold.row:Click()
 	WOW.Advance(1)
-	T.eq(fold.open, true)
+	T.eq(ns.S.panel.fold, true)
 	ns.RenderDrawer()
-	T.eq(fold.open, true, "a redraw leaves it")
+	T.eq(ns.S.panel.fold, true, "a redraw leaves it")
 	ns.SetDrawer(false)
 	ns.SetDrawer(true)
-	T.eq(fold.open, false, "the chain opened again")
+	T.eq(ns.S.panel.fold, false, "the chain opened again")
 	T.eq((rows(ns)), shut)
 	fold.row:Click()
 	WOW.Advance(1)
 	ns.SelectQuest(6184)
 	T.eq(fold.row:IsShown(), false)
 	ns.SelectQuest(3509)
-	T.eq(fold.open, false, "another quest and back")
+	T.eq(ns.S.panel.fold, false, "another quest and back")
 	fold.row:Click()
 	WOW.Advance(0.05)
 	T.ok(fold.run, "fixture: sliding")
 	ns.F.chainRowsKey = nil
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	T.eq(fold.run, nil)
-	T.eq(fold.open, true, "where it was going")
-	T.eq(ns.S.drawerOff, 0)
+	T.eq(ns.S.panel.fold, true, "where it was going")
+	T.eq(ns.S.panel.off, 0)
 end)
+-- the finished steps still out when the chain opens again
+T.catches("ns.S.panel.jump = true\n\tns.DrawerKit.ShutFold()\n", "ns.S.panel.jump = true\n")
+
+T.test("an XP gain in mid-slide leaves the slide going: what the chain gives is drawn, not its steps", function()
+	local ns = open(3509)
+	local fold = ns.F.chainFold
+	fold.row:Click()
+	WOW.Advance(0.05)
+	T.ok(fold.run, "fixture: sliding")
+	WOW.player.xp = WOW.player.xp + 100
+	WOW.Say("PLAYER_XP_UPDATE", "player")
+	WOW.Say("UPDATE_FACTION")
+	T.ok(fold.run, "sliding still")
+	WOW.Advance(1)
+	T.eq(fold.run, nil, "there by itself")
+	T.eq(ns.S.panel.fold, true)
+end)
+-- an XP gain cuts the slide short
+T.catches("if foot ~= p.foot or all and", "if true or all and")
 
 T.test("one pill for everyone of your party on the folded steps, each once; gone while they are out", function()
 	local ns = open(3509)
 	local row, chain = ns.F.chainFold.row, ns.SelectedChain()
 	T.eq(row.pill, nil, "nobody: nothing made")
 	local on = { [chain.rows[1].id] = { "Ana", "Bo" }, [chain.rows[2].id] = { "Bo", "Cy" } }
+	WOW.inGroup = true
 	ns.Party.Who = function(r)
 		local out = {}
 		for i, name in ipairs(on[r.id] or {}) do
@@ -201,10 +229,12 @@ T.test("one pill for everyone of your party on the folded steps, each once; gone
 	WOW.RunScript(row.pill, "OnLeave")
 	row.pill:Click()
 	WOW.Advance(1)
-	T.eq(ns.F.chainFold.open, true, "a click there is the line's")
+	T.eq(ns.S.panel.fold, true, "a click there is the line's")
 	T.eq(row.pill:IsShown(), false, "each step says its own")
 	T.ok(ns.F.chainRows[1].party:IsShown())
 end)
+-- one member on two folded steps counted twice
+T.catches("if not met[m.name] then", "if true then")
 
 T.test("a chain in one place: its heading straight under the strip, its steps a little apart", function()
 	local ns = open(7003)
@@ -218,3 +248,5 @@ T.test("a chain in one place: its heading straight under the strip, its steps a 
 	T.near(px(ns, ns.F.chainRows[1]).y, 52 + 34 + 6, 0.05, "three places")
 	T.near(px(ns, ns.F.chainRows[2]).h, 30, 0.05)
 end)
+-- a chain in one place drawn as any other
+T.catches("local one = #all == 1", "local one = false")

@@ -18,6 +18,7 @@
 -- WOW.mapArt[uiMapID]     { layer = { layerWidth, layerHeight, tileWidth, tileHeight }, tiles = { fileID, ... } }:
 --                         the map's art layer (C_Map.GetMapArtLayers / GetMapArtLayerTextures); WOW.playerMap: the
 --                         player's map (GetBestMapForUnit)
+-- WOW.explored[uiMapID]   what you have explored of it, as GetExploredMapTextures gives it; WOW.Explore(uiMapID): all of it
 -- WOW.questsOnMap[uiMapID] the log quests the game has a POI for on that map (C_QuestLog.GetQuestsOnMap's questIDs)
 -- CreateFrame("QuestPOIFrame") the game's quest blob frame: f.mapID (SetMapID), f.blobs (DrawBlob's quest IDs in
 --                         order, emptied by DrawNone), f.fill / f.border (textures), f.fillAlpha / f.borderAlpha,
@@ -37,7 +38,7 @@ function WOW.Reset()
 	WOW.secure, WOW.blockedPanels = false, nil
 	WOW.bindings, WOW.bindKeys = {}, { TOGGLEQUESTLOG = { "L" } }
 	WOW.cvars = { ActionButtonUseKeyDown = "1" }
-	WOW.selected = 0
+	WOW.selected, WOW.focused = 0, 0
 	WOW.place = nil
 	WOW.staged = 0
 	WOW.abandoned, WOW.setAbandon, WOW.selectCalls = {}, {}, {}
@@ -55,9 +56,9 @@ function WOW.Reset()
 	WOW.calls = {}
 	WOW.keyboardCalls = {}
 	WOW.timers, WOW.tickers = {}, {}
-	WOW.popups = {}
+	WOW.popups, WOW.redLines, WOW.held = {}, {}, nil
 	WOW.maxQuests = 25
-	WOW.mapArt = {}
+	WOW.mapArt, WOW.explored = {}, {}
 	WOW.questsOnMap = {}
 	WOW.playerMap = nil
 	for i = 1, 4 do
@@ -183,7 +184,12 @@ end
 function methods:GetRegions()
 	return unpack(self._regions)
 end
+-- Set over a hooked one, the hooks are gone (ns.Press's, say): the add-on never means that.
 function methods:SetScript(handler, fn)
+	local from = debug.getinfo(2, "S").source
+	if self._hooked and self._hooked[handler] and from:find("^@") and not from:find("tests/[%w_]+%.lua$") then
+		error(handler .. " set over what was hooked to it: hook it too, or set it first", 2)
+	end
 	self._scripts[handler] = fn
 	if handler == "OnUpdate" and fn and WOW.updaters and not WOW.updaters[self] then
 		WOW.updaters[self] = true
@@ -194,6 +200,8 @@ function methods:GetScript(handler)
 	return self._scripts[handler]
 end
 function methods:HookScript(handler, fn)
+	self._hooked = self._hooked or {}
+	self._hooked[handler] = true
 	if handler == "OnUpdate" and WOW.updaters then
 		WOW.updaters[self] = true
 		WOW.updDirty = true
@@ -212,7 +220,13 @@ end
 function methods:UnregisterEvent(event)
 	self._events[event] = nil
 end
+-- The mouse button held, if any: a press and a release run through this say so (IsMouseButtonDown).
 local function run(self, handler, ...)
+	if handler == "OnMouseDown" then
+		WOW.held = ... or "LeftButton"
+	elseif handler == "OnMouseUp" then
+		WOW.held = nil
+	end
 	local fn = self._scripts[handler]
 	if fn then
 		return fn(self, ...)
@@ -229,31 +243,67 @@ function methods:IsVisible()
 	end
 	return true
 end
--- As in the game, a frame's coming and going reaches every shown frame in it: the frame's own script first.
-local function reach(self, handler)
-	run(self, handler)
-	for _, c in ipairs({ unpack(self._children) }) do
-		if c._shown and c._parent == self then
-			reach(c, handler)
+-- As in the game, a frame's coming and going reaches every frame that shows in it, the frame's own script first; and one that a script
+-- on the way sets off itself comes after all of them, whatever became of its frame meanwhile (WOW.nested = "at once": inside the call).
+-- In game 16 Dec 2026: the map opened by our window's OnShow had its own OnShow after our open; Blizzard's code says it of both
+-- ("OnShow can be deferred", HelpTip.lua; Blizzard_ProfessionsRecipeCrafterDetails.lua, Blizzard_Tutorials_RPE.lua ...).
+local waiting -- { frame, its script }, in order, while one runs
+local function tell(list, handler)
+	if waiting and WOW.nested == "at once" then
+		for _, f in ipairs(list) do
+			run(f, handler)
+		end
+		return
+	end
+	local first = not waiting
+	waiting = waiting or {}
+	for _, f in ipairs(list) do
+		waiting[#waiting + 1] = { f, handler }
+	end
+	if first then
+		local i, err = 1, nil
+		while waiting[i] do
+			local ok, why = pcall(run, waiting[i][1], waiting[i][2])
+			i, err = i + 1, err or not ok and why or nil
+		end
+		waiting = nil
+		if err then
+			error(err, 0)
 		end
 	end
+end
+local function seen(self, list)
+	list[#list + 1] = self
+	for _, c in ipairs(self._children) do
+		if c._shown and c._parent == self then
+			seen(c, list)
+		end
+	end
+	return list
 end
 function methods:Show()
 	if not self._shown then
 		self._shown = true
 		if self:IsVisible() then
-			reach(self, "OnShow")
+			tell(seen(self, {}), "OnShow")
 		end
 	end
 end
 function methods:Hide()
 	if self._shown then
-		local was = self:IsVisible()
+		local was = self:IsVisible() and seen(self, {}) or {}
 		self._shown = false
-		if was then
-			reach(self, "OnHide")
-		end
+		tell(was, "OnHide")
 	end
+end
+-- fn(...) as in another frame's OnShow: what it sets off in its turn comes once it is over.
+function WOW.InShow(fn, ...)
+	local list, f = { ... }, CreateFrame("Frame")
+	f:Hide()
+	f:SetScript("OnShow", function()
+		fn(unpack(list))
+	end)
+	f:Show()
 end
 function methods:SetShown(shown)
 	if shown then
@@ -641,8 +691,12 @@ function methods:SetColorTexture(r, g, b, a)
 	self._texture = "color"
 	self._colorTex = { r, g, b, a }
 end
+-- An atlas the game hasn't: one a test took away, or the larger picture by its own name (the game picks the size: docs/decisions/page.md).
+local function noAtlas(name)
+	return WOW.missingAtlas[name] or name:find("-2x$") ~= nil
+end
 function methods:SetAtlas(name, ...)
-	if WOW.missingAtlas[name] then
+	if noAtlas(name) then
 		return false
 	end
 	self._atlas = name
@@ -1104,6 +1158,12 @@ function WOW.NextFrame()
 	runUpdates(0.001)
 end
 
+-- The event and the frame after it, in which the add-on takes up what it said (ns.DataChanged).
+function WOW.Say(event, ...)
+	WOW.Fire(event, ...)
+	WOW.NextFrame()
+end
+
 ----------------------------------------
 -- Bindings, combat, the secure state driver
 ----------------------------------------
@@ -1136,6 +1196,9 @@ function GetCVar(name)
 end
 function GetCVarBool(name)
 	return WOW.cvars[name] == "1"
+end
+function SetCVar(name, value)
+	WOW.cvars[name] = value ~= nil and tostring(value) or nil
 end
 
 local drivers = {}
@@ -1276,6 +1339,13 @@ function C_QuestLog.IsComplete(id)
 	local q = WOW.quests[id]
 	return q and q.complete or false
 end
+function C_QuestLog.IsFailed(id)
+	local q = WOW.quests[id]
+	return q and q.failed or false
+end
+function C_QuestLog.IsQuestFlaggedCompleted()
+	return false
+end
 function C_QuestLog.ReadyForTurnIn(id)
 	return (C_QuestLog.IsComplete(id)) -- not a tail call, so the profiler doesn't count it as the add-on's own call
 end
@@ -1322,6 +1392,9 @@ function C_QuestLog.RemoveQuestWatch(id)
 	end
 	return true
 end
+function C_QuestLog.GetNumQuestWatches()
+	return #WOW.watches
+end
 function C_QuestLog.GetMaxNumQuestsCanAccept()
 	return WOW.maxQuests
 end
@@ -1333,7 +1406,7 @@ function C_QuestLog.GetSelectedQuest()
 	return WOW.selected
 end
 function C_QuestLog.SetSelectedQuest(id)
-	if WOW.lockdown then
+	if WOW.lockdown and not WOW.secure then
 		error("SetSelectedQuest called in combat lockdown", 2)
 	end
 	WOW.selectCalls[#WOW.selectCalls + 1] = id
@@ -1433,7 +1506,12 @@ end
 function QuestLogPushQuest()
 	count("QuestLogPushQuest")
 end
+function GetQuestLogItemLink() end
 QuestUtil = {}
+function QuestUtil.CanRemoveQuestWatch()
+	return true
+end
+function QuestUtil.OpenQuestDetails() end
 function QuestUtil.ShareQuest(id)
 	count("ShareQuest")
 	WOW.shared = id
@@ -1496,7 +1574,7 @@ function Item:CreateFromItemID(id)
 	end
 	return obj
 end
--- An item finishes loading: its name becomes known, its callbacks run, GET_ITEM_INFO_RECEIVED fires.
+-- An item finishes loading: its name becomes known, its callbacks run, GET_ITEM_INFO_RECEIVED fires; then the next frame.
 function WOW.LoadItem(id)
 	WOW.items[id] = WOW.items[id] or { name = "Item " .. id }
 	WOW.items[id].cached = true
@@ -1513,7 +1591,7 @@ function WOW.LoadItem(id)
 	for _, cb in ipairs(due) do
 		cb()
 	end
-	WOW.Fire("GET_ITEM_INFO_RECEIVED", id, true)
+	WOW.Say("GET_ITEM_INFO_RECEIVED", id, true)
 end
 
 ----------------------------------------
@@ -1587,6 +1665,18 @@ function C_QuestLog.IsUnitOnQuest(unit, id)
 	local m = member(unit)
 	return m and m.quests and m.quests[id] or false
 end
+function UnitClass(unit) -- none: tests that ask for a class say it
+	local m = member(unit)
+	if m then
+		return m.class, m.file, m.classID
+	end
+end
+RAID_CLASS_COLORS = {}
+function IsInRaid()
+	return false
+end
+C_TooltipInfo = {}
+function C_TooltipInfo.GetQuestPartyProgress() end
 function GetMaxPlayerLevel()
 	return WOW.player.maxLevel
 end
@@ -1619,9 +1709,24 @@ function GetPhysicalScreenSize()
 end
 function PlaySound() end
 SOUNDKIT = { IG_QUEST_LOG_ABANDON_QUEST = 1, IG_MAINMENU_OPTION_CHECKBOX_ON = 2, U_CHAT_SCROLL_BUTTON = 3,
-	IG_QUEST_LOG_OPEN = 4, IG_QUEST_LOG_CLOSE = 5 }
+	IG_QUEST_LOG_OPEN = 4, IG_QUEST_LOG_CLOSE = 5, IG_MAINMENU_OPTION_CHECKBOX_OFF = 6, IG_SPELLBOOK_OPEN = 7, IG_SPELLBOOK_CLOSE = 8 }
 function IsShiftKeyDown()
 	return false
+end
+function IsModifierKeyDown()
+	return IsShiftKeyDown()
+end
+function IsModifiedClick() -- CHATLINK and QUESTWATCHTOGGLE, as bound on a new account
+	return IsShiftKeyDown()
+end
+function HandleModifiedItemClick()
+	return false
+end
+function IsMouseButtonDown(button)
+	return WOW.held ~= nil and (not button or button == WOW.held)
+end
+function GetMouseFoci()
+	return {}
 end
 -- hooksecurefunc([table,] name, hook): the hook runs after the original with the same arguments; the original's
 -- results are returned. UI panels: ShowUIPanel / HideUIPanel show and hide; an add-on's HideUIPanel in combat is
@@ -1633,6 +1738,9 @@ function hooksecurefunc(t, name, hook)
 		t, name, hook = _G, t, name
 	end
 	local old = t[name]
+	if type(old) ~= "function" then
+		error("hooksecurefunc(): " .. tostring(name) .. " is not a function", 2)
+	end
 	t[name] = function(...)
 		local out = { old(...) }
 		local was = WOW.secure
@@ -1660,8 +1768,15 @@ function HideUIPanel(frame)
 	end
 	frame:Hide()
 end
+function GetUIPanel() end
 function issecretvalue()
 	return false
+end
+function debugstack()
+	return ""
+end
+function geterrorhandler()
+	return function() end
 end
 function wipe(t)
 	for k in pairs(t) do
@@ -1704,11 +1819,60 @@ function CreateColor(r, g, b, a)
 end
 ABANDON_QUEST_CONFIRM = 'Abandon "%s"?'
 ABANDON_QUEST_CONFIRM_WITH_ITEMS = 'Abandon "%s"? The following items will be destroyed: %s'
-MAX_QUESTS = 25
+Enum = { GameRule = { WorldMapDisabled = 1 }, TooltipDataLineType = { QuestPlayer = 18 } }
+Constants = { QuestWatchConsts = { MAX_QUEST_WATCHES = 25 } }
+COMPLETE, HOME, WORLD, REPUTATION = "Complete", "Home", "World", "Reputation"
+MAP_AND_QUEST_LOG, SUPER_TRACK_QUEST, STOP_SUPER_TRACK_QUEST = "Map & Quest Log", "Focus", "Stop focusing"
+OBJECTIVES_WATCH_TOO_MANY = "You may only track 25 objectives at a time."
+UIErrorsFrame = {}
+function UIErrorsFrame:AddMessage(text, r, g, b) -- the red lines, newest last
+	WOW.redLines[#WOW.redLines + 1] = { text, r, g, b }
+end
+C_GameRules = {}
+function C_GameRules.IsGameRuleActive()
+	return false
+end
+InputUtil = {}
+function InputUtil.IsGamepadUIEnabled()
+	return false
+end
+MenuUtil = {}
+function MenuUtil.CreateContextMenu() end -- T.FakeMenu (tests/harness.lua) keeps what it makes
+C_Reputation = {}
+function C_Reputation.GetFactionDataByID() end
+-- What the game thinks of a quest's level: nothing till a test says it, so the level's own colour shows.
+C_PlayerInfo = {}
+function C_PlayerInfo.GetContentDifficultyQuestForPlayer() end
+function C_PlayerInfo.CanUseItem()
+	return true
+end
+function GetDifficultyColor(d)
+	return GetQuestDifficultyColor(WOW.player.level + ({ [0] = -20, -5, 0, 3, 5 })[d])
+end
+-- The game's focus, its super-track.
+C_SuperTrack = {}
+function C_SuperTrack.GetSuperTrackedQuestID()
+	return WOW.focused
+end
+function C_SuperTrack.SetSuperTrackedQuestID(id)
+	WOW.focused = id
+	WOW.Fire("SUPER_TRACKING_CHANGED")
+end
+function C_SuperTrack.ClearAllSuperTracked()
+	C_SuperTrack.SetSuperTrackedQuestID(0)
+end
+-- The chat box: shut, and none opens.
+ChatFrameUtil = {}
+function ChatFrameUtil.GetActiveWindow() end
+function ChatFrameUtil.InsertLink()
+	return false
+end
+function ChatFrameUtil.OpenChat() end
+function GetQuestLink() end
 
 C_Texture = {}
 function C_Texture.GetAtlasInfo(name)
-	if WOW.missingAtlas[name] then
+	if noAtlas(name) then
 		return nil
 	end
 	return { width = 64, height = 64, file = 1 }
@@ -1743,7 +1907,7 @@ function C_Map.GetMapChildrenInfo(id, kind)
 	end
 	return out
 end
--- The map's art (UI/Frame/MapPlace.lua) and the player's map.
+-- The map's art (UI/Map/MapPlace.lua) and the player's map.
 function C_Map.GetMapArtLayers(id)
 	local a = WOW.mapArt[id]
 	return a and { a.layer } or {}
@@ -1754,6 +1918,23 @@ function C_Map.GetMapArtLayerTextures(id, layer)
 end
 function C_Map.GetBestMapForUnit()
 	return WOW.playerMap
+end
+function C_Map.GetFallbackWorldMapID()
+	return 947
+end
+function C_Map.MapHasArt()
+	return true
+end
+function C_Map.GetMapArtID() end
+C_MapExplorationInfo = {}
+function C_MapExplorationInfo.GetExploredMapTextures(ui)
+	return WOW.explored[ui]
+end
+-- All of map `ui` explored: one picture over the whole of its art.
+function WOW.Explore(ui)
+	local l = WOW.mapArt[ui].layer
+	WOW.explored[ui] = { { textureWidth = l.layerWidth, textureHeight = l.layerHeight, offsetX = 0, offsetY = 0,
+		isShownByMouseOver = false, fileDataIDs = { ui } } }
 end
 -- The player's place (UI/List/ListHere.lua): WOW.place = { sub, real, zone } (GetSubZoneText, GetRealZoneText,
 -- GetZoneText); empty strings when unset, as the client between zones.
@@ -1771,10 +1952,21 @@ end
 function OpenWorldMap(map)
 	WOW.worldMap = map
 end
+function C_Map.OpenWorldMap(map)
+	OpenWorldMap(map)
+end
+function ToggleWorldMap() end
+function ToggleQuestLog() end
+function QuestMapFrame_OpenToQuestDetails() end
 
 -- Tooltip
 GameTooltip = newFrame("GameTooltip", "GameTooltip", UIParent)
 GameTooltip:Hide()
+-- As in the game, a tooltip put away belongs to no one.
+function GameTooltip:Hide()
+	methods.Hide(self)
+	self._owner = nil
+end
 function GameTooltip:SetOwner(owner)
 	self._owner = owner
 	WOW.tooltip.lines = {}
@@ -1797,6 +1989,16 @@ end
 function GameTooltip:SetQuestLogItem(kind, i)
 	WOW.tooltip.lines = { { text = kind .. i } }
 end
+function GameTooltip:SetItemByID(id) -- nothing till the item is loaded
+	local name = C_Item.GetItemInfo(id)
+	WOW.tooltip.lines = name and { { text = name } } or {}
+end
+function GameTooltip:NumLines()
+	return #WOW.tooltip.lines
+end
+-- Its first line's two texts: with no place, as no tooltip is ever laid out here (tests/test_theme.lua makes its own).
+GameTooltipTextLeft1 = { GetLeft = function() end }
+GameTooltipTextRight1 = { GetRight = function() end }
 function GameTooltip_Hide()
 	GameTooltip:Hide()
 end

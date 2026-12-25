@@ -7,7 +7,7 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
    `feat: ...` (New), `fix: ...` (Fixed), `perf: ...` (Faster); `refactor`, `docs`, `chore`, `ci`, `test` stay out.
    A PR with more for players lists them in its description as list items: `- feat: ...` (a long one may wrap).
 2. **Checks** (`.github/workflows/ci.yml`, `title.yml`), required on main:
-   - `checks`: `tools/repomap.py --check`, then `tools/prereview.py --full`.
+   - `checks`: `tools/prereview.py`.
    - `zip`: the packager builds the zip (uploads nothing) and `tools/zipcheck.py` checks it. The run's page shows the
      zip's contents and the changelog if you released after this PR. The artifact "CleanQuestLog" is the add-on folder,
      for 14 days: download it and Extract All into `Interface\AddOns` (Windows makes the `CleanQuestLog` folder)

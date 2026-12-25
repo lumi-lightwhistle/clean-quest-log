@@ -132,7 +132,7 @@ T.test("every chained quest in data.js (objects where the mock has no NPC)", fun
 end)
 
 T.test("the same rows through Questie's internal module (old QuestieDB, or a contract we no longer fit)", function()
-	for _, opts in ipairs({ { api = "internal" }, { contract = 4 }, { minContract = 6, contract = 6 } }) do
+	for _, opts in ipairs({ { api = "internal" }, { contract = 4 }, { minContract = 6 }, { contract = 4, old = true } }) do
 		T.FakeQuestie(opts)
 		local ns = T.Load()
 		T.eq(ns.Questie.Source(), "internal")
@@ -141,12 +141,53 @@ T.test("the same rows through Questie's internal module (old QuestieDB, or a con
 	end
 end)
 
+T.test("QuestieDB is asked by our name; one too old for that by its global; one without the global all the same", function()
+	for _, opts in ipairs({ {}, { gone = true }, { old = true } }) do
+		local F = T.FakeQuestie(opts)
+		local ns = T.Load()
+		T.eq(ns.Questie.Source(), "public")
+		T.ok(ns.Questie.Quest(6184).name, "a quest read")
+		T.eq(F.asked[1], not opts.old and "CleanQuestLog 5" or nil)
+		T.eq(ns.Questie.refusal, nil)
+		local n = #F.asked
+		for _, id in ipairs({ 6184, 3509, 2741 }) do
+			ns.Questie.Chain(id)
+		end
+		T.eq(#F.asked, n, "its answer kept")
+	end
+end)
+-- the old global asked first, which QuestieDB tells the player off for
+T.catches('if type(by) == "function" then', 'if type(by) == "function" and not old then')
+
+T.test("a QuestieDB that refuses us is asked once, not at each read, and /cql check says why", function()
+	for _, old in ipairs({ false, true }) do
+		local F = T.FakeQuestie({ contract = 4, old = old })
+		local ns = T.Load()
+		local asked, real = 0, F.lib.RequireContract
+		F.lib.RequireContract = function(...)
+			asked = asked + 1
+			return real(...)
+		end
+		ns.Questie.Reset(true)
+		for _, id in ipairs({ 6184, 3509, 2741 }) do
+			ns.Questie.Quest(id)
+		end
+		T.eq(asked, 1)
+		T.MockLog()
+		ns.Show()
+		local text = table.concat(ns.CheckLines(), "\n")
+		T.ok(text:find("QuestieDB: contract mismatch: 5 wanted, 1 to 4 here", 1, true), text)
+	end
+end)
+-- a refusal asked for again at every field read
+T.catches("api, Q.refusal = lib, lib", "api, Q.refusal = lib or nil, lib")
+
 T.test("public API only (Questie's internals changed): the same rows; nothing at all: no chain", function()
 	T.FakeQuestie({ api = "public" })
 	local ns = T.Load()
 	T.eq(ns.Questie.Source(), "public")
 	T.eq(checkAll(ns), OBJECT_ROWS)
-	LibQuestieDB, QuestieLoader = nil, nil
+	GetLibQuestieDB, LibQuestieDB, QuestieLoader = nil, nil, nil
 	ns.Questie.Reset(true)
 	T.eq(ns.Questie.Source(), nil)
 	T.eq(ns.Questie.Ready(), false)
@@ -257,6 +298,10 @@ T.test("other classes' quests are left out (24 Dec 2026): your version alone; fo
 	T.ok(ok, c)
 	T.eq(#c.rows, 3, "the player's own class")
 end)
+-- a quest Questie calls another class's drops out of its own chain
+T.catches("(s.id == qid or Logic.ClassOK(s.rec, class)", "Logic.ClassOK(s.rec, class")
+-- other classes' quests in the chain
+T.catches("FactionOK(s.rec, mask) and", "FactionOK(s.rec, mask) or")
 
 T.test("a quest's versions are one row (24 Dec 2026): yours, else the one done, else the first; one name alone isn't a version", function()
 	-- 30 has two more versions (31, 32: Questie marks them "only one of these", 32 from its own side alone); 33 has its name, unmarked
@@ -294,6 +339,12 @@ T.test("a quest's versions are one row (24 Dec 2026): yours, else the one done, 
 	T.eq(rows(40), "1:10 2:20 3:32 3:33 4:40 of 4", "the one in your log before it")
 	T.eq(rows(30), "1:10 2:20 3:30 3:33 4:40 of 4", "yours before one you have done")
 end)
+-- a quest's versions each a row
+T.catches("\tsteps = oneVersion(steps, qid, db)\n", "")
+-- quests of one name taken for versions
+T.catches("and (marks(o.rec, s.id) or marks(s.rec, o.id)) ", "")
+-- your quest gives way to its other version
+T.catches("return id == qid and 3 or ", "return ")
 
 T.test("the game says which version you've had: in your log, done, neither", function()
 	T.FakeQuestie({ quests = graph() })
@@ -333,6 +384,8 @@ T.test("a same-step sibling ordered before the current quest is marked next", fu
 	end
 	T.eq(table.concat(states, ","), "One:done,Two:done,Sibling:next,Three:current,Four:future")
 end)
+-- a step on the current step counted as done
+T.catches("elseif step < curStep", "elseif step <= curStep")
 
 T.test("same-titled steps stay apart: a row per quest (Crown of the Earth is 8 rows, not one 4-11)", function()
 	local g = graph()
@@ -354,8 +407,8 @@ T.test("a chain Questie can't read at first is read again: the list's chain mark
 	T.MockLog()
 	T.FakeQuestie()
 	local ns = T.Load({ cdb = { selected = 2741 } })
-	local real, failing, reads = ns.Logic.Chain, true, 0
-	ns.Logic.Chain = function(id, ...)
+	local real, failing, reads = ns.Logic.IsChain, true, 0
+	ns.Logic.IsChain = function(id, ...)
 		if id == 3509 then
 			reads = reads + 1
 			if failing then
@@ -370,31 +423,38 @@ T.test("a chain Questie can't read at first is read again: the list's chain mark
 	end
 	T.eq(mark(), false, "the read failed: no mark yet")
 	failing = false
-	ns.Snapshot.Rebuild() -- the next change to the quest log
+	WOW.quests[6184].title = "Renamed" -- the next change to the quest log
+	ns.Snapshot.Refresh()
 	T.eq(mark(), true, "read again: the mark is back")
 	T.eq(reads, 2, "read twice")
 end)
+-- a chain read that failed is kept as no chain
+T.catches("\t\tif ok then\n\t\t\thasCache[id] = h", "\t\tif true then\n\t\t\thasCache[id] = h")
 
-T.test("a failed chain read met again in the cache is still a failure: the list's mark comes back after a rebuild",
-	function()
-		T.ExpectErrors() -- the failed read, kept as "chain"
-		T.MockLog()
-		T.FakeQuestie()
-		local ns = T.Load({ cdb = { selected = 2741 } })
-		local Q = ns.Questie
-		local real, failing = ns.Logic.Chain, true
-		ns.Logic.Chain = function(id, ...)
-			if id == 3509 and failing then
-				error("Questie still loading")
-			end
-			return real(id, ...)
+T.test("the list's mark: as the chain itself says, for every quest, and nothing of its rows is asked for", function()
+	T.MockLog()
+	T.FakeQuestie()
+	local ns = T.Load({ cdb = { selected = 2741 } })
+	ns.Show()
+	local Q, n, chains = ns.Questie, 0, 0
+	Q.Reset(true)
+	for _, name in ipairs({ "xp", "place", "zoneName" }) do
+		local real = Q.accessor[name]
+		Q.accessor[name] = function(...)
+			n = n + 1
+			return real(...)
 		end
-		T.ok(Q.Ready(), "Questie ready: reads are cached")
-		Q.BecameReady() -- long past in game (the first draw once Questie is ready drops every cache, once)
-		T.eq(Q.Chain(3509), nil, "the chain's own read fails first (the pane, the page)")
-		T.eq(Q.HasChain(3509), false, "then the list's, from the cache")
-		failing = false
-		ns.Snapshot.Rebuild() -- the next change to the quest log
-		ns.Show()
-		T.eq(T.rowFor(ns, 3509).chain:IsShown(), true, "the failure wasn't kept: the mark is back")
-	end)
+	end
+	local has = {}
+	for _, q in ipairs(ns.M.quests) do
+		has[q.id] = Q.HasChain(q.id)
+	end
+	T.eq(n, 0, "no XP, no place, no zone's name")
+	for id, is in pairs(has) do
+		T.eq(is, Q.Chain(id) ~= nil, id)
+		chains = chains + (is and 1 or 0)
+	end
+	T.ok(chains > 1 and chains < #ns.M.quests and n > 0, "fixture")
+end)
+-- the whole chain built for the mark
+T.catches("read(Logic.IsChain, id)", "read(Logic.Chain, id)")

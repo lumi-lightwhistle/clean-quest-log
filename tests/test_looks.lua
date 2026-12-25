@@ -65,21 +65,15 @@ T.test("an old save's Blizzard list loads as ours (the style choice gone, 21 Dec
 	ns.OpenSwap() -- the quest's page
 	T.ok(ns.F.rwPin:IsShown(), "an old Blizzard and flow save: ours, pinned")
 end)
-
-T.test("the settings window: no List style row, no reward style or pin rows", function()
-	local ns = open()
-	T.ok(T.Setting(ns, "Gap between quests"), "the list's rows keep their spacing") -- opens the window
-	T.eq(T.SettingRow(ns, "List style"), nil, "List style gone (21 Dec 2026)")
-	T.eq(T.SettingRow(ns, "Rewards style"), nil, "Rewards style gone (17 Dec 2026)")
-	T.eq(T.SettingRow(ns, "Keep in view"), nil, "Keep in view gone")
-	T.ok(T.SettingRow(ns, "Reputation"), "the Rewards group keeps its medallion switch")
-end)
+-- an old Blizzard list save kept after the choice went
+T.catches("\tdb.mapList = nil\n", "")
 
 ----------------------------------------
 -- Blizzard's details
 ----------------------------------------
 T.test("an old save's Blizzard details (Page style gone, 17 Dec 2026): our page, its drop cap and ink rules", function()
 	local ns = open({ mapPage = "bz" }, 92069, rewards)
+	ns.OpenSwap() -- the quest's page
 	local B = ns.F.pageBlocks
 	T.ok(B.cap:IsShown(), "the drop cap: every page has it (round 66)")
 	T.ok(B.rule.line:IsShown(), "the title rule")
@@ -91,13 +85,14 @@ end)
 ----------------------------------------
 -- The page cut to h high, its foot kept (L.page and its scroll area), then drawn: the pin's rules in a shorter room.
 -- The page has the whole panel since 17 Dec 2026 ("Under the list" went), so only a tall block meets them in game;
--- L.SetSwap("page") puts the whole panel back.
+-- ns.Arrange puts the whole panel back.
 local function shortPage(ns, h)
 	local L = ns.Layout
 	local d = L.page.h - h
 	L.page.y, L.page.h = L.page.y + d, h
 	L.ps.y, L.ps.h = L.ps.y + d, L.ps.h - d
 	ns.Relayout()
+	ns.Redraw()
 end
 
 -- The medallions' figures shown in a pool, in order.
@@ -173,6 +168,7 @@ T.test("ours pinned (the default): at the page's foot on the plate, the text abo
 	T.near(rel(ns, f.clip).x, b.x, TOL, "inside a clip that stays put (nothing past the page's edge)")
 	T.eq(f.clip:GetParent(), F.page)
 	ns.Relayout()
+	ns.Redraw()
 	T.near(rel(ns, f).x - b.x, 30, TOL, "still, after a draw mid-motion")
 	ns.ShiftPin(0)
 	T.near(rel(ns, f).x, b.x, TOL, "back in place")
@@ -202,12 +198,12 @@ T.test("ours pinned (the default): at the page's foot on the plate, the text abo
 		return fs:GetText()
 	end):find("Rewards", 1, true), nil, "no Rewards heading in the flow")
 	-- a page 336 high: still the strip for these three items (the full block needs about 169: at most half)
-	L.SetSwap("page")
 	shortPage(ns, 336)
 	check("compact", "a page 336 high")
 	-- the whole panel (the page's own box) gives it its most: the full block, the choices in their box, slots
-	L.SetSwap("page")
+	ns.Arrange()
 	ns.Relayout()
+	ns.Redraw()
 	local bf = check("full", "page at its most")
 	local RW = L.rw
 	local g, s = f.B.groups[1], f.B.slots
@@ -259,6 +255,8 @@ T.test("ours pinned (the default): at the page's foot on the plate, the text abo
 	T.eq(F.pageBlocks.slots[1].name._calls.SetShadowOffset[1], 0, "no shadow")
 	T.ok(F.pageBlocks.groups[1].back[1]:IsShown(), "the choices in their box")
 end)
+-- the pinned block measured without Also's line
+T.catches("also + LB.h + LB.mb ", "also ")
 
 T.test("ours pinned: the Rewards rule clears a reputation count's badge (the user, 15 Dec 2026: it ran through it)",
 	function()
@@ -271,7 +269,7 @@ T.test("ours pinned: the Rewards rule clears a reputation count's badge (the use
 	WOW.rewardData[6184] = true
 	T.FakeQuestie({ extra = { [6184] = { reputationReward = { { 72, 250 }, { 47, 100 } } } } })
 	local ns = T.Load({ db = { repMedal = true }, cdb = { selected = 6184 } })
-	ns.Show()
+	T.ShowPage(ns)
 	local F, L = ns.F, ns.Layout
 	local f = F.rwPin
 	local function repMedal()
@@ -290,7 +288,7 @@ T.test("ours pinned: the Rewards rule clears a reputation count's badge (the use
 	T.near(rule.y, badge.y + badge.h + L.rw.pin.rule, TOL, "the rule its gap under the badge")
 	local h = rel(ns, f).h
 	-- the medallion turned off: no badge, the rule back under the line
-	ns.SetRepMedal(false)
+	ns.KeepSettings({ repMedal = false })
 	T.eq(repMedal(), nil, "the medallion turned off")
 	T.near(rel(ns, f.rule[1]).y - rel(ns, f).y, L.rw.pin.top + L.rw.medal.d + L.rw.medal.out + L.rw.pin.rule, TOL,
 		"no badge: the rule under the medallion's line")
@@ -308,7 +306,7 @@ T.test("the medallions' spacing (round 63, 50): as wide as fits, to the column's
 	end
 	T.FakeQuestie({ extra = { [6184] = { reputationReward = { { 72, 250 } } }, [7261] = { reputationReward = { { 72, 250 } } } } })
 	local ns = T.Load({ db = { repMedal = true }, cdb = { selected = 6184 } })
-	ns.Show()
+	T.ShowPage(ns)
 	local L, M = ns.Layout, ns.Layout.rw.medal
 	local function spread(id, what)
 		ns.SelectQuest(id)

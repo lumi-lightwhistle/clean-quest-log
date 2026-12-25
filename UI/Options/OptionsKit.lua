@@ -136,7 +136,7 @@ end
 function K.Refresh()
 	for _, r in ipairs(K.controls) do
 		if r:IsVisible() then
-			r:Refresh(not r.seen)
+			ns.Try("settings control", r.Refresh, r, not r.seen)
 			r.seen = true
 		end
 	end
@@ -252,7 +252,7 @@ local function gate(r, spec)
 		if row.Say then
 			row.Say(ok and row.said or nil)
 		else
-			row.label:SetAlpha(ok and 1 or A.dim)
+			row.label:SetAlpha(ok and A.text or A.dim) -- (its own, as the names beside it)
 		end
 		cover:SetShown(not ok)
 	end
@@ -272,10 +272,27 @@ function K.Add(r, spec)
 end
 
 ----------------------------------------
--- What a control reads and writes. spec.field: a saved field; else spec.get and spec.set. spec.values(v): the fields a
--- choice sets, when it is more than the one; spec.try(v): what trying one shows, when it is no field; spec.also: more that is
--- tried with it, never kept. A choice with spec.click isn't tried: it moves the window or needs a click.
+-- What a control reads and writes: its spec, all that its setting's row says (Settings/Rows.lua), or one of its own. Besides what
+-- a row has: field, the row's name; wide, a choice's widths; try(v): what trying one shows, when it is no field; also: more that is tried
+-- with it, never kept.
 ----------------------------------------
+-- What a page or a box names: a setting ("scale"); one with something said another way there ({ "scale", label = "Size" }); or a control
+-- of its own ({ label, get, values ... }).
+function K.Spec(one)
+	one = type(one) == "string" and { one } or one
+	local spec, field = {}, one[1]
+	if field and not ns.SETTINGS[field] then
+		error("no setting " .. tostring(field))
+	end
+	for _, set in ipairs({ field and ns.SETTINGS[field] or {}, one }) do
+		for k, v in pairs(set) do
+			spec[k] = v
+		end
+	end
+	spec[1], spec.field = nil, field or spec.field
+	return spec
+end
+
 function K.Value(spec)
 	if spec.get then
 		return spec.get()

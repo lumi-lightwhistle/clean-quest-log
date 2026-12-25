@@ -1,6 +1,6 @@
 -- Clean Quest Log: a heading's slice of its zone's map, pure (the textures round, 23 Dec 2026,
 -- docs/decisions/zone-headings.md): where on the map it lies, what of the map's files it holds, and how a piece fades across
--- the heading; a dungeon's painting under its kind's colour. The files: ns.MapFiles (UI/Frame/MapArt.lua); drawing: HeadMap.lua; sizes: L.headMap.
+-- the heading; a dungeon's painting under its kind's colour. The files: ns.MapFiles (UI/Map/MapArt.lua); drawing: HeadMap.lua; sizes: L.headMap.
 local _, ns = ...
 local Logic = ns.Logic
 

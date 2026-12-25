@@ -48,17 +48,13 @@ end
 -- The bar and the rule drawn again as wide as the text column, known once the tooltip is laid out: from the first
 -- line's left to its value's right. Their first width (L.xpf.tip.bar) is the least the column can be.
 local function stretch(rows)
-	local l, r = rawget(_G, "GameTooltipTextLeft1"), rawget(_G, "GameTooltipTextRight1")
-	local x0, x1 = l and l:GetLeft(), r and r:GetRight()
+	local x0, x1 = GameTooltipTextLeft1:GetLeft(), GameTooltipTextRight1:GetRight()
 	local w = x0 and x1 and math.floor(x1 - x0) or 0
 	if w <= L.xpf.tip.bar then
 		return
 	end
 	for i, line in pairs(rows) do
-		local fs = rawget(_G, "GameTooltipTextLeft" .. i)
-		if fs then
-			fs:SetText(wide(line, w))
-		end
+		_G["GameTooltipTextLeft" .. i]:SetText(wide(line, w))
 	end
 end
 
@@ -117,7 +113,7 @@ local function light(n)
 	local hi = hiFrame()
 	hi:Hide()
 	local line = n and _G["GameTooltipTextLeft" .. n]
-	if not (line and GameTooltip.GetLeft) then
+	if not line then
 		return
 	end
 	hi:SetFrameLevel(GameTooltip:GetFrameLevel() + 5)
@@ -220,33 +216,35 @@ end
 
 function ns.XPHover(hit, opt)
 	local on, lastX
-	local function follow(self)
+	local function follow()
 		local cx = GetCursorPosition()
-		if cx == lastX and not self.spansMoved then
+		if cx == lastX and not hit.spansMoved then
 			return
 		end
-		lastX, self.spansMoved = cx, nil
-		local now = pick(self, opt.spans, on, cx)
+		lastX, hit.spansMoved = cx, nil
+		local now = pick(hit, opt.spans, on, cx)
 		if now ~= on then
 			on = now
-			opt.show(self, now)
+			opt.show(hit, now)
 		end
 	end
-	local guarded = ns.Guard("xp tooltip", follow) -- an error stops the follow; the leave still hides (ST1)
+	local following = ns.Watch("xp tooltip", follow) -- an error stops the follow; the leave still hides (ST1)
 	hit:SetScript("OnEnter", function(self)
 		on, lastX = nil, nil
 		if opt.enter then
 			opt.enter(self)
 		end
-		guarded(self, 0)
-		self:SetScript("OnUpdate", guarded)
+		ns.Try("xp tooltip", follow)
+		following:Go()
 	end)
-	hit:SetScript("OnLeave", function(self)
-		self:SetScript("OnUpdate", nil)
+	local function left(self)
+		following:Stop()
 		on = nil
-		GameTooltip_Hide()
+		ns.ShutTip(self)
 		if opt.leave then
 			opt.leave(self)
 		end
-	end)
+	end
+	hit:SetScript("OnLeave", left)
+	hit:SetScript("OnHide", left) -- the log shut under the pointer: no leave is told
 end

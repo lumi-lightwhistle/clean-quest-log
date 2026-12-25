@@ -25,7 +25,7 @@ local function tip(b)
 		return
 	end
 	local on = ns.SortChanged()
-	local game = ns.SortGroups() == "game" and ns.SortQuests() == "easy" and ns.SortReady() ~= "top"
+	local game = ns.Setting("sortGroups") == "game" and ns.Setting("sortQuests") == "easy" and ns.Setting("sortReady") ~= "top"
 	ns.Tip(b, "Sort the list", { { key = "Now", value = not on and COMES or game and "The game's order" or "Your order" },
 		on and { key = "Right-click", value = COMES } or nil })
 end
@@ -41,7 +41,7 @@ function ns.BuildSortButton()
 	ns.Media(b.icon, "SortIcon")
 	b.icon:SetSize(U(L.sort.icon), U(L.sort.icon))
 	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	A.Hover(b, paint, tip)
+	ns.Press(b, paint, tip)
 	b:SetScript("OnClick", function(self, button)
 		if button == "RightButton" then
 			ns.ClearSorting()

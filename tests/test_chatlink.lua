@@ -109,14 +109,13 @@ T.test("the link: the game's for a quest in the log; else level 0 with the game'
 	T.eq(ns.LinkClick(999999), true, "a chat-link click all the same: it does nothing else")
 	T.eq(ns.LinkClick(nil), false, "on no name: not one")
 	took(chat, nil, "nothing made up")
-	GetQuestLink = nil
-	ns.LinkQuest(ME)
-	took(chat, native(ns, ME), "a client without GetQuestLink")
 	chat.box = nil
 	ns.LinkQuest(done.id)
 	T.eq(chat.opened, native(ns, done.id), "no chat box (the row menu's Link in chat): a new one opens with it")
 	took(chat, nil)
 end)
+-- a link at a level, which General and Trade strip
+T.catches('"|cff%s|Hquest:%d:0|', '"|cff%s|Hquest:%d:1|')
 
 T.test("the click: the player's own chat-link key, not Shift; a plain click with a chat box open does what it did", function()
 	local ns, chat = open()
@@ -128,11 +127,11 @@ T.test("the click: the player's own chat-link key, not Shift; a plain click with
 	T.eq(ns.LinkClick(ME), false)
 	local row, _, i = step(ns, "done")
 	row:Click()
-	T.eq(ns.S.pick, i, "a plain click on a step: on the page")
+	T.eq(ns.S.panel.pick, i, "a plain click on a step: on the page")
 	took(chat, nil)
-	IsModifiedClick = nil
-	T.eq(ns.LinkClick(ME), false, "a client without modified clicks")
 end)
+-- a hard-coded Shift, not the player's own key
+T.catches('and IsModifiedClick("CHATLINK"', "and IsShiftKeyDown(")
 
 ----------------------------------------
 -- The list
@@ -180,6 +179,8 @@ T.test("the list: a quest's row, its icon (the focused one's too) and its tick b
 	took(chat, nil)
 	opened(chat, nil, "the list never opens one")
 end)
+-- the list's shift-click opens a chat box, not tracks
+T.catches("and ns.LinkClick(r.q.id", "and ns.LinkClick(r.q.id, true")
 
 T.test("a search's results link as the list's rows do", function()
 	local ns, chat = open({ page = false })
@@ -207,17 +208,21 @@ T.test("the chain's steps: finished, yours and to come, each links and none goes
 		opened(chat, link, "no chat box, a step " .. state)
 		took(chat, nil)
 		chat.box = {}
-		T.eq(ns.S.pick, nil, "not picked")
+		T.eq(ns.S.panel.pick, nil, "not picked")
 		T.eq(ns.F.pageStep, nil, "your quest still on the page")
 	end
 	chat.box, chat.held = nil, nil
 	local row, r, i = step(ns, "done")
 	row:Click()
 	opened(chat, nil, "a plain click opens none")
-	T.eq(ns.S.pick, i, "it picks the step")
+	T.eq(ns.S.panel.pick, i, "it picks the step")
 	T.eq(ns.F.pageStep, r.id, "and on the page")
 	took(chat, nil)
 end)
+-- a chain's step doesn't link
+T.catches("not ns.LinkClick(row.data.id, true)", "true")
+-- the chain's names open no chat box
+T.catches("(opens or ns.ChatBox()", "ns.ChatBox(")
 
 T.test("a folded step links once its line is open; the line names no quest: it opens and shuts as ever", function()
 	local ns, chat = open({ sel = 3509 })
@@ -225,14 +230,14 @@ T.test("a folded step links once its line is open; the line names no quest: it o
 	T.ok(fold.row:IsShown(), "fixture: finished steps folded")
 	fold.row:Click()
 	WOW.Advance(1)
-	T.eq(fold.open, true)
+	T.eq(ns.S.panel.fold, true)
 	took(chat, nil)
 	local row, r = step(ns, "done")
 	T.ok(row:IsShown(), "the first step out")
 	row:Click()
 	took(chat, native(ns, r.id))
-	T.eq(ns.S.pick, nil)
-	T.eq(fold.open, true, "still open")
+	T.eq(ns.S.panel.pick, nil)
+	T.eq(ns.S.panel.fold, true, "still open")
 end)
 
 T.test("the chain's header: on what comes next that quest, else the step it says; the chain stays as it is", function()
@@ -273,6 +278,8 @@ T.test("the chain's header: on what comes next that quest, else the step it says
 	opened(chat, nil)
 	took(chat, nil)
 end)
+-- the chain's header links your quest wherever the pointer is
+T.catches("LinkClick(pointed(self)", "LinkClick(self.sel")
 
 T.test("the Rewards view: a step's name links; the rest of the view, a hidden view and a scrolled-out name do not", function()
 	local ns, chat = open()
@@ -298,10 +305,10 @@ T.test("the Rewards view: a step's name links; the rest of the view, a hidden vi
 	took(chat, nil, "under the strip or the foot")
 	release(F.drawer, { F.tabArea, at[r[5].title] }, "RightButton")
 	took(chat, nil, "the left button's")
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	release(F.drawer, { F.tabArea, at[r[5].title] })
 	took(chat, native(ns, r[5].id), "drawn again: once")
-	T.eq(ns.S.chainView, "rewards", "the view stays")
+	T.eq(ns.S.panel.view, "rewards", "the view stays")
 	chat.box = nil
 	release(F.drawer, { F.tabArea, at[r[5].title] })
 	opened(chat, native(ns, r[5].id), "no chat box: one opens with it")
@@ -313,6 +320,8 @@ T.test("the Rewards view: a step's name links; the rest of the view, a hidden vi
 	release(F.drawer, { F.tabArea, at[r[5].title] })
 	took(chat, nil, "the steps shown: not from the view behind")
 end)
+-- a step's name in Rewards doesn't link
+T.catches("names[#names + 1] = { fs = fs, id = g.id }", "")
 
 ----------------------------------------
 -- The page, the popup, the map
@@ -342,6 +351,8 @@ T.test("the page's title: your quest, or the chain's step in its place; the page
 	took(chat, nil, "no chat box: nothing, as before")
 	opened(chat, nil, "nor a new one")
 end)
+-- a step's title on the page links your own quest
+T.catches("(F.pageStep or not ns.ExampleQuest() and ns.S.sel)", "ns.S.sel")
 
 T.test("the abandon popup's words link its quest; it stays open", function()
 	local ns, chat = open({ sel = OTHER })

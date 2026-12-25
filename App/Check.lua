@@ -1,4 +1,4 @@
--- Clean Quest Log: /cql check [questID], the in-game self-check: APIs, atlases, strings, the window's boxes in pixels
+-- Clean Quest Log: /cql check [questID], the in-game self-check: what the add-on asks of the game, the window's boxes in pixels
 -- against the mock, the snapshot's report for a quest and the errors kept (ns.errors, Core/Core.lua).
 local _, ns = ...
 local L = ns.Layout
@@ -8,45 +8,6 @@ local Snap = ns.Snapshot
 ----------------------------------------
 -- /cql check [questID]: the in-game self-check
 ----------------------------------------
-local ATLASES = {
-	"spellbook-page-right-c60",
-	"Waypoint-MapPin-Tracked", "Waypoint-MapPin-Untracked",
-	"common-dropdown-bg", "common-dropdown-tickradial", "common-dropdown-icon-radialtick-yellow",
-	"128-RedButton-Exit-Highlight",
-}
-
-local APIS = {
-	"C_QuestLog.GetInfo", "C_QuestLog.GetNumQuestLogEntries", "C_QuestLog.GetLogIndexForQuestID",
-	"C_QuestLog.GetSelectedQuest", "C_QuestLog.SetSelectedQuest", "C_QuestLog.IsOnQuest", "C_QuestLog.IsComplete",
-	"C_QuestLog.ReadyForTurnIn", "C_QuestLog.GetQuestObjectives", "C_QuestLog.GetQuestTagInfo",
-	"C_QuestLog.GetQuestWatchType", "C_QuestLog.AddQuestWatch", "C_QuestLog.RemoveQuestWatch",
-	"C_QuestLog.IsPushableQuest", "C_QuestLog.SetAbandonQuest", "C_QuestLog.GetAbandonQuest",
-	"C_QuestLog.GetAbandonQuestItems", "C_QuestLog.CanAbandonQuest", "C_QuestLog.AbandonQuest",
-	"C_QuestLog.RequestLoadQuestByID", "C_QuestLog.GetMaxNumQuestsCanAccept", "C_QuestLog.GetTitleForQuestID",
-	"GetQuestLogRewardXP", "HaveQuestRewardData", "GetQuestLogQuestText", "GetNumQuestLogChoices",
-	"GetQuestLogChoiceInfo", "GetNumQuestLogRewards", "GetQuestLogRewardInfo", "GetQuestLogRewardMoney",
-	"GetQuestLogItemLink", "GetAbandonQuestItems", "QuestLogPushQuest", "QuestUtil.ShareQuest",
-	"StaticPopup_Visible", "C_Item.GetItemInfo", "Item.CreateFromItemID", "C_Texture.GetAtlasInfo",
-	"NineSliceUtil.GetLayout", "MenuUtil.CreateContextMenu", "SetOverrideBindingClick", "RegisterStateDriver",
-	"OpenWorldMap",
-	"GetPhysicalScreenSize", "GetQuestDifficultyColor", "issecretvalue",
-	"C_CurrencyInfo.GetCoinTextureString", "GetMoneyString",
-}
-
-local STRINGS = { "ABANDON_QUEST_CONFIRM", "ABANDON_QUEST_CONFIRM_WITH_ITEMS", "ACCEPT", "CANCEL", "QUEST_TAG_ATLAS",
-	"ITEM_QUALITY_COLORS" }
-
-local function lookup(path)
-	local v = _G
-	for part in path:gmatch("[^%.]+") do
-		if type(v) ~= "table" then
-			return nil
-		end
-		v = rawget(v, part)
-	end
-	return v
-end
-
 local function fmt(v)
 	return ("%.1f"):format(v)
 end
@@ -77,19 +38,24 @@ local function union(list)
 	return x0, y0, x1 - x0, y1 - y0
 end
 
--- The names in list that has(name) refuses.
-local function missingFrom(list, has)
-	local missing = {}
-	for _, name in ipairs(list) do
-		if not has(name) then
-			missing[#missing + 1] = name
+-- The names of the game's the add-on reads (App/GameNames.lua) that aren't there, and how many it reads.
+local function lacking()
+	local list, n, of, group = {}, 0, _G, ""
+	for word in ns.GameNames:gmatch("%S+") do
+		local path = word:match("^(.+):$")
+		if path then
+			of, group = _G, path .. "."
+			for part in path:gmatch("[^%.]+") do
+				of = type(of) == "table" and of[part] or nil
+			end
+		else
+			n = n + 1
+			if type(of) ~= "table" or of[word] == nil then
+				list[#list + 1] = group .. word
+			end
 		end
 	end
-	return missing
-end
-
-local function present(name)
-	return lookup(name) ~= nil
+	return list, n
 end
 
 -- The calls into other add-ons that failed (ns.CallOut), by add-on: "none" or "Questie 3, Spoken 1".
@@ -136,31 +102,13 @@ local function checkErrors(line)
 	end
 end
 
--- Atlases, APIs, global strings, fonts and the add-ons we read.
+-- What we ask of the game: its names, what is asked for by a name in a text (ns.refused), fonts; and the add-ons we read.
 local function checkClient(line, f)
-	local names = {}
-	for _, a in ipairs(ATLASES) do
-		names[#names + 1] = a
-	end
-	for _, a in ipairs(ns.RedButtonAtlases()) do
-		names[#names + 1] = a
-	end
-	local tags = rawget(_G, "QUEST_TAG_ATLAS")
-	names[#names + 1] = type(tags) == "table" and tags.COMPLETED or "QUEST_TAG_ATLAS.COMPLETED"
-	local missing = missingFrom(names, ns.HasAtlas)
-	line(#missing == 0, ("atlases %d/%d%s"):format(#names - #missing, #names,
-		#missing > 0 and (": missing " .. table.concat(missing, ", ")) or ""))
-	line(not ns.fallbackButtons, ns.fallbackButtons and "red buttons: fell back to UIPanelButtonTemplate"
-		or "red buttons: 3-slice atlases")
-
-	missing = missingFrom(APIS, present)
-	line(nil, ("APIs %d/%d present%s"):format(#APIS - #missing, #APIS,
-		#missing > 0 and (" (absent: " .. table.concat(missing, ", ") .. ")") or ""))
-	missing = missingFrom(STRINGS, present)
-	line(#missing == 0, ("global strings %d/%d%s"):format(#STRINGS - #missing, #STRINGS,
-		#missing > 0 and (": missing " .. table.concat(missing, ", ")) or ""))
-	line(nil, "abandon popup test: " .. (type(rawget(_G, "StaticPopup_Visible")) == "function"
-		and "StaticPopup_Visible" or "StaticPopup1..N scan"))
+	local lacks, n = lacking()
+	line(#lacks == 0, ("the game's names %d/%d%s"):format(n - #lacks, n,
+		#lacks > 0 and (": missing " .. table.concat(lacks, ", ")) or ""))
+	line(#ns.refused == 0, "events, art, sounds, hooks: " .. (#ns.refused == 0 and "all known to the game"
+		or "the game doesn't have " .. table.concat(ns.refused, ", ")))
 
 	local probe = f:CreateFontString(nil, "OVERLAY")
 	local friz = probe:SetFont(ns.FRIZ, 12, "")
@@ -170,10 +118,14 @@ local function checkClient(line, f)
 	probe:Hide()
 
 	local Q = ns.Questie
-	line(nil, ("Questie %s (ready %s, data from %s, contract %d), Spoken %s; failed calls %s"):format(
+	line(nil, ("Questie %s (ready %s, data from %s, contract %d, reward items %s), Spoken %s; failed calls %s"):format(
 		tostring(Q.Source() ~= nil), tostring(Q.Ready()),
-		Q.Source() == "public" and "QuestieDB's API" or tostring(Q.Source() or "nothing"), Q.CONTRACT,
+		Q.Source() == "public" and "QuestieDB's API" or tostring(Q.Source() or "nothing"), Q.CONTRACT, Q.ItemsState() or "not asked for",
 		tostring(rawget(_G, "Spoken") ~= nil or rawget(_G, "VoiceOver") ~= nil), outsideFails()))
+	if Q.refusal then
+		line(false, "QuestieDB: " .. Q.refusal)
+	end
+	line(nil, ("map: %s, showing %s"):format(ns.MapDock.Stands(), tostring(ns.MapDock.Showing() or "none of ours")))
 end
 
 local NINE_TOP = { "TopLeftCorner", "TopEdge", "TopRightCorner" }
@@ -263,10 +215,10 @@ local function checkSections(line)
 	check("list header", F.listHead, { x = L.listHead.x, y = H.y, w = L.listHead.w, h = H.cap + H.line })
 	check("cog", F.cog, { x = L.cog.x, y = L.cog.y, w = L.cog.w, h = L.cog.h })
 	if F.xpf then
-		local P = L.xpf.fill
-		check("xp channel", F.xpf.channel, { x = P.x - L.xpf.tuck, y = P.y, w = P.bw + 2 * L.xpf.tuck, h = P.f })
+		local P = L.foot
+		check("xp channel", F.xpf.channel, { x = P.x - L.xpf.tuck, y = P.y, w = P.w + 2 * L.xpf.tuck, h = P.h })
 	end
-	check("abandon", F.abandon, { x = L.buttons.abandon.x, y = L.buttons.y, w = L.buttons.abandon.w, h = L.buttons.h })
+	check("abandon", F.abandon, L.buttons.abandon)
 	check("button strip", F.pageStrip, L.strip)
 	check("footer", F.footer, L.foot)
 	if ns.DrawerIsOpen() then
@@ -292,13 +244,13 @@ local function checkPixels(line, f, winW)
 	local wpx, hpx = f:GetWidth() * es * px1, f:GetHeight() * es * px1
 	line(nil, ("screen %d x %d px, UIParent %s x %s units, p = %.4f px per unit"):format(pw, ph,
 		fmt(UIParent:GetWidth()), fmt(uh), p))
-	local q = p * ns.Scale() / 100 -- pixels per layout unit at the Scale setting (p at 100 %): a window drawn at
+	local q = p * ns.Setting("scale") / 100 -- pixels per layout unit at the Scale setting (p at 100 %): a window drawn at
 	-- another scale than its setting fails
 	line(math.abs(wpx - winW * q) < p and math.abs(hpx - L.win.h * q) < p,
 		("window in pixels: origin (%.1f, %.1f), size %.1f x %.1f (expected %.1f x %.1f)"):format(x0, y0, wpx, hpx,
 			winW * q, L.win.h * q))
 	line(nil, ("anchors in pixels: list left %.1f, list top %.1f, page right %.1f, buttons %.1f-%.1f"):format(
-		x0 + L.sec.xl * q, y0 + 66 * q, x0 + L.sec.xr * q, y0 + (L.sec.bot - 2) * q, y0 + (L.sec.b0 + 0.4) * q))
+		x0 + L.list.x * q, y0 + L.list.y * q, x0 + (L.page.x + L.page.w) * q, y0 + L.strip.y * q, y0 + (L.strip.y + L.strip.h) * q))
 	line(nil, "now take the screenshot without moving the window")
 end
 
@@ -351,5 +303,5 @@ function ns.Check(questID)
 		plain[i] = (l:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
 	end
 	plain[#plain + 1] = summary
-	ns.SaveChecks({ quest = questID, time = date and date("%Y-%m-%d %H:%M:%S") or nil, lines = plain })
+	ns.SaveChecks({ quest = questID, time = date("%Y-%m-%d %H:%M:%S"), lines = plain })
 end

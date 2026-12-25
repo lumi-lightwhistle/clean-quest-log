@@ -25,7 +25,6 @@ T.test("window shown: boxes, absolute size and snapshot", function()
 	T.ok(text:find("size 1954.9 x 1013.9", 1, true), text)
 	T.ok(text:find("close box (1017.1, 6.7) 16.7 x 16.7", 1, true), text)
 	T.ok(text:find("snapshot quests 37", 1, true), text)
-	T.ok(text:find("abandon popup test: StaticPopup_Visible", 1, true), text)
 end)
 
 T.test("at another Scale the window's pixels are checked at that scale: 120% is 1.2 times the size, and passes",
@@ -41,6 +40,10 @@ T.test("at another Scale the window's pixels are checked at that scale: 120% is 
 		T.near(tonumber(eh), tonumber(h), 0.1)
 		T.eq(fails, 0, text)
 	end)
+-- p from the screen width
+T.catches("local p = ph / uh", "local p = pw / uh")
+-- the window's pixels checked against 100 % at any Scale
+T.catches('p * ns.Setting("scale") / 100', "p")
 
 T.test("a window drawn at another scale than its Scale setting fails the pixel line (100% set, 120% drawn)", function()
 	T.MockLog()
@@ -54,6 +57,8 @@ T.test("a window drawn at another scale than its Scale setting fails the pixel l
 		"a window at the wrong scale is caught: " .. tostring(text:match("[^\n]*window in pixels[^\n]*")))
 	T.eq(fails, 1, text)
 end)
+-- the pixels expected from the window's own scale (a wrong scale passes)
+T.catches('p * ns.Setting("scale") / 100', "p * f:GetScale() * L.k")
 
 T.test("the bar's channel fills the footer's section; no theme line; the chain's line while shut", function()
 	local text, fails = run(nil, true)
@@ -79,6 +84,18 @@ T.test("chain open: the window, close box, title, cog, the drawer over the map, 
 	end
 end)
 
+T.test("the docked map in words, and the map it shows", function()
+	local w = T.FakeMap()
+	WOW.playerMap = 1453
+	local text, _, ns = run(nil, true)
+	T.ok(text:find("map: opening, showing none of ours", 1, true), text)
+	w.deliver()
+	text = table.concat(ns.CheckLines(), "\n")
+	T.ok(text:find("map: docked, showing 1453", 1, true), text)
+	WOW.playerMap = nil
+end)
+T.catches("local out = { D.at.is }", "local out = {}")
+
 T.test("with a quest ID: the membership report", function()
 	local text = run(6184, true)
 	T.ok(text:find("quest 6184: found by snapshot true, IsOnQuest true", 1, true), text)
@@ -102,10 +119,35 @@ T.test("the slash command prints it", function()
 	T.eq(T.ns.frame:IsShown(), false, "/cql toggles")
 end)
 
-T.test("a missing atlas and a missing global string fail", function()
+T.test("what the game doesn't have fails, by name: what the code reads (App/GameNames.lua), what it asks for by a text", function()
+	T.ExpectErrors()
 	WOW.missingAtlas["spellbook-page-right-c60"] = true
-	ABANDON_QUEST_CONFIRM_WITH_ITEMS = nil
-	local text, fails = run(nil, false)
-	T.eq(fails, 2, text)
-	T.ok(text:find("missing spellbook-page-right-c60", 1, true), text)
+	SOUNDKIT.IG_QUEST_LOG_OPEN = nil
+	QuestLogPopupDetailFrame, OpenWorldMap = CreateFrame("Frame"), nil -- (hooked where the game has the popup)
+	QuestLogPopupDetailFrame:Hide()
+	local text, fails, ns = run(nil, true)
+	local n = tonumber(text:match("|r the game's names (%d+)/%1\n"))
+	T.ok(n and n > 100, "all there: " .. text)
+	T.ok(text:find("events, art, sounds, hooks: the game doesn't have ", 1, true), text)
+	for _, name in ipairs({ "spellbook-page-right-c60", "IG_QUEST_LOG_OPEN", "OpenWorldMap" }) do
+		T.ok(text:find(name, 1, true), name .. ": " .. text)
+	end
+	T.eq(fails, 1)
+	local known = #ns.refused
+	ns.Hide()
+	ns.Show()
+	T.eq(#ns.refused, known, "said once, however often it is asked for")
+	ABANDON_QUEST_CONFIRM_WITH_ITEMS, C_Reputation, Enum.GameRule.WorldMapDisabled, GameTooltip.SetItemByID = nil, nil, nil, nil
+	local out
+	out, fails = ns.CheckLines()
+	text = table.concat(out, "\n")
+	T.ok(text:find(("the game's names %d/%d: missing ABANDON_QUEST_CONFIRM_WITH_ITEMS, C_Reputation.GetFactionDataByID, "
+		.. "Enum.GameRule.WorldMapDisabled, GameTooltip.SetItemByID\n"):format(n - 4, n), 1, true), text)
+	T.eq(fails, 2)
 end)
+-- a function gone from one of the game's tables passes
+T.catches(" or of[word] == nil then", " then")
+-- a sound the game no longer has dropped without a word
+T.catches("SOUNDKIT[name] or ns.Refused(name)", "SOUNDKIT[name]")
+-- a hook on a function that is gone dropped without a word
+T.catches("if not pcall(hooksecurefunc, of or _G, name, fn) then\n\t\tns.Refused(name)", "if not pcall(hooksecurefunc, of or _G, name, fn) then")

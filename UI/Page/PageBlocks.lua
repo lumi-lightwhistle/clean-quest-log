@@ -40,14 +40,14 @@ end
 ----------------------------------------
 -- The blocks, in the page's order
 ----------------------------------------
--- The first paragraph takes the drop cap (ctx.capFree); `fs` is its own string, hidden then.
+-- The first paragraph takes the drop cap (ctx.capFree); `fs` is its own string, not used then.
 function K.FirstPara(ctx, fs, top, text)
 	local W, x0 = ctx.W, ctx.x0
 	if ctx.capFree then
 		ctx.capFree = false
 		local h = K.PlaceDropCap(P.body, x0, top, W, text)
 		if h then
-			fs:Hide()
+			fs:Hide() -- (a pool's: K.Next counted it)
 			return h
 		end
 	end
@@ -63,7 +63,7 @@ local function title(ctx, top)
 		tw = W - L.play.size - L.play.gap
 		play:ClearAllPoints()
 		play:SetPoint("TOPLEFT", content, "TOPLEFT", U(x0 + tw + L.play.gap), -U(top + L.play.top))
-		play:Show()
+		K.Show(play)
 	end
 	return max(K.PlacePara(B.title, P.title, x0, top, tw, q.title or ""), play and (L.play.top + L.play.size) or 0)
 end
@@ -86,7 +86,7 @@ local function say(fs, content, text, x, right, mid) -- one line from x, cut at 
 	local w = math.min(fs:GetStringWidth(), U(right - x))
 	fs:SetWidth(w)
 	fs:SetPoint("LEFT", content, "TOPLEFT", U(x), -U(mid))
-	fs:Show()
+	K.Show(fs)
 	return x + w / L.k
 end
 
@@ -120,7 +120,7 @@ local function levelLine(ctx, top, l)
 		else
 			ns.Place(B.levelIcon, content, x, mid - I.h / 2, I.w, I.h)
 		end
-		B.levelIcon:Show()
+		K.Show(B.levelIcon)
 		x = say(B.levelKind, content, l.kind, x + I.w + V.iconGap, stop, mid)
 	end
 	if state then
@@ -132,10 +132,10 @@ local function levelLine(ctx, top, l)
 end
 
 function K.BuildLevel(B, content)
-	B.level = ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false)
-	B.levelKind = ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false)
-	B.levelState = ns.Text(content, L.type.body, C.stepDone, nil, "OVERLAY", false)
-	B.levelIcon = content:CreateTexture(nil, "ARTWORK")
+	B.level = K.Fixed(ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false))
+	B.levelKind = K.Fixed(ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false))
+	B.levelState = K.Fixed(ns.Text(content, L.type.body, C.stepDone, nil, "OVERLAY", false))
+	B.levelIcon = K.Fixed(content:CreateTexture(nil, "ARTWORK"))
 end
 
 function K.AddLevelLine(ctx, l)
@@ -180,7 +180,7 @@ local function heading(ctx, top, text, count)
 		local c = ctx.B.headCount
 		c:SetText(count)
 		c:SetPoint("RIGHT", ctx.content, "TOPLEFT", U(right), -U(mid))
-		c:Show()
+		K.Show(c)
 		right = right - c:GetStringWidth() / L.k - L.level.run.gap
 	end
 	K.PlaceRun(ctx, K.Next(ctx, "headRules").line, ctx.x0 + fs:GetStringWidth() / L.k, mid, right)

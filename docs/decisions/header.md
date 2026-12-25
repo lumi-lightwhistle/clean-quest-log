@@ -39,9 +39,8 @@ heading. What stands: the glass leads the header on its centre line; the box is 
 
 ## The list's rows, the breadcrumbs and the header's edges (14 Dec 2026)
 - The header is not "flush with the top" nor "on the right hand side ... make sure that our inner contents are flush
-  with the frame on all sides". Map mode now lifts the headers' row 2.6 (`L.mm.lift`) so it meets the frame's top bar,
-  and the window ends 6.1 past the panes as it starts 6.1 before them (`L.SetWidths`' trim: the mock's 1.7 kept for
-  C2's seam, which Map mode has none of): 1046.6 wide, the panel still 330.
+  with the frame on all sides". The headers' row now sits 2.6 higher, on the frame's top bar,
+  and the window ends 6.1 past the panes as it starts 6.1 before them: 1046.6 wide, the panel still 330.
 
 ## The header bar, round 2 (14 Dec 2026)
 Relayed from the main session (the user's words, as given): "make the chevron buttons more compact if at all
@@ -52,14 +51,14 @@ it and shares its right edge"; the title bar's buttons "cog, lock, maximize, X. 
   bar 26.25 high, every crumb 12.5 % narrower, both still inside the band (restored to 1 when the map leaves).
 - The fold button's tip says what a click does now, again when it changes under the mouse. In Map mode (map left) its
   right edge is the close box's, 2.4 past the header's end; mirrored, it keeps its place there.
-- The title bar runs cog, lock, maximise, close, 2.67 apart (L.SetMapLayout).
+- The title bar runs cog, lock, maximise, close, 2.67 apart.
 
 ## Level headers across the seam (15 Dec 2026)
 Relayed from the main session: the band over the map (crumbs, filter button) and the list's header (glass, All |
 Ready, fold button) are different heights, their feet not level across C1. "Make the two bands exactly the same
 height ... pixel for pixel"; shrinking the left, growing the right or meeting in the middle were all fine, "pick
 whichever looks best", the contents centred in each.
-- Of three heights shown in game, the middle one (then round 2): `L.mm.head`, `L.SetHeadHeight`; the measures: the archive, same heading.
+- Of three heights shown in game, the middle one (then round 2); the measures: the archive, same heading.
 - Side effect: the panel is 15.3 shorter, so a pinned rewards block of three items stays the compact strip even with the
   grip at the top (the full block needs 178 of 344 at most half); Swap's page view still shows it in full.
 - Round 2 (the user, same day): "just ... the inner bit ... We don't have this like outer bezel bit at all ... flush with
@@ -71,7 +70,7 @@ whichever looks best", the contents centred in each.
   between the two headers": the gold seam now starts under the headers' row; over it, the header's fill and foot line
   with a grey groove (dark 1.11 + pale lip 0.56, fading at both ends; `L.mm.join`, C.headGroove / headLip).
 - Round 3 (the user, same day; the crumbs' part is in the archive): the Ready tab has no icon; the title bar's four buttons
-  sit `L.mm.max.shift` (5.2) further left, so the fold button under the close box clears the frame's rail; All | Ready by
+  sit 5.2 further left, so the fold button under the close box clears the frame's rail; All | Ready by
   the fold button, centred in the band (the user's pick: "Keep A + T1").
 - Same day (the user): "the core button to be vertically centered aligned ... If we have the red X on that button ...
   Just allow that to overlay our the top": the map's filter button is centred in the band's fill (`crumb.filter.y`
@@ -88,7 +87,7 @@ quest, etc." Before, a quest's page or a shut log kept it.
   quest's page in the list's place, Back. The quest is picked first and, with the motion on, the search goes as the
   motion ends: rows and header fade as they stood, no row changes under the click.
 - Up / Down picks the next match, then the search shuts as by its X.
-- Kept: All / Ready, folded zones, zone first, the two-step Esc; the search under a hidden UI (Alt+Z) and through a row
+- Kept: All / Ready, folded zones, zone first, the two-step Esc; the search through a row
   menu's Track, Share and Abandon (no quest opened). OpenQuest always unfolds its quest's zone.
 
 ## The header in the hand of its two newest buttons (round 60, 23 Dec 2026)

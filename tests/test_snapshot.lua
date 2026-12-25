@@ -11,7 +11,6 @@ T.test("the mock's log: zones in order, counts, ready and ready XP", function()
 	T.eq(M.count, #D.quests)
 	T.eq(M.count, 37)
 	T.eq(M.max, 40)
-	T.eq(M.gameCount, 37)
 	T.same(M.zones, D.zones)
 	local ready, xp = 0, 0
 	for _, q in ipairs(D.quests) do
@@ -33,6 +32,8 @@ T.test("the mock's log: zones in order, counts, ready and ready XP", function()
 	T.eq(M.byZone["Azshara"][1].id, first, "log order inside a zone")
 	T.eq(M.player.level, 56)
 end)
+-- ready XP not summed
+T.catches("readyXP + (q.xp or 0)", "readyXP")
 
 T.test("tags, elite and goal names", function()
 	WOW.SetLog({ { name = "Zone",

@@ -21,20 +21,10 @@ local ART = {
 ----------------------------------------
 -- Focus (the game's super-track)
 ----------------------------------------
-local function superTrack()
-	local ST = rawget(_G, "C_SuperTrack")
-	return type(ST) == "table" and ST or nil
-end
-
--- The quest the game super-tracks, read now: C_SuperTrack's, else the old global form; nil for none or an error. The
--- one read of it (CO4): the list keeps it below; the map's marks read it each tick (UI/Frame/MapMarks.lua).
+-- The quest the game super-tracks, read now; nil for none or an error. The one read of it (CO4): the list keeps it below; the map's
+-- marks read it each tick (UI/Map/MapMarks.lua).
 function ns.SuperTracked()
-	local ST = superTrack()
-	local get = ST and ST.GetSuperTrackedQuestID or rawget(_G, "GetSuperTrackedQuestID")
-	if type(get) ~= "function" then
-		return nil
-	end
-	local ok, id = pcall(get)
+	local ok, id = pcall(C_SuperTrack.GetSuperTrackedQuestID)
 	return ok and type(id) == "number" and id > 0 and id or nil
 end
 
@@ -50,45 +40,24 @@ ns.FocusedQuest = focused
 
 -- Focuses the quest, or (nil) stops focusing: the row menu's Focus / Stop focusing, which track nothing (as Blizzard's).
 function ns.SetFocus(id)
-	local ST = superTrack()
-	if not (ST and ST.SetSuperTrackedQuestID) then
-		return false
-	end
-	ST.SetSuperTrackedQuestID(id or 0)
+	C_SuperTrack.SetSuperTrackedQuestID(id or 0)
 	known = false -- read again: the event may come a frame later
-	return true
-end
-
-local function sound(on)
-	if not ns.SoundFocus() then -- Settings > General > "Clicks and page turns"
-		return
-	end
-	local S = rawget(_G, "SOUNDKIT")
-	local id = S and (on and S.IG_MAINMENU_OPTION_CHECKBOX_ON or S.IG_MAINMENU_OPTION_CHECKBOX_OFF)
-	if id then
-		pcall(PlaySound, id)
-	end
 end
 
 -- The quest icon's click, as the game's (POIButton.lua OnClick): on the focused quest it stops focusing; else a
 -- shift-click on a tracked quest untracks it, and the quest is tracked if it isn't (at the watch
 -- limit the game's red line says so and it is focused untracked, as Blizzard's is) and focused.
 function ns.FocusClick(id)
-	local ST = superTrack()
-	if not (id and ST) then
+	if not id then
 		return
 	end
 	if focused() == id then
-		sound(false)
-		if ST.ClearAllSuperTracked then
-			ST.ClearAllSuperTracked()
-			known = false
-		else
-			ns.SetFocus(nil)
-		end
+		ns.TickSound(false)
+		C_SuperTrack.ClearAllSuperTracked()
+		known = false
 		return
 	end
-	sound(true)
+	ns.TickSound(true)
 	if ns.IsTracked(id) then
 		if IsShiftKeyDown() then
 			ns.ToggleTrack(id)
@@ -102,16 +71,14 @@ end
 
 -- The tick box's click and the row's shift-click: track or untrack, with the game's checkbox sound.
 function ns.TrackClick(id)
-	sound(not ns.IsTracked(id))
+	ns.TickSound(not ns.IsTracked(id))
 	return ns.ToggleTrack(id)
 end
 
 -- A change of focus anywhere (the tracker, the map, the arrow) lights the list's icon.
 ns.On("SUPER_TRACKING_CHANGED", function()
 	known = false
-	if ns.Snapshot.Shown() then
-		ns.RenderList()
-	end
+	ns.Redraw({ list = true })
 end)
 
 ----------------------------------------
@@ -149,7 +116,7 @@ local function enter(btn)
 		local isF, tr = focused() == q.id, ns.IsTracked(q.id)
 		local r, g, b = ns.QuestTitleRGB(q)
 		tip(btn, {
-			{ ns.Logic.RowTitle(q, rawget(_G, "COMPLETE")), r, g, b },
+			{ ns.Logic.RowTitle(q, COMPLETE), r, g, b },
 			{ isF and "Focused" or tr and "Tracked" or "Not tracked", 1, 0.82, 0 },
 			{ isF and "Click: Stop focusing" or "Click: Focus" .. (tr and "" or " (and track)"), 0.65, 0.65, 0.65 },
 			{ "Shift-click: " .. (tr and "Untrack" or "Track"), 0.65, 0.65, 0.65 },
@@ -201,7 +168,7 @@ end
 
 local function art(parent, layer, sub, name, size)
 	local t = parent:CreateTexture(nil, layer, nil, sub)
-	t:SetAtlas(name)
+	ns.Atlas(t, name)
 	t.atlas = name
 	t:SetSize(U(size), U(size))
 	return t
@@ -210,7 +177,7 @@ end
 -- A texture's atlas, set only when it changes.
 local function setAtlas(t, name)
 	if t.atlas ~= name then
-		t:SetAtlas(name)
+		ns.Atlas(t, name)
 		t.atlas = name
 	end
 end

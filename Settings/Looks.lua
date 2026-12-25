@@ -58,6 +58,8 @@ local function wait(o)
 	ns.db.lookDraft = not same and (o or {}) or nil
 end
 
+local worn -- the picks on the log, or on their way there
+
 ----------------------------------------
 -- Loading (ns.LoadSettings, before anything is built)
 ----------------------------------------
@@ -74,8 +76,10 @@ function ns.LoadLook(db)
 		db.lookDraft = nil
 	end
 	-- an error in a colour never stops the login: the window in its own colours, the picks still saved
-	if not ns.Try("look", ns.WearLook, ns.LookWorn()) then
-		ns.WearLook(Logic.LookPicks(Logic.LOOK_DEFAULT))
+	worn = ns.LookWorn()
+	if not ns.Try("look", ns.WearLook, worn) then
+		worn = Logic.LookPicks(Logic.LOOK_DEFAULT)
+		ns.WearLook(worn)
 	end
 end
 
@@ -94,9 +98,14 @@ end
 ----------------------------------------
 -- Trying and picking
 ----------------------------------------
--- One look goes over into the next while the settings are open (UI/Frame/Blend.lua).
-local function wear()
-	ns.SoftenLook(tried and Logic.LookPicks(tried[1], tried[2]) or ns.LookWorn())
+-- One look goes over into the next while the settings are open (UI/Frame/Blend.lua); the one on the log already, or on its way there (a
+-- theme pointed at, then clicked), is left alone, but for `anew`.
+local function wear(anew)
+	local new = tried and Logic.LookPicks(tried[1], tried[2]) or ns.LookWorn()
+	if anew or not (worn and Logic.SameLook(worn, new)) then
+		worn = new
+		ns.SoftenLook(new)
+	end
 end
 
 -- The log in look `key` (nil: the saved one), with `v` for one of its parts, or of the player's own colours (nil: the look's), if
@@ -105,15 +114,10 @@ function ns.TryLook(key, part, v)
 	if not ns.db or not (key or part or tried) then
 		return
 	end
-	local was = tried
 	tried = nil
 	if key or part then
 		key = key or ns.Look()
-		local t = Logic.LookWith(tweaks(key), part, v)
-		tried = { key, t }
-		if was and was[1] == key and Logic.SameLook(Logic.LookPicks(key, was[2]), Logic.LookPicks(key, t)) then
-			return
-		end
+		tried = { key, Logic.LookWith(tweaks(key), part, v) }
 	end
 	wear()
 end
@@ -211,8 +215,11 @@ function ns.PutLook(was)
 	wear()
 end
 
--- Reset to defaults (ns.ResetSettings, which then draws the window).
+-- Reset to defaults (ns.ResetSettings).
 function ns.ResetLook()
-	ns.db.look, ns.db.lookTweaks, ns.db.lookDraft, tried = nil, nil, nil, nil
-	ns.SoftenLook(ns.LookWorn(), true)
+	local db = ns.db
+	if db.look or db.lookTweaks or db.lookDraft or tried then
+		db.look, db.lookTweaks, db.lookDraft, tried = nil, nil, nil, nil
+		wear(true)
+	end
 end

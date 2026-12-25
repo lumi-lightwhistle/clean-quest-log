@@ -1,5 +1,5 @@
-"""Where is NAME: where the add-on defines it, the lines that use it, the suites that mention it and the map that lists
-its file. Read only; quicker than a search because it reads only the .toc's Lua files and tests/, and groups the hits.
+"""Where is NAME: where the add-on defines it, the lines that use it and the suites that mention it. Read only; quicker
+than a search because it reads only the .toc's Lua files and tests/, and groups the hits.
 
 Usage: python tools/where.py NAME [NAME ...]     e.g. ns.RenderPage, Logic.Stack, F.xpf, K.FillRow, fillRow
        python tools/where.py --self-test         the lookups below on stand-in files
@@ -92,13 +92,6 @@ def ns_name(name, srcs, use, define):
     return ".".join([tables.pop()] + parts[1:]) if len(tables) == 1 else None
 
 
-def maps_for(rel):
-    for path in sorted((ROOT / "docs" / "map").glob("*.md")):
-        if f"\n## {rel} (" in path.read_text(encoding="utf-8"):
-            return path.relative_to(ROOT).as_posix()
-    return None
-
-
 def where(name, srcs=None):
     srcs = srcs if srcs is not None else sources()
     found = scan(name, srcs, True)
@@ -150,10 +143,6 @@ def report(defs, uses, suites, named):
             print(f"           {rel}: " + ", ".join(map(str, lines)))
     if suites:
         print("  suites   " + ", ".join(f"{s} ({n})" for s, n in sorted(suites.items())))
-    for rel in dict.fromkeys(r for r, _ in defs):
-        found = maps_for(rel)
-        if found:
-            print(f"  map      {found}")
     return bool(defs)
 
 
@@ -162,7 +151,7 @@ FILES = {
     "A.lua": "local Logic = ns.Logic\nfunction Logic.RightText(q)\nend\nfunction Logic.Stack(b)\nend\n"
              "function ns.Stack(f)\nend\n",
     "B.lua": "local MC = {}\nns.MapIcons = MC\nfunction MC.Pick(c)\nend\n"
-             "ns.NUMS = { gap = { redraw = \"ApplyListGap\" } }\nfunction ns.ApplyListGap()\nend\n"
+             "ns.SETTINGS = { gap = { redraw = \"ApplyListGap\" } }\nfunction ns.ApplyListGap()\nend\n"
              "local MD = {}\nns.MapDim = MD\nfunction MD.Sync(id)\nend\n",
     "C.lua": "ns.MapIcons.Pick(kind)\nlocal S = {}\nfunction S.Sync()\nend\nS.Sync()\n",
     "tests/test_list.lua": "local L = ns.Logic\nT.eq(L.RightText({}), \"\")\n",

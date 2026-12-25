@@ -2,7 +2,7 @@
 -- the user's picks, 17 Dec 2026, docs/decisions/chain.md): the Auto-open chains tick box at the row's right end, and
 -- the first-time help tip under the hint's mouse ("Right-click the quest page to close it.", once per account: its x
 -- or a right-click on the quest's side puts it away for good; Back alone doesn't, so it shows again on the next page).
--- Both are the Back button's children, so they show and hide with it. The switch itself: UI/Frame/MapChain.lua.
+-- Both are the Back button's children, so they show and hide with it. The switch itself: UI/Drawer/Pane/MapChain.lua.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -19,18 +19,19 @@ local WHITE = { 1, 1, 1 }
 ----------------------------------------
 -- Checked while the switch is on; the label gold while on, white under the pointer, else the header's label colour.
 local function look(a)
-	local on = ns.AutoChain()
+	local on = ns.Setting("autoChain")
 	local key = (on and "on" or "off") .. (a.hot and "+" or "")
 	if a.key == key then
 		return
 	end
-	a.key = key
+	a.key = nil
 	a.check:SetShown(on)
 	a.checkShade:SetShown(on)
 	a.box.glow:SetShown(a.hot or false)
 	a.box.hot:SetShown(a.hot or false)
 	local c = a.hot and WHITE or (on and C.gold or C.headLabel)
 	a.label:SetTextColor(c[1], c[2], c[3])
+	a.key = key
 end
 
 local function autoTip(self)
@@ -54,13 +55,9 @@ local function buildAuto(b)
 	a.label:SetText("Auto-open chains")
 	a.label:SetPoint("LEFT", a.box, "RIGHT", U(L.mm.swap.auto.gap), -U(L.mm.swap.drop))
 	a:SetScript("OnClick", function()
-		local on = not ns.AutoChain()
-		local S = rawget(_G, "SOUNDKIT")
-		local id = S and (on and S.IG_MAINMENU_OPTION_CHECKBOX_ON or S.IG_MAINMENU_OPTION_CHECKBOX_OFF)
-		if id then
-			pcall(PlaySound, id)
-		end
-		ns.SetAutoChain(on)
+		local on = not ns.Setting("autoChain")
+		ns.TickSound(on)
+		ns.KeepSettings({ autoChain = on })
 	end)
 	a:SetScript("OnEnter", function(self)
 		self.hot = true
@@ -112,10 +109,7 @@ local function buildClose(tip)
 	x:SetNormalTexture(up)
 	x:SetPushedTexture(down)
 	x:SetScript("OnClick", function()
-		local S = rawget(_G, "SOUNDKIT")
-		if S and S.IG_MAINMENU_OPTION_CHECKBOX_ON then
-			pcall(PlaySound, S.IG_MAINMENU_OPTION_CHECKBOX_ON)
-		end
+		ns.TickSound(true)
 		ns.LearnRightBack()
 	end)
 	tip.close = x

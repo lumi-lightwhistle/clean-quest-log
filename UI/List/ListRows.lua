@@ -59,9 +59,9 @@ local function titleRGB(row, q, v)
 	row.level:SetTextColor(lit(level[1]), lit(level[2]), lit(level[3]), level[4])
 end
 
--- A zone's name: gold for yours (UI/List/ListHere.lua; ns.ZoneHigh), white under the pointer (`v` of its light, 0 to 1; true: all).
+-- A zone's name: gold for yours (UI/List/ListHere.lua; the setting zoneHigh), white under the pointer (`v` of its light, 0 to 1; true: all).
 local function zoneRGB(row, r, v)
-	local c = Logic.Between(r.here and ns.ZoneHigh() and C.hereName or C.zone, C.white, v == true and 1 or v or 0)
+	local c = Logic.Between(r.here and ns.Setting("zoneHigh") and C.hereName or C.zone, C.white, v == true and 1 or v or 0)
 	row.name:SetTextColor(c[1], c[2], c[3])
 end
 
@@ -70,7 +70,7 @@ local function makeRow(area)
 	row:SetHeight(U(L.row.h))
 	row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	K.MakeLights(row) -- RowArt.lua
-	local F1, F2 = ns.Type.body, ns.Type.small -- until K.SizeRow: a heading in a picture or the sort panel keeps them
+	local F1, F2 = ns.Type.body, ns.Type.small -- until K.DressRow: a heading in the sort panel keeps them (row.fixed)
 	row.name = ns.Text(row, F1, C.zone)
 	row.name:SetPoint("LEFT", row, "LEFT", U(L.zone.x), 0)
 	row.count = ns.Text(row, F2, C.count)
@@ -86,7 +86,7 @@ local function makeRow(area)
 	row.chain:SetSize(U(Q.chain), U(Q.chain))
 	row.title = ns.Text(row, F1)
 	row.level = ns.Text(row, F1)
-	row.level:SetPoint("LEFT", row, "LEFT", U(Q.level.x), 0) -- a press sinks it, and the title with it (RowInput.lua)
+	K.PlaceLevel(row)
 	row.title:SetPoint("LEFT", row.level, "RIGHT", U(Q.level.gap), 0)
 	row.tag = ns.Text(row, F1)
 	row.tag:SetPoint("LEFT", row.title, "RIGHT", 0, 0)
@@ -109,8 +109,33 @@ local function makeRow(area)
 	return row
 end
 
--- The row's words in the sizes picked (Core/Layout/ListSize.lua), its icon and level as far in; filled afresh after.
-function K.SizeRow(row)
+-- What a row is sized by.
+local function sizes()
+	local Z, Q = L.zone, L.quest
+	return table.concat({ Z.font, Z.countFont, Z.simple and 1 or 0, L.row.font, Q.level.x, Q.padL, L.k }, "/")
+end
+
+local painted = 0 -- the times the rows' words had their first colours again (ns.PaintAll)
+ns.Paint(function()
+	painted = painted + 1
+end)
+
+-- How the list looks now: those sizes, a pixel of the screen (its lines, and words as wide as the game draws them at the
+-- window's scale: at another's width a whole name is cut) and the theme's colours. A row last filled in another look is dressed
+-- anew (K.FillRow), so no part of one has to know what else can change it.
+function K.NoteLook()
+	K.look = sizes() .. "/" .. ns.Pixel() .. "/" .. painted
+end
+
+-- A quest row's level, and the title after it: a press sinks them a unit right and down (Blizzard's pushed title; RowInput.lua).
+function K.PlaceLevel(row)
+	local d = row.sunk and L.mm.swapMotion.sink or 0
+	row.level:SetPoint("LEFT", row, "LEFT", U(L.quest.level.x + d), -U(d))
+end
+
+-- The row's words in the sizes picked (Core/Layout/ListSize.lua), its icon and level as far in; all it remembers of what it shows is let
+-- go here, and nowhere else: the fill after it does every part.
+function K.DressRow(row)
 	local Z, font = L.zone, L.row.font
 	ns.SetFontSize(row.name, Z.font)
 	ns.SetFontSize(row.count, Z.simple and Z.font or Z.countFont)
@@ -118,20 +143,14 @@ function K.SizeRow(row)
 	for _, key in ipairs({ "title", "level", "tag", "none" }) do
 		ns.SetFontSize(row[key], font)
 	end
-	row.level:SetPoint("LEFT", row, "LEFT", U(L.quest.level.x), 0)
+	K.PlaceLevel(row)
 	if row.poi then
 		row.poi:SetPoint("LEFT", row, "LEFT", U(L.quest.padL), 0)
 	end
 	if row.hereTag then
 		row.hereTag.zone = nil -- measured again (HereArt.lua)
 	end
-	row.memo, row.h, row.sized = nil, nil, K.Sizes()
-end
-
--- What K.SizeRow sizes a row by.
-function K.Sizes()
-	local Z, Q = L.zone, L.quest
-	return table.concat({ Z.font, Z.countFont, Z.simple and 1 or 0, L.row.font, Q.level.x, Q.padL, L.k }, "/")
+	row.memo, row.h, row.sized, row.look = nil, nil, sizes(), K.look
 end
 
 -- A quest row's own parts (chain, tag, quest icon and tick box, type icons, band) are set by K.FillQuest,
@@ -170,7 +189,7 @@ end
 
 -- The level, the title and its tag, in the quest's colours; returns name, tag.
 local function fillTitle(row, q)
-	local level, name, tag = Logic.RowTitleParts(q, rawget(_G, "COMPLETE"))
+	local level, name, tag = Logic.RowTitleParts(q, COMPLETE)
 	row.level:SetText(level)
 	row.title:SetText(name)
 	row.tag:SetText(tag)
@@ -281,10 +300,9 @@ local function memoSame(row, keys, ...)
 end
 K.MemoSame = memoSame
 
--- The record, the selection, the focus, the settings, the width, the window's own scale and the one picked (words are as wide as
--- the game draws them at that scale: at another's width a whole name is cut), the party pill's count and names, and whether it
--- is on your zone's card.
-local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "k", "scale", "isF", "party", "mine" }
+-- The record, the selection, whether it is of a chain, the width, the focus, the party pill's count and names, and whether it is on
+-- your zone's card.
+local QUEST_MEMO = { "q", "isSel", "chain", "rowW", "isF", "party", "mine" }
 
 -- One quest row: the quest icon, the level ("[59D]"), the title (cut with "..."; a ready quest's
 -- " (Complete)" after it, always whole) and the chain icon after them, then from the right: the tick box, the party pill, the
@@ -297,7 +315,7 @@ local function fillQuest(row, q, rowW, mine)
 	local pt = ns.Party.ListEntry(q.id)
 	K.DimRow(row, q)
 	mine = mine or K.OpenDrawn(q.zone) -- on an opened zone's drawing (OpenZone.lua) as on your card
-	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, L.k, ns.Scale(), isF, pt and pt.key or false, mine) then
+	if memoSame(row, QUEST_MEMO, q, isSel, chainOn, rowW, isF, pt and pt.key or false, mine) then
 		return
 	end
 	row.mine = mine
@@ -316,7 +334,8 @@ local ZONE_MEMO = { "zone", "open", "count", "w", "here" }
 -- Your zone's heading (r.here, round 41: UI/List/ListHere.lua) has its name gold; with no quests (r.empty) no count.
 local function fillZone(row, r)
 	K.DimRow(row, nil)
-	if memoSame(row, ZONE_MEMO, r.zone, r.open, r.count or -1, row.w or 0, r.here or false) then -- row.w: its width in units (ns.DrawRows)
+	local here = r.here and (ns.Setting("zoneHigh") and "high" or true) or false
+	if memoSame(row, ZONE_MEMO, r.zone, r.open, r.count or -1, row.w or 0, here) then -- row.w: its width in units (ns.DrawRows)
 		return
 	end
 	K.FillFold(row, r)
@@ -326,11 +345,7 @@ local function fillZone(row, r)
 end
 
 function ns.InkList()
-	for _, rows in ipairs({ ns.F.rows, ns.F.listHeld and ns.F.listHeld.rows or {} }) do
-		for _, row in ipairs(rows) do
-			K.InkRow(row)
-		end
-	end
+	K.EachRow(K.InkRow)
 end
 
 K.MakeRow, K.ShowParts, K.FillQuest, K.FillZone = makeRow, showParts, fillQuest, fillZone

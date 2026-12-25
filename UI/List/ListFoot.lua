@@ -61,12 +61,13 @@ function K.PlaceFall(from)
 	end
 	local key = on and y .. "/" .. L.k .. "/" .. L.list.w or false
 	if fall.key ~= key then
-		fall.key = key
+		fall.key = nil
 		for i, t in ipairs(fall) do
 			t:SetShown(on)
 			if on then
 				ns.Place(t, S, 0, y + W[i][1], L.list.w, W[i + 1][1] - W[i][1])
 			end
 		end
+		fall.key = key
 	end
 end

@@ -72,11 +72,11 @@ function ns.PartyTip(on, title, pt)
 	GameTooltip:AddLine(title, C.gold[1], C.gold[2], C.gold[3])
 	local d = C.trayLabel
 	for _, m in ipairs(pt.who) do
-		local cc = m.file and RAID_CLASS_COLORS and RAID_CLASS_COLORS[m.file]
+		local cc = m.file and RAID_CLASS_COLORS[m.file]
 		GameTooltip:AddDoubleLine(m.name, m.class or "", cc and cc.r or 1, cc and cc.g or 1, cc and cc.b or 1, d[1], d[2],
 			d[3])
 	end
-	local group = IsInRaid and IsInRaid() and "group" or "party"
+	local group = IsInRaid() and "group" or "party"
 	GameTooltip:AddLine(#pt.who >= pt.size and ("The whole " .. group) or (#pt.who .. " of " .. pt.size .. " in your "
 		.. group), d[1], d[2], d[3])
 	GameTooltip:Show()

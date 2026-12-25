@@ -1,14 +1,10 @@
--- Clean Quest Log: saved settings and their schema. This folder alone writes ns.db / ns.cdb; the others save by its setters.
--- How a pick is read, tried and kept: Picks.lua.
+-- Clean Quest Log: what is saved, its schema and its loading. This folder alone writes ns.db / ns.cdb; the others save by its setters.
+-- The settings: Rows.lua; how one is read, tried and kept: Picks.lua.
 local _, ns = ...
 
 -- 2: the map-icons question (17 Dec 2026); a save at 1 is a player from before it. 3: the settings redone (round 66, 23 Dec
 -- 2026, docs/decisions/settings.md): what an older save picked is carried over once (simplify).
 ns.SCHEMA = 3
-
--- What shows the open quest's areas on the docked map (UI/Frame/MapMarks.lua): "questie" (our glow on
--- Questie's spawn points; the default with Questie), "bz" (the game's own area, where it has one) or "both".
-local MAP_AREAS = { questie = true, bz = true, both = true }
 
 ----------------------------------------
 -- Loading (at ADDON_LOADED, Core/Core.lua)
@@ -74,9 +70,6 @@ local function simplify(db)
 	if db.swapSound == false then
 		db.soundFocus = false -- one switch for clicks and page turns: off when either was
 	end
-	if ns.MAP_CHOICES[db.mapChoice] then
-		db.mapAreas = db.mapChoice -- one choice for the icons and the areas
-	end
 	ns.SimplifyLook(db) -- Settings/Looks.lua: "My mix"
 end
 
@@ -86,6 +79,10 @@ local function validate(db)
 	ns.ValidSettings(db) -- Picks.lua
 	-- The first-time help tip seen (account-wide; the user, 17 Dec 2026)
 	db.tipRightBack = db.tipRightBack == true or nil
+	local kept = db.questItems
+	if type(kept) ~= "table" or type(kept.made) ~= "string" or type(kept.text) ~= "string" then
+		db.questItems = nil
+	end
 end
 
 -- The character's own: the zones shut, the selected quest, the chain pane's wish.
@@ -101,7 +98,7 @@ local function loadChar()
 		cdb.selected = nil
 	end
 	cdb.drawerWant = cdb.drawerWant and true or false
-	-- a /reload while the game opened the docked map left its CVars held (UI/Frame/MapDock.lua): the values from before
+	-- a /reload while the game opened the docked map left its CVars held (UI/Map/MapDock.lua): the values from before
 	local held = cdb.heldCVars
 	if type(held) == "table" and SetCVar then
 		for k in pairs(ns.MapDock.HELD) do
@@ -136,14 +133,14 @@ function ns.LoadSettings()
 end
 
 ----------------------------------------
--- Setters: one per field another area saves (cdb.closed is UI/List's, which changes the table it is given)
+-- Setters: one for each thing another area saves that is no setting (cdb.closed is UI/List's, which changes the table it is given)
 ----------------------------------------
 -- The window's position after a drag (UI/Frame/Window.lua).
 function ns.SavePoint(point, rel, x, y)
 	ns.db.point = { point, rel, x, y }
 end
 
--- The map's CVars held while the game opens it, with their values from before (UI/Frame/MapDock.lua); nil once put
+-- The map's CVars held while the game opens it, with their values from before (UI/Map/MapDock.lua); nil once put
 -- back.
 function ns.SaveHeldCVars(values)
 	ns.cdb.heldCVars = values
@@ -154,101 +151,27 @@ function ns.SaveSelected(id)
 	ns.cdb.selected = id
 end
 
--- The drawer wish (UI/Drawer/Pane/DrawerSlide.lua).
+-- The drawer wish (UI/Drawer/Pane/ChainState.lua).
 function ns.SaveDrawerWant(on)
 	ns.cdb.drawerWant = on
 end
 
+-- The items each quest gives, as text, and the build of QuestieDB it was made from (Data/QuestieRewards.lua); made nil:
+-- not known, nothing kept.
+function ns.SaveQuestItems(made, text)
+	ns.db.questItems = made and { made = made, text = text } or nil
+end
+
 function ns.SaveChecks(record)
+	if not ns.db then
+		return -- the settings couldn't be read: the check is in chat
+	end
 	local checks = type(ns.db.checks) == "table" and ns.db.checks or {}
 	checks[#checks + 1] = record
 	while #checks > 5 do
 		table.remove(checks, 1)
 	end
 	ns.db.checks = checks
-end
-
-----------------------------------------
--- The settings' picks: one getter and setter per saved field, from PICKS
-----------------------------------------
--- Which chain rows have the step line: "mine" (yours and the picked one; the default), "open" (not completed) or "all".
-ns.CHAIN_ROWS = { mine = true, open = true, all = true }
--- Map mode's quest log: "right" (the map on the left, Blizzard's; the default) or "left" (mirrored).
-ns.MAP_SIDES = { right = true, left = true }
--- Map mode's quest chain (UI/Frame/MapChain.lua): a drawer over the map, "near" (by the list; the default) or "far" (from
--- the map's other edge).
-ns.MAP_CHAINS = { near = true, far = true }
-
-ns.AddSettings({
-	-- The chain step's line: "todo" (the objective cut short; the default) or "where" (zone and hand-in).
-	chainLine = { choices = { todo = true, where = true }, default = "todo", redraw = "RenderDrawer" },
-	chainRows = { choices = ns.CHAIN_ROWS, default = "mine", redraw = "RenderDrawer" },
-	-- Map mode (UI/Frame/Mode.lua): laid out at once, shown or not.
-	mapSide = { choices = ns.MAP_SIDES, default = "right", redraw = "ApplyMode", always = true },
-	mapChain = { choices = ns.MAP_CHAINS, default = "near", redraw = "ApplyMode", always = true },
-	-- How Swap's page opens and goes back (UI/Frame/SwapMotion.lua; the user, 15 and 24 Dec 2026): "instant", "fade" (a
-	-- crossfade) or "slide" (One glide; the default); a change snaps any motion under way.
-	swapMotion = { choices = { instant = true, fade = true, slide = true }, default = "slide",
-		redraw = "StopSwapMotion", always = true },
-	-- Map mode's marks (MM4, UI/Frame/MapMarks.lua): the quest areas (MAP_AREAS; ns.MapAreas says "bz" without
-	-- Questie); picked with the map's icons (App/MapChoice.lua; round 66).
-	mapAreas = { choices = MAP_AREAS, default = "questie", redraw = "RenderMarks" },
-	-- The settings window's own (the user, 15 Dec 2026): the XP bar shown (off: the footer cut away, L.CutFooter); the
-	-- log's open / close sounds; the clicks' (focus, track) and the page turn's (one switch since round 66).
-	xpShow = { bool = true, redraw = "ApplyMode", always = true },
-	soundWindow = { bool = true },
-	soundFocus = { bool = true, redraw = "StopSwapMotion" },
-	-- The rewards' reputation medallion (UI/Page/PageRewards.lua; the user, 15 Dec 2026): off by default (17 Dec 2026).
-	repMedal = { bool = false, redraw = "RenderPage" },
-	-- Auto-open chains (UI/Frame/MapChain.lua, SwapBar.lua; the user, 17 Dec 2026): every quest opened shows its chain; on
-	-- by default since 23 Dec.
-	autoChain = { bool = true, redraw = "AutoChainChanged", always = true },
-	-- Other quests dimmed (UI/Frame/MapDim.lua, 17 Dec 2026).
-	dimOthers = { bool = true, redraw = "RenderMarks" },
-	-- Your zone first, held at the top as the list scrolls under it (UI/List/ListHere.lua).
-	zoneFirst = { bool = false, redraw = "RenderList" },
-	-- Your zone's name in the highlight's colour, in the list and the chain (Edit mode, round 68, 24 Dec 2026).
-	zoneHigh = { bool = true, redraw = "Repaint" },
-}, {
-	-- The window's scale in %.
-	scale = { min = 80, max = 120, step = 5, default = 100, redraw = "ApplyScale" },
-})
-
--- ns.X() reads the field, ns.SetX(v) saves it.
-ns.Scale = ns.Getter("scale")
-ns.SetScale = ns.Setter("scale")
-ns.ZoneFirst = ns.Getter("zoneFirst")
-ns.SetZoneFirst = ns.Setter("zoneFirst")
-ns.ZoneHigh = ns.Getter("zoneHigh")
-ns.ChainLine = ns.Getter("chainLine")
-ns.SetChainLine = ns.Setter("chainLine")
-ns.ChainRows = ns.Getter("chainRows")
-ns.SetChainRows = ns.Setter("chainRows")
-ns.MapSide = ns.Getter("mapSide")
-ns.SetMapSide = ns.Setter("mapSide")
-ns.MapChain = ns.Getter("mapChain")
-ns.SetMapChain = ns.Setter("mapChain")
-ns.SwapMotion = ns.Getter("swapMotion")
-ns.SetSwapMotion = ns.Setter("swapMotion")
-ns.XPShow = ns.Getter("xpShow")
-ns.SetXPShow = ns.Setter("xpShow")
-ns.SoundWindow = ns.Getter("soundWindow")
-ns.SetSoundWindow = ns.Setter("soundWindow")
-ns.SoundFocus = ns.Getter("soundFocus")
-ns.SetSoundFocus = ns.Setter("soundFocus")
-ns.RepMedal = ns.Getter("repMedal")
-ns.SetRepMedal = ns.Setter("repMedal")
-ns.DimOthers = ns.Getter("dimOthers")
-ns.SetDimOthers = ns.Setter("dimOthers")
-ns.AutoChain = ns.Getter("autoChain")
-ns.SetAutoChain = ns.Setter("autoChain")
-ns.MapAreas = ns.Getter("mapAreas")
-ns.SetMapAreas = ns.Setter("mapAreas")
-
--- The quest areas: the saved choice, but the game's ("bz") without Questie.
-local mapAreas = ns.MapAreas
-function ns.MapAreas()
-	return ns.Questie.Loaded() and mapAreas() or "bz"
 end
 
 -- The first-time help tip at Back's right-click hint (UI/Frame/SwapBar.lua): seen once, never again (account-wide).

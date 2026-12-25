@@ -18,8 +18,7 @@ local GROUND, MAP, SHADE, LIP = -8, -7, -3, -2 -- sublevels: a map's explored pa
 
 local A = ns.HeadArt
 local O = L.openZone
-local beds = {} -- one for each opened zone the list has had in view at once
-local roll -- what they lie on, moving with the rows
+local beds, roll = {}, nil -- one for each opened zone the list has had in view at once; what they lie on, moving with the rows
 F.openBeds = beds
 
 ----------------------------------------
@@ -88,7 +87,7 @@ end
 -- quests, on their ground.
 function K.ArtThroughout()
 	if L.zone.simple then
-		return not ns.Tex("open", "maps")
+		return not ns.Setting("openMaps")
 	end
 	return ns.OpenStrong() == 0 and not ns.HeadPictures()
 end
@@ -150,7 +149,7 @@ local function map(b, p, cut, w, h, a)
 	end
 	local pieces = Logic.CutMap(cut.files, cut.x, top, cut.w, deep / cut.k)
 	local stops, lit = Logic.FadeAcross(O.shares, w, cut.from, O.clear), litFor(O.at[p.ui] or O.plain)
-	if C_MapExplorationInfo and not Logic.Explored(pieces) then
+	if not Logic.Explored(pieces) then
 		stops = Logic.FadeOnce(stops, a) -- what you explored lies over the bare map; where nothing does: as strong as the two
 	end
 	for _, f in ipairs(pieces) do
@@ -214,7 +213,7 @@ local function dress(b, simple, line)
 	if simple then
 		b.lip:SetPoint("BOTTOMLEFT", U(L.simple.x), 0)
 		b.lip:SetPoint("BOTTOMRIGHT", -U(L.ls.w - L.row.wScroll + L.quest.padR), 0)
-		b.lip:SetHeight(U(K.Whole(L.simple.line)))
+		b.lip:SetHeight(U(ns.Thick(L.simple.line)))
 	elseif b.simple then
 		shades(b)
 	end
@@ -223,7 +222,7 @@ end
 
 -- b under heading r, w x h; nothing where it already is so (a search lays the list out at every letter). last: no zone is under it.
 local function draw(b, r, w, h, last)
-	local m, strong, dark, list, on = b.m, ns.OpenStrong(r.zone), ns.Tex("open", "dark"), ns.Tex("list", "dark"), ns.Tex("list", "look")
+	local m, strong, dark, list, on = b.m, ns.OpenStrong(r.zone), ns.Setting("texOpenDark"), ns.Setting("texListDark"), ns.Setting("texList")
 	local simple, whole = L.zone.simple, K.ArtThroughout()
 	local file = strong == 0 and not simple and (not whole or Logic.OpenLight(dark) > Logic.ListLight(list)) and Logic.TEX_ART[on] or nil
 	local p = strong > 0 and b.CreateMaskTexture and ns.HeadPlace(r.zone) or nil
@@ -231,13 +230,13 @@ local function draw(b, r, w, h, last)
 	local big = p and p.pic and p.pic.big and p.pic.big.file or nil
 	local bare = simple and p and p.pic or nil
 	local line = simple and last and (cut or bare) ~= nil or false
-	local key = table.concat({ r.zone, h, w, strong, dark, list, on, L.k, K.pixel or 0, big or "", file or "", simple and 1 or 0, whole and 1 or 0 }, "/")
-	if b.key == key and b.cut == cut and b.line == line then
+	local key = table.concat({ r.zone, h, w, strong, dark, list, on, L.k, ns.Pixel(), big or "", file or "", simple and 1 or 0, whole and 1 or 0 }, "/")
+	if b.key == key and b.cut == cut and b.line == line and b.worn == C.worn then
 		return
 	end
-	b.key, b.cut, m.n, m.maps = key, cut, 0, {}
+	b.key, b.cut, m.n, m.maps = nil, cut, 0, {}
 	b:SetSize(U(w), U(h))
-	b.w, b.h, b.list, b.on = w, h, list, on
+	b.w, b.h, b.list, b.on, b.worn = w, h, list, on, C.worn
 	if b.dark ~= dark or b.k ~= L.k then
 		b.dark, b.k = dark, L.k
 		shades(b)
@@ -261,6 +260,7 @@ local function draw(b, r, w, h, last)
 	for i = m.n + 1, #m.pool do
 		A.up(m.pool[i], false)
 	end
+	b.key = key
 end
 
 ----------------------------------------

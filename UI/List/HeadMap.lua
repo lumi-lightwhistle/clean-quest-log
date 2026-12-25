@@ -30,9 +30,7 @@ end
 local cuts = {}
 ns.On("MAP_EXPLORATION_UPDATED", function()
 	cuts = {}
-	if ns.frame and ns.frame:IsShown() then
-		ns.RenderList()
-	end
+	ns.Redraw({ list = true })
 end)
 
 local function slice(p, w, r)
@@ -52,7 +50,7 @@ local function slice(p, w, r)
 			cut = { k = k, pieces = Logic.CutMap(files, x, y, bw, bh), files = files, x = x, y = y, w = bw, h = bh, mh = mh,
 				dim = spot and spot[3] or at and at[4] or M.dim, to = spot and spot.to,
 				from = spot and spot.from or x < 0 and (M.torn * px - x) / bw or nil } -- past the map's torn edge
-			cut.once = spot and C_MapExplorationInfo and not Logic.Explored(cut.pieces)
+			cut.once = spot and not Logic.Explored(cut.pieces)
 		end
 		cuts[key] = cut
 	end
@@ -266,7 +264,7 @@ end
 local function drawTrim(m, w, mine, k)
 	local h, N = high(m.r), L.headMap[mine and "mineLine" or m.r.place and "shortLine" or "line"]
 	local P, high = L.headPlace.line, L.headMap.line.h
-	local a, thick = m.kind and (mine and P.mine or P.a) or N.a, K.Whole(high)
+	local a, thick = m.kind and (mine and P.mine or P.a) or N.a, ns.Thick(high)
 	shade(m, w, mine, k, h)
 	m.lines = {}
 	for _, part in ipairs(Logic.FadeParts({ { N.from * w, N.low * a }, { N.to * w, a } }, N.from * w, w)) do
@@ -306,10 +304,10 @@ end
 -- Every row that had a map; a carved heading's `cut`: folded, open.
 local mapped, SHUT, OPEN = {}, { carved = 1 }, { carved = 2 }
 
--- Row `row` with r's map or painting behind it, or (r nil, or none for it) without: then its thin line. As it is: nothing.
+-- Row `row` with r's map or painting behind it, or (r nil, none for it) its thin line. As it is: nothing.
 function K.FillMap(row, r)
 	local m, p, cut, w, mine = row.map, nil, nil, nil, r and r.here and true or false
-	local look = row.heads or ns.Tex("heads", "look") -- row.heads: a settings picture's own
+	local look = row.heads or ns.Setting("texHeads") -- row.heads: a settings picture's own
 	if r and look ~= "line" then
 		-- to the list's sides; your zone's to its card's
 		w = mine and L.list.w - 2 * L.here.card.pad or r.w or L.ls.w
@@ -328,12 +326,12 @@ function K.FillMap(row, r)
 		row.rule:SetShown(r ~= nil and not row.simple)
 		return
 	end
-	local strong, paper = ns.Tex("heads", "strong"), look == "paper" and not kind and not mine
+	local strong, paper = ns.Setting("texHeadsStrong"), look == "paper" and not kind and not mine
 	local on = cut.carved and K.ListGround()
 	row.rule:Hide()
 	if m and m.cut == cut and m.kind == kind and m.w == w and m.mine == mine and m.strong == strong and m.k == L.k and m.paper == paper
 		and m.r.cap == r.cap and m.r.foot == r.foot and m.r.below == r.below and m.h == high(r) and m.on == on
-		and m.px == K.pixel and (not cut.carved or m.r.zone == r.zone) then
+		and m.px == ns.Pixel() and m.worn == C.worn and (not cut.carved or m.r.zone == r.zone) then
 		return
 	end
 	if not m then
@@ -341,10 +339,11 @@ function K.FillMap(row, r)
 		row.map = m
 		mapped[#mapped + 1] = m
 	end
-	m.cut, m.kind, m.w, m.h, m.mine, m.strong, m.k, m.n, m.r, m.paper, m.on, m.px = cut, kind, w, high(r), mine, strong, L.k, 0, r, paper, on, K.pixel
+	m.cut, m.kind, m.w, m.h, m.mine, m.strong, m.k, m.n, m.r = cut, kind, w, high(r), mine, strong, nil, 0, r
+	m.paper, m.on, m.px, m.worn = paper, on, ns.Pixel(), C.worn
 	m.x = mine and L.here.card.pad - (L.ls.x - L.list.x) or 0
 	-- a hair up, off the half pixels
-	m.top = cut.carved and L.headMap.over + (K.pixel or 0) / 20 or nil
+	m.top = cut.carved and L.headMap.over + ns.Pixel() / 20 or nil
 	if cut.carved then
 		K.DrawCarved(m, w)
 	else
@@ -361,13 +360,15 @@ function K.FillMap(row, r)
 	for i = m.n + 1, #m.pool do
 		up(m.pool[i], false)
 	end
+	m.k = L.k
 end
 
--- Another strength, or another look's gold: the headings shown, again.
+-- Another strength, or look's gold: the headings shown, again.
 function ns.RenderHeadMaps()
 	for _, m in ipairs(mapped) do
-		if m.cut then
-			m.k = nil -- not m.cut: "Simple" clears by it
+		if m.row.still and not m.row:IsVisible() then -- (a setting's)
+			m.k = nil
+		elseif m.cut then
 			K.FillMap(m.row, m.r)
 		else
 			tintLines(m)

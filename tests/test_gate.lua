@@ -13,6 +13,16 @@ local function open(sel, pane)
 	return ns
 end
 
+-- The same, the chain pane shut with a chain to show.
+local function openShut()
+	local ns = open(nil, true)
+	ns.SetDrawer(false)
+	WOW.Advance(1)
+	T.ok(ns.SelectedChain(), "the quest has a chain")
+	T.eq(ns.DrawerIsOpen(), false, "the chain pane is shut")
+	return ns
+end
+
 -- Counts calls to ns[name] from now on (the add-on looks its ns functions up at call time).
 local function counter(ns, name)
 	local n, real = { 0 }, ns[name]
@@ -40,6 +50,183 @@ T.test("an event that changes nothing keeps the model and draws nothing", functi
 	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.eq(drawn[1], 0, "the watchdog stays still too")
 end)
+-- every request rebuilds and redraws
+T.catches("return (all or next(ids)) and ids or nil, all", "return ids, all")
+
+T.test("one quest's change: every other keeps its table, the chains stay, the page and the chain of another quest aren't drawn", function()
+	local ns = open(nil, true)
+	local id
+	for _, q in ipairs(ns.M.quests) do
+		local o = WOW.quests[q.id].objectives
+		if q.id ~= ns.S.sel and o and o[1] and o[1][2] < o[1][3] - 1 then
+			id = q.id
+			break
+		end
+	end
+	T.ok(id, "fixture: another quest with a goal")
+	ns.ShowViewParts("both") -- the list and the page in sight
+	local M, chain = ns.M, ns.SelectedChain()
+	local parts = {}
+	for _, name in ipairs({ "RenderList", "RenderPage", "RenderXP", "RenderDrawer", "RenderButtons" }) do
+		parts[name] = counter(ns, name)
+	end
+	local function drawn()
+		local out = {}
+		for name, n in pairs(parts) do
+			out[name], n[1] = n[1] > 0 and n[1] or nil, 0
+		end
+		return out
+	end
+	local filled = 0
+	for _, row in ipairs(ns.F.rows) do
+		if row.title then
+			hooksecurefunc(row.title, "SetText", function()
+				filled = filled + 1
+			end)
+		end
+	end
+	local g = WOW.quests[id].objectives[1]
+	g[2] = g[2] + 1
+	WOW.Say("QUEST_LOG_UPDATE")
+	T.ok(ns.M ~= M and ns.M.byId[id] ~= M.byId[id], "its own table is new")
+	T.eq(ns.M.byId[id].goals[1].have, g[2])
+	for i, q in ipairs(ns.M.quests) do
+		T.ok(q.id == id or q == M.quests[i], q.id .. " as it was")
+	end
+	T.eq(ns.SelectedChain(), chain, "the chain as it was read")
+	T.same(drawn(), { RenderList = 1, RenderXP = 1, RenderButtons = 1 })
+	T.ok(filled <= 2, "its own row alone written again: " .. filled)
+	g = WOW.quests[ns.S.sel]
+	g.complete = not g.complete
+	WOW.Say("QUEST_LOG_UPDATE")
+	T.same(drawn(), { RenderList = 1, RenderPage = 1, RenderXP = 1, RenderDrawer = 1, RenderButtons = 1 }, "the open one's: all of it")
+	T.eq(ns.SelectedChain(), chain, "still no other step")
+	local tracked = ns.M.byId[ns.S.sel].tracked
+	C_QuestLog[tracked and "RemoveQuestWatch" or "AddQuestWatch"](ns.S.sel)
+	WOW.Say("QUEST_WATCH_LIST_CHANGED", ns.S.sel)
+	T.eq(ns.M.byId[ns.S.sel].tracked, not tracked)
+	T.same(drawn(), { RenderList = 1, RenderXP = 1, RenderButtons = 1 }, "the open one only tracked or not: its page doesn't say it")
+	WOW.RemoveQuest(id)
+	WOW.Say("QUEST_REMOVED", id)
+	T.same(drawn(), { RenderList = 1, RenderPage = 1, RenderXP = 1, RenderDrawer = 1, RenderButtons = 1 }, "one gone: any part can show it")
+	T.ok(ns.SelectedChain() ~= chain, "the chains read anew")
+end)
+-- each read of the log makes every quest anew
+T.catches("return was and same(was, q) and was or q", "return q")
+-- the page and the chain drawn for every quest's change
+T.catches("elseif ids and not all and ids[ns.S.sel] ~= true then", "elseif false then")
+-- the open quest's own change leaves its page
+T.catches("elseif ids and not all and ids[ns.S.sel] ~= true then", "elseif ids and not all then")
+-- a tick box draws the whole window
+T.catches('S.Same(was, q, "tracked") and "tracked" or true', "true")
+-- a quest gone from the log leaves the chains
+T.catches("\t\tif all then\n\t\t\tns.Questie.Reset()\n", "\t\tif false then\n\t\t\tns.Questie.Reset()\n")
+
+T.test("what a quest is tagged is asked for till the game says, then never again", function()
+	T.MockLog()
+	local asked, real, known = {}, C_QuestLog.GetQuestTagInfo, false
+	C_QuestLog.GetQuestTagInfo = function(id)
+		asked[id] = (asked[id] or 0) + 1
+		return known and { tagID = 81, tagName = "Dungeon" } or nil
+	end
+	local ok, err = pcall(function()
+		local ns = T.Load({ cdb = { selected = 6184 } })
+		ns.Show()
+		WOW.RunTimers()
+		T.eq(ns.M.byId[6184].tag, nil, "not known yet")
+		known = true
+		WOW.Say("QUEST_LOG_UPDATE")
+		T.eq(ns.M.byId[6184].tag, "Dungeon", "come late")
+		asked[6184] = 0
+		WOW.quests[6184].title = "Renamed"
+		WOW.Say("QUEST_LOG_UPDATE")
+		WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
+		T.eq(ns.M.byId[6184].title .. ", " .. ns.M.byId[6184].tag, "Renamed, Dungeon")
+		T.eq(asked[6184], 0)
+	end)
+	C_QuestLog.GetQuestTagInfo = real
+	assert(ok, err)
+end)
+-- every read asks for every tag
+T.catches("if was and was.tagID then", "if false then")
+-- a tag that comes late never does
+T.catches("if was and was.tagID then", "if was then")
+
+T.test("a chain's XP follows Questie's buffs at a show, a pick and a change of the log; in a fight, when Questie leaves them out, it stays", function()
+	local ns = open(nil, true)
+	local Q, bonus = ns.Questie, 1
+	local real = Q.QuestXP
+	Q.QuestXP = function(id)
+		local xp = real(id)
+		return xp and xp * bonus
+	end
+	Q.accessor.xp = Q.QuestXP
+	local function own()
+		for _, r in ipairs(ns.SelectedChain().rows) do
+			if r.id == ns.S.sel then
+				return r.xp
+			end
+		end
+	end
+	local plain = own()
+	T.ok(plain and plain > 0, "fixture: XP")
+	bonus = 2
+	T.eq(own(), plain, "as read")
+	ns.Hide()
+	ns.Show()
+	T.eq(own(), plain * 2, "a show")
+	bonus = 3
+	local other = ns.M.quests[1].id ~= 6184 and ns.M.quests[1] or ns.M.quests[2]
+	WOW.quests[other.id].title = "Renamed"
+	WOW.Say("QUEST_LOG_UPDATE")
+	T.eq(own(), plain * 3, "a change of the log")
+	ns.SelectQuest(other.id)
+	bonus = 1
+	ns.SelectQuest(6184)
+	T.eq(own(), plain, "a pick")
+	bonus = 2
+	WOW.EnterCombat()
+	WOW.quests[other.id].title = "Named again"
+	WOW.Say("QUEST_LOG_UPDATE")
+	T.eq(own(), plain, "a fight: as it was")
+	WOW.LeaveCombat()
+end)
+-- the chains kept whatever your buffs say
+T.catches("if r.id == id and r.xp == Q.QuestXP(id) then", "if r.id == id then")
+-- a fight takes the buffs off the chain's XP
+T.catches("if not c or ns.InCombat() then\n\t\treturn false", "if not c then\n\t\treturn false")
+
+T.test("a quest whose XP only Questie knows keeps it through a fight", function()
+	T.MockLog()
+	T.FakeQuestie()
+	local xp = GetQuestLogRewardXP
+	GetQuestLogRewardXP = function(id)
+		return id ~= 6184 and xp(id) or 0
+	end
+	local ok, err = pcall(function()
+		local ns = T.Load({ cdb = { selected = 6184 } })
+		local bonus, real = 3, ns.Questie.QuestXP
+		ns.Questie.QuestXP = function(id)
+			local n = real(id)
+			return n and n * bonus
+		end
+		ns.Show()
+		WOW.Advance(1)
+		local was = ns.M.byId[6184].xp
+		T.ok(was and was > 0, "fixture: Questie's XP")
+		WOW.EnterCombat()
+		bonus = 1
+		WOW.Say("QUEST_LOG_UPDATE")
+		T.eq(ns.M.byId[6184].xp, was, "in the fight")
+		WOW.LeaveCombat()
+		WOW.Say("QUEST_LOG_UPDATE")
+		T.eq(ns.M.byId[6184].xp, was / 3, "after it as Questie says")
+	end)
+	GetQuestLogRewardXP = xp
+	assert(ok, err)
+end)
+-- a fight takes the buffs off the quests' XP
+T.catches("return was and ns.InCombat() and was.xp or ", "return ")
 
 T.test("a real change still rebuilds: a title, the tracked flag, a goal's text", function()
 	local ns = open()
@@ -72,9 +259,8 @@ end)
 
 T.test("XP alone moves the bar and the tray; a level change takes the full path", function()
 	do -- the pane shut: the bar alone
-		local ns = open()
-		T.eq(ns.DrawerIsOpen(), false, "the chain pane is shut")
-		local bar, tray = counter(ns, "RenderXP"), counter(ns, "RenderTray")
+		local ns = openShut()
+		local bar, tray = counter(ns, "RenderXP"), counter(ns.DrawerKit, "RenderPrize")
 		WOW.player.xp = WOW.player.xp + 500
 		WOW.Fire("PLAYER_XP_UPDATE", "player")
 		WOW.NextFrame()
@@ -84,7 +270,7 @@ T.test("XP alone moves the bar and the tray; a level change takes the full path"
 	local ns = open(nil, true)
 	T.ok(ns.DrawerIsOpen(), "the chain pane shows")
 	local M, drawn = ns.M, counter(ns, "OnModel")
-	local bar, tray = counter(ns, "RenderXP"), counter(ns, "RenderTray")
+	local bar, tray, steps = counter(ns, "RenderXP"), counter(ns, "RenderGives"), counter(ns.DrawerKit, "DrawSteps")
 	WOW.player.xp = WOW.player.xp + 500
 	WOW.Fire("PLAYER_XP_UPDATE", "player")
 	WOW.NextFrame()
@@ -92,7 +278,8 @@ T.test("XP alone moves the bar and the tray; a level change takes the full path"
 	T.eq(ns.M.player.xp, WOW.player.xp, "its XP follows")
 	T.eq(drawn[1], 0, "no full redraw")
 	T.eq(bar[1], 1, "the bar once")
-	T.eq(tray[1], 1, "the tray (the pane shows)")
+	T.eq(tray[1], 1, "what the chain gives (the pane shows)")
+	T.eq(steps[1], 0, "none of its steps")
 	WOW.Advance(ns.Input.WATCH_EVERY + 0.1)
 	T.eq(drawn[1], 0, "the watchdog agrees")
 	-- crossing a level: the list's colours depend on it
@@ -105,8 +292,16 @@ T.test("XP alone moves the bar and the tray; a level change takes the full path"
 	WOW.NextFrame()
 	T.eq(drawn[1], 1, "the level-up event finds nothing more")
 end)
+-- an XP tick draws the steps too
+T.catches("if foot ~= p.foot or all and", "if true or all and")
+-- an XP tick leaves the chain panel
+T.catches("{ xp = true, gives = true }", "{ xp = true }")
+-- an XP tick leaves the bar
+T.catches("{ xp = true, gives = true }", "{ gives = true }")
+-- an XP tick draws the chain panel with the pane shut
+T.catches("return ns.DrawerIsOpen() and ns.SelectedChain() or nil", "return ns.SelectedChain()")
 
--- In game (17 Dec), 95924 read 58 once among 60s, and each flip redrew the whole window (docs/agents/quirks.md).
+-- In game (17 Dec), 95924 read 58 once among 60s, and each flip redrew the whole window (docs/agents/quirks/quests.md).
 T.test("a quest's level holds while the player's level stays; a new player level or a show reads the game's shown one",
 	function()
 	local ns = open()
@@ -151,6 +346,14 @@ T.test("a quest's level holds while the player's level stays; a new player level
 	T.eq(ns.M.byId[id].level, was - 2, "a show after a log event reads afresh; no difficultyLevel: the level")
 	T.ok(rowFor(ns, id).level:GetText():find("[" .. (was - 2), 1, true), "the row shows it after a show")
 end)
+-- a quest's level flip redraws the window
+T.catches("if held and held > 0", "if false")
+-- the level read isn't the one the game's log prints
+T.catches("info.difficultyLevel", "info.level")
+-- the server's rescale after a level-up is ignored
+T.catches("now - M.player.since >= S.SETTLE", "true")
+-- a show's rebuild keeps a stale level
+T.catches("ns.M, S.Build(fresh)", "ns.M, S.Build()")
 
 T.test("hidden, task, bounty and repeated entries never make the watchdog rebuild", function()
 	WOW.SetLog({ { name = "Elwynn Forest",
@@ -177,30 +380,48 @@ end)
 
 T.test("standing and UI scale have their own triggers", function()
 	do -- the pane shut: standing draws nothing
-		local ns = open()
-		T.eq(ns.DrawerIsOpen(), false, "the chain pane is shut")
-		local tray = counter(ns, "RenderTray")
-		WOW.Fire("UPDATE_FACTION")
+		local ns = openShut()
+		local tray = counter(ns.DrawerKit, "RenderPrize")
+		WOW.Say("UPDATE_FACTION")
 		T.eq(tray[1], 0, "standing: no tray while the pane is shut")
 	end
 	local ns = open(nil, true)
 	T.ok(ns.DrawerIsOpen(), "the chain pane shows")
-	local tray, bar = counter(ns, "RenderTray"), counter(ns, "RenderXP")
-	WOW.Fire("UPDATE_FACTION")
-	T.eq(tray[1], 1, "standing redraws the tray while the pane shows")
+	local tray, bar, list = counter(ns, "RenderGives"), counter(ns, "RenderXP"), counter(ns, "RenderList")
+	local page, chain = counter(ns, "RenderPage"), counter(ns, "RenderDrawer")
+	for _ = 1, 4 do
+		WOW.Fire("UPDATE_FACTION")
+	end
+	WOW.NextFrame()
+	T.eq(tray[1], 1, "a frame's standings: what the chain gives once, while the pane shows")
 	WOW.Fire("UI_SCALE_CHANGED")
-	WOW.Fire("DISPLAY_SIZE_CHANGED")
-	T.eq(bar[1], 2, "a scale change re-snaps the bar")
+	WOW.Say("DISPLAY_SIZE_CHANGED")
+	T.eq(bar[1], 1, "a scale change re-snaps the bar")
+	T.eq(list[1], 1, "and the list's lines and cut names")
+	T.eq(page[1] .. " " .. chain[1], "0 1", "and the chain's")
+	ns.OpenSwap()
+	page[1] = 0
+	WOW.Say("UI_SCALE_CHANGED")
+	T.eq(page[1], 1, "and the page's, while it is in sight")
 	ns.Hide()
-	WOW.Fire("UPDATE_FACTION")
-	WOW.Fire("UI_SCALE_CHANGED")
-	T.eq(tray[1] + bar[1], 1 + 2, "hidden: nothing")
+	WOW.Say("UPDATE_FACTION")
+	WOW.Say("UI_SCALE_CHANGED")
+	T.eq(tray[1] + bar[1] + page[1], 4, "hidden: nothing")
 end)
+-- a standing change draws nothing
+T.catches('{ "standing", { gives = true } }', '{ "standing", {} }')
+-- each event of a frame draws for itself
+T.catches("\t\tids[id] = true\n\tend\n\tqueue()", "\t\tids[id] = true\n\tend\n\tpass()")
+-- a scale change draws nothing
+T.catches("{ list = true, page = true, xp = true, chain = true } }", "{ page = true, xp = true, chain = true } }")
+-- a standing change draws the chain panel with the pane shut
+T.catches("return ns.DrawerIsOpen() and ns.SelectedChain() or nil", "return ns.SelectedChain()")
 
 T.test("an item arriving while the window is hidden redraws nothing; showing draws it", function()
 	local ns = open()
 	ns.Hide()
-	local tray, page = counter(ns, "RenderTray"), counter(ns, "RenderPage")
+	WOW.Advance(1.5) -- (the preloading)
+	local tray, page = counter(ns, "RenderGives"), counter(ns, "RenderPage")
 	for id = 1, 20000, 997 do
 		WOW.Fire("GET_ITEM_INFO_RECEIVED", id, true)
 	end
@@ -208,9 +429,8 @@ T.test("an item arriving while the window is hidden redraws nothing; showing dra
 	WOW.Advance(0.6)
 	T.eq(tray[1], 0, "no tray redraw while hidden")
 	T.eq(page[1], 0, "no page redraw while hidden")
-	ns.Show()
+	T.ShowPage(ns)
 	T.ok(page[1] >= 1, "showing draws the page")
-	T.ok(tray[1] >= (ns.DrawerIsOpen() and 1 or 0), "and the tray when the pane shows")
 end)
 
 T.test("ns.Place, ns.Anchor and K.PlaceText skip a repeat; a region moved behind their back is caught", function()

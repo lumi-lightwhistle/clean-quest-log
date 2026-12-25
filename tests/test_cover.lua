@@ -1,141 +1,118 @@
--- cover: every pair of values of every setting (the picks and sliders of Settings/, Questie there or
--- not) in a few rows that tools/make_cover.py writes below; each row goes through one session as a
--- user would: open, another quest, the game's events, the wheel, a search, a chain step picked, the chain shut and
--- opened, a pick and Back, OpenQuest, a select in combat, each page of the settings window, Esc, open again and /cql check. A Lua
--- error anywhere fails the row, and so does a FAIL from /cql check or a setting that doesn't read back as the row set it.
--- The last test fails when a setting is in no row (the rows need writing again).
+-- cover: every pair of values of every setting (the picks, switches and sliders of Settings/, Questie there or not) in a
+-- few rows, worked out below from the settings themselves; each row goes through one session as a user would: open, another
+-- quest, the game's events, the wheel, a search, a chain step picked, the chain shut and opened, a pick and Back, OpenQuest, a
+-- select in combat, each page of the settings window, Esc, open again and /cql check. A Lua error anywhere fails the row, and so
+-- does a FAIL from /cql check or a setting that doesn't read back as the row set it.
 local TRAY = { extra = { [6182] = { reputationReward = { { 72, 50 } } }, [6187] = { reputationReward = { { 72, 25 },
 	{ 47, 100 } } } }, items = { [5001] = { questRewards = { 6187 } }, [5002] = { questRewards = { 6187 } } } }
 
--- rows: written by tools/make_cover.py (43 rows: every pair of values of 37 settings); don't edit by hand
-local ROWS = {
-	{},
-	{ chainRows = "all", mapSide = "left", mapChain = "far", swapMotion = "fade", mapAreas = "both", xpShow = false,
-		soundWindow = false, soundFocus = false, repMedal = true, autoChain = false, dimOthers = false,
-		zoneFirst = true, zoneHigh = false, texList = "coll", texHeads = "carve", headMark = "word",
-		headMarkAt = "name", openMaps = false, openPics = false, sortGroups = "game", sortQuests = "hard",
-		sortReady = "mixed", scale = 80, texListDark = 0, texHeadsStrong = 10, texOpenStrong = 10, texOpenDark = 0,
-		chooseStrong = 0, headText = 10, headHeight = -4, zoneGap = 16, questText = 10, listGap = 10, questPad = 0,
-		questIndent = 20, noQuestie = true },
-	{ chainLine = "where", chainRows = "open", mapSide = "left", swapMotion = "instant", mapAreas = "bz",
-		xpShow = false, repMedal = true, autoChain = false, texList = "lionBanner", texHeads = "line",
-		headMark = "word", headMarkAt = "name", openPics = false, sortQuests = "hard", sortReady = "top",
-		scale = 120, texListDark = 100, texHeadsStrong = 100, texOpenStrong = 200, texOpenDark = 100,
-		chooseStrong = 300, headText = 16, headHeight = 10, questText = 15, listGap = 10, questPad = 16,
-		noQuestie = true },
-	{ chainLine = "where", chainRows = "open", mapChain = "far", swapMotion = "instant", soundWindow = false,
-		soundFocus = false, dimOthers = false, zoneFirst = true, zoneHigh = false, texList = "lionSide",
-		texHeads = "paper", openMaps = false, sortGroups = "game", sortReady = "top", scale = 120,
-		texListDark = 100, texHeadsStrong = 100, texOpenStrong = 200, texOpenDark = 100, chooseStrong = 0,
-		headText = 16, headHeight = -4, zoneGap = 16, questPad = 16, questIndent = 20 },
-	{ chainLine = "where", chainRows = "all", swapMotion = "fade", mapAreas = "bz", soundWindow = false,
-		zoneHigh = false, texList = "lionTop", texHeads = "paper", sortReady = "mixed", scale = 80, texListDark = 0,
-		texHeadsStrong = 10, texOpenStrong = 10, texOpenDark = 0, chooseStrong = 300, headText = 10,
-		headHeight = 10, questText = 15, questPad = 0 },
-	{ chainLine = "where", mapSide = "left", mapChain = "far", mapAreas = "bz", xpShow = false, soundWindow = false,
-		soundFocus = false, repMedal = true, autoChain = false, dimOthers = false, zoneFirst = true,
-		zoneHigh = false, texList = "signBanner", headMark = "word", headMarkAt = "name", openMaps = false,
-		openPics = false, sortGroups = "game", sortQuests = "hard", zoneGap = 16, questText = 15, listGap = 10,
-		questIndent = 20, noQuestie = true },
-	{ chainRows = "all", mapSide = "left", mapChain = "far", swapMotion = "fade", mapAreas = "both",
-		soundFocus = false, autoChain = false, texList = "signSide", texHeads = "carve", openPics = false,
-		sortGroups = "game", scale = 120, texListDark = 100, texOpenDark = 100, chooseStrong = 300, headHeight = 10,
-		questText = 10, questIndent = 20 },
-	{ mapAreas = "both", xpShow = false, repMedal = true, dimOthers = false, zoneFirst = true, texList = "signTop",
-		texHeads = "line", headMark = "word", headMarkAt = "name", openMaps = false, sortReady = "top",
-		texListDark = 0, texHeadsStrong = 100, texOpenStrong = 200, texOpenDark = 0, headText = 10, headHeight = -4,
-		zoneGap = 16, questText = 10, questPad = 16 },
-	{ chainRows = "open", mapChain = "far", swapMotion = "instant", soundFocus = false, autoChain = false,
-		texList = "smooth", texHeads = "line", headMark = "word", openMaps = false, sortQuests = "hard",
-		sortReady = "mixed", scale = 80, texHeadsStrong = 10, texOpenStrong = 10, chooseStrong = 0, headHeight = -4,
-		listGap = 10, questPad = 0, noQuestie = true },
-	{ chainLine = "where", chainRows = "all", mapSide = "left", swapMotion = "fade", xpShow = false,
-		repMedal = true, zoneFirst = true, zoneHigh = false, texList = "signSide", texHeads = "carve",
-		headMarkAt = "name", openMaps = false, sortGroups = "game", sortQuests = "hard", sortReady = "top",
-		texHeadsStrong = 10, texOpenStrong = 200, chooseStrong = 300, headText = 16, zoneGap = 16, listGap = 10,
-		questPad = 16, noQuestie = true },
-	{ chainRows = "open", mapSide = "left", swapMotion = "instant", xpShow = false, repMedal = true,
-		autoChain = false, texList = "lionSide", texHeads = "paper", headMark = "word", openPics = false,
-		sortQuests = "hard", texListDark = 0, texOpenDark = 0, chooseStrong = 0, headText = 10, zoneGap = 16,
-		questText = 10, noQuestie = true },
-	{ chainLine = "where", mapAreas = "both", soundWindow = false, dimOthers = false, texList = "coll",
-		openPics = false, sortQuests = "hard", sortReady = "mixed", scale = 120, texListDark = 100,
-		texHeadsStrong = 10, texOpenStrong = 10, texOpenDark = 100, headText = 16, listGap = 10, questPad = 0,
-		questIndent = 20 },
-	{ chainRows = "open", mapSide = "left", swapMotion = "instant", mapAreas = "both", soundFocus = false,
-		repMedal = true, autoChain = false, dimOthers = false, zoneFirst = true, texList = "lionTop",
-		headMark = "word", headMarkAt = "name", openPics = false, sortGroups = "game", scale = 80,
-		texHeadsStrong = 100, headText = 16, headHeight = -4, zoneGap = 16, questText = 10, listGap = 10,
-		questIndent = 20, noQuestie = true },
-	{ chainRows = "all", mapChain = "far", mapAreas = "bz", soundWindow = false, dimOthers = false,
-		zoneFirst = true, zoneHigh = false, texList = "lionBanner", texHeads = "line", openMaps = false,
-		sortGroups = "game", texListDark = 0, texOpenStrong = 10, chooseStrong = 0, headText = 10, headHeight = 10,
-		zoneGap = 16, questPad = 0, questIndent = 20 },
-	{ chainLine = "where", mapSide = "left", mapChain = "far", mapAreas = "bz", xpShow = false, soundWindow = false,
-		soundFocus = false, autoChain = false, dimOthers = false, zoneFirst = true, zoneHigh = false,
-		texHeads = "paper", headMark = "word", headMarkAt = "name", openMaps = false, openPics = false,
-		sortGroups = "game", sortQuests = "hard", sortReady = "top", scale = 80, texOpenStrong = 10,
-		texOpenDark = 100, chooseStrong = 300, headText = 10, headHeight = -4, questText = 10, listGap = 10,
-		questPad = 16, questIndent = 20, noQuestie = true },
-	{ chainLine = "where", chainRows = "all", mapSide = "left", swapMotion = "fade", xpShow = false,
-		soundWindow = false, repMedal = true, dimOthers = false, zoneFirst = true, zoneHigh = false,
-		texList = "smooth", headMarkAt = "name", openPics = false, sortGroups = "game", scale = 120,
-		texListDark = 0, texHeadsStrong = 100, texOpenStrong = 200, texOpenDark = 0, headHeight = 10, zoneGap = 16,
-		questText = 10, questPad = 16, questIndent = 20 },
-	{ swapMotion = "fade", texList = "signBanner", texHeads = "carve", sortReady = "mixed", scale = 80,
-		texListDark = 100, texHeadsStrong = 100, texOpenStrong = 200, texOpenDark = 0, chooseStrong = 0,
-		headText = 10, headHeight = -4, questText = 15 },
-	{ chainLine = "where", chainRows = "all", mapSide = "left", mapChain = "far", swapMotion = "instant",
-		soundWindow = false, soundFocus = false, autoChain = false, zoneHigh = false, texList = "signTop",
-		openPics = false, sortGroups = "game", sortQuests = "hard", sortReady = "top", scale = 120,
-		texHeadsStrong = 10, chooseStrong = 0, headHeight = 10, listGap = 10, questIndent = 20, noQuestie = true },
-	{ swapMotion = "instant", texList = "coll", texHeads = "paper", sortReady = "mixed", texListDark = 100,
-		headHeight = 10, questText = 15, questPad = 16 },
-	{ mapAreas = "bz", soundWindow = false, dimOthers = false, texList = "signSide", texHeads = "carve",
-		headMark = "word", sortReady = "mixed", scale = 80, texListDark = 0, texHeadsStrong = 100,
-		texOpenStrong = 10, texOpenDark = 0, headText = 16, questText = 15, questPad = 0 },
-	{ mapChain = "far", xpShow = false, texList = "lionTop", texHeads = "line", openMaps = false,
-		sortQuests = "hard", sortReady = "top", texListDark = 0, texOpenStrong = 200, texOpenDark = 100,
-		chooseStrong = 0, questPad = 0 },
-	{ swapMotion = "fade", mapAreas = "both", texList = "lionSide", texHeads = "line", headMarkAt = "name",
-		sortReady = "mixed", scale = 80, texHeadsStrong = 10, texOpenStrong = 10, headHeight = 10, questText = 15,
-		listGap = 10 },
-	{ chainRows = "open", swapMotion = "fade", mapAreas = "both", repMedal = true, texHeads = "carve",
-		sortReady = "mixed", scale = 120, texOpenStrong = 200, texOpenDark = 0, chooseStrong = 0, headText = 16,
-		headHeight = 10, zoneGap = 16, questPad = 0 },
-	{ swapMotion = "fade", soundFocus = false, texList = "lionBanner", sortReady = "mixed", scale = 80,
-		texHeadsStrong = 10, texOpenDark = 0, questText = 10 },
-	{ mapAreas = "both", texList = "smooth", sortReady = "top", texListDark = 100, texOpenDark = 100,
-		chooseStrong = 300, headText = 10, questText = 15 },
-	{ chainRows = "open", mapAreas = "both", texList = "signBanner", texHeads = "line", scale = 120,
-		texListDark = 0, texHeadsStrong = 10, texOpenDark = 100, chooseStrong = 300, headText = 10, headHeight = 10,
-		questPad = 0 },
-	{ chainRows = "open", swapMotion = "fade", mapAreas = "bz", texList = "signTop", texHeads = "carve", scale = 80,
-		texListDark = 100, texOpenStrong = 10, texOpenDark = 100, chooseStrong = 300, headText = 16, questText = 15,
-		questPad = 0 },
-	{ chainRows = "open", mapAreas = "bz", texList = "coll", texHeads = "line", texHeadsStrong = 100,
-		texOpenStrong = 200, chooseStrong = 300 },
-	{ chainRows = "all", swapMotion = "instant", mapAreas = "both", texList = "signBanner", texHeads = "paper",
-		sortReady = "top", texOpenStrong = 10, headText = 16, questText = 10, questPad = 16 },
-	{ chainRows = "all", swapMotion = "instant", texHeads = "carve", texListDark = 0, texHeadsStrong = 10,
-		questText = 15 },
-	{ chainRows = "all", mapAreas = "bz", texList = "lionSide", chooseStrong = 300, questPad = 0 },
-	{ chainRows = "open", swapMotion = "instant", texList = "signSide", chooseStrong = 0, headText = 10,
-		headHeight = -4 },
-	{ texList = "lionTop", texHeads = "carve", scale = 120, texListDark = 100, questPad = 16 },
-	{ mapAreas = "both", texList = "lionBanner", texHeads = "carve", headHeight = -4 },
-	{ mapAreas = "bz", texList = "smooth", texHeads = "carve", headText = 16 },
-	{ texHeads = "line", texListDark = 100, texHeadsStrong = 100 },
-	{ texList = "signTop", texHeads = "paper", sortReady = "mixed" },
-	{ texList = "coll", sortReady = "top" },
-	{ texList = "lionBanner", texHeads = "paper" },
-	{ texList = "lionSide", texHeads = "carve" },
-	{ texList = "signSide", texHeads = "line" },
-	{ texList = "signSide", texHeads = "paper" },
-	{ texList = "smooth", texHeads = "paper" },
-}
--- end of rows
+----------------------------------------
+-- The rows
+----------------------------------------
+-- { { name, its default, its other values ... } ... }: every setting's row (Settings/Rows.lua) but a list's, the player's own order, which
+-- has no values to pair, and the one that isn't saved here; and Questie there or not.
+local function settings()
+	local ns, out = { Logic = {} }, { { "noQuestie", false, true } }
+	for _, f in ipairs({ "Core/TextureRules.lua", "Settings/Rows.lua" }) do
+		assert(loadfile(CQL_ROOT .. "/" .. f))("CleanQuestLog", ns)
+	end
+	for name, p in pairs(ns.SETTINGS) do
+		local s = {}
+		if p.bool ~= nil then
+			s = { not p.bool }
+		elseif p.min then
+			for _, v in ipairs({ p.min, p.max }) do
+				s[#s + 1] = v ~= p.default and v or nil
+			end
+		else
+			for v in pairs(p.choices or {}) do
+				s[#s + 1] = v ~= p.default and v or nil
+			end
+			table.sort(s)
+		end
+		local first = p.default
+		if p.bool ~= nil then
+			first = p.bool
+		end
+		table.insert(s, 1, first)
+		table.insert(s, 1, name)
+		out[#out + 1] = not (p.list or p.outside) and s or nil
+	end
+	table.sort(out, function(a, b)
+		return a[1] < b[1]
+	end)
+	return out
+end
 
+-- The rows, { setting = value } (the defaults left out: the first is all defaults). Each next one starts from a pair no row
+-- holds yet; every other setting then takes the value that adds the most new pairs.
+local function cover(all)
+	local n, left, count, rows, row = #all, {}, 0, {}, {}
+	local function key(i, a, j, b)
+		return i < j and ((i * 64 + a) * 64 + j) * 64 + b or ((j * 64 + b) * 64 + i) * 64 + a
+	end
+	local function each(fn) -- fn(a pair's key, its two settings and values) till it returns true
+		for i = 1, n do
+			for j = i + 1, n do
+				for a = 2, #all[i] do
+					for b = 2, #all[j] do
+						if fn(key(i, a, j, b), i, a, j, b) then
+							return
+						end
+					end
+				end
+			end
+		end
+	end
+	each(function(k)
+		left[k], count = true, count + 1
+	end)
+	for i = 1, n do
+		row[i] = 2
+	end
+	while true do
+		local out = {}
+		for i = 1, n do
+			if row[i] > 2 then
+				out[all[i][1]] = all[i][row[i]]
+			end
+			for j = i + 1, n do
+				local k = key(i, row[i], j, row[j])
+				count, left[k] = count - (left[k] and 1 or 0), nil
+			end
+		end
+		rows[#rows + 1] = out
+		if count == 0 then
+			return rows
+		end
+		row = {}
+		each(function(k, i, a, j, b)
+			if left[k] then
+				row[i], row[j] = a, b
+				return true
+			end
+		end)
+		for t = 1, n do
+			local i, best, most = (t + #rows * 7) % n + 1, nil, -1 -- a turn of 7 gives few rows (40 for 37 settings)
+			for a = 2, #all[i] do
+				local new = 0
+				for j = 1, n do
+					new = new + (row[j] and j ~= i and left[key(i, a, j, row[j])] and 1 or 0)
+				end
+				if new > most then
+					best, most = a, new
+				end
+			end
+			row[i] = row[i] or best
+		end
+	end
+end
+local ROWS = cover(settings())
+local SMALL -- a row at the smallest Scale was made
+
+----------------------------------------
+-- The sessions
+----------------------------------------
 local function wheel(root)
 	for _, f in ipairs(WOW.frames) do
 		if f._scripts and f._scripts.OnMouseWheel and f:IsVisible() then
@@ -271,12 +248,16 @@ for i, row in ipairs(ROWS) do
 		T.eq(count, 0, "/cql check's fail count, with " .. with .. " (" .. err .. ")")
 		T.eq(err, "", "/cql check, with " .. with)
 	end)
+	if row.scale == 80 and not SMALL then
+		SMALL = true
+		-- the window drawn at 100% with the Scale at 80%
+		T.catches("return 1 / L.k * (v or", 'return 1 / L.k * (ns.Setting("scale") == 80 and 100 or')
+	end
 end
 
--- A setting added after the rows were written is in none of them: the rows need writing again. The settings: the
--- fields Reset to defaults clears (ns.ResetSettings); the look and its changes are colours alone, drawn in every look by
--- tests/test_colours.lua; the groups' own order is a list (tests/test_sort.lua).
-T.test("the cover's rows hold every setting (else run python tools/make_cover.py)", function()
+-- Every field Reset to defaults clears (ns.ResetSettings) is in the rows, but the look and its changes (colours alone, drawn in
+-- every look by tests/test_colours.lua) and the groups' own order, a list (tests/test_sort.lua).
+T.test("the rows hold every setting", function()
 	local ns = T.Load()
 	local db, fields = ns.db, {}
 	ns.db = setmetatable({}, { __index = db, __newindex = function(_, k, v)
@@ -306,3 +287,5 @@ T.test("the cover's rows hold every setting (else run python tools/make_cover.py
 	end
 	T.eq(table.concat(missing, ", "), "", "in no row")
 end)
+-- a setting that is reset with the others and in none of Settings/'s lists
+T.catches("wipe(trial)\n\t\tns.ResetLook()", "wipe(trial)\n\t\tns.db.listBold = nil\n\t\tns.ResetLook()")

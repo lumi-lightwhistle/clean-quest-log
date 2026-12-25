@@ -27,19 +27,17 @@ local function byLevel(level)
 end
 
 -- And for quest q, as CQT's T.Title (Tracker/Tracker.lua): the difficulty the game gives the player
--- (C_PlayerInfo.GetContentDifficultyQuestForPlayer, coloured by GetDifficultyColor); where the client has neither, its level's.
+-- (C_PlayerInfo.GetContentDifficultyQuestForPlayer, coloured by GetDifficultyColor); where it gives none, its level's.
 -- The settings' example quests (ids under 1) go by the rule: of a quest it doesn't know the game says it is at your level.
 local function raw(q)
 	if q.id and q.id < 1 then
 		return ruled(q.level)
 	end
-	local PI = rawget(_G, "C_PlayerInfo")
-	local get, colour = PI and PI.GetContentDifficultyQuestForPlayer, rawget(_G, "GetDifficultyColor")
-	if get and colour and q.id then
-		local ok, d = pcall(get, q.id)
+	if q.id then
+		local ok, d = pcall(C_PlayerInfo.GetContentDifficultyQuestForPlayer, q.id)
 		d = ok and ns.Public(d) or nil
 		if d ~= nil then
-			local c = colour(d)
+			local c = GetDifficultyColor(d)
 			if type(c) == "table" and c.r then
 				return c.r, c.g, c.b
 			end

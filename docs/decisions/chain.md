@@ -40,8 +40,8 @@ step gives'".
    the rows back the mock's way to keep checking against data.js). Whenever the chain comes into view (the window
    shown, the pane opened, another quest, its rows changed: `ns.JumpChain`) the current quest's row is at the top
    (held back at the content's end); an ordinary redraw keeps your scroll.
-2. The party: `Data/Party.lua` ports Clean Quest Tracker's detection (`Tracker/Party.lua`): the old
-   `IsUnitOnQuest(logIndex, unit)`, `C_QuestLog.IsUnitOnQuest`, the party-progress tooltip data when those answer
+2. The party: `Data/Party.lua` ports Clean Quest Tracker's detection (`Tracker/Party.lua`):
+   `C_QuestLog.IsUnitOnQuest`, the party-progress tooltip data when that answers
    "secret", then Questie's sync (`QuestieComms:GetQuest`), in that order; a member counts on a row when on its
    quest. Only Questie's sync can see a member on a step you aren't on yourself (done or
    later steps): without Questie, only the current step can show a count. CQL sends nothing and does not hook
@@ -56,12 +56,11 @@ step gives'".
    already shows the giver. Your step's row and the picked one have a second line, the step line: what to do
    (`Logic.ShortObjective`: the objective up to "and bring ..." / ", then ...", without an ending "in X" / "at X" /
    "atop X"; the default) or where (`Logic.StepWhere`: the zone, "A to B" when the hand-in is in another; an arrow
-   is not in Friz Quadrata), picked in the cog menu's "Quest chain" (`db.chainLine`, `ns.ChainLine`). The other rows
+   is not in Friz Quadrata), picked in the cog menu's "Quest chain" (`chainLine`). The other rows
    are one line, 19 high (`chainRow.h1`), their party count left of the XP. The panel kept "NPC · Zone" until item 8.
 7. Which rows have the step line (the user: "the option to always show the second line", "upcoming and future
    quests also"): the cog menu's "Quest chain" has a second radio group, "On your step and the picked one" (the
-   default), "On steps not completed" (yours and every step after it) and "On every step" (`db.chainRows`,
-   `ns.ChainRows`). The user's word for a done step is "Completed", in the menu and the mocks.
+   default), "On steps not completed" (yours and every step after it) and "On every step" (`chainRows`). The user's word for a done step is "Completed", in the menu and the mocks.
    `Logic.ShortObjective` now also stops at the first sentence's end (". " before a capital).
 
 Superseded parts: `docs/history/decisions-archive.md`, The chain pane: the whole chain, the party, the step's objective, Esc (items 9 and 11, the selected quest on the XP bar and its 15 segments).
@@ -89,7 +88,7 @@ Superseded parts: `docs/history/decisions-archive.md`, The chain pane: the whole
   longer drawn (kept in Media).
 
 ## Map mode: the map is Blizzard's own (14 Dec 2026)
-- MM2 built 14 Dec (`UI/Frame/MapChain.lua`): the cog's Map mode options > Quest chain: "Drawer over the map, by the
+- MM2 built 14 Dec (`UI/Drawer/Pane/MapChain.lua`): the cog's Map mode options > Quest chain: "Drawer over the map, by the
   list" (default), "Drawer over the map, far edge", "Tab in the quest". The drawer is the chain pane and its panel,
   236 wide, as tall as its content (never past the map), over the map; the map's chain button (top corner by the list)
   shows and hides it, "No chain" on a single quest. The tab: Quest | Chain · step N of M ("Chain · none" greyed) over
@@ -108,8 +107,10 @@ Superseded parts: `docs/history/decisions-archive.md`, The chain pane: the whole
 - Why the switch (the user, earlier that day): not a new default, but an option a player turns on "so it'll be
   automatically open up quest chain ... for each quest page" and "it persists for whenever they change to any other
   quest". Its name: the user's own words, "auto-open chains".
-- Built: `Settings/Settings.lua` (db.autoChain, off; db.tipRightBack, account-wide), `UI/Frame/MapChain.lua`
-  (ns.AutoOpenChain from ns.SelectQuest: a click, Up / Down, the menu, OpenQuest; the drawer's wish or the Chain tab;
+- Only a quest the player opens or steps to opens its chain, not one selected on the way (the Ready tab, the next after an abandon): the user,
+  25 Dec 2026. A chain already open stays open for it.
+- Built: `Settings/Settings.lua` (db.autoChain, off; db.tipRightBack, account-wide), `UI/Drawer/Pane/MapChain.lua`
+  (ns.AutoOpenChain: a click, Up / Down, the menu's Show, OpenQuest; the drawer's wish or the Chain tab;
   the chain line, the turn-in line and Back shut it for that quest only), `UI/Frame/SwapBar.lua` (the tick box, the
   list's soft one since round 60, its right edge on the fold button's; the tip: Blizzard's GlowBoxTemplate, its arrow turned up, the
   yellow x; its x or a right-click on the quest's side puts it away for good, Back alone doesn't), Options › Quest

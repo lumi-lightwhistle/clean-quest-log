@@ -1,8 +1,7 @@
 -- Clean Quest Log: the Questie bridge's places: a quest's objectives and their spawns, Questie's dungeon table
--- (ZoneDB), whether Questie is loaded and glows a quest on the map itself (the settings window's Questie rows, the
--- map's hover glow), and its placed map icons (UI/Frame/MapDim.lua); here because Data/Questie.lua is at its size
--- limit. Extends ns.Questie. Every read is
--- pcall'd or rawget'd; nothing is cached until Questie is ready.
+-- (ZoneDB), whether it glows a quest on the map itself (the settings window's Questie rows, the map's hover glow), and
+-- its placed map icons (UI/Map/MapDim.lua). Extends ns.Questie. Every read is pcall'd or rawget'd; nothing is cached
+-- until Questie is ready.
 local _, ns = ...
 local Q = ns.Questie
 local L = ns.Layout
@@ -42,7 +41,7 @@ local function addSpawns(into, spawns)
 					break
 				end
 				if type(p) == "table" and type(p[1]) == "number" and type(p[2]) == "number" then
-					out[#out + 1] = { p[1], p[2] }
+					out[#out + 1] = p -- (Questie's own, only read)
 				end
 			end
 		end
@@ -69,8 +68,8 @@ end
 -- A quest's objectives (QuestieDB's objectives: { creatures, objects, items, reputation, kill credits, spells })
 ----------------------------------------
 local function first(name, qid)
-	local a = rawget(_G, "LibQuestieDB")
-	local t = type(a) == "table" and type(a.ObjectiveFirst) == "table" and a.ObjectiveFirst[name]
+	local a = Q.Lib()
+	local t = a and type(a.ObjectiveFirst) == "table" and a.ObjectiveFirst[name]
 	if type(t) ~= "table" then
 		local db = module("QuestieDB")
 		t = db and db[name]
@@ -188,7 +187,7 @@ function Q.IsDungeon(zid)
 	return ok and yes == true
 end
 
-function Q.Dungeon(zid)
+Q.Once("Dungeon", function(zid)
 	if not Q.IsDungeon(zid) then
 		return nil
 	end
@@ -206,7 +205,7 @@ function Q.Dungeon(zid)
 		end
 	end
 	return out
-end
+end)
 
 ----------------------------------------
 -- Where a chain step takes you (the chain panel's places; Logic.StepAt)
@@ -299,13 +298,8 @@ function Q.ResetPlaces()
 end
 
 ----------------------------------------
--- Questie itself: loaded, glowing a quest's map icons on its own, its fade level and its placed map icons
+-- Questie itself: glowing a quest's map icons on its own, its fade level and its placed map icons
 ----------------------------------------
--- True when Questie (the add-on, not its database alone) is loaded: the settings window's Questie rows work.
-function Q.Loaded()
-	return type(rawget(_G, "Questie")) == "table"
-end
-
 -- The icon Questie marks an objective with on the map (Q.Objectives): its own `icon`, else its `kind`'s; the player's own
 -- choice of it (Questie's usedIcons: read only); nil without the add-on, or before it has set them.
 local KIND = { slay = "ICON_TYPE_SLAY", loot = "ICON_TYPE_LOOT", event = "ICON_TYPE_EVENT", object = "ICON_TYPE_OBJECT",
@@ -346,32 +340,22 @@ function Q.FadeLevel()
 	return type(v) == "number" and v or nil
 end
 
--- The Questie version UI/Frame/MapDim.lua was made against (12.21.0, 17 Dec 2026): its major only. Another major, or a
+-- The Questie version UI/Map/MapDim.lua was made against (12.21.0, 17 Dec 2026): its major only. Another major, or a
 -- module or function it reads gone, and nothing is dimmed (docs/decisions/map-dim.md).
 Q.DIM_MAJOR = "12"
 local mapIcons -- Questie's HereBeDragons pins module (HBDPins) once found; false: not this Questie
 
 -- Questie's pins module when this Questie's icons can be dimmed, else nil. The version and the module are looked up
--- until found, or once Questie is ready (Questie.API.isReady): then kept.
+-- until found, or once Questie is ready: then kept.
 local function pins()
 	if mapIcons == nil then
-		local qt = rawget(_G, "Questie")
-		local api = type(qt) == "table" and rawget(qt, "API")
-		if type(api) == "table" and rawget(api, "isReady") then
+		if Q.QuestieReady() then
 			mapIcons = false
 		end
-		local loader = rawget(_G, "QuestieLoader")
-		local meta = C_AddOns and C_AddOns.GetAddOnMetadata
-		local okv, v = false, nil
-		if meta then
-			okv, v = ns.CallOut("Questie", meta, "Questie", "Version")
-		end
-		if okv and type(v) == "string" and v:match("^(%d+)%.") == Q.DIM_MAJOR and type(loader) == "table"
-			and type(loader.ImportModule) == "function" then
-			local ok, hbd = ns.CallOut("Questie", loader.ImportModule, loader, "HBDPins")
-			if ok and type(hbd) == "table" and type(hbd.EnumerateWorldMapIcons) == "function" then
-				mapIcons = hbd
-			end
+		local v = Q.Toc("Questie", "Version")
+		local hbd = v and v:match("^(%d+)%.") == Q.DIM_MAJOR and Q.Module("HBDPins")
+		if hbd and type(hbd.EnumerateWorldMapIcons) == "function" then
+			mapIcons = hbd
 		end
 	end
 	return mapIcons or nil

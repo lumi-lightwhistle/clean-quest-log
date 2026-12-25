@@ -115,6 +115,8 @@ T.test("which place: the goal's zone, the turn-in's with nothing to do on the wa
 	ns = open({ zone = "Western Plaguelands", sort = WPL, to = { 27, 34 } })
 	T.eq(files(ns, true), "1422", "a goal with no known place: its own zone")
 end)
+-- a delivery's map lies round its zone, not whom it goes to
+T.catches("#Logic.GoalsTold(q.goals, ctx.e.obj) == 0", "false")
 
 T.test("no Questie: the heading's own zone, or none where it is no place", function()
 	local ns = open({ zone = "Western Plaguelands", bare = true })
@@ -142,6 +144,8 @@ T.test("a dungeon: its big painting, or the way in; a battleground: none, its cr
 	ns.SetIcon(want, "PvPBadge")
 	T.eq(tostring(crest:GetTexture()) .. tostring(crest:GetAtlas()), tostring(want:GetTexture()) .. tostring(want:GetAtlas()), "the list's crest")
 end)
+-- a battleground's quest shows a map
+T.catches("p.k ~= 3 and inZone(", "inZone(")
 
 T.test("complete: the same bit of map in its own colours; failed: brown", function()
 	local ns = open({ spots = { { 66, 36 } }, ready = true })
@@ -166,6 +170,8 @@ T.test("complete: the same bit of map in its own colours; failed: brown", functi
 	T.eq(n, 0, "failed: no colour")
 	T.ok(brown > 0, "the brown stays")
 end)
+-- the colours spread each time a finished quest's page opens
+T.catches("if seen and colour and", "if done and colour and")
 
 T.test("completed as you look: the colours spread from the place once, under a second", function()
 	local ns = open({ spots = { { 66, 36 } } })
@@ -201,7 +207,7 @@ T.test("completed with the window closed, or on another quest's page: the colour
 	local ns = open({ spots = { { 66, 36 } } })
 	ns.frame:Hide()
 	finish(ns)
-	ns.Show()
+	T.ShowPage(ns)
 	T.near(disc(ns), ns.Layout.pageMap.spread.r, TOL, "no spreading for what you didn't see")
 	ns = open({ spots = { { 66, 36 } } })
 	ns.SelectQuest(7261)
@@ -237,3 +243,5 @@ T.test("more of the map explored: laid over it, as strong together as the one", 
 	T.eq(files(ns, true), "1452 77", "both")
 	T.near(1 - (1 - pieces(ns, true)[1]._calls.SetGradient[2].a) ^ 2, one, TOL, "two layers, one strength")
 end)
+-- the explored parts of the map twice as strong
+T.catches("Logic.Explored(art.pieces) and 1 - sqrt(1 - a) or ", "")

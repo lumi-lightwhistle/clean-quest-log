@@ -20,16 +20,16 @@ end
 -- a share of their width: the user, 21 Dec, saw gaps at both ends) so the red fills it, flush with the page above, the
 -- footer below and the window's edges; at each join a line, dark on the left third's edge and light on the right's
 -- (`join` wide each, 1 in from the top and foot).
+local function artH() -- the art's height, its clear margins with it
+	return L.strip.h / (1 - L.buttons.clear.t - L.buttons.clear.b)
+end
+
 local function shape(b, noL, noR)
 	local s = b.slices
-	if not s then -- the UIPanelButtonTemplate fallback: as it comes
-		return
-	end
-	local B, U = L.buttons, ns.U
-	local th = B.h / (1 - B.clear.t - B.clear.b) -- the art's height
+	local B, U, th = L.buttons, ns.U, artH()
 	local up, down = U(B.clear.t * th), U(B.clear.b * th)
 	local l, c, r = s[1], s[2], s[3]
-	local cw = l:GetWidth() * th / B.h -- the caps keep the art's aspect
+	local cw = l:GetWidth() * th / L.strip.h -- the caps keep the art's aspect
 	local side = B.clear.s * cw
 	for _, t in ipairs({ l, c, r, b.hl }) do
 		t:ClearAllPoints()
@@ -50,19 +50,14 @@ end
 
 -- A greyed third keeps the lit art's gold rims (the user, 21 Dec 2026: the grey ones made Share look "lost a pixel in
 -- height"): strips of the enabled art's own top and bottom rows (L.buttons.rim, shares of its height), over each shown
--- slice's grey ones while the button is off. No atlas info (a fallback button): none.
+-- slice's grey ones while the button is off.
 local RIM_ART = { "128-RedButton-Left", "_128-RedButton-Center", "128-RedButton-Right" }
 
 local function rims(b)
-	local info = C_Texture and C_Texture.GetAtlasInfo
-	if not (b.slices and info) then
-		return
-	end
-	local B = L.buttons
-	local R, th = B.rim, B.h / (1 - B.clear.t - B.clear.b) -- the art's height (shape)
+	local R, th = L.buttons.rim, artH()
 	b.rims = {}
 	for i, slice in ipairs(b.slices) do
-		local a = slice:IsShown() and info(RIM_ART[i])
+		local a = slice:IsShown() and C_Texture.GetAtlasInfo(RIM_ART[i])
 		if a and (a.file or a.filename) then
 			local l, r = a.leftTexCoord or 0, a.rightTexCoord or 1
 			local t, btm = a.topTexCoord or 0, a.bottomTexCoord or 1
@@ -108,7 +103,7 @@ function ns.BuildButtons()
 	local f = ns.frame
 	local B = L.buttons
 	local function make(box, text, left, right) -- left, right: another third on that side
-		local b = ns.RedButton(F.pageStrip, box.w, B.h, text, B.font, left, right)
+		local b = ns.RedButton(F.pageStrip, box.w, box.h, text, B.font, left, right)
 		b.keepRim = true -- greyed in a look's own colours: its rim stays lit too (Core/ButtonArt.lua)
 		shape(b, b.noL, b.noR)
 		rims(b)
@@ -117,7 +112,7 @@ function ns.BuildButtons()
 				x:SetAlpha(ns.C.art.btn and 0 or 1)
 			end
 		end)
-		ns.Place(b, f, box.x, B.y, box.w, B.h)
+		ns.PlaceBox(b, f, box)
 		b.joins = { left = left and joinLine(b, false) or nil, right = right and joinLine(b, true) or nil }
 		return b
 	end
@@ -174,15 +169,12 @@ function ns.ButtonsTick()
 	local stock = ns.StockAbandonShown()
 	if stock ~= stockWas then
 		stockWas = stock
-		ns.RenderButtons()
+		ns.Redraw({ buttons = true })
 	end
 end
 
-for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "GROUP_ROSTER_UPDATE",
-	"QUEST_WATCH_LIST_CHANGED" }) do
+for _, event in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "GROUP_ROSTER_UPDATE" }) do
 	ns.On(event, function()
-		if ns.Snapshot.Shown() then -- show draws them
-			ns.RenderButtons()
-		end
+		ns.Redraw({ buttons = true })
 	end)
 end

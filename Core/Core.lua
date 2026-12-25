@@ -11,10 +11,9 @@ API._internal = ns -- the in-game /run probes (docs/probes.md) reach the namespa
 -- Secret values: every number from the game passes this before arithmetic; a secret skips that update.
 ----------------------------------------
 function ns.Public(v)
-	local secret = rawget(_G, "issecretvalue")
-	if secret and v ~= nil then
-		local ok, isSecret = pcall(secret, v)
-		if not ok or isSecret then
+	if v ~= nil then
+		local ok, secret = pcall(issecretvalue, v)
+		if not ok or secret then
 			return nil
 		end
 	end
@@ -48,14 +47,12 @@ function ns.Record(area, err, level)
 			return e
 		end
 	end
-	local stack = level and rawget(_G, "debugstack")
-	local e = { area = area, msg = msg, stack = stack and stack(level) or nil, count = 1 }
+	local e = { area = area, msg = msg, stack = level and debugstack(level) or nil, count = 1 }
 	table.insert(list, 1, e)
 	list[KEEP + 1] = nil
-	local handler = rawget(_G, "geterrorhandler")
-	if handler and now - (sentAt[area] or -QUIET) >= QUIET then
+	if now - (sentAt[area] or -QUIET) >= QUIET then
 		sentAt[area] = now
-		pcall(handler(), err)
+		pcall(geterrorhandler(), err)
 	end
 	return e
 end
@@ -94,20 +91,6 @@ function ns.Try(area, fn, ...)
 	return xpcall(run, c)
 end
 
--- A per-frame driver that can't flood: the OnUpdate script for fn(self, elapsed). On an error the frame's OnUpdate is
--- cleared, stop(self) (when given) puts its work at the end, and the error is kept once (before: an error every frame
--- until /reload).
-function ns.Guard(area, fn, stop)
-	return function(self, el)
-		if not ns.Try(area, fn, self, el) then
-			self:SetScript("OnUpdate", nil) -- stopped: kept once, not every frame
-			if stop then
-				ns.Try(area, stop, self)
-			end
-		end
-	end
-end
-
 local function counted(dep, ok, ...)
 	if not ok then
 		ns.outsideFails[dep] = (ns.outsideFails[dep] or 0) + 1
@@ -120,17 +103,75 @@ function ns.CallOut(dep, fn, ...)
 	return counted(dep, pcall(fn, ...))
 end
 
+-- The game's timers, the one way to them (an error in one would reach the game alone, never /cql check): fn() in `seconds` (0: the
+-- next frame).
+function ns.After(seconds, area, fn)
+	C_Timer.After(seconds, function()
+		ns.Try(area, fn)
+	end)
+end
+
+-- fn() every `seconds`, until what it returns is cancelled.
+function ns.Every(seconds, area, fn)
+	return C_Timer.NewTicker(seconds, function()
+		ns.Try(area, fn)
+	end)
+end
+
+----------------------------------------
+-- The game's sounds and a press elsewhere: the one way to each
+----------------------------------------
+-- The game's sound `name` (in SOUNDKIT), under its switch in Settings > General: "Clicks and page turns", or, for the log itself,
+-- "Opening and closing the log".
+function ns.Sound(name, log)
+	local id = SOUNDKIT[name] or ns.Refused(name)
+	if id and ns.Setting(log and "soundWindow" or "soundFocus") then
+		pcall(PlaySound, id)
+	end
+end
+
+-- A tick box's, going on or off.
+function ns.TickSound(on)
+	ns.Sound(on and "IG_MAINMENU_OPTION_CHECKBOX_ON" or "IG_MAINMENU_OPTION_CHECKBOX_OFF")
+end
+
+-- fn() at a press of the mouse anywhere but on the frames given, while it is on: returns its switch. Off, the game doesn't call.
+function ns.Elsewhere(area, fn, ...)
+	local watch, mine = CreateFrame("Frame"), { ... }
+	watch:SetScript("OnEvent", function()
+		for _, f in ipairs(mine) do
+			if f:IsMouseOver() then
+				return
+			end
+		end
+		ns.Try(area, fn)
+	end)
+	return function(on)
+		pcall(on and watch.RegisterEvent or watch.UnregisterEvent, watch, "GLOBAL_MOUSE_DOWN")
+	end
+end
+
 ----------------------------------------
 -- Events
 ----------------------------------------
 local handlers = {}
 local hub = CreateFrame("Frame")
+ns.refused = {} -- what is asked of the game by its name in a text and isn't there: events, atlases, hooks, sounds (/cql check)
+
+function ns.Refused(name)
+	for _, known in ipairs(ns.refused) do
+		if known == name then
+			return
+		end
+	end
+	ns.refused[#ns.refused + 1] = name
+end
 
 function ns.On(event, fn)
 	if not handlers[event] then
 		handlers[event] = {}
-		if event ~= "ADDON_LOADED" then
-			pcall(hub.RegisterEvent, hub, event)
+		if event ~= "ADDON_LOADED" and not pcall(hub.RegisterEvent, hub, event) then
+			ns.Refused(event)
 		end
 	end
 	local list = handlers[event]
@@ -143,7 +184,7 @@ hub:SetScript("OnEvent", function(_, event, ...)
 		if ... ~= ADDON then
 			return
 		end
-		ns.LoadSettings()
+		ns.Try("settings", ns.LoadSettings)
 	end
 	local list = handlers[event]
 	if list then
@@ -166,13 +207,13 @@ function ns.InCombat()
 	return InCombatLockdown() or ns.combat
 end
 
+-- Whether the game refuses us frame f now: a protected one of its own (or one a secure frame hangs on), till the fight ends.
+function ns.Locked(f)
+	return f and ns.InCombat() and f.IsProtected and f:IsProtected() and true or false
+end
+
 function ns.Print(msg)
-	local frame = rawget(_G, "DEFAULT_CHAT_FRAME")
-	if frame then
-		frame:AddMessage(ns.C.code.gold .. "Clean Quest Log:|r " .. tostring(msg))
-	else
-		print("Clean Quest Log: " .. tostring(msg))
-	end
+	DEFAULT_CHAT_FRAME:AddMessage(ns.C.code.gold .. "Clean Quest Log:|r " .. tostring(msg))
 end
 
 ----------------------------------------

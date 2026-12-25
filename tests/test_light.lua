@@ -1,6 +1,6 @@
 -- light (round 44 part 5, the user's picks, 22 Dec 2026; one look for every ping, 23 Dec 2026: docs/decisions/map-light.md):
--- the map highlight (UI/Frame/MapLight.lua, MapLamp.lua, MapShade.lua, MapGo.lua, MapSmall.lua, MapBack.lua,
--- UI/Drawer/Map/LightRules.lua, UI/Page/PageLamp.lua; its rings: test_rings.lua). The darkness's grid (pure): dark but for the
+-- the map highlight (UI/Map/MapLight.lua, MapLamp.lua, MapShade.lua, MapGo.lua, MapSmall.lua, MapBack.lua,
+-- UI/Map/LightRules.lua, UI/Page/PageLamp.lua; its rings: test_rings.lua). The darkness's grid (pure): dark but for the
 -- places, no gap and no overlap. The pointer's light: it waits, holds and turns to the next without a blink. A person or a
 -- goal pointed at lit on the docked map; clicked: the map there, its ring once more, then the light gone by itself, the
 -- turn-in's mark kept till the page closes, a button back to the zone it was turned from; what lets it go early; an unfinished
@@ -57,6 +57,10 @@ T.test("the darkness: clear round a place, whole from the outer ring on, once ev
 	T.eq(shareAt(g, grid(g, { { 0, 0 } }, CW, CH, S), 5, 5), 0)
 	T.eq(grid(g, { { -30, 140 } }, CW, CH, S), 1, "off the map: all dark")
 end)
+-- the whole map dark, the place too
+T.catches("max(-0.5, min(1.5, (sqrt(far[i]) - inner) / (outer - inner)))", "1.5")
+-- the dark part in a piece per row
+T.catches("o and out[o + 1] == x0 and out[o + 3] == x1 and out[o + 4] == y0", "false")
 
 T.test("the label: under what it names, over it at the map's foot, whole on the map and clear of the chain panel", function()
 	T.MockLog()
@@ -68,6 +72,8 @@ T.test("the label: under what it names, over it at the map's foot, whole on the 
 	T.same({ at(690, 100, 130, 80, 40, B, 4, 5) }, { 612, 134 }, "and from the right")
 	T.same({ at(450, 100, 130, 80, 40, { x0 = 0, x1 = 461, h = 465 }, 4, 5) }, { 376, 134 }, "clear of the chain panel")
 end)
+-- the label runs off the map's foot
+T.catches("if y + h > B.h - side", "if false")
 
 T.test("a clicked place's light: whole for 1 s, then gone over another, slowly at both ends", function()
 	T.MockLog()
@@ -262,6 +268,12 @@ T.test("the turn-in pointed at: the map darker but round them, a grey mark ringe
 	WOW.Advance(A.fade * 2)
 	T.eq(Li.dark:IsShown() or Li.top:IsShown(), false)
 end)
+-- an unfinished quest's mark gold
+T.catches('q.ready and "ready" or "not', '"ready')
+-- the mark and its label grow with the map's zoom
+T.catches("\tlit:SetScale(1 / V.k)\n", "")
+-- the darkness over the game's and Questie's icons
+T.catches("dark:GetParent()) + 4", "dark:GetParent()) + 40")
 
 T.test("a quest that can be handed in: the gold mark and ring, its note green", function()
 	local ns, w, Li = open({ cdb = { selected = 6804 } })
@@ -292,13 +304,15 @@ T.test("a goal pointed at: all its places lit, a ring round each, under one labe
 	T.near(x + Li.label:GetWidth() / 2, 55 / 100 * W, 0.01, "the middle of them")
 	local low = Li.on.out[1].x < Li.on.out[2].x and Li.on.out[1] or Li.on.out[2]
 	T.ok(-y > low.y + low.r, "under the lowest one's ring")
-	run(0.5)
+	run(0.54)
 	T.eq(closing(Li), "", "at rest")
 	T.ok(Li.rings.n > 0, "and there")
 	leave(b)
 	run(0.24)
 	T.eq(Li.lit, nil)
 end)
+-- a goal's rings stand there, never closing in
+T.catches("\t\ton.rings:Play(now)\n", "")
 
 T.test("zoomed: the label by what is in view; out of view, the small map; the map can't show it at all: today's tooltip", function()
 	local ns, w, Li = open()
@@ -322,6 +336,8 @@ T.test("zoomed: the label by what is in view; out of view, the small map; the ma
 	T.ok(GameTooltip:IsOwned(b), "the page's tooltip says where")
 	leave(b)
 end)
+-- the label by places out of view
+T.catches("if sees then\n\t\t\tx0, x1 =", "if true then\n\t\t\tx0, x1 =")
 
 T.test("from one line to the next: the map stays dark, one clear spot closes as the next opens, the name slides over", function()
 	local ns, w, Li = open()
@@ -374,6 +390,10 @@ T.test("from one line to the next: the map stays dark, one clear spot closes as 
 	a:Click()
 	T.eq(Li.lit.who, "end")
 end)
+-- the map brightens between two lines (a blink)
+T.catches("last.dark:SetAlpha(over", "last.dark:SetAlpha(1 - u")
+-- the label jumps from one place to the next
+T.catches("glide.w and label:IsShown()", "false")
 
 ----------------------------------------
 -- The click
@@ -394,7 +414,7 @@ T.test("a click on the turn-in: its ring once more; dark for 1 s, gone over anot
 		T.eq(Li.Gliding(), false, "the same light")
 		T.eq(label(Li), "Ogtinc|Azshara \194\183 42.4, 42.6|Not finished: 0 of 2 goals")
 		T.eq(ns.F.mapBack, nil, "no map to go back to: no button")
-		T.eq(ns.S.obj, "end")
+		T.eq(ns.S.panel.obj, "end")
 		-- its time: whole, then away; the pointer resting on the name doesn't hold it
 		run(0.96)
 		T.eq(Li.dark:GetAlpha(), 1, "whole for a second")
@@ -439,7 +459,7 @@ T.test("a click on the turn-in: its ring once more; dark for 1 s, gone over anot
 		-- Back; another quest; the window shut
 		ns.SwapBack()
 		WOW.NextFrame()
-		T.eq(ns.S.obj, nil, "Back")
+		T.eq(ns.S.panel.obj, nil, "Back")
 		T.eq(Li.stay:IsShown(), false)
 		ns.OpenSwap()
 		WOW.NextFrame()
@@ -449,7 +469,7 @@ T.test("a click on the turn-in: its ring once more; dark for 1 s, gone over anot
 		T.ok(stays())
 		ns.SelectQuest(6804)
 		WOW.NextFrame()
-		T.eq(ns.S.obj, nil, "another quest")
+		T.eq(ns.S.panel.obj, nil, "another quest")
 		T.eq(Li.stay:IsShown(), false)
 		b:Click()
 		T.eq(Li.lit.key, "end:6804")
@@ -458,20 +478,28 @@ T.test("a click on the turn-in: its ring once more; dark for 1 s, gone over anot
 		T.eq(Li.stay.mark.icon:GetTexture(), "complete", "gold: it can be handed in")
 		ns.Hide()
 		T.eq(Li.stay:IsShown() or Li.dark:IsShown() or Li.top:IsShown(), false, "nothing left on the game's map")
-		T.eq(ns.S.obj, nil, "the window shut")
+		T.eq(ns.S.panel.obj, nil, "the window shut")
 	end)
+-- the turn-in's mark goes with the light
+T.catches('ns.S.panel.obj == "end" and not ns.S.panel.pick and child and asked("end")', "false")
+-- the turn-in's mark outlives the page's Back
+T.catches("\tend\n\tns.ResetStep()\nend\n", "\tend\nend\n")
+-- the map stays dark after a click
+T.catches("LightLeft(now - G.on", "LightLeft(0")
+-- the turn-in's mark as strong as the lit place
+T.catches("at and p and p.key ~= at.key", "false")
 
 T.test("a click on a goal: its rings close in once more, then its light goes; the same again: from the start", function()
 	local ns, w, Li = open()
 	local b = goalRow(ns)
 	point(b)
-	run(0.5)
+	run(0.54)
 	T.eq(closing(Li), "")
 	b:Click()
 	T.eq(closing(Li), "2 rings", "something happens on the click")
 	T.eq(Li.lit.key, "goal:92069:1")
 	T.ok(Li.dark:IsShown() and #Li.lit.pts == 3, "the rest dark round every place")
-	T.eq(ns.S.obj, nil, "no mark of the turn-in's")
+	T.eq(ns.S.panel.obj, nil, "no mark of the turn-in's")
 	run(0.52)
 	T.eq(closing(Li), "", "at rest while it is lit")
 	T.ok(Li.rings.n > 0)
@@ -485,6 +513,8 @@ T.test("a click on a goal: its rings close in once more, then its light goes; th
 	run(0.9)
 	T.eq(Li.dark:GetAlpha(), 1, "its time from the last click")
 end)
+-- a click on a line already lit: nothing happens on the map
+T.catches(" or G and G.ring or false", "")
 
 T.test("the clicked line keeps a light behind it, fading with the map's; the page drawn again: in its new place; gone: none", function()
 	local ns, w, Li = open()
@@ -524,6 +554,8 @@ T.test("the clicked line keeps a light behind it, fading with the map's; the pag
 	T.eq(on.b.shown, nil, "another quest's page: none")
 	ns.PlaceRound, ns.HideRound, ns.ShadeRound = place, hide, shade
 end)
+-- the page's light behind the line doesn't fade with the map's
+T.catches("elseif lamp.shown then", "elseif false then")
 
 T.test("a goal or the turn-in in another zone: the small map; a click turns the map there; Back to the zone it was", function()
 	local ns, w, Li = open()
@@ -561,31 +593,29 @@ T.test("a goal or the turn-in in another zone: the small map; a click turns the 
 	T.eq(GameTooltip:IsShown(), false)
 	b:Click()
 	T.eq(f:IsShown(), false, "it gives way at once")
-	T.eq(ns.S.home, DESO_UI)
+	T.eq(ns.S.panel.home, DESO_UI)
 	T.eq(w.queue[#w.queue], AZ_UI, "the map turned through the game")
-	T.eq(Li.lit, nil, "nothing till it comes")
 	w.deliver()
-	WOW.NextFrame()
 	T.eq(Li.lit.key, "end:92069", "lit there")
 	T.eq(closing(Li), "mark", "and ringed there")
 	leave(b)
 	local back = ns.F.mapBack
 	T.ok(back:IsShown())
 	T.eq(back.btn.word:GetText(), "Back to Desolace")
-	T.eq(ns.S.mapZ, AZ)
+	T.eq(ns.S.panel.mapZ, AZ)
 	-- a goal clicked there as well: still back to Desolace
 	local g = goalRow(ns)
 	point(g)
 	T.eq(Li.lit.key, "goal:92069:1", "on the map shown")
 	g:Click()
-	T.eq(ns.S.home, DESO_UI)
+	T.eq(ns.S.panel.home, DESO_UI)
 	leave(g)
 	T.ok(back:IsShown())
 	run(4)
 	T.ok(back:IsShown(), "it stays after the light")
 	back.btn:Click()
-	T.eq(ns.S.home, nil)
-	T.eq(ns.S.mapZ, nil)
+	T.eq(ns.S.panel.home, nil)
+	T.eq(ns.S.panel.mapZ, nil)
 	T.eq(w.queue[#w.queue], DESO_UI, "back where they were")
 	while #w.queue > 0 do
 		w.deliver()
@@ -619,9 +649,17 @@ T.test("a goal or the turn-in in another zone: the small map; a click turns the 
 	-- the page's Back: the button goes with it
 	ns.SwapBack()
 	WOW.NextFrame()
-	T.eq(ns.S.home, nil)
+	T.eq(ns.S.panel.home, nil)
 	T.eq(back:IsShown(), false)
 end)
+-- the small map's foot words against its picture
+T.catches("y = y + B.ph + B.pic", "y = y + B.ph")
+-- no way back to the map it was turned from
+T.catches("S.panel.home or shown or p", "p")
+-- the small map jumps from one line to the next
+T.catches("if was and not again", "if false")
+-- a goal's places unmarked on the small map
+T.catches("\t\tlayRings(p.pts)\n", "")
 
 T.test("the map turned away by the user: the light goes at once, the map stays theirs; a moment of the game's own is none", function()
 	local ns, w, Li = open()
@@ -644,8 +682,8 @@ T.test("the map turned away by the user: the light goes at once, the map stays t
 		WOW.Advance(0.1)
 	end
 	WOW.RunTimers()
-	T.eq(ns.S.home, nil, "the user's own turn")
-	T.eq(ns.S.mapZ, nil)
+	T.eq(ns.S.panel.home, nil, "the user's own turn")
+	T.eq(ns.S.panel.mapZ, nil)
 	WOW.Advance(1)
 	ns.RenderDrawer()
 	T.eq(#w.queue, 0, "the map not turned again")
@@ -655,6 +693,8 @@ T.test("the map turned away by the user: the light goes at once, the map stays t
 	T.eq(ns.F.mapBack:IsShown(), false, "no way back from where they went themselves")
 	T.ok(Li.stay:IsShown(), "their mark on their own map")
 end)
+-- a moment of another map takes the way back
+T.catches("GetTime() - away.since >= L.mm.light.away", "true")
 
 T.test("a turn-in in another zone than the quest's, the map turned on by the user: not turned back to the quest's either", function()
 	local ns, w = open({ before = function(F)
@@ -670,19 +710,24 @@ T.test("a turn-in in another zone than the quest's, the map turned on by the use
 		WOW.Advance(0.1)
 	end
 	WOW.RunTimers()
-	T.eq(ns.S.mapZ, nil, "let go")
+	T.eq(ns.S.panel.mapZ, nil, "let go")
 	WOW.Advance(1)
 	ns.RenderDrawer()
 	T.eq(#w.queue, 0, "the map not turned again")
 	T.eq(w.mapID, 1453)
 end)
+-- the map turned back to the quest's after the user turned it away
+T.catches("ns.MapDock.Keep(ns.Redraw, ", "ns.Redraw(")
 
 T.test("the map not there in time: the click let go; no light out of the blue when it comes", function()
 	local ns, w, Li = open()
 	w.setMap(DESO_UI)
 	WOW.NextFrame()
+	w.late = true
 	ns.F.pageBlocks.metaBtn:Click()
 	T.ok(Li.go, "waiting for it")
+	run(0.1)
+	T.eq(Li.lit, nil, "nothing till it comes")
 	run(ns.Layout.mm.light.wait + 0.1)
 	T.eq(Li.go, nil, "not for ever")
 	w.deliver()
@@ -690,6 +735,8 @@ T.test("the map not there in time: the click let go; no light out of the blue wh
 	T.eq(Li.lit, nil)
 	T.ok(ns.F.mapBack:IsShown() and Li.stay:IsShown(), "their mark and the way back all the same")
 end)
+-- a map that comes late lights up out of the blue
+T.catches("now - G.at > A.wait or ", "")
 
 T.test("the map moved or zoomed meanwhile: let go at once, quickly out; the game settling its view first doesn't count", function()
 	local ns, w, Li = open()
@@ -724,6 +771,10 @@ T.test("the map moved or zoomed meanwhile: let go at once, quickly out; the game
 	run(0.4)
 	T.eq(Li.go or Li.lit, nil)
 end)
+-- the map stays dark while the user drags it
+T.catches("> A.stir", "> 1e9")
+-- the game settling its view lets the light go
+T.catches("now - G.on < A.settle", "now == G.on")
 
 T.test("zoomed out of their view: a click shows the map whole again, them on it", function()
 	local ns, w, Li = open()
@@ -772,10 +823,10 @@ T.test("in combat: a place on the map shown works; one the map must turn to does
 	point(b)
 	T.eq(ns.F.mapSmall.foot:GetText(), "The map can't turn in combat")
 	b:Click()
-	T.eq(ns.S.obj, nil, "nothing")
-	T.eq(ns.S.home, nil)
+	T.eq(ns.S.panel.obj, nil, "nothing")
+	T.eq(ns.S.panel.home, nil)
 	T.ok(ns.F.mapSmall:IsShown(), "the small map still says where")
-	T.eq(ns.MapDock.owed, nil, "nothing owed")
+	T.eq(ns.MapDock.Stands(), "docked", "nothing owed")
 	WOW.LeaveCombat()
 	WOW.NextFrame()
 	T.eq(ns.F.mapSmall.foot:GetText(), "Click to go there")
@@ -790,9 +841,11 @@ T.test("in combat: a place on the map shown works; one the map must turn to does
 	WOW.EnterCombat()
 	ns.F.mapBack.btn:Click()
 	T.eq(T.Chat(), "Clean Quest Log: The map can't turn in combat.")
-	T.eq(ns.S.home, DESO_UI, "still offered")
+	T.eq(ns.S.panel.home, DESO_UI, "still offered")
 	WOW.LeaveCombat()
 end)
+-- a click in combat owes the map a turn
+T.catches("ns.InCombat() and (off or shown ~= p.ui)", "false")
 
 T.test("a person in a zone with no known map: the tooltip says where; a click goes nowhere", function()
 	local ns, w, Li = open({ before = function(F)
@@ -806,7 +859,7 @@ T.test("a person in a zone with no known map: the tooltip says where; a click go
 		T.eq(tostring(l.text):find("Click", 1, true), nil, "no click offered")
 	end
 	b:Click()
-	T.eq(ns.S.obj or ns.S.home or Li.go, nil)
+	T.eq(ns.S.panel.obj or ns.S.panel.home or Li.go, nil)
 end)
 
 T.test("the page drawn again under the pointer: the light stays, no ring twice; its name gone or moved away: left, no ghost", function()
@@ -843,8 +896,16 @@ T.test("the page drawn again under the pointer: the light stays, no ring twice; 
 	run(0.4)
 	T.eq(b:IsShown(), false)
 	T.eq(b.over or b.line:IsShown() or b.icon:IsShown() or b.lit:IsShown() or false, false, "nothing of it left on the page")
+	local B = ns.F.pageBlocks
+	for _, t in ipairs({ B.capLines[1], B.capLines[2], B.capRest, B.objective, B.turnin }) do
+		T.eq(t:IsShown() and (t:GetText() or ""):find("Ogtinc", 1, true) or nil, nil, "its words nowhere in the new page's")
+	end
 	T.eq(Li.lit, nil)
 end)
+-- a link gone from the page writes its words over the new page's as the pointer leaves it
+T.catches("if btn:IsShown() then -- (gone", "if true then -- (gone")
+-- the light comes back under a resting pointer
+T.catches("h.owner == owner and h.key == p.key", "false")
 
 T.test("the turn-in's mark pointed at lights as their name does; not where Questie's own icon already says it", function()
 	local ns, w, Li = open()
@@ -870,6 +931,8 @@ T.test("the turn-in's mark pointed at lights as their name does; not where Quest
 	run(0.5)
 	T.eq(label(Li), nil)
 end)
+-- the turn-in's mark on the map pointed at: nothing
+T.catches(" or map and Li.Stays(true)", "")
 
 ----------------------------------------
 -- The chain's step, the chain panel over the map
@@ -913,8 +976,14 @@ T.test("under the open chain panel: the small map; a click on a step's person sh
 	T.eq(ns.StepOnPage(), r)
 	ns.HideChain()
 	T.eq(ns.StepOnPage(), nil, "shut by its header: your quest's page")
-	T.eq(ns.S.mapZ, nil, "and its map")
+	T.eq(ns.S.panel.mapZ, nil, "and its map")
 end)
+-- a person under the chain panel lit where nobody sees them
+T.catches("l ~= nil and X >= l and X <= r and Y <= foot", "false")
+-- a person clicked under the chain panel stays under it
+T.catches("(under or mine)", "mine")
+-- the chain panel's words through the small map
+T.catches('\tf.ground:SetPoint("BOTTOMRIGHT", -B.ground, B.ground)\n', "")
 
 T.test("a step of the chain picked: whom it is about lit once, no line of the page; your own step: nothing", function()
 	local ns, w, Li = open({ cdb = { selected = 6184, drawerWant = true }, before = function(F)
@@ -952,6 +1021,8 @@ T.test("a step of the chain picked: whom it is about lit once, no line of the pa
 	T.eq(Li.lit, nil, "your own step: your quest's page, nothing lit")
 	ns.LightLine = light
 end)
+-- a step of the chain picked: its person not lit
+T.catches("on and ns.StepOnPage()", "false")
 
 T.test("the chain beside them stays open, zoomed away from them too; the turn-in's click always shuts it", function()
 	local ns, w, Li = open({ cdb = { selected = 6184, drawerWant = true }, before = function(F)
@@ -978,21 +1049,25 @@ T.test("the chain beside them stays open, zoomed away from them too; the turn-in
 	ns.LeaveStep()
 	T.ok(ns.DrawerIsOpen())
 	ns.F.pageBlocks.metaBtn:Click()
-	T.eq(ns.S.obj, "end")
+	T.eq(ns.S.panel.obj, "end")
 	T.eq(ns.DrawerIsOpen(), false, "the whole map shows (the user, 14 Dec 2026)")
 	ns.ShowChain()
-	T.eq(ns.S.obj, "end", "the chain opened again: their mark stays")
+	T.eq(ns.S.panel.obj, "end", "the chain opened again: their mark stays")
 	ns.F.chainRows[at]:Click()
-	T.eq(ns.S.pick, at)
+	T.eq(ns.S.panel.pick, at)
 	run(0.1)
 	T.eq(Li.stay:IsShown(), false, "away while a step is on the page")
 	ns.LeaveStep()
 	run(0.1)
-	T.eq(ns.S.obj, "end")
+	T.eq(ns.S.panel.obj, "end")
 	T.ok(Li.stay:IsShown(), "back with your quest's page")
 	ns.HideChain()
-	T.eq(ns.S.obj, "end")
+	T.eq(ns.S.panel.obj, "end")
 end)
+-- the chain stays open at the turn-in's click
+T.catches("(under or mine)", "under")
+-- your turn-in's mark by another step's page
+T.catches("and not ns.S.panel.pick and ", "and ")
 
 T.test("a page sliding in or out: nothing of the page's line; nor does a click on it", function()
 	local ns, w, Li = open({ list = true })
@@ -1030,11 +1105,15 @@ T.test("a page sliding in or out: nothing of the page's line; nor does a click o
 	T.ok(ns.SwapMoving(), "on its way out")
 	run(0.02)
 	b:Click()
-	T.eq(ns.S.obj, nil, "nor does a click on it")
-	T.eq(ns.S.home, nil)
+	T.eq(ns.S.panel.obj, nil, "nor does a click on it")
+	T.eq(ns.S.panel.home, nil)
 	none("nothing of the page's line")
 	WOW.mouseOver[g] = nil
 end)
+-- a click on the page sliding away leaves its mark on the list's map
+T.catches('ns.SwapView() == "list" and ns.SwapMoving()', "false")
+-- the page's line lit as the page slides away
+T.catches('= ns.SwapView() == "page"', "= true")
 
 T.test("the same quest asked for again (a tracker click), or ready meanwhile: its mark stays, gold once it can be handed in", function()
 	local ns, w, Li = open()
@@ -1042,7 +1121,7 @@ T.test("the same quest asked for again (a tracker click), or ready meanwhile: it
 	run(4)
 	ns.SelectQuest(92069, true)
 	WOW.NextFrame()
-	T.eq(ns.S.obj, "end", "asked for again")
+	T.eq(ns.S.panel.obj, "end", "asked for again")
 	T.ok(Li.stay:IsShown())
 	T.eq(Li.stay.mark.icon:GetTexture(), "incomplete")
 	local M = setmetatable({ byId = setmetatable({}, { __index = ns.M.byId }) }, { __index = ns.M })
@@ -1051,6 +1130,8 @@ T.test("the same quest asked for again (a tracker click), or ready meanwhile: it
 	WOW.NextFrame()
 	T.eq(Li.stay.mark.icon:GetTexture(), "complete", "from the log as it is now")
 end)
+-- the same quest from the tracker drops the turn-in's mark
+T.catches("not changed and S.panel.obj or nil", "nil")
 
 T.test("in combat, more: zoomed away from them, nothing; a map owed from opening the quest is off once they are lit", function()
 	local ns, w, Li = open({ cdb = { selected = 6804 }, before = function(F)
@@ -1063,15 +1144,16 @@ T.test("in combat, more: zoomed away from them, nothing; a map owed from opening
 	WOW.EnterCombat()
 	b:Click()
 	leave(b)
-	T.eq(ns.S.obj or ns.MapDock.owed or Li.go, nil, "the map can't show it whole again: nothing")
+	T.eq(ns.S.panel.obj or Li.go, nil, "the map can't show it whole again: nothing")
+	T.eq(ns.MapDock.Stands(), "docked")
 	view(ns, w)
 	w.ScrollContainer.targetScrollX = 0.5
 	ns.SelectQuest(92069)
-	T.ok(ns.MapDock.owed, "its own zone's owed")
+	T.eq(ns.MapDock.Stands(), "docked owed", "its own zone's")
 	enter(b)
 	b:Click()
 	T.eq(Li.lit and Li.lit.key, "end:92069")
-	T.eq(ns.MapDock.owed, nil, "the last asked for is what shows")
+	T.eq(ns.MapDock.Stands(), "docked", "the last asked for is what shows")
 	WOW.LeaveCombat()
 	run(0.5)
 	T.eq(#w.queue, 0)
@@ -1089,6 +1171,8 @@ T.test("the button back to the whole world: named as the path over the map names
 	WOW.NextFrame()
 	T.eq(ns.F.mapBack.btn.word:GetText(), "Back to World")
 end)
+-- Back to Azeroth, World on the path beside it
+T.catches("info.mapType == 1 and", "false and")
 
 T.test("the button back: clear of the open chain panel; used early, the light goes at once; gone with the window", function()
 	local ns, w, Li = open({ cdb = { selected = 6184, drawerWant = true }, before = function(F)
@@ -1166,6 +1250,8 @@ T.test("the small map's explored areas over its art, each on its own layer; othe
 	T.eq(drawn(), "", "a grey one: the base alone")
 	C_MapExplorationInfo = nil
 end)
+-- an explored area under its neighbour on the next small map
+T.catches('\t\tt:SetDrawLayer("BORDER", f.sub)\n', "")
 
 T.test("a step's note", function()
 	T.MockLog()
@@ -1203,3 +1289,102 @@ T.test("the button back wears the look's colours, live", function()
 	ns.WearLook(ns.Logic.LookPicks(ns.Logic.LOOK_DEFAULT))
 	ns.PaintAll()
 end)
+-- the button back keeps its gold in every look
+T.catches("pathArrowHot mapBack.btnHot", "pathArrowHot")
+
+----------------------------------------
+-- A zone not seen yet: the last one in view till its art is read (UI/Map/MapHold.lua)
+----------------------------------------
+-- The game's canvas reading a zone's files: w.reading (its art), its explored pin's isWaitingForLoad.
+local function reader(w)
+	local pin = CreateFrame("Frame", nil, w.ScrollContainer.Child)
+	pin.pinTemplate = "MapExplorationPinTemplate"
+	function w.AreDetailLayersLoaded()
+		return not w.reading
+	end
+	return pin
+end
+
+-- The zone our frame shows: nil while it isn't seen.
+local function kept(ns)
+	local f = ns.MapHold.frame
+	return f:IsShown() and f:GetAlpha() == 1 and (f.tiles[1]:GetTexture() - 1) / 100 or nil
+end
+
+T.test("a zone not seen yet: the last one stays in view till its art and what you have explored are read", function()
+	local ns, w = open()
+	local pin = reader(w)
+	WOW.NextFrame()
+	WOW.NextFrame()
+	T.eq(ns.MapHold.frame, nil, "not in the frame its art is in: that one has enough to do")
+	run(0.2)
+	local f = ns.MapHold.frame
+	T.eq(kept(ns), nil, "every map there at once: unseen")
+	T.ok(f:IsShown() and f.map == AZ_UI, "but drawn and read, for the next turn")
+	T.eq(f:GetParent(), w.ScrollContainer.Child)
+	T.ok(f:GetFrameLevel() < ns.MapMarks.Level(w.ScrollContainer.Child), "under the areas and the pins")
+	w.reading, pin.isWaitingForLoad = true, true
+	w.setMap(DESO_UI)
+	WOW.NextFrame()
+	T.eq(kept(ns), AZ_UI, "the zone before, in the very frame the game hides its own")
+	w.reading = false
+	WOW.NextFrame()
+	T.eq(kept(ns), AZ_UI, "what you have explored is still to come")
+	pin.isWaitingForLoad = nil
+	WOW.NextFrame()
+	T.eq(kept(ns), nil, "all in: the zone itself")
+	run(3.04) -- (between two whole looks)
+	pin.isWaitingForLoad = true
+	WOW.NextFrame()
+	T.eq(kept(ns), DESO_UI, "you explored more of it, all at rest for a while: itself, in the very next frame")
+	pin.isWaitingForLoad = nil
+	WOW.NextFrame()
+	T.eq(kept(ns), nil)
+	w.reading = true
+	w.setMap(AZ_UI)
+	WOW.NextFrame()
+	T.eq(kept(ns), DESO_UI, "and the next time the one before that")
+	run(1.1)
+	T.eq(kept(ns), nil, "a file that never comes: not the wrong zone for good")
+end)
+T.catches("return pin ~= nil and pin.isWaitingForLoad == true", "return false")
+T.catches("GetTime() - since > WAIT and 0 or 1", "1")
+T.catches("elseif GetTime() - seen >= SOON then", "else")
+T.catches("return new ~= nil or since ~= nil or pin ~= nil and pin.isWaitingForLoad == true", "return new ~= nil or since ~= nil")
+T.catches('ns.Try("map hold", ns.MapHold.Look, w)', "")
+T.catches("if not held or held.map ~= map then", "if not held then")
+
+T.test("the window shut while a zone is read: nothing of ours left on the player's own map, nor the zone of before as it opens", function()
+	local ns, w = open()
+	reader(w)
+	run(0.2)
+	w.reading = true
+	w.setMap(DESO_UI)
+	WOW.NextFrame()
+	T.eq(kept(ns), AZ_UI)
+	ns.MapDock.HandOver()
+	T.ok(not ns.MapHold.frame:IsShown(), "the map given to the player")
+	ns.Show()
+	w.deliver()
+	WOW.NextFrame()
+	T.eq(kept(ns), nil, "opened anew")
+end)
+T.catches('{ "hold", "arrow",', '{ "arrow",')
+
+T.test("a quest opened with none of its places on the map: looked for till the map has settled, no longer", function()
+	local ns, w, Li = open()
+	local n = 0
+	Li.Opened = function()
+		n = n + 1
+	end
+	ns.LightQuest(ns.S.sel)
+	run(0.2)
+	T.ok(Li.go and n > 1, "the game's own mark may still come")
+	run(0.2)
+	T.eq(Li.go, nil, "it has settled")
+	n = 0
+	run(1)
+	T.eq(n, 0, "not looked for again")
+end)
+-- looked for at every frame for four seconds
+T.catches("if now - G.there > A.settle then", "if false then")

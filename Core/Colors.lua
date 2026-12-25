@@ -15,7 +15,6 @@ ns.C = {
 	gold = { 1, 209 / 255, 0 },
 	ice = hex("62d3ef"),
 	btnWord = { 1, 209 / 255, 0 }, questName = { 1, 209 / 255, 0 }, -- the same gold on a button, and on a quest named in one colour
-	-- Edit Mode's blue: the unlocked borders, their grab pills and the widths readout (UI/Frame/Resize.lua)
 	white = { 1, 1, 1 },
 	grey = hex("808080"),
 	code = { gold = "|cffffd100", ice = "|cff62d3ef", pass = "|cff40ff40",
@@ -176,16 +175,16 @@ ns.C = {
 	mapBg = hex("0b0907"), -- under the map art, and all of a map with no art
 
 ----------------------------------------
--- Map mode's marks on Blizzard's docked map (MM4, UI/Frame/MapMarks.lua)
+-- Map mode's marks on Blizzard's docked map (MM4, UI/Map/MapMarks.lua)
 ----------------------------------------
 	-- the area's fill and border alphas (0-255, as QuestPOIFrame takes them): Blizzard's own
 	markBlob = { 128, 192 },
 	markGlow = { 1, 0.886, 0.47 }, -- the soft glow on each spawn point (the mock's .glow, rgba(255, 226, 120))
 	markGlowAlpha = 0.7, -- the glows' (the user's pick, 16 Dec 2026: "stays, faint")
-	-- Other quests' Questie icons on the docked map while a quest is open (UI/Frame/MapDim.lua; the user's pick, 17 Dec
+	-- Other quests' Questie icons on the docked map while a quest is open (UI/Map/MapDim.lua; the user's pick, 17 Dec
 	-- 2026: "Dim others, other quests at 35%")
 	mapDim = 0.35,
-	-- The map highlight (UI/Frame/MapLight.lua; round 44 part 5, 22 Dec 2026, docs/decisions/map-light.md): the rest of the
+	-- The map highlight (UI/Map/MapLight.lua; round 44 part 5, 22 Dec 2026, docs/decisions/map-light.md): the rest of the
 	-- map darker (50%: the user's pick, 22 Dec 2026); a person's ring and the glow behind their mark, grey while it can't
 	-- be handed in (a goal's rings are the gold ones'); the label's words; what a click does (`no`: nothing, in combat), at the
 	-- small map's foot; its ground, its rim
@@ -200,7 +199,7 @@ ns.C = {
 	mapBack = { top = hex("4a3018"), foot = hex("2a1a0f"), line = hex("c79445"), lip = { 1, 240 / 255, 200 / 255, 0.2 },
 		ink = hex("e4dcc6"), btn = { 0, 0, 0, 0.30 },
 		btnLine = { 1, 214 / 255, 150 / 255, 0.22 }, btnHot = { 1, 214 / 255, 120 / 255, 0.9 } },
-	-- The map-icons question (UI/Frame/MapAsk.lua; its prototype, 17 Dec 2026): the dim over the map, the help line,
+	-- The map-icons question (UI/Map/MapAsk.lua; its prototype, 17 Dec 2026): the dim over the map, the help line,
 	-- a card's rim (rest, hover; picked: the game's gold), its lines and the warning that a pick reaches every
 	-- character, the Recommended tag's words (on gold) and "Not now"
 	askDim = { 0, 0, 0, 0.74 }, askHelp = hex("e6e6e6"), askRim = hex("6b5a3c"), askRimHot = hex("c9a54a"),

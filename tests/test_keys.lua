@@ -21,11 +21,14 @@ T.test("L toggles once per press, on the half ActionButtonUseKeyDown names", fun
 	T.ok(ns.frame:IsShown(), "opened (key down)")
 	WOW.PressKey("L")
 	T.ok(not ns.frame:IsShown(), "closed")
+	T.eq(WOW.PressEscape(), false, "then Esc is the game's, at the first press")
 	WOW.cvars.ActionButtonUseKeyDown = "0"
 	WOW.PressKey("L")
 	T.ok(ns.frame:IsShown(), "opened on the up half")
 	noKeyboard()
 end)
+-- shut by L, the log takes the next Esc for itself
+T.catches("\tif shut then\n\t\tI.esc:Hide()\n\tend\n", "")
 
 T.test("L bindings: a rebind in combat waits for its end, and the old binding works through combat", function()
 	local ns = load()
@@ -80,6 +83,8 @@ T.test("Esc: the whole window at once, the popup and the Map pane with it", func
 	escOrder(load())
 	noKeyboard()
 end)
+-- Esc closes nothing
+T.catches("ns.Hide() -- Esc: the whole window, in one press", "return")
 
 T.test("the Map pane is remembered: Esc and reopening, a /reload, and the Map tab's own open / shut", function()
 	local ns = load()

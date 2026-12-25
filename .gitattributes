@@ -1,5 +1,5 @@
 # Git never converts line endings here, whatever core.autocrlf says: every text file is LF (TT6, 16 Dec 2026), and
-# every file must keep its exact bytes (the tests, the break check and the copy to the game compare them).
+# every file must keep its exact bytes (the tests and the copy to the game compare them).
 * -text
 
 # Textures and images

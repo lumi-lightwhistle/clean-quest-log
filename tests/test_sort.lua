@@ -86,15 +86,15 @@ end
 ----------------------------------------
 T.test("out of the box: zones, dungeons, raids, battlegrounds, the ready ones last in theirs; the game's order, all mixed in: nothing sorted", function()
 	local ns = open()
-	T.eq(ns.SortReady(), "bottom", "the ready ones last")
+	T.eq(ns.Setting("sortReady"), "bottom", "the ready ones last")
 	T.eq(ns.SortChanged(), false, "nothing changed by you")
 	T.eq(heads(ns), MINE)
 	T.eq(quests(ns, "Winterspring"), "41 43 44 42 45")
 	T.eq(shown(ns), MINE, "as drawn")
-	ns.SetSortGroups("game")
+	ns.KeepSettings({ sortGroups = "game" })
 	T.eq(ns.SortChanged(), true, "the game's order: a change")
 	T.eq(shown(ns), GAME)
-	ns.SetSortReady("mixed")
+	ns.KeepSettings({ sortReady = "mixed" })
 	T.eq(ns.Sorting(), nil, "nothing to sort by")
 	T.eq(ns.SortChanged(), true)
 	T.eq(quests(ns, "Winterspring"), "41 42 43 44 45", "the game's order, to the row")
@@ -128,22 +128,28 @@ T.test("my order: zones (a class with them), dungeons, raids, battlegrounds; eac
 	T.eq(heads(ns), "Molten Core,Blackrock Depths,Priest,Winterspring,Alterac Valley", "raids before dungeons")
 	T.eq(table.concat(ns.M.zones, ","), GAME, "the log's own order untouched")
 	ns = T.Load({ db = ns.db, cdb = {} })
-	T.eq(table.concat(ns.SortMine(), " "), "raid dungeon zone battleground", "kept over a reload")
+	T.eq(table.concat(ns.Setting("sortMine"), " "), "raid dungeon zone battleground", "kept over a reload")
 end)
+-- your own order of the groups left out
+T.catches("sort and sort.groups and Logic.SortZones(M.zones, sort.groups, sort.kind) or ", "")
 
 T.test("the quests in each zone: hardest first, alike ones as they were; the ready ones top or bottom; both together", function()
 	local ns = open({ sortGroups = "game", sortReady = "mixed" })
-	ns.SetSortQuests("hard")
+	ns.KeepSettings({ sortQuests = "hard" })
 	T.eq(quests(ns, "Winterspring"), "45 43 44 42 41", "hardest first")
 	T.eq(heads(ns), GAME, "the headings left alone")
-	ns.SetSortReady("top")
+	ns.KeepSettings({ sortReady = "top" })
 	T.eq(quests(ns, "Winterspring"), "45 42 43 44 41", "the ready ones at the top, each lot hardest first")
-	ns.SetSortReady("bottom")
+	ns.KeepSettings({ sortReady = "bottom" })
 	T.eq(quests(ns, "Winterspring"), "43 44 41 45 42", "at the bottom")
-	ns.SetSortQuests("easy")
+	ns.KeepSettings({ sortQuests = "easy" })
 	T.eq(quests(ns, "Winterspring"), "41 43 44 42 45", "and in the game's order")
 	T.eq(quests(ns, "Blackrock Depths"), "11 13 12", "in a dungeon too")
 end)
+-- quests of one level swap places when sorted
+T.catches("return at[a] < at[b]", "return at[a] > at[b]")
+-- ready quests at the bottom go to the top
+T.catches("(q.ready and true or false) == first", "q.ready")
 
 T.test("your zone first stays first over your own order; Ready and a search are sorted too", function()
 	local ns = open({ zoneFirst = true, sortGroups = "mine", sortQuests = "hard", sortReady = "mixed" }, { zone = "Blackrock Depths", real = "Blackrock Depths" })
@@ -172,21 +178,27 @@ T.test("the button: between the pin and the fold button, as big; lit while you s
 	T.ok(tostring(b.icon:GetTexture()):find("SortIcon", 1, true), "its drawing")
 	T.eq(b.lights[1]:IsShown(), false, "dim out of the box")
 	T.near(b.icon._calls.SetDesaturation[1], L.here.btn.off.grey, 1e-6, "greyed")
-	ns.SetSortReady("top")
+	ns.KeepSettings({ sortReady = "top" })
 	T.eq(b.lights[1]:IsShown(), true, "lit: the ready ones at the top")
 	T.eq(b.icon._calls.SetDesaturation[1], 0, "gold")
 	ns.SetSortMine({ "raid", "dungeon", "zone", "battleground" })
-	ns.SetSortQuests("hard")
+	ns.KeepSettings({ sortQuests = "hard" })
 	b:Click("RightButton")
 	T.eq(ns.SortChanged(), false, "a right-click: all as it came")
 	T.eq(shown(ns), MINE)
 	T.eq(b.lights[1]:IsShown(), false, "dim again")
-	T.eq(table.concat(ns.SortMine(), " "), "zone dungeon raid battleground", "the groups' order too")
+	T.eq(table.concat(ns.Setting("sortMine"), " "), "zone dungeon raid battleground", "the groups' order too")
 	ns.SetSortMine({ "zone", "raid", "dungeon", "battleground" })
 	T.eq(b.lights[1]:IsShown(), true, "lit: one group moved")
 	b:Click("RightButton")
 	T.ok(not F.sortPanel or not F.sortPanel:IsShown(), "no panel from it")
 end)
+-- a right-click leaves the ready quests sorted
+T.catches("first[field] = ns.SETTINGS[field].default", 'first[field] = field ~= "sortReady" and ns.SETTINGS[field].default or ns.db[field]')
+-- a group moved, the sort button stays dim
+T.catches('return not Logic.SortStart(ns.Setting("sortMine"))', "return false")
+-- the sort button stays dim while the list is sorted
+T.catches("\n\tns.PaintSortButton()", "")
 
 ----------------------------------------
 -- The panel
@@ -259,6 +271,8 @@ T.test("the panel: a click opens it under the button, the round ticks on the pic
 	F.sortButton:Click("RightButton")
 	T.eq(ticks(ns), "My order, top to bottom, Easiest first, At the bottom", "put back: its ticks too")
 end)
+-- the groups look in use while the game's order is on
+T.catches("off and not hot and S.off.grey or ", "")
 
 T.test("the panel shuts on a press elsewhere, on its button, and as the list goes; not on a press on it", function()
 	local ns = open()
@@ -281,11 +295,31 @@ T.test("the panel shuts on a press elsewhere, on its button, and as the list goe
 	ns.Hide()
 	ns.Show()
 	T.ok(not p:IsShown(), "the window shut and opened: shut")
+	-- while it is shut the game's clicks don't reach it
+	local function listeners()
+		local n = 0
+		for _, f in ipairs(WOW.frames) do
+			n = n + (f._events and f._events.GLOBAL_MOUSE_DOWN and 1 or 0)
+		end
+		return n
+	end
+	local shut = listeners()
+	F.sortButton:Click()
+	T.eq(listeners(), shut + 1, "asked for while it is open")
+	F.sortButton:Click()
+	T.eq(listeners(), shut)
 end)
+-- the button's press shuts the panel, its click opens it again
+T.catches("end, p, F.sortButton)", "end, p)")
+-- it isn't told of a press at all
+T.catches('p:SetScript("OnShow", function()\n\t\twatch(true)', 'p:SetScript("OnShow", function()')
+-- the panel comes back open with the window
+T.catches("self:Hide() -- gone with the list: shut when that comes back", "")
 
 T.test("dragging a group: the list follows as it passes each place; it picks my order; let go, it settles there", function()
 	local ns = open({ sortGroups = "game" })
 	local F, L = ns.F, ns.Layout
+	WOW.Advance(1.5) -- (past the preloading)
 	F.sortButton:Click()
 	local p = F.sortPanel
 	local s, step = p.strips.dungeon, L.sort.strips.step
@@ -297,17 +331,17 @@ T.test("dragging a group: the list follows as it passes each place; it picks my 
 	end
 	move(0)
 	WOW.RunScript(s, "OnMouseDown", "RightButton")
-	T.eq(s:GetScript("OnUpdate"), nil, "the left button only")
+	T.ok(ns.Resting(), "the left button only")
 	WOW.RunScript(s, "OnMouseDown", "LeftButton")
 	move(0.5 * L.sort.strips.slip)
-	T.eq(ns.SortGroups(), "game", "pressed, hardly moved: nothing yet")
+	T.eq(ns.Setting("sortGroups"), "game", "pressed, hardly moved: nothing yet")
 	WOW.RunScript(s, "OnMouseUp", "LeftButton")
-	T.eq(ns.SortGroups(), "game", "a click alone picks nothing")
+	T.eq(ns.Setting("sortGroups"), "game", "a click alone picks nothing")
 	local y0 = T.box(ns, s).y
 	move(0)
 	WOW.RunScript(s, "OnMouseDown", "LeftButton")
 	move(0.3 * step)
-	T.eq(ns.SortGroups(), "mine", "picked up: my order")
+	T.eq(ns.Setting("sortGroups"), "mine", "picked up: my order")
 	T.eq(shown(ns), MINE)
 	T.ok(s:GetFrameLevel() > p.strips.raid:GetFrameLevel() + 5, "over the others")
 	T.near(T.box(ns, s).x, T.box(ns, p.strips.raid).x - L.sort.strips.lift.x, 0.01, "lifted")
@@ -317,44 +351,52 @@ T.test("dragging a group: the list follows as it passes each place; it picks my 
 	move(0.6 * step)
 	T.eq(shown(ns), "Priest,Winterspring,Molten Core,Blackrock Depths,Alterac Valley", "past half: raids before dungeons")
 	move(9 * step)
-	T.eq(table.concat(ns.SortMine(), " "), "zone raid battleground dungeon", "held at the last place")
+	T.eq(table.concat(ns.Setting("sortMine"), " "), "zone raid battleground dungeon", "held at the last place")
 	T.eq(shown(ns), "Priest,Winterspring,Molten Core,Alterac Valley,Blackrock Depths", "dungeons at the bottom")
 	WOW.RunScript(s, "OnMouseUp", "LeftButton")
 	T.near(T.box(ns, s).x, T.box(ns, p.strips.raid).x, 0.01, "let go: settled")
 	T.near(T.box(ns, s).y - T.box(ns, p.strips.battleground).y, step, 0.01, "at its place")
-	T.eq(s:GetScript("OnUpdate"), nil, "nothing left running")
+	T.ok(ns.Resting(), "nothing left running")
 	move(-9 * step)
 	T.eq(table.concat(ns.db.sortMine, " "), "zone raid battleground dungeon", "saved; the pointer moves it no more")
 end)
+-- a dragged group moves nothing
+T.catches("\n\t\tns.SetSortMine(Logic.MoveGroup(order, from, to))", "")
+-- a dragged group trails behind the pointer
+T.catches(", grab = y - slotY(i)", ", grab = y - slotY(i) + 5")
+-- a click alone on a group picks my order
+T.catches("abs(y - drag.from) < S.slip", "false")
 
 T.test("a drag ends when the button is up, or the panel goes, though the game never says so", function()
 	local ns = open()
 	local s, down
+	WOW.Advance(1.5)
 	ns.F.sortButton:Click()
 	s, down = ns.F.sortPanel.strips.zone, true
 	IsMouseButtonDown = function()
 		return down
 	end
 	WOW.RunScript(s, "OnMouseDown", "LeftButton")
-	T.ok(s:GetScript("OnUpdate"), "held")
+	T.ok(not ns.Resting(), "held")
 	down = false
 	WOW.Advance(0.05)
-	T.eq(s:GetScript("OnUpdate"), nil, "the button up")
+	T.ok(ns.Resting(), "the button up")
 	down = true
 	WOW.RunScript(s, "OnMouseDown", "LeftButton")
 	ns.Hide()
-	T.eq(s:GetScript("OnUpdate"), nil, "the window shut")
-	IsMouseButtonDown = nil
+	T.ok(ns.Resting(), "the window shut")
 end)
+-- a group stays stuck to the pointer when the game misses the release
+T.catches('if not (drag and IsMouseButtonDown("LeftButton")) then\n\t\tdrop()', "if not drag then\n\t\tdrop()")
 
 ----------------------------------------
 -- Settings: none of their own since round 66 (the panel is the place); Reset to defaults clears them
 ----------------------------------------
 T.test("Reset to defaults clears the panel's three and your own order", function()
 	local ns = open()
-	ns.SetSortGroups("mine")
-	ns.SetSortQuests("hard")
-	ns.SetSortReady("top")
+	ns.KeepSettings({ sortGroups = "mine" })
+	ns.KeepSettings({ sortQuests = "hard" })
+	ns.KeepSettings({ sortReady = "top" })
 	T.eq(ns.F.sortButton.lights[1]:IsShown(), true, "the button lit")
 	T.eq(shown(ns), MINE)
 	ns.SetSortMine({ "raid", "dungeon", "zone", "battleground" })
@@ -363,3 +405,20 @@ T.test("Reset to defaults clears the panel's three and your own order", function
 	T.eq(ns.db.sortMine, nil, "your order too")
 	T.eq(shown(ns), MINE, "the list with it")
 end)
+
+T.test("Undo after Reset: your own order of the groups is on the list again at once", function()
+	local ns = open()
+	ns.SetSortMine({ "battleground", "raid", "dungeon", "zone" })
+	local mine, was = shown(ns), ns.SettingsNow()
+	T.ok(mine ~= MINE, "another order")
+	ns.ResetSettings()
+	T.eq(shown(ns), MINE)
+	ns.PutSettings(ns.SettingsSince(was))
+	T.eq(shown(ns), mine, "back")
+	ns.SetSortMine({ "battleground", "raid", "dungeon", "zone" })
+	T.eq(ns.SettingsSince(was), nil, "the same order saved again is no change")
+end)
+-- an undone order of the groups is saved and not shown
+T.catches("changed[field] = another(field, v[1])", 'changed[field] = type(v[1]) ~= "table" and another(field, v[1]) or nil')
+-- two lists that say the same are taken for a change
+T.catches("not same(meant(field, ns.db[field]), meant(field, was.fields[field]))", "meant(field, ns.db[field]) ~= meant(field, was.fields[field])")

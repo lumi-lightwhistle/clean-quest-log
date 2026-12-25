@@ -12,12 +12,11 @@ local U = ns.U
 ----------------------------------------
 -- A seam
 ----------------------------------------
--- One gold seam over the box (x0, y0)-(x1, y1) in window units; the GoldSeam profile is turned for a horizontal one.
-local function seam(parent, x0, y0, x1, y1, horizontal)
+-- One gold seam (ns.PlaceSeams puts it in its place); the GoldSeam profile is turned for a horizontal one.
+local function seam(parent, horizontal)
 	local t = parent:CreateTexture(nil, "OVERLAY")
 	ns.Media(t, "GoldSeam") -- grey, the gold white
 	ns.PaintVertex(t, C.seam)
-	ns.Place(t, ns.frame, x0, y0, x1 - x0, y1 - y0)
 	if horizontal then
 		t:SetTexCoord(0, 0, 1, 0, 0, 1, 1, 1)
 	end
@@ -73,7 +72,7 @@ local function placeJoin(j)
 	if j.key == key then
 		return
 	end
-	j.key = key
+	j.key = nil
 	ns.Place(j, ns.frame, S.c1 - w / 2, H.y, w, H.cap + H.line)
 	ns.Place(j.fill, j, 0, 0, w, H.cap)
 	ns.PlaceBarArt(j, S.c1 - w / 2, w, H.cap)
@@ -81,6 +80,7 @@ local function placeJoin(j)
 	local x = (w - J.gw - J.lip) / 2
 	placeLine(j, j.groove, x, J.gw, H.cap, J.gf)
 	placeLine(j, j.lip, x + J.gw, J.lip, H.cap, J.gf)
+	j.key = key
 end
 
 ----------------------------------------
@@ -88,8 +88,6 @@ end
 ----------------------------------------
 function ns.BuildSections()
 	local f = ns.frame
-	local S = L.sec
-	local w = S.seam
 
 	-- The footer: the XP bar's section, no plate of its own (the bar's channel covers it whole; the bar off, it hides).
 	local foot = CreateFrame("Frame", nil, f)
@@ -115,10 +113,7 @@ function ns.BuildSections()
 	F.seams = seams
 	seams:SetAllPoints(f)
 	seams:EnableMouse(false)
-	F.seamParts = {
-		seam(seams, S.c1 - w / 2, S.top, S.c1 + w / 2, S.bot),
-		seam(seams, S.xl, S.bot, S.xr, S.foot, true),
-	}
+	F.seamParts = { seam(seams), seam(seams, true) }
 	F.headJoin = buildJoin(seams)
 	ns.PlaceSeams()
 end
@@ -126,16 +121,12 @@ end
 function ns.PlaceSeams()
 	local S = L.sec
 	local parts = F.seamParts
-	if not parts then
-		return
-	end
 	local w, H = S.seam, L.head
 	local top = H.y + H.cap + H.line
 	ns.Place(parts[1], ns.frame, S.c1 - w / 2, top, w, S.bot - top)
 	placeJoin(F.headJoin)
-	-- The footer's seam spans the bar (sec.xl to c2) and runs `tuck` under the window's border each side, which
-	-- draws over it (ns.ApplyLevels)
+	-- The footer's seam runs `tuck` on under the window's border each side, which draws over it (ns.ApplyLevels)
 	local k = L.xpf.tuck
-	ns.Place(parts[2], ns.frame, S.xl - k, S.bot, S.c2 - S.xl + 2 * k, math.max(S.foot - S.bot, S.seam))
-	parts[2]:SetShown(ns.XPShow())
+	ns.Place(parts[2], ns.frame, S.xl - k, S.bot, S.xr - S.xl + 2 * k, w)
+	parts[2]:SetShown(ns.Setting("xpShow"))
 end

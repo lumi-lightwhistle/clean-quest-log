@@ -145,7 +145,7 @@ T.test("the drawn rows each at its place, every one in view drawn; the wheel gli
 	T.eq(S.listPos, 0)
 	WOW.RunScript(area, "OnMouseWheel", -1)
 	WOW.NextFrame()
-	ns.Reveal()
+	ns.Redraw({ list = "reveal" })
 	WOW.Advance(1)
 	T.eq(S.listPos, 0, "another move (a reveal) ends the glide")
 	T.eq(S.sel, 7261, "the wheel never changes the selection")
@@ -169,7 +169,7 @@ T.test("the page and the chain pane glide as the list does: 0.2 s, eased out (th
 	T.FakeQuestie()
 	WOW.quests[6184].desc = ("A long paragraph.\n\n"):rep(30) -- a page that scrolls
 	local ns = T.Load({ cdb = { selected = 4726, drawerWant = true } })
-	ns.Show()
+	T.ShowPage(ns)
 	WOW.Advance(0.3)
 	ns.SelectQuest(6184)
 	WOW.Advance(0.3)
@@ -188,14 +188,14 @@ T.test("the page and the chain pane glide as the list does: 0.2 s, eased out (th
 	ns.ScrollDrawer(10000)
 	local hi = math.max(0, ns.DrawerKit.StepsView.total - ns.DrawerKit.ChainAreaH())
 	T.ok(hi > 0, "the chain scrolls")
-	local off0 = S.drawerOff
+	local off0 = S.panel.off
 	T.ok(off0 > 0, "scrolled down")
 	local step = math.min(62, off0)
 	WOW.RunScript(ns.F.drawerBody, "OnMouseWheel", 1)
 	WOW.Advance(0.1)
-	T.near(S.drawerOff, off0 - step * (1 - 0.5 ^ 3), 0.01, "the chain: half the time, 7/8 of the way")
+	T.near(S.panel.off, off0 - step * (1 - 0.5 ^ 3), 0.01, "the chain: half the time, 7/8 of the way")
 	WOW.Advance(0.1)
-	T.near(S.drawerOff, off0 - step, 1e-6, "the chain: at rest after 0.2 s")
+	T.near(S.panel.off, off0 - step, 1e-6, "the chain: at rest after 0.2 s")
 end)
 
 T.test("the thumb drags: the list follows the pointer directly, clamped; the drag ends a glide", function()
@@ -239,6 +239,8 @@ T.test("the thumb drags: the list follows the pointer directly, clamped; the dra
 	T.eq(S.listPos, 0, "released: the pointer no longer moves it")
 	T.eq(S.sel, 7261, "the drag never changes the selection")
 end)
+-- a drag that takes the bar's track for the pane's height
+T.catches("visibleH(), maxPos(), run", "visibleH(), maxPos()")
 
 T.test("the list's thumb: slim, and shown only while the pointer is on the list or the thumb is dragged (as the page's)", function()
 	local ns = open(7261)
@@ -267,12 +269,25 @@ T.test("the list's thumb: slim, and shown only while the pointer is on the list 
 	WOW.RunScript(F.listGrip, "OnMouseUp", "LeftButton")
 	WOW.Advance(1)
 	T.eq(F.listThumb:GetAlpha(), 0, "gone when the drag ends off the list")
+	-- the log shut under the pointer, and opened again with it elsewhere
+	WOW.mouseOver[F.list] = true
+	WOW.Advance(1.02)
+	ns.Hide()
+	WOW.mouseOver[F.list] = nil
+	ns.Show()
+	WOW.NextFrame()
+	T.eq(F.listThumb:GetAlpha(), 0, "not there for a moment as the log opens")
 end)
+-- a scroll bar still there for a moment as its pane comes back
+T.catches("acc = first and HOVER_EVERY or acc + dt", "acc = acc + dt")
+-- the list's bar against the frame
+T.catches('TOPRIGHT", -U(L.thumb.r)', 'TOPRIGHT", 0')
 
 T.test("a quest row click selects it; a header click shuts and opens its zone for this character", function()
 	local ns = open(6184)
 	rowFor(ns, 6804):Click()
 	T.eq(ns.S.sel, 6804)
+	ns.SwapBack()
 	T.ok(rowFor(ns, 6804).sel:IsShown(), "the selection band on the clicked row")
 	T.ok(not rowFor(ns, 6805).sel:IsShown(), "and on no other")
 	zoneRow(ns, "Azshara"):Click()
@@ -295,6 +310,7 @@ T.test("OpenQuest: false for a quest not in the log (or no number), true and sho
 	T.eq(ns.OpenQuest(4866), true)
 	T.ok(ns.frame:IsShown())
 	T.eq(ns.S.sel, 4866)
+	ns.SwapBack()
 	T.ok(visible(ns, 4866), "revealed")
 	T.eq(ns.OpenQuest("4729"), true, "a numeric string works")
 	T.eq(ns.S.sel, 4729)
@@ -310,11 +326,21 @@ T.test("OpenQuest from a shut window: the quest picked first, so the window's fi
 		pages[#pages + 1] = ns.S.sel
 		return render(...)
 	end
+	local lists, list = 0, ns.RenderList
+	ns.RenderList = function(...)
+		lists = lists + 1
+		return list(...)
+	end
 	T.eq(ns.OpenQuest(4866), true)
+	T.eq(lists, 0, "nor the list, under the page")
 	ns.RenderPage = render
+	T.eq(ns.Snapshot.Details.current, 4866)
 	T.eq(table.concat(pages, " "), "4866", "one draw, of the quest asked for")
+	ns.SwapBack()
 	T.ok(visible(ns, 4866), "its row revealed")
 end)
+-- OpenQuest shows a shut window before the pick: the last quest drawn first
+T.catches("ns.RevealZone(ns.M.byId", "ns.Show()\n\tns.RevealZone(ns.M.byId")
 
 T.test("OpenQuest on a quest the game has but the list leaves out (hidden): false, the window stays shut", function()
 	local ns = open(6184)
@@ -332,6 +358,7 @@ T.test("OpenQuest opens a zone the player shut and reveals the row", function()
 	T.eq(rowFor(ns, 4866), nil)
 	T.eq(ns.OpenQuest(4866), true)
 	T.eq(ns.cdb.closed["Blackrock Spire"], nil, "the zone is open again")
+	ns.SwapBack()
 	T.ok(rowFor(ns, 4866) ~= nil and visible(ns, 4866))
 	T.ok(rowFor(ns, 4866).sel:IsShown())
 end)
@@ -349,7 +376,8 @@ local function search(ns, text, typing)
 	T.ok(ns.SearchOpen() and F.searchWell:IsShown(), "in the well")
 end
 
--- No search left, in the list or the header: every quest listed, the plain header with its glass, nothing moving.
+-- No search left, in the list or the header: every quest listed (as it opens: a shut log isn't drawn), the plain header with its
+-- glass, nothing moving.
 local function noSearch(ns, what)
 	local S, F = ns.S, ns.F
 	T.eq(S.q .. S.qRaw, "", what .. ": no filter")
@@ -360,6 +388,10 @@ local function noSearch(ns, what)
 	T.eq(F.searchBtn._shown, true, what .. ": the glass back")
 	T.ok(F.listTabs._shown and F.listTabs:GetAlpha() == 1, what .. ": All and Ready back")
 	T.ok(not F.search.clearButton._shown and not F.searchWell.count._shown, what .. ": no X, no count")
+	if not ns.frame:IsShown() then
+		return
+	end
+	ns.DrawUnseen(true) -- (under the page)
 	local n, all = 0, 0
 	for _, r in ipairs(ns.rows) do
 		n = n + (r.kind == "quest" and 1 or 0)
@@ -399,6 +431,8 @@ T.test("shutting the log drops the search, by every route; a hidden UI (Alt+Z) k
 	UIParent:Show()
 	T.ok(ns.SearchOpen(), "and its well")
 end)
+-- the log shut keeps its search
+T.catches('try("search dropped", ns.DropSearch)', "-- search kept")
 
 T.test("a well still closing as the log shuts is put at its end: nothing moves on the next open", function()
 	local ns = open(6184)
@@ -409,11 +443,13 @@ T.test("a well still closing as the log shuts is put at its end: nothing moves o
 	ns.Hide()
 	noSearch(ns, "shut mid-close")
 end)
+-- a well still closing as the log shuts stays part open
+T.catches("\tmoving:Stop()\n\tatRest()\n\ttoGlass()\n", "")
 
 T.test("a quest opened from a search: the row clicked opens, the search goes with the list out of sight", function()
 	for _, motion in ipairs({ "slide", "fade", "instant" }) do
 		local ns = open(7261, { closed = { Azshara = true } })
-		ns.SetSwapMotion(motion)
+		ns.KeepSettings({ swapMotion = motion })
 		WOW.Advance(0.2)
 		search(ns, "azshara")
 		local row = rowFor(ns, 6804)
@@ -434,6 +470,12 @@ T.test("a quest opened from a search: the row clicked opens, the search goes wit
 		noSearch(ns, motion .. ": back")
 	end
 end)
+-- a quest opened with the motion keeps the search
+T.catches('ns.Try("search dropped", ns.DropSearch)', "-- search kept")
+-- a quest opened at once keeps the search
+T.catches("if not ns.SwapMoving() then\n\t\tns.DropSearch()\n", "if not ns.SwapMoving() then\n")
+-- the search dropped before the pick: the row under the click is another quest's
+T.catches("ns.PickQuest(r.q.id)", "ns.DropSearch()\n\t\tns.PickQuest(row.data.q.id)")
 
 T.test("Back as the page still comes: the whole list, the opened quest in view", function()
 	local ns = open(7261)
@@ -448,6 +490,8 @@ T.test("Back as the page still comes: the whole list, the opened quest in view",
 	noSearch(ns, "settled")
 	T.ok(visible(ns, 6184), "the quest just left in view")
 end)
+-- Back as the page still comes keeps the search
+T.catches("ns.DropSearch() -- one", "-- one")
 
 T.test("Up and Down in a search: the next match, then the search goes", function()
 	local ns = open(7261)
@@ -459,6 +503,8 @@ T.test("Up and Down in a search: the next match, then the search goes", function
 	noSearch(ns, "Down")
 	T.ok(visible(ns, 6804), "the quest in view")
 end)
+-- Up / Down keeps the search
+T.catches("\t\t\tns.CloseSearch()\n\t\tend)", "\t\tend)")
 
 T.test("OpenQuest drops a search, whether it hides the quest or shows it", function()
 	local ns = open(7261, { closed = { ["Western Plaguelands"] = true } })
@@ -588,6 +634,9 @@ T.test("the list header's row: the search glass, then All and Ready, the zone sw
 	T.eq(WOW.tooltip.lines[1].text, "Collapse all")
 	F.fold:GetScript("OnLeave")(F.fold)
 end)
+-- the fold button lit as if it were on
+T.catches("if A.PaintSquare(b, false, fresh) then\n\t\tA.PaintIcon(b, b.glyph)",
+	"if A.PaintSquare(b, true, fresh) then\n\t\tA.PaintIcon(b, b.glyph)")
 
 ----------------------------------------
 -- The row menu (right-click), the chat-link click and the shift-click (the game's quest log's own clicks)
@@ -662,33 +711,22 @@ T.test("right-click on a quest row: the game's menu for that quest; Track flips;
 	pick(log, "Collapse this zone")
 	T.eq(rowFor(ns, q.id), nil, "its zone shut")
 	T.eq(ns.cdb.closed[q.zone], true)
-	MenuUtil = nil
-	T.eq(ns.OpenRowMenu(zoneRow(ns, q.zone), zoneRow(ns, q.zone).data), false, "no MenuUtil: nothing opens")
 end)
 
 T.test("Track at the game's watch limit: nothing added and the game's own red line", function()
 	local ns = open(6184)
-	local said
-	Constants = { QuestWatchConsts = { MAX_QUEST_WATCHES = 25 } } -- this client's (MAX_WATCHABLE_QUESTS is nil)
-	QUEST_WATCH_TOO_MANY = "You may only watch %d quests at a time."
-	UIErrorsFrame = { AddMessage = function(_, text, r, g, b)
-		said = { text, r, g, b }
-	end }
-	C_QuestLog.GetNumQuestWatches = function()
-		return 25
-	end
 	WOW.watches = {}
+	Constants.QuestWatchConsts.MAX_QUEST_WATCHES = 0
 	ns.F.track:Click()
 	T.eq(ns.IsTracked(6184), false)
-	T.eq(said[1], "You may only watch 25 quests at a time.")
-	T.eq(said[2] .. "," .. said[3] .. "," .. said[4], "1,0.1,0.1", "the game's colour for it")
-	C_QuestLog.GetNumQuestWatches = function()
-		return 24
-	end
+	T.same(WOW.redLines, { { OBJECTIVES_WATCH_TOO_MANY, 1, 0.1, 0.1 } }, "as the game's own log says it")
+	Constants.QuestWatchConsts.MAX_QUEST_WATCHES = 1
 	ns.F.track:Click()
 	T.eq(ns.IsTracked(6184), true, "under the limit it tracks")
-	Constants, QUEST_WATCH_TOO_MANY, UIErrorsFrame, C_QuestLog.GetNumQuestWatches = nil, nil, nil, nil
+	T.eq(#WOW.redLines, 1, "and says nothing")
 end)
+-- one quest past the game's limit
+T.catches("GetNumQuestWatches() >= ", "GetNumQuestWatches() > ")
 
 T.test("right-click on a zone header: this zone, then Collapse all / Expand all (greyed when nothing to do)", function()
 	local log = fakeMenu()
@@ -711,7 +749,6 @@ T.test("right-click on a zone header: this zone, then Collapse all / Expand all 
 	for _, r in ipairs(ns.rows) do
 		T.ok(r.kind ~= "zone" or r.open, "every zone open")
 	end
-	MenuUtil = nil
 end)
 
 T.test("Show on map selects the quest; Show quest chain also opens its chain", function()
@@ -740,7 +777,6 @@ T.test("Show on map selects the quest; Show quest chain also opens its chain", f
 	pick(log, "Show quest chain")
 	T.eq(ns.S.want, true, "the chain wished open")
 	T.ok(ns.DrawerIsOpen(), "the drawer over the map")
-	MenuUtil = nil
 end)
 
 T.test("Link in chat; the chat-link click links with the chat box open; a shift-click only tracks", function()
@@ -770,6 +806,7 @@ T.test("Link in chat; the chat-link click links with the chat box open; a shift-
 	T.eq(ns.LinkQuest(id), true)
 	T.eq(put, "[link " .. id .. "]", "a chat box open: into it")
 	put = nil
+	local modified = IsModifiedClick
 	IsModifiedClick = function(k)
 		return k == "CHATLINK"
 	end
@@ -777,7 +814,7 @@ T.test("Link in chat; the chat-link click links with the chat box open; a shift-
 	T.eq(put, "[link " .. id .. "]", "the chat-link click links")
 	T.eq(ns.S.sel, 6184, "and doesn't select")
 	box = nil
-	IsModifiedClick = nil
+	IsModifiedClick = modified
 	local shift = IsShiftKeyDown
 	IsShiftKeyDown = function()
 		return true
@@ -792,8 +829,6 @@ T.test("Link in chat; the chat-link click links with the chat box open; a shift-
 	end
 	WOW.RunScript(rowFor(ns, id), "OnClick", "LeftButton")
 	T.eq(ns.IsTracked(id), false, "the game's quest-watch click (rebindable) untracks")
-	IsModifiedClick = nil
-	GetQuestLink, ChatFrameUtil, MenuUtil = nil, nil, nil
 end)
 
 T.test("Share quest in a quest row's menu shares that row's quest, not the selected one; greyed in combat", function()
@@ -807,21 +842,10 @@ T.test("Share quest in a quest row's menu shares that row's quest, not the selec
 	pick(log, "Share quest")
 	T.eq(WOW.shared, id, "the row's quest shared")
 	T.eq(ns.S.sel, 6184, "the selection kept")
-	local push = QuestUtil.ShareQuest
-	QuestUtil.ShareQuest = nil -- a client without QuestUtil's: the game's push, with the quest selected meanwhile
-	WOW.selected = 6184
-	local seen
-	QuestLogPushQuest = function()
-		seen = C_QuestLog.GetSelectedQuest()
-	end
-	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
-	pick(log, "Share quest")
-	T.eq(seen, id, "pushed with the row's quest selected")
-	T.eq(WOW.selected, 6184, "and the game's selection put back")
-	QuestUtil.ShareQuest = push
 	WOW.lockdown = true
 	WOW.RunScript(rowFor(ns, id), "OnClick", "RightButton")
 	T.ok(shape(log):find("| Share quest (off) |", 1, true), "in combat: greyed")
 	WOW.lockdown = false
-	MenuUtil = nil
 end)
+-- Share quest in a row's menu shares the selected quest, not the row's
+T.catches("QuestUtil.ShareQuest, id", "QuestUtil.ShareQuest, ns.S.sel")

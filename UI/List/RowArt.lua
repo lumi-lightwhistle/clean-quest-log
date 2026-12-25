@@ -15,7 +15,7 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- A heading: its arrow
 ----------------------------------------
 local SHUT = math.pi / 2 -- the art points down; a quarter turn: right
-local turning, driver -- the row whose arrow is turning ({ row, from, to, t }), and what turns it
+local turning -- the row whose arrow is turning: { row, from, to, t }
 
 local function turn(row, a)
 	row.turn = a
@@ -32,20 +32,17 @@ local function settle()
 	end
 end
 
-local function step(self, el)
+local arrow = ns.EachFrame("list arrow", function(dt)
 	local T = turning
 	if T then
-		T.t = T.t + el / L.zone.turn
+		T.t = T.t + dt / L.zone.turn
 		if T.t < 1 and T.row:IsVisible() then
 			turn(T.row, T.from + (T.to - T.from) * T.t * (2 - T.t)) -- eased out
-			return
+			return true
 		end
 		settle()
 	end
-	self:SetScript("OnUpdate", nil)
-end
-
-local guarded = ns.Guard("list arrow", step, function()
+end, function()
 	turning = nil
 end)
 
@@ -58,8 +55,7 @@ function K.FillFold(row, r)
 	if K.clicked == r.zone and row.turn and row.turn ~= a then
 		settle() -- another heading clicked within the last one's turn
 		turning = { row = row, from = row.turn, to = a, t = 0 }
-		driver = driver or CreateFrame("Frame")
-		driver:SetScript("OnUpdate", guarded)
+		arrow:Go()
 	else
 		turn(row, a)
 	end
@@ -100,16 +96,11 @@ function K.MakeHeading(row)
 	end)
 end
 
--- A line's thickness v in whole screen pixels (K.pixel: one of them, in units), or the game draws it one thick on one row
--- and two on the next, by where each lies (seen in game).
-function K.Whole(v)
-	return K.pixel and math.max(1, math.floor(v / K.pixel + 0.5)) * K.pixel or v
-end
-
-function K.FitRule(row, pixel)
-	if row.rulePixel ~= pixel then
-		row.rulePixel = pixel
-		row.rule:SetHeight(U(K.Whole(L.zone.line.h)))
+function K.FitRule(row)
+	local h = ns.Thick(L.zone.line.h)
+	if row.ruleH ~= h then
+		row.ruleH = h
+		row.rule:SetHeight(U(h))
 	end
 end
 
@@ -123,7 +114,7 @@ end
 ----------------------------------------
 -- An even, pale light added to the ground, the whole band wide (round 58, the user's pick "8"): `a` strong, less on your zone's lighter
 -- card; the quest chain's rows have the same (C.rowLight), a heading's is white. Never SetAlpha on one: it replaces `a`, a white bar
--- (docs/agents/quirks.md).
+-- (docs/agents/quirks/drawing.md).
 local function light(row, t, a, c)
 	c = c or C.rowLight
 	t:SetVertexColor(c[1], c[2], c[3], a * (row.hereMine and L.rowLight.card or 1))

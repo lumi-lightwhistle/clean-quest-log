@@ -59,16 +59,7 @@ function ns.BuildEditSwitch()
 	line:SetSize(U(S.line.w), U(S.line.h))
 	line:SetPoint("LEFT", track, "RIGHT", U(S.right - S.line.x), 0)
 	ns.PaintVertex(line, C.hereEdge, S.line.a)
-	b:SetScript("OnEnter", function(self)
-		self.over = true
-		look(self)
-		tip(self)
-	end)
-	b:SetScript("OnLeave", function(self)
-		self.over = nil
-		look(self)
-		GameTooltip:Hide()
-	end)
+	ns.Press(b, look, tip)
 	b:SetScript("OnClick", function(self)
 		ns.ToggleEdit()
 		if self:IsMouseOver() then

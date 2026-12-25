@@ -1,6 +1,6 @@
 # Decisions: other quests dimmed on the docked map
 
-Questie's own map icons faded while a quest is open (`UI/Frame/MapDim.lua`, the rule `Logic.DimAlpha`), word for word.
+Questie's own map icons faded while a quest is open (`UI/Map/MapDim.lua`, the rule `Logic.DimAlpha`), word for word.
 
 ## Other quests dimmed (17 Dec 2026)
 - The user's picks (prototype https://claude.ai/artifact/AN1Ypf8wquga9FyyTT7Bac): "Map: dim other quests / Look: Dim
@@ -20,7 +20,7 @@ Questie's own map icons faded while a quest is open (`UI/Frame/MapDim.lua`, the 
 - The user, relayed 17 Dec: a setting to turn it on or off, a tick box under Map, on by default, off restoring every
   icon at once, account-wide; greyed with a hover note when Questie isn't loaded or its version can't be dimmed. Built:
   Map, Quest icons, "Dim other quests' icons" ("While a quest is open, other quests' Questie icons show faint"); greyed:
-  "Needs Questie 12: other versions' icons can't be dimmed" (`dimOthers`, `ns.DimOthers`).
+  "Needs Questie 12: other versions' icons can't be dimmed" (`dimOthers`).
 
 - Beside the map highlight (22 Dec 2026, `map-light.md`): its darkness lies under every icon, so this alone decides an
   icon's strength; both hold at once.

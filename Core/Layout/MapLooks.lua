@@ -8,7 +8,7 @@ local TY = ns.Type
 local px = ns.Px
 
 ----------------------------------------
--- The world path over the map, cut in the band's stone (UI/Frame/MapPath.lua; rounds 44 and 71, docs/decisions/path.md)
+-- The world path over the map, cut in the band's stone (UI/Map/MapPath.lua; rounds 44 and 71, docs/decisions/path.md)
 ----------------------------------------
 -- A step as high as the band's fill: a `notch` in its left side and as long a point (each `cut` of the art's width), which
 -- runs `past` its end; `groove` cut along the point, its `lip` clear of the light after it; `light` how strong the light in it is: the place shown (`here`), the pointer
@@ -29,7 +29,7 @@ L.mm.path = { notch = px(13), cut = 13 / 48, past = px(8), lip = px(1), groove =
 -- with the art): `glow`, the soft glow's square on each of the open quest's spawn points, at most `max`.
 L.mm.marks = { level = 2007, glow = 60, max = 400 }
 
--- The map highlight (UI/Frame/MapLight.lua, MapLightParts.lua, MapSmall.lua; round 44 part 5, 22 Dec 2026,
+-- The map highlight (UI/Map/MapLight.lua, MapLightParts.lua, MapSmall.lua; round 44 part 5, 22 Dec 2026,
 -- docs/decisions/map-light.md). The darkness (Logic.ShadeGrid) is worked on a map `wide` canvas units wide: its grid's
 -- `cell`, clear `inner` round a person or each of a goal's points, dark from `outer` on; `fade` in and out, `show` a
 -- mark, its label or the small map in (s). Window units, whatever the zoom: `mark` the icon (its `shadow` under it, its
@@ -39,11 +39,11 @@ L.mm.marks = { level = 2007, glow = 60, max = 400 }
 -- crowd's line `crowd`, else `over` short of the rings.
 -- The pointer (Logic.CalmLight; the user's picks, 23 Dec 2026), in s: it rests on a line `first` before the map lights,
 -- `rest` when a place is lit already; the light stays `hold` after it left; one place's light turns to the next's in `glide`.
--- A clicked place (UI/Frame/MapGo.lua; the user's picks, 22 Dec 2026), in s: lit whole for `dark`, gone over `back`; let go
+-- A clicked place (UI/Map/MapGo.lua; the user's picks, 22 Dec 2026), in s: lit whole for `dark`, gone over `back`; let go
 -- early, over `cut`; `wait` for its map at most; the map moved more than `stir` units lets go, but for the game's own
 -- settling in the first `settle`. `low`: the turn-in's mark while another place is lit. `away`: the map on another zone
 -- for so long is the user's own turning.
--- `around`: the rings round a goal's places (Logic.LitRings, Logic.RingGrid, UI/Frame/MapRings.lua; the user's picks, 23 Dec
+-- `around`: the rings round a goal's places (Logic.LitRings, Logic.RingGrid, UI/Map/MapRings.lua; the user's picks, 23 Dec
 -- 2026): places nearer than `near` are one, its ring `pad` clear of them, `least` at least; more than `many` rings, or one
 -- wider than `big`: one line round the crowd, `line` out from every point; the game's own pin's ring `pin`. They close in
 -- from `travel` further out. The art's line is `mid` of its width in, its light `soft` either side; the grid's `cell`, a
@@ -58,7 +58,7 @@ L.mm.light = { wide = 1002, fade = 0.14, show = 0.13, first = 0.15, rest = 0.1, 
 	label = { off = px(26), area = px(22), crowd = px(24), over = px(6), gap = px(8), side = px(8), padX = px(16), padTop = px(11), padFoot = px(12),
 		title = px(24), titleH = px(27), line = px(20), lineH = px(23), note = px(3) } }
 
--- The button back to the zone a click turned the map from, at the map's top (UI/Frame/MapBack.lua): `top` down, its end
+-- The button back to the zone a click turned the map from, at the map's top (UI/Map/MapBack.lua): `top` down, its end
 -- `right` in from the map's (the game's own button stands in that corner) or `chain` clear of an open chain panel there; its
 -- box `h` high, `foot` round the button, its outline `edge`, `shade` its shadow's reach; the button's height, corners, font,
 -- its arrow.
@@ -80,10 +80,10 @@ L.mm.small = { w = px(432), padX = px(19), edge = px(5), pw = px(422), ph = px(2
 -- The light behind a clicked link's name on the page (UI/Page/PageLamp.lua): `side` past its words, `h` high, its corners.
 L.meta.lamp = { side = px(6), h = px(30), round = px(8) }
 
--- The map-icons question over the docked map (UI/Frame/MapAsk.lua, MapAskArt.lua; the user's plan and its prototype,
+-- The map-icons question over the docked map (UI/Map/MapAsk.lua, MapAskArt.lua; the user's plan and its prototype,
 -- 17 Dec 2026, docs/decisions/app.md): a dim over the map box; the title and help line (`title`, `help` fonts) `gap`
 -- apart; cards `card` big, `cardGap` apart, each a 1:1 crop of one explored spot's map (baked shots:
--- UI/Frame/MapAskArt.lua), rimmed `rim` (picked: `rimOn`), its name and two lines (`name`,
+-- UI/Map/MapAskArt.lua), rimmed `rim` (picked: `rimOn`), its name and two lines (`name`,
 -- `desc`) `line` under it; the Recommended tag (`tag` font, `tagH` high, `tagPad` in, `tagUp` over the card's top);
 -- the buttons (`btnW` x `btnH`, `btnFont`) `btnGap` apart. The shots: the part of Un'Goro's map box they show from `shot`,
 -- units from its top left, a card big, 1.8 px a unit in Media/MapAsk*.tga. The ring, the map's own (L.mm.light.around): round Questie's icons for the quest (4289, The Apes

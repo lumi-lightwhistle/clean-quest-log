@@ -44,10 +44,10 @@ local function room()
 	local m, W = L.mmBox.map, L.wing
 	local from, to = m.x, m.x + m.w
 	if drawer() then
-		if W.x + W.w / 2 < m.x + m.w / 2 then
-			from = W.x + W.w + L.mm.chain.edge
-		else
+		if W.right then
 			to = W.x - L.mm.chain.edge
+		else
+			from = W.x + W.w + L.mm.chain.edge
 		end
 	end
 	return from, to
@@ -113,7 +113,9 @@ local function catcher(name)
 	b:SetScript("OnHide", function(self)
 		over = over ~= self and over or nil
 	end)
-	b:SetScript("OnClick", ns.Guard("edit click", click))
+	b:SetScript("OnClick", function(...)
+		ns.Try("edit click", click, ...)
+	end)
 	catchers[name] = b
 	return b
 end
@@ -140,16 +142,12 @@ local function followCatchers()
 	catchers.back:SetShown(F.swapBack ~= nil and F.swapBack:IsVisible())
 	catchers.xp:SetShown(F.footer ~= nil and F.footer:IsVisible())
 	catchers.title:SetShown(not ns.Unlocked())
-	local path, last = F.mmPath, nil
-	for _, s in ipairs(path and path:IsVisible() and path.steps or {}) do
-		last = s.on and s.point or last
-	end
-	local c = catchers.path
+	local c, from, last = catchers.path, ns.PathEnds()
 	c:SetShown(last ~= nil)
-	if last and (c.last ~= last or c.from ~= path.from) then
-		c.last, c.from = last, path.from
+	if last and (c.last ~= last or c.from ~= from) then
+		c.last, c.from = last, from
 		c:ClearAllPoints()
-		c:SetPoint("TOPLEFT", path, "TOPLEFT", ns.U(path.from), 0)
+		c:SetPoint("TOPLEFT", F.mmPath, "TOPLEFT", ns.U(from), 0)
 		c:SetPoint("BOTTOMRIGHT", last, "BOTTOMRIGHT", 0, 0)
 	end
 end
@@ -164,7 +162,7 @@ local function middle(r)
 end
 
 function E.Fit()
-	if shown and L.mmBox then
+	if shown then
 		placeBox(placeCard())
 	end
 end
@@ -191,7 +189,7 @@ local function open(key, build)
 		ns.LevelNew(boxes[key])
 	end
 	shown = boxes[key]
-	E.Remember(shown, shown.specs, shown.colours or shown.def and shown.def.colours ~= nil)
+	shown.was = ns.SettingsNow(shown.out)
 end
 
 local function show()
@@ -261,12 +259,18 @@ local function tick()
 	E.Mark(items, n, picked, group, at)
 end
 
+local looking = ns.Watch("edit mode", tick, function()
+	ns.EndEdit()
+end)
+
 ----------------------------------------
 -- The layer
 ----------------------------------------
+local on
 local function begin()
+	on = true
 	if F.options then
-		F.options:Hide()
+		K.Win.Shut()
 	end
 	layer:SetScale(ns.frame:GetScale())
 	view = viewNow()
@@ -276,17 +280,19 @@ local function begin()
 	ns.PlaceEdit()
 	paintCard()
 	ns.PaintEditSwitch()
-	layer:SetScript("OnUpdate", ns.Guard("edit mode", tick, ns.EndEdit))
+	looking:Go()
 	ns.Stack(true)
 end
 
 local function finish()
-	layer:SetScript("OnUpdate", nil)
-	E.Shut()
-	K.Rest()
-	K.ShowLog(nil) -- the log as the player left it
-	ns.PaintEditSwitch()
-	GameTooltip_Hide()
+	if on then
+		on = nil
+		looking:Stop()
+		E.Shut()
+		K.ShowLog(nil) -- the log as the player left it
+		ns.PaintEditSwitch()
+		GameTooltip_Hide()
+	end
 end
 
 -- A toplevel on UIParent, as the settings window is: over the docked map, which draws over the log's own children.
@@ -314,7 +320,7 @@ end
 
 -- The card, the open box and what takes the clicks, on the window as it is laid out now (UI/Frame/Mode.lua).
 function ns.PlaceEdit()
-	if not (layer and layer:IsShown() and L.mmBox) then
+	if not (layer and layer:IsShown()) then
 		return
 	end
 	placeCatchers()
@@ -331,6 +337,7 @@ end
 function ns.EndEdit()
 	if ns.Editing() then
 		layer:Hide()
+		finish() -- before what asked for it goes on (docs/agents/quirks/drawing.md)
 	end
 end
 

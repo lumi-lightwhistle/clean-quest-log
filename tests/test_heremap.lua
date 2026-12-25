@@ -25,6 +25,9 @@ local function open(zones, opts)
 	for ui in pairs(WOW.mapInfo) do
 		WOW.mapArt[ui] = { layer = { layerWidth = 1004, layerHeight = 669, tileWidth = 1004, tileHeight = 669 }, tiles = { ui } }
 	end
+	if opts.explored then
+		WOW.Explore(1452)
+	end
 	WOW.place = opts.place
 	local db = { zoneFirst = true }
 	for k, v in pairs(opts.db or {}) do
@@ -103,6 +106,14 @@ T.test("the zone's map goes on where its heading's slice ends: one picture, ther
 	T.near(foot(round), foot(box), 0.01, "at the card's own")
 	T.near(round.x + round.w, box.x + box.w, 0.01)
 end)
+-- the map in its own colours behind the quests
+T.catches(", nil, D and 1 or nil", "")
+-- a short card's drawing squeezed to a dark band at its foot
+T.catches("last and max(deep, hold) or ", "")
+-- the card's map starts anew under its heading
+T.catches("cut.y + cut.h, cut.w", "cut.y, cut.w")
+-- a short card's map runs out of its foot
+T.catches("min(deep or 0, room)", "room")
 
 -- The user, 23 Dec: "the bright zone background" hard to read on.
 T.test("no zone's map brighter than another on your card, however light it is", function()
@@ -117,6 +128,8 @@ T.test("no zone's map brighter than another on your card, however light it is", 
 		T.ok(at[3] > 60 and at[3] < 160, "measured: " .. ui)
 	end
 end)
+-- a light zone's map glares behind "You are here"
+T.catches("min(M.mineDim, M.calm / (p.at and p.at[3] or M.light))", "M.mineDim")
 
 T.test("no further than the approved picture's reach, nor to the map's torn edge", function()
 	local ns, on = open({ { "Winterspring", 18 } }, { place = { sub = "", real = "Winterspring" } })
@@ -129,9 +142,11 @@ T.test("no further than the approved picture's reach, nor to the map's torn edge
 	local v1 = look(shown(on.card.down[1].pool, "1427")[1]).v1
 	T.near(v1, (669 - L.headMap.torn) / 669, TOL, "a slice near the map's foot: to its edge")
 end)
+-- the map's torn edge behind the quests
+T.catches("(cut.mh - M.torn - cut", "(cut.mh - cut")
 
 T.test("your card's map starts higher, so what it was picked for lies under the tag, folded too; any other zone's, where it was picked", function()
-	local ns = open({ { "Silverpine Forest", 2 }, { "Winterspring", 2 } }, { place = { sub = "", real = "Winterspring" } })
+	local ns = open({ { "Silverpine Forest", 2 }, { "Winterspring", 2 } }, { place = { sub = "", real = "Winterspring" }, explored = true })
 	local M = ns.Layout.headMap
 	local function top(zone, file)
 		return look(shown(heading(ns, zone).map.pool, file)[1]).v0 * 669
@@ -141,18 +156,25 @@ T.test("your card's map starts higher, so what it was picked for lies under the 
 	heading(ns, "Winterspring"):Click()
 	WOW.Advance(1)
 	T.near(top("Winterspring", "1452"), M.at[1452][2] - M.mineUp, 0.5, "folded: the same picture")
-	local real, strong = C_MapExplorationInfo, look(shown(heading(ns, "Winterspring").map.pool, "1452")[2]).a0
-	C_MapExplorationInfo = {} -- a map with nothing explored over it, as a city's
+	local strong = look(shown(heading(ns, "Winterspring").map.pool, "1452")[2]).a0
+	WOW.explored = {} -- a map with nothing explored over it, as a city's
 	ns.Layout.headSpots[1452] = { 20, 400, 0.6, from = 0.5, to = 0.9 } -- the list's alone (round 55)
 	WOW.Fire("MAP_EXPLORATION_UPDATED")
 	WOW.Advance(1)
-	C_MapExplorationInfo = real
 	T.near(top("Winterspring", "1452"), M.at[1452][2] - M.mineUp, 0.5, "the list's own start is not your card's")
 	T.near(look(shown(heading(ns, "Winterspring").map.pool, "1452")[2]).a0, strong, TOL, "nor how strong it is, a city's too")
 	local first = shown(heading(ns, "Winterspring").map.pool, "1452")[1]
 	T.near(T.box(ns, first, heading(ns, "Winterspring")).x, ns.U(M.mine[1][1] * (ns.Layout.list.w - 2 * ns.Layout.here.card.pad)
 		+ ns.Layout.here.card.pad - (ns.Layout.ls.x - ns.Layout.list.x)), 0.02, "nor where it comes in")
 end)
+-- your card in a city stronger than you approved it
+T.catches("cut.once = spot and ", "cut.once = ")
+-- your card's landmark hidden behind "You are here"
+T.catches("r.here and M.mineUp or ", "")
+-- the list's place moves your card's map
+T.catches("not (r.here or r.place)", "not r.place")
+-- your card's slice from the map's middle
+T.catches("p = ui and { ui = ui, at = L.headMap.at[ui] } or false", "p = ui and { ui = ui } or false")
 
 T.test("each heading's in a card ends at the next one's; folded, or with no picture, none", function()
 	local zones = { { "Silverpine Forest", 3 }, { "Winterspring", 3 } }
@@ -171,10 +193,12 @@ T.test("each heading's in a card ends at the next one's; folded, or with no pict
 		ns, on = open(zones, { place = place, db = { texHeads = look } })
 		T.eq(#shown(on.card.down[1].pool, "") + #shown(on.card.down[2].pool, ""), 0, "headings with no pictures: none: " .. look)
 	end
-	ns.SetTex("heads", "look", "map")
+	ns.KeepSettings({ texHeads = "map" })
 	WOW.Advance(1)
 	T.ok(#shown(on.card.down[1].pool, "1452") > 0, "picked again: at once")
 end)
+-- a town's picture on behind the zone's heading
+T.catches("\t\t\tto = tops[i] - M.over\n", "")
 
 -- The user, 23 Dec 2026: "I don't like how the color bleeds into the area below. Is it possible to just maintain that to the
 -- header section?" and, the same day: "The background art doesn't continue into the … quest listing frame bit."
@@ -210,21 +234,27 @@ T.test("a dungeon's big painting is one picture from its heading on down, there 
 	local row = heading(ns, "Warsong Gulch")
 	T.ok(row.data.here and #shown(row.map.pool, "TileSandstone") > 0, "a battleground's: its colour in its heading")
 	ns.ListKit.LightMap(row, true)
-	ns.SetTex("heads", "strong", 45)
+	ns.KeepSettings({ texHeadsStrong = 45 })
 	WOW.Advance(1)
 	T.eq(#shown(on.card.down[1].pool, ""), 0, "with no big painting: the bare card")
 	ns, on = open({ { "Winterspring", 3 }, { "Blackrock Depths", 3 } }, { place = { sub = "", real = "Winterspring" } })
 	T.ok(#shown(on.card.down[1].pool, "1452") > 0, "fixture: a zone's map goes on down")
 	WOW.place = { sub = "", real = "Blackrock Depths" }
-	WOW.Fire("ZONE_CHANGED_NEW_AREA")
+	WOW.Say("ZONE_CHANGED_NEW_AREA")
 	WOW.Advance(1)
 	T.ok(heading(ns, "Blackrock Depths").data.here, "in at its door")
 	T.eq(#shown(on.card.down[1].pool, "1452"), 0, "the zone's map gone from behind the quests")
 	WOW.place = { sub = "", real = "Warsong Gulch" }
-	WOW.Fire("ZONE_CHANGED_NEW_AREA")
+	WOW.Say("ZONE_CHANGED_NEW_AREA")
 	WOW.Advance(1)
 	T.eq(#shown(on.card.down[1].pool, ""), 0, "and the dungeon's, in a place with none")
 end)
+-- a dungeon's painting full strength behind the quests
+T.catches("low and k * B.low or ", "")
+-- a dungeon's painting grey, not brown, behind the quests
+T.catches("low and ink(1) or C.", "C.")
+-- the last zone's map left behind a dungeon's quests
+T.catches("s.shown = deep >= M.least\n", "s.shown = deep >= M.least\n\tif p and p.pic and not big then return end\n")
 
 T.test("it follows the strength picked and the pointer on its heading", function()
 	local ns, on = open({ { "Silverpine Forest", 4 } }, { place = { sub = "", real = "Silverpine Forest" } })
@@ -234,11 +264,25 @@ T.test("it follows the strength picked and the pointer on its heading", function
 		return look(t[#t])
 	end
 	local was = last()
-	ns.SetTex("heads", "strong", 45)
+	ns.KeepSettings({ texHeadsStrong = 45 })
 	WOW.Advance(1)
 	T.near(last().a1, was.a1 / 2, TOL, "half as strong")
 	ns.ListKit.LightMap(row, true)
 	T.near(last().r, was.r * ns.C.lightBright, TOL, "brighter with its heading")
+	ns.Redraw({ list = true })
+	T.near(last().r, was.r * ns.C.lightBright, TOL, "the list drawn again under the pointer: still")
+	on.card.key = nil -- (another height)
+	ns.Redraw({ list = true })
+	T.near(last().r, was.r * ns.C.lightBright, TOL, "drawn again under the pointer: still")
 	ns.ListKit.LightMap(row, false)
 	T.near(last().r, was.r, TOL)
+	ns.ListKit.LightMap(row, true)
+	T.near(last().r, was.r * ns.C.lightBright, TOL, "and each time it comes back")
+	ns.ListKit.LightMap(row, false)
 end)
+-- the strength slider leaves the card's map
+T.catches("if K.RenderDowns then", "if false then")
+-- the heading alone lit under the pointer
+T.catches("\t\t\t\ts.hot = m.hot\n", "")
+-- a draw puts the card's light out
+T.catches("\t\tK.LightCard(row) -- HereMap.lua\n", "")

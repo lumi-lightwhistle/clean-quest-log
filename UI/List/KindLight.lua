@@ -24,14 +24,12 @@ local function set(row, v)
 end
 
 local function each(fn)
-	for _, rows in ipairs({ F.rows, F.listHeld and F.listHeld.rows or {} }) do
-		for _, row in ipairs(rows) do
-			local r = row.on and row.data
-			if r then
-				fn(row, r.kind == "quest" and r.q or nil)
-			end
+	K.EachRow(function(row)
+		local r = row.on and row.data
+		if r then
+			fn(row, r.kind == "quest" and r.q or nil)
 		end
-	end
+	end)
 end
 
 -- A row as it is filled with quest q (nil: a heading).

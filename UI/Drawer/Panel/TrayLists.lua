@@ -11,32 +11,6 @@ local Logic = ns.Logic
 local K = ns.DrawerKit
 
 ----------------------------------------
--- The game's factions
-----------------------------------------
--- C_Reputation.GetFactionDataByID's table for a faction id (Forever has no GetFactionInfoByID), or nil.
-local function factionData(id)
-	local rep = rawget(_G, "C_Reputation")
-	if type(rep) ~= "table" or type(rep.GetFactionDataByID) ~= "function" then
-		return nil
-	end
-	local ok, d = pcall(rep.GetFactionDataByID, id)
-	return ok and type(d) == "table" and d or nil
-end
-
-local function standing(d)
-	if not (d and type(d.reaction) == "number") then
-		return nil
-	end
-	local lo, hi = d.currentReactionThreshold or 0, d.nextReactionThreshold or 0
-	return { i = math.max(1, math.min(8, d.reaction)), v = (d.currentStanding or lo) - lo, max = hi - lo }
-end
-
--- False for a header-only faction (the database gives "Alliance" a share of every capital; no bar).
-local function real(d)
-	return not (d and d.isHeader and not d.isHeaderWithRep)
-end
-
-----------------------------------------
 -- Lines
 ----------------------------------------
 -- Text s in the view's font, its middle y down, from `left` or ending at `right`, cut to `room`.
@@ -54,27 +28,31 @@ end
 ----------------------------------------
 -- Items, a step at a time
 ----------------------------------------
--- What each step gives (Logic.RewardGroups); the ones drawn without a name are looked out for (F.tabWant).
+local nameless = {} -- the items last drawn without their names, by ID
+
+-- What each step gives (Logic.RewardGroups).
 function K.RewardGroups(chain)
 	local groups = Logic.RewardGroups(chain, ns.Questie.PanelItems, chain.current)
-	F.tabWant = {}
+	nameless = {}
 	for _, g in ipairs(groups) do
 		for _, it in ipairs(g.items) do
 			if not it.name and it.itemID then
-				F.tabWant[it.itemID] = true
+				nameless[it.itemID] = true
 			end
 		end
 	end
 	return groups
 end
 
--- An item drawn without its name has loaded (Forever's cache answers late): drawn again.
-ns.On("GET_ITEM_INFO_RECEIVED", function(_, id)
-	if F.tabWant and F.tabWant[id] and F.drawer and F.drawer:IsVisible() then
-		F.tabWant[id] = nil
-		ns.RenderTray()
+-- Whether the panel shows one of these items (ids: { [id] = true }) without its name.
+function ns.GivesWant(ids)
+	for id in pairs(nameless) do
+		if ids[id] then
+			return true
+		end
 	end
-end)
+	return false
+end
 
 -- The steps' names as drawn, { their words, the quest }: the chat-link click on one links it.
 local names = {}
@@ -128,7 +106,7 @@ local function drawGold(p, y, chain, all, under)
 	local V, x, right = G.gold, G.x, L.wing.w - G.r
 	y = heading(p, "Gold", y, ns.MoneyText(all) .. " in all")
 	local lines = Logic.GoldLines(chain, ns.GoldOf)
-	if K.HeadH() + y + #lines * V.row + V.after + under > L.MapChainBox(ns.MapChainPlace()).h then
+	if K.HeadH() + y + #lines * V.row + V.after + under > L.mmBox.map.h then
 		lines = Logic.GoldLines(chain, ns.GoldOf, true)
 	end
 	for _, e in ipairs(lines) do
@@ -243,12 +221,10 @@ function K.Factions(chain)
 		left[e.id] = e.amount
 	end
 	for _, e in ipairs(Logic.RepLeft(chain, ns.Questie.RepOf, 0)) do
-		local d = factionData(e.id)
-		if real(d) then
-			local st = standing(d) or { i = 4, v = 0, max = Logic.SMAX[4] }
-			out[#out + 1] = { id = e.id, name = e.name or "?", i = st.i, v = st.v, max = st.max > 0 and st.max or
-				Logic.SMAX[st.i], gain = left[e.id] or 0, whole = e.amount }
-		end
+		local i, v, most = ns.Standing(e.id)
+		i, v = i or 4, v or 0
+		out[#out + 1] = { id = e.id, name = e.name, i = i, v = v, max = most and most > 0 and most or Logic.SMAX[i],
+			gain = left[e.id] or 0, whole = e.amount }
 	end
 	return Logic.StandRows(out)
 end

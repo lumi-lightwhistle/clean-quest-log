@@ -32,9 +32,9 @@ function K.SoftRule(parent, c, a, vert, run)
 		ns.Paint(function()
 			K.Grad(t, vert and "VERTICAL" or "HORIZONTAL", c, rise and not run and 0 or a, c, rise and a or 0)
 		end)
-		t:Hide()
 		r[i] = t
 	end
+	r:Hide()
 	r[2]:SetPoint("TOPLEFT", r[1], vert and "BOTTOMLEFT" or "TOPRIGHT", 0, 0)
 	return r
 end
@@ -46,8 +46,13 @@ function Soft:Place(rel, x, y, len, th)
 	self[1]:SetPoint("TOPLEFT", rel, "TOPLEFT", U(x), -U(y))
 	for i = 1, 2 do
 		self[i]:SetSize(U(w), U(h))
-		self[i]:Show()
 	end
+	K.Show(self)
+end
+
+function Soft:Show()
+	self[1]:Show()
+	self[2]:Show()
 end
 
 function Soft:Hide()
@@ -100,7 +105,7 @@ function K.PlaceRun(ctx, rule, x, mid, right)
 end
 
 function K.BuildRules(B, content)
-	B.rule = { line = hairline(content) }
+	B.rule = { line = K.Fixed(hairline(content)) }
 end
 
 function K.MAKE.headRules(content)
@@ -115,17 +120,26 @@ end
 ----------------------------------------
 -- The drop cap's strings: the letter, the two lines beside it, the rest, and the hidden measuring string.
 function K.BuildDropCap(B, content)
-	B.cap = ns.Text(content, L.type.reading, C.capInk, ns.MORPHEUS, "OVERLAY", false)
+	B.cap = K.Fixed(ns.Text(content, L.type.reading, C.capInk, ns.MORPHEUS, "OVERLAY", false))
 	B.cap:SetJustifyV("TOP")
-	B.capLines = { ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false),
-		ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false) }
-	B.capRest = K.Para(content, P.body, C.ink)
+	B.capLines = {}
+	for n = 1, L.dropcap.lines do
+		B.capLines[n] = K.Fixed(ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false))
+	end
+	B.capRest = K.Fixed(K.Para(content, P.body, C.ink))
 	B.measure = ns.Text(content, P.body.size, C.ink, nil, "OVERLAY", false)
-	B.cap:Hide()
-	B.capLines[1]:Hide()
-	B.capLines[2]:Hide()
-	B.capRest:Hide()
 	B.measure:Hide()
+end
+
+-- Line n beside the letter.
+local function capLine(n, spec, x, top, line)
+	local fs = F.pageBlocks.capLines[n]
+	fs:SetText(line)
+	fs:ClearAllPoints()
+	fs:SetPoint("TOPLEFT", F.pageContent, "TOPLEFT", U(x), -U(top + (n - 1) * spec.lh + (spec.lh - spec.size) / 2))
+	if line:find("%S") then
+		K.Show(fs)
+	end
 end
 
 local QUOTES = { ["\226\128\156"] = true, ["\226\128\157"] = true, ["\226\128\152"] = true, ["\226\128\153"] = true,
@@ -272,7 +286,7 @@ local function placeDropCap(spec, x0, top, W, text, link)
 	B.cap:SetText(letter)
 	B.cap:ClearAllPoints()
 	B.cap:SetPoint("TOPLEFT", F.pageContent, "TOPLEFT", U(x0), -U(inkTop - D.morpheus.top * capSize))
-	B.cap:Show()
+	K.Show(B.cap)
 	local indent = B.cap:GetStringWidth() / L.k + D.gap
 	if link then
 		return K.PlaceCapLines(B, spec, x0, top, W, indent, link)
@@ -283,13 +297,9 @@ local function placeDropCap(spec, x0, top, W, text, link)
 	end
 	local i = 1
 	for n = 1, D.lines do
-		local fs = B.capLines[n]
 		local line
 		line, i = fillLine(words, i, W - indent, (n == 1 and rest:match("^%s")) and " " or "")
-		fs:SetText(line)
-		fs:ClearAllPoints()
-		fs:SetPoint("TOPLEFT", F.pageContent, "TOPLEFT", U(x0 + indent), -U(top + (n - 1) * lh + (lh - size) / 2))
-		fs:SetShown(line:find("%S") ~= nil)
+		capLine(n, spec, x0 + indent, top, line)
 	end
 	local h = D.lines * lh
 	if i <= #words then
@@ -301,14 +311,10 @@ K.PlaceDropCap = placeDropCap
 
 -- The drop cap's lines for a link paragraph: D.lines beside the letter, the rest under it in one string.
 function K.PlaceCapLines(B, spec, x0, top, W, indent, link)
-	local n1, lh, size = L.dropcap.lines, spec.lh, spec.size
+	local n1, lh = L.dropcap.lines, spec.lh
 	local lines, hit = layLines(link, n1, W - indent, W - SLACK, link.lead)
 	for n = 1, n1 do
-		local fs, line = B.capLines[n], lines[n] or ""
-		fs:SetText(K.LinkText(line))
-		fs:ClearAllPoints()
-		fs:SetPoint("TOPLEFT", F.pageContent, "TOPLEFT", U(x0 + indent), -U(top + (n - 1) * lh + (lh - size) / 2))
-		fs:SetShown(line:find("%S") ~= nil)
+		capLine(n, spec, x0 + indent, top, K.LinkText(lines[n] or ""))
 	end
 	local rest = {}
 	for n = n1 + 1, #lines do

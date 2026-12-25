@@ -212,15 +212,12 @@ local function oneVersion(steps, qid, db)
 	return out
 end
 
--- The drawer's rows. db: { quest(id) -> raw fields, place(npcID) -> { name, zone, x, y } or nil, zoneName(zoneOrSort),
--- xp(id), had(id) -> 2 in your log, 1 done, else nil }. Returns { total, current, rows } or nil when the chain has one
--- quest or fewer after the filters: the other faction's quests are left out (mask), other classes' (class; never qid
--- itself) and a quest's other versions (oneVersion).
--- A row per quest (same-titled steps stay apart): { id, step, range, title, level, req, xp, zone, ... rec }.
-function Logic.Chain(qid, db, mask, class)
-	local walk = Logic.ChainWalk(qid, db)
+-- The steps of quest qid's chain that count for you, in step order, their numbers from 1 on ({ [step] = number }) and qid's own; nil when that
+-- is one quest or fewer: the other faction's are left out (mask), other classes' (class; never qid itself) and a quest's other versions
+-- (oneVersion).
+local function stepsOf(qid, db, mask, class)
 	local steps, curRaw = {}, nil
-	for _, s in ipairs(walk) do
+	for _, s in ipairs(Logic.ChainWalk(qid, db)) do
 		if s.id == qid then
 			curRaw = s.step
 		end
@@ -243,7 +240,19 @@ function Logic.Chain(qid, db, mask, class)
 	for i, v in ipairs(distinct) do
 		renum[v] = i
 	end
-	local curStep = curRaw and renum[curRaw]
+	return steps, renum, curRaw and renum[curRaw]
+end
+
+-- Whether Logic.Chain has a chain for qid: none of what only its rows need is asked for.
+function Logic.IsChain(qid, db, mask, class)
+	return select(3, stepsOf(qid, db, mask, class)) ~= nil
+end
+
+-- The drawer's rows. db: { quest(id) -> raw fields, place(npcID) -> { name, zone, x, y } or nil, zoneName(zoneOrSort),
+-- xp(id), had(id) -> 2 in your log, 1 done, else nil }. Returns { total, current, rows } or nil when there is none (stepsOf).
+-- A row per quest (same-titled steps stay apart): { id, step, range, title, level, req, xp, zone, ... rec }.
+function Logic.Chain(qid, db, mask, class)
+	local steps, renum, curStep = stepsOf(qid, db, mask, class)
 	if not curStep then
 		return nil
 	end

@@ -39,24 +39,21 @@ end)
 T.test("the bar in the game's XP bar's look: its height, centred, to C2, twenty dividers, the whole footer", function()
 	local ns = open({}, { drawerWant = false })
 	local F, f, L = ns.F, ns.frame, ns.Layout
-	local S, X, P, Wl = L.sec, L.xpf, L.xpf.fill, L.xpf.well
+	local S, X, P = L.sec, L.xpf, L.foot
 	local Y = F.xpf
-	T.near(Wl.y, S.foot, 1e-6, "the section under the footer seam")
 	T.near(P.x, S.xl, 1e-6, "from the frame's left edge")
-	T.near(P.f, 10, 1e-6, "the game's height: its 18 px fill (14 Dec 2026)")
-	T.near(P.y, Wl.y, 1e-6, "the whole section")
-	T.near(P.x + P.bw, X.crest.x, 1e-6, "to its end")
-	T.near(X.crest.x, S.c2, 1e-6, "its end on C2")
+	T.near(P.h, 10, 1e-6, "the game's height: its 18 px fill (14 Dec 2026)")
+	T.near(P.x + P.w, S.xr, 1e-6, "to its right")
 	local x, y, w, h = rel(Y.channel, f)
 	local k = L.xpf.tuck
 	T.ok(k > 0, "the bar runs under the window's border")
 	T.near(x, P.x - k, 0.01, "channel u: tucked under the border")
 	T.near(y, P.y, 0.01, "channel v")
-	T.near(w, P.bw + 2 * k, 0.01, "channel the bar's length, tucked both ends")
+	T.near(w, P.w + 2 * k, 0.01, "channel the bar's length, tucked both ends")
 	local sx, _, sw = rel(F.seamParts[2], f)
 	T.near(sx, L.sec.xl - k, 0.01, "the footer seam runs under the border on the left")
-	T.near(sx + sw, L.sec.c2 + k, 0.01, "and on the right, past the bar's end")
-	T.near(h, P.f, 0.01, "channel the bar's height")
+	T.near(sx + sw, L.sec.xr + k, 0.01, "and on the right, past the bar's end")
+	T.near(h, P.h, 0.01, "channel the bar's height")
 	T.eq(Y.crest, nil, "no crest (the user, 14 Dec 2026)")
 	T.eq(Y.dia, nil, "no diamond")
 	ns.SetDrawer(true)
@@ -66,26 +63,25 @@ T.test("the bar in the game's XP bar's look: its height, centred, to C2, twenty 
 	T.eq(X.segs, 20, "the game's twenty")
 	T.eq(#Y.lines, X.segs - 1, "segs - 1 dividers")
 	T.eq(Y.posts, nil, "no bronze ones (round 66)")
-	local px = ns.XPPixel()
+	local px = ns.Pixel()
 	for i, line in ipairs(Y.lines) do
 		local dark, lit = line[1], line[2]
 		T.ok(dark:IsShown() and lit:IsShown(), "hairline " .. i)
 		local dx, dy, dw, dh = rel(dark, f)
 		local lx, ly, lw, lh = rel(lit, f)
-		T.near(dx + dw / 2, P.x + P.bw * i / X.segs, 1e-6, "the dark pixel on segment " .. i .. "'s end")
+		T.near(dx + dw / 2, P.x + P.w * i / X.segs, 1e-6, "the dark pixel on segment " .. i .. "'s end")
 		T.near(lx, dx + dw, 1e-6, "the light one right after it")
 		T.near(dw, px, 1e-6, "a screen pixel")
 		T.near(lw, px, 1e-6)
 		T.near(dy, P.y, 1e-6, "over the fill's rows only")
-		T.near(dh, P.f, 1e-6)
+		T.near(dh, P.h, 1e-6)
 		T.near(ly, P.y, 1e-6)
-		T.near(lh, P.f, 1e-6)
+		T.near(lh, P.h, 1e-6)
 		T.eq(dark:GetParent(), Y.top, "over the fill")
 	end
 	-- the bar fills the footer section: the seam on its top, its foot on the lip, no gap (the user, 14 Dec 2026)
-	T.near(P.y, S.foot, 1e-6, "under the footer seam")
-	T.near(P.y + P.f, S.b0, 1e-6, "on the lip")
-	T.near(Wl.h, P.f, 1e-6, "the section the bar's height")
+	T.near(P.y, S.bot + S.seam, 1e-6, "under the footer seam")
+	T.near(P.y + P.h, L.win.h - L.win.foot, 1e-6, "on the lip")
 end)
 
 -- The footer has no plate of its own (CO6, A12): the bar's opaque channel, over it, covers it whole at any width,
@@ -104,16 +100,22 @@ T.test("the footer: no plate; the bar's channel covers it whole, at any size; th
 		T.ok(false, "a region of the footer's own: " .. tostring(r:GetObjectType()))
 	end
 	covered("at first")
-	ns.SetScale(120)
+	ns.KeepSettings({ scale = 120 })
 	covered("at 120 %")
-	ns.SetMapSide("left")
+	ns.KeepSettings({ mapSide = "left" })
 	covered("the log on the left")
-	ns.SetXPShow(false)
+	ns.KeepSettings({ xpShow = false })
 	T.eq(F.footer:IsShown(), false, "the bar off: no footer")
-	ns.SetXPShow(true)
+	ns.KeepSettings({ xpShow = true })
 	T.ok(F.footer:IsShown() and shown(F.xpf.root), "on again: the footer and its bar")
 	covered("on again")
 end)
+-- the bar's channel a unit short: the plateless footer shows through
+T.catches("P.y, bw + 2 * k, P.h", "P.y, bw + 2 * k, P.h - 1")
+-- the footer shown with the XP bar off
+T.catches('footer:SetShown(ns.Setting("xpShow")', "footer:Show(")
+-- a plate drawn under the XP bar again (never seen)
+T.catches("foot:EnableMouse(true)\n", 'foot:EnableMouse(true)\n\tfoot:CreateTexture(nil, "BACKGROUND")\n')
 
 T.test("the TGAs the bar names exist and are powers of two", function()
 	local names = {}
@@ -146,7 +148,7 @@ end
 
 T.test("the bar: fills from the model, the feather join, the glass light, the hit areas and their tooltips", function()
 	local ns = open()
-	local Y, P = ns.F.xpf, ns.Layout.xpf.fill
+	local Y, P = ns.F.xpf, ns.Layout.foot
 	local o = Y.d
 	local BAR = ns.MEDIA .. "Themes\\default\\xp_bar"
 	T.ok(o and not o.capped, "drawn from the model")
@@ -161,17 +163,17 @@ T.test("the bar: fills from the model, the feather join, the glass light, the hi
 	T.near(el - fl, (P.x - k) * u, 0.01, "earned from under the window's border: no end of its own")
 	T.near(ft - et, P.y * u, 0.01, "at the fill's top")
 	T.near(ew, (j.x1 + k) * u, 0.01, "earned runs on under the join to its end")
-	T.near(eh, P.f * u, 0.01, "fill height")
+	T.near(eh, P.h * u, 0.01, "fill height")
 	T.eq(Y.earned:GetTexture(), BAR, "CQL's own tube texture")
 	T.same({ Y.earned:GetVertexColor() }, { ns.C.xpfEarned[1], ns.C.xpfEarned[2], ns.C.xpfEarned[3], 1 }, "rested blue")
 	-- the join: the ready part's texture and colour fading in from nothing, 24 screen px centred on the earned end
-	local px = ns.XPPixel()
+	local px = ns.Pixel()
 	T.near(j.x1 - j.x0, ns.Layout.xpf.feather * px, 1e-6, "24 screen pixels")
 	T.near((j.x0 + j.x1) / 2, o.c, 1e-6, "centred on the earned part's end")
 	local jl, _, jw, jh = rect(Y.join)
 	T.near(jl - fl, (P.x + j.x0) * u, 0.01, "join x")
 	T.near(jw, (j.x1 - j.x0) * u, 0.01, "join w")
-	T.near(jh, P.f * u, 0.01, "join h")
+	T.near(jh, P.h * u, 0.01, "join h")
 	T.eq(Y.join:GetTexture(), BAR)
 	local gr = Y.join._calls.SetGradient
 	T.eq(gr[1], "HORIZONTAL", "a left-to-right fade")
@@ -196,7 +198,7 @@ T.test("the bar: fills from the model, the feather join, the glass light, the hi
 	T.eq(vg[1], "VERTICAL")
 	T.eq(vg[2].a, 0, "clear at its foot")
 	T.eq(vg[3].a, ns.C.xpfGlass[4], "lit at its top")
-	-- nothing moves: no OnUpdate on the bar, no selected quest's part
+	-- nothing moves: no selected quest's part
 	T.eq(Y.fx, nil, "no motion frame")
 	for _, gone in ipairs({ "ghost", "dash", "selHit", "glint", "sparkL", "sparkR", "purple", "blue" }) do
 		T.eq(Y[gone], nil, "no " .. gone)
@@ -230,7 +232,7 @@ T.test("the bar: fills from the model, the feather join, the glass light, the hi
 	end
 	local function at(x)
 		WOW.cursorX = x * Y.hit:GetEffectiveScale()
-		WOW.RunScript(Y.hit, "OnUpdate", 0.01)
+		WOW.NextFrame()
 	end
 	WOW.RunScript(Y.hit, "OnEnter")
 	at(Y.readyHit:GetLeft() - ns.U(5))
@@ -297,13 +299,12 @@ T.test("the XP tooltip: the bar and rule as wide as the text column, a darker ba
 	for _, name in ipairs(lines) do
 		_G[name] = nil
 	end
-	GameTooltipTextRight1 = nil
 end)
 
 T.test("square ends: a little XP shows at once, flush with the left edge, and grows (no end clamp)", function()
 	local ns = open()
-	local Y, P = ns.F.xpf, ns.Layout.xpf.fill
-	local px = ns.XPPixel()
+	local Y, P = ns.F.xpf, ns.Layout.foot
+	local px = ns.Pixel()
 	local function width(xp)
 		WOW.player.xp = xp
 		WOW.Fire("PLAYER_XP_UPDATE", "player")

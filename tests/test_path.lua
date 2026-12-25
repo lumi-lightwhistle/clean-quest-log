@@ -1,5 +1,5 @@
 -- path (rounds 44 and 71, 24 Dec 2026; docs/decisions/path.md): the world path over the map, cut in the header's stone
--- (UI/Frame/MapPath.lua): Blizzard's docked nav bar clear over it, each step where its button is and lit as the
+-- (UI/Map/MapPath.lua): Blizzard's docked nav bar clear over it, each step where its button is and lit as the
 -- pointer is on it, the place shown always; a label of the place while the map isn't here; its colours the look's.
 local TOL = 0.01
 
@@ -122,6 +122,8 @@ T.test("docked: a step where each of the game's buttons is, a groove after it; t
 	T.eq(#got[3].arrows, 2, "a menu's arrow and its shade")
 	T.ok(ns.F.mmPath.book:IsShown(), "the map on the left: the book's shade on it")
 end)
+-- the game's overlap of its first buttons left out
+T.catches("(width + (b.xoffset or 0))", "width")
 
 T.test("docked: the step under the pointer lights, its name white, or its menu's arrow; the place shown both, on its menu",
 	function()
@@ -170,6 +172,12 @@ T.test("docked: the step under the pointer lights, its name white, or its menu's
 	T.eq(rgb(got[2].arrows[2].tex:GetVertexColor()), rgb(unpack(C.pathArrowHot)))
 	T.eq(rgb(got[2].name:GetTextColor()), rgb(unpack(C.pathName)), "its name not: that goes to the map")
 end)
+-- the path under the pointer read twice a second, not at once
+T.catches("not (over or path.live)", "not path.live")
+-- a step's name dark while its list is open
+T.catches("(s.hot or s.open) and", "s.hot and")
+-- the place shown's name dark while it opens the list
+T.catches("over and here or b:IsEnabled", "b:IsEnabled")
 
 T.test("docked: another map's path at once; one too long for the bar starts with the button that lists the rest", function()
 	local ns, nav, w = docked()
@@ -196,6 +204,8 @@ T.test("docked: another map's path at once; one too long for the bar starts with
 	T.eq(rgb(got[1].name:GetTextColor()), rgb(unpack(ns.C.pathHereName)))
 	T.near(got[1].fills[1].x, 0, TOL, "from the edge, as ever")
 end)
+-- the world map's own path unlit
+T.catches("i == 1, i == #list, b", "i == 1, i > 1 and i == #list, b")
 
 T.test("no game map: the path to the quest's zone, a label; the map on the right: no book over it", function()
 	T.MockLog()
@@ -211,7 +221,7 @@ T.test("no game map: the path to the quest's zone, a label; the map on the right
 		T.ok(T.box(ns, s.name, ns.F.mmPath).x + s.name:GetStringWidth() / ns.Layout.k < s.right, s.text .. " fits its step")
 	end
 	T.ok(not ns.F.mmPath:IsMouseEnabled(), "a label: no clicks")
-	ns.SetMapSide("left")
+	ns.KeepSettings({ mapSide = "left" })
 	ns.ApplyMode()
 	T.eq(ns.F.mmPath.book:IsShown(), false)
 	T.near(steps(ns)[1].fills[1].x, 0, TOL, "to the frame there too")
@@ -241,6 +251,10 @@ T.test("opening, no path; released, the game's bar seen again and ours for the n
 	T.eq(ns.F.mmPath:IsShown(), false, "nothing to follow")
 	T.eq(w.NavBar:GetAlpha(), 1, "so the game's own shows")
 end)
+-- the game's own map left with a clear nav bar
+T.catches("if held then\n\t\tnavClear(false)\n", "if held then\n")
+-- the last map's path left while the next one opens
+T.catches("\t\tns.HidePath()\n", "")
 
 T.test("a map the fight holds: its bar is seen while our window is shut, clear again when it is back", function()
 	local ns, nav, w = docked()
@@ -249,7 +263,7 @@ T.test("a map the fight holds: its bar is seen while our window is shut, clear a
 	end
 	WOW.EnterCombat()
 	ns.Hide()
-	T.ok(ns.MapDock.Docked() and w:IsShown(), "fixture: still in the slot, on its own")
+	T.ok(ns.MapDock.Stands() == "leaving shut" and w:IsShown(), "fixture: still where the slot was, on its own")
 	T.eq(nav:GetAlpha(), 1, "its bar seen")
 	ns.Show()
 	T.eq(nav:GetAlpha(), 0, "ours again")
@@ -259,6 +273,29 @@ T.test("a map the fight holds: its bar is seen while our window is shut, clear a
 	T.ok(not ns.MapDock.Docked(), "let go")
 	T.eq(nav:GetAlpha(), 1)
 end)
+-- a clear nav bar on a map the fight holds after our window has gone
+T.catches('\tpath:SetScript("OnHide", follow)\n', "")
+
+T.test("a map the fight keeps from joining: the path to what is open meanwhile, not the last map's", function()
+	local ns, nav, w = docked()
+	WOW.EnterCombat()
+	WOW.Secure(w.Hide, w) -- the game shuts its map
+	WOW.NextFrame()
+	T.eq(ns.frame:IsShown(), false, "fixture: the window with it")
+	ns.OpenQuest(92069)
+	local got = steps(ns)
+	T.eq(got[1].text, "World")
+	T.eq(got[#got].text, ns.F.mapCtx.zName, "to the quest's zone")
+	WOW.LeaveCombat()
+	WOW.NextFrame()
+	w.deliver()
+	w.deliver()
+	got = steps(ns)
+	T.eq(got[#got].text, "Azshara", "docked: the game's own")
+	T.eq(nav:GetAlpha(), 0)
+end)
+-- no path while the map waits for the fight's end
+T.catches("\tif not Dock.Busy() then\n\t\tns.RenderPath", "\tif not (note or Dock.Busy()) then\n\t\tns.RenderPath")
 
 T.test("a click on World, or on the one that lists the rest, ends where it is drawn to; as it was once let go",
 	function()
@@ -276,6 +313,8 @@ T.test("a click on World, or on the one that lists the rest, ends where it is dr
 	T.eq(select(2, nav.homeButton:GetHitRectInsets()), 0)
 	T.eq(select(2, nav.overflowButton:GetHitRectInsets()), 0)
 end)
+-- World's clicks reach on over the next step
+T.catches("held.key = path.key\n\t\tfitEnds()\n", "held.key = path.key\n")
 
 -- Where button i's menu takes the mouse, in the path's units: { l, r, h, off = how far off its middle }.
 local function menuArea(ns, nav, i)
@@ -320,6 +359,12 @@ T.test("a menu opens from all of the place shown, from the end of the name on a 
 	WOW.NextFrame()
 	whole(3, "Ashenvale, narrower")
 end)
+-- the place shown opens its list from the end of its name only
+T.catches("here and width - P.past / s or", "")
+-- a step's name opens its list, no longer its map
+T.catches("or B.step - B.text -", "or width - P.past / s -")
+-- a reused button keeps the last place's click area
+T.catches("fit.left ~= left or fit.key ~= path.key", "not fit.left")
 
 T.test("the menus' own click areas back when the map is let go, those of the places left too", function()
 	local ns, nav, w = docked()
@@ -353,6 +398,8 @@ T.test("the menus' own click areas back when the map is let go, those of the pla
 	ns.Hide()
 	T.eq(out(), 0, "none now")
 end)
+-- the game's own map keeps our menus' click areas
+T.catches("m:SetHitRectInsets(unpack(fit.own))", "local _ = m")
 
 T.test("docked: '...' lit while its list is open; a menu's arrow comes and goes with it; no light under another window",
 	function()

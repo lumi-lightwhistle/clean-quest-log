@@ -51,3 +51,7 @@ ns.SetIdea         2026-12-23  as above
 ns.SetFoot         2026-12-24  the user had the list's footer removed (docs/decisions/panel-texture.md)
 Logic.TEX_FOOTS    2026-12-24  as above
 Logic.FootTones    2026-12-24  as above
+ns.pageOpening     2026-12-24  the rework, stage 3: who asks for a draw says how (Core/Draw.lua), no flag set beside it (docs/rework.md)
+ns.Reveal          2026-12-24  as above: ns.Redraw({ list = "reveal" })
+ns.RedButtonAtlases 2026-12-24  the rework, stage 3: /cql check's list is made from the code (App/GameNames.lua), art told as it is asked for
+ns.fallbackButtons 2026-12-24  as above: the game's red button art is on this client, its stand-in template gone

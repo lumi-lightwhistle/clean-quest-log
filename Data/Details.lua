@@ -3,34 +3,28 @@ local _, ns = ...
 local Snap = ns.Snapshot
 
 ----------------------------------------
--- A read is final (kept) or provisional (shown, never kept). Final needs confirmed reward data
--- (HaveQuestRewardData, else QUEST_DATA_LOAD_RESULT), the choices checked against Questie's items (addMissing), every
--- item named with an icon, and the quest selected.
+-- A read is final (kept) or provisional (shown, never kept). Final needs the quest's reward data loaded (HaveQuestRewardData),
+-- the choices checked against Questie's items (addMissing), every item named with an icon, and the quest selected.
 -- Every page opening reads afresh, as the game's own log does: the game may since list choices it had left out
--- (docs/agents/quirks.md). The other reads are on data events; log rebuilds never re-read.
+-- (docs/agents/quirks/quests.md). The other reads are on data events, once a frame (App/Lifecycle.lua: "details", "items"); log rebuilds
+-- never re-read.
 ----------------------------------------
-local D = { cache = {}, last = {}, requested = {}, loaded = {}, opening = 0 }
+local D = { cache = {}, last = {} }
 Snap.Details = D
-
-local function confirmed(id)
-	local have = rawget(_G, "HaveQuestRewardData")
-	if type(have) == "function" then
-		local ok, v = pcall(have, id)
-		return ok and v and true or false
-	end
-	return D.loaded[id] and true or false
-end
 
 local function itemList(count, getter, kind, id)
 	local out, named = {}, true
 	for i = 1, count or 0 do
 		local name, texture, num, quality, usable, itemID = getter(i, id)
-		if not itemID and GetQuestLogItemLink then
+		if not itemID then
 			local link = GetQuestLogItemLink(kind, i)
 			itemID = link and tonumber(link:match("item:(%d+)"))
 		end
 		if not name or name == "" or not texture then
 			named = false
+			if itemID then
+				ns.ItemInfo(itemID) -- asked for: D.Named reads the quest again
+			end
 		end
 		out[#out + 1] = { name = name, texture = texture, count = num or 1, quality = quality, usable = usable,
 			itemID = itemID, kind = kind, index = i }
@@ -40,11 +34,7 @@ end
 
 -- Whether the character can use an item, as the game's own reward flag says it (right only once the item is loaded).
 local function canUse(itemID)
-	local info = rawget(_G, "C_PlayerInfo")
-	if type(info) ~= "table" or type(info.CanUseItem) ~= "function" then
-		return nil
-	end
-	local ok, v = pcall(info.CanUseItem, itemID)
+	local ok, v = pcall(C_PlayerInfo.CanUseItem, itemID)
 	if ok then
 		return v and true or false
 	end
@@ -53,9 +43,9 @@ end
 
 -- The choices the game left out, added to read e; false while one has no name yet. This client lists a quest's
 -- choices while the interface loads, without the items it holds no data for then: none, or 2 of 4, until a
--- quest is accepted, with HaveQuestRewardData true (docs/agents/quirks.md). It always lists the fixed rewards, so
+-- quest is accepted, with HaveQuestRewardData true (docs/agents/quirks/quests.md). It always lists the fixed rewards, so
 -- what Questie has and the game's lists don't is a choice. One alone, the game listing none, is Questie's stale row
--- far more often than a choice: left out. e.unchecked: Questie can't say yet (D.Recheck reads again).
+-- far more often than a choice: left out. e.unchecked: Questie can't say yet (D.ItemsKnown reads again).
 local function addMissing(e)
 	local Q = ns.Questie
 	local ids = Q.ItemsFor(e.id)
@@ -78,7 +68,7 @@ local function addMissing(e)
 		return true
 	end
 	for _, itemID in ipairs(missing) do
-		local name, quality, icon = Q.ItemInfo(itemID)
+		local name, quality, icon = ns.ItemInfo(itemID)
 		named = named and name ~= nil and icon ~= nil
 		e.choices[#e.choices + 1] = { name = name, texture = icon, count = 1, quality = quality,
 			usable = name and canUse(itemID), itemID = itemID, kind = "choice" } -- no index: the item's own tooltip
@@ -92,7 +82,7 @@ local function read(id)
 		e.combat = true
 		return e
 	end
-	local idx = C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(id)
+	local idx = C_QuestLog.GetLogIndexForQuestID(id)
 	local namedC, namedR, namedM = true, true, true
 	local ok = Snap.WithSelected(id, function()
 		local desc, obj = GetQuestLogQuestText(idx)
@@ -104,14 +94,14 @@ local function read(id)
 	end)
 	e.selected = ok
 	e.named = namedC and namedR and namedM
-	e.confirmed = confirmed(id)
+	e.confirmed = HaveQuestRewardData(id)
 	e.final = ok and e.named and e.confirmed and e.desc ~= nil and not e.unchecked
 	return e
 end
 
--- Whether item itemID can change read e: an incomplete read retries on any item; a read waiting only on reward data
--- (QUEST_DATA_LOAD_RESULT brings that) on none; otherwise only one of its unnamed items (or one with no ID).
-local function waitsFor(e, itemID)
+-- Whether the items that have come (ids: { [id] = true }) can change read e: an incomplete read retries on any; a read waiting only
+-- on reward data (QUEST_DATA_LOAD_RESULT brings that) on none; otherwise only on one of its unnamed items (or one with no ID).
+local function waitsFor(e, ids)
 	if not (e and e.selected and e.desc ~= nil) then
 		return true
 	end
@@ -120,7 +110,7 @@ local function waitsFor(e, itemID)
 	end
 	for _, list in ipairs({ e.choices, e.rewards }) do
 		for _, it in ipairs(list) do
-			if (not it.name or it.name == "" or not it.texture) and (not it.itemID or it.itemID == itemID) then
+			if (not it.name or it.name == "" or not it.texture) and (not it.itemID or ids[it.itemID]) then
 				return true
 			end
 		end
@@ -128,38 +118,7 @@ local function waitsFor(e, itemID)
 	return false
 end
 
--- Asks for the read's unnamed items; the read again as each comes.
-local function askItems(id, entry)
-	if Item and Item.CreateFromItemID then
-		local token = D.opening
-		for _, list in ipairs({ entry.choices, entry.rewards }) do
-			for _, it in ipairs(list) do
-				if it.itemID and (not it.name or not it.texture) then
-					local ok, item = pcall(Item.CreateFromItemID, Item, it.itemID)
-					if ok and item and item.ContinueOnItemLoad then
-						local itemID = it.itemID
-						item:ContinueOnItemLoad(function()
-							if D.opening == token and waitsFor(D.last[id], itemID) then -- the event may have read it
-								D.Reread(id)
-							end
-						end)
-					end
-				end
-			end
-		end
-	end
-end
-
-local function request(id, entry)
-	if C_QuestLog.RequestLoadQuestByID then
-		D.requested[id] = true
-		pcall(C_QuestLog.RequestLoadQuestByID, id)
-	end
-	askItems(id, entry)
-end
-
 function D.Open(id)
-	D.opening = D.opening + 1
 	D.current = id
 	if not id then
 		return nil
@@ -177,7 +136,7 @@ function D.Open(id)
 		return kept -- nothing new: the client only let the items' names go
 	end
 	D.cache[id], D.last[id] = nil, e
-	request(id, e)
+	C_QuestLog.RequestLoadQuestByID(id)
 	return e
 end
 
@@ -185,53 +144,42 @@ function D.Get(id)
 	return id and (D.cache[id] or D.last[id]) or nil
 end
 
-function D.Reread(id)
-	if not id or ns.InCombat() or D.cache[id] or not Snap.Shown() then
-		return
+-- Reads the open quest again unless its read is final already. True when it did: who shows it draws.
+function D.Reread()
+	local id = D.current
+	if not id or ns.InCombat() or D.cache[id] then
+		return false
 	end
-	local before, e = D.last[id], read(id)
+	local e = read(id)
 	if e.final then
 		D.cache[id], D.last[id] = e, nil
 	else
 		D.last[id] = e
-		if before and before.unchecked and not e.unchecked then
-			askItems(id, e) -- Questie's, new in this read
-		end
 	end
-	ns.DataChanged("details", id)
+	return true
 end
 
--- The open page's read waiting on Questie's items: read again once they are known, or never will be (the 0.1 s ticker).
-function D.Recheck()
+-- The same once items have come (ids), if its read waits for one of them.
+function D.Named(ids)
 	local id = D.current
-	local e = id and D.last[id]
-	if e and e.unchecked and (ns.Questie.ItemsFor(id) or not ns.Questie.ItemsPending()) then
-		D.Reread(id)
-	end
+	return id and not D.cache[id] and waitsFor(D.last[id], ids) and D.Reread() or false
+end
+
+-- The same once Questie's items are known, or never will be, if its read waits for them.
+function D.ItemsKnown()
+	local e = D.current and D.last[D.current]
+	return e and e.unchecked and D.Reread() or false
 end
 
 function Snap.Drop(id)
-	D.cache[id], D.last[id], D.loaded[id], D.requested[id] = nil, nil, nil, nil
+	D.cache[id], D.last[id] = nil, nil
 end
 
-ns.On("QUEST_DATA_LOAD_RESULT", function(_, id, success)
-	if success and D.requested[id] then
-		D.loaded[id] = true
-	end
-	if D.current == id then
-		D.Reread(id)
-	end
-end)
-ns.On("GET_ITEM_INFO_RECEIVED", function(_, itemID)
-	local id = D.current
-	if id and not D.cache[id] and waitsFor(D.last[id], itemID) then
-		D.Reread(id)
-	end
+ns.On("QUEST_DATA_LOAD_RESULT", function(_, id)
+	ns.DataChanged("details", id)
 end)
 ns.On("PLAYER_REGEN_ENABLED", function()
-	if D.current and not D.cache[D.current] then
-		D.Reread(D.current)
-	end
+	ns.DataChanged("details", D.current)
 end)
 ns.On("QUEST_REMOVED", function(_, id)
 	Snap.Drop(id)
@@ -239,19 +187,17 @@ end)
 ns.On("QUEST_TURNED_IN", function(_, id)
 	Snap.Drop(id)
 end)
--- A level up drops every entry and load confirmation; the open page keeps what it shows and is re-read at once.
+-- A level up drops every entry; the open page keeps what it shows and is re-read at once.
 ns.On("PLAYER_LEVEL_UP", function()
 	local id = D.current
 	local keep = id and (D.cache[id] or D.last[id])
 	wipe(D.cache)
 	wipe(D.last)
-	wipe(D.loaded)
-	wipe(D.requested)
 	if keep then
 		D.last[id] = keep
 		if Snap.Shown() then
-			request(id, keep)
-			D.Reread(id)
+			C_QuestLog.RequestLoadQuestByID(id)
+			ns.DataChanged("details", id)
 		end
 	end
 end)

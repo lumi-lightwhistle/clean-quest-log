@@ -128,6 +128,10 @@ T.test("every page: its name lit and marked, its hint at the foot; Quest chain a
 	T.eq(table.concat(names, ", "), "General, Theme, Quest list, Quest page, Quest chain, Map")
 	T.eq(#ns.errors, 0)
 end)
+-- every page visited stays up under the next
+T.catches("l.Turn(i == n, snap)", "l.Turn(true, snap)")
+-- the chain's and the map's page cover the map
+T.catches('= W.Says("high") or ', "= ")
 
 T.test("a page's parts: a name across its top each, one part on show; it stays on it from page to page, the settings on theirs", function()
 	local ns = open()
@@ -171,7 +175,7 @@ T.test("a page is built on its first visit, and shows settings changed before it
 		end
 	end
 	T.ok(built("Quest list side") and not built("Gap between quests"), "General alone")
-	ns.SetListGap(3)
+	ns.KeepSettings({ listGap = 3 })
 	page(ns, "Quest list")
 	T.ok(not built("Gap between quests"), "a part of one, on its own first visit")
 	sizes(ns)
@@ -196,11 +200,13 @@ T.test("no two controls for one setting; every saved field a control names is on
 		if s.field then
 			T.ok(not seen[s.field], "twice: " .. s.field)
 			seen[s.field] = true
-			T.ok(ns.NUMS[s.field] or ns.KeptSetting(s.field) ~= nil, s.label .. " reads a saved field")
+			T.ok(ns.SETTINGS[s.field].outside or ns.KeptSetting(s.field) ~= nil, s.label .. " reads a saved field")
 		end
 	end
 	T.ok(n >= 28, "all of them: " .. n)
 end)
+-- a page built again at every visit
+T.catches("if not (leaf and leaf.whole) then", "if true then")
 
 T.test("one Esc shuts the log and the settings; the log opens again without them", function()
 	local ns = open()
@@ -212,6 +218,8 @@ T.test("one Esc shuts the log and the settings; the log opens again without them
 	WOW.Advance(0.1)
 	T.ok(not p:IsShown(), "not back with the log")
 end)
+-- the settings stay up when the log shuts
+T.catches('\tf:HookScript("OnHide", W.Shut) -- the log shut', "\t-- the log shut")
 
 T.test("over the docked map: a toplevel at the log's scale and strata, raised after the map; it takes the map's mouse", function()
 	local ns = open()
@@ -224,7 +232,7 @@ T.test("over the docked map: a toplevel at the log's scale and strata, raised af
 	ns.Stack(true)
 	T.ok(p:GetRaisedFrameLevel() > ns.frame:GetRaisedFrameLevel(), "on every raise")
 	T.ok(p:IsMouseEnabled(), "the map under it takes no click")
-	ns.SetScale(110)
+	ns.KeepSettings({ scale = 110 })
 	T.near(p:GetScale(), ns.frame:GetScale(), 1e-9, "scaled with the log")
 	T.near(rect(p).b, rect(ns.F.mmMap).b, ns.U(ns.Px(2)), "still over the map")
 end)
@@ -272,8 +280,8 @@ end)
 
 T.test("pointing at a choice shows it on the log, unsaved; leaving puts the log back; a click keeps it", function()
 	local ns = open({ texList = "coll" })
-	ns.SetTex("heads", "look", "line") -- bare headings, no maps: the list's picture whole behind a full log
-	ns.SetTex("open", "maps", false)
+	ns.KeepSettings({ texHeads = "line" }) -- bare headings, no maps: the list's picture whole behind a full log
+	ns.KeepSettings({ openMaps = false })
 	cog(ns)
 	page(ns, "Quest list")
 	local back = row(ns, "Background")
@@ -325,6 +333,10 @@ T.test("pointing at a choice shows it on the log, unsaved; leaving puts the log 
 	T.eq(ns.Layout.row.font, 12)
 	T.eq(ns.db.questText, nil)
 end)
+-- pointing at a choice saves it
+T.catches("TrySettings(t and t.values", "KeepSettings(t and t.values or {}")
+-- a choice passed by shows on the log
+T.catches("want[what] = v\n\t\taim(what)", "want[what] = v\n\t\tshow[what]()")
 
 T.test("a choice that would move the window is only on a click: the list's side, how a quest opens, the scale", function()
 	local ns = open()
@@ -342,7 +354,7 @@ T.test("a choice that would move the window is only on a click: the list's side,
 	T.eq(ns.Layout.mmBox.side, "left", "the window laid out anew")
 	T.ok(ns.F.options:IsShown(), "the settings moved with it")
 	T.Choice(row(ns, "Page animation"), "None"):Click()
-	T.eq(ns.SwapMotion(), "instant")
+	T.eq(ns.Setting("swapMotion"), "instant")
 end)
 
 T.test("the list's sizes: each slider draws the list at it; Compact, Standard and Roomy set all seven, else it says they are yours", function()
@@ -384,9 +396,11 @@ T.test("the list's sizes: each slider draws the list at it; Compact, Standard an
 		T.eq(ns.db[field], nil, field .. ": the default, unsaved")
 	end
 	T.eq(L.row.h, 18)
-	ns.SetListGap(3)
+	ns.KeepSettings({ listGap = 3 })
 	T.eq(T.Load({ db = ns.db, cdb = {} }).Layout.row.h, 21, "a saved gap applies at load")
 end)
+-- the room between quests never reaches the list's rows
+T.catches("BASE.more + s.listGap", "BASE.more")
 
 T.test("scale: 80 to 120 in fives; the window's scale follows and its top left stays on screen", function()
 	local ns = open()
@@ -399,20 +413,20 @@ T.test("scale: 80 to 120 in fives; the window's scale follows and its top left s
 	local after = rect(ns.frame)
 	T.near(after.l, before.l, TOL, "left kept on screen")
 	T.near(after.t, before.t, TOL, "top kept on screen")
-	ns.SetScale(200)
-	T.eq(ns.Scale(), 120, "held at 120")
-	ns.SetScale(83)
-	T.eq(ns.Scale(), 85, "snapped to fives")
-	ns.SetScale(100)
+	ns.KeepSettings({ scale = 200 })
+	T.eq(ns.Setting("scale"), 120, "held at 120")
+	ns.KeepSettings({ scale = 83 })
+	T.eq(ns.Setting("scale"), 85, "snapped to fives")
+	ns.KeepSettings({ scale = 100 })
 	T.eq(ns.db.scale, nil, "100: unsaved")
 	local calls, was = 0, ns.ApplyScale
 	ns.ApplyScale = function()
 		calls = calls + 1
 		was()
 	end
-	ns.SetScale(102.4)
+	ns.KeepSettings({ scale = 102.4 })
 	T.eq(calls, 0, "within one step: nothing drawn")
-	ns.SetScale(103)
+	ns.KeepSettings({ scale = 103 })
 	T.eq(calls, 1)
 end)
 
@@ -449,26 +463,31 @@ T.test("a drag: the press sets the value under the pointer, it follows to the re
 	at(0.5)
 	WOW.RunScript(track, "OnMouseDown", "LeftButton")
 	WOW.Advance(0.3) -- the knob comes to the hand
-	T.eq(ns.ListGap(), 5, "pressed half way along 0 to 10: 5")
+	T.eq(ns.Setting("listGap"), 5, "pressed half way along 0 to 10: 5")
 	T.eq(ns.Layout.row.h, 23, "the list's rows at 18 + 5")
 	at(1.3)
 	WOW.NextFrame()
-	T.eq(ns.ListGap(), 10, "dragged past the end: held")
+	T.eq(ns.Setting("listGap"), 10, "dragged past the end: held")
 	at(0.11)
 	WOW.NextFrame()
-	T.eq(ns.ListGap(), 1, "dragged back")
+	T.eq(ns.Setting("listGap"), 1, "dragged back")
 	WOW.RunScript(track, "OnMouseUp", "LeftButton")
 	at(0.9)
 	WOW.Advance(SOON)
-	T.eq(ns.ListGap() .. " " .. tostring(ns.db.listGap), "1 1", "after the release the pointer moves nothing")
+	T.eq(ns.Setting("listGap") .. " " .. tostring(ns.db.listGap), "1 1", "after the release the pointer moves nothing")
 	WOW.RunScript(track, "OnMouseDown", "LeftButton")
 	WOW.Advance(0.3)
 	WOW.RunScript(track, "OnHide") -- the settings shut mid-drag (the game hides the track with it)
 	at(0)
 	WOW.NextFrame()
-	T.eq(ns.ListGap(), 9, "hidden mid-drag: it stops")
+	T.eq(ns.Setting("listGap"), 9, "hidden mid-drag: it stops")
 	WOW.cursorX = nil
 end)
+-- a slider follows the pointer after the release
+T.catches('b:SetScript("OnMouseUp", function(self, button)\n\t\tif button == "LeftButton" then',
+	'b:SetScript("OnMouseUp", function(self, button)\n\t\tif false then')
+-- a drag runs on with the settings shut
+T.catches('pressed = nil\n\tend)\n\tb:HookScript("OnHide", function(self)\n\t\tK.LetGo(self)\n\tend)\n', "pressed = nil\n\tend)\n")
 
 T.test("Window size's drag: the window stays as it is till the hand lets go; an outline shows the size it will have", function()
 	local ns = open()
@@ -486,7 +505,7 @@ T.test("Window size's drag: the window stays as it is till the hand lets go; an 
 	WOW.RunScript(track, "OnMouseDown", "LeftButton")
 	CreateFrame = create
 	WOW.Advance(0.3)
-	T.eq(ns.Scale(), 100, "three quarters along 80 to 120: not yet")
+	T.eq(ns.Setting("scale"), 100, "three quarters along 80 to 120: not yet")
 	T.eq(track.words:GetText(), "110%", "its value beside it")
 	T.near(ns.frame:GetScale(), 1, 1e-9)
 	T.ok(made and made:IsShown(), "the outline")
@@ -502,6 +521,8 @@ T.test("Window size's drag: the window stays as it is till the hand lets go; an 
 	T.ok(not made:IsShown(), "the outline gone")
 	WOW.cursorX = nil
 end)
+-- the window rescales under the hand that drags Window size
+T.catches("outlined(shown(at))", "ns.KeepSettings({ scale = shown(at) })")
 
 ----------------------------------------
 -- What it needs, resetting, saving
@@ -519,6 +540,8 @@ T.test("without Questie: what needs it faint and says so in place of its note; t
 	T.ok(row(ns, "Chain position").cover:IsShown(), "a click on it does nothing")
 	T.eq(#ns.errors, 0)
 end)
+-- what needs Questie takes clicks without it
+T.catches("cover:SetShown(not ok)\n\tend", "cover:Hide()\n\tend")
 
 T.test("Reset to defaults asks once; a click elsewhere cancels; the second click resets every setting", function()
 	local ns = open({ listGap = 3, xpShow = false, mapSide = "left", texList = "smooth", look = "wine",
@@ -527,28 +550,32 @@ T.test("Reset to defaults asks once; a click elsewhere cancels; the second click
 	T.eq(ns.Layout.row.h, 21, "spacing 3 at load")
 	p.reset:Click()
 	T.eq(p.reset.text:GetText(), "Click again to reset", "asks")
-	T.eq(ns.ListGap(), 3, "nothing reset yet")
+	T.eq(ns.Setting("listGap"), 3, "nothing reset yet")
 	WOW.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
 	T.eq(p.reset.text:GetText(), "Reset all settings", "a click elsewhere cancels")
 	p.reset:Click()
 	p.reset:Click()
 	WOW.Advance(SOON)
 	T.eq(ns.Layout.row.h, 18)
-	T.ok(ns.XPShow() and ns.F.footer:IsShown(), "the XP bar")
-	T.same({ ns.MapSide(), ns.Tex("list", "look"), ns.Look() }, { "right", "book", "classic" })
+	T.ok(ns.Setting("xpShow") and ns.F.footer:IsShown(), "the XP bar")
+	T.same({ ns.Setting("mapSide"), ns.Setting("texList"), ns.Look() }, { "right", "book", "classic" })
 	T.eq(ns.db.lookTweaks, nil)
 	T.eq(p.reset.text:GetText(), "Reset all settings", "the button back")
 end)
+-- Reset all settings doesn't ask
+T.catches("ask(not self.asking)", "ask(false)")
+-- it goes on asking, whatever is clicked
+T.catches('ns.Elsewhere("settings", unask, b)', 'ns.Elsewhere("settings", function() end, b)')
 
 T.test("saved picks survive a reload: off stays off, an off-step scale snaps, junk and defaults dropped", function()
 	local ns = open({ xpShow = false, soundWindow = false, soundFocus = false, scale = 83, listGap = "x", texHeads = "map" })
-	T.ok(not ns.XPShow() and not ns.SoundWindow() and not ns.SoundFocus(), "off")
+	T.ok(not ns.Setting("xpShow") and not ns.Setting("soundWindow") and not ns.Setting("soundFocus"), "off")
 	T.ok(not ns.F.footer:IsShown(), "no footer after the load")
 	T.eq(ns.db.scale, 85, "83 snapped to 85")
 	T.eq(ns.db.listGap, nil, "junk dropped")
 	T.eq(ns.db.texHeads, nil, "a default unsaved")
 	local ns2 = T.Load({ db = { schema = 3, xpShow = true, soundWindow = "no", scale = 100, listGap = 99 }, cdb = {} })
-	T.ok(ns2.XPShow() and ns2.SoundWindow(), "anything but false: on")
+	T.ok(ns2.Setting("xpShow") and ns2.Setting("soundWindow"), "anything but false: on")
 	T.eq(ns2.db.xpShow, nil)
 	T.eq(ns2.db.scale, nil)
 	T.eq(ns2.db.listGap, 10, "held at the end")

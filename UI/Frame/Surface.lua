@@ -148,6 +148,11 @@ end
 ----------------------------------------
 local all = {}
 
+-- A settings' picture (s.still) is drawn afresh as its page comes: not while nobody sees it.
+local function seen(s)
+	return not s.still or s.on:IsVisible()
+end
+
 -- A surface's textures on `on` (layer, and seven sublevels from `sub`: SA.LEVEL), its top left at rel's (default `on`). panel:
 -- whose it is, "list" (shaded inside its sides), "chain" or "plate". s.pick: what it wears whatever is picked, set and drawn
 -- by its owner (the settings' tiles, UI/Options/ListTiles.lua).
@@ -155,7 +160,9 @@ function ns.Surface(on, layer, sub, panel, rel)
 	local s = { on = on, rel = rel or on, layer = layer, sub = sub, panel = panel, keys = {} }
 	all[#all + 1] = s
 	ns.Paint(function()
-		draw(s)
+		if seen(s) then
+			draw(s)
+		end
 	end)
 	return s
 end
@@ -163,7 +170,7 @@ end
 -- Another texture or darkness picked (Settings/Textures.lua): the surfaces shown, again.
 function ns.RenderPanelArt(panel)
 	for _, s in ipairs(all) do
-		if s.k and not s.pick and (not panel or s.panel == panel) then
+		if s.k and not s.pick and (not panel or s.panel == panel) and seen(s) then
 			draw(s)
 		end
 	end

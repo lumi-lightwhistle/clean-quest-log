@@ -80,7 +80,7 @@ function K.StepsPart(p)
 			b:SetAlpha(ok and 1 or A.dim)
 		end
 		if not ok then
-			says:SetText(K.QUESTIE)
+			says:SetText(ns.NO_QUESTIE)
 		end
 	end)
 	function p.At(key) -- Edit mode's "More settings" (ns.OpenOptions)
@@ -88,8 +88,5 @@ function K.StepsPart(p)
 			picked = s.key == key and i or picked
 		end
 	end
-	local own = K.KeepHint("Shown on an example chain until you leave this part.")
-	K.Hint(p, function()
-		return can() and own() or "Quest chains come from Questie."
-	end)
+	K.ChainHint(p, K.KeepHint("Shown on an example chain until you leave this part."))
 end

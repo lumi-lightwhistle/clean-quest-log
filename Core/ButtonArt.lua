@@ -104,32 +104,12 @@ end
 
 ----------------------------------------
 -- Blizzard's red button: 128-RedButton 3-slice, -Pressed / -Disabled, highlight on ADD; gold text, white on hover, grey
--- disabled, 1 down pressed; UIPanelButtonTemplate fallback.
+-- disabled, 1 down pressed.
 ----------------------------------------
 local RED = { "128-RedButton-Left", "_128-RedButton-Center", "128-RedButton-Right" }
-local RED_HI = "128-RedButton-Highlight"
-
-function ns.RedButtonAtlases()
-	local out = { RED_HI }
-	for _, base in ipairs(RED) do
-		out[#out + 1] = base
-		out[#out + 1] = base .. "-Pressed"
-		out[#out + 1] = base .. "-Disabled"
-	end
-	return out
-end
-
-local function haveRed()
-	for _, name in ipairs(ns.RedButtonAtlases()) do
-		if not ns.HasAtlas(name) then
-			return false
-		end
-	end
-	return true
-end
 
 local function capWidth(h)
-	local info = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(RED[1])
+	local info = C_Texture.GetAtlasInfo(RED[1])
 	if info and info.width and info.height and info.height > 0 and info.width > 0 and info.width < info.height then
 		return h * info.width / info.height
 	end
@@ -137,87 +117,48 @@ local function capWidth(h)
 end
 
 local function redLook(b)
-	local state = (not b.active) and "-Disabled" or (b.pressed and "-Pressed" or "")
-	local own = b.slices and ns.WearOwn(b, ownSlices, not b.active and "off" or b.pressed and "down" or "up", b.hover, b.h)
-	if b.slices then
-		for i, base in ipairs(RED) do
-			b.slices[i]:SetAtlas(base .. state)
-			b.slices[i]:SetAlpha(own and 0 or 1)
-		end
+	local state = (not b.active) and "-Disabled" or (b.down and "-Pressed" or "")
+	local own = ns.WearOwn(b, ownSlices, not b.active and "off" or b.down and "down" or "up", b.over, b.h)
+	for i, base in ipairs(RED) do
+		ns.Atlas(b.slices[i], base .. state)
+		b.slices[i]:SetAlpha(own and 0 or 1)
 	end
-	local c = not b.active and C.grey or (b.hover and C.white or C.btnWord)
+	local c = not b.active and C.grey or (b.over and C.white or C.btnWord)
 	b.label:SetTextColor(c[1], c[2], c[3])
 	b.label:ClearAllPoints()
-	b.label:SetPoint("CENTER", b, "CENTER", 0, -ns.U((b.drop or 0) + ((b.pressed and b.active) and 1 or 0)))
-	if b.hl then
-		b.hl:SetShown(b.active and b.hover and not own)
-	end
+	b.label:SetPoint("CENTER", b, "CENTER", 0, -ns.U((b.drop or 0) + ((b.down and b.active) and 1 or 0)))
+	b.hl:SetShown(b.active and b.over and not own or false)
 end
 
 -- w, h in mock units; fontSize defaults to 12; noL, noR: no cap that end (the page's bar). Returns the button; use
--- ns.SetActive(b, on) to enable or grey it.
+-- ns.SetActive(b, on) to enable or grey it; b.tip(b): its tooltip.
 function ns.RedButton(parent, w, h, text, fontSize, noL, noR)
 	local k = L.k
-	local b
-	if haveRed() then
-		b = CreateFrame("Button", nil, parent)
-		local cw = capWidth(h)
-		local l = b:CreateTexture(nil, "BACKGROUND")
-		local c = b:CreateTexture(nil, "BACKGROUND")
-		local r = b:CreateTexture(nil, "BACKGROUND")
-		l:SetPoint("TOPLEFT")
-		l:SetPoint("BOTTOMLEFT")
-		l:SetWidth(cw * k)
-		r:SetPoint("TOPRIGHT")
-		r:SetPoint("BOTTOMRIGHT")
-		r:SetWidth(cw * k)
-		c:SetPoint("TOPLEFT", l, "TOPRIGHT")
-		c:SetPoint("BOTTOMRIGHT", r, "BOTTOMLEFT")
-		b.slices = { l, c, r }
-		local hl = b:CreateTexture(nil, "ARTWORK")
-		hl:SetAtlas(RED_HI)
-		hl:SetBlendMode("ADD")
-		hl:SetAllPoints(b)
-		hl:Hide()
-		b.hl = hl
-	else
-		b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-		b.fallback = true
-		ns.fallbackButtons = true
-	end
+	local b = CreateFrame("Button", nil, parent)
+	local cw = capWidth(h)
+	local l = b:CreateTexture(nil, "BACKGROUND")
+	local c = b:CreateTexture(nil, "BACKGROUND")
+	local r = b:CreateTexture(nil, "BACKGROUND")
+	l:SetPoint("TOPLEFT")
+	l:SetPoint("BOTTOMLEFT")
+	l:SetWidth(cw * k)
+	r:SetPoint("TOPRIGHT")
+	r:SetPoint("BOTTOMRIGHT")
+	r:SetWidth(cw * k)
+	c:SetPoint("TOPLEFT", l, "TOPRIGHT")
+	c:SetPoint("BOTTOMRIGHT", r, "BOTTOMLEFT")
+	b.slices = { l, c, r }
+	b.hl = b:CreateTexture(nil, "ARTWORK")
+	ns.Atlas(b.hl, "128-RedButton-Highlight")
+	b.hl:SetBlendMode("ADD")
+	b.hl:SetAllPoints(b)
+	b.hl:Hide()
 	b:SetSize(w * k, h * k)
 	b.label = ns.Text(b, fontSize or L.buttons.font, C.btnWord, nil, "OVERLAY")
 	b.label:SetPoint("CENTER")
 	b.label:SetText(text or "")
-	if b.Text then
-		b.Text:SetText("")
-	end
 	b.active, b.h, b.noL, b.noR = true, h, noL, noR
-	b:SetScript("OnEnter", function(self)
-		self.hover = true
-		redLook(self)
-		if self.tip then
-			self.tip(self)
-		end
-	end)
-	b:SetScript("OnLeave", function(self)
-		self.hover, self.pressed = false, false
-		redLook(self)
-		if self.tip then
-			GameTooltip:Hide()
-		end
-	end)
-	b:SetScript("OnMouseDown", function(self, button) -- pressed only by a button it clicks with (b.right: both)
-		if button == "RightButton" and not self.right then
-			return
-		end
-		self.pressed = true
-		redLook(self)
-	end)
-	b:SetScript("OnMouseUp", function(self)
-		self.pressed = false
-		redLook(self)
-	end)
+	ns.Press(b, redLook)
 	ns.Paint(function()
 		redLook(b)
 	end)
@@ -231,6 +172,7 @@ function ns.SetActive(b, on)
 	end
 	b.active, b.looked = on, true
 	b:SetEnabled(on)
+	b.Rest()
 	redLook(b)
 end
 

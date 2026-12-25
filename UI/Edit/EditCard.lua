@@ -24,7 +24,7 @@ local function part(on, text, click)
 	b.raise = 2 -- over what lights it
 	b.label = ns.Text(b, S.font, C.headLabel)
 	b.label:SetText(text)
-	A.Hover(b, look, function(self)
+	ns.Press(b, look, function(self)
 		if self.why then
 			ns.Tip(self, text, { { key = self.why, dim = true } })
 		end

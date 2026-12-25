@@ -33,7 +33,7 @@ local function open(sel, opts)
 		end
 	end
 	local ns = T.Load({ cdb = { selected = sel } })
-	ns.Show()
+	T.ShowPage(ns)
 	return ns
 end
 
@@ -140,6 +140,8 @@ T.test("where the words name the turn-in: the whole name, any case; else a line 
 	T.eq(w("", "Flint"), "Turn in to |Flint|.")
 	T.eq(w(nil, "Flint"), "Turn in to |Flint|.")
 end)
+-- the turn-in found in the objective's words inside another word
+T.catches('not lo:sub(s - 1, s - 1):match("%w") and', "true or")
 
 T.test("a turn-in the words don't name: a line of its own under them, a paragraph's gap down, from the left edge", function()
 	local ns = open(6184, { prep = function(F)
@@ -159,6 +161,8 @@ T.test("a turn-in the words don't name: a line of its own under them, a paragrap
 	ns.RenderPage(true)
 	T.eq(P.turnin:IsShown(), false, "none where the words name them")
 end)
+-- the turn-in's own line close under the objective
+T.catches("above) + L.block.para.mb", "above)")
 
 T.test("the name whole on one line, however long", function()
 	local long = "Flint Shadowmore the Contact of the Stormwind Intelligence"
@@ -204,6 +208,8 @@ T.test("even lines: no more than filling gives, the name never alone, a short la
 	T.eq(even({ 4, 4, 4, 4, 4 }, 1, 14, 2, 9), "2 4 5", "less room beside the letter")
 	T.eq(even({ 12, 3, 12 }, 2, 10), "1 2 3", "a word wider than the line has one of its own")
 end)
+-- each line filled without a look at the name
+T.catches("alone = 1, first = 0.06", "alone = 0, first = 0")
 
 T.test("no objective: \"Turn in to <name>.\" is the paragraph", function()
 	local ns = open(6184, { prep = function()
@@ -220,7 +226,7 @@ T.test("a quest turned in at an object: the object's name and place, through eit
 		local F = T.FakeQuestie({ api = api })
 		F.quests[6184].finishedBy = { {}, { 141980 }, {} } -- the Spectral Lockbox in place of Flint Shadowmore
 		local ns = T.Load({ cdb = { selected = 6184 } })
-		ns.Show()
+		T.ShowPage(ns)
 		local P = ns.F.pageBlocks
 		T.eq(read(ns), WOW.quests[6184].obj .. " / Turn in to Spectral Lockbox.", api)
 		T.eq(P.metaBtn.turnin.zone, F.zones[8], api)
@@ -269,15 +275,64 @@ T.test("no Questie: no turn-in link, no chain header, the drawer's gate shut", f
 	T.eq(ns.DrawerIsOpen(), false)
 end)
 
-T.test("Questie not ready: nothing from it, then one re-render when it becomes ready", function()
-	local ns = open(6184, { ready = false })
-	T.eq(ns.F.pageBlocks.metaBtn:IsShown(), false, "no turn-in while loading")
-	T.eq(ns.HasChain(), false)
-	T.eq(ns.PaneCan(), false, "the gate shut while loading")
-	Questie.API.isReady = true
-	WOW.Advance(0.1) -- the ticker sees it ready and re-renders
-	T.ok(ns.F.pageBlocks.metaBtn:IsShown(), "turn-in after ready")
-	T.ok(ns.F.chainBar:IsShown(), "the chain header after ready")
-	T.ok(ns.PaneCan(), "the gate open once ready")
-	T.eq(ns.Questie.BecameReady(), false, "only once")
+T.test("Questie not ready: nothing from it, then one re-render when it says it is; one that can't say is asked", function()
+	for _, mute in ipairs({ false, true }) do
+		local ns = open(6184, { ready = false, mute = mute })
+		T.eq(ns.F.pageBlocks.metaBtn:IsShown(), false, "no turn-in while loading")
+		T.eq(ns.HasChain(), false)
+		T.eq(ns.PaneCan(), false, "the gate shut while loading")
+		local draws, real = 0, ns.RenderAll
+		ns.RenderAll = function()
+			draws = draws + 1
+			real()
+		end
+		WOW.Advance(3)
+		T.eq(draws, 0, "nothing to draw yet")
+		T.QuestieReady()
+		WOW.Advance(mute and 1.1 or 0)
+		T.ok(ns.F.pageBlocks.metaBtn:IsShown(), "turn-in after ready")
+		T.ok(ns.F.chainBar:IsShown(), "the chain header after ready")
+		T.ok(ns.PaneCan(), "the gate open once ready")
+		T.eq(draws, 1, "drawn once")
+		WOW.Advance(3)
+		T.eq(draws, 1, "and never again for it")
+	end
 end)
+-- nobody asks Questie to say when it is ready
+T.catches("ns.Questie.WhenReady(ns.Questie.BecameReady)", "")
+-- a Questie that can't say is never asked
+T.catches("\telseif Q.Loaded() then\n\t\tlocal clock", "\telseif false then\n\t\tlocal clock")
+-- it is asked for ever
+T.catches("clock:Cancel()", "")
+
+T.test("a Questie that no longer says whether it is ready: its data is taken as it is, the chain's panel too", function()
+	local ns = open(6184, { ready = false })
+	Questie.API.isReady = nil
+	T.ok(ns.Questie.Ready() and ns.Questie.QuestieReady())
+end)
+-- the panel and the page can disagree about it
+T.catches("return Q.Loaded() and Q.Ready()", 'return Q.Loaded() and rawget(_G, "Questie").API.isReady == true')
+
+T.test("experience only Questie knows is there once it is ready", function()
+	local xp = GetQuestLogRewardXP
+	GetQuestLogRewardXP = function(id)
+		return id ~= 6184 and xp(id) or 0
+	end
+	local ok, err = pcall(function()
+		local ns = open(6184, { ready = false })
+		local real, known = ns.Questie.QuestXP, false
+		ns.Questie.QuestXP = function(id)
+			return known and real(id) or nil
+		end
+		ns.M = nil
+		ns.Snapshot.Refresh()
+		T.eq(ns.M.byId[6184].xp, nil)
+		known = true
+		T.QuestieReady()
+		T.ok((ns.M.byId[6184].xp or 0) > 0, "read again")
+	end)
+	GetQuestLogRewardXP = xp
+	assert(ok, err)
+end)
+-- the log isn't read again as Questie becomes ready
+T.catches("\tQ.Reset(true)\n\tns.Snapshot.Request()\n", "\tQ.Reset(true)\n")

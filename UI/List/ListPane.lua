@@ -8,11 +8,10 @@ local F = ns.F
 local Logic = ns.Logic
 local max, min = math.max, math.min
 
--- The pooled rows: enough for the list at its tallest (Core/Layout's own list box, taller than Map mode's) all of quests as
--- low as they come, plus one for the row a glide lifts in at the foot; lower rows picked: more (ns.ApplyListSize).
-local TALL = L.ls.h
-local function poolFor(h)
-	return math.ceil(TALL / h) + 1
+-- The pooled rows: enough for the list all of quests, or all of folded headings where those lie closer, plus one for the row a
+-- glide lifts in at the foot; lower rows picked: more (ns.ApplyListSize).
+local function poolFor()
+	return math.ceil(L.ls.h / min(L.row.h, L.zone.h + L.zone.above)) + 1
 end
 local WHEEL = 3 -- quest rows per wheel notch
 local WHEEL_TIME = 0.2 -- seconds a notch's glide takes, eased out
@@ -31,7 +30,7 @@ ns.ListKit = K
 -- surface (UI/Frame/Surface.lua) as wide as the pane, over the rows and your zone's card (HereArt.lua), under the bar:
 -- clear toward the rows, on a solid end that reaches the pane's own. Outside the area, or its clip would leave a pixel
 -- row of the cut row bright beside it.
-local function fadeH()
+function K.FadeH()
 	return 2 * L.row.h
 end
 
@@ -72,7 +71,7 @@ local function placeFade(fr, left)
 	local P, A, top = L.list, L.ls, fr.top
 	local held = top and K.heldH or 0
 	local edge = A.y - P.y + (top and held or A.h) -- the area's end it covers
-	local h = fadeH() - 2 -- the part that fades
+	local h = K.FadeH() - 2 -- the part that fades
 	local y0, mid, y1
 	if top then
 		y0, mid = held > 0 and edge or 0, edge + (held > 0 and 2 or 1) -- solid to `mid`, not over the held panel
@@ -82,11 +81,12 @@ local function placeFade(fr, left)
 	end
 	local key = table.concat({ y0, mid, y1, P.w, P.h }, "/")
 	if fr.key ~= key then
-		fr.key = key
+		fr.key = nil
 		ns.Place(fr, F.listHolder, 0, y0, P.w, y1 - y0)
 		fr.at:SetPoint("TOPLEFT", fr, "TOPLEFT", 0, -U(mid - y0))
 		cut(top and fr.foot or fr.tex, y0, mid, top and 1 or 0, 1)
 		cut(top and fr.tex or fr.foot, mid, y1, 1, top and 0 or 1)
+		fr.key = key
 	end
 	fr:Show()
 end
@@ -94,11 +94,10 @@ end
 ----------------------------------------
 -- Building and drawing
 ----------------------------------------
--- The pool grown to what the rows' height asks for, each new one in the sizes picked.
+-- The pool grown to what the rows' height asks for.
 function K.AddRows()
-	for i = #F.rows + 1, max(poolFor(L.row.h), #F.rows) do
+	for i = #F.rows + 1, max(poolFor(), #F.rows) do
 		F.rows[i] = K.MakeRow(F.listArea)
-		K.SizeRow(F.rows[i])
 	end
 end
 
@@ -132,11 +131,6 @@ function ns.BuildList()
 	area:SetClipsChildren(true)
 	F.rows = {}
 	K.AddRows()
-	ns.Paint(function() -- a look's change: every row filled afresh
-		for _, row in ipairs(F.rows) do
-			row.memo = nil
-		end
-	end)
 	F.listFade = buildFade(holder)
 	F.listFadeTop = buildFade(holder, true)
 	-- The slim bar (L.lbar) in from the area's right edge (L.thumb.r), in the lane the rows leave (L.thumb.w); its grip, wider than the
@@ -220,21 +214,23 @@ local function placeRows()
 		thumb:Hide()
 	end
 	ns.ShowGrip(thumb, on)
-	K.PlaceCard(pos) -- your zone's card (ListHere.lua)
-	K.PlaceBeds(pos) -- what lies behind an opened zone's quests (OpenZone.lua)
+	ns.Try("list picture", K.PlaceCard, pos) -- your zone's card (ListHere.lua)
+	ns.Try("list picture", K.PlaceBeds, pos) -- what lies behind an opened zone's quests (OpenZone.lua)
 	placeFade(F.listFadeTop, pos)
 	placeFade(F.listFade, last - pos)
 end
 K.CutArt = cut
 
--- Fills one row from its data r at width rowW (the pool's and the held panel's).
-local function fillRow(row, r, rowW)
+local function fill(row, r, rowW)
+	if row.look ~= K.look and not row.fixed then
+		K.DressRow(row) -- ListRows.lua
+	end
 	if row.w ~= rowW then
 		row.w = rowW
 		row:SetWidth(U(rowW))
 	end
 	local h = K.RowH(r)
-	if row.h ~= h then -- another kind of row, or another size picked (K.SizeRow): the row, its parts
+	if row.h ~= h then -- another kind of row, or another size picked (K.DressRow): the row, its parts
 		row.h, row.memo = h, nil
 		row:SetHeight(U(h))
 		for _, part in ipairs({ row.poi, row.box }) do
@@ -243,9 +239,10 @@ local function fillRow(row, r, rowW)
 	end
 	K.ShowParts(row, r.kind)
 	if r.kind == "zone" then
-		K.FitRule(row, K.pixel)
+		K.FitRule(row)
 		K.FillZone(row, r)
-		K.FillMap(row, r) -- HeadMap.lua
+		ns.Try("list picture", K.FillMap, row, r) -- HeadMap.lua; a heading reads without its picture
+		K.LightCard(row) -- HereMap.lua
 		K.FitMouse(row, r) -- Simple.lua
 		K.FillMark(row, r) -- HeadMark.lua
 	elseif r.kind == "quest" then
@@ -260,12 +257,21 @@ local function fillRow(row, r, rowW)
 		row:Show()
 	end
 end
+
+-- Fills one row from its data r at width rowW (the pool's and the held panel's). One that can't be is left out; the others show.
+local function fillRow(row, r, rowW)
+	if not ns.Try("list row", fill, row, r, rowW) then
+		row.on, row.memo = false, nil
+		row:Hide()
+	end
+end
 K.FillRow = fillRow
 
 -- Draws the held panel (ListHere.lua), then the pooled rows from the first in view (K.first). The pool is a ring: each
 -- row keeps its list index while the first one moves, so a wheel step refills only the rows that wrap; rows that can't
 -- come into view before the next refill stay hidden; a row whose content is unchanged skips its fill (K.FillQuest's memo).
 function ns.DrawRows()
+	K.NoteLook()
 	K.DrawHeld()
 	local rows, tops = scrollRows(), K.tops or {}
 	ns.S.listPos = max(0, min(listPos(), maxPos()))
@@ -300,14 +306,14 @@ function K.RevealPick()
 	local pos = max(0, min(listPos(), last))
 	for i, r in ipairs(scrollRows()) do
 		if r.kind == "quest" and r.q.id == S.sel then
-			pos = Logic.Reveal(pos, K.tops[i], K.tops[i] + K.RowH(r), visibleH(), fadeH(), last)
+			pos = Logic.Reveal(pos, K.tops[i], K.tops[i] + K.RowH(r), visibleH(), K.FadeH(), last)
 		end
 	end
 	S.listPos = pos
 end
 
--- Rebuilds the visible rows from the model and draws them once (reveal: scrolled so the selected row shows, as
--- ns.Reveal); your zone's block held at the top (ns.Here, ListHere.lua); the headers follow.
+-- Rebuilds the visible rows from the model and draws them once (reveal: scrolled so the selected row shows); your zone's block held
+-- at the top (ns.Here, ListHere.lua); the headers follow.
 function ns.RenderList(reveal)
 	local M = ns.M
 	if not M then
@@ -315,14 +321,14 @@ function ns.RenderList(reveal)
 	end
 	local rows, allOn, held = K.ShownRows(M)
 	ns.rows = rows
-	K.pixel = ns.XPPixel() -- the headings' lines (K.FitRule)
 	K.Hold(rows, held)
-	ns.Party.ReadList(M) -- the rows' party pills (RowParty.lua); nothing read out of a group
+	ns.Party.ReadList(M, true) -- the rows' party pills (RowParty.lua); nothing read out of a group
 	if reveal then
 		K.RevealPick()
 	end
 	ns.DrawRows()
-	ns.RenderToolbar(allOn, K.pixel)
+	K.NoteHere() -- ListHere.lua
+	ns.RenderToolbar(allOn)
 end
 
 -- The wheel: glides the list by d units (ns.Glide), refilling rows only when another is the first in view; what slides by under
@@ -358,7 +364,7 @@ function K.ShowZone(zone)
 	end
 	ns.StopGlide("list")
 	local pos = listPos()
-	local to = foot and Logic.RevealZone(pos, top, foot, visibleH(), fadeH(), maxPos()) or pos
+	local to = foot and Logic.RevealZone(pos, top, foot, visibleH(), K.FadeH(), maxPos()) or pos
 	if to ~= pos then
 		ns.Glide("list", listPos, setListPos, to - pos, maxPos(), OPEN_TIME)
 		K.WaitLight()
@@ -374,10 +380,4 @@ K.ListPos, K.SetListPos, K.ContentH = listPos, setListPos, contentH
 function K.ListRange()
 	local _, run = K.Track()
 	return contentH(), visibleH(), maxPos(), run
-end
-
--- reveal(): scrolled so the selected row shows.
-function ns.Reveal()
-	K.RevealPick()
-	ns.DrawRows()
 end

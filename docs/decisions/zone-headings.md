@@ -19,7 +19,7 @@ its quests), the drawing `HeadMap.lua`, the pictures by area `L.headPlace.at`.
   Thanes, the Wetlands excavation. A new dungeon with neither: the journal's plain painting, its colour and icon.
 - Each slice was picked by eye (round 51, below). An unlisted place is green once a quest there is tagged Raid.
 - The icons stand in the quests' column of chain icons, the count over the tick boxes ("in line with the column ... remove
-  the glow from it and increase the size a tad"): the quest log's own double-size portals (`questlog-questtypeicon-*-2x`).
+  the glow from it and increase the size a tad"): the quest log's own portals (`questlog-questtypeicon-*`; the game picks their size).
   The map's ("Dungeon", "Raid"), used first, have a gold glow and centre in the game.
 - On your zone's card: its big painting, the icon in its column (round 53, `zone-first.md`).
 

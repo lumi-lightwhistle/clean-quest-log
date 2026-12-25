@@ -5,13 +5,12 @@ local I = ns.Input
 
 ----------------------------------------
 -- The L key: a hidden button clicked by override bindings on the TOGGLEQUESTLOG keys, acting on one half. A secure one:
--- first it clicks Blizzard's close button on the docked map (F.shut, UI/Frame/MapDockPanel.lua; disabled while no map is
+-- first it clicks Blizzard's close button on the docked map (F.shut, UI/Map/MapDockPanel.lua; disabled while no map is
 -- docked), so the game shuts its map in combat too; then our toggle, by what the press found open. Its parent is
 -- UIParent: anything it hung on would be locked in combat with it.
 ----------------------------------------
 local function rightHalf(down)
-	local useDown = GetCVarBool and GetCVarBool("ActionButtonUseKeyDown")
-	return (down and true or false) == (useDown and true or false)
+	return (down and true or false) == (GetCVarBool("ActionButtonUseKeyDown") and true or false)
 end
 
 local function pressButton(name, script, fn, template)
@@ -43,12 +42,13 @@ local function toggleButton()
 	I.toggle = b
 end
 
+local owed -- asked for in a fight: bound once it ends
+
 function I.ApplyToggleKeys()
-	if InCombatLockdown() then
-		I.pendingKeys = true
+	owed = InCombatLockdown()
+	if owed then
 		return
 	end
-	I.pendingKeys = false
 	local keys = { GetBindingKey("TOGGLEQUESTLOG") }
 	local sig = table.concat(keys, ",")
 	if sig == I.keySig then
@@ -64,6 +64,20 @@ function I.ApplyToggleKeys()
 	end
 	I.keySig = sig
 end
+
+-- Not ours after all (the window didn't build, App/Boot.lua): the game's own log on its keys.
+function I.DropToggleKeys()
+	if I.keyOwner and not InCombatLockdown() then
+		ClearOverrideBindings(I.keyOwner)
+	end
+	I.keyOwner, owed = nil, nil
+end
+
+ns.On("UPDATE_BINDINGS", function()
+	if I.keyOwner then
+		I.ApplyToggleKeys()
+	end
+end)
 
 ----------------------------------------
 -- Esc: a hidden catcher in UISpecialFrames; one Esc closes the whole window, as one piece: the abandon popup, Swap's
@@ -113,6 +127,17 @@ function I.ArrowCheck()
 	end
 end
 
+ns.On("PLAYER_REGEN_DISABLED", I.ClearArrows) -- mostly the lockdown comes after it; else the secure snippet clears them
+ns.On("PLAYER_REGEN_ENABLED", function()
+	if I.arrowOwner then
+		ClearOverrideBindings(I.arrowOwner)
+		I.arrows = false
+	end
+	if owed then
+		I.ApplyToggleKeys()
+	end
+end)
+
 ----------------------------------------
 -- Building the keys: their owner frame and its buttons
 ----------------------------------------
@@ -141,10 +166,9 @@ function I.BuildKeys()
 	esc:Hide()
 	UISpecialFrames[#UISpecialFrames + 1] = "CleanQuestLogEscCatcher"
 	esc:SetScript("OnHide", function(self)
-		if self.quiet or not ns.frame:IsShown() then
-			return
+		if not self:IsShown() then -- (else the whole UI is hidden: Alt+Z)
+			ns.Hide() -- Esc: the whole window, in one press
 		end
-		ns.Hide() -- Esc: the whole window, in one press
 	end)
 
 	local owner = CreateFrame("Frame", "CleanQuestLogArrowOwner", WorldFrame, "SecureHandlerStateTemplate")

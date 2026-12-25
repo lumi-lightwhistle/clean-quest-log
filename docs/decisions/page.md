@@ -70,7 +70,7 @@ on the list, where no quest is open; "I don't think we need the height top and b
 thirds, the page's whole width (110 each), 19 high (art 16.7), no room around them, page 7 taller. Then: "I want the
 buttons to be flush with the corner grips ... of the quest page": the strip's gold seam went too, so the bar's top
 meets the page's foot (the page 446, was 435) and its foot the footer's seam.
-- Built: `L.strip` h 19, `L.PlaceButtons` (thirds), `UI/Footer/Buttons.lua` (caps only at the bar's ends, the art
+- Built: `L.strip` h 19, in thirds, `UI/Footer/Buttons.lua` (caps only at the bar's ends, the art
   drawn past its clear margins so the red fills the box, a dark / light line at each join).
 - The bar shows with the page only (Swap.lua, SwapMotion.lua: it fades with the page); the list runs down to the
   footer (465, was 435: 26 rows, not 24).

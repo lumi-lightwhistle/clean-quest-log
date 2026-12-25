@@ -27,16 +27,13 @@ PAIRS = {
     "party: progress by GUID": ("Data/Party.lua", ["progressGUIDs"], "Tracker/Party.lua", ["ProgressGUIDs"]),
     "type letters: the table": ("UI/List/ListRules.lua", ["TYPE_LETTERS"], "Tracker/Tracker.lua", ["TYPE_LETTERS"]),
     "type letters: the rule": ("UI/List/ListRules.lua", ["Logic.TypeLetter"], "Tracker/Tracker.lua", ["T.TypeLetter"]),
-    "title colour": ("Core/QuestColors.lua", ["ns.QuestLevelRGB"], "Tracker/Tracker.lua", ["T.Title"]),
-    "search: clicks outside": ("UI/Header/Search.lua", ["watchClicks"], "UI/FrameSearch.lua", ["WatchClicks"]),
     "search: open and close": ("UI/Header/Search.lua", ["ns.OpenSearch", "ns.CloseSearch"], "UI/FrameSearch.lua",
                                ["F.OpenSearch", "F.CloseSearch"]),
-    "track and untrack": ("Data/QuestActions.lua", ["watchLimit", "toggleTrack"], "Tracker/Tracker.lua",
+    "track and untrack": ("Data/QuestActions.lua", ["toggleTrack"], "Tracker/Tracker.lua",
                           ["OpenQuestMenu"]),
 }
 # label: (pattern, CQL file, CQT file)
 FACTS = {
-    "the 25-watch fallback": (r"\bor 25\b", "Data/QuestActions.lua", "Tracker/Tracker.lua"),
     "the can-untrack check": (r"QuestUtil\.CanRemoveQuestWatch", "Data/QuestActions.lua", "Tracker/Tracker.lua"),
 }
 API = re.compile(r"\b(?:C_[A-Za-z]+|QuestUtil|Constants|Questie\w*)(?:\.\w+)+|\b(?:MAX_[A-Z_]+|Unit[A-Z]\w+|Get[A-Z]\w+)\b")

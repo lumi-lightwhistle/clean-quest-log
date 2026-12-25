@@ -117,16 +117,8 @@ local function buildBar()
 end
 
 ----------------------------------------
--- The foot: Reset all settings, which asks first: its words "Click again to reset" until a second click, or a click elsewhere
+-- The foot: Reset all settings, which asks first
 ----------------------------------------
-local function ask(on)
-	local b = panel.reset
-	b.asking = on
-	pcall(on and b.RegisterEvent or b.UnregisterEvent, b, "GLOBAL_MOUSE_DOWN")
-	b.text:SetText(on and "Click again to reset" or "Reset all settings")
-	b.Lit(on)
-end
-
 local function buildFoot()
 	local B = O.foot
 	W.foot = strip(true, B.h)
@@ -136,25 +128,8 @@ local function buildFoot()
 	top:SetHeight(P(O.edge))
 	local words = CreateFrame("Frame", nil, W.foot) -- what the pages say (K.Stack)
 	words:SetAllPoints()
-	local b = K.Button(W.foot, "Reset all settings", B.reset[1], B.mid - B.btnH / 2, B.reset[2], B.btnH, false, O.font.back, A.reset, function(self)
-		if not self.asking then
-			ask(true)
-			return
-		end
-		ask(false)
-		K.Kept()
-		K.Change({}, ns.ResetSettings) -- every setting, then the log and this window redrawn (ns.ApplyAllSettings)
-		K.Refresh()
-	end)
-	panel.reset = b
-	b:HookScript("OnHide", function()
-		ask(false)
-	end)
-	b:SetScript("OnEvent", function(self)
-		if not self:IsMouseOver() then
-			ask(false)
-		end
-	end)
+	panel.reset = K.Button(W.foot, "Reset all settings", B.reset[1], B.mid - B.btnH / 2, B.reset[2], B.btnH, false, O.font.back, A.reset)
+	K.Resets(panel.reset, "Reset all settings", ns.ResetSettings, true)
 	return words
 end
 
@@ -199,15 +174,8 @@ local function hookShowHide(f)
 		showPage(current, true)
 		ns.Stack(true)
 	end)
-	local function gone()
-		W.Land()
-		W.Left()
-	end
-	panel:SetScript("OnHide", gone)
-	f:HookScript("OnHide", function() -- the log shut: this goes with it, and stays shut when the log opens again
-		panel:Hide()
-		gone() -- the whole UI hidden (Alt+Z): the panel's own OnHide may not run
-	end)
+	panel:SetScript("OnHide", W.Shut)
+	f:HookScript("OnHide", W.Shut) -- the log shut, or hidden with the whole UI (Alt+Z): this goes with it, and stays shut as it comes back
 end
 
 local function create()

@@ -1,4 +1,4 @@
--- Clean Quest Log: the quest chain's panel (over Map mode's map, UI/Frame/MapChain.lua; round 49, the approved
+-- Clean Quest Log: the quest chain's panel (over Map mode's map, UI/Drawer/Pane/MapChain.lua; round 49, the approved
 -- pictures, 23 Dec 2026: docs/decisions/chain-panel.md): its strip, Quest chain | Rewards (DrawerHead.lua), the steps by place
 -- (UI/Drawer/Chain/) or what they give (UI/Drawer/Panel/TrayLists.lua), each scrolling (DrawerScroll.lua), and the final
 -- reward at its foot (UI/Drawer/Panel/Tray.lua). Creates ns.DrawerKit, the helpers the Drawer files share.
@@ -123,26 +123,6 @@ function K.SetLine(l, parent, x, y, w, h, ends, mid, fade, last)
 	K.ShadeLine(l, ends, mid, last)
 end
 
-local function iconEnter(self)
-	local it = self.item
-	if not it then
-		return
-	end
-	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-	local ok = false
-	if it.kind and it.index and it.questID and GameTooltip.SetQuestLogItem then
-		ok = pcall(GameTooltip.SetQuestLogItem, GameTooltip, it.kind, it.index, it.questID)
-	end
-	if not ok and it.itemID and GameTooltip.SetItemByID then
-		ok = pcall(GameTooltip.SetItemByID, GameTooltip, it.itemID)
-	end
-	if ok then
-		GameTooltip:Show()
-	else
-		ns.Tip(self, it.name or "Item")
-	end
-end
-
 -- A reward's item button: its icon without the art's own edge, one in its quality's colour round it, count, hover light.
 function K.MakeItemButton(card)
 	local I = L.tray.item
@@ -159,8 +139,9 @@ function K.MakeItemButton(card)
 	b.count:SetJustifyH("RIGHT")
 	b.count:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -U(I.countIn), U(I.countIn))
 	b:SetHighlightTexture(HILIGHT, "ADD")
-	b:SetScript("OnEnter", iconEnter)
+	b:SetScript("OnEnter", ns.ItemTip)
 	b:SetScript("OnLeave", GameTooltip_Hide)
+	b:SetScript("OnHide", ns.ShutTip)
 	ns.LevelNew(b)
 	return b
 end
@@ -177,7 +158,6 @@ end
 ----------------------------------------
 function ns.BuildDrawer()
 	local W = L.wing
-	F.drawerState = { open = false }
 	local pane = CreateFrame("Frame", nil, ns.frame)
 	F.drawer = pane
 	pane:EnableMouse(true)

@@ -102,13 +102,11 @@ local function chainAt(a, x)
 end
 
 local function paintChain(s, snap)
-	if not (comes and F.drawer and F.drawer:IsShown() and L.mmBox and F.mmOver) then
+	if not (comes and F.drawer:IsShown()) then
 		return
 	end
 	chainClip()
-	local B = L.mmBox
-	local right = L.wing.x + L.wing.w / 2 > B.map.x + B.map.w / 2
-	chainAt(s.chain, snap(right and s.xp or -s.xp))
+	chainAt(s.chain, snap(L.wing.right and s.xp or -s.xp))
 end
 
 ----------------------------------------

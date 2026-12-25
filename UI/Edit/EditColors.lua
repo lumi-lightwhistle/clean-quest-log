@@ -117,15 +117,12 @@ local function swatch(row, i)
 		K.Round(t, b)
 	end
 	b.dot = { rim, dot }
-	b:SetScript("OnEnter", function(self)
-		self.over = true
-		dress(self)
+	ns.Press(b, dress)
+	b:HookScript("OnEnter", function(self)
 		K.Point("try", self.try)
 		row.Say(self.pick.name)
 	end)
-	b:SetScript("OnLeave", function(self)
-		self.over = nil
-		dress(self)
+	b:HookScript("OnLeave", function()
 		K.Point("try", nil)
 		row.Say()
 	end)
@@ -133,11 +130,13 @@ local function swatch(row, i)
 		local c, p = self.pick, row.p
 		K.ShutWheel()
 		K.Kept()
-		if c.part == p.key then
-			ns.SetOwnColor(p.key, c.v)
-		else
-			ns.SetLookPick(c.part, c.v)
-		end
+		K.Change({}, function()
+			if c.part == p.key then
+				ns.SetOwnColor(p.key, c.v)
+			else
+				ns.SetLookPick(c.part, c.v)
+			end
+		end)
 		K.Refresh()
 	end)
 	return b

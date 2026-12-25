@@ -119,12 +119,31 @@ T.test("the panel as drawn in the approved picture: Quest chain | Rewards, place
 	sameRGB(rgb(list[3].title), C.chainYou, "yours in the gold of its piece of the line")
 	sameRGB(rgb(heads[2].name), C.chainYou, "and so is its place's name")
 end)
+-- your step's name white again, with no light behind it
+T.catches('current = hex("ffd128")', "current = { 1, 1, 1 }")
+-- more air under a place's name than over it
+T.catches("mid = px(23), after", "mid = px(17), after")
+-- the steps' names as small as what is under them
+T.catches("title = ns.Text(row, R.", "title = ns.Text(row, R.sub.")
+
+T.test("Highlight current zone switched: your place's name in the chain at once", function()
+	local ns = open(6184)
+	local head = ns.F.chainHeads[2]
+	T.eq(head.state, "cur", "fixture: your place")
+	sameRGB(rgb(head.name), ns.C.placeName.cur, "highlighted")
+	ns.KeepSettings({ zoneHigh = false })
+	sameRGB(rgb(head.name), ns.C.zone, "as a zone's in the list")
+	ns.KeepSettings({ zoneHigh = true })
+	sameRGB(rgb(head.name), ns.C.placeName.cur, "highlighted again")
+end)
+-- the switch waits for the next change of the heading
+T.catches("tostring(kind), tostring(own) }", "tostring(kind) }")
 
 T.test("what to do stands under its step, from the level's bracket on, whatever the level (round 73); no light behind any step", function()
 	local ns = open(6184)
 	local W, list = px(ns, ns.F.drawerBody).w, rows(ns)
 	ns.F.drawerChain.rows[4].level = 8
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	for k = 3, 6 do
 		local sub = px(ns, list[k].sub)
 		T.near(sub.x, px(ns, list[k].title).x, 0.05, "row " .. k .. ": in line with the level")
@@ -137,6 +156,10 @@ T.test("what to do stands under its step, from the level's bracket on, whatever 
 		end
 	end
 end)
+-- what to do under the name again, not the level
+T.catches('TOPLEFT", row, "TOPLEFT", U(R.x', 'TOPLEFT", row, "TOPLEFT", U(R.x + 28')
+-- a light behind your step again
+T.catches("or row.picked or false", 'or row.picked or row.data.state == "current"')
 
 T.test("one light under the pointer, edge to edge, gone with it; the step on the page lit between two lines", function()
 	local ns = open(6184)
@@ -177,6 +200,8 @@ T.test("one light under the pointer, edge to edge, gone with it; the step on the
 	list[5]:Click()
 	T.eq(look(rows(ns)[5]), "- 0", "let go")
 end)
+-- your step does not light under the pointer
+T.catches("row.over or row.picked or false", '(row.over or row.picked) and row.data.state ~= "current"')
 
 -- The pieces of bar g: { top, foot } each, in the picture's pixels, from the top down (each art has 1 clear round
 -- it).
@@ -225,7 +250,7 @@ local function restate(ns, set)
 		set(r, k)
 	end
 	ns.F.chainRowsKey = nil
-	ns.RenderTray()
+	ns.RenderChainPanel()
 	return function()
 		for _, o in ipairs(was) do
 			o[1].state, o[1].step = o[2], o[3]
@@ -288,6 +313,14 @@ T.test("a bar to each place, beside its steps only, a piece a step: green behind
 	drawnIn(p[1][3], C.chainYou, G.gloss, "yours, whichever of them is")
 	back()
 end)
+-- no light round your step's piece
+T.catches("\t\t\tns.GrooveLight(g, p[1], p[2])\n", "")
+-- every step green, done or not
+T.catches("+ N.top, to, r.state", '+ N.top, to, "done"')
+-- two quests of one step as two pieces
+T.catches("last and r.step == last and last < 999", "false")
+-- the steps to come lit again
+T.catches("c and C[c] or BLACK,", "c and C[c] or C.chainEmpty,")
 
 -- What is shown on a heading's sheet s, in the picture's pixels under the heading's top: from, to; none: nil.
 local function reach(ns, h, s)
@@ -337,6 +370,10 @@ T.test("the name of a zone's place on its map: half way down all its steps, at t
 		T.near(at[3] * 669 + tall / 2 - p[2], 300, 0.05, "half way down")
 	end
 end)
+-- a zone's place named beside the zone's name
+T.catches("mid = tall / 2, dim", "mid = P.mid, dim")
+-- a long place's name runs off the panel
+T.catches("= P.wide[p.ui] or P.", "= P.")
 
 T.test("a zone's map that starts inside the panel comes in past its torn edge", function()
 	local real = C_MapExplorationInfo
@@ -349,6 +386,8 @@ T.test("a zone's map that starts inside the panel comes in past its torn edge", 
 	T.near(p[1][1], 356 - 96 + 24, 0.05, "past the torn edge")
 	T.near(p[1][5]._calls.SetGradient[2].a, 0, 1e-6, "from nothing there")
 end)
+-- a map's torn edge inside the panel
+T.catches("if cut.from and o.edge", "if false")
 
 T.test("the shade over a map: soft at both ends, past its longest line; none with no picture (round 59)", function()
 	local real = C_MapExplorationInfo
@@ -377,6 +416,12 @@ T.test("the shade over a map: soft at both ends, past its longest line; none wit
 	T.near(p[3][1] + p[3][3], W, 0.6, "to the end, under the party at the right")
 	ns.Party.fake = nil
 end)
+-- the shade ends under a long step's words
+T.catches("max(Q.least, far + Q.past)", "Q.least")
+-- no shade under the party at the right
+T.catches("\tfar = room > 0 and w - R.r or far\n", "")
+-- a shade with no picture under it
+T.catches("\telseif b.laid then\n", "\telse\n")
 
 T.test("a place's map goes on down behind its steps to the next place, under their light; no black behind a name (round 59)", function()
 	local real = C_MapExplorationInfo
@@ -400,6 +445,39 @@ T.test("a place's map goes on down behind its steps to the next place, under the
 		T.ok(to < 2.1, "one")
 	end
 end)
+-- a place's map ends under its name
+T.catches("(s, p, w, b.tall, b.", "(s, p, w, P.h, b.")
+-- a second line under the strip's own
+T.catches("if not first then\n\t\tA.Line(b.rule", "if true then\n\t\tA.Line(b.rule")
+
+T.test("another scale of the UI: the chain's thin lines are whole pixels of the screen thick there too, at once", function()
+	local ns = open(3509)
+	ns.TurnChainFold() -- every place out
+	WOW.Advance(1)
+	local real, seen = GetPhysicalScreenSize, {}
+	for _, of in ipairs({ 1440, 1050, 2160 }) do -- (as many pixels down the same height)
+		function GetPhysicalScreenSize()
+			return 2560, of
+		end
+		WOW.Say("UI_SCALE_CHANGED")
+		local one = UIParent:GetHeight() * UIParent:GetEffectiveScale() / (ns.Layout.k * ns.frame:GetEffectiveScale() * of)
+		local n, thick = 0, math.max(1, math.floor(ns.Layout.chainPlace.line.h / one + 0.5)) * one
+		for _, h in ipairs(ns.F.chainHeads) do
+			for i = 1, h:IsShown() and h.rule.n or 0 do
+				n = n + 1
+				T.near(h.rule.pool[i]:GetHeight(), ns.U(thick), 1e-6, "a place's line at " .. of)
+			end
+		end
+		T.ok(n > 0, "fixture: places with a line over them")
+		seen[#seen + 1] = thick
+	end
+	T.ok(seen[1] ~= seen[2] and seen[2] ~= seen[3], "fixture: not one thickness at them all")
+	GetPhysicalScreenSize = real
+end)
+-- the pixel measured once and never again
+T.catches("\tns.MeasurePixel()\n\tif now.chain", "\tif now.chain")
+-- the lines kept as they were at the old scale
+T.catches("{ w, ns.Pixel(), looks, tostring(b.kind)", "{ w, looks, tostring(b.kind)")
 
 T.test("a place's map is as strong where you explored, which lies there twice, as where it lies there once", function()
 	local real = C_MapExplorationInfo
@@ -427,6 +505,8 @@ T.test("a place's map is as strong where you explored, which lies there twice, a
 		end
 	end
 end)
+-- a place's map stronger where you explored
+T.catches("o.all and Logic.Explored(cut.pieces) and eachOfTwo(stops) or ", "")
 
 T.test("the chain and its header show their zone maps whatever the list's Zone headings are, and how strong (the user, 24 Dec 2026)", function()
 	local real = C_MapExplorationInfo
@@ -453,12 +533,13 @@ T.test("the chain and its header show their zone maps whatever the list's Zone h
 		sheet(ns.F.chainBar, ns.F.chainBar.band.s)
 		return table.concat(out, "\n"), maps
 	end
+	ns.OpenSwap()
 	local was, maps = drawn()
 	T.ok(ns.F.chainBar:IsShown() and maps > 1, "fixture: a map in the panel and in the header")
 	for _, c in ipairs(ns.Logic.TEX_HEADS) do
 		for _, strong in ipairs({ 10, 100 }) do
-			ns.SetTex("heads", "look", c[1])
-			ns.SetTex("heads", "strong", strong)
+			ns.KeepSettings({ texHeads = c[1] })
+			ns.KeepSettings({ texHeadsStrong = strong })
 			ns.RenderDrawer()
 			ns.RenderPage()
 			T.eq(drawn(), was, c[2] .. " at " .. strong)
@@ -466,6 +547,8 @@ T.test("the chain and its header show their zone maps whatever the list's Zone h
 	end
 	T.eq(#ns.errors, 0)
 end)
+-- the chain loses its zone maps with the list's headings
+T.catches("pic = ns.ChainPlace(pt)", "pic = ns.HeadPictures() and ns.ChainPlace(pt) or nil")
 
 T.test("a place is a heading only: no click, no light, no tooltip (the user, 23 Dec 2026)", function()
 	local ns = open(6184)
@@ -480,6 +563,8 @@ T.test("a place is a heading only: no click, no light, no tooltip (the user, 23 
 	end
 	T.eq(n, 3)
 end)
+-- a place takes the pointer again
+T.catches('function K.MakeHead(parent)\n\tlocal b = CreateFrame("Frame",', 'function K.MakeHead(parent)\n\tlocal b = CreateFrame("Button",')
 
 T.test("Logic.ChainParts: a stretch each time the place changes; an unknown place joins the steps before, else after", function()
 	local ns = T.Load()
@@ -528,9 +613,9 @@ T.test("the whole chain, scrolled to your step whenever it comes into view; an o
 	local want = math.min(F.chainPlan.rows[cur].y - ns.Layout.wing.jump, V.total - H)
 	want = math.max(0, want)
 	local function back(what)
-		T.near(S.drawerOff, want, 1e-6, what)
+		T.near(S.panel.off, want, 1e-6, what)
 		ns.ScrollDrawer(5)
-		T.ok(S.drawerOff ~= want, "fixture: scrolled")
+		T.ok(S.panel.off ~= want, "fixture: scrolled")
 	end
 	back("your step in view, the steps before it over it")
 	ns.Hide()
@@ -540,12 +625,12 @@ T.test("the whole chain, scrolled to your step whenever it comes into view; an o
 	ns.SetDrawer(true)
 	back("the panel opened again")
 	ns.SelectQuest(3566)
-	T.ok(S.drawerOff <= math.max(0, V.total - ns.DrawerKit.ChainAreaH()) + 1e-6, "a short chain: held at its end")
+	T.ok(S.panel.off <= math.max(0, V.total - ns.DrawerKit.ChainAreaH()) + 1e-6, "a short chain: held at its end")
 	ns.SelectQuest(3509)
 	back("another quest and back")
-	local off = S.drawerOff
+	local off = S.panel.off
 	ns.RenderDrawer()
-	T.eq(S.drawerOff, off, "an ordinary redraw leaves your scroll alone")
+	T.eq(S.panel.off, off, "an ordinary redraw leaves your scroll alone")
 end)
 
 T.test("scrolling: the panel at the map's height, the slim hover bar, its drag, the wheel, the soft ends", function()
@@ -572,10 +657,10 @@ T.test("scrolling: the panel at the map's height, the slim hover bar, its drag, 
 		WOW.RunScript(grip, "OnMouseDown", "LeftButton")
 		WOW.cursorY = 1000 - ns.U(4) * scale
 		WOW.NextFrame()
-		T.near(ns.S.drawerOff, math.min(total - H, 4 * (total - H) / (H - th)), 0.001, "4 down the track")
+		T.near(ns.S.panel.off, math.min(total - H, 4 * (total - H) / (H - th)), 0.001, "4 down the track")
 		WOW.cursorY = 1000
 		WOW.NextFrame()
-		T.eq(ns.S.drawerOff, 0, "back to the top")
+		T.eq(ns.S.panel.off, 0, "back to the top")
 		WOW.RunScript(grip, "OnMouseUp", "LeftButton")
 	end
 	do -- beside their words
@@ -592,9 +677,21 @@ T.test("scrolling: the panel at the map's height, the slim hover bar, its drag, 
 		WOW.Advance(1)
 		T.eq(F.drawerThumb:GetAlpha(), 0, "gone when it leaves")
 	end
+	-- text goes on whole pixels of the screen by itself, art doesn't: all of it stands on one, at rest and on the way
+	local function between()
+		local _, _, _, _, y = F.drawerContent:GetPoint(1)
+		local n = y / ns.Pixel()
+		T.near(y, ns.S.panel.off, ns.Pixel() / 2 + 1e-6, "where it is scrolled to, to the nearest pixel")
+		return math.abs(n - math.floor(n + 0.5))
+	end
 	WOW.RunScript(F.drawerBody, "OnMouseWheel", -1)
+	for _ = 1, 5 do
+		WOW.Advance(0.03)
+		T.near(between(), 0, 1e-6, "on a whole pixel on its way")
+	end
 	WOW.Advance(1)
-	T.near(ns.S.drawerOff, math.min(L.wing.wheel, V.total - ns.DrawerKit.ChainAreaH()), 0.01, "one wheel step")
+	T.near(ns.S.panel.off, math.min(L.wing.wheel, V.total - ns.DrawerKit.ChainAreaH()), 0.01, "one wheel step")
+	T.near(between(), 0, 1e-6, "and at its end")
 	T.ok(top:IsShown(), "the top fades too")
 	ns.ScrollDrawer(10000)
 	T.eq(foot:IsShown(), false, "at the end the foot is clear")
@@ -603,6 +700,10 @@ T.test("scrolling: the panel at the map's height, the slim hover bar, its drag, 
 	ns.ScrollDrawer(-L.chainFade.full)
 	T.near(foot:GetAlpha(), 1, 1e-6, "full over a row still to come")
 end)
+-- the steps left between two pixels: their bars smeared
+T.catches("U(ns.Whole(off))", "U(off)")
+-- the panel fades as if more were to come over its empty end
+T.catches(", v.total - v.air - ", ", v.total - ")
 
 -- The other members of the party: Ana is on 6184 (the current step) by the game's own API; Bo by Questie's sync.
 local function party(ns, boOn)
@@ -664,17 +765,21 @@ T.test("the party on each step: the quest list's pill on its name's line, the na
 	T.eq(cur.party.label:GetText(), "2")
 	T.eq(names(cur), "On this step | Ana | Bo | The whole party")
 	nxt.party:Click()
-	T.eq(ns.S.pick, 4, "a click there picks the step")
+	T.eq(ns.S.panel.pick, 4, "a click there picks the step")
 	WOW.inGroup = false
 	ns.CheckChainParty()
 	T.eq(rows(ns)[3].party:IsShown(), false, "left the group: gone")
 end)
+-- the party's signature counts members but not who: another member doesn't redraw
+T.catches('.. ":" .. table.concat(names, ",") ', "")
+-- a step's title runs under the party's count
+T.catches("w - R.x - R.r - room", "w - R.x - R.r")
 
 T.test("which rows have the second line, and what it says (the settings Steps with details and Step details)", function()
 	local ns = open(6184, {})
 	local chain = ns.F.drawerChain
-	T.eq(ns.ChainRows(), "mine", "yours and the picked one by default")
-	T.eq(ns.ChainLine(), "todo", "what to do by default")
+	T.eq(ns.Setting("chainRows"), "mine", "yours and the picked one by default")
+	T.eq(ns.Setting("chainLine"), "todo", "what to do by default")
 	local function lines()
 		local out = {}
 		for k, row in ipairs(rows(ns)) do
@@ -687,18 +792,18 @@ T.test("which rows have the second line, and what it says (the settings Steps wi
 	T.eq(lines(), "2d 1d 2c 1n 1f 1f", "a picked one has it, done or not")
 	T.eq(rows(ns)[1].sub:GetText(), "Speak with Mathias Shaw")
 	rows(ns)[1]:Click()
-	ns.SetChainRows("open")
+	ns.KeepSettings({ chainRows = "open" })
 	T.eq(ns.db.chainRows, "open")
 	T.eq(lines(), "1d 1d 2c 2n 2f 2f", "not completed: yours and every step after it")
 	T.eq(rows(ns)[4].sub:GetText(), ns.Logic.StepLine(chain.rows[4], "todo"))
-	ns.SetChainRows("all")
+	ns.KeepSettings({ chainRows = "all" })
 	T.eq(lines(), "2d 2d 2c 2n 2f 2f", "every step")
-	ns.SetChainLine("where")
+	ns.KeepSettings({ chainLine = "where" })
 	T.eq(ns.db.chainLine, "where")
 	T.eq(rows(ns)[4].sub:GetText(), "Western Plaguelands", "where")
 	ns.db.chainRows, ns.db.chainLine = 7, 7
 	ns.LoadSettings()
-	T.eq(ns.ChainRows() .. " " .. ns.ChainLine(), "mine todo", "a bad save: the defaults")
+	T.eq(ns.Setting("chainRows") .. " " .. ns.Setting("chainLine"), "mine todo", "a bad save: the defaults")
 end)
 
 T.test("what to do is one line however long, cut short: yours and the picked one's too (round 59); the page has it whole", function()
@@ -709,8 +814,8 @@ T.test("what to do is one line however long, cut short: yours and the picked one
 		chain.rows[k].obj = text .. "."
 	end
 	ns.M.byId[6184].ready = false
-	ns.S.pick = 4
-	ns.RenderTray()
+	ns.S.panel.pick = 4
+	ns.RenderChainPanel()
 	local list = rows(ns)
 	for _, k in ipairs({ 3, 4 }) do
 		local row = list[k]
@@ -720,12 +825,16 @@ T.test("what to do is one line however long, cut short: yours and the picked one
 		T.near(px(ns, row).h, 53, 0.05, "row " .. k .. " as high as with a short one")
 	end
 	T.near(px(ns, list[5]).y - px(ns, list[3]).y, 2 * 53 + 8 + 34 + 6, 0.05, "the next place straight after them")
-	ns.S.pick = nil
+	ns.S.panel.pick = nil
 	list[4]:Click()
 	WOW.Advance(1)
 	T.eq(F.pageStep, chain.rows[4].id, "fixture: a click shows it on the page")
 	T.eq(F.pageEntry.obj, text .. ".", "there the whole of it")
 end)
+-- a long objective runs on to a second line
+T.catches("SetMaxLines(1) -- a line break in the text starts no second one", "SetWordWrap(true)")
+-- room for two lines of the objective kept under a step
+T.catches("two and R.sub.more + ", "two and R.sub.more + 2 * ")
 
 T.test("a pick is kept in view, clear of the soft ends; the same pick drawn again keeps the scroll", function()
 	local ns = open(3509)
@@ -740,15 +849,15 @@ T.test("a pick is kept in view, clear of the soft ends; the same pick drawn agai
 	F.chainRows[k]:Click()
 	WOW.Advance(1)
 	local at = F.chainPlan.rows[k]
-	T.near(ns.S.drawerOff, math.min(at.y + at.h + L.chainFade.foot, K.StepsView.total) - K.ChainAreaH(), 0.01,
+	T.near(ns.S.panel.off, math.min(at.y + at.h + L.chainFade.foot, K.StepsView.total) - K.ChainAreaH(), 0.01,
 		"it glides up clear of the foot's fade")
 	ns.ScrollDrawer(-10000)
 	ns.RenderDrawer() -- the same pick drawn again (a kill credit)
 	WOW.Advance(1)
-	T.eq(ns.S.drawerOff, 0, "the scroll stays where you put it")
+	T.eq(ns.S.panel.off, 0, "the scroll stays where you put it")
 	rows(ns)[2]:Click()
 	WOW.Advance(1)
-	T.eq(ns.S.drawerOff, 0, "a pick in view: no scroll")
+	T.eq(ns.S.panel.off, 0, "a pick in view: no scroll")
 end)
 
 -- Records ns.SetPick's calls from now on (the pick's one setter, CO5): each { pick, obj, mapZ }.
@@ -766,23 +875,28 @@ T.test("each pick through ns.SetPick: a click lets the zone go; new rows, the st
 	local F = ns.F
 	local list = rows(ns)
 	local got = picks(ns)
-	ns.S.obj, ns.S.mapZ = "end", 28 -- a picked place and its zone
+	ns.S.panel.obj, ns.S.panel.mapZ = "end", 28 -- a picked place and its zone
 	list[4]:Click()
 	T.same(got[1], { 4, "end" }, "a row's click: its step; the zone let go, the turn-in's mark kept")
 	list[4]:Click()
-	T.eq(ns.S.pick, nil, "the same step again: let go")
+	T.eq(ns.S.panel.pick, nil, "the same step again: let go")
 	list[3]:Click()
-	T.eq(ns.S.pick, nil, "your own step is your quest's page")
+	T.eq(ns.S.panel.pick, nil, "your own step is your quest's page")
 	list[4]:Click()
-	ns.S.obj, ns.S.mapZ = "end", 28
+	ns.S.panel.obj, ns.S.panel.mapZ = "end", 28
 	local n = #got
-	F.drawerChainSig = "the rows before" -- the chain's rows changed (compared by ranges and titles)
+	ns.S.panel.sig = "the rows before" -- the chain read anew, its rows others (compared by ranges and titles)
+	ns.Questie.Reset()
 	ns.RenderDrawer()
 	T.same(got[n + 1], { nil, "end", 28 }, "new rows: the step goes, the place and zone stay")
 	list[5]:Click()
 	ns.SelectQuest(3509)
-	T.eq(ns.S.pick, nil, "a new selected quest lets the pick go")
+	T.eq(ns.S.panel.pick, nil, "a new selected quest lets the pick go")
 end)
+-- a row's click keeps the picked zone
+T.catches("or nil, ns.S.panel.obj, nil", "or nil, ns.S.panel.obj, ns.S.panel.mapZ")
+-- new chain rows let the place go too
+T.catches("P.sig = sig\n\t\t\tns.SetPick(nil, P.obj, P.mapZ)", "P.sig = sig\n\t\t\tns.SetPick(nil, nil, nil)")
 
 T.test("ns.SetPick on a redraw: a place or zone gone, or a step out of range, only that goes; a new quest, all", function()
 	local ns = open(6184)
@@ -790,7 +904,7 @@ T.test("ns.SetPick on a redraw: a place or zone gone, or a step out of range, on
 	T.ok(F.mapCtx, "the map's context")
 	local got = picks(ns)
 	local function redraw(pick, obj, mapZ)
-		S.pick, S.obj, S.mapZ = pick, obj, mapZ
+		S.panel.pick, S.panel.obj, S.panel.mapZ = pick, obj, mapZ
 		local n = #got
 		ns.RenderDrawer()
 		return got[n + 1]
@@ -798,12 +912,25 @@ T.test("ns.SetPick on a redraw: a place or zone gone, or a step out of range, on
 	T.same(redraw(4, 99, 28), { 4, nil, 28 }, "a place the quest doesn't have: the step and zone kept")
 	T.same(redraw(4, nil, 99999), { 4 }, "a zone the quest doesn't touch: the step kept")
 	T.same(redraw(99, "end", 28), { nil, "end", 28 }, "a step the chain doesn't have: the place and zone kept")
-	F.drawerFor = nil -- the pane last drew another quest
+	ns.S.panel.sel = nil -- the pane last drew another quest
 	T.same(redraw(4, "end", 28), {}, "a new quest: the step, the place and the zone go")
-	S.pick, S.obj, S.mapZ = 4, "end", 28
+	S.panel.pick, S.panel.obj, S.panel.mapZ = 4, "end", 28
 	ns.ResetStep()
 	T.same(got[#got], {}, "ResetStep: all three")
 end)
+-- a place gone lets the step go too
+T.catches("ns.SetPick(S.panel.pick, nil", "ns.SetPick(nil, nil")
+-- a zone gone lets the step go too
+T.catches("ns.SetPick(S.panel.pick, S", "ns.SetPick(nil, S")
+-- a step out of range lets the place go too
+T.catches("if P.pick and not (chain and chain.rows[P.pick]) then\n\t\tns.SetPick(nil, P.obj, P.mapZ)",
+	"if P.pick and not (chain and chain.rows[P.pick]) then\n\t\tns.SetPick(nil, nil, nil)")
+-- ResetStep keeps the step
+T.catches("function ns.ResetStep()\n\tns.SetPick(nil, nil, nil)", "function ns.ResetStep()\n\tns.SetPick(ns.S.panel.pick, nil, nil)")
+-- a new quest keeps the old one's place
+T.catches("S.panel = fresh(S.sel)", "S.panel.sel = S.sel")
+-- a place gone lets the zone go too
+T.catches("(S.panel.pick, nil, S.panel.mapZ", "(S.panel.pick, nil, nil")
 
 T.test("Logic.ShortObjective: the first sentence, up to 'and bring ...', without the giver or an ending place; StepWhere", function()
 	local ns = T.Load()
@@ -842,22 +969,22 @@ end)
 T.test("the selected quest leaving the log while a step is picked lets the pick go", function()
 	local ns = open(6184)
 	rows(ns)[4]:Click()
-	T.eq(ns.S.pick, 4)
+	T.eq(ns.S.panel.pick, 4)
 	WOW.RemoveQuest(6184)
 	WOW.Advance(1)
 	T.ok(ns.S.sel ~= 6184, "another quest is selected")
-	T.eq(ns.S.pick, nil, "the pick went with it")
+	T.eq(ns.S.panel.pick, nil, "the pick went with it")
 end)
 
 T.test("the chain rebuilt for the same quest keeps the pick when its rows are the same, lets it go when not", function()
 	local ns = open(6184)
 	rows(ns)[4]:Click()
-	T.eq(ns.S.pick, 4)
-	ns.RenderDrawer()
-	T.eq(ns.S.pick, 4, "the same chain keeps it")
+	T.eq(ns.S.panel.pick, 4)
+	ns.Redraw({ chain = true })
+	T.eq(ns.S.panel.pick, 4, "the same chain keeps it")
 	ns.Questie.Reset(true) -- every model rebuild resets the chain cache (a kill credit, build 3's review)
-	ns.RenderDrawer()
-	T.eq(ns.S.pick, 4, "a new table with the same rows keeps it")
+	ns.Redraw({ chain = true })
+	T.eq(ns.S.panel.pick, 4, "a new table with the same rows keeps it")
 	local Q = ns.Questie
 	local keep = Q.Chain
 	Q.Chain = function(id)
@@ -873,9 +1000,9 @@ T.test("the chain rebuilt for the same quest keeps the pick when its rows are th
 		table.remove(out.rows, 1)
 		return out
 	end
-	ns.RenderDrawer()
+	ns.Redraw({ chain = true })
 	Q.Chain = keep
-	T.eq(ns.S.pick, nil, "rows that differ: the pick goes")
+	T.eq(ns.S.panel.pick, nil, "rows that differ: the pick goes")
 	T.eq(ns.F.pageStep, nil, "and your quest is on the page again")
 end)
 
@@ -939,19 +1066,15 @@ local function crowding(ns)
 end
 
 T.test("at the game's widths the chain pane's rows and words stay in the pane, nothing on anything else", function()
-	local g = { Layout = {} }
-	assert(loadfile(CQL_ROOT .. "/Core/Widths.lua"))("CleanQuestLog", g) -- the game's widths, not the mock's
 	T.MockLog()
 	T.FakeQuestie()
 	WOW.mapInfo = { [28] = { name = "Western Plaguelands" }, [16] = { name = "Azshara" } }
-	local ns = T.Load({ noLogin = true, cdb = { selected = 6184, drawerWant = true } })
-	ns.Layout.DEFAULT_WIDTHS = g.Layout.DEFAULT_WIDTHS
-	WOW.Fire("PLAYER_LOGIN")
+	local ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
 	ns.Show()
 	T.eq(#rows(ns), 6, "fixture: six steps drawn")
 	T.near(box(ns, ns.F.drawerBody).w, ns.Layout.mm.chain.w, 0.01, "the drawer's own width, as at the mock's")
 	T.eq(crowding(ns), "", "the second line on yours")
-	ns.SetChainRows("all")
+	ns.KeepSettings({ chainRows = "all" })
 	WOW.inGroup = true
 	WOW.party = { { name = "Ana", full = "Ana-Realm", quests = {} }, { name = "Bo", full = "Bo-Other", quests = {} } }
 	for _, r in ipairs(ns.F.drawerChain.rows) do
@@ -960,9 +1083,9 @@ T.test("at the game's widths the chain pane's rows and words stay in the pane, n
 	ns.CheckChainParty()
 	T.eq(rows(ns)[1].party.label:GetText(), "2", "fixture: the party on every step")
 	T.eq(crowding(ns), "", "every row two lines, the party's pill on each")
-	ns.SetChainRows("mine")
+	ns.KeepSettings({ chainRows = "mine" })
 	T.eq(crowding(ns), "", "one-line rows: the pill left of the XP")
-	ns.SetMapChain("far")
+	ns.KeepSettings({ mapChain = "far" })
 	WOW.Advance(0.5)
 	T.eq(ns.DrawerIsOpen(), true, "far: the chain shown")
 	T.eq(crowding(ns), "", "far")

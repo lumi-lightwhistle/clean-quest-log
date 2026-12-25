@@ -1,7 +1,7 @@
 -- random: a few short sessions of random steps, weighted toward what users do most and seeded, so every run (on any
--- machine) takes the same steps: clicking list rows, selecting and opening quests, Up and Down, the game's events, a
--- setting changed, combat, Swap's Back, the chain's button and a step picked, the game shutting and giving back its
--- map, the settings window, a quest turned in, Reset to defaults; half the sessions start on the quest's page. A Lua
+-- machine) takes the same steps: clicking list rows, selecting and opening quests, Up and Down, the game's events, any
+-- setting changed, combat, Swap's Back, the chain's button, view and a step picked, the game shutting and giving back
+-- its map, the settings window, a quest turned in, Reset to defaults; half the sessions start on the quest's page. A Lua
 -- error fails the session; after every step a shown window's quest is one in the log, and Blizzard's map is docked
 -- only while the window shows (out of combat).
 local SEEDS, STEPS = { 1, 2, 3, 4, 5 }, 60
@@ -15,14 +15,29 @@ local function generator(seed)
 	end
 end
 
-local OPTIONS = {
-	{ "SetSwapMotion", { "instant", "fade", "slide" } },
-	{ "SetMapChain", { "near", "far" } }, { "SetMapSide", { "left", "right" } }, { "SetXPShow", { true, false } },
-	{ "SetScale", { 80, 100, 120 } },
-	{ "SetListGap", { 0, 6 } },
-	{ "SetMapAreas", { "questie", "bz", "both" } }, { "SetChainRows", { "mine", "open", "all" } },
-	{ "SetChainView", { "steps", "rewards" } },
-}
+-- { { a setting's name, the values it can have } ... }, in the same order everywhere.
+local function settings(ns)
+	local out = {}
+	for field, p in pairs(ns.SETTINGS) do
+		local values = p.bool ~= nil and { true, false } or {}
+		for v in pairs(p.choices or {}) do
+			values[#values + 1] = v
+		end
+		table.sort(values, p.choices and function(a, b)
+			return a < b
+		end or function(a, b)
+			return a and not b
+		end)
+		for v = p.min or 1, p.max or 0, p.step or 1 do
+			values[#values + 1] = v
+		end
+		out[#out + 1] = not p.list and { field, values } or nil
+	end
+	table.sort(out, function(a, b)
+		return a[1] < b[1]
+	end)
+	return out
+end
 local EVENTS = { "QUEST_LOG_UPDATE", "QUEST_WATCH_LIST_CHANGED", "QUEST_ACCEPTED", "PLAYER_XP_UPDATE",
 	"PLAYER_LEVEL_UP", "UPDATE_FACTION", "UI_SCALE_CHANGED", "GET_ITEM_INFO_RECEIVED", "QUEST_DATA_LOAD_RESULT" }
 
@@ -44,7 +59,7 @@ local function session(seed)
 		ids[#ids + 1] = id
 	end
 	table.sort(ids)
-	local log = {}
+	local all, log = settings(ns), {}
 	local function say(text)
 		log[#log + 1] = text
 	end
@@ -81,11 +96,17 @@ local function session(seed)
 		{ 1, function() local d = r(2) == 1 and 1 or -1 say("arrow " .. d) ns.MoveSelection(d) end },
 		{ 2, function() local e = EVENTS[r(#EVENTS)] say(e) WOW.Fire(e, "player") end },
 		{ 4, function()
-			local o = OPTIONS[r(#OPTIONS)]
-			local v = o[2][r(#o[2])]
-			say(o[1] .. " " .. tostring(v))
-			ns[o[1]](v)
+			local s = all[r(#all)]
+			local v = s[2][r(#s[2])]
+			say(s[1] .. " " .. tostring(v))
+			local set = ns.SETTINGS[s[1]].set
+			if set then
+				set(v)
+			else
+				ns.KeepSettings({ [s[1]] = v })
+			end
 		end },
+		{ 1, function() local v = r(2) == 1 and "steps" or "rewards" say("the chain's " .. v) ns.SetChainView(v) end },
 		{ 1, function()
 			if WOW.lockdown then
 				say("combat ends")
@@ -97,7 +118,7 @@ local function session(seed)
 		end },
 		{ 4, function() if ns.SwapOpen() then say("Back") ns.SwapBack() end end },
 		{ 1, function() if ns.HasChain() then say("chain toggle") ns.SetDrawer(not ns.S.want) end end },
-		{ 1, function() say("Auto-open chains") ns.SetAutoChain(not ns.AutoChain()) end },
+		{ 1, function() say("Auto-open chains") ns.KeepSettings({ autoChain = not ns.Setting("autoChain") }) end },
 		{ 1, function()
 			local row = F.chainRows[r(4)]
 			if row and row:IsVisible() then
@@ -154,9 +175,13 @@ local function session(seed)
 	return #log
 end
 
+T.walks = { session = session } -- (tools/walks.py)
+
 for _, seed in ipairs(SEEDS) do
 	T.test(("random session %d: %d steps of clicks, keys, events, settings and combat, no error, nothing left astray")
 		:format(seed, STEPS), function()
 		T.ok(session(seed) > STEPS / 2, "most steps did something")
 	end)
 end
+-- the selection kept after its quest leaves the log
+T.catches("S.sel and M.byId[S.sel] then\n\t\treturn", "S.sel then\n\t\treturn", "random session 1")

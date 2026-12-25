@@ -1,7 +1,7 @@
 -- Clean Quest Log: the chain panel's two views and their scrolling: the steps (F.drawerArea) and what they give
 -- (F.tabArea), in one box under the strip and over the final reward. Each has a slim bar shown while the pointer is on the
 -- panel, dragged by its grip, the wheel's glide (Core/Scroll.lua), and at both ends the panel's surface again over what
--- scrolls, softly, while more lies that way. Offsets: S.drawerOff, S.tabOff.
+-- scrolls, softly, while more lies that way. Offsets: S.panel.off, S.panel.gainsOff.
 local _, ns = ...
 local L = ns.Layout
 local C = ns.C
@@ -58,7 +58,7 @@ end
 local function makeView(body, key, field, wheel)
 	local v = { key = key, total = 0, air = 0, wheel = wheel }
 	function v.off()
-		return ns.S[field] or 0
+		return ns.S.panel[field]
 	end
 	local area = CreateFrame("Frame", nil, body)
 	v.area = area
@@ -76,7 +76,10 @@ local function makeView(body, key, field, wheel)
 	v.top, v.foot = makeFade(body, true), makeFade(body, false)
 	function v.set(off)
 		off = ns.SlimScroll(content, area, thumb, nil, off, v.total, K.ChainAreaH())
-		ns.S[field] = off
+		ns.S.panel[field] = off
+		if v == K.StepsView then
+			K.DrawRest(off, off + K.ChainAreaH())
+		end
 		ns.CentreSlimThumb(thumb)
 		placeFade(v.top, off)
 		placeFade(v.foot, v.total - v.air - K.ChainAreaH() - off)
@@ -84,8 +87,9 @@ local function makeView(body, key, field, wheel)
 	end
 	-- the content slid `off` up, past either end too, with no bar and no soft ends (ChainFold.lua's slide)
 	function v.place(off)
-		ns.S[field] = off
-		content:SetPoint("TOPLEFT", area, "TOPLEFT", 0, U(off))
+		ns.S.panel[field] = off
+		K.DrawRest(off, off + K.ChainAreaH())
+		ns.ScrollTo(content, area, off)
 		thumb:Hide()
 		ns.ShowGrip(thumb, false)
 		v.top:Hide()
@@ -102,8 +106,8 @@ end
 local steps, gains
 
 function K.BuildViews(body)
-	steps = makeView(body, "chain", "drawerOff", L.wing.wheel)
-	gains = makeView(body, "gains", "tabOff", L.chainGains.wheel)
+	steps = makeView(body, "chain", "off", L.wing.wheel)
+	gains = makeView(body, "gains", "gainsOff", L.chainGains.wheel)
 	F.drawerArea = steps.area
 	F.drawerContent = steps.content
 	F.drawerThumb = steps.thumb
@@ -120,7 +124,7 @@ function K.BuildViews(body)
 	end)
 end
 
--- Both views in their box; the one S.chainView names shows.
+-- Both views in their box; the one S.panel.view names shows.
 function K.PlaceViews()
 	for _, v in ipairs({ steps, gains }) do
 		local on = (v == gains) == K.OnRewards()
@@ -132,6 +136,12 @@ function K.PlaceViews()
 			v.foot:Hide()
 		end
 	end
+end
+
+-- The frame the steps are cut to, how high its fade is now at the top and at the foot, and how far down they start (units).
+function ns.ChainPane()
+	local A = L.chainFade
+	return steps.area, steps.top:IsShown() and A.top or 0, steps.foot:IsShown() and A.foot or 0, 0
 end
 
 -- A view drawn: `total` high, the last `air` of it empty (nothing more to come: no fade over that), its scroll kept in

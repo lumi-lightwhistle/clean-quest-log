@@ -63,35 +63,48 @@ end
 ----------------------------------------
 -- Motion: only the field's right end moves, on the page slide's curve, whole pixels at a time; the rest fades (one at a time)
 ----------------------------------------
-local mover = CreateFrame("Frame")
+local way -- the one under way: { T (each part's own seconds: L.search.open or .shut), from, to, w (the field's width), done, t }
 
--- From how things stand now to `to`, the field w wide: each part in its own seconds of T (L.search.open or .shut), then done.
+-- Everything as it is t seconds on the way.
+local function set(t)
+	local T, from, to = way.T, way.from, way.to
+	for _, k in ipairs(KEYS) do
+		local s = T[k]
+		if s then
+			put(k, from[k] + (to[k] - from[k]) * math.min(1, math.max(0, (t - s[1]) / (s[2] - s[1]))))
+		end
+	end
+	put("w", t < T.dur and ns.Whole(from.w + (way.w - from.w) * ns.SwapCurve(t / T.dur)) or way.w)
+end
+
+local function land()
+	local done = way.done
+	way = nil
+	done()
+end
+
+local moving = ns.EachFrame("search motion", function(dt)
+	way.t = math.min(way.T.dur, way.t + dt)
+	set(way.t)
+	if way.t < way.T.dur then
+		return true
+	end
+	land()
+end, function() -- after an error (ST1): all at its end (tried: one that fails again can't stop the done)
+	if way then
+		ns.Try("search motion", set, way.T.dur)
+		land()
+	end
+end)
+
+-- From how things stand now to `to`, the field w wide, then done().
 local function play(T, to, w, done)
 	local from = {}
 	for k, v in pairs(now) do
 		from[k] = v
 	end
-	local function set(t)
-		for _, k in ipairs(KEYS) do
-			local s = T[k]
-			if s then
-				put(k, from[k] + (to[k] - from[k]) * math.min(1, math.max(0, (t - s[1]) / (s[2] - s[1]))))
-			end
-		end
-		put("w", t < T.dur and A.Whole(from.w + (w - from.w) * ns.SwapCurve(t / T.dur)) or w)
-	end
-	local t = 0
-	mover:SetScript("OnUpdate", ns.Guard("search motion", function(_, e)
-		t = math.min(T.dur, t + e)
-		set(t)
-		if t >= T.dur then
-			mover:SetScript("OnUpdate", nil)
-			done()
-		end
-	end, function() -- after an error (ST1): all at its end (tried: one that fails again can't stop the done)
-		ns.Try("search motion", set, T.dur)
-		done()
-	end))
+	way = { T = T, from = from, to = to, w = w, done = done, t = 0 }
+	moving:Go()
 	ns.Try("search motion", set, 0) -- the first frame guarded as the rest
 end
 
@@ -105,7 +118,7 @@ local function paint()
 	if open then -- shutting, they fade as they stood
 		clear:SetShown(any)
 		count:SetShown(any)
-		if not mover:GetScript("OnUpdate") then
+		if not way then
 			put("gold", typing and 1 or 0)
 		end
 	end
@@ -178,24 +191,10 @@ function ns.DropSearch()
 	open = false
 	ns.ClearSearch()
 	edit:ClearFocus()
-	mover:SetScript("OnUpdate", nil)
+	way = nil
+	moving:Stop()
 	atRest()
 	toGlass()
-end
-
--- A click anywhere else ends typing (the client keeps the cursor in a box until Esc otherwise); the filter stays.
-local watch = CreateFrame("Frame")
-watch:SetScript("OnEvent", function()
-	if edit:HasFocus() and not box:IsMouseOver() then
-		edit:ClearFocus()
-	end
-end)
-local function watchClicks(on)
-	if on then
-		pcall(watch.RegisterEvent, watch, "GLOBAL_MOUSE_DOWN")
-	else
-		pcall(watch.UnregisterEvent, watch, "GLOBAL_MOUSE_DOWN")
-	end
 end
 
 ----------------------------------------
@@ -215,7 +214,7 @@ function ns.PlaceSearch()
 	if not open then
 		return
 	end
-	if not mover:GetScript("OnUpdate") then
+	if not way then
 		put("w", fullW())
 	end
 	local M, n = ns.M, 0
@@ -249,7 +248,7 @@ local function buildButton(h)
 			A.PaintIcon(b, b.glass)
 		end
 	end
-	A.Hover(btn, look, function(self)
+	ns.Press(btn, look, function(self)
 		ns.Tip(self, "Search quests", { { key = "By", value = "title or zone" } })
 	end)
 	btn:SetScript("OnClick", ns.OpenSearch)
@@ -339,6 +338,10 @@ end
 function ns.BuildSearch(h)
 	buildButton(h)
 	buildField(h)
+	-- a click anywhere else ends typing (the client keeps the cursor in a box until Esc otherwise); the filter stays
+	local watchClicks = ns.Elsewhere("search", function()
+		edit:ClearFocus()
+	end, box)
 	edit:SetScript("OnTextChanged", function(self)
 		if ns.SetSearch then
 			ns.SetSearch(self:GetText())

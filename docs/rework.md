@@ -8,39 +8,106 @@ One stage per session. Each ends with a working add-on, every check run, and the
 ## Stages
 1. **Measure in the real game.** Done, 24 Dec 2026, on e270e62: the numbers and what is slow, below; the "before"
    pictures of 24 fixed scenes, `docs/probes.md`. No speed claim without the game's own numbers, before and after.
-2. **Make changes cheap to check.** Name the parts in the golden records; merge tests that never catch anything on
-   their own; cut the upkeep a change drags along (of 60 commits, 48 edited `docs/decisions/`, 46 `break_check.py`).
-3. **Fix the shared causes** below, the docked map last. Then a fight test by the user.
-4. **Speed.** What stage 1 shows is slow. Preloading (`ns.Prewarm`) is open: the user, 24 Dec, "just a choice at the
-   time, not a hard rule". Investigate fully, compare it with building less up front, and keep whichever ends up best.
-5. **Slim it down.** Dead code and repeats; the textures as DXT BLP, looked at in game (needs a converter: Pillow
-   can't write it); the released copy without comments (`tools/release.py`). Aim: about a quarter of today's size.
-6. **Make it last.** A check that names files that keep needing fixes, limits that only go down, a short guide.
+2. **Make changes cheap to check.** Done, 24 Dec 2026, on 5c70a96: what a change costs now, at the end of "Numbers". The
+   golden records go by the parts' names; a test's deliberate mistakes sit under it (`T.catches`) and run in every
+   prereview; the map is printed when asked for (`tools/repomap.py`), never stored; a decision leaves out how it is built.
+
+   **2b. The two biggest speed gains.** Done, 24 Dec 2026, measured in the game 25 Dec ("Numbers"): Questie's items are walked once
+   for each build of its database, not at every login; the ring round a quest's places costs the pick's frame nothing and
+   lies in about half the pieces.
+3. **Read all of it, then fix the shared causes.** Made, 24 Dec 2026; seen in the game 25 Dec, all but "To see in the
+   game" below (the user's fight test with it). Read first: every file, by six helpers, 138 finds. The finds in full, with file and line:
+   `..\CQL-rework-pictures\full-read\` (outside git; it goes when the rework is done). "2-5" below is part 2's find 5; look a
+   find up in the code before you act on it (those of stage 3 were, but not all of stages 4 and 5).
+4. **Speed.** Done, 25 Dec 2026, timed and looked at in the game: "Stage 4" below. Left: the user's fight test.
+5. **Slim it down.** Dead code and repeats (`tools/shotdiff.py burst` checks a shimmer that stands still now); the
+   textures as DXT BLP, looked at in game (the tracker's session, 25 Dec: this client loads DXT1 and DXT5; the tracker's `tools/pictures.py` writes them); the released copy without
+   comments (`tools/release.py`). Aim: about a quarter of today's size.
+6. **Make it last.** A check that names files that keep needing fixes, limits that only go down, a short guide; the tests' three
+   stand-in maps (`T.FakeMap`, `game()` in `test_redirect.lua`, `test_marks.lua`'s own) made one; the art names the game knows, read
+   from the game once, so that a name it hasn't fails offline.
+
+**The tests, for later** (three suggestions the user passed on, 24 Dec, "have it agree first"; weighed at the end of stage 3):
+- Stage 6, agreed: new tests, and time spent, only for what a player could see or lose. A walk gone wrong is first asked: could it happen?
+- Stage 6, with the one stand-in map, agreed: the walks at a player's pace, a frame between two steps, one walk in ten as fast as now (the
+  game and other add-ons do act twice in a frame: a window that pushes the map out, a fight that ends).
+- Stage 5, agreed in part: merge tests that check the same thing, once the overlap is counted. The mistakes under them stay: all of them
+  run with the tests each time, and only they show that a test can fail.
+
+**Effort for each** (a suggestion; the user sets it): the look in the game medium, high if something is broken; 4 extra high; 5 high,
+medium for the pictures and the released copy; 6 medium. A fresh session each.
 
 ## Causes still to fix
-Take a row out in the change that fixes it; add one when you find a cause you can't fix there and then.
+Add one here (the cause, where, the fix) when you find it and can't fix it there and then; take it out in the change that fixes it.
+- The log opened while the game's menu is up (Esc, then L; in game 25 Dec, the released add-on's rule too): the game refuses to open its map
+  then, and "The game's map can't open here" stays until the log is shut. `D.at` "broken" (`UI/Map/MapDock.lua`): tried again once the menu is gone.
+- A hidden UI: the game shuts every window as the UI comes back (`docs/agents/quirks/drawing.md`), so what keeps the log open through it
+  (`shut` in `App/Lifecycle.lua`, the ask in `App/Keys.lua`, their tests) is for nothing: to stage 5.
 
-| Cause | Where | Patched so far | The fix | Stage |
-|---|---|---|---|---|
-| Golden records number parts by creation order, so one new part renumbers the rest | `tests/test_golden.lua`, `tools/golden.py` | Rewritten with most changes | Key a part by its `F` name or its parent's path (tried on a copy: 24,598 changed lines became 180) | 2 |
-| Six versions of "lit and pressed"; red buttons stay pressed when the window closes under them (on the stub only: in game Abandon and Untrack came back up, 24 Dec) | `ns.RedButton`, `HeadBox.lua` (two), `ChainBand.lua`, `RowInput.lua`, `OptionsHand.lua` | 1e8f203, 5ea9d96 | One held button, remembered once, let go when it leaves the screen (tried on a copy; an `OnHide` alone doesn't do it on the stub) | 3 |
-| 20 files check for combat and 23 run an `OnUpdate`, each its own way | Across `UI/` and `App/` | | One gate for combat; `Core/Motion.lua`'s clock | 3 |
-| `/cql check` keeps its list of game functions by hand: 24 of the 46 `C_` ones used | `App/Check.lua` | | A list made from the code | 3 |
-| The docked map's state is 12 loose flags for about five real states | `UI/Frame/MapDock*.lua` | 1adf075 | One state and a table of allowed moves; what belongs to a state goes when it ends | 3, last |
+**A design round of its own, before any code:** a chain's step is "done" by its number, not by what you did (6-6). By the game's own word a
+branch you left out stands among the finished steps: the user (25 Dec) asked whether that looks like a gap, "it looks broken", and how best
+to show it. Pictures first: the steps, "9 steps done" folded over one that isn't, the page's word, Rewards' sums.
 
-**What is slow in the game, the worst first** (24 Dec; ms of our own work, a frame is 8.6):
+**Not decided here:** a page first opened in a fight has no text or rewards (6-12): out of a fight the game gives a quest's money and items by ID
+with another quest selected (25 Dec), so the rewards could be read without selecting; the text not tried. After a /reload in a fight, whether
+the L key can be set up at once (6-21): only a fight shows it.
 
-| | Cause | Where | Patched so far | The fix | Stage |
-|---|---|---|---|---|---|
-| 1 | Every login walks all of Questie's items for the few rewards the game leaves out: 138 of the 180 ms a login costs (29 once Questie's data is warm). The preloading asks for it, by drawing the hidden page | `Data/QuestieRewards.lua` (`indexStep`) | 2 ms a frame | Ask when a page first needs it, or keep the answer for each Questie version | 4 |
-| 2 | A quest with many places on the map: the rings lie on a grid of small squares (17 ms), then close in square by square, up to 5,000 (65 ms). 140 to 177 ms a pick, the game's first frame then 77 to 130 long | `UI/Frame/MapRings.lua` (`cross`), `Logic.RingGrid` | Larger squares for a crowd | Far fewer pieces for the same line; the grid kept while the map stands still | 4 |
-| 3 | Any pick is drawn whole in one frame, seen or not, 18 to 40 ms: the map's turn 6 to 11, every heading of the chain 4 (14 for 29 steps), the page 3.5, the list again 1.7 as it slides away | `ns.PickQuest`, `ns.SelectQuest`, `K.DrawSteps` | | Draw only what shows; the rest a frame later | 4 |
-| 4 | Each Settings page has its own view of the log beside it, drawn whole on the way there: page, chain and map. 20 to 28 ms, again 10 to 20 | `UI/Options/OptionsShow.lua` | | Draw only what differs from the view before | 4 |
-| 5 | The preloading (one frame of about 30 ms) does the work but not the pictures: the game loads none for a hidden window. The first open still fills in over 2 to 3 frames, 0.1 s, just as without it | `ns.Prewarm` (`App/Lifecycle.lua`) | 13 Dec, "Preload it anyway" | Compare: none (the first frame then under 50 ms, now about 30), or the pictures alone ahead | 4 |
-| 6 | An open page costs 13 to 20 ms a second at rest (the list 9.6): the dimming reads all 300 or so map icons every 6 frames, which is 19 times a second here, not the 10 meant | `UI/Frame/MapDim.lua` (`WALK`), `MapMarks.lua`, `MapDock*.lua` | | By time, not frames; only after Questie or the map drew | 3 (the clock), 4 |
-| 7 | The page's paper, a big picture of the game's own, is let go with the page and read again at each pick: there about 50 ms late | `UI/Page/PagePane.lua` (`buildPaper`) | | Keep it in use while the log is open | 4 |
+**For stage 5** (size): dead code (1-16, 1-17, 1-19, 2-23, 3-11, 3-12, 3-21, 4-15, 5-21, 6-24); repeats (1-11, 1-18, 2-18, 2-19, 2-20, 2-22,
+3-16 to 3-20, 4-12, 4-14, 4-16, 4-21, 4-22, 5-19, 5-20, 6-22, 6-23; three drags ask by hand whether the button is still down); names
+and guides that mislead (2-24, 5-22, 6-25); `L.k`, always 1, in about 25 keys of drawn parts for nothing.
+
+## Stage 4: what was fixed, timed in the game
+25 Dec, stage 3 and stage 4 in one sitting: two runs each by a script, 115 frames a second, your zone's card on. ms of our own work in the slowest
+frame of ours (at 115 a second a frame has 8.7). Every reading: `..\CQL-rework-pictures\timing\readings.md`.
+
+| | Stage 3 | Stage 4 | The cause, and its fix |
+|---|---|---|---|
+| "Fragments of the Past", from the list | 19 to 30 | 10 to 14 | A pick was drawn whole in one frame. Now the page at once; map and steps in sight the frame after; the other steps one a frame; the hidden list not at all (`Core/Draw.lua`, `ChainSteps.lua`, `MapDockWant.lua`) |
+| "An Earnest Proposition", 29 steps: first, again | 50 to 54, 33 | 34 to 35, 23 to 25 | The same; the click's own frame is 4 |
+| "Blackout", no chain | 10 | 8 to 9 | The same; the click's own frame is 3 |
+| From another page to "An Earnest Proposition" | not timed (33 to 35 within stage 4) | 22 | Steps out of sight drawn too, and the last quest's laid out again as the pane showed (`ChainRender.lua`) |
+| Back; opening again | 8 to 11; 8 to 9.3 | 6.4 to 9.6; 6.5 to 8.2 | The dimming, and views drawn whole (`Lend.lua`, `Swap.lua`) |
+| The first open | 17.6 to 21.3 | 16.4 to 17.0 | `App/Ahead.lua` (preloading, below) |
+| Settings, a page again | 3.5 to 15 | 0.4 to 9.4, most under 4 | Each page drew its own view whole; now only what differs |
+| At rest, a second: the list; a page | 13; 22.5 | 10; 13 | The dimming read all 300 or so icons 19 times a second; now after Questie or the map drew (`MapDim.lua`, `MapMarks.lua`) |
+| At rest, the slowest frame | 2.5 to 3.1 | 0.3 to 0.5 | All the quests looked at in one frame each 5 s; now a few a frame (`SnapshotLive.lua`) |
+| Closing; login; memory, all used once | 2.1 to 3.0; 43; 10.9 MB | 2.1 to 3.1; 45; 10.6 to 10.7 MB | |
+
+**The preloading, three ways** (the user: keep whichever is best; `docs/decisions/app.md`): none, the first open 31 ms, our pictures late for 4 frames and
+the map for about 13; the Lua alone, 15.4 ms, pictures still late, the page's paper too at each pick; **with the pictures, 16.4 ms, all of ours and the
+map there in the first frame: kept.** The game takes a map tile smoothed another way for another file: we hold them as its map asks (`TRILINEAR`).
+
+**The look:** all 24 scenes of `docs/probes.md`, stage 3 against 4 in one sitting: no difference but in S20 (a few faint rows in an example heading),
+where stage 4 is as the approved picture and stage 3 wasn't. In the old/new play of 128 runs, 16 have the list at another place as it comes back: the
+hidden list moves once, for the last quest, not at each pick; the open quest is in view in 15 of them (10 before).
+
+**Done of the finds:** 1-2, 2-4, 6-2, 1-6, 1-14, 2-8, 2-9, 2-17, 3-13, 4-2, 4-4, 6-9, 6-13; in part 1-9, 6-14. **Dropped:** 1-7 (a fading light left still
+while the map moves would come loose from it); 2-7 (a notch of the wheel: 0.5 to 3.2 ms in its slowest frame).
+**Left as they are, not timed (the user, 25 Dec: "Leave them"):** 2-14, 4-5, 4-6, 4-13, 4-18, 4-19, 4-20, 5-14, the rest of 1-9: all while a setting is tried or in Edit mode.
 
 Not ours to fix: about 10 of the 14 ms of any open is the game's own map.
+
+## To see in the game
+What only the game can show. Seen 25 Dec, one sitting on a level 60 with 37 quests, each scene as in the "before" pictures: the rest of this list.
+Left is what a character standing still in a house can't show. Take a line out once seen. "New" is meant to look or act otherwise than before.
+
+- **On the move:** scrolled down, over a zone's border: the list stays where it is (new). Your zone's card, with a quest of that zone, brightens with
+  its heading (new). A kill counted with a reward's tooltip open: it stays; XP gained with the log shut: Rewards shows the new XP.
+- **In a group:** the counts, who they are and their colours.
+- **With other quests:** at 25 tracked the game's red line (new); a quest turned in or abandoned while Settings show an example: the next one's page
+  (new); an item no one has loaded yet, Ctrl-clicked; capitals with accents found by the search (new).
+- **Not pressed, the user's own settings:** Reset all settings (with the colour wheel open too), sounds off, saved colours, a change of the UI's scale.
+
+**In a fight** (the user's own test)
+- The log shut by L, its close box, Esc, /cql and M, opened again in it, and the fight ended after each. No "Interface action failed", no dead
+  spot on the screen where the log's X was; `/cql check` says where the map stands ("map:").
+- A quest of another zone, then Back: the map stays on your zone as the fight ends (new). A map link, or M, beside the open log and without
+  it: that map stays (new). A quest's icon clicked on the map. The log opened in the fight: the map comes straight into its slot as it ends.
+- The log opened in it, over a zone's border: the grey map follows at once (new). The L key bound to something else: it works once it ends.
+- The title bar's arrow, and a change of the Scale, in it: nothing refused, and the map right once it ends.
+
+**To read off:** after a /reload in a fight, does L work (6-21)? Does `QUEST_LOG_UPDATE` always follow `QUEST_WATCH_UPDATE`: then the second look
+half a second later can go.
 
 ## Numbers
 The first two columns are offline, on the stub. In game: ms of our own work, the middle of five readings or more, the
@@ -63,11 +130,34 @@ login at 50 ms (9 in game), an open at 1.2 (14.6) and a pick at 2.4 (18 to 177).
 | At rest, the log shut | | | 0.4 ms a second |
 | At rest, the log open | | | 9.6 ms a second on the list, 13.5 to 20 on a page |
 | Memory | | | 5.6 MB after a login, 12 MB with everything used once (one reading) |
-| Add-on Lua | 21,206 lines | 37,306 lines | 38,717 lines |
+| Add-on Lua | 21,206 lines | 37,306 lines | 38,717 lines; 38,159 after stage 3 |
 | Textures | | 10.6 MB (82 files) | the same |
 
-Not measured: a fight; the memory the pictures take; the preloading by itself (worked out from the rest); the first
-open without it to the ms.
+**Before and after stages 2b and 3**, 25 Dec: the same steps by a script, one spot, two runs each; 115 frames a second; ms of our own work.
+
+| | Before | Now |
+|---|---|---|
+| A login with all that follows it | 247 to 253 | 44 |
+| "An Earnest Proposition", 305 places: first, again | 164 to 168, 140 to 145 | 90 to 99, 68 to 71 |
+| A quest of many places ("Blackout") | 32 to 37 | 16 to 19 |
+| Other pages, Back, opening again, Settings | | about the same |
+| Memory, with everything used once | 11.1 MB | 10.8 MB |
+| **Slower:** the first open | 18.5 to 19.4 | 22 to 23.5 |
+| **Slower:** at rest, a second: the list, a page | 9.3, 18.0 | 10.7, 20.4 |
+
+**What a change costs**, 24 Dec: three past commits made again on a copy, in the layout from before stage 2 and in the new one.
+
+| | Before | Now |
+|---|---|---|
+| Every check, the deliberate mistakes too | 15.5 s, then 95 s | 10 s |
+| The red title buttons (44a4417) | 33 files, 30,302 lines | 19 files, 507 lines |
+| The gold a quest gives (542e329) | 36 files, 1,306 lines | 23 files, 853 lines |
+| The search words' place (5c70a96) | 6 files, 86 lines | 3 files, 53 lines |
+| Golden records | 2.7 MB | 0.5 MB |
+
+Stage 4's gains, the two slower lines above with them: "Stage 4". (At rest it read higher that day, as your zone's card was on.)
+
+Not measured: a fight; the memory the pictures take.
 
 ## Measuring again
 - `C_AddOnProfiler.GetAddOnMetric("CleanQuestLog", 3)` is our work in the last frame, true to 0.0001 ms: add it up over an
@@ -77,3 +167,5 @@ open without it to the ms.
   index as the map shows: 95 ms over 80 frames, not ours.
 - The first open without the preloading: press L while the loading screen is up.
 - The timing kit, how to use it and every reading: `..\CQL-rework-pictures\timing\` (outside git; it goes when the rework is done).
+- The same random play on two copies, old and new, and all that is seen compared: `..\CQL-rework-pictures\player\` (its README; likewise).
+  For a change that should change nothing the player sees.

@@ -52,7 +52,7 @@ local function art(b, name, size, layer, sub)
 	return t
 end
 
--- Whether b looks other than it was last drawn: in use (on), under the pointer (b.over), pressed (b.down); or `fresh`.
+-- Whether b looks other than it was last drawn: in use (on), under the pointer (b.over), pressed (b.down: ns.Press); or `fresh`.
 local function moved(b, on, fresh)
 	if not fresh and b.on == on and b.wasOver == b.over and b.wasDown == b.down then
 		return false
@@ -114,34 +114,6 @@ function A.DimIcon(icon, k)
 	icon:SetDesaturation(gold and math.max(gold.grey or 1, off.grey * k) or off.grey * k)
 end
 
--- The pointer over it (b.over) and a press (b.down: by a button it clicks with; b.right: both).
-function A.Hover(b, paint, tip)
-	local function away(self)
-		if self.over or self.down then
-			self.over, self.down = nil, nil
-			paint(self)
-			GameTooltip:Hide()
-		end
-	end
-	b:SetScript("OnEnter", function(self)
-		self.over = true
-		paint(self)
-		tip(self)
-	end)
-	b:SetScript("OnLeave", away)
-	b:SetScript("OnHide", away)
-	b:SetScript("OnMouseDown", function(self, button)
-		if button ~= "RightButton" or self.right then
-			self.down = true
-			paint(self)
-		end
-	end)
-	b:SetScript("OnMouseUp", function(self)
-		self.down = nil
-		paint(self)
-	end)
-end
-
 ----------------------------------------
 -- The title bar's buttons (round 76, 24 Dec 2026, docs/decisions/edit-mode.md): Blizzard's red button cut square, as Back and
 -- Abandon are: the cog, the lock, the maximise button and the close box, whoever's button each is (UI/Header/TitleBar.lua,
@@ -173,8 +145,8 @@ local function paintLights(lights, own)
 	lights[4]:SetVertexColor(c[1], c[2] * (R.add.g + soft), c[3] * R.add.b, R.add.a - soft)
 end
 
--- Frame b as one, its own art clear, with `glyph` (a Media name, `size` units: b.glyph). Returns set(down, hot). `lights`: one
--- that shows it is in use, its rim gold by b.Light(on) (the cog, the lock).
+-- Frame b as one, its own art clear, with `glyph` (a Media name, `size` units: b.glyph). Returns look(b), which draws b.over and
+-- b.down. `lights`: one that shows it is in use, its rim gold by b.Light(on) (the cog, the lock).
 function A.TitleArt(b, glyph, size, lights)
 	local R, w = L.redSquare, L.cog.w
 	b:SetSize(U(w), U(w))
@@ -193,7 +165,7 @@ function A.TitleArt(b, glyph, size, lights)
 		end
 	end
 	local inUse = false
-	local function look(fresh)
+	local function look(_, fresh)
 		if not moved(b, inUse, fresh) then
 			return
 		end
@@ -217,7 +189,7 @@ function A.TitleArt(b, glyph, size, lights)
 		b.glyph:SetPoint("CENTER", b, "CENTER", by, -by)
 	end
 	ns.Paint(function()
-		look(true)
+		look(b, true)
 	end)
 	if lights then
 		function b.Light(on)
@@ -225,37 +197,17 @@ function A.TitleArt(b, glyph, size, lights)
 			look()
 		end
 	end
-	return function(down, hot)
-		b.down, b.over = down or nil, hot or nil
-		look()
-	end
+	return look
 end
 
--- The same on a button, pressed and lit by the pointer; its own scripts stay (Blizzard's close button's too), so after them.
+-- The same on a button, lit and pressed by the pointer (its own scripts first).
 function A.TitleButton(b, glyph, size, lights)
-	local set, over = A.TitleArt(b, glyph, size, lights), false
-	for script, down in pairs({ OnMouseDown = true, OnMouseUp = false }) do
-		b:HookScript(script, function()
-			set(down, over)
-		end)
-	end
-	for script, hot in pairs({ OnEnter = true, OnLeave = false, OnHide = false }) do
-		b:HookScript(script, function()
-			over = hot
-			set(false, over)
-		end)
-	end
+	ns.Press(b, A.TitleArt(b, glyph, size, lights))
 end
 
 ----------------------------------------
 -- The same at any width, head.ctl high (round 60): All and Ready (UI/Header/Toolbar.lua), the search's field (Search.lua)
 ----------------------------------------
--- v units as the nearest whole screen pixels (A.pixel: one, from the header's last draw).
-function A.Whole(v)
-	local px = A.pixel
-	return px and math.floor(v / px + 0.5) * px or v
-end
-
 -- Frame f unlit: the dark well and its bronze line, following f's size.
 function A.Field(f)
 	local w, B = A.Well(f), L.here.btn

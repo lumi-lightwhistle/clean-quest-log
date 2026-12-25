@@ -1,7 +1,7 @@
 -- Clean Quest Log: the quest's goals on the page (the approved "Quest log polish" picture, round 44 part 3, 22 Dec 2026,
 -- docs/decisions/page.md): their own heading with how many are done, then a row each: the icon Questie marks it with on
 -- the map, a brown dot when no place is known, a green tick once done. Under the pointer a goal with a known place lights
--- up, and its places on the map (UI/Frame/MapLight.lua; a tooltip says where when no map can); a click goes there.
+-- up, and its places on the map (UI/Map/MapLight.lua; a tooltip says where when no map can); a click goes there.
 -- From L.goals.fold.from goals on the finished ones fold away under one row ("5 finished"), which a click opens. The
 -- rules: PageRules.lua.
 local _, ns = ...
@@ -48,9 +48,9 @@ local function click(b)
 	if b.fold then
 		local S = ns.S
 		S.goalsOpen = not S.goalsOpen
-		ns.RenderPage()
+		ns.Redraw({ page = true })
 	elseif b.where then
-		ns.PickGoal(b.o, b) -- UI/Drawer/Pane/DrawerSlide.lua
+		ns.PickGoal(b.o, b) -- UI/Map/MapPick.lua
 	end
 end
 
@@ -66,7 +66,7 @@ end
 function K.BuildGoals(B, content)
 	B.goalHot = ns.Round(content, "BACKGROUND", 0)
 	ns.ShadeRound(B.goalHot, flat(C.goalHot))
-	B.headCount = ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false)
+	B.headCount = K.Fixed(ns.Text(content, L.type.body, C.level, nil, "OVERLAY", false))
 end
 
 function K.MAKE.goals(content)

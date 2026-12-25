@@ -47,6 +47,8 @@ T.test("six kinds: how far over or under your level, or ready; a player's level 
 	T.eq(table.concat(keys, " "), "deadly hard normal easy grey ready")
 	T.eq(ns.QuestKind({ level = 60, ready = true }), "ready")
 end)
+-- the example of a very easy quest is no such quest
+T.catches('key = "grey", up = -28', 'key = "grey", up = -5')
 
 T.test("the four looks: full, soft, white and gold names; a ready quest in the finished colour in each", function()
 	local ns = T.Load()
@@ -69,7 +71,7 @@ end)
 
 T.test("a colour of the player's own for one kind's number or name: every such quest at once, nothing else; the number whole beside it", function()
 	local ns = open()
-	ns.SetTex("open", "maps", false) -- (on an opened zone's drawing a dim name is a little brighter: openzone)
+	ns.KeepSettings({ openMaps = false }) -- (on an opened zone's drawing a dim name is a little brighter: openzone)
 	local all = rows(ns)
 	local kind
 	for _, r in ipairs(all) do
@@ -131,6 +133,8 @@ T.test("another look for the names lets the player's own of them go, not their o
 	ns.SetLookPick("names", "soft")
 	T.same(ns.LookChanges(), { names = "soft", btn = "steel", own = { stepNow = "ffffff", zones = "9fd0ea" } })
 end)
+-- another look keeps the names' own colours over it
+T.catches("\t\town[k.no], own[k.title] = nil, nil\n", "")
 
 T.test("a chain's steps: finished, yours and later ones, each its name, the number before it a little darker, its piece of the bar", function()
 	local ns = T.Load()
@@ -218,3 +222,5 @@ T.test("one kind lit: the other quests stand back, softly, headings never; anoth
 	check(nil, 1, "none")
 	T.eq(#ns.errors, 0)
 end)
+-- a kind lit at once, not softly
+T.catches("far:Go(0, true)\n\tfar:Go(1)", "far:Go(1, true)")

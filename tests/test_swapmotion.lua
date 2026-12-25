@@ -71,12 +71,12 @@ end
 
 T.test("the setting: slide by default; instant swaps at once as before; the curve: fast out, slow in, from rest", function()
 	local ns = open()
-	T.eq(ns.SwapMotion(), "slide")
-	ns.SetSwapMotion("bogus")
-	T.eq(ns.SwapMotion(), "slide", "unknown values: the default")
-	T.eq(open({ swapMotion = "edge" }).SwapMotion(), "slide", "a save with Soft edge, tried for a day: the default")
+	T.eq(ns.Setting("swapMotion"), "slide")
+	ns.KeepSettings({ swapMotion = "bogus" })
+	T.eq(ns.Setting("swapMotion"), "slide", "unknown values: the default")
+	T.eq(open({ swapMotion = "edge" }).Setting("swapMotion"), "slide", "a save with Soft edge, tried for a day: the default")
 	ns = open()
-	ns.SetSwapMotion("instant")
+	ns.KeepSettings({ swapMotion = "instant" })
 	otherRow(ns):Click()
 	settled(ns, "page", "instant open")
 	ns.SwapBack()
@@ -128,7 +128,7 @@ end
 
 T.test("slide (One glide): the clock starts after the click's own frame; everything on one number; Back is the mirror", function()
 	local ns = open()
-	local F, PX = ns.F, ns.XPPixel()
+	local F, PX = ns.F, ns.Pixel()
 	otherRow(ns):Click()
 	T.eq(ns.SwapView(), "page")
 	T.eq(ns.SwapMoving(), "page")
@@ -150,7 +150,9 @@ T.test("slide (One glide): the clock starts after the click's own frame; everyth
 	asItStood("the click's own frame")
 	WOW.Advance(0.04) -- and what the click took, in the next one's time
 	T.near(through(ns), way(0.012, 0.22, 2.4), 0.001, "the click's work doesn't count: no jump")
-	WOW.Advance(0.028)
+	WOW.Advance(0.04) -- and the frame after it: the map turned, the chain drawn (Core/Draw.lua)
+	T.near(through(ns), way(0.024, 0.22, 2.4), 0.001, "nor does that")
+	WOW.Advance(0.016)
 	local p = way(0.04, 0.22, 2.4)
 	T.near(through(ns), p, 0.001, "40 ms: as much of the page through the slate, however many pictures it is")
 	T.ok(ns.SurfaceDepth(F.listSurf) > 1.5, "fixture: more than one")
@@ -197,7 +199,8 @@ T.test("slide (One glide): the clock starts after the click's own frame; everyth
 	T.ok(F.listCtl:IsShown() and F.listCtl:GetAlpha() < 0.01, "the list's controls shown, not yet seen")
 	WOW.Advance(0.05)
 	WOW.Advance(0.05)
-	WOW.Advance(0.038)
+	WOW.Advance(0.05)
+	WOW.Advance(0.026)
 	p = 1 - way(0.05, 0.19, 2.4)
 	T.near(through(ns), p, 0.001, "Back, 50 ms: the slate")
 	T.near(writings(ns), (1 - p) * (1 - soft(p / 0.5)), 0.001, "the rows' writing coming")
@@ -212,10 +215,26 @@ T.test("slide (One glide): the clock starts after the click's own frame; everyth
 	T.ok(not F.rwPin or not F.rwPin.clip or F.rwPin.clip:GetAlpha() == 1, "the pinned block whole again")
 	T.eq(F.rwPin.edge:GetAlpha(), 1, "and the plate's edge")
 end)
+-- a part of the page left out of the one list: Back there with the list too
+T.catches('{ "swapBack", view = "page", by = "back" }', '{ "swapBack", by = "back" }')
+-- another: the chain's header over the list at once
+T.catches('\t{ "chainBar", by = "bars" },', "")
+-- Back takes as long as the open
+T.catches("fwd and S.open or S.back", "S.open")
+-- the frame with the map and the chain in it jumps the motion on
+T.catches("r.n > 2 then", "r.n > 1 then")
+-- the click's own work counts: the first picture already part of the way
+T.catches("r.n == 0 and not r.turn", "false")
+-- the paper at the page's foot drawn over the leaving list
+T.catches("\ts:SetFrameLevel(over)\n", "")
+-- Back and its tick box gone while the page moves
+T.catches("listHead:GetFrameLevel() + 1", "listHead:GetFrameLevel()")
+-- One glide dark halfway: each of the slate's pictures fades alone
+T.catches("max(0, p) ^ (1 / depth)", "p")
 
 T.test("slide: never two texts to read at once, on whole pixels, never backwards", function()
 	local ns = open()
-	local F, PX = ns.F, ns.XPPixel()
+	local F, PX = ns.F, ns.Pixel()
 	for _, dir in ipairs({ "open", "back" }) do
 		if dir == "open" then
 			otherRow(ns):Click()
@@ -280,12 +299,18 @@ T.test("a search and a glide: the field goes with the header's controls; after B
 	WOW.Advance(0.4)
 	backAndSearch("one opened from a search, then Back")
 end)
+-- the slide moves the search's words, not their field: left on its glass
+T.catches("at(F.searchWell, h, X", "at(F.search, h, X")
+-- the search's field left behind as the header's controls slide
+T.catches("\t\tat(F.searchWell, h, X[1] + x)\n", "")
 
 T.test("a glide with the chain open: its panel slides out with the page, and goes with it", function()
 	local ns = open({ swapMotion = "slide", autoChain = true })
-	local F, L, PX = ns.F, ns.Layout, ns.XPPixel()
+	local F, L, PX = ns.F, ns.Layout, ns.Pixel()
 	ns.PickQuest(6184)
 	T.ok(ns.DrawerIsOpen(), "fixture: a chain")
+	T.ok(not F.drawer:IsShown(), "drawn in the next frame, the page alone in the click's")
+	WOW.NextFrame()
 	T.near(F.drawer:GetAlpha(), 0, TOL, "not at once")
 	T.near(at(ns, F.drawer, L.wing.x), 30, PX, "30 units in behind the quest's side")
 	local clip = F.drawer:GetParent()
@@ -323,6 +348,32 @@ T.test("a glide with the chain open: its panel slides out with the page, and goe
 	ns.SwapBack()
 	T.eq(ns.F.drawer:IsShown(), false, "and gone at once")
 end)
+-- the chain's panel gone at once on Back
+T.catches("P.open or not ns.SwapTakesChain()", "true")
+
+T.test("the page scrolled while it slides away: its text stays with the slide", function()
+	local ns = open({ swapMotion = "slide" })
+	WOW.quests[6184].desc = ("A long paragraph.\n\n"):rep(30) -- a page that scrolls
+	ns.PickQuest(6184)
+	WOW.Advance(0.5)
+	ns.SwapBack()
+	WOW.Advance(0.02)
+	WOW.Advance(0.02)
+	WOW.RunScript(ns.F.page, "OnMouseWheel", -1)
+	local x, off = pageX(ns), ns.S.pageOff
+	T.ok(x > 0, "on its way out")
+	for i = 1, 5 do
+		WOW.Advance(0.01)
+		T.ok(pageX(ns) > x and ns.S.pageOff > off, "frame " .. i .. ": both go on")
+		x, off = pageX(ns), ns.S.pageOff
+	end
+	ns.RenderPage() -- drawn meanwhile: an objective of it counted
+	T.near(pageX(ns), x, TOL, "a draw leaves it there too")
+	WOW.Advance(0.5)
+	settled(ns, "list", "back")
+end)
+-- a page scrolled on its way out stands at its place again
+T.catches('area, "TOPLEFT", U(content.over or 0), U(', 'area, "TOPLEFT", 0, U(')
 
 T.test("fade: the same way through, nothing slides, nothing re-anchored", function()
 	local ns = open({ swapMotion = "fade" })
@@ -409,6 +460,8 @@ T.test("a second click turns the motion from where it stands: a glide's with its
 	WOW.Advance(0.1)
 	settled(ns, "list", "turned late and done")
 end)
+-- a second click stops the motion dead before it turns
+T.catches("local v = turn and now.v", "local v = turn and 0")
 
 T.test("a chain already open beside the list (its row menu) stays as it is when a quest opens, and goes with the page", function()
 	local ns = open({ swapMotion = "slide" })
@@ -433,6 +486,8 @@ T.test("a chain already open beside the list (its row menu) stays as it is when 
 	WOW.Advance(0.4)
 	settled(ns, "list", "back")
 end)
+-- a chain open beside the list hidden and slid in again
+T.catches("comes or ns.SwapTakesChain() or not (F.drawer and F.drawer:IsShown())", "true")
 
 T.test("your zone held at the list's top: its rows go with the list's, its card fades in place, before the slate", function()
 	WOW.place = { sub = "The Shaper's Terrace", real = "Un'Goro Crater" }
@@ -489,7 +544,7 @@ T.test("unseen: no motion as the window opens straight to a page; a hide mid-mot
 		WOW.Advance(0.2)
 		ns.PickQuest(6184)
 		WOW.Advance(0.03)
-		ns.SetSwapMotion("instant")
+		ns.KeepSettings({ swapMotion = "instant" })
 		settled(ns, "page", how .. ": another pick in the settings snaps it too")
 	end
 end)
@@ -525,7 +580,7 @@ T.test("the press: a row's title 1 unit in and its tint squeezed, given back off
 	T.near(x3, x0, TOL)
 	-- the right button on the page: squeezed with Back pressed; let go off the page: given back
 	WOW.RunScript(F.page, "OnMouseDown", "RightButton")
-	T.ok(F.page.squeeze.hold:IsPlaying() and F.swapBack.pressed, "page squeezed, Back pressed")
+	T.ok(F.page.squeeze.hold:IsPlaying() and F.swapBack.down, "page squeezed, Back pressed")
 	-- never a clip frame (a Scale on one hides the icons inside it, in game)
 	T.ok(not F.pageArea.squeeze and not (F.rwPin and F.rwPin.clip.squeeze), "the clips keep still")
 	-- pushed: the text area (and the pinned block) a unit right and down, the wash over the page
@@ -543,7 +598,7 @@ T.test("the press: a row's title 1 unit in and its tint squeezed, given back off
 	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y + F.pageBar, TOL)
 	T.ok(not F.pagePress:IsShown(), "the wash gone")
 	T.ok(not F.rwPin or (F.rwPin.sink or 0) == 0)
-	T.ok(not F.page.squeeze.hold:IsPlaying() and not F.swapBack.pressed, "given back")
+	T.ok(not F.page.squeeze.hold:IsPlaying() and not F.swapBack.down, "given back")
 	T.eq(ns.SwapView(), "page")
 	-- held past the press, let go over it: Back at once, the page leaving pressed in
 	local M = ns.Layout.mm.swapMotion
@@ -581,7 +636,7 @@ T.test("the press: a row's title 1 unit in and its tint squeezed, given back off
 	settled(ns, "list", "back after a quick click")
 	T.ok(not F.pagePress:IsShown() and (not F.rwPin or (F.rwPin.sink or 0) == 0), "all up once it has gone")
 	-- with the motion off, no press
-	ns.SetSwapMotion("instant")
+	ns.KeepSettings({ swapMotion = "instant" })
 	WOW.mouseOver[row] = true
 	WOW.RunScript(row, "OnMouseDown", "LeftButton")
 	local _, _, _, x4 = row.level:GetPoint(1)
@@ -618,14 +673,14 @@ T.test("the sound: the book opens and closes with the motion; the setting turns 
 		played[#played + 1] = id
 	end
 	local ns = open()
-	T.eq(ns.SoundFocus(), true, "on by default, the clicks' switch")
+	T.eq(ns.Setting("soundFocus"), true, "on by default, the clicks' switch")
 	played = {} -- the window's own open sound
 	otherRow(ns):Click()
 	WOW.Advance(0.4)
 	ns.SwapBack()
 	WOW.Advance(0.4)
 	T.eq(table.concat(played, " "), "829 830", "open, then back")
-	ns.SetSoundFocus(false)
+	ns.KeepSettings({ soundFocus = false })
 	otherRow(ns):Click()
 	WOW.Advance(0.4)
 	ns.SwapBack()
@@ -654,7 +709,7 @@ T.test("the press: a redraw keeps it as it is; the window hiding mid-press drops
 	T.near(x2, x0, TOL, "hidden: the title back")
 	T.near(y2, y0, TOL)
 	T.ok(not row.hover.squeeze.hold:IsPlaying(), "hidden: the squeeze let go")
-	T.eq(row.titleAt, nil, "nothing kept")
+	T.ok(not row.sunk, "nothing kept")
 	WOW.mouseOver[row] = nil
 	ns.Show()
 	WOW.RunTimers()
@@ -670,9 +725,9 @@ T.test("the press from a child of the page (the chain header): shown; the child 
 	WOW.Advance(0.4)
 	local link = F.chainBar
 	WOW.RunScript(link, "OnMouseDown", "RightButton")
-	T.ok(F.pagePress:IsShown() and F.swapBack.pressed, "pressed from the line")
+	T.ok(F.pagePress:IsShown() and F.swapBack.down, "pressed from the line")
 	link:Hide() -- a page redraw hides it before the release: no OnMouseUp comes
-	T.ok(not F.pagePress:IsShown() and not F.swapBack.pressed, "given back, not stuck down")
+	T.ok(not F.pagePress:IsShown() and not F.swapBack.down, "given back, not stuck down")
 	T.near(F.pageArea.placeMemo.y, ns.Layout.ps.y + F.pageBar, TOL, "the text up again")
 	T.eq(ns.SwapView(), "page")
 	link:Show()
@@ -716,6 +771,8 @@ T.test("the page's squeeze leaves the chain header alone (its map's pieces came 
 	ns.frame:Show()
 	T.eq(F.chainBar:IsVisible(), F.page:IsVisible(), "the window shown again")
 end)
+-- the chain header squeezed with the page: stripes in its map
+T.catches('", nil, holder(pane)', '", nil, pane')
 
 T.test("the press and the party pill: let go where it began, the click follows; anywhere else, given back", function()
 	local ns = open()
@@ -753,3 +810,5 @@ T.test("the press and the party pill: let go where it began, the click follows; 
 	WOW.Advance(0.4)
 	ns.Party.fake = nil
 end)
+-- a press begun on the party pill kept when let go on the row
+T.catches("\t\tthere = onPill(row)\n", "\t\tthere = row:IsMouseOver()\n")

@@ -1,4 +1,4 @@
--- mapchoice: the map-icons question (App/MapChoice.lua, Settings/MapChoice.lua, UI/Frame/MapAsk.lua, MapAskArt.lua,
+-- mapchoice: the map-icons question (App/MapChoice.lua, Settings/MapChoice.lua, UI/Map/MapAsk.lua, MapAskArt.lua,
 -- Settings > Map; the user's plan, 17 Dec 2026, docs/decisions/app.md). Who is asked: the first
 -- player with Questie, at the first open (two cards, Questie only recommended); Not now asks again at the next open;
 -- not a player saved before the question (schema 1), not without Questie (asked once Questie is there). What a pick
@@ -117,6 +117,8 @@ T.test("a first player with Questie: asked at the first open; two cards, Questie
 	T.eq(Questie.db.profile.enableMapIcons, false, "Questie's switch untouched")
 	T.eq(ns.MapChoice(), nil)
 end)
+-- the question a child of the window (never drawn over the docked map)
+T.catches('ask = CreateFrame("Frame", nil, UIParent', 'ask = CreateFrame("Frame", nil, ns.frame')
 
 T.test("Not now: nothing changes; asked again at the next open, not twice in one", function()
 	local ns = load(nil, nil)
@@ -143,6 +145,8 @@ T.test("a player saved before the question (schema 1): never asked, nothing chan
 	T.eq(ns.MapChoice(), nil, "no pick")
 	T.eq(ns.MapIcons.Shown(), "questie", "Settings lights what the map shows")
 end)
+-- a player saved before the question is asked
+T.catches("if db.schema == 1 then", "if false then")
 
 T.test("no Questie: no question; Questie installed later: asked at the next open", function()
 	local ns = load(nil, nil, { noQuestie = true })
@@ -226,6 +230,8 @@ T.test("the write waits for combat's end and the world map to shut; then once", 
 	T.eq(#writes, 1, "and no more")
 	rawset(_G, "WorldMapFrame", nil)
 end)
+-- Quest Objectives written while the world map shows (its pins refresh tainted)
+T.catches('or (mapShown() and GetCVar("questPOI") ~= want) ', "")
 
 ----------------------------------------
 -- A pick with the map docked: seen at once
@@ -269,6 +275,7 @@ T.test("a pick with the map docked: put away, Quest Objectives written while it'
 		local ns = load(nil, nil, { map = true, icons = false, poi = "1" })
 		local ask = openDocked(ns)
 		T.ok(asking(ns), "fixture: the question")
+		WOW.mapArt[1429] = { layer = { layerWidth = 1002, layerHeight = 668, minScale = 1, maxScale = 1 } }
 		wmap.setMap(1429) -- the user went to another map
 		WOW.playerMap = 1453 -- this client's OnShow sets the player's map after the requested one (harness.lua)
 		local n = watchMap()
@@ -277,8 +284,8 @@ T.test("a pick with the map docked: put away, Quest Objectives written while it'
 		T.same(poiWrites(), { "questPOI=0" }, "written at once, with the map shut (its quest providers don't hear it)")
 		T.eq(n.hide, 1, "put away once")
 		T.ok(ns.frame:IsShown(), "the window stays open")
-		T.eq(#wmap.opens, opens + 1, "opened again the game's way, once")
-		T.eq(wmap.opens[#wmap.opens].ui, 1429, "at the map it showed")
+		T.eq(#wmap.opens, opens + 2, "opened again the game's way, then the map it showed")
+		T.eq(wmap.opens[#wmap.opens].ui, 1429)
 		wmap.deliver()
 		wmap.deliver()
 		T.eq(n.show, 1, "shown again once: one refresh")
@@ -290,6 +297,12 @@ T.test("a pick with the map docked: put away, Quest Objectives written while it'
 		WOW.Advance(2)
 		T.eq(#poiWrites(), 1, "and no more")
 	end)
+-- a pick with the map docked waits for the window to shut (Blizzard's icons stay)
+T.catches("\tif explicit then\n\t\tnow()\n\tend\n", "")
+-- the docked map's pick written before the map is put away (its providers hear it)
+T.catches("local view = { ui = w:GetMapID() }\n", "local view = { ui = w:GetMapID() }\n\tfn()\n")
+-- the map docked back at the player's map, not the one it showed
+T.catches("D.Open(view) -- shut", "D.Open({}) -- shut")
 
 T.test("a pick that leaves Quest Objectives as they are: the docked map stays put (no flicker), applied here", function()
 	local ns = load({ mapChoice = "bz", mapChoiceN = 1 }, { selected = 6184, poiN = 1, poiSet = "1" },
@@ -305,6 +318,8 @@ T.test("a pick that leaves Quest Objectives as they are: the docked map stays pu
 	T.eq(Questie.db.profile.enableMapIcons, true, "Questie's icons on")
 	T.ok(ns.MapDock.Docked(), "still docked")
 end)
+-- a pick that changes no Quest Objectives waits for the map to shut
+T.catches('(mapShown() and GetCVar("questPOI") ~= want', "mapShown(")
 
 T.test("a pick in combat with the map docked: not put away; written once combat is over and the map shut", function()
 	local ns = load(nil, nil, { map = true, poi = "1" })
@@ -387,6 +402,8 @@ T.test("a character whose player changed Quest Objectives: never written; Settin
 		T.eq(ns.db.mapChoiceN, 3)
 		T.eq(lit(r), "Questie")
 	end)
+-- a character whose player set Quest Objectives is written again
+T.catches("cdb.poiOwn or cdb.poiN", "cdb.poiN")
 
 T.test("Both: Questie's icons and Quest Objectives on", function()
 	local ns = load({ mapChoice = "questie", mapChoiceN = 1 }, { selected = 6184, poiN = 1, poiSet = "0" },
@@ -408,6 +425,8 @@ T.test("a character without Questie: the account's pick waits (not applied, not 
 		ns = load(db, ns.cdb, { poi = "1" })
 		T.same(writes, { "questPOI=0" }, "Questie loaded: applied")
 	end)
+-- the account's pick applied on a character without Questie
+T.catches("or not ns.Questie.Loaded() ", "")
 
 T.test("login: the character's CVars read once both PLAYER_LOGIN and VARIABLES_LOADED have come, in either order",
 	function()
@@ -458,6 +477,7 @@ T.test("the cards: baked shots of one explored spot (whatever the map, Quest Obj
 	local ns = load(nil, nil, { poi = "0", icons = false }) -- the user's case: the game's pins hidden
 	ns.Show()
 	ns.ShowMapAsk()
+	WOW.Advance(0.1)
 	for _, kind in ipairs({ "questie", "bz" }) do
 		local c = cardOf(ns.F.mapAsk, kind)
 		T.eq(c.pic:GetTexture(), ns.MEDIA .. ns.MapAskArt.FILE[kind], kind .. ": its baked shot, all of it")
@@ -465,6 +485,8 @@ T.test("the cards: baked shots of one explored spot (whatever the map, Quest Obj
 		T.ok(c.rings.at and c.rings.n > 0 and c.ringF:IsShown(), "its ring closes in")
 	end
 end)
+-- the question's cards show no ring
+T.catches("\tcard.rings:Play(f.at)\n", "")
 
 T.test("a card's ring is the docked map's: round Questie's icons, or on the game's pin; it rests a moment, then goes", function()
 	local ns = load(nil, nil)
@@ -490,6 +512,7 @@ T.test("a card's ring is the docked map's: round Questie's icons, or on the game
 	T.near(list[1].y, y, 1e-6)
 	T.eq(list[1].r, R.pin)
 	local c = cardOf(ask, "bz")
+	WOW.Advance(0.1)
 	local B = c.rings.G.B
 	T.near(B.x1, ns.U(L.card.w), 0.01, "cut to the card")
 	T.ok(c.rings.G.i0 * c.rings.G.cell >= -c.rings.G.cell)
@@ -501,11 +524,15 @@ T.test("a card's ring is the docked map's: round Questie's icons, or on the game
 	WOW.Advance(1.1)
 	T.ok(c.ringF:GetAlpha() > 0.2 and c.ringF:GetAlpha() < 0.8, "going")
 	WOW.Advance(0.5)
-	T.eq(c.ringF:IsShown(), false, "gone, its driver too")
-	T.eq(c.ringF:GetScript("OnUpdate"), nil)
+	T.eq(c.ringF:IsShown(), false, "gone")
+	T.eq(c.ringing.on, false, "and at rest")
 	ns.ShowMapAsk()
 	T.ok(cardOf(ask, "bz").rings.at, "asked again: again")
 end)
+-- the Questie card ringed on the game's pin, not round its icons
+T.catches('if kind == "questie"', "if false")
+-- a card's ring runs on after it is gone
+T.catches("if now - f.at < R.stay then", "if true then")
 
 T.test("the shots are in the add-on at the size the layout says (1.8 px a unit)", function()
 	local ns = load(nil, nil)

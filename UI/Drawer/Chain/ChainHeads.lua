@@ -99,17 +99,18 @@ end
 -- The thin line over heading b; first: none, the strip's own is there.
 local function drawRule(b, first)
 	local N, w = L.chainPlace.line, b.w
-	local key = table.concat({ w, L.k, looks, tostring(b.kind), tostring(first) }, "|")
+	local key = table.concat({ w, ns.Pixel(), looks, tostring(b.kind), tostring(first) }, "|")
 	if b.ruleKey == key then
 		return
 	end
-	b.ruleKey = key
+	b.ruleKey = nil
 	A.Begin(b.rule)
 	if not first then
 		A.Line(b.rule, 3, 0, N.h, b.kind and L.headPlace.line[b.kind] or C.chainLine, { { 0, N.over * N.from }, { N.full * w, N.over },
 			{ w, N.over } })
 	end
 	A.Done(b.rule)
+	b.ruleKey = key
 end
 
 -- What is behind heading b (its place, state, width, how far down the next place is: K.FillHead), laid again when any of it
@@ -117,11 +118,12 @@ end
 local function draw(b, passing)
 	local P, s, w, pt = L.chainPlace, b.sheet, b.w, b.part
 	local p, kind = b.pic, b.kind
-	local key = table.concat({ pt.name, b.state, w, b.tall, L.k, looks, A.seen, tostring(p), tostring(kind) }, "|")
+	local own = b.state == "cur" and not ns.Setting("zoneHigh") -- your zone's name as any other's
+	local key = table.concat({ pt.name, b.state, w, b.tall, L.k, looks, A.seen, tostring(p), tostring(kind), tostring(own) }, "|")
 	if b.key == key then
 		return
 	end
-	b.key, b.laid = key, nil
+	b.key, b.laid = nil, nil
 	A.Begin(s)
 	if p and b.CreateMaskTexture then
 		local high = (p.pic and kindPart or mapPart)(s, p, w, b.tall, b.state, P.strong[b.state], passing)
@@ -134,8 +136,9 @@ local function draw(b, passing)
 	A.Done(s)
 	A.Light(s, 1)
 	mark(b, kind, w, P.mid, b.state)
-	local c = b.state == "cur" and not ns.ZoneHigh() and C.zone or C.placeName[b.state]
+	local c = own and C.zone or C.placeName[b.state]
 	b.name:SetTextColor(c[1], c[2], c[3])
+	b.key = key
 end
 
 -- The shade over heading b's picture, behind its name and its steps' words, the longest of which ends at `far`: the words stay
@@ -147,7 +150,7 @@ function K.ShadeHead(b, far)
 	if b.shadeKey == key then
 		return
 	end
-	b.shadeKey = key
+	b.shadeKey = nil
 	A.Begin(s)
 	if b.laid and b.laid.pic then
 		A.Shade(s, -1, b.w, b.tall, Q.kind, Q.kind.from, Q.kind.to)
@@ -156,6 +159,7 @@ function K.ShadeHead(b, far)
 		A.Shade(s, -1, b.w, b.tall, Q, to - Q.over, to)
 	end
 	A.Done(s)
+	b.shadeKey = key
 end
 
 ----------------------------------------
@@ -180,13 +184,14 @@ function K.FillPlainHead(b, parent, y, name, more)
 	b.name:SetPoint("LEFT", b, "TOPLEFT", U(L.chainGains.x), -U(P.h / 2 + L.head.ink * P.plain))
 	b.more:SetText(more or "")
 	b.more:SetPoint("RIGHT", b, "TOPLEFT", U(w - P.more.r), -U(P.h / 2 + L.head.ink * P.more.font))
-	local key = table.concat({ w, L.k, looks }, "|")
+	local key = table.concat({ w, ns.Pixel(), looks }, "|")
 	if b.key ~= key then
-		b.key = key
+		b.key = nil
 		A.Begin(b.sheet)
 		A.Across(b.sheet, { sub = -8, h = P.h, rgb = BLACK, still = true, strong = P.base, stops = { { 0, 1 }, { w, 1 } } })
 		lines(b.sheet, w, P.h)
 		A.Done(b.sheet)
+		b.key = key
 	end
 end
 

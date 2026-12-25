@@ -44,9 +44,10 @@ M5's Codex round 2 findings 4 and 5, which "(above)" refers to (BUILD-NOTES, "M5
 
 ## Scrolling and the first open (13 Dec 2026; the user, via the top session)
 - The chain pane drew a beat after the window on the first open; not seen after a /reload (13 to 14 ms, the pane in
-  the same frame). The user: "Preload it anyway". `ns.Prewarm` draws the closed window once after login, when
-  Questie is ready (or after 60 s without it): the model, the chain and the zone's map art (checked in game: the
-  tiles report loaded while the window is closed).
+  the same frame). The user: "Preload it anyway" (24 Dec: open, `docs/rework.md`). `ns.Prewarm` (`App/Ahead.lua`) gets the closed window ready once after
+  login, when Questie is ready (or after 60 s without it), a part a frame, then keeps its pictures and the zone's map art in use.
+  Compared in the game 25 Dec, the best kept: none, the first open 31 ms and pictures late for 4 to 13 frames; without the pictures 15 ms and still
+  late; with them 16 ms and all there in the first frame.
 
 ## Quest requests from trackers open this window (13 Dec 2026; the user, via the top session)
 (Widened and partly replaced on 15 Dec 2026: "All roads lead here", next section.)
@@ -82,7 +83,7 @@ Superseded parts: `docs/history/decisions-archive.md`, Quest requests from track
   window open shuts both), select + `OpenWorldMap` (Questie). A choke point catches the rest: OnShow on the panel, the
   map and the popup, checked on the next OnUpdate against what really shows (M or the shrink / side-panel buttons with
   the game's "quest log open" setting, `OpenQuestLog` from anyone).
-- The dock (`UI/Frame/MapDockPanel.lua`) takes the map whatever the panel's state and parks the panel: the same size,
+- The dock (`UI/Map/MapDockPanel.lua`) takes the map whatever the panel's state and parks the panel: the same size,
   anchored off the screen; put back where the game had it once the map is hidden or the game shuts it. The canvas
   still fills the slot (the map's right gap is measured). A new allowed call on a Blizzard frame: moving
   `QuestMapFrame` (no Show / Hide, no scripts). No more "away" note.
@@ -111,7 +112,7 @@ window covered our frame while the map, its pins, the chain button, the breadcru
 
 ## Map icons: the first-open question (17 Dec 2026; the user, via the top session)
 Prototype: https://claude.ai/artifact/WaxmMeLCue3u3ndtURenkn (the user found a silent first-load pick confusing and
-asked for a question over the map). Built: `App/MapChoice.lua`, `Settings/MapChoice.lua`, `UI/Frame/MapAsk*.lua`,
+asked for a question over the map). Built: `App/MapChoice.lua`, `Settings/MapChoice.lua`, `UI/Map/MapAsk*.lua`,
 suite mapchoice.
 - Asked at the first log open with Questie: "Questie only" (Recommended) or "Blizzard only", each card a baked shot
   (Un'Goro, Marshal's Refuge; 17 Dec: live crops showed fog, and no game pins with Objectives off) with the map's
@@ -125,7 +126,7 @@ suite mapchoice.
   applies there. A character without Questie waits until it has it.
 - Players saved before the question (schema 1, the user too): never asked, nothing changes; Choose again is there.
 - CQL writes `questPOI` (the user overrode the "point at the map's filter" recommendation): only out of combat, only
-  with the world map shut (shown, its quest providers hear `CVAR_UPDATE` in our call: pins tainted, quirks.md), once
+  with the world map shut (shown, its quest providers hear `CVAR_UPDATE` in our call: pins tainted, quirks/map.md), once
   per pick per character. Docked: shut, written, redocked at once (`D.Cycle`, 17 Dec); else 0.5 s checks.
 
 ## No toast: chat (23 Dec 2026)

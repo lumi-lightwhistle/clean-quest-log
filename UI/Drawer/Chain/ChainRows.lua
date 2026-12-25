@@ -1,6 +1,6 @@
 -- Clean Quest Log: the chain's rows (round 49, the approved pictures, 23 Dec 2026, docs/decisions/chain-panel.md): a step's
 -- "[60] Name", edge to edge, yours in the gold of its piece of the line with what to do under it, from the level on (round 73),
--- on one line, cut short (round 59: the page has it whole); the step on the page (S.pick) is lit between two thin lines; a row under the pointer
+-- on one line, cut short (round 59: the page has it whole); the step on the page (S.panel.pick) is lit between two thin lines; a row under the pointer
 -- lights up. A click shows the step on the page (ns.PickStep). Settings: which rows have the second line and what it says, the
 -- XP number. The bars beside them: ChainBar.lua.
 local _, ns = ...
@@ -103,19 +103,19 @@ end
 ----------------------------------------
 -- The second line
 ----------------------------------------
--- True when row r has the second line (a setting, ns.ChainRows).
+-- True when row r has the second line (the setting chainRows).
 local function twoLines(r, picked)
-	local m = ns.ChainRows()
+	local m = ns.Setting("chainRows")
 	return r.state == "current" or picked or m == "all" or (m == "open" and r.state ~= "done")
 end
 
--- Row r's second line: what to do or where (ns.ChainLine); your step ready to turn in: that.
+-- Row r's second line: what to do or where (chainLine); your step ready to turn in: that.
 local function subText(r)
 	local q = r.state == "current" and ns.M and ns.M.byId[r.id]
 	if q and q.ready then
 		return "Ready to turn in", true
 	end
-	return Logic.StepLine(r, ns.ChainLine())
+	return Logic.StepLine(r, ns.Setting("chainLine"))
 end
 
 -- Row r's height, and whether it has the second line.

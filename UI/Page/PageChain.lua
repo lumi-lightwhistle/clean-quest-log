@@ -71,7 +71,7 @@ function K.BuildBar(pane)
 		else
 			ns.ShowChain()
 		end
-		if self.band.over then
+		if self.over then
 			tip(self)
 		end
 	end)
@@ -122,11 +122,11 @@ end
 -- All a whole number of screen pixels, so every step and gap is as long as the next.
 -- Returns where it starts.
 local function drawBar(b, n, cur, shown)
-	local G, px = B.bar, ns.XPPixel()
-	local gap = px * math.max(1, math.floor((n > G.many and G.tight or G.gap) / px + 0.5))
+	local G, px = B.bar, ns.Pixel()
+	local gap = ns.Thick(n > G.many and G.tight or G.gap)
 	local one = math.min(G.step, (B.most - G.edge - gap * (n - 1)) / (n - 1 + G.mine))
 	one = px * math.max(1, math.floor(one / px + 0.01))
-	local mine = px * math.floor(one * G.mine / px + 0.5)
+	local mine = ns.Whole(one * G.mine)
 	local x1 = L.page.w - B.r - G.edge / 2
 	local x0 = x1 - (n - 1) * (one + gap) - mine
 	ns.PlaceGroove(b.bar, x0, x1, G.y)
@@ -153,18 +153,19 @@ local function draw(b, chain)
 	local shown = r and r.step <= chain.total and r.step or nil -- a step outside the count (a loop's): none
 	local at, open = shown or chain.current, ns.MapChainOpen()
 	ns.Place(b, F.page, 0, 0, W, B.h)
-	local key = table.concat({ tostring(chain), chain.current, chain.total, tostring(shown), tostring(open), W, L.k,
-		ns.ChainArt.seen, tostring(b:GetLeft()), tostring(b:GetTop()) }, "|")
+	local key = table.concat({ tostring(chain), chain.current, chain.total, tostring(shown), tostring(open), W, ns.Pixel(),
+		ns.ChainArt.seen }, "|")
 	b.open, b.sel = open, not ns.ExampleChain() and S.sel or nil -- (the settings' example: nothing to link)
 	if b.key == key then
 		return
 	end
-	b.key = key
+	b.key = nil
 	b.word:SetPoint("LEFT", b, "TOPLEFT", U(B.word.x), -U(L.chainBand.mid + L.head.ink * B.word.font))
 	b.word:SetText(("Step %d of %d"):format(at, chain.total))
 	local words = math.min(drawNext(b, chain, at), drawBar(b, chain.total, chain.current, shown))
 	local place = ns.ChainPlace(ns.ChainPart(chain, r or at))
 	ns.DrawChainBand(b.band, W, B.ground, open and B.open or 1, place, words)
+	b.key = key
 end
 
 -- The header for the selected quest and the room it takes at the page's top (F.pageBar, units; 0: none).
@@ -178,17 +179,16 @@ function K.PlaceBar()
 	b:SetShown(chain ~= nil)
 end
 
--- The page after a drawer render (ns.SyncDrawer): the chain shown or hidden, a step picked or let go anywhere: another
--- step (or your quest again) drawn on it; else the header alone.
-function ns.SyncChainPage()
-	if not F.pageContent then
-		return
-	end
+-- The page shows another step of the chain than the one picked, or one let go: it is drawn with the chain (Core/Draw.lua).
+function ns.PageBehind()
+	ns.SettlePick()
 	local r = ns.StepOnPage()
-	if (r and r.id) ~= F.pageStep then
-		ns.RenderPage(true, "step")
-		ns.RenderButtons()
-	elseif (F.pageBar or 0) > 0 then
+	return F.pageContent ~= nil and (r and r.id) ~= F.pageStep
+end
+
+-- The header after a drawer render (ns.SyncDrawer): the chain shown or hidden.
+function ns.SyncChainPage()
+	if (F.pageBar or 0) > 0 then
 		K.PlaceBar()
 	end
 end

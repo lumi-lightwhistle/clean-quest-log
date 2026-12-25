@@ -1,254 +1,307 @@
 {
  "Login: load files + build every frame": {
-  "widget": 7806,
-  "api": 174,
+  "widget": 7317,
+  "api": 169,
   "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Warm-up after login (pre-draws the closed window)": {
-  "widget": 4433,
-  "api": 545,
-  "raised": "24 Dec 2026: round 77: a chain's quests are asked for what they pay, once each"
+  "widget": 2213,
+  "api": 453,
+  "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
  },
  "Idle 1 s, window closed": {
   "widget": 0,
-  "api": 0
+  "api": 0,
+  "unseen": 0
  },
  "QUEST_LOG_UPDATE, window closed": {
   "widget": 1,
-  "api": 0
+  "api": 0,
+  "unseen": 0
  },
  "PLAYER_XP_UPDATE, window closed": {
   "widget": 1,
-  "api": 0
+  "api": 0,
+  "unseen": 0
  },
  "GET_ITEM_INFO_RECEIVED, window closed": {
   "widget": 0,
-  "api": 0
+  "api": 0,
+  "unseen": 0
  },
  "BAG_UPDATE_DELAYED, window closed": {
   "widget": 0,
-  "api": 0
+  "api": 0,
+  "unseen": 0
  },
  "Open the window (L), first time": {
-  "widget": 912,
-  "api": 304,
-  "raised": "21 Dec 2026: round 42 (21 Dec 2026): the chain line's raised plate fades as its pocket presses in, and the turn-in is laid word by word in the objective"
+  "widget": 588,
+  "api": 313,
+  "unseen": 32,
+  "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
  },
  "Idle 1 s, window open (ticker, watchdog, OnUpdates)": {
-  "widget": 59,
-  "api": 6
+  "widget": 60,
+  "api": 71,
+  "unseen": 0,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Idle 1 s, window open (again)": {
-  "widget": 59,
-  "api": 6
+  "widget": 60,
+  "api": 65,
+  "unseen": 0,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "One frame, window open and idle (OnUpdate pass)": {
   "widget": 1,
-  "api": 0
+  "api": 0,
+  "unseen": 0
  },
  "Close the window": {
-  "widget": 15,
-  "api": 2,
-  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
+  "widget": 17,
+  "api": 1,
+  "unseen": 3,
+  "raised": "24 Dec 2026: three cheap looks at what is really shown, so that Alt+Z no longer counts as shut (docs/agents/quirks/drawing.md)"
  },
  "Open the window again": {
-  "widget": 636,
-  "api": 24,
+  "widget": 408,
+  "api": 13,
+  "unseen": 33,
   "raised": "17 Dec 2026: Under the list removed: the list is the whole panel, as In its place always was (HEAD with mapSel swap gives the same counts)"
  },
  "Select another quest (click its row)": {
-  "widget": 1205,
-  "api": 136,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "widget": 1223,
+  "api": 47,
+  "unseen": 11,
+  "raised": "24 Dec 2026: the list has 27 pooled rows, not 28 (the boxes from the sizes in use, stage 3): its rows make their quest parts at other moments, 51 fewer in all"
  },
  "Select back (chain quest, drawer content)": {
-  "widget": 872,
-  "api": 52,
-  "raised": "23 Dec 2026: round 61 (docs/decisions/page-head.md): another page asks the game for its zone's map, once, for the slice behind its title"
+  "widget": 744,
+  "api": 29,
+  "unseen": 7,
+  "raised": "24 Dec 2026: the list has 27 pooled rows, not 28 (the boxes from the sizes in use, stage 3): its rows make their quest parts at other moments, 51 fewer in all"
  },
  "QUEST_LOG_UPDATE, window open (+ the 0.5 s second rebuild)": {
-  "widget": 34,
-  "api": 700
+  "widget": 35,
+  "api": 632,
+  "unseen": 0,
+  "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
  },
  "10 x QUEST_LOG_UPDATE in one frame, window open (+0.55 s)": {
   "widget": 47,
-  "api": 538
+  "api": 646,
+  "unseen": 0,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Idle 0.55 s, window open (baseline for the two above)": {
   "widget": 31,
-  "api": 0
+  "api": 28,
+  "unseen": 0,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "PLAYER_XP_UPDATE, window open": {
   "widget": 3,
-  "api": 5
+  "api": 5,
+  "unseen": 0
  },
  "UNIT_QUEST_LOG_CHANGED player, window open": {
   "widget": 3,
-  "api": 270
+  "api": 299,
+  "unseen": 0,
+  "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
  },
  "GET_ITEM_INFO_RECEIVED, window open": {
-  "widget": 192,
-  "api": 9,
+  "widget": 1,
+  "api": 1,
+  "unseen": 0,
   "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
  },
  "QUEST_WATCH_LIST_CHANGED, window open": {
-  "widget": 8,
-  "api": 273,
-  "raised": "22 Dec 2026: round 44 part 2: the page's chain header, the panel's places, rail, two views and a chain step's page, drawn once each (its own redraw sites checked)"
+  "widget": 3,
+  "api": 298,
+  "unseen": 0,
+  "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
  },
  "Wheel one notch on the list (+0.25 s glide)": {
-  "widget": 195,
-  "api": 7,
-  "raised": "23 Dec 2026: ready quests at the bottom by default (docs/decisions/settings.md): this one spot of the list brings another row into view; over 28 notches the same (3715 widget calls against 3716)"
+  "widget": 296,
+  "api": 24,
+  "unseen": 0,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Wheel one notch on the page (+0.25 s glide)": {
-  "widget": 24,
-  "api": 0
+  "widget": 25,
+  "api": 17,
+  "unseen": 6,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Search: type 'the' (3 keystrokes)": {
-  "widget": 2032,
-  "api": 32,
+  "widget": 1886,
+  "api": 24,
+  "unseen": 61,
   "raised": "23 Dec 2026: a dungeon's heading draws its painting; the stub's log had no heading with art before (round 46)"
  },
  "Search: clear": {
-  "widget": 572,
+  "widget": 536,
   "api": 5,
+  "unseen": 5,
   "raised": "24 Dec 2026: 24 Dec 2026: the user's own settings the defaults: with zones first other quests of the made-up log are in view as the search clears; typing it is 189 calls less, all actions together 3% less"
  },
  "Pick a chain step (row 4) + 1 s glide/fade": {
-  "widget": 1371,
-  "api": 51,
-  "raised": "24 Dec 2026: round 72 (docs/decisions/swap-motion.md): the page opens with One glide: the header's row and the chain's panel move with it, the panel put in a frame that cuts it, once"
+  "widget": 1342,
+  "api": 95,
+  "unseen": 38,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Chain: shut it (the page's line, the menu)": {
-  "widget": 363,
-  "api": 25,
-  "raised": "23 Dec 2026: round 61 (docs/decisions/page-head.md): another page asks the game for its zone's map, once, for the slice behind its title"
+  "widget": 321,
+  "api": 60,
+  "unseen": 6,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Chain: open it (the page's line, the menu)": {
-  "widget": 492,
-  "api": 20,
-  "raised": "23 Dec 2026: the quest chain's new look (round 49, docs/decisions/chain-panel.md): the header's picture and bar, the panel's two halves and place headings are drawn in pieces"
- },
- "Hover the XP bar 1 s": {
-  "widget": 0,
-  "api": 0
+  "widget": 485,
+  "api": 43,
+  "unseen": 1,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 574,
-  "api": 20,
+  "widget": 489,
+  "api": 10,
+  "unseen": 4,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Relayout 10 times (10 frames)": {
-  "widget": 5740,
-  "api": 200,
+  "widget": 4890,
+  "api": 100,
+  "unseen": 40,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
- "Hover the XP bar 1 s (XPTips owner)": {
+ "Hover the XP bar 1 s": {
   "widget": 59,
-  "api": 29,
-  "raised": "21 Dec 2026: the tooltip's darker backing, made on the first hover and shown once a hover"
+  "api": 103,
+  "unseen": 0,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "GET_ITEM_INFO_RECEIVED, an item no quest shows, window open": {
   "widget": 0,
-  "api": 0
+  "api": 0,
+  "unseen": 0
  },
  "Open the settings window, first time": {
   "widget": 1371,
   "api": 37,
+  "unseen": 38,
   "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Close the settings window": {
   "widget": 15,
   "api": 0,
+  "unseen": 0,
   "raised": "24 Dec 2026: the cog's box drawn dim again (docs/decisions/edit-mode.md)"
  },
  "Open the settings window again": {
   "widget": 110,
   "api": 2,
+  "unseen": 0,
   "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Settings: the Quest list, first visit": {
-  "widget": 3157,
-  "api": 73,
+  "widget": 2777,
+  "api": 65,
+  "unseen": 119,
   "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Settings: the Quest list again": {
-  "widget": 1080,
-  "api": 16,
+  "widget": 754,
+  "api": 9,
+  "unseen": 74,
   "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Close the settings window again": {
-  "widget": 1037,
-  "api": 27,
-  "raised": "24 Dec 2026: Quest list opens on an example list (docs/decisions/settings.md), so closing draws the player's own list again"
+  "widget": 1025,
+  "api": 16,
+  "unseen": 102,
+  "raised": "25 Dec 2026: the log's own view is drawn once, as Settings close, no longer on the way there too: with the page before it fewer calls (1,838 to 1,779)"
  },
  "Settings: the chain's second lines tried, 0 frames on": {
   "widget": 882,
-  "api": 9
+  "api": 6,
+  "unseen": 2
  },
  "Settings: the chain's second lines tried, 2 frames on": {
   "widget": 1539,
-  "api": 13
+  "api": 14,
+  "unseen": 4,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Close the window (end)": {
-  "widget": 25,
+  "widget": 30,
   "api": 1,
-  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
+  "unseen": 9,
+  "raised": "25 Dec 2026: two pieces more to put away, of a chain drawn over several frames"
  },
  "OpenQuest from the closed window (another quest)": {
-  "widget": 794,
-  "api": 30,
+  "widget": 621,
+  "api": 28,
+  "unseen": 144,
   "raised": "24 Dec 2026: round 75 (docs/decisions/settings-feel.md): each control has a mark, a light and a pressed look of its own that glide, pages fade, and the window has the frames these need"
  },
  "Close the window (after OpenQuest)": {
-  "widget": 25,
+  "widget": 30,
   "api": 1,
-  "raised": "22 Dec 2026: the stand-in now runs OnShow and OnHide on the frames inside one that comes or goes, as the game always did"
+  "unseen": 9,
+  "raised": "25 Dec 2026: two pieces more to put away, of a chain drawn over several frames"
  },
  "Map: login": {
-  "widget": 7844,
-  "api": 180,
+  "widget": 7356,
+  "api": 178,
   "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
  },
  "Map: warm-up after login": {
-  "widget": 4429,
-  "api": 542,
-  "raised": "24 Dec 2026: round 77: a chain's quests are asked for what they pay, once each"
+  "widget": 2213,
+  "api": 453,
+  "raised": "24 Dec 2026: 24 Dec 2026: no new call: the stand-in game now has functions the add-on always asked in the real one (C_QuestLog.IsFailed, QuestUtil.CanRemoveQuestWatch), so they count"
  },
  "Map: open the window (the map docks: 2 deliveries)": {
-  "widget": 1212,
-  "api": 57,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 917,
+  "api": 49,
+  "unseen": 32,
+  "raised": "24 Dec 2026: A show takes in the XP gained while the log was shut: four reads of the player's own."
  },
  "Map: idle 1 s, map docked": {
-  "widget": 338,
-  "api": 79,
-  "raised": "24 Dec 2026: round 77: a chain's quests are asked for what they pay, once each"
+  "widget": 349,
+  "api": 158,
+  "unseen": 0,
+  "raised": "25 Dec 2026: the look at every quest each 5 s, about 300 calls in one frame and in none of these seconds, is a few quests a frame now: as much in all"
  },
  "Map: select another quest (the map follows)": {
-  "widget": 1200,
-  "api": 139,
-  "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
+  "widget": 1229,
+  "api": 51,
+  "unseen": 11,
+  "raised": "24 Dec 2026: the list has 27 pooled rows, not 28 (the boxes from the sizes in use, stage 3): its rows make their quest parts at other moments, 51 fewer in all"
  },
  "Map: relayout once (the panel re-placed, as Swap's open and Back)": {
-  "widget": 285,
-  "api": 9,
+  "widget": 150,
+  "api": 8,
+  "unseen": 28,
   "raised": "23 Dec 2026: 23 Dec 2026: the textures round (docs/decisions/panel-texture.md): a panel's stone, its inside shadow and the art at its foot in place of one picture; the two bars' stone; the headings' maps; the Textures page"
  },
  "Map: close the window": {
-  "widget": 45,
+  "widget": 51,
   "api": 3,
-  "raised": "24 Dec 2026: round 68 (docs/decisions/edit-mode.md): the title bar's four buttons are drawn as the list header's dark boxes, over Blizzard's lent two as well, and the Edit mode switch"
+  "unseen": 12,
+  "raised": "24 Dec 2026: each part of the game's map is looked at where it is before it is put back, so what the game moved since stays"
  },
  "Map: open again (the map docks again)": {
-  "widget": 713,
-  "api": 41,
-  "raised": "22 Dec 2026: round 44 part 4: a list row's arrow, line, level column and soft tick box; the path's arrows (docs/decisions/list.md, header.md)"
+  "widget": 644,
+  "api": 40,
+  "unseen": 122,
+  "raised": "24 Dec 2026: the game's map set again once its own OnShow is over (docs/agents/quirks/map.md): is a fight on, what time is it"
  },
  "Map: a tracker's click on another quest, the window shut": {
-  "widget": 1669,
-  "api": 92,
-  "raised": "23 Dec 2026: round 60 (docs/decisions/header.md): All and Ready, the search's field and the three square buttons are drawn in the pin's rounded pieces"
+  "widget": 1202,
+  "api": 73,
+  "unseen": 106,
+  "raised": "24 Dec 2026: the list has 27 pooled rows, not 28 (the boxes from the sizes in use, stage 3): its rows make their quest parts at other moments, 51 fewer in all"
  }
 }

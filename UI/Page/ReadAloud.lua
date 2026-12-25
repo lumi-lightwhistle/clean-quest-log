@@ -27,10 +27,9 @@ local function playButton(q)
 			B.play = false
 			return nil
 		end
-		b:Hide()
 		b.setPlayState = ui.FollowQueue
 		ns.LevelNew(b)
-		B.play = b
+		B.play = K.Fixed(b)
 	end
 	local b = B.play
 	if not b then

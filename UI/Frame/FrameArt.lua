@@ -34,7 +34,7 @@ function ns.BuildFrameStone(f, face)
 	bg:SetVertTile(true)
 	bg:ClearAllPoints()
 	bg:SetPoint("TOPLEFT", f, "TOPLEFT", U(L.fbg.x), -U(L.fbg.y))
-	bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -U(L.win.w - L.fbg.x - L.fbg.w), U(L.win.h - L.fbg.y - L.fbg.h))
+	bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -U(L.fbg.x), U(L.fbg.foot))
 	if f.TopTileStreaks then
 		f.TopTileStreaks:SetTexture(STREAKS, "REPEAT", false)
 		f.TopTileStreaks:SetHorizTile(true)
@@ -76,7 +76,7 @@ end
 function ns.CopyArt(t, piece)
 	local atlas = piece.GetAtlas and piece:GetAtlas()
 	if atlas then
-		t:SetAtlas(atlas)
+		ns.Atlas(t, atlas)
 	else
 		t:SetTexture(piece:GetTexture())
 		if piece.GetTexCoord then

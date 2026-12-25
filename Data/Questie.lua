@@ -1,9 +1,9 @@
--- Clean Quest Log: the Questie bridge: NPC and object places, the XP fallback and the chain walk. Every Questie call
--- is pcall'd; without Questie ready there is no turn-in line, no chain and a greyed tab.
+-- Clean Quest Log: the Questie bridge: its quests, NPC and object places, the XP fallback. Every Questie call is pcall'd; without
+-- Questie ready there is no turn-in line, no chain (Data/QuestieChains.lua) and a greyed tab.
 --
--- Data: QuestieDB's public versioned API first (LibQuestieDB, accepted once RequireContract(CONTRACT) says yes), else
--- Questie's internal module. Still internal only: zone -> uiMapID (ZoneDB) and quest XP (QuestXP).
-local _, ns = ...
+-- Data: QuestieDB's public versioned API first (GetLibQuestieDB), else Questie's internal module. Still internal only: zone ->
+-- uiMapID (ZoneDB) and quest XP (QuestXP).
+local ADDON, ns = ...
 local Logic = ns.Logic
 
 local Q = {}
@@ -30,30 +30,43 @@ function Q.Module(name)
 end
 local module = Q.Module
 
-Q.CONTRACT = 5
+-- Field `name` ("Version") of add-on `addon`'s .toc, or nil.
+function Q.Toc(addon, name)
+	local ok, v = ns.CallOut("Questie", C_AddOns.GetAddOnMetadata, addon, name)
+	return ok and type(v) == "string" and v or nil
+end
 
--- LibQuestieDB once it accepts CONTRACT and has Quest, Npc and Object readers (Q.Lib), else nil.
+Q.CONTRACT = 5 -- the QuestieDB this add-on was written for
+
+-- QuestieDB, asked for by our name; one too old for that by its global, which later ones drop. False and why when it refuses CONTRACT,
+-- nil when it isn't there.
+local function ask()
+	local by, old = rawget(_G, "GetLibQuestieDB"), rawget(_G, "LibQuestieDB")
+	if type(by) == "function" then
+		local ok, lib, why = ns.CallOut("Questie", by, Q.CONTRACT, ADDON)
+		return ok and type(lib) == "table" and lib, why or lib
+	elseif type(old) == "table" and type(old.RequireContract) == "function" then
+		local ok, yes, why = ns.CallOut("Questie", old.RequireContract, Q.CONTRACT)
+		return ok and yes == true and old, why or yes
+	end
+end
+
+-- The same once it has Quest, Npc and Object readers (Q.Lib), else nil. Its answer stands till Q.Forget; a no is kept in its own words
+-- (Q.refusal, for /cql check).
 local api
 local function public()
-	if api then
-		return api
-	end
-	local lib = rawget(_G, "LibQuestieDB")
-	if type(lib) ~= "table" or type(lib.RequireContract) ~= "function" then
-		return nil
-	end
-	local ok, yes = ns.CallOut("Questie", lib.RequireContract, Q.CONTRACT)
-	if not (ok and yes == true) then
-		return nil
-	end
-	for _, kind in ipairs({ "Quest", "Npc", "Object" }) do
-		local e = lib[kind]
-		if type(e) ~= "table" or type(e.Get) ~= "function" then
-			return nil
+	if api == nil then
+		local lib, why = ask()
+		for _, kind in ipairs(lib and { "Quest", "Npc", "Object" } or {}) do
+			local e = lib[kind]
+			if type(e) ~= "table" or type(e.Get) ~= "function" then
+				lib, why = false, "no reader of " .. kind
+				break
+			end
 		end
+		api, Q.refusal = lib, lib == false and tostring(why) or nil
 	end
-	api = lib
-	return api
+	return api or nil
 end
 Q.Lib = public
 
@@ -75,18 +88,47 @@ function Q.Source()
 	return nil
 end
 
-function Q.Ready()
-	local questie = rawget(_G, "Questie")
-	if type(questie) == "table" and type(questie.API) == "table" and questie.API.isReady ~= nil then
-		return questie.API.isReady and Q.Source() ~= nil
-	end
-	return Q.Source() ~= nil
+-- Whether Questie, the add-on and not its database alone, is loaded.
+function Q.Loaded()
+	return type(rawget(_G, "Questie")) == "table"
 end
 
+-- Questie's own word to other add-ons (its API), or nil.
+local function word()
+	local w = Q.Loaded() and rawget(_G, "Questie").API
+	return type(w) == "table" and w or nil
+end
+
+-- Whether what is read is all there. Questie says so itself; its database alone, or a Questie that doesn't say, is as soon as it can be read.
+function Q.Ready()
+	local w = word()
+	return (not w or w.isReady == nil or w.isReady == true) and Q.Source() ~= nil
+end
+
+-- The same of Questie itself, which the chain's panel needs (docs/decisions/chain.md).
 function Q.QuestieReady()
-	local questie = rawget(_G, "Questie")
-	return type(questie) == "table" and type(questie.API) == "table" and questie.API.isReady == true
-		and Q.Source() ~= nil
+	return Q.Loaded() and Q.Ready()
+end
+
+-- fn() once all can be read: now, or as Questie says so (one that can't tell is asked each second).
+function Q.WhenReady(fn)
+	local function now()
+		ns.Try("questie", fn)
+	end
+	local w = word()
+	if Q.Ready() then
+		now()
+	elseif w and type(w.RegisterOnReady) == "function" and ns.CallOut("Questie", w.RegisterOnReady, now) then
+		return
+	elseif Q.Loaded() then
+		local clock
+		clock = ns.Every(1, "questie", function()
+			if Q.Ready() then
+				clock:Cancel()
+				now()
+			end
+		end)
+	end
 end
 
 ----------------------------------------
@@ -105,7 +147,7 @@ function Q.Get(entity, id, name)
 end
 local get = Q.Get
 
--- A quest's or item's field: kind "Quest" / "Item" (LibQuestieDB's reader, else QuestieDB's Query<kind>Single).
+-- A quest's or item's field: kind "Quest" / "Item" (QuestieDB's reader, else QuestieDB's Query<kind>Single).
 local QUERY = { Quest = "QueryQuestSingle", Item = "QueryItemSingle" }
 function Q.Field(kind, id, name)
 	local a = public()
@@ -197,18 +239,32 @@ function Q.DungeonName(zdb, zid)
 	return nil
 end
 
-function Q.ZoneName(zid)
+-- Q[what](zid): what the game and Questie say of a zone, asked once: { [zid] = answer, or false for none }, dropped with the rest (Q.Forget).
+local zones = {}
+
+function Q.Once(what, find)
+	local kept = {}
+	zones[#zones + 1] = kept
+	Q[what] = function(zid)
+		local v = zid and kept[zid]
+		if v == nil and zid then
+			v = find(zid) or false
+			kept[zid] = v
+		end
+		return v or nil
+	end
+end
+
+Q.Once("ZoneName", function(zid)
 	if type(zid) ~= "number" or zid <= 0 then
 		return nil
 	end
-	if C_Map and C_Map.GetAreaInfo then
-		local ok, name = pcall(C_Map.GetAreaInfo, zid)
-		if ok and type(name) == "string" and name ~= "" then
-			return name
-		end
+	local ok, area = pcall(C_Map.GetAreaInfo, zid)
+	if ok and type(area) == "string" and area ~= "" then
+		return area
 	end
 	local zdb = module("ZoneDB")
-	local ui = C_Map and C_Map.GetMapInfo and areaUiMap(zdb, zid)
+	local ui = areaUiMap(zdb, zid)
 	if ui then
 		local ok2, info = pcall(C_Map.GetMapInfo, ui)
 		if ok2 and info and info.name then
@@ -221,23 +277,21 @@ function Q.ZoneName(zid)
 		return name
 	end
 	return nil
-end
+end)
 
-function Q.UiMap(zid)
+Q.Once("UiMap", function(zid)
 	local ui = areaUiMap(module("ZoneDB"), zid)
 	if type(ui) == "number" then
 		return ui
 	end
 	-- no map in ZoneDB: try the area's ID as a map only when that map bears the area's name (the ID ranges overlap)
-	if C_Map and C_Map.GetMapInfo then
-		local ok, info = pcall(C_Map.GetMapInfo, zid)
-		local name = C_Map.GetAreaInfo and select(2, pcall(C_Map.GetAreaInfo, zid))
-		if ok and type(info) == "table" and info.name and (name == nil or info.name == name) then
-			return zid
-		end
+	local ok, info = pcall(C_Map.GetMapInfo, zid)
+	local name = select(2, pcall(C_Map.GetAreaInfo, zid))
+	if ok and type(info) == "table" and info.name and (name == nil or info.name == name) then
+		return zid
 	end
 	return nil
-end
+end)
 
 ----------------------------------------
 -- Places, quest XP and turn-ins
@@ -312,89 +366,15 @@ function Q.Turnin(id)
 	return Logic.FirstPlace(r and r.finishedBy, Q.Place)
 end
 
-----------------------------------------
--- The chain and the caches
-----------------------------------------
-Q.accessor = {
-	quest = function(id)
-		return Q.Quest(id)
-	end,
-	place = function(id, kind)
-		return Q.Place(id, kind)
-	end,
-	zoneName = function(zid)
-		return Q.ZoneName(zid)
-	end,
-	xp = function(id)
-		return Q.QuestXP(id)
-	end,
-	had = function(id)
-		return C_QuestLog.IsOnQuest(id) and 2 or C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id) and 1 or nil
-	end,
-}
-
-function Q.FactionMask()
-	return Logic.FACTION_MASK[UnitFactionGroup and UnitFactionGroup("player") or ""]
-end
-
--- A read that failed stays FAILED till the next Q.Reset (each rebuild), flagged on every read: Q.HasChain keeps none.
-local chainCache, FAILED = {}, {}
-function Q.Chain(id)
-	local c = id and chainCache[id]
-	if c == FAILED then
-		Q.chainFailed = id
-		return nil
-	elseif c ~= nil or not (id and Q.Ready()) then
-		return c or nil
+-- What was read, dropped: Questie's data is in, or may be another (Data/QuestieChains.lua).
+function Q.Forget()
+	wipe(recCache)
+	wipe(placeCache.npc)
+	wipe(placeCache.object)
+	for _, kept in ipairs(zones) do
+		wipe(kept)
 	end
-	local class = UnitClass and select(3, UnitClass("player"))
-	local ok, res = ns.Try("chain", Logic.Chain, id, Q.accessor, Q.FactionMask(), class) -- an error kept, not only "no chain"
-	if not ok then
-		res, Q.chainFailed = FAILED, id -- Q.HasChain doesn't keep a failed read
-	end
-	chainCache[id] = res or false
-	return res ~= FAILED and res or nil
-end
-
--- Whether quest id is on a chain (the list's mark): kept until Questie becomes ready, never filled before.
-local hasCache = {}
-function Q.HasChain(id)
-	local h = hasCache[id]
-	if h == nil then
-		if not (id and Q.Ready()) then return false end
-		Q.chainFailed = nil
-		h = Q.Chain(id) ~= nil
-		if Q.chainFailed ~= id then
-			hasCache[id] = h
-		end
-	end
-	return h
-end
-
-function Q.Reset(all)
-	wipe(chainCache)
-	if all then
-		wipe(hasCache)
-		wipe(recCache)
-		wipe(placeCache.npc)
-		wipe(placeCache.object)
-		api = nil
-		if Q.ResetItems then
-			Q.ResetItems()
-		end
-		if Q.ResetPlaces then
-			Q.ResetPlaces()
-		end
-	end
-end
-
--- True once, the first time Questie is seen ready: every cache is dropped so the caller re-renders.
-local sawReady = false
-function Q.BecameReady()
-	if sawReady or not Q.Ready() then
-		return false
-	end
-	sawReady = true
-	Q.Reset(true)
-	return true
+	api = nil
+	Q.ResetItems()
+	Q.ResetPlaces()
 end

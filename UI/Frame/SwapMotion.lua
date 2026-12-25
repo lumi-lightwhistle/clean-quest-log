@@ -11,7 +11,6 @@
 local _, ns = ...
 local L = ns.Layout
 local F = ns.F
-local U = ns.U
 local Glide = ns.SwapGlide
 local floor, max, min, abs = math.floor, math.max, math.min, math.abs
 
@@ -84,7 +83,7 @@ end
 
 local now = { pos = 0 } -- where everything stands while a motion runs
 local run -- the motion under way: { t, n, dur, fwd, glide, px, from, to; a glide: v; a fade: seam }
-local driver -- runs the motion's OnUpdate
+local moving -- it, on the clock
 local shownAt -- GetTime() of the window's last show
 
 -- On whole screen pixels: text snaps to pixels and textures don't, so a fraction set the rewards' numbers and their
@@ -97,47 +96,64 @@ local function snap(x)
 	return x
 end
 
--- The list's rows: their clip x units over (a frame where they stand still sets nothing). The page's text: its content
--- frame on the scroll's own offset, re-anchored only when it stands elsewhere (a draw puts it back at 0: ns.SlimScroll),
--- with the rewards pinned at the page's foot (PageRewardsPin.lua).
+-- The list's rows: their clip x units over (a frame where they stand still sets nothing). The page's text, and with it the
+-- rewards pinned at the page's foot (PageRewardsPin.lua).
 local function shiftList(x)
 	ns.Move(F.listArea, L.ls.x + x)
 end
 
 local function shiftPage(x)
-	local c = F.pageContent
-	local _, _, _, cx, y = c:GetPoint(1)
-	if not cx or abs(cx - U(x)) > 0.001 then
-		c:ClearAllPoints()
-		c:SetPoint("TOPLEFT", F.pageArea, "TOPLEFT", U(x), y or 0)
-	end
+	ns.ScrollOver(F.pageContent, F.pageArea, x)
 	ns.ShiftPin(x)
 end
 
--- The panes as `now` has them, while a motion runs: the list over the page, each one's writing; the page's parts that
--- draw over the list (the pinned rewards' medallions, the plate's edge, the press's wash, the button bar, the chain's header)
--- as the page shows under it; the header's row with its view's writing.
+-- What each view shows, named here alone. A frame of ns.F by its key (some are made at their first use), or on the pinned rewards; `view`: the
+-- one it shows in (none: with what it stands on); `by`: which of `now`'s numbers it is as strong as while the views cross (none: whole).
+-- The list lies over the page, so what of the page's draws over the list goes by how much of the page shows.
+local PARTS = {
+	{ "list", view = "list", by = "a" },
+	{ "listArea", by = "cl" }, -- its rows
+	{ "listCtl", view = "list", by = "ctl" }, -- the header's row: the list's controls
+	{ "swapBack", view = "page", by = "back" }, -- or Back and its tick box
+	{ "page", view = "page" },
+	{ "pageArea", by = "cp" }, -- its text
+	{ "clip", on = "rwPin", by = "pin" }, -- the pinned rewards (PageRewardsPin.lua)
+	{ "edge", on = "rwPin", by = "ground" }, -- the plate's gold edge and cast shadow (PagePlate.lua)
+	{ "pagePress", by = "ground" }, -- the press's wash (SwapPress.lua)
+	{ "chainBar", by = "bars" }, -- the chain's header (PageChain.lua)
+	{ "pageStrip", view = "page", by = "bars" }, -- the button bar
+}
+
+local function part(p)
+	local on = p.on == nil and F or F[p.on]
+	return on and on[p[1]]
+end
+
+-- The parts of `view` shown and the other's hidden; "both": all of them; nil: none.
+function ns.ShowViewParts(view)
+	for _, p in ipairs(PARTS) do
+		local f = p.view and part(p)
+		if f then
+			f:SetShown(view == "both" or view == p.view)
+		end
+	end
+	ns.DrawUnseen()
+end
+
+-- Each part as strong as s has it; nil: whole.
+local function strength(s)
+	for _, p in ipairs(PARTS) do
+		local f = p.by and part(p)
+		if f then
+			f:SetAlpha(s and s[p.by] or 1)
+		end
+	end
+end
+
+-- The panes as `now` has them, while a motion runs.
 local function paint()
 	local s = now
-	F.list:SetAlpha(s.a)
-	F.listArea:SetAlpha(s.cl)
-	F.pageArea:SetAlpha(s.cp)
-	local pin = F.rwPin
-	if pin and pin.clip then
-		pin.clip:SetAlpha(s.pin)
-	end
-	if pin and pin.edge then -- the plate's gold edge and cast shadow (PagePlate.lua): ground, as the wash
-		pin.edge:SetAlpha(s.ground)
-	end
-	if F.pagePress then
-		F.pagePress:SetAlpha(s.ground)
-	end
-	F.pageStrip:SetAlpha(s.bars)
-	F.chainBar:SetAlpha(s.bars)
-	F.listCtl:SetAlpha(s.ctl)
-	if F.swapBack then
-		F.swapBack:SetAlpha(s.back)
-	end
+	strength(s)
 	if run.glide then
 		shiftList(snap(s.xl))
 		shiftPage(snap(s.xp))
@@ -152,37 +168,14 @@ local function finish()
 		return
 	end
 	run = nil
-	driver:SetScript("OnUpdate", nil)
-	local view = ns.SwapView()
-	F.list:SetShown(view ~= "page")
-	F.page:SetShown(view ~= "list")
-	F.list:SetAlpha(1)
-	F.listArea:SetAlpha(1)
-	F.pageArea:SetAlpha(1)
-	local pin = F.rwPin
-	if pin and pin.clip then
-		pin.clip:SetAlpha(1)
-	end
-	if pin and pin.edge then
-		pin.edge:SetAlpha(1)
-	end
-	if F.pagePress then
-		F.pagePress:SetAlpha(1)
-	end
-	F.chainBar:SetAlpha(1)
-	F.pageStrip:SetAlpha(1)
-	F.pageStrip:SetShown(view == "page")
-	F.listCtl:SetAlpha(1)
-	F.listCtl:SetShown(view ~= "page")
-	if F.swapBack then
-		F.swapBack:SetAlpha(1)
-		F.swapBack:SetShown(view == "page")
-	end
+	moving:Stop()
+	ns.ShowViewParts(ns.SwapView())
+	strength()
 	shiftList(0)
 	shiftPage(0)
 	Glide.End()
 	ns.SwapPressDone()
-	if view == "page" then
+	if ns.SwapView() == "page" then
 		ns.Try("search dropped", ns.DropSearch) -- the list it filtered is out of sight (ns.PickQuest)
 	end
 end
@@ -200,10 +193,11 @@ local function fade(r, t)
 end
 
 -- The most of a frame's time that counts: a stall slows the motion instead of skipping part of it. A glide's clock starts with
--- its second frame, and what the click itself took (the page laid out, the map turned) doesn't count; a turn's never stands.
+-- its second frame, and what the click itself took (the page laid out) and the frame after it (the map turned, the chain drawn:
+-- Core/Draw.lua) doesn't count; a turn's never stands.
 local STALL = 0.05
 local function most(r)
-	if not r.glide or r.n > 1 then
+	if not r.glide or r.n > 2 then
 		return STALL
 	end
 	if r.n == 0 and not r.turn then
@@ -212,9 +206,9 @@ local function most(r)
 	return L.mm.swapMotion.first
 end
 
-local function step(_, elapsed)
+local function step(_, el)
 	local r = run
-	r.t = r.t + min(elapsed, most(r))
+	r.t = r.t + min(el, most(r))
 	r.n = r.n + 1
 	if r.glide then
 		local p
@@ -227,6 +221,7 @@ local function step(_, elapsed)
 	if r.t >= r.dur then
 		finish()
 	end
+	return run ~= nil
 end
 
 -- After an error in the motion (ST1): the end as finish draws it, even after an error in finish itself; the presses let
@@ -236,14 +231,14 @@ local function stopped()
 	run = true
 	finish()
 end
-local guardedStep = ns.Guard("swap motion", step, stopped)
+moving = ns.EachFrame("swap motion", step, stopped)
 
 ----------------------------------------
 -- Starting, turning and stopping (from ns.PlaceSwap)
 ----------------------------------------
 -- "fade" or "slide" (One glide) while the motion is on, else nil.
 function ns.SwapStyle()
-	local m = ns.SwapMotion and ns.SwapMotion()
+	local m = ns.Setting("swapMotion")
 	return m ~= "instant" and m or nil
 end
 
@@ -278,13 +273,8 @@ local function seen()
 end
 
 local function sound(key)
-	if hushed or not ns.SoundFocus() then -- Settings > General > "Clicks and page turns"
-		return
-	end
-	local kit = rawget(_G, "SOUNDKIT")
-	local id = kit and kit[SOUNDS[key]]
-	if id then
-		pcall(PlaySound, id)
+	if not hushed then
+		ns.Sound(SOUNDS[key])
 	end
 end
 
@@ -294,7 +284,7 @@ function ns.StopSwapMotion()
 end
 
 -- After a draw while a motion is under way (ns.PickQuest, ns.SwapBack): its own fade instead of the page's, and
--- everything where the motion has it (the page's draw puts its text back at 0).
+-- everything as the motion has it.
 function ns.SwapAfterDraw()
 	if run then
 		F.pageFade:Stop()
@@ -302,7 +292,7 @@ function ns.SwapAfterDraw()
 	end
 end
 
--- True while the chain's panel leaves with its page (UI/Frame/MapChain.lua).
+-- True while the chain's panel leaves with its page (UI/Drawer/Pane/MapChain.lua).
 function ns.SwapTakesChain()
 	return run ~= nil and run.glide == true and not run.fwd
 end
@@ -335,7 +325,7 @@ local function startGlide(fwd, turn)
 	if turn then
 		dur = dur * max(M.turn, abs(to - from))
 	end
-	run = { t = 0, n = 0, dur = dur, fwd = fwd, glide = true, turn = turn, from = from, to = to, v = v, px = ns.XPPixel() }
+	run = { t = 0, n = 0, dur = dur, fwd = fwd, glide = true, turn = turn, from = from, to = to, v = v, px = ns.Pixel() }
 	now.v = v
 	Glide.Pose(now, from)
 end
@@ -350,7 +340,6 @@ function ns.SwapMove(was, view)
 		return false
 	end
 	ns.LandBlend() -- a setting's look still on its way (Blend.lua)
-	driver = driver or CreateFrame("Frame")
 	local fwd = view == "page"
 	if how == "fade" then
 		startFade(fwd, run ~= nil)
@@ -358,15 +347,9 @@ function ns.SwapMove(was, view)
 		startGlide(fwd, run ~= nil)
 		Glide.Start()
 	end
-	F.list:Show()
-	F.page:Show()
-	F.pageStrip:Show()
-	F.listCtl:Show()
-	if F.swapBack then
-		F.swapBack:Show()
-	end
+	ns.ShowViewParts("both")
 	paint()
-	driver:SetScript("OnUpdate", guardedStep)
+	moving:Go()
 	sound(fwd and "open" or "back")
 	return true
 end
@@ -377,7 +360,7 @@ end
 local armed
 
 function ns.ArmSwapMotion()
-	if armed or not (ns.frame and F.rows and F.page) then
+	if armed or not (ns.frame and F.list and F.page) then
 		return
 	end
 	armed = true

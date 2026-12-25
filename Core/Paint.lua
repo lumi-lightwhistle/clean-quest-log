@@ -79,16 +79,26 @@ local function made(o)
 	return { colors = colors, plain = plain, art = art, names = o.names, kinds = Logic.KindColors(own) }
 end
 
--- C.worn is another number each time: what a file worked out from the colours is stale then.
-local worn
+-- C.worn: these colours' own number (the same again when they are worn again: ns.InLook); what a file worked out from the colours, or
+-- drew in them, is stale with another.
+local worn, count = nil, 0
 local goal -- the look on its way (ns.LookWay)
+local at = setmetatable({}, { __index = function(t, name) -- a name's own table in ns.C, which it always keeps
+	local a, b = name:match("^(%w+)%.(%w+)$")
+	t[name] = a and C[a][b] or C[name]
+	return t[name]
+end })
+
 local function wear(m)
 	worn = m
-	for name, c in pairs(m.colors) do
-		local a, b = name:match("^(%w+)%.(%w+)$")
-		set(a and C[a][b] or C[name], c)
+	if not m.number then
+		count = count + 1
+		m.number = count
 	end
-	C.art, C.names, C.kinds, C.worn = m.art, m.names, m.kinds, (C.worn or 0) + 1
+	for name, c in pairs(m.colors) do
+		set(at[name], c)
+	end
+	C.art, C.names, C.kinds, C.worn = m.art, m.names, m.kinds, m.number
 end
 
 -- The worn look's own colour of name (a key of ns.C), whatever the player made of it.
@@ -141,16 +151,20 @@ end
 function ns.LookWay(o)
 	local from, to, was = worn, made(o), { ns.KindsNow(), 0 }
 	goal = to
+	local mixed = {}
+	for name in pairs(to.colors) do
+		mixed[name] = {}
+	end
 	return function(k)
 		if k >= 1 then
 			goal, C.kindsWay = nil, nil
 			wear(to)
 			return
 		end
-		local m = { colors = {}, plain = to.plain, art = mixArt(from.art, to.art, k), names = to.names, kinds = to.kinds }
+		local m = { colors = mixed, plain = to.plain, art = mixArt(from.art, to.art, k), names = to.names, kinds = to.kinds }
 		for name, c in pairs(to.colors) do
-			local a = from.colors[name] or c
-			m.colors[name] = { ns.MixRGB(a, c, k) }
+			local way = mixed[name]
+			way[1], way[2], way[3] = ns.MixRGB(from.colors[name] or c, c, k)
 		end
 		wear(m)
 		was[2] = k

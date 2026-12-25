@@ -79,6 +79,8 @@ T.test("Row light: the picked quest softly lit in its own colour; brighter words
 		WOW.Advance(0.3)
 		T.eq(rgb(zone.name, "GetTextColor"), "1.000,1.000,1.000", "zone name white")
 		zone:GetScript("OnLeave")(zone)
+		ns.OpenSwap()
+		WOW.Advance(1)
 		ns.SelectQuest(3509)
 		T.ok(ns.F.pageFade:IsPlaying(), "the page fades on a new quest")
 	end)
@@ -89,6 +91,7 @@ T.test("Type icons: a dungeon row has its letter, no icon or word; the page's li
 	T.ok(row.level:GetText():find("^%[%d+D%]$"), "the level's D (the instance icon's place)")
 	T.eq(row.right:GetText(), "", "no word")
 	T.ok(hidden(row.types), "no dungeon icon (the letter replaces it)")
+	ns.OpenSwap()
 	local B = ns.F.pageBlocks
 	T.eq(B.levelKind:GetText(), "Dungeon", "the page's line says so, not which")
 	T.ok(B.levelIcon:IsShown() and B.levelIcon:GetAtlas() == "Dungeon", "with the game's swirl")
@@ -124,7 +127,7 @@ T.test("Search: a glass at the header's left that grows into a field up to the p
 	T.ok(not F.searchBtn:IsShown(), "the glass gives way to the field")
 	T.eq(gold(), 0, "its line bronze yet")
 	WOW.Advance(0.06)
-	local mid, px = box(ns, F.searchWell), ns.XPPixel()
+	local mid, px = box(ns, F.searchWell), ns.Pixel()
 	T.ok(mid.w > g.w and mid.w < pin.x - gap - g.x, "growing")
 	T.near(mid.w / px, math.floor(mid.w / px + 0.5), 0.01, "a whole number of pixels wide")
 	T.near(mid.x, g.x, 0.01, "only its right end moves")
@@ -160,6 +163,7 @@ T.test("Search: a glass at the header's left that grows into a field up to the p
 	-- the X: the filter goes at once, the words fade; shut back to the glass, All and Ready back
 	F.search.clearButton:Click()
 	T.eq(ns.S.q, "", "no filter at once")
+	T.ok(not F.searchBtn:IsShown(), "the glass not there under it yet")
 	T.ok(F.searchWell.count:IsVisible(), "the count still fading")
 	T.eq(F.searchWell.count:GetText(), n .. "/" .. ns.M.count, "as it stood")
 	WOW.Advance(0.06)
@@ -182,6 +186,12 @@ T.test("Search: a glass at the header's left that grows into a field up to the p
 	WOW.Advance(S.shut.dur + 0.05)
 	T.ok(not ns.SearchOpen() and F.searchBtn:IsShown(), "left empty: shut")
 end)
+-- the list's header shows the glass under a field still closing
+T.catches("\tns.PlaceSearch()\n\tns.PaintHereSwitch()", "\tF.searchBtn:SetShown(not ns.SearchOpen())\n\tns.PlaceSearch()\n\tns.PaintHereSwitch()")
+-- the search field's right end between two pixels as it moves
+T.catches("t < T.dur and ns.Whole(from.w + (way.w - from.w) * ns.SwapCurve(t / T.dur)) or way.w", "from.w + (way.w - from.w) * ns.SwapCurve(t / T.dur)")
+-- the count and the X gone at once as the search shuts
+T.catches("open then -- shutting, they fade as they stood", "true then")
 
 T.test("the header's buttons: a press goes dark with what is in it a pixel lower; the chosen part of All and Ready lit", function()
 	local ns = open()
@@ -223,3 +233,7 @@ T.test("the header's buttons: a press goes dark with what is in it a pixel lower
 	T.near(all.x, a.x, 0.01)
 	T.near(all.w, a.w + r.w, 0.01)
 end)
+-- a pressed header button's icon stays put
+T.catches("b.down and -U(L.btnPress) or ", "")
+-- the light stays on All with Ready chosen
+T.catches(".over = b\n\t\tlit:SetAllPoints(b", ":SetAllPoints(F.all")

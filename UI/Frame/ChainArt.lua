@@ -59,7 +59,7 @@ function A.Sheet(on, lift)
 end
 
 function A.Begin(s)
-	s.n, s.lights, s.px = 0, {}, nil
+	s.n, s.lights = 0, {}
 end
 
 function A.Done(s)
@@ -111,8 +111,7 @@ end
 -- A thin line across, its top y down, in c, between the stops; in whole screen pixels, or the game draws it one thick here and
 -- two there.
 function A.Line(s, sub, y, h, c, stops)
-	s.px = s.px or ns.XPPixel() -- a screen pixel (units)
-	h = max(1, math.floor(h / s.px + 0.5)) * s.px
+	h = ns.Thick(h)
 	A.Across(s, { sub = sub, y = y, h = h, rgb = c, still = true, stops = stops })
 end
 

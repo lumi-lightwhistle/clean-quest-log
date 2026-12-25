@@ -1,4 +1,4 @@
--- places: the selected quest's place for Map mode's map (UI/Frame/MapPlace.lua's ns.MapContext): Questie's places
+-- places: the selected quest's place for Map mode's map (UI/Map/MapPlace.lua's ns.MapContext): Questie's places
 -- through either data path and in Questie's own order, a dungeon's entrance, the picked place and zone dropped when
 -- they go, and the page's turn-in line picking the turn-in (the map on its zone).
 local TOL = 0.01
@@ -38,7 +38,7 @@ local function open(sel, o, setup)
 		setup(F)
 	end
 	local ns = T.Load({ cdb = { selected = sel, drawerWant = true } })
-	ns.Show()
+	T.ShowPage(ns)
 	return ns
 end
 
@@ -94,8 +94,8 @@ T.test("a new quest drops the picked place and zone; a zone the quest no longer 
 	local gem = { { { 90001, "Plague Wolf" } }, {}, { { 90005, "Deadmines Gem" } } }
 	local ns = open(92069, opts(gem))
 	local F = ns.F
-	ns.PickTurnin() -- the turn-in picked (S.obj "end")
-	ns.S.mapZ = 1581
+	ns.PickTurnin() -- the turn-in picked (S.panel.obj "end")
+	ns.S.panel.mapZ = 1581
 	ns.RenderDrawer()
 	T.eq(F.mapCtx.ui, 291, "the chosen zone's map")
 	-- the gem done: the Deadmines leave the quest's zones, so the chosen zone goes
@@ -119,16 +119,20 @@ T.test("a new quest drops the picked place and zone; a zone the quest no longer 
 	end
 	ns.RenderDrawer()
 	ns.QuestPlaces = keep
-	T.eq(ns.S.mapZ, nil, "the chosen zone dropped")
+	T.eq(ns.S.panel.mapZ, nil, "the chosen zone dropped")
 	T.eq(F.mapCtx.ui, AZ_UI, "back on the quest's zone")
-	T.eq(ns.S.obj, "end", "the picked turn-in kept")
+	T.eq(ns.S.panel.obj, "end", "the picked turn-in kept")
 	-- another quest: the place and the zone go
-	ns.S.mapZ = AZ
+	ns.S.panel.mapZ = AZ
 	ns.SelectQuest(6184)
-	T.eq(ns.S.obj, nil)
-	T.eq(ns.S.mapZ, nil)
+	T.eq(ns.S.panel.obj, nil)
+	T.eq(ns.S.panel.mapZ, nil)
 	T.ok(q, "the model's quest")
 end)
+-- the map stays on one zone whatever the quest's place
+T.catches("door = ns.ZoneMap(ctx.z", "door = ns.ZoneMap(40")
+-- the pick's setter loses the zone
+T.catches(", P.mapZ = pick, obj, mapZ", " = pick, obj")
 
 -- The turn-in in the objective's words (round 42, 21 Dec 2026): the name the link, the map icon after it.
 T.test("the page's turn-in in the words: the map icon after the name; a click picks the turn-in, the map on its zone", function()
@@ -144,10 +148,12 @@ T.test("the page's turn-in in the words: the map icon after the name; a click pi
 	T.eq(ns.S.want, false, "the chain's drawer shut: the whole map shows (the user, 14 Dec)")
 	T.eq(CleanQuestLogCharDB.drawerWant, false, "saved, as the map's button does")
 	T.eq(ns.DrawerIsOpen(), false)
-	T.eq(ns.S.obj, "end")
-	T.eq(ns.S.mapZ, 16)
+	T.eq(ns.S.panel.obj, "end")
+	T.eq(ns.S.panel.mapZ, 16)
 	T.eq(ns.F.mapCtx.ui, AZ_UI, "the map on the turn-in's zone")
 end)
+-- the turn-in's click leaves the map's zone
+T.catches("and who or S.panel.obj, p.z", "and who or S.panel.obj, nil")
 
 T.test("the turn-in under the pointer: hot blue, its underline full, the icon lit; a tooltip says what a click does", function()
 	local ns = open(92069, opts(WOLVES))
@@ -225,6 +231,12 @@ T.test("escort, event and extra-objective spots choose the map (Fix 3, 17 Dec 20
 	end
 	T.eq(at(true), at(false), "the chain's place: the event's zone not counted")
 end)
+-- an escort's end has no say in the map
+T.catches('Q.Field("Quest", qid, "triggerEnd")', "nil")
+-- an event's spot moves a chain step's place
+T.catches("ipairs(o.spot and {} or ", "ipairs(")
+-- a reputation pair counts as two rows
+T.catches('(type(o) == "table" and type(o[4]) == "table" and 1 or 0', '#list(type(o) == "table" and o[4]')
 
 T.test("a part of a dungeon that Questie names on its own is that dungeon to the chain: one heading, its map its own", function()
 	local WHOLE, PART = 1584, 9584

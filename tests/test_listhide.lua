@@ -32,7 +32,7 @@ end
 
 -- The XP dividers shown (their dark pixels), their x from the bar's start in units.
 local function dividers(ns)
-	local Y, P = ns.F.xpf, ns.Layout.xpf.fill
+	local Y, P = ns.F.xpf, ns.Layout.foot
 	local out = {}
 	for _, pair in ipairs(Y.lines) do
 		local post = pair[1]
@@ -53,7 +53,7 @@ end
 T.test("the arrow hides the list: the window the map's width, the panel and C1's seam gone; again: all back", function()
 	local ns = open()
 	local L, F = ns.Layout, ns.F
-	local full = { win = L.win.w, bw = L.xpf.fill.bw, map = T.box(ns, F.mmMap), x = ns.frame:GetLeft() }
+	local full = { win = L.win.w, bw = L.foot.w, map = T.box(ns, F.mmMap), x = ns.frame:GetLeft() }
 	T.near(full.win, 1042.6, TOL)
 	T.eq(panel(ns), LIST)
 	T.eq(arrow(ns), "Prev", "the list on the right, shown: the arrow points left, the way it goes")
@@ -68,14 +68,13 @@ T.test("the arrow hides the list: the window the map's width, the panel and C1's
 	T.eq(arrow(ns), "Next", "hidden: it points right, the way the list comes back")
 	T.near(ns.frame:GetLeft(), full.x, TOL, "the left edge stays: the map where it was")
 	T.same(T.box(ns, F.mmMap), full.map, "the map's box unchanged")
-	T.near(L.xpf.fill.bw, full.bw - (L.mm.panel + L.sec.seam), TOL, "the XP bar short by the panel and its seam")
-	T.near(L.xpf.crest.x, L.sec.c2, TOL, "its end on C2")
+	T.near(L.foot.w, full.bw - (L.mm.panel + L.sec.seam), TOL, "the XP bar short by the panel and its seam")
 	checkPasses(ns)
 	F.listToggle:Click()
 	T.eq(ns.ListHidden(), false)
 	T.eq(ns.db.listHidden, nil, "shown: the default, unsaved")
 	T.near(L.win.w, full.win, TOL)
-	T.near(L.xpf.fill.bw, full.bw, TOL)
+	T.near(L.foot.w, full.bw, TOL)
 	T.eq(panel(ns), LIST)
 	T.eq(arrow(ns), "Prev")
 	checkPasses(ns)
@@ -140,7 +139,7 @@ T.test("the chain's drawer lies over the arrow and its shadow, however it opens;
 	F.listToggle:Click()
 	drawerOver(ns, "shown again while open")
 	ns.HideChain()
-	ns.SetAutoChain(true)
+	ns.KeepSettings({ autoChain = true })
 	ns.PickQuest(6184)
 	drawerOver(ns, "Auto-open chains")
 	ns = open({ mapSide = "left" }, 6184)
@@ -149,6 +148,8 @@ T.test("the chain's drawer lies over the arrow and its shadow, however it opens;
 	ns.HideChain()
 	T.ok(ns.F.listToggle:IsVisible(), "shut again: the arrow shows")
 end)
+-- the hide arrow draws over the chain's drawer
+T.catches("SetFrameLevel(base + 1", "SetFrameLevel(base + 99")
 
 T.test("its tooltip says what a click does, and changes under the pointer", function()
 	local ns = open()
@@ -202,6 +203,8 @@ T.test("a quest opened while hidden (a tracker's click, a list pick): the list b
 	T.ok(ns.F.page:IsVisible(), "shut on the page and opened again: the page shows")
 	T.eq(ns.F.list:IsVisible(), false)
 end)
+-- a quest opened while the list is hidden leaves it hidden
+T.catches("ns.ShowListForQuest() or ", "")
 
 T.test("mirrored (the list on the left): the arrow points right to hide; the window's right edge stays", function()
 	local ns = open({ mapSide = "left" })
@@ -222,12 +225,14 @@ T.test("mirrored (the list on the left): the arrow points right to hide; the win
 	F.listToggle:Click()
 	T.near(ns.frame:GetRight(), right, TOL, "and back")
 end)
+-- the arrow isn't mirrored with the list on the left
+T.catches('(hidden == (side ~= "left"))', "hidden")
 
 T.test("the XP bar: dividers a twentieth of the full bar apart, fewer when narrow; its parts on the narrow bar",
 	function()
 		local ns = open()
 		local L = ns.Layout
-		local full = L.xpf.fill.bw
+		local full = L.foot.w
 		local step = full / 20
 		local p = dividers(ns)
 		T.eq(#p, 19, "shown: nineteen, a twentieth apart")
@@ -235,7 +240,7 @@ T.test("the XP bar: dividers a twentieth of the full bar apart, fewer when narro
 			T.near(x, full * i / 20, 0.05, "divider " .. i)
 		end
 		ns.F.listToggle:Click()
-		local bw = L.xpf.fill.bw
+		local bw = L.foot.w
 		p = dividers(ns)
 		T.eq(#p, math.floor(bw / step), "hidden: the same spacing, " .. math.floor(bw / step) .. " of them")
 		T.eq(#p, 13)
@@ -247,7 +252,7 @@ T.test("the XP bar: dividers a twentieth of the full bar apart, fewer when narro
 		T.near(hit.w / ns.U(1), bw, TOL, "the hover's box the narrow bar")
 		T.ok(Y.readyHit:IsShown(), "the ready part on the narrow bar")
 		local r = T.box(ns, Y.readyHit)
-		T.ok((r.x + r.w) / ns.U(1) <= ns.Layout.xpf.fill.x + bw + TOL, "within it")
+		T.ok((r.x + r.w) / ns.U(1) <= ns.Layout.foot.x + bw + TOL, "within it")
 		T.HoverXP(ns, Y.hit, Y.readyHit, function()
 			for _, l in ipairs(WOW.tooltip.lines) do
 				if (l.text or ""):find("of level", 1, true) then
@@ -257,3 +262,5 @@ T.test("the XP bar: dividers a twentieth of the full bar apart, fewer when narro
 			return "ready"
 		end)
 	end)
+-- the narrow XP bar keeps twenty dividers
+T.catches("local step = X.step", "local step = bw / X.segs")

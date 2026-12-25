@@ -77,6 +77,8 @@ T.test("no chat line or move until the game confirms; then next visible, previou
 	WOW.RunTimers()
 	T.eq(ns.S.sel, 7261, "the first quest left in the log")
 end)
+-- an abandoned quest isn't said in chat
+T.catches("\tns.Print(\"you've abandoned \" .. p.title .. \".\")\n", "")
 
 T.test("IsOnQuest turning false on a QUEST_LOG_UPDATE also confirms", function()
 	local ns = open(6804)
@@ -181,7 +183,7 @@ T.test("Accept rechecks: a quest that can't be abandoned, or already gone, close
 	T.ok(not popup(ns):IsShown())
 end)
 
-T.test("item warnings: IDs named through the item cache, names from the global form, uncached names", function()
+T.test("item warnings: IDs named through the item cache, uncached names", function()
 	local ns = open(6804)
 	item(1001, "Bloodpetal", true)
 	item(1002, "Thorium Bar", true)
@@ -190,17 +192,6 @@ T.test("item warnings: IDs named through the item cache, names from the global f
 	T.eq(popup(ns).text:GetText(),
 		'Abandon "Poisoned Water"? The following items will be destroyed: Bloodpetal, Thorium Bar')
 	T.ok(popup(ns).accept:IsEnabled())
-	ns.Abandon.Close()
-
-	-- the global form returning names
-	WOW.quests[6804].items = nil
-	GetAbandonQuestItems = function()
-		return "Old Key", "Strange Rock"
-	end
-	ns.F.abandon:Click()
-	T.eq(popup(ns).text:GetText(),
-		'Abandon "Poisoned Water"? The following items will be destroyed: Old Key, Strange Rock')
-	GetAbandonQuestItems = nil
 	ns.Abandon.Close()
 
 	-- an uncached name fills in on load; Accept greyed until then
@@ -246,6 +237,24 @@ T.test("combat: Abandon and Accept greyed, no abandon call", function()
 	WOW.LeaveCombat()
 end)
 
+T.test("a fight starting with the pointer on Abandon: greyed, neither lit nor pressed, nor once the fight is over", function()
+	local ns = open(6804)
+	local b = ns.F.abandon
+	WOW.RunScript(b, "OnEnter")
+	WOW.RunScript(b, "OnMouseDown", "LeftButton")
+	T.ok(b.over and b.down and b.hl:IsShown(), "fixture: lit and pressed")
+	WOW.EnterCombat()
+	WOW.Advance(0.2)
+	T.eq(b.active, false, "greyed")
+	T.ok(not (b.over or b.down or b.hl:IsShown()))
+	WOW.LeaveCombat() -- (the pointer gone meanwhile: the game told it of nothing)
+	WOW.Advance(0.2)
+	T.eq(b.active, true)
+	T.ok(not (b.over or b.down or b.hl:IsShown()), "as any other")
+end)
+-- lit for good, the pointer long gone
+T.catches("\tb.Rest()\n\tredLook(b)\n", "\tredLook(b)\n")
+
 T.test("a staged quest other than ours means no AbandonQuest", function()
 	local ns = open(6804)
 	ns.F.abandon:Click()
@@ -257,6 +266,8 @@ T.test("a staged quest other than ours means no AbandonQuest", function()
 	C_QuestLog.SetAbandonQuest = real
 	T.eq(#WOW.abandoned, 0)
 end)
+-- Accept abandons whatever quest is staged
+T.catches("C_QuestLog.GetAbandonQuest() ~= id", "false")
 
 T.test("(a) the stock popup open for A: our Abandon for B makes no call and A stays staged", function()
 	local ns = open(6804)
@@ -270,7 +281,8 @@ T.test("(a) the stock popup open for A: our Abandon for B makes no call and A st
 	T.eq(WOW.staged, 4263, "A stays staged")
 end)
 
-local function caseB(ns)
+T.test("(b) ours open for B, the stock popup opens for A, Accept in the same frame: nothing happens to B", function()
+	local ns = open(6804)
 	ns.F.abandon:Click() -- ours for B (6804)
 	local calls = #WOW.setAbandon
 	WOW.ShowStockAbandon(4263) -- the game's own for A, re-staging A
@@ -279,22 +291,9 @@ local function caseB(ns)
 	T.eq(#WOW.abandoned, 0, "no AbandonQuest")
 	T.eq(WOW.staged, 4263, "A stays staged")
 	T.ok(not popup(ns):IsShown(), "ours closes")
-end
-
-T.test("(b) ours open for B, the stock popup opens for A, Accept in the same frame: nothing happens to B", function()
-	caseB(open(6804))
 end)
 
-T.test("(c) the same with StaticPopup_Visible removed (frame scan)", function()
-	local ns = open(6804)
-	local real = StaticPopup_Visible
-	StaticPopup_Visible = nil
-	local ok, err = pcall(caseB, ns)
-	StaticPopup_Visible = real
-	assert(ok, err)
-end)
-
-T.test("(d) the stock popup opened and cancelled before our Accept: ours stages B and abandons B", function()
+T.test("(c) the stock popup opened and cancelled before our Accept: ours stages B and abandons B", function()
 	local ns = open(6804)
 	ns.F.abandon:Click()
 	WOW.ShowStockAbandon(4263)
@@ -370,3 +369,7 @@ T.test("Track and Untrack; Share only when shareable", function()
 	T.same(labels, { "Abandon", "Track", "Share", "Back to your step" })
 	T.eq(ns.F.stepBack:IsShown(), false, "not with your own quest on the page")
 end)
+-- a track toggle doesn't redraw the buttons
+T.catches("\tns.OnChanged({ watch = {} })", "\t")
+-- the watch notice draws nothing
+T.catches("function()\n\t\tns.RenderButtons()", "function()")

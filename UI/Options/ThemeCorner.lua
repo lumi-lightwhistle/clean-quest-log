@@ -76,7 +76,7 @@ local function all(h, x)
 	local after = H.tab.pad + label:GetStringWidth() / L.k + H.gap
 	ns.Anchor(label, "LEFT", on, "LEFT", U(H.tab.pad), -U(H.ink * H.font))
 	ns.Anchor(count, "LEFT", on, "LEFT", U(after), -U(H.ink * H.sec))
-	local w = A.Whole(after + count:GetStringWidth() / L.k + H.tab.pad)
+	local w = ns.Whole(after + count:GetStringWidth() / L.k + H.tab.pad)
 	f:SetSize(U(w), U(H.ctl))
 	ns.HeadAt(f, h, x - w)
 end
@@ -111,7 +111,7 @@ function K.ThemeCorner(pic)
 	win:SetPoint("TOPRIGHT", pic, "TOPRIGHT", 0, -K.P(T.top))
 	local from = L.win.w - px(T.w + 40) -- a little before the tile's left edge
 	local rock = win:CreateTexture(nil, "BACKGROUND")
-	ns.PlaceBox(rock, win, { x = from, y = L.fbg.y, w = L.fbg.x + L.fbg.w - from, h = L.fbg.h })
+	ns.PlaceBox(rock, win, { x = from, y = L.fbg.y, w = L.win.w - L.fbg.x - from, h = L.win.h - L.fbg.y - L.fbg.foot })
 	ns.PaintSolid(rock, C.surfFoot)
 	metal(win)
 	local bar = CreateFrame("Frame", nil, win)

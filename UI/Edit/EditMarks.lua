@@ -13,36 +13,16 @@ local P = K.P
 -- The panes the lines are cut to
 ----------------------------------------
 local clips = {} -- by name, and `all`, which cuts nothing: each with its outlines and how many are in use (used)
-local PANE = { list = function() return F.listArea end, held = function() return F.listClip end,
-	page = function() return F.pageArea end, chain = function() return F.drawerArea end }
+-- Each as its area says it: its frame, how high its fade is now at the top and at the foot, how far down it starts (units).
+local PANE = { list = ns.ListPane, page = ns.PagePane, chain = ns.ChainPane, held = function()
+	return ns.ListPane(true)
+end }
 
--- How much of an end of the list, the page or the chain is more fade than words while there is more that way (units): what is
--- there is neither outlined nor clicked. In the list it is its background then, which a long one shows nowhere else.
-local function faded(fr, high)
-	return fr and fr:IsShown() and high * M.faded or 0
-end
-
-local ENDS = {
-	list = function()
-		local row = 2 * L.row.h -- UI/List/ListPane.lua's fades
-		return ns.HeldH() + faded(F.listFadeTop, row), faded(F.listFade, row)
-	end,
-	page = function()
-		return 0, faded(F.pageFadeFrame, L.ps.fade)
-	end,
-	chain = function()
-		local ends = F.chainFades.steps
-		return faded(ends[1], L.chainFade.top), faded(ends[2], L.chainFade.foot)
-	end,
-}
-
--- The pane `name` as it is now; the scrolled list's starts under the zone held at its top.
+-- The pane `name` as it is now. Where an end of it is more fade than words (M.faded of the fade), while there is more that way, nothing
+-- is outlined nor clicked. In the list it is its background then, which a long one shows nowhere else.
 function E.Clip(name)
-	local f, on = clips[name], PANE[name]()
-	local top, foot = 0, 0
-	if ENDS[name] then
-		top, foot = ENDS[name]()
-	end
+	local f, on, top, foot, from = clips[name], PANE[name]()
+	top, foot = from + top * M.faded, foot * M.faded
 	if f.on ~= on or f.top ~= top or f.foot ~= foot then
 		f.on, f.top, f.foot = on, top, foot
 		f:ClearAllPoints()

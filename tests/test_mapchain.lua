@@ -85,16 +85,18 @@ end)
 T.test("the far edge and the mirrored side: the drawer at the right edges", function()
 	local ns = open()
 	local L = ns.Layout
-	ns.SetMapChain("far")
+	ns.KeepSettings({ mapChain = "far" })
 	local m = L.mmBox.map
 	T.near(body(ns).x, m.x, TOL, "far: the map's left edge")
-	ns.SetMapSide("left")
+	ns.KeepSettings({ mapSide = "left" })
 	m = L.mmBox.map
 	T.near(body(ns).x, m.x + m.w - 236, TOL, "mirrored, far: the map's right edge")
-	ns.SetMapChain("near")
+	ns.KeepSettings({ mapChain = "near" })
 	T.near(body(ns).x, m.x, TOL, "mirrored, by the list: the map's left edge")
 	T.eq(CleanQuestLogDB.mapChain, "near")
 end)
+-- the far drawer opens at the near edge
+T.catches("W.right and x + w - L.mm.chain.w or x", "right and x + w - L.mm.chain.w or x")
 
 T.test("no chain: the drawer stays shut; the wish is kept for the next chain", function()
 	local ns = open()
@@ -117,7 +119,7 @@ T.test("the one gate: Questie absent, its database alone, loading; ready later o
 	T.eq(T.Chat(), "Clean Quest Log: The quest chain needs Questie.")
 	T.MockLog()
 	T.FakeQuestie()
-	Questie = nil -- QuestieDB alone (LibQuestieDB): data, but not Questie itself
+	Questie = nil -- QuestieDB alone: data, but not Questie itself
 	ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
 	ns.Show()
 	T.ok(ns.HasChain(), "the chain comes from the database alone")
@@ -127,9 +129,8 @@ T.test("the one gate: Questie absent, its database alone, loading; ready later o
 	ns = T.Load({ cdb = { selected = 6184, drawerWant = true } })
 	ns.Show()
 	T.eq(ns.DrawerIsOpen(), false, "Questie loading")
-	Questie.API.isReady = true
-	WOW.Advance(0.1)
-	T.ok(ns.DrawerIsOpen(), "the ticker saw Questie ready")
+	T.QuestieReady()
+	T.ok(ns.DrawerIsOpen(), "Questie said it is ready")
 	ns.SelectQuest(single(ns))
 	T.ok(ns.PaneCan(), "a quest with no chain passes the gate too")
 end)
@@ -137,17 +138,17 @@ end)
 -- Auto-open chains (the user, 17 Dec 2026, docs/decisions/chain.md): on, every quest opened or stepped to shows its
 -- chain (a single quest none); the chain line, the turn-in line and Back shut it for that quest only; off, as before.
 T.test("Auto-open chains: every quest opened shows its chain; shut by hand for that quest only; off as before", function()
-	local ns = open(6184, nil, false)
+	local ns = open(6184, { autoChain = false }, false)
 	local other = single(ns)
 	T.eq(ns.DrawerIsOpen(), false, "the wish off")
-	ns.SetAutoChain(true)
+	ns.KeepSettings({ autoChain = true })
 	T.ok(ns.DrawerIsOpen(), "turned on: the quest shown opens its chain")
 	T.eq(CleanQuestLogCharDB.drawerWant, true, "the wish saved")
 	ns.HideChain() -- the page's chain line
 	T.eq(ns.DrawerIsOpen(), false, "shut by hand")
 	ns.SelectQuest(other)
 	T.eq(ns.DrawerIsOpen(), false, "a single quest: none")
-	ns.SelectQuest(6184) -- Up / Down, a click: the next quest
+	ns.PickQuest(6184) -- a click: the next quest
 	T.ok(ns.DrawerIsOpen(), "the next quest opens it again")
 	ns.PickTurnin()
 	T.eq(ns.DrawerIsOpen(), false, "the turn-in line still shuts it, to show the whole map")
@@ -158,7 +159,7 @@ T.test("Auto-open chains: every quest opened shows its chain; shut by hand for t
 	T.eq(ns.DrawerIsOpen(), false, "Back still shuts it (17 Dec)")
 	ns.PickQuest(6184)
 	T.ok(ns.DrawerIsOpen(), "the next page opens it again, the same quest too")
-	ns.SetAutoChain(false)
+	ns.KeepSettings({ autoChain = false })
 	T.ok(ns.DrawerIsOpen(), "turned off: nothing shuts")
 	ns.HideChain()
 	ns.SelectQuest(other)
@@ -166,15 +167,56 @@ T.test("Auto-open chains: every quest opened shows its chain; shut by hand for t
 	T.eq(ns.DrawerIsOpen(), false, "off: as before")
 	-- saved: on after a reload
 	ns = open(6184, { autoChain = true }, false)
-	T.eq(ns.AutoChain(), true, "kept after a reload")
+	T.eq(ns.Setting("autoChain"), true, "kept after a reload")
 end)
+
+-- The user, 25 Dec 2026 (docs/decisions/chain.md): only a quest the player opens opens its chain.
+T.test("Auto-open chains: stepped to with Up / Down it opens; the Ready tab, an abandon and the menu's Abandon open none", function()
+	local function has(ns)
+		return ns.HasChain() and ns.DrawerIsOpen()
+	end
+	local ns = open(6184, { autoChain = true }, false)
+	for _ = 1, 40 do
+		ns.MoveSelection(1)
+		if ns.HasChain() then
+			break
+		end
+	end
+	T.ok(has(ns), "stepped to")
+	-- the Ready tab
+	ns = open(6184, { autoChain = true }, false)
+	for _, q in ipairs(ns.M.quests) do
+		q.ready = q.id == 6184
+	end
+	ns.SelectQuest(single(ns))
+	T.eq(ns.DrawerIsOpen(), false, "fixture")
+	ns.SetFilter("ready")
+	T.eq(ns.S.sel, 6184, "its first quest selected")
+	T.ok(ns.HasChain() and not ns.DrawerIsOpen(), "the Ready tab: no chain")
+	T.eq(CleanQuestLogCharDB.drawerWant, false, "nor the wish saved")
+	-- an abandon: the next quest, here one with a chain
+	ns = open(6184, { autoChain = true }, false)
+	local gone = single(ns)
+	ns.SelectQuest(gone)
+	ns.AfterAbandon({ gone, 6184 }, gone)
+	T.eq(ns.S.sel, 6184, "the next quest")
+	T.ok(ns.HasChain() and not ns.DrawerIsOpen(), "after an abandon: no chain")
+	-- a chain already open stays open over the next quest's
+	ns = open(6184, { autoChain = true }, true)
+	gone = single(ns)
+	ns.SelectQuest(gone)
+	ns.AfterAbandon({ gone, 6184 }, gone)
+	T.ok(has(ns), "one wished open before stays")
+end)
+T.catches("\tif opened then\n\t\tns.AutoOpenChain()\n\tend", "\tns.AutoOpenChain()")
+T.catches("ns.SelectQuest(id, nil, true)", "ns.SelectQuest(id)")
 
 T.test("saved: unknown chain places dropped at login; the default unset", function()
 	local ns = open(6184, { mapChain = "ribbon" })
 	T.eq(CleanQuestLogDB.mapChain, nil)
-	T.eq(ns.MapChain(), "near")
+	T.eq(ns.Setting("mapChain"), "near")
 	ns = open(6184, { mapChain = "far" })
-	T.eq(ns.MapChain(), "far")
+	T.eq(ns.Setting("mapChain"), "far")
 end)
 
 -- "In a tab" went 24 Dec 2026 (the user: "That shouldn't be a thing"): whoever had it gets the default side, for good.
@@ -182,16 +224,18 @@ T.test("saved: the chain in a tab becomes the drawer by the list at login, which
 	for _, side in ipairs({ "right", "left" }) do
 		local ns = open(6184, { mapChain = "tab", mapSide = side })
 		T.eq(CleanQuestLogDB.mapChain, nil, "dropped, so the next login has nothing to do")
-		T.eq(ns.MapChain(), "near")
+		T.eq(ns.Setting("mapChain"), "near")
 		ns.PickQuest(6184)
 		T.ok(ns.DrawerIsOpen(), "its chain opens")
 		local m = ns.Layout.mmBox.map
 		T.near(body(ns).x, side == "right" and m.x + m.w - 236 or m.x, TOL, side .. ": over the map, by the list")
-		ns.SetMapChain("tab")
-		T.eq(ns.MapChain(), "near", "nor taken from anywhere else")
+		ns.KeepSettings({ mapChain = "tab" })
+		T.eq(ns.Setting("mapChain"), "near", "nor taken from anywhere else")
 		T.eq(#ns.errors, 0)
 	end
 end)
+-- a chain saved in the tab that is gone stays there
+T.catches("near = true, far = true", "near = true, far = true, tab = true")
 
 T.test("the page's turn-in line shuts the chain's drawer (the whole map shows; the user, 14 Dec)", function()
 	local ns = open(6184)
@@ -215,7 +259,7 @@ T.test("a new Scale: the layer over the map scaled before the chain's text is fi
 	end
 	for _, pct in ipairs({ 120, 100 }) do
 		fits, stale = 0, 0
-		ns.SetScale(pct)
+		ns.KeepSettings({ scale = pct })
 		T.ok(fits > 0, pct .. "%: the chain's text fitted again")
 		T.eq(stale, 0, pct .. "%: every fit at the window's scale")
 	end

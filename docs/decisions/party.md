@@ -15,8 +15,8 @@ Built (`UI/List/RowParty.lua`, sizes `L.quest.party`, reads `Data/Party.lua`):
   instead, PvP icons and tag words before the pill. (Was: left of the chain icon, whose empty slot left a gap.) Titles end before it.
 - **68, tighter** (round 49): 44 px wide, was 57 (8, the person, 6, the number, 7), nothing smaller; every number's ink on one middle.
   The user: "tighten up the width … without reducing the scale of it". Made by `UI/Frame/PartyPill.lua` for both.
-- Counts others in your party (your subgroup in a raid), 1-4; none, or solo: no pill and no gap. Read on each list
-  render and once a second while the window shows; nothing read out of a group. Questie's sync is the only source at
+- Counts others in your party (your subgroup in a raid), 1-4; none, or solo: no pill and no gap. Read once
+  a second, and as the log changes, while the window shows; nothing read out of a group. Questie's sync is the only source at
   a distance.
 - Hover: "On this quest", each name in its class colour with its class, then "The whole party" or "N of M in your
   party" ("group" in a raid). Its clicks are the row's.

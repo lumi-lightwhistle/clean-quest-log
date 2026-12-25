@@ -75,7 +75,7 @@ the map's arrow of 41 to 41c:
 - The list's two fades now cover the pane's whole width, so the
   scrolling card fades with its rows; the scroll bar lies over them.
 - Checked in game 22 Dec (two zones in one card, held and scrolling, folded, the button on, off and hovered). Found there
-  and fixed: the held shadow was drawn at full strength and over the card's gold line (`docs/agents/quirks.md`).
+  and fixed: the held shadow was drawn at full strength and over the card's gold line (`docs/agents/quirks/drawing.md`).
 - **The pin**: the game's `Waypoint-MapPin-Tracked` / `-Untracked`. **The button**: rounded as the tick boxes; lit, a
   gold line and glow; off, the untracked pin dimmed. **"You are here"**: pin and words.
 
@@ -133,5 +133,5 @@ Built (`HereArt.lua`, `HereMap.lua`, `HeadMap.lua`; `L.here.card`, `L.headMap`, 
 - **Its icon** stays in the quests' column of chain icons, "You are here" on its left (the user's ask).
 - **Dim quest names** are up to 15% brighter on the card (`C.hereBright`).
 - In game 23 Dec: held, folded, scrolled; two dungeons as a preview. Found there: with "Stickied at top" off the card hid its quests
-  (`docs/agents/quirks.md`); the scroll area lies a level higher (`ListPane.lua`): seen right in game.
+  (`docs/agents/quirks/drawing.md`); the scroll area lies a level higher (`ListPane.lua`): seen right in game.
 - Weakest quest name, drawn from the add-on's code: 6.8:1 (Tanaris) to 8.7:1 over all 50 zones' maps; Tanaris was 2.9:1.

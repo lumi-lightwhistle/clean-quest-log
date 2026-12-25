@@ -32,7 +32,7 @@ bolder ideas: "I didn't want it to be more busy. I just wanted to improve what t
 ones: "do number 8."
 - The same band with no yellow in it: even, pale (`C.rowLight`, the chain panel's own, so the two match) and added to the stone, which shows
   through, not laid over it. Pointed at 0.11, the picked quest 0.052, a press 0.165; 0.78 of each on your zone's lighter card
-  (`L.rowLight`; `light`, `UI/List/RowArt.lua`). First copied to the game it was a white bar: `SetAlpha` had wiped its strength (`quirks.md`);
+  (`L.rowLight`; `light`, `UI/List/RowArt.lua`). First copied to the game it was a white bar: `SetAlpha` had wiped its strength (`quirks/drawing.md`);
   the stub does the same now, so a test sees it.
 - A heading with no map: white, even too. The amber pair (`rowTop`, `rowFoot`) is gone.
 - A red title, the hardest: contrast 3.3 on Collections, 3.4 on Deep book, 3.1 on the card (was 3.4, 3.4, 3.0).

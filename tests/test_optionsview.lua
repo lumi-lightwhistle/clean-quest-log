@@ -52,7 +52,7 @@ end
 ----------------------------------------
 T.test("from a quest's page: Quest list shows the list, the others go back to the quest; shut, all as it was, nothing saved", function()
 	local ns = open()
-	ns.SetAutoChain(false)
+	ns.KeepSettings({ autoChain = false })
 	ns.OpenSwap()
 	WOW.Advance(1)
 	local own = view(ns)
@@ -70,10 +70,12 @@ T.test("from a quest's page: Quest list shows the list, the others go back to th
 	T.eq(ns.cdb.selected .. " " .. tostring(ns.cdb.drawerWant), "6184 false", "nothing saved")
 	T.eq(#ns.errors, 0)
 end)
+-- the settings' own view kept as the player's
+T.catches("\tlocal S = ns.S\n\tif not own then\n", "\tlocal S = ns.S\n\tif true then\n")
 
 T.test("Quest page: an example quest with everything a quest can give; its buttons off; the player's own comes back", function()
 	local ns = open()
-	ns.SetAutoChain(false)
+	ns.KeepSettings({ autoChain = false })
 	ns.OpenSwap()
 	WOW.Advance(1)
 	local B, F = ns.F.pageBlocks, ns.F
@@ -89,7 +91,7 @@ T.test("Quest page: an example quest with everything a quest can give; its butto
 	local box = row(ns, "Reward choice box")
 	WOW.RunScript(box, "OnMouseWheel", 1)
 	WOW.Advance(SOON)
-	T.eq(ns.Tex("choose", "strong"), 130)
+	T.eq(ns.Setting("chooseStrong"), 130)
 	local function medals()
 		local n = 0
 		for _, m in ipairs(F.rwPin.B.medals) do
@@ -113,6 +115,8 @@ T.test("Quest page: an example quest with everything a quest can give; its butto
 	T.ok(ns.ExampleQuest() == nil, "the log shut on it: gone")
 	T.eq(#ns.errors, 0)
 end)
+-- Quest page shows the player's own quest
+T.catches('false, example = "quest"', "false")
 
 T.test("an example quest with nothing selected, and with an empty log: no error", function()
 	for _, none in ipairs({ false, true }) do
@@ -139,10 +143,10 @@ T.test("Quest chain: the example chain, open; a side pointed at moves it; the pl
 	T.ok(ns.ExampleChain() and ns.F.drawerChain == ns.ExampleChain(), "the example")
 	local where = row(ns, "Chain position")
 	enter(T.Choice(where, "Left side"))
-	T.eq(ns.MapChain(), "far", "tried")
+	T.eq(ns.Setting("mapChain"), "far", "tried")
 	T.ok(ns.DrawerIsOpen(), "the chain with it")
 	leave(T.Choice(where, "Left side"))
-	T.eq(ns.MapChain(), "near")
+	T.eq(ns.Setting("mapChain"), "near")
 	T.eq(ns.db.mapChain, nil)
 	page(ns, "General")
 	T.eq(view(ns), "list 6184", "the player's list again")
@@ -161,17 +165,57 @@ T.test("Map: the map clear of an open chain; the chain as it was after, nothing 
 	T.eq(view(ns), own, "the chain again")
 	T.eq(ns.cdb.selected .. " " .. tostring(ns.cdb.drawerWant), "6184 true", "nothing saved")
 end)
+-- an open chain covers the map its page is about
+T.catches("~= nil, want = false", "~= nil, want = own.want")
 
 T.test("a quest picked on the log while a page shows its own view: that is the player's view now", function()
-	local ns = open()
+	for _, id in ipairs({ 3509, 6184 }) do
+		local ns = open()
+		page(ns, "Quest list")
+		ns.PickQuest(id)
+		WOW.Advance(1)
+		ns.F.options:Hide()
+		WOW.Advance(1)
+		T.eq(ns.S.sel, id)
+		T.eq(ns.SwapView(), "page", "still on it")
+	end
+end)
+-- a quest picked meanwhile is lost as the settings shut
+T.catches("\tns.TakeView()\n\tns.S.swapOpen = true\n", "\tns.S.swapOpen = true\n")
+
+T.test("their quest gone from the log beside a page of the settings isn't the player going on: their page, or their hidden list, is back after", function()
+	for _, how in ipairs({ "turned in", "abandoned" }) do
+		for _, at in ipairs({ { "Quest list", "Background" }, { "Quest list", "Size and spacing" }, { "Map" } }) do
+			local ns = open(nil, 6804)
+			ns.OpenSwap()
+			WOW.Advance(1)
+			page(ns, at[1], at[2])
+			if how == "abandoned" then
+				ns.Abandon.Open(6804)
+				ns.Abandon.Accept()
+			end
+			WOW.RemoveQuest(6804)
+			WOW.Advance(1)
+			local now = ns.S.sel
+			T.ok(now and now ~= 6804, "fixture: another one selected")
+			ns.F.options:Hide()
+			WOW.Advance(1)
+			T.eq(ns.SwapView() .. " " .. ns.S.sel, "page " .. now, (at[2] or at[1]) .. ", " .. how)
+			T.eq(ns.F.pageFor, now)
+			T.eq(#ns.errors, 0)
+		end
+	end
+	local ns = open({ listHidden = true })
 	page(ns, "Quest list")
-	ns.PickQuest(3509)
+	T.ok(not ns.ListHidden(), "fixture: out")
+	WOW.RemoveQuest(6184)
 	WOW.Advance(1)
 	ns.F.options:Hide()
 	WOW.Advance(1)
-	T.eq(ns.S.sel, 3509)
-	T.eq(ns.SwapView(), "page", "still on it")
+	T.ok(ns.ListHidden(), "hidden again")
 end)
+-- a quest abandoned on a page's view leaves it there
+T.catches("\t\tselect(pick) -- (not their move: a view lent stays lent)\n", "\t\tns.SelectQuest(pick)\n")
 
 ----------------------------------------
 -- The words
@@ -195,6 +239,8 @@ T.test("a choice pointed at: its setting's note says what it means; the note bac
 	end
 	T.eq(#ns.errors, 0)
 end)
+-- a choice's note stays after the pointer has gone
+T.catches('K.Point("try", nil)\n\t\t\tK.Says(r)\n', 'K.Point("try", nil)\n')
 
 T.test("Chain position is a side of the map: near the list is the list's own side, and follows it across", function()
 	local ns = open()
@@ -209,15 +255,15 @@ T.test("Chain position is a side of the map: near the list is the list's own sid
 	end
 	T.eq(lit(), "Right side", "the list on the right, the chain by it")
 	T.Choice(r, "Left side"):Click()
-	T.eq(ns.MapChain(), "far")
-	ns.SetMapSide("left")
+	T.eq(ns.Setting("mapChain"), "far")
+	ns.KeepSettings({ mapSide = "left" })
 	ns.Opt.Refresh()
 	T.eq(lit(), "Right side", "still far from the list, now on the left")
 	enter(T.Choice(r, "Left side"))
-	T.eq(ns.MapChain(), "near", "tried: by the list")
+	T.eq(ns.Setting("mapChain"), "near", "tried: by the list")
 	T.Choice(r, "Left side"):Click()
 	leave(T.Choice(r, "Left side"))
-	T.eq(ns.MapChain(), "near", "kept")
+	T.eq(ns.Setting("mapChain"), "near", "kept")
 	local words = {}
 	for i, s in ipairs(r.segs) do
 		words[i] = s.label:GetText()
@@ -225,6 +271,8 @@ T.test("Chain position is a side of the map: near the list is the list's own sid
 	T.eq(table.concat(words, ", "), "Left side, Right side", "nothing else: In a tab went (the user, 24 Dec 2026)")
 	T.eq(#ns.errors, 0)
 end)
+-- the chain's side of the map wrong with the list on the left
+T.catches('(ns.Setting("mapSide") == "left") and', "false and")
 
 -- Every page and part once: fn(leaf, its name).
 local function each(ns, fn)

@@ -47,10 +47,9 @@ end
 ----------------------------------------
 -- The slider
 ----------------------------------------
--- track: how wide it is; box: how wide its value's; gap between. spec: field, min, max, step and show(v), its value in words.
+-- track: how wide it is; box: how wide its value's; gap between.
 function K.Slider(r, spec, right, mid, track, box, gap)
 	local S, U = O.slider, O.usual
-	local n = ns.NUMS[spec.field]
 	local range = spec.max - spec.min
 	local val = K.Frame("Frame", r, right - box, mid - S.boxH / 2, box, S.boxH)
 	K.Fill(val, OC.value, 1)
@@ -59,7 +58,7 @@ function K.Slider(r, spec, right, mid, track, box, gap)
 	local b = K.Frame("Button", r, right - box - gap - track, mid - S.h / 2, track, S.h)
 	local y = math.floor(S.h / 2 - S.line / 2)
 	K.Put(K.Solid(b, "BACKGROUND", WHITE, A.track), b, 0, y, track, S.line)
-	local usual = track * (n.default - spec.min) / range
+	local usual = track * (spec.default - spec.min) / range
 	K.Put(K.Solid(b, "BACKGROUND", WHITE, A.usual), b, math.floor(usual + 0.5) - U.w / 2, y + S.line + U.gap, U.w, U.h)
 	local full = K.Free(K.Put(K.Solid(b, "BORDER", OC.fill), b, 0, y, 1, S.line))
 	local ring, knob = K.Free(K.Solid(b, "OVERLAY", OC.ring, 1, 1)), K.Free(K.Solid(b, "OVERLAY", WHITE, 1, 2))
@@ -74,6 +73,11 @@ function K.Slider(r, spec, right, mid, track, box, gap)
 	end
 	local function place(v)
 		return track * (v - spec.min) / range
+	end
+	-- What the log shows for the knob at `at`: whole steps, a strength what lies between them too.
+	local function shown(at)
+		local v = value(at)
+		return spec.fine and v or ns.SnapNumber(spec.field, v)
 	end
 
 	local function draw()
@@ -91,7 +95,7 @@ function K.Slider(r, spec, right, mid, track, box, gap)
 		words:SetText(spec.show and spec.show(v) or tostring(v))
 		if settling then
 			local there = not x:Moving()
-			ns.HoldSetting(spec.field, not there and value(at) or nil)
+			ns.HoldSetting(spec.field, not there and shown(at) or nil)
 			if there then
 				settling, free = nil, nil
 			end
@@ -109,11 +113,10 @@ function K.Slider(r, spec, right, mid, track, box, gap)
 	-- The knob at `at`, and the log with it.
 	local function carry(at)
 		x:Go(at, true)
-		local v = value(at)
 		if spec.field == "scale" then
-			outlined(ns.SnapNumber("scale", v))
+			outlined(shown(at))
 		else
-			ns.HoldSetting(spec.field, n.fine and v or ns.SnapNumber(spec.field, v))
+			ns.HoldSetting(spec.field, shown(at))
 		end
 		draw()
 	end
@@ -139,7 +142,7 @@ function K.Slider(r, spec, right, mid, track, box, gap)
 		local twice = now - lastAt < U.twice and abs(px - lastX) < U.near
 		lastAt, lastX = twice and -1 or now, px
 		if twice then
-			K.Pick(spec, n.default)
+			K.Pick(spec, spec.default)
 			return nil
 		end
 		local d = x.x - px

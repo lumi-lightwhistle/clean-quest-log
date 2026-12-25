@@ -10,7 +10,7 @@ local Logic = ns.Logic
 ----------------------------------------
 -- What they are made of
 ----------------------------------------
--- By name (OptionsShow.lua's views), each place: its area (its name in the client's language), its English name, whether it is
+-- By name (`sample` of OptionsShow.lua's views), each place: its area (its name in the client's language), its English name, whether it is
 -- open, its quests: { level, title, tag, more }. grounds: a zone and a dungeon open, one quest each, the bare list under them;
 -- heads: a zone, a dungeon, a raid and a battleground. For the settings' pictures (ListPiece.lua): pair, mark: folded headings; sizes:
 -- an open zone, two folded ones.
@@ -62,25 +62,9 @@ end
 ----------------------------------------
 -- Which is shown
 ----------------------------------------
-local shown, kept -- its name; where the player's own list was scrolled to
-
--- From the next draw (nil: the player's own again, where it was). Not drawn.
-function ns.ShowSample(name)
-	if name and not shown then
-		kept, ns.S.listPos = ns.S.listPos, 0
-	elseif shown and not name then
-		ns.S.listPos = kept
-	end
-	shown = name
-end
-
-function ns.ListSample()
-	return shown
-end
-
--- Whether the rows are its: not while a search is on, which is of the player's own quests.
+-- Whether the rows are an example's (ns.Lent): not while a search is on, which is of the player's own quests.
 function K.Sampled()
-	return shown ~= nil and (ns.S.q or "") == ""
+	return ns.Lent("sample") ~= nil and (ns.S.q or "") == ""
 end
 
 -- List `name`'s rows; and the shown one's, or nil.
@@ -90,12 +74,14 @@ function K.SampleList(name)
 end
 
 function K.SampleRows()
-	return K.Sampled() and K.SampleList(shown) or nil
+	return K.Sampled() and K.SampleList(ns.Lent("sample")) or nil
 end
 
 -- Another one, or none, with the list on show already: one goes over into the other.
 function ns.DrawSample()
 	if ns.frame:IsShown() and ns.M then
-		ns.BlendList(ns.RenderList)
+		ns.BlendList(function()
+			ns.Redraw({ list = true })
+		end)
 	end
 end

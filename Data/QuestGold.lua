@@ -1,28 +1,19 @@
 -- Clean Quest Log: the money a quest pays, any quest's, in the log or not (round 77, 24 Dec 2026,
--- docs/decisions/quest-gold.md). The game says 0 until it holds the quest's data (docs/agents/quirks.md): a chain's are
+-- docs/decisions/quest-gold.md). The game says 0 until it holds the quest's data (docs/agents/quirks/quests.md): a chain's are
 -- asked for together, and what shows them is drawn once, when the last is in (ns.DataChanged "gold").
 local _, ns = ...
 local Logic = ns.Logic
 
 local WAIT = 3 -- seconds: a quest without an answer by then counts as paying nothing (an answer still puts it right)
-local gold = { known = {}, asked = {}, came = {}, seen = 0 } -- asked[id]: "wait", or "late" past WAIT; seen: how many answers
+local gold = { known = {}, asked = {} } -- asked[id]: "wait", or "late" past WAIT
 
 ----------------------------------------
 -- A quest's
 ----------------------------------------
-local function loaded(id)
-	local have = rawget(_G, "HaveQuestRewardData")
-	if type(have) ~= "function" then
-		return gold.came[id] or false
-	end
-	local ok, v = pcall(have, id)
-	return ok and v and true or false
-end
-
 -- Reads it from the game: kept once it is sure (more than 0, or its data is there). Returns whether it is.
 local function read(id)
 	local n = ns.Public(GetQuestLogRewardMoney(id))
-	if n and (n > 0 or loaded(id)) then
+	if n and (n > 0 or HaveQuestRewardData(id)) then
 		gold.known[id] = n
 		return true
 	end
@@ -43,22 +34,12 @@ function ns.GoldOf(id)
 	return how == "late" and 0 or nil
 end
 
--- How many answers have come: a show after one draws the panel again (UI/Drawer/Chain/ChainRender.lua).
-function ns.GoldSeen()
-	return gold.seen
-end
-
-local function came()
-	gold.seen = gold.seen + 1
-	ns.DataChanged("gold")
-end
-
 ----------------------------------------
 -- A chain's
 ----------------------------------------
 -- Asks the game for the quests in ids; those it hasn't said by WAIT count as paying nothing.
 local function ask(ids)
-	C_Timer.After(WAIT, function()
+	ns.After(WAIT, "gold", function()
 		local late = false
 		for _, id in ipairs(ids) do
 			if gold.asked[id] == "wait" and not gold.known[id] then
@@ -67,12 +48,12 @@ local function ask(ids)
 			end
 		end
 		if late then
-			came()
+			ns.DataChanged("gold")
 		end
 	end)
 	for _, id in ipairs(ids) do
 		gold.asked[id] = "wait"
-		pcall(C_QuestLog.RequestLoadQuestByID, id)
+		C_QuestLog.RequestLoadQuestByID(id)
 	end
 end
 
@@ -87,18 +68,15 @@ function ns.ChainGold(chain)
 			end
 		end
 	end
-	if #new > 0 and C_QuestLog.RequestLoadQuestByID then
+	if #new > 0 then
 		ask(new)
 	end
 	return not waits and Logic.GoldSums(chain, ns.GoldOf) or nil
 end
 
-ns.On("QUEST_DATA_LOAD_RESULT", function(_, id, success)
-	if gold.asked[id] and not gold.known[id] then
-		gold.came[id] = success or nil
-		if read(id) then
-			came()
-		end
+ns.On("QUEST_DATA_LOAD_RESULT", function(_, id)
+	if gold.asked[id] and not gold.known[id] and read(id) then
+		ns.DataChanged("gold")
 	end
 end)
 
@@ -106,5 +84,4 @@ end)
 ns.On("PLAYER_LEVEL_UP", function()
 	wipe(gold.known)
 	wipe(gold.asked)
-	wipe(gold.came)
 end)

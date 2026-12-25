@@ -16,16 +16,17 @@ DISPATCH = {}
 -- SetTreeLevel and SetFontSize, which every render calls many times. RenderBadge and BuildBadge went with the ready
 -- badge (build 1, 11 Dec 2026: tools/names-removed.txt); ApplyDrawerStone with the drawer's stone (build 2, 12 Dec 2026);
 -- BuildIdeaMenu, OpenIdeaMenu, SetAllIdeas and ShowOnMap with the old cog menu and the dead names (16 Dec 2026);
--- ApplyIdeas, ApplyFrameIdeas, ApplyListIdeas and ApplyPageIdeas with 11 of the ideas (17 Dec 2026).
+-- ApplyIdeas, ApplyFrameIdeas, ApplyListIdeas and ApplyPageIdeas with 11 of the ideas (17 Dec 2026); Reveal with the draws asked for
+-- in one place (Core/Draw.lua, 24 Dec 2026).
 ----------------------------------------
 local ACTIONS = {
 	ns = [[RenderAll RenderList RenderPage RenderXP RenderDrawer RenderButtons RenderToolbar
 		ApplyLevels BuildFrame
 		BuildToolbar BuildList BuildPage BuildDrawer BuildButtons SelectQuest
-		MoveSelection SetSearch ClearSearch ToggleAll AfterAbandon EnsureSelection Reveal DrawRows ScrollPage
+		MoveSelection SetSearch ClearSearch ToggleAll AfterAbandon EnsureSelection DrawRows ScrollPage
 		SetDrawer SyncDrawer SlideDrawer ScrollDrawer Show Hide Toggle OpenQuest
 		OnModel]],
-	Snapshot = "Build Rebuild Request Watchdog Drop WithSelected",
+	Snapshot = "Build Refresh CatchUp Request Drop WithSelected",
 	["Snapshot.Details"] = "Open Get Reread",
 	Abandon = "Open Close Accept Refresh",
 	Input = "Build ApplyToggleKeys ClearArrows ArrowCheck",
@@ -41,6 +42,9 @@ local STEPS = {
 		fire = function()
 			WOW.Fire("MAP_EXPLORATION_UPDATED")
 		end } },
+	ZONE_CHANGED_NEW_AREA = { { title = "ZONE_CHANGED_NEW_AREA (your zone first, its map kept in use)", fire = function()
+		WOW.Fire("ZONE_CHANGED_NEW_AREA")
+	end } },
 	PLAYER_LEVEL_UP = { { title = "PLAYER_LEVEL_UP 57", fire = function()
 		WOW.Fire("PLAYER_LEVEL_UP", 57)
 	end } },
@@ -83,13 +87,6 @@ local STEPS = {
 			WOW.gold[6187], WOW.rewardData[6187] = 100, true
 			WOW.Fire("QUEST_DATA_LOAD_RESULT", 6187, true)
 		end } },
-	GLOBAL_MOUSE_DOWN = { { title = "GLOBAL_MOUSE_DOWN (a press: the docked map's click, the sort panel, round 54)", fire = function()
-		WOW.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
-	end } },
-	QUEST_WATCH_LIST_CHANGED = { { title = "QUEST_WATCH_LIST_CHANGED 3509 (tracked)", fire = function()
-		C_QuestLog.AddQuestWatch(3509)
-		WOW.Fire("QUEST_WATCH_LIST_CHANGED", 3509, true)
-	end } },
 }
 
 ----------------------------------------
@@ -116,6 +113,7 @@ local function load()
 	setmetatable(ns, nil)
 	T.ok(#regs > 0, "ns.On registrations recorded")
 	ns.Show()
+	ns.ShowViewParts("both") -- the list and the page in sight
 	WOW.Advance(2)
 	return ns, regs
 end
@@ -221,39 +219,10 @@ end
 ----------------------------------------
 -- The test
 ----------------------------------------
-local readFile = T.readFile
-
-local function lines(s)
-	local out = {}
-	for l in s:gmatch("([^\n]*)\n") do
-		out[#out + 1] = l
-	end
-	return out
-end
-
 T.test("each event with more than one handler: the calls, in order, as recorded at R2", function()
-	local got = DISPATCH.Trace()
-	local path = "tests/golden/dispatch.trace"
-	local want = readFile(CQL_ROOT .. "/" .. path)
-	if not want then
-		T.fail("dispatch trace differs from tests/golden/dispatch.trace: the file is missing "
-			.. "(python tools/golden.py --update dispatch)")
-	end
-	if got ~= want then
-		local a, b = lines(want), lines(got)
-		local i = 1
-		while a[i] == b[i] and (a[i] or b[i]) do
-			i = i + 1
-		end
-		local event = "?"
-		for j = math.min(i, #b), 1, -1 do
-			if (b[j] or ""):sub(1, 3) == "== " then
-				event = b[j]:sub(4)
-				break
-			end
-		end
-		T.fail(("dispatch trace differs from tests/golden/dispatch.trace at line %d (in %s)\n want: %s\n got:  %s\n"
-			.. "(python tools/golden.py dispatch shows every difference)"):format(i, event, a[i] or "(end)",
-			b[i] or "(end)"))
-	end
+	T.Kept("dispatch.trace", DISPATCH.Trace(), "dispatch")
 end)
+-- QUEST_TURNED_IN's second handler runs first
+T.catches("list[#list + 1] = fn", 'table.insert(list, event == "QUEST_TURNED_IN" and 1 or #list + 1, fn)')
+-- the details notice skips the chain panel
+T.catches("Snap.Details.Reread() and { page = true, gives = true }", "Snap.Details.Reread() and { page = true }")

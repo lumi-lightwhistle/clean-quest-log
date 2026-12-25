@@ -1,4 +1,4 @@
--- maprules: the quest's places, pure rules (build 3; UI/Drawer/Map/MapRules.lua): Questie's objectives matched to the
+-- maprules: the quest's places, pure rules (build 3; UI/Map/MapRules.lua): Questie's objectives matched to the
 -- log's goals, each objective's zone and points (its own zone first, a dungeon as "inside"), the zones a quest
 -- touches and which one the map shows. No frames.
 local function logic()
@@ -17,6 +17,10 @@ T.test("Logic.Lower: names compared in lower case with no spaces at either end; 
 	local m = Logic.MatchGoals({ { name = " plague WOLF " } }, { { name = "Rat" }, { name = "Plague Wolf" } })
 	T.eq(m[1], 2, "matched despite case and spaces")
 end)
+-- names compared with their spaces (Logic.Lower)
+T.catches('Logic.Small(tostring(s or "")):gsub("^%s+", ""):gsub("%s+$", "")', 'Logic.Small(tostring(s or ""))')
+-- names compared in their case (Logic.Lower)
+T.catches('Logic.Small(tostring(s or "")):', 'tostring(s or ""):')
 
 T.test("MatchGoals: by name (equal, contained either way), else by index when the lists match", function()
 	local Logic = logic()
@@ -117,6 +121,5 @@ T.test("MapClickQuest: a click on Questie's quest icon or Blizzard's quest pin o
 	T.eq(Logic.MapClickQuest({ id = 26 }, onQuest), nil, "neither an icon nor a pin")
 	T.eq(Logic.MapClickQuest({ pin = true, id = 0 }, onQuest), nil, "no quest")
 	T.eq(Logic.MapClickQuest({ pin = true, id = 2.5 }, onQuest), nil, "not an id")
-	T.eq(Logic.MapClickQuest({ pin = true, id = 26 }, nil), nil, "no log to check: nothing")
 	T.eq(Logic.MapClickQuest(nil, onQuest), nil)
 end)

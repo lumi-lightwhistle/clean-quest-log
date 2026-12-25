@@ -11,21 +11,22 @@ local K = ns.Opt
 -- While the button is held on b: K.held = { b, spec and before (the settings as they were; none: nothing changes till the
 -- release), move(h) at once and each frame, up(h) at the end, done(h) after it }. What the pointer passes over meanwhile is
 -- not tried.
-local hand = CreateFrame("Frame")
-
-local function follow()
+local holding = ns.EachFrame("settings press", function()
 	local h = K.held
 	if not h then
-		hand:SetScript("OnUpdate", nil)
-	elseif IsMouseButtonDown and not IsMouseButtonDown("LeftButton") and h.old then
+		return false
+	elseif not IsMouseButtonDown("LeftButton") and h.old then
 		K.LetGo() -- let go where the game didn't say so (another window)
-	else
-		h.old = true
-		if h.move then
-			h.move(h)
-		end
+		return false
 	end
-end
+	h.old = true
+	if h.move then
+		h.move(h)
+	end
+	return true
+end, function()
+	K.LetGo()
+end)
 
 -- b let go (nil: whatever is held).
 function K.LetGo(b)
@@ -33,7 +34,7 @@ function K.LetGo(b)
 	if not h or b and h.b ~= b then
 		return
 	end
-	hand:SetScript("OnUpdate", nil)
+	holding:Stop()
 	if h.up then
 		ns.Try("settings press", h.up, h)
 	end
@@ -42,22 +43,18 @@ function K.LetGo(b)
 		K.Changed(h.spec, h.before)
 	end
 	if h.done then
-		h.done(h)
+		ns.Try("settings press", h.done, h)
 	end
 	K.Refresh()
 	K.Aim()
 end
-
-local guarded = ns.Guard("settings press", follow, function()
-	K.LetGo()
-end)
 
 function K.Grab(b, h)
 	K.LetGo()
 	h.b = b
 	K.held = h
 	K.Untip()
-	hand:SetScript("OnUpdate", guarded)
+	holding:Go()
 	if h.move then
 		h.move(h)
 	end
