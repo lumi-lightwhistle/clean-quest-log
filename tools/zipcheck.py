@@ -5,7 +5,7 @@ Usage: python tools/zipcheck.py ZIP [--summary FILE] [--self-test]
 - One folder, CleanQuestLog/, holding the .toc; its Version line is a real version (not "dev").
 - Every file the .toc names is in the zip, and every Lua file in the zip is named by the .toc.
 - No comments in the Lua: tools/strip.py was run.
-- Only the add-on's own parts: the .toc, CHANGELOG.md and the folders Core, Data, UI, App, Settings and Media.
+- Only the add-on's own parts: the .toc, CHANGELOG.md, LICENSE and the folders Core, Data, UI, App, Settings and Media.
   Anything else (tools, tests, docs, notes, a stray file) is an error.
 - --summary appends a Markdown report (size, file counts, the file list folded) for the run's page.
 Exit 1 on any problem.
@@ -19,7 +19,7 @@ from pathlib import Path
 import strip
 
 PACKAGE = "CleanQuestLog"
-TOP_FILES = {"CleanQuestLog.toc", "CHANGELOG.md"}
+TOP_FILES = {"CleanQuestLog.toc", "CHANGELOG.md", "LICENSE"}
 TOP_DIRS = {"Core", "Data", "UI", "App", "Settings", "Media"}
 
 
@@ -76,7 +76,7 @@ def summary(zpath, problems, names, version, size):
 def self_test():
     """A good zip passes; a stray file, a missing Lua file, an unlisted one and a dev version each fail."""
     toc = "## Interface: 16001\n## Version: %s\n\nCore\\Core.lua\nUI\\A.lua\n"
-    cases = [("good", {"Core/Core.lua": "", "UI/A.lua": "", "Media/X.tga": "", "CHANGELOG.md": ""}, "0.2.0", 0),
+    cases = [("good", {"Core/Core.lua": "", "UI/A.lua": "", "Media/X.tga": "", "CHANGELOG.md": "", "LICENSE": ""}, "0.2.0", 0),
              ("stray", {"Core/Core.lua": "", "UI/A.lua": "", "tools/x.py": ""}, "0.2.0", 1),
              ("missing", {"Core/Core.lua": ""}, "0.2.0", 1),
              ("unlisted", {"Core/Core.lua": "", "UI/A.lua": "", "UI/B.lua": ""}, "0.2.0", 1),

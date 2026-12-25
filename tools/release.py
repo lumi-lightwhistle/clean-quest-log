@@ -4,8 +4,10 @@
 Usage: python tools/release.py [--kind release|beta] [--version X.Y.Z] [--pr-title TITLE] [--pr-body TEXT]
                                [--changelog FILE] [--github-output FILE] [--self-test]
 
-- The last release is the newest `vX.Y.Z` tag on HEAD's history; before the first one, the commit BASE (main when the
-  pipeline was set up, 17 Dec 2026, nothing ever released) and the newest version heading in CHANGELOG.md.
+- The last release is the newest `vX.Y.Z` tag on HEAD's history; before the first one, 0.0.0 and the commit BASE (main when
+  the pipeline was set up, 17 Dec 2026, nothing ever released).
+- A version written by hand: a `## X.Y.Z` section in CHANGELOG.md, above the last release, is the next one, and its text is the
+  notes instead of the titles (1.0.0, the first). Once out it stays there: later changelogs use that text for it.
 - Commits are read with --first-parent, so a PR counts once by its title (squash-merged: the title is the commit;
   a merge commit, "Merge pull request #N from ...": the PR title is its body's first line).
   `feat` lines go under New, `fix` under Fixed, `perf` under Faster; other types (docs, chore, ci, refactor, test)
@@ -14,14 +16,14 @@ Usage: python tools/release.py [--kind release|beta] [--version X.Y.Z] [--pr-tit
   `!` raises the major, feat the minor. --version sets it by hand (the first CurseForge release, say 1.0.0). A beta
   is the next version plus `-beta.N`; after a beta with a higher number, that number is next.
 - It stops (exit 1) when there is no player-facing line since the last release and no --version, when --version isn't
-  above the last release (before the first, CHANGELOG.md's newest version), on a second beta of the same commit, and on
+  above the last release or isn't the one written by hand, on a second beta of the same commit, and on
   code older than a release or beta that is out (an old run started again).
 - A big PR may list more lines for players in its description, each as a list item `- feat: ...` (or fix, perf): the
   squash commit's body is the PR's description, so they count with its title. GitHub wraps that body at 72 characters,
   so an item runs on until an empty line, a new list item, a heading, a rule, a code block or a comment.
 - --pr-title (and --pr-body) add a would-be commit on top (CI's preview of "if you release after this PR").
-- --changelog writes the whole changelog: this version, then every earlier tagged release (betas left out), then
-  CHANGELOG.md's own text (the versions before the pipeline). The packager ships it and CurseForge shows it.
+- --changelog writes the whole changelog: this version, then every earlier tagged release (betas left out),
+  newest first. The packager ships it and CurseForge shows it.
 - Prints `version`, `tag` and the version's notes; --github-output also appends them to that file.
 """
 import datetime
@@ -96,8 +98,11 @@ def notes(commits):
     return got, breaking
 
 
-def render(version, date, got):
+def render(version, date, got, words=None):
+    """A version's section: the text written for it, or the titles' lines."""
     out = ["## %s (%s)" % (version, date), ""]
+    if words:
+        return "\n".join(out + [words, ""])
     for _, head in SECTIONS:
         if got.get(head):
             out += ["### " + head, ""] + ["- " + line for line in got[head]] + [""]
@@ -113,11 +118,12 @@ def bump(last, got, breaking):
     return (x, y + 1, 0) if got.get("New") else (x, y, z + 1)
 
 
-def history_text(cwd):
-    """CHANGELOG.md without its title: the versions before the pipeline."""
+def by_hand(cwd):
+    """{(x, y, z): text} of CHANGELOG.md's `## X.Y.Z` sections."""
     path = Path(cwd) / "CHANGELOG.md"
     text = path.read_text(encoding="utf-8") if path.exists() else ""
-    return re.sub(r"\A# Changelog\s*", "", text).strip()
+    parts = re.split(r"^## (\d+)\.(\d+)\.(\d+)\b.*$", text, flags=re.M)[1:]
+    return {tuple(int(n) for n in parts[i:i + 3]): parts[i + 3].strip() for i in range(0, len(parts), 4)}
 
 
 def plan(cwd=ROOT, kind="release", version=None, pr_title=None, pr_body=None, today=None):
@@ -130,17 +136,16 @@ def plan(cwd=ROOT, kind="release", version=None, pr_title=None, pr_body=None, to
     releases = [t for t in all_tags if t[2] is None]
     known = subprocess.run(["git", "cat-file", "-e", BASE + "^{commit}"], cwd=cwd, capture_output=True)
     base = BASE if known.returncode == 0 else None  # the start of the first release's notes
-    if releases:
-        since, last = releases[0][0], releases[0][1]
-    else:
-        m = re.search(r"^## (\d+)\.(\d+)\.(\d+)", history_text(cwd), re.M)
-        last = tuple(int(g) for g in m.groups()) if m else (0, 0, 0)
-        since = base
+    since, last = releases[0][:2] if releases else (base, (0, 0, 0))
+    words = by_hand(cwd)
+    ahead = [v for v in words if v > last]
+    if len(ahead) > 1:
+        raise SystemExit("CHANGELOG.md has %d versions that aren't out: keep one." % len(ahead))
     lines = titles(since, "HEAD", cwd)
     if pr_title:
         lines.insert(0, (pr_title, pr_body or ""))
     got, breaking = notes(lines)
-    if not got and not version:
+    if not got and not version and not ahead:
         raise SystemExit("Nothing for players since %s: no feat, fix or perf titles." % (since or "the start"))
     if version:
         if not re.fullmatch(r"\d+\.\d+\.\d+", version):
@@ -148,6 +153,10 @@ def plan(cwd=ROOT, kind="release", version=None, pr_title=None, pr_body=None, to
         nxt = version
         if tuple(int(n) for n in version.split(".")) <= last:
             raise SystemExit("%s is not above the last version, %d.%d.%d." % ((version,) + last))
+        if ahead and version != "%d.%d.%d" % ahead[0]:
+            raise SystemExit("CHANGELOG.md has the words for %d.%d.%d, not out yet: release that, or change its number." % ahead[0])
+    elif ahead:
+        nxt = "%d.%d.%d" % ahead[0]
     else:
         nxt = "%d.%d.%d" % max([bump(last, got, breaking)] + [t[1] for t in all_tags])  # not below a beta's number
     if kind == "beta":
@@ -156,15 +165,12 @@ def plan(cwd=ROOT, kind="release", version=None, pr_title=None, pr_body=None, to
             raise SystemExit("%s is this same code: nothing has been merged since." % same[0])
         n = max([t[2] for t in all_tags if t[2] is not None and "%d.%d.%d" % t[1] == nxt] + [0]) + 1
         nxt = "%s-beta.%d" % (nxt, n)
-    section = render(nxt, today, got)
+    section = render(nxt, today, got, words[ahead[0]] if ahead else None)
     parts = ["# Changelog", "", section]
-    for i, (name, _, _) in enumerate(releases):  # every earlier release, newest first, from the commits between tags
+    for i, (name, number, _) in enumerate(releases):  # every earlier release, newest first, from the commits between tags
         prev = releases[i + 1][0] if i + 1 < len(releases) else base
         date = git("log", "-1", "--format=%cs", name, cwd=cwd).strip()
-        parts.append(render(name[1:], date, notes(titles(prev, name, cwd))[0]))
-    hist = history_text(cwd)
-    if hist:
-        parts.append(hist + "\n")
+        parts.append(render(name[1:], date, notes(titles(prev, name, cwd))[0], words.get(number)))
     return {"version": nxt, "tag": "v" + nxt, "notes": section, "changelog": "\n".join(parts)}
 
 
@@ -226,17 +232,31 @@ def self_test():
         check("a git hook's GIT_DIR left alone", Path(d, "from-a-hook").exists(), False)
         run("git", "config", "user.email", "t@example.com")
         run("git", "config", "user.name", "t")
-        Path(d, "CHANGELOG.md").write_text("# Changelog\n\n## 0.1.0 (2026-12-09)\n\nThe first version.\n",
-                                           encoding="utf-8")
+        def log(text):
+            Path(d, "CHANGELOG.md").write_text("# Changelog\n" + text, encoding="utf-8")
+
+        log("")
         run("git", "add", "-A")
         commit("chore: start")
         commit("docs: notes")
         refused("only docs and chore since the start")
-        refused("the first release with a number CHANGELOG.md has", version="0.1.0")
+        log("\n## 0.1.0\n\nThe first version.\n\n### New\n\n- By hand\n")
+        p = plan(d, today="2026-12-20")
+        check("a version by hand is next", p["version"], "0.1.0")
+        check("its own words", p["notes"], "## 0.1.0 (2026-12-20)\n\nThe first version.\n\n### New\n\n- By hand\n")
+        check("and a beta of it", plan(d, kind="beta")["version"], "0.1.0-beta.1")
+        check("its number given", plan(d, version="0.1.0")["version"], "0.1.0")
+        refused("a number that isn't the one by hand", version="0.3.0")
+        run("git", "tag", "v0.1.0")
+        refused("nothing since the version by hand")
         commit("fix(map): a pick shows at once (#3)")
         p = plan(d)
         check("fix before 1.0", p["version"], "0.1.1")
         check("fix line", "- A pick shows at once" in p["notes"], True)
+        check("titles, not the words of the last one", "By hand" in p["notes"], False)
+        log("\n## 0.3.0\n\nA.\n\n## 0.2.0\n\nB.\n\n## 0.1.0\n\nThe first version.\n")
+        refused("two versions by hand that aren't out")
+        log("\n## 0.1.0\n\nThe first version.\n")
         run("git", "commit", "-q", "--allow-empty", "-m", "feat: Map mode", "-m",
             "Why it changed.\n\n- feat: the chain over the map\n- fix: a row's hover\n* fix: a squashed commit\n\n"
             "- feat: a long line that GitHub\nwraps at 72 characters,\n  indented or not\n- fix: one more\n"
@@ -257,7 +277,8 @@ def self_test():
               ["fix: hidden at level 60. Back at 59"])
         for end in ("1. a", "  - a", "# a", "---", "***", "```", "~~~", "<!-- a -->"):
             check("an item ends at " + end, extra("- fix: one\n%s\nb" % end), ["fix: one"])
-        check("history kept", p["changelog"].rstrip().endswith("The first version."), True)
+        check("a released version keeps its own words", p["changelog"].rstrip().endswith(
+            "## 0.1.0 (2026-12-20)\n\nThe first version."), True)
         check("beta", plan(d, kind="beta")["version"], "0.2.0-beta.1")
         run("git", "tag", "v0.2.0-beta.1")
         refused("a second beta of the same commit", kind="beta")

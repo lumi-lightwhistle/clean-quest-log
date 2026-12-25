@@ -4,6 +4,7 @@
 ## Author: Jack
 ## Version: dev
 ## Category: Quests
+## X-Curse-Project-ID: 1903041
 ## IconTexture: Interface\AddOns\CleanQuestLog\Media\AddonIcon
 ## SavedVariables: CleanQuestLogDB
 ## SavedVariablesPerCharacter: CleanQuestLogCharDB

@@ -28,24 +28,27 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
 3. Settings > Rules > Rulesets > New ruleset > Import a ruleset: `.github/ruleset-main.json` (main only through a
    PR, squash, checks `checks`, `zip`, `title` from GitHub Actions, no force push or delete; nobody bypasses it).
 4. Delete the old branch `release-please--branches--main--components--CleanQuestLog` on GitHub.
-5. CurseForge: create the project (its avatar: `docs/icon-400.png`, uploaded by hand; the API doesn't set it), put
-   its number in the `.toc` (`## X-Curse-Project-ID`), add the secret.
+5. CurseForge (authors.curseforge.com, World of Warcraft, Addons): create the project as Clean Quest Tracker's is: categories
+   Quests & Leveling and HUDs, MIT, the avatar `docs/icon-400.png`, the description `docs/curseforge-description.html` (source view).
+   Its number goes in the `.toc` (`## X-Curse-Project-ID`), a token in the secret `CF_API_TOKEN`. Review starts with the first file.
 
 ## Versions and the changelog (`tools/release.py`)
 - From the first-parent commits on main since the last `vX.Y.Z` tag (before the first: commit `fcedfc6`, main on
   17 Dec 2026). Before 1.0: a feat raises the minor number, a fix or perf the patch; from 1.0: `!` the major.
-- `version` sets the number by hand; it must be above the last release (0.1.0 before the first). After a beta with a
+- **Words written by hand win:** a `## X.Y.Z` section in `CHANGELOG.md`, above the last release, is the next release and its
+  notes (1.0.0, the first: the titles before it were notes to ourselves).
+- `version` sets the number by hand; it must be above the last release. After a beta with a
   higher number, the next release takes that number: a mistyped beta number sticks until its tag is deleted.
 - It stops when there is nothing for players since the last release, on a second beta of the same commit, and on code
   older than a release or beta that is out (an old run started again: use Run workflow instead).
-- The whole changelog (every tagged release, then `CHANGELOG.md`'s own text, the versions before the pipeline) is
-  written into the zip's `CHANGELOG.md`; CurseForge shows it. The repo's `CHANGELOG.md` is not changed.
+- The whole changelog (every tagged release, newest first) is written into the zip's `CHANGELOG.md`; CurseForge shows it. The
+  repo's `CHANGELOG.md` is not changed.
 - `python tools/release.py` previews the next release here; `--self-test` checks it on a made-up repo.
 
 ## Packaging
 - `BigWigsMods/packager@v2`, config `.github/pkgmeta.yml`. Interface 16001 is WoW Forever, game version 1.60.1.
 - `tools/zipcheck.py ZIP`: one `CleanQuestLog/` folder; a real version; every file the `.toc` names, every Lua file
-  named; nothing but the `.toc`, `CHANGELOG.md`, `Core`, `Data`, `UI`, `App`, `Settings`, `Media`.
+  named; nothing but the `.toc`, `CHANGELOG.md`, `LICENSE`, `Core`, `Data`, `UI`, `App`, `Settings`, `Media`.
 - Players get the Lua without its comments (`tools/strip.py`; the repo and the copy in your game keep them): 40% less to load from disk.
   Every line stays where it is, so a player's error (`UI/List/ListRows.lua:120`) is that line of the release's tag:
   `git show v1.2.3:UI/List/ListRows.lua | sed -n 120p`. Both are compiled and must come out the same, or the run stops.
@@ -55,7 +58,7 @@ How a change reaches players. The user's pick: `docs/decisions/process.md`, "Rel
 
 ## Uploads
 - CurseForge: once the `.toc` has `## X-Curse-Project-ID: <number>` and the repo has the secret `CF_API_TOKEN`
-  (authors.curseforge.com > API tokens). Until then the upload step skips itself.
+  (https://authors.curseforge.com/#/settings/api-tokens). Until then the upload step skips itself.
 - Wago or WoWInterface later: add `## X-Wago-ID` / `## X-WoWI-ID` to the `.toc`, the secret `WAGO_API_TOKEN` /
   `WOWI_API_TOKEN`, and that variable to the "Upload to CurseForge" step's `env` in `release.yml`.
 

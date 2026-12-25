@@ -2,12 +2,14 @@
 
 3 KB, lines of 160.
 
+## First release, 1.0.0 (`RELEASING.md`, step 5): sent out 25 Dec, the user's word
+- CurseForge project 1903041, MIT. The fight test: not heard back.
+
 ## The rework (`docs/rework.md`): 1 to 4 (speed) in game, committed; 5 (size) in game and committed 25 Dec
 - Next: the user's fight test; "To see in the game"; 6.
 - The user's word: frozen names; 4-12, 4-14 ("Stage 5").
 
 ## 82, the settings again, Edit mode gone (`settings.md`, `colours.md`): in game, committed 25 Dec, closed
-- Later: steps in the chain's own colours (`colours.md`): in game; new README (`readme.md`): committed.
 - Seen: every page used, Undo, Reset, left sides. Not: "Show quest icons from", More, no Questie, a fight.
 - Next: those. The game folder's 18 old files go only on the user's word.
 
@@ -39,9 +41,8 @@
 - 64: the map card (`map-light.md`), the fold button (`header.md`), a bar for each zone (`chain-panel.md`): copied, unseen, committed.
 - 67 (`panel-texture.md`): nine list backgrounds: in game, committed.
   Next: title pieces T1, T4, the quieter faction frame (BRIEF).
-- Red title buttons (76, `header.md`): in game, committed.
 - 69 (`colours.md`): finished steps green: in game, committed. No toast (`app.md`): 9d1dea0.
 - 70 (`carved-lines.md`): 1f in game, committed. C1a (stone): committed, unseen; needs a restart.
 - 75 (`settings-feel.md`): in game, committed; example chain (`settings.md`) too. Not: fight, ChainBlend.
 - 77 (`quest-gold.md`): in game, committed. Not: under 60, 2+ reputations.
-- User reviews Map mode. Push when asked.
+- User reviews Map mode.
