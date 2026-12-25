@@ -2,47 +2,33 @@
 
 The add-on's page (`README.md`, which doubles as the CurseForge description) and its icon, word for word.
 
-## The page (17 Dec 2026; round 44-readme, the user's picks)
-Playground: https://claude.ai/artifact/C682UFb7hWZ15oE3TsmkuW (its source, the drawing of every panel and the copy
-review, is in the artifact). Asked for: a page built from pictures that carry the words (Clean Quest Tracker's
-labelled close-ups: real in-game rows on a dark panel, thin gold lines to short labels), not an HTML page; every
-headline, label and blurb checked from a brand-new player's view (no builder's words: docked, Swap, Overview,
-medallion, pill, tick); short and concrete.
-- The user's rule (first review): "show what CQL does differently or adds, never re-teach Blizzard's default
-  behaviour". So no labels for zone folding, difficulty colours, done / to-do marks, the story, item clicks, XP or
-  money, Abandon / Track / Share; no "opens from anywhere" section; no "and lots more" grid. "Show it on screen while
-  you play" became "Track this quest". The chain panel: "perfect, keep as is".
-- The order: the hero, Before and after (the list wipe first, then the page wipe), the list, the quest page (labels: Back or
-  right-click; Auto-open chains; the hand-in line, click to see them on the map; the chain line, click to see every
-  step), the quest chain, the map (Winterspring, not Un'Goro: no quest open, then one open), the XP bar; then text:
-  Works with (Questie, Clean Quest Tracker only: no Spoken, no Kerzo), Install and get started, Found a problem?.
-- The wipes (asked for: "Make the wipe"; then the list first, both views, the same quest): the game's own map and
-  quest log (Clean Quest Log off for one /reload) against ours, The Apes of Un'Goro, one scene, shot in one game
-  turn. "The top border of both windows the shared baseline", both windows whole, the shorter ending earlier. The
-  user picked **WebP** over GIF. Made by `python tools/wipe.py` from `tools/readme-src/` (the windows cut out of
-  the 4K shots; the shots themselves are not kept).
-- The hero (asked for after the first README, 17 Dec; "Swap it in"): one looping animation recorded in the game,
-  in place of two stills (a quest's page with its chain shut, then open). The list, a click on Linken's Memory (not
-  Pawn Captures Queen: it needs the list scrolled, and the loop needs the list still), its page (the hand-in pinged
-  on the map), a click on its chain line, the chain (step 9 of 13), a right-click on the page, the list: 6.4 s,
-  about 2 s on each view, the end the same frame as the start. The real mouse clicked and moved straight off the
-  window, so nothing hovers and no tooltip shows; the game's own pointer is drawn in after, gliding eased between
-  the real click spots, a little press on each click, no ripples. Caption: "Pick a quest, open its chain,
-  right-click to go back"; the title, pitch and small line are text above it. Made by `python tools/hero.py` from
-  `tools/readme-src/hero_*` (the frames it uses, cut from the recording; the recording itself is not kept).
-- My call (asked to judge it): the list's "Search your quests" and "34 quests of the 40 you can hold" labels left
-  out, and "with search" from its blurb: the game's own window has both a search box and "Quests: 34/40" (the list
-  wipe shows them), so they re-teach a default.
-- Pictures: the panels drawn by the playground at 2x (1720 wide, Friz Quadrata), saved as JPEG (quality 90, no
-  chroma subsampling) in `docs/readme/`; the wipes and the hero WebP, 1536 wide. The party counts and names in the list, chain and
-  tooltip shots are test members (`Party.Who` overridden for the shot).
-- CurseForge: its copy of the page needs the pictures uploaded to CurseForge, or linked from the repo, which is public
-  (untried). Before that,
-  check that its description editor takes an animated WebP and plays it: CurseForge's moderation policy (modified
-  22 Oct 2026) says, of project avatars, "There is a known bug currently with webp formats, avoid using those", and
-  nothing of description images. If WebP fails there, tell the user (`python tools/wipe.py --gif` and
-  `python tools/hero.py --gif` add 1024-wide GIFs: the wipes about 1 MB each, the hero about 4 MB); don't switch
-  quietly. Bug reports go to the CurseForge comments for now.
+## The page, again (25 Dec 2026, after round 82)
+The user: "do what we did for the clean quest tracker repo ... a before and after ... of like what Blizzard's looks like today, and then what mine looks
+like whenever it switches over it. Making sure that there's no layout shift at all. You're anchoring from the top border ... generate me up the
+different sections ... that highlight the main features of this add-on, what it can do and what it shows." The page of 17 Dec: the archive.
+- **Two copies, the same words**: `README.md` and `docs/curseforge-description.html`, which is pasted into CurseForge's description (source view). Its
+  films come from the repo's `main` on GitHub, so push first.
+- **The order**: the hero; Before and after (the list, then one quest opened); the quest chain; the list; the map; the XP bar; the themes; then text: Works
+  with (Questie, Clean Quest Tracker only: no Spoken, no Kerzo), Install and get started, Found a problem? (CurseForge comments).
+- **Films carry the words**, as Clean Quest Tracker's do: a dark card, a gold headline, one sentence, a bar for each step; over the whole window, or
+  beside a close-up of it. Seven headings on the page, at most two sentences under one.
+- **No layout shift**: Blizzard's window is laid on ours by its frame, so the top, left, right and bottom borders fall on the same lines (0.75% wider, 0.52%
+  taller); only what is inside changes. In the films the window never moves in its card.
+- **Quicker, after the first look** (the user, the same day: "some of your steps take quite a long time to kind of get to the bloody point"): 9 to 14
+  seconds each, about half; the pointer starts on the window and goes straight from one thing to the next. "I don't think we should start with auto open
+  chains enabled": every film opens the chain by its bar. "how far along it is on completing its step": each step's bar fills until the next one.
+- **The chain and the right-click are "a main selling feature"**: the chain's section comes first, with the right-click in bold; the hero, chain and map
+  films end on it, with a label at the pointer (drawn for the film; not in the add-on).
+- **The XP bar is one picture** with its tooltip ("I don't even think that needs to be even a movie").
+- **Still the rule**: "show what CQL does differently or adds, never re-teach Blizzard's default behaviour".
+- **Honest pictures**: Blizzard's side is the game with Clean Quest Log and Spoken off for one /reload, every heading opened, Questie on as in ours. Two
+  marks of ForeverQuestTint (an infinity sign after a name) were taken off that still. Blizzard's page really shows Tanaris for Fire Plume Forged
+  (`QuestMapFrame_ShowQuestDetails` goes to the quest's zone); ours goes to the goal. Stand-ins in ours: the party (Brannel, Tilly and a third), level 58 with
+  its XP, and where the player is.
+- Made by `python tools/films.py` (it says how): the wipes from the four stills in `tools/readme-src/`; the films from recordings of the game, which are
+  not kept. WebP, 1536 wide, each under 4.5 MB.
+- CurseForge's editor and an animated WebP: untried for this page; Clean Quest Tracker's page is made the same way. If one doesn't play there, tell the
+  user; don't switch quietly.
 
 ## The add-on's icon (17 Dec 2026; round 45-addon-icon, the user's picks)
 Playground: https://claude.ai/artifact/DXiccvFgcfRHHc2AjgpbrF. Asked for: Clean Quest Tracker's icon with CQL's blue in

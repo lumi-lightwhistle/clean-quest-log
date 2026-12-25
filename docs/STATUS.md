@@ -7,7 +7,7 @@
 - The user's word: frozen names; 4-12, 4-14 ("Stage 5").
 
 ## 82, the settings again, Edit mode gone (`settings.md`, `colours.md`): in game, committed 25 Dec, closed
-- Later: the flicker mended, Undo step by step (`settings-feel.md`, "Nothing else moves"): in game.
+- Later: steps in the chain's own colours (`colours.md`): in game; new README (`readme.md`): committed.
 - Seen: every page used, Undo, Reset, left sides. Not: "Show quest icons from", More, no Questie, a fight.
 - Next: those. The game folder's 18 old files go only on the user's word.
 
